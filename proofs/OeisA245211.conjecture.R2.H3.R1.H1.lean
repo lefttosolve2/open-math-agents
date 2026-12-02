@@ -7,66 +7,66 @@ import Mathlib.Data.List.OfFn
 
 namespace A245211New
 
-/-- A modular coefficient from prime tokens and their assigned positions. -/
-def coefficient (q : Nat) (spec : List (Nat × Nat)) (j : Nat) : Nat :=
+/-- A modular q1 from prime tokens and their assigned positions. -/
+def q1 (q : Nat) (spec : List (Nat × Nat)) (j : Nat) : Nat :=
   spec.foldr (fun tp acc => if tp.2 = j then (tp.1 % q * acc) % q else acc) 1
 
 /-- The affine constant and the current power of two, both modulo q. -/
-def seedStep (q : Nat) (d : Nat → Nat) : Nat → Nat × Nat
+def q17 (q : Nat) (d : Nat → Nat) : Nat → Nat × Nat
   | 0 => (0, 1)
   | k + 1 =>
-      let previous := seedStep q d k
+      let previous := q17 q d k
       ((d k * previous.1 + previous.2) % q, (2 * previous.2) % q)
 
-def nextResidue (q d x : Nat) : Nat :=
+def q3 (q d x : Nat) : Nat :=
   ((d * x + (q - 1)) * ((q + 1) / 2)) % q
 
 /-- Test only the residues that an actual prime cycle would have to visit. -/
-def walkOK (q : Nat) (d : Nat → Nat) : Nat → Nat → Nat → Bool
+def q18 (q : Nat) (d : Nat → Nat) : Nat → Nat → Nat → Bool
   | 0, _, _ => true
   | fuel + 1, j, x =>
       decide (Nat.Coprime x q) &&
-        walkOK q d fuel (j + 1) (nextResidue q (d j) x)
+        q18 q d fuel (j + 1) (q3 q (d j) x)
 
 /-- A walk whose final residue must return to its starting residue. -/
-def closedWalk (q : Nat) (d : Nat → Nat) : Nat → Nat → Nat → Nat → Bool
+def q19 (q : Nat) (d : Nat → Nat) : Nat → Nat → Nat → Nat → Bool
   | 0, _, x, start => x == start
   | fuel + 1, j, x, start =>
       decide (Nat.Coprime x q) &&
-        closedWalk q d fuel (j + 1) (nextResidue q (d j) x) start
+        q19 q d fuel (j + 1) (q3 q (d j) x) start
 
-/-- A zero coefficient fixes the next residue, so the test can begin there
+/-- A zero q1 fixes the next residue, so the test can begin there
 without first calculating the seed for the original origin. -/
-def anchorPrefix (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
-  match (List.range r).find? (fun j => decide (coefficient q spec j % q = 0)) with
+def q13 (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
+  match (List.range r).find? (fun j => decide (q1 q spec j % q = 0)) with
   | none => true
   | some a =>
-      walkOK q (fun j => coefficient q spec (j % r)) r (a + 1)
-        (nextResidue q 0 0)
+      q18 q (fun j => q1 q spec (j % r)) r (a + 1)
+        (q3 q 0 0)
 
 /-- At a small modulus, trying every starting residue often rejects an
 assignment after just a few transitions. -/
-def closedPrefix (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
-  (List.range q).any fun x => closedWalk q (coefficient q spec) r 0 x x
+def q15 (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
+  (List.range q).any fun x => q19 q (q1 q spec) r 0 x x
 
 /-- The inexpensive checks are used only at moduli with measured benefits. -/
-def legacyFastPrefix (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
-  if q = 3 then anchorPrefix r q spec
-  else if q = 5 then closedPrefix r q spec
+def q11 (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
+  if q = 3 then q13 r q spec
+  else if q = 5 then q15 r q spec
   else true
 
 /-- A bounded minimum computed from a short list of candidate positions. -/
-def minChoice (r : Nat) (P : Nat → Bool) (xs : List Nat) : Nat :=
+def q8 (r : Nat) (P : Nat → Bool) (xs : List Nat) : Nat :=
   xs.foldr (fun j acc => if P j then Nat.min j acc else acc) r
 
 theorem minChoice_le_mem (r : Nat) (P : Nat → Bool) (xs : List Nat) :
-    ∀ j ∈ xs, P j = true → minChoice r P xs ≤ j := by
+    ∀ j ∈ xs, P j = true → q8 r P xs ≤ j := by
   induction xs with
   | nil => simp
   | cons x xs ih =>
       intro j hj hP
       simp only [List.mem_cons] at hj
-      change (if P x then Nat.min x (minChoice r P xs) else minChoice r P xs) ≤ j
+      change (if P x then Nat.min x (q8 r P xs) else q8 r P xs) ≤ j
       by_cases hx : P x = true
       · simp only [hx, ite_true]
         rcases hj with rfl | hj
@@ -78,22 +78,22 @@ theorem minChoice_le_mem (r : Nat) (P : Nat → Bool) (xs : List Nat) :
         · exact ih j hj hP
 
 theorem minChoice_selected (r : Nat) (P : Nat → Bool) (xs : List Nat) :
-    minChoice r P xs = r ∨
-      minChoice r P xs ∈ xs ∧ P (minChoice r P xs) = true := by
+    q8 r P xs = r ∨
+      q8 r P xs ∈ xs ∧ P (q8 r P xs) = true := by
   induction xs with
   | nil => exact Or.inl rfl
   | cons x xs ih =>
-      have hstep : minChoice r P (x :: xs) =
-          if P x then Nat.min x (minChoice r P xs) else minChoice r P xs := rfl
+      have hstep : q8 r P (x :: xs) =
+          if P x then Nat.min x (q8 r P xs) else q8 r P xs := rfl
       simp only [hstep]
       by_cases hx : P x = true
       · simp only [hx, ite_true]
-        by_cases hle : x ≤ minChoice r P xs
+        by_cases hle : x ≤ q8 r P xs
         · simpa only [Nat.min_eq_left hle] using
             (Or.inr ⟨List.mem_cons_self, hx⟩ :
               x = r ∨ x ∈ x :: xs ∧ P x = true)
-        · have hge : minChoice r P xs ≤ x := by omega
-          have he : Nat.min x (minChoice r P xs) = minChoice r P xs :=
+        · have hge : q8 r P xs ≤ x := by omega
+          have he : Nat.min x (q8 r P xs) = q8 r P xs :=
             Nat.min_eq_right hge
           rw [he]
           exact ih.imp_right (fun h => ⟨List.mem_cons_of_mem x h.1, h.2⟩)
@@ -101,7 +101,7 @@ theorem minChoice_selected (r : Nat) (P : Nat → Bool) (xs : List Nat) :
         exact ih.imp_right (fun h => ⟨List.mem_cons_of_mem x h.1, h.2⟩)
 
 theorem coefficient_one_of_absent (q : Nat) (spec : List (Nat × Nat)) (j : Nat)
-    (habs : ∀ tp ∈ spec, tp.2 ≠ j) : coefficient q spec j = 1 := by
+    (habs : ∀ tp ∈ spec, tp.2 ≠ j) : q1 q spec j = 1 := by
   revert habs
   induction spec with
   | nil => intro _; rfl
@@ -111,39 +111,39 @@ theorem coefficient_one_of_absent (q : Nat) (spec : List (Nat × Nat)) (j : Nat)
       have hs : ∀ u ∈ spec, u.2 ≠ j := by
         intro u hu
         exact habs u (by simp [hu])
-      change (if tp.2 = j then (tp.1 % q * coefficient q spec j) % q
-        else coefficient q spec j) = 1
+      change (if tp.2 = j then (tp.1 % q * q1 q spec j) % q
+        else q1 q spec j) = 1
       simpa only [ht, ite_false] using ih hs
 
 theorem zero_coefficient_mem_positions (q : Nat) (hq : 1 < q)
     (spec : List (Nat × Nat)) (j : Nat)
-    (hz : coefficient q spec j % q = 0) : j ∈ spec.map Prod.snd := by
+    (hz : q1 q spec j % q = 0) : j ∈ spec.map Prod.snd := by
   by_cases hm : j ∈ spec.map Prod.snd
   · exact hm
-  · have hone : coefficient q spec j = 1 := coefficient_one_of_absent q spec j (by
+  · have hone : q1 q spec j = 1 := coefficient_one_of_absent q spec j (by
       intro tp ht heq
       apply hm
       exact List.mem_map.mpr ⟨tp, ht, heq⟩)
     rw [hone, Nat.mod_eq_of_lt hq] at hz
     omega
 
-def canonicalAnchor (r q : Nat) (spec : List (Nat × Nat)) : Nat :=
-  minChoice r (fun j => decide (j < r ∧ coefficient q spec j % q = 0))
+def q4 (r q : Nat) (spec : List (Nat × Nat)) : Nat :=
+  q8 r (fun j => decide (j < r ∧ q1 q spec j % q = 0))
     (spec.map Prod.snd)
 
-theorem canonicalAnchor_valid (r q : Nat) (spec : List (Nat × Nat))
-    (h : canonicalAnchor r q spec < r) :
-    coefficient q spec (canonicalAnchor r q spec) % q = 0 := by
+theorem q21 (r q : Nat) (spec : List (Nat × Nat))
+    (h : q4 r q spec < r) :
+    q1 q spec (q4 r q spec) % q = 0 := by
   rcases minChoice_selected r
-      (fun j => decide (j < r ∧ coefficient q spec j % q = 0))
+      (fun j => decide (j < r ∧ q1 q spec j % q = 0))
       (spec.map Prod.snd) with heq | hmem
-  · change canonicalAnchor r q spec = r at heq
+  · change q4 r q spec = r at heq
     omega
   · exact (of_decide_eq_true hmem.2).2
 
 theorem canonicalAnchor_le_zero (r q : Nat) (hq : 1 < q)
     (spec : List (Nat × Nat)) (j : Nat) (hj : j < r)
-    (hz : coefficient q spec j % q = 0) : canonicalAnchor r q spec ≤ j := by
+    (hz : q1 q spec j % q = 0) : q4 r q spec ≤ j := by
   apply minChoice_le_mem
   · exact zero_coefficient_mem_positions q hq spec j hz
   · exact decide_eq_true ⟨hj, hz⟩
@@ -160,70 +160,70 @@ theorem range_find_min (r : Nat) (P : Nat → Bool) (a : Nat)
 /-- The short candidate scan returns precisely the old increasing-range scan. -/
 theorem canonicalAnchor_find (r q : Nat) (hq : 1 < q)
     (spec : List (Nat × Nat)) :
-    (List.range r).find? (fun j => decide (coefficient q spec j % q = 0)) =
-      if canonicalAnchor r q spec < r then some (canonicalAnchor r q spec) else none := by
+    (List.range r).find? (fun j => decide (q1 q spec j % q = 0)) =
+      if q4 r q spec < r then some (q4 r q spec) else none := by
   cases hf : (List.range r).find?
-      (fun j => decide (coefficient q spec j % q = 0)) with
+      (fun j => decide (q1 q spec j % q = 0)) with
   | none =>
-      have hnot : ¬ canonicalAnchor r q spec < r := by
+      have hnot : ¬ q4 r q spec < r := by
         intro hlt
-        have hz := canonicalAnchor_valid r q spec hlt
+        have hz := q21 r q spec hlt
         have hnone := List.find?_eq_none.mp hf
         exact hnone _ (List.mem_range.mpr hlt) (decide_eq_true hz)
       simp only [hnot, ite_false]
   | some a =>
       have ha : a < r := List.mem_range.mp (List.mem_of_find?_eq_some hf)
-      have hz : coefficient q spec a % q = 0 :=
+      have hz : q1 q spec a % q = 0 :=
         of_decide_eq_true (List.find?_some
-          (p := fun j => decide (coefficient q spec j % q = 0)) hf)
+          (p := fun j => decide (q1 q spec j % q = 0)) hf)
       have hma := canonicalAnchor_le_zero r q hq spec a ha hz
-      have hm : canonicalAnchor r q spec < r := Nat.lt_of_le_of_lt hma ha
-      have ham : a ≤ canonicalAnchor r q spec :=
-        range_find_min r (fun j => decide (coefficient q spec j % q = 0)) a hf
-          _ hm (decide_eq_true (canonicalAnchor_valid r q spec hm))
-      have heq : canonicalAnchor r q spec = a := Nat.le_antisymm hma ham
+      have hm : q4 r q spec < r := Nat.lt_of_le_of_lt hma ha
+      have ham : a ≤ q4 r q spec :=
+        range_find_min r (fun j => decide (q1 q spec j % q = 0)) a hf
+          _ hm (decide_eq_true (q21 r q spec hm))
+      have heq : q4 r q spec = a := Nat.le_antisymm hma ham
       simp only [heq, ha, ite_true]
 
-def fastAnchorPrefix (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
-  let a := canonicalAnchor r q spec
+def q20 (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
+  let a := q4 r q spec
   if a < r then
-    walkOK q (fun j => coefficient q spec (j % r)) r (a + 1)
-      (nextResidue q 0 0)
+    q18 q (fun j => q1 q spec (j % r)) r (a + 1)
+      (q3 q 0 0)
   else true
 
 /-- Exact equality, not only soundness: the selected anchor is unchanged. -/
 theorem fastAnchorPrefix_eq (r q : Nat) (hq : 1 < q)
     (spec : List (Nat × Nat)) :
-    fastAnchorPrefix r q spec = anchorPrefix r q spec := by
-  unfold fastAnchorPrefix anchorPrefix
+    q20 r q spec = q13 r q spec := by
+  unfold q20 q13
   rw [canonicalAnchor_find r q hq spec]
-  by_cases h : canonicalAnchor r q spec < r
+  by_cases h : q4 r q spec < r
   · simp only [h, ite_true]
   · simp only [h, ite_false]
 
-def fastPrefix (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
-  if q = 3 then fastAnchorPrefix r q spec
-  else if q = 5 then closedPrefix r q spec
+def q16 (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
+  if q = 3 then q20 r q spec
+  else if q = 5 then q15 r q spec
   else true
 
 /-- The full prefix remains equal to the previous prefix for every modulus. -/
 theorem fastPrefix_eq_legacy (r q : Nat) (spec : List (Nat × Nat)) :
-    fastPrefix r q spec = legacyFastPrefix r q spec := by
-  unfold fastPrefix legacyFastPrefix
+    q16 r q spec = q11 r q spec := by
+  unfold q16 q11
   by_cases hq : q = 3
   · subst q
     simp only [ite_true]
     exact fastAnchorPrefix_eq r 3 (by decide) spec
   · simp only [hq, ite_false]
 
-def positionTest (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
-  fastPrefix r q spec &&
-  walkOK q (coefficient q spec) r 0
-    (seedStep q (coefficient q spec) r).1
+def q5 (r q : Nat) (spec : List (Nat × Nat)) : Bool :=
+  q16 r q spec &&
+  q18 q (q1 q spec) r 0
+    (q17 q (q1 q spec) r).1
 
-def exactSeed (d : Nat → Nat) : Nat → Nat
+def q9 (d : Nat → Nat) : Nat → Nat
   | 0 => 0
-  | k + 1 => d k * exactSeed d k + 2 ^ k
+  | k + 1 => d k * q9 d k + 2 ^ k
 
 end A245211New
 
@@ -243,7 +243,7 @@ open OMA.R_OeisA245211_conjecture_R2
   (baseProduct_lt large_prime squarefree_fixed_point_product)
 
 /-- Successor on a finite cycle, defined also for the empty domain. -/
-def cycleNext {r : ℕ} (i : Fin r) : Fin r :=
+def q6 {r : ℕ} (i : Fin r) : Fin r :=
   ⟨(i.val + 1) % r, Nat.mod_lt _ (by have hi := i.isLt; omega)⟩
 
 section FiniteProducts
@@ -310,7 +310,7 @@ private theorem enumerate_cycle [Nonempty ι] (f : ι → ι)
     (hfull : ∀ S : Finset ι, S.Nonempty →
       (∀ i ∈ S, f i ∈ S) → S = univ) :
     Bijective f ∧ ∃ e : Fin (Fintype.card ι) ≃ ι,
-      ∀ i, e (cycleNext i) = f (e i) := by
+      ∀ i, e (q6 i) = f (e i) := by
   have hsurj : Surjective f := by
     have himage : univ.image f = univ := by
       apply hfull _ (univ_nonempty.image f)
@@ -374,7 +374,7 @@ private theorem prime_product_cycle [Nonempty ι] (p : ι → ℕ)
       (2 ^ Fintype.card ι + 1) * ∏ i, p i) :
     ∃ P d : Fin (Fintype.card ι) → ℕ,
       (∀ i, (P i).Prime ∧ 2 ^ (Fintype.card ι - 1) < P i) ∧
-      (∀ i, 2 * P (cycleNext i) + 1 = d i * P i) ∧
+      (∀ i, 2 * P (q6 i) + 1 = d i * P i) ∧
       (∏ i, d i) = 2 ^ Fintype.card ι + 1 := by
   classical
   have hfactor (i : ι) : ∃ j, p i ∣ 2 * p j + 1 := by
@@ -387,25 +387,25 @@ private theorem prime_product_cycle [Nonempty ι] (p : ι → ℕ)
   choose f hf using hfactor
   obtain ⟨hbij, e, he⟩ := enumerate_cycle f
     (closed_subset_is_all p hp hi hbalance f hf)
-  choose coefficient hc using hf
-  have hcoeff : (∏ i, coefficient i) = 2 ^ Fintype.card ι + 1 := by
+  choose q1 hc using hf
+  have hcoeff : (∏ i, q1 i) = 2 ^ Fintype.card ι + 1 := by
     apply Nat.eq_of_mul_eq_mul_left
       (show 0 < ∏ i, p i from prod_pos fun i _ => (hp i).pos)
     calc
-      (∏ i, p i) * (∏ i, coefficient i) = ∏ i, (2 * p (f i) + 1) := by
+      (∏ i, p i) * (∏ i, q1 i) = ∏ i, (2 * p (f i) + 1) := by
         rw [← prod_mul_distrib]
         exact prod_congr rfl fun i _ => (hc i).symm
       _ = ∏ i, (2 * p i + 1) :=
         Fintype.prod_equiv (Equiv.ofBijective f hbij) _ _ (fun _ => rfl)
       _ = (∏ i, p i) * (2 ^ Fintype.card ι + 1) := by rw [hbalance]; ring
-  refine ⟨fun i => p (e i), fun i => coefficient (e i), ?_, ?_, ?_⟩
+  refine ⟨fun i => p (e i), fun i => q1 (e i), ?_, ?_, ?_⟩
   · intro i
     exact ⟨hp _, large_prime p hp hsize hbalance _⟩
   · intro i
-    change 2 * p (e (cycleNext i)) + 1 = coefficient (e i) * p (e i)
+    change 2 * p (e (q6 i)) + 1 = q1 (e i) * p (e i)
     rw [he i, hc (e i), mul_comm]
   · calc
-      (∏ i, coefficient (e i)) = ∏ i, coefficient i :=
+      (∏ i, q1 (e i)) = ∏ i, q1 i :=
         Fintype.prod_equiv e _ _ (fun _ => rfl)
       _ = 2 ^ Fintype.card ι + 1 := hcoeff
 
@@ -418,7 +418,7 @@ theorem squarefree_cycle {n r : ℕ} (hs : Squarefree n)
     (ha : OeisA245211.a n = n) (hr : n.primeFactors.card = r) (hr3 : 3 ≤ r) :
     ∃ p d : Fin r → ℕ,
       (∀ i, (p i).Prime ∧ 2 ^ (r - 1) < p i) ∧
-      (∀ i, 2 * p (cycleNext i) + 1 = d i * p i) ∧
+      (∀ i, 2 * p (q6 i) + 1 = d i * p i) ∧
       (∏ i, d i) = 2 ^ r + 1 := by
   classical
   let S := n.primeFactors
@@ -457,7 +457,7 @@ namespace A245211New
 open Finset
 
 /-- The product of all prime tokens assigned to one position. -/
-def tokenMultiplier {ι : Type*} [DecidableEq ι] (L : List ℕ)
+def q2 {ι : Type*} [DecidableEq ι] (L : List ℕ)
     (pos : Fin L.length → ι) (i : ι) : ℕ :=
   ∏ j : Fin L.length, if pos j = i then L[j] else 1
 
@@ -467,7 +467,7 @@ because the allocation is indexed by positions in the list. -/
 theorem allocate_prime_tokens {ι : Type*} [Fintype ι] [DecidableEq ι]
     (L : List ℕ) (hL : ∀ q ∈ L, Nat.Prime q)
     (d : ι → ℕ) (hprod : (∏ i, d i) = L.prod) :
-    ∃ pos : Fin L.length → ι, ∀ i, d i = tokenMultiplier L pos i := by
+    ∃ pos : Fin L.length → ι, ∀ i, d i = q2 L pos i := by
   classical
   revert hprod
   revert d
@@ -480,7 +480,7 @@ theorem allocate_prime_tokens {ι : Type*} [Fintype ι] [DecidableEq ι]
       have hdiv : d i ∣ 1 := by
         simpa only [hprod, List.prod_nil] using
           (dvd_prod_of_mem d (mem_univ i))
-      simpa [tokenMultiplier] using hdiv
+      simpa [q2] using hdiv
   | cons q L ih =>
       intro hL d hprod
       have hq : q.Prime := hL q (by simp)
@@ -512,17 +512,17 @@ theorem allocate_prime_tokens {ι : Type*} [Fintype ι] [DecidableEq ι]
       refine ⟨Fin.cons a pos, ?_⟩
       intro i
       rw [hpoint i, hpos i]
-      simp [tokenMultiplier, Fin.prod_univ_succ]
+      simp [q2, Fin.prod_univ_succ]
 
 /-- The explicit modular successor agrees with addition in `Fin r`. -/
 theorem cycleNext_eq_add_one {r : ℕ} [NeZero r] (i : Fin r) :
-    cycleNext i = i + 1 := by
+    q6 i = i + 1 := by
   apply Fin.ext
-  simp [cycleNext, Fin.val_add, Fin.val_one', Nat.add_mod]
+  simp [q6, Fin.val_add, Fin.val_one', Nat.add_mod]
 
 /-- Moving the origin of a finite cycle commutes with cyclic successor. -/
 theorem cycleNext_add {r : ℕ} [NeZero r] (i s : Fin r) :
-    cycleNext i + s = cycleNext (i + s) := by
+    q6 i + s = q6 (i + s) := by
   simp only [cycleNext_eq_add_one]
   abel
 
@@ -532,24 +532,24 @@ theorem normalize_token_cycle {r : ℕ} [NeZero r]
     (L : List ℕ) (pos : Fin L.length → Fin r)
     (p : Fin r → ℕ) (j₀ : Fin L.length)
     (hp : ∀ i, (p i).Prime ∧ 2 ^ (r - 1) < p i)
-    (hcycle : ∀ i, 2 * p (cycleNext i) + 1 =
-      tokenMultiplier L pos i * p i) :
+    (hcycle : ∀ i, 2 * p (q6 i) + 1 =
+      q2 L pos i * p i) :
     ∃ pos' : Fin L.length → Fin r, ∃ p' : Fin r → ℕ,
       pos' j₀ = 0 ∧
       (∀ i, (p' i).Prime ∧ 2 ^ (r - 1) < p' i) ∧
-      (∀ i, 2 * p' (cycleNext i) + 1 =
-        tokenMultiplier L pos' i * p' i) := by
+      (∀ i, 2 * p' (q6 i) + 1 =
+        q2 L pos' i * p' i) := by
   let s := pos j₀
   refine ⟨fun j => pos j - s, fun i => p (i + s), ?_, ?_, ?_⟩
   · simp [s]
   · intro i
     exact hp (i + s)
   · intro i
-    change 2 * p (cycleNext i + s) + 1 =
-      tokenMultiplier L (fun j => pos j - s) i * p (i + s)
+    change 2 * p (q6 i + s) + 1 =
+      q2 L (fun j => pos j - s) i * p (i + s)
     rw [cycleNext_add, hcycle]
     congr 1
-    unfold tokenMultiplier
+    unfold q2
     apply prod_congr rfl
     intro j _
     simp only [sub_eq_iff_eq_add]
@@ -564,8 +564,8 @@ theorem squarefree_token_cycle {n r : ℕ} (hs : Squarefree n)
     ∃ pos : Fin L.length → Fin r, ∃ p : Fin r → ℕ,
       pos j₀ = 0 ∧
       (∀ i, (p i).Prime ∧ 2 ^ (r - 1) < p i) ∧
-      (∀ i, 2 * p (cycleNext i) + 1 =
-        tokenMultiplier L pos i * p i) := by
+      (∀ i, 2 * p (q6 i) + 1 =
+        q2 L pos i * p i) := by
   letI : NeZero r := ⟨by omega⟩
   obtain ⟨p, d, hp, hcycle, hprod⟩ := squarefree_cycle hs ha hr hr3
   obtain ⟨pos, hpos⟩ := allocate_prime_tokens L hL d (hprod.trans hfactor.symm)
@@ -584,19 +584,19 @@ set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 theorem exactSeed_relation (r : Nat) (p d : Nat → Nat)
     (hrec : ∀ j < r, 2 * p (j + 1) + 1 = d j * p j) :
-    ∀ k ≤ r, 2 ^ k * p k + exactSeed d k =
+    ∀ k ≤ r, 2 ^ k * p k + q9 d k =
       (∏ j ∈ range k, d j) * p 0 := by
   intro k
   induction k with
-  | zero => simp [exactSeed]
+  | zero => simp [q9]
   | succ k ih =>
       intro hk
       calc
-        2 ^ (k + 1) * p (k + 1) + exactSeed d (k + 1) =
-            2 ^ k * (2 * p (k + 1) + 1) + d k * exactSeed d k := by
-              simp only [exactSeed, pow_succ]
+        2 ^ (k + 1) * p (k + 1) + q9 d (k + 1) =
+            2 ^ k * (2 * p (k + 1) + 1) + d k * q9 d k := by
+              simp only [q9, pow_succ]
               ring
-        _ = d k * (2 ^ k * p k + exactSeed d k) := by
+        _ = d k * (2 ^ k * p k + q9 d k) := by
               rw [hrec k (by omega)]
               ring
         _ = (∏ j ∈ range (k + 1), d j) * p 0 := by
@@ -609,7 +609,7 @@ theorem exactSeed_closed (r : Nat) (p d : Nat → Nat)
     (hrec : ∀ j < r, 2 * p (j + 1) + 1 = d j * p j)
     (hclose : p r = p 0)
     (hprod : (∏ j ∈ range r, d j) = 2 ^ r + 1) :
-    exactSeed d r = p 0 := by
+    q9 d r = p 0 := by
   have h := exactSeed_relation r p d hrec r le_rfl
   rw [hclose, hprod] at h
   nlinarith only [h]
@@ -618,15 +618,15 @@ set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 theorem seedStep_correct (r q : Nat) (hq : 1 < q) (c d : Nat → Nat)
     (hc : ∀ j < r, c j % q = d j % q) :
-    ∀ k ≤ r, seedStep q c k = (exactSeed d k % q, 2 ^ k % q) := by
+    ∀ k ≤ r, q17 q c k = (q9 d k % q, 2 ^ k % q) := by
   intro k
   induction k with
-  | zero => simp [seedStep, exactSeed, Nat.mod_eq_of_lt hq]
+  | zero => simp [q17, q9, Nat.mod_eq_of_lt hq]
   | succ k ih =>
       intro hk
-      rw [seedStep, ih (by omega)]
+      rw [q17, ih (by omega)]
       apply Prod.ext
-      · simp only [exactSeed, Nat.add_mod, Nat.mul_mod, Nat.mod_mod]
+      · simp only [q9, Nat.add_mod, Nat.mul_mod, Nat.mod_mod]
         rw [hc k (by omega)]
       · simp [pow_succ, Nat.mul_mod, Nat.mul_comm]
 
@@ -634,15 +634,15 @@ set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 theorem nextResidue_correct (q d x y : Nat) (hq : 1 < q) (hodd : Odd q)
     (hrec : 2 * y + 1 = d * x) :
-    nextResidue q (d % q) (x % q) = y % q := by
+    q3 q (d % q) (x % q) = y % q := by
   have hinv : 2 * ((q + 1) / 2) = q + 1 := by
     obtain ⟨k, hk⟩ := hodd
     omega
   have hsum : d * x + (q - 1) = 2 * y + q := by omega
   calc
-    nextResidue q (d % q) (x % q) =
+    q3 q (d % q) (x % q) =
         ((d * x + (q - 1)) * ((q + 1) / 2)) % q := by
-          simp [nextResidue, Nat.add_mod, Nat.mul_mod]
+          simp [q3, Nat.add_mod, Nat.mul_mod]
     _ = ((2 * y + q) * ((q + 1) / 2)) % q := by rw [hsum]
     _ = ((2 * ((q + 1) / 2)) * y + q * ((q + 1) / 2)) % q := by
           congr 1
@@ -658,22 +658,22 @@ theorem walkOK_correct (r q : Nat) (hq : 1 < q) (hodd : Odd q)
     (hc : ∀ j < r, c j % q = d j % q)
     (hrec : ∀ j < r, 2 * p (j + 1) + 1 = d j * p j)
     (hcop : ∀ j < r, Nat.Coprime (p j) q) :
-    ∀ fuel j, j + fuel ≤ r → walkOK q c fuel j (p j % q) = true := by
+    ∀ fuel j, j + fuel ≤ r → q18 q c fuel j (p j % q) = true := by
   intro fuel
   induction fuel with
-  | zero => simp [walkOK]
+  | zero => simp [q18]
   | succ fuel ih =>
       intro j hj
       have hlt : j < r := by omega
       have hunit : decide (Nat.Coprime (p j % q) q) = true :=
         decide_eq_true ((ZMod.coprime_mod_iff_coprime (p j) q).mpr (hcop j hlt))
-      have hnext : nextResidue q (c j) (p j % q) = p (j + 1) % q := by
+      have hnext : q3 q (c j) (p j % q) = p (j + 1) % q := by
         calc
-          nextResidue q (c j) (p j % q) = nextResidue q (d j % q) (p j % q) := by
-            simp only [nextResidue, Nat.add_mod, Nat.mul_mod, Nat.mod_mod]
+          q3 q (c j) (p j % q) = q3 q (d j % q) (p j % q) := by
+            simp only [q3, Nat.add_mod, Nat.mul_mod, Nat.mod_mod]
             rw [hc j hlt]
           _ = p (j + 1) % q := nextResidue_correct q _ _ _ hq hodd (hrec j hlt)
-      rw [walkOK]
+      rw [q18]
       simp only [hunit, Bool.true_and, hnext]
       exact ih (j + 1) (by omega)
 
@@ -687,14 +687,14 @@ theorem closedWalk_correct (r q : Nat) (hq : 1 < q) (hodd : Odd q)
     (hclose : p r = p 0)
     (hcop : ∀ j < r, Nat.Coprime (p j) q) :
     ∀ fuel j, j + fuel = r →
-      closedWalk q c fuel j (p j % q) (p 0 % q) = true := by
+      q19 q c fuel j (p j % q) (p 0 % q) = true := by
   intro fuel
   induction fuel with
   | zero =>
       intro j hj
       have hjeq : j = r := by omega
       subst j
-      simp [closedWalk, hclose]
+      simp [q19, hclose]
   | succ fuel ih =>
       intro j hj
       have hlt : j < r := by omega
@@ -703,13 +703,13 @@ theorem closedWalk_correct (r q : Nat) (hq : 1 < q) (hodd : Odd q)
         change Nat.gcd (p j % q) q = 1
         rw [← Nat.gcd_rec q (p j), Nat.gcd_comm q (p j)]
         exact hcop j hlt
-      have hnext : nextResidue q (c j) (p j % q) = p (j + 1) % q := by
+      have hnext : q3 q (c j) (p j % q) = p (j + 1) % q := by
         calc
-          nextResidue q (c j) (p j % q) = nextResidue q (d j % q) (p j % q) := by
-            simp only [nextResidue, Nat.add_mod, Nat.mul_mod, Nat.mod_mod]
+          q3 q (c j) (p j % q) = q3 q (d j % q) (p j % q) := by
+            simp only [q3, Nat.add_mod, Nat.mul_mod, Nat.mod_mod]
             rw [hc j hlt]
           _ = p (j + 1) % q := nextResidue_correct q _ _ _ hq hodd (hrec j hlt)
-      rw [closedWalk]
+      rw [q19]
       simp only [hunit, Bool.true_and, hnext]
       exact ih (j + 1) (by omega)
 
@@ -717,12 +717,12 @@ set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 theorem closedPrefix_of_nat_cycle (r q : Nat) (hq : 1 < q) (hodd : Odd q)
     (spec : List (Nat × Nat)) (p d : Nat → Nat)
-    (hc : ∀ j < r, coefficient q spec j % q = d j % q)
+    (hc : ∀ j < r, q1 q spec j % q = d j % q)
     (hrec : ∀ j < r, 2 * p (j + 1) + 1 = d j * p j)
     (hclose : p r = p 0)
     (hcop : ∀ j < r, Nat.Coprime (p j) q) :
-    closedPrefix r q spec = true := by
-  unfold closedPrefix
+    q15 r q spec = true := by
+  unfold q15
   apply List.any_eq_true.mpr
   refine ⟨p 0 % q, List.mem_range.mpr (Nat.mod_lt _ (by omega)), ?_⟩
   exact closedWalk_correct r q hq hodd p _ d hc hrec hclose hcop r 0 (by omega)
@@ -758,38 +758,38 @@ set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 theorem anchorPrefix_of_nat_cycle (r q : Nat) (hq : 1 < q) (hodd : Odd q)
     (spec : List (Nat × Nat)) (p d : Nat → Nat)
-    (hc : ∀ j < r, coefficient q spec j % q = d j % q)
+    (hc : ∀ j < r, q1 q spec j % q = d j % q)
     (hrec : ∀ j < r, 2 * p (j + 1) + 1 = d j * p j)
     (hclose : p r = p 0)
     (hcop : ∀ j < r, Nat.Coprime (p j) q) :
-    anchorPrefix r q spec = true := by
-  unfold anchorPrefix
+    q13 r q spec = true := by
+  unfold q13
   cases hfind : (List.range r).find?
-      (fun j => decide (coefficient q spec j % q = 0)) with
+      (fun j => decide (q1 q spec j % q = 0)) with
   | none => rfl
   | some a =>
       have ha : a < r := List.mem_range.mp (List.mem_of_find?_eq_some hfind)
-      have hzero : coefficient q spec a % q = 0 :=
+      have hzero : q1 q spec a % q = 0 :=
         of_decide_eq_true (List.find?_some
-          (p := fun j => decide (coefficient q spec j % q = 0)) hfind)
+          (p := fun j => decide (q1 q spec j % q = 0)) hfind)
       have hr : 0 < r := by omega
-      have hnext : nextResidue q (coefficient q spec a) (p a % q) =
+      have hnext : q3 q (q1 q spec a) (p a % q) =
           p (a + 1) % q := by
         calc
-          nextResidue q (coefficient q spec a) (p a % q) =
-              nextResidue q (d a % q) (p a % q) := by
-                simp only [nextResidue, Nat.add_mod, Nat.mul_mod, Nat.mod_mod]
+          q3 q (q1 q spec a) (p a % q) =
+              q3 q (d a % q) (p a % q) := by
+                simp only [q3, Nat.add_mod, Nat.mul_mod, Nat.mod_mod]
                 rw [hc a ha]
           _ = p (a + 1) % q := nextResidue_correct q _ _ _ hq hodd (hrec a ha)
-      have hconstant : nextResidue q (coefficient q spec a) (p a % q) =
-          nextResidue q 0 0 := by
-        simp [nextResidue, Nat.add_mod, Nat.mul_mod, hzero]
-      have hanchor : p ((a + 1) % r) % q = nextResidue q 0 0 := by
+      have hconstant : q3 q (q1 q spec a) (p a % q) =
+          q3 q 0 0 := by
+        simp [q3, Nat.add_mod, Nat.mul_mod, hzero]
+      have hanchor : p ((a + 1) % r) % q = q3 q 0 0 := by
         rw [nat_cycle_value_mod r hr p hclose (a + 1) (by omega)]
         exact hnext.symm.trans hconstant
       have hw := walkOK_correct (a + 1 + r) q hq hodd
         (fun j => p (j % r))
-        (fun j => coefficient q spec (j % r))
+        (fun j => q1 q spec (j % r))
         (fun j => d (j % r))
         (fun j _ => hc (j % r) (Nat.mod_lt j hr))
         (fun j _ => nat_cycle_mod_recurrence r hr p d hrec hclose j)
@@ -803,13 +803,13 @@ set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 theorem fastPrefix_of_nat_cycle (r q : Nat) (hq : 1 < q) (hodd : Odd q)
     (spec : List (Nat × Nat)) (p d : Nat → Nat)
-    (hc : ∀ j < r, coefficient q spec j % q = d j % q)
+    (hc : ∀ j < r, q1 q spec j % q = d j % q)
     (hrec : ∀ j < r, 2 * p (j + 1) + 1 = d j * p j)
     (hclose : p r = p 0)
     (hcop : ∀ j < r, Nat.Coprime (p j) q) :
-    fastPrefix r q spec = true := by
+    q16 r q spec = true := by
   rw [fastPrefix_eq_legacy]
-  unfold legacyFastPrefix
+  unfold q11
   split
   · exact anchorPrefix_of_nat_cycle r q hq hodd spec p d hc hrec hclose hcop
   · split
@@ -820,13 +820,13 @@ set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 theorem positionTest_of_nat_cycle (r q : Nat) (hq : 1 < q) (hodd : Odd q)
     (spec : List (Nat × Nat)) (p d : Nat → Nat)
-    (hc : ∀ j < r, coefficient q spec j % q = d j % q)
+    (hc : ∀ j < r, q1 q spec j % q = d j % q)
     (hrec : ∀ j < r, 2 * p (j + 1) + 1 = d j * p j)
     (hclose : p r = p 0)
     (hprod : (∏ j ∈ range r, d j) = 2 ^ r + 1)
     (hcop : ∀ j < r, Nat.Coprime (p j) q) :
-    positionTest r q spec = true := by
-  unfold positionTest
+    q5 r q spec = true := by
+  unfold q5
   apply Bool.and_eq_true_iff.mpr
   constructor
   · exact fastPrefix_of_nat_cycle r q hq hodd spec p d hc hrec hclose hcop
@@ -834,43 +834,43 @@ theorem positionTest_of_nat_cycle (r q : Nat) (hq : 1 < q) (hodd : Odd q)
     rw [exactSeed_closed r p d hrec hclose hprod]
     exact walkOK_correct r q hq hodd p _ d hc hrec hcop r 0 (by omega)
 
-def cyclicValue {r : Nat} (hr : 0 < r) (f : Fin r → Nat) (j : Nat) : Nat :=
+def q7 {r : Nat} (hr : 0 < r) (f : Fin r → Nat) (j : Nat) : Nat :=
   f ⟨j % r, Nat.mod_lt j hr⟩
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 theorem cyclicValue_at {r : Nat} (hr : 0 < r) (f : Fin r → Nat) (i : Fin r) :
-    cyclicValue hr f i.val = f i := by
-  simp [cyclicValue, Nat.mod_eq_of_lt i.isLt]
+    q7 hr f i.val = f i := by
+  simp [q7, Nat.mod_eq_of_lt i.isLt]
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 theorem positionTest_of_cycle {r : Nat} (hr : 0 < r)
     (q : Nat) (hq : 1 < q) (hodd : Odd q)
     (spec : List (Nat × Nat)) (p d : Fin r → Nat)
-    (hc : ∀ i : Fin r, coefficient q spec i.val % q = d i % q)
-    (hrec : ∀ i, 2 * p (cycleNext i) + 1 = d i * p i)
+    (hc : ∀ i : Fin r, q1 q spec i.val % q = d i % q)
+    (hrec : ∀ i, 2 * p (q6 i) + 1 = d i * p i)
     (hprod : (∏ i, d i) = 2 ^ r + 1)
     (hp : ∀ i, (p i).Prime) (hlarge : ∀ i, q < p i) :
-    positionTest r q spec = true := by
+    q5 r q spec = true := by
   apply positionTest_of_nat_cycle r q hq hodd spec
-    (cyclicValue hr p) (cyclicValue hr d)
+    (q7 hr p) (q7 hr d)
   · intro j hj
-    simpa [cyclicValue, Nat.mod_eq_of_lt hj] using hc ⟨j, hj⟩
+    simpa [q7, Nat.mod_eq_of_lt hj] using hc ⟨j, hj⟩
   · intro j hj
-    have hnext : cycleNext (⟨j, hj⟩ : Fin r) =
+    have hnext : q6 (⟨j, hj⟩ : Fin r) =
         ⟨(j + 1) % r, Nat.mod_lt _ hr⟩ := rfl
-    simpa [cyclicValue, Nat.mod_eq_of_lt hj, hnext] using hrec ⟨j, hj⟩
-  · simp [cyclicValue]
+    simpa [q7, Nat.mod_eq_of_lt hj, hnext] using hrec ⟨j, hj⟩
+  · simp [q7]
   · calc
-      (∏ j ∈ range r, cyclicValue hr d j) = ∏ i : Fin r, cyclicValue hr d i.val :=
-        (Fin.prod_univ_eq_prod_range (cyclicValue hr d) r).symm
+      (∏ j ∈ range r, q7 hr d j) = ∏ i : Fin r, q7 hr d i.val :=
+        (Fin.prod_univ_eq_prod_range (q7 hr d) r).symm
       _ = ∏ i, d i := prod_congr rfl fun i _ => cyclicValue_at hr d i
       _ = 2 ^ r + 1 := hprod
   · intro j hj
     have hi := hp ⟨j, hj⟩
     have hl := hlarge ⟨j, hj⟩
-    simpa [cyclicValue, Nat.mod_eq_of_lt hj] using
+    simpa [q7, Nat.mod_eq_of_lt hj] using
       hi.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt (by omega) hl)
 
 end A245211New
@@ -891,29 +891,29 @@ open Finset
 /-- Multiplying the position multipliers counts every token exactly once. -/
 theorem prod_tokenMultiplier {ι : Type*} [Fintype ι] [DecidableEq ι]
     (L : List ℕ) (pos : Fin L.length → ι) :
-    (∏ i, tokenMultiplier L pos i) = L.prod := by
+    (∏ i, q2 L pos i) = L.prod := by
   classical
-  unfold tokenMultiplier
+  unfold q2
   rw [prod_comm]
   simp
 
 /-- The checker's list representation, with the value before the position. -/
-def tokenSpec {r : ℕ} (L : List ℕ) (pos : Fin L.length → Fin r) :
+def q12 {r : ℕ} (L : List ℕ) (pos : Fin L.length → Fin r) :
     List (ℕ × ℕ) :=
   List.ofFn fun j => (L[j], (pos j).val)
 
-@[simp] theorem coefficient_nil (q j : ℕ) : coefficient q [] j = 1 := rfl
+@[simp] theorem coefficient_nil (q j : ℕ) : q1 q [] j = 1 := rfl
 
 @[simp] theorem coefficient_cons (q : ℕ) (tp : ℕ × ℕ)
     (spec : List (ℕ × ℕ)) (j : ℕ) :
-    coefficient q (tp :: spec) j =
-      if tp.2 = j then (tp.1 % q * coefficient q spec j) % q
-      else coefficient q spec j := rfl
+    q1 q (tp :: spec) j =
+      if tp.2 = j then (tp.1 % q * q1 q spec j) % q
+      else q1 q spec j := rfl
 
 /-- The modular fold computes the residue of the selected ordinary product. -/
 theorem coefficient_eq_map_prod_mod (q : ℕ) (hq : 1 < q)
     (spec : List (ℕ × ℕ)) (j : ℕ) :
-    coefficient q spec j =
+    q1 q spec j =
       (spec.map (fun tp => if tp.2 = j then tp.1 else 1)).prod % q := by
   induction spec with
   | nil => simp [Nat.mod_eq_of_lt hq]
@@ -921,29 +921,29 @@ theorem coefficient_eq_map_prod_mod (q : ℕ) (hq : 1 < q)
       rw [coefficient_cons, List.map_cons, List.prod_cons, ih]
       by_cases hpos : tp.2 = j <;> simp [hpos, Nat.mul_mod]
 
-/-- The coefficient is already reduced when the modulus exceeds one. -/
+/-- The q1 is already reduced when the modulus exceeds one. -/
 @[simp] theorem coefficient_mod (q : ℕ) (hq : 1 < q)
     (spec : List (ℕ × ℕ)) (j : ℕ) :
-    coefficient q spec j % q = coefficient q spec j := by
+    q1 q spec j % q = q1 q spec j := by
   simp only [coefficient_eq_map_prod_mod q hq spec j, Nat.mod_mod]
 
 /-- An allocated token specification yields exactly the multiplier residue. -/
 theorem coefficient_tokenSpec {r : ℕ} (q : ℕ) (hq : 1 < q)
     (L : List ℕ) (pos : Fin L.length → Fin r) (i : Fin r) :
-    coefficient q (tokenSpec L pos) i.val = tokenMultiplier L pos i % q := by
+    q1 q (q12 L pos) i.val = q2 L pos i % q := by
   rw [coefficient_eq_map_prod_mod q hq]
-  simp [tokenSpec, tokenMultiplier, List.map_ofFn, Fin.prod_ofFn, Fin.val_eq_val]
+  simp [q12, q2, List.map_ofFn, Fin.prod_ofFn, Fin.val_eq_val]
 
 theorem coefficient_tokenSpec_mod {r : ℕ} (q : ℕ) (hq : 1 < q)
     (L : List ℕ) (pos : Fin L.length → Fin r) (i : Fin r) :
-    coefficient q (tokenSpec L pos) i.val % q = tokenMultiplier L pos i % q := by
+    q1 q (q12 L pos) i.val % q = q2 L pos i % q := by
   rw [coefficient_mod q hq, coefficient_tokenSpec q hq]
 
 /-- All neutral tokens can be filtered out in one step. -/
 theorem coefficient_filter_ne_one (q : ℕ) (hq : 1 < q)
     (spec : List (ℕ × ℕ)) (j : ℕ) :
-    coefficient q (spec.filter (fun tp => decide (tp.1 % q ≠ 1))) j =
-      coefficient q spec j := by
+    q1 q (spec.filter (fun tp => decide (tp.1 % q ≠ 1))) j =
+      q1 q spec j := by
   induction spec with
   | nil => rfl
   | cons tp spec ih =>
@@ -952,22 +952,22 @@ theorem coefficient_filter_ne_one (q : ℕ) (hq : 1 < q)
         simp [List.filter_cons, htp, coefficient_cons, ih, coefficient_mod q hq]
 
 /-- The reduced list used by a modular certificate.  Its entries retain their
-original values; the checker's coefficient function reduces those values. -/
-def projectedTokenSpec {r : ℕ} (q : ℕ) (L : List ℕ)
+original values; the checker's q1 function reduces those values. -/
+def q14 {r : ℕ} (q : ℕ) (L : List ℕ)
     (pos : Fin L.length → Fin r) : List (ℕ × ℕ) :=
-  (tokenSpec L pos).filter fun tp => decide (tp.1 % q ≠ 1)
+  (q12 L pos).filter fun tp => decide (tp.1 % q ≠ 1)
 
-/-- Specifications with the same coefficient function give the same test. -/
+/-- Specifications with the same q1 function give the same test. -/
 theorem positionTest_congr (r q : ℕ) (spec spec' : List (ℕ × ℕ))
-    (h : ∀ j, coefficient q spec j = coefficient q spec' j) :
-    positionTest r q spec = positionTest r q spec' := by
-  have hfun : coefficient q spec = coefficient q spec' := funext h
-  simp only [positionTest, fastPrefix_eq_legacy, legacyFastPrefix, anchorPrefix, closedPrefix, hfun]
+    (h : ∀ j, q1 q spec j = q1 q spec' j) :
+    q5 r q spec = q5 r q spec' := by
+  have hfun : q1 q spec = q1 q spec' := funext h
+  simp only [q5, fastPrefix_eq_legacy, q11, q13, q15, hfun]
 
 theorem positionTest_filter_ne_one (r q : ℕ) (hq : 1 < q)
     (spec : List (ℕ × ℕ)) :
-    positionTest r q (spec.filter (fun tp => decide (tp.1 % q ≠ 1))) =
-      positionTest r q spec := by
+    q5 r q (spec.filter (fun tp => decide (tp.1 % q ≠ 1))) =
+      q5 r q spec := by
   apply positionTest_congr
   intro j
   exact coefficient_filter_ne_one q hq spec j
@@ -977,10 +977,10 @@ theorem positionTest_of_token_cycle {r : ℕ} (hr : 0 < r)
     (q : ℕ) (hq : 1 < q) (hodd : Odd q)
     (L : List ℕ) (pos : Fin L.length → Fin r) (p : Fin r → ℕ)
     (hfactor : L.prod = 2 ^ r + 1)
-    (hrec : ∀ i, 2 * p (cycleNext i) + 1 = tokenMultiplier L pos i * p i)
+    (hrec : ∀ i, 2 * p (q6 i) + 1 = q2 L pos i * p i)
     (hp : ∀ i, (p i).Prime) (hlarge : ∀ i, q < p i) :
-    positionTest r q (tokenSpec L pos) = true := by
-  apply positionTest_of_cycle hr q hq hodd (tokenSpec L pos) p (tokenMultiplier L pos)
+    q5 r q (q12 L pos) = true := by
+  apply positionTest_of_cycle hr q hq hodd (q12 L pos) p (q2 L pos)
   · exact coefficient_tokenSpec_mod q hq L pos
   · exact hrec
   · exact (prod_tokenMultiplier L pos).trans hfactor
@@ -992,10 +992,10 @@ theorem positionTest_of_projected_token_cycle {r : ℕ} (hr : 0 < r)
     (q : ℕ) (hq : 1 < q) (hodd : Odd q)
     (L : List ℕ) (pos : Fin L.length → Fin r) (p : Fin r → ℕ)
     (hfactor : L.prod = 2 ^ r + 1)
-    (hrec : ∀ i, 2 * p (cycleNext i) + 1 = tokenMultiplier L pos i * p i)
+    (hrec : ∀ i, 2 * p (q6 i) + 1 = q2 L pos i * p i)
     (hp : ∀ i, (p i).Prime) (hlarge : ∀ i, q < p i) :
-    positionTest r q (projectedTokenSpec q L pos) = true := by
-  unfold projectedTokenSpec
+    q5 r q (q14 q L pos) = true := by
+  unfold q14
   rw [positionTest_filter_ne_one r q hq]
   exact positionTest_of_token_cycle hr q hq hodd L pos p hfactor hrec hp hlarge
 
@@ -1011,12 +1011,12 @@ leaves one projected specification, independent of every other position.
 
 namespace A245211New
 
-abbrev factors65 : List Nat := [3, 11, 131, 2731, 409891, 7623851]
+abbrev q10 : List Nat := [3, 11, 131, 2731, 409891, 7623851]
 
 set_option maxRecDepth 1000000 in
 set_option maxHeartbeats 0 in
 private theorem count65_rejected :
-    positionTest 65 5 [(3, 0)] = false := by
+    q5 65 5 [(3, 0)] = false := by
   decide +kernel
 
 set_option maxRecDepth 1000000 in
@@ -1024,27 +1024,27 @@ set_option maxHeartbeats 0 in
 theorem no_fixed_count65 {n : Nat} (hs : Squarefree n)
     (hr : n.primeFactors.card = 65) : OeisA245211.a n ≠ n := by
   intro ha
-  have hprime : ∀ q ∈ factors65, Nat.Prime q := by
-    norm_num [factors65]
-  have hfactor : factors65.prod = 2 ^ 65 + 1 := by
-    norm_num [factors65]
+  have hprime : ∀ q ∈ q10, Nat.Prime q := by
+    norm_num [q10]
+  have hfactor : q10.prod = 2 ^ 65 + 1 := by
+    norm_num [q10]
   obtain ⟨pos, p, hzero, hp, hrec⟩ :=
     squarefree_token_cycle hs ha hr (by decide)
-      factors65 hprime hfactor (0 : Fin 6)
+      q10 hprime hfactor (0 : Fin 6)
   have hlarge (i : Fin 65) : 5 < p i := by
     exact lt_trans (by norm_num : 5 < 2 ^ (65 - 1)) (hp i).2
-  have hspec : tokenSpec factors65 pos =
+  have hspec : q12 q10 pos =
       [(3, 0), (11, (pos 1).val), (131, (pos 2).val),
         (2731, (pos 3).val), (409891, (pos 4).val),
         (7623851, (pos 5).val)] := by
-    simp [tokenSpec, factors65, List.ofFn_succ, hzero]
-  have hfiltered : projectedTokenSpec 5 factors65 pos = [(3, 0)] := by
-    change (tokenSpec factors65 pos).filter
+    simp [q12, q10, List.ofFn_succ, hzero]
+  have hfiltered : q14 5 q10 pos = [(3, 0)] := by
+    change (q12 q10 pos).filter
       (fun tp => decide (tp.1 % 5 ≠ 1)) = [(3, 0)]
     rw [hspec]
     norm_num [List.filter_cons, List.filter_nil]
   have hh := positionTest_of_projected_token_cycle (by decide)
-    5 (by decide) (by decide) factors65 pos p hfactor hrec
+    5 (by decide) (by decide) q10 pos p hfactor hrec
       (fun i => (hp i).1) hlarge
   rw [hfiltered, count65_rejected] at hh
   cases hh
