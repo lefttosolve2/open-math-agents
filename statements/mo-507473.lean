@@ -13,7 +13,6 @@ Do not prove it here: the theorem body stays `sorry`. A person reviews the trans
 namespace OMA.S_mo_507473
 
 open Matrix
-open Quotient
 
 variables {n k : ℕ} [Fact (0 < n)] [Fact (0 < k)]
 
@@ -24,7 +23,7 @@ abbrev B_n := {A : Matrix (Fin n) (Fin n) ℂ // Matrix.IsHermitian A ∧ ‖A�
 abbrev A_n_k := (B_n)^k \ {p : Fin k → B_n ∣ ∀ i, (p i).1 = (p 0).1}
 
 /-- The homotopy type of the quotient A(n,k)/U(n). -/
-theorem main : ∀ (n k : ℕ), 0 < n → 0 < k → TopologicalSpace (Quotient (MulAction.orbitRel Matrix.unitaryGroup A_n_k)) := by
+theorem main : ∀ (n k : ℕ), 0 < n → 0 < k → ∃ (space : TopologicalSpace), (∀ x y : space, x ≈ y ↔ ∃ u : Matrix.unitaryGroup (Fin n) ℂ, ∀ i : Fin k, (u • (A_n_k i)) ≈ (space i))) := by
   sorry
 
 end OMA.S_mo_507473
