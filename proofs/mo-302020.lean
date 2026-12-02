@@ -108,7 +108,7 @@ private lemma leray_hirsch_homog_coeff
       refine Finset.sum_eq_zero fun d _ => ?_
       rw [if_neg (fun hdm => hk (by omega))]
   obtain ⟨α₀, _, huniq⟩ := hLH ϑ
-  have heq : α = α' := (huniq α hα).trans (huniq α' hϑ').symm
+  have heq := (huniq α hα).trans (huniq α' hϑ').symm
   intro k
   rw [heq]
   constructor
@@ -118,87 +118,6 @@ private lemma leray_hirsch_homog_coeff
   · intro hk
     simp only [α', if_neg (Nat.not_le.mpr hk)]
 
-private lemma part1_characterization
-    {H_B H_E : Type*} [CommRing H_B] [CommRing H_E]
-    (B_deg : ℕ → AddSubgroup H_B) [GradedRing B_deg]
-    (E_deg : ℕ → AddSubgroup H_E) [GradedRing E_deg]
-    (h : ℕ) (s : ℕ) (π_star : H_B →+* H_E) (χ : H_E) (i_star : H_E →+* CPnCohomology h)
-    (_hs1 : 1 ≤ s) (hsh : s ≤ h)
-    (hLH_all : IsLerayHirsch h H_B B_deg H_E E_deg π_star χ i_star) :
-    (∀ ϑ : H_E, ϑ ∈ E_deg (2 * s) → i_star ϑ = muClass h ^ s → ϑ = χ ^ s) ↔
-      ∀ j ∈ Finset.Icc 1 s, Subsingleton (B_deg (2 * j)) := by
-  rcases hLH_all with ⟨hB0, hπ, hχ, hLH, hiχ, hiπ⟩
-  let sFin : Fin (h + 1) := ⟨s, Nat.lt_succ_of_le hsh⟩
-  constructor
-  · intro hforall j hj
-    rw [Finset.mem_Icc] at hj
-    refine ⟨fun ⟨β₁, hβ₁⟩ ⟨β₂, hβ₂⟩ => Subtype.ext ?_⟩
-    dsimp only
-    suffices hzero : ∀ β : H_B, β ∈ B_deg (2 * j) → β = 0 by
-      rw [hzero β₁ hβ₁, hzero β₂ hβ₂]
-    intro β hβ
-    let ϑ : H_E := χ ^ s + π_star β * χ ^ (s - j)
-    have hϑ_mem : ϑ ∈ E_deg (2 * s) := by
-      refine AddSubgroup.add_mem _ ?_ ?_
-      · rw [show 2 * s = s * 2 by ring]
-        exact graded_pow_mem E_deg hχ s
-      · rw [show 2 * s = 2 * j + (s - j) * 2 by omega]
-        exact SetLike.mul_mem_graded (hπ (2 * j) β hβ) (graded_pow_mem E_deg hχ (s - j))
-    have hiϑ : i_star ϑ = muClass h ^ s := by
-      simp only [ϑ, map_add, map_mul, map_pow, hiχ]
-      rw [hiπ (2 * j) β (by omega) hβ, zero_mul, add_zero]
-    have hϑeq : ϑ = χ ^ s := hforall ϑ hϑ_mem hiϑ
-    have hterm0 : π_star β * χ ^ (s - j) = 0 := by
-      have := congrArg (fun x => x - χ ^ s) hϑeq
-      simpa only [ϑ, add_sub_cancel_left, sub_self] using this
-    let k₀ : Fin (h + 1) := ⟨s - j, by omega⟩
-    let α₁ : Fin (h + 1) → H_B := fun k => if k = k₀ then β else 0
-    have hsum1 : (0 : H_E) = ∑ k : Fin (h + 1), π_star (α₁ k) * χ ^ k.1 := by
-      rw [Finset.sum_eq_single k₀]
-      · simp only [α₁, ↓reduceIte, k₀, hterm0]
-      · intro k _ hk
-        simp only [α₁, if_neg hk, map_zero, zero_mul]
-      · intro hk
-        exact (hk (Finset.mem_univ k₀)).elim
-    have hsum2 : (0 : H_E) = ∑ k : Fin (h + 1), π_star ((0 : Fin (h + 1) → H_B) k) * χ ^ k.1 := by
-      simp
-    obtain ⟨_, _, huniq⟩ := hLH 0
-    have heq := (huniq α₁ hsum1).trans (huniq 0 hsum2).symm
-    simpa [α₁] using congrFun heq k₀
-  · intro hsub ϑ hϑ hiϑ
-    obtain ⟨α, hα, _⟩ := hLH ϑ
-    have hcoeff := leray_hirsch_homog_coeff B_deg E_deg h π_star hπ χ hχ hLH hϑ hα
-    have hα_s : ∃ c : ℤ, α sFin = (c : H_B) := by
-      apply hB0
-      have := (hcoeff sFin).1 (by simp [sFin])
-      simpa [sFin] using this
-    obtain ⟨c, hc⟩ := hα_s
-    have hzero_other : ∀ k : Fin (h + 1), k ≠ sFin → α k = 0 := by
-      intro k hk
-      by_cases hk_le : k.1 ≤ s
-      · have hk_lt : k.1 < s := lt_of_le_of_ne hk_le (fun hks => hk (Fin.ext hks))
-        let j : ℕ := s - k.1
-        have hj : j ∈ Finset.Icc 1 s := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-        have : Subsingleton (B_deg (2 * j)) := hsub j hj
-        have hmem : α k ∈ B_deg (2 * j) := by
-          have := (hcoeff k).1 (by omega)
-          rwa [show 2 * s - 2 * k.1 = 2 * j by omega] at this
-        have := Subsingleton.elim (⟨α k, hmem⟩ : B_deg (2 * j)) 0
-        exact congrArg Subtype.val this
-      · exact (hcoeff k).2 (by omega)
-    have hsum : ∑ k : Fin (h + 1), π_star (α k) * χ ^ k.1 = π_star (α sFin) * χ ^ s := by
-      refine Finset.sum_eq_single sFin (fun k _ hk => ?_) (fun hk => (hk (Finset.mem_univ sFin)).elim)
-      rw [hzero_other k hk, map_zero, zero_mul]
-    have hϑ_simp : ϑ = π_star (α sFin) * χ ^ s := hα.trans hsum
-    have hc1 : c = 1 := by
-      have h1 : (c : CPnCohomology h) * muClass h ^ s = muClass h ^ s := by
-        calc
-          (c : CPnCohomology h) * muClass h ^ s = i_star (π_star (c : H_B) * χ ^ s) := by
-            simp [hiχ]
-          _ = i_star ϑ := by rw [hϑ_simp, hc]
-          _ = muClass h ^ s := hiϑ
-      exact (muClass_pow_eq_iff h s hsh c).mp h1
-    rw [hϑ_simp, hc, hc1, Int.cast_one, map_one, one_mul]
 
 section Counterexample
 
@@ -215,26 +134,22 @@ private def dualDeg : ℕ → AddSubgroup (DualNumber ℤ)
       neg_mem' := fun hx => by dsimp at hx ⊢; simp [hx] }
   | _ + 1 => ⊥
 
-private lemma mem_dualDeg_zero (x : DualNumber ℤ) : x ∈ dualDeg 0 ↔ x.snd = 0 := Iff.rfl
+private lemma mdz (x : DualNumber ℤ) : x ∈ dualDeg 0 ↔ x.snd = 0 := Iff.rfl
 
-private lemma mem_dualDeg_two (x : DualNumber ℤ) : x ∈ dualDeg 2 ↔ x.fst = 0 := Iff.rfl
+private lemma mdt (x : DualNumber ℤ) : x ∈ dualDeg 2 ↔ x.fst = 0 := Iff.rfl
 
-private lemma mem_dualDeg_ne {m : ℕ} (hm0 : m ≠ 0) (hm2 : m ≠ 2) (x : DualNumber ℤ) :
+private lemma mdn {m : ℕ} (hm0 : m ≠ 0) (hm2 : m ≠ 2) (x : DualNumber ℤ) :
     x ∈ dualDeg m ↔ x = 0 := by
-  cases m with
-  | zero => exact (hm0 rfl).elim
-  | succ m =>
-    cases m with
-    | zero => exact Iff.rfl
-    | succ m =>
-      cases m with
-      | zero => exact (hm2 rfl).elim
-      | succ m => exact Iff.rfl
+  rcases m with _ | _ | _ | m
+  · exact (hm0 rfl).elim
+  · exact Iff.rfl
+  · exact (hm2 rfl).elim
+  · exact Iff.rfl
 
 private def dualDecompose : DualNumber ℤ →+ ⨁ m : ℕ, dualDeg m where
   toFun x :=
-    DirectSum.of (fun m => dualDeg m) 0 ⟨TrivSqZeroExt.inl x.fst, by simp [mem_dualDeg_zero]⟩ +
-      DirectSum.of (fun m => dualDeg m) 2 ⟨TrivSqZeroExt.inr x.snd, by simp [mem_dualDeg_two]⟩
+    DirectSum.of (fun m => dualDeg m) 0 ⟨TrivSqZeroExt.inl x.fst, by simp [mdz]⟩ +
+      DirectSum.of (fun m => dualDeg m) 2 ⟨TrivSqZeroExt.inr x.snd, by simp [mdt]⟩
   map_zero' := by
     simp only [TrivSqZeroExt.fst_zero, TrivSqZeroExt.snd_zero, TrivSqZeroExt.inl_zero,
       TrivSqZeroExt.inr_zero]
@@ -244,50 +159,50 @@ private def dualDecompose : DualNumber ℤ →+ ⨁ m : ℕ, dualDeg m where
   map_add' x y := by
     simp only [TrivSqZeroExt.fst_add, TrivSqZeroExt.snd_add]
     have h0 :
-        (⟨TrivSqZeroExt.inl (x.fst + y.fst), by simp [mem_dualDeg_zero]⟩ : dualDeg 0) =
-          ⟨TrivSqZeroExt.inl x.fst, by simp [mem_dualDeg_zero]⟩ +
-            ⟨TrivSqZeroExt.inl y.fst, by simp [mem_dualDeg_zero]⟩ := by
+        (⟨TrivSqZeroExt.inl (x.fst + y.fst), by simp [mdz]⟩ : dualDeg 0) =
+          ⟨TrivSqZeroExt.inl x.fst, by simp [mdz]⟩ +
+            ⟨TrivSqZeroExt.inl y.fst, by simp [mdz]⟩ := by
       ext <;> simp
     have h2 :
-        (⟨TrivSqZeroExt.inr (x.snd + y.snd), by simp [mem_dualDeg_two]⟩ : dualDeg 2) =
-          ⟨TrivSqZeroExt.inr x.snd, by simp [mem_dualDeg_two]⟩ +
-            ⟨TrivSqZeroExt.inr y.snd, by simp [mem_dualDeg_two]⟩ := by
+        (⟨TrivSqZeroExt.inr (x.snd + y.snd), by simp [mdt]⟩ : dualDeg 2) =
+          ⟨TrivSqZeroExt.inr x.snd, by simp [mdt]⟩ +
+            ⟨TrivSqZeroExt.inr y.snd, by simp [mdt]⟩ := by
       ext <;> simp
     rw [h0, h2, map_add, map_add]
     abel
 
 private lemma dualGradedRing_nonempty : Nonempty (GradedRing dualDeg) :=
-  ⟨{ one_mem := by simp [mem_dualDeg_zero]
+  ⟨{ one_mem := by simp [mdz]
      mul_mem := fun {i j a b} ha hb => by
        by_cases hi0 : i = 0
        · subst hi0
-         rw [mem_dualDeg_zero] at ha
+         rw [mdz] at ha
          by_cases hj0 : j = 0
          · subst hj0
-           rw [mem_dualDeg_zero] at hb ⊢
+           rw [mdz] at hb ⊢
            simp [ha, hb]
          · by_cases hj2 : j = 2
            · subst hj2
-             rw [mem_dualDeg_two] at hb ⊢
+             rw [mdt] at hb ⊢
              simp [hb]
-           · rw [mem_dualDeg_ne hj0 hj2] at hb
+           · rw [mdn hj0 hj2] at hb
              simp [hb]
        · by_cases hi2 : i = 2
          · subst hi2
-           rw [mem_dualDeg_two] at ha
+           rw [mdt] at ha
            by_cases hj0 : j = 0
            · subst hj0
-             rw [mem_dualDeg_zero] at hb
-             rw [add_zero, mem_dualDeg_two]
+             rw [mdz] at hb
+             rw [add_zero, mdt]
              simp [ha]
            · by_cases hj2 : j = 2
              · subst hj2
-               rw [mem_dualDeg_two] at hb
-               rw [mem_dualDeg_ne (by decide) (by decide)]
+               rw [mdt] at hb
+               rw [mdn (by decide) (by decide)]
                ext <;> simp [ha, hb]
-             · rw [mem_dualDeg_ne hj0 hj2] at hb
+             · rw [mdn hj0 hj2] at hb
                simp [hb]
-         · rw [mem_dualDeg_ne hi0 hi2] at ha
+         · rw [mdn hi0 hi2] at ha
            simp [ha]
      decompose' := dualDecompose
      left_inv := fun x => by
@@ -306,25 +221,25 @@ private lemma dualGradedRing_nonempty : Nonempty (GradedRing dualDeg) :=
          dsimp only [dualDecompose, AddMonoidHom.coe_mk, ZeroHom.coe_mk]
          by_cases hm0 : m = 0
          · subst hm0
-           rw [mem_dualDeg_zero] at hy
-           have hy_eq : (⟨TrivSqZeroExt.inl y.fst, by simp [mem_dualDeg_zero]⟩ : dualDeg 0) =
+           rw [mdz] at hy
+           have hy_eq : (⟨TrivSqZeroExt.inl y.fst, by simp [mdz]⟩ : dualDeg 0) =
                ⟨y, hy⟩ := by
              ext <;> simp [hy]
-           have hy_zero : (⟨TrivSqZeroExt.inr y.snd, by simp [mem_dualDeg_two]⟩ : dualDeg 2) = 0 := by
+           have hy_zero : (⟨TrivSqZeroExt.inr y.snd, by simp [mdt]⟩ : dualDeg 2) = 0 := by
              ext <;> simp [hy]
            rw [hy_eq, hy_zero, map_zero, add_zero]
          · by_cases hm2 : m = 2
            · subst hm2
-             rw [mem_dualDeg_two] at hy
-             have hy_zero : (⟨TrivSqZeroExt.inl y.fst, by simp [mem_dualDeg_zero]⟩ : dualDeg 0) = 0 := by
+             rw [mdt] at hy
+             have hy_zero : (⟨TrivSqZeroExt.inl y.fst, by simp [mdz]⟩ : dualDeg 0) = 0 := by
                ext <;> simp [hy]
-             have hy_eq : (⟨TrivSqZeroExt.inr y.snd, by simp [mem_dualDeg_two]⟩ : dualDeg 2) =
+             have hy_eq : (⟨TrivSqZeroExt.inr y.snd, by simp [mdt]⟩ : dualDeg 2) =
                  ⟨y, hy⟩ := by
                ext <;> simp [hy]
              rw [hy_zero, hy_eq, map_zero, zero_add]
-           · rw [mem_dualDeg_ne hm0 hm2] at hy
+           · rw [mdn hm0 hm2] at hy
              subst hy
-             have hz : (⟨0, by rw [mem_dualDeg_ne hm0 hm2]⟩ : dualDeg m) = 0 := rfl
+             have hz : (⟨0, by rw [mdn hm0 hm2]⟩ : dualDeg m) = 0 := rfl
              have h0 : (⟨TrivSqZeroExt.inl (0 : ℤ), by simp⟩ : dualDeg 0) = 0 := by
                ext <;> simp
              have h2 : (⟨TrivSqZeroExt.inr (0 : ℤ), by simp⟩ : dualDeg 2) = 0 := by
@@ -346,7 +261,7 @@ private noncomputable def coeffCP (h : ℕ) : CPnCohomology h →+ (ℕ → ℤ)
       ext k
       by_cases hk : k ≤ h
       · simp only [AddMonoidHom.coe_mk, ZeroHom.coe_mk, if_pos hk, Pi.zero_apply]
-        have hp' : p ∈ Ideal.span {(Polynomial.X : Polynomial ℤ) ^ (h + 1)} := hp
+        have hp' := hp
         obtain ⟨q, hq⟩ := Ideal.mem_span_singleton.mp hp'
         rw [hq, mul_comm, coeff_mul_X_pow_lt (Nat.lt_succ_of_le hk)]
       · simp [hk])
@@ -440,7 +355,7 @@ private lemma coeffCP_mul (h : ℕ) (u v : CPnCohomology h) (k : ℕ) (hk : k �
   rw [← map_mul, coeffCP_mk, if_pos hk, Polynomial.coeff_mul,
     Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i j => p.coeff i * q.coeff j) k]
   refine Finset.sum_congr rfl fun i hi => ?_
-  have hi' : i ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
+  have hi' := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
   rw [coeffCP_mk, if_pos (hi'.trans hk), coeffCP_mk, if_pos (by omega)]
 
 private def prodDeg (h : ℕ) (m : ℕ) : AddSubgroup (DualNumber (CPnCohomology h)) where
@@ -619,7 +534,7 @@ private lemma prodGradedRing_nonempty (h : ℕ) : Nonempty (GradedRing (prodDeg 
        · simp only [TrivSqZeroExt.fst_mul]
          rw [coeffCP_mul h u.fst v.fst k hk]
          refine Finset.sum_eq_zero fun a ha => ?_
-         have hak : a ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp ha)
+         have hak := Nat.lt_succ_iff.mp (Finset.mem_range.mp ha)
          by_cases ha_eq : 2 * a = i
          · have hb_ne : 2 * (k - a) ≠ j := fun hbj => hm (by omega)
            rw [hv.1 (k - a) (by omega) hb_ne, mul_zero]
@@ -628,14 +543,14 @@ private lemma prodGradedRing_nonempty (h : ℕ) : Nonempty (GradedRing (prodDeg 
          rw [map_add, Pi.add_apply, coeffCP_mul h u.fst v.snd k hk, coeffCP_mul h u.snd v.fst k hk]
          have hs1 : (∑ a ∈ Finset.range (k + 1), coeffCP h u.fst a * coeffCP h v.snd (k - a)) = 0 := by
            refine Finset.sum_eq_zero fun a ha => ?_
-           have hak : a ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp ha)
+           have hak := Nat.lt_succ_iff.mp (Finset.mem_range.mp ha)
            by_cases ha_eq : 2 * a = i
            · have hb_ne : 2 * (k - a) + 2 ≠ j := fun hbj => hm (by omega)
              rw [hv.2 (k - a) (by omega) hb_ne, mul_zero]
            · rw [hu.1 a (hak.trans hk) ha_eq, zero_mul]
          have hs2 : (∑ a ∈ Finset.range (k + 1), coeffCP h u.snd a * coeffCP h v.fst (k - a)) = 0 := by
            refine Finset.sum_eq_zero fun a ha => ?_
-           have hak : a ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp ha)
+           have hak := Nat.lt_succ_iff.mp (Finset.mem_range.mp ha)
            by_cases ha_eq : 2 * a + 2 = i
            · have hb_ne : 2 * (k - a) ≠ j := fun hbj => hm (by omega)
              rw [hv.1 (k - a) (by omega) hb_ne, mul_zero]
@@ -691,131 +606,196 @@ private lemma prodPiStar_snd (h : ℕ) (x : DualNumber ℤ) :
     (prodPiStar h x).snd = (x.snd : CPnCohomology h) := by
   simp [prodPiStar]
 
-private lemma part2_counterexample (h s : ℕ) (hs1 : 1 ≤ s) (hsh : s ≤ h) :
-    ∃ (H_B : Type) (_ : CommRing H_B) (B_deg : ℕ → AddSubgroup H_B) (_ : GradedRing B_deg)
-      (H_E : Type) (_ : CommRing H_E) (E_deg : ℕ → AddSubgroup H_E) (_ : GradedRing E_deg)
-      (π_star : H_B →+* H_E) (χ : H_E) (i_star : H_E →+* CPnCohomology h) (ϑ : H_E),
-      IsLerayHirsch h H_B B_deg H_E E_deg π_star χ i_star ∧
-      ϑ ∈ E_deg (2 * s) ∧ i_star ϑ = muClass h ^ s ∧ ϑ ≠ χ ^ s := by
-  obtain ⟨_⟩ := dualGradedRing_nonempty
-  obtain ⟨_⟩ := prodGradedRing_nonempty h
-  let χ : DualNumber (CPnCohomology h) := TrivSqZeroExt.inl (muClass h)
-  let i_star : DualNumber (CPnCohomology h) →+* CPnCohomology h :=
-    (TrivSqZeroExt.fstHom ℤ (CPnCohomology h) (CPnCohomology h)).toRingHom
-  let ϑ : DualNumber (CPnCohomology h) := (muClass h ^ s, muClass h ^ (s - 1))
-  have hχ_pow : ∀ k : ℕ, χ ^ k = TrivSqZeroExt.inl (muClass h ^ k) := fun k => by
-    induction k with
-    | zero => simp [χ]
-    | succ k ih =>
-      rw [pow_succ, ih]
-      ext <;> simp [χ, pow_succ]
-  have hLH_full :
-      IsLerayHirsch h (DualNumber ℤ) dualDeg (DualNumber (CPnCohomology h)) (prodDeg h)
-        (prodPiStar h) χ i_star := by
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-    · intro α hα
-      rw [mem_dualDeg_zero] at hα
-      refine ⟨α.fst, ?_⟩
-      ext <;> simp [hα]
-    · intro d α hα
-      refine ⟨fun k hk hm => ?_, fun k hk hm => ?_⟩
-      · by_cases hk0 : k = 0
-        · subst hk0
-          have hd0 : d ≠ 0 := fun h0 => hm (by simp [h0])
-          by_cases hd2 : d = 2
-          · subst hd2
-            rw [mem_dualDeg_two] at hα
-            simp [hα]
-          · rw [mem_dualDeg_ne hd0 hd2] at hα
-            simp [hα]
-        · have h1 : (α.fst : CPnCohomology h) = (α.fst : CPnCohomology h) * muClass h ^ 0 := by
-            simp
-          rw [prodPiStar_fst, h1, coeffCP_int_mul_mu_pow h α.fst 0 k (Nat.zero_le h), if_neg hk0]
-      · by_cases hk0 : k = 0
-        · subst hk0
-          have hd2 : d ≠ 2 := fun h2 => hm (by simp [h2])
-          by_cases hd0 : d = 0
-          · subst hd0
-            rw [mem_dualDeg_zero] at hα
-            simp [hα]
-          · rw [mem_dualDeg_ne hd0 hd2] at hα
-            simp [hα]
-        · have h1 : (α.snd : CPnCohomology h) = (α.snd : CPnCohomology h) * muClass h ^ 0 := by
-            simp
-          rw [prodPiStar_snd, h1, coeffCP_int_mul_mu_pow h α.snd 0 k (Nat.zero_le h), if_neg hk0]
-    · refine ⟨fun k hk hm => ?_, fun k hk _ => by simp [χ]⟩
-      simp only [χ, TrivSqZeroExt.fst_inl]
-      have h1 : muClass h = (1 : ℤ) * muClass h ^ 1 := by simp
-      rw [h1, coeffCP_int_mul_mu_pow h 1 1 k (by omega), if_neg (fun hk1 => hm (by simp [hk1]))]
-    · intro u
-      let α : Fin (h + 1) → DualNumber ℤ := fun k =>
-        TrivSqZeroExt.inl (coeffCP h u.fst k.1) + TrivSqZeroExt.inr (coeffCP h u.snd k.1)
-      refine ⟨α, ?_, fun β hβ => ?_⟩
-      · ext
-        · rw [tsze_fst_sum]
-          simp only [hχ_pow, TrivSqZeroExt.fst_mul, prodPiStar_fst, TrivSqZeroExt.fst_inl,
-            α, TrivSqZeroExt.fst_add, TrivSqZeroExt.fst_inr, add_zero]
-          exact cp_eq_sum_coeffCP h u.fst
-        · rw [tsze_snd_sum]
-          simp only [hχ_pow, DualNumber.snd_mul, prodPiStar_fst, prodPiStar_snd,
-            TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_inl, mul_zero, zero_add,
-            α, TrivSqZeroExt.fst_add, TrivSqZeroExt.snd_add, TrivSqZeroExt.fst_inr,
-            TrivSqZeroExt.snd_inr, add_zero]
-          exact cp_eq_sum_coeffCP h u.snd
-      · funext k
-        have hfst :
-            u.fst = ∑ j : Fin (h + 1), ((β j).fst : CPnCohomology h) * muClass h ^ j.1 := by
-          have := congrArg TrivSqZeroExt.fst hβ
-          rw [tsze_fst_sum] at this
-          simpa only [hχ_pow, TrivSqZeroExt.fst_mul, prodPiStar_fst, TrivSqZeroExt.fst_inl] using this
-        have hsnd :
-            u.snd = ∑ j : Fin (h + 1), ((β j).snd : CPnCohomology h) * muClass h ^ j.1 := by
-          have := congrArg TrivSqZeroExt.snd hβ
-          rw [tsze_snd_sum] at this
-          simpa only [hχ_pow, DualNumber.snd_mul, prodPiStar_fst, prodPiStar_snd,
-            TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_inl, mul_zero, zero_add] using this
-        ext
-        · simp only [α, TrivSqZeroExt.fst_add, TrivSqZeroExt.fst_inl, TrivSqZeroExt.fst_inr, add_zero]
-          exact (coeffCP_sum_eq h (fun j => (β j).fst) k).symm.trans
-            (congrArg (fun x => coeffCP h x k.1) hfst.symm)
-        · simp only [α, TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inl, TrivSqZeroExt.snd_inr, zero_add]
-          exact (coeffCP_sum_eq h (fun j => (β j).snd) k).symm.trans
-            (congrArg (fun x => coeffCP h x k.1) hsnd.symm)
-    · rfl
-    · intro d α hd hα
-      change (prodPiStar h α).fst = 0
-      by_cases hd2 : d = 2
-      · subst hd2
-        rw [mem_dualDeg_two] at hα
-        simp [hα]
-      · rw [mem_dualDeg_ne (Nat.ne_of_gt hd) hd2] at hα
-        simp [hα]
-  refine ⟨DualNumber ℤ, inferInstance, dualDeg, inferInstance, DualNumber (CPnCohomology h),
-    inferInstance, prodDeg h, inferInstance, prodPiStar h, χ, i_star, ϑ, hLH_full, ?_, rfl, ?_⟩
-  · refine ⟨fun k hk hm => ?_, fun k hk hm => ?_⟩
-    · simp only [ϑ, TrivSqZeroExt.fst_mk]
-      have h1 : muClass h ^ s = (1 : ℤ) * muClass h ^ s := by simp
-      rw [h1, coeffCP_int_mul_mu_pow h 1 s k hsh, if_neg (fun hks => hm (by simp [hks]))]
-    · simp only [ϑ, TrivSqZeroExt.snd_mk]
-      have h1 : muClass h ^ (s - 1) = (1 : ℤ) * muClass h ^ (s - 1) := by simp
-      rw [h1, coeffCP_int_mul_mu_pow h 1 (s - 1) k (by omega), if_neg (fun hks => hm (by omega))]
-  · intro heq
-    have hsnd := congrArg (fun u => coeffCP h (TrivSqZeroExt.snd u) (s - 1)) heq
-    have hL : coeffCP h (TrivSqZeroExt.snd ϑ) (s - 1) = 1 := by
-      simp only [ϑ, TrivSqZeroExt.snd_mk]
-      have h1 : muClass h ^ (s - 1) = (1 : ℤ) * muClass h ^ (s - 1) := by simp
-      rw [h1, coeffCP_int_mul_mu_pow h 1 (s - 1) (s - 1) (by omega), if_pos rfl]
-    have hR : coeffCP h (TrivSqZeroExt.snd (χ ^ s)) (s - 1) = 0 := by
-      rw [hχ_pow s, TrivSqZeroExt.snd_inl, map_zero, Pi.zero_apply]
-    omega
 
 end Counterexample
 
 end OMA.P_mo_302020
 
+open OMA.P_mo_302020
+open OMA.S_mo_302020
+open scoped DirectSum
+
 theorem OMA.solution : type_of% @OMA.S_mo_302020.main := by
   refine ⟨?_, ?_⟩
   · intro H_B H_E _ _ B_deg _ E_deg _ h s π_star χ i_star hs1 hsh hLH
-    exact OMA.P_mo_302020.part1_characterization B_deg E_deg h s π_star χ i_star hs1 hsh hLH
+    rcases hLH with ⟨hB0, hπ, hχ, hLH, hiχ, hiπ⟩
+    let sFin : Fin (h + 1) := ⟨s, Nat.lt_succ_of_le hsh⟩
+    constructor
+    · intro hforall j hj
+      rw [Finset.mem_Icc] at hj
+      refine ⟨fun ⟨β₁, hβ₁⟩ ⟨β₂, hβ₂⟩ => Subtype.ext ?_⟩
+      dsimp only
+      suffices hzero : ∀ β : H_B, β ∈ B_deg (2 * j) → β = 0 by
+        rw [hzero β₁ hβ₁, hzero β₂ hβ₂]
+      intro β hβ
+      let ϑ : H_E := χ ^ s + π_star β * χ ^ (s - j)
+      have hϑ_mem : ϑ ∈ E_deg (2 * s) := by
+        refine AddSubgroup.add_mem _ ?_ ?_
+        · rw [show 2 * s = s * 2 by ring]
+          exact graded_pow_mem E_deg hχ s
+        · rw [show 2 * s = 2 * j + (s - j) * 2 by omega]
+          exact SetLike.mul_mem_graded (hπ (2 * j) β hβ) (graded_pow_mem E_deg hχ (s - j))
+      have hiϑ : i_star ϑ = muClass h ^ s := by
+        simp only [ϑ, map_add, map_mul, map_pow, hiχ]
+        rw [hiπ (2 * j) β (by omega) hβ, zero_mul, add_zero]
+      have hϑeq : ϑ = χ ^ s := hforall ϑ hϑ_mem hiϑ
+      have hterm0 : π_star β * χ ^ (s - j) = 0 := by
+        have := congrArg (fun x => x - χ ^ s) hϑeq
+        simpa only [ϑ, add_sub_cancel_left, sub_self] using this
+      let k₀ : Fin (h + 1) := ⟨s - j, by omega⟩
+      let α₁ : Fin (h + 1) → H_B := fun k => if k = k₀ then β else 0
+      have hsum1 : (0 : H_E) = ∑ k : Fin (h + 1), π_star (α₁ k) * χ ^ k.1 := by
+        rw [Finset.sum_eq_single k₀]
+        · simp only [α₁, ↓reduceIte, k₀, hterm0]
+        · intro k _ hk
+          simp only [α₁, if_neg hk, map_zero, zero_mul]
+        · intro hk
+          exact (hk (Finset.mem_univ k₀)).elim
+      have hsum2 : (0 : H_E) = ∑ k : Fin (h + 1), π_star ((0 : Fin (h + 1) → H_B) k) * χ ^ k.1 := by
+        simp
+      obtain ⟨_, _, huniq⟩ := hLH 0
+      have heq := (huniq α₁ hsum1).trans (huniq 0 hsum2).symm
+      simpa [α₁] using congrFun heq k₀
+    · intro hsub ϑ hϑ hiϑ
+      obtain ⟨α, hα, _⟩ := hLH ϑ
+      have hcoeff := leray_hirsch_homog_coeff B_deg E_deg h π_star hπ χ hχ hLH hϑ hα
+      have hα_s : ∃ c : ℤ, α sFin = (c : H_B) := by
+        apply hB0
+        have := (hcoeff sFin).1 (by simp [sFin])
+        simpa [sFin] using this
+      obtain ⟨c, hc⟩ := hα_s
+      have hzero_other : ∀ k : Fin (h + 1), k ≠ sFin → α k = 0 := by
+        intro k hk
+        by_cases hk_le : k.1 ≤ s
+        · have hk_lt : k.1 < s := lt_of_le_of_ne hk_le (fun hks => hk (Fin.ext hks))
+          let j : ℕ := s - k.1
+          have hj : j ∈ Finset.Icc 1 s := Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+          have : Subsingleton (B_deg (2 * j)) := hsub j hj
+          have hmem : α k ∈ B_deg (2 * j) := by
+            have := (hcoeff k).1 (by omega)
+            rwa [show 2 * s - 2 * k.1 = 2 * j by omega] at this
+          have := Subsingleton.elim (⟨α k, hmem⟩ : B_deg (2 * j)) 0
+          exact congrArg Subtype.val this
+        · exact (hcoeff k).2 (by omega)
+      have hsum : ∑ k : Fin (h + 1), π_star (α k) * χ ^ k.1 = π_star (α sFin) * χ ^ s := by
+        refine Finset.sum_eq_single sFin (fun k _ hk => ?_) (fun hk => (hk (Finset.mem_univ sFin)).elim)
+        rw [hzero_other k hk, map_zero, zero_mul]
+      have hϑ_simp : ϑ = π_star (α sFin) * χ ^ s := hα.trans hsum
+      have hc1 : c = 1 := by
+        have h1 : (c : CPnCohomology h) * muClass h ^ s = muClass h ^ s := by
+          calc
+            (c : CPnCohomology h) * muClass h ^ s = i_star (π_star (c : H_B) * χ ^ s) := by
+              simp [hiχ]
+            _ = i_star ϑ := by rw [hϑ_simp, hc]
+            _ = muClass h ^ s := hiϑ
+        exact (muClass_pow_eq_iff h s hsh c).mp h1
+      rw [hϑ_simp, hc, hc1, Int.cast_one, map_one, one_mul]
   · intro h s hs1 hsh
-    exact OMA.P_mo_302020.part2_counterexample h s hs1 hsh
+    obtain ⟨_⟩ := dualGradedRing_nonempty
+    obtain ⟨_⟩ := prodGradedRing_nonempty h
+    let χ : DualNumber (CPnCohomology h) := TrivSqZeroExt.inl (muClass h)
+    let i_star : DualNumber (CPnCohomology h) →+* CPnCohomology h :=
+      (TrivSqZeroExt.fstHom ℤ (CPnCohomology h) (CPnCohomology h)).toRingHom
+    let ϑ : DualNumber (CPnCohomology h) := (muClass h ^ s, muClass h ^ (s - 1))
+    have hχ_pow : ∀ k : ℕ, χ ^ k = TrivSqZeroExt.inl (muClass h ^ k) := fun k => by
+      induction k with
+      | zero => simp [χ]
+      | succ k ih =>
+        rw [pow_succ, ih]
+        ext <;> simp [χ, pow_succ]
+    refine ⟨DualNumber ℤ, inferInstance, dualDeg, inferInstance, DualNumber (CPnCohomology h),
+      inferInstance, prodDeg h, inferInstance, prodPiStar h, χ, i_star, ϑ, ?_, ?_, rfl, ?_⟩
+    · refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+      · intro α hα
+        rw [mdz] at hα
+        refine ⟨α.fst, ?_⟩
+        ext <;> simp [hα]
+      · intro d α hα
+        refine ⟨fun k hk hm => ?_, fun k hk hm => ?_⟩
+        · by_cases hk0 : k = 0
+          · subst hk0
+            have hd0 : d ≠ 0 := fun h0 => hm (by simp [h0])
+            by_cases hd2 : d = 2
+            · subst hd2
+              rw [mdt] at hα
+              simp [hα]
+            · rw [mdn hd0 hd2] at hα
+              simp [hα]
+          · have h1 : (α.fst : CPnCohomology h) = (α.fst : CPnCohomology h) * muClass h ^ 0 := by
+              simp
+            rw [prodPiStar_fst, h1, coeffCP_int_mul_mu_pow h α.fst 0 k (Nat.zero_le h), if_neg hk0]
+        · by_cases hk0 : k = 0
+          · subst hk0
+            have hd2 : d ≠ 2 := fun h2 => hm (by simp [h2])
+            by_cases hd0 : d = 0
+            · subst hd0
+              rw [mdz] at hα
+              simp [hα]
+            · rw [mdn hd0 hd2] at hα
+              simp [hα]
+          · have h1 : (α.snd : CPnCohomology h) = (α.snd : CPnCohomology h) * muClass h ^ 0 := by
+              simp
+            rw [prodPiStar_snd, h1, coeffCP_int_mul_mu_pow h α.snd 0 k (Nat.zero_le h), if_neg hk0]
+      · refine ⟨fun k hk hm => ?_, fun k hk _ => by simp [χ]⟩
+        simp only [χ, TrivSqZeroExt.fst_inl]
+        have h1 : muClass h = (1 : ℤ) * muClass h ^ 1 := by simp
+        rw [h1, coeffCP_int_mul_mu_pow h 1 1 k (by omega), if_neg (fun hk1 => hm (by simp [hk1]))]
+      · intro u
+        let α : Fin (h + 1) → DualNumber ℤ := fun k =>
+          TrivSqZeroExt.inl (coeffCP h u.fst k.1) + TrivSqZeroExt.inr (coeffCP h u.snd k.1)
+        refine ⟨α, ?_, fun β hβ => ?_⟩
+        · ext
+          · rw [tsze_fst_sum]
+            simp only [hχ_pow, TrivSqZeroExt.fst_mul, prodPiStar_fst, TrivSqZeroExt.fst_inl,
+              α, TrivSqZeroExt.fst_add, TrivSqZeroExt.fst_inr, add_zero]
+            exact cp_eq_sum_coeffCP h u.fst
+          · rw [tsze_snd_sum]
+            simp only [hχ_pow, DualNumber.snd_mul, prodPiStar_fst, prodPiStar_snd,
+              TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_inl, mul_zero, zero_add,
+              α, TrivSqZeroExt.fst_add, TrivSqZeroExt.snd_add, TrivSqZeroExt.fst_inr,
+              TrivSqZeroExt.snd_inr, add_zero]
+            exact cp_eq_sum_coeffCP h u.snd
+        · funext k
+          have hfst :
+              u.fst = ∑ j : Fin (h + 1), ((β j).fst : CPnCohomology h) * muClass h ^ j.1 := by
+            have := congrArg TrivSqZeroExt.fst hβ
+            rw [tsze_fst_sum] at this
+            simpa only [hχ_pow, TrivSqZeroExt.fst_mul, prodPiStar_fst, TrivSqZeroExt.fst_inl] using this
+          have hsnd :
+              u.snd = ∑ j : Fin (h + 1), ((β j).snd : CPnCohomology h) * muClass h ^ j.1 := by
+            have := congrArg TrivSqZeroExt.snd hβ
+            rw [tsze_snd_sum] at this
+            simpa only [hχ_pow, DualNumber.snd_mul, prodPiStar_fst, prodPiStar_snd,
+              TrivSqZeroExt.fst_inl, TrivSqZeroExt.snd_inl, mul_zero, zero_add] using this
+          ext
+          · simp only [α, TrivSqZeroExt.fst_add, TrivSqZeroExt.fst_inl, TrivSqZeroExt.fst_inr, add_zero]
+            exact (coeffCP_sum_eq h (fun j => (β j).fst) k).symm.trans
+              (congrArg (fun x => coeffCP h x k.1) hfst.symm)
+          · simp only [α, TrivSqZeroExt.snd_add, TrivSqZeroExt.snd_inl, TrivSqZeroExt.snd_inr, zero_add]
+            exact (coeffCP_sum_eq h (fun j => (β j).snd) k).symm.trans
+              (congrArg (fun x => coeffCP h x k.1) hsnd.symm)
+      · rfl
+      · intro d α hd hα
+        change (prodPiStar h α).fst = 0
+        by_cases hd2 : d = 2
+        · subst hd2
+          rw [mdt] at hα
+          simp [hα]
+        · rw [mdn (Nat.ne_of_gt hd) hd2] at hα
+          simp [hα]
+    · refine ⟨fun k hk hm => ?_, fun k hk hm => ?_⟩
+      · simp only [ϑ, TrivSqZeroExt.fst_mk]
+        have h1 : muClass h ^ s = (1 : ℤ) * muClass h ^ s := by simp
+        rw [h1, coeffCP_int_mul_mu_pow h 1 s k hsh, if_neg (fun hks => hm (by simp [hks]))]
+      · simp only [ϑ, TrivSqZeroExt.snd_mk]
+        have h1 : muClass h ^ (s - 1) = (1 : ℤ) * muClass h ^ (s - 1) := by simp
+        rw [h1, coeffCP_int_mul_mu_pow h 1 (s - 1) k (by omega), if_neg (fun hks => hm (by omega))]
+    · intro heq
+      have hsnd := congrArg (fun u => coeffCP h (TrivSqZeroExt.snd u) (s - 1)) heq
+      have hL : coeffCP h (TrivSqZeroExt.snd ϑ) (s - 1) = 1 := by
+        simp only [ϑ, TrivSqZeroExt.snd_mk]
+        have h1 : muClass h ^ (s - 1) = (1 : ℤ) * muClass h ^ (s - 1) := by simp
+        rw [h1, coeffCP_int_mul_mu_pow h 1 (s - 1) (s - 1) (by omega), if_pos rfl]
+      have hR : coeffCP h (TrivSqZeroExt.snd (χ ^ s)) (s - 1) = 0 := by
+        rw [hχ_pow s, TrivSqZeroExt.snd_inl, map_zero, Pi.zero_apply]
+      omega
