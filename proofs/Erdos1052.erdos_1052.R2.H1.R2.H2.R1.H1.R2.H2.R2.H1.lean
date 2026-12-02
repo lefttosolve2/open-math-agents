@@ -1,14 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R2_H2_R1_H1_R2_H2_R2
 
--- Step Erdos1052.erdos_1052.R2.H1.R2.H2.R1.H1.R2.H2.R2.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R2.H1.R2.H2.R1.H1.R2.H2.R2
--- Credit: @dogaozden
-
 namespace ODStep_Erdos1052_erdos_1052_R2_H1_R2_H2_R1_H1_R2_H2_R2_H1
-
 open EuclideanGeometry 
 open scoped BigOperators Classical
-
-/-! Opus-D (@dogaozden): order of q mod p when p ∣ 1 + q^r. -/
 
 private lemma od_zcast (p a : ℕ) (hd : p ∣ a) : ((a : ℕ) : ZMod p) = 0 := by
   first
@@ -51,17 +45,6 @@ private lemma od_ord (p q r : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hd : p ∣ 1 
     rw [hqr] at h1
     exact hneg h1
 
-private lemma od_ord_rev (p q r : ℕ) (hp : p.Prime) (h2r : orderOf (q : ZMod p) ∣ 2 * r)
-    (hnr : ¬ orderOf (q : ZMod p) ∣ r) : p ∣ 1 + q ^ r := by
-  haveI := Fact.mk hp
-  have hsq : ((q : ZMod p) ^ r) * ((q : ZMod p) ^ r) = 1 := by
-    rw [← pow_add, ← two_mul]; exact orderOf_dvd_iff_pow_eq_one.mp h2r
-  rcases mul_self_eq_one_iff.mp hsq with h | h
-  · exact absurd (orderOf_dvd_iff_pow_eq_one.mpr h) hnr
-  · apply od_zdvd
-    push_cast
-    rw [h]; ring
-
 private lemma od_v2ord (d r : ℕ) (hr : r ≠ 0) (h2 : d ∣ 2 * r) (hn : ¬ d ∣ r) :
     2 ^ (r.factorization 2 + 1) ∣ d := by
   by_contra hc
@@ -90,23 +73,12 @@ private lemma od_v2p (p q r : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hd : p ∣ 1 
   have hr : r ≠ 0 := by rintro rfl; exact h3 (dvd_zero _)
   exact (od_v2ord _ r hr h2 h3).trans h4
 
-private lemma od_negpow (p q r : ℕ) (hd : p ∣ 1 + q ^ r) : (q : ZMod p) ^ r = -1 := by
-  have hz := od_zcast p (1 + q ^ r) hd
-  push_cast at hz
-  linear_combination hz
+end ODStep_Erdos1052_erdos_1052_R2_H1_R2_H2_R1_H1_R2_H2_R2_H1
 
-private lemma od_notdvd (p q r : ℕ) (hp : p.Prime) (hr : r ≠ 0) (hd : p ∣ 1 + q ^ r) : ¬ p ∣ q := by
-  intro hpq
-  have h5 : p ∣ q ^ r := dvd_pow hpq hr
-  have h6 : p ∣ 1 := (Nat.dvd_add_right h5).mp (by rwa [add_comm] at hd)
-  exact hp.one_lt.ne' (Nat.dvd_one.mp h6)
-
-theorem leaf : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H2_R1_H1_R2_H2_R2.H1 := by
+open ODStep_Erdos1052_erdos_1052_R2_H1_R2_H2_R1_H1_R2_H2_R2_H1 in
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H2_R1_H1_R2_H2_R2.H1 := by
   unfold OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H2_R1_H1_R2_H2_R2.H1
   intro p q r hp hp2 hd
   rw [← Nat.factorization_def r Nat.prime_two]
   exact od_v2p p q r hp hp2 hd
 
-end ODStep_Erdos1052_erdos_1052_R2_H1_R2_H2_R1_H1_R2_H2_R2_H1
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R2_H2_R1_H1_R2_H2_R2.H1 := ODStep_Erdos1052_erdos_1052_R2_H1_R2_H2_R1_H1_R2_H2_R2_H1.leaf
