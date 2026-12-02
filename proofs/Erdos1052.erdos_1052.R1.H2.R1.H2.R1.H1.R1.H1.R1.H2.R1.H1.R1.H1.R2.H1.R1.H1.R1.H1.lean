@@ -23,8 +23,8 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1.Erdos1052C17
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1.Erdos1052C19
 
-lemma ge_A {N : Finset ℕ} (hN0 : ∀ z ∈ N, z ≠ 0)
-    (hY : ∏ z ∈ N, (1 + 5 / (z : ℚ)) ≤ 120001 / 120000) : ∀ z ∈ N, 600000 ≤ z := by
+lemma band_ge {N : Finset ℕ} {c : ℕ} (hc : 2 ≤ c) (hN0 : ∀ z ∈ N, z ≠ 0)
+    (hY : ∏ z ∈ N, (1 + 5 / (z : ℚ)) ≤ 1 + 5 / (c : ℚ)) : ∀ z ∈ N, c ≤ z := by
   intro z hz
   have h1 : ∏ w ∈ ({z} : Finset ℕ), (1 + 5 / (w : ℚ)) ≤ ∏ w ∈ N, (1 + 5 / (w : ℚ)) :=
     Finset.prod_le_prod_of_subset_of_one_le (Finset.singleton_subset_iff.mpr hz)
@@ -34,59 +34,95 @@ lemma ge_A {N : Finset ℕ} (hN0 : ∀ z ∈ N, z ≠ 0)
         linarith)
   rw [Finset.prod_singleton] at h1
   by_contra hlt
-  have hz' : (z : ℚ) ≤ 599999 := by exact_mod_cast (by omega : z ≤ 599999)
+  have hcq : (2 : ℚ) ≤ (c : ℚ) := by exact_mod_cast hc
+  have hz' : (z : ℚ) ≤ (c : ℚ) - 1 := by
+    have hzn : z ≤ c - 1 := by omega
+    have hcast : ((c - 1 : ℕ) : ℚ) = (c : ℚ) - 1 := Nat.cast_sub (by omega : 1 ≤ c)
+    rw [← hcast]
+    exact_mod_cast hzn
   have hzpos : (0 : ℚ) < z := by exact_mod_cast Nat.pos_of_ne_zero (hN0 z hz)
-  have : (5 : ℚ) / 599999 ≤ 5 / (z : ℚ) := div_le_div_of_nonneg_left (by norm_num) hzpos hz'
+  have hc1 : (0 : ℚ) < (c : ℚ) - 1 := by linarith
+  have h2 : (5 : ℚ) / ((c : ℚ) - 1) ≤ 5 / (z : ℚ) :=
+    div_le_div_of_nonneg_left (by norm_num) hzpos hz'
+  have h1' : (5 : ℚ) / (z : ℚ) ≤ 5 / (c : ℚ) := by linarith
+  have hkey : (5 : ℚ) / (c : ℚ) < 5 / ((c : ℚ) - 1) := by
+    rw [div_lt_div_iff₀ (by positivity) hc1]
+    linarith
   linarith
 
-lemma prod_recip_A {N : Finset ℕ} (hN : ∀ z ∈ N, 600000 ≤ z)
-    (hY : ∏ z ∈ N, (1 + 5 / (z : ℚ)) ≤ 120001 / 120000) :
-    ∏ z ∈ N, ((z : ℚ) / ((z : ℚ) - 1)) ≤ 1 + 1 / 599999 := by
+lemma band_prod_recip {N : Finset ℕ} {c : ℕ} (hc : 2 ≤ c) (hN : ∀ z ∈ N, c ≤ z)
+    (hY : ∏ z ∈ N, (1 + 5 / (z : ℚ)) ≤ 1 + 5 / (c : ℚ)) :
+    ∏ z ∈ N, ((z : ℚ) / ((z : ℚ) - 1)) ≤ 1 + 1 / ((c : ℚ) - 1) := by
+  have hcq : (2 : ℚ) ≤ (c : ℚ) := by exact_mod_cast hc
+  have hc0 : (0 : ℚ) < (c : ℚ) := by linarith
+  have hc1 : (0 : ℚ) < (c : ℚ) - 1 := by linarith
   have hprod : ∏ z ∈ N, ((z : ℚ) / ((z : ℚ) - 1)) ≤
-      ∏ z ∈ N, (1 + 1 / 5 * (600000 / 599999) * (5 / (z : ℚ))) := by
+      ∏ z ∈ N, (1 + 1 / 5 * ((c : ℚ) / ((c : ℚ) - 1)) * (5 / (z : ℚ))) := by
     refine Finset.prod_le_prod (fun z hz => ?_) (fun z hz => ?_)
-    · have : (600000 : ℚ) ≤ z := by exact_mod_cast hN z hz
+    · have h : (c : ℚ) ≤ z := by exact_mod_cast hN z hz
       exact div_nonneg (by linarith) (by linarith)
-    · have h : (600000 : ℚ) ≤ z := by exact_mod_cast hN z hz
-      have e : (1 : ℚ) / 5 * (600000 / 599999) * (5 / (z : ℚ)) = 600000 / (599999 * (z : ℚ)) := by
+    · have h : (c : ℚ) ≤ z := by exact_mod_cast hN z hz
+      have hz0 : (z : ℚ) ≠ 0 := by linarith
+      have hz1 : (z : ℚ) - 1 ≠ 0 := by linarith
+      have hc1' : (c : ℚ) - 1 ≠ 0 := ne_of_gt hc1
+      have e : (1 : ℚ) / 5 * ((c : ℚ) / ((c : ℚ) - 1)) * (5 / (z : ℚ)) =
+          (c : ℚ) / (((c : ℚ) - 1) * (z : ℚ)) := by
         field_simp
       rw [e, div_le_iff₀ (by linarith)]
-      have : (1 + 600000 / (599999 * (z : ℚ))) * ((z : ℚ) - 1) = (z : ℚ) - 1 + 600000 / 599999 -
-          600000 / (599999 * (z : ℚ)) := by
+      have heq : (1 + (c : ℚ) / (((c : ℚ) - 1) * (z : ℚ))) * ((z : ℚ) - 1) =
+          (z : ℚ) - 1 + (c : ℚ) / ((c : ℚ) - 1) -
+            (c : ℚ) / (((c : ℚ) - 1) * (z : ℚ)) := by
         field_simp
         ring
-      rw [this]
-      have : 600000 / (599999 * (z : ℚ)) ≤ 1 / 599999 := by
-        rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-        linarith
+      rw [heq]
+      have hsmall : (c : ℚ) / (((c : ℚ) - 1) * (z : ℚ)) ≤ 1 / ((c : ℚ) - 1) := by
+        have hz0' : (0 : ℚ) < (z : ℚ) := by linarith
+        have hzp : (0 : ℚ) < ((c : ℚ) - 1) * (z : ℚ) := mul_pos hc1 hz0'
+        rw [div_le_div_iff₀ hzp hc1]
+        nlinarith [mul_le_mul_of_nonneg_left h hc1.le]
+      have hcomb : (c : ℚ) / ((c : ℚ) - 1) - 1 / ((c : ℚ) - 1) = 1 := by
+        have hc1' : (c : ℚ) - 1 ≠ 0 := ne_of_gt hc1
+        field_simp
       linarith
-  have hL2 := prod_one_add_mul_le N (fun z => 5 / (z : ℚ)) (1 / 5 * (600000 / 599999))
-    (by norm_num) (by norm_num) (fun z _ => by positivity)
+  have hcp0 : (0 : ℚ) ≤ 1 / 5 * ((c : ℚ) / ((c : ℚ) - 1)) := by
+    have : (0 : ℚ) ≤ (c : ℚ) / ((c : ℚ) - 1) := div_nonneg hc0.le hc1.le
+    linarith
+  have hcp1 : 1 / 5 * ((c : ℚ) / ((c : ℚ) - 1)) ≤ 1 := by
+    have hcle : (c : ℚ) / ((c : ℚ) - 1) ≤ 2 := by
+      rw [div_le_iff₀ hc1]
+      linarith
+    linarith
+  have hL2 := prod_one_add_mul_le N (fun z => 5 / (z : ℚ)) (1 / 5 * ((c : ℚ) / ((c : ℚ) - 1)))
+    hcp0 hcp1 (fun z _ => by positivity)
   have hfin := hprod.trans hL2
-  have h0 : (0 : ℚ) ≤ 1 / 5 * (600000 / 599999) := by norm_num
-  have := mul_le_mul_of_nonneg_left (show ∏ z ∈ N, (1 + 5 / (z : ℚ)) - 1 ≤ 120001 / 120000 - 1 by
-    linarith) h0
+  have hX : ∏ z ∈ N, (1 + 5 / (z : ℚ)) - 1 ≤ 5 / (c : ℚ) := by linarith
+  have hmul := mul_le_mul_of_nonneg_left hX hcp0
+  have hk : (1 : ℚ) / 5 * ((c : ℚ) / ((c : ℚ) - 1)) * (5 / (c : ℚ)) =
+      1 / ((c : ℚ) - 1) := by
+    have hc0' : (c : ℚ) ≠ 0 := ne_of_gt hc0
+    have hc1' : (c : ℚ) - 1 ≠ 0 := ne_of_gt hc1
+    field_simp
+  rw [hk] at hmul
   linarith
 
-lemma sumD_thinA {N : Finset ℕ} (hN : ∀ z ∈ N, z.Prime ∧ 600000 ≤ z)
-    (hY : ∏ z ∈ N, (1 + 5 / (z : ℚ)) ≤ 120001 / 120000) (U : Finset ℕ)
+lemma band_sumD {N : Finset ℕ} {c : ℕ} (hc : 2 ≤ c) (hN : ∀ z ∈ N, z.Prime ∧ c ≤ z)
+    (hY : ∏ z ∈ N, (1 + 5 / (z : ℚ)) ≤ 1 + 5 / (c : ℚ)) (U : Finset ℕ)
     (hU : ∀ u ∈ U, u ≠ 0 ∧ u ≠ 1 ∧ ∀ r : ℕ, r.Prime → r ∣ u → r ∈ N) :
     ∑ u ∈ U, (if u % 3 = 1 then 4 / (3 * (u : ℚ) - 4) else 2 / (3 * (u : ℚ) - 2)) ≤
-      4 / 3 * (1800000 / 1799996) * (1 / 599999) := by
-  have hUge : ∀ u ∈ U, 600000 ≤ u := fun u hu' => by
+      4 / 3 * ((3 * (c : ℚ)) / (3 * (c : ℚ) - 4)) * (1 / ((c : ℚ) - 1)) := by
+  have hcq : (2 : ℚ) ≤ (c : ℚ) := by exact_mod_cast hc
+  have hUge : ∀ u ∈ U, c ≤ u := fun u hu' => by
     obtain ⟨h0, h1, hr⟩ := hU u hu'
     have hmem := hr _ (Nat.minFac_prime h1) (Nat.minFac_dvd u)
     have := (hN _ hmem).2
     have := Nat.minFac_le (Nat.pos_of_ne_zero h0)
     omega
   have hstep : ∑ u ∈ U, (if u % 3 = 1 then 4 / (3 * (u : ℚ) - 4) else 2 / (3 * (u : ℚ) - 2)) ≤
-      ∑ u ∈ U, 4 / 3 * (1800000 / 1799996) * (1 / (u : ℚ)) := by
+      ∑ u ∈ U, 4 / 3 * ((3 * (c : ℚ)) / (3 * (c : ℚ) - 4)) * (1 / (u : ℚ)) := by
     refine Finset.sum_le_sum fun u hu' => ?_
-    have h := xw_le (c := 600000) (by norm_num) (hUge u hu')
-    norm_num at h ⊢
-    exact h
+    exact xw_le (c := c) (by omega) (hUge u hu')
   rw [← Finset.mul_sum] at hstep
-  have hσ : ∑ u ∈ U, 1 / (u : ℚ) ≤ 1 / 599999 := by
+  have hσ : ∑ u ∈ U, 1 / (u : ℚ) ≤ 1 / ((c : ℚ) - 1) := by
     have h1U : 1 ∉ U := fun h => (hU 1 h).2.1 rfl
     have hs := smooth_recip N (fun z hz => (hN z hz).1) (insert 1 U) (fun u hu' => by
       rcases Finset.mem_insert.mp hu' with rfl | hu'
@@ -95,91 +131,13 @@ lemma sumD_thinA {N : Finset ℕ} (hN : ∀ z ∈ N, z.Prime ∧ 600000 ≤ z)
       · exact ⟨(hU u hu').1, (hU u hu').2.2⟩)
     rw [Finset.sum_insert h1U] at hs
     simp only [Nat.cast_one, div_one] at hs
-    have hp := prod_recip_A (fun z hz => (hN z hz).2) hY
+    have hp := band_prod_recip (c := c) hc (fun z hz => (hN z hz).2) hY
     linarith
-  have h0 : (0 : ℚ) ≤ 4 / 3 * (1800000 / 1799996) := by norm_num
+  have h0 : (0 : ℚ) ≤ 4 / 3 * ((3 * (c : ℚ)) / (3 * (c : ℚ) - 4)) := by
+    have hd : (0 : ℚ) < 3 * (c : ℚ) - 4 := by linarith
+    positivity
   have := mul_le_mul_of_nonneg_left hσ h0
   linarith
-
-
-lemma ge_B {N : Finset ℕ} (hN0 : ∀ z ∈ N, z ≠ 0)
-    (hY : ∏ z ∈ N, (1 + 5 / (z : ℚ)) ≤ 45001 / 45000) : ∀ z ∈ N, 225000 ≤ z := by
-  intro z hz
-  have h1 : ∏ w ∈ ({z} : Finset ℕ), (1 + 5 / (w : ℚ)) ≤ ∏ w ∈ N, (1 + 5 / (w : ℚ)) :=
-    Finset.prod_le_prod_of_subset_of_one_le (Finset.singleton_subset_iff.mpr hz)
-      (fun w _ => by positivity)
-      (fun w _ _ => by
-        have : (0 : ℚ) ≤ 5 / (w : ℚ) := by positivity
-        linarith)
-  rw [Finset.prod_singleton] at h1
-  by_contra hlt
-  have hz' : (z : ℚ) ≤ 224999 := by exact_mod_cast (by omega : z ≤ 224999)
-  have hzpos : (0 : ℚ) < z := by exact_mod_cast Nat.pos_of_ne_zero (hN0 z hz)
-  have : (5 : ℚ) / 224999 ≤ 5 / (z : ℚ) := div_le_div_of_nonneg_left (by norm_num) hzpos hz'
-  linarith
-
-lemma prod_recip_B {N : Finset ℕ} (hN : ∀ z ∈ N, 225000 ≤ z)
-    (hY : ∏ z ∈ N, (1 + 5 / (z : ℚ)) ≤ 45001 / 45000) :
-    ∏ z ∈ N, ((z : ℚ) / ((z : ℚ) - 1)) ≤ 1 + 1 / 224999 := by
-  have hprod : ∏ z ∈ N, ((z : ℚ) / ((z : ℚ) - 1)) ≤
-      ∏ z ∈ N, (1 + 1 / 5 * (225000 / 224999) * (5 / (z : ℚ))) := by
-    refine Finset.prod_le_prod (fun z hz => ?_) (fun z hz => ?_)
-    · have : (225000 : ℚ) ≤ z := by exact_mod_cast hN z hz
-      exact div_nonneg (by linarith) (by linarith)
-    · have h : (225000 : ℚ) ≤ z := by exact_mod_cast hN z hz
-      have e : (1 : ℚ) / 5 * (225000 / 224999) * (5 / (z : ℚ)) = 225000 / (224999 * (z : ℚ)) := by
-        field_simp
-      rw [e, div_le_iff₀ (by linarith)]
-      have : (1 + 225000 / (224999 * (z : ℚ))) * ((z : ℚ) - 1) = (z : ℚ) - 1 + 225000 / 224999 -
-          225000 / (224999 * (z : ℚ)) := by
-        field_simp
-        ring
-      rw [this]
-      have : 225000 / (224999 * (z : ℚ)) ≤ 1 / 224999 := by
-        rw [div_le_div_iff₀ (by positivity) (by norm_num)]
-        linarith
-      linarith
-  have hL2 := prod_one_add_mul_le N (fun z => 5 / (z : ℚ)) (1 / 5 * (225000 / 224999))
-    (by norm_num) (by norm_num) (fun z _ => by positivity)
-  have hfin := hprod.trans hL2
-  have h0 : (0 : ℚ) ≤ 1 / 5 * (225000 / 224999) := by norm_num
-  have := mul_le_mul_of_nonneg_left (show ∏ z ∈ N, (1 + 5 / (z : ℚ)) - 1 ≤ 45001 / 45000 - 1 by
-    linarith) h0
-  linarith
-
-lemma sumD_thinB {N : Finset ℕ} (hN : ∀ z ∈ N, z.Prime ∧ 225000 ≤ z)
-    (hY : ∏ z ∈ N, (1 + 5 / (z : ℚ)) ≤ 45001 / 45000) (U : Finset ℕ)
-    (hU : ∀ u ∈ U, u ≠ 0 ∧ u ≠ 1 ∧ ∀ r : ℕ, r.Prime → r ∣ u → r ∈ N) :
-    ∑ u ∈ U, (if u % 3 = 1 then 4 / (3 * (u : ℚ) - 4) else 2 / (3 * (u : ℚ) - 2)) ≤
-      4 / 3 * (675000 / 674996) * (1 / 224999) := by
-  have hUge : ∀ u ∈ U, 225000 ≤ u := fun u hu' => by
-    obtain ⟨h0, h1, hr⟩ := hU u hu'
-    have hmem := hr _ (Nat.minFac_prime h1) (Nat.minFac_dvd u)
-    have := (hN _ hmem).2
-    have := Nat.minFac_le (Nat.pos_of_ne_zero h0)
-    omega
-  have hstep : ∑ u ∈ U, (if u % 3 = 1 then 4 / (3 * (u : ℚ) - 4) else 2 / (3 * (u : ℚ) - 2)) ≤
-      ∑ u ∈ U, 4 / 3 * (675000 / 674996) * (1 / (u : ℚ)) := by
-    refine Finset.sum_le_sum fun u hu' => ?_
-    have h := xw_le (c := 225000) (by norm_num) (hUge u hu')
-    norm_num at h ⊢
-    exact h
-  rw [← Finset.mul_sum] at hstep
-  have hσ : ∑ u ∈ U, 1 / (u : ℚ) ≤ 1 / 224999 := by
-    have h1U : 1 ∉ U := fun h => (hU 1 h).2.1 rfl
-    have hs := smooth_recip N (fun z hz => (hN z hz).1) (insert 1 U) (fun u hu' => by
-      rcases Finset.mem_insert.mp hu' with rfl | hu'
-      · exact ⟨one_ne_zero, fun r hr hd => absurd (Nat.le_of_dvd one_pos hd) (by
-          have := hr.two_le; omega)⟩
-      · exact ⟨(hU u hu').1, (hU u hu').2.2⟩)
-    rw [Finset.sum_insert h1U] at hs
-    simp only [Nat.cast_one, div_one] at hs
-    have hp := prod_recip_B (fun z hz => (hN z hz).2) hY
-    linarith
-  have h0 : (0 : ℚ) ≤ 4 / 3 * (675000 / 674996) := by norm_num
-  have := mul_le_mul_of_nonneg_left hσ h0
-  linarith
-
 
 lemma nodeA {m K K' : ℕ} {N P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (hPN : ∀ p ∈ P, p ∉ N)
@@ -606,12 +564,17 @@ theorem OMA.solution :
   refine ⟨fun _h524 => ?_, fun h524 => ?_⟩
   · by_contra hle
     have hle' := not_lt.mp hle
-    have hgeA := ge_A (fun w hw => (hNS w hw).1.ne_zero) hle'
+    rw [show (120001 : ℚ) / 120000 = 1 + 5 / 600000 by norm_num] at hle'
+    have hgeA := band_ge (c := 600000) (by norm_num) (fun w hw => (hNS w hw).1.ne_zero) hle'
     have hDA : ∀ U : Finset ℕ,
         (∀ u ∈ U, u ≠ 0 ∧ u ≠ 1 ∧ ∀ r : ℕ, r.Prime → r ∣ u → r ∈ S) →
         ∑ u ∈ U, (if u % 3 = 1 then 4 / (3 * (u : ℚ) - 4) else 2 / (3 * (u : ℚ) - 2)) ≤
-          4 / 3 * (1800000 / 1799996) * (1 / 599999) :=
-      fun U hU => sumD_thinA (fun w hw => ⟨(hNS w hw).1, hgeA w hw⟩) hle' U hU
+          4 / 3 * (1800000 / 1799996) * (1 / 599999) := by
+      intro U hU
+      have h := band_sumD (c := 600000) (by norm_num)
+        (fun w hw => ⟨(hNS w hw).1, hgeA w hw⟩) hle' U hU
+      norm_num at h ⊢
+      exact h
     exact nodeA hP hPN hNS hK hKr hKK1 hNb hge hDA E h48 T3 T5 h127 m3 m5 m7 m19
       m31 m223 m607 m3967 m8191 m16381 m126 n19423 n131
   · have n524 : 524287 ∉ P := fun hx => by
@@ -621,11 +584,16 @@ theorem OMA.solution :
       · exact hqS ((hS 524287).mpr ⟨hqp, by norm_num, hd⟩)
     by_contra hle
     have hle' := not_lt.mp hle
-    have hgeB := ge_B (fun w hw => (hNS w hw).1.ne_zero) hle'
+    rw [show (45001 : ℚ) / 45000 = 1 + 5 / 225000 by norm_num] at hle'
+    have hgeB := band_ge (c := 225000) (by norm_num) (fun w hw => (hNS w hw).1.ne_zero) hle'
     have hDB : ∀ U : Finset ℕ,
         (∀ u ∈ U, u ≠ 0 ∧ u ≠ 1 ∧ ∀ r : ℕ, r.Prime → r ∣ u → r ∈ S) →
         ∑ u ∈ U, (if u % 3 = 1 then 4 / (3 * (u : ℚ) - 4) else 2 / (3 * (u : ℚ) - 2)) ≤
-          4 / 3 * (675000 / 674996) * (1 / 224999) :=
-      fun U hU => sumD_thinB (fun w hw => ⟨(hNS w hw).1, hgeB w hw⟩) hle' U hU
+          4 / 3 * (675000 / 674996) * (1 / 224999) := by
+      intro U hU
+      have h := band_sumD (c := 225000) (by norm_num)
+        (fun w hw => ⟨(hNS w hw).1, hgeB w hw⟩) hle' U hU
+      norm_num at h ⊢
+      exact h
     exact nodeB hP hPN hNS hK hKr hKK1 hNb hge hDB E h48 T3 T5 h127 m3 m5 m7 m19
       m31 m223 m607 m3967 m8191 m16381 m126 n19423 n131 n524
