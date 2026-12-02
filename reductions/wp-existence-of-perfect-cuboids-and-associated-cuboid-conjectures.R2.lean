@@ -1407,6 +1407,47 @@ theorem five_eighth_circle {q a b c : ℕ} (hq : q.Prime) (box : IsPerfectCuboid
     calc q^2 * (a₁^2+h₁^2) = (q*a₁)^2 + (q*h₁)^2 := by ring
       _ = q^2 * 5^16 := key
 
+
+/-- In the surviving exponent-eight shape every prime on the odd edge is `≡ 1` modulo `4`. -/
+theorem five_eighth_window_congruence {q a b c : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
+    (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c) = 1) (qa : q ∣ a) (hnc : ¬ 2 ∣ c)
+    (hg : a^2 + b^2 + c^2 = (5^8*q)^2) : q % 4 = 1 := by
+  haveI : Fact q.Prime := ⟨hq⟩
+  obtain ⟨a₁, h₁, h, hae, hhe, hh, -⟩ := five_eighth_circle hq box qa hg
+  have hqbc : q ∣ b^2 + c^2 := ⟨q*h₁^2, by rw [← hh, hhe]; ring⟩
+  have hzero : ((b : ZMod q))^2 + ((c : ZMod q))^2 = 0 := by
+    have h0 : ((b^2 + c^2 : ℕ) : ZMod q) = 0 := by
+      rw [ZMod.natCast_eq_zero_iff]
+      exact hqbc
+    push_cast at h0
+    exact h0
+  have hqc : ¬ q ∣ c := by
+    rintro ⟨k, hk⟩
+    have hc0 : (c : ZMod q) = 0 := by simpa [ZMod.natCast_eq_zero_iff] using ⟨k, hk⟩
+    have hb2 : ((b : ZMod q))^2 = 0 := by
+      rw [hc0, ← add_zero ((b : ZMod q))] at hzero
+      simpa using hzero
+    have hb0 : (b : ZMod q) = 0 := by
+      have h2 : (b : ZMod q) * (b : ZMod q) = 0 := by rwa [pow_two] at hb2
+      exact mul_self_eq_zero.mp h2
+    have hqb : q ∣ b := by
+      rwa [ZMod.natCast_eq_zero_iff] at hb0
+    have hg1 : q ∣ a.gcd (b.gcd c) := Nat.dvd_gcd (hae ▸ ⟨a₁, rfl⟩) (Nat.dvd_gcd hqb ⟨k, hk⟩)
+    rw [prim] at hg1
+    have hq1 : q = 1 := Nat.dvd_one.mp hg1
+    have h2 := hq.two_le
+    omega
+  have hcq : (c : ZMod q) ≠ 0 := by
+    simpa [ZMod.natCast_eq_zero_iff] using hqc
+  have hsq : ((b : ZMod q))^2 = -((c : ZMod q))^2 := by
+    linear_combination hzero
+  have h4 : q % 4 ≠ 3 := ZMod.mod_four_ne_three_of_sq_eq_neg_sq' hcq hsq
+  have hodd : q % 2 = 1 := by
+    rcases hq.eq_two_or_odd with h | h
+    · exact absurd h hq2
+    · exact h
+  omega
+
 /-- Combined form of the two exponent-eight lemmas: a primitive box whose body
 diagonal is the square of `p^8 * q`, with `p` on the odd edge and `q` on an even
 edge, is impossible as soon as the exceptional edge is even or `p ≥ 32`.  The
