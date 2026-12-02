@@ -226,6 +226,49 @@ private lemma prime_geom_sum_ne_zero {F : Type*} [CommRing F] [IsDomain F] (a : 
     · exact hne1 h1
     · omega
 
+private lemma inv_sum_mem_nonunits {L : Type*} [Field L] (V : ValuationSubring L)
+    {x : L} (hxinv : x⁻¹ ∈ V.nonunits) (hx_ne : x ≠ 0) {ℓ : ℕ} (hℓ : 2 ≤ ℓ) :
+    (∑ m ∈ Finset.range ℓ, x ^ m)⁻¹ ∈ V.nonunits := by
+  let Q : L := ∑ m ∈ Finset.range ℓ, (x⁻¹) ^ m
+  have hQ_non : Q - 1 ∈ V.nonunits := by
+    have hQ_eq : Q - 1 = ∑ m ∈ Finset.Ico 1 ℓ, (x⁻¹) ^ m := by
+      have h1 := Finset.sum_eq_sum_Ico_succ_bot (by omega : 0 < ℓ) (fun m => (x⁻¹) ^ m)
+      rw [← Finset.range_eq_Ico, pow_zero] at h1
+      change Q = 1 + ∑ m ∈ Finset.Ico 1 ℓ, (x⁻¹) ^ m at h1
+      exact (eq_sub_iff_add_eq'.mpr h1.symm).symm
+    rw [hQ_eq]
+    refine sum_mem (fun m hm => ?_)
+    have hm1 : 1 ≤ m := (Finset.mem_Ico.mp hm).1
+    exact pow_mem_nonunits V hxinv (by omega)
+  have hQ_unit : Q ∉ V.nonunits := by
+    intro hQn
+    have h1 : (1 : L) ∈ V.nonunits := by
+      rw [show (1 : L) = Q - (Q - 1) by ring]
+      exact sub_mem hQn hQ_non
+    rw [ValuationSubring.mem_nonunits_iff, map_one] at h1
+    exact (lt_irrefl (1 : _)) h1
+  have hQinv : Q⁻¹ ∈ V := by
+    rw [ValuationSubring.mem_nonunits_iff_or, not_or, not_not] at hQ_unit
+    exact hQ_unit.2
+  have hP_eq : ∑ m ∈ Finset.range ℓ, x ^ m = x ^ (ℓ - 1) * Q := by
+    have h1 : x ^ (ℓ - 1) * Q = ∑ m ∈ Finset.range ℓ, x ^ (ℓ - 1) * (x⁻¹) ^ m := by
+      simp only [Q, Finset.mul_sum]
+    rw [h1]
+    have hrev : ∑ m ∈ Finset.range ℓ, x ^ (ℓ - 1) * (x⁻¹) ^ m =
+        ∑ m ∈ Finset.range ℓ, x ^ (ℓ - 1 - m) := by
+      refine Finset.sum_congr rfl (fun m hm => ?_)
+      have hmle : m ≤ ℓ - 1 := by
+        have := Finset.mem_range.mp hm
+        omega
+      conv_lhs => rw [show ℓ - 1 = (ℓ - 1 - m) + m by omega, pow_add, mul_assoc, ← mul_pow,
+        mul_inv_cancel₀ hx_ne, one_pow, mul_one]
+    rw [hrev]
+    exact (Finset.sum_range_reflect (fun m => x ^ m) ℓ).symm
+  rw [show (∑ m ∈ Finset.range ℓ, x ^ m)⁻¹ = (x⁻¹) ^ (ℓ - 1) * Q⁻¹ by
+    simp only [hP_eq, mul_inv, ← inv_pow]]
+  rw [mul_comm]
+  exact mul_mem_nonunits_of_mem_of_mem_nonunits V hQinv (pow_mem_nonunits V hxinv (m := ℓ - 1) (by omega))
+
 private lemma exists_coprime_sep_element {L : Type*} [Field L] {ι : Type*} [Fintype ι]
     (V : ι → ValuationSubring L) {i j : ι} (hij1 : ¬ V i ≤ V j) (hij2 : ¬ V j ≤ V i) :
     ∃ y : L, (∀ k, y ∈ V k) ∧ (1 - y ∈ (V i).nonunits) ∧ (y ∈ (V j).nonunits) := by
@@ -304,6 +347,7 @@ private lemma exists_coprime_sep_element {L : Type*} [Field L] {ι : Type*} [Fin
       exact (ValuationSubring.coe_mem_nonunits_iff).mp hnon
     rw [ValuationSubring.mem_nonunits_iff_or, not_or, not_not] at hnot_non
     exact hnot_non.2
+  have hx_ne : x ≠ 0 := fun h0 => hx_not_j (h0 ▸ (V j).zero_mem)
   have hP_ne : P ≠ 0 := by
     intro hP0
     have hnot := hP_non i (mem_of_mem_nonunits (V i) hxi)
@@ -317,53 +361,9 @@ private lemma exists_coprime_sep_element {L : Type*} [Field L] {ι : Type*} [Fin
   · intro k
     by_cases hx : x ∈ V k
     · exact (hP_unit k hx).2
-    · have hxinv : x⁻¹ ∈ (V k).nonunits := by
-        rw [ValuationSubring.inv_mem_nonunits_iff]
-        exact Or.inr hx
-      have hx_ne : x ≠ 0 := fun h0 => hx (h0 ▸ (V k).zero_mem)
-      let Q : L := ∑ m ∈ Finset.range ℓ, (x⁻¹) ^ m
-      have hQ_mem : Q ∈ V k := sum_mem (fun m _ => pow_mem (mem_of_mem_nonunits (V k) hxinv) m)
-      have hQ_non : Q - 1 ∈ (V k).nonunits := by
-        have hQ_eq : Q - 1 = ∑ m ∈ Finset.Ico 1 ℓ, (x⁻¹) ^ m := by
-          have hpos : 0 < ℓ := by omega
-          have h1 := Finset.sum_eq_sum_Ico_succ_bot hpos (fun m => (x⁻¹) ^ m)
-          rw [← Finset.range_eq_Ico, pow_zero] at h1
-          change Q = 1 + ∑ m ∈ Finset.Ico 1 ℓ, (x⁻¹) ^ m at h1
-          exact (eq_sub_iff_add_eq'.mpr h1.symm).symm
-        rw [hQ_eq]
-        refine sum_mem (fun m hm => ?_)
-        have hm1 : 1 ≤ m := (Finset.mem_Ico.mp hm).1
-        exact pow_mem_nonunits (V k) hxinv (by omega)
-      have hQ_unit : Q ∉ (V k).nonunits := by
-        intro hQn
-        have h1 : (1 : L) ∈ (V k).nonunits := by
-          rw [show (1 : L) = Q - (Q - 1) by ring]
-          exact sub_mem hQn hQ_non
-        rw [ValuationSubring.mem_nonunits_iff, map_one] at h1
-        exact (lt_irrefl (1 : _)) h1
-      have hQinv : Q⁻¹ ∈ V k := by
-        rw [ValuationSubring.mem_nonunits_iff_or, not_or, not_not] at hQ_unit
-        exact hQ_unit.2
-      have hP_eq : P = x ^ (ℓ - 1) * Q := by
-        have h1 : x ^ (ℓ - 1) * Q = ∑ m ∈ Finset.range ℓ, x ^ (ℓ - 1) * (x⁻¹) ^ m := by
-          simp only [Q, Finset.mul_sum]
-        rw [h1]
-        have hrev : ∑ m ∈ Finset.range ℓ, x ^ (ℓ - 1) * (x⁻¹) ^ m =
-            ∑ m ∈ Finset.range ℓ, x ^ (ℓ - 1 - m) := by
-          refine Finset.sum_congr rfl (fun m hm => ?_)
-          have hmle : m ≤ ℓ - 1 := by
-            have := Finset.mem_range.mp hm
-            omega
-          conv_lhs => rw [show ℓ - 1 = (ℓ - 1 - m) + m by omega, pow_add, mul_assoc, ← mul_pow,
-            mul_inv_cancel₀ hx_ne, one_pow, mul_one]
-        rw [hrev]
-        have hbij : ∑ m ∈ Finset.range ℓ, x ^ (ℓ - 1 - m) = ∑ m ∈ Finset.range ℓ, x ^ m :=
-          Finset.sum_range_reflect (fun m => x ^ m) ℓ
-        exact hbij.symm
-      have hy_eq : y = (x⁻¹) ^ (ℓ - 1) * Q⁻¹ := by
-        simp only [y, hP_eq, mul_inv, ← inv_pow]
-      rw [hy_eq]
-      exact mul_mem (pow_mem (mem_of_mem_nonunits (V k) hxinv) (ℓ - 1)) hQinv
+    · exact mem_of_mem_nonunits (V k) (inv_sum_mem_nonunits (V k)
+        (by rw [ValuationSubring.inv_mem_nonunits_iff]; exact Or.inr hx)
+        hx_ne (by omega))
   · -- 1 - y ∈ (V i).nonunits
     have hy_mem : y ∈ V i := (hP_unit i (mem_of_mem_nonunits (V i) hxi)).2
     have hP_sub_one : P - 1 ∈ (V i).nonunits := by
@@ -383,49 +383,7 @@ private lemma exists_coprime_sep_element {L : Type*} [Field L] {ι : Type*} [Fin
     rw [h1y, mul_comm]
     exact mul_mem_nonunits_of_mem_of_mem_nonunits (V i) hy_mem hP_sub_one
   · -- y ∈ (V j).nonunits
-    have hxinv : x⁻¹ ∈ (V j).nonunits := hxj
-    have hx_ne : x ≠ 0 := fun h0 => hx_not_j (h0 ▸ (V j).zero_mem)
-    let Q : L := ∑ m ∈ Finset.range ℓ, (x⁻¹) ^ m
-    have hQ_mem : Q ∈ V j := sum_mem (fun m _ => pow_mem (mem_of_mem_nonunits (V j) hxinv) m)
-    have hQ_non : Q - 1 ∈ (V j).nonunits := by
-      have hQ_eq : Q - 1 = ∑ m ∈ Finset.Ico 1 ℓ, (x⁻¹) ^ m := by
-        have hpos : 0 < ℓ := by omega
-        have h1 := Finset.sum_eq_sum_Ico_succ_bot hpos (fun m => (x⁻¹) ^ m)
-        rw [← Finset.range_eq_Ico, pow_zero] at h1
-        change Q = 1 + ∑ m ∈ Finset.Ico 1 ℓ, (x⁻¹) ^ m at h1
-        exact (eq_sub_iff_add_eq'.mpr h1.symm).symm
-      rw [hQ_eq]
-      refine sum_mem (fun m hm => ?_)
-      have hm1 : 1 ≤ m := (Finset.mem_Ico.mp hm).1
-      exact pow_mem_nonunits (V j) hxinv (by omega)
-    have hQ_unit : Q ∉ (V j).nonunits := by
-      intro hQn
-      have h1 : (1 : L) ∈ (V j).nonunits := by
-        rw [show (1 : L) = Q - (Q - 1) by ring]
-        exact sub_mem hQn hQ_non
-      rw [ValuationSubring.mem_nonunits_iff, map_one] at h1
-      exact (lt_irrefl (1 : _)) h1
-    have hQinv : Q⁻¹ ∈ V j := by
-      rw [ValuationSubring.mem_nonunits_iff_or, not_or, not_not] at hQ_unit
-      exact hQ_unit.2
-    have hP_eq : P = x ^ (ℓ - 1) * Q := by
-      have h1 : x ^ (ℓ - 1) * Q = ∑ m ∈ Finset.range ℓ, x ^ (ℓ - 1) * (x⁻¹) ^ m := by
-        simp only [Q, Finset.mul_sum]
-      rw [h1]
-      have hrev : ∑ m ∈ Finset.range ℓ, x ^ (ℓ - 1) * (x⁻¹) ^ m =
-          ∑ m ∈ Finset.range ℓ, x ^ (ℓ - 1 - m) := by
-        refine Finset.sum_congr rfl (fun m hm => ?_)
-        have hmle : m ≤ ℓ - 1 := by
-          have := Finset.mem_range.mp hm
-          omega
-        conv_lhs => rw [show ℓ - 1 = (ℓ - 1 - m) + m by omega, pow_add, mul_assoc, ← mul_pow,
-          mul_inv_cancel₀ hx_ne, one_pow, mul_one]
-      rw [hrev]
-      exact (Finset.sum_range_reflect (fun m => x ^ m) ℓ).symm
-    have hy_eq : y = (x⁻¹) ^ (ℓ - 1) * Q⁻¹ := by
-      simp only [y, hP_eq, mul_inv, ← inv_pow]
-    rw [hy_eq, mul_comm]
-    exact mul_mem_nonunits_of_mem_of_mem_nonunits (V j) hQinv (pow_mem_nonunits (V j) hxinv (by omega))
+    exact inv_sum_mem_nonunits (V j) hxj hx_ne (by omega)
 
 private lemma exists_crt_sep_element {L : Type*} [Field L]
     (O₁ O₂ : Finset (ValuationSubring L)) (hdisj : Disjoint O₁ O₂)
