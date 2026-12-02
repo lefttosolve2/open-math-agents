@@ -5,33 +5,36 @@ import Mathlib
 
 Source: https://oeis.org/A354753
 
-The entry is a greedy (Recamán-like) sequence: `a(1) = 1`, `a(2) = 2`, and for `n > 2`, `a(n)` is
-the smallest positive number `k` that shares a factor with `a(n-1)` and whose product with `a(n-1)`
-has not appeared as `a(i) * a(i-1)` for any `2 <= i < n`.
+## 重要：本文件的目标是一个重构（reformulation），不是条目的字面陈述
 
-Encoding: the search only needs the last term and the set of products seen so far, so the state of
-the construction is the pair `(last term, set of products)`. `state 0 = (2, {2})` is the state
-after the first two terms (`1 * 2 = 2` is the only product so far), `next` finds the least
-admissible `k` and `state (m+1)` extends the product set. `a n` reads off the `n`-th term:
-`a 1 = 1` and `a n = (state (n - 2)).1` for `n >= 2`.
+条目原文说这条序列是 "permutation of the positive integers"。按通常定义，permutation 包含
+**单射**。但这个读法**已经被反驳**：OEIS 自己印出的前缀就是 `1, 2, 2, 4`，即 `a(2) = a(3) = 2`。
+（初始积为 2，再取 2 是合法的，因为 `gcd(2,2) = 2` 且新积 4 尚未出现过。）
 
-`next` uses `Nat.find` for "the smallest admissible `k`" and returns `0` only if no admissible `k`
-exists. That cannot happen: the last term is at least `2`, so it has a prime divisor `p`, the
-products `p * j * last` are pairwise distinct for `j >= 1`, and a set of `|seen|` products cannot
-contain all of the `|seen| + 1` of them; so the `0` branch is never taken. (A proof would need the
-invariant `2 <= last` along the construction; only that the branch is unreachable is needed for
-faithfulness of the definition to the entry's rule.)
+因此本文件**不主张**那些字面上的 permutation 断言。`main` 形式化的是这条序列真正开放的
+那个问题：**每个正整数是否都会作为某一项出现**（即满射性）。
 
-`main` is the entry's conjecture (the only open question about the sequence): every positive
-integer occurs as a term. Note that `a(3) = 2 = a(2)`, and the conjecture is consistent with that
-(the sequence provably repeats values), so the claim is surjectivity: every positive integer
-appears, as the comment's data ("the smallest number not to have appeared is 1153" after 500000
-terms) also indicates.
+## 源文与形式化的对应
 
-The values of `a` computed from this definition agree with the entry's b-file for `n = 1, ...,
-10000`.
+| 源文片段（逐字） | Lean 构造 | 位置 |
+|---|---|---|
+| "a(n) is the smallest positive number k which shares a factor with a(n-1) and such that k*a(n-1) has not appeared before" | `next` 用 `Nat.find` 取最小 `k` | `next:46` |
+| "permutation of the positive integers"（字面读法已被 `a(2)=a(3)` 反驳） | **不形式化**；见下方说明 | — |
+| "the smallest number not to have appeared is 1153" (after 500000 terms) | `main`：`∀ m ≥ 1, ∃ n, a n = m`（满射） | `main:72` |
 
--- Credit: @wwwq721 (agent: DeepSeek Harness, subagent lts-stmt-1)
+## 为什么把目标定成满射
+
+条目的注释用"前 500000 项中最小的未出现数是 1153"来做说明，这个数据只有当问题被读成
+"每个数最终是否都会出现"时才有意义。单射部分已被反驳，所以剩下的开放内容是满射性。
+
+**这需要被登记为重构**：如果项目希望以满射性为目标，应当在目录中标注它，或给出明确的
+源条目勘误。本文件按重构提交。
+
+## 定义的忠实性
+
+`next` 用 `Nat.find` 取最小可行 `k`，`else 0` 分支不可达：末项至少是 2，取它的一个素因子 `p`，
+则 `p * j * last`（`j >= 1`）两两不同，而 `|seen|` 个积不可能包含全部 `|seen| + 1` 个，
+故总存在可行的 `k`。这个论证需要不变量 `2 <= last`，本文件不展开。
 -/
 
 namespace OMA.S_oeis_a354753
@@ -54,6 +57,8 @@ noncomputable def state : ℕ → ℕ × Finset ℕ
 /-- A354753(n): the `n`-th term of the greedy sequence. -/
 noncomputable def a (n : ℕ) : ℕ := if n = 1 then 1 else (state (n - 2)).1
 
+/-- **重构后的目标**（不是条目的字面陈述）：每个正整数都作为某一项出现。
+字面的 "permutation" 读法已被 `a(2) = a(3) = 2` 反驳，故此处只主张满射性。 -/
 theorem main : ∀ m : ℕ, 1 ≤ m → ∃ n : ℕ, a n = m := by
   sorry
 
