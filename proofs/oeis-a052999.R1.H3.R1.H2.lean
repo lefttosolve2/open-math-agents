@@ -1,4 +1,4 @@
-import OMAReductions.R_oeis_a052999_R1_H3_R1_H2_R1
+import OMAReductions.R_oeis_a052999_R1_H3_R1
 
 /-!
 Every prime with exactly six or seven nonzero decimal digits has a different
@@ -5999,6 +5999,6 @@ end A052999Seven
 
 open OMA.S_oeis_a052999
 
-theorem OMA.solution : OMA.R_oeis_a052999_R1_H3_R1_H2_R1.H1 := by
+theorem OMA.solution : OMA.R_oeis_a052999_R1_H3_R1.H2 := by
   intro n _hn hlo hhi
   exact A052999Seven.companion (Nat.prime_nth_prime _) hlo hhi
