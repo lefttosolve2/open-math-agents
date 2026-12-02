@@ -9,49 +9,49 @@ section Linear
 
 variable {V : Type*} [AddCommGroup V] [Module ℚ V]
 
-abbrev Form (V : Type*) [AddCommGroup V] [Module ℚ V] := V →ₗ[ℚ] ℚ
+abbrev q3 (V : Type*) [AddCommGroup V] [Module ℚ V] := V →ₗ[ℚ] ℚ
 
-def Strict (P : Finset (Form V)) (x : V) : Prop :=
+def q4 (P : Finset (q3 V)) (x : V) : Prop :=
   ∀ f ∈ P, 0 < f x
 
-lemma strict_insert (P : Finset (Form V)) (f : Form V) (x : V)
-    [DecidableEq (Form V)] :
-    Strict (insert f P) x ↔ 0 < f x ∧ Strict P x := by
-  simp [Strict, Finset.mem_insert, forall_eq_or_imp]
+lemma q23 (P : Finset (q3 V)) (f : q3 V) (x : V)
+    [DecidableEq (q3 V)] :
+    q4 (insert f P) x ↔ 0 < f x ∧ q4 P x := by
+  simp [q4, Finset.mem_insert, forall_eq_or_imp]
 
-lemma small_step (P : Finset (Form V)) {x : V} (hx : Strict P x) (y : V) :
-    ∃ δ : ℚ, 0 < δ ∧ ∀ t : ℚ, 0 < t → t < δ → Strict P (x + t • y) := by
+lemma small_step (P : Finset (q3 V)) {x : V} (hx : q4 P x) (y : V) :
+    ∃ δ : ℚ, 0 < δ ∧ ∀ t : ℚ, 0 < t → t < δ → q4 P (x + t • y) := by
   classical
   induction P using Finset.induction_on with
-  | empty => exact ⟨1, by norm_num, by simp [Strict]⟩
+  | empty => exact ⟨1, by norm_num, by simp [q4]⟩
   | @insert f P hf ih =>
-    obtain ⟨hx₁, hx₂⟩ := (strict_insert P f x).mp hx
+    obtain ⟨hx₁, hx₂⟩ := (q23 P f x).mp hx
     obtain ⟨δ, hδ, hstep⟩ := ih hx₂
     have hden : 0 < |f y| + 1 := by positivity
     refine ⟨min δ (f x / (|f y| + 1)), lt_min hδ (div_pos hx₁ hden), ?_⟩
     intro t ht htδ
     rw [lt_min_iff] at htδ
-    apply (strict_insert P f _).mpr
+    apply (q23 P f _).mpr
     refine ⟨?_, hstep t ht htδ.1⟩
     have htbound := (lt_div_iff₀ hden).mp htδ.2
     have hmul := mul_le_mul_of_nonneg_left (neg_abs_le (f y)) ht.le
     simp only [map_add, map_smul, smul_eq_mul]
     nlinarith
 
-def cut (Q : Submodule ℚ V) {I : Type*} (l : I → Form V) (Z : Set I) :
+def cut (Q : Submodule ℚ V) {I : Type*} (l : I → q3 V) (Z : Set I) :
     Submodule ℚ V :=
   Q ⊓ ⨅ i : Z, LinearMap.ker (l i.1)
 
-lemma mem_cut {Q : Submodule ℚ V} {I : Type*} {l : I → Form V} {Z : Set I}
+lemma q12 {Q : Submodule ℚ V} {I : Type*} {l : I → q3 V} {Z : Set I}
     {x : V} : x ∈ cut Q l Z ↔ x ∈ Q ∧ ∀ i ∈ Z, l i x = 0 := by
   simp [cut, Submodule.mem_iInf, Submodule.mem_inf]
 
-lemma cut_mono {Q : Submodule ℚ V} {I : Type*} {l : I → Form V} {Z W : Set I}
+lemma cut_mono {Q : Submodule ℚ V} {I : Type*} {l : I → q3 V} {Z W : Set I}
     (h : Z ⊆ W) : cut Q l W ≤ cut Q l Z :=
-  fun _ hx => let ⟨hQ, hz⟩ := mem_cut.mp hx
-              mem_cut.mpr ⟨hQ, fun i hi => hz i (h hi)⟩
+  fun _ hx => let ⟨hQ, hz⟩ := q12.mp hx
+              q12.mpr ⟨hQ, fun i hi => hz i (h hi)⟩
 
-lemma finrank_inf_ker_add [FiniteDimensional ℚ V] (Q : Submodule ℚ V) (f : Form V)
+lemma q38 [FiniteDimensional ℚ V] (Q : Submodule ℚ V) (f : q3 V)
     (hf : ∃ x ∈ Q, f x ≠ 0) :
     finrank ℚ ↥(Q ⊓ LinearMap.ker f) + 1 = finrank ℚ Q := by
   let g := f.domRestrict Q
@@ -69,31 +69,31 @@ lemma finrank_inf_ker_add [FiniteDimensional ℚ V] (Q : Submodule ℚ V) (f : F
       map_smul' := fun _ _ => rfl }
   rwa [e.finrank_eq] at h
 
-def Realizes {I : Type*} (l : I → Form V) (A : Set I) (x : V) : Prop :=
+def q32 {I : Type*} (l : I → q3 V) (A : Set I) (x : V) : Prop :=
   ∀ i, 0 ≤ l i x ∧ (0 < l i x ↔ i ∈ A)
 
 /-- The supports of vectors on which every form is nonnegative, ordered by inclusion. -/
-def Support {I : Type*} (l : I → Form V) :=
-  {A : Set I // ∃ x, Realizes l A x}
+def q0 {I : Type*} (l : I → q3 V) :=
+  {A : Set I // ∃ x, q32 l A x}
 
-noncomputable instance {I : Type*} [Finite I] (l : I → Form V) : Fintype (Support l) :=
-  Fintype.ofFinite {A : Set I // ∃ x, Realizes l A x}
+noncomputable instance {I : Type*} [Finite I] (l : I → q3 V) : Fintype (q0 l) :=
+  Fintype.ofFinite {A : Set I // ∃ x, q32 l A x}
 
-lemma realizes_zero {I : Type*} {l : I → Form V} {A : Set I} {x : V}
-    (hx : Realizes l A x) (i : I) : l i x = 0 ↔ i ∉ A := by
+lemma q14 {I : Type*} {l : I → q3 V} {A : Set I} {x : V}
+    (hx : q32 l A x) (i : I) : l i x = 0 ↔ i ∉ A := by
   rw [← (hx i).2, not_lt]
   exact ⟨fun h => h.le, fun h => le_antisymm h (hx i).1⟩
 
-noncomputable instance {I : Type*} [Finite I] (l : I → Form V) : CompleteLattice (Support l) := by
+noncomputable instance {I : Type*} [Finite I] (l : I → q3 V) : CompleteLattice (q0 l) := by
   classical
-  letI : PartialOrder (Support l) := inferInstanceAs
-    (PartialOrder {A : Set I // ∃ x, Realizes l A x})
-  letI : SupSet (Support l) := ⟨fun F => ⟨⋃ A ∈ F, A.1, by
-    let x (A : Support l) := Classical.choose A.2
-    have hx (A : Support l) : Realizes l A.1 (x A) := Classical.choose_spec A.2
+  letI : PartialOrder (q0 l) := inferInstanceAs
+    (PartialOrder {A : Set I // ∃ x, q32 l A x})
+  letI : SupSet (q0 l) := ⟨fun F => ⟨⋃ A ∈ F, A.1, by
+    let x (A : q0 l) := Classical.choose A.2
+    have hx (A : q0 l) : q32 l A.1 (x A) := Classical.choose_spec A.2
     let T := F.toFinset
     refine ⟨∑ A ∈ T, x A, fun i => ?_⟩
-    have hn (A : Support l) (_ : A ∈ T) : 0 ≤ l i (x A) := (hx A i).1
+    have hn (A : q0 l) (_ : A ∈ T) : 0 ≤ l i (x A) := (hx A i).1
     rw [map_sum]
     refine ⟨Finset.sum_nonneg hn, ?_⟩
     simp only [Finset.sum_pos_iff_of_nonneg hn, Set.mem_iUnion₂]
@@ -102,21 +102,21 @@ noncomputable instance {I : Type*} [Finite I] (l : I → Form V) : CompleteLatti
       exact ⟨A, by simpa [T] using hA, (hx A i).2.mp hi⟩
     · rintro ⟨A, hA, hi⟩
       exact ⟨A, by simpa [T] using hA, (hx A i).2.mpr hi⟩⟩⟩
-  exact completeLatticeOfSup (Support l) (by
+  exact completeLatticeOfSup (q0 l) (by
     intro F
     exact ⟨fun A hA i hi => Set.mem_iUnion₂.mpr ⟨A, hA, hi⟩,
       fun A hA i hi => by
         obtain ⟨B, hB, hiB⟩ := Set.mem_iUnion₂.mp hi
         exact hA hB hiB⟩)
 
-lemma support_le {I : Type*} [Finite I] {l : I → Form V} {A B : Support l} :
+lemma support_le {I : Type*} [Finite I] {l : I → q3 V} {A B : q0 l} :
     A ≤ B ↔ A.1 ⊆ B.1 := Iff.rfl
 
-lemma support_sup {I : Type*} [Finite I] {l : I → Form V} (A B : Support l) :
+lemma support_sup {I : Type*} [Finite I] {l : I → q3 V} (A B : q0 l) :
     (A ⊔ B).1 = A.1 ∪ B.1 := by
   obtain ⟨x, hx⟩ := A.2
   obtain ⟨y, hy⟩ := B.2
-  let C : Support l := ⟨A.1 ∪ B.1, x + y, by
+  let C : q0 l := ⟨A.1 ∪ B.1, x + y, by
     intro i
     rw [map_add]
     have hn := (hx i).1
@@ -138,37 +138,37 @@ section Arrangement
 
 variable [FiniteDimensional ℚ V]
 
-def Feasible (Q : Submodule ℚ V) (P : Finset (Form V)) : Prop :=
-  ∃ x ∈ Q, Strict P x
+def q9 (Q : Submodule ℚ V) (P : Finset (q3 V)) : Prop :=
+  ∃ x ∈ Q, q4 P x
 
-noncomputable def weight (Q : Submodule ℚ V) (P : Finset (Form V)) : ℤ :=
+noncomputable def q16 (Q : Submodule ℚ V) (P : Finset (q3 V)) : ℤ :=
   open Classical in
-  if Feasible Q P then (-1) ^ finrank ℚ Q else 0
+  if q9 Q P then (-1) ^ finrank ℚ Q else 0
 
 /-- A proper cut of a sign cell gives two cells of the same dimension and one of
-codimension one. The three signed weights sum to the original weight. -/
-lemma weight_split (Q : Submodule ℚ V) (P : Finset (Form V)) (f : Form V)
-    [DecidableEq (Form V)] :
-    weight Q P = weight Q (insert f P) + weight Q (insert (-f) P) +
-      weight (Q ⊓ LinearMap.ker f) P := by
+codimension one. The three signed weights sum to the original q16. -/
+lemma weight_split (Q : Submodule ℚ V) (P : Finset (q3 V)) (f : q3 V)
+    [DecidableEq (q3 V)] :
+    q16 Q P = q16 Q (insert f P) + q16 Q (insert (-f) P) +
+      q16 (Q ⊓ LinearMap.ker f) P := by
   classical
-  have hpos : Feasible Q (insert f P) ↔ ∃ x ∈ Q, Strict P x ∧ 0 < f x := by
-    simp only [Feasible, strict_insert, and_comm]
-  have hneg : Feasible Q (insert (-f) P) ↔ ∃ x ∈ Q, Strict P x ∧ f x < 0 := by
-    simp only [Feasible, strict_insert, LinearMap.neg_apply, neg_pos]
+  have hpos : q9 Q (insert f P) ↔ ∃ x ∈ Q, q4 P x ∧ 0 < f x := by
+    simp only [q9, q23, and_comm]
+  have hneg : q9 Q (insert (-f) P) ↔ ∃ x ∈ Q, q4 P x ∧ f x < 0 := by
+    simp only [q9, q23, LinearMap.neg_apply, neg_pos]
     simp only [and_comm]
-  have h₀ : Feasible (Q ⊓ LinearMap.ker f) P ↔ ∃ x ∈ Q, Strict P x ∧ f x = 0 := by
+  have h₀ : q9 (Q ⊓ LinearMap.ker f) P ↔ ∃ x ∈ Q, q4 P x ∧ f x = 0 := by
     constructor
     · rintro ⟨x, ⟨hx, hz⟩, hP⟩
       exact ⟨x, hx, hP, hz⟩
     · rintro ⟨x, hx, hP, hz⟩
       exact ⟨x, ⟨hx, hz⟩, hP⟩
   by_cases hf : ∃ y ∈ Q, f y ≠ 0
-  · have hz : (∃ x ∈ Q, Strict P x ∧ f x = 0) →
-        (∃ x ∈ Q, Strict P x ∧ 0 < f x) ∧ (∃ x ∈ Q, Strict P x ∧ f x < 0) := by
+  · have hz : (∃ x ∈ Q, q4 P x ∧ f x = 0) →
+        (∃ x ∈ Q, q4 P x ∧ 0 < f x) ∧ (∃ x ∈ Q, q4 P x ∧ f x < 0) := by
       rintro ⟨x, hx, hPx, hfx⟩
       have step (y : V) (hy : y ∈ Q) :
-          ∃ t : ℚ, 0 < t ∧ x + t • y ∈ Q ∧ Strict P (x + t • y) := by
+          ∃ t : ℚ, 0 < t ∧ x + t • y ∈ Q ∧ q4 P (x + t • y) := by
         obtain ⟨δ, hδ, h⟩ := small_step P hPx y
         exact ⟨δ/2, by positivity, Q.add_mem hx (Q.smul_mem _ hy),
           h _ (by positivity) (by linarith)⟩
@@ -182,8 +182,8 @@ lemma weight_split (Q : Submodule ℚ V) (P : Finset (Form V)) (f : Form V)
           ⟨_, htQ, htP, by rw [h₁]; exact mul_neg_of_pos_of_neg ht h⟩⟩
       · exact ⟨⟨_, htQ, htP, by rw [h₁]; exact mul_pos ht h⟩,
           ⟨_, huQ, huP, by rw [h₂]; exact neg_neg_of_pos (mul_pos hu h)⟩⟩
-    have hm : (∃ x ∈ Q, Strict P x ∧ 0 < f x) →
-        (∃ x ∈ Q, Strict P x ∧ f x < 0) → (∃ x ∈ Q, Strict P x ∧ f x = 0) := by
+    have hm : (∃ x ∈ Q, q4 P x ∧ 0 < f x) →
+        (∃ x ∈ Q, q4 P x ∧ f x < 0) → (∃ x ∈ Q, q4 P x ∧ f x = 0) := by
       rintro ⟨x, hx, hPx, hfx⟩ ⟨y, hy, hPy, hfy⟩
       refine ⟨(-f y) • x + (f x) • y,
         Q.add_mem (Q.smul_mem _ hx) (Q.smul_mem _ hy), ?_, ?_⟩
@@ -192,240 +192,240 @@ lemma weight_split (Q : Submodule ℚ V) (P : Finset (Form V)) (f : Form V)
         exact add_pos (mul_pos (neg_pos.mpr hfy) (hPx g hg)) (mul_pos hfx (hPy g hg))
       · simp only [map_add, map_smul, smul_eq_mul]
         ring
-    by_cases H₀ : ∃ x ∈ Q, Strict P x ∧ f x = 0
+    by_cases H₀ : ∃ x ∈ Q, q4 P x ∧ f x = 0
     · obtain ⟨Hpos, Hneg⟩ := hz H₀
-      have H : Feasible Q P := by
+      have H : q9 Q P := by
         obtain ⟨x, hx, hPx, _⟩ := H₀
         exact ⟨x, hx, hPx⟩
-      have hr := finrank_inf_ker_add Q f hf
-      simp only [weight, H, hpos.mpr Hpos, hneg.mpr Hneg, h₀.mpr H₀, if_true, ← hr, pow_succ]
+      have hr := q38 Q f hf
+      simp only [q16, H, hpos.mpr Hpos, hneg.mpr Hneg, h₀.mpr H₀, if_true, ← hr, pow_succ]
       ring
-    · by_cases Hpos : ∃ x ∈ Q, Strict P x ∧ 0 < f x
-      · have Hneg : ¬ ∃ x ∈ Q, Strict P x ∧ f x < 0 := fun h => H₀ (hm Hpos h)
-        have H : Feasible Q P := by
+    · by_cases Hpos : ∃ x ∈ Q, q4 P x ∧ 0 < f x
+      · have Hneg : ¬ ∃ x ∈ Q, q4 P x ∧ f x < 0 := fun h => H₀ (hm Hpos h)
+        have H : q9 Q P := by
           obtain ⟨x, hx, hPx, _⟩ := Hpos
           exact ⟨x, hx, hPx⟩
-        simp [weight, hpos, hneg, h₀, H, Hpos, Hneg, H₀]
-      · have H : Feasible Q P ↔ ∃ x ∈ Q, Strict P x ∧ f x < 0 := by
+        simp [q16, hpos, hneg, h₀, H, Hpos, Hneg, H₀]
+      · have H : q9 Q P ↔ ∃ x ∈ Q, q4 P x ∧ f x < 0 := by
           constructor
           · rintro ⟨x, hx, hPx⟩
             exact ⟨x, hx, hPx, lt_of_not_ge fun h => (eq_or_lt_of_le h).elim
               (fun e => H₀ ⟨x, hx, hPx, e.symm⟩) (fun h' => Hpos ⟨x, hx, hPx, h'⟩)⟩
           · rintro ⟨x, hx, hPx, _⟩
             exact ⟨x, hx, hPx⟩
-        simp [weight, hpos, hneg, h₀, H, Hpos, H₀]
+        simp [q16, hpos, hneg, h₀, H, Hpos, H₀]
   · have hz (x : V) (hx : x ∈ Q) : f x = 0 :=
       not_ne_iff.mp (fun hn => hf ⟨x, hx, hn⟩)
     have hq : Q ⊓ LinearMap.ker f = Q := inf_eq_left.mpr fun x hx => hz x hx
-    have Hpos : ¬ ∃ x ∈ Q, Strict P x ∧ 0 < f x := by
+    have Hpos : ¬ ∃ x ∈ Q, q4 P x ∧ 0 < f x := by
       rintro ⟨x, hx, _, hp⟩
       rw [hz x hx] at hp
       exact (lt_irrefl 0 hp).elim
-    have Hneg : ¬ ∃ x ∈ Q, Strict P x ∧ f x < 0 := by
+    have Hneg : ¬ ∃ x ∈ Q, q4 P x ∧ f x < 0 := by
       rintro ⟨x, hx, _, hp⟩
       rw [hz x hx] at hp
       exact (lt_irrefl 0 hp).elim
     rw [hq]
-    simp [weight, hpos, hneg, Hpos, Hneg]
+    simp [q16, hpos, hneg, Hpos, Hneg]
 
-def signForms [DecidableEq (Form V)] (f : Form V) : Ordering → Finset (Form V)
+def q20 [DecidableEq (q3 V)] (f : q3 V) : Ordering → Finset (q3 V)
   | .lt => {-f}
   | .eq => ∅
   | .gt => {f}
 
-def conditions {I : Type*} [Fintype I] [DecidableEq (Form V)]
-    (l : I → Form V) (s : I → Ordering) : Finset (Form V) :=
-  Finset.univ.biUnion fun i => signForms (l i) (s i)
+def q6 {I : Type*} [Fintype I] [DecidableEq (q3 V)]
+    (l : I → q3 V) (s : I → Ordering) : Finset (q3 V) :=
+  Finset.univ.biUnion fun i => q20 (l i) (s i)
 
 omit [FiniteDimensional ℚ V] in
-lemma mem_conditions {I : Type*} [Fintype I] [DecidableEq (Form V)]
-    (l : I → Form V) (s : I → Ordering) (g : Form V) :
-    g ∈ conditions l s ↔ ∃ i, g ∈ signForms (l i) (s i) := by
-  simp [conditions]
+lemma q13 {I : Type*} [Fintype I] [DecidableEq (q3 V)]
+    (l : I → q3 V) (s : I → Ordering) (g : q3 V) :
+    g ∈ q6 l s ↔ ∃ i, g ∈ q20 (l i) (s i) := by
+  simp [q6]
 
-def SignMatches (a : ℚ) : Ordering → Prop
+def q1 (a : ℚ) : Ordering → Prop
   | .lt => a < 0
   | .eq => a = 0
   | .gt => 0 < a
 
-lemma signMatches_unique {a : ℚ} {s t : Ordering}
-    (hs : SignMatches a s) (ht : SignMatches a t) : s = t := by
-  cases s <;> cases t <;> simp_all [SignMatches] <;> linarith
+lemma q40 {a : ℚ} {s t : Ordering}
+    (hs : q1 a s) (ht : q1 a t) : s = t := by
+  cases s <;> cases t <;> simp_all [q1] <;> linarith
 
-noncomputable def cellValue {I : Type*} [Fintype I] [DecidableEq (Form V)]
-    (Q : Submodule ℚ V) (P : Finset (Form V)) (l : I → Form V) (s : I → Ordering) : ℤ :=
-  weight (cut Q l {i | s i = .eq}) (P ∪ conditions l s)
+noncomputable def q2 {I : Type*} [Fintype I] [DecidableEq (q3 V)]
+    (Q : Submodule ℚ V) (P : Finset (q3 V)) (l : I → q3 V) (s : I → Ordering) : ℤ :=
+  q16 (cut Q l {i | s i = .eq}) (P ∪ q6 l s)
 
 omit [FiniteDimensional ℚ V] in
-lemma cell_feasible {I : Type*} [Fintype I] [DecidableEq (Form V)]
-    (Q : Submodule ℚ V) (P : Finset (Form V)) (l : I → Form V) (s : I → Ordering) :
-    Feasible (cut Q l {i | s i = .eq}) (P ∪ conditions l s) ↔
-    ∃ x ∈ Q, Strict P x ∧ ∀ i, SignMatches (l i x) (s i) := by
+lemma q24 {I : Type*} [Fintype I] [DecidableEq (q3 V)]
+    (Q : Submodule ℚ V) (P : Finset (q3 V)) (l : I → q3 V) (s : I → Ordering) :
+    q9 (cut Q l {i | s i = .eq}) (P ∪ q6 l s) ↔
+    ∃ x ∈ Q, q4 P x ∧ ∀ i, q1 (l i x) (s i) := by
   constructor
   · rintro ⟨x, hx, hs⟩
-    obtain ⟨hQ, hz⟩ := mem_cut.mp hx
+    obtain ⟨hQ, hz⟩ := q12.mp hx
     refine ⟨x, hQ, fun g hg => hs g (Finset.mem_union_left _ hg), fun i => ?_⟩
     cases hi : s i with
     | lt =>
-      have h := hs (-l i) (Finset.mem_union_right _ ((mem_conditions l s _).mpr
-        ⟨i, by simp [hi, signForms]⟩))
-      simpa [SignMatches] using h
+      have h := hs (-l i) (Finset.mem_union_right _ ((q13 l s _).mpr
+        ⟨i, by simp [hi, q20]⟩))
+      simpa [q1] using h
     | eq => exact hz i hi
     | gt =>
-      exact hs (l i) (Finset.mem_union_right _ ((mem_conditions l s _).mpr
-        ⟨i, by simp [hi, signForms]⟩))
+      exact hs (l i) (Finset.mem_union_right _ ((q13 l s _).mpr
+        ⟨i, by simp [hi, q20]⟩))
   · rintro ⟨x, hx, hP, hs⟩
-    refine ⟨x, mem_cut.mpr ⟨hx, fun i hi => ?_⟩, ?_⟩
+    refine ⟨x, q12.mpr ⟨hx, fun i hi => ?_⟩, ?_⟩
     · change s i = .eq at hi
-      simpa [hi, SignMatches] using hs i
+      simpa [hi, q1] using hs i
     ·
       intro g hg
       rcases Finset.mem_union.mp hg with h | h
       · exact hP g h
-      obtain ⟨i, hi⟩ := (mem_conditions l s g).mp h
+      obtain ⟨i, hi⟩ := (q13 l s g).mp h
       specialize hs i
-      cases hsi : s i <;> simp_all [signForms, SignMatches]
+      cases hsi : s i <;> simp_all [q20, q1]
 
 omit [FiniteDimensional ℚ V] in
 set_option maxHeartbeats 800000 in
-lemma cellValue_reindex {I J : Type*} [Fintype I] [Fintype J] [DecidableEq (Form V)]
-    (Q : Submodule ℚ V) (P : Finset (Form V)) (e : I ≃ J)
-    (l : J → Form V) (s : I → Ordering) :
-    cellValue Q P (l ∘ e) s = cellValue Q P l (s ∘ e.symm) := by
+lemma cellValue_reindex {I J : Type*} [Fintype I] [Fintype J] [DecidableEq (q3 V)]
+    (Q : Submodule ℚ V) (P : Finset (q3 V)) (e : I ≃ J)
+    (l : J → q3 V) (s : I → Ordering) :
+    q2 Q P (l ∘ e) s = q2 Q P l (s ∘ e.symm) := by
   have hcut : cut Q (l ∘ e) {i | s i = .eq} = cut Q l {i | (s ∘ e.symm) i = .eq} := by
     ext x
-    simp only [mem_cut, Function.comp_apply, Set.mem_ofPred_eq]
+    simp only [q12, Function.comp_apply, Set.mem_ofPred_eq]
     constructor
     · rintro ⟨hx, h⟩
       exact ⟨hx, fun j hj => by simpa using h (e.symm j) hj⟩
     · rintro ⟨hx, h⟩
       exact ⟨hx, fun i hi => h (e i) (by simpa using hi)⟩
-  have hcond : conditions (l ∘ e) s = conditions l (s ∘ e.symm) := by
+  have hcond : q6 (l ∘ e) s = q6 l (s ∘ e.symm) := by
     ext g
-    simp only [mem_conditions, Function.comp_apply]
+    simp only [q13, Function.comp_apply]
     exact ⟨fun ⟨i, hi⟩ => ⟨e i, by simpa using hi⟩,
       fun ⟨j, hj⟩ => ⟨e.symm j, by simpa using hj⟩⟩
-  rw [cellValue, cellValue, hcut, hcond]
+  rw [q2, q2, hcut, hcond]
 
-lemma option_split {I : Type*} [Fintype I] [DecidableEq (Form V)]
-    (Q : Submodule ℚ V) (P : Finset (Form V))
-    (l : Option I → Form V) (s : I → Ordering) :
-    (∑ t : Ordering, cellValue Q P l (Option.elim · t s)) =
-      cellValue Q P (l ∘ some) s := by
+lemma option_split {I : Type*} [Fintype I] [DecidableEq (q3 V)]
+    (Q : Submodule ℚ V) (P : Finset (q3 V))
+    (l : Option I → q3 V) (s : I → Ordering) :
+    (∑ t : Ordering, q2 Q P l (Option.elim · t s)) =
+      q2 Q P (l ∘ some) s := by
   let S := cut Q (l ∘ some) {i | s i = .eq}
-  let T := P ∪ conditions (l ∘ some) s
+  let T := P ∪ q6 (l ∘ some) s
   have hcut (t : Ordering) :
       cut Q l {i | Option.elim i t s = .eq} =
         S ⊓ (if t = .eq then LinearMap.ker (l none) else ⊤) := by
     ext x
-    cases t <;> simp [S, mem_cut, Option.forall, Submodule.mem_inf, and_left_comm, and_comm]
+    cases t <;> simp [S, q12, Option.forall, Submodule.mem_inf, and_left_comm, and_comm]
   have hforms (t : Ordering) :
-      P ∪ conditions l (Option.elim · t s) = signForms (l none) t ∪ T := by
+      P ∪ q6 l (Option.elim · t s) = q20 (l none) t ∪ T := by
     ext g
-    simp [T, mem_conditions, Option.exists, or_left_comm]
+    simp [T, q13, Option.exists, or_left_comm]
   have henum : (Finset.univ : Finset Ordering) = {.gt, .lt, .eq} := by decide
   simp only [henum, Finset.sum_insert (by decide : Ordering.gt ∉ ({.lt, .eq} : Finset Ordering)),
     Finset.sum_insert (by decide : Ordering.lt ∉ ({.eq} : Finset Ordering)), Finset.sum_singleton,
-    cellValue, hcut, hforms]
+    q2, hcut, hforms]
   simp only [show Ordering.gt ≠ Ordering.eq by decide, show Ordering.lt ≠ Ordering.eq by decide,
-    if_false, if_true, inf_top_eq, signForms, Finset.empty_union, Finset.singleton_union]
+    if_false, if_true, inf_top_eq, q20, Finset.empty_union, Finset.singleton_union]
   rw [weight_split S T (l none)]
   ring
 
 open Classical in
-lemma sum_cells {I : Type*} [Fintype I] [DecidableEq (Form V)]
-    (Q : Submodule ℚ V) (P : Finset (Form V)) (l : I → Form V) :
-    (∑ s : I → Ordering, cellValue Q P l s) = weight Q P := by
+lemma sum_cells {I : Type*} [Fintype I] [DecidableEq (q3 V)]
+    (Q : Submodule ℚ V) (P : Finset (q3 V)) (l : I → q3 V) :
+    (∑ s : I → Ordering, q2 Q P l s) = q16 Q P := by
   classical
   refine Fintype.induction_empty_option
-    (P := fun J _ => ∀ m : J → Form V, (∑ s, cellValue Q P m s) = weight Q P)
+    (P := fun J _ => ∀ m : J → q3 V, (∑ s, q2 Q P m s) = q16 Q P)
     ?_ ?_ ?_ I l
   · intro J K _ e ih m
     let : Fintype J := Fintype.ofEquiv K e.symm
     exact (Fintype.sum_equiv (e.arrowCongr (Equiv.refl Ordering))
-      (cellValue Q P (m ∘ e)) (cellValue Q P m)
+      (q2 Q P (m ∘ e)) (q2 Q P m)
       (cellValue_reindex Q P e m)).symm.trans (ih (m ∘ e))
   · intro m
     rw [Fintype.sum_unique]
     have hcut (s : PEmpty → Ordering) : cut Q m {i | s i = .eq} = Q := by
       ext x
-      simp [mem_cut]
-    have hforms (s : PEmpty → Ordering) : conditions m s = ∅ := by
+      simp [q12]
+    have hforms (s : PEmpty → Ordering) : q6 m s = ∅ := by
       ext g
-      simp [mem_conditions]
-    simp only [cellValue, hcut, hforms, Finset.union_empty]
+      simp [q13]
+    simp only [q2, hcut, hforms, Finset.union_empty]
   · intro J _ ih m
     let : DecidableEq (Option J) := Classical.decEq (Option J)
     let e : ((i : Option J) → Ordering) ≃ ((J → Ordering) × Ordering) :=
       Equiv.piOptionEquivProd.trans (Equiv.prodComm _ _)
     calc
-      (∑ s, cellValue Q P m s) =
-          ∑ p : (J → Ordering) × Ordering, cellValue Q P m (Option.elim · p.2 p.1) := by
+      (∑ s, q2 Q P m s) =
+          ∑ p : (J → Ordering) × Ordering, q2 Q P m (Option.elim · p.2 p.1) := by
         apply Fintype.sum_equiv e
         intro s
         congr 1
         funext i
         cases i <;> rfl
-      _ = ∑ s, cellValue Q P (m ∘ some) s := by
+      _ = ∑ s, q2 Q P (m ∘ some) s := by
         rw [Fintype.sum_prod_type]
         exact Finset.sum_congr rfl fun s _ => option_split Q P m s
-      _ = weight Q P := ih (m ∘ some)
+      _ = q16 Q P := ih (m ∘ some)
 
 omit [FiniteDimensional ℚ V] in
-lemma strict_negative_image {I : Type*} [DecidableEq (Form V)] (l : I → Form V)
+lemma q15 {I : Type*} [DecidableEq (q3 V)] (l : I → q3 V)
     (N : Finset I) (x : V) :
-    Strict (N.image fun i => -l i) x ↔ ∀ i ∈ N, l i x < 0 := by
-  simp only [Strict, Finset.forall_mem_image, LinearMap.neg_apply, neg_pos]
+    q4 (N.image fun i => -l i) x ↔ ∀ i ∈ N, l i x < 0 := by
+  simp only [q4, Finset.forall_mem_image, LinearMap.neg_apply, neg_pos]
 
-noncomputable def restrictedSum {I : Type*} [Fintype I] [DecidableEq (Form V)]
-    (Q : Submodule ℚ V) (l : I → Form V) (N W : Finset I) : ℤ :=
+noncomputable def q8 {I : Type*} [Fintype I] [DecidableEq (q3 V)]
+    (Q : Submodule ℚ V) (l : I → q3 V) (N W : Finset I) : ℤ :=
   open Classical in
   ∑ s : I → Ordering,
-    if (∀ i ∈ N, s i = .lt) ∧ (∀ i ∈ W, s i ≠ .lt) then cellValue Q ∅ l s else 0
+    if (∀ i ∈ N, s i = .lt) ∧ (∀ i ∈ W, s i ≠ .lt) then q2 Q ∅ l s else 0
 
-lemma restrictedSum_base {I : Type*} [Fintype I] [DecidableEq (Form V)]
-    (Q : Submodule ℚ V) (l : I → Form V) (N : Finset I) (x : V) (hx : x ∈ Q)
+lemma q41 {I : Type*} [Fintype I] [DecidableEq (q3 V)]
+    (Q : Submodule ℚ V) (l : I → q3 V) (N : Finset I) (x : V) (hx : x ∈ Q)
     (hpos : ∀ i ∈ N, 0 < l i x) :
-    restrictedSum Q l N ∅ = (-1) ^ finrank ℚ Q := by
+    q8 Q l N ∅ = (-1) ^ finrank ℚ Q := by
   classical
   let P := N.image fun i => -l i
-  have hn : Feasible Q P := ⟨-x, Q.neg_mem hx, (strict_negative_image l N _).mpr
+  have hn : q9 Q P := ⟨-x, Q.neg_mem hx, (q15 l N _).mpr
     fun i hi => by simpa using neg_neg_of_pos (hpos i hi)⟩
-  have hw : weight Q P = (-1) ^ finrank ℚ Q := by simp [weight, hn]
+  have hw : q16 Q P = (-1) ^ finrank ℚ Q := by simp [q16, hn]
   rw [← hw, ← sum_cells Q P l]
-  unfold restrictedSum
+  unfold q8
   apply Finset.sum_congr rfl
   intro s hs
   simp only [Finset.notMem_empty, false_implies, implies_true, and_true]
   by_cases h : ∀ i ∈ N, s i = .lt
   · rw [if_pos h]
-    have hF : Feasible (cut Q l {i | s i = .eq}) (∅ ∪ conditions l s) ↔
-         Feasible (cut Q l {i | s i = .eq}) (P ∪ conditions l s) := by
-      rw [cell_feasible, cell_feasible]
+    have hF : q9 (cut Q l {i | s i = .eq}) (∅ ∪ q6 l s) ↔
+         q9 (cut Q l {i | s i = .eq}) (P ∪ q6 l s) := by
+      rw [q24, q24]
       constructor
       · rintro ⟨y, hy, _, hys⟩
-        refine ⟨y, hy, (strict_negative_image l N y).mpr ?_, hys⟩
+        refine ⟨y, hy, (q15 l N y).mpr ?_, hys⟩
         intro i hi
-        simpa [h i hi, SignMatches] using hys i
+        simpa [h i hi, q1] using hys i
       · rintro ⟨y, hy, _, hys⟩
-        exact ⟨y, hy, by simp [Strict], hys⟩
-    simp only [cellValue, weight, hF]
+        exact ⟨y, hy, by simp [q4], hys⟩
+    simp only [q2, q16, hF]
   · rw [if_neg h]
-    have hF : ¬ Feasible (cut Q l {i | s i = .eq}) (P ∪ conditions l s) := by
-      rw [cell_feasible]
+    have hF : ¬ q9 (cut Q l {i | s i = .eq}) (P ∪ q6 l s) := by
+      rw [q24]
       rintro ⟨y, _, hy, hys⟩
       apply h
       intro i hi
-      exact signMatches_unique (hys i) ((strict_negative_image l N y).mp hy i hi)
-    simp [cellValue, weight, hF]
+      exact q40 (hys i) ((q15 l N y).mp hy i hi)
+    simp [q2, q16, hF]
 
 omit [FiniteDimensional ℚ V] in
-lemma restrictedSum_insert {I : Type*} [Fintype I] [DecidableEq I] [DecidableEq (Form V)]
-    (Q : Submodule ℚ V) (l : I → Form V) (N W : Finset I) (j : I) :
-    restrictedSum Q l N (insert j W) =
-      restrictedSum Q l N W - restrictedSum Q l (insert j N) W := by
+lemma q33 {I : Type*} [Fintype I] [DecidableEq I] [DecidableEq (q3 V)]
+    (Q : Submodule ℚ V) (l : I → q3 V) (N W : Finset I) (j : I) :
+    q8 Q l N (insert j W) =
+      q8 Q l N W - q8 Q l (insert j N) W := by
   classical
-  unfold restrictedSum
+  unfold q8
   rw [← Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro s hs
@@ -437,48 +437,48 @@ lemma restrictedSum_insert {I : Type*} [Fintype I] [DecidableEq I] [DecidableEq 
 open Classical in
 /-- A weak sign restriction subtracts the contribution of the opposite strict sign.
 All simultaneous strict negative restrictions are feasible at the negative of the given vector. -/
-lemma restrictedSum_eq {I : Type*} [Fintype I] [DecidableEq (Form V)]
-    (Q : Submodule ℚ V) (l : I → Form V) (N W : Finset I) (x : V) (hx : x ∈ Q)
+lemma restrictedSum_eq {I : Type*} [Fintype I] [DecidableEq (q3 V)]
+    (Q : Submodule ℚ V) (l : I → q3 V) (N W : Finset I) (x : V) (hx : x ∈ Q)
     (hpos : ∀ i, 0 < l i x) :
-    restrictedSum Q l N W = if W = ∅ then (-1) ^ finrank ℚ Q else 0 := by
+    q8 Q l N W = if W = ∅ then (-1) ^ finrank ℚ Q else 0 := by
   classical
   induction W using Finset.induction_on generalizing N with
-  | empty => simpa using restrictedSum_base Q l N x hx (fun i _ => hpos i)
+  | empty => simpa using q41 Q l N x hx (fun i _ => hpos i)
   | @insert i W hi ih =>
-    rw [restrictedSum_insert, ih, ih]
+    rw [q33, ih, ih]
     simp
 
 omit [FiniteDimensional ℚ V] in
-lemma positive_pattern_exists {I : Type*} (l : I → Form V) (A : Set I) (x : V)
+lemma q17 {I : Type*} (l : I → q3 V) (A : Set I) (x : V)
     [DecidablePred (· ∈ A)] :
-    Realizes l A x ↔ ∀ i, SignMatches (l i x) (if i ∈ A then .gt else .eq) := by
+    q32 l A x ↔ ∀ i, q1 (l i x) (if i ∈ A then .gt else .eq) := by
   constructor
   · intro h i
     by_cases hi : i ∈ A
-    · simpa [hi, SignMatches] using (h i).2.mpr hi
-    · simpa [hi, SignMatches] using (realizes_zero h i).2 hi
+    · simpa [hi, q1] using (h i).2.mpr hi
+    · simpa [hi, q1] using (q14 h i).2 hi
   · intro h i
     specialize h i
     by_cases hi : i ∈ A
-    · simp [hi, SignMatches] at h
+    · simp [hi, q1] at h
       simp [hi, h, h.le]
-    · simp [hi, SignMatches] at h
+    · simp [hi, q1] at h
       simp [hi, h]
 
-noncomputable def rank {I : Type*} (l : I → Form V) (A : Support l) : ℕ :=
+noncomputable def q30 {I : Type*} (l : I → q3 V) (A : q0 l) : ℕ :=
   finrank ℚ (cut ⊤ l A.1ᶜ)
 
-lemma support_weight_zero {I : Type*} [Fintype I] [Nonempty I]
-    (l : I → Form V) (x : V) (hx : ∀ i, 0 < l i x) :
-    (∑ A : Support l, (-1 : ℤ) ^ rank l A) = 0 := by
+lemma q37 {I : Type*} [Fintype I] [Nonempty I]
+    (l : I → q3 V) (x : V) (hx : ∀ i, 0 < l i x) :
+    (∑ A : q0 l, (-1 : ℤ) ^ q30 l A) = 0 := by
   classical
   let OK (s : I → Ordering) :=
-    (∀ i, s i ≠ .lt) ∧ ∃ y : V, ∀ i, SignMatches (l i y) (s i)
-  let pattern (A : Support l) (i : I) : Ordering := if i ∈ A.1 then .gt else .eq
-  have hok (A : Support l) : OK (pattern A) := by
+    (∀ i, s i ≠ .lt) ∧ ∃ y : V, ∀ i, q1 (l i y) (s i)
+  let pattern (A : q0 l) (i : I) : Ordering := if i ∈ A.1 then .gt else .eq
+  have hok (A : q0 l) : OK (pattern A) := by
     refine ⟨fun i => by by_cases h : i ∈ A.1 <;> simp [pattern, h], ?_⟩
     obtain ⟨y, hy⟩ := A.2
-    exact ⟨y, (positive_pattern_exists l A.1 y).mp hy⟩
+    exact ⟨y, (q17 l A.1 y).mp hy⟩
   have normalize (s : {s // OK s}) (i : I) (d : Decidable (i ∈ {j | s.1 j = .gt})) :
       @ite Ordering (i ∈ {j | s.1 j = .gt}) d .gt .eq = s.1 i := by
     have hn := s.2.1 i
@@ -489,12 +489,12 @@ lemma support_weight_zero {I : Type*} [Fintype I] [Nonempty I]
       exact (if_neg h).trans he.symm
     · have h : i ∈ {j | s.1 j = .gt} := hg
       exact (if_pos h).trans hg.symm
-  let Aof (s : {s // OK s}) : Support l := ⟨{i | s.1 i = .gt}, by
+  let Aof (s : {s // OK s}) : q0 l := ⟨{i | s.1 i = .gt}, by
     obtain ⟨y, hy⟩ := s.2.2
-    refine ⟨y, (positive_pattern_exists l _ y).mpr ?_⟩
+    refine ⟨y, (q17 l _ y).mpr ?_⟩
     intro i
     exact (normalize s i _).symm ▸ hy i⟩
-  let e : Support l ≃ {s // OK s} :=
+  let e : q0 l ≃ {s // OK s} :=
     { toFun := fun A => ⟨pattern A, hok A⟩
       invFun := Aof
       left_inv := by
@@ -512,19 +512,19 @@ lemma support_weight_zero {I : Type*} [Fintype I] [Nonempty I]
   simp only [hU, if_false] at hsum
   rw [← hsum]
   have hvalue (s : I → Ordering) :
-      (if ∀ i, s i ≠ .lt then cellValue ⊤ ∅ l s else 0) =
+      (if ∀ i, s i ≠ .lt then q2 ⊤ ∅ l s else 0) =
         if OK s then (-1 : ℤ) ^ finrank ℚ (cut ⊤ l {i | s i = .eq}) else 0 := by
-    have hf : Feasible (cut (⊤ : Submodule ℚ V) l {i | s i = .eq}) (∅ ∪ conditions l s) ↔
-        ∃ y, ∀ i, SignMatches (l i y) (s i) := by
-      rw [cell_feasible]
-      simp [Strict]
+    have hf : q9 (cut (⊤ : Submodule ℚ V) l {i | s i = .eq}) (∅ ∪ q6 l s) ↔
+        ∃ y, ∀ i, q1 (l i y) (s i) := by
+      rw [q24]
+      simp [q4]
     by_cases h : ∀ i, s i ≠ .lt
-    · rw [if_pos h, cellValue, weight]
-      by_cases h' : ∃ y, ∀ i, SignMatches (l i y) (s i)
+    · rw [if_pos h, q2, q16]
+      by_cases h' : ∃ y, ∀ i, q1 (l i y) (s i)
       · rw [if_pos (hf.mpr h'), if_pos (show OK s from ⟨h, h'⟩)]
       · rw [if_neg (fun hf' => h' (hf.mp hf')), if_neg (show ¬ OK s from fun hs => h' hs.2)]
     · rw [if_neg h, if_neg (show ¬ OK s from fun hs => h hs.1)]
-  simp only [restrictedSum, Finset.notMem_empty, false_implies, implies_true,
+  simp only [q8, Finset.notMem_empty, false_implies, implies_true,
     Finset.mem_univ, true_implies, true_and, hvalue]
   rw [← Finset.sum_filter]
   rw [Finset.sum_subtype (p := OK) (Finset.univ.filter OK) (fun _ => by simp)]
@@ -534,33 +534,33 @@ lemma support_weight_zero {I : Type*} [Fintype I] [Nonempty I]
     ext i
     change ((if i ∈ A.1 then Ordering.gt else Ordering.eq) = Ordering.eq) ↔ i ∉ A.1
     by_cases hi : i ∈ A.1 <;> simp [hi]
-  rw [rank, he]
+  rw [q30, he]
 
 end Arrangement
 
 section Intervals
 
 variable [FiniteDimensional ℚ V]
-variable {I : Type*} [Fintype I] (l : I → Form V)
+variable {I : Type*} [Fintype I] (l : I → q3 V)
 
-abbrev FaceSpace (B : Support l) := cut ⊤ l B.1ᶜ
+abbrev q22 (B : q0 l) := cut ⊤ l B.1ᶜ
 
-abbrev LocalIndex (A B : Support l) := ↥(B.1 \ A.1)
+abbrev q21 (A B : q0 l) := ↥(B.1 \ A.1)
 
-def localForms (A B : Support l) (i : LocalIndex l A B) : Form ↥(FaceSpace l B) :=
+def q11 (A B : q0 l) (i : q21 l A B) : q3 ↥(q22 l B) :=
   (l i.1).domRestrict _
 
-def toLocal (A B : Support l) (C : Set.Icc A B) : Support (localForms l A B) :=
+def q36 (A B : q0 l) (C : Set.Icc A B) : q0 (q11 l A B) :=
   ⟨Subtype.val ⁻¹' C.1.1, by
     obtain ⟨x, hx⟩ := C.1.2
-    have hxB : x ∈ FaceSpace l B := mem_cut.mpr
-      ⟨Submodule.mem_top, fun i hi => (realizes_zero hx i).2 (fun hc => hi (C.2.2 hc))⟩
+    have hxB : x ∈ q22 l B := q12.mpr
+      ⟨Submodule.mem_top, fun i hi => (q14 hx i).2 (fun hc => hi (C.2.2 hc))⟩
     exact ⟨⟨x, hxB⟩, fun i => hx i.1⟩⟩
 
 /-- A small step from a witness for the lower endpoint restores its positive coordinates
 while keeping the zero coordinates of the upper endpoint. -/
-noncomputable def fromLocal (A B : Support l) (hAB : A ≤ B)
-    (S : Support (localForms l A B)) : Set.Icc A B := by
+noncomputable def fromLocal (A B : q0 l) (hAB : A ≤ B)
+    (S : q0 (q11 l A B)) : Set.Icc A B := by
   classical
   let C : Set I := A.1 ∪ Subtype.val '' S.1
   have hAC : A.1 ⊆ C := Set.subset_union_left
@@ -572,7 +572,7 @@ noncomputable def fromLocal (A B : Support l) (hAB : A ≤ B)
   obtain ⟨x, hx⟩ := A.2
   obtain ⟨y, hy⟩ := S.2
   let P := A.1.toFinset.image l
-  have hxP : Strict P x := by
+  have hxP : q4 P x := by
     intro g hg
     obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hg
     exact (hx i).2.mpr (by simpa using hi)
@@ -584,11 +584,11 @@ noncomputable def fromLocal (A B : Support l) (hAB : A ≤ B)
   by_cases hi : i ∈ A.1
   · have hp := hstep t ht htδ (l i) (Finset.mem_image.mpr ⟨i, by simpa using hi, rfl⟩)
     exact ⟨hp.le, iff_of_true hp (hAC hi)⟩
-  have hxi := (realizes_zero hx i).2 hi
+  have hxi := (q14 hx i).2 hi
   by_cases hb : i ∈ B.1
-  · let j : LocalIndex l A B := ⟨i, hb, hi⟩
-    have hval : l i (x + t • (y : V)) = t * localForms l A B j y := by
-      simp [hxi, j, localForms]
+  · let j : q21 l A B := ⟨i, hb, hi⟩
+    have hval : l i (x + t • (y : V)) = t * q11 l A B j y := by
+      simp [hxi, j, q11]
     have hmem : i ∈ C ↔ j ∈ S.1 := by
       change i ∈ A.1 ∪ Subtype.val '' S.1 ↔ j ∈ S.1
       simp only [Set.mem_union, hi, false_or, Set.mem_image]
@@ -597,12 +597,12 @@ noncomputable def fromLocal (A B : Support l) (hAB : A ≤ B)
     rw [hval]
     exact ⟨mul_nonneg ht.le (hy j).1,
       (mul_pos_iff_of_pos_left ht).trans ((hy j).2.trans hmem.symm)⟩
-  · have hyi : l i (y : V) = 0 := (mem_cut.mp y.2).2 i hb
+  · have hyi : l i (y : V) = 0 := (q12.mp y.2).2 i hb
     simp [hxi, hyi, show i ∉ C from fun h => hb (hCB h)]
 
-noncomputable def intervalEquiv (A B : Support l) (hAB : A ≤ B) :
-    Set.Icc A B ≃ Support (localForms l A B) where
-  toFun := toLocal l A B
+noncomputable def q29 (A B : q0 l) (hAB : A ≤ B) :
+    Set.Icc A B ≃ q0 (q11 l A B) where
+  toFun := q36 l A B
   invFun := fromLocal l A B hAB
   left_inv := by
     intro C
@@ -610,7 +610,7 @@ noncomputable def intervalEquiv (A B : Support l) (hAB : A ≤ B) :
     apply Subtype.ext
     ext i
     change i ∈ A.1 ∪ Subtype.val '' (Subtype.val ⁻¹' C.1.1 :
-      Set (LocalIndex l A B)) ↔ i ∈ C.1.1
+      Set (q21 l A B)) ↔ i ∈ C.1.1
     constructor
     · rintro (hi | ⟨j, hj, rfl⟩)
       · exact C.2.1 hi
@@ -629,55 +629,55 @@ noncomputable def intervalEquiv (A B : Support l) (hAB : A ≤ B) :
         fun hk => ⟨j, hk, rfl⟩⟩
 
 omit [FiniteDimensional ℚ V] in
-lemma rank_toLocal (A B : Support l) (C : Set.Icc A B) :
-    rank (localForms l A B) (toLocal l A B C) = rank l C.1 := by
-  let Q := FaceSpace l B
-  let P := cut ⊤ (localForms l A B) (toLocal l A B C).1ᶜ
-  have he : P.map Q.subtype = FaceSpace l C.1 := by
+lemma q42 (A B : q0 l) (C : Set.Icc A B) :
+    q30 (q11 l A B) (q36 l A B C) = q30 l C.1 := by
+  let Q := q22 l B
+  let P := cut ⊤ (q11 l A B) (q36 l A B C).1ᶜ
+  have he : P.map Q.subtype = q22 l C.1 := by
     ext x
-    change (∃ y ∈ P, (y : V) = x) ↔ x ∈ FaceSpace l C.1
+    change (∃ y ∈ P, (y : V) = x) ↔ x ∈ q22 l C.1
     constructor
     · rintro ⟨y, hy, rfl⟩
-      refine mem_cut.mpr ⟨Submodule.mem_top, fun i hi => ?_⟩
+      refine q12.mpr ⟨Submodule.mem_top, fun i hi => ?_⟩
       by_cases hb : i ∈ B.1
-      · let j : LocalIndex l A B := ⟨i, hb, fun ha => hi (C.2.1 ha)⟩
-        exact (mem_cut.mp hy).2 j hi
-      · exact (mem_cut.mp y.2).2 i hb
+      · let j : q21 l A B := ⟨i, hb, fun ha => hi (C.2.1 ha)⟩
+        exact (q12.mp hy).2 j hi
+      · exact (q12.mp y.2).2 i hb
     · intro hx
       have hsub : B.1ᶜ ⊆ C.1.1ᶜ := fun _ hi hc => hi (C.2.2 hc)
       have hxQ : x ∈ Q := cut_mono hsub hx
-      refine ⟨⟨x, hxQ⟩, mem_cut.mpr ⟨Submodule.mem_top, fun j hj => ?_⟩, rfl⟩
-      exact (mem_cut.mp hx).2 j.1 hj
-  change finrank ℚ P = finrank ℚ (FaceSpace l C.1)
+      refine ⟨⟨x, hxQ⟩, q12.mpr ⟨Submodule.mem_top, fun j hj => ?_⟩, rfl⟩
+      exact (q12.mp hx).2 j.1 hj
+  change finrank ℚ P = finrank ℚ (q22 l C.1)
   rw [← he, Submodule.finrank_map_subtype_eq]
 
 omit [FiniteDimensional ℚ V] [Fintype I] in
-lemma local_positive (A B : Support l) :
-    ∃ y : FaceSpace l B, ∀ j, 0 < localForms l A B j y := by
+lemma q34 (A B : q0 l) :
+    ∃ y : q22 l B, ∀ j, 0 < q11 l A B j y := by
   obtain ⟨x, hx⟩ := B.2
-  exact ⟨⟨x, mem_cut.mpr ⟨Submodule.mem_top, fun i hi => (realizes_zero hx i).2 hi⟩⟩,
+  exact ⟨⟨x, q12.mpr ⟨Submodule.mem_top, fun i hi => (q14 hx i).2 hi⟩⟩,
     fun j => (hx j.1).2.mpr j.2.1⟩
 
 omit [FiniteDimensional ℚ V] in
-lemma nonempty_localIndex {A B : Support l} (h : A < B) : Nonempty (LocalIndex l A B) := by
+lemma q27 {A B : q0 l} (h : A < B) : Nonempty (q21 l A B) := by
   classical
   have h' : ¬ B.1 ⊆ A.1 := not_le_of_gt h
   obtain ⟨i, hb, ha⟩ := Set.not_subset.mp h'
   exact ⟨⟨i, hb, ha⟩⟩
 
 open Classical in
-lemma interval_weight_zero {A B : Support l} (h : A < B) :
-    ∑ C : Set.Icc A B, (-1 : ℤ) ^ rank l C.1 = 0 := by
+lemma q35 {A B : q0 l} (h : A < B) :
+    ∑ C : Set.Icc A B, (-1 : ℤ) ^ q30 l C.1 = 0 := by
   classical
-  let := nonempty_localIndex l h
-  obtain ⟨y, hy⟩ := local_positive l A B
-  rw [← support_weight_zero (localForms l A B) y hy]
-  apply Fintype.sum_equiv (intervalEquiv l A B h.le)
+  let := q27 l h
+  obtain ⟨y, hy⟩ := q34 l A B
+  rw [← q37 (q11 l A B) y hy]
+  apply Fintype.sum_equiv (q29 l A B h.le)
   intro C
-  exact congrArg (fun n : ℕ => (-1 : ℤ) ^ n) (rank_toLocal l A B C).symm
+  exact congrArg (fun n : ℕ => (-1 : ℤ) ^ n) (q42 l A B C).symm
 
 omit [FiniteDimensional ℚ V] in
-lemma first_boundary {I : Type*} [Fintype I] (m : I → Form V) (x y : V)
+lemma first_boundary {I : Type*} [Fintype I] (m : I → q3 V) (x y : V)
     (hx : ∀ i, 0 < m i x) (hy : ∃ i, m i y < 0) :
     ∃ t : ℚ, 0 < t ∧ (∀ i, 0 ≤ m i (x + t • y)) ∧ ∃ i, m i (x + t • y) = 0 := by
   classical
@@ -706,17 +706,17 @@ lemma first_boundary {I : Type*} [Fintype I] (m : I → Form V) (x y : V)
 
 /-- If there are only two possible supports, a direction tangent to one bounding
 hyperplane must be tangent to every bounding hyperplane. -/
-lemma cut_eq_ker_of_two {W : Type*} [AddCommGroup W] [Module ℚ W]
-    {J : Type*} [Fintype J] (m : J → Form W) (x : W) (hx : ∀ j, 0 < m j x)
-    (h2 : ∀ S : Support m, S.1 = ∅ ∨ S.1 = Set.univ) (i : J) :
+lemma q44 {W : Type*} [AddCommGroup W] [Module ℚ W]
+    {J : Type*} [Fintype J] (m : J → q3 W) (x : W) (hx : ∀ j, 0 < m j x)
+    (h2 : ∀ S : q0 m, S.1 = ∅ ∨ S.1 = Set.univ) (i : J) :
     cut ⊤ m Set.univ = LinearMap.ker (m i) := by
   ext y
-  rw [mem_cut]
+  rw [q12]
   simp only [Submodule.mem_top, Set.mem_univ, true_implies, true_and, LinearMap.mem_ker]
   refine ⟨fun h => h i, fun hy j => ?_⟩
   have fail (z : W) (hzi : m i z = 0) (hzj : m j z < 0) : False := by
     obtain ⟨t, _, ht, k, hk⟩ := first_boundary m x z hx ⟨j, hzj⟩
-    let S : Support m := ⟨{a | 0 < m a (x + t • z)}, x + t • z,
+    let S : q0 m := ⟨{a | 0 < m a (x + t • z)}, x + t • z,
       fun a => ⟨ht a, Iff.rfl⟩⟩
     have hSi : i ∈ S.1 := by
       change 0 < m i (x + t • z)
@@ -730,15 +730,15 @@ lemma cut_eq_ker_of_two {W : Type*} [AddCommGroup W] [Module ℚ W]
   · exact h
   · exact (fail (-y) (by simp [hy]) (by simpa using neg_neg_of_pos h)).elim
 
-lemma rank_cover {A B : Support l} (h : A ⋖ B) : rank l B = rank l A + 1 := by
+lemma rank_cover {A B : q0 l} (h : A ⋖ B) : q30 l B = q30 l A + 1 := by
   classical
-  let J := LocalIndex l A B
-  let m := localForms l A B
-  obtain ⟨i⟩ := nonempty_localIndex l h.1
-  obtain ⟨x, hx⟩ := local_positive l A B
-  have h2 (S : Support m) : S.1 = ∅ ∨ S.1 = Set.univ := by
-    let C := (intervalEquiv l A B h.1.le).symm S
-    have hs : toLocal l A B C = S := (intervalEquiv l A B h.1.le).apply_symm_apply S
+  let J := q21 l A B
+  let m := q11 l A B
+  obtain ⟨i⟩ := q27 l h.1
+  obtain ⟨x, hx⟩ := q34 l A B
+  have h2 (S : q0 m) : S.1 = ∅ ∨ S.1 = Set.univ := by
+    let C := (q29 l A B h.1.le).symm S
+    have hs : q36 l A B C = S := (q29 l A B h.1.le).apply_symm_apply S
     have hc : C.1 = A ∨ C.1 = B := by
       rcases eq_or_lt_of_le C.2.1 with ha | ha
       · exact Or.inl ha.symm
@@ -758,38 +758,38 @@ lemma rank_cover {A B : Support l} (h : A ⋖ B) : rank l B = rank l A + 1 := by
       rw [hb]
       simp [j.2.1]
   let C : Set.Icc A B := ⟨A, le_rfl, h.1.le⟩
-  have hc : (toLocal l A B C).1ᶜ = Set.univ := by
+  have hc : (q36 l A B C).1ᶜ = Set.univ := by
     ext j
     change j.1 ∉ A.1 ↔ j ∈ (Set.univ : Set J)
     simp [j.2.2]
-  have hr := rank_toLocal l A B C
-  change finrank ℚ (cut ⊤ m (toLocal l A B C).1ᶜ) = rank l A at hr
-  rw [hc, cut_eq_ker_of_two m x hx h2 i] at hr
+  have hr := q42 l A B C
+  change finrank ℚ (cut ⊤ m (q36 l A B C).1ᶜ) = q30 l A at hr
+  rw [hc, q44 m x hx h2 i] at hr
   have hmi : m i ≠ 0 := by
     intro he
     exact (ne_of_gt (hx i)) (LinearMap.congr_fun he x)
   rw [← hr]
   exact (Module.Dual.finrank_ker_add_one_of_ne_zero hmi).symm
 
-lemma interval_parity {A B : Support l} (h : A < B) :
-    {C | A ≤ C ∧ C ≤ B ∧ Even (rank l C)}.ncard =
-    {C | A ≤ C ∧ C ≤ B ∧ Odd (rank l C)}.ncard := by
+lemma interval_parity {A B : q0 l} (h : A < B) :
+    {C | A ≤ C ∧ C ≤ B ∧ Even (q30 l C)}.ncard =
+    {C | A ≤ C ∧ C ≤ B ∧ Odd (q30 l C)}.ncard := by
   classical
   let T := (Set.Icc A B).toFinset
-  have hT : ∑ C ∈ T, (-1 : ℤ) ^ rank l C = 0 := by
+  have hT : ∑ C ∈ T, (-1 : ℤ) ^ q30 l C = 0 := by
     rw [Finset.sum_subtype (p := fun C => C ∈ Set.Icc A B) T (fun _ => Set.mem_toFinset)]
-    exact interval_weight_zero l h
-  have he : {C | A ≤ C ∧ C ≤ B ∧ Even (rank l C)} =
-      (↑(T.filter fun C => Even (rank l C)) : Set (Support l)) := by
+    exact q35 l h
+  have he : {C | A ≤ C ∧ C ≤ B ∧ Even (q30 l C)} =
+      (↑(T.filter fun C => Even (q30 l C)) : Set (q0 l)) := by
     ext C
     simp [T, Set.mem_Icc, and_assoc]
-  have ho : {C | A ≤ C ∧ C ≤ B ∧ Odd (rank l C)} =
-      (↑(T.filter fun C => Odd (rank l C)) : Set (Support l)) := by
+  have ho : {C | A ≤ C ∧ C ≤ B ∧ Odd (q30 l C)} =
+      (↑(T.filter fun C => Odd (q30 l C)) : Set (q0 l)) := by
     ext C
     simp [T, Set.mem_Icc, and_assoc]
-  have hterm (C : Support l) : (-1 : ℤ) ^ rank l C =
-      (if Even (rank l C) then (1 : ℤ) else 0) - (if Odd (rank l C) then 1 else 0) := by
-    by_cases hC : Even (rank l C)
+  have hterm (C : q0 l) : (-1 : ℤ) ^ q30 l C =
+      (if Even (q30 l C) then (1 : ℤ) else 0) - (if Odd (q30 l C) then 1 else 0) := by
+    by_cases hC : Even (q30 l C)
     · simp [hC, hC.neg_one_pow, Nat.not_odd_iff_even.mpr hC]
     · have ho := Nat.not_even_iff_odd.mp hC
       simp [hC, ho, ho.neg_one_pow]
@@ -798,8 +798,8 @@ lemma interval_parity {A B : Support l} (h : A < B) :
   exact_mod_cast hT
 
 lemma support_eulerian {I V : Type} [Fintype I] [AddCommGroup V] [Module ℚ V]
-    [FiniteDimensional ℚ V] (l : I → Form V) : OMA.S_mo_385134.Eulerian (Support l) :=
-  ⟨rank l, fun _ _ => rank_cover l, fun _ _ => interval_parity l⟩
+    [FiniteDimensional ℚ V] (l : I → q3 V) : OMA.S_mo_385134.Eulerian (q0 l) :=
+  ⟨q30 l, fun _ _ => rank_cover l, fun _ _ => interval_parity l⟩
 
 end Intervals
 
@@ -809,12 +809,12 @@ section Embedding
 
 variable {L : Type} [Lattice L]
 
-inductive Constraint (L : Type)
-  | coord : L → Constraint L
-  | upper : L → L → Constraint L
-  | meet : L → L → Constraint L
+inductive q10 (L : Type)
+  | coord : L → q10 L
+  | upper : L → L → q10 L
+  | meet : L → L → q10 L
 
-private def constraintEquiv : Constraint L ≃ L ⊕ ((L × L) ⊕ (L × L)) where
+private def constraintEquiv : q10 L ≃ L ⊕ ((L × L) ⊕ (L × L)) where
   toFun
     | .coord i => .inl i
     | .upper i j => .inr (.inl (i, j))
@@ -826,158 +826,158 @@ private def constraintEquiv : Constraint L ≃ L ⊕ ((L × L) ⊕ (L × L)) whe
   left_inv := by intro i; cases i <;> rfl
   right_inv := by rintro (i | (⟨i, j⟩ | ⟨i, j⟩)) <;> rfl
 
-noncomputable instance [Fintype L] : Fintype (Constraint L) :=
+noncomputable instance [Fintype L] : Fintype (q10 L) :=
   Fintype.ofEquiv _ constraintEquiv.symm
 
-def coordForm (i : L) : Form (L → ℚ) := LinearMap.proj i
+def q19 (i : L) : q3 (L → ℚ) := LinearMap.proj i
 
 /-- The inequalities make the zero coordinates of a feasible vector upward closed
 and closed under meets. -/
-noncomputable def forms : Constraint L → Form (L → ℚ) :=
+noncomputable def q31 : q10 L → q3 (L → ℚ) :=
   open Classical in
   fun
-  | .coord i => coordForm i
-  | .upper i j => if i ≤ j then (2 : ℚ) • coordForm i - coordForm j else 0
-  | .meet i j => (2 : ℚ) • (coordForm i + coordForm j) - coordForm (i ⊓ j)
+  | .coord i => q19 i
+  | .upper i j => if i ≤ j then (2 : ℚ) • q19 i - q19 j else 0
+  | .meet i j => (2 : ℚ) • (q19 i + q19 j) - q19 (i ⊓ j)
 
-@[simp] lemma forms_coord (i : L) (x : L → ℚ) : forms (.coord i) x = x i := rfl
+@[simp] lemma forms_coord (i : L) (x : L → ℚ) : q31 (.coord i) x = x i := rfl
 
 open Classical in
-lemma forms_upper (i j : L) (x : L → ℚ) :
-    forms (.upper i j) x = if i ≤ j then 2 * x i - x j else 0 := by
+lemma q25 (i j : L) (x : L → ℚ) :
+    q31 (.upper i j) x = if i ≤ j then 2 * x i - x j else 0 := by
   classical
-  by_cases h : i ≤ j <;> simp [forms, h, coordForm]
+  by_cases h : i ≤ j <;> simp [q31, h, q19]
 
 @[simp] lemma forms_meet (i j : L) (x : L → ℚ) :
-    forms (.meet i j) x = 2 * (x i + x j) - x (i ⊓ j) := by
-  simp [forms, coordForm, mul_add]
+    q31 (.meet i j) x = 2 * (x i + x j) - x (i ⊓ j) := by
+  simp [q31, q19, mul_add]
 
-noncomputable def indicator (a i : L) : ℚ :=
+noncomputable def q7 (a i : L) : ℚ :=
   open Classical in if a ≤ i then 0 else 1
 
-lemma indicator_nonneg (a : L) (k : Constraint L) : 0 ≤ forms k (indicator a) := by
+lemma indicator_nonneg (a : L) (k : q10 L) : 0 ≤ q31 k (q7 a) := by
   classical
   cases k with
   | coord i =>
-    by_cases hi : a ≤ i <;> simp [indicator, hi]
+    by_cases hi : a ≤ i <;> simp [q7, hi]
   | upper i j =>
-    rw [forms_upper]
+    rw [q25]
     by_cases h : i ≤ j
     · by_cases hi : a ≤ i
-      · simp [h, indicator, hi, hi.trans h]
-      · by_cases hj : a ≤ j <;> norm_num [h, indicator, hi, hj]
+      · simp [h, q7, hi, hi.trans h]
+      · by_cases hj : a ≤ j <;> norm_num [h, q7, hi, hj]
     · simp [h]
   | meet i j =>
     by_cases hi : a ≤ i <;> by_cases hj : a ≤ j <;>
-      norm_num [indicator, hi, hj, le_inf_iff]
+      norm_num [q7, hi, hj, le_inf_iff]
 
-noncomputable def embed (a : L) : Support (forms (L := L)) :=
-  ⟨{k | 0 < forms k (indicator a)}, indicator a, fun k => ⟨indicator_nonneg a k, Iff.rfl⟩⟩
+noncomputable def q18 (a : L) : q0 (q31 (L := L)) :=
+  ⟨{k | 0 < q31 k (q7 a)}, q7 a, fun k => ⟨indicator_nonneg a k, Iff.rfl⟩⟩
 
-@[simp] lemma coord_mem_embed (a i : L) :
-    Constraint.coord i ∈ (embed a).1 ↔ ¬ a ≤ i := by
+@[simp] lemma q5 (a i : L) :
+    q10.coord i ∈ (q18 a).1 ↔ ¬ a ≤ i := by
   classical
-  change 0 < indicator a i ↔ _
-  by_cases h : a ≤ i <;> simp [indicator, h]
+  change 0 < q7 a i ↔ _
+  by_cases h : a ≤ i <;> simp [q7, h]
 
-@[simp] lemma upper_mem_embed (a i j : L) :
-    Constraint.upper i j ∈ (embed a).1 ↔ i ≤ j ∧ ¬ a ≤ i := by
+@[simp] lemma q26 (a i j : L) :
+    q10.upper i j ∈ (q18 a).1 ↔ i ≤ j ∧ ¬ a ≤ i := by
   classical
-  change 0 < forms (.upper i j) (indicator a) ↔ _
-  rw [forms_upper]
+  change 0 < q31 (.upper i j) (q7 a) ↔ _
+  rw [q25]
   by_cases h : i ≤ j
   · by_cases hi : a ≤ i
-    · simp [h, indicator, hi, hi.trans h]
-    · by_cases hj : a ≤ j <;> norm_num [h, indicator, hi, hj]
+    · simp [h, q7, hi, hi.trans h]
+    · by_cases hj : a ≤ j <;> norm_num [h, q7, hi, hj]
   · simp [h]
 
-@[simp] lemma meet_mem_embed (a i j : L) :
-    Constraint.meet i j ∈ (embed a).1 ↔ ¬ a ≤ i ∨ ¬ a ≤ j := by
+@[simp] lemma q28 (a i j : L) :
+    q10.meet i j ∈ (q18 a).1 ↔ ¬ a ≤ i ∨ ¬ a ≤ j := by
   classical
-  change 0 < forms (.meet i j) (indicator a) ↔ _
+  change 0 < q31 (.meet i j) (q7 a) ↔ _
   by_cases hi : a ≤ i <;> by_cases hj : a ≤ j <;>
-    norm_num [indicator, hi, hj, le_inf_iff]
+    norm_num [q7, hi, hj, le_inf_iff]
 
 variable [Fintype L]
 
-lemma embed_le {a b : L} : embed a ≤ embed b ↔ a ≤ b := by
+lemma q43 {a b : L} : q18 a ≤ q18 b ↔ a ≤ b := by
   constructor
   · intro h
     by_contra hn
-    have ha : Constraint.coord b ∈ (embed a).1 := (coord_mem_embed _ _).2 hn
-    exact (coord_mem_embed _ _).1 (h ha) le_rfl
+    have ha : q10.coord b ∈ (q18 a).1 := (q5 _ _).2 hn
+    exact (q5 _ _).1 (h ha) le_rfl
   · intro h k hk
     have lift (i : L) (hi : ¬ a ≤ i) : ¬ b ≤ i := fun hb => hi (h.trans hb)
     cases k with
-    | coord i => exact (coord_mem_embed _ _).2 (lift i ((coord_mem_embed _ _).1 hk))
+    | coord i => exact (q5 _ _).2 (lift i ((q5 _ _).1 hk))
     | upper i j =>
-      rw [upper_mem_embed] at hk ⊢
+      rw [q26] at hk ⊢
       exact ⟨hk.1, lift i hk.2⟩
     | meet i j =>
-      rw [meet_mem_embed] at hk ⊢
+      rw [q28] at hk ⊢
       exact hk.imp (lift i) (lift j)
 
-lemma embed_sup (a b : L) : embed (a ⊔ b) = embed a ⊔ embed b := by
+lemma embed_sup (a b : L) : q18 (a ⊔ b) = q18 a ⊔ q18 b := by
   classical
   apply Subtype.ext
   rw [support_sup]
   ext k
-  cases k <;> simp only [Set.mem_union, coord_mem_embed, upper_mem_embed, meet_mem_embed,
+  cases k <;> simp only [Set.mem_union, q5, q26, q28,
     sup_le_iff, not_and_or] <;> tauto
 
-lemma embed_inf (a b : L) : embed (a ⊓ b) = embed a ⊓ embed b := by
+lemma embed_inf (a b : L) : q18 (a ⊓ b) = q18 a ⊓ q18 b := by
   classical
   apply le_antisymm
-  · exact le_inf (embed_le.mpr inf_le_left) (embed_le.mpr inf_le_right)
-  · let C := embed a ⊓ embed b
-    have hCa : C ≤ embed a := inf_le_left
-    have hCb : C ≤ embed b := inf_le_right
+  · exact le_inf (q43.mpr inf_le_left) (q43.mpr inf_le_right)
+  · let C := q18 a ⊓ q18 b
+    have hCa : C ≤ q18 a := inf_le_left
+    have hCb : C ≤ q18 b := inf_le_right
     obtain ⟨x, hx⟩ := C.2
     have hnon (i : L) : 0 ≤ x i := (hx (.coord i)).1
-    have ha : x a = 0 := (realizes_zero hx (.coord a)).2
-      (fun h => (coord_mem_embed _ _).1 (hCa h) le_rfl)
-    have hb : x b = 0 := (realizes_zero hx (.coord b)).2
-      (fun h => (coord_mem_embed _ _).1 (hCb h) le_rfl)
+    have ha : x a = 0 := (q14 hx (.coord a)).2
+      (fun h => (q5 _ _).1 (hCa h) le_rfl)
+    have hb : x b = 0 := (q14 hx (.coord b)).2
+      (fun h => (q5 _ _).1 (hCb h) le_rfl)
     have hab : x (a ⊓ b) = 0 := by
       have h := (hx (.meet a b)).1
       rw [forms_meet, ha, hb] at h
       linarith [hnon (a ⊓ b)]
     have hzero (i : L) (hi : a ⊓ b ≤ i) : x i = 0 := by
       have h := (hx (.upper (a ⊓ b) i)).1
-      rw [forms_upper, if_pos hi, hab] at h
+      rw [q25, if_pos hi, hab] at h
       linarith [hnon i]
-    change C.1 ⊆ (embed (a ⊓ b)).1
+    change C.1 ⊆ (q18 (a ⊓ b)).1
     intro k hk
     have hpos := (hx k).2.mpr hk
     cases k with
     | coord i =>
-      rw [coord_mem_embed]
+      rw [q5]
       intro hi
       rw [forms_coord, hzero i hi] at hpos
       exact (lt_irrefl _ hpos)
     | upper i j =>
-      rw [upper_mem_embed]
+      rw [q26]
       by_cases hij : i ≤ j
       · refine ⟨hij, fun hi => ?_⟩
-        rw [forms_upper, if_pos hij, hzero i hi, hzero j (hi.trans hij)] at hpos
+        rw [q25, if_pos hij, hzero i hi, hzero j (hi.trans hij)] at hpos
         linarith
-      · rw [forms_upper, if_neg hij] at hpos
+      · rw [q25, if_neg hij] at hpos
         exact (lt_irrefl _ hpos).elim
     | meet i j =>
-      rw [meet_mem_embed]
+      rw [q28]
       by_contra! h
       rw [forms_meet, hzero i h.1, hzero j h.2] at hpos
       linarith [hnon (i ⊓ j)]
 
-noncomputable def embedding : LatticeHom L (Support (forms (L := L))) where
-  toFun := embed
+noncomputable def embedding : LatticeHom L (q0 (q31 (L := L))) where
+  toFun := q18
   map_sup' := embed_sup
   map_inf' := embed_inf
 
-lemma embedding_injective : Function.Injective (embedding (L := L)) := by
+lemma q39 : Function.Injective (embedding (L := L)) := by
   intro a b h
-  change embed a = embed b at h
-  exact le_antisymm (embed_le.mp h.le) (embed_le.mp h.ge)
+  change q18 a = q18 b at h
+  exact le_antisymm (q43.mp h.le) (q43.mp h.ge)
 
 end Embedding
 
@@ -986,6 +986,6 @@ end Proof_S_mo_385134
 open Proof_S_mo_385134 in
 theorem OMA.solution : type_of% @OMA.S_mo_385134.main := by
   intro L _ _
-  exact ⟨Support (forms (L := L)), inferInstance, inferInstance,
-    embedding, embedding_injective, support_eulerian forms⟩
+  exact ⟨q0 (q31 (L := L)), inferInstance, inferInstance,
+    embedding, q39, support_eulerian q31⟩
 
