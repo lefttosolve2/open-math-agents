@@ -108,6 +108,46 @@ lemma grid_floor (L c d r q : ℕ) (hd : 0 < d) (hcd : L = c*d) :
     show c*d*r = d*(c*r) by ring,
     show q*d = d*q by ring, Nat.mul_div_mul_left _ _ hd]
 
+lemma escAll (t s q : ℕ) (hq : 0 < q) :
+    (4 * q * t + s) / q = 4 * t + 30 * s / q / 30 ∧
+    2 * (4 * q * t + s) / q = 8 * t + 30 * s / q / 15 ∧
+    3 * (4 * q * t + s) / q = 12 * t + 30 * s / q / 10 ∧
+    6 * (4 * q * t + s) / q = 24 * t + 30 * s / q / 5 ∧
+    10 * (4 * q * t + s) / q = 40 * t + 30 * s / q / 3 ∧
+    15 * (4 * q * t + s) / q = 60 * t + 30 * s / q / 2 ∧
+    30 * (4 * q * t + s) / q = 120 * t + 30 * s / q := by
+  have e1 : (4 * q * t + s) / q = 4 * t + 30 * s / q / 30 := by
+    rw [show (4 * q * t + s) = 1 * s + q * (4 * t) by ring, Nat.add_mul_div_left _ _ hq,
+      grid_floor 30 1 30 s q (by norm_num) (by norm_num)]
+    ring
+  have e2 : 2 * (4 * q * t + s) / q = 8 * t + 30 * s / q / 15 := by
+    rw [show 2 * (4 * q * t + s) = 2 * s + q * (8 * t) by ring, Nat.add_mul_div_left _ _ hq,
+      grid_floor 30 2 15 s q (by norm_num) (by norm_num)]
+    ring
+  have e3 : 3 * (4 * q * t + s) / q = 12 * t + 30 * s / q / 10 := by
+    rw [show 3 * (4 * q * t + s) = 3 * s + q * (12 * t) by ring, Nat.add_mul_div_left _ _ hq,
+      grid_floor 30 3 10 s q (by norm_num) (by norm_num)]
+    ring
+  have e6 : 6 * (4 * q * t + s) / q = 24 * t + 30 * s / q / 5 := by
+    rw [show 6 * (4 * q * t + s) = 6 * s + q * (24 * t) by ring, Nat.add_mul_div_left _ _ hq,
+      grid_floor 30 6 5 s q (by norm_num) (by norm_num)]
+    ring
+  have e10 : 10 * (4 * q * t + s) / q = 40 * t + 30 * s / q / 3 := by
+    rw [show 10 * (4 * q * t + s) = 10 * s + q * (40 * t) by ring, Nat.add_mul_div_left _ _ hq,
+      grid_floor 30 10 3 s q (by norm_num) (by norm_num)]
+    ring
+  have e15 : 15 * (4 * q * t + s) / q = 60 * t + 30 * s / q / 2 := by
+    rw [show 15 * (4 * q * t + s) = 15 * s + q * (60 * t) by ring, Nat.add_mul_div_left _ _ hq,
+      grid_floor 30 15 2 s q (by norm_num) (by norm_num)]
+    ring
+  have e30 : 30 * (4 * q * t + s) / q = 120 * t + 30 * s / q := by
+    rw [show 30 * (4 * q * t + s) = 30 * s + q * (120 * t) by ring, Nat.add_mul_div_left _ _ hq]
+    ring
+  exact ⟨e1, e2, e3, e6, e10, e15, e30⟩
+
+lemma split4 (n q : ℕ) (hq : 0 < q) : ∃ t s, s < 4 * q ∧ n = 4 * q * t + s :=
+  ⟨n / (4 * q), n % (4 * q), Nat.mod_lt _ (by omega), (Nat.div_add_mod n (4 * q)).symm⟩
+
 lemma sum_split (L Q n : ℕ) (hL : 0 < L) (hQ : 0 < Q) (cs : List ℕ) (hc : ∀ c ∈ cs, c ∣ L) :
     (cs.map (fun c => c * n / Q)).sum =
       cs.sum * (n / Q) + (cs.map (fun c => (L * (n % Q) / Q) / (L / c))).sum := by
@@ -511,35 +551,8 @@ lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 4 = 1 ∨ q % 4 = 3)
     have hr3 : 3 * n * q % 4 = 3 := by rw [Nat.mul_mod, Nat.mul_mod 3 n, hn, hq'] <;> decide
     have hr10 : 10 * n * q % 4 = 2 := by rw [Nat.mul_mod, Nat.mul_mod 10 n, hn, hq'] <;> decide
     rw [hr2, hr3, hr10]
-    obtain ⟨t, s, hs, rfl⟩ : ∃ t s, s < 4 * q ∧ n = 4 * q * t + s :=
-      ⟨n / (4 * q), n % (4 * q), Nat.mod_lt _ (by omega), (Nat.div_add_mod n (4 * q)).symm⟩
-    have e1 : (4 * q * t + s) / q = 4 * t + 30 * s / q / 30 := by
-      rw [show (4 * q * t + s) = 1 * s + q * (4 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 1 30 s q (by norm_num) (by norm_num)]
-      ring
-    have e2 : 2 * (4 * q * t + s) / q = 8 * t + 30 * s / q / 15 := by
-      rw [show 2 * (4 * q * t + s) = 2 * s + q * (8 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 2 15 s q (by norm_num) (by norm_num)]
-      ring
-    have e3 : 3 * (4 * q * t + s) / q = 12 * t + 30 * s / q / 10 := by
-      rw [show 3 * (4 * q * t + s) = 3 * s + q * (12 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 3 10 s q (by norm_num) (by norm_num)]
-      ring
-    have e6 : 6 * (4 * q * t + s) / q = 24 * t + 30 * s / q / 5 := by
-      rw [show 6 * (4 * q * t + s) = 6 * s + q * (24 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 6 5 s q (by norm_num) (by norm_num)]
-      ring
-    have e10 : 10 * (4 * q * t + s) / q = 40 * t + 30 * s / q / 3 := by
-      rw [show 10 * (4 * q * t + s) = 10 * s + q * (40 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 10 3 s q (by norm_num) (by norm_num)]
-      ring
-    have e15 : 15 * (4 * q * t + s) / q = 60 * t + 30 * s / q / 2 := by
-      rw [show 15 * (4 * q * t + s) = 15 * s + q * (60 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 15 2 s q (by norm_num) (by norm_num)]
-      ring
-    have e30 : 30 * (4 * q * t + s) / q = 120 * t + 30 * s / q := by
-      rw [show 30 * (4 * q * t + s) = 30 * s + q * (120 * t) by ring, Nat.add_mul_div_left _ _ hq]
-      ring
+    obtain ⟨t, s, hs, rfl⟩ := split4 n q hq
+    obtain ⟨e1, e2, e3, e6, e10, e15, e30⟩ := escAll t s q hq
     try simp only [Nat.one_mul] at *
     rw [e1, e2, e3, e6, e10, e15, e30]
     have hv : 30 * s / q < 120 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
@@ -550,35 +563,8 @@ lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 4 = 1 ∨ q % 4 = 3)
     have hr3 : 3 * n * q % 4 = 1 := by rw [Nat.mul_mod, Nat.mul_mod 3 n, hn, hq'] <;> decide
     have hr10 : 10 * n * q % 4 = 2 := by rw [Nat.mul_mod, Nat.mul_mod 10 n, hn, hq'] <;> decide
     rw [hr2, hr3, hr10]
-    obtain ⟨t, s, hs, rfl⟩ : ∃ t s, s < 4 * q ∧ n = 4 * q * t + s :=
-      ⟨n / (4 * q), n % (4 * q), Nat.mod_lt _ (by omega), (Nat.div_add_mod n (4 * q)).symm⟩
-    have e1 : (4 * q * t + s) / q = 4 * t + 30 * s / q / 30 := by
-      rw [show (4 * q * t + s) = 1 * s + q * (4 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 1 30 s q (by norm_num) (by norm_num)]
-      ring
-    have e2 : 2 * (4 * q * t + s) / q = 8 * t + 30 * s / q / 15 := by
-      rw [show 2 * (4 * q * t + s) = 2 * s + q * (8 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 2 15 s q (by norm_num) (by norm_num)]
-      ring
-    have e3 : 3 * (4 * q * t + s) / q = 12 * t + 30 * s / q / 10 := by
-      rw [show 3 * (4 * q * t + s) = 3 * s + q * (12 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 3 10 s q (by norm_num) (by norm_num)]
-      ring
-    have e6 : 6 * (4 * q * t + s) / q = 24 * t + 30 * s / q / 5 := by
-      rw [show 6 * (4 * q * t + s) = 6 * s + q * (24 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 6 5 s q (by norm_num) (by norm_num)]
-      ring
-    have e10 : 10 * (4 * q * t + s) / q = 40 * t + 30 * s / q / 3 := by
-      rw [show 10 * (4 * q * t + s) = 10 * s + q * (40 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 10 3 s q (by norm_num) (by norm_num)]
-      ring
-    have e15 : 15 * (4 * q * t + s) / q = 60 * t + 30 * s / q / 2 := by
-      rw [show 15 * (4 * q * t + s) = 15 * s + q * (60 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 15 2 s q (by norm_num) (by norm_num)]
-      ring
-    have e30 : 30 * (4 * q * t + s) / q = 120 * t + 30 * s / q := by
-      rw [show 30 * (4 * q * t + s) = 30 * s + q * (120 * t) by ring, Nat.add_mul_div_left _ _ hq]
-      ring
+    obtain ⟨t, s, hs, rfl⟩ := split4 n q hq
+    obtain ⟨e1, e2, e3, e6, e10, e15, e30⟩ := escAll t s q hq
     try simp only [Nat.one_mul] at *
     rw [e1, e2, e3, e6, e10, e15, e30]
     have hv : 30 * s / q < 120 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
@@ -589,35 +575,8 @@ lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 4 = 1 ∨ q % 4 = 3)
     have hr3 : 3 * n * q % 4 = 1 := by rw [Nat.mul_mod, Nat.mul_mod 3 n, hn, hq'] <;> decide
     have hr10 : 10 * n * q % 4 = 2 := by rw [Nat.mul_mod, Nat.mul_mod 10 n, hn, hq'] <;> decide
     rw [hr2, hr3, hr10]
-    obtain ⟨t, s, hs, rfl⟩ : ∃ t s, s < 4 * q ∧ n = 4 * q * t + s :=
-      ⟨n / (4 * q), n % (4 * q), Nat.mod_lt _ (by omega), (Nat.div_add_mod n (4 * q)).symm⟩
-    have e1 : (4 * q * t + s) / q = 4 * t + 30 * s / q / 30 := by
-      rw [show (4 * q * t + s) = 1 * s + q * (4 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 1 30 s q (by norm_num) (by norm_num)]
-      ring
-    have e2 : 2 * (4 * q * t + s) / q = 8 * t + 30 * s / q / 15 := by
-      rw [show 2 * (4 * q * t + s) = 2 * s + q * (8 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 2 15 s q (by norm_num) (by norm_num)]
-      ring
-    have e3 : 3 * (4 * q * t + s) / q = 12 * t + 30 * s / q / 10 := by
-      rw [show 3 * (4 * q * t + s) = 3 * s + q * (12 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 3 10 s q (by norm_num) (by norm_num)]
-      ring
-    have e6 : 6 * (4 * q * t + s) / q = 24 * t + 30 * s / q / 5 := by
-      rw [show 6 * (4 * q * t + s) = 6 * s + q * (24 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 6 5 s q (by norm_num) (by norm_num)]
-      ring
-    have e10 : 10 * (4 * q * t + s) / q = 40 * t + 30 * s / q / 3 := by
-      rw [show 10 * (4 * q * t + s) = 10 * s + q * (40 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 10 3 s q (by norm_num) (by norm_num)]
-      ring
-    have e15 : 15 * (4 * q * t + s) / q = 60 * t + 30 * s / q / 2 := by
-      rw [show 15 * (4 * q * t + s) = 15 * s + q * (60 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 15 2 s q (by norm_num) (by norm_num)]
-      ring
-    have e30 : 30 * (4 * q * t + s) / q = 120 * t + 30 * s / q := by
-      rw [show 30 * (4 * q * t + s) = 30 * s + q * (120 * t) by ring, Nat.add_mul_div_left _ _ hq]
-      ring
+    obtain ⟨t, s, hs, rfl⟩ := split4 n q hq
+    obtain ⟨e1, e2, e3, e6, e10, e15, e30⟩ := escAll t s q hq
     try simp only [Nat.one_mul] at *
     rw [e1, e2, e3, e6, e10, e15, e30]
     have hv : 30 * s / q < 120 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
@@ -628,35 +587,8 @@ lemma local_ineq (n q : ℕ) (hq : 0 < q) (hqD : q % 4 = 1 ∨ q % 4 = 3)
     have hr3 : 3 * n * q % 4 = 3 := by rw [Nat.mul_mod, Nat.mul_mod 3 n, hn, hq'] <;> decide
     have hr10 : 10 * n * q % 4 = 2 := by rw [Nat.mul_mod, Nat.mul_mod 10 n, hn, hq'] <;> decide
     rw [hr2, hr3, hr10]
-    obtain ⟨t, s, hs, rfl⟩ : ∃ t s, s < 4 * q ∧ n = 4 * q * t + s :=
-      ⟨n / (4 * q), n % (4 * q), Nat.mod_lt _ (by omega), (Nat.div_add_mod n (4 * q)).symm⟩
-    have e1 : (4 * q * t + s) / q = 4 * t + 30 * s / q / 30 := by
-      rw [show (4 * q * t + s) = 1 * s + q * (4 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 1 30 s q (by norm_num) (by norm_num)]
-      ring
-    have e2 : 2 * (4 * q * t + s) / q = 8 * t + 30 * s / q / 15 := by
-      rw [show 2 * (4 * q * t + s) = 2 * s + q * (8 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 2 15 s q (by norm_num) (by norm_num)]
-      ring
-    have e3 : 3 * (4 * q * t + s) / q = 12 * t + 30 * s / q / 10 := by
-      rw [show 3 * (4 * q * t + s) = 3 * s + q * (12 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 3 10 s q (by norm_num) (by norm_num)]
-      ring
-    have e6 : 6 * (4 * q * t + s) / q = 24 * t + 30 * s / q / 5 := by
-      rw [show 6 * (4 * q * t + s) = 6 * s + q * (24 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 6 5 s q (by norm_num) (by norm_num)]
-      ring
-    have e10 : 10 * (4 * q * t + s) / q = 40 * t + 30 * s / q / 3 := by
-      rw [show 10 * (4 * q * t + s) = 10 * s + q * (40 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 10 3 s q (by norm_num) (by norm_num)]
-      ring
-    have e15 : 15 * (4 * q * t + s) / q = 60 * t + 30 * s / q / 2 := by
-      rw [show 15 * (4 * q * t + s) = 15 * s + q * (60 * t) by ring, Nat.add_mul_div_left _ _ hq,
-        grid_floor 30 15 2 s q (by norm_num) (by norm_num)]
-      ring
-    have e30 : 30 * (4 * q * t + s) / q = 120 * t + 30 * s / q := by
-      rw [show 30 * (4 * q * t + s) = 30 * s + q * (120 * t) by ring, Nat.add_mul_div_left _ _ hq]
-      ring
+    obtain ⟨t, s, hs, rfl⟩ := split4 n q hq
+    obtain ⟨e1, e2, e3, e6, e10, e15, e30⟩ := escAll t s q hq
     try simp only [Nat.one_mul] at *
     rw [e1, e2, e3, e6, e10, e15, e30]
     have hv : 30 * s / q < 120 := (Nat.div_lt_iff_lt_mul hq).mpr (by nlinarith)
