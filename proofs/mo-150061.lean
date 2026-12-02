@@ -1,116 +1,68 @@
 import OMAStatements.S_mo_150061
 import Mathlib
 
--- Retains @AkiRA-COM-FP's cylinder-action counterexample from PR #14408,
--- head 11e5f4616f3cd3d342f289f467069c343d9857ee. Standard reciprocal-limit
--- and quotient-continuity lemmas replace auxiliary height-sequence calculations.
-
-open Set Filter
+open OMA.S_mo_150061 Set Filter
 open scoped Topology
 
-open OMA.S_mo_150061
+private abbrev G := Multiplicative ℝ
+private abbrev X := Icc (0 : ℝ) 1 × AddCircle (1 : ℝ)
 
-private abbrev HeightInterval := Set.Icc (0 : ℝ) 1
-private abbrev OrbitCircle := AddCircle (1 : ℝ)
-private abbrev PhaseSpace := HeightInterval × OrbitCircle
-private abbrev Shifts := Multiplicative ℝ
-
-private abbrev shiftAction : MulAction Shifts PhaseSpace where
-  smul g p := (p.1, (↑((p.1 : ℝ) * Multiplicative.toAdd g) : OrbitCircle) + p.2)
-  one_smul p := by
-    change (p.1, (↑((p.1 : ℝ) * 0) : OrbitCircle) + p.2) = p
-    simp
-  mul_smul g h p := by
-    change (p.1, (↑((p.1 : ℝ) * (Multiplicative.toAdd g + Multiplicative.toAdd h)) : OrbitCircle) + p.2) =
-      (p.1, (↑((p.1 : ℝ) * Multiplicative.toAdd g) : OrbitCircle) +
-        ((↑((p.1 : ℝ) * Multiplicative.toAdd h) : OrbitCircle) + p.2))
-    rw [mul_add, AddCircle.coe_add, add_assoc]
-
-private theorem continuous_shift (g : Shifts) :
-    Continuous (fun p : PhaseSpace => shiftAction.smul g p) := by
-  apply continuous_fst.prodMk
-  refine ((AddCircle.continuous_mk' (1 : ℝ)).comp ?_).add continuous_snd
-  exact (continuous_subtype_val.comp continuous_fst).mul continuous_const
-
-private noncomputable def height (n : ℕ) : ℝ := 1 / ((n : ℝ) + 2)
-
-private theorem height_pos (n : ℕ) : 0 < height n := by
-  unfold height
-  positivity
-
-private theorem height_lt_one (n : ℕ) : height n < 1 := by
-  apply (div_lt_iff₀ (by positivity)).2
-  have hn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
-  linarith
-
-private theorem height_injective : Function.Injective height := by
-  intro n m h
-  simpa [height] using h
-
-private theorem height_tendsto_zero : Tendsto height atTop (𝓝 0) := by
-  unfold height
-  simpa using
-    (tendsto_add_atTop_iff_nat 2).2
-      (tendsto_one_div_atTop_nhds_zero_nat (𝕜 := ℝ))
-
-private def origin : HeightInterval := ⟨0, by constructor <;> norm_num⟩
-
-private noncomputable def positivePoint (n : ℕ) : HeightInterval :=
-  ⟨height n, ⟨(height_pos n).le, (height_lt_one n).le⟩⟩
-
-private theorem positive_fibre_has_limit (t : HeightInterval) (ht : 0 < (t : ℝ)) :
-    let _ : MulAction Shifts PhaseSpace := shiftAction
-    (t, (0 : OrbitCircle)) ∈ AccumulationOfOrbits Shifts PhaseSpace := by
-  let _ : MulAction Shifts PhaseSpace := shiftAction
-  let s (n : ℕ) : PhaseSpace := (t, (height n : OrbitCircle))
-  refine ⟨(t, 0), s, ?_, ?_, ?_⟩
-  · intro n m hnm
-    have he : (height n : OrbitCircle) = (height m : OrbitCircle) := congrArg Prod.snd hnm
-    have hmem (k : ℕ) : height k ∈ Ico (0 : ℝ) (0 + 1) :=
-      ⟨(height_pos k).le, by simpa using height_lt_one k⟩
-    exact height_injective ((AddCircle.coe_eq_coe_iff_of_mem_Ico (hmem n) (hmem m)).mp he)
-  · intro n
-    refine ⟨Multiplicative.ofAdd (height n / (t : ℝ)), ?_⟩
-    change (t, (↑((t : ℝ) * (height n / (t : ℝ))) : OrbitCircle) + 0) =
-      (t, (height n : OrbitCircle))
-    rw [show (t : ℝ) * (height n / (t : ℝ)) = height n by field_simp [ht.ne'], add_zero]
-  · have hc : Tendsto (fun n => (height n : OrbitCircle)) atTop (𝓝 (0 : OrbitCircle)) := by
-      simpa only [Function.comp_def, QuotientAddGroup.mk'_apply, AddCircle.coe_zero] using
-        ((AddCircle.continuous_mk' (1 : ℝ)).tendsto 0).comp height_tendsto_zero
-    exact tendsto_const_nhds.prodMk_nhds hc
-
-private theorem origin_fibre_has_no_limit :
-    let _ : MulAction Shifts PhaseSpace := shiftAction
-    (origin, (0 : OrbitCircle)) ∉ AccumulationOfOrbits Shifts PhaseSpace := by
-  let _ : MulAction Shifts PhaseSpace := shiftAction
-  change ¬ ((origin, (0 : OrbitCircle)) ∈ AccumulationOfOrbits Shifts PhaseSpace)
-  rintro ⟨p, s, hinj, horbit, hs⟩
-  have hproj (n : ℕ) : (s n).1 = p.1 := by
-    obtain ⟨g,hg⟩ := horbit n
-    exact (congrArg Prod.fst hg).symm
-  have hc := (continuous_fst.continuousAt (x := (origin,(0 : OrbitCircle)))).tendsto.comp hs
-  simp only [Function.comp_def,hproj] at hc
-  have hp : p.1 = origin := tendsto_nhds_unique tendsto_const_nhds hc
-  have horig : (p.1 : ℝ) = 0 := congrArg Subtype.val hp
-  have hall (n : ℕ) : s n = p := by
-    obtain ⟨g,hg⟩ := horbit n
-    rw [←hg]
-    change (p.1, (↑((p.1 : ℝ) * Multiplicative.toAdd g) : OrbitCircle) + p.2) = p
-    rw [horig, zero_mul, AddCircle.coe_zero, zero_add]
-  exact Nat.zero_ne_one (hinj ((hall 0).trans (hall 1).symm))
+private def act : MulAction G X where
+  smul g p := (p.1, (↑((p.1 : ℝ) * Multiplicative.toAdd g) : AddCircle (1 : ℝ)) + p.2)
+  one_smul p := Prod.ext rfl (by change (↑((p.1 : ℝ) * Multiplicative.toAdd 1) : AddCircle (1 : ℝ)) + p.2 = p.2; simp)
+  mul_smul g₁ g₂ p := Prod.ext rfl (by change (↑((p.1 : ℝ) * Multiplicative.toAdd (g₁ * g₂)) : AddCircle (1 : ℝ)) + p.2 = (↑((p.1 : ℝ) * Multiplicative.toAdd g₁) : AddCircle (1 : ℝ)) + ((↑((p.1 : ℝ) * Multiplicative.toAdd g₂) : AddCircle (1 : ℝ)) + p.2); simp [mul_add, add_assoc])
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_150061.main) := by
-  intro h
-  let _ : TopologicalSpace Shifts := ⊥
-  let _ : DiscreteTopology Shifts := ⟨rfl⟩
+  intro hmain
+  let _ : TopologicalSpace G := ⊥
+  let _ : DiscreteTopology G := ⟨rfl⟩
   let _ : Fact (0 < (1 : ℝ)) := ⟨zero_lt_one⟩
-  let _ : MulAction Shifts PhaseSpace := shiftAction
-  let _ : ContinuousSMul Shifts PhaseSpace := ⟨
-    continuous_prod_of_discrete_left.mpr continuous_shift⟩
-  have hx : Tendsto positivePoint atTop (𝓝 origin) :=
-    tendsto_subtype_rng.mpr height_tendsto_zero
-  have ht : Tendsto (fun n => (positivePoint n, (0 : OrbitCircle))) atTop (𝓝 (origin, (0 : OrbitCircle))) :=
-    hx.prodMk_nhds tendsto_const_nhds
-  apply origin_fibre_has_no_limit
-  exact (h Shifts PhaseSpace).mem_of_tendsto ht
-    (Eventually.of_forall fun n => positive_fibre_has_limit (positivePoint n) (height_pos n))
+  let _ : MulAction G X := act
+  let _ : ContinuousSMul G X := ⟨continuous_prod_of_discrete_left.mpr fun g =>
+    continuous_fst.prodMk (((AddCircle.continuous_mk' 1).comp
+      ((continuous_subtype_val.comp continuous_fst).mul continuous_const)).add continuous_snd)⟩
+  have hcl : IsClosed (AccumulationOfOrbits G X) := hmain G X
+  let pt (n : ℕ) : Icc (0 : ℝ) 1 := ⟨1 / (n + 1 : ℝ), by positivity, by
+    rw [div_le_one (by positivity)]; linarith⟩
+  have hmem (n : ℕ) : (pt n, (0 : AddCircle (1 : ℝ))) ∈ AccumulationOfOrbits G X := by
+    refine ⟨(pt n, 0), fun k => (pt n, ↑(1 / (k + 2 : ℝ))), ?_, ?_, ?_⟩
+    · intro a b hab
+      obtain ⟨z, hz⟩ := QuotientAddGroup.eq.mp (congrArg Prod.snd hab :
+        (↑(1 / (a + 2 : ℝ)) : AddCircle (1 : ℝ)) = ↑(1 / (b + 2 : ℝ)))
+      have hzR : (z : ℝ) = 1 / (b + 2 : ℝ) - 1 / (a + 2 : ℝ) := by simpa [sub_eq_neg_add] using hz
+      have hlt : |1 / (b + 2 : ℝ) - 1 / (a + 2 : ℝ)| < 1 := by
+        rw [abs_lt]
+        have ha1 : (0 : ℝ) < 1 / (a + 2 : ℝ) := by positivity
+        have hb1 : (0 : ℝ) < 1 / (b + 2 : ℝ) := by positivity
+        have ha2 : 1 / (a + 2 : ℝ) < 1 := by rw [div_lt_one (by positivity)]; linarith
+        have hb2 : 1 / (b + 2 : ℝ) < 1 := by rw [div_lt_one (by positivity)]; linarith
+        constructor <;> linarith
+      have hz0 : z = 0 := by
+        have : |(z : ℝ)| < 1 := hzR ▸ hlt
+        exact_mod_cast Int.abs_lt_one_iff.mp (by exact_mod_cast this)
+      have heq : (1 : ℝ) / (a + 2 : ℝ) = 1 / (b + 2 : ℝ) := by rw [hz0, Int.cast_zero] at hzR; linarith
+      have : (a : ℝ) + 2 = (b : ℝ) + 2 := by simpa using congrArg Inv.inv heq
+      exact_mod_cast (show (a : ℝ) = b by linarith)
+    · intro k
+      refine ⟨Multiplicative.ofAdd (1 / ((k + 2 : ℝ) * (pt n : ℝ))), ?_⟩
+      change (pt n, (↑((pt n : ℝ) * (1 / ((k + 2 : ℝ) * (pt n : ℝ)))) : AddCircle (1 : ℝ)) + 0) = _
+      have hpos : (pt n : ℝ) ≠ 0 := by dsimp [pt]; positivity
+      rw [add_zero]; congr 2; field_simp
+    · refine tendsto_const_nhds.prodMk_nhds ?_
+      have h0 : Tendsto (fun k : ℕ => (1 : ℝ) / (k + 2 : ℝ)) atTop (𝓝 0) :=
+        tendsto_const_nhds.div_atTop (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds)
+      simpa [Function.comp_def] using (AddCircle.continuous_mk' 1).continuousAt.tendsto.comp h0
+  let o : Icc (0 : ℝ) 1 := ⟨0, le_rfl, zero_le_one⟩
+  have ht : Tendsto (fun n => (pt n, (0 : AddCircle (1 : ℝ)))) atTop (𝓝 (o, 0)) :=
+    (tendsto_subtype_rng.mpr (tendsto_const_nhds.div_atTop
+      (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))).prodMk_nhds tendsto_const_nhds
+  obtain ⟨p, s, hinj, horb, hs⟩ := hcl.mem_of_tendsto ht (Eventually.of_forall hmem)
+  have hfst (n : ℕ) : (s n).1 = p.1 := by obtain ⟨g, hg⟩ := horb n; exact (congrArg Prod.fst hg).symm
+  have hp : p.1 = o := by
+    simpa [Function.comp_def, hfst] using
+      (continuous_fst.continuousAt (x := (o, (0 : AddCircle (1 : ℝ))))).tendsto.comp hs
+  have hall (n : ℕ) : s n = p := by
+    obtain ⟨g, hg⟩ := horb n
+    rw [← hg]; change (p.1, (↑((p.1 : ℝ) * Multiplicative.toAdd g) : AddCircle (1 : ℝ)) + p.2) = p
+    rw [show (p.1 : ℝ) = 0 from congrArg Subtype.val hp, zero_mul, AddCircle.coe_zero, zero_add]
+  exact Nat.zero_ne_one (hinj ((hall 0).trans (hall 1).symm))
