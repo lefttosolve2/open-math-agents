@@ -28,6 +28,10 @@ private lemma padicValNat_three_pow (k : ℕ) : padicValNat 3 (3 ^ k) = k := by
 
 /-! ### Step 1: Binomial polynomial identity for `D n` -/
 
+private lemma A051064_eq {n : ℕ} (hn : 0 < n) : A051064 n = 1 + padicValNat 3 n := by
+  unfold A051064
+  rw [padicValNat.mul (by norm_num) (by omega), padicValNat.self (by omega)]
+
 private lemma coeff_one_add_cX_pow (c n k : ℕ) :
     ((1 + C c * (X : ℕ[X])) ^ n).coeff k = n.choose k * c ^ k := by
   rw [add_comm, add_pow, Polynomial.finsetSum_coeff]
@@ -390,10 +394,7 @@ private lemma S_step (n : ℕ) (hn : 1 ≤ n) :
     (S n : ℤ) - (S (n - 1) : ℤ) = (-1 : ℤ) ^ (n + 1) * (A051064 n : ℤ) := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
-    have hA : A051064 n = 1 + padicValNat 3 n := by
-      unfold A051064
-      rw [padicValNat.mul (by norm_num) (by omega), padicValNat.self (by omega)]
-    rw [hA]
+    rw [A051064_eq (by omega)]
     by_cases hdvd : 3 ∣ n
     · obtain ⟨m, rfl⟩ := hdvd
       have hm1 : 1 ≤ m := by omega
@@ -440,32 +441,7 @@ private lemma S_eq_alt_sum (n : ℕ) :
 
 private lemma centralBinom_step (m : ℕ) :
     (m + 1) * (2 * (m + 1)).choose (m + 1) = 2 * (2 * m + 1) * (2 * m).choose m := by
-  have h1 := Nat.choose_mul_factorial_mul_factorial (show m ≤ 2 * m by omega)
-  have h2 := Nat.choose_mul_factorial_mul_factorial (show m + 1 ≤ 2 * (m + 1) by omega)
-  have hs1 : 2 * m - m = m := by omega
-  have hs2 : 2 * (m + 1) - (m + 1) = m + 1 := by omega
-  rw [hs1] at h1
-  rw [hs2] at h2
-  have hfac_ne : m.factorial * m.factorial ≠ 0 :=
-    mul_ne_zero (Nat.factorial_ne_zero m) (Nat.factorial_ne_zero m)
-  apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hfac_ne)
-  have h2m2 : (2 * (m + 1)).factorial = (2 * m + 2) * (2 * m + 1) * (2 * m).factorial := by
-    have : 2 * (m + 1) = (2 * m + 1) + 1 := by omega
-    rw [this, Nat.factorial_succ, Nat.factorial_succ]
-    ring
-  calc (m + 1) * (2 * (m + 1)).choose (m + 1) * (m.factorial * m.factorial)
-      = ((2 * (m + 1)).choose (m + 1) * (m + 1).factorial * (m + 1).factorial) / (m + 1) := by
-        rw [Nat.factorial_succ]
-        have heq : (2 * (m + 1)).choose (m + 1) * ((m + 1) * m.factorial) * ((m + 1) * m.factorial) =
-            (m + 1) * ((m + 1) * (2 * (m + 1)).choose (m + 1) * (m.factorial * m.factorial)) := by ring
-        rw [heq, Nat.mul_div_cancel_left _ (by omega)]
-    _ = (2 * (m + 1)).factorial / (m + 1) := by rw [h2]
-    _ = ((m + 1) * (2 * (2 * m + 1) * (2 * m).factorial)) / (m + 1) := by
-        rw [h2m2]; congr 1; ring
-    _ = 2 * (2 * m + 1) * (2 * m).factorial := Nat.mul_div_cancel_left _ (by omega)
-    _ = 2 * (2 * m + 1) * ((2 * m).choose m * m.factorial * m.factorial) := by rw [h1]
-    _ = 2 * (2 * m + 1) * (2 * m).choose m * (m.factorial * m.factorial) := by ring
-
+  simpa only [Nat.centralBinom_eq_two_mul_choose] using Nat.succ_mul_centralBinom_succ m
 private lemma A000989_eq_S_two_mul (m : ℕ) : A000989 m = S (2 * m) := by
   induction m with
   | zero => simp [A000989, S]
@@ -486,16 +462,13 @@ private lemma A000989_eq_S_two_mul (m : ℕ) : A000989 m = S (2 * m) := by
     have hp2 : (-1 : ℤ) ^ (2 * m + 2 + 1) = -1 := by
       have : 2 * m + 2 + 1 = 2 * (m + 1) + 1 := by omega
       rw [this, pow_add, pow_mul]; norm_num
-    have hA1 : A051064 (2 * m + 1) = 1 + padicValNat 3 (2 * m + 1) := by
-      unfold A051064
-      rw [padicValNat.mul (by norm_num) (by omega), padicValNat.self (by omega)]
     have hA2 : A051064 (2 * m + 2) = 1 + padicValNat 3 (m + 1) := by
       unfold A051064
       have : 3 * (2 * m + 2) = 2 * (3 * (m + 1)) := by omega
       rw [this, padicValNat.mul (by norm_num) (by omega),
           padicValNat.eq_zero_of_not_dvd (by omega : ¬ 3 ∣ 2), zero_add,
           padicValNat.mul (by norm_num) (by omega), padicValNat.self (by omega)]
-    rw [hp1, one_mul, hA1] at hs1
+    rw [hp1, one_mul, A051064_eq (by omega)] at hs1
     rw [hp2, hA2] at hs2
     have hsub1 : 2 * m + 1 - 1 = 2 * m := by omega
     have hsub2 : 2 * m + 2 - 1 = 2 * m + 1 := by omega
@@ -516,11 +489,8 @@ private lemma part2 (n : ℕ) : a n = S n := by
     have hp : (-1 : ℤ) ^ (2 * m + 1 + 1) = 1 := by
       have : 2 * m + 1 + 1 = 2 * (m + 1) := by omega
       rw [this, pow_mul]; norm_num
-    have hA : A051064 (2 * m + 1) = 1 + padicValNat 3 (2 * m + 1) := by
-      unfold A051064
-      rw [padicValNat.mul (by norm_num) (by omega), padicValNat.self (by omega)]
     have hsub : 2 * m + 1 - 1 = 2 * m := by omega
-    rw [hp, one_mul, hA, hsub] at hs
+    rw [hp, one_mul, A051064_eq (by omega), hsub] at hs
     omega
 
 private lemma part1 (n : ℕ) :
