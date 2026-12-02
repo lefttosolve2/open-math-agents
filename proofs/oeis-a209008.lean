@@ -252,27 +252,22 @@ private lemma card_uvwSet_nat (n : ℕ) :
   ring
 
 -- Exact polynomial formula for 12 * (uvwSet n).card + 12 * (2 * (n / 4) + 1) + 24!
-lemma sum_id_even (m : ℕ) :
+private lemma sum_id (c m : ℕ) (hc : c = 0 ∨ c = 1) :
     12 * ((2 * m + 1) ^ 2 +
-      2 * ∑ j ∈ Finset.Icc 1 m, (if (2 * m - 2 * j) % 2 = j % 2 then 2 * m - 2 * j + 1 else 2 * m - 2 * j) ^ 2) +
+      2 * ∑ j ∈ Finset.Icc 1 m, (if (2 * m + c - 2 * j) % 2 = j % 2 then 2 * m + c - 2 * j + 1 else 2 * m + c - 2 * j) ^ 2) +
       12 * (2 * (m / 2) + 1) + 24 =
-    4 * (2 * m) ^ 3 + 6 * (2 * m) ^ 2 + 20 * (2 * m) + 48 := by
-  -- Induction on m by steps of 2 (m = 0, 1, k+2)
+    4 * (2 * m + c) ^ 3 + 6 * (2 * m + c) ^ 2 + 20 * (2 * m + c) + (48 - 30 * c) := by
   induction m using Nat.strong_induction_on with
   | h m ih =>
     match m with
-    | 0 => simp
-    | 1 => simp
+    | 0 => rcases hc with rfl | rfl <;> simp
+    | 1 => rcases hc with rfl | rfl <;> simp
     | k + 2 =>
       have hih := ih k (by omega)
-      -- Split Icc 1 (k + 2) into Icc 1 k and {k + 1, k + 2}, and note shifting n by 4 shifts (2m - 2j) by 4!
-      -- Even simpler: reindex j ↦ j + 2! Wait: at j = 1, 2(k+2)-2 = 2k+2 (even) vs j=1 (odd) -> 2k+2;
-      -- at j = 2, 2(k+2)-4 = 2k (even) vs j=2 (even) -> 2k+1;
-      -- for j ∈ Icc 3 (k+2), let j' = j - 2 ∈ Icc 1 k: 2(k+2) - 2(j'+2) = 2k - 2j', and (j'+2) % 2 = j' % 2!
       have hshift : ∑ j ∈ Finset.Icc 1 (k + 2),
-          (if (2 * (k + 2) - 2 * j) % 2 = j % 2 then 2 * (k + 2) - 2 * j + 1 else 2 * (k + 2) - 2 * j) ^ 2 =
-          (2 * k + 2) ^ 2 + (2 * k + 1) ^ 2 +
-          ∑ j ∈ Finset.Icc 1 k, (if (2 * k - 2 * j) % 2 = j % 2 then 2 * k - 2 * j + 1 else 2 * k - 2 * j) ^ 2 := by
+          (if (2 * (k + 2) + c - 2 * j) % 2 = j % 2 then 2 * (k + 2) + c - 2 * j + 1 else 2 * (k + 2) + c - 2 * j) ^ 2 =
+          (2 * k + 2 + 2 * c) ^ 2 + (2 * k + 1) ^ 2 +
+          ∑ j ∈ Finset.Icc 1 k, (if (2 * k + c - 2 * j) % 2 = j % 2 then 2 * k + c - 2 * j + 1 else 2 * k + c - 2 * j) ^ 2 := by
         have hI : Finset.Icc 1 (k + 2) = {1, 2} ∪ (Finset.Icc 1 k).image (· + 2) := by
           ext x; simp only [Finset.mem_Icc, Finset.mem_union, Finset.mem_insert,
             Finset.mem_singleton, Finset.mem_image]
@@ -288,68 +283,28 @@ lemma sum_id_even (m : ℕ) :
           rcases hx2 with ⟨y, hy, rfl⟩; rcases hx1 with h | h <;> omega
         rw [hI, Finset.sum_union hd, Finset.sum_pair (by decide),
             Finset.sum_image (fun a _ b _ h => by omega)]
-        have h1 : (if (2 * (k + 2) - 2 * 1) % 2 = 1 % 2 then 2 * (k + 2) - 2 * 1 + 1 else 2 * (k + 2) - 2 * 1) = 2 * k + 2 := by
-          have : (2 * (k + 2) - 2 * 1) % 2 ≠ 1 % 2 := by omega
-          rw [if_neg this]; omega
-        have h2 : (if (2 * (k + 2) - 2 * 2) % 2 = 2 % 2 then 2 * (k + 2) - 2 * 2 + 1 else 2 * (k + 2) - 2 * 2) = 2 * k + 1 := by
-          have : (2 * (k + 2) - 2 * 2) % 2 = 2 % 2 := by omega
-          rw [if_pos this]; omega
+        have h1 : (if (2 * (k + 2) + c - 2 * 1) % 2 = 1 % 2 then 2 * (k + 2) + c - 2 * 1 + 1 else 2 * (k + 2) + c - 2 * 1) = 2 * k + 2 + 2 * c := by
+          rcases hc with rfl | rfl
+          · have : (2 * (k + 2) + 0 - 2 * 1) % 2 ≠ 1 % 2 := by omega
+            rw [if_neg this]; omega
+          · have : (2 * (k + 2) + 1 - 2 * 1) % 2 = 1 % 2 := by omega
+            rw [if_pos this]; omega
+        have h2 : (if (2 * (k + 2) + c - 2 * 2) % 2 = 2 % 2 then 2 * (k + 2) + c - 2 * 2 + 1 else 2 * (k + 2) + c - 2 * 2) = 2 * k + 1 := by
+          rcases hc with rfl | rfl
+          · have : (2 * (k + 2) + 0 - 2 * 2) % 2 = 2 % 2 := by omega
+            rw [if_pos this]; omega
+          · have : (2 * (k + 2) + 1 - 2 * 2) % 2 ≠ 2 % 2 := by omega
+            rw [if_neg this]; omega
         rw [h1, h2]
         congr 1
         refine Finset.sum_congr rfl (fun j hj => ?_)
-        have e1 : 2 * (k + 2) - 2 * (j + 2) = 2 * k - 2 * j := by omega
+        have e1 : 2 * (k + 2) + c - 2 * (j + 2) = 2 * k + c - 2 * j := by omega
         have e2 : (j + 2) % 2 = j % 2 := by omega
         rw [e1, e2]
       have hdiv : (k + 2) / 2 = k / 2 + 1 := by omega
-      rw [hshift, hdiv]
-      linarith
-
-lemma sum_id_odd (m : ℕ) :
-    12 * ((2 * m + 1) ^ 2 +
-      2 * ∑ j ∈ Finset.Icc 1 m, (if (2 * m + 1 - 2 * j) % 2 = j % 2 then 2 * m + 1 - 2 * j + 1 else 2 * m + 1 - 2 * j) ^ 2) +
-      12 * (2 * (m / 2) + 1) + 24 =
-    4 * (2 * m + 1) ^ 3 + 6 * (2 * m + 1) ^ 2 + 20 * (2 * m + 1) + 18 := by
-  induction m using Nat.strong_induction_on with
-  | h m ih =>
-    match m with
-    | 0 => simp
-    | 1 => simp
-    | k + 2 =>
-      have hih := ih k (by omega)
-      have hshift : ∑ j ∈ Finset.Icc 1 (k + 2),
-          (if (2 * (k + 2) + 1 - 2 * j) % 2 = j % 2 then 2 * (k + 2) + 1 - 2 * j + 1 else 2 * (k + 2) + 1 - 2 * j) ^ 2 =
-          (2 * k + 4) ^ 2 + (2 * k + 1) ^ 2 +
-          ∑ j ∈ Finset.Icc 1 k, (if (2 * k + 1 - 2 * j) % 2 = j % 2 then 2 * k + 1 - 2 * j + 1 else 2 * k + 1 - 2 * j) ^ 2 := by
-        have hI : Finset.Icc 1 (k + 2) = {1, 2} ∪ (Finset.Icc 1 k).image (· + 2) := by
-          ext x; simp only [Finset.mem_Icc, Finset.mem_union, Finset.mem_insert,
-            Finset.mem_singleton, Finset.mem_image]
-          constructor
-          · intro hx
-            by_cases h1 : x = 1; · exact Or.inl (Or.inl h1)
-            by_cases h2 : x = 2; · exact Or.inl (Or.inr h2)
-            exact Or.inr ⟨x - 2, by omega, by omega⟩
-          · rintro ((rfl | rfl) | ⟨y, hy, rfl⟩) <;> omega
-        have hd : Disjoint ({1, 2} : Finset ℕ) ((Finset.Icc 1 k).image (· + 2)) := by
-          rw [Finset.disjoint_left]; intro x hx1 hx2
-          simp only [Finset.mem_insert, Finset.mem_singleton, Finset.mem_image, Finset.mem_Icc] at hx1 hx2
-          rcases hx2 with ⟨y, hy, rfl⟩; rcases hx1 with h | h <;> omega
-        rw [hI, Finset.sum_union hd, Finset.sum_pair (by decide),
-            Finset.sum_image (fun a _ b _ h => by omega)]
-        have h1 : (if (2 * (k + 2) + 1 - 2 * 1) % 2 = 1 % 2 then 2 * (k + 2) + 1 - 2 * 1 + 1 else 2 * (k + 2) + 1 - 2 * 1) = 2 * k + 4 := by
-          have : (2 * (k + 2) + 1 - 2 * 1) % 2 = 1 % 2 := by omega
-          rw [if_pos this]; omega
-        have h2 : (if (2 * (k + 2) + 1 - 2 * 2) % 2 = 2 % 2 then 2 * (k + 2) + 1 - 2 * 2 + 1 else 2 * (k + 2) + 1 - 2 * 2) = 2 * k + 1 := by
-          have : (2 * (k + 2) + 1 - 2 * 2) % 2 ≠ 2 % 2 := by omega
-          rw [if_neg this]; omega
-        rw [h1, h2]
-        congr 1
-        refine Finset.sum_congr rfl (fun j hj => ?_)
-        have e1 : 2 * (k + 2) + 1 - 2 * (j + 2) = 2 * k + 1 - 2 * j := by omega
-        have e2 : (j + 2) % 2 = j % 2 := by omega
-        rw [e1, e2]
-      have hdiv : (k + 2) / 2 = k / 2 + 1 := by omega
-      rw [hshift, hdiv]
-      linarith
+      rcases hc with rfl | rfl
+      · rw [hshift, hdiv]; linarith
+      · rw [hshift, hdiv]; linarith
 
 end
 end Neck4
@@ -484,7 +439,8 @@ theorem main :
     have hdiv2 : (2 * m) / 4 = m / 2 := by omega
     rw [hmod, if_pos rfl, hdiv1] at hu
     rw [hdiv2, hu] at hb
-    have hid := sum_id_even m
+    have hid := sum_id 0 m (Or.inl rfl)
+    simp only [Nat.add_zero] at hid
     omega
   · rintro n _ ⟨m, rfl⟩
     have hb := burnside_a (2 * m + 1)
@@ -494,7 +450,7 @@ theorem main :
     have hdiv2 : (2 * m + 1) / 4 = m / 2 := by omega
     rw [if_neg hmod, hdiv1] at hu
     rw [hdiv2, hu] at hb
-    have hid := sum_id_odd m
+    have hid := sum_id 1 m (Or.inr rfl)
     omega
 
 end ProofA209008
