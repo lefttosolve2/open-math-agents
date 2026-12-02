@@ -11,7 +11,7 @@ variable {A C : Type} [Ring A] [PartialOrder A] [Module ℂ A]
 
 /-- Equivalence between `φ (a * b) * φ c = φ a * φ (b * c)` and `φ a * φ b = φ 1 * φ (a * b)`
 in the unital setting. -/
-private lemma assoc_iff_one_mul (φ : A →ₚ[ℂ] C) :
+private lemma q1 (φ : A →ₚ[ℂ] C) :
     (∀ a b c : A, φ (a * b) * φ c = φ a * φ (b * c)) ↔
     (∀ a b : A, φ a * φ b = φ 1 * φ (a * b)) := by
   constructor
@@ -22,7 +22,7 @@ private lemma assoc_iff_one_mul (φ : A →ₚ[ℂ] C) :
     rw [h (a * b) c, mul_assoc, ← h a (b * c)]
 
 /-- From `φ a * φ b = φ 1 * φ (a * b)`, `φ 1` commutes with every element in the image of `φ`. -/
-private lemma one_commute_of_one_mul (φ : A →ₚ[ℂ] C)
+private lemma q2 (φ : A →ₚ[ℂ] C)
     (h : ∀ a b : A, φ a * φ b = φ 1 * φ (a * b)) (a : A) :
     Commute (φ 1) (φ a) := by
   change φ 1 * φ a = φ a * φ 1
@@ -36,20 +36,20 @@ variable {A C : Type} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
   [CStarAlgebra C] [PartialOrder C] [StarOrderedRing C]
 
 /-- Every positive linear map between unital C*-algebras preserves the star involution. -/
-private lemma posMap_map_star (φ : A →ₚ[ℂ] C) (a : A) : φ (star a) = star (φ a) := by
-  obtain ⟨y, hy_nonneg, _, hy⟩ := CStarAlgebra.exists_sum_four_nonneg a
+private lemma q3 (φ : A →ₚ[ℂ] C) (a : A) : φ (star a) = star (φ a) := by
+  obtain ⟨y, q82, _, q83⟩ := CStarAlgebra.exists_sum_four_nonneg a
   have hstar : star a = ∑ i : Fin 4, star (Complex.I ^ (i : ℕ)) • y i := by
-    rw [hy, star_sum]
+    rw [q83, star_sum]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [star_smul, (IsSelfAdjoint.of_nonneg (hy_nonneg i)).star_eq]
-  rw [hstar, map_sum, hy, map_sum, star_sum]
+    rw [star_smul, (IsSelfAdjoint.of_nonneg (q82 i)).star_eq]
+  rw [hstar, map_sum, q83, map_sum, star_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [map_smul, map_smul, star_smul,
-    (IsSelfAdjoint.of_nonneg (φ.map_nonneg (hy_nonneg i))).star_eq]
+    (IsSelfAdjoint.of_nonneg (φ.map_nonneg (q82 i))).star_eq]
 
 omit [PartialOrder A] [StarOrderedRing A] in
 /-- Finite sums commute with the real continuous functional calculus. -/
-private lemma cfc_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ) (x : A)
+private lemma q4 {ι : Type*} (s : Finset ι) (f : ι → ℝ → ℝ) (x : A)
     (hf : ∀ i ∈ s, Continuous (f i)) :
     cfc (fun t => ∑ i ∈ s, f i t) x = ∑ i ∈ s, cfc (f i) x := by
   classical
@@ -67,7 +67,7 @@ private lemma cfc_finset_sum {ι : Type*} (s : Finset ι) (f : ι → ℝ → �
       ih (fun j hj => hf j (Finset.mem_insert_of_mem hj))]
 
 /-- For a positive element `h`, the real CFC square root satisfies `(cfc Real.sqrt h)^2 = h`. -/
-private lemma cfc_real_sqrt_mul_self {h : C} (hh : 0 ≤ h) :
+private lemma q5 {h : C} (hh : 0 ≤ h) :
     cfc Real.sqrt h * cfc Real.sqrt h = h := by
   have hcont : ContinuousOn Real.sqrt (spectrum ℝ h) := Real.continuous_sqrt.continuousOn
   rw [← cfc_mul Real.sqrt Real.sqrt h hcont hcont]
@@ -81,29 +81,29 @@ end Helpers
 section TentFunctions
 
 /-- Uniform grid point `-M + k * (2M / N)` on `[-M, M]`. -/
-private noncomputable def tentGrid (M : ℝ) (N k : ℕ) : ℝ :=
+private noncomputable def q6 (M : ℝ) (N k : ℕ) : ℝ :=
   -M + (k : ℝ) * (2 * M / (N : ℝ))
 
-/-- Standard piecewise-linear tent (hat) function centered at `tentGrid M N k`. -/
-private noncomputable def tentFun (M : ℝ) (N k : ℕ) (t : ℝ) : ℝ :=
-  max 0 (1 - |t - tentGrid M N k| / (2 * M / (N : ℝ)))
+/-- Standard piecewise-linear tent (hat) function centered at `q6 M N k`. -/
+private noncomputable def q7 (M : ℝ) (N k : ℕ) (t : ℝ) : ℝ :=
+  max 0 (1 - |t - q6 M N k| / (2 * M / (N : ℝ)))
 
-private lemma tentFun_continuous (M : ℝ) (N k : ℕ) : Continuous (tentFun M N k) := by
-  unfold tentFun
+private lemma q8 (M : ℝ) (N k : ℕ) : Continuous (q7 M N k) := by
+  unfold q7
   fun_prop
 
-private lemma tentFun_nonneg (M : ℝ) (N k : ℕ) (t : ℝ) : 0 ≤ tentFun M N k t :=
+private lemma q9 (M : ℝ) (N k : ℕ) (t : ℝ) : 0 ≤ q7 M N k t :=
   le_max_left _ _
 
 /-- Tent functions at indices at distance `≥ 2` have disjoint open supports, so their product is 0. -/
-private lemma tentFun_mul_eq_zero {M : ℝ} (hM : 0 < M) {N : ℕ} (hN : 0 < N)
+private lemma q10 {M : ℝ} (hM : 0 < M) {N : ℕ} (hN : 0 < N)
     {j k : ℕ} (hjk : 2 ≤ Int.natAbs ((j : ℤ) - (k : ℤ))) (t : ℝ) :
-    tentFun M N j t * tentFun M N k t = 0 := by
+    q7 M N j t * q7 M N k t = 0 := by
   set ε : ℝ := 2 * M / (N : ℝ) with hε_def
   have hε : 0 < ε := by positivity
-  have hdist : 2 * ε ≤ |tentGrid M N j - tentGrid M N k| := by
-    have hdiff : tentGrid M N j - tentGrid M N k = (((j : ℤ) - (k : ℤ)) : ℝ) * ε := by
-      unfold tentGrid
+  have hdist : 2 * ε ≤ |q6 M N j - q6 M N k| := by
+    have hdiff : q6 M N j - q6 M N k = (((j : ℤ) - (k : ℤ)) : ℝ) * ε := by
+      unfold q6
       push_cast
       ring
     rw [hdiff, abs_mul, abs_of_pos hε]
@@ -113,68 +113,68 @@ private lemma tentFun_mul_eq_zero {M : ℝ} (hM : 0 < M) {N : ℕ} (hN : 0 < N)
       have h2 : (2 : ℝ) ≤ (|(j : ℤ) - (k : ℤ)| : ℝ) := by exact_mod_cast h1
       simpa only [Int.cast_abs, Int.cast_sub, Int.cast_natCast] using h2
     nlinarith
-  have htri : |tentGrid M N j - tentGrid M N k| ≤ |t - tentGrid M N j| + |t - tentGrid M N k| := by
-    have hsub : tentGrid M N j - tentGrid M N k = (t - tentGrid M N k) - (t - tentGrid M N j) := by
+  have htri : |q6 M N j - q6 M N k| ≤ |t - q6 M N j| + |t - q6 M N k| := by
+    have hsub : q6 M N j - q6 M N k = (t - q6 M N k) - (t - q6 M N j) := by
       ring
     rw [hsub]
-    calc |(t - tentGrid M N k) - (t - tentGrid M N j)|
-        ≤ |t - tentGrid M N k| + |t - tentGrid M N j| := abs_sub _ _
-      _ = |t - tentGrid M N j| + |t - tentGrid M N k| := add_comm _ _
-  have hcases : ε ≤ |t - tentGrid M N j| ∨ ε ≤ |t - tentGrid M N k| := by
+    calc |(t - q6 M N k) - (t - q6 M N j)|
+        ≤ |t - q6 M N k| + |t - q6 M N j| := abs_sub _ _
+      _ = |t - q6 M N j| + |t - q6 M N k| := add_comm _ _
+  have hcases : ε ≤ |t - q6 M N j| ∨ ε ≤ |t - q6 M N k| := by
     by_contra h
     push Not at h
     linarith
   rcases hcases with hj | hk
-  · have h0 : tentFun M N j t = 0 := by
-      unfold tentFun
+  · have h0 : q7 M N j t = 0 := by
+      unfold q7
       rw [← hε_def]
-      have hdiv : 1 ≤ |t - tentGrid M N j| / ε := (one_le_div hε).2 hj
+      have hdiv : 1 ≤ |t - q6 M N j| / ε := (one_le_div hε).2 hj
       exact max_eq_left (by linarith)
     rw [h0, zero_mul]
-  · have h0 : tentFun M N k t = 0 := by
-      unfold tentFun
+  · have h0 : q7 M N k t = 0 := by
+      unfold q7
       rw [← hε_def]
-      have hdiv : 1 ≤ |t - tentGrid M N k| / ε := (one_le_div hε).2 hk
+      have hdiv : 1 ≤ |t - q6 M N k| / ε := (one_le_div hε).2 hk
       exact max_eq_left (by linarith)
     rw [h0, mul_zero]
 
 /-- On `[-M, M]`, the tent functions form an exact partition of unity AND reproduce the identity
 function `t` with zero approximation error. -/
-private lemma tentFun_sum_eq_one_and_linear {M : ℝ} (hM : 0 < M) {N : ℕ} (hN : 0 < N)
+private lemma q11 {M : ℝ} (hM : 0 < M) {N : ℕ} (hN : 0 < N)
     {t : ℝ} (ht : t ∈ Set.Icc (-M) M) :
-    (∑ k : Fin (N + 1), tentFun M N k t = 1) ∧
-    (∑ k : Fin (N + 1), tentGrid M N k * tentFun M N k t = t) := by
+    (∑ k : Fin (N + 1), q7 M N k t = 1) ∧
+    (∑ k : Fin (N + 1), q6 M N k * q7 M N k t = t) := by
   set ε : ℝ := 2 * M / (N : ℝ) with hε_def
   have hε : 0 < ε := by positivity
   have hN_ne : (N : ℝ) ≠ 0 := by positivity
-  have hgridN : tentGrid M N N = M := by
-    unfold tentGrid
+  have hgridN : q6 M N N = M := by
+    unfold q6
     field_simp [hN_ne]
     ring
   rcases eq_or_lt_of_le ht.2 with ht_eq | ht_lt
   · subst t
-    have hzero : ∀ k : Fin (N + 1), k ≠ Fin.last N → tentFun M N k M = 0 := by
+    have hzero : ∀ k : Fin (N + 1), k ≠ Fin.last N → q7 M N k M = 0 := by
       intro k hk
       have hk_lt : k.1 < N := by
         have h1 : k.1 ≠ N := fun h => hk (Fin.ext h)
         omega
       have hk_le : (k.1 : ℝ) + 1 ≤ (N : ℝ) := by exact_mod_cast hk_lt
-      have hdiff : ε ≤ M - tentGrid M N k := by
-        have h1 : M - tentGrid M N k = ((N : ℝ) - (k.1 : ℝ)) * ε := by
-          unfold tentGrid
+      have hdiff : ε ≤ M - q6 M N k := by
+        have h1 : M - q6 M N k = ((N : ℝ) - (k.1 : ℝ)) * ε := by
+          unfold q6
           dsimp only [ε]
           field_simp [hN_ne]
           ring
         rw [h1]
         nlinarith
-      unfold tentFun
+      unfold q7
       rw [← hε_def]
-      have habs : ε ≤ |M - tentGrid M N k| := le_trans hdiff (le_abs_self _)
-      have hdiv : 1 ≤ |M - tentGrid M N k| / ε := (one_le_div hε).2 habs
+      have habs : ε ≤ |M - q6 M N k| := le_trans hdiff (le_abs_self _)
+      have hdiv : 1 ≤ |M - q6 M N k| / ε := (one_le_div hε).2 habs
       exact max_eq_left (by linarith)
-    have hlast : tentFun M N (Fin.last N) M = 1 := by
-      change tentFun M N N M = 1
-      unfold tentFun
+    have hlast : q7 M N (Fin.last N) M = 1 := by
+      change q7 M N N M = 1
+      unfold q7
       rw [hgridN, sub_self, abs_zero, zero_div, sub_zero]
       exact max_eq_right (by norm_num)
     constructor
@@ -205,54 +205,54 @@ private lemma tentFun_sum_eq_one_and_linear {M : ℝ} (hM : 0 < M) {N : ℕ} (hN
       intro h
       have := congrArg Fin.val h
       simp [k₀, k₁] at this
-    have hgm : tentGrid M N m ≤ t := by
-      unfold tentGrid
+    have hgm : q6 M N m ≤ t := by
+      unfold q6
       have := (le_div_iff₀ hε).1 hm_le
       linarith
-    have hgm1 : t < tentGrid M N (m + 1) := by
-      unfold tentGrid
+    have hgm1 : t < q6 M N (m + 1) := by
+      unfold q6
       have := (div_lt_iff₀ hε).1 hlt_m1
       push_cast
       linarith
-    have hstep : tentGrid M N (m + 1) - tentGrid M N m = ε := by
-      unfold tentGrid; push_cast; ring
-    have hzero : ∀ k : Fin (N + 1), k ≠ k₀ → k ≠ k₁ → tentFun M N k t = 0 := by
+    have hstep : q6 M N (m + 1) - q6 M N m = ε := by
+      unfold q6; push_cast; ring
+    have hzero : ∀ k : Fin (N + 1), k ≠ k₀ → k ≠ k₁ → q7 M N k t = 0 := by
       intro k hk0 hk1
       have hval0 : k.1 ≠ m := fun h => hk0 (Fin.ext h)
       have hval1 : k.1 ≠ m + 1 := fun h => hk1 (Fin.ext h)
-      have habs : ε ≤ |t - tentGrid M N k| := by
+      have habs : ε ≤ |t - q6 M N k| := by
         by_cases hlt : k.1 < m
         · have hk_le : (k.1 : ℝ) + 1 ≤ (m : ℝ) := by exact_mod_cast hlt
-          have h1 : tentGrid M N m - tentGrid M N k = ((m : ℝ) - (k.1 : ℝ)) * ε := by
-            unfold tentGrid; ring
-          have h2 : ε ≤ t - tentGrid M N k := by nlinarith
+          have h1 : q6 M N m - q6 M N k = ((m : ℝ) - (k.1 : ℝ)) * ε := by
+            unfold q6; ring
+          have h2 : ε ≤ t - q6 M N k := by nlinarith
           exact le_trans h2 (le_abs_self _)
         · have hgt : m + 1 < k.1 := by omega
           have hk_ge : (m : ℝ) + 2 ≤ (k.1 : ℝ) := by exact_mod_cast hgt
-          have h1 : tentGrid M N k - tentGrid M N (m + 1) = ((k.1 : ℝ) - ((m : ℝ) + 1)) * ε := by
-            unfold tentGrid; push_cast; ring
-          have h2 : ε ≤ tentGrid M N k - t := by nlinarith
+          have h1 : q6 M N k - q6 M N (m + 1) = ((k.1 : ℝ) - ((m : ℝ) + 1)) * ε := by
+            unfold q6; push_cast; ring
+          have h2 : ε ≤ q6 M N k - t := by nlinarith
           rw [abs_sub_comm]
           exact le_trans h2 (le_abs_self _)
-      unfold tentFun
+      unfold q7
       rw [← hε_def]
-      have hdiv : 1 ≤ |t - tentGrid M N k| / ε := (one_le_div hε).2 habs
+      have hdiv : 1 ≤ |t - q6 M N k| / ε := (one_le_div hε).2 habs
       exact max_eq_left (by linarith)
-    set lam : ℝ := (t - tentGrid M N m) / ε
+    set lam : ℝ := (t - q6 M N m) / ε
     have hlam0 : 0 ≤ lam := div_nonneg (by linarith) hε.le
     have hlam1 : lam ≤ 1 := (div_le_one hε).2 (by linarith)
-    have htk0 : tentFun M N k₀ t = 1 - lam := by
-      unfold tentFun
-      change max 0 (1 - |t - tentGrid M N m| / ε) = 1 - lam
+    have htk0 : q7 M N k₀ t = 1 - lam := by
+      unfold q7
+      change max 0 (1 - |t - q6 M N m| / ε) = 1 - lam
       rw [abs_of_nonneg (by linarith)]
       exact max_eq_right (by linarith)
-    have htk1 : tentFun M N k₁ t = lam := by
-      unfold tentFun
-      change max 0 (1 - |t - tentGrid M N (m + 1)| / ε) = lam
+    have htk1 : q7 M N k₁ t = lam := by
+      unfold q7
+      change max 0 (1 - |t - q6 M N (m + 1)| / ε) = lam
       rw [abs_of_neg (by linarith)]
-      have heq : 1 - -(t - tentGrid M N (m + 1)) / ε = lam := by
+      have heq : 1 - -(t - q6 M N (m + 1)) / ε = lam := by
         dsimp only [lam]
-        have h1 : -(t - tentGrid M N (m + 1)) = ε - (t - tentGrid M N m) := by linarith
+        have h1 : -(t - q6 M N (m + 1)) = ε - (t - q6 M N m) := by linarith
         rw [h1]
         field_simp [hε.ne']
         ring
@@ -270,8 +270,8 @@ private lemma tentFun_sum_eq_one_and_linear {M : ℝ} (hM : 0 < M) {N : ℕ} (hN
     constructor
     · rw [hsub_sum _ hzero, htk0, htk1]; ring
     · rw [hsub_sum _ (fun k h0 h1 => by rw [hzero k h0 h1, mul_zero]), htk0, htk1]
-      change tentGrid M N m * (1 - lam) + tentGrid M N (m + 1) * lam = t
-      have hlam_mul : lam * ε = t - tentGrid M N m := div_mul_cancel₀ _ hε.ne'
+      change q6 M N m * (1 - lam) + q6 M N (m + 1) * lam = t
+      have hlam_mul : lam * ε = t - q6 M N m := div_mul_cancel₀ _ hε.ne'
       nlinarith
 
 end TentFunctions
@@ -282,7 +282,7 @@ variable {A C : Type} [CStarAlgebra A] [PartialOrder A] [StarOrderedRing A]
   [CStarAlgebra C] [PartialOrder C] [StarOrderedRing C]
 
 /-- Helper collapsing a tridiagonal double sum over `Fin (N + 1) × Fin (N + 1)`. -/
-private lemma sum_tridiag_collapse {E : Type*} [AddCommGroup E] (N : ℕ)
+private lemma q12 {E : Type*} [AddCommGroup E] (N : ℕ)
     (F : Fin (N + 1) → Fin (N + 1) → E)
     (hdiag : ∀ j : Fin (N + 1), F j j = 0)
     (hoff : ∀ j k : Fin (N + 1), 2 ≤ Int.natAbs ((j.1 : ℤ) - (k.1 : ℤ)) → F j k = 0) :
@@ -344,7 +344,7 @@ private lemma sum_tridiag_collapse {E : Type*} [AddCommGroup E] (N : ℕ)
 omit [StarOrderedRing A] [StarOrderedRing C] in
 /-- Mod-4 decoupling bound for adjacent tent-function products under an orthogonality-preserving
 positive linear map. -/
-private lemma norm_sum_adjacent_tent_le (φ : A →ₚ[ℂ] C)
+private lemma q13 (φ : A →ₚ[ℂ] C)
     (h_orth : ∀ u v : A, u * v = 0 → φ u * φ v = 0)
     (K : ℝ≥0) (hK : ∀ u : A, ‖φ u‖ ≤ K * ‖u‖)
     {M : ℝ} (hM : 0 < M) {N : ℕ} (hN : 0 < N)
@@ -353,21 +353,21 @@ private lemma norm_sum_adjacent_tent_le (φ : A →ₚ[ℂ] C)
     (h_inj₁ : Function.Injective idx₁) (h_inj₂ : Function.Injective idx₂)
     (h_sep : ∀ k k' : Fin N, k ≠ k' → k.1 % 4 = k'.1 % 4 →
       2 ≤ Int.natAbs ((idx₁ k : ℤ) - (idx₂ k' : ℤ))) :
-    ‖∑ k : Fin N, φ (a * cfc (tentFun M N (idx₁ k)) x) *
-        φ (cfc (tentFun M N (idx₂ k)) x * b)‖ ≤
+    ‖∑ k : Fin N, φ (a * cfc (q7 M N (idx₁ k)) x) *
+        φ (cfc (q7 M N (idx₂ k)) x * b)‖ ≤
       4 * (K : ℝ) ^ 2 * ‖a‖ * ‖b‖ := by
   classical
-  set p : Fin (N + 1) → A := fun j => cfc (tentFun M N j) x
+  set p : Fin (N + 1) → A := fun j => cfc (q7 M N j) x
   have hp_orth : ∀ j l : Fin (N + 1), 2 ≤ Int.natAbs ((j.1 : ℤ) - (l.1 : ℤ)) →
       φ (a * p j) * φ (p l * b) = 0 := by
     intro j l hjl
     apply h_orth
     have hmul : p j * p l = 0 := by
       dsimp only [p]
-      rw [← cfc_mul (tentFun M N j) (tentFun M N l) x (tentFun_continuous M N j).continuousOn
-        (tentFun_continuous M N l).continuousOn]
-      have h0 : Set.EqOn (fun t => tentFun M N j t * tentFun M N l t) (0 : ℝ → ℝ) (spectrum ℝ x) :=
-        fun t _ => tentFun_mul_eq_zero hM hN hjl t
+      rw [← cfc_mul (q7 M N j) (q7 M N l) x (q8 M N j).continuousOn
+        (q8 M N l).continuousOn]
+      have h0 : Set.EqOn (fun t => q7 M N j t * q7 M N l t) (0 : ℝ → ℝ) (spectrum ℝ x) :=
+        fun t _ => q10 hM hN hjl t
       rw [cfc_congr h0, cfc_zero (R := ℝ) (a := x)]
     calc (a * p j) * (p l * b) = a * (p j * p l) * b := by noncomm_ring
       _ = a * 0 * b := by rw [hmul]
@@ -375,22 +375,22 @@ private lemma norm_sum_adjacent_tent_le (φ : A →ₚ[ℂ] C)
   have hnorm_sub : ∀ (s : Finset (Fin N)) (idx : Fin N → Fin (N + 1)),
       Function.Injective idx → ‖∑ k ∈ s, p (idx k)‖ ≤ 1 := by
     intro s idx hinj
-    have hcfc : (∑ k ∈ s, p (idx k)) = cfc (fun t => ∑ k ∈ s, tentFun M N (idx k) t) x :=
-      (cfc_finset_sum s (fun k => tentFun M N (idx k)) x
-        (fun k _ => tentFun_continuous M N (idx k))).symm
+    have hcfc : (∑ k ∈ s, p (idx k)) = cfc (fun t => ∑ k ∈ s, q7 M N (idx k) t) x :=
+      (q4 s (fun k => q7 M N (idx k)) x
+        (fun k _ => q8 M N (idx k))).symm
     rw [hcfc]
     refine norm_cfc_le zero_le_one fun t ht => ?_
-    have hnonneg : 0 ≤ ∑ k ∈ s, tentFun M N (idx k) t :=
-      Finset.sum_nonneg fun k _ => tentFun_nonneg M N (idx k) t
-    have hle : (∑ k ∈ s, tentFun M N (idx k) t) ≤ 1 := by
-      have h1 : (∑ k ∈ s, tentFun M N (idx k) t) =
-          ∑ j ∈ s.image idx, tentFun M N j t := by
+    have hnonneg : 0 ≤ ∑ k ∈ s, q7 M N (idx k) t :=
+      Finset.sum_nonneg fun k _ => q9 M N (idx k) t
+    have hle : (∑ k ∈ s, q7 M N (idx k) t) ≤ 1 := by
+      have h1 : (∑ k ∈ s, q7 M N (idx k) t) =
+          ∑ j ∈ s.image idx, q7 M N j t := by
         rw [Finset.sum_image (fun k₁ _ k₂ _ h => hinj h)]
       rw [h1]
-      calc ∑ j ∈ s.image idx, tentFun M N j t
-          ≤ ∑ j : Fin (N + 1), tentFun M N j t :=
-            Finset.sum_le_univ_sum_of_nonneg fun j => tentFun_nonneg M N j t
-        _ = 1 := (tentFun_sum_eq_one_and_linear hM hN (hspec t ht)).1
+      calc ∑ j ∈ s.image idx, q7 M N j t
+          ≤ ∑ j : Fin (N + 1), q7 M N j t :=
+            Finset.sum_le_univ_sum_of_nonneg fun j => q9 M N j t
+        _ = 1 := (q11 hM hN (hspec t ht)).1
     rw [Real.norm_eq_abs, abs_of_nonneg hnonneg]
     exact hle
   let gmod : Fin N → Fin 4 := fun k => ⟨k.1 % 4, Nat.mod_lt _ (by norm_num)⟩
@@ -445,7 +445,7 @@ private lemma norm_sum_adjacent_tent_le (φ : A →ₚ[ℂ] C)
 
 /-- Key step of Property (i): for any orthogonality-preserving positive linear map `φ : A →ₚ[ℂ] C`,
 any `a, b : A`, and any self-adjoint `x : A`, `φ (a * x) * φ b = φ a * φ (x * b)`. -/
-private lemma orth_pres_selfAdjoint (φ : A →ₚ[ℂ] C)
+private lemma q14 (φ : A →ₚ[ℂ] C)
     (h_orth : ∀ u v : A, u * v = 0 → φ u * φ v = 0)
     (a b x : A) (hx : IsSelfAdjoint x) :
     φ (a * x) * φ b = φ a * φ (x * b) := by
@@ -463,36 +463,36 @@ private lemma orth_pres_selfAdjoint (φ : A →ₚ[ℂ] C)
     intro N hN
     set ε : ℝ := 2 * M / (N : ℝ)
     have hε : 0 < ε := by positivity
-    set p : Fin (N + 1) → A := fun j => cfc (tentFun M N j) x
+    set p : Fin (N + 1) → A := fun j => cfc (q7 M N j) x
     have hp_one : ∑ j : Fin (N + 1), p j = 1 := by
-      have h1 : (∑ j : Fin (N + 1), p j) = cfc (fun t => ∑ j : Fin (N + 1), tentFun M N j t) x :=
-        (cfc_finset_sum (Finset.univ : Finset (Fin (N + 1))) (fun j : Fin (N + 1) => tentFun M N j) x
-          (fun j _ => tentFun_continuous M N j)).symm
+      have h1 : (∑ j : Fin (N + 1), p j) = cfc (fun t => ∑ j : Fin (N + 1), q7 M N j t) x :=
+        (q4 (Finset.univ : Finset (Fin (N + 1))) (fun j : Fin (N + 1) => q7 M N j) x
+          (fun j _ => q8 M N j)).symm
       rw [h1]
-      have heq : Set.EqOn (fun t => ∑ j : Fin (N + 1), tentFun M N j t) (1 : ℝ → ℝ)
+      have heq : Set.EqOn (fun t => ∑ j : Fin (N + 1), q7 M N j t) (1 : ℝ → ℝ)
           (spectrum ℝ x) :=
-        fun t ht => (tentFun_sum_eq_one_and_linear hM hN (hspec t ht)).1
+        fun t ht => (q11 hM hN (hspec t ht)).1
       rw [cfc_congr heq, cfc_one (R := ℝ) (a := x) (ha := hx)]
-    have hp_x : ∑ j : Fin (N + 1), tentGrid M N j • p j = x := by
-      have h1 : (∑ j : Fin (N + 1), tentGrid M N j • p j) =
-          cfc (fun t => ∑ j : Fin (N + 1), tentGrid M N j * tentFun M N j t) x := by
-        rw [cfc_finset_sum (Finset.univ : Finset (Fin (N + 1)))
-          (fun (j : Fin (N + 1)) t => tentGrid M N j * tentFun M N j t) x
-          (fun j _ => continuous_const.mul (tentFun_continuous M N j))]
+    have hp_x : ∑ j : Fin (N + 1), q6 M N j • p j = x := by
+      have h1 : (∑ j : Fin (N + 1), q6 M N j • p j) =
+          cfc (fun t => ∑ j : Fin (N + 1), q6 M N j * q7 M N j t) x := by
+        rw [q4 (Finset.univ : Finset (Fin (N + 1)))
+          (fun (j : Fin (N + 1)) t => q6 M N j * q7 M N j t) x
+          (fun j _ => continuous_const.mul (q8 M N j))]
         refine Finset.sum_congr rfl fun j _ => ?_
-        exact (cfc_const_mul (tentGrid M N j) (tentFun M N j) x
-          (tentFun_continuous M N j).continuousOn).symm
+        exact (cfc_const_mul (q6 M N j) (q7 M N j) x
+          (q8 M N j).continuousOn).symm
       rw [h1]
-      have heq : Set.EqOn (fun t => ∑ j : Fin (N + 1), tentGrid M N j * tentFun M N j t) id
+      have heq : Set.EqOn (fun t => ∑ j : Fin (N + 1), q6 M N j * q7 M N j t) id
           (spectrum ℝ x) :=
-        fun t ht => (tentFun_sum_eq_one_and_linear hM hN (hspec t ht)).2
+        fun t ht => (q11 hM hN (hspec t ht)).2
       rw [cfc_congr heq, cfc_id ℝ x hx]
     have hmap_rsmul : ∀ (r : ℝ) (u : A), φ (r • u) = r • φ u := fun r u => by
       rw [← Complex.coe_smul, ← Complex.coe_smul, map_smul]
     have hexpand1 : φ (a * x) * φ b =
         ∑ j : Fin (N + 1), ∑ k : Fin (N + 1),
-          tentGrid M N j • (φ (a * p j) * φ (p k * b)) := by
-      have hax : a * x = ∑ j : Fin (N + 1), tentGrid M N j • (a * p j) := by
+          q6 M N j • (φ (a * p j) * φ (p k * b)) := by
+      have hax : a * x = ∑ j : Fin (N + 1), q6 M N j • (a * p j) := by
         conv_lhs => rw [← hp_x]
         rw [Finset.mul_sum]
         refine Finset.sum_congr rfl fun j _ => by rw [mul_smul_comm]
@@ -503,10 +503,10 @@ private lemma orth_pres_selfAdjoint (φ : A →ₚ[ℂ] C)
       rw [hmap_rsmul, smul_mul_assoc]
     have hexpand2 : φ a * φ (x * b) =
         ∑ j : Fin (N + 1), ∑ k : Fin (N + 1),
-          tentGrid M N k • (φ (a * p j) * φ (p k * b)) := by
+          q6 M N k • (φ (a * p j) * φ (p k * b)) := by
       have ha : a = ∑ j : Fin (N + 1), a * p j := by
         conv_lhs => rw [← mul_one a, ← hp_one, Finset.mul_sum]
-      have hxb : x * b = ∑ k : Fin (N + 1), tentGrid M N k • (p k * b) := by
+      have hxb : x * b = ∑ k : Fin (N + 1), q6 M N k • (p k * b) := by
         conv_lhs => rw [← hp_x]
         rw [Finset.sum_mul]
         refine Finset.sum_congr rfl fun k _ => by rw [smul_mul_assoc]
@@ -515,45 +515,45 @@ private lemma orth_pres_selfAdjoint (φ : A →ₚ[ℂ] C)
       rw [hmap_rsmul, mul_smul_comm]
     have hdiff : φ (a * x) * φ b - φ a * φ (x * b) =
         ∑ j : Fin (N + 1), ∑ k : Fin (N + 1),
-          (tentGrid M N j - tentGrid M N k) • (φ (a * p j) * φ (p k * b)) := by
+          (q6 M N j - q6 M N k) • (φ (a * p j) * φ (p k * b)) := by
       rw [hexpand1, hexpand2, ← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun j _ => ?_
       rw [← Finset.sum_sub_distrib]
       refine Finset.sum_congr rfl fun k _ => ?_
       rw [sub_smul]
     have hp_orth : ∀ j k : Fin (N + 1), 2 ≤ Int.natAbs ((j.1 : ℤ) - (k.1 : ℤ)) →
-        (tentGrid M N j - tentGrid M N k) • (φ (a * p j) * φ (p k * b)) = 0 := by
+        (q6 M N j - q6 M N k) • (φ (a * p j) * φ (p k * b)) = 0 := by
       intro j k hjk
       have h0 : φ (a * p j) * φ (p k * b) = 0 := by
         apply h_orth
         have hmul : p j * p k = 0 := by
           dsimp only [p]
-          rw [← cfc_mul (tentFun M N j) (tentFun M N k) x (tentFun_continuous M N j).continuousOn
-            (tentFun_continuous M N k).continuousOn]
-          have hz : Set.EqOn (fun t => tentFun M N j t * tentFun M N k t) (0 : ℝ → ℝ)
-              (spectrum ℝ x) := fun t _ => tentFun_mul_eq_zero hM hN hjk t
+          rw [← cfc_mul (q7 M N j) (q7 M N k) x (q8 M N j).continuousOn
+            (q8 M N k).continuousOn]
+          have hz : Set.EqOn (fun t => q7 M N j t * q7 M N k t) (0 : ℝ → ℝ)
+              (spectrum ℝ x) := fun t _ => q10 hM hN hjk t
           rw [cfc_congr hz, cfc_zero (R := ℝ) (a := x)]
         calc (a * p j) * (p k * b) = a * (p j * p k) * b := by noncomm_ring
           _ = a * 0 * b := by rw [hmul]
           _ = 0 := by simp
       rw [h0, smul_zero]
-    rw [hdiff, sum_tridiag_collapse N _ (fun j => by simp) hp_orth]
-    have hstep_pos : ∀ k : Fin N, tentGrid M N k.succ - tentGrid M N k.castSucc = ε := by
-      intro k; unfold tentGrid; simp only [Fin.val_succ, Fin.val_castSucc]; push_cast; ring
-    have hstep_neg : ∀ k : Fin N, tentGrid M N k.castSucc - tentGrid M N k.succ = -ε := by
-      intro k; unfold tentGrid; simp only [Fin.val_succ, Fin.val_castSucc]; push_cast; ring
-    have hsum1 : (∑ k : Fin N, (tentGrid M N k.succ - tentGrid M N k.castSucc) •
+    rw [hdiff, q12 N _ (fun j => by simp) hp_orth]
+    have hstep_pos : ∀ k : Fin N, q6 M N k.succ - q6 M N k.castSucc = ε := by
+      intro k; unfold q6; simp only [Fin.val_succ, Fin.val_castSucc]; push_cast; ring
+    have hstep_neg : ∀ k : Fin N, q6 M N k.castSucc - q6 M N k.succ = -ε := by
+      intro k; unfold q6; simp only [Fin.val_succ, Fin.val_castSucc]; push_cast; ring
+    have hsum1 : (∑ k : Fin N, (q6 M N k.succ - q6 M N k.castSucc) •
         (φ (a * p k.succ) * φ (p k.castSucc * b))) =
         ε • ∑ k : Fin N, φ (a * p k.succ) * φ (p k.castSucc * b) := by
       simp_rw [hstep_pos, ← Finset.smul_sum]
-    have hsum2 : (∑ k : Fin N, (tentGrid M N k.castSucc - tentGrid M N k.succ) •
+    have hsum2 : (∑ k : Fin N, (q6 M N k.castSucc - q6 M N k.succ) •
         (φ (a * p k.castSucc) * φ (p k.succ * b))) =
         -(ε • ∑ k : Fin N, φ (a * p k.castSucc) * φ (p k.succ * b)) := by
       simp_rw [hstep_neg, neg_smul, Finset.sum_neg_distrib, ← Finset.smul_sum]
     rw [hsum1, hsum2]
     have hB1 : ‖∑ k : Fin N, φ (a * p k.succ) * φ (p k.castSucc * b)‖ ≤
         4 * (K : ℝ) ^ 2 * ‖a‖ * ‖b‖ :=
-      norm_sum_adjacent_tent_le φ h_orth K hK hM hN hspec Fin.succ Fin.castSucc
+      q13 φ h_orth K hK hM hN hspec Fin.succ Fin.castSucc
         (Fin.succ_injective N) (Fin.castSucc_injective N)
         (fun k k' hne hmod => by
           have hne' : k.1 ≠ k'.1 := fun h => hne (Fin.ext h)
@@ -561,7 +561,7 @@ private lemma orth_pres_selfAdjoint (φ : A →ₚ[ℂ] C)
           omega)
     have hB2 : ‖∑ k : Fin N, φ (a * p k.castSucc) * φ (p k.succ * b)‖ ≤
         4 * (K : ℝ) ^ 2 * ‖a‖ * ‖b‖ :=
-      norm_sum_adjacent_tent_le φ h_orth K hK hM hN hspec Fin.castSucc Fin.succ
+      q13 φ h_orth K hK hM hN hspec Fin.castSucc Fin.succ
         (Fin.castSucc_injective N) (Fin.succ_injective N)
         (fun k k' hne hmod => by
           have hne' : k.1 ≠ k'.1 := fun h => hne (Fin.ext h)
@@ -593,20 +593,20 @@ private lemma orth_pres_selfAdjoint (φ : A →ₚ[ℂ] C)
   exact sub_eq_zero.1 (norm_eq_zero.1 hd0)
 
 /-- Property (i) for all elements of a unital C*-algebra. -/
-private lemma orth_pres_assoc (φ : A →ₚ[ℂ] C)
+private lemma q15 (φ : A →ₚ[ℂ] C)
     (h_orth : ∀ u v : A, u * v = 0 → φ u * φ v = 0)
     (a b c : A) :
     φ (a * b) * φ c = φ a * φ (b * c) := by
-  obtain ⟨y, hy_nonneg, _, hy⟩ := CStarAlgebra.exists_sum_four_nonneg b
-  conv_lhs => rw [hy, Finset.mul_sum, map_sum, Finset.sum_mul]
-  conv_rhs => rw [hy, Finset.sum_mul, map_sum, Finset.mul_sum]
+  obtain ⟨y, q82, _, q83⟩ := CStarAlgebra.exists_sum_four_nonneg b
+  conv_lhs => rw [q83, Finset.mul_sum, map_sum, Finset.sum_mul]
+  conv_rhs => rw [q83, Finset.sum_mul, map_sum, Finset.mul_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [mul_smul_comm, smul_mul_assoc, map_smul, map_smul, smul_mul_assoc, mul_smul_comm,
-    orth_pres_selfAdjoint φ h_orth a c (y i) (IsSelfAdjoint.of_nonneg (hy_nonneg i))]
+    q14 φ h_orth a c (y i) (IsSelfAdjoint.of_nonneg (q82 i))]
 
 /-- Core order inequality behind Property (ii) and ideal closure of `ker φ`:
 `star (φ (a * b)) * φ (a * b) ≤ (‖a‖^2 : ℝ) • (star (φ b) * φ b)`. -/
-private lemma star_mul_apply_le_sq_smul (φ : A →ₚ[ℂ] C)
+private lemma q16 (φ : A →ₚ[ℂ] C)
     (h_one : ∀ u v : A, φ u * φ v = φ 1 * φ (u * v)) (a b : A) :
     star (φ (a * b)) * φ (a * b) ≤ (‖a‖ ^ 2 : ℝ) • (star (φ b) * φ b) := by
   have h1 : star a * a ≤ algebraMap ℝ A (‖a‖ ^ 2) := CStarAlgebra.star_mul_le_algebraMap_norm_sq
@@ -624,22 +624,22 @@ private lemma star_mul_apply_le_sq_smul (φ : A →ₚ[ℂ] C)
     rwa [← Complex.coe_smul, map_smul, Complex.coe_smul] at hle
   set r : C := cfc Real.sqrt (φ 1)
   have hr_sa : IsSelfAdjoint r := IsSelfAdjoint.of_nonneg (cfc_nonneg fun _ _ => Real.sqrt_nonneg _)
-  have hr_sq : r * r = φ 1 := cfc_real_sqrt_mul_self (φ.map_nonneg zero_le_one)
+  have hr_sq : r * r = φ 1 := q5 (φ.map_nonneg zero_le_one)
   have hr_comm : ∀ u : A, Commute r (φ u) := fun u =>
-    (one_commute_of_one_mul φ h_one u).cfc_real Real.sqrt
+    (q2 φ h_one u).cfc_real Real.sqrt
   have h5 := hr_sa.conjugate_le_conjugate h4
   have hL : r * φ (star (a * b) * (a * b)) * r = star (φ (a * b)) * φ (a * b) := by
-    rw [mul_assoc, ← (hr_comm _).eq, ← mul_assoc, hr_sq, ← h_one, posMap_map_star]
+    rw [mul_assoc, ← (hr_comm _).eq, ← mul_assoc, hr_sq, ← h_one, q3]
   have hR : r * ((‖a‖ ^ 2 : ℝ) • φ (star b * b)) * r = (‖a‖ ^ 2 : ℝ) • (star (φ b) * φ b) := by
     rw [mul_smul_comm, smul_mul_assoc, mul_assoc, ← (hr_comm _).eq, ← mul_assoc, hr_sq,
-      ← h_one, posMap_map_star]
+      ← h_one, q3]
   rwa [hL, hR] at h5
 
 /-- Property (ii): `‖φ (a * b)‖ ≤ ‖a‖ * ‖φ b‖`. -/
-private lemma norm_apply_mul_le (φ : A →ₚ[ℂ] C)
+private lemma q17 (φ : A →ₚ[ℂ] C)
     (h_one : ∀ u v : A, φ u * φ v = φ 1 * φ (u * v)) (a b : A) :
     ‖φ (a * b)‖ ≤ ‖a‖ * ‖φ b‖ := by
-  have hle := star_mul_apply_le_sq_smul φ h_one a b
+  have hle := q16 φ h_one a b
   have hnorm := CStarAlgebra.norm_le_norm_of_nonneg_of_le (star_mul_self_nonneg (φ (a * b))) hle
   rw [CStarRing.norm_star_mul_self, norm_smul, CStarRing.norm_star_mul_self,
     Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)] at hnorm
@@ -650,7 +650,7 @@ private lemma norm_apply_mul_le (φ : A →ₚ[ℂ] C)
   nlinarith [norm_nonneg (φ (a * b)), mul_nonneg (norm_nonneg a) (norm_nonneg (φ b))]
 
 /-- Kernel of `φ` is a closed two-sided *-ideal of `A`. -/
-private lemma ker_is_closed_ideal (φ : A →ₚ[ℂ] C)
+private lemma q18 (φ : A →ₚ[ℂ] C)
     (h_one : ∀ u v : A, φ u * φ v = φ 1 * φ (u * v)) :
     IsClosed {a : A | φ a = 0} ∧
     (∀ a x : A, φ x = 0 → φ (a * x) = 0) ∧
@@ -660,9 +660,9 @@ private lemma ker_is_closed_ideal (φ : A →ₚ[ℂ] C)
     obtain ⟨K, hK⟩ := PositiveLinearMap.exists_norm_apply_le φ
     exact AddMonoidHomClass.continuous_of_bound φ K hK
   have hstar : ∀ x : A, φ x = 0 → φ (star x) = 0 := fun x hx => by
-    rw [posMap_map_star, hx, star_zero]
+    rw [q3, hx, star_zero]
   have hleft : ∀ a x : A, φ x = 0 → φ (a * x) = 0 := fun a x hx => by
-    have hle := norm_apply_mul_le φ h_one a x
+    have hle := q17 φ h_one a x
     rw [hx, norm_zero, mul_zero] at hle
     exact norm_eq_zero.1 (le_antisymm hle (norm_nonneg _))
   have hright : ∀ a x : A, φ x = 0 → φ (x * a) = 0 := fun a x hx => by
@@ -675,12 +675,12 @@ private lemma ker_is_closed_ideal (φ : A →ₚ[ℂ] C)
 /-- Property (iii): if `A` is simple and unital, then `‖φ a‖ = ‖a‖ * ‖φ 1‖` for all `a : A`
 (direct elementary proof via continuous functional calculus, without the Winter-Zacharias
 structure theorem). -/
-private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
+private lemma q19 (φ : A →ₚ[ℂ] C)
     (h_one : ∀ u v : A, φ u * φ v = φ 1 * φ (u * v))
     (hsimple : OMA.S_mo_91700.IsSimpleCStar A) (a : A) :
     ‖φ a‖ = ‖a‖ * ‖φ 1‖ := by
   have hle : ‖φ a‖ ≤ ‖a‖ * ‖φ 1‖ := by
-    simpa only [mul_one] using norm_apply_mul_le φ h_one a 1
+    simpa only [mul_one] using q17 φ h_one a 1
   by_cases ha : a = 0
   · simp [ha]
   by_cases hh0 : φ 1 = 0
@@ -705,7 +705,7 @@ private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
     rw [← Complex.coe_smul, ← Complex.coe_smul, map_smul]
   have hnorm_sq : ‖φ a‖ ^ 2 = ‖a‖ ^ 2 * ‖h * φ b‖ := by
     have h1 : ‖φ a‖ ^ 2 = ‖h * φ (star a * a)‖ := by
-      rw [sq, ← CStarRing.norm_star_mul_self, ← posMap_map_star, h_one]
+      rw [sq, ← CStarRing.norm_star_mul_self, ← q3, h_one]
     have h2 : (‖a‖ ^ 2 : ℝ) • φ b = φ (star a * a) := by
       dsimp only [b]
       rw [hmap_rsmul, smul_smul, mul_inv_cancel₀ (by positivity), one_smul]
@@ -742,17 +742,17 @@ private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
     dsimp only [c₀]
     nlinarith
   set f_b : ℝ → ℝ := fun t => max 0 (t - (1 - δ))
-  have hf_b_cont : Continuous f_b := by dsimp only [f_b]; fun_prop
+  have q81 : Continuous f_b := by dsimp only [f_b]; fun_prop
   set y : A := cfc f_b b
-  have hy_nonneg : 0 ≤ y := cfc_nonneg fun _ _ => le_max_left _ _
-  have hy_sa : IsSelfAdjoint y := IsSelfAdjoint.of_nonneg hy_nonneg
+  have q82 : 0 ≤ y := cfc_nonneg fun _ _ => le_max_left _ _
+  have hy_sa : IsSelfAdjoint y := IsSelfAdjoint.of_nonneg q82
   have hy_ne : y ≠ 0 := by
     intro hy0
     have hmem : (1 : ℝ) ∈ spectrum ℝ b := by
       rw [← hb_norm]
       exact CStarAlgebra.norm_mem_spectrum_of_nonneg hb_nonneg
     have hle_y : ‖f_b 1‖ ≤ ‖y‖ :=
-      norm_apply_le_norm_cfc f_b b hmem hf_b_cont.continuousOn hb_sa
+      norm_apply_le_norm_cfc f_b b hmem q81.continuousOn hb_sa
     rw [hy0, norm_zero] at hle_y
     have hf1 : f_b 1 = δ := by
       dsimp only [f_b]
@@ -768,19 +768,19 @@ private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
         dsimp only [y]
         have h_yb : cfc f_b b * b = cfc (fun t => f_b t * t) b := by
           conv_lhs => arg 2; rw [hbid]
-          exact (cfc_mul f_b id b hf_b_cont.continuousOn continuous_id.continuousOn).symm
+          exact (cfc_mul f_b id b q81.continuousOn continuous_id.continuousOn).symm
         rw [h_yb]
         exact (cfc_mul (fun t => f_b t * t) f_b b
-          (hf_b_cont.mul continuous_id).continuousOn hf_b_cont.continuousOn).symm
+          (q81.mul continuous_id).continuousOn q81.continuousOn).symm
       have h2 : (1 - δ) • (y * y) = cfc (fun t => (1 - δ) * (f_b t * f_b t)) b := by
         dsimp only [y]
-        rw [← cfc_mul f_b f_b b hf_b_cont.continuousOn hf_b_cont.continuousOn]
+        rw [← cfc_mul f_b f_b b q81.continuousOn q81.continuousOn]
         exact (cfc_const_mul (1 - δ) (fun t => f_b t * f_b t) b
-          (hf_b_cont.mul hf_b_cont).continuousOn).symm
+          (q81.mul q81).continuousOn).symm
       rw [h1, h2, ← cfc_sub (f := fun t => f_b t * t * f_b t)
         (g := fun t => (1 - δ) * (f_b t * f_b t)) (a := b)
-        ((hf_b_cont.mul continuous_id).mul hf_b_cont).continuousOn
-        (continuous_const.mul (hf_b_cont.mul hf_b_cont)).continuousOn]
+        ((q81.mul continuous_id).mul q81).continuousOn
+        (continuous_const.mul (q81.mul q81)).continuousOn]
       refine cfc_congr fun t _ => by ring
     rw [← sub_nonneg, hsub]
     refine cfc_nonneg fun t _ => ?_
@@ -791,7 +791,7 @@ private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
       have hfpos : 0 ≤ f_b t := le_max_left _ _
       positivity
   set f_h : ℝ → ℝ := fun t => max 0 (t - (M - η))
-  have hf_h_cont : Continuous f_h := by dsimp only [f_h]; fun_prop
+  have q80 : Continuous f_h := by dsimp only [f_h]; fun_prop
   set z : C := cfc f_h h
   have hz_nonneg : 0 ≤ z := cfc_nonneg fun _ _ => le_max_left _ _
   have hz_sa : IsSelfAdjoint z := IsSelfAdjoint.of_nonneg hz_nonneg
@@ -801,12 +801,12 @@ private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
       dsimp only [z]
       have hhid : h = cfc id h := (cfc_id ℝ h hh_sa).symm
       conv_lhs => arg 2; rw [hhid]
-      exact (cfc_mul f_h id h hf_h_cont.continuousOn continuous_id.continuousOn).symm
+      exact (cfc_mul f_h id h q80.continuousOn continuous_id.continuousOn).symm
     have hmem : M ∈ spectrum ℝ h := CStarAlgebra.norm_mem_spectrum_of_nonneg hh_nonneg
     have hle_zh : ‖f_h M * M‖ ≤ ‖z * h‖ := by
       rw [hzh_cfc]
       exact norm_apply_le_norm_cfc (fun t => f_h t * t) h hmem
-        (hf_h_cont.mul continuous_id).continuousOn hh_sa
+        (q80.mul continuous_id).continuousOn hh_sa
     rw [hzh0, norm_zero] at hle_zh
     have hfM : f_h M = η := by
       dsimp only [f_h]
@@ -814,8 +814,8 @@ private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
       exact max_eq_right hη_pos.le
     rw [hfM, Real.norm_eq_abs, abs_of_pos (mul_pos hη_pos hM)] at hle_zh
     linarith [mul_pos hη_pos hM]
-  have hφy_sa : IsSelfAdjoint (φ y) := IsSelfAdjoint.of_nonneg (φ.map_nonneg hy_nonneg)
-  have hh_comm : ∀ u : A, Commute h (φ u) := one_commute_of_one_mul φ h_one
+  have hφy_sa : IsSelfAdjoint (φ y) := IsSelfAdjoint.of_nonneg (φ.map_nonneg q82)
+  have hh_comm : ∀ u : A, Commute h (φ u) := q2 φ h_one
   have hz_comm : ∀ u : A, Commute z (φ u) := fun u => (hh_comm u).cfc_real f_h
   have hφy_ineq : (1 - δ) • (h * h * (φ y * φ y)) ≤ ‖h * φ b‖ • (φ y * φ y) := by
     have h1 : (1 - δ) • φ (y * y) ≤ φ (y * b * y) := by
@@ -827,7 +827,7 @@ private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
       calc r * r = h * (cfc Real.sqrt h * h) * cfc Real.sqrt h := by dsimp only [r]; noncomm_ring
         _ = h * (h * cfc Real.sqrt h) * cfc Real.sqrt h := by rw [hc.eq]
         _ = h * h * (cfc Real.sqrt h * cfc Real.sqrt h) := by noncomm_ring
-        _ = h * h * h := by rw [cfc_real_sqrt_mul_self hh_nonneg]
+        _ = h * h * h := by rw [q5 hh_nonneg]
     have hr_sa : IsSelfAdjoint r := by
       have hsqrt_sa : IsSelfAdjoint (cfc Real.sqrt h) :=
         IsSelfAdjoint.of_nonneg (cfc_nonneg fun _ _ => Real.sqrt_nonneg _)
@@ -884,21 +884,21 @@ private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
         rw [hhh]
         have hm1 : cfc f_h h * cfc (fun t => (1 - δ) * (t * t) - ‖h * φ b‖) h =
             cfc (fun t => f_h t * ((1 - δ) * (t * t) - ‖h * φ b‖)) h :=
-          (cfc_mul f_h (fun t => (1 - δ) * (t * t) - ‖h * φ b‖) h hf_h_cont.continuousOn
+          (cfc_mul f_h (fun t => (1 - δ) * (t * t) - ‖h * φ b‖) h q80.continuousOn
             ((continuous_const.mul (continuous_id.mul continuous_id)).sub continuous_const).continuousOn).symm
         rw [hm1]
         exact (cfc_mul (fun t => f_h t * ((1 - δ) * (t * t) - ‖h * φ b‖)) f_h h
-          (hf_h_cont.mul ((continuous_const.mul (continuous_id.mul continuous_id)).sub continuous_const)).continuousOn
-          hf_h_cont.continuousOn).symm
+          (q80.mul ((continuous_const.mul (continuous_id.mul continuous_id)).sub continuous_const)).continuousOn
+          q80.continuousOn).symm
       have h2 : c₀ • (z * z) = cfc (fun t => c₀ * (f_h t * f_h t)) h := by
         dsimp only [z]
-        rw [← cfc_mul f_h f_h h hf_h_cont.continuousOn hf_h_cont.continuousOn]
+        rw [← cfc_mul f_h f_h h q80.continuousOn q80.continuousOn]
         exact (cfc_const_mul c₀ (fun t => f_h t * f_h t) h
-          (hf_h_cont.mul hf_h_cont).continuousOn).symm
+          (q80.mul q80).continuousOn).symm
       rw [h1, h2, ← cfc_sub (f := fun t => f_h t * ((1 - δ) * (t * t) - ‖h * φ b‖) * f_h t)
         (g := fun t => c₀ * (f_h t * f_h t)) (a := h)
-        ((hf_h_cont.mul ((continuous_const.mul (continuous_id.mul continuous_id)).sub continuous_const)).mul hf_h_cont).continuousOn
-        (continuous_const.mul (hf_h_cont.mul hf_h_cont)).continuousOn]
+        ((q80.mul ((continuous_const.mul (continuous_id.mul continuous_id)).sub continuous_const)).mul q80).continuousOn
+        (continuous_const.mul (q80.mul q80)).continuousOn]
       refine cfc_congr fun t _ => by ring
     rw [← sub_nonneg, hsub]
     refine cfc_nonneg fun t _ => ?_
@@ -967,16 +967,16 @@ private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
     intro x hx
     change z * φ (star x) = 0
     have h1 : z * φ (star x) = star (z * φ x) := by
-      rw [star_mul, hz_sa.star_eq, ← posMap_map_star, ← (hz_comm (star x)).eq]
+      rw [star_mul, hz_sa.star_eq, ← q3, ← (hz_comm (star x)).eq]
     rw [h1, hx, star_zero]
   have hS_left : ∀ (u x : A), x ∈ S → u * x ∈ S := by
     intro u x hx
     change z * φ (u * x) = 0
-    have hle' := hz_sa.conjugate_le_conjugate (star_mul_apply_le_sq_smul φ h_one u x)
+    have hle' := hz_sa.conjugate_le_conjugate (q16 φ h_one u x)
     have hL : z * (star (φ (u * x)) * φ (u * x)) * z =
         star (z * φ (u * x)) * (z * φ (u * x)) := by
       have hcu : φ (star (u * x)) * z = z * φ (star (u * x)) := (hz_comm (star (u * x))).eq.symm
-      rw [star_mul, hz_sa.star_eq, ← posMap_map_star]
+      rw [star_mul, hz_sa.star_eq, ← q3]
       calc z * (φ (star (u * x)) * φ (u * x)) * z
           = (z * φ (star (u * x))) * (φ (u * x) * z) := by simp only [mul_assoc]
         _ = (φ (star (u * x)) * z) * (z * φ (u * x)) := by rw [← hcu, (hz_comm (u * x)).eq]
@@ -985,7 +985,7 @@ private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
       rw [mul_smul_comm, smul_mul_assoc]
       congr 1
       have hcx : φ (star x) * z = z * φ (star x) := (hz_comm (star x)).eq.symm
-      rw [star_mul, hz_sa.star_eq, ← posMap_map_star]
+      rw [star_mul, hz_sa.star_eq, ← q3]
       calc z * (φ (star x) * φ x) * z
           = (z * φ (star x)) * (φ x * z) := by simp only [mul_assoc]
         _ = (φ (star x) * z) * (z * φ x) := by rw [← hcx, (hz_comm x).eq]
@@ -1003,7 +1003,7 @@ private lemma norm_apply_eq_of_simple (φ : A →ₚ[ℂ] C)
     simpa [star_star] using hS_star _ h1
   have htrich := hsimple S hS_closed
     (by simp [S])
-    (fun x hx y hy => by change z * φ (x + y) = 0; rw [map_add, mul_add, hx, hy, add_zero])
+    (fun x hx y q83 => by change z * φ (x + y) = 0; rw [map_add, mul_add, hx, q83, add_zero])
     (fun c x hx => by change z * φ (c • x) = 0; rw [map_smul, mul_smul_comm, hx, smul_zero])
     hS_left hS_right hS_star
   rcases htrich with hzero | hall
@@ -1015,7 +1015,7 @@ end GeneralUnitalCStar
 section MatrixSimplicity
 
 /-- Every full matrix C*-algebra `M_n(ℂ) = CStarMatrix (Fin n) (Fin n) ℂ` is simple. -/
-private lemma cstarMatrix_isSimple (n : ℕ) :
+private lemma q20 (n : ℕ) :
     OMA.S_mo_91700.IsSimpleCStar (CStarMatrix (Fin n) (Fin n) ℂ) := by
   intro S _ hzero hadd hsmul hleft hright _
   by_cases htriv : ∀ x ∈ S, x = 0
@@ -1103,7 +1103,7 @@ section SharpnessCounterexample
 
 /-- On the non-simple unital C*-algebra `ℂ²`, the diagonal scaling `φ (z₀, z₁) = (z₀, 2 z₁)` is a
 positive orthogonality-preserving map violating `‖φ a‖ = ‖a‖ * ‖φ 1‖`. -/
-private lemma counterexample_nonSimple :
+private lemma q21 :
     ∃ (φ : (Fin 2 → ℂ) →ₚ[ℂ] (Fin 2 → ℂ)) (a : Fin 2 → ℂ),
       (∀ x y : Fin 2 → ℂ, x * y = 0 → φ x * φ y = 0) ∧
       ‖φ a‖ < ‖a‖ * ‖φ 1‖ := by
@@ -1160,13 +1160,13 @@ end SharpnessCounterexample
 end OMA.P_mo_91700
 
 theorem OMA.solution : type_of% @OMA.S_mo_91700.main := by
-  refine ⟨?_, OMA.P_mo_91700.cstarMatrix_isSimple, OMA.P_mo_91700.counterexample_nonSimple⟩
+  refine ⟨?_, OMA.P_mo_91700.q20, OMA.P_mo_91700.q21⟩
   intro A C _ _ _ _ _ _ φ
-  refine ⟨OMA.P_mo_91700.assoc_iff_one_mul φ, ?_⟩
+  refine ⟨OMA.P_mo_91700.q1 φ, ?_⟩
   intro h_orth
-  have h_assoc := OMA.P_mo_91700.orth_pres_assoc φ h_orth
-  have h_one := (OMA.P_mo_91700.assoc_iff_one_mul φ).1 h_assoc
+  have h_assoc := OMA.P_mo_91700.q15 φ h_orth
+  have h_one := (OMA.P_mo_91700.q1 φ).1 h_assoc
   exact ⟨h_assoc,
-    OMA.P_mo_91700.norm_apply_mul_le φ h_one,
-    OMA.P_mo_91700.ker_is_closed_ideal φ h_one,
-    OMA.P_mo_91700.norm_apply_eq_of_simple φ h_one⟩
+    OMA.P_mo_91700.q17 φ h_one,
+    OMA.P_mo_91700.q18 φ h_one,
+    OMA.P_mo_91700.q19 φ h_one⟩
