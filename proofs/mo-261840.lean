@@ -18,11 +18,11 @@ open scoped Pointwise Polynomial
 
 namespace OMA.S_mo_261840
 
-private def MaximalSequences (R : Type*) [CommRing R] (n : ℕ) : Prop :=
+def q1 (R : Type*) [CommRing R] (n : ℕ) : Prop :=
   ∀ (m : Ideal R) [m.IsMaximal], ∃ s : List R,
     s.length = n ∧ Ideal.ofList s = m ∧ IsWeaklyRegular R s
 
-private theorem intMaximalSequences : MaximalSequences ℤ 1 := by
+theorem qs : q1 ℤ 1 := by
   intro m hm
   let x := Submodule.IsPrincipal.generator m
   have hsp : Ideal.span {x} = m := Ideal.span_singleton_generator m
@@ -34,8 +34,8 @@ private theorem intMaximalSequences : MaximalSequences ℤ 1 := by
   exact (isWeaklyRegular_singleton_iff ℤ x).mpr
     (isSMulRegular_iff_right_eq_zero_of_smul.mpr (fun y hy ↦ (mul_eq_zero.mp hy).resolve_left hx))
 
-private theorem maximalSequencesEquiv {R S : Type*} [CommRing R] [CommRing S]
-    (e : R ≃+* S) {n : ℕ} (h : MaximalSequences R n) : MaximalSequences S n := by
+theorem qc {R S : Type*} [CommRing R] [CommRing S]
+    (e : R ≃+* S) {n : ℕ} (h : q1 R n) : q1 S n := by
   intro m hm
   let : (m.comap e.toRingHom).IsMaximal :=
     Ideal.comap_isMaximal_of_surjective _ e.surjective
@@ -47,8 +47,8 @@ private theorem maximalSequencesEquiv {R S : Type*} [CommRing R] [CommRing S]
       (List.forall₂_map_right_iff.mpr
         (List.forall₂_same.mpr (fun x _ y ↦ map_mul e x y)))).mp hreg
 
-private theorem maximalSequencesPolynomial {R : Type*} [CommRing R] [IsJacobsonRing R]
-    {n : ℕ} (h : MaximalSequences R n) : MaximalSequences R[X] (n + 1) := by
+theorem qi {R : Type*} [CommRing R] [IsJacobsonRing R]
+    {n : ℕ} (h : q1 R n) : q1 R[X] (n + 1) := by
   intro m hm
   let q := m.comap (Polynomial.C : R →+* R[X])
   let : q.IsMaximal := Polynomial.isMaximal_comap_C_of_isJacobsonRing m
@@ -79,7 +79,7 @@ private theorem maximalSequencesPolynomial {R : Type*} [CommRing R] [IsJacobsonR
   · change e (Ideal.Quotient.mk _ f * x) = _ * e x
     rw [map_mul, Ideal.polynomialQuotientEquivQuotientPolynomial_symm_mk]
 
-private theorem intJacobson : IsJacobsonRing ℤ := by
+theorem qC : IsJacobsonRing ℤ := by
   refine isJacobsonRing_iff_prime_eq.mpr fun p hp ↦ ?_
   by_cases h : p = ⊥
   · subst p
@@ -99,24 +99,24 @@ private theorem intJacobson : IsJacobsonRing ℤ := by
   · have : p.IsMaximal := IsPrime.to_maximal_ideal h
     exact Ideal.jacobson_eq_self_of_isMaximal
 
-private theorem mvPolynomialMaximalSequences (n : ℕ) :
-    MaximalSequences (MvPolynomial (Fin n) ℤ) (n + 1) := by
-  have : IsJacobsonRing ℤ := intJacobson
+theorem q5 (n : ℕ) :
+    q1 (MvPolynomial (Fin n) ℤ) (n + 1) := by
+  have : IsJacobsonRing ℤ := qC
   induction n with
   | zero =>
-    exact maximalSequencesEquiv (MvPolynomial.isEmptyRingEquiv ℤ (Fin 0)).symm
-      intMaximalSequences
+    exact qc (MvPolynomial.isEmptyRingEquiv ℤ (Fin 0)).symm
+      qs
   | succ n ih =>
-    exact maximalSequencesEquiv (MvPolynomial.finSuccEquiv ℤ n).toRingEquiv.symm
-      (maximalSequencesPolynomial ih)
+    exact qc (MvPolynomial.finSuccEquiv ℤ n).toRingEquiv.symm
+      (qi ih)
 
-private theorem ringDimMvPolynomial (n : ℕ) :
+theorem qt (n : ℕ) :
     ringKrullDim (MvPolynomial (Fin n) ℤ) = (n : WithBot ℕ∞) + 1 := by
   rw [MvPolynomial.ringKrullDim_of_isNoetherianRing,
     IsPrincipalIdealRing.ringKrullDim_eq_one ℤ Int.not_isField, Nat.card_eq_fintype_card,
     Fintype.card_fin, add_comm]
 
-private theorem dimLeOfIntegral (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
+theorem qy (R S : Type*) [CommRing R] [CommRing S] [Algebra R S]
     [Algebra.IsIntegral R S] : ringKrullDim S ≤ ringKrullDim R := by
   apply Order.krullDim_le_of_strictMono (PrimeSpectrum.comap (algebraMap R S))
   intro p q hpq
@@ -125,7 +125,7 @@ private theorem dimLeOfIntegral (R S : Type*) [CommRing R] [CommRing S] [Algebra
   exact Ideal.comap_lt_comap_of_integral_mem_sdiff hsub ⟨hxq, hxp⟩
     (Algebra.IsIntegral.isIntegral x)
 
-private theorem aevalInjective {A : Type*} [CommRing A] {n : ℕ} (θ : Fin n → A)
+theorem qA {A : Type*} [CommRing A] {n : ℕ} (θ : Fin n → A)
     (hd : ringKrullDim A = (n : WithBot ℕ∞) + 1)
     (hfin : Module.Finite (Algebra.adjoin ℤ (Set.range θ)) A) :
     Function.Injective (MvPolynomial.aeval (R := ℤ) θ) := by
@@ -143,12 +143,12 @@ private theorem aevalInjective {A : Type*} [CommRing A] {n : ℕ} (θ : Fin n �
     exact hx
   have := ringKrullDim_succ_le_of_surjective f.rangeRestrict.toRingHom
     f.rangeRestrict_surjective (mem_nonZeroDivisors_of_ne_zero hx0) hxker
-  have hle := (add_le_add_left (dimLeOfIntegral B A) (1 : WithBot ℕ∞)).trans this
-  rw [ringDimMvPolynomial, hd] at hle
+  have hle := (add_le_add_left (qy B A) (1 : WithBot ℕ∞)).trans this
+  rw [qt, hd] at hle
   have hfalse : n + 2 ≤ n + 1 := by exact_mod_cast hle
   omega
 
-private theorem freeImpliesCM {A : Type*} [CommRing A] [IsNoetherianRing A] {n : ℕ}
+theorem qB {A : Type*} [CommRing A] [IsNoetherianRing A] {n : ℕ}
     (hd : ringKrullDim A = (n : WithBot ℕ∞) + 1)
     [Algebra (MvPolynomial (Fin n) ℤ) A] [Module.Free (MvPolynomial (Fin n) ℤ) A]
     [Module.Finite (MvPolynomial (Fin n) ℤ) A] :
@@ -158,7 +158,7 @@ private theorem freeImpliesCM {A : Type*} [CommRing A] [IsNoetherianRing A] {n :
   intro m hm
   let p := m.comap (algebraMap B A)
   have : p.IsMaximal := Ideal.isMaximal_comap_of_isIntegral_of_isMaximal m
-  obtain ⟨s, hlen, hs, hreg⟩ := mvPolynomialMaximalSequences n p
+  obtain ⟨s, hlen, hs, hreg⟩ := q5 n p
   let t := s.map (algebraMap B A)
   have hmemb : ∀ x ∈ t, x ∈ m := by
     intro x hx
@@ -199,7 +199,7 @@ open scoped Pointwise
 
 namespace OMA.S_mo_261840
 
-private theorem associatedPrimeStep {R M : Type*} [CommRing R] [IsNoetherianRing R]
+theorem qu {R M : Type*} [CommRing R] [IsNoetherianRing R]
     [IsLocalRing R] [AddCommGroup M] [Module R M] [Module.Finite R M]
     {x : R} (hxm : x ∈ maximalIdeal R) (hx : IsSMulRegular M x)
     {p : Ideal R} (hp : IsAssociatedPrime p M) :
@@ -256,7 +256,7 @@ private theorem associatedPrimeStep {R M : Type*} [CommRing R] [IsNoetherianRing
   exact (Submodule.Quotient.mk_eq_zero _).mpr
     (Submodule.smul_mem_pointwise_smul z _ _ Submodule.mem_top)
 
-private theorem lengthLeCoheightAssociated {R M : Type*} [CommRing R] [IsNoetherianRing R]
+theorem qj {R M : Type*} [CommRing R] [IsNoetherianRing R]
     [IsLocalRing R] [AddCommGroup M] [Module R M] [Module.Finite R M]
     (s : List R) (hsm : ∀ x ∈ s, x ∈ maximalIdeal R) (hr : IsWeaklyRegular M s)
     {p : Ideal R} (hp : IsAssociatedPrime p M) :
@@ -265,13 +265,13 @@ private theorem lengthLeCoheightAssociated {R M : Type*} [CommRing R] [IsNoether
   | nil => simp
   | cons x s ih =>
     rw [isWeaklyRegular_cons_iff] at hr
-    obtain ⟨q, hq, hpq⟩ := associatedPrimeStep (hsm x (by simp)) hr.1 hp
+    obtain ⟨q, hq, hpq⟩ := qu (hsm x (by simp)) hr.1 hp
     have hb := ih (fun r hr ↦ hsm r (by simp [hr])) hr.2 hq
     have hbound := (add_le_add_left hb (1 : ℕ∞)).trans
       (Order.coheight_add_one_le (show (⟨p, hp.isPrime⟩ : PrimeSpectrum R) < ⟨q, hq.isPrime⟩ from hpq))
     simpa using hbound
 
-private theorem supportDimLeLength {R M : Type*} [CommRing R] [IsNoetherianRing R]
+theorem qw {R M : Type*} [CommRing R] [IsNoetherianRing R]
     [IsLocalRing R] [AddCommGroup M] [Module R M] [Module.Finite R M]
     (s : List R) (hsm : ∀ x ∈ s, x ∈ maximalIdeal R)
     (huniq : ∀ q ∈ Module.support R M, Ideal.ofList s ≤ q.asIdeal →
@@ -293,7 +293,7 @@ private theorem supportDimLeLength {R M : Type*} [CommRing R] [IsNoetherianRing 
     have hx := Module.supportDim_le_supportDim_quotSMulTop_succ (M := M) (hsm x (by simp))
     simpa [Nat.cast_succ] using hx.trans (add_le_add_left h (1 : WithBot ℕ∞))
 
-private theorem coheightLeSupportDimQuot {R : Type*} [CommRing R] (p : PrimeSpectrum R) :
+theorem qm {R : Type*} [CommRing R] (p : PrimeSpectrum R) :
     (Order.coheight p : WithBot ℕ∞) ≤ Module.supportDim R (R ⧸ p.asIdeal) := by
   have hs (q : PrimeSpectrum R) (hq : p ≤ q) : q ∈ Module.support R (R ⧸ p.asIdeal) :=
     Module.mem_support_iff_of_finite.mpr (by simpa [Ideal.annihilator_quotient] using hq)
@@ -312,7 +312,7 @@ private theorem coheightLeSupportDimQuot {R : Type*} [CommRing R] (p : PrimeSpec
 
 open CategoryTheory in
 set_option maxHeartbeats 2000000 in
-private theorem parametersWeaklyRegular {R : Type u} [CommRing R] [IsNoetherianRing R]
+theorem qn {R : Type u} [CommRing R] [IsNoetherianRing R]
     [IsLocalRing R] {M : Type u} [AddCommGroup M] [Module R M] [Module.Finite R M]
     (s : List R) (hsm : ∀ x ∈ s, x ∈ maximalIdeal R)
     (huniq : ∀ q ∈ Module.support R M, Ideal.ofList s ≤ q.asIdeal →
@@ -333,14 +333,14 @@ private theorem parametersWeaklyRegular {R : Type u} [CommRing R] [IsNoetherianR
       obtain ⟨p, hp, hxp⟩ := Set.mem_iUnion₂.mp hxmem
       let P : PrimeSpectrum R := ⟨p, hp.isPrime⟩
       have hdim : Module.supportDim R (R ⧸ p) ≤ (s.length : WithBot ℕ∞) := by
-        apply supportDimLeLength s (fun r hr ↦ hsm r (by simp [hr]))
+        apply qw s (fun r hr ↦ hsm r (by simp [hr]))
         intro q hq hs
         have hpq : p ≤ q.asIdeal := by
           simpa [Ideal.annihilator_quotient] using Module.mem_support_iff_of_finite.mp hq
         apply huniq q (Module.mem_support_iff_of_finite.mpr (by simpa [Submodule.annihilator_top] using hp.annihilator_le.trans hpq))
         simpa using ⟨hpq hxp, hs⟩
-      have hle := (WithBot.coe_le_coe.mpr (lengthLeCoheightAssociated t htm ht.1 hp)).trans
-        ((coheightLeSupportDimQuot P).trans hdim)
+      have hle := (WithBot.coe_le_coe.mpr (qj t htm ht.1 hp)).trans
+        ((qm P).trans hdim)
       have hn : t.length ≤ s.length := by exact_mod_cast hle
       simp at hlen
       omega
@@ -390,7 +390,7 @@ open scoped Pointwise DirectSum
 
 namespace OMA.S_mo_261840
 
-private theorem polynomial_sub_C_mem {ι : Type*} (f : MvPolynomial ι ℤ) :
+theorem q6 {ι : Type*} (f : MvPolynomial ι ℤ) :
     f - MvPolynomial.C (MvPolynomial.constantCoeff f) ∈
       Ideal.span (Set.range (MvPolynomial.X : ι → MvPolynomial ι ℤ)) := by
   induction f using MvPolynomial.induction_on with
@@ -402,62 +402,62 @@ private theorem polynomial_sub_C_mem {ι : Type*} (f : MvPolynomial ι ℤ) :
       (Ideal.span (Set.range (MvPolynomial.X : ι → MvPolynomial ι ℤ))) f
       (Ideal.subset_span (Set.mem_range_self i)))
 
-private theorem variableIdeal_eq_ker {ι : Type*} :
+theorem qe {ι : Type*} :
     Ideal.span (Set.range (MvPolynomial.X : ι → MvPolynomial ι ℤ)) =
       RingHom.ker MvPolynomial.constantCoeff := by
   apply le_antisymm
   · exact Ideal.span_le.mpr (by rintro _ ⟨i, rfl⟩; simp)
   · intro f hf
-    simpa [RingHom.mem_ker.mp hf] using polynomial_sub_C_mem f
+    simpa [RingHom.mem_ker.mp hf] using q6 f
 
 section Forward
 
 variable {A : Type*} [CommRing A] {n : ℕ} (θ : Fin n → A)
 variable (G : ℕ → Submodule ℤ A) [GradedAlgebra G]
 
-private noncomputable def integerRangeEquiv {A : Type*} [CommRing A]
+noncomputable def qa {A : Type*} [CommRing A]
     (hinj : Function.Injective (algebraMap ℤ A)) : ℤ ≃+* (algebraMap ℤ A).range :=
   RingEquiv.ofBijective (algebraMap ℤ A).rangeRestrict
     ⟨fun _ _ h ↦ hinj (congrArg Subtype.val h), (algebraMap ℤ A).rangeRestrict_surjective⟩
 
-private def gradeZeroProj
+def qv
     (hzero : Set.range (algebraMap ℤ A) = (G 0 : Set A)) : A →+* (algebraMap ℤ A).range :=
   (GradedRing.projZeroRingHom G).codRestrict _ (fun x ↦ by
     change (DirectSum.decompose G x 0 : A) ∈ Set.range (algebraMap ℤ A)
     rw [hzero]
     exact (DirectSum.decompose G x 0).prop)
 
-private noncomputable def augmentation
+noncomputable def q0
     (hinj : Function.Injective (algebraMap ℤ A))
     (hzero : Set.range (algebraMap ℤ A) = (G 0 : Set A)) : A →+* ℤ :=
-  (integerRangeEquiv hinj).symm.toRingHom.comp (gradeZeroProj G hzero)
+  (qa hinj).symm.toRingHom.comp (qv G hzero)
 
-private theorem algebraMap_augmentation (x : A)
+theorem q3 (x : A)
     (hinj : Function.Injective (algebraMap ℤ A))
     (hzero : Set.range (algebraMap ℤ A) = (G 0 : Set A)) :
-    algebraMap ℤ A (augmentation G hinj hzero x) = DirectSum.decompose G x 0 := by
-  change (((integerRangeEquiv hinj) ((integerRangeEquiv hinj).symm (gradeZeroProj G hzero x))) : A)
+    algebraMap ℤ A (q0 G hinj hzero x) = DirectSum.decompose G x 0 := by
+  change (((qa hinj) ((qa hinj).symm (qv G hzero x))) : A)
     = (DirectSum.decompose G x 0 : A)
   rw [RingEquiv.apply_symm_apply]
   rfl
 
-private theorem augmentation_smul {x : A} {d : ℕ} (hx : x ∈ G d) (s : A)
+theorem qx {x : A} {d : ℕ} (hx : x ∈ G d) (s : A)
     (hinj : Function.Injective (algebraMap ℤ A))
     (hzero : Set.range (algebraMap ℤ A) = (G 0 : Set A)) :
-    (DirectSum.decompose G (s * x) d : A) = augmentation G hinj hzero s • x := by
+    (DirectSum.decompose G (s * x) d : A) = q0 G hinj hzero s • x := by
   have h := DirectSum.coe_decompose_mul_add_of_right_mem G (i := 0) hx (a := s)
   rw [zero_add] at h
-  rw [h, Algebra.smul_def, algebraMap_augmentation]
+  rw [h, Algebra.smul_def, q3]
 
-private theorem augmentation_homogeneous {x : A} {d : ℕ} (hd : 0 < d) (hx : x ∈ G d)
+theorem q2 {x : A} {d : ℕ} (hd : 0 < d) (hx : x ∈ G d)
     (hinj : Function.Injective (algebraMap ℤ A))
     (hzero : Set.range (algebraMap ℤ A) = (G 0 : Set A)) :
-    augmentation G hinj hzero x = 0 := by
+    q0 G hinj hzero x = 0 := by
   apply hinj
-  rw [algebraMap_augmentation, map_zero]
+  rw [q3, map_zero]
   exact DirectSum.decompose_of_mem_ne G hx (Nat.ne_of_gt hd)
 
-private theorem quotient_has_finite_span
+theorem q7
     [Algebra (MvPolynomial (Fin n) ℤ) A]
     (halg : algebraMap (MvPolynomial (Fin n) ℤ) A = (MvPolynomial.aeval θ).toRingHom)
     [Module.Finite (MvPolynomial (Fin n) ℤ) A] :
@@ -480,7 +480,7 @@ private theorem quotient_has_finite_span
   | smul f x _ ih =>
     obtain ⟨y, hy, hy'⟩ := ih
     refine ⟨MvPolynomial.constantCoeff f • y, Submodule.smul_mem _ _ hy, ?_⟩
-    have h := Ideal.mem_map_of_mem (MvPolynomial.aeval θ).toRingHom (polynomial_sub_C_mem f)
+    have h := Ideal.mem_map_of_mem (MvPolynomial.aeval θ).toRingHom (q6 f)
     rw [Ideal.map_span, ← Set.range_comp] at h
     have hfun : (MvPolynomial.aeval (R := ℤ) θ).toRingHom ∘ MvPolynomial.X = θ := by ext i; simp
     rw [hfun] at h
@@ -493,7 +493,7 @@ private theorem quotient_has_finite_span
             (algebraMap ℤ A) (MvPolynomial.constantCoeff f)) * y by ring]
     exact Ideal.add_mem _ (Ideal.mul_mem_left _ _ hy') (Ideal.mul_mem_right _ _ h)
 
-private theorem positive_mem_radical
+theorem qp
     (hθ : ∀ i, ∃ d : ℕ, 0 < d ∧ θ i ∈ G d)
     (hspan : ∃ s : Finset A, ∀ a : A, ∃ b ∈ Submodule.span ℤ (s : Set A),
       a - b ∈ Ideal.span (Set.range θ))
@@ -530,11 +530,11 @@ private theorem positive_mem_radical
   exact Ideal.mem_radical_iff.mpr ⟨k, h⟩
 
 end Forward
-private theorem series_getLast_toList {T : Type*} [Preorder T] (t : LTSeries T) :
+theorem qd {T : Type*} [Preorder T] (t : LTSeries T) :
     t.toList.getLast? = some t.last := by
   rw [List.getLast?_eq_some_getLast (by simp [RelSeries.toList]), RelSeries.getLast_toList]
 
-private theorem heightLe_of_unique_prime_over {R S : Type*} [CommRing R] [CommRing S]
+theorem qf {R S : Type*} [CommRing R] [CommRing S]
     [Algebra R S] [Algebra.IsIntegral R S] [FaithfulSMul R S]
     {p : Ideal R} [p.IsPrime] [p.FiniteHeight]
     {q : Ideal S} [q.IsPrime] (h : p.primesOver S = {q}) :
@@ -545,7 +545,7 @@ private theorem heightLe_of_unique_prime_over {R S : Type*} [CommRing R] [CommRi
   have : P.LiesOver l.head.asIdeal := hP.2
   obtain ⟨L, hL, _, heq⟩ := Ideal.exists_ltSeries_of_hasGoingUp l P
   have hLast := congrArg List.getLast? heq
-  simp only [List.getLast?_map, series_getLast_toList L, series_getLast_toList l,
+  simp only [List.getLast?_map, qd L, qd l,
     Option.map_some, Option.some.injEq] at hLast
   have hlast : L.last.asIdeal ∈ p.primesOver S :=
     ⟨L.last.2, ⟨by simpa [hl] using (congrArg PrimeSpectrum.asIdeal hLast).symm⟩⟩
@@ -553,27 +553,27 @@ private theorem heightLe_of_unique_prime_over {R S : Type*} [CommRing R] [CommRi
   rw [← hlen, ← hL, ← hq, PrimeSpectrum.height_eq_orderHeight]
   exact Order.length_le_height le_rfl
 
-private theorem sub_augmentation_mem_radical {A : Type*} [CommRing A] {n : ℕ} (θ : Fin n → A)
+theorem qg {A : Type*} [CommRing A] {n : ℕ} (θ : Fin n → A)
     (G : ℕ → Submodule ℤ A) [GradedAlgebra G]
     (hinj : Function.Injective (algebraMap ℤ A))
     (hzero : Set.range (algebraMap ℤ A) = (G 0 : Set A))
     (hθ : ∀ i, ∃ d : ℕ, 0 < d ∧ θ i ∈ G d)
     (hspan : ∃ s : Finset A, ∀ a : A, ∃ b ∈ Submodule.span ℤ (s : Set A),
       a - b ∈ Ideal.span (Set.range θ)) (a : A) :
-    a - algebraMap ℤ A (augmentation G hinj hzero a) ∈ (Ideal.span (Set.range θ)).radical := by
+    a - algebraMap ℤ A (q0 G hinj hzero a) ∈ (Ideal.span (Set.range θ)).radical := by
   induction a using DirectSum.Decomposition.inductionOn G with
   | zero => simp
   | @homogeneous d x =>
     by_cases hd : d = 0
     · subst d
-      rw [algebraMap_augmentation, DirectSum.decompose_of_mem_same G x.2, sub_self]
+      rw [q3, DirectSum.decompose_of_mem_same G x.2, sub_self]
       exact zero_mem _
-    · rw [augmentation_homogeneous G (Nat.pos_of_ne_zero hd) x.2, map_zero, sub_zero]
-      exact positive_mem_radical θ G hθ hspan (Nat.pos_of_ne_zero hd) x.2
+    · rw [q2 G (Nat.pos_of_ne_zero hd) x.2, map_zero, sub_zero]
+      exact qp θ G hθ hspan (Nat.pos_of_ne_zero hd) x.2
   | add a b ha hb =>
     simpa only [map_add, add_sub_add_comm] using Ideal.add_mem _ ha hb
 
-private theorem vertex_regular {A : Type*} [CommRing A] [IsNoetherianRing A]
+theorem qq {A : Type*} [CommRing A] [IsNoetherianRing A]
     {n : ℕ} (θ : Fin n → A) (G : ℕ → Submodule ℤ A) [GradedAlgebra G]
     [Algebra (MvPolynomial (Fin n) ℤ) A] [Module.Finite (MvPolynomial (Fin n) ℤ) A]
     [FaithfulSMul (MvPolynomial (Fin n) ℤ) A]
@@ -585,13 +585,13 @@ private theorem vertex_regular {A : Type*} [CommRing A] [IsNoetherianRing A]
     (z : ℤ) (hz : Prime z) :
     let p := (Ideal.span {z} : Ideal ℤ)
     let _ : p.IsPrime := (Ideal.span_singleton_prime hz.ne_zero).mpr hz
-    let m := p.comap (augmentation G hinj hzero)
+    let m := p.comap (q0 G hinj hzero)
     IsWeaklyRegular (Localization.AtPrime m)
       ((List.ofFn θ ++ [algebraMap ℤ A z]).map (algebraMap A (Localization.AtPrime m))) := by
   classical
   let B := MvPolynomial (Fin n) ℤ
   let : Algebra.IsIntegral B A := inferInstance
-  let a := augmentation G hinj hzero
+  let a := q0 G hinj hzero
   let p : Ideal ℤ := Ideal.span {z}
   have hp : p.IsPrime := (Ideal.span_singleton_prime hz.ne_zero).mpr hz
   have hpmax : p.IsMaximal := hp.isMaximal_of_ne_bot
@@ -612,13 +612,13 @@ private theorem vertex_regular {A : Type*} [CommRing A] [IsNoetherianRing A]
       rw [RingHom.comp_apply, MvPolynomial.constantCoeff_X]
       change a ((algebraMap (MvPolynomial (Fin n) ℤ) A) (MvPolynomial.X i)) = 0
       rw [halg, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, MvPolynomial.aeval_X]
-      exact augmentation_homogeneous G hd hi hinj hzero
+      exact q2 G hd hi hinj hzero
   have hmlo : m.LiesOver q := ⟨by
     change q = (p.comap a).comap (algebraMap B A)
     rw [Ideal.comap_comap, hcomp]⟩
   have hθa (i : Fin n) : a (θ i) = 0 := by
     obtain ⟨d, hd, hi⟩ := hθ i
-    exact augmentation_homogeneous G hd hi hinj hzero
+    exact q2 G hd hi hinj hzero
   have uniq {Q : Ideal A} [Q.IsPrime] (hQθ : ∀ i, θ i ∈ Q)
       (hQz : algebraMap ℤ A z ∈ Q) : m ≤ Q := by
     intro x hx
@@ -627,8 +627,8 @@ private theorem vertex_regular {A : Type*} [CommRing A] [IsNoetherianRing A]
     have hr : x - algebraMap ℤ A (a x) ∈ Q :=
       (Ideal.IsPrime.radical_le_iff inferInstance).mpr (Ideal.span_le.mpr (by
         rintro _ ⟨i, rfl⟩; exact hQθ i)) <|
-      sub_augmentation_mem_radical θ G hinj hzero hθ
-        (quotient_has_finite_span θ halg) x
+      qg θ G hinj hzero hθ
+        (q7 θ halg) x
     have hvQ : algebraMap ℤ A (a x) ∈ Q := by
       rw [hv, map_mul]
       exact Ideal.mul_mem_right _ _ hQz
@@ -651,7 +651,7 @@ private theorem vertex_regular {A : Type*} [CommRing A] [IsNoetherianRing A]
         change (algebraMap (MvPolynomial (Fin n) ℤ) A) _ ∈ Q at hh
         simpa [halg] using hh
     · exact Set.singleton_subset_iff.mpr ⟨hm.isPrime, hmlo⟩
-  obtain ⟨s, hs, hsq, hsr⟩ := mvPolynomialMaximalSequences n q
+  obtain ⟨s, hs, hsq, hsr⟩ := q5 n q
   have hsMem : ∀ x ∈ s, x ∈ q := fun x hx ↦ hsq ▸ Ideal.subset_span hx
   let rq := Localization.AtPrime q
   let sb := s.map (algebraMap B rq)
@@ -671,7 +671,7 @@ private theorem vertex_regular {A : Type*} [CommRing A] [IsNoetherianRing A]
   have hS : ringKrullDim S = (n : WithBot ℕ∞) + 1 := by
     rw [IsLocalization.AtPrime.ringKrullDim_eq_height m S]
     exact le_antisymm (hdim ▸ Ideal.height_le_ringKrullDim_of_isPrime)
-      (hb.trans (WithBot.coe_le_coe.mpr (heightLe_of_unique_prime_over huniq)))
+      (hb.trans (WithBot.coe_le_coe.mpr (qf huniq)))
   have htmem : ∀ x ∈ t, x ∈ IsLocalRing.maximalIdeal S := by
     intro x hx
     obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hx
@@ -686,7 +686,7 @@ private theorem vertex_regular {A : Type*} [CommRing A] [IsNoetherianRing A]
       have hz' : a (algebraMap ℤ A z) = z := by simp
       rw [hz']
       exact Ideal.mem_span_singleton_self z
-  apply parametersWeaklyRegular (M := S) t htmem
+  apply qn (M := S) t htmem
   · intro P _ hP
     let Q := P.asIdeal.comap (algebraMap A S)
     have : Q.IsPrime := Ideal.comap_isPrime _ _
@@ -708,7 +708,7 @@ private theorem vertex_regular {A : Type*} [CommRing A] [IsNoetherianRing A]
     rw [ht]
     exact_mod_cast hl
 
-private theorem quotientRegular_iff {A : Type*} [CommRing A] (I : Ideal A) (r : A) :
+theorem qh {A : Type*} [CommRing A] (I : Ideal A) (r : A) :
     IsSMulRegular (A ⧸ I) r ↔ ∀ a, r * a ∈ I → a ∈ I := by
   simp only [isSMulRegular_iff_right_eq_zero_of_smul]
   constructor
@@ -720,12 +720,12 @@ private theorem quotientRegular_iff {A : Type*} [CommRing A] (I : Ideal A) (r : 
     exact fun ha ↦ (Ideal.Quotient.eq_zero_iff_mem).mpr
       (h a ((Ideal.Quotient.eq_zero_iff_mem).mp ha))
 
-private theorem homogeneousIdeal_colon_regular {A : Type*} [CommRing A]
+theorem q4 {A : Type*} [CommRing A]
     (G : ℕ → Submodule ℤ A) [GradedAlgebra G] {I : Ideal A} (hI : I.IsHomogeneous G)
     {d : ℕ} {r : A} (hr : r ∈ G d)
     (h : ∀ (k : ℕ) (x : A), x ∈ G k → r * x ∈ I → x ∈ I) :
     IsSMulRegular (A ⧸ I) r := by
-  rw [quotientRegular_iff]
+  rw [qh]
   intro x hx
   apply hI.mem_iff.mpr
   intro k
@@ -733,46 +733,46 @@ private theorem homogeneousIdeal_colon_regular {A : Type*} [CommRing A]
   simpa only [DirectSum.coe_decompose_mul_add_of_left_mem G (j := k) hr] using
     hI.mem_iff.mp hx (d + k)
 
-private theorem localMembership_scalar {A : Type*} [CommRing A] (G : ℕ → Submodule ℤ A)
+theorem qo {A : Type*} [CommRing A] (G : ℕ → Submodule ℤ A)
     [GradedAlgebra G] (hinj : Function.Injective (algebraMap ℤ A))
     (hzero : Set.range (algebraMap ℤ A) = (G 0 : Set A))
     {p : Ideal ℤ} [p.IsPrime] {I : Ideal A} (hI : I.IsHomogeneous G)
     {k : ℕ} {x : A} (hx : x ∈ G k)
-    (h : let m := p.comap (augmentation G hinj hzero)
+    (h : let m := p.comap (q0 G hinj hzero)
          algebraMap A (Localization.AtPrime m) x ∈
            I.map (algebraMap A (Localization.AtPrime m))) :
     ∃ a : ℤ, a ∉ p ∧ a • x ∈ I := by
-  let m := p.comap (augmentation G hinj hzero)
+  let m := p.comap (q0 G hinj hzero)
   obtain ⟨s, hs, hsx⟩ :=
     (IsLocalization.algebraMap_mem_map_algebraMap_iff m.primeCompl
       (Localization.AtPrime m) I x).mp h
-  exact ⟨augmentation G hinj hzero s, hs, by
-    rw [← augmentation_smul G hx s hinj hzero]
+  exact ⟨q0 G hinj hzero s, hs, by
+    rw [← qx G hx s hinj hzero]
     exact hI.mem_iff.mp hsx k⟩
 
-private theorem ofList_homogeneous {A : Type*} [CommRing A] (G : ℕ → Submodule ℤ A)
+theorem q8 {A : Type*} [CommRing A] (G : ℕ → Submodule ℤ A)
     [GradedAlgebra G] (t : List A) (ht : ∀ x ∈ t, SetLike.IsHomogeneousElem G x) :
     (Ideal.ofList t).IsHomogeneous G := Ideal.homogeneous_span G _ ht
 
-private theorem quotientRegularAtVertex {A : Type*} [CommRing A]
+theorem q9 {A : Type*} [CommRing A]
     (G : ℕ → Submodule ℤ A) [GradedAlgebra G]
     (hinj : Function.Injective (algebraMap ℤ A))
     (hzero : Set.range (algebraMap ℤ A) = (G 0 : Set A))
     {I : Ideal A} (hI : I.IsHomogeneous G) {p : Ideal ℤ} [p.IsMaximal]
     {k : ℕ} {x r : A} (hx : x ∈ G k) (hrx : r * x ∈ I)
-    (hreg : let S := Localization.AtPrime (p.comap (augmentation G hinj hzero))
+    (hreg : let S := Localization.AtPrime (p.comap (q0 G hinj hzero))
       let f := algebraMap A S
       IsSMulRegular (S ⧸ I.map f) (f r)) :
     ∃ a : ℤ, a ∉ p ∧ a • x ∈ I := by
-  let S := Localization.AtPrime (p.comap (augmentation G hinj hzero))
+  let S := Localization.AtPrime (p.comap (q0 G hinj hzero))
   let f := algebraMap A S
-  apply localMembership_scalar G hinj hzero hI hx
+  apply qo G hinj hzero hI hx
   change f x ∈ I.map f
-  apply (quotientRegular_iff (I.map f) (f r)).mp hreg
+  apply (qh (I.map f) (f r)).mp hreg
   rw [← map_mul]
   exact Ideal.mem_map_of_mem f hrx
 
-private theorem global_regular_and_torsion_free {A : Type*} [CommRing A] [IsNoetherianRing A]
+theorem qb {A : Type*} [CommRing A] [IsNoetherianRing A]
     {n : ℕ} (θ : Fin n → A) (G : ℕ → Submodule ℤ A) [GradedAlgebra G]
     [Algebra (MvPolynomial (Fin n) ℤ) A] [Module.Finite (MvPolynomial (Fin n) ℤ) A]
     [FaithfulSMul (MvPolynomial (Fin n) ℤ) A]
@@ -783,7 +783,7 @@ private theorem global_regular_and_torsion_free {A : Type*} [CommRing A] [IsNoet
     (hdim : ringKrullDim A = (n : WithBot ℕ∞) + 1) (hCM : IsCohenMacaulay A) :
     IsWeaklyRegular A (List.ofFn θ) ∧
       Module.IsTorsionFree ℤ (A ⧸ Ideal.span (Set.range θ)) := by
-  let a := augmentation G hinj hzero
+  let a := q0 G hinj hzero
   let t := List.ofFn θ
   have hom : ∀ x ∈ t, SetLike.IsHomogeneousElem G x := by
     intro x hx
@@ -799,7 +799,7 @@ private theorem global_regular_and_torsion_free {A : Type*} [CommRing A] [IsNoet
     subst p
     let S := Localization.AtPrime ((Ideal.span {z}).comap a)
     let f := algebraMap A S
-    have h := vertex_regular θ G halg hinj hzero hθ hdim hCM z hz
+    have h := qq θ G halg hinj hzero hθ hdim hCM z hz
     change IsWeaklyRegular S ((t ++ [algebraMap ℤ A z]).map f) at h
     rw [List.map_append, isWeaklyRegular_append_iff] at h
     exact h.1
@@ -816,9 +816,9 @@ private theorem global_regular_and_torsion_free {A : Type*} [CommRing A] [IsNoet
     let I := Ideal.ofList (t.take i)
     change IsSMulRegular (A ⧸ I • ⊤) t[i]
     rw [show I • (⊤ : Ideal A) = I by simp]
-    have hI : I.IsHomogeneous G := ofList_homogeneous G _ (fun x hx ↦ hom x (List.mem_of_mem_take hx))
+    have hI : I.IsHomogeneous G := q8 G _ (fun x hx ↦ hom x (List.mem_of_mem_take hx))
     obtain ⟨d, hd⟩ := hom _ (List.getElem_mem _)
-    apply homogeneousIdeal_colon_regular G hI hd
+    apply q4 G hI hd
     intro k x hx hrx
     let ann : Ideal ℤ := ((I : Submodule A A).restrictScalars ℤ).colon {x}
     by_contra hxI
@@ -834,7 +834,7 @@ private theorem global_regular_and_torsion_free {A : Type*} [CommRing A] [IsNoet
     rw [← List.map_take, ← Ideal.map_ofList, List.getElem_map,
       show Ideal.map f I • (⊤ : Ideal S) = Ideal.map f I by simp] at hS
     obtain ⟨u, hu, huI⟩ :=
-      quotientRegularAtVertex G hinj hzero hI hx hrx hS
+      q9 G hinj hzero hI hx hrx hS
     exact hu (hle (by simpa [ann, Submodule.mem_colon_singleton] using huI))
   have hprime (z : ℤ) (hz : Prime z) :
       IsSMulRegular (A ⧸ Ideal.ofList t) (algebraMap ℤ A z) := by
@@ -843,7 +843,7 @@ private theorem global_regular_and_torsion_free {A : Type*} [CommRing A] [IsNoet
       (Ideal.span_singleton_eq_bot.not.mpr hz.ne_zero)
     let S := Localization.AtPrime (p.comap a)
     let f := algebraMap A S
-    have h := vertex_regular θ G halg hinj hzero hθ hdim hCM z hz
+    have h := qq θ G halg hinj hzero hθ hdim hCM z hz
     change IsWeaklyRegular S ((t ++ [algebraMap ℤ A z]).map f) at h
     rw [List.map_append, isWeaklyRegular_append_iff] at h
     have hS := (isWeaklyRegular_singleton_iff _ _).mp (by simpa only [List.map_singleton] using h.2)
@@ -853,10 +853,10 @@ private theorem global_regular_and_torsion_free {A : Type*} [CommRing A] [IsNoet
       change algebraMap ℤ A z ∈ (G 0 : Set A)
       rw [← hzero]
       exact Set.mem_range_self z
-    apply homogeneousIdeal_colon_regular G (ofList_homogeneous G t hom) hzG
+    apply q4 G (q8 G t hom) hzG
     intro k x hx hrx
     obtain ⟨u, hu, huI⟩ :=
-      quotientRegularAtVertex G hinj hzero (ofList_homogeneous G t hom) hx hrx hS
+      q9 G hinj hzero (q8 G t hom) hx hrx hS
     let ann : Ideal ℤ := ((Ideal.ofList t : Submodule A A).restrictScalars ℤ).colon {x}
     have hP : p ≤ ann := (Ideal.span_singleton_le_iff_mem _).mpr (by
       simpa [ann, Submodule.mem_colon_singleton, Algebra.smul_def] using hrx)
@@ -895,7 +895,7 @@ open scoped Pointwise DirectSum
 
 namespace OMA.S_mo_261840
 
-private theorem homogeneous_lifts_of_basis {A : Type u} [CommRing A]
+theorem qk {A : Type u} [CommRing A]
     (G : ℕ → Submodule ℤ A) [GradedAlgebra G] {I : Ideal A} (hI : I.IsHomogeneous G)
     [Module.Finite ℤ (A ⧸ I)] [Module.IsTorsionFree ℤ (A ⧸ I)] :
     ∃ (ι : Type u) (b : Module.Basis ι ℤ (A ⧸ I)) (d : ι → ℕ) (x : ι → A),
@@ -960,7 +960,7 @@ private theorem homogeneous_lifts_of_basis {A : Type u} [CommRing A]
   choose x hx he using hm
   exact ⟨_, b, Sigma.fst, x, hx, he⟩
 
-private theorem span_of_homogeneous_lifts {A : Type*} [CommRing A] {n : ℕ}
+theorem ql {A : Type*} [CommRing A] {n : ℕ}
     (θ : Fin n → A) (G : ℕ → Submodule ℤ A) [GradedAlgebra G]
     [Algebra (MvPolynomial (Fin n) ℤ) A]
     (halg : algebraMap (MvPolynomial (Fin n) ℤ) A = (MvPolynomial.aeval θ).toRingHom)
@@ -1034,7 +1034,7 @@ private theorem span_of_homogeneous_lifts {A : Type*} [CommRing A] {n : ℕ}
   | homogeneous a => exact hdeg _ a a.prop
   | add a b ha hb => exact L.add_mem ha hb
 
-private theorem kernel_le_ideal_smul {P F M : Type*} [CommRing P]
+theorem qr {P F M : Type*} [CommRing P]
     [AddCommGroup F] [Module P F] [AddCommGroup M] [Module P M]
     (g : F →ₗ[P] M) (hg : Function.Surjective g)
     (s : List P) (hr : IsWeaklyRegular M s)
@@ -1060,7 +1060,7 @@ private theorem kernel_le_ideal_smul {P F M : Type*} [CommRing P]
   exact (Submodule.Quotient.mk_eq_zero _).mp hk
 
 set_option maxHeartbeats 700000 in
-private theorem CM_implies_free {A : Type u} [CommRing A] [IsNoetherianRing A]
+theorem qz {A : Type u} [CommRing A] [IsNoetherianRing A]
     {n : ℕ} (θ : Fin n → A) (G : ℕ → Submodule ℤ A) [GradedAlgebra G]
     [Algebra (MvPolynomial (Fin n) ℤ) A] [Module.Finite (MvPolynomial (Fin n) ℤ) A]
     [FaithfulSMul (MvPolynomial (Fin n) ℤ) A]
@@ -1081,9 +1081,9 @@ private theorem CM_implies_free {A : Type u} [CommRing A] [IsNoetherianRing A]
     rintro _ ⟨i, rfl⟩
     obtain ⟨j, _, hj⟩ := hθ i
     exact ⟨j, hj⟩)
-  obtain ⟨hθr, htors⟩ := global_regular_and_torsion_free θ G halg hinj hzero hθ hdim hCM
+  obtain ⟨hθr, htors⟩ := qb θ G halg hinj hzero hθ hdim hCM
   have hfinite : Module.Finite ℤ Q := by
-    obtain ⟨s, hs⟩ := quotient_has_finite_span θ halg
+    obtain ⟨s, hs⟩ := q7 θ halg
     refine ⟨⟨s.image π, top_unique fun y _ ↦ ?_⟩⟩
     obtain ⟨y, rfl⟩ := Ideal.Quotient.mk_surjective y
     obtain ⟨z, hz, hzy⟩ := hs y
@@ -1094,7 +1094,7 @@ private theorem CM_implies_free {A : Type u} [CommRing A] [IsNoetherianRing A]
     have h := Ideal.Quotient.eq_zero_iff_mem.mpr hzy
     rw [map_sub, sub_eq_zero] at h
     exact h.symm
-  obtain ⟨ι, b, d, x, hx, hπ⟩ := homogeneous_lifts_of_basis G hhom
+  obtain ⟨ι, b, d, x, hx, hπ⟩ := qk G hhom
   have : Finite ι := Module.Finite.finite_basis b
   let _ := Fintype.ofFinite ι
   let F := ι →₀ B
@@ -1102,7 +1102,7 @@ private theorem CM_implies_free {A : Type u} [CommRing A] [IsNoetherianRing A]
   have hsurj : Function.Surjective g := by
     apply LinearMap.range_eq_top.mp
     rw [Finsupp.range_linearCombination]
-    exact span_of_homogeneous_lifts θ G halg hθ b d x hx hπ
+    exact ql θ G halg hθ b d x hx hπ
   have hJ : J = Ideal.span (Set.range (MvPolynomial.X : Fin n → B)) := by
     exact congrArg Ideal.span (Set.ext fun v ↦ List.mem_ofFn (f := MvPolynomial.X) (a := v))
   have hmap : t.map (algebraMap B A) = List.ofFn θ := by
@@ -1122,7 +1122,7 @@ private theorem CM_implies_free {A : Type u} [CommRing A] [IsNoetherianRing A]
     rw [hJI] at hv
     have heq (p : B) : π (algebraMap B A p) =
         algebraMap ℤ Q (MvPolynomial.constantCoeff p) := by
-      have hm := Ideal.mem_map_of_mem (algebraMap B A) (polynomial_sub_C_mem p)
+      have hm := Ideal.mem_map_of_mem (algebraMap B A) (q6 p)
       rw [← hJ, hI', map_sub] at hm
       have h := Ideal.Quotient.eq_zero_iff_mem.mpr hm
       rw [map_sub, sub_eq_zero] at h
@@ -1151,12 +1151,12 @@ private theorem CM_implies_free {A : Type u} [CommRing A] [IsNoetherianRing A]
     rw [ht, ← Finsupp.submodule_smul, Finsupp.mem_submodule_iff]
     intro i
     change v i ∈ J • (⊤ : Ideal B)
-    simpa [hJ, variableIdeal_eq_ker] using hcoeff i
+    simpa [hJ, qe] using hcoeff i
   have hr : IsWeaklyRegular A t := by
     apply (isWeaklyRegular_map_algebraMap_iff A A t).mp
     rw [hmap]
     exact hθr
-  have hK := kernel_le_ideal_smul g hsurj t hr hpre
+  have hK := qr g hsurj t hr hpre
   let K := LinearMap.ker g
   have hKtop : (⊤ : Submodule B K) = J • ⊤ := (top_unique hK).symm
   have HK (m : ℕ) : LinearMap.range K.subtype ≤ J ^ m • (⊤ : Submodule B F) := by
@@ -1171,7 +1171,7 @@ private theorem CM_implies_free {A : Type u} [CommRing A] [IsNoetherianRing A]
           rw [Submodule.map_smul'', Submodule.map_top]
         _ ≤ _ := smul_mono_right _ hm
   have hJproper : J ≠ ⊤ := by
-    rw [hJ, variableIdeal_eq_ker]
+    rw [hJ, qe]
     exact RingHom.ker_ne_top _
   have hKbot := le_iInf HK
   rw [Ideal.iInf_pow_smul_eq_bot_of_isTorsionFree _ hJproper,
@@ -1189,7 +1189,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_261840.main := by
   let f : P →ₐ[ℤ] A := MvPolynomial.aeval θ
   let B := f.range
   have : IsNoetherianRing A := Algebra.FiniteType.isNoetherianRing ℤ A
-  have hf : Function.Injective f := aevalInjective θ hdim hfin
+  have hf : Function.Injective f := qA θ hdim hfin
   have hB : B = Algebra.adjoin ℤ (Set.range θ) := MvPolynomial.aeval_range θ
   let _ : Algebra P A := f.toRingHom.toAlgebra
   have halg : algebraMap P A = f.toRingHom := rfl
@@ -1204,6 +1204,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_261840.main := by
   have hFinB : Module.Finite B A := hB.symm ▸ hfin
   have hFinP : Module.Finite P A := Module.Finite.of_surjective E.symm.toLinearMap E.symm.surjective
   rw [← hB, ← Module.Free.iff_of_equiv E]
-  exact ⟨CM_implies_free θ G halg hinj hzero hθ hdim, fun h ↦ freeImpliesCM hdim⟩
+  exact ⟨qz θ G halg hinj hzero hθ hdim, fun h ↦ qB hdim⟩
 
 end
