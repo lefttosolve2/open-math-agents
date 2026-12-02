@@ -26,13 +26,13 @@ open scoped RealInnerProductSpace ENNReal ContDiff Topology
 
 section LaguerreAlgebra
 
-private noncomputable def genLaguerreDeriv (p α : ℕ) (x : ℝ) : ℝ :=
+private noncomputable def a0 (p α : ℕ) (x : ℝ) : ℝ :=
   ∑ k ∈ Finset.range (p + 1),
     (-1 : ℝ) ^ k * (Nat.choose (p + α) (p - k) : ℝ) * ((k : ℝ) * x ^ (k - 1)) / (k.factorial : ℝ)
 
-private lemma hasDerivAt_genLaguerre (p α : ℕ) (x : ℝ) :
-    HasDerivAt (genLaguerre p α) (genLaguerreDeriv p α x) x := by
-  unfold genLaguerre genLaguerreDeriv
+private lemma a1 (p α : ℕ) (x : ℝ) :
+    HasDerivAt (genLaguerre p α) (a0 p α x) x := by
+  unfold genLaguerre a0
   refine HasDerivAt.fun_sum fun k _ => ?_
   have h1 : HasDerivAt (fun y : ℝ => y ^ k) ((k : ℝ) * x ^ (k - 1)) x :=
     hasDerivAt_pow k x
@@ -40,7 +40,7 @@ private lemma hasDerivAt_genLaguerre (p α : ℕ) (x : ℝ) :
     (k.factorial : ℝ)
   simpa [mul_assoc] using h2
 
-private lemma genLaguerre_one_succ (p : ℕ) (u : ℝ) :
+private lemma a2 (p : ℕ) (u : ℝ) :
     genLaguerre (p + 1) 1 u = genLaguerre p 1 u + genLaguerre (p + 1) 0 u := by
   unfold genLaguerre
   rw [Finset.sum_range_succ (f := fun k => (-1 : ℝ) ^ k * (Nat.choose (p + 1 + 1) (p + 1 - k) : ℝ) *
@@ -64,19 +64,19 @@ private lemma genLaguerre_one_succ (p : ℕ) (u : ℝ) :
     ring
   · simp
 
-private lemma genLaguerreDeriv_one_succ (p : ℕ) (u : ℝ) :
-    genLaguerreDeriv (p + 1) 1 u = genLaguerreDeriv p 1 u + genLaguerreDeriv (p + 1) 0 u := by
-  have h1 := hasDerivAt_genLaguerre (p + 1) 1 u
-  have h2 := (hasDerivAt_genLaguerre p 1 u).add (hasDerivAt_genLaguerre (p + 1) 0 u)
+private lemma a3 (p : ℕ) (u : ℝ) :
+    a0 (p + 1) 1 u = a0 p 1 u + a0 (p + 1) 0 u := by
+  have h1 := a1 (p + 1) 1 u
+  have h2 := (a1 p 1 u).add (a1 (p + 1) 0 u)
   have hfun : genLaguerre (p + 1) 1 = fun x => genLaguerre p 1 x + genLaguerre (p + 1) 0 x :=
-    funext (genLaguerre_one_succ p)
+    funext (a2 p)
   rw [hfun] at h1
   exact h1.unique h2
 
 private noncomputable def Q (p : ℕ) (u : ℝ) : ℝ :=
-  (1 - u) * genLaguerre p 1 u + 2 * u * genLaguerreDeriv p 1 u
+  (1 - u) * genLaguerre p 1 u + 2 * u * a0 p 1 u
 
-private lemma genLaguerre_zero_eq (k : ℕ) (u : ℝ) :
+private lemma a4 (k : ℕ) (u : ℝ) :
     genLaguerre k 0 u =
       ∑ m ∈ Finset.range (k + 1),
         (-1 : ℝ) ^ m * (Nat.choose k m : ℝ) * u ^ m / (m.factorial : ℝ) := by
@@ -85,16 +85,16 @@ private lemma genLaguerre_zero_eq (k : ℕ) (u : ℝ) :
   have hm_le : m ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
   rw [Nat.add_zero, Nat.choose_symm hm_le]
 
-private lemma genLaguerreDeriv_zero_eq (k : ℕ) (u : ℝ) :
-    genLaguerreDeriv k 0 u =
+private lemma a5 (k : ℕ) (u : ℝ) :
+    a0 k 0 u =
       ∑ m ∈ Finset.range (k + 1),
         (-1 : ℝ) ^ m * (Nat.choose k m : ℝ) * ((m : ℝ) * u ^ (m - 1)) / (m.factorial : ℝ) := by
-  unfold genLaguerreDeriv
+  unfold a0
   refine Finset.sum_congr rfl fun m hm => ?_
   have hm_le : m ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hm)
   rw [Nat.add_zero, Nat.choose_symm hm_le]
 
-private lemma choose_telescoping_identity (k m : ℕ) (hk : 1 ≤ k) :
+private lemma a6 (k m : ℕ) (hk : 1 ≤ k) :
     ((1 + 2 * m : ℕ) : ℝ) * (Nat.choose k m : ℝ) +
       (if m = 0 then (0 : ℝ) else (m : ℝ) * (Nat.choose k (m - 1) : ℝ)) =
     ((k + 1 : ℕ) : ℝ) * (Nat.choose (k + 1) m : ℝ) -
@@ -142,11 +142,11 @@ private lemma choose_telescoping_identity (k m : ℕ) (hk : 1 ≤ k) :
     push_cast at h1R h2R h3R ⊢
     linarith
 
-private lemma Q_step (k : ℕ) (hk : 1 ≤ k) (u : ℝ) :
-    (1 - u) * genLaguerre k 0 u + 2 * u * genLaguerreDeriv k 0 u =
+private lemma a7 (k : ℕ) (hk : 1 ≤ k) (u : ℝ) :
+    (1 - u) * genLaguerre k 0 u + 2 * u * a0 k 0 u =
       (k + 1 : ℝ) * genLaguerre (k + 1) 0 u - (k : ℝ) * genLaguerre (k - 1) 0 u := by
-  rw [genLaguerre_zero_eq k u, genLaguerreDeriv_zero_eq k u,
-    genLaguerre_zero_eq (k + 1) u, genLaguerre_zero_eq (k - 1) u]
+  rw [a4 k u, a5 k u,
+    a4 (k + 1) u, a4 (k - 1) u]
   have hext : ∀ n ≤ k + 1,
       (∑ m ∈ Finset.range (n + 1), (-1 : ℝ) ^ m * (Nat.choose n m : ℝ) * u ^ m / (m.factorial : ℝ)) =
       ∑ m ∈ Finset.range (k + 2), (-1 : ℝ) ^ m * (Nat.choose n m : ℝ) * u ^ m / (m.factorial : ℝ) := by
@@ -203,7 +203,7 @@ private lemma Q_step (k : ℕ) (hk : 1 ≤ k) (u : ℝ) :
     Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
     ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun m _ => ?_
-  have hid := choose_telescoping_identity k m hk
+  have hid := a6 k m hk
   push_cast at hid
   have hfac_ne : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero m)
   calc (-1 : ℝ) ^ m * (Nat.choose k m : ℝ) * u ^ m / (m.factorial : ℝ) +
@@ -218,25 +218,25 @@ private lemma Q_step (k : ℕ) (hk : 1 ≤ k) (u : ℝ) :
     _ = ((k : ℝ) + 1) * ((-1 : ℝ) ^ m * (Nat.choose (k + 1) m : ℝ) * u ^ m / (m.factorial : ℝ)) -
         (k : ℝ) * ((-1 : ℝ) ^ m * (Nat.choose (k - 1) m : ℝ) * u ^ m / (m.factorial : ℝ)) := by ring
 
-private lemma Q_eq_telescoped (p : ℕ) (u : ℝ) :
+private lemma a8 (p : ℕ) (u : ℝ) :
     Q p u = (p + 1 : ℝ) * genLaguerre (p + 1) 0 u + (p : ℝ) * genLaguerre p 0 u -
       ∑ j ∈ Finset.range p, genLaguerre j 0 u := by
   induction p with
   | zero =>
-    unfold Q genLaguerre genLaguerreDeriv
+    unfold Q genLaguerre a0
     simp [Finset.sum_range_succ]
     ring
   | succ p ih =>
     have hQsucc : Q (p + 1) u = Q p u +
-        ((1 - u) * genLaguerre (p + 1) 0 u + 2 * u * genLaguerreDeriv (p + 1) 0 u) := by
+        ((1 - u) * genLaguerre (p + 1) 0 u + 2 * u * a0 (p + 1) 0 u) := by
       unfold Q
-      rw [genLaguerre_one_succ, genLaguerreDeriv_one_succ]
+      rw [a2, a3]
       ring
-    rw [hQsucc, ih, Q_step (p + 1) (Nat.succ_pos p) u, Finset.sum_range_succ]
+    rw [hQsucc, ih, a7 (p + 1) (Nat.succ_pos p) u, Finset.sum_range_succ]
     simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one]
     ring
 
-private lemma finDiff_choose (k a m : ℕ) :
+private lemma a9 (k a m : ℕ) :
     (m < k → ∑ r ∈ Finset.range (k + 1),
       (-1 : ℝ) ^ r * (Nat.choose k r : ℝ) * (Nat.choose (r + a) m : ℝ) = 0) ∧
     (m = k → ∑ r ∈ Finset.range (k + 1),
@@ -328,7 +328,7 @@ private lemma finDiff_choose (k a m : ℕ) :
         rw [hstep, (ih a m).2 (by omega), pow_succ]
         ring
 
-private lemma integral_pow_mul_exp_neg (n : ℕ) :
+private lemma b0 (n : ℕ) :
     ∫ u in Ioi (0 : ℝ), u ^ n * Real.exp (-u) = (n.factorial : ℝ) := by
   have h := integral_rpow_mul_exp_neg_rpow (p := 1) (q := (n : ℝ)) zero_lt_one
     (by linarith [Nat.cast_nonneg (α := ℝ) n])
@@ -339,15 +339,15 @@ private lemma integral_pow_mul_exp_neg (n : ℕ) :
   rw [heq, h]
   simp [Real.Gamma_nat_eq_factorial]
 
-private lemma integrableOn_pow_mul_exp_neg (n : ℕ) :
+private lemma b1 (n : ℕ) :
     IntegrableOn (fun u : ℝ => u ^ n * Real.exp (-u)) (Ioi 0) volume := by
-  have hint := integral_pow_mul_exp_neg n
+  have hint := b0 n
   by_contra hni
   rw [integral_undef hni] at hint
   have hpos : (0 : ℝ) < (n.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos n)
   linarith
 
-private lemma integral_exp_neg_laguerre_mul_pow (k m : ℕ) :
+private lemma b2 (k m : ℕ) :
     (m < k → ∫ u in Ioi (0 : ℝ), Real.exp (-u) * genLaguerre k 0 u * u ^ m = 0) ∧
     (m = k → ∫ u in Ioi (0 : ℝ), Real.exp (-u) * genLaguerre k 0 u * u ^ m =
       (-1 : ℝ) ^ k * (k.factorial : ℝ)) := by
@@ -359,14 +359,14 @@ private lemma integral_exp_neg_laguerre_mul_pow (k m : ℕ) :
           ((-1 : ℝ) ^ r * (Nat.choose k r : ℝ) / (r.factorial : ℝ)) *
             (u ^ (r + m) * Real.exp (-u)) := by
       funext u
-      rw [genLaguerre_zero_eq, Finset.mul_sum, Finset.sum_mul]
+      rw [a4, Finset.mul_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl fun r _ => ?_
       rw [pow_add]
       ring
-    rw [hfun, integral_finsetSum _ (fun r _ => (integrableOn_pow_mul_exp_neg (r + m)).const_mul _)]
+    rw [hfun, integral_finsetSum _ (fun r _ => (b1 (r + m)).const_mul _)]
     rw [Finset.mul_sum]
     refine Finset.sum_congr rfl fun r _ => ?_
-    rw [integral_const_mul, integral_pow_mul_exp_neg (r + m)]
+    rw [integral_const_mul, b0 (r + m)]
     have hch : (Nat.choose (r + m) m : ℝ) * (m.factorial : ℝ) * (r.factorial : ℝ) =
         ((r + m).factorial : ℝ) := by
       have hnat : Nat.choose (r + m) m * m.factorial * r.factorial = (r + m).factorial := by
@@ -378,12 +378,12 @@ private lemma integral_exp_neg_laguerre_mul_pow (k m : ℕ) :
   rw [heq]
   constructor
   · intro hlt
-    rw [(finDiff_choose k m m).1 hlt, mul_zero]
+    rw [(a9 k m m).1 hlt, mul_zero]
   · intro hmk
     subst hmk
-    rw [(finDiff_choose m m m).2 rfl, mul_comm]
+    rw [(a9 m m m).2 rfl, mul_comm]
 
-private lemma integrableOn_exp_neg_laguerre_mul (j k : ℕ) :
+private lemma b3 (j k : ℕ) :
     IntegrableOn (fun u : ℝ => Real.exp (-u) * genLaguerre j 0 u * genLaguerre k 0 u)
       (Ioi 0) volume := by
   have hfun : (fun u : ℝ => Real.exp (-u) * genLaguerre j 0 u * genLaguerre k 0 u) =
@@ -392,7 +392,7 @@ private lemma integrableOn_exp_neg_laguerre_mul (j k : ℕ) :
          ((-1 : ℝ) ^ b * (Nat.choose k b : ℝ) / (b.factorial : ℝ))) *
           (u ^ (a + b) * Real.exp (-u)) := by
     funext u
-    rw [genLaguerre_zero_eq j, genLaguerre_zero_eq k]
+    rw [a4 j, a4 k]
     conv_lhs => arg 1; rw [Finset.mul_sum]
     rw [Finset.sum_mul]
     refine Finset.sum_congr rfl fun a _ => ?_
@@ -402,9 +402,9 @@ private lemma integrableOn_exp_neg_laguerre_mul (j k : ℕ) :
     ring
   rw [hfun]
   refine integrable_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ => ?_
-  exact (integrableOn_pow_mul_exp_neg (a + b)).const_mul _
+  exact (b1 (a + b)).const_mul _
 
-private lemma laguerre_orthonormal (j k : ℕ) :
+private lemma b4 (j k : ℕ) :
     ∫ u in Ioi (0 : ℝ), Real.exp (-u) * genLaguerre j 0 u * genLaguerre k 0 u =
       if j = k then 1 else 0 := by
   have hle : ∀ a b : ℕ, a ≤ b →
@@ -416,7 +416,7 @@ private lemma laguerre_orthonormal (j k : ℕ) :
           ((-1 : ℝ) ^ m * (Nat.choose a m : ℝ) / (m.factorial : ℝ)) *
             (Real.exp (-u) * genLaguerre b 0 u * u ^ m) := by
       funext u
-      rw [genLaguerre_zero_eq a, Finset.mul_sum, Finset.sum_mul]
+      rw [a4 a, Finset.mul_sum, Finset.sum_mul]
       refine Finset.sum_congr rfl fun m _ => ?_
       ring
     have hint : ∀ m : ℕ,
@@ -427,12 +427,12 @@ private lemma laguerre_orthonormal (j k : ℕ) :
             ((-1 : ℝ) ^ r * (Nat.choose b r : ℝ) / (r.factorial : ℝ)) *
               (u ^ (r + m) * Real.exp (-u)) := by
         funext u
-        rw [genLaguerre_zero_eq b, Finset.mul_sum, Finset.sum_mul]
+        rw [a4 b, Finset.mul_sum, Finset.sum_mul]
         refine Finset.sum_congr rfl fun r _ => ?_
         rw [pow_add]
         ring
       rw [h1]
-      exact integrable_finsetSum _ fun r _ => (integrableOn_pow_mul_exp_neg (r + m)).const_mul _
+      exact integrable_finsetSum _ fun r _ => (b1 (r + m)).const_mul _
     rw [hfun, integral_finsetSum _ (fun m _ => (hint m).const_mul _)]
     simp_rw [integral_const_mul]
     by_cases hEq : a = b
@@ -442,8 +442,8 @@ private lemma laguerre_orthonormal (j k : ℕ) :
           ((-1 : ℝ) ^ m * (Nat.choose a m : ℝ) / (m.factorial : ℝ)) *
             (∫ u in Ioi (0 : ℝ), Real.exp (-u) * genLaguerre a 0 u * u ^ m) = 0 := by
         refine Finset.sum_eq_zero fun m hm => ?_
-        rw [(integral_exp_neg_laguerre_mul_pow a m).1 (Finset.mem_range.mp hm), mul_zero]
-      rw [hzero, zero_add, (integral_exp_neg_laguerre_mul_pow a a).2 rfl, Nat.choose_self,
+        rw [(b2 a m).1 (Finset.mem_range.mp hm), mul_zero]
+      rw [hzero, zero_add, (b2 a a).2 rfl, Nat.choose_self,
         Nat.cast_one, mul_one]
       have hfac : (a.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero a)
       have hsq : (-1 : ℝ) ^ a * (-1 : ℝ) ^ a = 1 := by
@@ -456,7 +456,7 @@ private lemma laguerre_orthonormal (j k : ℕ) :
       refine Finset.sum_eq_zero fun m hm => ?_
       have hlt : m < b := lt_of_le_of_lt (Nat.lt_succ_iff.mp (Finset.mem_range.mp hm))
         (lt_of_le_of_ne hab hEq)
-      rw [(integral_exp_neg_laguerre_mul_pow b m).1 hlt, mul_zero]
+      rw [(b2 b m).1 hlt, mul_zero]
   rcases le_total j k with hjk | hkj
   · exact hle j k hjk
   · have hcomm : (fun u : ℝ => Real.exp (-u) * genLaguerre j 0 u * genLaguerre k 0 u) =
@@ -467,12 +467,12 @@ private lemma laguerre_orthonormal (j k : ℕ) :
     · simp [h]
     · simp [h, Ne.symm h]
 
-private lemma integral_exp_neg_Q_sq (p : ℕ) :
+private lemma b5 (p : ℕ) :
     ∫ u in Ioi (0 : ℝ), Real.exp (-u) * (Q p u) ^ 2 = ((p + 1 : ℝ) * (2 * p + 1 : ℝ)) := by
   let c : ℕ → ℝ := fun j => if j = p + 1 then (p + 1 : ℝ) else if j = p then (p : ℝ) else -1
   have hQ_lin : ∀ u, Q p u = ∑ j ∈ Finset.range (p + 2), c j * genLaguerre j 0 u := by
     intro u
-    rw [Q_eq_telescoped, Finset.sum_range_succ, Finset.sum_range_succ]
+    rw [a8, Finset.sum_range_succ, Finset.sum_range_succ]
     have hsum : ∑ j ∈ Finset.range p, c j * genLaguerre j 0 u =
         -(∑ j ∈ Finset.range p, genLaguerre j 0 u) := by
       rw [← Finset.sum_neg_distrib]
@@ -494,13 +494,13 @@ private lemma integral_exp_neg_Q_sq (p : ℕ) :
     refine Finset.sum_congr rfl fun l _ => ?_
     ring
   rw [hfun, integral_finsetSum _ (fun j _ => integrable_finsetSum _ fun l _ =>
-    (integrableOn_exp_neg_laguerre_mul j l).const_mul _)]
+    (b3 j l).const_mul _)]
   have hstep : ∀ j ∈ Finset.range (p + 2),
       (∫ u in Ioi (0 : ℝ), ∑ l ∈ Finset.range (p + 2),
         (c j * c l) * (Real.exp (-u) * genLaguerre j 0 u * genLaguerre l 0 u)) = c j ^ 2 := by
     intro j hj
-    rw [integral_finsetSum _ (fun l _ => (integrableOn_exp_neg_laguerre_mul j l).const_mul _)]
-    simp_rw [integral_const_mul, laguerre_orthonormal]
+    rw [integral_finsetSum _ (fun l _ => (b3 j l).const_mul _)]
+    simp_rw [integral_const_mul, b4]
     simp [hj, sq]
   rw [Finset.sum_congr rfl hstep, Finset.sum_range_succ, Finset.sum_range_succ]
   have hlow : ∑ j ∈ Finset.range p, c j ^ 2 = (p : ℝ) := by
@@ -527,7 +527,7 @@ private noncomputable def f (p : ℕ) (r : ℝ) : ℝ :=
 private noncomputable def df (p : ℕ) (r : ℝ) : ℝ :=
   Real.exp (-r ^ 2 / 2) * Q p (r ^ 2)
 
-private lemma hasDerivAt_f (p : ℕ) (r : ℝ) :
+private lemma b6 (p : ℕ) (r : ℝ) :
     HasDerivAt (f p) (df p r) r := by
   have hsq : HasDerivAt (fun x : ℝ => x ^ 2) (2 * r) r := by
     simpa using hasDerivAt_pow 2 r
@@ -536,16 +536,16 @@ private lemma hasDerivAt_f (p : ℕ) (r : ℝ) :
   have hexp : HasDerivAt (fun x : ℝ => Real.exp (-x ^ 2 / 2))
       (Real.exp (-r ^ 2 / 2) * (-r)) r := hexp_arg.exp
   have hL : HasDerivAt (fun x : ℝ => genLaguerre p 1 (x ^ 2))
-      (genLaguerreDeriv p 1 (r ^ 2) * (2 * r)) r := by
+      (a0 p 1 (r ^ 2) * (2 * r)) r := by
     change HasDerivAt (genLaguerre p 1 ∘ fun x : ℝ => x ^ 2) _ r
-    exact (hasDerivAt_genLaguerre p 1 (r ^ 2)).comp r hsq
+    exact (a1 p 1 (r ^ 2)).comp r hsq
   have hprod1 : HasDerivAt (fun x : ℝ => x * Real.exp (-x ^ 2 / 2))
       (1 * Real.exp (-r ^ 2 / 2) + r * (Real.exp (-r ^ 2 / 2) * (-r))) r :=
     (hasDerivAt_id r).mul hexp
   have hprod2 := hprod1.mul hL
   exact hprod2.congr_deriv (by unfold df Q; ring)
 
-private lemma integral_r_mul_df_sq (p : ℕ) :
+private lemma b7 (p : ℕ) :
     ∫ r in Ioi (0 : ℝ), r * (df p r) ^ 2 = ((p + 1 : ℝ) * (2 * p + 1 : ℝ)) / 2 := by
   have hsub : (∫ r in Ioi (0 : ℝ), r * (df p r) ^ 2) =
       (1 / 2 : ℝ) * ∫ u in Ioi (0 : ℝ), Real.exp (-u) * (Q p u) ^ 2 := by
@@ -570,14 +570,14 @@ private lemma integral_r_mul_df_sq (p : ℕ) :
     calc (1 / 2 : ℝ) * u ^ ((1 / 2 : ℝ) - 1) * (u ^ (1 / 2 : ℝ) * Real.exp (-u) * Q p u ^ 2)
         = (1 / 2 : ℝ) * (u ^ ((1 / 2 : ℝ) - 1) * u ^ (1 / 2 : ℝ)) * (Real.exp (-u) * Q p u ^ 2) := by ring
       _ = (1 / 2 : ℝ) * (Real.exp (-u) * Q p u ^ 2) := by rw [hpow, mul_one]
-  rw [hsub, integral_exp_neg_Q_sq p]
+  rw [hsub, b5 p]
   ring
 
 end RadialSubstitution
 
 section PlancherelAndBessel
 
-private lemma fourier_L2_ae_eq_L1 {h : ℂ → ℂ}
+private lemma b8 {h : ℂ → ℂ}
     (h1 : Integrable h volume) (h2 : MemLp h 2 volume) :
     ((𝓕 (h2.toLp h) : Lp ℂ 2 (volume : Measure ℂ)) : ℂ → ℂ) =ᵐ[volume] 𝓕 h := by
   let f2 : Lp ℂ 2 (volume : Measure ℂ) := h2.toLp h
@@ -620,14 +620,14 @@ private lemma fourier_L2_ae_eq_L1 {h : ℂ → ℂ}
   dsimp only
   rw [hψ_apply, Complex.real_smul, smul_eq_mul]
 
-private lemma integral_norm_sq_fourier_eq {h : ℂ → ℂ}
+private lemma b9 {h : ℂ → ℂ}
     (h1 : Integrable h volume) (h2 : MemLp h 2 volume) :
     Integrable (fun w : ℂ => ‖(𝓕 h) w‖ ^ 2) volume ∧
     ∫ w : ℂ, ‖(𝓕 h) w‖ ^ 2 = ∫ z : ℂ, ‖h z‖ ^ 2 := by
   let f2 : Lp ℂ 2 (volume : Measure ℂ) := h2.toLp h
   let F2 : Lp ℂ 2 (volume : Measure ℂ) := 𝓕 f2
   have hnorm_eq : ‖F2‖ = ‖f2‖ := Lp.norm_fourier_eq f2
-  have hae : (F2 : ℂ → ℂ) =ᵐ[volume] 𝓕 h := fourier_L2_ae_eq_L1 h1 h2
+  have hae : (F2 : ℂ → ℂ) =ᵐ[volume] 𝓕 h := b8 h1 h2
   have hnorm_sq_eq : ∀ (u : Lp ℂ 2 (volume : Measure ℂ)),
       ‖u‖ ^ 2 = ∫ z : ℂ, ‖(u : ℂ → ℂ) z‖ ^ 2 := by
     intro u
@@ -656,7 +656,7 @@ private lemma integral_norm_sq_fourier_eq {h : ℂ → ℂ}
     _ = ∫ z : ℂ, ‖h z‖ ^ 2 :=
         integral_congr_ae (h2.coeFn_toLp.mono fun z hz => by dsimp only; rw [hz])
 
-private lemma integral_Ioo_fourierChar_cos (a φ : ℝ) :
+private lemma c0 (a φ : ℝ) :
     ∫ θ in Set.Ioo (-Real.pi) Real.pi,
       (Real.fourierChar (-(a * Real.cos (θ - φ))) : ℂ) =
       ((2 * Real.pi * besselJ0 (2 * Real.pi * a) : ℝ) : ℂ) := by
@@ -736,7 +736,7 @@ private lemma integral_Ioo_fourierChar_cos (a φ : ℝ) :
   congr 1
   field_simp [hpi]
 
-private lemma integrable_complex_pow_mul_exp (m : ℕ) (b : ℝ) (hb : 0 < b) :
+private lemma c1 (m : ℕ) (b : ℝ) (hb : 0 < b) :
     Integrable (fun z : ℂ => ‖z‖ ^ m * Real.exp (-b * ‖z‖ ^ 2)) volume := by
   have hint := Complex.integral_rpow_mul_exp_neg_mul_rpow (p := 2) (q := (m : ℝ)) (b := b)
     (by norm_num) (by linarith [Nat.cast_nonneg (α := ℝ) m]) hb
@@ -752,18 +752,7 @@ private lemma integrable_complex_pow_mul_exp (m : ℕ) (b : ℝ) (hb : 0 < b) :
     positivity
   linarith
 
-private lemma integrable_poly_exp_complex (P : ℕ → ℝ) (N : ℕ) (b : ℝ) (hb : 0 < b) :
-    Integrable (fun z : ℂ => (∑ m ∈ Finset.range N, P m * ‖z‖ ^ m) * Real.exp (-b * ‖z‖ ^ 2))
-      volume := by
-  have hfun : (fun z : ℂ => (∑ m ∈ Finset.range N, P m * ‖z‖ ^ m) * Real.exp (-b * ‖z‖ ^ 2)) =
-      fun z => ∑ m ∈ Finset.range N, P m * (‖z‖ ^ m * Real.exp (-b * ‖z‖ ^ 2)) := by
-    funext z
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun m _ => by ring
-  rw [hfun]
-  exact integrable_finsetSum _ fun m _ => (integrable_complex_pow_mul_exp m b hb).const_mul _
-
-private lemma integrable_f_norm (p : ℕ) :
+private lemma c2 (p : ℕ) :
     Integrable (fun z : ℂ => f p ‖z‖) volume := by
   have hfun : (fun z : ℂ => f p ‖z‖) =
       fun z => ∑ k ∈ Finset.range (p + 1),
@@ -777,9 +766,9 @@ private lemma integrable_f_norm (p : ℕ) :
     ring
   rw [hfun]
   exact integrable_finsetSum _ fun k _ =>
-    (integrable_complex_pow_mul_exp (2 * k + 1) (1 / 2) (by norm_num)).const_mul _
+    (c1 (2 * k + 1) (1 / 2) (by norm_num)).const_mul _
 
-private lemma integrable_df_norm (p : ℕ) :
+private lemma c3 (p : ℕ) :
     Integrable (fun z : ℂ => |df p ‖z‖|) volume := by
   have hle : ∀ z : ℂ, |df p ‖z‖| ≤
       (∑ k ∈ Finset.range (p + 2),
@@ -792,11 +781,11 @@ private lemma integrable_df_norm (p : ℕ) :
     rw [abs_mul, abs_of_pos (Real.exp_pos _), show -‖z‖ ^ 2 / 2 = -(1 / 2 : ℝ) * ‖z‖ ^ 2 by ring,
       mul_comm (Real.exp _)]
     refine mul_le_mul_of_nonneg_right ?_ (Real.exp_pos _).le
-    rw [Q_eq_telescoped]
+    rw [a8]
     have hL : ∀ n ≤ p + 1, |genLaguerre n 0 (‖z‖ ^ 2)| ≤
         ∑ k ∈ Finset.range (p + 2), (Nat.choose n k : ℝ) / (k.factorial : ℝ) * ‖z‖ ^ (2 * k) := by
       intro n hn
-      rw [genLaguerre_zero_eq]
+      rw [a4]
       refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
       refine (Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono (Nat.succ_le_succ hn))
         (fun _ _ _ => abs_nonneg _)).trans ?_
@@ -872,21 +861,21 @@ private lemma integrable_df_norm (p : ℕ) :
       refine Finset.sum_congr rfl fun k _ => by ring
     rw [hfun]
     exact integrable_finsetSum _ fun k _ =>
-      (integrable_complex_pow_mul_exp (2 * k) (1 / 2) (by norm_num)).const_mul _
+      (c1 (2 * k) (1 / 2) (by norm_num)).const_mul _
   have hcont : Continuous (fun z : ℂ => |df p ‖z‖|) := by
     refine continuous_abs.comp ?_
-    unfold df Q genLaguerre genLaguerreDeriv
+    unfold df Q genLaguerre a0
     fun_prop
   exact hdom.mono' hcont.aestronglyMeasurable (Filter.Eventually.of_forall fun z => by
     rw [Real.norm_eq_abs, abs_abs]
     exact hle z)
 
-private lemma integrable_df_norm_sq (p : ℕ) :
+private lemma c4 (p : ℕ) :
     Integrable (fun z : ℂ => (df p ‖z‖) ^ 2) volume := by
   let c : ℕ → ℝ := fun j => if j = p + 1 then (p + 1 : ℝ) else if j = p then (p : ℝ) else -1
   have hQ_lin : ∀ u, Q p u = ∑ j ∈ Finset.range (p + 2), c j * genLaguerre j 0 u := by
     intro u
-    rw [Q_eq_telescoped, Finset.sum_range_succ, Finset.sum_range_succ]
+    rw [a8, Finset.sum_range_succ, Finset.sum_range_succ]
     have hsum : ∑ j ∈ Finset.range p, c j * genLaguerre j 0 u =
         -(∑ j ∈ Finset.range p, genLaguerre j 0 u) := by
       rw [← Finset.sum_neg_distrib]
@@ -911,7 +900,7 @@ private lemma integrable_df_norm_sq (p : ℕ) :
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [Finset.mul_sum, Finset.mul_sum]
     refine Finset.sum_congr rfl fun l _ => ?_
-    rw [genLaguerre_zero_eq j, genLaguerre_zero_eq l]
+    rw [a4 j, a4 l]
     have hmul : ∀ (A B : ℕ → ℝ) (E : ℝ),
         E * (c j * (∑ a ∈ Finset.range (j + 1), A a) * (c l * ∑ b ∈ Finset.range (l + 1), B b)) =
         ∑ a ∈ Finset.range (j + 1), ∑ b ∈ Finset.range (l + 1), E * (c j * A a * (c l * B b)) := by
@@ -926,7 +915,7 @@ private lemma integrable_df_norm_sq (p : ℕ) :
   rw [hfun]
   exact integrable_finsetSum _ fun j _ => integrable_finsetSum _ fun l _ =>
     integrable_finsetSum _ fun a _ => integrable_finsetSum _ fun b _ =>
-      (integrable_complex_pow_mul_exp (2 * (a + b)) 1 one_pos).const_mul _
+      (c1 (2 * (a + b)) 1 one_pos).const_mul _
 
 private noncomputable def g (p : ℕ) (z : ℂ) : ℂ := ((f p ‖z‖ : ℝ) : ℂ)
 
@@ -934,7 +923,7 @@ private noncomputable def psi (p : ℕ) (q : ℝ) : ℝ :=
   ∫ r in Set.Ioi (0 : ℝ),
     besselJ0 (q * r) * Real.exp (-r ^ 2 / 2) * genLaguerre p 1 (r ^ 2) * r ^ 2
 
-private lemma fourier_g_eq (p : ℕ) (w : ℂ) :
+private lemma c5 (p : ℕ) (w : ℂ) :
     (𝓕 (g p)) w = ((2 * Real.pi * psi p (2 * Real.pi * ‖w‖) : ℝ) : ℂ) := by
   rw [Real.fourier_eq]
   rw [← Complex.integral_comp_polarCoord_symm, polarCoord_target]
@@ -949,10 +938,10 @@ private lemma fourier_g_eq (p : ℕ) (w : ℂ) :
         funext z
         simp [g, Circle.norm_smul]
       rw [heq]
-      exact (integrable_f_norm p).abs
+      exact (c2 p).abs
     have hf_int : Integrable (fun z : ℂ => Real.fourierChar (-⟪z, w⟫) • g p z) volume := by
       rw [Real.fourierIntegral_convergent_iff]
-      exact (integrable_f_norm p).ofReal
+      exact (c2 p).ofReal
     have hmeas : AEStronglyMeasurable
         (fun q : ℝ × ℝ => q.1 • (Real.fourierChar (-⟪Complex.polarCoord.symm q, w⟫) •
           g p (Complex.polarCoord.symm q)))
@@ -1018,7 +1007,7 @@ private lemma fourier_g_eq (p : ℕ) (w : ℂ) :
       push_cast
       ring
     simp_rw [h1]
-    rw [integral_const_mul, integral_Ioo_fourierChar_cos (‖w‖ * r) (Complex.arg w),
+    rw [integral_const_mul, c0 (‖w‖ * r) (Complex.arg w),
       ← Complex.ofReal_mul]
     congr 1
     unfold f
@@ -1045,7 +1034,7 @@ private noncomputable def gx (p : ℕ) (z : ℂ) : ℂ :=
 private noncomputable def gy (p : ℕ) (z : ℂ) : ℂ :=
   if z = 0 then 0 else ((z.im / ‖z‖ * df p ‖z‖ : ℝ) : ℂ)
 
-private lemma norm_gx_le (p : ℕ) (z : ℂ) : ‖gx p z‖ ≤ |df p ‖z‖| := by
+private lemma c6 (p : ℕ) (z : ℂ) : ‖gx p z‖ ≤ |df p ‖z‖| := by
   unfold gx
   split_ifs with hz
   · simp
@@ -1055,7 +1044,7 @@ private lemma norm_gx_le (p : ℕ) (z : ℂ) : ‖gx p z‖ ≤ |df p ‖z‖| :
           mul_le_mul_of_nonneg_right hre (abs_nonneg _)
       _ = |df p ‖z‖| := one_mul _
 
-private lemma norm_gy_le (p : ℕ) (z : ℂ) : ‖gy p z‖ ≤ |df p ‖z‖| := by
+private lemma c7 (p : ℕ) (z : ℂ) : ‖gy p z‖ ≤ |df p ‖z‖| := by
   unfold gy
   split_ifs with hz
   · simp
@@ -1065,49 +1054,49 @@ private lemma norm_gy_le (p : ℕ) (z : ℂ) : ‖gy p z‖ ≤ |df p ‖z‖| :
           mul_le_mul_of_nonneg_right him (abs_nonneg _)
       _ = |df p ‖z‖| := one_mul _
 
-private lemma measurable_gx (p : ℕ) : Measurable (gx p) := by
+private lemma c8 (p : ℕ) : Measurable (gx p) := by
   unfold gx
   refine Measurable.ite (measurableSet_singleton 0) measurable_const ?_
   refine Complex.continuous_ofReal.measurable.comp ?_
   have hdf : Continuous (fun z : ℂ => df p ‖z‖) := by
-    unfold df Q genLaguerre genLaguerreDeriv
+    unfold df Q genLaguerre a0
     fun_prop
   exact (Complex.continuous_re.measurable.div continuous_norm.measurable).mul hdf.measurable
 
-private lemma measurable_gy (p : ℕ) : Measurable (gy p) := by
+private lemma c9 (p : ℕ) : Measurable (gy p) := by
   unfold gy
   refine Measurable.ite (measurableSet_singleton 0) measurable_const ?_
   refine Complex.continuous_ofReal.measurable.comp ?_
   have hdf : Continuous (fun z : ℂ => df p ‖z‖) := by
-    unfold df Q genLaguerre genLaguerreDeriv
+    unfold df Q genLaguerre a0
     fun_prop
   exact (Complex.continuous_im.measurable.div continuous_norm.measurable).mul hdf.measurable
 
-private lemma integrable_gx (p : ℕ) : Integrable (gx p) volume :=
-  (integrable_df_norm p).mono' (measurable_gx p).aestronglyMeasurable
-    (Filter.Eventually.of_forall (norm_gx_le p))
+private lemma d0 (p : ℕ) : Integrable (gx p) volume :=
+  (c3 p).mono' (c8 p).aestronglyMeasurable
+    (Filter.Eventually.of_forall (c6 p))
 
-private lemma integrable_gy (p : ℕ) : Integrable (gy p) volume :=
-  (integrable_df_norm p).mono' (measurable_gy p).aestronglyMeasurable
-    (Filter.Eventually.of_forall (norm_gy_le p))
+private lemma d1 (p : ℕ) : Integrable (gy p) volume :=
+  (c3 p).mono' (c9 p).aestronglyMeasurable
+    (Filter.Eventually.of_forall (c7 p))
 
-private lemma memLp_gx (p : ℕ) : MemLp (gx p) 2 volume := by
-  rw [memLp_two_iff_integrable_sq_norm (measurable_gx p).aestronglyMeasurable]
-  refine (integrable_df_norm_sq p).mono'
-    ((measurable_gx p).norm.pow_const 2).aestronglyMeasurable
+private lemma d2 (p : ℕ) : MemLp (gx p) 2 volume := by
+  rw [memLp_two_iff_integrable_sq_norm (c8 p).aestronglyMeasurable]
+  refine (c4 p).mono'
+    ((c8 p).norm.pow_const 2).aestronglyMeasurable
     (Filter.Eventually.of_forall fun z => ?_)
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← sq_abs (df p ‖z‖)]
-  exact pow_le_pow_left₀ (norm_nonneg _) (norm_gx_le p z) 2
+  exact pow_le_pow_left₀ (norm_nonneg _) (c6 p z) 2
 
-private lemma memLp_gy (p : ℕ) : MemLp (gy p) 2 volume := by
-  rw [memLp_two_iff_integrable_sq_norm (measurable_gy p).aestronglyMeasurable]
-  refine (integrable_df_norm_sq p).mono'
-    ((measurable_gy p).norm.pow_const 2).aestronglyMeasurable
+private lemma d3 (p : ℕ) : MemLp (gy p) 2 volume := by
+  rw [memLp_two_iff_integrable_sq_norm (c9 p).aestronglyMeasurable]
+  refine (c4 p).mono'
+    ((c9 p).norm.pow_const 2).aestronglyMeasurable
     (Filter.Eventually.of_forall fun z => ?_)
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← sq_abs (df p ‖z‖)]
-  exact pow_le_pow_left₀ (norm_nonneg _) (norm_gy_le p z) 2
+  exact pow_le_pow_left₀ (norm_nonneg _) (c7 p z) 2
 
-private lemma tendsto_f_norm_line (p : ℕ) (y : ℝ) :
+private lemma d4 (p : ℕ) (y : ℝ) :
     Tendsto (fun x : ℝ => f p ‖(x : ℂ) + (y : ℂ) * Complex.I‖) atTop (𝓝 0) ∧
     Tendsto (fun x : ℝ => f p ‖(x : ℂ) + (y : ℂ) * Complex.I‖) atBot (𝓝 0) := by
   have htend_f : Tendsto (f p) atTop (𝓝 0) := by
@@ -1154,7 +1143,7 @@ private lemma tendsto_f_norm_line (p : ℕ) (y : ℝ) :
       _ ≤ ‖(x : ℂ) + (y : ℂ) * Complex.I‖ := Complex.abs_re_le_norm _
   exact ⟨htend_f.comp hnorm_top, htend_f.comp hnorm_bot⟩
 
-private lemma fourier_gx_eq (p : ℕ) (w : ℂ) :
+private lemma d5 (p : ℕ) (w : ℂ) :
     (𝓕 (gx p)) w = (2 * Real.pi * Complex.I * (w.re : ℂ)) * (𝓕 (g p)) w := by
   have hline : ∀ y : ℝ, y ≠ 0 →
       Integrable (fun x : ℝ =>
@@ -1200,7 +1189,7 @@ private lemma fourier_gx_eq (p : ℕ) (w : ℂ) :
           (gx p ((x : ℂ) + (y : ℂ) * Complex.I)) x := by
         have hreal : HasDerivAt (fun t : ℝ => f p ‖(t : ℂ) + (y : ℂ) * Complex.I‖)
             (df p ‖(x : ℂ) + (y : ℂ) * Complex.I‖ * (x / ‖(x : ℂ) + (y : ℂ) * Complex.I‖)) x :=
-          (hasDerivAt_f p _).comp x hrad_deriv
+          (b6 p _).comp x hrad_deriv
         have hcomp : HasDerivAt (fun t : ℝ => ((f p ‖(t : ℂ) + (y : ℂ) * Complex.I‖ : ℝ) : ℂ))
             (((df p ‖(x : ℂ) + (y : ℂ) * Complex.I‖ *
               (x / ‖(x : ℂ) + (y : ℂ) * Complex.I‖) : ℝ) : ℂ)) x :=
@@ -1237,7 +1226,7 @@ private lemma fourier_gx_eq (p : ℕ) (w : ℂ) :
       exact (hchar_deriv.mul hg_deriv).congr_deriv (by dsimp only [F, F']; ring)
     have hF'_int : Integrable F' volume :=
       (hint_g.const_mul _).add hint_gx
-    have htend := tendsto_f_norm_line p y
+    have htend := d4 p y
     have hF_top : Tendsto F atTop (𝓝 0) := by
       refine squeeze_zero_norm (fun x => ?_) (by simpa using htend.1.abs)
       dsimp only [F, g]
@@ -1260,7 +1249,7 @@ private lemma fourier_gx_eq (p : ℕ) (w : ℂ) :
       (Real.fourierChar (-⟪Complex.equivRealProdCLM.symm q, w⟫) : ℂ) *
         gx p (Complex.equivRealProdCLM.symm q)) volume := by
     have h1 : Integrable (fun z : ℂ => Real.fourierChar (-⟪z, w⟫) • gx p z) volume :=
-      (Real.fourierIntegral_convergent_iff w).mpr (integrable_gx p)
+      (Real.fourierIntegral_convergent_iff w).mpr (d0 p)
     have h2 := Complex.volume_preserving_equiv_real_prod.symm.integrable_comp_emb
       Complex.measurableEquivRealProd.symm.measurableEmbedding |>.mpr h1
     refine h2.congr (Filter.Eventually.of_forall fun q => ?_)
@@ -1269,7 +1258,7 @@ private lemma fourier_gx_eq (p : ℕ) (w : ℂ) :
       (Real.fourierChar (-⟪Complex.equivRealProdCLM.symm q, w⟫) : ℂ) *
         g p (Complex.equivRealProdCLM.symm q)) volume := by
     have h1 : Integrable (fun z : ℂ => Real.fourierChar (-⟪z, w⟫) • g p z) volume :=
-      (Real.fourierIntegral_convergent_iff w).mpr (integrable_f_norm p).ofReal
+      (Real.fourierIntegral_convergent_iff w).mpr (c2 p).ofReal
     have h2 := Complex.volume_preserving_equiv_real_prod.symm.integrable_comp_emb
       Complex.measurableEquivRealProd.symm.measurableEmbedding |>.mpr h1
     refine h2.congr (Filter.Eventually.of_forall fun q => ?_)
@@ -1324,7 +1313,7 @@ private lemma fourier_gx_eq (p : ℕ) (w : ℂ) :
   filter_upwards [hae_ne, hae_gx, hae_g] with y hy h1 h2
   exact hline y hy h1 h2
 
-private lemma fourier_gy_eq (p : ℕ) (w : ℂ) :
+private lemma d6 (p : ℕ) (w : ℂ) :
     (𝓕 (gy p)) w = (2 * Real.pi * Complex.I * (w.im : ℂ)) * (𝓕 (g p)) w := by
   let rot : ℂ ≃ₗᵢ[ℝ] ℂ :=
     { toFun := fun z => Complex.I * z
@@ -1356,24 +1345,24 @@ private lemma fourier_gy_eq (p : ℕ) (w : ℂ) :
   have h2 : (𝓕 (g p)) (rot.symm w) = (𝓕 (g p)) w := by
     conv_rhs => rw [hg_rot]
     exact (Real.fourier_comp_linearIsometry rot.symm (g p) w).symm
-  rw [h1, fourier_gx_eq p (rot.symm w), h2]
+  rw [h1, d5 p (rot.symm w), h2]
   have hre : (rot.symm w).re = w.im := by
     change (-Complex.I * w).re = w.im
     simp
   rw [hre]
 
-private theorem main_proof (p : ℕ) :
+private theorem d7 (p : ℕ) :
     ∫ q in Set.Ioi (0 : ℝ),
       q ^ 3 * (∫ r in Set.Ioi (0 : ℝ),
         besselJ0 (q * r) * Real.exp (-r ^ 2 / 2) * genLaguerre p 1 (r ^ 2) * r ^ 2) ^ 2 =
       ((p + 1 : ℝ) * (2 * p + 1 : ℝ)) / 2 := by
-  obtain ⟨hfx_sq_int, hpx⟩ := integral_norm_sq_fourier_eq (integrable_gx p) (memLp_gx p)
-  obtain ⟨hfy_sq_int, hpy⟩ := integral_norm_sq_fourier_eq (integrable_gy p) (memLp_gy p)
+  obtain ⟨hfx_sq_int, hpx⟩ := b9 (d0 p) (d2 p)
+  obtain ⟨hfy_sq_int, hpy⟩ := b9 (d1 p) (d3 p)
   have hsum_eq : (∫ w : ℂ, ‖(𝓕 (gx p)) w‖ ^ 2) + (∫ w : ℂ, ‖(𝓕 (gy p)) w‖ ^ 2) =
       (∫ z : ℂ, ‖gx p z‖ ^ 2) + (∫ z : ℂ, ‖gy p z‖ ^ 2) := by
     rw [hpx, hpy]
   rw [← integral_add hfx_sq_int hfy_sq_int,
-    ← integral_add (memLp_gx p).norm.integrable_sq (memLp_gy p).norm.integrable_sq] at hsum_eq
+    ← integral_add (d2 p).norm.integrable_sq (d3 p).norm.integrable_sq] at hsum_eq
   have hspatial : (∫ z : ℂ, (‖gx p z‖ ^ 2 + ‖gy p z‖ ^ 2)) =
       2 * Real.pi * ∫ r in Ioi (0 : ℝ), r * (df p r) ^ 2 := by
     have hae : (fun z : ℂ => ‖gx p z‖ ^ 2 + ‖gy p z‖ ^ 2) =ᵐ[volume]
@@ -1404,7 +1393,7 @@ private theorem main_proof (p : ℕ) :
     have hfun : (fun w : ℂ => ‖(𝓕 (gx p)) w‖ ^ 2 + ‖(𝓕 (gy p)) w‖ ^ 2) =
         fun w => (2 * Real.pi * ‖w‖) ^ 2 * (2 * Real.pi * psi p (2 * Real.pi * ‖w‖)) ^ 2 := by
       funext w
-      rw [fourier_gx_eq, fourier_gy_eq, fourier_g_eq]
+      rw [d5, d6, c5]
       simp only [norm_mul, Complex.norm_real, Complex.norm_I, Complex.norm_ofNat, Real.norm_eq_abs,
         abs_of_pos Real.pi_pos, abs_two, mul_one]
       have hnsq : w.re ^ 2 + w.im ^ 2 = ‖w‖ ^ 2 := by
@@ -1444,7 +1433,7 @@ private theorem main_proof (p : ℕ) :
       field_simp [hpi]
     rw [hsub]
     ring
-  rw [hfreq, hspatial, integral_r_mul_df_sq] at hsum_eq
+  rw [hfreq, hspatial, b7] at hsum_eq
   have hpi : (2 * Real.pi : ℝ) ≠ 0 := by positivity
   exact mul_left_cancel₀ hpi hsum_eq
 
@@ -1453,4 +1442,4 @@ end LineIBPAndMain
 end MO403616
 
 theorem OMA.solution : type_of% @OMA.S_mo_403616.main :=
-  MO403616.main_proof
+  MO403616.d7
