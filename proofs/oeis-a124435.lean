@@ -98,7 +98,7 @@ private lemma DivP.inv_nat {p : ℕ} {n : ℕ} (hpn : ¬ p ∣ n) (hn : 0 < n) :
 -- faulhaberPoly_coeff, sdPoly, sdPoly_eval, sdPoly_odd, coeff_comp_C_mul_X, sdPoly_coeff_even,
 -- sdPoly_natDegree_le, sdPoly_diff_divP, expPoly, logPoly, expPoly_eval_add_sub_mul, expPoly_eval_sum,
 -- expPoly_comp_logPoly_coeff, expPoly_logPoly_divP, kazandzidis_aux_phi and factorial_mul_p_eq.
--- The PDiv code below (PDiv through kazandzidis_choose_pdiv) is reused verbatim; added DivP.of_PDiv;
+-- The PDiv code below is a selection of declarations (PDiv through kazandzidis_choose_pdiv), each reused verbatim; added DivP.of_PDiv;
 -- rewrote kazandzidis (statement now uses padicValNat p a + padicValNat p b + padicValNat p (a - b);
 -- new proof derives it from kazandzidis_choose_pdiv instead of the exp/log polynomial argument).
 -- Credit for the construction: @draonbioetl (proofs/oeis-a376458.lean, PR 67759)
