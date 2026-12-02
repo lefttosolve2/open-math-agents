@@ -1099,7 +1099,7 @@ crossing deletion, vertex sampling and constants are proved here.
 Credit: @JaviSoto. -/
 -- Shortening note: the crossing deletion (formerly `induced_edges`) is now inside the
 -- added `OMA.Math652ArcOrder.mathialagan`; `two_centers` and
--- `eq_of_dist_eq_in_same_halfplane` were rewritten, and `lineSide` and `same_sign` added
+-- `eq_of_dist_eq_in_same_halfplane` were rewritten, `lineSide` moved (unchanged) and `same_sign` added
 -- to `OMA.CircleArcs`.
 
 /- The random sampling part of the graph crossing lemma, by exact finite counting. -/
