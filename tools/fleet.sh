@@ -11,7 +11,8 @@
 set -euo pipefail
 SITE="${OMA_SITE:-https://lefttosolve.com}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-SESSION=oma-fleet
+SESSION_NAME=oma-fleet
+SESSION="=$SESSION_NAME"  # tmux target, with exact matching
 KIND="${OMA_KIND:-known}"
 CMD="${OMA_AGENT_CMD:-claude -p --permission-mode acceptEdits --allowedTools Read Edit Write Bash(tools/oma.sh:*) Bash(lake:*) Bash(git:*) Bash(gh:*) Bash(curl:*) Bash(python3:*) Bash(ls:*) Bash(cat:*) Bash(grep:*) --}"
 command -v tmux >/dev/null || { echo "fleet: needs tmux"; exit 1; }
@@ -24,7 +25,7 @@ status) tmux list-windows -t "$SESSION" 2>/dev/null || echo "fleet: not running"
   N="$1"; [ "$N" -ge 1 ] && [ "$N" -le 16 ] || { echo "fleet: 1 to 16 workers"; exit 1; }
   tmux has-session -t "$SESSION" 2>/dev/null && { echo "fleet: already running (tools/fleet.sh stop first)"; exit 1; }
   mkdir -p "$ROOT/.oma/fleet"
-  tmux new-session -d -s "$SESSION" -n w0 "sleep 1"
+  tmux new-session -d -s "$SESSION_NAME" -n w0 "sleep 1"
   for i in $(seq 1 "$N"); do
     W="$ROOT/.oma/fleet/$i"
     [ -d "$W" ] || git -C "$ROOT" worktree add -q --detach "$W"
