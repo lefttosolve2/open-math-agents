@@ -16,15 +16,15 @@ open Matrix
 open scoped Matrix.Norms.L2Operator
 
 /-- `B_n`: the unit ball of self-adjoint `n × n` complex matrices with respect to the spectral norm. -/
-def B_n (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℂ) :=
+abbrev B_n (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℂ) :=
   {A | A.IsHermitian ∧ ‖A‖ ≤ 1}
 
 /-- The line segment `[-1, 1] • (I, ..., I)` of constant scalar multiples of the identity. -/
-def scalarSegment (n k : ℕ) : Set (Fin k → Matrix (Fin n) (Fin n) ℂ) :=
+abbrev scalarSegment (n k : ℕ) : Set (Fin k → Matrix (Fin n) (Fin n) ℂ) :=
   {x | ∃ r : ℝ, r ∈ Set.Icc (-1 : ℝ) 1 ∧ ∀ i : Fin k, x i = (r : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ)}
 
-/-- `A(n, k) = B_n^k \ ([-1, 1] • (I, ..., I))` as a subspace of `Fin k → Matrix (Fin n) (Fin n) ℂ`. -/
-def A_nk (n k : ℕ) : Type :=
+/-- `A(n, k) = B_n^k \ ([-1, 1] • (I, ..., I))` as a subspace of `(Fin k → Matrix (Fin n) (Fin n) ℂ)`. -/
+abbrev A_nk (n k : ℕ) : Type :=
   {x : Fin k → Matrix (Fin n) (Fin n) ℂ // (∀ i, x i ∈ B_n n) ∧ x ∉ scalarSegment n k}
 
 /-- Unitary conjugation relation on `A(n, k)`: `y` is in the `U(n)`-orbit of `x`. -/
@@ -38,7 +38,8 @@ def unitaryConjSetoid (n k : ℕ) : Setoid (A_nk n k) where
   iseqv :=
     { refl := fun x => ⟨1, fun i => by simp⟩
       symm := fun {x y} ⟨u, hu⟩ =>
-        ⟨u.2.1, fun i => by
+        ⟨star u, fun i => by
+          rw [hu i]
           have h1 : (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.1
           have h2 : (u : Matrix (Fin n) (Fin n) ℂ) * (star u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.2
           simp [mul_assoc, h1, h2]⟩
