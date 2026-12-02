@@ -43,20 +43,14 @@ def H3 : Prop :=
 
 theorem main : H1 → H2 → H3 → OMA.R_WeierstrassCurve_Affine_NumberField_weakBSD_R2_H2_R3_H1_R1.H2 := by
   intro h1 h2 h3 K _ _ _ E _ L hL
-  match hr : Module.finrank ℤ E.«Point» with
-  | 0 =>
-    have hpow : (-1 : ℂ) ^ (Module.finrank ℤ E.«Point» : ℤ) = 1 := by
-      rw [hr, Nat.cast_zero, zpow_zero]
-    exact (h1 K E L hL hr).mono fun t ht ↦ by
-      rw [hpow, one_mul]
+  by_cases hr0 : Module.finrank ℤ E.«Point» = 0
+  · exact (h1 K E L hL hr0).mono fun t ht ↦ by
+      rw [hr0, Nat.cast_zero, zpow_zero, one_mul]
       exact ht
-  | 1 =>
-    have hpow : (-1 : ℂ) ^ (Module.finrank ℤ E.«Point» : ℤ) = -1 := by
-      rw [hr, Nat.cast_one, zpow_one]
-    exact (h2 K E L hL hr).mono fun t ht ↦ by
-      rw [hpow, neg_one_mul, Complex.neg_re, neg_pos]
-      exact ht
-  | n + 2 =>
-    exact h3 K E L hL (by omega)
+  · by_cases hr1 : Module.finrank ℤ E.«Point» = 1
+    · exact (h2 K E L hL hr1).mono fun t ht ↦ by
+        rw [hr1, Nat.cast_one, zpow_one, neg_one_mul, Complex.neg_re, neg_pos]
+        exact ht
+    · exact h3 K E L hL (by omega)
 
 end OMA.R_WeierstrassCurve_Affine_NumberField_weakBSD_R2_H2_R3_H1_R1_H2_R3
