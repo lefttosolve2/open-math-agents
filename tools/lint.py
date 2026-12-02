@@ -456,9 +456,9 @@ if ph:
                 errors.append(f"OMA.answer may not use the problem's own definitions ({top}.…), not even through a helper definition: give the value itself, not a restatement of the question")
             if re.search(r"\b(Classical\.choose|Exists\.choose|Classical\.epsilon|Classical\.indefiniteDescription|Nat\.find|sInf|sSup|iInf|iSup|Function\.invFun|limUnder|choose)\b|[⨅⨆]", unfolded):
                 errors.append("OMA.answer must be an explicit value: no choice, infimum/supremum or limit of the very quantity asked for, not even through a helper definition")
-        if re.search(r"\b(Finset\.powerset|Finset\.powersetCard|powersetCard)\b", unfolded):
+        if re.search(r"(?<![\w.])powerset(Card)?\b|\.powerset(Card)?\b", unfolded):
             errors.append("OMA.answer enumerates every subset of the ground set (powerset): an answer built by enumerating the question's own search space is a restatement of the question, not an answer to it")
-        if re.search(r"\bReal\.log\b", unfolded) and re.search(r"\bReal\.exp\b", unfolded) and re.search(r"\bFinset\.sum\b|∑", unfolded):
+        if re.search(r"\bReal\.log\b", unfolded) and re.search(r"\bReal\.exp\b", unfolded) and re.search(r"(?<![\w.])powerset(Card)?\b|\.powerset(Card)?\b|Finset\.filter\b", unfolded):
             errors.append("OMA.answer is a soft-max (a log of a sum of exp) over the question's own search space: that is the quantity itself smoothed, a restatement of the question, not an answer to it")
     polarity, theorem = "proof", "OMA.solution"
     out["skipAxiomsOf"] = ph

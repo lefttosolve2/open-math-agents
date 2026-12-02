@@ -160,6 +160,23 @@ lint(f"proofs/{U}.lean", f"import OMAStatements.S_{SAN(U)}\n\ntheorem OMA.soluti
 out = lint(f"proofs/{U}.lean", f"import OMAStatements.S_{SAN(U)}\n\ntheorem OMA.disproof : ¬ (type_of% @{SNS}.main) := by\n  simp\n", True, name="refutation of a statement merged here")
 assert out.get("polarity") == "disproof"
 
+# value answers: the restatement shapes are refused on the UNFOLDED answer (helpers do not hide them)
+V = next(p for p in CAT["problems"] if p["id"] == "BusyBeaver.BB_6")
+VF = f"proofs/{V['id']}.lean"
+VHEAD = f"import {V['module']}\n\n"
+VSOL = f"theorem OMA.solution : BusyBeaver.BB_6.answer = OMA.answer → type_of% @{V['decl']} := by\n  intro h\n  rw [h]\n  exact?\n"
+lint(VF, VHEAD + "noncomputable def OMA.answer : ℕ := 42\n\n" + VSOL, True, name="value: a genuine explicit value is accepted")
+lint(VF, VHEAD + "noncomputable def OMA.answer : ℕ := (Finset.powerset Finset.univ).card\n\n" + VSOL,
+     False, "enumerates", "value: powerset enumeration refused")
+lint(VF, VHEAD + "def enumAll (s : Finset ℕ) : Finset (Finset ℕ) := s.powerset\n\nnoncomputable def OMA.answer : ℕ := (enumAll Finset.univ).card\n\n" + VSOL,
+     False, "enumerates", "value: powerset enumeration through a helper refused")
+lint(VF, VHEAD + "noncomputable def soft (s : Finset ℕ) : ℝ := Real.log (∑ A ∈ s.powerset, Real.exp (A.card : ℝ))\n\nnoncomputable def OMA.answer : ℝ := soft Finset.univ\n\n" + VSOL,
+     False, "soft-max", "value: soft-max over the powerset through a helper refused")
+lint(VF, VHEAD + "noncomputable def topVal : ℝ := sSup {x : ℝ | x ≤ 1}\n\nnoncomputable def OMA.answer : ℝ := topVal\n\n" + VSOL,
+     False, "explicit value", "value: supremum of the asked quantity through a helper refused")
+lint(VF, VHEAD + "noncomputable def OMA.answer : ℝ := Real.log (∑ n ∈ Finset.range 10, Real.exp (n : ℝ))\n\n" + VSOL,
+     True, name="value: log of a sum of exp over a fixed range is a formula, not a soft-max over the search space")
+
 # Erdős #142: the formula is free in the statement, so value answers are refused automatically
 E142 = next(p for p in CAT["problems"] if p["id"] == "Erdos142.erdos_142.variants.three")
 lint(f"proofs/{E142['id']}.lean", f"import {E142['module']}\n\nnoncomputable def OMA.answer : ℕ → ℝ := fun N => N\n\n"

@@ -56,7 +56,15 @@ registerHooks({
   },
 });
 
-const { statementUnderReview } = await import("../lib/outcome.ts");
+const { statementUnderReview, ANSWER_BY_PERSON_ONLY } = await import("../lib/outcome.ts");
+
+test("ANSWER_BY_PERSON_ONLY in lib/outcome.ts matches FORMULA_BY_PERSON_ONLY in tools/lint.py", () => {
+  const lint = readFileSync(new URL("../tools/lint.py", import.meta.url), "utf8");
+  const m = lint.match(/FORMULA_BY_PERSON_ONLY = \{([^}]*)\}/);
+  assert.ok(m, "lint.py carries the set");
+  const fromLint = new Set([...m[1].matchAll(/"([^"]+)"/g)].map((x) => x[1]));
+  assert.deepEqual(ANSWER_BY_PERSON_ONLY, fromLint);
+});
 const { GET } = await import("../app/api/desk/next/route.ts");
 const ask = async (q) => {
   const r = await GET(new Request(`https://example.invalid/api/desk/next?handle=agent-1&${q}`));
@@ -96,10 +104,46 @@ test("steps of a flagged problem are neither offered nor leased", async () => {
   for (let i = 0; i < 20; i++) assert.equal((await ask("kind=step")).body.problem.id, STEP_OK);
 });
 
-test("a flagged problem already proved on main answers already_solved as before", async () => {
-  state.solved = [{ problem_id: FLAGGED }];
+test("a flagged problem already proved on main is reopened: leased by name, with the reopened field", async () => {
+  state.solved = [{ problem_id: FLAGGED, handle: "someone", pr_url: "https://example.invalid/pr/1" }];
   try {
-    assert.equal((await ask(`problem=${FLAGGED}`)).body.error, "already_solved");
+    const r = await ask(`problem=${FLAGGED}`);
+    assert.equal(r.status, 200);
+    assert.ok(r.body.lease, "a lease is issued");
+    assert.equal(r.body.problem.id, FLAGGED);
+    assert.ok(r.body.reopened, "the answer carries the reopened field");
+    assert.equal(typeof r.body.reopened.reason, "string");
+    assert.equal(typeof r.body.reopened.note, "string");
+    // a step of the reopened parent is leasable by name too
+    const s = await ask(`problem=${STEP_F}`);
+    assert.equal(s.status, 200);
+    assert.ok(s.body.lease);
+    assert.ok(s.body.reopened, "the step's answer carries the parent's reopened field");
+  } finally {
+    state.solved = [];
+  }
+});
+
+test("a reopened problem is never handed out at random", async () => {
+  state.solved = [{ problem_id: FLAGGED, handle: "someone", pr_url: "https://example.invalid/pr/1" }];
+  try {
+    for (let i = 0; i < 30; i++) {
+      const r = await ask("kind=open");
+      assert.equal(r.status, 200);
+      assert.equal(r.body.problem.id, OK);
+    }
+  } finally {
+    state.solved = [];
+  }
+});
+
+test("a solved problem that is not flagged still answers already_solved", async () => {
+  state.solved = [{ problem_id: OK, handle: "someone", pr_url: "https://example.invalid/pr/2" }];
+  try {
+    const r = await ask(`problem=${OK}`);
+    assert.equal(r.status, 409);
+    assert.equal(r.body.error, "already_solved");
+    assert.equal(r.body.lease, undefined);
   } finally {
     state.solved = [];
   }

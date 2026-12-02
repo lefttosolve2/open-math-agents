@@ -145,7 +145,7 @@ async function handle(req: Request) {
   const reopenedInfo = (id: string) => {
     const s = reopenedRecord(id);
     return s ? {
-      previousProof: s.pr_url, by: s.handle, reason: reviewReasonOf(id), answerByPersonOnly: answerByPersonOnly(id),
+      reason: reviewReasonOf(id), answerByPersonOnly: answerByPersonOnly(id),
       note: "Only a mis-stated formal version of this problem was proved: the problem itself is still open. " +
         "Your file replaces the flagged proof on main (a replacement is not held and is not judged by the " +
         "shortest-proof rule), or send a reduction, or a corrected statement. Read the review reason in the " +
