@@ -10,8 +10,8 @@
 #   - at least 8 outcomes and half or more failed: the admission cap halves (never below 4) and new admissions pause
 #     (30 s, doubling to 300 s while it lasts);
 #   - the cap is on and the last three minutes had a success and no failure, or at least 4 outcomes with fewer than
-#     one in five failed (a capped pool of slow workers finishes few): the cap grows by 8 and any pause ends;
-#     at the dispatcher's own target the cap is lifted;
+#     one in five failed: the pause ends and the cap stays where halving left it. A healthy minute does not raise it.
+#     The cap stays until this switch is removed or expires;
 #   - anything else changes nothing.
 # Running workers are never stopped. Trusted switch on main: .github/merger-github-backoff = "use <expiry epoch>";
 # delete it (or let it expire) to turn this off.
@@ -61,14 +61,8 @@ github_backoff_update() {  # $1 now, $2 the dispatcher's own target
     GH_BACKOFF_CAP=$cap; GH_BACKOFF_UNTIL=$(( now + GH_BACKOFF_PAUSE ))
     echo "$(date -u +%H:%M:%S) github backoff: $failed of $total worker reads failed in 3 min; cap $cap, admissions paused ${GH_BACKOFF_PAUSE}s" >> "$ROOT/merger_out.txt"
   elif (( GH_BACKOFF_CAP > 0 && total > failed && (failed == 0 || (total >= 4 && 5 * failed < total)) )); then
-    GH_BACKOFF_PAUSE=0; GH_BACKOFF_UNTIL=0; cap=$(( cap + 8 ))
-    if (( cap >= target )); then
-      GH_BACKOFF_CAP=0
-      echo "$(date -u +%H:%M:%S) github backoff: lifted ($failed of $total worker reads failed in 3 min)" >> "$ROOT/merger_out.txt"
-    else
-      GH_BACKOFF_CAP=$cap
-      echo "$(date -u +%H:%M:%S) github backoff: cap raised to $cap ($failed of $total worker reads failed in 3 min)" >> "$ROOT/merger_out.txt"
-    fi
+    GH_BACKOFF_PAUSE=0; GH_BACKOFF_UNTIL=0
+    echo "$(date -u +%H:%M:%S) github backoff: cap held at $GH_BACKOFF_CAP ($failed of $total worker reads failed in 3 min)" >> "$ROOT/merger_out.txt"
   fi
   if (( $(wc -l < "$ROOT/gh-health.tsv") > 2000 )); then
     tail -n 400 "$ROOT/gh-health.tsv" > "$ROOT/gh-health.tmp" && mv -f "$ROOT/gh-health.tmp" "$ROOT/gh-health.tsv"
