@@ -32,14 +32,6 @@ private lemma φ_neg (t : ℝ) : φ (-t) = φ t := by simp [φ, abs_neg]
 private lemma φ_eq_zero_iff (t : ℝ) : φ t = 0 ↔ |t| ≤ 1 / 2 := by
   simp only [φ, sq_eq_zero_iff, max_eq_right_iff, sub_nonpos]
 
-private lemma φ_pos {t : ℝ} (ht : 1 / 2 < |t|) : 0 < φ t :=
-  sq_pos_of_pos (lt_max_of_lt_left (sub_pos.2 ht))
-
-private lemma φ_ge_one {t : ℝ} (ht : 3 / 2 ≤ |t|) : 1 ≤ φ t := by
-  have h1 : (1 : ℝ) ≤ max (|t| - 1 / 2) 0 := le_max_of_le_left (by linarith)
-  have h2 : (1 : ℝ) ^ 2 ≤ (max (|t| - 1 / 2) 0) ^ 2 := by nlinarith
-  simpa [φ] using h2
-
 private lemma φ_mono_abs {a b : ℝ} (hab : |a| ≤ |b|) : φ a ≤ φ b := by
   have h1 : max (|a| - 1 / 2) 0 ≤ max (|b| - 1 / 2) 0 := max_le_max (by linarith) le_rfl
   have h2 : 0 ≤ max (|a| - 1 / 2) 0 := le_max_right _ _
@@ -130,41 +122,25 @@ private lemma hasDerivAt_φ (t : ℝ) : HasDerivAt φ (φ' t) t := by
         intro ε hε
         refine Metric.eventually_nhds_iff.2 ⟨ε, hε, fun h hh => ?_⟩
         rw [dist_zero_right, Real.norm_eq_abs] at hh
-        rcases hcases with rfl | rfl
-        · have hφ0 : φ (1 / 2) = 0 := (φ_eq_zero_iff _).2 (by norm_num)
-          have hφ'0 : φ' (1 / 2) = 0 := by unfold φ'; norm_num
-          rw [hφ0, hφ'0, sub_zero, smul_zero, sub_zero, Real.norm_eq_abs,
+        have hspan : ∀ t : ℝ, |t| = 1 / 2 → ‖φ (t + h) - φ t - h • φ' t‖ ≤ ε * ‖h‖ := by
+          intro t ht
+          have ht0 : φ t = 0 := (φ_eq_zero_iff t).2 ht.le
+          have ht' : φ' t = 0 := by
+            obtain ⟨h1, h2⟩ := abs_le.1 ht.le
+            unfold φ'
+            split_ifs <;> linarith
+          rw [ht0, ht', sub_zero, smul_zero, sub_zero, Real.norm_eq_abs,
             abs_of_nonneg (φ_nonneg _), Real.norm_eq_abs]
-          have hle : φ (1 / 2 + h) ≤ |h| ^ 2 := by
-            by_cases ha : |1 / 2 + h| ≤ 1 / 2
-            · rw [(φ_eq_zero_iff _).2 ha]
-              exact sq_nonneg _
-            · have hb : |1 / 2 + h| - 1 / 2 ≤ |h| := by
-                have := abs_add_le (1 / 2 : ℝ) h
-                linarith [show |(1 / 2 : ℝ)| = 1 / 2 by norm_num]
-              have hc : max (|1 / 2 + h| - 1 / 2) 0 ≤ |h| := max_le hb (abs_nonneg _)
-              exact pow_le_pow_left₀ (le_max_right _ _) hc 2
+          have htri : |t + h| ≤ 1 / 2 + |h| := by
+            calc
+              |t + h| ≤ |t| + |h| := abs_add_le _ _
+              _ = 1 / 2 + |h| := by rw [ht]
+          have hc : max (|t + h| - 1 / 2) 0 ≤ |h| := max_le (by linarith) (abs_nonneg _)
           calc
-            φ (1 / 2 + h) ≤ |h| ^ 2 := hle
+            φ (t + h) ≤ |h| ^ 2 := pow_le_pow_left₀ (le_max_right _ _) hc 2
             _ = |h| * |h| := sq _
             _ ≤ ε * |h| := mul_le_mul_of_nonneg_right hh.le (abs_nonneg _)
-        · have hφ0 : φ (-1 / 2) = 0 := (φ_eq_zero_iff _).2 (by norm_num)
-          have hφ'0 : φ' (-1 / 2) = 0 := by unfold φ'; norm_num
-          rw [hφ0, hφ'0, sub_zero, smul_zero, sub_zero, Real.norm_eq_abs,
-            abs_of_nonneg (φ_nonneg _), Real.norm_eq_abs]
-          have hle : φ (-1 / 2 + h) ≤ |h| ^ 2 := by
-            by_cases ha : |-1 / 2 + h| ≤ 1 / 2
-            · rw [(φ_eq_zero_iff _).2 ha]
-              exact sq_nonneg _
-            · have hb : |-1 / 2 + h| - 1 / 2 ≤ |h| := by
-                have := abs_add_le (-1 / 2 : ℝ) h
-                linarith [show |(-1 / 2 : ℝ)| = 1 / 2 by norm_num]
-              have hc : max (|-1 / 2 + h| - 1 / 2) 0 ≤ |h| := max_le hb (abs_nonneg _)
-              exact pow_le_pow_left₀ (le_max_right _ _) hc 2
-          calc
-            φ (-1 / 2 + h) ≤ |h| ^ 2 := hle
-            _ = |h| * |h| := sq _
-            _ ≤ ε * |h| := mul_le_mul_of_nonneg_right hh.le (abs_nonneg _)
+        rcases hcases with rfl | rfl <;> exact hspan _ (by norm_num)
 
 private structure c0 : Type where
   toFun : ℕ → ℝ
@@ -245,9 +221,6 @@ private lemma summable_φ (x : c0) : Summable (fun n : ℕ => φ (x.toFun n)) :=
   exact summable_of_ne_finset_zero (s := Finset.range N) fun n hn =>
     (φ_eq_zero_iff _).2 (hN n (Nat.le_of_not_lt (Finset.mem_range.not.1 hn)))
 
-private lemma F_nonneg (x : c0) : 0 ≤ F x :=
-  tsum_nonneg fun _ => φ_nonneg _
-
 private lemma φ_le_F (x : c0) (n : ℕ) : φ (x.toFun n) ≤ F x :=
   (summable_φ x).le_tsum n fun _ _ => φ_nonneg _
 
@@ -288,6 +261,16 @@ private lemma F_antitone_smul (x : c0) {r₁ r₂ : ℝ} (hr₁ : 0 < r₁) (hr 
 
 private def gaugeSet (x : c0) : Set ℝ := { r : ℝ | 0 < r ∧ F (r⁻¹ • x) ≤ 1 }
 
+private lemma two_mul_mem_gaugeSet {x : c0} {B : ℝ} (hB : 0 < B)
+    (hx : ∀ n : ℕ, |x.toFun n| ≤ B) : 2 * B ∈ gaugeSet x := by
+  refine ⟨by positivity, ?_⟩
+  have hle : ∀ n ≥ 0, |((2 * B)⁻¹ • x).toFun n| ≤ 1 / 2 := fun n _ => by
+    simp only [smul_apply, abs_mul, abs_inv, abs_of_pos (by positivity : 0 < 2 * B)]
+    rw [inv_mul_eq_div, div_le_div_iff₀ (by positivity) (by norm_num)]
+    linarith [hx n]
+  rw [F_eq_sum_range hle]
+  simp
+
 open Classical in
 instance : Norm c0 where
   norm x := if x = 0 then 0 else sInf (gaugeSet x)
@@ -299,13 +282,7 @@ private lemma norm_def_ne_zero {x : c0} (hx : x ≠ 0) : ‖x‖ = sInf (gaugeSe
 
 private lemma gaugeSet_nonempty (x : c0) : (gaugeSet x).Nonempty := by
   obtain ⟨B, hB, hBx⟩ := x.exists_bdd
-  refine ⟨2 * B, by positivity, ?_⟩
-  have hle : ∀ n ≥ 0, |((2 * B)⁻¹ • x).toFun n| ≤ 1 / 2 := fun n _ => by
-    simp only [smul_apply, abs_mul, abs_inv, abs_of_pos (by positivity : 0 < 2 * B)]
-    rw [inv_mul_eq_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-    linarith [hBx n]
-  rw [F_eq_sum_range hle]
-  simp
+  exact ⟨2 * B, two_mul_mem_gaugeSet hB hBx⟩
 
 private lemma gaugeSet_lower {x : c0} {k : ℕ} (_hk : x.toFun k ≠ 0) {r : ℝ} (hr : r ∈ gaugeSet x) :
     (2 / 3) * |x.toFun k| ≤ r := by
@@ -436,32 +413,30 @@ private lemma norm_smul' (c : ℝ) (x : c0) : ‖c • x‖ = |c| * ‖x‖ := b
     have h0 : c⁻¹ • (c • x) = 0 := by rw [h, smul_zero]
     rw [smul_smul, inv_mul_cancel₀ hc, one_smul] at h0
     exact hx h0
+  have hscale : ∀ r : ℝ, 0 < r → F (r⁻¹ • (c • x)) = F ((r / |c|)⁻¹ • x) := by
+    intro r hr
+    rcases abs_choice c with hc_eq | hc_eq
+    · have hmain : r⁻¹ • (c • x) = (r / |c|)⁻¹ • x := by
+        apply c0.ext; funext n; simp only [smul_apply]
+        rw [hc_eq, inv_eq_one_div, inv_eq_one_div]
+        field_simp [hc, hr.ne']
+      rw [hmain]
+    · have hmain : r⁻¹ • (c • x) = -((r / -c)⁻¹ • x) := by
+        apply c0.ext; funext n; simp only [smul_apply, neg_apply]
+        rw [inv_eq_one_div, inv_eq_one_div]
+        field_simp [hc, hr.ne']
+      rw [hc_eq, hmain, F_neg]
   have hset : gaugeSet (c • x) = (fun r => |c| * r) '' gaugeSet x := by
     ext r
     simp only [gaugeSet, Set.mem_ofPred_eq, Set.mem_image]
     constructor
     · intro ⟨hr, hF⟩
       refine ⟨r / |c|, ⟨div_pos hr (abs_pos.2 hc), ?_⟩, mul_div_cancel₀ r (abs_ne_zero.2 hc)⟩
-      rcases abs_choice c with hc_eq | hc_eq
-      · have heq' : (r / |c|)⁻¹ • x = r⁻¹ • (c • x) := by
-          apply c0.ext; funext n; simp only [smul_apply]; rw [hc_eq, inv_eq_one_div, inv_eq_one_div]
-          field_simp [hc, hr.ne']
-        rwa [heq']
-      · have heq' : (r / |c|)⁻¹ • x = -(r⁻¹ • (c • x)) := by
-          apply c0.ext; funext n; simp only [smul_apply, neg_apply]; rw [hc_eq, inv_eq_one_div, inv_eq_one_div]
-          field_simp [hc, hr.ne']
-        rwa [heq', F_neg]
+      rwa [← hscale r hr]
     · rintro ⟨s, ⟨hs, hF⟩, rfl⟩
       refine ⟨mul_pos (abs_pos.2 hc) hs, ?_⟩
-      rcases abs_choice c with hc_eq | hc_eq
-      · have heq : (|c| * s)⁻¹ • (c • x) = s⁻¹ • x := by
-          apply c0.ext; funext n; simp only [smul_apply]; rw [hc_eq, inv_eq_one_div, inv_eq_one_div]
-          field_simp [hc, hs.ne']
-        rwa [heq]
-      · have heq : (|c| * s)⁻¹ • (c • x) = -(s⁻¹ • x) := by
-          apply c0.ext; funext n; simp only [smul_apply, neg_apply]; rw [hc_eq, inv_eq_one_div, inv_eq_one_div]
-          field_simp [hc, hs.ne']
-        rwa [heq, F_neg]
+      rw [hscale (|c| * s) (mul_pos (abs_pos.2 hc) hs), mul_div_cancel_left₀ _ (abs_ne_zero.2 hc)]
+      exact hF
   rw [norm_def_ne_zero hcx, norm_def_ne_zero hx, hset]
   have hmul : sInf ((fun r => |c| * r) '' gaugeSet x) = |c| * sInf (gaugeSet x) := by
     refine le_antisymm ?_ ?_
@@ -546,14 +521,7 @@ private lemma norm_le_of_forall_abs_le {x : c0} {M : ℝ} (hM : 0 ≤ M) (hx : �
     have h0 : M = 0 := le_antisymm (not_lt.1 hle) hM
     subst h0
     exact hx0 (c0.ext (funext fun n => abs_nonpos_iff.1 (hx n)))
-  have hmem : 2 * M ∈ gaugeSet x := by
-    refine ⟨by positivity, ?_⟩
-    have hle : ∀ n ≥ 0, |((2 * M)⁻¹ • x).toFun n| ≤ 1 / 2 := fun n _ => by
-      simp only [smul_apply, abs_mul, abs_inv, abs_of_pos (by positivity : 0 < 2 * M)]
-      rw [inv_mul_eq_div, div_le_div_iff₀ (by positivity) (by norm_num)]
-      linarith [hx n]
-    rw [F_eq_sum_range hle]
-    simp
+  have hmem : 2 * M ∈ gaugeSet x := two_mul_mem_gaugeSet hM_pos hx
   rw [norm_def_ne_zero hx0]
   exact csInf_le ⟨0, fun _ hr => hr.1.le⟩ hmem
 
@@ -638,12 +606,12 @@ private lemma norm_differentiableAt {x₀ : c0} (hx₀ : x₀ ≠ 0) :
     | insert a s ha ih =>
       simp only [Finset.sum_insert ha]
       exact ((hasDerivAt_φ (coord a u₀)).comp_hasFDerivAt u₀ (coord a).hasFDerivAt).add ih
+  have hF_N_eq : F_N u₀ = 1 := by
+    change ∑ n ∈ Finset.range N, φ (u₀.toFun n) = 1
+    rw [← F_eq_sum_range fun n hn => (hN n hn).trans (by norm_num), hFu₀]
   have hDF₀_pos : 1 ≤ DF₀ u₀ := by
     have hsum_eq : DF₀ u₀ = ∑ n ∈ Finset.range N, φ' (u₀.toFun n) * u₀.toFun n := by
       simp [DF₀, coord]
-    have hF_N_eq : F_N u₀ = 1 := by
-      change ∑ n ∈ Finset.range N, φ (u₀.toFun n) = 1
-      rw [← F_eq_sum_range fun n hn => (hN n hn).trans (by norm_num), hFu₀]
     rw [hsum_eq, ← hF_N_eq]
     exact Finset.sum_le_sum fun n _ => φ_le_mul_deriv (u₀.toFun n)
   have hD_pos : 0 < DF₀ u₀ := by linarith
@@ -719,13 +687,10 @@ private lemma norm_differentiableAt {x₀ : c0} (hx₀ : x₀ ≠ 0) :
       linarith [hN n hn]
     change ∑ n ∈ Finset.range N, φ ((u₀ + v).toFun n) = 1
     rw [← F_eq_sum_range htail, hv_eq, F_norm_inv_smul_eq_one hxh_ne]
-  have hF_N_u0 : F_N u₀ = 1 := by
-    change ∑ n ∈ Finset.range N, φ (u₀.toFun n) = 1
-    rw [← F_eq_sum_range fun n hn => (hN n hn).trans (by norm_num), hFu₀]
   have hDF₀_v : |DF₀ v| ≤ (ε * DF₀ u₀ / 6) * ‖v‖ := by
     have hv_dist : dist v 0 < δ₁ := by rwa [dist_zero_right]
     have hbound := hF_N_o hv_dist
-    rw [hF_v, hF_N_u0, sub_self, zero_sub, norm_neg, Real.norm_eq_abs] at hbound
+    rw [hF_v, hF_N_eq, sub_self, zero_sub, norm_neg, Real.norm_eq_abs] at hbound
     exact hbound
   have hident : r - r₀ - L h = -(r / DF₀ u₀) * DF₀ v := by
     have hDFv : DF₀ v = r⁻¹ * (DF₀ h - (r - r₀) * DF₀ u₀) := by
@@ -751,12 +716,6 @@ private def basisVec (n : ℕ) : c0 where
   toFun k := if k = n then 1 else 0
   tendsto_zero := tendsto_atTop_of_eventually_const (i₀ := n + 1) fun k hk => by
     simp [Nat.ne_of_gt hk]
-
-private lemma basisVec_norm_le (n : ℕ) : ‖basisVec n‖ ≤ 2 := by
-  have hle := norm_le_of_forall_abs_le (x := basisVec n) (M := 1) zero_le_one fun k => by
-    dsimp [basisVec]
-    split_ifs <;> norm_num
-  linarith
 
 private lemma sum_toFun_apply (s : Finset ℕ) (g : ℕ → c0) (k : ℕ) :
     (∑ n ∈ s, g n).toFun k = ∑ n ∈ s, (g n).toFun k := by
