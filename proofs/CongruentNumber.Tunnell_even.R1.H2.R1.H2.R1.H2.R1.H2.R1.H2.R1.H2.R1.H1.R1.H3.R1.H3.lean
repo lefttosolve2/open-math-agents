@@ -1,22 +1,16 @@
 import OMAReductions.R_CongruentNumber_Tunnell_even_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H3_R1
 import Mathlib
-
 /-! Determinant norms of tensors supported at one finite place. The idelic component formulas are adapted from ClassFieldTheory revision 2e6280f9d2579705a0cc6c76ec68c2b60f9c601a, https://github.com/n-yamaguchi-0729/ClassFieldTheory. -/
 /-
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
-
    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
-
    1. Definitions.
-
       "License" shall mean the terms and conditions for use, reproduction,
       and distribution as defined by Sections 1 through 9 of this document.
-
       "Licensor" shall mean the copyright owner or entity authorized by
       the copyright owner that is granting the License.
-
       "Legal Entity" shall mean the union of the acting entity and all
       other entities that control, are controlled by, or are under common
       control with that entity. For the purposes of this definition,
@@ -24,24 +18,19 @@ import Mathlib
       direction or management of such entity, whether by contract or
       otherwise, or (ii) ownership of fifty percent (50%) or more of the
       outstanding shares, or (iii) beneficial ownership of such entity.
-
       "You" (or "Your") shall mean an individual or Legal Entity
       exercising permissions granted by this License.
-
       "Source" form shall mean the preferred form for making modifications,
       including but not limited to software source code, documentation
       source, and configuration files.
-
       "Object" form shall mean any form resulting from mechanical
       transformation or translation of a Source form, including but
       not limited to compiled object code, generated documentation,
       and conversions to other media types.
-
       "Work" shall mean the work of authorship, whether in Source or
       Object form, made available under the License, as indicated by a
       copyright notice that is included in or attached to the work
       (an example is provided in the Appendix below).
-
       "Derivative Works" shall mean any work, whether in Source or Object
       form, that is based on (or derived from) the Work and for which the
       editorial revisions, annotations, elaborations, or other modifications
@@ -49,7 +38,6 @@ import Mathlib
       of this License, Derivative Works shall not include works that remain
       separable from, or merely link (or bind by name) to the interfaces of,
       the Work and Derivative Works thereof.
-
       "Contribution" shall mean any work of authorship, including
       the original version of the Work and any modifications or additions
       to that Work or Derivative Works thereof, that is intentionally
@@ -63,18 +51,15 @@ import Mathlib
       Licensor for the purpose of discussing and improving the Work, but
       excluding communication that is conspicuously marked or otherwise
       designated in writing by the copyright owner as "Not a Contribution."
-
       "Contributor" shall mean Licensor and any individual or Legal Entity
       on behalf of whom a Contribution has been received by Licensor and
       subsequently incorporated within the Work.
-
    2. Grant of Copyright License. Subject to the terms and conditions of
       this License, each Contributor hereby grants to You a perpetual,
       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
       copyright license to reproduce, prepare Derivative Works of,
       publicly display, publicly perform, sublicense, and distribute the
       Work and such Derivative Works in Source or Object form.
-
    3. Grant of Patent License. Subject to the terms and conditions of
       this License, each Contributor hereby grants to You a perpetual,
       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
@@ -90,24 +75,19 @@ import Mathlib
       or contributory patent infringement, then any patent licenses
       granted to You under this License for that Work shall terminate
       as of the date such litigation is filed.
-
    4. Redistribution. You may reproduce and distribute copies of the
       Work or Derivative Works thereof in any medium, with or without
       modifications, and in Source or Object form, provided that You
       meet the following conditions:
-
       (a) You must give any other recipients of the Work or
           Derivative Works a copy of this License; and
-
       (b) You must cause any modified files to carry prominent notices
           stating that You changed the files; and
-
       (c) You must retain, in the Source form of any Derivative Works
           that You distribute, all copyright, patent, trademark, and
           attribution notices from the Source form of the Work,
           excluding those notices that do not pertain to any part of
           the Derivative Works; and
-
       (d) If the Work includes a "NOTICE" text file as part of its
           distribution, then any Derivative Works that You distribute must
           include a readable copy of the attribution notices contained
@@ -124,14 +104,12 @@ import Mathlib
           or as an addendum to the NOTICE text from the Work, provided
           that such additional attribution notices cannot be construed
           as modifying the License.
-
       You may add Your own copyright statement to Your modifications and
       may provide additional or different license terms and conditions
       for use, reproduction, or distribution of Your modifications, or
       for any such Derivative Works as a whole, provided Your use,
       reproduction, and distribution of the Work otherwise complies with
       the conditions stated in this License.
-
    5. Submission of Contributions. Unless You explicitly state otherwise,
       any Contribution intentionally submitted for inclusion in the Work
       by You to the Licensor shall be under the terms and conditions of
@@ -139,12 +117,10 @@ import Mathlib
       Notwithstanding the above, nothing herein shall supersede or modify
       the terms of any separate license agreement you may have executed
       with Licensor regarding such Contributions.
-
    6. Trademarks. This License does not grant permission to use the trade
       names, trademarks, service marks, or product names of the Licensor,
       except as required for reasonable and customary use in describing the
       origin of the Work and reproducing the content of the NOTICE file.
-
    7. Disclaimer of Warranty. Unless required by applicable law or
       agreed to in writing, Licensor provides the Work (and each
       Contributor provides its Contributions) on an "AS IS" BASIS,
@@ -154,7 +130,6 @@ import Mathlib
       PARTICULAR PURPOSE. You are solely responsible for determining the
       appropriateness of using or redistributing the Work and assume any
       risks associated with Your exercise of permissions under this License.
-
    8. Limitation of Liability. In no event and under no legal theory,
       whether in tort (including negligence), contract, or otherwise,
       unless required by applicable law (such as deliberate and grossly
@@ -166,7 +141,6 @@ import Mathlib
       work stoppage, computer failure or malfunction, or any and all
       other commercial damages or losses), even if such Contributor
       has been advised of the possibility of such damages.
-
    9. Accepting Warranty or Additional Liability. While redistributing
       the Work or Derivative Works thereof, You may choose to offer,
       and charge a fee for, acceptance of support, warranty, indemnity,
@@ -177,11 +151,8 @@ import Mathlib
       defend, and hold each Contributor harmless for any liability
       incurred by, or claims asserted against, such Contributor by reason
       of your accepting any such warranty or additional liability.
-
    END OF TERMS AND CONDITIONS
-
    APPENDIX: How to apply the Apache License to your work.
-
       To apply the Apache License to your work, attach the following
       boilerplate notice, with the fields enclosed by brackets "{}"
       replaced with your own identifying information. (Don't include
@@ -190,23 +161,17 @@ import Mathlib
       file or class name and description of purpose be included on the
       same "printed page" as the copyright notice for easier
       identification within third-party archives.
-
    Copyright {yyyy} {name of copyright owner}
-
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
    You may obtain a copy of the License at
-
        http://www.apache.org/licenses/LICENSE-2.0
-
    Unless required by applicable law or agreed to in writing, software
    distributed under the License is distributed on an "AS IS" BASIS,
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
-
 -/
-
 /- ClassFieldTheory.AlgebraicNumberTheory.Idele.Basic -/
 section
 open scoped NumberField RestrictedProduct
@@ -214,8 +179,6 @@ open NumberField IsDedekindDomain
 noncomputable section
 variable (K : Type*) [Field K] [NumberField K]
  
-
-
 abbrev FiniteIdeleGroupOf
     (R : Type*) [CommRing R] [IsDedekindDomain R]
     (F : Type*) [Field F] [Algebra R F] [IsFractionRing R F] :=
@@ -250,7 +213,6 @@ end InfiniteIdeleGroup
 namespace IdeleGroup
 variable {K}
  
-
 def finiteEquivFiniteAdeleUnitsOf
   (R : Type*) [CommRing R] [IsDedekindDomain R]
     (F : Type*) [Field F] [Algebra R F] [IsFractionRing R F] :
@@ -271,17 +233,11 @@ def finiteComponent (v : HeightOneSpectrum (𝓞 K)) :
     IdeleGroup K →* (v.adicCompletion K)ˣ :=
   (FiniteIdeleGroup.component v).comp (MonoidHom.snd _ _)
  
-
-
 def finiteEquivFiniteAdeleUnits :
     FiniteIdeleGroup K ≃*
       (IsDedekindDomain.FiniteAdeleRing (𝓞 K) K)ˣ :=
   finiteEquivFiniteAdeleUnitsOf (𝓞 K) K
  
-
-
-
-
 def equivAdeleRingUnits :
     IdeleGroup K ≃* (NumberField.AdeleRing (𝓞 K) K)ˣ :=
   ((MulEquiv.refl (InfiniteIdeleGroup K)).prodCongr
@@ -290,7 +246,6 @@ def equivAdeleRingUnits :
 end IdeleGroup
 end
 end
-
 /- ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.BaseChange -/
 section
 open scoped NumberField TensorProduct
@@ -301,7 +256,6 @@ variable
     [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L]
  
-
 abbrev RelativeAdeleRing :=
   NumberField.AdeleRing (𝓞 K) K ⊗[K] L
  
@@ -314,19 +268,6 @@ instance baseAdeleRingNontrivial :
     (NumberField.AdeleRing.algebraMap_injective
       (R := 𝓞 K) (K := K))
  
-def adeleInclusion :
-    NumberField.AdeleRing (𝓞 K) K →+*
-      RelativeAdeleRing K L :=
-  (Algebra.TensorProduct.includeLeft
-    (R := K) (S := K)
-    (A := NumberField.AdeleRing (𝓞 K) K) (B := L)).toRingHom
- 
-def inclusion :
-    IdeleGroup K →* RelativeIdeleGroup K L :=
-  (Units.map (adeleInclusion K L)).comp
-    (IdeleGroup.equivAdeleRingUnits (K := K)).toMonoidHom
- 
-
 def norm :
     RelativeIdeleGroup K L →* IdeleGroup K :=
   (IdeleGroup.equivAdeleRingUnits (K := K)).symm.toMonoidHom.comp
@@ -336,7 +277,6 @@ def norm :
 end RelativeIdeleGroup
 end
 end
-
 /- ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.GaloisNorm -/
 section
 open scoped BigOperators TensorProduct
@@ -349,8 +289,6 @@ variable
     [Field K] [Field L] [Algebra K L]
     [FiniteDimensional K L]
  
-
-
 def normPolynomial
     {ι : Type w} [Fintype ι] [DecidableEq ι]
     (b : Module.Basis ι K L) : MvPolynomial ι K :=
@@ -358,7 +296,6 @@ def normPolynomial
     ((Algebra.lmul K L).toLinearMap.polyCharpoly b).coeff 0
 omit [FiniteDimensional K L] in
  
-
 theorem baseChangedLmul_eq
     (A : Type w) [CommRing A] [Algebra K A] :
     LinearMap.tensorProduct K A L L ∘ₗ
@@ -382,7 +319,6 @@ theorem baseChangedLmul_eq
             Algebra.TensorProduct.tmul_mul_tmul,
             Algebra.smul_def, mul_comm]
  
-
 theorem eval₂_normPolynomial_baseChange
     (A : Type*) [CommRing A] [Algebra K A] [Nontrivial A]
     {ι : Type w} [Fintype ι] [DecidableEq ι]
@@ -414,7 +350,6 @@ theorem eval₂_normPolynomial_baseChange
 end RelativeIdeleGroup
 end
 end
-
 /- ClassFieldTheory.AlgebraicNumberTheory.Idele.Extension.LocalComponent -/
 section
 open scoped NumberField TensorProduct
@@ -427,7 +362,6 @@ variable
     [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L]
  
-
 def infiniteAdeleComponentAlgHom
     (v : InfinitePlace K) :
     NumberField.AdeleRing (𝓞 K) K →ₐ[K]
@@ -444,7 +378,6 @@ theorem infiniteAdeleComponentAlgHom_apply
     infiniteAdeleComponentAlgHom v a = a.1 v :=
   rfl
  
-
 def relativeAdeleInfiniteComponent
     (v : InfinitePlace K) :
     RelativeAdeleRing K L →ₐ[K]
@@ -462,7 +395,6 @@ theorem relativeAdeleInfiniteComponent_tmul
       a.1 v ⊗ₜ[K] x := by
   simp [relativeAdeleInfiniteComponent]
  
-
 def finiteAdeleComponentAlgHom
     (v : HeightOneSpectrum (𝓞 K)) :
     NumberField.AdeleRing (𝓞 K) K →ₐ[K]
@@ -485,7 +417,6 @@ theorem finiteAdeleComponentAlgHom_apply
   rfl
 omit [NumberField L] [FiniteDimensional K L] in
  
-
 def relativeAdeleFiniteComponent
     (v : HeightOneSpectrum (𝓞 K)) :
     RelativeAdeleRing K L →ₐ[K]
@@ -504,8 +435,6 @@ theorem relativeAdeleFiniteComponent_tmul
   simp [relativeAdeleFiniteComponent]
 omit [NumberField L] in
  
-
-
 theorem map_norm_tensorProduct_baseChange
     {A : Type*} {B : Type*}
     [CommRing A] [CommRing B]
@@ -600,7 +529,6 @@ def localTensorNorm
   Units.map (Algebra.norm (v.adicCompletion K))
 omit [NumberField L] in
  
-
 @[simp]
 theorem RelativeIdeleGroup.finiteComponent_norm
     (v : HeightOneSpectrum (𝓞 K))
@@ -626,7 +554,6 @@ theorem RelativeIdeleGroup.finiteComponent_norm
     (a : RelativeAdeleRing K L)
 omit [NumberField L] in
  
-
 @[simp]
 theorem RelativeIdeleGroup.infiniteComponent_norm
     (v : InfinitePlace K)
@@ -652,7 +579,6 @@ theorem RelativeIdeleGroup.infiniteComponent_norm
     (a : RelativeAdeleRing K L)
 end
 end
-
 /- ClassFieldTheory.AlgebraicNumberTheory.Idele.Relative.Support -/
 section
 open scoped NumberField TensorProduct
@@ -668,7 +594,6 @@ variable
 abbrev RelativeAdeleBasisIndex :=
   Module.Free.ChooseBasisIndex K L
  
-
 noncomputable def relativeExtensionBasis :
     Module.Basis (RelativeAdeleBasisIndex (K := K) (L := L)) K L :=
   Module.Free.chooseBasis K L
@@ -703,7 +628,6 @@ theorem relativeAdele_eq_sum_tmul_coefficients
       (relativeAdeleBasis (K := K) (L := L)).sum_repr z
 omit [NumberField L] in
  
-
 theorem relativeAdeleFiniteComponent_eq_sum_tmul_coefficients
     (z : RelativeAdeleRing K L)
     (w : HeightOneSpectrum (𝓞 K)) :
@@ -723,7 +647,6 @@ theorem relativeAdeleFiniteComponent_eq_sum_tmul_coefficients
     relativeAdeleFiniteComponent_tmul] using h
 omit [NumberField L] in
  
-
 theorem relativeAdeleInfiniteComponent_eq_sum_tmul_coefficients
     (z : RelativeAdeleRing K L)
     (w : InfinitePlace K) :
@@ -743,7 +666,6 @@ theorem relativeAdeleInfiniteComponent_eq_sum_tmul_coefficients
     relativeAdeleInfiniteComponent_tmul] using h
 end
 end
-
 /- ClassFieldTheory.AlgebraicNumberTheory.Adele.Coordinates -/
 section
 open scoped NumberField TensorProduct
@@ -756,7 +678,6 @@ variable
     [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L]
  
-
 noncomputable def relativeAdeleCoefficientLinearEquiv :
     RelativeAdeleRing K L ≃ₗ[
       NumberField.AdeleRing (𝓞 K) K]
@@ -792,7 +713,6 @@ theorem relativeAdeleCoefficient_ofCoefficients
   rw [LinearEquiv.apply_symm_apply]
 end
 end
-
 /- ClassFieldTheory.AlgebraicNumberTheory.Adele.LocalComponents -/
 section
 open scoped NumberField TensorProduct
@@ -806,7 +726,6 @@ variable
     [FiniteDimensional K L]
 omit [NumberField L] in
  
-
 @[simp]
 theorem relativeAdeleFiniteComponent_basis_repr
     (z : RelativeAdeleRing K L)
@@ -825,7 +744,6 @@ theorem relativeAdeleFiniteComponent_basis_repr
   simp [relativeExtensionBasis, Finsupp.single_apply]
 omit [NumberField L] in
  
-
 @[simp]
 theorem relativeAdeleInfiniteComponent_basis_repr
     (z : RelativeAdeleRing K L)
@@ -851,7 +769,6 @@ theorem relativeAdeleInfiniteComponent_basis_repr
   rw [map_one, mul_one]
 omit [NumberField L] in
  
-
 theorem relativeAdele_ext_of_components
     {x y : RelativeAdeleRing K L}
     (hinfinite :
@@ -899,7 +816,6 @@ theorem relativeAdele_ext_of_components
     simpa using h
 end
 end
-
 /- ClassFieldTheory.AlgebraicNumberTheory.Adele.RestrictedProduct -/
 section
 open scoped NumberField TensorProduct
@@ -912,7 +828,6 @@ variable
     [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L]
  
-
 structure RelativeLocalAdeleData where
    
   infinite :
@@ -923,7 +838,6 @@ structure RelativeLocalAdeleData where
     ∀ w : HeightOneSpectrum (𝓞 K),
       w.adicCompletion K ⊗[K] L
    
-
   eventually_integral :
     ∀ i : RelativeAdeleBasisIndex (K := K) (L := L),
       ∀ᶠ w : HeightOneSpectrum (𝓞 K) in Filter.cofinite,
@@ -934,7 +848,6 @@ structure RelativeLocalAdeleData where
             (finite w) i ∈
           w.adicCompletionIntegers K
  
-
 noncomputable def relativeLocalAdeleCoefficient
     (a : RelativeLocalAdeleData (K := K) (L := L))
     (i : RelativeAdeleBasisIndex (K := K) (L := L)) :
@@ -953,7 +866,6 @@ noncomputable def relativeLocalAdeleCoefficient
             (a.finite w) i,
       a.eventually_integral i⟩⟩
  
-
 noncomputable def relativeAdeleOfLocalData
     (a : RelativeLocalAdeleData (K := K) (L := L)) :
     RelativeAdeleRing K L :=
@@ -1014,7 +926,6 @@ theorem relativeAdeleOfLocalData_finiteComponent
     (fun q : NumberField.AdeleRing (𝓞 K) K =>
       q.2.1 w) h
  
-
 structure RelativeLocalIdeleData where
    
   infinite :
@@ -1025,7 +936,6 @@ structure RelativeLocalIdeleData where
     ∀ w : HeightOneSpectrum (𝓞 K),
       (w.adicCompletion K ⊗[K] L)ˣ
    
-
   eventually_integral :
     ∀ i : RelativeAdeleBasisIndex (K := K) (L := L),
       ∀ᶠ w : HeightOneSpectrum (𝓞 K) in Filter.cofinite,
@@ -1036,7 +946,6 @@ structure RelativeLocalIdeleData where
             (finite w : w.adicCompletion K ⊗[K] L) i ∈
           w.adicCompletionIntegers K
    
-
   eventually_inverse_integral :
     ∀ i : RelativeAdeleBasisIndex (K := K) (L := L),
       ∀ᶠ w : HeightOneSpectrum (𝓞 K) in Filter.cofinite,
@@ -1066,7 +975,6 @@ noncomputable def RelativeLocalIdeleData.inverse
       w.adicCompletion K ⊗[K] L)
   eventually_integral := a.eventually_inverse_integral
  
-
 noncomputable def relativeIdeleToLocalData
     (z : RelativeIdeleGroup K L) :
     RelativeLocalIdeleData (K := K) (L := L) where
@@ -1192,7 +1100,6 @@ theorem relativeIdeleOfLocalData_finiteComponent
   rfl
 end
 end
-
 /- ClassFieldTheory.AlgebraicNumberTheory.Idele.SinglePlace -/
 section
 open scoped NumberField Classical TensorProduct
@@ -1201,7 +1108,6 @@ noncomputable section
 namespace IdeleGroup
 variable {K : Type*} [Field K] [NumberField K]
  
-
 private def infinitePlaceValue
     (v : InfinitePlace K)
     (x : v.Completionˣ) :
@@ -1227,48 +1133,6 @@ private theorem infinitePlaceValue_of_ne
   exact Pi.mulSingle_eq_of_ne
     (M := fun u : InfinitePlace K ↦ u.Completionˣ) h x
  
-
-def infinitePlaceIdele
-    (v : InfinitePlace K) :
-    v.Completionˣ →* IdeleGroup K where
-  toFun x :=
-    (ContinuousMulEquiv.piUnits.symm
-      (infinitePlaceValue v x), 1)
-  map_one' := by
-    have hvalue : infinitePlaceValue v 1 = 1 := by
-      funext w
-      by_cases hw : w = v
-      · subst w
-        exact infinitePlaceValue_same v 1
-      · exact infinitePlaceValue_of_ne v w 1 hw
-    apply Prod.ext
-    · change
-        ContinuousMulEquiv.piUnits.symm
-            (infinitePlaceValue v 1) = 1
-      rw [hvalue, map_one]
-    · simp
-  map_mul' x y := by
-    have hvalue :
-        infinitePlaceValue v (x * y) =
-          infinitePlaceValue v x * infinitePlaceValue v y := by
-      funext w
-      by_cases hw : w = v
-      · subst w
-        simp
-      · simp [infinitePlaceValue_of_ne v w x hw,
-          infinitePlaceValue_of_ne v w y hw,
-          infinitePlaceValue_of_ne v w (x * y) hw]
-    apply Prod.ext
-    · change
-        ContinuousMulEquiv.piUnits.symm
-            (infinitePlaceValue v (x * y)) =
-          ContinuousMulEquiv.piUnits.symm
-              (infinitePlaceValue v x) *
-            ContinuousMulEquiv.piUnits.symm
-              (infinitePlaceValue v y)
-      rw [hvalue, map_mul]
-    · simp
- 
 private def finitePlaceValue
     (v : HeightOneSpectrum (𝓞 K))
     (x : (v.adicCompletion K)ˣ)
@@ -1289,7 +1153,6 @@ private theorem finitePlaceValue_of_ne
     finitePlaceValue v x w = 1 := by
   simp [finitePlaceValue, h]
  
-
 def finitePlaceIdele
     (v : HeightOneSpectrum (𝓞 K)) :
     (v.adicCompletion K)ˣ →* IdeleGroup K where
@@ -1328,7 +1191,6 @@ def finitePlaceIdele
           finitePlaceValue_of_ne v w y hw,
           finitePlaceValue_of_ne v w (x * y) hw]
  
-
 @[simp]
 theorem finitePlaceIdele_finiteComponent_same
     (v : HeightOneSpectrum (𝓞 K))
@@ -1362,56 +1224,6 @@ variable
     {L : Type*} [Field L] [NumberField L] [Algebra K L]
     [FiniteDimensional K L]
  
-
-private def relativeInfinitePlaceValue
-    (v : InfinitePlace K)
-    (z : (v.Completion ⊗[K] L)ˣ)
-    (w : InfinitePlace K) :
-    (w.Completion ⊗[K] L)ˣ :=
-  if h : w = v then h.symm ▸ z else 1
- 
-private noncomputable def relativeInfinitePlaceData
-    (v : InfinitePlace K)
-    (z : (v.Completion ⊗[K] L)ˣ) :
-    RelativeLocalIdeleData (K := K) (L := L) where
-  infinite w := relativeInfinitePlaceValue (L := L) v z w
-  finite _ := 1
-  eventually_integral i := by
-    have hBase :=
-      (relativeIdeleToLocalData
-        (K := K) (L := L)
-        (1 : RelativeIdeleGroup K L)).eventually_integral i
-    filter_upwards [hBase] with w hw
-    have hOne :
-        (relativeIdeleToLocalData
-          (K := K) (L := L)
-          (1 : RelativeIdeleGroup K L)).finite w = 1 := by
-      change
-        RelativeIdeleGroup.finiteComponent
-            (K := K) (L := L) w
-            (1 : RelativeIdeleGroup K L) = 1
-      exact map_one _
-    rw [hOne] at hw
-    exact hw
-  eventually_inverse_integral i := by
-    have hBase :=
-      (relativeIdeleToLocalData
-        (K := K) (L := L)
-        (1 : RelativeIdeleGroup K L)).eventually_inverse_integral i
-    filter_upwards [hBase] with w hw
-    have hOne :
-        (relativeIdeleToLocalData
-          (K := K) (L := L)
-          (1 : RelativeIdeleGroup K L)).finite w = 1 := by
-      change
-        RelativeIdeleGroup.finiteComponent
-            (K := K) (L := L) w
-            (1 : RelativeIdeleGroup K L) = 1
-      exact map_one _
-    rw [hOne] at hw
-    exact hw
- 
-
 private def relativeFinitePlaceValue
     (v : HeightOneSpectrum (𝓞 K))
     (z : (v.adicCompletion K ⊗[K] L)ˣ)
@@ -1496,7 +1308,6 @@ def relativeFinitePlaceIdele
     (relativeFinitePlaceData (K := K) (L := L) v z)
 omit [NumberField L] in
  
-
 @[simp]
 theorem relativeFinitePlaceIdele_finiteComponent_same
     (v : HeightOneSpectrum (𝓞 K))
@@ -1510,7 +1321,6 @@ theorem relativeFinitePlaceIdele_finiteComponent_same
   exact relativeFinitePlaceValue_same (L := L) v z
 omit [NumberField L] in
  
-
 @[simp]
 theorem relativeFinitePlaceIdele_finiteComponent_of_ne
     (v w : HeightOneSpectrum (𝓞 K))
@@ -1525,7 +1335,6 @@ theorem relativeFinitePlaceIdele_finiteComponent_of_ne
   exact relativeFinitePlaceValue_of_ne (L := L) v w z h
 omit [NumberField L] in
  
-
 @[simp]
 theorem relativeFinitePlaceIdele_infiniteComponent
     (v : HeightOneSpectrum (𝓞 K))
@@ -1542,7 +1351,6 @@ end Relative
 end RelativeIdeleGroup
 end
 end
-
 /- ClassFieldTheory.GlobalClassFieldTheory.Reciprocity.OnePlaceNormKernel -/
 section
 open scoped NumberField TensorProduct
@@ -1558,7 +1366,6 @@ variable
     [FiniteDimensional K L] [IsGalois K L]
 omit [NumberField L] [IsGalois K L] in
  
-
 theorem norm_relativeFinitePlaceIdele
     (v : HeightOneSpectrum (𝓞 K))
     (z : (v.adicCompletion K ⊗[K] L)ˣ) :
@@ -1604,17 +1411,13 @@ end Reciprocity
 end GlobalClassFieldTheory
 end
 end
-
-/-! A determinant norm supported at one finite place is already a global adelic determinant norm. -/
 namespace TunnellSupportedTensorNorm
 open NumberField IsDedekindDomain IdeleGroup RelativeIdeleGroup
 open scoped NumberField TensorProduct Classical
-
 variable {D N : Type} [Field D] [NumberField D] [Field N] [Algebra D N] [FiniteDimensional D N]
 abbrev A (D:Type) [Field D] [NumberField D] := AdeleRing (𝓞 D) D
 noncomputable def single (v : HeightOneSpectrum (𝓞 D)) : (v.adicCompletion D)ˣ →* (A D)ˣ :=
   (equivAdeleRingUnits (K:=D)).toMonoidHom.comp (finitePlaceIdele v)
-
 theorem norm_single (v : HeightOneSpectrum (𝓞 D)) (z : (v.adicCompletion D ⊗[D] N)ˣ) :
     Units.map (Algebra.norm (A D) : (A D ⊗[D] N) →* A D) (relativeFinitePlaceIdele (K:=D) (L:=N) v z) =
       single v (Units.map (Algebra.norm (v.adicCompletion D) : (v.adicCompletion D ⊗[D] N) →* v.adicCompletion D) z) := by
@@ -1622,13 +1425,11 @@ theorem norm_single (v : HeightOneSpectrum (𝓞 D)) (z : (v.adicCompletion D �
   rw [show ∀ x, (equivAdeleRingUnits (K:=D)).symm (single v x) = finitePlaceIdele v x from
     fun x => (equivAdeleRingUnits (K:=D)).symm_apply_apply _]
   exact GlobalClassFieldTheory.Reciprocity.norm_relativeFinitePlaceIdele v z
-
 theorem norm_le (v : HeightOneSpectrum (𝓞 D)) :
     (Units.map (Algebra.norm (v.adicCompletion D) : (v.adicCompletion D ⊗[D] N) →* v.adicCompletion D)).range ≤
       (Units.map (Algebra.norm (A D) : (A D ⊗[D] N) →* A D)).range.comap (single v) := by
   rintro x ⟨z,rfl⟩
   exact ⟨relativeFinitePlaceIdele (K:=D) (L:=N) v z, norm_single v z⟩
-
 theorem unique_single (v : HeightOneSpectrum (𝓞 D)) (x : (v.adicCompletion D)ˣ) (a : (A D)ˣ)
     (ha : a.val.1=1) (hv : a.val.2 v=x.val)
     (hs : ∀ s : HeightOneSpectrum (𝓞 D), s≠v → a.val.2 s=1) : a=single v x := by
@@ -1641,7 +1442,6 @@ theorem unique_single (v : HeightOneSpectrum (𝓞 D)) (x : (v.adicCompletion D)
     · subst s
       exact hv.trans (congrArg Units.val (finitePlaceIdele_finiteComponent_same v x)).symm
     · exact (hs s h).trans (congrArg Units.val (finitePlaceIdele_finiteComponent_of_ne v s x h)).symm
-
 theorem supported (v : HeightOneSpectrum (𝓞 D)) (x : (v.adicCompletion D)ˣ) (a : (A D)ˣ)
     (ha : a.val.1=1) (hv : a.val.2 v=x.val)
     (hs : ∀ s : HeightOneSpectrum (𝓞 D), s≠v → a.val.2 s=1)
@@ -1650,29 +1450,11 @@ theorem supported (v : HeightOneSpectrum (𝓞 D)) (x : (v.adicCompletion D)ˣ) 
   rw [unique_single v x a ha hv hs]
   exact norm_le v hn
 end TunnellSupportedTensorNorm
-
 noncomputable section
-
 namespace ValuationTheory
 namespace Completion
-
 universe u v w
-
 open Module
-
-/-- A component of a module-valued product is finite whenever the whole
-product is finite.  Evaluation is a surjective linear map. -/
-theorem moduleFiniteOfPi
-    {R : Type u} [Semiring R]
-    {ι : Type v} (M : ι → Type w)
-    [∀ i, AddCommMonoid (M i)] [∀ i, Module R (M i)]
-    [Module.Finite R (∀ i, M i)] (i : ι) :
-    Module.Finite R (M i) := by
-  classical
-  apply Module.Finite.of_surjective (LinearMap.proj i)
-  intro x
-  exact ⟨Pi.single i x, by simp⟩
-
 /-- Multiplication on a binary product is the product of the two
 multiplication endomorphisms. -/
 theorem algebra_lmul_prod_eq_prodMap
@@ -1684,7 +1466,6 @@ theorem algebra_lmul_prod_eq_prodMap
   intro y
   rcases y with ⟨y, z⟩
   rfl
-
 /-- The algebra norm on a binary product is the product of the component
 norms. -/
 theorem algebra_norm_prod_apply
@@ -1696,7 +1477,6 @@ theorem algebra_norm_prod_apply
     Algebra.norm R x = Algebra.norm R x.1 * Algebra.norm R x.2 := by
   rw [Algebra.norm_apply, algebra_lmul_prod_eq_prodMap,
     LinearMap.det_prodMap, ← Algebra.norm_apply, ← Algebra.norm_apply]
-
 /-- Reindexing a dependent product is an algebra equivalence. -/
 noncomputable def piCongrLeftAlgEquiv
     {R : Type*} [CommSemiring R]
@@ -1711,7 +1491,6 @@ noncomputable def piCongrLeftAlgEquiv
       (fun i => algebraMap R (A (e i)) r)) (e i) =
         algebraMap R (A (e i)) r
     exact Equiv.piCongrLeft_apply_apply A e _ i
-
 /-- Splitting the `none` coordinate from an `Option`-indexed dependent
 product is an algebra equivalence. -/
 noncomputable def piOptionEquivProdAlgEquiv
@@ -1721,7 +1500,6 @@ noncomputable def piOptionEquivProdAlgEquiv
     ((i : Option ι) → A i) ≃ₐ[R] (A none × ((i : ι) → A (some i))) where
   __ := RingEquiv.piOptionEquivProd
   commutes' _ := rfl
-
 /-- The algebra norm of an element of a finite dependent product is the
 product of its component norms. -/
 theorem algebra_norm_pi_apply
@@ -1772,79 +1550,15 @@ theorem algebra_norm_pi_apply
         rfl
       _ = ∏ i : Option α, Algebra.norm R (x i) := by
         rw [Fintype.prod_option]
-
-/-- The algebra trace of an element of a finite dependent product is the
-sum of its component traces. -/
-theorem algebra_trace_pi_apply
-    {R : Type u} [CommRing R]
-    {ι : Type v} [Fintype ι]
-    (A : ι → Type w) [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)]
-    [∀ i, Module.Free R (A i)] [∀ i, Module.Finite R (A i)]
-    (x : ∀ i, A i) :
-    Algebra.trace R (∀ i, A i) x = ∑ i, Algebra.trace R (A i) (x i) := by
-  classical
-  let P : ∀ (ι : Type v) [Fintype ι], Prop :=
-    fun ι _ =>
-      ∀ (A : ι → Type w) [∀ i, CommRing (A i)] [∀ i, Algebra R (A i)]
-        [∀ i, Module.Free R (A i)] [∀ i, Module.Finite R (A i)]
-        (x : ∀ i, A i),
-        Algebra.trace R (∀ i, A i) x =
-          ∑ i, Algebra.trace R (A i) (x i)
-  apply Fintype.induction_empty_option (P := P)
-  · intro α β _ e h A _ _ _ _ x
-    let : Fintype α := Fintype.ofEquiv β e.symm
-    let E := piCongrLeftAlgEquiv (R := R) A e
-    let x' : ∀ i : α, A (e i) := fun i => x (e i)
-    have hEx : E x' = x := by
-      apply E.symm.injective
-      rw [E.symm_apply_apply]
-      funext i
-      rfl
-    calc
-      Algebra.trace R (∀ j : β, A j) x =
-          Algebra.trace R (∀ i : α, A (e i)) x' := by
-        rw [← Algebra.trace_eq_of_algEquiv E x']
-        rw [hEx]
-      _ = ∑ i : α, Algebra.trace R (A (e i)) (x' i) := h _ _
-      _ = ∑ j : β, Algebra.trace R (A j) (x j) := by
-        exact Fintype.sum_equiv e _ _ (fun i => rfl)
-  · intro A _ _ _ _ x
-    simp only [Fintype.sum_empty]
-    rw [Algebra.trace_apply]
-    let b : Basis (Fin 0) R ((i : PEmpty) → A i) := Basis.empty _
-    rw [LinearMap.trace_eq_matrix_trace R b]
-    simp [Matrix.trace]
-  · intro α _ h A _ _ _ _ x
-    let E := piOptionEquivProdAlgEquiv (R := R) A
-    let y : A none × ((i : α) → A (some i)) := E x
-    calc
-      Algebra.trace R (∀ i : Option α, A i) x =
-          Algebra.trace R (A none × ((i : α) → A (some i))) y :=
-        (Algebra.trace_eq_of_algEquiv E x).symm
-      _ = Algebra.trace R (A none) y.1 +
-          Algebra.trace R ((i : α) → A (some i)) y.2 :=
-        Algebra.trace_prod_apply y
-      _ = Algebra.trace R (A none) (x none) +
-          ∑ i : α, Algebra.trace R (A (some i)) (x (some i)) := by
-        rw [h]
-        rfl
-      _ = ∑ i : Option α, Algebra.trace R (A i) (x i) := by
-        rw [Fintype.sum_option]
-
 end Completion
 end ValuationTheory
-
 end
-
 section
-/-! After a base change, a finite Galois extension becomes a product of copies of each of its field factors. -/
 namespace TunnellTensorFactors
 open Polynomial TensorProduct
 open scoped Classical TensorProduct NumberField WithZero
-
 variable {D N K : Type} [Field D] [Field N] [Algebra D N] [FiniteDimensional D N] [IsGalois D N]
   [Field K] [Algebra D K]
-
 theorem splits_factor (p : D[X]) [p.IsSplittingField D N] {Y : Type} [Field Y] [Algebra K Y]
     (e : K ⊗[D] N →ₐ[K] Y) (he : Function.Surjective e) :
     (p.map (algebraMap D K)).IsSplittingField K Y := by
@@ -1877,7 +1591,6 @@ theorem splits_factor (p : D[X]) [p.IsSplittingField D N] {Y : Type} [Field Y] [
     | add a b ha hb =>
       rw [map_add]
       exact E.add_mem ha hb
-
 theorem product {W : Type} [Field W] [Algebra K W] (f : K ⊗[D] N →ₐ[K] W)
     (hf : Function.Surjective f) :
     ∃ I : Type, Finite I ∧ Nonempty I ∧ Nonempty ((K ⊗[D] N) ≃ₐ[K] (I → W)) := by
@@ -1900,9 +1613,7 @@ theorem product {W : Type} [Field W] [Algebra K W] (f : K ⊗[D] N →ₐ[K] W)
     letI : IsEmpty I := not_nonempty_iff.mp h
     exact zero_ne_one (α:=T) (e.injective (Subsingleton.elim _ _))
   exact ⟨I,hI,hn,⟨e.trans (AlgEquiv.piCongrRight z)⟩⟩
-
 open IsDedekindDomain NumberField
-
 theorem actual_eval {D N : Type} [Field D] [NumberField D] [Field N] [NumberField N]
     [Algebra D N] [FiniteDimensional D N]
     (v : HeightOneSpectrum (𝓞 D)) (t : HeightOneSpectrum (𝓞 N))
@@ -1927,103 +1638,17 @@ theorem actual_eval {D N : Type} [Field D] [NumberField D] [Field N] [NumberFiel
   refine ⟨1 ⊗ₜ[D] x,?_⟩
   simp [e, j]
   rfl
-
 end TunnellTensorFactors
-
 end
-
 section
-/-! Trace integrality and preimages of the determinant norm on a Galois base-change tensor. -/
 namespace TunnellTensorIntegers
 open Polynomial TunnellTensorFactors ValuationTheory.Completion
 open scoped Classical TensorProduct
-
-theorem integral_single {R W I : Type} [CommRing R] [CommRing W] [Algebra R W]
-    [DecidableEq I] (i : I) (y : W) (hy : IsIntegral R y) :
-    IsIntegral R (fun j : I => if j = i then y else 1) := by
-  obtain ⟨p,hp,hpy⟩ := hy
-  change aeval y p = 0 at hpy
-  let u : I → W := fun j => if j = i then y else 1
-  refine ⟨p * (X - C 1),hp.mul (monic_X_sub_C _),?_⟩
-  funext j
-  change Pi.evalAlgHom R (fun _ : I => W) j (aeval u (p * (X - C 1))) = 0
-  rw [← aeval_algHom_apply]
-  by_cases h : j = i
-  · simp [u,h,hpy]
-  · simp [u,h]
-
 variable {D N K W : Type} [Field D] [Field N] [Algebra D N] [FiniteDimensional D N] [IsGalois D N]
   [Field K] [Algebra D K] [Field W] [Algebra K W] {O : ValuationSubring K} [Algebra O W] [hsW : IsScalarTower O K W]
 scoped instance tensorIntegersAlg : Algebra O (K ⊗[D] N) := Algebra.compHom _ (algebraMap O K)
 scoped instance tensorIntegersTower : IsScalarTower O K (K ⊗[D] N) := .of_algebraMap_eq' rfl
 include hsW
-
-omit hsW in
-private theorem map_integral {A B : Type} [CommRing A] [CommRing B] [Algebra K A] [Algebra K B]
-    [Algebra O A] [Algebra O B] (f : A →ₐ[K] B)
-    (ha : ∀ c : O, algebraMap O A c = algebraMap K A c.val)
-    (hb : ∀ c : O, algebraMap O B c = algebraMap K B c.val)
-    (z : A) (hz : IsIntegral O z) : IsIntegral O (f z) := by
-  apply IsIntegral.map_of_comp_eq (RingHom.id O) f.toRingHom _ hz
-  ext c
-  change algebraMap O B c = f (algebraMap O A c)
-  rw [ha,hb,f.commutes]
-
-theorem trace_integral (f : K ⊗[D] N →ₐ[K] W) (hf : Function.Surjective f) (z : K ⊗[D] N)
-    (hz : IsIntegral O z) : IsIntegral O (Algebra.trace K (K ⊗[D] N) z) := by
-  classical
-  obtain ⟨I,hI,_,⟨e⟩⟩ := product f hf
-  letI : Fintype I := Fintype.ofFinite I
-  haveI : FiniteDimensional K W := Module.Finite.of_surjective f.toLinearMap hf
-  rw [← Algebra.trace_eq_of_algEquiv e z, algebra_trace_pi_apply (fun _ : I => W)]
-  apply IsIntegral.sum
-  intro i _
-  apply Algebra.isIntegral_trace
-  exact map_integral ((Pi.evalAlgHom K (fun _ : I => W) i).comp e.toAlgHom)
-    (fun _ => rfl) (IsScalarTower.algebraMap_apply O K W) z hz
-
-theorem exists_tensor_integral_unit (f : K ⊗[D] N →ₐ[K] W) (hf : Function.Surjective f)
-    (y : Wˣ) (hy : IsIntegral O (y : W)) (hyi : IsIntegral O (y⁻¹ : Wˣ).val) :
-    ∃ z : (K ⊗[D] N)ˣ, Algebra.norm K z.val = Algebra.norm K y.val ∧
-      IsIntegral O z.val ∧ IsIntegral O (z⁻¹ : (K ⊗[D] N)ˣ).val := by
-  classical
-  obtain ⟨I,hI,⟨o⟩,⟨e⟩⟩ := product f hf
-  letI : Fintype I := Fintype.ofFinite I
-  haveI : FiniteDimensional K W := Module.Finite.of_surjective f.toLinearMap hf
-  let U : (I → W)ˣ :=
-    { val := fun j => if j = o then y.val else 1
-      inv := fun j => if j = o then (y⁻¹ : Wˣ).val else 1
-      val_inv := by ext j; by_cases h : j = o <;> simp [h]
-      inv_val := by ext j; by_cases h : j = o <;> simp [h] }
-  let z := Units.mapEquiv e.symm.toMulEquiv U
-  have h (c : O) : algebraMap O (I → W) c = algebraMap K (I → W) c.val :=
-    funext fun _ => IsScalarTower.algebraMap_apply O K W c
-  refine ⟨z,?_,map_integral e.symm.toAlgHom h (fun _ => rfl) _ (integral_single o (y : W) hy),
-    map_integral e.symm.toAlgHom h (fun _ => rfl) _ (integral_single o ((y⁻¹ : Wˣ) : W) hyi)⟩
-  change Algebra.norm K (e.symm (U.val)) = _
-  rw [Algebra.norm_eq_of_algEquiv, algebra_norm_pi_apply (fun _ : I => W)]
-  simp [U, apply_ite (Algebra.norm K)]
-
-omit hsW in
-theorem trace_integral_tensor (z : K ⊗[D] N) (hz : IsIntegral O z) :
-    IsIntegral O (Algebra.trace K (K ⊗[D] N) z) := by
-  classical
-  let T := K ⊗[D] N
-  letI : Algebra.FormallyEtale D N := Algebra.FormallyEtale.of_isSeparable D N
-  obtain ⟨I, hI, F, hF, hA, e, _⟩ := (Algebra.FormallyEtale.iff_exists_algEquiv_prod K T).mp inferInstance
-  letI : Fintype I := Fintype.ofFinite I
-  letI (i:I) : Field (F i) := hF i
-  letI (i:I) : Algebra K (F i) := hA i
-  letI (i:I) : Algebra O (F i) := Algebra.compHom _ (algebraMap O K)
-  letI (i:I) : IsScalarTower O K (F i) := .of_algebraMap_eq' rfl
-  letI (i:I) : FiniteDimensional K (F i) := Module.Finite.of_surjective
-    ((Pi.evalAlgHom K F i).comp e.toAlgHom).toLinearMap ((Function.surjective_eval i).comp e.surjective)
-  rw [← Algebra.trace_eq_of_algEquiv e z, algebra_trace_pi_apply F]
-  apply IsIntegral.sum
-  intro i _
-  apply Algebra.isIntegral_trace
-  exact map_integral ((Pi.evalAlgHom K F i).comp e.toAlgHom) (fun _ => rfl) (fun _ => rfl) z hz
-
 omit hsW in
 theorem field_norm_of_tensor (f : K ⊗[D] N →ₐ[K] W) (hf : Function.Surjective f)
     (z : (K ⊗[D] N)ˣ) : ∃ y : Wˣ, Algebra.norm K (y : W) = Algebra.norm K z.val := by
@@ -2035,20 +1660,14 @@ theorem field_norm_of_tensor (f : K ⊗[D] N →ₐ[K] W) (hf : Function.Surject
   refine ⟨∏ i, MulEquiv.piUnits u i, ?_⟩
   rw [Units.coe_prod, map_prod, ← Algebra.norm_eq_of_algEquiv e z.val, algebra_norm_pi_apply (fun _ : I => W)]
   rfl
-
 end TunnellTensorIntegers
-
 end
-
 section
-/-! A determinant norm on a single adelic tensor factor is a genuine norm in one completion above the prime. -/
 namespace TunnellTensorCompletionNorm
 open IsDedekindDomain IsDedekindDomain.HeightOneSpectrum NumberField
 open scoped Classical TensorProduct
-
 variable {D N : Type} [Field D] [NumberField D] [Field N] [NumberField N]
   [Algebra D N] [FiniteDimensional D N] [IsGalois D N]
-
 theorem local_embedding (v : HeightOneSpectrum (𝓞 D)) :
     ∃ t : HeightOneSpectrum (𝓞 N), t.asIdeal.LiesOver v.asIdeal ∧
       ∃ f : v.adicCompletion D →+* t.adicCompletion N, Continuous f ∧
@@ -2070,34 +1689,13 @@ theorem local_embedding (v : HeightOneSpectrum (𝓞 D)) :
       (((WithVal.equiv (v.valuation D)).symm c : WithVal _) : (v.valuation D).Completion) = _
     rw [UniformSpace.Completion.mapRingHom_coe]
     rfl
-
-theorem realize (v : HeightOneSpectrum (𝓞 D)) :
-    ∃ t : HeightOneSpectrum (𝓞 N), t.asIdeal.LiesOver v.asIdeal ∧
-      ∃ f : v.adicCompletion D →+* t.adicCompletion N, Continuous f ∧
-      (∀ c : D, f (algebraMap D _ c) = algebraMap N _ (algebraMap D N c)) ∧
-      letI : Algebra (v.adicCompletion D) (t.adicCompletion N) := f.toAlgebra
-      ∀ z : (v.adicCompletion D ⊗[D] N)ˣ, ∃ y : (t.adicCompletion N)ˣ,
-        Algebra.norm (v.adicCompletion D) (y : t.adicCompletion N) =
-          Algebra.norm (v.adicCompletion D) z.val := by
-  obtain ⟨t,ht,f,hf,hc⟩ := local_embedding (N:=N) v
-  refine ⟨t,ht,f,hf,hc,?_⟩
-  letI : Algebra (v.adicCompletion D) (t.adicCompletion N) := f.toAlgebra
-  obtain ⟨e,he⟩ := TunnellTensorFactors.actual_eval v t f hf hc
-  exact TunnellTensorIntegers.field_norm_of_tensor e he
-
 end TunnellTensorCompletionNorm
-
 end
-
-
 section
 open scoped NumberField TensorProduct
 open NumberField
-
 noncomputable section
-
 universe u
-
 variable
     (K M L : Type u)
     [Field K] [NumberField K]
@@ -2106,19 +1704,16 @@ variable
     [Algebra K M] [Algebra M L] [Algebra K L]
     [IsScalarTower K M L]
     [FiniteDimensional K M] [FiniteDimensional M L]
-
 /-- The canonical right-factor `M`-algebra structure on
 `𝔸_K ⊗[K] M`. -/
 noncomputable instance (priority := 100)
     relativeAdeleRingIntermediateAlgebra :
     Algebra M (RelativeAdeleRing K M) :=
   Algebra.TensorProduct.rightAlgebra
-
 /-- The relative adele algebra of `L`, presented over the intermediate
 field while retaining the fixed bottom-field model of `𝔸_M`. -/
 abbrev TowerRelativeAdeleRing :=
   RelativeAdeleRing K M ⊗[M] L
-
 /-- The intermediate field acts on the one-step bottom-field model
 `𝔸_K ⊗[K] L` through its embedding in `L`. -/
 noncomputable instance (priority := 100)
@@ -2129,7 +1724,6 @@ noncomputable instance (priority := 100)
       (A := NumberField.AdeleRing (𝓞 K) K)
       (B := L)).toRingHom.comp
         (algebraMap M L)).toAlgebra
-
 /-- Extend the intermediate relative adele algebra along `M → L`. -/
 def intermediateAdeleInclusion :
     RelativeAdeleRing K M →ₐ[M]
@@ -2145,7 +1739,6 @@ def intermediateAdeleInclusion :
       1 ⊗ₜ[K] algebraMap M L m =
         1 ⊗ₜ[K] algebraMap M L m
     rfl
-
 omit [NumberField M] [NumberField L]
     [FiniteDimensional K M] [FiniteDimensional M L] in
 @[simp]
@@ -2155,7 +1748,6 @@ theorem intermediateAdeleInclusion_tmul
     intermediateAdeleInclusion K M L (a ⊗ₜ[K] m) =
       a ⊗ₜ[K] algebraMap M L m :=
   rfl
-
 /-- The copy of `L` in the one-step relative adele algebra, regarded
 as an `M`-algebra map. -/
 def topFieldToOneStep :
@@ -2166,7 +1758,6 @@ def topFieldToOneStep :
       (A := NumberField.AdeleRing (𝓞 K) K)
       (B := L)).toRingHom
   commutes' _ := rfl
-
 omit [NumberField M] [NumberField L] [Algebra K M]
     [IsScalarTower K M L]
     [FiniteDimensional K M] [FiniteDimensional M L] in
@@ -2176,10 +1767,8 @@ theorem topFieldToOneStep_apply
     topFieldToOneStep K M L x =
       (1 : NumberField.AdeleRing (𝓞 K) K) ⊗ₜ[K] x :=
   rfl
-
 /-- Canonical ring equivalence
 `(𝔸_K ⊗[K] M) ⊗[M] L ≃+* 𝔸_K ⊗[K] L`.
-
 This is the standard tensor-product cancellation isomorphism: commute
 the two outer factors, commute the inner scalar extension, cancel the
 base change, and commute the remaining factors back. -/
@@ -2206,7 +1795,6 @@ def towerRelativeAdeleRingEquiv :
     e₁.toRingEquiv.trans
       (e₂.toRingEquiv.trans
         (e₃.toRingEquiv.trans e₄.toRingEquiv))
-
 /-- Flatten the iterated scalar extension
 `(𝔸_K ⊗[K] M) ⊗[M] L` to `𝔸_K ⊗[K] L`. -/
 def towerRelativeAdeleFlatten :
@@ -2221,7 +1809,6 @@ def towerRelativeAdeleFlatten :
       simp [towerRelativeAdeleRingEquiv,
         Algebra.TensorProduct.right_algebraMap_apply,
         Algebra.smul_def] }
-
 omit [NumberField M] [NumberField L]
     [FiniteDimensional K M] [FiniteDimensional M L] in
 @[simp]
@@ -2243,7 +1830,6 @@ theorem towerRelativeAdeleFlatten_tmul
         topFieldToOneStep_apply,
         Algebra.TensorProduct.tmul_mul_tmul,
         Algebra.smul_def]
-
 /-- Embed the bottom adele algebra into the iterated tensor model. -/
 def bottomAdeleToTower :
     NumberField.AdeleRing (𝓞 K) K →ₐ[K]
@@ -2254,7 +1840,6 @@ def bottomAdeleToTower :
     (Algebra.TensorProduct.includeLeft
       (R := K) (S := K)
       (A := NumberField.AdeleRing (𝓞 K) K) (B := M))
-
 omit [NumberField M] [NumberField L] [Algebra K L]
     [IsScalarTower K M L]
     [FiniteDimensional K M] [FiniteDimensional M L] in
@@ -2264,7 +1849,6 @@ theorem bottomAdeleToTower_apply
     bottomAdeleToTower K M L a =
       (a ⊗ₜ[K] (1 : M)) ⊗ₜ[M] (1 : L) :=
   rfl
-
 /-- Embed `L` into the iterated tensor model. -/
 def topFieldToTower :
     L →ₐ[K] TowerRelativeAdeleRing K M L :=
@@ -2294,7 +1878,6 @@ def topFieldToTower :
         (A := NumberField.AdeleRing (𝓞 K) K)
         (B := M)]
       }
-
 omit [NumberField M] [NumberField L]
     [FiniteDimensional K M] [FiniteDimensional M L] in
 @[simp]
@@ -2303,7 +1886,6 @@ theorem topFieldToTower_apply
     topFieldToTower K M L x =
       (1 : RelativeAdeleRing K M) ⊗ₜ[M] x :=
   rfl
-
 /-- Expand the one-step tensor model back to the iterated tower model. -/
 def towerRelativeAdeleUnflatten :
     RelativeAdeleRing K L →ₐ[K]
@@ -2312,7 +1894,6 @@ def towerRelativeAdeleUnflatten :
     commutes' := by
       intro k
       simp [towerRelativeAdeleRingEquiv] }
-
 omit [NumberField M] [NumberField L]
     [FiniteDimensional K M] [FiniteDimensional M L] in
 @[simp]
@@ -2327,7 +1908,6 @@ theorem towerRelativeAdeleUnflatten_tmul
     bottomAdeleToTower_apply,
     topFieldToTower_apply,
     Algebra.TensorProduct.tmul_mul_tmul]
-
 /-- The flattening equivalence as an equivalence over the bottom adele
 ring.  This is the form needed for invariance of determinant norms. -/
 def towerRelativeAdeleAlgEquiv :
@@ -2342,15 +1922,11 @@ def towerRelativeAdeleAlgEquiv :
             ((a ⊗ₜ[K] (1 : M)) ⊗ₜ[M] (1 : L)) =
           a ⊗ₜ[K] (1 : L)
       simp }
-
-
 end
 end
-
 namespace TunnellKernelPieces
 open NumberField IsDedekindDomain
 open scoped Classical NumberField TensorProduct IsMulCommutative
-
 def CyclicInjection : Prop :=
   ∀(D N:Type)[Field D][NumberField D][Field N][NumberField N][Algebra D N]
     [FiniteDimensional D N][IsGalois D N][IsCyclic Gal(N/D)](v:HeightOneSpectrum (𝓞 D)),
@@ -2359,7 +1935,6 @@ def CyclicInjection : Prop :=
   let V:=v.adicCompletion D
   ∀(x:Vˣ)(z:Aˣ),z.val.1=1 → z.val.2 v=x.val → (∀ w:HeightOneSpectrum (𝓞 D),w≠v → z.val.2 w=1) →
     z∈P → x∈(Units.map (Algebra.norm V (S:=V⊗[D]N))).range
-
 def CyclicDetection : Prop :=
   ∀(D N:Type)[Field D][NumberField D][Field N][NumberField N][Algebra D N]
     [FiniteDimensional D N][IsAbelianGalois D N](v:HeightOneSpectrum (𝓞 D)),
@@ -2367,21 +1942,10 @@ def CyclicDetection : Prop :=
   ∀ x:Vˣ,(∀ (E:IntermediateField D N),IsCyclic Gal(E/D) →
     x∈(Units.map (Algebra.norm V (S:=V⊗[D]E))).range) →
     x∈(Units.map (Algebra.norm V (S:=V⊗[D]N))).range
-
 end TunnellKernelPieces
-
-
 namespace TunnellProductPieces
 open NumberField IsDedekindDomain
 open scoped NumberField TensorProduct Classical IsMulCommutative
-
-def QuotientGroupPresentation : Prop :=
-  ∀ (D N:Type) [Field D] [NumberField D] [Field N] [NumberField N] [Algebra D N]
-    [FiniteDimensional D N] [IsAbelianGalois D N],
-  let A := AdeleRing (𝓞 D) D
-  let P := (Units.map (algebraMap D A).toMonoidHom).range ⊔ (Units.map (Algebra.norm A (S:=A ⊗[D] N))).range
-  Nonempty ((Aˣ ⧸ P) ≃* Gal(N/D))
-
 def LocalKernel : Prop :=
   ∀ (D N:Type) [Field D] [NumberField D] [Field N] [NumberField N] [Algebra D N]
     [FiniteDimensional D N] [IsAbelianGalois D N] (v : HeightOneSpectrum (𝓞 D)),
@@ -2394,20 +1958,7 @@ def LocalKernel : Prop :=
     ∀ (x:Vˣ) (z:Aˣ),z.val.1=1 → z.val.2 v=x.val →
       (∀ w:HeightOneSpectrum (𝓞 D),w≠v → z.val.2 w=1) →
       (z∈P ↔ ∃ y:(t.adicCompletion N)ˣ,Algebra.norm V (y:t.adicCompletion N)=x.val)
-
-def PrincipalProduct : Prop :=
-  ∀ (D N:Type) [Field D] [NumberField D] [Field N] [NumberField N] [Algebra D N]
-    [FiniteDimensional D N] [IsAbelianGalois D N],(∀ i:InfinitePlace D,i.IsComplex) →
-  let A := AdeleRing (𝓞 D) D
-  let P := (Units.map (algebraMap D A).toMonoidHom).range ⊔ (Units.map (Algebra.norm A (S:=A ⊗[D] N))).range
-  ∀ j : ∀ v:HeightOneSpectrum (𝓞 D),(v.adicCompletion D)ˣ →* Aˣ,
-    (∀ v x,(j v x).val.1=1 ∧ (j v x).val.2 v=x.val ∧
-      ∀ w:HeightOneSpectrum (𝓞 D), w≠v → (j v x).val.2 w=1) →
-    ∀ x:Dˣ, ∏ᶠ v, QuotientGroup.mk' P (j v (Units.map (algebraMap D (v.adicCompletion D)).toMonoidHom x))=1
-
 end TunnellProductPieces
-
-
 namespace TunnellKernelJoin
 open NumberField IsDedekindDomain
 open scoped NumberField Classical TensorProduct IsMulCommutative
@@ -2418,7 +1969,6 @@ abbrev nm (D N:Type) [Field D] [NumberField D] [Field N] [Algebra D N] := Units.
 abbrev rel (D N:Type) [Field D] [NumberField D] [Field N] [Algebra D N] := (pr D).range ⊔ (nm D N).range
 abbrev ln (D N:Type) [Field D] [NumberField D] [Field N] [Algebra D N] (v:HeightOneSpectrum (𝓞 D)) :=
   (Units.map (Algebra.norm (v.adicCompletion D) (S:=v.adicCompletion D ⊗[D] N))).range
-
 theorem down (D N:Type) [Field D] [NumberField D] [Field N] [NumberField N] [Algebra D N]
     [FiniteDimensional D N] (E:IntermediateField D N) : rel D N ≤ rel D E := by
   apply sup_le le_sup_left
@@ -2430,7 +1980,6 @@ theorem down (D N:Type) [Field D] [NumberField D] [Field N] [NumberField N] [Alg
   change Algebra.norm (A D) (Algebra.norm (RelativeAdeleRing D E) u.val) = Algebra.norm (A D) y.val
   rw [Algebra.norm_norm]
   exact Algebra.norm_eq_of_algEquiv (towerRelativeAdeleAlgEquiv D E N).symm y.val
-
 theorem local_factors (D N:Type) [Field D] [NumberField D] [Field N] [NumberField N] [Algebra D N]
     [FiniteDimensional D N] [IsAbelianGalois D N] (v:HeightOneSpectrum (𝓞 D))
     (t:HeightOneSpectrum (𝓞 N)) (f:v.adicCompletion D→+*t.adicCompletion N)
@@ -2461,7 +2010,6 @@ theorem local_factors (D N:Type) [Field D] [NumberField D] [Field N] [NumberFiel
         change Algebra.norm K (unitAt i : W)=1
         simp [unitAt,hi]) (by simp)
       _ = x.val := by change Algebra.norm K (unitAt o : W)=_;simpa [unitAt] using hy
-
 theorem kernel (cyc:TunnellKernelPieces.CyclicInjection) (detect:TunnellKernelPieces.CyclicDetection) :
     TunnellProductPieces.LocalKernel := by
   intro D N _ _ _ _ _ _ _ v
@@ -2478,9 +2026,6 @@ theorem kernel (cyc:TunnellKernelPieces.CyclicInjection) (detect:TunnellKernelPi
     exact cyc D E v x z ha hx hs (down D N E hz)
   · intro hn
     exact (show (nm D N).range ≤ rel D N from le_sup_right) (TunnellSupportedTensorNorm.supported (N:=N) v x z ha hx hs hn)
-
 end
 end TunnellKernelJoin
-
-
 theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_even_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H3_R1.H3 := TunnellKernelJoin.kernel

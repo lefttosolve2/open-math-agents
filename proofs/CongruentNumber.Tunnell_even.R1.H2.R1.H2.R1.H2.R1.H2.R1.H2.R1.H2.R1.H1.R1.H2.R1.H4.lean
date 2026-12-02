@@ -1,6 +1,5 @@
 import OMAReductions.R_CongruentNumber_Tunnell_even_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1
 import Mathlib
-
 namespace TunnellGroupedPart1
 open NumberField
 open scoped NumberField Classical TensorProduct IsMulCommutative
@@ -10,7 +9,6 @@ def Statement : Prop :=
   (∀(n:ℕ+)(x:Z),x.val n=0 → ∃ y:Z,(n:ℕ) • y=x) ∧
   ∀(K:Subgroup (Multiplicative Z))[K.FiniteIndex], K=(powMonoidHom K.index : Multiplicative Z →* Multiplicative Z).range
 end TunnellGroupedPart1
-
 section
 /-
 The profinite integer model and its prime decomposition are adapted from ClassFieldTheory at revision 2e6280f9d2579705a0cc6c76ec68c2b60f9c601a.
@@ -18,17 +16,12 @@ https://github.com/n-yamaguchi-0729/ClassFieldTheory
                                  Apache License
                            Version 2.0, January 2004
                         http://www.apache.org/licenses/
-
    TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
-
    1. Definitions.
-
       "License" shall mean the terms and conditions for use, reproduction,
       and distribution as defined by Sections 1 through 9 of this document.
-
       "Licensor" shall mean the copyright owner or entity authorized by
       the copyright owner that is granting the License.
-
       "Legal Entity" shall mean the union of the acting entity and all
       other entities that control, are controlled by, or are under common
       control with that entity. For the purposes of this definition,
@@ -36,24 +29,19 @@ https://github.com/n-yamaguchi-0729/ClassFieldTheory
       direction or management of such entity, whether by contract or
       otherwise, or (ii) ownership of fifty percent (50%) or more of the
       outstanding shares, or (iii) beneficial ownership of such entity.
-
       "You" (or "Your") shall mean an individual or Legal Entity
       exercising permissions granted by this License.
-
       "Source" form shall mean the preferred form for making modifications,
       including but not limited to software source code, documentation
       source, and configuration files.
-
       "Object" form shall mean any form resulting from mechanical
       transformation or translation of a Source form, including but
       not limited to compiled object code, generated documentation,
       and conversions to other media types.
-
       "Work" shall mean the work of authorship, whether in Source or
       Object form, made available under the License, as indicated by a
       copyright notice that is included in or attached to the work
       (an example is provided in the Appendix below).
-
       "Derivative Works" shall mean any work, whether in Source or Object
       form, that is based on (or derived from) the Work and for which the
       editorial revisions, annotations, elaborations, or other modifications
@@ -61,7 +49,6 @@ https://github.com/n-yamaguchi-0729/ClassFieldTheory
       of this License, Derivative Works shall not include works that remain
       separable from, or merely link (or bind by name) to the interfaces of,
       the Work and Derivative Works thereof.
-
       "Contribution" shall mean any work of authorship, including
       the original version of the Work and any modifications or additions
       to that Work or Derivative Works thereof, that is intentionally
@@ -75,18 +62,15 @@ https://github.com/n-yamaguchi-0729/ClassFieldTheory
       Licensor for the purpose of discussing and improving the Work, but
       excluding communication that is conspicuously marked or otherwise
       designated in writing by the copyright owner as "Not a Contribution."
-
       "Contributor" shall mean Licensor and any individual or Legal Entity
       on behalf of whom a Contribution has been received by Licensor and
       subsequently incorporated within the Work.
-
    2. Grant of Copyright License. Subject to the terms and conditions of
       this License, each Contributor hereby grants to You a perpetual,
       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
       copyright license to reproduce, prepare Derivative Works of,
       publicly display, publicly perform, sublicense, and distribute the
       Work and such Derivative Works in Source or Object form.
-
    3. Grant of Patent License. Subject to the terms and conditions of
       this License, each Contributor hereby grants to You a perpetual,
       worldwide, non-exclusive, no-charge, royalty-free, irrevocable
@@ -102,24 +86,19 @@ https://github.com/n-yamaguchi-0729/ClassFieldTheory
       or contributory patent infringement, then any patent licenses
       granted to You under this License for that Work shall terminate
       as of the date such litigation is filed.
-
    4. Redistribution. You may reproduce and distribute copies of the
       Work or Derivative Works thereof in any medium, with or without
       modifications, and in Source or Object form, provided that You
       meet the following conditions:
-
       (a) You must give any other recipients of the Work or
           Derivative Works a copy of this License; and
-
       (b) You must cause any modified files to carry prominent notices
           stating that You changed the files; and
-
       (c) You must retain, in the Source form of any Derivative Works
           that You distribute, all copyright, patent, trademark, and
           attribution notices from the Source form of the Work,
           excluding those notices that do not pertain to any part of
           the Derivative Works; and
-
       (d) If the Work includes a "NOTICE" text file as part of its
           distribution, then any Derivative Works that You distribute must
           include a readable copy of the attribution notices contained
@@ -136,14 +115,12 @@ https://github.com/n-yamaguchi-0729/ClassFieldTheory
           or as an addendum to the NOTICE text from the Work, provided
           that such additional attribution notices cannot be construed
           as modifying the License.
-
       You may add Your own copyright statement to Your modifications and
       may provide additional or different license terms and conditions
       for use, reproduction, or distribution of Your modifications, or
       for any such Derivative Works as a whole, provided Your use,
       reproduction, and distribution of the Work otherwise complies with
       the conditions stated in this License.
-
    5. Submission of Contributions. Unless You explicitly state otherwise,
       any Contribution intentionally submitted for inclusion in the Work
       by You to the Licensor shall be under the terms and conditions of
@@ -151,12 +128,10 @@ https://github.com/n-yamaguchi-0729/ClassFieldTheory
       Notwithstanding the above, nothing herein shall supersede or modify
       the terms of any separate license agreement you may have executed
       with Licensor regarding such Contributions.
-
    6. Trademarks. This License does not grant permission to use the trade
       names, trademarks, service marks, or product names of the Licensor,
       except as required for reasonable and customary use in describing the
       origin of the Work and reproducing the content of the NOTICE file.
-
    7. Disclaimer of Warranty. Unless required by applicable law or
       agreed to in writing, Licensor provides the Work (and each
       Contributor provides its Contributions) on an "AS IS" BASIS,
@@ -166,7 +141,6 @@ https://github.com/n-yamaguchi-0729/ClassFieldTheory
       PARTICULAR PURPOSE. You are solely responsible for determining the
       appropriateness of using or redistributing the Work and assume any
       risks associated with Your exercise of permissions under this License.
-
    8. Limitation of Liability. In no event and under no legal theory,
       whether in tort (including negligence), contract, or otherwise,
       unless required by applicable law (such as deliberate and grossly
@@ -178,7 +152,6 @@ https://github.com/n-yamaguchi-0729/ClassFieldTheory
       work stoppage, computer failure or malfunction, or any and all
       other commercial damages or losses), even if such Contributor
       has been advised of the possibility of such damages.
-
    9. Accepting Warranty or Additional Liability. While redistributing
       the Work or Derivative Works thereof, You may choose to offer,
       and charge a fee for, acceptance of support, warranty, indemnity,
@@ -189,11 +162,8 @@ https://github.com/n-yamaguchi-0729/ClassFieldTheory
       defend, and hold each Contributor harmless for any liability
       incurred by, or claims asserted against, such Contributor by reason
       of your accepting any such warranty or additional liability.
-
    END OF TERMS AND CONDITIONS
-
    APPENDIX: How to apply the Apache License to your work.
-
       To apply the Apache License to your work, attach the following
       boilerplate notice, with the fields enclosed by brackets "{}"
       replaced with your own identifying information. (Don't include
@@ -202,51 +172,37 @@ https://github.com/n-yamaguchi-0729/ClassFieldTheory
       file or class name and description of purpose be included on the
       same "printed page" as the copyright notice for easier
       identification within third-party archives.
-
    Copyright {yyyy} {name of copyright owner}
-
    Licensed under the Apache License, Version 2.0 (the "License");
    you may not use this file except in compliance with the License.
    You may obtain a copy of the License at
-
        http://www.apache.org/licenses/LICENSE-2.0
-
    Unless required by applicable law or agreed to in writing, software
    distributed under the License is distributed on an "AS IS" BASIS,
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
-
 -/
-
 /- ProfiniteIntegerCore -/
 section
 namespace ClassFormation
-
 /-!
 # Profinite completion of the integers
-
 We construct `ℤ̂` as the topological closure of the diagonal image of `ℤ`
 inside the product of all positive cyclic quotients `ZMod n`.  This realizes
 the canonical reduction maps and the dense integer embedding directly in
 Mathlib.
 -/
-
 open scoped Topology
-
 private structure ZHatIndex where
   modulus : ℕ
   positive : 0 < modulus
-
 private instance (i : ZHatIndex) : NeZero i.modulus :=
   ⟨Nat.ne_of_gt i.positive⟩
-
 private def zHatIndex (n : ℕ) (hn : 0 < n) : ZHatIndex :=
   ⟨n, hn⟩
-
 private abbrev ZHatAmbient : Type 0 :=
   ∀ i : ZHatIndex, ZMod i.modulus
-
 private def zHatDiagonal : ℤ →+* ZHatAmbient where
   toFun a i := (a : ZMod i.modulus)
   map_zero' := by
@@ -261,65 +217,44 @@ private def zHatDiagonal : ℤ →+* ZHatAmbient where
   map_mul' a b := by
     funext i
     exact Int.cast_mul a b
-
 private def zHatIntegerSubring : Subring ZHatAmbient :=
   zHatDiagonal.range
-
 private abbrev ZHatClosureModel : Type 0 :=
   zHatIntegerSubring.topologicalClosure
-
 /-- The profinite completion `ℤ̂ = lim ℤ/nℤ` over all positive moduli.
-
 This is deliberately a `def`, rather than an `abbrev`: clients use the
 reduction maps and the representation equivalence below instead of depending
 on the closure subtype. -/
 def ZHat : Type 0 :=
   ZHatClosureModel
-
 /-- The closure model equips `ZHat` with its canonical commutative ring structure. -/
 instance : CommRing ZHat := by
   change CommRing ZHatClosureModel
   infer_instance
-
 /-- The closure model equips `ZHat` with its subspace topology. -/
 instance : TopologicalSpace ZHat := by
   change TopologicalSpace ZHatClosureModel
   infer_instance
-
 /-- Ring operations on `ZHat` are continuous for the closure-model topology. -/
 instance : IsTopologicalRing ZHat := by
   change IsTopologicalRing ZHatClosureModel
   infer_instance
-
 /-- The closure-model topology on `ZHat` is Hausdorff. -/
 instance : T2Space ZHat := by
   change T2Space ZHatClosureModel
   infer_instance
-
 /-- The profinite integer model is totally disconnected. -/
 instance : TotallyDisconnectedSpace ZHat := by
   change TotallyDisconnectedSpace ZHatClosureModel
   infer_instance
-
 /-- The profinite integer closure model is compact. -/
 instance : CompactSpace ZHat :=
   Topology.IsClosedEmbedding.compactSpace
     (Subring.isClosed_topologicalClosure zHatIntegerSubring).isClosedEmbedding_subtypeVal
-
-/-- `ZHat` as Mathlib's bundled profinite additive group. -/
-def zHatProfiniteAddGrp : ProfiniteAddGrp :=
-  ProfiniteAddGrp.of ZHat
-
 /-- The multiplicative presentation of `ZHat` remains totally disconnected. -/
 instance : TotallyDisconnectedSpace (Multiplicative ZHat) := by
   change TotallyDisconnectedSpace ZHat
   infer_instance
-
-/-- The multiplicative presentation of `ZHat` as Mathlib's bundled profinite
-group.  Its multiplication is addition in `ZHat`. -/
-def zHatMulProfiniteGrp : ProfiniteGrp :=
-  ProfiniteGrp.of (Multiplicative ZHat)
-
 /-- The canonical continuous reduction `ℤ̂ → ℤ/nℤ`. -/
 def zHatReduction (n : ℕ) (hn : 0 < n) :
     ContinuousAddMonoidHom ZHat (ZMod n) where
@@ -330,21 +265,13 @@ def zHatReduction (n : ℕ) (hn : 0 < n) :
     change Continuous
       (fun x : ZHatClosureModel => x.1 (zHatIndex n hn))
     exact (continuous_apply (zHatIndex n hn)).comp continuous_subtype_val
-
-/-- Reduction agrees with the ordinary integer cast.  This is the public
-computation rule; it does not expose the closure model used to construct
-`ZHat`. -/
 @[simp] theorem zHatReduction_intCast (n : ℕ) (hn : 0 < n) (a : ℤ) :
     zHatReduction n hn (a : ZHat) = (a : ZMod n) :=
   rfl
-
-/-- Reduction modulo one sends every profinite integer to the unique residue class. -/
 @[simp] theorem zHatReduction_one (n : ℕ) (hn : 0 < n) :
     zHatReduction n hn (1 : ZHat) = 1 := by
   simpa only [Int.cast_one] using zHatReduction_intCast n hn 1
-
 namespace ZHat
-
 /-- Profinite integers are determined by all positive-modulus reductions. -/
 theorem ext {x y : ZHat}
     (h : ∀ n (hn : 0 < n), zHatReduction n hn x = zHatReduction n hn y) :
@@ -353,27 +280,7 @@ theorem ext {x y : ZHat}
   funext i
   rcases i with ⟨n, hn⟩
   exact h n hn
-
 end ZHat
-
-/-- Reduction maps commute with reduction along a divisibility relation. -/
-theorem zHatReduction_transition {m n : ℕ}
-    (hm : 0 < m) (hn : 0 < n) (hmn : m ∣ n) (x : ZHat) :
-    ZMod.castHom hmn (ZMod m) (zHatReduction n hn x) =
-      zHatReduction m hm x := by
-  let f : ZHatAmbient → ZMod m :=
-    fun z => ZMod.castHom hmn (ZMod m) (z (zHatIndex n hn))
-  let g : ZHatAmbient → ZMod m :=
-    fun z => z (zHatIndex m hm)
-  have hfg : Set.EqOn f g (zHatIntegerSubring : Set ZHatAmbient) := by
-    rintro _ ⟨a, rfl⟩
-    exact map_intCast (ZMod.castHom hmn (ZMod m)) a
-  have hf : Continuous f :=
-    continuous_of_discreteTopology.comp (continuous_apply (zHatIndex n hn))
-  have hg : Continuous g :=
-    continuous_apply (zHatIndex m hm)
-  exact hfg.closure hf hg x.property
-
 /-- The ordinary integers have dense image in their profinite completion. -/
 theorem denseRange_intCast_zHat :
     DenseRange (Int.castRingHom ZHat) := by
@@ -402,10 +309,8 @@ theorem denseRange_intCast_zHat :
     rfl
   rw [heq] at hcomp
   exact hcomp
-
 end ClassFormation
 end
-
 /- ProfiniteInteger -/
 section
 namespace ClassFormation
@@ -417,19 +322,16 @@ def zHatMulNat (n : ℕ) : ContinuousAddMonoidHom ZHat ZHat where
   map_zero' := nsmul_zero n
   map_add' := fun x y => nsmul_add x y n
   continuous_toFun := continuous_nsmul n
-
 /-- The defining evaluation formula for `zHatMulNat` is `zHatMulNat n x = n • x`. -/
 @[simp]
 theorem zHatMulNat_apply (n : ℕ) (x : ZHat) :
     zHatMulNat n x = n • x :=
   rfl
-
 /-- The image `n ℤ̂` is closed. -/
 theorem isClosed_zHatMulNat_range (n : ℕ) :
     IsClosed ((zHatMulNat n).toAddMonoidHom.range : Set ZHat) := by
   rw [AddMonoidHom.coe_range]
   exact (isCompact_range (map_continuous (zHatMulNat n))).isClosed
-
 /-- Establishes the identity `zHatReduction n hn ((Int.castRingHom ZHat) a) = (a : ZMod n)`. -/
 @[simp]
 theorem zHatReduction_int (n : ℕ) (hn : 0 < n) (a : ℤ) :
@@ -437,14 +339,12 @@ theorem zHatReduction_int (n : ℕ) (hn : 0 < n) (a : ℤ) :
         ((Int.castRingHom ZHat) a) =
       (a : ZMod n) :=
   rfl
-
 /-- Reduction modulo a positive integer is onto. -/
 theorem zHatReduction_surjective (n : ℕ) (hn : 0 < n) :
     Function.Surjective (zHatReduction n hn) := by
   intro a
   rcases ZMod.intCast_surjective a with ⟨a, rfl⟩
   exact ⟨(Int.castRingHom ZHat) a, rfl⟩
-
 /--
 Establishes the identity `zHatMulNat n ((Int.castRingHom ZHat) a) = (Int.castRingHom ZHat) ((n :
 ℤ) * a)`.
@@ -457,7 +357,6 @@ theorem zHatMulNat_int (n : ℕ) (a : ℤ) :
   intro m hm
   change n • (a : ZMod m) = (((n : ℤ) * a : ℤ) : ZMod m)
   simp [nsmul_eq_mul]
-
 /-- The subgroup `n ℤ̂` is exactly the kernel of reduction modulo `n`. -/
 theorem zHatMulNat_range_eq_ker_reduction (n : ℕ) (hn : 0 < n) :
     (zHatMulNat n).toAddMonoidHom.range =
@@ -493,7 +392,6 @@ theorem zHatMulNat_range_eq_ker_reduction (n : ℕ) (hn : 0 < n) :
     have hyClosure : y ∈ closure (K ∩ D) :=
       (hDdense.open_subset_closure_inter hKopen) hy
     exact (closure_minimal hKD (isClosed_zHatMulNat_range n)) hyClosure
-
 theorem zHatMulNat_range_index (n : ℕ) (hn : 0 < n) :
     (zHatMulNat n).toAddMonoidHom.range.index = n := by
   let : NeZero n := ⟨hn.ne'⟩
@@ -512,10 +410,7 @@ theorem zHatMulNat_range_index (n : ℕ) (hn : 0 < n) :
 end
 end ClassFormation
 end
-
 section
-
-/-! Transport between the coordinate presentation of the profinite integers and cyclotomic degree data. -/
 namespace TunnellProfiniteCoordinate
 open ClassFormation Topology Set
 open scoped Classical
@@ -546,20 +441,13 @@ theorem bijective : Function.Bijective coords := by
     obtain ⟨y,hy⟩ := closure_minimal contains closed x.property
     exact ⟨y,Subtype.ext hy⟩
 def equiv : ZHat ≃+ Z := AddEquiv.ofBijective coords bijective
-theorem continuous_equiv : Continuous equiv := eval_cont.subtype_mk _
-theorem continuous_inv : Continuous equiv.symm :=
-  (Continuous.homeoOfEquivCompactToT2 continuous_equiv).symm.continuous
 end
 end TunnellProfiniteCoordinate
 end
-
 section
-
-/-! Exact divisibility and finite-index subgroups in the integral-coordinate presentation. -/
 namespace TunnellGlobalCoordinateArithmetic
 open ClassFormation TunnellProfiniteCoordinate
 noncomputable section
-
 theorem divide (n : ℕ+) (x : Z) (h : x.val n = 0) : ∃ y : Z, (n:ℕ) • y = x := by
   let u := equiv.symm x
   have h0 : zHatReduction n.val n.property u = 0 := by
@@ -572,7 +460,6 @@ theorem divide (n : ℕ+) (x : Z) (h : x.val n = 0) : ∃ y : Z, (n:ℕ) • y =
   refine ⟨equiv v,?_⟩
   rw [←map_nsmul]
   exact (congrArg equiv hv).trans (equiv.apply_symm_apply _)
-
 theorem subgroups (K : Subgroup (Multiplicative Z)) [K.FiniteIndex] :
     K=(powMonoidHom K.index : Multiplicative Z →* Multiplicative Z).range := by
   let n:=K.index
@@ -599,14 +486,11 @@ theorem subgroups (K : Subgroup (Multiplicative Z)) [K.FiniteIndex] :
   apply Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero (Subgroup.FiniteIndex.index_ne_zero (H:=K)))
   calc W.relIndex K * K.index = W.index := Subgroup.relIndex_mul_index le
        _ = 1 * K.index := idx.trans (one_mul _).symm
-
 end
 end TunnellGlobalCoordinateArithmetic
 end
-
 theorem TunnellGroupedPart1.result : TunnellGroupedPart1.Statement := ⟨TunnellGlobalCoordinateArithmetic.divide,TunnellGlobalCoordinateArithmetic.subgroups⟩
 end
-
 namespace TunnellGroupedPart2
 open NumberField
 open scoped NumberField Classical TensorProduct IsMulCommutative
@@ -625,10 +509,7 @@ def Statement : Prop :=
       (e.comp (E.val.restrictScalars ℚ)).fieldRange.fixingSubgroup ⊓
       (e.comp (F.val.restrictScalars ℚ)).fieldRange.fixingSubgroup
 end TunnellGroupedPart2
-
 section
-
-/-! Restriction of automorphisms identifies the relative quotient with the Galois group. Fixing subgroups take field composita to intersections. -/
 namespace TunnellRelativeUnitAction
 open scoped Classical IsMulCommutative
 noncomputable section
@@ -636,52 +517,33 @@ variable (k L Y Ω : Type) [Field k] [Field L] [Field Y] [Field Ω]
   [Algebra k L] [Algebra L Y] [Algebra k Y] [IsScalarTower k L Y]
   [Algebra k Ω] [Algebra L Ω] [Algebra Y Ω] [IsScalarTower k L Ω]
   [IsScalarTower k Y Ω] [IsScalarTower L Y Ω] [IsGalois k Ω]
-
 abbrev fix (k L Ω : Type) [Field k] [Field L] [Field Ω] [Algebra k L] [Algebra k Ω]
     [Algebra L Ω] [IsScalarTower k L Ω] [IsGalois k Ω] :=
   (⟨(IsScalarTower.toAlgHom k L Ω).fieldRange.fixingSubgroup,InfiniteGalois.fixingSubgroup_isClosed _⟩ : ClosedSubgroup Gal(Ω/k))
-
 theorem fix_iff (g : Gal(Ω/k)) : g ∈ fix k L Ω ↔ ∀ t : L, g (algebraMap L Ω t) = algebraMap L Ω t := by
   change g ∈ (IsScalarTower.toAlgHom k L Ω).fieldRange.fixingSubgroup ↔ _
   rw [IntermediateField.mem_fixingSubgroup_iff]
   exact ⟨fun h t => h _ ⟨t,rfl⟩, fun h y ⟨t,ht⟩ => ht ▸ h t⟩
-
 theorem le : fix k Y Ω ≤ fix k L Ω := by
   intro g hg
   apply (fix_iff k L Ω g).mpr
   intro a
   rw [IsScalarTower.algebraMap_apply L Y Ω]
   exact (fix_iff k Y Ω g).mp hg _
-
-theorem finite_index [FiniteDimensional k L] : (fix k L Ω).toSubgroup.FiniteIndex := by
-  let P := (IsScalarTower.toAlgHom k L Ω).fieldRange
-  have : FiniteDimensional k P :=
-    Module.Finite.of_surjective (IsScalarTower.toAlgHom k L Ω).equivFieldRange.toLinearMap
-      (IsScalarTower.toAlgHom k L Ω).equivFieldRange.surjective
-  constructor
-  change P.fixingSubgroup.index ≠ 0
-  rw [← IntermediateField.finrank_eq_fixingSubgroup_index]
-  exact Module.finrank_pos.ne'
-
 def fixEquiv : (fix k L Ω).toSubgroup ≃* Gal(Ω/L) where
   toFun g := { g.val.toRingEquiv with commutes' := (fix_iff k L Ω g.val).mp g.property }
   invFun g := ⟨g.restrictScalars k,(fix_iff k L Ω _).mpr g.commutes⟩
   left_inv _ := rfl
   right_inv _ := rfl
   map_mul' _ _ := rfl
-
 variable [IsGalois L Y]
-
 def restrict : (fix k L Ω).toSubgroup →* Gal(Y/L) :=
   (AlgEquiv.restrictNormalHom Y).comp (fixEquiv k L Ω).toMonoidHom
-
 theorem restrict_apply (g : (fix k L Ω).toSubgroup) (a : Y) :
     algebraMap Y Ω (restrict k L Y Ω g a) = g.val (algebraMap Y Ω a) :=
   (fixEquiv k L Ω g).restrictNormal_commutes Y a
-
 theorem restrict_surj [Normal L Ω] : Function.Surjective (restrict k L Y Ω) :=
   (AlgEquiv.restrictNormalHom_surjective Ω).comp (fixEquiv k L Ω).surjective
-
 theorem ker :
     (restrict k L Y Ω).ker = (fix k Y Ω).toSubgroup.subgroupOf (fix k L Ω).toSubgroup := by
   ext g
@@ -693,16 +555,13 @@ theorem ker :
     rfl
   · intro hg
     exact AlgEquiv.ext fun a => (algebraMap Y Ω).injective ((restrict_apply k L Y Ω g a).trans (hg a))
-
 end
 end TunnellRelativeUnitAction
-
 namespace TunnellGlobalEmbeddedGeometry
 open NumberField
 open scoped NumberField Classical
 noncomputable section
 abbrev Ω:=SeparableClosure ℚ
-
 def Geometry : Prop :=
   ∀ [IsGalois ℚ Ω],
   (∀ (D F:Type)[Field D][NumberField D][Field F][NumberField F][Algebra D F]
@@ -715,7 +574,6 @@ def Geometry : Prop :=
     e.fieldRange.fixingSubgroup =
       (e.comp (E.val.restrictScalars ℚ)).fieldRange.fixingSubgroup ⊓
       (e.comp (F.val.restrictScalars ℚ)).fieldRange.fixingSubgroup
-
 theorem actual : Geometry := by
   intro _
   constructor
@@ -748,12 +606,9 @@ theorem actual : Geometry := by
     change e.fieldRange = (e.comp (E.restrictScalars ℚ).val).fieldRange ⊔ (e.comp (F.restrictScalars ℚ).val).fieldRange
     rw [IntermediateField.fieldRange_comp_val,IntermediateField.fieldRange_comp_val,←IntermediateField.map_sup,
       IntermediateField.restrictScalars_sup,h,IntermediateField.restrictScalars_top,←AlgHom.fieldRange_eq_map]
-
 end
 end TunnellGlobalEmbeddedGeometry
-
 theorem TunnellGroupedPart2.result : TunnellGroupedPart2.Statement := TunnellGlobalEmbeddedGeometry.actual
 end
-
 theorem OMA.solution : OMA.R_CongruentNumber_Tunnell_even_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H2_R1_H1_R1_H2_R1.H4 :=
   ⟨TunnellGroupedPart1.result, TunnellGroupedPart2.result⟩

@@ -1,27 +1,13 @@
 import OMAStatements.S_mo_334606
-
 open Complex Filter Set
 open scoped Topology
-
 namespace OMA.S_mo_334606
-
 private noncomputable def factor (z : ℂ) : ℂ :=
   Complex.exp (-(Real.pi : ℂ)*I*(I+2*z))
-
 private theorem theta_one (z : ℂ) : theta (z+1) = theta z :=
   jacobiTheta₂_add_left z I
-
 private theorem theta_I (z : ℂ) : theta (z+I) = factor z * theta z :=
   jacobiTheta₂_add_left' z I
-
-private theorem phi_one (z : ℂ) : phi (z+1) = -phi z := by
-  unfold phi
-  rw [show z+1+(1+I)/2 = (z+(1+I)/2)+1 by ring, theta_one,
-    show -(Real.pi : ℂ)/4+I*(Real.pi : ℂ)*(z+1) =
-      (-(Real.pi : ℂ)/4+I*(Real.pi : ℂ)*z)+(Real.pi : ℂ)*I by ring,
-    Complex.exp_add, Complex.exp_pi_mul_I]
-  ring
-
 private theorem phi_I (z : ℂ) : phi (z+I) = -factor z * phi z := by
   unfold phi factor
   rw [show z+I+(1+I)/2 = (z+(1+I)/2)+I by ring, theta_I, factor]
@@ -41,7 +27,6 @@ private theorem phi_I (z : ℂ) : phi (z+I) = -factor z * phi z := by
       rw [he, Complex.exp_add _ (p*I*(-1)), hex,
         Complex.exp_add (-p*I*(I+2*z)) (-p/4+I*p*z)]
       ring
-
 private theorem numerator_real (n : ℤ) (z : ℝ) :
     numerator (n:ℝ) z = numerator (n:ℝ) 0 := by
   let f (x : ℝ) : ℂ := Complex.log (theta x)
@@ -57,7 +42,6 @@ private theorem numerator_real (n : ℤ) (z : ℝ) :
   unfold numerator
   simp only [zero_add, ← Complex.ofReal_add]
   exact congrArg (fun u : ℂ => Complex.exp (2/((n:ℝ):ℂ)*u)) he
-
 private theorem combination_diff (b c a : ℂ) : Differentiable ℂ (combination b c a) := by
   have hθ : Differentiable ℂ theta := fun z => differentiableAt_jacobiTheta₂_fst z (by simp)
   have hφ : Differentiable ℂ phi := by
@@ -65,7 +49,6 @@ private theorem combination_diff (b c a : ℂ) : Differentiable ℂ (combination
     fun_prop (disch := assumption)
   unfold combination
   fun_prop (disch := assumption)
-
 private theorem combination_I (n : ℤ) (b c z : ℂ) :
     combination b c n (z+I) = factor z ^ 2 * combination b c n z := by
   have hper : Function.Periodic factor (1:ℂ) := by
@@ -79,7 +62,6 @@ private theorem combination_I (n : ℤ) (b c z : ℂ) :
   unfold combination
   rw [show z+I+n = (z+n)+I by ring, theta_I, theta_I, phi_I, phi_I, hper' z]
   ring
-
 private theorem real_identity_entire {g : ℂ → ℂ} (hg : Differentiable ℂ g)
     {C : ℂ} (h : ∀ t : ℝ, g t = C) : g = fun _ => C := by
   have han : AnalyticOnNhd ℂ g univ := fun z _ => hg.analyticAt z
@@ -96,7 +78,6 @@ private theorem real_identity_entire {g : ℂ → ℂ} (hg : Differentiable ℂ 
       dsimp [s]
       positivity
   exact hpun.frequently (Eventually.of_forall (fun n => h (s n))).frequently
-
 private theorem false_formula (n : ℤ) (b c : ℂ) :
     ¬ (∀ z : ℝ, numerator (n:ℝ) z = combination b c n z) := by
   intro h
@@ -119,9 +100,7 @@ private theorem false_formula (n : ℤ) (b c : ℂ) :
     exact fun h => (Real.one_lt_exp_iff.mpr (by positivity : 0 < 2*Real.pi)).ne'
       (Complex.ofReal_injective h)
   exact hs (by simpa using hf)
-
 end OMA.S_mo_334606
-
 open OMA.S_mo_334606 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_334606.main) := by
   intro h
