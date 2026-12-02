@@ -9,17 +9,16 @@ def unitWeight : Weight 1 := ⟨1, 1, one_mul _, one_mul _, by simp⟩
 
 def J : Mat 3 3 := fun i j => if i.val = j.val then (if i.val = 2 then -1 else 1) else 0
 
+theorem JJ : J * J = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    norm_num [J, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply] <;> simp (disch := decide)
+
 def middleWeight : Weight 3 where
   form := J
   inverse := J
-  leftInv := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [J, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply] <;> simp (disch := decide)
-  rightInv := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      norm_num [J, Matrix.mul_apply, Fin.sum_univ_three, Matrix.one_apply] <;> simp (disch := decide)
+  leftInv := JJ
+  rightInv := JJ
   hermitian := by
     ext i j
     fin_cases i <;> fin_cases j <;> norm_num [J, Matrix.conjTranspose_apply]
