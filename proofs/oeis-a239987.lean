@@ -286,120 +286,114 @@ lemma a_eq (n : ℕ) : a n = W n 0 0 := by
     rfl
 
 /-- The all-zero vectors of arity 1..4, shared by the eight tables below. -/
-def b1 : Fin 4 → Bool := ![false, false, false, false]
+def b : Fin 4 → Bool := ![false, false, false, false]
 
-def b2 : Fin 4 → Fin 4 → Bool := ![b1, b1, b1, b1]
+def b2 : Fin 4 → Fin 4 → Bool := ![b, b, b, b]
 
 def b3 : Fin 4 → Fin 4 → Fin 4 → Bool := ![b2, b2, b2, b2]
 
 def b4 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Bool := ![b3, b3, b3, b3]
 
-def z1 : Fin 4 → ℕ := ![0, 0, 0, 0]
-
-def z2 : Fin 4 → Fin 4 → ℕ := ![z1, z1, z1, z1]
-
-def z3 : Fin 4 → Fin 4 → Fin 4 → ℕ := ![z2, z2, z2, z2]
-
-def z4 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ := ![z3, z3, z3, z3]
-
 /-- The reachable states, by A 0, ..., A 2, D 1, ..., D 2 (D 0 = 0). -/
 def reach : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → Bool :=
-  ![![![![![true,false,false,false],b1,b1,b1],b2,b2,b2],b3,b3,b3],b4,b4,![![![![true,false,false,true],b1,b1,b1],![![true,false,false,true],b1,b1,b1],![![false,false,false,true],b1,b1,b1],![![true,
-  false,false,true],b1,b1,b1]],![![![true,false,false,false],b1,b1,b1],![![true,false,false,false],b1,b1,b1],![![true,false,true,false],b1,b1,b1],![![true,false,false,false],b1,b1,b1]],![b2,b2,![b1,b1,
-  b1,![false,false,true,false]],b2],![![![true,false,false,true],b1,b1,b1],![![true,false,false,true],b1,b1,b1],![![true,false,false,true],b1,b1,![false,false,false,true]],![![true,false,false,true],b1,
-  b1,![false,false,false,true]]]]]
+  ![![![![![true,false,false,false],b,b,b],b2,b2,b2],b3,b3,b3],b4,b4,![![![![true,false,false,true],b,b,b],![![true,false,false,true],b,b,b],![![false,false,false,true],b,b,b],![![true,
+  false,false,true],b,b,b]],![![![true,false,false,false],b,b,b],![![true,false,false,false],b,b,b],![![true,false,true,false],b,b,b],![![true,false,false,false],b,b,b]],![b2,b2,![b,b,
+  b,![false,false,true,false]],b2],![![![true,false,false,true],b,b,b],![![true,false,false,true],b,b,b],![![true,false,false,true],b,b,![false,false,false,true]],![![true,false,false,true],b,
+  b,![false,false,false,true]]]]]
 
 def q (x y : ℕ) : Fin 4 → ℕ := ![x, 0, 0, y]
 def w (x y : ℕ) : Fin 4 → ℕ := ![x, 0, y, 0]
-def A (x : ℕ) : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ := ![![![q x 0, z1, z1, z1], z2, z2, z2], z3, z3, z3]
+def A (x : ℕ) : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ := ![![![q x 0, 0, 0, 0], 0, 0, 0], 0, 0, 0]
 
 def T1 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![A 3,z4,z4,![![![q 2 2,z1,z1,z1],![q 3 2,z1,z1,z1],![q 0 1,z1,z1,z1],![q 2 1,z1,z1,z1]],![![q 3 0,z1,z1,z1],![q 5 0,z1,z1,z1],
-  ![w 4 3,z1,z1,z1],![q 3 0,z1,z1,z1]],![z2,z2,![z1,z1,z1,w 0 3],z2],![![q 1 2,z1,z1,z1],![q 2 1,z1,z1,z1],![q 2 2,z1,z1,q 0 1],![q 1 1,z1,z1,q 0 2]]]]
+  ![A 3,0,0,![![![q 2 2,0,0,0],![q 3 2,0,0,0],![q 0 1,0,0,0],![q 2 1,0,0,0]],![![q 3 0,0,0,0],![q 5 0,0,0,0],
+  ![w 4 3,0,0,0],![q 3 0,0,0,0]],![0,0,![0,0,0,w 0 3],0],![![q 1 2,0,0,0],![q 2 1,0,0,0],![q 2 2,0,0,q 0 1],![q 1 1,0,0,q 0 2]]]]
 
 def T2 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![A 6,z4,z4,![![![q 3 3,z1,z1,z1],![q 4 3,z1,z1,z1],![q 0 1,z1,z1,z1],![q 2 1,z1,z1,z1]],![![q 5 0,z1,z1,z1],![q 13 0,z1,z1,
-  z1],![w 12 8,z1,z1,z1],![q 6 0,z1,z1,z1]],![z2,z2,![z1,z1,z1,w 0 6],z2],![![q 1 3,z1,z1,z1],![q 3 1,z1,z1,z1],![q 4 3,z1,z1,q 0 2],![q 1 1,z1,z1,q 0 5]]]]
+  ![A 6,0,0,![![![q 3 3,0,0,0],![q 4 3,0,0,0],![q 0 1,0,0,0],![q 2 1,0,0,0]],![![q 5 0,0,0,0],![q 13 0,0,0,
+  0],![w 12 8,0,0,0],![q 6 0,0,0,0]],![0,0,![0,0,0,w 0 6],0],![![q 1 3,0,0,0],![q 3 1,0,0,0],![q 4 3,0,0,q 0 2],![q 1 1,0,0,q 0 5]]]]
 
 def T3 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![A 13,z4,z4,![![![q 4 4,z1,z1,z1],![q 5 4,z1,z1,z1],![q 0 1,z1,z1,z1],![q 2 1,z1,z1,z1]],![![q 8 0,z1,z1,z1],![q 25 0,z1,z1,
-  z1],![w 29 19,z1,z1,z1],![q 10 0,z1,z1,z1]],![z2,z2,![z1,z1,z1,w 0 13],z2],![![q 1 4,z1,z1,z1],![q 4 1,z1,z1,z1],![q 7 4,z1,z1,q 0 2],![q 1 1,z1,z1,![0,0,0,
+  ![A 13,0,0,![![![q 4 4,0,0,0],![q 5 4,0,0,0],![q 0 1,0,0,0],![q 2 1,0,0,0]],![![q 8 0,0,0,0],![q 25 0,0,0,
+  0],![w 29 19,0,0,0],![q 10 0,0,0,0]],![0,0,![0,0,0,w 0 13],0],![![q 1 4,0,0,0],![q 4 1,0,0,0],![q 7 4,0,0,q 0 2],![q 1 1,0,0,![0,0,0,
   7]]]]]
 
 def T4 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![A 22,z4,z4,![![![q 5 5,z1,z1,z1],![q 6 5,z1,z1,z1],![q 0 1,z1,z1,z1],![q 2 1,z1,z1,z1]],![![q 12 0,z1,z1,z1],![q 42 0,z1,z1,
-  z1],![w 59 40,z1,z1,z1],![q 15 0,z1,z1,z1]],![z2,z2,![z1,z1,z1,w 0 27],z2],![![q 1 5,z1,z1,z1],![q 5 1,z1,z1,z1],![q 11 5,z1,z1,q 0 2],![q 1 1,z1,z1,![0,0,0,
+  ![A 22,0,0,![![![q 5 5,0,0,0],![q 6 5,0,0,0],![q 0 1,0,0,0],![q 2 1,0,0,0]],![![q 12 0,0,0,0],![q 42 0,0,0,
+  0],![w 59 40,0,0,0],![q 15 0,0,0,0]],![0,0,![0,0,0,w 0 27],0],![![q 1 5,0,0,0],![q 5 1,0,0,0],![q 11 5,0,0,q 0 2],![q 1 1,0,0,![0,0,0,
   9]]]]]
 
 def T5 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![A 38,z4,z4,![![![q 6 6,z1,z1,z1],![q 7 6,z1,z1,z1],![q 0 1,z1,z1,z1],![q 2 1,z1,z1,z1]],![![q 17 0,z1,z1,z1],![q 65 0,z1,z1,
-  z1],![w 107 75,z1,z1,z1],![q 21 0,z1,z1,z1]],![z2,z2,![z1,z1,z1,w 0 52],z2],![![q 1 6,z1,z1,z1],![q 6 1,z1,z1,z1],![q 16 6,z1,z1,q 0 2],![q 1 1,z1,z1,![0,0,0,
+  ![A 38,0,0,![![![q 6 6,0,0,0],![q 7 6,0,0,0],![q 0 1,0,0,0],![q 2 1,0,0,0]],![![q 17 0,0,0,0],![q 65 0,0,0,
+  0],![w 107 75,0,0,0],![q 21 0,0,0,0]],![0,0,![0,0,0,w 0 52],0],![![q 1 6,0,0,0],![q 6 1,0,0,0],![q 16 6,0,0,q 0 2],![q 1 1,0,0,![0,0,0,
   11]]]]]
 
 def T6 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![A 65,z4,z4,![![![q 7 7,z1,z1,z1],![q 8 7,z1,z1,z1],![q 0 1,z1,z1,z1],![q 2 1,z1,z1,z1]],![![q 23 0,z1,z1,z1],![q 95 0,z1,z1,
-  z1],![w 179 129,z1,z1,z1],![q 28 0,z1,z1,z1]],![z2,z2,![z1,z1,z1,w 0 92],z2],![![q 1 7,z1,z1,z1],![q 7 1,z1,z1,z1],![q 22 7,z1,z1,q 0 2],![q 1 1,z1,z1,![0,0,0,
+  ![A 65,0,0,![![![q 7 7,0,0,0],![q 8 7,0,0,0],![q 0 1,0,0,0],![q 2 1,0,0,0]],![![q 23 0,0,0,0],![q 95 0,0,0,
+  0],![w 179 129,0,0,0],![q 28 0,0,0,0]],![0,0,![0,0,0,w 0 92],0],![![q 1 7,0,0,0],![q 7 1,0,0,0],![q 22 7,0,0,q 0 2],![q 1 1,0,0,![0,0,0,
   13]]]]]
 
 def T7 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![A 107,z4,z4,![![![q 8 8,z1,z1,z1],![q 9 8,z1,z1,z1],![q 0 1,z1,z1,z1],![q 2 1,z1,z1,z1]],![![q 30 0,z1,z1,z1],![q 133 0,z1,
-  z1,z1],![w 282 208,z1,z1,z1],![q 36 0,z1,z1,z1]],![z2,z2,![z1,z1,z1,w 0 152],z2],![![q 1 8,z1,z1,z1],![q 8 1,z1,z1,z1],![q 29 8,z1,z1,q 0 2],![q 1 1,z1,z1,![0,
+  ![A 107,0,0,![![![q 8 8,0,0,0],![q 9 8,0,0,0],![q 0 1,0,0,0],![q 2 1,0,0,0]],![![q 30 0,0,0,0],![q 133 0,0,
+  0,0],![w 282 208,0,0,0],![q 36 0,0,0,0]],![0,0,![0,0,0,w 0 152],0],![![q 1 8,0,0,0],![q 8 1,0,0,0],![q 29 8,0,0,q 0 2],![q 1 1,0,0,![0,
   0,0,15]]]]]
 
 def T8 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℕ :=
-  ![A 169,z4,z4,![![![q 9 9,z1,z1,z1],![q 10 9,z1,z1,z1],![q 0 1,z1,z1,z1],![q 2 1,z1,z1,z1]],![![q 38 0,z1,z1,z1],![q 180 0,z1,
-  z1,z1],![w 424 319,z1,z1,z1],![q 45 0,z1,z1,z1]],![z2,z2,![z1,z1,z1,w 0 238],z2],![![q 1 9,z1,z1,z1],![q 9 1,z1,z1,z1],![q 37 9,z1,z1,q 0 2],![q 1 1,z1,z1,![0,
+  ![A 169,0,0,![![![q 9 9,0,0,0],![q 10 9,0,0,0],![q 0 1,0,0,0],![q 2 1,0,0,0]],![![q 38 0,0,0,0],![q 180 0,0,
+  0,0],![w 424 319,0,0,0],![q 45 0,0,0,0]],![0,0,![0,0,0,w 0 238],0],![![q 1 9,0,0,0],![q 9 1,0,0,0],![q 37 9,0,0,q 0 2],![q 1 1,0,0,![0,
   0,0,17]]]]]
+
+def NT (a0 a1 a2 d1 d2 : Fin 4) (F : (Fin 3 → Fin 4) → (Fin 3 → Fin 4) → ℕ) : ℕ :=
+  nest 3 ![a0, a1, a2] ![0, d1, d2] 2 (fun v => F (nxt ![a0, a1, a2] v) (nxtD ![0, d1, d2] v))
 
 set_option maxHeartbeats 4000000 in
 lemma closure : ∀ a0 a1 a2 d1 d2 : Fin 4, reach a0 a1 a2 d1 d2 = true →
-    nest 3 ![a0, a1, a2] ![0, d1, d2] 2
-      (fun v => (fun B E => if reach (B 0) (B 1) (B 2) (E 1) (E 2) = true then 0 else 1) (nxt ![a0, a1, a2] v) (nxtD ![0, d1, d2] v)) = 0 := by
+    NT a0 a1 a2 d1 d2 (fun B E => if reach (B 0) (B 1) (B 2) (E 1) (E 2) = true then 0 else 1) = 0 := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
 lemma check1 : ∀ a0 a1 a2 d1 d2 : Fin 4, reach a0 a1 a2 d1 d2 = true →
-    nest 3 ![a0, a1, a2] ![0, d1, d2] 2 (fun v => (fun _ _ => 1) (nxt ![a0, a1, a2] v) (nxtD ![0, d1, d2] v)) = T1 a0 a1 a2 d1 d2 := by
+    NT a0 a1 a2 d1 d2 (fun _ _ => 1) = T1 a0 a1 a2 d1 d2 := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
 lemma check2 : ∀ a0 a1 a2 d1 d2 : Fin 4, reach a0 a1 a2 d1 d2 = true →
-    nest 3 ![a0, a1, a2] ![0, d1, d2] 2 (fun v => (fun B E => T1 (B 0) (B 1) (B 2) (E 1) (E 2)) (nxt ![a0, a1, a2] v) (nxtD ![0, d1, d2] v)) = T2 a0 a1 a2 d1 d2 := by
+    NT a0 a1 a2 d1 d2 (fun B E => T1 (B 0) (B 1) (B 2) (E 1) (E 2)) = T2 a0 a1 a2 d1 d2 := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
 lemma check3 : ∀ a0 a1 a2 d1 d2 : Fin 4, reach a0 a1 a2 d1 d2 = true →
-    nest 3 ![a0, a1, a2] ![0, d1, d2] 2 (fun v => (fun B E => T2 (B 0) (B 1) (B 2) (E 1) (E 2)) (nxt ![a0, a1, a2] v) (nxtD ![0, d1, d2] v)) = T3 a0 a1 a2 d1 d2 := by
+    NT a0 a1 a2 d1 d2 (fun B E => T2 (B 0) (B 1) (B 2) (E 1) (E 2)) = T3 a0 a1 a2 d1 d2 := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
 lemma check4 : ∀ a0 a1 a2 d1 d2 : Fin 4, reach a0 a1 a2 d1 d2 = true →
-    nest 3 ![a0, a1, a2] ![0, d1, d2] 2 (fun v => (fun B E => T3 (B 0) (B 1) (B 2) (E 1) (E 2)) (nxt ![a0, a1, a2] v) (nxtD ![0, d1, d2] v)) = T4 a0 a1 a2 d1 d2 := by
+    NT a0 a1 a2 d1 d2 (fun B E => T3 (B 0) (B 1) (B 2) (E 1) (E 2)) = T4 a0 a1 a2 d1 d2 := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
 lemma check5 : ∀ a0 a1 a2 d1 d2 : Fin 4, reach a0 a1 a2 d1 d2 = true →
-    nest 3 ![a0, a1, a2] ![0, d1, d2] 2 (fun v => (fun B E => T4 (B 0) (B 1) (B 2) (E 1) (E 2)) (nxt ![a0, a1, a2] v) (nxtD ![0, d1, d2] v)) = T5 a0 a1 a2 d1 d2 := by
+    NT a0 a1 a2 d1 d2 (fun B E => T4 (B 0) (B 1) (B 2) (E 1) (E 2)) = T5 a0 a1 a2 d1 d2 := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
 lemma check6 : ∀ a0 a1 a2 d1 d2 : Fin 4, reach a0 a1 a2 d1 d2 = true →
-    nest 3 ![a0, a1, a2] ![0, d1, d2] 2 (fun v => (fun B E => T5 (B 0) (B 1) (B 2) (E 1) (E 2)) (nxt ![a0, a1, a2] v) (nxtD ![0, d1, d2] v)) = T6 a0 a1 a2 d1 d2 := by
+    NT a0 a1 a2 d1 d2 (fun B E => T5 (B 0) (B 1) (B 2) (E 1) (E 2)) = T6 a0 a1 a2 d1 d2 := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
 lemma check7 : ∀ a0 a1 a2 d1 d2 : Fin 4, reach a0 a1 a2 d1 d2 = true →
-    nest 3 ![a0, a1, a2] ![0, d1, d2] 2 (fun v => (fun B E => T6 (B 0) (B 1) (B 2) (E 1) (E 2)) (nxt ![a0, a1, a2] v) (nxtD ![0, d1, d2] v)) = T7 a0 a1 a2 d1 d2 := by
+    NT a0 a1 a2 d1 d2 (fun B E => T6 (B 0) (B 1) (B 2) (E 1) (E 2)) = T7 a0 a1 a2 d1 d2 := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
 lemma check8 : ∀ a0 a1 a2 d1 d2 : Fin 4, reach a0 a1 a2 d1 d2 = true →
-    nest 3 ![a0, a1, a2] ![0, d1, d2] 2 (fun v => (fun B E => T7 (B 0) (B 1) (B 2) (E 1) (E 2)) (nxt ![a0, a1, a2] v) (nxtD ![0, d1, d2] v)) = T8 a0 a1 a2 d1 d2 := by
+    NT a0 a1 a2 d1 d2 (fun B E => T7 (B 0) (B 1) (B 2) (E 1) (E 2)) = T8 a0 a1 a2 d1 d2 := by
   decide +kernel
 
 set_option maxHeartbeats 4000000 in
 lemma base_check : ∀ a0 a1 a2 d1 d2 : Fin 4, reach a0 a1 a2 d1 d2 = true →
-    nest 3 ![a0, a1, a2] ![0, d1, d2] 2 (fun v => (fun B E => T8 (B 0) (B 1) (B 2) (E 1) (E 2)) (nxt ![a0, a1, a2] v) (nxtD ![0, d1, d2] v)) + 5 * T5 a0 a1 a2 d1 d2 + 10 * T7 a0 a1 a2 d1 d2 = T4 a0 a1 a2 d1 d2 + 10 * T6 a0 a1 a2 d1 d2 + 5 * T8 a0 a1 a2 d1 d2 := by
+    NT a0 a1 a2 d1 d2 (fun B E => T8 (B 0) (B 1) (B 2) (E 1) (E 2)) + 5 * T5 a0 a1 a2 d1 d2 + 10 * T7 a0 a1 a2 d1 d2 = T4 a0 a1 a2 d1 d2 + 10 * T6 a0 a1 a2 d1 d2 + 5 * T8 a0 a1 a2 d1 d2 := by
   decide +kernel
 
 lemma vec_eta (A : Fin 3 → Fin 4) : A = ![A 0, A 1, A 2] := by
@@ -418,6 +412,7 @@ def R (A D : Fin 3 → Fin 4) : Prop := D 0 = 0 ∧ reach (A 0) (A 1) (A 2) (D 1
 
 lemma R_nxt (A D v : Fin 3 → Fin 4) (hA : R A D) (hv : colOKo A D 2 v) : R (nxt A v) (nxtD D v) := by
   have h := closure (A 0) (A 1) (A 2) (D 1) (D 2) hA.2
+  unfold NT at h
   rw [← ssum_nest, ← vec_eta A, ← vec_etaD D hA.1] at h
   have e := (Finset.sum_eq_zero_iff.mp h) v (Finset.mem_univ v)
   rw [if_pos hv] at e
@@ -492,7 +487,6 @@ lemma a_rec (n : ℕ) : a (n + 9) + 5 * a (n + 5) + 10 * a (n + 7) = a (n + 4) +
   rw [a_eq, a_eq, a_eq, a_eq, a_eq, a_eq]
   exact W_rec n 0 0 R_zero
 
-lemma a_zero : a 0 = 1 := by rw [a_eq, W_zero]
 lemma a_1 : a 1 = 3 := by rw [a_eq, W1 0 0 R_zero]; rfl
 lemma a_2 : a 2 = 6 := by rw [a_eq, W2 0 0 R_zero]; rfl
 lemma a_3 : a 3 = 13 := by rw [a_eq, W3 0 0 R_zero]; rfl
