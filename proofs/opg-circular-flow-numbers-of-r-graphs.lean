@@ -83,15 +83,15 @@ private theorem integral_assignment {E V : Type*} [Fintype E] [Fintype V] [Decid
       simp
 
 /-- Divergence with the given orientation of the edges. -/
-def divergence {R V E : Type*} [AddCommGroup R] [Fintype E] [DecidableEq V]
+def q9 {R V E : Type*} [AddCommGroup R] [Fintype E] [DecidableEq V]
     (src tgt : E → V) (flow : E → R) (v : V) : R :=
   (∑ e, if src e = v then flow e else 0) -
     ∑ e, if tgt e = v then flow e else 0
 
 private theorem divergence_add {R V E : Type*} [AddCommGroup R] [Fintype E] [DecidableEq V]
     (s t : E → V) (f g : E → R) (v : V) :
-    divergence s t (fun e => f e + g e) v = divergence s t f v + divergence s t g v := by
-  unfold divergence
+    q9 s t (fun e => f e + g e) v = q9 s t f v + q9 s t g v := by
+  unfold q9
   have h (u : E → V) (e : E) :
       (if u e = v then f e + g e else 0) =
         (if u e = v then f e else 0) + (if u e = v then g e else 0) := by split <;> simp
@@ -100,8 +100,8 @@ private theorem divergence_add {R V E : Type*} [AddCommGroup R] [Fintype E] [Dec
 
 private theorem divergence_cast {V E : Type*} [Fintype E] [DecidableEq V]
     (s t : E → V) (f : E → ℤ) (v : V) :
-    divergence s t (fun e => (f e : ℝ)) v = ((divergence s t f v : ℤ) : ℝ) := by
-  unfold divergence
+    q9 s t (fun e => (f e : ℝ)) v = ((q9 s t f v : ℤ) : ℝ) := by
+  unfold q9
   push_cast
   rfl
 
@@ -110,9 +110,9 @@ set_option maxHeartbeats 900000 in
 theorem round_unit_circulation {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
     (s t : E → V) (hne : ∀ e, s e ≠ t e) (lo : E → ℤ) (w : E → ℝ)
     (hbound : ∀ e, (lo e : ℝ) ≤ w e ∧ w e ≤ (lo e : ℝ) + 1)
-    (hdiv : ∀ v, divergence s t w v = 0) :
+    (hdiv : ∀ v, q9 s t w v = 0) :
     ∃ z : E → ℤ, (∀ e, z e = lo e ∨ z e = lo e + 1) ∧
-      ∀ v, divergence s t z v = 0 := by
+      ∀ v, q9 s t z v = 0 := by
   classical
   let frac (e : E) := w e - lo e
   have hfrac (e : E) : 0 ≤ frac e ∧ frac e ≤ 1 := by
@@ -120,7 +120,7 @@ theorem round_unit_circulation {V E : Type*} [Fintype V] [Fintype E] [DecidableE
     constructor <;> dsimp [frac] <;> linarith [hh.1, hh.2]
   let mass (e : E) (v : V) :=
     (if s e = v then 1 - frac e else 0) + (if t e = v then frac e else 0)
-  let raw (v : V) : ℤ := (∑ e, if s e = v then (1 : ℤ) else 0) + divergence s t lo v
+  let raw (v : V) : ℤ := (∑ e, if s e = v then (1 : ℤ) else 0) + q9 s t lo v
   have hmass (e : E) (v : V) : 0 ≤ mass e v := by
     dsimp [mass]
     have hh := hfrac e
@@ -136,7 +136,7 @@ theorem round_unit_circulation {V E : Type*} [Fintype V] [Fintype E] [DecidableE
       split_ifs <;> ring
     simp_rw [hm]
     rw [sum_sub_distrib, sum_sub_distrib]
-    change (∑ e, if s e = v then (1 : ℝ) else 0) - divergence s t frac v = (raw v : ℝ)
+    change (∑ e, if s e = v then (1 : ℝ) else 0) - q9 s t frac v = (raw v : ℝ)
     unfold raw
     push_cast
     linarith
@@ -165,7 +165,7 @@ theorem round_unit_circulation {V E : Type*} [Fintype V] [Fintype E] [DecidableE
       · by_cases hs : s e = v <;> simp [← hh, up, hv, hs]
   have hc := hcount v
   simp_rw [hentry, sum_sub_distrib] at hc
-  change (∑ e, if s e = v then (1 : ℤ) else 0) - divergence s t up v = (cap v : ℤ) at hc
+  change (∑ e, if s e = v then (1 : ℤ) else 0) - q9 s t up v = (cap v : ℤ) at hc
   rw [hcap] at hc
   dsimp [raw] at hc
   rw [divergence_add]
@@ -173,7 +173,7 @@ theorem round_unit_circulation {V E : Type*} [Fintype V] [Fintype E] [DecidableE
 
 
 
-def vertexBalance {R V E : Type*} [AddCommGroup R] [Fintype E] [DecidableEq V]
+def q1 {R V E : Type*} [AddCommGroup R] [Fintype E] [DecidableEq V]
     (s t : E → V) (f : E → R) (v : V) : R :=
   ∑ e, ((if s e = v then f e else 0) - (if t e = v then f e else 0))
 
@@ -182,17 +182,17 @@ def degree {V E : Type*} [Fintype E] [DecidableEq V] (s t : E → V) (v : V) : �
 
 private theorem balance_total {R V E : Type*} [AddCommGroup R] [Fintype V] [Fintype E]
     [DecidableEq V] (s t : E → V) (f : E → R) :
-    (∑ v, vertexBalance s t f v) = 0 := by
-  unfold vertexBalance
+    (∑ v, q1 s t f v) = 0 := by
+  unfold q1
   rw [sum_comm]
   simp [sum_sub_distrib]
 
 private theorem balance_cut {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V]
     (s t : E → V) (f : E → ℤ) (hf : ∀ e, f e = 1 ∨ f e = -1) (S : Finset V) :
-    (∑ v ∈ S, vertexBalance s t f v) ≤
+    (∑ v ∈ S, q1 s t f v) ≤
       ((univ.filter fun e => (s e ∈ S ∧ t e ∉ S) ∨ (t e ∈ S ∧ s e ∉ S)).card : ℤ) := by
   classical
-  unfold vertexBalance
+  unfold q1
   rw [sum_comm]
   rw [card_filter, Nat.cast_sum]
   simp only [Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
@@ -208,7 +208,7 @@ private theorem balance_cut {V E : Type*} [Fintype V] [Fintype E] [DecidableEq V
 private theorem balance_as_count {V E : Type*} [Fintype E] [DecidableEq V]
     (s t : E → V) (hne : ∀ e, s e ≠ t e) (f : E → ℤ)
     (hf : ∀ e, f e = 1 ∨ f e = -1) (v : V) :
-    ∃ n : ℕ, n ≤ degree s t v ∧ vertexBalance s t f v = 2 * (n : ℤ) - degree s t v := by
+    ∃ n : ℕ, n ≤ degree s t v ∧ q1 s t f v = 2 * (n : ℤ) - degree s t v := by
   classical
   let P := univ.filter fun e => (s e = v ∧ f e = 1) ∨ (t e = v ∧ f e = -1)
   let D := univ.filter fun e => s e = v ∨ t e = v
@@ -218,8 +218,8 @@ private theorem balance_as_count {V E : Type*} [Fintype E] [DecidableEq V]
     · exact mem_filter.mpr ⟨mem_univ _, Or.inl h.1⟩
     · exact mem_filter.mpr ⟨mem_univ _, Or.inr h.1⟩
   refine ⟨P.card, card_le_card hPD, ?_⟩
-  change vertexBalance s t f v = 2 * (P.card : ℤ) - D.card
-  unfold vertexBalance P D
+  change q1 s t f v = 2 * (P.card : ℤ) - D.card
+  unfold q1 P D
   simp only [card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
   rw [mul_sum, ← sum_sub_distrib]
   apply sum_congr rfl
@@ -235,46 +235,46 @@ private theorem balance_seven_of_odd {V E : Type*} [Fintype E] [DecidableEq V]
     (s t : E → V) (hne : ∀ e, s e ≠ t e) (f : E → ℤ)
     (hf : ∀ e, f e = 1 ∨ f e = -1) (v : V)
     (hd : degree s t v = 11 ∨ degree s t v = 13)
-    (hm : ((vertexBalance s t f v : ℤ) : ZMod 7) = 0) :
-    vertexBalance s t f v = 7 ∨ vertexBalance s t f v = -7 := by
+    (hm : ((q1 s t f v : ℤ) : ZMod 7) = 0) :
+    q1 s t f v = 7 ∨ q1 s t f v = -7 := by
   obtain ⟨k, hk, hb⟩ := balance_as_count s t hne f hf v
   obtain ⟨c, hc⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 7).mp hm
   omega
 
-abbrev BaseVertex := Fin 12
+abbrev q3 := Fin 12
 abbrev TriangleEdge := Fin 2 × Fin 3
-abbrev CliqueEdge := {p : BaseVertex × BaseVertex // p.1 < p.2}
+abbrev CliqueEdge := {p : q3 × q3 // p.1 < p.2}
 abbrev InnerEdge := CliqueEdge ⊕ TriangleEdge
 
-def triangleVertex (b : Fin 2) (i : Fin 3) : BaseVertex :=
+def triangleVertex (b : Fin 2) (i : Fin 3) : q3 :=
   ⟨3 + 3 * b.val + i.val, by omega⟩
 
-def innerSrc : InnerEdge → BaseVertex
+def q7 : InnerEdge → q3
   | .inl p => p.val.1
   | .inr (b, i) => triangleVertex b i
 
-def innerTgt : InnerEdge → BaseVertex
+def q8 : InnerEdge → q3
   | .inl p => p.val.2
   | .inr (b, i) => triangleVertex b (i + 1)
 
 /-- The additional triangles account for exactly the vertices of degree thirteen. -/
-theorem inner_degree (v : BaseVertex) :
-    degree innerSrc innerTgt v = 11 ∨ degree innerSrc innerTgt v = 13 := by
+theorem inner_degree (v : q3) :
+    degree q7 q8 v = 11 ∨ degree q7 q8 v = 13 := by
   revert v
   decide
 
-theorem inner_loopless : ∀ e, innerSrc e ≠ innerTgt e := by decide
+theorem inner_loopless : ∀ e, q7 e ≠ q8 e := by decide
 
-def crosses (b : BaseVertex → Bool) (e : InnerEdge) : Bool :=
-  b (innerSrc e) != b (innerTgt e)
+def crosses (b : q3 → Bool) (e : InnerEdge) : Bool :=
+  b (q7 e) != b (q8 e)
 
-private theorem inner_cut_card (b : BaseVertex → Bool) :
+private theorem inner_cut_card (b : q3 → Bool) :
     (univ.filter fun e => crosses b e = true).card ≤ 40 := by
   classical
-  let S : Finset BaseVertex := univ.filter fun v => b v = true
-  let T : Finset BaseVertex := univ \ S
+  let S : Finset q3 := univ.filter fun v => b v = true
+  let T : Finset q3 := univ \ S
   let U : Finset CliqueEdge := univ.filter fun e => b e.val.1 ≠ b e.val.2
-  let send (e : CliqueEdge) : BaseVertex × BaseVertex :=
+  let send (e : CliqueEdge) : q3 × q3 :=
     if b e.val.1 then e.val else e.val.swap
   have hsend : U.card ≤ (S ×ˢ T).card := by
     apply card_le_card_of_injOn send
@@ -319,7 +319,7 @@ private theorem inner_cut_card (b : BaseVertex → Bool) :
       U.card + ∑ i : Fin 2, ∑ j : Fin 3,
         if b (triangleVertex i j) ≠ b (triangleVertex i (j + 1)) then 1 else 0 := by
     simp only [card_filter, Fintype.sum_sum_type, Fintype.sum_prod_type, U,
-      crosses, bne_iff_ne, innerSrc, innerTgt]
+      crosses, bne_iff_ne, q7, q8]
   rw [hv]
   have ht : (∑ i : Fin 2, ∑ j : Fin 3,
       if b (triangleVertex i j) ≠ b (triangleVertex i (j + 1)) then (1 : ℕ) else 0) ≤ 4 := by
@@ -331,35 +331,35 @@ private theorem inner_cut_card (b : BaseVertex → Bool) :
 set_option maxHeartbeats 900000 in
 theorem inner_not_modulo_seven (f : InnerEdge → ℤ)
     (hf : ∀ e, f e = 1 ∨ f e = -1) :
-    ¬ (∀ v, ((vertexBalance innerSrc innerTgt f v : ℤ) : ZMod 7) = 0) := by
+    ¬ (∀ v, ((q1 q7 q8 f v : ℤ) : ZMod 7) = 0) := by
   intro h
   classical
-  let B (v : BaseVertex) := vertexBalance innerSrc innerTgt f v
-  let S : Finset BaseVertex := univ.filter fun v => B v = 7
-  have hbal (v : BaseVertex) : B v = 7 ∨ B v = -7 :=
+  let B (v : q3) := q1 q7 q8 f v
+  let S : Finset q3 := univ.filter fun v => B v = 7
+  have hbal (v : q3) : B v = 7 ∨ B v = -7 :=
     balance_seven_of_odd _ _ inner_loopless _ hf v (inner_degree v) (h v)
   have hcount : (S.card : ℤ) = 6 := by
-    have htotal := balance_total innerSrc innerTgt f
-    have hb (v : BaseVertex) : B v = 14 * (if B v = 7 then 1 else 0) - 7 := by
+    have htotal := balance_total q7 q8 f
+    have hb (v : q3) : B v = 14 * (if B v = 7 then 1 else 0) - 7 := by
       rcases hbal v with h₁ | h₁ <;> simp [h₁]
     change (∑ v, B v) = 0 at htotal
     rw [show (∑ v, B v) = ∑ v, (14 * (if B v = 7 then 1 else 0) - 7) from
       sum_congr rfl fun v _ => hb v, sum_sub_distrib, ← mul_sum] at htotal
-    have he : (∑ v : BaseVertex, if B v = 7 then (1 : ℤ) else 0) = S.card := by
+    have he : (∑ v : q3, if B v = 7 then (1 : ℤ) else 0) = S.card := by
       simp only [S, card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one, Nat.cast_zero]
     rw [he] at htotal
     norm_num at htotal
     omega
-  have hcut := balance_cut innerSrc innerTgt f hf S
+  have hcut := balance_cut q7 q8 f hf S
   have hs : (∑ v ∈ S, B v) = 42 := by
     calc
       _ = ∑ _ ∈ S, (7 : ℤ) := sum_congr rfl fun v hv => (mem_filter.mp hv).2
       _ = _ := by simp [hcount]
-  let b (v : BaseVertex) := decide (v ∈ S)
+  let b (v : q3) := decide (v ∈ S)
   have hrel (e : InnerEdge) :
-      ((innerSrc e ∈ S ∧ innerTgt e ∉ S) ∨ (innerTgt e ∈ S ∧ innerSrc e ∉ S)) ↔
+      ((q7 e ∈ S ∧ q8 e ∉ S) ∨ (q8 e ∈ S ∧ q7 e ∉ S)) ↔
         crosses b e = true := by
-    by_cases h₁ : innerSrc e ∈ S <;> by_cases h₂ : innerTgt e ∈ S <;>
+    by_cases h₁ : q7 e ∈ S <;> by_cases h₂ : q8 e ∈ S <;>
       simp [crosses, b, h₁, h₂]
   simp_rw [hrel] at hcut
   change (∑ v ∈ S, B v) ≤ _ at hcut
@@ -406,21 +406,21 @@ private theorem port_uniform (a : ℤ) (p : Fin 6 → ℤ)
   have hi := hp i
   omega
 
-abbrev Connector := ZMod 13
+abbrev q2 := ZMod 13
 
-def outerVertex (j : Fin 6) : BaseVertex :=
+def outerVertex (j : Fin 6) : q3 :=
   ⟨if j.val < 3 then j.val else j.val + 6, by split <;> omega⟩
 
 private theorem block_port_nonzero (f : InnerEdge → ℤ) (p q : Fin 6 → ℤ) (a : ℤ)
     (hf : ∀ e, f e = 1 ∨ f e = -1) (hp : ∀ j, p j = 1 ∨ p j = -1)
     (hq : ∀ j, q j = 1 ∨ q j = -1) (ha : a = 1 ∨ a = -1)
-    (hB : ∀ v, ((vertexBalance innerSrc innerTgt f v : ℤ) : ZMod 7) =
+    (hB : ∀ v, ((q1 q7 q8 f v : ℤ) : ZMod 7) =
       ∑ j, if outerVertex j = v then (p j : ZMod 7) + q j else 0) :
     (a : ZMod 7) + ∑ j, (p j : ZMod 7) ≠ 0 := by
   intro hpl
   have htotal : (∑ j, (p j : ZMod 7)) + ∑ j, (q j : ZMod 7) = 0 := by
-    have hs := congrArg (fun g : BaseVertex → ZMod 7 => ∑ v, g v) (funext hB)
-    change (∑ v, ((vertexBalance innerSrc innerTgt f v : ℤ) : ZMod 7)) =
+    have hs := congrArg (fun g : q3 → ZMod 7 => ∑ v, g v) (funext hB)
+    change (∑ v, ((q1 q7 q8 f v : ℤ) : ZMod 7)) =
       ∑ v, ∑ j, if outerVertex j = v then (p j : ZMod 7) + q j else 0 at hs
     rw [← Int.cast_sum, balance_total, Int.cast_zero, sum_comm] at hs
     simpa [sum_add_distrib] using hs.symm
@@ -442,17 +442,17 @@ private theorem nonzero_as_five_signs (d : ZMod 7) (hd : d ≠ 0) :
 
 /-- Nonzero block transfers and one signed edge per rim vertex cannot balance
 around a cycle of length thirteen modulo seven. -/
-theorem odd_wheel_obstruction (d : Connector → ZMod 7) (arc : Connector → ℤ)
+theorem odd_wheel_obstruction (d : q2 → ZMod 7) (arc : q2 → ℤ)
     (hd : ∀ i, d i ≠ 0) (ha : ∀ i, arc i = 1 ∨ arc i = -1)
     (h : ∀ i, d i - d (i - 1) + (arc i : ZMod 7) = 0) : False := by
   choose k hk using fun i => nonzero_as_five_signs (d i) (hd i)
-  let u (i : Connector) : ℤ := 2 * ((k i).val : ℤ) - 5
-  let b (i : Connector) : ℤ := u i - u (i - 1) + arc i
-  have hu (i : Connector) : -5 ≤ u i ∧ u i ≤ 5 := by
+  let u (i : q2) : ℤ := 2 * ((k i).val : ℤ) - 5
+  let b (i : q2) : ℤ := u i - u (i - 1) + arc i
+  have hu (i : q2) : -5 ≤ u i ∧ u i ≤ 5 := by
     have h := (k i).isLt
     dsimp [u]
     omega
-  have hb (i : Connector) : b i = 7 ∨ b i = -7 := by
+  have hb (i : q2) : b i = 7 ∨ b i = -7 := by
     have hz : (b i : ZMod 7) = 0 := by
       change ((u i - u (i - 1) + arc i : ℤ) : ZMod 7) = 0
       push_cast
@@ -467,7 +467,7 @@ theorem odd_wheel_obstruction (d : Connector → ZMod 7) (arc : Connector → �
     dsimp [b] at hj ⊢
     dsimp [u] at hj ⊢
     omega
-  have hp (i : Connector) : b i + b (i + 1) = 0 := by
+  have hp (i : q2) : b i + b (i + 1) = 0 := by
     have hlu := hu (i + 1)
     have hru := hu (i - 1)
     have hi := hb i
@@ -480,12 +480,12 @@ theorem odd_wheel_obstruction (d : Connector → ZMod 7) (arc : Connector → �
     have he₂ := ha (i + 1)
     omega
   have hsumB := sum_signs (fun i => if b i = 7 then (1 : ℤ) else -1) (fun i => by split <;> simp)
-  have he (i : Connector) : b i = 7 * (if b i = 7 then (1 : ℤ) else -1) := by
+  have he (i : q2) : b i = 7 * (if b i = 7 then (1 : ℤ) else -1) := by
     rcases hb i with h₁ | h₁ <;> simp [h₁]
   have hz : (∑ i, b i) = 0 := by
     have hs : (∑ i, (b i + b (i + 1))) = 0 := by simp [hp]
     have hshift : (∑ i, b (i + 1)) = ∑ i, b i :=
-      Equiv.sum_comp (Equiv.addRight (1 : Connector)) b
+      Equiv.sum_comp (Equiv.addRight (1 : q2)) b
     rw [sum_add_distrib, hshift] at hs
     omega
   obtain ⟨j, _, hj⟩ := hsumB
@@ -495,50 +495,50 @@ theorem odd_wheel_obstruction (d : Connector → ZMod 7) (arc : Connector → �
 
 
 abbrev BlockEdge := InnerEdge ⊕ (Bool × Fin 6)
-abbrev Vertex := (Connector × BaseVertex) ⊕ Option Connector
-abbrev Edge := (Connector × BlockEdge) ⊕ Connector
+abbrev Vertex := (q2 × q3) ⊕ Option q2
+abbrev Edge := (q2 × BlockEdge) ⊕ q2
 
-def innerVertex (i : Connector) (v : BaseVertex) : Vertex := .inl (i, v)
-def rimVertex (i : Connector) : Vertex := .inr (some i)
+def q4 (i : q2) (v : q3) : Vertex := .inl (i, v)
+def q5 (i : q2) : Vertex := .inr (some i)
 def centre : Vertex := .inr none
 
-def localPort (i : Connector) (right : Bool) : Connector := if right then i + 1 else i
+def localPort (i : q2) (right : Bool) : q2 := if right then i + 1 else i
 
 def src : Edge → Vertex
-  | .inl (i, .inl e) => innerVertex i (innerSrc e)
-  | .inl (i, .inr (b, _)) => rimVertex (localPort i b)
-  | .inr i => rimVertex i
+  | .inl (i, .inl e) => q4 i (q7 e)
+  | .inl (i, .inr (b, _)) => q5 (localPort i b)
+  | .inr i => q5 i
 
 def tgt : Edge → Vertex
-  | .inl (i, .inl e) => innerVertex i (innerTgt e)
-  | .inl (i, .inr (_, j)) => innerVertex i (outerVertex j)
+  | .inl (i, .inl e) => q4 i (q8 e)
+  | .inl (i, .inr (_, j)) => q4 i (outerVertex j)
   | .inr _ => centre
 
 private theorem loopless : ∀ e, src e ≠ tgt e := by
   intro e
   rcases e with ⟨i, e⟩ | i
   · rcases e with e | ⟨b, j⟩
-    · simpa [src, tgt, innerVertex] using inner_loopless e
-    · simp [src, tgt, innerVertex, rimVertex]
-  · simp [src, tgt, rimVertex, centre]
+    · simpa [src, tgt, q4] using inner_loopless e
+    · simp [src, tgt, q4, q5]
+  · simp [src, tgt, q5, centre]
 
-def blockWeight {R : Type*} (f : Edge → R) (i : Connector) (e : InnerEdge) : R :=
+def blockWeight {R : Type*} (f : Edge → R) (i : q2) (e : InnerEdge) : R :=
   f (.inl (i, .inl e))
 
-def portWeight {R : Type*} (f : Edge → R) (i : Connector) (b : Bool) (j : Fin 6) : R :=
+def q10 {R : Type*} (f : Edge → R) (i : q2) (b : Bool) (j : Fin 6) : R :=
   f (.inl (i, .inr (b, j)))
 
-def spokeWeight {R : Type*} (f : Edge → R) (i : Connector) : R := f (.inr i)
+def spokeWeight {R : Type*} (f : Edge → R) (i : q2) : R := f (.inr i)
 
 private theorem balance_inside {R : Type*} [AddCommGroup R] (f : Edge → R)
-    (i : Connector) (v : BaseVertex) :
-    vertexBalance src tgt f (innerVertex i v) =
-      vertexBalance innerSrc innerTgt (blockWeight f i) v -
-        ∑ j, if outerVertex j = v then portWeight f i false j + portWeight f i true j else 0 := by
-  simp only [vertexBalance, Fintype.sum_sum_type, Fintype.sum_prod_type, src, tgt,
-    innerVertex, rimVertex, centre, Sum.inl.injEq, Prod.mk.injEq,
+    (i : q2) (v : q3) :
+    q1 src tgt f (q4 i v) =
+      q1 q7 q8 (blockWeight f i) v -
+        ∑ j, if outerVertex j = v then q10 f i false j + q10 f i true j else 0 := by
+  simp only [q1, Fintype.sum_sum_type, Fintype.sum_prod_type, src, tgt,
+    q4, q5, centre, Sum.inl.injEq, Prod.mk.injEq,
     reduceCtorEq, if_false, sub_zero, zero_sub, sum_const_zero, add_zero,
-    Fintype.sum_bool, blockWeight, portWeight]
+    Fintype.sum_bool, blockWeight, q10]
   simp_rw [ite_and, sum_add_distrib, sum_sub_distrib, sum_ite_irrel, sum_neg_distrib]
   have splitPort (j : Fin 6) :
       (if outerVertex j = v then f (Sum.inl (i, Sum.inr (false, j))) +
@@ -549,57 +549,57 @@ private theorem balance_inside {R : Type*} [AddCommGroup R] (f : Edge → R)
   simp [splitPort, sum_add_distrib]
   abel
 
-private theorem balance_rim {R : Type*} [AddCommGroup R] (f : Edge → R) (i : Connector) :
-    vertexBalance src tgt f (rimVertex i) =
-      (∑ j, portWeight f i false j) + (∑ j, portWeight f (i - 1) true j) + spokeWeight f i := by
-  simp only [vertexBalance, Fintype.sum_sum_type, Fintype.sum_prod_type, src, tgt,
-    innerVertex, rimVertex, centre, Sum.inr.injEq, reduceCtorEq,
+private theorem balance_rim {R : Type*} [AddCommGroup R] (f : Edge → R) (i : q2) :
+    q1 src tgt f (q5 i) =
+      (∑ j, q10 f i false j) + (∑ j, q10 f (i - 1) true j) + spokeWeight f i := by
+  simp only [q1, Fintype.sum_sum_type, Fintype.sum_prod_type, src, tgt,
+    q4, q5, centre, Sum.inr.injEq, reduceCtorEq,
     Option.some.injEq, sub_zero, sum_const_zero, zero_add,
-    Fintype.sum_bool, localPort, Bool.false_eq_true, ↓reduceIte, portWeight, spokeWeight]
-  have hshift (a : Connector) : a + 1 = i ↔ a = i - 1 := eq_sub_iff_add_eq.symm
+    Fintype.sum_bool, localPort, Bool.false_eq_true, ↓reduceIte, q10, spokeWeight]
+  have hshift (a : q2) : a + 1 = i ↔ a = i - 1 := eq_sub_iff_add_eq.symm
   simp_rw [hshift, sum_add_distrib, sum_ite_irrel]
   simp [add_comm]
 
 private theorem balance_centre {R : Type*} [AddCommGroup R] (f : Edge → R) :
-    vertexBalance src tgt f centre = - ∑ i, spokeWeight f i := by
-  simp only [vertexBalance, Fintype.sum_sum_type, Fintype.sum_prod_type, src, tgt,
-    innerVertex, rimVertex, centre, Sum.inr.injEq, reduceCtorEq, if_false,
+    q1 src tgt f centre = - ∑ i, spokeWeight f i := by
+  simp only [q1, Fintype.sum_sum_type, Fintype.sum_prod_type, src, tgt,
+    q4, q5, centre, Sum.inr.injEq, reduceCtorEq, if_false,
     sub_zero, sum_const_zero, zero_add, spokeWeight, zero_sub, sum_neg_distrib, if_true]
 
 private theorem cast_balance (f : Edge → ℤ) (v : Vertex) :
-    ((vertexBalance src tgt f v : ℤ) : ZMod 7) =
-      vertexBalance src tgt (fun e => (f e : ZMod 7)) v := by
-  unfold vertexBalance
+    ((q1 src tgt f v : ℤ) : ZMod 7) =
+      q1 src tgt (fun e => (f e : ZMod 7)) v := by
+  unfold q1
   push_cast
   rfl
 
 private theorem nonmodular (f : Edge → ℤ) (hf : ∀ e, f e = 1 ∨ f e = -1) :
-    ¬ ∀ v, ((vertexBalance src tgt f v : ℤ) : ZMod 7) = 0 := by
+    ¬ ∀ v, ((q1 src tgt f v : ℤ) : ZMod 7) = 0 := by
   intro h
   let g (e : Edge) := (f e : ZMod 7)
-  let left (i : Connector) := ∑ j, portWeight g i false j
-  let right (i : Connector) := ∑ j, portWeight g i true j
+  let left (i : q2) := ∑ j, q10 g i false j
+  let right (i : q2) := ∑ j, q10 g i true j
   let arc := spokeWeight f
-  have hf' (v : Vertex) : vertexBalance src tgt g v = 0 := (cast_balance f v).symm.trans (h v)
-  have hinner (i : Connector) (v : BaseVertex) :
-      ((vertexBalance innerSrc innerTgt (blockWeight f i) v : ℤ) : ZMod 7) =
-        ∑ j, if outerVertex j = v then portWeight g i false j + portWeight g i true j else 0 := by
-    have hh := hf' (innerVertex i v)
+  have hf' (v : Vertex) : q1 src tgt g v = 0 := (cast_balance f v).symm.trans (h v)
+  have hinner (i : q2) (v : q3) :
+      ((q1 q7 q8 (blockWeight f i) v : ℤ) : ZMod 7) =
+        ∑ j, if outerVertex j = v then q10 g i false j + q10 g i true j else 0 := by
+    have hh := hf' (q4 i v)
     rw [balance_inside] at hh
-    unfold vertexBalance
+    unfold q1
     push_cast
     exact sub_eq_zero.mp hh
-  have hsum (i : Connector) : left i + right i = 0 := by
-    have hs := congrArg (fun g : BaseVertex → ZMod 7 => ∑ v, g v) (funext (hinner i))
-    change (∑ v, ((vertexBalance innerSrc innerTgt (blockWeight f i) v : ℤ) : ZMod 7)) =
-      ∑ v, ∑ j, if outerVertex j = v then portWeight g i false j + portWeight g i true j else 0 at hs
+  have hsum (i : q2) : left i + right i = 0 := by
+    have hs := congrArg (fun g : q3 → ZMod 7 => ∑ v, g v) (funext (hinner i))
+    change (∑ v, ((q1 q7 q8 (blockWeight f i) v : ℤ) : ZMod 7)) =
+      ∑ v, ∑ j, if outerVertex j = v then q10 g i false j + q10 g i true j else 0 at hs
     rw [← Int.cast_sum, balance_total, Int.cast_zero, sum_comm] at hs
     simpa [left, right, sum_add_distrib] using hs.symm
-  have hr (i : Connector) : left i + right (i - 1) + (arc i : ZMod 7) = 0 := by
-    simpa [left, right, arc, g, spokeWeight, balance_rim] using hf' (rimVertex i)
-  let d (i : Connector) := (arc i : ZMod 7) + left i
-  have hd (i : Connector) : d i ≠ 0 := block_port_nonzero (blockWeight f i)
-    (portWeight f i false) (portWeight f i true) (arc i)
+  have hr (i : q2) : left i + right (i - 1) + (arc i : ZMod 7) = 0 := by
+    simpa [left, right, arc, g, spokeWeight, balance_rim] using hf' (q5 i)
+  let d (i : q2) := (arc i : ZMod 7) + left i
+  have hd (i : q2) : d i ≠ 0 := block_port_nonzero (blockWeight f i)
+    (q10 f i false) (q10 f i true) (arc i)
     (fun e => hf _) (fun j => hf _) (fun j => hf _) (hf _) (hinner i)
   apply odd_wheel_obstruction d (fun i => arc (i - 1)) hd (fun i => hf _)
   intro i
@@ -610,47 +610,47 @@ private theorem nonmodular (f : Edge → ℤ) (hf : ∀ e, f e = 1 ∨ f e = -1)
 values on all internal edges. -/
 def internalFlow : InnerEdge → ℤ
   | .inl e =>
-    let g (i : BaseVertex) : ℤ := if i = 11 then -11 else 1
-    let h (i : BaseVertex) : ℤ := if i = 11 then -2047 else 2 ^ i.val
+    let g (i : q3) : ℤ := if i = 11 then -11 else 1
+    let h (i : q3) : ℤ := if i = 11 then -2047 else 2 ^ i.val
     g e.val.1 * h e.val.2 - g e.val.2 * h e.val.1
   | .inr _ => 1
 
 set_option maxRecDepth 3000 in
-private theorem internal_balance : ∀ v, vertexBalance innerSrc innerTgt internalFlow v = 0 := by
+private theorem internal_balance : ∀ v, q1 q7 q8 internalFlow v = 0 := by
   decide
 
 private theorem internal_nonzero : ∀ e, internalFlow e ≠ 0 := by decide
 
-def coreValue (i : Connector) : ℤ := (i.val : ℤ) + 1
+def coreValue (i : q2) : ℤ := (i.val : ℤ) + 1
 
 def concreteFlow : Edge → ℤ
   | .inl (_, .inl e) => internalFlow e
   | .inl (i, .inr (b, _)) => if b then -coreValue i else coreValue i
   | .inr i => 6 * (coreValue (i - 1) - coreValue i)
 
-private theorem concrete_balance (v : Vertex) : vertexBalance src tgt concreteFlow v = 0 := by
+private theorem concrete_balance (v : Vertex) : q1 src tgt concreteFlow v = 0 := by
   rcases v with ⟨i, v⟩ | i
-  · change vertexBalance src tgt concreteFlow (innerVertex i v) = 0
+  · change q1 src tgt concreteFlow (q4 i v) = 0
     rw [balance_inside]
-    change vertexBalance innerSrc innerTgt internalFlow v -
+    change q1 q7 q8 internalFlow v -
       (∑ j, if outerVertex j = v then coreValue i + -coreValue i else 0) = 0
     simp [internal_balance]
   · cases i with
     | none =>
-      change vertexBalance src tgt concreteFlow centre = 0
+      change q1 src tgt concreteFlow centre = 0
       rw [balance_centre]
-      have h : (∑ i : Connector, coreValue (i - 1)) = ∑ i, coreValue i := by
-        simpa [sub_eq_add_neg] using Equiv.sum_comp (Equiv.addRight (-1 : Connector)) coreValue
-      change -(∑ i : Connector, (6 : ℤ) * (coreValue (i - 1) - coreValue i)) = 0
+      have h : (∑ i : q2, coreValue (i - 1)) = ∑ i, coreValue i := by
+        simpa [sub_eq_add_neg] using Equiv.sum_comp (Equiv.addRight (-1 : q2)) coreValue
+      change -(∑ i : q2, (6 : ℤ) * (coreValue (i - 1) - coreValue i)) = 0
       rw [← mul_sum, sum_sub_distrib, h, sub_self, mul_zero, neg_zero]
     | some i =>
-      change vertexBalance src tgt concreteFlow (rimVertex i) = 0
+      change q1 src tgt concreteFlow (q5 i) = 0
       rw [balance_rim]
-      simp only [portWeight, spokeWeight, concreteFlow, Bool.false_eq_true, ↓reduceIte,
+      simp only [q10, spokeWeight, concreteFlow, Bool.false_eq_true, ↓reduceIte,
         sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
       ring
 
-private theorem nonzero_spokes (i : Connector) :
+private theorem nonzero_spokes (i : q2) :
     coreValue (i - 1) - coreValue i ≠ 0 := by revert i; decide
 
 private theorem concrete_nonzero (e : Edge) : concreteFlow e ≠ 0 := by
@@ -662,10 +662,10 @@ private theorem concrete_nonzero (e : Edge) : concreteFlow e ≠ 0 := by
   · exact mul_ne_zero (by norm_num) (nonzero_spokes i)
 
 
-def edgeOn (a b : BaseVertex) (e : CliqueEdge) : Bool :=
+def edgeOn (a b : q3) (e : CliqueEdge) : Bool :=
   (e.val.1 == a && e.val.2 == b) || (e.val.1 == b && e.val.2 == a)
 
-def recoloredCycle (v : Fin 6 → BaseVertex) (e : CliqueEdge) : Option (Fin 13) :=
+def recoloredCycle (v : Fin 6 → q3) (e : CliqueEdge) : Option (Fin 13) :=
   ((List.finRange 6).find? fun i => edgeOn (v i) (v (i + 1)) e).map
     (fun i => if i.val % 2 = 0 then 11 else 12)
 
@@ -674,44 +674,44 @@ def rawCliqueColor (e : CliqueEdge) : Fin 13 :=
     (if e.val.2 = 11 then ⟨e.val.1.val, by omega⟩ else
       ⟨6 * (e.val.1.val + e.val.2.val) % 11, by omega⟩)
 
-def palette (c : Fin 13) : Connector := ![0, 2, 5, 4, 9, 11, 1, 3, 6, 7, 8, 10, 12] c
+def palette (c : Fin 13) : q2 := ![0, 2, 5, 4, 9, 11, 1, 3, 6, 7, 8, 10, 12] c
 
-def blockColor : BlockEdge → Connector
+def blockColor : BlockEdge → q2
   | .inl (.inl e) => palette (rawCliqueColor e)
   | .inl (.inr (_, i)) => palette (![5, 6, 0] i)
   | .inr (false, j) => palette (![6, 7, 2, 4, 5, 9] j)
   | .inr (true, j) => palette (![5, 6, 7, 9, 4, 2] j)
 
-def color : Edge → Connector
+def color : Edge → q2
   | .inl (i, e) => i + blockColor e
   | .inr i => i + 12
 
-def localHit (v : BaseVertex) : BlockEdge → Bool
-  | .inl e => innerSrc e == v || innerTgt e == v
+def localHit (v : q3) : BlockEdge → Bool
+  | .inl e => q7 e == v || q8 e == v
   | .inr (_, j) => outerVertex j == v
 
 set_option maxRecDepth 8000 in
 set_option maxHeartbeats 6000000 in
-private theorem one_local_edge (v : BaseVertex) (k : Connector) :
+private theorem one_local_edge (v : q3) (k : q2) :
     (univ.filter fun e : BlockEdge => localHit v e = true ∧ blockColor e = k).card = 1 := by
   revert v k
   decide
 
-def insideEdge (i : Connector) (e : BlockEdge) : Edge := .inl (i, e)
+def insideEdge (i : q2) (e : BlockEdge) : Edge := .inl (i, e)
 
-def rimEdge (i : Connector) : ((Bool × Fin 6) ⊕ Unit) → Edge
+def rimEdge (i : q2) : ((Bool × Fin 6) ⊕ Unit) → Edge
   | .inl (false, j) => .inl (i, .inr (false, j))
   | .inl (true, j) => .inl (i - 1, .inr (true, j))
   | .inr _ => .inr i
 
-def rimColor : ((Bool × Fin 6) ⊕ Unit) → Connector
+def rimColor : ((Bool × Fin 6) ⊕ Unit) → q2
   | .inl (false, j) => blockColor (.inr (false, j))
   | .inl (true, j) => blockColor (.inr (true, j)) - 1
   | .inr _ => 12
 
 private theorem rim_color_bijective : Function.Bijective rimColor := by decide
 
-private theorem rim_edge_color (i : Connector) (e : (Bool × Fin 6) ⊕ Unit) :
+private theorem rim_edge_color (i : q2) (e : (Bool × Fin 6) ⊕ Unit) :
     color (rimEdge i e) = i + rimColor e := by
   rcases e with ⟨b, j⟩ | j
   · cases b
@@ -720,76 +720,76 @@ private theorem rim_edge_color (i : Connector) (e : (Bool × Fin 6) ⊕ Unit) :
       ring
   · rfl
 
-def incident (v : Vertex) (e : Edge) : Prop := src e = v ∨ tgt e = v
+def q6 (v : Vertex) (e : Edge) : Prop := src e = v ∨ tgt e = v
 
-private theorem incident_inside_iff (i : Connector) (v : BaseVertex) (e : Edge) :
-    incident (innerVertex i v) e ↔
+private theorem incident_inside_iff (i : q2) (v : q3) (e : Edge) :
+    q6 (q4 i v) e ↔
       ∃ a : BlockEdge, e = insideEdge i a ∧ localHit v a = true := by
   constructor
   · rcases e with ⟨i', e⟩ | i'
     · rcases e with e | ⟨b, j⟩
       · intro h
-        have hh : i' = i ∧ (innerSrc e = v ∨ innerTgt e = v) := by
-          simpa only [incident, src, tgt, innerVertex, Sum.inl.injEq, Prod.mk.injEq,
+        have hh : i' = i ∧ (q7 e = v ∨ q8 e = v) := by
+          simpa only [q6, src, tgt, q4, Sum.inl.injEq, Prod.mk.injEq,
             and_or_left] using h
         obtain ⟨rfl, he⟩ := hh
         exact ⟨.inl e, rfl, by simpa [localHit] using he⟩
       · intro h
         have hh : i' = i ∧ outerVertex j = v := by
-          simpa [incident, src, tgt, innerVertex, rimVertex] using h
+          simpa [q6, src, tgt, q4, q5] using h
         obtain ⟨rfl, hj⟩ := hh
         exact ⟨.inr (b, j), rfl, by simpa [localHit] using hj⟩
-    · simp [incident, src, tgt, innerVertex, rimVertex, centre]
+    · simp [q6, src, tgt, q4, q5, centre]
   · rintro ⟨a, rfl, ha⟩
     rcases a with a | ⟨b, j⟩
-    · simpa [incident, insideEdge, src, tgt, innerVertex, localHit] using ha
-    · simpa [incident, insideEdge, src, tgt, innerVertex, rimVertex, localHit] using ha
+    · simpa [q6, insideEdge, src, tgt, q4, localHit] using ha
+    · simpa [q6, insideEdge, src, tgt, q4, q5, localHit] using ha
 
-private theorem incident_rim_iff (i : Connector) (e : Edge) :
-    incident (rimVertex i) e ↔ ∃ e', e = rimEdge i e' := by
+private theorem incident_rim_iff (i : q2) (e : Edge) :
+    q6 (q5 i) e ↔ ∃ e', e = rimEdge i e' := by
   rcases e with ⟨i', e⟩ | i'
   · rcases e with e | ⟨b, j⟩
     · constructor
-      · simp [incident, src, tgt, innerVertex, rimVertex]
+      · simp [q6, src, tgt, q4, q5]
       · rintro ⟨⟨b, k⟩ | _, h⟩
         · cases b <;> simp [rimEdge] at h
         · simp [rimEdge] at h
     · cases b
       · constructor
         · intro h
-          have hi : i' = i := by simpa [incident, src, tgt, innerVertex, rimVertex, localPort] using h
+          have hi : i' = i := by simpa [q6, src, tgt, q4, q5, localPort] using h
           subst i'
           exact ⟨.inl (false, j), rfl⟩
         · rintro ⟨⟨b, k⟩ | _, h⟩
-          · cases b <;> simp_all [rimEdge, incident, src, tgt, localPort, rimVertex]
+          · cases b <;> simp_all [rimEdge, q6, src, tgt, localPort, q5]
           · simp [rimEdge] at h
       · constructor
         · intro h
-          have hi : i' + 1 = i := by simpa [incident, src, tgt, innerVertex, rimVertex, localPort] using h
+          have hi : i' + 1 = i := by simpa [q6, src, tgt, q4, q5, localPort] using h
           rw [← hi]
           exact ⟨.inl (true, j), by simp [rimEdge]⟩
         · rintro ⟨⟨b, k⟩ | _, h⟩
-          · cases b <;> simp_all [rimEdge, incident, src, tgt, localPort, rimVertex]
+          · cases b <;> simp_all [rimEdge, q6, src, tgt, localPort, q5]
           · simp [rimEdge] at h
   · constructor
     · intro h
-      have hi : i' = i := by simpa [incident, src, tgt, centre, rimVertex] using h
+      have hi : i' = i := by simpa [q6, src, tgt, centre, q5] using h
       exact ⟨.inr (), hi ▸ rfl⟩
     · rintro ⟨⟨b, j⟩ | _, h⟩
       · cases b <;> simp [rimEdge] at h
-      · simpa [rimEdge, incident, src, tgt, centre, rimVertex] using h
+      · simpa [rimEdge, q6, src, tgt, centre, q5] using h
 
 private theorem incident_centre_iff (e : Edge) :
-    incident centre e ↔ ∃ i, e = Sum.inr i := by
+    q6 centre e ↔ ∃ i, e = Sum.inr i := by
   rcases e with ⟨i, e⟩ | i
-  · rcases e with e | ⟨b, j⟩ <;> simp [incident, src, tgt, innerVertex, rimVertex, centre]
-  · simp [incident, tgt, centre]
+  · rcases e with e | ⟨b, j⟩ <;> simp [q6, src, tgt, q4, q5, centre]
+  · simp [q6, tgt, centre]
 
-private theorem unique_color_edge (v : Vertex) (c : Connector) :
-    ∃! e, incident v e ∧ color e = c := by
+private theorem unique_color_edge (v : Vertex) (c : q2) :
+    ∃! e, q6 v e ∧ color e = c := by
   classical
   rcases v with ⟨i, v⟩ | v
-  · change ∃! e, incident (innerVertex i v) e ∧ color e = c
+  · change ∃! e, q6 (q4 i v) e ∧ color e = c
     obtain ⟨e, he⟩ := card_eq_one.mp (one_local_edge v (c - i))
     have get (a : BlockEdge) :
         a = e ↔ localHit v a = true ∧ blockColor a = c - i := by
@@ -808,14 +808,14 @@ private theorem unique_color_edge (v : Vertex) (c : Connector) :
       rw [(get u).2 ⟨hu, huc⟩]
   · cases v with
     | none =>
-      change ∃! e, incident centre e ∧ color e = c
+      change ∃! e, q6 centre e ∧ color e = c
       refine ⟨.inr (c - 12), ⟨(incident_centre_iff _).2 ⟨_, rfl⟩, by simp [color]⟩, ?_⟩
       rintro a ⟨hm, hc⟩
       obtain ⟨i, rfl⟩ := (incident_centre_iff _).1 hm
       change i + 12 = c at hc
       rw [← hc, add_sub_cancel_right]
     | some i =>
-      change ∃! e, incident (rimVertex i) e ∧ color e = c
+      change ∃! e, q6 (q5 i) e ∧ color e = c
       obtain ⟨e, he⟩ := rim_color_bijective.2 (c - i)
       refine ⟨rimEdge i e, ⟨(incident_rim_iff _ _).2 ⟨e, rfl⟩, by rw [rim_edge_color, he]; ring⟩, ?_⟩
       rintro a ⟨hm, hc⟩
@@ -828,7 +828,7 @@ private theorem proper (e f : Edge) (hne : e ≠ f)
     (h : src e = src f ∨ src e = tgt f ∨ tgt e = src f ∨ tgt e = tgt f) :
     color e ≠ color f := by
   intro hc
-  have hmeet : ∃ v, incident v e ∧ incident v f := by
+  have hmeet : ∃ v, q6 v e ∧ q6 v f := by
     rcases h with h | h | h | h
     · exact ⟨src f, Or.inl h, Or.inl rfl⟩
     · exact ⟨tgt f, Or.inl h, Or.inr rfl⟩
@@ -841,8 +841,8 @@ private theorem proper (e f : Edge) (hne : e ≠ f)
 private theorem regular (v : Vertex) :
     (univ.filter fun e => src e = v).card + (univ.filter fun e => tgt e = v).card = 13 := by
   classical
-  let I : Finset Edge := univ.filter (incident v)
-  let f : I → Connector := fun e => color e.val
+  let I : Finset Edge := univ.filter (q6 v)
+  let f : I → q2 := fun e => color e.val
   have hbij : Function.Bijective f := by
     constructor
     · intro e g h
@@ -862,14 +862,14 @@ private theorem regular (v : Vertex) :
   convert hk' using 1
   congr 1
   ext e
-  simp [I, incident]
+  simp [I, q6]
 
 
 private theorem real_flow_signs (w : Edge → ℝ)
     (hw : ∀ e, 1 ≤ |w e| ∧ |w e| ≤ 4 / 3)
-    (hd : ∀ v, vertexBalance src tgt w v = 0) :
+    (hd : ∀ v, q1 src tgt w v = 0) :
     ∃ f : Edge → ℤ, (∀ e, f e = 1 ∨ f e = -1) ∧
-      ∀ v, ((vertexBalance src tgt f v : ℤ) : ZMod 7) = 0 := by
+      ∀ v, ((q1 src tgt f v : ℤ) : ZMod 7) = 0 := by
   let lo (e : Edge) : ℤ := if 0 ≤ w e then 3 else -4
   have hlo (e : Edge) : (lo e : ℝ) ≤ 3 * w e ∧ 3 * w e ≤ (lo e : ℝ) + 1 := by
     have h := hw e
@@ -880,10 +880,10 @@ private theorem real_flow_signs (w : Edge → ℝ)
     · rw [abs_of_neg (lt_of_not_ge he)] at h
       simp only [lo, he, if_false, Int.cast_neg, Int.cast_ofNat]
       constructor <;> linarith [h.1, h.2]
-  have hd₃ (v : Vertex) : divergence src tgt (fun e => 3 * w e) v = 0 := by
+  have hd₃ (v : Vertex) : q9 src tgt (fun e => 3 * w e) v = 0 := by
     have hz := hd v
-    unfold divergence
-    unfold vertexBalance at hz
+    unfold q9
+    unfold q1 at hz
     have h (p : Edge → Vertex) (e : Edge) :
         (if p e = v then (3 : ℝ) * w e else 0) = 3 * (if p e = v then w e else 0) := by
       split <;> simp
@@ -901,21 +901,21 @@ private theorem real_flow_signs (w : Edge → ℝ)
     all_goals rcases he with h₁ | h₁ <;> (norm_num [f, h₁] <;> decide)
   refine ⟨f, hf, fun v => ?_⟩
   have hZ := congrArg (fun z : ℤ => (z : ZMod 7)) (hdiv v)
-  unfold divergence at hZ
+  unfold q9 at hZ
   push_cast at hZ
   simp only [hcast] at hZ
   have ho (p : Edge → Vertex) (e : Edge) :
       (if p e = v then (3 : ZMod 7) * (f e : ZMod 7) else 0) =
         3 * (if p e = v then (f e : ZMod 7) else 0) := by split <;> simp
   simp only [ho, ← mul_sum, ← mul_sub] at hZ
-  rw [cast_balance, vertexBalance, sum_sub_distrib]
+  rw [cast_balance, q1, sum_sub_distrib]
   have hInv : (5 : ZMod 7) * 3 = 1 := by decide
   have hfive := congrArg (fun x : ZMod 7 => 5 * x) hZ
   change 5 * (3 * _) = 5 * 0 at hfive
   simpa only [← mul_assoc, hInv, one_mul, mul_zero] using hfive
 
 private def Feasible (r : ℝ) (w : Edge → ℝ) : Prop :=
-  (∀ e, 1 ≤ |w e| ∧ |w e| ≤ r - 1) ∧ ∀ v, vertexBalance src tgt w v = 0
+  (∀ e, 1 ≤ |w e| ∧ |w e| ≤ r - 1) ∧ ∀ v, q1 src tgt w v = 0
 
 private theorem goodFlow (r : ℝ) (w : Edge → ℝ) :
     OMA.S_opg_circular_flow_numbers_of_r_graphs.IsNowhereZeroRealFlow src tgt r w
@@ -924,7 +924,7 @@ private theorem goodFlow (r : ℝ) (w : Edge → ℝ) :
   apply and_congr Iff.rfl
   apply forall_congr'
   intro v
-  rw [vertexBalance, sum_sub_distrib, sub_eq_zero, sum_filter, sum_filter]
+  rw [q1, sum_sub_distrib, sub_eq_zero, sum_filter, sum_filter]
   exact eq_comm
 
 private theorem flow_exists : ∃ r w, Feasible r w := by
@@ -941,7 +941,7 @@ private theorem flow_exists : ∃ r w, Feasible r w := by
     rw [add_sub_cancel_left]
     exact single_le_sum (fun x _ => abs_nonneg (w x)) (mem_univ e)
   · have h := congrArg (fun z : ℤ => (z : ℝ)) (concrete_balance v)
-    unfold vertexBalance at h ⊢
+    unfold q1 at h ⊢
     push_cast at h
     exact h
 
@@ -959,17 +959,17 @@ private theorem no_small_infimum : ¬ sInf {r : ℝ | ∃ w, Feasible r w} ≤ 7
   have hclosed : IsClosed S := by
     have habs (e : Edge) : Continuous (fun p : ℝ × (Edge → ℝ) => |p.2 e|) :=
       ((continuous_apply e).comp continuous_snd).abs
-    have hc (v : Vertex) : Continuous (fun p : ℝ × (Edge → ℝ) => vertexBalance src tgt p.2 v) := by
+    have hc (v : Vertex) : Continuous (fun p : ℝ × (Edge → ℝ) => q1 src tgt p.2 v) := by
       have he (u : Edge → Vertex) (e : Edge) :
           Continuous (fun p : ℝ × (Edge → ℝ) => if u e = v then p.2 e else 0) := by
         by_cases h : u e = v
         · simpa only [h, if_true, Function.comp_def] using (continuous_apply e).comp
             (continuous_snd : Continuous (Prod.snd : ℝ × (Edge → ℝ) → Edge → ℝ))
         · simpa only [h, if_false] using (continuous_const : Continuous (fun _ : ℝ × (Edge → ℝ) => (0 : ℝ)))
-      unfold vertexBalance
+      unfold q1
       exact continuous_finsetSum _ (fun e _ => (he src e).sub (he tgt e))
     change IsClosed {p : ℝ × (Edge → ℝ) | p.1 ∈ Set.Icc 2 3 ∧
-      (∀ e, 1 ≤ |p.2 e| ∧ |p.2 e| ≤ p.1 - 1) ∧ ∀ v, vertexBalance src tgt p.2 v = 0}
+      (∀ e, 1 ≤ |p.2 e| ∧ |p.2 e| ≤ p.1 - 1) ∧ ∀ v, q1 src tgt p.2 v = 0}
     simp only [Set.ofPred_and, Set.ofPred_forall]
     exact (isClosed_Icc.preimage continuous_fst).inter
       ((isClosed_iInter fun e => (isClosed_le continuous_const (habs e)).inter
