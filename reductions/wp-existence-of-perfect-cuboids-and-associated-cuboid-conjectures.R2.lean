@@ -1821,6 +1821,42 @@ theorem no_pinned_case {q a b c f h : ℕ} (hq : q.Prime) (hlo : 313 ≤ q) (hhi
     | exfalso
       nlinarith [sq_nonneg β]
 
+set_option maxHeartbeats 4000000 in
+/-- At exponent eight and `p = 5` the prime `q` cannot sit on an even edge, and the
+whole `5^8` cannot vanish into the exceptional edge.  The even edge case is closed by
+the sharp quartic bound (one extra factor of the other prime for an even face), and the
+odd edge case is closed by the pinned-window classification above. -/
+theorem partial_edge_eight_five {q a b c : ℕ} (hq : q.Prime) (h5q : 5 ≠ q)
+    (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c)=1) (pc : 5 ∣ c)
+    (hg : a ^ 2 + b ^ 2 + c ^ 2 = (5^8*q)^2) : ¬ q ∣ a ∧ ¬ q ∣ b ∧ ¬ 5^8 ∣ c := by
+  have core : ∀ x y : ℕ, IsPerfectCuboid x y c → x.gcd (y.gcd c)=1 →
+      x ^ 2 + y ^ 2 + c ^ 2 = (5^8*q)^2 → ¬ q ∣ x := by
+    intro x y bx pr hx qx
+    by_cases even : 2 ∣ c
+    · exact no_distinct_hits_eight_of_even_edge (p := 5) (i := 8) (by decide) hq h5q
+        (by decide) (by decide) bx pr pc qx even hx
+    · have oc : ¬ 2 ∣ c := even
+      obtain ⟨hlo, hhi⟩ := five_eighth_odd_edge_window hq h5q bx pr pc qx oc hx
+      obtain ⟨h, hb, ha, hh⟩ := five_eighth_window_pinned hq (by omega) bx pr qx pc oc hx
+      obtain ⟨f, hf⟩ := bx.2.2.2.1
+      exact no_pinned_case hq hlo hhi bx.2.2.1 pc ha hh hb (by simpa [pow_two] using hf.symm)
+  have swap : IsPerfectCuboid b a c :=
+    ⟨box.2.1,box.1,box.2.2.1,by simpa [add_comm] using box.2.2.2.1,
+     box.2.2.2.2.2.1,box.2.2.2.2.1,
+     by simpa [add_comm,add_left_comm,add_assoc] using box.2.2.2.2.2.2⟩
+  have prSwap : b.gcd (a.gcd c)=1 := by
+    simpa [Nat.gcd_comm,Nat.gcd_left_comm,Nat.gcd_assoc] using prim
+  refine ⟨core a b box prim hg, core b a swap prSwap (by simpa [add_comm] using hg),
+    fun full => ?_⟩
+  by_cases qc : q ∣ c
+  · have cp := ((Nat.coprime_primes (by decide) hq).mpr h5q).pow_left 8
+    have big := Nat.le_of_dvd box.2.2.1 (cp.mul_dvd_of_dvd_of_dvd full qc)
+    nlinarith only [Nat.pow_le_pow_left big 2,sq_pos_of_pos box.1,sq_nonneg b,hg]
+  · exact no_isolated_full_prime_power (p := 5) (q := q) (i := 8) (j := 1)
+      (by decide) hq h5q (by decide) (by decide) box prim full
+      (core a b box prim hg) (core b a swap prSwap (by simpa [add_comm] using hg)) qc
+      (by simpa using hg)
+
 /-- `r ^ 2 - s ^ 2` is coprime to `r * s` when `r` and `s` are coprime. -/
 lemma isCoprime_sq_sub {r s : ℤ} (h : IsCoprime r s) : IsCoprime (r ^ 2 - s ^ 2) (r * s) := by
   apply IsCoprime.mul_right
