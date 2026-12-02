@@ -2,11 +2,6 @@ import OMAStatements.S_oeis_a272101
 
 namespace OMA.S_oeis_a272101
 
-
-
-
-
-
 lemma inf : (Set.ofPred Nat.Prime).Infinite := Nat.infinite_setOfPred_prime
 
 lemma p_prime (n : ℕ) : (p n).Prime := Nat.nth_mem_of_infinite inf _
