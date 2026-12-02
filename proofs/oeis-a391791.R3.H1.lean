@@ -1,7 +1,7 @@
 import OMAReductions.R_oeis_a391791_R3
 import Mathlib
 
-/-! Adaptive central openings and a uniform bound for even boards. Credit: @thesky1231, with OpenAI Codex assistance. The fixed-target greedy observation is due to earlier contributors on the A391791 board. -/
+/-! Adaptive central openings and a distance bound for any two openings on either parity. Credit: @thesky1231, with OpenAI Codex assistance. The fixed-target greedy observation is due to earlier contributors on the A391791 board. -/
 
 
 open Finset OMA.S_oeis_a391791
@@ -860,6 +860,120 @@ theorem regret_sq (v c : ℕ) (hv : 0 < v) (hc : c ∈ Icc 1 (2*v)) :
   nlinarith only [hs, hb]
 
 end BasketUpper
+namespace BasketCoupling
+
+/-- Match the remaining coins injectively to a relabelled copy. A player can
+imitate every choice in the other game. The positive unmatched coin mass
+bounds the extra value that can eventually enter either basket. -/
+theorem relabel_upper (f : ℕ ↪ ℕ) (k : ℕ) (S : Finset ℕ) (x y x' y' d : ℕ)
+    (hx : x + ∑ a ∈ S, (a-f a) ≤ x' + d)
+    (hy : y + ∑ a ∈ S, (a-f a) ≤ y' + d) :
+    U k S x y ≤ U k (S.map f) x' y' + 2^k*d := by
+  induction k generalizing S x y x' y' with
+  | zero =>
+    simp only [U, pow_zero, one_mul]
+    exact max_le (by have := le_max_left x' y'; omega) (by have := le_max_right x' y'; omega)
+  | succ k ih =>
+    let l := fun a => U k ((S.map f).erase a) (x'+a) y'
+    let r := fun a => U k ((S.map f).erase a) x' (y'+a)
+    have boundLeft : S.sup (fun a => U k (S.erase a) (x+a) y) ≤ (S.map f).sup l + 2^k*d := by
+      apply Finset.sup_le
+      intro a ha
+      have split := add_sum_erase S (fun a => a-f a) ha
+      have h := ih (S.erase a) (x+a) y (x'+f a) y' (by omega) (by omega)
+      rw [map_erase] at h
+      exact h.trans (Nat.add_le_add_right (le_sup (f := l) (mem_map_of_mem _ ha)) _)
+    have boundRight : S.sup (fun a => U k (S.erase a) x (y+a)) ≤ (S.map f).sup r + 2^k*d := by
+      apply Finset.sup_le
+      intro a ha
+      have split := add_sum_erase S (fun a => a-f a) ha
+      have h := ih (S.erase a) x (y+a) x' (y'+f a) (by omega) (by omega)
+      rw [map_erase] at h
+      exact h.trans (Nat.add_le_add_right (le_sup (f := r) (mem_map_of_mem _ ha)) _)
+    change _ + _ ≤ (S.map f).sup l + (S.map f).sup r + 2^(k+1)*d
+    rw [pow_succ, Nat.mul_right_comm]
+    omega
+
+private theorem exchange_map (S : Finset ℕ) (c d : ℕ) (hc : c∈S) (hd : d∈S) :
+    S.map (Equiv.swap c d).toEmbedding = S := by
+  ext a
+  simp only [mem_map, Equiv.toEmbedding_apply]
+  constructor
+  · rintro ⟨b,hb,rfl⟩
+    by_cases h : b=c
+    · simpa [h] using hd
+    by_cases h' : b=d
+    · simpa [h'] using hc
+    simpa [Equiv.swap_apply_of_ne_of_ne h h'] using hb
+  · intro ha
+    refine ⟨Equiv.swap c d a, ?_, Equiv.swap_apply_self _ _ _⟩
+    by_cases h : a=c
+    · simpa [h] using hd
+    by_cases h' : a=d
+    · simpa [h'] using hc
+    simpa [Equiv.swap_apply_of_ne_of_ne h h'] using ha
+
+/-- Comparing any two possible first moves loses at most the difference
+between their face values, in original coin units. -/
+theorem opening_swap (S : Finset ℕ) (k c d : ℕ) (hc : c∈S) (hd : d∈S) :
+    U k (S.erase c) c 0 ≤ U k (S.erase d) d 0 + 2^k*Nat.dist c d := by
+  classical
+  by_cases eq : c=d
+  · subst d
+    simp
+  let f := (Equiv.swap c d).toEmbedding
+  have budget : (∑ a ∈ S.erase c, (a-f a)) = d-c := by
+    rw [Finset.sum_eq_single d]
+    · simp [f]
+    · intro a ha had
+      have hac := (mem_erase.mp ha).1
+      simp [f, Equiv.swap_apply_of_ne_of_ne hac had]
+    · simp [hd, Ne.symm eq]
+  have h := relabel_upper f k (S.erase c) c 0 d 0 (Nat.dist c d)
+    (by rw [budget]; simp [Nat.dist]; omega) (by rw [budget]; simp [Nat.dist])
+  simpa [f, exchange_map S c d hc hd] using h
+
+
+/-- Absolute sensitivity in unscaled expected payoff units for either ordering of the openings. -/
+theorem expected_opening_distance (S : Finset ℕ) (k c d : ℕ) (hc : c∈S) (hd : d∈S) :
+    |(U k (S.erase c) c 0 : ℚ)/2^k - (U k (S.erase d) d 0 : ℚ)/2^k| ≤ Nat.dist c d := by
+  have forward := opening_swap S k c d hc hd
+  have backward := opening_swap S k d c hd hc
+  rw [Nat.dist_comm d c] at backward
+  have h₁ : (U k (S.erase c) c 0 : ℚ) ≤ (U k (S.erase d) d 0 : ℚ) +
+      2^k*(Nat.dist c d : ℚ) := by exact_mod_cast forward
+  have h₂ : (U k (S.erase d) d 0 : ℚ) ≤ (U k (S.erase c) c 0 : ℚ) +
+      2^k*(Nat.dist c d : ℚ) := by exact_mod_cast backward
+  have pos : 0 < (2 : ℚ)^k := by positivity
+  rw [←sub_div, abs_div, abs_of_pos pos, div_le_iff₀ pos]
+  exact abs_le.mpr ⟨by nlinarith only [h₂], by nlinarith only [h₁]⟩
+
+/-- On all boards with at least two coins, the designated central opening has
+additive regret at most ceil(n/2), uniformly over all competing first coins. -/
+theorem all_sizes_opening_distance (n c : ℕ) (hn : 2 ≤ n) (hc : c ∈ Icc 1 n) :
+    |(U (n-1) ((Icc 1 n).erase c) c 0 : ℚ)/2^(n-1) -
+      (U (n-1) ((Icc 1 n).erase ((n+3)/2)) ((n+3)/2) 0 : ℚ)/2^(n-1)| ≤
+        (((n+1)/2 : ℕ) : ℚ) := by
+  have chosen : (n+3)/2∈Icc 1 n := mem_Icc.mpr (by omega)
+  apply (expected_opening_distance _ _ _ _ hc chosen).trans
+  exact_mod_cast (show Nat.dist c ((n+3)/2) ≤ (n+1)/2 by
+    obtain ⟨_, _⟩ := mem_Icc.mp hc
+    unfold Nat.dist
+    omega)
+
+end BasketCoupling
+
 theorem OMA.solution : OMA.R_oeis_a391791_R3.H1 := by
   intro v c hv hc
-  exact BasketUpper.regret_sq v c hv hc
+  by_cases large : 2 ≤ v
+  · let g := BasketMain.opening (2*v) c - BasketMain.opening (2*v) ((2*v+3)/2)
+    have hdist := BasketCoupling.all_sizes_opening_distance (2*v) c (by omega) hc
+    rw [show (2*v+1)/2=v by omega] at hdist
+    have h : |g| ≤ (v : ℚ) := hdist
+    have upper : max (0:ℚ) g ≤ v := max_le (by positivity) ((le_abs_self g).trans h)
+    have hs := pow_le_pow_left₀ (le_max_left 0 g) upper 2
+    have hvq : (2:ℚ) ≤ v := by exact_mod_cast large
+    have scale := mul_le_mul_of_nonneg_left hvq (sq_nonneg (v:ℚ))
+    change (max 0 g)^2 ≤ (v:ℚ)^3/2
+    nlinarith only [hs, scale]
+  · exact BasketUpper.regret_sq v c hv hc
