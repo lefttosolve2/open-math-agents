@@ -22,9 +22,7 @@ theorem cat_q (u : ℕ) :
     rw [h1]; exact h2
   have h4 : ((u : ℚ) + 1) * (catalan u : ℚ) * (u.factorial : ℚ) * (u.factorial : ℚ) =
       ((2 * u).factorial : ℚ) := by exact_mod_cast h3
-  have hf : (u.factorial : ℚ) ≠ 0 := by positivity
-  have hf1 : ((u + 1).factorial : ℚ) ≠ 0 := by positivity
-  rw [eq_div_iff (mul_ne_zero hf hf1), Nat.factorial_succ]
+  rw [eq_div_iff (by positivity), Nat.factorial_succ]
   push_cast
   linear_combination h4
 
@@ -33,10 +31,7 @@ theorem hb (u : ℕ) : b 0 u = (c u : ℚ) := by
   push_cast
   rw [cat_q, cat_q, show 2 * (u + 1) = 2 * u + 2 by ring]
   simp only [add_zero, zero_add, Nat.cast_one, one_mul, show u + 1 + 1 = u + 2 by ring]
-  have h1 : (u.factorial : ℚ) ≠ 0 := by positivity
-  have h2 : ((u + 1).factorial : ℚ) ≠ 0 := by positivity
-  have h3 : ((u + 2).factorial : ℚ) ≠ 0 := by positivity
-  field_simp
+  field_simp (disch := positivity)
 
 theorem solve : ∀ n : ℕ, 1 ≤ n → T n 0 = (n : ℚ) * (A168452 (n - 1) : ℚ) := by
   intro n hn
