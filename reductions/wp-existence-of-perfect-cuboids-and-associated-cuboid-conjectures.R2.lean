@@ -1377,6 +1377,36 @@ theorem five_eighth_odd_edge_window {q a b c : ℕ} (hq : q.Prime) (h5q : 5 ≠ 
   exact ⟨lower, upper⟩
 
 
+/-- The residual exponent-eight case is not free: if `q ∣ a` and the body diagonal
+is `(5^8*q)^2`, then the quotients `a/q` and `h/q` (where `h` is the face diagonal
+of the even edges) are the legs of a right triangle with hypotenuse `5^8`.  So the
+surviving shape of `a` and `h` is one of the eight representations of `5^16` as a
+sum of two squares — the window `313 ≤ q ≤ 417` above is genuinely narrow. -/
+theorem five_eighth_circle {q a b c : ℕ} (hq : q.Prime) (box : IsPerfectCuboid a b c)
+    (qa : q ∣ a) (hg : a^2+b^2+c^2 = (5^8*q)^2) :
+    ∃ a₁ h₁ h : ℕ, a = q*a₁ ∧ h = q*h₁ ∧ h^2 = b^2+c^2 ∧ a₁^2+h₁^2 = 5^16 := by
+  obtain ⟨ha,hb,hc,hab,hac,hbc,_⟩ := box
+  obtain ⟨h,hh⟩ := hbc.exists_sq
+  obtain ⟨a₁,rfl⟩ := qa
+  have space' : (q*a₁)^2 + b^2 + c^2 = (5^8*q)^2 := hg
+  have key : (q*a₁)^2 + h^2 = q^2 * 5^16 := by
+    calc (q*a₁)^2 + h^2 = (q*a₁)^2 + (b^2+c^2) := by rw [hh]
+      _ = (q*a₁)^2 + b^2 + c^2 := by ring
+      _ = (5^8*q)^2 := space'
+      _ = q^2 * 5^16 := by ring
+  have q2a : q^2 ∣ (q*a₁)^2 := ⟨a₁^2, by ring⟩
+  have q2d : q^2 ∣ q^2 * 5^16 := ⟨5^16, rfl⟩
+  have hsub : h^2 = q^2 * 5^16 - (q*a₁)^2 := Nat.eq_sub_of_add_eq (by rw [add_comm]; exact key)
+  have q2h : q^2 ∣ h^2 := hsub ▸ Nat.dvd_sub q2d q2a
+  have qd2 : q ∣ q^2 := ⟨q, by ring⟩
+  have qh : q ∣ h := hq.dvd_of_dvd_pow (dvd_trans qd2 q2h)
+  obtain ⟨h₁,rfl⟩ := qh
+  refine ⟨a₁,h₁,q*h₁,rfl,rfl,?_,?_⟩
+  · rw [hh]
+  · refine Nat.mul_left_cancel (pow_pos hq.pos 2) ?_
+    calc q^2 * (a₁^2+h₁^2) = (q*a₁)^2 + (q*h₁)^2 := by ring
+      _ = q^2 * 5^16 := key
+
 /-- Combined form of the two exponent-eight lemmas: a primitive box whose body
 diagonal is the square of `p^8 * q`, with `p` on the odd edge and `q` on an even
 edge, is impossible as soon as the exceptional edge is even or `p ≥ 32`.  The
@@ -1388,6 +1418,16 @@ theorem no_distinct_hits_eight {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime) (
   rcases hw with h|h
   · exact no_distinct_hits_eight_of_even_edge hp hq ne (by decide) (by decide) box prim pc qa h hg
   · exact no_distinct_hits_eight_of_large_prime hp hq ne h box prim pc qa hg
+
+/-- In a perfect cuboid the two even edges are divisible by four: the odd edge is
+coprime to `2`, so `face_four` on the two faces through it splits in favour of the other
+leg.  This is the classical parity statement, and it shrinks the surviving exponent-eight
+shape to `4 ∣ a₁` once `a = q * a₁`. -/
+theorem four_dvd_edges_of_odd_edge {a b c : ℕ} (box : IsPerfectCuboid a b c)
+    (hc : ¬ 2 ∣ c) : 4 ∣ a ∧ 4 ∣ b := by
+  obtain ⟨-, -, -, -, hac, hbc, -⟩ := box
+  have h4 : ¬ 4 ∣ c := fun h => hc (dvd_trans (by norm_num : (2:ℕ) ∣ 4) h)
+  exact ⟨(face_four hac).resolve_right h4, (face_four hbc).resolve_right h4⟩
 
 /-- For diagonal p²q², primes congruent to five modulo eight cannot both
 lie in the range p ≤ q and 2q³ ≤ p⁴. The conclusion allows scaling. -/
