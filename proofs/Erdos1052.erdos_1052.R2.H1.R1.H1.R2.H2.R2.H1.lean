@@ -58,26 +58,6 @@ private lemma prod_odd_of_forall_odd_fn {S : Finset ℕ} {f : ℕ → ℕ} (h : 
     exact (h q (Finset.mem_insert_self _ _)).mul
       (ih fun x hx => h x (Finset.mem_insert_of_mem hx))
 
-theorem r2_h2 :
-    ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
-      let R := n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p ≠ 1)
-      let c := ∏ p ∈ R, p ^ n.factorization p
-      Odd c ∧ ∀ p ∈ R, p.Prime ∧ 3 ≤ p ∧ 2 ≤ n.factorization p := by
-  intro n _ R c
-  have hR : ∀ p ∈ R, p.Prime ∧ 3 ≤ p ∧ 2 ≤ n.factorization p := by
-    intro p hp
-    obtain ⟨hpf, hp2, hne1⟩ := Finset.mem_filter.mp hp
-    have hpP : p.Prime := Nat.prime_of_mem_primeFactors hpf
-    have hp3 : 3 ≤ p := by have := hpP.two_le; omega
-    have hfac1 : 1 ≤ n.factorization p := by
-      have hne0 : n.factorization p ≠ 0 := Finsupp.mem_support_iff.mp (Nat.support_factorization n ▸ hpf)
-      omega
-    exact ⟨hpP, hp3, by omega⟩
-  have hcodd : Odd c := prod_odd_of_forall_odd_fn (f := fun p => p ^ n.factorization p) fun p hp => by
-    obtain ⟨hpP, hp3, _⟩ := hR p hp
-    exact (hpP.odd_of_ne_two (by omega)).pow
-  exact ⟨hcodd, hR⟩
-
 private lemma gcd_prod_prime_pow (R : Finset ℕ) (f : ℕ → ℕ) (hR : ∀ p ∈ R, p.Prime) (Q : ℕ) :
     Nat.gcd (∏ p ∈ R, p ^ f p) Q = ∏ p ∈ R, Nat.gcd (p ^ f p) Q := by
   induction R using Finset.induction_on with
@@ -92,15 +72,6 @@ private lemma gcd_prod_prime_pow (R : Finset ℕ) (f : ℕ → ℕ) (hR : ∀ p 
       exact ((Nat.coprime_primes hpP hqP).mpr hne).pow _ _
     rw [Nat.gcd_comm, hcop.gcd_mul, Nat.gcd_comm, Nat.gcd_comm Q,
       ih fun q hq => hR q (Finset.mem_insert_of_mem hq)]
-
-theorem r3_h1 :
-    ∀ n Q : ℕ,
-      let R := n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p ≠ 1)
-      Nat.gcd (∏ p ∈ R, p ^ n.factorization p) Q =
-        ∏ p ∈ R, Nat.gcd (p ^ n.factorization p) Q := by
-  intro n Q R
-  exact gcd_prod_prime_pow R (fun p => n.factorization p)
-    (fun p hp => Nat.prime_of_mem_primeFactors (Finset.mem_filter.mp hp).1) Q
 
 theorem r3_h2 :
     ∀ a : ℕ, 4 ≤ a → 1 < ordCompl[2] a →
