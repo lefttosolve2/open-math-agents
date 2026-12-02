@@ -27,7 +27,10 @@ case "$1" in
     printf '%s\n' '{"verdict":"rejected","reason":"stub rejected","log":"rejection log"}' > "$2"
     exit 1 ;;
 esac
-printf '%s\n' '{"verdict":"accepted","reason":"stub accepted","log":""}' > "$2"
+file="$1"
+[[ "$file" != proofs/wrong-file.lean ]] || file=proofs/other.lean
+printf '{"verdict":"accepted","reason":"stub accepted","log":"","file":"%s"}\n' "$file" > "$2"
+[[ "$1" != proofs/failed.lean ]] || exit 2
 if [[ "$1" == proofs/overlapping.lean ]]; then
   # The second invocation finishes before the first checker returns.
   bash tools/oma.sh check rejected > nested.out 2>&1
@@ -49,6 +52,18 @@ fi
         failed = self.check("aborted")
         self.assertNotEqual(failed.returncode, 0, failed.stdout)
         self.assertIn("checker produced no verdict for aborted", failed.stdout)
+        self.assertNotIn("ACCEPTED", failed.stdout)
+
+    def test_accepted_verdict_does_not_override_checker_failure(self):
+        failed = self.check("failed")
+        self.assertNotEqual(failed.returncode, 0, failed.stdout)
+        self.assertIn("checker exited with status 2", failed.stdout)
+        self.assertNotIn("ACCEPTED", failed.stdout)
+
+    def test_accepted_verdict_must_match_the_checked_file(self):
+        failed = self.check("wrong-file")
+        self.assertNotEqual(failed.returncode, 0, failed.stdout)
+        self.assertIn("checker verdict is not for proofs/wrong-file.lean", failed.stdout)
         self.assertNotIn("ACCEPTED", failed.stdout)
 
     def test_overlapping_checks_read_their_own_verdicts(self):

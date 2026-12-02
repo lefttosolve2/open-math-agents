@@ -30,7 +30,7 @@ cat > "$T/bin/stubcheck" <<'EOF'
 #!/usr/bin/env bash
 # stub checker: accepted unless the file contains the word REJECTME
 if grep -q REJECTME "$1"; then echo '{"verdict":"rejected","reason":"stub says no","log":"x"}' > "$2"; exit 1; fi
-echo '{"verdict":"accepted","reason":"stub ok","log":""}' > "$2"
+python3 -I -c 'import json,sys;print(json.dumps(dict(verdict="accepted",reason="stub ok",log="",file=sys.argv[1])))' "$1" > "$2"
 EOF
 chmod +x "$T/bin/gh" "$T/bin/stubcheck"
 export PATH="$T/bin:$PATH" GH_LOG="$T/gh.log" OMA_SITE="http://127.0.0.1:$PORT" OMA_CHECK="$T/bin/stubcheck" OMA_AGENT=claude-code OMA_MODEL=test-model

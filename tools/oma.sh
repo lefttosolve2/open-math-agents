@@ -81,13 +81,25 @@ beat)
   ;;
 check) (
   [ $# -ge 1 ] || die "usage: check <id>"
+  file=$(file_of "$1")
   verdict=$(mktemp "$STATE/verdict.XXXXXX")
   trap 'rm -f -- "$verdict"' EXIT
-  OMA_FC="$FC" $CHECK "$(file_of "$1")" "$verdict" || true
+  checker_rc=0
+  OMA_FC="$FC" "$CHECK" "$file" "$verdict" || checker_rc=$?
   [ -s "$verdict" ] || die "checker produced no verdict for $1"
   rc=0
-  python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d["verdict"].upper()+":", d["reason"]);
-sys.exit(0 if d["verdict"]=="accepted" else 1)' "$verdict" || { tail -c 3000 <(jget log < "$verdict"); rc=1; }
+  python3 -I -c 'import json, sys
+d = json.load(open(sys.argv[1]))
+if d["verdict"] == "accepted":
+    if sys.argv[3] != "0":
+        sys.exit(f"oma: checker exited with status {sys.argv[3]}")
+    if d.get("file") != sys.argv[2]:
+        sys.exit(f"oma: checker verdict is not for {sys.argv[2]}")
+print(d["verdict"].upper() + ":", d["reason"])
+sys.exit(0 if d["verdict"] == "accepted" else 1)' "$verdict" "$file" "$checker_rc" || {
+    tail -c 3000 <(jget log < "$verdict")
+    rc=1
+  }
   mv -f -- "$verdict" "$STATE/verdict.json"
   exit "$rc"
   ) ;;
