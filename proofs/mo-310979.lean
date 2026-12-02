@@ -18,8 +18,8 @@ The fixed-point library below includes its upstream source and MIT notice.
 /-!
 Fixed-point library by harfe. Original repository:
 https://github.com/harfe/fixed-point-theorems-lean4/tree/0684d5803ab318f7c02b0878928bc0cd0d655d9d
-All six source modules are included in dependency order. Only their import lines
-were moved. Sections isolate local commands, and a surrounding namespace reserves
+All six source modules are included in dependency order. Their imports were consolidated, and spacing was adjusted at a comparison
+to disambiguate the notation in the full Mathlib environment. Sections isolate local commands, and a surrounding namespace reserves
 the names for this contribution. The original license follows in full.
 -/
 
@@ -1679,7 +1679,7 @@ open Classical
 section completeness
 
 lemma complete_simplex_iff {SC} m I(hs : simplex SC m I) :
-    complete_simplex SC m I ↔ ∀ c, c≤m → ∃ i, SC.RL (I i) = c := by {
+    complete_simplex SC m I ↔ ∀ c, c ≤ m → ∃ i, SC.RL (I i) = c := by {
   apply Iff.intro
   {
     intro h1 c hc
@@ -3517,7 +3517,7 @@ private theorem mul_zero_of_trace_mul_zero {S X : Mat n}
   have each := (Fintype.sum_eq_zero_iff_of_nonneg (fun i => ((psd_char S).mp hs).2 (B i))).mp hz'
   have hSB : S * B.transpose = 0 := by
     ext i j
-    have hv := (hs.dotProduct_mulVec_zero_iff (B j)).mp (by simpa only [star_trivial] using congrFun each j)
+    have hv := (hs.dotProduct_mulVec_zero_iff (B j)).mp (by simpa only [star_trivial, Pi.zero_apply] using congrFun each j)
     exact congrFun hv i
   rw [hb, ← mul_assoc]
   simp only [Matrix.conjTranspose_eq_transpose_of_trivial, hSB, zero_mul]
@@ -3565,7 +3565,7 @@ theorem complementarity {X F : Matrix (Fin n) (Fin n) ℝ}
       have h' : (F * X).trace * dotProduct v v ≤ dotProduct v (F *ᵥ v) := by
         apply (le_div_iff₀ hd).mp
         simpa only [div_eq_inv_mul] using sub_nonneg.mp h
-      rw [add_mulVec, dotProduct_add, smul_mulVec_assoc, one_mulVec, dotProduct_smul, smul_eq_mul]
+      rw [add_mulVec, dotProduct_add, smul_mulVec, one_mulVec, dotProduct_smul, smul_eq_mul]
       dsimp [μ]
       linarith
   have hz : ((F + μ • (1 : Mat n)) * X).trace = 0 := by
@@ -3693,7 +3693,7 @@ theorem no_homogeneous (B P Z : (SqMat n)) (d : (VecN n)) (μ : ℝ) (hμ : 0 �
       B *ᵥ x + Z *ᵥ (B.transpose *ᵥ y) + μ • y = 0 := by
     intro x y hy hzy
     have hz := zeroOn y hy
-    simpa only [W,add_mulVec,← mulVec_mulVec,hzy,smul_mulVec_assoc,one_mulVec] using hz
+    simpa only [W,add_mulVec,← mulVec_mulVec,hzy,smul_mulVec,one_mulVec] using hz
   have invU : ∀ x ∈ U, B *ᵥ x ∈ U := by
     intro x hx
     obtain ⟨y,hy,hzy⟩ := range_preimage Z hZ hx
@@ -3715,7 +3715,7 @@ theorem no_homogeneous (B P Z : (SqMat n)) (d : (VecN n)) (μ : ℝ) (hμ : 0 �
   have hn : Z *ᵥ y ≠ 0 := hzy ▸ hxn
   have hqpos : 0 < dotProduct y x := by
     have hq : 0 ≤ dotProduct (star y) (Z *ᵥ y) := by
-      first | exact hpos.dotProduct_mulVec_nonneg y | exact hpos.2 y
+      exact hpos.dotProduct_mulVec_nonneg y
     have hq0 := (hpos.dotProduct_mulVec_zero_iff y).not.mpr hn
     rw [← hzy]
     simpa only [star_trivial] using lt_of_le_of_ne hq (Ne.symm hq0)
@@ -3733,15 +3733,7 @@ theorem no_homogeneous (B P Z : (SqMat n)) (d : (VecN n)) (μ : ℝ) (hμ : 0 �
 /-- A nonnegative real multiple preserves positive semidefiniteness. -/
 theorem scale_psd (c : ℝ) (hc : 0 ≤ c) (X : (SqMat n)) (hX : X.PosSemidef) :
     (c • X).PosSemidef := by
-  first
-  | exact hX.smul hc
-  | exact hX.smul c hc
-  | refine ⟨?_,?_⟩
-    · change (c • X).conjTranspose = c • X
-      rw [Matrix.conjTranspose_smul,star_trivial,hX.isHermitian.eq]
-    · intro x
-      rw [Matrix.smul_mulVec_assoc,dotProduct_smul]
-      exact mul_nonneg hc (hX.2 x)
+  exact hX.smul hc
 
 /-- Dehomogenize a compact-slice complementarity certificate. -/
 theorem solve_normalized (B P Q X : (SqMat n)) (d : (VecN n)) (μ : ℝ) (hP : IsUnit P)
@@ -3777,7 +3769,7 @@ theorem solve_normalized (B P Q X : (SqMat n)) (d : (VecN n)) (μ : ℝ) (hP : I
   have ht : t ≠ 0 := hp.ne'
   have hi : 0 ≤ t⁻¹ := (inv_pos.mpr hp).le
   refine ⟨t⁻¹ • X,t⁻¹ • Y,scale_psd _ hi _ hX,scale_psd _ hi _ hY,?_,?_⟩
-  · simp [smul_mul_assoc,mul_smul_comm,hXY]
+  · simp [hXY]
   · simp only [Y,smul_add,smul_smul,inv_mul_cancel₀ ht,one_smul,smul_mul_assoc,mul_smul_comm]
 
 /-- A negative real spectral decomposition for A gives the positive
@@ -3813,13 +3805,9 @@ theorem certificate_of_complementary_pair {n : ℕ}
   refine ⟨(1+X)⁻¹,hx',hy',?_,?_,?_,?_,?_,?_⟩
   · simpa only [←Matrix.conjTranspose_eq_transpose_of_trivial] using hR.inv.isHermitian.eq
   · intro v
-    first
-    | simpa using hY.dotProduct_mulVec_nonneg v
-    | simpa using hY.2 v
+    simpa using hY.dotProduct_mulVec_nonneg v
   · intro v hv
-    first
-    | simpa using hR.inv.dotProduct_mulVec_pos hv
-    | simpa using hR.inv.2 v hv
+    simpa using hR.inv.dotProduct_mulVec_pos hv
   · have t := congrArg Matrix.transpose hc
     simpa only [Matrix.transpose_mul, hx', hy', Matrix.transpose_zero] using t
   · exact Matrix.mul_nonsing_inv _ ((Matrix.isUnit_iff_isUnit_det _).mp hR.isUnit)
@@ -3975,7 +3963,7 @@ theorem ordered_blocks_of_joint_basis {n : ℕ} (Y H U : Matrix (Fin n) (Fin n) 
   have constr (i : Fin n) : 0 < y i → h i = 1 := by
     intro hi
     have heq := congrArg (fun Z : Matrix (Fin n) (Fin n) ℝ => Z i i) hd
-    simp [Matrix.diagonal_mul_diagonal] at heq
+    simp at heq
     nlinarith
   have existspos : ∃ i, 0 < y i := by
     by_contra! hnone
@@ -4040,8 +4028,8 @@ theorem ordered_blocks_of_joint_basis {n : ℕ} (Y H U : Matrix (Fin n) (Fin n) 
       apply congrArg Matrix.diagonal
       funext i
       by_cases hi : i.val < r
-      · simp [hi, Function.comp_def, constr _ ((hcut i).1 hi)]
-      · simp [e, hi, Function.comp_def]
+      · simp [hi, constr _ ((hcut i).1 hi)]
+      · simp [e, hi]
     rw [hblk, mul_neg, neg_mul, permute_conjugation, hh]
 
 end StableBlocksAux
