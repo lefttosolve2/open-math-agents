@@ -1704,6 +1704,28 @@ lemma x_ne_zero {x y z : ℤ} (h : (y ≠ 0 ∧ z ≠ 0 ∧ y ^ 4 + z ^ 2 = x ^ 
 lemma neg_solution {x y z : ℤ} (h : (y ≠ 0 ∧ z ≠ 0 ∧ y ^ 4 + z ^ 2 = x ^ 4)) : (y ≠ 0 ∧ z ≠ 0 ∧ y ^ 4 + z ^ 2 = (-x) ^ 4) :=
   ⟨h.1, h.2.1, by rw [h.2.2]; ring⟩
 
+/-- With the window pinned to the edge pair `(354144*q, 164833*q)`, the hypotenuse of the
+face spanned by the `q`-edge is divisible by `5`: the two faces give
+`f^2 + c^2 = (354144^2 + 164833^2)*q^2 = 5^16*q^2`, and `5 ∣ c` makes both summands
+multiples of `25`. -/
+theorem five_dvd_face_hypotenuse {q a b c f h : ℕ} (ha : a = 354144 * q)
+    (hh : h = 164833 * q) (hb : h^2 = b^2 + c^2) (hc : 5 ∣ c) (hf : f^2 = a^2 + b^2) :
+    5 ∣ f := by
+  have key : f^2 + c^2 = 5^16 * q^2 := by
+    have h1 : a^2 + h^2 = 5^16 * q^2 := by
+      rw [ha, hh]
+      ring
+    nlinarith [hf, hb, h1]
+  have h25c : 25 ∣ c^2 := by
+    obtain ⟨k, rfl⟩ := hc
+    exact ⟨k^2, by ring⟩
+  have h25fc : 25 ∣ f^2 + c^2 := by
+    rw [key]
+    exact ⟨5^14 * q^2, by ring⟩
+  have h25f : 25 ∣ f^2 := by
+    simpa [Nat.add_sub_cancel] using Nat.dvd_sub h25fc h25c
+  exact (by norm_num : Nat.Prime 5).dvd_of_dvd_pow (dvd_trans (by norm_num : (5:ℕ) ∣ 25) h25f)
+
 /-- `r ^ 2 - s ^ 2` is coprime to `r * s` when `r` and `s` are coprime. -/
 lemma isCoprime_sq_sub {r s : ℤ} (h : IsCoprime r s) : IsCoprime (r ^ 2 - s ^ 2) (r * s) := by
   apply IsCoprime.mul_right
