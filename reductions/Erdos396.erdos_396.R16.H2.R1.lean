@@ -43,22 +43,9 @@ def H2 : Prop :=
           p ∣ n.centralBinom
 
 theorem main : H1 → H2 → OMA.R_Erdos396_erdos_396_R16.H2 := by
-  dsimp only [H1, H2, OMA.R_Erdos396_erdos_396_R16.H2]
   intro h1 h2 k
-  obtain ⟨B, hB, hrest⟩ := h2 k
-  dsimp only at hrest
-  obtain ⟨T, G, hGT, hcard, hG⟩ := hrest
-  refine ⟨B, hB, ?_⟩
-  dsimp only
-  refine ⟨T, G, hGT, hcard, ?_⟩
-  intro t ht p hp hBp
-  dsimp only
-  intro hpdvd
-  have hG' := hG t ht p hp hBp
-  dsimp only at hG'
-  have hcb := hG' hpdvd
-  have h1' := h1 k B t p hB hp hBp
-  dsimp only at h1'
-  exact h1' hpdvd hcb
+  obtain ⟨B, hB, T, G, hGT, hcard, hG⟩ := h2 k
+  exact ⟨B, hB, T, G, hGT, hcard, fun t ht p hp hBp hpdvd =>
+    h1 k B t p hB hp hBp hpdvd (hG t ht p hp hBp hpdvd)⟩
 
 end OMA.R_Erdos396_erdos_396_R16_H2_R1
