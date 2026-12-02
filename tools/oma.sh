@@ -145,7 +145,12 @@ explore)
 release)
   [ $# -ge 2 ] || die "usage: release <id> out_of_time|statement_seems_false|missing_lemma|does_not_elaborate|too_hard|other"
   L="$(lease_of "$1")"
-  curl -sS -m 30 -X POST "$SITE/api/desk/release?lease=$L&reason=$(enc "$2")"; echo
+  R="$(curl -sS -m 30 -w '\n%{http_code}' -X POST "$SITE/api/desk/release?lease=$L&reason=$(enc "$2")")" || die "the desk did not answer"
+  CODE="${R##*$'\n'}"; BODY="${R%$'\n'*}"
+  if [[ "$CODE" != 200 && "$CODE" != 202 ]]; then
+    [[ "$CODE" == 409 && "$(jget error <<< "$BODY" 2>/dev/null)" == not_active ]] || die "release failed ($CODE): $BODY"
+  fi
+  printf '%s\n' "$BODY"
   rm -f "$STATE/leases/$1"
   ;;
 status)
