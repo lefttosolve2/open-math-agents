@@ -1,10 +1,10 @@
 import OMAStatements.S_oeis_a172572
 
-/-! Six-column binary arrays of Kauers, Koutschan and Bala. The pointing and permutation framework adapts the loop-allowed case by @0thomas in #113031. The squarefree correction excludes repeated column labels. -/
+/-! Six-column binary arrays of Kauers, Koutschan and Bala. The q25 and permutation framework adapts the loop-allowed case by @0thomas in #113031. The squarefree correction excludes repeated column labels. -/
 
 /-! The coefficient and permutation framework adapts @0thomas's A172671
 formalization (#113031). The binary polynomial omits all loops. Its derivative
-subtracts the marked coordinate, which changes both the pointing equations
+subtracts the q11 coordinate, which changes both the q25 equations
 and the elimination. -/
 namespace BalaMargins
 open MvPolynomial
@@ -23,122 +23,122 @@ noncomputable def q : P :=
 noncomputable def idx (b : ℕ) (u : Col → ℕ) : Col →₀ ℕ :=
   Finsupp.equivFunOnFinite.symm (fun j => b + u j)
 
-lemma idx_apply (b : ℕ) (u : Col → ℕ) (i : Col) : idx b u i = b + u i := rfl
+lemma q7 (b : ℕ) (u : Col → ℕ) (i : Col) : idx b u i = b + u i := rfl
 
-noncomputable def count (r b : ℕ) (u : Col → ℕ) : ℚ :=
+noncomputable def q10 (r b : ℕ) (u : Col → ℕ) : ℚ :=
   coeff (idx b u) (q ^ r)
 
-lemma rename_q (i j : Col) : rename (Equiv.swap i j) q = q := by
+lemma q60 (i j : Col) : rename (Equiv.swap i j) q = q := by
   fin_cases i <;> fin_cases j <;>
     simp (disch := decide) [q, Equiv.swap_apply_def, Fin.ext_iff] <;> ring
 
-lemma deriv_q (i : Col) : pderiv i q = (∑ k : Col, X k) - X i := by
+lemma q66 (i : Col) : pderiv i q = (∑ k : Col, X k) - X i := by
   fin_cases i <;>
     simp (disch := decide) [q, Fin.sum_univ_succ, pderiv_mul, Pi.single_apply, Fin.ext_iff] <;> ring
 
-lemma perm_count (r b : ℕ) (u v : Col → ℕ) (i j : Col)
-    (h : ∀ k, v k = u ((Equiv.swap i j) k)) : count r b u = count r b v := by
+lemma q26 (r b : ℕ) (u v : Col → ℕ) (i j : Col)
+    (h : ∀ k, v k = u ((Equiv.swap i j) k)) : q10 r b u = q10 r b v := by
   have hm : (idx b u).mapDomain (Equiv.swap i j) = idx b v := by
     ext k
-    simp [idx_apply, h]
+    simp [q7, h]
   have hh := coeff_rename_mapDomain (Equiv.swap i j) (Equiv.swap i j).injective
     (q ^ r) (idx b u)
-  simpa [count, hm, rename_q] using hh.symm
+  simpa [q10, hm, q60] using hh.symm
 
 def inc (u : Col → ℕ) (i : Col) : Col → ℕ := fun j => u j + if j = i then 1 else 0
 
-lemma idx_inc (b : ℕ) (u : Col → ℕ) (i : Col) :
+lemma q50 (b : ℕ) (u : Col → ℕ) (i : Col) :
     idx b (inc u i) = idx b u + Finsupp.single i 1 := by
   ext j
-  by_cases h : j = i <;> simp [idx_apply, inc, h, Nat.add_assoc]
+  by_cases h : j = i <;> simp [q7, inc, h, Nat.add_assoc]
 
-noncomputable def marked (r b : ℕ) (u : Col → ℕ) (i : Col) : ℚ :=
+noncomputable def q11 (r b : ℕ) (u : Col → ℕ) (i : Col) : ℚ :=
   coeff (idx b u) (q ^ r * X i)
 
-lemma lower (r b : ℕ) (u v : Col → ℕ) (i : Col)
-    (h : inc v i = u) : marked r b u i = count r b v := by
+lemma q67 (r b : ℕ) (u v : Col → ℕ) (i : Col)
+    (h : inc v i = u) : q11 r b u i = q10 r b v := by
   subst u
-  simp [marked, count, idx_inc]
+  simp [q11, q10, q50]
 
-lemma pointing (r b : ℕ) (u : Col → ℕ) (i : Col) :
-    (b + (u i : ℚ) + 1) * count (r+1) b (inc u i) =
-      (r+1 : ℚ) * ((∑ j : Col, marked r b u j) - marked r b u i) := by
+lemma q25 (r b : ℕ) (u : Col → ℕ) (i : Col) :
+    (b + (u i : ℚ) + 1) * q10 (r+1) b (inc u i) =
+      (r+1 : ℚ) * ((∑ j : Col, q11 r b u j) - q11 r b u i) := by
   have hh := coeff_pderiv (i := i) (q^(r+1)) (idx b u)
-  rw [pderiv_pow, deriv_q] at hh
+  rw [pderiv_pow, q66] at hh
   simp only [Nat.add_sub_cancel, Nat.cast_add, Nat.cast_one] at hh
   have hcast : (r+1 : P) = C ((r : ℚ)+1) := by simp
   rw [hcast, mul_assoc, coeff_C_mul, mul_sub, Finset.mul_sum, coeff_sub, coeff_sum] at hh
-  simpa only [count, marked, idx_inc, idx_apply, Nat.cast_add, mul_comm] using hh.symm
+  simpa only [q10, q11, q50, q7, Nat.cast_add, mul_comm] using hh.symm
 
-lemma point_to (r b : ℕ) (u v : Col → ℕ) (i j k : Col) (a : ℕ)
+lemma q4 (r b : ℕ) (u v : Col → ℕ) (i j k : Col) (a : ℕ)
     (ha : u i = a) (hp : ∀ z, v z = inc u i ((Equiv.swap j k) z)) :
-    (b + (a : ℚ) + 1) * count (r+1) b v =
-      (r+1 : ℚ) * ((∑ z : Col, marked r b u z) - marked r b u i) := by
-  rw [← ha, ← perm_count r.succ b (inc u i) v j k hp]
-  exact pointing r b u i
+    (b + (a : ℚ) + 1) * q10 (r+1) b v =
+      (r+1 : ℚ) * ((∑ z : Col, q11 r b u z) - q11 r b u i) := by
+  rw [← ha, ← q26 r.succ b (inc u i) v j k hp]
+  exact q25 r b u i
 
-lemma lower_to (r b : ℕ) (u v : Col → ℕ) (i j k : Col)
+lemma q3 (r b : ℕ) (u v : Col → ℕ) (i j k : Col)
     (hp : ∀ z, u z = inc (fun a => v ((Equiv.swap j k) a)) i z) :
-    marked r b u i = count r b v := by
-  rw [lower r b u _ i (funext hp).symm]
-  exact (perm_count r b v _ j k (fun _ => rfl)).symm
+    q11 r b u i = q10 r b v := by
+  rw [q67 r b u _ i (funext hp).symm]
+  exact (q26 r b v _ j k (fun _ => rfl)).symm
 
-def profile (h l : ℕ) (i : Col) : ℕ :=
+def q1 (h l : ℕ) (i : Col) : ℕ :=
   if i.val < h then 2 else if i.val < 6-l then 1 else 0
 
 /-- The high, middle and low margins are b+2, b+1 and b, respectively. -/
-noncomputable def nearCount (b h l : ℕ) : ℚ :=
-  count (3*b + (6+h-l)/2) b (profile h l)
+noncomputable def q2 (b h l : ℕ) : ℚ :=
+  q10 (3*b + (6+h-l)/2) b (q1 h l)
 
-lemma sum_six (f : Col → ℚ) : ∑ i, f i = f 0 + f 1 + f 2 + f 3 + f 4 + f 5 := by
+lemma q9 (f : Col → ℚ) : ∑ i, f i = f 0 + f 1 + f 2 + f 3 + f 4 + f 5 := by
   simp [Fin.sum_univ_succ]
   <;> ring
 
 
 
-def rowAt : Fin 15 → Row := ![{0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {1, 2}, {1, 3}, {1, 4}, {1, 5}, {2, 3}, {2, 4}, {2, 5}, {3, 4}, {3, 5}, {4, 5}]
-def rowEmbedding : Fin 15 ↪ Row := ⟨rowAt, by decide⟩
+def q65 : Fin 15 → Row := ![{0, 1}, {0, 2}, {0, 3}, {0, 4}, {0, 5}, {1, 2}, {1, 3}, {1, 4}, {1, 5}, {2, 3}, {2, 4}, {2, 5}, {3, 4}, {3, 5}, {4, 5}]
+def q20 : Fin 15 ↪ Row := ⟨q65, by decide⟩
 
-lemma goodRows : (Finset.univ : Finset Col).powersetCard 2 = Finset.univ.map rowEmbedding := by decide
+lemma q61 : (Finset.univ : Finset Col).powersetCard 2 = Finset.univ.map q20 := by decide
 
-noncomputable def rowMon (x : Row) : P := ∏ j ∈ x, X j
+noncomputable def q27 (x : Row) : P := ∏ j ∈ x, X j
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 3000000 in
-lemma rowSum : (∑ x ∈ (Finset.univ : Finset Col).powersetCard 2, rowMon x) = q := by
-  rw [goodRows,Finset.sum_map]
-  norm_num [rowEmbedding,rowAt,rowMon,Fin.sum_univ_succ,q,Fin.ext_iff]
+lemma q55 : (∑ x ∈ (Finset.univ : Finset Col).powersetCard 2, q27 x) = q := by
+  rw [q61,Finset.sum_map]
+  norm_num [q20,q65,q27,Fin.sum_univ_succ,q,Fin.ext_iff]
   ring
 
-lemma monRow (r : Row) : rowMon r = monomial (idx 0 (fun j => if j∈r then 1 else 0)) 1 := by
+lemma q56 (r : Row) : q27 r = monomial (idx 0 (fun j => if j∈r then 1 else 0)) 1 := by
   classical
   have e : Finsupp.indicator r (fun _ _ => (1:ℕ)) = idx 0 (fun j => if j∈r then 1 else 0) := by
     ext j
-    by_cases h : j ∈ r <;> simp [Finsupp.indicator,idx_apply,h]
-  simpa only [rowMon,pow_one] using (prod_X_pow (fun _ : Col => 1) r).trans (congrArg (fun v => monomial v (1:ℚ)) e)
+    by_cases h : j ∈ r <;> simp [Finsupp.indicator,q7,h]
+  simpa only [q27,pow_one] using (prod_X_pow (fun _ : Col => 1) r).trans (congrArg (fun v => monomial v (1:ℚ)) e)
 
-lemma count_arrays (n : ℕ) : count (3*n) n (fun _ => 0) = OMA.S_oeis_a172572.a n := by
+lemma q21 (n : ℕ) : q10 (3*n) n (fun _ => 0) = OMA.S_oeis_a172572.a n := by
   classical
-  unfold count OMA.S_oeis_a172572.a
-  rw [←rowSum, Finset.sum_pow', coeff_sum, Finset.natCast_card_filter]
+  unfold q10 OMA.S_oeis_a172572.a
+  rw [←q55, Finset.sum_pow', coeff_sum, Finset.natCast_card_filter]
   apply Finset.sum_congr rfl
   intro f _
-  simp_rw [monRow]
+  simp_rw [q56]
   rw [←monomial_sum_one,coeff_monomial]
   have eqn : (∑ i,idx 0 (fun j => if j∈f i then 1 else 0))=idx n (fun _=>0) ↔
       ∀ j, (Finset.univ.filter fun i=> j∈f i).card=n := by
     constructor
     · intro e j
-      simpa only [Finset.sum_apply, Finsupp.finset_sum_apply,idx_apply,Finset.card_filter,Nat.zero_add,Nat.add_zero] using DFunLike.congr_fun e j
+      simpa only [Finset.sum_apply, Finsupp.finset_sum_apply,q7,Finset.card_filter,Nat.zero_add,Nat.add_zero] using DFunLike.congr_fun e j
     · intro h
       ext j
-      simpa only [Finset.sum_apply, Finsupp.finset_sum_apply,idx_apply,Finset.card_filter,Nat.zero_add,Nat.add_zero] using h j
+      simpa only [Finset.sum_apply, Finsupp.finset_sum_apply,q7,Finset.card_filter,Nat.zero_add,Nat.add_zero] using h j
   simp [eqn]
 
 
-lemma diagonal (n : ℕ) : (OMA.S_oeis_a172572.a n : ℚ) = nearCount n 0 6 := by
-  have hp : profile 0 6 = fun _ => 0 := by funext i; simp [profile]
-  simpa [nearCount, hp] using (count_arrays n).symm
+lemma q62 (n : ℕ) : (OMA.S_oeis_a172572.a n : ℚ) = q2 n 0 6 := by
+  have hp : q1 0 6 = fun _ => 0 := by funext i; simp [q1]
+  simpa [q2, hp] using (q21 n).symm
 
 
 
@@ -146,203 +146,203 @@ end BalaMargins
 
 namespace BalaMargins
 open MvPolynomial
-lemma step_1_1 (b : ℕ) :
-    (0 : ℚ) * (b+2) * nearCount b 1 1 + 1 * (b+1 : ℚ) * nearCount b 0 0 = (3*b+3 : ℚ) * ( 5 * nearCount b 0 2) := by
-  have u0 := point_to (3*b+2) b (profile 0 1) (profile 1 1) 0 0 0 1 rfl (by decide)
-  have u5 := point_to (3*b+2) b (profile 0 1) (profile 0 0) 5 5 5 0 rfl (by decide)
-  have d0 := lower_to (3*b+2) b (profile 0 1) (profile 0 2) 0 4 0 (by decide)
-  have d1 := lower_to (3*b+2) b (profile 0 1) (profile 0 2) 1 4 1 (by decide)
-  have d2 := lower_to (3*b+2) b (profile 0 1) (profile 0 2) 2 4 2 (by decide)
-  have d3 := lower_to (3*b+2) b (profile 0 1) (profile 0 2) 3 4 3 (by decide)
-  have d4 := lower_to (3*b+2) b (profile 0 1) (profile 0 2) 4 4 4 (by decide)
-  simp only [sum_six, d0, d1, d2, d3, d4, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u0 u5
-  unfold nearCount
+lemma q63 (b : ℕ) :
+    (0 : ℚ) * (b+2) * q2 b 1 1 + 1 * (b+1 : ℚ) * q2 b 0 0 = (3*b+3 : ℚ) * ( 5 * q2 b 0 2) := by
+  have u0 := q4 (3*b+2) b (q1 0 1) (q1 1 1) 0 0 0 1 rfl (by decide)
+  have u5 := q4 (3*b+2) b (q1 0 1) (q1 0 0) 5 5 5 0 rfl (by decide)
+  have d0 := q3 (3*b+2) b (q1 0 1) (q1 0 2) 0 4 0 (by decide)
+  have d1 := q3 (3*b+2) b (q1 0 1) (q1 0 2) 1 4 1 (by decide)
+  have d2 := q3 (3*b+2) b (q1 0 1) (q1 0 2) 2 4 2 (by decide)
+  have d3 := q3 (3*b+2) b (q1 0 1) (q1 0 2) 3 4 3 (by decide)
+  have d4 := q3 (3*b+2) b (q1 0 1) (q1 0 2) 4 4 4 (by decide)
+  simp only [q9, d0, d1, d2, d3, d4, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u0 u5
+  unfold q2
   linear_combination (0 : ℚ) * u0 + u5
 
 
-lemma step_1_3 (b : ℕ) :
-    (-2 : ℚ) * (b+2) * nearCount b 1 3 + 3 * (b+1 : ℚ) * nearCount b 0 2 = (3*b+2 : ℚ) * ( 5 * nearCount b 0 4) := by
-  have u0 := point_to (3*b+1) b (profile 0 3) (profile 1 3) 0 0 0 1 rfl (by decide)
-  have u3 := point_to (3*b+1) b (profile 0 3) (profile 0 2) 3 3 3 0 rfl (by decide)
-  have u4 := point_to (3*b+1) b (profile 0 3) (profile 0 2) 4 3 4 0 rfl (by decide)
-  have u5 := point_to (3*b+1) b (profile 0 3) (profile 0 2) 5 3 5 0 rfl (by decide)
-  have d0 := lower_to (3*b+1) b (profile 0 3) (profile 0 4) 0 2 0 (by decide)
-  have d1 := lower_to (3*b+1) b (profile 0 3) (profile 0 4) 1 2 1 (by decide)
-  have d2 := lower_to (3*b+1) b (profile 0 3) (profile 0 4) 2 2 2 (by decide)
-  simp only [sum_six, d0, d1, d2, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u0 u3 u4 u5
-  unfold nearCount
+lemma q36 (b : ℕ) :
+    (-2 : ℚ) * (b+2) * q2 b 1 3 + 3 * (b+1 : ℚ) * q2 b 0 2 = (3*b+2 : ℚ) * ( 5 * q2 b 0 4) := by
+  have u0 := q4 (3*b+1) b (q1 0 3) (q1 1 3) 0 0 0 1 rfl (by decide)
+  have u3 := q4 (3*b+1) b (q1 0 3) (q1 0 2) 3 3 3 0 rfl (by decide)
+  have u4 := q4 (3*b+1) b (q1 0 3) (q1 0 2) 4 3 4 0 rfl (by decide)
+  have u5 := q4 (3*b+1) b (q1 0 3) (q1 0 2) 5 3 5 0 rfl (by decide)
+  have d0 := q3 (3*b+1) b (q1 0 3) (q1 0 4) 0 2 0 (by decide)
+  have d1 := q3 (3*b+1) b (q1 0 3) (q1 0 4) 1 2 1 (by decide)
+  have d2 := q3 (3*b+1) b (q1 0 3) (q1 0 4) 2 2 2 (by decide)
+  simp only [q9, d0, d1, d2, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u0 u3 u4 u5
+  unfold q2
   linear_combination (-2 : ℚ) * u0 + u3 + u4 + u5
 
 
-lemma step_1_5 (b : ℕ) :
-    (-4 : ℚ) * (b+2) * nearCount b 1 5 + 5 * (b+1 : ℚ) * nearCount b 0 4 = (3*b+1 : ℚ) * ( 5 * nearCount b 0 6) := by
-  have u0 := point_to (3*b) b (profile 0 5) (profile 1 5) 0 0 0 1 rfl (by decide)
-  have u1 := point_to (3*b) b (profile 0 5) (profile 0 4) 1 1 1 0 rfl (by decide)
-  have u2 := point_to (3*b) b (profile 0 5) (profile 0 4) 2 1 2 0 rfl (by decide)
-  have u3 := point_to (3*b) b (profile 0 5) (profile 0 4) 3 1 3 0 rfl (by decide)
-  have u4 := point_to (3*b) b (profile 0 5) (profile 0 4) 4 1 4 0 rfl (by decide)
-  have u5 := point_to (3*b) b (profile 0 5) (profile 0 4) 5 1 5 0 rfl (by decide)
-  have d0 := lower_to (3*b) b (profile 0 5) (profile 0 6) 0 0 0 (by decide)
-  simp only [sum_six, d0, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u0 u1 u2 u3 u4 u5
-  unfold nearCount
+lemma q37 (b : ℕ) :
+    (-4 : ℚ) * (b+2) * q2 b 1 5 + 5 * (b+1 : ℚ) * q2 b 0 4 = (3*b+1 : ℚ) * ( 5 * q2 b 0 6) := by
+  have u0 := q4 (3*b) b (q1 0 5) (q1 1 5) 0 0 0 1 rfl (by decide)
+  have u1 := q4 (3*b) b (q1 0 5) (q1 0 4) 1 1 1 0 rfl (by decide)
+  have u2 := q4 (3*b) b (q1 0 5) (q1 0 4) 2 1 2 0 rfl (by decide)
+  have u3 := q4 (3*b) b (q1 0 5) (q1 0 4) 3 1 3 0 rfl (by decide)
+  have u4 := q4 (3*b) b (q1 0 5) (q1 0 4) 4 1 4 0 rfl (by decide)
+  have u5 := q4 (3*b) b (q1 0 5) (q1 0 4) 5 1 5 0 rfl (by decide)
+  have d0 := q3 (3*b) b (q1 0 5) (q1 0 6) 0 0 0 (by decide)
+  simp only [q9, d0, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u0 u1 u2 u3 u4 u5
+  unfold q2
   linear_combination (-4 : ℚ) * u0 + u1 + u2 + u3 + u4 + u5
 
 
-lemma step_2_0 (b : ℕ) :
-    (1 : ℚ) * (b+2) * nearCount b 2 0 = (3*b+4 : ℚ) * ( 1 * nearCount b 0 0 + 4 * nearCount b 1 1) := by
-  have u1 := point_to (3*b+3) b (profile 1 0) (profile 2 0) 1 1 1 1 rfl (by decide)
-  have d0 := lower_to (3*b+3) b (profile 1 0) (profile 0 0) 0 0 0 (by decide)
-  have d1 := lower_to (3*b+3) b (profile 1 0) (profile 1 1) 1 5 1 (by decide)
-  have d2 := lower_to (3*b+3) b (profile 1 0) (profile 1 1) 2 5 2 (by decide)
-  have d3 := lower_to (3*b+3) b (profile 1 0) (profile 1 1) 3 5 3 (by decide)
-  have d4 := lower_to (3*b+3) b (profile 1 0) (profile 1 1) 4 5 4 (by decide)
-  have d5 := lower_to (3*b+3) b (profile 1 0) (profile 1 1) 5 5 5 (by decide)
-  simp only [sum_six, d0, d1, d2, d3, d4, d5, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u1
-  unfold nearCount
+lemma q38 (b : ℕ) :
+    (1 : ℚ) * (b+2) * q2 b 2 0 = (3*b+4 : ℚ) * ( 1 * q2 b 0 0 + 4 * q2 b 1 1) := by
+  have u1 := q4 (3*b+3) b (q1 1 0) (q1 2 0) 1 1 1 1 rfl (by decide)
+  have d0 := q3 (3*b+3) b (q1 1 0) (q1 0 0) 0 0 0 (by decide)
+  have d1 := q3 (3*b+3) b (q1 1 0) (q1 1 1) 1 5 1 (by decide)
+  have d2 := q3 (3*b+3) b (q1 1 0) (q1 1 1) 2 5 2 (by decide)
+  have d3 := q3 (3*b+3) b (q1 1 0) (q1 1 1) 3 5 3 (by decide)
+  have d4 := q3 (3*b+3) b (q1 1 0) (q1 1 1) 4 5 4 (by decide)
+  have d5 := q3 (3*b+3) b (q1 1 0) (q1 1 1) 5 5 5 (by decide)
+  simp only [q9, d0, d1, d2, d3, d4, d5, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u1
+  unfold q2
   linear_combination (1 : ℚ) * u1
 
 
-lemma step_2_2 (b : ℕ) :
-    (-1 : ℚ) * (b+2) * nearCount b 2 2 + 2 * (b+1 : ℚ) * nearCount b 1 1 = (3*b+3 : ℚ) * ( 1 * nearCount b 0 2 + 4 * nearCount b 1 3) := by
-  have u1 := point_to (3*b+2) b (profile 1 2) (profile 2 2) 1 1 1 1 rfl (by decide)
-  have u4 := point_to (3*b+2) b (profile 1 2) (profile 1 1) 4 4 4 0 rfl (by decide)
-  have u5 := point_to (3*b+2) b (profile 1 2) (profile 1 1) 5 4 5 0 rfl (by decide)
-  have d0 := lower_to (3*b+2) b (profile 1 2) (profile 0 2) 0 0 0 (by decide)
-  have d1 := lower_to (3*b+2) b (profile 1 2) (profile 1 3) 1 3 1 (by decide)
-  have d2 := lower_to (3*b+2) b (profile 1 2) (profile 1 3) 2 3 2 (by decide)
-  have d3 := lower_to (3*b+2) b (profile 1 2) (profile 1 3) 3 3 3 (by decide)
-  simp only [sum_six, d0, d1, d2, d3, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u1 u4 u5
-  unfold nearCount
+lemma q39 (b : ℕ) :
+    (-1 : ℚ) * (b+2) * q2 b 2 2 + 2 * (b+1 : ℚ) * q2 b 1 1 = (3*b+3 : ℚ) * ( 1 * q2 b 0 2 + 4 * q2 b 1 3) := by
+  have u1 := q4 (3*b+2) b (q1 1 2) (q1 2 2) 1 1 1 1 rfl (by decide)
+  have u4 := q4 (3*b+2) b (q1 1 2) (q1 1 1) 4 4 4 0 rfl (by decide)
+  have u5 := q4 (3*b+2) b (q1 1 2) (q1 1 1) 5 4 5 0 rfl (by decide)
+  have d0 := q3 (3*b+2) b (q1 1 2) (q1 0 2) 0 0 0 (by decide)
+  have d1 := q3 (3*b+2) b (q1 1 2) (q1 1 3) 1 3 1 (by decide)
+  have d2 := q3 (3*b+2) b (q1 1 2) (q1 1 3) 2 3 2 (by decide)
+  have d3 := q3 (3*b+2) b (q1 1 2) (q1 1 3) 3 3 3 (by decide)
+  simp only [q9, d0, d1, d2, d3, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u1 u4 u5
+  unfold q2
   linear_combination (-1 : ℚ) * u1 + u4 + u5
 
 
-lemma step_2_4 (b : ℕ) :
-    (-3 : ℚ) * (b+2) * nearCount b 2 4 + 4 * (b+1 : ℚ) * nearCount b 1 3 = (3*b+2 : ℚ) * ( 1 * nearCount b 0 4 + 4 * nearCount b 1 5) := by
-  have u1 := point_to (3*b+1) b (profile 1 4) (profile 2 4) 1 1 1 1 rfl (by decide)
-  have u2 := point_to (3*b+1) b (profile 1 4) (profile 1 3) 2 2 2 0 rfl (by decide)
-  have u3 := point_to (3*b+1) b (profile 1 4) (profile 1 3) 3 2 3 0 rfl (by decide)
-  have u4 := point_to (3*b+1) b (profile 1 4) (profile 1 3) 4 2 4 0 rfl (by decide)
-  have u5 := point_to (3*b+1) b (profile 1 4) (profile 1 3) 5 2 5 0 rfl (by decide)
-  have d0 := lower_to (3*b+1) b (profile 1 4) (profile 0 4) 0 0 0 (by decide)
-  have d1 := lower_to (3*b+1) b (profile 1 4) (profile 1 5) 1 1 1 (by decide)
-  simp only [sum_six, d0, d1, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u1 u2 u3 u4 u5
-  unfold nearCount
+lemma q40 (b : ℕ) :
+    (-3 : ℚ) * (b+2) * q2 b 2 4 + 4 * (b+1 : ℚ) * q2 b 1 3 = (3*b+2 : ℚ) * ( 1 * q2 b 0 4 + 4 * q2 b 1 5) := by
+  have u1 := q4 (3*b+1) b (q1 1 4) (q1 2 4) 1 1 1 1 rfl (by decide)
+  have u2 := q4 (3*b+1) b (q1 1 4) (q1 1 3) 2 2 2 0 rfl (by decide)
+  have u3 := q4 (3*b+1) b (q1 1 4) (q1 1 3) 3 2 3 0 rfl (by decide)
+  have u4 := q4 (3*b+1) b (q1 1 4) (q1 1 3) 4 2 4 0 rfl (by decide)
+  have u5 := q4 (3*b+1) b (q1 1 4) (q1 1 3) 5 2 5 0 rfl (by decide)
+  have d0 := q3 (3*b+1) b (q1 1 4) (q1 0 4) 0 0 0 (by decide)
+  have d1 := q3 (3*b+1) b (q1 1 4) (q1 1 5) 1 1 1 (by decide)
+  simp only [q9, d0, d1, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u1 u2 u3 u4 u5
+  unfold q2
   linear_combination (-3 : ℚ) * u1 + u2 + u3 + u4 + u5
 
 
-lemma step_3_1 (b : ℕ) :
-    (0 : ℚ) * (b+2) * nearCount b 3 1 + 1 * (b+1 : ℚ) * nearCount b 2 0 = (3*b+4 : ℚ) * ( 2 * nearCount b 1 1 + 3 * nearCount b 2 2) := by
-  have u2 := point_to (3*b+3) b (profile 2 1) (profile 3 1) 2 2 2 1 rfl (by decide)
-  have u5 := point_to (3*b+3) b (profile 2 1) (profile 2 0) 5 5 5 0 rfl (by decide)
-  have d0 := lower_to (3*b+3) b (profile 2 1) (profile 1 1) 0 1 0 (by decide)
-  have d1 := lower_to (3*b+3) b (profile 2 1) (profile 1 1) 1 1 1 (by decide)
-  have d2 := lower_to (3*b+3) b (profile 2 1) (profile 2 2) 2 4 2 (by decide)
-  have d3 := lower_to (3*b+3) b (profile 2 1) (profile 2 2) 3 4 3 (by decide)
-  have d4 := lower_to (3*b+3) b (profile 2 1) (profile 2 2) 4 4 4 (by decide)
-  simp only [sum_six, d0, d1, d2, d3, d4, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u2 u5
-  unfold nearCount
+lemma q41 (b : ℕ) :
+    (0 : ℚ) * (b+2) * q2 b 3 1 + 1 * (b+1 : ℚ) * q2 b 2 0 = (3*b+4 : ℚ) * ( 2 * q2 b 1 1 + 3 * q2 b 2 2) := by
+  have u2 := q4 (3*b+3) b (q1 2 1) (q1 3 1) 2 2 2 1 rfl (by decide)
+  have u5 := q4 (3*b+3) b (q1 2 1) (q1 2 0) 5 5 5 0 rfl (by decide)
+  have d0 := q3 (3*b+3) b (q1 2 1) (q1 1 1) 0 1 0 (by decide)
+  have d1 := q3 (3*b+3) b (q1 2 1) (q1 1 1) 1 1 1 (by decide)
+  have d2 := q3 (3*b+3) b (q1 2 1) (q1 2 2) 2 4 2 (by decide)
+  have d3 := q3 (3*b+3) b (q1 2 1) (q1 2 2) 3 4 3 (by decide)
+  have d4 := q3 (3*b+3) b (q1 2 1) (q1 2 2) 4 4 4 (by decide)
+  simp only [q9, d0, d1, d2, d3, d4, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u2 u5
+  unfold q2
   linear_combination (0 : ℚ) * u2 + u5
 
 
-lemma step_3_3 (b : ℕ) :
-    (-2 : ℚ) * (b+2) * nearCount b 3 3 + 3 * (b+1 : ℚ) * nearCount b 2 2 = (3*b+3 : ℚ) * ( 2 * nearCount b 1 3 + 3 * nearCount b 2 4) := by
-  have u2 := point_to (3*b+2) b (profile 2 3) (profile 3 3) 2 2 2 1 rfl (by decide)
-  have u3 := point_to (3*b+2) b (profile 2 3) (profile 2 2) 3 3 3 0 rfl (by decide)
-  have u4 := point_to (3*b+2) b (profile 2 3) (profile 2 2) 4 3 4 0 rfl (by decide)
-  have u5 := point_to (3*b+2) b (profile 2 3) (profile 2 2) 5 3 5 0 rfl (by decide)
-  have d0 := lower_to (3*b+2) b (profile 2 3) (profile 1 3) 0 1 0 (by decide)
-  have d1 := lower_to (3*b+2) b (profile 2 3) (profile 1 3) 1 1 1 (by decide)
-  have d2 := lower_to (3*b+2) b (profile 2 3) (profile 2 4) 2 2 2 (by decide)
-  simp only [sum_six, d0, d1, d2, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u2 u3 u4 u5
-  unfold nearCount
+lemma q42 (b : ℕ) :
+    (-2 : ℚ) * (b+2) * q2 b 3 3 + 3 * (b+1 : ℚ) * q2 b 2 2 = (3*b+3 : ℚ) * ( 2 * q2 b 1 3 + 3 * q2 b 2 4) := by
+  have u2 := q4 (3*b+2) b (q1 2 3) (q1 3 3) 2 2 2 1 rfl (by decide)
+  have u3 := q4 (3*b+2) b (q1 2 3) (q1 2 2) 3 3 3 0 rfl (by decide)
+  have u4 := q4 (3*b+2) b (q1 2 3) (q1 2 2) 4 3 4 0 rfl (by decide)
+  have u5 := q4 (3*b+2) b (q1 2 3) (q1 2 2) 5 3 5 0 rfl (by decide)
+  have d0 := q3 (3*b+2) b (q1 2 3) (q1 1 3) 0 1 0 (by decide)
+  have d1 := q3 (3*b+2) b (q1 2 3) (q1 1 3) 1 1 1 (by decide)
+  have d2 := q3 (3*b+2) b (q1 2 3) (q1 2 4) 2 2 2 (by decide)
+  simp only [q9, d0, d1, d2, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u2 u3 u4 u5
+  unfold q2
   linear_combination (-2 : ℚ) * u2 + u3 + u4 + u5
 
 
-lemma step_4_0 (b : ℕ) :
-    (1 : ℚ) * (b+2) * nearCount b 4 0 = (3*b+5 : ℚ) * ( 3 * nearCount b 2 0 + 2 * nearCount b 3 1) := by
-  have u3 := point_to (3*b+4) b (profile 3 0) (profile 4 0) 3 3 3 1 rfl (by decide)
-  have d0 := lower_to (3*b+4) b (profile 3 0) (profile 2 0) 0 2 0 (by decide)
-  have d1 := lower_to (3*b+4) b (profile 3 0) (profile 2 0) 1 2 1 (by decide)
-  have d2 := lower_to (3*b+4) b (profile 3 0) (profile 2 0) 2 2 2 (by decide)
-  have d3 := lower_to (3*b+4) b (profile 3 0) (profile 3 1) 3 5 3 (by decide)
-  have d4 := lower_to (3*b+4) b (profile 3 0) (profile 3 1) 4 5 4 (by decide)
-  have d5 := lower_to (3*b+4) b (profile 3 0) (profile 3 1) 5 5 5 (by decide)
-  simp only [sum_six, d0, d1, d2, d3, d4, d5, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u3
-  unfold nearCount
+lemma q43 (b : ℕ) :
+    (1 : ℚ) * (b+2) * q2 b 4 0 = (3*b+5 : ℚ) * ( 3 * q2 b 2 0 + 2 * q2 b 3 1) := by
+  have u3 := q4 (3*b+4) b (q1 3 0) (q1 4 0) 3 3 3 1 rfl (by decide)
+  have d0 := q3 (3*b+4) b (q1 3 0) (q1 2 0) 0 2 0 (by decide)
+  have d1 := q3 (3*b+4) b (q1 3 0) (q1 2 0) 1 2 1 (by decide)
+  have d2 := q3 (3*b+4) b (q1 3 0) (q1 2 0) 2 2 2 (by decide)
+  have d3 := q3 (3*b+4) b (q1 3 0) (q1 3 1) 3 5 3 (by decide)
+  have d4 := q3 (3*b+4) b (q1 3 0) (q1 3 1) 4 5 4 (by decide)
+  have d5 := q3 (3*b+4) b (q1 3 0) (q1 3 1) 5 5 5 (by decide)
+  simp only [q9, d0, d1, d2, d3, d4, d5, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u3
+  unfold q2
   linear_combination (1 : ℚ) * u3
 
 
-lemma step_4_2 (b : ℕ) :
-    (-1 : ℚ) * (b+2) * nearCount b 4 2 + 2 * (b+1 : ℚ) * nearCount b 3 1 = (3*b+4 : ℚ) * ( 3 * nearCount b 2 2 + 2 * nearCount b 3 3) := by
-  have u3 := point_to (3*b+3) b (profile 3 2) (profile 4 2) 3 3 3 1 rfl (by decide)
-  have u4 := point_to (3*b+3) b (profile 3 2) (profile 3 1) 4 4 4 0 rfl (by decide)
-  have u5 := point_to (3*b+3) b (profile 3 2) (profile 3 1) 5 4 5 0 rfl (by decide)
-  have d0 := lower_to (3*b+3) b (profile 3 2) (profile 2 2) 0 2 0 (by decide)
-  have d1 := lower_to (3*b+3) b (profile 3 2) (profile 2 2) 1 2 1 (by decide)
-  have d2 := lower_to (3*b+3) b (profile 3 2) (profile 2 2) 2 2 2 (by decide)
-  have d3 := lower_to (3*b+3) b (profile 3 2) (profile 3 3) 3 3 3 (by decide)
-  simp only [sum_six, d0, d1, d2, d3, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u3 u4 u5
-  unfold nearCount
+lemma q44 (b : ℕ) :
+    (-1 : ℚ) * (b+2) * q2 b 4 2 + 2 * (b+1 : ℚ) * q2 b 3 1 = (3*b+4 : ℚ) * ( 3 * q2 b 2 2 + 2 * q2 b 3 3) := by
+  have u3 := q4 (3*b+3) b (q1 3 2) (q1 4 2) 3 3 3 1 rfl (by decide)
+  have u4 := q4 (3*b+3) b (q1 3 2) (q1 3 1) 4 4 4 0 rfl (by decide)
+  have u5 := q4 (3*b+3) b (q1 3 2) (q1 3 1) 5 4 5 0 rfl (by decide)
+  have d0 := q3 (3*b+3) b (q1 3 2) (q1 2 2) 0 2 0 (by decide)
+  have d1 := q3 (3*b+3) b (q1 3 2) (q1 2 2) 1 2 1 (by decide)
+  have d2 := q3 (3*b+3) b (q1 3 2) (q1 2 2) 2 2 2 (by decide)
+  have d3 := q3 (3*b+3) b (q1 3 2) (q1 3 3) 3 3 3 (by decide)
+  simp only [q9, d0, d1, d2, d3, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u3 u4 u5
+  unfold q2
   linear_combination (-1 : ℚ) * u3 + u4 + u5
 
 
-lemma step_5_1 (b : ℕ) :
-    (0 : ℚ) * (b+2) * nearCount b 5 1 + 1 * (b+1 : ℚ) * nearCount b 4 0 = (3*b+5 : ℚ) * ( 4 * nearCount b 3 1 + 1 * nearCount b 4 2) := by
-  have u4 := point_to (3*b+4) b (profile 4 1) (profile 5 1) 4 4 4 1 rfl (by decide)
-  have u5 := point_to (3*b+4) b (profile 4 1) (profile 4 0) 5 5 5 0 rfl (by decide)
-  have d0 := lower_to (3*b+4) b (profile 4 1) (profile 3 1) 0 3 0 (by decide)
-  have d1 := lower_to (3*b+4) b (profile 4 1) (profile 3 1) 1 3 1 (by decide)
-  have d2 := lower_to (3*b+4) b (profile 4 1) (profile 3 1) 2 3 2 (by decide)
-  have d3 := lower_to (3*b+4) b (profile 4 1) (profile 3 1) 3 3 3 (by decide)
-  have d4 := lower_to (3*b+4) b (profile 4 1) (profile 4 2) 4 4 4 (by decide)
-  simp only [sum_six, d0, d1, d2, d3, d4, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u4 u5
-  unfold nearCount
+lemma q45 (b : ℕ) :
+    (0 : ℚ) * (b+2) * q2 b 5 1 + 1 * (b+1 : ℚ) * q2 b 4 0 = (3*b+5 : ℚ) * ( 4 * q2 b 3 1 + 1 * q2 b 4 2) := by
+  have u4 := q4 (3*b+4) b (q1 4 1) (q1 5 1) 4 4 4 1 rfl (by decide)
+  have u5 := q4 (3*b+4) b (q1 4 1) (q1 4 0) 5 5 5 0 rfl (by decide)
+  have d0 := q3 (3*b+4) b (q1 4 1) (q1 3 1) 0 3 0 (by decide)
+  have d1 := q3 (3*b+4) b (q1 4 1) (q1 3 1) 1 3 1 (by decide)
+  have d2 := q3 (3*b+4) b (q1 4 1) (q1 3 1) 2 3 2 (by decide)
+  have d3 := q3 (3*b+4) b (q1 4 1) (q1 3 1) 3 3 3 (by decide)
+  have d4 := q3 (3*b+4) b (q1 4 1) (q1 4 2) 4 4 4 (by decide)
+  simp only [q9, d0, d1, d2, d3, d4, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u4 u5
+  unfold q2
   linear_combination (0 : ℚ) * u4 + u5
 
 
-lemma step_6_0 (b : ℕ) :
-    (1 : ℚ) * (b+2) * nearCount b 6 0 = (3*b+6 : ℚ) * ( 5 * nearCount b 4 0) := by
-  have u5 := point_to (3*b+5) b (profile 5 0) (profile 6 0) 5 5 5 1 rfl (by decide)
-  have d0 := lower_to (3*b+5) b (profile 5 0) (profile 4 0) 0 4 0 (by decide)
-  have d1 := lower_to (3*b+5) b (profile 5 0) (profile 4 0) 1 4 1 (by decide)
-  have d2 := lower_to (3*b+5) b (profile 5 0) (profile 4 0) 2 4 2 (by decide)
-  have d3 := lower_to (3*b+5) b (profile 5 0) (profile 4 0) 3 4 3 (by decide)
-  have d4 := lower_to (3*b+5) b (profile 5 0) (profile 4 0) 4 4 4 (by decide)
-  have d5 := lower_to (3*b+5) b (profile 5 0) (profile 5 1) 5 5 5 (by decide)
-  simp only [sum_six, d0, d1, d2, d3, d4, d5, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u5
-  unfold nearCount
+lemma q46 (b : ℕ) :
+    (1 : ℚ) * (b+2) * q2 b 6 0 = (3*b+6 : ℚ) * ( 5 * q2 b 4 0) := by
+  have u5 := q4 (3*b+5) b (q1 5 0) (q1 6 0) 5 5 5 1 rfl (by decide)
+  have d0 := q3 (3*b+5) b (q1 5 0) (q1 4 0) 0 4 0 (by decide)
+  have d1 := q3 (3*b+5) b (q1 5 0) (q1 4 0) 1 4 1 (by decide)
+  have d2 := q3 (3*b+5) b (q1 5 0) (q1 4 0) 2 4 2 (by decide)
+  have d3 := q3 (3*b+5) b (q1 5 0) (q1 4 0) 3 4 3 (by decide)
+  have d4 := q3 (3*b+5) b (q1 5 0) (q1 4 0) 4 4 4 (by decide)
+  have d5 := q3 (3*b+5) b (q1 5 0) (q1 5 1) 5 5 5 (by decide)
+  simp only [q9, d0, d1, d2, d3, d4, d5, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_zero, Nat.cast_one, add_zero] at u5
+  unfold q2
   linear_combination (1 : ℚ) * u5
 
 
-lemma shift_0 (b : ℕ) : nearCount (b+1) 0 0 = nearCount b 6 0 := by
-  unfold nearCount count
-  have he : idx (b+1) (profile 0 0) = idx b (profile 6 0) := by
+lemma q31 (b : ℕ) : q2 (b+1) 0 0 = q2 b 6 0 := by
+  unfold q2 q10
+  have he : idx (b+1) (q1 0 0) = idx b (q1 6 0) := by
     ext k
-    fin_cases k <;> norm_num [idx_apply, profile] <;> omega
+    fin_cases k <;> norm_num [q7, q1] <;> omega
   rw [he]
   congr 2 <;> omega
 
-lemma shift_2 (b : ℕ) : nearCount (b+1) 0 2 = nearCount b 4 0 := by
-  unfold nearCount count
-  have he : idx (b+1) (profile 0 2) = idx b (profile 4 0) := by
+lemma q32 (b : ℕ) : q2 (b+1) 0 2 = q2 b 4 0 := by
+  unfold q2 q10
+  have he : idx (b+1) (q1 0 2) = idx b (q1 4 0) := by
     ext k
-    fin_cases k <;> norm_num [idx_apply, profile] <;> omega
+    fin_cases k <;> norm_num [q7, q1] <;> omega
   rw [he]
   congr 2 <;> omega
 
-lemma shift_4 (b : ℕ) : nearCount (b+1) 0 4 = nearCount b 2 0 := by
-  unfold nearCount count
-  have he : idx (b+1) (profile 0 4) = idx b (profile 2 0) := by
+lemma q33 (b : ℕ) : q2 (b+1) 0 4 = q2 b 2 0 := by
+  unfold q2 q10
+  have he : idx (b+1) (q1 0 4) = idx b (q1 2 0) := by
     ext k
-    fin_cases k <;> norm_num [idx_apply, profile] <;> omega
+    fin_cases k <;> norm_num [q7, q1] <;> omega
   rw [he]
   congr 2 <;> omega
 
-lemma shift_6 (b : ℕ) : nearCount (b+1) 0 6 = nearCount b 0 0 := by
-  unfold nearCount count
-  have he : idx (b+1) (profile 0 6) = idx b (profile 0 0) := by
+lemma q34 (b : ℕ) : q2 (b+1) 0 6 = q2 b 0 0 := by
+  unfold q2 q10
+  have he : idx (b+1) (q1 0 6) = idx b (q1 0 0) := by
     ext k
-    fin_cases k <;> norm_num [idx_apply, profile] <;> omega
+    fin_cases k <;> norm_num [q7, q1] <;> omega
   rw [he]
   congr 2 <;> omega
 
@@ -353,7 +353,7 @@ namespace BalaMargins
 open OMA.S_oeis_a172572
 set_option maxHeartbeats 10000000 in
 set_option maxRecDepth 32768 in
-theorem recurrence : ∀ n : ℕ, 1 ≤ n →
+theorem q53 : ∀ n : ℕ, 1 ≤ n →
       ((n : ℤ) + 2) * (n + 3) ^ 5 * (2 * n + 5) * (62 * n ^ 2 + 217 * n + 191) * a (n + 3) -
         9 * ((n : ℤ) + 2) * (3 * n + 7) * (3 * n + 8) *
           (5084 * n ^ 6 + 68634 * n ^ 5 + 383756 * n ^ 4 + 1137319 * n ^ 3 + 1884032 * n ^ 2 +
@@ -366,43 +366,43 @@ theorem recurrence : ∀ n : ℕ, 1 ≤ n →
   intro n _
   apply (Int.cast_injective (α := ℚ))
   push_cast
-  simp only [diagonal]
-  have e011 := step_1_1 (n+0)
-  have e013 := step_1_3 (n+0)
-  have e015 := step_1_5 (n+0)
-  have e020 := step_2_0 (n+0)
-  have e022 := step_2_2 (n+0)
-  have e024 := step_2_4 (n+0)
-  have e031 := step_3_1 (n+0)
-  have e033 := step_3_3 (n+0)
-  have e040 := step_4_0 (n+0)
-  have e042 := step_4_2 (n+0)
-  have e051 := step_5_1 (n+0)
-  have e060 := step_6_0 (n+0)
-  have e113 := step_1_3 (n+1)
-  have e115 := step_1_5 (n+1)
-  have e120 := step_2_0 (n+1)
-  have e122 := step_2_2 (n+1)
-  have e124 := step_2_4 (n+1)
-  have e131 := step_3_1 (n+1)
-  have e133 := step_3_3 (n+1)
-  have e140 := step_4_0 (n+1)
-  have e142 := step_4_2 (n+1)
-  have e151 := step_5_1 (n+1)
-  have e160 := step_6_0 (n+1)
+  simp only [q62]
+  have e011 := q63 (n+0)
+  have e013 := q36 (n+0)
+  have e015 := q37 (n+0)
+  have e020 := q38 (n+0)
+  have e022 := q39 (n+0)
+  have e024 := q40 (n+0)
+  have e031 := q41 (n+0)
+  have e033 := q42 (n+0)
+  have e040 := q43 (n+0)
+  have e042 := q44 (n+0)
+  have e051 := q45 (n+0)
+  have e060 := q46 (n+0)
+  have e113 := q36 (n+1)
+  have e115 := q37 (n+1)
+  have e120 := q38 (n+1)
+  have e122 := q39 (n+1)
+  have e124 := q40 (n+1)
+  have e131 := q41 (n+1)
+  have e133 := q42 (n+1)
+  have e140 := q43 (n+1)
+  have e142 := q44 (n+1)
+  have e151 := q45 (n+1)
+  have e160 := q46 (n+1)
   simp only [Nat.add_zero,Nat.cast_add,Nat.cast_zero,Nat.cast_one,Nat.cast_ofNat,add_zero] at *
-  try simp only [show n+3 = (n+2)+1 by omega, shift_6 (n+2)] at *
-  try simp only [show n+3 = (n+2)+1 by omega, shift_4 (n+2)] at *
-  try simp only [show n+3 = (n+2)+1 by omega, shift_2 (n+2)] at *
-  try simp only [show n+3 = (n+2)+1 by omega, shift_0 (n+2)] at *
-  try simp only [show n+2 = (n+1)+1 by omega, shift_6 (n+1)] at *
-  try simp only [show n+2 = (n+1)+1 by omega, shift_4 (n+1)] at *
-  try simp only [show n+2 = (n+1)+1 by omega, shift_2 (n+1)] at *
-  try simp only [show n+2 = (n+1)+1 by omega, shift_0 (n+1)] at *
-  try simp only [shift_6 n] at *
-  try simp only [shift_4 n] at *
-  try simp only [shift_2 n] at *
-  try simp only [shift_0 n] at *
+  try simp only [show n+3 = (n+2)+1 by omega, q34 (n+2)] at *
+  try simp only [show n+3 = (n+2)+1 by omega, q33 (n+2)] at *
+  try simp only [show n+3 = (n+2)+1 by omega, q32 (n+2)] at *
+  try simp only [show n+3 = (n+2)+1 by omega, q31 (n+2)] at *
+  try simp only [show n+2 = (n+1)+1 by omega, q34 (n+1)] at *
+  try simp only [show n+2 = (n+1)+1 by omega, q33 (n+1)] at *
+  try simp only [show n+2 = (n+1)+1 by omega, q32 (n+1)] at *
+  try simp only [show n+2 = (n+1)+1 by omega, q31 (n+1)] at *
+  try simp only [q34 n] at *
+  try simp only [q33 n] at *
+  try simp only [q32 n] at *
+  try simp only [q31 n] at *
   apply (mul_left_cancel₀ (show (1 : ℚ) ≠ 0 by positivity))
   rw [mul_zero]
   linear_combination (-81*(3*(n:ℚ) + 4)*(3*(n:ℚ) + 5)*(3*(n:ℚ) + 7)*(3*(n:ℚ) + 8)*(19*(n:ℚ)^2 + 49*(n:ℚ) + 32)*(62*(n:ℚ)^2 + 341*(n:ℚ) + 470)) * e011 +
@@ -439,42 +439,42 @@ end BalaMargins
 namespace BalaMargins
 open MvPolynomial Finset
 noncomputable section
-def alphabet : Finset Row := (univ : Finset Col).powersetCard 2
-def patterns (n : ℕ) : Finset (Row → ℕ) :=
-  (piAntidiag alphabet (3*n)).filter fun v => ∀ c : Col, ∑ e ∈ alphabet.filter (c ∈ ·), v e = n
+def q6 : Finset Row := (univ : Finset Col).powersetCard 2
+def q8 (n : ℕ) : Finset (Row → ℕ) :=
+  (piAntidiag q6 (3*n)).filter fun v => ∀ c : Col, ∑ e ∈ q6.filter (c ∈ ·), v e = n
 
-theorem option_mem (v : Row → ℕ) (n : ℕ) : v ∈ patterns n ↔
-    (∑ r ∈ alphabet,v r)=3*n ∧ (∀ e, v e≠0 → e∈alphabet) ∧
-    ∀ c : Col, (∑ e ∈ alphabet.filter (c ∈ ·),v e)=n := by
-  simp [patterns,and_assoc]
+theorem q12 (v : Row → ℕ) (n : ℕ) : v ∈ q8 n ↔
+    (∑ r ∈ q6,v r)=3*n ∧ (∀ e, v e≠0 → e∈q6) ∧
+    ∀ c : Col, (∑ e ∈ q6.filter (c ∈ ·),v e)=n := by
+  simp [q8,and_assoc]
 
-theorem arrays_multinomial (n : ℕ) :
-    OMA.S_oeis_a172572.a n = ∑ v ∈ patterns n, Nat.multinomial alphabet v := by
+theorem q13 (n : ℕ) :
+    OMA.S_oeis_a172572.a n = ∑ v ∈ q8 n, Nat.multinomial q6 v := by
   classical
   apply Nat.cast_injective (R:=ℚ)
-  rw [←count_arrays, count, ←rowSum, Finset.sum_pow_eq_sum_piAntidiag,coeff_sum]
+  rw [←q21, q10, ←q55, Finset.sum_pow_eq_sum_piAntidiag,coeff_sum]
   push_cast
-  unfold patterns
+  unfold q8
   rw [sum_filter]
   apply sum_congr rfl
   intro v _
-  simp_rw [monRow,monomial_pow,one_pow]
+  simp_rw [q56,monomial_pow,one_pow]
   rw [←monomial_sum_one]
-  have cn : ((Nat.multinomial alphabet v : ℕ) : P) = C (Nat.multinomial alphabet v : ℚ) := by simp
-  change coeff _ (((Nat.multinomial alphabet v : ℕ) : P)*_)=_
+  have cn : ((Nat.multinomial q6 v : ℕ) : P) = C (Nat.multinomial q6 v : ℚ) := by simp
+  change coeff _ (((Nat.multinomial q6 v : ℕ) : P)*_)=_
   rw [cn,coeff_C_mul, coeff_monomial]
-  have eqn : (∑ e ∈ alphabet, v e • idx 0 (fun j=>if j∈e then 1 else 0))=idx n (fun _=>0) ↔
-      ∀ c : Col,(∑ e ∈ alphabet.filter (c ∈ ·),v e)=n := by
+  have eqn : (∑ e ∈ q6, v e • idx 0 (fun j=>if j∈e then 1 else 0))=idx n (fun _=>0) ↔
+      ∀ c : Col,(∑ e ∈ q6.filter (c ∈ ·),v e)=n := by
     constructor
     · intro eqn c
       have hh := DFunLike.congr_fun eqn c
-      simpa only [Finsupp.finset_sum_apply,Finsupp.smul_apply,smul_eq_mul,idx_apply,zero_add,add_zero,
+      simpa only [Finsupp.finset_sum_apply,Finsupp.smul_apply,smul_eq_mul,q7,zero_add,add_zero,
         mul_ite,mul_one,mul_zero,sum_filter] using hh
     · intro eqn
       ext c
-      simpa only [Finsupp.finset_sum_apply,Finsupp.smul_apply,smul_eq_mul,idx_apply,zero_add,add_zero,
+      simpa only [Finsupp.finset_sum_apply,Finsupp.smul_apply,smul_eq_mul,q7,zero_add,add_zero,
         mul_ite,mul_one,mul_zero,sum_filter] using eqn c
-  change _*(if (∑ e ∈ alphabet, v e • idx 0 (fun j=>if j∈e then 1 else 0))=_ then _ else _) = _
+  change _*(if (∑ e ∈ q6, v e • idx 0 (fun j=>if j∈e then 1 else 0))=_ then _ else _) = _
   rw [if_congr eqn rfl rfl]
   split <;> simp
 end
@@ -484,65 +484,65 @@ namespace BalaMargins
 open Finset
 noncomputable section
 
-theorem scale_mem_iff (p m : ℕ) (hp : 0<p) (v : Row → ℕ) :
-    (fun e => p*v e) ∈ patterns (p*m) ↔ v∈patterns m := by
-  rw [option_mem,option_mem]
+theorem q19 (p m : ℕ) (hp : 0<p) (v : Row → ℕ) :
+    (fun e => p*v e) ∈ q8 (p*m) ↔ v∈q8 m := by
+  rw [q12,q12]
   have nz (e : Row) : p*v e ≠ 0 ↔ v e ≠ 0 := by
     simp [hp.ne']
   simp only [← mul_sum, show 3*(p*m)=p*(3*m) by ring, Nat.mul_left_cancel_iff hp, nz]
 
-theorem full_of_terms
-    (off : ∀ (p r : ℕ) (v : Row → ℕ), p.Prime → p^r ∣ ∑ e ∈ alphabet,v e →
-      (∀ c : Col,p^r ∣ ∑ e ∈ alphabet.filter (c ∈ ·),v e) →
-      (∃ e∈alphabet, ¬p∣v e) → p^(2*r) ∣ Nat.multinomial alphabet v)
-    (scale : ∀ (p r : ℕ) (v : Row → ℕ), p.Prime → p^r ∣ ∑ e ∈ alphabet,v e →
-      (∀ c : Col,p^r ∣ ∑ e ∈ alphabet.filter (c ∈ ·),v e) →
-      Nat.multinomial alphabet (fun e => p*v e) ≡ Nat.multinomial alphabet v [MOD p^(2*(r+1))]) :
+theorem q35
+    (off : ∀ (p r : ℕ) (v : Row → ℕ), p.Prime → p^r ∣ ∑ e ∈ q6,v e →
+      (∀ c : Col,p^r ∣ ∑ e ∈ q6.filter (c ∈ ·),v e) →
+      (∃ e∈q6, ¬p∣v e) → p^(2*r) ∣ Nat.multinomial q6 v)
+    (scale : ∀ (p r : ℕ) (v : Row → ℕ), p.Prime → p^r ∣ ∑ e ∈ q6,v e →
+      (∀ c : Col,p^r ∣ ∑ e ∈ q6.filter (c ∈ ·),v e) →
+      Nat.multinomial q6 (fun e => p*v e) ≡ Nat.multinomial q6 v [MOD p^(2*(r+1))]) :
     type_of% @OMA.S_oeis_a172572.main := by
   classical
   have tower (p n r : ℕ) (pr : p.Prime) : OMA.S_oeis_a172572.a (n*p^(r+1)) ≡
       OMA.S_oeis_a172572.a (n*p^r) [MOD p^(2*(r+1))] := by
     let m := n*p^r
     let f (v : Row→ℕ) (e : Row) := p*v e
-    let I := (patterns m).image f
+    let I := (q8 m).image f
     have unit : p^r∣m := dvd_mul_left _ _
     have succ : n*p^(r+1)=p*m := by rw [pow_succ]; dsimp [m]; ring
     have big : p^(r+1)∣p*m := succ ▸ dvd_mul_left _ _
-    have incl : I⊆patterns (p*m) := by
+    have incl : I⊆q8 (p*m) := by
       intro w hw
       obtain ⟨v,hv,rfl⟩ := mem_image.mp hw
-      exact (scale_mem_iff p m pr.pos v).mpr hv
-    have rest : ∀ w∈patterns (p*m)\I, ∃ e∈alphabet, ¬ p∣w e := by
+      exact (q19 p m pr.pos v).mpr hv
+    have rest : ∀ w∈q8 (p*m)\I, ∃ e∈q6, ¬ p∣w e := by
       intro w hw
       obtain ⟨yes,no⟩:=mem_sdiff.mp hw
       by_contra! h
       have all (e : Row) : p∣w e := by
-        by_cases he:e∈alphabet
+        by_cases he:e∈q6
         · exact h e he
         · have z : w e=0 := by
             by_contra nz
-            exact he (((option_mem w _).1 yes).2.1 e nz)
+            exact he (((q12 w _).1 yes).2.1 e nz)
           simp [z]
       let v (e : Row) := w e /p
       have id : f v=w := funext (fun e => Nat.mul_div_cancel' (all e))
       apply no
-      exact mem_image.mpr ⟨v,(scale_mem_iff p m pr.pos v).mp (show f v ∈ patterns (p*m) by rw [id]; exact yes),id⟩
-    rw [succ, arrays_multinomial, arrays_multinomial, ←sum_sdiff incl]
-    change _ + _ ≡ ∑ v∈patterns m, _ [MOD _]
-    have vanish : (∑ w∈patterns (p*m)\I,Nat.multinomial alphabet w) ≡ 0 [MOD p^(2*(r+1))] := by
+      exact mem_image.mpr ⟨v,(q19 p m pr.pos v).mp (show f v ∈ q8 (p*m) by rw [id]; exact yes),id⟩
+    rw [succ, q13, q13, ←sum_sdiff incl]
+    change _ + _ ≡ ∑ v∈q8 m, _ [MOD _]
+    have vanish : (∑ w∈q8 (p*m)\I,Nat.multinomial q6 w) ≡ 0 [MOD p^(2*(r+1))] := by
       apply Nat.ModEq.sum_zero
       intro w hw
-      obtain ⟨sm,_,cm⟩ := (option_mem w _).mp (mem_sdiff.mp hw).1
+      obtain ⟨sm,_,cm⟩ := (q12 w _).mp (mem_sdiff.mp hw).1
       apply Nat.modEq_zero_iff_dvd.mpr (off p (r+1) w pr (sm ▸ big.mul_left 3) (fun c=>cm c ▸ big) (rest w hw))
-    have matched : (∑ w∈I,Nat.multinomial alphabet w) ≡ ∑ v∈patterns m,Nat.multinomial alphabet v [MOD p^(2*(r+1))] := by
+    have matched : (∑ w∈I,Nat.multinomial q6 w) ≡ ∑ v∈q8 m,Nat.multinomial q6 v [MOD p^(2*(r+1))] := by
       dsimp [I]
       rw [sum_image (fun a _ b _ heq => funext (fun e=> Nat.eq_of_mul_eq_mul_left pr.pos (congrFun heq e)))]
       apply Nat.ModEq.sum
       intro v hv
-      obtain ⟨sm,_,cm⟩ := (option_mem v _).mp hv
+      obtain ⟨sm,_,cm⟩ := (q12 v _).mp hv
       exact scale p r v pr (sm ▸ unit.mul_left 3) (fun c=>cm c ▸ unit)
     simpa only [zero_add] using vanish.add matched
-  refine ⟨recurrence,?_,?_⟩
+  refine ⟨q53,?_,?_⟩
   · intro p pr
     have h := Int.natCast_modEq_iff.mpr (tower p 1 0 pr)
     simpa [one] using h
@@ -555,30 +555,30 @@ end BalaMargins
 /-! Splitting the factorial into multiples of p and its complementary factors. -/
 namespace BalaUnits
 
-def unitFact (p N : ℕ) : ℕ :=
+def q5 (p N : ℕ) : ℕ :=
   ∏ i ∈ Finset.range N, if p ∣ i+1 then 1 else i+1
 
-theorem factorial_split {p : ℕ} (N : ℕ) :
-    N.factorial = unitFact p N * p^(N/p) * (N/p).factorial := by
+theorem q28 {p : ℕ} (N : ℕ) :
+    N.factorial = q5 p N * p^(N/p) * (N/p).factorial := by
   induction N with
-  | zero => simp [unitFact]
+  | zero => simp [q5]
   | succ n ih =>
-    have step : unitFact p (n+1)=unitFact p n * (if p ∣ n+1 then 1 else n+1) := Finset.prod_range_succ ..
+    have step : q5 p (n+1)=q5 p n * (if p ∣ n+1 then 1 else n+1) := Finset.prod_range_succ ..
     rw [Nat.factorial_succ,ih,step]
     by_cases h : p ∣ n+1
     · have scale : p*(n/p+1)=n+1 := by rw [←Nat.succ_div_of_dvd h,Nat.mul_div_cancel' h]
       rw [if_pos h,Nat.succ_div_of_dvd h,Nat.factorial_succ,pow_succ]
       calc
-        (n+1)*(unitFact p n*p^(n/p)*(n/p).factorial)
-          = (p*(n/p+1))*(unitFact p n*p^(n/p)*(n/p).factorial) := by rw [scale]
+        (n+1)*(q5 p n*p^(n/p)*(n/p).factorial)
+          = (p*(n/p+1))*(q5 p n*p^(n/p)*(n/p).factorial) := by rw [scale]
         _ = _ := by ring
     · rw [if_neg h,Nat.succ_div_of_not_dvd h];ring
 
-theorem scale_eq {α : Type*} (B : Finset α) (v : α → ℕ) {p : ℕ} (hp : p.Prime) :
-    Nat.multinomial B (fun e => p*v e) * (∏ e ∈ B, unitFact p (p*v e)) =
-      Nat.multinomial B v * unitFact p (p*(∑ e ∈ B, v e)) := by
-  have split (k : ℕ) : (p*k).factorial = unitFact p (p*k) * p^k * k.factorial := by
-    simpa only [Nat.mul_div_cancel_left _ hp.pos] using factorial_split (p:=p) (p*k)
+theorem q64 {α : Type*} (B : Finset α) (v : α → ℕ) {p : ℕ} (hp : p.Prime) :
+    Nat.multinomial B (fun e => p*v e) * (∏ e ∈ B, q5 p (p*v e)) =
+      Nat.multinomial B v * q5 p (p*(∑ e ∈ B, v e)) := by
+  have split (k : ℕ) : (p*k).factorial = q5 p (p*k) * p^k * k.factorial := by
+    simpa only [Nat.mul_div_cancel_left _ hp.pos] using q28 (p:=p) (p*k)
   have A := Nat.multinomial_spec B (fun e => p*v e)
   simp only [←Finset.mul_sum,split,Finset.prod_mul_distrib,Finset.prod_pow_eq_pow_sum] at A
   let D := (∏ i ∈ B, (v i).factorial)
@@ -587,8 +587,8 @@ theorem scale_eq {α : Type*} (B : Finset α) (v : α → ℕ) {p : ℕ} (hp : p
   apply Nat.mul_right_cancel (m:=p^T * D)
   · exact Nat.mul_pos (pow_pos hp.pos _) (Finset.prod_pos fun _ _ => Nat.factorial_pos _)
   calc
-    _ = (∏ e ∈ B, unitFact p (p*v e)) * p^T * D * Nat.multinomial B (fun e => p*v e) := by ac_rfl
-    _ = unitFact p (p*T)*p^T*T.factorial := A
+    _ = (∏ e ∈ B, q5 p (p*v e)) * p^T * D * Nat.multinomial B (fun e => p*v e) := by ac_rfl
+    _ = q5 p (p*T)*p^T*T.factorial := A
     _ = _ := by rw [←small];ac_rfl
 
 end BalaUnits
@@ -597,20 +597,20 @@ namespace BinaryTower
 
 variable {κ : Type*} [DecidableEq κ]
 
-private theorem sum_residue_dvd {α : Type*} (B : Finset α) (v : α → ℕ) (q : ℕ)
+private theorem q15 {α : Type*} (B : Finset α) (v : α → ℕ) (q : ℕ)
     (h : q ∣ ∑ e ∈ B, v e) : q ∣ ∑ e ∈ B, v e % q := by
   apply Nat.dvd_of_mod_eq_zero
   rw [← Finset.sum_nat_mod]
   exact Nat.mod_eq_zero_of_dvd h
 
-theorem double_residue (B : Finset (Finset κ)) (v : Finset κ → ℕ) {q : ℕ}
+theorem q17 (B : Finset (Finset κ)) (v : Finset κ → ℕ) {q : ℕ}
     (hq : 0 < q) (ht : q ∣ ∑ e ∈ B, v e)
     (hm : ∀ c : κ, q ∣ ∑ e ∈ B.filter (c ∈ ·), v e)
     (bad : ∃ e ∈ B, ¬q ∣ v e) : 2 * q ≤ ∑ e ∈ B, v e % q := by
   classical
   obtain ⟨e, he, hbad⟩ := bad
   have hepos : 0 < v e % q := Nat.pos_of_ne_zero (fun h => hbad (Nat.dvd_of_mod_eq_zero h))
-  obtain ⟨k, hk⟩ := sum_residue_dvd B v q ht
+  obtain ⟨k, hk⟩ := q15 B v q ht
   have hle := Finset.single_le_sum (f := fun i => v i % q) (fun i _ => Nat.zero_le _) he
   suffices hk2 : 2 ≤ k by simpa [hk, Nat.mul_comm q] using Nat.mul_le_mul_right q hk2
   by_contra! hsmall
@@ -638,7 +638,7 @@ theorem double_residue (B : Finset (Finset κ)) (v : Finset κ → ℕ) {q : ℕ
     have hbL := Finset.single_le_sum (f := fun i => v i % q) (fun i _ => Nat.zero_le _)
       (Finset.mem_filter.mpr ⟨hb, hc'⟩ : b ∈ B.filter (c ∉ ·))
     have sumBoth := Finset.sum_filter_add_sum_filter_not B (fun i => c ∈ i) (fun i => v i % q)
-    obtain ⟨u, hu⟩ := sum_residue_dvd _ v q (hm c)
+    obtain ⟨u, hu⟩ := q15 _ v q (hm c)
     have hu0 : u ≠ 0 := by intro h; simp only [h, Nat.mul_zero] at hu; omega
     have := Nat.le_mul_of_pos_right q (Nat.pos_of_ne_zero hu0)
     omega
@@ -660,7 +660,7 @@ open Finset
 
 variable {α κ : Type*}
 
-theorem levels (B : Finset α) (v : α → ℕ) {p z : ℕ} (hp : p.Prime)
+theorem q57 (B : Finset α) (v : α → ℕ) {p z : ℕ} (hp : p.Prime)
     (hz : Nat.log p (∑ e ∈ B, v e) < z) :
     (Nat.multinomial B v).factorization p =
       ∑ j ∈ Ico 1 z, (∑ e ∈ B, v e % p^j) / p^j := by
@@ -689,14 +689,14 @@ theorem levels (B : Finset α) (v : α → ℕ) {p z : ℕ} (hp : p.Prime)
   rw [htotal, Finset.sum_add_distrib] at hs'
   omega
 
-theorem margin_valuation [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
+theorem q14 [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
     {p s R : ℕ} (hp : p.Prime) (hT : p^R ∣ ∑ e ∈ B, v e)
     (hc : ∀ c : κ, p^R ∣ ∑ e ∈ B.filter (c ∈ ·), v e)
     (hex : ∀ j, s < j → j ≤ R → ∃ e ∈ B, ¬p^j ∣ v e) :
     2 * (R - s) ≤ (Nat.multinomial B v).factorization p := by
   classical
   let z := Nat.log p (∑ e ∈ B, v e) + R + 1
-  rw [levels B v hp (show Nat.log p (∑ e ∈ B, v e) < z by dsimp [z]; omega)]
+  rw [q57 B v hp (show Nat.log p (∑ e ∈ B, v e) < z by dsimp [z]; omega)]
   calc
     2 * (R - s) = ∑ _j ∈ Ioc s R, 2 := by simp [Nat.mul_comm]
     _ ≤ ∑ j ∈ Ioc s R, (∑ e ∈ B, v e % p^j) / p^j := by
@@ -705,7 +705,7 @@ theorem margin_valuation [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset �
       obtain ⟨h1, h2⟩ := Finset.mem_Ioc.mp hj
       apply (Nat.le_div_iff_mul_le (pow_pos hp.pos j)).2
       have hd : p^j ∣ p^R := pow_dvd_pow p h2
-      exact double_residue B v (pow_pos hp.pos j) (hd.trans hT) (fun c => hd.trans (hc c))
+      exact q17 B v (pow_pos hp.pos j) (hd.trans hT) (fun c => hd.trans (hc c))
         (hex j h1 h2)
     _ ≤ _ := by
       apply Finset.sum_le_sum_of_subset
@@ -721,14 +721,14 @@ namespace BinaryTower
 
 open Finset BalaUnits
 
-private def units (p P : ℕ) := (Icc 1 P).filter fun t => ¬ p ∣ t
+private def q16 (p P : ℕ) := (Icc 1 P).filter fun t => ¬ p ∣ t
 
-private theorem halves {p P : ℕ} (hd : p ∣ P) (hm : ∀ t, 2*t=P → p ∣ t)
+private theorem q58 {p P : ℕ} (hd : p ∣ P) (hm : ∀ t, 2*t=P → p ∣ t)
     (f : ℕ → ℕ) :
-    (∏ t ∈ units p P, f t) =
-      ∏ t ∈ (units p P).filter (fun t => 2*t < P), (f t * f (P-t)) := by
+    (∏ t ∈ q16 p P, f t) =
+      ∏ t ∈ (q16 p P).filter (fun t => 2*t < P), (f t * f (P-t)) := by
   classical
-  let b := units p P
+  let b := q16 p P
   have refl (t : ℕ) (ht : t ∈ b) : P-t ∈ b ∧ t < P ∧ 2*t ≠ P := by
     obtain ⟨ht', hu⟩ := Finset.mem_filter.mp ht
     obtain ⟨h1, h2⟩ := Finset.mem_Icc.mp ht'
@@ -748,9 +748,9 @@ private theorem halves {p P : ℕ} (hd : p ∣ P) (hm : ∀ t, 2*t=P → p ∣ t
   change (∏ t ∈ b, f t) = _
   rw [← Finset.prod_filter_mul_prod_filter_not b (fun t => 2*t<P) f, hh, Finset.prod_mul_distrib]
 
-private theorem chunk (p P h : ℕ) (hd : p ∣ P) (hm : ∀ t, 2*t=P → p ∣ t) :
-    (∏ t ∈ units p P, (h*P+t)) ≡ ∏ t ∈ units p P, t [MOD P^2] := by
-  rw [halves hd hm, halves hd hm (fun t => t)]
+private theorem q68 (p P h : ℕ) (hd : p ∣ P) (hm : ∀ t, 2*t=P → p ∣ t) :
+    (∏ t ∈ q16 p P, (h*P+t)) ≡ ∏ t ∈ q16 p P, t [MOD P^2] := by
+  rw [q58 hd hm, q58 hd hm (fun t => t)]
   apply Nat.ModEq.prod
   intro t ht
   have ht' := (Finset.mem_Icc.mp (Finset.mem_filter.mp (Finset.mem_filter.mp ht).1).1).2
@@ -760,10 +760,10 @@ private theorem chunk (p P h : ℕ) (hd : p ∣ P) (hm : ∀ t, 2*t=P → p ∣ 
   refine ⟨-((h:ℤ)*(h+1)), ?_⟩
   ring
 
-private theorem chunk_shift (p P h : ℕ) (hd : p ∣ P) :
+private theorem q23 (p P h : ℕ) (hd : p ∣ P) :
     (∏ i ∈ range P, if p ∣ h*P+i+1 then 1 else h*P+i+1) =
-      ∏ t ∈ units p P, (h*P+t) := by
-  rw [units, Finset.prod_filter]
+      ∏ t ∈ q16 p P, (h*P+t) := by
+  rw [q16, Finset.prod_filter]
   rw [show Icc 1 P = Ico 1 (P+1) by ext; simp, Finset.prod_Ico_eq_prod_range]
   simp only [Nat.add_sub_cancel]
   apply Finset.prod_congr rfl
@@ -772,10 +772,10 @@ private theorem chunk_shift (p P h : ℕ) (hd : p ∣ P) :
   simp only [Nat.add_assoc, Nat.dvd_add_right hd', Nat.add_comm 1 i]
   split <;> simp_all
 
-theorem unit_blocks {p s : ℕ} (hp : p.Prime) (hbig : 2 < p^(s+1)) (k : ℕ) :
-    unitFact p (p^(s+1)*k) ≡ (unitFact p (p^(s+1)))^k [MOD (p^(s+1))^2] := by
+theorem q24 {p s : ℕ} (hp : p.Prime) (hbig : 2 < p^(s+1)) (k : ℕ) :
+    q5 p (p^(s+1)*k) ≡ (q5 p (p^(s+1)))^k [MOD (p^(s+1))^2] := by
   let P := p^(s+1)
-  change unitFact p (P*k) ≡ (unitFact p P)^k [MOD P^2]
+  change q5 p (P*k) ≡ (q5 p P)^k [MOD P^2]
   have hd : p ∣ P := by dsimp [P]; exact dvd_pow_self p (by omega)
   have hm : ∀ t, 2*t=P → p ∣ t := by
     intro t ht
@@ -788,37 +788,37 @@ theorem unit_blocks {p s : ℕ} (hp : p.Prime) (hbig : 2 < p^(s+1)) (k : ℕ) :
     | succ s =>
       have he : P = 2^s*4 := by dsimp [P]; ring
       exact h ⟨2^s, by omega⟩
-  have h0 : unitFact p P = ∏ t ∈ units p P, t := by simpa [unitFact] using chunk_shift p P 0 hd
+  have h0 : q5 p P = ∏ t ∈ q16 p P, t := by simpa [q5] using q23 p P 0 hd
   induction k with
-  | zero => simp [unitFact, Nat.ModEq]
+  | zero => simp [q5, Nat.ModEq]
   | succ k ih =>
     rw [Nat.mul_succ, pow_succ]
-    unfold unitFact at ih ⊢
+    unfold q5 at ih ⊢
     rw [Finset.prod_range_add]
     apply ih.mul
-    rw [mul_comm P k, chunk_shift p P k hd]
-    exact (chunk p P k hd hm).trans (by rw [← h0]; rfl)
+    rw [mul_comm P k, q23 p P k hd]
+    exact (q68 p P k hd hm).trans (by rw [← h0]; rfl)
 
 end BinaryTower
 
 namespace BinaryTower
 open Finset BalaUnits
 
-theorem unit_coprime {p : ℕ} (hp : p.Prime) (n : ℕ) : p.Coprime (unitFact p n) := by
+theorem q22 {p : ℕ} (hp : p.Prime) (n : ℕ) : p.Coprime (q5 p n) := by
   apply Nat.Coprime.prod_right
   intro i hi
   split_ifs with h
   · exact Nat.coprime_one_right _
   · exact hp.coprime_iff_not_dvd.mpr h
 
-theorem scale_lift {α : Type*} (B : Finset α) (v : α → ℕ) {p k m : ℕ} (hp : p.Prime)
+theorem q18 {α : Type*} (B : Finset α) (v : α → ℕ) {p k m : ℕ} (hp : p.Prime)
     (hk : p^k ∣ Nat.multinomial B v)
-    (hD : unitFact p (p*(∑ e ∈ B,v e)) ≡ ∏ e ∈ B, unitFact p (p*v e) [MOD p^m]) :
+    (hD : q5 p (p*(∑ e ∈ B,v e)) ≡ ∏ e ∈ B, q5 p (p*v e) [MOD p^m]) :
     Nat.multinomial B (fun e => p*v e) ≡ Nat.multinomial B v [MOD p^(k+m)] := by
-  let U := ∏ e ∈ B, unitFact p (p*v e)
-  have hcop : p.Coprime U := Nat.Coprime.prod_right (fun e _ => unit_coprime hp (p*v e))
+  let U := ∏ e ∈ B, q5 p (p*v e)
+  have hcop : p.Coprime U := Nat.Coprime.prod_right (fun e _ => q22 hp (p*v e))
   apply Nat.ModEq.cancel_left_of_coprime (hcop.pow_left (k+m))
-  rw [mul_comm U, BalaUnits.scale_eq B v hp, mul_comm U]
+  rw [mul_comm U, BalaUnits.q64 B v hp, mul_comm U]
   obtain ⟨t, ht⟩ := hk
   rw [ht, pow_add]
   simpa only [mul_assoc] using ((hD.mul_left t).mul_left' (p^k))
@@ -829,32 +829,32 @@ namespace BinaryTower
 
 open Finset BalaUnits
 
-theorem off_mod {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
+theorem q51 {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
     {p r : ℕ} (hp : p.Prime) (hT : p^r ∣ ∑ e ∈ B, v e)
     (hc : ∀ c : κ, p^r ∣ ∑ e ∈ B.filter (c ∈ ·), v e)
     (hb : ∃ e ∈ B, ¬p ∣ v e) : p^(2*r) ∣ Nat.multinomial B v := by
   apply (hp.pow_dvd_iff_le_factorization (Nat.multinomial_pos B v).ne').mpr
   obtain ⟨e, he, h⟩ := hb
-  simpa using margin_valuation B v (s := 0) hp hT hc
+  simpa using q14 B v (s := 0) hp hT hc
     (fun j hj _ => ⟨e, he, fun hd => h ((dvd_pow_self p (by omega : j ≠ 0)).trans hd)⟩)
 
-private theorem regular_product {α : Type*} (B : Finset α) (v : α → ℕ) {p s : ℕ}
+private theorem q29 {α : Type*} (B : Finset α) (v : α → ℕ) {p s : ℕ}
     (hp : p.Prime) (hbig : 2 < p^(s+1)) (hdiv : ∀ e ∈ B, p^s ∣ v e) :
-    unitFact p (p*(∑ e ∈ B, v e)) ≡ ∏ e ∈ B, unitFact p (p*v e) [MOD p^(2*(s+1))] := by
+    q5 p (p*(∑ e ∈ B, v e)) ≡ ∏ e ∈ B, q5 p (p*v e) [MOD p^(2*(s+1))] := by
   let w (e : α) := v e / p^s
   have scale (e : α) (he : e ∈ B) : v e = p^s*w e := (Nat.mul_div_cancel' (hdiv e he)).symm
   have scalep (e : α) (he : e ∈ B) : p*(v e) = p^(s+1)*w e := by rw [scale e he, pow_succ]; ring
   have sum_scale : p*(∑ e ∈ B, v e) = p^(s+1) * ∑ e ∈ B, w e := by
     simpa only [Finset.mul_sum] using Finset.sum_congr (s₁ := B) rfl scalep
   rw [show p^(2*(s+1)) = (p^(s+1))^2 by rw [← pow_mul]; congr 1; omega, sum_scale]
-  apply (unit_blocks hp hbig _).trans
+  apply (q24 hp hbig _).trans
   rw [← Finset.prod_pow_eq_pow_sum]
   apply Nat.ModEq.prod
   intro e he
   rw [scalep e he]
-  exact (unit_blocks hp hbig _).symm
+  exact (q24 hp hbig _).symm
 
-theorem scale_cases {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
+theorem q48 {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
     {p R : ℕ} (hp : p.Prime) (hT : p^R ∣ ∑ e ∈ B, v e)
     (hc : ∀ c : κ, p^R ∣ ∑ e ∈ B.filter (c ∈ ·), v e)
     (exceptional : p = 2 → (∃ e ∈ B, ¬2 ∣ v e) →
@@ -871,9 +871,9 @@ theorem scale_cases {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v : 
     have := C.le_max' j hm
     omega
   by_cases hbig : 2 < p^(s+1)
-  · have hval := margin_valuation B v (s := s) hp hT hc (fun j hj h => above j hj (by omega))
+  · have hval := q14 B v (s := s) hp hT hc (fun j hj h => above j hj (by omega))
     have hd := (hp.pow_dvd_iff_le_factorization (Nat.multinomial_pos B v).ne').mpr hval
-    exact (scale_lift B v hp hd (regular_product B v hp hbig hs0)).of_dvd
+    exact (q18 B v hp hd (q29 B v hp hbig hs0)).of_dvd
       (pow_dvd_pow p (by omega))
   · have hp2 := hp.two_le
     have hle : p ≤ p^(s+1) := by simpa only [pow_one] using
@@ -891,7 +891,7 @@ end BinaryTower
 namespace BinaryTower
 open Finset
 
-theorem dyadic_extra {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
+theorem q47 {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
     {R : ℕ} (hT : 2^R ∣ ∑ e ∈ B, v e)
     (hc : ∀ c : κ, 2^R ∣ ∑ e ∈ B.filter (c ∈ ·), v e)
     (hb : ∃ e ∈ B, ¬2 ∣ v e) (hodd : ((∑ e ∈ B, v e % 2)/2)%2 ≠ 0) :
@@ -900,7 +900,7 @@ theorem dyadic_extra {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v :
   apply (Nat.prime_two.pow_dvd_iff_le_factorization (Nat.multinomial_pos B v).ne').mpr
   let z := Nat.log 2 (∑ e ∈ B, v e) + R + 2
   let F (j : ℕ) := (∑ e ∈ B,v e % 2^j)/2^j
-  rw [levels B v Nat.prime_two (z := z) (by dsimp [z]; omega)]
+  rw [q57 B v Nat.prime_two (z := z) (by dsimp [z]; omega)]
   change 2*R+1 ≤ ∑ j ∈ Ico 1 z,F j
   have ho : F 1 % 2 ≠ 0 := by simpa [F] using hodd
   have one : 1 ∈ Ico 1 z := by simp [z]
@@ -908,7 +908,7 @@ theorem dyadic_extra {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v :
     apply (Nat.le_div_iff_mul_le (pow_pos (by decide : 0<2) j)).2
     have hd := pow_dvd_pow 2 hR
     obtain ⟨e,he,hn⟩ := hb
-    exact double_residue B v (pow_pos (by decide) j) (hd.trans hT) (fun c => hd.trans (hc c))
+    exact q17 B v (pow_pos (by decide) j) (hd.trans hT) (fun c => hd.trans (hc c))
       ⟨e, he, fun hx => hn ((dvd_pow_self 2 (by omega : j≠0)).trans hx)⟩
   by_cases hR : R=0
   · have h := Finset.single_le_sum (f := F) (fun i _ => Nat.zero_le (F i)) one
@@ -939,11 +939,11 @@ end BinaryTower
 namespace BinaryTower
 open Finset BalaUnits
 private theorem next (n : ℕ) :
-    unitFact 2 (2*(n+1)) = unitFact 2 (2*n) * (2*n+1) := by
+    q5 2 (2*(n+1)) = q5 2 (2*n) * (2*n+1) := by
   rw [show 2*(n+1) = (2*n+1)+1 by omega]
-  simp only [unitFact,prod_range_succ]
+  simp only [q5,prod_range_succ]
   rw [if_pos (by omega : 2 ∣ 2*n+1+1),if_neg (by omega : ¬ 2 ∣ 2*n+1),mul_one]
-private theorem residue (n : ℕ) : unitFact 2 (2*n) ≡ 3^(n/2) [MOD 4] := by
+private theorem q52 (n : ℕ) : q5 2 (2*n) ≡ 3^(n/2) [MOD 4] := by
   induction n with
   | zero => decide
   | succ n ih =>
@@ -953,23 +953,23 @@ private theorem residue (n : ℕ) : unitFact 2 (2*n) ≡ 3^(n/2) [MOD 4] := by
       simpa only [mul_one] using ih.mul (show 2*n+1 ≡ 1 [MOD 4] by change (2*n+1)%4 = 1; omega)
     · rw [show (n+1)/2=n/2+1 by omega,pow_succ]
       exact ih.mul (show 2*n+1 ≡ 3 [MOD 4] by change (2*n+1)%4=3; omega)
-theorem dyadic_good {α : Type*} (B : Finset α) (v : α→ℕ)
+theorem q49 {α : Type*} (B : Finset α) (v : α→ℕ)
     (h : ((∑ e ∈ B,v e%2)/2)%2=0) :
-    unitFact 2 (2*(∑ e ∈ B,v e)) ≡ ∏ e ∈ B,unitFact 2 (2*v e) [MOD 4] := by
+    q5 2 (2*(∑ e ∈ B,v e)) ≡ ∏ e ∈ B,q5 2 (2*v e) [MOD 4] := by
   have split : (∑ e ∈ B,v e)=(∑ e ∈ B,v e%2) + 2*∑ e ∈ B,v e/2 := by
     rw [Finset.mul_sum,←Finset.sum_add_distrib]
     exact Finset.sum_congr rfl (fun e _ => (Nat.mod_add_div _ _).symm)
   have hval : (∑ e ∈ B,v e)/2 = (∑ e ∈ B,v e/2) + 2*(((∑ e ∈ B,v e%2)/2)/2) := by omega
-  apply (residue _).trans
+  apply (q52 _).trans
   rw [hval,pow_add,pow_mul,←Finset.prod_pow_eq_pow_sum]
   have vanish : (3^2) ^ (((∑ e ∈ B,v e%2)/2)/2) ≡ 1 [MOD 4] := by
     simpa using (show 3^2 ≡ 1 [MOD 4] by decide).pow (((∑ e ∈ B,v e%2)/2)/2)
-  have H := Nat.ModEq.prod (s:=B) (fun e _=> (residue (v e)).symm)
+  have H := Nat.ModEq.prod (s:=B) (fun e _=> (q52 (v e)).symm)
   simpa only [mul_one] using H.mul vanish
-theorem dyadic_odd {α : Type*} (B : Finset α) (v : α→ℕ) :
-    unitFact 2 (2*(∑ e ∈ B,v e)) ≡ ∏ e ∈ B,unitFact 2 (2*v e) [MOD 2] := by
-  have odd (n : ℕ) : unitFact 2 (2*n) ≡ 1 [MOD 2] := by
-    have h := unit_coprime Nat.prime_two (2*n)
+theorem q54 {α : Type*} (B : Finset α) (v : α→ℕ) :
+    q5 2 (2*(∑ e ∈ B,v e)) ≡ ∏ e ∈ B,q5 2 (2*v e) [MOD 2] := by
+  have odd (n : ℕ) : q5 2 (2*n) ≡ 1 [MOD 2] := by
+    have h := q22 Nat.prime_two (2*n)
     have hd := Nat.prime_two.coprime_iff_not_dvd.mp h
     change _%2=1
     omega
@@ -980,31 +980,31 @@ end BinaryTower
 namespace BinaryTower
 open Finset
 
-theorem exceptional_two {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
+theorem q30 {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
     {R : ℕ} (hT : 2^R ∣ ∑ e ∈ B,v e)
     (hc : ∀ c : κ, 2^R ∣ ∑ e ∈ B.filter (c ∈ ·), v e)
     (hb : ∃ e ∈ B, ¬2 ∣ v e) :
     Nat.multinomial B (fun e => 2*v e) ≡ Nat.multinomial B v [MOD 2^(2*(R+1))] := by
   by_cases h : ((∑ e ∈ B,v e%2)/2)%2=0
-  · have hu := dyadic_good B v h
-    have hv := off_mod B v Nat.prime_two hT hc hb
+  · have hu := q49 B v h
+    have hv := q51 B v Nat.prime_two hT hc hb
     rw [show 2*(R+1)=2*R+2 by omega]
-    exact scale_lift B v Nat.prime_two hv (m:=2) hu
-  · have hu := dyadic_odd B v
-    have hv := dyadic_extra B v hT hc hb h
+    exact q18 B v Nat.prime_two hv (m:=2) hu
+  · have hu := q54 B v
+    have hv := q47 B v hT hc hb h
     rw [show 2*(R+1)=2*R+1+1 by omega]
-    exact scale_lift B v Nat.prime_two hv (m:=1) hu
+    exact q18 B v Nat.prime_two hv (m:=1) hu
 
-theorem scale_mod {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
+theorem q59 {κ : Type*} [DecidableEq κ] (B : Finset (Finset κ)) (v : Finset κ → ℕ)
     {p R : ℕ} (hp : p.Prime) (hT : p^R ∣ ∑ e ∈ B,v e)
     (hc : ∀ c : κ, p^R ∣ ∑ e ∈ B.filter (c ∈ ·),v e) :
     Nat.multinomial B (fun e => p*v e) ≡ Nat.multinomial B v [MOD p^(2*(R+1))] := by
-  apply scale_cases B v hp hT hc
+  apply q48 B v hp hT hc
   rintro rfl hb
-  exact exceptional_two B v hT hc hb
+  exact q30 B v hT hc hb
 end BinaryTower
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a172572.main :=
-  BalaMargins.full_of_terms
-    (fun _ _ v => BinaryTower.off_mod BalaMargins.alphabet v)
-    (fun _ _ v => BinaryTower.scale_mod BalaMargins.alphabet v)
+  BalaMargins.q35
+    (fun _ _ v => BinaryTower.q51 BalaMargins.q6 v)
+    (fun _ _ v => BinaryTower.q59 BalaMargins.q6 v)
