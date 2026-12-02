@@ -52,6 +52,9 @@ def unitaryConjSetoid (n k : ℕ) : Setoid (A_nk n k) where
 abbrev QuotientSpace (n k : ℕ) : Type :=
   Quotient (unitaryConjSetoid n k)
 
+instance instTopologicalSpaceQuotientSpace (n k : ℕ) : TopologicalSpace (QuotientSpace n k) :=
+  @instTopologicalSpaceQuotient (A_nk n k) (unitaryConjSetoid n k) Subtype.topologicalSpace
+
 /-- For each `n ≥ 2`, distinct `k₁ ≠ k₂` (with `k₁, k₂ ≥ 2`) yield non-homotopy-equivalent quotients `A(n, k) / U(n)`. -/
 theorem main :
     ∀ (n k₁ k₂ : ℕ), 2 ≤ n → 2 ≤ k₁ → 2 ≤ k₂ → k₁ ≠ k₂ →
