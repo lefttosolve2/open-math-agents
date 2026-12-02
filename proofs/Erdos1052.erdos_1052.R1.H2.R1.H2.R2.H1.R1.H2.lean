@@ -1,20 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R2_H1_R1
 import Mathlib
 
-/-!
-# Proof of Erdos1052.erdos_1052.R1.H2.R1.H2.R2.H1.R1.H2
-
-Deduce `2 ^ a + 1 ∣ n / 2 ^ a` and coprime cross-divisibility for each `q ∈ S` from the split
-unitary balance equation.
-
-Credit: @DPS0340
--/
-
-namespace ProofR1H2R1H2R2H1R1H2
-
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1
 
-theorem h2 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R2_H1_R1.H2 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R2_H1_R1.H2 := by
   intro n hn ha4 S _
   dsimp only
   set P := (n.primeFactors.erase 2) \ S
@@ -52,8 +41,3 @@ theorem h2 : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R2_H1_R1.H2 := by
   have hcop : Nat.Coprime (q ^ n.factorization q) (1 + q ^ n.factorization q) := by
     simpa [add_comm] using Nat.coprime_self_add_right.mpr (Nat.coprime_one_right (q ^ n.factorization q))
   exact hcop.dvd_of_dvd_mul_left hqdvd
-
-end ProofR1H2R1H2R2H1R1H2
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R2_H1_R1.H2 :=
-  ProofR1H2R1H2R2H1R1H2.h2

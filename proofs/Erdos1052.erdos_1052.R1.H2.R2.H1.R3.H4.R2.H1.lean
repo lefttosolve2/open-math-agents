@@ -1,20 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R2_H1_R3_H4_R2
 import Mathlib
 
-/-!
-# Proof of Erdos1052.erdos_1052.R1.H2.R2.H1.R3.H4.R2.H1
-
-Split the rational abundancy equation over `2`, `R`, `S` and use `1 ≤ a` (`1 + 2^(-a) ≤ 3 / 2`)
-to bound `prod_R * prod_S` below by `4 / 3`.
-
-Credit: @DPS0340
--/
-
-namespace ProofR1H2R2H1R3H4R2H1
-
 open OMA.R_Erdos1052_erdos_1052_R1
 
-theorem h1 : OMA.R_Erdos1052_erdos_1052_R1_H2_R2_H1_R3_H4_R2.H1 := by
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R2_H1_R3_H4_R2.H1 := by
   intro n hn
   dsimp only
   set S := n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1)
@@ -61,8 +50,3 @@ theorem h1 : OMA.R_Erdos1052_erdos_1052_R1_H2_R2_H1_R3_H4_R2.H1 := by
       ((∏ q ∈ R, (1 + ((q : ℚ) ^ n.factorization q)⁻¹)) * (∏ p ∈ S, (1 + (p : ℚ)⁻¹))) = 2 := by
     simpa [mul_assoc] using hratio
   exact ⟨ha1, hratio, by nlinarith only [hratio', h2le, hrest_nn]⟩
-
-end ProofR1H2R2H1R3H4R2H1
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R2_H1_R3_H4_R2.H1 :=
-  ProofR1H2R2H1R3H4R2H1.h1
