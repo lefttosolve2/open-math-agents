@@ -45,12 +45,6 @@ def clauseVars {m n : ℕ} (I : Inst m n) (j : Fin m) : Finset (Fin n) :=
 def varsOf {m n : ℕ} (I : Inst m n) (S : Finset (Fin m)) : Finset (Fin n) :=
   S.biUnion (clauseVars I)
 
-private lemma varsOf_mono {m n : ℕ} (I : Inst m n) {A B : Finset (Fin m)} (h : A ⊆ B) :
-    varsOf I A ⊆ varsOf I B := by
-  intro v hv
-  obtain ⟨j, hj, hvj⟩ := Finset.mem_biUnion.mp hv
-  exact Finset.mem_biUnion.mpr ⟨j, h hj, hvj⟩
-
 private lemma varsOf_union {m n : ℕ} (I : Inst m n) (A B : Finset (Fin m)) :
     varsOf I (A ∪ B) = varsOf I A ∪ varsOf I B := by
   unfold varsOf
@@ -1054,173 +1048,125 @@ private lemma regime2_row_le {m n s : ℕ} (hn : 1 ≤ n) (hm8 : 8 * m ≤ 7 * n
     rowSum m n s ≤ 9 * (n : ℝ) * (10 : ℝ) ^ 170 * (9 / 10 : ℝ) ^ (n / 96) := by
   have hs84 : 96 * s ≤ 84 * n := by omega
   if hc0 : 96 * s ≤ 6 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 3) (p1 := 6)
-      (u := (1 / 25 : ℝ)) (w := (1 / 50 : ℝ)) (x := (17 / 20 : ℝ)) (ex1 := (27 / 20 : ℝ))
-      (wc1 := (519 / 500 : ℝ)) (bs := (847 / 10000 : ℝ))
-      hn hm8 hs_le_m hs3 hc0
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_17_20_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 3) (p1 := 6)
+      (u := 1 / 25) (w := 1 / 50) (x := 17 / 20) (ex1 := 27 / 20)
+      (wc1 := 519 / 500) (bs := 847 / 10000)
+      hn hm8 hs_le_m hs3 hc0 ?_ ?_ ?_ ?_ exp_17_20_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc1 : 96 * s ≤ 10 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 6) (p1 := 10)
-      (u := (1 / 10 : ℝ)) (w := (1 / 25 : ℝ)) (x := (17 / 20 : ℝ)) (ex1 := (27 / 20 : ℝ))
-      (wc1 := (537 / 500 : ℝ)) (bs := (49 / 625 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc0) hc1
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_17_20_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 6) (p1 := 10)
+      (u := 1 / 10) (w := 1 / 25) (x := 17 / 20) (ex1 := 27 / 20)
+      (wc1 := 537 / 500) (bs := 49 / 625)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc0) hc1 ?_ ?_ ?_ ?_ exp_17_20_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc2 : 96 * s ≤ 14 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 10) (p1 := 14)
-      (u := (3 / 20 : ℝ)) (w := (1 / 20 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (111 / 100 : ℝ)) (bs := (967 / 10000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc1) hc2
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 10) (p1 := 14)
+      (u := 3 / 20) (w := 1 / 20) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 111 / 100) (bs := 967 / 10000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc1) hc2 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc3 : 96 * s ≤ 18 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 14) (p1 := 18)
-      (u := (6 / 25 : ℝ)) (w := (2 / 25 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (587 / 500 : ℝ)) (bs := (803 / 10000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc2) hc3
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 14) (p1 := 18)
+      (u := 6 / 25) (w := 2 / 25) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 587 / 500) (bs := 803 / 10000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc2) hc3 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc4 : 96 * s ≤ 22 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 18) (p1 := 22)
-      (u := (3 / 10 : ℝ)) (w := (1 / 10 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (609 / 500 : ℝ)) (bs := (469 / 5000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc3) hc4
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 18) (p1 := 22)
+      (u := 3 / 10) (w := 1 / 10) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 609 / 500) (bs := 469 / 5000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc3) hc4 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc5 : 96 * s ≤ 26 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 22) (p1 := 26)
-      (u := (2 / 5 : ℝ)) (w := (3 / 25 : ℝ)) (x := (19 / 20 : ℝ)) (ex1 := (319 / 200 : ℝ))
-      (wc1 := (1307 / 1000 : ℝ)) (bs := (823 / 10000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc4) hc5
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_19_20_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 22) (p1 := 26)
+      (u := 2 / 5) (w := 3 / 25) (x := 19 / 20) (ex1 := 319 / 200)
+      (wc1 := 1307 / 1000) (bs := 823 / 10000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc4) hc5 ?_ ?_ ?_ ?_ exp_19_20_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc6 : 96 * s ≤ 30 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 26) (p1 := 30)
-      (u := (1 / 2 : ℝ)) (w := (3 / 20 : ℝ)) (x := (19 / 20 : ℝ)) (ex1 := (319 / 200 : ℝ))
-      (wc1 := (1383 / 1000 : ℝ)) (bs := (809 / 10000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc5) hc6
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_19_20_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 26) (p1 := 30)
+      (u := 1 / 2) (w := 3 / 20) (x := 19 / 20) (ex1 := 319 / 200)
+      (wc1 := 1383 / 1000) (bs := 809 / 10000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc5) hc6 ?_ ?_ ?_ ?_ exp_19_20_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc7 : 96 * s ≤ 33 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 30) (p1 := 33)
-      (u := (3 / 5 : ℝ)) (w := (11 / 50 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (1477 / 1000 : ℝ)) (bs := (9 / 125 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc6) hc7
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 30) (p1 := 33)
+      (u := 3 / 5) (w := 11 / 50) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 1477 / 1000) (bs := 9 / 125)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc6) hc7 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc8 : 96 * s ≤ 36 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 33) (p1 := 36)
-      (u := (17 / 25 : ℝ)) (w := (6 / 25 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (38 / 25 : ℝ)) (bs := (189 / 2500 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc7) hc8
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 33) (p1 := 36)
+      (u := 17 / 25) (w := 6 / 25) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 38 / 25) (bs := 189 / 2500)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc7) hc8 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc9 : 96 * s ≤ 39 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 36) (p1 := 39)
-      (u := (4 / 5 : ℝ)) (w := (7 / 25 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (1607 / 1000 : ℝ)) (bs := (7 / 100 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc8) hc9
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 36) (p1 := 39)
+      (u := 4 / 5) (w := 7 / 25) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 1607 / 1000) (bs := 7 / 100)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc8) hc9 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc10 : 96 * s ≤ 42 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 39) (p1 := 42)
-      (u := (23 / 25 : ℝ)) (w := (8 / 25 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (1693 / 1000 : ℝ)) (bs := (133 / 2000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc9) hc10
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 39) (p1 := 42)
+      (u := 23 / 25) (w := 8 / 25) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 1693 / 1000) (bs := 133 / 2000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc9) hc10 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc11 : 96 * s ≤ 44 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 42) (p1 := 44)
-      (u := (26 / 25 : ℝ)) (w := (9 / 25 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (1779 / 1000 : ℝ)) (bs := (301 / 5000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc10) hc11
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 42) (p1 := 44)
+      (u := 26 / 25) (w := 9 / 25) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 1779 / 1000) (bs := 301 / 5000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc10) hc11 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc12 : 96 * s ≤ 46 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 44) (p1 := 46)
-      (u := (23 / 20 : ℝ)) (w := (2 / 5 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (933 / 500 : ℝ)) (bs := (7 / 125 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc11) hc12
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 44) (p1 := 46)
+      (u := 23 / 20) (w := 2 / 5) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 933 / 500) (bs := 7 / 125)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc11) hc12 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc13 : 96 * s ≤ 48 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 46) (p1 := 48)
-      (u := (5 / 4 : ℝ)) (w := (11 / 25 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (244 / 125 : ℝ)) (bs := (133 / 2500 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc12) hc13
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 46) (p1 := 48)
+      (u := 5 / 4) (w := 11 / 25) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 244 / 125) (bs := 133 / 2500)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc12) hc13 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc14 : 96 * s ≤ 50 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 48) (p1 := 50)
-      (u := (7 / 5 : ℝ)) (w := (12 / 25 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (2039 / 1000 : ℝ)) (bs := (123 / 2500 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc13) hc14
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 48) (p1 := 50)
+      (u := 7 / 5) (w := 12 / 25) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 2039 / 1000) (bs := 123 / 2500)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc13) hc14 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc15 : 96 * s ≤ 52 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 50) (p1 := 52)
-      (u := (77 / 50 : ℝ)) (w := (1 / 2 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (1041 / 500 : ℝ)) (bs := (483 / 10000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc14) hc15
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 50) (p1 := 52)
+      (u := 77 / 50) (w := 1 / 2) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 1041 / 500) (bs := 483 / 10000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc14) hc15 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc16 : 96 * s ≤ 54 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 52) (p1 := 54)
-      (u := (17 / 10 : ℝ)) (w := (14 / 25 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (553 / 250 : ℝ)) (bs := (219 / 5000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc15) hc16
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 52) (p1 := 54)
+      (u := 17 / 10) (w := 14 / 25) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 553 / 250) (bs := 219 / 5000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc15) hc16 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc17 : 96 * s ≤ 56 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 54) (p1 := 56)
-      (u := (37 / 20 : ℝ)) (w := (3 / 5 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (1149 / 500 : ℝ)) (bs := (419 / 10000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc16) hc17
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 54) (p1 := 56)
+      (u := 37 / 20) (w := 3 / 5) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 1149 / 500) (bs := 419 / 10000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc16) hc17 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc18 : 96 * s ≤ 59 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 56) (p1 := 59)
-      (u := (21 / 10 : ℝ)) (w := (2 / 3 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (1221 / 500 : ℝ)) (bs := (97 / 2500 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc17) hc18
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 56) (p1 := 59)
+      (u := 21 / 10) (w := 2 / 3) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 1221 / 500) (bs := 97 / 2500)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc17) hc18 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc19 : 96 * s ≤ 62 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 59) (p1 := 62)
-      (u := (5 / 2 : ℝ)) (w := (19 / 25 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (661 / 250 : ℝ)) (bs := (83 / 2500 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc18) hc19
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 59) (p1 := 62)
+      (u := 5 / 2) (w := 19 / 25) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 661 / 250) (bs := 83 / 2500)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc18) hc19 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc20 : 96 * s ≤ 66 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 62) (p1 := 66)
-      (u := (31 / 10 : ℝ)) (w := (9 / 10 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (1473 / 500 : ℝ)) (bs := (273 / 10000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc19) hc20
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 62) (p1 := 66)
+      (u := 31 / 10) (w := 9 / 10) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 1473 / 500) (bs := 273 / 10000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc19) hc20 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc21 : 96 * s ≤ 71 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 66) (p1 := 71)
-      (u := (17 / 4 : ℝ)) (w := (1 : ℝ)) (x := (9 / 10 : ℝ)) (ex1 := (147 / 100 : ℝ))
-      (wc1 := (1581 / 500 : ℝ)) (bs := (14 / 625 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc20) hc21
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_9_10_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 66) (p1 := 71)
+      (u := 17 / 4) (w := 1) (x := 9 / 10) (ex1 := 147 / 100)
+      (wc1 := 1581 / 500) (bs := 14 / 625)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc20) hc21 ?_ ?_ ?_ ?_ exp_9_10_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else if hc22 : 96 * s ≤ 77 * n then
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 71) (p1 := 77)
-      (u := (7 : ℝ)) (w := (1 : ℝ)) (x := (19 / 20 : ℝ)) (ex1 := (319 / 200 : ℝ))
-      (wc1 := (1773 / 500 : ℝ)) (bs := (37 / 2500 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc21) hc22
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_19_20_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 71) (p1 := 77)
+      (u := 7) (w := 1) (x := 19 / 20) (ex1 := 319 / 200)
+      (wc1 := 1773 / 500) (bs := 37 / 2500)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc21) hc22 ?_ ?_ ?_ ?_ exp_19_20_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
   else
-    exact regime2_cell (n := n) (m := m) (s := s) (p0 := 77) (p1 := 84)
-      (u := (20 : ℝ)) (w := (1 : ℝ)) (x := (1 : ℝ)) (ex1 := (173 / 100 : ℝ))
-      (wc1 := (1997 / 500 : ℝ)) (bs := (29 / 5000 : ℝ))
-      hn hm8 hs_le_m (Nat.lt_of_not_le hc22) hs84
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) exp_1_sub_one_le
-      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    refine regime2_cell (p0 := 77) (p1 := 84)
+      (u := 20) (w := 1) (x := 1) (ex1 := 173 / 100)
+      (wc1 := 1997 / 500) (bs := 29 / 5000)
+      hn hm8 hs_le_m (Nat.lt_of_not_le hc22) hs84 ?_ ?_ ?_ ?_ exp_1_sub_one_le ?_ ?_ ?_ ?_ ?_ <;> norm_num
 
 /-! ### Final Tail Summation for `n ≥ 460800` -/
 
