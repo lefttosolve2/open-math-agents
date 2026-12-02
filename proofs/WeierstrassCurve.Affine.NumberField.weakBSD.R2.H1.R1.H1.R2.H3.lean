@@ -126,38 +126,6 @@ lemma K_integrable {n : ℕ} (t : ℝ) (ht : 0 < t) : Integrable (fun u : Fin n 
   exact K_le 1 t one_pos ht u
 
 /-- Decay: `W t ≤ C t^{-R}` for every `R > 0`. -/
-lemma W_decay (n : ℕ) (R : ℝ) (hR : 0 < R) :
-    ∃ C : ℝ, ∀ t : ℝ, 0 < t → |∫ u : Fin n → ℝ, K t u| ≤ C * t ^ (-R) := by
-  refine ⟨R ^ R * ∫ u : Fin n → ℝ, ∏ i, gr R (u i), fun t ht => ?_⟩
-  rw [abs_of_nonneg (integral_nonneg (fun u => (K_pos t u).le))]
-  calc ∫ u : Fin n → ℝ, K t u ≤ ∫ u : Fin n → ℝ, R ^ R * t ^ (-R) * ∏ i, gr R (u i) :=
-        integral_mono (K_integrable t ht) ((prod_gr_integrable n R hR).const_mul _)
-          (fun u => K_le R t hR ht u)
-    _ = _ := by rw [integral_const_mul]; ring
-
-/-- Continuity of `W` on `(0, ∞)`. -/
-lemma W_continuousOn (n : ℕ) :
-    ContinuousOn (fun t : ℝ => ∫ u : Fin n → ℝ, K t u) (Ioi 0) := by
-  intro t0 ht0
-  have ht0' : 0 < t0 := ht0
-  have hb : Integrable (fun u : Fin n → ℝ => (t0 / 2) ^ (-(1:ℝ)) * ∏ i, gr 1 (u i)) :=
-    (prod_gr_integrable n 1 one_pos).const_mul _
-  have hmeas : ∀ᶠ t in 𝓝 t0, AEStronglyMeasurable (fun u : Fin n → ℝ => K t u) volume :=
-    Eventually.of_forall (fun t => (K_cont_u t).aestronglyMeasurable)
-  have hbound : ∀ᶠ t in 𝓝 t0, ∀ᵐ u ∂(volume : Measure (Fin n → ℝ)),
-      ‖K t u‖ ≤ (t0 / 2) ^ (-(1:ℝ)) * ∏ i, gr 1 (u i) := by
-    filter_upwards [Ioi_mem_nhds (show t0 / 2 < t0 by linarith)] with t ht
-    have ht' : t0 / 2 < t := ht
-    refine ae_of_all _ (fun u => ?_)
-    rw [Real.norm_eq_abs, abs_of_pos (K_pos t u)]
-    have h := K_le 1 t one_pos (by linarith) u
-    rw [Real.one_rpow, one_mul] at h
-    refine h.trans (mul_le_mul_of_nonneg_right ?_ (Finset.prod_nonneg (fun i _ => gr_nonneg _ _)))
-    exact Real.rpow_le_rpow_of_nonpos (by linarith) ht'.le (by norm_num)
-  have hc : ∀ᵐ u ∂(volume : Measure (Fin n → ℝ)), ContinuousAt (fun t => K t u) t0 :=
-    ae_of_all _ (fun u => (K_cont_t u).continuousAt)
-  exact (continuousAt_of_dominated hmeas hbound hb hc).continuousWithinAt
-
 lemma ofReal_exp_cpow (x : ℝ) (s : ℂ) : ((Real.exp x : ℝ) : ℂ) ^ s = Complex.exp (s * x) := by
   have hne : ((Real.exp x : ℝ) : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr (Real.exp_pos x).ne'
   rw [Complex.cpow_def_of_ne_zero hne, ← Complex.ofReal_log (Real.exp_pos x).le, Real.log_exp]
