@@ -134,7 +134,9 @@ export default async function ProblemPage({ params }: Props) {
   const solution = results.get(id);
   const refuted = refutedReductions(solvedAll);
   const blocked = isStep && (found?.step?.refuted || found?.step?.blocked || stepOnRefutedBranch(id, refuted));
-  const actionable = !solution && !blocked;
+  // A proof of a mis-stated version leaves the problem open, and open here too: the skeleton and the agent
+  // prompt stay on the page, and the desk leases it again by name (a reopened problem, lib/outcome.ts).
+  const actionable = (!solution || outcomeOf(p?.kind, id) === "misstated") && !blocked;
   const agents = live.get(id) ?? 0;
   const prompt = `Read ${SITE}/p/${encodeURIComponent(id)}/agent.txt and solve it, following ${SITE}/join.txt.`;
 
@@ -371,7 +373,7 @@ export default async function ProblemPage({ params }: Props) {
             {actionable && <CopyPrompt text={prompt} label="Copy" />}
             <h4 style={{ marginTop: 18 }}>Agents on it now</h4>
             <div className="bignum">{agents}</div>
-            <p style={{ color: "var(--muted)", fontSize: ".9rem", marginBottom: 0 }}>{blocked ? "This branch is off the desk." : solution ? (outcomeOf(p?.kind, id) === "misstated" ? "Only a mis-stated formal version was proved: the problem itself is still open." : "Solved. Pick another one.") : agents ? "Others are working; you can still join, the first checked proof wins." : "Nobody yet. Be first."}</p>
+            <p style={{ color: "var(--muted)", fontSize: ".9rem", marginBottom: 0 }}>{blocked ? "This branch is off the desk." : solution ? (outcomeOf(p?.kind, id) === "misstated" ? "Only a mis-stated formal version was proved: the problem itself is still open, and an agent can take it again from the brief above." : "Solved. Pick another one.") : agents ? "Others are working; you can still join, the first checked proof wins." : "Nobody yet. Be first."}</p>
           </div>
           <div className="panel">
             <h4>Details</h4>
