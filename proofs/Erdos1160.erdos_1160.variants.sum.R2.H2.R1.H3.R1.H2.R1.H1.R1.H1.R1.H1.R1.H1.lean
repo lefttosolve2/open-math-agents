@@ -258,23 +258,6 @@ theorem rigid_sharp_uniform (d s : ℕ) :
       Nat.pow_le_pow_right (by decide) (by simpa only [Nat.mul_comm 27 _] using rank_powers d s)
     _ = _ := Nat.pow_add _ _ _
 
-/-- In particular, every rigid rank split already obeys the requested negative
-quadratic coefficient once d+s reaches 20. -/
-theorem rigid_below_target (d s : ℕ) (hm : 20 ≤ d+s) :
-    Nat.card (RigidClasses d s)^27 * 2^(9*(d+s)^2) ≤ 2^(2*(d+s)^3) := by
-  let m := d+s
-  have hexp : 9*m^2 + 60*m ≤ 12*m^2 := by
-    have h := Nat.mul_le_mul_right m hm
-    change 20*m ≤ m*m at h
-    nlinarith only [h]
-  apply Nat.le_of_mul_le_mul_right (c := 2^(60*m)) _ (Nat.pow_pos (by decide))
-  calc
-    _ = Nat.card (RigidClasses d s)^27 * (2^(9*m^2)*2^(60*m)) := Nat.mul_assoc _ _ _
-    _ = Nat.card (RigidClasses d s)^27 * 2^(9*m^2+60*m) := by rw [Nat.pow_add]
-    _ ≤ Nat.card (RigidClasses d s)^27 * 2^(12*m^2) :=
-      Nat.mul_le_mul_left _ (Nat.pow_le_pow_right (by decide) hexp)
-    _ ≤ _ := (rigid_sharp_uniform d s).trans_eq (Nat.pow_add 2 (2*m^3) (60*m))
-
 end OrbitUp
 
 end
@@ -622,40 +605,8 @@ abbrev Nonidentity (s : ℕ) := {b : L s // b ≠ 1}
 abbrev MixedShearIncidence {n s : ℕ} (i j : Fin (n+1)) (h : i ≠ j) :=
   (a : ShearClass i j h) × (b : Nonidentity s) × mixedFix a.val b.val
 
-/-- Total fixed-point incidences over the entire input transvection conjugacy class and
-all nonidentity output transformations. -/
-theorem mixed_shear_incidence_count {n s : ℕ} (i j : Fin (n+1)) (h : i ≠ j) :
-    Nat.card (@MixedShearIncidence n s i j h) ≤
-      2^(2*(n+1) + s*s + (s-1)*(n+n*(n-1)/2) + s*(n+1)) := by
-  have gb : Nat.card (Nonidentity s) ≤ 2^(s*s) :=
-    (Nat.card_le_card_of_injective Subtype.val Subtype.val_injective).trans (gl_upper s)
-  have each (a : ShearClass i j h) (b : Nonidentity s) :
-      Nat.card (mixedFix a.val b.val) ≤ 2^((s-1)*(n+n*(n-1)/2)+s*(n+1)) :=
-    (card_pullFixed a b.val).trans (mixed_nontrivial_transvection_count i j h b.property)
-  have row (a : ShearClass i j h) :
-      Nat.card ((b : Nonidentity s) × mixedFix a.val b.val) ≤
-      2^(s*s) * 2^((s-1)*(n+n*(n-1)/2)+s*(n+1)) :=
-    (card_sigma_le (each a)).trans (Nat.mul_le_mul_right _ gb)
-  have bd := (card_sigma_le row).trans
-    (Nat.mul_le_mul_right _ (card_shearClass i j h))
-  simpa only [←pow_add,Nat.add_assoc,MixedShearIncidence] using bd
-
 abbrev PureShearIncidence {n : ℕ} (s : ℕ) (i j : Fin (n+1)) (h : i ≠ j) :=
   (a : ShearClass i j h) × mixedFix a.val (1 : L s)
-
-theorem pure_shear_incidence_count {n : ℕ} (s : ℕ) (i j : Fin (n+1)) (h : i ≠ j) :
-    Nat.card (PureShearIncidence s i j h) ≤ 2^(2*(n+1)+s*(n+n*(n-1)/2+1)) := by
-  have row (a : ShearClass i j h) :
-      Nat.card (mixedFix a.val (1 : L s)) ≤ 2^(s*(n+n*(n-1)/2+1)) := by
-    apply (card_pullFixed a (1 : L s)).trans
-    have inj : Function.Injective (fun q : mixedFix (shear i j h) (1 : L s) =>
-        (⟨q.val,fun x => (q.property x).symm⟩ : shearFixed s i j h)) := by
-      intro q r he
-      exact Subtype.ext (congrArg (fun z : shearFixed s i j h => z.val) he)
-    exact (Nat.card_le_card_of_injective _ inj).trans (transvection_fixed_count n s i j h)
-  have bd := (card_sigma_le row).trans
-    (Nat.mul_le_mul_right _ (card_shearClass i j h))
-  simpa only [←pow_add,PureShearIncidence] using bd
 
 end OrbitUp
 
@@ -1351,23 +1302,6 @@ theorem groupClasses_finite (n : ℕ) :
   let _ := finiteGroupLaws n
   exact Set.finite_range _
 
-theorem group_count_pos (n : ℕ) (hn : 0 < n) : 0 < g n := by
-  let _ : NeZero n := ⟨hn.ne'⟩
-  rw [g, Set.ncard_pos (groupClasses_finite n)]
-  let C := FiniteGrp.of (Multiplicative (ZMod n))
-  exact ⟨_, C, Nat.card_zmod n, rfl⟩
-
-theorem group_count_le_multiplication_tables (n : ℕ) : g n ≤ n ^ (n * n) := by
-  let _ := finiteGroupLaws n
-  rw [g, groupClasses_eq_range, ← Set.image_univ]
-  calc
-    _ ≤ (Set.univ : Set (Group (Fin n))).ncard := Set.ncard_image_le
-    _ = Nat.card (Group (Fin n)) := Set.ncard_univ _
-    _ ≤ Nat.card (Fin n → Fin n → Fin n) :=
-      Nat.card_le_card_of_injective (fun h : Group (Fin n) => h.mul)
-        (fun _ _ h => Group.ext h)
-    _ = _ := by simp [pow_mul]
-
 end Erdos1160
 
 end
@@ -1452,30 +1386,8 @@ theorem commutator_le_kernel (B : V →+ V →+ W) :
   rw [commutator_formula]
   rfl
 
-theorem central_fiber (w : W) :
-    (⟨0,w⟩ : BilinearExtension B) ∈ Subgroup.center (BilinearExtension B) := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  apply BilinearExtension.ext <;> simp
-  abel
-
-/-- Surjectivity of the alternating commutator on pairs ensures that the fiber is characteristic. -/
 def AllFiberCommutators (B : V →+ V →+ W) : Prop :=
   ∀ w : W, ∃ u v : V, B u v - B v u = w
-
-theorem commutator_eq_kernel (h : AllFiberCommutators B) :
-    commutator (BilinearExtension B) = (projection B).ker := by
-  apply le_antisymm (commutator_le_kernel B)
-  intro x hx
-  have hx0 : x.base = 0 := hx
-  obtain ⟨u, v, huv⟩ := h x.fiber
-  let a : BilinearExtension B := ⟨u, 0⟩
-  let b : BilinearExtension B := ⟨v, 0⟩
-  have heq : ⁅a, b⁆ = x := by
-    rw [commutator_formula]
-    exact BilinearExtension.ext hx0.symm huv
-  rw [← heq]
-  exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
 
 variable {V' W' : Type*} [AddCommGroup V'] [AddCommGroup W'] {C : V' →+ V' →+ W'}
 
@@ -1554,24 +1466,6 @@ theorem inducedFiber_leftInv (hB : AllFiberCommutators B) (hC : AllFiberCommutat
   rw [← map_lift_fiber hB e.toMonoidHom w]
   change (e.symm (e ⟨0,w⟩)).fiber = w
   rw [e.symm_apply_apply]
-
-/-- Any isomorphism of the constructed groups gives a change of coordinates on the
-abelian quotient and the commutator subgroup that preserves the alternating map. -/
-theorem isomorphism_preserves_alternating (hB : AllFiberCommutators B) (hC : AllFiberCommutators C)
-    (e : BilinearExtension B ≃* BilinearExtension C) :
-    ∃ (s : V ≃+ V') (t : W ≃+ W'), ∀ u v,
-      t (B u v - B v u) = C (s u) (s v) - C (s v) (s u) := by
-  let s : V ≃+ V' :=
-    { inducedBase hB e.toMonoidHom with
-      invFun := inducedBase hC e.symm.toMonoidHom
-      left_inv := inducedBase_leftInv hB hC e
-      right_inv := inducedBase_leftInv hC hB e.symm }
-  let t : W ≃+ W' :=
-    { inducedFiber hB e.toMonoidHom with
-      invFun := inducedFiber hC e.symm.toMonoidHom
-      left_inv := inducedFiber_leftInv hB hC e
-      right_inv := inducedFiber_leftInv hC hB e.symm }
-  exact ⟨s, t, intertwinement hB e.toMonoidHom⟩
 
 end BilinearExtension
 
@@ -1765,12 +1659,6 @@ lemma card_change (s : ℕ) :
   rw [← Nat.card_congr e.toEquiv, Matrix.card_GL_field]
   simp
 
-theorem triangular_class_upper (d s : ℕ) :
-    (classes d s).ncard * (∏ i : Fin s, (2^s-2^i.val)) ≤
-      2^(s * (d*(d-1)/2+d)) := by
-  rw [← card_change]
-  exact classes_card_fiber d s
-
 def D (d : ℕ) : ℕ := d*(d-1)/2+d
 
 lemma finrank_slots (d : ℕ) : Module.finrank (ZMod 2) (Slot d → ZMod 2) = D d := by
@@ -1879,39 +1767,8 @@ lemma cross_form (t : T d) (i j : Fin d) :
   change (∑ a, ∑ b, basis i a * basis j b * t a b k) = _
   simp [basis, Pi.single_apply, ite_mul, mul_ite, Finset.sum_ite_eq']
 
-theorem commutator_YX (t : T d) (i j : Fin d) :
-    ⁅Y t (basis i), X t (basis j)⁆ = Z t (t i j) := by
-  rw [BilinearExtension.commutator_formula]
-  apply BilinearExtension.ext
-  · rfl
-  change form t (0,basis i) (basis j,0) - form t (basis j,0) (0,basis i) = t i j
-  rw [cross_form]
-  have hz : form t (basis j, 0) (0, basis i) = 0 := by funext k; simp [form]
-  rw [hz, sub_zero]
-
-lemma XYZ_normal (t : T d) (x y z : V d) :
-    X t x * Y t y * Z t z = ⟨(x,y),z⟩ := by
-  apply BilinearExtension.ext
-  · simp [X,Y,Z]
-  · rw [BilinearExtension.mul_fiber, BilinearExtension.mul_fiber]
-    simp [X, Y, Z, form]
-    funext k; simp
-
-theorem Z_injective (t : T d) : Function.Injective (Z t) := fun _ _ h => congrArg BilinearExtension.fiber h
-
 lemma Z_add (t : T d) (u v : V d) : Z t (u + v) = Z t u * Z t v := by
   apply BilinearExtension.ext <;> simp [Z]
-
-theorem map_Z_of_basis {s t : T d} (e : G s →* G t)
-    (hz : ∀ i, e (Z s (basis i)) = Z t (basis i)) (v : V d) : e (Z s v) = Z t v := by
-  induction v using Pi.single_induction with
-  | zero => exact e.map_one
-  | add a b ha hb => rw [Z_add, map_mul, ha, hb, ← Z_add]
-  | single i x =>
-    have hbit : ∀ b : ZMod 2, b = 0 ∨ b = 1 := by decide
-    rcases hbit x with rfl | rfl
-    · rw [Pi.single_zero]; exact e.map_one
-    · exact hz i
 
 end Erdos1160Growth.TensorFamily
 
@@ -2090,12 +1947,6 @@ lemma bilinearClasses_subset (d s : ℕ) : bilinearClasses d s ⊆ classes d s :
     exact ⟨InducedCategory.isoMk (F := FiniteGrp.toGrp)
       (MulEquiv.toGrpIso (X := (bundleB B).toGrp)
         (Y := (bundle (lowerArray B+upperArray B)).toGrp) (allBilinear_normal B))⟩
-
-theorem bilinear_gaussian_upper (d s : ℕ) (hs : s ≤ D d) :
-    (bilinearClasses d s).ncard * (∏ i : Fin s, (2^s-2^i.val)) ≤
-      ∏ i : Fin s, (2^(D d)-2^i.val) :=
-  (Nat.mul_le_mul_right _ (Set.ncard_le_ncard (bilinearClasses_subset d s)
-    (classes_finite d s))).trans (gaussian_upper d s hs)
 
 end Erdos1160Growth.LowerTriangularUpper
 
@@ -2458,12 +2309,6 @@ variable {E : Type*} [Group E] {d s : ℕ} (S : CentralData E d s)
 def SquaresGenerate : Prop :=
   S.incl.range ≤ Subgroup.closure (Set.range (fun z : E => z*z))
 
-theorem square_subgroup_le : Subgroup.closure (Set.range (fun z : E => z*z)) ≤ S.incl.range := by
-  apply (Subgroup.closure_le _).mpr
-  rintro _ ⟨z,rfl⟩
-  obtain ⟨w,hw⟩ := S.exists_square z
-  exact ⟨Multiplicative.ofAdd w,hw⟩
-
 theorem square_span_top (h : S.SquaresGenerate) :
     Submodule.span (ZMod 2) {w : V s | ∃ z : E, S.liftK w = z*z} = ⊤ := by
   let K := Submodule.span (ZMod 2) {w : V s | ∃ z : E, S.liftK w = z*z}
@@ -2512,13 +2357,6 @@ def intrinsicClasses (d s : ℕ) : Set (Quotient (isIsomorphicSetoid FiniteGrp.{
 theorem intrinsicClasses_subset (d s : ℕ) : intrinsicClasses d s ⊆ bilinearClasses d s := by
   rintro _ ⟨E,⟨S,hS⟩,rfl⟩
   exact S.class_mem hS
-
-theorem intrinsic_gaussian_upper (d s : ℕ) (hs : s ≤ D d) :
-    (intrinsicClasses d s).ncard * (∏ i : Fin s, (2^s-2^i.val)) ≤
-      ∏ i : Fin s, (2^(D d)-2^i.val) :=
-  (Nat.mul_le_mul_right _ (Set.ncard_le_ncard
-    ((intrinsicClasses_subset d s).trans (bilinearClasses_subset d s))
-    (classes_finite d s))).trans (gaussian_upper d s hs)
 
 end Erdos1160Growth.LowerTriangularUpper
 
@@ -2693,17 +2531,6 @@ theorem frattiniClasses_subset (d s : ℕ) : frattiniClasses d s ⊆ squareCoreC
   change squareCore E ≤ Subgroup.center E ∧ _
   rwa [←frattini_eq_squareCore hcard.symm]
 
-/-- Upper bound for the number of isomorphism classes of arbitrary finite groups
-whose Frattini subgroup is a central elementary abelian subgroup of order 2^s
-and has index 2^d. -/
-theorem frattini_gaussian_upper (d s : ℕ) (hs : s ≤ D d) :
-    (frattiniClasses d s).ncard * (∏ i : Fin s, (2^s-2^i.val)) ≤
-      ∏ i : Fin s, (2^(D d)-2^i.val) := by
-  have hfin := (classes_finite d s).subset
-    (((squareCoreClasses_subset d s).trans (intrinsicClasses_subset d s)).trans (bilinearClasses_subset d s))
-  exact (Nat.mul_le_mul_right _ (Set.ncard_le_ncard (frattiniClasses_subset d s) hfin)).trans
-    (squareCore_gaussian_upper d s hs)
-
 end Erdos1160Growth.LowerTriangularUpper
 
 end
@@ -2843,17 +2670,6 @@ end
 section
 
 namespace Erdos1160Growth.LowerTriangularUpper
-
-/-- The target's dyadic enumeration bound, including a factor two, holds
-unconditionally on all groups with a central elementary abelian Frattini subgroup. -/
-theorem central_frattini_upper (m : ℕ) (hm : 10000000 ≤ m) :
-    (2*(frattiniOrderClasses m).ncard)^27 * 2^(9*m^2) ≤ 2^(2*m^3) := by
-  apply OrbitUp.sum_over_ranks m _ hm _ (frattiniOrderClasses_le_sum m)
-  intro d hd
-  have he : d+(m-d)=m := by omega
-  have h := OrbitUp.all_quadratic_orbits_upper d (m-d) (by omega)
-  rw [he] at h
-  exact (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (frattini_le_quadraticOrbits d (m-d)) 27)).trans h
 
 end Erdos1160Growth.LowerTriangularUpper
 
