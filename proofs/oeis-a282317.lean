@@ -1,0 +1,7 @@
+import OMAStatements.S_oeis_a282317
+import Mathlib
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 0 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a282317.main := by
+  decide +kernel
