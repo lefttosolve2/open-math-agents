@@ -1,0 +1,27 @@
+{
+  "id": "finite-local-unitary-classes-of-ame-states",
+  "title": "Can absolutely maximally entangled states have finitely many local-unitary classes, with at least two?",
+  "statement": "For integers $N,d\\ge 2$, let $[d]=\\{0,\\ldots,d-1\\}$. Represent a pure state of $N$ labeled $d$-level systems by amplitudes $\\psi_a\\in\\mathbb C$ for $a\\in[d]^N$, with $\\sum_a|\\psi_a|^2=1$. For a subset $S$ of the parties and product-basis indices $x,y\\in[d]^S$, define the reduced matrix by\n$$\\rho_S^\\psi(x,y)=\\sum_{z\\in[d]^{S^c}}\\psi_{(x,z)}\\overline{\\psi_{(y,z)}},$$\nwhere $(x,z)$ is the full configuration with restrictions $x$ on $S$ and $z$ on $S^c$. Call $\\psi$ absolutely maximally entangled, or $\\mathrm{AME}(N,d)$, if $\\rho_S^\\psi=I_{d^{|S|}}/d^{|S|}$ for every $S$ with $|S|\\le\\lfloor N/2\\rfloor$.\n\nTwo states $\\psi,\\phi$ at the same $(N,d)$ are locally unitarily equivalent if $\\psi=(U_1\\otimes\\cdots\\otimes U_N)\\phi$ for $d\\times d$ complex unitary matrices $U_1,\\ldots,U_N$, each acting on its labeled party. Global phase is already included in this relation.\n\nDo there exist $N,d\\ge 2$ and a finite list of $k\\ge2$ AME$(N,d)$ states such that its members are pairwise locally unitarily inequivalent and every AME$(N,d)$ state is locally unitarily equivalent to a member of the list?",
+  "why_open": "Rajchel-Mieldzioć, Bistroń, Rico, Lakshminarayan and Życzkowski pose this as open problem T5 in their 2026 review: “Are there parameters $N$ and $d$ for which the number of non-equivalent AME$(N,d)$ states is larger than one but finite?” Their Eq. (37) defines local-unitary equivalence.\n\nSection VII records one class for AME$(4,3)$ and infinitely many for AME$(4,d)$ when $d\\ge4$. These describe the full families at those parameters and leave T5 open. The QIQCOP Zoo records the same open question as Eq. (3) of entry op_0c86d9293aba3b01.",
+  "references": [
+    "https://doi.org/10.1088/1361-6633/ae672a",
+    "https://arxiv.org/html/2508.04777v3#S11",
+    "https://doi.org/10.1103/PhysRevA.108.032412",
+    "https://qiqc-op.com/problem/op_0c86d9293aba3b01/"
+  ],
+  "fields": [
+    "Quantum Information",
+    "Quantum Mechanics"
+  ],
+  "verify": "lean",
+  "verify_note": "In Lean 4 with Mathlib, use amplitudes indexed by Fin N → Fin d, finite sums for the reduced matrix entries, and Matrix.unitaryGroup for each local matrix. A proof of existence must give a finite family with at least two members, prove that each member is AME, prove pairwise local-unitary inequivalence, and show that the family covers every AME state at the chosen parameters. A negative answer must prove the negation of this existence statement.",
+  "authors": [
+    "Grzegorz Rajchel-Mieldzioć",
+    "Rafał Bistroń",
+    "Albert Rico",
+    "Arul Lakshminarayan",
+    "Karol Życzkowski"
+  ],
+  "year": 2026,
+  "proposer": "rpinho"
+}
