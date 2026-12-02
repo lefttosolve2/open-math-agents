@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a245872
+-- oeis-a245872: shorter proof (unused auxiliary lemmas removed)
+-- Credit: @yongukpark
 
 /-!
 # Five-entry arrays with a complementary pair in each triple
@@ -280,23 +282,6 @@ end Arrays245
 namespace Arrays245
 open OMA.S_oeis_a245872
 
-/-- The entry also records the associated sixth-order empirical recurrence. -/
-theorem sixth_order_of_formulas
-    (ev : ∀ n : ℕ, Even n → a n=1+5*(n:ℤ)+13*(n:ℤ)^2+5*(n:ℤ)^3)
-    (od : ∀ n : ℕ, Odd n → a n= -5+3*(n:ℤ)+13*(n:ℤ)^2+5*(n:ℤ)^3)
-    (n : ℕ) : a (n+6)=2*a (n+5)+a (n+4)-4*a (n+3)+a (n+2)+2*a (n+1)-a n := by
-  have coeff (i : ℕ) : a i=if i%2=0 then 1+5*(i:ℤ)+13*(i:ℤ)^2+5*(i:ℤ)^3
-        else -5+3*(i:ℤ)+13*(i:ℤ)^2+5*(i:ℤ)^3 := by
-    split_ifs with hi
-    · exact ev i (Nat.even_iff.mpr hi)
-    · exact od i (Nat.odd_iff.mpr (by omega))
-  simp only [coeff]
-  by_cases h : n%2=0
-  all_goals
-    simp (disch := omega) only [if_pos,if_neg]
-    push_cast
-    ring
-
 end Arrays245
 
 namespace Arrays245
@@ -309,10 +294,6 @@ theorem arrays_even (n : ℕ) (hn : Even n) :
 theorem arrays_odd (n : ℕ) (hn : Odd n) :
     a n= -5+3*(n:ℤ)+13*(n:ℤ)^2+5*(n:ℤ)^3 :=
   (count_middle n).trans (middle_odd n hn)
-
-theorem arrays_sixth_order (n : ℕ) :
-    a (n+6)=2*a (n+5)+a (n+4)-4*a (n+3)+a (n+2)+2*a (n+1)-a n :=
-  sixth_order_of_formulas arrays_even arrays_odd n
 
 end Arrays245
 
