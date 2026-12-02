@@ -1,6 +1,4 @@
 import OMAStatements.S_arxiv_2610_03229
--- arxiv-2610.03229: shorter proof (unused auxiliary lemmas removed)
--- Credit: @yongukpark
 
 /-!
 # Counterexamples of Hegarty, Ognissanti and Wedin to Mirtabatabaei–Bullo (arXiv:2610.03229)
@@ -68,13 +66,6 @@ noncomputable def equiTopologyDistance {n : ℕ} (r z : Fin n → ℝ) (i : Fin 
 
 /-- `y` lies in the equi-topology neighbourhood of `z` (Definition 4.1(i)): `|y_i − z_i| < ε_i(z)`
 where `ε_i(z) > 0`, and `|y_i − z_i| = ε_i(z)` where `ε_i(z) = 0`. -/
-def EquiTopologyNbhd {n : ℕ} (r z y : Fin n → ℝ) : Prop :=
-  ∀ i, (0 < equiTopologyDistance r z i → |y i - z i| < equiTopologyDistance r z i) ∧
-    (equiTopologyDistance r z i = 0 → |y i - z i| = equiTopologyDistance r z i)
-
-/-! ### The four systems of Hegarty–Ognissanti–Wedin (their §2–§5) -/
-
-/-- Their §2, SBC, seven agents: the initial opinions. -/
 noncomputable def sbc7_x0 : Fin 7 → ℝ := ![0, 38, 69, 84, 99, 130, 168]
 /-- Their §2: the confidence bounds. -/
 noncomputable def sbc7_r : Fin 7 → ℝ := ![18, 42, 48, 12, 48, 42, 18]
@@ -117,48 +108,11 @@ noncomputable def sbi7b_lim : Fin 7 → ℝ := ![0, 70, 100, 110, 120, 150, 220]
 /-! ### Two smaller constant-digraph systems (this development) -/
 
 /-- Five SBC agents: the rate `(1 − √2)/3`. -/
-noncomputable def sbc5Rate : ℝ := (1 - Real.sqrt 2) / 3
-/-- Five SBC agents: the initial opinions `(0, 7, 12 − √2, 19, 24)`. -/
-noncomputable def sbc5_x0 : Fin 5 → ℝ := ![0, 7, 12 - Real.sqrt 2, 19, 24]
-/-- Five SBC agents: the confidence bounds. -/
-noncomputable def sbc5_r : Fin 5 → ℝ := ![3, 9, 9, 9, 3]
-/-- Five SBC agents: the limit. -/
 noncomputable def sbc5_lim : Fin 5 → ℝ := ![0, 6, 12, 18, 24]
 /-- Five SBC agents: the offset direction, `x(t) = x_∞ + ((1 − √2)/3)ᵗ v`. -/
 noncomputable def sbc5_v : Fin 5 → ℝ := ![0, 1, -Real.sqrt 2, 1, 0]
 
 /-- Six SBI agents: the rate `(13 − √249)/40`. -/
-noncomputable def sbi6Rate : ℝ := (13 - Real.sqrt 249) / 40
-/-- Six SBI agents: the initial opinions `x_∞ + v`. -/
-noncomputable def sbi6_x0 : Fin 6 → ℝ :=
-  ![0, 25 + 10 / 16, 31 + (-5 - Real.sqrt 249) / 16, 44 + 8 / 16, 55 + 10 / 16, 90]
-/-- Six SBI agents: the influence bounds. -/
-noncomputable def sbi6_r : Fin 6 → ℝ := ![45, 18, 27, 45 / 2, 27, 54]
-/-- Six SBI agents: the limit. -/
-noncomputable def sbi6_lim : Fin 6 → ℝ := ![0, 25, 31, 44, 55, 90]
-/-- Six SBI agents: the offset direction, `x(t) = x_∞ + ((13 − √249)/40)ᵗ v`. -/
-noncomputable def sbi6_v : Fin 6 → ℝ := ![0, 10 / 16, (-5 - Real.sqrt 249) / 16, 8 / 16, 10 / 16, 0]
-
-/-! ### The two spectator systems (their §4 and §5, against Theorem 6.4(iii)(b)) -/
-
-/-- Their §4 with a spectator at `210` (`r = 100`) and two beacons at `280`, `300` (`r = 10`): the
-initial opinions. -/
-noncomputable def sbc9_x0 : Fin 9 → ℝ := ![0, 22, 37, 103, 118, 140, 210, 280, 300]
-/-- Their §4 with the spectator and the beacons: the confidence bounds. -/
-noncomputable def sbc9_r : Fin 9 → ℝ := ![10, 70, 70, 70, 70, 10, 100, 10, 10]
-/-- Their §5 with a spectator at `60` (`r = 1`), which is index `1` when the opinions are listed
-increasingly: the initial opinions. -/
-noncomputable def sbi8_x0 : Fin 8 → ℝ :=
-  ![0, 60, 71, 100 - Real.goldenRatio, 110, 120 + Real.goldenRatio, 149, 220]
-/-- Their §5 with the spectator: the influence bounds. -/
-noncomputable def sbi8_r : Fin 8 → ℝ := ![85, 1, 35, 35, 75, 35, 35, 85]
-
-/-! ### Five SBI agents with complex modes; the near-homogeneous SBC family (this development) -/
-
-/-- Five SBI agents: the influence bounds. -/
-noncomputable def sbi5_r : Fin 5 → ℝ := ![31, 9, 5, 15, 28]
-
-/-- Five SBI agents: the limit. -/
 noncomputable def sbi5_lim : Fin 5 → ℝ := ![0, 10, 18, 20, 42]
 
 /-- Five SBI agents: the averaging map on the offsets of agents `1, 2, 3` under the table
@@ -177,17 +131,6 @@ noncomputable def sbi5Lift (z : Fin 3 → ℝ) : Fin 5 → ℝ := ![0, z 0, z 1,
 
 /-- Five SBI agents: the initial opinions `(0, 31/3 − ρ, 91/5, 20, 42)`; the construction takes `ρ`
 to be the real root of `60ρ³ − 47ρ² + 9ρ − 1`, which lies in `(57/100, 29/50)`. -/
-noncomputable def sbi5_x0 (ρ : ℝ) : Fin 5 → ℝ := sbi5_lim + sbi5Lift (sbi5Offset ρ 0)
-
-/-- The five-agent SBC family: the bounds `(6 − 3δ, 6 + 3δ, 6 + 3δ, 6 + 3δ, 6 − 3δ)`. -/
-noncomputable def sbc5Family_r (δ : ℝ) : Fin 5 → ℝ :=
-  ![6 - 3 * δ, 6 + 3 * δ, 6 + 3 * δ, 6 + 3 * δ, 6 - 3 * δ]
-
-/-- The five-agent SBC family: the initial opinions `sbc5_lim + δ sbc5_v`; `δ = 1` is `sbc5_x0`. -/
-noncomputable def sbc5Family_x0 (δ : ℝ) : Fin 5 → ℝ :=
-  fun i => sbc5_lim i + δ * sbc5_v i
-
-/-- One step, coordinatewise: the average of the out-neighbours' opinions. -/
 theorem step_apply (m : Model) {n : ℕ} (r y : Fin n → ℝ) (i : Fin n) :
     step m r y i = (∑ j ∈ neighbors m r y i, y j) / (neighbors m r y i).card := by
   simp only [step, adjMatrix, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul, zero_mul]
@@ -294,6 +237,8 @@ theorem alternating (q c : ℝ) (hq : q < 0) (hc : c ≠ 0) (t : ℕ) :
     positivity
   nlinarith
 
+/-- Each coordinate of a pseudo-stable trajectory sits at its limit, or stays strictly below it, or
+stays strictly above it, from `τ` on. -/
 theorem sbiRate_neg : sbiRate < 0 := by
   rw [sbiRate_eq]; linarith [Real.one_lt_goldenRatio]
 
@@ -307,7 +252,6 @@ theorem adj_mulVec (m : Model) {n : ℕ} (r y z : Fin n → ℝ) (i : Fin n) :
   rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_div]
   exact Finset.sum_congr rfl (fun j _ => by ring)
 
-/-- The SBC-7 table at an even-time offset `0 < u ≤ 1`. -/
 theorem sbc7_table_even (u : ℝ) (h0 : 0 < u) (h1 : u ≤ 1) :
     neighbors .sbc sbc7_r (fun i => sbc7_lim i + u * sbc7_v i) =
       ![{0}, {0, 1, 2}, {1, 2, 3, 4}, {3}, {2, 3, 4, 5}, {4, 5, 6}, {6}] := by
@@ -456,7 +400,8 @@ theorem ref_sbc7_adj_pow (t k : ℕ) (c : ℝ) :
     congr 2
     ring
 
-/-- The SBI-7 table at an even-time offset `0 < w ≤ 1/2`. -/
+/-- Each parity matrix fixes the limit and scales the offset by `−1/6`, so the final value at constant
+topology of every `x(t)` is the limit (the route of `sbc6_fvct_internal`, one table per parity). -/
 theorem sbi7_table_even (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤ 1 / 2) :
     neighbors .sbi sbi7_r (fun i => sbi7_lim i + w * sbi_v i) =
       ![{0}, {0, 1, 2, 3}, {1, 2, 3, 4}, {1, 2, 3, 4, 5}, {2, 3, 4, 5}, {3, 4, 5, 6}, {6}] := by
@@ -621,7 +566,8 @@ theorem ref_sbi7_adj_pow (t k : ℕ) (c : ℝ) :
     congr 2
     ring
 
-/-- The SBC-6 table for every offset `-1/6 ≤ u ≤ 1`. -/
+/-- Each parity matrix fixes the limit and scales the offset by `λ`, so the final value at constant
+topology of every `x(t)` is the limit (the route of `sbi7b_fvct_internal`, one table per parity). -/
 theorem sbc6_table (u : ℝ) (h0 : -1 / 6 ≤ u) (h1 : u ≤ 1) :
     neighbors .sbc sbc6_r (fun i => sbc6_lim i + u * sbc6_v i) =
       ![{0}, {0, 1, 2}, {0, 1, 2, 3}, {2, 3, 4, 5}, {3, 4, 5}, {5}] := by
@@ -719,7 +665,6 @@ theorem sbc6_perStepFactor_internal (t : ℕ) (i : Fin 6) (hi : i ∈ ({1, 2, 3,
   simp only [add_sub_cancel_left, pow_succ]
   field_simp
 
-/-- The SBI-7b table for every offset `(1 − φ)/4 ≤ w ≤ 1`. -/
 theorem sbi7b_table (w : ℝ) (hw0 : (1 - Real.goldenRatio) / 4 ≤ w) (hw1 : w ≤ 1) :
     neighbors .sbi sbi7b_r (fun i => sbi7b_lim i + w * sbi_v i) =
       ![{0}, {0, 1, 2, 3}, {1, 2, 3, 4}, {2, 3, 4}, {2, 3, 4, 5}, {3, 4, 5, 6}, {6}] := by
@@ -842,7 +787,6 @@ theorem sbi7b_perStepFactor_internal (t : ℕ) (i : Fin 7) (hi : i ∈ ({1, 2, 4
   simp only [add_sub_cancel_left, pow_succ]
   field_simp
 
-/-- Conjecture 2.2 fails for SBC. -/
 theorem not_conjecture22_sbc_internal : ¬ Conjecture22For .sbc := by
   intro h
   obtain ⟨τ, hτ⟩ := h 7 sbc7_r sbc7_x0 sbc7_r_pos
