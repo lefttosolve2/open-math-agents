@@ -425,7 +425,7 @@ private instance (q : ℕ) (data : List ℕ) : Decidable (CheckedRow q data) := 
   unfold CheckedRow
   infer_instance
 
-private theorem checkedRow_sound {p q : ℕ} {data : List ℕ}
+private theorem crs {p q : ℕ} {data : List ℕ}
     (hp : p.Prime) (hlo : 2*q < p) (hhi : p^2 < q^3) (hmod : p%3 ≠ q%3)
     (hres : p%20=3 ∨ p%20=7) (hpass : sieveCubic p q = true) (hcheck : CheckedRow q data) :
     ∃ d, signCertificate p q d = true := by
@@ -439,92 +439,80 @@ private theorem checkedRow_sound {p q : ℕ} {data : List ℕ}
   omega
 
 
-private def row01 : List ℕ := [
+def c01 : CheckedRow 67 [
   0
-]
-private def checked01 : CheckedRow 67 row01 := by decide +kernel
+] := by decide +kernel
 
-private def row02 : List ℕ := [
+def c02 : CheckedRow 107 [
   0x3a000040004
-]
-private def checked02 : CheckedRow 107 row02 := by decide +kernel
+] := by decide +kernel
 
-private def row05 : List ℕ := [
+def c05 : CheckedRow 227 [
   0x85007
-]
-private def checked05 : CheckedRow 227 row05 := by decide +kernel
+] := by decide +kernel
 
-private def row07 : List ℕ := [
+def c07 : CheckedRow 307 [
   0xb3009,
   0
-]
-private def checked07 : CheckedRow 307 row07 := by decide +kernel
+] := by decide +kernel
 
-private def row08 : List ℕ := [
+def c08 : CheckedRow 347 [
   0xb60010b70010be0040c10050cc00b,
   0
-]
-private def checked08 : CheckedRow 347 row08 := by decide +kernel
+] := by decide +kernel
 
-private def row11 : List ℕ := [
+def c11 : CheckedRow 467 [
   0xf7002,
   0xf30000f50010f5001
-]
-private def checked11 : CheckedRow 467 row11 := by decide +kernel
+] := by decide +kernel
 
-private def row13 : List ℕ := [
+def c13 : CheckedRow 547 [
   0x12500312600412a00613300a1a806900009d,
   0x11b00011b00011b00111e00111e001124003,
   0x11900011900011a00011a00011a000
-]
-private def checked13 : CheckedRow 547 row13 := by decide +kernel
+] := by decide +kernel
 
-private def row14 : List ℕ := [
+def c14 : CheckedRow 587 [
   0,
   0x139003,
   0
-]
-private def checked14 : CheckedRow 587 row14 := by decide +kernel
+] := by decide +kernel
 
-private def row19 : List ℕ := [
+def c19 : CheckedRow 787 [
   0x1c301400012a,
   0x19d00219e0031a6006,
   0x19500119800119800119900119900119b002,
   0x194000195001195001,
   0x192000
-]
-private def checked19 : CheckedRow 787 row19 := by decide +kernel
+] := by decide +kernel
 
-private def row20 : List ℕ := [
+def c20 : CheckedRow 827 [
   0x1de0181f30262a70c4,
   0x1b40031b80051b90051bb006,
   0x1ab0011ab0011ac0011ad0011ae0011af0021b1002,
   0,
   0x1a70001a7000
-]
-private def checked20 : CheckedRow 827 row20 := by decide +kernel
+] := by decide +kernel
 
-private def row22 : List ℕ := [
+def c22 : CheckedRow 907 [
   0x21d02623a03b,
   0x1f300c,
   0x1da002,
   0x1d20011d30011d40011d5001,
   0x1cf0001d00001d0000,
   0x1cf0001cf000
-]
-private def checked22 : CheckedRow 907 row22 := by decide +kernel
+] := by decide +kernel
 
-private def row23 : List ℕ := [
+def c23 : CheckedRow 947 [
   0x218014232025,
   0x212011,
   0x1ec0021ed0021ed0021ed0021ef002,
   0x1e60011e80011e9001,
   0x1e40001e40001e50001e5000,
   0x1e3000
-]
-private def checked23 : CheckedRow 947 row23 := by decide +kernel
+] := by decide +kernel
 
-private def row29 : List ℕ := [
+def c29 : CheckedRow 1187 [
   0x2db0422df0452f805834e0a23760c600019a0000f2,
   0x27e00928300b28400c28600d28600d28700d28f01129001229c0182a001a2b1024,
   0x26d00326e00426f00427500627a008,
@@ -533,10 +521,9 @@ private def row29 : List ℕ := [
   0x25f001260001260001260001260001260001261001261001,
   0x25d00025d00025e00025e00025e00025e00025e00025e000,
   0x25c00025c00025c00025c00025c00025c00025c00025c00025d00025d00025d000
-]
-private def checked29 : CheckedRow 1187 row29 := by decide +kernel
+] := by decide +kernel
 
-private def row32 : List ℕ := [
+def c32 : CheckedRow 1307 [
   0x332052000193,
   0x2c300c2c400d2c400d2cf0122d90172f102530102f,
   0x2b00052b10062b20062b70072b70082bb0092bf00a,
@@ -547,10 +534,9 @@ private def row32 : List ℕ := [
   0x29a00029b00029b00029b00029b000,
   0x298000298000298000298000299000299000299000299000299000,
   0x298000
-]
-private def checked32 : CheckedRow 1307 row32 := by decide +kernel
+] := by decide +kernel
 
-private def row35 : List ℕ := [
+def c35 : CheckedRow 1427 [
   0,
   0,
   0x2f10062f90092fb00a,
@@ -562,10 +548,9 @@ private def row35 : List ℕ := [
   0x2d60002d70002d8000,
   0,
   0x2d50002d5000
-]
-private def checked35 : CheckedRow 1427 row35 := by decide +kernel
+] := by decide +kernel
 
-private def row40 : List ℕ := [
+def c40 : CheckedRow 1627 [
   0x4870de000261,
   0,
   0x36400b36800c36b00d,
@@ -579,10 +564,9 @@ private def row40 : List ℕ := [
   0x33b00033b000,
   0,
   0x33900033a000
-]
-private def checked40 : CheckedRow 1627 row40 := by decide +kernel
+] := by decide +kernel
 
-private def row41 : List ℕ := [
+def c41 : CheckedRow 1667 [
   0x49e0de65d28b0002a7000257,
   0x3ab0233ad0243bc02c3c30313e404742f080,
   0x37900b37b00b37f00d38501038b01238c01339401739601739601839c01b,
@@ -597,10 +581,9 @@ private def row41 : List ℕ := [
   0x34f00034f00034f00034f00034f00034f00034f00034f000,
   0x34d00034d00034d00034e00034e00034e00034e00034e00034e00034e00034e000,
   0x34d00034d000
-]
-private def checked41 : CheckedRow 1667 row41 := by decide +kernel
+] := by decide +kernel
 
-private def row43 : List ℕ := [
+def c43 : CheckedRow 1747 [
   0x5271320001eb,
   0x3d10203db0263e702d3f00334650874850a2,
   0x3ae0103b30123b40123c601a3c801c,
@@ -616,10 +599,9 @@ private def row43 : List ℕ := [
   0x377000377000377000377000,
   0x376000376000376000376000376000376000376000,
   0x375000
-]
-private def checked43 : CheckedRow 1747 row43 := by decide +kernel
+] := by decide +kernel
 
-private def row44 : List ℕ := [
+def c44 : CheckedRow 1787 [
   0,
   0x41a040,
   0x3c60113d3017,
@@ -635,10 +617,9 @@ private def row44 : List ℕ := [
   0x38b00038b000,
   0x38a00038b000,
   0x38a000
-]
-private def checked44 : CheckedRow 1787 row44 := by decide +kernel
+] := by decide +kernel
 
-private def row46 : List ℕ := [
+def c46 : CheckedRow 1867 [
   0,
   0x42002942102a43503647e069,
   0x3f50133f50133fc01641102141302241c027,
@@ -655,10 +636,9 @@ private def row46 : List ℕ := [
   0x3b30003b30003b40003b40003b40003b4000,
   0x3b20003b20003b20003b20003b30003b30003b30003b3000,
   0x3b2000
-]
-private def checked46 : CheckedRow 1867 row46 := by decide +kernel
+] := by decide +kernel
 
-private def row47 : List ℕ := [
+def c47 : CheckedRow 1907 [
   0,
   0,
   0,
@@ -676,10 +656,9 @@ private def row47 : List ℕ := [
   0,
   0,
   0
-]
-private def checked47 : CheckedRow 1907 row47 := by decide +kernel
+] := by decide +kernel
 
-private def row49 : List ℕ := [
+def c49 : CheckedRow 1987 [
   0,
   0x4cd07350309d5470d6,
   0x43701543f01944601c44f021,
@@ -698,10 +677,9 @@ private def row49 : List ℕ := [
   0x3ef0003ef0003ef0003f00003f0000,
   0x3ee0003ee0003ee0003ef0003ef000,
   0x3ee000
-]
-private def checked49 : CheckedRow 1987 row49 := by decide +kernel
+] := by decide +kernel
 
-private def row50 : List ℕ := [
+def c50 : CheckedRow 2027 [
   0,
   0x49403c4b004f4b5052,
   0x44a01444e01645401945c01d46c02547802c47e02f,
@@ -720,10 +698,9 @@ private def row50 : List ℕ := [
   0x404000404000404000404000,
   0x403000403000403000403000403000,
   0x402000402000402000403000403000403000403000
-]
-private def checked50 : CheckedRow 2027 row50 := by decide +kernel
+] := by decide +kernel
 
-private def row56 : List ℕ := [
+def c56 : CheckedRow 2267 [
   0,
   0,
   0,
@@ -746,10 +723,9 @@ private def row56 : List ℕ := [
   0x47c000,
   0x47b00047b000,
   0
-]
-private def checked56 : CheckedRow 2267 row56 := by decide +kernel
+] := by decide +kernel
 
-private def row58 : List ℕ := [
+def c58 : CheckedRow 2347 [
   0,
   0x5ff0ca63c0fd,
   0x51c029,
@@ -773,10 +749,9 @@ private def row58 : List ℕ := [
   0x4a40004a40004a40004a40004a4000,
   0x4a30004a40004a40004a4000,
   0
-]
-private def checked58 : CheckedRow 2347 row58 := by decide +kernel
+] := by decide +kernel
 
-private def row61 : List ℕ := [
+def c61 : CheckedRow 2467 [
   0,
   0x3e2,
   0x55902856302e568031584041,
@@ -801,10 +776,9 @@ private def row61 : List ℕ := [
   0x4e10004e1000,
   0x4e00004e0000,
   0x4df0004df0004df0004e0000
-]
-private def checked61 : CheckedRow 2467 row61 := by decide +kernel
+] := by decide +kernel
 
-private def row67 : List ℕ := [
+def c67 : CheckedRow 2707 [
   0,
   0x68709b6f20ef72d1218141f188225900033a,
   0x606043626057,
@@ -833,10 +807,9 @@ private def row67 : List ℕ := [
   0x559000559000559000559000559000,
   0x558000558000,
   0x558000
-]
-private def checked67 : CheckedRow 2707 row67 := by decide +kernel
+] := by decide +kernel
 
-private def row76 : List ℕ := [
+def c76 : CheckedRow 3067 [
   0,
   0x9d22d50003eb0003cc,
   0,
@@ -871,10 +844,9 @@ private def row76 : List ℕ := [
   0x60d000,
   0x60d000,
   0
-]
-private def checked76 : CheckedRow 3067 row76 := by decide +kernel
+] := by decide +kernel
 
-private def row79 : List ℕ := [
+def c79 : CheckedRow 3187 [
   0,
   0x84c13485e1438731558e11b5,
   0x75207477308b,
@@ -911,10 +883,9 @@ private def row79 : List ℕ := [
   0x64a00064a00064a000,
   0x649000649000649000649000,
   0x649000
-]
-private def checked79 : CheckedRow 3187 row79 := by decide +kernel
+] := by decide +kernel
 
-private def row82 : List ℕ := [
+def c82 : CheckedRow 3307 [
   0,
   0x94c1d9a522cc000497,
   0x79007379c07b7a107e7ab0857ae0877be0927c909a7e20ac82d0e587511f89d140,
@@ -953,10 +924,9 @@ private def row82 : List ℕ := [
   0x686000686000686000686000,
   0x685000685000685000686000686000686000686000,
   0x685000685000
-]
-private def checked82 : CheckedRow 3307 row82 := by decide +kernel
+] := by decide +kernel
 
-private def row83 : List ℕ := [
+def c83 : CheckedRow 3347 [
   0,
   0x4fc0003ba,
   0x8080b88280d08490ea,
@@ -995,10 +965,9 @@ private def row83 : List ℕ := [
   0x69a00069a00069a00069a000,
   0x69a00069a00069a00069a00069a00069a000,
   0x69900069900069a00069a000
-]
-private def checked83 : CheckedRow 3347 row83 := by decide +kernel
+] := by decide +kernel
 
-private def row86 : List ℕ := [
+def c86 : CheckedRow 3467 [
   0,
   0x9ad1e0,
   0x7f507d,
@@ -1039,10 +1008,9 @@ private def row86 : List ℕ := [
   0x6d60006d7000,
   0x6d6000,
   0x6d6000
-]
-private def checked86 : CheckedRow 3467 row86 := by decide +kernel
+] := by decide +kernel
 
-private def row88 : List ℕ := [
+def c88 : CheckedRow 3547 [
   0,
   0,
   0x8420958530a090d13092013f,
@@ -1085,10 +1053,9 @@ private def row88 : List ℕ := [
   0x6fe0006ff0006ff000,
   0x6fe0006fe000,
   0x6fe0006fe000
-]
-private def checked88 : CheckedRow 3547 row88 := by decide +kernel
+] := by decide +kernel
 
-private def row97 : List ℕ := [
+def c97 : CheckedRow 3907 [
   0,
   0xbf43140004560003ec0003ba000312,
   0x9550cf95c0d496e0e29770e898e0fa9c31239c8127a14165a21171b6b294,
@@ -1137,10 +1104,9 @@ private def row97 : List ℕ := [
   0x7b30007b30007b30007b30007b30007b30007b30007b30007b30007b30007b30007b3000,
   0x7b30007b30007b30007b30007b30007b30007b30007b3000,
   0x7b30007b30007b30007b30007b30007b3000
-]
-private def checked97 : CheckedRow 3907 row97 := by decide +kernel
+] := by decide +kernel
 
-private def row98 : List ℕ := [
+def c98 : CheckedRow 3947 [
   0,
   0,
   0xb7728b,
@@ -1190,64 +1156,63 @@ private def row98 : List ℕ := [
   0x7c7000,
   0x7c7000,
   0
-]
-private def checked98 : CheckedRow 3947 row98 := by decide +kernel
+] := by decide +kernel
 
-private def validIndices : List ℕ := [1, 2, 5, 7, 8, 11, 13, 14, 19, 20, 22, 23, 29, 32, 35, 40, 41, 43, 44, 46, 47, 49, 50, 56, 58, 61, 67, 76, 79, 82, 83, 86, 88, 97, 98]
+private def vi : List ℕ := [1, 2, 5, 7, 8, 11, 13, 14, 19, 20, 22, 23, 29, 32, 35, 40, 41, 43, 44, 46, 47, 49, 50, 56, 58, 61, 67, 76, 79, 82, 83, 86, 88, 97, 98]
 
-private theorem checkedIndices : (List.range 100).all
-    (fun i => !possiblePrime (qFromIndex i) || validIndices.contains i) = true := by
+private theorem ci : (List.range 100).all
+    (fun i => !possiblePrime (qFromIndex i) || vi.contains i) = true := by
   decide +kernel
 
-private theorem index_mem {i : ℕ} (hi : i<100) (hq : (qFromIndex i).Prime) :
-    i ∈ validIndices := by
-  have h := List.all_eq_true.mp checkedIndices i (List.mem_range.mpr hi)
+private theorem im {i : ℕ} (hi : i<100) (hq : (qFromIndex i).Prime) :
+    i ∈ vi := by
+  have h := List.all_eq_true.mp ci i (List.mem_range.mpr hi)
   have hs := prime_possiblePrime hq
   simpa [hs] using h
 
-private theorem check_for_index {p i : ℕ} (hp : p.Prime) (hi : i<100)
-    (hq : (qFromIndex i).Prime) (hlo : 2*qFromIndex i<p)
-    (hhi : p^2<(qFromIndex i)^3) (hmod : p%3≠qFromIndex i%3)
-    (hres : p%20=3 ∨ p%20=7) (hpass : sieveCubic p (qFromIndex i) = true) :
+private theorem check_for_index {p i : ℕ} (x1 : p.Prime) (x2 : i<100)
+    (x3 : (qFromIndex i).Prime) (x4 : 2*qFromIndex i<p)
+    (x5 : p^2<(qFromIndex i)^3) (x6 : p%3≠qFromIndex i%3)
+    (x7 : p%20=3 ∨ p%20=7) (x8 : sieveCubic p (qFromIndex i) = true) :
     ∃ d, signCertificate p (qFromIndex i) d = true := by
-  have hvalid := index_mem hi hq
-  simp only [validIndices, List.mem_cons, List.not_mem_nil, or_false] at hvalid
+  have hvalid := im x2 x3
+  simp only [vi, List.mem_cons, List.not_mem_nil, or_false] at hvalid
   rcases hvalid with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked01
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked02
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked05
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked07
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked08
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked11
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked13
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked14
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked19
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked20
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked22
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked23
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked29
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked32
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked35
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked40
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked41
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked43
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked44
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked46
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked47
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked49
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked50
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked56
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked58
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked61
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked67
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked76
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked79
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked82
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked83
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked86
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked88
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked97
-  · exact checkedRow_sound hp hlo hhi hmod hres hpass checked98
+  · exact crs x1 x4 x5 x6 x7 x8 c01
+  · exact crs x1 x4 x5 x6 x7 x8 c02
+  · exact crs x1 x4 x5 x6 x7 x8 c05
+  · exact crs x1 x4 x5 x6 x7 x8 c07
+  · exact crs x1 x4 x5 x6 x7 x8 c08
+  · exact crs x1 x4 x5 x6 x7 x8 c11
+  · exact crs x1 x4 x5 x6 x7 x8 c13
+  · exact crs x1 x4 x5 x6 x7 x8 c14
+  · exact crs x1 x4 x5 x6 x7 x8 c19
+  · exact crs x1 x4 x5 x6 x7 x8 c20
+  · exact crs x1 x4 x5 x6 x7 x8 c22
+  · exact crs x1 x4 x5 x6 x7 x8 c23
+  · exact crs x1 x4 x5 x6 x7 x8 c29
+  · exact crs x1 x4 x5 x6 x7 x8 c32
+  · exact crs x1 x4 x5 x6 x7 x8 c35
+  · exact crs x1 x4 x5 x6 x7 x8 c40
+  · exact crs x1 x4 x5 x6 x7 x8 c41
+  · exact crs x1 x4 x5 x6 x7 x8 c43
+  · exact crs x1 x4 x5 x6 x7 x8 c44
+  · exact crs x1 x4 x5 x6 x7 x8 c46
+  · exact crs x1 x4 x5 x6 x7 x8 c47
+  · exact crs x1 x4 x5 x6 x7 x8 c49
+  · exact crs x1 x4 x5 x6 x7 x8 c50
+  · exact crs x1 x4 x5 x6 x7 x8 c56
+  · exact crs x1 x4 x5 x6 x7 x8 c58
+  · exact crs x1 x4 x5 x6 x7 x8 c61
+  · exact crs x1 x4 x5 x6 x7 x8 c67
+  · exact crs x1 x4 x5 x6 x7 x8 c76
+  · exact crs x1 x4 x5 x6 x7 x8 c79
+  · exact crs x1 x4 x5 x6 x7 x8 c82
+  · exact crs x1 x4 x5 x6 x7 x8 c83
+  · exact crs x1 x4 x5 x6 x7 x8 c86
+  · exact crs x1 x4 x5 x6 x7 x8 c88
+  · exact crs x1 x4 x5 x6 x7 x8 c97
+  · exact crs x1 x4 x5 x6 x7 x8 c98
 
 
 theorem bounded : OMA.R_OeisA56777_comesFromPrimeQuadruple_of_a_R2_H2_R1_H2_R1.H1 := by
