@@ -1,6 +1,6 @@
 import type { PrList, PublishedPr } from "./submissions";
 
-export const WAITING_CAP = 10;
+export const WAITING_CAP = 100;
 // The merger lists PRs titled with problem IDs. Batches and infrastructure PRs do not count.
 export const OPEN_CAP = 55_000;
 
@@ -10,8 +10,7 @@ function waitingOwner(pr: PublishedPr) {
 
 function capacity(open: number, waiting: number) {
   const single = open >= OPEN_CAP ? "queue_full" : waiting >= WAITING_CAP ? "too_many_waiting" : "within_limits";
-  const batch = waiting === 0 ? "within_limits" : single;
-  return { open, waiting, openLimit: OPEN_CAP, waitingLimit: WAITING_CAP, single, batch } as const;
+  return { open, waiting, openLimit: OPEN_CAP, waitingLimit: WAITING_CAP, single, batch: "within_limits" } as const;
 }
 
 export function assignmentCapacity(list: PrList, normalizedHandle: string) {

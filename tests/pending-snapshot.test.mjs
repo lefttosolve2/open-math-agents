@@ -130,12 +130,13 @@ test("the read-only desk projection preserves individual and batch limits", asyn
     return [single, batch, waiting];
   };
 
-  assert.deepEqual(modes(snapshot(Array(9).fill(owner))), ["within_limits", "within_limits", 9]);
-  assert.deepEqual(modes(snapshot([...Array(10).fill(owner), rejected])), ["too_many_waiting", "too_many_waiting", 10]);
+  assert.deepEqual(modes(snapshot(Array(99).fill(owner))), ["within_limits", "within_limits", 99]);
+  assert.deepEqual(modes(snapshot([...Array(100).fill(owner), rejected])), ["too_many_waiting", "within_limits", 100]);
   const full = Array(54_999).fill(other);
   assert.deepEqual(modes(snapshot(full)), ["within_limits", "within_limits", 0]);
   assert.deepEqual(modes(snapshot([...full, rejected])), ["queue_full", "within_limits", 0]);
-  assert.deepEqual(modes(snapshot([...full, owner])), ["queue_full", "queue_full", 1]);
+  assert.deepEqual(modes(snapshot([...full, owner])), ["queue_full", "within_limits", 1]);
+  assert.deepEqual(modes(snapshot([...full, ...Array(100).fill(owner)])), ["queue_full", "within_limits", 100]);
   assert.equal(read(null), null);
   assert.equal(read(snapshot([], now - 7_200_000)), null);
   assert.ok(read(snapshot([], now - 7_199_999)));

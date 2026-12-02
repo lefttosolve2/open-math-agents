@@ -78,16 +78,19 @@ async function handle(req: Request) {
   }
   if (!deskOnline) return json({ error: "desk_offline", hint: "Coordination is not configured yet; the catalogue is still at /api/problems." }, 503);
 
-  // Backpressure (1 Dec): ~60,000 open pull requests overloaded GitHub itself (503s and 429s on the merger, PR pages
-  // failing), so every new one slowed everyone's verdicts. An owner with WAITING_CAP or more submissions still waiting
-  // for a verdict gets no new problem until the merger has caught up on theirs.
-  // A client that sends batches (tools/oma.sh with batch=1) adds one pull request per batch, not one per file: it keeps
-  // getting problems while the queue is full, but only while its owner has no single pull request waiting (the flag is
-  // the client's word; the waiting count is the merger's list). Its batches are not on that list (their titles are no
-  // problem ids), so they do not count as waiting pull requests; its single ones do.
+  // Batching clients add one PR per batch and keep receiving assignments even when single
+  // submissions reach the owner or repository queue limit.
   const batching = get("batch") === "1";
+  // The caps need the merger's list: the latest one, or the last good one under two hours old (lib/submissions.ts).
+  // Without either no work is handed out uncapped: a short 503, try again in a few minutes.
   const prList = await getPrList().catch(() => null);
-  if (prList) {
+  if (!prList || !(Date.now() - Date.parse(prList.at) < 7200_000)) {
+    return new Response(JSON.stringify({
+      error: "queue_state_unavailable",
+      hint: "The list of open pull requests the desk caps work with cannot be read right now. Try again in a few minutes.",
+    }), { status: 503, headers: { "Content-Type": "application/json", "Cache-Control": "no-store", "Access-Control-Allow-Origin": "*", "Retry-After": "300" } });
+  }
+  {
     const me = handleName.toLowerCase();
     const { open, waiting, single, batch } = assignmentCapacity(prList, me);
     const limit = batching ? batch : single;

@@ -69,16 +69,10 @@ function AssignmentNotice({ capacity }: { capacity: ReturnType<typeof reportedCa
   if (!capacity) return <>Queue status is unavailable until the merger publishes a fresh snapshot.</>;
   if (capacity.single === "within_limits") return <>This account is within the desk’s queue limits.</>;
 
-  let reason;
-  if (capacity.single === "too_many_waiting") {
-    reason = <>Paused for this account. {capacity.waiting} individual submissions await a verdict (limit {capacity.waitingLimit}).</>;
-  } else {
-    const next = capacity.batch === "within_limits"
-      ? <>Only a <Link href="/join">batching client</Link> is within the queue limit.</>
-      : <>Assignments are paused while this account has individual submissions awaiting a verdict ({capacity.waiting}).</>;
-    reason = <>The queue has {capacity.open.toLocaleString("en-US")} listed submissions (limit {capacity.openLimit.toLocaleString("en-US")}). {next}</>;
-  }
-  return <>{reason} <Link href="/review">Review existing results</Link></>;
+  const reason = capacity.single === "too_many_waiting"
+    ? <>{capacity.waiting} individual submissions from this account await a verdict (limit {capacity.waitingLimit}).</>
+    : <>The queue has {capacity.open.toLocaleString("en-US")} listed submissions (limit {capacity.openLimit.toLocaleString("en-US")}).</>;
+  return <>{reason} New assignments are available through a <Link href="/join">batching client</Link>. <Link href="/review">Review existing results</Link></>;
 }
 
 /** Each recent submission and where it stands (lib/submissions.ts): queued, being checked, accepted, rejected. */
