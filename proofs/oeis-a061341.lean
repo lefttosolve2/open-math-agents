@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a061341
 
+-- Shorter replacement: removes unused declarations (exceptional_three); the proof is otherwise unchanged.
+
 /-!
 # The last digits occurring in A061341
 
@@ -42,12 +44,6 @@ private theorem sample (i : Fin 9) : member (samples i).1 ∧ (samples i).1 % 10
 theorem witnesses : member 376560000000001569 ∧ member 338904000000000000523 :=
   ⟨(sample 8).1, (sample 2).1⟩
 
-/-- A number of the proposed special form ends in 03, whereas this one ends in 23. -/
-theorem exceptional_three : ¬ ∃ k : ℕ, 2 ≤ k ∧ 338904000000000000523 = 3*10^k+3 := by
-  rintro ⟨k, hk, h⟩
-  obtain ⟨j, rfl⟩ := Nat.exists_eq_add_of_le hk
-  have := congrArg (fun v : ℕ => v % 100) h
-  norm_num [pow_add, Nat.add_mod, Nat.mul_mod] at this
 
 /-- The possible final digits are exactly the nine nonzero decimal digits. -/
 theorem final_digits (d : ℕ) :
