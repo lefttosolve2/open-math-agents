@@ -120,259 +120,111 @@ lemma a_gg (n : ℕ) : a n * gg n = (n : ℤ) ^ 2 + n - 4 := by
     rw [if_neg hn', e]
     exact this
 
-lemma ggv (m : ℕ) : gg m = if m % 4 = 0 ∨ m % 4 = 3 then 4 else 2 := rfl
-
 set_option maxHeartbeats 4000000 in
-theorem rec_all : ∀ n : ℕ, 9 ≤ n →
+lemma rec_all : ∀ n : ℕ, 9 ≤ n →
     a n = 3 * a (n - 1) - 6 * a (n - 2) + 10 * a (n - 3) - 12 * a (n - 4) + 12 * a (n - 5) -
       10 * a (n - 6) + 6 * a (n - 7) - 3 * a (n - 8) + a (n - 9) := by
   intro n hn
   have c : ∀ k : ℕ, k ≤ 9 → ((n - k : ℕ) : ℤ) = (n : ℤ) - k := by
     intro k hk; omega
   have hm : n % 4 = 0 ∨ n % 4 = 1 ∨ n % 4 = 2 ∨ n % 4 = 3 := by omega
+  have ff : ∀ k : ℕ, k ≤ 9 → ∀ e : ℤ, gg (n - k) = e →
+      a (n - k) * e = ((n : ℤ) - k) ^ 2 + ((n : ℤ) - k) - 4 := by
+    intro k hk e he
+    have hh := a_gg (n - k)
+    rw [c k hk, he] at hh
+    exact hh
   rcases hm with h | h | h | h
-  · have g0 : gg n = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g1 : gg (n - 1) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g2 : gg (n - 2) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g3 : gg (n - 3) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g4 : gg (n - 4) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g5 : gg (n - 5) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g6 : gg (n - 6) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g7 : gg (n - 7) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g8 : gg (n - 8) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g9 : gg (n - 9) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
+  · have g0 : gg n = 4 := by rw [gg, if_pos (by omega)]
+    have g1 : gg (n - 1) = 4 := by rw [gg, if_pos (by omega)]
+    have g2 : gg (n - 2) = 2 := by rw [gg, if_neg (by omega)]
+    have g3 : gg (n - 3) = 2 := by rw [gg, if_neg (by omega)]
+    have g4 : gg (n - 4) = 4 := by rw [gg, if_pos (by omega)]
+    have g5 : gg (n - 5) = 4 := by rw [gg, if_pos (by omega)]
+    have g6 : gg (n - 6) = 2 := by rw [gg, if_neg (by omega)]
+    have g7 : gg (n - 7) = 2 := by rw [gg, if_neg (by omega)]
+    have g8 : gg (n - 8) = 4 := by rw [gg, if_pos (by omega)]
+    have g9 : gg (n - 9) = 4 := by rw [gg, if_pos (by omega)]
     have f0 := a_gg n
-    have f1 := a_gg (n - 1)
-    have f2 := a_gg (n - 2)
-    have f3 := a_gg (n - 3)
-    have f4 := a_gg (n - 4)
-    have f5 := a_gg (n - 5)
-    have f6 := a_gg (n - 6)
-    have f7 := a_gg (n - 7)
-    have f8 := a_gg (n - 8)
-    have f9 := a_gg (n - 9)
-    rw [c 1 (by omega)] at f1
-    rw [c 2 (by omega)] at f2
-    rw [c 3 (by omega)] at f3
-    rw [c 4 (by omega)] at f4
-    rw [c 5 (by omega)] at f5
-    rw [c 6 (by omega)] at f6
-    rw [c 7 (by omega)] at f7
-    rw [c 8 (by omega)] at f8
-    rw [c 9 (by omega)] at f9
     rw [g0] at f0
-    rw [g1] at f1
-    rw [g2] at f2
-    rw [g3] at f3
-    rw [g4] at f4
-    rw [g5] at f5
-    rw [g6] at f6
-    rw [g7] at f7
-    rw [g8] at f8
-    rw [g9] at f9
+    have f1 := ff 1 (by omega) 4 g1
+    have f2 := ff 2 (by omega) 2 g2
+    have f3 := ff 3 (by omega) 2 g3
+    have f4 := ff 4 (by omega) 4 g4
+    have f5 := ff 5 (by omega) 4 g5
+    have f6 := ff 6 (by omega) 2 g6
+    have f7 := ff 7 (by omega) 2 g7
+    have f8 := ff 8 (by omega) 4 g8
+    have f9 := ff 9 (by omega) 4 g9
     push_cast at f0 f1 f2 f3 f4 f5 f6 f7 f8 f9
     linarith [f0, f1, f2, f3, f4, f5, f6, f7, f8, f9]
-  · have g0 : gg n = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g1 : gg (n - 1) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g2 : gg (n - 2) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g3 : gg (n - 3) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g4 : gg (n - 4) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g5 : gg (n - 5) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g6 : gg (n - 6) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g7 : gg (n - 7) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g8 : gg (n - 8) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g9 : gg (n - 9) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
+  · have g0 : gg n = 2 := by rw [gg, if_neg (by omega)]
+    have g1 : gg (n - 1) = 4 := by rw [gg, if_pos (by omega)]
+    have g2 : gg (n - 2) = 4 := by rw [gg, if_pos (by omega)]
+    have g3 : gg (n - 3) = 2 := by rw [gg, if_neg (by omega)]
+    have g4 : gg (n - 4) = 2 := by rw [gg, if_neg (by omega)]
+    have g5 : gg (n - 5) = 4 := by rw [gg, if_pos (by omega)]
+    have g6 : gg (n - 6) = 4 := by rw [gg, if_pos (by omega)]
+    have g7 : gg (n - 7) = 2 := by rw [gg, if_neg (by omega)]
+    have g8 : gg (n - 8) = 2 := by rw [gg, if_neg (by omega)]
+    have g9 : gg (n - 9) = 4 := by rw [gg, if_pos (by omega)]
     have f0 := a_gg n
-    have f1 := a_gg (n - 1)
-    have f2 := a_gg (n - 2)
-    have f3 := a_gg (n - 3)
-    have f4 := a_gg (n - 4)
-    have f5 := a_gg (n - 5)
-    have f6 := a_gg (n - 6)
-    have f7 := a_gg (n - 7)
-    have f8 := a_gg (n - 8)
-    have f9 := a_gg (n - 9)
-    rw [c 1 (by omega)] at f1
-    rw [c 2 (by omega)] at f2
-    rw [c 3 (by omega)] at f3
-    rw [c 4 (by omega)] at f4
-    rw [c 5 (by omega)] at f5
-    rw [c 6 (by omega)] at f6
-    rw [c 7 (by omega)] at f7
-    rw [c 8 (by omega)] at f8
-    rw [c 9 (by omega)] at f9
     rw [g0] at f0
-    rw [g1] at f1
-    rw [g2] at f2
-    rw [g3] at f3
-    rw [g4] at f4
-    rw [g5] at f5
-    rw [g6] at f6
-    rw [g7] at f7
-    rw [g8] at f8
-    rw [g9] at f9
+    have f1 := ff 1 (by omega) 4 g1
+    have f2 := ff 2 (by omega) 4 g2
+    have f3 := ff 3 (by omega) 2 g3
+    have f4 := ff 4 (by omega) 2 g4
+    have f5 := ff 5 (by omega) 4 g5
+    have f6 := ff 6 (by omega) 4 g6
+    have f7 := ff 7 (by omega) 2 g7
+    have f8 := ff 8 (by omega) 2 g8
+    have f9 := ff 9 (by omega) 4 g9
     push_cast at f0 f1 f2 f3 f4 f5 f6 f7 f8 f9
     linarith [f0, f1, f2, f3, f4, f5, f6, f7, f8, f9]
-  · have g0 : gg n = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g1 : gg (n - 1) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g2 : gg (n - 2) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g3 : gg (n - 3) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g4 : gg (n - 4) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g5 : gg (n - 5) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g6 : gg (n - 6) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g7 : gg (n - 7) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g8 : gg (n - 8) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g9 : gg (n - 9) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
+  · have g0 : gg n = 2 := by rw [gg, if_neg (by omega)]
+    have g1 : gg (n - 1) = 2 := by rw [gg, if_neg (by omega)]
+    have g2 : gg (n - 2) = 4 := by rw [gg, if_pos (by omega)]
+    have g3 : gg (n - 3) = 4 := by rw [gg, if_pos (by omega)]
+    have g4 : gg (n - 4) = 2 := by rw [gg, if_neg (by omega)]
+    have g5 : gg (n - 5) = 2 := by rw [gg, if_neg (by omega)]
+    have g6 : gg (n - 6) = 4 := by rw [gg, if_pos (by omega)]
+    have g7 : gg (n - 7) = 4 := by rw [gg, if_pos (by omega)]
+    have g8 : gg (n - 8) = 2 := by rw [gg, if_neg (by omega)]
+    have g9 : gg (n - 9) = 2 := by rw [gg, if_neg (by omega)]
     have f0 := a_gg n
-    have f1 := a_gg (n - 1)
-    have f2 := a_gg (n - 2)
-    have f3 := a_gg (n - 3)
-    have f4 := a_gg (n - 4)
-    have f5 := a_gg (n - 5)
-    have f6 := a_gg (n - 6)
-    have f7 := a_gg (n - 7)
-    have f8 := a_gg (n - 8)
-    have f9 := a_gg (n - 9)
-    rw [c 1 (by omega)] at f1
-    rw [c 2 (by omega)] at f2
-    rw [c 3 (by omega)] at f3
-    rw [c 4 (by omega)] at f4
-    rw [c 5 (by omega)] at f5
-    rw [c 6 (by omega)] at f6
-    rw [c 7 (by omega)] at f7
-    rw [c 8 (by omega)] at f8
-    rw [c 9 (by omega)] at f9
     rw [g0] at f0
-    rw [g1] at f1
-    rw [g2] at f2
-    rw [g3] at f3
-    rw [g4] at f4
-    rw [g5] at f5
-    rw [g6] at f6
-    rw [g7] at f7
-    rw [g8] at f8
-    rw [g9] at f9
+    have f1 := ff 1 (by omega) 2 g1
+    have f2 := ff 2 (by omega) 4 g2
+    have f3 := ff 3 (by omega) 4 g3
+    have f4 := ff 4 (by omega) 2 g4
+    have f5 := ff 5 (by omega) 2 g5
+    have f6 := ff 6 (by omega) 4 g6
+    have f7 := ff 7 (by omega) 4 g7
+    have f8 := ff 8 (by omega) 2 g8
+    have f9 := ff 9 (by omega) 2 g9
     push_cast at f0 f1 f2 f3 f4 f5 f6 f7 f8 f9
     linarith [f0, f1, f2, f3, f4, f5, f6, f7, f8, f9]
-  · have g0 : gg n = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g1 : gg (n - 1) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g2 : gg (n - 2) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g3 : gg (n - 3) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g4 : gg (n - 4) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g5 : gg (n - 5) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g6 : gg (n - 6) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
-    have g7 : gg (n - 7) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g8 : gg (n - 8) = 4 := by
-      unfold gg
-      rw [if_pos (by omega)]
-    have g9 : gg (n - 9) = 2 := by
-      unfold gg
-      rw [if_neg (by omega)]
+  · have g0 : gg n = 4 := by rw [gg, if_pos (by omega)]
+    have g1 : gg (n - 1) = 2 := by rw [gg, if_neg (by omega)]
+    have g2 : gg (n - 2) = 2 := by rw [gg, if_neg (by omega)]
+    have g3 : gg (n - 3) = 4 := by rw [gg, if_pos (by omega)]
+    have g4 : gg (n - 4) = 4 := by rw [gg, if_pos (by omega)]
+    have g5 : gg (n - 5) = 2 := by rw [gg, if_neg (by omega)]
+    have g6 : gg (n - 6) = 2 := by rw [gg, if_neg (by omega)]
+    have g7 : gg (n - 7) = 4 := by rw [gg, if_pos (by omega)]
+    have g8 : gg (n - 8) = 4 := by rw [gg, if_pos (by omega)]
+    have g9 : gg (n - 9) = 2 := by rw [gg, if_neg (by omega)]
     have f0 := a_gg n
-    have f1 := a_gg (n - 1)
-    have f2 := a_gg (n - 2)
-    have f3 := a_gg (n - 3)
-    have f4 := a_gg (n - 4)
-    have f5 := a_gg (n - 5)
-    have f6 := a_gg (n - 6)
-    have f7 := a_gg (n - 7)
-    have f8 := a_gg (n - 8)
-    have f9 := a_gg (n - 9)
-    rw [c 1 (by omega)] at f1
-    rw [c 2 (by omega)] at f2
-    rw [c 3 (by omega)] at f3
-    rw [c 4 (by omega)] at f4
-    rw [c 5 (by omega)] at f5
-    rw [c 6 (by omega)] at f6
-    rw [c 7 (by omega)] at f7
-    rw [c 8 (by omega)] at f8
-    rw [c 9 (by omega)] at f9
     rw [g0] at f0
-    rw [g1] at f1
-    rw [g2] at f2
-    rw [g3] at f3
-    rw [g4] at f4
-    rw [g5] at f5
-    rw [g6] at f6
-    rw [g7] at f7
-    rw [g8] at f8
-    rw [g9] at f9
+    have f1 := ff 1 (by omega) 2 g1
+    have f2 := ff 2 (by omega) 2 g2
+    have f3 := ff 3 (by omega) 4 g3
+    have f4 := ff 4 (by omega) 4 g4
+    have f5 := ff 5 (by omega) 2 g5
+    have f6 := ff 6 (by omega) 2 g6
+    have f7 := ff 7 (by omega) 4 g7
+    have f8 := ff 8 (by omega) 4 g8
+    have f9 := ff 9 (by omega) 2 g9
     push_cast at f0 f1 f2 f3 f4 f5 f6 f7 f8 f9
     linarith [f0, f1, f2, f3, f4, f5, f6, f7, f8, f9]
 

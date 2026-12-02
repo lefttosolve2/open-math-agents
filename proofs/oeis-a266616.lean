@@ -3,12 +3,12 @@ import Mathlib
 
 open OMA.S_oeis_a266616 PowerSeries
 
-theorem OMA.a266616_rule : ∀ l c r : Bool,
+lemma OMA.a266616_rule : ∀ l c r : Bool,
     ruleOut 41 l c r = ((l && !c && r) || (!l && c && r) || (!l && !c && !r)) := by decide
 
 /-- Rule 41 has period four: one ON cell at `t`; all ON except `t-2..t`; ON cells `t-2`, `t`;
 all ON except `t-4`, `t-3`, `t-1`, `t`. -/
-theorem OMA.a266616_pat (t : ℕ) : ∀ i : ℤ, cell 41 t i =
+lemma OMA.a266616_pat (t : ℕ) : ∀ i : ℤ, cell 41 t i =
     decide ((t % 4 = 0 ∧ i = (t : ℤ)) ∨ (t % 4 = 1 ∧ ¬ ((t : ℤ) - 2 ≤ i ∧ i ≤ (t : ℤ))) ∨
       (t % 4 = 2 ∧ (i = (t : ℤ) - 2 ∨ i = (t : ℤ))) ∨
       (t % 4 = 3 ∧ ¬ (i = (t : ℤ) - 4 ∨ i = (t : ℤ) - 3 ∨ i = (t : ℤ) - 1 ∨ i = (t : ℤ)))) := by
@@ -25,32 +25,9 @@ theorem OMA.a266616_pat (t : ℕ) : ∀ i : ℤ, cell 41 t i =
     show ruleOut 41 (cell 41 t (i - 1)) (cell 41 t i) (cell 41 t (i + 1)) = _
     rw [OMA.a266616_rule, ih, ih, ih, Bool.eq_iff_iff]
     have h4 : t % 4 = 0 ∨ t % 4 = 1 ∨ t % 4 = 2 ∨ t % 4 = 3 := by omega
+    have ht' : (t + 1) % 4 = (t % 4 + 1) % 4 := by omega
     rcases h4 with ht | ht | ht | ht
-    · have ht' : (t + 1) % 4 = 1 := by omega
-      simp only [ht, ht', Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
-        decide_eq_false_iff_not, not_not, true_and, and_true, false_and, and_false, true_or,
-        or_true, false_or, or_false]
-      push_cast
-      try simp only [true_and, and_true, false_and, and_false, true_or, or_true, false_or,
-        or_false, not_true_eq_false, not_false_eq_true]
-      omega
-    · have ht' : (t + 1) % 4 = 2 := by omega
-      simp only [ht, ht', Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
-        decide_eq_false_iff_not, not_not, true_and, and_true, false_and, and_false, true_or,
-        or_true, false_or, or_false]
-      push_cast
-      try simp only [true_and, and_true, false_and, and_false, true_or, or_true, false_or,
-        or_false, not_true_eq_false, not_false_eq_true]
-      omega
-    · have ht' : (t + 1) % 4 = 3 := by omega
-      simp only [ht, ht', Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
-        decide_eq_false_iff_not, not_not, true_and, and_true, false_and, and_false, true_or,
-        or_true, false_or, or_false]
-      push_cast
-      try simp only [true_and, and_true, false_and, and_false, true_or, or_true, false_or,
-        or_false, not_true_eq_false, not_false_eq_true]
-      omega
-    · have ht' : (t + 1) % 4 = 0 := by omega
+    all_goals
       simp only [ht, ht', Bool.or_eq_true, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq,
         decide_eq_false_iff_not, not_not, true_and, and_true, false_and, and_false, true_or,
         or_true, false_or, or_false]
@@ -59,13 +36,13 @@ theorem OMA.a266616_pat (t : ℕ) : ∀ i : ℤ, cell 41 t i =
         or_false, not_true_eq_false, not_false_eq_true]
       omega
 
-theorem OMA.a266616_cnt (t : ℕ) : (onCount 41 t : ℤ) =
+lemma OMA.a266616_cnt (t : ℕ) : (onCount 41 t : ℤ) =
     ∑ j ∈ Finset.range (2 * t + 1), if cell 41 t ((j : ℤ) - t) then (1 : ℤ) else 0 := by
   unfold onCount
   push_cast
   rfl
 
-theorem OMA.a266616_r0 (t : ℕ) (ht : t % 4 = 0) : (onCount 41 t : ℤ) = 1 := by
+lemma OMA.a266616_r0 (t : ℕ) (ht : t % 4 = 0) : (onCount 41 t : ℤ) = 1 := by
   rw [OMA.a266616_cnt]
   have h : ∀ j ∈ Finset.range (2 * t + 1),
       (if cell 41 t ((j : ℤ) - (t : ℤ)) then (1 : ℤ) else 0) =
@@ -78,7 +55,7 @@ theorem OMA.a266616_r0 (t : ℕ) (ht : t % 4 = 0) : (onCount 41 t : ℤ) = 1 := 
   simp only [Finset.sum_ite_eq', Finset.mem_range]
   split_ifs <;> omega
 
-theorem OMA.a266616_r1 (t : ℕ) (ht : t % 4 = 1) : (onCount 41 t : ℤ) = 2 * (t : ℤ) - 2 := by
+lemma OMA.a266616_r1 (t : ℕ) (ht : t % 4 = 1) : (onCount 41 t : ℤ) = 2 * (t : ℤ) - 2 := by
   rw [OMA.a266616_cnt]
   have h : ∀ j ∈ Finset.range (2 * t + 1),
       (if cell 41 t ((j : ℤ) - (t : ℤ)) then (1 : ℤ) else 0) =
@@ -94,7 +71,7 @@ theorem OMA.a266616_r1 (t : ℕ) (ht : t % 4 = 1) : (onCount 41 t : ℤ) = 2 * (
   push_cast
   split_ifs <;> omega
 
-theorem OMA.a266616_r2 (t : ℕ) (ht : t % 4 = 2) : (onCount 41 t : ℤ) = 2 := by
+lemma OMA.a266616_r2 (t : ℕ) (ht : t % 4 = 2) : (onCount 41 t : ℤ) = 2 := by
   rw [OMA.a266616_cnt]
   have h : ∀ j ∈ Finset.range (2 * t + 1),
       (if cell 41 t ((j : ℤ) - (t : ℤ)) then (1 : ℤ) else 0) =
@@ -107,7 +84,7 @@ theorem OMA.a266616_r2 (t : ℕ) (ht : t % 4 = 2) : (onCount 41 t : ℤ) = 2 := 
   simp only [Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.mem_range]
   split_ifs <;> omega
 
-theorem OMA.a266616_r3 (t : ℕ) (ht : t % 4 = 3) : (onCount 41 t : ℤ) = 2 * (t : ℤ) - 3 := by
+lemma OMA.a266616_r3 (t : ℕ) (ht : t % 4 = 3) : (onCount 41 t : ℤ) = 2 * (t : ℤ) - 3 := by
   rw [OMA.a266616_cnt]
   have h : ∀ j ∈ Finset.range (2 * t + 1),
       (if cell 41 t ((j : ℤ) - (t : ℤ)) then (1 : ℤ) else 0) =
@@ -124,7 +101,7 @@ theorem OMA.a266616_r3 (t : ℕ) (ht : t % 4 = 3) : (onCount 41 t : ℤ) = 2 * (
   split_ifs <;> omega
 
 /-- The row counts satisfy `c(n) = c(n-2) + c(n-4) - c(n-6)`. -/
-theorem OMA.a266616_crec (m : ℕ) : (onCount 41 (m + 6) : ℤ) =
+lemma OMA.a266616_crec (m : ℕ) : (onCount 41 (m + 6) : ℤ) =
     onCount 41 (m + 4) + onCount 41 (m + 2) - onCount 41 m := by
   have h4 : m % 4 = 0 ∨ m % 4 = 1 ∨ m % 4 = 2 ∨ m % 4 = 3 := by omega
   rcases h4 with hm | hm | hm | hm
@@ -143,7 +120,7 @@ theorem OMA.a266616_crec (m : ℕ) : (onCount 41 (m + 6) : ℤ) =
     push_cast
     ring
 
-theorem OMA.a266616_cvals : (onCount 41 0 : ℤ) = 1 ∧ (onCount 41 1 : ℤ) = 0 ∧
+lemma OMA.a266616_cvals : (onCount 41 0 : ℤ) = 1 ∧ (onCount 41 1 : ℤ) = 0 ∧
     (onCount 41 2 : ℤ) = 2 ∧ (onCount 41 3 : ℤ) = 3 ∧ (onCount 41 4 : ℤ) = 1 ∧
     (onCount 41 5 : ℤ) = 8 ∧ (onCount 41 6 : ℤ) = 2 := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -155,7 +132,7 @@ theorem OMA.a266616_cvals : (onCount 41 0 : ℤ) = 1 ∧ (onCount 41 1 : ℤ) = 
   · have := OMA.a266616_r1 5 (by norm_num); simpa using this
   · exact OMA.a266616_r2 6 (by norm_num)
 
-theorem OMA.a266616_rec (m : ℕ) : a (m + 6) = a (m + 4) + a (m + 2) - a m := by
+lemma OMA.a266616_rec (m : ℕ) : a (m + 6) = a (m + 4) + a (m + 2) - a m := by
   unfold a
   have h := OMA.a266616_crec m
   push_cast

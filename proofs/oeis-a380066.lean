@@ -7,6 +7,14 @@ open PowerSeries (X coeff coeff_X_pow_mul' coeff_mul coeff_one coeff_zero_eq_con
 
 open OMA.S_oeis_a380066
 
+noncomputable abbrev T (A : PowerSeries ℤ) (n : ℕ) : PowerSeries ℤ :=
+  (1 + X) * (A + 1) *
+    (X ^ n * A ^ n * (A ^ n + X) ^ (n - 1) *
+        (A + X ^ n) ^ (n - 1) +
+      X ^ (n ^ 2) * A ^ (n ^ 2) *
+        (Ring.inverse (1 + X * A ^ n)) ^ (n + 1) *
+        (Ring.inverse (1 + X ^ n * A)) ^ (n + 1))
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a380066.main := by
   intro A hA0 hEq
   -- Step 1: Prove by strong induction that coeff r (A + 1) is even for all r ≥ 0!
@@ -28,33 +36,19 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380066.main := by
         rcases hih with ⟨q, hq⟩
         refine ⟨(∑ n ∈ Icc 1 (m + 1),
           coeff (m + 1)
-            ((1 + X) * (A + 1) *
-              (X ^ n * A ^ n * (A ^ n + X) ^ (n - 1) *
-                  (A + X ^ n) ^ (n - 1) +
-                X ^ (n ^ 2) * A ^ (n ^ 2) *
-                  (Ring.inverse (1 + X * A ^ n)) ^ (n + 1) *
-                  (Ring.inverse (1 + X ^ n * A)) ^ (n + 1)))) - q, ?_⟩
+            (T A n)) - q, ?_⟩
         linarith
   -- Step 2: Therefore every term (1 + X) * (A + 1) * (...) has even coefficients,
   -- so 2 * ∑ ... is divisible by 4!
   have h4sum : ∀ r : ℕ, (4 : ℤ) ∣ 2 * ∑ n ∈ Icc 1 r,
       coeff r
-        ((1 + X) * (A + 1) *
-          (X ^ n * A ^ n * (A ^ n + X) ^ (n - 1) *
-              (A + X ^ n) ^ (n - 1) +
-            X ^ (n ^ 2) * A ^ (n ^ 2) *
-              (Ring.inverse (1 + X * A ^ n)) ^ (n + 1) *
-              (Ring.inverse (1 + X ^ n * A)) ^ (n + 1))) := by
+        (T A n) := by
     intro r
     have h2 : (2 : ℤ) ∣ ∑ n ∈ Icc 1 r,
         coeff r
-          ((1 + X) * (A + 1) *
-            (X ^ n * A ^ n * (A ^ n + X) ^ (n - 1) *
-                (A + X ^ n) ^ (n - 1) +
-              X ^ (n ^ 2) * A ^ (n ^ 2) *
-                (Ring.inverse (1 + X * A ^ n)) ^ (n + 1) *
-                (Ring.inverse (1 + X ^ n * A)) ^ (n + 1))) := by
+          (T A n) := by
       refine dvd_sum fun n _ => ?_
+      unfold T
       rw [mul_assoc, mul_comm (1 + X), mul_assoc, coeff_mul]
       refine dvd_sum fun p _ => dvd_mul_of_dvd_left (heven p.1) _
     rcases h2 with ⟨q, hq⟩
@@ -73,6 +67,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a380066.main := by
             coeff_X_pow_mul', if_pos (by omega), Nat.add_sub_cancel]
       rw [if_neg (by omega), zero_add] at hr
       rcases h4sum (m + 1) with ⟨q, hq⟩
+      unfold T at hq
       omega
   intro r hr
   have h := hmod4 r
