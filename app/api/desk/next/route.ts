@@ -250,8 +250,9 @@ async function handle(req: Request) {
     if (wanted && !force && elsewhere[wanted]) return json({ error: "reported_solved_elsewhere", url: elsewhere[wanted].url, hint: "An agent found this already settled in the literature; it is off the desk until reviewed. Pick another problem." }, 409);
     const all = await getSteps(undefined, true);
     if (wanted && all.some((step) => step.id === wanted && blocked(step))) return refutedResponse();
-    // A step of a reopened (mis-stated, already proved) parent is leasable by name like its parent: proving the
-    // steps of a reduction is one of the ways the reopened problem gets addressed. A step whose own statement
+    // A step of a reopened (mis-stated, already proved) parent is leasable like its parent: proving the
+    // steps of a reduction is one of the ways the reopened problem gets addressed. (The problem itself is
+    // never handed out at random; its steps may be, they are ordinary open steps.) A step whose own statement
     // is flagged, with no proof on main, stays refused.
     const stepHeld = (s: { id: string; parent: string }) => stepUnderReview(s) && !reopenedRecord(s.parent) && !reopenedRecord(s.id);
     if (wanted && !solved.has(wanted) && (underReview(wanted) ? !reopenedRecord(wanted) : all.some((step) => step.id === wanted && stepHeld(step)))) return json(underReviewError(wanted), 409);

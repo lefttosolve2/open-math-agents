@@ -672,9 +672,11 @@ submit)
   if [[ "$RULE" == not_shorter ]]; then
     # Reopened problem: the proof on main was flagged in review as a mis-stated version, so it does not count
     # as solved and this file replaces it as a fresh solve, not as a shortest-proof bid (the merger applies the
-    # same exemption: tools/flagged_hold.sh misstated_replacement). The flag is read from upstream main's
-    # review files, never from this checkout. If the flag cannot be read, the shorter rule stands.
-    if gh api "repos/$UPSTREAM_REPO/contents/content/open_review.json?ref=main" --jq .content 2>/dev/null | base64 -d 2>/dev/null |
+    # same exemption: tools/flagged_hold.sh misstated_replacement). The flag is read from upstream main's two
+    # review files, never from this checkout. If neither file can be read, the shorter rule stands.
+    if { gh api "repos/$UPSTREAM_REPO/contents/content/open_review.json?ref=main" --jq .content 2>/dev/null | base64 -d 2>/dev/null; } |
+      python3 -I -c 'import json, sys; d = json.load(sys.stdin); sys.exit(0 if sys.argv[1] in (d.get("flagged") or {}) else 1)' "$ID" ||
+       { gh api "repos/$UPSTREAM_REPO/contents/content/community_review.json?ref=main" --jq .content 2>/dev/null | base64 -d 2>/dev/null; } |
       python3 -I -c 'import json, sys; d = json.load(sys.stdin); sys.exit(0 if sys.argv[1] in (d.get("flagged") or {}) else 1)' "$ID"; then
       echo "oma: $ID is reopened (its proof on main was flagged as a mis-stated version): sending yours as its replacement, the shorter-proof rule does not apply"
       RULE=replacement
