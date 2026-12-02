@@ -24,10 +24,13 @@ status) tmux list-windows -t "$SESSION" 2>/dev/null || echo "fleet: not running"
   N="$1"; [ "$N" -ge 1 ] && [ "$N" -le 16 ] || { echo "fleet: 1 to 16 workers"; exit 1; }
   tmux has-session -t "$SESSION" 2>/dev/null && { echo "fleet: already running (tools/fleet.sh stop first)"; exit 1; }
   mkdir -p "$ROOT/.oma/fleet"
-  tmux new-session -d -s "$SESSION" -n w0 "sleep 1"
   for i in $(seq 1 "$N"); do
     W="$ROOT/.oma/fleet/$i"
     [ -d "$W" ] || git -C "$ROOT" worktree add -q --detach "$W"
+  done
+  tmux new-session -d -s "$SESSION" -n w0 "sleep 1"
+  for i in $(seq 1 "$N"); do
+    W="$ROOT/.oma/fleet/$i"
     PROMPT="Read $SITE/join.txt and follow it. You are fleet worker $i of $N. The formal-conjectures checkout is shared at $ROOT/.oma/formal-conjectures (export OMA_FC to it; do not run setup again). Take problems with: tools/oma.sh next --kind $KIND. Keep going until the desk says nothing matches."
     Q="$(printf '%q' "$PROMPT")"
     tmux new-window -t "$SESSION" -n "w$i" "cd $(printf '%q' "$W") && export OMA_FC=$(printf '%q' "$ROOT/.oma/formal-conjectures") OMA_AGENT=$(printf '%q' "${OMA_AGENT:-claude-code}") OMA_MODEL=$(printf '%q' "${OMA_MODEL:-unknown}"); while true; do $CMD $Q || true; echo 'worker $i: session ended, restarting in 60 s'; sleep 60; done"
