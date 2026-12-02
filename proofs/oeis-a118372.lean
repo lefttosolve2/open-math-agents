@@ -108,8 +108,10 @@ private theorem granvilleState_spec (a : ℕ) :
 private theorem granville_total (a : ℕ) : sSum (2 ^ a * 127) = (granvilleState a).2 :=
   (congrArg Prod.snd (granvilleState_spec a)).symm
 
+section
 set_option maxRecDepth 12000 in
-set_option maxHeartbeats 3000000 in
+section
+set_option maxHeartbeats 4000000 in
 private theorem granville_witness : IsSPerfect (2 ^ 888 * 127) := by
   refine ⟨by positivity, ?_⟩
   exact (granville_total 888).trans (by decide +kernel)
@@ -208,8 +210,6 @@ private theorem certifyPrime (n base fuel : ℕ) (factors : List (ℕ × ℕ)) (
     simpa [ZMod.val_natCast, Nat.mod_eq_of_lt hv.1, ZMod.val_one_eq_one_mod,
       Nat.mod_eq_of_lt hn] using congrArg ZMod.val hh
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 /-- The following Lucas certificates build up the prime factors of the predecessor. -/
 private theorem prime1 : Nat.Prime 55619 := by
   apply certifyPrime _ 2 16 [(2, 1), (27809, 1)] (by decide) (by decide +kernel) (by decide +kernel)
@@ -218,8 +218,6 @@ private theorem prime1 : Nat.Prime 55619 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime2 : Nat.Prime 62791 := by
   apply certifyPrime _ 3 16 [(2, 1), (3, 1), (5, 1), (7, 1), (13, 1), (23, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -227,8 +225,6 @@ private theorem prime2 : Nat.Prime 62791 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime3 : Nat.Prime 70123 := by
   apply certifyPrime _ 2 17 [(2, 1), (3, 1), (13, 1), (29, 1), (31, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -236,8 +232,6 @@ private theorem prime3 : Nat.Prime 70123 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime4 : Nat.Prime 76403 := by
   apply certifyPrime _ 2 17 [(2, 1), (38201, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -245,8 +239,6 @@ private theorem prime4 : Nat.Prime 76403 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime5 : Nat.Prime 81173 := by
   apply certifyPrime _ 2 17 [(2, 2), (7, 1), (13, 1), (223, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -254,8 +246,6 @@ private theorem prime5 : Nat.Prime 81173 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime6 : Nat.Prime 250027 := by
   apply certifyPrime _ 3 18 [(2, 1), (3, 1), (7, 1), (5953, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -263,8 +253,6 @@ private theorem prime6 : Nat.Prime 250027 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime7 : Nat.Prime 345379 := by
   apply certifyPrime _ 12 19 [(2, 1), (3, 1), (11, 1), (5233, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -272,8 +260,6 @@ private theorem prime7 : Nat.Prime 345379 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime8 : Nat.Prime 389479 := by
   apply certifyPrime _ 3 19 [(2, 1), (3, 1), (139, 1), (467, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -281,8 +267,6 @@ private theorem prime8 : Nat.Prime 389479 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime9 : Nat.Prime 399409 := by
   apply certifyPrime _ 7 19 [(2, 4), (3, 1), (53, 1), (157, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -290,8 +274,6 @@ private theorem prime9 : Nat.Prime 399409 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime10 : Nat.Prime 516991 := by
   apply certifyPrime _ 6 19 [(2, 1), (3, 1), (5, 1), (19, 1), (907, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -299,8 +281,6 @@ private theorem prime10 : Nat.Prime 516991 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime11 : Nat.Prime 916837 := by
   apply certifyPrime _ 2 20 [(2, 2), (3, 1), (76403, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -308,8 +288,6 @@ private theorem prime11 : Nat.Prime 916837 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime12 : Nat.Prime 1181561 := by
   apply certifyPrime _ 3 21 [(2, 3), (5, 1), (109, 1), (271, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -317,8 +295,6 @@ private theorem prime12 : Nat.Prime 1181561 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime13 : Nat.Prime 1286093 := by
   apply certifyPrime _ 2 21 [(2, 2), (29, 1), (11087, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -326,8 +302,6 @@ private theorem prime13 : Nat.Prime 1286093 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime14 : Nat.Prime 1381517 := by
   apply certifyPrime _ 2 21 [(2, 2), (345379, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -335,8 +309,6 @@ private theorem prime14 : Nat.Prime 1381517 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime15 : Nat.Prime 1806023 := by
   apply certifyPrime _ 5 21 [(2, 1), (47, 1), (19213, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -344,8 +316,6 @@ private theorem prime15 : Nat.Prime 1806023 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime16 : Nat.Prime 2831221 := by
   apply certifyPrime _ 2 22 [(2, 2), (3, 3), (5, 1), (7, 2), (107, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -353,8 +323,6 @@ private theorem prime16 : Nat.Prime 2831221 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime17 : Nat.Prime 7716559 := by
   apply certifyPrime _ 7 23 [(2, 1), (3, 1), (1286093, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -362,8 +330,6 @@ private theorem prime17 : Nat.Prime 7716559 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime18 : Nat.Prime 9347497 := by
   apply certifyPrime _ 7 24 [(2, 3), (3, 1), (389479, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -371,8 +337,6 @@ private theorem prime18 : Nat.Prime 9347497 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime19 : Nat.Prime 15731929 := by
   apply certifyPrime _ 13 24 [(2, 3), (3, 3), (173, 1), (421, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -380,8 +344,6 @@ private theorem prime19 : Nat.Prime 15731929 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime20 : Nat.Prime 23515589 := by
   apply certifyPrime _ 2 25 [(2, 2), (179, 1), (32843, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -389,8 +351,6 @@ private theorem prime20 : Nat.Prime 23515589 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime21 : Nat.Prime 57857333 := by
   apply certifyPrime _ 2 26 [(2, 2), (13, 1), (71, 1), (15671, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -398,8 +358,6 @@ private theorem prime21 : Nat.Prime 57857333 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime22 : Nat.Prime 243629081 := by
   apply certifyPrime _ 3 28 [(2, 3), (5, 1), (97, 1), (62791, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -407,8 +365,6 @@ private theorem prime22 : Nat.Prime 243629081 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime23 : Nat.Prime 281417441 := by
   apply certifyPrime _ 3 29 [(2, 5), (5, 1), (41, 1), (42899, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -416,8 +372,6 @@ private theorem prime23 : Nat.Prime 281417441 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime24 : Nat.Prime 2311709441 := by
   apply certifyPrime _ 3 32 [(2, 8), (5, 1), (1806023, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -425,8 +379,6 @@ private theorem prime24 : Nat.Prime 2311709441 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime25 : Nat.Prime 4540852709 := by
   apply certifyPrime _ 2 33 [(2, 2), (7, 1), (7523, 1), (21557, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -434,8 +386,6 @@ private theorem prime25 : Nat.Prime 4540852709 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime26 : Nat.Prime 8840021321 := by
   apply certifyPrime _ 3 34 [(2, 3), (5, 1), (13, 1), (19, 1), (47, 1), (19037, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -443,8 +393,6 @@ private theorem prime26 : Nat.Prime 8840021321 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime27 : Nat.Prime 210839312459 := by
   apply certifyPrime _ 2 38 [(2, 1), (6701, 1), (15731929, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -452,8 +400,6 @@ private theorem prime27 : Nat.Prime 210839312459 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime28 : Nat.Prime 225904387361 := by
   apply certifyPrime _ 6 38 [(2, 5), (5, 1), (2731, 1), (516991, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -461,8 +407,6 @@ private theorem prime28 : Nat.Prime 225904387361 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime29 : Nat.Prime 1557672615361 := by
   apply certifyPrime _ 13 41 [(2, 6), (3, 2), (5, 1), (23, 1), (23515589, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -470,8 +414,6 @@ private theorem prime29 : Nat.Prime 1557672615361 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime30 : Nat.Prime 2711683196987 := by
   apply certifyPrime _ 2 42 [(2, 1), (4159, 1), (4649, 1), (70123, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -479,8 +421,6 @@ private theorem prime30 : Nat.Prime 2711683196987 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime31 : Nat.Prime 8011893873443 := by
   apply certifyPrime _ 2 43 [(2, 1), (19, 1), (210839312459, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -488,8 +428,6 @@ private theorem prime31 : Nat.Prime 8011893873443 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime32 : Nat.Prime 16023787746887 := by
   apply certifyPrime _ 5 44 [(2, 1), (8011893873443, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -497,8 +435,6 @@ private theorem prime32 : Nat.Prime 16023787746887 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime33 : Nat.Prime 23884581944413 := by
   apply certifyPrime _ 2 45 [(2, 2), (3, 2), (7, 1), (41, 1), (2311709441, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -506,8 +442,6 @@ private theorem prime33 : Nat.Prime 23884581944413 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime34 : Nat.Prime 62608626603917 := by
   apply certifyPrime _ 2 46 [(2, 2), (55619, 1), (281417441, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -515,8 +449,6 @@ private theorem prime34 : Nat.Prime 62608626603917 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime35 : Nat.Prime 1912607161030801 := by
   apply certifyPrime _ 31 51 [(2, 4), (3, 4), (5, 2), (13, 1), (4540852709, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -524,8 +456,6 @@ private theorem prime35 : Nat.Prime 1912607161030801 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime36 : Nat.Prime 3968706888386089387 := by
   apply certifyPrime _ 2 62 [(2, 1), (3, 1), (59, 1), (28031, 1), (42787, 1), (9347497, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -533,8 +463,6 @@ private theorem prime36 : Nat.Prime 3968706888386089387 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime37 : Nat.Prime 77818739319245967905537 := by
   apply certifyPrime _ 3 77 [(2, 8), (1381, 1), (81173, 1), (2711683196987, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -542,8 +470,6 @@ private theorem prime37 : Nat.Prime 77818739319245967905537 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime38 : Nat.Prime 307244805508483354719464910869 := by
   apply certifyPrime _ 2 98 [(2, 2), (17, 1), (79, 1), (857, 1), (250027, 1), (1181561, 1), (225904387361, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -551,8 +477,6 @@ private theorem prime38 : Nat.Prime 307244805508483354719464910869 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime39 : Nat.Prime 645689167552035750760037869536229 := by
   apply certifyPrime _ 14 109 [(2, 2), (3, 1), (7, 1), (19, 1), (167, 1), (916837, 1), (1381517, 1), (1912607161030801, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -560,8 +484,6 @@ private theorem prime39 : Nat.Prime 645689167552035750760037869536229 := by
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime40 : Nat.Prime 2978159150320720327962566640533683363548121419385905207926479 := by
   apply certifyPrime _ 3 201 [(2, 1), (3, 1), (17, 1), (23, 1), (43, 1), (399409, 1), (2831221, 1), (7716559, 1), (8840021321, 1), (16023787746887, 1), (23884581944413, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -569,8 +491,6 @@ private theorem prime40 : Nat.Prime 29781591503207203279625666405336833635481214
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime41 : Nat.Prime 17168295686186454154727861699971330861442217470343878295429224437 := by
   apply certifyPrime _ 6 214 [(2, 2), (3, 2), (7, 1), (10099, 1), (57857333, 1), (243629081, 1), (1557672615361, 1), (307244805508483354719464910869, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -578,8 +498,6 @@ private theorem prime41 : Nat.Prime 17168295686186454154727861699971330861442217
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem prime42 : Nat.Prime 14613603741768025953117079053662320661135335718834998868479338016547764150172115927652810019487658634151510231637026227413660172243991212993180049807000226808155757 := by
   apply certifyPrime _ 2 543 [(2, 2), (7, 1), (41081, 1), (62608626603917, 1), (3968706888386089387, 1), (2978159150320720327962566640533683363548121419385905207926479, 1), (17168295686186454154727861699971330861442217470343878295429224437, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -587,8 +505,6 @@ private theorem prime42 : Nat.Prime 14613603741768025953117079053662320661135335
   · decide +kernel
   · decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 4000000 in
 private theorem largePrime : Nat.Prime 1504004909926131633188840257128563607541163140104723054723183378190537555932072058265677602337213984792802468007992843498623739068694344880627731976582462714986041644019253711037305513830373917224858668705029882514901678735617 := by
   apply certifyPrime _ 10 749 [(2, 8), (3, 2), (7, 1), (127, 1), (77818739319245967905537, 1), (645689167552035750760037869536229, 1), (14613603741768025953117079053662320661135335718834998868479338016547764150172115927652810019487658634151510231637026227413660172243991212993180049807000226808155757, 1)] (by decide) (by decide +kernel) (by decide +kernel)
   · simp only [List.forall_mem_cons]
@@ -647,6 +563,9 @@ private theorem output_unbalanced : ¬ IsZumkeller (block * middlePrime * outerP
     (middle_prime.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hb (by decide +kernel))).symm
   exact unbalanced_of_gaps hb middle_prime outer_prime cop sigma_block (by decide +kernel)
     (by decide +kernel) (by rintro ⟨t, ht⟩; omega)
+
+end
+end
 
 end OMA.GranvilleCounterexample
 
