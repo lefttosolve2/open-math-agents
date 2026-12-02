@@ -8,24 +8,24 @@ namespace OMA.P_mo_368030
 
 /-! ### Section 1: Elementary unit-disk and Herglotz kernel identities -/
 
-private lemma norm_lt_one_of_mem_unitDisk {z : ℂ} (hz : z ∈ unitDisk) : ‖z‖ < 1 := by
+lemma qa {z : ℂ} (hz : z ∈ unitDisk) : ‖z‖ < 1 := by
   simpa [unitDisk, Metric.mem_ball, dist_zero_right] using hz
 
-private lemma mem_unitDisk_iff {z : ℂ} : z ∈ unitDisk ↔ ‖z‖ < 1 := by
+lemma qb {z : ℂ} : z ∈ unitDisk ↔ ‖z‖ < 1 := by
   simp [unitDisk, Metric.mem_ball, dist_zero_right]
 
-private lemma norm_exp_I_mul_ofReal (θ : ℝ) :
+lemma qc (θ : ℝ) :
     ‖Complex.exp (Complex.I * (θ : ℂ))‖ = 1 := by
   rw [mul_comm, Complex.norm_exp_ofReal_mul_I]
 
-private lemma exp_I_sub_ne_zero {z : ℂ} (hz : z ∈ unitDisk) (θ : ℝ) :
+lemma qd {z : ℂ} (hz : z ∈ unitDisk) (θ : ℝ) :
     Complex.exp (Complex.I * (θ : ℂ)) - z ≠ 0 := by
   intro h
   have heq : Complex.exp (Complex.I * (θ : ℂ)) = z := sub_eq_zero.mp h
-  have h1 : ‖z‖ = 1 := by rw [← heq, norm_exp_I_mul_ofReal]
-  linarith [norm_lt_one_of_mem_unitDisk hz]
+  have h1 : ‖z‖ = 1 := by rw [← heq, qc]
+  linarith [qa hz]
 
-private lemma herglotz_re_eq {w z : ℂ} (hw : ‖w‖ = 1) :
+lemma qe {w z : ℂ} (hw : ‖w‖ = 1) :
     ((w + z) / (w - z)).re = (1 - ‖z‖ ^ 2) / ‖w - z‖ ^ 2 := by
   rw [Complex.div_re]
   have hnum : (w + z).re * (w - z).re + (w + z).im * (w - z).im = 1 - ‖z‖ ^ 2 := by
@@ -42,17 +42,17 @@ private lemma herglotz_re_eq {w z : ℂ} (hw : ‖w‖ = 1) :
   have hden : Complex.normSq (w - z) = ‖w - z‖ ^ 2 := Complex.normSq_eq_norm_sq (w - z)
   rw [hden, ← add_div, hnum]
 
-private lemma one_sub_div_one_add_re {z : ℂ} :
+lemma qf {z : ℂ} :
     ((1 - z) / (1 + z)).re = (1 - ‖z‖ ^ 2) / ‖1 + z‖ ^ 2 := by
-  have h := herglotz_re_eq (w := (1 : ℂ)) (z := -z) (by simp)
+  have h := qe (w := (1 : ℂ)) (z := -z) (by simp)
   simpa [sub_neg_eq_add, ← sub_eq_add_neg, norm_neg] using h
 
-private def herglotzCoeff (n : ℕ) : ℂ :=
+def qg (n : ℕ) : ℂ :=
   if n = 0 then 1 else 2
 
-private lemma hasSum_herglotz_kernel {z : ℂ} (hz : z ∈ unitDisk) (θ : ℝ) :
+lemma qh {z : ℂ} (hz : z ∈ unitDisk) (θ : ℝ) :
     HasSum
-      (fun n : ℕ => herglotzCoeff n * z ^ n * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ)))
+      (fun n : ℕ => qg n * z ^ n * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ)))
       ((Complex.exp (Complex.I * (θ : ℂ)) + z) / (Complex.exp (Complex.I * (θ : ℂ)) - z)) := by
   let u : ℂ := z * Complex.exp (-(Complex.I * (θ : ℂ)))
   have hu_norm : ‖u‖ < 1 := by
@@ -60,7 +60,7 @@ private lemma hasSum_herglotz_kernel {z : ℂ} (hz : z ∈ unitDisk) (θ : ℝ) 
       have : -(Complex.I * (θ : ℂ)) = ((-θ : ℝ) : ℂ) * Complex.I := by push_cast; ring
       rw [this, Complex.norm_exp_ofReal_mul_I]
     rw [norm_mul, h1, mul_one]
-    exact norm_lt_one_of_mem_unitDisk hz
+    exact qa hz
   have hgeom : HasSum (fun n : ℕ => 2 * u ^ n) (2 * (1 - u)⁻¹) :=
     (hasSum_geometric_of_norm_lt_one hu_norm).mul_left 2
   have hgeom_shift : HasSum (fun n : ℕ => 2 * u ^ (n + 1)) (2 * (1 - u)⁻¹ - 2) := by
@@ -85,14 +85,14 @@ private lemma hasSum_herglotz_kernel {z : ℂ} (hz : z ∈ unitDisk) (θ : ℝ) 
     rw [h1, hu_add, hu_eq, mul_div_mul_right _ _ (Complex.exp_ne_zero _)]
   rw [← htarget, ← hasSum_nat_add_iff' 1]
   have h0 : Finset.sum (Finset.range 1)
-      (fun n => herglotzCoeff n * z ^ n * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ))) = 1 := by
-    simp [herglotzCoeff]
+      (fun n => qg n * z ^ n * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ))) = 1 := by
+    simp [qg]
   rw [h0, add_sub_cancel_left]
   have hfn : (fun n : ℕ =>
-        herglotzCoeff (n + 1) * z ^ (n + 1) * Complex.exp (-Complex.I * ((n + 1 : ℕ) : ℂ) * (θ : ℂ))) =
+        qg (n + 1) * z ^ (n + 1) * Complex.exp (-Complex.I * ((n + 1 : ℕ) : ℂ) * (θ : ℂ))) =
       fun n : ℕ => 2 * u ^ (n + 1) := by
     ext n
-    simp only [herglotzCoeff, Nat.succ_ne_zero, ↓reduceIte, u, mul_pow, ← Complex.exp_nat_mul]
+    simp only [qg, Nat.succ_ne_zero, ↓reduceIte, u, mul_pow, ← Complex.exp_nat_mul]
     rw [mul_assoc]
     congr 2
     congr 1
@@ -102,51 +102,51 @@ private lemma hasSum_herglotz_kernel {z : ℂ} (hz : z ∈ unitDisk) (θ : ℝ) 
 
 /-! ### Section 2: Singular inner function `h_a(z) = exp(-a (1 - z) / (1 + z))` (Part 1) -/
 
-private noncomputable def singularInner (a : ℝ) (z : ℂ) : ℂ :=
+noncomputable def qi (a : ℝ) (z : ℂ) : ℂ :=
   Complex.exp (-(a : ℂ) * ((1 - z) / (1 + z)))
 
-private lemma one_add_ne_zero_of_mem_unitDisk {z : ℂ} (hz : z ∈ unitDisk) : 1 + z ≠ 0 := by
+lemma qj {z : ℂ} (hz : z ∈ unitDisk) : 1 + z ≠ 0 := by
   intro h
   have : z = -1 := eq_neg_of_add_eq_zero_right h
-  rw [mem_unitDisk_iff, this, norm_neg, norm_one] at hz
+  rw [qb, this, norm_neg, norm_one] at hz
   exact lt_irrefl 1 hz
 
-private lemma singularInner_norm_eq (a : ℝ) (z : ℂ) :
-    ‖singularInner a z‖ = Real.exp (-a * (1 - ‖z‖ ^ 2) / ‖1 + z‖ ^ 2) := by
-  unfold singularInner
+lemma qk (a : ℝ) (z : ℂ) :
+    ‖qi a z‖ = Real.exp (-a * (1 - ‖z‖ ^ 2) / ‖1 + z‖ ^ 2) := by
+  unfold qi
   rw [Complex.norm_exp]
   congr 1
   have hre : (-(a : ℂ) * ((1 - z) / (1 + z))).re = -a * ((1 - z) / (1 + z)).re := by
     have : -(a : ℂ) = ((-a : ℝ) : ℂ) := by push_cast; ring
     rw [this, Complex.re_ofReal_mul]
-  rw [hre, one_sub_div_one_add_re]
+  rw [hre, qf]
   ring
 
-private lemma singularInner_norm_le_one (a : ℝ) (ha : 0 < a) {z : ℂ} (hz : z ∈ unitDisk) :
-    ‖singularInner a z‖ ≤ 1 := by
-  rw [singularInner_norm_eq a z]
+lemma ql (a : ℝ) (ha : 0 < a) {z : ℂ} (hz : z ∈ unitDisk) :
+    ‖qi a z‖ ≤ 1 := by
+  rw [qk a z]
   apply Real.exp_le_one_iff.mpr
-  have hz1 : ‖z‖ < 1 := norm_lt_one_of_mem_unitDisk hz
+  have hz1 : ‖z‖ < 1 := qa hz
   have hnum : 0 ≤ 1 - ‖z‖ ^ 2 := by nlinarith [norm_nonneg z]
   have hden : 0 ≤ ‖1 + z‖ ^ 2 := sq_nonneg _
   exact div_nonpos_of_nonpos_of_nonneg (by nlinarith) hden
 
-private lemma singularInner_isInHInfty (a : ℝ) (ha : 0 < a) :
-    IsInHInfty (singularInner a) := by
+lemma qm (a : ℝ) (ha : 0 < a) :
+    IsInHInfty (qi a) := by
   refine ⟨?_, ?_⟩
   · intro z hz
-    have hne : 1 + z ≠ 0 := one_add_ne_zero_of_mem_unitDisk hz
-    have hd : DifferentiableAt ℂ (singularInner a) z := by
-      unfold singularInner
+    have hne : 1 + z ≠ 0 := qj hz
+    have hd : DifferentiableAt ℂ (qi a) z := by
+      unfold qi
       exact ((differentiableAt_const _).mul
         (((differentiableAt_const 1).sub differentiableAt_id).div
           ((differentiableAt_const 1).add differentiableAt_id) hne)).cexp
     exact hd.differentiableWithinAt
   · refine ⟨1, ?_⟩
     rintro y ⟨z, hz, rfl⟩
-    exact singularInner_norm_le_one a ha hz
+    exact ql a ha hz
 
-private lemma exp_I_add_one_ne_zero {θ : ℝ} (h0 : 0 < θ) (h2pi : θ ≤ 2 * Real.pi)
+lemma qn {θ : ℝ} (h0 : 0 < θ) (h2pi : θ ≤ 2 * Real.pi)
     (hpi : θ ≠ Real.pi) : Complex.exp (Complex.I * (θ : ℂ)) + 1 ≠ 0 := by
   intro h
   have heq : Complex.exp (Complex.I * (θ : ℂ)) = Complex.exp (Complex.I * (Real.pi : ℂ)) := by
@@ -171,22 +171,22 @@ private lemma exp_I_add_one_ne_zero {θ : ℝ} (h0 : 0 < θ) (h2pi : θ ≤ 2 * 
   simp at hθ
   exact hpi hθ
 
-private lemma continuousOn_herglotz_kernel {z : ℂ} (hz : z ∈ unitDisk) :
+lemma qo {z : ℂ} (hz : z ∈ unitDisk) :
     ContinuousOn
       (fun θ : ℝ => (Complex.exp (Complex.I * (θ : ℂ)) + z) /
         (Complex.exp (Complex.I * (θ : ℂ)) - z)) (Set.uIcc 0 (2 * Real.pi)) := by
   have hexp : Continuous (fun θ : ℝ => Complex.exp (Complex.I * (θ : ℂ))) := by fun_prop
   intro θ _
   exact ((hexp.continuousAt.add continuousAt_const).div
-    (hexp.continuousAt.sub continuousAt_const) (exp_I_sub_ne_zero hz θ)).continuousWithinAt
+    (hexp.continuousAt.sub continuousAt_const) (qd hz θ)).continuousWithinAt
 
-private lemma intervalIntegrable_ofReal {G : ℝ → ℝ} {a b : ℝ}
+lemma qp {G : ℝ → ℝ} {a b : ℝ}
     (hG : IntervalIntegrable G volume a b) :
     IntervalIntegrable (fun θ : ℝ => (G θ : ℂ)) volume a b :=
   ⟨Complex.ofRealCLM.integrable_comp hG.1, Complex.ofRealCLM.integrable_comp hG.2⟩
 
-private lemma singularInner_not_isOuter (a : ℝ) (ha : 0 < a) :
-    ¬ IsOuter (singularInner a) := by
+lemma qq (a : ℝ) (ha : 0 < a) :
+    ¬ IsOuter (qi a) := by
   rintro ⟨α, G, hα, hG, hrep⟩
   let r : ℕ → ℝ := fun n => 1 - 1 / ((n : ℝ) + 2)
   have hr_pos : ∀ n : ℕ, 0 < r n := by
@@ -213,7 +213,7 @@ private lemma singularInner_not_isOuter (a : ℝ) (ha : 0 < a) :
     intro n
     let z : ℂ := -(r n : ℂ)
     have hz : z ∈ unitDisk := by
-      rw [mem_unitDisk_iff]
+      rw [qb]
       simp only [z, norm_neg, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (hr_pos n)]
       exact hr_lt n
     have hnorm_z : ‖z‖ = r n := by
@@ -222,12 +222,12 @@ private lemma singularInner_not_isOuter (a : ℝ) (ha : 0 < a) :
       have : 1 + z = ((1 - r n : ℝ) : ℂ) := by simp [z, sub_eq_add_neg]
       rw [this, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (by linarith [hr_lt n])]
     have hrepr := congrArg (fun w : ℂ => Real.log ‖w‖) (hrep z hz)
-    rw [singularInner_norm_eq a z, Real.log_exp, norm_mul, hα, one_mul,
+    rw [qk a z, Real.log_exp, norm_mul, hα, one_mul,
         Complex.norm_exp, Real.log_exp] at hrepr
     have hint_kern : IntervalIntegrable
         (fun θ : ℝ => ((Complex.exp (Complex.I * (θ : ℂ)) + z) /
           (Complex.exp (Complex.I * (θ : ℂ)) - z)) * (G θ : ℂ)) volume 0 (2 * Real.pi) :=
-      (intervalIntegrable_ofReal hG).continuousOn_mul (continuousOn_herglotz_kernel hz)
+      (qp hG).continuousOn_mul (qo hz)
     have hre_rhs : ((2 * Real.pi : ℂ)⁻¹ *
         ∫ θ in (0 : ℝ)..(2 * Real.pi),
           ((Complex.exp (Complex.I * (θ : ℂ)) + z) /
@@ -244,7 +244,7 @@ private lemma singularInner_not_isOuter (a : ℝ) (ha : 0 < a) :
       intro θ _
       dsimp only
       rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero,
-          herglotz_re_eq (norm_exp_I_mul_ofReal θ), hnorm_z]
+          qe (qc θ), hnorm_z]
       simp [z]
     rw [hre_rhs, hnorm_z, hnorm_1pz] at hrepr
     have h1mr : 1 - r n ≠ 0 := by linarith [hr_lt n]
@@ -274,11 +274,11 @@ private lemma singularInner_not_isOuter (a : ℝ) (ha : 0 < a) :
       · exact ((by fun_prop : Continuous fun θ : ℝ =>
           Complex.exp (Complex.I * (θ : ℂ)) + (r n : ℂ)).norm).pow 2
       · have hz : -(r n : ℂ) ∈ unitDisk := by
-          rw [mem_unitDisk_iff, norm_neg, Complex.norm_real, Real.norm_eq_abs,
+          rw [qb, norm_neg, Complex.norm_real, Real.norm_eq_abs,
             abs_of_pos (hr_pos n)]
           exact hr_lt n
         have hne : Complex.exp (Complex.I * (θ : ℂ)) + (r n : ℂ) ≠ 0 := by
-          simpa [sub_neg_eq_add] using exp_I_sub_ne_zero hz θ
+          simpa [sub_neg_eq_add] using qd hz θ
         positivity
     exact hcont.aestronglyMeasurable.mul hG_int.aestronglyMeasurable
   have hF_bound : ∀ n : ℕ, ∀ᵐ θ ∂(volume.restrict (Set.Ioc 0 (2 * Real.pi))),
@@ -288,7 +288,7 @@ private lemma singularInner_not_isOuter (a : ℝ) (ha : 0 < a) :
     simp only [F, norm_mul]
     have hden_ge : 1 - r n ≤ ‖Complex.exp (Complex.I * (θ : ℂ)) + (r n : ℂ)‖ := by
       have htri := norm_add_le (Complex.exp (Complex.I * (θ : ℂ)) + (r n : ℂ)) (-(r n : ℂ))
-      simp only [add_neg_cancel_right, norm_exp_I_mul_ofReal, norm_neg, Complex.norm_real,
+      simp only [add_neg_cancel_right, qc, norm_neg, Complex.norm_real,
         Real.norm_eq_abs, abs_of_pos (hr_pos n)] at htri
       linarith
     have hden_sq : (1 - r n) ^ 2 ≤ ‖Complex.exp (Complex.I * (θ : ℂ)) + (r n : ℂ)‖ ^ 2 :=
@@ -319,7 +319,7 @@ private lemma singularInner_not_isOuter (a : ℝ) (ha : 0 < a) :
       exact le_antisymm (hle.trans hmeas0.le) bot_le
     filter_upwards [ae_restrict_mem measurableSet_Ioc, hnotpi] with θ hθ hne_pi
     have hden_ne : Complex.exp (Complex.I * (θ : ℂ)) + 1 ≠ 0 :=
-      exp_I_add_one_ne_zero hθ.1 hθ.2 hne_pi
+      qn hθ.1 hθ.2 hne_pi
     have hnum_t : Tendsto (fun n => (1 - r n) ^ 2 * (1 + r n)) atTop (nhds 0) := by
       have h1 : Tendsto (fun n => 1 - r n) atTop (nhds 0) := by
         simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub hr_tendsto
@@ -363,41 +363,41 @@ private lemma singularInner_not_isOuter (a : ℝ) (ha : 0 < a) :
   have hzero : -2 * a = 0 := tendsto_nhds_unique hlhs_tend hrhs_tend
   linarith
 
-private lemma continuous_singularInner_circle (a : ℝ) (ha : 0 < a) {r : ℝ}
+lemma qr (a : ℝ) (ha : 0 < a) {r : ℝ}
     (hr : r ∈ Set.Ioo (0 : ℝ) 1) :
-    Continuous (fun θ : ℝ => singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))) := by
+    Continuous (fun θ : ℝ => qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))) := by
   let γ : ℝ → ℂ := fun θ => (r : ℂ) * Complex.exp (Complex.I * (θ : ℂ))
   have hγ : Continuous γ := by fun_prop
   rw [continuous_iff_continuousAt]
   intro θ
   have hz : γ θ ∈ unitDisk := by
-    rw [mem_unitDisk_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1,
-        norm_exp_I_mul_ofReal, mul_one]
+    rw [qb, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1,
+        qc, mul_one]
     exact hr.2
-  have h1 := ((singularInner_isInHInfty a ha).1.differentiableAt (Metric.isOpen_ball.mem_nhds hz)).continuousAt
+  have h1 := ((qm a ha).1.differentiableAt (Metric.isOpen_ball.mem_nhds hz)).continuousAt
   exact h1.comp (hγ.continuousAt)
 
-private lemma l2_mean_one_sub_singularInner_le (a : ℝ) (ha : 0 < a) {r : ℝ}
+lemma qs (a : ℝ) (ha : 0 < a) {r : ℝ}
     (hr : r ∈ Set.Ioo (0 : ℝ) 1) :
     (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 ≤
+      ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 ≤
       2 * (1 - Real.exp (-a)) := by
-  have hdiff : DiffContOnCl ℂ (singularInner a) (Metric.ball (0 : ℂ) |r|) := by
+  have hdiff : DiffContOnCl ℂ (qi a) (Metric.ball (0 : ℂ) |r|) := by
     have hsub : closure (Metric.ball (0 : ℂ) |r|) ⊆ unitDisk := by
       rw [abs_of_pos hr.1]
       exact Metric.closure_ball_subset_closedBall.trans (Metric.closedBall_subset_ball hr.2)
-    exact ((singularInner_isInHInfty a ha).1.mono hsub).diffContOnCl
-  have havg : Real.circleAverage (singularInner a) 0 r = singularInner a 0 :=
+    exact ((qm a ha).1.mono hsub).diffContOnCl
+  have havg : Real.circleAverage (qi a) 0 r = qi a 0 :=
     hdiff.circleAverage
-  have h0 : singularInner a 0 = Complex.exp (-(a : ℂ)) := by
-    simp [singularInner]
+  have h0 : qi a 0 = Complex.exp (-(a : ℂ)) := by
+    simp [qi]
   rw [h0] at havg
-  have hcont_c := continuous_singularInner_circle a ha hr
+  have hcont_c := qr a ha hr
   have havg_re : (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      (singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re = Real.exp (-a) := by
-    have hcircle : Real.circleAverage (singularInner a) 0 r =
+      (qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re = Real.exp (-a) := by
+    have hcircle : Real.circleAverage (qi a) 0 r =
         (2 * Real.pi)⁻¹ • ∫ θ in (0 : ℝ)..(2 * Real.pi),
-          singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ))) := by
+          qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ))) := by
       rw [Real.circleAverage_def]
       congr 1
       apply intervalIntegral.integral_congr
@@ -405,7 +405,7 @@ private lemma l2_mean_one_sub_singularInner_le (a : ℝ) (ha : 0 < a) {r : ℝ}
       simp only [circleMap, zero_add, mul_comm Complex.I]
     rw [hcircle] at havg
     have hint : IntervalIntegrable
-        (fun θ : ℝ => singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ))))
+        (fun θ : ℝ => qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ))))
         volume 0 (2 * Real.pi) := hcont_c.intervalIntegrable 0 (2 * Real.pi)
     have hcomm := Complex.reCLM.intervalIntegral_comp_comm hint
     simp only [Complex.reCLM_apply] at hcomm
@@ -418,15 +418,15 @@ private lemma l2_mean_one_sub_singularInner_le (a : ℝ) (ha : 0 < a) {r : ℝ}
     rw [hexp_re] at hre
     exact hre
   have hpt : ∀ θ : ℝ,
-      ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 ≤
-        2 - 2 * (singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re := by
+      ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 ≤
+        2 - 2 * (qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re := by
     intro θ
-    set w := singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))
+    set w := qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))
     have hz : (r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) ∈ unitDisk := by
-      rw [mem_unitDisk_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1,
-          norm_exp_I_mul_ofReal, mul_one]
+      rw [qb, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1,
+          qc, mul_one]
       exact hr.2
-    have hw : ‖w‖ ≤ 1 := singularInner_norm_le_one a ha hz
+    have hw : ‖w‖ ≤ 1 := ql a ha hz
     have hsq : ‖1 - w‖ ^ 2 = 1 - 2 * w.re + ‖w‖ ^ 2 := by
       rw [← Complex.normSq_eq_norm_sq, ← Complex.normSq_eq_norm_sq, Complex.normSq_apply,
           Complex.normSq_apply]
@@ -434,85 +434,85 @@ private lemma l2_mean_one_sub_singularInner_le (a : ℝ) (ha : 0 < a) {r : ℝ}
       ring
     nlinarith [norm_nonneg w]
   have hint_lhs : IntervalIntegrable
-      (fun θ : ℝ => ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2)
+      (fun θ : ℝ => ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2)
       volume 0 (2 * Real.pi) :=
     (((continuous_const.sub hcont_c).norm).pow 2).intervalIntegrable 0 (2 * Real.pi)
   have hint_re : IntervalIntegrable
-      (fun θ : ℝ => (singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re)
+      (fun θ : ℝ => (qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re)
       volume 0 (2 * Real.pi) :=
     (Complex.continuous_re.comp hcont_c).intervalIntegrable 0 (2 * Real.pi)
   have hint_rhs : IntervalIntegrable
-      (fun θ : ℝ => 2 - 2 * (singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re)
+      (fun θ : ℝ => 2 - 2 * (qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re)
       volume 0 (2 * Real.pi) :=
     intervalIntegrable_const.sub (hint_re.const_mul 2)
   have hmono := intervalIntegral.integral_mono_on (by positivity : (0 : ℝ) ≤ 2 * Real.pi)
     hint_lhs hint_rhs (fun θ _ => hpt θ)
   have hrhs_eval : (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      (2 - 2 * (singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re) =
+      (2 - 2 * (qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re) =
       2 * (1 - Real.exp (-a)) := by
     rw [intervalIntegral.integral_sub intervalIntegrable_const (hint_re.const_mul 2),
         intervalIntegral.integral_const, intervalIntegral.integral_const_mul]
     simp only [sub_zero, smul_eq_mul]
     have hpi_ne : (2 * Real.pi : ℝ) ≠ 0 := by positivity
     calc (2 * Real.pi)⁻¹ * (2 * Real.pi * 2 - 2 * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-            (singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re)
+            (qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re)
         = 2 - 2 * ((2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-            (singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re) := by
+            (qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re) := by
           field_simp [hpi_ne]
       _ = 2 - 2 * Real.exp (-a) := by rw [havg_re]
       _ = 2 * (1 - Real.exp (-a)) := by ring
   calc (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2
+        ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2
       ≤ (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        (2 - 2 * (singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re) :=
+        (2 - 2 * (qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))).re) :=
         mul_le_mul_of_nonneg_left hmono (by positivity)
     _ = 2 * (1 - Real.exp (-a)) := hrhs_eval
 
-private lemma hardyNorm_one_sub_singularInner_le (p : ℝ) (hp : 0 < p) (a : ℝ) (ha : 0 < a) :
-    hardyNorm p (fun z => 1 - singularInner a z) ≤
+lemma qt (p : ℝ) (hp : 0 < p) (a : ℝ) (ha : 0 < a) :
+    hardyNorm p (fun z => 1 - qi a z) ≤
       if 2 ≤ p then (2 ^ (p - 1) * (1 - Real.exp (-a))) ^ (1 / p)
       else Real.sqrt (2 * (1 - Real.exp (-a))) := by
   unfold hardyNorm
   have hne : {y : ℝ | ∃ r ∈ Set.Ioo (0 : ℝ) 1,
       y = ((2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-        ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p) ^ (1 / p)}.Nonempty :=
+        ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p) ^ (1 / p)}.Nonempty :=
     ⟨_, 1 / 2, ⟨by norm_num, by norm_num⟩, rfl⟩
   apply csSup_le hne
   rintro y ⟨r, hr, rfl⟩
   have hdelta_pos : 0 < 2 * (1 - Real.exp (-a)) := by
     have hlt : Real.exp (-a) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
     linarith
-  have hl2 := l2_mean_one_sub_singularInner_le a ha hr
-  have hcont_c := continuous_singularInner_circle a ha hr
+  have hl2 := qs a ha hr
+  have hcont_c := qr a ha hr
   have hint_p : IntervalIntegrable
-      (fun θ : ℝ => ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p)
+      (fun θ : ℝ => ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p)
       volume 0 (2 * Real.pi) :=
     (((continuous_const.sub hcont_c).norm).rpow_const (fun _ => Or.inr hp.le)).intervalIntegrable
       0 (2 * Real.pi)
   have hint_2 : IntervalIntegrable
-      (fun θ : ℝ => ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2)
+      (fun θ : ℝ => ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2)
       volume 0 (2 * Real.pi) :=
     (((continuous_const.sub hcont_c).norm).pow 2).intervalIntegrable 0 (2 * Real.pi)
   have hint_nn : 0 ≤ (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-      ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p := by
+      ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p := by
     apply mul_nonneg (by positivity)
     exact intervalIntegral.integral_nonneg (by positivity) fun θ _ =>
       Real.rpow_nonneg (norm_nonneg _) p
   split_ifs with hp2
   · have hpt : ∀ θ : ℝ,
-        ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p ≤
-          2 ^ (p - 2) * ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 := by
+        ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p ≤
+          2 ^ (p - 2) * ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 := by
       intro θ
-      set u := ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖
+      set u := ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖
       have hu_nn : 0 ≤ u := norm_nonneg _
       have hz : (r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) ∈ unitDisk := by
-        rw [mem_unitDisk_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1,
-            norm_exp_I_mul_ofReal, mul_one]
+        rw [qb, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1,
+            qc, mul_one]
         exact hr.2
       have hu_le2 : u ≤ 2 := by
-        calc u ≤ ‖(1 : ℂ)‖ + ‖singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ :=
+        calc u ≤ ‖(1 : ℂ)‖ + ‖qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ :=
               norm_sub_le _ _
-          _ ≤ 1 + 1 := by simpa using singularInner_norm_le_one a ha hz
+          _ ≤ 1 + 1 := by simpa using ql a ha hz
           _ = 2 := by norm_num
       rcases eq_or_lt_of_le hu_nn with hu0 | hu_pos
       · rw [← hu0, Real.zero_rpow hp.ne']; positivity
@@ -526,15 +526,15 @@ private lemma hardyNorm_one_sub_singularInner_le (p : ℝ) (hp : 0 < p) (a : ℝ
       hint_p (hint_2.const_mul (2 ^ (p - 2))) (fun θ _ => hpt θ)
     rw [intervalIntegral.integral_const_mul] at hmono
     have hinner : (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-          ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p ≤
+          ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p ≤
         2 ^ (p - 1) * (1 - Real.exp (-a)) := by
       calc (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-              ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p
+              ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p
           ≤ (2 * Real.pi)⁻¹ * (2 ^ (p - 2) * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-              ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2) :=
+              ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2) :=
             mul_le_mul_of_nonneg_left hmono (by positivity)
         _ = 2 ^ (p - 2) * ((2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-              ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2) := by ring
+              ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2) := by ring
         _ ≤ 2 ^ (p - 2) * (2 * (1 - Real.exp (-a))) :=
             mul_le_mul_of_nonneg_left hl2 (by positivity)
         _ = 2 ^ (p - 1) * (1 - Real.exp (-a)) := by
@@ -548,12 +548,12 @@ private lemma hardyNorm_one_sub_singularInner_le (p : ℝ) (hp : 0 < p) (a : ℝ
     let δ : ℝ := 2 * (1 - Real.exp (-a))
     have hδ : 0 < δ := hdelta_pos
     have hpt : ∀ θ : ℝ,
-        ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p ≤
+        ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p ≤
           δ ^ (p / 2) * ((p / 2) *
-            (‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 / δ) +
+            (‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 / δ) +
             (1 - p / 2)) := by
       intro θ
-      set u := ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖
+      set u := ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖
       have hu_nn : 0 ≤ u := norm_nonneg _
       have hgm := Real.geom_mean_le_arith_mean2_weighted (w₁ := p / 2) (w₂ := 1 - p / 2)
         (p₁ := u ^ 2 / δ) (p₂ := 1) (by linarith) (by linarith) (by positivity) (by norm_num) (by ring)
@@ -566,23 +566,23 @@ private lemma hardyNorm_one_sub_singularInner_le (p : ℝ) (hp : 0 < p) (a : ℝ
       exact mul_le_mul_of_nonneg_left hgm (by positivity)
     have hint_rhs : IntervalIntegrable
         (fun θ : ℝ => δ ^ (p / 2) * ((p / 2) *
-          (‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 / δ) +
+          (‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 / δ) +
           (1 - p / 2))) volume 0 (2 * Real.pi) :=
       (((hint_2.div_const δ).const_mul (p / 2)).add intervalIntegrable_const).const_mul _
     have hmono := intervalIntegral.integral_mono_on (by positivity : (0 : ℝ) ≤ 2 * Real.pi)
       hint_p hint_rhs (fun θ _ => hpt θ)
     have hinner : (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-          ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p ≤
+          ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p ≤
         δ ^ (p / 2) := by
       calc (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-              ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p
+              ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p
           ≤ (2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
               δ ^ (p / 2) * ((p / 2) *
-                (‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 / δ) +
+                (‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2 / δ) +
                 (1 - p / 2)) := mul_le_mul_of_nonneg_left hmono (by positivity)
         _ = δ ^ (p / 2) * ((p / 2) *
               (((2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-                ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2) / δ) +
+                ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2) / δ) +
               (1 - p / 2)) := by
             rw [intervalIntegral.integral_const_mul,
                 intervalIntegral.integral_add ((hint_2.div_const δ).const_mul (p / 2))
@@ -595,19 +595,19 @@ private lemma hardyNorm_one_sub_singularInner_le (p : ℝ) (hp : 0 < p) (a : ℝ
         _ ≤ δ ^ (p / 2) * ((p / 2) * (δ / δ) + (1 - p / 2)) := by
             apply mul_le_mul_of_nonneg_left _ (by positivity)
             have hdiv : ((2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-                ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2) / δ ≤
+                ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ 2) / δ ≤
                 δ / δ := div_le_div_of_nonneg_right hl2 hδ.le
             nlinarith
         _ = δ ^ (p / 2) := by rw [div_self hδ.ne']; ring
     calc ((2 * Real.pi)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
-            ‖1 - singularInner a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p) ^ (1 / p)
+            ‖1 - qi a ((r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)))‖ ^ p) ^ (1 / p)
         ≤ (δ ^ (p / 2)) ^ (1 / p) := Real.rpow_le_rpow hint_nn hinner (by positivity)
       _ = δ ^ ((1 : ℝ) / 2) := by
           rw [← Real.rpow_mul hδ.le]
           congr 1; field_simp
       _ = Real.sqrt δ := (Real.sqrt_eq_rpow δ).symm
 
-private lemma part1_proof (p : ℝ) (hp : 0 < p) (ε : ℝ) (hε : 0 < ε) :
+lemma qu (p : ℝ) (hp : 0 < p) (ε : ℝ) (hε : 0 < ε) :
     ∃ h : ℂ → ℂ, IsInHInfty h ∧ ¬ IsOuter h ∧ hardyNorm p (fun z => 1 - h z) < ε := by
   have h1 : Tendsto (fun a : ℝ => 1 - Real.exp (-a)) (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
     have ht : Tendsto (fun a : ℝ => 1 - Real.exp (-a)) (nhds 0) (nhds (1 - Real.exp (-0))) :=
@@ -625,9 +625,9 @@ private lemma part1_proof (p : ℝ) (hp : 0 < p) (ε : ℝ) (hε : 0 < ε) :
       exact hrp
     have hev := (ht.eventually (gt_mem_nhds hε)).and self_mem_nhdsWithin
     obtain ⟨a, ha_lt, ha_pos⟩ := hev.exists
-    refine ⟨singularInner a, singularInner_isInHInfty a ha_pos,
-      singularInner_not_isOuter a ha_pos, ?_⟩
-    have hle := hardyNorm_one_sub_singularInner_le p hp a ha_pos
+    refine ⟨qi a, qm a ha_pos,
+      qq a ha_pos, ?_⟩
+    have hle := qt p hp a ha_pos
     rw [if_pos hp2] at hle
     exact lt_of_le_of_lt hle ha_lt
   · have ht : Tendsto (fun a : ℝ => Real.sqrt (2 * (1 - Real.exp (-a))))
@@ -640,15 +640,15 @@ private lemma part1_proof (p : ℝ) (hp : 0 < p) (ε : ℝ) (hε : 0 < ε) :
       exact hsqrt
     have hev := (ht.eventually (gt_mem_nhds hε)).and self_mem_nhdsWithin
     obtain ⟨a, ha_lt, ha_pos⟩ := hev.exists
-    refine ⟨singularInner a, singularInner_isInHInfty a ha_pos,
-      singularInner_not_isOuter a ha_pos, ?_⟩
-    have hle := hardyNorm_one_sub_singularInner_le p hp a ha_pos
+    refine ⟨qi a, qm a ha_pos,
+      qq a ha_pos, ?_⟩
+    have hle := qt p hp a ha_pos
     rw [if_neg hp2] at hle
     exact lt_of_le_of_lt hle ha_lt
 
 /-! ### Section 3: Master Lemma (`∑ ‖c n‖^2 < ∞ → exp(∑ c n z^n)` is outer) -/
 
-private lemma fourier_two_pi_coe (k : ℤ) (θ : ℝ) :
+lemma qv (k : ℤ) (θ : ℝ) :
     @fourier (2 * Real.pi) k (θ : AddCircle (2 * Real.pi)) =
       Complex.exp (Complex.I * (k : ℂ) * (θ : ℂ)) := by
   rw [fourier_coe_apply]
@@ -658,9 +658,9 @@ private lemma fourier_two_pi_coe (k : ℤ) (θ : ℝ) :
   push_cast
   field_simp [hpi]
 
-private lemma summable_mul_pow_of_sq_summable {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n‖ ^ 2))
+lemma qw {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n‖ ^ 2))
     {z : ℂ} (hz : z ∈ unitDisk) : Summable (fun n => c n * z ^ n) := by
-  have hz_lt : ‖z‖ < 1 := norm_lt_one_of_mem_unitDisk hz
+  have hz_lt : ‖z‖ < 1 := qa hz
   have hgeom : Summable (fun n : ℕ => ‖z‖ ^ (2 * n)) := by
     have : (fun n : ℕ => ‖z‖ ^ (2 * n)) = fun n => (‖z‖ ^ 2) ^ n := by
       ext n; rw [pow_mul]
@@ -674,7 +674,7 @@ private lemma summable_mul_pow_of_sq_summable {c : ℕ → ℂ} (hc : Summable (
     nlinarith [sq_nonneg (‖c n‖ - ‖z‖ ^ n)]
   exact hnorm.of_norm
 
-private lemma l2_exp_isOuter {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n‖ ^ 2)) :
+lemma qx {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n‖ ^ 2)) :
     IsOuter (fun z => Complex.exp (∑' n : ℕ, c n * z ^ n)) := by
   have hT : Fact (0 < 2 * Real.pi) := ⟨by positivity⟩
   let a : ℤ → ℂ := fun k => if 0 ≤ k then c k.toNat else 0
@@ -732,7 +732,7 @@ private lemma l2_exp_isOuter {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n�
       · apply intervalIntegral.integral_congr
         intro θ _
         dsimp only
-        rw [fourier_two_pi_coe]
+        rw [qv]
         congr 2
         push_cast; ring
     rw [← hfc_eq]
@@ -775,13 +775,13 @@ private lemma l2_exp_isOuter {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n�
     have hG_ioc : IntegrableOn G (Set.Ioc 0 (2 * Real.pi)) volume :=
       (intervalIntegrable_iff_integrableOn_Ioc_of_le (by positivity)).mp hG_int
     let term : ℕ → ℝ → ℂ := fun n θ =>
-      herglotzCoeff n * z ^ n * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ)) * (G θ : ℂ)
+      qg n * z ^ n * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ)) * (G θ : ℂ)
     have hterm_int : ∀ n : ℕ, Integrable (term n) (volume.restrict (Set.Ioc 0 (2 * Real.pi))) := by
       intro n
       have hcont : Continuous (fun θ : ℝ =>
-          herglotzCoeff n * z ^ n * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ))) := by
+          qg n * z ^ n * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ))) := by
         fun_prop
-      have hbdd : ∀ θ : ℝ, ‖herglotzCoeff n * z ^ n * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ))‖ ≤
+      have hbdd : ∀ θ : ℝ, ‖qg n * z ^ n * Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ))‖ ≤
           2 * ‖z‖ ^ n := by
         intro θ
         have hexp : ‖Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ))‖ = 1 := by
@@ -789,8 +789,8 @@ private lemma l2_exp_isOuter {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n�
             push_cast; ring
           rw [this, Complex.norm_exp_ofReal_mul_I]
         rw [norm_mul, norm_mul, norm_pow, hexp, mul_one]
-        have hhc : ‖herglotzCoeff n‖ ≤ 2 := by
-          unfold herglotzCoeff; split_ifs <;> norm_num
+        have hhc : ‖qg n‖ ≤ 2 := by
+          unfold qg; split_ifs <;> norm_num
         exact mul_le_mul_of_nonneg_right hhc (pow_nonneg (norm_nonneg z) n)
       exact hG_ioc.ofReal.bdd_mul hcont.aestronglyMeasurable (Filter.Eventually.of_forall hbdd)
     have hterm_summ_lint : ∑' n : ℕ, ∫⁻ θ in Set.Ioc (0 : ℝ) (2 * Real.pi), ‖term n θ‖ₑ ≠ ⊤ := by
@@ -803,8 +803,8 @@ private lemma l2_exp_isOuter {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n�
           have : -Complex.I * (n : ℂ) * (θ : ℂ) = ((-(n : ℝ) * θ : ℝ) : ℂ) * Complex.I := by
             push_cast; ring
           rw [this, Complex.norm_exp_ofReal_mul_I]
-        have hhc : ‖herglotzCoeff n‖ ≤ 2 := by
-          unfold herglotzCoeff; split_ifs <;> norm_num
+        have hhc : ‖qg n‖ ≤ 2 := by
+          unfold qg; split_ifs <;> norm_num
         have hnorm_le : ‖term n θ‖ ≤ (2 * ‖z‖ ^ n) * ‖G θ‖ := by
           simp only [term, norm_mul, norm_pow, hexp, mul_one, Complex.norm_real]
           exact mul_le_mul_of_nonneg_right
@@ -815,7 +815,7 @@ private lemma l2_exp_isOuter {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n�
       have hG_fin : ∫⁻ θ in Set.Ioc (0 : ℝ) (2 * Real.pi), ‖G θ‖ₑ < ⊤ := hG_ioc.2
       have hgeom : ∑' n : ℕ, ENNReal.ofReal (2 * ‖z‖ ^ n) ≠ ⊤ := by
         have hs : Summable (fun n : ℕ => 2 * ‖z‖ ^ n) :=
-          (summable_geometric_of_lt_one (norm_nonneg z) (norm_lt_one_of_mem_unitDisk hz)).mul_left 2
+          (summable_geometric_of_lt_one (norm_nonneg z) (qa hz)).mul_left 2
         rw [← ENNReal.ofReal_tsum_of_nonneg (fun n => by positivity) hs]
         exact ENNReal.ofReal_ne_top
       have htot : ∑' n : ℕ, ∫⁻ θ in Set.Ioc (0 : ℝ) (2 * Real.pi), ‖term n θ‖ₑ ≤
@@ -830,7 +830,7 @@ private lemma l2_exp_isOuter {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n�
           ((Complex.exp (Complex.I * (θ : ℂ)) + z) /
             (Complex.exp (Complex.I * (θ : ℂ)) - z)) * (G θ : ℂ) := by
       intro θ
-      exact ((hasSum_herglotz_kernel hz θ).mul_right (G θ : ℂ)).tsum_eq
+      exact ((qh hz θ).mul_right (G θ : ℂ)).tsum_eq
     have hint_eq : (2 * Real.pi : ℂ)⁻¹ * ∫ θ in (0 : ℝ)..(2 * Real.pi),
           ((Complex.exp (Complex.I * (θ : ℂ)) + z) /
             (Complex.exp (Complex.I * (θ : ℂ)) - z)) * (G θ : ℂ) =
@@ -842,28 +842,28 @@ private lemma l2_exp_isOuter {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n�
             if n = 0 then ((c 0).re : ℂ) else c n * z ^ n := by
         intro n
         have hpull : ∫ θ in Set.Ioc (0 : ℝ) (2 * Real.pi), term n θ =
-            herglotzCoeff n * z ^ n * ∫ θ in (0 : ℝ)..(2 * Real.pi),
+            qg n * z ^ n * ∫ θ in (0 : ℝ)..(2 * Real.pi),
               Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ)) * (G θ : ℂ) := by
           rw [intervalIntegral.integral_of_le (by positivity : (0 : ℝ) ≤ 2 * Real.pi),
               ← integral_const_mul]
           congr 1; ext θ; simp only [term]; ring
         rw [hpull]
-        calc (2 * Real.pi : ℂ)⁻¹ * (herglotzCoeff n * z ^ n *
+        calc (2 * Real.pi : ℂ)⁻¹ * (qg n * z ^ n *
                 ∫ θ in (0 : ℝ)..(2 * Real.pi),
                   Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ)) * (G θ : ℂ))
-            = herglotzCoeff n * z ^ n * ((2 * Real.pi : ℂ)⁻¹ *
+            = qg n * z ^ n * ((2 * Real.pi : ℂ)⁻¹ *
                 ∫ θ in (0 : ℝ)..(2 * Real.pi),
                   Complex.exp (-Complex.I * (n : ℂ) * (θ : ℂ)) * (G θ : ℂ)) := by ring
-          _ = herglotzCoeff n * z ^ n * (if n = 0 then ((c 0).re : ℂ) else c n / 2) := by
+          _ = qg n * z ^ n * (if n = 0 then ((c 0).re : ℂ) else c n / 2) := by
               rw [hG_coeff n]
           _ = if n = 0 then ((c 0).re : ℂ) else c n * z ^ n := by
               cases n with
-              | zero => simp [herglotzCoeff]
+              | zero => simp [qg]
               | succ m =>
-                  simp only [herglotzCoeff, Nat.succ_ne_zero, ↓reduceIte]
+                  simp only [qg, Nat.succ_ne_zero, ↓reduceIte]
                   ring
       simp_rw [hterm_eval]
-      have hs1 : Summable (fun n : ℕ => c n * z ^ n) := summable_mul_pow_of_sq_summable hc hz
+      have hs1 : Summable (fun n : ℕ => c n * z ^ n) := qw hc hz
       have hs2 : Summable (fun n : ℕ => if n = 0 then ((c 0).re : ℂ) else c n * z ^ n) := by
         rw [← summable_nat_add_iff 1]
         have hs1' := (summable_nat_add_iff 1).mpr hs1
@@ -878,27 +878,27 @@ private lemma l2_exp_isOuter {c : ℕ → ℂ} (hc : Summable (fun n => ‖c n�
 
 /-! ### Section 4: Group properties of `IsOuter`, `‖1 - f‖_∞ < 1 → IsOuter f`, polynomials, Part 2 -/
 
-private lemma isOuter_congr {g₁ g₂ : ℂ → ℂ} (h₁ : IsOuter g₁)
+lemma qy {g₁ g₂ : ℂ → ℂ} (h₁ : IsOuter g₁)
     (heq : ∀ z ∈ unitDisk, g₁ z = g₂ z) : IsOuter g₂ := by
   obtain ⟨α, G, hα, hG, hrep⟩ := h₁
   exact ⟨α, G, hα, hG, fun z hz => by rw [← heq z hz, hrep z hz]⟩
 
-private lemma isOuter_ne_zero {g : ℂ → ℂ} (hg : IsOuter g) {z : ℂ} (hz : z ∈ unitDisk) :
+lemma qz {g : ℂ → ℂ} (hg : IsOuter g) {z : ℂ} (hz : z ∈ unitDisk) :
     g z ≠ 0 := by
   obtain ⟨α, G, hα, _, hrep⟩ := hg
   rw [hrep z hz]
   have hα0 : α ≠ 0 := by intro h0; rw [h0, norm_zero] at hα; norm_num at hα
   exact mul_ne_zero hα0 (Complex.exp_ne_zero _)
 
-private lemma isOuter_const {a : ℂ} (ha : a ≠ 0) : IsOuter (fun _ => a) := by
+lemma q10 {a : ℂ} (ha : a ≠ 0) : IsOuter (fun _ => a) := by
   let c : ℕ → ℂ := fun n => if n = 0 then Complex.log a else 0
   have hc : Summable (fun n => ‖c n‖ ^ 2) := by
     refine summable_of_ne_finset_zero (s := {0}) ?_
     intro n hn
     simp only [Finset.mem_singleton] at hn
     simp [c, hn]
-  have hout := l2_exp_isOuter hc
-  refine isOuter_congr hout ?_
+  have hout := qx hc
+  refine qy hout ?_
   intro z _
   have hsum : ∑' n : ℕ, c n * z ^ n = Complex.log a := by
     rw [tsum_eq_single 0]
@@ -906,15 +906,15 @@ private lemma isOuter_const {a : ℂ} (ha : a ≠ 0) : IsOuter (fun _ => a) := b
     · intro n hn; simp [c, hn]
   rw [hsum, Complex.exp_log ha]
 
-private lemma isOuter_mul {g₁ g₂ : ℂ → ℂ} (h₁ : IsOuter g₁) (h₂ : IsOuter g₂) :
+lemma q11 {g₁ g₂ : ℂ → ℂ} (h₁ : IsOuter g₁) (h₂ : IsOuter g₂) :
     IsOuter (fun z => g₁ z * g₂ z) := by
   obtain ⟨α₁, G₁, hα₁, hG₁, hrep₁⟩ := h₁
   obtain ⟨α₂, G₂, hα₂, hG₂, hrep₂⟩ := h₂
   refine ⟨α₁ * α₂, fun θ => G₁ θ + G₂ θ, by rw [norm_mul, hα₁, hα₂, mul_one], hG₁.add hG₂, ?_⟩
   intro z hz
-  have hcont := continuousOn_herglotz_kernel hz
-  have hi1 := (intervalIntegrable_ofReal hG₁).continuousOn_mul hcont
-  have hi2 := (intervalIntegrable_ofReal hG₂).continuousOn_mul hcont
+  have hcont := qo hz
+  have hi1 := (qp hG₁).continuousOn_mul hcont
+  have hi2 := (qp hG₂).continuousOn_mul hcont
   have hadd_int : ∫ θ in (0 : ℝ)..(2 * Real.pi),
         ((Complex.exp (Complex.I * (θ : ℂ)) + z) /
           (Complex.exp (Complex.I * (θ : ℂ)) - z)) * ((G₁ θ + G₂ θ : ℝ) : ℂ) =
@@ -931,7 +931,7 @@ private lemma isOuter_mul {g₁ g₂ : ℂ → ℂ} (h₁ : IsOuter g₁) (h₂ 
   rw [hrep₁ z hz, hrep₂ z hz, hadd_int, mul_add, Complex.exp_add]
   ring
 
-private lemma isOuter_inv {g : ℂ → ℂ} (hg : IsOuter g) : IsOuter (fun z => (g z)⁻¹) := by
+lemma q12 {g : ℂ → ℂ} (hg : IsOuter g) : IsOuter (fun z => (g z)⁻¹) := by
   obtain ⟨α, G, hα, hG, hrep⟩ := hg
   refine ⟨α⁻¹, fun θ => -G θ, by rw [norm_inv, hα, inv_one], hG.neg, ?_⟩
   intro z hz
@@ -947,7 +947,7 @@ private lemma isOuter_inv {g : ℂ → ℂ} (hg : IsOuter g) : IsOuter (fun z =>
   dsimp only
   rw [hrep z hz, hneg_int, mul_neg, Complex.exp_neg, mul_inv]
 
-private lemma isOuter_sub_const {ζ : ℂ} (hζ : 1 ≤ ‖ζ‖) : IsOuter (fun z => z - ζ) := by
+lemma q13 {ζ : ℂ} (hζ : 1 ≤ ‖ζ‖) : IsOuter (fun z => z - ζ) := by
   have hζ_ne : ζ ≠ 0 := by intro h0; rw [h0, norm_zero] at hζ; linarith
   let c : ℕ → ℂ := fun n => if n = 0 then 0 else -((ζ⁻¹) ^ n / (n : ℂ))
   have hc : Summable (fun n : ℕ => ‖c n‖ ^ 2) := by
@@ -964,13 +964,13 @@ private lemma isOuter_sub_const {ζ : ℂ} (hζ : 1 ≤ ‖ζ‖) : IsOuter (fun
         rw [div_pow]
         exact div_le_div_of_nonneg_right (by nlinarith [pow_nonneg (inv_nonneg.mpr (norm_nonneg ζ)) (m + 1)])
           (sq_nonneg _)
-  have hout1 := l2_exp_isOuter hc
+  have hout1 := qx hc
   have hout2 : IsOuter (fun z => 1 - z / ζ) := by
-    refine isOuter_congr hout1 ?_
+    refine qy hout1 ?_
     intro z hz
     have hw : ‖z / ζ‖ < 1 := by
       rw [norm_div]
-      exact (div_lt_one (by linarith)).mpr (lt_of_lt_of_le (norm_lt_one_of_mem_unitDisk hz) hζ)
+      exact (div_lt_one (by linarith)).mpr (lt_of_lt_of_le (qa hz) hζ)
     have hlog := (Complex.hasSum_taylorSeries_neg_log hw).neg
     have hsum_eq : ∑' n : ℕ, c n * z ^ n = Complex.log (1 - z / ζ) := by
       have hfn : (fun n : ℕ => c n * z ^ n) = fun n : ℕ => -((z / ζ) ^ n / (n : ℂ)) := by
@@ -986,13 +986,13 @@ private lemma isOuter_sub_const {ζ : ℂ} (hζ : 1 ≤ ‖ζ‖) : IsOuter (fun
     have : z / ζ = 1 := (sub_eq_zero.mp h0).symm
     rw [this, norm_one] at hw
     exact lt_irrefl 1 hw
-  have hout3 := isOuter_mul (isOuter_const (neg_ne_zero.mpr hζ_ne)) hout2
-  refine isOuter_congr hout3 ?_
+  have hout3 := q11 (q10 (neg_ne_zero.mpr hζ_ne)) hout2
+  refine qy hout3 ?_
   intro z _
   field_simp [hζ_ne]
   ring
 
-private lemma isOuter_polynomial_of_ne_zero :
+lemma q14 :
     ∀ (d : ℕ) (P : Polynomial ℂ), P.natDegree ≤ d →
       (∀ z ∈ unitDisk, P.eval z ≠ 0) → IsOuter (fun z => P.eval z)
   | 0, P, hd, hne => by
@@ -1002,13 +1002,13 @@ private lemma isOuter_polynomial_of_ne_zero :
         have h0 := hne 0 (by simp [unitDisk])
         conv_lhs at h0 => rw [hP]
         simpa using h0
-      refine isOuter_congr (isOuter_const hc0) ?_
+      refine qy (q10 hc0) ?_
       intro z _
       conv_rhs => rw [hP]
       simp
   | d + 1, P, hd, hne => by
       by_cases hdeg0 : P.natDegree = 0
-      · exact isOuter_polynomial_of_ne_zero 0 P (by omega) hne
+      · exact q14 0 P (by omega) hne
       · have hdeg_ne : P.degree ≠ 0 := by
           intro h0
           apply hdeg0
@@ -1018,7 +1018,7 @@ private lemma isOuter_polynomial_of_ne_zero :
         have hζ_ge : 1 ≤ ‖ζ‖ := by
           by_contra hlt
           push Not at hlt
-          exact hne ζ (mem_unitDisk_iff.mpr hlt) hζ_root
+          exact hne ζ (qb.mpr hlt) hζ_root
         obtain ⟨Q, hPQ⟩ := Polynomial.dvd_iff_isRoot.mpr hζ_root
         have hP_ne : P ≠ 0 := by
           intro h0; exact hne 0 (by simp [unitDisk]) (by simp [h0])
@@ -1033,13 +1033,13 @@ private lemma isOuter_polynomial_of_ne_zero :
           intro z hz hQz
           apply hne z hz
           rw [hPQ, Polynomial.eval_mul, hQz, mul_zero]
-        have hout_Q := isOuter_polynomial_of_ne_zero d Q hQ_deg hQ_ne_disk
-        have hout_lin := isOuter_sub_const hζ_ge
-        refine isOuter_congr (isOuter_mul hout_lin hout_Q) ?_
+        have hout_Q := q14 d Q hQ_deg hQ_ne_disk
+        have hout_lin := q13 hζ_ge
+        refine qy (q11 hout_lin hout_Q) ?_
         intro z _
         rw [hPQ, Polynomial.eval_mul, Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
 
-private lemma taylor_coeff_sq_summable_of_bounded {L : ℂ → ℂ}
+lemma q15 {L : ℂ → ℂ}
     (hdiff : DifferentiableOn ℂ L unitDisk) {M : ℝ}
     (hbdd : ∀ z ∈ unitDisk, ‖L z‖ ≤ M) :
     Summable (fun n : ℕ => ‖(Nat.factorial n : ℂ)⁻¹ * iteratedDeriv n L 0‖ ^ 2) := by
@@ -1067,16 +1067,16 @@ private lemma taylor_coeff_sq_summable_of_bounded {L : ℂ → ℂ}
       rw [continuous_iff_continuousAt]
       intro θ
       have hz : γ θ ∈ unitDisk := by
-        rw [mem_unitDisk_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr_pos,
-            norm_exp_I_mul_ofReal, mul_one]
+        rw [qb, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr_pos,
+            qc, mul_one]
         exact hr.2
       exact (hdiff.differentiableAt (Metric.isOpen_ball.mem_nhds hz)).continuousAt.comp
         hγ.continuousAt
     have hf_L2 : MemLp f_r 2 (volume.restrict (Set.Ioc 0 (2 * Real.pi))) := by
       refine MemLp.of_bound hf_cont.aestronglyMeasurable M (Filter.Eventually.of_forall fun θ => ?_)
       have hz : (r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) ∈ unitDisk := by
-        rw [mem_unitDisk_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr_pos,
-            norm_exp_I_mul_ofReal, mul_one]
+        rw [qb, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr_pos,
+            qc, mul_one]
         exact hr.2
       exact hbdd _ hz
     have hparseval := hasSum_sq_fourierCoeffOn h2pi_pos hf_L2
@@ -1126,8 +1126,8 @@ private lemma taylor_coeff_sq_summable_of_bounded {L : ℂ → ℂ}
             Complex.exp (-2 * Real.pi * Complex.I * (n : ℂ) * (θ : ℂ) / (2 * Real.pi)) * f_r θ := by
         intro θ
         have hz : (r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) ∈ unitDisk := by
-          rw [mem_unitDisk_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr_pos,
-              norm_exp_I_mul_ofReal, mul_one]
+          rw [qb, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr_pos,
+              qc, mul_one]
           exact hr.2
         have hts := Complex.taylorSeries_eq_on_ball' hz hdiff
         simp only [sub_zero] at hts
@@ -1142,7 +1142,7 @@ private lemma taylor_coeff_sq_summable_of_bounded {L : ℂ → ℂ}
             push_cast; field_simp [hpi]
           rw [harg, Complex.norm_exp_ofReal_mul_I]
         simp only [term, norm_mul, h1, one_mul, norm_pow, Complex.norm_real, Real.norm_eq_abs,
-          abs_of_pos hr_pos, norm_exp_I_mul_ofReal, mul_one]
+          abs_of_pos hr_pos, qc, mul_one]
       have hterm_lint : ∑' k : ℕ, ∫⁻ θ in Set.Ioc (0 : ℝ) (2 * Real.pi), ‖term k θ‖ₑ ≠ ⊤ := by
         have heval : ∀ k : ℕ, ∫⁻ θ in Set.Ioc (0 : ℝ) (2 * Real.pi), ‖term k θ‖ₑ =
             ENNReal.ofReal (‖c k‖ * r ^ k) * ENNReal.ofReal (2 * Real.pi) := by
@@ -1258,8 +1258,8 @@ private lemma taylor_coeff_sq_summable_of_bounded {L : ℂ → ℂ}
         ((hf_cont.norm.pow 2).intervalIntegrable 0 (2 * Real.pi))
         (intervalIntegrable_const (μ := volume) (c := M ^ 2)) (fun θ _ => by
           have hz : (r : ℂ) * Complex.exp (Complex.I * (θ : ℂ)) ∈ unitDisk := by
-            rw [mem_unitDisk_iff, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1,
-                norm_exp_I_mul_ofReal, mul_one]
+            rw [qb, norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos hr.1,
+                qc, mul_one]
             exact hr.2
           exact pow_le_pow_left₀ (norm_nonneg _) (hbdd _ hz) 2)
       rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul] at hmono
@@ -1269,7 +1269,7 @@ private lemma taylor_coeff_sq_summable_of_bounded {L : ℂ → ℂ}
     exact le_trans hsum_F_le havg_le
   exact summable_of_sum_le (fun n => sq_nonneg _) hfin_le
 
-private lemma isOuter_of_hInftyNorm_one_sub_lt_one {f : ℂ → ℂ}
+lemma q16 {f : ℂ → ℂ}
     (hf : IsInHInfty f) (hlt : hInftyNorm (fun z => 1 - f z) < 1) : IsOuter f := by
   let ρ : ℝ := hInftyNorm (fun z => 1 - f z)
   have hbdd_sub : BddAbove ((fun z => ‖1 - f z‖) '' unitDisk) := by
@@ -1320,9 +1320,9 @@ private lemma isOuter_of_hInftyNorm_one_sub_lt_one {f : ℂ → ℂ}
       exact Complex.abs_arg_le_pi _
     calc ‖L z‖ ≤ |(L z).re| + |(L z).im| := Complex.norm_le_abs_re_add_abs_im (L z)
       _ ≤ M := add_le_add habs_re habs_im
-  have hc_sq := taylor_coeff_sq_summable_of_bounded hL_diff hL_bdd
-  have hout := l2_exp_isOuter hc_sq
-  refine isOuter_congr hout ?_
+  have hc_sq := q15 hL_diff hL_bdd
+  have hout := qx hc_sq
+  refine qy hout ?_
   intro z hz
   have hts := Complex.taylorSeries_eq_on_ball' hz hL_diff
   simp only [sub_zero] at hts
@@ -1334,7 +1334,7 @@ private lemma isOuter_of_hInftyNorm_one_sub_lt_one {f : ℂ → ℂ}
     linarith
   exact Complex.exp_log hf_ne
 
-private lemma isInHInfty_poly_mul {h : ℂ → ℂ} (hh : IsInHInfty h) (P : Polynomial ℂ) :
+lemma q17 {h : ℂ → ℂ} (hh : IsInHInfty h) (P : Polynomial ℂ) :
     IsInHInfty (fun z => P.eval z * h z) := by
   refine ⟨(P.differentiable.differentiableOn).mul hh.1, ?_⟩
   obtain ⟨Bh, hBh⟩ := hh.2
@@ -1354,21 +1354,21 @@ private lemma isInHInfty_poly_mul {h : ℂ → ℂ} (hh : IsInHInfty h) (P : Pol
   exact mul_le_mul (hBp z hz) (le_trans (hBh ⟨z, hz, rfl⟩) (le_max_left _ _))
     (norm_nonneg _) hBp_nn
 
-private lemma part2_proof (h : ℂ → ℂ) (hh : IsInHInfty h) (hnot : ¬ IsOuter h)
+lemma q18 (h : ℂ → ℂ) (hh : IsInHInfty h) (hnot : ¬ IsOuter h)
     (P : Polynomial ℂ) : 1 ≤ hInftyNorm (fun z => 1 - P.eval z * h z) := by
   by_contra hlt
   push Not at hlt
-  have hPh_in : IsInHInfty (fun z => P.eval z * h z) := isInHInfty_poly_mul hh P
+  have hPh_in : IsInHInfty (fun z => P.eval z * h z) := q17 hh P
   have hPh_out : IsOuter (fun z => P.eval z * h z) :=
-    isOuter_of_hInftyNorm_one_sub_lt_one hPh_in hlt
+    q16 hPh_in hlt
   have hP_ne : ∀ z ∈ unitDisk, P.eval z ≠ 0 := by
     intro z hz hPz
-    have := isOuter_ne_zero hPh_out hz
+    have := qz hPh_out hz
     simp [hPz] at this
   have hP_out : IsOuter (fun z => P.eval z) :=
-    isOuter_polynomial_of_ne_zero P.natDegree P le_rfl hP_ne
+    q14 P.natDegree P le_rfl hP_ne
   have hh_out : IsOuter h := by
-    refine isOuter_congr (isOuter_mul hPh_out (isOuter_inv hP_out)) ?_
+    refine qy (q11 hPh_out (q12 hP_out)) ?_
     intro z hz
     have hPz := hP_ne z hz
     field_simp [hPz]
@@ -1377,4 +1377,4 @@ private lemma part2_proof (h : ℂ → ℂ) (hh : IsInHInfty h) (hnot : ¬ IsOut
 end OMA.P_mo_368030
 
 theorem OMA.solution : type_of% @OMA.S_mo_368030.main :=
-  ⟨OMA.P_mo_368030.part1_proof, OMA.P_mo_368030.part2_proof⟩
+  ⟨OMA.P_mo_368030.qu, OMA.P_mo_368030.q18⟩
