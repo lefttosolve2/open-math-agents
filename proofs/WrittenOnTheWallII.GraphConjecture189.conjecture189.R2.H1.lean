@@ -27,7 +27,7 @@ of a separating vertex. The side need not have been constructed as a block.
 --   (replaced by Side.other); Graph189CutJoin.walk_of_chain.
 -- Added declarations: Graph189CutCore.Side.other, Side.compl, exists_sides.
 -- Rewritten, statement and proof: Graph189CutExtreme.contact_universal (a side with a
---   gate contact replaces connectivity of the induced side, and the unused membership
+--   gate contact replaces connectivity of the induced side, and the no-longer-needed membership
 --   hypothesis is dropped) and Graph189CutExtreme.rooted_at_two_k (no connectivity hypothesis).
 -- Rewritten, statement only (evenCard G v replaced by G.distEven v): Side.parity_bound,
 --   Side.card_bounds, Graph189CutBounds.two_le_degree.
