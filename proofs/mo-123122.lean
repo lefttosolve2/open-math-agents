@@ -1,79 +1,66 @@
 import OMAStatements.S_mo_123122
 
-namespace OMA.P_mo_123122
+/-!
+Every polynomial is `A + X B` with `A = a (X ^ 2)` and `B = b (X ^ 2)` (even and odd parts).
+Substituting `-X` fixes `A` and `B`, so `g (X) g (-X) = A ^ 2 - X ^ 2 B ^ 2`, which is
+`(a ^ 2 - X b ^ 2) (X ^ 2)`. Substitution of `X ^ 2` is injective, which gives one direction;
+conversely `g = A - X B` works.
+-/
 
 open Polynomial
 
-private lemma comp_X_sq_coeff_even (p : ℚ[X]) (k : ℕ) :
-    (p.comp (X ^ 2)).coeff (2 * k) = p.coeff k := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp [add_comp, hp, hq]
+namespace MO123122
+
+theorem even_odd (g : ℚ[X]) : ∃ a b : ℚ[X], g = a.comp (X ^ 2) + X * b.comp (X ^ 2) := by
+  induction g using Polynomial.induction_on' with
+  | add p q hp hq =>
+    obtain ⟨a1, b1, h1⟩ := hp
+    obtain ⟨a2, b2, h2⟩ := hq
+    refine ⟨a1 + a2, b1 + b2, ?_⟩
+    rw [add_comp, add_comp, mul_add]
+    calc p + q = (a1.comp (X ^ 2) + X * b1.comp (X ^ 2))
+          + (a2.comp (X ^ 2) + X * b2.comp (X ^ 2)) := by rw [← h1, ← h2]
+      _ = a1.comp (X ^ 2) + a2.comp (X ^ 2)
+          + (X * b1.comp (X ^ 2) + X * b2.comp (X ^ 2)) := by ring
   | monomial n c =>
-    simp only [monomial_comp, C_mul_X_pow_eq_monomial, ← pow_mul, coeff_monomial]
-    by_cases h : n = k
-    · subst h; simp
-    · have h2 : 2 * n ≠ 2 * k := by omega
-      simp [h, h2]
+    obtain ⟨m, rfl | rfl⟩ := Nat.even_or_odd' n
+    · refine ⟨monomial m c, 0, ?_⟩
+      rw [monomial_comp, zero_comp, mul_zero, add_zero, ← pow_mul, C_mul_X_pow_eq_monomial]
+    · refine ⟨0, monomial m c, ?_⟩
+      rw [monomial_comp, zero_comp, zero_add, ← pow_mul, ← C_mul_X_pow_eq_monomial, pow_succ]
+      ring
 
-private lemma comp_X_sq_coeff_odd (p : ℚ[X]) (k : ℕ) :
-    (p.comp (X ^ 2)).coeff (2 * k + 1) = 0 := by
-  induction p using Polynomial.induction_on' with
-  | add p q hp hq => simp [add_comp, hp, hq]
-  | monomial n c =>
-    simp only [monomial_comp, C_mul_X_pow_eq_monomial, ← pow_mul, coeff_monomial]
-    have h2 : 2 * n ≠ 2 * k + 1 := by omega
-    simp [h2]
+theorem comp_sq_injective : Function.Injective fun p : ℚ[X] => p.comp (X ^ 2) := by
+  intro p q hpq
+  apply Polynomial.expand_injective (R := ℚ) (n := 2) (by norm_num)
+  rw [coe_expand]
+  exact hpq
 
-private lemma comp_X_sq_comp_neg_X (p : ℚ[X]) :
-    (p.comp (X ^ 2)).comp (-X) = p.comp (X ^ 2) := by
-  rw [comp_assoc]
-  have h : (X ^ 2 : ℚ[X]).comp (-X) = X ^ 2 := by simp [pow_comp]
-  rw [h]
+theorem comp_neg (p : ℚ[X]) : (p.comp (X ^ 2)).comp (-X) = p.comp (X ^ 2) := by
+  rw [comp_assoc, pow_comp, X_comp, neg_sq]
 
-private lemma comp_X_sq_injective {p q : ℚ[X]} (h : p.comp (X ^ 2) = q.comp (X ^ 2)) : p = q := by
-  ext k
-  have hk := congrArg (fun r : ℚ[X] => r.coeff (2 * k)) h
-  simpa [comp_X_sq_coeff_even] using hk
+end MO123122
 
-private lemma even_odd_decomp (g : ℚ[X]) :
-    ∃ a b : ℚ[X], g = a.comp (X ^ 2) + X * b.comp (X ^ 2) := by
-  refine ⟨∑ k ∈ Finset.range (g.natDegree + 1), C (g.coeff (2 * k)) * X ^ k,
-          ∑ k ∈ Finset.range (g.natDegree + 1), C (g.coeff (2 * k + 1)) * X ^ k, ?_⟩
-  ext m
-  rcases Nat.even_or_odd' m with ⟨k, rfl | rfl⟩
-  · rw [coeff_add, comp_X_sq_coeff_even]
-    cases k with
-    | zero =>
-      simp
-    | succ k' =>
-      rw [show 2 * (k' + 1) = (2 * k' + 1) + 1 by omega, coeff_X_mul,
-        comp_X_sq_coeff_odd, add_zero]
-      simp only [finsetSum_coeff, coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
-        Finset.sum_ite_eq, Finset.mem_range]
-      split_ifs with hk
-      · rfl
-      · exact coeff_eq_zero_of_natDegree_lt (by omega)
-  · rw [coeff_add, coeff_X_mul, comp_X_sq_coeff_odd, zero_add, comp_X_sq_coeff_even]
-    simp only [finsetSum_coeff, coeff_C_mul, coeff_X_pow, mul_ite, mul_one, mul_zero,
-      Finset.sum_ite_eq, Finset.mem_range]
-    split_ifs with hk
-    · rfl
-    · exact coeff_eq_zero_of_natDegree_lt (by omega)
-
-end OMA.P_mo_123122
-
-open Polynomial OMA.P_mo_123122 in
+open MO123122 in
 theorem OMA.solution : type_of% @OMA.S_mo_123122.main := by
   intro f
   constructor
-  · rintro ⟨g, hfg⟩
-    obtain ⟨a, b, rfl⟩ := even_odd_decomp g
-    refine ⟨a, b, comp_X_sq_injective ?_⟩
-    rw [hfg, add_comp, mul_comp, X_comp, comp_X_sq_comp_neg_X, comp_X_sq_comp_neg_X,
-      sub_comp, pow_comp, mul_comp, X_comp, pow_comp]
+  · rintro ⟨g, hg⟩
+    obtain ⟨a, b, rfl⟩ := even_odd g
+    refine ⟨a, b, comp_sq_injective ?_⟩
+    have h1 : (a.comp (X ^ 2) + X * b.comp (X ^ 2)).comp (-X)
+        = a.comp (X ^ 2) - X * b.comp (X ^ 2) := by
+      rw [add_comp, mul_comp, X_comp, comp_neg, comp_neg]
+      ring
+    rw [h1] at hg
+    show f.comp (X ^ 2) = (a ^ 2 - X * b ^ 2).comp (X ^ 2)
+    rw [hg, sub_comp, mul_comp, pow_comp, pow_comp, X_comp]
     ring
   · rintro ⟨a, b, rfl⟩
-    refine ⟨a.comp (X ^ 2) + X * b.comp (X ^ 2), ?_⟩
-    rw [add_comp, mul_comp, X_comp, comp_X_sq_comp_neg_X, comp_X_sq_comp_neg_X,
-      sub_comp, pow_comp, mul_comp, X_comp, pow_comp]
+    refine ⟨a.comp (X ^ 2) - X * b.comp (X ^ 2), ?_⟩
+    have h1 : (a.comp (X ^ 2) - X * b.comp (X ^ 2)).comp (-X)
+        = a.comp (X ^ 2) + X * b.comp (X ^ 2) := by
+      rw [sub_comp, mul_comp, X_comp, comp_neg, comp_neg]
+      ring
+    rw [h1, sub_comp, mul_comp, pow_comp, pow_comp, X_comp]
     ring
