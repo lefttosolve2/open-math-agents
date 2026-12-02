@@ -1,242 +1,198 @@
 import OMAStatements.S_mo_384379
-import Mathlib
 
 /-!
-Proof of OMA.S_mo_384379.main (Brauer's Lemma, 1969):
-For a group `G`, a finite normal subgroup `N ◁ G`, `g ∈ G`, and `n ∈ N`,
-the map `T : N → N` given by `T a = g⁻¹ * a * (g * n)` is a bijection on the finite type `N`
-satisfying `T^[k] a = g⁻¹ ^ k * a * (g * n) ^ k`.
-Let `m > 0` be the minimum period of `T` on `N`, attained at some `a₀ ∈ N`, and let
-`X = {a ∈ N | T^[m] a = a}`.
-Every `a ∈ X` has minimal period `m`, so `X` is partitioned into `T`-orbits of size `m`,
-giving `m ∣ X.card`. Meanwhile, `T^[m] a = a ↔ a⁻¹ * g^m * a = (g*n)^m`, so `a ↦ a * a₀⁻¹`
-bijects `X` with `C_N(g^m) ≤ N`, giving `X.card ∣ Nat.card N` by Lagrange's theorem.
-Hence `m ∣ Nat.card N`, so `T^[Nat.card N] a₀ = a₀`, witnessing `IsConj ((g * n) ^ Nat.card N) (g ^ Nat.card N)`.
+# Brauer's lemma: `(g n)^|N|` is conjugate to `g^|N|`
+
+Put `h = g n` and let `σ` be the permutation `u ↦ h u g⁻¹` of the finite set `N`. Then
+`σ^j u = h^j u g^(-j)`, so `u` is a fixed point of `σ^j` exactly when `u⁻¹ h^j u = g^j`.
+
+Let `ℓ ≥ 1` be least such that `σ^ℓ` has a fixed point `u₀`. The fixed points of `σ^ℓ` form the
+left coset `u₀ C`, where `C` is the centralizer of `g^ℓ` in `N`, so their number divides `|N|`.
+They are permuted by `σ`, and by minimality of `ℓ` every orbit has exactly `ℓ` elements, so `ℓ`
+divides their number. Hence `ℓ` divides `|N|`, `σ^|N|` fixes `u₀`, and `u₀⁻¹ h^|N| u₀ = g^|N|`.
 -/
 
-namespace OMA.P_mo_384379
+namespace MO384379
 
-open OMA.S_mo_384379
+/-- Orbit counting: if no `σ^j` with `0 < j < ℓ` has a fixed point, then `ℓ` divides the size of
+every `σ`-invariant finite set of fixed points of `σ^ℓ`. -/
+theorem orbit_dvd {α : Type*} [DecidableEq α] (σ : Equiv.Perm α) (ℓ : ℕ) (hℓ : 0 < ℓ)
+    (hfree : ∀ j, 0 < j → j < ℓ → ∀ x, (σ ^ j) x ≠ x) :
+    ∀ (m : ℕ) (S : Finset α), S.card = m → (∀ x ∈ S, σ x ∈ S) →
+      (∀ x ∈ S, (σ ^ ℓ) x = x) → ℓ ∣ m := by
+  intro m
+  induction m using Nat.strong_induction_on with
+  | _ m ih =>
+    intro S hcard hinv hfix
+    rcases S.eq_empty_or_nonempty with h | ⟨x, hx⟩
+    · rw [h, Finset.card_empty] at hcard
+      rw [← hcard]
+      exact dvd_zero ℓ
+    · have hpow : ∀ j, (σ ^ j) x ∈ S := by
+        intro j
+        induction j with
+        | zero => simpa using hx
+        | succ j ihj =>
+          rw [pow_succ', Equiv.Perm.mul_apply]
+          exact hinv _ ihj
+      have hinj : Set.InjOn (fun j => (σ ^ j) x) (Finset.range ℓ : Set ℕ) := by
+        intro i hi j hj hij
+        simp only [Finset.coe_range, Set.mem_Iio] at hi hj
+        have hij2 : (σ ^ i) x = (σ ^ j) x := hij
+        by_contra hne
+        rcases lt_or_gt_of_ne hne with h | h
+        · apply hfree (j - i) (by omega) (by omega) ((σ ^ i) x)
+          rw [← Equiv.Perm.mul_apply, ← pow_add, Nat.sub_add_cancel h.le]
+          exact hij2.symm
+        · apply hfree (i - j) (by omega) (by omega) ((σ ^ j) x)
+          rw [← Equiv.Perm.mul_apply, ← pow_add, Nat.sub_add_cancel h.le]
+          exact hij2
+      have hOcard : ((Finset.range ℓ).image (fun j => (σ ^ j) x)).card = ℓ := by
+        rw [Finset.card_image_of_injOn hinj, Finset.card_range]
+      have hOS : (Finset.range ℓ).image (fun j => (σ ^ j) x) ⊆ S := by
+        intro y hy
+        rw [Finset.mem_image] at hy
+        obtain ⟨j, _, rfl⟩ := hy
+        exact hpow j
+      have hle : ℓ ≤ m := by
+        rw [← hcard, ← hOcard]
+        exact Finset.card_le_card hOS
+      have hS2 : (S \ (Finset.range ℓ).image (fun j => (σ ^ j) x)).card = m - ℓ := by
+        rw [Finset.card_sdiff_of_subset hOS, hcard, hOcard]
+      have hinv2 : ∀ y ∈ S \ (Finset.range ℓ).image (fun j => (σ ^ j) x),
+          σ y ∈ S \ (Finset.range ℓ).image (fun j => (σ ^ j) x) := by
+        intro y hy
+        rw [Finset.mem_sdiff] at hy ⊢
+        refine ⟨hinv y hy.1, fun hmem => hy.2 ?_⟩
+        rw [Finset.mem_image] at hmem ⊢
+        obtain ⟨j, hj, hjy⟩ := hmem
+        rw [Finset.mem_range] at hj
+        have hjy2 : (σ ^ j) x = σ y := hjy
+        rcases Nat.eq_zero_or_pos j with h0 | h0
+        · refine ⟨ℓ - 1, Finset.mem_range.mpr (by omega), ?_⟩
+          show (σ ^ (ℓ - 1)) x = y
+          apply σ.injective
+          rw [← Equiv.Perm.mul_apply, ← pow_succ', Nat.sub_add_cancel hℓ, hfix x hx]
+          rw [h0] at hjy2
+          simpa using hjy2
+        · refine ⟨j - 1, Finset.mem_range.mpr (by omega), ?_⟩
+          show (σ ^ (j - 1)) x = y
+          apply σ.injective
+          rw [← Equiv.Perm.mul_apply, ← pow_succ', Nat.sub_add_cancel h0]
+          exact hjy2
+      have hfix2 : ∀ y ∈ S \ (Finset.range ℓ).image (fun j => (σ ^ j) x), (σ ^ ℓ) y = y :=
+        fun y hy => hfix y (Finset.mem_sdiff.mp hy).1
+      have h3 := ih (m - ℓ) (by omega) _ hS2 hinv2 hfix2
+      have h4 : m = (m - ℓ) + ℓ := by omega
+      rw [h4]
+      exact Dvd.dvd.add h3 (dvd_refl ℓ)
 
-noncomputable section
+end MO384379
 
-private def stepFn {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
-    (g : G) {n : G} (hn : n ∈ N) (a : N) : N :=
-  ⟨g⁻¹ * a.1 * (g * n), by
-    have hconj : g⁻¹ * a.1 * g ∈ N := Subgroup.Normal.conj_mem' ‹_› a.1 a.2 g
-    have hmul : (g⁻¹ * a.1 * g) * n ∈ N := N.mul_mem hconj hn
-    simpa [mul_assoc] using hmul⟩
-
-private lemma stepFn_injective {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
-    (g : G) {n : G} (hn : n ∈ N) : Function.Injective (stepFn N g hn) := by
-  intro a b hab
-  have hval : g⁻¹ * a.1 * (g * n) = g⁻¹ * b.1 * (g * n) := congrArg Subtype.val hab
-  exact Subtype.ext (mul_left_cancel (mul_right_cancel hval))
-
-private lemma stepFn_iterate_val {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
-    (g : G) {n : G} (hn : n ∈ N) (a : N) :
-    ∀ k : ℕ, ((stepFn N g hn)^[k] a).1 = (g ^ k)⁻¹ * a.1 * (g * n) ^ k
-  | 0 => by simp
-  | k + 1 => by
-    rw [Function.iterate_succ_apply']
-    change g⁻¹ * ((stepFn N g hn)^[k] a).1 * (g * n) = (g ^ (k + 1))⁻¹ * a.1 * (g * n) ^ (k + 1)
-    rw [stepFn_iterate_val N g hn a k]
-    have hinv : (g ^ (k + 1))⁻¹ = g⁻¹ * (g ^ k)⁻¹ := by
-      rw [pow_succ, mul_inv_rev]
-    rw [hinv, pow_succ]
-    simp only [mul_assoc]
-
-private lemma stepFn_iterate_eq_self_iff {G : Type*} [Group G] (N : Subgroup G) [N.Normal]
-    (g : G) {n : G} (hn : n ∈ N) (k : ℕ) (a : N) :
-    (stepFn N g hn)^[k] a = a ↔ a.1⁻¹ * g ^ k * a.1 = (g * n) ^ k := by
-  rw [Subtype.ext_iff, stepFn_iterate_val N g hn a k]
-  constructor
-  · intro h
-    calc a.1⁻¹ * g ^ k * a.1
-        = a.1⁻¹ * g ^ k * ((g ^ k)⁻¹ * a.1 * (g * n) ^ k) := by rw [h]
-      _ = (g * n) ^ k := by group
-  · intro h
-    calc (g ^ k)⁻¹ * a.1 * (g * n) ^ k
-        = (g ^ k)⁻¹ * a.1 * (a.1⁻¹ * g ^ k * a.1) := by rw [h]
-      _ = a.1 := by group
-
-private lemma dvd_card_of_invariant_subset {α : Type*} [DecidableEq α]
-    (f : α → α) (hf : Function.Injective f) (m : ℕ) (hm : 0 < m)
-    (X Y : Finset α) (hYX : Y ⊆ X)
-    (hX_per : ∀ a ∈ X, Function.minimalPeriod f a = m)
-    (hYT : ∀ a ∈ Y, f a ∈ Y) :
-    m ∣ Y.card := by
-  have haux : ∀ k : ℕ, ∀ Z : Finset α, Z.card ≤ k →
-      Z ⊆ X → (∀ a ∈ Z, f a ∈ Z) → m ∣ Z.card := by
-    intro k
-    induction k with
-    | zero =>
-      intro Z hk _ _
-      have hZ0 : Z.card = 0 := Nat.eq_zero_of_le_zero hk
-      rw [hZ0]
-      exact dvd_zero m
-    | succ k ih =>
-      intro Z hk hZX hZT
-      by_cases hZne : Z.Nonempty
-      · obtain ⟨a, haZ⟩ := hZne
-        have haX : a ∈ X := hZX haZ
-        have hper : Function.minimalPeriod f a = m := hX_per a haX
-        let orb : Finset α := (Finset.range m).image (fun j => f^[j] a)
-        have hinj : Set.InjOn (fun j => f^[j] a) (Finset.range m : Set ℕ) := by
-          intro i hi j hj hij
-          simp only [Finset.coe_range, Set.mem_Iio] at hi hj
-          exact Function.iterate_injOn_Iio_minimalPeriod (hper.symm ▸ hi) (hper.symm ▸ hj) hij
-        have horb_card : orb.card = m := by
-          rw [Finset.card_image_of_injOn hinj, Finset.card_range]
-        have horb_sub : orb ⊆ Z := by
-          intro b hb
-          obtain ⟨j, hj', rfl⟩ := Finset.mem_image.1 hb
-          clear hb hj'
-          induction j with
-          | zero => simpa using haZ
-          | succ j ihj =>
-            rw [Function.iterate_succ_apply']
-            exact hZT _ ihj
-        have hclosed_diff : ∀ b ∈ Z \ orb, f b ∈ Z \ orb := by
-          intro b hb
-          rw [Finset.mem_sdiff] at hb ⊢
-          refine ⟨hZT b hb.1, fun hfb => hb.2 ?_⟩
-          obtain ⟨j, hj, hfeq⟩ := Finset.mem_image.1 hfb
-          rw [Finset.mem_range] at hj
-          cases j with
-          | zero =>
-            have hper_pt : f^[m] a = a := by
-              rw [← hper]
-              exact Function.isPeriodicPt_minimalPeriod f a
-            have hm1 : (m - 1).succ = m := Nat.succ_pred_eq_of_pos hm
-            have hstep : f b = f (f^[m - 1] a) := by
-              rw [← Function.iterate_succ_apply' f (m - 1) a, hm1, hper_pt]
-              simpa using hfeq.symm
-            have hba : b = f^[m - 1] a := hf hstep
-            rw [hba]
-            exact Finset.mem_image.2 ⟨m - 1, Finset.mem_range.2 (Nat.sub_lt hm zero_lt_one), rfl⟩
-          | succ j =>
-            have hstep : f b = f (f^[j] a) := by
-              rw [← Function.iterate_succ_apply' f j a]
-              exact hfeq.symm
-            have hbj : b = f^[j] a := hf hstep
-            rw [hbj]
-            exact Finset.mem_image.2 ⟨j, Finset.mem_range.2 (lt_of_le_of_lt (Nat.le_succ j) hj), rfl⟩
-        have hsplit : (Z \ orb).card + orb.card = Z.card := Finset.card_sdiff_add_card_eq_card horb_sub
-        have hlt : (Z \ orb).card ≤ k := by
-          have : (Z \ orb).card + m ≤ k + 1 := by
-            rw [← horb_card, hsplit]
-            exact hk
-          omega
-        have hdvd : m ∣ (Z \ orb).card :=
-          ih (Z \ orb) hlt (Finset.Subset.trans Finset.sdiff_subset hZX) hclosed_diff
-        rw [← hsplit, horb_card]
-        exact dvd_add hdvd (dvd_refl m)
-      · rw [Finset.not_nonempty_iff_eq_empty] at hZne
-        subst hZne
-        simp
-  exact haux Y.card Y le_rfl hYX hYT
-
-theorem main_proof : ∀ (G : Type*) [Group G] (N : Subgroup G) [N.Normal] [Finite N] (g : G),
-    ∀ n ∈ N, IsConj ((g * n) ^ Nat.card N) (g ^ Nat.card N) := by
-  classical
+theorem OMA.solution : type_of% @OMA.S_mo_384379.main := by
   intro G _ N _ _ g n hn
-  let _ : Fintype N := Fintype.ofFinite N
-  let T : N → N := stepFn N g hn
-  have hT_inj : Function.Injective T := stepFn_injective N g hn
-  have hper_pos : ∀ a : N, 0 < Function.minimalPeriod T a :=
-    fun a => Function.minimalPeriod_pos_of_mem_periodicPts (hT_inj.mem_periodicPts a)
-  let S : Finset ℕ := Finset.univ.image (fun a : N => Function.minimalPeriod T a)
-  have hS_ne : S.Nonempty := ⟨Function.minimalPeriod T 1, Finset.mem_image_of_mem _ (Finset.mem_univ 1)⟩
-  set m : ℕ := S.min' hS_ne
-  obtain ⟨a₀, _, ha₀_eq⟩ := Finset.mem_image.1 (S.min'_mem hS_ne)
-  have ha₀ : Function.minimalPeriod T a₀ = m := ha₀_eq
-  have hm_pos : 0 < m := by
-    rw [← ha₀]
-    exact hper_pos a₀
-  have hm_le : ∀ a : N, m ≤ Function.minimalPeriod T a := fun a =>
-    Finset.min'_le S _ (Finset.mem_image_of_mem _ (Finset.mem_univ a))
-  let X : Finset N := Finset.univ.filter (fun a : N => T^[m] a = a)
-  have ha₀X : a₀ ∈ X := by
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ a₀, ?_⟩
-    rw [← ha₀]
-    exact Function.isPeriodicPt_minimalPeriod T a₀
-  have hX_per : ∀ a ∈ X, Function.minimalPeriod T a = m := by
-    intro a ha
-    rw [Finset.mem_filter] at ha
-    have hdvd : Function.minimalPeriod T a ∣ m :=
-      Function.isPeriodicPt_iff_minimalPeriod_dvd.1 ha.2
-    exact Nat.le_antisymm (Nat.le_of_dvd hm_pos hdvd) (hm_le a)
-  have hX_closed : ∀ a ∈ X, T a ∈ X := by
-    intro a ha
-    rw [Finset.mem_filter] at ha ⊢
-    refine ⟨Finset.mem_univ _, ?_⟩
-    rw [← Function.iterate_succ_apply T m a, Function.iterate_succ_apply' T m a, ha.2]
-  have hm_dvd_X : m ∣ X.card :=
-    dvd_card_of_invariant_subset T hT_inj m hm_pos X X Finset.Subset.rfl hX_per hX_closed
-  let K : Subgroup N :=
-    { carrier := {c : N | c.1 * g ^ m = g ^ m * c.1}
-      mul_mem' := by
-        intro a b ha hb
-        change (a.1 * b.1) * g ^ m = g ^ m * (a.1 * b.1)
-        calc a.1 * b.1 * g ^ m = a.1 * (b.1 * g ^ m) := mul_assoc _ _ _
-          _ = a.1 * (g ^ m * b.1) := by rw [hb]
-          _ = (a.1 * g ^ m) * b.1 := (mul_assoc _ _ _).symm
-          _ = (g ^ m * a.1) * b.1 := by rw [ha]
-          _ = g ^ m * (a.1 * b.1) := mul_assoc _ _ _
-      one_mem' := by simp
-      inv_mem' := by
-        intro a ha
-        change a.1⁻¹ * g ^ m = g ^ m * a.1⁻¹
-        calc a.1⁻¹ * g ^ m = a.1⁻¹ * (g ^ m * a.1) * a.1⁻¹ := by group
-          _ = a.1⁻¹ * (a.1 * g ^ m) * a.1⁻¹ := by rw [ha]
-          _ = g ^ m * a.1⁻¹ := by group }
-  have hmem_X_iff : ∀ a : N, a ∈ X ↔ a * a₀⁻¹ ∈ K := by
-    intro a
-    rw [Finset.mem_filter]
-    simp only [Finset.mem_univ, true_and]
-    have ha₀_conj : a₀.1⁻¹ * g ^ m * a₀.1 = (g * n) ^ m := by
-      rw [← stepFn_iterate_eq_self_iff]
-      rw [Finset.mem_filter] at ha₀X
-      exact ha₀X.2
-    rw [stepFn_iterate_eq_self_iff]
-    change a.1⁻¹ * g ^ m * a.1 = (g * n) ^ m ↔ a.1 * a₀.1⁻¹ * g ^ m = g ^ m * (a.1 * a₀.1⁻¹)
-    rw [← ha₀_conj]
-    constructor
-    · intro h
-      calc a.1 * a₀.1⁻¹ * g ^ m
-          = a.1 * (a₀.1⁻¹ * g ^ m * a₀.1) * a₀.1⁻¹ := by group
-        _ = a.1 * (a.1⁻¹ * g ^ m * a.1) * a₀.1⁻¹ := by rw [← h]
-        _ = g ^ m * (a.1 * a₀.1⁻¹) := by group
-    · intro h
-      calc a.1⁻¹ * g ^ m * a.1
-          = a.1⁻¹ * (g ^ m * (a.1 * a₀.1⁻¹)) * a₀.1 := by group
-        _ = a.1⁻¹ * (a.1 * a₀.1⁻¹ * g ^ m) * a₀.1 := by rw [← h]
-        _ = a₀.1⁻¹ * g ^ m * a₀.1 := by group
-  let e : X ≃ K :=
-    { toFun := fun a => ⟨a.1 * a₀⁻¹, (hmem_X_iff a.1).1 a.2⟩
-      invFun := fun c => ⟨c.1 * a₀, (hmem_X_iff (c.1 * a₀)).2 (by simp [c.2])⟩
-      left_inv := fun a => Subtype.ext (by simp)
-      right_inv := fun c => Subtype.ext (by simp) }
-  have hX_eq_K : X.card = Nat.card K := by
-    have hcard := Fintype.card_congr e
-    simpa [Nat.card_eq_fintype_card, Fintype.card_coe] using hcard
-  have hK_dvd_N : Nat.card K ∣ Nat.card N := K.card_subgroup_dvd_card
-  have hm_dvd_N : m ∣ Nat.card N := dvd_trans hm_dvd_X (hX_eq_K ▸ hK_dvd_N)
-  have hper_N : T^[Nat.card N] a₀ = a₀ := by
-    rw [← ha₀] at hm_dvd_N
-    exact Function.isPeriodicPt_iff_minimalPeriod_dvd.2 hm_dvd_N
-  rw [stepFn_iterate_eq_self_iff] at hper_N
+  classical
+  have : Fintype N := Fintype.ofFinite N
+  have hmem : ∀ u : N, g * n * u * g⁻¹ ∈ N := by
+    intro u
+    have h := (inferInstance : N.Normal).conj_mem (n * u) (N.mul_mem hn u.2) g
+    simpa [mul_assoc] using h
+  have hmem2 : ∀ u : N, (g * n)⁻¹ * u * g ∈ N := by
+    intro u
+    have h := (inferInstance : N.Normal).conj_mem (u : G) u.2 g⁻¹
+    have h2 := N.mul_mem (N.inv_mem hn) h
+    simpa [mul_assoc] using h2
+  let σ : Equiv.Perm N :=
+    { toFun := fun u => ⟨g * n * u * g⁻¹, hmem u⟩
+      invFun := fun u => ⟨(g * n)⁻¹ * u * g, hmem2 u⟩
+      left_inv := fun u => by ext; simp [mul_assoc]
+      right_inv := fun u => by ext; simp [mul_assoc] }
+  have hσ : ∀ (j : ℕ) (u : N), (((σ ^ j) u : N) : G) = (g * n) ^ j * u * (g ^ j)⁻¹ := by
+    intro j
+    induction j with
+    | zero => intro u; simp
+    | succ j ih =>
+      intro u
+      rw [pow_succ, Equiv.Perm.mul_apply, ih]
+      show (g * n) ^ j * (g * n * u * g⁻¹) * (g ^ j)⁻¹ = (g * n) ^ (j + 1) * u * (g ^ (j + 1))⁻¹
+      rw [pow_succ (g * n), pow_succ g, mul_inv_rev]
+      simp only [mul_assoc]
+  have hex : ∃ j, 0 < j ∧ ∃ u : N, (σ ^ j) u = u :=
+    ⟨orderOf σ, orderOf_pos σ, 1, by rw [pow_orderOf_eq_one]; rfl⟩
+  obtain ⟨hℓpos, u₀, hu₀⟩ := Nat.find_spec hex
+  have hfree : ∀ j, 0 < j → j < Nat.find hex → ∀ u : N, (σ ^ j) u ≠ u := by
+    intro j hj hjl u hu
+    exact Nat.find_min hex hjl ⟨hj, u, hu⟩
+  have hfixed : ∀ u : N, (σ ^ Nat.find hex) u = u ↔
+      (g * n) ^ Nat.find hex * u = u * g ^ Nat.find hex := by
+    intro u
+    rw [Subtype.ext_iff, hσ, mul_inv_eq_iff_eq_mul]
+  have hu₀2 := (hfixed u₀).mp hu₀
+  have hSinv : ∀ u ∈ Finset.univ.filter (fun u : N => (σ ^ Nat.find hex) u = u),
+      σ u ∈ Finset.univ.filter (fun u : N => (σ ^ Nat.find hex) u = u) := by
+    intro u hu
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu ⊢
+    rw [← Equiv.Perm.mul_apply, ← pow_succ, pow_succ', Equiv.Perm.mul_apply, hu]
+  have hSfix : ∀ u ∈ Finset.univ.filter (fun u : N => (σ ^ Nat.find hex) u = u),
+      (σ ^ Nat.find hex) u = u := by
+    intro u hu
+    simpa using hu
+  have h1 := MO384379.orbit_dvd σ (Nat.find hex) hℓpos hfree _ _ rfl hSinv hSfix
+  -- the fixed points of `σ ^ ℓ` form a left coset of the centralizer of `g ^ ℓ` in `N`
+  let C : Subgroup N :=
+    { carrier := {c : N | Commute (c : G) (g ^ Nat.find hex)}
+      mul_mem' := fun {a b} ha hb => by
+        show Commute ((a * b : N) : G) (g ^ Nat.find hex)
+        rw [Subgroup.coe_mul]
+        exact Commute.mul_left ha hb
+      one_mem' := by
+        show Commute ((1 : N) : G) (g ^ Nat.find hex)
+        rw [Subgroup.coe_one]
+        exact Commute.one_left _
+      inv_mem' := fun {a} ha => by
+        show Commute ((a⁻¹ : N) : G) (g ^ Nat.find hex)
+        rw [Subgroup.coe_inv]
+        exact Commute.inv_left ha }
+  let e : C ≃ {u : N // u ∈ Finset.univ.filter (fun u : N => (σ ^ Nat.find hex) u = u)} :=
+    { toFun := fun c => ⟨u₀ * c, by
+        have hc : (c : N) ∈ C := c.2
+        have hc2 : ((c : N) : G) * g ^ Nat.find hex = g ^ Nat.find hex * ((c : N) : G) := hc
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+        rw [hfixed, Subgroup.coe_mul, ← mul_assoc, hu₀2, mul_assoc, ← hc2, mul_assoc]⟩
+      invFun := fun u => ⟨u₀⁻¹ * u, by
+        have hu := u.2
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
+        have hu2 := (hfixed u.1).mp hu
+        show ((u₀⁻¹ * u.1 : N) : G) * g ^ Nat.find hex = g ^ Nat.find hex * ((u₀⁻¹ * u.1 : N) : G)
+        rw [Subgroup.coe_mul, Subgroup.coe_inv]
+        have h5 : ((u₀ : N) : G)⁻¹ * (g * n) ^ Nat.find hex = g ^ Nat.find hex * ((u₀ : N) : G)⁻¹ := by
+          rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← hu₀2, mul_assoc, mul_inv_cancel, mul_one]
+        rw [mul_assoc, ← hu2, ← mul_assoc, h5, mul_assoc]⟩
+      left_inv := fun c => by
+        apply Subtype.ext
+        simp
+      right_inv := fun u => by
+        apply Subtype.ext
+        simp }
+  have h2 : (Finset.univ.filter (fun u : N => (σ ^ Nat.find hex) u = u)).card = Nat.card C := by
+    rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
+    exact Nat.card_congr e.symm
+  have h3 : Nat.card C ∣ Nat.card N := Subgroup.card_subgroup_dvd_card C
+  rw [h2] at h1
+  obtain ⟨q, hq⟩ := h1.trans h3
+  have hpowfix : ∀ q : ℕ, ((σ ^ Nat.find hex) ^ q) u₀ = u₀ := by
+    intro q
+    induction q with
+    | zero => simp
+    | succ q ih => rw [pow_succ, Equiv.Perm.mul_apply, hu₀, ih]
+  have hk : (σ ^ Nat.card N) u₀ = u₀ := by
+    rw [hq, pow_mul]
+    exact hpowfix q
+  have hk2 := hσ (Nat.card N) u₀
+  rw [hk] at hk2
   rw [isConj_iff]
-  refine ⟨a₀.1, ?_⟩
-  calc a₀.1 * (g * n) ^ Nat.card N * a₀.1⁻¹
-      = a₀.1 * (a₀.1⁻¹ * g ^ Nat.card N * a₀.1) * a₀.1⁻¹ := by rw [hper_N]
-    _ = g ^ Nat.card N := by group
-
-end
-
-end OMA.P_mo_384379
-
-theorem OMA.solution : type_of% @OMA.S_mo_384379.main :=
-  OMA.P_mo_384379.main_proof
+  refine ⟨((u₀ : N) : G)⁻¹, ?_⟩
+  rw [inv_inv, mul_assoc]
+  have h6 : (g * n) ^ Nat.card N * (u₀ : G) = (u₀ : G) * g ^ Nat.card N :=
+    mul_inv_eq_iff_eq_mul.mp hk2.symm
+  rw [h6, ← mul_assoc, inv_mul_cancel, one_mul]
