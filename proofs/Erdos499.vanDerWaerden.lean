@@ -24,11 +24,12 @@ permutations): for `1 ≤ k ≤ n`, the derivative at `t = 0` of the permanent o
 `k` columns `v + t w` (other columns from `C`) is `k` times the permanent of the matrix with
 columns `v` before position `k - 1`, `w` at position `k - 1` and `C` after it. -/
 def H2 : Prop :=
-  ∀ (n k : ℕ), 1 ≤ k → k ≤ n → ∀ (v w : Fin n → ℝ) (C : Matrix (Fin n) (Fin n) ℝ),
+  ∀ (𝕜 : Type) [NontriviallyNormedField 𝕜] (n k : ℕ), 1 ≤ k → k ≤ n →
+    ∀ (v w : Fin n → 𝕜) (C : Matrix (Fin n) (Fin n) 𝕜),
     HasDerivAt
-      (fun t : ℝ =>
+      (fun t : 𝕜 =>
         (Matrix.of fun i j : Fin n => if (j : ℕ) < k then v i + t * w i else C i j).permanent)
-      ((k : ℝ) * (Matrix.of fun i j : Fin n =>
+      ((k : 𝕜) * (Matrix.of fun i j : Fin n =>
         if (j : ℕ) + 1 < k then v i else if (j : ℕ) + 1 = k then w i else C i j).permanent)
       0
 
@@ -39,6 +40,82 @@ def H3 : Prop :=
     (∀ t : ℝ, 0 < t → L * t ≤ a * ∏ i, (t + r i)) →
     HasDerivAt (fun t : ℝ => a * ∏ i, (t + r i)) D 0 →
     (((d : ℝ) - 1) / d) ^ (d - 1) * L ≤ D
+
+namespace H2Impl
+
+open Matrix Finset
+
+lemma proof : H2 := by
+  classical
+  intro 𝕜 _ n k hk hkn v w C
+  let p : Fin n := ⟨k - 1, by omega⟩
+  have hp : p.val < k := by dsimp [p]; omega
+  let A (t : 𝕜) : Matrix (Fin n) (Fin n) 𝕜 := of fun i j =>
+    if j.val < k then v i + t * w i else C i j
+  let B (j : Fin n) : Matrix (Fin n) (Fin n) 𝕜 := (A 0).updateCol j w
+  have exch (j : Fin n) (hj : j.val < k) : (B j).permanent = (B p).permanent := by
+    rw [← permanent_permute_rows (Equiv.swap p j) (B p)]
+    congr 1
+    ext i l
+    by_cases hl : l = j
+    · subst l
+      simp [B, submatrix_apply]
+    by_cases hlp : l = p
+    · subst l
+      have hjp := Ne.symm hl
+      simp [B, A, submatrix_apply, hl, hjp, hp, hj]
+    · simp [B, submatrix_apply, hl, hlp,
+        Equiv.swap_apply_of_ne_of_ne hlp hl]
+  have hf (σ : Equiv.Perm (Fin n)) (j : Fin n) :
+      HasDerivAt (fun t => A t (σ j) j) (if j.val < k then w (σ j) else 0) 0 := by
+    by_cases hj : j.val < k
+    · simpa [A, hj, Pi.add_def] using ((hasDerivAt_const (0 : 𝕜) (v (σ j))).add
+        ((hasDerivAt_id (0 : 𝕜)).mul_const (w (σ j))))
+    · simpa [A, hj] using hasDerivAt_const (0 : 𝕜) (C (σ j) j)
+  have hpterm (σ : Equiv.Perm (Fin n)) (j : Fin n) :
+      (∏ l ∈ univ.erase j, A 0 (σ l) l) • (if j.val < k then w (σ j) else 0) =
+      if j.val < k then ∏ l, B j (σ l) l else 0 := by
+    by_cases hj : j.val < k
+    · simp only [if_pos hj, smul_eq_mul]
+      rw [← prod_erase_mul _ _ (mem_univ j)]
+      congr 1
+      · apply prod_congr rfl
+        intro l hl
+        simp [B, (mem_erase.mp hl).1]
+      · simp [B]
+    · simp [hj]
+  have hd := HasDerivAt.fun_sum (u := univ) (fun σ _ =>
+    HasDerivAt.fun_finsetProd (u := univ) (fun j _ => hf σ j))
+  simp_rw [hpterm] at hd
+  rw [sum_comm] at hd
+  have one (j : Fin n) : (∑ σ : Equiv.Perm (Fin n), if j.val < k then ∏ l, B j (σ l) l else 0) =
+      if j.val < k then (B p).permanent else 0 := by
+    by_cases hj : j.val < k
+    · simpa only [if_pos hj, permanent] using exch j hj
+    · simp [hj]
+  simp_rw [one] at hd
+  let e : Fin k ↪ Fin n := Fin.castLEEmb (by omega)
+  have hs : (univ.filter fun j : Fin n => j.val < k) = univ.map e := by
+    ext j
+    simp only [mem_filter, mem_univ, true_and, mem_map]
+    constructor
+    · exact fun h => ⟨⟨j.val, h⟩, Fin.ext rfl⟩
+    · rintro ⟨i, rfl⟩
+      exact i.isLt
+  rw [← sum_filter, sum_const, hs, card_map, card_univ, Fintype.card_fin, nsmul_eq_mul] at hd
+  have he : B p = of (fun i j : Fin n =>
+      if j.val + 1 < k then v i else if j.val + 1 = k then w i else C i j) := by
+    ext i j
+    by_cases h : j = p
+    · subst j
+      simp [B, p, show k - 1 + 1 = k by omega]
+    · have hh : j.val ≠ k - 1 := fun hv => h (Fin.ext hv)
+      simp [B, A, h, show j.val + 1 ≠ k by omega,
+        show (j.val + 1 < k) ↔ j.val < k by omega]
+  rw [he] at hd
+  exact hd
+
+end H2Impl
 
 namespace H1Impl
 
@@ -51,11 +128,11 @@ variable {n : ℕ}
 /-- The matrix whose columns of index below `k` all equal `u`, the others being those of `D`. -/
 def colMat {R : Type} (k : ℕ) (u : Fin n → R) (D : Matrix (Fin n) (Fin n) R) :
     Matrix (Fin n) (Fin n) R :=
-  Matrix.of fun i j => if (j : ℕ) < k then u i else D i j
+  of fun i j => if (j : ℕ) < k then u i else D i j
 
 lemma perm_map {R S : Type} [CommSemiring R] [CommSemiring S] (f : R →+* S)
     (M : Matrix (Fin n) (Fin n) R) : f M.permanent = (M.map f).permanent := by
-  simp [Matrix.permanent, map_sum, map_prod]
+  simp [permanent]
 
 lemma colMat_map {R S : Type} (f : R → S) (k : ℕ) (u : Fin n → R) (D : Matrix (Fin n) (Fin n) R) :
     (colMat k u D).map f = colMat k (fun i => f (u i)) (D.map f) := by
@@ -71,58 +148,36 @@ lemma eval_deriv_perm (u c : Fin n → ℂ) (D : Matrix (Fin n) (Fin n) ℂ) (k 
     (hc : ∀ i, c i = D i ⟨k, hk⟩) :
     eval 0 (derivative (colMat (k + 1) (fun i => C (u i) + X * C (c i)) (D.map C)).permanent)
       = ((k : ℂ) + 1) * (colMat k u D).permanent := by
-  classical
-  have key : ∀ l : Fin n, (l : ℕ) < k + 1 →
-      ∑ σ : Equiv.Perm (Fin n), (∏ j ∈ univ.erase l, colMat (k + 1) u D (σ j) j) * c (σ l)
-        = (colMat k u D).permanent := by
-    intro l hl
-    rw [← permanent_permute_rows (Equiv.swap l ⟨k, hk⟩) (colMat k u D)]
-    simp only [permanent]
-    refine sum_congr rfl fun σ _ => ?_
-    rw [← prod_erase_mul univ
-      (fun i => (colMat k u D).submatrix id (Equiv.swap l ⟨k, hk⟩) (σ i) i) (mem_univ l)]
+  set q : ℂ[X] := (colMat (k + 1) (fun i => C (u i) + X * C (c i)) (D.map C)).permanent with hq
+  have hev : ∀ s : ℂ, eval s q = (colMat (k + 1) (fun i => u i + s * c i) D).permanent := by
+    intro s
+    have := perm_map (evalRingHom s) (colMat (k + 1) (fun i => C (u i) + X * C (c i)) (D.map C))
+    rw [coe_evalRingHom] at this
+    rw [hq, this, colMat_map]
     congr 1
-    · refine prod_congr rfl fun j hj => ?_
-      have hjl : j ≠ l := ne_of_mem_erase hj
-      simp only [colMat, of_apply, submatrix_apply, id]
-      by_cases hjk : j = ⟨k, hk⟩
-      · subst hjk
-        rw [Equiv.swap_apply_right]
-        have : (l : ℕ) ≠ k := fun h => hjl (Fin.ext h.symm)
-        rw [if_pos (by simp), if_pos (by omega)]
-      · rw [Equiv.swap_apply_of_ne_of_ne hjl hjk]
-        have : (j : ℕ) ≠ k := fun h => hjk (Fin.ext h)
-        by_cases h1 : (j : ℕ) < k
-        · rw [if_pos (by omega), if_pos h1]
-        · rw [if_neg (by omega), if_neg h1]
-    · simp only [colMat, of_apply, submatrix_apply, id, Equiv.swap_apply_left]
-      rw [if_neg (by simp), hc]
-  simp only [permanent, derivative_sum, derivative_prod_finset, eval_finsetSum, eval_mul,
-    eval_prod]
-  rw [sum_comm]
-  have h2 : ∀ l : Fin n, ∑ σ : Equiv.Perm (Fin n),
-      (∏ j ∈ univ.erase l, eval 0 (colMat (k + 1) (fun i => C (u i) + X * C (c i)) (D.map C) (σ j) j))
-        * eval 0 (derivative (colMat (k + 1) (fun i => C (u i) + X * C (c i)) (D.map C) (σ l) l))
-      = if (l : ℕ) < k + 1 then (colMat k u D).permanent else 0 := by
-    intro l
-    have hev : ∀ (i j : Fin n),
-        eval 0 (colMat (k + 1) (fun i => C (u i) + X * C (c i)) (D.map C) i j)
-          = colMat (k + 1) u D i j := by
-      intro i j
-      simp only [colMat, of_apply, map_apply]
-      split_ifs <;> simp
-    split_ifs with hl
-    · rw [← key l hl]
-      refine sum_congr rfl fun σ _ => ?_
-      congr 1
-      · exact prod_congr rfl fun j _ => hev _ _
-      · simp only [colMat, of_apply, if_pos hl]
-        simp
-    · refine sum_eq_zero fun σ _ => ?_
-      simp only [colMat, of_apply, map_apply, if_neg hl]
-      simp
-  rw [sum_congr rfl fun l _ => h2 l, sum_ite, sum_const_zero, add_zero, sum_const, card_lt (k + 1) hk]
-  simp only [nsmul_eq_mul, Nat.cast_add, Nat.cast_one, permanent]
+    · congr 1
+      · ext i; simp; exact mul_comm _ _
+      · ext i j; simp
+  have h2 := H2Impl.proof ℂ n (k + 1) (by omega) (by omega) u c D
+  have e : (fun t : ℂ => (Matrix.of fun i j : Fin n =>
+      if (j : ℕ) < k + 1 then u i + t * c i else D i j).permanent) = fun t => eval t q := by
+    funext t
+    exact (hev t).symm
+  rw [e] at h2
+  have h3 := q.hasDerivAt (0 : ℂ)
+  have emat : (Matrix.of fun i j : Fin n =>
+      if (j : ℕ) + 1 < k + 1 then u i else if (j : ℕ) + 1 = k + 1 then c i else D i j) = colMat k u D := by
+    ext i j
+    simp only [colMat, of_apply]
+    by_cases h1 : (j : ℕ) < k
+    · simp [h1, show (j : ℕ) + 1 < k + 1 by omega]
+    · by_cases hjj : (j : ℕ) = k
+      · have hj : j = ⟨k, hk⟩ := Fin.ext hjj
+        simp [hj, hc]
+      · simp [h1, hjj, show ¬ (j : ℕ) + 1 < k + 1 by omega]
+  have := h3.unique h2
+  rw [emat] at this
+  simpa using this
 
 /-- Top coefficient of the permanent along a line in the repeated column. -/
 lemma coeff_perm (u c : Fin n → ℂ) (D : Matrix (Fin n) (Fin n) ℂ) (k : ℕ) (hk : k ≤ n) :
@@ -145,11 +200,11 @@ lemma coeff_perm (u c : Fin n → ℂ) (D : Matrix (Fin n) (Fin n) ℂ) (k : ℕ
   simp
 
 lemma perm_pos (A : Matrix (Fin n) (Fin n) ℝ) (hA : ∀ i j, 0 < A i j) : 0 < A.permanent :=
-  Finset.sum_pos (fun σ _ => prod_pos fun i _ => hA _ _) univ_nonempty
+  sum_pos (fun σ _ => prod_pos fun i _ => hA _ _) univ_nonempty
 
 /-- Stability: the permanent with `k` columns equal to `u` and the other columns positive does not
 vanish when all entries of `u` lie in an open half plane containing the positive reals. -/
-lemma stab (lam : ℂ) (hlam : 0 < lam.re) (Dr : Matrix (Fin n) (Fin n) ℝ)
+lemma stab (lam : ℂ) (Dr : Matrix (Fin n) (Fin n) ℝ)
     (hD : ∀ i j, 0 < Dr i j) :
     ∀ d k : ℕ, k + d = n → ∀ u : Fin n → ℂ, (∀ i, 0 < (lam * u i).re) →
       (colMat k u (Dr.map Complex.ofRealHom)).permanent ≠ 0 := by
@@ -164,7 +219,7 @@ lemma stab (lam : ℂ) (hlam : 0 < lam.re) (Dr : Matrix (Fin n) (Fin n) ℝ)
     have : ∀ σ : Equiv.Perm (Fin k), ∏ i, u (σ i) = ∏ i, u i := fun σ => Equiv.prod_comp σ u
     simp only [this, sum_const, nsmul_eq_mul]
     refine mul_ne_zero ?_ (prod_ne_zero_iff.2 fun i _ => h0 i)
-    rw [Finset.card_univ, Fintype.card_perm, Fintype.card_fin]
+    rw [card_univ, Fintype.card_perm, Fintype.card_fin]
     exact_mod_cast Nat.factorial_ne_zero k
   | succ d ih =>
     intro k hk u hu
@@ -240,7 +295,7 @@ lemma nonvanish (v w : Fin n → ℝ) (hv : ∀ i, 0 < v i) (hw : ∀ i, 0 < w i
     (ht : t.im ≠ 0 ∨ 0 < t.re) :
     (colMat k (fun i => (v i : ℂ) + t * (w i : ℂ)) (Dr.map Complex.ofRealHom)).permanent ≠ 0 := by
   obtain ⟨lam, h1, h2⟩ := exists_lam t ht
-  refine stab lam h1 Dr hD (n - k) k (by omega) _ fun i => ?_
+  refine stab lam Dr hD (n - k) k (by omega) _ fun i => ?_
   have e : lam * ((v i : ℂ) + t * (w i : ℂ)) = (v i : ℂ) * lam + (w i : ℂ) * (lam * t) := by ring
   rw [e, Complex.add_re, Complex.re_ofReal_mul, Complex.re_ofReal_mul]
   have := mul_pos (hv i) h1
@@ -272,20 +327,17 @@ lemma factor (p : ℝ[X]) (h1 : 0 ≤ p.eval 1)
       (X + C (-(p.roots.toList[i.1]))) := by
     conv_lhs => rw [hs.eq_prod_roots, hl, ← Fin.prod_univ_fun_getElem]
     congr 1
-    refine prod_congr rfl fun i _ => ?_
     simp [sub_eq_add_neg]
   have hr : ∀ i : Fin p.roots.toList.length, 0 ≤ -(p.roots.toList[i.1]) := fun i =>
     neg_nonneg.2 (hrt _ (Multiset.mem_toList.1 (List.getElem_mem _)))
   refine ⟨p.roots.toList.length, ?_, p.leadingCoeff, ?_, _, hr, heq⟩
   · rw [Multiset.length_toList]; exact hs.natDegree_eq_card_roots.ge
-  · by_contra hneg
-    rw [not_le] at hneg
-    have h3 := congrArg (eval 1) heq
+  · have h3 := congrArg (eval 1) heq
     simp only [eval_mul, eval_C, eval_prod, eval_add, eval_X] at h3
     have hpos : 0 < ∏ i : Fin p.roots.toList.length, (1 + -(p.roots.toList[i.1])) :=
       prod_pos fun i _ => by have := hr i; linarith
-    have := mul_neg_of_neg_of_pos hneg hpos
-    linarith
+    rw [h3] at h1
+    exact (mul_nonneg_iff_of_pos_right hpos).mp h1
 
 lemma exists_delta (t : ℂ) (ht : t.im ≠ 0 ∨ 0 < t.re) :
     ∃ δ : ℝ, 0 < δ ∧ δ ≤ 1 ∧ ∀ r : ℝ, 0 ≤ r → δ * (1 + r) ≤ ‖t + (r : ℂ)‖ := by
@@ -380,13 +432,13 @@ lemma bound (p : ℝ[X]) (k m : ℕ) (hm : m ≤ k) (a : ℝ) (ha : 0 ≤ a) (r 
     rw [heq]; simp [eval_prod]
   have e2 : ‖eval t (p.map (algebraMap ℝ ℂ))‖ = a * ∏ i, ‖t + (r i : ℂ)‖ := by
     rw [heq]
-    simp [eval_prod, Polynomial.map_prod, abs_of_nonneg ha]
+    simp [eval_prod, map_prod, abs_of_nonneg ha]
   rw [e1, e2]
   have hP : 0 ≤ ∏ i, (1 + r i) := prod_nonneg fun i _ => by have := hr i; linarith
   calc δ ^ k * (a * ∏ i, (1 + r i)) ≤ δ ^ m * (a * ∏ i, (1 + r i)) :=
         mul_le_mul_of_nonneg_right (pow_le_pow_of_le_one h0.le h1 hm) (mul_nonneg ha hP)
     _ = a * ∏ i, (δ * (1 + r i)) := by
-        rw [prod_mul_distrib, prod_const, Finset.card_univ, Fintype.card_fin]; ring
+        rw [prod_mul_distrib, prod_const, card_univ, Fintype.card_fin]; ring
     _ ≤ a * ∏ i, ‖t + (r i : ℂ)‖ :=
         mul_le_mul_of_nonneg_left (prod_le_prod (fun i _ => mul_nonneg h0.le
           (by have := hr i; linarith)) fun i _ => hδ _ (hr i)) ha
@@ -399,9 +451,9 @@ lemma limit_bound (v w : Fin n → ℝ) (hv : ∀ i, 0 ≤ v i) (hw : ∀ i, 0 �
   obtain ⟨δ, h0, h1, hδ⟩ := exists_delta t ht
   refine ⟨δ, h0, ?_⟩
   set S : Set ℝ := {ε : ℝ | δ ^ k * eval 1 (polyP k (fun i => v i + ε) (fun i => w i + ε)
-      (Matrix.of fun i j => A i j + ε)) ≤
+      (of fun i j => A i j + ε)) ≤
     ‖eval t ((polyP k (fun i => v i + ε) (fun i => w i + ε)
-      (Matrix.of fun i j => A i j + ε)).map (algebraMap ℝ ℂ))‖} with hS
+      (of fun i j => A i j + ε)).map (algebraMap ℝ ℂ))‖} with hS
   have hclosed : IsClosed S := by
     rw [hS]
     simp only [polyP_eval, polyP_evalC]
@@ -417,16 +469,14 @@ lemma limit_bound (v w : Fin n → ℝ) (hv : ∀ i, 0 ≤ v i) (hw : ∀ i, 0 �
     have hε' : (0 : ℝ) < ε := hε
     obtain ⟨m, hm, a, ha, r, hr, heq⟩ := main_pos (fun i => v i + ε) (fun i => w i + ε)
       (fun i => by have := hv i; linarith) (fun i => by have := hw i; linarith)
-      (Matrix.of fun i j => A i j + ε) (fun i j => by
+      (of fun i j => A i j + ε) (fun i j => by
         have := hA i j; simp only [of_apply]; linarith) k hk
     exact bound _ k m hm a ha r hr heq t δ h0 h1 hδ
   have hcl : closure (Set.Ioi (0 : ℝ)) ⊆ S := hclosed.closure_subset_iff.2 hsub
   rw [closure_Ioi] at hcl
   have h00 : (0 : ℝ) ∈ S := hcl Set.self_mem_Ici
-  have e1 : (fun i => v i + (0 : ℝ)) = v := by ext; simp
-  have e2 : (fun i => w i + (0 : ℝ)) = w := by ext; simp
-  have e3 : (Matrix.of fun i j => A i j + (0 : ℝ)) = A := by ext; simp
-  rw [hS, Set.mem_setOf_eq, e1, e2, e3] at h00
+  rw [hS, Set.mem_setOf_eq] at h00
+  simp only [add_zero] at h00
   exact h00
 
 end
@@ -435,35 +485,25 @@ lemma proof : H1 := by
   intro n k v w A hv hw hA
   have hkn : min k n ≤ n := min_le_right _ _
   have hmat : ∀ t : ℝ,
-      (Matrix.of fun i j : Fin n => if (j : ℕ) < k then v i + t * w i else A i j).permanent
+      (of fun i j : Fin n => if (j : ℕ) < k then v i + t * w i else A i j).permanent
         = eval t (polyP (min k n) v w A) := by
     intro t
     rw [polyP_eval]
     congr 1
     ext i j
-    simp only [colMat, of_apply]
-    have hj : ((j : ℕ) < k ↔ (j : ℕ) < min k n) := by
-      have := j.isLt
-      omega
-    simp only [hj]
+    simp [colMat, Nat.lt_min]
   have hnn : 0 ≤ eval 1 (polyP (min k n) v w A) := by
     rw [polyP_eval]
-    refine Finset.sum_nonneg fun σ _ => prod_nonneg fun i _ => ?_
-    simp only [colMat, of_apply]
-    split_ifs
-    · have := hv (σ i); have := hw (σ i); linarith
-    · exact hA _ _
+    exact sum_nonneg fun σ _ => prod_nonneg fun i _ => by
+      simp only [colMat, of_apply]; split_ifs <;> [nlinarith [hv (σ i), hw (σ i)]; exact hA _ _]
   by_cases h1 : eval 1 (polyP (min k n) v w A) = 0
   · have hz : ∀ t : ℝ, eval t (polyP (min k n) v w A) = 0 := by
       intro t
       rw [polyP_eval] at h1 ⊢
       unfold permanent at h1 ⊢
-      have h2 := (Finset.sum_eq_zero_iff_of_nonneg (fun σ _ => prod_nonneg fun i _ => by
-        simp only [colMat, of_apply]
-        split_ifs
-        · have := hv (σ i); have := hw (σ i); linarith
-        · exact hA _ _)).1 h1
-      refine Finset.sum_eq_zero fun σ hσ => ?_
+      have h2 := (sum_eq_zero_iff_of_nonneg (fun σ _ => prod_nonneg fun i _ => by
+        simp only [colMat, of_apply]; split_ifs <;> [nlinarith [hv (σ i), hw (σ i)]; exact hA _ _])).1 h1
+      refine sum_eq_zero fun σ hσ => ?_
       obtain ⟨i, _, hi⟩ := prod_eq_zero_iff.1 (h2 σ hσ)
       refine prod_eq_zero (mem_univ i) ?_
       simp only [colMat, of_apply] at hi ⊢
@@ -495,81 +535,7 @@ lemma proof : H1 := by
 
 end H1Impl
 
-namespace H2Impl
 
-open Matrix Finset
-
-lemma proof : H2 := by
-  classical
-  intro n k hk hkn v w C
-  let p : Fin n := ⟨k - 1, by omega⟩
-  have hp : p.val < k := by dsimp [p]; omega
-  let A (t : ℝ) : Matrix (Fin n) (Fin n) ℝ := Matrix.of fun i j =>
-    if j.val < k then v i + t * w i else C i j
-  let B (j : Fin n) : Matrix (Fin n) (Fin n) ℝ := (A 0).updateCol j w
-  have exch (j : Fin n) (hj : j.val < k) : (B j).permanent = (B p).permanent := by
-    rw [← Matrix.permanent_permute_rows (Equiv.swap p j) (B p)]
-    congr 1
-    ext i l
-    by_cases hl : l = j
-    · subst l
-      simp [B, Matrix.submatrix_apply]
-    by_cases hlp : l = p
-    · subst l
-      have hjp := Ne.symm hl
-      simp [B, A, Matrix.submatrix_apply, hl, hjp, hp, hj]
-    · simp [B, Matrix.submatrix_apply, hl, hlp,
-        Equiv.swap_apply_of_ne_of_ne hlp hl]
-  have hf (σ : Equiv.Perm (Fin n)) (j : Fin n) :
-      HasDerivAt (fun t => A t (σ j) j) (if j.val < k then w (σ j) else 0) 0 := by
-    by_cases hj : j.val < k
-    · simpa [A, hj, Pi.add_def] using ((hasDerivAt_const (0 : ℝ) (v (σ j))).add
-        ((hasDerivAt_id (0 : ℝ)).mul_const (w (σ j))))
-    · simpa [A, hj] using hasDerivAt_const (0 : ℝ) (C (σ j) j)
-  have hpterm (σ : Equiv.Perm (Fin n)) (j : Fin n) :
-      (∏ l ∈ univ.erase j, A 0 (σ l) l) • (if j.val < k then w (σ j) else 0) =
-      if j.val < k then ∏ l, B j (σ l) l else 0 := by
-    by_cases hj : j.val < k
-    · simp only [if_pos hj, smul_eq_mul]
-      rw [← prod_erase_mul _ _ (mem_univ j)]
-      congr 1
-      · apply prod_congr rfl
-        intro l hl
-        simp [B, (mem_erase.mp hl).1]
-      · simp [B]
-    · simp [hj]
-  have hd := HasDerivAt.fun_sum (u := univ) (fun σ _ =>
-    HasDerivAt.fun_finsetProd (u := univ) (fun j _ => hf σ j))
-  simp_rw [hpterm] at hd
-  rw [sum_comm] at hd
-  have one (j : Fin n) : (∑ σ : Equiv.Perm (Fin n), if j.val < k then ∏ l, B j (σ l) l else 0) =
-      if j.val < k then (B p).permanent else 0 := by
-    by_cases hj : j.val < k
-    · simpa only [if_pos hj, Matrix.permanent] using exch j hj
-    · simp [hj]
-  simp_rw [one] at hd
-  let e : Fin k ↪ Fin n := ⟨fun i => ⟨i.val, by omega⟩, fun a b h => Fin.ext (congrArg (fun x : Fin n => x.val) h)⟩
-  have hs : (univ.filter fun j : Fin n => j.val < k) = univ.map e := by
-    ext j
-    simp only [mem_filter, mem_univ, true_and, mem_map]
-    constructor
-    · exact fun h => ⟨⟨j.val, h⟩, Fin.ext rfl⟩
-    · rintro ⟨i, rfl⟩
-      exact i.isLt
-  rw [← sum_filter, sum_const, hs, card_map, card_univ, Fintype.card_fin, nsmul_eq_mul] at hd
-  have he : B p = Matrix.of (fun i j : Fin n =>
-      if j.val + 1 < k then v i else if j.val + 1 = k then w i else C i j) := by
-    ext i j
-    by_cases h : j = p
-    · subst j
-      simp [B, p, show k - 1 + 1 = k by omega]
-    · have hh : j.val ≠ k - 1 := fun hv => h (Fin.ext hv)
-      simp [B, A, h, show j.val + 1 ≠ k by omega,
-        show (j.val + 1 < k) ↔ j.val < k by omega]
-  rw [he] at hd
-  exact hd
-
-end H2Impl
 
 namespace H3Impl
 
@@ -638,7 +604,7 @@ lemma h3_zero_case {m : ℕ} (a L : ℝ) (r : Fin m → ℝ) (i0 : Fin m) (hi0 :
     intro t ht
     have h1 := h t ht
     have hprod : ∏ i, (t + r i) = (t + r i0) * ∏ j ∈ univ.erase i0, (t + r j) :=
-      (Finset.mul_prod_erase univ (fun i => t + r i) (mem_univ i0)).symm
+      (mul_prod_erase univ (fun i => t + r i) (mem_univ i0)).symm
     rw [hprod, hi0, add_zero] at h1
     have e : a * (t * ∏ j ∈ univ.erase i0, (t + r j)) =
         (a * ∏ j ∈ univ.erase i0, (t + r j)) * t := by ring
@@ -774,7 +740,7 @@ lemma proof : H3 := by
       subst hm0
       have h1 := hL ((a + 1) / L) (div_pos (by linarith) hLpos)
       have e : L * ((a + 1) / L) = a + 1 := by field_simp
-      simp only [Finset.univ_eq_empty, Finset.prod_empty, mul_one] at h1
+      simp only [univ_eq_empty, prod_empty, mul_one] at h1
       rw [e] at h1
       linarith
     · by_cases hz : ∃ i0, r i0 = 0
@@ -855,9 +821,9 @@ lemma permanent_const_cols {n : ℕ} (u : Fin n → ℝ) :
   rw [Finset.card_univ, Fintype.card_perm, Fintype.card_fin]
 
 lemma pow_self_ne_zero (n : ℕ) : ((n : ℝ) ^ n) ≠ 0 := by
-  rcases Nat.eq_zero_or_pos n with h | h
-  · subst h; simp
-  · exact pow_ne_zero _ (by exact_mod_cast h.ne')
+  rcases n with _ | n
+  · simp
+  · positivity
 
 /-- Telescoping of the constants: `((k+1-1)/(k+1))^k * (k+1)^(k+1) = k^k * (k+1)`. -/
 lemma const_step (k : ℕ) :
@@ -906,11 +872,8 @@ lemma main (hH1 : H1) (hH2 : H2) (hH3 : H3) : type_of% @Erdos499.vanDerWaerden :
         · exact le_refl _
       have hw0 : ∀ i, 0 ≤ w i := fun i => hM0 i idx
       obtain ⟨m, hm, a, ha, r, hr, hfac⟩ := hH1 n (k' + 1) v w M hv0 hw0 hM0
-      have hder := hH2 n (k' + 1) (by omega) (by omega) v w M
-      have hfun : (fun t : ℝ =>
-          (Matrix.of fun i jj : Fin n => if (jj : ℕ) < k' + 1 then v i + t * w i
-            else M i jj).permanent) = fun t => a * ∏ i, (t + r i) := funext hfac
-      rw [hfun] at hder
+      have hder := hH2 ℝ n (k' + 1) (by omega) (by omega) v w M
+      rw [funext hfac] at hder
       have hline : ∀ t : ℝ, 0 < t →
           (c * ((k' + 1 : ℕ) : ℝ) ^ (k' + 1) * P) * t ≤ a * ∏ i, (t + r i) := by
         intro t ht
@@ -966,10 +929,7 @@ lemma main (hH1 : H1) (hH2 : H2) (hH3 : H3) : type_of% @Erdos499.vanDerWaerden :
         · rw [if_pos (by omega), if_pos h1]
         · rw [if_neg (by omega), if_neg h1]
           by_cases h2 : (jj : ℕ) = k'
-          · rw [if_pos (by omega), hw]
-            simp only
-            congr 1
-            exact Fin.ext h2.symm
+          · rw [if_pos (by omega), hw, show jj = idx by ext; omega]
           · rw [if_neg (by omega)]
       rw [hY] at h3
       have hcs := const_step k'
@@ -993,8 +953,6 @@ lemma main (hH1 : H1) (hH2 : H2) (hH3 : H3) : type_of% @Erdos499.vanDerWaerden :
   have h0 := key n le_rfl (fun _ => 1) (fun _ => zero_lt_one)
   simp only [Nat.sub_self, pow_zero, mul_one, Nat.not_lt_zero, if_false, prod_const_one,
     CharP.cast_eq_zero] at h0
-  have hMeq : (Matrix.of fun i jj : Fin n => M i jj) = M := by ext; rfl
-  rw [hMeq] at h0
   rw [_root_.zpow_neg, zpow_natCast]
   calc ((n : ℝ) ^ n)⁻¹ * (n ! : ℝ) = c := by rw [hc, div_eq_inv_mul]
     _ ≤ M.permanent := h0
