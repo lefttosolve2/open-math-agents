@@ -4,36 +4,34 @@ import Mathlib
 namespace OMA.S_oeis_a288730
 open Filter Topology
 
-theorem places_append (b : Bool) (P r : List Bool) (s : ℕ) :
+lemma places_append (b : Bool) (P r : List Bool) (s : ℕ) :
     places b s (P ++ r) = places b s P ++ places b (s + P.length) r := by
   induction P generalizing s with
   | nil => simp [places]
   | cons c cs ih =>
     simp only [places, List.cons_append, List.length_cons]
-    split_ifs
-    · rw [ih]; simp [Nat.add_assoc, Nat.add_comm 1]
-    · rw [ih]; simp [Nat.add_assoc, Nat.add_comm 1]
+    split_ifs <;> rw [ih] <;> simp [Nat.add_assoc, Nat.add_comm 1]
 
-theorem h0 (r : List Bool) : ∃ r', step ([false, false] ++ r) = [true, false, false, false] ++ r' := by
+lemma h0 (r : List Bool) : ∃ r', step ([false, false] ++ r) = [true, false, false, false] ++ r' := by
   rcases r with _ | ⟨a, _ | ⟨b, _ | ⟨c, r⟩⟩⟩ <;> (try cases a) <;> (try cases b) <;> (try cases c) <;>
     first | exact ⟨_, rfl⟩ | exact ⟨_, by simp [step]⟩
 
-theorem h1 (r : List Bool) : ∃ r', step ([true, false, false, false] ++ r) =
+lemma h1 (r : List Bool) : ∃ r', step ([true, false, false, false] ++ r) =
     [false, true, true, false, false, false] ++ r' := by
   rcases r with _ | ⟨a, _ | ⟨b, _ | ⟨c, r⟩⟩⟩ <;> (try cases a) <;> (try cases b) <;> (try cases c) <;>
     first | exact ⟨_, rfl⟩ | exact ⟨_, by simp [step]⟩
 
-theorem h2 (r : List Bool) : ∃ r', step ([false, true, true, false, false, false] ++ r) =
+lemma h2 (r : List Bool) : ∃ r', step ([false, true, true, false, false, false] ++ r) =
     [false, true, false, true, true, false, false, false] ++ r' := by
   rcases r with _ | ⟨a, _ | ⟨b, _ | ⟨c, r⟩⟩⟩ <;> (try cases a) <;> (try cases b) <;> (try cases c) <;>
     first | exact ⟨_, rfl⟩ | exact ⟨_, by simp [step]⟩
 
-theorem h3 (r : List Bool) : ∃ r', step ([false, true, false, true, true, false, false, false] ++ r) =
+lemma h3 (r : List Bool) : ∃ r', step ([false, true, false, true, true, false, false, false] ++ r) =
     [false, false] ++ ([true, true, false, true, true, false, false, false] ++ r') := by
   rcases r with _ | ⟨a, _ | ⟨b, _ | ⟨c, r⟩⟩⟩ <;> (try cases a) <;> (try cases b) <;> (try cases c) <;>
     first | exact ⟨_, rfl⟩ | exact ⟨_, by simp [step]⟩
 
-theorem stable (t : ℕ) : ∃ r, word (4 * t) = [false, false] ++ r := by
+lemma stable (t : ℕ) : ∃ r, word (4 * t) = [false, false] ++ r := by
   induction t with
   | zero => exact ⟨[], rfl⟩
   | succ t ih =>
@@ -48,19 +46,18 @@ theorem stable (t : ℕ) : ∃ r, word (4 * t) = [false, false] ++ r := by
 
 end OMA.S_oeis_a288730
 
-open Filter Topology in
+open Filter Topology OMA.S_oeis_a288730 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a288730.main) := by
   rintro ⟨a, h1, h2, h3⟩
   have hn := h1 1 (by norm_num)
   have hs : ∀ᶠ t : ℕ in atTop,
-      (OMA.S_oeis_a288730.places false 1 (OMA.S_oeis_a288730.word (4 * t)))[1 - 1]? = some 1 := by
+      (places false 1 (word (4 * t)))[0]? = some 1 := by
     filter_upwards with t
-    obtain ⟨r, hr⟩ := OMA.S_oeis_a288730.stable t
-    rw [hr, OMA.S_oeis_a288730.places_append, List.getElem?_append_left (by decide)]
+    obtain ⟨r, hr⟩ := stable t
+    rw [hr, places_append, List.getElem?_append_left (by decide)]
     decide +kernel
   obtain ⟨t, h, h'⟩ := (hn.and hs).exists
   rw [h] at h'
-  have hap : a 1 = 1 := Option.some.inj h'
   have := h3 1 (by norm_num)
-  rw [hap] at this
+  rw [Option.some.inj h'] at this
   norm_num at this

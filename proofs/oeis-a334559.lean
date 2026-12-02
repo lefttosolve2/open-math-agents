@@ -3452,105 +3452,105 @@ theorem priorityAlive19 (n t r c x y : ℤ) (hd : dead n t r c x y = false) :
   simp [dead,h1,h2,h3] at hd
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_20 (n r c x y : ℤ)
+theorem q0_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_19 (n r c x y : ℤ)
+theorem q0_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_18 (n r c x y : ℤ)
+theorem q0_18 (n r c x y : ℤ)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomAdvance, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_17 (n r c x y : ℤ)
+theorem q0_17 (n r c x y : ℤ)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomUp, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_16 (n r c x y : ℤ)
+theorem q0_16 (n r c x y : ℤ)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateLeft, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_15 (n r c x y : ℤ)
+theorem q0_15 (n r c x y : ℤ)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateReturn, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_14 (n r c x y : ℤ)
+theorem q0_14 (n r c x y : ℤ)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateRight, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_13 (n r c x y : ℤ)
+theorem q0_13 (n r c x y : ℤ)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, penultimateUp, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_12 (n r c x y : ℤ)
+theorem q0_12 (n r c x y : ℤ)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddFinish, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_11 (n r c x y : ℤ)
+theorem q0_11 (n r c x y : ℤ)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, oddReturn, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_10 (n r c x y : ℤ)
+theorem q0_10 (n r c x y : ℤ)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontalEnd, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_9 (n r c x y : ℤ)
+theorem q0_9 (n r c x y : ℤ)
     (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, horizontal, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_8 (n r c x y : ℤ)
+theorem q0_8 (n r c x y : ℤ)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, bottomVertical, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_7 (n r c x y : ℤ)
+theorem q0_7 (n r c x y : ℤ)
     (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
     : False := by
   simp only [before, vertical, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_6 (n r c x y : ℤ)
+theorem q0_6 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c + 1)))
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -3558,7 +3558,7 @@ theorem priorityLeaf0_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_5 (n r c x y : ℤ)
+theorem q0_5 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c + 1)))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -3566,7 +3566,7 @@ theorem priorityLeaf0_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_4 (n r c x y : ℤ)
+theorem q0_4 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c + 1)))
     (dist : touch (some (r, c)) (some (x, (y + 1))))
     : False := by
@@ -3574,7 +3574,7 @@ theorem priorityLeaf0_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_3 (n r c x y : ℤ)
+theorem q0_3 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c + 1)))
     (dist : touch (some (r, c)) (some ((x + 1), (y - 1))))
     : False := by
@@ -3582,7 +3582,7 @@ theorem priorityLeaf0_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_2 (n r c x y : ℤ)
+theorem q0_2 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c + 1)))
     (dist : touch (some (r, c)) (some ((x + 1), y)))
     : False := by
@@ -3590,7 +3590,7 @@ theorem priorityLeaf0_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_1 (n r c x y : ℤ)
+theorem q0_1 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c + 1)))
     (dist : touch (some (r, c)) (some ((x + 1), (y + 1))))
     : False := by
@@ -3598,7 +3598,7 @@ theorem priorityLeaf0_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf0_0 (n r c x y : ℤ)
+theorem q0_0 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c + 1)))
     (dist : touch (some (r, c)) (some (x, y)))
     : False := by
@@ -3617,186 +3617,116 @@ theorem downRightPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj 
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf0_20 n r c x y m19
+    exact q0_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf0_19 n r c x y m18
+    exact q0_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf0_18 n r c x y m17
+    exact q0_18 n r c x y m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf0_17 n r c x y m16
+    exact q0_17 n r c x y m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf0_16 n r c x y m15
+    exact q0_16 n r c x y m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf0_15 n r c x y m14
+    exact q0_15 n r c x y m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf0_14 n r c x y m13
+    exact q0_14 n r c x y m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf0_13 n r c x y m12
+    exact q0_13 n r c x y m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf0_12 n r c x y m11
+    exact q0_12 n r c x y m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf0_11 n r c x y m10
+    exact q0_11 n r c x y m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf0_10 n r c x y m9
+    exact q0_10 n r c x y m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf0_9 n r c x y m8
+    exact q0_9 n r c x y m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf0_8 n r c x y m7
+    exact q0_8 n r c x y m7
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf0_7 n r c x y m6
+    exact q0_7 n r c x y m6
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf0_6 n r c x y hh m5
+    exact q0_6 n r c x y hh m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf0_5 n r c x y hh m4
+    exact q0_5 n r c x y hh m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf0_4 n r c x y hh dist
+    exact q0_4 n r c x y hh dist
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf0_3 n r c x y hh dist
+    exact q0_3 n r c x y hh dist
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf0_2 n r c x y hh dist
+    exact q0_2 n r c x y hh dist
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf0_1 n r c x y hh dist
+    exact q0_1 n r c x y hh dist
   rw [if_neg m0] at dist
-  exact priorityLeaf0_0 n r c x y hh dist
+  exact q0_0 n r c x y hh dist
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_18 (n r c x y : ℤ)
-    (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_17 (n r c x y : ℤ)
-    (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomUp, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_16 (n r c x y : ℤ)
-    (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateLeft, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_15 (n r c x y : ℤ)
-    (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateReturn, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_14 (n r c x y : ℤ)
-    (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateRight, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_13 (n r c x y : ℤ)
-    (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateUp, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_12 (n r c x y : ℤ)
-    (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, oddFinish, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_11 (n r c x y : ℤ)
-    (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, oddReturn, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_10 (n r c x y : ℤ)
-    (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, horizontalEnd, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_9 (n r c x y : ℤ)
-    (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, horizontal, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_8 (n r c x y : ℤ)
-    (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomVertical, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_7 (n r c x y : ℤ)
-    (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, vertical, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_6 (n r c x y : ℤ)
+theorem q1_6 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 1)))
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -3804,7 +3734,7 @@ theorem priorityLeaf1_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_5 (n r c x y : ℤ)
+theorem q1_5 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 1)))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -3812,7 +3742,7 @@ theorem priorityLeaf1_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_4 (n r c x y : ℤ)
+theorem q1_4 (n r c x y : ℤ)
     (hg : rightEdge n r c = true)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -3820,7 +3750,7 @@ theorem priorityLeaf1_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_3 (n r c x y : ℤ)
+theorem q1_3 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 1)))
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -3828,7 +3758,7 @@ theorem priorityLeaf1_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_2 (n r c x y : ℤ)
+theorem q1_2 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 1)))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -3836,7 +3766,7 @@ theorem priorityLeaf1_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_1 (n r c x y : ℤ)
+theorem q1_1 (n r c x y : ℤ)
     (hne : (x,y) ≠ (r,c))
     (hh : ¬ lexI (x,y) (r, (c - 1)))
     (dist : touch (some (r, c)) (some ((x + 1), (y + 1))))
@@ -3845,7 +3775,7 @@ theorem priorityLeaf1_1 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf1_0 (n r c x y : ℤ)
+theorem q1_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : rightEdge n r c = true)
     (hne : (x,y) ≠ (r,c))
@@ -3868,186 +3798,116 @@ theorem rightEdgePriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj 
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf1_20 n r c x y m19
+    exact q0_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf1_19 n r c x y m18
+    exact q0_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf1_18 n r c x y m17
+    exact q0_18 n r c x y m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf1_17 n r c x y m16
+    exact q0_17 n r c x y m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf1_16 n r c x y m15
+    exact q0_16 n r c x y m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf1_15 n r c x y m14
+    exact q0_15 n r c x y m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf1_14 n r c x y m13
+    exact q0_14 n r c x y m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf1_13 n r c x y m12
+    exact q0_13 n r c x y m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf1_12 n r c x y m11
+    exact q0_12 n r c x y m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf1_11 n r c x y m10
+    exact q0_11 n r c x y m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf1_10 n r c x y m9
+    exact q0_10 n r c x y m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf1_9 n r c x y m8
+    exact q0_9 n r c x y m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf1_8 n r c x y m7
+    exact q0_8 n r c x y m7
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf1_7 n r c x y m6
+    exact q0_7 n r c x y m6
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf1_6 n r c x y hh m5
+    exact q1_6 n r c x y hh m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf1_5 n r c x y hh m4
+    exact q1_5 n r c x y hh m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf1_4 n r c x y hg m3
+    exact q1_4 n r c x y hg m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf1_3 n r c x y hh m2
+    exact q1_3 n r c x y hh m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf1_2 n r c x y hh m1
+    exact q1_2 n r c x y hh m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf1_1 n r c x y hne hh dist
+    exact q1_1 n r c x y hne hh dist
   rw [if_neg m0] at dist
-  exact priorityLeaf1_0 n r c x y hj hg hne hh dist (priorityAlive0 n 1 r c x y hd)
+  exact q1_0 n r c x y hj hg hne hh dist (priorityAlive0 n 1 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_18 (n r c x y : ℤ)
-    (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_17 (n r c x y : ℤ)
-    (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomUp, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_16 (n r c x y : ℤ)
-    (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateLeft, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_15 (n r c x y : ℤ)
-    (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateReturn, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_14 (n r c x y : ℤ)
-    (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateRight, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_13 (n r c x y : ℤ)
-    (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateUp, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_12 (n r c x y : ℤ)
-    (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, oddFinish, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_11 (n r c x y : ℤ)
-    (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, oddReturn, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_10 (n r c x y : ℤ)
-    (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, horizontalEnd, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_9 (n r c x y : ℤ)
-    (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, horizontal, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_8 (n r c x y : ℤ)
-    (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomVertical, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_7 (n r c x y : ℤ)
-    (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, vertical, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_6 (n r c x y : ℤ)
+theorem q2_6 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c - 1)))
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -4055,7 +3915,7 @@ theorem priorityLeaf2_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_5 (n r c x y : ℤ)
+theorem q2_5 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c - 1)))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -4063,7 +3923,7 @@ theorem priorityLeaf2_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_4 (n r c x y : ℤ)
+theorem q2_4 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c - 1)))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -4071,7 +3931,7 @@ theorem priorityLeaf2_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_3 (n r c x y : ℤ)
+theorem q2_3 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c - 1)))
     (dist : touch (some (r, c)) (some ((x + 1), (y - 1))))
     : False := by
@@ -4079,7 +3939,7 @@ theorem priorityLeaf2_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_2 (n r c x y : ℤ)
+theorem q2_2 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c - 1)))
     (dist : touch (some (r, c)) (some ((x + 1), y)))
     : False := by
@@ -4087,7 +3947,7 @@ theorem priorityLeaf2_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_1 (n r c x y : ℤ)
+theorem q2_1 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), (c - 1)))
     (dist : touch (some (r, c)) (some ((x + 1), (y + 1))))
     : False := by
@@ -4095,7 +3955,7 @@ theorem priorityLeaf2_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf2_0 (n r c x y : ℤ)
+theorem q2_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : penultimateEdge n r c = true)
     (hh : ¬ lexI (x,y) ((r + 1), (c - 1)))
@@ -4116,186 +3976,116 @@ theorem penultimateEdgePriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf2_20 n r c x y m19
+    exact q0_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf2_19 n r c x y m18
+    exact q0_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf2_18 n r c x y m17
+    exact q0_18 n r c x y m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf2_17 n r c x y m16
+    exact q0_17 n r c x y m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf2_16 n r c x y m15
+    exact q0_16 n r c x y m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf2_15 n r c x y m14
+    exact q0_15 n r c x y m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf2_14 n r c x y m13
+    exact q0_14 n r c x y m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf2_13 n r c x y m12
+    exact q0_13 n r c x y m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf2_12 n r c x y m11
+    exact q0_12 n r c x y m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf2_11 n r c x y m10
+    exact q0_11 n r c x y m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf2_10 n r c x y m9
+    exact q0_10 n r c x y m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf2_9 n r c x y m8
+    exact q0_9 n r c x y m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf2_8 n r c x y m7
+    exact q0_8 n r c x y m7
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf2_7 n r c x y m6
+    exact q0_7 n r c x y m6
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf2_6 n r c x y hh m5
+    exact q2_6 n r c x y hh m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf2_5 n r c x y hh m4
+    exact q2_5 n r c x y hh m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf2_4 n r c x y hh m3
+    exact q2_4 n r c x y hh m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf2_3 n r c x y hh dist
+    exact q2_3 n r c x y hh dist
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf2_2 n r c x y hh dist
+    exact q2_2 n r c x y hh dist
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf2_1 n r c x y hh dist
+    exact q2_1 n r c x y hh dist
   rw [if_neg m0] at dist
-  exact priorityLeaf2_0 n r c x y hj hg hh (priorityAlive0 n 1 r c x y hd)
+  exact q2_0 n r c x y hj hg hh (priorityAlive0 n 1 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_18 (n r c x y : ℤ)
-    (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_17 (n r c x y : ℤ)
-    (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomUp, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_16 (n r c x y : ℤ)
-    (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateLeft, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_15 (n r c x y : ℤ)
-    (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateReturn, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_14 (n r c x y : ℤ)
-    (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateRight, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_13 (n r c x y : ℤ)
-    (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateUp, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_12 (n r c x y : ℤ)
-    (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, oddFinish, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_11 (n r c x y : ℤ)
-    (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, oddReturn, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_10 (n r c x y : ℤ)
-    (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, horizontalEnd, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_9 (n r c x y : ℤ)
-    (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, horizontal, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_8 (n r c x y : ℤ)
-    (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomVertical, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_7 (n r c x y : ℤ)
-    (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, vertical, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_6 (n r c x y : ℤ)
+theorem q3_6 (n r c x y : ℤ)
     (hi : onI n r c)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -4303,7 +4093,7 @@ theorem priorityLeaf3_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_5 (n r c x y : ℤ)
+theorem q3_5 (n r c x y : ℤ)
     (hi : onI n r c)
     (dist : touch (some (r, c)) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
@@ -4312,7 +4102,7 @@ theorem priorityLeaf3_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_4 (n r c x y : ℤ)
+theorem q3_4 (n r c x y : ℤ)
     (hg : bottomRight n r c = true)
     (dist : touch (some (r, c)) (some (x, (y + 1))))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 1 r c = true))
@@ -4321,7 +4111,7 @@ theorem priorityLeaf3_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_3 (n r c x y : ℤ)
+theorem q3_3 (n r c x y : ℤ)
     (hg : bottomRight n r c = true)
     (dist : touch (some (r, c)) (some ((x + 1), (y - 1))))
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 1 r c = true))
@@ -4330,7 +4120,7 @@ theorem priorityLeaf3_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_2 (n r c x y : ℤ)
+theorem q3_2 (n r c x y : ℤ)
     (hg : bottomRight n r c = true)
     (hh : ¬ lexI (x,y) ((r - 1), c))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 1 r c = true))
@@ -4339,7 +4129,7 @@ theorem priorityLeaf3_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_1 (n r c x y : ℤ)
+theorem q3_1 (n r c x y : ℤ)
     (hg : bottomRight n r c = true)
     (hh : ¬ lexI (x,y) ((r - 1), c))
     (dist : touch (some (r, c)) (some ((x + 1), (y + 1))))
@@ -4349,7 +4139,7 @@ theorem priorityLeaf3_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf3_0 (n r c x y : ℤ)
+theorem q3_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : bottomRight n r c = true)
     (hne : (x,y) ≠ (r,c))
@@ -4372,186 +4162,116 @@ theorem bottomRightPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (h
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf3_20 n r c x y m19
+    exact q0_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf3_19 n r c x y m18
+    exact q0_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf3_18 n r c x y m17
+    exact q0_18 n r c x y m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf3_17 n r c x y m16
+    exact q0_17 n r c x y m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf3_16 n r c x y m15
+    exact q0_16 n r c x y m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf3_15 n r c x y m14
+    exact q0_15 n r c x y m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf3_14 n r c x y m13
+    exact q0_14 n r c x y m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf3_13 n r c x y m12
+    exact q0_13 n r c x y m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf3_12 n r c x y m11
+    exact q0_12 n r c x y m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf3_11 n r c x y m10
+    exact q0_11 n r c x y m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf3_10 n r c x y m9
+    exact q0_10 n r c x y m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf3_9 n r c x y m8
+    exact q0_9 n r c x y m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf3_8 n r c x y m7
+    exact q0_8 n r c x y m7
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf3_7 n r c x y m6
+    exact q0_7 n r c x y m6
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf3_6 n r c x y hi m5
+    exact q3_6 n r c x y hi m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf3_5 n r c x y hi dist m4
+    exact q3_5 n r c x y hi dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf3_4 n r c x y hg dist m3
+    exact q3_4 n r c x y hg dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf3_3 n r c x y hg dist m2
+    exact q3_3 n r c x y hg dist m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf3_2 n r c x y hg hh m1
+    exact q3_2 n r c x y hg hh m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf3_1 n r c x y hg hh dist m0
+    exact q3_1 n r c x y hg hh dist m0
   rw [if_neg m0] at dist
-  exact priorityLeaf3_0 n r c x y hj hg hne dist m0 (priorityAlive0 n 1 r c x y hd)
+  exact q3_0 n r c x y hj hg hne dist m0 (priorityAlive0 n 1 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_18 (n r c x y : ℤ)
-    (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_17 (n r c x y : ℤ)
-    (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomUp, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_16 (n r c x y : ℤ)
-    (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateLeft, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_15 (n r c x y : ℤ)
-    (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateReturn, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_14 (n r c x y : ℤ)
-    (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateRight, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_13 (n r c x y : ℤ)
-    (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateUp, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_12 (n r c x y : ℤ)
-    (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, oddFinish, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_11 (n r c x y : ℤ)
-    (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, oddReturn, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_10 (n r c x y : ℤ)
-    (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, horizontalEnd, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_9 (n r c x y : ℤ)
-    (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, horizontal, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_8 (n r c x y : ℤ)
-    (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomVertical, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_7 (n r c x y : ℤ)
-    (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, vertical, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_6 (n r c x y : ℤ)
+theorem q4_6 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (dist : touch (some (r, c)) (some (x, (y - 1))))
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
@@ -4560,7 +4280,7 @@ theorem priorityLeaf4_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_5 (n r c x y : ℤ)
+theorem q4_5 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (dist : touch (some (r, c)) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
@@ -4569,7 +4289,7 @@ theorem priorityLeaf4_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_4 (n r c x y : ℤ)
+theorem q4_4 (n r c x y : ℤ)
     (hg : bottomLeft n r c = true)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 1 r c = true))
@@ -4578,7 +4298,7 @@ theorem priorityLeaf4_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_3 (n r c x y : ℤ)
+theorem q4_3 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (dist : touch (some (r, c)) (some ((x + 1), (y - 1))))
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 1 r c = true))
@@ -4587,7 +4307,7 @@ theorem priorityLeaf4_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_2 (n r c x y : ℤ)
+theorem q4_2 (n r c x y : ℤ)
     (hg : bottomLeft n r c = true)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 1 r c = true))
@@ -4596,7 +4316,7 @@ theorem priorityLeaf4_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_1 (n r c x y : ℤ)
+theorem q4_1 (n r c x y : ℤ)
     (hg : bottomLeft n r c = true)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (m0 : (downRight n x y = true ∧ before 1 x y 1 r c = true))
@@ -4605,7 +4325,7 @@ theorem priorityLeaf4_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf4_0 (n r c x y : ℤ)
+theorem q4_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : bottomLeft n r c = true)
     (hne : (x,y) ≠ (r,c))
@@ -4628,203 +4348,120 @@ theorem bottomLeftPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf4_20 n r c x y m19
+    exact q0_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf4_19 n r c x y m18
+    exact q0_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf4_18 n r c x y m17
+    exact q0_18 n r c x y m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf4_17 n r c x y m16
+    exact q0_17 n r c x y m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf4_16 n r c x y m15
+    exact q0_16 n r c x y m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf4_15 n r c x y m14
+    exact q0_15 n r c x y m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf4_14 n r c x y m13
+    exact q0_14 n r c x y m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf4_13 n r c x y m12
+    exact q0_13 n r c x y m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf4_12 n r c x y m11
+    exact q0_12 n r c x y m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf4_11 n r c x y m10
+    exact q0_11 n r c x y m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf4_10 n r c x y m9
+    exact q0_10 n r c x y m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf4_9 n r c x y m8
+    exact q0_9 n r c x y m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf4_8 n r c x y m7
+    exact q0_8 n r c x y m7
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf4_7 n r c x y m6
+    exact q0_7 n r c x y m6
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf4_6 n r c x y hh dist m5
+    exact q4_6 n r c x y hh dist m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf4_5 n r c x y hh dist m4
+    exact q4_5 n r c x y hh dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf4_4 n r c x y hg hh m3
+    exact q4_4 n r c x y hg hh m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf4_3 n r c x y hh dist m2
+    exact q4_3 n r c x y hh dist m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf4_2 n r c x y hg hh m1
+    exact q4_2 n r c x y hg hh m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf4_1 n r c x y hg hh m0
+    exact q4_1 n r c x y hg hh m0
   rw [if_neg m0] at dist
-  exact priorityLeaf4_0 n r c x y hj hg hne hh dist (priorityAlive0 n 1 r c x y hd)
+  exact q4_0 n r c x y hj hg hne hh dist (priorityAlive0 n 1 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 1 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_18 (n r c x y : ℤ)
-    (m17 : (bottomAdvance n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomAdvance, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_17 (n r c x y : ℤ)
-    (m16 : (bottomUp n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomUp, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_16 (n r c x y : ℤ)
-    (m15 : (penultimateLeft n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateLeft, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_15 (n r c x y : ℤ)
-    (m14 : (penultimateReturn n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateReturn, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_14 (n r c x y : ℤ)
-    (m13 : (penultimateRight n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateRight, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_13 (n r c x y : ℤ)
-    (m12 : (penultimateUp n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, penultimateUp, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_12 (n r c x y : ℤ)
-    (m11 : (oddFinish n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, oddFinish, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_11 (n r c x y : ℤ)
-    (m10 : (oddReturn n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, oddReturn, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_10 (n r c x y : ℤ)
-    (m9 : (horizontalEnd n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, horizontalEnd, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_9 (n r c x y : ℤ)
-    (m8 : (horizontal n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, horizontal, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_8 (n r c x y : ℤ)
-    (m7 : (bottomVertical n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, bottomVertical, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_7 (n r c x y : ℤ)
-    (m6 : (vertical n x y = true ∧ before 2 x y 1 r c = true))
-    : False := by
-  simp only [before, vertical, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_6 (n r c x y : ℤ)
-    (hi : onI n r c)
-    (m5 : (bottomCorner n x y = true ∧ before 1 x y 1 r c = true))
-    : False := by
-  simp only [onI, before, bottomCorner, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_5 (n r c x y : ℤ)
-    (hi : onI n r c)
-    (dist : touch (some (r, c)) (some (x, (y - 1))))
-    (m4 : (bottomLeft n x y = true ∧ before 1 x y 1 r c = true))
-    : False := by
-  simp only [onI, touch, before, bottomLeft, abs_le, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_4 (n r c x y : ℤ)
+theorem q5_4 (n r c x y : ℤ)
     (hg : bottomCorner n r c = true)
     (dist : touch (some (r, c)) (some (x, (y + 1))))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 1 r c = true))
@@ -4833,7 +4470,7 @@ theorem priorityLeaf5_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_3 (n r c x y : ℤ)
+theorem q5_3 (n r c x y : ℤ)
     (hg : bottomCorner n r c = true)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 1 r c = true))
     : False := by
@@ -4841,7 +4478,7 @@ theorem priorityLeaf5_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_2 (n r c x y : ℤ)
+theorem q5_2 (n r c x y : ℤ)
     (hg : bottomCorner n r c = true)
     (hh : ¬ lexI (x,y) ((r - 1), (c - 2)))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 1 r c = true))
@@ -4850,7 +4487,7 @@ theorem priorityLeaf5_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_1 (n r c x y : ℤ)
+theorem q5_1 (n r c x y : ℤ)
     (hg : bottomCorner n r c = true)
     (hh : ¬ lexI (x,y) ((r - 1), (c - 2)))
     (m0 : (downRight n x y = true ∧ before 1 x y 1 r c = true))
@@ -4859,7 +4496,7 @@ theorem priorityLeaf5_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf5_0 (n r c x y : ℤ)
+theorem q5_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : bottomCorner n r c = true)
     (hne : (x,y) ≠ (r,c))
@@ -4881,102 +4518,102 @@ theorem bottomCornerPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf5_20 n r c x y m19
+    exact q0_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 1 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf5_19 n r c x y m18
+    exact q0_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf5_18 n r c x y m17
+    exact q0_18 n r c x y m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf5_17 n r c x y m16
+    exact q0_17 n r c x y m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf5_16 n r c x y m15
+    exact q0_16 n r c x y m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf5_15 n r c x y m14
+    exact q0_15 n r c x y m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf5_14 n r c x y m13
+    exact q0_14 n r c x y m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf5_13 n r c x y m12
+    exact q0_13 n r c x y m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf5_12 n r c x y m11
+    exact q0_12 n r c x y m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf5_11 n r c x y m10
+    exact q0_11 n r c x y m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf5_10 n r c x y m9
+    exact q0_10 n r c x y m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf5_9 n r c x y m8
+    exact q0_9 n r c x y m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf5_8 n r c x y m7
+    exact q0_8 n r c x y m7
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 1 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf5_7 n r c x y m6
+    exact q0_7 n r c x y m6
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf5_6 n r c x y hi m5
+    exact q3_6 n r c x y hi m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf5_5 n r c x y hi dist m4
+    exact q3_5 n r c x y hi dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf5_4 n r c x y hg dist m3
+    exact q5_4 n r c x y hg dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf5_3 n r c x y hg m2
+    exact q5_3 n r c x y hg m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf5_2 n r c x y hg hh m1
+    exact q5_2 n r c x y hg hh m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 1 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf5_1 n r c x y hg hh m0
+    exact q5_1 n r c x y hg hh m0
   rw [if_neg m0] at dist
-  exact priorityLeaf5_0 n r c x y hj hg hne dist (priorityAlive0 n 1 r c x y hd)
+  exact q5_0 n r c x y hj hg hne dist (priorityAlive0 n 1 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_20 (n r c x y : ℤ)
+theorem q6_20 (n r c x y : ℤ)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishTwo, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_19 (n r c x y : ℤ)
+theorem q6_19 (n r c x y : ℤ)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
     : False := by
   simp only [before, evenFinishFour, decide_eq_true_eq] at *
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_18 (n r c x y : ℤ)
+theorem q6_18 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), c))
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -4984,7 +4621,7 @@ theorem priorityLeaf6_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_17 (n r c x y : ℤ)
+theorem q6_17 (n r c x y : ℤ)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x - 1), (y - 1))))
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -4992,7 +4629,7 @@ theorem priorityLeaf6_17 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_16 (n r c x y : ℤ)
+theorem q6_16 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), c))
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5000,7 +4637,7 @@ theorem priorityLeaf6_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_15 (n r c x y : ℤ)
+theorem q6_15 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), c))
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5008,7 +4645,7 @@ theorem priorityLeaf6_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_14 (n r c x y : ℤ)
+theorem q6_14 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), c))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
@@ -5016,7 +4653,7 @@ theorem priorityLeaf6_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_13 (n r c x y : ℤ)
+theorem q6_13 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), c))
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5024,7 +4661,7 @@ theorem priorityLeaf6_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_12 (n r c x y : ℤ)
+theorem q6_12 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), c))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y - 1))))
     : False := by
@@ -5032,7 +4669,7 @@ theorem priorityLeaf6_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_11 (n r c x y : ℤ)
+theorem q6_11 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), c))
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5040,23 +4677,11 @@ theorem priorityLeaf6_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_10 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 1), c))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_9 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 1), c))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_8 (n r c x y : ℤ)
+theorem q6_8 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 1), c))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
@@ -5064,15 +4689,9 @@ theorem priorityLeaf6_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_7 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 1), c))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_6 (n r c x y : ℤ)
+theorem q6_6 (n r c x y : ℤ)
     (hg : vertical n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y - 1))))
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
@@ -5081,7 +4700,7 @@ theorem priorityLeaf6_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_5 (n r c x y : ℤ)
+theorem q6_5 (n r c x y : ℤ)
     (hg : vertical n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
@@ -5090,7 +4709,7 @@ theorem priorityLeaf6_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_4 (n r c x y : ℤ)
+theorem q6_4 (n r c x y : ℤ)
     (hg : vertical n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 1))))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -5099,7 +4718,7 @@ theorem priorityLeaf6_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_3 (n r c x y : ℤ)
+theorem q6_3 (n r c x y : ℤ)
     (hg : vertical n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y - 1))))
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -5108,7 +4727,7 @@ theorem priorityLeaf6_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_2 (n r c x y : ℤ)
+theorem q6_2 (n r c x y : ℤ)
     (hg : vertical n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -5117,7 +4736,7 @@ theorem priorityLeaf6_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_1 (n r c x y : ℤ)
+theorem q6_1 (n r c x y : ℤ)
     (hg : vertical n r c = true)
     (hh : ¬ lexI (x,y) ((r + 1), c))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 1))))
@@ -5127,7 +4746,7 @@ theorem priorityLeaf6_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf6_0 (n r c x y : ℤ)
+theorem q6_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : vertical n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, y)))
@@ -5155,102 +4774,92 @@ theorem verticalPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj :
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf6_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf6_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf6_18 n r c x y hh m17
+    exact q6_18 n r c x y hh m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf6_17 n r c x y dist m16
+    exact q6_17 n r c x y dist m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf6_16 n r c x y hh m15
+    exact q6_16 n r c x y hh m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf6_15 n r c x y hh m14
+    exact q6_15 n r c x y hh m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf6_14 n r c x y hh dist
+    exact q6_14 n r c x y hh dist
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf6_13 n r c x y hh m12
+    exact q6_13 n r c x y hh m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf6_12 n r c x y hh dist
+    exact q6_12 n r c x y hh dist
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf6_11 n r c x y hh m10
+    exact q6_11 n r c x y hh m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf6_10 n r c x y hh dist
+    exact q6_14 n r c x y hh dist
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf6_9 n r c x y hh dist
+    exact q6_14 n r c x y hh dist
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf6_8 n r c x y hh dist
+    exact q6_8 n r c x y hh dist
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf6_7 n r c x y hh dist
+    exact q6_8 n r c x y hh dist
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf6_6 n r c x y hg dist m5
+    exact q6_6 n r c x y hg dist m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf6_5 n r c x y hg dist m4
+    exact q6_5 n r c x y hg dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf6_4 n r c x y hg dist m3
+    exact q6_4 n r c x y hg dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf6_3 n r c x y hg dist m2
+    exact q6_3 n r c x y hg dist m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf6_2 n r c x y hg dist m1
+    exact q6_2 n r c x y hg dist m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf6_1 n r c x y hg hh dist m0
+    exact q6_1 n r c x y hg hh dist m0
   rw [if_neg m0] at dist
-  exact priorityLeaf6_0 n r c x y hj hg dist m0 m4 (priorityAlive0 n 2 r c x y hd) (priorityAlive4 n 2 r c x y hd) hh
+  exact q6_0 n r c x y hj hg dist m0 m4 (priorityAlive0 n 2 r c x y hd) (priorityAlive4 n 2 r c x y hd) hh
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_18 (n r c x y : ℤ)
+theorem q7_18 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 2))))
     : False := by
@@ -5258,7 +4867,7 @@ theorem priorityLeaf7_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_17 (n r c x y : ℤ)
+theorem q7_17 (n r c x y : ℤ)
     (hg : bottomVertical n r c = true)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5266,7 +4875,7 @@ theorem priorityLeaf7_17 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_16 (n r c x y : ℤ)
+theorem q7_16 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
     : False := by
@@ -5274,15 +4883,9 @@ theorem priorityLeaf7_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_15 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_14 (n r c x y : ℤ)
+theorem q7_14 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
@@ -5290,7 +4893,7 @@ theorem priorityLeaf7_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_13 (n r c x y : ℤ)
+theorem q7_13 (n r c x y : ℤ)
     (hg : bottomVertical n r c = true)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5298,7 +4901,7 @@ theorem priorityLeaf7_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_12 (n r c x y : ℤ)
+theorem q7_12 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y - 1))))
     : False := by
@@ -5306,7 +4909,7 @@ theorem priorityLeaf7_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_11 (n r c x y : ℤ)
+theorem q7_11 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y - 1))))
     : False := by
@@ -5314,23 +4917,11 @@ theorem priorityLeaf7_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_10 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_9 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_8 (n r c x y : ℤ)
+theorem q7_8 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
@@ -5338,15 +4929,9 @@ theorem priorityLeaf7_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_7 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_6 (n r c x y : ℤ)
+theorem q7_6 (n r c x y : ℤ)
     (hg : bottomVertical n r c = true)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y - 1))))
@@ -5356,7 +4941,7 @@ theorem priorityLeaf7_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_5 (n r c x y : ℤ)
+theorem q7_5 (n r c x y : ℤ)
     (hg : bottomVertical n r c = true)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y - 1))))
@@ -5366,7 +4951,7 @@ theorem priorityLeaf7_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_4 (n r c x y : ℤ)
+theorem q7_4 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 1))))
     : False := by
@@ -5374,7 +4959,7 @@ theorem priorityLeaf7_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_3 (n r c x y : ℤ)
+theorem q7_3 (n r c x y : ℤ)
     (hg : bottomVertical n r c = true)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
@@ -5382,15 +4967,9 @@ theorem priorityLeaf7_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_2 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_1 (n r c x y : ℤ)
+theorem q7_1 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 1))))
     : False := by
@@ -5398,7 +4977,7 @@ theorem priorityLeaf7_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf7_0 (n r c x y : ℤ)
+theorem q7_0 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some (x, y)))
     : False := by
@@ -5417,102 +4996,92 @@ theorem bottomVerticalPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c)
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf7_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf7_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf7_18 n r c x y hh dist
+    exact q7_18 n r c x y hh dist
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf7_17 n r c x y hg m16
+    exact q7_17 n r c x y hg m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf7_16 n r c x y hh dist
+    exact q7_16 n r c x y hh dist
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf7_15 n r c x y hh dist
+    exact q7_16 n r c x y hh dist
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf7_14 n r c x y hh dist
+    exact q7_14 n r c x y hh dist
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf7_13 n r c x y hg m12
+    exact q7_13 n r c x y hg m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf7_12 n r c x y hh dist
+    exact q7_12 n r c x y hh dist
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf7_11 n r c x y hh dist
+    exact q7_11 n r c x y hh dist
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf7_10 n r c x y hh dist
+    exact q7_14 n r c x y hh dist
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf7_9 n r c x y hh dist
+    exact q7_14 n r c x y hh dist
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf7_8 n r c x y hh dist
+    exact q7_8 n r c x y hh dist
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf7_7 n r c x y hh dist
+    exact q7_8 n r c x y hh dist
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf7_6 n r c x y hg hh dist m5
+    exact q7_6 n r c x y hg hh dist m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf7_5 n r c x y hg hh dist m4
+    exact q7_5 n r c x y hg hh dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf7_4 n r c x y hh dist
+    exact q7_4 n r c x y hh dist
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf7_3 n r c x y hg m2
+    exact q7_3 n r c x y hg m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf7_2 n r c x y hh dist
+    exact q7_16 n r c x y hh dist
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf7_1 n r c x y hh dist
+    exact q7_1 n r c x y hh dist
   rw [if_neg m0] at dist
-  exact priorityLeaf7_0 n r c x y hh dist
+  exact q7_0 n r c x y hh dist
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_18 (n r c x y : ℤ)
+theorem q8_18 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5520,15 +5089,9 @@ theorem priorityLeaf8_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_17 (n r c x y : ℤ)
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x - 1), (y - 1))))
-    (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_16 (n r c x y : ℤ)
+theorem q8_16 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5536,7 +5099,7 @@ theorem priorityLeaf8_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_15 (n r c x y : ℤ)
+theorem q8_15 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5544,7 +5107,7 @@ theorem priorityLeaf8_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_14 (n r c x y : ℤ)
+theorem q8_14 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5552,7 +5115,7 @@ theorem priorityLeaf8_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_13 (n r c x y : ℤ)
+theorem q8_13 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5560,7 +5123,7 @@ theorem priorityLeaf8_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_12 (n r c x y : ℤ)
+theorem q8_12 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5568,7 +5131,7 @@ theorem priorityLeaf8_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_11 (n r c x y : ℤ)
+theorem q8_11 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5576,7 +5139,7 @@ theorem priorityLeaf8_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_10 (n r c x y : ℤ)
+theorem q8_10 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5584,7 +5147,7 @@ theorem priorityLeaf8_10 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_9 (n r c x y : ℤ)
+theorem q8_9 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5592,7 +5155,7 @@ theorem priorityLeaf8_9 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_8 (n r c x y : ℤ)
+theorem q8_8 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
@@ -5600,15 +5163,9 @@ theorem priorityLeaf8_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_7 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 1)))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_6 (n r c x y : ℤ)
+theorem q8_6 (n r c x y : ℤ)
     (hg : horizontal n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y - 1))))
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
@@ -5617,7 +5174,7 @@ theorem priorityLeaf8_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_5 (n r c x y : ℤ)
+theorem q8_5 (n r c x y : ℤ)
     (hg : horizontal n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
@@ -5626,7 +5183,7 @@ theorem priorityLeaf8_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_4 (n r c x y : ℤ)
+theorem q8_4 (n r c x y : ℤ)
     (hg : horizontal n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 1))))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -5635,7 +5192,7 @@ theorem priorityLeaf8_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_3 (n r c x y : ℤ)
+theorem q8_3 (n r c x y : ℤ)
     (hg : horizontal n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y - 1))))
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -5644,7 +5201,7 @@ theorem priorityLeaf8_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_2 (n r c x y : ℤ)
+theorem q8_2 (n r c x y : ℤ)
     (hg : horizontal n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -5653,7 +5210,7 @@ theorem priorityLeaf8_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_1 (n r c x y : ℤ)
+theorem q8_1 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : horizontal n r c = true)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
@@ -5665,7 +5222,7 @@ theorem priorityLeaf8_1 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf8_0 (n r c x y : ℤ)
+theorem q8_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : horizontal n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, y)))
@@ -5687,102 +5244,92 @@ theorem horizontalPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf8_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf8_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf8_18 n r c x y hh m17
+    exact q8_18 n r c x y hh m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf8_17 n r c x y dist m16
+    exact q6_17 n r c x y dist m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf8_16 n r c x y hh m15
+    exact q8_16 n r c x y hh m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf8_15 n r c x y hh m14
+    exact q8_15 n r c x y hh m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf8_14 n r c x y hh m13
+    exact q8_14 n r c x y hh m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf8_13 n r c x y hh m12
+    exact q8_13 n r c x y hh m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf8_12 n r c x y hh m11
+    exact q8_12 n r c x y hh m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf8_11 n r c x y hh m10
+    exact q8_11 n r c x y hh m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf8_10 n r c x y hh m9
+    exact q8_10 n r c x y hh m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf8_9 n r c x y hh m8
+    exact q8_9 n r c x y hh m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf8_8 n r c x y hh dist
+    exact q8_8 n r c x y hh dist
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf8_7 n r c x y hh dist
+    exact q8_8 n r c x y hh dist
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf8_6 n r c x y hg dist m5
+    exact q8_6 n r c x y hg dist m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf8_5 n r c x y hg dist m4
+    exact q8_5 n r c x y hg dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf8_4 n r c x y hg dist m3
+    exact q8_4 n r c x y hg dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf8_3 n r c x y hg dist m2
+    exact q8_3 n r c x y hg dist m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf8_2 n r c x y hg dist m1
+    exact q8_2 n r c x y hg dist m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf8_1 n r c x y hj hg hh dist (priorityAlive0 n 2 r c x y hd) (priorityAlive6 n 2 r c x y hd)
+    exact q8_1 n r c x y hj hg hh dist (priorityAlive0 n 2 r c x y hd) (priorityAlive6 n 2 r c x y hd)
   rw [if_neg m0] at dist
-  exact priorityLeaf8_0 n r c x y hj hg dist m0 (priorityAlive0 n 2 r c x y hd)
+  exact q8_0 n r c x y hj hg dist m0 (priorityAlive0 n 2 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_18 (n r c x y : ℤ)
+theorem q9_18 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5790,15 +5337,9 @@ theorem priorityLeaf9_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_17 (n r c x y : ℤ)
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x - 1), (y - 1))))
-    (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_16 (n r c x y : ℤ)
+theorem q9_16 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5806,7 +5347,7 @@ theorem priorityLeaf9_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_15 (n r c x y : ℤ)
+theorem q9_15 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5814,7 +5355,7 @@ theorem priorityLeaf9_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_14 (n r c x y : ℤ)
+theorem q9_14 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5822,7 +5363,7 @@ theorem priorityLeaf9_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_13 (n r c x y : ℤ)
+theorem q9_13 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5830,7 +5371,7 @@ theorem priorityLeaf9_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_12 (n r c x y : ℤ)
+theorem q9_12 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5838,7 +5379,7 @@ theorem priorityLeaf9_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_11 (n r c x y : ℤ)
+theorem q9_11 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5846,7 +5387,7 @@ theorem priorityLeaf9_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_10 (n r c x y : ℤ)
+theorem q9_10 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5854,7 +5395,7 @@ theorem priorityLeaf9_10 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_9 (n r c x y : ℤ)
+theorem q9_9 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -5862,7 +5403,7 @@ theorem priorityLeaf9_9 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_8 (n r c x y : ℤ)
+theorem q9_8 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
@@ -5870,15 +5411,9 @@ theorem priorityLeaf9_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_7 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 2)))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_6 (n r c x y : ℤ)
+theorem q9_6 (n r c x y : ℤ)
     (hg : horizontalEnd n r c = true)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
@@ -5886,7 +5421,7 @@ theorem priorityLeaf9_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_5 (n r c x y : ℤ)
+theorem q9_5 (n r c x y : ℤ)
     (hg : horizontalEnd n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
@@ -5895,7 +5430,7 @@ theorem priorityLeaf9_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_4 (n r c x y : ℤ)
+theorem q9_4 (n r c x y : ℤ)
     (hg : horizontalEnd n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 1))))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -5904,7 +5439,7 @@ theorem priorityLeaf9_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_3 (n r c x y : ℤ)
+theorem q9_3 (n r c x y : ℤ)
     (hg : horizontalEnd n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y - 1))))
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -5913,7 +5448,7 @@ theorem priorityLeaf9_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_2 (n r c x y : ℤ)
+theorem q9_2 (n r c x y : ℤ)
     (hg : horizontalEnd n r c = true)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
@@ -5923,7 +5458,7 @@ theorem priorityLeaf9_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_1 (n r c x y : ℤ)
+theorem q9_1 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : horizontalEnd n r c = true)
     (hh : ¬ lexI (x,y) (r, (c + 2)))
@@ -5935,7 +5470,7 @@ theorem priorityLeaf9_1 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf9_0 (n r c x y : ℤ)
+theorem q9_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : horizontalEnd n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, y)))
@@ -5959,102 +5494,92 @@ theorem horizontalEndPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) 
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf9_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf9_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf9_18 n r c x y hh m17
+    exact q9_18 n r c x y hh m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf9_17 n r c x y dist m16
+    exact q6_17 n r c x y dist m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf9_16 n r c x y hh m15
+    exact q9_16 n r c x y hh m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf9_15 n r c x y hh m14
+    exact q9_15 n r c x y hh m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf9_14 n r c x y hh m13
+    exact q9_14 n r c x y hh m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf9_13 n r c x y hh m12
+    exact q9_13 n r c x y hh m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf9_12 n r c x y hh m11
+    exact q9_12 n r c x y hh m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf9_11 n r c x y hh m10
+    exact q9_11 n r c x y hh m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf9_10 n r c x y hh m9
+    exact q9_10 n r c x y hh m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf9_9 n r c x y hh m8
+    exact q9_9 n r c x y hh m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf9_8 n r c x y hh dist
+    exact q9_8 n r c x y hh dist
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf9_7 n r c x y hh dist
+    exact q9_8 n r c x y hh dist
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf9_6 n r c x y hg m5
+    exact q9_6 n r c x y hg m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf9_5 n r c x y hg dist m4
+    exact q9_5 n r c x y hg dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf9_4 n r c x y hg dist m3
+    exact q9_4 n r c x y hg dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf9_3 n r c x y hg dist m2
+    exact q9_3 n r c x y hg dist m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf9_2 n r c x y hg hh dist m1
+    exact q9_2 n r c x y hg hh dist m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf9_1 n r c x y hj hg hh dist (priorityAlive0 n 2 r c x y hd) (priorityAlive6 n 2 r c x y hd)
+    exact q9_1 n r c x y hj hg hh dist (priorityAlive0 n 2 r c x y hd) (priorityAlive6 n 2 r c x y hd)
   rw [if_neg m0] at dist
-  exact priorityLeaf9_0 n r c x y hj hg dist m0 m1 m2 (priorityAlive0 n 2 r c x y hd)
+  exact q9_0 n r c x y hj hg dist m0 m1 m2 (priorityAlive0 n 2 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_18 (n r c x y : ℤ)
+theorem q10_18 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6062,7 +5587,7 @@ theorem priorityLeaf10_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_17 (n r c x y : ℤ)
+theorem q10_17 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6070,7 +5595,7 @@ theorem priorityLeaf10_17 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_16 (n r c x y : ℤ)
+theorem q10_16 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6078,7 +5603,7 @@ theorem priorityLeaf10_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_15 (n r c x y : ℤ)
+theorem q10_15 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6086,7 +5611,7 @@ theorem priorityLeaf10_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_14 (n r c x y : ℤ)
+theorem q10_14 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6094,7 +5619,7 @@ theorem priorityLeaf10_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_13 (n r c x y : ℤ)
+theorem q10_13 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6102,7 +5627,7 @@ theorem priorityLeaf10_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_12 (n r c x y : ℤ)
+theorem q10_12 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 3)))
     (dist : touch (some ((r + 1), c)) (some ((x + 2), (y - 1))))
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
@@ -6111,7 +5636,7 @@ theorem priorityLeaf10_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_11 (n r c x y : ℤ)
+theorem q10_11 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 3)))
     (dist : touch (some ((r + 1), c)) (some ((x + 1), (y - 1))))
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
@@ -6120,7 +5645,7 @@ theorem priorityLeaf10_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_10 (n r c x y : ℤ)
+theorem q10_10 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6128,7 +5653,7 @@ theorem priorityLeaf10_10 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_9 (n r c x y : ℤ)
+theorem q10_9 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (hh : ¬ lexI (x,y) (r, (c - 3)))
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
@@ -6137,7 +5662,7 @@ theorem priorityLeaf10_9 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_8 (n r c x y : ℤ)
+theorem q10_8 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6145,7 +5670,7 @@ theorem priorityLeaf10_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_7 (n r c x y : ℤ)
+theorem q10_7 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (dist : touch (some ((r + 1), c)) (some ((x + 2), (y + 1))))
     (m6 : (vertical n x y = true ∧ before 2 x y 2 r c = true))
@@ -6154,7 +5679,7 @@ theorem priorityLeaf10_7 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_6 (n r c x y : ℤ)
+theorem q10_6 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (dist : touch (some ((r + 1), c)) (some (x, (y - 1))))
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
@@ -6163,7 +5688,7 @@ theorem priorityLeaf10_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_5 (n r c x y : ℤ)
+theorem q10_5 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (dist : touch (some ((r + 1), c)) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
@@ -6172,7 +5697,7 @@ theorem priorityLeaf10_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_4 (n r c x y : ℤ)
+theorem q10_4 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (dist : touch (some ((r + 1), c)) (some (x, (y + 1))))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -6181,7 +5706,7 @@ theorem priorityLeaf10_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_3 (n r c x y : ℤ)
+theorem q10_3 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
@@ -6189,7 +5714,7 @@ theorem priorityLeaf10_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_2 (n r c x y : ℤ)
+theorem q10_2 (n r c x y : ℤ)
     (hg : oddReturn n r c = true)
     (hne : (x,y) ≠ (r,c))
     (dist : touch (some ((r + 1), c)) (some ((x + 1), y)))
@@ -6199,7 +5724,7 @@ theorem priorityLeaf10_2 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_1 (n r c x y : ℤ)
+theorem q10_1 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : oddReturn n r c = true)
     (dist : touch (some ((r + 1), c)) (some ((x + 1), (y + 1))))
@@ -6211,7 +5736,7 @@ theorem priorityLeaf10_1 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf10_0 (n r c x y : ℤ)
+theorem q10_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : oddReturn n r c = true)
     (dist : touch (some ((r + 1), c)) (some (x, y)))
@@ -6234,102 +5759,92 @@ theorem oddReturnPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj 
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf10_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf10_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf10_18 n r c x y hg m17
+    exact q10_18 n r c x y hg m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf10_17 n r c x y hg m16
+    exact q10_17 n r c x y hg m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf10_16 n r c x y hg m15
+    exact q10_16 n r c x y hg m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf10_15 n r c x y hg m14
+    exact q10_15 n r c x y hg m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf10_14 n r c x y hg m13
+    exact q10_14 n r c x y hg m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf10_13 n r c x y hg m12
+    exact q10_13 n r c x y hg m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf10_12 n r c x y hh dist m11
+    exact q10_12 n r c x y hh dist m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf10_11 n r c x y hh dist m10
+    exact q10_11 n r c x y hh dist m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf10_10 n r c x y hg m9
+    exact q10_10 n r c x y hg m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf10_9 n r c x y hg hh m8
+    exact q10_9 n r c x y hg hh m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf10_8 n r c x y hg m7
+    exact q10_8 n r c x y hg m7
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf10_7 n r c x y hg dist m6
+    exact q10_7 n r c x y hg dist m6
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf10_6 n r c x y hg dist m5
+    exact q10_6 n r c x y hg dist m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf10_5 n r c x y hg dist m4
+    exact q10_5 n r c x y hg dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf10_4 n r c x y hg dist m3
+    exact q10_4 n r c x y hg dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf10_3 n r c x y hg m2
+    exact q10_3 n r c x y hg m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf10_2 n r c x y hg hne dist m1
+    exact q10_2 n r c x y hg hne dist m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf10_1 n r c x y hj hg dist m0 (priorityAlive1 n 2 r c x y hd) (priorityAlive8 n 2 r c x y hd)
+    exact q10_1 n r c x y hj hg dist m0 (priorityAlive1 n 2 r c x y hd) (priorityAlive8 n 2 r c x y hd)
   rw [if_neg m0] at dist
-  exact priorityLeaf10_0 n r c x y hj hg dist m1 (priorityAlive0 n 2 r c x y hd) (priorityAlive1 n 2 r c x y hd)
+  exact q10_0 n r c x y hj hg dist m1 (priorityAlive0 n 2 r c x y hd) (priorityAlive1 n 2 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_18 (n r c x y : ℤ)
+theorem q11_18 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6337,7 +5852,7 @@ theorem priorityLeaf11_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_17 (n r c x y : ℤ)
+theorem q11_17 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6345,7 +5860,7 @@ theorem priorityLeaf11_17 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_16 (n r c x y : ℤ)
+theorem q11_16 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6353,7 +5868,7 @@ theorem priorityLeaf11_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_15 (n r c x y : ℤ)
+theorem q11_15 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6361,7 +5876,7 @@ theorem priorityLeaf11_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_14 (n r c x y : ℤ)
+theorem q11_14 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6369,7 +5884,7 @@ theorem priorityLeaf11_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_13 (n r c x y : ℤ)
+theorem q11_13 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6377,7 +5892,7 @@ theorem priorityLeaf11_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_12 (n r c x y : ℤ)
+theorem q11_12 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (dist : touch (some ((r + 1), c)) (some ((x + 2), (y - 1))))
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
@@ -6386,7 +5901,7 @@ theorem priorityLeaf11_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_11 (n r c x y : ℤ)
+theorem q11_11 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (dist : touch (some ((r + 1), c)) (some ((x + 1), (y - 1))))
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
@@ -6395,7 +5910,7 @@ theorem priorityLeaf11_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_10 (n r c x y : ℤ)
+theorem q11_10 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6403,7 +5918,7 @@ theorem priorityLeaf11_10 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_9 (n r c x y : ℤ)
+theorem q11_9 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (dist : touch (some ((r + 1), c)) (some ((x + 1), (y + 2))))
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
@@ -6412,7 +5927,7 @@ theorem priorityLeaf11_9 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_8 (n r c x y : ℤ)
+theorem q11_8 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 2 r c = true))
@@ -6421,7 +5936,7 @@ theorem priorityLeaf11_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_7 (n r c x y : ℤ)
+theorem q11_7 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (dist : touch (some ((r + 1), c)) (some ((x + 2), (y + 1))))
     (m6 : (vertical n x y = true ∧ before 2 x y 2 r c = true))
@@ -6430,7 +5945,7 @@ theorem priorityLeaf11_7 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_6 (n r c x y : ℤ)
+theorem q11_6 (n r c x y : ℤ)
     (hn : 5 ≤ n)
     (hg : oddFinish n r c = true)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
@@ -6440,7 +5955,7 @@ theorem priorityLeaf11_6 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_5 (n r c x y : ℤ)
+theorem q11_5 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : oddFinish n r c = true)
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
@@ -6450,7 +5965,7 @@ theorem priorityLeaf11_5 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_4 (n r c x y : ℤ)
+theorem q11_4 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : oddFinish n r c = true)
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -6460,7 +5975,7 @@ theorem priorityLeaf11_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_3 (n r c x y : ℤ)
+theorem q11_3 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
@@ -6468,7 +5983,7 @@ theorem priorityLeaf11_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_2 (n r c x y : ℤ)
+theorem q11_2 (n r c x y : ℤ)
     (hg : oddFinish n r c = true)
     (hne : (x,y) ≠ (r,c))
     (hh : ¬ lexI (x,y) (r, (c - 2)))
@@ -6478,7 +5993,7 @@ theorem priorityLeaf11_2 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_1 (n r c x y : ℤ)
+theorem q11_1 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : oddFinish n r c = true)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
@@ -6492,7 +6007,7 @@ theorem priorityLeaf11_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf11_0 (n r c x y : ℤ)
+theorem q11_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : oddFinish n r c = true)
     (hne : (x,y) ≠ (r,c))
@@ -6521,102 +6036,92 @@ theorem oddFinishPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj 
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf11_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf11_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf11_18 n r c x y hg m17
+    exact q11_18 n r c x y hg m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf11_17 n r c x y hg m16
+    exact q11_17 n r c x y hg m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf11_16 n r c x y hg m15
+    exact q11_16 n r c x y hg m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf11_15 n r c x y hg m14
+    exact q11_15 n r c x y hg m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf11_14 n r c x y hg m13
+    exact q11_14 n r c x y hg m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf11_13 n r c x y hg m12
+    exact q11_13 n r c x y hg m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf11_12 n r c x y hh dist m11
+    exact q11_12 n r c x y hh dist m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf11_11 n r c x y hh dist m10
+    exact q11_11 n r c x y hh dist m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf11_10 n r c x y hg m9
+    exact q11_10 n r c x y hg m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf11_9 n r c x y hg dist m8
+    exact q11_9 n r c x y hg dist m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf11_8 n r c x y hg hh m7
+    exact q11_8 n r c x y hg hh m7
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf11_7 n r c x y hg dist m6
+    exact q11_7 n r c x y hg dist m6
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf11_6 n r c x y hn hg m5 (priorityAlive7 n 2 r c x y hd)
+    exact q11_6 n r c x y hn hg m5 (priorityAlive7 n 2 r c x y hd)
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf11_5 n r c x y hj hg m4 (priorityAlive7 n 2 r c x y hd)
+    exact q11_5 n r c x y hj hg m4 (priorityAlive7 n 2 r c x y hd)
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf11_4 n r c x y hj hg m3 (priorityAlive4 n 2 r c x y hd)
+    exact q11_4 n r c x y hj hg m3 (priorityAlive4 n 2 r c x y hd)
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf11_3 n r c x y hg m2
+    exact q11_3 n r c x y hg m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf11_2 n r c x y hg hne hh m1
+    exact q11_2 n r c x y hg hne hh m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf11_1 n r c x y hj hg hh dist m0 (priorityAlive1 n 2 r c x y hd) (priorityAlive3 n 2 r c x y hd) (priorityAlive5 n 2 r c x y hd)
+    exact q11_1 n r c x y hj hg hh dist m0 (priorityAlive1 n 2 r c x y hd) (priorityAlive3 n 2 r c x y hd) (priorityAlive5 n 2 r c x y hd)
   rw [if_neg m0] at dist
-  exact priorityLeaf11_0 n r c x y hj hg hne dist m4 m5 (priorityAlive0 n 2 r c x y hd) (priorityAlive1 n 2 r c x y hd) hh
+  exact q11_0 n r c x y hj hg hne dist m4 m5 (priorityAlive0 n 2 r c x y hd) (priorityAlive1 n 2 r c x y hd) hh
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_18 (n r c x y : ℤ)
+theorem q12_18 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6624,15 +6129,9 @@ theorem priorityLeaf12_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_17 (n r c x y : ℤ)
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x - 1), (y - 1))))
-    (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_16 (n r c x y : ℤ)
+theorem q12_16 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6640,7 +6139,7 @@ theorem priorityLeaf12_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_15 (n r c x y : ℤ)
+theorem q12_15 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6648,7 +6147,7 @@ theorem priorityLeaf12_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_14 (n r c x y : ℤ)
+theorem q12_14 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6656,7 +6155,7 @@ theorem priorityLeaf12_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_13 (n r c x y : ℤ)
+theorem q12_13 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 1))))
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
@@ -6665,7 +6164,7 @@ theorem priorityLeaf12_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_12 (n r c x y : ℤ)
+theorem q12_12 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6673,7 +6172,7 @@ theorem priorityLeaf12_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_11 (n r c x y : ℤ)
+theorem q12_11 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6681,7 +6180,7 @@ theorem priorityLeaf12_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_10 (n r c x y : ℤ)
+theorem q12_10 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
@@ -6690,7 +6189,7 @@ theorem priorityLeaf12_10 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_9 (n r c x y : ℤ)
+theorem q12_9 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
@@ -6699,7 +6198,7 @@ theorem priorityLeaf12_9 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_8 (n r c x y : ℤ)
+theorem q12_8 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6707,7 +6206,7 @@ theorem priorityLeaf12_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_7 (n r c x y : ℤ)
+theorem q12_7 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (hh : ¬ lexI (x,y) ((r - 2), c))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
@@ -6717,7 +6216,7 @@ theorem priorityLeaf12_7 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_6 (n r c x y : ℤ)
+theorem q12_6 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
@@ -6725,7 +6224,7 @@ theorem priorityLeaf12_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_5 (n r c x y : ℤ)
+theorem q12_5 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
@@ -6734,7 +6233,7 @@ theorem priorityLeaf12_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_4 (n r c x y : ℤ)
+theorem q12_4 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 1))))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -6743,7 +6242,7 @@ theorem priorityLeaf12_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_3 (n r c x y : ℤ)
+theorem q12_3 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y - 1))))
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -6752,7 +6251,7 @@ theorem priorityLeaf12_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_2 (n r c x y : ℤ)
+theorem q12_2 (n r c x y : ℤ)
     (hg : penultimateUp n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -6761,7 +6260,7 @@ theorem priorityLeaf12_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_1 (n r c x y : ℤ)
+theorem q12_1 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : penultimateUp n r c = true)
     (hne : (x,y) ≠ (r,c))
@@ -6773,7 +6272,7 @@ theorem priorityLeaf12_1 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf12_0 (n r c x y : ℤ)
+theorem q12_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : penultimateUp n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, y)))
@@ -6797,102 +6296,92 @@ theorem penultimateUpPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) 
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf12_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf12_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf12_18 n r c x y hg m17
+    exact q12_18 n r c x y hg m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf12_17 n r c x y dist m16
+    exact q6_17 n r c x y dist m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf12_16 n r c x y hg m15
+    exact q12_16 n r c x y hg m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf12_15 n r c x y hg m14
+    exact q12_15 n r c x y hg m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf12_14 n r c x y hg m13
+    exact q12_14 n r c x y hg m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf12_13 n r c x y hg dist m12
+    exact q12_13 n r c x y hg dist m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf12_12 n r c x y hg m11
+    exact q12_12 n r c x y hg m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf12_11 n r c x y hg m10
+    exact q12_11 n r c x y hg m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf12_10 n r c x y hg dist m9
+    exact q12_10 n r c x y hg dist m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf12_9 n r c x y hg dist m8
+    exact q12_9 n r c x y hg dist m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf12_8 n r c x y hg m7
+    exact q12_8 n r c x y hg m7
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf12_7 n r c x y hg hh dist m6
+    exact q12_7 n r c x y hg hh dist m6
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf12_6 n r c x y hg m5
+    exact q12_6 n r c x y hg m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf12_5 n r c x y hg dist m4
+    exact q12_5 n r c x y hg dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf12_4 n r c x y hg dist m3
+    exact q12_4 n r c x y hg dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf12_3 n r c x y hg dist m2
+    exact q12_3 n r c x y hg dist m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf12_2 n r c x y hg dist m1
+    exact q12_2 n r c x y hg dist m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf12_1 n r c x y hj hg hne dist m0 (priorityAlive6 n 2 r c x y hd)
+    exact q12_1 n r c x y hj hg hne dist m0 (priorityAlive6 n 2 r c x y hd)
   rw [if_neg m0] at dist
-  exact priorityLeaf12_0 n r c x y hj hg dist m0 m3 m4 (priorityAlive0 n 2 r c x y hd)
+  exact q12_0 n r c x y hj hg dist m0 m3 m4 (priorityAlive0 n 2 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_18 (n r c x y : ℤ)
+theorem q13_18 (n r c x y : ℤ)
     (hg : penultimateRight n r c = true)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6900,15 +6389,9 @@ theorem priorityLeaf13_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_17 (n r c x y : ℤ)
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x - 1), (y - 1))))
-    (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_16 (n r c x y : ℤ)
+theorem q13_16 (n r c x y : ℤ)
     (hg : penultimateRight n r c = true)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6916,7 +6399,7 @@ theorem priorityLeaf13_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_15 (n r c x y : ℤ)
+theorem q13_15 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 3)))
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6924,7 +6407,7 @@ theorem priorityLeaf13_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_14 (n r c x y : ℤ)
+theorem q13_14 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 3)))
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6932,7 +6415,7 @@ theorem priorityLeaf13_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_13 (n r c x y : ℤ)
+theorem q13_13 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 3)))
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6940,7 +6423,7 @@ theorem priorityLeaf13_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_12 (n r c x y : ℤ)
+theorem q13_12 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 3)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y - 1))))
     : False := by
@@ -6948,7 +6431,7 @@ theorem priorityLeaf13_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_11 (n r c x y : ℤ)
+theorem q13_11 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 3)))
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6956,7 +6439,7 @@ theorem priorityLeaf13_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_10 (n r c x y : ℤ)
+theorem q13_10 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 3)))
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6964,7 +6447,7 @@ theorem priorityLeaf13_10 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_9 (n r c x y : ℤ)
+theorem q13_9 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 3)))
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -6972,7 +6455,7 @@ theorem priorityLeaf13_9 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_8 (n r c x y : ℤ)
+theorem q13_8 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c + 3)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
@@ -6980,15 +6463,9 @@ theorem priorityLeaf13_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_7 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 3)))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_6 (n r c x y : ℤ)
+theorem q13_6 (n r c x y : ℤ)
     (hg : penultimateRight n r c = true)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
@@ -6996,7 +6473,7 @@ theorem priorityLeaf13_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_5 (n r c x y : ℤ)
+theorem q13_5 (n r c x y : ℤ)
     (hg : penultimateRight n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
@@ -7005,7 +6482,7 @@ theorem priorityLeaf13_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_4 (n r c x y : ℤ)
+theorem q13_4 (n r c x y : ℤ)
     (hg : penultimateRight n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 1))))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -7014,7 +6491,7 @@ theorem priorityLeaf13_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_3 (n r c x y : ℤ)
+theorem q13_3 (n r c x y : ℤ)
     (hg : penultimateRight n r c = true)
     (hh : ¬ lexI (x,y) (r, (c + 3)))
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -7023,7 +6500,7 @@ theorem priorityLeaf13_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_2 (n r c x y : ℤ)
+theorem q13_2 (n r c x y : ℤ)
     (hg : penultimateRight n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -7032,7 +6509,7 @@ theorem priorityLeaf13_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_1 (n r c x y : ℤ)
+theorem q13_1 (n r c x y : ℤ)
     (hg : penultimateRight n r c = true)
     (hh : ¬ lexI (x,y) (r, (c + 3)))
     (m0 : (downRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -7041,7 +6518,7 @@ theorem priorityLeaf13_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf13_0 (n r c x y : ℤ)
+theorem q13_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : penultimateRight n r c = true)
     (hh : ¬ lexI (x,y) (r, (c + 3)))
@@ -7065,102 +6542,92 @@ theorem penultimateRightPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r 
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf13_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf13_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf13_18 n r c x y hg m17
+    exact q13_18 n r c x y hg m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf13_17 n r c x y dist m16
+    exact q6_17 n r c x y dist m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf13_16 n r c x y hg m15
+    exact q13_16 n r c x y hg m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf13_15 n r c x y hh m14
+    exact q13_15 n r c x y hh m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf13_14 n r c x y hh m13
+    exact q13_14 n r c x y hh m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf13_13 n r c x y hh m12
+    exact q13_13 n r c x y hh m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf13_12 n r c x y hh dist
+    exact q13_12 n r c x y hh dist
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf13_11 n r c x y hh m10
+    exact q13_11 n r c x y hh m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf13_10 n r c x y hh m9
+    exact q13_10 n r c x y hh m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf13_9 n r c x y hh m8
+    exact q13_9 n r c x y hh m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf13_8 n r c x y hh dist
+    exact q13_8 n r c x y hh dist
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf13_7 n r c x y hh dist
+    exact q13_8 n r c x y hh dist
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf13_6 n r c x y hg m5
+    exact q13_6 n r c x y hg m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf13_5 n r c x y hg dist m4
+    exact q13_5 n r c x y hg dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf13_4 n r c x y hg dist m3
+    exact q13_4 n r c x y hg dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf13_3 n r c x y hg hh m2
+    exact q13_3 n r c x y hg hh m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf13_2 n r c x y hg dist m1
+    exact q13_2 n r c x y hg dist m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf13_1 n r c x y hg hh m0
+    exact q13_1 n r c x y hg hh m0
   rw [if_neg m0] at dist
-  exact priorityLeaf13_0 n r c x y hj hg hh m3 m4 (priorityAlive0 n 2 r c x y hd) (priorityAlive2 n 2 r c x y hd)
+  exact q13_0 n r c x y hj hg hh m3 m4 (priorityAlive0 n 2 r c x y hd) (priorityAlive2 n 2 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_18 (n r c x y : ℤ)
+theorem q14_18 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -7168,15 +6635,9 @@ theorem priorityLeaf14_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_17 (n r c x y : ℤ)
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x - 1), (y - 1))))
-    (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_16 (n r c x y : ℤ)
+theorem q14_16 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -7184,7 +6645,7 @@ theorem priorityLeaf14_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_15 (n r c x y : ℤ)
+theorem q14_15 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), y)))
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
@@ -7193,7 +6654,7 @@ theorem priorityLeaf14_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_14 (n r c x y : ℤ)
+theorem q14_14 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
@@ -7202,7 +6663,7 @@ theorem priorityLeaf14_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_13 (n r c x y : ℤ)
+theorem q14_13 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 1))))
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
@@ -7211,7 +6672,7 @@ theorem priorityLeaf14_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_12 (n r c x y : ℤ)
+theorem q14_12 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y - 1))))
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
@@ -7220,7 +6681,7 @@ theorem priorityLeaf14_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_11 (n r c x y : ℤ)
+theorem q14_11 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y - 1))))
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
@@ -7229,7 +6690,7 @@ theorem priorityLeaf14_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_10 (n r c x y : ℤ)
+theorem q14_10 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
@@ -7238,7 +6699,7 @@ theorem priorityLeaf14_10 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_9 (n r c x y : ℤ)
+theorem q14_9 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 2))))
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
@@ -7247,7 +6708,7 @@ theorem priorityLeaf14_9 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_8 (n r c x y : ℤ)
+theorem q14_8 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -7255,7 +6716,7 @@ theorem priorityLeaf14_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_7 (n r c x y : ℤ)
+theorem q14_7 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
     (m6 : (vertical n x y = true ∧ before 2 x y 2 r c = true))
@@ -7264,7 +6725,7 @@ theorem priorityLeaf14_7 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_6 (n r c x y : ℤ)
+theorem q14_6 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
@@ -7272,7 +6733,7 @@ theorem priorityLeaf14_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_5 (n r c x y : ℤ)
+theorem q14_5 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
@@ -7281,7 +6742,7 @@ theorem priorityLeaf14_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_4 (n r c x y : ℤ)
+theorem q14_4 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 1))))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -7290,7 +6751,7 @@ theorem priorityLeaf14_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_3 (n r c x y : ℤ)
+theorem q14_3 (n r c x y : ℤ)
     (hn : 5 ≤ n)
     (hg : penultimateReturn n r c = true)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -7300,7 +6761,7 @@ theorem priorityLeaf14_3 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_2 (n r c x y : ℤ)
+theorem q14_2 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (hh : ¬ lexI (x,y) (r, (c - 2)))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -7309,7 +6770,7 @@ theorem priorityLeaf14_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_1 (n r c x y : ℤ)
+theorem q14_1 (n r c x y : ℤ)
     (hg : penultimateReturn n r c = true)
     (hne : (x,y) ≠ (r,c))
     (dist : touch (some ((r + 1), (c + 1))) (some ((x + 1), (y + 1))))
@@ -7319,7 +6780,7 @@ theorem priorityLeaf14_1 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf14_0 (n r c x y : ℤ)
+theorem q14_0 (n r c x y : ℤ)
     (hn : 5 ≤ n)
     (hj : onI n x y)
     (hg : penultimateReturn n r c = true)
@@ -7348,126 +6809,98 @@ theorem penultimateReturnPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf14_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf14_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf14_18 n r c x y hg m17
+    exact q14_18 n r c x y hg m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf14_17 n r c x y dist m16
+    exact q6_17 n r c x y dist m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf14_16 n r c x y hg m15
+    exact q14_16 n r c x y hg m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf14_15 n r c x y hh dist m14
+    exact q14_15 n r c x y hh dist m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf14_14 n r c x y hg hh m13
+    exact q14_14 n r c x y hg hh m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf14_13 n r c x y hg dist m12
+    exact q14_13 n r c x y hg dist m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf14_12 n r c x y hh dist m11
+    exact q14_12 n r c x y hh dist m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf14_11 n r c x y hh dist m10
+    exact q14_11 n r c x y hh dist m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf14_10 n r c x y hg dist m9
+    exact q14_10 n r c x y hg dist m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf14_9 n r c x y hg dist m8
+    exact q14_9 n r c x y hg dist m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf14_8 n r c x y hg m7
+    exact q14_8 n r c x y hg m7
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf14_7 n r c x y hg dist m6
+    exact q14_7 n r c x y hg dist m6
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf14_6 n r c x y hg m5
+    exact q14_6 n r c x y hg m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf14_5 n r c x y hg dist m4
+    exact q14_5 n r c x y hg dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf14_4 n r c x y hg dist m3
+    exact q14_4 n r c x y hg dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf14_3 n r c x y hn hg m2 (priorityAlive13 n 2 r c x y hd)
+    exact q14_3 n r c x y hn hg m2 (priorityAlive13 n 2 r c x y hd)
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf14_2 n r c x y hg hh m1
+    exact q14_2 n r c x y hg hh m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf14_1 n r c x y hg hne dist m0
+    exact q14_1 n r c x y hg hne dist m0
   rw [if_neg m0] at dist
-  exact priorityLeaf14_0 n r c x y hn hj hg hne dist (priorityAlive0 n 2 r c x y hd) (priorityAlive2 n 2 r c x y hd) (priorityAlive13 n 2 r c x y hd) hh
+  exact q14_0 n r c x y hn hj hg hne dist (priorityAlive0 n 2 r c x y hd) (priorityAlive2 n 2 r c x y hd) (priorityAlive13 n 2 r c x y hd) hh
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_18 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 1)))
-    (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [lexI, before, bottomAdvance, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_17 (n r c x y : ℤ)
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x - 1), (y - 1))))
-    (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [touch, before, bottomUp, abs_le, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_16 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 1)))
-    (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [lexI, before, penultimateLeft, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_15 (n r c x y : ℤ)
+theorem q15_15 (n r c x y : ℤ)
     (hg : penultimateLeft n r c = true)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -7475,7 +6908,7 @@ theorem priorityLeaf15_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_14 (n r c x y : ℤ)
+theorem q15_14 (n r c x y : ℤ)
     (hg : penultimateLeft n r c = true)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -7483,63 +6916,21 @@ theorem priorityLeaf15_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_13 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 1)))
-    (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [lexI, before, penultimateUp, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_12 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 1)))
-    (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [lexI, before, oddFinish, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_11 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 1)))
-    (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [lexI, before, oddReturn, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_10 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 1)))
-    (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [lexI, before, horizontalEnd, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_9 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 1)))
-    (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
-    : False := by
-  simp only [lexI, before, horizontal, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_8 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 1)))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_7 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) (r, (c + 1)))
-    (dist : touch (some ((r + 1), (c + 1))) (some ((x + 2), (y + 1))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_6 (n r c x y : ℤ)
+theorem q15_6 (n r c x y : ℤ)
     (hg : penultimateLeft n r c = true)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
@@ -7547,7 +6938,7 @@ theorem priorityLeaf15_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_5 (n r c x y : ℤ)
+theorem q15_5 (n r c x y : ℤ)
     (hg : penultimateLeft n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
@@ -7556,7 +6947,7 @@ theorem priorityLeaf15_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_4 (n r c x y : ℤ)
+theorem q15_4 (n r c x y : ℤ)
     (hg : penultimateLeft n r c = true)
     (dist : touch (some ((r + 1), (c + 1))) (some (x, (y + 1))))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -7565,7 +6956,7 @@ theorem priorityLeaf15_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_3 (n r c x y : ℤ)
+theorem q15_3 (n r c x y : ℤ)
     (hg : penultimateLeft n r c = true)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -7574,7 +6965,7 @@ theorem priorityLeaf15_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_2 (n r c x y : ℤ)
+theorem q15_2 (n r c x y : ℤ)
     (hg : penultimateLeft n r c = true)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -7583,7 +6974,7 @@ theorem priorityLeaf15_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_1 (n r c x y : ℤ)
+theorem q15_1 (n r c x y : ℤ)
     (hg : penultimateLeft n r c = true)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
     (m0 : (downRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -7592,7 +6983,7 @@ theorem priorityLeaf15_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf15_0 (n r c x y : ℤ)
+theorem q15_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : penultimateLeft n r c = true)
     (hh : ¬ lexI (x,y) (r, (c + 1)))
@@ -7616,102 +7007,92 @@ theorem penultimateLeftPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf15_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf15_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf15_18 n r c x y hh m17
+    exact q8_18 n r c x y hh m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf15_17 n r c x y dist m16
+    exact q6_17 n r c x y dist m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf15_16 n r c x y hh m15
+    exact q8_16 n r c x y hh m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf15_15 n r c x y hg m14
+    exact q15_15 n r c x y hg m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf15_14 n r c x y hg m13
+    exact q15_14 n r c x y hg m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf15_13 n r c x y hh m12
+    exact q8_13 n r c x y hh m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf15_12 n r c x y hh m11
+    exact q8_12 n r c x y hh m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf15_11 n r c x y hh m10
+    exact q8_11 n r c x y hh m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf15_10 n r c x y hh m9
+    exact q8_10 n r c x y hh m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf15_9 n r c x y hh m8
+    exact q8_9 n r c x y hh m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf15_8 n r c x y hh dist
+    exact q8_8 n r c x y hh dist
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf15_7 n r c x y hh dist
+    exact q8_8 n r c x y hh dist
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf15_6 n r c x y hg m5
+    exact q15_6 n r c x y hg m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf15_5 n r c x y hg dist m4
+    exact q15_5 n r c x y hg dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf15_4 n r c x y hg dist m3
+    exact q15_4 n r c x y hg dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf15_3 n r c x y hg hh m2
+    exact q15_3 n r c x y hg hh m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf15_2 n r c x y hg hh m1
+    exact q15_2 n r c x y hg hh m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf15_1 n r c x y hg hh m0
+    exact q15_1 n r c x y hg hh m0
   rw [if_neg m0] at dist
-  exact priorityLeaf15_0 n r c x y hj hg hh m3 m4 (priorityAlive0 n 2 r c x y hd) (priorityAlive2 n 2 r c x y hd)
+  exact q15_0 n r c x y hj hg hh m3 m4 (priorityAlive0 n 2 r c x y hd) (priorityAlive2 n 2 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_18 (n r c x y : ℤ)
+theorem q16_18 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -7719,7 +7100,7 @@ theorem priorityLeaf16_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_17 (n r c x y : ℤ)
+theorem q16_17 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (dist : touch (some (r, (c - 1))) (some ((x - 1), (y - 1))))
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
@@ -7728,7 +7109,7 @@ theorem priorityLeaf16_17 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_16 (n r c x y : ℤ)
+theorem q16_16 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (dist : touch (some (r, (c - 1))) (some ((x + 1), y)))
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
@@ -7737,7 +7118,7 @@ theorem priorityLeaf16_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_15 (n r c x y : ℤ)
+theorem q16_15 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (dist : touch (some (r, (c - 1))) (some ((x + 1), y)))
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
@@ -7746,7 +7127,7 @@ theorem priorityLeaf16_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_14 (n r c x y : ℤ)
+theorem q16_14 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : bottomUp n r c = true)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
@@ -7756,7 +7137,7 @@ theorem priorityLeaf16_14 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_13 (n r c x y : ℤ)
+theorem q16_13 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (dist : touch (some (r, (c - 1))) (some (x, (y + 1))))
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
@@ -7765,7 +7146,7 @@ theorem priorityLeaf16_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_12 (n r c x y : ℤ)
+theorem q16_12 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -7773,7 +7154,7 @@ theorem priorityLeaf16_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_11 (n r c x y : ℤ)
+theorem q16_11 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -7781,7 +7162,7 @@ theorem priorityLeaf16_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_10 (n r c x y : ℤ)
+theorem q16_10 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (dist : touch (some (r, (c - 1))) (some ((x + 1), (y + 2))))
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
@@ -7790,7 +7171,7 @@ theorem priorityLeaf16_10 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_9 (n r c x y : ℤ)
+theorem q16_9 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (dist : touch (some (r, (c - 1))) (some ((x + 1), (y + 2))))
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
@@ -7799,7 +7180,7 @@ theorem priorityLeaf16_9 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_8 (n r c x y : ℤ)
+theorem q16_8 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (m7 : (bottomVertical n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -7807,7 +7188,7 @@ theorem priorityLeaf16_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_7 (n r c x y : ℤ)
+theorem q16_7 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (hh : ¬ lexI (x,y) ((r - 3), (c - 2)))
     (dist : touch (some (r, (c - 1))) (some ((x + 2), (y + 1))))
@@ -7817,7 +7198,7 @@ theorem priorityLeaf16_7 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_6 (n r c x y : ℤ)
+theorem q16_6 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
@@ -7825,7 +7206,7 @@ theorem priorityLeaf16_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_5 (n r c x y : ℤ)
+theorem q16_5 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (hne : (x,y) ≠ (r,c))
     (dist : touch (some (r, (c - 1))) (some (x, (y - 1))))
@@ -7835,7 +7216,7 @@ theorem priorityLeaf16_5 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_4 (n r c x y : ℤ)
+theorem q16_4 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : bottomUp n r c = true)
     (dist : touch (some (r, (c - 1))) (some (x, (y + 1))))
@@ -7846,7 +7227,7 @@ theorem priorityLeaf16_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_3 (n r c x y : ℤ)
+theorem q16_3 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (dist : touch (some (r, (c - 1))) (some ((x + 1), (y - 1))))
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -7855,7 +7236,7 @@ theorem priorityLeaf16_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_2 (n r c x y : ℤ)
+theorem q16_2 (n r c x y : ℤ)
     (hg : bottomUp n r c = true)
     (dist : touch (some (r, (c - 1))) (some ((x + 1), y)))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -7864,7 +7245,7 @@ theorem priorityLeaf16_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_1 (n r c x y : ℤ)
+theorem q16_1 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : bottomUp n r c = true)
     (dist : touch (some (r, (c - 1))) (some ((x + 1), (y + 1))))
@@ -7876,7 +7257,7 @@ theorem priorityLeaf16_1 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf16_0 (n r c x y : ℤ)
+theorem q16_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : bottomUp n r c = true)
     (dist : touch (some (r, (c - 1))) (some (x, y)))
@@ -7900,102 +7281,92 @@ theorem bottomUpPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) (hj :
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf16_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf16_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf16_18 n r c x y hg m17
+    exact q16_18 n r c x y hg m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf16_17 n r c x y hg dist m16
+    exact q16_17 n r c x y hg dist m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf16_16 n r c x y hg dist m15
+    exact q16_16 n r c x y hg dist m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf16_15 n r c x y hg dist m14
+    exact q16_15 n r c x y hg dist m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf16_14 n r c x y hj hg m13 (priorityAlive14 n 2 r c x y hd)
+    exact q16_14 n r c x y hj hg m13 (priorityAlive14 n 2 r c x y hd)
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf16_13 n r c x y hg dist m12
+    exact q16_13 n r c x y hg dist m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf16_12 n r c x y hg m11
+    exact q16_12 n r c x y hg m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf16_11 n r c x y hg m10
+    exact q16_11 n r c x y hg m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf16_10 n r c x y hg dist m9
+    exact q16_10 n r c x y hg dist m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf16_9 n r c x y hg dist m8
+    exact q16_9 n r c x y hg dist m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf16_8 n r c x y hg m7
+    exact q16_8 n r c x y hg m7
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf16_7 n r c x y hg hh dist m6
+    exact q16_7 n r c x y hg hh dist m6
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf16_6 n r c x y hg m5
+    exact q16_6 n r c x y hg m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf16_5 n r c x y hg hne dist m4
+    exact q16_5 n r c x y hg hne dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf16_4 n r c x y hj hg dist m3 (priorityAlive4 n 2 r c x y hd)
+    exact q16_4 n r c x y hj hg dist m3 (priorityAlive4 n 2 r c x y hd)
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf16_3 n r c x y hg dist m2
+    exact q16_3 n r c x y hg dist m2
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf16_2 n r c x y hg dist m1
+    exact q16_2 n r c x y hg dist m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf16_1 n r c x y hj hg dist m0 (priorityAlive3 n 2 r c x y hd) (priorityAlive6 n 2 r c x y hd)
+    exact q16_1 n r c x y hj hg dist m0 (priorityAlive3 n 2 r c x y hd) (priorityAlive6 n 2 r c x y hd)
   rw [if_neg m0] at dist
-  exact priorityLeaf16_0 n r c x y hj hg dist m0 m3 m4 (priorityAlive0 n 2 r c x y hd)
+  exact q16_0 n r c x y hj hg dist m0 m3 m4 (priorityAlive0 n 2 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_20 (n r c x y : ℤ)
-    (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishTwo, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_19 (n r c x y : ℤ)
-    (m18 : (evenFinishFour n x y = true ∧ before 3 x y 2 r c = true))
-    : False := by
-  simp only [before, evenFinishFour, decide_eq_true_eq] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_18 (n r c x y : ℤ)
+theorem q17_18 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -8003,7 +7374,7 @@ theorem priorityLeaf17_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_17 (n r c x y : ℤ)
+theorem q17_17 (n r c x y : ℤ)
     (dist : touch (some (r, (c + 1))) (some ((x - 1), (y - 1))))
     (m16 : (bottomUp n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -8011,7 +7382,7 @@ theorem priorityLeaf17_17 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_16 (n r c x y : ℤ)
+theorem q17_16 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r - 1), (c + 2)))
     (dist : touch (some (r, (c + 1))) (some ((x + 1), y)))
     (m15 : (penultimateLeft n x y = true ∧ before 2 x y 2 r c = true))
@@ -8020,7 +7391,7 @@ theorem priorityLeaf17_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_15 (n r c x y : ℤ)
+theorem q17_15 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -8028,7 +7399,7 @@ theorem priorityLeaf17_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_14 (n r c x y : ℤ)
+theorem q17_14 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -8036,7 +7407,7 @@ theorem priorityLeaf17_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_13 (n r c x y : ℤ)
+theorem q17_13 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (dist : touch (some (r, (c + 1))) (some (x, (y + 1))))
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 2 r c = true))
@@ -8045,7 +7416,7 @@ theorem priorityLeaf17_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_12 (n r c x y : ℤ)
+theorem q17_12 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (m11 : (oddFinish n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -8053,7 +7424,7 @@ theorem priorityLeaf17_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_11 (n r c x y : ℤ)
+theorem q17_11 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 2 r c = true))
     : False := by
@@ -8061,7 +7432,7 @@ theorem priorityLeaf17_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_10 (n r c x y : ℤ)
+theorem q17_10 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (dist : touch (some (r, (c + 1))) (some ((x + 1), (y + 2))))
     (m9 : (horizontalEnd n x y = true ∧ before 2 x y 2 r c = true))
@@ -8070,7 +7441,7 @@ theorem priorityLeaf17_10 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_9 (n r c x y : ℤ)
+theorem q17_9 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (dist : touch (some (r, (c + 1))) (some ((x + 1), (y + 2))))
     (m8 : (horizontal n x y = true ∧ before 2 x y 2 r c = true))
@@ -8079,7 +7450,7 @@ theorem priorityLeaf17_9 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_8 (n r c x y : ℤ)
+theorem q17_8 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r - 1), (c + 2)))
     (dist : touch (some (r, (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
@@ -8087,15 +7458,9 @@ theorem priorityLeaf17_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_7 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r - 1), (c + 2)))
-    (dist : touch (some (r, (c + 1))) (some ((x + 2), (y + 1))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_6 (n r c x y : ℤ)
+theorem q17_6 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 2 r c = true))
     : False := by
@@ -8103,7 +7468,7 @@ theorem priorityLeaf17_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_5 (n r c x y : ℤ)
+theorem q17_5 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (dist : touch (some (r, (c + 1))) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 2 r c = true))
@@ -8112,7 +7477,7 @@ theorem priorityLeaf17_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_4 (n r c x y : ℤ)
+theorem q17_4 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (hne : (x,y) ≠ (r,c))
     (dist : touch (some (r, (c + 1))) (some (x, (y + 1))))
@@ -8122,7 +7487,7 @@ theorem priorityLeaf17_4 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_3 (n r c x y : ℤ)
+theorem q17_3 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : bottomAdvance n r c = true)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -8132,7 +7497,7 @@ theorem priorityLeaf17_3 (n r c x y : ℤ)
   first | omega | (simp only [not_and_or, not_or, not_not] at *; omega) | grind
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_2 (n r c x y : ℤ)
+theorem q17_2 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (dist : touch (some (r, (c + 1))) (some ((x + 1), y)))
     (m1 : (rightEdge n x y = true ∧ before 1 x y 2 r c = true))
@@ -8141,7 +7506,7 @@ theorem priorityLeaf17_2 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_1 (n r c x y : ℤ)
+theorem q17_1 (n r c x y : ℤ)
     (hg : bottomAdvance n r c = true)
     (hh : ¬ lexI (x,y) ((r - 1), (c + 2)))
     (m0 : (downRight n x y = true ∧ before 1 x y 2 r c = true))
@@ -8150,7 +7515,7 @@ theorem priorityLeaf17_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf17_0 (n r c x y : ℤ)
+theorem q17_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : bottomAdvance n r c = true)
     (hh : ¬ lexI (x,y) ((r - 1), (c + 2)))
@@ -8174,88 +7539,88 @@ theorem bottomAdvancePriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) 
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf17_20 n r c x y m19
+    exact q6_20 n r c x y m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 2 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf17_19 n r c x y m18
+    exact q6_19 n r c x y m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf17_18 n r c x y hg m17
+    exact q17_18 n r c x y hg m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf17_17 n r c x y dist m16
+    exact q17_17 n r c x y dist m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf17_16 n r c x y hh dist m15
+    exact q17_16 n r c x y hh dist m15
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf17_15 n r c x y hg m14
+    exact q17_15 n r c x y hg m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf17_14 n r c x y hg m13
+    exact q17_14 n r c x y hg m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf17_13 n r c x y hg dist m12
+    exact q17_13 n r c x y hg dist m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf17_12 n r c x y hg m11
+    exact q17_12 n r c x y hg m11
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf17_11 n r c x y hg m10
+    exact q17_11 n r c x y hg m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf17_10 n r c x y hg dist m9
+    exact q17_10 n r c x y hg dist m9
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf17_9 n r c x y hg dist m8
+    exact q17_9 n r c x y hg dist m8
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf17_8 n r c x y hh dist
+    exact q17_8 n r c x y hh dist
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 2 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf17_7 n r c x y hh dist
+    exact q17_8 n r c x y hh dist
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf17_6 n r c x y hg m5
+    exact q17_6 n r c x y hg m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf17_5 n r c x y hg dist m4
+    exact q17_5 n r c x y hg dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf17_4 n r c x y hg hne dist m3
+    exact q17_4 n r c x y hg hne dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf17_3 n r c x y hj hg m2 (priorityAlive15 n 2 r c x y hd)
+    exact q17_3 n r c x y hj hg m2 (priorityAlive15 n 2 r c x y hd)
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf17_2 n r c x y hg dist m1
+    exact q17_2 n r c x y hg dist m1
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 2 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf17_1 n r c x y hg hh m0
+    exact q17_1 n r c x y hg hh m0
   rw [if_neg m0] at dist
-  exact priorityLeaf17_0 n r c x y hj hg hh dist m3 (priorityAlive0 n 2 r c x y hd) (priorityAlive2 n 2 r c x y hd)
+  exact q17_0 n r c x y hj hg hh dist m3 (priorityAlive0 n 2 r c x y hd) (priorityAlive2 n 2 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_20 (n r c x y : ℤ)
+theorem q18_20 (n r c x y : ℤ)
     (hg : evenFinishFour n r c = true)
     (m19 : (evenFinishTwo n x y = true ∧ before 3 x y 3 r c = true))
     : False := by
@@ -8263,7 +7628,7 @@ theorem priorityLeaf18_20 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_19 (n r c x y : ℤ)
+theorem q18_19 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 3), c))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 3), (y + 2))))
     : False := by
@@ -8271,7 +7636,7 @@ theorem priorityLeaf18_19 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_18 (n r c x y : ℤ)
+theorem q18_18 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 3), c))
     (dist : touch (some ((r + 2), (c + 1))) (some (x, (y + 2))))
     : False := by
@@ -8279,7 +7644,7 @@ theorem priorityLeaf18_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_17 (n r c x y : ℤ)
+theorem q18_17 (n r c x y : ℤ)
     (hg : evenFinishFour n r c = true)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x - 1), (y - 1))))
     (m16 : (bottomUp n x y = true ∧ before 2 x y 3 r c = true))
@@ -8288,7 +7653,7 @@ theorem priorityLeaf18_17 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_16 (n r c x y : ℤ)
+theorem q18_16 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 3), c))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), y)))
     : False := by
@@ -8296,7 +7661,7 @@ theorem priorityLeaf18_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_15 (n r c x y : ℤ)
+theorem q18_15 (n r c x y : ℤ)
     (hg : evenFinishFour n r c = true)
     (m14 : (penultimateReturn n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
@@ -8304,7 +7669,7 @@ theorem priorityLeaf18_15 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_14 (n r c x y : ℤ)
+theorem q18_14 (n r c x y : ℤ)
     (hg : evenFinishFour n r c = true)
     (m13 : (penultimateRight n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
@@ -8312,7 +7677,7 @@ theorem priorityLeaf18_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_13 (n r c x y : ℤ)
+theorem q18_13 (n r c x y : ℤ)
     (hg : evenFinishFour n r c = true)
     (dist : touch (some ((r + 2), (c + 1))) (some (x, (y + 1))))
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 3 r c = true))
@@ -8321,7 +7686,7 @@ theorem priorityLeaf18_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_12 (n r c x y : ℤ)
+theorem q18_12 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 3), c))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y - 1))))
     : False := by
@@ -8329,7 +7694,7 @@ theorem priorityLeaf18_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_11 (n r c x y : ℤ)
+theorem q18_11 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 3), c))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y - 1))))
     : False := by
@@ -8337,7 +7702,7 @@ theorem priorityLeaf18_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_10 (n r c x y : ℤ)
+theorem q18_10 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 3), c))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
@@ -8345,15 +7710,9 @@ theorem priorityLeaf18_10 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_9 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 3), c))
-    (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 2))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_8 (n r c x y : ℤ)
+theorem q18_8 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 3), c))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
@@ -8361,15 +7720,9 @@ theorem priorityLeaf18_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_7 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 3), c))
-    (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y + 1))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_6 (n r c x y : ℤ)
+theorem q18_6 (n r c x y : ℤ)
     (hg : evenFinishFour n r c = true)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 3 r c = true))
     : False := by
@@ -8377,7 +7730,7 @@ theorem priorityLeaf18_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_5 (n r c x y : ℤ)
+theorem q18_5 (n r c x y : ℤ)
     (hg : evenFinishFour n r c = true)
     (dist : touch (some ((r + 2), (c + 1))) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 3 r c = true))
@@ -8386,7 +7739,7 @@ theorem priorityLeaf18_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_4 (n r c x y : ℤ)
+theorem q18_4 (n r c x y : ℤ)
     (hg : evenFinishFour n r c = true)
     (hh : ¬ lexI (x,y) ((r + 3), c))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 3 r c = true))
@@ -8395,23 +7748,11 @@ theorem priorityLeaf18_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_3 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 3), c))
-    (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y - 1))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_2 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 3), c))
-    (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), y)))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_1 (n r c x y : ℤ)
+theorem q18_1 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 3), c))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 1))))
     : False := by
@@ -8419,7 +7760,7 @@ theorem priorityLeaf18_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf18_0 (n r c x y : ℤ)
+theorem q18_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : evenFinishFour n r c = true)
     (hh : ¬ lexI (x,y) ((r + 3), c))
@@ -8441,88 +7782,88 @@ theorem evenFinishFourPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c)
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 3 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf18_20 n r c x y hg m19
+    exact q18_20 n r c x y hg m19
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 3 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf18_19 n r c x y hh dist
+    exact q18_19 n r c x y hh dist
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf18_18 n r c x y hh dist
+    exact q18_18 n r c x y hh dist
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf18_17 n r c x y hg dist m16
+    exact q18_17 n r c x y hg dist m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf18_16 n r c x y hh dist
+    exact q18_16 n r c x y hh dist
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf18_15 n r c x y hg m14
+    exact q18_15 n r c x y hg m14
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf18_14 n r c x y hg m13
+    exact q18_14 n r c x y hg m13
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf18_13 n r c x y hg dist m12
+    exact q18_13 n r c x y hg dist m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf18_12 n r c x y hh dist
+    exact q18_12 n r c x y hh dist
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf18_11 n r c x y hh dist
+    exact q18_11 n r c x y hh dist
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf18_10 n r c x y hh dist
+    exact q18_10 n r c x y hh dist
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf18_9 n r c x y hh dist
+    exact q18_10 n r c x y hh dist
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf18_8 n r c x y hh dist
+    exact q18_8 n r c x y hh dist
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf18_7 n r c x y hh dist
+    exact q18_8 n r c x y hh dist
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf18_6 n r c x y hg m5
+    exact q18_6 n r c x y hg m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf18_5 n r c x y hg dist m4
+    exact q18_5 n r c x y hg dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf18_4 n r c x y hg hh m3
+    exact q18_4 n r c x y hg hh m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf18_3 n r c x y hh dist
+    exact q18_11 n r c x y hh dist
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf18_2 n r c x y hh dist
+    exact q18_16 n r c x y hh dist
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf18_1 n r c x y hh dist
+    exact q18_1 n r c x y hh dist
   rw [if_neg m0] at dist
-  exact priorityLeaf18_0 n r c x y hj hg hh (priorityAlive0 n 3 r c x y hd) (priorityAlive2 n 3 r c x y hd)
+  exact q18_0 n r c x y hj hg hh (priorityAlive0 n 3 r c x y hd) (priorityAlive2 n 3 r c x y hd)
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_20 (n r c x y : ℤ)
+theorem q19_20 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 3), (y + 2))))
     : False := by
@@ -8530,7 +7871,7 @@ theorem priorityLeaf19_20 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_19 (n r c x y : ℤ)
+theorem q19_19 (n r c x y : ℤ)
     (hg : evenFinishTwo n r c = true)
     (m18 : (evenFinishFour n x y = true ∧ before 3 x y 3 r c = true))
     : False := by
@@ -8538,7 +7879,7 @@ theorem priorityLeaf19_19 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_18 (n r c x y : ℤ)
+theorem q19_18 (n r c x y : ℤ)
     (hg : evenFinishTwo n r c = true)
     (m17 : (bottomAdvance n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
@@ -8546,7 +7887,7 @@ theorem priorityLeaf19_18 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_17 (n r c x y : ℤ)
+theorem q19_17 (n r c x y : ℤ)
     (hg : evenFinishTwo n r c = true)
     (dist : touch (some ((r + 2), (c + 1))) (some ((x - 1), (y - 1))))
     (m16 : (bottomUp n x y = true ∧ before 2 x y 3 r c = true))
@@ -8555,7 +7896,7 @@ theorem priorityLeaf19_17 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_16 (n r c x y : ℤ)
+theorem q19_16 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), y)))
     : False := by
@@ -8563,15 +7904,9 @@ theorem priorityLeaf19_16 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_15 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
-    (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), y)))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_14 (n r c x y : ℤ)
+theorem q19_14 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 2))))
     : False := by
@@ -8579,7 +7914,7 @@ theorem priorityLeaf19_14 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_13 (n r c x y : ℤ)
+theorem q19_13 (n r c x y : ℤ)
     (hg : evenFinishTwo n r c = true)
     (dist : touch (some ((r + 2), (c + 1))) (some (x, (y + 1))))
     (m12 : (penultimateUp n x y = true ∧ before 2 x y 3 r c = true))
@@ -8588,7 +7923,7 @@ theorem priorityLeaf19_13 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_12 (n r c x y : ℤ)
+theorem q19_12 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y - 1))))
     : False := by
@@ -8596,7 +7931,7 @@ theorem priorityLeaf19_12 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_11 (n r c x y : ℤ)
+theorem q19_11 (n r c x y : ℤ)
     (hg : evenFinishTwo n r c = true)
     (m10 : (oddReturn n x y = true ∧ before 2 x y 3 r c = true))
     : False := by
@@ -8604,23 +7939,11 @@ theorem priorityLeaf19_11 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_10 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
-    (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 2))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_9 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
-    (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 2))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_8 (n r c x y : ℤ)
+theorem q19_8 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y + 1))))
     : False := by
@@ -8628,15 +7951,9 @@ theorem priorityLeaf19_8 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_7 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
-    (dist : touch (some ((r + 2), (c + 1))) (some ((x + 2), (y + 1))))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_6 (n r c x y : ℤ)
+theorem q19_6 (n r c x y : ℤ)
     (hg : evenFinishTwo n r c = true)
     (m5 : (bottomCorner n x y = true ∧ before 1 x y 3 r c = true))
     : False := by
@@ -8644,7 +7961,7 @@ theorem priorityLeaf19_6 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_5 (n r c x y : ℤ)
+theorem q19_5 (n r c x y : ℤ)
     (hg : evenFinishTwo n r c = true)
     (dist : touch (some ((r + 2), (c + 1))) (some (x, (y - 1))))
     (m4 : (bottomLeft n x y = true ∧ before 1 x y 3 r c = true))
@@ -8653,7 +7970,7 @@ theorem priorityLeaf19_5 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_4 (n r c x y : ℤ)
+theorem q19_4 (n r c x y : ℤ)
     (hg : evenFinishTwo n r c = true)
     (dist : touch (some ((r + 2), (c + 1))) (some (x, (y + 1))))
     (m3 : (bottomRight n x y = true ∧ before 1 x y 3 r c = true))
@@ -8662,7 +7979,7 @@ theorem priorityLeaf19_4 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_3 (n r c x y : ℤ)
+theorem q19_3 (n r c x y : ℤ)
     (hn : 5 ≤ n)
     (hg : evenFinishTwo n r c = true)
     (m2 : (penultimateEdge n x y = true ∧ before 1 x y 3 r c = true))
@@ -8672,15 +7989,9 @@ theorem priorityLeaf19_3 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_2 (n r c x y : ℤ)
-    (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
-    (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), y)))
-    : False := by
-  simp only [lexI, touch, abs_le] at *
-  omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_1 (n r c x y : ℤ)
+theorem q19_1 (n r c x y : ℤ)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
     (dist : touch (some ((r + 2), (c + 1))) (some ((x + 1), (y + 1))))
     : False := by
@@ -8688,7 +7999,7 @@ theorem priorityLeaf19_1 (n r c x y : ℤ)
   omega
 
 set_option maxHeartbeats 1500000 in
-theorem priorityLeaf19_0 (n r c x y : ℤ)
+theorem q19_0 (n r c x y : ℤ)
     (hj : onI n x y)
     (hg : evenFinishTwo n r c = true)
     (hh : ¬ lexI (x,y) ((r + 2), (c + 2)))
@@ -8712,85 +8023,85 @@ theorem evenFinishTwoPriority (n r c x y : ℤ) (hn : 5 ≤ n) (hi : onI n r c) 
   unfold landing at dist
   by_cases m19 : evenFinishTwo n x y = true ∧ before 3 x y 3 r c = true
   · rw [if_pos m19] at dist
-    exact priorityLeaf19_20 n r c x y hh dist
+    exact q19_20 n r c x y hh dist
   rw [if_neg m19] at dist
   by_cases m18 : evenFinishFour n x y = true ∧ before 3 x y 3 r c = true
   · rw [if_pos m18] at dist
-    exact priorityLeaf19_19 n r c x y hg m18
+    exact q19_19 n r c x y hg m18
   rw [if_neg m18] at dist
   by_cases m17 : bottomAdvance n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m17] at dist
-    exact priorityLeaf19_18 n r c x y hg m17
+    exact q19_18 n r c x y hg m17
   rw [if_neg m17] at dist
   by_cases m16 : bottomUp n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m16] at dist
-    exact priorityLeaf19_17 n r c x y hg dist m16
+    exact q19_17 n r c x y hg dist m16
   rw [if_neg m16] at dist
   by_cases m15 : penultimateLeft n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m15] at dist
-    exact priorityLeaf19_16 n r c x y hh dist
+    exact q19_16 n r c x y hh dist
   rw [if_neg m15] at dist
   by_cases m14 : penultimateReturn n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m14] at dist
-    exact priorityLeaf19_15 n r c x y hh dist
+    exact q19_16 n r c x y hh dist
   rw [if_neg m14] at dist
   by_cases m13 : penultimateRight n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m13] at dist
-    exact priorityLeaf19_14 n r c x y hh dist
+    exact q19_14 n r c x y hh dist
   rw [if_neg m13] at dist
   by_cases m12 : penultimateUp n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m12] at dist
-    exact priorityLeaf19_13 n r c x y hg dist m12
+    exact q19_13 n r c x y hg dist m12
   rw [if_neg m12] at dist
   by_cases m11 : oddFinish n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m11] at dist
-    exact priorityLeaf19_12 n r c x y hh dist
+    exact q19_12 n r c x y hh dist
   rw [if_neg m11] at dist
   by_cases m10 : oddReturn n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m10] at dist
-    exact priorityLeaf19_11 n r c x y hg m10
+    exact q19_11 n r c x y hg m10
   rw [if_neg m10] at dist
   by_cases m9 : horizontalEnd n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m9] at dist
-    exact priorityLeaf19_10 n r c x y hh dist
+    exact q19_14 n r c x y hh dist
   rw [if_neg m9] at dist
   by_cases m8 : horizontal n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m8] at dist
-    exact priorityLeaf19_9 n r c x y hh dist
+    exact q19_14 n r c x y hh dist
   rw [if_neg m8] at dist
   by_cases m7 : bottomVertical n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m7] at dist
-    exact priorityLeaf19_8 n r c x y hh dist
+    exact q19_8 n r c x y hh dist
   rw [if_neg m7] at dist
   by_cases m6 : vertical n x y = true ∧ before 2 x y 3 r c = true
   · rw [if_pos m6] at dist
-    exact priorityLeaf19_7 n r c x y hh dist
+    exact q19_8 n r c x y hh dist
   rw [if_neg m6] at dist
   by_cases m5 : bottomCorner n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m5] at dist
-    exact priorityLeaf19_6 n r c x y hg m5
+    exact q19_6 n r c x y hg m5
   rw [if_neg m5] at dist
   by_cases m4 : bottomLeft n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m4] at dist
-    exact priorityLeaf19_5 n r c x y hg dist m4
+    exact q19_5 n r c x y hg dist m4
   rw [if_neg m4] at dist
   by_cases m3 : bottomRight n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m3] at dist
-    exact priorityLeaf19_4 n r c x y hg dist m3
+    exact q19_4 n r c x y hg dist m3
   rw [if_neg m3] at dist
   by_cases m2 : penultimateEdge n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m2] at dist
-    exact priorityLeaf19_3 n r c x y hn hg m2 (priorityAlive13 n 3 r c x y hd)
+    exact q19_3 n r c x y hn hg m2 (priorityAlive13 n 3 r c x y hd)
   rw [if_neg m2] at dist
   by_cases m1 : rightEdge n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m1] at dist
-    exact priorityLeaf19_2 n r c x y hh dist
+    exact q19_16 n r c x y hh dist
   rw [if_neg m1] at dist
   by_cases m0 : downRight n x y = true ∧ before 1 x y 3 r c = true
   · rw [if_pos m0] at dist
-    exact priorityLeaf19_1 n r c x y hh dist
+    exact q19_1 n r c x y hh dist
   rw [if_neg m0] at dist
-  exact priorityLeaf19_0 n r c x y hj hg hh dist m4 (priorityAlive0 n 3 r c x y hd) (priorityAlive2 n 3 r c x y hd)
+  exact q19_0 n r c x y hj hg hh dist m4 (priorityAlive0 n 3 r c x y hd) (priorityAlive2 n 3 r c x y hd)
 
 end OMA.Kings.Trace
 
