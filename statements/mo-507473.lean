@@ -14,32 +14,22 @@ namespace OMA.S_mo_507473
 
 open Matrix
 
-/-- `B_n`: the unit ball of self-adjoint `n × n` complex matrices with respect to the operator/spectral norm. -/
-abbrev B_n (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℂ) :=
-  {A | A.IsHermitian ∧ ‖(Matrix.toEuclideanLin (WithLp.equiv 2 (Fin n → ℂ)) (WithLp.equiv 2 (Fin n → ℂ)) A)‖ ≤ 1}
+/-- B_n: the unit ball of self-adjoint n×n complex matrices w.r.t. the spectral norm. -/
+abbrev B_n (n : ℕ) : Type :=
+  {A : Matrix (Fin n) (Fin n) ℂ // Matrix.IsHermitian A ∧ ‖A‖ ≤ 1}
 
-/-- The scalar segment `[-1, 1] • (I, ..., I)` in `(Fin k → Matrix (Fin n) (Fin n) ℂ)`. -/
-abbrev scalarSegment (n k : ℕ) : Set (Fin k → Matrix (Fin n) (Fin n) ℂ) :=
-  {x | ∃ r : ℝ, r ∈ Set.Icc (-1 : ℝ) 1 ∧ ∀ i : Fin k, x i = (r : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ)}
-
-/-- `A(n, k) = B_n^k \ ([-1, 1] • (I, ..., I))`. -/
+/-- A(n, k) = B_n^k \ ([-1, 1] · (I, …, I)) --/
 abbrev A_nk (n k : ℕ) : Type :=
-  {x : Fin k → Matrix (Fin n) (Fin n) ℂ // (∀ i, x i ∈ B_n n) ∧ x ∉ scalarSegment n k}
+  (Fin k → B_n n) \ {p : Fin k → B_n n | ∀ i, (p i : Matrix (Fin n) (Fin n) ℂ) = (-1 : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ)}
 
-/-- Unitary conjugation action of `U(n)` on `A(n, k)`. -/
-noncomputable instance (n k : ℕ) : MulAction (Matrix.unitaryGroup (Fin n) ℂ) (A_nk n k) where
-  smul u x := ⟨fun i => (u : Matrix (Fin n) (Fin n) ℂ) * x.1 i * star (u : Matrix (Fin n) (Fin n) ℂ), by aesop⟩
-  one_smul := by aesop
-  mul_smul := by aesop
-
-/-- Quotient space `A(n, k) / U(n)` equipped with the quotient topology. -/
-abbrev QuotientSpace (n k : ℕ) : Type :=
-  Quotient (MulAction.orbitRel (Matrix.unitaryGroup (Fin n) ℂ) (A_nk n k))
+/-- The quotient space A(n,k)/U(n). -/
+def QuotientSpace (n k : ℕ) : Type :=
+  Quotient (by exact MulAction.orbitRel (Matrix.unitaryGroup (Fin n) ℂ) (A_nk n k))
 
 /-- For each `n ≥ 2`, distinct `k₁ ≠ k₂` (with `k₁, k₂ ≥ 2`) yield non-homotopy-equivalent quotients `A(n, k) / U(n)`. -/
-  theorem main :
+theorem main :
     ∀ (n k₁ k₂ : ℕ), 2 ≤ n → 2 ≤ k₁ → 2 ≤ k₂ → k₁ ≠ k₂ →
-      ¬ (QuotientSpace n k₁ ≈ QuotientSpace n k₂) := by
+      ¬ Nonempty (ContinuousMap.HomotopyEquiv (QuotientSpace n k₁) (QuotientSpace n k₂)) := by
   sorry
 
 end OMA.S_mo_507473
