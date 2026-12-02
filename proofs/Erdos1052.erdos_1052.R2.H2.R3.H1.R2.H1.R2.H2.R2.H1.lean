@@ -58,24 +58,6 @@ theorem fac2 : ∀ p e : ℕ, p.Prime → p ≠ 2 → (Even e ∨ p % 4 = 1) →
   rw [hm, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
     Nat.factorization_eq_zero_of_not_dvd hmodd, Nat.prime_two.factorization_self]
 
-theorem prod3 : ∀ (P : Finset ℕ) (e : ℕ → ℕ), (P.filter (fun p => p % 3 = 2 ∧ Odd (e p))).card ≤ (∏ p ∈ P, (1 + p ^ e p)).factorization 3 := by
-  intro P e
-  induction P using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.filter_insert]
-    have h1 : 1 + a ^ e a ≠ 0 := by positivity
-    have h2 : ∏ p ∈ s, (1 + p ^ e p) ≠ 0 :=
-      Finset.prod_ne_zero_iff.mpr fun p _ => by positivity
-    rw [Nat.factorization_mul h1 h2, Finsupp.add_apply]
-    by_cases hc : a % 3 = 2 ∧ Odd (e a)
-    · rw [if_pos hc, Finset.card_insert_of_notMem (fun h => ha (Finset.mem_filter.mp h).1)]
-      have hd : 3 ∣ 1 + a ^ e a := (mod3 a (e a)).1 hc
-      have := (Nat.prime_three.dvd_iff_one_le_factorization h1).mp hd
-      omega
-    · rw [if_neg hc]
-      omega
-
 theorem oddcnt : ∀ n : ℕ, 0 < n → ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n → (n.primeFactors.erase 2).card ≤ n.factorization 2 + 1 := by
   intro n hpos h1
   have hev : ∀ p ∈ n.primeFactors.erase 2, 2 ∣ 1 + p ^ n.factorization p := by
