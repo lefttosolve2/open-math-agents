@@ -121,28 +121,6 @@ lemma sylow_card_of_eq_pow_mul {S : Type*} [Group S] [Finite S]
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hpm, add_zero]
   rw [P.card_eq_multiplicity, hfact]
 
-/-- Sylow index test: if `|S| = p ^ k * m` with `p ∤ m`, `1 < m`, and `|S| ∤ m!`,
-then `S` cannot be simple. -/
-lemma not_card_eq_pow_mul_of_not_dvd_fact {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
-    (p k m : ℕ) (hp : p.Prime) (hm1 : 1 < m) (hpm : ¬ p ∣ m)
-    (hndvd : ¬ (p ^ k * m ∣ m.factorial)) (hcard : Nat.card S = p ^ k * m) : False := by
-  have : Fact p.Prime := ⟨hp⟩
-  let P : Sylow p S := Classical.arbitrary (Sylow p S)
-  have hP_card : Nat.card P = p ^ k :=
-    sylow_card_of_eq_pow_mul p k m hp (by omega) hpm hcard P
-  have hidx : P.toSubgroup.index = m := by
-    have hmul := P.toSubgroup.index_mul_card
-    change P.toSubgroup.index * Nat.card P = Nat.card S at hmul
-    rw [hP_card, hcard, mul_comm (p ^ k) m] at hmul
-    exact Nat.eq_of_mul_eq_mul_right (Nat.pow_pos hp.pos) hmul
-  have hne_top : P.toSubgroup ≠ ⊤ := by
-    intro htop
-    rw [htop, Subgroup.index_top] at hidx
-    omega
-  have hdvd := card_dvd_index_factorial P.toSubgroup hne_top
-  rw [hcard, hidx] at hdvd
-  exact hndvd hdvd
-
 /-- In a finite nonabelian simple group `S`, every prime `p ∣ |S|` has `2 ≤ |Sylow p S|`. -/
 lemma two_le_card_sylow {S : Type*} [Group S] [Finite S] [IsSimpleGroup S]
     (hnc : ¬ IsMulCommutative S) {p : ℕ} (hp : p.Prime) (hdvd : p ∣ Nat.card S) :
@@ -501,12 +479,7 @@ theorem alternatingGroup_fin5_two_gen :
       have h0 := Equiv.Perm.ext_iff.mp h 0
       simp [genU_perm, Equiv.swap_apply_def] at h0
     have hp5 : genU_perm ^ 5 = 1 :=
-      eval_perm_eq
-        (by simp [genU_perm, pow_succ, Equiv.swap_apply_def])
-        (by simp [genU_perm, pow_succ, Equiv.swap_apply_def])
-        (by simp [genU_perm, pow_succ, Equiv.swap_apply_def])
-        (by simp [genU_perm, pow_succ, Equiv.swap_apply_def])
-        (by simp [genU_perm, pow_succ, Equiv.swap_apply_def])
+      by decide
     have hdvd := orderOf_dvd_of_pow_eq_one hp5
     rcases (by decide : Nat.Prime 5).eq_one_or_self_of_dvd _ hdvd with h1 | h5
     · exact absurd (orderOf_eq_one_iff.mp h1) hne
@@ -518,12 +491,7 @@ theorem alternatingGroup_fin5_two_gen :
       have h0 := Equiv.Perm.ext_iff.mp h 0
       simp [genU_perm, genV_perm, Equiv.swap_apply_def] at h0
     have hp3 : (genU_perm * genV_perm) ^ 3 = 1 :=
-      eval_perm_eq
-        (by simp [genU_perm, genV_perm, pow_succ, Equiv.swap_apply_def])
-        (by simp [genU_perm, genV_perm, pow_succ, Equiv.swap_apply_def])
-        (by simp [genU_perm, genV_perm, pow_succ, Equiv.swap_apply_def])
-        (by simp [genU_perm, genV_perm, pow_succ, Equiv.swap_apply_def])
-        (by simp [genU_perm, genV_perm, pow_succ, Equiv.swap_apply_def])
+      by decide
     have hdvd := orderOf_dvd_of_pow_eq_one hp3
     rcases (by decide : Nat.Prime 3).eq_one_or_self_of_dvd _ hdvd with h1 | h3
     · exact absurd (orderOf_eq_one_iff.mp h1) hne
@@ -561,25 +529,16 @@ theorem alternatingGroup_fin5_two_gen :
     · apply Subtype.ext; apply Subtype.ext
       change (w1 : Equiv.Perm (Fin 5)) * (w1 : Equiv.Perm (Fin 5)) = 1
       rw [hw1_eval]
-      exact eval_perm_eq
-        (by simp [Equiv.swap_apply_def]) (by simp [Equiv.swap_apply_def])
-        (by simp [Equiv.swap_apply_def]) (by simp [Equiv.swap_apply_def])
-        (by simp [Equiv.swap_apply_def])
+      decide
     · apply Subtype.ext; apply Subtype.ext
       change (w2 : Equiv.Perm (Fin 5)) * (w2 : Equiv.Perm (Fin 5)) = 1
       rw [hw2_eval]
-      exact eval_perm_eq
-        (by simp [Equiv.swap_apply_def]) (by simp [Equiv.swap_apply_def])
-        (by simp [Equiv.swap_apply_def]) (by simp [Equiv.swap_apply_def])
-        (by simp [Equiv.swap_apply_def])
+      decide
     · apply Subtype.ext; apply Subtype.ext
       change (w1 : Equiv.Perm (Fin 5)) * (w2 : Equiv.Perm (Fin 5)) =
         (w2 : Equiv.Perm (Fin 5)) * (w1 : Equiv.Perm (Fin 5))
       rw [hw1_eval, hw2_eval]
-      exact eval_perm_eq
-        (by simp [Equiv.swap_apply_def]) (by simp [Equiv.swap_apply_def])
-        (by simp [Equiv.swap_apply_def]) (by simp [Equiv.swap_apply_def])
-        (by simp [Equiv.swap_apply_def])
+      decide
     · intro h
       have h0 := Equiv.Perm.ext_iff.mp (congrArg Subtype.val (congrArg Subtype.val h)) 0
       change (w1 : Equiv.Perm (Fin 5)) 0 = 0 at h0
