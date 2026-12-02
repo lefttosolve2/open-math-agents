@@ -23,22 +23,22 @@ extracted from accepted upstream reduction oeis-a397683.R1.H2.R1 (Ciphore).
 This file has no imported conjecture and introduces no axioms. -/
 
 
-namespace A397683CRT
+namespace q20
 
-def HasPair (m : ℕ) : Prop :=
+def q80 (m : ℕ) : Prop :=
   ∃ x : ZMod m, IsUnit x ∧ IsUnit (x+1) ∧ orderOf x = orderOf (x+1)
 
-def HasEvenPair (m : ℕ) : Prop :=
+def q64 (m : ℕ) : Prop :=
   ∃ x : ZMod m, IsUnit x ∧ IsUnit (x+1) ∧
     orderOf x = orderOf (x+1) ∧ 2 ∣ orderOf x
 
-theorem equal_order_of_square {M : Type*} [Monoid M] {x y : M}
+theorem q60 {M : Type*} [Monoid M] {x y : M}
     (hx : 2 ∣ orderOf x) (hy : 2 ∣ orderOf y) (h : orderOf (x^2) = orderOf (y^2)) :
     orderOf x = orderOf y := by
   rw [orderOf_pow_of_dvd (by decide) hx, orderOf_pow_of_dvd (by decide) hy] at h
   omega
 
-theorem multiple21 (m : ℕ) (ho : Odd m) (hm : 21 ∣ m) : HasPair m := by
+theorem q139 (m : ℕ) (ho : Odd m) (hm : 21 ∣ m) : q80 m := by
   obtain ⟨k,rfl⟩ := ho
   let m := 2*k+1
   have hmpos : 0 < m := by dsimp [m]; omega
@@ -73,16 +73,16 @@ theorem multiple21 (m : ℕ) (ho : Odd m) (hm : 21 ∣ m) : HasPair m := by
     interval_cases i <;> decide
   rw [o3] at hdiv3
   rw [o7] at hdiv7
-  have he := equal_order_of_square ((by decide : 2 ∣ 6).trans hdiv7) hdiv3 (by
+  have he := q60 ((by decide : 2 ∣ 6).trans hdiv7) hdiv3 (by
     rw [show (k : ZMod m) = -((k+1 : ℕ) : ZMod m) from eq_neg_of_add_eq_zero_left hs, neg_sq])
   exact ⟨(k : ZMod m), (ZMod.isUnit_iff_coprime k m).2 hc,
     by simpa only [Nat.cast_add_one] using (ZMod.isUnit_iff_coprime (k+1) m).2 hc',
     by simpa only [Nat.cast_add_one] using he⟩
 
-theorem extend {a b : ℕ} (ha : 1 < a) (hb : Odd b) (hc : a.Coprime b)
+theorem q219 {a b : ℕ} (ha : 1 < a) (hb : Odd b) (hc : a.Coprime b)
     (v : ZMod a) (hv : IsUnit v) (hw : IsUnit (v+1))
     (he : orderOf v = orderOf (v+1)) (h2 : 2 ∣ orderOf v) :
-    HasPair (a*b) := by
+    q80 (a*b) := by
   obtain ⟨k,rfl⟩ := hb
   let b := 2*k+1
   have hbpos : 0 < b := by dsimp [b]; omega
@@ -102,7 +102,7 @@ theorem extend {a b : ℕ} (ha : 1 < a) (hb : Odd b) (hc : a.Coprime b)
     rw [← e.toMulEquiv.orderOf_eq y, ← e.toMulEquiv.orderOf_eq (y+1)]
     change orderOf (e y) = orderOf (e (y+1))
     rw [ey, ey']
-    apply equal_order_of_square
+    apply q60
     · rw [Prod.orderOf_mk]; exact h2.trans (Nat.dvd_lcm_left ..)
     · rw [Prod.orderOf_mk]; exact (he ▸ h2).trans (Nat.dvd_lcm_left ..)
     · simp only [Prod.pow_mk, Prod.orderOf_mk, hsq]
@@ -119,7 +119,7 @@ theorem extend {a b : ℕ} (ha : 1 < a) (hb : Odd b) (hc : a.Coprime b)
     simpa using h.map e.symm.toMonoidHom
   exact ⟨y, uy, uy', eqord⟩
 
-theorem prime_power_of_one_prime (m : ℕ) (hm : 1 < m)
+theorem q105 (m : ℕ) (hm : 1 < m)
     (h : ¬ ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ∣ m ∧ q ∣ m) :
     ∃ p a : ℕ, p.Prime ∧ 1 ≤ a ∧ m = p ^ a := by
   have hm0 : m ≠ 0 := by omega
@@ -152,13 +152,13 @@ theorem prime_power_of_one_prime (m : ℕ) (hm : 1 < m)
 
 /-- An exact common-even-order input at each nonexceptional prime power.
 No maximal order or primitive-root conclusion is required by global stitching. -/
-def PrimePowerInput : Prop :=
-  ∀ p a : ℕ, p.Prime → Odd p → p ≠ 3 → p ≠ 7 → 1 ≤ a → HasEvenPair (p^a)
+def q37 : Prop :=
+  ∀ p a : ℕ, p.Prime → Odd p → p ≠ 3 → p ≠ 7 → 1 ≤ a → q64 (p^a)
 
 /-- Stitching with an explicitly identified nonexceptional prime divisor. -/
-theorem global_of_good_prime (localPairs : PrimePowerInput)
+theorem q126 (localPairs : q37)
     (m : ℕ) (ho : Odd m) (r : ℕ) (hr : r.Prime) (hrm : r ∣ m)
-    (hr3 : r ≠ 3) (hr7 : r ≠ 7) : HasPair m := by
+    (hr3 : r ≠ 3) (hr7 : r ≠ 7) : q80 m := by
   have hm : m ≠ 0 := by obtain ⟨k,h⟩ := ho; omega
   have hro : Odd r := by
     rcases hr.eq_two_or_odd with h | h
@@ -173,16 +173,16 @@ theorem global_of_good_prime (localPairs : PrimePowerInput)
     exact ho.2
   obtain ⟨v,hv,hw,he,h2⟩ := localPairs r n hr hro hr3 hr7 hn
   rw [← hprod]
-  exact extend (one_lt_pow₀ hr.one_lt hn.ne') hb
+  exact q219 (one_lt_pow₀ hr.one_lt hn.ne') hb
     ((Nat.coprime_ordCompl hr hm).pow_left n) v hv hw he h2
 
 /-- Complete global existence from exact prime-power inputs. This covers both
 mixed 3/7 moduli (the midpoint lemma) and arbitrary odd coprime balancing. -/
-theorem global_exists (localPairs : PrimePowerInput)
+theorem q186 (localPairs : q37)
     (m : ℕ) (ho : Odd m) (hm : 1 < m)
-    (hex : ¬ ∃ k : ℕ, 1 ≤ k ∧ (m = 3^k ∨ m = 7^k)) : HasPair m := by
+    (hex : ¬ ∃ k : ℕ, 1 ≤ k ∧ (m = 3^k ∨ m = 7^k)) : q80 m := by
   by_cases h21 : 21 ∣ m
-  · exact multiple21 m ho h21
+  · exact q139 m ho h21
   have good : ∃ r : ℕ, r.Prime ∧ r ∣ m ∧ r ≠ 3 ∧ r ≠ 7 := by
     by_contra h
     have bad : ∀ p : ℕ, p.Prime → p ∣ m → p = 3 ∨ p = 7 := by
@@ -200,28 +200,28 @@ theorem global_exists (localPairs : PrimePowerInput)
       · exact h21 (h37.mul_dvd_of_dvd_of_dvd hpm hqm)
       · exact h21 (h37.mul_dvd_of_dvd_of_dvd hqm hpm)
       · exact hpq rfl
-    obtain ⟨p,a,hp,ha,hma⟩ := prime_power_of_one_prime m hm one
+    obtain ⟨p,a,hp,ha,hma⟩ := q105 m hm one
     rcases bad p hp (hma ▸ dvd_pow_self p (by omega)) with h3 | h7
     · exact hex ⟨a,ha,Or.inl (by simpa [h3] using hma)⟩
     · exact hex ⟨a,ha,Or.inr (by simpa [h7] using hma)⟩
   obtain ⟨r,hr,hrm,hr3,hr7⟩ := good
-  exact global_of_good_prime localPairs m ho r hr hrm hr3 hr7
+  exact q126 localPairs m ho r hr hrm hr3 hr7
 
-/-- Mixed exceptional-prime powers need no prime-power witness hypothesis. -/
+/-- Mixed exceptional-prime powers need no prime-power q189 hypothesis. -/
 theorem mixed_exists (a b : ℕ) (ha : 1 ≤ a) (hb : 1 ≤ b) :
-    HasPair (3^a * 7^b) := by
-  apply multiple21
+    q80 (3^a * 7^b) := by
+  apply q139
   · have h3 : Odd (3^a) := Odd.pow (by decide : Odd (3 : ℕ))
     have h7 : Odd (7^b) := Odd.pow (by decide : Odd (7 : ℕ))
     exact h3.mul h7
   · exact Nat.mul_dvd_mul (dvd_pow_self 3 (by omega)) (dvd_pow_self 7 (by omega))
 
-end A397683CRT
+end q20
 
-namespace A397683CRT
+namespace q20
 
-/-- Convert a residue-class witness to the exact pinned counting function. -/
-theorem f_ne_zero_of_hasPair {m : ℕ} (hm : 1 < m) (hp : HasPair m) :
+/-- Convert a residue-class q189 to the exact pinned counting function. -/
+theorem q127 {m : ℕ} (hm : 1 < m) (hp : q80 m) :
     OMA.S_oeis_a397683.f m ≠ 0 := by
   obtain ⟨y,uy,uy',eqord⟩ := hp
   let : NeZero m := ⟨by omega⟩
@@ -238,17 +238,17 @@ theorem f_ne_zero_of_hasPair {m : ℕ} (hm : 1 < m) (hp : HasPair m) :
       by simpa [hval] using eqord⟩⟩)
 
 /-- This is the full existence direction required by the original conjecture. -/
-theorem global_f_ne_zero (localPairs : PrimePowerInput)
+theorem q154 (localPairs : q37)
     (m : ℕ) (ho : Odd m) (hm : 1 < m)
     (hex : ¬ ∃ k : ℕ, 1 ≤ k ∧ (m = 3^k ∨ m = 7^k)) :
     OMA.S_oeis_a397683.f m ≠ 0 :=
-  f_ne_zero_of_hasPair hm (global_exists localPairs m ho hm hex)
+  q127 hm (q186 localPairs m ho hm hex)
 
 /-- Final theorem assembly, separating the two accepted obstruction proofs
 from the genuinely missing local existence input. -/
-theorem characterization_of_primePowerInput (localPairs : PrimePowerInput)
-    (obstruction3 : ∀ k : ℕ, 1 ≤ k → OMA.S_oeis_a397683.f (3^k) = 0)
-    (obstruction7 : ∀ k : ℕ, 1 ≤ k → OMA.S_oeis_a397683.f (7^k) = 0) :
+theorem q68 (localPairs : q37)
+    (q75 : ∀ k : ℕ, 1 ≤ k → OMA.S_oeis_a397683.f (3^k) = 0)
+    (q74 : ∀ k : ℕ, 1 ≤ k → OMA.S_oeis_a397683.f (7^k) = 0) :
     ∀ m : ℕ, Odd m → (OMA.S_oeis_a397683.f m = 0 ↔
       ∃ k : ℕ, 1 ≤ k ∧ (m = 3^k ∨ m = 7^k)) := by
   intro m ho
@@ -260,12 +260,12 @@ theorem characterization_of_primePowerInput (localPairs : PrimePowerInput)
       subst m
       exact Nat.one_ne_zero hz
     have hm : 1 < m := by obtain ⟨k,hk⟩ := ho; omega
-    exact global_f_ne_zero localPairs m ho hm hex hz
+    exact q154 localPairs m ho hm hex hz
   · rintro ⟨k,hk,h3 | h7⟩
-    · rw [h3]; exact obstruction3 k hk
-    · rw [h7]; exact obstruction7 k hk
+    · rw [h3]; exact q75 k hk
+    · rw [h7]; exact q74 k hk
 
-end A397683CRT
+end q20
 
 end
 
@@ -280,7 +280,7 @@ negative-one power parity equivalence for the reduction modulo 3. -/
 
 open OMA.S_oeis_a397683
 
-theorem A397683CRT.obstruction3 : ∀ k : ℕ, 1 ≤ k → f (3 ^ k) = 0 := by
+theorem q20.q75 : ∀ k : ℕ, 1 ≤ k → f (3 ^ k) = 0 := by
   intro k hk
   have hne : 3 ^ k ≠ 1 := by
     have : 3 ≤ 3 ^ k := by
@@ -338,7 +338,7 @@ coprime to `7`, which divides `d` but not `o·7^(k-1)`. -/
 
 open OMA.S_oeis_a397683
 
-namespace OMA.S397683H4
+namespace OMA.q158
 
 theorem lte7 (a : ℤ) (ha : (7 : ℤ) ∣ a - 1) : ∀ i : ℕ, (7 : ℤ) ^ (i + 1) ∣ a ^ (7 ^ i) - 1 := by
   intro i
@@ -363,13 +363,13 @@ theorem down (z d k : ℕ) (hk : 1 ≤ k) (h : (z : ZMod (7 ^ k)) ^ d = 1) : (z 
   have hmap := congrArg (ZMod.castHom h7 (ZMod 7)) h
   rwa [map_pow, map_natCast, map_one] at hmap
 
-theorem cast_mod (z : ℕ) : (z : ZMod 7) = ((z % 7 : ℕ) : ZMod 7) := (ZMod.natCast_mod z 7).symm
+theorem q128 (z : ℕ) : (z : ZMod 7) = ((z % 7 : ℕ) : ZMod 7) := (ZMod.natCast_mod z 7).symm
 
-theorem pow_mod6 (a : ZMod 7) (ha : a ≠ 0) (d : ℕ) : a ^ d = a ^ (d % 6) := by
+theorem q72 (a : ZMod 7) (ha : a ≠ 0) (d : ℕ) : a ^ d = a ^ (d % 6) := by
   have : Fact (Nat.Prime 7) := ⟨by decide⟩
   exact pow_eq_pow_mod d (ZMod.pow_card_sub_one_eq_one ha)
 
-theorem not_dvd_mul (q o k : ℕ) (hq : q.Prime) (hq7 : q ≠ 7) (hqo : ¬ q ∣ o) :
+theorem q50 (q o k : ℕ) (hq : q.Prime) (hq7 : q ≠ 7) (hqo : ¬ q ∣ o) :
     ¬ q ∣ o * 7 ^ (k - 1) := by
   intro h
   rcases (Nat.Prime.dvd_mul hq).mp h with h | h
@@ -377,10 +377,10 @@ theorem not_dvd_mul (q o k : ℕ) (hq : q.Prime) (hq7 : q ≠ 7) (hqo : ¬ q ∣
   · have := (Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow h)
     exact hq7 this
 
-end OMA.S397683H4
+end OMA.q158
 
-open OMA.S397683H4 in
-theorem A397683CRT.obstruction7 : ∀ k : ℕ, 1 ≤ k → f (7 ^ k) = 0 := by
+open OMA.q158 in
+theorem q20.q74 : ∀ k : ℕ, 1 ≤ k → f (7 ^ k) = 0 := by
   intro k hk
   have hne : 7 ^ k ≠ 1 := by
     have : 7 ≤ 7 ^ k := by
@@ -401,70 +401,70 @@ theorem A397683CRT.obstruction7 : ∀ k : ℕ, 1 ≤ k → f (7 ^ k) = 0 := by
     rw [hd, hord]; exact pow_orderOf_eq_one _
   have dx := down x d k hk hpx
   have dx1 := down (x + 1) d k hk hpx1
-  rw [cast_mod] at dx dx1
+  rw [q128] at dx dx1
   have hdx : ∀ o, ((x % 7 : ℕ) : ZMod 7) ^ o = 1 → d ∣ o * 7 ^ (k - 1) := fun o ho => by
     rw [hd]
-    exact orderOf_dvd_of_pow_eq_one (up x o k hk (by rw [cast_mod]; exact ho))
+    exact orderOf_dvd_of_pow_eq_one (up x o k hk (by rw [q128]; exact ho))
   have hdx1 : ∀ o, (((x + 1) % 7 : ℕ) : ZMod 7) ^ o = 1 → d ∣ o * 7 ^ (k - 1) := fun o ho => by
     rw [hd, hord]
-    exact orderOf_dvd_of_pow_eq_one (up (x + 1) o k hk (by rw [cast_mod]; exact ho))
+    exact orderOf_dvd_of_pow_eq_one (up (x + 1) o k hk (by rw [q128]; exact ho))
   have hr : x % 7 = 1 ∨ x % 7 = 2 ∨ x % 7 = 3 ∨ x % 7 = 4 ∨ x % 7 = 5 := by omega
   have h6 : d % 6 < 6 := Nat.mod_lt _ (by norm_num)
   rcases hr with hr | hr | hr | hr | hr
   · -- x ≡ 1, x+1 ≡ 2 : 3 ∣ d, d ∣ 7^(k-1)
     have hm : (x + 1) % 7 = 2 := by omega
     rw [hm] at dx1
-    rw [pow_mod6 _ (by decide)] at dx1
+    rw [q72 _ (by decide)] at dx1
     have h3 : 3 ∣ d := by
       interval_cases h : d % 6 <;> first | omega | (exfalso; revert dx1; decide)
     have := hdx 1 (by rw [hr]; norm_num)
-    exact not_dvd_mul 3 1 k (by norm_num) (by norm_num) (by norm_num) (h3.trans this)
+    exact q50 3 1 k (by norm_num) (by norm_num) (by norm_num) (h3.trans this)
   · -- x ≡ 2 (order 3), x+1 ≡ 3 (order 6)
     have hm : (x + 1) % 7 = 3 := by omega
     rw [hm] at dx1
-    rw [pow_mod6 _ (by decide)] at dx1
+    rw [q72 _ (by decide)] at dx1
     have h2 : 2 ∣ d := by
       interval_cases h : d % 6 <;> first | omega | (exfalso; revert dx1; decide)
     have := hdx 3 (by rw [hr]; decide)
-    exact not_dvd_mul 2 3 k (by norm_num) (by norm_num) (by norm_num) (h2.trans this)
+    exact q50 2 3 k (by norm_num) (by norm_num) (by norm_num) (h2.trans this)
   · -- x ≡ 3 (order 6), x+1 ≡ 4 (order 3)
     have hm : (x + 1) % 7 = 4 := by omega
     rw [hr] at dx
-    rw [pow_mod6 _ (by decide)] at dx
+    rw [q72 _ (by decide)] at dx
     have h2 : 2 ∣ d := by
       interval_cases h : d % 6 <;> first | omega | (exfalso; revert dx; decide)
     have := hdx1 3 (by rw [hm]; decide)
-    exact not_dvd_mul 2 3 k (by norm_num) (by norm_num) (by norm_num) (h2.trans this)
+    exact q50 2 3 k (by norm_num) (by norm_num) (by norm_num) (h2.trans this)
   · -- x ≡ 4 (order 3), x+1 ≡ 5 (order 6)
     have hm : (x + 1) % 7 = 5 := by omega
     rw [hm] at dx1
-    rw [pow_mod6 _ (by decide)] at dx1
+    rw [q72 _ (by decide)] at dx1
     have h2 : 2 ∣ d := by
       interval_cases h : d % 6 <;> first | omega | (exfalso; revert dx1; decide)
     have := hdx 3 (by rw [hr]; decide)
-    exact not_dvd_mul 2 3 k (by norm_num) (by norm_num) (by norm_num) (h2.trans this)
+    exact q50 2 3 k (by norm_num) (by norm_num) (by norm_num) (h2.trans this)
   · -- x ≡ 5 (order 6), x+1 ≡ 6 (order 2)
     have hm : (x + 1) % 7 = 6 := by omega
     rw [hr] at dx
-    rw [pow_mod6 _ (by decide)] at dx
+    rw [q72 _ (by decide)] at dx
     have h3 : 3 ∣ d := by
       interval_cases h : d % 6 <;> first | omega | (exfalso; revert dx; decide)
     have := hdx1 2 (by rw [hm]; decide)
-    exact not_dvd_mul 3 2 k (by norm_num) (by norm_num) (by norm_num) (h3.trans this)
+    exact q50 3 2 k (by norm_num) (by norm_num) (by norm_num) (h3.trans this)
 
 end
 
 section
 
 /-! Port of accepted upstream A397683 simultaneous lifting arithmetic,
-with the short `primePowerOrderLift` from its accepted reduction. Original
+with the short `q65` from its accepted reduction. Original
 file credits are retained in the local handoff; no placeholder reduction
 or target theorem is imported. -/
-namespace A397683PrimePowerLift
+namespace q45
 
 /-- For `x ^ d - 1 = p s`, the lift `x + k p` has
 `(x + k p) ^ d - x ^ d ≡ p (x^(d-1) d k) (mod p²)`. -/
-theorem lift_mod (p x k : ℤ) (n : ℕ) :
+theorem q178 (p x k : ℤ) (n : ℕ) :
     p ^ 2 ∣ (x + k * p) ^ n - x ^ n - p * (x ^ (n - 1) * n * k) := by
   have h := sq_dvd_add_pow_sub_sub (k * p) x n
   have h2 : p ^ 2 ∣ (k * p) ^ 2 := ⟨k ^ 2, by ring⟩
@@ -570,7 +570,7 @@ theorem main (p x d : ℕ) (hp : p.Prime) (hodd : Odd p) (hx1 : 1 ≤ x) (hxp : 
   · simp [Nat.ModEq, Nat.add_mul_mod_self_right]
   · intro htd
     obtain ⟨m, hm⟩ := htd
-    obtain ⟨q, hq⟩ := lift_mod (p : ℤ) (x : ℤ) (k : ℤ) d
+    obtain ⟨q, hq⟩ := q178 (p : ℤ) (x : ℤ) (k : ℤ) d
     have hyt : (((x + k * p) ^ d : ℕ) : ℤ) = 1 + p * t := by
       have : (x + k * p) ^ d = 1 + p * t := by omega
       exact_mod_cast this
@@ -585,7 +585,7 @@ theorem main (p x d : ℕ) (hp : p.Prime) (hodd : Odd p) (hx1 : 1 ≤ x) (hxp : 
     rw [hc]; linear_combination this
   · intro hud
     obtain ⟨m, hm⟩ := hud
-    obtain ⟨q, hq⟩ := lift_mod (p : ℤ) ((x : ℤ) + 1) (k : ℤ) d
+    obtain ⟨q, hq⟩ := q178 (p : ℤ) ((x : ℤ) + 1) (k : ℤ) d
     have hyt : (((x + k * p + 1) ^ d : ℕ) : ℤ) = 1 + p * u := by
       have : (x + k * p + 1) ^ d = 1 + p * u := by omega
       exact_mod_cast this
@@ -599,7 +599,7 @@ theorem main (p x d : ℕ) (hp : p.Prime) (hodd : Odd p) (hx1 : 1 ≤ x) (hxp : 
     push_cast at this
     rw [hc']; linear_combination this
 
-theorem primePowerOrderLift {p x d t : ℕ} (hp : p.Prime) (ho : p ≠ 2)
+theorem q65 {p x d t : ℕ} (hp : p.Prime) (ho : p ≠ 2)
     (hd : d ≠ 0) (hbase : orderOf (x : ZMod p) = d)
     (hpow : x ^ d = 1 + p * t) (ht : ¬ (p : ℤ) ∣ (t : ℤ)) (n : ℕ) :
     orderOf (x : ZMod (p ^ (n+1))) = d * p ^ n := by
@@ -614,8 +614,8 @@ theorem primePowerOrderLift {p x d t : ℕ} (hp : p.Prime) (ho : p ≠ 2)
   rw [← h, Nat.mul_div_cancel' hdiv']
 
 
-theorem hasEvenPair_prime_power : ∀ p n : ℕ, p.Prime → Odd p → 1 ≤ n →
-    A397683CRT.HasEvenPair p → A397683CRT.HasEvenPair (p^n) := by
+theorem q110 : ∀ p n : ℕ, p.Prime → Odd p → 1 ≤ n →
+    q20.q64 p → q20.q64 (p^n) := by
   intro p n hp hodd hn ⟨v, hv, hv1, hord, h2⟩
   have := Fact.mk hp
   have hp1 : 1 < p := hp.one_lt
@@ -642,11 +642,11 @@ theorem hasEvenPair_prime_power : ∀ p n : ℕ, p.Prime → Odd p → 1 ≤ n �
   have oy : orderOf (y : ZMod (p^n)) = d*p^(n-1) := by
     have heq : n = (n-1)+1 := by omega
     conv_lhs => rw [heq]
-    exact primePowerOrderLift hp hp2 hd0 (by rw [hyxz, hdx]) hyt ht (n-1)
+    exact q65 hp hp2 hd0 (by rw [hyxz, hdx]) hyt ht (n-1)
   have oy1 : orderOf ((y+1 : ℕ) : ZMod (p^n)) = d*p^(n-1) := by
     have heq : n = (n-1)+1 := by omega
     conv_lhs => rw [heq]
-    exact primePowerOrderLift hp hp2 hd0 (by rw [hy1xz, hdx1]) hyu hu (n-1)
+    exact q65 hp hp2 hd0 (by rw [hy1xz, hdx1]) hyu hu (n-1)
   have hcop : ∀ z : ℕ, (z : ZMod p) ≠ 0 → IsUnit (z : ZMod (p ^ n)) := by
     intro z hz
     rw [ZMod.isUnit_iff_coprime]
@@ -662,140 +662,140 @@ theorem hasEvenPair_prime_power : ∀ p n : ℕ, p.Prime → Odd p → 1 ≤ n �
   · rw [oy]; exact Dvd.dvd.mul_right h2 _
 
 
-def PrimeInput : Prop := ∀ p : ℕ,
-  p.Prime → Odd p → p ≠ 3 → p ≠ 7 → A397683CRT.HasEvenPair p
+def q142 : Prop := ∀ p : ℕ,
+  p.Prime → Odd p → p ≠ 3 → p ≠ 7 → q20.q64 p
 
 /-- The exact local interface consumed by the checked CRT global theorem. -/
-theorem primePowerInput_of_primeInput (h : PrimeInput) : A397683CRT.PrimePowerInput := by
+theorem q87 (h : q142) : q20.q37 := by
   intro p a hp ho hp3 hp7 ha
-  exact hasEvenPair_prime_power p a hp ho ha (h p hp ho hp3 hp7)
+  exact q110 p a hp ho ha (h p hp ho hp3 hp7)
 
-end A397683PrimePowerLift
+end q45
 
 end
 
 
 section
 
-namespace A397683Threshold
+namespace q27
 open Finset
 
-def primeFloor (i : ℕ) : ℕ :=
+def q4 (i : ℕ) : ℕ :=
   [2,3,7,11,13,17,19,23,29,31,37,41,43,47].getD i 47
 
 def core (w : ℕ) : ℕ := if w ≤ 1 then 1 else if w ≤ 7 then 2 else 3
 
-def bound (w : ℕ) : ℕ :=
+def q147 (w : ℕ) : ℕ :=
   [0,36,324,3944,19098,73741,258542,1093162,3502580,7595456,
     16978785,38442347,96355652,321586627].getD w 0
 
-def delta (w : ℕ) (q : ℕ → ℕ) : ℚ :=
+def q15 (w : ℕ) (q : ℕ → ℕ) : ℚ :=
   1 - 2 * ∑ i ∈ range w, if core w ≤ i then (1 : ℚ) / q i else 0
 
-def sieveSquare (w : ℕ) (d : ℚ) : ℚ :=
+def q40 (w : ℕ) (d : ℚ) : ℚ :=
   ((4 : ℚ) ^ core w * (1 + 2 * (w - core w : ℕ) / d) + 2) ^ 2
 
 /-- Exact finite arithmetic for the thirteen core choices. -/
-theorem table : ∀ w : Fin 14, 1 ≤ w.val →
-    0 < delta w.val primeFloor ∧
-    sieveSquare w.val (delta w.val primeFloor) ≤ bound w.val ∧
-    (w.val ≤ 6 → bound w.val < 260000) ∧
-    (7 ≤ w.val → bound w.val < ∏ i ∈ range w.val, primeFloor i) := by
+theorem q193 : ∀ w : Fin 14, 1 ≤ w.val →
+    0 < q15 w.val q4 ∧
+    q40 w.val (q15 w.val q4) ≤ q147 w.val ∧
+    (w.val ≤ 6 → q147 w.val < 260000) ∧
+    (7 ≤ w.val → q147 w.val < ∏ i ∈ range w.val, q4 i) := by
   intro ⟨w, hw⟩ hw1
   change 1 ≤ w at hw1
   interval_cases w <;>
-    norm_num [delta, sieveSquare, primeFloor, core, bound, sum_range_succ, prod_range_succ] at *
+    norm_num [q15, q40, q4, core, q147, sum_range_succ, prod_range_succ] at *
 
 /-- The fourteen smallest admissible distinct factors already exceed
 three halves of the unsieved exponential scale. -/
-theorem fourteen_product :
-    3 * 16 ^ 14 ≤ 2 * ∏ i ∈ range 14, primeFloor i := by
+theorem q155 :
+    3 * 16 ^ 14 ≤ 2 * ∏ i ∈ range 14, q4 i := by
   decide
 
-private theorem floor_pos : ∀ i : Fin 14, 0 < primeFloor i.val := by decide
+private theorem q217 : ∀ i : Fin 14, 0 < q4 i.val := by decide
 
-/-- Coordinatewise larger primes make the sieve delta larger. -/
-theorem delta_mono {w : ℕ} (hw : w ≤ 13) (q : ℕ → ℕ)
-    (hq : ∀ i < w, primeFloor i ≤ q i) :
-    delta w primeFloor ≤ delta w q := by
-  unfold delta
+/-- Coordinatewise larger primes make the sieve q15 larger. -/
+theorem q213 {w : ℕ} (hw : w ≤ 13) (q : ℕ → ℕ)
+    (hq : ∀ i < w, q4 i ≤ q i) :
+    q15 w q4 ≤ q15 w q := by
+  unfold q15
   have hs : (∑ i ∈ range w, if core w ≤ i then (1 : ℚ) / q i else 0) ≤
-      ∑ i ∈ range w, if core w ≤ i then (1 : ℚ) / primeFloor i else 0 := by
+      ∑ i ∈ range w, if core w ≤ i then (1 : ℚ) / q4 i else 0 := by
     apply sum_le_sum
     intro i hi
     split_ifs
     · have hiw := mem_range.mp hi
-      have hpos : (0 : ℚ) < primeFloor i := by
-        exact_mod_cast floor_pos ⟨i, by omega⟩
+      have hpos : (0 : ℚ) < q4 i := by
+        exact_mod_cast q217 ⟨i, by omega⟩
       apply one_div_le_one_div_of_le hpos
       exact_mod_cast hq i hiw
     · exact le_rfl
   linarith
 
-/-- Explicit checked sieve bound, independent of the character-sum theorem. -/
-theorem sieve_bound {w : ℕ} (hw1 : 1 ≤ w) (hw : w ≤ 13) (q : ℕ → ℕ)
-    (hq : ∀ i < w, primeFloor i ≤ q i) :
-    0 < delta w q ∧ sieveSquare w (delta w q) ≤ bound w := by
-  obtain ⟨hd, hb, _, _⟩ := table ⟨w, by omega⟩ hw1
-  have hm := delta_mono hw q hq
-  have hdq : 0 < delta w q := hd.trans_le hm
+/-- Explicit checked sieve q147, independent of the character-sum theorem. -/
+theorem q124 {w : ℕ} (hw1 : 1 ≤ w) (hw : w ≤ 13) (q : ℕ → ℕ)
+    (hq : ∀ i < w, q4 i ≤ q i) :
+    0 < q15 w q ∧ q40 w (q15 w q) ≤ q147 w := by
+  obtain ⟨hd, hb, _, _⟩ := q193 ⟨w, by omega⟩ hw1
+  have hm := q213 hw q hq
+  have hdq : 0 < q15 w q := hd.trans_le hm
   refine ⟨hdq, le_trans ?_ hb⟩
-  unfold sieveSquare
-  have hdiv : (2 * (w - core w : ℕ) : ℚ) / delta w q ≤
-      (2 * (w - core w : ℕ) : ℚ) / delta w primeFloor := by
+  unfold q40
+  have hdiv : (2 * (w - core w : ℕ) : ℚ) / q15 w q ≤
+      (2 * (w - core w : ℕ) : ℚ) / q15 w q4 := by
     exact div_le_div_of_nonneg_left (by positivity) hd hm
-  have hnonneg : 0 ≤ (4 : ℚ) ^ core w * (1 + 2 * (w - core w : ℕ) / delta w q) + 2 := by
+  have hnonneg : 0 ≤ (4 : ℚ) ^ core w * (1 + 2 * (w - core w : ℕ) / q15 w q) + 2 := by
     positivity
   gcongr
 
 /-- If at most six factors occur, the single finite cutoff suffices. -/
-theorem small_eligible {w p : ℕ} (hw1 : 1 ≤ w) (hw : w ≤ 6) (hp : 260000 ≤ p)
-    (q : ℕ → ℕ) (hq : ∀ i < w, primeFloor i ≤ q i) :
-    0 < delta w q ∧ sieveSquare w (delta w q) < p := by
-  obtain ⟨hd, hb⟩ := sieve_bound hw1 (by omega) q hq
-  have ht := (table ⟨w, by omega⟩ hw1).2.2.1 hw
+theorem q173 {w p : ℕ} (hw1 : 1 ≤ w) (hw : w ≤ 6) (hp : 260000 ≤ p)
+    (q : ℕ → ℕ) (hq : ∀ i < w, q4 i ≤ q i) :
+    0 < q15 w q ∧ q40 w (q15 w q) < p := by
+  obtain ⟨hd, hb⟩ := q124 hw1 (by omega) q hq
+  have ht := (q193 ⟨w, by omega⟩ hw1).2.2.1 hw
   exact ⟨hd, hb.trans_lt (by exact_mod_cast lt_of_lt_of_le ht hp)⟩
 
 /-- With seven through thirteen factors, their product alone gives eligibility. -/
-theorem medium_eligible {w p : ℕ} (hw1 : 7 ≤ w) (hw : w ≤ 13)
-    (q : ℕ → ℕ) (hq : ∀ i < w, primeFloor i ≤ q i)
+theorem q164 {w p : ℕ} (hw1 : 7 ≤ w) (hw : w ≤ 13)
+    (q : ℕ → ℕ) (hq : ∀ i < w, q4 i ≤ q i)
     (hp : (∏ i ∈ range w, q i) < p) :
-    0 < delta w q ∧ sieveSquare w (delta w q) < p := by
-  obtain ⟨hd, hb⟩ := sieve_bound (by omega) hw q hq
-  have ht := (table ⟨w, by omega⟩ (show 1 ≤ w by omega)).2.2.2 hw1
-  have hprod : (∏ i ∈ range w, primeFloor i) ≤ ∏ i ∈ range w, q i := by
+    0 < q15 w q ∧ q40 w (q15 w q) < p := by
+  obtain ⟨hd, hb⟩ := q124 (by omega) hw q hq
+  have ht := (q193 ⟨w, by omega⟩ (show 1 ≤ w by omega)).2.2.2 hw1
+  have hprod : (∏ i ∈ range w, q4 i) ≤ ∏ i ∈ range w, q i := by
     exact prod_le_prod' (fun i hi => hq i (mem_range.mp hi))
   exact ⟨hd, hb.trans_lt (by exact_mod_cast lt_of_lt_of_le ht hprod |>.trans hp)⟩
 
-private theorem floor_le47 : ∀ i : Fin 14, primeFloor i.val ≤ 47 := by decide
+private theorem q212 : ∀ i : Fin 14, q4 i.val ≤ 47 := by decide
 
-private theorem prime_gap : ∀ i : Fin 13, ∀ n : Fin 48,
-    primeFloor i.val < n.val → n.val < primeFloor (i.val + 1) →
+private theorem q216 : ∀ i : Fin 13, ∀ n : Fin 48,
+    q4 i.val < n.val → n.val < q4 (i.val + 1) →
       ¬ n.val.Prime ∨ n.val = 5 := by decide
 
-/-- Sorted distinct prime factors excluding five dominate the eligible list. -/
-theorem coordinate_lower {w : ℕ} (q : ℕ → ℕ)
+/-- Sorted distinct prime factors excluding five dominate the q218 list. -/
+theorem q55 {w : ℕ} (q : ℕ → ℕ)
     (hp : ∀ i < w, (q i).Prime) (h5 : ∀ i < w, q i ≠ 5)
     (hs : ∀ i j, i < j → j < w → q i < q j) :
-    ∀ i, i < w → i < 14 → primeFloor i ≤ q i := by
+    ∀ i, i < w → i < 14 → q4 i ≤ q i := by
   intro i
   induction i with
   | zero =>
     intro hi _
-    simpa only [primeFloor, List.getD_cons_zero] using (hp 0 hi).two_le
+    simpa only [q4, List.getD_cons_zero] using (hp 0 hi).two_le
   | succ i ih =>
     intro hi hi14
     have hprev := ih (by omega) (by omega)
-    have hlt : primeFloor i < q (i+1) := hprev.trans_lt (hs i (i+1) (by omega) hi)
+    have hlt : q4 i < q (i+1) := hprev.trans_lt (hs i (i+1) (by omega) hi)
     by_contra hn
-    have hn' : q (i+1) < primeFloor (i+1) := by omega
-    have hu := floor_le47 ⟨i+1, hi14⟩
-    change primeFloor (i+1) ≤ 47 at hu
-    have hg := prime_gap ⟨i, by omega⟩ ⟨q (i+1), by omega⟩ hlt hn'
+    have hn' : q (i+1) < q4 (i+1) := by omega
+    have hu := q212 ⟨i+1, hi14⟩
+    change q4 (i+1) ≤ 47 at hu
+    have hg := q216 ⟨i, by omega⟩ ⟨q (i+1), by omega⟩ hlt hn'
     exact hg.elim (fun h => h (hp (i+1) hi)) (h5 (i+1) hi)
 
 /-- Elementary exponential comparison used by the unsieved case. -/
-theorem unsieved_square {w : ℕ} (hw : 2 ≤ w) :
+theorem q159 {w : ℕ} (hw : 2 ≤ w) :
     2 * (4 ^ w + 2) ^ 2 < 3 * 16 ^ w := by
   have hz : 16 ≤ 4 ^ w := by
     calc 16 = 4 ^ 2 := by norm_num
@@ -806,13 +806,13 @@ theorem unsieved_square {w : ℕ} (hw : 2 ≤ w) :
   rw [he]
   nlinarith
 
-/-- Fourteen eligible factors and factors at least sixteen thereafter beat
+/-- Fourteen q218 factors and factors at least sixteen thereafter beat
 all remaining unsieved thresholds. -/
-theorem large_product {w : ℕ} (hw : 14 ≤ w) (q : ℕ → ℕ)
-    (hh : ∀ i < 14, primeFloor i ≤ q i)
+theorem q185 {w : ℕ} (hw : 14 ≤ w) (q : ℕ → ℕ)
+    (hh : ∀ i < 14, q4 i ≤ q i)
     (ht : ∀ i, 14 ≤ i → i < w → 16 ≤ q i) :
     (4 ^ w + 2) ^ 2 < ∏ i ∈ range w, q i := by
-  have hhead : (∏ i ∈ range 14, primeFloor i) ≤ ∏ i ∈ range 14, q i :=
+  have hhead : (∏ i ∈ range 14, q4 i) ≤ ∏ i ∈ range 14, q i :=
     prod_le_prod' (fun i hi => hh i (mem_range.mp hi))
   have htail : 16 ^ (w-14) ≤ ∏ i ∈ range (w-14), q (14+i) := by
     calc
@@ -823,36 +823,36 @@ theorem large_product {w : ℕ} (hw : 14 ≤ w) (q : ℕ → ℕ)
         exact ht (14+i) (by omega) (by have := mem_range.mp hi; omega)
   have hp : 3 * 16 ^ w ≤ 2 * ∏ i ∈ range w, q i := by
     rw [← Nat.add_sub_of_le hw, pow_add, prod_range_add]
-    have hmul := Nat.mul_le_mul (fourteen_product.trans (Nat.mul_le_mul_left 2 hhead)) htail
+    have hmul := Nat.mul_le_mul (q155.trans (Nat.mul_le_mul_left 2 hhead)) htail
     nlinarith
-  have hb := unsieved_square (w := w) (by omega)
+  have hb := q159 (w := w) (by omega)
   omega
 
 /-- The unsieved eligibility conclusion for any sorted factor list. -/
-theorem large_eligible {w p : ℕ} (hw : 14 ≤ w) (q : ℕ → ℕ)
+theorem q179 {w p : ℕ} (hw : 14 ≤ w) (q : ℕ → ℕ)
     (hp : ∀ i < w, (q i).Prime) (h5 : ∀ i < w, q i ≠ 5)
     (hs : ∀ i j, i < j → j < w → q i < q j)
     (hprod : (∏ i ∈ range w, q i) < p) :
     (4 ^ w + 2) ^ 2 < p := by
-  apply lt_trans (large_product hw q ?_ ?_) hprod
+  apply lt_trans (q185 hw q ?_ ?_) hprod
   · intro i hi
-    exact coordinate_lower q hp h5 hs i (by omega) hi
+    exact q55 q hp h5 hs i (by omega) hi
   · intro i hi hiw
-    have h13 := coordinate_lower q hp h5 hs 13 (by omega) (by omega)
+    have h13 := q55 q hp h5 hs 13 (by omega) (by omega)
     have hstrict := hs 13 i (by omega) hiw
-    norm_num [primeFloor] at h13
+    norm_num [q4] at h13
     omega
 
 /-- The two remaining residue classes exclude the factor five from p-1. -/
-theorem five_excluded {p : ℕ} (hp : p % 20 = 3 ∨ p % 20 = 7) : ¬ 5 ∣ p-1 := by
+theorem q187 {p : ℕ} (hp : p % 20 = 3 ∨ p % 20 = 7) : ¬ 5 ∣ p-1 := by
   intro h
   have hmod := Nat.mod_eq_zero_of_dvd h
   have hreduce : (p % 20) % 5 = p % 5 := Nat.mod_mod_of_dvd p (by decide : 5 ∣ 20)
   rcases hp with hp | hp <;> omega
 
 /-- Pure arithmetic eligibility in a form directly consumable by the character
-sieve: the chosen core, positive delta, and its strict threshold inequality. -/
-theorem eligible {w p : ℕ} (hw : 1 ≤ w) (hp : 260000 ≤ p) (q : ℕ → ℕ)
+sieve: the chosen core, positive q15, and its strict threshold inequality. -/
+theorem q218 {w p : ℕ} (hw : 1 ≤ w) (hp : 260000 ≤ p) (q : ℕ → ℕ)
     (hprime : ∀ i < w, (q i).Prime) (h5 : ∀ i < w, q i ≠ 5)
     (hs : ∀ i j, i < j → j < w → q i < q j)
     (hprod : (∏ i ∈ range w, q i) < p) :
@@ -860,17 +860,17 @@ theorem eligible {w p : ℕ} (hw : 1 ≤ w) (hp : 260000 ≤ p) (q : ℕ → ℕ
       let d : ℚ := 1 - 2 * ∑ i ∈ range w, if k ≤ i then (1 : ℚ) / q i else 0
       0 < d ∧ ((4 : ℚ)^k * (1 + 2 * (w-k : ℕ) / d) + 2)^2 < p := by
   by_cases hsmall : w ≤ 13
-  · have hq : ∀ i < w, primeFloor i ≤ q i :=
-      fun i hi => coordinate_lower q hprime h5 hs i hi (by omega)
-    have hbound : 0 < delta w q ∧ sieveSquare w (delta w q) < p := by
+  · have hq : ∀ i < w, q4 i ≤ q i :=
+      fun i hi => q55 q hprime h5 hs i hi (by omega)
+    have hbound : 0 < q15 w q ∧ q40 w (q15 w q) < p := by
       by_cases h6 : w ≤ 6
-      · exact small_eligible hw h6 hp q hq
-      · exact medium_eligible (by omega) hsmall q hq hprod
+      · exact q173 hw h6 hp q hq
+      · exact q164 (by omega) hsmall q hq hprod
     refine ⟨core w, ?_, hbound⟩
     unfold core
     split_ifs <;> omega
   · have hlarge : 14 ≤ w := by omega
-    have hbound := large_eligible hlarge q hprime h5 hs hprod
+    have hbound := q179 hlarge q hprime h5 hs hprod
     have hz : (∑ i ∈ range w, if w ≤ i then (1 : ℚ) / q i else 0) = 0 := by
       apply sum_eq_zero
       intro i hi
@@ -882,7 +882,7 @@ theorem eligible {w p : ℕ} (hw : 1 ≤ w) (hp : 260000 ≤ p) (q : ℕ → ℕ
     exact ⟨by norm_num, by exact_mod_cast hbound⟩
 
 /-- The same interface with exclusion of five derived from the residue class. -/
-theorem eligible_of_residue {w p : ℕ} (hw : 1 ≤ w) (hp : 260000 ≤ p)
+theorem q134 {w p : ℕ} (hw : 1 ≤ w) (hp : 260000 ≤ p)
     (hres : p % 20 = 3 ∨ p % 20 = 7) (q : ℕ → ℕ)
     (hprime : ∀ i < w, (q i).Prime) (hfactor : ∀ i < w, q i ∣ p-1)
     (hs : ∀ i j, i < j → j < w → q i < q j)
@@ -890,145 +890,145 @@ theorem eligible_of_residue {w p : ℕ} (hw : 1 ≤ w) (hp : 260000 ≤ p)
     ∃ k : ℕ, k ≤ w ∧
       let d : ℚ := 1 - 2 * ∑ i ∈ range w, if k ≤ i then (1 : ℚ) / q i else 0
       0 < d ∧ ((4 : ℚ)^k * (1 + 2 * (w-k : ℕ) / d) + 2)^2 < p := by
-  apply eligible hw hp q hprime ?_ hs hprod
+  apply q218 hw hp q hprime ?_ hs hprod
   intro i hi heq
-  exact five_excluded hres (heq ▸ hfactor i hi)
+  exact q187 hres (heq ▸ hfactor i hi)
 
-end A397683Threshold
+end q27
 
 end
 
 section
 
-namespace A397683Threshold
+namespace q27
 open Finset
 
 /-- Increasing distinct prime-factor enumeration, extended by zero. -/
-noncomputable def sortedFactors (n i : ℕ) : ℕ :=
+noncomputable def q5 (n i : ℕ) : ℕ :=
   if hi : i < n.primeFactors.card then n.primeFactors.orderEmbOfFin rfl ⟨i, hi⟩ else 0
 
-lemma sortedFactors_mem (n i : ℕ) (hi : i < n.primeFactors.card) :
-    sortedFactors n i ∈ n.primeFactors := by
-  simp only [sortedFactors, dif_pos hi]
+lemma q30 (n i : ℕ) (hi : i < n.primeFactors.card) :
+    q5 n i ∈ n.primeFactors := by
+  simp only [q5, dif_pos hi]
   exact orderEmbOfFin_mem _ _ _
 
-lemma sortedFactors_strict (n i j : ℕ) (hij : i < j) (hj : j < n.primeFactors.card) :
-    sortedFactors n i < sortedFactors n j := by
+lemma q48 (n i j : ℕ) (hij : i < j) (hj : j < n.primeFactors.card) :
+    q5 n i < q5 n j := by
   have hi : i < n.primeFactors.card := hij.trans hj
-  simp only [sortedFactors, dif_pos hi, dif_pos hj]
+  simp only [q5, dif_pos hi, dif_pos hj]
   exact (n.primeFactors.orderEmbOfFin rfl).strictMono hij
 
-lemma prod_sortedFactors (n : ℕ) :
-    (∏ i ∈ range n.primeFactors.card, sortedFactors n i) = ∏ q ∈ n.primeFactors, q := by
+lemma q137 (n : ℕ) :
+    (∏ i ∈ range n.primeFactors.card, q5 n i) = ∏ q ∈ n.primeFactors, q := by
   classical
-  apply prod_bij (fun i _ => sortedFactors n i)
+  apply prod_bij (fun i _ => q5 n i)
   · intro i hi
-    exact sortedFactors_mem n i (mem_range.mp hi)
+    exact q30 n i (mem_range.mp hi)
   · intro i hi j hj heq
     have hi' := mem_range.mp hi
     have hj' := mem_range.mp hj
-    simp only [sortedFactors, dif_pos hi', dif_pos hj'] at heq
+    simp only [q5, dif_pos hi', dif_pos hj'] at heq
     exact congrArg Fin.val ((n.primeFactors.orderEmbOfFin rfl).injective heq)
   · intro q hq
     let i := (n.primeFactors.orderIsoOfFin rfl).symm ⟨q, hq⟩
     refine ⟨i.val, mem_range.mpr i.isLt, ?_⟩
-    simp only [sortedFactors, dif_pos i.isLt]
+    simp only [q5, dif_pos i.isLt]
     change ↑(n.primeFactors.orderIsoOfFin rfl i) = q
     simp [i]
   · intro i _
     rfl
 
 /-- Sieve eligibility directly from the actual distinct prime factors of p-1. -/
-theorem primeFactors_eligible (p : ℕ) (hp : 260000 ≤ p)
+theorem q117 (p : ℕ) (hp : 260000 ≤ p)
     (hres : p % 20 = 3 ∨ p % 20 = 7) :
     ∃ k : ℕ, k ≤ (p-1).primeFactors.card ∧
       let w := (p-1).primeFactors.card
       let d : ℚ := 1 - 2 * ∑ i ∈ range w,
-        if k ≤ i then (1 : ℚ) / sortedFactors (p-1) i else 0
+        if k ≤ i then (1 : ℚ) / q5 (p-1) i else 0
       0 < d ∧ ((4 : ℚ)^k * (1 + 2 * (w-k : ℕ) / d) + 2)^2 < p := by
   have hw : 1 ≤ (p-1).primeFactors.card := by
     exact card_pos.mpr (Nat.nonempty_primeFactors.mpr (by omega))
-  apply eligible_of_residue hw hp hres (sortedFactors (p-1))
+  apply q134 hw hp hres (q5 (p-1))
   · intro i hi
-    exact Nat.prime_of_mem_primeFactors (sortedFactors_mem _ _ hi)
+    exact Nat.prime_of_mem_primeFactors (q30 _ _ hi)
   · intro i hi
-    exact Nat.dvd_of_mem_primeFactors (sortedFactors_mem _ _ hi)
+    exact Nat.dvd_of_mem_primeFactors (q30 _ _ hi)
   · intro i j hij hj
-    exact sortedFactors_strict _ _ _ hij hj
-  · rw [prod_sortedFactors]
+    exact q48 _ _ _ hij hj
+  · rw [q137]
     exact lt_of_le_of_lt (Nat.le_of_dvd (by omega : 0 < p-1) (Nat.prod_primeFactors_dvd _))
       (by omega)
 
-end A397683Threshold
+end q27
 
 end
 
 section
 
-namespace A397683Threshold
+namespace q27
 open Finset
 
-noncomputable def factorCore (N k : ℕ) : Finset ℕ :=
-  (range k).image (sortedFactors N)
+noncomputable def q38 (N k : ℕ) : Finset ℕ :=
+  (range k).image (q5 N)
 
-noncomputable def factorTail (N k : ℕ) : Finset ℕ :=
-  ((range N.primeFactors.card).filter (fun i => k ≤ i)).image (sortedFactors N)
+noncomputable def q19 (N k : ℕ) : Finset ℕ :=
+  ((range N.primeFactors.card).filter (fun i => k ≤ i)).image (q5 N)
 
-lemma sortedFactors_inj {N i j : ℕ} (hi : i < N.primeFactors.card)
-    (hj : j < N.primeFactors.card) (heq : sortedFactors N i = sortedFactors N j) : i = j := by
+lemma q43 {N i j : ℕ} (hi : i < N.primeFactors.card)
+    (hj : j < N.primeFactors.card) (heq : q5 N i = q5 N j) : i = j := by
   by_contra h
   rcases lt_or_gt_of_ne h with hij | hji
-  · exact (ne_of_lt (sortedFactors_strict N i j hij hj)) heq
-  · exact (ne_of_lt (sortedFactors_strict N j i hji hi)) heq.symm
+  · exact (ne_of_lt (q48 N i j hij hj)) heq
+  · exact (ne_of_lt (q48 N j i hji hi)) heq.symm
 
-lemma factorCore_subset (N k : ℕ) (hk : k ≤ N.primeFactors.card) :
-    factorCore N k ⊆ N.primeFactors := by
+lemma q52 (N k : ℕ) (hk : k ≤ N.primeFactors.card) :
+    q38 N k ⊆ N.primeFactors := by
   intro q hq
   obtain ⟨i, hi, rfl⟩ := mem_image.mp hq
-  exact sortedFactors_mem N i ((mem_range.mp hi).trans_le hk)
+  exact q30 N i ((mem_range.mp hi).trans_le hk)
 
-lemma factorTail_subset (N k : ℕ) : factorTail N k ⊆ N.primeFactors := by
+lemma q51 (N k : ℕ) : q19 N k ⊆ N.primeFactors := by
   intro q hq
   obtain ⟨i, hi, rfl⟩ := mem_image.mp hq
-  exact sortedFactors_mem N i (mem_range.mp (mem_filter.mp hi).1)
+  exact q30 N i (mem_range.mp (mem_filter.mp hi).1)
 
-lemma factorCore_card (N k : ℕ) (hk : k ≤ N.primeFactors.card) :
-    (factorCore N k).card = k := by
-  unfold factorCore
+lemma q167 (N k : ℕ) (hk : k ≤ N.primeFactors.card) :
+    (q38 N k).card = k := by
+  unfold q38
   rw [card_image_iff.mpr ?_, card_range]
   intro i hi j hj heq
-  exact sortedFactors_inj ((mem_range.mp hi).trans_le hk) ((mem_range.mp hj).trans_le hk) heq
+  exact q43 ((mem_range.mp hi).trans_le hk) ((mem_range.mp hj).trans_le hk) heq
 
-lemma factorTail_card (N k : ℕ) : (factorTail N k).card = N.primeFactors.card-k := by
+lemma q166 (N k : ℕ) : (q19 N k).card = N.primeFactors.card-k := by
   have hset : (range N.primeFactors.card).filter (fun i => k ≤ i) = Ico k N.primeFactors.card := by
     ext i
     simp only [mem_filter, mem_range, mem_Ico]
     omega
-  unfold factorTail
+  unfold q19
   rw [card_image_iff.mpr ?_, hset, Nat.card_Ico]
   intro i hi j hj heq
-  exact sortedFactors_inj (mem_range.mp (mem_filter.mp hi).1)
+  exact q43 (mem_range.mp (mem_filter.mp hi).1)
     (mem_range.mp (mem_filter.mp hj).1) heq
 
-lemma factorCore_disjoint_factorTail (N k : ℕ) (hk : k ≤ N.primeFactors.card) :
-    Disjoint (factorCore N k) (factorTail N k) := by
+lemma q84 (N k : ℕ) (hk : k ≤ N.primeFactors.card) :
+    Disjoint (q38 N k) (q19 N k) := by
   rw [disjoint_left]
   intro q hq ht
   obtain ⟨i,hi,hqi⟩ := mem_image.mp hq
   obtain ⟨j,hj,hqj⟩ := mem_image.mp ht
   have hi' := mem_range.mp hi
   obtain ⟨hj',hjk⟩ := mem_filter.mp hj
-  have hji := sortedFactors_inj (hi'.trans_le hk) (mem_range.mp hj') (hqi.trans hqj.symm)
+  have hji := q43 (hi'.trans_le hk) (mem_range.mp hj') (hqi.trans hqj.symm)
   omega
 
-lemma factorCore_union_factorTail (N k : ℕ) (hk : k ≤ N.primeFactors.card) :
-    factorCore N k ∪ factorTail N k = N.primeFactors := by
+lemma q94 (N k : ℕ) (hk : k ≤ N.primeFactors.card) :
+    q38 N k ∪ q19 N k = N.primeFactors := by
   apply Subset.antisymm
-  · exact union_subset (factorCore_subset N k hk) (factorTail_subset N k)
+  · exact union_subset (q52 N k hk) (q51 N k)
   · intro q hq
     let i := (N.primeFactors.orderIsoOfFin rfl).symm ⟨q,hq⟩
-    have hqi : sortedFactors N i.val = q := by
-      simp only [sortedFactors, dif_pos i.isLt]
+    have hqi : q5 N i.val = q := by
+      simp only [q5, dif_pos i.isLt]
       change ↑(N.primeFactors.orderIsoOfFin rfl i) = q
       simp [i]
     by_cases hi : i.val < k
@@ -1037,51 +1037,51 @@ lemma factorCore_union_factorTail (N k : ℕ) (hk : k ≤ N.primeFactors.card) :
         mem_filter.mpr ⟨mem_range.mpr i.isLt, by omega⟩,hqi⟩)
 
 lemma factorCore_prime (N k q : ℕ) (hk : k ≤ N.primeFactors.card)
-    (hq : q ∈ factorCore N k) : q.Prime :=
-  Nat.prime_of_mem_primeFactors (factorCore_subset N k hk hq)
+    (hq : q ∈ q38 N k) : q.Prime :=
+  Nat.prime_of_mem_primeFactors (q52 N k hk hq)
 
-lemma factorTail_prime (N k q : ℕ) (hq : q ∈ factorTail N k) : q.Prime :=
-  Nat.prime_of_mem_primeFactors (factorTail_subset N k hq)
+lemma factorTail_prime (N k q : ℕ) (hq : q ∈ q19 N k) : q.Prime :=
+  Nat.prime_of_mem_primeFactors (q51 N k hq)
 
 /-- Reindex any tail sum from its actual factors to the sorted coordinates. -/
-lemma factorTail_sum {R : Type*} [AddCommMonoid R] (N k : ℕ) (f : ℕ → R) :
-    (∑ q ∈ factorTail N k, f q) =
-      ∑ i ∈ range N.primeFactors.card, if k ≤ i then f (sortedFactors N i) else 0 := by
+lemma q181 {R : Type*} [AddCommMonoid R] (N k : ℕ) (f : ℕ → R) :
+    (∑ q ∈ q19 N k, f q) =
+      ∑ i ∈ range N.primeFactors.card, if k ≤ i then f (q5 N i) else 0 := by
   classical
-  unfold factorTail
+  unfold q19
   rw [sum_image]
   · exact sum_filter _ _
   · intro i hi j hj heq
-    exact sortedFactors_inj (mem_range.mp (mem_filter.mp hi).1)
+    exact q43 (mem_range.mp (mem_filter.mp hi).1)
       (mem_range.mp (mem_filter.mp hj).1) heq
 
-/-- Exact bridge from the checked rational delta to the real character sieve. -/
-lemma factorTail_delta_real (N k : ℕ) :
+/-- Exact bridge from the checked rational q15 to the real character sieve. -/
+lemma q121 (N k : ℕ) :
     ((1 - 2 * ∑ i ∈ range N.primeFactors.card,
-      if k ≤ i then (1 : ℚ) / sortedFactors N i else 0 : ℚ) : ℝ) =
-      1 - 2 * ∑ q ∈ factorTail N k, (1 : ℝ) / q := by
-  rw [factorTail_sum]
+      if k ≤ i then (1 : ℚ) / q5 N i else 0 : ℚ) : ℝ) =
+      1 - 2 * ∑ q ∈ q19 N k, (1 : ℝ) / q := by
+  rw [q181]
   push_cast
   simp only [apply_ite, Rat.cast_div, Rat.cast_one, Rat.cast_natCast, Rat.cast_zero]
 
 /-- The exact arithmetic threshold in the real-valued finite-set form used by
 the character sieve. -/
-theorem primeFactors_real_eligible (p : ℕ) (hp : 260000 ≤ p)
+theorem q96 (p : ℕ) (hp : 260000 ≤ p)
     (hres : p % 20 = 3 ∨ p % 20 = 7) :
     ∃ k : ℕ, k ≤ (p-1).primeFactors.card ∧
-      let d : ℝ := 1 - 2 * ∑ q ∈ factorTail (p-1) k, (1 : ℝ) / q
+      let d : ℝ := 1 - 2 * ∑ q ∈ q19 (p-1) k, (1 : ℝ) / q
       0 < d ∧
-        ((4 : ℝ) ^ (factorCore (p-1) k).card *
-          (1 + 2 * ((factorTail (p-1) k).card : ℝ) / d) + 2)^2 < p := by
-  obtain ⟨k,hk,hd,hbound⟩ := primeFactors_eligible p hp hres
+        ((4 : ℝ) ^ (q38 (p-1) k).card *
+          (1 + 2 * ((q19 (p-1) k).card : ℝ) / d) + 2)^2 < p := by
+  obtain ⟨k,hk,hd,hbound⟩ := q117 p hp hres
   refine ⟨k,hk,?_⟩
   dsimp only
-  rw [factorCore_card _ _ hk, factorTail_card, ← factorTail_delta_real]
+  rw [q167 _ _ hk, q166, ← q121]
   constructor
   · exact_mod_cast hd
   · exact_mod_cast hbound
 
-end A397683Threshold
+end q27
 
 end
 
@@ -1092,9 +1092,9 @@ section
 credit PanPapag's reciprocal witnesses and finite certificates, Ciphore's
 original reduction, and the published Codex reduction author. The reflection
 and even-order interfaces below are new integration lemmas. -/
-namespace A397683GoodPrimes
+namespace q81
 
-namespace QuarterPair
+namespace q129
 
 theorem pair {p : ℕ} (hp : p.Prime) (hr : p % 4 = 1) :
     ∃ x : ZMod p, x ≠ 0 ∧ x+1 ≠ 0 ∧ 4 ∣ orderOf x ∧ orderOf x = orderOf (x+1) := by
@@ -1168,11 +1168,11 @@ theorem pair {p : ℕ} (hp : p.Prime) (hr : p % 4 = 1) :
   have := ord x (.inl rfl)
   have := ord y (.inr rfl)
   omega
-end QuarterPair
+end q129
 
 
-namespace SmallPrimePairs
-private def witness : ℕ → ℕ × ℕ
+namespace q92
+private def q189 : ℕ → ℕ × ℕ
   | 5 => (2, 4)
   | 11 => (3, 5)
   | 13 => (6, 12)
@@ -1214,27 +1214,27 @@ private def witness : ℕ → ℕ × ℕ
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 4000000 in
 private theorem cert : ∀ i : Fin 170, i.val.Prime → i.val ≠ 2 → i.val ≠ 3 → i.val ≠ 7 →
-    let (x,d) := witness i.val
+    let (x,d) := q189 i.val
     1 ≤ x ∧ x+1 < i.val ∧ 0 < d ∧
     ((x : ZMod i.val)^d = 1 ∧ ∀ j : Fin d, 0 < j.val → (x : ZMod i.val)^j.val ≠ 1) ∧
     (((x+1 : ℕ) : ZMod i.val)^d = 1 ∧ ∀ j : Fin d, 0 < j.val → ((x+1 : ℕ) : ZMod i.val)^j.val ≠ 1) := by
   decide
 
-theorem small {p : ℕ} (hp : p.Prime) (hb : p < 170) (h2 : p ≠ 2) (h3 : p ≠ 3) (h7 : p ≠ 7) :
+theorem q194 {p : ℕ} (hp : p.Prime) (hb : p < 170) (h2 : p ≠ 2) (h3 : p ≠ 3) (h7 : p ≠ 7) :
     ∃ x d : ℕ, 1 ≤ x ∧ x+1 < p ∧ d ≠ 0 ∧ orderOf (x : ZMod p) = d ∧
       orderOf ((x+1 : ℕ) : ZMod p) = d := by
   have h := cert ⟨p,hb⟩ hp h2 h3 h7
-  generalize he : witness p = w
+  generalize he : q189 p = w
   obtain ⟨x,d⟩ := w
   simp only at h
   rw [he] at h
   obtain ⟨hx,hp',hd,⟨ha,ha'⟩,hb',hb''⟩ := h
   exact ⟨x,d,hx,hp',hd.ne', (orderOf_eq_iff hd).mpr ⟨ha,fun m hm => ha' ⟨m,hm⟩⟩,
     (orderOf_eq_iff hd).mpr ⟨hb',fun m hm => hb'' ⟨m,hm⟩⟩⟩
-end SmallPrimePairs
+end q92
 
 
-theorem reciprocalRootPrime {p : ℕ} (hp : p.Prime) (ho : p ≠ 2)
+theorem q130 {p : ℕ} (hp : p.Prime) (ho : p ≠ 2)
     (hr : p % 5 = 1 ∨ p % 5 = 4) : ∃ x : ZMod p, x*(x+1)=1 := by
   let : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 5) := ⟨by decide⟩
@@ -1254,7 +1254,7 @@ theorem reciprocalRootPrime {p : ℕ} (hp : p.Prime) (ho : p ≠ 2)
 
 
 /-- Negation doubles an odd multiplicative order in an odd prime field. -/
-theorem odd_order_neg {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+theorem q67 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (x : ZMod p) (ho : Odd (orderOf x)) :
     orderOf (-x) = 2 * orderOf x := by
   let : Fact p.Prime := ⟨hp⟩
@@ -1263,7 +1263,7 @@ theorem odd_order_neg {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   · simp [orderOf_neg_one, ringChar.eq (ZMod p) p, hp2, ho]
 
 /-- Reflecting an odd-order adjacent pair makes both orders even. -/
-theorem evenize {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+theorem q192 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (x : ZMod p) (hx : x ≠ 0) (hy : x+1 ≠ 0)
     (he : orderOf x = orderOf (x+1)) :
     ∃ y : ZMod p, y ≠ 0 ∧ y+1 ≠ 0 ∧
@@ -1276,12 +1276,12 @@ theorem evenize {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   · simpa only [show -x-1 = -(x+1) by ring, ne_eq, neg_eq_zero] using hy
   · simpa only [sub_add_cancel, ne_eq, neg_eq_zero] using hx
   · rw [show (-x-1)+1 = -x by ring, show -x-1 = -(x+1) by ring]
-    rw [odd_order_neg hp hp2 (x+1) ho', odd_order_neg hp hp2 x ho, he]
-  · rw [show -x-1 = -(x+1) by ring, odd_order_neg hp hp2 (x+1) ho']
+    rw [q67 hp hp2 (x+1) ho', q67 hp hp2 x ho, he]
+  · rw [show -x-1 = -(x+1) by ring, q67 hp hp2 (x+1) ho']
     exact dvd_mul_right 2 _
 
 /-- Reciprocal pairs have equal multiplicative orders. -/
-theorem reciprocal_pair {p : ℕ} (hp : p.Prime) (x : ZMod p) (h : x*(x+1)=1) :
+theorem q161 {p : ℕ} (hp : p.Prime) (x : ZMod p) (h : x*(x+1)=1) :
     x ≠ 0 ∧ x+1 ≠ 0 ∧ orderOf x = orderOf (x+1) := by
   let : Fact p.Prime := ⟨hp⟩
   let u : (ZMod p)ˣ := ⟨x,x+1,h,by rwa [mul_comm]⟩
@@ -1292,12 +1292,12 @@ theorem reciprocal_pair {p : ℕ} (hp : p.Prime) (x : ZMod p) (h : x*(x+1)=1) :
   rw [orderOf_units, orderOf_units, orderOf_inv]
 
 /-- All nonexceptional odd primes below170 have an even-order adjacent pair. -/
-theorem small_even_pair {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+theorem q160 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hp3 : p ≠ 3) (hp7 : p ≠ 7) (hb : p < 170) :
     ∃ x : ZMod p, x ≠ 0 ∧ x+1 ≠ 0 ∧
       orderOf x = orderOf (x+1) ∧ 2 ∣ orderOf x := by
-  obtain ⟨x,d,hx,hxp,hd,he,he'⟩ := SmallPrimePairs.small hp hb hp2 hp3 hp7
-  apply evenize hp hp2 (x : ZMod p)
+  obtain ⟨x,d,hx,hxp,hd,he,he'⟩ := q92.q194 hp hb hp2 hp3 hp7
+  apply q192 hp hp2 (x : ZMod p)
   · intro h
     have hh := (ZMod.natCast_eq_zero_iff x p).mp h
     exact Nat.not_dvd_of_pos_of_lt hx (by omega) hh
@@ -1307,17 +1307,17 @@ theorem small_even_pair {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   · simpa only [Nat.cast_add, Nat.cast_one] using he.trans he'.symm
 
 /-- The already elementary residue classes have an even-order adjacent pair. -/
-theorem outside_even_pair {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
+theorem q143 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (ho : Odd p) (hres : ¬ (p % 20 = 3 ∨ p % 20 = 7)) :
     ∃ x : ZMod p, x ≠ 0 ∧ x+1 ≠ 0 ∧
       orderOf x = orderOf (x+1) ∧ 2 ∣ orderOf x := by
   by_cases h4 : p % 4 = 1
-  · obtain ⟨x,hx,hy,hd,he⟩ := QuarterPair.pair hp h4
+  · obtain ⟨x,hx,hy,hd,he⟩ := q129.pair hp h4
     exact ⟨x,hx,hy,he,(by decide : 2 ∣ 4).trans hd⟩
   by_cases h5 : p % 5 = 1 ∨ p % 5 = 4
-  · obtain ⟨x,hx⟩ := reciprocalRootPrime hp hp2 h5
-    obtain ⟨ha,hb,he⟩ := reciprocal_pair hp x hx
-    exact evenize hp hp2 x ha hb he
+  · obtain ⟨x,hx⟩ := q130 hp hp2 h5
+    obtain ⟨ha,hb,he⟩ := q161 hp x hx
+    exact q192 hp hp2 x ha hb he
   have h50 : p % 5 ≠ 0 := by
     intro h
     have he := (Nat.prime_dvd_prime_iff_eq (by decide : Nat.Prime 5) hp).mp
@@ -1337,7 +1337,7 @@ theorem outside_even_pair {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   interval_cases r <;> norm_num at * <;> omega
 
 /-- Unit-valued interface for the lifting and CRT assembly. -/
-theorem even_pair_units {p : ℕ} (hp : p.Prime)
+theorem q168 {p : ℕ} (hp : p.Prime)
     (h : ∃ x : ZMod p, x ≠ 0 ∧ x+1 ≠ 0 ∧
       orderOf x = orderOf (x+1) ∧ 2 ∣ orderOf x) :
     ∃ x : ZMod p, IsUnit x ∧ IsUnit (x+1) ∧
@@ -1347,7 +1347,7 @@ theorem even_pair_units {p : ℕ} (hp : p.Prime)
   exact ⟨x, isUnit_iff_ne_zero.mpr hx, isUnit_iff_ne_zero.mpr hy, he, hd⟩
 
 /-- Assemble the elementary cases with the two remaining residue classes. -/
-theorem assemble_prime_pair
+theorem q135
     (remaining : ∀ p : ℕ, p.Prime → Odd p → 170 ≤ p →
       (p % 20 = 3 ∨ p % 20 = 7) →
       ∃ x : ZMod p, x ≠ 0 ∧ x+1 ≠ 0 ∧
@@ -1356,14 +1356,14 @@ theorem assemble_prime_pair
     ∃ x : ZMod p, IsUnit x ∧ IsUnit (x+1) ∧
       orderOf x = orderOf (x+1) ∧ 2 ∣ orderOf x := by
   have hp2 : p ≠ 2 := by rintro rfl; obtain ⟨j,hj⟩ := ho; omega
-  apply even_pair_units hp
+  apply q168 hp
   by_cases hb : p < 170
-  · exact small_even_pair hp hp2 hp3 hp7 hb
+  · exact q160 hp hp2 hp3 hp7 hb
   · by_cases hres : p % 20 = 3 ∨ p % 20 = 7
     · exact remaining p hp ho (by omega) hres
-    · exact outside_even_pair hp hp2 ho hres
+    · exact q143 hp hp2 ho hres
 
-end A397683GoodPrimes
+end q81
 
 end
 
@@ -1378,56 +1378,56 @@ section TensorBudgetLegacy
 
 open Finset
 noncomputable section
-namespace A397683Tensor
+namespace q3
 
 /-- Local density of elements free from one prime divisor. -/
-def theta (r : ℕ) : ℝ := (r - 1 : ℝ) / r
+def q8 (r : ℕ) : ℝ := (r - 1 : ℝ) / r
 
 /-- A principal term, followed by the r-1 nonprincipal terms of the r-projector. -/
-def coefficient (r : ℕ) : Option (Fin (r - 1)) → ℝ
-  | none => theta r
+def q23 (r : ℕ) : Option (Fin (r - 1)) → ℝ
+  | none => q8 r
   | some _ => -(1 / (r : ℝ))
 
-@[simp] theorem coefficient_none (r : ℕ) : coefficient r none = theta r := rfl
+@[simp] theorem coefficient_none (r : ℕ) : q23 r none = q8 r := rfl
 @[simp] theorem coefficient_some (r : ℕ) (j : Fin (r - 1)) :
-    coefficient r (some j) = -(1 / (r : ℝ)) := rfl
+    q23 r (some j) = -(1 / (r : ℝ)) := rfl
 
-theorem theta_nonneg {r : ℕ} (hr : 1 ≤ r) : 0 ≤ theta r := by
+theorem q113 {r : ℕ} (hr : 1 ≤ r) : 0 ≤ q8 r := by
   exact div_nonneg (sub_nonneg.mpr (by exact_mod_cast hr)) (Nat.cast_nonneg r)
 
 /-- The crucial normalized local L1 budget: exactly twice the local density. -/
-theorem coefficient_l1 (r : ℕ) (hr : 1 ≤ r) :
-    (∑ j : Option (Fin (r - 1)), |coefficient r j|) = 2 * theta r := by
+theorem q183 (r : ℕ) (hr : 1 ≤ r) :
+    (∑ j : Option (Fin (r - 1)), |q23 r j|) = 2 * q8 r := by
   rw [Fintype.sum_option]
-  simp only [coefficient_none, coefficient_some, abs_of_nonneg (theta_nonneg hr), abs_neg,
+  simp only [coefficient_none, coefficient_some, abs_of_nonneg (q113 hr), abs_neg,
     abs_div, abs_one, abs_of_nonneg (show (0 : ℝ) ≤ r from Nat.cast_nonneg r), sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
   rw [Nat.cast_sub hr, Nat.cast_one]
-  unfold theta
+  unfold q8
   ring
 
 /-- Tensor weights on choices of the local principal/nonprincipal index. -/
-def tensorCoefficient {ι : Type*} [Fintype ι] (r : ι → ℕ)
-    (j : ∀ i, Option (Fin (r i - 1))) : ℝ := ∏ i, coefficient (r i) (j i)
+def q0 {ι : Type*} [Fintype ι] (r : ι → ℕ)
+    (j : ∀ i, Option (Fin (r i - 1))) : ℝ := ∏ i, q23 (r i) (j i)
 
-/-- The all-principal coefficient is exactly the product of local densities. -/
-theorem tensor_principal {ι : Type*} [Fintype ι] (r : ι → ℕ) :
-    tensorCoefficient r (fun _ => none) = ∏ i, theta (r i) := by
-  simp only [tensorCoefficient, coefficient_none]
+/-- The all-principal q23 is exactly the product of local densities. -/
+theorem q149 {ι : Type*} [Fintype ι] (r : ι → ℕ) :
+    q0 r (fun _ => none) = ∏ i, q8 (r i) := by
+  simp only [q0, coefficient_none]
 
-/-- The full tensor has the sharp theta(e) W(e) coefficient budget. -/
-theorem tensor_l1 {ι : Type*} [Fintype ι] [DecidableEq ι] (r : ι → ℕ) (hr : ∀ i, 1 ≤ r i) :
-    (∑ j : ∀ i, Option (Fin (r i - 1)), |tensorCoefficient r j|) =
-      (∏ i, theta (r i)) * 2 ^ Fintype.card ι := by
+/-- The full tensor has the sharp q8(e) W(e) q23 budget. -/
+theorem q108 {ι : Type*} [Fintype ι] [DecidableEq ι] (r : ι → ℕ) (hr : ∀ i, 1 ≤ r i) :
+    (∑ j : ∀ i, Option (Fin (r i - 1)), |q0 r j|) =
+      (∏ i, q8 (r i)) * 2 ^ Fintype.card ι := by
   classical
-  simp only [tensorCoefficient, abs_prod]
-  rw [← Fintype.prod_sum (fun i (j : Option (Fin (r i - 1))) => |coefficient (r i) j|)]
-  simp_rw [coefficient_l1 _ (hr _)]
+  simp only [q0, abs_prod]
+  rw [← Fintype.prod_sum (fun i (j : Option (Fin (r i - 1))) => |q23 (r i) j|)]
+  simp_rw [q183 _ (hr _)]
   rw [prod_mul_distrib]
   simp only [prod_const, card_univ]
   exact mul_comm _ _
 
 /-- Coprime component orders multiply in a finite product. -/
-theorem orderOf_prod_of_pairwise_coprime {ι G : Type*} [CommGroup G]
+theorem q73 {ι G : Type*} [CommGroup G]
     (s : Finset ι) (f : ι → G)
     (hc : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → Nat.Coprime (orderOf (f i)) (orderOf (f j))) :
     orderOf (∏ i ∈ s, f i) = ∏ i ∈ s, orderOf (f i) := by
@@ -1446,12 +1446,12 @@ theorem orderOf_prod_of_pairwise_coprime {ι G : Type*} [CommGroup G]
       exact hc i (mem_insert_self _ _) j (mem_insert_of_mem hj) (ne_of_mem_of_not_mem hj hi).symm
 
 /-- With coprime orders, a trivial product forces every component to be trivial. -/
-theorem coprime_product_eq_one_iff {ι G : Type*} [CommGroup G]
+theorem q102 {ι G : Type*} [CommGroup G]
     (s : Finset ι) (f : ι → G)
     (hc : ∀ i ∈ s, ∀ j ∈ s, i ≠ j → Nat.Coprime (orderOf (f i)) (orderOf (f j))) :
     (∏ i ∈ s, f i) = 1 ↔ ∀ i ∈ s, f i = 1 := by
   classical
-  rw [← orderOf_eq_one_iff, orderOf_prod_of_pairwise_coprime s f hc]
+  rw [← orderOf_eq_one_iff, q73 s f hc]
   have hall : (∏ i ∈ s, orderOf (f i)) = 1 ↔ ∀ i ∈ s, orderOf (f i) = 1 := by
     constructor
     · intro h i hi
@@ -1463,64 +1463,64 @@ theorem coprime_product_eq_one_iff {ι G : Type*} [CommGroup G]
   simp only [orderOf_eq_one_iff]
 
 /-- The character selected by one principal/nonprincipal local index. -/
-def localCharacter {M : Type*} [CommMonoid M] (χ : MulChar M ℂ) (r : ℕ) :
+def q2 {M : Type*} [CommMonoid M] (χ : MulChar M ℂ) (r : ℕ) :
     Option (Fin (r - 1)) → MulChar M ℂ
   | none => 1
   | some j => χ ^ (j.val + 1)
 
 /-- Every local character has order dividing its assigned prime. -/
-theorem localCharacter_order_dvd {M : Type*} [CommMonoid M]
+theorem q35 {M : Type*} [CommMonoid M]
     (χ : MulChar M ℂ) (r : ℕ) (hχ : orderOf χ = r)
-    (j : Option (Fin (r - 1))) : orderOf (localCharacter χ r j) ∣ r := by
+    (j : Option (Fin (r - 1))) : orderOf (q2 χ r j) ∣ r := by
   cases j with
-  | none => simp only [localCharacter, orderOf_one, one_dvd]
-  | some j => simpa only [localCharacter, hχ] using (orderOf_pow_dvd (x := χ) (j.val + 1))
+  | none => simp only [q2, orderOf_one, one_dvd]
+  | some j => simpa only [q2, hχ] using (orderOf_pow_dvd (x := χ) (j.val + 1))
 
 /-- At prime order, every nonprincipal local index is genuinely nontrivial. -/
-theorem localCharacter_eq_one_iff {M : Type*} [CommMonoid M]
+theorem q103 {M : Type*} [CommMonoid M]
     (χ : MulChar M ℂ) (r : ℕ) (hr : r.Prime) (hχ : orderOf χ = r)
-    (j : Option (Fin (r - 1))) : localCharacter χ r j = 1 ↔ j = none := by
+    (j : Option (Fin (r - 1))) : q2 χ r j = 1 ↔ j = none := by
   cases j with
-  | none => simp [localCharacter]
+  | none => simp [q2]
   | some j =>
     have hj : j.val + 1 < r := by have := j.isLt; omega
     have hc : (orderOf χ).Coprime (j.val + 1) := by
       rw [hχ]
       exact hr.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt (Nat.succ_pos _) hj)
     have ho : orderOf (χ ^ (j.val + 1)) = r := hc.orderOf_pow.trans hχ
-    simp only [localCharacter, reduceCtorEq, iff_false]
+    simp only [q2, reduceCtorEq, iff_false]
     intro h
     have he := congrArg orderOf h
     rw [ho, orderOf_one] at he
     exact hr.ne_one he
 
 /-- The all-principal tensor index is the only trivial character product. -/
-theorem tensor_character_eq_one_iff {ι M : Type*} [Fintype ι] [CommMonoid M]
+theorem q93 {ι M : Type*} [Fintype ι] [CommMonoid M]
     (r : ι → ℕ) (χ : ι → MulChar M ℂ)
     (hr : ∀ i, (r i).Prime) (hχ : ∀ i, orderOf (χ i) = r i)
     (hc : ∀ i j, i ≠ j → Nat.Coprime (r i) (r j))
     (j : ∀ i, Option (Fin (r i - 1))) :
-    (∏ i, localCharacter (χ i) (r i) (j i)) = 1 ↔ ∀ i, j i = none := by
+    (∏ i, q2 (χ i) (r i) (j i)) = 1 ↔ ∀ i, j i = none := by
   classical
   have hp : ∀ i ∈ (univ : Finset ι), ∀ k ∈ (univ : Finset ι), i ≠ k →
-      Nat.Coprime (orderOf (localCharacter (χ i) (r i) (j i)))
-        (orderOf (localCharacter (χ k) (r k) (j k))) := by
+      Nat.Coprime (orderOf (q2 (χ i) (r i) (j i)))
+        (orderOf (q2 (χ k) (r k) (j k))) := by
     intro i _ k _ hik
     exact (hc i k hik).of_dvd
-      (localCharacter_order_dvd (χ i) (r i) (hχ i) (j i))
-      (localCharacter_order_dvd (χ k) (r k) (hχ k) (j k))
-  rw [coprime_product_eq_one_iff _ _ hp]
-  simp only [mem_univ, forall_const, localCharacter_eq_one_iff _ _ (hr _) (hχ _)]
+      (q35 (χ i) (r i) (hχ i) (j i))
+      (q35 (χ k) (r k) (hχ k) (j k))
+  rw [q102 _ _ hp]
+  simp only [mem_univ, forall_const, q103 _ _ (hr _) (hχ _)]
 
-/-- The budgeted local coefficient vector is the actual prime-free projector. -/
-theorem local_factor_value {M : Type*} [CommMonoid M]
+/-- The budgeted local q23 vector is the actual prime-free projector. -/
+theorem q69 {M : Type*} [CommMonoid M]
     (χ : MulChar M ℂ) (r : ℕ) (hr : 1 ≤ r) (hχ : χ ^ r = 1) (x : Mˣ) :
-    (∑ j : Option (Fin (r - 1)), (coefficient r j : ℂ) *
-      localCharacter χ r j (x : M)) = if χ (x : M) = 1 then 0 else 1 := by
+    (∑ j : Option (Fin (r - 1)), (q23 r j : ℂ) *
+      q2 χ r j (x : M)) = if χ (x : M) = 1 then 0 else 1 := by
   classical
   have hr0 : (r : ℂ) ≠ 0 := by exact_mod_cast (Nat.ne_zero_of_lt hr)
-  have ht : (theta r : ℂ) = 1 - 1 / (r : ℂ) := by
-    simp only [theta, Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_natCast,
+  have ht : (q8 r : ℂ) = 1 - 1 / (r : ℂ) := by
+    simp only [q8, Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_natCast,
       Complex.ofReal_one]
     rw [sub_div, div_self hr0]
   have hp : χ (x : M) ^ r = 1 := by
@@ -1541,7 +1541,7 @@ theorem local_factor_value {M : Type*} [CommMonoid M]
     rw [Nat.sub_add_cancel hr, pow_zero, hk] at hh
     exact hh.symm
   rw [Fintype.sum_option]
-  simp only [coefficient_none, coefficient_some, localCharacter, MulChar.one_apply_coe,
+  simp only [coefficient_none, coefficient_some, q2, MulChar.one_apply_coe,
     MulChar.pow_apply_coe, mul_one, Complex.ofReal_neg, Complex.ofReal_div,
     Complex.ofReal_one, Complex.ofReal_natCast]
   rw [ht, ← mul_sum]
@@ -1553,12 +1553,12 @@ theorem local_factor_value {M : Type*} [CommMonoid M]
     linear_combination -(1 / (r : ℂ)) * hs
 
 /-- The tensor weights expand the product of the actual local projectors. -/
-theorem tensor_expansion {ι M : Type*} [Fintype ι] [DecidableEq ι] [CommMonoid M]
+theorem q151 {ι M : Type*} [Fintype ι] [DecidableEq ι] [CommMonoid M]
     (r : ι → ℕ) (χ : ι → MulChar M ℂ) (x : Mˣ) :
-    (∏ i, ∑ j : Option (Fin (r i - 1)), (coefficient (r i) j : ℂ) *
-      localCharacter (χ i) (r i) j (x : M)) =
-    ∑ j : ∀ i, Option (Fin (r i - 1)), (tensorCoefficient r j : ℂ) *
-      (∏ i, localCharacter (χ i) (r i) (j i)) (x : M) := by
+    (∏ i, ∑ j : Option (Fin (r i - 1)), (q23 (r i) j : ℂ) *
+      q2 (χ i) (r i) j (x : M)) =
+    ∑ j : ∀ i, Option (Fin (r i - 1)), (q0 r j : ℂ) *
+      (∏ i, q2 (χ i) (r i) (j i)) (x : M) := by
   classical
   let ev : MulChar M ℂ →* ℂ :=
     { toFun := fun ψ => ψ (x : M)
@@ -1567,24 +1567,24 @@ theorem tensor_expansion {ι M : Type*} [Fintype ι] [DecidableEq ι] [CommMonoi
   rw [Fintype.prod_sum]
   apply sum_congr rfl
   intro j _
-  have he : (∏ i, localCharacter (χ i) (r i) (j i)) (x : M) =
-      ∏ i, localCharacter (χ i) (r i) (j i) (x : M) := by
+  have he : (∏ i, q2 (χ i) (r i) (j i)) (x : M) =
+      ∏ i, q2 (χ i) (r i) (j i) (x : M) := by
     exact map_prod ev _ _
-  rw [he, tensorCoefficient]
-  have hcast : ((∏ i, coefficient (r i) (j i) : ℝ) : ℂ) =
-      ∏ i, (coefficient (r i) (j i) : ℂ) := map_prod Complex.ofRealHom _ _
+  rw [he, q0]
+  have hcast : ((∏ i, q23 (r i) (j i) : ℝ) : ℂ) =
+      ∏ i, (q23 (r i) (j i) : ℂ) := map_prod Complex.ofRealHom _ _
   rw [hcast, prod_mul_distrib]
 
 /-- The expanded tensor is the simultaneous kernel-avoidance indicator on units. -/
-theorem tensor_indicator {ι M : Type*} [Fintype ι] [DecidableEq ι] [CommMonoid M]
+theorem q150 {ι M : Type*} [Fintype ι] [DecidableEq ι] [CommMonoid M]
     (r : ι → ℕ) (χ : ι → MulChar M ℂ) (hr : ∀ i, 1 ≤ r i)
     (hχ : ∀ i, χ i ^ r i = 1) (x : Mˣ) :
-    (∑ j : ∀ i, Option (Fin (r i - 1)), (tensorCoefficient r j : ℂ) *
-      (∏ i, localCharacter (χ i) (r i) (j i)) (x : M)) =
+    (∑ j : ∀ i, Option (Fin (r i - 1)), (q0 r j : ℂ) *
+      (∏ i, q2 (χ i) (r i) (j i)) (x : M)) =
       if ∀ i, χ i (x : M) ≠ 1 then 1 else 0 := by
   classical
-  rw [← tensor_expansion r χ x]
-  simp_rw [local_factor_value _ _ (hr _) (hχ _) x]
+  rw [← q151 r χ x]
+  simp_rw [q69 _ _ (hr _) (hχ _) x]
   by_cases h : ∀ i, χ i (x : M) ≠ 1
   · simp only [if_neg (h _), prod_const_one, if_pos h]
   · rw [if_neg h]
@@ -1594,14 +1594,14 @@ theorem tensor_indicator {ι M : Type*} [Fintype ι] [DecidableEq ι] [CommMonoi
     exact if_pos hi
 
 /-- The all-field-element expansion vanishes at zero, even for an empty prime tensor. -/
-theorem tensor_at_zero {ι F : Type*} [Fintype ι] [DecidableEq ι] [Field F]
+theorem q170 {ι F : Type*} [Fintype ι] [DecidableEq ι] [Field F]
     (r : ι → ℕ) (χ : ι → MulChar F ℂ) :
-    (∑ j : ∀ i, Option (Fin (r i - 1)), (tensorCoefficient r j : ℂ) *
-      (∏ i, localCharacter (χ i) (r i) (j i)) (0 : F)) = 0 := by
+    (∑ j : ∀ i, Option (Fin (r i - 1)), (q0 r j : ℂ) *
+      (∏ i, q2 (χ i) (r i) (j i)) (0 : F)) = 0 := by
   have h0 (ψ : MulChar F ℂ) : ψ 0 = 0 := ψ.map_nonunit not_isUnit_zero
   simp only [h0, mul_zero, sum_const_zero]
 
-end A397683Tensor
+end q3
 
 
 end -- noncomputable section
@@ -1613,10 +1613,10 @@ end TensorBudgetLegacy
 section JacobiBoundsLegacy
 
 open Finset
-namespace A397683Characters
+namespace q53
 
 /-- Consecutive-argument character correlations are signed Jacobi sums. -/
-theorem consecutive_character_sum {F R : Type*} [CommRing F] [Fintype F]
+theorem q22 {F R : Type*} [CommRing F] [Fintype F]
     [CommRing R] (χ ψ : MulChar F R) :
     (∑ x : F, χ x * ψ (x + 1)) = χ (-1) * jacobiSum χ ψ := by
   classical
@@ -1631,30 +1631,30 @@ theorem consecutive_character_sum {F R : Type*} [CommRing F] [Fintype F]
       exact mul_assoc _ _ _
 
 /-- Complex conjugation inverts both multiplicative characters. -/
-theorem star_jacobiSum {F : Type*} [CommRing F] [Fintype F]
+theorem q172 {F : Type*} [CommRing F] [Fintype F]
     (χ ψ : MulChar F ℂ) : star (jacobiSum χ ψ) = jacobiSum χ⁻¹ ψ⁻¹ := by
   simp only [jacobiSum, star_sum, star_mul, MulChar.star_apply', mul_comm]
 
 /-- The sharp squared Jacobi norm in the generic, nontrivial case. -/
-theorem jacobiSum_normSq {F : Type*} [Field F] [Fintype F]
+theorem q153 {F : Type*} [Field F] [Fintype F]
     (χ ψ : MulChar F ℂ) (hχ : χ ≠ 1) (hψ : ψ ≠ 1) (hχψ : χ * ψ ≠ 1) :
     Complex.normSq (jacobiSum χ ψ) = (Fintype.card F : ℝ) := by
   have hc : ringChar ℂ ≠ ringChar F := by
     simpa only [ringChar.eq_zero] using (CharP.ringChar_ne_zero_of_finite F).symm
   have hm := jacobiSum_mul_jacobiSum_inv hc hχ hψ hχψ
-  rw [← star_jacobiSum] at hm
+  rw [← q172] at hm
   have hm' : (Complex.normSq (jacobiSum χ ψ) : ℂ) = (Fintype.card F : ℂ) := by
     simpa only [Complex.star_def, Complex.mul_conj] using hm
   exact_mod_cast hm'
 
-/-- The generic Jacobi correlation has the exact square-root bound. -/
-theorem jacobiSum_norm {F : Type*} [Field F] [Fintype F]
+/-- The generic Jacobi q14 has the exact square-root q147. -/
+theorem q180 {F : Type*} [Field F] [Fintype F]
     (χ ψ : MulChar F ℂ) (hχ : χ ≠ 1) (hψ : ψ ≠ 1) (hχψ : χ * ψ ≠ 1) :
     ‖jacobiSum χ ψ‖ = Real.sqrt (Fintype.card F : ℝ) := by
-  rw [Complex.norm_def, jacobiSum_normSq χ ψ hχ hψ hχψ]
+  rw [Complex.norm_def, q153 χ ψ hχ hψ hχψ]
 
 /-- Every character has norm one at a unit, including the trivial character. -/
-theorem character_norm_at_unit {M : Type*} [CommMonoid M] [Fintype Mˣ]
+theorem q58 {M : Type*} [CommMonoid M] [Fintype Mˣ]
     (χ : MulChar M ℂ) (x : Mˣ) : ‖χ (x : M)‖ = 1 := by
   have hp : χ (x : M) ^ Fintype.card Mˣ = 1 := by
     simpa only [MulChar.pow_apply_coe, MulChar.one_apply_coe] using
@@ -1662,7 +1662,7 @@ theorem character_norm_at_unit {M : Type*} [CommMonoid M] [Fintype Mˣ]
   exact Complex.norm_eq_one_of_pow_eq_one hp Fintype.card_ne_zero
 
 /-- All Jacobi terms other than the double-principal term have norm at most sqrt(q). -/
-theorem jacobiSum_norm_le {F : Type*} [Field F] [Fintype F]
+theorem q144 {F : Type*} [Field F] [Fintype F]
     (χ ψ : MulChar F ℂ) (hn : χ ≠ 1 ∨ ψ ≠ 1) :
     ‖jacobiSum χ ψ‖ ≤ Real.sqrt (Fintype.card F : ℝ) := by
   classical
@@ -1681,31 +1681,31 @@ theorem jacobiSum_norm_le {F : Type*} [Field F] [Fintype F]
   · have hi : ψ = χ⁻¹ := eq_inv_of_mul_eq_one_right hp
     rw [hi, jacobiSum_nontrivial_inv hχ, norm_neg]
     have hnχ : ‖χ (-1)‖ = 1 := by
-      simpa only [Units.val_neg, Units.val_one] using character_norm_at_unit χ (-1 : Fˣ)
+      simpa only [Units.val_neg, Units.val_one] using q58 χ (-1 : Fˣ)
     rw [hnχ]
     exact hsq
-  · rw [jacobiSum_norm χ ψ hχ hψ hp]
+  · rw [q180 χ ψ hχ hψ hp]
 
-/-- The same square-root bound applies to consecutive-argument correlations. -/
-theorem consecutive_character_sum_norm_le {F : Type*} [Field F] [Fintype F]
+/-- The same square-root q147 applies to consecutive-argument correlations. -/
+theorem q71 {F : Type*} [Field F] [Fintype F]
     (χ ψ : MulChar F ℂ) (hn : χ ≠ 1 ∨ ψ ≠ 1) :
     ‖∑ x : F, χ x * ψ (x + 1)‖ ≤ Real.sqrt (Fintype.card F : ℝ) := by
   classical
-  rw [consecutive_character_sum, norm_mul]
+  rw [q22, norm_mul]
   have hnχ : ‖χ (-1)‖ = 1 := by
-    simpa only [Units.val_neg, Units.val_one] using character_norm_at_unit χ (-1 : Fˣ)
+    simpa only [Units.val_neg, Units.val_one] using q58 χ (-1 : Fˣ)
   rw [hnχ, one_mul]
-  exact jacobiSum_norm_le χ ψ hn
+  exact q144 χ ψ hn
 
 /-- The double-principal term supplies the exact main term q-2. -/
-theorem consecutive_principal_sum {F : Type*} [Field F] [Fintype F] :
+theorem q104 {F : Type*} [Field F] [Fintype F] :
     (∑ x : F, (1 : MulChar F ℂ) x * (1 : MulChar F ℂ) (x + 1)) =
       (Fintype.card F : ℂ) - 2 := by
-  rw [consecutive_character_sum, jacobiSum_one_one]
+  rw [q22, jacobiSum_one_one]
   rw [MulChar.one_apply (isUnit_neg_one), one_mul]
 
 /-- Any finite character expansion of a pair count reduces exactly to Jacobi sums. -/
-theorem weighted_consecutive_expansion {F ι κ : Type*} [CommRing F] [Fintype F]
+theorem q82 {F ι κ : Type*} [CommRing F] [Fintype F]
     [Fintype ι] [Fintype κ] (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ)
     (a : ι → ℂ) (b : κ → ℂ) :
     (∑ x : F, (∑ i, a i * χ i x) * (∑ j, b j * ψ j (x + 1))) =
@@ -1727,10 +1727,10 @@ theorem weighted_consecutive_expansion {F ι κ : Type*} [CommRing F] [Fintype F
       apply sum_congr rfl
       intro i _
       rw [sum_comm]
-    _ = _ := by simp_rw [← mul_sum, consecutive_character_sum]
+    _ = _ := by simp_rw [← mul_sum, q22]
 
-/-- Triangle bound for any collection of off-principal character pairs. -/
-theorem weighted_off_principal_bound {F ι : Type*} [Field F] [Fintype F]
+/-- Triangle q147 for any collection of off-principal character pairs. -/
+theorem q49 {F ι : Type*} [Field F] [Fintype F]
     (s : Finset ι) (χ ψ : ι → MulChar F ℂ) (a : ι → ℂ)
     (hn : ∀ i ∈ s, χ i ≠ 1 ∨ ψ i ≠ 1) :
     ‖∑ i ∈ s, a i * ∑ x : F, χ i x * ψ i (x + 1)‖ ≤
@@ -1742,10 +1742,10 @@ theorem weighted_off_principal_bound {F ι : Type*} [Field F] [Fintype F]
       intro i hi
       rw [norm_mul]
       exact mul_le_mul_of_nonneg_left
-        (consecutive_character_sum_norm_le (χ i) (ψ i) (hn i hi)) (norm_nonneg _)
+        (q71 (χ i) (ψ i) (hn i hi)) (norm_nonneg _)
     _ = _ := (sum_mul _ _ _).symm
 
-end A397683Characters
+end q53
 
 
 end JacobiBoundsLegacy
@@ -1753,35 +1753,35 @@ end JacobiBoundsLegacy
 
 section CountEstimatesLegacy
 
-open Finset A397683Tensor A397683Characters
+open Finset q3 q53
 noncomputable section
-namespace A397683Counts
+namespace q47
 
 /-- A finite real-weighted multiplicative-character expansion. -/
-def series {F ι : Type*} [CommRing F] [Fintype ι]
+def q12 {F ι : Type*} [CommRing F] [Fintype ι]
     (χ : ι → MulChar F ℂ) (a : ι → ℝ) (x : F) : ℂ := ∑ i, (a i : ℂ) * χ i x
 
-def correlation {F ι κ : Type*} [CommRing F] [Fintype F] [Fintype ι] [Fintype κ]
+def q14 {F ι κ : Type*} [CommRing F] [Fintype F] [Fintype ι] [Fintype κ]
     (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ) (a : ι → ℝ) (b : κ → ℝ) : ℂ :=
-  ∑ x : F, series χ a x * series ψ b (x + 1)
+  ∑ x : F, q12 χ a x * q12 ψ b (x + 1)
 
 /-- Bilinear character expansions, in the x,x+1 rather than Jacobi normalization. -/
-theorem correlation_expansion {F ι κ : Type*} [CommRing F] [Fintype F]
+theorem q61 {F ι κ : Type*} [CommRing F] [Fintype F]
     [Fintype ι] [Fintype κ] (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ)
     (a : ι → ℝ) (b : κ → ℝ) :
-    correlation χ ψ a b = ∑ z : ι × κ, (a z.1 * b z.2 : ℝ) *
+    q14 χ ψ a b = ∑ z : ι × κ, (a z.1 * b z.2 : ℝ) *
       (∑ x : F, χ z.1 x * ψ z.2 (x + 1)) := by
-  unfold correlation series
-  rw [weighted_consecutive_expansion]
-  simp only [Fintype.sum_prod_type, Complex.ofReal_mul, consecutive_character_sum]
+  unfold q14 q12
+  rw [q82]
+  simp only [Fintype.sum_prod_type, Complex.ofReal_mul, q22]
 
-/-- An exact principal coefficient plus a sharp L1 off-principal error bound. -/
-theorem correlation_error {F ι κ : Type*} [Field F] [Fintype F]
+/-- An exact principal q23 plus a sharp L1 off-principal error q147. -/
+theorem q146 {F ι κ : Type*} [Field F] [Fintype F]
     [Fintype ι] [Fintype κ] (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ)
     (a : ι → ℝ) (b : κ → ℝ) (i₀ : ι) (j₀ : κ)
     (hχ₀ : χ i₀ = 1) (hψ₀ : ψ j₀ = 1)
     (hχ : ∀ i, i ≠ i₀ → χ i ≠ 1) (hψ : ∀ j, j ≠ j₀ → ψ j ≠ 1) :
-    ‖correlation χ ψ a b - (a i₀ * b j₀ : ℝ) * ((Fintype.card F : ℂ) - 2)‖ ≤
+    ‖q14 χ ψ a b - (a i₀ * b j₀ : ℝ) * ((Fintype.card F : ℂ) - 2)‖ ≤
       ((∑ i, |a i|) * (∑ j, |b j|) - |a i₀ * b j₀|) *
         Real.sqrt (Fintype.card F : ℝ) := by
   classical
@@ -1791,10 +1791,10 @@ theorem correlation_error {F ι κ : Type*} [Field F] [Fintype F]
   have hmain : term (i₀, j₀) =
       (a i₀ * b j₀ : ℝ) * ((Fintype.card F : ℂ) - 2) := by
     dsimp [term]
-    rw [hχ₀, hψ₀, consecutive_principal_sum]
-  have he : correlation χ ψ a b -
+    rw [hχ₀, hψ₀, q104]
+  have he : q14 χ ψ a b -
       (a i₀ * b j₀ : ℝ) * ((Fintype.card F : ℂ) - 2) = ∑ z ∈ s, term z := by
-    rw [correlation_expansion, ← hmain]
+    rw [q61, ← hmain]
     exact (sum_erase_eq_sub (mem_univ (i₀, j₀))).symm
   have hn : ∀ z ∈ s, χ z.1 ≠ 1 ∨ ψ z.2 ≠ 1 := by
     intro z hz
@@ -1805,7 +1805,7 @@ theorem correlation_error {F ι κ : Type*} [Field F] [Fintype F]
       exact (mem_erase.mp hz).1 (Prod.ext hi hj)
     · exact Or.inl (hχ _ hi)
   rw [he]
-  have hb := weighted_off_principal_bound s (fun z => χ z.1) (fun z => ψ z.2)
+  have hb := q49 s (fun z => χ z.1) (fun z => ψ z.2)
     (fun z => (a z.1 * b z.2 : ℝ)) hn
   change ‖∑ z ∈ s, term z‖ ≤ _ at hb
   have hw : (∑ z ∈ s, ‖(a z.1 * b z.2 : ℝ)‖) =
@@ -1817,137 +1817,137 @@ theorem correlation_error {F ι κ : Type*} [Field F] [Fintype F]
   simpa only [Complex.norm_real, hw] using hb
 
 /-- e-free in the character-kernel description, with zero explicitly excluded. -/
-def EFree {F ι : Type*} [Field F] (χ : ι → MulChar F ℂ) (x : F) : Prop :=
+def q26 {F ι : Type*} [Field F] (χ : ι → MulChar F ℂ) (x : F) : Prop :=
   x ≠ 0 ∧ ∀ i, χ i x ≠ 1
 
 noncomputable instance eFreeDecidable {F ι : Type*} [Field F]
-    (χ : ι → MulChar F ℂ) (x : F) : Decidable (EFree χ x) := Classical.propDecidable _
+    (χ : ι → MulChar F ℂ) (x : F) : Decidable (q26 χ x) := Classical.propDecidable _
 
 /-- The exact unnormalized count N(e,f) for two character-kernel systems. -/
-def pairCount {F ι κ : Type*} [Field F] [Fintype F]
+def q17 {F ι κ : Type*} [Field F] [Fintype F]
     (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ) : ℕ := by
   classical
-  exact (univ.filter (fun x : F => EFree χ x ∧ EFree ψ (x + 1))).card
+  exact (univ.filter (fun x : F => q26 χ x ∧ q26 ψ (x + 1))).card
 
 /-- The tensor's actual character family. -/
-def tensorChars {F ι : Type*} [CommRing F] [Fintype ι]
+def q9 {F ι : Type*} [CommRing F] [Fintype ι]
     (r : ι → ℕ) (χ : ι → MulChar F ℂ) (j : ∀ i, Option (Fin (r i - 1))) : MulChar F ℂ :=
-  ∏ i, localCharacter (χ i) (r i) (j i)
+  ∏ i, q2 (χ i) (r i) (j i)
 
 /-- The expansion is the exact all-field e-free indicator, including zero. -/
-theorem tensor_series_value {F ι : Type*} [Field F] [Fintype ι] [DecidableEq ι]
+theorem q33 {F ι : Type*} [Field F] [Fintype ι] [DecidableEq ι]
     (r : ι → ℕ) (χ : ι → MulChar F ℂ) (hr : ∀ i, 1 ≤ r i)
     (hχ : ∀ i, χ i ^ r i = 1) (x : F) :
-    series (tensorChars r χ) (tensorCoefficient r) x = if EFree χ x then 1 else 0 := by
+    q12 (q9 r χ) (q0 r) x = if q26 χ x then 1 else 0 := by
   classical
   by_cases hx : x = 0
   · subst x
-    change (∑ j : ∀ i, Option (Fin (r i - 1)), (tensorCoefficient r j : ℂ) *
-      (∏ i, localCharacter (χ i) (r i) (j i)) (0 : F)) = _
-    rw [tensor_at_zero]
-    simp only [EFree, ne_eq, not_true_eq_false, false_and, if_false]
+    change (∑ j : ∀ i, Option (Fin (r i - 1)), (q0 r j : ℂ) *
+      (∏ i, q2 (χ i) (r i) (j i)) (0 : F)) = _
+    rw [q170]
+    simp only [q26, ne_eq, not_true_eq_false, false_and, if_false]
   · let u : Fˣ := Units.mk0 x hx
-    have he := tensor_indicator r χ hr hχ u
-    change series (tensorChars r χ) (tensorCoefficient r) x = _ at he
+    have he := q150 r χ hr hχ u
+    change q12 (q9 r χ) (q0 r) x = _ at he
     by_cases hf : ∀ i, χ i x ≠ 1
-    · rw [if_pos (show EFree χ x from ⟨hx, hf⟩)]
+    · rw [if_pos (show q26 χ x from ⟨hx, hf⟩)]
       have hu : ∀ i, χ i (u : F) ≠ 1 := hf
       rw [if_pos hu] at he
       exact he
-    · rw [if_neg (show ¬EFree χ x from fun h => hf h.2)]
+    · rw [if_neg (show ¬q26 χ x from fun h => hf h.2)]
       have hu : ¬∀ i, χ i (u : F) ≠ 1 := hf
       rw [if_neg hu] at he
       exact he
 
 /-- Tensor correlations are exactly the natural-number e-free pair counts. -/
-theorem pairCount_eq_correlation {F ι κ : Type*} [Field F] [Fintype F]
+theorem q34 {F ι κ : Type*} [Field F] [Fintype F]
     [Fintype ι] [DecidableEq ι] [Fintype κ] [DecidableEq κ]
     (r : ι → ℕ) (χ : ι → MulChar F ℂ) (hr : ∀ i, 1 ≤ r i)
     (hχ : ∀ i, χ i ^ r i = 1)
     (s : κ → ℕ) (ψ : κ → MulChar F ℂ) (hs : ∀ j, 1 ≤ s j)
     (hψ : ∀ j, ψ j ^ s j = 1) :
-    (pairCount χ ψ : ℂ) = correlation (tensorChars r χ) (tensorChars s ψ)
-      (tensorCoefficient r) (tensorCoefficient s) := by
+    (q17 χ ψ : ℂ) = q14 (q9 r χ) (q9 s ψ)
+      (q0 r) (q0 s) := by
   classical
-  unfold correlation
-  simp_rw [tensor_series_value r χ hr hχ, tensor_series_value s ψ hs hψ]
-  simp only [pairCount, card_eq_sum_ones, Nat.cast_sum, Nat.cast_one, sum_filter]
+  unfold q14
+  simp_rw [q33 r χ hr hχ, q33 s ψ hs hψ]
+  simp only [q17, card_eq_sum_ones, Nat.cast_sum, Nat.cast_one, sum_filter]
   apply sum_congr rfl
   intro x _
-  by_cases hx : EFree χ x <;> by_cases hy : EFree ψ (x + 1) <;> simp [hx, hy]
+  by_cases hx : q26 χ x <;> by_cases hy : q26 ψ (x + 1) <;> simp [hx, hy]
 
-/-- The sharp symmetric tensor count error, before taking its lower bound. -/
-theorem pairCount_error {F ι : Type*} [Field F] [Fintype F]
+/-- The sharp symmetric tensor count error, before taking its lower q147. -/
+theorem q163 {F ι : Type*} [Field F] [Fintype F]
     [Fintype ι] [DecidableEq ι]
     (r : ι → ℕ) (χ : ι → MulChar F ℂ)
     (hr : ∀ i, (r i).Prime) (hχ : ∀ i, orderOf (χ i) = r i)
     (hc : ∀ i j, i ≠ j → Nat.Coprime (r i) (r j)) :
-    ‖(pairCount χ χ : ℂ) - ((∏ i, theta (r i)) ^ 2 : ℝ) *
+    ‖(q17 χ χ : ℂ) - ((∏ i, q8 (r i)) ^ 2 : ℝ) *
       ((Fintype.card F : ℂ) - 2)‖ ≤
-      (∏ i, theta (r i)) ^ 2 * ((2 ^ Fintype.card ι : ℝ) ^ 2 - 1) *
+      (∏ i, q8 (r i)) ^ 2 * ((2 ^ Fintype.card ι : ℝ) ^ 2 - 1) *
         Real.sqrt (Fintype.card F : ℝ) := by
   classical
   have hpos : ∀ i, 1 ≤ r i := fun i => (hr i).one_lt.le
   have hpow : ∀ i, χ i ^ r i = 1 := fun i => by rw [← hχ i]; exact pow_orderOf_eq_one _
-  have hzero : tensorChars r χ (fun _ => none) = 1 := by simp [tensorChars, localCharacter]
-  have hnon : ∀ j, j ≠ (fun _ => none) → tensorChars r χ j ≠ 1 := by
+  have hzero : q9 r χ (fun _ => none) = 1 := by simp [q9, q2]
+  have hnon : ∀ j, j ≠ (fun _ => none) → q9 r χ j ≠ 1 := by
     intro j hj he
-    exact hj (funext ((tensor_character_eq_one_iff r χ hr hχ hc j).mp he))
-  have he := correlation_error (tensorChars r χ) (tensorChars r χ)
-    (tensorCoefficient r) (tensorCoefficient r) (fun _ => none) (fun _ => none)
+    exact hj (funext ((q93 r χ hr hχ hc j).mp he))
+  have he := q146 (q9 r χ) (q9 r χ)
+    (q0 r) (q0 r) (fun _ => none) (fun _ => none)
     hzero hzero hnon hnon
-  rw [← pairCount_eq_correlation r χ hpos hpow r χ hpos hpow] at he
-  simp only [tensor_l1 r hpos, tensor_principal] at he
-  have ht : (0 : ℝ) ≤ ∏ i, theta (r i) := prod_nonneg (fun i _ => theta_nonneg (hpos i))
+  rw [← q34 r χ hpos hpow r χ hpos hpow] at he
+  simp only [q108 r hpos, q149] at he
+  have ht : (0 : ℝ) ≤ ∏ i, q8 (r i) := prod_nonneg (fun i _ => q113 (hpos i))
   simp only [abs_mul, abs_of_nonneg ht] at he
   simp only [pow_two] at he ⊢
   convert he using 1 <;> ring
 
 /-- The real-valued lower estimate N(e,e) used by the sieve. -/
-theorem pairCount_lower {F ι : Type*} [Field F] [Fintype F]
+theorem q162 {F ι : Type*} [Field F] [Fintype F]
     [Fintype ι] [DecidableEq ι]
     (r : ι → ℕ) (χ : ι → MulChar F ℂ)
     (hr : ∀ i, (r i).Prime) (hχ : ∀ i, orderOf (χ i) = r i)
     (hc : ∀ i j, i ≠ j → Nat.Coprime (r i) (r j)) :
-    (∏ i, theta (r i)) ^ 2 * ((Fintype.card F : ℝ) - 2 -
+    (∏ i, q8 (r i)) ^ 2 * ((Fintype.card F : ℝ) - 2 -
       ((2 ^ Fintype.card ι : ℝ) ^ 2 - 1) * Real.sqrt (Fintype.card F : ℝ)) ≤
-      (pairCount χ χ : ℝ) := by
-  have he := pairCount_error r χ hr hχ hc
-  have hre := (Complex.abs_re_le_norm ((pairCount χ χ : ℂ) -
-    ((∏ i, theta (r i)) ^ 2 : ℝ) * ((Fintype.card F : ℂ) - 2))).trans he
-  have hreal : |(pairCount χ χ : ℝ) - (∏ i, theta (r i)) ^ 2 *
+      (q17 χ χ : ℝ) := by
+  have he := q163 r χ hr hχ hc
+  have hre := (Complex.abs_re_le_norm ((q17 χ χ : ℂ) -
+    ((∏ i, q8 (r i)) ^ 2 : ℝ) * ((Fintype.card F : ℂ) - 2))).trans he
+  have hreal : |(q17 χ χ : ℝ) - (∏ i, q8 (r i)) ^ 2 *
       ((Fintype.card F : ℝ) - 2)| ≤
-      (∏ i, theta (r i)) ^ 2 * ((2 ^ Fintype.card ι : ℝ) ^ 2 - 1) *
+      (∏ i, q8 (r i)) ^ 2 * ((2 ^ Fintype.card ι : ℝ) ^ 2 - 1) *
         Real.sqrt (Fintype.card F : ℝ) := by
-    have hh : ((pairCount χ χ : ℂ) - ((∏ i, theta (r i)) ^ 2 : ℝ) *
+    have hh : ((q17 χ χ : ℂ) - ((∏ i, q8 (r i)) ^ 2 : ℝ) *
         ((Fintype.card F : ℂ) - 2)) =
-        (((pairCount χ χ : ℝ) - (∏ i, theta (r i)) ^ 2 *
+        (((q17 χ χ : ℝ) - (∏ i, q8 (r i)) ^ 2 *
           ((Fintype.card F : ℝ) - 2) : ℝ) : ℂ) := by push_cast <;> ring
     rw [hh, Complex.ofReal_re] at hre
     exact hre
   have hl := (abs_le.mp hreal).1
   linarith
 
-/-- A bilinear correlation with no double-principal index is entirely error. -/
-theorem correlation_bound {F ι κ : Type*} [Field F] [Fintype F]
+/-- A bilinear q14 with no double-principal index is entirely error. -/
+theorem q78 {F ι κ : Type*} [Field F] [Fintype F]
     [Fintype ι] [Fintype κ] (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ)
     (a : ι → ℝ) (b : κ → ℝ) (hn : ∀ i j, χ i ≠ 1 ∨ ψ j ≠ 1) :
-    ‖correlation χ ψ a b‖ ≤ (∑ i, |a i|) * (∑ j, |b j|) *
+    ‖q14 χ ψ a b‖ ≤ (∑ i, |a i|) * (∑ j, |b j|) *
       Real.sqrt (Fintype.card F : ℝ) := by
   classical
-  rw [correlation_expansion]
-  have hb := weighted_off_principal_bound (univ : Finset (ι × κ))
+  rw [q61]
+  have hb := q49 (univ : Finset (ι × κ))
     (fun z => χ z.1) (fun z => ψ z.2) (fun z => (a z.1 * b z.2 : ℝ)) (fun z _ => hn z.1 z.2)
   simpa only [Complex.norm_real, Real.norm_eq_abs, Fintype.sum_prod_type, abs_mul,
     ← mul_sum, ← sum_mul] using hb
 
-/-- Products of weighted series are series of product characters. -/
-theorem series_product {F ι κ : Type*} [CommRing F] [Fintype ι] [Fintype κ]
+/-- Products of weighted q12 are q12 of product characters. -/
+theorem q95 {F ι κ : Type*} [CommRing F] [Fintype ι] [Fintype κ]
     (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ) (a : ι → ℝ) (b : κ → ℝ) (x : F) :
-    series χ a x * series ψ b x =
-      series (fun z : ι × κ => χ z.1 * ψ z.2) (fun z => a z.1 * b z.2) x := by
+    q12 χ a x * q12 ψ b x =
+      q12 (fun z : ι × κ => χ z.1 * ψ z.2) (fun z => a z.1 * b z.2) x := by
   classical
-  simp only [series, Fintype.sum_prod_type, Complex.ofReal_mul, MulChar.mul_apply,
+  simp only [q12, Fintype.sum_prod_type, Complex.ofReal_mul, MulChar.mul_apply,
     sum_mul, mul_sum]
   rw [sum_comm]
   apply sum_congr rfl
@@ -1956,17 +1956,17 @@ theorem series_product {F ι κ : Type*} [CommRing F] [Fintype ι] [Fintype κ]
   intro j _
   ac_rfl
 
-/-- Multiplication by the principal character fixes any character series. -/
-theorem series_mul_principal {F ι : Type*} [CommRing F] [Fintype ι]
+/-- Multiplication by the principal character fixes any character q12. -/
+theorem q63 {F ι : Type*} [CommRing F] [Fintype ι]
     (χ : ι → MulChar F ℂ) (a : ι → ℝ) (x : F) :
-    series χ a x * (1 : MulChar F ℂ) x = series χ a x := by
-  unfold series
+    q12 χ a x * (1 : MulChar F ℂ) x = q12 χ a x := by
+  unfold q12
   rw [sum_mul]
   apply sum_congr rfl
   intro i _
   rw [mul_assoc, ← MulChar.mul_apply, mul_one]
 
-end A397683Counts
+end q47
 
 
 end -- noncomputable section
@@ -1977,59 +1977,59 @@ end CountEstimatesLegacy
 
 section ExtraCountsLegacy
 
-open Finset A397683Tensor A397683Characters A397683Counts
+open Finset q3 q53 q47
 noncomputable section
-namespace A397683Counts
+namespace q47
 
 /-- One additional prime's local character projector. -/
-def localSeries {F : Type*} [CommRing F] (η : MulChar F ℂ) (r : ℕ) (x : F) : ℂ :=
-  series (localCharacter η r) (coefficient r) x
+def q28 {F : Type*} [CommRing F] (η : MulChar F ℂ) (r : ℕ) (x : F) : ℂ :=
+  q12 (q2 η r) (q23 r) x
 
 /-- The local expansion consists of its principal term and r-1 equal-weight terms. -/
-theorem localSeries_split {F : Type*} [CommRing F]
+theorem q77 {F : Type*} [CommRing F]
     (η : MulChar F ℂ) (r : ℕ) (x : F) :
-    localSeries η r x = (theta r : ℂ) * (1 : MulChar F ℂ) x +
-      series (fun j : Fin (r - 1) => η ^ (j.val + 1)) (fun _ => -(1 / (r : ℝ))) x := by
-  unfold localSeries series
+    q28 η r x = (q8 r : ℂ) * (1 : MulChar F ℂ) x +
+      q12 (fun j : Fin (r - 1) => η ^ (j.val + 1)) (fun _ => -(1 / (r : ℝ))) x := by
+  unfold q28 q12
   rw [Fintype.sum_option]
   rfl
 
-/-- Local nonprincipal coefficients have total L1 exactly theta(r), not 2 theta(r). -/
-theorem local_nonprincipal_l1 (r : ℕ) (hr : 1 ≤ r) :
-    (∑ j : Fin (r - 1), |-(1 / (r : ℝ))|) = theta r := by
+/-- Local nonprincipal coefficients have total L1 exactly q8(r), not 2 q8(r). -/
+theorem q59 (r : ℕ) (hr : 1 ≤ r) :
+    (∑ j : Fin (r - 1), |-(1 / (r : ℝ))|) = q8 r := by
   simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul, abs_neg,
     abs_div, abs_one, abs_of_nonneg (show (0 : ℝ) ≤ r from Nat.cast_nonneg r)]
   rw [Nat.cast_sub hr, Nat.cast_one]
-  unfold theta
+  unfold q8
   ring
 
 /-- Adding a local projector on the first member of the consecutive pair. -/
-def leftCorrelation {F ι κ : Type*} [CommRing F] [Fintype F] [Fintype ι] [Fintype κ]
+def q36 {F ι κ : Type*} [CommRing F] [Fintype F] [Fintype ι] [Fintype κ]
     (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ) (a : ι → ℝ) (b : κ → ℝ)
     (η : MulChar F ℂ) (r : ℕ) : ℂ :=
-  ∑ x : F, (series χ a x * localSeries η r x) * series ψ b (x + 1)
+  ∑ x : F, (q12 χ a x * q28 η r x) * q12 ψ b (x + 1)
 
 /-- The new-coordinate error consists solely of the nonprincipal new characters. -/
-theorem leftCorrelation_split {F ι κ : Type*} [CommRing F] [Fintype F]
+theorem q118 {F ι κ : Type*} [CommRing F] [Fintype F]
     [Fintype ι] [Fintype κ] (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ)
     (a : ι → ℝ) (b : κ → ℝ) (η : MulChar F ℂ) (r : ℕ) :
-    leftCorrelation χ ψ a b η r = (theta r : ℂ) * correlation χ ψ a b +
-      correlation (fun z : ι × Fin (r - 1) => χ z.1 * η ^ (z.2.val + 1)) ψ
+    q36 χ ψ a b η r = (q8 r : ℂ) * q14 χ ψ a b +
+      q14 (fun z : ι × Fin (r - 1) => χ z.1 * η ^ (z.2.val + 1)) ψ
         (fun z => a z.1 * -(1 / (r : ℝ))) b := by
-  unfold leftCorrelation correlation
+  unfold q36 q14
   have he (x : F) :
-      (series χ a x * localSeries η r x) * series ψ b (x + 1) =
-      (theta r : ℂ) * (series χ a x * series ψ b (x + 1)) +
-        series (fun z : ι × Fin (r - 1) => χ z.1 * η ^ (z.2.val + 1))
-          (fun z => a z.1 * -(1 / (r : ℝ))) x * series ψ b (x + 1) := by
-    rw [localSeries_split, ← series_product χ
+      (q12 χ a x * q28 η r x) * q12 ψ b (x + 1) =
+      (q8 r : ℂ) * (q12 χ a x * q12 ψ b (x + 1)) +
+        q12 (fun z : ι × Fin (r - 1) => χ z.1 * η ^ (z.2.val + 1))
+          (fun z => a z.1 * -(1 / (r : ℝ))) x * q12 ψ b (x + 1) := by
+    rw [q77, ← q95 χ
       (fun j : Fin (r - 1) => η ^ (j.val + 1)) a (fun _ => -(1 / (r : ℝ))) x]
-    linear_combination (theta r : ℂ) * series ψ b (x + 1) * (series_mul_principal χ a x)
+    linear_combination (q8 r : ℂ) * q12 ψ b (x + 1) * (q63 χ a x)
   simp_rw [he]
   rw [sum_add_distrib, ← mul_sum]
 
 /-- Multiplying a prime-order nonprincipal term by a coprime-order character stays nonprincipal. -/
-theorem mul_prime_power_ne_one {F : Type*} [CommRing F]
+theorem q56 {F : Type*} [CommRing F]
     (χ η : MulChar F ℂ) (r : ℕ) (hr : r.Prime) (hη : orderOf η = r)
     (hc : Nat.Coprime (orderOf χ) r) (j : Fin (r - 1)) :
     χ * η ^ (j.val + 1) ≠ 1 := by
@@ -2046,19 +2046,19 @@ theorem mul_prime_power_ne_one {F : Type*} [CommRing F]
   exact hr.ne_one (by simpa only [Nat.coprime_iff_gcd_eq_one, Nat.gcd_self] using hh)
 
 /-- Analytic new-prime-coordinate error, with no triangle loss in the principal term. -/
-theorem leftCorrelation_error {F ι κ : Type*} [Field F] [Fintype F]
+theorem q119 {F ι κ : Type*} [Field F] [Fintype F]
     [Fintype ι] [Fintype κ] (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ)
     (a : ι → ℝ) (b : κ → ℝ) (η : MulChar F ℂ) (r : ℕ)
     (hr : r.Prime) (hη : orderOf η = r) (hc : ∀ i, Nat.Coprime (orderOf (χ i)) r) :
-    ‖leftCorrelation χ ψ a b η r - (theta r : ℂ) * correlation χ ψ a b‖ ≤
-      (∑ i, |a i|) * (∑ j, |b j|) * theta r * Real.sqrt (Fintype.card F : ℝ) := by
-  rw [leftCorrelation_split, add_sub_cancel_left]
-  have he := correlation_bound
+    ‖q36 χ ψ a b η r - (q8 r : ℂ) * q14 χ ψ a b‖ ≤
+      (∑ i, |a i|) * (∑ j, |b j|) * q8 r * Real.sqrt (Fintype.card F : ℝ) := by
+  rw [q118, add_sub_cancel_left]
+  have he := q78
     (fun z : ι × Fin (r - 1) => χ z.1 * η ^ (z.2.val + 1)) ψ
     (fun z => a z.1 * -(1 / (r : ℝ))) b
-    (fun z _ => Or.inl (mul_prime_power_ne_one (χ z.1) η r hr hη (hc z.1) z.2))
+    (fun z _ => Or.inl (q56 (χ z.1) η r hr hη (hc z.1) z.2))
   have hw : (∑ z : ι × Fin (r - 1), |a z.1 * -(1 / (r : ℝ))|) =
-      (∑ i, |a i|) * theta r := by
+      (∑ i, |a i|) * q8 r := by
     rw [Fintype.sum_prod_type]
     simp only [abs_mul]
     calc
@@ -2066,47 +2066,47 @@ theorem leftCorrelation_error {F ι κ : Type*} [Field F] [Fintype F]
         apply sum_congr rfl
         intro i _
         exact (mul_sum _ _ _).symm
-      _ = _ := by rw [local_nonprincipal_l1 r hr.one_lt.le, sum_mul]
+      _ = _ := by rw [q59 r hr.one_lt.le, sum_mul]
   rw [hw] at he
   convert he using 1 <;> ring
 
 /-- Adding a local projector on the successor in the consecutive pair. -/
-def rightCorrelation {F ι κ : Type*} [CommRing F] [Fintype F] [Fintype ι] [Fintype κ]
+def q31 {F ι κ : Type*} [CommRing F] [Fintype F] [Fintype ι] [Fintype κ]
     (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ) (a : ι → ℝ) (b : κ → ℝ)
     (η : MulChar F ℂ) (r : ℕ) : ℂ :=
-  ∑ x : F, series χ a x * (series ψ b (x + 1) * localSeries η r (x + 1))
+  ∑ x : F, q12 χ a x * (q12 ψ b (x + 1) * q28 η r (x + 1))
 
-theorem rightCorrelation_split {F ι κ : Type*} [CommRing F] [Fintype F]
+theorem q114 {F ι κ : Type*} [CommRing F] [Fintype F]
     [Fintype ι] [Fintype κ] (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ)
     (a : ι → ℝ) (b : κ → ℝ) (η : MulChar F ℂ) (r : ℕ) :
-    rightCorrelation χ ψ a b η r = (theta r : ℂ) * correlation χ ψ a b +
-      correlation χ (fun z : κ × Fin (r - 1) => ψ z.1 * η ^ (z.2.val + 1))
+    q31 χ ψ a b η r = (q8 r : ℂ) * q14 χ ψ a b +
+      q14 χ (fun z : κ × Fin (r - 1) => ψ z.1 * η ^ (z.2.val + 1))
         a (fun z => b z.1 * -(1 / (r : ℝ))) := by
-  unfold rightCorrelation correlation
+  unfold q31 q14
   have he (x : F) :
-      series χ a x * (series ψ b (x + 1) * localSeries η r (x + 1)) =
-      (theta r : ℂ) * (series χ a x * series ψ b (x + 1)) +
-        series χ a x * series (fun z : κ × Fin (r - 1) => ψ z.1 * η ^ (z.2.val + 1))
+      q12 χ a x * (q12 ψ b (x + 1) * q28 η r (x + 1)) =
+      (q8 r : ℂ) * (q12 χ a x * q12 ψ b (x + 1)) +
+        q12 χ a x * q12 (fun z : κ × Fin (r - 1) => ψ z.1 * η ^ (z.2.val + 1))
           (fun z => b z.1 * -(1 / (r : ℝ))) (x + 1) := by
-    rw [localSeries_split, ← series_product ψ
+    rw [q77, ← q95 ψ
       (fun j : Fin (r - 1) => η ^ (j.val + 1)) b (fun _ => -(1 / (r : ℝ))) (x + 1)]
-    linear_combination (theta r : ℂ) * series χ a x * (series_mul_principal ψ b (x + 1))
+    linear_combination (q8 r : ℂ) * q12 χ a x * (q63 ψ b (x + 1))
   simp_rw [he]
   rw [sum_add_distrib, ← mul_sum]
 
-theorem rightCorrelation_error {F ι κ : Type*} [Field F] [Fintype F]
+theorem q115 {F ι κ : Type*} [Field F] [Fintype F]
     [Fintype ι] [Fintype κ] (χ : ι → MulChar F ℂ) (ψ : κ → MulChar F ℂ)
     (a : ι → ℝ) (b : κ → ℝ) (η : MulChar F ℂ) (r : ℕ)
     (hr : r.Prime) (hη : orderOf η = r) (hc : ∀ j, Nat.Coprime (orderOf (ψ j)) r) :
-    ‖rightCorrelation χ ψ a b η r - (theta r : ℂ) * correlation χ ψ a b‖ ≤
-      (∑ i, |a i|) * (∑ j, |b j|) * theta r * Real.sqrt (Fintype.card F : ℝ) := by
-  rw [rightCorrelation_split, add_sub_cancel_left]
-  have he := correlation_bound χ
+    ‖q31 χ ψ a b η r - (q8 r : ℂ) * q14 χ ψ a b‖ ≤
+      (∑ i, |a i|) * (∑ j, |b j|) * q8 r * Real.sqrt (Fintype.card F : ℝ) := by
+  rw [q114, add_sub_cancel_left]
+  have he := q78 χ
     (fun z : κ × Fin (r - 1) => ψ z.1 * η ^ (z.2.val + 1))
     a (fun z => b z.1 * -(1 / (r : ℝ)))
-    (fun _ z => Or.inr (mul_prime_power_ne_one (ψ z.1) η r hr hη (hc z.1) z.2))
+    (fun _ z => Or.inr (q56 (ψ z.1) η r hr hη (hc z.1) z.2))
   have hw : (∑ z : κ × Fin (r - 1), |b z.1 * -(1 / (r : ℝ))|) =
-      (∑ j, |b j|) * theta r := by
+      (∑ j, |b j|) * q8 r := by
     rw [Fintype.sum_prod_type]
     simp only [abs_mul]
     calc
@@ -2114,91 +2114,91 @@ theorem rightCorrelation_error {F ι κ : Type*} [Field F] [Fintype F]
         apply sum_congr rfl
         intro j _
         exact (mul_sum _ _ _).symm
-      _ = _ := by rw [local_nonprincipal_l1 r hr.one_lt.le, sum_mul]
+      _ = _ := by rw [q59 r hr.one_lt.le, sum_mul]
   rw [hw] at he
   convert he using 1 <;> ring
 
 /-- Exact local indicator on the whole field, with the trivial character zero at zero. -/
-theorem localSeries_value {F : Type*} [Field F]
+theorem q76 {F : Type*} [Field F]
     (η : MulChar F ℂ) (r : ℕ) (hr : 1 ≤ r) (hη : η ^ r = 1) (x : F) :
-    localSeries η r x = if EFree (fun _ : Unit => η) x then 1 else 0 := by
+    q28 η r x = if q26 (fun _ : Unit => η) x then 1 else 0 := by
   classical
   by_cases hx : x = 0
   · subst x
     have h0 (ψ : MulChar F ℂ) : ψ 0 = 0 := ψ.map_nonunit not_isUnit_zero
-    simp only [localSeries, series, h0, mul_zero, sum_const_zero]
-    rw [if_neg (show ¬EFree (fun _ : Unit => η) 0 from fun h => h.1 rfl)]
+    simp only [q28, q12, h0, mul_zero, sum_const_zero]
+    rw [if_neg (show ¬q26 (fun _ : Unit => η) 0 from fun h => h.1 rfl)]
   · let u : Fˣ := Units.mk0 x hx
-    have he := local_factor_value η r hr hη u
-    change localSeries η r x = _ at he
+    have he := q69 η r hr hη u
+    change q28 η r x = _ at he
     by_cases hy : η x = 1
-    · rw [if_neg (show ¬EFree (fun _ : Unit => η) x from fun h => h.2 () hy)]
+    · rw [if_neg (show ¬q26 (fun _ : Unit => η) x from fun h => h.2 () hy)]
       have hu : η (u : F) = 1 := hy
       rw [if_pos hu] at he
       exact he
-    · rw [if_pos (show EFree (fun _ : Unit => η) x from ⟨hx, fun _ => hy⟩)]
+    · rw [if_pos (show q26 (fun _ : Unit => η) x from ⟨hx, fun _ => hy⟩)]
       have hu : η (u : F) ≠ 1 := hy
       rw [if_neg hu] at he
       exact he
 
 /-- N(er,e): add the new prime's kernel exclusion at the first coordinate. -/
-def leftPairCount {F ι : Type*} [Field F] [Fintype F]
+def q29 {F ι : Type*} [Field F] [Fintype F]
     (χ : ι → MulChar F ℂ) (η : MulChar F ℂ) : ℕ := by
   classical
-  exact (univ.filter (fun x : F => EFree χ x ∧ η x ≠ 1 ∧ EFree χ (x + 1))).card
+  exact (univ.filter (fun x : F => q26 χ x ∧ η x ≠ 1 ∧ q26 χ (x + 1))).card
 
 /-- N(e,er): add the new prime's kernel exclusion at the successor coordinate. -/
-def rightPairCount {F ι : Type*} [Field F] [Fintype F]
+def q24 {F ι : Type*} [Field F] [Fintype F]
     (χ : ι → MulChar F ℂ) (η : MulChar F ℂ) : ℕ := by
   classical
-  exact (univ.filter (fun x : F => EFree χ x ∧ EFree χ (x + 1) ∧ η (x + 1) ≠ 1)).card
+  exact (univ.filter (fun x : F => q26 χ x ∧ q26 χ (x + 1) ∧ η (x + 1) ≠ 1)).card
 
-theorem leftPairCount_eq_correlation {F ι : Type*} [Field F] [Fintype F]
+theorem q90 {F ι : Type*} [Field F] [Fintype F]
     [Fintype ι] [DecidableEq ι] (r : ι → ℕ) (χ : ι → MulChar F ℂ)
     (hr : ∀ i, 1 ≤ r i) (hχ : ∀ i, χ i ^ r i = 1)
     (η : MulChar F ℂ) (t : ℕ) (ht : 1 ≤ t) (hη : η ^ t = 1) :
-    (leftPairCount χ η : ℂ) = leftCorrelation (tensorChars r χ) (tensorChars r χ)
-      (tensorCoefficient r) (tensorCoefficient r) η t := by
+    (q29 χ η : ℂ) = q36 (q9 r χ) (q9 r χ)
+      (q0 r) (q0 r) η t := by
   classical
-  unfold leftCorrelation
-  simp_rw [tensor_series_value r χ hr hχ, localSeries_value η t ht hη]
-  simp only [leftPairCount, card_eq_sum_ones, Nat.cast_sum, Nat.cast_one, sum_filter]
+  unfold q36
+  simp_rw [q33 r χ hr hχ, q76 η t ht hη]
+  simp only [q29, card_eq_sum_ones, Nat.cast_sum, Nat.cast_one, sum_filter]
   apply sum_congr rfl
   intro x _
-  by_cases ha : EFree χ x
-  · by_cases hb : EFree χ (x + 1)
+  by_cases ha : q26 χ x
+  · by_cases hb : q26 χ (x + 1)
     · by_cases he : η x = 1
-      · have hex : ¬EFree (fun _ : Unit => η) x := fun h => h.2 () he
+      · have hex : ¬q26 (fun _ : Unit => η) x := fun h => h.2 () he
         simp [ha, hb, he, hex]
-      · have hex : EFree (fun _ : Unit => η) x := ⟨ha.1, fun _ => he⟩
+      · have hex : q26 (fun _ : Unit => η) x := ⟨ha.1, fun _ => he⟩
         simp [ha, hb, he, hex]
     · simp [ha, hb]
   · simp [ha]
 
-theorem rightPairCount_eq_correlation {F ι : Type*} [Field F] [Fintype F]
+theorem q86 {F ι : Type*} [Field F] [Fintype F]
     [Fintype ι] [DecidableEq ι] (r : ι → ℕ) (χ : ι → MulChar F ℂ)
     (hr : ∀ i, 1 ≤ r i) (hχ : ∀ i, χ i ^ r i = 1)
     (η : MulChar F ℂ) (t : ℕ) (ht : 1 ≤ t) (hη : η ^ t = 1) :
-    (rightPairCount χ η : ℂ) = rightCorrelation (tensorChars r χ) (tensorChars r χ)
-      (tensorCoefficient r) (tensorCoefficient r) η t := by
+    (q24 χ η : ℂ) = q31 (q9 r χ) (q9 r χ)
+      (q0 r) (q0 r) η t := by
   classical
-  unfold rightCorrelation
-  simp_rw [tensor_series_value r χ hr hχ, localSeries_value η t ht hη]
-  simp only [rightPairCount, card_eq_sum_ones, Nat.cast_sum, Nat.cast_one, sum_filter]
+  unfold q31
+  simp_rw [q33 r χ hr hχ, q76 η t ht hη]
+  simp only [q24, card_eq_sum_ones, Nat.cast_sum, Nat.cast_one, sum_filter]
   apply sum_congr rfl
   intro x _
-  by_cases ha : EFree χ x
-  · by_cases hb : EFree χ (x + 1)
+  by_cases ha : q26 χ x
+  · by_cases hb : q26 χ (x + 1)
     · by_cases he : η (x + 1) = 1
-      · have hex : ¬EFree (fun _ : Unit => η) (x + 1) := fun h => h.2 () he
+      · have hex : ¬q26 (fun _ : Unit => η) (x + 1) := fun h => h.2 () he
         simp [ha, hb, he, hex]
-      · have hex : EFree (fun _ : Unit => η) (x + 1) := ⟨hb.1, fun _ => he⟩
+      · have hex : q26 (fun _ : Unit => η) (x + 1) := ⟨hb.1, fun _ => he⟩
         simp [ha, hb, he, hex]
     · simp [ha, hb]
   · simp [ha]
 
 /-- Coprimality with a fixed integer is preserved by products of character orders. -/
-theorem coprime_order_prod {ι G : Type*} [CommGroup G]
+theorem q141 {ι G : Type*} [CommGroup G]
     (s : Finset ι) (f : ι → G) (t : ℕ)
     (hc : ∀ i ∈ s, Nat.Coprime (orderOf (f i)) t) :
     Nat.Coprime (orderOf (∏ i ∈ s, f i)) t := by
@@ -2211,63 +2211,63 @@ theorem coprime_order_prod {ι G : Type*} [CommGroup G]
     have hh := Nat.coprime_mul_iff_left.mpr ⟨hc i (mem_insert_self _ _), htail⟩
     exact hh.of_dvd_left (Commute.all _ _).orderOf_mul_dvd_mul_orderOf
 
-theorem tensor_order_coprime {F ι : Type*} [CommRing F] [Fintype ι]
+theorem q62 {F ι : Type*} [CommRing F] [Fintype ι]
     (r : ι → ℕ) (χ : ι → MulChar F ℂ) (hχ : ∀ i, orderOf (χ i) = r i)
     (t : ℕ) (hc : ∀ i, Nat.Coprime (r i) t) (j : ∀ i, Option (Fin (r i - 1))) :
-    Nat.Coprime (orderOf (tensorChars r χ j)) t := by
-  apply coprime_order_prod
+    Nat.Coprime (orderOf (q9 r χ j)) t := by
+  apply q141
   intro i _
-  exact (hc i).of_dvd_left (localCharacter_order_dvd (χ i) (r i) (hχ i) (j i))
+  exact (hc i).of_dvd_left (q35 (χ i) (r i) (hχ i) (j i))
 
-/-- The actual finite-field sieve correction |N(er,e)-theta(r)N(e,e)|. -/
-theorem leftPairCount_error {F ι : Type*} [Field F] [Fintype F]
+/-- The actual finite-field sieve correction |N(er,e)-q8(r)N(e,e)|. -/
+theorem q133 {F ι : Type*} [Field F] [Fintype F]
     [Fintype ι] [DecidableEq ι] (r : ι → ℕ) (χ : ι → MulChar F ℂ)
     (hr : ∀ i, (r i).Prime) (hχ : ∀ i, orderOf (χ i) = r i)
     (η : MulChar F ℂ) (t : ℕ) (ht : t.Prime) (hη : orderOf η = t)
     (hc : ∀ i, Nat.Coprime (r i) t) :
-    |(leftPairCount χ η : ℝ) - theta t * (pairCount χ χ : ℝ)| ≤
-      (∏ i, theta (r i)) ^ 2 * theta t * (2 ^ Fintype.card ι : ℝ) ^ 2 *
+    |(q29 χ η : ℝ) - q8 t * (q17 χ χ : ℝ)| ≤
+      (∏ i, q8 (r i)) ^ 2 * q8 t * (2 ^ Fintype.card ι : ℝ) ^ 2 *
         Real.sqrt (Fintype.card F : ℝ) := by
   classical
   have hpos : ∀ i, 1 ≤ r i := fun i => (hr i).one_lt.le
   have hpow : ∀ i, χ i ^ r i = 1 := fun i => by rw [← hχ i]; exact pow_orderOf_eq_one _
   have hηpow : η ^ t = 1 := by rw [← hη]; exact pow_orderOf_eq_one _
-  have he := leftCorrelation_error (tensorChars r χ) (tensorChars r χ)
-    (tensorCoefficient r) (tensorCoefficient r) η t ht hη (tensor_order_coprime r χ hχ t hc)
-  rw [← leftPairCount_eq_correlation r χ hpos hpow η t ht.one_lt.le hηpow,
-    ← pairCount_eq_correlation r χ hpos hpow r χ hpos hpow] at he
-  simp only [tensor_l1 r hpos] at he
-  have hh : ((leftPairCount χ η : ℂ) - (theta t : ℂ) * (pairCount χ χ : ℂ)) =
-      (((leftPairCount χ η : ℝ) - theta t * (pairCount χ χ : ℝ) : ℝ) : ℂ) := by
+  have he := q119 (q9 r χ) (q9 r χ)
+    (q0 r) (q0 r) η t ht hη (q62 r χ hχ t hc)
+  rw [← q90 r χ hpos hpow η t ht.one_lt.le hηpow,
+    ← q34 r χ hpos hpow r χ hpos hpow] at he
+  simp only [q108 r hpos] at he
+  have hh : ((q29 χ η : ℂ) - (q8 t : ℂ) * (q17 χ χ : ℂ)) =
+      (((q29 χ η : ℝ) - q8 t * (q17 χ χ : ℝ) : ℝ) : ℂ) := by
     push_cast <;> ring
   rw [hh, Complex.norm_real, Real.norm_eq_abs] at he
   convert he using 1 <;> ring
 
-/-- The actual finite-field sieve correction |N(e,er)-theta(r)N(e,e)|. -/
-theorem rightPairCount_error {F ι : Type*} [Field F] [Fintype F]
+/-- The actual finite-field sieve correction |N(e,er)-q8(r)N(e,e)|. -/
+theorem q125 {F ι : Type*} [Field F] [Fintype F]
     [Fintype ι] [DecidableEq ι] (r : ι → ℕ) (χ : ι → MulChar F ℂ)
     (hr : ∀ i, (r i).Prime) (hχ : ∀ i, orderOf (χ i) = r i)
     (η : MulChar F ℂ) (t : ℕ) (ht : t.Prime) (hη : orderOf η = t)
     (hc : ∀ i, Nat.Coprime (r i) t) :
-    |(rightPairCount χ η : ℝ) - theta t * (pairCount χ χ : ℝ)| ≤
-      (∏ i, theta (r i)) ^ 2 * theta t * (2 ^ Fintype.card ι : ℝ) ^ 2 *
+    |(q24 χ η : ℝ) - q8 t * (q17 χ χ : ℝ)| ≤
+      (∏ i, q8 (r i)) ^ 2 * q8 t * (2 ^ Fintype.card ι : ℝ) ^ 2 *
         Real.sqrt (Fintype.card F : ℝ) := by
   classical
   have hpos : ∀ i, 1 ≤ r i := fun i => (hr i).one_lt.le
   have hpow : ∀ i, χ i ^ r i = 1 := fun i => by rw [← hχ i]; exact pow_orderOf_eq_one _
   have hηpow : η ^ t = 1 := by rw [← hη]; exact pow_orderOf_eq_one _
-  have he := rightCorrelation_error (tensorChars r χ) (tensorChars r χ)
-    (tensorCoefficient r) (tensorCoefficient r) η t ht hη (tensor_order_coprime r χ hχ t hc)
-  rw [← rightPairCount_eq_correlation r χ hpos hpow η t ht.one_lt.le hηpow,
-    ← pairCount_eq_correlation r χ hpos hpow r χ hpos hpow] at he
-  simp only [tensor_l1 r hpos] at he
-  have hh : ((rightPairCount χ η : ℂ) - (theta t : ℂ) * (pairCount χ χ : ℂ)) =
-      (((rightPairCount χ η : ℝ) - theta t * (pairCount χ χ : ℝ) : ℝ) : ℂ) := by
+  have he := q115 (q9 r χ) (q9 r χ)
+    (q0 r) (q0 r) η t ht hη (q62 r χ hχ t hc)
+  rw [← q86 r χ hpos hpow η t ht.one_lt.le hηpow,
+    ← q34 r χ hpos hpow r χ hpos hpow] at he
+  simp only [q108 r hpos] at he
+  have hh : ((q24 χ η : ℂ) - (q8 t : ℂ) * (q17 χ χ : ℂ)) =
+      (((q24 χ η : ℝ) - q8 t * (q17 χ χ : ℝ) : ℝ) : ℂ) := by
     push_cast <;> ring
   rw [hh, Complex.norm_real, Real.norm_eq_abs] at he
   convert he using 1 <;> ring
 
-end A397683Counts
+end q47
 
 
 end -- noncomputable section
@@ -2279,22 +2279,22 @@ end
 
 section
 
-namespace A397683Sieve
+namespace q18
 open Finset
 variable {α ι : Type*} [DecidableEq α]
 
 /-- The two coordinates are indexed by Bool; tail indices need not be primes
 for the purely combinatorial sieve. -/
-def badUnion (tail : Finset ι) (bad : ι → Bool → Finset α) : Finset α :=
+def q79 (tail : Finset ι) (bad : ι → Bool → Finset α) : Finset α :=
   tail.biUnion fun r => bad r false ∪ bad r true
 
-def survivors (A : Finset α) (tail : Finset ι) (bad : ι → Bool → Finset α) : Finset α :=
-  A \ badUnion tail bad
+def q16 (A : Finset α) (tail : Finset ι) (bad : ι → Bool → Finset α) : Finset α :=
+  A \ q79 tail bad
 
 @[simp] theorem mem_survivors {A : Finset α} {tail : Finset ι}
     {bad : ι → Bool → Finset α} {x : α} :
-    x ∈ survivors A tail bad ↔ x ∈ A ∧ ∀ r ∈ tail, ∀ side, x ∉ bad r side := by
-  simp only [survivors, mem_sdiff, badUnion, mem_biUnion, mem_union]
+    x ∈ q16 A tail bad ↔ x ∈ A ∧ ∀ r ∈ tail, ∀ side, x ∉ bad r side := by
+  simp only [q16, mem_sdiff, q79, mem_biUnion, mem_union]
   constructor
   · rintro ⟨hx,h⟩
     refine ⟨hx, ?_⟩
@@ -2308,38 +2308,38 @@ def survivors (A : Finset α) (tail : Finset ι) (bad : ι → Bool → Finset �
     · exact h r hr false hb
     · exact h r hr true hb
 
-/-- The exact two-coordinate union bound, with no disjointness assumptions. -/
-theorem card_union_bound (A : Finset α) (tail : Finset ι)
+/-- The exact two-coordinate union q147, with no disjointness assumptions. -/
+theorem q157 (A : Finset α) (tail : Finset ι)
     (bad : ι → Bool → Finset α) :
-    A.card ≤ (survivors A tail bad).card +
+    A.card ≤ (q16 A tail bad).card +
       ∑ r ∈ tail, ((bad r false).card + (bad r true).card) := by
-  have hu : (badUnion tail bad).card ≤
+  have hu : (q79 tail bad).card ≤
       ∑ r ∈ tail, ((bad r false).card + (bad r true).card) := by
     apply Finset.card_biUnion_le.trans
     apply Finset.sum_le_sum
     intro r hr
     exact Finset.card_union_le _ _
-  have hc := Finset.card_le_card_sdiff_add_card (s := A) (t := badUnion tail bad)
-  change A.card ≤ (survivors A tail bad).card + (badUnion tail bad).card at hc
+  have hc := Finset.card_le_card_sdiff_add_card (s := A) (t := q79 tail bad)
+  change A.card ≤ (q16 A tail bad).card + (q79 tail bad).card at hc
   omega
 
-theorem real_union_bound (A : Finset α) (tail : Finset ι)
+theorem q152 (A : Finset α) (tail : Finset ι)
     (bad : ι → Bool → Finset α) :
     (A.card : ℝ) - ∑ r ∈ tail, ((bad r false).card + (bad r true).card : ℝ) ≤
-      (survivors A tail bad).card := by
-  have hc : (A.card : ℝ) ≤ (survivors A tail bad).card +
+      (q16 A tail bad).card := by
+  have hc : (A.card : ℝ) ≤ (q16 A tail bad).card +
       ∑ r ∈ tail, ((bad r false).card + (bad r true).card : ℝ) := by
-    exact_mod_cast card_union_bound A tail bad
+    exact_mod_cast q157 A tail bad
   linarith
 
 /-- Standard sieve in passing counts: total >= sum of the single-tail passing
 counts minus (twice the tail size minus one) times the core passing count. -/
-theorem passing_count_bound (A : Finset α) (tail : Finset ι)
+theorem q131 (A : Finset α) (tail : Finset ι)
     (bad : ι → Bool → Finset α)
     (hsub : ∀ r ∈ tail, ∀ side, bad r side ⊆ A) :
     (∑ r ∈ tail, (((A \ bad r false).card : ℝ) + (A \ bad r true).card)) -
-      (2 * (tail.card : ℝ) - 1) * A.card ≤ (survivors A tail bad).card := by
-  have hc := real_union_bound A tail bad
+      (2 * (tail.card : ℝ) - 1) * A.card ≤ (q16 A tail bad).card := by
+  have hc := q152 A tail bad
   have hs : (∑ r ∈ tail, ((bad r false).card + (bad r true).card : ℝ)) =
       (tail.card : ℝ) * (2 * A.card) -
       ∑ r ∈ tail, (((A \ bad r false).card : ℝ) + (A \ bad r true).card) := by
@@ -2358,20 +2358,20 @@ theorem passing_count_bound (A : Finset α) (tail : Finset ι)
   linarith
 
 /-- δ = 1 - 2 Σ(1-θ_r); with θ_r=1-1/r this is the usual two-coordinate
-sieve coefficient 1-2 Σ 1/r. -/
-def delta (tail : Finset ι) (θ : ι → ℝ) : ℝ := 1 - 2 * ∑ r ∈ tail, (1 - θ r)
+sieve q23 1-2 Σ 1/r. -/
+def q15 (tail : Finset ι) (θ : ι → ℝ) : ℝ := 1 - 2 * ∑ r ∈ tail, (1 - θ r)
 
 /-- Jacobi correction version: after writing each single-tail passing count
 as θ_r times the core count plus J_(r,side), the errors cost only their
 absolute values. -/
-theorem correction_bound (A : Finset α) (tail : Finset ι)
+theorem q156 (A : Finset α) (tail : Finset ι)
     (bad : ι → Bool → Finset α) (θ : ι → ℝ) (J : ι → Bool → ℝ)
     (hsub : ∀ r ∈ tail, ∀ side, bad r side ⊆ A)
     (hpass : ∀ r ∈ tail, ∀ side,
       ((A \ bad r side).card : ℝ) = θ r * A.card + J r side) :
-    delta tail θ * A.card - ∑ r ∈ tail, (|J r false| + |J r true|) ≤
-      (survivors A tail bad).card := by
-  have hc := passing_count_bound A tail bad hsub
+    q15 tail θ * A.card - ∑ r ∈ tail, (|J r false| + |J r true|) ≤
+      (q16 A tail bad).card := by
+  have hc := q131 A tail bad hsub
   have hs : (∑ r ∈ tail, (((A \ bad r false).card : ℝ) + (A \ bad r true).card)) =
       (2 * ∑ r ∈ tail, θ r) * A.card + ∑ r ∈ tail, (J r false + J r true) := by
     calc
@@ -2381,8 +2381,8 @@ theorem correction_bound (A : Finset α) (tail : Finset ι)
         rw [hpass r hr false, hpass r hr true]
         ring
       _ = _ := by rw [Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum]
-  have hd : delta tail θ = 1 - 2 * ((tail.card : ℝ) - ∑ r ∈ tail, θ r) := by
-    simp [delta, Finset.sum_sub_distrib]
+  have hd : q15 tail θ = 1 - 2 * ((tail.card : ℝ) - ∑ r ∈ tail, θ r) := by
+    simp [q15, Finset.sum_sub_distrib]
   have he : -(∑ r ∈ tail, (|J r false| + |J r true|)) ≤
       ∑ r ∈ tail, (J r false + J r true) := by
     rw [← Finset.sum_neg_distrib]
@@ -2399,46 +2399,46 @@ are arbitrary exact character/Jacobi corrections; this theorem only performs
 finite-set sieving and the triangle inequality. -/
 
 @[simp] theorem delta_one_sub (tail : Finset ι) (u : ι → ℝ) :
-    delta tail (fun r => 1-u r) = 1 - 2 * ∑ r ∈ tail, u r := by
-  unfold delta
+    q15 tail (fun r => 1-u r) = 1 - 2 * ∑ r ∈ tail, u r := by
+  unfold q15
   congr 2
   apply Finset.sum_congr rfl
   intro r hr
   ring
 
-/-- A cardinal lower bound that is strictly positive produces an actual
-witness passing both coordinates for every tail index. -/
+/-- A cardinal lower q147 that is strictly positive produces an actual
+q189 passing both coordinates for every tail index. -/
 theorem exists_survivor_of_lower_bound (A : Finset α) (tail : Finset ι)
     (bad : ι → Bool → Finset α) (L : ℝ) (hL : 0 < L)
-    (hbound : L ≤ (survivors A tail bad).card) :
+    (hbound : L ≤ (q16 A tail bad).card) :
     ∃ x ∈ A, ∀ r ∈ tail, ∀ side, x ∉ bad r side := by
-  have hcard : 0 < (survivors A tail bad).card := by exact_mod_cast lt_of_lt_of_le hL hbound
+  have hcard : 0 < (q16 A tail bad).card := by exact_mod_cast lt_of_lt_of_le hL hbound
   obtain ⟨x,hx⟩ := Finset.card_pos.mp hcard
   exact ⟨x,(mem_survivors.mp hx).1,(mem_survivors.mp hx).2⟩
 
 /-- A generic universe of pairs, filtered by both core-prime conditions.
 The type α may itself be a product, or may encode a consecutive pair. -/
-noncomputable def coreSet (U : Finset α) (core : Finset ι)
+noncomputable def q11 (U : Finset α) (core : Finset ι)
     (free : ι → Bool → α → Prop) : Finset α := by
   classical
   exact U.filter fun x => ∀ r ∈ core, ∀ side, free r side x
 
-noncomputable def tailBad (A : Finset α) (free : ι → Bool → α → Prop)
+noncomputable def q42 (A : Finset α) (free : ι → Bool → α → Prop)
     (r : ι) (side : Bool) : Finset α := by
   classical
   exact A.filter fun x => ¬ free r side x
 
 omit [DecidableEq α] in
-theorem tailBad_subset (A : Finset α) (free : ι → Bool → α → Prop)
-    (r : ι) (side : Bool) : tailBad A free r side ⊆ A := by
+theorem q171 (A : Finset α) (free : ι → Bool → α → Prop)
+    (r : ι) (side : Bool) : q42 A free r side ⊆ A := by
   classical
   exact Finset.filter_subset _ _
 
 /-- Sieving the tail after the core is exactly passing the union of the
 core and tail conditions. No algebraic or independence assumption is used. -/
-theorem mem_core_survivors_iff [DecidableEq ι]
+theorem q57 [DecidableEq ι]
     (U : Finset α) (core tail : Finset ι) (free : ι → Bool → α → Prop) (x : α) :
-    x ∈ survivors (coreSet U core free) tail (tailBad (coreSet U core free) free) ↔
+    x ∈ q16 (q11 U core free) tail (q42 (q11 U core free) free) ↔
       x ∈ U ∧ ∀ r ∈ core ∪ tail, ∀ side, free r side x := by
   classical
   rw [mem_survivors]
@@ -2452,39 +2452,39 @@ theorem mem_core_survivors_iff [DecidableEq ι]
     · by_contra hfree
       exact htail r hr side (Finset.mem_filter.mpr ⟨hxA,hfree⟩)
   · rintro ⟨hx,hpass⟩
-    have hxA : x ∈ coreSet U core free := by
+    have hxA : x ∈ q11 U core free := by
       apply Finset.mem_filter.mpr
       exact ⟨hx,fun r hr side => hpass r (Finset.mem_union.mpr (Or.inl hr)) side⟩
     refine ⟨hxA, ?_⟩
     intro r hr side hb
     exact (Finset.mem_filter.mp hb).2 (hpass r (Finset.mem_union.mpr (Or.inr hr)) side)
 
-/-- Final combinatorial witness interface for a universe with core/tail
-free predicates. A positive numerical lower bound is the only input. -/
+/-- Final combinatorial q189 interface for a universe with core/tail
+free predicates. A positive numerical lower q147 is the only input. -/
 theorem exists_core_tail_of_lower_bound [DecidableEq ι]
     (U : Finset α) (core tail : Finset ι) (free : ι → Bool → α → Prop)
     (L : ℝ) (hL : 0 < L)
-    (hbound : L ≤ (survivors (coreSet U core free) tail
-      (tailBad (coreSet U core free) free)).card) :
+    (hbound : L ≤ (q16 (q11 U core free) tail
+      (q42 (q11 U core free) free)).card) :
     ∃ x ∈ U, ∀ r ∈ core ∪ tail, ∀ side, free r side x := by
-  have hcard : 0 < (survivors (coreSet U core free) tail
-      (tailBad (coreSet U core free) free)).card := by
+  have hcard : 0 < (q16 (q11 U core free) tail
+      (q42 (q11 U core free) free)).card := by
     exact_mod_cast lt_of_lt_of_le hL hbound
   obtain ⟨x,hx⟩ := Finset.card_pos.mp hcard
-  exact ⟨x, (mem_core_survivors_iff U core tail free x).mp hx⟩
+  exact ⟨x, (q57 U core tail free x).mp hx⟩
 
-end A397683Sieve
+end q18
 
 end
 
 section
 
-namespace A397683Sieve
+namespace q18
 open Finset
 
 /-- The elementary real inequality behind the two-coordinate sieve threshold.
 It is deliberately independent of characters, fields, and prime arithmetic. -/
-theorem threshold_scalar (p W s δ : ℝ) (hp : 0 ≤ p) (hW : 0 ≤ W)
+theorem q148 (p W s δ : ℝ) (hp : 0 ≤ p) (hW : 0 ≤ W)
     (hs : 0 ≤ s) (hδ : 0 < δ)
     (hlarge : (W * (1 + 2*s/δ) + 2)^2 < p) :
     0 < δ*(p-2) - δ*(W-1)*Real.sqrt p - 2*s*W*Real.sqrt p := by
@@ -2510,19 +2510,19 @@ theorem threshold_scalar (p W s δ : ℝ) (hp : 0 ≤ p) (hW : 0 ≤ W)
 
 variable {α ι : Type*} [DecidableEq α]
 
-/-- Direct character-sum interface: only a lower bound for the core count
+/-- Direct character-sum interface: only a lower q147 for the core count
 and absolute single-tail passing errors are required. -/
-theorem direct_card_pos (A : Finset α) (tail : Finset ι)
+theorem q169 (A : Finset α) (tail : Finset ι)
     (bad : ι → Bool → Finset α) (θ : ι → ℝ) (θq : ℝ) (p k : ℕ)
     (hsub : ∀ r ∈ tail, ∀ side, bad r side ⊆ A)
     (hθ1 : ∀ r ∈ tail, θ r ≤ 1)
-    (hδ : 0 < delta tail θ) (hθq : 0 < θq)
+    (hδ : 0 < q15 tail θ) (hθq : 0 < θq)
     (hbase : θq^2 * ((p : ℝ)-2-((4 : ℝ)^k-1)*Real.sqrt p) ≤ (A.card : ℝ))
     (hpass : ∀ r ∈ tail, ∀ side,
       |((A \ bad r side).card : ℝ) - θ r*A.card| ≤
         θq^2 * θ r * (4 : ℝ)^k * Real.sqrt p)
-    (hlarge : ((4 : ℝ)^k * (1+2*(tail.card : ℝ)/delta tail θ)+2)^2 < p) :
-    0 < (survivors A tail bad).card := by
+    (hlarge : ((4 : ℝ)^k * (1+2*(tail.card : ℝ)/q15 tail θ)+2)^2 < p) :
+    0 < (q16 A tail bad).card := by
   let W : ℝ := 4^k
   let t : ℝ := Real.sqrt p
   let J : ι → Bool → ℝ := fun r side => ((A \ bad r side).card : ℝ)-θ r*A.card
@@ -2533,7 +2533,7 @@ theorem direct_card_pos (A : Finset α) (tail : Finset ι)
     intro r hr side
     dsimp [J]
     ring
-  have hc := correction_bound A tail bad θ J hsub hId
+  have hc := q156 A tail bad θ J hsub hId
   have herror : (∑ r ∈ tail, (|J r false|+|J r true|)) ≤
       θq^2 * (2*(tail.card : ℝ)*W*t) := by
     calc
@@ -2551,52 +2551,52 @@ theorem direct_card_pos (A : Finset α) (tail : Finset ι)
         linarith
       _ = _ := by simp [Finset.sum_const, nsmul_eq_mul]; ring
   have hδbase := mul_le_mul_of_nonneg_left hbase hδ.le
-  have hlower : θq^2 * (delta tail θ*((p : ℝ)-2) -
-      delta tail θ*(W-1)*t - 2*(tail.card : ℝ)*W*t) ≤
-      (survivors A tail bad).card := by
+  have hlower : θq^2 * (q15 tail θ*((p : ℝ)-2) -
+      q15 tail θ*(W-1)*t - 2*(tail.card : ℝ)*W*t) ≤
+      (q16 A tail bad).card := by
     calc
-      _ = delta tail θ * (θq^2*((p : ℝ)-2-(W-1)*t)) -
+      _ = q15 tail θ * (θq^2*((p : ℝ)-2-(W-1)*t)) -
           θq^2*(2*(tail.card : ℝ)*W*t) := by ring
-      _ ≤ delta tail θ*A.card - ∑ r ∈ tail, (|J r false|+|J r true|) := by
+      _ ≤ q15 tail θ*A.card - ∑ r ∈ tail, (|J r false|+|J r true|) := by
         linarith
       _ ≤ _ := hc
-  have hscalar := threshold_scalar (p : ℝ) W (tail.card : ℝ) (delta tail θ)
+  have hscalar := q148 (p : ℝ) W (tail.card : ℝ) (q15 tail θ)
     (Nat.cast_nonneg p) hW (Nat.cast_nonneg tail.card) hδ hlarge
   have hpositive := mul_pos (sq_pos_of_pos hθq) hscalar
-  have hreal : (0 : ℝ) < (survivors A tail bad).card := hpositive.trans_le hlower
+  have hreal : (0 : ℝ) < (q16 A tail bad).card := hpositive.trans_le hlower
   exact_mod_cast hreal
 
-/-- Actual core/tail witness from the direct lower-count and Jacobi-error
+/-- Actual core/tail q189 from the direct lower-count and Jacobi-error
 inequalities used by the tensor-character component. -/
-theorem exists_core_tail_of_direct_threshold [DecidableEq ι]
+theorem q66 [DecidableEq ι]
     (U : Finset α) (core tail : Finset ι) (free : ι → Bool → α → Prop)
     (θ : ι → ℝ) (θq : ℝ) (p k : ℕ)
     (hθ1 : ∀ r ∈ tail, θ r ≤ 1)
-    (hδ : 0 < delta tail θ) (hθq : 0 < θq)
+    (hδ : 0 < q15 tail θ) (hθq : 0 < θq)
     (hbase : θq^2*((p : ℝ)-2-((4 : ℝ)^k-1)*Real.sqrt p) ≤
-      ((coreSet U core free).card : ℝ))
+      ((q11 U core free).card : ℝ))
     (hpass : ∀ r ∈ tail, ∀ side,
-      |(((coreSet U core free) \ tailBad (coreSet U core free) free r side).card : ℝ) -
-        θ r*(coreSet U core free).card| ≤ θq^2*θ r*(4 : ℝ)^k*Real.sqrt p)
-    (hlarge : ((4 : ℝ)^k*(1+2*(tail.card : ℝ)/delta tail θ)+2)^2 < p) :
+      |(((q11 U core free) \ q42 (q11 U core free) free r side).card : ℝ) -
+        θ r*(q11 U core free).card| ≤ θq^2*θ r*(4 : ℝ)^k*Real.sqrt p)
+    (hlarge : ((4 : ℝ)^k*(1+2*(tail.card : ℝ)/q15 tail θ)+2)^2 < p) :
     ∃ x ∈ U, ∀ r ∈ core ∪ tail, ∀ side, free r side x := by
-  have hc := direct_card_pos (coreSet U core free) tail
-    (tailBad (coreSet U core free) free) θ θq p k
-    (fun r _ side => tailBad_subset _ _ r side) hθ1 hδ hθq hbase hpass hlarge
+  have hc := q169 (q11 U core free) tail
+    (q42 (q11 U core free) free) θ θq p k
+    (fun r _ side => q171 _ _ r side) hθ1 hδ hθq hbase hpass hlarge
   obtain ⟨x,hx⟩ := Finset.card_pos.mp hc
-  exact ⟨x,(mem_core_survivors_iff U core tail free x).mp hx⟩
+  exact ⟨x,(q57 U core tail free x).mp hx⟩
 
-end A397683Sieve
+end q18
 
 end
 
 section
 
-namespace A397683LargePrime
+namespace q44
 
 /-- A full-order character exists unconditionally; taking its N/r-th powers
 supplies every distinct prime-order projector used by the sieve. -/
-theorem exists_full_character (p : ℕ) (hp : p.Prime) :
+theorem q122 (p : ℕ) (hp : p.Prime) :
     ∃ χ : MulChar (ZMod p) ℂ, orderOf χ = p-1 := by
   let : Fact p.Prime := ⟨hp⟩
   have hN : p-1 ≠ 0 := by have := hp.two_le; omega
@@ -2606,7 +2606,7 @@ theorem exists_full_character (p : ℕ) (hp : p.Prime) :
     (show p-1 ∣ Fintype.card (ZMod p)-1 by simp) hζ
   exact ⟨χ,hχ⟩
 
-theorem prime_component_order (p : ℕ) (hp : p.Prime)
+theorem q21 (p : ℕ) (hp : p.Prime)
     (χ : MulChar (ZMod p) ℂ) (hχ : orderOf χ = p-1)
     (r : ℕ) (hr : r ∈ (p-1).primeFactors) :
     orderOf (χ ^ ((p-1)/r)) = r := by
@@ -2618,7 +2618,7 @@ theorem prime_component_order (p : ℕ) (hp : p.Prime)
 
 /-- The common full character makes kernel avoidance imply exact primitive
 order, with no choice of a unit generator or discrete logarithms needed. -/
-theorem primitive_order_of_free (p : ℕ) (hp : p.Prime)
+theorem q54 (p : ℕ) (hp : p.Prime)
     (χ : MulChar (ZMod p) ℂ) (x : ZMod p) (hx : x ≠ 0)
     (hfree : ∀ r ∈ (p-1).primeFactors, (χ ^ ((p-1)/r)) x ≠ 1) :
     orderOf x = p-1 := by
@@ -2635,95 +2635,95 @@ theorem primitive_order_of_free (p : ℕ) (hp : p.Prime)
   rw [he,hpow]
   exact χ.map_one
 
-end A397683LargePrime
+end q44
 
 end
 
 section
 
-namespace A397683LargePrime
-open Finset A397683Sieve A397683Counts A397683Tensor A397683Threshold
+namespace q44
+open Finset q18 q47 q3 q27
 
-noncomputable def pairUniverse {F : Type*} [Zero F] [One F] [Add F] [Fintype F] : Finset F := by
+noncomputable def q7 {F : Type*} [Zero F] [One F] [Add F] [Fintype F] : Finset F := by
   classical
   exact univ.filter fun x => x ≠ 0 ∧ x+1 ≠ 0
 
-def freeCondition {F : Type*} [CommRing F] (χ : ℕ → MulChar F ℂ)
+def q1 {F : Type*} [CommRing F] (χ : ℕ → MulChar F ℂ)
     (r : ℕ) (side : Bool) (x : F) : Prop := χ r (if side then x+1 else x) ≠ 1
 
-theorem core_count_eq_pairCount {F : Type*} [Field F] [Fintype F]
+theorem q41 {F : Type*} [Field F] [Fintype F]
     (core : Finset ℕ) (χ : ℕ → MulChar F ℂ) :
-    (coreSet (pairUniverse : Finset F) core (freeCondition χ)).card =
-      pairCount (fun r : core => χ r) (fun r : core => χ r) := by
+    (q11 (q7 : Finset F) core (q1 χ)).card =
+      q17 (fun r : core => χ r) (fun r : core => χ r) := by
   classical
-  unfold pairCount
+  unfold q17
   congr 1
   ext x
-  simp [coreSet, pairUniverse, freeCondition, EFree, Bool.forall_bool]
+  simp [q11, q7, q1, q26, Bool.forall_bool]
   simp only [forall_and]
   tauto
 
-theorem theta_pos {r : ℕ} (hr : r.Prime) : 0 < A397683Tensor.theta r := by
-  unfold A397683Tensor.theta
+theorem q215 {r : ℕ} (hr : r.Prime) : 0 < q3.q8 r := by
+  unfold q3.q8
   apply div_pos
   · exact sub_pos.mpr (by exact_mod_cast hr.one_lt)
   · exact_mod_cast hr.pos
 
-theorem theta_le_one {r : ℕ} (hr : r.Prime) : A397683Tensor.theta r ≤ 1 := by
-  unfold A397683Tensor.theta
+theorem q190 {r : ℕ} (hr : r.Prime) : q3.q8 r ≤ 1 := by
+  unfold q3.q8
   apply (div_le_one (by exact_mod_cast hr.pos : (0 : ℝ) < r)).mpr
   linarith
 
-theorem sieve_delta_eq (tail : Finset ℕ) (hprime : ∀ r ∈ tail, r.Prime) :
-    A397683Sieve.delta tail A397683Tensor.theta =
+theorem q174 (tail : Finset ℕ) (hprime : ∀ r ∈ tail, r.Prime) :
+    q18.q15 tail q3.q8 =
       1 - 2*∑ r ∈ tail, (1 : ℝ)/r := by
-  unfold A397683Sieve.delta
+  unfold q18.q15
   congr 2
   apply Finset.sum_congr rfl
   intro r hr
   have hr0 : (r : ℝ) ≠ 0 := by exact_mod_cast (hprime r hr).ne_zero
-  unfold A397683Tensor.theta
+  unfold q3.q8
   field_simp
   ring
 
-theorem pass_count_eq_left {F : Type*} [Field F] [Fintype F] [DecidableEq F]
+theorem q138 {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     (core : Finset ℕ) (χ : ℕ → MulChar F ℂ) (r : ℕ) :
-    ((coreSet (pairUniverse : Finset F) core (freeCondition χ)) \
-      tailBad (coreSet pairUniverse core (freeCondition χ)) (freeCondition χ) r false).card =
-      leftPairCount (fun i : core => χ i) (χ r) := by
+    ((q11 (q7 : Finset F) core (q1 χ)) \
+      q42 (q11 q7 core (q1 χ)) (q1 χ) r false).card =
+      q29 (fun i : core => χ i) (χ r) := by
   classical
-  unfold leftPairCount
+  unfold q29
   congr 1
   ext x
-  simp [coreSet, pairUniverse, tailBad, freeCondition, EFree, Bool.forall_bool, forall_and]
+  simp [q11, q7, q42, q1, q26, Bool.forall_bool, forall_and]
   tauto
 
-theorem pass_count_eq_right {F : Type*} [Field F] [Fintype F] [DecidableEq F]
+theorem q132 {F : Type*} [Field F] [Fintype F] [DecidableEq F]
     (core : Finset ℕ) (χ : ℕ → MulChar F ℂ) (r : ℕ) :
-    ((coreSet (pairUniverse : Finset F) core (freeCondition χ)) \
-      tailBad (coreSet pairUniverse core (freeCondition χ)) (freeCondition χ) r true).card =
-      rightPairCount (fun i : core => χ i) (χ r) := by
+    ((q11 (q7 : Finset F) core (q1 χ)) \
+      q42 (q11 q7 core (q1 χ)) (q1 χ) r true).card =
+      q24 (fun i : core => χ i) (χ r) := by
   classical
-  unfold rightPairCount
+  unfold q24
   congr 1
   ext x
-  simp [coreSet, pairUniverse, tailBad, freeCondition, EFree, Bool.forall_bool, forall_and]
+  simp [q11, q7, q42, q1, q26, Bool.forall_bool, forall_and]
   tauto
 
-noncomputable def coreTheta (core : Finset ℕ) : ℝ := ∏ r : core, A397683Tensor.theta (r : ℕ)
+noncomputable def q32 (core : Finset ℕ) : ℝ := ∏ r : core, q3.q8 (r : ℕ)
 
-theorem coreTheta_pos (core : Finset ℕ) (hprime : ∀ r ∈ core, r.Prime) :
-    0 < coreTheta core := by
-  unfold coreTheta
-  exact Finset.prod_pos fun r _ => theta_pos (hprime r r.property)
+theorem q188 (core : Finset ℕ) (hprime : ∀ r ∈ core, r.Prime) :
+    0 < q32 core := by
+  unfold q32
+  exact Finset.prod_pos fun r _ => q215 (hprime r r.property)
 
 /-- Actual core lower count from the checked tensor character estimate. -/
-theorem core_lower (p : ℕ) [Fact p.Prime] (hp : p.Prime) (χ : MulChar (ZMod p) ℂ)
+theorem q214 (p : ℕ) [Fact p.Prime] (hp : p.Prime) (χ : MulChar (ZMod p) ℂ)
     (hχ : orderOf χ = p-1) (core : Finset ℕ)
     (hcore : core ⊆ (p-1).primeFactors) :
-    (coreTheta core)^2 * ((p : ℝ)-2-((4 : ℝ)^core.card-1)*Real.sqrt p) ≤
-      (coreSet (pairUniverse : Finset (ZMod p)) core
-        (freeCondition (fun r => χ^((p-1)/r)))).card := by
+    (q32 core)^2 * ((p : ℝ)-2-((4 : ℝ)^core.card-1)*Real.sqrt p) ≤
+      (q11 (q7 : Finset (ZMod p)) core
+        (q1 (fun r => χ^((p-1)/r)))).card := by
   classical
   let : Fact p.Prime := ⟨hp⟩
   have hprime : ∀ r ∈ core, r.Prime := fun r hr =>
@@ -2732,72 +2732,72 @@ theorem core_lower (p : ℕ) [Fact p.Prime] (hp : p.Prime) (χ : MulChar (ZMod p
     intro i j hij
     exact (Nat.coprime_primes (hprime i i.property) (hprime j j.property)).mpr
       (fun he => hij (Subtype.ext he))
-  have hc := pairCount_lower (F := ZMod p) (fun r : core => (r : ℕ))
+  have hc := q162 (F := ZMod p) (fun r : core => (r : ℕ))
     (fun r : core => χ^((p-1)/(r : ℕ)))
     (fun r => hprime r r.property)
-    (fun r => prime_component_order p hp χ hχ r (hcore r.property)) hcop
+    (fun r => q21 p hp χ hχ r (hcore r.property)) hcop
   have hpow : ((2 : ℝ)^core.card)^2 = (4 : ℝ)^core.card := by
     rw [← pow_mul, Nat.mul_comm, pow_mul]
     norm_num
-  rw [core_count_eq_pairCount]
-  simpa only [ZMod.card, Fintype.card_coe, hpow, coreTheta] using hc
+  rw [q41]
+  simpa only [ZMod.card, Fintype.card_coe, hpow, q32] using hc
 
 /-- Once the direct character count estimates are instantiated, there are
-no remaining primitive-order or witness-extraction obligations. -/
-theorem primitive_pair_of_sieve_estimates
+no remaining primitive-order or q189-extraction obligations. -/
+theorem q70
     (p : ℕ) [Fact p.Prime] (hp : p.Prime) (χ : MulChar (ZMod p) ℂ)
     (core tail : Finset ℕ) (hcore : core ⊆ (p-1).primeFactors)
     (htail : tail ⊆ (p-1).primeFactors)
     (hunion : core ∪ tail = (p-1).primeFactors)
-    (hδ : 0 < A397683Sieve.delta tail A397683Tensor.theta)
-    (hbase : (coreTheta core)^2 * ((p : ℝ)-2-((4 : ℝ)^core.card-1)*Real.sqrt p) ≤
-      (coreSet (pairUniverse : Finset (ZMod p)) core
-        (freeCondition (fun r => χ^((p-1)/r)))).card)
+    (hδ : 0 < q18.q15 tail q3.q8)
+    (hbase : (q32 core)^2 * ((p : ℝ)-2-((4 : ℝ)^core.card-1)*Real.sqrt p) ≤
+      (q11 (q7 : Finset (ZMod p)) core
+        (q1 (fun r => χ^((p-1)/r)))).card)
     (hpass : ∀ r ∈ tail, ∀ side,
-      |(((coreSet (pairUniverse : Finset (ZMod p)) core
-          (freeCondition (fun r => χ^((p-1)/r)))) \
-        tailBad (coreSet pairUniverse core (freeCondition (fun r => χ^((p-1)/r))))
-          (freeCondition (fun r => χ^((p-1)/r))) r side).card : ℝ) -
-        A397683Tensor.theta r *
-          (coreSet pairUniverse core (freeCondition (fun r => χ^((p-1)/r)))).card| ≤
-      (coreTheta core)^2 * A397683Tensor.theta r * (4 : ℝ)^core.card * Real.sqrt p)
+      |(((q11 (q7 : Finset (ZMod p)) core
+          (q1 (fun r => χ^((p-1)/r)))) \
+        q42 (q11 q7 core (q1 (fun r => χ^((p-1)/r))))
+          (q1 (fun r => χ^((p-1)/r))) r side).card : ℝ) -
+        q3.q8 r *
+          (q11 q7 core (q1 (fun r => χ^((p-1)/r)))).card| ≤
+      (q32 core)^2 * q3.q8 r * (4 : ℝ)^core.card * Real.sqrt p)
     (hlarge : ((4 : ℝ)^core.card *
-      (1+2*(tail.card : ℝ)/A397683Sieve.delta tail A397683Tensor.theta)+2)^2 < p) :
+      (1+2*(tail.card : ℝ)/q18.q15 tail q3.q8)+2)^2 < p) :
     ∃ x : ZMod p, x ≠ 0 ∧ x+1 ≠ 0 ∧ orderOf x = p-1 ∧ orderOf (x+1) = p-1 := by
   classical
   let : Fact p.Prime := ⟨hp⟩
   have hprime : ∀ r ∈ core, r.Prime := fun r hr => Nat.prime_of_mem_primeFactors (hcore hr)
-  obtain ⟨x,hx,hfree⟩ := exists_core_tail_of_direct_threshold
-    (pairUniverse : Finset (ZMod p)) core tail
-    (freeCondition (fun r => χ^((p-1)/r))) A397683Tensor.theta (coreTheta core) p core.card
-    (fun r hr => theta_le_one (Nat.prime_of_mem_primeFactors (htail hr)))
-    hδ (coreTheta_pos core hprime) hbase hpass hlarge
+  obtain ⟨x,hx,hfree⟩ := q66
+    (q7 : Finset (ZMod p)) core tail
+    (q1 (fun r => χ^((p-1)/r))) q3.q8 (q32 core) p core.card
+    (fun r hr => q190 (Nat.prime_of_mem_primeFactors (htail hr)))
+    hδ (q188 core hprime) hbase hpass hlarge
   have hx0 : x ≠ 0 ∧ x+1 ≠ 0 := by
-    simpa only [pairUniverse, Finset.mem_filter, Finset.mem_univ, true_and] using hx
+    simpa only [q7, Finset.mem_filter, Finset.mem_univ, true_and] using hx
   refine ⟨x,hx0.1,hx0.2,?_,?_⟩
-  · apply primitive_order_of_free p hp χ x hx0.1
+  · apply q54 p hp χ x hx0.1
     intro r hr
     have hm : r ∈ core ∪ tail := by rwa [hunion]
-    simpa only [freeCondition, Bool.false_eq_true, if_false] using hfree r hm false
-  · apply primitive_order_of_free p hp χ (x+1) hx0.2
+    simpa only [q1, Bool.false_eq_true, if_false] using hfree r hm false
+  · apply q54 p hp χ (x+1) hx0.2
     intro r hr
     have hm : r ∈ core ∪ tail := by rwa [hunion]
-    simpa only [freeCondition, if_true] using hfree r hm true
+    simpa only [q1, if_true] using hfree r hm true
 
 /-- The actual two-coordinate passing errors, specialized to all prime
 components of one full-order character. -/
-theorem passing_error (p : ℕ) [Fact p.Prime] (hp : p.Prime)
+theorem q184 (p : ℕ) [Fact p.Prime] (hp : p.Prime)
     (χ : MulChar (ZMod p) ℂ) (hχ : orderOf χ = p-1)
     (core tail : Finset ℕ) (hcore : core ⊆ (p-1).primeFactors)
     (htail : tail ⊆ (p-1).primeFactors) (hdisj : Disjoint core tail) :
     ∀ r ∈ tail, ∀ side,
-      |(((coreSet (pairUniverse : Finset (ZMod p)) core
-          (freeCondition (fun r => χ^((p-1)/r)))) \
-        tailBad (coreSet pairUniverse core (freeCondition (fun r => χ^((p-1)/r))))
-          (freeCondition (fun r => χ^((p-1)/r))) r side).card : ℝ) -
-        A397683Tensor.theta r *
-          (coreSet pairUniverse core (freeCondition (fun r => χ^((p-1)/r)))).card| ≤
-      (coreTheta core)^2 * A397683Tensor.theta r * (4 : ℝ)^core.card * Real.sqrt p := by
+      |(((q11 (q7 : Finset (ZMod p)) core
+          (q1 (fun r => χ^((p-1)/r)))) \
+        q42 (q11 q7 core (q1 (fun r => χ^((p-1)/r))))
+          (q1 (fun r => χ^((p-1)/r))) r side).card : ℝ) -
+        q3.q8 r *
+          (q11 q7 core (q1 (fun r => χ^((p-1)/r)))).card| ≤
+      (q32 core)^2 * q3.q8 r * (4 : ℝ)^core.card * Real.sqrt p := by
   classical
   have hprime : ∀ r ∈ core, r.Prime := fun r hr => Nat.prime_of_mem_primeFactors (hcore hr)
   have hpow : ((2 : ℝ)^core.card)^2 = (4 : ℝ)^core.card := by
@@ -2812,56 +2812,56 @@ theorem passing_error (p : ℕ) [Fact p.Prime] (hp : p.Prime)
     exact Finset.disjoint_left.mp hdisj (he ▸ i.property) hr
   cases side with
   | false =>
-    rw [pass_count_eq_left, core_count_eq_pairCount]
-    have he := leftPairCount_error (F := ZMod p) (fun i : core => (i : ℕ))
+    rw [q138, q41]
+    have he := q133 (F := ZMod p) (fun i : core => (i : ℕ))
       (fun i : core => χ^((p-1)/(i : ℕ))) (fun i => hprime i i.property)
-      (fun i => prime_component_order p hp χ hχ i (hcore i.property))
-      (χ^((p-1)/r)) r hrprime (prime_component_order p hp χ hχ r (htail hr)) hcop
-    simpa only [ZMod.card, Fintype.card_coe, hpow, coreTheta] using he
+      (fun i => q21 p hp χ hχ i (hcore i.property))
+      (χ^((p-1)/r)) r hrprime (q21 p hp χ hχ r (htail hr)) hcop
+    simpa only [ZMod.card, Fintype.card_coe, hpow, q32] using he
   | true =>
-    rw [pass_count_eq_right, core_count_eq_pairCount]
-    have he := rightPairCount_error (F := ZMod p) (fun i : core => (i : ℕ))
+    rw [q132, q41]
+    have he := q125 (F := ZMod p) (fun i : core => (i : ℕ))
       (fun i : core => χ^((p-1)/(i : ℕ))) (fun i => hprime i i.property)
-      (fun i => prime_component_order p hp χ hχ i (hcore i.property))
-      (χ^((p-1)/r)) r hrprime (prime_component_order p hp χ hχ r (htail hr)) hcop
-    simpa only [ZMod.card, Fintype.card_coe, hpow, coreTheta] using he
+      (fun i => q21 p hp χ hχ i (hcore i.property))
+      (χ^((p-1)/r)) r hrprime (q21 p hp χ hχ r (htail hr)) hcop
+    simpa only [ZMod.card, Fintype.card_coe, hpow, q32] using he
 
 /-- Unconditional consecutive primitive roots in the large residue classes
 needed by the A397683 argument. There are no character-sum hypotheses. -/
-theorem large_prime (p : ℕ) (hp : p.Prime) (hlarge : 260000 ≤ p)
+theorem q199 (p : ℕ) (hp : p.Prime) (hlarge : 260000 ≤ p)
     (hres : p % 20 = 3 ∨ p % 20 = 7) :
     ∃ x : ZMod p, x ≠ 0 ∧ x+1 ≠ 0 ∧ orderOf x = p-1 ∧ orderOf (x+1) = p-1 := by
   classical
   let : Fact p.Prime := ⟨hp⟩
-  obtain ⟨χ,hχ⟩ := exists_full_character p hp
-  obtain ⟨k,hk,hd,hbound⟩ := primeFactors_real_eligible p hlarge hres
-  let core := factorCore (p-1) k
-  let tail := factorTail (p-1) k
-  have hcore : core ⊆ (p-1).primeFactors := factorCore_subset _ _ hk
-  have htail : tail ⊆ (p-1).primeFactors := factorTail_subset _ _
+  obtain ⟨χ,hχ⟩ := q122 p hp
+  obtain ⟨k,hk,hd,hbound⟩ := q96 p hlarge hres
+  let core := q38 (p-1) k
+  let tail := q19 (p-1) k
+  have hcore : core ⊆ (p-1).primeFactors := q52 _ _ hk
+  have htail : tail ⊆ (p-1).primeFactors := q51 _ _
   have hprime : ∀ r ∈ tail, r.Prime := fun r hr => Nat.prime_of_mem_primeFactors (htail hr)
-  have hδeq := sieve_delta_eq tail hprime
-  have hδ : 0 < A397683Sieve.delta tail A397683Tensor.theta := by
+  have hδeq := q174 tail hprime
+  have hδ : 0 < q18.q15 tail q3.q8 := by
     rw [hδeq]
     exact hd
   have hbound' : ((4 : ℝ)^core.card *
-      (1+2*(tail.card : ℝ)/A397683Sieve.delta tail A397683Tensor.theta)+2)^2 < p := by
+      (1+2*(tail.card : ℝ)/q18.q15 tail q3.q8)+2)^2 < p := by
     rw [hδeq]
     exact hbound
-  exact primitive_pair_of_sieve_estimates p hp χ core tail hcore htail
-    (factorCore_union_factorTail _ _ hk) hδ (core_lower p hp χ hχ core hcore)
-    (passing_error p hp χ hχ core tail hcore htail (factorCore_disjoint_factorTail _ _ hk)) hbound'
+  exact q70 p hp χ core tail hcore htail
+    (q94 _ _ hk) hδ (q214 p hp χ hχ core hcore)
+    (q184 p hp χ hχ core tail hcore htail (q84 _ _ hk)) hbound'
 
-end A397683LargePrime
+end q44
 
 end
 
 
 section
 
-namespace A397683FastFactors
+namespace q39
 
-def oddTrial (n d : ℕ) : ℕ → Bool
+def q97 (n d : ℕ) : ℕ → Bool
   | 0 => true
   | fuel + 1 =>
     match Nat.ble (Nat.mul d d) n with
@@ -2869,9 +2869,9 @@ def oddTrial (n d : ℕ) : ℕ → Bool
     | true =>
       match Nat.beq (Nat.mod n d) 0 with
       | true => false
-      | false => oddTrial n (Nat.add d 2) fuel
+      | false => q97 n (Nat.add d 2) fuel
 
-def fastPrime (n : ℕ) : Bool :=
+def q112 (n : ℕ) : Bool :=
   match Bool.and (Nat.ble 2 n) (Nat.ble n 260000) with
   | false => false
   | true =>
@@ -2880,15 +2880,15 @@ def fastPrime (n : ℕ) : Bool :=
     | false =>
       match Nat.beq (Nat.land n 1) 1 with
       | false => false
-      | true => oddTrial n 3 256
+      | true => q97 n 3 256
 
-lemma oddTrial_sound {n d fuel : ℕ} (h : oddTrial n d fuel = true) :
+lemma q176 {n d fuel : ℕ} (h : q97 n d fuel = true) :
     ∀ j < fuel, (d + 2 * j) ^ 2 ≤ n → ¬ (d + 2 * j) ∣ n := by
   induction fuel generalizing d with
   | zero => intro j hj; omega
   | succ fuel ih =>
     intro j hj hsq hdiv
-    unfold oddTrial at h
+    unfold q97 at h
     cases hle : Nat.ble (Nat.mul d d) n with
     | false =>
       have hlt : n < d * d := by
@@ -2913,8 +2913,8 @@ lemma oddTrial_sound {n d fuel : ℕ} (h : oddTrial n d fuel = true) :
           have heq : d + 2 * (j + 1) = (d + 2) + 2 * j := by omega
           exact ih h j (by omega) (by simpa only [heq] using hsq) (by simpa only [heq] using hdiv)
 
-theorem fastPrime_sound {n : ℕ} (h : fastPrime n = true) : n.Prime := by
-  unfold fastPrime at h
+theorem q165 {n : ℕ} (h : q112 n = true) : n.Prime := by
+  unfold q112 at h
   cases hb : Bool.and (Nat.ble 2 n) (Nat.ble n 260000) with
   | false => rw [hb] at h; cases h
   | true =>
@@ -2949,22 +2949,22 @@ theorem fastPrime_sound {n : ℕ} (h : fastPrime n = true) : n.Prime := by
         have hmhi : m ≤ 509 := by nlinarith
         have hmod : m % 2 = 1 := Nat.odd_iff.mp (hmprime.odd_of_ne_two hm2)
         have he : m = 3 + 2 * ((m - 3) / 2) := by omega
-        exact oddTrial_sound h ((m - 3) / 2) (by omega)
+        exact q176 h ((m - 3) / 2) (by omega)
           (by simpa only [← he] using hmsq) (by simpa only [← he] using hmdiv)
 
-def listProd : List ℕ → ℕ
+def q98 : List ℕ → ℕ
   | [] => 1
-  | a :: t => Nat.mul a (listProd t)
+  | a :: t => Nat.mul a (q98 t)
 
-lemma listProd_eq (l : List ℕ) : listProd l = l.prod := by
+lemma q198 (l : List ℕ) : q98 l = l.prod := by
   induction l with
   | nil => rfl
-  | cons a t ih => simp [listProd, ih]
+  | cons a t ih => simp [q98, ih]
 
-def factorCert (n : ℕ) (factors : List ℕ) : Bool :=
-  Bool.and (Nat.beq (listProd factors) n) (factors.all fastPrime)
+def q101 (n : ℕ) (factors : List ℕ) : Bool :=
+  Bool.and (Nat.beq (q98 factors) n) (factors.all q112)
 
-lemma prime_dvd_product_mem {q : ℕ} (hq : q.Prime) (factors : List ℕ)
+lemma q116 {q : ℕ} (hq : q.Prime) (factors : List ℕ)
     (hp : ∀ r ∈ factors, r.Prime) (hdiv : q ∣ factors.prod) : q ∈ factors := by
   induction factors with
   | nil =>
@@ -2976,22 +2976,22 @@ lemma prime_dvd_product_mem {q : ℕ} (hq : q.Prime) (factors : List ℕ)
     · exact List.mem_cons.mpr (.inl ((Nat.prime_dvd_prime_iff_eq hq (hp a (by simp))).mp ha))
     · exact List.mem_cons.mpr (.inr (ih (fun r hr => hp r (by simp [hr])) ht))
 
-theorem factorCert_covers {n q : ℕ} {factors : List ℕ}
-    (h : factorCert n factors = true) (hq : q.Prime) (hdiv : q ∣ n) : q ∈ factors := by
+theorem q145 {n q : ℕ} {factors : List ℕ}
+    (h : q101 n factors = true) (hq : q.Prime) (hdiv : q ∣ n) : q ∈ factors := by
   rcases Bool.and_eq_true_iff.mp h with ⟨hprod, hall⟩
-  have heq : factors.prod = n := by rw [← listProd_eq]; exact Nat.eq_of_beq_eq_true hprod
-  apply prime_dvd_product_mem hq factors (fun r hr => fastPrime_sound (List.all_eq_true.mp hall r hr))
+  have heq : factors.prod = n := by rw [← q198]; exact Nat.eq_of_beq_eq_true hprod
+  apply q116 hq factors (fun r hr => q165 (List.all_eq_true.mp hall r hr))
   rwa [heq]
 
-end A397683FastFactors
+end q39
 
 end
 
 section
 
-namespace ConsecutiveOrder
+namespace q85
 
-def modPowAux (p b e acc : ℕ) : ℕ → ℕ
+def q25 (p b e acc : ℕ) : ℕ → ℕ
   | 0 => acc
   | f + 1 =>
     match Nat.beq e 0 with
@@ -3000,14 +3000,14 @@ def modPowAux (p b e acc : ℕ) : ℕ → ℕ
       let acc' := match Nat.beq (Nat.land e 1) 0 with
         | true => acc
         | false => Nat.mod (Nat.mul acc b) p
-      modPowAux p (Nat.mod (Nat.mul b b) p) (Nat.shiftRight e 1) acc' f
+      q25 p (Nat.mod (Nat.mul b b) p) (Nat.shiftRight e 1) acc' f
 
-theorem modPowAux_lt {p b e acc f : ℕ} (hp : 0 < p) (hacc : acc < p) :
-    modPowAux p b e acc f < p := by
+theorem q191 {p b e acc f : ℕ} (hp : 0 < p) (hacc : acc < p) :
+    q25 p b e acc f < p := by
   induction f generalizing b e acc with
   | zero => exact hacc
   | succ f ih =>
-    unfold modPowAux
+    unfold q25
     cases Nat.beq e 0 with
     | true => exact hacc
     | false =>
@@ -3016,14 +3016,14 @@ theorem modPowAux_lt {p b e acc f : ℕ} (hp : 0 < p) (hacc : acc < p) :
       | true => exact hacc
       | false => exact Nat.mod_lt _ hp
 
-theorem modPowAux_cast (p f b e acc : ℕ) (he : e < 2 ^ f) :
-    (modPowAux p b e acc f : ZMod p) = (acc : ZMod p) * (b : ZMod p) ^ e := by
+theorem q177 (p f b e acc : ℕ) (he : e < 2 ^ f) :
+    (q25 p b e acc f : ZMod p) = (acc : ZMod p) * (b : ZMod p) ^ e := by
   induction f generalizing b e acc with
   | zero =>
     have he0 : e = 0 := by simpa using he
-    subst he0; simp [modPowAux]
+    subst he0; simp [q25]
   | succ f ih =>
-    unfold modPowAux
+    unfold q25
     cases h0 : Nat.beq e 0 with
     | true =>
       have he0 : e = 0 := Nat.eq_of_beq_eq_true h0
@@ -3053,20 +3053,20 @@ theorem modPowAux_cast (p f b e acc : ℕ) (he : e < 2 ^ f) :
         rw [ZMod.natCast_mod, ZMod.natCast_mod, Nat.cast_mul, Nat.cast_mul, ← sq, ← pow_mul,
           mul_assoc, ← pow_succ', show 2 * (e / 2) + 1 = e by omega]
 
-theorem modPowAux_eq_one {p x f n : ℕ} (hp : 1 < p) (hn : n < 2 ^ f) :
-    modPowAux p x n 1 f = 1 ↔ (x : ZMod p) ^ n = 1 := by
-  have hc := modPowAux_cast p f x n 1 hn
+theorem q83 {p x f n : ℕ} (hp : 1 < p) (hn : n < 2 ^ f) :
+    q25 p x n 1 f = 1 ↔ (x : ZMod p) ^ n = 1 := by
+  have hc := q177 p f x n 1 hn
   rw [Nat.cast_one, one_mul] at hc
   rw [← hc]
   constructor
   · intro h; rw [h, Nat.cast_one]
   · intro h
     have hv := congrArg ZMod.val h
-    rw [ZMod.val_natCast_of_lt (modPowAux_lt (by omega : 0 < p) hp),
+    rw [ZMod.val_natCast_of_lt (q191 (by omega : 0 < p) hp),
       ZMod.val_one_eq_one_mod, Nat.mod_eq_of_lt hp] at hv
     exact hv
 
-theorem order_eq_of_factor_tests {G : Type*} [Monoid G] {x : G} {n : ℕ} (hn : 0 < n)
+theorem q106 {G : Type*} [Monoid G] {x : G} {n : ℕ} (hn : 0 < n)
     (hpow : x ^ n = 1) (hfac : ∀ q ∈ n.primeFactors, x ^ (n / q) ≠ 1) : orderOf x = n := by
   obtain ⟨c, hc⟩ := orderOf_dvd_of_pow_eq_one hpow
   by_contra hne
@@ -3085,32 +3085,32 @@ theorem order_eq_of_factor_tests {G : Type*} [Monoid G] {x : G} {n : ℕ} (hn : 
   apply hfac q hqmem
   rw [hmul, Nat.mul_div_cancel _ hq.pos, pow_mul, pow_orderOf_eq_one, one_pow]
 
-def orderTest (p x : ℕ) (factors : List ℕ) : Bool :=
-  Bool.and (Nat.beq (modPowAux p x (Nat.sub p 1) 1 18) 1)
-    (factors.all (fun q => Bool.not (Nat.beq (modPowAux p x (Nat.div (Nat.sub p 1) q) 1 18) 1)))
+def q109 (p x : ℕ) (factors : List ℕ) : Bool :=
+  Bool.and (Nat.beq (q25 p x (Nat.sub p 1) 1 18) 1)
+    (factors.all (fun q => Bool.not (Nat.beq (q25 p x (Nat.div (Nat.sub p 1) q) 1 18) 1)))
 
-theorem orderTest_sound {p x : ℕ} {factors : List ℕ} (hp : 1 < p) (hb : p ≤ 260000)
-    (hf : A397683FastFactors.factorCert (p - 1) factors = true)
-    (h : orderTest p x factors = true) : orderOf (x : ZMod p) = p - 1 := by
+theorem q89 {p x : ℕ} {factors : List ℕ} (hp : 1 < p) (hb : p ≤ 260000)
+    (hf : q39.q101 (p - 1) factors = true)
+    (h : q109 p x factors = true) : orderOf (x : ZMod p) = p - 1 := by
   rcases Bool.and_eq_true_iff.mp h with ⟨h1, hall⟩
-  have hpow := (modPowAux_eq_one hp (by omega : p - 1 < 2 ^ 18)).mp (Nat.eq_of_beq_eq_true h1)
-  apply order_eq_of_factor_tests (by omega) hpow
+  have hpow := (q83 hp (by omega : p - 1 < 2 ^ 18)).mp (Nat.eq_of_beq_eq_true h1)
+  apply q106 (by omega) hpow
   intro q hq
   obtain ⟨hq', hqd, _⟩ := Nat.mem_primeFactors.mp hq
-  have hqmem := A397683FastFactors.factorCert_covers hf hq' hqd
+  have hqmem := q39.q145 hf hq' hqd
   have hq'' := List.all_eq_true.mp hall q hqmem
   have hbound := (Nat.div_le_self (p - 1) q).trans_lt (by omega : p - 1 < 2 ^ 18)
   intro he
-  have he1 : modPowAux p x ((p - 1) / q) 1 18 = 1 := (modPowAux_eq_one hp hbound).mpr he
-  change Bool.not (Nat.beq (modPowAux p x ((p - 1) / q) 1 18) 1) = true at hq''
+  have he1 : q25 p x ((p - 1) / q) 1 18 = 1 := (q83 hp hbound).mpr he
+  change Bool.not (Nat.beq (q25 p x ((p - 1) / q) 1 18) 1) = true at hq''
   rw [he1] at hq''; cases hq''
 
-def pairTest (p x : ℕ) (factors : List ℕ) : Bool :=
+def q175 (p x : ℕ) (factors : List ℕ) : Bool :=
   Bool.and (Nat.ble 1 x) (Bool.and (Nat.ble (Nat.add x 2) p)
-    (Bool.and (A397683FastFactors.factorCert (Nat.sub p 1) factors)
-      (Bool.and (orderTest p x factors) (orderTest p (Nat.add x 1) factors))))
+    (Bool.and (q39.q101 (Nat.sub p 1) factors)
+      (Bool.and (q109 p x factors) (q109 p (Nat.add x 1) factors))))
 
-def isPrime509 (n : ℕ) : Bool :=
+def q211 (n : ℕ) : Bool :=
   let rec go (d fuel : ℕ) : Bool :=
     match fuel with
     | 0 => true
@@ -3128,10 +3128,10 @@ def isPrime509 (n : ℕ) : Bool :=
     | true => false
     | false => go 3 12
 
-def oddPrimes509 : List ℕ :=
-  (List.range 510).filter (fun n => Bool.and (Nat.ble 3 n) (isPrime509 n))
+def q10 : List ℕ :=
+  (List.range 510).filter (fun n => Bool.and (Nat.ble 3 n) (q211 n))
 
-def findOddDiv (p : ℕ) : List ℕ → ℕ
+def q99 (p : ℕ) : List ℕ → ℕ
   | [] => 0
   | q :: qs =>
     match Nat.ble (Nat.mul q q) p with
@@ -3139,16 +3139,16 @@ def findOddDiv (p : ℕ) : List ℕ → ℕ
     | true =>
       match Nat.beq (Nat.mod p q) 0 with
       | true => q
-      | false => findOddDiv p qs
+      | false => q99 p qs
 
-def divAll (m q : ℕ) (acc : List ℕ) : ℕ → ℕ × List ℕ
+def q182 (m q : ℕ) (acc : List ℕ) : ℕ → ℕ × List ℕ
   | 0 => (m, acc)
   | fuel + 1 =>
     match Nat.beq (Nat.mod m q) 0 with
-    | true => divAll (Nat.div m q) q (q :: acc) fuel
+    | true => q182 (Nat.div m q) q (q :: acc) fuel
     | false => (m, acc)
 
-def factorMult (m : ℕ) : List ℕ → List ℕ → List ℕ
+def q100 (m : ℕ) : List ℕ → List ℕ → List ℕ
   | [], acc => match Nat.ble 2 m with | true => m :: acc | false => acc
   | q :: qs, acc =>
     match Nat.ble (Nat.mul q q) m with
@@ -3156,55 +3156,55 @@ def factorMult (m : ℕ) : List ℕ → List ℕ → List ℕ
     | true =>
       match Nat.beq (Nat.mod m q) 0 with
       | true =>
-        let r := divAll (Nat.div m q) q (q :: acc) 18
-        factorMult r.1 qs r.2
-      | false => factorMult m qs acc
+        let r := q182 (Nat.div m q) q (q :: acc) 18
+        q100 r.1 qs r.2
+      | false => q100 m qs acc
 
-def dedupSorted : List ℕ → List ℕ
+def q88 : List ℕ → List ℕ
   | [] => []
   | [a] => [a]
   | a :: b :: t =>
     match Nat.beq a b with
-    | true => dedupSorted (b :: t)
-    | false => a :: dedupSorted (b :: t)
+    | true => q88 (b :: t)
+    | false => a :: q88 (b :: t)
 
-def isPrimFast (p pm1 x : ℕ) : List ℕ → Bool
+def q140 (p pm1 x : ℕ) : List ℕ → Bool
   | [] => true
   | q :: qs =>
-    match Nat.beq (modPowAux p x (Nat.div pm1 q) 1 18) 1 with
+    match Nat.beq (q25 p x (Nat.div pm1 q) 1 18) 1 with
     | true => false
-    | false => isPrimFast p pm1 x qs
+    | false => q140 p pm1 x qs
 
-def findPairX (p pm1 x : ℕ) (ufacs : List ℕ) (prev : Bool) : ℕ → ℕ
+def q111 (p pm1 x : ℕ) (ufacs : List ℕ) (prev : Bool) : ℕ → ℕ
   | 0 => 0
   | fuel + 1 =>
-    match isPrimFast p pm1 x ufacs with
+    match q140 p pm1 x ufacs with
     | true =>
       match prev with
       | true => Nat.sub x 1
-      | false => findPairX p pm1 (Nat.add x 1) ufacs true fuel
-    | false => findPairX p pm1 (Nat.add x 1) ufacs false fuel
+      | false => q111 p pm1 (Nat.add x 1) ufacs true fuel
+    | false => q111 p pm1 (Nat.add x 1) ufacs false fuel
 
-def checkCand (ps : List ℕ) (p : ℕ) : Bool :=
+def q46 (ps : List ℕ) (p : ℕ) : Bool :=
   match Bool.or (Nat.ble p 169) (Nat.ble 260000 p) with
   | true => true
   | false =>
-    let d := findOddDiv p ps
+    let d := q99 p ps
     match Bool.and (Nat.ble 2 d) (Bool.and (Nat.ble (Nat.add d 1) p) (Nat.beq (Nat.mod p d) 0)) with
     | true => true
     | false =>
       let pm1 := Nat.sub p 1
-      let r2 := divAll pm1 2 [] 18
-      let facs := factorMult r2.1 ps r2.2
-      let ufacs := (dedupSorted facs).reverse
-      let x := findPairX p pm1 1 ufacs false 125
-      pairTest p x facs
+      let r2 := q182 pm1 2 [] 18
+      let facs := q100 r2.1 ps r2.2
+      let ufacs := (q88 facs).reverse
+      let x := q111 p pm1 1 ufacs false 125
+      q175 p x facs
 
-theorem checkCand_sound {ps : List ℕ} {p : ℕ} (h : checkCand ps p = true)
+theorem q91 {ps : List ℕ} {p : ℕ} (h : q46 ps p = true)
     (hp : p.Prime) (h170 : 170 ≤ p) (hb : p < 260000) :
     ∃ x : ℕ, 1 ≤ x ∧ x + 1 < p ∧ orderOf (x : ZMod p) = p - 1 ∧
       orderOf ((x + 1 : ℕ) : ZMod p) = p - 1 := by
-  unfold checkCand at h
+  unfold q46 at h
   have hnot169 : Nat.ble p 169 = false := by
     cases hle : Nat.ble p 169 with
     | false => rfl
@@ -3214,7 +3214,7 @@ theorem checkCand_sound {ps : List ℕ} {p : ℕ} (h : checkCand ps p = true)
     | false => rfl
     | true => have := Nat.le_of_ble_eq_true hle; omega
   rw [hnot169, hnot260] at h; dsimp only at h
-  set d := findOddDiv p ps
+  set d := q99 p ps
   cases hcomp : Bool.and (Nat.ble 2 d) (Bool.and (Nat.ble (Nat.add d 1) p) (Nat.beq (Nat.mod p d) 0)) with
   | true =>
     rcases Bool.and_eq_true_iff.mp hcomp with ⟨hd2, hrest⟩
@@ -3226,7 +3226,7 @@ theorem checkCand_sound {ps : List ℕ} {p : ℕ} (h : checkCand ps p = true)
     omega
   | false =>
     rw [hcomp] at h; dsimp only at h
-    unfold pairTest at h
+    unfold q175 at h
     rcases Bool.and_eq_true_iff.mp h with ⟨hx1, h2⟩
     rcases Bool.and_eq_true_iff.mp h2 with ⟨hxp, h3⟩
     rcases Bool.and_eq_true_iff.mp h3 with ⟨hfac, h4⟩
@@ -3234,16 +3234,16 @@ theorem checkCand_sound {ps : List ℕ} {p : ℕ} (h : checkCand ps p = true)
     have hx1' : 1 ≤ _ := Nat.le_of_ble_eq_true hx1
     have hxp' : _ + 2 ≤ p := Nat.le_of_ble_eq_true hxp
     exact ⟨_, hx1', Nat.lt_of_succ_le hxp',
-      orderTest_sound hp.one_lt (by omega) hfac ho1, orderTest_sound hp.one_lt (by omega) hfac ho2⟩
+      q89 hp.one_lt (by omega) hfac ho1, q89 hp.one_lt (by omega) hfac ho2⟩
 
-def checkRange (ps : List ℕ) : ℕ → ℕ → Bool
-  | 0, k => Bool.and (checkCand ps (Nat.add (Nat.mul 20 k) 3)) (checkCand ps (Nat.add (Nat.mul 20 k) 7))
+def q13 (ps : List ℕ) : ℕ → ℕ → Bool
+  | 0, k => Bool.and (q46 ps (Nat.add (Nat.mul 20 k) 3)) (q46 ps (Nat.add (Nat.mul 20 k) 7))
   | d + 1, k =>
-    Bool.and (checkRange ps d k) (checkRange ps d (Nat.add k (Nat.shiftLeft 1 d)))
+    Bool.and (q13 ps d k) (q13 ps d (Nat.add k (Nat.shiftLeft 1 d)))
 
-theorem checkRange_sound {ps : List ℕ} {d k0 : ℕ} (h : checkRange ps d k0 = true) :
+theorem q6 {ps : List ℕ} {d k0 : ℕ} (h : q13 ps d k0 = true) :
     ∀ k, k0 ≤ k → k < k0 + 2 ^ d →
-      checkCand ps (20 * k + 3) = true ∧ checkCand ps (20 * k + 7) = true := by
+      q46 ps (20 * k + 3) = true ∧ q46 ps (20 * k + 7) = true := by
   induction d generalizing k0 with
   | zero =>
     intro k hk1 hk2
@@ -3251,7 +3251,7 @@ theorem checkRange_sound {ps : List ℕ} {d k0 : ℕ} (h : checkRange ps d k0 = 
     subst hk
     exact Bool.and_eq_true_iff.mp h
   | succ d ih =>
-    unfold checkRange at h
+    unfold q13 at h
     rcases Bool.and_eq_true_iff.mp h with ⟨hl, hr⟩
     intro k hk1 hk2
     have hpow : Nat.shiftLeft 1 d = 2 ^ d := by
@@ -3266,105 +3266,105 @@ theorem checkRange_sound {ps : List ℕ} {d k0 : ℕ} (h : checkRange ps d k0 = 
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_0 : checkRange oddPrimes509 10 0 = true := by decide +kernel
+private theorem q209 : q13 q10 10 0 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_1 : checkRange oddPrimes509 10 1024 = true := by decide +kernel
+private theorem q208 : q13 q10 10 1024 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_2 : checkRange oddPrimes509 10 2048 = true := by decide +kernel
+private theorem q207 : q13 q10 10 2048 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_3 : checkRange oddPrimes509 10 3072 = true := by decide +kernel
+private theorem q206 : q13 q10 10 3072 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_4 : checkRange oddPrimes509 10 4096 = true := by decide +kernel
+private theorem q205 : q13 q10 10 4096 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_5 : checkRange oddPrimes509 10 5120 = true := by decide +kernel
+private theorem q204 : q13 q10 10 5120 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_6 : checkRange oddPrimes509 10 6144 = true := by decide +kernel
+private theorem q203 : q13 q10 10 6144 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_7 : checkRange oddPrimes509 10 7168 = true := by decide +kernel
+private theorem q202 : q13 q10 10 7168 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_8 : checkRange oddPrimes509 10 8192 = true := by decide +kernel
+private theorem q201 : q13 q10 10 8192 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_9 : checkRange oddPrimes509 10 9216 = true := by decide +kernel
+private theorem q200 : q13 q10 10 9216 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_10 : checkRange oddPrimes509 10 10240 = true := by decide +kernel
+private theorem q197 : q13 q10 10 10240 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_11 : checkRange oddPrimes509 10 11264 = true := by decide +kernel
+private theorem q196 : q13 q10 10 11264 = true := by decide +kernel
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem range_ok_12 : checkRange oddPrimes509 10 12288 = true := by decide +kernel
+private theorem q195 : q13 q10 10 12288 = true := by decide +kernel
 
-theorem finite_primitive_pair {p : ℕ} (hp : p.Prime) (h170 : 170 ≤ p)
+theorem q120 {p : ℕ} (hp : p.Prime) (h170 : 170 ≤ p)
     (hres : p % 20 = 3 ∨ p % 20 = 7) (hb : p < 260000) :
     ∃ x : ℕ, 1 ≤ x ∧ x + 1 < p ∧ orderOf (x : ZMod p) = p - 1 ∧
       orderOf ((x + 1 : ℕ) : ZMod p) = p - 1 := by
   have h1024 : 2 ^ 10 = 1024 := by decide
   have hk_lt : p / 20 < 13000 := by omega
   have hblk : p / 20 / 1024 < 13 := by omega
-  have hcand : checkCand oddPrimes509 (20 * (p / 20) + 3) = true ∧
-      checkCand oddPrimes509 (20 * (p / 20) + 7) = true := by
+  have hcand : q46 q10 (20 * (p / 20) + 3) = true ∧
+      q46 q10 (20 * (p / 20) + 7) = true := by
     have hq := hblk
     generalize hidx : p / 20 / 1024 = q at hq
     have hlo : 1024 * q ≤ p / 20 := by omega
     have hhi : p / 20 < 1024 * q + 2 ^ 10 := by rw [h1024]; omega
     interval_cases q
-    · exact checkRange_sound range_ok_0 _ hlo hhi
-    · exact checkRange_sound range_ok_1 _ hlo hhi
-    · exact checkRange_sound range_ok_2 _ hlo hhi
-    · exact checkRange_sound range_ok_3 _ hlo hhi
-    · exact checkRange_sound range_ok_4 _ hlo hhi
-    · exact checkRange_sound range_ok_5 _ hlo hhi
-    · exact checkRange_sound range_ok_6 _ hlo hhi
-    · exact checkRange_sound range_ok_7 _ hlo hhi
-    · exact checkRange_sound range_ok_8 _ hlo hhi
-    · exact checkRange_sound range_ok_9 _ hlo hhi
-    · exact checkRange_sound range_ok_10 _ hlo hhi
-    · exact checkRange_sound range_ok_11 _ hlo hhi
-    · exact checkRange_sound range_ok_12 _ hlo hhi
+    · exact q6 q209 _ hlo hhi
+    · exact q6 q208 _ hlo hhi
+    · exact q6 q207 _ hlo hhi
+    · exact q6 q206 _ hlo hhi
+    · exact q6 q205 _ hlo hhi
+    · exact q6 q204 _ hlo hhi
+    · exact q6 q203 _ hlo hhi
+    · exact q6 q202 _ hlo hhi
+    · exact q6 q201 _ hlo hhi
+    · exact q6 q200 _ hlo hhi
+    · exact q6 q197 _ hlo hhi
+    · exact q6 q196 _ hlo hhi
+    · exact q6 q195 _ hlo hhi
   rcases hres with h3 | h7
   · have hp_eq : 20 * (p / 20) + 3 = p := by omega
-    exact checkCand_sound (hp_eq ▸ hcand.1) hp h170 (by omega)
+    exact q91 (hp_eq ▸ hcand.1) hp h170 (by omega)
   · have hp_eq : 20 * (p / 20) + 7 = p := by omega
-    exact checkCand_sound (hp_eq ▸ hcand.2) hp h170 (by omega)
+    exact q91 (hp_eq ▸ hcand.2) hp h170 (by omega)
 
 
-end ConsecutiveOrder
+end q85
 
 end
 
 section
 
-namespace A397683Finish
+namespace q107
 
-def BoundedPrimitivePairs : Prop :=
+def q123 : Prop :=
   ∀ {p : ℕ}, p.Prime → 170 ≤ p → (p%20 = 3 ∨ p%20 = 7) → p < 260000 →
     ∃ x : ℕ, 1 ≤ x ∧ x+1 < p ∧ orderOf (x : ZMod p) = p-1 ∧
       orderOf ((x+1 : ℕ) : ZMod p) = p-1
 
-def LargePrimitivePairs : Prop :=
+def q136 : Prop :=
   ∀ {p : ℕ}, p.Prime → 260000 ≤ p → (p%20 = 3 ∨ p%20 = 7) →
     ∃ x : ZMod p, x ≠ 0 ∧ x+1 ≠ 0 ∧ orderOf x = p-1 ∧
       orderOf (x+1) = p-1
 
-theorem primeInput (small : BoundedPrimitivePairs) (large : LargePrimitivePairs) :
-    A397683PrimePowerLift.PrimeInput := by
+theorem q210 (q194 : q123) (large : q136) :
+    q45.q142 := by
   intro p hp ho h3 h7
-  apply A397683GoodPrimes.assemble_prime_pair _ hp ho h3 h7
+  apply q81.q135 _ hp ho h3 h7
   intro p hp ho h170 hres
   have hprim : ∃ x : ZMod p, x ≠ 0 ∧ x+1 ≠ 0 ∧ orderOf x = p-1 ∧
       orderOf (x+1) = p-1 := by
     by_cases hbound : p < 260000
-    · obtain ⟨x, hx, hxp, hd, hd'⟩ := small hp h170 hres hbound
+    · obtain ⟨x, hx, hxp, hd, hd'⟩ := q194 hp h170 hres hbound
       refine ⟨(x : ZMod p), ?_, ?_, hd, by simpa only [Nat.cast_add, Nat.cast_one] using hd'⟩
       · rw [ne_eq, ZMod.natCast_eq_zero_iff]
         exact Nat.not_dvd_of_pos_of_lt hx (by omega)
@@ -3377,13 +3377,13 @@ theorem primeInput (small : BoundedPrimitivePairs) (large : LargePrimitivePairs)
     exact ⟨k, by omega⟩
   exact ⟨x, hx, hx', hd.trans hd'.symm, by rw [hd]; exact heven⟩
 
-end A397683Finish
+end q107
 
 end
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a397683.main := by
-  exact A397683CRT.characterization_of_primePowerInput
-    (A397683PrimePowerLift.primePowerInput_of_primeInput
-      (A397683Finish.primeInput ConsecutiveOrder.finite_primitive_pair
-        (fun {p} => A397683LargePrime.large_prime p)))
-    A397683CRT.obstruction3 A397683CRT.obstruction7
+  exact q20.q68
+    (q45.q87
+      (q107.q210 q85.q120
+        (fun {p} => q44.q199 p)))
+    q20.q75 q20.q74
