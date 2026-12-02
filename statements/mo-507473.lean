@@ -39,7 +39,7 @@ abbrev QuotientSpace (n k : ℕ) : Type :=
 /-- For each `n ≥ 2`, distinct `k₁ ≠ k₂` (with `k₁, k₂ ≥ 2`) yield non-homotopy-equivalent quotients `A(n, k) / U(n)`. -/
   theorem main :
     ∀ (n k₁ k₂ : ℕ), 2 ≤ n → 2 ≤ k₁ → 2 ≤ k₂ → k₁ ≠ k₂ →
-      ¬ Nonempty (ContinuousMap.HomotopyEquiv (QuotientSpace n k₁) (QuotientSpace n k₂)) := by
+      ¬ (QuotientSpace n k₁ ≈ QuotientSpace n k₂) := by
   sorry
 
 end OMA.S_mo_507473
