@@ -9,24 +9,16 @@ open PowerSeries Finset
 /-! ### Multisets of two and four values -/
 
 set_option maxHeartbeats 4000000 in
-lemma canc_h : ∀ a x b y e g : Fin 3,
-    ({a, x, b, y} : Multiset (Fin 3)) = {x, e, y, g} → ({a, b} : Multiset (Fin 3)) = {e, g} := by
-  decide +kernel
-
-set_option maxHeartbeats 4000000 in
-lemma canc_v : ∀ a x b y e g : Fin 3,
-    ({a, x, b, y} : Multiset (Fin 3)) = {b, y, e, g} → ({a, x} : Multiset (Fin 3)) = {e, g} := by
-  decide +kernel
-
-set_option maxHeartbeats 4000000 in
-lemma uncanc_h : ∀ a x b y e g : Fin 3,
-    ({a, b} : Multiset (Fin 3)) = {e, g} → ({a, x, b, y} : Multiset (Fin 3)) = {x, e, y, g} := by
-  decide +kernel
-
-set_option maxHeartbeats 4000000 in
-lemma uncanc_v : ∀ a x b y e g : Fin 3,
-    ({a, x} : Multiset (Fin 3)) = {e, g} → ({a, x, b, y} : Multiset (Fin 3)) = {b, y, e, g} := by
-  decide +kernel
+lemma cancel :
+    (∀ a x b y e g : Fin 3,
+      ({a, x, b, y} : Multiset (Fin 3)) = {x, e, y, g} → ({a, b} : Multiset (Fin 3)) = {e, g}) ∧
+    (∀ a x b y e g : Fin 3,
+      ({a, x, b, y} : Multiset (Fin 3)) = {b, y, e, g} → ({a, x} : Multiset (Fin 3)) = {e, g}) ∧
+    (∀ a x b y e g : Fin 3,
+      ({a, b} : Multiset (Fin 3)) = {e, g} → ({a, x, b, y} : Multiset (Fin 3)) = {x, e, y, g}) ∧
+    (∀ a x b y e g : Fin 3,
+      ({a, x} : Multiset (Fin 3)) = {e, g} → ({a, x, b, y} : Multiset (Fin 3)) = {b, y, e, g}) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;> decide +kernel
 
 lemma pair_left : ∀ a b c : Fin 3, ({a, b} : Multiset (Fin 3)) = {a, c} → b = c := by
   decide +kernel
@@ -89,10 +81,10 @@ lemma valid_iff {n : ℕ} (f : Fin (n + 1) → Fin 9 → Fin 3) : Valid f ↔ Hc
     refine ⟨fun i j hi hj => ?_, fun i j hi hj => ?_⟩
     · have e := hv ⟨i, hi⟩ ⟨i, hi⟩ ⟨j, by omega⟩ ⟨j + 1, by omega⟩
       rw [blk_F, blk_F] at e
-      exact canc_h _ _ _ _ _ _ e
+      exact cancel.1 _ _ _ _ _ _ e
     · have e := hv ⟨i, by omega⟩ ⟨i + 1, hi⟩ ⟨j, by omega⟩ ⟨j, by omega⟩
       rw [blk_F, blk_F] at e
-      exact canc_v _ _ _ _ _ _ e
+      exact cancel.2.1 _ _ _ _ _ _ e
   · rintro ⟨hh, hvv⟩
     have hrow : ∀ i j, i < n → j < 8 → B f i j = B f i 0 := by
       intro i j hi hj
@@ -100,14 +92,14 @@ lemma valid_iff {n : ℕ} (f : Fin (n + 1) → Fin 9 → Fin 3) : Valid f ↔ Hc
       | zero => rfl
       | succ j ih =>
         rw [← ih (by omega)]
-        exact (uncanc_h _ _ _ _ _ _ (hh i j hi (by omega))).symm
+        exact (cancel.2.2.1 _ _ _ _ _ _ (hh i j hi (by omega))).symm
     have hcol : ∀ i, i < n → B f i 0 = B f 0 0 := by
       intro i hi
       induction i with
       | zero => rfl
       | succ i ih =>
         rw [← ih (by omega)]
-        exact (uncanc_v _ _ _ _ _ _ (hvv i 0 hi (by omega))).symm
+        exact (cancel.2.2.2 _ _ _ _ _ _ (hvv i 0 hi (by omega))).symm
     intro i i' j j'
     rw [blk_F, blk_F]
     change B f i j = B f i' j'
@@ -646,28 +638,8 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
     linear_combination hq
 
 /-- Barker's three conjectures. -/
-theorem conjecture :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
-      ((1 - X) * (1 - 2 * X) * (1 - 2 * X ^ 2)) =
-      X * (561 - 1116 * X - 1124 * X ^ 2 + 2232 * X ^ 3) ∧
-    (∀ n : ℕ, 1 ≤ n → n % 2 = 0 → a n = 3 * 2 ^ (n / 2) + 2 ^ (n + 1) + 553) ∧
-    (∀ n : ℕ, n % 2 = 1 → a n = 2 ^ (n + 1) + 2 ^ ((n + 3) / 2) + 553) :=
+theorem conjecture : type_of% @OMA.S_oeis_a184047.main :=
   ⟨gf, closed_even, closed_odd⟩
-
-/-- Controls: the entry's terms a(1..12). -/
-theorem controls : a 1 = 561 ∧ a 2 = 567 ∧ a 3 = 577 ∧ a 4 = 597 ∧ a 5 = 633 ∧ a 6 = 705 ∧ a 7 = 841 ∧ a 8 = 1113 ∧ a 9 = 1641 ∧ a 10 = 2697 ∧ a 11 = 4777 ∧ a 12 = 8937 :=
-  ⟨by rw [closed_odd 1 (by norm_num)]; norm_num,
-    by rw [closed_even 2 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 3 (by norm_num)]; norm_num,
-    by rw [closed_even 4 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 5 (by norm_num)]; norm_num,
-    by rw [closed_even 6 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 7 (by norm_num)]; norm_num,
-    by rw [closed_even 8 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 9 (by norm_num)]; norm_num,
-    by rw [closed_even 10 (by norm_num) (by norm_num)]; norm_num,
-    by rw [closed_odd 11 (by norm_num)]; norm_num,
-    by rw [closed_even 12 (by norm_num) (by norm_num)]; norm_num⟩
 
 end OMA.S_oeis_a184047
 
