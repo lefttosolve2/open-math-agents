@@ -1,28 +1,4 @@
 import OMAReductions.R_Erdos1132_erdos_1132_parts_ii_R1
-import Mathlib.Algebra.Polynomial.Roots
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Complex.Harmonic.MeanValue
-import Mathlib.Analysis.Convolution
-import Mathlib.Analysis.InnerProductSpace.Harmonic.Constructions
-import Mathlib.Analysis.Polynomial.Basic
-import Mathlib.Analysis.SpecialFunctions.Arsinh
-import Mathlib.Analysis.SpecialFunctions.Complex.Analytic
-import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Basic
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.LinearAlgebra.Lagrange
-import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.MeasureTheory.Function.JacobianOneDim
-import Mathlib.MeasureTheory.Integral.DominatedConvergence
-import Mathlib.MeasureTheory.Integral.Prod
-import Mathlib.MeasureTheory.Measure.ContinuousPreimage
-import Mathlib.Probability.Distributions.Cauchy
-import Mathlib.Tactic
-import Mathlib.Topology.Instances.EReal.Lemmas
 
 /-!
 # Erdős problem 1132, part (ii)
@@ -42,12 +18,12 @@ identifies the two definitions of the Lebesgue function.
 Main paper: shared analytic tools for §§2–6.
 -/
 
+namespace Erdos1132
 noncomputable section
 
 open MeasureTheory Filter
 open scoped Topology NNReal
 
-namespace Erdos1132
 
 def poissonKernel (h t : ℝ) : ℝ := h / (Real.pi * (t ^ 2 + h ^ 2))
 
@@ -104,14 +80,6 @@ theorem integral_poissonKernel_Icc {h : ℝ} (hh : 0 < h) {a b : ℝ} (hab : a �
   rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hab]
   simpa using intervalIntegral_poissonKernel hh 0 a b
 
-theorem poissonKernel_centered_interval {h : ℝ} (hh : 0 < h) {K : ℝ} (hK : 0 ≤ K) :
-    (∫ t in Set.Icc (-K * h) (K * h), poissonKernel h t) =
-      2 / Real.pi * Real.arctan K := by
-  rw [integral_poissonKernel_Icc hh (by nlinarith)]
-  simp only [mul_div_cancel_right₀ _ hh.ne', Real.arctan_neg]
-  ring
-
-end Erdos1132
 
 end
 
@@ -126,7 +94,6 @@ noncomputable section
 open MeasureTheory Filter Complex Metric Set
 open scoped Topology
 
-namespace Erdos1132
 
 def cayley (x h : ℝ) (w : ℂ) : ℂ := x + h * I * (1 + w) / (1 - w)
 
@@ -298,7 +265,6 @@ theorem harmonic_boundary_cauchy {u : ℂ → ℝ} {M : ℝ}
   rw [he] at ht
   exact tendsto_nhds_unique ht tendsto_const_nhds
 
-end Erdos1132
 
 end
 
@@ -313,7 +279,6 @@ noncomputable section
 open scoped BigOperators
 open Polynomial Finset
 
-namespace Erdos1132
 
 /-- A row of distinct interpolation nodes in `[-1, 1]`. -/
 structure Nodes (n : ℕ) where
@@ -342,10 +307,6 @@ def signedMass (i : Fin n) : ℝ := X.weight i / X.totalWeight
 theorem weight_ne_zero (i : Fin n) : X.weight i ≠ 0 :=
   Lagrange.nodalWeight_ne_zero X.injective.injOn (mem_univ i)
 
-theorem weight_eq_derivative (i : Fin n) :
-    X.weight i = ((X.nodePolynomial.derivative).eval (X.point i))⁻¹ :=
-  Lagrange.nodalWeight_eq_eval_derivative_nodal (mem_univ i)
-
 theorem totalWeight_pos (hn : 0 < n) : 0 < X.totalWeight := by
   apply sum_pos'
   · intro i _
@@ -363,20 +324,6 @@ theorem sum_mass (hn : 0 < n) : ∑ i, X.mass i = 1 := by
 theorem abs_signedMass (hn : 0 < n) (i : Fin n) :
     |X.signedMass i| = X.mass i := by
   rw [signedMass, mass, abs_div, abs_of_pos (X.totalWeight_pos hn)]
-
-theorem cardinal_at_node (i j : Fin n) :
-    (X.cardinal i).eval (X.point j) = if i = j then 1 else 0 := by
-  by_cases h : i = j
-  · subst j
-    simp [cardinal, Lagrange.eval_basis_self X.injective.injOn]
-  · simp [cardinal, h, Lagrange.eval_basis_of_ne h]
-
-theorem lebesgue_at_node (j : Fin n) : X.lebesgue (X.point j) = 1 := by
-  simp only [lebesgue, X.cardinal_at_node, apply_ite abs, abs_one, abs_zero]
-  simp
-
-theorem lebesgue_nonneg (x : ℝ) : 0 ≤ X.lebesgue x :=
-  sum_nonneg fun _ _ => abs_nonneg _
 
 theorem continuous_lebesgue : Continuous X.lebesgue := by
   unfold lebesgue
@@ -419,7 +366,6 @@ theorem sum_split_mass (hn : 2 ≤ n) :
 
 end Nodes
 
-end Erdos1132
 
 end
 
@@ -434,7 +380,6 @@ noncomputable section
 open scoped BigOperators
 open Finset
 
-namespace Erdos1132
 
 /-- A finite positive measure of total mass one. -/
 structure AtomicProbability (n : ℕ) where
@@ -573,7 +518,6 @@ theorem lebesgue_transform (hn : 0 < n) {x : ℝ} (hx : ∀ i, x ≠ X.point i) 
 
 end Nodes
 
-end Erdos1132
 
 end
 
@@ -588,7 +532,6 @@ noncomputable section
 open Complex Filter InnerProductSpace
 open scoped Topology
 
-namespace Erdos1132
 
 def intervalHarmonic (a b : ℝ) (z : ℂ) : ℝ := ((z - a) / (z - b)).arg / Real.pi
 
@@ -679,7 +622,6 @@ theorem analyticAt_cauchy_upper {z : ℂ} (hz : 0 < z.im) : AnalyticAt ℂ μ.ca
 
 end AtomicProbability
 
-end Erdos1132
 
 end
 
@@ -694,7 +636,7 @@ noncomputable section
 open scoped BigOperators
 open Polynomial Finset Complex Set
 
-namespace Erdos1132.AtomicProbability
+namespace AtomicProbability
 
 variable {n : ℕ} (μ : AtomicProbability n)
 
@@ -765,7 +707,7 @@ theorem ae_regular_boundary_comp (a b : ℝ) {g : ℝ → ℝ} (hg : Function.In
   simp only [Set.mem_preimage, Set.mem_union, Set.mem_ofPred_eq, not_or] at ht
   exact ⟨fun i hi => ht.1.1 ⟨i, hi.symm⟩, ht.1.2, ht.2⟩
 
-end Erdos1132.AtomicProbability
+end AtomicProbability
 
 end
 
@@ -780,7 +722,6 @@ noncomputable section
 open MeasureTheory Filter InnerProductSpace Metric Set Complex
 open scoped Topology
 
-namespace Erdos1132
 
 def radialRadius (j : ℕ) : ℝ := 1 - 1 / ((j : ℝ) + 1)
 
@@ -876,7 +817,6 @@ theorem boundary_harmonic_measure {a b h : ℝ} (hab : a < b) (hh : 0 < h) (x : 
 
 end AtomicProbability
 
-end Erdos1132
 
 end
 
@@ -891,7 +831,7 @@ noncomputable section
 open scoped BigOperators Topology
 open MeasureTheory Filter Complex InnerProductSpace Metric
 
-namespace Erdos1132.AtomicProbability
+namespace AtomicProbability
 
 variable {n : ℕ} (μ : AtomicProbability n)
 
@@ -960,7 +900,7 @@ theorem gamma_semigroup {h s : ℝ} (hh : 0 < h) (hs : h < s) (x : ℝ) :
     μ.gamma s x = ∫ y, poissonKernel (s - h) (x - y) * μ.gamma h y := by
   simpa only [show h + (s - h) = s by ring] using μ.gamma_semigroup_add hh (sub_pos.mpr hs) x
 
-end Erdos1132.AtomicProbability
+end AtomicProbability
 
 end
 
@@ -975,7 +915,6 @@ noncomputable section
 open MeasureTheory Set Complex
 open scoped BigOperators
 
-namespace Erdos1132
 
 theorem inverse_quadratic_integral_bound {η d : ℝ} (hη : 0 ≤ η) (hd : d ≠ 0) :
     (∫ s in η..1, 1 / (d ^ 2 + s ^ 2)) ≤ Real.pi / (2 * |d|) := by
@@ -1110,7 +1049,6 @@ theorem truncatedPotential_le_absolute {η : ℝ} (hη : 0 < η) (hη1 : η ≤ 
   field_simp
 
 end AtomicProbability
-end Erdos1132
 
 end
 
@@ -1124,13 +1062,8 @@ noncomputable section
 
 open MeasureTheory Set
 
-namespace Erdos1132
 
 def logKernel (h η t : ℝ) : ℝ := (∫ s in Icc η 1, poissonKernel (s - h) t / s) / (-Real.log η)
-
-theorem measurable_poissonKernel : Measurable (fun p : ℝ × ℝ => poissonKernel p.1 p.2) := by
-  unfold poissonKernel
-  fun_prop
 
 theorem poissonKernel_le {h : ℝ} (hh : 0 < h) (t : ℝ) :
     poissonKernel h t ≤ 1 / (Real.pi * h) := by
@@ -1225,7 +1158,6 @@ theorem continuous_logKernel {h η : ℝ} (hη : 0 < η) (hhη : h < η) :
   · filter_upwards [ae_restrict_mem measurableSet_Icc] with s hs
     exact (continuous_poissonKernel (sub_pos.mpr (hhη.trans_le hs.1))).div_const s
 
-end Erdos1132
 
 end
 
@@ -1239,7 +1171,6 @@ noncomputable section
 
 open MeasureTheory Set Complex
 
-namespace Erdos1132
 
 theorem integrable_poisson_mixture_translate {h η : ℝ} (hη : 0 < η) (hhη : h < η) (x : ℝ) :
     Integrable (fun p : ℝ × ℝ => poissonKernel (p.1 - h) (x - p.2) / p.1)
@@ -1324,7 +1255,6 @@ theorem truncatedPotential_operator {h η : ℝ} (hh : 0 < h) (hhη : h < η) (h
   field_simp
 
 end AtomicProbability
-end Erdos1132
 
 end
 
@@ -1336,7 +1266,6 @@ Main paper: shared analytic tools for §§2–6.
 
 noncomputable section
 
-namespace Erdos1132
 
 open Polynomial.Chebyshev
 
@@ -1414,7 +1343,6 @@ theorem chebyshev_norm_lower (k : ℕ) {z : ℂ} {h : ℝ}
     abs_of_nonneg (Nat.cast_nonneg k : (0 : ℝ) ≤ k)]
   nlinarith
 
-end Erdos1132
 
 end
 
@@ -1429,7 +1357,7 @@ noncomputable section
 open scoped BigOperators
 open Polynomial Finset
 
-namespace Erdos1132.Nodes
+namespace Nodes
 
 variable {n : ℕ} (X : Nodes n)
 
@@ -1535,7 +1463,7 @@ theorem cancellation_ratio_bound (hn : 2 ≤ n) {h x : ℝ} (hh : 0 < h)
       div_le_div_of_nonneg_right hb hd.le
     _ = _ := by field_simp
 
-end Erdos1132.Nodes
+end Nodes
 
 end
 
@@ -1550,7 +1478,6 @@ noncomputable section
 open Filter
 open scoped Topology
 
-namespace Erdos1132
 
 def rowSize (n : ℕ) : ℝ := n + 2
 
@@ -1629,9 +1556,6 @@ theorem tendsto_cancellationError {a : ℝ} (ha : a < 1) :
   convert! (power_exponential_decay ha).const_mul 20 using 1
   norm_num
 
-theorem cancellationError_nonneg (a : ℝ) (n : ℕ) : 0 ≤ cancellationError a n := by
-  exact mul_nonneg (by norm_num) (mul_nonneg (Real.rpow_nonneg (rowSize_pos n).le _) (Real.exp_pos _).le)
-
 theorem eventually_cancellation_bound {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
     ∀ᶠ n in atTop, ∀ X : Nodes (n + 2), ∀ (x : ℝ), x ∈ Set.Icc (-1) 1 →
       ‖X.signedCauchy ((x : ℂ) + height a n * Complex.I)‖ /
@@ -1671,7 +1595,6 @@ theorem eventually_cancellation_bound {a : ℝ} (ha : 0 < a) (ha1 : a < 1) :
       field_simp
       ring
 
-end Erdos1132
 
 end
 
@@ -1686,7 +1609,6 @@ noncomputable section
 open MeasureTheory Set Filter
 open scoped Topology
 
-namespace Erdos1132
 
 theorem arctan_le_self_nonneg {t : ℝ} (ht : 0 ≤ t) : Real.arctan t ≤ t := by
   have hf : Continuous (fun s : ℝ => 1 / (1 + s ^ 2)) :=
@@ -1775,7 +1697,6 @@ theorem tendsto_logKernel_tail {a b δ : ℝ} (hb : 0 < b) (hba : b < a)
     (fun n => logKernel_tail_bound (height_pos a n).le (height_pos b n)
       (height_antitone hba n) (height_lt_one hb n) hδ) hu
 
-end Erdos1132
 
 end
 
@@ -1790,7 +1711,6 @@ noncomputable section
 open MeasureTheory Set Filter
 open scoped Topology
 
-namespace Erdos1132
 
 theorem tendsto_poissonKernel_tail {a δ : ℝ} (ha : 0 < a) (hδ : 0 < δ) :
     Tendsto (fun n => ∫ t in (Icc (-δ) δ)ᶜ, poissonKernel (height a n) t) atTop (𝓝 0) := by
@@ -1824,7 +1744,6 @@ theorem exists_localization_radius {q : ℝ} (hq : 0 < q) :
   field_simp
   nlinarith [Real.pi_pos]
 
-end Erdos1132
 
 end
 
@@ -1839,7 +1758,6 @@ noncomputable section
 open MeasureTheory Filter Complex Metric
 open scoped Topology
 
-namespace Erdos1132
 
 theorem intervalHarmonic_affine (a b u : ℝ) {γ : ℝ} (hγ : γ ≠ 0) (z : ℂ) :
     intervalHarmonic (u + γ * a) (u + γ * b) z =
@@ -1899,7 +1817,6 @@ theorem centered_probability_stable {K : ℝ} (hK : 1 < K) :
   refine ⟨q, hq, δ, hδ, fun z hz => hd ?_⟩
   simpa [dist_eq_norm, sub_neg_eq_add] using hz
 
-end Erdos1132
 
 end
 
@@ -1913,7 +1830,6 @@ noncomputable section
 
 open MeasureTheory Set Complex
 
-namespace Erdos1132
 
 theorem exists_in_two_events {p : ℝ → ℝ} (hp : Integrable p) (hp0 : ∀ y, 0 ≤ p y)
     (hp1 : ∫ y, p y = 1) {A B E T Z : Set ℝ}
@@ -2033,7 +1949,6 @@ theorem split_event_probabilities (hn : 2 ≤ n) {K q δ h x : ℝ}
     exact hm'
 
 end Nodes
-end Erdos1132
 
 end
 
@@ -2048,7 +1963,6 @@ noncomputable section
 open MeasureTheory Set Filter Metric
 open scoped Topology
 
-namespace Erdos1132
 
 /-- Concentration at zero tests against every bounded function continuous at zero. -/
 theorem probability_kernel_tendsto {k : ℕ → ℝ → ℝ}
@@ -2109,7 +2023,6 @@ theorem probability_kernel_tendsto {k : ℕ → ℝ → ℝ}
     convert! this using 1; field_simp
   linarith
 
-end Erdos1132
 
 end
 
@@ -2124,7 +2037,6 @@ noncomputable section
 open MeasureTheory Set Filter
 open scoped Topology symmDiff ENNReal
 
-namespace Erdos1132
 
 def setOverlap (E : Set ℝ) (t : ℝ) : ℝ := ∫ y in E, E.indicator (fun _ => (1 : ℝ)) (y - t)
 
@@ -2189,7 +2101,6 @@ theorem continuousAt_setOverlap_zero {E : Set ℝ} (hE : MeasurableSet E) (hfin 
         hE.nullMeasurableSet (measure_ne_top_of_subset inter_subset_left hfin) hfin
     _ ≤ _ := measureReal_mono (by intro y hy; simp only [mem_symmDiff, mem_inter_iff] at *; tauto) hdsfin
 
-end Erdos1132
 
 end
 
@@ -2204,7 +2115,6 @@ noncomputable section
 open MeasureTheory Set Filter
 open scoped Topology
 
-namespace Erdos1132
 
 def kernelEnergy (k : ℝ → ℝ) (E : Set ℝ) : ℝ := ∫ x in E, ∫ y in E, k (x - y)
 
@@ -2282,7 +2192,6 @@ theorem kernelLeakage_tendsto {k : ℕ → ℝ → ℝ}
   simp_rw [integral_kernelLeakage (hi _) (hm _) hE hEfin]
   simpa using (kernelEnergy_tendsto hk hi hm ht hE hEfin).const_sub (volume.real E)
 
-end Erdos1132
 
 end
 
@@ -2296,7 +2205,6 @@ noncomputable section
 
 open MeasureTheory
 
-namespace Erdos1132
 
 /-- Symmetrizing a positive ratio can only increase the energy of a symmetric kernel. -/
 theorem symmetric_ratio_energy {α : Type*} [MeasurableSpace α]
@@ -2331,7 +2239,6 @@ theorem symmetric_ratio_energy {α : Type*} [MeasurableSpace α]
   rw [heq] at hm
   linarith
 
-end Erdos1132
 
 end
 
@@ -2345,7 +2252,6 @@ noncomputable section
 
 open MeasureTheory Set
 
-namespace Erdos1132
 
 theorem integrable_on_interval_product {f : ℝ × ℝ → ℝ} (hf : Continuous f)
     {E F : Set ℝ} (hE : E ⊆ Icc (-1) 1) (hF : F ⊆ Icc (-1) 1) :
@@ -2415,7 +2321,6 @@ theorem kernelEnergy_change_bound {k : ℝ → ℝ} (hc : Continuous k) (hi : In
   apply abs_le.mpr
   constructor <;> linarith
 
-end Erdos1132
 
 end
 
@@ -2430,7 +2335,6 @@ noncomputable section
 open MeasureTheory Set Filter
 open scoped Topology
 
-namespace Erdos1132
 
 def goodSet (k : ℝ → ℝ) (E : Set ℝ) (d : ℝ) : Set ℝ := E ∩ {x | kernelLeakage k E x < d}
 
@@ -2499,7 +2403,6 @@ theorem changing_kernelEnergy_tendsto {k : ℕ → ℝ → ℝ}
   have he := hdiff.add (kernelEnergy_tendsto hk hi hm ht hE (interval_subset_finite hEint))
   simpa using he
 
-end Erdos1132
 
 end
 
@@ -2513,7 +2416,7 @@ noncomputable section
 
 open MeasureTheory Set Complex
 
-namespace Erdos1132.Nodes
+namespace Nodes
 
 variable {n : ℕ} (X : Nodes n)
 
@@ -2568,7 +2471,7 @@ theorem truncatedPotential_low_bound (hn : 2 ≤ n) {h η K q δ R L x : ℝ}
       exact mul_le_mul (hlow y hyE) hg.le (abs_nonneg _) hL
     _ = _ := by ring
 
-end Erdos1132.Nodes
+end Nodes
 
 end
 
@@ -2583,7 +2486,6 @@ noncomputable section
 open Filter
 open scoped Topology
 
-namespace Erdos1132
 
 theorem exists_proof_parameters {c : ℝ} (hc : 0 < c) (hcπ : c < 2 / Real.pi) :
     ∃ K b a : ℝ, 1 < K ∧ 0 < b ∧ b < a ∧ a < 1 ∧ Real.pi * c * K / (2 * b) < 1 := by
@@ -2624,7 +2526,6 @@ theorem tendsto_energyCoefficient (c K R : ℝ) {a b : ℝ} (hba : b < a) :
 theorem log_rowSize_pos (n : ℕ) : 0 < Real.log (rowSize n) :=
   Real.log_pos (by linarith [rowSize_ge_two n])
 
-end Erdos1132
 
 end
 
@@ -2638,7 +2539,6 @@ noncomputable section
 
 open MeasureTheory Set
 
-namespace Erdos1132
 
 theorem kernelEnergy_le_of_ratio_bound {k w : ℝ → ℝ}
     (hc : Continuous k) (hi : Integrable k) (hk : ∀ t, 0 ≤ k t)
@@ -2677,7 +2577,6 @@ theorem kernelEnergy_le_of_ratio_bound {k w : ℝ → ℝ}
       exact hbound
     _ = _ := by simp [mul_comm]
 
-end Erdos1132
 
 end
 
@@ -2691,7 +2590,6 @@ noncomputable section
 
 open MeasureTheory Set Complex
 
-namespace Erdos1132
 
 theorem row_energy_bound (n : ℕ) (X : Nodes (n + 2)) {a b c K q δ R : ℝ}
     (hb : 0 < b) (hba : b < a) (hc : 0 ≤ c) (hK : 0 < K) (hq : 0 < q)
@@ -2739,7 +2637,6 @@ theorem row_energy_bound (n : ℕ) (X : Nodes (n + 2)) {a b c K q δ R : ℝ}
       dsimp only [h, η]
       field_simp
 
-end Erdos1132
 
 end
 
@@ -2754,7 +2651,6 @@ noncomputable section
 open MeasureTheory Set Filter Complex
 open scoped Topology
 
-namespace Erdos1132
 
 /-- No positive-measure set supports a uniform bound below the sharp constant infinitely often. -/
 theorem uniform_low_set_null (X : ∀ n, Nodes (n + 2)) {c : ℝ}
@@ -2803,17 +2699,6 @@ theorem uniform_low_set_null (X : ∀ n, Nodes (n + 2)) {c : ℝ}
   have hcontr := le_of_tendsto_of_tendsto_of_frequently henergy hcoeflim he
   nlinarith
 
-/-- Every positive-measure set contains a point above the lower bound in every sufficiently large row. -/
-theorem eventually_exists_lower_bound (X : ∀ n, Nodes (n + 2)) {c : ℝ}
-    (hc : 0 < c) (hcπ : c < 2 / Real.pi) {E : Set ℝ}
-    (hE : MeasurableSet E) (hEint : E ⊆ Icc (-1) 1) (hEpos : 0 < volume E) :
-    ∀ᶠ n in atTop, ∃ x ∈ E, c * Real.log (rowSize n) < (X n).lebesgue x := by
-  by_contra hnot
-  have hlow : ∃ᶠ n in atTop, ∀ x ∈ E, (X n).lebesgue x ≤ c * Real.log (rowSize n) := by
-    simpa only [not_eventually, not_exists, not_and, not_lt] using hnot
-  exact (ne_of_gt hEpos) (uniform_low_set_null X hc hcπ hE hEint hlow)
-
-end Erdos1132
 
 end
 
@@ -2828,7 +2713,6 @@ noncomputable section
 open MeasureTheory Set Filter
 open scoped Topology
 
-namespace Erdos1132
 
 def eventualLowSet (X : ∀ n, Nodes (n + 2)) (c : ℝ) (N : ℕ) : Set ℝ :=
   Icc (-1) 1 ∩ {x | ∀ n, N ≤ n → (X n).lebesgue x ≤ c * Real.log (rowSize n)}
@@ -2892,30 +2776,6 @@ theorem ae_frequently_lower_bound (X : ∀ n, Nodes (n + 2)) :
   intro n hn
   exact (mul_lt_mul_of_pos_right hcr' (log_rowSize_pos n)).trans hn
 
-/-- The almost-everywhere assertion of Theorem 1(ii), with the limsup in the extended reals. -/
-theorem ae_lebesgue_limsup_shifted (X : ∀ n, Nodes (n + 2)) :
-    ∀ᵐ x ∂volume.restrict (Ioo (-1) 1),
-      ((2 / Real.pi : ℝ) : EReal) ≤
-        limsup (fun n => (((X n).lebesgue x / Real.log (rowSize n) : ℝ) : EReal)) atTop := by
-  filter_upwards [ae_frequently_lower_bound X] with x hx
-  apply (le_limsup_iff).mpr
-  intro y hy
-  obtain ⟨r, hyr, hr⟩ := EReal.exists_rat_btwn_of_lt hy
-  apply (hx (r : ℝ) (EReal.coe_lt_coe_iff.mp hr)).mono
-  intro n hn
-  exact hyr.trans (EReal.coe_lt_coe_iff.mpr ((lt_div_iff₀ (log_rowSize_pos n)).mpr hn))
-
-/-- Theorem 1(ii): the sharp almost-everywhere lower bound for an arbitrary triangular array.
-Rows `0` and `1` use Lean's totalized logarithm and division; `limsup_nat_add`
-discards these two rows. See `ae_lebesgue_limsup_shifted` for rows of size at least two. -/
-theorem ae_lebesgue_limsup (X : ∀ n, Nodes n) :
-    ∀ᵐ x ∂volume.restrict (Ioo (-1) 1),
-      ((2 / Real.pi : ℝ) : EReal) ≤
-        limsup (fun n => (((X n).lebesgue x / Real.log (n : ℝ) : ℝ) : EReal)) atTop := by
-  filter_upwards [ae_lebesgue_limsup_shifted (fun n => X (n + 2))] with x hx
-  rw [← limsup_nat_add (fun n => (((X n).lebesgue x / Real.log (n : ℝ) : ℝ) : EReal)) 2]
-  simpa only [rowSize, Nat.cast_add, Nat.cast_ofNat] using hx
-
 /-- The sharp strict lower bounds in the original convention of `n` nodes in row `n`. -/
 theorem ae_frequently_lower_bound_unshifted (X : ∀ n, Nodes n) :
     ∀ᵐ x ∂volume.restrict (Ioo (-1) 1), ∀ c < 2 / Real.pi,
@@ -2925,22 +2785,9 @@ theorem ae_frequently_lower_bound_unshifted (X : ∀ n, Nodes n) :
   apply (tendsto_add_atTop_nat 2).frequently
   simpa only [rowSize, Nat.cast_add, Nat.cast_ofNat] using hx c hc
 
-/-- The positive-measure set corollary with exactly `n` nodes in row `n`. -/
-theorem eventually_exists_lower_bound_unshifted (X : ∀ n, Nodes n) {c : ℝ}
-    (hc : 0 < c) (hcπ : c < 2 / Real.pi) {E : Set ℝ}
-    (hE : MeasurableSet E) (hEint : E ⊆ Icc (-1) 1) (hEpos : 0 < volume E) :
-    ∀ᶠ (n : ℕ) in atTop, ∃ x ∈ E, c * Real.log (n : ℝ) < (X n).lebesgue x := by
-  obtain ⟨N, hN⟩ := eventually_atTop.mp
-    (eventually_exists_lower_bound (fun n => X (n + 2)) hc hcπ hE hEint hEpos)
-  apply eventually_atTop.mpr
-  refine ⟨N + 2, fun n hn => ?_⟩
-  obtain ⟨m, rfl⟩ : ∃ m : ℕ, n = m + 2 :=
-    ⟨n - 2, (Nat.sub_add_cancel (by omega)).symm⟩
-  simpa only [rowSize, Nat.cast_add, Nat.cast_ofNat] using hN m (by omega)
-
-end Erdos1132
 
 end
+end Erdos1132
 
 /- ## Specialization to the Formal Conjectures statement -/
 
