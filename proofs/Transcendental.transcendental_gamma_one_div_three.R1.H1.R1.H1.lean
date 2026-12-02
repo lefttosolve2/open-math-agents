@@ -33,11 +33,11 @@ Authors: Yuyang Zhao
 
 ## Main declarations
 
-* `pow_smul_sum_map_aroots_aeval_mem_range_algebraMap`: Given `k` a multiple of `p.leadingCoeff` and
+* `R15`: Given `k` a multiple of `p.leadingCoeff` and
   `e ≥ q.natDegree`, `k ^ e • ∑ i ∈ p.aroots A, q.aeval i` lies in the base ring.
-* `MvPolynomial.symmetricSubalgebra.aevalMultiset` evaluates a symmetric polynomial at the elements
+* `MvPolynomial.symmetricSubalgebra.R3` evaluates a symmetric polynomial at the elements
   of a multiset.
-* `MvPolynomial.symmetricSubalgebra.sumPolynomial` maps `X` to `∑ i, X i`.
+* `MvPolynomial.symmetricSubalgebra.R8` maps `X` to `∑ i, X i`.
 
 These are used in the proof of Lindemann-Weierstrass.
 -/
@@ -51,16 +51,16 @@ open scoped Polynomial
 
 Three lemmas used below that are not in this Mathlib revision. -/
 
-@[simp] theorem Multiset.esymm_zero' {R : Type*} [CommSemiring R] (s : Multiset R) :
+@[simp] theorem Multiset.R0 {R : Type*} [CommSemiring R] (s : Multiset R) :
     s.esymm 0 = 1 := by
   simp [Multiset.esymm]
 
-theorem Multiset.esymm_of_card_lt {R : Type*} [CommSemiring R] {s : Multiset R} {n : ℕ}
+theorem Multiset.R1 {R : Type*} [CommSemiring R] {s : Multiset R} {n : ℕ}
     (h : Multiset.card s < n) : s.esymm n = 0 := by
   rw [Multiset.esymm, Multiset.powersetCard_eq_empty n h]
   simp
 
-theorem Polynomial.scaleRoots_aeval_smul' {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
+theorem Polynomial.R2 {R A : Type*} [CommRing R] [CommRing A] [Algebra R A]
     (q : R[X]) (s : R) (x : A) :
     Polynomial.aeval (s • x) (q.scaleRoots s) = s ^ q.natDegree • Polynomial.aeval x q := by
   rw [Algebra.smul_def, Algebra.smul_def, Polynomial.aeval_def, Polynomial.aeval_def, map_pow]
@@ -75,62 +75,62 @@ section CommSemiring
 variable [Fintype σ] [Fintype τ] [CommRing R] [CommSemiring S] [Algebra R S]
 
 variable (σ R) in
-/-- `aevalMultiset` evaluates a symmetric polynomial at the elements of `s`. -/
+/-- `R3` evaluates a symmetric polynomial at the elements of `s`. -/
 noncomputable
-def aevalMultiset (m : Multiset S) : symmetricSubalgebra σ R →ₐ[R] S :=
+def R3 (m : Multiset S) : symmetricSubalgebra σ R →ₐ[R] S :=
   (aeval (fun i : Fin (Fintype.card σ) ↦ m.esymm (i + 1))).comp
     (esymmAlgEquiv (σ := σ) R rfl).symm
 
-theorem aevalMultiset_apply (m : Multiset S) (p : symmetricSubalgebra σ R) :
-    aevalMultiset σ R m p =
+theorem R4 (m : Multiset S) (p : symmetricSubalgebra σ R) :
+    R3 σ R m p =
       aeval (fun i : Fin _ ↦ m.esymm (i + 1)) ((esymmAlgEquiv σ R rfl).symm p) := rfl
 
-theorem aevalMultiset_esymm (m : Multiset S) (i : Fin (Fintype.card σ)) :
-    aevalMultiset σ R m ⟨esymm σ R (i + 1), esymm_isSymmetric σ R _⟩ = m.esymm (i + 1) := by
-  simp [aevalMultiset_apply, esymmAlgEquiv_symm_apply]
+theorem R5 (m : Multiset S) (i : Fin (Fintype.card σ)) :
+    R3 σ R m ⟨esymm σ R (i + 1), esymm_isSymmetric σ R _⟩ = m.esymm (i + 1) := by
+  simp [R4, esymmAlgEquiv_symm_apply]
 
-theorem aevalMultiset_map (f : σ → S) (p : symmetricSubalgebra σ R) :
-    aevalMultiset σ R (Finset.univ.val.map f) p = aeval f (p : MvPolynomial σ R) := by
-  rw [aevalMultiset_apply]
+theorem R6 (f : σ → S) (p : symmetricSubalgebra σ R) :
+    R3 σ R (Finset.univ.val.map f) p = aeval f (p : MvPolynomial σ R) := by
+  rw [R4]
   conv_rhs =>
     rw [← AlgEquiv.apply_symm_apply (esymmAlgEquiv σ R rfl) p]
   simp_rw [esymmAlgEquiv_apply, esymmAlgHom_apply, ← aeval_esymm_eq_multiset_esymm σ R,
     ← comp_aeval, AlgHom.coe_comp, Function.comp_apply]
 
-theorem aevalMultiset_map_of_card_eq (f : τ → S) (p : symmetricSubalgebra σ R)
+theorem R7 (f : τ → S) (p : symmetricSubalgebra σ R)
     (h : Fintype.card σ = Fintype.card τ) :
-    aevalMultiset σ R (Finset.univ.val.map f) p =
+    R3 σ R (Finset.univ.val.map f) p =
       aeval (f ∘ Fintype.equivOfCardEq h) (p : MvPolynomial σ R) := by
-  rw [← aevalMultiset_map (f ∘ Fintype.equivOfCardEq h) p,
+  rw [← R6 (f ∘ Fintype.equivOfCardEq h) p,
     ← Multiset.map_map f (Fintype.equivOfCardEq h), Multiset.map_univ_val_equiv]
 
 variable (σ) in
-/-- `sumPolynomial σ p` is the map sending `X` to `∑ i, X i`. -/
+/-- `R8 σ p` is the map sending `X` to `∑ i, X i`. -/
 noncomputable
-def sumPolynomial (p : R[X]) : symmetricSubalgebra σ R :=
+def R8 (p : R[X]) : symmetricSubalgebra σ R :=
   ⟨∑ i, Polynomial.aeval (X i) p, fun e ↦ by
     simp_rw [map_sum, rename_eq_aeval, ← Polynomial.aeval_algHom_apply, aeval_X, (· ∘ ·)]
     rw [← Equiv.sum_comp e (fun i ↦ Polynomial.aeval (X i) p)]⟩
 
-theorem coe_sumPolynomial (p : R[X]) :
-    (sumPolynomial σ p : MvPolynomial σ R) = ∑ i, Polynomial.aeval (X i) p := rfl
+theorem R9 (p : R[X]) :
+    (R8 σ p : MvPolynomial σ R) = ∑ i, Polynomial.aeval (X i) p := rfl
 
-theorem aevalMultiset_sumPolynomial
+theorem R10
     {m : Multiset S} {p : R[X]} (hm : Multiset.card m = Fintype.card σ) :
-    aevalMultiset σ R m (sumPolynomial σ p) = (m.map (fun x ↦ Polynomial.aeval x p)).sum := by
+    R3 σ R m (R8 σ p) = (m.map (fun x ↦ Polynomial.aeval x p)).sum := by
   classical
   conv_lhs => rw [← Multiset.map_univ_coe m]
-  rw [aevalMultiset_map_of_card_eq _ _ (by simpa using hm.symm), coe_sumPolynomial, map_sum]
+  rw [R7 _ _ (by simpa using hm.symm), R9, map_sum]
   simp_rw [← Polynomial.aeval_algHom_apply, aeval_X, (· ∘ ·)]
   rw [Equiv.sum_comp _ (fun x : m.ToType ↦ p.aeval x.fst), Finset.sum_eq_multiset_sum,
     ← Function.comp_def (p.aeval ·) (fun x : m.ToType ↦ x.fst), ← Multiset.map_map,
     Multiset.map_univ_coe]
 
-theorem aevalMultiset_mem (B : Subalgebra R S)
+theorem R11 (B : Subalgebra R S)
     {m : Multiset S} {p : symmetricSubalgebra σ R}
     (h : ∀ i < Fintype.card σ, m.esymm (i + 1) ∈ B) :
-    aevalMultiset σ R m p ∈ B := by
-  rw [aevalMultiset_apply, MvPolynomial.aeval_def]
+    R3 σ R m p ∈ B := by
+  rw [R4, MvPolynomial.aeval_def]
   exact MvPolynomial.eval₂_mem (fun _ _ ↦ B.algebraMap_mem _) fun i ↦ h _ i.2
 
 end CommSemiring
@@ -140,14 +140,14 @@ section CommRing
 variable [Fintype σ] [CommRing R] [CommRing S] [Algebra R S]
   [CommRing A] [Algebra S A] [Algebra R A] [IsScalarTower R S A]
 
-theorem esymm_map_smul_aroots_mem_range_algebraMap [IsDomain A] {q : S[X]} {r : ℕ}
+theorem R12 [IsDomain A] {q : S[X]} {r : ℕ}
     (hsplit : (q.map (algebraMap S A)).Splits) :
     ((q.aroots A).map (q.leadingCoeff • ·)).esymm r ∈ Set.range (algebraMap S A) := by
   rw [← Algebra.mem_bot, ← Multiset.pow_smul_esymm]
   obtain rfl | hr0 := eq_or_ne r 0
   · simp
   obtain hr | hr := lt_or_ge q.natDegree r
-  · simp [Multiset.esymm_of_card_lt ((Polynomial.card_roots_map_le_natDegree _).trans_lt hr)]
+  · simp [Multiset.R1 ((Polynomial.card_roots_map_le_natDegree _).trans_lt hr)]
   obtain hlc | hlc := eq_or_ne (algebraMap S A q.leadingCoeff) 0
   · simp [Algebra.smul_def, map_pow, hlc, zero_pow hr0]
   have : q.leadingCoeff ^ r • (q.aroots A).esymm r =
@@ -166,12 +166,12 @@ theorem esymm_map_smul_aroots_mem_range_algebraMap [IsDomain A] {q : S[X]} {r : 
   rw [this]
   exact SMulMemClass.smul_mem _ (mul_mem (pow_mem (by simp) _) (by simp))
 
-theorem aevalMultiset_map_aroots_mem_range_algebraMap [IsDomain A]
+theorem R13 [IsDomain A]
     {q : S[X]} {p : symmetricSubalgebra σ R}
     (hsplit : (q.map (algebraMap S A)).Splits) :
-    aevalMultiset σ R ((q.aroots A).map (q.leadingCoeff • ·)) p ∈ Set.range (algebraMap S A) :=
-  aevalMultiset_mem (IsScalarTower.toAlgHom R S A).range
-    fun _ _ ↦ esymm_map_smul_aroots_mem_range_algebraMap hsplit
+    R3 σ R ((q.aroots A).map (q.leadingCoeff • ·)) p ∈ Set.range (algebraMap S A) :=
+  R11 (IsScalarTower.toAlgHom R S A).range
+    fun _ _ ↦ R12 hsplit
 
 end CommRing
 
@@ -184,21 +184,21 @@ open MvPolynomial.symmetricSubalgebra
 variable {R A : Type*} [CommRing R] [CommRing A] [IsDomain A] [Algebra R A] (p : R[X]) (q : R[X])
 
 /-- `p.leadingCoeff ^ q.natDegree • ∑ i ∈ p.aroots A, q.aeval i` lies in the base ring. -/
-theorem leadingCoeff_pow_natDegree_smul_sum_map_aroots_aeval_mem_range_algebraMap
+theorem R14
     (hsplit : (p.map (algebraMap R A)).Splits) :
     p.leadingCoeff ^ q.natDegree • ((p.aroots A).map (q.aeval ·)).sum ∈
       Set.range (algebraMap R A) := by
   have : (fun x : A ↦ p.leadingCoeff ^ q.natDegree • q.aeval x) =
       ((q.scaleRoots p.leadingCoeff).aeval ·) ∘ (p.leadingCoeff • ·) :=
-    _root_.funext fun x ↦ (scaleRoots_aeval_smul' _ _ _).symm
+    _root_.funext fun x ↦ (R2 _ _ _).symm
   rw [Multiset.smul_sum, Multiset.map_map, Function.comp_def, this,
     ← Multiset.map_map _ fun x => p.leadingCoeff • x]
-  rw [← aevalMultiset_sumPolynomial (σ := Fin (p.aroots A).card) (by simp)]
-  exact aevalMultiset_map_aroots_mem_range_algebraMap hsplit
+  rw [← R10 (σ := Fin (p.aroots A).card) (by simp)]
+  exact R13 hsplit
 
 /-- Given `k` a multiple of `p.leadingCoeff` and `e ≥ q.natDegree`,
 `k ^ e • ∑ i ∈ p.aroots A, q.aeval i` lies in the base ring. -/
-theorem pow_smul_sum_map_aroots_aeval_mem_range_algebraMap
+theorem R15
     (k : R) (e : ℕ) (hk : p.leadingCoeff ∣ k) (he : q.natDegree ≤ e)
     (hsplit : (p.map (algebraMap R A)).Splits) :
     k ^ e • ((p.aroots A).map (q.aeval ·)).sum ∈ Set.range (algebraMap R A) := by
@@ -209,7 +209,7 @@ theorem pow_smul_sum_map_aroots_aeval_mem_range_algebraMap
   rw [this, mul_smul, ← Algebra.mem_bot]
   apply SMulMemClass.smul_mem
   rw [Algebra.mem_bot]
-  exact leadingCoeff_pow_natDegree_smul_sum_map_aroots_aeval_mem_range_algebraMap _ _ hsplit
+  exact R14 _ _ hsplit
 
 end Polynomial
 /-
@@ -237,7 +237,7 @@ namespace Quot
 variable {α β : Type*} {r : α → α → Prop} [Zero β] (f : α →₀ β) (h : ∀ a b, r a b → f a = f b)
 
 /-- Lift a function `α →₀ β` to `Quot r →₀ β`. -/
-protected def liftFinsupp : Quot r →₀ β := by
+protected def R16 : Quot r →₀ β := by
   classical
   refine ⟨Finset.image (mk r) f.support, Quot.lift f h, fun a => ⟨?_, ?_⟩⟩
   · rw [Finset.mem_image]; rintro ⟨b, hb, rfl⟩; exact Finsupp.mem_support_iff.mp hb
@@ -246,7 +246,7 @@ protected def liftFinsupp : Quot r →₀ β := by
     exact fun hb => Finset.mem_image_of_mem _ (Finsupp.mem_support_iff.mpr hb)
 
 @[simp]
-theorem liftFinsupp_mk (a : α) : Quot.liftFinsupp f h (Quot.mk r a) = f a :=
+theorem R17 (a : α) : Quot.R16 f h (Quot.mk r a) = f a :=
   rfl
 
 end Quot
@@ -256,11 +256,11 @@ namespace Quotient
 variable {α β : Type*} {s : Setoid α} [Zero β] (f : α →₀ β) (h : ∀ a b, s a b → f a = f b)
 
 /-- Lift a function `α →₀ β` to `Quotient s →₀ β`. -/
-protected def liftFinsupp : Quotient s →₀ β :=
-  Quot.liftFinsupp f h
+protected def R16 : Quotient s →₀ β :=
+  Quot.R16 f h
 
 @[simp]
-theorem liftFinsupp_mk (a : α) : Quotient.liftFinsupp f h ⟦a⟧ = f a :=
+theorem R17 (a : α) : Quotient.R16 f h ⟦a⟧ = f a :=
   rfl
 
 end Quotient
@@ -271,23 +271,23 @@ open scoped AddMonoidAlgebra
 
 open Finset
 
-section mapDomainFixed
+section R18
 
 variable {F R K : Type*} [Field F] [CommSemiring R] [Algebra F R] [Field K] [Algebra F K]
 
 variable (F R K) in
 /-- The subalgebra of the `x : R[X]` fixed by `AddMonoidAlgebra.domCongrAut f` for all `f`. -/
-def mapDomainFixed : Subalgebra R R[K] where
+def R18 : Subalgebra R R[K] where
   carrier := {x | ∀ f : Gal(K/F), x.domCongr F R f = x}
   mul_mem' {a b} ha hb f := by rw [map_mul, ha, hb]
   add_mem' {a b} ha hb f := by rw [map_add, ha, hb]
   algebraMap_mem' r f := by simp
 
-theorem mem_mapDomainFixed_iff {x : R[K]} :
-    x ∈ mapDomainFixed F R K ↔ ∀ i j, i ∈ MulAction.orbit Gal(K/F) j → x.coeff i = x.coeff j := by
+theorem R19 {x : R[K]} :
+    x ∈ R18 F R K ↔ ∀ i j, i ∈ MulAction.orbit Gal(K/F) j → x.coeff i = x.coeff j := by
   -- `simp?`/`says` is not used here: CI verifies the recorded `simp only` list, and this
   -- Mathlib revision unfolds the structure differently from the one the list was recorded on.
-  simp [MulAction.mem_orbit_iff, mapDomainFixed]
+  simp [MulAction.mem_orbit_iff, R18]
   refine ⟨fun h i j f hi => ?_, fun h f => ?_⟩
   · simp [← hi, ← congr($(h f).coeff (f j))]
   · ext i
@@ -295,21 +295,21 @@ theorem mem_mapDomainFixed_iff {x : R[K]} :
     exact (h i (f.symm i) f (by simp)).symm
 
 variable (F R K) in
-/-- The equivalence between `mapDomainFixed F R K` and the `f : R[X]` with
+/-- The equivalence between `R18 F R K` and the `f : R[X]` with
 `Setoid.ker f ≥ MulAction.orbitRel Gal(K/F) K`. -/
-def mapDomainFixedEquivSubtype :
-    mapDomainFixed F R K ≃ { f : R[K] // MulAction.orbitRel Gal(K/F) K ≤ Setoid.ker f.coeff } :=
-  Equiv.subtypeEquivProp <| funext fun _ ↦ propext mem_mapDomainFixed_iff
+def R20 :
+    R18 F R K ≃ { f : R[K] // MulAction.orbitRel Gal(K/F) K ≤ Setoid.ker f.coeff } :=
+  Equiv.subtypeEquivProp <| funext fun _ ↦ propext R19
 
-namespace mapDomainFixed
+namespace R18
 variable [FiniteDimensional F K] [Normal F K]
 
 open Classical in
-/-- The element of `mapDomainFixed F R K` given by `a` on `x` and `0` elsewhere. -/
+/-- The element of `R18 F R K` given by `a` on `x` and `0` elsewhere. -/
 def single (x : ConjRootClass F K) (a : R) :
-    mapDomainFixed F R K :=
+    R18 F R K :=
   ⟨.ofCoeff <| Finsupp.indicator x.carrier.toFinset fun _ _ => a, by
-    rw [mem_mapDomainFixed_iff]
+    rw [R19]
     rintro i j h
     simp_rw [Finsupp.indicator_apply, Set.mem_toFinset, dite_eq_ite]
     congr 1
@@ -317,11 +317,11 @@ def single (x : ConjRootClass F K) (a : R) :
     apply Eq.congr_left
     rwa [ConjRootClass.mk_eq_mk, isConjRoot_iff_exists_algEquiv]⟩
 
-theorem coeff_single_mul_single_zero_ne_zero_iff [CharZero F] [NoZeroDivisors R]
+theorem R21 [CharZero F] [NoZeroDivisors R]
     (x : ConjRootClass F K) {a : R} (ha : a ≠ 0) (y : ConjRootClass F K) {b : R} (hb : b ≠ 0) :
-    (mapDomainFixed.single x a * mapDomainFixed.single y b).val.coeff 0 ≠ 0 ↔ x = -y := by
+    (R18.single x a * R18.single y b).val.coeff 0 ≠ 0 ↔ x = -y := by
   classical
-  simp_rw [mapDomainFixed.single, MulMemClass.mk_mul_mk]
+  simp_rw [R18.single, MulMemClass.mk_mul_mk]
   have : IsAddTorsionFree R := .of_isTorsionFree F R
   simp_rw [Finsupp.indicator_eq_sum_single, AddMonoidAlgebra.ofCoeff_sum,
     sum_mul, mul_sum, AddMonoidAlgebra.ofCoeff_single, AddMonoidAlgebra.single_mul_single,
@@ -333,17 +333,17 @@ theorem coeff_single_mul_single_zero_ne_zero_iff [CharZero F] [NoZeroDivisors R]
   convert ConjRootClass.exists_mem_carrier_add_eq_zero x y
   tauto
 
-theorem coeff_single_mul_single_zero_eq_zero_iff [CharZero F] [NoZeroDivisors R]
+theorem R22 [CharZero F] [NoZeroDivisors R]
     (x : ConjRootClass F K) {a : R} (ha : a ≠ 0) (y : ConjRootClass F K) {b : R} (hb : b ≠ 0) :
-    (mapDomainFixed.single x a * mapDomainFixed.single y b).val.coeff 0 = 0 ↔ x ≠ -y :=
-  (coeff_single_mul_single_zero_ne_zero_iff x ha y hb).not_right
+    (R18.single x a * R18.single y b).val.coeff 0 = 0 ↔ x ≠ -y :=
+  (R21 x ha y hb).not_right
 
-/-- Auxiliary definition for `mapDomainFixed.toFinsupp`. -/
-def toFinsuppAux : mapDomainFixed F R K ≃ (ConjRootClass F K →₀ R) := by
+/-- Auxiliary definition for `R18.R25`. -/
+def R23 : R18 F R K ≃ (ConjRootClass F K →₀ R) := by
   classical
-  refine (mapDomainFixedEquivSubtype F R K).trans
+  refine (R20 F R K).trans
     { toFun f :=
-        Quot.liftFinsupp (r := IsConjRoot _) f.val.coeff (by
+        Quot.R16 (r := IsConjRoot _) f.val.coeff (by
           simp_rw [isConjRoot_iff_exists_algEquiv]
           exact f.2)
       invFun f := ⟨.ofCoeff ⟨f.support.biUnion fun i => i.carrier.toFinset,
@@ -356,71 +356,71 @@ def toFinsuppAux : mapDomainFixed F R K ≃ (ConjRootClass F K →₀ R) := by
     exact congr_arg f (Quotient.sound (isConjRoot_iff_exists_algEquiv.mpr h))
 
 @[simp]
-private theorem toFinsuppAux_apply_apply_mk (f : mapDomainFixed F R K) (i : K) :
-    toFinsuppAux f (ConjRootClass.mk F i) = f.val.coeff i :=
+private theorem R24 (f : R18 F R K) (i : K) :
+    R23 f (ConjRootClass.mk F i) = f.val.coeff i :=
   rfl
 
-/-- `mapDomainFixed F R K` is isomorphic to the finitely supported functions from
+/-- `R18 F R K` is isomorphic to the finitely supported functions from
 `ConjRootClass F K` into `R`. -/
-def toFinsupp : mapDomainFixed F R K ≃ₗ[R] ConjRootClass F K →₀ R where
-  toEquiv := toFinsuppAux
+def R25 : R18 F R K ≃ₗ[R] ConjRootClass F K →₀ R where
+  toEquiv := R23
   map_add' x y := by
     ext i
     induction i
-    simp_rw [Finsupp.coe_add, Pi.add_apply, Equiv.toFun_as_coe, toFinsuppAux_apply_apply_mk,
+    simp_rw [Finsupp.coe_add, Pi.add_apply, Equiv.toFun_as_coe, R24,
       AddMemClass.coe_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply]
   map_smul' r x := by
     ext i
     induction i
-    simp_rw [Finsupp.coe_smul, Equiv.toFun_as_coe, toFinsuppAux_apply_apply_mk, SetLike.val_smul,
-      RingHom.id_apply, AddMonoidAlgebra.coeff_smul, Pi.smul_apply, toFinsuppAux_apply_apply_mk,
+    simp_rw [Finsupp.coe_smul, Equiv.toFun_as_coe, R24, SetLike.val_smul,
+      RingHom.id_apply, AddMonoidAlgebra.coeff_smul, Pi.smul_apply, R24,
       Finsupp.smul_apply]
 
 @[simp]
-theorem toFinsupp_apply_zero (f : mapDomainFixed F R K) :
-    toFinsupp f 0 = f.val.coeff 0 :=
+theorem R26 (f : R18 F R K) :
+    R25 f 0 = f.val.coeff 0 :=
   rfl
 
-theorem toFinsupp_apply_mk (f : mapDomainFixed F R K) (i : K) :
-    toFinsupp f (ConjRootClass.mk F i) = f.val.coeff i :=
+theorem R27 (f : R18 F R K) (i : K) :
+    R25 f (ConjRootClass.mk F i) = f.val.coeff i :=
   rfl
 
-theorem toFinsupp_single (x : ConjRootClass F K) (a : R) :
-    toFinsupp (mapDomainFixed.single x a) = Finsupp.single x a := by
+theorem R28 (x : ConjRootClass F K) (a : R) :
+    R25 (R18.single x a) = Finsupp.single x a := by
   classical
   ext i; induction i with | h i => ?_
-  rw [toFinsupp_apply_mk]
+  rw [R27]
   simp only [single]
   rw [Finsupp.single_apply, Finsupp.indicator_apply, dite_eq_ite]
   congr 1
   rw [Set.mem_toFinset, ConjRootClass.mem_carrier, eq_comm (a := x)]
 
-theorem toFinsupp_sum_single (x : mapDomainFixed F R K) :
-    (toFinsupp x).sum (mapDomainFixed.single (F := F) (K := K)) = x := by
-  simp_rw [← toFinsupp.injective.eq_iff, map_finsuppSum, toFinsupp_single, Finsupp.sum_single]
+theorem R29 (x : R18 F R K) :
+    (R25 x).sum (R18.single (F := F) (K := K)) = x := by
+  simp_rw [← R25.injective.eq_iff, map_finsuppSum, R28, Finsupp.sum_single]
 
 open Classical in
-theorem lift_eq_sum_toFinsupp (A : Type*) [Semiring A] [Algebra R A]
-    (φ : Multiplicative K →* A) (x : mapDomainFixed F R K) :
+theorem R30 (A : Type*) [Semiring A] [Algebra R A]
+    (φ : Multiplicative K →* A) (x : R18 F R K) :
     AddMonoidAlgebra.lift R A K φ x =
-      (toFinsupp x).sum fun c xc ↦ xc • ∑ a ∈ c.carrier, φ (.ofAdd a) := by
-  conv_lhs => rw [← mapDomainFixed.toFinsupp_sum_single x]
+      (R25 x).sum fun c xc ↦ xc • ∑ a ∈ c.carrier, φ (.ofAdd a) := by
+  conv_lhs => rw [← R18.R29 x]
   have (s' : Finset K) (b : R) :
       ((Finsupp.indicator s' fun _ _ => b).sum fun a c => c • φ (.ofAdd a)) =
         ∑ a ∈ s', b • φ (.ofAdd a) :=
     Finsupp.sum_indicator_index _ fun i _ => by rw [zero_smul]
   conv_lhs => rw [Finsupp.sum, AddSubmonoidClass.coe_finsetSum]
   simp_rw [map_sum, AddMonoidAlgebra.lift_apply]
-  change (∑ i ∈ (toFinsupp x).support, Finsupp.sum (AddMonoidAlgebra.coeff _) _) = _
-  simp_rw [mapDomainFixed.single, this, smul_sum, Finsupp.sum]
+  change (∑ i ∈ (R25 x).support, Finsupp.sum (AddMonoidAlgebra.coeff _) _) = _
+  simp_rw [R18.single, this, smul_sum, Finsupp.sum]
 
-end mapDomainFixed
+end R18
 
-end mapDomainFixed
+end R18
 
 open Complex
 
-theorem descend_coeff (F : Type*) {K G S : Type*}
+theorem R31 (F : Type*) {K G S : Type*}
     [Field F] [Field K] [Algebra F K] [FiniteDimensional F K] [IsGalois F K]
     [AddCommMonoid G] [Semiring S] [NoZeroDivisors K[G]]
     (f : K[G] →+* S)
@@ -454,12 +454,12 @@ theorem descend_coeff (F : Type*) {K G S : Type*}
   simpa [AddMonoidAlgebra.coe_mapRingHom] using
     AddMonoidAlgebra.map_injective _ (algebraMap F K).injective
 
-theorem exists_mapDomainFixed {F K S : Type*}
+theorem R32 {F K S : Type*}
     [Field F] [Field K] [Algebra F K] [FiniteDimensional F K]
     [NoZeroDivisors F[K]] [Semiring S] [Algebra F S]
     (f : F[K] →ₐ[F] S)
     (x : F[K]) (x0 : x ≠ 0) (hfx : f x = 0) :
-    ∃ (y : mapDomainFixed F F K), y ≠ 0 ∧ f y = 0 := by
+    ∃ (y : R18 F F K), y ≠ 0 ∧ f y = 0 := by
   classical
   refine ⟨⟨∏ f : Gal(K/F), x.domCongr F _ (f : K ≃+ K), ?_⟩,
     fun h => absurd (Subtype.mk.inj h) ?_, ?_⟩
@@ -474,47 +474,47 @@ theorem exists_mapDomainFixed {F K S : Type*}
       AlgEquiv.coe_refl, id_def, map_mul, hfx, zero_mul]
 
 open Classical in
-theorem exists_conjRootClass_sum {F K S : Type*}
+theorem R33 {F K S : Type*}
     [Field F] [Field K] [Algebra F K] [FiniteDimensional F K] [Normal F K] [CharZero F]
     [Semiring S] [Algebra F S]
     (φ : Multiplicative K →* S)
-    (x : mapDomainFixed F F K) (x0 : x ≠ 0) (hx : AddMonoidAlgebra.lift F _ _ φ x = 0) :
+    (x : R18 F F K) (x0 : x ≠ 0) (hx : AddMonoidAlgebra.lift F _ _ φ x = 0) :
     ∃ (w : F) (_w0 : w ≠ 0) (w' : ConjRootClass F K →₀ F) (_hw' : w' 0 = 0),
       (algebraMap F S w + w'.sum fun c wc ↦ wc • ∑ x ∈ c.carrier, φ (.ofAdd x)) = 0 := by
-  rw [← (mapDomainFixed.toFinsupp.injective).ne_iff, map_zero] at x0
+  rw [← (R18.R25.injective).ne_iff, map_zero] at x0
   obtain ⟨i, hi⟩ := Finsupp.support_nonempty_iff.mpr x0
-  set x' := x * mapDomainFixed.single (-i) (1 : F) with x'_def
-  have hx' : mapDomainFixed.toFinsupp x' 0 ≠ 0 := by
-    rw [x'_def, ← mapDomainFixed.toFinsupp_sum_single x,
+  set x' := x * R18.single (-i) (1 : F) with x'_def
+  have hx' : R18.R25 x' 0 ≠ 0 := by
+    rw [x'_def, ← R18.R29 x,
       Finsupp.sum, ← add_sum_erase _ _ hi, add_mul, sum_mul, map_add,
-      Finsupp.add_apply, mapDomainFixed.toFinsupp_apply_zero, mapDomainFixed.toFinsupp_apply_zero]
-    convert_to ((mapDomainFixed.single i (mapDomainFixed.toFinsupp x i) *
-      mapDomainFixed.single (-i) 1).val.coeff 0 + 0 : F) ≠ 0
+      Finsupp.add_apply, R18.R26, R18.R26]
+    convert_to ((R18.single i (R18.R25 x i) *
+      R18.single (-i) 1).val.coeff 0 + 0 : F) ≠ 0
     · congr 1
       rw [AddSubmonoidClass.coe_finsetSum, AddMonoidAlgebra.coeff_sum,
         Finsupp.coe_finsetSum, Finset.sum_apply]
       refine sum_eq_zero fun j hj => ?_
       rw [mem_erase, Finsupp.mem_support_iff] at hj
-      rw [mapDomainFixed.coeff_single_mul_single_zero_eq_zero_iff _ hj.2]
+      rw [R18.R22 _ hj.2]
       · rw [neg_neg]; exact hj.1
       · exact one_ne_zero
-    rw [add_zero, mapDomainFixed.coeff_single_mul_single_zero_ne_zero_iff]
+    rw [add_zero, R18.R21]
     · rw [neg_neg]
     · rwa [Finsupp.mem_support_iff] at hi
     · exact one_ne_zero
-  have zero_mem : (0 : ConjRootClass F K) ∈ (mapDomainFixed.toFinsupp x').support := by
+  have zero_mem : (0 : ConjRootClass F K) ∈ (R18.R25 x').support := by
     rwa [Finsupp.mem_support_iff]
   have lift_x' : AddMonoidAlgebra.lift F _ _ φ x' = 0 := by
     dsimp only [x']
     rw [Subalgebra.coe_mul, map_mul, hx, zero_mul]
-  use mapDomainFixed.toFinsupp x' 0, hx', (mapDomainFixed.toFinsupp x').erase 0, Finsupp.erase_same
-  rw [← lift_x', mapDomainFixed.lift_eq_sum_toFinsupp, ← Finsupp.add_sum_erase _ _ _ zero_mem]
+  use R18.R25 x' 0, hx', (R18.R25 x').erase 0, Finsupp.erase_same
+  rw [← lift_x', R18.R30, ← Finsupp.add_sum_erase _ _ _ zero_mem]
   simp_rw [ConjRootClass.carrier_zero, Set.toFinset_singleton, sum_singleton, ofAdd_zero, map_one,
     Algebra.algebraMap_eq_smul_one]
 
 variable {ι : Type*} [Fintype ι]
 
-theorem exists_addMonoidAlgebra {K S : Type*}
+theorem R34 {K S : Type*}
     [Field K] [Semiring S] [Algebra K S]
     (φ : Multiplicative K →* S)
     (u' : ι → K) (u'_inj : Function.Injective u')
@@ -538,7 +538,7 @@ theorem exists_addMonoidAlgebra {K S : Type*}
       Finsupp.sum_mapDomain_index_inj u'_inj]
     simp [Finsupp.sum_fintype, Algebra.smul_def]
 
-theorem clear_coefficient_denominator (R : Type*) {F S ι : Type*}
+theorem R35 (R : Type*) {F S ι : Type*}
     [CommRing R] [Nontrivial R] [Field F] [Algebra R F] [IsFractionRing R F]
     [Semiring S] [Algebra R S] [Algebra F S] [IsScalarTower R F S]
     (f : ι → S)
@@ -573,7 +573,7 @@ theorem clear_coefficient_denominator (R : Type*) {F S ι : Type*}
 open Polynomial
 
 open Classical in
-theorem sum_conjRootClass_eq_sum_map_aroots {R F K S : Type*}
+theorem R36 {R F K S : Type*}
     [Field F] [Field K] [Algebra F K] [FiniteDimensional F K] [Normal F K] [CharZero F]
     [Field S] [Algebra K S] [Algebra F S] [IsScalarTower F K S]
     [CommSemiring R] [Algebra R S]
@@ -601,7 +601,7 @@ theorem sum_conjRootClass_eq_sum_map_aroots {R F K S : Type*}
     rw [← c.splits_minpoly.map_aroots_algebraMap, c.aroots_minpoly_eq_carrier_val]
     simp
 
-theorem clear_polynomial_denominator (R : Type*) {F S : Type*}
+theorem R37 (R : Type*) {F S : Type*}
     [CommRing R] [Nontrivial R] [Field F] [Algebra R F] [IsFractionRing R F]
     [CommRing S] [IsDomain S] [Algebra R S] [Algebra F S] [IsScalarTower R F S]
     (f : S → S)
@@ -628,7 +628,7 @@ theorem clear_polynomial_denominator (R : Type*) {F S : Type*}
       map_ne_zero_iff _ (IsFractionRing.injective R F)]
     exact nonZeroDivisors.ne_zero (hb _)
 
-theorem exists_sum_map_aroots {S : Type*}
+theorem R38 {S : Type*}
     [Field S] [Algebra ℚ S] [IsAlgClosed S]
     (φ : Multiplicative S →* S)
     (u : ι → S) (hu : ∀ i, IsIntegral ℚ (u i))
@@ -660,18 +660,18 @@ theorem exists_sum_map_aroots {S : Type*}
   obtain ⟨f, f0, hf⟩ : ∃ (f : K[K]), f ≠ 0 ∧
     AddMonoidAlgebra.lift _ _ _
       (φ.comp (algebraMap K S).toAddMonoidHom.toMultiplicative) f = 0 := by
-    refine exists_addMonoidAlgebra _ u' ?_ v' ?_ ?_
+    refine R34 _ u' ?_ v' ?_ ?_
     · exact fun i j hij ↦ u_inj (Subtype.mk.inj hij)
     · simp_rw [Ne, funext_iff, Pi.zero_apply] at v0 ⊢; push Not at v0 ⊢
       exact v0.imp fun i hvi ↦ by rwa [Ne, ← ZeroMemClass.coe_eq_zero]
     · simpa [algebraMap_K_apply, u', v']
-  obtain ⟨f, f0, hf⟩ := descend_coeff ℚ _ f f0 hf
+  obtain ⟨f, f0, hf⟩ := R31 ℚ _ f f0 hf
   rw [AlgHom.toRingHom_eq_coe, RingHom.coe_coe, AddMonoidAlgebra.lift_mapRingHom_algebraMap] at hf
-  obtain ⟨f, f0, hf⟩ := exists_mapDomainFixed _ f f0 hf
-  obtain ⟨w, w0, w', hw', h⟩ := exists_conjRootClass_sum _ f f0 hf
-  obtain ⟨w', hw', h'⟩ := sum_conjRootClass_eq_sum_map_aroots φ w' hw'
-  obtain ⟨w, w0, w', hw'', h⟩ := clear_coefficient_denominator ℤ _ w w0 w' (h' ▸ h)
-  exact ⟨w, w0, clear_polynomial_denominator ℤ _ w w' (fun p hp ↦ hw' p (hw'' hp)) h⟩
+  obtain ⟨f, f0, hf⟩ := R32 _ f f0 hf
+  obtain ⟨w, w0, w', hw', h⟩ := R33 _ f f0 hf
+  obtain ⟨w', hw', h'⟩ := R36 φ w' hw'
+  obtain ⟨w, w0, w', hw'', h⟩ := R35 ℤ _ w w0 w' (h' ▸ h)
+  exact ⟨w, w0, R37 ℤ _ w w' (fun p hp ↦ hw' p (hw'' hp)) h⟩
 
 end LindemannWeierstrass
 /-
@@ -698,7 +698,7 @@ open Complex Finset Polynomial
 
 variable {ι : Type*}
 
-theorem linearIndependent_exp' [Fintype ι] (u : ι → ℂ) (hu : ∀ i, IsIntegral ℚ (u i))
+theorem R39 [Fintype ι] (u : ι → ℂ) (hu : ∀ i, IsIntegral ℚ (u i))
     (u_inj : Function.Injective u) (v : ι → ℂ) (hv : ∀ i, IsIntegral ℚ (v i))
     (h : ∑ i, v i * exp (u i) = 0) : v = 0 := by
   -- Start of proof of theorem 4.22 (Jacobson, p. 281).
@@ -708,7 +708,7 @@ theorem linearIndependent_exp' [Fintype ι] (u : ι → ℂ) (hu : ∀ i, IsInte
   -- `w` and `w' p` are integers, `w ≠ 0`, and the `p` in the support of `w'` are integral
   -- polynomials with nonzero constant coefficients.
   obtain ⟨w, w0, w'', p0, h⟩ :=
-    LindemannWeierstrass.exists_sum_map_aroots expMonoidHom u hu u_inj v hv v0 h
+    LindemannWeierstrass.R38 expMonoidHom u hu u_inj v hv v0 h
   simp_rw [expMonoidHom_apply, toAdd_ofAdd] at h
   let p : w''.support → ℤ[X] := Subtype.val
   let w' := w'' ∘ p
@@ -791,7 +791,7 @@ theorem linearIndependent_exp' [Fintype ι] (u : ι → ℂ) (hu : ∀ i, IsInte
   -- `k ^ t * ∑ u ∈ (p j).aroots K, gp u` is an integer.
   -- Let `sz` be the vector such that `sz j` is that corresponding integer.
   choose sz hsz using fun j ↦
-    pow_smul_sum_map_aroots_aeval_mem_range_algebraMap (p j) gp k t (sz_h j) hgp (splits_p j)
+    R15 (p j) gp k t (sz_h j) hgp (splits_p j)
   replace hsz : k ^ t • ∑ j, w' j • (((p j).aroots K).map fun x => gp.aeval x).sum =
       algebraMap ℤ K (∑ j, w' j • sz j) := by
     simp_rw [smul_sum, smul_comm (k ^ t), ← hsz, map_sum, map_zsmul]
@@ -894,7 +894,7 @@ theorem OMA.solution : OMA.R_Transcendental_transcendental_gamma_one_div_three_R
     fin_cases i <;> exact isIntegral_one
   have hsum : (∑ i : Fin 2, (![1, 1] : Fin 2 → ℂ) i * Complex.exp (![a, 0] i)) = 0 := by
     simp [Fin.sum_univ_two, a, Complex.exp_pi_mul_I]
-  have he := linearIndependent_exp' ![a, 0] hu hinj ![1, 1] hv hsum
+  have he := R39 ![a, 0] hu hinj ![1, 1] hv hsum
   have hzero := congrFun he 0
   simp at hzero
 
