@@ -193,24 +193,24 @@ lemma a_succ_eq (L : ℕ) : a (L + 1) =
   unfold a
   apply Finset.card_nbij' toMiss build
   · intro A hA
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hA ⊢
+    simp at hA ⊢
     obtain ⟨hR, hB, hH, hV⟩ := hA
     have hf := first_row A hR hH
     refine ⟨?_, (bal_iff A hH).1 hB⟩
     show miss (A 0 0) (A 0 1) = 2
     rw [hf.1, hf.2]; decide
   · intro m hm
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hm ⊢
+    simp at hm ⊢
     obtain ⟨hR, hH, hV⟩ := build_valid m
     refine ⟨hR, ?_, hH, hV⟩
     rw [bal_iff _ hH, toMiss_build m hm.1]
     exact hm.2
   · intro A hA
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hA
+    simp at hA
     obtain ⟨hR, hB, hH, hV⟩ := hA
     exact build_toMiss A (first_row A hR hH) hH hV
   · intro m hm
-    simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hm
+    simp at hm
     exact toMiss_build m hm.1
 
 /-! ## Words with given numbers of each letter -/
@@ -253,13 +253,7 @@ lemma W_succ (L p q r : ℕ) : W (L + 1) p q r =
       (if r = 0 then 0 else W L p q (r - 1)) := by
   unfold W
   rw [sum_cons, Fin.sum_univ_three]
-  have h01 : ((0 : Fin 3) = 1) = False := eq_false (by decide)
-  have h02 : ((0 : Fin 3) = 2) = False := eq_false (by decide)
-  have h10 : ((1 : Fin 3) = 0) = False := eq_false (by decide)
-  have h12 : ((1 : Fin 3) = 2) = False := eq_false (by decide)
-  have h20 : ((2 : Fin 3) = 0) = False := eq_false (by decide)
-  have h21 : ((2 : Fin 3) = 1) = False := eq_false (by decide)
-  simp only [wordOcc_cons, h01, h02, h10, h12, h20, h21, if_true, if_false, add_zero]
+  simp only [wordOcc_cons, (by decide : (0 : Fin 3) ≠ 1), (by decide : (0 : Fin 3) ≠ 2), (by decide : (1 : Fin 3) ≠ 0), (by decide : (1 : Fin 3) ≠ 2), (by decide : (2 : Fin 3) ≠ 0), (by decide : (2 : Fin 3) ≠ 1), if_true, if_false, add_zero]
   congr 1
   congr 1
   · split_ifs with hp
@@ -337,9 +331,7 @@ lemma a_succ_sum (L : ℕ) : a (L + 1) =
   refine Finset.sum_congr rfl (fun w _ => ite_iff ?_)
   rw [Fin.cons_zero, forall_fin3]
   simp only [wordOcc_cons]
-  have h20 : ((2 : Fin 3) = 0) = False := eq_false (by decide)
-  have h21 : ((2 : Fin 3) = 1) = False := eq_false (by decide)
-  simp only [h20, h21, if_true, if_false, add_zero, true_and, Bal2]
+  simp only [(by decide : (2 : Fin 3) ≠ 0), (by decide : (2 : Fin 3) ≠ 1), if_true, if_false, add_zero, true_and, Bal2]
 
 /-- Splitting the indicator of a set of three count vectors. -/
 lemma sum_split3 {L : ℕ} (P : ℕ → ℕ → ℕ → Prop) [∀ p q r, Decidable (P p q r)]
@@ -511,12 +503,10 @@ lemma A208881_filter (N L s : ℕ) (hN : N = L + 1) :
   rw [Finset.card_filter, sum_cons, Fin.sum_univ_three]
   have h01 : ((0 : Fin 3) = 1) = False := eq_false (by decide)
   have h02 : ((0 : Fin 3) = 2) = False := eq_false (by decide)
-  have h10 : ((1 : Fin 3) = 0) = False := eq_false (by decide)
-  have h20 : ((2 : Fin 3) = 0) = False := eq_false (by decide)
   have hc : ∀ (x : Fin 3) (w : Fin L → Fin 3),
       ((∀ h : 0 < L + 1, (Fin.cons x w : Fin (L + 1) → Fin 3) ⟨0, h⟩ = 0) ↔ x = 0) :=
     fun x w => ⟨fun h => h (Nat.succ_pos L), fun h _ => h⟩
-  simp only [hc, h10, h20, and_false, if_false, Finset.sum_const_zero, add_zero, and_true]
+  simp only [hc, (by decide : (1 : Fin 3) ≠ 0), (by decide : (2 : Fin 3) ≠ 0), and_false, if_false, Finset.sum_const_zero, add_zero, and_true]
   unfold W
   refine Finset.sum_congr rfl (fun w _ => ite_iff ?_)
   constructor
@@ -562,8 +552,6 @@ lemma rec1_q (n : ℕ) (hn : 5 ≤ n) :
     simp only [show 3 * t + 5 - 1 = 3 * t + 4 by omega, show 3 * t + 5 - 2 = 3 * t + 3 by omega,
       show 3 * t + 5 - 3 = 3 * t + 2 by omega, show 3 * t + 5 - 4 = 3 * t + 1 by omega]
     rw [e5, e4, e3, e2]
-    have h1 : (t : ℚ) + 1 ≠ 0 := by positivity
-    have h2 : (t : ℚ) + 2 ≠ 0 := by positivity
     push_cast
     field_simp
     ring
@@ -574,8 +562,6 @@ lemma rec1_q (n : ℕ) (hn : 5 ≤ n) :
     simp only [show 3 * t + 6 - 1 = 3 * t + 5 by omega, show 3 * t + 6 - 2 = 3 * t + 4 by omega,
       show 3 * t + 6 - 3 = 3 * t + 3 by omega, show 3 * t + 6 - 4 = 3 * t + 2 by omega]
     rw [e6, e5, e4, e3]
-    have h1 : (t : ℚ) + 1 ≠ 0 := by positivity
-    have h2 : (t : ℚ) + 2 ≠ 0 := by positivity
     push_cast
     field_simp
     ring
@@ -586,9 +572,6 @@ lemma rec1_q (n : ℕ) (hn : 5 ≤ n) :
     simp only [show 3 * t + 7 - 1 = 3 * t + 6 by omega, show 3 * t + 7 - 2 = 3 * t + 5 by omega,
       show 3 * t + 7 - 3 = 3 * t + 4 by omega, show 3 * t + 7 - 4 = 3 * t + 3 by omega]
     rw [e7, e6, e5, e4]
-    have h1 : (t : ℚ) + 1 ≠ 0 := by positivity
-    have h2 : (t : ℚ) + 2 ≠ 0 := by positivity
-    have h3 : (t : ℚ) + 3 ≠ 0 := by positivity
     push_cast
     field_simp
     ring
@@ -613,9 +596,6 @@ lemma rec2_q (n : ℕ) (hn : 7 ≤ n) :
       show 3 * t + 7 - 3 = 3 * t + 4 by omega, show 3 * t + 7 - 4 = 3 * t + 3 by omega,
       show 3 * t + 7 - 5 = 3 * t + 2 by omega, show 3 * t + 7 - 6 = 3 * t + 1 by omega]
     rw [e7, e6, e5, e4, e3, e2]
-    have h1 : (t : ℚ) + 1 ≠ 0 := by positivity
-    have h2 : (t : ℚ) + 2 ≠ 0 := by positivity
-    have h3 : (t : ℚ) + 3 ≠ 0 := by positivity
     push_cast
     field_simp
     ring
@@ -629,9 +609,6 @@ lemma rec2_q (n : ℕ) (hn : 7 ≤ n) :
       show 3 * t + 8 - 3 = 3 * t + 5 by omega, show 3 * t + 8 - 4 = 3 * t + 4 by omega,
       show 3 * t + 8 - 5 = 3 * t + 3 by omega, show 3 * t + 8 - 6 = 3 * t + 2 by omega]
     rw [e8, e7, e6, e5, e4, e3]
-    have h1 : (t : ℚ) + 1 ≠ 0 := by positivity
-    have h2 : (t : ℚ) + 2 ≠ 0 := by positivity
-    have h3 : (t : ℚ) + 3 ≠ 0 := by positivity
     push_cast
     field_simp
     ring
@@ -645,9 +622,6 @@ lemma rec2_q (n : ℕ) (hn : 7 ≤ n) :
       show 3 * t + 9 - 3 = 3 * t + 6 by omega, show 3 * t + 9 - 4 = 3 * t + 5 by omega,
       show 3 * t + 9 - 5 = 3 * t + 4 by omega, show 3 * t + 9 - 6 = 3 * t + 3 by omega]
     rw [e9, e8, e7, e6, e5, e4]
-    have h1 : (t : ℚ) + 1 ≠ 0 := by positivity
-    have h2 : (t : ℚ) + 2 ≠ 0 := by positivity
-    have h3 : (t : ℚ) + 3 ≠ 0 := by positivity
     push_cast
     field_simp
     ring
