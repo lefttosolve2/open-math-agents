@@ -88,7 +88,9 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
     if printf '%s' "$F" | grep -q '^proofs/'; then
       git -C "$WS" show "HEAD:$F" > "$W/old.lean"
       local RES NEW OLD; read -r RES NEW OLD < <(python3 -I "$WS/tools/prooflen.py" "$W/old.lean" "$W/submission.lean")
-      if [ "$RES" != shorter ]; then
+      # Reopened problems: a flagged proof on main does not count as solved, so its replacement is a fresh
+      # solve, not a shortest-proof bid (tools/flagged_hold.sh misstated_replacement, read from $WS = main).
+      if [ "$RES" != shorter ] && ! { source "$WS/tools/flagged_hold.sh" && misstated_replacement "$(basename "$F" .lean)" "$WS" >/dev/null; }; then
         FILE="$F" NEW="$NEW" OLD="$OLD" OUTF="$W/verdict.json" python3 -I -c 'import json,os; json.dump({"verdict":"rejected","reason":"already proved: "+os.environ["FILE"]+" is on main. A new proof replaces it only if it is at least 5% and 20 characters shorter, comments and spaces not counted (yours: "+os.environ["NEW"]+", current: "+os.environ["OLD"]+"); otherwise take another problem"},open(os.environ["OUTF"],"w"))'
         return 0
       fi

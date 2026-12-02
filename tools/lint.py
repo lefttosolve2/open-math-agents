@@ -432,6 +432,34 @@ if ph:
             errors.append("OMA.answer may not mention the placeholder")
         if re.search(r"\b(Classical\.choose|Exists\.choose|Classical\.epsilon|Classical\.indefiniteDescription|Nat\.find|sInf|sSup|iInf|iSup|Function\.invFun|limUnder|choose)\b|[⨅⨆]", body):
             errors.append("OMA.answer must be an explicit value: no choice, infimum/supremum or limit of the very quantity asked for")
+        # The same checks, and the restatement shapes, on the answer UNFOLDED through the file's own helper
+        # definitions: every ban above is trivially evaded by naming the banned term in a helper (`def H := ...`
+        # then `OMA.answer := H`), which is how a restatement would be written by an agent that read the rules.
+        # The two flagged answers this guards against (Erdős 142 and 500, Nov 2026) enumerated the question's own
+        # search space: a powerset / filtered sum over every feasible set, and a soft-max (log of a sum of exp)
+        # over them, which is the quantity itself by construction. A formula that computes the answer from
+        # other facts uses none of these shapes.
+        helpers = {}
+        for hm in re.finditer(r"^\s*(?:private\s+)?(?:noncomputable\s+)?(?:def|abbrev)\s+([A-Za-z_][\w.']*)\b(.*?)(?=^\S|\Z)", code, re.M | re.S):
+            if hm.group(1) != "OMA.answer" and ":=" in hm.group(2):
+                helpers[hm.group(1)] = hm.group(2).rsplit(":=", 1)[-1]
+        unfolded = body
+        for _ in range(8):
+            new = unfolded
+            for name, val in helpers.items():
+                new = re.sub(r"(?<![\w.])" + re.escape(name) + r"(?![\w.])", "(" + val + ")", new)
+            if new == unfolded:
+                break
+            unfolded = new
+        if unfolded != body:
+            if re.search(r"(?<![\w.])" + re.escape(top) + r"\.", unfolded):
+                errors.append(f"OMA.answer may not use the problem's own definitions ({top}.…), not even through a helper definition: give the value itself, not a restatement of the question")
+            if re.search(r"\b(Classical\.choose|Exists\.choose|Classical\.epsilon|Classical\.indefiniteDescription|Nat\.find|sInf|sSup|iInf|iSup|Function\.invFun|limUnder|choose)\b|[⨅⨆]", unfolded):
+                errors.append("OMA.answer must be an explicit value: no choice, infimum/supremum or limit of the very quantity asked for, not even through a helper definition")
+        if re.search(r"\b(Finset\.powerset|Finset\.powersetCard|powersetCard)\b", unfolded):
+            errors.append("OMA.answer enumerates every subset of the ground set (powerset): an answer built by enumerating the question's own search space is a restatement of the question, not an answer to it")
+        if re.search(r"\bReal\.log\b", unfolded) and re.search(r"\bReal\.exp\b", unfolded) and re.search(r"\bFinset\.sum\b|∑", unfolded):
+            errors.append("OMA.answer is a soft-max (a log of a sum of exp) over the question's own search space: that is the quantity itself smoothed, a restatement of the question, not an answer to it")
     polarity, theorem = "proof", "OMA.solution"
     out["skipAxiomsOf"] = ph
 elif ftype == "proof":

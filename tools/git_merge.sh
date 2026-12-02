@@ -23,6 +23,16 @@ set -uo pipefail
 GM_T0NS=$(date +%s%N)
 G="git -C base"
 fail() { echo "$1" >&2; exit "${2:-1}"; }
+# Reopened problems (lib/outcome.ts): the proof on main at $1 was flagged as a mis-stated version, so it does not
+# count as solved and a replacement is a fresh solve, not a shortest-proof bid: the not-shorter rule below is
+# skipped for it. The review files are read from the commit being merged onto, never from the pull request.
+gm_misstated() {  # $1 commit, $2 problem id (the file proofs/<id>.lean is known to exist at $1: the caller checked)
+  local src
+  for src in content/open_review.json content/community_review.json; do
+    $G show "$1:$src" 2>/dev/null | python3 -I -c 'import json, sys; d = json.load(sys.stdin); sys.exit(0 if sys.argv[1] in (d.get("flagged") or {}) else 1)' "$2" && return 0
+  done
+  return 1
+}
 if [[ -r base/tools/merger_spacing.sh ]]; then
   source base/tools/merger_spacing.sh
 elif [[ ${OMA_WRITER_SPACING:-} == 1 ]]; then
@@ -100,7 +110,7 @@ merge_alone() {
       [ "$MODE" = replace ] || fail "already on main" 2
       $G show "$MAIN:$FPATH" > gm_old.lean; $G show "$BLOB" > gm_new.lean
       read -r RES _ _ < <(python3 -I base/tools/prooflen.py gm_old.lean gm_new.lean)
-      [ "$RES" = shorter ] || fail "not shorter than the proof on main" 2
+      [ "$RES" = shorter ] || gm_misstated "$MAIN" "$(basename "$FPATH" .lean)" || fail "not shorter than the proof on main" 2
     fi
     export GIT_INDEX_FILE="$PWD/gm_index"; rm -f "$GIT_INDEX_FILE"
     $G read-tree "$MAIN" && $G update-index --add --cacheinfo "100644,$BLOB,$FPATH" && TREE=$($G write-tree) || fail "cannot build the tree"
@@ -194,7 +204,7 @@ build_group() {
       [ "$M" = replace ] || { printf '%s\tRULE\talready on main\n' "$R" >> gm_results; continue; }
       $G show "$TIP:$F" > gm_old.lean; $G show "$B" > gm_new.lean
       read -r RES _ _ < <(python3 -I base/tools/prooflen.py gm_old.lean gm_new.lean)
-      [ "$RES" = shorter ] || { printf '%s\tRULE\tnot shorter than the proof on main\n' "$R" >> gm_results; continue; }
+      [ "$RES" = shorter ] || gm_misstated "$TIP" "$(basename "$F" .lean)" || { printf '%s\tRULE\tnot shorter than the proof on main\n' "$R" >> gm_results; continue; }
     fi
     if [ "$INDEX_TIP" != "$TIP" ]; then
       rm -f "$IDX"

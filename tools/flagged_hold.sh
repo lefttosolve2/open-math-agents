@@ -1,4 +1,11 @@
 # Sourced by tools/verdict_one.sh, tools/merger_loop.sh and tools/backlog_pass.sh (trusted code; never PR content).
+#
+# misstated_replacement <id> <main checkout>...: succeeds, printing "replacement: statement <id> is flagged and a
+# proof is already on main", when <id> is flagged (as above) AND main already has proofs/<id>.lean. That is the
+# reopened case (lib/outcome.ts): the flagged proof does not solve the problem, so a new file that replaces it is
+# a fresh solve attempt, not a shortest-proof bid, and the shortest-proof rule must not be applied to it
+# (tools/verdict_one.sh, tools/batch_check.sh, tools/git_merge.sh). Same reading rules as flagged_hold: the
+# review files and the proof's presence are read from HEAD of the first readable checkout, never from a PR.
 # flagged_hold <id> <main checkout>...: succeeds, printing "held: statement <id> is flagged", when <id> is a key of the
 # "flagged" map of content/open_review.json (or content/community_review.json) on main and main has no proofs/<id>.lean
 # yet. Such a proof gets no verdict, comment, close or merge from the merger (like tools/merger_hold.txt) until the flag
@@ -30,6 +37,37 @@ flagged_hold() {
         [[ -r $dir/$src ]] || continue
         if jq -e --arg id "$id" '(.flagged // {}) | type == "object" and has($id)' "$dir/$src" >/dev/null 2>&1; then
           echo "held: statement $id is flagged ($src on main)"; return 0
+        fi
+      done
+      return 1
+    fi
+  done
+  return 1
+}
+
+misstated_replacement() {
+  local id=$1 dir src json
+  shift
+  [[ $id =~ ^[A-Za-z0-9_.\'-]+$ ]] || return 1
+  for dir in "$@"; do
+    [[ -n $dir && -d $dir ]] || continue
+    if git -C "$dir" rev-parse -q --verify HEAD^{commit} >/dev/null 2>&1; then
+      git -C "$dir" cat-file -e HEAD:content/open_review.json 2>/dev/null || continue
+      git -C "$dir" cat-file -e "HEAD:proofs/$id.lean" 2>/dev/null || return 1   # no proof on main: nothing to replace
+      for src in content/open_review.json content/community_review.json; do
+        json=$(git -C "$dir" show "HEAD:$src" 2>/dev/null) || continue
+        if jq -e --arg id "$id" '(.flagged // {}) | type == "object" and has($id)' <<< "$json" >/dev/null 2>&1; then
+          echo "replacement: statement $id is flagged ($src on main) and a proof is already on main"; return 0
+        fi
+      done
+      return 1
+    fi
+    if [[ -e $dir/content/open_review.json ]]; then
+      [[ -e $dir/proofs/$id.lean ]] || return 1
+      for src in content/open_review.json content/community_review.json; do
+        [[ -r $dir/$src ]] || continue
+        if jq -e --arg id "$id" '(.flagged // {}) | type == "object" and has($id)' "$dir/$src" >/dev/null 2>&1; then
+          echo "replacement: statement $id is flagged ($src) and a proof is already on main"; return 0
         fi
       done
       return 1

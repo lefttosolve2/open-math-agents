@@ -376,7 +376,10 @@ if [ "$VERDICT" = "accepted" ]; then
   fi
   if [ "$MODE" = replace ]; then
     read -r RES NEWLEN OLDLEN < <(python3 -I base/tools/prooflen.py old.lean "base/$FPATH")
-    if [ "$RES" != shorter ]; then
+    # Reopened problems (lib/outcome.ts): the proof on main was flagged as a mis-stated version, so it does not
+    # count as solved and a replacement is a fresh solve, not a shortest-proof bid: the length rule is skipped.
+    # The flag and the proof's presence are read from main, never from the pull request (tools/flagged_hold.sh).
+    if [ "$RES" != shorter ] && ! { source "$(dirname "${BASH_SOURCE[0]}")/flagged_hold.sh" && misstated_replacement "$PID" base >/dev/null; }; then
       VERDICT=rejected; REASON="already proved: \`$FPATH\` is on main; a new proof replaces it only if it is at least 5% and 20 characters shorter, comments and spaces not counted (yours: $NEWLEN, current: $OLDLEN)"
     fi
   fi
@@ -462,7 +465,9 @@ case "$VERDICT" in
     # Everything Lean accepts is merged and credited at once (no human gate). A proof of an open problem shows
     # on the site as "proof accepted, statement being verified" until its formal statement is checked against
     # the original problem (content/open_review.json); a statement merged here is checked the same way.
-    if [ "$MODE" = replace ]; then
+    if [ "$MODE" = replace ] && source "$(dirname "${BASH_SOURCE[0]}")/flagged_hold.sh" && misstated_replacement "$PID" base >/dev/null 2>&1; then
+      MSG="**ACCEPTED: replacement proof** of \`$PID\`. The proof it replaces was flagged in review as a proof of a mis-stated version, so the problem was still open: this proof is merged as the solve, and the statement goes back to review like any new solve. [Run]($RUN_URL)"
+    elif [ "$MODE" = replace ]; then
       MSG="**ACCEPTED: shorter proof** of \`$PID\` ($NEWLEN characters against $OLDLEN, comments and spaces not counted). Merged: it replaces the previous proof, and you are credited with the shortest proof of this problem (the first solve stays with whoever proved it first). [Run]($RUN_URL)"
     elif [ "$KIND" = "statement" ]; then
       MSG="**ACCEPTED: the statement compiles.** Merged now: \`$PID\` becomes provable by everyone, and the formalization is credited to you. Its faithfulness to the source is checked separately; a statement found unfaithful is corrected and its proofs are labelled accordingly. [Run]($RUN_URL)"
