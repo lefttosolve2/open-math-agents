@@ -1,0 +1,5 @@
+import OMAStatements.S_mo_201374
+
+theorem OMA.solution : type_of% @OMA.S_mo_201374.main := by
+  intro s a b c h
+  exact EuclideanGeometry.Sphere.angle_eq_pi_div_two_iff_mem_sphere_of_isDiameter h
