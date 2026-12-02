@@ -56,10 +56,6 @@ def WMN : Nat := 4482558809911421042688
 def WMD : Nat := 2250502776992565297274
 
 /-- subset products of `os` bounded by `B`, with their prime lists -/
-def sp : List Nat → Nat → List (Nat × List Nat)
-  | [], _ => [(1, [])]
-  | o :: os, B => sp os B ++ (if o ≤ B then (sp os (B / o)).map (fun p => (o * p.1, o :: p.2)) else [])
-
 def mkC (t : Tr) (N lam j : Nat) (acc : List Cand) (p : Nat × List Nat) : List Cand :=
   let b := lam * p.1
   let tt := Nat.log2 (N / b)
@@ -83,8 +79,6 @@ noncomputable def genJ (t : Tr) (N : Nat) (os : List Nat) (f : Nat) : Nat → Na
     (fun _ ih j lam acc =>
       if lam < N then ih (j+1) (3*lam) (enumS t N lam j os ((N-1) / lam) 1 [] acc) else acc)
     f
-
-def cle (a b : Cand) : Bool := a.v ≤ b.v
 
 def ins (c : Cand) : List Cand → List Cand
   | [] => [c]
@@ -432,9 +426,6 @@ theorem enumS_complete (t : Tr) (N lam j : ℕ) : ∀ (os : List ℕ) (B d : ℕ
       · exact ⟨c, enumS_mono t N lam j os _ _ _ _ c hc1, hc2⟩
       · exact ⟨c, hc1, hc2⟩
 
-theorem genJ_zero (t : Tr) (N : ℕ) (os : List ℕ) (j lam : ℕ) (acc : List Cand) :
-    genJ t N os 0 j lam acc = acc := rfl
-
 theorem genJ_succ (t : Tr) (N : ℕ) (os : List ℕ) (f j lam : ℕ) (acc : List Cand) :
     genJ t N os (f + 1) j lam acc =
       if lam < N then genJ t N os f (j + 1) (3 * lam) (enumS t N lam j os ((N - 1) / lam) 1 [] acc)
@@ -579,13 +570,6 @@ def Cover (P X : Finset ℕ) (N pos : ℕ) (L : List Cand) : Prop :=
 def Good (c : Cut) : Prop :=
   ∀ P q, Ctx P q → ∀ X, InvX P q c.N c.N (stOf c.xs) X → False
 
-theorem cut_needs {c : Cut} {p : ℕ} (hr : p ∈ requiredSupport)
-    (hp : p < c.N) (hn : ¬ p ∣ (stOf c.xs).wd) : Good c := by
-  intro P q hc X hi
-  apply hn
-  rw [hi.wd]
-  exact Finset.dvd_prod_of_mem (fun x : ℕ => x) (hi.below p (hc.needed p hr) hp)
-
 theorem cut_bans {c : Cut} {p : ℕ} (hb : p ∈ forbiddenSupport)
     (hp : p.Prime) (hd : p ∣ (stOf c.xs).wd) : Good c := by
   intro P q hc X hi
@@ -615,13 +599,6 @@ theorem cut_both {c : Cut} (a : 37 ∣ (stOf c.xs).wd) (b : 43 ∣ (stOf c.xs).w
   rcases hc.alternate with h | h
   · exact h.1 (in_of_product hc hi (by norm_num : Nat.Prime 37) a)
   · exact h.2 (in_of_product hc hi (by norm_num : Nat.Prime 43) b)
-
-theorem cut_neither {c : Cut} (lt : 43 < c.N) (a : ¬ 37 ∣ (stOf c.xs).wd)
-    (b : ¬ 43 ∣ (stOf c.xs).wd) : Good c := by
-  intro P q hc X hi
-  rcases hc.alternate with h | h
-  · exact out_of_product hi lt b h.2
-  · exact out_of_product hi (by omega) a h.1
 
 section facts
 variable {P : Finset ℕ} {q : ℕ}
@@ -915,13 +892,13 @@ theorem tail_le (hc : Ctx P q) {N pos : ℕ} {s : St} {X : Finset ℕ} (hi : Inv
       · exact (hM m hmM).2 ⟨c, Finset.mem_sdiff.mpr ⟨hcP, hcX⟩, hcd⟩
     apply tail_bound M3.card M3 pos rfl (by omega) (fun m hm => (hT m (hM m (hM3M m hm)).1).2.2)
     intro a ha b hb hab
-    obtain ⟨k1, hk1⟩ := hform a ha
-    obtain ⟨k2, hk2⟩ := hform b hb
-    have hk : k1 < k2 := by
+    obtain ⟨K0, hk1⟩ := hform a ha
+    obtain ⟨K1, hk2⟩ := hform b hb
+    have hk : K0 < K1 := by
       by_contra h
-      have : 2 ^ k2 ≤ 2 ^ k1 := Nat.pow_le_pow_right (by norm_num) (by omega)
+      have : 2 ^ K1 ≤ 2 ^ K0 := Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
-    have : 2 ^ (k1 + 1) ≤ 2 ^ k2 := Nat.pow_le_pow_right (by norm_num) hk
+    have : 2 ^ (K0 + 1) ≤ 2 ^ K1 := Nat.pow_le_pow_right (by norm_num) hk
     rw [pow_succ] at this
     omega
   have n1 : 0 ≤ ∏ m ∈ M1, β m := Finset.prod_nonneg (fun m hm => hβ0 m (hM1M m hm))
@@ -1569,209 +1546,165 @@ def T : Tr := (n (n (n (n (n (n (n (n (n (n (n e 9 3 e) 15 3 (n e 21 3 e)) 25 5 
 
 theorem T_ok : Tr.ok T = true := by decide +kernel
 
+theorem gcheck (cs : List Cut) {c : Cut} (h : checkCut T 1000000 c cs = true)
+    (hg : ∀ c' ∈ cs, Good c') : Good c :=
+  checkCut_sound T T_ok 1000000 c cs h hg
+
 def k0 : Cut := ⟨5, []⟩
-def k2 : Cut := ⟨17, [13, 11, 7, 5]⟩
-def k3 : Cut := ⟨33, [19, 17, 13, 11, 7, 5]⟩
+def K1 : Cut := ⟨17, [13, 11, 7, 5]⟩
+def K2 : Cut := ⟨33, [19, 17, 13, 11, 7, 5]⟩
 
-def k9398 : Cut := ⟨33, [23, 19, 13, 11, 7, 5]⟩
-def k9399 : Cut := ⟨65, [43, 37, 23, 19, 13, 11, 7, 5]⟩
+def K3 : Cut := ⟨33, [23, 19, 13, 11, 7, 5]⟩
+def K4 : Cut := ⟨65, [43, 37, 23, 19, 13, 11, 7, 5]⟩
 
-def k113799 : Cut := ⟨129, [127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k113803 : Cut := ⟨2049, [1033, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k114188 : Cut := ⟨2049, [1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k114693 : Cut := ⟨8193, [8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k114694 : Cut := ⟨16385, [9343, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k114700 : Cut := ⟨1048577, [1048573, 770047, 524287, 524221, 262111, 131071, 9343, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k115462 : Cut := ⟨32769, [18301, 16381, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k115867 : Cut := ⟨524289, [524287, 131071, 18541, 16381, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k116692 : Cut := ⟨16385, [9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k116695 : Cut := ⟨131073, [131071, 18541, 18301, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k117032 : Cut := ⟨262145, [262111, 131071, 18541, 18301, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k117509 : Cut := ⟨524289, [524287, 262111, 131071, 18541, 18301, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k119038 : Cut := ⟨4097, [2287, 2161, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k119629 : Cut := ⟨4097, [3301, 2161, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k119631 : Cut := ⟨16385, [9343, 8191, 3301, 2161, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k120798 : Cut := ⟨129, [127, 103, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k121043 : Cut := ⟨1025, [751, 367, 127, 103, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k121283 : Cut := ⟨4097, [1627, 751, 367, 127, 103, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k121288 : Cut := ⟨131073, [131071, 8191, 6007, 1627, 751, 367, 127, 103, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k121703 : Cut := ⟨262145, [262111, 131071, 8191, 6007, 1627, 751, 367, 127, 103, 47, 37, 23, 19, 13, 11, 7, 5]⟩
-def k123456 : Cut := ⟨129, [127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
-def k123466 : Cut := ⟨131073, [131071, 16381, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
-def k123474 : Cut := ⟨33554433, [17137663, 4194271, 131071, 16381, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
-def k124405 : Cut := ⟨16385, [8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
-def k124406 : Cut := ⟨32769, [18541, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
-def k124772 : Cut := ⟨262145, [262111, 131071, 18541, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
-def k125789 : Cut := ⟨262145, [131071, 52321, 26161, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
-def k126439 : Cut := ⟨65537, [26161, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
-def k126902 : Cut := ⟨8193, [523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
-def k127904 : Cut := ⟨65, [47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k127908 : Cut := ⟨1025, [751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k128080 : Cut := ⟨8193, [8191, 6007, 5503, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k128098 : Cut := ⟨1048577, [1048447, 524287, 131071, 26161, 8191, 6007, 5503, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k128866 : Cut := ⟨131073, [26161, 8191, 6007, 5503, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k129495 : Cut := ⟨8193, [6007, 5503, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k129964 : Cut := ⟨8193, [8191, 5503, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k130407 : Cut := ⟨8193, [8191, 6007, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k130505 : Cut := ⟨16385, [15823, 9661, 8191, 6007, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k131431 : Cut := ⟨2049, [1471, 823, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k131758 : Cut := ⟨262145, [28387, 8191, 1471, 823, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k132176 : Cut := ⟨4097, [2161, 823, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k132980 : Cut := ⟨257, [127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k132982 : Cut := ⟨1025, [823, 751, 733, 607, 367, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k133131 : Cut := ⟨16385, [8191, 5503, 823, 751, 733, 607, 367, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
-def k133135 : Cut := ⟨262145, [262111, 190753, 155383, 131071, 19423, 8191, 5503, 823, 751, 733, 607, 367, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K5 : Cut := ⟨129, [127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K6 : Cut := ⟨2049, [1033, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K7 : Cut := ⟨2049, [1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K8 : Cut := ⟨8193, [8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K9 : Cut := ⟨16385, [9343, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K10 : Cut := ⟨1048577, [1048573, 770047, 524287, 524221, 262111, 131071, 9343, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K11 : Cut := ⟨32769, [18301, 16381, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K12 : Cut := ⟨524289, [524287, 131071, 18541, 16381, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K13 : Cut := ⟨16385, [9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K14 : Cut := ⟨131073, [131071, 18541, 18301, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K15 : Cut := ⟨262145, [262111, 131071, 18541, 18301, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K16 : Cut := ⟨524289, [524287, 262111, 131071, 18541, 18301, 9151, 8191, 1471, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K17 : Cut := ⟨4097, [2287, 2161, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K18 : Cut := ⟨4097, [3301, 2161, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K19 : Cut := ⟨16385, [9343, 8191, 3301, 2161, 127, 73, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K20 : Cut := ⟨129, [127, 103, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K21 : Cut := ⟨1025, [751, 367, 127, 103, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K22 : Cut := ⟨4097, [1627, 751, 367, 127, 103, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K23 : Cut := ⟨131073, [131071, 8191, 6007, 1627, 751, 367, 127, 103, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K24 : Cut := ⟨262145, [262111, 131071, 8191, 6007, 1627, 751, 367, 127, 103, 47, 37, 23, 19, 13, 11, 7, 5]⟩
+def K25 : Cut := ⟨129, [127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
+def K26 : Cut := ⟨131073, [131071, 16381, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
+def K27 : Cut := ⟨33554433, [17137663, 4194271, 131071, 16381, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
+def K28 : Cut := ⟨16385, [8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
+def K29 : Cut := ⟨32769, [18541, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
+def K30 : Cut := ⟨262145, [262111, 131071, 18541, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
+def K31 : Cut := ⟨262145, [131071, 52321, 26161, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
+def K32 : Cut := ⟨65537, [26161, 8191, 523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
+def K33 : Cut := ⟨8193, [523, 367, 131, 127, 103, 73, 37, 23, 19, 13, 11, 7, 5]⟩
+def K34 : Cut := ⟨65, [47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K35 : Cut := ⟨1025, [751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K36 : Cut := ⟨8193, [8191, 6007, 5503, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K37 : Cut := ⟨1048577, [1048447, 524287, 131071, 26161, 8191, 6007, 5503, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K38 : Cut := ⟨131073, [26161, 8191, 6007, 5503, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K39 : Cut := ⟨8193, [6007, 5503, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K40 : Cut := ⟨8193, [8191, 5503, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K41 : Cut := ⟨8193, [8191, 6007, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K42 : Cut := ⟨16385, [15823, 9661, 8191, 6007, 4831, 751, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K43 : Cut := ⟨2049, [1471, 823, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K44 : Cut := ⟨262145, [28387, 8191, 1471, 823, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K45 : Cut := ⟨4097, [2161, 823, 151, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K46 : Cut := ⟨257, [127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K47 : Cut := ⟨1025, [823, 751, 733, 607, 367, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K48 : Cut := ⟨16385, [8191, 5503, 823, 751, 733, 607, 367, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
+def K49 : Cut := ⟨262145, [262111, 190753, 155383, 131071, 19423, 8191, 5503, 823, 751, 733, 607, 367, 127, 103, 47, 43, 23, 19, 13, 11, 7, 5]⟩
 
-def c133135 : checkCut T 1000000 k133135 [] = true := by decide +kernel
-theorem g133135 : Good k133135 :=
-  checkCut_sound T T_ok 1000000 k133135 [] c133135 ag_nil
-def c133131 : checkCut T 1000000 k133131 [k133135] = true := by decide +kernel
-theorem g133131 : Good k133131 :=
-  checkCut_sound T T_ok 1000000 k133131 [k133135] c133131 (ag_cons g133135 ag_nil)
-def c132982 : checkCut T 1000000 k132982 [k133131] = true := by decide +kernel
-theorem g132982 : Good k132982 :=
-  checkCut_sound T T_ok 1000000 k132982 [k133131] c132982 (ag_cons g133131 ag_nil)
-def c132980 : checkCut T 1000000 k132980 [k132982] = true := by decide +kernel
-theorem g132980 : Good k132980 :=
-  checkCut_sound T T_ok 1000000 k132980 [k132982] c132980 (ag_cons g132982 ag_nil)
-def c132176 : checkCut T 1000000 k132176 [] = true := by decide +kernel
-theorem g132176 : Good k132176 :=
-  checkCut_sound T T_ok 1000000 k132176 [] c132176 ag_nil
-def c131758 : checkCut T 1000000 k131758 [] = true := by decide +kernel
-theorem g131758 : Good k131758 :=
-  checkCut_sound T T_ok 1000000 k131758 [] c131758 ag_nil
-def c131431 : checkCut T 1000000 k131431 [k131758] = true := by decide +kernel
-theorem g131431 : Good k131431 :=
-  checkCut_sound T T_ok 1000000 k131431 [k131758] c131431 (ag_cons g131758 ag_nil)
-def c130505 : checkCut T 1000000 k130505 [] = true := by decide +kernel
-theorem g130505 : Good k130505 :=
-  checkCut_sound T T_ok 1000000 k130505 [] c130505 ag_nil
-def c130407 : checkCut T 1000000 k130407 [k130505] = true := by decide +kernel
-theorem g130407 : Good k130407 :=
-  checkCut_sound T T_ok 1000000 k130407 [k130505] c130407 (ag_cons g130505 ag_nil)
-def c129964 : checkCut T 1000000 k129964 [] = true := by decide +kernel
-theorem g129964 : Good k129964 :=
-  checkCut_sound T T_ok 1000000 k129964 [] c129964 ag_nil
-def c129495 : checkCut T 1000000 k129495 [] = true := by decide +kernel
-theorem g129495 : Good k129495 :=
-  checkCut_sound T T_ok 1000000 k129495 [] c129495 ag_nil
-def c128866 : checkCut T 1000000 k128866 [] = true := by decide +kernel
-theorem g128866 : Good k128866 :=
-  checkCut_sound T T_ok 1000000 k128866 [] c128866 ag_nil
-def c128098 : checkCut T 1000000 k128098 [] = true := by decide +kernel
-theorem g128098 : Good k128098 :=
-  checkCut_sound T T_ok 1000000 k128098 [] c128098 ag_nil
-def c128080 : checkCut T 1000000 k128080 [k128098, k128866] = true := by decide +kernel
-theorem g128080 : Good k128080 :=
-  checkCut_sound T T_ok 1000000 k128080 [k128098, k128866] c128080 (ag_cons g128098 (ag_cons g128866 ag_nil))
-def c127908 : checkCut T 1000000 k127908 [k128080, k129495, k129964, k130407] = true := by decide +kernel
-theorem g127908 : Good k127908 :=
-  checkCut_sound T T_ok 1000000 k127908 [k128080, k129495, k129964, k130407] c127908 (ag_cons g128080 (ag_cons g129495 (ag_cons g129964 (ag_cons g130407 ag_nil))))
-def c127904 : checkCut T 1000000 k127904 [k127908, k131431, k132176, k132980] = true := by decide +kernel
-theorem g127904 : Good k127904 :=
-  checkCut_sound T T_ok 1000000 k127904 [k127908, k131431, k132176, k132980] c127904 (ag_cons g127908 (ag_cons g131431 (ag_cons g132176 (ag_cons g132980 ag_nil))))
-def c126902 : checkCut T 1000000 k126902 [] = true := by decide +kernel
-theorem g126902 : Good k126902 :=
-  checkCut_sound T T_ok 1000000 k126902 [] c126902 ag_nil
-def c126439 : checkCut T 1000000 k126439 [] = true := by decide +kernel
-theorem g126439 : Good k126439 :=
-  checkCut_sound T T_ok 1000000 k126439 [] c126439 ag_nil
-def c125789 : checkCut T 1000000 k125789 [] = true := by decide +kernel
-theorem g125789 : Good k125789 :=
-  checkCut_sound T T_ok 1000000 k125789 [] c125789 ag_nil
-def c124772 : checkCut T 1000000 k124772 [] = true := by decide +kernel
-theorem g124772 : Good k124772 :=
-  checkCut_sound T T_ok 1000000 k124772 [] c124772 ag_nil
-def c124406 : checkCut T 1000000 k124406 [k124772] = true := by decide +kernel
-theorem g124406 : Good k124406 :=
-  checkCut_sound T T_ok 1000000 k124406 [k124772] c124406 (ag_cons g124772 ag_nil)
-def c124405 : checkCut T 1000000 k124405 [k124406, k125789, k126439] = true := by decide +kernel
-theorem g124405 : Good k124405 :=
-  checkCut_sound T T_ok 1000000 k124405 [k124406, k125789, k126439] c124405 (ag_cons g124406 (ag_cons g125789 (ag_cons g126439 ag_nil)))
-def c123474 : checkCut T 1000000 k123474 [] = true := by decide +kernel
-theorem g123474 : Good k123474 :=
-  checkCut_sound T T_ok 1000000 k123474 [] c123474 ag_nil
-def c123466 : checkCut T 1000000 k123466 [k123474] = true := by decide +kernel
-theorem g123466 : Good k123466 :=
-  checkCut_sound T T_ok 1000000 k123466 [k123474] c123466 (ag_cons g123474 ag_nil)
-def c123456 : checkCut T 1000000 k123456 [k123466, k124405, k126902] = true := by decide +kernel
-theorem g123456 : Good k123456 :=
-  checkCut_sound T T_ok 1000000 k123456 [k123466, k124405, k126902] c123456 (ag_cons g123466 (ag_cons g124405 (ag_cons g126902 ag_nil)))
-def c121703 : checkCut T 1000000 k121703 [] = true := by decide +kernel
-theorem g121703 : Good k121703 :=
-  checkCut_sound T T_ok 1000000 k121703 [] c121703 ag_nil
-def c121288 : checkCut T 1000000 k121288 [k121703] = true := by decide +kernel
-theorem g121288 : Good k121288 :=
-  checkCut_sound T T_ok 1000000 k121288 [k121703] c121288 (ag_cons g121703 ag_nil)
-def c121283 : checkCut T 1000000 k121283 [k121288] = true := by decide +kernel
-theorem g121283 : Good k121283 :=
-  checkCut_sound T T_ok 1000000 k121283 [k121288] c121283 (ag_cons g121288 ag_nil)
-def c121043 : checkCut T 1000000 k121043 [k121283] = true := by decide +kernel
-theorem g121043 : Good k121043 :=
-  checkCut_sound T T_ok 1000000 k121043 [k121283] c121043 (ag_cons g121283 ag_nil)
-def c120798 : checkCut T 1000000 k120798 [k121043] = true := by decide +kernel
-theorem g120798 : Good k120798 :=
-  checkCut_sound T T_ok 1000000 k120798 [k121043] c120798 (ag_cons g121043 ag_nil)
-def c119631 : checkCut T 1000000 k119631 [] = true := by decide +kernel
-theorem g119631 : Good k119631 :=
-  checkCut_sound T T_ok 1000000 k119631 [] c119631 ag_nil
-def c119629 : checkCut T 1000000 k119629 [k119631] = true := by decide +kernel
-theorem g119629 : Good k119629 :=
-  checkCut_sound T T_ok 1000000 k119629 [k119631] c119629 (ag_cons g119631 ag_nil)
-def c119038 : checkCut T 1000000 k119038 [] = true := by decide +kernel
-theorem g119038 : Good k119038 :=
-  checkCut_sound T T_ok 1000000 k119038 [] c119038 ag_nil
-def c117509 : checkCut T 1000000 k117509 [] = true := by decide +kernel
-theorem g117509 : Good k117509 :=
-  checkCut_sound T T_ok 1000000 k117509 [] c117509 ag_nil
-def c117032 : checkCut T 1000000 k117032 [k117509] = true := by decide +kernel
-theorem g117032 : Good k117032 :=
-  checkCut_sound T T_ok 1000000 k117032 [k117509] c117032 (ag_cons g117509 ag_nil)
-def c116695 : checkCut T 1000000 k116695 [k117032] = true := by decide +kernel
-theorem g116695 : Good k116695 :=
-  checkCut_sound T T_ok 1000000 k116695 [k117032] c116695 (ag_cons g117032 ag_nil)
-def c116692 : checkCut T 1000000 k116692 [k116695] = true := by decide +kernel
-theorem g116692 : Good k116692 :=
-  checkCut_sound T T_ok 1000000 k116692 [k116695] c116692 (ag_cons g116695 ag_nil)
-def c115867 : checkCut T 1000000 k115867 [] = true := by decide +kernel
-theorem g115867 : Good k115867 :=
-  checkCut_sound T T_ok 1000000 k115867 [] c115867 ag_nil
-def c115462 : checkCut T 1000000 k115462 [] = true := by decide +kernel
-theorem g115462 : Good k115462 :=
-  checkCut_sound T T_ok 1000000 k115462 [] c115462 ag_nil
-def c114700 : checkCut T 1000000 k114700 [] = true := by decide +kernel
-theorem g114700 : Good k114700 :=
-  checkCut_sound T T_ok 1000000 k114700 [] c114700 ag_nil
-def c114694 : checkCut T 1000000 k114694 [k114700] = true := by decide +kernel
-theorem g114694 : Good k114694 :=
-  checkCut_sound T T_ok 1000000 k114694 [k114700] c114694 (ag_cons g114700 ag_nil)
-def c114693 : checkCut T 1000000 k114693 [k114694, k115462, k115867, k116692] = true := by decide +kernel
-theorem g114693 : Good k114693 :=
-  checkCut_sound T T_ok 1000000 k114693 [k114694, k115462, k115867, k116692] c114693 (ag_cons g114694 (ag_cons g115462 (ag_cons g115867 (ag_cons g116692 ag_nil))))
-def c114188 : checkCut T 1000000 k114188 [k114693] = true := by decide +kernel
-theorem g114188 : Good k114188 :=
-  checkCut_sound T T_ok 1000000 k114188 [k114693] c114188 (ag_cons g114693 ag_nil)
-def c113803 : checkCut T 1000000 k113803 [] = true := by decide +kernel
-theorem g113803 : Good k113803 :=
-  checkCut_sound T T_ok 1000000 k113803 [] c113803 ag_nil
-def c113799 : checkCut T 1000000 k113799 [k113803, k114188, k119038, k119629] = true := by decide +kernel
-theorem g113799 : Good k113799 :=
-  checkCut_sound T T_ok 1000000 k113799 [k113803, k114188, k119038, k119629] c113799 (ag_cons g113803 (ag_cons g114188 (ag_cons g119038 (ag_cons g119629 ag_nil))))
+theorem G48 : Good K49 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G47 : Good K48 :=
+  gcheck [K49] (by decide +kernel) (by simp [G48])
+theorem G46 : Good K47 :=
+  gcheck [K48] (by decide +kernel) (by simp [G47])
+theorem G45 : Good K46 :=
+  gcheck [K47] (by decide +kernel) (by simp [G46])
+theorem G44 : Good K45 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G43 : Good K44 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G42 : Good K43 :=
+  gcheck [K44] (by decide +kernel) (by simp [G43])
+theorem G41 : Good K42 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G40 : Good K41 :=
+  gcheck [K42] (by decide +kernel) (by simp [G41])
+theorem G39 : Good K40 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G38 : Good K39 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G37 : Good K38 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G36 : Good K37 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G35 : Good K36 :=
+  gcheck [K37, K38] (by decide +kernel) (by simp [G36, G37])
+theorem G34 : Good K35 :=
+  gcheck [K36, K39, K40, K41] (by decide +kernel) (by simp [G35, G38, G39, G40])
+theorem G33 : Good K34 :=
+  gcheck [K35, K43, K45, K46] (by decide +kernel) (by simp [G34, G42, G44, G45])
+theorem G32 : Good K33 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G31 : Good K32 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G30 : Good K31 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G29 : Good K30 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G28 : Good K29 :=
+  gcheck [K30] (by decide +kernel) (by simp [G29])
+theorem G27 : Good K28 :=
+  gcheck [K29, K31, K32] (by decide +kernel) (by simp [G28, G30, G31])
+theorem G26 : Good K27 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G25 : Good K26 :=
+  gcheck [K27] (by decide +kernel) (by simp [G26])
+theorem G24 : Good K25 :=
+  gcheck [K26, K28, K33] (by decide +kernel) (by simp [G25, G27, G32])
+theorem G23 : Good K24 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G22 : Good K23 :=
+  gcheck [K24] (by decide +kernel) (by simp [G23])
+theorem G21 : Good K22 :=
+  gcheck [K23] (by decide +kernel) (by simp [G22])
+theorem G20 : Good K21 :=
+  gcheck [K22] (by decide +kernel) (by simp [G21])
+theorem G19 : Good K20 :=
+  gcheck [K21] (by decide +kernel) (by simp [G20])
+theorem G18 : Good K19 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G17 : Good K18 :=
+  gcheck [K19] (by decide +kernel) (by simp [G18])
+theorem G16 : Good K17 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G15 : Good K16 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G14 : Good K15 :=
+  gcheck [K16] (by decide +kernel) (by simp [G15])
+theorem G13 : Good K14 :=
+  gcheck [K15] (by decide +kernel) (by simp [G14])
+theorem G12 : Good K13 :=
+  gcheck [K14] (by decide +kernel) (by simp [G13])
+theorem G11 : Good K12 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G10 : Good K11 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G9 : Good K10 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G8 : Good K9 :=
+  gcheck [K10] (by decide +kernel) (by simp [G9])
+theorem G7 : Good K8 :=
+  gcheck [K9, K11, K12, K13] (by decide +kernel) (by simp [G8, G10, G11, G12])
+theorem G6 : Good K7 :=
+  gcheck [K8] (by decide +kernel) (by simp [G7])
+theorem G5 : Good K6 :=
+  gcheck [] (by decide +kernel) (by simp)
+theorem G4 : Good K5 :=
+  gcheck [K6, K7, K17, K18] (by decide +kernel) (by simp [G5, G6, G16, G17])
 
-theorem g9399 : Good k9399 :=
+theorem G3 : Good K4 :=
   cut_both (by decide +kernel) (by decide +kernel)
-def c9398 : checkCut T 1000000 k9398 [k9399, k113799, k120798, k123456, k127904] = true := by decide +kernel
-theorem g9398 : Good k9398 :=
-  checkCut_sound T T_ok 1000000 k9398 [k9399, k113799, k120798, k123456, k127904] c9398 (ag_cons g9399 (ag_cons g113799 (ag_cons g120798 (ag_cons g123456 (ag_cons g127904 ag_nil)))))
+theorem G2 : Good K3 :=
+  gcheck [K4, K5, K20, K25, K34] (by decide +kernel) (by simp [G3, G4, G19, G24, G33])
 
-theorem g3 : Good k3 :=
+theorem G1 : Good K2 :=
   cut_bans (p := 17) (by decide) (by norm_num) (by decide +kernel)
-def c2 : checkCut T 1000000 k2 [k3, k9398] = true := by decide +kernel
-theorem g2 : Good k2 :=
-  checkCut_sound T T_ok 1000000 k2 [k3, k9398] c2 (ag_cons g3 (ag_cons g9398 ag_nil))
-def c0 : checkCut T 1000000 k0 [k2] = true := by decide +kernel
+theorem G0 : Good K1 :=
+  gcheck [K2, K3] (by decide +kernel) (by simp [G1, G2])
 theorem g0 : Good k0 :=
-  checkCut_sound T T_ok 1000000 k0 [k2] c0 (ag_cons g2 ag_nil)
+  gcheck [K1] (by decide +kernel) (by simp [G0])
 
 end SinglePair1052
 
