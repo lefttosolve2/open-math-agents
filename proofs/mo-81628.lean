@@ -1,10 +1,12 @@
 import OMAStatements.S_mo_81628
 
+abbrev M : Type := AddMonoidAlgebra (ZMod 2) (ZMod 2)
+
 theorem OMA.solution : type_of% @OMA.S_mo_81628.main := by
   intro hall
-  have hrad := hall (ZMod 2) (ZMod 2) (AddMonoidAlgebra (ZMod 2) (ZMod 2))
+  have hrad := hall (ZMod 2) (ZMod 2) M
     (AddMonoidAlgebra.grade (ZMod 2)) ⊥ (Ideal.IsHomogeneous.bot (AddMonoidAlgebra.grade (ZMod 2)))
-  let z : AddMonoidAlgebra (ZMod 2) (ZMod 2) :=
+  let z : M :=
     AddMonoidAlgebra.single (0 : ZMod 2) (1 : ZMod 2) +
     AddMonoidAlgebra.single (1 : ZMod 2) (1 : ZMod 2)
   have hz2 : z ^ 2 = 0 := by
@@ -29,18 +31,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_81628.main := by
         AddMonoidAlgebra.single (1 : ZMod 2) (1 : ZMod 2)) := by abel
     rw [hcomm, ← AddMonoidAlgebra.single_add, ← AddMonoidAlgebra.single_add, h11,
       AddMonoidAlgebra.single_zero, AddMonoidAlgebra.single_zero, add_zero]
-  have hzrad : z ∈ (⊥ : Ideal (AddMonoidAlgebra (ZMod 2) (ZMod 2))).radical :=
+  have hzrad : z ∈ (⊥ : Ideal M).radical :=
     ⟨2, by rw [hz2]; exact Ideal.zero_mem _⟩
   have hmem0 :
       (DirectSum.decompose (AddMonoidAlgebra.grade (ZMod 2) :
-        ZMod 2 → Submodule (ZMod 2) (AddMonoidAlgebra (ZMod 2) (ZMod 2))) z 0 :
-        AddMonoidAlgebra (ZMod 2) (ZMod 2)) ∈
-      (⊥ : Ideal (AddMonoidAlgebra (ZMod 2) (ZMod 2))).radical :=
+        ZMod 2 → Submodule (ZMod 2) M) z 0 : M) ∈
+      (⊥ : Ideal M).radical :=
     (Ideal.IsHomogeneous.mem_iff (AddMonoidAlgebra.grade (ZMod 2)) hrad).mp hzrad 0
   have hcomp :
       (DirectSum.decompose (AddMonoidAlgebra.grade (ZMod 2) :
-        ZMod 2 → Submodule (ZMod 2) (AddMonoidAlgebra (ZMod 2) (ZMod 2))) z 0 :
-        AddMonoidAlgebra (ZMod 2) (ZMod 2)) = 1 := by
+        ZMod 2 → Submodule (ZMod 2) M) z 0 : M) = 1 := by
     dsimp only [z]
     rw [DirectSum.decompose_add, DirectSum.add_apply, Submodule.coe_add,
       AddMonoidAlgebra.grade.decompose_single, AddMonoidAlgebra.grade.decompose_single,
@@ -50,6 +50,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_81628.main := by
   rw [hcomp] at hmem0
   obtain ⟨n, hn⟩ := hmem0
   rw [one_pow, Submodule.mem_bot] at hn
-  have h10 := congr_arg (fun f : AddMonoidAlgebra (ZMod 2) (ZMod 2) => f.coeff (0 : ZMod 2)) hn
+  have h10 := congr_arg (fun f : M => f.coeff (0 : ZMod 2)) hn
   rw [AddMonoidAlgebra.coeff_one_zero, AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply] at h10
   exact one_ne_zero h10
