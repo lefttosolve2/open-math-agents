@@ -5,23 +5,19 @@ namespace OMA.P_oeis_a364182
 
 open Nat
 
+lemma dv (k r : ℕ) (h : 120 = k * r) (hr : 0 < r) (m q : ℕ) : k * m / q = 120 * m / q / r := by
+  rw [Nat.div_div_eq_div_mul, show 120 * m = k * m * r by rw [h]; ring,
+    Nat.mul_div_mul_right _ _ hr]
+
 lemma floor_even (m q : ℕ) :
     12 * m / q + 8 * m / q + 5 * m / q ≤ 24 * m / q + m / q := by
   have h1 : m / q = 120 * m / q / 120 := by
     rw [Nat.div_div_eq_div_mul, show 120 * m = m * 120 by ring,
       Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h5 : 5 * m / q = 120 * m / q / 24 := by
-    rw [Nat.div_div_eq_div_mul, show 120 * m = 5 * m * 24 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h8 : 8 * m / q = 120 * m / q / 15 := by
-    rw [Nat.div_div_eq_div_mul, show 120 * m = 8 * m * 15 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h12 : 12 * m / q = 120 * m / q / 10 := by
-    rw [Nat.div_div_eq_div_mul, show 120 * m = 12 * m * 10 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h24 : 24 * m / q = 120 * m / q / 5 := by
-    rw [Nat.div_div_eq_div_mul, show 120 * m = 24 * m * 5 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
+  have h5 := dv 5 24 (by norm_num) (by norm_num) m q
+  have h8 := dv 8 15 (by norm_num) (by norm_num) m q
+  have h12 := dv 12 10 (by norm_num) (by norm_num) m q
+  have h24 := dv 24 5 (by norm_num) (by norm_num) m q
   rw [h1, h5, h8, h12, h24]
   generalize 120 * m / q = j
   have hr : j % 120 < 120 := Nat.mod_lt _ (by norm_num)
@@ -36,24 +32,12 @@ lemma floor_gen (N Q : ℕ) :
   have h1 : N / Q = 120 * N / Q / 120 := by
     rw [Nat.div_div_eq_div_mul, show 120 * N = N * 120 by ring,
       Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h2 : 2 * N / Q = 120 * N / Q / 60 := by
-    rw [Nat.div_div_eq_div_mul, show 120 * N = 2 * N * 60 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h5 : 5 * N / Q = 120 * N / Q / 24 := by
-    rw [Nat.div_div_eq_div_mul, show 120 * N = 5 * N * 24 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h8 : 8 * N / Q = 120 * N / Q / 15 := by
-    rw [Nat.div_div_eq_div_mul, show 120 * N = 8 * N * 15 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h10 : 10 * N / Q = 120 * N / Q / 12 := by
-    rw [Nat.div_div_eq_div_mul, show 120 * N = 10 * N * 12 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h12 : 12 * N / Q = 120 * N / Q / 10 := by
-    rw [Nat.div_div_eq_div_mul, show 120 * N = 12 * N * 10 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h24 : 24 * N / Q = 120 * N / Q / 5 := by
-    rw [Nat.div_div_eq_div_mul, show 120 * N = 24 * N * 5 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
+  have h2 := dv 2 60 (by norm_num) (by norm_num) N Q
+  have h5 := dv 5 24 (by norm_num) (by norm_num) N Q
+  have h8 := dv 8 15 (by norm_num) (by norm_num) N Q
+  have h10 := dv 10 12 (by norm_num) (by norm_num) N Q
+  have h12 := dv 12 10 (by norm_num) (by norm_num) N Q
+  have h24 := dv 24 5 (by norm_num) (by norm_num) N Q
   rw [h1, h2, h5, h8, h10, h12, h24]
   generalize 120 * N / Q = j
   have hr : j % 120 < 120 := Nat.mod_lt _ (by norm_num)
