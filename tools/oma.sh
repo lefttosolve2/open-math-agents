@@ -550,7 +550,7 @@ setup)
   need git; need gh; need curl; need python3; need lake
   handle >/dev/null
   WANT="$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')"
-  if [ ! -d "$FC/.git" ]; then
+  if [ ! -e "$FC/.git" ]; then
     git clone --filter=blob:none https://github.com/google-deepmind/formal-conjectures "$FC"
   fi
   git -C "$FC" fetch --depth 1 origin "$WANT" 2>/dev/null || git -C "$FC" fetch origin
