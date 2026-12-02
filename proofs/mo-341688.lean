@@ -11,7 +11,8 @@ def side : Tile → ℕ := Sum.elim (fun _ => 2) (fun _ => 1)
 
 private def rows : Tile → Finset (Fin 5)
   | .inl i => {i, i+1}
-  | .inr i => {i}
+  | .inr i =>
+    {i}
 
 private def cols : Tile → Finset (Fin 5)
   | .inl i => {2*i, 2*i+1}
@@ -49,11 +50,6 @@ theorem no_square_tiling : ¬ HasSquareTiling 5 side := by
     rest.elim (not_le.mpr (same_half ix iX jx jX hx)) (fun rest' =>
       rest'.elim (not_le.mpr (same_half jy jY iy iY hy.symm))
         (not_le.mpr (same_half iy iY jy jY hy))))
-
-/-- The graph-realizable multisets of side lengths need not be geometrically
-realizable. This refutes the universal converse using five twos and five ones. -/
-theorem counterexample : HasBicliqueDecomposition 5 side ∧ ¬ HasSquareTiling 5 side :=
-  ⟨graph_realization, no_square_tiling⟩
 
 end OMA.S_mo_341688
 
