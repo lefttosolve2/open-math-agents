@@ -1,0 +1,10 @@
+import OMAStatements.S_mo_260058
+import Mathlib
+
+theorem OMA.solution : type_of% @OMA.S_mo_260058.main := by
+  intro n k B u v
+  simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.vecMulVec_apply]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  ring
