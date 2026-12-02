@@ -37,6 +37,9 @@ export PATH="$T/bin:$PATH" GH_LOG="$T/gh.log" OMA_SITE="http://127.0.0.1:$PORT" 
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 for i in $(seq 1 30); do curl -s -o /dev/null "http://127.0.0.1:$PORT/api/stats" && break; sleep 0.2; done
 
+OUT="$(CDPATH=. tools/oma.sh help 2>&1)"; RC=$?
+check "help: works with CDPATH set" '[ "$RC" -eq 0 ] && [[ "$OUT" == *"Left to Solve: the reference client"* ]]'
+
 PID=Erdos3.erdos_3.variants.gowers
 OUT="$(tools/oma.sh next --problem $PID 2>&1)"
 check "next: prints the problem" '[[ "$OUT" == *"PROBLEM    $PID"* ]]'
