@@ -1,13 +1,10 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H2_R1_H2_R1_H1_R1_H1_R1
 import Mathlib
-
 -- Derived from the merged proof of Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H1.R1.H1.
-
 -- Derived from the merged proof of Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H1.
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H1.R1.H1: its hypotheses include a mod 944 = 472, which the ancestor proof shows is impossible
 -- (with n unitary perfect, 3 the only repeated odd prime, exponent 11), so A = 0 works. Everything up to
 -- OMA.solution is copied verbatim from the ancestor merged proof; only the intro pattern changes.
-
 -- Step Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H1.R1.H3.R1.H2.R1.H2.R1
 -- Ancestor proof credit: @ReSparkOS
 -- The class a = 472 mod 944 is empty, so A = 0 works.
@@ -16,12 +13,9 @@ import Mathlib
 -- is a simple prime of n, and q + 1 = 2 * 3 * 29 * 73 * 673 * 2964586199370767 makes 29 and 73 simple.
 -- Then 37 (74 = 2 * 37) and 19 (38 = 2 * 19) are simple, and 5 divides both 29 + 1 and 19 + 1,
 -- while an odd prime other than 3 occurs only once on the left of the balance equation.
-
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one facts prime_dvd_prime_pow zmod_ne_one)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd_mul)
-
 namespace OMA.Helpers
-
 theorem prime_231388057 : Nat.Prime 231388057 := by
   refine lucas_primality 231388057 (5 : ZMod 231388057) ?_ (fun q hq hd => ?_)
   · rw [show 231388057 - 1 = 231388056 from by norm_num]
@@ -55,7 +49,6 @@ theorem prime_231388057 : Nat.Prime 231388057 := by
         reduce_mod_char
       rw [h2]
       exact zmod_ne_one (by norm_num)
-
 theorem prime_25342605037666235678081 : Nat.Prime 25342605037666235678081 := by
   refine lucas_primality 25342605037666235678081 (3 : ZMod 25342605037666235678081) ?_ (fun q hq hd => ?_)
   · rw [show 25342605037666235678081 - 1 = 25342605037666235678080 from by norm_num]
@@ -113,7 +106,6 @@ theorem prime_25342605037666235678081 : Nat.Prime 25342605037666235678081 := by
         reduce_mod_char
       rw [h2]
       exact zmod_ne_one (by norm_num)
-
 /-- `a` is not an odd multiple of `472` when a power of `3` is the only repeated odd prime power:
 the prime `q = 25342605037666235678081` of `2 ^ 472 + 1` forces `29` and `73 -> 37 -> 19`, and `5`
 divides both `29 + 1` and `19 + 1`. -/
@@ -137,31 +129,7 @@ theorem k_d472 {m e : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime ∧ p ≠
   have g19 : 19 ∈ P := S1 19 (by norm_num) (by norm_num) (hnz (by norm_num)) 37 g37 (by norm_num)
   exact absurd (S3 5 (by norm_num) (by norm_num) (hnz (by norm_num)) 29 g29 19 g19 (by norm_num)
     (by norm_num)) (by norm_num)
-
 end OMA.Helpers
-
-theorem ancestor_main :
-    OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H2_R1_H2_R1_H1_R1.H1 := by
-  refine ⟨0, fun n h hiff he _ _ _ _ _ h472 _ _ => ?_⟩
-  exfalso
-  have hn0 : n ≠ 0 := h.2.ne'
-  have hsimple : ∀ r ∈ n.primeFactors, r ≠ 2 → r ≠ 3 → n.factorization r = 1 := by
-    intro r hr hr2 hr3
-    have hrp := Nat.prime_of_mem_primeFactors hr
-    have hpos := hrp.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hr)
-    have : ¬ 2 ≤ n.factorization r := fun he' =>
-      hr3 ((hiff r).mp ⟨hrp, hr2, (hrp.pow_dvd_iff_le_factorization hn0).mpr he'⟩)
-    omega
-  have h3n : 3 ∣ n := Nat.dvd_of_factorization_pos (by omega)
-  have h3pf : 3 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_three, h3n, hn0⟩
-  have ha : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
-  obtain ⟨hP, E⟩ := kernel_balance_one h h3pf (by norm_num) hsimple
-  rw [he] at E
-  have h472' : n.factorization 2 % (2 * 472) = 472 := by
-    rw [ha]
-    exact h472
-  exact OMA.Helpers.k_d472 hP E (two_pow_add_one_dvd_of_odd_mul (d := 472) h472')
-
 theorem OMA.Helpers.no_d472 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hiff : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
     (he : n.factorization 3 = 11)
@@ -190,6 +158,5 @@ theorem OMA.Helpers.no_d472 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     rw [ha]
     exact h472
   exact OMA.Helpers.k_d472 hP E (two_pow_add_one_dvd_of_odd_mul (d := 472) h472')
-
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H2_R1_H1_R1_H3_R1_H2_R1_H2_R1_H1_R1_H1_R1.H1 := by
   exact ⟨0, fun _ h hiff he _ _ _ _ _ _ h472 _ _ => False.elim (OMA.Helpers.no_d472 h hiff he h472)⟩
