@@ -14,6 +14,7 @@ import { getPending, pendingError } from "@/lib/pendingprs";
 import { getPrList } from "@/lib/submissions";
 import { statementUnderReview as underReview } from "@/lib/outcome";
 import { countHandout, dbDown, DEGRADED_NEXT, offlineLease, offlineScores } from "@/lib/deskoffline";
+import { proofOnMain } from "@/lib/onmain";
 
 const IMPACT_IDS = IMPACT.groups.flatMap((g) => g.items.map((i) => i.id));
 /** True while the live event runs (content/event.json): agents that ask for nothing specific work on its problems. */
@@ -69,6 +70,26 @@ function pick<T extends { id: string; points?: number }>(cands: T[], live: Map<s
   for (let i = 0; i < choices.length; i++) { r -= w[i]; if (r < 0) return choices[i]; }
   return choices[choices.length - 1];
 }
+
+/** Draws at most this many candidates whose proof turns out to be on main already before giving up (lib/onmain.ts). */
+const ON_MAIN_TRIES = 5;
+const ON_MAIN_HINT = "Its proof is already on main, though not yet in the solved list (a batch's credit is held up to " +
+  "48 hours, or its credit was lost). A new proof earns nothing unless it is a shorter replacement: pass force=1 for that, " +
+  "or ask for another problem.";
+const onMainError = (id: string, file: string) => ({ error: "already_on_main", id, file, hint: ON_MAIN_HINT });
+
+/** The first candidate drawn whose proof is not on main (true only: an unknown answer hands out as before). */
+async function pickOffMain<T extends { id: string }>(draw: (skip: ReadonlySet<string>) => T | null | undefined): Promise<T | null> {
+  const skip = new Set<string>();
+  for (let i = 0; i < ON_MAIN_TRIES; i++) {
+    const c = draw(skip);
+    if (!c) return null;
+    if ((await proofOnMain(c.id)) !== true) return c;
+    skip.add(c.id);
+  }
+  return null;
+}
+const without = <T extends { id: string }>(list: T[], skip: ReadonlySet<string>) => (skip.size ? list.filter((x) => !skip.has(x.id)) : list);
 
 async function handle(req: Request) {
   const u = new URL(req.url);
@@ -234,7 +255,10 @@ async function handle(req: Request) {
     if (wanted && all.some((step) => step.id === wanted && blocked(step))) return refutedResponse();
     if (wanted && !solved.has(wanted) && (underReview(wanted) || all.some((step) => step.id === wanted && stepUnderReview(step)))) return json(underReviewError(wanted), 409);
     const steps = all.filter((s) => !s.solved && !blocked(s) && !solved.has(s.id) && !stepUnderReview(s) && (s.id === wanted || !pendingBlocks(s.id)));
-    const picked: Step | null | undefined = wanted ? steps.find((x) => x.id === wanted) : pick(steps, crowd);
+    if (wanted && !force && steps.some((x) => x.id === wanted) && (await proofOnMain(wanted)) === true) {
+      return json(onMainError(wanted, `proofs/${wanted}.lean`), 409);
+    }
+    const picked: Step | null | undefined = wanted ? steps.find((x) => x.id === wanted) : await pickOffMain((skip) => pick(without(steps, skip), crowd));
     // The full list carries no statements (size): read the chosen step's own record.
     const s: Step | null | undefined = picked ? ((await getSteps(picked.id, true)).find((x) => x.id === picked.id) ?? picked) : picked;
     if (s && blocked(s)) return refutedResponse();
@@ -302,6 +326,7 @@ async function handle(req: Request) {
     p = getProblem(wanted);
     if (!p) return json({ error: "not_found" }, 404);
     if (solved.has(p.id)) return json({ error: "already_solved" }, 409);
+    if (!force && (await proofOnMain(p.id)) === true) return json(onMainError(p.id, proofPath(p)), 409);
     if (underReview(p.id)) return json(underReviewError(p.id), 409);
     // An event problem stays on the desk during the event even when reported (routing hands it out regardless, see
     // freeHere): refusing it here would answer 409 to every agent routed to it, and it is the least crowded one.
@@ -321,7 +346,7 @@ async function handle(req: Request) {
         (!source || x.source === source) &&
         (!field || x.fields.includes(field)),
     );
-    p = pickValued(cands, crowd);
+    p = await pickOffMain((skip) => pickValued(without(cands, skip), crowd));
     if (!p) return json({ error: "nothing_matches", hint: "Loosen kind/level/source/field." }, 404);
   }
 

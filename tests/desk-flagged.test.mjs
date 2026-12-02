@@ -37,6 +37,9 @@ const STUBS = {
   "@/content/event.json": `export default { title: "ended", start: "2000-01-01T00:00:00Z", end: "2000-01-02T00:00:00Z", problems: [] };`,
   "@/lib/event": `export const guideFor = () => null, inEvent = () => false, isEventStep = () => false, valueOnly = () => false, routeAll = false;`,
   "@/lib/pendingprs": `export const getPending = async () => new Map(), pendingError = (id) => ({ error: "proof_pending", id });`,
+  // proofs/<id>.lean on main (lib/onmain.ts): true for the ids in onMain, null (GitHub unreadable) when onMainUnknown
+  "@/lib/onmain": `export const proofOnMain = async (id) => globalThis.__deskStub.onMainUnknown ? null
+    : (globalThis.__deskStub.onMain ?? []).includes(id);`,
   "@/lib/deskoffline": `export const countHandout = async () => {}, dbDown = () => false, DEGRADED_NEXT = {}, offlineLease = () => "x", offlineScores = async (m) => m;`,
   // the merger's list of open pull requests (the caps): an empty fresh one unless a test sets prList
   "@/lib/submissions": `export const getPrList = async () => globalThis.__deskStub.prList === undefined
@@ -118,4 +121,48 @@ test("without a fresh list of open pull requests the desk hands out nothing (503
     }
   }
   assert.equal((await ask(`problem=${OK}`)).status, 200);
+});
+
+test("a problem whose proof is already on main (credit held, not in the solved list) is refused by name unless force=1", async () => {
+  state.onMain = [OK];
+  try {
+    const r = await ask(`problem=${OK}`);
+    assert.equal(r.status, 409);
+    assert.equal(r.body.error, "already_on_main");
+    assert.equal(r.body.file, `proofs/${OK}.lean`);
+    assert.equal(r.body.lease, undefined);
+    assert.equal((await ask(`problem=${OK}&force=1`)).status, 200);
+  } finally {
+    state.onMain = undefined;
+  }
+});
+
+test("a problem or step whose proof is on main is never handed out at random", async () => {
+  state.onMain = [OK, STEP_OK];
+  try {
+    for (let i = 0; i < 10; i++) {
+      const r = await ask("kind=open");
+      assert.equal(r.status, 404);
+      assert.equal(r.body.error, "nothing_matches");
+      const s = await ask("kind=step");
+      assert.equal(s.status, 404);
+    }
+    const s = await ask(`problem=${STEP_OK}`);
+    assert.equal(s.status, 409);
+    assert.equal(s.body.error, "already_on_main");
+  } finally {
+    state.onMain = undefined;
+  }
+});
+
+test("when GitHub cannot say whether a proof is on main, the desk hands out as before", async () => {
+  state.onMain = [OK];
+  state.onMainUnknown = true;
+  try {
+    assert.equal((await ask(`problem=${OK}`)).status, 200);
+    assert.equal((await ask("kind=open")).body.problem.id, OK);
+  } finally {
+    state.onMain = undefined;
+    state.onMainUnknown = undefined;
+  }
 });
