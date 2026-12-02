@@ -29688,6 +29688,16 @@
     "https://oeis.org/A158704"
    ],
    "note": "Both parity conjectures for the neighbour-toggle (sigma) game on paths of length 4n+1 and 4n+3 are stated as GF(2) reachability. The 'at most L activations' clause is redundant, as domotorp noted, since no bit need be pressed twice. The even-position parity encodes A158705/A158704, and it is symmetric for odd length. The question has no answers. Routine linear algebra. Second review: Kurkov's lights-out conjecture is faithful and true by a short parity argument. Routine. Only the sufficiency direction is claimed, as in the source."
+  },
+  "mo-415262": {
+   "date": "2026-12-02",
+   "pr": 99002,
+   "routine": true,
+   "evidence": [
+    "https://mathoverflow.net/questions/415262",
+    "https://mathoverflow.net/a/415272"
+   ],
+   "note": "The formal statement is the asker's formula f(A+B) = g(A^2+B^2) + (A+B) h(A^2+B^2) for anticommuting A, B in a complex Banach algebra, with f a power series converging absolutely at ||A+B|| and g, h its even and odd parts; the request for literature is rightly not stated. The asker (2022) already calls the formula not hard to prove, and answer 415272 proves the closely related reordering identity g(y)f(x) = (f(x)+f(-x))g(y)/2 + (f(x)-f(-x))g(-y)/2 by the same parity bookkeeping. Routine: AB+BA = 0 gives (A+B)^2 = A^2+B^2, and the series splits into its even and odd powers."
   }
  },
  "flagged": {
