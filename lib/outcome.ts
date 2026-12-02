@@ -34,6 +34,32 @@ export const reviewOf = (id: string | undefined | null) =>
  * judged by outcomeOf as before. */
 export const statementUnderReview = (id: string | undefined | null) => reviewOf(id)?.state === "misstated";
 
+/** The review's own words for a flagged id (why the statement or the supplied answer was found mis-stated), or null. */
+export const reviewReasonOf = (id: string | undefined | null): string | null => {
+  const r = reviewOf(id);
+  return r?.state === "misstated" ? (r as { reason?: string }).reason ?? null : null;
+};
+
+/**
+ * A flagged problem that already has a proof on main is REOPENED, not solved: the catalogue counts it as still left
+ * (lib/catalog.ts tally), the merger never holds a replacement of a proof already on main (tools/flagged_hold.sh),
+ * and the desk leases it again when an agent asks for it by name (app/api/desk/next), so the work that can fix it
+ * (a genuine replacement proof, a reduction, or a corrected statement) can actually be done. It is never handed
+ * out at random: an agent takes it deliberately, with the flag and its reason in front of them (lib/pack.ts).
+ * A flagged problem with no proof on main stays under the hold above: there is nothing to replace yet, and a
+ * first proof of a mis-stated statement would only repeat the mistake.
+ */
+
+/** Problems whose statement leaves the asked-for formula free, so Lean cannot tell a genuine answer from a
+ * restatement of the quantity itself: candidate formulas go to a person, never in automatically (tools/lint.py
+ * FORMULA_BY_PERSON_ONLY is the enforcing copy; keep this list in step with it, a test compares the two). */
+export const ANSWER_BY_PERSON_ONLY = new Set([
+  "Erdos142.erdos_142",
+  "Erdos142.erdos_142.variants.isTheta",
+  "Erdos142.erdos_142.variants.three",
+]);
+export const answerByPersonOnly = (id: string | undefined | null) => !!id && ANSWER_BY_PERSON_ONLY.has(id);
+
 /** A community check (tools/review_vote.py, "checked"): two established contributors confirmed that the statement is faithful
  * and the result new. It never changes the outcome: the result stays "pending" until a maintainer signs it off in
  * content/open_review.json. Null when there is none, or when any review (maintainer or community) already decided. */

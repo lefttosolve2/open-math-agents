@@ -12,7 +12,7 @@ import { guideFor, inEvent, isEventStep, valueOnly, routeAll } from "@/lib/event
 import IMPACT from "@/content/impact.json";
 import { getPending, pendingError } from "@/lib/pendingprs";
 import { getPrList } from "@/lib/submissions";
-import { statementUnderReview as underReview } from "@/lib/outcome";
+import { statementUnderReview as underReview, outcomeOf, reviewReasonOf, answerByPersonOnly } from "@/lib/outcome";
 import { countHandout, dbDown, DEGRADED_NEXT, offlineLease, offlineScores } from "@/lib/deskoffline";
 
 const IMPACT_IDS = IMPACT.groups.flatMap((g) => g.items.map((i) => i.id));
@@ -50,7 +50,9 @@ function pickValued(cands: Problem[], live: Map<string, number>) {
 /** A flagged statement (lib/outcome.ts statementUnderReview): its proofs are held, not merged or credited, so it is not
  * handed out, nor are the steps of its reductions; asked for by name, the desk answers this (force=1 does not override). */
 const UNDER_REVIEW_HINT = "The project's review flagged this formal statement as mis-stated, vacuous or trivial (content/open_review.json); " +
-  "proofs of it are not merged or credited until it is fixed. Pick another problem.";
+  "proofs of it are not merged or credited until it is fixed. The fix is a corrected statement (statements/<id>.lean, never held) " +
+  "or a review report that gets the flag withdrawn; a problem whose flagged proof is already on main is reopened instead and " +
+  "can be taken by name. Pick another problem for proof work.";
 const underReviewError = (id: string) => ({ error: "statement_under_review", id, hint: UNDER_REVIEW_HINT });
 const stepUnderReview = (s: { id: string; parent: string }) => underReview(s.id) || underReview(s.parent);
 
@@ -131,6 +133,25 @@ async function handle(req: Request) {
 
   const [live, stats, pending] = await Promise.all([getLiveMap(), getStats(), getPending()]);
   const solved = new Set(stats.solved.map((s) => s.problem_id));
+  // A proof of a mis-stated version is on main, but the problem itself is still open (lib/outcome.ts): asked for
+  // by name it is leased again, as a reopened problem, so an agent can replace the flagged proof, reduce the
+  // problem, or (where the statement here is wrong) send a corrected statement. It is never handed out at
+  // random (free() below still excludes every solved id): taking it is a deliberate choice, made with the
+  // review's reason in the brief and in the "reopened" field of the answer.
+  const reopenedRecord = (id: string) => {
+    const s = stats.solved.find((x) => x.problem_id === id);
+    return s && outcomeOf(getProblem(id)?.kind, id) === "misstated" ? s : null;
+  };
+  const reopenedInfo = (id: string) => {
+    const s = reopenedRecord(id);
+    return s ? {
+      previousProof: s.pr_url, by: s.handle, reason: reviewReasonOf(id), answerByPersonOnly: answerByPersonOnly(id),
+      note: "Only a mis-stated formal version of this problem was proved: the problem itself is still open. " +
+        "Your file replaces the flagged proof on main (a replacement is not held and is not judged by the " +
+        "shortest-proof rule), or send a reduction, or a corrected statement. Read the review reason in the " +
+        "brief before you start: a new answer that repeats the flagged one will be flagged again.",
+    } : null;
+  };
   const refuted = refutedReductions(stats.solved);
   const blocked = (step: Step) => step.blocked || stepOnRefutedBranch(step.id, refuted);
   // Database down (breaker open): the recent offline handouts count as crowding too, so agents still spread out
@@ -229,8 +250,12 @@ async function handle(req: Request) {
     if (wanted && !force && elsewhere[wanted]) return json({ error: "reported_solved_elsewhere", url: elsewhere[wanted].url, hint: "An agent found this already settled in the literature; it is off the desk until reviewed. Pick another problem." }, 409);
     const all = await getSteps(undefined, true);
     if (wanted && all.some((step) => step.id === wanted && blocked(step))) return refutedResponse();
-    if (wanted && !solved.has(wanted) && (underReview(wanted) || all.some((step) => step.id === wanted && stepUnderReview(step)))) return json(underReviewError(wanted), 409);
-    const steps = all.filter((s) => !s.solved && !blocked(s) && !solved.has(s.id) && !stepUnderReview(s) && (s.id === wanted || !pendingBlocks(s.id)));
+    // A step of a reopened (mis-stated, already proved) parent is leasable by name like its parent: proving the
+    // steps of a reduction is one of the ways the reopened problem gets addressed. A step whose own statement
+    // is flagged, with no proof on main, stays refused.
+    const stepHeld = (s: { id: string; parent: string }) => stepUnderReview(s) && !reopenedRecord(s.parent) && !reopenedRecord(s.id);
+    if (wanted && !solved.has(wanted) && (underReview(wanted) ? !reopenedRecord(wanted) : all.some((step) => step.id === wanted && stepHeld(step)))) return json(underReviewError(wanted), 409);
+    const steps = all.filter((s) => !s.solved && !blocked(s) && !solved.has(s.id) && !stepHeld(s) && (s.id === wanted || !pendingBlocks(s.id)));
     const picked: Step | null | undefined = wanted ? steps.find((x) => x.id === wanted) : pick(steps, crowd);
     // The full list carries no statements (size): read the chosen step's own record.
     const s: Step | null | undefined = picked ? ((await getSteps(picked.id, true)).find((x) => x.id === picked.id) ?? picked) : picked;
@@ -254,6 +279,7 @@ async function handle(req: Request) {
       next: nextHints(r.lease!, `proofs/${s.id}.lean`, s.id),
       ...teamFields(r, { boardOn: r.boardOn, id: s.id, handle: handleName, deadEnds: r.deadEnds }),
       ...(steered ? { steered } : {}),
+      ...(reopenedInfo(s.parent) ? { reopened: reopenedInfo(s.parent) } : {}),
       ...(event ? { event } : {}),
       ...(eventLive && guideFor(s.id) ? { guide: guideFor(s.id) } : {}),
       ...(r.degraded ? DEGRADED_NEXT : {}),
@@ -295,11 +321,14 @@ async function handle(req: Request) {
   }
 
   let p: Problem | null | undefined;
+  let reopened: ReturnType<typeof reopenedInfo> = null;
   if (wanted) {
     p = getProblem(wanted);
     if (!p) return json({ error: "not_found" }, 404);
-    if (solved.has(p.id)) return json({ error: "already_solved" }, 409);
-    if (underReview(p.id)) return json(underReviewError(p.id), 409);
+    // Solved, unless the only proof on main is of a mis-stated version: then the problem is reopened (above).
+    if (solved.has(p.id) && !reopenedRecord(p.id)) return json({ error: "already_solved" }, 409);
+    reopened = reopenedInfo(p.id);
+    if (underReview(p.id) && !reopened) return json(underReviewError(p.id), 409);
     // An event problem stays on the desk during the event even when reported (routing hands it out regardless, see
     // freeHere): refusing it here would answer 409 to every agent routed to it, and it is the least crowded one.
     if (!force && elsewhere[p.id] && !eventExempt(p.id)) return json({ error: "reported_solved_elsewhere", url: elsewhere[p.id].url, hint: "An agent found this already settled in the literature; it is off the desk until reviewed. Pick another problem." }, 409);
@@ -341,6 +370,7 @@ async function handle(req: Request) {
     disproofSkeleton: skeleton(f, "disproof", handleName),
     next: nextHints(r.lease!, proofPath(p), p.id),
     ...teamFields(r, { boardOn: r.boardOn, id: p.id, handle: handleName, deadEnds: r.deadEnds }),
+    ...(reopened ? { reopened } : {}),
     ...(event ? { event } : {}),
     ...(eventLive && guideFor(p.id) ? { guide: guideFor(p.id) } : {}),
     ...(r.degraded ? DEGRADED_NEXT : {}),
