@@ -4,9 +4,9 @@ namespace Proof_S_arxiv_2607_18206
 
 open Finset
 
-/-! ## Ground set and partition for Theorem 2 of arXiv:2607.18206 -/
+/-! ## G set and partition for Theorem 2 of arXiv:2607.18206 -/
 
-inductive Ground (r : ℕ) (m : Fin r → ℕ) (mLast : ℕ) : Type
+inductive G (r : ℕ) (m : Fin r → ℕ) (mLast : ℕ) : Type
   | x (i : Fin r) (j : Fin (m i))
   | xLast (j : Fin mLast)
   | y (i : Fin r)
@@ -15,10 +15,14 @@ inductive Ground (r : ℕ) (m : Fin r → ℕ) (mLast : ℕ) : Type
 
 section Construction
 
-variable {r : ℕ} {m : Fin r → ℕ} {mLast : ℕ}
+abbrev Fs (r : ℕ) (m : Fin r → ℕ) (q : ℕ) : Type := Finset (G r m q)
+abbrev Fs2 (r : ℕ) (m : Fin r → ℕ) (q : ℕ) : Type := Finset (Finset (G r m q))
+abbrev Fsp (r : ℕ) (m : Fin r → ℕ) (q : ℕ) : Type := Finset (Finset (G r m q) × Finset (G r m q))
+
+variable {r : ℕ} {m : Fin r → ℕ} {q : ℕ}
 
 def groundEquiv :
-    Ground r m mLast ≃ ((Σ i : Fin r, Fin (m i)) ⊕ Fin mLast) ⊕ (Fin r ⊕ Unit) where
+    G r m q ≃ ((Σ i : Fin r, Fin (m i)) ⊕ Fin q) ⊕ (Fin r ⊕ Unit) where
   toFun
     | .x i j => .inl (.inl ⟨i, j⟩)
     | .xLast j => .inl (.inr j)
@@ -33,63 +37,63 @@ def groundEquiv :
   right_inv s := by
     rcases s with (⟨i, j⟩ | j) | (i | ⟨⟩) <;> rfl
 
-instance instFintypeGround : Fintype (Ground r m mLast) :=
+instance instFintypeGround : Fintype (G r m q) :=
   Fintype.ofEquiv _ groundEquiv.symm
 
 lemma card_ground :
-    Fintype.card (Ground r m mLast) = (∑ i : Fin r, m i) + mLast + r + 1 := by
+    Fintype.card (G r m q) = (∑ i : Fin r, m i) + q + r + 1 := by
   rw [Fintype.card_congr groundEquiv]
   simp [Fintype.card_sum, Fintype.card_sigma, add_assoc]
 
 /-- The block `X_i` (`i : Fin r`). -/
-def X (i : Fin r) : Finset (Ground r m mLast) :=
-  Finset.univ.map ⟨Ground.x i, fun _ _ h => by cases h; rfl⟩
+def X (i : Fin r) : Fs r m q :=
+  Finset.univ.map ⟨G.x i, fun _ _ h => by cases h; rfl⟩
 
 /-- The distinguished last block `X_{k-1}`. -/
-def XLast : Finset (Ground r m mLast) :=
-  Finset.univ.map ⟨Ground.xLast, fun _ _ h => by cases h; rfl⟩
+def K : Fs r m q :=
+  Finset.univ.map ⟨G.xLast, fun _ _ h => by cases h; rfl⟩
 
 /-- The set `Y = {y_0, ..., y_{r-1}}`. -/
-def Y : Finset (Ground r m mLast) :=
-  Finset.univ.map ⟨Ground.y, fun _ _ h => by cases h; rfl⟩
+def Y : Fs r m q :=
+  Finset.univ.map ⟨G.y, fun _ _ h => by cases h; rfl⟩
 
-@[simp] lemma mem_X {i : Fin r} {g : Ground r m mLast} :
-    g ∈ X (m := m) (mLast := mLast) i ↔ ∃ j : Fin (m i), g = Ground.x i j := by
+@[simp] lemma mem_X {i : Fin r} {g : G r m q} :
+    g ∈ X (m := m) (q := q) i ↔ ∃ j : Fin (m i), g = G.x i j := by
   simp only [X, mem_map, mem_univ, true_and, eq_comm]
   rfl
 
-@[simp] lemma mem_XLast {g : Ground r m mLast} :
-    g ∈ (XLast : Finset (Ground r m mLast)) ↔ ∃ j : Fin mLast, g = Ground.xLast j := by
-  simp only [XLast, mem_map, mem_univ, true_and, eq_comm]
+@[simp] lemma mem_XLast {g : G r m q} :
+    g ∈ (K : Fs r m q) ↔ ∃ j : Fin q, g = G.xLast j := by
+  simp only [K, mem_map, mem_univ, true_and, eq_comm]
   rfl
 
-@[simp] lemma mem_Y {g : Ground r m mLast} :
-    g ∈ (Y : Finset (Ground r m mLast)) ↔ ∃ i : Fin r, g = Ground.y i := by
+@[simp] lemma mem_Y {g : G r m q} :
+    g ∈ (Y : Fs r m q) ↔ ∃ i : Fin r, g = G.y i := by
   simp only [Y, mem_map, mem_univ, true_and, eq_comm]
   rfl
 
-@[simp] lemma card_X (i : Fin r) : (X (m := m) (mLast := mLast) i).card = m i := by
+@[simp] lemma card_X (i : Fin r) : (X (m := m) (q := q) i).card = m i := by
   simp [X]
 
-@[simp] lemma card_XLast : (XLast : Finset (Ground r m mLast)).card = mLast := by
-  simp [XLast]
+@[simp] lemma card_XLast : (K : Fs r m q).card = q := by
+  simp [K]
 
-@[simp] lemma card_Y : (Y : Finset (Ground r m mLast)).card = r := by
+@[simp] lemma card_Y : (Y : Fs r m q).card = r := by
   simp [Y]
 
 lemma x_mem_X (i : Fin r) (j : Fin (m i)) :
-    Ground.x i j ∈ X (m := m) (mLast := mLast) i :=
+    G.x i j ∈ X (m := m) (q := q) i :=
   mem_X.mpr ⟨j, rfl⟩
 
-lemma xLast_mem_XLast (j : Fin mLast) :
-    Ground.xLast j ∈ (XLast : Finset (Ground r m mLast)) :=
+lemma xLast_mem_XLast (j : Fin q) :
+    G.xLast j ∈ (K : Fs r m q) :=
   mem_XLast.mpr ⟨j, rfl⟩
 
-lemma y_mem_Y (i : Fin r) : Ground.y i ∈ (Y : Finset (Ground r m mLast)) :=
+lemma y_mem_Y (i : Fin r) : G.y i ∈ (Y : Fs r m q) :=
   mem_Y.mpr ⟨i, rfl⟩
 
 lemma disjoint_X_X {i j : Fin r} (hij : i ≠ j) :
-    Disjoint (X (m := m) (mLast := mLast) i) (X j) := by
+    Disjoint (X (m := m) (q := q) i) (X j) := by
   rw [Finset.disjoint_left]
   intro g h1 h2
   rcases mem_X.mp h1 with ⟨_, rfl⟩
@@ -98,7 +102,7 @@ lemma disjoint_X_X {i j : Fin r} (hij : i ≠ j) :
   exact hij rfl
 
 lemma disjoint_X_XLast (i : Fin r) :
-    Disjoint (X (m := m) (mLast := mLast) i) XLast := by
+    Disjoint (X (m := m) (q := q) i) K := by
   rw [Finset.disjoint_left]
   intro g h1 h2
   rcases mem_X.mp h1 with ⟨_, rfl⟩
@@ -106,7 +110,7 @@ lemma disjoint_X_XLast (i : Fin r) :
   cases h
 
 lemma disjoint_X_Y (i : Fin r) :
-    Disjoint (X (m := m) (mLast := mLast) i) Y := by
+    Disjoint (X (m := m) (q := q) i) Y := by
   rw [Finset.disjoint_left]
   intro g h1 h2
   rcases mem_X.mp h1 with ⟨_, rfl⟩
@@ -114,7 +118,7 @@ lemma disjoint_X_Y (i : Fin r) :
   cases h
 
 lemma disjoint_XLast_Y :
-    Disjoint (XLast : Finset (Ground r m mLast)) Y := by
+    Disjoint (K : Fs r m q) Y := by
   rw [Finset.disjoint_left]
   intro g h1 h2
   rcases mem_XLast.mp h1 with ⟨_, rfl⟩
@@ -122,38 +126,38 @@ lemma disjoint_XLast_Y :
   cases h
 
 lemma disjoint_X_yz (i : Fin r) :
-    Disjoint (X (m := m) (mLast := mLast) i) ({Ground.y i, Ground.z} : Finset _) := by
+    Disjoint (X (m := m) (q := q) i) ({G.y i, G.z} : Finset _) := by
   rw [Finset.disjoint_left]
   intro g h1 h2
   rcases mem_X.mp h1 with ⟨_, rfl⟩
   simp at h2
 
-lemma z_not_mem_X (i : Fin r) : Ground.z ∉ X (m := m) (mLast := mLast) i := by
+lemma z_not_mem_X (i : Fin r) : G.z ∉ X (m := m) (q := q) i := by
   intro h; rcases mem_X.mp h with ⟨_, h⟩; cases h
 
-lemma z_not_mem_XLast : Ground.z ∉ (XLast : Finset (Ground r m mLast)) := by
+lemma z_not_mem_XLast : G.z ∉ (K : Fs r m q) := by
   intro h; rcases mem_XLast.mp h with ⟨_, h⟩; cases h
 
-lemma z_not_mem_Y : Ground.z ∉ (Y : Finset (Ground r m mLast)) := by
+lemma z_not_mem_Y : G.z ∉ (Y : Fs r m q) := by
   intro h; rcases mem_Y.mp h with ⟨_, h⟩; cases h
 
 /-- Family `H_i` for `i : Fin r`. -/
-def H (i : Fin r) : Finset (Finset (Ground r m mLast)) :=
+def H (i : Fin r) : Fs2 r m q :=
   insert (X i)
-    (((X i).powerset.erase (X i) ×ˢ ({Ground.y i, Ground.z} : Finset _).powerset).image
+    (((X i).powerset.erase (X i) ×ˢ ({G.y i, G.z} : Finset _).powerset).image
       (fun p => p.1 ∪ p.2))
 
 /-- Family `H_{k-1}`. -/
-def HLast : Finset (Finset (Ground r m mLast)) :=
-  ((XLast.powerset.erase XLast ×ˢ Y.powerset).image (fun p => p.1 ∪ p.2)) ∪
-    ((Y.powerset.filter (fun B => B.card ≤ r - 2)).image (fun B => XLast ∪ B))
+def HLast : Fs2 r m q :=
+  ((K.powerset.erase K ×ˢ Y.powerset).image (fun p => p.1 ∪ p.2)) ∪
+    ((Y.powerset.filter (fun B => B.card ≤ r - 2)).image (fun B => K ∪ B))
 
 /-- Union of `H_i` over `i : Fin r`. -/
-def HUnion : Finset (Finset (Ground r m mLast)) :=
-  Finset.univ.biUnion (H (m := m) (mLast := mLast))
+def HUnion : Fs2 r m q :=
+  Finset.univ.biUnion (H (m := m) (q := q))
 
 /-- The complementary family `Fbar`. -/
-def Fbar : Finset (Finset (Ground r m mLast)) :=
+def Fbar : Fs2 r m q :=
   HUnion ∪ HLast
 
 lemma inter_union_of_disjoint {α : Type*} [DecidableEq α] {U V A B : Finset α}
@@ -177,8 +181,8 @@ lemma inter_union_of_disjoint {α : Type*} [DecidableEq α] {U V A B : Finset α
     · intro hB'
       exact ⟨Or.inr hB', hB hB'⟩
 
-lemma mem_H_iff (i : Fin r) (S : Finset (Ground r m mLast)) :
-    S ∈ H i ↔ S = X i ∨ (S ⊆ X i ∪ {Ground.y i, Ground.z} ∧ ¬ X i ⊆ S) := by
+lemma mem_H_iff (i : Fin r) (S : Fs r m q) :
+    S ∈ H i ↔ S = X i ∨ (S ⊆ X i ∪ {G.y i, G.z} ∧ ¬ X i ⊆ S) := by
   simp only [H, mem_insert, mem_image, mem_product, mem_erase, mem_powerset]
   constructor
   · rintro (rfl | ⟨⟨A, B⟩, ⟨⟨hAne, hA⟩, hB⟩, rfl⟩)
@@ -195,7 +199,7 @@ lemma mem_H_iff (i : Fin r) (S : Finset (Ground r m mLast)) :
   · rintro (rfl | ⟨hsub, hnot⟩)
     · exact Or.inl rfl
     · right
-      refine ⟨(S ∩ X i, S ∩ {Ground.y i, Ground.z}), ⟨⟨?_, inter_subset_right⟩, inter_subset_right⟩, ?_⟩
+      refine ⟨(S ∩ X i, S ∩ {G.y i, G.z}), ⟨⟨?_, inter_subset_right⟩, inter_subset_right⟩, ?_⟩
       · intro heq
         apply hnot
         rw [← heq]
@@ -209,9 +213,9 @@ lemma mem_H_iff (i : Fin r) (S : Finset (Ground r m mLast)) :
           · exact Or.inl ⟨hg, h1⟩
           · exact Or.inr ⟨hg, h2⟩
 
-lemma mem_HLast_iff (S : Finset (Ground r m mLast)) :
-    S ∈ (HLast : Finset (Finset (Ground r m mLast))) ↔
-      S ⊆ XLast ∪ Y ∧ (XLast ⊆ S → (S ∩ Y).card ≤ r - 2) := by
+lemma mem_HLast_iff (S : Fs r m q) :
+    S ∈ (HLast : Fs2 r m q) ↔
+      S ⊆ K ∪ Y ∧ (K ⊆ S → (S ∩ Y).card ≤ r - 2) := by
   simp only [HLast, mem_union, mem_image, mem_product, mem_erase, mem_powerset, mem_filter]
   constructor
   · rintro (⟨⟨A, B⟩, ⟨⟨hAne, hA⟩, hB⟩, rfl⟩ | ⟨B, ⟨hB, hBcard⟩, rfl⟩)
@@ -219,7 +223,7 @@ lemma mem_HLast_iff (S : Finset (Ground r m mLast)) :
       refine ⟨Finset.union_subset_union hA hB, ?_⟩
       intro hsub
       have h1 := (inter_union_of_disjoint disjoint_XLast_Y hA hB).1
-      have : XLast ⊆ A := by
+      have : K ⊆ A := by
         rw [← h1]
         exact Finset.subset_inter hsub Subset.rfl
       exact False.elim (hAne (Finset.Subset.antisymm hA this))
@@ -228,7 +232,7 @@ lemma mem_HLast_iff (S : Finset (Ground r m mLast)) :
       rw [(inter_union_of_disjoint disjoint_XLast_Y Subset.rfl hB).2]
       exact hBcard
   · rintro ⟨hsub, hcond⟩
-    by_cases hX : XLast ⊆ S
+    by_cases hX : K ⊆ S
     · right
       refine ⟨S ∩ Y, ⟨inter_subset_right, hcond hX⟩, ?_⟩
       ext g
@@ -242,7 +246,7 @@ lemma mem_HLast_iff (S : Finset (Ground r m mLast)) :
         · exact Or.inl h1
         · exact Or.inr ⟨hg, h2⟩
     · left
-      refine ⟨(S ∩ XLast, S ∩ Y), ⟨⟨?_, inter_subset_right⟩, inter_subset_right⟩, ?_⟩
+      refine ⟨(S ∩ K, S ∩ Y), ⟨⟨?_, inter_subset_right⟩, inter_subset_right⟩, ?_⟩
       · intro heq
         apply hX
         rw [← heq]
@@ -256,11 +260,11 @@ lemma mem_HLast_iff (S : Finset (Ground r m mLast)) :
           · exact Or.inl ⟨hg, h1⟩
           · exact Or.inr ⟨hg, h2⟩
 
-lemma X_mem_H (i : Fin r) : X (m := m) (mLast := mLast) i ∈ H i :=
+lemma X_mem_H (i : Fin r) : X (m := m) (q := q) i ∈ H i :=
   (mem_H_iff i _).mpr (Or.inl rfl)
 
-lemma H_subset_X_yz {i : Fin r} {S : Finset (Ground r m mLast)} (hS : S ∈ H i) :
-    S ⊆ X i ∪ {Ground.y i, Ground.z} := by
+lemma H_subset_X_yz {i : Fin r} {S : Fs r m q} (hS : S ∈ H i) :
+    S ⊆ X i ∪ {G.y i, G.z} := by
   rcases (mem_H_iff i S).mp hS with rfl | ⟨hsub, _⟩
   · exact subset_union_left
   · exact hsub
@@ -275,17 +279,17 @@ lemma add_one_le_two_pow (d : ℕ) : d + 1 ≤ 2 ^ d := by
     omega
 
 lemma card_H (i : Fin r) :
-    (H (m := m) (mLast := mLast) i).card = 4 * 2 ^ (m i) - 3 := by
-  set D : Finset (Finset (Ground r m mLast) × Finset (Ground r m mLast)) :=
-    (X i).powerset.erase (X i) ×ˢ ({Ground.y i, Ground.z} : Finset _).powerset
-  have hnotmem : X (m := m) (mLast := mLast) i ∉ D.image (fun p => p.1 ∪ p.2) := by
+    (H (m := m) (q := q) i).card = 4 * 2 ^ (m i) - 3 := by
+  set D : Fsp r m q :=
+    (X i).powerset.erase (X i) ×ˢ ({G.y i, G.z} : Finset _).powerset
+  have hnotmem : X (m := m) (q := q) i ∉ D.image (fun p => p.1 ∪ p.2) := by
     simp only [D, mem_image, mem_product, mem_erase, mem_powerset]
     rintro ⟨⟨A, B⟩, ⟨⟨hAne, hA⟩, hB⟩, heq⟩
     dsimp only at hAne hA hB heq
     have h1 := (inter_union_of_disjoint (disjoint_X_yz i) hA hB).1
     rw [heq, inter_self] at h1
     exact hAne h1.symm
-  have hinj : Set.InjOn (fun p : Finset (Ground r m mLast) × Finset (Ground r m mLast) => p.1 ∪ p.2)
+  have hinj : Set.InjOn (fun p : Fs r m q × Fs r m q => p.1 ∪ p.2)
       (D : Set _) := by
     rintro ⟨A₁, B₁⟩ h₁ ⟨A₂, B₂⟩ h₂ heq
     simp only [D, mem_coe, mem_product, mem_erase, mem_powerset] at h₁ h₂
@@ -305,9 +309,9 @@ lemma card_H (i : Fin r) :
   omega
 
 lemma card_filter_le_sub_two (hr : 2 ≤ r) :
-    ((Y : Finset (Ground r m mLast)).powerset.filter (fun B => B.card ≤ r - 2)).card =
+    ((Y : Fs r m q).powerset.filter (fun B => B.card ≤ r - 2)).card =
       2 ^ r - (r + 1) := by
-  have hcompl : (Y : Finset (Ground r m mLast)).powerset.filter (fun B => ¬ B.card ≤ r - 2) =
+  have hcompl : (Y : Fs r m q).powerset.filter (fun B => ¬ B.card ≤ r - 2) =
       insert Y (Y.image (fun y => Y.erase y)) := by
     ext B
     simp only [mem_filter, mem_powerset, not_le, mem_insert, mem_image]
@@ -345,14 +349,14 @@ lemma card_filter_le_sub_two (hr : 2 ≤ r) :
       · refine ⟨erase_subset y Y, ?_⟩
         rw [card_erase_of_mem hyY, card_Y]
         omega
-  have hYnot : (Y : Finset (Ground r m mLast)) ∉ Y.image (fun y => Y.erase y) := by
+  have hYnot : (Y : Fs r m q) ∉ Y.image (fun y => Y.erase y) := by
     simp only [mem_image]
     rintro ⟨y, hyY, heq⟩
     have := congrArg Finset.card heq
     rw [card_erase_of_mem hyY, card_Y] at this
     omega
-  have hinj : Set.InjOn (fun y => (Y : Finset (Ground r m mLast)).erase y)
-      ((Y : Finset (Ground r m mLast)) : Set _) := by
+  have hinj : Set.InjOn (fun y => (Y : Fs r m q).erase y)
+      ((Y : Fs r m q) : Set _) := by
     intro y₁ hy₁ y₂ hy₂ heq
     dsimp only at heq
     by_contra hne
@@ -360,21 +364,21 @@ lemma card_filter_le_sub_two (hr : 2 ≤ r) :
     rw [← heq] at this
     exact (mem_erase.mp this).1 rfl
   have hcard_compl :
-      ((Y : Finset (Ground r m mLast)).powerset.filter (fun B => ¬ B.card ≤ r - 2)).card = r + 1 := by
+      ((Y : Fs r m q).powerset.filter (fun B => ¬ B.card ≤ r - 2)).card = r + 1 := by
     rw [hcompl, card_insert_of_notMem hYnot, card_image_of_injOn hinj, card_Y]
-  have htot := card_filter_add_card_filter_not (s := (Y : Finset (Ground r m mLast)).powerset)
+  have htot := card_filter_add_card_filter_not (s := (Y : Fs r m q).powerset)
     (fun B => B.card ≤ r - 2)
   rw [card_powerset, card_Y, hcard_compl] at htot
   omega
 
 lemma card_HLast (hr : 2 ≤ r) :
-    (HLast (r := r) (m := m) (mLast := mLast)).card = 2 ^ r * 2 ^ mLast - (r + 1) := by
-  set DL : Finset (Finset (Ground r m mLast) × Finset (Ground r m mLast)) :=
-    XLast.powerset.erase XLast ×ˢ Y.powerset
-  set DR : Finset (Finset (Ground r m mLast)) :=
+    (HLast (r := r) (m := m) (q := q)).card = 2 ^ r * 2 ^ q - (r + 1) := by
+  set DL : Fsp r m q :=
+    K.powerset.erase K ×ˢ Y.powerset
+  set DR : Fs2 r m q :=
     Y.powerset.filter (fun B => B.card ≤ r - 2)
   set L := DL.image (fun p => p.1 ∪ p.2)
-  set R := DR.image (fun B => XLast ∪ B)
+  set R := DR.image (fun B => K ∪ B)
   have hdisj : Disjoint L R := by
     rw [Finset.disjoint_left]
     intro S hSL hSR
@@ -387,7 +391,7 @@ lemma card_HLast (hr : 2 ≤ r) :
     have h2 := (inter_union_of_disjoint disjoint_XLast_Y Subset.rfl hB₂).1
     rw [← heq] at h1
     exact hAne (h1.symm.trans h2)
-  have hinjL : Set.InjOn (fun p : Finset (Ground r m mLast) × Finset (Ground r m mLast) => p.1 ∪ p.2)
+  have hinjL : Set.InjOn (fun p : Fs r m q × Fs r m q => p.1 ∪ p.2)
       (DL : Set _) := by
     rintro ⟨A₁, B₁⟩ h₁ ⟨A₂, B₂⟩ h₂ heq
     simp only [DL, mem_coe, mem_product, mem_erase, mem_powerset] at h₁ h₂
@@ -396,7 +400,7 @@ lemma card_HLast (hr : 2 ≤ r) :
     dsimp only at heq
     rw [heq] at e1
     exact Prod.ext (e1.1.symm.trans e2.1) (e1.2.symm.trans e2.2)
-  have hinjR : Set.InjOn (fun B : Finset (Ground r m mLast) => XLast ∪ B) (DR : Set _) := by
+  have hinjR : Set.InjOn (fun B : Fs r m q => K ∪ B) (DR : Set _) := by
     intro B₁ h₁ B₂ h₂ heq
     simp only [DR, mem_coe, mem_filter, mem_powerset] at h₁ h₂
     have e1 := (inter_union_of_disjoint disjoint_XLast_Y Subset.rfl h₁.1).2
@@ -404,35 +408,35 @@ lemma card_HLast (hr : 2 ≤ r) :
     dsimp only at heq
     rw [heq] at e1
     exact e1.symm.trans e2
-  have hLcard : L.card = (2 ^ mLast - 1) * 2 ^ r := by
+  have hLcard : L.card = (2 ^ q - 1) * 2 ^ r := by
     rw [card_image_of_injOn hinjL, card_product,
       card_erase_of_mem (mem_powerset.mpr Subset.rfl), card_powerset, card_powerset,
       card_XLast, card_Y]
   have hRcard : R.card = 2 ^ r - (r + 1) := by
     rw [card_image_of_injOn hinjR, card_filter_le_sub_two hr]
-  have hpowM : 1 ≤ 2 ^ mLast := Nat.one_le_pow _ _ (by decide)
+  have hpowM : 1 ≤ 2 ^ q := Nat.one_le_pow _ _ (by decide)
   have hpowR : r + 1 ≤ 2 ^ r := add_one_le_two_pow r
-  calc (HLast (r := r) (m := m) (mLast := mLast)).card
+  calc (HLast (r := r) (m := m) (q := q)).card
       = L.card + R.card := card_union_of_disjoint hdisj
-    _ = (2 ^ mLast - 1) * 2 ^ r + (2 ^ r - (r + 1)) := by rw [hLcard, hRcard]
-    _ = 2 ^ r * 2 ^ mLast - (r + 1) := by
-      have h1 : (2 ^ mLast - 1) * 2 ^ r + 2 ^ r = 2 ^ r * 2 ^ mLast := by
-        calc (2 ^ mLast - 1) * 2 ^ r + 2 ^ r
-            = (2 ^ mLast - 1 + 1) * 2 ^ r := by ring
-          _ = 2 ^ mLast * 2 ^ r := by rw [Nat.sub_add_cancel hpowM]
-          _ = 2 ^ r * 2 ^ mLast := Nat.mul_comm _ _
+    _ = (2 ^ q - 1) * 2 ^ r + (2 ^ r - (r + 1)) := by rw [hLcard, hRcard]
+    _ = 2 ^ r * 2 ^ q - (r + 1) := by
+      have h1 : (2 ^ q - 1) * 2 ^ r + 2 ^ r = 2 ^ r * 2 ^ q := by
+        calc (2 ^ q - 1) * 2 ^ r + 2 ^ r
+            = (2 ^ q - 1 + 1) * 2 ^ r := by ring
+          _ = 2 ^ q * 2 ^ r := by rw [Nat.sub_add_cancel hpowM]
+          _ = 2 ^ r * 2 ^ q := Nat.mul_comm _ _
       omega
 
-def sharedZ : Finset (Finset (Ground r m mLast)) :=
-  {∅, {Ground.z}}
+def sharedZ : Fs2 r m q :=
+  {∅, {G.z}}
 
-lemma card_sharedZ : (sharedZ (r := r) (m := m) (mLast := mLast)).card = 2 := by
+lemma card_sharedZ : (sharedZ (r := r) (m := m) (q := q)).card = 2 := by
   rw [sharedZ, card_pair]
   intro h
-  exact Finset.singleton_ne_empty Ground.z h.symm
+  exact Finset.singleton_ne_empty G.z h.symm
 
 lemma sharedZ_subset_H (i : Fin r) (hm : 1 ≤ m i) :
-    sharedZ ⊆ H (m := m) (mLast := mLast) i := by
+    sharedZ ⊆ H (m := m) (q := q) i := by
   intro S hS
   simp only [sharedZ, mem_insert, mem_singleton] at hS
   rw [mem_H_iff]
@@ -449,7 +453,7 @@ lemma sharedZ_subset_H (i : Fin r) (hm : 1 ≤ m i) :
     simp at hx
 
 lemma disjoint_H_sdiff_sharedZ {i j : Fin r} (hij : i ≠ j) :
-    Disjoint (H (m := m) (mLast := mLast) i \ sharedZ) (H j \ sharedZ) := by
+    Disjoint (H (m := m) (q := q) i \ sharedZ) (H j \ sharedZ) := by
   rw [Finset.disjoint_left]
   intro S h1 h2
   rcases mem_sdiff.mp h1 with ⟨hi, hnot⟩
@@ -457,7 +461,7 @@ lemma disjoint_H_sdiff_sharedZ {i j : Fin r} (hij : i ≠ j) :
   apply hnot
   have hsub1 := H_subset_X_yz hi
   have hsub2 := H_subset_X_yz hj
-  have hsubZ : S ⊆ {Ground.z} := by
+  have hsubZ : S ⊆ {G.z} := by
     intro g hg
     have g1 := hsub1 hg
     have g2 := hsub2 hg
@@ -476,13 +480,13 @@ lemma disjoint_H_sdiff_sharedZ {i j : Fin r} (hij : i ≠ j) :
   exact Finset.subset_singleton_iff.mp hsubZ
 
 lemma card_HUnion (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) :
-    (HUnion (r := r) (m := m) (mLast := mLast)).card + 5 * r =
+    (HUnion (r := r) (m := m) (q := q)).card + 5 * r =
       2 + 4 * ∑ i : Fin r, 2 ^ (m i) := by
-  have hshared_sub : sharedZ ⊆ (HUnion (r := r) (m := m) (mLast := mLast)) := by
+  have hshared_sub : sharedZ ⊆ (HUnion (r := r) (m := m) (q := q)) := by
     intro S hS
     rw [HUnion, mem_biUnion]
     exact ⟨⟨0, by omega⟩, mem_univ _, sharedZ_subset_H ⟨0, by omega⟩ (hm _) hS⟩
-  have hsdiff_eq : (HUnion (r := r) (m := m) (mLast := mLast)) \ sharedZ =
+  have hsdiff_eq : (HUnion (r := r) (m := m) (q := q)) \ sharedZ =
       Finset.univ.biUnion (fun i : Fin r => H i \ sharedZ) := by
     ext S
     simp only [HUnion, mem_sdiff, mem_biUnion, mem_univ, true_and]
@@ -491,14 +495,14 @@ lemma card_HUnion (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) :
       exact ⟨i, hi, hnot⟩
     · rintro ⟨i, hi, hnot⟩
       exact ⟨⟨i, hi⟩, hnot⟩
-  have hcard_sdiff : ((HUnion (r := r) (m := m) (mLast := mLast)) \ sharedZ).card =
+  have hcard_sdiff : ((HUnion (r := r) (m := m) (q := q)) \ sharedZ).card =
       ∑ i : Fin r, (4 * 2 ^ (m i) - 5) := by
     rw [hsdiff_eq, card_biUnion (fun i _ j _ hij => disjoint_H_sdiff_sharedZ hij)]
     refine Finset.sum_congr rfl (fun i _ => ?_)
-    have hadd := card_sdiff_add_card_eq_card (sharedZ_subset_H (mLast := mLast) i (hm i))
+    have hadd := card_sdiff_add_card_eq_card (sharedZ_subset_H (q := q) i (hm i))
     rw [card_H i, card_sharedZ] at hadd
     omega
-  have hcard_add : ((HUnion (r := r) (m := m) (mLast := mLast)) \ sharedZ).card +
+  have hcard_add : ((HUnion (r := r) (m := m) (q := q)) \ sharedZ).card +
       sharedZ.card = HUnion.card :=
     card_sdiff_add_card_eq_card hshared_sub
   have hsum_add : (∑ i : Fin r, (4 * 2 ^ (m i) - 5)) + 5 * r = 4 * ∑ i : Fin r, 2 ^ (m i) := by
@@ -518,16 +522,16 @@ lemma card_HUnion (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) :
   rw [card_sharedZ, hcard_sdiff] at hcard_add
   omega
 
-lemma inter_HUnion_HLast (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast) :
-    (HUnion (r := r) (m := m) (mLast := mLast)) ∩ HLast =
-      insert ∅ (Finset.univ.image (fun i : Fin r => ({Ground.y i} : Finset _))) := by
+lemma inter_HUnion_HLast (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hq : 1 ≤ q) :
+    (HUnion (r := r) (m := m) (q := q)) ∩ HLast =
+      insert ∅ (Finset.univ.image (fun i : Fin r => ({G.y i} : Finset _))) := by
   ext S
   simp only [mem_inter, HUnion, mem_biUnion, mem_univ, true_and, mem_insert, mem_image]
   constructor
   · rintro ⟨⟨i, hi⟩, hLast⟩
     have hsub1 := H_subset_X_yz hi
     have hsub2 := ((mem_HLast_iff S).mp hLast).1
-    have hsub : S ⊆ {Ground.y i} := by
+    have hsub : S ⊆ {G.y i} := by
       intro g hg
       have g1 := hsub1 hg
       have g2 := hsub2 hg
@@ -562,41 +566,41 @@ lemma inter_HUnion_HLast (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ 
         have := h (xLast_mem_XLast ⟨0, by omega⟩)
         simp at this
 
-lemma card_inter_HUnion_HLast (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast) :
-    ((HUnion (r := r) (m := m) (mLast := mLast)) ∩ HLast).card = r + 1 := by
-  rw [inter_HUnion_HLast hr hm hmLast]
-  have hnot : (∅ : Finset (Ground r m mLast)) ∉
-      Finset.univ.image (fun i : Fin r => ({Ground.y i} : Finset _)) := by
+lemma card_inter_HUnion_HLast (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hq : 1 ≤ q) :
+    ((HUnion (r := r) (m := m) (q := q)) ∩ HLast).card = r + 1 := by
+  rw [inter_HUnion_HLast hr hm hq]
+  have hnot : (∅ : Fs r m q) ∉
+      Finset.univ.image (fun i : Fin r => ({G.y i} : Finset _)) := by
     simp only [mem_image, mem_univ, true_and]
     rintro ⟨i, h⟩
     exact Finset.singleton_ne_empty _ h
-  have hinj : Function.Injective (fun i : Fin r => ({Ground.y i} : Finset (Ground r m mLast))) := by
+  have hinj : Function.Injective (fun i : Fin r => ({G.y i} : Fs r m q)) := by
     intro i j h
     dsimp only at h
-    have hmem : Ground.y i ∈ ({Ground.y j} : Finset (Ground r m mLast)) := by
+    have hmem : G.y i ∈ ({G.y j} : Fs r m q) := by
       rw [← h]; exact mem_singleton_self _
     rw [mem_singleton] at hmem
     cases hmem; rfl
   rw [card_insert_of_notMem hnot, card_image_of_injective _ hinj, card_fin]
 
-lemma card_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast) :
-    (Fbar (r := r) (m := m) (mLast := mLast)).card =
-      4 * (∑ i : Fin r, 2 ^ (m i)) + 2 ^ r * 2 ^ mLast - 7 * r := by
-  have hU := card_union_add_card_inter (HUnion (r := r) (m := m) (mLast := mLast)) HLast
-  have hHU := card_HUnion (mLast := mLast) hr hm
-  have hHL := card_HLast (m := m) (mLast := mLast) hr
-  have hI := card_inter_HUnion_HLast (m := m) (mLast := mLast) hr hm hmLast
-  have hpowM : 1 ≤ 2 ^ mLast := Nat.one_le_pow _ _ (by decide)
+lemma card_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hq : 1 ≤ q) :
+    (Fbar (r := r) (m := m) (q := q)).card =
+      4 * (∑ i : Fin r, 2 ^ (m i)) + 2 ^ r * 2 ^ q - 7 * r := by
+  have hU := card_union_add_card_inter (HUnion (r := r) (m := m) (q := q)) HLast
+  have hHU := card_HUnion (q := q) hr hm
+  have hHL := card_HLast (m := m) (q := q) hr
+  have hI := card_inter_HUnion_HLast (m := m) (q := q) hr hm hq
+  have hpowM : 1 ≤ 2 ^ q := Nat.one_le_pow _ _ (by decide)
   have hpowR : r + 1 ≤ 2 ^ r := add_one_le_two_pow r
-  have hmul : r + 1 ≤ 2 ^ r * 2 ^ mLast :=
+  have hmul : r + 1 ≤ 2 ^ r * 2 ^ q :=
     hpowR.trans (Nat.le_mul_of_pos_right _ hpowM)
   change (HUnion ∪ HLast).card = _
   omega
 
-/-! ## Claim 4: No `r + 2` sets in `Fbar` cover `Ground` -/
+/-! ## Claim 4: No `r + 2` sets in `Fbar` cover `G` -/
 
-lemma mem_H_of_mem_X {S : Finset (Ground r m mLast)} (hS : S ∈ Fbar)
-    {i : Fin r} {j : Fin (m i)} (hx : Ground.x i j ∈ S) : S ∈ H i := by
+lemma mem_H_of_mem_X {S : Fs r m q} (hS : S ∈ Fbar)
+    {i : Fin r} {j : Fin (m i)} (hx : G.x i j ∈ S) : S ∈ H i := by
   rcases mem_union.mp hS with hU | hL
   · rcases mem_biUnion.mp hU with ⟨i', _, hi'⟩
     have hsub := H_subset_X_yz hi' hx
@@ -612,8 +616,8 @@ lemma mem_H_of_mem_X {S : Finset (Ground r m mLast)} (hS : S ∈ Fbar)
     · rcases mem_XLast.mp hXL with ⟨_, heq⟩; cases heq
     · rcases mem_Y.mp hY with ⟨_, heq⟩; cases heq
 
-lemma mem_HLast_of_mem_XLast {S : Finset (Ground r m mLast)} (hS : S ∈ Fbar)
-    {j : Fin mLast} (hx : Ground.xLast j ∈ S) : S ∈ HLast := by
+lemma mem_HLast_of_mem_XLast {S : Fs r m q} (hS : S ∈ Fbar)
+    {j : Fin q} (hx : G.xLast j ∈ S) : S ∈ HLast := by
   rcases mem_union.mp hS with hU | hL
   · rcases mem_biUnion.mp hU with ⟨i', _, hi'⟩
     have hsub := H_subset_X_yz hi' hx
@@ -624,8 +628,8 @@ lemma mem_HLast_of_mem_XLast {S : Finset (Ground r m mLast)} (hS : S ∈ Fbar)
     · cases h
   · exact hL
 
-lemma not_mem_X_of_mem_H_ne {i j : Fin r} (hij : i ≠ j) {S : Finset (Ground r m mLast)}
-    (hS : S ∈ H j) {a : Fin (m i)} : Ground.x i a ∉ S := by
+lemma not_mem_X_of_mem_H_ne {i j : Fin r} (hij : i ≠ j) {S : Fs r m q}
+    (hS : S ∈ H j) {a : Fin (m i)} : G.x i a ∉ S := by
   intro hx
   have hsub := H_subset_X_yz hS hx
   simp only [mem_union, mem_insert, mem_singleton] at hsub
@@ -634,16 +638,16 @@ lemma not_mem_X_of_mem_H_ne {i j : Fin r} (hij : i ≠ j) {S : Finset (Ground r 
   · cases h
   · cases h
 
-lemma not_mem_X_of_mem_HLast {i : Fin r} {S : Finset (Ground r m mLast)}
-    (hS : S ∈ HLast) {a : Fin (m i)} : Ground.x i a ∉ S := by
+lemma not_mem_X_of_mem_HLast {i : Fin r} {S : Fs r m q}
+    (hS : S ∈ HLast) {a : Fin (m i)} : G.x i a ∉ S := by
   intro hx
   have hsub := ((mem_HLast_iff S).mp hS).1 hx
   rcases mem_union.mp hsub with hXL | hY
   · rcases mem_XLast.mp hXL with ⟨_, heq⟩; cases heq
   · rcases mem_Y.mp hY with ⟨_, heq⟩; cases heq
 
-lemma not_mem_XLast_of_mem_H {i : Fin r} {S : Finset (Ground r m mLast)}
-    (hS : S ∈ H i) {a : Fin mLast} : Ground.xLast a ∉ S := by
+lemma not_mem_XLast_of_mem_H {i : Fin r} {S : Fs r m q}
+    (hS : S ∈ H i) {a : Fin q} : G.xLast a ∉ S := by
   intro hx
   have hsub := H_subset_X_yz hS hx
   simp only [mem_union, mem_insert, mem_singleton] at hsub
@@ -652,17 +656,17 @@ lemma not_mem_XLast_of_mem_H {i : Fin r} {S : Finset (Ground r m mLast)}
   · cases h
   · cases h
 
-lemma no_cover_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast)
-    (B : Finset (Finset (Ground r m mLast))) (hBF : B ⊆ Fbar) (hBcard : B.card ≤ r + 2) :
+lemma no_cover_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hq : 1 ≤ q)
+    (B : Fs2 r m q) (hBF : B ⊆ Fbar) (hBcard : B.card ≤ r + 2) :
     B.biUnion id ≠ Finset.univ := by
   intro hcov
-  have hcover : ∀ g : Ground r m mLast, ∃ S ∈ B, g ∈ S := by
+  have hcover : ∀ g : G r m q, ∃ S ∈ B, g ∈ S := by
     intro g
     have : g ∈ B.biUnion id := hcov ▸ mem_univ g
     simpa [mem_biUnion] using this
-  have hTi_ex : ∀ i : Fin r, ∃ S ∈ B, Ground.x i ⟨0, hm i⟩ ∈ S := fun i => hcover _
+  have hTi_ex : ∀ i : Fin r, ∃ S ∈ B, G.x i ⟨0, hm i⟩ ∈ S := fun i => hcover _
   choose Ti hTiB hTix using hTi_ex
-  obtain ⟨TLast, hTLastB, hTLastx⟩ := hcover (Ground.xLast ⟨0, hmLast⟩)
+  obtain ⟨TLast, hTLastB, hTLastx⟩ := hcover (G.xLast ⟨0, hq⟩)
   have hTiH : ∀ i : Fin r, Ti i ∈ H i := fun i => mem_H_of_mem_X (hBF (hTiB i)) (hTix i)
   have hTLastH : TLast ∈ HLast := mem_HLast_of_mem_XLast (hBF hTLastB) hTLastx
   have hTi_inj : Function.Injective Ti := by
@@ -677,7 +681,7 @@ lemma no_cover_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast
     have hx := hTLastx
     rw [← heq] at hx
     exact not_mem_XLast_of_mem_H (hTiH i) hx
-  let B₀ : Finset (Finset (Ground r m mLast)) := insert TLast (Finset.univ.image Ti)
+  let B₀ : Fs2 r m q := insert TLast (Finset.univ.image Ti)
   have hB₀sub : B₀ ⊆ B := by
     intro S hS
     rcases mem_insert.mp hS with rfl | hmem
@@ -704,7 +708,7 @@ lemma no_cover_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast
       have hsubX : X i ⊆ Ti i := by
         intro g hg
         rcases mem_X.mp hg with ⟨a, rfl⟩
-        obtain ⟨U, hUB, hgx⟩ := hcover (Ground.x i a)
+        obtain ⟨U, hUB, hgx⟩ := hcover (G.x i a)
         rw [hBeq] at hUB
         rcases mem_insert.mp hUB with hUS | hUB₀
         · rw [hUS] at hgx
@@ -719,7 +723,7 @@ lemma no_cover_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast
       rcases (mem_H_iff i (Ti i)).mp (hTiH i) with heq | ⟨_, hnot⟩
       · exact heq
       · exact False.elim (hnot hsubX)
-    obtain ⟨U, hUB, hzU⟩ := hcover Ground.z
+    obtain ⟨U, hUB, hzU⟩ := hcover G.z
     rw [hBeq] at hUB
     rcases mem_insert.mp hUB with hUS | hUB₀
     · rw [hUS] at hzU
@@ -738,10 +742,10 @@ lemma no_cover_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast
         exact z_not_mem_X j hzU
   · -- Case 1: no set in B \ B₀ lies in HLast.
     push Not at hcase
-    have hXLast_sub : XLast ⊆ TLast := by
+    have hXLast_sub : K ⊆ TLast := by
       intro g hg
       rcases mem_XLast.mp hg with ⟨a, rfl⟩
-      obtain ⟨U, hUB, hgx⟩ := hcover (Ground.xLast a)
+      obtain ⟨U, hUB, hgx⟩ := hcover (G.xLast a)
       by_cases hU₀ : U ∈ B₀
       · rcases mem_insert.mp hU₀ with rfl | hUim
         · exact hgx
@@ -767,7 +771,7 @@ lemma no_cover_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast
       have hsubX : X i ⊆ Ti i := by
         intro g hg
         rcases mem_X.mp hg with ⟨a, rfl⟩
-        obtain ⟨U, hUB, hgx⟩ := hcover (Ground.x i a)
+        obtain ⟨U, hUB, hgx⟩ := hcover (G.x i a)
         by_cases hU₀ : U ∈ B₀
         · rcases mem_insert.mp hU₀ with rfl | hUim
           · exact False.elim (not_mem_X_of_mem_HLast hTLastH hgx)
@@ -780,10 +784,10 @@ lemma no_cover_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast
       rcases (mem_H_iff i (Ti i)).mp (hTiH i) with heq | ⟨_, hnot⟩
       · exact heq
       · exact False.elim (hnot hsubX)
-    have hY_sub : (Y : Finset (Ground r m mLast)) ⊆ insert (Ground.y t) (TLast ∩ Y) := by
+    have hY_sub : (Y : Fs r m q) ⊆ insert (G.y t) (TLast ∩ Y) := by
       intro g hgY
       obtain ⟨U, hUB, hgU⟩ := hcover g
-      have hmem_t : ∀ V : Finset (Ground r m mLast), V ∈ H t → g ∈ V → g = Ground.y t := by
+      have hmem_t : ∀ V : Fs r m q, V ∈ H t → g ∈ V → g = G.y t := by
         intro V hVt hgV
         have hsub := H_subset_X_yz hVt hgV
         simp only [mem_union, mem_insert, mem_singleton] at hsub
@@ -802,15 +806,15 @@ lemma no_cover_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast
             exact False.elim (Finset.disjoint_left.mp (disjoint_X_Y j) hgU hgY)
       · exact mem_insert.mpr (Or.inl (hmem_t U (ht U (mem_sdiff.mpr ⟨hUB, hU₀⟩)) hgU))
     have hcardY := card_le_card hY_sub
-    have hcardIns := card_insert_le (Ground.y t) (TLast ∩ Y)
+    have hcardIns := card_insert_le (G.y t) (TLast ∩ Y)
     rw [card_Y] at hcardY
     omega
 
 /-! ## Claim 5: Every `T ∉ Fbar` is covered together with `≤ r + 1` sets from `Fbar` -/
 
-lemma erase_X_union_mem_H (i : Fin r) (j : Fin (m i)) (B : Finset (Ground r m mLast))
-    (hB : B ⊆ {Ground.y i, Ground.z}) :
-    (X (m := m) (mLast := mLast) i).erase (Ground.x i j) ∪ B ∈ H i := by
+lemma erase_X_union_mem_H (i : Fin r) (j : Fin (m i)) (B : Fs r m q)
+    (hB : B ⊆ {G.y i, G.z}) :
+    (X (m := m) (q := q) i).erase (G.x i j) ∪ B ∈ H i := by
   rw [mem_H_iff]
   right
   refine ⟨Finset.union_subset_union (erase_subset _ _) hB, ?_⟩
@@ -821,7 +825,7 @@ lemma erase_X_union_mem_H (i : Fin r) (j : Fin (m i)) (B : Finset (Ground r m mL
   · have := hB h2; simp at this
 
 lemma yz_mem_H (i : Fin r) (hm : 1 ≤ m i) :
-    ({Ground.y i, Ground.z} : Finset (Ground r m mLast)) ∈ H i := by
+    ({G.y i, G.z} : Fs r m q) ∈ H i := by
   rw [mem_H_iff]
   right
   refine ⟨subset_union_right, ?_⟩
@@ -830,20 +834,20 @@ lemma yz_mem_H (i : Fin r) (hm : 1 ≤ m i) :
   simp at hx
 
 lemma XLast_union_Y_erase_two_mem_HLast {i j : Fin r} (hij : i ≠ j) :
-    XLast ∪ ((Y : Finset (Ground r m mLast)).erase (Ground.y i)).erase (Ground.y j) ∈ HLast := by
+    K ∪ ((Y : Fs r m q).erase (G.y i)).erase (G.y j) ∈ HLast := by
   rw [mem_HLast_iff]
   refine ⟨Finset.union_subset_union Subset.rfl ((erase_subset _ _).trans (erase_subset _ _)), ?_⟩
   intro _
-  have hsub : ((Y : Finset (Ground r m mLast)).erase (Ground.y i)).erase (Ground.y j) ⊆ Y :=
+  have hsub : ((Y : Fs r m q).erase (G.y i)).erase (G.y j) ⊆ Y :=
     (erase_subset _ _).trans (erase_subset _ _)
   rw [(inter_union_of_disjoint disjoint_XLast_Y Subset.rfl hsub).2]
-  have hyj : Ground.y j ∈ (Y : Finset (Ground r m mLast)).erase (Ground.y i) :=
+  have hyj : G.y j ∈ (Y : Fs r m q).erase (G.y i) :=
     mem_erase.mpr ⟨fun h => hij (by cases h; rfl), y_mem_Y j⟩
   rw [card_erase_of_mem hyj, card_erase_of_mem (y_mem_Y i), card_Y]
   omega
 
-lemma XLast_erase_union_Y_mem_HLast (j : Fin mLast) :
-    (XLast : Finset (Ground r m mLast)).erase (Ground.xLast j) ∪ Y ∈ HLast := by
+lemma XLast_erase_union_Y_mem_HLast (j : Fin q) :
+    (K : Fs r m q).erase (G.xLast j) ∪ Y ∈ HLast := by
   rw [mem_HLast_iff]
   refine ⟨Finset.union_subset_union (erase_subset _ _) Subset.rfl, ?_⟩
   intro hsub
@@ -852,51 +856,51 @@ lemma XLast_erase_union_Y_mem_HLast (j : Fin mLast) :
   · exact False.elim ((mem_erase.mp h1).1 rfl)
   · rcases mem_Y.mp h2 with ⟨_, hh⟩; cases hh
 
-lemma XLast_mem_HLast : (XLast : Finset (Ground r m mLast)) ∈ HLast := by
+lemma XLast_mem_HLast : (K : Fs r m q) ∈ HLast := by
   rw [mem_HLast_iff]
   refine ⟨subset_union_left, ?_⟩
   intro _
-  have : (XLast : Finset (Ground r m mLast)) ∩ Y = ∅ :=
+  have : (K : Fs r m q) ∩ Y = ∅ :=
     Finset.disjoint_iff_inter_eq_empty.mp disjoint_XLast_Y
   rw [this, card_empty]
   exact Nat.zero_le _
 
-lemma Y_mem_HLast (hmLast : 1 ≤ mLast) : (Y : Finset (Ground r m mLast)) ∈ HLast := by
+lemma Y_mem_HLast (hq : 1 ≤ q) : (Y : Fs r m q) ∈ HLast := by
   rw [mem_HLast_iff]
   refine ⟨subset_union_right, ?_⟩
   intro hsub
-  have hx := hsub (xLast_mem_XLast ⟨0, hmLast⟩)
+  have hx := hsub (xLast_mem_XLast ⟨0, hq⟩)
   rcases mem_Y.mp hx with ⟨_, hh⟩; cases hh
 
-lemma mem_Fbar_of_H {i : Fin r} {S : Finset (Ground r m mLast)} (h : S ∈ H i) : S ∈ Fbar :=
+lemma mem_Fbar_of_H {i : Fin r} {S : Fs r m q} (h : S ∈ H i) : S ∈ Fbar :=
   mem_union_left _ (mem_biUnion.mpr ⟨i, mem_univ _, h⟩)
 
-lemma mem_Fbar_of_HLast {S : Finset (Ground r m mLast)} (h : S ∈ HLast) : S ∈ Fbar :=
+lemma mem_Fbar_of_HLast {S : Fs r m q} (h : S ∈ HLast) : S ∈ Fbar :=
   mem_union_right _ h
 
-lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLast : 1 ≤ mLast)
-    (T : Finset (Ground r m mLast)) (hT : T ∉ Fbar) :
-    ∃ B : Finset (Finset (Ground r m mLast)),
+lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hq : 1 ≤ q)
+    (T : Fs r m q) (hT : T ∉ Fbar) :
+    ∃ B : Fs2 r m q,
       B ⊆ Fbar ∧ B.card ≤ r + 1 ∧ T ∪ B.biUnion id = Finset.univ := by
   have hT_not_H : ∀ i : Fin r, T ∉ H i := fun i hi => hT (mem_Fbar_of_H hi)
   have hT_not_HLast : T ∉ HLast := fun hL => hT (mem_Fbar_of_HLast hL)
-  have mk_cov : ∀ B : Finset (Finset (Ground r m mLast)),
-      (∀ g : Ground r m mLast, g ∈ T ∨ ∃ S ∈ B, g ∈ S) →
+  have mk_cov : ∀ B : Fs2 r m q,
+      (∀ g : G r m q, g ∈ T ∨ ∃ S ∈ B, g ∈ S) →
       T ∪ B.biUnion id = Finset.univ := by
     intro B h
     ext g
     simp only [mem_union, mem_biUnion, id_eq, mem_univ, iff_true]
     exact h g
   -- Case 1a: T meets two distinct X_i, X_j
-  by_cases h1a : ∃ i j : Fin r, i ≠ j ∧ (∃ a, Ground.x i a ∈ T) ∧ (∃ b, Ground.x j b ∈ T)
+  by_cases h1a : ∃ i j : Fin r, i ≠ j ∧ (∃ a, G.x i a ∈ T) ∧ (∃ b, G.x j b ∈ T)
   · rcases h1a with ⟨i, j, hij, ⟨a, hxa⟩, ⟨b, hxb⟩⟩
-    let S₁ : Finset (Ground r m mLast) := (X i).erase (Ground.x i a) ∪ {Ground.y i, Ground.z}
-    let S₂ : Finset (Ground r m mLast) := (X j).erase (Ground.x j b) ∪ {Ground.y j}
-    let S₃ : Finset (Ground r m mLast) :=
-      XLast ∪ ((Y : Finset (Ground r m mLast)).erase (Ground.y i)).erase (Ground.y j)
-    let others : Finset (Finset (Ground r m mLast)) :=
-      ((Finset.univ.erase i).erase j).image (X (m := m) (mLast := mLast))
-    let B : Finset (Finset (Ground r m mLast)) := insert S₁ (insert S₂ (insert S₃ others))
+    let S₁ : Fs r m q := (X i).erase (G.x i a) ∪ {G.y i, G.z}
+    let S₂ : Fs r m q := (X j).erase (G.x j b) ∪ {G.y j}
+    let S₃ : Fs r m q :=
+      K ∪ ((Y : Fs r m q).erase (G.y i)).erase (G.y j)
+    let others : Fs2 r m q :=
+      ((Finset.univ.erase i).erase j).image (X (m := m) (q := q))
+    let B : Fs2 r m q := insert S₁ (insert S₂ (insert S₃ others))
     refine ⟨B, ?_, ?_, mk_cov B ?_⟩
     · intro U hU
       simp only [B, mem_insert, others, mem_image] at hU
@@ -942,15 +946,15 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
           · exact Or.inr ⟨S₃, by simp [B], mem_union_right _ (mem_erase.mpr ⟨fun h => hℓj (by cases h; rfl), mem_erase.mpr ⟨fun h => hℓi (by cases h; rfl), y_mem_Y ℓ⟩⟩)⟩
       | z =>
         exact Or.inr ⟨S₁, by simp [B], mem_union_right _ (by simp)⟩
-  -- Case 1b: T meets some X_i AND meets XLast
-  by_cases h1b : (∃ i : Fin r, ∃ a, Ground.x i a ∈ T) ∧ (∃ b, Ground.xLast b ∈ T)
+  -- Case 1b: T meets some X_i AND meets K
+  by_cases h1b : (∃ i : Fin r, ∃ a, G.x i a ∈ T) ∧ (∃ b, G.xLast b ∈ T)
   · rcases h1b with ⟨⟨i, a, hxa⟩, ⟨b, hxb⟩⟩
-    let S₁ : Finset (Ground r m mLast) := (X i).erase (Ground.x i a) ∪ {Ground.y i, Ground.z}
-    let S₂ : Finset (Ground r m mLast) :=
-      (XLast : Finset (Ground r m mLast)).erase (Ground.xLast b) ∪ Y
-    let others : Finset (Finset (Ground r m mLast)) :=
-      (Finset.univ.erase i).image (X (m := m) (mLast := mLast))
-    let B : Finset (Finset (Ground r m mLast)) := insert S₁ (insert S₂ others)
+    let S₁ : Fs r m q := (X i).erase (G.x i a) ∪ {G.y i, G.z}
+    let S₂ : Fs r m q :=
+      (K : Fs r m q).erase (G.xLast b) ∪ Y
+    let others : Fs2 r m q :=
+      (Finset.univ.erase i).image (X (m := m) (q := q))
+    let B : Fs2 r m q := insert S₁ (insert S₂ others)
     refine ⟨B, ?_, ?_, mk_cov B ?_⟩
     · intro U hU
       simp only [B, mem_insert, others, mem_image] at hU
@@ -984,18 +988,18 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
         exact Or.inr ⟨S₂, by simp [B], mem_union_right _ (y_mem_Y ℓ)⟩
       | z =>
         exact Or.inr ⟨S₁, by simp [B], mem_union_right _ (by simp)⟩
-  -- Case 2: T meets some X_i (and hence meets no other X_j and no XLast)
-  by_cases h2 : ∃ i : Fin r, ∃ a, Ground.x i a ∈ T
+  -- Case 2: T meets some X_i (and hence meets no other X_j and no K)
+  by_cases h2 : ∃ i : Fin r, ∃ a, G.x i a ∈ T
   · rcases h2 with ⟨i, a, hxa⟩
     -- Subcase 2a: y_j ∈ T for some j ≠ i
-    by_cases h2a : ∃ j : Fin r, j ≠ i ∧ Ground.y j ∈ T
+    by_cases h2a : ∃ j : Fin r, j ≠ i ∧ G.y j ∈ T
     · rcases h2a with ⟨j, hji, hyj⟩
-      let S₁ : Finset (Ground r m mLast) := (X i).erase (Ground.x i a) ∪ {Ground.y i, Ground.z}
-      let S₂ : Finset (Ground r m mLast) :=
-        XLast ∪ ((Y : Finset (Ground r m mLast)).erase (Ground.y i)).erase (Ground.y j)
-      let others : Finset (Finset (Ground r m mLast)) :=
-        (Finset.univ.erase i).image (X (m := m) (mLast := mLast))
-      let B : Finset (Finset (Ground r m mLast)) := insert S₁ (insert S₂ others)
+      let S₁ : Fs r m q := (X i).erase (G.x i a) ∪ {G.y i, G.z}
+      let S₂ : Fs r m q :=
+        K ∪ ((Y : Fs r m q).erase (G.y i)).erase (G.y j)
+      let others : Fs2 r m q :=
+        (Finset.univ.erase i).image (X (m := m) (q := q))
+      let B : Fs2 r m q := insert S₁ (insert S₂ others)
       refine ⟨B, ?_, ?_, mk_cov B ?_⟩
       · intro U hU
         simp only [B, mem_insert, others, mem_image] at hU
@@ -1032,7 +1036,7 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
         | z =>
           exact Or.inr ⟨S₁, by simp [B], mem_union_right _ (by simp)⟩
     · -- Subcase 2b: T ⊆ X_i ∪ {y_i, z}. Since T ∉ H_i, X_i ⊆ T and (y_i ∈ T ∨ z ∈ T).
-      have hTsub : T ⊆ X i ∪ {Ground.y i, Ground.z} := by
+      have hTsub : T ⊆ X i ∪ {G.y i, G.z} := by
         intro g hg
         cases g with
         | x ℓ c =>
@@ -1049,7 +1053,7 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
       have hXsub : X i ⊆ T := by
         by_contra hnot
         exact hT_not_H i ((mem_H_iff i T).mpr (Or.inr ⟨hTsub, hnot⟩))
-      have hyz : Ground.y i ∈ T ∨ Ground.z ∈ T := by
+      have hyz : G.y i ∈ T ∨ G.z ∈ T := by
         by_contra hnone
         push Not at hnone
         apply hT_not_H i
@@ -1070,12 +1074,12 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
           · exact ⟨⟨1, by omega⟩, by rw [hi0]; intro h; simp [Fin.ext_iff] at h⟩
           · exact ⟨⟨0, by omega⟩, fun h => hi0 h.symm⟩
         rcases hj_ex with ⟨j, hji⟩
-        let S₁ : Finset (Ground r m mLast) := {Ground.y j, Ground.z}
-        let S₂ : Finset (Ground r m mLast) :=
-          XLast ∪ ((Y : Finset (Ground r m mLast)).erase (Ground.y i)).erase (Ground.y j)
-        let others : Finset (Finset (Ground r m mLast)) :=
-          (Finset.univ.erase i).image (X (m := m) (mLast := mLast))
-        let B : Finset (Finset (Ground r m mLast)) := insert S₁ (insert S₂ others)
+        let S₁ : Fs r m q := {G.y j, G.z}
+        let S₂ : Fs r m q :=
+          K ∪ ((Y : Fs r m q).erase (G.y i)).erase (G.y j)
+        let others : Fs2 r m q :=
+          (Finset.univ.erase i).image (X (m := m) (q := q))
+        let B : Fs2 r m q := insert S₁ (insert S₂ others)
         refine ⟨B, ?_, ?_, mk_cov B ?_⟩
         · intro U hU
           simp only [B, mem_insert, others, mem_image] at hU
@@ -1109,21 +1113,21 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
           | z =>
             exact Or.inr ⟨S₁, by simp [B], by simp [S₁]⟩
       · -- Type 3b: X_i ⊆ T and z ∈ T.
-        let others : Finset (Finset (Ground r m mLast)) :=
-          (Finset.univ.erase i).image (X (m := m) (mLast := mLast))
-        let B : Finset (Finset (Ground r m mLast)) := insert XLast (insert Y others)
+        let others : Fs2 r m q :=
+          (Finset.univ.erase i).image (X (m := m) (q := q))
+        let B : Fs2 r m q := insert K (insert Y others)
         refine ⟨B, ?_, ?_, mk_cov B ?_⟩
         · intro U hU
           simp only [B, mem_insert, others, mem_image] at hU
           rcases hU with rfl | rfl | ⟨ℓ, _, rfl⟩
           · exact mem_Fbar_of_HLast XLast_mem_HLast
-          · exact mem_Fbar_of_HLast (Y_mem_HLast hmLast)
+          · exact mem_Fbar_of_HLast (Y_mem_HLast hq)
           · exact mem_Fbar_of_H (X_mem_H ℓ)
         · have hcard_oth : others.card ≤ r - 1 := by
             calc others.card ≤ (Finset.univ.erase i).card := card_image_le
               _ = r - 1 := by rw [card_erase_of_mem (mem_univ i), card_fin]
-          have h1 := card_insert_le (XLast : Finset (Ground r m mLast)) (insert Y others)
-          have h2' := card_insert_le (Y : Finset (Ground r m mLast)) others
+          have h1 := card_insert_le (K : Fs r m q) (insert Y others)
+          have h2' := card_insert_le (Y : Fs r m q) others
           dsimp only [B]
           omega
         · intro g
@@ -1135,21 +1139,21 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
               simp only [B, others, mem_insert, mem_image, mem_erase, mem_univ, and_true]
               exact Or.inr (Or.inr ⟨ℓ, hℓi, rfl⟩)
           | xLast c =>
-            exact Or.inr ⟨XLast, by simp [B], xLast_mem_XLast c⟩
+            exact Or.inr ⟨K, by simp [B], xLast_mem_XLast c⟩
           | y ℓ =>
             exact Or.inr ⟨Y, by simp [B], y_mem_Y ℓ⟩
           | z =>
             exact Or.inl hzT
-  -- Case 3: T meets XLast (and meets no X_i)
-  by_cases h3 : ∃ b, Ground.xLast b ∈ T
+  -- Case 3: T meets K (and meets no X_i)
+  by_cases h3 : ∃ b, G.xLast b ∈ T
   · rcases h3 with ⟨b, hxb⟩
-    by_cases hzT : Ground.z ∈ T
+    by_cases hzT : G.z ∈ T
     · -- Type 4: xLast b ∈ T and z ∈ T
-      let S₁ : Finset (Ground r m mLast) :=
-        (XLast : Finset (Ground r m mLast)).erase (Ground.xLast b) ∪ Y
-      let allX : Finset (Finset (Ground r m mLast)) :=
-        Finset.univ.image (X (m := m) (mLast := mLast))
-      let B : Finset (Finset (Ground r m mLast)) := insert S₁ allX
+      let S₁ : Fs r m q :=
+        (K : Fs r m q).erase (G.xLast b) ∪ Y
+      let allX : Fs2 r m q :=
+        Finset.univ.image (X (m := m) (q := q))
+      let B : Fs2 r m q := insert S₁ allX
       refine ⟨B, ?_, ?_, mk_cov B ?_⟩
       · intro U hU
         simp only [B, mem_insert, allX, mem_image] at hU
@@ -1174,15 +1178,15 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
           exact Or.inr ⟨S₁, by simp [B], mem_union_right _ (y_mem_Y ℓ)⟩
         | z =>
           exact Or.inl hzT
-    · -- Type 5: T ⊆ XLast ∪ Y, T ∉ HLast => XLast ⊆ T and (T ∩ Y).card ≥ r - 1
-      have hTsub : T ⊆ XLast ∪ Y := by
+    · -- Type 5: T ⊆ K ∪ Y, T ∉ HLast => K ⊆ T and (T ∩ Y).card ≥ r - 1
+      have hTsub : T ⊆ K ∪ Y := by
         intro g hg
         cases g with
         | x ℓ c => exact False.elim (h2 ⟨ℓ, c, hg⟩)
         | xLast c => exact mem_union_left _ (xLast_mem_XLast c)
         | y ℓ => exact mem_union_right _ (y_mem_Y ℓ)
         | z => exact False.elim (hzT hg)
-      have hXLsub : XLast ⊆ T := by
+      have hXLsub : K ⊆ T := by
         by_contra hnot
         exact hT_not_HLast ((mem_HLast_iff T).mpr ⟨hTsub, fun h => False.elim (hnot h)⟩)
       have hTYcard : r - 2 < (T ∩ Y).card := by
@@ -1190,29 +1194,29 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
         push Not at hle
         exact hT_not_HLast ((mem_HLast_iff T).mpr ⟨hTsub, fun _ => hle⟩)
       have hsdiff_le : (Y \ T).card ≤ 1 := by
-        have h1 : ((Y : Finset (Ground r m mLast)) \ T).card + (T ∩ Y).card =
-            (Y : Finset (Ground r m mLast)).card := by
+        have h1 : ((Y : Fs r m q) \ T).card + (T ∩ Y).card =
+            (Y : Fs r m q).card := by
           rw [inter_comm]; exact card_sdiff_add_card_inter Y T
         rw [card_Y] at h1
         omega
-      have hi_ex : ∃ i : Fin r, ∀ ℓ : Fin r, ℓ ≠ i → Ground.y ℓ ∈ T := by
+      have hi_ex : ∃ i : Fin r, ∀ ℓ : Fin r, ℓ ≠ i → G.y ℓ ∈ T := by
         by_cases hemp : (Y \ T).Nonempty
         · rcases hemp with ⟨g, hg⟩
           rcases mem_Y.mp (mem_sdiff.mp hg).1 with ⟨i, rfl⟩
           refine ⟨i, fun ℓ hℓi => ?_⟩
           by_contra hnot
-          have hmem : Ground.y ℓ ∈ Y \ T := mem_sdiff.mpr ⟨y_mem_Y ℓ, hnot⟩
+          have hmem : G.y ℓ ∈ Y \ T := mem_sdiff.mpr ⟨y_mem_Y ℓ, hnot⟩
           have heq := Finset.card_le_one.mp hsdiff_le _ hmem _ hg
           cases heq
           exact hℓi rfl
         · refine ⟨⟨0, by omega⟩, fun ℓ _ => ?_⟩
           by_contra hnot
-          exact hemp ⟨Ground.y ℓ, mem_sdiff.mpr ⟨y_mem_Y ℓ, hnot⟩⟩
+          exact hemp ⟨G.y ℓ, mem_sdiff.mpr ⟨y_mem_Y ℓ, hnot⟩⟩
       rcases hi_ex with ⟨i, hi⟩
-      let S₁ : Finset (Ground r m mLast) := {Ground.y i, Ground.z}
-      let allX : Finset (Finset (Ground r m mLast)) :=
-        Finset.univ.image (X (m := m) (mLast := mLast))
-      let B : Finset (Finset (Ground r m mLast)) := insert S₁ allX
+      let S₁ : Fs r m q := {G.y i, G.z}
+      let allX : Fs2 r m q :=
+        Finset.univ.image (X (m := m) (q := q))
+      let B : Fs2 r m q := insert S₁ allX
       refine ⟨B, ?_, ?_, mk_cov B ?_⟩
       · intro U hU
         simp only [B, mem_insert, allX, mem_image] at hU
@@ -1234,8 +1238,8 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
           · subst hℓi; exact Or.inr ⟨S₁, by simp [B], by simp [S₁]⟩
           · exact Or.inl (hi ℓ hℓi)
         | z => exact Or.inr ⟨S₁, by simp [B], by simp [S₁]⟩
-  -- Case 4: T meets no X_i and no XLast, so T ⊆ Y ∪ {z}.
-  have hzT : Ground.z ∈ T := by
+  -- Case 4: T meets no X_i and no K, so T ⊆ Y ∪ {z}.
+  have hzT : G.z ∈ T := by
     by_contra hnz
     apply hT_not_HLast
     rw [mem_HLast_iff]
@@ -1246,11 +1250,11 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
       | xLast c => exact False.elim (h3 ⟨c, hg⟩)
       | y ℓ => exact mem_union_right _ (y_mem_Y ℓ)
       | z => exact False.elim (hnz hg)
-    · exact False.elim (h3 ⟨⟨0, hmLast⟩, hsub (xLast_mem_XLast ⟨0, hmLast⟩)⟩)
-  have htwoY : ∃ i j : Fin r, i ≠ j ∧ Ground.y i ∈ T ∧ Ground.y j ∈ T := by
+    · exact False.elim (h3 ⟨⟨0, hq⟩, hsub (xLast_mem_XLast ⟨0, hq⟩)⟩)
+  have htwoY : ∃ i j : Fin r, i ≠ j ∧ G.y i ∈ T ∧ G.y j ∈ T := by
     by_contra hnot
-    have hsub_one : ∃ i : Fin r, T ⊆ {Ground.y i, Ground.z} := by
-      by_cases hex : ∃ i : Fin r, Ground.y i ∈ T
+    have hsub_one : ∃ i : Fin r, T ⊆ {G.y i, G.z} := by
+      by_cases hex : ∃ i : Fin r, G.y i ∈ T
       · rcases hex with ⟨i, hyi⟩
         refine ⟨i, fun g hg => ?_⟩
         cases g with
@@ -1274,11 +1278,11 @@ lemma exists_cover_of_not_mem_Fbar (hr : 2 ≤ r) (hm : ∀ i, 1 ≤ m i) (hmLas
     refine ⟨hsub.trans subset_union_right, fun hX => ?_⟩
     exact h2 ⟨i, ⟨0, hm i⟩, hX (x_mem_X i ⟨0, hm i⟩)⟩
   rcases htwoY with ⟨i, j, hij, hyi, hyj⟩
-  let S₁ : Finset (Ground r m mLast) :=
-    XLast ∪ ((Y : Finset (Ground r m mLast)).erase (Ground.y i)).erase (Ground.y j)
-  let allX : Finset (Finset (Ground r m mLast)) :=
-    Finset.univ.image (X (m := m) (mLast := mLast))
-  let B : Finset (Finset (Ground r m mLast)) := insert S₁ allX
+  let S₁ : Fs r m q :=
+    K ∪ ((Y : Fs r m q).erase (G.y i)).erase (G.y j)
+  let allX : Fs2 r m q :=
+    Finset.univ.image (X (m := m) (q := q))
+  let B : Fs2 r m q := insert S₁ allX
   refine ⟨B, ?_, ?_, mk_cov B ?_⟩
   · intro U hU
     simp only [B, mem_insert, allX, mem_image] at hU
@@ -1316,10 +1320,10 @@ lemma theorem2_fin (k n : ℕ) (hk : 4 ≤ k)
       F.card = 4 * (∑ i : Fin (k - 2), 2 ^ (m i)) + 2 ^ (k - 2) * 2 ^ mLast - 7 * (k - 2) := by
   let r := k - 2
   have hr : 2 ≤ r := by omega
-  have hcardG : Fintype.card (Ground r m mLast) = n := by
+  have hcardG : Fintype.card (G r m mLast) = n := by
     rw [card_ground]; exact hsum
-  let e : Ground r m mLast ≃ Fin n := Fintype.equivFinOfCardEq hcardG
-  let compMap : Finset (Ground r m mLast) ↪ Finset (Fin n) :=
+  let e : G r m mLast ≃ Fin n := Fintype.equivFinOfCardEq hcardG
+  let compMap : Finset (G r m mLast) ↪ Finset (Fin n) :=
     ⟨fun T => (Finset.univ \ T).map e.toEmbedding, by
       intro T₁ T₂ h
       have h1 : Finset.univ \ T₁ = Finset.univ \ T₂ := Finset.map_injective e.toEmbedding h
@@ -1327,7 +1331,7 @@ lemma theorem2_fin (k n : ℕ) (hk : 4 ≤ k)
       have := Finset.ext_iff.mp h1 g
       simp only [mem_sdiff, mem_univ, true_and] at this
       tauto⟩
-  have hmem_comp : ∀ (T : Finset (Ground r m mLast)) (y : Fin n),
+  have hmem_comp : ∀ (T : Finset (G r m mLast)) (y : Fin n),
       y ∈ compMap T ↔ e.symm y ∉ T := by
     intro T y
     change y ∈ (Finset.univ \ T).map e.toEmbedding ↔ e.symm y ∉ T
@@ -1337,11 +1341,11 @@ lemma theorem2_fin (k n : ℕ) (hk : 4 ≤ k)
       simpa using hgnot
     · intro hnot
       exact ⟨e.symm y, hnot, e.apply_symm_apply y⟩
-  let F : Finset (Finset (Fin n)) := (Fbar (r := r) (m := m) (mLast := mLast)).map compMap
+  let F : Finset (Finset (Fin n)) := (Fbar (r := r) (m := m) (q := mLast)).map compMap
   refine ⟨F, ⟨?_, ?_⟩, ?_⟩
   · -- KWiseIntersecting n k F
     intro A hAF hAcard
-    let B : Finset (Finset (Ground r m mLast)) :=
+    let B : Finset (Finset (G r m mLast)) :=
       A.image (fun S => Finset.univ \ (S.map e.symm.toEmbedding))
     have hBF : B ⊆ Fbar := by
       intro T hTB
@@ -1364,7 +1368,7 @@ lemma theorem2_fin (k n : ℕ) (hk : 4 ≤ k)
       dsimp only [B]
       omega
     have hncov := no_cover_Fbar hr hm hmLast B hBF hBcard
-    have hex : ∃ g : Ground r m mLast, g ∉ B.biUnion id := by
+    have hex : ∃ g : G r m mLast, g ∉ B.biUnion id := by
       by_contra hall
       push Not at hall
       apply hncov
@@ -1383,7 +1387,7 @@ lemma theorem2_fin (k n : ℕ) (hk : 4 ≤ k)
     exact hnot hyS
   · -- Maximality
     intro S hSnot hKW
-    let T : Finset (Ground r m mLast) := Finset.univ \ S.map e.symm.toEmbedding
+    let T : Finset (G r m mLast) := Finset.univ \ S.map e.symm.toEmbedding
     have hcompT : compMap T = S := by
       ext y
       rw [hmem_comp]
