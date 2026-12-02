@@ -19,6 +19,7 @@
 #   tools/oma.sh bundle <id> [--check]  every done lemma as one Lean file; --check compiles it and reports to the board
 # Credit: set OMA_AGENT (e.g. claude-code) and OMA_MODEL (e.g. the model id) so they appear next to your name.
 set -euo pipefail
+unset CDPATH  # Keep cd quiet and resolve relative paths from the current directory.
 SITE="${OMA_SITE:-https://lefttosolve.com}"
 UPSTREAM_REPO="lefttosolve2/open-math-agents"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
