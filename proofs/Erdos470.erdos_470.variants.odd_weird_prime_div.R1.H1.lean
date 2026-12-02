@@ -123,9 +123,6 @@ theorem prime_power_index_formula (p e : ℕ) (hp : p.Prime) :
   field_simp
   nlinarith
 
-def indexBoxUpper (p e cap : ℕ) : ℚ :=
-  if e < cap then (p ^ e).abundancyIndex else (p : ℚ) / ((p : ℚ) - 1)
-
 theorem index_prod_prime_powers (s : Finset ℕ) (e : ℕ → ℕ)
     (hs : ∀ p ∈ s, p.Prime) :
     (∏ p ∈ s, p ^ e p).abundancyIndex = ∏ p ∈ s, (p ^ e p).abundancyIndex := by
@@ -988,10 +985,6 @@ theorem prime_index_boxes (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
       have hp1 : 1 ≤ p := hp.one_le
       simpa [highF, valueF, Nat.cast_sub hp1] using le_of_lt (prime_power_index_lt p e hp)
 
-theorem lowF_den_pos (p a : ℕ) (hp : p.Prime) : 0 < (lowF p a).2 := by
-  simp only [lowF]
-  exact Nat.mul_pos (by have := hp.one_lt; omega) (pow_pos hp.pos _)
-
 theorem index_min_factor (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
     valueF (p+1,p) ≤ (p^e).abundancyIndex := by
   calc
@@ -1008,35 +1001,6 @@ theorem index_max_factor (p e : ℕ) (hp : p.Prime) :
     (p^e).abundancyIndex ≤ valueF (p,p-1) := by
   have hp1 : 1 ≤ p := hp.one_le
   simpa [valueF, Nat.cast_sub hp1] using le_of_lt (prime_power_index_lt p e hp)
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem bound_5_7 : certBound [3,5,7] (1,1) (1,1) = true := by decide
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem bound_5_11 : certBound [3,5,11] (1,1) (1,1) = true := by decide
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem bound_5_13 : certBound [3,5,13] (1,1) (1,1) = true := by decide
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem bound_5_17 : certBound [3,5,17] (1,1) (1,1) = true := by decide
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem bound_5_19 : certBound [3,5,19] (1,1) (1,1) = true := by decide
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem bound_5_23 : certBound [3,5,23] (1,1) (1,1) = true := by decide
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem bound_5_29 : certBound [3,5,29] (1,1) (1,1) = true := by decide
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem bound_7_11 : certBound [3,7,11] (1,1) (1,1) = true := by decide
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem bound_7_13 : certBound [3,7,13] (1,1) (1,1) = true := by decide
-
 
 theorem prime_fullBox (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
     FullBox p ((p^e).abundancyIndex) := by
@@ -1123,24 +1087,17 @@ theorem certified_core_has_bounded_fourth (n a b c : ℕ) (hn : n ≠ 0)
     rw [hi] at hnear hdef
     exact ⟨q,hq,hqn,certified_fourth_bound a b c q _ _ _ _ hpa hpb hpc hpq hea heb hec heq hcert hdef hnear,hs⟩
 
+set_option maxRecDepth 100000 in
+set_option maxHeartbeats 0 in
 theorem certBound_patterns (b c : ℕ)
     (h : (b = 5 ∧ c ∈ ({7,11,13,17,19,23,29} : Finset ℕ)) ∨
          (b = 7 ∧ c ∈ ({11,13} : Finset ℕ))) :
     certBound [3,b,c] (1,1) (1,1) = true := by
   rcases h with ⟨rfl,hc⟩ | ⟨rfl,hc⟩
   · simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact bound_5_7
-    · exact bound_5_11
-    · exact bound_5_13
-    · exact bound_5_17
-    · exact bound_5_19
-    · exact bound_5_23
-    · exact bound_5_29
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
   · simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-    rcases hc with rfl | rfl
-    · exact bound_7_11
-    · exact bound_7_13
+    rcases hc with rfl | rfl <;> decide
 
 theorem near_two_core_bounded_patterns (n : ℕ) (hn : n ≠ 0) (ho : Odd n)
     (hcard : n.primeFactors.card ≤ 4) (hdef : n.abundancyIndex < 2)
@@ -1177,112 +1134,15 @@ theorem near_two_core_bounded_patterns (n : ℕ) (hn : n ≠ 0) (ho : Odd n)
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-theorem cert_3_5_7_all : certTriple [3,5,7] 7 (1,1) (1,1) = true := by
-  rw [certTriple]
-  split_ifs with h
-  · rfl
-  · simp only [List.all_eq_true, List.mem_range]
-    intro i hi
-    interval_cases i <;> simp only [Nat.reduceAdd, mulF, one_mul] <;> decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cert_3_5_11_all : certTriple [3,5,11] 11 (1,1) (1,1) = true := by
-  rw [certTriple]
-  split_ifs with h
-  · rfl
-  · simp only [List.all_eq_true, List.mem_range]
-    intro i hi
-    interval_cases i <;> simp only [Nat.reduceAdd, mulF, one_mul] <;> decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cert_3_5_13_all : certTriple [3,5,13] 13 (1,1) (1,1) = true := by
-  rw [certTriple]
-  split_ifs with h
-  · rfl
-  · simp only [List.all_eq_true, List.mem_range]
-    intro i hi
-    interval_cases i <;> simp only [Nat.reduceAdd, mulF, one_mul] <;> decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cert_3_5_17_all : certTriple [3,5,17] 17 (1,1) (1,1) = true := by
-  rw [certTriple]
-  split_ifs with h
-  · rfl
-  · simp only [List.all_eq_true, List.mem_range]
-    intro i hi
-    interval_cases i <;> simp only [Nat.reduceAdd, mulF, one_mul] <;> decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cert_3_5_19_all : certTriple [3,5,19] 19 (1,1) (1,1) = true := by
-  rw [certTriple]
-  split_ifs with h
-  · rfl
-  · simp only [List.all_eq_true, List.mem_range]
-    intro i hi
-    interval_cases i <;> simp only [Nat.reduceAdd, mulF, one_mul] <;> decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cert_3_5_23_all : certTriple [3,5,23] 23 (1,1) (1,1) = true := by
-  rw [certTriple]
-  split_ifs with h
-  · rfl
-  · simp only [List.all_eq_true, List.mem_range]
-    intro i hi
-    interval_cases i <;> simp only [Nat.reduceAdd, mulF, one_mul] <;> decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cert_3_5_29_all : certTriple [3,5,29] 29 (1,1) (1,1) = true := by
-  rw [certTriple]
-  split_ifs with h
-  · rfl
-  · simp only [List.all_eq_true, List.mem_range]
-    intro i hi
-    interval_cases i <;> simp only [Nat.reduceAdd, mulF, one_mul] <;> decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cert_3_7_11_all : certTriple [3,7,11] 11 (1,1) (1,1) = true := by
-  rw [certTriple]
-  split_ifs with h
-  · rfl
-  · simp only [List.all_eq_true, List.mem_range]
-    intro i hi
-    interval_cases i <;> simp only [Nat.reduceAdd, mulF, one_mul] <;> decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
-theorem cert_3_7_13_all : certTriple [3,7,13] 13 (1,1) (1,1) = true := by
-  rw [certTriple]
-  split_ifs with h
-  · rfl
-  · simp only [List.all_eq_true, List.mem_range]
-    intro i hi
-    interval_cases i <;> simp only [Nat.reduceAdd, mulF, one_mul] <;> decide
-
 theorem certTriple_patterns (b c : ℕ)
     (h : (b = 5 ∧ c ∈ ({7,11,13,17,19,23,29} : Finset ℕ)) ∨
          (b = 7 ∧ c ∈ ({11,13} : Finset ℕ))) :
     certTriple [3,b,c] c (1,1) (1,1) = true := by
   rcases h with ⟨rfl,hc⟩ | ⟨rfl,hc⟩
   · simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-    · exact cert_3_5_7_all
-    · exact cert_3_5_11_all
-    · exact cert_3_5_13_all
-    · exact cert_3_5_17_all
-    · exact cert_3_5_19_all
-    · exact cert_3_5_23_all
-    · exact cert_3_5_29_all
+    rcases hc with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide
   · simp only [Finset.mem_insert, Finset.mem_singleton] at hc
-    rcases hc with rfl | rfl
-    · exact cert_3_7_11_all
-    · exact cert_3_7_13_all
+    rcases hc with rfl | rfl <;> decide
 
 theorem odd_four_core_gap (n : ℕ) (hn : n ≠ 0) (ho : Odd n)
     (hcard : n.primeFactors.card ≤ 4) (hdef : n.abundancyIndex < 2) :
