@@ -1,10 +1,29 @@
 import OMAStatements.S_oeis_a281910
 
--- OEIS A281910 (Jeffrey Shallit); finite certificates from review-4 and fw-6.
+/-! Exact optimal bound for seven successive partial sums of a sign sequence.
+The lower bound follows from a finite tree of possible initial states.
+The upper bound uses the seventh partial sums of a returning period of length 1664.
+Contributed by @mikkolaaks0. -/
 
-namespace A281910Cert
+namespace A281910Proof
 
-structure State where
+abbrev State := Fin 7 → ℤ
+
+def step (s : State) (v : ℤ) : State :=
+  fun i => v + ∑ j ∈ Finset.Iic i, s j
+
+def probes : List ℕ := [1,2,3,4,6,8,12,16,20,24,32,48]
+
+def admissible (s : State) : Prop :=
+  |s 6| ≤ 2123 ∧ ∀ t ∈ probes,
+    (((fun z : State => step z (-1))^[t]) s) 6 ≤ 2123 ∧
+    -2123 ≤ (((fun z : State => step z 1)^[t]) s) 6
+
+end A281910Proof
+
+namespace A281910Proof
+
+structure Vector where
   a : ℤ
   b : ℤ
   c : ℤ
@@ -14,280 +33,354 @@ structure State where
   g : ℤ
   deriving DecidableEq
 
-def zero : State := ⟨0,0,0,0,0,0,0⟩
+def encodeState (s : State) : Vector := ⟨s 0, s 1, s 2, s 3, s 4, s 5, s 6⟩
 
-def step (s : State) (z : ℤ) : State :=
-  let a := s.a + z
-  let b := s.b + a
-  let c := s.c + b
-  let d := s.d + c
-  let e := s.e + d
-  let f := s.f + e
-  let g := s.g + f
-  ⟨a,b,c,d,e,f,g⟩
+def advance (s : Vector) (v : ℤ) : Vector := ⟨v + s.a,
+    v + s.a + s.b,
+    v + s.a + s.b + s.c,
+    v + s.a + s.b + s.c + s.d,
+    v + s.a + s.b + s.c + s.d + s.e,
+    v + s.a + s.b + s.c + s.d + s.e + s.f,
+    v + s.a + s.b + s.c + s.d + s.e + s.f + s.g⟩
 
-def evolve (sig : ℕ → ℤ) : ℕ → State
-  | 0 => zero
-  | n+1 => step (evolve sig n) (sig n)
+private theorem initialSegment (i : Fin 7) :
+    Finset.Iic i = Finset.univ.filter (fun j : Fin 7 => j ≤ i) := by ext; simp
 
-end A281910Cert
+theorem advance_encode (s : State) (v : ℤ) :
+    encodeState (step s v) = advance (encodeState s) v := by
+  unfold encodeState step advance
+  simp only [initialSegment, Finset.sum_filter, Fin.sum_univ_succ]
+  change (⟨(v+(s 0+(0+(0+(0+(0+(0+(0+0)))))))),
+    (v+(s 0+(s 1+(0+(0+(0+(0+(0+0)))))))),
+    (v+(s 0+(s 1+(s 2+(0+(0+(0+(0+0)))))))),
+    (v+(s 0+(s 1+(s 2+(s 3+(0+(0+(0+0)))))))),
+    (v+(s 0+(s 1+(s 2+(s 3+(s 4+(0+(0+0)))))))),
+    (v+(s 0+(s 1+(s 2+(s 3+(s 4+(s 5+(0+0)))))))),
+    (v+(s 0+(s 1+(s 2+(s 3+(s 4+(s 5+(s 6+0))))))))⟩ : Vector) = _
+  simp [add_assoc]
 
-namespace A281910Cert
+def pairing (w s : Vector) : ℤ := w.a * s.a + w.b * s.b + w.c * s.c + w.d * s.d + w.e * s.e + w.f * s.f + w.g * s.g
 
--- 26 rows of 64 time steps; each step table entry is 52 bits.
-private def upperPage : ℕ → ℕ
-  | 0 => 0xba23f0b6f1468ca04c09ae1457d6a5c886d1555df26f87abd666e2e84078a5665e1898c828d676dafac49875575cf8bd0ba61486bfec98e651285ad2d091a4909698ad115248d98840ca98a54a87710bd1bc6c888616a95e28c67a56b90df8b4559522759fae06475465a1e7088485d8411bf28a376ce2d18740d38814201434d02798e1b8f94d425b1a204af3d833c932e46d1db54dd44483af1c63ebc6101ec1c84f328101a91a96f28a182e69798e9cbf8564d487d98d888c3d288c30eacca35077a7ff550c34f758a4f794e38e866c0f198e40c854f4e39ca50a96360ce1fe68798222b22268c48a1549123cbc26c10a6d63af423b14f49e1d2c5192222a1e358a0737411993710055280313771613716000db59b319100888b2de62ae81b050f5e84c7634c32bdc96d9d524308d995e4e70046696a6e888b06e512a8e56a10a248e9adccb08da50b79d04b910e64a67c1abb1387ca68b28b7d5694a57a43b0d68acb5897aa796ec0c478d69d96ad0e4585a9415ed90568048c14ed91557ce8613ed52667b082130cd2657a27fd26c527679d7ed20bd17879c7e91eb9067
-  | 1 => 0xde04b862d9a64eac63052b1a73f1a7c85689994f229586e656a6ec6ab8984d2a8e12bc4ce44e9ad1bc65084cb79bfcc913e60a67ad2c516a78a689b8bb98a90a578c4ae19ea8b558069e1a6bcc667888d1a4ccc6874e7c59adcc577576cd88ecd5879e5f96ef8e4781a5594f010458be4f92b0125697a4e106f9355a3c510e6ed466af2580ccdd468b8c624bacd457bfd6ecb0bd555c3c7c8aea9663c448a8b691684c14978ca79496bb0a20ea69198b22a891264e87a7aaa13c6cc889cca65627ca7a92d9dd80949598b091992b0a4786483196c8c458527418ed8e5687c6617ee0f558de5a16ae506697050954e5065a2849d3ee5076afb45d28e4f78bde44912e8e6acc6460faf0e49da84a8def9037e78528bef9335f285e89eed643fa86e884d5864fe881c76b5876fdb96c7895775f7aab88a79686ec6be0aa61485dc8cc8d651296c90d590a48f98b34d81424cc879ced39785ca8887ac85a67487a753b75c894759670a21dab88475e28a9dad8a455b2731caf0c565e05d9af00d586644b98b0ce477303e1611504583235d3315256955335050d355a82368db01466
-  | 2 => 0x8f66b90b112259426e0df09633984760b6f19549a68309acda6399493890a5a84940a549a7d8968a5b5cb85d5957c8c28e6492a66b8c991e40ea858cc995a48a9a460c219260779352b39be8466a27e9f9d8ac6491fa885ded48371d3705d0f4b3520c5a1b308e4629e4798b1104537a3a15f1125648c32133093555be2f90afd4666fa320e8ed46582c38ccedd47694342cbccd378a324f0b2c1267af05c8aeb9265b786a8aeb1276bc8788b2a9178be0860baa5067bc2928c4a5068b729dccea5057af5a7cd8a5155a50b08e2a1266988b80ee992658a2be0fe912767a4c211289175696c392a85086582c214484e88474bd55e8cc77379b55749cb7829eaa982b0a6a1ee9e186c8a491709117ee0c371268516af0f3510c7b94ef524611875930ed44513c73516dd65316974504c5774192778fea96861ae7b906914851ba7e91a812961ba7f13678f981b87c1567cc8a1c2751748ca691e86a58aa4a572395cd94bcb552c04e192d0c663823f986e0c6847e32972f0c575ae2815700d58708211330ce4787e1e909150489fe214db15237b7329cad0d535cc638082f9843
-  | 3 => 0xbbc9c86e71685b44b289259496a74c40c24919895ecf8fa44e8781ad41344cc886c4d156a5ca77579c7d9874978454b89ba9086736ca51ceb08682d28f1d2d085a290789c6f09392a8639ab0cc27314521811d0253c645d4f1d4334a93fd1d0d7545a4400f2f186369e458d6d18847824e8cab1696842590ce993988d8630de8d0879466b0f48ce889947050a94c7a9cd72d1ca4b599fc73126b8c47a2a72126c8e45a5c7111ed1056a9271112d1155ac872906cd266af8758fcc5265b1c79cf6bd276b2f7ecf4b5178b2e840f6b1067b18890fab1068aee8d8feb1057ab291902b1155a6695106ad266a0c9810ca52659a69a5169d2769379b524951758c49a936910868549794a90e887f09215e98c777a28a16ea8b7877480176bca6a76e75174d4a497946a566ecc377e56154cfcf3585a5b92b012468e65a106f94459785d0e6e96539fe640ced1774a686e0c2b5686aaa798c49d488abe84cd28d277aa58e4e885175a669510281086a0c9891e80e889a49893a88c7793c9515298b788e28e962aca678a286168c4a688847cd62dca5a88b74550f4b398b46e13308e27
-  | 4 => 0x8d4de19e78449756ce1bea8637618ba1c6d093552aa51baecc46490919a0fce454448157f05056439755590515845e6e133012474a06b90ef94454ec6d8eee9653530738d6d177455c7c8cab5686564870cc9d488542914da8d2774f799cf08517548a9f90a81086406a212680e88378a114288c772ee9c95a98b782769516aaca6a21c8b970c4a491e88156adcc371dd77d58ecf351f87093ef12462306c922e94452786c10ad96532c26e8fac1774302730f6a5686330781008d48534a7bd167d2963557cd3474f9835c7a15678c8736e7317688a8839c6818ea087a3f65a19ac07594884a996e48475583b98104a486642f55b1cc377a127d292cf388fc268ef31227a5c2c8b329625ba43a07b11a33cb64e84ee9d51d7668836b5e82dce858387dca4db2a24564d8b6d23bb48c2d3b8c30cd8d220eaaaf4d711e28a89992d716640877830ce1a2607786f2bd9ce846675f6a79e8ac6685528e5eed465a513745e0fc73953c5c1bf20a275c64818b38e256a03a94b412367b035107395358d6380c7258439f04309105a64ade54c6adda76b856b458b5975bd28405a91886
-  | 5 => 0x7da6810ae92458346a8f2e1456884700ded15558be780d2bd6638d8818d0a56848cc8b4da8d49689993cf07d1988449990e78e877d89b92e80c887649994a90a7a6f89415ea89596a28c166c4a4766c83160dcc4865a7ad4eece3766974d34f513569072116f14436c2730fae16646f0778e6c967670c7e8deb157570c868e29d4866ec8e0f08d2886ae93d068507765996d2084f785f89693a88e675989315290e655468c96698e7650e83976a0d784fa78982acc675126c188bcc6855c5ed86ccc575db51d7cdcd5568e4616ae8e667703c952f0e6887836136f8e5799a3311700f58ac8340f305047bf2398cd05248d0643ca6fd437df152c84ed735ea06606ad1a43f027c85ea9c61f0a9486679c92eb2ab886499b4dfebe8be254c6cfeca90814ec8bcecd55a1c8baa93c5da83c39c976b49e67006b89e9ba0ab004982a7e20ef023a82c601f3285198a6459bb54a0798a3216d6d005abc285136d613c1529cb955b34d683686b29e43e884d032f2061f4e6a816b2092f9e8b81a71db4f6aac03e3d8c6eb4c807c1d2c8d8edc4ca14cbac17e6d1c2479ca76e71664846b
-  | 6 => 0x7107815ee0e4572a7014ae90567646a932e91557b46811ae526680e68904dd2688666bcf2d52578b1714e4cd3558e6788dac14668fe810d6b14658f48a0daa14768c6928e691375876998fa8528680a9e1147d08878c9f5327ce777099cd5084d786909696a90c676308d17ea0c655f68118ab0c765ec7398ec0b786186598ad4a6a67c5817ceca497164c56304c377df43d3d14f358ca4010f192469c4420df11445ab64a0b301656b885788ee9755c2469876cd866c787e86cad865c7894c728d873c1faa4886d794b70bd0ae514a6a76cb0e2410a8944d291e40c9a7f4d295a509796a4cb18e6c867572bd1b48c868478aa5caac8573c994dd0cc9583707e9c6e8a47370699af00c483c45798b10e374604a15f191355324212f15443624401010566471e43cdaed6768094c4c0d55788d2580b2c146796c658aeb14659d0738b2a14769fc810be913759f28d0d2852869b8968ec7d0889589cd0a7ce778df9f52884d7885c9e14290c677de99956a0c6877292962b0c577228a166c0d556f481162cce666ea78958d4e687027154adce577376bd38e4f5878268922e9047
-  | 7 => 0xb58a5076a9c61abeba07e79c929d0ce09e499b4892de0d6254c6714e712014ec8572e6d721c8ba3d1dc5c03c39c25ac81fe7006b134ac222b004907e8ba26f023a04a6aa0b2851909a4d1d354a07160369856d00528029d2b6d6133d3284d155b3452c3208329e4365e4584af20617426002eb20927bc7e03271db47be9b8563d8c674ab48941d2c8672c5ce214cba555cd5342479c41aca97e4846b2eabe9b6784491eaab9d6a8637136949ded09350de7c9d2ecc460e6661b8fce4514852d97050561f743d71051552e23994b012663f634126f926852033106f125764e360eae93557703c8d2dd466878460c0cd46595a51cb6bd476a0d5ecb4ad378a8c6c0baa1267ad6788c699265aee838d691276ada8c8ea89175aa29310285086a509691c84e889f096d368cc7798f93d4c9cb7893a8e15ab0a6a8fc8695ec8a498dc7e956e0c378dc77942f0f358f873126f524692672108ed44595874ceedd65397f7acdcc577498e830d6a968697c8c0de91485946940f2812968f09990e78f988849b92e7cc8a8109994c8ca697a493d62a4a5774f8b56cbcb5871c8196ad0c47
-  | 8 => 0x7cecf97a58a8868ac41aa70877574b29ce907784a49c9e2b466a42c841e4dc6494166b5d30483746354dad24b3850a4317738e275f83813741225712350f3396338383a8b3219549484807efda66a225c05cd5a65aac7444eada76ad58e45485975a96a786e618839f2bd89a416a48f6ce0d6292b67b8d711e20db8656d716a2c8aa4f4cd9b04c48c3b8bb5e67c25b2c5a2604b433923685a06e862721a689ef10a252724e9c328e363323a18b311354442c94f2d44658c269151d6456ec27ce3058538472f4bce59749843b8a6c1886a904a8a2a1685b605a0ae89496bf2680c679198c4c730e674e87c7a7a1087cc88c8c7cd268ca7ac937bd3ca4959c9e78146c0a47cb873142d8c48ce66e932e8e37d266c11af1135d706c8feed443db8708e4dd664df077cd2c5676e0b814ccad575e008b8d299486dcc950e289288d729c8fa81077cfaa111680f75c70a213284e86be29f94c8cc88b5e99d629ca7aaf191570b4959aa687172d0a47a847c966e8c45a8c7394ef8e56ab86d92f00f58afc6b90b05047b486e0e505248b8a754befd437baf8149ced735ba491882d1a43
-  | 9 => 0x6548318708e256427615f112336646e133095546a66b90af56666f26e0ecdd665734744dac567675d7ccd4ad575764860da994867468e8ea8928870695102810776ac9891e80f756449893a84e865dc951548cc885828e56a9ca7a54384d78b495952a7997ad0a4753e6e16ee8c4858064156f8e375ea5d137011356705a112fd4437025b8f0ed66478e614d6d56768036a4c8bd575854750c6a948687a800ce992888748a0de91077846920f290f787f89790694e677949a9189ce687249b526a4e576b19a530acf5564298136b10665dc9513ab10655829193eb10765368d942b0f784fa89146b4e674d084148bce684ba7ed46c4e574b979d40ccf584cc75936d10474f07292ad12455207111ec945355671116b957458c72116a54865be73120952855ec72d328d09661b705488cd986546b15e98a8a6a26316eb086971059172d085a7a64e966f09398664594b0cc2794a401211d025a443fcef1d433b3f45cbd0d754c2252092f1866cd463876d1865d407886ab1876d588f06e91775d16a508275686c7cb88a45d485b94c7cd24d296a6fd150844f98924d414248c87
-  | 10 => 0x122959e6b06490c67c9ead88370ce631daf8b3513c4b9bb0ce46208381911504532229d6315256475215350d3555ea1e90b0146676a210e6f14688e0280cae1457a3a328b6d1555b6a3f8aabd663c664e0a8a5684d285ccb28d496daf6a4c87d198e00750e678e87e267c10680c88e307f12290a7ae2e7e936a8959e2e7b93ec4a47e3a77938dcc48e5674526ece37e7f7350cf5135eac758eef1443ed07b8d2e1664edc850bec9676ec2910b6b1575e789e0ba9d486dfaaa8c88d288d4ab54de85077c6fbd4f884f78b74c211288e67a66c392a90e68952c213e98e57844be14ea0f55746b815aa5066660b0964a5065598a7d6ea50764f39dd78a4f7847692982a8e674268618ab0e654087898eb8e764206a98ec0d784705c98accc674f84f180dcc685b642d6eecc576a538d54fcd587bc3213308e478ee2f90b11048a2a320df11237b5c3a0b309535c6e4788af5843d4a5a06cd5a64ddc7045eada73e158846485994dee9f87e616a6d6ab38aa492a8c96c20e240e97b88c991e48b98a5cc99565c88a930c29847c669820b5da2a465a743a55accc7396a8939a2f0a27
-  | 11 => 0x1ba6f9b6e0c681f65c9a2f0c5727e4c18700d583483f1630ce4744636939150455663350b1525669335cdd0d3587b63e0b3014478b84b88ef16459845d872d9853a0873062b9974a368a86295886a06a207475685978b74965d496895c84c44d19876ed38fa48e8761ad813250c884b4d596660a77358cc99278978220be1b29486a122ab9c4b484906e96dc6d4a3700d81db8ecd350006e99ef90430405e97ef92640c05295ef12761704a942e91782404612ae506732244914e506840a45cfee50574ed49ce8e51585c0508d2e12476785a0bed944570a660aec965376c740a6b1774796830aa95686784918bc7d4857389dcda6d2966bba650064f9861caa12a68c8a56ea895278a694c6a217290a5743897986a8b553d48a98ebcc663a47c98cccc683ac6ed82dcc573eb62570ecd5845c58156f8e474f651137010455ac4e1130125666e4f8eef935572a558ceed4667ce5f8b4dd46884a6cca2cd4578917c498bd55589a8d096a96668609e09e916657e2ae0b279673724bb8d261594630c50fe4d2a6516c913444ea83ecc656e4ca9a2cdbc5a4647791d6ab9ce8866a
-  | 12 => 0x84c7e91eb906584c7e91eb907684c7e91eb8f7884c7e91ebce6784c7e91cc4e6884c7ed16cce5784b7fd0cd4f58846820fed9047838860eed924581a8c0ded14567e4940d2c155578e9d8cead666712a78d49566566eb0ce67d6735a5b7d04655944c0bb12e512a63ceb916248ea82e4b099a50a9721ca11ce687981928b1f68c48a1607020cbc26c19a5260af423b24b34ded2c5193721b1b358a0750008963710056d800107716138d2030ab59b31ac01185b2de62c742a020f5e84dc649c02bdc96e996d4008d998ede9101669687e94b203e51488dc6ce07241277c88e38ae39175af4f18ee35086928f793034e85744f55723cc96569eadb04c9983b8d89e66868a250bfa0e9046914ca1a22c045a0c08121ef05390b6612031c82712c449d13cc252142e58f4d036355205454d3354ce1b8fb4164665a200b7298457d42d07f09a5391a41056e1b74a105a042b5a86aa2758448d885ac690c5a6d696a7da9480553989d2bd0b2490878d8ca8ea48e887a8d112250c7765ed095660b78516c998274a673eabd1a48ca682f0ac5baa4a5723998dc4bcb551d0841c2d0c66
-  | 13 => 0x446be18680c65348b11a290c7627ea09b6a0b781f68d9c2b4a671ba791c4cca681d0645bae4a5723950da4fcb582f04018310c473ea3395720e485162c9232903765e2c0eb293357a8328b31d6468d840081058459d253c5ae5a53a7d6c444bdb74ac68784291a86aa2a305669885a10bc07e4969691ad00b6313957d4dd0fa250a665ae194424ca84cedcd8e3489a355cedd054579214b8a028046a12c9c21eb04490b67c222e06370c05ba0f0893514c3d9e724c46250249b134e453b8125733d05656907d313d158744058ef392479280b8af31448af41987321637c882f03f09935dc64b016e5c43e946c000b5e61ede8fc027de92e99b342045bb4dc6d305a196c6c74eb8aa010c8ac0fa10600aba8d2fd1621859c6d8f49b24426b500e21ec7c249372c860ab443724baae0ce473819a8d1f708a27160721cf20e251925c19b2923321c4c963215542e44412f0d6663ce42104f56654c0454e6dd6765a54c4d4c557566e558ceb14867125f8d2a128878e690de990777e4710ee98f7881a770fe9ce678387b10ca4e688467d516ace5784b7e51cb4f5584c7e91eb9066
-  | 14 => 0x208b19da9866913c9a1eac065a0ce809e6e87390c6679cf0ca27122519a524e251d640d6f2d2332cd36d35255543ec340ff11666516380d2f9665630418b2e16767244f09ec95787e25f096b546786070098a546589a80ca295476891904b48537584a9d8ce792867cea78ee7108872aad91270e7766eaf13678d785acac15684c674f6a517094c6545c9ad82a4c763eb8e58cb4b783ac8098ec8a6a3a472986e0a493d465972f8c374385b15308f354c65492b0d24656e531010544561c56cdaf56536bb5f4bcdd7747386b8aac16867847a0a6a9488796890ae9927776c970be9117870aa30d28d067678ac8e88d0685c0b34fe8d0574edb75148d15540ab892a89263322b714281284240b295e79096170aa97e78d980c09e99e84a8a0408e9b89c8690007b5c6bc85700d665c4dc95806e519b2f8a471223f19310c482203096720e3735827933291354b4250fb2544661a298c51564576e34c96fd85389545c74dd9749785b062b9886a067286299688a368a07281477a089f88e71375984b18b2652868b8bf0dc5d0887b6c750a5ce77693c9d3864d78566c696270c67
-  | 15 => 0x6f29193260ea86a68f15e68a9a66487186807796427a1a2a466a654699accc6496a857da2f48377434758514b388203a95728e279303391f31225a5c338e329633b883b0ab11954c964987eeda63d6a5d864c5a84dee74c5e9d896e158cc6c7d598ddca308a69287d4ab58b261088c6ec30de60e77b5ccb10a68d78a2acd93274c678eecb15484c687bcc456e94c576a5ba580a4d555b6ae18ab0e664f8a098eb8e684709298ec0e574208498ac8f5540877182cd0664266a978cd0654765f56ecd0764f355564ccf785984c95ad0e676604514ed8e687463f13ee0e578443b12ae8f5895239912ed047a663b0f8ed245b743fcdee5456c6f47cc8d5555d4a528bac1663dfa5f0b6a9684e786c0be91496ec2780d281198edc818ee7ce87ed08790c84c88eac89d2694a7ae7f88d38ac959e568593ec8a47e3a81936e0c48e2e7e922f0e37e2e7e106f9135e30810e6f5443e26880c8e5664e0092cb2cd676dafa04a8b5578d28af0aaa1467c66bd8b691465b6aca8ca81476a3ad50e6713758e0dc10a6528676ade9345d0855eadbd625ce96475d359064b98322c51ba7888a
-  | 16 => 0x42c609cf00a484a44a9ab18c375743917b28f3568a2d9432d2467ce29109254459242bcd315656a6f354a4fd755b9444882e1866c7c5806ec1865d166e06aa1873d588487681794d4099892654a6cd4ab0bc550a8c22b74ee54c9ab3fbd52064979a44bd14a8086a94ab7966a0849866ae972c0a377a6a416ed8d357109a15ee50466a292148e52456548cd32dd45361b8a520cd5745ec8a116b94865be8b116a928858c8c11ea10775568c12aa0f785208a936a4e674f087940ace684cc83546b4e574b97e548bcf554ba79146c10664d074142c10654fa6f93ec10765366b93ac0f7858268136c4e675dc65130cce6864262d26d4e576b161d18dcf5872462906e1047794658f2e12457f86b0ded9456846730cec95558747d0c6b566387a880c89d68485492cd6854968039bcf07519878ea191270e87702a313678c88670a015688a7a5ea9916ea09595808f17abca4753e83978d4c4552a7856ae4e565436ed54ecf585826813af10475dc6491ef124564464902e94566ac680ead95557066e8dac5666746770d4ad665764804da9567375d88cec7d5947348f10a692a6
-  | 17 => 0x7141f09ef9c848922f07ec9a969d043076a1798abe5808285487b586b89c75288ba47bcbe6d077baf87ce46cf75b8a8f10a70e86b489192e78c88afc8f94e88a7aab889966a0959a8c80972bca47a8476170d4c45aa66bd62e4e56af16354cecf58b5e5d932f1047be25b116f1245c705c0fae9456cfa608e2d9555d72680d2c5663dcc718ccad684e007bcd295496e0b854e485198df08c8fe80e87db89091a88c88d709113298a7ad268e942b0959ce68a146cca47cb88513ce4c48c9e81526f4e37c9380508fd135c8c830e6f9446c7a8a0c6e9645c4c950aed1853bf2a30a2b1974b60b28a68d886a90c18bc6d685984cdce255496847d5514451956ecd694e40ea658cd098a48aa8444c31c26069a332ae9ee8837c27294a06bc24b21a77a04f44292365ade7248172c541db144d153b82f96b512234f42611f49644656260d7318567b82f09b119558f63f86eeda669f255854c5a65a966ec4e9da73ad588c5c75994aaca107e516a6a22b50b2392a8948c28f230e97838c813638b98712c51764c88a5f8ba1ac6c66950aa85d29465746391de4bc758416791e2e0847
-  | 18 => 0x80e9513288e887b49294a90c777648d15ea0b7872a8516ab4a6a7107b96ccca4971c71d62e4c3774f6954cf4f357a46392ef92468106190ef1445884638f2e16538f0690dec9774946710d6ad68697c7a0dc9548598e824ee8529697f885087cf989588b12680c8a9268a14290a698f885956a8a578dc7e95ec0b588dc7695ad4c478fc6f14ce4e4593a69536ed05698f6651ced1559f066902e9266a506a0eae1268aa2708d6d9257ada798c6d1355aee848bac5466ad6910b4b5465a8c9e4b6a5476a0dab4c09537895ab70d289267878c08ea81265770c71067927664eca12671175520c914a6d0863f6c39706ce852e2b959674c961f7aa5b884998148971d2a068a0e6809dec846c0de689d6f843b136519b7287191ea3e97f4cc072ea329355d20541a2fce3558135553749535d31672488570206274a61832c20847be7f02e81e937bc9d04a49bb4742b78821d6c665ecb0d0050c852cd4d2a04aba3d3d35841c599280c69d24828a160b020a8006c09a92a26c003b04a71a230031907e511ff34807134351c154e0525a20d735d4133d1165214d931572160d729c62
-  | 19 => 0x8d8850de912888be8d0f2890778849290a88f78834951228ce677da9493894e657829154a9ce767378bd58a4d7870284962b0c676ea7c166c0c686f473162d0c577226a956e0d5877263942ece477de5f128f504585c5dd0af52568df604eced355958668d2e14669b8700bed14689f27c0b2c14579fc898aeb15559d0978b29d66396ca50c0856848d2b0cda6d496809b95005d19871ebd12e58e87624bb15e60c88532b318a70a77460a59ae889783c4939c6a48673707e9d0c4868370685cae485a3c952db5049394784018f20c275723215b310256a42a91f314337f42a8e321754944320af05866a7640088e5865b7052c72c5876c1f6846ca5775c787e87689686c789388e71485c24a58b261296b88b30de58f98ab6bb10e5cc8a9c4bd13c6ca698cab956284a577dfb0d7c9cb55716a518ab0c6667c9798ec0c686188998ad0c575ec7c17ee0d585f67016aece4763066950f504569060532f52567095dd14ed35578c5f0fae146680a638e6d14658766a8dac14768c6730d6b13788f47c0daa52678fe848e49d2658e68bcf2952768b1915048d1758669491a89086
-  | 20 => 0x490581c6c846c52a431bef843b6182f19f287197561f1674cc078d41611d5d205a76164cb55813c1720c7d35d31d8e3503f02062eb45101ac2084f6a7181681e93f9e9283249bb4f4eb006a1d6c6e88c68b8050c8d68d351204abac15d4d6c1c599abccb1ba4828a98ab79f28006c8a69d20ec003b82c7f20b0031982a619e73480789e489a954e059763755b5d413a932fd094d931bce328bf29c62cfe3e886f9c84dfe51866c9a96eb26885ea1798f0a8086a85487f029708475288ea0aa4a66d077df1b94cc6cf78d06c38f270e67bf2c911678e65ac8ca13680e7699ac715288d78878c096a94c67770b717ca4c6868eab586b4c575db9e588c4d5555c91182d0e6651284976d8e684fa79966e0e5750e70952e8f585466a13aed04759866920ed2455f866506e5456659694f0d55556ae6f0e2c16636ec768dea968470c7e8e69149670c858fa811986f08a1167ce876c28b13484c886908854e94a7a66982560ac95965a7a166c8a4766c7115ee0c486a26914af0e376f86392ef91357646190ef54437d8638f0e5664844694dacd67689971cd0b55758cc7b8d2a1486
-  | 21 => 0x81a2d8c31964595e3909301856a744a86ee1955b446085abda63bbc7905895a84bd291c6a6d896b85a84904d595adeba0c6392a69f0c510630ea88d6c814a38a9a7b0c298a507796a0b51be746675c6a11e09c66853c88deec46575136ede8ec758552559cf1084a5f63f9a330a296f22f16748e178302611f51315992260d345823af42f88d25c41c3041c56f5e72d235ac38bdd94db27783689aa6dce9484e616a8d76ae87a49297cb6c30b240f98ba4d08ee44c87a5cd692854a888fcd555a6c87a7a1cdd808c759664c1996b0847558b299ad0a48488a318ee8c373f695176f8f3539c8a156fd24636e83134f544535c80516e565335581500cd77434a850f6b16863308a0fa994853028e90a892962c29112280f982789093e84c8a2308c95894a691f88556aaca571dd7bd70c4b581e87196ad8c4721c6815ae8e4527660942f10562ee5c126f11583785b10aed2474065d8f0e544548a634dad56534f76bcccbd774542760caa1686564808d68948855c898ee792775308f90e711754ec919326d0864a08f1586ce8545e87d7e74c964397bda0849984446b9baa068a
-  | 22 => 0x9947a0b6692a89a6870de60e9a9848f10a68b79942919327ca678f68f15094a688b488d62aca5788b80568c4b5888477162d8c478a26e952e8e458e26813af105693c6491ef11589a464902ed247a0c680e8e5445a666ecd2d5653aa5784c4bd774abe838c2a1686aaa8f0ce89485a68990e6792969fea010670f98978a312a74c8a8e6a194c84a6985a9bd669ca577e592d74b4b5879488176c8c4776e7d16ed8e457747315ee10567a26b14ae11557f065936dd26685462924d52658c461d16cd27693762d0cc51789a665106c1067a0c68102c1068a666b8fec1057ab26f8fac1155aee740f6bd266b18790f4b5265b2e7e4f6ad276b2f834fca5175b1c87906a1086af88a912a0e88ac88c11ea8c7aa928c126b8b59a5c8b126ccc47a2a8a11cdce489fc8a50ae50379cd8ccf4e5335994920ded96439469a0cec18648d8a40caa1873842ae8d681794782b78f2654a669ebd11c550a85a4bd54e54c9a4a9b7580649793c6ab1aa80867314999c6a08682a8849d2c08572906e1cee09582d2581bafca4736c4499914c484543556b24e375792bd352d1356c4290fb29446
-  | 23 => 0xec667856c1a84f228085299896f1a9a06279598eacb188265287de0c50ac5d088cc6d34da5ce77b73dbd0864d789fede93270c6787edc15680c65708d517290c765aeca986a0b7847ebd992b4a6a382af194cca492c0a058ae4c3723992d74f4f351e888156f92461c281136f14451b87e11ae16531ba7e906c97741ba818fead6861ae859049548519288d168529616989d307cf9813c8794e80c8a1188196a90a6910c7817ea8a571266c186c0b581705f182d4c471ee52974e4e4529e47d5eed0563793fd44ed1554743b12ae926658239912e12656963b0fed92767a43f0eed11788a2450e2cd0679884c8d8cd068a50554cecd057af55f4c4cd155b726a8bac9266bc2770b2c1268be0848aeb9257bc8928aeb1355b78a08b2a5466af0ae0bc95465a32ba4ce85476943c44e87537582ccb10a692866facd932610855becb15e60e9648cc318a68b9837ab59b27c88a29ea31d09c66920c8cddec465a1d374dd8ec7391fa5d9bf10a2727e4999328e253523b15b312364603391f2953558c338e7158436b83a8b8f5a647c84749acda738a557c90a59949406989a816a6
-  | 24 => 0xe2e8d88691465df2a089a81476d6ab10b671375ca0be0da65286ba2c69045d088a82c9d325ce77955c756064d75832bf18a70c86730b19ae80a886649f9ca9887a5e08a1dab87595b2729dadc8475e25b1c8fca4867045da714c3775334d7924f3587a29943292469ce2510b21445b34278d711656c90308aaf9755dc83f08add863ec651878bd884f7a664769d696fdb7b48485398fe88e89e7908afa89e8be78e69f28aa8de80e57e78b28fa88f55da8b71128d066cc6b89288d065bdeb753e8d076afbb35548cf75a28ac96a90e86970a317e98c888de9718ea8a7a87c89196c09598527a192dca478646b980f4c488b05f56304e3792d56d3d0d1359cc5311309443a7a548eaf9664b225b0cae1676bb0658b6c9578c14728aeb5467c44808b0a5465c3c8e4ba95476bfd9accc85375b8ca50e679286af2ac10671088a3caf12a70e7797aad94e78d788bea796e84c6781a9d98894c6579e9059aa4c7675780da4b4b7874e701a6c8a677885f19ee0a688064f18af8a5a8c44196b10b399b83813f24e27ad2341092d225bfc36ccf25633d1b40c990d954e125186ee9a63
-  | 25 => 0x79c7e91eb906879c7e91eb905779c7e91eb915579c7e91eb526679c7e920ad26579c7e526a527679d7d5309d1757a27b13e990867b07714e98e887ce7115ea0c778046916ab0b7885a5f96ec4a678d655968dca6897a4c556f4a5aa43455390cb39b284210f20e27c1a440db29225d044c8a321636dcc5c06f09935e5672046e5c43e888d030b5e61e4eaac327de92d9dc845045bb4c76e208a196c6ae8f48da010c8910fd13600aba716fa1921859c528eb9e24426b374d321c7c249222b363ab443714f8fe3ce473510a6c22708a461544b1ff20c452222f1cb30e563601998f38f584f40b94f3d0476c00590d3d2488a407ccb35437a7f1248d25735c302485709a43d983d82ee1c64e9c5b81ab1c73f287c01e81b94f329c03a558a6ebcb886c354a8dd4cecae25097c93dccf824d98b1ae194230a8798edd18648888814d01be6867a6cebc1e6905595d8a31fabc647546879f8e48485226c5e304a3756b53dbd1cd356164018b2904671032953292458402c11b2145698a2c8e711555ad2338bafd666bfe40098e5665cf850c82cd676daf64478b5578e187907aa1467
-  | _ => 0
+def backward (w : Vector) : Vector := ⟨w.a + w.b + w.c + w.d + w.e + w.f + w.g,
+    w.b + w.c + w.d + w.e + w.f + w.g,
+    w.c + w.d + w.e + w.f + w.g,
+    w.d + w.e + w.f + w.g,
+    w.e + w.f + w.g,
+    w.f + w.g,
+    w.g⟩
 
-private def upperRow (t : ℕ) : ℕ := upperPage (t/64) >>> (52 * (t%64))
-private def upperGet (r pos width : ℕ) (bias : ℤ) : ℤ := (((r >>> pos) % (2^width) : ℕ) : ℤ) - bias
-private def upperState (t : ℕ) : State :=
-  let r := upperRow t
-  ⟨upperGet r 1 3 3, upperGet r 4 4 6, upperGet r 8 6 16,
-   upperGet r 14 7 46, upperGet r 21 9 143, upperGet r 30 10 506,
-   upperGet r 40 12 1948⟩
-private def upperBit (t : ℕ) : ℤ := if upperRow t % 2 = 1 then 1 else -1
+def mass (w : Vector) : ℤ := w.a + w.b + w.c + w.d + w.e + w.f + w.g
 
-def upperSig (n : ℕ) : ℤ := upperBit (n % 1664)
-
-private def upperOK (t : ℕ) : Bool := decide
-  (step (upperState t) (upperBit t) = upperState ((t+1)%1664) ∧ |(upperState t).g| ≤ 2124)
-
-private def upperBatch : ℕ → ℕ → Bool
-  | 0, t => upperOK t
-  | k+1, t => upperBatch k t && upperBatch k (t + 2^k)
-
-private theorem upperBatch_sound (k t : ℕ) (h : upperBatch k t = true) (j : ℕ)
-    (hj : j < 2^k) : upperOK (t+j) = true := by
-  induction k generalizing t j with
-  | zero =>
-    have hj' : j = 0 := by simpa using hj
-    simpa [hj', upperBatch] using h
-  | succ k ih =>
-    have hh : upperBatch k t = true ∧ upperBatch k (t+2^k) = true := by
-      simpa only [upperBatch, Bool.and_eq_true] using h
-    by_cases hj' : j < 2^k
-    · exact ih t hh.1 j hj'
-    · rw [pow_succ] at hj
-      have lt : j - 2^k < 2^k := by omega
-      have h₂ := ih (t+2^k) hh.2 (j-2^k) lt
-      rwa [show t+2^k+(j-2^k)=t+j by omega] at h₂
-
--- A single compact reflection check per page; no native compilation or trusted oracles.
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 16000000 in
-private theorem upperPagesOK (p : ℕ) (hp : p < 26) : upperBatch 6 (64*p) = true := by
-  interval_cases p <;> decide
-
-private theorem upperOK_all (t : ℕ) (ht : t < 1664) : upperOK t = true := by
-  have h := upperBatch_sound 6 (64*(t/64)) (upperPagesOK (t/64) (by omega))
-    (t%64) (Nat.mod_lt t (by decide : 0 < 64))
-  rwa [show 64*(t/64)+t%64=t by omega] at h
-
-private theorem upper_pair (t : ℕ) (ht : t < 1664) :
-    step (upperState t) (upperBit t) = upperState ((t+1)%1664) ∧ |(upperState t).g| ≤ 2124 := by
-  exact of_decide_eq_true (upperOK_all t ht)
-
-private theorem evolve_upperSig (n : ℕ) : evolve upperSig n = upperState (n%1664) := by
-  induction n with
-  | zero => decide
-  | succ n ih =>
-    rw [evolve, ih, upperSig, (upper_pair _ (Nat.mod_lt n (by decide : 0 < 1664))).1]
-    congr 1
-    omega
-
-theorem upper_period_replay : ∃ sig : ℕ → ℤ, (∀ n, sig n = 1 ∨ sig n = -1) ∧
-    ∀ n : ℕ, |(evolve sig (n+1)).g| ≤ 2124 := by
-  refine ⟨upperSig, ?_, ?_⟩
-  · intro n
-    unfold upperSig upperBit
-    split <;> simp
-  · intro n
-    rw [evolve_upperSig]
-    exact (upper_pair _ (Nat.mod_lt _ (by decide : 0 < 1664))).2
-
-end A281910Cert
-
--- Append to A281910State.lean, NOT a separate importable module.
-namespace A281910Cert
-
-def sle (s t : State) : Prop := s.a ≤ t.a ∧ s.b ≤ t.b ∧ s.c ≤ t.c ∧ s.d ≤ t.d ∧
-  s.e ≤ t.e ∧ s.f ≤ t.f ∧ s.g ≤ t.g
-
-theorem step_mono {s t : State} {e f : ℤ} (hst : sle s t) (hef : e ≤ f) :
-    sle (step s e) (step t f) := by
-  rcases hst with ⟨ha,hb,hc,hd,he,hf,hg⟩
-  simp only [sle,step]
-  repeat' apply And.intro
-  all_goals omega
-
-def extreme (z : ℤ) : ℕ → State → State
-  | 0, s => s
-  | n+1, s => step (extreme z n s) z
-
-theorem squeeze (sig : ℕ → ℤ) (hb : ∀ n, -1 ≤ sig n ∧ sig n ≤ 1) (i h : ℕ) :
-    sle (extreme (-1) h (evolve sig i)) (evolve sig (i+h)) ∧
-    sle (evolve sig (i+h)) (extreme 1 h (evolve sig i)) := by
-  induction h with
-  | zero => simp [extreme,sle]
-  | succ h ih =>
-    exact ⟨step_mono ih.1 (hb (i+h)).1, step_mono ih.2 (hb (i+h)).2⟩
-
-def form (s : State) : ℤ :=
-  1716*s.a + 792*s.b + 330*s.c + 120*s.d + 36*s.e + 8*s.f + s.g
-
-def dot (w s : State) : ℤ := w.a*s.a + w.b*s.b + w.c*s.c + w.d*s.d + w.e*s.e + w.f*s.f + w.g*s.g
-
-def pushW (w : State) : State :=
-  let f := w.f + w.g
-  let e := w.e + f
-  let d := w.d + e
-  let c := w.c + d
-  let b := w.b + c
-  ⟨w.a+b,b,c,d,e,f,w.g⟩
-
-theorem dot_step (w s : State) (z : ℤ) : dot w (step s z) = dot (pushW w) s + (pushW w).a*z := by
-  simp only [dot,step,pushW]
+private theorem pairing_advance (w s : Vector) (v : ℤ) :
+    pairing w (advance s v) = pairing (backward w) s + mass w * v := by
+  simp only [pairing,advance,backward,mass]
   ring
 
-theorem extreme8 (s : State) (z : ℤ) : (extreme z 8 s).g = form s + 3432*z := by
-  have hg (t : State) : t.g = dot ⟨0,0,0,0,0,0,1⟩ t := by simp [dot]
-  rw [hg]
-  simp only [extreme,dot_step]
-  norm_num [pushW,dot,form] <;> ring
+def weights : ℕ → Vector × ℤ
+  | 0 => (⟨0,0,0,0,0,0,1⟩, 0)
+  | t+1 => let p := weights t; (backward p.1, p.2 + mass p.1)
 
-def ok (s : State) : Bool := decide (-2123 ≤ s.g ∧ s.g ≤ 2123 ∧ -5555 ≤ form s ∧ form s ≤ 5555)
+theorem weights_correct (t : ℕ) (s : State) (v : ℤ) :
+    (((fun z : State => step z v)^[t]) s) 6 =
+    pairing (weights t).1 (encodeState s) + (weights t).2 * v := by
+  induction t generalizing s with
+  | zero => simp [weights,pairing,encodeState]
+  | succ t ih =>
+    rw [Function.iterate_succ_apply, ih, advance_encode, pairing_advance]
+    simp only [weights]
+    ring
 
-def alive : ℕ → State → Bool
-  | 0, s => ok s
-  | n+1, s => ok s && (alive n (step s (-1)) || alive n (step s 1))
+end A281910Proof
 
-theorem sound_alive (sig : ℕ → ℤ) (hs : ∀ i, sig i = -1 ∨ sig i = 1)
-    (bound : ∀ i, -2123 ≤ (evolve sig i).g ∧ (evolve sig i).g ≤ 2123) :
-    ∀ n i, alive n (evolve sig i) = true := by
-  have hb (i : ℕ) : -1 ≤ sig i ∧ sig i ≤ 1 := by rcases hs i with h|h <;> rw [h] <;> decide
-  have good (i : ℕ) : ok (evolve sig i) = true := by
-    obtain ⟨l,r⟩ := squeeze sig hb i 8
-    have hl := l.2.2.2.2.2.2
-    have hr := r.2.2.2.2.2.2
-    rw [extreme8] at hl hr
-    have b := bound i
-    have b' := bound (i+8)
-    simp only [ok,decide_eq_true_eq]
-    omega
+namespace A281910Proof
+
+def planes : List (Vector × ℤ) :=
+  [(⟨1,1,1,1,1,1,1⟩,1),
+   (⟨7,6,5,4,3,2,1⟩,8),
+   (⟨28,21,15,10,6,3,1⟩,36),
+   (⟨84,56,35,20,10,4,1⟩,120),
+   (⟨462,252,126,56,21,6,1⟩,792),
+   (⟨1716,792,330,120,36,8,1⟩,3432),
+   (⟨12376,4368,1365,364,78,12,1⟩,31824),
+   (⟨54264,15504,3876,816,136,16,1⟩,170544),
+   (⟨177100,42504,8855,1540,210,20,1⟩,657800),
+   (⟨475020,98280,17550,2600,300,24,1⟩,2035800),
+   (⟨2324784,376992,52360,5984,528,32,1⟩,12620256),
+   (⟨22957480,2598960,249900,19600,1176,48,1⟩,177100560)]
+
+set_option maxHeartbeats 0 in
+private theorem planes_eq : probes.map weights = planes := by decide +kernel
+
+def safe (s : Vector) : Bool :=
+  decide (|s.g| ≤ 2123) && planes.all (fun p => decide (|pairing p.1 s| ≤ 2123 + p.2))
+
+private theorem safe_of_admissible {s : State} (hs : admissible s) : safe (encodeState s) = true := by
+  rw [safe, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
+  refine ⟨hs.1,?_⟩
+  intro p hp
+  rw [← planes_eq] at hp
+  obtain ⟨t,ht,rfl⟩ := List.mem_map.mp hp
+  have ⟨hmin,hmax⟩ := hs.2 t ht
+  rw [weights_correct] at hmin hmax
+  apply decide_eq_true
+  apply abs_le.mpr
+  constructor <;> linarith
+
+def possible : ℕ → Vector → Bool
+  | 0, s => safe s
+  | n+1, s => safe s && (possible n (advance s 1) || possible n (advance s (-1)))
+
+private theorem path_possible (S : ℕ → State)
+    (hs : ∀ n, S (n+1) = step (S n) 1 ∨ S (n+1) = step (S n) (-1))
+    (hb : ∀ n, admissible (S n)) (t n : ℕ) : possible t (encodeState (S n)) = true := by
+  induction t generalizing n with
+  | zero => exact safe_of_admissible (hb n)
+  | succ t ih =>
+    rw [possible, Bool.and_eq_true, Bool.or_eq_true]
+    refine ⟨safe_of_admissible (hb n),?_⟩
+    have h := ih (n+1)
+    rcases hs n with h' | h' <;> rw [h',advance_encode] at h
+    · exact Or.inl h
+    · exact Or.inr h
+
+set_option maxHeartbeats 0 in
+set_option maxRecDepth 100000 in
+theorem no_path_to_depth : possible 106 ⟨0,0,0,0,0,0,0⟩ = false := by decide +kernel
+
+theorem no_admissible_path (S : ℕ → State) (h0 : S 0 = fun _ => 0)
+    (hs : ∀ n, S (n+1) = step (S n) 1 ∨ S (n+1) = step (S n) (-1))
+    (hb : ∀ n, admissible (S n)) : False := by
+  have h := path_possible S hs hb 106 0
+  rw [h0] at h
+  change possible 106 ⟨0,0,0,0,0,0,0⟩ = true at h
+  simp only [no_path_to_depth] at h
+  cases h
+
+end A281910Proof
+
+namespace A281910Proof
+
+open PowerSeries OMA.S_oeis_a281910
+
+private noncomputable def past (f : PowerSeries ℤ) : ℕ → ℤ
+  | 0 => 0
+  | n+1 => coeff n f
+
+private theorem past_diff (f : PowerSeries ℤ) (n : ℕ) :
+    past (f*(1-X)) (n+1) = past f (n+1) - past f n := by
+  cases n <;> simp [past,mul_sub,coeff_succ_mul_X]
+
+private noncomputable def layer (q : PowerSeries ℤ) (d n : ℕ) : ℤ := past (q*(1-X)^d) n
+
+private theorem layer_succ (q : PowerSeries ℤ) (d n : ℕ) :
+    layer q (d+1) (n+1) = layer q d (n+1) - layer q d n := by
+  unfold layer
+  rw [pow_succ,← mul_assoc]
+  exact past_diff _ _
+
+private noncomputable def trajectory (q : PowerSeries ℤ) (n : ℕ) : State :=
+  fun i => layer q (6-i.val) n
+
+private theorem trajectory_step (q : PowerSeries ℤ) (s : ℕ → ℤ)
+    (he : q*(1-X)^7 = mk s) (n : ℕ) :
+    trajectory q (n+1) = step (trajectory q n) (s n) := by
+  have htop : layer q 7 (n+1) = s n := by simp [layer,he,past,coeff_mk]
+  have h0 := layer_succ q 0 n
+  have h1 := layer_succ q 1 n
+  have h2 := layer_succ q 2 n
+  have h3 := layer_succ q 3 n
+  have h4 := layer_succ q 4 n
+  have h5 := layer_succ q 5 n
+  have h6 := layer_succ q 6 n
+  have I0 : Finset.Iic (0 : Fin 7) = {0} := by decide
+  have I1 : Finset.Iic (1 : Fin 7) = {0,1} := by decide
+  have I2 : Finset.Iic (2 : Fin 7) = {0,1,2} := by decide
+  have I3 : Finset.Iic (3 : Fin 7) = {0,1,2,3} := by decide
+  have I4 : Finset.Iic (4 : Fin 7) = {0,1,2,3,4} := by decide
+  have I5 : Finset.Iic (5 : Fin 7) = {0,1,2,3,4,5} := by decide
+  have I6 : Finset.Iic (6 : Fin 7) = {0,1,2,3,4,5,6} := by decide
+  funext i
+  fin_cases i
+  · change layer q 6 (n+1) = s n + ∑ j ∈ Finset.Iic (0 : Fin 7), layer q (6-j.val) n
+    rw [I0]
+    rw [Finset.sum_singleton]
+    norm_num
+    linarith only [htop,h0,h1,h2,h3,h4,h5,h6]
+  · change layer q 5 (n+1) = s n + ∑ j ∈ Finset.Iic (1 : Fin 7), layer q (6-j.val) n
+    rw [I1]
+    simp (disch := decide) only [Finset.sum_insert,Finset.sum_singleton]
+    norm_num
+    linarith only [htop,h0,h1,h2,h3,h4,h5,h6]
+  · change layer q 4 (n+1) = s n + ∑ j ∈ Finset.Iic (2 : Fin 7), layer q (6-j.val) n
+    rw [I2]
+    simp (disch := decide) only [Finset.sum_insert,Finset.sum_singleton]
+    norm_num
+    linarith only [htop,h0,h1,h2,h3,h4,h5,h6]
+  · change layer q 3 (n+1) = s n + ∑ j ∈ Finset.Iic (3 : Fin 7), layer q (6-j.val) n
+    rw [I3]
+    simp (disch := decide) only [Finset.sum_insert,Finset.sum_singleton]
+    norm_num
+    linarith only [htop,h0,h1,h2,h3,h4,h5,h6]
+  · change layer q 2 (n+1) = s n + ∑ j ∈ Finset.Iic (4 : Fin 7), layer q (6-j.val) n
+    rw [I4]
+    simp (disch := decide) only [Finset.sum_insert,Finset.sum_singleton]
+    norm_num
+    linarith only [htop,h0,h1,h2,h3,h4,h5,h6]
+  · change layer q 1 (n+1) = s n + ∑ j ∈ Finset.Iic (5 : Fin 7), layer q (6-j.val) n
+    rw [I5]
+    simp (disch := decide) only [Finset.sum_insert,Finset.sum_singleton]
+    norm_num
+    linarith only [htop,h0,h1,h2,h3,h4,h5,h6]
+  · change layer q 0 (n+1) = s n + ∑ j ∈ Finset.Iic (6 : Fin 7), layer q (6-j.val) n
+    rw [I6]
+    simp (disch := decide) only [Finset.sum_insert,Finset.sum_singleton]
+    norm_num
+    linarith only [htop,h0,h1,h2,h3,h4,h5,h6]
+
+private theorem step_mono {s t : State} {u v : ℤ} (hs : s ≤ t) (hu : u ≤ v) :
+    step s u ≤ step t v := by
+  intro i
+  apply add_le_add hu
+  exact Finset.sum_le_sum (fun j _ => hs j)
+
+private theorem enclosure (S : ℕ → State)
+    (hs : ∀ n, S (n+1) = step (S n) 1 ∨ S (n+1) = step (S n) (-1)) (n t : ℕ) :
+    ((fun z : State => step z (-1))^[t]) (S n) ≤ S (n+t) ∧
+    S (n+t) ≤ ((fun z : State => step z 1)^[t]) (S n) := by
+  induction t with
+  | zero => simp
+  | succ t ih =>
+    rw [Function.iterate_succ_apply',Function.iterate_succ_apply',← Nat.add_assoc]
+    rcases hs (n+t) with h | h <;> rw [h] <;>
+      exact ⟨step_mono ih.1 (by decide),step_mono ih.2 (by decide)⟩
+
+theorem bounded_path (ha : Achievable 7 2123) :
+    ∃ S : ℕ → State, S 0 = (fun _ => 0) ∧
+      (∀ n, S (n+1) = step (S n) 1 ∨ S (n+1) = step (S n) (-1)) ∧
+      ∀ n, admissible (S n) := by
+  obtain ⟨s,hs,q,he,hq⟩ := ha
+  let S := trajectory q
+  have hb (n : ℕ) : |S n 6| ≤ 2123 := by
+    cases n with
+    | zero => change |(0:ℤ)| ≤ 2123; decide
+    | succ n => simpa [S,trajectory,layer,past] using hq n
+  have hstep (n : ℕ) : S (n+1) = step (S n) 1 ∨ S (n+1) = step (S n) (-1) := by
+    rw [show S (n+1) = step (S n) (s n) from trajectory_step q s he n]
+    rcases hs n with e | e
+    · exact Or.inl (by rw [e])
+    · exact Or.inr (by rw [e])
+  refine ⟨S,rfl,hstep,?_⟩
   intro n
-  induction n with
-  | zero => intro i; exact good i
-  | succ n ih =>
-    intro i
-    have h := ih (i+1)
-    change alive n (step (evolve sig i) (sig i)) = true at h
-    rcases hs i with hi|hi <;> rw [hi] at h <;> simp [alive,good i,h]
+  refine ⟨hb n,fun t _ => ?_⟩
+  have h := enclosure S hstep n t
+  have b := abs_le.mp (hb (n+t))
+  exact ⟨(h.1 6).trans b.2,b.1.trans (h.2 6)⟩
 
--- The last bounded enumeration must be replayed by the kernel.
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 10000000 in
-theorem empty108 : alive 108 zero = false := by decide +kernel
+end A281910Proof
 
-theorem impossible2123 (sig : ℕ → ℤ) (hs : ∀ i, sig i = -1 ∨ sig i = 1) :
-    ¬ ∀ i, -2123 ≤ (evolve sig i).g ∧ (evolve sig i).g ≤ 2123 := by
+namespace A281910Proof
+
+theorem not_achievable_2123 : ¬ OMA.S_oeis_a281910.Achievable 7 2123 := by
   intro h
-  have bad : alive 108 zero = true := sound_alive sig hs h 108 0
-  rw [empty108] at bad
-  cases bad
+  obtain ⟨S,h0,hs,hb⟩ := bounded_path h
+  exact no_admissible_path S h0 hs hb
 
-end A281910Cert
+end A281910Proof
 
-namespace A281910Cert
-open PowerSeries
+namespace SevenSums
+open PowerSeries OMA.S_oeis_a281910
 
-private theorem firstDiff (q p : ℕ → ℤ) (hq : q 0 = 0) (hs : ∀ n, q (n+1) = q n + p n) :
-    PowerSeries.mk (fun n => q (n+1)) * (1 - X) = PowerSeries.mk p := by
-  rw [mul_sub, mul_one]
-  ext n
-  cases n with
-  | zero => simp [coeff_zero_mul_X, hs, hq]
-  | succ n =>
-    simp only [map_sub, coeff_mk, coeff_succ_mul_X]
-    rw [hs (n+1)]
-    abel
+def back (f : ℕ → ℤ) : ℕ → (ℕ → ℤ)
+  | 0 => f
+  | n+1 => fun k => match k with
+    | 0 => back f n 0
+    | j+1 => back f n (j+1) - back f n j
 
-theorem series_identity (sig : ℕ → ℤ) :
-    PowerSeries.mk (fun n => (evolve sig (n+1)).g) * (1-X)^7 = PowerSeries.mk sig := by
-  let S := evolve sig
-  let A := PowerSeries.mk (fun n => (S (n+1)).a)
-  let B := PowerSeries.mk (fun n => (S (n+1)).b)
-  let C' := PowerSeries.mk (fun n => (S (n+1)).c)
-  let D := PowerSeries.mk (fun n => (S (n+1)).d)
-  let E := PowerSeries.mk (fun n => (S (n+1)).e)
-  let F := PowerSeries.mk (fun n => (S (n+1)).f)
-  let G := PowerSeries.mk (fun n => (S (n+1)).g)
-  let x : PowerSeries ℤ := 1 - X
-  have ha : A*x = PowerSeries.mk sig := firstDiff (fun n => (S n).a) _ rfl (fun _ => rfl)
-  have hb : B*x = A := firstDiff (fun n => (S n).b) _ rfl (fun _ => rfl)
-  have hc : C'*x = B := firstDiff (fun n => (S n).c) _ rfl (fun _ => rfl)
-  have hd : D*x = C' := firstDiff (fun n => (S n).d) _ rfl (fun _ => rfl)
-  have he : E*x = D := firstDiff (fun n => (S n).e) _ rfl (fun _ => rfl)
-  have hf : F*x = E := firstDiff (fun n => (S n).f) _ rfl (fun _ => rfl)
-  have hg : G*x = F := firstDiff (fun n => (S n).g) _ rfl (fun _ => rfl)
-  change G*x^7 = _
-  calc G*x^7 = G*x*x*x*x*x*x*x := by ring
-       _ = _ := by rw [hg,hf,he,hd,hc,hb,ha]
-end A281910Cert
+def ahead (f : ℕ → ℤ) : ℕ → (ℕ → ℤ)
+  | 0 => f
+  | n+1 => fun k => ahead f n (k+1) - ahead f n k
 
-open PowerSeries A281910Cert OMA.S_oeis_a281910
+theorem coeff_difference (f : ℕ → ℤ) (d k : ℕ) :
+    coeff k (PowerSeries.mk f * (1-X)^d) = back f d k := by
+  induction d generalizing k with
+  | zero => simp [back]
+  | succ d ih =>
+    rw [pow_succ, ← mul_assoc, mul_sub, mul_one, map_sub]
+    cases k with
+    | zero => simpa [back] using ih 0
+    | succ k => simp [back, ih]
 
-private theorem upper_achieved : Achievable 7 2124 := by
-  obtain ⟨s, hs, hb⟩ := upper_period_replay
-  refine ⟨s, hs, PowerSeries.mk (fun n => (evolve s (n+1)).g), series_identity s, ?_⟩
-  intro n
-  rw [PowerSeries.coeff_mk]
-  exact_mod_cast hb n
+theorem back_ahead (f : ℕ → ℤ) (d k : ℕ) : back f d (k+d) = ahead f d k := by
+  induction d generalizing k with
+  | zero => rfl
+  | succ d ih =>
+    change back f d (k+d+1) - back f d (k+d) = ahead f d (k+1) - ahead f d k
+    rw [show k+d+1=k+1+d by omega, ih, ih]
 
-private theorem lower_achieved (m : ℕ) (hm : Achievable 7 m) : 2124 ≤ m := by
-  by_contra! hlt
-  obtain ⟨s,hs,q,hq,hb⟩ := hm
-  have den : (1 - PowerSeries.X : PowerSeries ℤ) ≠ 0 := by
-    intro h
-    have hh := congrArg (PowerSeries.constantCoeff (R := ℤ)) h
-    simpa using hh
-  have hq' : q = PowerSeries.mk (fun n => (evolve s (n+1)).g) :=
-    mul_right_cancel₀ (pow_ne_zero 7 den) (hq.trans (series_identity s).symm)
-  subst q
-  apply impossible2123 s (fun i => (hs i).symm)
-  intro n
-  cases n with
-  | zero => norm_num [evolve, zero]
-  | succ n =>
-    have hv := hb n
-    rw [PowerSeries.coeff_mk, abs_le] at hv
-    omega
+theorem ahead_mod (f : ℕ → ℤ) (p : ℕ) (hf : ∀ k, f k = f (k%p)) (d k : ℕ) :
+    ahead f d k = ahead f d (k%p) := by
+  induction d generalizing k with
+  | zero => exact hf k
+  | succ d ih =>
+    change ahead f d (k+1) - ahead f d k = ahead f d (k%p+1) - ahead f d (k%p)
+    conv_lhs => rw [ih (k+1), ih k]
+    conv_rhs => rw [ih (k%p+1)]
+    rw [Nat.mod_add_mod]
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a281910.main := by
-  unfold a
-  exact le_antisymm (Nat.sInf_le upper_achieved) (le_csInf ⟨2124, upper_achieved⟩ (fun m hm => lower_achieved m hm))
+def difference7 (f : ℕ → ℤ) (k : ℕ) : ℤ :=
+  f (k+7) - 7*f (k+6) + 21*f (k+5) - 35*f (k+4) +
+    35*f (k+3) - 21*f (k+2) + 7*f (k+1) - f k
+
+theorem ahead7 (f : ℕ → ℤ) (k : ℕ) : ahead f 7 k = difference7 f k := by
+  simp only [ahead, difference7, Nat.add_assoc]
+  ring
+
+def values : ℕ := 0x80040020010008004002001001803405206506885f44ea3bd2a79c651faad1630b5d5bb2d65601a6d4d322e8f7a6c62f6150c9b34b726e150cbc46ac3c922112e3a4a57f2e0178cbcb5c82c714f79bf47ca0f0f3271e36a9b0cdcf73d3dd21491ee99b518aab9613b3e5a4acad5cea82501a5cd1b984b3e51d90e4470b3919da8fb786f48ca7314f4b165caafbd83fc266032f196dcb0654aa88535f94647522850e085b43222291919184b7a70d414a3c52a29414619f84d5a5411de89141fa004fbb7d93fb20d512890e4cda8c157fb3b5caaf0d77eb885912a553d79314389ed8e126712f99648a9d5262899438a1e50f28493ec9cd4d025f12e098a4ea2949604bdd66c3799df500888347b25693599eb509a88942c9ee4d5252d1a78483d79c44cf05ef2c094e0a3752f2b8976ccc46f83c720591098d247e24151e88d3456a2310ef874441a28d1a090449c25953099914c3a5992628ee452a17d0497fc3f49fb100682a42e225119b90549c25953169a94df27253939c04d726592f69604a3a4c12318fc46aa2790a67f33c09c10d0d6152de1618af459b2f41970ddd79441fa3852d89d4508286d3e99a1495227501478238a9b40d776db3969ead0948fb4d62929587b0b58cabb551aa044b022c100576436f19d8c5a6002f49780bb95d72e516ccb2656e2a514b8a415262a015b4b525ee31a99dcd5b6d33721b80d946a83411984c9d65433d1b1ce7c7dd44e25b547baf95c62f9d802bd95bb2b9947999047ba215090847440a3b52f7a19558acc5716bb75d9ae09655ab5515a6591fe86e3f51de4e3f6e035d9abcd726d537f1cb8ebd7893d41ee0f707aa3c99de8ecd75f3b41e0cf5c7e440f21510fd89844f22450e884c40f9fccf9b7b33d39eb0f867eb410a1811438de48724ad26091a474226d06d7c13a21b2ccc46142f517a8c2d66e3759e110588d44b6a7a9483a6e53729113ec98d48a225d0437bd3b81cf8e5072d3a51de8f6d7f841ba1b512a8ac458a29511586541ca030fc87c73dd1f00fb380441d21d11548d547823e51e38de462a2b91408a0458233d1f392a4ad260d33e9a94cea5e12718df4371fa8eb26c2316968ca5b4d6252928499a5272d398fcdb976b3eba0450207d33b09b20c3757227111fc8ae471266157cc356eb3de21ed2349914ef28114139f74eb26c131c9784ba26153559e1511a9a955eaeb58c2cc966fb2a5872ba958aaa55472a054f7a78537a9614569e24bd23d10ab7a837c1950b9656b29f9534b2960e3561d7501c8ad495a5f53399884a1a35909c7bb3971adccc763d3241a10dd877740ca3112d39fc5382af55bcad254e290d3a395446ba19500a7ba3c19d70e7f7283889be0dba6c23551a60d1d68f34d1abcd9a6f33901d4cf157c43fe20b90aa86c437a1710677f93d99da8e4e6f23689b1cda76f33901d50f107b53ea9f90fc17cc3d59e14ec87533ae1e18fa784246525813eca7d573aca5679b2056ba9a53c0947454a040f0970d35719a8c8463632299b4d576fe3b11f550a88db4b2a7b14d3ad7597adb9726ba05cd2e216e3b5d5a7ad25692b4a5a2acc9613ac6532a79d29e8a23f39c9ccd95c329b13409324952619474b3162835e9d28f8882343121fd0f585740c9f1ced27083569980c4f6083021870c9c6953749d00f1f7ce3fa1ff4fd07b73b71c48d516372e195489d449222910c88714692619508bbc68c39f9fa50f98ee49aa53526c8f44472034ef76e532a9758ae252d2879468a9d5aa3139af4ec280644f246d2e19954c1a4e917e81c3af9a64bb953c26412349244d82ad1838dcd7d446326b14ecb155be2e856fdb15536264913679e35917acaaf4ff27113eca805a430c9a48e097693dd9fe504883f42721550af85842c21610b085842c21610af85542720fd0487f93dd9da4e0969230c9690a804fb27113fcaaf5eb3591e791369925362c556fdba15be2c554ec9ac4631f50dcd60e2ad136092448d26414f0bb96993afa07117e93a4c1a6552e191b44f2018ec26bd31396a8a9d51a28794b4ae25d632a9b94ef780d44723d126c94d49aa3b90f97e939f9a30bbc54226191a487143222912489d45522e198dcd517123b71edcfd07fd3fa1f38f1f7403749a54c9c61c3021820c4f6603569c20ed27c740ca15d0f587f431208cf8874a35e98a0b3151d26192549324d029b170ccd97273f3a28929e9e7532ab19613b325a2ad29692b495a7ad756e3b885cd2e81726b6e597ab5d4d39ec4b2a36d0a87d53b11bf8d5766d32298d8c8466a3571c34f09810454a51d3c0a6956bac81679b29573a9f53ec9604652108fa77863ae1d4cec87853d59f30fc17e43ea9ed4f107543901bccda76c73689bc8e4e76a3d99fe506785c437a1b10aa82e3fe1f10f157533901bccd9a6af34d1a3cd1d6983551b08dba6f83889ca0e7f75c3c19ee900a86546ba5513a3a4354e2b495bcabd53827f12d38c440c9ddcdd868432418f4cc76b73971eed09c8d64a1a62133997d495a2b501c75d3561838b2954d29f95acb9665437c1ea10ab8f44bd2789456a58537a9e14f7a815472a9558aaea5872ca966fb3258c2bad55ea6a511a7853559854ba25e131c9b04eb27dd413a044ef264523487b3de1bacc3555f26611c48ae47f27115c8c376c83b09f4d0208113eb9dacdb963f2d3949c99a4a12529358a5b5a33169b08eb27ea437237d2719784cea6a533e9834ad24a91f38cf45822811408ae462a3791e38f9478235515487441d2010fb37c03dd1f1cfc880c41ca1951158a5458a2b112a86d41b9fe0f6d77a3a51cb4e5073e3b81ef504389748a26353eca4453729b94839ea4b6a35105878437599b8c2d5ea2f51850cc46cb3a21f0506d89b474246926092b48723791438604109facf867ac3d39eccf9b7f340fa1310e889144f22610fd85440f1f90f5c7833b41d7cecd77a3c99ea8f707b83d41e24ebd72e37f1b54d726af35d9b80e3f7793f521b91fe996515aad5655b825d9aedd716b31558a8652f78ed440a11d09088547ba641479ae65bb2f65802be75c62be547b96d44e1f74e7c6c733d1950c9d6613411aa0d946e03721b4cd5b67731a97b8b5256d2a01498a4152e2a515b8b265b32e5175cbb95e02f49800c5a67636f1d910058b04b0281151aaed58cac2d587a4a4d623ed0947ab3969b6cd776d038a9e0901489d49526853e9a1b50827512d88e141f9e50ddd65c2f4166caf45862de1854d0d7043c09fcd0a689e46aa3f12319304a3a5812f69964d727013939c94df26a531696549c241519b89442e20a90067ec3f49ff104985f452a3b92629664c3a64530996549c24111a08a3441a1d10ef88c456a34d1e890547e23491098163c71be0cc45db2b894bca375382c097bccf07113d7a1211a794b4d527b942ca22509a7ad35995a47b220d00877d37999b0bdd58129493a898a4b825f13409cd4fb284943ca1e50e2899498a9d5922f999c4e127b6438a4c53d7a955912e2177ebc35caaced57fa304cda4391288353fb1f64fbb80141fa2451de9504d5a7e1461a5052a28f14149c34b7a46119188a432216d0e08a1475251935fa2154aac196dcbc6603309983fbef5caac594f49cc48ca1bcfb776a3919c2ce447643e5212d1b9973501aa095ceb2b5a4acf9613aae518a66d1ee8523dd1cf4dcf6c336a9c78f3283c47ca6fd4f7b1c5c82f2d78cb8057f29292e38843c91ab0bc454326e12dc9b35432f61b18f7a8ba4d329b5601b595bb2d75630ab451fa7192a78ef44ea17d068819405200d001
+def top (k : ℕ) : ℤ := (((values >>> (13*(k%1664))) %8192 : ℕ) : ℤ) - 4096
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 0 in
+theorem upper : Achievable 7 2124 := by
+  let q : PowerSeries ℤ := PowerSeries.mk top
+  let s := fun k => coeff k (q*(1-X)^7)
+  have period : ∀ k, top k = top (k%1664) := by intro k; simp [top]
+  have sign0 : ∀ k ∈ List.range 7, back top 7 k = 1 ∨ back top 7 k = -1 := by decide +kernel
+  have sign1 : ∀ k ∈ List.range 1664, difference7 top k = 1 ∨ difference7 top k = -1 := by decide +kernel
+  have bound : ∀ k ∈ List.range 1664, |top k| ≤ 2124 := by decide +kernel
+  refine ⟨s, ?_, q, ?_, ?_⟩
+  · intro k
+    change coeff k (PowerSeries.mk top * (1-X)^7) = 1 ∨ _
+    change coeff k (PowerSeries.mk top * (1-X)^7) = 1 ∨ coeff k (PowerSeries.mk top * (1-X)^7) = -1
+    rw [coeff_difference]
+    by_cases small : k<7
+    · exact sign0 k (List.mem_range.mpr small)
+    · obtain ⟨t,ht⟩ : ∃ t, k=t+7 := ⟨k-7,by omega⟩
+      rw [ht,back_ahead,ahead_mod top 1664 period,ahead7]
+      exact sign1 _ (List.mem_range.mpr (Nat.mod_lt _ (by decide)))
+  · ext k
+    simp [s]
+  · intro k
+    rw [show coeff k q = top k from PowerSeries.coeff_mk _ _, period k]
+    exact bound _ (List.mem_range.mpr (Nat.mod_lt _ (by decide)))
+
+end SevenSums
+
+namespace SevenSums
+open OMA.S_oeis_a281910
+
+theorem of_lower (lower : ¬ Achievable 7 2123) : a 7 = 2124 := by
+  let S := {m : ℕ | Achievable 7 m}
+  have member : 2124 ∈ S := upper
+  have attained : sInf S ∈ S := Nat.sInf_mem ⟨_,member⟩
+  have below : sInf S ≤ 2124 := Nat.sInf_le member
+  change sInf S = 2124
+  by_contra h
+  have small : sInf S ≤ 2123 := by omega
+  obtain ⟨s,hs,q,hq,hb⟩ := attained
+  apply lower
+  exact ⟨s,hs,q,hq,fun k => (hb k).trans (by exact_mod_cast small)⟩
+
+end SevenSums
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a281910.main :=
+  SevenSums.of_lower A281910Proof.not_achievable_2123
