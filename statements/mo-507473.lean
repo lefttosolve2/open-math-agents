@@ -20,10 +20,10 @@ def B_n (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℂ) :=
   {A | A.IsHermitian ∧ ‖A‖ ≤ 1}
 
 /-- The line segment `[-1, 1] • (I, ..., I)` of constant scalar multiples of the identity. -/
-def scalarSegment (n : ℕ) (k : ℕ) : Set (Fin k → Matrix (Fin n) (Fin n) ℂ) :=
+def scalarSegment (n k : ℕ) : Set (Fin k → Matrix (Fin n) (Fin n) ℂ) :=
   {x | ∃ r : ℝ, r ∈ Set.Icc (-1 : ℝ) 1 ∧ ∀ i : Fin k, x i = (r : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ)}
 
-/-- `A(n, k) = B_n^k \ ([-1, 1] • (I, ..., I))` as a subspace of `(Fin k → Matrix (Fin n) (Fin n) ℂ)`. -/
+/-- `A(n, k) = B_n^k \ ([-1, 1] • (I, ..., I))` as a subspace of `Fin k → Matrix (Fin n) (Fin n) ℂ`. -/
 def A_nk (n k : ℕ) : Type :=
   {x : Fin k → Matrix (Fin n) (Fin n) ℂ // (∀ i, x i ∈ B_n n) ∧ x ∉ scalarSegment n k}
 
@@ -38,12 +38,9 @@ def unitaryConjSetoid (n k : ℕ) : Setoid (A_nk n k) where
   iseqv :=
     { refl := fun x => ⟨1, fun i => by simp⟩
       symm := fun {x y} ⟨u, hu⟩ =>
-        ⟨star u, fun i => by
-          rw [hu i]
-          have h1 : (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) = 1 :=
-            Unitary.coe_star_mul_self u
-          have h2 : (u : Matrix (Fin n) (Fin n) ℂ) * (star u : Matrix (Fin n) (Fin n) ℂ) = 1 :=
-            Unitary.coe_mul_star_self u
+        ⟨u.2.1, fun i => by
+          have h1 : (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.1
+          have h2 : (u : Matrix (Fin n) (Fin n) ℂ) * (star u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.2
           simp [mul_assoc, h1, h2]⟩
       trans := fun {x y z} ⟨u, hu⟩ ⟨v, hv⟩ =>
         ⟨v * u, fun i => by
@@ -51,7 +48,7 @@ def unitaryConjSetoid (n k : ℕ) : Setoid (A_nk n k) where
           simp [mul_assoc]⟩ }
 
 /-- The quotient space `A(n, k) / U(n)` equipped with the quotient topology. -/
-def QuotientSpace (n k : ℕ) : Type :=
+abbrev QuotientSpace (n k : ℕ) : Type :=
   Quotient (unitaryConjSetoid n k)
 
 /-- For each `n ≥ 2`, distinct `k₁ ≠ k₂` (with `k₁, k₂ ≥ 2`) yield non-homotopy-equivalent quotients `A(n, k) / U(n)`. -/
