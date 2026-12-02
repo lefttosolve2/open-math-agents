@@ -6,17 +6,17 @@ namespace OMA.P_mo_263026
 
 /-! ### Section 0: Basic utilities for measure-preserving group actions -/
 
-private lemma act_inv_act {G X : Type} [Group G] [MeasurableSpace X]
+lemma q63 {G X : Type} [Group G] [MeasurableSpace X]
     {μ : Measure X} {act : G → X → X} (hact : IsMPAction μ act) (g : G) (x : X) :
     act g⁻¹ (act g x) = x := by
   rw [← hact.mul_act, inv_mul_cancel, hact.one_act]
 
-private lemma act_act_inv {G X : Type} [Group G] [MeasurableSpace X]
+lemma q51 {G X : Type} [Group G] [MeasurableSpace X]
     {μ : Measure X} {act : G → X → X} (hact : IsMPAction μ act) (g : G) (x : X) :
     act g (act g⁻¹ x) = x := by
   rw [← hact.mul_act, mul_inv_cancel, hact.one_act]
 
-private lemma lintegral_comp_act {G X : Type} [Group G] [MeasurableSpace X]
+lemma q39 {G X : Type} [Group G] [MeasurableSpace X]
     {μ : Measure X} {act : G → X → X} (hact : IsMPAction μ act) (g : G)
     {f : X → ENNReal} (hf : Measurable f) :
     ∫⁻ x, f (act g x) ∂μ = ∫⁻ x, f x ∂μ := by
@@ -25,31 +25,31 @@ private lemma lintegral_comp_act {G X : Type} [Group G] [MeasurableSpace X]
 
 /-! ### Section 1: Exact Voronoi Kac's Lemma & Layer-Sum Identity -/
 
-private lemma mem_reachSet_iff {G X : Type} {act : G → X → X} {F : ℕ → Finset G} {A : Set X}
+lemma q9 {G X : Type} {act : G → X → X} {F : ℕ → Finset G} {A : Set X}
     {x : X} : x ∈ reachSet act F A ↔ ∃ n, ∃ g ∈ F n, act g x ∈ A := by
   simp [reachSet]
 
-private lemma hitLevel_spec {G X : Type} {act : G → X → X} {F : ℕ → Finset G} {A : Set X}
+lemma q27 {G X : Type} {act : G → X → X} {F : ℕ → Finset G} {A : Set X}
     {x : X} (hx : x ∈ reachSet act F A) :
     ∃ g ∈ F (hitLevel act F A x), act g x ∈ A := by
   classical
-  have h : ∃ n, ∃ g ∈ F n, act g x ∈ A := mem_reachSet_iff.mp hx
+  have h : ∃ n, ∃ g ∈ F n, act g x ∈ A := q9.mp hx
   unfold hitLevel
   rw [dif_pos h]
   exact Nat.find_spec h
 
-private lemma hitLevel_min {G X : Type} {act : G → X → X} {F : ℕ → Finset G} {A : Set X}
+lemma q46 {G X : Type} {act : G → X → X} {F : ℕ → Finset G} {A : Set X}
     {x : X} (hx : x ∈ reachSet act F A) {m : ℕ} (hm : m < hitLevel act F A x) :
     ∀ g ∈ F m, act g x ∉ A := by
   classical
-  have h : ∃ n, ∃ g ∈ F n, act g x ∈ A := mem_reachSet_iff.mp hx
+  have h : ∃ n, ∃ g ∈ F n, act g x ∈ A := q9.mp hx
   unfold hitLevel at hm
   rw [dif_pos h] at hm
   have hmin := Nat.find_min h hm
   push Not at hmin
   exact hmin
 
-private lemma hitLevel_le {G X : Type} {act : G → X → X} {F : ℕ → Finset G} {A : Set X}
+lemma q43 {G X : Type} {act : G → X → X} {F : ℕ → Finset G} {A : Set X}
     {x : X} {n : ℕ} {g : G} (hg : g ∈ F n) (hA : act g x ∈ A) :
     hitLevel act F A x ≤ n := by
   classical
@@ -58,82 +58,82 @@ private lemma hitLevel_le {G X : Type} {act : G → X → X} {F : ℕ → Finset
   rw [dif_pos h]
   exact Nat.find_min' h ⟨g, hg, hA⟩
 
-private lemma nearestHits_eq_empty_of_not_mem {G X : Type} {act : G → X → X}
+lemma q16 {G X : Type} {act : G → X → X}
     {F : ℕ → Finset G} {A : Set X} {x : X} (hx : x ∉ reachSet act F A) :
     nearestHits act F A x = ∅ := by
   classical
-  have h : ¬ ∃ n, ∃ g ∈ F n, act g x ∈ A := mt mem_reachSet_iff.mpr hx
+  have h : ¬ ∃ n, ∃ g ∈ F n, act g x ∈ A := mt q9.mpr hx
   unfold nearestHits
   exact if_neg h
 
-private lemma mem_nearestHits_iff {G X : Type} {act : G → X → X}
+lemma q0 {G X : Type} {act : G → X → X}
     {F : ℕ → Finset G} {A : Set X} {x : X} {g : G} :
     g ∈ nearestHits act F A x ↔
       x ∈ reachSet act F A ∧ g ∈ F (hitLevel act F A x) ∧ act g x ∈ A := by
   classical
   by_cases hx : x ∈ reachSet act F A
-  · have h : ∃ n, ∃ g ∈ F n, act g x ∈ A := mem_reachSet_iff.mp hx
+  · have h : ∃ n, ∃ g ∈ F n, act g x ∈ A := q9.mp hx
     unfold nearestHits
     rw [if_pos h, Finset.mem_filter]
     simp [hx]
-  · rw [nearestHits_eq_empty_of_not_mem hx]
+  · rw [q16 hx]
     simp [hx]
 
-private lemma nearestHits_nonempty {G X : Type} {act : G → X → X}
+lemma q36 {G X : Type} {act : G → X → X}
     {F : ℕ → Finset G} {A : Set X} {x : X} (hx : x ∈ reachSet act F A) :
     (nearestHits act F A x).Nonempty := by
-  obtain ⟨g, hgF, hgA⟩ := hitLevel_spec hx
-  exact ⟨g, mem_nearestHits_iff.mpr ⟨hx, hgF, hgA⟩⟩
+  obtain ⟨g, hgF, hgA⟩ := q27 hx
+  exact ⟨g, q0.mpr ⟨hx, hgF, hgA⟩⟩
 
-private lemma nearestHits_subset {G X : Type} {act : G → X → X}
+lemma q40 {G X : Type} {act : G → X → X}
     {F : ℕ → Finset G} {A : Set X} {x : X} :
     nearestHits act F A x ⊆ F (hitLevel act F A x) := by
   intro g hg
-  exact (mem_nearestHits_iff.mp hg).2.1
+  exact (q0.mp hg).2.1
 
-private noncomputable def voronoiKernel {G X : Type} (act : G → X → X)
+noncomputable def q4 {G X : Type} (act : G → X → X)
     (F : ℕ → Finset G) (A : Set X) (g : G) (x : X) : ENNReal :=
   open Classical in
   if g ∈ nearestHits act F A x then ((nearestHits act F A x).card : ENNReal)⁻¹ else 0
 
-private noncomputable def voronoiLayerKernel {G X : Type} (act : G → X → X)
+noncomputable def q1 {G X : Type} (act : G → X → X)
     (F : ℕ → Finset G) (A : Set X) (n : ℕ) (g : G) (x : X) : ENNReal :=
   open Classical in
   if hitLevel act F A x = n ∧ g ∈ nearestHits act F A x then
     ((nearestHits act F A x).card : ENNReal)⁻¹
   else 0
 
-private def hitLevelEq {G X : Type} (act : G → X → X) (F : ℕ → Finset G) (A : Set X)
+def q41 {G X : Type} (act : G → X → X) (F : ℕ → Finset G) (A : Set X)
     (n : ℕ) : Set X :=
   {x | x ∈ reachSet act F A ∧ hitLevel act F A x = n}
 
-private def hitCell {G X : Type} (act : G → X → X) (F : ℕ → Finset G) (A : Set X)
+def q35 {G X : Type} (act : G → X → X) (F : ℕ → Finset G) (A : Set X)
     (n : ℕ) (S : Finset G) : Set X :=
   {x | x ∈ reachSet act F A ∧ hitLevel act F A x = n ∧ nearestHits act F A x = S}
 
-private lemma measurableSet_hitLevelEq {G X : Type} [Group G] [MeasurableSpace X]
+lemma q44 {G X : Type} [Group G] [MeasurableSpace X]
     {μ : Measure X} {act : G → X → X} (hact : IsMPAction μ act)
     (F : ℕ → Finset G) {A : Set X} (hA : MeasurableSet A) (n : ℕ) :
-    MeasurableSet (hitLevelEq act F A n) := by
-  have heq : hitLevelEq act F A n =
+    MeasurableSet (q41 act F A n) := by
+  have heq : q41 act F A n =
       (⋃ h ∈ F n, act h ⁻¹' A) ∩
       (⋂ m ∈ Finset.range n, ⋂ h ∈ F m, (act h ⁻¹' A)ᶜ) := by
     ext x
-    simp only [hitLevelEq, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iUnion, Set.mem_iInter,
+    simp only [q41, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iUnion, Set.mem_iInter,
       Finset.mem_range, Set.mem_compl_iff, Set.mem_preimage]
     constructor
     · rintro ⟨hx, rfl⟩
       refine ⟨?_, ?_⟩
-      · obtain ⟨g, hgF, hgA⟩ := hitLevel_spec hx
+      · obtain ⟨g, hgF, hgA⟩ := q27 hx
         exact ⟨g, hgF, hgA⟩
       · intro m hm h hh
-        exact hitLevel_min hx hm h hh
+        exact q46 hx hm h hh
     · rintro ⟨⟨h, hhF, hhA⟩, hmin⟩
-      have hx : x ∈ reachSet act F A := mem_reachSet_iff.mpr ⟨n, h, hhF, hhA⟩
-      refine ⟨hx, le_antisymm (hitLevel_le hhF hhA) ?_⟩
+      have hx : x ∈ reachSet act F A := q9.mpr ⟨n, h, hhF, hhA⟩
+      refine ⟨hx, le_antisymm (q43 hhF hhA) ?_⟩
       by_contra hlt
       push Not at hlt
-      obtain ⟨h', hh'F, hh'A⟩ := hitLevel_spec hx
+      obtain ⟨h', hh'F, hh'A⟩ := q27 hx
       exact hmin (hitLevel act F A x) hlt h' hh'F hh'A
   rw [heq]
   refine MeasurableSet.inter ?_ ?_
@@ -141,30 +141,30 @@ private lemma measurableSet_hitLevelEq {G X : Type} [Group G] [MeasurableSpace X
   · exact Finset.measurableSet_biInter _ fun m _ =>
       Finset.measurableSet_biInter _ fun h _ => ((hact.measurePreserving h).measurable hA).compl
 
-private lemma measurableSet_hitCell {G X : Type} [Group G] [DecidableEq G] [MeasurableSpace X]
+lemma q49 {G X : Type} [Group G] [DecidableEq G] [MeasurableSpace X]
     {μ : Measure X} {act : G → X → X} (hact : IsMPAction μ act)
     (F : ℕ → Finset G) {A : Set X} (hA : MeasurableSet A) (n : ℕ) (S : Finset G) :
-    MeasurableSet (hitCell act F A n S) := by
+    MeasurableSet (q35 act F A n S) := by
   by_cases hsub : S ⊆ F n
-  · have heq : hitCell act F A n S =
-        hitLevelEq act F A n ∩
+  · have heq : q35 act F A n S =
+        q41 act F A n ∩
         (⋂ h ∈ F n, if h ∈ S then act h ⁻¹' A else (act h ⁻¹' A)ᶜ) := by
       ext x
-      simp only [hitCell, hitLevelEq, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]
+      simp only [q35, q41, Set.mem_ofPred_eq, Set.mem_inter_iff, Set.mem_iInter]
       constructor
       · rintro ⟨hx, hn, hS⟩
         refine ⟨⟨hx, hn⟩, fun h hh => ?_⟩
         split_ifs with hhS
         · have : h ∈ nearestHits act F A x := hS.symm ▸ hhS
-          exact (mem_nearestHits_iff.mp this).2.2
+          exact (q0.mp this).2.2
         · intro hmem
           have : h ∈ nearestHits act F A x :=
-            mem_nearestHits_iff.mpr ⟨hx, hn.symm ▸ hh, hmem⟩
+            q0.mpr ⟨hx, hn.symm ▸ hh, hmem⟩
           exact hhS (hS ▸ this)
       · rintro ⟨⟨hx, hn⟩, hcond⟩
         refine ⟨hx, hn, ?_⟩
         ext h
-        rw [mem_nearestHits_iff, hn]
+        rw [q0, hn]
         constructor
         · rintro ⟨_, hhF, hhA⟩
           by_contra hhS
@@ -177,123 +177,123 @@ private lemma measurableSet_hitCell {G X : Type} [Group G] [DecidableEq G] [Meas
           rw [if_pos hhS] at hc
           exact ⟨hx, hhF, hc⟩
     rw [heq]
-    refine (measurableSet_hitLevelEq hact F hA n).inter ?_
+    refine (q44 hact F hA n).inter ?_
     refine Finset.measurableSet_biInter _ fun h _ => ?_
     split_ifs
     · exact (hact.measurePreserving h).measurable hA
     · exact ((hact.measurePreserving h).measurable hA).compl
-  · have hempty : hitCell act F A n S = ∅ := by
+  · have hempty : q35 act F A n S = ∅ := by
       ext x
-      simp only [hitCell, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
+      simp only [q35, Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false]
       rintro ⟨_, hn, hS⟩
       apply hsub
       rw [← hS, ← hn]
-      exact nearestHits_subset
+      exact q40
     rw [hempty]
     exact MeasurableSet.empty
 
-private lemma voronoiLayerKernel_eq_sum {G X : Type} [DecidableEq G]
+lemma q42 {G X : Type} [DecidableEq G]
     (act : G → X → X) (F : ℕ → Finset G) (A : Set X) (n : ℕ) (g : G) (x : X) :
-    voronoiLayerKernel act F A n g x =
+    q1 act F A n g x =
       ∑ S ∈ (F n).powerset,
-        (hitCell act F A n S).indicator
+        (q35 act F A n S).indicator
           (fun _ => if g ∈ S then (S.card : ENNReal)⁻¹ else 0) x := by
   classical
   by_cases hx : x ∈ reachSet act F A ∧ hitLevel act F A x = n
   · rcases hx with ⟨hxR, hxn⟩
     have hS_mem : nearestHits act F A x ∈ (F n).powerset := by
       rw [Finset.mem_powerset, ← hxn]
-      exact nearestHits_subset
+      exact q40
     rw [Finset.sum_eq_single (nearestHits act F A x)]
-    · have hcell : x ∈ hitCell act F A n (nearestHits act F A x) := ⟨hxR, hxn, rfl⟩
+    · have hcell : x ∈ q35 act F A n (nearestHits act F A x) := ⟨hxR, hxn, rfl⟩
       rw [Set.indicator_of_mem hcell]
-      unfold voronoiLayerKernel
+      unfold q1
       simp [hxn]
     · intro S _ hSne
-      have hncell : x ∉ hitCell act F A n S := fun h => hSne h.2.2.symm
+      have hncell : x ∉ q35 act F A n S := fun h => hSne h.2.2.symm
       rw [Set.indicator_of_notMem hncell]
     · intro hnot
       exact (hnot hS_mem).elim
-  · have hzero : voronoiLayerKernel act F A n g x = 0 := by
-      unfold voronoiLayerKernel
+  · have hzero : q1 act F A n g x = 0 := by
+      unfold q1
       rw [if_neg]
       rintro ⟨hxn, hg⟩
-      exact hx ⟨(mem_nearestHits_iff.mp hg).1, hxn⟩
+      exact hx ⟨(q0.mp hg).1, hxn⟩
     rw [hzero, eq_comm]
     refine Finset.sum_eq_zero fun S _ => ?_
-    have hncell : x ∉ hitCell act F A n S := fun h => hx ⟨h.1, h.2.1⟩
+    have hncell : x ∉ q35 act F A n S := fun h => hx ⟨h.1, h.2.1⟩
     rw [Set.indicator_of_notMem hncell]
 
-private lemma voronoiKernel_eq_tsum_layer {G X : Type}
+lemma q22 {G X : Type}
     (act : G → X → X) (F : ℕ → Finset G) (A : Set X) (g : G) (x : X) :
-    voronoiKernel act F A g x = ∑' n : ℕ, voronoiLayerKernel act F A n g x := by
+    q4 act F A g x = ∑' n : ℕ, q1 act F A n g x := by
   classical
   rw [tsum_eq_single (hitLevel act F A x)]
-  · unfold voronoiKernel voronoiLayerKernel
+  · unfold q4 q1
     simp
   · intro n hn
-    unfold voronoiLayerKernel
+    unfold q1
     rw [if_neg]
     intro h
     exact hn h.1.symm
 
-private lemma measurable_voronoiLayerKernel {G X : Type} [Group G] [DecidableEq G]
+lemma q17 {G X : Type} [Group G] [DecidableEq G]
     [MeasurableSpace X] {μ : Measure X} {act : G → X → X} (hact : IsMPAction μ act)
     (F : ℕ → Finset G) {A : Set X} (hA : MeasurableSet A) (n : ℕ) (g : G) :
-    Measurable (voronoiLayerKernel act F A n g) := by
-  have heq : voronoiLayerKernel act F A n g = fun x =>
+    Measurable (q1 act F A n g) := by
+  have heq : q1 act F A n g = fun x =>
       ∑ S ∈ (F n).powerset,
-        (hitCell act F A n S).indicator
+        (q35 act F A n S).indicator
           (fun _ => if g ∈ S then (S.card : ENNReal)⁻¹ else 0) x := by
     ext x
-    exact voronoiLayerKernel_eq_sum act F A n g x
+    exact q42 act F A n g x
   rw [heq]
   exact Finset.measurable_sum _ fun S _ =>
-    measurable_const.indicator (measurableSet_hitCell hact F hA n S)
+    measurable_const.indicator (q49 hact F hA n S)
 
-private lemma measurable_voronoiKernel {G X : Type} [Group G] [DecidableEq G]
+lemma q14 {G X : Type} [Group G] [DecidableEq G]
     [MeasurableSpace X] {μ : Measure X} {act : G → X → X} (hact : IsMPAction μ act)
     (F : ℕ → Finset G) {A : Set X} (hA : MeasurableSet A) (g : G) :
-    Measurable (voronoiKernel act F A g) := by
-  have heq : voronoiKernel act F A g = fun x =>
-      ∑' n : ℕ, voronoiLayerKernel act F A n g x := by
+    Measurable (q4 act F A g) := by
+  have heq : q4 act F A g = fun x =>
+      ∑' n : ℕ, q1 act F A n g x := by
     ext x
-    exact voronoiKernel_eq_tsum_layer act F A g x
+    exact q22 act F A g x
   rw [heq]
-  exact Measurable.tsum fun n => measurable_voronoiLayerKernel hact F hA n g
+  exact Measurable.tsum fun n => q17 hact F hA n g
 
-private lemma tsum_voronoiKernel_eq_indicator {G X : Type}
+lemma q31 {G X : Type}
     (act : G → X → X) (F : ℕ → Finset G) (A : Set X) (x : X) :
-    ∑' g : G, voronoiKernel act F A g x =
+    ∑' g : G, q4 act F A g x =
       (reachSet act F A).indicator (fun _ => (1 : ENNReal)) x := by
   classical
   by_cases hx : x ∈ reachSet act F A
   · rw [Set.indicator_of_mem hx]
-    have hne : (nearestHits act F A x).Nonempty := nearestHits_nonempty hx
+    have hne : (nearestHits act F A x).Nonempty := q36 hx
     have hcard0 : ((nearestHits act F A x).card : ENNReal) ≠ 0 := by
       simp [hne.card_pos.ne']
     have hcardTop : ((nearestHits act F A x).card : ENNReal) ≠ ⊤ :=
       ENNReal.natCast_ne_top _
     rw [tsum_eq_sum (s := nearestHits act F A x)]
-    · calc ∑ g ∈ nearestHits act F A x, voronoiKernel act F A g x
+    · calc ∑ g ∈ nearestHits act F A x, q4 act F A g x
           = ∑ g ∈ nearestHits act F A x, ((nearestHits act F A x).card : ENNReal)⁻¹ := by
               refine Finset.sum_congr rfl fun g hg => ?_
-              unfold voronoiKernel
+              unfold q4
               exact if_pos hg
         _ = ((nearestHits act F A x).card : ENNReal) *
               ((nearestHits act F A x).card : ENNReal)⁻¹ := by
               rw [Finset.sum_const, nsmul_eq_mul]
         _ = 1 := ENNReal.mul_inv_cancel hcard0 hcardTop
     · intro g hg
-      unfold voronoiKernel
+      unfold q4
       exact if_neg hg
   · rw [Set.indicator_of_notMem hx]
     refine ENNReal.tsum_eq_zero.mpr fun g => ?_
-    unfold voronoiKernel
-    rw [nearestHits_eq_empty_of_not_mem hx]
+    unfold q4
+    rw [q16 hx]
     simp
 
-private lemma voronoiWeight_eq_zero_of_notMem {G X : Type} [Group G] [MeasurableSpace X]
+lemma q32 {G X : Type} [Group G] [MeasurableSpace X]
     {μ : Measure X} {act : G → X → X} (hact : IsMPAction μ act)
     (F : ℕ → Finset G) (A : Set X) {a : X} (ha : a ∉ A) :
     voronoiWeight act F A a = 0 := by
@@ -302,11 +302,11 @@ private lemma voronoiWeight_eq_zero_of_notMem {G X : Type} [Group G] [Measurable
   refine ENNReal.tsum_eq_zero.mpr fun g => ?_
   rw [if_neg]
   intro hg
-  have hmem := (mem_nearestHits_iff.mp hg).2.2
-  rw [act_act_inv hact] at hmem
+  have hmem := (q0.mp hg).2.2
+  rw [q51 hact] at hmem
   exact ha hmem
 
-private lemma voronoiLayer_eq_zero_of_notMem {G X : Type} [Group G] [MeasurableSpace X]
+lemma q62 {G X : Type} [Group G] [MeasurableSpace X]
     {μ : Measure X} {act : G → X → X} (hact : IsMPAction μ act)
     (F : ℕ → Finset G) (A : Set X) (n : ℕ) {a : X} (ha : a ∉ A) :
     voronoiLayer act F A n a = 0 := by
@@ -315,11 +315,11 @@ private lemma voronoiLayer_eq_zero_of_notMem {G X : Type} [Group G] [MeasurableS
   refine ENNReal.tsum_eq_zero.mpr fun g => ?_
   rw [if_neg]
   rintro ⟨_, hg⟩
-  have hmem := (mem_nearestHits_iff.mp hg).2.2
-  rw [act_act_inv hact] at hmem
+  have hmem := (q0.mp hg).2.2
+  rw [q51 hact] at hmem
   exact ha hmem
 
-private lemma lintegral_voronoiWeight_eq_reachSet {G X : Type} [Group G] [Countable G]
+lemma q11 {G X : Type} [Group G] [Countable G]
     [DecidableEq G] [MeasurableSpace X] {μ : Measure X} {act : G → X → X}
     (hact : IsMPAction μ act) (F : ℕ → Finset G) {A : Set X} (hA : MeasurableSet A) :
     ∫⁻ a in A, voronoiWeight act F A a ∂μ = μ (reachSet act F A) := by
@@ -330,45 +330,45 @@ private lemma lintegral_voronoiWeight_eq_reachSet {G X : Type} [Group G] [Counta
     ext a
     by_cases ha : a ∈ A
     · rw [Set.indicator_of_mem ha]
-    · rw [Set.indicator_of_notMem ha, voronoiWeight_eq_zero_of_notMem hact F A ha]
-  have hmeas_k : ∀ g : G, Measurable (fun a => voronoiKernel act F A g (act g⁻¹ a)) :=
-    fun g => (measurable_voronoiKernel hact F hA g).comp (hact.measurePreserving g⁻¹).measurable
+    · rw [Set.indicator_of_notMem ha, q32 hact F A ha]
+  have hmeas_k : ∀ g : G, Measurable (fun a => q4 act F A g (act g⁻¹ a)) :=
+    fun g => (q14 hact F hA g).comp (hact.measurePreserving g⁻¹).measurable
   calc ∫⁻ a in A, voronoiWeight act F A a ∂μ
       = ∫⁻ a, A.indicator (voronoiWeight act F A) a ∂μ := (lintegral_indicator hA _).symm
     _ = ∫⁻ a, voronoiWeight act F A a ∂μ := by rw [hind]
-    _ = ∫⁻ a, ∑' g : G, voronoiKernel act F A g (act g⁻¹ a) ∂μ := rfl
-    _ = ∑' g : G, ∫⁻ a, voronoiKernel act F A g (act g⁻¹ a) ∂μ :=
+    _ = ∫⁻ a, ∑' g : G, q4 act F A g (act g⁻¹ a) ∂μ := rfl
+    _ = ∑' g : G, ∫⁻ a, q4 act F A g (act g⁻¹ a) ∂μ :=
           lintegral_tsum fun g => (hmeas_k g).aemeasurable
-    _ = ∑' g : G, ∫⁻ x, voronoiKernel act F A g x ∂μ := by
+    _ = ∑' g : G, ∫⁻ x, q4 act F A g x ∂μ := by
           refine tsum_congr fun g => ?_
-          exact lintegral_comp_act hact g⁻¹ (measurable_voronoiKernel hact F hA g)
-    _ = ∫⁻ x, ∑' g : G, voronoiKernel act F A g x ∂μ :=
-          (lintegral_tsum fun g => (measurable_voronoiKernel hact F hA g).aemeasurable).symm
+          exact q39 hact g⁻¹ (q14 hact F hA g)
+    _ = ∫⁻ x, ∑' g : G, q4 act F A g x ∂μ :=
+          (lintegral_tsum fun g => (q14 hact F hA g).aemeasurable).symm
     _ = ∫⁻ x, (reachSet act F A).indicator (fun _ => (1 : ENNReal)) x ∂μ := by
-          refine lintegral_congr fun x => tsum_voronoiKernel_eq_indicator act F A x
+          refine lintegral_congr fun x => q31 act F A x
     _ = μ (reachSet act F A) := by
           rw [lintegral_indicator_const hmeas_reach, one_mul]
 
-private lemma voronoiWeight_eq_tsum_layer {G X : Type} [Group G]
+lemma q38 {G X : Type} [Group G]
     (act : G → X → X) (F : ℕ → Finset G) (A : Set X) (a : X) :
     voronoiWeight act F A a = ∑' n : ℕ, voronoiLayer act F A n a := by
   calc voronoiWeight act F A a
-      = ∑' g : G, voronoiKernel act F A g (act g⁻¹ a) := rfl
-    _ = ∑' g : G, ∑' n : ℕ, voronoiLayerKernel act F A n g (act g⁻¹ a) := by
-          refine tsum_congr fun g => voronoiKernel_eq_tsum_layer act F A g (act g⁻¹ a)
-    _ = ∑' n : ℕ, ∑' g : G, voronoiLayerKernel act F A n g (act g⁻¹ a) :=
+      = ∑' g : G, q4 act F A g (act g⁻¹ a) := rfl
+    _ = ∑' g : G, ∑' n : ℕ, q1 act F A n g (act g⁻¹ a) := by
+          refine tsum_congr fun g => q22 act F A g (act g⁻¹ a)
+    _ = ∑' n : ℕ, ∑' g : G, q1 act F A n g (act g⁻¹ a) :=
           ENNReal.tsum_comm
     _ = ∑' n : ℕ, voronoiLayer act F A n a := rfl
 
-private lemma measurable_voronoiLayer {G X : Type} [Group G] [Countable G] [DecidableEq G]
+lemma q45 {G X : Type} [Group G] [Countable G] [DecidableEq G]
     [MeasurableSpace X] {μ : Measure X} {act : G → X → X} (hact : IsMPAction μ act)
     (F : ℕ → Finset G) {A : Set X} (hA : MeasurableSet A) (n : ℕ) :
     Measurable (voronoiLayer act F A n) := by
-  change Measurable (fun a => ∑' g : G, voronoiLayerKernel act F A n g (act g⁻¹ a))
+  change Measurable (fun a => ∑' g : G, q1 act F A n g (act g⁻¹ a))
   exact Measurable.tsum fun g =>
-    (measurable_voronoiLayerKernel hact F hA n g).comp (hact.measurePreserving g⁻¹).measurable
+    (q17 hact F hA n g).comp (hact.measurePreserving g⁻¹).measurable
 
-private lemma reachSet_eq_orbitSat {G X : Type} [Group G] {act : G → X → X}
+lemma q52 {G X : Type} [Group G] {act : G → X → X}
     {F : ℕ → Finset G} (hF : IsExhausting F) (A : Set X) :
     reachSet act F A = orbitSat act A := by
   ext x
@@ -380,7 +380,7 @@ private lemma reachSet_eq_orbitSat {G X : Type} [Group G] {act : G → X → X}
     obtain ⟨n, hn⟩ := hF.cover g
     exact ⟨n, g, hn, hgA⟩
 
-private lemma part1 :
+lemma part1 :
     ∀ (G : Type) [Group G] [Countable G] [DecidableEq G]
       (X : Type) [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
       (act : G → X → X), IsMPAction μ act →
@@ -393,15 +393,15 @@ private lemma part1 :
           ∫⁻ a in A, voronoiWeight act F A a ∂μ = 1) := by
   intro G _ _ _ X _ μ _ act hact F hF A hA
   have h1 : ∫⁻ a in A, voronoiWeight act F A a ∂μ = μ (orbitSat act A) := by
-    rw [lintegral_voronoiWeight_eq_reachSet hact F hA, reachSet_eq_orbitSat hF A]
+    rw [q11 hact F hA, q52 hF A]
   have h2 : ∫⁻ a in A, voronoiWeight act F A a ∂μ ≤ 1 := by
     rw [h1]
     exact prob_le_one
   have h3 : ∑' n : ℕ, ∫⁻ a in A, voronoiLayer act F A n a ∂μ = μ (orbitSat act A) := by
-    rw [← lintegral_tsum (fun n => (measurable_voronoiLayer hact F hA n).aemeasurable)]
+    rw [← lintegral_tsum (fun n => (q45 hact F hA n).aemeasurable)]
     have heq : (fun a => ∑' n : ℕ, voronoiLayer act F A n a) = voronoiWeight act F A := by
       ext a
-      exact (voronoiWeight_eq_tsum_layer act F A a).symm
+      exact (q38 act F A a).symm
     rw [heq, h1]
   have h4 : IsErgodicAction μ act → 0 < μ A → ∫⁻ a in A, voronoiWeight act F A a ∂μ = 1 := by
     intro herg hpos
@@ -417,7 +417,7 @@ private lemma part1 :
         exact ⟨k * g, by rwa [hact.mul_act]⟩
       · rintro ⟨k, hk⟩
         refine ⟨k * g⁻¹, ?_⟩
-        rw [hact.mul_act, act_inv_act hact]
+        rw [hact.mul_act, q63 hact]
         exact hk
     have hsub : A ⊆ orbitSat act A := by
       intro x hx
@@ -431,7 +431,7 @@ private lemma part1 :
 
 /-! ### Section 2: Exact Recovery of Classical ℤ-Kac's Lemma -/
 
-private lemma measurePreserving_symm {X : Type} [MeasurableSpace X] {μ : Measure X}
+lemma q18 {X : Type} [MeasurableSpace X] {μ : Measure X}
     {T : X ≃ᵐ X} (hT : MeasurePreserving T μ μ) : MeasurePreserving T.symm μ μ := by
   refine ⟨T.symm.measurable, ?_⟩
   calc Measure.map T.symm μ
@@ -443,7 +443,7 @@ private lemma measurePreserving_symm {X : Type} [MeasurableSpace X] {μ : Measur
           simp
     _ = μ := Measure.map_id
 
-private lemma measurePreserving_iterate {X : Type} [MeasurableSpace X] {μ : Measure X}
+lemma q7 {X : Type} [MeasurableSpace X] {μ : Measure X}
     {f : X → X} (hf : MeasurePreserving f μ μ) (n : ℕ) : MeasurePreserving (f^[n]) μ μ := by
   induction n with
   | zero => exact MeasurePreserving.id μ
@@ -451,7 +451,7 @@ private lemma measurePreserving_iterate {X : Type} [MeasurableSpace X] {μ : Mea
       rw [Function.iterate_succ]
       exact ih.comp hf
 
-private lemma zAction_ofAdd_nat {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X) (n : ℕ) (x : X) :
+lemma q2 {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X) (n : ℕ) (x : X) :
     zAction T (Multiplicative.ofAdd (n : ℤ)) x = (T^[n]) x := by
   unfold zAction
   simp only [toAdd_ofAdd, zpow_natCast]
@@ -461,7 +461,7 @@ private lemma zAction_ofAdd_nat {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X) 
       rw [pow_succ', Equiv.Perm.mul_apply, Function.iterate_succ_apply', ih]
       rfl
 
-private lemma zAction_ofAdd_neg_nat {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X) (n : ℕ) (x : X) :
+lemma q12 {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X) (n : ℕ) (x : X) :
     zAction T (Multiplicative.ofAdd (-(n : ℤ))) x = (T.symm^[n]) x := by
   unfold zAction
   simp only [toAdd_ofAdd, zpow_neg, zpow_natCast]
@@ -471,7 +471,7 @@ private lemma zAction_ofAdd_neg_nat {X : Type} [MeasurableSpace X] (T : X ≃ᵐ
       rw [pow_succ', mul_inv_rev, Equiv.Perm.mul_apply, Function.iterate_succ_apply, ih]
       rfl
 
-private lemma zAction_isMPAction {X : Type} [MeasurableSpace X] {μ : Measure X}
+lemma q56 {X : Type} [MeasurableSpace X] {μ : Measure X}
     {T : X ≃ᵐ X} (hT : MeasurePreserving T μ μ) : IsMPAction μ (zAction T) where
   one_act x := by
     unfold zAction
@@ -486,17 +486,17 @@ private lemma zAction_isMPAction {X : Type} [MeasurableSpace X] {μ : Measure X}
     · rw [h]
       have heq : zAction T (Multiplicative.ofAdd (n : ℤ)) = (T^[n]) := by
         ext x
-        exact zAction_ofAdd_nat T n x
+        exact q2 T n x
       rw [heq]
-      exact measurePreserving_iterate hT n
+      exact q7 hT n
     · rw [h]
       have heq : zAction T (Multiplicative.ofAdd (-(n : ℤ))) = (T.symm^[n]) := by
         ext x
-        exact zAction_ofAdd_neg_nat T n x
+        exact q12 T n x
       rw [heq]
-      exact measurePreserving_iterate (measurePreserving_symm hT) n
+      exact q7 (q18 hT) n
 
-private lemma mem_oneSidedBalls_iff {n : ℕ} {g : Multiplicative ℤ} :
+lemma q5 {n : ℕ} {g : Multiplicative ℤ} :
     g ∈ oneSidedBalls n ↔ ∃ k : ℕ, k ≤ n ∧ g = Multiplicative.ofAdd (k : ℤ) := by
   simp only [oneSidedBalls, Finset.mem_image, Finset.mem_range, Nat.lt_succ_iff]
   constructor
@@ -505,20 +505,20 @@ private lemma mem_oneSidedBalls_iff {n : ℕ} {g : Multiplicative ℤ} :
   · rintro ⟨k, hk, rfl⟩
     exact ⟨k, hk, rfl⟩
 
-private lemma reachSet_oneSidedBalls {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X) (A : Set X) :
+lemma q47 {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X) (A : Set X) :
     reachSet (zAction T) oneSidedBalls A = ⋃ n : ℕ, (T^[n]) ⁻¹' A := by
   ext x
   simp only [reachSet, Set.mem_iUnion, Set.mem_preimage]
   constructor
   · rintro ⟨n, g, hg, hgA⟩
-    obtain ⟨k, _, rfl⟩ := mem_oneSidedBalls_iff.mp hg
-    rw [zAction_ofAdd_nat] at hgA
+    obtain ⟨k, _, rfl⟩ := q5.mp hg
+    rw [q2] at hgA
     exact ⟨k, hgA⟩
   · rintro ⟨k, hkA⟩
-    refine ⟨k, Multiplicative.ofAdd (k : ℤ), mem_oneSidedBalls_iff.mpr ⟨k, le_rfl, rfl⟩, ?_⟩
-    rwa [zAction_ofAdd_nat]
+    refine ⟨k, Multiplicative.ofAdd (k : ℤ), q5.mpr ⟨k, le_rfl, rfl⟩, ?_⟩
+    rwa [q2]
 
-private lemma nearestHits_oneSidedBalls_eq_singleton {X : Type} [MeasurableSpace X]
+lemma q3 {X : Type} [MeasurableSpace X]
     (T : X ≃ᵐ X) (A : Set X) {x : X} (hx : x ∈ reachSet (zAction T) oneSidedBalls A) :
     nearestHits (zAction T) oneSidedBalls A x =
       {Multiplicative.ofAdd (hitLevel (zAction T) oneSidedBalls A x : ℤ)} := by
@@ -526,70 +526,70 @@ private lemma nearestHits_oneSidedBalls_eq_singleton {X : Type} [MeasurableSpace
   have hsub : nearestHits (zAction T) oneSidedBalls A x ⊆ {Multiplicative.ofAdd (n : ℤ)} := by
     intro g hg
     rw [Finset.mem_singleton]
-    have ⟨_, hgF, hgA⟩ := mem_nearestHits_iff.mp hg
-    obtain ⟨k, hkle, rfl⟩ := mem_oneSidedBalls_iff.mp hgF
+    have ⟨_, hgF, hgA⟩ := q0.mp hg
+    obtain ⟨k, hkle, rfl⟩ := q5.mp hgF
     have hkeq : k = n := by
       by_contra hne
       have hklt : k < n := lt_of_le_of_ne hkle hne
-      exact hitLevel_min hx hklt (Multiplicative.ofAdd (k : ℤ))
-        (mem_oneSidedBalls_iff.mpr ⟨k, le_rfl, rfl⟩) hgA
+      exact q46 hx hklt (Multiplicative.ofAdd (k : ℤ))
+        (q5.mpr ⟨k, le_rfl, rfl⟩) hgA
     rw [hkeq]
-  obtain ⟨g₀, hg₀⟩ := nearestHits_nonempty hx
+  obtain ⟨g₀, hg₀⟩ := q36 hx
   have hg₀eq : g₀ = Multiplicative.ofAdd (n : ℤ) := Finset.mem_singleton.mp (hsub hg₀)
   refine Finset.Subset.antisymm hsub ?_
   intro g hg
   rw [Finset.mem_singleton.mp hg, ← hg₀eq]
   exact hg₀
 
-private lemma iterate_apply_symm {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X) (j : ℕ) (a : X) :
+lemma q57 {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X) (j : ℕ) (a : X) :
     (T^[j]) ((T.symm^[j]) a) = a := by
   induction j generalizing a with
   | zero => simp
   | succ j ih =>
       rw [Function.iterate_succ_apply, Function.iterate_succ_apply', T.apply_symm_apply, ih]
 
-private lemma iterate_symm_apply {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X) (j : ℕ) (a : X) :
+lemma q58 {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X) (j : ℕ) (a : X) :
     (T.symm^[j]) ((T^[j]) a) = a := by
   induction j generalizing a with
   | zero => simp
   | succ j ih =>
       rw [Function.iterate_succ_apply, Function.iterate_succ_apply', T.symm_apply_apply, ih]
 
-private lemma iterate_symm_sub {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X)
+lemma q24 {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X)
     {j k : ℕ} (hjk : j ≤ k) (a : X) :
     (T^[j]) ((T.symm^[k]) a) = (T.symm^[k - j]) a := by
   have hk : k = j + (k - j) := (Nat.add_sub_of_le hjk).symm
   conv_lhs => rw [hk, Function.iterate_add_apply]
-  exact iterate_apply_symm T j _
+  exact q57 T j _
 
-private lemma iterate_apply_symm_sub {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X)
+lemma q19 {X : Type} [MeasurableSpace X] (T : X ≃ᵐ X)
     {j k : ℕ} (hjk : j ≤ k) (a : X) :
     (T.symm^[j]) ((T^[k]) a) = (T^[k - j]) a := by
   have hk : k = j + (k - j) := (Nat.add_sub_of_le hjk).symm
   conv_lhs => rw [hk, Function.iterate_add_apply]
-  exact iterate_symm_apply T j _
+  exact q58 T j _
 
-private lemma mem_nearestHits_oneSided_inv_iff {X : Type} [MeasurableSpace X]
+lemma q29 {X : Type} [MeasurableSpace X]
     (T : X ≃ᵐ X) (A : Set X) {a : X} (ha : a ∈ A) (g : Multiplicative ℤ) :
     g ∈ nearestHits (zAction T) oneSidedBalls A (zAction T g⁻¹ a) ↔
       ∃ k : ℕ, g = Multiplicative.ofAdd (k : ℤ) ∧
         ∀ i : ℕ, 1 ≤ i → i ≤ k → (T.symm^[i]) a ∉ A := by
   have hact := fun (g' : Multiplicative ℤ) =>
-    zAction_ofAdd_nat T
+    q2 T
   constructor
   · intro hg
-    have ⟨hxR, hgF, _⟩ := mem_nearestHits_iff.mp hg
-    have hsing := nearestHits_oneSidedBalls_eq_singleton T A hxR
+    have ⟨hxR, hgF, _⟩ := q0.mp hg
+    have hsing := q3 T A hxR
     rw [hsing, Finset.mem_singleton] at hg
     set k := hitLevel (zAction T) oneSidedBalls A (zAction T g⁻¹ a)
     refine ⟨k, hg, fun i hi1 hik => ?_⟩
     have hjlt : k - i < k := Nat.sub_lt (lt_of_lt_of_le Nat.zero_lt_one (le_trans hi1 hik))
       (lt_of_lt_of_le Nat.zero_lt_one hi1)
-    have hmin := hitLevel_min hxR hjlt (Multiplicative.ofAdd ((k - i : ℕ) : ℤ))
-      (mem_oneSidedBalls_iff.mpr ⟨k - i, le_rfl, rfl⟩)
-    rw [zAction_ofAdd_nat, hg] at hmin
+    have hmin := q46 hxR hjlt (Multiplicative.ofAdd ((k - i : ℕ) : ℤ))
+      (q5.mpr ⟨k - i, le_rfl, rfl⟩)
+    rw [q2, hg] at hmin
     have hinv : (Multiplicative.ofAdd (k : ℤ))⁻¹ = Multiplicative.ofAdd (-(k : ℤ)) := rfl
-    rw [hinv, zAction_ofAdd_neg_nat, iterate_symm_sub T (Nat.sub_le k i),
+    rw [hinv, q12, q24 T (Nat.sub_le k i),
         Nat.sub_sub_self hik] at hmin
     exact hmin
   · rintro ⟨k, rfl, hno⟩
@@ -597,25 +597,25 @@ private lemma mem_nearestHits_oneSided_inv_iff {X : Type} [MeasurableSpace X]
     set x := zAction T (Multiplicative.ofAdd (k : ℤ))⁻¹ a
     have hx_eq : x = (T.symm^[k]) a := by
       change zAction T (Multiplicative.ofAdd (-(k : ℤ))) a = (T.symm^[k]) a
-      exact zAction_ofAdd_neg_nat T k a
+      exact q12 T k a
     have hact_k : zAction T (Multiplicative.ofAdd (k : ℤ)) x ∈ A := by
-      rw [zAction_ofAdd_nat, hx_eq, iterate_symm_sub T le_rfl, Nat.sub_self]
+      rw [q2, hx_eq, q24 T le_rfl, Nat.sub_self]
       simpa using ha
     have hxR : x ∈ reachSet (zAction T) oneSidedBalls A :=
-      mem_reachSet_iff.mpr ⟨k, Multiplicative.ofAdd (k : ℤ),
-        mem_oneSidedBalls_iff.mpr ⟨k, le_rfl, rfl⟩, hact_k⟩
+      q9.mpr ⟨k, Multiplicative.ofAdd (k : ℤ),
+        q5.mpr ⟨k, le_rfl, rfl⟩, hact_k⟩
     have hlev : hitLevel (zAction T) oneSidedBalls A x = k := by
-      refine le_antisymm (hitLevel_le (mem_oneSidedBalls_iff.mpr ⟨k, le_rfl, rfl⟩) hact_k) ?_
+      refine le_antisymm (q43 (q5.mpr ⟨k, le_rfl, rfl⟩) hact_k) ?_
       by_contra hlt
       push Not at hlt
-      obtain ⟨g', hg'F, hg'A⟩ := hitLevel_spec hxR
-      obtain ⟨j, hjle, rfl⟩ := mem_oneSidedBalls_iff.mp hg'F
+      obtain ⟨g', hg'F, hg'A⟩ := q27 hxR
+      obtain ⟨j, hjle, rfl⟩ := q5.mp hg'F
       have hjlt : j < k := lt_of_le_of_lt hjle hlt
-      rw [zAction_ofAdd_nat, hx_eq, iterate_symm_sub T (le_of_lt hjlt)] at hg'A
+      rw [q2, hx_eq, q24 T (le_of_lt hjlt)] at hg'A
       exact hno (k - j) (Nat.sub_pos_of_lt hjlt) (Nat.sub_le k j) hg'A
-    rw [nearestHits_oneSidedBalls_eq_singleton T A hxR, hlev, Finset.mem_singleton]
+    rw [q3 T A hxR, hlev, Finset.mem_singleton]
 
-private lemma voronoiWeight_oneSided_eq_of_firstReturn {X : Type} [MeasurableSpace X]
+lemma q21 {X : Type} [MeasurableSpace X]
     (T : X ≃ᵐ X) (A : Set X) {k : ℕ} (hk : 1 ≤ k) {a : X}
     (ha : a ∈ firstReturnSet T.symm A k) :
     voronoiWeight (zAction T) oneSidedBalls A a = (k : ENNReal) := by
@@ -628,7 +628,7 @@ private lemma voronoiWeight_oneSided_eq_of_firstReturn {X : Type} [MeasurableSpa
   have hmemS : ∀ g : Multiplicative ℤ,
       g ∈ nearestHits (zAction T) oneSidedBalls A (zAction T g⁻¹ a) ↔ g ∈ S := by
     intro g
-    rw [mem_nearestHits_oneSided_inv_iff T A haA]
+    rw [q29 T A haA]
     simp only [S, Finset.mem_image, Finset.mem_range]
     constructor
     · rintro ⟨m, rfl, hm⟩
@@ -645,7 +645,7 @@ private lemma voronoiWeight_oneSided_eq_of_firstReturn {X : Type} [MeasurableSpa
       have hg' := (hmemS g).mpr hg
       rw [if_pos hg']
       have hcard : (nearestHits (zAction T) oneSidedBalls A (zAction T g⁻¹ a)).card = 1 := by
-        rw [nearestHits_oneSidedBalls_eq_singleton T A (mem_nearestHits_iff.mp hg').1]
+        rw [q3 T A (q0.mp hg').1]
         simp
       rw [hcard]
       simp
@@ -659,7 +659,7 @@ private lemma voronoiWeight_oneSided_eq_of_firstReturn {X : Type} [MeasurableSpa
   · intro g hg
     rw [if_neg (mt (hmemS g).mp hg)]
 
-private lemma measurableSet_firstReturnSet {X : Type} [MeasurableSpace X]
+lemma q8 {X : Type} [MeasurableSpace X]
     {f : X → X} (hf : Measurable f) {A : Set X} (hA : MeasurableSet A) (k : ℕ) :
     MeasurableSet (firstReturnSet f A k) := by
   unfold firstReturnSet
@@ -675,7 +675,7 @@ private lemma measurableSet_firstReturnSet {X : Type} [MeasurableSpace X]
     refine (hA.inter (hf.iterate k hA)).inter ?_
     exact Finset.measurableSet_biInter _ fun j _ => (hf.iterate j hA).compl
 
-private lemma pairwiseDisjoint_firstReturnSet {X : Type} (f : X → X) (A : Set X) :
+lemma q33 {X : Type} (f : X → X) (A : Set X) :
     Pairwise (fun k₁ k₂ => Disjoint (firstReturnSet f A k₁) (firstReturnSet f A k₂)) := by
   intro k₁ k₂ hne
   rw [Set.disjoint_left]
@@ -689,7 +689,7 @@ private lemma pairwiseDisjoint_firstReturnSet {X : Type} (f : X → X) (A : Set 
   · exact h2.2.2 k₁ (Nat.pos_of_ne_zero hk1) hlt h1.2.1
   · exact h1.2.2 k₂ (Nat.pos_of_ne_zero hk2) hgt h2.2.1
 
-private lemma measure_nonRecurrent_iterate_eq_zero {X : Type} [MeasurableSpace X]
+lemma q26 {X : Type} [MeasurableSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ] {f : X → X} (hf : MeasurePreserving f μ μ)
     {A : Set X} (hA : MeasurableSet A) :
     μ {a ∈ A | ∀ k : ℕ, 1 ≤ k → (f^[k]) a ∉ A} = 0 := by
@@ -730,7 +730,7 @@ private lemma measure_nonRecurrent_iterate_eq_zero {X : Type} [MeasurableSpace X
       calc ∑ n ∈ Finset.range m, μ ((f^[n]) ⁻¹' N)
           = ∑ _n ∈ Finset.range m, μ N := by
               refine Finset.sum_congr rfl fun n _ => ?_
-              exact (measurePreserving_iterate hf n).measure_preimage hN_meas.nullMeasurableSet
+              exact (q7 hf n).measure_preimage hN_meas.nullMeasurableSet
         _ = (m : ENNReal) * μ N := by rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     rw [← hconst, hsum]
     exact prob_le_one
@@ -746,7 +746,7 @@ private lemma measure_nonRecurrent_iterate_eq_zero {X : Type} [MeasurableSpace X
   rw [ENNReal.toReal_mul, ENNReal.toReal_natCast, ENNReal.toReal_one] at hle
   linarith
 
-private lemma measure_firstReturnSet_symm_eq {X : Type} [MeasurableSpace X]
+lemma q34 {X : Type} [MeasurableSpace X]
     {μ : Measure X} {T : X ≃ᵐ X} (hT : MeasurePreserving T μ μ)
     {A : Set X} (hA : MeasurableSet A) (k : ℕ) :
     μ (firstReturnSet T.symm A k) = μ (firstReturnSet T A k) := by
@@ -755,25 +755,25 @@ private lemma measure_firstReturnSet_symm_eq {X : Type} [MeasurableSpace X]
   have hpre : (T^[k]) ⁻¹' (firstReturnSet T.symm A k) = firstReturnSet T A k := by
     ext a
     simp only [Set.mem_preimage, firstReturnSet, if_neg hk0, Set.mem_ofPred_eq]
-    rw [iterate_apply_symm_sub T le_rfl, Nat.sub_self, Function.iterate_zero_apply]
+    rw [q19 T le_rfl, Nat.sub_self, Function.iterate_zero_apply]
     constructor
     · rintro ⟨hTk, haA, hno⟩
       refine ⟨haA, hTk, fun j hj1 hjk => ?_⟩
       have h1 : 1 ≤ k - j := Nat.sub_pos_of_lt hjk
       have h2 : k - j < k := Nat.sub_lt (Nat.pos_of_ne_zero hk0) (lt_of_lt_of_le Nat.zero_lt_one hj1)
       have h3 := hno (k - j) h1 h2
-      rw [iterate_apply_symm_sub T (Nat.sub_le k j), Nat.sub_sub_self (le_of_lt hjk)] at h3
+      rw [q19 T (Nat.sub_le k j), Nat.sub_sub_self (le_of_lt hjk)] at h3
       exact h3
     · rintro ⟨haA, hTk, hno⟩
       refine ⟨hTk, haA, fun j hj1 hjk => ?_⟩
-      rw [iterate_apply_symm_sub T (le_of_lt hjk)]
+      rw [q19 T (le_of_lt hjk)]
       exact hno (k - j) (Nat.sub_pos_of_lt hjk)
         (Nat.sub_lt (Nat.pos_of_ne_zero hk0) (lt_of_lt_of_le Nat.zero_lt_one hj1))
   rw [← hpre]
-  exact ((measurePreserving_iterate hT k).measure_preimage
-    (measurableSet_firstReturnSet T.symm.measurable hA k).nullMeasurableSet).symm
+  exact ((q7 hT k).measure_preimage
+    (q8 T.symm.measurable hA k).nullMeasurableSet).symm
 
-private lemma part2 :
+lemma part2 :
     ∀ (X : Type) [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
       (T : X ≃ᵐ X), MeasurePreserving T μ μ →
       ∀ (A : Set X), MeasurableSet A →
@@ -789,14 +789,14 @@ private lemma part2 :
           0 < μ A →
           ∑' k : ℕ, (k : ENNReal) * μ (firstReturnSet T A k) = 1) := by
   intro X _ μ _ T hT A hA
-  have hact := zAction_isMPAction hT
+  have hact := q56 hT
   have h1 : ∀ x ∈ reachSet (zAction T) oneSidedBalls A,
       (nearestHits (zAction T) oneSidedBalls A x).card = 1 := by
     intro x hx
-    rw [nearestHits_oneSidedBalls_eq_singleton T A hx, Finset.card_singleton]
+    rw [q3 T A hx, Finset.card_singleton]
   have h2 : ∀ k : ℕ, 1 ≤ k → ∀ a ∈ firstReturnSet T.symm A k,
       voronoiWeight (zAction T) oneSidedBalls A a = (k : ENNReal) :=
-    fun k hk a ha => voronoiWeight_oneSided_eq_of_firstReturn T A hk ha
+    fun k hk a ha => q21 T A hk ha
   have h3 : ∫⁻ a in A, voronoiWeight (zAction T) oneSidedBalls A a ∂μ =
       ∑' k : ℕ, (k : ENNReal) * μ (firstReturnSet T A k) := by
     set R := ⋃ k : ℕ, firstReturnSet T.symm A k
@@ -830,9 +830,9 @@ private lemma part2 :
         · simp only [firstReturnSet, if_neg hk0, Set.mem_ofPred_eq] at hk
           exact hno k (Nat.pos_of_ne_zero hk0) hk.2.1
     have hN0 : μ N = 0 :=
-      measure_nonRecurrent_iterate_eq_zero (measurePreserving_symm hT) hA
+      q26 (q18 hT) hA
     have hR_meas : MeasurableSet R :=
-      MeasurableSet.iUnion fun k => measurableSet_firstReturnSet T.symm.measurable hA k
+      MeasurableSet.iUnion fun k => q8 T.symm.measurable hA k
     have hsplit : ∫⁻ a in A, voronoiWeight (zAction T) oneSidedBalls A a ∂μ =
         ∫⁻ a in R, voronoiWeight (zAction T) oneSidedBalls A a ∂μ := by
       have hunion : R ∪ N = A := by
@@ -843,8 +843,8 @@ private lemma part2 :
           Measure.restrict_eq_zero.mpr hN0, lintegral_zero_measure, add_zero]
     rw [hsplit]
     rw [lintegral_iUnion
-      (fun k => measurableSet_firstReturnSet T.symm.measurable hA k)
-      (pairwiseDisjoint_firstReturnSet T.symm A)]
+      (fun k => q8 T.symm.measurable hA k)
+      (q33 T.symm A)]
     refine tsum_congr fun k => ?_
     by_cases hk0 : k = 0
     · simp [hk0, firstReturnSet]
@@ -852,16 +852,16 @@ private lemma part2 :
       calc ∫⁻ a in firstReturnSet T.symm A k,
               voronoiWeight (zAction T) oneSidedBalls A a ∂μ
           = ∫⁻ _a in firstReturnSet T.symm A k, (k : ENNReal) ∂μ :=
-              setLIntegral_congr_fun (measurableSet_firstReturnSet T.symm.measurable hA k)
+              setLIntegral_congr_fun (q8 T.symm.measurable hA k)
                 fun a ha => h2 k hk1 a ha
         _ = (k : ENNReal) * μ (firstReturnSet T.symm A k) := by
               rw [setLIntegral_const]
         _ = (k : ENNReal) * μ (firstReturnSet T A k) := by
-              rw [measure_firstReturnSet_symm_eq hT hA k]
+              rw [q34 hT hA k]
   have h4 : ∑' k : ℕ, (k : ENNReal) * μ (firstReturnSet T A k) =
       μ (⋃ n : ℕ, (T^[n]) ⁻¹' A) := by
-    rw [← h3, lintegral_voronoiWeight_eq_reachSet hact oneSidedBalls hA,
-        reachSet_oneSidedBalls]
+    rw [← h3, q11 hact oneSidedBalls hA,
+        q47]
   have h5 : (∀ E : Set X, MeasurableSet E → T ⁻¹' E = E → μ E = 0 ∨ μ E = 1) →
       0 < μ A → ∑' k : ℕ, (k : ENNReal) * μ (firstReturnSet T A k) = 1 := by
     intro herg hpos
@@ -882,7 +882,7 @@ private lemma part2 :
         have hmul : zAction T (Multiplicative.ofAdd (k + 1)) x =
             zAction T (Multiplicative.ofAdd k) (T x) := by
           have h1 : zAction T (Multiplicative.ofAdd (1 : ℤ)) x = T x := by
-            simpa using zAction_ofAdd_nat T 1 x
+            simpa using q2 T 1 x
           have hadd : Multiplicative.ofAdd (k + 1) =
               Multiplicative.ofAdd k * Multiplicative.ofAdd (1 : ℤ) := rfl
           rw [hadd, hact.mul_act, h1]
@@ -892,7 +892,7 @@ private lemma part2 :
         have hmul : zAction T (Multiplicative.ofAdd (k - 1)) (T x) =
             zAction T (Multiplicative.ofAdd k) x := by
           have h1 : T x = zAction T (Multiplicative.ofAdd (1 : ℤ)) x := by
-            simpa using (zAction_ofAdd_nat T 1 x).symm
+            simpa using (q2 T 1 x).symm
           rw [h1, ← hact.mul_act]
           have hadd : Multiplicative.ofAdd (k - 1) * Multiplicative.ofAdd (1 : ℤ) =
               Multiplicative.ofAdd k := by
@@ -905,7 +905,7 @@ private lemma part2 :
     have hU_sub_UZ : U ⊆ UZ := by
       intro x hx
       obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hx
-      exact Set.mem_iUnion.mpr ⟨(n : ℤ), by simpa [zAction_ofAdd_nat] using hn⟩
+      exact Set.mem_iUnion.mpr ⟨(n : ℤ), by simpa [q2] using hn⟩
     have hUZ_one : μ UZ = 1 := by
       have hne0 : μ UZ ≠ 0 :=
         (lt_of_lt_of_le hpos (measure_mono (hA_sub_U.trans hU_sub_UZ))).ne'
@@ -929,7 +929,7 @@ private lemma part2 :
     have hU_sub_symm : ∀ m : ℕ, U ⊆ (T.symm^[m]) ⁻¹' U := by
       intro m x hx
       have h1 : (T^[m]) ((T.symm^[m]) x) = x := by
-        rw [iterate_symm_sub T le_rfl, Nat.sub_self, Function.iterate_zero_apply]
+        rw [q24 T le_rfl, Nat.sub_self, Function.iterate_zero_apply]
       have : (T.symm^[m]) x ∈ (T^[m]) ⁻¹' U := by
         simpa [h1] using hx
       exact hTm_U m this
@@ -937,7 +937,7 @@ private lemma part2 :
       intro m
       rw [measure_sdiff (hU_sub_symm m) hU_meas.nullMeasurableSet
         (ne_top_of_le_ne_top ENNReal.one_ne_top prob_le_one)]
-      rw [(measurePreserving_iterate (measurePreserving_symm hT) m).measure_preimage
+      rw [(q7 (q18 hT) m).measure_preimage
         hU_meas.nullMeasurableSet, tsub_self]
     have hUZ_diff_sub : UZ \ U ⊆ ⋃ m : ℕ, ((T.symm^[m]) ⁻¹' U \ U) := by
       intro x ⟨hxUZ, hxU⟩
@@ -945,11 +945,11 @@ private lemma part2 :
       rcases Int.eq_nat_or_neg k with ⟨n, rfl | rfl⟩
       · exfalso
         apply hxU
-        exact Set.mem_iUnion.mpr ⟨n, by simpa [zAction_ofAdd_nat] using hk⟩
+        exact Set.mem_iUnion.mpr ⟨n, by simpa [q2] using hk⟩
       · refine Set.mem_iUnion.mpr ⟨n, ?_, hxU⟩
         rw [Set.mem_preimage]
         apply hA_sub_U
-        rw [Set.mem_preimage, zAction_ofAdd_neg_nat] at hk
+        rw [Set.mem_preimage, q12] at hk
         exact hk
     have hUZ_diff_zero : μ (UZ \ U) = 0 := by
       refine measure_mono_null hUZ_diff_sub ?_
@@ -964,7 +964,7 @@ private lemma part2 :
 
 /-! ### Section 3: Følner L¹-Invariance & Infinite-Group Poincaré Recurrence -/
 
-private lemma integrable_indicator_act {G X : Type} [Group G] [MeasurableSpace X]
+lemma q15 {G X : Type} [Group G] [MeasurableSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ] {act : G → X → X} (hact : IsMPAction μ act)
     {A : Set X} (hA : MeasurableSet A) (g : G) :
     Integrable (fun x => A.indicator (fun _ => (1 : ℝ)) (act g x)) μ := by
@@ -978,19 +978,19 @@ private lemma integrable_indicator_act {G X : Type} [Group G] [MeasurableSpace X
   exact (integrableOn_const (hs := measure_ne_top μ _)).integrable_indicator
     ((hact.measurePreserving g).measurable hA)
 
-private lemma integrable_empAvg {G X : Type} [Group G] [MeasurableSpace X]
+lemma q60 {G X : Type} [Group G] [MeasurableSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ] {act : G → X → X} (hact : IsMPAction μ act)
     (K : Finset G) {A : Set X} (hA : MeasurableSet A) :
     Integrable (empAvg act K A) μ := by
   unfold empAvg
-  exact (integrable_finsetSum K fun g _ => integrable_indicator_act hact hA g).const_mul _
+  exact (integrable_finsetSum K fun g _ => q15 hact hA g).const_mul _
 
-private lemma integral_empAvg {G X : Type} [Group G] [MeasurableSpace X]
+lemma q64 {G X : Type} [Group G] [MeasurableSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ] {act : G → X → X} (hact : IsMPAction μ act)
     {K : Finset G} (hK : K.Nonempty) {A : Set X} (hA : MeasurableSet A) :
     ∫ x, empAvg act K A x ∂μ = (μ A).toReal := by
   unfold empAvg
-  rw [integral_const_mul, integral_finsetSum _ fun g _ => integrable_indicator_act hact hA g]
+  rw [integral_const_mul, integral_finsetSum _ fun g _ => q15 hact hA g]
   have hterm : ∀ g ∈ K,
       ∫ x, A.indicator (fun _ => (1 : ℝ)) (act g x) ∂μ = (μ A).toReal := by
     intro g _
@@ -1006,7 +1006,7 @@ private lemma integral_empAvg {G X : Type} [Group G] [MeasurableSpace X]
   have hcard : (K.card : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hK.card_pos.ne'
   field_simp [hcard]
 
-private lemma abs_empAvg_sub_le {G X : Type} [Group G] [DecidableEq G] [MeasurableSpace X]
+lemma q61 {G X : Type} [Group G] [DecidableEq G] [MeasurableSpace X]
     {μ : Measure X} {act : G → X → X} (hact : IsMPAction μ act)
     (K : Finset G) (A : Set X) (h : G) (x : X) :
     |empAvg act K A (act h x) - empAvg act K A x| ≤
@@ -1052,7 +1052,7 @@ private lemma abs_empAvg_sub_le {G X : Type} [Group G] [DecidableEq G] [Measurab
     _ = ((K' \ K).card : ℝ) + ((K \ K').card : ℝ) := by simp
     _ = ((symmDiff K' K).card : ℝ) := by rw [hcard, Nat.cast_add]
 
-private lemma integral_abs_empAvg_sub_le {G X : Type} [Group G] [DecidableEq G]
+lemma q23 {G X : Type} [Group G] [DecidableEq G]
     [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure μ] {act : G → X → X}
     (hact : IsMPAction μ act) (K : Finset G) {A : Set X} (hA : MeasurableSet A) (h : G) :
     ∫ x, |empAvg act K A (act h x) - empAvg act K A x| ∂μ ≤
@@ -1063,16 +1063,16 @@ private lemma integral_abs_empAvg_sub_le {G X : Type} [Group G] [DecidableEq G]
       ext x
       simp [empAvg, hact.mul_act]
     rw [heq]
-    exact (integrable_finsetSum K fun g _ => integrable_indicator_act hact hA (g * h)).const_mul _
+    exact (integrable_finsetSum K fun g _ => q15 hact hA (g * h)).const_mul _
   have hint_abs : Integrable (fun x => |empAvg act K A (act h x) - empAvg act K A x|) μ :=
-    (hint1.sub (integrable_empAvg hact K hA)).abs
+    (hint1.sub (q60 hact K hA)).abs
   calc ∫ x, |empAvg act K A (act h x) - empAvg act K A x| ∂μ
       ≤ ∫ _x, (((symmDiff (K.image (· * h)) K).card : ℝ) / (K.card : ℝ)) ∂μ :=
-          integral_mono hint_abs (integrable_const _) (abs_empAvg_sub_le hact K A h)
+          integral_mono hint_abs (integrable_const _) (q61 hact K A h)
     _ = ((symmDiff (K.image (· * h)) K).card : ℝ) / (K.card : ℝ) := by
           simp
 
-private lemma isRightFolnerSeq_inv {G : Type} [Group G] [DecidableEq G]
+lemma q53 {G : Type} [Group G] [DecidableEq G]
     {F : ℕ → Finset G} (hF : IsLeftFolnerSeq F) :
     IsRightFolnerSeq (fun n => (F n).image (·⁻¹)) := by
   refine ⟨fun n => (hF.1 n).image _, fun h => ?_⟩
@@ -1109,51 +1109,51 @@ private lemma isRightFolnerSeq_inv {G : Type} [Group G] [DecidableEq G]
   rw [hrew]
   exact hF.2 h⁻¹
 
-private noncomputable def avoidList {G : Type} [Group G] [DecidableEq G] [Infinite G]
+noncomputable def q25 {G : Type} [Group G] [DecidableEq G] [Infinite G]
     (K : Finset G) : ℕ → List G
   | 0 => []
   | n + 1 =>
-      let prev := avoidList K n
+      let prev := q25 K n
       let forbidden : Finset G :=
         prev.toFinset.biUnion (fun g => K.image (fun k => k * g))
       prev ++ [Classical.choose (Infinite.exists_notMem_finset forbidden)]
 
-private noncomputable def avoidSeq {G : Type} [Group G] [DecidableEq G] [Infinite G]
+noncomputable def q30 {G : Type} [Group G] [DecidableEq G] [Infinite G]
     (K : Finset G) (n : ℕ) : G :=
-  (avoidList K (n + 1)).getLast (by simp [avoidList])
+  (q25 K (n + 1)).getLast (by simp [q25])
 
-private lemma avoidSeq_mem_avoidList {G : Type} [Group G] [DecidableEq G] [Infinite G]
+lemma q48 {G : Type} [Group G] [DecidableEq G] [Infinite G]
     (K : Finset G) {i j : ℕ} (hij : i < j) :
-    avoidSeq K i ∈ avoidList K j := by
+    q30 K i ∈ q25 K j := by
   induction j with
   | zero => exact (Nat.not_lt_zero i hij).elim
   | succ j ih =>
       rcases eq_or_lt_of_le (Nat.le_of_lt_succ hij) with rfl | hlt
-      · unfold avoidSeq
+      · unfold q30
         exact List.getLast_mem _
       · have hmem := ih hlt
-        simp only [avoidList, List.mem_append]
+        simp only [q25, List.mem_append]
         exact Or.inl hmem
 
-private lemma avoidSeq_not_mem_mul {G : Type} [Group G] [DecidableEq G] [Infinite G]
+lemma q54 {G : Type} [Group G] [DecidableEq G] [Infinite G]
     (K : Finset G) {i j : ℕ} (hij : i < j) {k : G} (hk : k ∈ K) :
-    avoidSeq K j ≠ k * avoidSeq K i := by
-  have hmem : avoidSeq K i ∈ (avoidList K j).toFinset :=
-    List.mem_toFinset.mpr (avoidSeq_mem_avoidList K hij)
+    q30 K j ≠ k * q30 K i := by
+  have hmem : q30 K i ∈ (q25 K j).toFinset :=
+    List.mem_toFinset.mpr (q48 K hij)
   have hspec := Classical.choose_spec
     (Infinite.exists_notMem_finset
-      ((avoidList K j).toFinset.biUnion (fun g => K.image (fun k => k * g))))
-  have hlast : avoidSeq K j =
+      ((q25 K j).toFinset.biUnion (fun g => K.image (fun k => k * g))))
+  have hlast : q30 K j =
       Classical.choose (Infinite.exists_notMem_finset
-        ((avoidList K j).toFinset.biUnion (fun g => K.image (fun k => k * g)))) := by
-    simp [avoidSeq, avoidList]
+        ((q25 K j).toFinset.biUnion (fun g => K.image (fun k => k * g)))) := by
+    simp [q30, q25]
   intro heq
   apply hspec
   rw [Finset.mem_biUnion]
-  refine ⟨avoidSeq K i, hmem, Finset.mem_image.mpr ⟨k, hk, ?_⟩⟩
+  refine ⟨q30 K i, hmem, Finset.mem_image.mpr ⟨k, hk, ?_⟩⟩
   rw [← hlast, heq]
 
-private lemma measure_nonRecurrent_group_eq_zero {G X : Type} [Group G] [Countable G]
+lemma q28 {G X : Type} [Group G] [Countable G]
     [DecidableEq G] [Infinite G] [MeasurableSpace X] {μ : Measure X} [IsProbabilityMeasure μ]
     {act : G → X → X} (hact : IsMPAction μ act) {A : Set X} (hA : MeasurableSet A) :
     μ {a ∈ A | {g : G | act g a ∈ A}.Finite} = 0 := by
@@ -1169,7 +1169,7 @@ private lemma measure_nonRecurrent_group_eq_zero {G X : Type} [Group G] [Countab
       simp [E]
     rw [heq]
     exact hA.inter (MeasurableSet.iInter fun g => ((hact.measurePreserving g.1).measurable hA).compl)
-  let seq := avoidSeq K
+  let seq := q30 K
   have hdisj : Pairwise (fun i j : ℕ =>
       Disjoint (act (seq i) ⁻¹' E K) (act (seq j) ⁻¹' E K)) := by
     intro i j hij
@@ -1179,9 +1179,9 @@ private lemma measure_nonRecurrent_group_eq_zero {G X : Type} [Group G] [Countab
     · exact this hij.symm hj hi (lt_of_le_of_ne (not_lt.mp hlt) hij.symm)
     have hnotK : seq j * (seq i)⁻¹ ∉ K := by
       intro hmem
-      exact avoidSeq_not_mem_mul K hlt hmem (by simp [seq])
+      exact q54 K hlt hmem (by simp [seq])
     have hact_eq : act (seq j * (seq i)⁻¹) (act (seq i) x) = act (seq j) x := by
-      rw [hact.mul_act, act_inv_act hact]
+      rw [hact.mul_act, q63 hact]
     have hmemA : act (seq j * (seq i)⁻¹) (act (seq i) x) ∈ A := by
       rw [hact_eq]
       exact hj.1
@@ -1212,7 +1212,7 @@ private lemma measure_nonRecurrent_group_eq_zero {G X : Type} [Group G] [Countab
   rw [ENNReal.toReal_mul, ENNReal.toReal_natCast, ENNReal.toReal_one] at hle
   linarith
 
-private lemma part3 :
+lemma part3 :
     ∀ (G : Type) [Group G] [Countable G] [DecidableEq G]
       (X : Type) [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
       (act : G → X → X), IsMPAction μ act →
@@ -1231,19 +1231,19 @@ private lemma part3 :
   intro G _ _ _ X _ μ _ act hact A hA
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro K hK h
-    exact ⟨integral_empAvg hact hK hA, integral_abs_empAvg_sub_le hact K hA h⟩
+    exact ⟨q64 hact hK hA, q23 hact K hA h⟩
   · intro F hF
-    exact isRightFolnerSeq_inv hF
+    exact q53 hF
   · intro F hF h
-    refine squeeze_zero ?_ (fun n => integral_abs_empAvg_sub_le hact (F n) hA h) (hF.2 h)
+    refine squeeze_zero ?_ (fun n => q23 hact (F n) hA h) (hF.2 h)
     intro n
     exact integral_nonneg fun x => abs_nonneg _
   · intro hInf
-    exact measure_nonRecurrent_group_eq_zero hact hA
+    exact q28 hact hA
 
 /-! ### Section 4: Finite Følner Window Ordered Kac Identity -/
 
-private lemma part4 :
+lemma part4 :
     ∀ (G : Type) [Group G] [DecidableEq G]
       (X : Type) [MeasurableSpace X] (μ : Measure X) [IsProbabilityMeasure μ]
       (act : G → X → X), IsMPAction μ act →
@@ -1314,7 +1314,7 @@ private lemma part4 :
     refine Finset.sum_eq_zero fun i _ => ?_
     rw [if_neg]
     rintro ⟨h1, _⟩
-    rw [act_act_inv hact] at h1
+    rw [q51 hact] at h1
     exact ha h1
   have hind : A.indicator (orderedFirstWeight act e A) = orderedFirstWeight act e A := by
     ext a
@@ -1333,7 +1333,7 @@ private lemma part4 :
               (hΨ_meas i).comp (hact.measurePreserving (e i : G)⁻¹).measurable
       _ = ∑ i : Fin m, ∫⁻ x, Ψ i x ∂μ := by
             refine Finset.sum_congr rfl fun i _ => ?_
-            exact lintegral_comp_act hact (e i : G)⁻¹ (hΨ_meas i)
+            exact q39 hact (e i : G)⁻¹ (hΨ_meas i)
       _ = ∫⁻ x, ∑ i : Fin m, Ψ i x ∂μ :=
             (lintegral_finsetSum _ fun i _ => hΨ_meas i).symm
       _ = ∫⁻ x, (⋃ g ∈ K, act g ⁻¹' A).indicator (fun _ => (1 : ENNReal)) x ∂μ :=
@@ -1344,14 +1344,14 @@ private lemma part4 :
 
 /-! ### Section 5: Sharpness / Necessity of the Voronoi Multiplicity Splitting Factor -/
 
-private lemma zmod2Uniform_isProb : IsProbabilityMeasure zmod2Uniform := by
+lemma q37 : IsProbabilityMeasure zmod2Uniform := by
   refine ⟨?_⟩
   unfold zmod2Uniform
   rw [Measure.smul_apply, smul_eq_mul, Measure.count_univ, ENat.card_eq_coe_fintype_card,
       ZMod.card 2]
   exact ENNReal.inv_mul_cancel (by norm_num) (by norm_num)
 
-private lemma zmod2Act_isMPAction : IsMPAction zmod2Uniform zmod2Act where
+lemma q55 : IsMPAction zmod2Uniform zmod2Act where
   one_act x := by simp [zmod2Act]
   mul_act g h x := by
     simp [zmod2Act]
@@ -1381,7 +1381,7 @@ private lemma zmod2Act_isMPAction : IsMPAction zmod2Uniform zmod2Act where
       rw [hpre, Measure.count_singleton, Measure.count_singleton]
     exact hcount
 
-private lemma zmod2Act_isErgodic : IsErgodicAction zmod2Uniform zmod2Act := by
+lemma q59 : IsErgodicAction zmod2Uniform zmod2Act := by
   intro E _ hinv
   have h1 : ∀ x : ZMod 2, x ∈ E ↔ x + 1 ∈ E := by
     intro x
@@ -1396,7 +1396,7 @@ private lemma zmod2Act_isErgodic : IsErgodicAction zmod2Uniform zmod2Act := by
       · exact h0
       · exact (h1 0).mp h0
     rw [hE]
-    exact zmod2Uniform_isProb.measure_univ
+    exact q37.measure_univ
   · left
     have hE : E = ∅ := by
       ext x
@@ -1410,7 +1410,7 @@ private lemma zmod2Act_isErgodic : IsErgodicAction zmod2Uniform zmod2Act := by
         exact h0 h0'
     rw [hE, measure_empty]
 
-private lemma symBalls_isExhausting : IsExhausting symBalls where
+lemma q13 : IsExhausting symBalls where
   one_mem_zero := by
     unfold symBalls
     rw [Finset.mem_image]
@@ -1428,7 +1428,7 @@ private lemma symBalls_isExhausting : IsExhausting symBalls where
     · omega
     · omega
 
-private lemma symBalls_isLeftFolner : IsLeftFolnerSeq symBalls := by
+lemma q50 : IsLeftFolnerSeq symBalls := by
   refine ⟨fun n => ⟨1, ?_⟩, fun g => ?_⟩
   · unfold symBalls
     exact Finset.mem_image.mpr ⟨0, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, rfl⟩
@@ -1512,16 +1512,16 @@ private lemma symBalls_isLeftFolner : IsLeftFolnerSeq symBalls := by
       exact tendsto_const_nhds.div_atTop hden
     exact squeeze_zero (fun n => div_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) hbound htend
 
-private lemma nearestHits_zmod2_zero :
+lemma q20 :
     nearestHits zmod2Act symBalls ({(0 : ZMod 2)} : Set (ZMod 2)) 0 =
       {Multiplicative.ofAdd (0 : ℤ)} := by
   have hxR : (0 : ZMod 2) ∈ reachSet zmod2Act symBalls ({0} : Set (ZMod 2)) := by
-    refine mem_reachSet_iff.mpr ⟨0, Multiplicative.ofAdd (0 : ℤ), ?_, by simp [zmod2Act]⟩
-    exact symBalls_isExhausting.one_mem_zero
+    refine q9.mpr ⟨0, Multiplicative.ofAdd (0 : ℤ), ?_, by simp [zmod2Act]⟩
+    exact q13.one_mem_zero
   have hlev : hitLevel zmod2Act symBalls ({0} : Set (ZMod 2)) 0 = 0 :=
-    Nat.eq_zero_of_le_zero (hitLevel_le symBalls_isExhausting.one_mem_zero (by simp [zmod2Act]))
+    Nat.eq_zero_of_le_zero (q43 q13.one_mem_zero (by simp [zmod2Act]))
   ext g
-  rw [mem_nearestHits_iff, hlev, Finset.mem_singleton]
+  rw [q0, hlev, Finset.mem_singleton]
   constructor
   · rintro ⟨_, hgF, _⟩
     unfold symBalls at hgF
@@ -1530,9 +1530,9 @@ private lemma nearestHits_zmod2_zero :
     have hk0 : k = 0 := by omega
     rw [hk0]
   · rintro rfl
-    exact ⟨hxR, symBalls_isExhausting.one_mem_zero, by simp [zmod2Act]⟩
+    exact ⟨hxR, q13.one_mem_zero, by simp [zmod2Act]⟩
 
-private lemma nearestHits_zmod2_one :
+lemma q10 :
     nearestHits zmod2Act symBalls ({(0 : ZMod 2)} : Set (ZMod 2)) 1 =
       {Multiplicative.ofAdd (-1 : ℤ), Multiplicative.ofAdd (1 : ℤ)} := by
   have h1_mem : Multiplicative.ofAdd (1 : ℤ) ∈ symBalls 1 := by
@@ -1548,13 +1548,13 @@ private lemma nearestHits_zmod2_one :
     simp [zmod2Act]
     decide
   have hxR : (1 : ZMod 2) ∈ reachSet zmod2Act symBalls ({0} : Set (ZMod 2)) :=
-    mem_reachSet_iff.mpr ⟨1, Multiplicative.ofAdd (1 : ℤ), h1_mem, by simp [hact1]⟩
+    q9.mpr ⟨1, Multiplicative.ofAdd (1 : ℤ), h1_mem, by simp [hact1]⟩
   have hlev : hitLevel zmod2Act symBalls ({0} : Set (ZMod 2)) 1 = 1 := by
-    refine le_antisymm (hitLevel_le h1_mem (by simp [hact1])) ?_
+    refine le_antisymm (q43 h1_mem (by simp [hact1])) ?_
     by_contra hlt
     push Not at hlt
     have hlev0 : hitLevel zmod2Act symBalls ({0} : Set (ZMod 2)) 1 = 0 := by omega
-    obtain ⟨g, hgF, hgA⟩ := hitLevel_spec hxR
+    obtain ⟨g, hgF, hgA⟩ := q27 hxR
     rw [hlev0] at hgF
     unfold symBalls at hgF
     rcases Finset.mem_image.mp hgF with ⟨k, hk, rfl⟩
@@ -1563,7 +1563,7 @@ private lemma nearestHits_zmod2_one :
     subst hk0
     simp [zmod2Act] at hgA
   ext g
-  rw [mem_nearestHits_iff, hlev, Finset.mem_insert, Finset.mem_singleton]
+  rw [q0, hlev, Finset.mem_insert, Finset.mem_singleton]
   constructor
   · rintro ⟨_, hgF, hgA⟩
     unfold symBalls at hgF
@@ -1578,7 +1578,7 @@ private lemma nearestHits_zmod2_one :
     · exact ⟨hxR, hm1_mem, Set.mem_singleton_iff.mpr hactm1⟩
     · exact ⟨hxR, h1_mem, Set.mem_singleton_iff.mpr hact1⟩
 
-private lemma zmod2_nearestHits_inv_mem_iff (g : Multiplicative ℤ) :
+lemma q6 (g : Multiplicative ℤ) :
     g ∈ nearestHits zmod2Act symBalls ({(0 : ZMod 2)} : Set (ZMod 2)) (zmod2Act g⁻¹ 0) ↔
       g ∈ ({Multiplicative.ofAdd (0 : ℤ), Multiplicative.ofAdd (-1 : ℤ),
             Multiplicative.ofAdd (1 : ℤ)} : Finset (Multiplicative ℤ)) := by
@@ -1590,24 +1590,24 @@ private lemma zmod2_nearestHits_inv_mem_iff (g : Multiplicative ℤ) :
   constructor
   · intro hg
     rcases hcases with h0 | h1
-    · rw [h0, nearestHits_zmod2_zero, Finset.mem_singleton] at hg
+    · rw [h0, q20, Finset.mem_singleton] at hg
       simp [hg]
-    · rw [h1, nearestHits_zmod2_one, Finset.mem_insert, Finset.mem_singleton] at hg
+    · rw [h1, q10, Finset.mem_insert, Finset.mem_singleton] at hg
       rcases hg with rfl | rfl <;> simp
   · intro hg
     simp only [Finset.mem_insert, Finset.mem_singleton] at hg
     rcases hg with rfl | rfl | rfl
     · have h0 : zmod2Act (Multiplicative.ofAdd (0 : ℤ))⁻¹ 0 = 0 := by simp [zmod2Act]
-      rw [h0, nearestHits_zmod2_zero]
+      rw [h0, q20]
       simp
     · have h1 : zmod2Act (Multiplicative.ofAdd (-1 : ℤ))⁻¹ 0 = 1 := by simp [zmod2Act]
-      rw [h1, nearestHits_zmod2_one]
+      rw [h1, q10]
       simp
     · have h1 : zmod2Act (Multiplicative.ofAdd (1 : ℤ))⁻¹ 0 = 1 := by simp [zmod2Act]
-      rw [h1, nearestHits_zmod2_one]
+      rw [h1, q10]
       simp
 
-private lemma part5 :
+lemma part5 :
     IsProbabilityMeasure zmod2Uniform ∧
     IsMPAction zmod2Uniform zmod2Act ∧
     IsErgodicAction zmod2Uniform zmod2Act ∧
@@ -1634,19 +1634,19 @@ private lemma part5 :
   have hcard1 : (nearestHits zmod2Act symBalls ({(0 : ZMod 2)} : Set (ZMod 2))
       (zmod2Act (Multiplicative.ofAdd (0 : ℤ))⁻¹ 0)).card = 1 := by
     have h0 : zmod2Act (Multiplicative.ofAdd (0 : ℤ))⁻¹ 0 = 0 := by simp [zmod2Act]
-    rw [h0, nearestHits_zmod2_zero]
+    rw [h0, q20]
     simp
   have hcardm1 : (nearestHits zmod2Act symBalls ({(0 : ZMod 2)} : Set (ZMod 2))
       (zmod2Act (Multiplicative.ofAdd (-1 : ℤ))⁻¹ 0)).card = 2 := by
     have h1 : zmod2Act (Multiplicative.ofAdd (-1 : ℤ))⁻¹ 0 = 1 := by simp [zmod2Act]
-    rw [h1, nearestHits_zmod2_one, Finset.card_pair hnem11]
+    rw [h1, q10, Finset.card_pair hnem11]
   have hcardp1 : (nearestHits zmod2Act symBalls ({(0 : ZMod 2)} : Set (ZMod 2))
       (zmod2Act (Multiplicative.ofAdd (1 : ℤ))⁻¹ 0)).card = 2 := by
     have h1 : zmod2Act (Multiplicative.ofAdd (1 : ℤ))⁻¹ 0 = 1 := by simp [zmod2Act]
-    rw [h1, nearestHits_zmod2_one, Finset.card_pair hnem11]
-  have hm0 := (zmod2_nearestHits_inv_mem_iff (Multiplicative.ofAdd (0 : ℤ))).mpr (by decide)
-  have hmm1 := (zmod2_nearestHits_inv_mem_iff (Multiplicative.ofAdd (-1 : ℤ))).mpr (by decide)
-  have hmp1 := (zmod2_nearestHits_inv_mem_iff (Multiplicative.ofAdd (1 : ℤ))).mpr (by decide)
+    rw [h1, q10, Finset.card_pair hnem11]
+  have hm0 := (q6 (Multiplicative.ofAdd (0 : ℤ))).mpr (by decide)
+  have hmm1 := (q6 (Multiplicative.ofAdd (-1 : ℤ))).mpr (by decide)
+  have hmp1 := (q6 (Multiplicative.ofAdd (1 : ℤ))).mpr (by decide)
   have hvor0 : voronoiWeight zmod2Act symBalls ({(0 : ZMod 2)} : Set (ZMod 2)) 0 = 2 := by
     unfold voronoiWeight
     rw [tsum_eq_sum (s := S)]
@@ -1656,7 +1656,7 @@ private lemma part5 :
       rw [ENNReal.inv_two_add_inv_two]
       norm_num
     · intro g hg
-      rw [if_neg (mt (zmod2_nearestHits_inv_mem_iff g).mp hg)]
+      rw [if_neg (mt (q6 g).mp hg)]
   have hnaive0 : naiveWeight zmod2Act symBalls ({(0 : ZMod 2)} : Set (ZMod 2)) 0 = 3 := by
     unfold naiveWeight
     rw [tsum_eq_sum (s := S)]
@@ -1664,7 +1664,7 @@ private lemma part5 :
       rw [if_pos hm0, if_pos hmm1, if_pos hmp1]
       norm_num
     · intro g hg
-      rw [if_neg (mt (zmod2_nearestHits_inv_mem_iff g).mp hg)]
+      rw [if_neg (mt (q6 g).mp hg)]
   have hvor_int : ∫⁻ a in ({(0 : ZMod 2)} : Set (ZMod 2)),
       voronoiWeight zmod2Act symBalls {(0 : ZMod 2)} a ∂zmod2Uniform = 1 := by
     calc ∫⁻ a in ({(0 : ZMod 2)} : Set (ZMod 2)),
@@ -1691,8 +1691,8 @@ private lemma part5 :
     have hlt : ((2 : ENNReal) : ENNReal) < 3 := by norm_num
     calc (1 : ENNReal) = 2 / 2 := (ENNReal.div_self (by norm_num) (by norm_num)).symm
       _ < 3 / 2 := ENNReal.div_lt_div_right (by norm_num) (by norm_num) hlt
-  exact ⟨zmod2Uniform_isProb, zmod2Act_isMPAction, zmod2Act_isErgodic,
-    symBalls_isExhausting, symBalls_isLeftFolner, hvor_int, hnaive_int, hstrict⟩
+  exact ⟨q37, q55, q59,
+    q13, q50, hvor_int, hnaive_int, hstrict⟩
 
 end OMA.P_mo_263026
 
