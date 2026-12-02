@@ -71,12 +71,15 @@ private lemma summable_prod_snd {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ �
   have hs := summable_mul_of_summable_norm (summable_norm_poissonPMF hlam) (summable_norm_mul_poissonPMF hμ)
   exact hs.congr (fun p => by ring)
 
+private lemma pmf_prod_nonneg {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) (p : ℕ × ℕ) :
+    0 ≤ poissonPMF lam p.1 * poissonPMF μ p.2 :=
+  mul_nonneg (poissonPMF_nonneg hlam _) (poissonPMF_nonneg hμ _)
+
 private lemma summable_prod_bd {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ)
     {c : ℕ × ℕ → ℝ} (hc : ∀ p, |c p| ≤ 1) :
     Summable (fun p : ℕ × ℕ => c p * poissonPMF lam p.1 * poissonPMF μ p.2) := by
   refine Summable.of_norm_bounded (summable_prod_poissonPMF hlam hμ) (fun p => ?_)
-  have hw : 0 ≤ poissonPMF lam p.1 * poissonPMF μ p.2 :=
-    mul_nonneg (poissonPMF_nonneg hlam _) (poissonPMF_nonneg hμ _)
+  have hw := pmf_prod_nonneg hlam hμ p
   rw [mul_assoc, Real.norm_eq_abs, abs_mul, abs_of_nonneg hw]
   exact mul_le_of_le_one_left hw (hc p)
 
@@ -84,8 +87,7 @@ private lemma summable_prod_absDiff {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 �
     Summable (fun p : ℕ × ℕ => |(p.1 : ℝ) - (p.2 : ℝ)| * poissonPMF lam p.1 * poissonPMF μ p.2) := by
   refine Summable.of_norm_bounded ((summable_prod_fst hlam hμ).add (summable_prod_snd hlam hμ))
     (fun p => ?_)
-  have hw : 0 ≤ poissonPMF lam p.1 * poissonPMF μ p.2 :=
-    mul_nonneg (poissonPMF_nonneg hlam _) (poissonPMF_nonneg hμ _)
+  have hw := pmf_prod_nonneg hlam hμ p
   rw [mul_assoc, Real.norm_eq_abs, abs_mul, abs_abs, abs_of_nonneg hw]
   have htri : |(p.1 : ℝ) - (p.2 : ℝ)| ≤ (p.1 : ℝ) + (p.2 : ℝ) := by
     calc |(p.1 : ℝ) - (p.2 : ℝ)| ≤ |(p.1 : ℝ)| + |(p.2 : ℝ)| := abs_sub _ _
@@ -101,8 +103,7 @@ private lemma summable_prod_ite_snd {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 �
     (P : ℕ × ℕ → Prop) [DecidablePred P] :
     Summable (fun p : ℕ × ℕ => (if P p then (p.2 : ℝ) else 0) * poissonPMF lam p.1 * poissonPMF μ p.2) := by
   refine Summable.of_norm_bounded (summable_prod_snd hlam hμ) (fun p => ?_)
-  have hw : 0 ≤ poissonPMF lam p.1 * poissonPMF μ p.2 :=
-    mul_nonneg (poissonPMF_nonneg hlam _) (poissonPMF_nonneg hμ _)
+  have hw := pmf_prod_nonneg hlam hμ p
   rw [mul_assoc, Real.norm_eq_abs, abs_mul, abs_of_nonneg hw]
   split_ifs
   · rw [abs_of_nonneg (Nat.cast_nonneg _), mul_assoc]
@@ -112,15 +113,9 @@ private lemma summable_prod_ite_snd {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 �
 private lemma summable_prod_ite_fst {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ)
     (P : ℕ × ℕ → Prop) [DecidablePred P] :
     Summable (fun p : ℕ × ℕ => (if P p then (p.1 : ℝ) else 0) * poissonPMF lam p.1 * poissonPMF μ p.2) := by
-  refine Summable.of_norm_bounded (summable_prod_fst hlam hμ) (fun p => ?_)
-  have hw : 0 ≤ poissonPMF lam p.1 * poissonPMF μ p.2 :=
-    mul_nonneg (poissonPMF_nonneg hlam _) (poissonPMF_nonneg hμ _)
-  rw [mul_assoc, Real.norm_eq_abs, abs_mul, abs_of_nonneg hw]
-  split_ifs
-  · rw [abs_of_nonneg (Nat.cast_nonneg _), mul_assoc]
-  · simp only [abs_zero, zero_mul]
-    exact mul_nonneg (mul_nonneg (Nat.cast_nonneg _) (poissonPMF_nonneg hlam _)) (poissonPMF_nonneg hμ _)
-
+  have h := (summable_prod_ite_snd (lam := μ) (μ := lam) hμ hlam (fun p => P p.swap)).comp_injective
+    (i := fun p => p.swap) (fun _ _ h => Prod.swap_injective h)
+  exact h.congr (fun p => by simp; ring)
 private noncomputable def evProb (P : ℕ × ℕ → Prop) [DecidablePred P] (lam μ : ℝ) : ℝ :=
   ∑' p : ℕ × ℕ, (if P p then (1 : ℝ) else 0) * poissonPMF lam p.1 * poissonPMF μ p.2
 
@@ -208,25 +203,15 @@ private lemma tsum_xlt {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
     hlt2_swap.prod
   exact hprod.tsum_mul_left lam
 
-private lemma tsum_evProb_eq (lam μ : ℝ) (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
-    evProb (fun p => p.1 = p.2) lam μ = ∑' n : ℕ, poissonPMF lam n * poissonPMF μ n := by
+private lemma tsum_evProb_diag (g : ℕ → ℕ) (lam μ : ℝ) (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
+    evProb (fun p => p.2 = g p.1) lam μ = ∑' n : ℕ, poissonPMF lam n * poissonPMF μ (g n) := by
   unfold evProb
-  rw [(summable_evProb (fun p => p.1 = p.2) hlam hμ).tsum_prod]
+  rw [(summable_evProb (fun p => p.2 = g p.1) hlam hμ).tsum_prod]
   refine tsum_congr (fun x => ?_)
-  have h : (fun y : ℕ => (if x = y then (1 : ℝ) else 0) * poissonPMF lam x * poissonPMF μ y) =
-      fun y => if y = x then poissonPMF lam x * poissonPMF μ y else 0 := by
-    funext y; by_cases hxy : x = y <;> simp [hxy, eq_comm]
-  rw [h, tsum_ite_eq x (fun y => poissonPMF lam x * poissonPMF μ y)]
-
-private lemma tsum_evProb_succ (lam μ : ℝ) (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
-    evProb (fun p => p.2 = p.1 + 1) lam μ = ∑' n : ℕ, poissonPMF lam n * poissonPMF μ (n + 1) := by
-  unfold evProb
-  rw [(summable_evProb (fun p => p.2 = p.1 + 1) hlam hμ).tsum_prod]
-  refine tsum_congr (fun x => ?_)
-  have h : (fun y : ℕ => (if y = x + 1 then (1 : ℝ) else 0) * poissonPMF lam x * poissonPMF μ y) =
-      fun y => if y = x + 1 then poissonPMF lam x * poissonPMF μ y else 0 := by
-    funext y; by_cases hxy : y = x + 1 <;> simp [hxy]
-  rw [h, tsum_ite_eq (x + 1) (fun y => poissonPMF lam x * poissonPMF μ y)]
+  have h : (fun y : ℕ => (if y = g x then (1 : ℝ) else 0) * poissonPMF lam x * poissonPMF μ y) =
+      fun y => if y = g x then poissonPMF lam x * poissonPMF μ y else 0 := by
+    funext y; by_cases hxy : y = g x <;> simp [hxy]
+  rw [h, tsum_ite_eq (g x) (fun y => poissonPMF lam x * poissonPMF μ y)]
 
 private lemma evProb_part {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
     evProb (fun p => p.2 < p.1) lam μ + evProb (fun p => p.1 = p.2) lam μ +
@@ -241,13 +226,9 @@ private lemma evProb_part {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
     rw [← hgt.tsum_add heq, ← (hgt.add heq).tsum_add hlt]
     refine tsum_congr (fun p => ?_)
     rcases lt_trichotomy p.1 p.2 with h | h | h
-    · have h1' : ¬ p.2 < p.1 := by omega
-      have h2' : p.1 ≠ p.2 := by omega
-      simp [h, h1', h2']
+    · simp [h, not_lt_of_ge h.le, h.ne]
     · simp [h]
-    · have h1' : p.1 ≠ p.2 := by omega
-      have h2' : ¬ p.1 < p.2 := by omega
-      simp [h, h1', h2']
+    · simp [h, h.ne', not_lt_of_ge h.le]
   · exact hprod.symm
 
 private lemma evProb_le_eq {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
@@ -259,14 +240,9 @@ private lemma evProb_le_eq {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
   rw [← heq.tsum_add hlt]
   refine tsum_congr (fun p => ?_)
   rcases lt_trichotomy p.1 p.2 with h | h | h
-  · have hle' : p.1 ≤ p.2 := h.le
-    have hne' : p.1 ≠ p.2 := h.ne
-    simp [h, hle', hne']
+  · simp [h, h.le, h.ne]
   · simp [h]
-  · have hle' : ¬ p.1 ≤ p.2 := by omega
-    have hne' : p.1 ≠ p.2 := by omega
-    have hlt' : ¬ p.1 < p.2 := by omega
-    simp [hle', hne', hlt']
+  · simp [h, not_le_of_gt h, h.ne', not_lt_of_ge h.le]
 
 private lemma evProb_lt_eq {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
     evProb (fun p => p.1 < p.2) lam μ =
@@ -342,13 +318,11 @@ private lemma general_id {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
     rw [← hsb.tsum_prod, ← hgt.tsum_sub hlt]
     refine tsum_congr (fun p => ?_)
     rcases lt_trichotomy p.1 p.2 with h | h | h
-    · have h1' : ¬ p.2 < p.1 := by omega
-      simp [h, h1']
+    · simp [h, not_lt_of_ge h.le]
     · have h1' : ¬ p.2 < p.1 := by omega
       have h2' : ¬ p.1 < p.2 := by omega
       simp [h1', h2']
-    · have h2' : ¬ p.1 < p.2 := by omega
-      simp [h, h2']
+    · simp [h, not_lt_of_ge h.le]
   have hsymm : lam * (∑' n : ℕ, poissonPMF lam n * poissonPMF μ (n + 1)) =
       μ * (∑' n : ℕ, poissonPMF lam (n + 1) * poissonPMF μ n) := by
     have hsum1 : Summable (fun n : ℕ => poissonPMF lam n * poissonPMF μ (n + 1)) :=
@@ -365,12 +339,13 @@ private lemma general_id {lam μ : ℝ} (hlam : 0 ≤ lam) (hμ : 0 ≤ μ) :
       _ = poissonPMF lam (n + 1) * ((n + 1 : ℝ) * poissonPMF μ (n + 1)) := by ring
       _ = poissonPMF lam (n + 1) * (μ * poissonPMF μ n) := by rw [h2n]
       _ = μ * (poissonPMF lam (n + 1) * poissonPMF μ n) := by ring
-  rw [hdiff_exp, hsign, ← tsum_evProb_eq lam μ hlam hμ, ← hsymm, ← tsum_evProb_succ lam μ hlam hμ]
+  rw [hdiff_exp, hsign, ← tsum_evProb_diag (fun n => n) lam μ hlam hμ, ← hsymm, ← tsum_evProb_diag (fun n => n + 1) lam μ hlam hμ]
   have hpart := evProb_part hlam hμ
   have hle_eq := evProb_le_eq hlam hμ
   have hlt_eq := evProb_lt_eq hlam hμ
   conv_lhs => rw [← mul_one (lam - μ), ← hpart]
   rw [hle_eq, hlt_eq]
+  simp only [eq_comm]
   ring
 
 private lemma besselTerm_eq (lam : ℝ) (k n : ℕ) :
