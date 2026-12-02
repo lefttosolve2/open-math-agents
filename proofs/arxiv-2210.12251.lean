@@ -1,81 +1,72 @@
 import OMAStatements.S_arxiv_2210_12251
 
-namespace OMA.X_arxiv_2210_12251
 
-def mm : Fin 26 → ℕ := ![2, 2, 3, 5, 6, 9, 3, 4, 6, 13, 30, 1, 4, 7, 8, 10, 11, 12, 14, 16, 18, 20,
-  22, 23, 24, 25]
-def dd : Fin 26 → ℕ := ![3, 5, 6, 10, 10, 10, 15, 15, 15, 15, 30, 30, 30, 30, 30, 30, 30, 30, 30, 30,
-  30, 30, 30, 30, 30, 30]
-def ww : Fin 26 → ℕ := ![1, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 1, 1, 1, 2, 1, 1, 1, 1, 1, 1, 1, 1, 2, 1]
+namespace SpokeCover
 
-theorem cover2 : ∀ r < 30, (∑ i, if r % dd i = mm i % dd i then ww i else 0) = 2 := by decide
+-- The first five classes have intersection graph C₅. In each remaining
+-- residue modulo 30 a single period-30 spoke supplies the missing weight.
+private def firstGap : Fin 30 → ℕ :=
+  ![6,1,3,1,5, 2,3,4,5,7,8,9,10,11,12,13,14,17,18,19,20,21,22,23,24,26,27,28,29,30]
 
-theorem hm : ∀ i, 1 ≤ mm i ∧ mm i ≤ dd i := by decide
-theorem hd : ∀ i, dd i ∣ 30 := by decide
-theorem hw : ∀ i, 0 < ww i := by decide
+private def period (i : Fin 30) : ℕ :=
+  if h : i.val < 5 then (![10,6,3,15,10] : Fin 5 → ℕ) ⟨i.val, h⟩ else 30
 
-theorem parity : ∀ i : Fin 26,
-    (if 5 % dd i = mm i % dd i then 1 else 0) + (if 21 % dd i = mm i % dd i then 1 else 0) +
-      (if 26 % dd i = mm i % dd i then 1 else 0) =
-    (if 6 % dd i = mm i % dd i then 1 else 0) + (if 15 % dd i = mm i % dd i then 1 else 0) +
-      (if i = 0 then 2 else 0) := by decide
+private def weight (i : Fin 30) : ℚ :=
+  (![1,1,1,1,1, 2,1,2,1,1,2,1,2,2,1,1,2,2,1,1,2,1,2,2,1,1,1,2,2,1] : Fin 30 → ℚ) i / 2
 
-theorem cond_iff (n : ℕ) (hn : 0 < n) (i : Fin 26) :
-    (n % dd i = mm i % dd i ∧ mm i ≤ n) ↔ (n % 30) % dd i = mm i % dd i := by
-  rw [Nat.mod_mod_of_dvd _ (hd i)]
-  constructor
-  · exact fun h => h.1
-  · intro h
-    refine ⟨h, ?_⟩
-    obtain ⟨h1, h2⟩ := hm i
-    rcases Nat.lt_or_ge (mm i) (dd i) with h3 | h3
-    · rw [Nat.mod_eq_of_lt h3] at h
-      have := Nat.mod_le n (dd i)
-      omega
-    · have h4 : mm i = dd i := le_antisymm h2 h3
-      rw [h4, Nat.mod_self] at h
-      have := Nat.le_of_dvd hn (Nat.dvd_of_mod_eq_zero h)
-      omega
+private def fiber (r : ℕ) : Finset (Fin 30) :=
+  Finset.univ.filter fun i => r % period i = firstGap i % period i
 
-end OMA.X_arxiv_2210_12251
+private theorem covers (n : ℕ) (hn : 0 < n) :
+    (∑ i, if n % period i = firstGap i % period i ∧ firstGap i ≤ n then weight i else 0) = 1 := by
+  have specs : ∀ i, 0 < firstGap i ∧ firstGap i ≤ period i ∧ period i ∣ 30 := by decide
+  have table : ∀ r : Fin 30,
+      (∑ i, if r.val % period i = firstGap i % period i then weight i else 0)  = 1 := by decide +kernel
+  rw [← table ⟨n % 30, Nat.mod_lt _ (by decide)⟩]
+  apply Finset.sum_congr rfl
+  intro i _
+  rw [Nat.mod_mod_of_dvd _ (specs i).2.2]
+  by_cases he : n % period i = firstGap i % period i
+  · have hle : firstGap i ≤ n := by
+      by_contra! h
+      rw [Nat.mod_eq_of_lt (lt_of_lt_of_le h (specs i).2.1)] at he
+      rcases lt_or_eq_of_le (specs i).2.1 with hlt | hEq
+      · rw [Nat.mod_eq_of_lt hlt] at he
+        omega
+      · rw [hEq, Nat.mod_self] at he
+        omega
+    simp [he, hle]
+  · simp [he]
 
-open OMA.X_arxiv_2210_12251 in
+private theorem exclusive (W : Finset (Fin 30)) (r : ℕ) (a b : Fin 30) (hab : a ≠ b)
+    (hpair : fiber r = {a,b}) (hw : (W.filter (fun i => r % period i = firstGap i % period i)).card = 1) :
+    (a ∈ W ↔ b ∉ W) := by
+  have hfilter : W.filter (fun i => r % period i = firstGap i % period i) =
+      ({a,b} : Finset (Fin 30)).filter (· ∈ W) := by
+    rw [← hpair]
+    ext i
+    simp [fiber, and_comm]
+  rw [hfilter] at hw
+  by_cases ha : a ∈ W <;> by_cases hb : b ∈ W <;> simp_all [Finset.filter_insert, Finset.filter_singleton]
+
+end SpokeCover
+
+open SpokeCover in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2210_12251.main) := by
-  intro h
-  obtain ⟨W, hW⟩ := h 26 mm dd (fun i => (ww i : ℚ) / 2)
-    (fun i => ⟨(hm i).1, by have := hm i; omega, by have := hw i; positivity⟩)
-    (by
-      simp only [OMA.S_arxiv_2210_12251.half, Fin.sum_univ_succ, Fin.sum_univ_zero]
-      simp [mm, dd, ww]
-      norm_num)
-    (by
-      intro n hn
-      have h2 := cover2 (n % 30) (Nat.mod_lt _ (by norm_num))
-      have : (∑ i, if n % dd i = mm i % dd i ∧ mm i ≤ n then (ww i : ℚ) / 2 else 0) =
-          ((∑ i, if (n % 30) % dd i = mm i % dd i then ww i else 0 : ℕ) : ℚ) / 2 := by
-        push_cast
-        rw [Finset.sum_div]
-        refine Finset.sum_congr rfl (fun i _ => ?_)
-        rw [if_congr (cond_iff n hn i) rfl rfl]
-        split_ifs <;> simp
-      rw [this, h2]; norm_num)
-  have hc : ∀ n : ℕ, (∃ i, n % dd i = mm i % dd i) →
-      (W.filter (fun i => n % dd i = mm i % dd i)).card = 1 := by
-    intro n hn
-    have := hW n
-    rw [if_pos hn] at this
-    exact this
-  have c5 := hc 5 (by decide)
-  have c6 := hc 6 (by decide)
-  have c15 := hc 15 (by decide)
-  have c21 := hc 21 (by decide)
-  have c26 := hc 26 (by decide)
-  rw [Finset.card_filter] at c5 c6 c15 c21 c26
-  have key : (∑ i ∈ W, ((if 5 % dd i = mm i % dd i then 1 else 0) +
-      (if 21 % dd i = mm i % dd i then 1 else 0) + (if 26 % dd i = mm i % dd i then 1 else 0))) =
-      ∑ i ∈ W, ((if 6 % dd i = mm i % dd i then 1 else 0) +
-      (if 15 % dd i = mm i % dd i then 1 else 0) + (if i = 0 then 2 else 0)) :=
-    Finset.sum_congr rfl (fun i _ => parity i)
-  simp only [Finset.sum_add_distrib, Finset.sum_ite_eq'] at key
-  rw [c5, c6, c15, c21, c26] at key
-  split_ifs at key <;> omega
+  intro hall
+  have hpos : ∀ i, 0 < firstGap i ∧ 0 < period i ∧ 0 < weight i := by decide +kernel
+  have hsum : (∑ i, weight i * S_arxiv_2210_12251.half ^ (firstGap i + 1) /
+      (1 - S_arxiv_2210_12251.half ^ period i)) = S_arxiv_2210_12251.half := by decide +kernel
+  obtain ⟨W, hW⟩ := hall 30 firstGap period weight hpos hsum covers
+  have pair (r : ℕ) (a b : Fin 30) (hab : a ≠ b) (h : fiber r = {a,b}) : a ∈ W ↔ b ∉ W := by
+    apply exclusive W r a b hab h
+    have ha : a ∈ fiber r := by simp [h]
+    have hex : ∃ i, r % period i = firstGap i % period i :=
+      ⟨a, (Finset.mem_filter.mp ha).2⟩
+    simpa [hex] using hW r
+  have h₀ := pair 6 0 2 (by decide) (by decide)
+  have h₁ := pair 15 2 4 (by decide) (by decide)
+  have h₂ := pair 25 4 1 (by decide) (by decide)
+  have h₃ := pair 1 1 3 (by decide) (by decide)
+  have h₄ := pair 16 3 0 (by decide) (by decide)
+  tauto
