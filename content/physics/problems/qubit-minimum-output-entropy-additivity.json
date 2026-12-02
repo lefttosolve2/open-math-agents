@@ -1,0 +1,24 @@
+{
+  "id": "qubit-minimum-output-entropy-additivity",
+  "title": "Minimum output entropy additivity for qubit channels",
+  "statement": "For positive integers $m,n$, a channel $\\Lambda$ from $n$ input levels to $m$ output levels is specified by a finite nonempty family of complex $m\\times n$ matrices $K_i$ such that $\\sum_i K_i^*K_i=I_n$. Its action is $\\Lambda(\\rho)=\\sum_i K_i\\rho K_i^*$. A density matrix is positive semidefinite with trace one. If the eigenvalues of a density matrix $\\sigma$, counted with multiplicity, are $\\lambda_j$, set $S(\\sigma)=-\\sum_j\\lambda_j\\log_2\\lambda_j$, with $0\\log_2 0=0$. Let\n$$S_{\\min}(\\Lambda)=\\inf_{\\rho\\text{ a density matrix on the input}} S(\\Lambda(\\rho)).$$\nFor channels with Kraus matrices $K_i$ and $L_j$, the product channel has Kraus matrices $K_i\\otimes L_j$ for every pair $(i,j)$.\n\nFor every qubit-to-qubit channel $\\Phi$ and every finite-dimensional channel $\\Psi$, does\n$$S_{\\min}(\\Phi\\otimes\\Psi)=S_{\\min}(\\Phi)+S_{\\min}(\\Psi)$$\nhold? Both the input and output of $\\Phi$ have dimension two. Both unital and nonunital channels $\\Phi$ are allowed. The infimum for the product ranges over all density matrices on the joint input, including entangled states.",
+  "why_open": "Holevo’s published survey, Section 2.5, records that “there is still no analytical proof of the additivity for nonunital qubit channels.” The QIQCOP Zoo, Eq. (2), states the minimum-output von Neumann entropy question with an arbitrary finite-dimensional partner. King proved the equality for unital qubit channels, and Shor proved it for entanglement-breaking channels. A 2026 preprint reports it for generalized amplitude damping. These results leave the general nonunital qubit channel open.",
+  "references": [
+    "https://arxiv.org/html/1501.00652v3#S2.SS5",
+    "https://qiqc-op.com/problem/op_eba8dda5ff69d0f2/",
+    "https://doi.org/10.1063/1.1500791",
+    "https://arxiv.org/abs/quant-ph/0201149",
+    "https://github.com/openai/math/tree/main/preprints/Classical-capacity-and-entropy-inequalities-for-generalized-amplitude-damping-September-24-2026"
+  ],
+  "fields": [
+    "Quantum Information",
+    "Quantum Mechanics"
+  ],
+  "verify": "lean",
+  "verify_note": "Check a Lean 4 proof of the equality for all admissible channel pairs, or a proof of strict subadditivity for an explicit pair. Mathlib supplies positive semidefinite complex matrices, Hermitian eigenvalues, Kronecker products, the real logarithm and infima.",
+  "authors": [
+    "Alexander S. Holevo"
+  ],
+  "year": 2015,
+  "proposer": "rpinho"
+}
