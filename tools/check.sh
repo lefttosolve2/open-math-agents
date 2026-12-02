@@ -45,6 +45,11 @@ MODULE="$(field imports)"; THM="$(field theorem)"
 WANT="$(python3 -I -c 'import json;print(json.load(open("'"$ROOT"'/data/catalog.json"))["meta"]["upstreamCommit"])')"
 HAVE="$(git -C "$FC" rev-parse HEAD 2>/dev/null || echo none)"
 [ "$HAVE" = "$WANT" ] || { emit fault "formal-conjectures checkout is at $HAVE, expected $WANT (run tools/oma.sh setup)"; exit 2; }
+# Resolve Lake from the checkout, where the compiler runs.
+if ! (cd "$FC" >/dev/null && command -v lake >/dev/null); then
+  emit fault "lake is not on PATH (install Lean and add Lake to PATH)"
+  exit 2
+fi
 cd "$FC"
 configure_library() {
   local source="$ROOT/$1" library=$2
