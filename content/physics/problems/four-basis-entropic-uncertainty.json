@@ -1,0 +1,20 @@
+{
+  "id": "four-basis-entropic-uncertainty",
+  "title": "Four-bit entropic uncertainty in the Brierley–Weigert–Bengtsson family",
+  "statement": "Let $x,r,s,t,u\\in\\mathbb R$ and $E_a=e^{ia}$. Let $I$ be the identity on $\\mathbb C^4$ and define\n$$\nF(x)=\\frac12\\begin{pmatrix}1&1&1&1\\\\1&1&-1&-1\\\\1&-1&iE_x&-iE_x\\\\1&-1&-iE_x&iE_x\\end{pmatrix},\n$$\n$$\nJ(r,s)=\\frac12\\begin{pmatrix}1&1&1&1\\\\E_r&-E_r&E_s&-E_s\\\\-1&-1&1&1\\\\E_r&-E_r&-E_s&E_s\\end{pmatrix},\n$$\n$$\nK(t,u)=\\frac12\\begin{pmatrix}1&1&1&1\\\\E_t&-E_t&E_u&-E_u\\\\E_t&-E_t&-E_u&E_u\\\\-1&-1&1&1\\end{pmatrix}.\n$$\nFor each matrix $B$ above, use its columns as the measurement basis. For a unit vector $\\psi\\in\\mathbb C^4$, let $p_k^B=|(B^\\dagger\\psi)_k|^2$ and $H_B(\\psi)=-\\sum_{k=0}^3p_k^B\\log_2 p_k^B$, with the zero-probability terms taken to be zero.\n\nDoes $H_I(\\psi)+H_{F(x)}(\\psi)+H_{J(r,s)}(\\psi)+H_{K(t,u)}(\\psi)\\ge 4$ hold for every such $\\psi$ and every choice of the five angles?",
+  "why_open": "Scacchetti (arXiv:2612.00039v1, Conjecture 4.3) states “$q_{IFJK}(\\theta)\\geq 4$ for every $\\theta$.” Here $q_{IFJK}$ is the minimum of the four-entropy sum over unit vectors. Proposition 4.2 proves a uniform lower bound of three bits and gives cases attaining four bits. Sections 6.2 and 6.3 report numerical searches that found no value below four. The conjecture concerns a uniform bound as the measurement bases vary away from mutual unbiasedness.",
+  "references": [
+    "https://arxiv.org/html/2612.00039v1#S4.Thmtheorem3",
+    "https://arxiv.org/html/2612.00039v1#S2.SS1"
+  ],
+  "fields": [
+    "Quantum Information"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and Mathlib with $\\mathrm{Fin}\\,4$-indexed complex matrices, squared norms for Born probabilities, and real logarithms divided by $\\log 2$. Check a proof of the bound for all five real angles and all normalized states, or a proof of a strict violation for a specified choice of angles and state.",
+  "proposer": "rpinho",
+  "authors": [
+    "Stefano Scacchetti"
+  ],
+  "year": 2026
+}
