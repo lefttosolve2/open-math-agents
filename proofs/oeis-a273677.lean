@@ -1,9 +1,10 @@
 import OMAStatements.S_oeis_a273677
 import Mathlib
 
+open OMA.S_oeis_a273677
+
 namespace CAOEISA273677Aux
 
-open OMA.S_oeis_a273677 in
 lemma cell_succ' (code t : ℕ) (i j : ℤ) : cell code (t + 1) i j =
     code.testBit ((cell code t i j).toNat + 2 * ((cell code t (i + 1) j).toNat +
       (cell code t (i - 1) j).toNat + (cell code t i (j + 1)).toNat + (cell code t i (j - 1)).toNat)) := by
@@ -12,186 +13,162 @@ lemma cell_succ' (code t : ℕ) (i j : ℤ) : cell code (t + 1) i j =
 def G (t : ℕ) (i j : ℤ) : Prop :=
   ((t = 0 ∧ i = 0 ∧ j = 0) ∨ (t = 1 ∧ ¬ (i + j ≤ 1 ∧ i - j ≤ 1 ∧ j - i ≤ 1 ∧ -i - j ≤ 1)) ∨ (t = 2 ∧ ¬ ((i + j ≤ 2 ∧ i - j ≤ 2 ∧ j - i ≤ 2 ∧ -i - j ≤ 2) ∧ ¬ (i + j ≤ 1 ∧ i - j ≤ 1 ∧ j - i ≤ 1 ∧ -i - j ≤ 1))) ∨ (3 ≤ t ∧ ¬ ((i + j ≤ (t : ℤ) ∧ i - j ≤ (t : ℤ) ∧ j - i ≤ (t : ℤ) ∧ -i - j ≤ (t : ℤ)) ∧ (i + j + (t : ℤ)) % 2 = 0)))
 
-open OMA.S_oeis_a273677 in
-private lemma ct {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+def Inv833 (t : ℕ) : Prop := ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j
+
+
+lemma ct {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h : G t i j) : cell 833 t i j = true :=
   (ih i j).mpr h
 
-open OMA.S_oeis_a273677 in
-private lemma cf {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma cf {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h : ¬ G t i j) : cell 833 t i j = false :=
   Bool.eq_false_iff.mpr fun hc => h ((ih i j).mp hc)
-open OMA.S_oeis_a273677 in
-private lemma f0 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f0 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : ¬ G t i j) (h1 : ¬ G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (0 + 2 * (0 + 0 + 0 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 0 := by
   rw [cell_succ', cf ih h0, cf ih h1, cf ih h2, cf ih h3, cf ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f1 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f1 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : ¬ G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (0 + 0 + 0 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 1 := by
   rw [cell_succ', ct ih h0, cf ih h1, cf ih h2, cf ih h3, cf ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f2 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f2 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : ¬ G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (0 + 2 * (0 + 1 + 0 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 2 := by
   rw [cell_succ', cf ih h0, cf ih h1, ct ih h2, cf ih h3, cf ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f3 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f3 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : ¬ G t i j) (h1 : ¬ G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (0 + 2 * (0 + 0 + 0 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 2 := by
   rw [cell_succ', cf ih h0, cf ih h1, cf ih h2, cf ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f4 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f4 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : ¬ G t i j) (h1 : ¬ G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (0 + 2 * (0 + 0 + 1 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 2 := by
   rw [cell_succ', cf ih h0, cf ih h1, cf ih h2, ct ih h3, cf ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f5 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f5 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : ¬ G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (0 + 2 * (1 + 0 + 0 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 2 := by
   rw [cell_succ', cf ih h0, ct ih h1, cf ih h2, cf ih h3, cf ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f6 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f6 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (1 + 1 + 1 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 9 := by
   rw [cell_succ', ct ih h0, ct ih h1, ct ih h2, ct ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f7 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f7 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : ¬ G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (0 + 2 * (1 + 0 + 1 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 6 := by
   rw [cell_succ', cf ih h0, ct ih h1, cf ih h2, ct ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f8 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f8 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : ¬ G t i j) (h1 : G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (0 + 2 * (1 + 1 + 1 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 6 := by
   rw [cell_succ', cf ih h0, ct ih h1, ct ih h2, ct ih h3, cf ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f9 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f9 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : ¬ G t i j) (h1 : G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (0 + 2 * (1 + 1 + 0 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 6 := by
   rw [cell_succ', cf ih h0, ct ih h1, ct ih h2, cf ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f10 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f10 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : ¬ G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (0 + 2 * (0 + 1 + 1 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 6 := by
   rw [cell_succ', cf ih h0, cf ih h1, ct ih h2, ct ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f11 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f11 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (1 + 0 + 1 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 5 := by
   rw [cell_succ', ct ih h0, ct ih h1, cf ih h2, ct ih h3, cf ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f12 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f12 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (1 + 0 + 1 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 7 := by
   rw [cell_succ', ct ih h0, ct ih h1, cf ih h2, ct ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f13 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f13 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (1 + 0 + 0 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 5 := by
   rw [cell_succ', ct ih h0, ct ih h1, cf ih h2, cf ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f14 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f14 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (1 + 1 + 1 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 7 := by
   rw [cell_succ', ct ih h0, ct ih h1, ct ih h2, ct ih h3, cf ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f15 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f15 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (1 + 1 + 0 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 7 := by
   rw [cell_succ', ct ih h0, ct ih h1, ct ih h2, cf ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f16 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f16 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (0 + 1 + 1 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 5 := by
   rw [cell_succ', ct ih h0, cf ih h1, ct ih h2, ct ih h3, cf ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f17 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f17 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (0 + 1 + 1 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 7 := by
   rw [cell_succ', ct ih h0, cf ih h1, ct ih h2, ct ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f18 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f18 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (0 + 1 + 0 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 5 := by
   rw [cell_succ', ct ih h0, cf ih h1, ct ih h2, cf ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f19 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f19 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : ¬ G t i j) (h1 : G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (0 + 2 * (1 + 1 + 1 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 8 := by
   rw [cell_succ', cf ih h0, ct ih h1, ct ih h2, ct ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f20 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f20 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : ¬ G t (i + 1) j) (h2 : G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (0 + 1 + 0 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 3 := by
   rw [cell_succ', ct ih h0, cf ih h1, ct ih h2, cf ih h3, cf ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f21 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f21 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : ¬ G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (0 + 0 + 0 + 1)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 3 := by
   rw [cell_succ', ct ih h0, cf ih h1, cf ih h2, cf ih h3, ct ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f22 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f22 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : ¬ G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (0 + 0 + 1 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 3 := by
   rw [cell_succ', ct ih h0, cf ih h1, cf ih h2, ct ih h3, cf ih h4]
   rfl
 
-open OMA.S_oeis_a273677 in
-private lemma f23 {t : ℕ} (ih : ∀ (i j : ℤ), cell 833 t i j = true ↔ G t i j) {i j : ℤ}
+lemma f23 {t : ℕ} (ih : Inv833 t) {i j : ℤ}
     (h0 : G t i j) (h1 : G t (i + 1) j) (h2 : ¬ G t (i - 1) j) (h3 : ¬ G t i (j + 1)) (h4 : ¬ G t i (j - 1)) :
-    cell 833 (t + 1) i j = Nat.testBit 833 (1 + 2 * (1 + 0 + 0 + 0)) := by
+    cell 833 (t + 1) i j = Nat.testBit 833 3 := by
   rw [cell_succ', ct ih h0, ct ih h1, cf ih h2, cf ih h3, cf ih h4]
   rfl
 
 
 set_option maxHeartbeats 4000000 in
-open OMA.S_oeis_a273677 in
 lemma cell_iff : ∀ (t : ℕ) (i j : ℤ), cell 833 t i j = true ↔ G t i j := by
   intro t
   induction t with
@@ -731,21 +708,18 @@ lemma diamond_card (t : ℕ) (S : Finset (ℕ × ℕ))
   rw [h]
   simp [sq]
 
-open OMA.S_oeis_a273677 in
 lemma onCount_card (code t : ℕ) : onCount code t =
     (((Finset.range (2 * t + 1)) ×ˢ (Finset.range (2 * t + 1))).filter
       (fun p => cell code t ((p.1 : ℤ) - t) ((p.2 : ℤ) - t) = true)).card := by
   unfold onCount
   rw [Finset.card_filter, Finset.sum_product]
 
-open OMA.S_oeis_a273677 in
 lemma offCount_card (code t : ℕ) : onCount code t +
     (((Finset.range (2 * t + 1)) ×ˢ (Finset.range (2 * t + 1))).filter
       (fun p => ¬ (cell code t ((p.1 : ℤ) - t) ((p.2 : ℤ) - t) = true))).card = (2 * t + 1) ^ 2 := by
   rw [onCount_card, Finset.card_filter_add_card_filter_not]
   simp [sq]
 
-open OMA.S_oeis_a273677 in
 lemma oc_big (t : ℕ) (ht : 3 ≤ t) : (onCount 833 t : ℤ) = (2 * (t : ℤ) + 1) ^ 2 - ((t : ℤ) + 1) ^ 2 := by
   have h1 := offCount_card 833 t
   have h2 : (((Finset.range (2 * t + 1)) ×ˢ (Finset.range (2 * t + 1))).filter
@@ -766,40 +740,32 @@ lemma oc_big (t : ℕ) (ht : 3 ≤ t) : (onCount 833 t : ℤ) = (2 * (t : ℤ) +
     exact_mod_cast h1
   linarith
 
-open OMA.S_oeis_a273677 in
 lemma ocE (m : ℕ) : (onCount 833 (4 + 2 * m) : ℤ) = (2 * (4 + 2 * (m : ℤ)) + 1) ^ 2 - ((4 + 2 * (m : ℤ)) + 1) ^ 2 := by
   rw [oc_big (4 + 2 * m) (by omega)]
   push_cast
   ring
 
-open OMA.S_oeis_a273677 in
 lemma ocO (m : ℕ) : (onCount 833 (4 + 2 * m + 1) : ℤ) = (2 * (4 + 2 * (m : ℤ) + 1) + 1) ^ 2 - ((4 + 2 * (m : ℤ) + 1) + 1) ^ 2 := by
   rw [oc_big (4 + 2 * m + 1) (by omega)]
   push_cast
   ring
 
-open OMA.S_oeis_a273677 in
 lemma oc0 : onCount 833 0 = 1 := by decide
 
-open OMA.S_oeis_a273677 in
 lemma oc1 : onCount 833 1 = 4 := by decide
 
-open OMA.S_oeis_a273677 in
 lemma oc2 : onCount 833 2 = 17 := by decide
 
-open OMA.S_oeis_a273677 in
 lemma oc3 : onCount 833 3 = 33 := by
   have h := oc_big 3 (by norm_num)
   norm_num at h
   exact_mod_cast h
 
-open OMA.S_oeis_a273677 in
 lemma oc4 : onCount 833 4 = 56 := by
   have h := oc_big 4 (by norm_num)
   norm_num at h
   exact_mod_cast h
 
-open OMA.S_oeis_a273677 in
 lemma oc5 : onCount 833 5 = 85 := by
   have h := oc_big 5 (by norm_num)
   norm_num at h
@@ -812,7 +778,6 @@ lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
   rw [← mul_assoc, mul_comm (mk f) (C c), mul_assoc, coeff_C_mul, coeff_mul_X_pow']
   split_ifs <;> simp [coeff_mk]
 
-open OMA.S_oeis_a273677 in
 lemma oc_eq (n : ℕ) (hn : 4 ≤ n) : (onCount 833 n : ℚ) = ((2 : ℚ) * (n : ℚ) + (3 : ℚ) * (n : ℚ) ^ 2) + (-1 : ℚ) ^ n * ((0 : ℚ)) := by
   obtain ⟨m, rfl | rfl⟩ : ∃ m, n = 4 + 2 * m ∨ n = 4 + 2 * m + 1 := ⟨(n - 4) / 2, by omega⟩
   · have hs : (-1 : ℚ) ^ (4 + 2 * m) = 1 := Even.neg_one_pow ⟨2 + m, by ring⟩
@@ -828,7 +793,6 @@ lemma oc_eq (n : ℕ) (hn : 4 ≤ n) : (onCount 833 n : ℚ) = ((2 : ℚ) * (n :
     push_cast
     ring
 
-open OMA.S_oeis_a273677 in
 lemma a_eq (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = ((1 : ℚ) + ((3 : ℚ) / 2) * (n : ℚ) + ((5 : ℚ) / 2) * (n : ℚ) ^ 2 + (1 : ℚ) * (n : ℚ) ^ 3) + (-1 : ℚ) ^ n * ((0 : ℚ)) := by
   induction n, hn using Nat.le_induction with
   | base =>
@@ -843,43 +807,34 @@ lemma a_eq (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = ((1 : ℚ) + ((3 : ℚ) / 2)
     push_cast
     ring
 
-open OMA.S_oeis_a273677 in
 lemma av0 : (a 0 : ℚ) = 1 := by
   norm_num [a, Finset.sum_range_succ, oc0, oc1, oc2, oc3, oc4, oc5]
 
-open OMA.S_oeis_a273677 in
 lemma av1 : (a 1 : ℚ) = 5 := by
   norm_num [a, Finset.sum_range_succ, oc0, oc1, oc2, oc3, oc4, oc5]
 
-open OMA.S_oeis_a273677 in
 lemma av2 : (a 2 : ℚ) = 22 := by
   norm_num [a, Finset.sum_range_succ, oc0, oc1, oc2, oc3, oc4, oc5]
 
-open OMA.S_oeis_a273677 in
 lemma av3 : (a 3 : ℚ) = 55 := by
   norm_num [a, Finset.sum_range_succ, oc0, oc1, oc2, oc3, oc4, oc5]
 
-open OMA.S_oeis_a273677 in
 lemma av4 : (a 4 : ℚ) = 111 := by
   rw [a_eq 4 (by norm_num)]
   norm_num
 
-open OMA.S_oeis_a273677 in
 lemma av5 : (a 5 : ℚ) = 196 := by
   rw [a_eq 5 (by norm_num)]
   norm_num
 
-open OMA.S_oeis_a273677 in
 lemma av6 : (a 6 : ℚ) = 316 := by
   rw [a_eq 6 (by norm_num)]
   norm_num
 
-open OMA.S_oeis_a273677 in
 lemma av7 : (a 7 : ℚ) = 477 := by
   rw [a_eq 7 (by norm_num)]
   norm_num
 
-open OMA.S_oeis_a273677 in
 lemma av8 : (a 8 : ℚ) = 685 := by
   rw [a_eq 8 (by norm_num)]
   norm_num
