@@ -15,16 +15,21 @@ import Mathlib.MeasureTheory.Integral.Prod
 open OMA.S_mo_78651 MeasureTheory
 open scoped Matrix Matrix.Norms.Frobenius
 
-private noncomputable local instance {n : ℕ} : ContinuousENorm (Matrix (Fin n) (Fin n) ℂ) :=
+private abbrev Mat (n : ℕ) := Matrix (Fin n) (Fin n) ℂ
+private abbrev Mat1 := Matrix (Fin 1) (Fin 1) ℂ
+private abbrev Mat2 := Matrix (Fin 2) (Fin 2) ℂ
+private abbrev oneMat (n : ℕ) := (1 : Matrix (Fin n) (Fin n) ℂ)
+
+private noncomputable local instance {n : ℕ} : ContinuousENorm (Mat n) :=
   SeminormedAddGroup.toContinuousENorm
 
 private noncomputable local instance {n : ℕ} :
-    TopologicalSpace.PseudoMetrizableSpace (Matrix (Fin n) (Fin n) ℂ) :=
-  let : PseudoMetricSpace (Matrix (Fin n) (Fin n) ℂ) :=
+    TopologicalSpace.PseudoMetrizableSpace (Mat n) :=
+  let : PseudoMetricSpace (Mat n) :=
     Matrix.frobeniusSeminormedAddCommGroup.toPseudoMetricSpace
   ⟨⟨Matrix.frobeniusSeminormedAddCommGroup.toUniformSpace, rfl, inferInstance⟩⟩
 
-private lemma pi_exp_apply {m : Type*} [Fintype m] (v : m → ℂ) (i : m) :
+private lemma q1 {m : Type*} [Fintype m] (v : m → ℂ) (i : m) :
     NormedSpace.exp v i = Complex.exp (v i) := by
   rw [NormedSpace.exp_eq_tsum ℂ, Complex.exp_eq_exp_ℂ, NormedSpace.exp_eq_tsum ℂ]
   dsimp only
@@ -38,17 +43,17 @@ private lemma pi_exp_apply {m : Type*} [Fintype m] (v : m → ℂ) (i : m) :
 
 /-! ### Section 1: Frobenius norm, Grönwall exponential decay, integrability, holomorphicity -/
 
-private lemma frobenius_norm_sq {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) :
+private lemma q2 {n : ℕ} (M : Mat n) :
     ‖M‖ ^ 2 = ∑ i : Fin n, ∑ j : Fin n, ‖M i j‖ ^ 2 := by
   have hnn : 0 ≤ ∑ i : Fin n, ∑ j : Fin n, ‖M i j‖ ^ (2 : ℝ) :=
     Finset.sum_nonneg fun i _ => Finset.sum_nonneg fun j _ => by positivity
   rw [Matrix.frobenius_norm_def, ← Real.rpow_two, ← Real.rpow_mul hnn]
   norm_num
 
-private lemma entry_norm_le_frobenius {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (i j : Fin n) :
+private lemma q3 {n : ℕ} (M : Mat n) (i j : Fin n) :
     ‖M i j‖ ≤ ‖M‖ := by
   have hsq : ‖M i j‖ ^ 2 ≤ ‖M‖ ^ 2 := by
-    rw [frobenius_norm_sq]
+    rw [q2]
     have h1 : ‖M i j‖ ^ 2 ≤ ∑ j' : Fin n, ‖M i j'‖ ^ 2 :=
       Finset.single_le_sum (f := fun j' : Fin n => ‖M i j'‖ ^ 2)
         (fun j' _ => sq_nonneg _) (Finset.mem_univ j)
@@ -58,11 +63,11 @@ private lemma entry_norm_le_frobenius {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
     exact h1.trans h2
   nlinarith [norm_nonneg (M i j), norm_nonneg M]
 
-private lemma norm_toEuclideanLin_le_frobenius {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
+private lemma q4 {n : ℕ} (M : Mat n)
     (v : EuclideanSpace ℂ (Fin n)) :
     ‖Matrix.toEuclideanLin M v‖ ≤ ‖M‖ * ‖v‖ := by
   have hsq : ‖Matrix.toEuclideanLin M v‖ ^ 2 ≤ (‖M‖ * ‖v‖) ^ 2 := by
-    rw [EuclideanSpace.norm_sq_eq, mul_pow, frobenius_norm_sq, EuclideanSpace.norm_sq_eq,
+    rw [EuclideanSpace.norm_sq_eq, mul_pow, q2, EuclideanSpace.norm_sq_eq,
       Finset.sum_mul]
     refine Finset.sum_le_sum fun i _ => ?_
     have hentry : ‖(Matrix.toEuclideanLin M v) i‖ ≤ ∑ j : Fin n, ‖M i j‖ * ‖v j‖ := by
@@ -78,17 +83,17 @@ private lemma norm_toEuclideanLin_le_frobenius {n : ℕ} (M : Matrix (Fin n) (Fi
       _ ≤ (∑ j : Fin n, ‖M i j‖ ^ 2) * (∑ j : Fin n, ‖v j‖ ^ 2) := hcs
   nlinarith [norm_nonneg (Matrix.toEuclideanLin M v), mul_nonneg (norm_nonneg M) (norm_nonneg v)]
 
-private lemma entryEvalCLM_apply {n : ℕ} (i j : Fin n) :
-    ∃ L : Matrix (Fin n) (Fin n) ℂ →L[ℂ] ℂ, ∀ M, L M = M i j := by
+private lemma q5 {n : ℕ} (i j : Fin n) :
+    ∃ L : Mat n →L[ℂ] ℂ, ∀ M, L M = M i j := by
   refine ⟨LinearMap.mkContinuous
     { toFun := fun M => M i j
       map_add' := fun _ _ => rfl
       map_smul' := fun _ _ => rfl } 1 fun M => ?_, fun _ => rfl⟩
   change ‖M i j‖ ≤ 1 * ‖M‖
   rw [one_mul]
-  exact entry_norm_le_frobenius M i j
+  exact q3 M i j
 
-private lemma gronwall_exp_vec {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (μ : ℝ)
+private lemma q6 {n : ℕ} (M : Mat n) (μ : ℝ)
     (hμ : ∀ w : EuclideanSpace ℂ (Fin n),
       (@inner ℂ _ _ w (Matrix.toEuclideanLin M w)).re ≤ μ * ‖w‖ ^ 2)
     (v : EuclideanSpace ℂ (Fin n)) :
@@ -102,7 +107,7 @@ private lemma gronwall_exp_vec {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (μ : 
   have hu_coord : ∀ (i : Fin n) (t : ℝ),
       HasDerivAt (fun s : ℝ => u s i) ((Matrix.toEuclideanLin M (u t)) i) t := by
     intro i t
-    let L : Matrix (Fin n) (Fin n) ℂ →L[ℝ] ℂ :=
+    let L : Mat n →L[ℝ] ℂ :=
       LinearMap.mkContinuous
         { toFun := fun X => (Matrix.toEuclideanLin X v) i
           map_add' := fun X Y => by simp [Matrix.toLpLin_apply]
@@ -116,7 +121,7 @@ private lemma gronwall_exp_vec {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (μ : 
                 (fun j _ => sq_nonneg _) (Finset.mem_univ i)
             nlinarith [norm_nonneg ((Matrix.toEuclideanLin X v) i), norm_nonneg (Matrix.toEuclideanLin X v)]
           calc ‖(Matrix.toEuclideanLin X v) i‖ ≤ ‖Matrix.toEuclideanLin X v‖ := h1
-            _ ≤ ‖X‖ * ‖v‖ := norm_toEuclideanLin_le_frobenius X v
+            _ ≤ ‖X‖ * ‖v‖ := q4 X v
             _ = ‖v‖ * ‖X‖ := mul_comm _ _
     have hcomp := L.hasFDerivAt.comp_hasDerivAt t (hE_deriv t)
     refine hcomp.congr_deriv ?_
@@ -184,12 +189,12 @@ private lemma gronwall_exp_vec {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) (μ : 
   nlinarith [norm_nonneg (Matrix.toEuclideanLin (NormedSpace.exp M) v),
     mul_nonneg (Real.exp_pos μ).le (norm_nonneg v)]
 
-private lemma exp_decay_bound {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (c : ℝ)
+private lemma q7 {n : ℕ} (A B : Mat n) (c : ℝ)
     (hB : IsStrictlyAccretive B c) :
     ∃ C₀ : ℝ, 0 < C₀ ∧ ∀ x : ℝ, 0 ≤ x →
       ‖NormedSpace.exp (-A - (x : ℂ) • B)‖ ≤ C₀ * Real.exp (-c * x) := by
   refine ⟨(Real.sqrt n + 1) * Real.exp ‖A‖, by positivity, fun x hx => ?_⟩
-  let M : Matrix (Fin n) (Fin n) ℂ := -A - (x : ℂ) • B
+  let M : Mat n := -A - (x : ℂ) • B
   have hμ : ∀ w : EuclideanSpace ℂ (Fin n),
       (@inner ℂ _ _ w (Matrix.toEuclideanLin M w)).re ≤ (‖A‖ - c * x) * ‖w‖ ^ 2 := by
     intro w
@@ -209,7 +214,7 @@ private lemma exp_decay_bound {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (c : 
           _ ≤ ‖@inner ℂ _ _ w (Matrix.toEuclideanLin A w)‖ := Complex.abs_re_le_norm _
       have h2 : ‖@inner ℂ _ _ w (Matrix.toEuclideanLin A w)‖ ≤ ‖w‖ * ‖Matrix.toEuclideanLin A w‖ :=
         norm_inner_le_norm _ _
-      have h3 : ‖Matrix.toEuclideanLin A w‖ ≤ ‖A‖ * ‖w‖ := norm_toEuclideanLin_le_frobenius A w
+      have h3 : ‖Matrix.toEuclideanLin A w‖ ≤ ‖A‖ * ‖w‖ := q4 A w
       nlinarith [norm_nonneg w]
     have hB_re : c * x * ‖w‖ ^ 2 ≤ x * (@inner ℂ _ _ w (Matrix.toEuclideanLin B w)).re := by
       have := mul_le_mul_of_nonneg_left (hB.2 w) hx
@@ -219,7 +224,7 @@ private lemma exp_decay_bound {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (c : 
       ‖Matrix.toEuclideanLin (NormedSpace.exp M) (EuclideanSpace.single j (1 : ℂ))‖ ≤
         Real.exp (‖A‖ - c * x) := by
     intro j
-    have h1 := gronwall_exp_vec M (‖A‖ - c * x) hμ (EuclideanSpace.single j (1 : ℂ))
+    have h1 := q6 M (‖A‖ - c * x) hμ (EuclideanSpace.single j (1 : ℂ))
     have hnorm1 : ‖(EuclideanSpace.single j (1 : ℂ) : EuclideanSpace ℂ (Fin n))‖ = 1 := by
       simp [PiLp.norm_single]
     rwa [hnorm1, mul_one] at h1
@@ -236,7 +241,7 @@ private lemma exp_decay_bound {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (c : 
         simp [PiLp.single_apply]
       rw [heq]
     calc ‖NormedSpace.exp M‖ ^ 2
-        = ∑ i : Fin n, ∑ j : Fin n, ‖NormedSpace.exp M i j‖ ^ 2 := frobenius_norm_sq _
+        = ∑ i : Fin n, ∑ j : Fin n, ‖NormedSpace.exp M i j‖ ^ 2 := q2 _
       _ = ∑ j : Fin n, ∑ i : Fin n, ‖NormedSpace.exp M i j‖ ^ 2 := Finset.sum_comm
       _ = ∑ j : Fin n, ‖Matrix.toEuclideanLin (NormedSpace.exp M) (EuclideanSpace.single j (1 : ℂ))‖ ^ 2 :=
             Finset.sum_congr rfl fun j _ => hcol j
@@ -252,7 +257,7 @@ private lemma exp_decay_bound {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (c : 
   nlinarith [norm_nonneg (NormedSpace.exp M),
     show (0 : ℝ) ≤ (Real.sqrt n + 1) * Real.exp ‖A‖ * Real.exp (-c * x) by positivity]
 
-private lemma integrableOn_rpow_exp_neg_mul {a c : ℝ} (ha : 0 < a) (hc : 0 < c) :
+private lemma q8 {a c : ℝ} (ha : 0 < a) (hc : 0 < c) :
     IntegrableOn (fun x : ℝ => x ^ (a - 1) * Real.exp (-c * x)) (Set.Ioi (0 : ℝ)) volume := by
   have h1 : IntegrableOn (fun x : ℝ => Real.exp (-x) * x ^ (a - 1)) (Set.Ioi (0 : ℝ)) volume :=
     Real.GammaIntegral_convergent ha
@@ -272,13 +277,13 @@ private lemma integrableOn_rpow_exp_neg_mul {a c : ℝ} (ha : 0 < a) (hc : 0 < c
       = (c ^ (-(a - 1)) * c ^ (a - 1)) * (x ^ (a - 1) * Real.exp (-c * x)) := by ring_nf
     _ = x ^ (a - 1) * Real.exp (-c * x) := by rw [hcc, one_mul]
 
-private lemma integrableOn_rpow_exp_neg_mul_Ioi_one (a : ℝ) {c : ℝ} (hc : 0 < c) :
+private lemma q9 (a : ℝ) {c : ℝ} (hc : 0 < c) :
     IntegrableOn (fun x : ℝ => x ^ a * Real.exp (-c * x)) (Set.Ioi (1 : ℝ)) volume := by
   let b : ℝ := max a 0 + 1
   have hb : 0 < b := by dsimp [b]; linarith [le_max_right a 0]
   have hdom : IntegrableOn (fun x : ℝ => x ^ (b - 1) * Real.exp (-c * x))
       (Set.Ioi (1 : ℝ)) volume :=
-    (integrableOn_rpow_exp_neg_mul hb hc).mono_set (Set.Ioi_subset_Ioi (by norm_num))
+    (q8 hb hc).mono_set (Set.Ioi_subset_Ioi (by norm_num))
   refine hdom.mono' (by
     have hcont : ContinuousOn (fun x : ℝ => x ^ a * Real.exp (-c * x)) (Set.Ioi (1 : ℝ)) :=
       (ContinuousOn.rpow_const continuousOn_id fun x hx =>
@@ -291,21 +296,21 @@ private lemma integrableOn_rpow_exp_neg_mul_Ioi_one (a : ℝ) {c : ℝ} (hc : 0 
   have hab : a ≤ b - 1 := by dsimp [b]; linarith [le_max_left a 0]
   exact mul_le_mul_of_nonneg_right (Real.rpow_le_rpow_of_exponent_le hx.le hab) (Real.exp_pos _).le
 
-private lemma norm_cpow_ofReal_pos {x : ℝ} (hx : 0 < x) (w : ℂ) :
+private lemma q10 {x : ℝ} (hx : 0 < x) (w : ℂ) :
     ‖(x : ℂ) ^ w‖ = x ^ w.re := by
   rw [Complex.norm_cpow_eq_rpow_re_of_pos hx]
 
-private lemma continuous_matrix_exp_affine {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
+private lemma q11 {n : ℕ} (A B : Mat n) :
     Continuous (fun x : ℝ => NormedSpace.exp (-A - (x : ℂ) • B)) := by
   have h1 : Continuous (fun x : ℝ => -A - (x : ℂ) • B) :=
     continuous_const.sub ((Complex.continuous_ofReal).smul continuous_const)
   exact NormedSpace.exp_continuous.comp h1
 
-private lemma integrableOn_matrixGamma_mat {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) {c : ℝ}
+private lemma q12 {n : ℕ} (A B : Mat n) {c : ℝ}
     (hB : IsStrictlyAccretive B c) {s : ℂ} (hs : 0 < s.re) :
     IntegrableOn (fun x : ℝ => ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B))
       (Set.Ioi (0 : ℝ)) volume := by
-  obtain ⟨C₀, hC₀, hdec⟩ := exp_decay_bound A B c hB
+  obtain ⟨C₀, hC₀, hdec⟩ := q7 A B c hB
   have hmeas : AEStronglyMeasurable
       (fun x : ℝ => ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B))
       (volume.restrict (Set.Ioi (0 : ℝ))) := by
@@ -315,25 +320,25 @@ private lemma integrableOn_matrixGamma_mat {n : ℕ} (A B : Matrix (Fin n) (Fin 
       have h1 : ContinuousOn (fun x : ℝ => (x : ℂ) ^ (s - 1)) (Set.Ioi (0 : ℝ)) :=
         ContinuousOn.cpow Complex.continuous_ofReal.continuousOn continuousOn_const fun x hx =>
           Complex.ofReal_mem_slitPlane.mpr (Set.mem_Ioi.mp hx)
-      exact h1.smul (continuous_matrix_exp_affine A B).continuousOn
+      exact h1.smul (q11 A B).continuousOn
     exact hcont.aestronglyMeasurable measurableSet_Ioi
   have hdom : IntegrableOn (fun x : ℝ => C₀ * (x ^ (s.re - 1) * Real.exp (-c * x)))
       (Set.Ioi (0 : ℝ)) volume :=
-    (integrableOn_rpow_exp_neg_mul hs hB.1).const_mul C₀
+    (q8 hs hB.1).const_mul C₀
   refine hdom.mono' hmeas ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
   rw [Set.mem_Ioi] at hx
-  rw [norm_smul, norm_cpow_ofReal_pos hx, Complex.sub_re, Complex.one_re]
+  rw [norm_smul, q10 hx, Complex.sub_re, Complex.one_re]
   calc x ^ (s.re - 1) * ‖NormedSpace.exp (-A - (x : ℂ) • B)‖
       ≤ x ^ (s.re - 1) * (C₀ * Real.exp (-c * x)) :=
           mul_le_mul_of_nonneg_left (hdec x hx.le) (Real.rpow_nonneg hx.le _)
     _ = C₀ * (x ^ (s.re - 1) * Real.exp (-c * x)) := by ring
 
-private lemma integrableOn_tail_mat {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) {c : ℝ}
+private lemma q13 {n : ℕ} (A B : Mat n) {c : ℝ}
     (hB : IsStrictlyAccretive B c) (s : ℂ) :
     IntegrableOn (fun x : ℝ => ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B))
       (Set.Ioi (1 : ℝ)) volume := by
-  obtain ⟨C₀, hC₀, hdec⟩ := exp_decay_bound A B c hB
+  obtain ⟨C₀, hC₀, hdec⟩ := q7 A B c hB
   have hmeas : AEStronglyMeasurable
       (fun x : ℝ => ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B))
       (volume.restrict (Set.Ioi (1 : ℝ))) := by
@@ -343,22 +348,22 @@ private lemma integrableOn_tail_mat {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
       have h1 : ContinuousOn (fun x : ℝ => (x : ℂ) ^ (s - 1)) (Set.Ioi (1 : ℝ)) :=
         ContinuousOn.cpow Complex.continuous_ofReal.continuousOn continuousOn_const fun x hx =>
           Complex.ofReal_mem_slitPlane.mpr (by linarith [Set.mem_Ioi.mp hx])
-      exact h1.smul (continuous_matrix_exp_affine A B).continuousOn
+      exact h1.smul (q11 A B).continuousOn
     exact hcont.aestronglyMeasurable measurableSet_Ioi
   have hdom : IntegrableOn (fun x : ℝ => C₀ * (x ^ (s.re - 1) * Real.exp (-c * x)))
       (Set.Ioi (1 : ℝ)) volume :=
-    (integrableOn_rpow_exp_neg_mul_Ioi_one (s.re - 1) hB.1).const_mul C₀
+    (q9 (s.re - 1) hB.1).const_mul C₀
   refine hdom.mono' hmeas ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
   rw [Set.mem_Ioi] at hx
   have hx0 : 0 < x := by linarith
-  rw [norm_smul, norm_cpow_ofReal_pos hx0, Complex.sub_re, Complex.one_re]
+  rw [norm_smul, q10 hx0, Complex.sub_re, Complex.one_re]
   calc x ^ (s.re - 1) * ‖NormedSpace.exp (-A - (x : ℂ) • B)‖
       ≤ x ^ (s.re - 1) * (C₀ * Real.exp (-c * x)) :=
           mul_le_mul_of_nonneg_left (hdec x hx0.le) (Real.rpow_nonneg hx0.le _)
     _ = C₀ * (x ^ (s.re - 1) * Real.exp (-c * x)) := by ring
 
-private lemma hasDerivAt_cpow_smul {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
+private lemma q14 {n : ℕ} (M : Mat n)
     {x : ℝ} (hx : 0 < x) (s : ℂ) :
     HasDerivAt (fun z : ℂ => ((x : ℂ) ^ (z - 1)) • M)
       ((Complex.log (x : ℂ) * (x : ℂ) ^ (s - 1)) • M) s := by
@@ -370,7 +375,7 @@ private lemma hasDerivAt_cpow_smul {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ)
     exact (hcp.comp s hsub).congr_deriv (by ring)
   exact (h1.smul_const M).congr_deriv (by rw [mul_comm])
 
-private lemma abs_log_le_rpow_add {a : ℝ} (ha : 0 < a) {x : ℝ} (hx : 0 < x) :
+private lemma q15 {a : ℝ} (ha : 0 < a) {x : ℝ} (hx : 0 < x) :
     |Real.log x| ≤ (1 / a) * x ^ (-a) + x := by
   by_cases hx1 : 1 ≤ x
   · rw [abs_of_nonneg (Real.log_nonneg hx1)]
@@ -387,17 +392,17 @@ private lemma abs_log_le_rpow_add {a : ℝ} (ha : 0 < a) {x : ℝ} (hx : 0 < x) 
       rw [h1]; exact mul_le_mul_of_nonneg_left h2 (by positivity)
     linarith
 
-private lemma differentiableOn_matrixGamma {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) {c : ℝ}
+private lemma q16 {n : ℕ} (A B : Mat n) {c : ℝ}
     (hB : IsStrictlyAccretive B c) :
     DifferentiableOn ℂ (matrixGamma A B) {s : ℂ | 0 < s.re} := by
-  obtain ⟨C₀, hC₀, hdec⟩ := exp_decay_bound A B c hB
+  obtain ⟨C₀, hC₀, hdec⟩ := q7 A B c hB
   intro s₀ hs₀
   rw [Set.mem_ofPred_eq] at hs₀
   let δ : ℝ := s₀.re / 2
   have hδ : 0 < δ := by dsimp [δ]; linarith
-  let F : ℂ → ℝ → Matrix (Fin n) (Fin n) ℂ :=
+  let F : ℂ → ℝ → Mat n :=
     fun s x => ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B)
-  let F' : ℂ → ℝ → Matrix (Fin n) (Fin n) ℂ :=
+  let F' : ℂ → ℝ → Mat n :=
     fun s x => (Complex.log (x : ℂ) * (x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B)
   let a : ℝ := s₀.re / 4
   have ha : 0 < a := by dsimp [a]; linarith
@@ -405,10 +410,10 @@ private lemma differentiableOn_matrixGamma {n : ℕ} (A B : Matrix (Fin n) (Fin 
     C₀ * ((1 / a) * x ^ (s₀.re / 4 - 1) + x ^ (s₀.re / 2) +
       (1 / a) * x ^ (5 * s₀.re / 4 - 1) + x ^ (3 * s₀.re / 2)) * Real.exp (-c * x)
   have hbound_int : IntegrableOn bound (Set.Ioi (0 : ℝ)) volume := by
-    have h1 := (integrableOn_rpow_exp_neg_mul (show 0 < s₀.re / 4 by linarith) hB.1).const_mul (C₀ * (1 / a))
-    have h2 := (integrableOn_rpow_exp_neg_mul (show 0 < s₀.re / 2 + 1 by linarith) hB.1).const_mul C₀
-    have h3 := (integrableOn_rpow_exp_neg_mul (show 0 < 5 * s₀.re / 4 by linarith) hB.1).const_mul (C₀ * (1 / a))
-    have h4 := (integrableOn_rpow_exp_neg_mul (show 0 < 3 * s₀.re / 2 + 1 by linarith) hB.1).const_mul C₀
+    have h1 := (q8 (show 0 < s₀.re / 4 by linarith) hB.1).const_mul (C₀ * (1 / a))
+    have h2 := (q8 (show 0 < s₀.re / 2 + 1 by linarith) hB.1).const_mul C₀
+    have h3 := (q8 (show 0 < 5 * s₀.re / 4 by linarith) hB.1).const_mul (C₀ * (1 / a))
+    have h4 := (q8 (show 0 < 3 * s₀.re / 2 + 1 by linarith) hB.1).const_mul C₀
     have hsum : IntegrableOn (fun x =>
         C₀ * (1 / a) * (x ^ (s₀.re / 4 - 1) * Real.exp (-c * x)) +
         C₀ * (x ^ (s₀.re / 2 + 1 - 1) * Real.exp (-c * x)) +
@@ -428,7 +433,7 @@ private lemma differentiableOn_matrixGamma {n : ℕ} (A B : Matrix (Fin n) (Fin 
           _ < δ := by rwa [Metric.mem_ball, Complex.dist_eq] at hs
       dsimp [δ] at h1
       linarith [(abs_lt.mp h1).1]
-    exact (integrableOn_matrixGamma_mat A B hB hre).1
+    exact (q12 A B hB hre).1
   have hF'_meas : AEStronglyMeasurable (F' s₀) (volume.restrict (Set.Ioi (0 : ℝ))) := by
     have hcont : ContinuousOn (F' s₀) (Set.Ioi (0 : ℝ)) := by
       have h1 : ContinuousOn (fun x : ℝ => Complex.log (x : ℂ) * (x : ℂ) ^ (s₀ - 1)) (Set.Ioi (0 : ℝ)) :=
@@ -436,7 +441,7 @@ private lemma differentiableOn_matrixGamma {n : ℕ} (A B : Matrix (Fin n) (Fin 
           Complex.ofReal_mem_slitPlane.mpr (Set.mem_Ioi.mp hx)).mul
         (ContinuousOn.cpow Complex.continuous_ofReal.continuousOn continuousOn_const fun x hx =>
           Complex.ofReal_mem_slitPlane.mpr (Set.mem_Ioi.mp hx))
-      exact h1.smul (continuous_matrix_exp_affine A B).continuousOn
+      exact h1.smul (q11 A B).continuousOn
     exact hcont.aestronglyMeasurable measurableSet_Ioi
   have h_bound : ∀ᵐ x ∂(volume.restrict (Set.Ioi (0 : ℝ))),
       ∀ s ∈ Metric.ball s₀ δ, ‖F' s x‖ ≤ bound x := by
@@ -458,7 +463,7 @@ private lemma differentiableOn_matrixGamma {n : ℕ} (A B : Matrix (Fin n) (Fin 
         linarith [Real.rpow_nonneg hx.le (3 * s₀.re / 2 - 1)]
     have hlog : ‖Complex.log (x : ℂ)‖ = |Real.log x| := by
       rw [← Complex.ofReal_log hx.le, Complex.norm_real, Real.norm_eq_abs]
-    have hlog_le := abs_log_le_rpow_add ha hx
+    have hlog_le := q15 ha hx
     have hmul_pow : ((1 / a) * x ^ (-a) + x) * (x ^ (s₀.re / 2 - 1) + x ^ (3 * s₀.re / 2 - 1)) =
         (1 / a) * x ^ (s₀.re / 4 - 1) + x ^ (s₀.re / 2) +
           (1 / a) * x ^ (5 * s₀.re / 4 - 1) + x ^ (3 * s₀.re / 2) := by
@@ -476,7 +481,7 @@ private lemma differentiableOn_matrixGamma {n : ℕ} (A B : Matrix (Fin n) (Fin 
         simpa [Real.rpow_one] using h1
       linear_combination (1 / a) * p1 + (1 / a) * p2 + p3 + p4
     dsimp [F', bound]
-    rw [norm_smul, norm_mul, hlog, norm_cpow_ofReal_pos hx, Complex.sub_re, Complex.one_re]
+    rw [norm_smul, norm_mul, hlog, q10 hx, Complex.sub_re, Complex.one_re]
     calc |Real.log x| * x ^ (s.re - 1) * ‖NormedSpace.exp (-A - (x : ℂ) • B)‖
         ≤ |Real.log x| * x ^ (s.re - 1) * (C₀ * Real.exp (-c * x)) :=
             mul_le_mul_of_nonneg_left (hdec x hx.le) (mul_nonneg (abs_nonneg _) (Real.rpow_nonneg hx.le _))
@@ -489,26 +494,26 @@ private lemma differentiableOn_matrixGamma {n : ℕ} (A B : Matrix (Fin n) (Fin 
   have h_diff : ∀ᵐ x ∂(volume.restrict (Set.Ioi (0 : ℝ))),
       ∀ s ∈ Metric.ball s₀ δ, HasDerivAt (F · x) (F' s x) s := by
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx s _
-    exact hasDerivAt_cpow_smul _ (Set.mem_Ioi.mp hx) s
+    exact q14 _ (Set.mem_Ioi.mp hx) s
   have hderiv := (hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds s₀ hδ)
-    hF_meas (integrableOn_matrixGamma_mat A B hB hs₀) hF'_meas h_bound hbound_int h_diff).2
+    hF_meas (q12 A B hB hs₀) hF'_meas h_bound hbound_int h_diff).2
   exact hderiv.differentiableAt.differentiableWithinAt
 
-private lemma differentiable_tailIntegral {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) {c : ℝ}
+private lemma q17 {n : ℕ} (A B : Mat n) {c : ℝ}
     (hB : IsStrictlyAccretive B c) :
     Differentiable ℂ (fun s : ℂ =>
       ∫ x in Set.Ioi (1 : ℝ), ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B)) := by
-  obtain ⟨C₀, hC₀, hdec⟩ := exp_decay_bound A B c hB
+  obtain ⟨C₀, hC₀, hdec⟩ := q7 A B c hB
   intro s₀
-  let F : ℂ → ℝ → Matrix (Fin n) (Fin n) ℂ :=
+  let F : ℂ → ℝ → Mat n :=
     fun s x => ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B)
-  let F' : ℂ → ℝ → Matrix (Fin n) (Fin n) ℂ :=
+  let F' : ℂ → ℝ → Mat n :=
     fun s x => (Complex.log (x : ℂ) * (x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B)
   let bound : ℝ → ℝ := fun x => C₀ * (x ^ (s₀.re + 1) * Real.exp (-c * x))
   have hbound_int : IntegrableOn bound (Set.Ioi (1 : ℝ)) volume :=
-    (integrableOn_rpow_exp_neg_mul_Ioi_one (s₀.re + 1) hB.1).const_mul C₀
+    (q9 (s₀.re + 1) hB.1).const_mul C₀
   have hF_meas : ∀ᶠ s in nhds s₀, AEStronglyMeasurable (F s) (volume.restrict (Set.Ioi (1 : ℝ))) :=
-    Filter.Eventually.of_forall fun s => (integrableOn_tail_mat A B hB s).1
+    Filter.Eventually.of_forall fun s => (q13 A B hB s).1
   have hF'_meas : AEStronglyMeasurable (F' s₀) (volume.restrict (Set.Ioi (1 : ℝ))) := by
     have hcont : ContinuousOn (F' s₀) (Set.Ioi (1 : ℝ)) := by
       have h1 : ContinuousOn (fun x : ℝ => Complex.log (x : ℂ) * (x : ℂ) ^ (s₀ - 1)) (Set.Ioi (1 : ℝ)) :=
@@ -516,7 +521,7 @@ private lemma differentiable_tailIntegral {n : ℕ} (A B : Matrix (Fin n) (Fin n
           Complex.ofReal_mem_slitPlane.mpr (by linarith [Set.mem_Ioi.mp hx])).mul
         (ContinuousOn.cpow Complex.continuous_ofReal.continuousOn continuousOn_const fun x hx =>
           Complex.ofReal_mem_slitPlane.mpr (by linarith [Set.mem_Ioi.mp hx]))
-      exact h1.smul (continuous_matrix_exp_affine A B).continuousOn
+      exact h1.smul (q11 A B).continuousOn
     exact hcont.aestronglyMeasurable measurableSet_Ioi
   have h_bound : ∀ᵐ x ∂(volume.restrict (Set.Ioi (1 : ℝ))),
       ∀ s ∈ Metric.ball s₀ 1, ‖F' s x‖ ≤ bound x := by
@@ -534,7 +539,7 @@ private lemma differentiable_tailIntegral {n : ℕ} (A B : Matrix (Fin n) (Fin n
         abs_of_nonneg (Real.log_nonneg hx.le)]
       exact (Real.log_le_sub_one_of_pos hx0).trans (by linarith)
     dsimp [F', bound]
-    rw [norm_smul, norm_mul, norm_cpow_ofReal_pos hx0, Complex.sub_re, Complex.one_re]
+    rw [norm_smul, norm_mul, q10 hx0, Complex.sub_re, Complex.one_re]
     calc ‖Complex.log (x : ℂ)‖ * x ^ (s.re - 1) * ‖NormedSpace.exp (-A - (x : ℂ) • B)‖
         ≤ x * x ^ s₀.re * (C₀ * Real.exp (-c * x)) := by
             have h1 : ‖Complex.log (x : ℂ)‖ * x ^ (s.re - 1) ≤ x * x ^ s₀.re :=
@@ -551,11 +556,11 @@ private lemma differentiable_tailIntegral {n : ℕ} (A B : Matrix (Fin n) (Fin n
   have h_diff : ∀ᵐ x ∂(volume.restrict (Set.Ioi (1 : ℝ))),
       ∀ s ∈ Metric.ball s₀ 1, HasDerivAt (F · x) (F' s x) s := by
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx s _
-    exact hasDerivAt_cpow_smul _ (by linarith [Set.mem_Ioi.mp hx]) s
+    exact q14 _ (by linarith [Set.mem_Ioi.mp hx]) s
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (Metric.ball_mem_nhds s₀ one_pos)
-    hF_meas (integrableOn_tail_mat A B hB s₀) hF'_meas h_bound hbound_int h_diff).2.differentiableAt
+    hF_meas (q13 A B hB s₀) hF'_meas h_bound hbound_int h_diff).2.differentiableAt
 
-private lemma part1 (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (c : ℝ)
+private lemma part1 (n : ℕ) (A B : Mat n) (c : ℝ)
     (hB : IsStrictlyAccretive B c) :
     (∃ C₀ : ℝ, 0 < C₀ ∧ ∀ x : ℝ, 0 ≤ x →
       ‖NormedSpace.exp (-A - (x : ℂ) • B)‖ ≤ C₀ * Real.exp (-c * x)) ∧
@@ -567,10 +572,10 @@ private lemma part1 (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (c : ℝ)
         (fun x : ℝ => (((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B)) i j)
         (Set.Ioi (0 : ℝ)) volume) ∧
     DifferentiableOn ℂ (matrixGamma A B) {s : ℂ | 0 < s.re} := by
-  refine ⟨exp_decay_bound A B c hB, fun s hs => ?_, differentiableOn_matrixGamma A B hB⟩
-  have hint := integrableOn_matrixGamma_mat A B hB hs
+  refine ⟨q7 A B c hB, fun s hs => ?_, q16 A B hB⟩
+  have hint := q12 A B hB hs
   refine ⟨hint.norm, fun i j => ?_⟩
-  obtain ⟨L, hL⟩ := entryEvalCLM_apply (n := n) i j
+  obtain ⟨L, hL⟩ := q5 (n := n) i j
   have hcomp : IntegrableOn (L ∘ fun x : ℝ => ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B))
       (Set.Ioi (0 : ℝ)) volume := L.integrable_comp hint
   refine hcomp.congr_fun (fun x _ => ?_) measurableSet_Ioi
@@ -578,7 +583,7 @@ private lemma part1 (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (c : ℝ)
 
 /-! ### Section 2: Exact commuting case and scalar specialization -/
 
-private lemma integral_cpow_mul_exp_neg_mul {lam : ℝ} (hlam : 0 < lam) {s : ℂ} (hs : 0 < s.re) :
+private lemma q18 {lam : ℝ} (hlam : 0 < lam) {s : ℂ} (hs : 0 < s.re) :
     ∫ x in Set.Ioi (0 : ℝ), (x : ℂ) ^ (s - 1) * Complex.exp (-((lam : ℂ) * (x : ℂ))) =
       Complex.Gamma s * (lam : ℂ) ^ (-s) := by
   have hGamma : Complex.Gamma s =
@@ -612,13 +617,13 @@ private lemma integral_cpow_mul_exp_neg_mul {lam : ℝ} (hlam : 0 < lam) {s : �
   have hexp : -(s - 1) + -1 = -s := by ring
   rw [hexp, mul_comm]
 
-private lemma matrixGamma_entry {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) {c : ℝ}
+private lemma q19 {n : ℕ} (A B : Mat n) {c : ℝ}
     (hB : IsStrictlyAccretive B c) {s : ℂ} (hs : 0 < s.re) (i j : Fin n) :
     matrixGamma A B s i j =
       ∫ x in Set.Ioi (0 : ℝ),
         (x : ℂ) ^ (s - 1) * (NormedSpace.exp (-A - (x : ℂ) • B) i j) := by
-  obtain ⟨L, hL⟩ := entryEvalCLM_apply (n := n) i j
-  have hint := integrableOn_matrixGamma_mat A B hB hs
+  obtain ⟨L, hL⟩ := q5 (n := n) i j
+  have hint := q12 A B hB hs
   have hcomm := L.integral_comp_comm hint
   change ∫ x in Set.Ioi (0 : ℝ), L (((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B)) =
     L (matrixGamma A B s) at hcomm
@@ -628,7 +633,7 @@ private lemma matrixGamma_entry {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) {c 
   rw [hL]
   rfl
 
-private lemma isStrictlyAccretive_of_isHermitian {n : ℕ} {B : Matrix (Fin n) (Fin n) ℂ}
+private lemma q20 {n : ℕ} {B : Mat n}
     (hB : B.IsHermitian) (hpos : ∀ i : Fin n, 0 < hB.eigenvalues i) :
     ∃ c : ℝ, IsStrictlyAccretive B c := by
   by_cases hn : n = 0
@@ -683,16 +688,16 @@ private lemma isStrictlyAccretive_of_isHermitian {n : ℕ} {B : Matrix (Fin n) (
     rw [hinner, hnorm_sq, Finset.mul_sum]
     exact Finset.sum_le_sum fun i _ => mul_le_mul_of_nonneg_right (hi₀ i (Finset.mem_univ i)) (sq_nonneg _)
 
-private lemma part2_commuting (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (hB : B.IsHermitian)
+private lemma part2_commuting (n : ℕ) (A B : Mat n) (hB : B.IsHermitian)
     (hpos : ∀ i : Fin n, 0 < hB.eigenvalues i) (hcomm : A * B = B * A)
     (s : ℂ) (hs : 0 < s.re) :
     matrixGamma A B s = Complex.Gamma s • (NormedSpace.exp (-A) * hermitianCPow hB (-s)) := by
-  obtain ⟨c, hacc⟩ := isStrictlyAccretive_of_isHermitian hB hpos
-  let U : Matrix (Fin n) (Fin n) ℂ := hB.eigenvectorUnitary
-  let Ustar : Matrix (Fin n) (Fin n) ℂ := star U
+  obtain ⟨c, hacc⟩ := q20 hB hpos
+  let U : Mat n := hB.eigenvectorUnitary
+  let Ustar : Mat n := star U
   have hUU : U * Ustar = 1 := (Unitary.mem_iff.mp hB.eigenvectorUnitary.2).2
   have hUstarU : Ustar * U = 1 := (Unitary.mem_iff.mp hB.eigenvectorUnitary.2).1
-  let uUnit : (Matrix (Fin n) (Fin n) ℂ)ˣ := ⟨U, Ustar, hUU, hUstarU⟩
+  let uUnit : (Mat n)ˣ := ⟨U, Ustar, hUU, hUstarU⟩
   have hB_spec : B = U * Matrix.diagonal (fun i => (hB.eigenvalues i : ℂ)) * Ustar := by
     simpa [U, Ustar, Unitary.conjStarAlgAut_apply, Function.comp_def] using hB.spectral_theorem
   have hexp_split : ∀ x : ℝ,
@@ -706,9 +711,9 @@ private lemma part2_commuting (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (hB :
     have hsub_eq : -A - (x : ℂ) • B = -A + (-(x : ℂ) • B) := by rw [sub_eq_add_neg, neg_smul]
     rw [hsub_eq, Matrix.exp_add_of_commute _ _ hcomm_neg]
     have hsmulB : -(x : ℂ) • B =
-        (uUnit : Matrix (Fin n) (Fin n) ℂ) *
+        (uUnit : Mat n) *
           Matrix.diagonal (fun i => -((hB.eigenvalues i : ℂ) * (x : ℂ))) *
-          ((uUnit⁻¹ : (Matrix (Fin n) (Fin n) ℂ)ˣ) : Matrix (Fin n) (Fin n) ℂ) := by
+          ((uUnit⁻¹ : (Mat n)ˣ) : Mat n) := by
       change -(x : ℂ) • B = U * Matrix.diagonal (fun i => -((hB.eigenvalues i : ℂ) * (x : ℂ))) * Ustar
       conv_lhs => rw [hB_spec]
       rw [← Matrix.smul_mul, ← Matrix.mul_smul]
@@ -718,11 +723,11 @@ private lemma part2_commuting (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (hB :
     have hexp_diag : (NormedSpace.exp (fun i : Fin n => -((hB.eigenvalues i : ℂ) * (x : ℂ)))) =
         fun i => Complex.exp (-((hB.eigenvalues i : ℂ) * (x : ℂ))) := by
       ext i
-      exact pi_exp_apply _ i
+      exact q1 _ i
     rw [hexp_diag]
     change NormedSpace.exp (-A) * (U * Matrix.diagonal _ * Ustar) = _
     simp [Matrix.mul_assoc]
-  let L : Matrix (Fin n) (Fin n) ℂ →L[ℂ] Matrix (Fin n) (Fin n) ℂ :=
+  let L : Mat n →L[ℂ] Mat n :=
     LinearMap.mkContinuous
       { toFun := fun M => NormedSpace.exp (-A) * U * M * Ustar
         map_add' := fun M₁ M₂ => by simp [Matrix.mul_add, Matrix.add_mul]
@@ -733,19 +738,19 @@ private lemma part2_commuting (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (hB :
           _ ≤ (‖NormedSpace.exp (-A) * U‖ * ‖M‖) * ‖Ustar‖ :=
                 mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)
           _ = (‖NormedSpace.exp (-A) * U‖ * ‖Ustar‖) * ‖M‖ := by ring
-  let D : ℝ → Matrix (Fin n) (Fin n) ℂ := fun x =>
+  let D : ℝ → Mat n := fun x =>
     ((x : ℂ) ^ (s - 1)) • Matrix.diagonal (fun i => Complex.exp (-((hB.eigenvalues i : ℂ) * (x : ℂ))))
   have hD_int : IntegrableOn D (Set.Ioi (0 : ℝ)) volume := by
     have hdiag_eq : ∀ x : ℝ, D x =
-        ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-(0 : Matrix (Fin n) (Fin n) ℂ) -
+        ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-(0 : Mat n) -
           (x : ℂ) • Matrix.diagonal (fun i => (hB.eigenvalues i : ℂ))) := by
       intro x
-      have h1 : -(0 : Matrix (Fin n) (Fin n) ℂ) - (x : ℂ) • Matrix.diagonal (fun i => (hB.eigenvalues i : ℂ)) =
+      have h1 : -(0 : Mat n) - (x : ℂ) • Matrix.diagonal (fun i => (hB.eigenvalues i : ℂ)) =
           Matrix.diagonal (fun i => -((hB.eigenvalues i : ℂ) * (x : ℂ))) := by
         ext i j; by_cases hij : i = j <;> simp [hij, mul_comm]
       have hexp_diag : NormedSpace.exp (fun i : Fin n => -((hB.eigenvalues i : ℂ) * (x : ℂ))) =
           fun i => Complex.exp (-((hB.eigenvalues i : ℂ) * (x : ℂ))) :=
-        funext (pi_exp_apply _)
+        funext (q1 _)
       rw [h1, Matrix.exp_diagonal, hexp_diag]
     have hU_inner : ∀ w₁ w₂ : EuclideanSpace ℂ (Fin n),
         @inner ℂ _ _ (Matrix.toEuclideanLin U w₁) (Matrix.toEuclideanLin U w₂) =
@@ -774,7 +779,7 @@ private lemma part2_commuting (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (hB :
         rw [hB_eq]
         exact hU_inner v _
       rwa [hnormU, hinner_eq] at h1
-    exact (integrableOn_matrixGamma_mat 0 _ hD_acc hs).congr_fun
+    exact (q12 0 _ hD_acc hs).congr_fun
       (fun x _ => (hdiag_eq x).symm) measurableSet_Ioi
   have hGamma_eq : matrixGamma A B s = L (∫ x in Set.Ioi (0 : ℝ), D x) := by
     have hcomm_L := L.integral_comp_comm hD_int
@@ -789,7 +794,7 @@ private lemma part2_commuting (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (hB :
   have hD_val : ∫ x in Set.Ioi (0 : ℝ), D x =
       Complex.Gamma s • Matrix.diagonal (fun i => (hB.eigenvalues i : ℂ) ^ (-s)) := by
     ext i j
-    obtain ⟨Eij, hEij⟩ := entryEvalCLM_apply (n := n) i j
+    obtain ⟨Eij, hEij⟩ := q5 (n := n) i j
     have hcomm_ij := Eij.integral_comp_comm hD_int
     change ∫ x in Set.Ioi (0 : ℝ), Eij (D x) = Eij (∫ x in Set.Ioi (0 : ℝ), D x) at hcomm_ij
     rw [hEij] at hcomm_ij
@@ -799,7 +804,7 @@ private lemma part2_commuting (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (hB :
       have hfun : (fun x : ℝ => Eij (D x)) =
           fun x : ℝ => (x : ℂ) ^ (s - 1) * Complex.exp (-((hB.eigenvalues i : ℂ) * (x : ℂ))) := by
         ext x; rw [hEij]; simp [D]
-      rw [hfun, integral_cpow_mul_exp_neg_mul (hpos i) hs]
+      rw [hfun, q18 (hpos i) hs]
       simp
     · have hfun : (fun x : ℝ => Eij (D x)) = fun _ => 0 := by
         ext x; rw [hEij]; simp [D, hij]
@@ -811,31 +816,31 @@ private lemma part2_commuting (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (hB :
   simp only [hermitianCPow, U, Ustar, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_assoc]
 
 private lemma part2_scalar (s : ℂ) (hs : 0 < s.re) :
-    matrixGamma (0 : Matrix (Fin 1) (Fin 1) ℂ) (1 : Matrix (Fin 1) (Fin 1) ℂ) s 0 0 =
+    matrixGamma (0 : Mat1) (1 : Mat1) s 0 0 =
       Complex.Gamma s := by
-  have hacc : IsStrictlyAccretive (1 : Matrix (Fin 1) (Fin 1) ℂ) 1 := by
+  have hacc : IsStrictlyAccretive (1 : Mat1) 1 := by
     refine ⟨one_pos, fun v => ?_⟩
-    have h1 : Matrix.toEuclideanLin (1 : Matrix (Fin 1) (Fin 1) ℂ) v = v := by simp
+    have h1 : Matrix.toEuclideanLin (1 : Mat1) v = v := by simp
     rw [h1, one_mul, inner_self_eq_norm_sq_to_K, RCLike.ofReal_eq_complex_ofReal,
       ← Complex.ofReal_pow, Complex.ofReal_re]
-  rw [matrixGamma_entry 0 1 hacc hs 0 0]
+  rw [q19 0 1 hacc hs 0 0]
   have hcongr : ∀ x ∈ Set.Ioi (0 : ℝ),
-      (x : ℂ) ^ (s - 1) * (NormedSpace.exp (-(0 : Matrix (Fin 1) (Fin 1) ℂ) -
-        (x : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ)) 0 0) =
+      (x : ℂ) ^ (s - 1) * (NormedSpace.exp (-(0 : Mat1) -
+        (x : ℂ) • (1 : Mat1)) 0 0) =
       (x : ℂ) ^ (s - 1) * Complex.exp (-((1 : ℝ) * (x : ℂ))) := by
     intro x _
-    have hmat : -(0 : Matrix (Fin 1) (Fin 1) ℂ) - (x : ℂ) • (1 : Matrix (Fin 1) (Fin 1) ℂ) =
+    have hmat : -(0 : Mat1) - (x : ℂ) • (1 : Mat1) =
         Matrix.diagonal (fun _ : Fin 1 => -(x : ℂ)) := by
       ext i j; fin_cases i; fin_cases j; simp
     rw [hmat, Matrix.exp_diagonal]
     simp [Complex.exp_eq_exp_ℂ]
   rw [setIntegral_congr_fun measurableSet_Ioi hcongr,
-    integral_cpow_mul_exp_neg_mul one_pos hs]
+    q18 one_pos hs]
   simp
 
 /-! ### Section 3: Taylor coefficients, Duhamel formula, and meromorphic continuation -/
 
-private lemma wordSum_eq_zero_of_lt {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
+private lemma q21 {n : ℕ} (A B : Mat n) :
     ∀ k m : ℕ, k < m → wordSum A B k m = 0
   | 0, 0, h => absurd h (lt_irrefl 0)
   | 0, _ + 1, _ => rfl
@@ -843,18 +848,18 @@ private lemma wordSum_eq_zero_of_lt {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
   | k + 1, m + 1, h => by
       have h1 : k < m + 1 := Nat.lt_of_succ_lt h
       have h2 : k < m := Nat.lt_of_succ_lt_succ h
-      simp [wordSum, wordSum_eq_zero_of_lt A B k (m + 1) h1, wordSum_eq_zero_of_lt A B k m h2]
+      simp [wordSum, q21 A B k (m + 1) h1, q21 A B k m h2]
 
-private lemma wordSum_zero_right {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
+private lemma q22 {n : ℕ} (A B : Mat n) :
     ∀ k : ℕ, wordSum A B k 0 = A ^ k
   | 0 => rfl
-  | k + 1 => by simp [wordSum, wordSum_zero_right A B k, pow_succ']
+  | k + 1 => by simp [wordSum, q22 A B k, pow_succ']
 
-private lemma wordSum_one_right {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
+private lemma q23 {n : ℕ} (A B : Mat n) :
     ∀ k : ℕ, wordSum A B (k + 1) 1 = ∑ j ∈ Finset.range (k + 1), A ^ (k - j) * B * A ^ j
   | 0 => by simp [wordSum]
   | k + 1 => by
-      rw [wordSum, wordSum_one_right A B k, wordSum_zero_right A B (k + 1), Finset.mul_sum]
+      rw [wordSum, q23 A B k, q22 A B (k + 1), Finset.mul_sum]
       conv_rhs => rw [Finset.sum_range_succ]
       simp only [Nat.sub_self, pow_zero, Matrix.one_mul]
       congr 1
@@ -862,11 +867,11 @@ private lemma wordSum_one_right {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
       have hjle : j ≤ k := Nat.lt_succ_iff.mp (Finset.mem_range.mp hj)
       rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, ← pow_succ', Nat.succ_sub hjle]
 
-private lemma add_smul_pow_eq_sum_wordSum {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (x : ℂ) :
+private lemma q24 {n : ℕ} (A B : Mat n) (x : ℂ) :
     ∀ k : ℕ, (A + x • B) ^ k = ∑ m ∈ Finset.range (k + 1), x ^ m • wordSum A B k m
   | 0 => by simp [wordSum]
   | k + 1 => by
-      rw [pow_succ', add_smul_pow_eq_sum_wordSum A B x k, Matrix.add_mul,
+      rw [pow_succ', q24 A B x k, Matrix.add_mul,
         Finset.mul_sum, Finset.mul_sum]
       have hA : ∑ m ∈ Finset.range (k + 1), A * (x ^ m • wordSum A B k m) =
           A * wordSum A B k 0 +
@@ -883,7 +888,7 @@ private lemma add_smul_pow_eq_sum_wordSum {n : ℕ} (A B : Matrix (Fin n) (Fin n
           rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, pow_succ']
         · rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, pow_succ']
       rw [hA, hB, Finset.sum_range_succ', Finset.sum_range_succ]
-      simp only [pow_zero, one_smul, wordSum, wordSum_eq_zero_of_lt A B k (k + 1) (Nat.lt_succ_self k),
+      simp only [pow_zero, one_smul, wordSum, q21 A B k (k + 1) (Nat.lt_succ_self k),
         Matrix.mul_zero, zero_add]
       have hcomb :
           (∑ m ∈ Finset.range k, x ^ (m + 1) • (A * wordSum A B k (m + 1))) +
@@ -894,101 +899,101 @@ private lemma add_smul_pow_eq_sum_wordSum {n : ℕ} (A B : Matrix (Fin n) (Fin n
       rw [← hcomb]
       abel
 
-private lemma norm_wordSum_le {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
+private lemma q25 {n : ℕ} (A B : Mat n) :
     ∀ k m : ℕ, ‖wordSum A B k m‖ ≤
-      (k.choose m : ℝ) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖
+      (k.choose m : ℝ) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖oneMat n‖
   | 0, 0 => by simp [wordSum]
   | 0, m + 1 => by simp [wordSum]
   | k + 1, 0 => by
       rw [wordSum]
       calc ‖A * wordSum A B k 0‖
           ≤ ‖A‖ * ‖wordSum A B k 0‖ := norm_mul_le _ _
-        _ ≤ ‖A‖ * ((k.choose 0 : ℝ) * ‖A‖ ^ (k - 0) * ‖B‖ ^ 0 * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-              mul_le_mul_of_nonneg_left (norm_wordSum_le A B k 0) (norm_nonneg A)
-        _ = (((k + 1).choose 0 : ℝ) * ‖A‖ ^ (k + 1 - 0) * ‖B‖ ^ 0 * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) := by
+        _ ≤ ‖A‖ * ((k.choose 0 : ℝ) * ‖A‖ ^ (k - 0) * ‖B‖ ^ 0 * ‖oneMat n‖) :=
+              mul_le_mul_of_nonneg_left (q25 A B k 0) (norm_nonneg A)
+        _ = (((k + 1).choose 0 : ℝ) * ‖A‖ ^ (k + 1 - 0) * ‖B‖ ^ 0 * ‖oneMat n‖) := by
               simp [pow_succ', mul_assoc]
   | k + 1, m + 1 => by
       by_cases hmk : m + 1 ≤ k + 1
       · by_cases hlt : m + 1 ≤ k
         · rw [wordSum]
-          have h1 := norm_wordSum_le A B k (m + 1)
-          have h2 := norm_wordSum_le A B k m
+          have h1 := q25 A B k (m + 1)
+          have h2 := q25 A B k m
           have hsub : k - m = (k - (m + 1)) + 1 := by omega
           have hsub' : k + 1 - (m + 1) = k - m := by omega
           calc ‖A * wordSum A B k (m + 1) + B * wordSum A B k m‖
               ≤ ‖A * wordSum A B k (m + 1)‖ + ‖B * wordSum A B k m‖ := norm_add_le _ _
             _ ≤ ‖A‖ * ‖wordSum A B k (m + 1)‖ + ‖B‖ * ‖wordSum A B k m‖ :=
                   add_le_add (norm_mul_le _ _) (norm_mul_le _ _)
-            _ ≤ ‖A‖ * ((k.choose (m + 1) : ℝ) * ‖A‖ ^ (k - (m + 1)) * ‖B‖ ^ (m + 1) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) +
-                ‖B‖ * ((k.choose m : ℝ) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
+            _ ≤ ‖A‖ * ((k.choose (m + 1) : ℝ) * ‖A‖ ^ (k - (m + 1)) * ‖B‖ ^ (m + 1) * ‖oneMat n‖) +
+                ‖B‖ * ((k.choose m : ℝ) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖oneMat n‖) :=
                   add_le_add (mul_le_mul_of_nonneg_left h1 (norm_nonneg A))
                     (mul_le_mul_of_nonneg_left h2 (norm_nonneg B))
             _ = (((k + 1).choose (m + 1) : ℝ) * ‖A‖ ^ (k + 1 - (m + 1)) * ‖B‖ ^ (m + 1) *
-                  ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) := by
+                  ‖oneMat n‖) := by
                   rw [hsub', hsub, Nat.choose_succ_succ, Nat.cast_add, pow_succ, pow_succ]
                   ring
         · have heq : m = k := by omega
           subst heq
-          rw [wordSum, wordSum_eq_zero_of_lt A B m (m + 1) (Nat.lt_succ_self m),
+          rw [wordSum, q21 A B m (m + 1) (Nat.lt_succ_self m),
             Matrix.mul_zero, zero_add]
-          have h2 := norm_wordSum_le A B m m
+          have h2 := q25 A B m m
           calc ‖B * wordSum A B m m‖
               ≤ ‖B‖ * ‖wordSum A B m m‖ := norm_mul_le _ _
-            _ ≤ ‖B‖ * ((m.choose m : ℝ) * ‖A‖ ^ (m - m) * ‖B‖ ^ m * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
+            _ ≤ ‖B‖ * ((m.choose m : ℝ) * ‖A‖ ^ (m - m) * ‖B‖ ^ m * ‖oneMat n‖) :=
                   mul_le_mul_of_nonneg_left h2 (norm_nonneg B)
             _ = (((m + 1).choose (m + 1) : ℝ) * ‖A‖ ^ (m + 1 - (m + 1)) * ‖B‖ ^ (m + 1) *
-                  ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) := by
+                  ‖oneMat n‖) := by
                   simp [pow_succ', mul_assoc]
-      · rw [wordSum_eq_zero_of_lt A B (k + 1) (m + 1) (by omega), norm_zero]
+      · rw [q21 A B (k + 1) (m + 1) (by omega), norm_zero]
         positivity
 
-private lemma hasSum_exp_real_aux (t : ℝ) :
+private lemma q26 (t : ℝ) :
     HasSum (fun n : ℕ => t ^ n / (n.factorial : ℝ)) (Real.exp t) := by
   have h := NormedSpace.expSeries_div_hasSum_exp t
   rwa [← Real.exp_eq_exp_ℝ] at h
 
-private lemma norm_mat_pow_le {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) :
-    ∀ k : ℕ, ‖M ^ k‖ ≤ ‖M‖ ^ k * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖
+private lemma q27 {n : ℕ} (M : Mat n) :
+    ∀ k : ℕ, ‖M ^ k‖ ≤ ‖M‖ ^ k * ‖oneMat n‖
   | 0 => by simp
   | k + 1 => by
       rw [pow_succ', pow_succ']
       calc ‖M * M ^ k‖ ≤ ‖M‖ * ‖M ^ k‖ := norm_mul_le _ _
-        _ ≤ ‖M‖ * (‖M‖ ^ k * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-              mul_le_mul_of_nonneg_left (norm_mat_pow_le M k) (norm_nonneg M)
-        _ = ‖M‖ * ‖M‖ ^ k * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by ring
+        _ ≤ ‖M‖ * (‖M‖ ^ k * ‖oneMat n‖) :=
+              mul_le_mul_of_nonneg_left (q27 M k) (norm_nonneg M)
+        _ = ‖M‖ * ‖M‖ ^ k * ‖oneMat n‖ := by ring
 
-private lemma hasSum_exp_mat {n : ℕ} (M : Matrix (Fin n) (Fin n) ℂ) :
+private lemma q28 {n : ℕ} (M : Mat n) :
     HasSum (fun k : ℕ => ((k.factorial : ℂ)⁻¹) • M ^ k) (NormedSpace.exp M) := by
   rw [NormedSpace.exp_eq_tsum ℂ]
   refine Summable.hasSum (Summable.of_norm ?_)
   refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun k => ?_)
-    ((hasSum_exp_real_aux ‖M‖).summable.mul_right ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖)
+    ((q26 ‖M‖).summable.mul_right ‖oneMat n‖)
   rw [norm_smul, norm_inv, Complex.norm_natCast]
   calc (k.factorial : ℝ)⁻¹ * ‖M ^ k‖
-      ≤ (k.factorial : ℝ)⁻¹ * (‖M‖ ^ k * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-          mul_le_mul_of_nonneg_left (norm_mat_pow_le M k) (by positivity)
-    _ = ‖M‖ ^ k / (k.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by
+      ≤ (k.factorial : ℝ)⁻¹ * (‖M‖ ^ k * ‖oneMat n‖) :=
+          mul_le_mul_of_nonneg_left (q27 M k) (by positivity)
+    _ = ‖M‖ ^ k / (k.factorial : ℝ) * ‖oneMat n‖ := by
           rw [div_eq_inv_mul]; ring
 
-private lemma summable_expTaylor_terms {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (m : ℕ) :
+private lemma q29 {n : ℕ} (A B : Mat n) (m : ℕ) :
     Summable (fun k : ℕ => ‖((-1 : ℂ) ^ k / (k.factorial : ℂ)) • wordSum A B k m‖) := by
   have hbound : ∀ k : ℕ, ‖((-1 : ℂ) ^ k / (k.factorial : ℂ)) • wordSum A B k m‖ ≤
-      ((k.choose m : ℝ) / (k.factorial : ℝ)) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by
+      ((k.choose m : ℝ) / (k.factorial : ℝ)) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖oneMat n‖ := by
     intro k
     rw [norm_smul, norm_div, norm_pow, norm_neg, norm_one, one_pow, Complex.norm_natCast]
     calc 1 / (k.factorial : ℝ) * ‖wordSum A B k m‖
         ≤ 1 / (k.factorial : ℝ) *
-            ((k.choose m : ℝ) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-            mul_le_mul_of_nonneg_left (norm_wordSum_le A B k m) (by positivity)
+            ((k.choose m : ℝ) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖oneMat n‖) :=
+            mul_le_mul_of_nonneg_left (q25 A B k m) (by positivity)
       _ = ((k.choose m : ℝ) / (k.factorial : ℝ)) * ‖A‖ ^ (k - m) * ‖B‖ ^ m *
-            ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by ring
+            ‖oneMat n‖ := by ring
   have hsum_shift : Summable (fun j : ℕ =>
       (((j + m).choose m : ℝ) / ((j + m).factorial : ℝ)) * ‖A‖ ^ (j + m - m) * ‖B‖ ^ m *
-        ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) := by
+        ‖oneMat n‖) := by
     have hsimp : (fun j : ℕ =>
         (((j + m).choose m : ℝ) / ((j + m).factorial : ℝ)) * ‖A‖ ^ (j + m - m) * ‖B‖ ^ m *
-          ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) =
-        fun j => (‖B‖ ^ m / (m.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) *
+          ‖oneMat n‖) =
+        fun j => (‖B‖ ^ m / (m.factorial : ℝ) * ‖oneMat n‖) *
           (‖A‖ ^ j / (j.factorial : ℝ)) := by
       ext j
       rw [Nat.add_sub_cancel]
@@ -998,49 +1003,49 @@ private lemma summable_expTaylor_terms {n : ℕ} (A B : Matrix (Fin n) (Fin n) �
           have := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_left m j)
           simpa [Nat.add_sub_cancel] using this)
       field_simp [(Nat.factorial_pos (j + m)).ne', (Nat.factorial_pos m).ne', (Nat.factorial_pos j).ne']
-      linear_combination (‖A‖ ^ j * ‖B‖ ^ m * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) * hch
+      linear_combination (‖A‖ ^ j * ‖B‖ ^ m * ‖oneMat n‖) * hch
     rw [hsimp]
-    exact (hasSum_exp_real_aux ‖A‖).summable.mul_left _
+    exact (q26 ‖A‖).summable.mul_left _
   have hsum_full : Summable (fun k : ℕ =>
       ((k.choose m : ℝ) / (k.factorial : ℝ)) * ‖A‖ ^ (k - m) * ‖B‖ ^ m *
-        ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
+        ‖oneMat n‖) :=
     (summable_nat_add_iff m).mp hsum_shift
   exact Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hbound hsum_full
 
-private lemma norm_expTaylorCoeff_le {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (m : ℕ) :
+private lemma q30 {n : ℕ} (A B : Mat n) (m : ℕ) :
     ‖expTaylorCoeff A B m‖ ≤
-      (‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by
-  have hsum := summable_expTaylor_terms A B m
+      (‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖oneMat n‖ := by
+  have hsum := q29 A B m
   have h1 : ‖expTaylorCoeff A B m‖ ≤
       ∑' k : ℕ, ‖((-1 : ℂ) ^ k / (k.factorial : ℂ)) • wordSum A B k m‖ :=
     norm_tsum_le_tsum_norm hsum
   have hbound : ∀ k : ℕ, ‖((-1 : ℂ) ^ k / (k.factorial : ℂ)) • wordSum A B k m‖ ≤
       ((k.choose m : ℝ) / (k.factorial : ℝ)) * ‖A‖ ^ (k - m) * ‖B‖ ^ m *
-        ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by
+        ‖oneMat n‖ := by
     intro k
     rw [norm_smul, norm_div, norm_pow, norm_neg, norm_one, one_pow, Complex.norm_natCast]
     calc 1 / (k.factorial : ℝ) * ‖wordSum A B k m‖
         ≤ 1 / (k.factorial : ℝ) *
-            ((k.choose m : ℝ) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-            mul_le_mul_of_nonneg_left (norm_wordSum_le A B k m) (by positivity)
+            ((k.choose m : ℝ) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖oneMat n‖) :=
+            mul_le_mul_of_nonneg_left (q25 A B k m) (by positivity)
       _ = ((k.choose m : ℝ) / (k.factorial : ℝ)) * ‖A‖ ^ (k - m) * ‖B‖ ^ m *
-            ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by ring
+            ‖oneMat n‖ := by ring
   have hhas : HasSum (fun k : ℕ =>
       ((k.choose m : ℝ) / (k.factorial : ℝ)) * ‖A‖ ^ (k - m) * ‖B‖ ^ m *
-        ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖)
-      ((‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) := by
+        ‖oneMat n‖)
+      ((‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖oneMat n‖) := by
     rw [← hasSum_nat_add_iff' m]
     have hfin : ∑ k ∈ Finset.range m,
         ((k.choose m : ℝ) / (k.factorial : ℝ)) * ‖A‖ ^ (k - m) * ‖B‖ ^ m *
-          ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ = 0 := by
+          ‖oneMat n‖ = 0 := by
       refine Finset.sum_eq_zero fun k hk => ?_
       rw [Nat.choose_eq_zero_of_lt (Finset.mem_range.mp hk)]
       simp
     rw [hfin, sub_zero]
     have hsimp : (fun j : ℕ =>
         (((j + m).choose m : ℝ) / ((j + m).factorial : ℝ)) * ‖A‖ ^ (j + m - m) * ‖B‖ ^ m *
-          ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) =
-        fun j => (‖B‖ ^ m / (m.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) *
+          ‖oneMat n‖) =
+        fun j => (‖B‖ ^ m / (m.factorial : ℝ) * ‖oneMat n‖) *
           (‖A‖ ^ j / (j.factorial : ℝ)) := by
       ext j
       rw [Nat.add_sub_cancel]
@@ -1050,38 +1055,38 @@ private lemma norm_expTaylorCoeff_le {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ
           have := Nat.choose_mul_factorial_mul_factorial (Nat.le_add_left m j)
           simpa [Nat.add_sub_cancel] using this)
       field_simp [(Nat.factorial_pos (j + m)).ne', (Nat.factorial_pos m).ne', (Nat.factorial_pos j).ne']
-      linear_combination (‖A‖ ^ j * ‖B‖ ^ m * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) * hch
+      linear_combination (‖A‖ ^ j * ‖B‖ ^ m * ‖oneMat n‖) * hch
     rw [hsimp]
-    have hmul := (hasSum_exp_real_aux ‖A‖).mul_left
-      (‖B‖ ^ m / (m.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖)
-    have heq : (‖B‖ ^ m / (m.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) * Real.exp ‖A‖ =
-        (‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by ring
+    have hmul := (q26 ‖A‖).mul_left
+      (‖B‖ ^ m / (m.factorial : ℝ) * ‖oneMat n‖)
+    have heq : (‖B‖ ^ m / (m.factorial : ℝ) * ‖oneMat n‖) * Real.exp ‖A‖ =
+        (‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖oneMat n‖ := by ring
     rwa [heq] at hmul
   calc ‖expTaylorCoeff A B m‖
       ≤ ∑' k : ℕ, ‖((-1 : ℂ) ^ k / (k.factorial : ℂ)) • wordSum A B k m‖ := h1
     _ ≤ ∑' k : ℕ, ((k.choose m : ℝ) / (k.factorial : ℝ)) * ‖A‖ ^ (k - m) * ‖B‖ ^ m *
-          ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := hsum.tsum_le_tsum hbound hhas.summable
-    _ = (‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ :=
+          ‖oneMat n‖ := hsum.tsum_le_tsum hbound hhas.summable
+    _ = (‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖oneMat n‖ :=
           hhas.tsum_eq
 
-private lemma hasSum_expTaylorCoeff {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (x : ℂ) :
+private lemma q31 {n : ℕ} (A B : Mat n) (x : ℂ) :
     HasSum (fun m : ℕ => x ^ m • expTaylorCoeff A B m) (NormedSpace.exp (-A - x • B)) := by
-  let g : ℕ × ℕ → Matrix (Fin n) (Fin n) ℂ :=
+  let g : ℕ × ℕ → Mat n :=
     fun p => (((-1 : ℂ) ^ p.1 / (p.1.factorial : ℂ)) * x ^ p.2) • wordSum A B p.1 p.2
   have hnorm_sum : Summable (fun p : ℕ × ℕ => ‖g p‖) := by
     rw [summable_prod_of_nonneg (fun _ => norm_nonneg _)]
     refine ⟨fun k => ?_, ?_⟩
     · refine summable_of_ne_finset_zero (s := Finset.range (k + 1)) fun m hm => ?_
       rw [Finset.mem_range, not_lt] at hm
-      simp [g, wordSum_eq_zero_of_lt A B k m (Nat.lt_of_succ_le hm)]
+      simp [g, q21 A B k m (Nat.lt_of_succ_le hm)]
     · have hrow : ∀ k : ℕ, ∑' m : ℕ, ‖g (k, m)‖ ≤
-          ((‖A‖ + ‖x‖ * ‖B‖) ^ k / (k.factorial : ℝ)) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by
+          ((‖A‖ + ‖x‖ * ‖B‖) ^ k / (k.factorial : ℝ)) * ‖oneMat n‖ := by
         intro k
         rw [tsum_eq_sum (s := Finset.range (k + 1)) fun m hm => by
           rw [Finset.mem_range, not_lt] at hm
-          simp [g, wordSum_eq_zero_of_lt A B k m (Nat.lt_of_succ_le hm)]]
+          simp [g, q21 A B k m (Nat.lt_of_succ_le hm)]]
         have hle : ∑ m ∈ Finset.range (k + 1), ‖g (k, m)‖ ≤
-            (1 / (k.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) *
+            (1 / (k.factorial : ℝ) * ‖oneMat n‖) *
               ∑ m ∈ Finset.range (k + 1), (k.choose m : ℝ) * ‖A‖ ^ (k - m) * (‖x‖ * ‖B‖) ^ m := by
           rw [Finset.mul_sum]
           refine Finset.sum_le_sum fun m _ => ?_
@@ -1090,9 +1095,9 @@ private lemma hasSum_expTaylorCoeff {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
             Complex.norm_natCast, norm_pow, mul_pow]
           calc 1 / (k.factorial : ℝ) * ‖x‖ ^ m * ‖wordSum A B k m‖
               ≤ 1 / (k.factorial : ℝ) * ‖x‖ ^ m *
-                  ((k.choose m : ℝ) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-                  mul_le_mul_of_nonneg_left (norm_wordSum_le A B k m) (by positivity)
-            _ = 1 / (k.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ *
+                  ((k.choose m : ℝ) * ‖A‖ ^ (k - m) * ‖B‖ ^ m * ‖oneMat n‖) :=
+                  mul_le_mul_of_nonneg_left (q25 A B k m) (by positivity)
+            _ = 1 / (k.factorial : ℝ) * ‖oneMat n‖ *
                   ((k.choose m : ℝ) * ‖A‖ ^ (k - m) * (‖x‖ ^ m * ‖B‖ ^ m)) := by ring
         have hbin : ∑ m ∈ Finset.range (k + 1), (k.choose m : ℝ) * ‖A‖ ^ (k - m) * (‖x‖ * ‖B‖) ^ m =
             (‖A‖ + ‖x‖ * ‖B‖) ^ k := by
@@ -1100,16 +1105,16 @@ private lemma hasSum_expTaylorCoeff {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
           refine Finset.sum_congr rfl fun m _ => by ring
         rw [hbin] at hle
         calc ∑ m ∈ Finset.range (k + 1), ‖g (k, m)‖
-            ≤ 1 / (k.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ * (‖A‖ + ‖x‖ * ‖B‖) ^ k := hle
-          _ = (‖A‖ + ‖x‖ * ‖B‖) ^ k / (k.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by ring
+            ≤ 1 / (k.factorial : ℝ) * ‖oneMat n‖ * (‖A‖ + ‖x‖ * ‖B‖) ^ k := hle
+          _ = (‖A‖ + ‖x‖ * ‖B‖) ^ k / (k.factorial : ℝ) * ‖oneMat n‖ := by ring
       exact Summable.of_nonneg_of_le (fun k => tsum_nonneg fun _ => norm_nonneg _) hrow
-        ((hasSum_exp_real_aux (‖A‖ + ‖x‖ * ‖B‖)).summable.mul_right _)
+        ((q26 (‖A‖ + ‖x‖ * ‖B‖)).summable.mul_right _)
   have hg_sum : Summable g := hnorm_sum.of_norm
   have hcol : ∀ m : ℕ, ∑' k : ℕ, g (k, m) = x ^ m • expTaylorCoeff A B m := by
     intro m
     have h1 : HasSum (fun k : ℕ => x ^ m • (((-1 : ℂ) ^ k / (k.factorial : ℂ)) • wordSum A B k m))
         (x ^ m • expTaylorCoeff A B m) :=
-      ((summable_expTaylor_terms A B m).of_norm.hasSum).const_smul (x ^ m)
+      ((q29 A B m).of_norm.hasSum).const_smul (x ^ m)
     have h2 : (fun k : ℕ => x ^ m • (((-1 : ℂ) ^ k / (k.factorial : ℂ)) • wordSum A B k m)) =
         fun k => g (k, m) := by
       funext k; dsimp [g]; rw [smul_smul, mul_comm]
@@ -1119,18 +1124,18 @@ private lemma hasSum_expTaylorCoeff {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
     intro k
     rw [tsum_eq_sum (s := Finset.range (k + 1)) fun m hm => by
       rw [Finset.mem_range, not_lt] at hm
-      simp [g, wordSum_eq_zero_of_lt A B k m (Nat.lt_of_succ_le hm)]]
+      simp [g, q21 A B k m (Nat.lt_of_succ_le hm)]]
     have hfactor : (-A - x • B) ^ k = (-1 : ℂ) ^ k • (A + x • B) ^ k := by
       have h1 : -A - x • B = (-1 : ℂ) • (A + x • B) := by
         rw [smul_add, neg_one_smul, neg_one_smul, sub_eq_add_neg]
       rw [h1, smul_pow]
-    rw [hfactor, add_smul_pow_eq_sum_wordSum A B x k, smul_smul, Finset.smul_sum]
+    rw [hfactor, q24 A B x k, smul_smul, Finset.smul_sum]
     refine Finset.sum_congr rfl fun m _ => ?_
     dsimp [g]
     rw [smul_smul, div_eq_inv_mul]
   have hsum_k : HasSum (fun k : ℕ => ∑' m : ℕ, g (k, m)) (NormedSpace.exp (-A - x • B)) := by
     simp_rw [hrow_eq]
-    exact hasSum_exp_mat (-A - x • B)
+    exact q28 (-A - x • B)
   have hsum_prod : HasSum g (NormedSpace.exp (-A - x • B)) := by
     have h1 := hg_sum.hasSum
     have h2 : ∑' p : ℕ × ℕ, g p = ∑' k : ℕ, ∑' m : ℕ, g (k, m) := hg_sum.tsum_prod
@@ -1139,12 +1144,12 @@ private lemma hasSum_expTaylorCoeff {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
   have hsum_m : Summable (fun m : ℕ => x ^ m • expTaylorCoeff A B m) := by
     refine Summable.of_norm ?_
     refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun m => ?_)
-      (((hasSum_exp_real_aux (‖x‖ * ‖B‖)).summable.mul_right (Real.exp ‖A‖)).mul_right ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖)
+      (((q26 (‖x‖ * ‖B‖)).summable.mul_right (Real.exp ‖A‖)).mul_right ‖oneMat n‖)
     rw [norm_smul, norm_pow]
     calc ‖x‖ ^ m * ‖expTaylorCoeff A B m‖
-        ≤ ‖x‖ ^ m * ((‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-            mul_le_mul_of_nonneg_left (norm_expTaylorCoeff_le A B m) (pow_nonneg (norm_nonneg x) m)
-      _ = (‖x‖ * ‖B‖) ^ m / (m.factorial : ℝ) * Real.exp ‖A‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by
+        ≤ ‖x‖ ^ m * ((‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖oneMat n‖) :=
+            mul_le_mul_of_nonneg_left (q30 A B m) (pow_nonneg (norm_nonneg x) m)
+      _ = (‖x‖ * ‖B‖) ^ m / (m.factorial : ℝ) * Real.exp ‖A‖ * ‖oneMat n‖ := by
             rw [mul_pow]; ring
   rw [hsum_m.hasSum_iff]
   calc ∑' m : ℕ, x ^ m • expTaylorCoeff A B m
@@ -1153,14 +1158,14 @@ private lemma hasSum_expTaylorCoeff {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ)
           Summable.tsum_comm (f := fun k m => g (k, m)) hg_sum
     _ = NormedSpace.exp (-A - x • B) := hsum_k.tsum_eq
 
-private lemma expTaylorCoeff_zero {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
+private lemma q32 {n : ℕ} (A B : Mat n) :
     expTaylorCoeff A B 0 = NormedSpace.exp (-A) := by
-  have h := hasSum_expTaylorCoeff A B 0
+  have h := q31 A B 0
   have htsum := h.tsum_eq
   rw [tsum_eq_single 0 (fun m hm => by simp [zero_pow hm])] at htsum
   simpa using htsum
 
-private lemma integral_beta_nat : ∀ p q : ℕ,
+private lemma q33 : ∀ p q : ℕ,
     ∫ t in (0 : ℝ)..(1 : ℝ), (1 - t) ^ p * t ^ q =
       (p.factorial : ℝ) * (q.factorial : ℝ) / ((p + q + 1).factorial : ℝ)
   | 0, q => by
@@ -1195,16 +1200,16 @@ private lemma integral_beta_nat : ∀ p q : ℕ,
         refine intervalIntegral.integral_congr fun t _ => ?_
         ring
       rw [hpull, neg_mul, sub_neg_eq_add, zero_add] at hibp
-      rw [hibp, integral_beta_nat p (q + 1)]
+      rw [hibp, q33 p (q + 1)]
       have hadd : p + (q + 1) + 1 = p + 1 + q + 1 := by omega
       rw [hadd, Nat.factorial_succ p, Nat.factorial_succ q]
       push_cast
       field_simp [(Nat.factorial_pos (p + 1 + q + 1)).ne', (by positivity : (0 : ℝ) < (q : ℝ) + 1).ne']
 
-private lemma hasSum_mul_right_mat {n : ℕ} {ι : Type*} {f : ι → Matrix (Fin n) (Fin n) ℂ}
-    {S : Matrix (Fin n) (Fin n) ℂ} (hf : HasSum f S) (C : Matrix (Fin n) (Fin n) ℂ) :
+private lemma q34 {n : ℕ} {ι : Type*} {f : ι → Mat n}
+    {S : Mat n} (hf : HasSum f S) (C : Mat n) :
     HasSum (fun i => f i * C) (S * C) := by
-  let L : Matrix (Fin n) (Fin n) ℂ →L[ℂ] Matrix (Fin n) (Fin n) ℂ :=
+  let L : Mat n →L[ℂ] Mat n :=
     LinearMap.mkContinuous
       { toFun := fun M => M * C
         map_add' := fun M₁ M₂ => Matrix.add_mul M₁ M₂ C
@@ -1212,10 +1217,10 @@ private lemma hasSum_mul_right_mat {n : ℕ} {ι : Type*} {f : ι → Matrix (Fi
       ‖C‖ fun M => by simpa [mul_comm] using norm_mul_le M C
   exact L.hasSum hf
 
-private lemma hasSum_mul_left_mat {n : ℕ} {ι : Type*} {f : ι → Matrix (Fin n) (Fin n) ℂ}
-    {S : Matrix (Fin n) (Fin n) ℂ} (C : Matrix (Fin n) (Fin n) ℂ) (hf : HasSum f S) :
+private lemma q35 {n : ℕ} {ι : Type*} {f : ι → Mat n}
+    {S : Mat n} (C : Mat n) (hf : HasSum f S) :
     HasSum (fun i => C * f i) (C * S) := by
-  let L : Matrix (Fin n) (Fin n) ℂ →L[ℂ] Matrix (Fin n) (Fin n) ℂ :=
+  let L : Mat n →L[ℂ] Mat n :=
     LinearMap.mkContinuous
       { toFun := fun M => C * M
         map_add' := fun M₁ M₂ => Matrix.mul_add C M₁ M₂
@@ -1223,8 +1228,8 @@ private lemma hasSum_mul_left_mat {n : ℕ} {ι : Type*} {f : ι → Matrix (Fin
       ‖C‖ fun M => norm_mul_le C M
   exact L.hasSum hf
 
-private lemma hasSum_prod_mul_mat {n : ℕ} {u v : ℕ → Matrix (Fin n) (Fin n) ℂ}
-    {U V : Matrix (Fin n) (Fin n) ℂ}
+private lemma q36 {n : ℕ} {u v : ℕ → Mat n}
+    {U V : Mat n}
     (hu : HasSum u U) (hv : HasSum v V)
     (hu_norm : Summable (fun p => ‖u p‖)) (hv_norm : Summable (fun q => ‖v q‖)) :
     HasSum (fun p : ℕ × ℕ => u p.1 * v p.2) (U * V) := by
@@ -1232,73 +1237,73 @@ private lemma hasSum_prod_mul_mat {n : ℕ} {u v : ℕ → Matrix (Fin n) (Fin n
     summable_mul_of_summable_norm hu_norm hv_norm
   rw [hprod_sum.hasSum_iff, hprod_sum.tsum_prod]
   have hinner : ∀ p : ℕ, ∑' q : ℕ, u p * v q = u p * V :=
-    fun p => (hasSum_mul_left_mat (u p) hv).tsum_eq
+    fun p => (q35 (u p) hv).tsum_eq
   simp_rw [hinner]
-  exact (hasSum_mul_right_mat hu V).tsum_eq
+  exact (q34 hu V).tsum_eq
 
-private lemma hasSum_duhamel_integrand {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (t : ℝ) :
+private lemma q37 {n : ℕ} (A B : Mat n) (t : ℝ) :
     HasSum (fun p : ℕ × ℕ =>
       ((((-(1 - t) : ℝ) : ℂ) ^ p.1 / (p.1.factorial : ℂ)) *
         (((-t : ℝ) : ℂ) ^ p.2 / (p.2.factorial : ℂ))) • (A ^ p.1 * B * A ^ p.2))
       (NormedSpace.exp (-((1 - t : ℝ) : ℂ) • A) * B * NormedSpace.exp (-((t : ℝ) : ℂ) • A)) := by
-  let u : ℕ → Matrix (Fin n) (Fin n) ℂ :=
+  let u : ℕ → Mat n :=
     fun p => (((-(1 - t) : ℝ) : ℂ) ^ p / (p.factorial : ℂ)) • A ^ p * B
-  let v : ℕ → Matrix (Fin n) (Fin n) ℂ :=
+  let v : ℕ → Mat n :=
     fun q => (((-t : ℝ) : ℂ) ^ q / (q.factorial : ℂ)) • A ^ q
   have h1 : HasSum (fun p : ℕ => (((-(1 - t) : ℝ) : ℂ) ^ p / (p.factorial : ℂ)) • A ^ p)
       (NormedSpace.exp (-((1 - t : ℝ) : ℂ) • A)) := by
-    have h := hasSum_exp_mat (-((1 - t : ℝ) : ℂ) • A)
+    have h := q28 (-((1 - t : ℝ) : ℂ) • A)
     have hfun : (fun p : ℕ => ((p.factorial : ℂ)⁻¹) • (-((1 - t : ℝ) : ℂ) • A) ^ p) =
         fun p : ℕ => (((-(1 - t) : ℝ) : ℂ) ^ p / (p.factorial : ℂ)) • A ^ p := by
       funext p
       rw [smul_pow, smul_smul, Complex.ofReal_neg, div_eq_inv_mul]
     rwa [hfun] at h
   have h1B : HasSum u (NormedSpace.exp (-((1 - t : ℝ) : ℂ) • A) * B) :=
-    hasSum_mul_right_mat h1 B
+    q34 h1 B
   have h2 : HasSum v (NormedSpace.exp (-((t : ℝ) : ℂ) • A)) := by
-    have h := hasSum_exp_mat (-((t : ℝ) : ℂ) • A)
+    have h := q28 (-((t : ℝ) : ℂ) • A)
     have hfun : (fun q : ℕ => ((q.factorial : ℂ)⁻¹) • (-((t : ℝ) : ℂ) • A) ^ q) = v := by
       funext q
       dsimp [v]
       rw [smul_pow, smul_smul, Complex.ofReal_neg, div_eq_inv_mul]
     rwa [hfun] at h
   have hu_dom : Summable (fun p : ℕ =>
-      (|1 - t| * ‖A‖) ^ p / (p.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ * ‖B‖) :=
-    (((hasSum_exp_real_aux (|1 - t| * ‖A‖)).summable.mul_right
-      ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖).mul_right ‖B‖)
+      (|1 - t| * ‖A‖) ^ p / (p.factorial : ℝ) * ‖oneMat n‖ * ‖B‖) :=
+    (((q26 (|1 - t| * ‖A‖)).summable.mul_right
+      ‖oneMat n‖).mul_right ‖B‖)
   have hu_le : ∀ p : ℕ, ‖u p‖ ≤
-      (|1 - t| * ‖A‖) ^ p / (p.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ * ‖B‖ := by
+      (|1 - t| * ‖A‖) ^ p / (p.factorial : ℝ) * ‖oneMat n‖ * ‖B‖ := by
     intro p
     dsimp [u]
     have hstep : ‖(((-(1 - t) : ℝ) : ℂ) ^ p / (p.factorial : ℂ)) • A ^ p‖ ≤
-        (|1 - t| * ‖A‖) ^ p / (p.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by
+        (|1 - t| * ‖A‖) ^ p / (p.factorial : ℝ) * ‖oneMat n‖ := by
       rw [norm_smul, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_neg,
         Complex.norm_natCast, mul_pow]
       calc |1 - t| ^ p / (p.factorial : ℝ) * ‖A ^ p‖
-          ≤ |1 - t| ^ p / (p.factorial : ℝ) * (‖A‖ ^ p * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-              mul_le_mul_of_nonneg_left (norm_mat_pow_le A p) (by positivity)
-        _ = |1 - t| ^ p * ‖A‖ ^ p / (p.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by ring
+          ≤ |1 - t| ^ p / (p.factorial : ℝ) * (‖A‖ ^ p * ‖oneMat n‖) :=
+              mul_le_mul_of_nonneg_left (q27 A p) (by positivity)
+        _ = |1 - t| ^ p * ‖A‖ ^ p / (p.factorial : ℝ) * ‖oneMat n‖ := by ring
     exact (norm_mul_le _ _).trans (mul_le_mul_of_nonneg_right hstep (norm_nonneg B))
   have hu_norm : Summable (fun p : ℕ => ‖u p‖) :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hu_le hu_dom
   have hv_dom : Summable (fun q : ℕ =>
-      (|t| * ‖A‖) ^ q / (q.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-    (hasSum_exp_real_aux (|t| * ‖A‖)).summable.mul_right ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖
+      (|t| * ‖A‖) ^ q / (q.factorial : ℝ) * ‖oneMat n‖) :=
+    (q26 (|t| * ‖A‖)).summable.mul_right ‖oneMat n‖
   have hv_le : ∀ q : ℕ, ‖v q‖ ≤
-      (|t| * ‖A‖) ^ q / (q.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by
+      (|t| * ‖A‖) ^ q / (q.factorial : ℝ) * ‖oneMat n‖ := by
     intro q
     dsimp [v]
     rw [norm_smul, norm_div, norm_pow, Complex.norm_real, Real.norm_eq_abs, abs_neg,
       Complex.norm_natCast, mul_pow]
     calc |t| ^ q / (q.factorial : ℝ) * ‖A ^ q‖
-        ≤ |t| ^ q / (q.factorial : ℝ) * (‖A‖ ^ q * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-            mul_le_mul_of_nonneg_left (norm_mat_pow_le A q) (by positivity)
-      _ = |t| ^ q * ‖A‖ ^ q / (q.factorial : ℝ) * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ := by ring
+        ≤ |t| ^ q / (q.factorial : ℝ) * (‖A‖ ^ q * ‖oneMat n‖) :=
+            mul_le_mul_of_nonneg_left (q27 A q) (by positivity)
+      _ = |t| ^ q * ‖A‖ ^ q / (q.factorial : ℝ) * ‖oneMat n‖ := by ring
   have hv_norm : Summable (fun q : ℕ => ‖v q‖) :=
     Summable.of_nonneg_of_le (fun _ => norm_nonneg _) hv_le hv_dom
   have hprod : HasSum (fun p : ℕ × ℕ => u p.1 * v p.2)
       (NormedSpace.exp (-((1 - t : ℝ) : ℂ) • A) * B * NormedSpace.exp (-((t : ℝ) : ℂ) • A)) :=
-    hasSum_prod_mul_mat h1B h2 hu_norm hv_norm
+    q36 h1B h2 hu_norm hv_norm
   have hfun_prod : (fun p : ℕ × ℕ => u p.1 * v p.2) =
       fun p : ℕ × ℕ =>
         ((((-(1 - t) : ℝ) : ℂ) ^ p.1 / (p.1.factorial : ℂ)) *
@@ -1308,15 +1313,15 @@ private lemma hasSum_duhamel_integrand {n : ℕ} (A B : Matrix (Fin n) (Fin n) �
     simp only [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_comm]
   rwa [hfun_prod] at hprod
 
-private lemma expTaylorCoeff_one {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
+private lemma q38 {n : ℕ} (A B : Mat n) :
     expTaylorCoeff A B 1 =
       -(∫ t in (0 : ℝ)..(1 : ℝ),
         NormedSpace.exp (-((1 - t : ℝ) : ℂ) • A) * B * NormedSpace.exp (-((t : ℝ) : ℂ) • A)) := by
   let bound : ℕ × ℕ → ℝ := fun p =>
     (‖A‖ ^ p.1 / (p.1.factorial : ℝ)) * (‖A‖ ^ p.2 / (p.2.factorial : ℝ)) *
-      (‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ * ‖B‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖)
+      (‖oneMat n‖ * ‖B‖ * ‖oneMat n‖)
   have hbound_sum : Summable bound := by
-    have h1 := (hasSum_exp_real_aux ‖A‖).summable
+    have h1 := (q26 ‖A‖).summable
     exact (h1.mul_of_nonneg h1 (fun _ => by positivity) (fun _ => by positivity)).mul_right _
   have hdom : HasSum
       (fun p : ℕ × ℕ => ∫ t in (0 : ℝ)..(1 : ℝ),
@@ -1331,7 +1336,7 @@ private lemma expTaylorCoeff_one {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
       (fun p => Filter.Eventually.of_forall fun t ht => ?_)
       (Filter.Eventually.of_forall fun _ _ => hbound_sum)
       intervalIntegrable_const
-      (Filter.Eventually.of_forall fun t _ => hasSum_duhamel_integrand A B t)
+      (Filter.Eventually.of_forall fun t _ => q37 A B t)
     rw [Set.uIoc_of_le zero_le_one] at ht
     have ht0 : 0 ≤ t := ht.1.le
     have ht1 : t ≤ 1 := ht.2
@@ -1342,25 +1347,25 @@ private lemma expTaylorCoeff_one {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
     have h1t : (1 - t) ^ p.1 ≤ 1 := pow_le_one₀ (by linarith) (by linarith)
     have htp : t ^ p.2 ≤ 1 := pow_le_one₀ ht0 ht1
     have hmat : ‖A ^ p.1 * B * A ^ p.2‖ ≤
-        ‖A‖ ^ p.1 * ‖A‖ ^ p.2 * (‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ * ‖B‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) := by
+        ‖A‖ ^ p.1 * ‖A‖ ^ p.2 * (‖oneMat n‖ * ‖B‖ * ‖oneMat n‖) := by
       calc ‖A ^ p.1 * B * A ^ p.2‖
           ≤ ‖A ^ p.1 * B‖ * ‖A ^ p.2‖ := norm_mul_le _ _
         _ ≤ (‖A ^ p.1‖ * ‖B‖) * ‖A ^ p.2‖ :=
               mul_le_mul_of_nonneg_right (norm_mul_le _ _) (norm_nonneg _)
-        _ ≤ ((‖A‖ ^ p.1 * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) * ‖B‖) *
-              (‖A‖ ^ p.2 * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-              mul_le_mul (mul_le_mul_of_nonneg_right (norm_mat_pow_le A p.1) (norm_nonneg B))
-                (norm_mat_pow_le A p.2) (norm_nonneg _) (by positivity)
+        _ ≤ ((‖A‖ ^ p.1 * ‖oneMat n‖) * ‖B‖) *
+              (‖A‖ ^ p.2 * ‖oneMat n‖) :=
+              mul_le_mul (mul_le_mul_of_nonneg_right (q27 A p.1) (norm_nonneg B))
+                (q27 A p.2) (norm_nonneg _) (by positivity)
         _ = ‖A‖ ^ p.1 * ‖A‖ ^ p.2 *
-              (‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ * ‖B‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) := by ring
+              (‖oneMat n‖ * ‖B‖ * ‖oneMat n‖) := by ring
     dsimp [bound]
     calc (1 - t) ^ p.1 / (p.1.factorial : ℝ) * (t ^ p.2 / (p.2.factorial : ℝ)) * ‖A ^ p.1 * B * A ^ p.2‖
         ≤ (1 / (p.1.factorial : ℝ)) * (1 / (p.2.factorial : ℝ)) *
             (‖A‖ ^ p.1 * ‖A‖ ^ p.2 *
-              (‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ * ‖B‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖)) := by
+              (‖oneMat n‖ * ‖B‖ * ‖oneMat n‖)) := by
             gcongr
       _ = ‖A‖ ^ p.1 / (p.1.factorial : ℝ) * (‖A‖ ^ p.2 / (p.2.factorial : ℝ)) *
-            (‖(1 : Matrix (Fin n) (Fin n) ℂ)‖ * ‖B‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) := by ring
+            (‖oneMat n‖ * ‖B‖ * ‖oneMat n‖) := by ring
   have hterm_val : ∀ p : ℕ × ℕ,
       -(∫ t in (0 : ℝ)..(1 : ℝ),
         ((((-(1 - t) : ℝ) : ℂ) ^ p.1 / (p.1.factorial : ℂ)) *
@@ -1384,7 +1389,7 @@ private lemma expTaylorCoeff_one {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
         rw [ha, hb, Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_pow, pow_add]
         ring
       rw [h1, intervalIntegral.integral_const_mul, intervalIntegral.integral_ofReal]
-    rw [hsc, integral_beta_nat p q, ← neg_smul]
+    rw [hsc, q33 p q, ← neg_smul]
     congr 1
     push_cast
     rw [pow_succ]
@@ -1404,7 +1409,7 @@ private lemma expTaylorCoeff_one {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
       (fun k : ℕ => (((-1 : ℂ) ^ (k + 1) / ((k + 1).factorial : ℂ)) • wordSum A B (k + 1) 1))
       (expTaylorCoeff A B 1) := by
     have h0 : HasSum (fun k : ℕ => (((-1 : ℂ) ^ k / (k.factorial : ℂ)) • wordSum A B k 1))
-        (expTaylorCoeff A B 1) := (summable_expTaylor_terms A B 1).of_norm.hasSum
+        (expTaylorCoeff A B 1) := (q29 A B 1).of_norm.hasSum
     rw [← hasSum_nat_add_iff' 1] at h0
     simpa [wordSum] using h0
   let e_all : (Σ k : ℕ, Fin (k + 1)) ≃ ℕ × ℕ :=
@@ -1424,7 +1429,7 @@ private lemma expTaylorCoeff_one {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
         NormedSpace.exp (-((1 - t : ℝ) : ℂ) • A) * B * NormedSpace.exp (-((t : ℝ) : ℂ) • A)) := by
     rw [← hsum_coeff.tsum_eq, ← hneg'.tsum_eq, ← e_all.tsum_eq, hsum_sigma.tsum_sigma]
     congr 1; funext k
-    rw [tsum_fintype, wordSum_one_right A B k, Finset.smul_sum]
+    rw [tsum_fintype, q23 A B k, Finset.smul_sum]
     simp only [e_all, Equiv.coe_fn_mk]
     rw [Fin.sum_univ_eq_sum_range
       (fun j => (((-1 : ℂ) ^ ((k - j) + j + 1) / (((k - j) + j + 1).factorial : ℂ)) •
@@ -1434,7 +1439,7 @@ private lemma expTaylorCoeff_one {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) :
     rw [hkj]
   exact htsum_eq
 
-private lemma integral_Ioc_zero_one_cpow {w : ℂ} (hw : 0 < w.re) :
+private lemma q39 {w : ℂ} (hw : 0 < w.re) :
     ∫ x in Set.Ioc (0 : ℝ) 1, (x : ℂ) ^ (w - 1) = w⁻¹ := by
   have hw_ne : w ≠ 0 := fun h => by rw [h] at hw; simp at hw
   rw [← intervalIntegral.integral_of_le zero_le_one]
@@ -1456,7 +1461,7 @@ private lemma integral_Ioc_zero_one_cpow {w : ℂ} (hw : 0 < w.re) :
           intro x hx
           rcases eq_or_lt_of_le hx.1 with rfl | hpos
           · simp [Complex.zero_cpow hw_ne, Real.zero_rpow hw.ne']
-          · exact norm_cpow_ofReal_pos hpos w
+          · exact q10 hpos w
         refine Filter.Tendsto.congr' (Filter.eventually_of_mem self_mem_nhdsWithin fun x hx => (heq x hx).symm) ?_
         have hcr : ContinuousWithinAt (fun x : ℝ => x ^ w.re) (Set.Icc 0 1) 0 :=
           (ContinuousOn.rpow_const continuousOn_id fun _ _ => Or.inr hw.le).continuousWithinAt
@@ -1478,14 +1483,14 @@ private lemma integral_Ioc_zero_one_cpow {w : ℂ} (hw : 0 < w.re) :
       intervalIntegral.intervalIntegrable_rpow' (by linarith : -1 < w.re - 1) |>.1
     refine hdom.mono' hmeas ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
-    rw [norm_cpow_ofReal_pos hx.1, Complex.sub_re, Complex.one_re]
+    rw [q10 hx.1, Complex.sub_re, Complex.one_re]
   rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le zero_le_one hcont hderiv hint]
   simp [Complex.zero_cpow hw_ne]
 
-private lemma matrixGammaExt_eq_matrixGamma {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) {c : ℝ}
+private lemma q40 {n : ℕ} (A B : Mat n) {c : ℝ}
     (hB : IsStrictlyAccretive B c) {s : ℂ} (hs : 0 < s.re) :
     matrixGammaExt A B s = matrixGamma A B s := by
-  have hint_all := integrableOn_matrixGamma_mat A B hB hs
+  have hint_all := q12 A B hB hs
   have hsplit_set : Set.Ioi (0 : ℝ) = Set.Ioc 0 1 ∪ Set.Ioi 1 := by
     ext x; simp only [Set.mem_Ioi, Set.mem_union, Set.mem_Ioc]
     constructor
@@ -1504,9 +1509,9 @@ private lemma matrixGammaExt_eq_matrixGamma {n : ℕ} (A B : Matrix (Fin n) (Fin
       (fun m : ℕ => ∫ x in Set.Ioc (0 : ℝ) 1, ((x : ℂ) ^ (s + (m : ℂ) - 1)) • expTaylorCoeff A B m)
       (∫ x in Set.Ioc (0 : ℝ) 1, ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B)) := by
     let coeff : ℕ → ℝ := fun m =>
-      (‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖
+      (‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖oneMat n‖
     have hcoeff_sum : Summable coeff :=
-      ((hasSum_exp_real_aux ‖B‖).summable.mul_right _).mul_right _
+      ((q26 ‖B‖).summable.mul_right _).mul_right _
     have hbound_int : IntegrableOn (fun x : ℝ => ∑' m : ℕ, x ^ (s.re - 1) * coeff m)
         (Set.Ioc (0 : ℝ) 1) volume := by
       have heq : (fun x : ℝ => ∑' m : ℕ, x ^ (s.re - 1) * coeff m) =
@@ -1526,18 +1531,18 @@ private lemma matrixGammaExt_eq_matrixGamma {n : ℕ} (A B : Matrix (Fin n) (Fin
       (Filter.Eventually.of_forall fun x => hcoeff_sum.mul_left _)
       hbound_int ?_
     · filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
-      rw [norm_smul, norm_cpow_ofReal_pos hx.1]
+      rw [norm_smul, q10 hx.1]
       have hre : (s + (m : ℂ) - 1).re = s.re - 1 + (m : ℝ) := by simp; ring
       rw [hre, Real.rpow_add hx.1, Real.rpow_natCast]
       have hxm : x ^ m ≤ 1 := pow_le_one₀ hx.1.le hx.2
       have hx_nn : 0 ≤ x ^ (s.re - 1) := Real.rpow_nonneg hx.1.le _
-      have hcoeff : ‖expTaylorCoeff A B m‖ ≤ coeff m := norm_expTaylorCoeff_le A B m
+      have hcoeff : ‖expTaylorCoeff A B m‖ ≤ coeff m := q30 A B m
       calc x ^ (s.re - 1) * x ^ m * ‖expTaylorCoeff A B m‖
           ≤ x ^ (s.re - 1) * 1 * coeff m :=
             mul_le_mul (mul_le_mul_of_nonneg_left hxm hx_nn) hcoeff (norm_nonneg _) (by positivity)
         _ = x ^ (s.re - 1) * coeff m := by ring
     · filter_upwards [ae_restrict_mem measurableSet_Ioc] with x hx
-      have h1 := (hasSum_expTaylorCoeff A B (x : ℂ)).const_smul ((x : ℂ) ^ (s - 1))
+      have h1 := (q31 A B (x : ℂ)).const_smul ((x : ℂ) ^ (s - 1))
       refine h1.congr_fun fun m => ?_
       rw [smul_smul]
       congr 1
@@ -1547,17 +1552,17 @@ private lemma matrixGammaExt_eq_matrixGamma {n : ℕ} (A B : Matrix (Fin n) (Fin
       ∫ x in Set.Ioc (0 : ℝ) 1, ((x : ℂ) ^ (s + (m : ℂ) - 1)) • expTaylorCoeff A B m =
         ((s + (m : ℂ))⁻¹) • expTaylorCoeff A B m := by
     intro m
-    rw [integral_smul_const, integral_Ioc_zero_one_cpow (by simp; linarith)]
+    rw [integral_smul_const, q39 (by simp; linarith)]
   exact (hdom.congr_fun fun m => (hterm m).symm).tsum_eq
 
-private lemma differentiableOn_punctured_series {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) (m₀ : ℕ) :
+private lemma q41 {n : ℕ} (A B : Mat n) (m₀ : ℕ) :
     DifferentiableOn ℂ
       (fun s : ℂ => ∑' m : ℕ, if m = m₀ then 0 else ((s + (m : ℂ))⁻¹) • expTaylorCoeff A B m)
       (Metric.ball (-(m₀ : ℂ)) (1 / 2)) := by
   let coeff : ℕ → ℝ := fun m =>
-    2 * ((‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖)
+    2 * ((‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖oneMat n‖)
   have hcoeff_sum : Summable coeff :=
-    (((hasSum_exp_real_aux ‖B‖).summable.mul_right _).mul_right _).mul_left 2
+    (((q26 ‖B‖).summable.mul_right _).mul_right _).mul_left 2
   refine Complex.differentiableOn_tsum_of_summable_norm hcoeff_sum (fun m => ?_) Metric.isOpen_ball
     (fun m s hs => ?_)
   · by_cases hm : m = m₀
@@ -1596,17 +1601,17 @@ private lemma differentiableOn_punctured_series {n : ℕ} (A B : Matrix (Fin n) 
         rw [inv_le_comm₀ (by linarith) (by norm_num)]
         linarith
       calc ‖s + (m : ℂ)‖⁻¹ * ‖expTaylorCoeff A B m‖
-          ≤ 2 * ((‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖) :=
-            mul_le_mul hinv (norm_expTaylorCoeff_le A B m) (norm_nonneg _) (by norm_num)
+          ≤ 2 * ((‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖oneMat n‖) :=
+            mul_le_mul hinv (q30 A B m) (norm_nonneg _) (by norm_num)
 
-private lemma differentiableOn_matrixGammaExt {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) {c : ℝ}
+private lemma q42 {n : ℕ} (A B : Mat n) {c : ℝ}
     (hB : IsStrictlyAccretive B c) :
     DifferentiableOn ℂ (matrixGammaExt A B) {s : ℂ | ∀ m : ℕ, s ≠ -(m : ℂ)} := by
   intro s₀ hs₀
   have htail : DifferentiableWithinAt ℂ
       (fun s : ℂ => ∫ x in Set.Ioi (1 : ℝ), ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B))
       {s : ℂ | ∀ m : ℕ, s ≠ -(m : ℂ)} s₀ :=
-    (differentiable_tailIntegral A B hB s₀).differentiableWithinAt
+    (q17 A B hB s₀).differentiableWithinAt
   have hseries : DifferentiableAt ℂ (fun s : ℂ => ∑' m : ℕ, ((s + (m : ℂ))⁻¹) • expTaylorCoeff A B m) s₀ := by
     let N : ℕ := Nat.ceil ‖s₀‖ + 2
     let δ : ℝ := min (1 / 2) (Finset.univ.inf' Finset.univ_nonempty
@@ -1619,9 +1624,9 @@ private lemma differentiableOn_matrixGammaExt {n : ℕ} (A B : Matrix (Fin n) (F
       exact hs₀ j.val (eq_neg_of_add_eq_zero_left h0)
     have hδ : 0 < δ := lt_min (by norm_num) (by linarith)
     let coeff : ℕ → ℝ := fun m =>
-      δ⁻¹ * ((‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖)
+      δ⁻¹ * ((‖B‖ ^ m / (m.factorial : ℝ)) * Real.exp ‖A‖ * ‖oneMat n‖)
     have hcoeff_sum : Summable coeff :=
-      (((hasSum_exp_real_aux ‖B‖).summable.mul_right _).mul_right _).mul_left _
+      (((q26 ‖B‖).summable.mul_right _).mul_right _).mul_left _
     have hball : DifferentiableOn ℂ
         (fun s : ℂ => ∑' m : ℕ, ((s + (m : ℂ))⁻¹) • expTaylorCoeff A B m)
         (Metric.ball s₀ δ) := by
@@ -1659,23 +1664,23 @@ private lemma differentiableOn_matrixGammaExt {n : ℕ} (A B : Matrix (Fin n) (F
       · rw [norm_smul, norm_inv]
         have hinv : ‖s + (m : ℂ)‖⁻¹ ≤ δ⁻¹ :=
           inv_anti₀ hδ (hlow m s hs)
-        exact mul_le_mul hinv (norm_expTaylorCoeff_le A B m) (norm_nonneg _) (by positivity)
+        exact mul_le_mul hinv (q30 A B m) (norm_nonneg _) (by positivity)
     exact hball.differentiableAt (Metric.ball_mem_nhds s₀ hδ)
   exact hseries.differentiableWithinAt.add htail
 
-private lemma tendsto_residue_matrixGammaExt {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℂ) {c : ℝ}
+private lemma q43 {n : ℕ} (A B : Mat n) {c : ℝ}
     (hB : IsStrictlyAccretive B c) (m₀ : ℕ) :
     Filter.Tendsto (fun s : ℂ => (s + (m₀ : ℂ)) • matrixGammaExt A B s)
       (nhdsWithin (-(m₀ : ℂ)) {-(m₀ : ℂ)}ᶜ) (nhds (expTaylorCoeff A B m₀)) := by
-  let rest : ℂ → Matrix (Fin n) (Fin n) ℂ :=
+  let rest : ℂ → Mat n :=
     fun s => ∑' m : ℕ, if m = m₀ then 0 else ((s + (m : ℂ))⁻¹) • expTaylorCoeff A B m
-  let tail : ℂ → Matrix (Fin n) (Fin n) ℂ :=
+  let tail : ℂ → Mat n :=
     fun s => ∫ x in Set.Ioi (1 : ℝ), ((x : ℂ) ^ (s - 1)) • NormedSpace.exp (-A - (x : ℂ) • B)
   have hrest_cont : ContinuousAt rest (-(m₀ : ℂ)) :=
-    ((differentiableOn_punctured_series A B m₀).differentiableAt
+    ((q41 A B m₀).differentiableAt
       (Metric.ball_mem_nhds _ (by norm_num))).continuousAt
   have htail_cont : ContinuousAt tail (-(m₀ : ℂ)) :=
-    (differentiable_tailIntegral A B hB (-(m₀ : ℂ))).continuousAt
+    (q17 A B hB (-(m₀ : ℂ))).continuousAt
   have hev : ∀ᶠ s in nhdsWithin (-(m₀ : ℂ)) {-(m₀ : ℂ)}ᶜ,
       (s + (m₀ : ℂ)) • matrixGammaExt A B s =
         expTaylorCoeff A B m₀ + (s + (m₀ : ℂ)) • (rest s + tail s) := by
@@ -1687,11 +1692,11 @@ private lemma tendsto_residue_matrixGammaExt {n : ℕ} (A B : Matrix (Fin n) (Fi
       intro h0
       exact hs_ne (Set.mem_singleton_iff.mpr (eq_neg_of_add_eq_zero_left h0))
     have hsum_rest : Summable (fun m : ℕ =>
-        if m = m₀ then (0 : Matrix (Fin n) (Fin n) ℂ) else ((s + (m : ℂ))⁻¹) • expTaylorCoeff A B m) := by
+        if m = m₀ then (0 : Mat n) else ((s + (m : ℂ))⁻¹) • expTaylorCoeff A B m) := by
       refine Summable.of_norm ?_
       refine Summable.of_nonneg_of_le (fun _ => norm_nonneg _) (fun m => ?_)
-        ((((hasSum_exp_real_aux ‖B‖).summable.mul_right (Real.exp ‖A‖)).mul_right
-          ‖(1 : Matrix (Fin n) (Fin n) ℂ)‖).mul_left (2 : ℝ))
+        ((((q26 ‖B‖).summable.mul_right (Real.exp ‖A‖)).mul_right
+          ‖oneMat n‖).mul_left (2 : ℝ))
       by_cases hm : m = m₀
       · simp only [hm, ↓reduceIte, norm_zero]; positivity
       · simp only [hm, ↓reduceIte, norm_smul, norm_inv]
@@ -1707,7 +1712,7 @@ private lemma tendsto_residue_matrixGammaExt {n : ℕ} (A B : Matrix (Fin n) (Fi
           rw [heq, norm_neg] at htri; linarith
         have hinv : ‖s + (m : ℂ)‖⁻¹ ≤ 2 := by
           rw [inv_le_comm₀ (by linarith) (by norm_num)]; linarith
-        exact mul_le_mul hinv (norm_expTaylorCoeff_le A B m) (norm_nonneg _) (by norm_num)
+        exact mul_le_mul hinv (q30 A B m) (norm_nonneg _) (by norm_num)
     have hsplit_sum : (∑' m : ℕ, ((s + (m : ℂ))⁻¹) • expTaylorCoeff A B m) =
         ((s + (m₀ : ℂ))⁻¹) • expTaylorCoeff A B m₀ + rest s := by
       have hsingle : HasSum (fun m : ℕ =>
@@ -1740,7 +1745,7 @@ private lemma tendsto_residue_matrixGammaExt {n : ℕ} (A B : Matrix (Fin n) (Fi
     simpa using h1.smul h2
   simpa using tendsto_const_nhds.add hlim0
 
-private lemma part3 (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (c : ℝ)
+private lemma part3 (n : ℕ) (A B : Mat n) (c : ℝ)
     (hB : IsStrictlyAccretive B c) :
     (∀ s : ℂ, 0 < s.re → matrixGammaExt A B s = matrixGamma A B s) ∧
     DifferentiableOn ℂ (matrixGammaExt A B) {s : ℂ | ∀ m : ℕ, s ≠ -(m : ℂ)} ∧
@@ -1750,15 +1755,15 @@ private lemma part3 (n : ℕ) (A B : Matrix (Fin n) (Fin n) ℂ) (c : ℝ)
     expTaylorCoeff A B 1 =
       -(∫ t in (0 : ℝ)..(1 : ℝ),
         NormedSpace.exp (-((1 - t : ℝ) : ℂ) • A) * B * NormedSpace.exp (-((t : ℝ) : ℂ) • A)) :=
-  ⟨fun _ hs => matrixGammaExt_eq_matrixGamma A B hB hs,
-    differentiableOn_matrixGammaExt A B hB,
-    tendsto_residue_matrixGammaExt A B hB,
-    expTaylorCoeff_zero A B,
-    expTaylorCoeff_one A B⟩
+  ⟨fun _ hs => q40 A B hB hs,
+    q42 A B hB,
+    q43 A B hB,
+    q32 A B,
+    q38 A B⟩
 
 /-! ### Section 4 & 5: Explicit `2 × 2` non-commuting closed form and strict defect -/
 
-private lemma isStrictlyAccretive_diagB {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) :
+private lemma q44 {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) :
     IsStrictlyAccretive (diagB lam mu) (min lam mu) := by
   refine ⟨lt_min hlam hmu, fun v => ?_⟩
   rw [PiLp.inner_apply, EuclideanSpace.norm_sq_eq, Fin.sum_univ_two, Fin.sum_univ_two,
@@ -1785,7 +1790,7 @@ private lemma isStrictlyAccretive_diagB {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0
   have hmin1 := mul_le_mul_of_nonneg_right (min_le_right lam mu) (sq_nonneg ‖v 1‖)
   linarith
 
-private lemma exp_upperTri_diag (a c : ℂ) {lam mu : ℝ} (hne : lam ≠ mu) {x : ℝ} (hx : 0 < x) :
+private lemma q45 (a c : ℂ) {lam mu : ℝ} (hne : lam ≠ mu) {x : ℝ} (hx : 0 < x) :
     NormedSpace.exp (-upperTriA a c - (x : ℂ) • diagB lam mu) =
       !![Complex.exp (-a - (x : ℂ) * (lam : ℂ)),
          -c * Complex.exp (-a) *
@@ -1796,17 +1801,17 @@ private lemma exp_upperTri_diag (a c : ℂ) {lam mu : ℝ} (hne : lam ≠ mu) {x
     refine mul_ne_zero (sub_ne_zero.mpr (fun h => hne (Complex.ofReal_injective h).symm))
       (Complex.ofReal_ne_zero.mpr hx.ne')
   let q : ℂ := c / (((mu : ℂ) - (lam : ℂ)) * (x : ℂ))
-  let P : Matrix (Fin 2) (Fin 2) ℂ := !![1, q; 0, 1]
-  let Pinv : Matrix (Fin 2) (Fin 2) ℂ := !![1, -q; 0, 1]
+  let P : Mat2 := !![1, q; 0, 1]
+  let Pinv : Mat2 := !![1, -q; 0, 1]
   have hPP : P * Pinv = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [P, Pinv, Matrix.mul_apply, Fin.sum_univ_two]
   have hPinvP : Pinv * P = 1 := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [P, Pinv, Matrix.mul_apply, Fin.sum_univ_two]
-  let uP : (Matrix (Fin 2) (Fin 2) ℂ)ˣ := ⟨P, Pinv, hPP, hPinvP⟩
+  let uP : (Mat2)ˣ := ⟨P, Pinv, hPP, hPinvP⟩
   let d : Fin 2 → ℂ := ![-a - (x : ℂ) * (lam : ℂ), -a - (x : ℂ) * (mu : ℂ)]
   have hconj : -upperTriA a c - (x : ℂ) • diagB lam mu =
-      (uP : Matrix (Fin 2) (Fin 2) ℂ) * Matrix.diagonal d *
-        ((uP⁻¹ : (Matrix (Fin 2) (Fin 2) ℂ)ˣ) : Matrix (Fin 2) (Fin 2) ℂ) := by
+      (uP : Mat2) * Matrix.diagonal d *
+        ((uP⁻¹ : (Mat2)ˣ) : Mat2) := by
     change -upperTriA a c - (x : ℂ) • diagB lam mu = P * Matrix.diagonal d * Pinv
     ext i j
     fin_cases i <;> fin_cases j <;>
@@ -1822,7 +1827,7 @@ private lemma exp_upperTri_diag (a c : ℂ) {lam mu : ℝ} (hne : lam ≠ mu) {x
   fin_cases i <;> fin_cases j <;>
     simp only [P, Pinv, d, Matrix.mul_apply, Matrix.diagonal_apply, Fin.sum_univ_two,
       Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-      pi_exp_apply, Fin.isValue] <;> simp
+      q1, Fin.isValue] <;> simp
   dsimp [q]
   have h1 : Complex.exp (-a - (x : ℂ) * (lam : ℂ)) =
       Complex.exp (-a) * Complex.exp (-((x : ℂ) * (lam : ℂ))) := by
@@ -1834,7 +1839,7 @@ private lemma exp_upperTri_diag (a c : ℂ) {lam mu : ℝ} (hne : lam ≠ mu) {x
   field_simp [hden]
   ring
 
-private lemma integral_frullani_cpow {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hne : lam ≠ mu)
+private lemma q46 {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hne : lam ≠ mu)
     {s : ℂ} (hs : 0 < s.re) :
     ∫ x in Set.Ioi (0 : ℝ),
         (x : ℂ) ^ (s - 1) *
@@ -1894,13 +1899,13 @@ private lemma integral_frullani_cpow {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < 
       have hdom : Integrable
           (fun p : ℝ × ℝ => (p.1 ^ (s.re - 1) * Real.exp (-a * p.1)) * (1 : ℝ))
           ((volume.restrict (Set.Ioi (0 : ℝ))).prod (volume.restrict (Set.Ioc a b))) :=
-        (integrableOn_rpow_exp_neg_mul hs ha).mul_prod
+        (q8 hs ha).mul_prod
           (integrableOn_const (hs := measure_Ioc_lt_top.ne))
       refine hdom.mono' hmeas ?_
       rw [Measure.prod_restrict]
       filter_upwards [ae_restrict_mem (measurableSet_Ioi.prod measurableSet_Ioc)] with ⟨x, t⟩ ⟨hx, ht⟩
       rw [Set.mem_Ioi] at hx
-      rw [Function.uncurry, norm_mul, norm_cpow_ofReal_pos hx, Complex.sub_re, Complex.one_re,
+      rw [Function.uncurry, norm_mul, q10 hx, Complex.sub_re, Complex.one_re,
         Complex.norm_exp, mul_one]
       have hre : (-((t : ℂ) * (x : ℂ))).re = -t * x := by simp
       rw [hre]
@@ -1932,7 +1937,7 @@ private lemma integral_frullani_cpow {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < 
       rcases le_or_gt lam mu with hle | hgt
       · rw [Set.uIcc_of_le hle] at ht; linarith [ht.1]
       · rw [Set.uIcc_of_ge hgt.le] at ht; linarith [ht.1]
-    exact integral_cpow_mul_exp_neg_mul ht_pos hs
+    exact q18 ht_pos hs
   rw [hval, div_eq_inv_mul, mul_assoc, mul_comm ((mu : ℂ) - (lam : ℂ))⁻¹]
 
 private lemma part4 (a c : ℂ) (lam mu : ℝ) (hlam : 0 < lam) (hmu : 0 < mu) (hne : lam ≠ mu) :
@@ -1956,8 +1961,8 @@ private lemma part4 (a c : ℂ) (lam mu : ℝ) (hlam : 0 < lam) (hmu : 0 < mu) (
             ((1 - s) * ((lam : ℂ) - (mu : ℂ)))))) ∧
     matrixGamma (upperTriA a c) (diagB lam mu) 1 0 1 =
       -c * Complex.exp (-a) * (((Real.log mu - Real.log lam) / (mu - lam) : ℝ) : ℂ) := by
-  have hacc := isStrictlyAccretive_diagB hlam hmu
-  refine ⟨?_, fun x hx => exp_upperTri_diag a c hne hx, ?_, ?_⟩
+  have hacc := q44 hlam hmu
+  refine ⟨?_, fun x hx => q45 a c hne hx, ?_, ?_⟩
   · intro hc heq
     have h01 := congrFun (congrFun heq 0) 1
     simp only [upperTriA, diagB, Matrix.mul_apply, Fin.sum_univ_two, Matrix.of_apply,
@@ -1968,42 +1973,42 @@ private lemma part4 (a c : ℂ) (lam mu : ℝ) (hlam : 0 < lam) (hmu : 0 < mu) (
   · intro s hs
     have h00 : matrixGamma (upperTriA a c) (diagB lam mu) s 0 0 =
         Complex.Gamma s * Complex.exp (-a) * (lam : ℂ) ^ (-s) := by
-      rw [matrixGamma_entry _ _ hacc hs 0 0]
+      rw [q19 _ _ hacc hs 0 0]
       have hcongr : ∀ x ∈ Set.Ioi (0 : ℝ),
           (x : ℂ) ^ (s - 1) * (NormedSpace.exp (-upperTriA a c - (x : ℂ) • diagB lam mu) 0 0) =
           Complex.exp (-a) * ((x : ℂ) ^ (s - 1) * Complex.exp (-((lam : ℂ) * (x : ℂ)))) := by
         intro x hx
-        rw [exp_upperTri_diag a c hne (Set.mem_Ioi.mp hx)]
+        rw [q45 a c hne (Set.mem_Ioi.mp hx)]
         simp only [Matrix.of_apply, Matrix.cons_val_zero]
         rw [show -a - (x : ℂ) * (lam : ℂ) = -a + -((lam : ℂ) * (x : ℂ)) by ring, Complex.exp_add]
         ring
       rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul,
-        integral_cpow_mul_exp_neg_mul hlam hs]
+        q18 hlam hs]
       ring
     have h11 : matrixGamma (upperTriA a c) (diagB lam mu) s 1 1 =
         Complex.Gamma s * Complex.exp (-a) * (mu : ℂ) ^ (-s) := by
-      rw [matrixGamma_entry _ _ hacc hs 1 1]
+      rw [q19 _ _ hacc hs 1 1]
       have hcongr : ∀ x ∈ Set.Ioi (0 : ℝ),
           (x : ℂ) ^ (s - 1) * (NormedSpace.exp (-upperTriA a c - (x : ℂ) • diagB lam mu) 1 1) =
           Complex.exp (-a) * ((x : ℂ) ^ (s - 1) * Complex.exp (-((mu : ℂ) * (x : ℂ)))) := by
         intro x hx
-        rw [exp_upperTri_diag a c hne (Set.mem_Ioi.mp hx)]
+        rw [q45 a c hne (Set.mem_Ioi.mp hx)]
         simp only [Matrix.of_apply, Matrix.cons_val_one, Matrix.cons_val_zero]
         rw [show -a - (x : ℂ) * (mu : ℂ) = -a + -((mu : ℂ) * (x : ℂ)) by ring, Complex.exp_add]
         ring
       rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul,
-        integral_cpow_mul_exp_neg_mul hmu hs]
+        q18 hmu hs]
       ring
     have h10 : matrixGamma (upperTriA a c) (diagB lam mu) s 1 0 = 0 := by
-      rw [matrixGamma_entry _ _ hacc hs 1 0]
+      rw [q19 _ _ hacc hs 1 0]
       have hcongr : ∀ x ∈ Set.Ioi (0 : ℝ),
           (x : ℂ) ^ (s - 1) * (NormedSpace.exp (-upperTriA a c - (x : ℂ) • diagB lam mu) 1 0) = 0 := by
         intro x hx
-        rw [exp_upperTri_diag a c hne (Set.mem_Ioi.mp hx)]
+        rw [q45 a c hne (Set.mem_Ioi.mp hx)]
         simp
       rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_zero]
     refine ⟨h00, h11, h10, fun hs1 => ?_⟩
-    rw [matrixGamma_entry _ _ hacc hs 0 1]
+    rw [q19 _ _ hacc hs 0 1]
     have hcongr : ∀ x ∈ Set.Ioi (0 : ℝ),
         (x : ℂ) ^ (s - 1) * (NormedSpace.exp (-upperTriA a c - (x : ℂ) • diagB lam mu) 0 1) =
         (-c * Complex.exp (-a)) *
@@ -2011,11 +2016,11 @@ private lemma part4 (a c : ℂ) (lam mu : ℝ) (hlam : 0 < lam) (hmu : 0 < mu) (
             ((Complex.exp (-((x : ℂ) * (lam : ℂ))) - Complex.exp (-((x : ℂ) * (mu : ℂ)))) /
               (((mu : ℂ) - (lam : ℂ)) * (x : ℂ)))) := by
       intro x hx
-      rw [exp_upperTri_diag a c hne (Set.mem_Ioi.mp hx)]
+      rw [q45 a c hne (Set.mem_Ioi.mp hx)]
       simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
       ring
     rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul,
-      integral_frullani_cpow hlam hmu hne hs]
+      q46 hlam hmu hne hs]
     have h1s : 1 - s ≠ 0 := sub_ne_zero.mpr hs1.symm
     have hint_t : ∫ t in lam..mu, (t : ℂ) ^ (-s) =
         ((mu : ℂ) ^ (1 - s) - (lam : ℂ) ^ (1 - s)) / (1 - s) := by
@@ -2044,7 +2049,7 @@ private lemma part4 (a c : ℂ) (lam mu : ℝ) (hlam : 0 < lam) (hmu : 0 < mu) (
       sub_ne_zero.mpr fun h => hne (Complex.ofReal_injective h)
     field_simp [h1s, hml, hlm]
     ring
-  · rw [matrixGamma_entry _ _ hacc (by simp : (0 : ℝ) < (1 : ℂ).re) 0 1]
+  · rw [q19 _ _ hacc (by simp : (0 : ℝ) < (1 : ℂ).re) 0 1]
     have hcongr : ∀ x ∈ Set.Ioi (0 : ℝ),
         (x : ℂ) ^ ((1 : ℂ) - 1) * (NormedSpace.exp (-upperTriA a c - (x : ℂ) • diagB lam mu) 0 1) =
         (-c * Complex.exp (-a)) *
@@ -2052,11 +2057,11 @@ private lemma part4 (a c : ℂ) (lam mu : ℝ) (hlam : 0 < lam) (hmu : 0 < mu) (
             ((Complex.exp (-((x : ℂ) * (lam : ℂ))) - Complex.exp (-((x : ℂ) * (mu : ℂ)))) /
               (((mu : ℂ) - (lam : ℂ)) * (x : ℂ)))) := by
       intro x hx
-      rw [exp_upperTri_diag a c hne (Set.mem_Ioi.mp hx)]
+      rw [q45 a c hne (Set.mem_Ioi.mp hx)]
       simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one]
       ring
     rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul,
-      integral_frullani_cpow hlam hmu hne (by simp), Complex.Gamma_one]
+      q46 hlam hmu hne (by simp), Complex.Gamma_one]
     have hint_inv : ∫ t in lam..mu, (t : ℂ) ^ (-(1 : ℂ)) =
         (((Real.log mu - Real.log lam : ℝ)) : ℂ) := by
       have heq : (fun t : ℝ => (t : ℂ) ^ (-(1 : ℂ))) = fun t : ℝ => ((t⁻¹ : ℝ) : ℂ) := by
@@ -2081,16 +2086,16 @@ private lemma part4 (a c : ℂ) (lam mu : ℝ) (hlam : 0 < lam) (hmu : 0 < mu) (
     rw [hint_inv, Complex.ofReal_div, Complex.ofReal_sub, Complex.ofReal_sub]
     ring
 
-private lemma exp_neg_upperTriA (a c : ℂ) :
+private lemma q47 (a c : ℂ) :
     NormedSpace.exp (-upperTriA a c) = !![Complex.exp (-a), -c * Complex.exp (-a); 0, Complex.exp (-a)] := by
-  let S : Matrix (Fin 2) (Fin 2) ℂ := (-a) • (1 : Matrix (Fin 2) (Fin 2) ℂ)
-  let N : Matrix (Fin 2) (Fin 2) ℂ := !![0, -c; 0, 0]
+  let S : Mat2 := (-a) • (1 : Mat2)
+  let N : Mat2 := !![0, -c; 0, 0]
   have hsplit : -upperTriA a c = S + N := by
     ext i j; fin_cases i <;> fin_cases j <;> simp [upperTriA, S, N]
   have hcomm : Commute S N := by
     show S * N = N * S
     simp [S]
-  have hS : NormedSpace.exp S = Complex.exp (-a) • (1 : Matrix (Fin 2) (Fin 2) ℂ) := by
+  have hS : NormedSpace.exp S = Complex.exp (-a) • (1 : Mat2) := by
     have hdiag : S = Matrix.diagonal (fun _ : Fin 2 => -a) := by
       ext i j; fin_cases i <;> fin_cases j <;> simp [S]
     rw [hdiag, Matrix.exp_diagonal]
@@ -2111,7 +2116,7 @@ private lemma exp_neg_upperTriA (a c : ℂ) :
   rw [hsplit, Matrix.exp_add_of_commute _ _ hcomm, hS, hN, Matrix.smul_mul, Matrix.one_mul]
   ext i j; fin_cases i <;> fin_cases j <;> simp [N, mul_comm]
 
-private lemma log_mean_ne_inv {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hne : lam ≠ mu) :
+private lemma q48 {lam mu : ℝ} (hlam : 0 < lam) (hmu : 0 < mu) (hne : lam ≠ mu) :
     (Real.log mu - Real.log lam) / (mu - lam) ≠ mu⁻¹ ∧
     (Real.log mu - Real.log lam) / (mu - lam) ≠ lam⁻¹ := by
   have h1 : Real.log (mu / lam) < mu / lam - 1 :=
@@ -2146,8 +2151,8 @@ private lemma part5 (a c : ℂ) (lam mu : ℝ) (hlam : 0 < lam) (hmu : 0 < mu)
     matrixGamma (upperTriA a c) (diagB lam mu) 1 ≠
       Complex.Gamma 1 • (diagB lam⁻¹ mu⁻¹ * NormedSpace.exp (-upperTriA a c)) := by
   have h01 := (part4 a c lam mu hlam hmu hne).2.2.2
-  have hexpA := exp_neg_upperTriA a c
-  have hlog_ne := log_mean_ne_inv hlam hmu hne
+  have hexpA := q47 a c
+  have hlog_ne := q48 hlam hmu hne
   have hce : -c * Complex.exp (-a) ≠ 0 := mul_ne_zero (neg_ne_zero.mpr hc) (Complex.exp_ne_zero _)
   constructor
   · intro heq
