@@ -1726,6 +1726,101 @@ theorem five_dvd_face_hypotenuse {q a b c f h : ℕ} (ha : a = 354144 * q)
     simpa [Nat.add_sub_cancel] using Nat.dvd_sub h25fc h25c
   exact (by norm_num : Nat.Prime 5).dvd_of_dvd_pow (dvd_trans (by norm_num : (5:ℕ) ∣ 25) h25f)
 
+/-- A prime `p ≡ 3 (mod 4)` dividing `m^2 + n^2` divides both `m` and `n`: otherwise `-1`
+would be a square modulo `p`. -/
+theorem dvd_of_dvd_sq_add_sq {p m n : ℕ} (hp : p.Prime) (h4 : p % 4 = 3)
+    (h : p ∣ m ^ 2 + n ^ 2) : p ∣ m ∧ p ∣ n := by
+  haveI : Fact p.Prime := ⟨hp⟩
+  have hzero : ((m : ZMod p) ^ 2 + (n : ZMod p) ^ 2) = 0 := by
+    have h1 : ((m ^ 2 + n ^ 2 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr h
+    push_cast at h1
+    exact h1
+  have hn : (n : ZMod p) = 0 := by
+    by_contra hn0
+    exact ZMod.mod_four_ne_three_of_sq_eq_neg_sq (x := (n : ZMod p)) (y := (m : ZMod p)) hn0
+      (by linear_combination hzero) h4
+  have hm : (m : ZMod p) = 0 := by
+    have : (m : ZMod p) ^ 2 = 0 := by
+      rw [← hzero, hn]; ring
+    exact pow_eq_zero_iff (n := 2) (by norm_num) |>.mp this
+  exact ⟨(ZMod.natCast_eq_zero_iff _ _).mp hm, (ZMod.natCast_eq_zero_iff _ _).mp hn⟩
+
+/-- In the pinned window `h = 164833*q` is the hypotenuse of the face `(b,c)`, and
+`164833 = 191*863` with both factors `≡ 3 (mod 4)`; hence both legs are divisible by
+`164833`. -/
+theorem h1_dvd_edges {q b c h : ℕ} (hb : h ^ 2 = b ^ 2 + c ^ 2) (hh : h = 164833 * q) :
+    164833 ∣ b ∧ 164833 ∣ c := by
+  have h191 : (191 : ℕ) ∣ h := ⟨863 * q, by rw [hh]; ring⟩
+  have h863 : (863 : ℕ) ∣ h := ⟨191 * q, by rw [hh]; ring⟩
+  have hb191 : (191 : ℕ) ∣ b ^ 2 + c ^ 2 := by
+    rw [← hb]
+    exact dvd_trans (by norm_num : (191 : ℕ) ∣ 191 ^ 2) (pow_dvd_pow_of_dvd h191 2)
+  have hb863 : (863 : ℕ) ∣ b ^ 2 + c ^ 2 := by
+    rw [← hb]
+    exact dvd_trans (by norm_num : (863 : ℕ) ∣ 863 ^ 2) (pow_dvd_pow_of_dvd h863 2)
+  obtain ⟨h1, h2⟩ := dvd_of_dvd_sq_add_sq (by norm_num) (by norm_num) hb191
+  obtain ⟨h3, h4⟩ := dvd_of_dvd_sq_add_sq (by norm_num) (by norm_num) hb863
+  exact ⟨Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h1 h3,
+    Nat.Coprime.mul_dvd_of_dvd_of_dvd (by norm_num) h2 h4⟩
+
+/-- There is no perfect square strictly between `s^2` and `(s+1)^2`. -/
+theorem no_sq_between (s : ℕ) {N : ℕ} (h1 : s ^ 2 < N) (h2 : N < (s + 1) ^ 2)
+    {f : ℕ} (hf : f ^ 2 = N) : False := by
+  rcases lt_or_ge f (s + 1) with h | h
+  · have hle : f ^ 2 ≤ s ^ 2 := Nat.pow_le_pow_left (by omega : f ≤ s) 2
+    omega
+  · have hge : (s + 1) ^ 2 ≤ f ^ 2 := Nat.pow_le_pow_left (by omega : s + 1 ≤ f) 2
+    omega
+
+set_option maxHeartbeats 4000000 in
+/-- The final pinned case of exponent eight: `a = 354144*q`, `h = 164833*q` and
+`5 ∣ c` force `b = 164833*β`, `c = 164833*5*γ₁` with `β^2 + (5γ₁)^2 = q^2`.  The
+classification of that short list of Pythagorean pairs is done by splitting the
+narrow windows for `q` and `γ₁` and comparing `Nat.sqrt` of `q^2 - (5γ₁)^2` — the
+kernel never has to decide a three-million-element `Finset` membership, so the
+elaboration stays inside a few hundred megabytes.  In the ten surviving pairs the
+face hypotenuse `f` would satisfy `f^2 = 5^16*q^2 - (824165*γ₁)^2`, whose floor
+square root is checked directly. -/
+theorem no_pinned_case {q a b c f h : ℕ} (hq : q.Prime) (hlo : 313 ≤ q) (hhi : q ≤ 417)
+    (hc0 : 0 < c) (pc5 : 5 ∣ c) (ha : a = 354144 * q) (hh : h = 164833 * q)
+    (hb : h ^ 2 = b ^ 2 + c ^ 2) (hf : f ^ 2 = a ^ 2 + b ^ 2) : False := by
+  subst ha
+  obtain ⟨hdb, hdc⟩ := h1_dvd_edges hb hh
+  obtain ⟨β, rfl⟩ := hdb
+  obtain ⟨γ, rfl⟩ := hdc
+  subst hh
+  have hbg : β ^ 2 + γ ^ 2 = q ^ 2 := by
+    have e : 164833 ^ 2 * (β ^ 2 + γ ^ 2) = 164833 ^ 2 * q ^ 2 := by
+      calc 164833 ^ 2 * (β ^ 2 + γ ^ 2) = (164833 * β) ^ 2 + (164833 * γ) ^ 2 := by ring
+        _ = (164833 * q) ^ 2 := hb.symm
+        _ = 164833 ^ 2 * q ^ 2 := by ring
+    exact Nat.mul_left_cancel (by norm_num : 0 < 164833 ^ 2) e
+  have h5γ : 5 ∣ γ := by
+    refine (Nat.Coprime.dvd_of_dvd_mul_left (by norm_num : Nat.Coprime 5 164833)) ?_
+    simpa using pc5
+  obtain ⟨γ₁, rfl⟩ := h5γ
+  have hγlo : 1 ≤ γ₁ := by nlinarith
+  have hγhi : γ₁ ≤ 83 := by nlinarith
+  set N := q ^ 2 - (5 * γ₁) ^ 2 with hNdef
+  have hN : β ^ 2 = N := by rw [hNdef]; omega
+  set M := 354144 ^ 2 * q ^ 2 + 164833 ^ 2 * N with hMdef
+  have hM : f ^ 2 = M := by
+    rw [hMdef, hf]
+    rw [show (164833 * β) ^ 2 = 164833 ^ 2 * β ^ 2 by ring, hN]
+    ring
+  interval_cases q <;> norm_num at hq
+  all_goals
+    interval_cases γ₁ <;>
+    first
+    | exfalso
+      have h1 : (Nat.sqrt N) ^ 2 < N := by rw [hNdef]; norm_num
+      exact no_sq_between (Nat.sqrt N) h1 (Nat.lt_succ_sqrt' N) hN
+    | exfalso
+      have h1 : (Nat.sqrt M) ^ 2 < M := by rw [hMdef, hNdef]; norm_num
+      exact no_sq_between (Nat.sqrt M) h1 (Nat.lt_succ_sqrt' M) hM
+    | exfalso
+      nlinarith [sq_nonneg β]
+
 /-- `r ^ 2 - s ^ 2` is coprime to `r * s` when `r` and `s` are coprime. -/
 lemma isCoprime_sq_sub {r s : ℤ} (h : IsCoprime r s) : IsCoprime (r ^ 2 - s ^ 2) (r * s) := by
   apply IsCoprime.mul_right
