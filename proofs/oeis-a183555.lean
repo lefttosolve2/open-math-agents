@@ -1,126 +1,73 @@
 import OMAStatements.S_oeis_a183555
-
 -- Source proof: https://github.com/lefttosolve2/open-math-agents/pull/74044
-
-
 namespace OMA.S_oeis_a183556
-
 open scoped BigOperators
-
-
 noncomputable def phi : ℝ := (1 + Real.sqrt 5) / 2
-
-
-
 def inWL (m : ℕ) : Prop := ∃ k : ℕ, m = Nat.floor ((k : ℝ) * phi)
-
-
-
 def inWU (m : ℕ) : Prop := ∃ k : ℕ, m = Nat.floor ((k : ℝ) * (phi + 1))
-
-
-
-
 noncomputable def a179319 (m : ℕ) : ℤ :=
   ∑ l ∈ Finset.range (m + 1),
     @ite ℤ (inWL l ∧ inWU (m - l)) (Classical.propDecidable _) ((-1 : ℤ) ^ l) 0
-
-
-
 def a059973 : ℕ → ℕ
   | 0 => 0
   | 1 => 1
   | 2 => 1
   | 3 => 2
   | n + 4 => 4 * a059973 (n + 2) + a059973 n
-
-
 end OMA.S_oeis_a183556
-
-
-
 open OMA.S_oeis_a183556
 open scoped BigOperators
-
 namespace OMA_Proof_a183556
-
-
-
 lemma sqrt5_sq : (Real.sqrt 5) ^ 2 = 5 := by
   norm_num
-
 lemma sqrt5_gt_two : (2 : ℝ) < Real.sqrt 5 := by
   have h : (2 : ℝ) ^ 2 < (Real.sqrt 5) ^ 2 := by rw [sqrt5_sq]; norm_num
   nlinarith [Real.sqrt_nonneg 5]
-
 lemma sqrt5_lt_three : Real.sqrt 5 < 3 := by
   have h : (Real.sqrt 5) ^ 2 < (3 : ℝ) ^ 2 := by rw [sqrt5_sq]; norm_num
   nlinarith [Real.sqrt_nonneg 5]
-
 lemma phi_gt_one : (1 : ℝ) < phi := by
   unfold phi; linarith [sqrt5_gt_two]
-
 lemma phi_pos : (0 : ℝ) < phi := by
   linarith [phi_gt_one]
-
 lemma phi_lt_two : phi < 2 := by
   unfold phi; linarith [sqrt5_lt_three]
-
 lemma phi_sq : phi ^ 2 = phi + 1 := by
   unfold phi
   have h := sqrt5_sq
   nlinarith
-
 lemma inv_phi : 1 / phi = phi - 1 := by
   have hpos : phi ≠ 0 := ne_of_gt phi_pos
   field_simp
   linarith [phi_sq]
-
 lemma inv_phi_sq : 1 / phi ^ 2 = 2 - phi := by
   have hpos : phi ≠ 0 := ne_of_gt phi_pos
   have h1 : phi ^ 2 ≠ 0 := pow_ne_zero 2 hpos
   field_simp
   have hsq := phi_sq
   nlinarith
-
 lemma inv_phi_add_inv_phi_sq : 1 / phi + 1 / phi ^ 2 = 1 := by
   rw [inv_phi, inv_phi_sq]; ring
-
 lemma inv_phi_pos : 0 < 1 / phi := by
   exact div_pos one_pos phi_pos
-
 lemma inv_phi_lt_one : 1 / phi < 1 := by
   rw [inv_phi]; linarith [phi_lt_two]
-
-lemma inv_phi_sq_pos : 0 < 1 / phi ^ 2 := by
-  exact div_pos one_pos (pow_pos phi_pos 2)
-
 lemma inv_phi_sq_lt_inv_phi : 1 / phi ^ 2 < 1 / phi := by
   rw [inv_phi, inv_phi_sq]
   unfold phi
   linarith [sqrt5_gt_two]
-
 lemma inv_phi_cubed : 1 / phi ^ 3 = 2 * phi - 3 := by
   calc 1 / phi ^ 3 = (1 / phi) * (1 / phi ^ 2) := by ring
     _ = (phi - 1) * (2 - phi) := by rw [inv_phi, inv_phi_sq]
     _ = 2 * phi - 3 := by nlinarith [phi_sq]
-
 lemma inv_phi_pow4 : 1 / phi ^ 4 = 5 - 3 * phi := by
   calc 1 / phi ^ 4 = (1 / phi) * (1 / phi ^ 3) := by ring
     _ = (phi - 1) * (2 * phi - 3) := by rw [inv_phi, inv_phi_cubed]
     _ = 5 - 3 * phi := by nlinarith [phi_sq]
-
 lemma inv_phi_pow5 : 1 / phi ^ 5 = 5 * phi - 8 := by
   calc 1 / phi ^ 5 = (1 / phi) * (1 / phi ^ 4) := by ring
     _ = (phi - 1) * (5 - 3 * phi) := by rw [inv_phi, inv_phi_pow4]
     _ = 5 * phi - 8 := by nlinarith [phi_sq]
-
-lemma inv_phi_sub_inv_phi_sq : 1 / phi - 1 / phi ^ 2 = 1 / phi ^ 3 := by
-  rw [inv_phi, inv_phi_sq, inv_phi_cubed]; ring
-
-lemma inv_phi_pow4_add_pow5 : 1 / phi ^ 4 + 1 / phi ^ 5 = 1 / phi ^ 3 := by
-  rw [inv_phi_pow4, inv_phi_pow5, inv_phi_cubed]; ring
-
 lemma irrational_sqrt5 : Irrational (Real.sqrt 5) :=
   irrational_sqrt_ofNat_iff.mpr (by
     rintro ⟨n, hn⟩
@@ -128,7 +75,6 @@ lemma irrational_sqrt5 : Irrational (Real.sqrt 5) :=
     rcases h1 with h | h
     · interval_cases n <;> norm_num at hn
     · nlinarith)
-
 lemma linear_comb_phi_ne_zero {a b : ℤ} (h : a ≠ 0 ∨ b ≠ 0) :
     (a : ℝ) + (b : ℝ) * phi ≠ 0 := by
   intro heq
@@ -143,7 +89,6 @@ lemma linear_comb_phi_ne_zero {a b : ℤ} (h : a ≠ 0 ∨ b ≠ 0) :
     have hrat : Real.sqrt 5 = (((-2 * a - b : ℤ) / (b : ℤ) : ℚ) : ℝ) := by
       rw [hsqrt]; push_cast; rfl
     exact irrational_sqrt5 ⟨((-2 * a - b : ℤ) / (b : ℤ) : ℚ), hrat.symm⟩
-
 lemma int_div_phi_ne_int {m : ℤ} (hm : m ≠ 0) (j : ℤ) :
     (m : ℝ) / phi ≠ (j : ℝ) := by
   intro heq
@@ -152,16 +97,11 @@ lemma int_div_phi_ne_int {m : ℤ} (hm : m ≠ 0) (j : ℤ) :
     have : (m : ℝ) = (j : ℝ) * phi := (div_eq_iff hpos).mp heq
     push_cast; linarith
   exact linear_comb_phi_ne_zero (Or.inl hm) h1
-
 lemma nat_div_phi_ne_int {m : ℕ} (hm : 1 ≤ m) (j : ℤ) :
     (m : ℝ) / phi ≠ (j : ℝ) := by
   have hmZ : (m : ℤ) ≠ 0 := by omega
   simpa using int_div_phi_ne_int hmZ j
-
-
-
 noncomputable def u (l : ℕ) : ℝ := Int.fract (((l + 1 : ℕ) : ℝ) / phi)
-
 lemma u_pos (l : ℕ) : 0 < u l := by
   unfold u
   have hnn := Int.fract_nonneg (((l + 1 : ℕ) : ℝ) / phi)
@@ -172,10 +112,8 @@ lemma u_pos (l : ℕ) : 0 < u l := by
       linarith
     exact nat_div_phi_ne_int (by omega : 1 ≤ l + 1) _ hfl
   · exact hpos
-
 lemma u_lt_one (l : ℕ) : u l < 1 :=
   Int.fract_lt_one _
-
 lemma u_ne_inv_phi {l : ℕ} (hl : 1 ≤ l) : u l ≠ 1 / phi := by
   intro heq
   unfold u at heq
@@ -184,7 +122,6 @@ lemma u_ne_inv_phi {l : ℕ} (hl : 1 ≤ l) : u l ≠ 1 / phi := by
   have hdiv : ((l + 1 : ℕ) : ℝ) / phi = (l : ℝ) / phi + 1 / phi := by push_cast; ring
   have h2 : (l : ℝ) / phi = (⌊(((l + 1 : ℕ) : ℝ) / phi)⌋ : ℝ) := by linarith
   exact nat_div_phi_ne_int hl _ h2
-
 lemma u_ne_inv_phi_sq (l : ℕ) : u l ≠ 1 / phi ^ 2 := by
   intro heq
   unfold u at heq
@@ -194,11 +131,8 @@ lemma u_ne_inv_phi_sq (l : ℕ) : u l ≠ 1 / phi ^ 2 := by
   have h2 : (((l + 2 : ℕ) : ℝ) / phi) = ((⌊(((l + 1 : ℕ) : ℝ) / phi)⌋ + 1 : ℤ) : ℝ) := by
     rw [Int.cast_add, Int.cast_one]; linarith
   exact nat_div_phi_ne_int (by omega : 1 ≤ l + 2) _ h2
-
 lemma inWL_zero : inWL 0 := ⟨0, by simp⟩
-
 lemma inWU_zero : inWU 0 := ⟨0, by simp⟩
-
 lemma inWL_iff_floor {m : ℕ} (hm : 1 ≤ m) :
     inWL m ↔ ⌊(m : ℝ) / phi⌋ + 1 = ⌊((m + 1 : ℕ) : ℝ) / phi⌋ := by
   have hpos := phi_pos
@@ -246,7 +180,6 @@ lemma inWL_iff_floor {m : ℕ} (hm : 1 ≤ m) :
     · exact le_of_lt ((div_lt_iff₀ hpos).mp h1)
     · have := (lt_div_iff₀ hpos).mp h2
       push_cast at this; linarith
-
 lemma inWL_iff_u {m : ℕ} (hm : 1 ≤ m) : inWL m ↔ u m < 1 / phi := by
   rw [inWL_iff_floor hm]
   unfold u
@@ -267,7 +200,6 @@ lemma inWL_iff_u {m : ℕ} (hm : 1 ≤ m) : inWL m ↔ u m < 1 / phi := by
     have hA' : ⌊(m : ℝ) / phi⌋ < ⌊((m + 1 : ℕ) : ℝ) / phi⌋ := by exact_mod_cast hA
     have hB' : ⌊((m + 1 : ℕ) : ℝ) / phi⌋ < ⌊(m : ℝ) / phi⌋ + 2 := by exact_mod_cast hB
     omega
-
 lemma inWU_iff_not_inWL {m : ℕ} (hm : 1 ≤ m) : inWU m ↔ ¬ inWL m := by
   have hpos : 0 < phi + 1 := by linarith [phi_pos]
   have hsum_inv : 1 / phi + 1 / (phi + 1) = 1 := by
@@ -350,12 +282,10 @@ lemma inWU_iff_not_inWL {m : ℕ} (hm : 1 ≤ m) : inWU m ↔ ¬ inWL m := by
   have hmono2 : ⌊(m : ℝ) / (phi + 1)⌋ ≤ ⌊((m + 1 : ℕ) : ℝ) / (phi + 1)⌋ :=
     Int.floor_mono (div_le_div_of_nonneg_right (by exact_mod_cast Nat.le_succ m) (le_of_lt hpos))
   omega
-
 lemma inWL_one : inWL 1 := ⟨1, by
   symm; rw [Nat.floor_eq_iff (mul_nonneg (Nat.cast_nonneg 1) (le_of_lt phi_pos))]
   simp only [Nat.cast_one, one_mul]
   constructor <;> linarith [phi_gt_one, phi_lt_two]⟩
-
 lemma inWU_iff_u_prev {k : ℕ} (hk : 2 ≤ k) :
     inWU k ↔ u (k - 1) < 1 / phi ^ 2 := by
   rw [inWU_iff_not_inWL (by omega), inWL_iff_u (by omega)]
@@ -394,20 +324,14 @@ lemma inWU_iff_u_prev {k : ℕ} (hk : 2 ≤ k) :
       rw [Int.fract, hfl]; linarith
     have hpos_x : 0 < Int.fract x := u_pos (k - 1)
     linarith
-
-
-
 noncomputable def S (m : ℕ) : ℤ :=
   ∑ l ∈ Finset.range (m + 1), @ite ℤ (inWL l) (Classical.propDecidable _) ((-1 : ℤ) ^ l) 0
-
 lemma S_zero : S 0 = 1 := by
   unfold S; simp [inWL_zero]
-
 lemma S_succ (m : ℕ) :
     S (m + 1) = S m + @ite ℤ (inWL (m + 1)) (Classical.propDecidable _) ((-1 : ℤ) ^ (m + 1)) 0 := by
   unfold S
   rw [Finset.sum_range_succ]
-
 lemma sum_involution_cancel {s : Finset ℕ} {f : ℕ → ℕ}
     (hf_mem : ∀ x ∈ s, f x ∈ s)
     (hf_inv : ∀ x ∈ s, f (f x) = x)
@@ -424,7 +348,6 @@ lemma sum_involution_cancel {s : Finset ℕ} {f : ℕ → ℕ}
     rw [← Finset.sum_neg_distrib]
     exact Finset.sum_congr rfl hf_par
   linarith
-
 lemma neg_one_pow_sub_odd {m l : ℕ} (hodd : Odd m) (hl : l ≤ m) :
     (-1 : ℤ) ^ (m - l) = -((-1 : ℤ) ^ l) := by
   have hpar : (m - l) % 2 ≠ l % 2 := by
@@ -436,7 +359,6 @@ lemma neg_one_pow_sub_odd {m l : ℕ} (hodd : Odd m) (hl : l ≤ m) :
   · have h1 : Even (m - (2 * j + 1)) := by
       rcases hodd with ⟨k, rfl⟩; exact ⟨k - j, by omega⟩
     rw [Odd.neg_one_pow ⟨j, rfl⟩, Even.neg_one_pow h1]; ring
-
 lemma a179319_odd {m : ℕ} (hodd : Odd m) :
     a179319 m = S m - @ite ℤ (inWL m) (Classical.propDecidable _) 1 0 := by
   classical
@@ -495,14 +417,9 @@ lemma a179319_odd {m : ℕ} (hodd : Odd m) :
     linarith
   rw [hmid]
   by_cases hwm : inWL m <;> simp [hwm] <;> ring
-
-
-
 def inJ (l : ℕ) : Prop := 1 / phi ^ 2 < u l ∧ u l < 1 / phi
-
 private noncomputable local instance instDecidableInJ (l : ℕ) : Decidable (inJ l) :=
   Classical.propDecidable _
-
 lemma u_add_nat (l d : ℕ) :
     ∃ z : ℤ, u (l + d) = u l + (d : ℝ) / phi - (z : ℝ) := by
   unfold u
@@ -510,7 +427,6 @@ lemma u_add_nat (l d : ℕ) :
   rw [Int.fract, Int.fract]
   push_cast
   ring
-
 lemma u_shift_eq {l d : ℕ} {val : ℝ} (hlo : 0 ≤ val) (hhi : val < 1)
     (heq : ∃ z : ℤ, u l + (d : ℝ) / phi - (z : ℝ) = val) :
     u (l + d) = val := by
@@ -525,17 +441,14 @@ lemma u_shift_eq {l d : ℕ} {val : ℝ} (hlo : 0 ≤ val) (hhi : val < 1)
   have hz_eq : z2 - z1 = 0 := by omega
   rw [hz_eq, Int.cast_zero] at hdiff
   linarith
-
 lemma u_zero_eq : u 0 = 1 / phi := by
   unfold u
   have hfl : ⌊((1 : ℕ) : ℝ) / phi⌋ = 0 := by
     rw [Int.floor_eq_iff]; simp only [Int.cast_zero, zero_add, Nat.cast_one]
     exact ⟨le_of_lt inv_phi_pos, inv_phi_lt_one⟩
   rw [Int.fract, hfl]; simp
-
 lemma not_inJ_zero : ¬ inJ 0 := by
   intro ⟨_, h⟩; rw [u_zero_eq] at h; exact lt_irrefl _ h
-
 lemma not_inJ_one : ¬ inJ 1 := by
   intro ⟨h, _⟩
   have h2p : (2 : ℝ) / phi = 2 * (1 / phi) := by ring
@@ -553,7 +466,6 @@ lemma not_inJ_one : ¬ inJ 1 := by
     rw [inv_phi_cubed, inv_phi_sq]
     unfold phi; linarith
   linarith
-
 lemma not_inJ_two : ¬ inJ 2 := by
   intro ⟨_, h⟩
   have h3p : (3 : ℝ) / phi = 3 * (1 / phi) := by ring
@@ -573,7 +485,6 @@ lemma not_inJ_two : ¬ inJ 2 := by
   have hgt : 1 / phi < 1 - 1 / phi ^ 4 := by
     rw [inv_phi, inv_phi_pow4]; unfold phi; linarith [sqrt5_gt_two]
   linarith
-
 lemma inJ_three : inJ 3 := by
   have hs5 : Real.sqrt 5 < 2.3 := by nlinarith [sqrt5_sq, Real.sqrt_nonneg 5]
   have hu3 : u 3 = 4 / phi - 2 := by
@@ -593,7 +504,6 @@ lemma inJ_three : inJ 3 := by
   unfold phi
   have hsq := sqrt5_sq
   constructor <;> nlinarith [sqrt5_gt_two, sqrt5_lt_three]
-
 lemma inJ_next {l : ℕ} (hl : inJ l) :
     (¬ inJ (l + 1) ∧ ¬ inJ (l + 2) ∧ inJ (l + 3)) ∨
     (¬ inJ (l + 1) ∧ ¬ inJ (l + 2) ∧ ¬ inJ (l + 3) ∧ ¬ inJ (l + 4) ∧ inJ (l + 5)) := by
@@ -667,7 +577,6 @@ lemma inJ_next {l : ℕ} (hl : inJ l) :
       have h3phi : (3 : ℝ) / phi = 3 * (1 / phi) := by ring
       rw [inJ, hu3]; constructor <;> linarith
     exact ⟨hnot1, hnot2, hin3⟩
-
 lemma inJ_sum_alternating :
     ∀ N : ℕ, inJ N →
       ∑ l ∈ (Finset.Icc 1 (N - 1)).filter (fun l => inJ l), (-1 : ℤ) ^ l =
@@ -757,9 +666,6 @@ lemma inJ_sum_alternating :
       · have hEv' : Even N' := by
           by_contra hno; exact hEv (hpar_opp.mpr hno)
         rw [if_neg hEv, if_pos hEv', Even.neg_one_pow hEv']; ring
-
-
-
 lemma u_add_u_symm (m l : ℕ) (hm : 1 ≤ m) (hl : l ≤ m - 1) :
     ∃ z : ℤ, u l + u (m - 1 - l) = u m + (z : ℝ) := by
   unfold u
@@ -774,7 +680,6 @@ lemma u_add_u_symm (m l : ℕ) (hm : 1 ≤ m) (hl : l ≤ m - 1) :
   rw [Int.fract, Int.fract, Int.fract]
   push_cast at hsum ⊢
   linarith
-
 lemma u_add_u_symm_eq {m l : ℕ} (hm : 1 ≤ m) (hl : l ≤ m - 1) (hsum : u l + u (m - 1 - l) < 1) :
     u l + u (m - 1 - l) = u m := by
   rcases u_add_u_symm m l hm hl with ⟨z, hz⟩
@@ -785,361 +690,6 @@ lemma u_add_u_symm_eq {m l : ℕ} (hm : 1 ≤ m) (hl : l ≤ m - 1) (hsum : u l 
   have hz0 : z = 0 := by omega
   rw [hz0, Int.cast_zero, add_zero] at hz
   exact hz
-
-lemma a179319_even {m : ℕ} (heven : Even m) (hm : 2 ≤ m) :
-    a179319 m = 1 ∨ a179319 m = 2 - S m := by
-  classical
-  
-  have hrewrite : a179319 m = 1 +
-      ∑ l ∈ (Finset.Icc 1 (m - 2)).filter (fun l => u l < 1 / phi ∧ u (m - 1 - l) < 1 / phi ^ 2),
-        (-1 : ℤ) ^ l := by
-    unfold a179319
-    have hrange : Finset.range (m + 1) =
-        insert 0 (insert m (insert (m - 1) (Finset.Icc 1 (m - 2)))) := by
-      ext x; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]; omega
-    rw [hrange]
-    have h0 : (0 : ℕ) ∉ insert m (insert (m - 1) (Finset.Icc 1 (m - 2))) := by
-      simp only [Finset.mem_insert, Finset.mem_Icc]; omega
-    have hm_not : m ∉ insert (m - 1) (Finset.Icc 1 (m - 2)) := by
-      simp only [Finset.mem_insert, Finset.mem_Icc]; omega
-    have hm1_not : (m - 1) ∉ Finset.Icc 1 (m - 2) := by
-      simp only [Finset.mem_Icc]; omega
-    rw [Finset.sum_insert h0, Finset.sum_insert hm_not, Finset.sum_insert hm1_not]
-    have h0m : @ite ℤ (inWL 0 ∧ inWU (m - 0)) (Classical.propDecidable _) ((-1 : ℤ) ^ 0) 0 +
-        @ite ℤ (inWL m ∧ inWU (m - m)) (Classical.propDecidable _) ((-1 : ℤ) ^ m) 0 = 1 := by
-      simp only [Nat.sub_zero, Nat.sub_self, pow_zero, inWL_zero, inWU_zero, true_and, and_true,
-        Even.neg_one_pow heven, inWU_iff_not_inWL (by omega : 1 ≤ m)]
-      by_cases hwm : inWL m <;> simp [hwm]
-    have hm1_zero : @ite ℤ (inWL (m - 1) ∧ inWU (m - (m - 1))) (Classical.propDecidable _)
-        ((-1 : ℤ) ^ (m - 1)) 0 = 0 := by
-      have h1 : m - (m - 1) = 1 := by omega
-      rw [h1, inWU_iff_not_inWL (le_refl 1)]
-      simp [inWL_one]
-    have hmid_eq : ∑ l ∈ Finset.Icc 1 (m - 2),
-          @ite ℤ (inWL l ∧ inWU (m - l)) (Classical.propDecidable _) ((-1 : ℤ) ^ l) 0 =
-        ∑ l ∈ (Finset.Icc 1 (m - 2)).filter (fun l => u l < 1 / phi ∧ u (m - 1 - l) < 1 / phi ^ 2),
-          (-1 : ℤ) ^ l := by
-      rw [Finset.sum_filter]
-      refine Finset.sum_congr rfl fun l hl => ?_
-      simp only [Finset.mem_Icc] at hl
-      have h1 : inWL l ↔ u l < 1 / phi := inWL_iff_u hl.1
-      have h2 : inWU (m - l) ↔ u (m - 1 - l) < 1 / phi ^ 2 := by
-        have := inWU_iff_u_prev (k := m - l) (by omega)
-        rwa [show m - l - 1 = m - 1 - l by omega] at this
-      by_cases hcond : inWL l ∧ inWU (m - l)
-      · rw [if_pos hcond, if_pos ⟨h1.mp hcond.1, h2.mp hcond.2⟩]
-      · rw [if_neg hcond, if_neg (fun h => hcond ⟨h1.mpr h.1, h2.mpr h.2⟩)]
-    linarith
-  
-  set A := (Finset.Icc 1 (m - 2)).filter (fun l => u l < 1 / phi ∧ u (m - 1 - l) < 1 / phi ^ 2)
-  set A1 := (Finset.Icc 1 (m - 2)).filter (fun l => u l < 1 / phi ^ 2 ∧ u (m - 1 - l) < 1 / phi ^ 2)
-  set A2 := (Finset.Icc 1 (m - 2)).filter
-    (fun l => 1 / phi ^ 2 < u l ∧ u l < 1 / phi ∧ u (m - 1 - l) < 1 / phi ^ 2)
-  have hA_split : A = A1 ∪ A2 := by
-    ext l
-    simp only [A, A1, A2, Finset.mem_union, Finset.mem_filter, Finset.mem_Icc]
-    constructor
-    · rintro ⟨hr, h1, h2⟩
-      rcases lt_or_gt_of_ne (u_ne_inv_phi_sq l) with hlt | hgt
-      · exact Or.inl ⟨hr, hlt, h2⟩
-      · exact Or.inr ⟨hr, hgt, h1, h2⟩
-    · rintro (⟨hr, h1, h2⟩ | ⟨hr, _, h1, h2⟩)
-      · exact ⟨hr, lt_trans h1 inv_phi_sq_lt_inv_phi, h2⟩
-      · exact ⟨hr, h1, h2⟩
-  have hA_disj : Disjoint A1 A2 := by
-    rw [Finset.disjoint_left]
-    intro l h1 h2
-    simp only [A1, A2, Finset.mem_filter] at h1 h2
-    linarith [h1.2.1, h2.2.1]
-  have hA1_zero : ∑ l ∈ A1, (-1 : ℤ) ^ l = 0 := by
-    refine sum_involution_cancel (f := fun l => m - 1 - l) ?_ ?_ ?_
-    · intro l hl
-      simp only [A1, Finset.mem_filter, Finset.mem_Icc] at hl ⊢
-      have hsub : m - 1 - (m - 1 - l) = l := by omega
-      rw [hsub]
-      exact ⟨⟨by omega, by omega⟩, hl.2.2, hl.2.1⟩
-    · intro l hl; simp only [A1, Finset.mem_filter, Finset.mem_Icc] at hl; omega
-    · intro l hl
-      simp only [A1, Finset.mem_filter, Finset.mem_Icc] at hl
-      have hodd : Odd (m - 1) := by rcases heven with ⟨k, rfl⟩; exact ⟨k - 1, by omega⟩
-      exact neg_one_pow_sub_odd hodd (by omega)
-  have ha_eq_A2 : a179319 m = 1 + ∑ l ∈ A2, (-1 : ℤ) ^ l := by
-    rw [hrewrite, hA_split, Finset.sum_union hA_disj, hA1_zero, zero_add]
-  
-  have hne1 := u_ne_inv_phi_sq m
-  have hne2 := u_ne_inv_phi (by omega : 1 ≤ m)
-  rcases lt_or_gt_of_ne hne1 with hbeta_small | hbeta_gt
-  · 
-    left
-    have hA2_empty : A2 = ∅ := by
-      rw [Finset.filter_eq_empty_iff]
-      intro l hl ⟨h1, h2, h3⟩
-      simp only [Finset.mem_Icc] at hl
-      have hsum_lt1 : u l + u (m - 1 - l) < 1 := by linarith [inv_phi_add_inv_phi_sq]
-      have heq := u_add_u_symm_eq (m := m) (l := l) (by omega) (by omega) hsum_lt1
-      linarith [u_pos (m - 1 - l)]
-    rw [ha_eq_A2, hA2_empty, Finset.sum_empty, add_zero]
-  · rcases lt_or_gt_of_ne hne2 with hbeta_mid | hbeta_big
-    · 
-      right
-      
-      set I12 := (Finset.Icc 1 (m - 1)).filter (fun l => u l < u m)
-      set I23 := (Finset.Icc 1 (m - 1)).filter (fun l => inJ l)
-      set I3 := (Finset.Icc 1 (m - 1)).filter (fun l => u m < u l ∧ u l < 1 / phi)
-      have hu_m1 : 1 / phi < u (m - 1) := by
-        
-        
-        have h_um : u m = u (m - 1) + 1 / phi - 1 := by
-          have := u_add_nat (m - 1) 1
-          rw [show m - 1 + 1 = m by omega] at this
-          rcases this with ⟨z, hz⟩
-          have hz_eq : z = 1 := by
-            have h1 : (z : ℝ) < 2 := by linarith [u_lt_one (m - 1), u_pos m, inv_phi_lt_one]
-            have h2 : 0 < (z : ℝ) := by linarith [u_pos (m - 1), hbeta_mid]
-            have h1' : z < 2 := by exact_mod_cast h1
-            have h2' : 0 < z := by exact_mod_cast h2
-            omega
-          rw [hz_eq, Int.cast_one] at hz; push_cast at hz; linarith
-        have hgt : 1 / phi < 2 * (1 / phi ^ 2) := by
-          have hs5 : Real.sqrt 5 < 2.3 := by nlinarith [sqrt5_sq, Real.sqrt_nonneg 5]
-          rw [inv_phi, inv_phi_sq]; unfold phi; linarith
-        linarith [inv_phi_add_inv_phi_sq]
-      have hA2_eq : A2 = (Finset.Icc 1 (m - 1)).filter (fun l => 1 / phi ^ 2 < u l ∧ u l < u m) := by
-        ext l
-        simp only [A2, Finset.mem_filter, Finset.mem_Icc]
-        constructor
-        · rintro ⟨⟨h1, h2⟩, hlo, hhi, hsym⟩
-          have hsum_lt1 : u l + u (m - 1 - l) < 1 := by linarith [inv_phi_add_inv_phi_sq]
-          have heq := u_add_u_symm_eq (m := m) (l := l) (by omega) (by omega) hsum_lt1
-          exact ⟨⟨h1, by omega⟩, hlo, by linarith [u_pos (m - 1 - l)]⟩
-        · rintro ⟨⟨h1, h2⟩, hlo, hlt⟩
-          have hl_ne : l ≠ m - 1 := by
-            intro heq; subst heq; linarith
-          have hsum_lt1 : u l + u (m - 1 - l) < 1 := by
-            rcases u_add_u_symm m l (by omega) (by omega) with ⟨z, hz⟩
-            have hz_ge : 0 ≤ z := by
-              have : -1 < (z : ℝ) := by linarith [u_pos l, u_pos (m - 1 - l), u_lt_one m]
-              have : -1 < z := by exact_mod_cast this
-              omega
-            by_contra hge
-            push_neg at hge
-            have hz_pos : 1 ≤ z := by
-              have : 0 < (z : ℝ) := by linarith [u_lt_one m]
-              have : 0 < z := by exact_mod_cast this
-              omega
-            have : u (m - 1 - l) ≥ u m + 1 - u l := by
-              have : (1 : ℝ) ≤ (z : ℝ) := by exact_mod_cast hz_pos
-              linarith
-            linarith [u_lt_one (m - 1 - l)]
-          have heq := u_add_u_symm_eq (m := m) (l := l) (by omega) (by omega) hsum_lt1
-          refine ⟨⟨h1, by omega⟩, hlo, lt_trans hlt hbeta_mid, ?_⟩
-          have : u m - 1 / phi ^ 2 < 1 / phi ^ 2 := by
-            have hs5 : Real.sqrt 5 < 2.3 := by nlinarith [sqrt5_sq, Real.sqrt_nonneg 5]
-            have hbm : u m < phi - 1 := by rw [← inv_phi]; exact hbeta_mid
-            rw [inv_phi_sq]; unfold phi at hbm ⊢; linarith
-          linarith
-      
-      have hI12_zero : ∑ l ∈ I12, (-1 : ℤ) ^ l = 0 := by
-        refine sum_involution_cancel (f := fun l => m - 1 - l) ?_ ?_ ?_
-        · intro l hl
-          simp only [I12, Finset.mem_filter, Finset.mem_Icc] at hl ⊢
-          have hl_ne : l ≠ m - 1 := by intro heq; subst heq; linarith
-          have hsum_lt1 : u l + u (m - 1 - l) < 1 := by
-            rcases u_add_u_symm m l (by omega) (by omega) with ⟨z, hz⟩
-            by_contra hge; push_neg at hge
-            have hz_pos : 1 ≤ z := by
-              have : 0 < (z : ℝ) := by linarith [u_lt_one m]
-              have : 0 < z := by exact_mod_cast this
-              omega
-            have : (1 : ℝ) ≤ (z : ℝ) := by exact_mod_cast hz_pos
-            linarith [u_lt_one (m - 1 - l)]
-          have heq := u_add_u_symm_eq (m := m) (l := l) (by omega) (by omega) hsum_lt1
-          exact ⟨⟨by omega, by omega⟩, by linarith [u_pos l]⟩
-        · intro l hl; simp only [I12, Finset.mem_filter, Finset.mem_Icc] at hl; omega
-        · intro l hl
-          simp only [I12, Finset.mem_filter, Finset.mem_Icc] at hl
-          have hodd : Odd (m - 1) := by rcases heven with ⟨k, rfl⟩; exact ⟨k - 1, by omega⟩
-          exact neg_one_pow_sub_odd hodd (by omega)
-      
-      have hI23_neg1 : ∑ l ∈ I23, (-1 : ℤ) ^ l = -1 := by
-        have := inJ_sum_alternating m ⟨hbeta_gt, hbeta_mid⟩
-        rw [if_pos heven] at this
-        exact this
-      
-      have hu_ne_um : ∀ l ∈ Finset.Icc 1 (m - 1), u l ≠ u m := by
-        intro l hl heq
-        simp only [Finset.mem_Icc] at hl
-        unfold u at heq
-        rw [Int.fract, Int.fract] at heq
-        have hsub : (((m - l : ℕ) : ℝ) / phi) =
-            ((⌊(((m + 1 : ℕ) : ℝ) / phi)⌋ - ⌊(((l + 1 : ℕ) : ℝ) / phi)⌋ : ℤ) : ℝ) := by
-          have : ((m - l : ℕ) : ℝ) = ((m + 1 : ℕ) : ℝ) - ((l + 1 : ℕ) : ℝ) := by
-            have : (m - l) + (l + 1) = m + 1 := by omega
-            have hR : ((m - l : ℕ) : ℝ) + ((l + 1 : ℕ) : ℝ) = ((m + 1 : ℕ) : ℝ) := by
-              exact_mod_cast this
-            linarith
-          rw [this, sub_div]; push_cast at heq ⊢; linarith
-        exact nat_div_phi_ne_int (by omega : 1 ≤ m - l) _ hsub
-      
-      have hI23_split : I23 = A2 ∪ I3 := by
-        rw [hA2_eq]; ext l
-        dsimp only [I23, I3]
-        rw [Finset.mem_union, Finset.mem_filter, Finset.mem_filter, Finset.mem_filter]
-        unfold inJ
-        constructor
-        · rintro ⟨hl, h1, h2⟩
-          rcases lt_or_gt_of_ne (hu_ne_um l hl) with hlt | hgt
-          · exact Or.inl ⟨hl, h1, hlt⟩
-          · exact Or.inr ⟨hl, hgt, h2⟩
-        · rintro (⟨hl, h1, h2⟩ | ⟨hl, h1, h2⟩)
-          · exact ⟨hl, h1, lt_trans h2 hbeta_mid⟩
-          · exact ⟨hl, lt_trans hbeta_gt h1, h2⟩
-      have hA2_I3_disj : Disjoint A2 I3 := by
-        rw [hA2_eq, Finset.disjoint_left]
-        intro l h1 h2
-        simp only [I3, Finset.mem_filter] at h1 h2
-        linarith [h1.2.2, h2.2.1]
-      
-      have hS_eq : S m = 2 + ∑ l ∈ I12, (-1 : ℤ) ^ l + ∑ l ∈ I3, (-1 : ℤ) ^ l := by
-        unfold S
-        have hrange : Finset.range (m + 1) = insert 0 (insert m (Finset.Icc 1 (m - 1))) := by
-          ext x; simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Icc]; omega
-        rw [hrange]
-        have h0 : (0 : ℕ) ∉ insert m (Finset.Icc 1 (m - 1)) := by
-          simp only [Finset.mem_insert, Finset.mem_Icc]; omega
-        have hm_not : m ∉ Finset.Icc 1 (m - 1) := by
-          simp only [Finset.mem_Icc]; omega
-        rw [Finset.sum_insert h0, Finset.sum_insert hm_not]
-        have hwm : inWL m := (inWL_iff_u (by omega)).mpr hbeta_mid
-        have h0m : @ite ℤ (inWL 0) (Classical.propDecidable _) ((-1 : ℤ) ^ 0) 0 +
-            @ite ℤ (inWL m) (Classical.propDecidable _) ((-1 : ℤ) ^ m) 0 = 2 := by
-          simp [inWL_zero, hwm, Even.neg_one_pow heven]
-        have hmid : ∑ l ∈ Finset.Icc 1 (m - 1),
-              @ite ℤ (inWL l) (Classical.propDecidable _) ((-1 : ℤ) ^ l) 0 =
-            ∑ l ∈ I12 ∪ I3, (-1 : ℤ) ^ l := by
-          have hfilt : (Finset.Icc 1 (m - 1)).filter (fun l => inWL l) = I12 ∪ I3 := by
-            ext l
-            simp only [I12, I3, Finset.mem_union, Finset.mem_filter]
-            constructor
-            · rintro ⟨hl, hwl⟩
-              have hlt := (inWL_iff_u (Finset.mem_Icc.mp hl).1).mp hwl
-              rcases lt_or_gt_of_ne (hu_ne_um l hl) with h1 | h2
-              · exact Or.inl ⟨hl, h1⟩
-              · exact Or.inr ⟨hl, h2, hlt⟩
-            · rintro (⟨hl, h1⟩ | ⟨hl, _, h2⟩)
-              · exact ⟨hl, (inWL_iff_u (Finset.mem_Icc.mp hl).1).mpr (lt_trans h1 hbeta_mid)⟩
-              · exact ⟨hl, (inWL_iff_u (Finset.mem_Icc.mp hl).1).mpr h2⟩
-          rw [← hfilt, Finset.sum_filter]
-        have h12_3_disj : Disjoint I12 I3 := by
-          rw [Finset.disjoint_left]
-          intro l h1 h2
-          simp only [I12, I3, Finset.mem_filter] at h1 h2
-          linarith [h1.2, h2.2.1]
-        rw [hmid, Finset.sum_union h12_3_disj]
-        linarith
-      have hsum23 : ∑ l ∈ A2, (-1 : ℤ) ^ l + ∑ l ∈ I3, (-1 : ℤ) ^ l = -1 := by
-        rw [← Finset.sum_union hA2_I3_disj, ← hI23_split]; exact hI23_neg1
-      linarith
-    · 
-      left
-      have hA_char : ∀ l, l ∈ A ↔
-          3 ≤ l ∧ l ≤ m - 2 ∧ u m - 1 / phi ^ 2 < u l ∧ u l < 1 / phi := by
-        intro l
-        simp only [A, Finset.mem_filter, Finset.mem_Icc]
-        constructor
-        · rintro ⟨⟨h1, h2⟩, hhi, hsym⟩
-          have hsum_lt1 : u l + u (m - 1 - l) < 1 := by linarith [inv_phi_add_inv_phi_sq]
-          have heq := u_add_u_symm_eq (m := m) (l := l) (by omega) (by omega) hsum_lt1
-          have hgt : u m - 1 / phi ^ 2 < u l := by linarith
-          have hl3 : 3 ≤ l := by
-            by_contra hlt; push_neg at hlt
-            have : l = 1 ∨ l = 2 := by omega
-            rcases this with rfl | rfl
-            · have hu1 : u 1 = 2 / phi - 1 := by
-                have h2p : (2 : ℝ) / phi = 2 * (1 / phi) := by ring
-                have := u_shift_eq (l := 0) (d := 1) (val := 2 / phi - 1)
-                  (by rw [h2p, inv_phi]; unfold phi; linarith [sqrt5_gt_two])
-                  (by rw [h2p, inv_phi]; linarith [phi_lt_two])
-                  ⟨1, by rw [u_zero_eq]; ring⟩
-                simpa using this
-              have h1eq : 2 / phi - 1 = 1 / phi - 1 / phi ^ 2 := by
-                have h2p : (2 : ℝ) / phi = 2 * (1 / phi) := by ring
-                linarith [inv_phi_add_inv_phi_sq]
-              linarith
-            · have hu2 : u 2 = 3 / phi - 1 := by
-                have h3 : (3 : ℝ) / phi = 3 * (1 / phi) := by ring
-                have hs5 : Real.sqrt 5 < 2.3 := by nlinarith [sqrt5_sq, Real.sqrt_nonneg 5]
-                have := u_shift_eq (l := 0) (d := 2) (val := 3 / phi - 1)
-                  (by rw [h3, inv_phi]; unfold phi; linarith [sqrt5_gt_two])
-                  (by rw [h3, inv_phi]; unfold phi; linarith)
-                  ⟨1, by rw [u_zero_eq]; ring⟩
-                simpa using this
-              have hgt2 : 1 / phi < 3 / phi - 1 := by
-                have h3 : (3 : ℝ) / phi = 3 * (1 / phi) := by ring
-                rw [h3, inv_phi]; unfold phi; linarith [sqrt5_gt_two]
-              linarith
-          exact ⟨hl3, h2, hgt, hhi⟩
-        · rintro ⟨h1, h2, hgt, hhi⟩
-          have hsum_lt1 : u l + u (m - 1 - l) < 1 := by
-            rcases u_add_u_symm m l (by omega) (by omega) with ⟨z, hz⟩
-            by_contra hge; push_neg at hge
-            have hz_pos : 1 ≤ z := by
-              have : 0 < (z : ℝ) := by linarith [u_lt_one m]
-              have : 0 < z := by exact_mod_cast this
-              omega
-            have : (1 : ℝ) ≤ (z : ℝ) := by exact_mod_cast hz_pos
-            linarith [u_lt_one (m - 1 - l)]
-          have heq := u_add_u_symm_eq (m := m) (l := l) (by omega) (by omega) hsum_lt1
-          exact ⟨⟨by omega, h2⟩, hhi, by linarith⟩
-      have hA_zero : ∑ l ∈ A, (-1 : ℤ) ^ l = 0 := by
-        refine sum_involution_cancel (f := fun l => m + 1 - l) ?_ ?_ ?_
-        · intro l hl
-          rw [hA_char] at hl ⊢
-          rcases hl with ⟨h1, h2, hgt, hhi⟩
-          refine ⟨by omega, by omega, ?_⟩
-          
-          have hsum_mod : ∃ z : ℤ, u l + u (m + 1 - l) = u m - 1 / phi ^ 2 + 1 / phi + (z : ℝ) := by
-            unfold u
-            have hnum : (((l + 1 : ℕ) : ℝ) / phi) + (((m + 1 - l + 1 : ℕ) : ℝ) / phi) =
-                (((m + 1 : ℕ) : ℝ) / phi) + 2 / phi := by
-              have : (l + 1) + (m + 1 - l + 1) = (m + 1) + 2 := by omega
-              have hR : ((l + 1 : ℕ) : ℝ) + ((m + 1 - l + 1 : ℕ) : ℝ) =
-                  ((m + 1 : ℕ) : ℝ) + 2 := by exact_mod_cast this
-              rw [← add_div, ← add_div, hR]
-            refine ⟨⌊(((m + 1 : ℕ) : ℝ) / phi)⌋ + 1 -
-                ⌊(((l + 1 : ℕ) : ℝ) / phi)⌋ - ⌊(((m + 1 - l + 1 : ℕ) : ℝ) / phi)⌋, ?_⟩
-            rw [Int.fract, Int.fract, Int.fract]
-            push_cast
-            have h2phi : (2 : ℝ) / phi - 1 = 1 / phi - 1 / phi ^ 2 := by
-              have : (2 : ℝ) / phi = 2 * (1 / phi) := by ring
-              linarith [inv_phi_add_inv_phi_sq]
-            push_cast at hnum
-            linarith
-          rcases hsum_mod with ⟨z, hz⟩
-          set target := u m - 1 / phi ^ 2 + 1 / phi - u l
-          have ht_lo : u m - 1 / phi ^ 2 < target := by simp only [target]; linarith
-          have ht_hi : target < 1 / phi := by simp only [target]; linarith
-          have ht_pos : 0 < target := by
-            have : 0 < u m - 1 / phi ^ 2 := by linarith [inv_phi_sq_lt_inv_phi]
-            linarith
-          have ht_lt1 : target < 1 := lt_trans ht_hi inv_phi_lt_one
-          have hdiff : u (m + 1 - l) - target = (z : ℝ) := by simp only [target]; linarith
-          have hz1 : z < 1 := by exact_mod_cast (show (z : ℝ) < 1 by linarith [u_lt_one (m + 1 - l)])
-          have hz2 : -1 < z := by exact_mod_cast (show -1 < (z : ℝ) by linarith [u_pos (m + 1 - l)])
-          have hz0 : z = 0 := by omega
-          rw [hz0, Int.cast_zero] at hdiff
-          have hu_eq : u (m + 1 - l) = target := by linarith
-          rw [hu_eq]
-          exact ⟨ht_lo, ht_hi⟩
-        · intro l hl; rw [hA_char] at hl; omega
-        · intro l hl
-          rw [hA_char] at hl
-          have hodd : Odd (m + 1) := by rcases heven with ⟨k, rfl⟩; exact ⟨k, by omega⟩
-          exact neg_one_pow_sub_odd hodd (by omega)
-      rw [hrewrite, hA_zero, add_zero]
-
-
-
 lemma fib_div_phi :
     ∀ k : ℕ, 1 ≤ k →
       (Nat.fib k : ℝ) / phi = (Nat.fib (k - 1) : ℝ) + (-1 : ℝ) ^ (k - 1) / phi ^ k := by
@@ -1191,7 +741,6 @@ lemma fib_div_phi :
           have h2 : phi * phi = phi + 1 := by rw [← sq]; exact phi_sq
           linear_combination phi ^ (k - 2) * phi ^ (k - 2) * phi * h2
         linarith
-
 lemma sqrt5_mul_fib (k : ℕ) :
     Real.sqrt 5 * (Nat.fib k : ℝ) = phi ^ k - (-1 / phi) ^ k := by
   induction k using Nat.strong_induction_on with
@@ -1212,7 +761,6 @@ lemma sqrt5_mul_fib (k : ℕ) :
           rw [h1, neg_sq, one_div_pow, inv_phi_sq, inv_phi]; ring
         rw [pow_add, pow_add, pow_one, hsq]; ring
       linarith
-
 lemma abs_div_phi_sub_int_gt {k m : ℕ} (hk : 3 ≤ k) (hm1 : 1 ≤ m)
     (hm2 : m ≤ Nat.fib (k - 1)) (j : ℤ) :
     1 / phi ^ k < |(m : ℝ) / phi - (j : ℝ)| := by
@@ -1322,7 +870,6 @@ lemma abs_div_phi_sub_int_gt {k m : ℕ} (hk : 3 ≤ k) (hm1 : 1 ≤ m)
     rw [hjdiv] at hB
     have hcomb : ((m - j : ℤ) : ℝ) + (j : ℝ) * phi = 0 := by push_cast; linarith
     exact linear_comb_phi_ne_zero (by by_cases hj : j = 0 <;> [left; right] <;> omega) hcomb
-
 lemma inWL_fib {k : ℕ} (hk : 2 ≤ k) : inWL (Nat.fib k) ↔ Even k := by
   have hfk_pos : 1 ≤ Nat.fib k := by
     have : Nat.fib 2 ≤ Nat.fib k := Nat.fib_mono hk
@@ -1360,7 +907,6 @@ lemma inWL_fib {k : ℕ} (hk : 2 ≤ k) : inWL (Nat.fib k) ↔ Even k := by
     rw [hfr]
     have hnot : ¬ Even k := Nat.not_even_iff_odd.mpr hodd
     exact iff_of_false (by linarith) hnot
-
 lemma inWL_fib_add {k r : ℕ} (hk : 2 ≤ k) (hr1 : 1 ≤ r) (hr2 : r < Nat.fib (k - 1)) :
     inWL (Nat.fib k + r) ↔ inWL r := by
   have hk3 : 3 ≤ k := by
@@ -1413,7 +959,6 @@ lemma inWL_fib_add {k r : ℕ} (hk : 2 ≤ k) (hr1 : 1 ≤ r) (hr2 : r < Nat.fib
     rw [abs_of_pos (by linarith)] at hgap_inv
     have : 1 / phi < Int.fract x + eps := by linarith [neg_abs_le eps]
     constructor <;> intro h <;> linarith
-
 lemma S_fib_add {k r : ℕ} (hk : 2 ≤ k) (hr : r < Nat.fib (k - 1)) :
     S (Nat.fib k + r) = S (Nat.fib k) + (-1 : ℤ) ^ (Nat.fib k) * (S r - 1) := by
   induction r with
@@ -1430,7 +975,6 @@ lemma S_fib_add {k r : ℕ} (hk : 2 ≤ k) (hr : r < Nat.fib (k - 1)) :
     by_cases h : inWL (r + 1)
     · rw [if_pos (hwl.mpr h), if_pos h, hpow]; ring
     · rw [if_neg (fun h' => h (hwl.mp h')), if_neg h]; ring
-
 lemma fib_mod_two (k : ℕ) : Nat.fib k % 2 = if k % 3 = 0 then 0 else 1 := by
   induction k using Nat.strong_induction_on with
   | h k ih =>
@@ -1443,7 +987,6 @@ lemma fib_mod_two (k : ℕ) : Nat.fib k % 2 = if k % 3 = 0 then 0 else 1 := by
       have h1 := ih (n + 1) (by omega)
       have h2 := ih n (by omega)
       split_ifs at h1 h2 ⊢ <;> omega
-
 lemma neg_one_pow_fib (k : ℕ) :
     (-1 : ℤ) ^ (Nat.fib k) = if k % 3 = 0 then 1 else -1 := by
   have hm := fib_mod_two k
@@ -1452,7 +995,6 @@ lemma neg_one_pow_fib (k : ℕ) :
     exact Even.neg_one_pow (Nat.even_iff.mpr hm)
   · rw [if_neg h] at hm
     exact Odd.neg_one_pow (Nat.odd_iff.mpr hm)
-
 def SF_val (k : ℕ) : ℤ :=
   match k % 6 with
   | 0 => 2
@@ -1461,7 +1003,6 @@ def SF_val (k : ℕ) : ℤ :=
   | 3 => 0
   | 4 => -1
   | _ => 0
-
 lemma S_fib (k : ℕ) (hk : 2 ≤ k) : S (Nat.fib k) = SF_val k := by
   induction k using Nat.strong_induction_on with
   | h k ih =>
@@ -1565,9 +1106,6 @@ lemma S_fib (k : ℕ) (hk : 2 ≤ k) : S (Nat.fib k) = SF_val k := by
         have h6 : k % 2 ≠ 0 := by omega
         have h7 : (k - 2) % 2 ≠ 0 := by omega
         simp [SF_val, h, h1, h2, h3, h4, h5, hw1, hw2, h6, h7]
-
-
-
 def minS (k : ℕ) : ℤ :=
   if k ≤ 2 then 1
   else if k ≤ 4 then 0
@@ -1577,14 +1115,12 @@ def minS (k : ℕ) : ℤ :=
     | 4 => -(2 * q)
     | 5 => -(2 * q + 1)
     | _ => -(2 * q - 1)
-
 def maxS (k : ℕ) : ℤ :=
   let q : ℤ := (k / 6 : ℕ)
   match k % 6 with
   | 0 => 2 * q - 1
   | 1 => 2 * q
   | _ => 2 * q + 1
-
 lemma S_bounds (k : ℕ) (hk : 2 ≤ k) :
     ∀ m < Nat.fib k, minS k ≤ S m ∧ S m ≤ maxS k := by
   induction k using Nat.strong_induction_on with
@@ -1733,9 +1269,6 @@ lemma S_bounds (k : ℕ) (hk : 2 ≤ k) :
           simp only [SF_val, h1, if_neg h3, minS, maxS, h, h2, hq1] at hr_bd ⊢
           have hk6 : 1 ≤ k / 6 := by omega
           split_ifs at hr_bd ⊢ <;> omega
-
-
-
 lemma fib_3k_rec (k : ℕ) :
     Nat.fib (3 * (k + 2)) = 4 * Nat.fib (3 * (k + 1)) + Nat.fib (3 * k) := by
   have h1 : Nat.fib (3 * k + 2) = Nat.fib (3 * k) + Nat.fib (3 * k + 1) := Nat.fib_add_two
@@ -1745,7 +1278,6 @@ lemma fib_3k_rec (k : ℕ) :
   have h5 : Nat.fib (3 * k + 6) = Nat.fib (3 * k + 4) + Nat.fib (3 * k + 5) := Nat.fib_add_two
   rw [show 3 * (k + 2) = 3 * k + 6 by omega, show 3 * (k + 1) = 3 * k + 3 by omega]
   omega
-
 lemma a059973_even_eq (k : ℕ) : 2 * a059973 (2 * k) = Nat.fib (3 * k) := by
   induction k using Nat.strong_induction_on with
   | h k ih =>
@@ -1759,7 +1291,6 @@ lemma a059973_even_eq (k : ℕ) : 2 * a059973 (2 * k) = Nat.fib (3 * k) := by
       rw [show 2 * n + 2 = 2 * (n + 1) by omega]
       rw [fib_3k_rec n]
       omega
-
 lemma lucas_3k_rec (k : ℕ) (hk : 1 ≤ k) :
     Nat.fib (3 * (k + 2) - 1) + Nat.fib (3 * (k + 2) + 1) =
       4 * (Nat.fib (3 * (k + 1) - 1) + Nat.fib (3 * (k + 1) + 1)) +
@@ -1779,7 +1310,6 @@ lemma lucas_3k_rec (k : ℕ) (hk : 1 ≤ k) :
   rw [show 3 * k + 1 + 6 = 3 * (k + 2) + 1 by omega,
       show 3 * k + 1 + 3 = 3 * (k + 1) + 1 by omega] at hB
   omega
-
 lemma a059973_odd_eq (k : ℕ) (hk : 1 ≤ k) :
     2 * a059973 (2 * k + 1) = Nat.fib (3 * k - 1) + Nat.fib (3 * k + 1) := by
   induction k using Nat.strong_induction_on with
@@ -1796,7 +1326,6 @@ lemma a059973_odd_eq (k : ℕ) (hk : 1 ≤ k) :
       have hL := lucas_3k_rec (n + 1) (by omega)
       rw [show n + 1 + 2 = n + 3 by omega, show n + 1 + 1 = n + 2 by omega] at hL
       omega
-
 lemma a059973_4n_sub_1_step (n : ℕ) (hn : 1 ≤ n) :
     a059973 (4 * n + 3) = Nat.fib (6 * n + 3) + a059973 (4 * n) := by
   have h1 := a059973_odd_eq (2 * n + 1) (by omega)
@@ -1809,7 +1338,6 @@ lemma a059973_4n_sub_1_step (n : ℕ) (hn : 1 ≤ n) :
   have hf2 : Nat.fib (6 * n + 3) = Nat.fib (6 * n + 1) + Nat.fib (6 * n + 2) := Nat.fib_add_two
   have hf3 : Nat.fib (6 * n + 4) = Nat.fib (6 * n + 2) + Nat.fib (6 * n + 3) := Nat.fib_add_two
   omega
-
 lemma a059973_4n_step (n : ℕ) :
     a059973 (4 * n + 4) = Nat.fib (6 * n + 4) + Nat.fib (6 * n + 1) + a059973 (4 * n) := by
   have h1 := a059973_even_eq (2 * n + 2)
@@ -1822,9 +1350,6 @@ lemma a059973_4n_step (n : ℕ) :
   have hf4 : Nat.fib (6 * n + 5) = Nat.fib (6 * n + 3) + Nat.fib (6 * n + 4) := Nat.fib_add_two
   have hf5 : Nat.fib (6 * n + 6) = Nat.fib (6 * n + 4) + Nat.fib (6 * n + 5) := Nat.fib_add_two
   omega
-
-
-
 lemma record_properties (n : ℕ) (hn : 1 ≤ n) :
     let p := a059973 (4 * n - 1) - 1
     let q := a059973 (4 * n) - 1
@@ -1994,65 +1519,6 @@ lemma record_properties (n : ℕ) (hn : 1 ≤ n) :
             omega
       exact ⟨⟨hp_lt, hp_odd, hp_wl, hp_S, hp_min⟩,
              ⟨hq_lt', hq_odd', hq_wl', hq_S', hq_min'⟩⟩
-
-
-
-theorem main_proved :
-    ∀ n : ℕ, 1 ≤ n →
-      IsLeast {m : ℕ | a179319 m = -((2 * n - 1 : ℕ) : ℤ)} (a059973 (4 * n - 1) - 1) ∧
-      IsLeast {m : ℕ | a179319 m = -((2 * n : ℕ) : ℤ)} (a059973 (4 * n) - 1) := by
-  intro n hn
-  have ⟨⟨hp_lt, hp_odd, hp_wl, hp_S, hp_min⟩,
-        ⟨hq_lt, hq_odd, hq_wl, hq_S, hq_min⟩⟩ := record_properties n hn
-  have ha0 : a179319 0 = 1 := by
-    unfold a179319; simp [inWL_zero, inWU_zero]
-  constructor
-  · constructor
-    · change a179319 (a059973 (4 * n - 1) - 1) = -((2 * n - 1 : ℕ) : ℤ)
-      rw [a179319_odd hp_odd, if_pos hp_wl, hp_S]; omega
-    · intro m hm
-      change a179319 m = -((2 * n - 1 : ℕ) : ℤ) at hm
-      by_contra hlt
-      push_neg at hlt
-      rcases Nat.even_or_odd m with hev | hodd
-      · rcases eq_or_lt_of_le (Nat.zero_le m) with rfl | hpos
-        · rw [ha0] at hm; omega
-        · have hm2 : 2 ≤ m := by rcases hev with ⟨j, rfl⟩; omega
-          rcases a179319_even hev hm2 with h1 | h2
-          · omega
-          · have hmax := (S_bounds (6 * n - 2) (by omega) m (lt_trans hlt hp_lt)).2
-            unfold maxS at hmax
-            have h1' : (6 * n - 2) % 6 = 4 := by omega
-            have h2' : (6 * n - 2) / 6 = n - 1 := by omega
-            simp only [h1', h2'] at hmax
-            omega
-      · rw [a179319_odd hodd] at hm
-        have hmin := hp_min m hlt
-        split_ifs at hm <;> omega
-  · constructor
-    · change a179319 (a059973 (4 * n) - 1) = -((2 * n : ℕ) : ℤ)
-      rw [a179319_odd hq_odd, if_pos hq_wl, hq_S]; omega
-    · intro m hm
-      change a179319 m = -((2 * n : ℕ) : ℤ) at hm
-      by_contra hlt
-      push_neg at hlt
-      rcases Nat.even_or_odd m with hev | hodd
-      · rcases eq_or_lt_of_le (Nat.zero_le m) with rfl | hpos
-        · rw [ha0] at hm; omega
-        · have hm2 : 2 ≤ m := by rcases hev with ⟨j, rfl⟩; omega
-          rcases a179319_even hev hm2 with h1 | h2
-          · omega
-          · have hmax := (S_bounds (6 * n - 1) (by omega) m (lt_trans hlt hq_lt)).2
-            unfold maxS at hmax
-            have h1' : (6 * n - 1) % 6 = 5 := by omega
-            have h2' : (6 * n - 1) / 6 = n - 1 := by omega
-            simp only [h1', h2'] at hmax
-            omega
-      · rw [a179319_odd hodd] at hm
-        have hmin := hq_min m hlt
-        split_ifs at hm <;> omega
-
-
 lemma q_pred_not_wl (n : ℕ) (hn : 1 ≤ n) :
     let q := a059973 (4 * n) - 1
     ¬ inWL (q - 1) := by
@@ -2080,12 +1546,8 @@ lemma q_pred_not_wl (n : ℕ) (hn : 1 ≤ n) :
   rw [← hq1, if_pos hq_wl, Odd.neg_one_pow hq_odd] at hs2
   have hmin := hq_min (q - 2) (by omega)
   omega
-
 end OMA_Proof_a183556
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma shifts (n : ℕ) (hn : 1 ≤ n) :
   a059973 (4*n+1) = Nat.fib (6*n-1) + a059973 (4*n) ∧
   a059973 (4*n+2) = Nat.fib (6*n+1) + a059973 (4*n) := by
@@ -2110,7 +1572,6 @@ lemma shifts (n : ℕ) (hn : 1 ≤ n) :
   rw [hm2, show 3 * (2*n) = 6*n by omega] at h2
   rw [hm5,hm6] at h3
   omega
-
 lemma qpred_data (n : ℕ) (hn : 1 ≤ n) :
     let q := a059973 (4*n) - 1
     2 ≤ q ∧ ¬ inWL (q-1) ∧ S (q-1) = -((2*n-2 : ℕ) : ℤ) := by
@@ -2135,7 +1596,6 @@ lemma qpred_data (n : ℕ) (hn : 1 ≤ n) :
   rw [hn2] at hq_S
   push_cast at hq_S
   omega
-
 lemma pos_even_value (n : ℕ) (hn : 1 ≤ n) :
     let q := a059973 (4*n)-1
     let m := Nat.fib (6*n+1)+(q-1)
@@ -2171,7 +1631,6 @@ lemma pos_even_value (n : ℕ) (hn : 1 ≤ n) :
   rw [a179319_odd hm, if_neg hnot, hs]
   push_cast
   omega
-
 lemma pos_even_at (n : ℕ) (hn : 1 ≤ n) :
     a179319 (a059973 (4*n+2)-2) = (2*n : ℤ) := by
   have h := pos_even_value n hn
@@ -2181,10 +1640,7 @@ lemma pos_even_at (n : ℕ) (hn : 1 ≤ n) :
   have heq : a059973 (4*n+2)-2 = Nat.fib (6*n+1) + (a059973 (4*n)-1-1) := by omega
   rw [heq]
   exact h
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma oddshift (t : ℕ) (ht : 1 ≤ t) :
     a059973 (4*(t+1)+1) = Nat.fib (6*(t+1)) + a059973 (4*t+2) := by
   have h1 := (shifts (t+1) (by omega)).1
@@ -2198,7 +1654,6 @@ lemma oddshift (t : ℕ) (ht : 1 ≤ t) :
   rw [hB,hC] at h1
   rw [hB,hD,hf]
   omega
-
 lemma pos_odd_after (t : ℕ) (ht : 1 ≤ t) :
     a179319 (a059973 (4*(t+1)+1)-2) = (2*(t+1)-1 : ℤ) := by
   have ⟨_, hq_lt, hq_odd, hq_wl, hq_S, hq_min⟩ := record_properties t ht
@@ -2262,10 +1717,7 @@ lemma pos_odd_at (n : ℕ) (hn : 2 ≤ n) :
   obtain ⟨t,rfl⟩ : ∃ t, n = t+1 := ⟨n-1, by omega⟩
   have h := pos_odd_after t (by omega)
   convert h using 1 <;> omega
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma inJ_iff_WL_pair {m : ℕ} (hm : 1 ≤ m) :
     inJ m ↔ inWL m ∧ inWL (m+1) := by
   rw [inWL_iff_u hm, inWL_iff_u (by omega)]
@@ -2286,7 +1738,6 @@ lemma inJ_iff_WL_pair {m : ℕ} (hm : 1 ≤ m) :
     simp only [inJ]
     rw [heq]
     constructor <;> intro h <;> constructor <;> linarith [h.1, h.2]
-
 lemma inJ_fib_add {k r : ℕ} (hk : 2 ≤ k) (hr : 1 ≤ r)
     (hr2 : r+1 < Nat.fib (k-1)) : inJ (Nat.fib k+r) ↔ inJ r := by
   rw [inJ_iff_WL_pair (by omega), inJ_iff_WL_pair hr]
@@ -2294,10 +1745,7 @@ lemma inJ_fib_add {k r : ℕ} (hk : 2 ≤ k) (hr : 1 ≤ r)
   have hh := inWL_fib_add hk (r := r+1) (by omega) hr2
   have hh' : inWL (Nat.fib k + r + 1) ↔ inWL (r+1) := by simpa [Nat.add_assoc] using hh
   rw [hh']
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma monotone_bounds (k : ℕ) (hk : 12 ≤ k) :
   minS k ≤ minS (k-1) ∧ maxS (k-1) ≤ maxS k := by
   have hm : k % 6 = 0 ∨ k % 6 = 1 ∨ k % 6 = 2 ∨ k % 6 = 3 ∨ k % 6 = 4 ∨ k % 6 = 5 := by omega
@@ -2332,7 +1780,6 @@ lemma monotone_bounds (k : ℕ) (hk : 12 ≤ k) :
     have hqpos : 1 ≤ k/6 := by omega
     simp only [minS, maxS, h, h1, hq]
     split_ifs <;> omega
-
 lemma shift_bounds (k : ℕ) (hk : 12 ≤ k) (s : ℤ) :
   (if (k-1)%3=0 then
     ((minS (k-2) + 3 ≤ s → minS k + 3 ≤ SF_val (k-1) + (s-1)) ∧ (s ≤ maxS (k-2) - 3 → SF_val (k-1) + (s-1) ≤ maxS k - 3))
@@ -2382,15 +1829,10 @@ lemma shift_bounds (k : ℕ) (hk : 12 ≤ k) (s : ℤ) :
     have hqpos : 1 ≤ k/6 := by omega
     simp only [minS, maxS, SF_val, h, h1, h2, hq, if_neg h3]
     split_ifs <;> omega
-
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 def strongJ (k : ℕ) : Prop := ∀ m < Nat.fib k,
   (Even m → inJ m → minS k + 3 ≤ S m) ∧
   (Odd m → inJ m → S m ≤ maxS k - 3)
-
 lemma strongJ_induction (base10 : strongJ 10) (base11 : strongJ 11)
   (boundary : ∀ k ≥ 3, ¬ inJ (Nat.fib k - 1))
   (atfib : ∀ k ≥ 12,
@@ -2479,10 +1921,7 @@ lemma strongJ_induction (base10 : strongJ 10) (base11 : strongJ 11)
           have := hb.1 her (hjtrans.mp hj)
           have := ha.2 this
           omega
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma not_inJ_fib_pred (k : ℕ) (hk : 3 ≤ k) : ¬ inJ (Nat.fib k - 1) := by
   have hf : 1 ≤ Nat.fib k := by
     have h := Nat.fib_mono (show 2 ≤ k by omega)
@@ -2516,15 +1955,11 @@ lemma not_inJ_fib_pred (k : ℕ) (hk : 3 ≤ k) : ¬ inJ (Nat.fib k - 1) := by
     have := hj.1
     rw [hval] at this
     linarith
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma inv_phi_approx : (618033 : ℝ)/1000000 < 1 / phi ∧ 1 / phi < 618034/1000000 := by
   rw [inv_phi]
   unfold phi
   constructor <;> nlinarith [sqrt5_sq, Real.sqrt_nonneg 5]
-
 lemma floor_phi_small (m : ℕ) (hm : m ≤ 90) :
     ⌊(m : ℝ) / phi⌋ = ((m*618034/1000000 : ℕ) : ℤ) := by
   have h := inv_phi_approx
@@ -2534,12 +1969,9 @@ lemma floor_phi_small (m : ℕ) (hm : m ≤ 90) :
     try (apply Int.floor_eq_iff.mpr) <;>
     try constructor <;> norm_num <;> nlinarith [phi_pos]
   all_goals constructor <;> nlinarith [phi_pos]
-
-
 def lowTest (m : ℕ) : Prop := m = 0 ∨
   m*618034/1000000 + 1 = (m+1)*618034/1000000
 instance (m : ℕ) : Decidable (lowTest m) := inferInstanceAs (Decidable (_ ∨ _))
-
 lemma WL_small (m : ℕ) (hm : m ≤ 89) : inWL m ↔ lowTest m := by
   by_cases h : m = 0
   · subst m; simp [inWL_zero, lowTest]
@@ -2547,31 +1979,25 @@ lemma WL_small (m : ℕ) (hm : m ≤ 89) : inWL m ↔ lowTest m := by
     rw [inWL_iff_floor hm1, floor_phi_small m (by omega), floor_phi_small (m+1) (by omega)]
     simp only [lowTest, h, false_or]
     exact_mod_cast Iff.rfl
-
 noncomputable def quickS : ℕ → ℤ
   | 0 => 1
   | m+1 => quickS m + if lowTest (m+1) then (-1 : ℤ)^(m+1) else 0
-
 lemma S_small (m : ℕ) (hm : m ≤ 89) : S m = quickS m := by
   induction m with
   | zero => simp [S_zero, quickS]
   | succ m ih =>
     rw [S_succ, quickS, ih (by omega)]
     simp only [WL_small (m+1) (by omega)]
-
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma base10_check : ∀ m ∈ Finset.range 55, lowTest m → lowTest (m+1) →
     (Even m → (1 : ℤ) ≤ quickS m) ∧ (Odd m → quickS m ≤ 0) := by
   decide
-
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
 lemma base11_check : ∀ m ∈ Finset.range 89, lowTest m → lowTest (m+1) →
     (Even m → (0 : ℤ) ≤ quickS m) ∧ (Odd m → quickS m ≤ 0) := by
   decide
-
 lemma strongJ10 : strongJ 10 := by
   intro m hm
   have hm55 : m < 55 := by norm_num [Nat.fib] at hm ⊢; exact hm
@@ -2593,7 +2019,6 @@ lemma strongJ10 : strongJ 10 := by
     have h := (hc hh.1 hh.2).2 ho
     rw [S_small m (by omega)]
     simpa [maxS] using h
-
 lemma strongJ11 : strongJ 11 := by
   intro m hm
   have hm89 : m < 89 := by norm_num [Nat.fib] at hm ⊢; exact hm
@@ -2615,10 +2040,7 @@ lemma strongJ11 : strongJ 11 := by
     have h := (hc hh.1 hh.2).2 ho
     rw [S_small m (by omega)]
     simpa [maxS] using h
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma atfib_strong (k : ℕ) (hk : 12 ≤ k) :
     (Even (Nat.fib (k-1)) → inJ (Nat.fib (k-1)) → minS k + 3 ≤ S (Nat.fib (k-1))) ∧
     (Odd (Nat.fib (k-1)) → inJ (Nat.fib (k-1)) → S (Nat.fib (k-1)) ≤ maxS k - 3) := by
@@ -2636,11 +2058,8 @@ lemma atfib_strong (k : ℕ) (hk : 12 ≤ k) :
     simp [minS, maxS, show ¬ k ≤ 2 by omega, show ¬ k ≤ 4 by omega, hmod]
     constructor <;> intro hp hj <;>
       first | (have hp2 := Nat.even_iff.mp hp; omega) | (have hp2 := Nat.odd_iff.mp hp; omega)
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
 open scoped BigOperators
-
 lemma a179319_even_branch {m : ℕ} (heven : Even m) (hm : 2 ≤ m) :
     a179319 m = 1 ∨ (inJ m ∧ a179319 m = 2 - S m) := by
   classical
@@ -2743,7 +2162,6 @@ lemma a179319_even_branch {m : ℕ} (heven : Even m) (hm : 2 ≤ m) :
       set I23 := (Finset.Icc 1 (m - 1)).filter (fun l => inJ l)
       set I3 := (Finset.Icc 1 (m - 1)).filter (fun l => u m < u l ∧ u l < 1 / phi)
       have hu_m1 : 1 / phi < u (m - 1) := by
-        
         
         have h_um : u m = u (m - 1) + 1 / phi - 1 := by
           have := u_add_nat (m - 1) 1
@@ -2993,14 +2411,7 @@ lemma a179319_even_branch {m : ℕ} (heven : Even m) (hm : 2 ≤ m) :
           have hodd : Odd (m + 1) := by rcases heven with ⟨k, rfl⟩; exact ⟨k, by omega⟩
           exact neg_one_pow_sub_odd hodd (by omega)
       rw [hrewrite, hA_zero, add_zero]
-
-
-
-
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma nonWL_next {m : ℕ} (hm : 1 ≤ m) (hn : ¬inWL m) : inWL (m+1) := by
   have hh : 1/phi < u m := by
     have hn' := (inWL_iff_u hm).not.mp hn
@@ -3015,7 +2426,6 @@ lemma nonWL_next {m : ℕ} (hm : 1 ≤ m) (hn : ¬inWL m) : inWL (m+1) := by
   apply (inWL_iff_u (by omega)).mpr
   rw [heq]
   linarith
-
 lemma odd_below_fib (n m : ℕ) (hn : 2 ≤ n) (hm : m < Nat.fib (6*n)) (ho : Odd m) :
   a179319 m < (2*n-1 : ℤ) := by
   have hm1 : 1 ≤ m := by rw [Nat.odd_iff] at ho; omega
@@ -3039,7 +2449,6 @@ lemma odd_below_fib (n m : ℕ) (hn : 2 ≤ n) (hm : m < Nat.fib (6*n)) (ho : Od
       have hval : SF_val (6*n) = 2 := by simp [SF_val, Nat.mul_mod]
       rw [heq, hsF, hval] at hs
       simp [hw]; omega
-
 lemma odd_below_fib_next (n m : ℕ) (hn : 1 ≤ n) (hm : m < Nat.fib (6*n+1)) (ho : Odd m) :
   a179319 m < (2*n : ℤ) := by
   have hm1 : 1 ≤ m := by rw [Nat.odd_iff] at ho; omega
@@ -3065,7 +2474,6 @@ lemma odd_below_fib_next (n m : ℕ) (hn : 1 ≤ n) (hm : m < Nat.fib (6*n+1)) (
     have hb' := (S_bounds (6*n+1) (by omega) (m+1) hlt).2
     rw [hv] at hb'
     simp [hw]; omega
-
 lemma even_below_fib (strong : ∀ k ≥ 10, strongJ k) (n m : ℕ) (hn : 2 ≤ n)
     (hm : m < Nat.fib (6*n)) (he : Even m) (hm2 : 2 ≤ m) :
   a179319 m < (2*n-1 : ℤ) := by
@@ -3075,7 +2483,6 @@ lemma even_below_fib (strong : ∀ k ≥ 10, strongJ k) (n m : ℕ) (hn : 2 ≤ 
     have hv : minS (6*n) = -((2*n:ℤ)-1) := by simp [minS]; omega
     rw [hv] at hb
     omega
-
 lemma even_below_fib_next (strong : ∀ k ≥ 10, strongJ k) (n m : ℕ) (hn : 2 ≤ n)
     (hm : m < Nat.fib (6*n+1)) (he : Even m) (hm2 : 2 ≤ m) :
   a179319 m < (2*n : ℤ) := by
@@ -3085,12 +2492,7 @@ lemma even_below_fib_next (strong : ∀ k ≥ 10, strongJ k) (n m : ℕ) (hn : 2
     have hv : minS (6*n+1) = -((2*n:ℤ)-1) := by simp [minS]; omega
     rw [hv] at hb
     omega
-
-
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma first_even_base (base : strongJ 10) : ∀ m < 15, a179319 m < 2 := by
   intro m hm
   rcases Nat.even_or_odd m with he | ho
@@ -3119,7 +2521,6 @@ lemma first_even_base (base : strongJ 10) : ∀ m < 15, a179319 m < 2 := by
         exact hh
       rw [a179319_odd (by decide), if_neg hnwl, hs]
       norm_num
-
 lemma prior_even_candidate_bounded (n : ℕ) (hn : 2 ≤ n) :
     a059973 (4*(n-1)+2)-2 + 1 < Nat.fib (6*n-1) := by
   obtain ⟨t,rfl⟩ : ∃ t, n = t+1 := ⟨n-1, by omega⟩
@@ -3133,10 +2534,7 @@ lemma prior_even_candidate_bounded (n : ℕ) (hn : 2 ≤ n) :
   have heq : t+1-1=t := by omega
   rw [heq]
   omega
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma odd_post (strong : ∀ k ≥ 10, strongJ k) (n r : ℕ) (hn : 2 ≤ n)
     (hr : r + 1 < Nat.fib (6*n-1))
     (prev : a179319 r < (2*n-2 : ℤ)) :
@@ -3200,12 +2598,7 @@ lemma odd_post (strong : ∀ k ≥ 10, strongJ k) (n r : ℕ) (hn : 2 ≤ n)
       simp [hwm] at hmval
       simp [hw] at hrval
       omega
-
-
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma nonWL_next_local {m : ℕ} (hm : 1 ≤ m) (hn : ¬inWL m) : inWL (m+1) := by
   have hh : 1/phi < u m := by
     have hn' := (inWL_iff_u hm).not.mp hn
@@ -3220,7 +2613,6 @@ lemma nonWL_next_local {m : ℕ} (hm : 1 ≤ m) (hn : ¬inWL m) : inWL (m+1) := 
   apply (inWL_iff_u (by omega)).mpr
   rw [heq]
   linarith
-
 lemma even_target_post (strong : ∀ k ≥ 10, strongJ k) (n m : ℕ) (hn : 2 ≤ n)
     (hmlo : Nat.fib (6*n+1) ≤ m)
     (hmhi : m < Nat.fib (6*n+1) + (a059973 (4*n)-1-1)) :
@@ -3291,15 +2683,9 @@ lemma even_target_post (strong : ∀ k ≥ 10, strongJ k) (n m : ℕ) (hn : 2 �
         rw [if_pos hw1, Odd.neg_one_pow hro] at hsucc
         have hlow' := hq_min (r+1) (by omega)
         simp [hwm]; omega
-
-
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
-
 lemma zero_value : a179319 0 = 1 := by
   unfold a179319; simp [inWL_zero, inWU_zero]
-
 lemma even_record_before (strong : ∀ k ≥ 10, strongJ k)
     (base : ∀ m < a059973 6 - 2, a179319 m < 2)
     (n m : ℕ) (hn : 1 ≤ n) (hm : m < a059973 (4*n+2)-2) :
@@ -3319,7 +2705,6 @@ lemma even_record_before (strong : ∀ k ≥ 10, strongJ k)
           have := Nat.even_iff.mp he; omega)
     · exact odd_below_fib_next n m (by omega) hsmall ho
   · exact even_target_post strong n m hn2 (by omega) (by omega)
-
 lemma odd_record_before (strong : ∀ k ≥ 10, strongJ k)
     (base : ∀ m < a059973 6 - 2, a179319 m < 2)
     (bound : ∀ n ≥ 2, a059973 (4*(n-1)+2)-2 + 1 < Nat.fib (6*n-1))
@@ -3352,11 +2737,6 @@ lemma odd_record_before (strong : ∀ k ≥ 10, strongJ k)
     have hout := odd_post strong n r hn hrbound hp'
     have heq : m = Nat.fib (6*n)+r := by omega
     rwa [heq]
-
-
-
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556
 namespace TargetBridge
 lemma inL_eq (k : ℕ) : OMA.S_oeis_a183555.inL k ↔ inWL k := by
@@ -3415,14 +2795,8 @@ lemma target_odd_upper (n : ℕ) (hn : 2 ≤ n) :
   have hh : (OMA.S_oeis_a183555.a (2*n-1) : ℤ) ≤ ((a059973 (4*n+1)-2 : ℕ) : ℤ) := by exact_mod_cast hle
   rw [Nat.cast_sub hbig] at hh
   exact hh
-
-
 end TargetBridge
-
-
-
 open OMA.S_oeis_a183556 OMA_Proof_a183556 TargetBridge
-
 lemma complete_from_bounds (strong : ∀ k ≥ 10, strongJ k)
     (base : ∀ m < a059973 6 - 2, a179319 m < 2)
     (bound : ∀ n ≥ 2, a059973 (4*(n-1)+2)-2 + 1 < Nat.fib (6*n-1)) :
@@ -3480,7 +2854,6 @@ lemma complete_from_bounds (strong : ∀ k ≥ 10, strongJ k)
     have hupper := target_even_upper n hn
     rw [rec_match] at hupper
     omega
-
 theorem OMA.solution : type_of% @OMA.S_oeis_a183555.main := by
   have hstrong : ∀ k ≥ 10, strongJ k :=
     strongJ_induction strongJ10 strongJ11 not_inJ_fib_pred atfib_strong

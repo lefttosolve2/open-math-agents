@@ -2,14 +2,10 @@ import OMAReductions.R_Arxiv_2607_27197_maxwell_conjecture_variants_polynomial_b
 import Mathlib.Algebra.MvPolynomial.Degrees
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.LinearAlgebra.Dimension.Constructions
-
 /-! Construct a vanishing polynomial from the kernel of evaluation on a finite sample. -/
-
 open scoped BigOperators
 open MvPolynomial
-
 namespace OMA.MaxwellSurfaceInterpolation
-
 /-- Fewer than (m^3) points lie on a nonzero hypersurface of total degree at most (3m). -/
 theorem exists_vanishing_polynomial (T : Finset (EuclideanSpace ℝ (Fin 3))) (m : ℕ)
     (hT : T.card < m^3) :
@@ -71,15 +67,6 @@ theorem exists_vanishing_polynomial (T : Finset (EuclideanSpace ℝ (Fin 3))) (m
     have he := congrFun hEc ⟨x, hx⟩
     change (∑ j, c j * ev (⟨x, hx⟩ : T) j) = 0 at he
     simpa only [P, map_sum, eval_monomial, ev] using he
-
-
 end OMA.MaxwellSurfaceInterpolation
-
 theorem OMA.solution : OMA.R_Arxiv_2607_27197_maxwell_conjecture_variants_polynomial_bound_R4_H2_R1.H1 :=
   OMA.MaxwellSurfaceInterpolation.exists_vanishing_polynomial
-
-/-- The remaining single-surface estimate suffices for the original conjecture. -/
-theorem OMA.maxwell_polynomial_bound_of_single_surface :
-    OMA.R_Arxiv_2607_27197_maxwell_conjecture_variants_polynomial_bound_R4_H2_R1.H2 →
-    type_of% @Arxiv.«2607.27197».maxwell_conjecture.variants.polynomial_bound :=
-  OMA.R_Arxiv_2607_27197_maxwell_conjecture_variants_polynomial_bound_R4_H2_R1.polynomial_bound_of_surface OMA.MaxwellSurfaceInterpolation.exists_vanishing_polynomial
