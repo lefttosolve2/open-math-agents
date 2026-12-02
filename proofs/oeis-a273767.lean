@@ -220,12 +220,6 @@ lemma state_eq (t : ℕ) : stateR t = sim t := by
   · obtain ⟨m, rfl⟩ : ∃ m, t = 4 + m := ⟨t - 4, by omega⟩
     rw [periodic_all m p, Nat.add_sub_cancel_left]
 
-lemma period (t : ℕ) (ht : 4 ≤ t) : stateR (t + 1) = stateR t := by
-  rw [state_eq, state_eq]
-  unfold sim stageOf
-  rw [if_neg (by omega), if_neg (by omega), show (t + 1 - 4) % 1 = (t - 4) % 1 by omega]
-
-/-- The background bit shown at time `t ≥ 4`. -/
 def bgOf (t : ℕ) : Bool := (stages.getD (4 + (t - 4) % 1) default).1
 
 lemma outside (t : ℕ) (ht : 4 ≤ t) (p : ℤ × ℤ)
@@ -353,35 +347,6 @@ lemma v4 : aR 4 = 961 := by
   have h := cfn0 4 (by norm_num) (by norm_num)
   have h' : (aR 4 : ℚ) = 961 := by rw [h]; norm_num
   exact_mod_cast h'
-lemma v5 : aR 5 = 3969 := by
-  have h := cfn0 5 (by norm_num) (by norm_num)
-  have h' : (aR 5 : ℚ) = 3969 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v6 : aR 6 = 16129 := by
-  have h := cfn0 6 (by norm_num) (by norm_num)
-  have h' : (aR 6 : ℚ) = 16129 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v7 : aR 7 = 65025 := by
-  have h := cfn0 7 (by norm_num) (by norm_num)
-  have h' : (aR 7 : ℚ) = 65025 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v8 : aR 8 = 261121 := by
-  have h := cfn0 8 (by norm_num) (by norm_num)
-  have h' : (aR 8 : ℚ) = 261121 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v9 : aR 9 = 1046529 := by
-  have h := cfn0 9 (by norm_num) (by norm_num)
-  have h' : (aR 9 : ℚ) = 1046529 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v10 : aR 10 = 4190209 := by
-  have h := cfn0 10 (by norm_num) (by norm_num)
-  have h' : (aR 10 : ℚ) = 4190209 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v11 : aR 11 = 16769025 := by
-  have h := cfn0 11 (by norm_num) (by norm_num)
-  have h' : (aR 11 : ℚ) = 16769025 := by rw [h]; norm_num
-  exact_mod_cast h'
-
 end OeisA273767_R921
 
 namespace OeisA273767_R929
@@ -604,12 +569,6 @@ lemma state_eq (t : ℕ) : stateR t = sim t := by
   · obtain ⟨m, rfl⟩ : ∃ m, t = 4 + m := ⟨t - 4, by omega⟩
     rw [periodic_all m p, Nat.add_sub_cancel_left]
 
-lemma period (t : ℕ) (ht : 4 ≤ t) : stateR (t + 1) = stateR t := by
-  rw [state_eq, state_eq]
-  unfold sim stageOf
-  rw [if_neg (by omega), if_neg (by omega), show (t + 1 - 4) % 1 = (t - 4) % 1 by omega]
-
-/-- The background bit shown at time `t ≥ 4`. -/
 def bgOf (t : ℕ) : Bool := (stages.getD (4 + (t - 4) % 1) default).1
 
 lemma outside (t : ℕ) (ht : 4 ≤ t) (p : ℤ × ℤ)
@@ -737,35 +696,6 @@ lemma v4 : aR 4 = 961 := by
   have h := cfn0 4 (by norm_num) (by norm_num)
   have h' : (aR 4 : ℚ) = 961 := by rw [h]; norm_num
   exact_mod_cast h'
-lemma v5 : aR 5 = 3969 := by
-  have h := cfn0 5 (by norm_num) (by norm_num)
-  have h' : (aR 5 : ℚ) = 3969 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v6 : aR 6 = 16129 := by
-  have h := cfn0 6 (by norm_num) (by norm_num)
-  have h' : (aR 6 : ℚ) = 16129 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v7 : aR 7 = 65025 := by
-  have h := cfn0 7 (by norm_num) (by norm_num)
-  have h' : (aR 7 : ℚ) = 65025 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v8 : aR 8 = 261121 := by
-  have h := cfn0 8 (by norm_num) (by norm_num)
-  have h' : (aR 8 : ℚ) = 261121 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v9 : aR 9 = 1046529 := by
-  have h := cfn0 9 (by norm_num) (by norm_num)
-  have h' : (aR 9 : ℚ) = 1046529 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v10 : aR 10 = 4190209 := by
-  have h := cfn0 10 (by norm_num) (by norm_num)
-  have h' : (aR 10 : ℚ) = 4190209 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v11 : aR 11 = 16769025 := by
-  have h := cfn0 11 (by norm_num) (by norm_num)
-  have h' : (aR 11 : ℚ) = 16769025 := by rw [h]; norm_num
-  exact_mod_cast h'
-
 end OeisA273767_R929
 
 namespace OeisA273767_R937
@@ -988,12 +918,6 @@ lemma state_eq (t : ℕ) : stateR t = sim t := by
   · obtain ⟨m, rfl⟩ : ∃ m, t = 4 + m := ⟨t - 4, by omega⟩
     rw [periodic_all m p, Nat.add_sub_cancel_left]
 
-lemma period (t : ℕ) (ht : 4 ≤ t) : stateR (t + 1) = stateR t := by
-  rw [state_eq, state_eq]
-  unfold sim stageOf
-  rw [if_neg (by omega), if_neg (by omega), show (t + 1 - 4) % 1 = (t - 4) % 1 by omega]
-
-/-- The background bit shown at time `t ≥ 4`. -/
 def bgOf (t : ℕ) : Bool := (stages.getD (4 + (t - 4) % 1) default).1
 
 lemma outside (t : ℕ) (ht : 4 ≤ t) (p : ℤ × ℤ)
@@ -1121,35 +1045,6 @@ lemma v4 : aR 4 = 961 := by
   have h := cfn0 4 (by norm_num) (by norm_num)
   have h' : (aR 4 : ℚ) = 961 := by rw [h]; norm_num
   exact_mod_cast h'
-lemma v5 : aR 5 = 3969 := by
-  have h := cfn0 5 (by norm_num) (by norm_num)
-  have h' : (aR 5 : ℚ) = 3969 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v6 : aR 6 = 16129 := by
-  have h := cfn0 6 (by norm_num) (by norm_num)
-  have h' : (aR 6 : ℚ) = 16129 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v7 : aR 7 = 65025 := by
-  have h := cfn0 7 (by norm_num) (by norm_num)
-  have h' : (aR 7 : ℚ) = 65025 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v8 : aR 8 = 261121 := by
-  have h := cfn0 8 (by norm_num) (by norm_num)
-  have h' : (aR 8 : ℚ) = 261121 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v9 : aR 9 = 1046529 := by
-  have h := cfn0 9 (by norm_num) (by norm_num)
-  have h' : (aR 9 : ℚ) = 1046529 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v10 : aR 10 = 4190209 := by
-  have h := cfn0 10 (by norm_num) (by norm_num)
-  have h' : (aR 10 : ℚ) = 4190209 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v11 : aR 11 = 16769025 := by
-  have h := cfn0 11 (by norm_num) (by norm_num)
-  have h' : (aR 11 : ℚ) = 16769025 := by rw [h]; norm_num
-  exact_mod_cast h'
-
 end OeisA273767_R937
 
 namespace OeisA273767_R945
@@ -1372,12 +1267,6 @@ lemma state_eq (t : ℕ) : stateR t = sim t := by
   · obtain ⟨m, rfl⟩ : ∃ m, t = 4 + m := ⟨t - 4, by omega⟩
     rw [periodic_all m p, Nat.add_sub_cancel_left]
 
-lemma period (t : ℕ) (ht : 4 ≤ t) : stateR (t + 1) = stateR t := by
-  rw [state_eq, state_eq]
-  unfold sim stageOf
-  rw [if_neg (by omega), if_neg (by omega), show (t + 1 - 4) % 1 = (t - 4) % 1 by omega]
-
-/-- The background bit shown at time `t ≥ 4`. -/
 def bgOf (t : ℕ) : Bool := (stages.getD (4 + (t - 4) % 1) default).1
 
 lemma outside (t : ℕ) (ht : 4 ≤ t) (p : ℤ × ℤ)
@@ -1505,35 +1394,6 @@ lemma v4 : aR 4 = 961 := by
   have h := cfn0 4 (by norm_num) (by norm_num)
   have h' : (aR 4 : ℚ) = 961 := by rw [h]; norm_num
   exact_mod_cast h'
-lemma v5 : aR 5 = 3969 := by
-  have h := cfn0 5 (by norm_num) (by norm_num)
-  have h' : (aR 5 : ℚ) = 3969 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v6 : aR 6 = 16129 := by
-  have h := cfn0 6 (by norm_num) (by norm_num)
-  have h' : (aR 6 : ℚ) = 16129 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v7 : aR 7 = 65025 := by
-  have h := cfn0 7 (by norm_num) (by norm_num)
-  have h' : (aR 7 : ℚ) = 65025 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v8 : aR 8 = 261121 := by
-  have h := cfn0 8 (by norm_num) (by norm_num)
-  have h' : (aR 8 : ℚ) = 261121 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v9 : aR 9 = 1046529 := by
-  have h := cfn0 9 (by norm_num) (by norm_num)
-  have h' : (aR 9 : ℚ) = 1046529 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v10 : aR 10 = 4190209 := by
-  have h := cfn0 10 (by norm_num) (by norm_num)
-  have h' : (aR 10 : ℚ) = 4190209 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v11 : aR 11 = 16769025 := by
-  have h := cfn0 11 (by norm_num) (by norm_num)
-  have h' : (aR 11 : ℚ) = 16769025 := by rw [h]; norm_num
-  exact_mod_cast h'
-
 end OeisA273767_R945
 
 namespace OeisA273767_R953
@@ -1756,12 +1616,6 @@ lemma state_eq (t : ℕ) : stateR t = sim t := by
   · obtain ⟨m, rfl⟩ : ∃ m, t = 4 + m := ⟨t - 4, by omega⟩
     rw [periodic_all m p, Nat.add_sub_cancel_left]
 
-lemma period (t : ℕ) (ht : 4 ≤ t) : stateR (t + 1) = stateR t := by
-  rw [state_eq, state_eq]
-  unfold sim stageOf
-  rw [if_neg (by omega), if_neg (by omega), show (t + 1 - 4) % 1 = (t - 4) % 1 by omega]
-
-/-- The background bit shown at time `t ≥ 4`. -/
 def bgOf (t : ℕ) : Bool := (stages.getD (4 + (t - 4) % 1) default).1
 
 lemma outside (t : ℕ) (ht : 4 ≤ t) (p : ℤ × ℤ)
@@ -1889,35 +1743,6 @@ lemma v4 : aR 4 = 961 := by
   have h := cfn0 4 (by norm_num) (by norm_num)
   have h' : (aR 4 : ℚ) = 961 := by rw [h]; norm_num
   exact_mod_cast h'
-lemma v5 : aR 5 = 3969 := by
-  have h := cfn0 5 (by norm_num) (by norm_num)
-  have h' : (aR 5 : ℚ) = 3969 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v6 : aR 6 = 16129 := by
-  have h := cfn0 6 (by norm_num) (by norm_num)
-  have h' : (aR 6 : ℚ) = 16129 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v7 : aR 7 = 65025 := by
-  have h := cfn0 7 (by norm_num) (by norm_num)
-  have h' : (aR 7 : ℚ) = 65025 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v8 : aR 8 = 261121 := by
-  have h := cfn0 8 (by norm_num) (by norm_num)
-  have h' : (aR 8 : ℚ) = 261121 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v9 : aR 9 = 1046529 := by
-  have h := cfn0 9 (by norm_num) (by norm_num)
-  have h' : (aR 9 : ℚ) = 1046529 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v10 : aR 10 = 4190209 := by
-  have h := cfn0 10 (by norm_num) (by norm_num)
-  have h' : (aR 10 : ℚ) = 4190209 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v11 : aR 11 = 16769025 := by
-  have h := cfn0 11 (by norm_num) (by norm_num)
-  have h' : (aR 11 : ℚ) = 16769025 := by rw [h]; norm_num
-  exact_mod_cast h'
-
 end OeisA273767_R953
 
 namespace OMA.S_oeis_a273767
@@ -2127,12 +1952,6 @@ lemma state_eq (t : ℕ) : state t = sim t := by
   · obtain ⟨m, rfl⟩ : ∃ m, t = 4 + m := ⟨t - 4, by omega⟩
     rw [periodic_all m p, Nat.add_sub_cancel_left]
 
-lemma period (t : ℕ) (ht : 4 ≤ t) : state (t + 1) = state t := by
-  rw [state_eq, state_eq]
-  unfold sim stageOf
-  rw [if_neg (by omega), if_neg (by omega), show (t + 1 - 4) % 1 = (t - 4) % 1 by omega]
-
-/-- The background bit shown at time `t ≥ 4`. -/
 def bgOf (t : ℕ) : Bool := (stages.getD (4 + (t - 4) % 1) default).1
 
 lemma outside (t : ℕ) (ht : 4 ≤ t) (p : ℤ × ℤ)
@@ -2268,52 +2087,6 @@ lemma v6 : a 6 = 16129 := by
   have h := cfn0 6 (by norm_num) (by norm_num)
   have h' : (a 6 : ℚ) = 16129 := by rw [h]; norm_num
   exact_mod_cast h'
-lemma v7 : a 7 = 65025 := by
-  have h := cfn0 7 (by norm_num) (by norm_num)
-  have h' : (a 7 : ℚ) = 65025 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v8 : a 8 = 261121 := by
-  have h := cfn0 8 (by norm_num) (by norm_num)
-  have h' : (a 8 : ℚ) = 261121 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v9 : a 9 = 1046529 := by
-  have h := cfn0 9 (by norm_num) (by norm_num)
-  have h' : (a 9 : ℚ) = 1046529 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v10 : a 10 = 4190209 := by
-  have h := cfn0 10 (by norm_num) (by norm_num)
-  have h' : (a 10 : ℚ) = 4190209 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v11 : a 11 = 16769025 := by
-  have h := cfn0 11 (by norm_num) (by norm_num)
-  have h' : (a 11 : ℚ) = 16769025 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v12 : a 12 = 67092481 := by
-  have h := cfn0 12 (by norm_num) (by norm_num)
-  have h' : (a 12 : ℚ) = 67092481 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v13 : a 13 = 268402689 := by
-  have h := cfn0 13 (by norm_num) (by norm_num)
-  have h' : (a 13 : ℚ) = 268402689 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v14 : a 14 = 1073676289 := by
-  have h := cfn0 14 (by norm_num) (by norm_num)
-  have h' : (a 14 : ℚ) = 1073676289 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v15 : a 15 = 4294836225 := by
-  have h := cfn0 15 (by norm_num) (by norm_num)
-  have h' : (a 15 : ℚ) = 4294836225 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v16 : a 16 = 17179607041 := by
-  have h := cfn0 16 (by norm_num) (by norm_num)
-  have h' : (a 16 : ℚ) = 17179607041 := by rw [h]; norm_num
-  exact_mod_cast h'
-lemma v17 : a 17 = 68718952449 := by
-  have h := cfn0 17 (by norm_num) (by norm_num)
-  have h' : (a 17 : ℚ) = 68718952449 := by rw [h]; norm_num
-  exact_mod_cast h'
-
-/-- a(n) = (2^(n+1) - 1)^2, n>2 -/
 theorem closed0 (n : ℕ) (hn : 3 ≤ n) : (a n : ℚ) = ((((2 : ℚ) ^ (n + 1)) - (1 : ℚ)) ^ 2) := by
   rcases Nat.lt_or_ge n 3 with hlt | hge
   · interval_cases n <;> norm_num [v0, v1, v2, v3] at *
@@ -2379,16 +2152,6 @@ theorem gf2 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1-3*X+34*X ^ 2-63*X ^ 3+
 
 
 open PowerSeries in
-/-- All the proved formula lines of the entry, together. -/
-theorem formulas :
-    (∀ n : ℕ, 3 ≤ n → (a n : ℚ) = ((((2 : ℚ) ^ (n + 1)) - (1 : ℚ)) ^ 2)) ∧
-    (∀ n : ℕ, 6 ≤ n → (a n : ℤ) = ((((7 : ℤ) * (a (n - 1) : ℤ)) - ((14 : ℤ) * (a (n - 2) : ℤ))) + ((8 : ℤ) * (a (n - 3) : ℤ)))) ∧
-    (PowerSeries.mk (fun n => (a n : ℚ)) = ((1-3*X+34*X ^ 2-63*X ^ 3+26*X ^ 4+8*X ^ 5)) * (((1-X)*(1-2*X)*(1-4*X)))⁻¹) :=
-  ⟨closed0, recurrence1, gf2⟩
-
-
-/-- Rule 921 also generates this sequence: Rule 921's count of ON cells at stage `2^n - 1` (in the
-square `[-(2^n-1), 2^n-1]²`) equals a(n) for every n. -/
 theorem rule921 (n : ℕ) : OeisA273767_R921.aR n = a n := by
   rcases Nat.lt_or_ge n 5 with h | h
   · interval_cases n <;> simp only [v0, v1, v2, v3, v4, OeisA273767_R921.v0, OeisA273767_R921.v1, OeisA273767_R921.v2, OeisA273767_R921.v3, OeisA273767_R921.v4]
@@ -2431,16 +2194,6 @@ theorem rule953 (n : ℕ) : OeisA273767_R953.aR n = a n := by
   · have h1 := cfn0 n (by omega) (by omega)
     have h2 := OeisA273767_R953.cfn0 n (by omega) (by omega)
     exact_mod_cast h2.trans h1.symm
-
-/-- Every rule named in the entry's comment generates the sequence. -/
-theorem other_rules :
-    (∀ n : ℕ, OeisA273767_R921.aR n = a n) ∧
-    (∀ n : ℕ, OeisA273767_R929.aR n = a n) ∧
-    (∀ n : ℕ, OeisA273767_R937.aR n = a n) ∧
-    (∀ n : ℕ, OeisA273767_R945.aR n = a n) ∧
-    (∀ n : ℕ, OeisA273767_R953.aR n = a n) :=
-  ⟨rule921, rule929, rule937, rule945, rule953⟩
-
 
 /-! ## The statement's definitions and the bridge -/
 
