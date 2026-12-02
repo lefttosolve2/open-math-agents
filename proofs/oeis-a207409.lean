@@ -26,7 +26,7 @@ Proof structure:
 
 namespace A207409Proof
 
-open Finset Real ArithmeticFunction
+open Finset Real ArithmeticFunction Chebyshev Nat
 open scoped BigOperators Nat.Prime
 
 /-! ### Section 1: Chebyshev's 30-identity via `vonMangoldt_sum` and Abel summation -/
@@ -34,8 +34,8 @@ open scoped BigOperators Nat.Prime
 noncomputable def T (n : ℕ) : ℝ :=
   ∑ k ∈ Ioc 0 n, Real.log (k : ℝ)
 
-lemma T_eq_sum_psi (n : ℕ) :
-    T n = ∑ m ∈ Ioc 0 n, Chebyshev.psi ((n / m : ℕ) : ℝ) := by
+lemma Te (n : ℕ) :
+    T n = ∑ m ∈ Ioc 0 n, psi ((n / m : ℕ) : ℝ) := by
   unfold T
   have h1 : ∑ k ∈ Ioc 0 n, Real.log (k : ℝ) =
       ∑ k ∈ Ioc 0 n, ∑ d ∈ k.divisors, Λ d := by
@@ -72,10 +72,10 @@ lemma T_eq_sum_psi (n : ℕ) :
         exact ⟨⟨Nat.mul_pos hm0 hd0, hle⟩, ⟨dvd_mul_left p.2 p.1, (Nat.mul_pos hm0 hd0).ne'⟩⟩
       · exact Prod.ext (Nat.mul_div_cancel p.1 hd0) rfl
     · intro _ _; rfl
-  have hrhs : (∑ p ∈ S, Λ p.2) = ∑ m ∈ Ioc 0 n, Chebyshev.psi ((n / m : ℕ) : ℝ) := by
+  have hrhs : (∑ p ∈ S, Λ p.2) = ∑ m ∈ Ioc 0 n, psi ((n / m : ℕ) : ℝ) := by
     simp only [S, sum_filter, sum_product]
     refine sum_congr rfl fun m hm => ?_
-    rw [← sum_filter, Chebyshev.psi, Nat.floor_natCast]
+    rw [← sum_filter, psi, Nat.floor_natCast]
     refine sum_congr ?_ fun _ _ => rfl
     ext d
     simp only [mem_filter, mem_Ioc]
@@ -90,9 +90,9 @@ lemma T_eq_sum_psi (n : ℕ) :
       exact ⟨⟨hd0, le_trans (Nat.le_mul_of_pos_left d hm0) hmul⟩, hmul⟩
   rw [hlhs, hrhs]
 
-lemma T_div_eq_sum_psi (n d : ℕ) (hd : 0 < d) :
-    T (n / d) = ∑ m ∈ Ioc 0 n, if d ∣ m then Chebyshev.psi ((n / m : ℕ) : ℝ) else 0 := by
-  rw [T_eq_sum_psi, ← sum_filter]
+lemma Td (n d : ℕ) (hd : 0 < d) :
+    T (n / d) = ∑ m ∈ Ioc 0 n, if d ∣ m then psi ((n / m : ℕ) : ℝ) else 0 := by
+  rw [Te, ← sum_filter]
   refine sum_nbij (fun r => d * r) ?_ ?_ ?_ ?_
   · intro r hr
     simp only [mem_Ioc] at hr
@@ -119,82 +119,82 @@ def c (m : ℕ) : ℤ :=
 def S (k : ℕ) : ℤ :=
   ∑ m ∈ Ioc 0 k, c m
 
-lemma c_add_30 (m : ℕ) : c (m + 30) = c m := by
+lemma Cm (m : ℕ) : c (m + 30) = c m := by
   have h2 : (2 ∣ m + 30) ↔ (2 ∣ m) := by omega
   have h3 : (3 ∣ m + 30) ↔ (3 ∣ m) := by omega
   have h5 : (5 ∣ m + 30) ↔ (5 ∣ m) := by omega
   have h30 : (30 ∣ m + 30) ↔ (30 ∣ m) := by omega
   simp only [c, h2, h3, h5, h30]
 
-lemma S_succ (k : ℕ) : S (k + 1) = S k + c (k + 1) := by
+lemma Ss (k : ℕ) : S (k + 1) = S k + c (k + 1) := by
   unfold S
   rw [Finset.sum_Ioc_succ_top (Nat.zero_le k)]
 
-lemma S_add_30 (k : ℕ) : S (k + 30) = S k := by
+lemma Sa (k : ℕ) : S (k + 30) = S k := by
   induction k with
   | zero => decide
   | succ k ih =>
-    rw [show k + 1 + 30 = (k + 30) + 1 by omega, S_succ (k + 30), S_succ k, ih,
-      show k + 30 + 1 = (k + 1) + 30 by omega, c_add_30]
+    rw [show k + 1 + 30 = (k + 30) + 1 by omega, Ss (k + 30), Ss k, ih,
+      show k + 30 + 1 = (k + 1) + 30 by omega, Cm]
 
-lemma S_eq_mod_30 (k : ℕ) : S k = S (k % 30) := by
+lemma Se (k : ℕ) : S k = S (k % 30) := by
   have hmul : ∀ q r : ℕ, S (r + 30 * q) = S r := by
     intro q r
     induction q with
     | zero => simp
     | succ q ih =>
-      rw [show r + 30 * (q + 1) = (r + 30 * q) + 30 by ring, S_add_30, ih]
+      rw [show r + 30 * (q + 1) = (r + 30 * q) + 30 by ring, Sa, ih]
   have hdiv := Nat.div_add_mod k 30
   conv_lhs => rw [← hdiv, add_comm, hmul (k / 30) (k % 30)]
 
-lemma S_bounds (k : ℕ) : 0 ≤ S k ∧ S k ≤ 1 := by
-  rw [S_eq_mod_30]
+lemma Sb (k : ℕ) : 0 ≤ S k ∧ S k ≤ 1 := by
+  rw [Se]
   have hk : k % 30 < 30 := Nat.mod_lt k (by norm_num)
   revert hk
   generalize k % 30 = r
   revert r
   decide
 
-lemma S_le_5 (m : ℕ) (h1 : 1 ≤ m) (h5 : m ≤ 5) : S m = 1 := by
+lemma Sl (m : ℕ) (h1 : 1 ≤ m) (h5 : m ≤ 5) : S m = 1 := by
   interval_cases m <;> decide
 
-lemma sum_c_mul_eq_sum_S (g : ℕ → ℝ) (N : ℕ) :
+lemma Sc (g : ℕ → ℝ) (N : ℕ) :
     ∑ m ∈ Ioc 0 N, (c m : ℝ) * g m =
       (∑ m ∈ Ioc 0 N, (S m : ℝ) * (g m - g (m + 1))) + (S N : ℝ) * g (N + 1) := by
   induction N with
   | zero => simp [S]
   | succ N ih =>
     rw [Finset.sum_Ioc_succ_top (Nat.zero_le N), Finset.sum_Ioc_succ_top (Nat.zero_le N), ih]
-    have hS : (S (N + 1) : ℝ) = (S N : ℝ) + (c (N + 1) : ℝ) := by exact_mod_cast S_succ N
+    have hS : (S (N + 1) : ℝ) = (S N : ℝ) + (c (N + 1) : ℝ) := by exact_mod_cast Ss N
     rw [hS]
     ring
 
 noncomputable def E (n : ℕ) : ℝ :=
   T n - T (n / 2) - T (n / 3) - T (n / 5) + T (n / 30)
 
-lemma E_eq_sum_S (n : ℕ) :
+lemma Ee (n : ℕ) :
     E n = ∑ m ∈ Ioc 0 n, (S m : ℝ) *
-      (Chebyshev.psi ((n / m : ℕ) : ℝ) - Chebyshev.psi ((n / (m + 1) : ℕ) : ℝ)) := by
-  have hE : E n = ∑ m ∈ Ioc 0 n, (c m : ℝ) * Chebyshev.psi ((n / m : ℕ) : ℝ) := by
+      (psi ((n / m : ℕ) : ℝ) - psi ((n / (m + 1) : ℕ) : ℝ)) := by
+  have hE : E n = ∑ m ∈ Ioc 0 n, (c m : ℝ) * psi ((n / m : ℕ) : ℝ) := by
     unfold E
-    rw [T_eq_sum_psi n, T_div_eq_sum_psi n 2 (by norm_num), T_div_eq_sum_psi n 3 (by norm_num),
-      T_div_eq_sum_psi n 5 (by norm_num), T_div_eq_sum_psi n 30 (by norm_num)]
+    rw [Te n, Td n 2 (by norm_num), Td n 3 (by norm_num),
+      Td n 5 (by norm_num), Td n 30 (by norm_num)]
     rw [← sum_sub_distrib, ← sum_sub_distrib, ← sum_sub_distrib, ← sum_add_distrib]
     refine sum_congr rfl fun m _ => ?_
     simp only [c]
     split_ifs <;> push_cast <;> ring
-  rw [hE, sum_c_mul_eq_sum_S (fun m => Chebyshev.psi ((n / m : ℕ) : ℝ)) n]
+  rw [hE, Sc (fun m => psi ((n / m : ℕ) : ℝ)) n]
   have hzero : n / (n + 1) = 0 := Nat.div_eq_of_lt (Nat.lt_succ_self n)
-  rw [hzero, Nat.cast_zero, Chebyshev.psi_zero, mul_zero, add_zero]
+  rw [hzero, Nat.cast_zero, psi_zero, mul_zero, add_zero]
 
-lemma E_le_psi (n : ℕ) : E n ≤ Chebyshev.psi (n : ℝ) := by
-  rw [E_eq_sum_S]
-  let g : ℕ → ℝ := fun m => Chebyshev.psi ((n / m : ℕ) : ℝ)
+lemma E_le_psi (n : ℕ) : E n ≤ psi (n : ℝ) := by
+  rw [Ee]
+  let g : ℕ → ℝ := fun m => psi ((n / m : ℕ) : ℝ)
   have hstep : ∀ m ∈ Ioc 0 n, (S m : ℝ) * (g m - g (m + 1)) ≤ 1 * (g m - g (m + 1)) := by
     intro m hm
-    have hdiff : 0 ≤ g m - g (m + 1) := sub_nonneg.2 (Chebyshev.psi_mono (by
+    have hdiff : 0 ≤ g m - g (m + 1) := sub_nonneg.2 (psi_mono (by
       exact_mod_cast Nat.div_le_div_left (Nat.le_succ m) (mem_Ioc.1 hm).1))
-    have hS1 : (S m : ℝ) ≤ 1 := by exact_mod_cast (S_bounds m).2
+    have hS1 : (S m : ℝ) ≤ 1 := by exact_mod_cast (Sb m).2
     exact mul_le_mul_of_nonneg_right hS1 hdiff
   have htele : ∀ N : ℕ, ∑ m ∈ Ioc 0 N, (g m - g (m + 1)) = g 1 - g (N + 1) := by
     intro N
@@ -204,26 +204,26 @@ lemma E_le_psi (n : ℕ) : E n ≤ Chebyshev.psi (n : ℝ) := by
   calc ∑ m ∈ Ioc 0 n, (S m : ℝ) * (g m - g (m + 1))
       ≤ ∑ m ∈ Ioc 0 n, 1 * (g m - g (m + 1)) := sum_le_sum hstep
     _ = g 1 - g (n + 1) := by simp_rw [one_mul]; exact htele n
-    _ = Chebyshev.psi (n : ℝ) := by
+    _ = psi (n : ℝ) := by
       simp only [g, Nat.div_one, Nat.div_eq_of_lt (Nat.lt_succ_self n), Nat.cast_zero,
-        Chebyshev.psi_zero, sub_zero]
+        psi_zero, sub_zero]
 
-lemma psi_sub_psi_div6_le_E (n : ℕ) (hn : 5 ≤ n) :
-    Chebyshev.psi (n : ℝ) - Chebyshev.psi ((n / 6 : ℕ) : ℝ) ≤ E n := by
-  rw [E_eq_sum_S]
-  let g : ℕ → ℝ := fun m => Chebyshev.psi ((n / m : ℕ) : ℝ)
+lemma Pp (n : ℕ) (hn : 5 ≤ n) :
+    psi (n : ℝ) - psi ((n / 6 : ℕ) : ℝ) ≤ E n := by
+  rw [Ee]
+  let g : ℕ → ℝ := fun m => psi ((n / m : ℕ) : ℝ)
   have hnonneg : ∀ m ∈ Ioc 0 n, 0 ≤ (S m : ℝ) * (g m - g (m + 1)) := by
     intro m hm
-    have hdiff : 0 ≤ g m - g (m + 1) := sub_nonneg.2 (Chebyshev.psi_mono (by
+    have hdiff : 0 ≤ g m - g (m + 1) := sub_nonneg.2 (psi_mono (by
       exact_mod_cast Nat.div_le_div_left (Nat.le_succ m) (mem_Ioc.1 hm).1))
-    have hS0 : (0 : ℝ) ≤ S m := by exact_mod_cast (S_bounds m).1
+    have hS0 : (0 : ℝ) ≤ S m := by exact_mod_cast (Sb m).1
     exact mul_nonneg hS0 hdiff
   have hsub : Ioc 0 5 ⊆ Ioc 0 n := Ioc_subset_Ioc_right hn
   have h5 : ∑ m ∈ Ioc 0 5, (S m : ℝ) * (g m - g (m + 1)) = g 1 - g 6 := by
     have h1 : ∑ m ∈ Ioc 0 5, (S m : ℝ) * (g m - g (m + 1)) = ∑ m ∈ Ioc 0 5, (g m - g (m + 1)) := by
       refine sum_congr rfl fun m hm => ?_
       rw [mem_Ioc] at hm
-      have hSm : (S m : ℝ) = 1 := by exact_mod_cast S_le_5 m hm.1 hm.2
+      have hSm : (S m : ℝ) = 1 := by exact_mod_cast Sl m hm.1 hm.2
       rw [hSm, one_mul]
     rw [h1]
     have hI : Ioc 0 5 = {1, 2, 3, 4, 5} := by decide
@@ -231,14 +231,14 @@ lemma psi_sub_psi_div6_le_E (n : ℕ) (hn : 5 ≤ n) :
     simp only [sum_insert, mem_insert, mem_singleton, OfNat.one_ne_ofNat, Nat.reduceEqDiff,
       or_self, not_false_eq_true, sum_singleton]
     ring
-  calc Chebyshev.psi (n : ℝ) - Chebyshev.psi ((n / 6 : ℕ) : ℝ)
+  calc psi (n : ℝ) - psi ((n / 6 : ℕ) : ℝ)
       = g 1 - g 6 := by simp [g]
     _ = ∑ m ∈ Ioc 0 5, (S m : ℝ) * (g m - g (m + 1)) := h5.symm
     _ ≤ ∑ m ∈ Ioc 0 n, (S m : ℝ) * (g m - g (m + 1)) := sum_le_sum_of_subset_of_nonneg hsub (fun m hm _ => hnonneg m hm)
 
 /-! ### Section 2: Stirling-free bounds on `T n` and `E n` -/
 
-lemma T_bounds (n : ℕ) (hn : 1 ≤ n) :
+lemma Tbnd (n : ℕ) (hn : 1 ≤ n) :
     (n : ℝ) * Real.log n - n + 1 ≤ T n ∧ T n ≤ (n : ℝ) * Real.log n - n + Real.log n + 1 := by
   induction n, hn using Nat.le_induction with
   | base =>
@@ -266,7 +266,7 @@ lemma T_bounds (n : ℕ) (hn : 1 ≤ n) :
         linarith
       linarith [ih.2]
 
-lemma xlogx_sub_x_bounds {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
+lemma Xb {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
     0 ≤ (b * Real.log b - b) - (a * Real.log a - a) ∧
     (b * Real.log b - b) - (a * Real.log a - a) ≤ (b - a) * Real.log b := by
   have ha_pos : 0 < a := by linarith
@@ -288,7 +288,7 @@ lemma xlogx_sub_x_bounds {a b : ℝ} (ha : 1 ≤ a) (hab : a ≤ b) :
       linarith
     linarith
 
-lemma T_div_bounds (n d : ℕ) (hd : 1 ≤ d) (hnd : d ≤ n) :
+lemma Tb (n d : ℕ) (hd : 1 ≤ d) (hnd : d ≤ n) :
     ((n : ℝ) / (d : ℝ)) * Real.log ((n : ℝ) / (d : ℝ)) - (n : ℝ) / (d : ℝ) -
       Real.log ((n : ℝ) / (d : ℝ)) + 1 ≤ T (n / d) ∧
     T (n / d) ≤ ((n : ℝ) / (d : ℝ)) * Real.log ((n : ℝ) / (d : ℝ)) - (n : ℝ) / (d : ℝ) +
@@ -308,8 +308,8 @@ lemma T_div_bounds (n d : ℕ) (hd : 1 ≤ d) (hnd : d ≤ n) :
     have hltR : (n : ℝ) < (d : ℝ) * ((m : ℝ) + 1) := by exact_mod_cast hlt
     rw [sub_le_iff_le_add, div_le_iff₀ hd_pos]
     linarith
-  have hT := T_bounds m hm1
-  have hdiff := xlogx_sub_x_bounds hma hmx
+  have hT := Tbnd m hm1
+  have hdiff := Xb hma hmx
   have hlog_le : Real.log (m : ℝ) ≤ Real.log ((n : ℝ) / (d : ℝ)) :=
     Real.log_le_log (by linarith) hmx
   have hlog_nonneg : 0 ≤ Real.log ((n : ℝ) / (d : ℝ)) := Real.log_nonneg (le_trans hma hmx)
@@ -320,31 +320,31 @@ lemma T_div_bounds (n d : ℕ) (hd : 1 ≤ d) (hnd : d ≤ n) :
   · linarith [hT.1, hdiff.2]
   · linarith [hT.2, hdiff.1]
 
-noncomputable def A_const : ℝ :=
+noncomputable def A : ℝ :=
   (7 / 15 : ℝ) * Real.log 2 + (3 / 10 : ℝ) * Real.log 3 + (1 / 6 : ℝ) * Real.log 5
 
-lemma log_five_bounds : (1609437 / 1000000 : ℝ) < Real.log 5 ∧ Real.log 5 < (1609438 / 1000000 : ℝ) := by
+lemma Lf : (1609437 / 1000000 : ℝ) < Real.log 5 ∧ Real.log 5 < (1609438 / 1000000 : ℝ) := by
   have h := Real.log_five_near_10
   rw [abs_sub_le_iff] at h
   constructor <;> linarith
 
-lemma A_const_bounds : (921 / 1000 : ℝ) ≤ A_const ∧ A_const ≤ (922 / 1000 : ℝ) := by
-  unfold A_const
+lemma Ab : (921 / 1000 : ℝ) ≤ A ∧ A ≤ (922 / 1000 : ℝ) := by
+  unfold A
   have h2l := Real.log_two_gt_d9
   have h2u := Real.log_two_lt_d9
   have h3l := Real.log_three_gt_d9
   have h3u := Real.log_three_lt_d9
-  have h5 := log_five_bounds
+  have h5 := Lf
   constructor <;> linarith
 
-lemma E_bounds (n : ℕ) (hn : 30 ≤ n) :
-    A_const * (n : ℝ) - 5 * Real.log n - 1 ≤ E n ∧
-    E n ≤ A_const * (n : ℝ) + 5 * Real.log n := by
-  have h1 := T_bounds n (by omega)
-  have h2 := T_div_bounds n 2 (by norm_num) (by omega)
-  have h3 := T_div_bounds n 3 (by norm_num) (by omega)
-  have h5 := T_div_bounds n 5 (by norm_num) (by omega)
-  have h30 := T_div_bounds n 30 (by norm_num) (by omega)
+lemma Eb (n : ℕ) (hn : 30 ≤ n) :
+    A * (n : ℝ) - 5 * Real.log n - 1 ≤ E n ∧
+    E n ≤ A * (n : ℝ) + 5 * Real.log n := by
+  have h1 := Tbnd n (by omega)
+  have h2 := Tb n 2 (by norm_num) (by omega)
+  have h3 := Tb n 3 (by norm_num) (by omega)
+  have h5 := Tb n 5 (by norm_num) (by omega)
+  have h30 := Tb n 30 (by norm_num) (by omega)
   norm_num at h2 h3 h5 h30
   have hn_pos : (0 : ℝ) < n := by positivity
   have hlog30 : Real.log (30 : ℝ) = Real.log 2 + Real.log 3 + Real.log 5 := by
@@ -354,10 +354,10 @@ lemma E_bounds (n : ℕ) (hn : 30 ≤ n) :
       (((n : ℝ) / 2) * Real.log ((n : ℝ) / 2) - (n : ℝ) / 2) -
       (((n : ℝ) / 3) * Real.log ((n : ℝ) / 3) - (n : ℝ) / 3) -
       (((n : ℝ) / 5) * Real.log ((n : ℝ) / 5) - (n : ℝ) / 5) +
-      (((n : ℝ) / 30) * Real.log ((n : ℝ) / 30) - (n : ℝ) / 30) = A_const * (n : ℝ) := by
+      (((n : ℝ) / 30) * Real.log ((n : ℝ) / 30) - (n : ℝ) / 30) = A * (n : ℝ) := by
     rw [Real.log_div hn_pos.ne' (by norm_num), Real.log_div hn_pos.ne' (by norm_num),
       Real.log_div hn_pos.ne' (by norm_num), Real.log_div hn_pos.ne' (by norm_num), hlog30]
-    unfold A_const
+    unfold A
     ring
   have hl2 : Real.log ((n : ℝ) / 2) ≤ Real.log n := Real.log_le_log (by positivity) (by linarith)
   have hl3 : Real.log ((n : ℝ) / 3) ≤ Real.log n := Real.log_le_log (by positivity) (by linarith)
@@ -368,7 +368,7 @@ lemma E_bounds (n : ℕ) (hn : 30 ≤ n) :
 
 /-! ### Section 3: Linear upper bound on `psi`, Nagura's `(x, 4x/3]` theorem, and 37-prime ladder -/
 
-lemma log_le_div_1000_add_6 {x : ℝ} (hx : 0 < x) :
+lemma Ln {x : ℝ} (hx : 0 < x) :
     Real.log x ≤ x / 1000 + 6 := by
   have h := Real.log_le_sub_one_of_pos (div_pos hx (by norm_num : (0 : ℝ) < 1000))
   rw [Real.log_div hx.ne' (by norm_num)] at h
@@ -377,21 +377,21 @@ lemma log_le_div_1000_add_6 {x : ℝ} (hx : 0 < x) :
       Real.log_mul (by norm_num) (by norm_num), Real.log_pow, Real.log_pow]
     norm_num
   have h2u := Real.log_two_lt_d9
-  have h5u := log_five_bounds.2
+  have h5u := Lf.2
   linarith
 
 lemma psi_le_linear (n : ℕ) :
-    Chebyshev.psi (n : ℝ) ≤ (57 / 50 : ℝ) * (n : ℝ) + 920 := by
+    psi (n : ℝ) ≤ (57 / 50 : ℝ) * (n : ℝ) + 920 := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
     by_cases hn : n < 1350
     · by_cases hn0 : n = 0
-      · subst hn0; simp [Chebyshev.psi_zero]
+      · subst hn0; simp [psi_zero]
       · have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast (Nat.pos_of_ne_zero hn0)
-        have hth : Chebyshev.theta (n : ℝ) ≤ Real.log 4 * n :=
-          Chebyshev.theta_le_log4_mul_x (by positivity)
-        have hdiff : Chebyshev.psi (n : ℝ) - Chebyshev.theta (n : ℝ) ≤ 2 * √(n : ℝ) * Real.log n :=
-          Chebyshev.psi_sub_theta_le hn1
+        have hth : theta (n : ℝ) ≤ Real.log 4 * n :=
+          theta_le_log4_mul_x (by positivity)
+        have hdiff : psi (n : ℝ) - theta (n : ℝ) ≤ 2 * √(n : ℝ) * Real.log n :=
+          psi_sub_theta_le hn1
         have hlog4 : Real.log (4 : ℝ) < 139 / 100 := by
           rw [show (4 : ℝ) = (2 : ℝ) ^ 2 by norm_num, Real.log_pow]
           have := Real.log_two_lt_d9
@@ -400,26 +400,26 @@ lemma psi_le_linear (n : ℕ) :
         have hsqrt : √(n : ℝ) ≤ 37 := by
           rw [Real.sqrt_le_iff]; constructor <;> linarith
         have hlogn : Real.log (n : ℝ) ≤ 735 / 100 := by
-          have := log_le_div_1000_add_6 (by linarith : (0 : ℝ) < n)
+          have := Ln (by linarith : (0 : ℝ) < n)
           linarith
         have hlogn0 : 0 ≤ Real.log (n : ℝ) := Real.log_nonneg hn1
         have h2sl : 2 * √(n : ℝ) * Real.log (n : ℝ) ≤ 2 * 37 * (735 / 100) := by nlinarith
         nlinarith
     · push Not at hn
-      have hE_ge := psi_sub_psi_div6_le_E n (by omega)
-      have hE_le := (E_bounds n (by omega)).2
-      have hA_le := A_const_bounds.2
+      have hE_ge := Pp n (by omega)
+      have hE_le := (Eb n (by omega)).2
+      have hA_le := Ab.2
       have hlt : n / 6 < n := Nat.div_lt_self (by omega) (by norm_num)
       have hih := ih (n / 6) hlt
       have hdiv6 : ((n / 6 : ℕ) : ℝ) ≤ (n : ℝ) / 6 := by
         rw [le_div_iff₀ (by norm_num : (0 : ℝ) < 6)]
         exact_mod_cast Nat.div_mul_le_self n 6
-      have hlogn := log_le_div_1000_add_6 (by positivity : (0 : ℝ) < n)
+      have hlogn := Ln (by positivity : (0 : ℝ) < n)
       have hnR : (1350 : ℝ) ≤ n := by exact_mod_cast hn
-      have hAn : A_const * (n : ℝ) ≤ (922 / 1000 : ℝ) * (n : ℝ) := by nlinarith
+      have hAn : A * (n : ℝ) ≤ (922 / 1000 : ℝ) * (n : ℝ) := by nlinarith
       linarith
 
-lemma exists_prime_Ioc_large (x : ℕ) (hx : 146000 ≤ x) :
+lemma Exl (x : ℕ) (hx : 146000 ≤ x) :
     ∃ p, p.Prime ∧ x < p ∧ 3 * p ≤ 4 * x := by
   let m : ℕ := (4 * x) / 3
   have hm_lo : 194666 ≤ m := by omega
@@ -431,12 +431,12 @@ lemma exists_prime_Ioc_large (x : ℕ) (hx : 146000 ≤ x) :
   have hm_ge30 : 30 ≤ m := by omega
   have hm_pos : (0 : ℝ) < m := by positivity
   have hm1 : (1 : ℝ) ≤ m := by exact_mod_cast (show 1 ≤ m by omega)
-  have hth_x : Chebyshev.theta (x : ℝ) ≤ (57 / 50 : ℝ) * x + 920 :=
-    le_trans (Chebyshev.theta_le_psi _) (psi_le_linear x)
-  have hpsi_m : A_const * m - 5 * Real.log m - 1 ≤ Chebyshev.psi (m : ℝ) :=
-    le_trans (E_bounds m hm_ge30).1 (E_le_psi m)
-  have hdiff_m : Chebyshev.psi (m : ℝ) - Chebyshev.theta (m : ℝ) ≤ 2 * √(m : ℝ) * Real.log m :=
-    Chebyshev.psi_sub_theta_le hm1
+  have hth_x : theta (x : ℝ) ≤ (57 / 50 : ℝ) * x + 920 :=
+    le_trans (theta_le_psi _) (psi_le_linear x)
+  have hpsi_m : A * m - 5 * Real.log m - 1 ≤ psi (m : ℝ) :=
+    le_trans (Eb m hm_ge30).1 (E_le_psi m)
+  have hdiff_m : psi (m : ℝ) - theta (m : ℝ) ≤ 2 * √(m : ℝ) * Real.log m :=
+    psi_sub_theta_le hm1
   let s : ℝ := √(√(m : ℝ))
   have hs_nonneg : 0 ≤ s := Real.sqrt_nonneg _
   have hs2 : s ^ 2 = √(m : ℝ) := Real.sq_sqrt (Real.sqrt_nonneg _)
@@ -461,8 +461,8 @@ lemma exists_prime_Ioc_large (x : ℕ) (hx : 146000 ≤ x) :
       rw [show (16 : ℝ) = (2 : ℝ) ^ 4 by norm_num, Real.log_pow]; norm_num
     have h2u := Real.log_two_lt_d9
     linarith
-  have hA_lo := A_const_bounds.1
-  have hth_lt : Chebyshev.theta (x : ℝ) < Chebyshev.theta (m : ℝ) := by
+  have hA_lo := Ab.1
+  have hth_lt : theta (x : ℝ) < theta (m : ℝ) := by
     let t : ℝ := s - 21
     have ht0 : 0 ≤ t := sub_nonneg.2 hs21
     have hs_eq : s = t + 21 := by ring
@@ -478,7 +478,7 @@ lemma exists_prime_Ioc_large (x : ℕ) (hx : 146000 ≤ x) :
     have h2sl : 2 * √(m : ℝ) * Real.log m ≤ 2 * s ^ 2 * (s / 4 + 712 / 100) := by
       rw [← hs2]
       exact mul_le_mul_of_nonneg_left hlogm (by positivity)
-    have hAm : (921 / 1000 : ℝ) * s ^ 4 ≤ A_const * (m : ℝ) := by
+    have hAm : (921 / 1000 : ℝ) * s ^ 4 ≤ A * (m : ℝ) := by
       rw [hs4]; nlinarith
     have hx_s : (x : ℝ) ≤ (3 / 4 : ℝ) * (s ^ 4 + 1) := by
       rw [hs4]; exact hx_le
@@ -497,11 +497,11 @@ lemma exists_prime_Ioc_large (x : ℕ) (hx : 146000 ≤ x) :
       omega
     · rintro ⟨⟨hp0, hpx⟩, hpr⟩
       exact ⟨⟨hp0, by omega⟩, hpr⟩
-  have heq : Chebyshev.theta (m : ℝ) = Chebyshev.theta (x : ℝ) := by
-    simp only [Chebyshev.theta, Nat.floor_natCast, hfilt]
+  have heq : theta (m : ℝ) = theta (x : ℝ) := by
+    simp only [theta, Nat.floor_natCast, hfilt]
   linarith
 
-lemma ladder_step {a b : ℕ} (hb : b.Prime) (h3 : 3 * b ≤ 4 * a)
+lemma L {a b : ℕ} (hb : b.Prime) (h3 : 3 * b ≤ 4 * a)
     (hrest : ∀ x, b ≤ x → x < 146000 → ∃ p, p.Prime ∧ x < p ∧ 3 * p ≤ 4 * x)
     (x : ℕ) (ha : a ≤ x) (hhi : x < 146000) :
     ∃ p, p.Prime ∧ x < p ∧ 3 * p ≤ 4 * x := by
@@ -509,78 +509,73 @@ lemma ladder_step {a b : ℕ} (hb : b.Prime) (h3 : 3 * b ≤ 4 * a)
   · exact ⟨b, hb, hxb, by omega⟩
   · exact hrest x (by omega) hhi
 
-lemma exists_prime_Ioc (x : ℕ) (hx : 9 ≤ x) :
+lemma Ex (x : ℕ) (hx : 9 ≤ x) :
     ∃ p, p.Prime ∧ x < p ∧ 3 * p ≤ 4 * x := by
   by_cases hbig : 146000 ≤ x
-  · exact exists_prime_Ioc_large x hbig
+  · exact Exl x hbig
   · push Not at hbig
     revert x hx hbig
-    refine ladder_step (b := 11) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 13) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 17) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 19) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 23) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 29) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 37) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 47) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 61) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 79) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 103) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 137) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 181) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 241) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 317) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 421) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 557) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 739) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 983) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 1307) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 1741) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 2311) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 3079) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 4099) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 5449) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 7253) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 9661) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 12853) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 17137) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 22817) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 30403) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 40531) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 54037) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 72047) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 96059) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 128053) (by norm_num) (by omega) ?_
-    refine ladder_step (b := 170711) (by norm_num) (by omega) ?_
+    refine L (b := 11) (by norm_num) (by omega) ?_
+    refine L (b := 13) (by norm_num) (by omega) ?_
+    refine L (b := 17) (by norm_num) (by omega) ?_
+    refine L (b := 19) (by norm_num) (by omega) ?_
+    refine L (b := 23) (by norm_num) (by omega) ?_
+    refine L (b := 29) (by norm_num) (by omega) ?_
+    refine L (b := 37) (by norm_num) (by omega) ?_
+    refine L (b := 47) (by norm_num) (by omega) ?_
+    refine L (b := 61) (by norm_num) (by omega) ?_
+    refine L (b := 79) (by norm_num) (by omega) ?_
+    refine L (b := 103) (by norm_num) (by omega) ?_
+    refine L (b := 137) (by norm_num) (by omega) ?_
+    refine L (b := 181) (by norm_num) (by omega) ?_
+    refine L (b := 241) (by norm_num) (by omega) ?_
+    refine L (b := 317) (by norm_num) (by omega) ?_
+    refine L (b := 421) (by norm_num) (by omega) ?_
+    refine L (b := 557) (by norm_num) (by omega) ?_
+    refine L (b := 739) (by norm_num) (by omega) ?_
+    refine L (b := 983) (by norm_num) (by omega) ?_
+    refine L (b := 1307) (by norm_num) (by omega) ?_
+    refine L (b := 1741) (by norm_num) (by omega) ?_
+    refine L (b := 2311) (by norm_num) (by omega) ?_
+    refine L (b := 3079) (by norm_num) (by omega) ?_
+    refine L (b := 4099) (by norm_num) (by omega) ?_
+    refine L (b := 5449) (by norm_num) (by omega) ?_
+    refine L (b := 7253) (by norm_num) (by omega) ?_
+    refine L (b := 9661) (by norm_num) (by omega) ?_
+    refine L (b := 12853) (by norm_num) (by omega) ?_
+    refine L (b := 17137) (by norm_num) (by omega) ?_
+    refine L (b := 22817) (by norm_num) (by omega) ?_
+    refine L (b := 30403) (by norm_num) (by omega) ?_
+    refine L (b := 40531) (by norm_num) (by omega) ?_
+    refine L (b := 54037) (by norm_num) (by omega) ?_
+    refine L (b := 72047) (by norm_num) (by omega) ?_
+    refine L (b := 96059) (by norm_num) (by omega) ?_
+    refine L (b := 128053) (by norm_num) (by omega) ?_
+    refine L (b := 170711) (by norm_num) (by omega) ?_
     intro x hlo hhi
     omega
 
 /-! ### Section 4: Small primes and proof of `OMA.S_oeis_a207409.main` -/
 
-lemma nth_prime_eq {i q : ℕ} (hq : q.Prime) (hc : Nat.count Nat.Prime q = i) :
-    Nat.nth Nat.Prime i = q := by
+lemma npe {i q : ℕ} (hq : q.Prime) (hc : Nat.count Nat.Prime q = i) :
+    nth Nat.Prime i = q := by
   rw [← hc]
-  exact Nat.nth_count hq
+  exact nth_count hq
 
-lemma nth_p0 : Nat.nth Nat.Prime 0 = 2 := nth_prime_eq (by norm_num) (by decide)
-lemma nth_p1 : Nat.nth Nat.Prime 1 = 3 := nth_prime_eq (by norm_num) (by decide)
-lemma nth_p2 : Nat.nth Nat.Prime 2 = 5 := nth_prime_eq (by norm_num) (by decide)
-lemma nth_p3 : Nat.nth Nat.Prime 3 = 7 := nth_prime_eq (by norm_num) (by decide)
-lemma nth_p4 : Nat.nth Nat.Prime 4 = 11 := nth_prime_eq (by norm_num) (by decide)
-lemma nth_p5 : Nat.nth Nat.Prime 5 = 13 := nth_prime_eq (by norm_num) (by decide)
-lemma nth_p6 : Nat.nth Nat.Prime 6 = 17 := nth_prime_eq (by norm_num) (by decide)
-lemma nth_p7 : Nat.nth Nat.Prime 7 = 19 := nth_prime_eq (by norm_num) (by decide)
-lemma nth_p8 : Nat.nth Nat.Prime 8 = 23 := nth_prime_eq (by norm_num) (by decide)
-lemma nth_p9 : Nat.nth Nat.Prime 9 = 29 := nth_prime_eq (by norm_num) (by decide)
+lemma p5 : nth Nat.Prime 5 = 13 := npe (by norm_num) (by decide)
+lemma p6 : nth Nat.Prime 6 = 17 := npe (by norm_num) (by decide)
+lemma p7 : nth Nat.Prime 7 = 19 := npe (by norm_num) (by decide)
+lemma p8 : nth Nat.Prime 8 = 23 := npe (by norm_num) (by decide)
+lemma p9 : nth Nat.Prime 9 = 29 := npe (by norm_num) (by decide)
 
-lemma mod_eq_sub_of_lt {p q : ℕ} (h1 : q < p) (h2 : p < 2 * q) : p % q = p - q := by
+lemma m1 {p q : ℕ} (h1 : q < p) (h2 : p < 2 * q) : p % q = p - q := by
   have hdiv : p / q = 1 := by
     apply Nat.div_eq_of_lt_le <;> omega
   have h := Nat.div_add_mod p q
   rw [hdiv] at h
   omega
 
-lemma mod_eq_sub_two_mul_of_lt {p q : ℕ} (h1 : 2 * q < p) (h2 : p < 3 * q) :
+lemma m2 {p q : ℕ} (h1 : 2 * q < p) (h2 : p < 3 * q) :
     p % q = p - 2 * q := by
   have hdiv : p / q = 2 := by
     apply Nat.div_eq_of_lt_le <;> omega
@@ -589,8 +584,8 @@ lemma mod_eq_sub_two_mul_of_lt {p q : ℕ} (h1 : 2 * q < p) (h2 : p < 3 * q) :
   omega
 
 theorem main_proof : ∀ n : ℕ, 2 ≤ n →
-    ∃ k ∈ Finset.Ico 1 n,
-      (∀ j ∈ Finset.Ico 1 n, j ≠ k → OMA.S_oeis_a207409.entry n j < OMA.S_oeis_a207409.entry n k) ∧
+    ∃ k ∈ Ico 1 n,
+      (∀ j ∈ Ico 1 n, j ≠ k → OMA.S_oeis_a207409.entry n j < OMA.S_oeis_a207409.entry n k) ∧
       (2 < n → 1 < k ∧ Odd (OMA.S_oeis_a207409.entry n (k - 1))) := by
   intro n hn
   by_cases hsmall : n ≤ 9
@@ -612,30 +607,30 @@ theorem main_proof : ∀ n : ℕ, 2 ≤ n →
       · simp [OMA.S_oeis_a207409.entry]
     · refine ⟨4, by simp, fun j hj hne => ?_, fun _ => ⟨by omega, ?_⟩⟩
       · rcases mem_Ico.1 hj with ⟨hj1, hj2⟩
-        interval_cases j <;> simp_all [OMA.S_oeis_a207409.entry, nth_p5]
-      · simp [OMA.S_oeis_a207409.entry, nth_p5]; decide
+        interval_cases j <;> simp_all [OMA.S_oeis_a207409.entry, p5]
+      · simp [OMA.S_oeis_a207409.entry, p5]; decide
     · refine ⟨5, by simp, fun j hj hne => ?_, fun _ => ⟨by omega, ?_⟩⟩
       · rcases mem_Ico.1 hj with ⟨hj1, hj2⟩
-        interval_cases j <;> simp_all [OMA.S_oeis_a207409.entry, nth_p5, nth_p6]
-      · simp [OMA.S_oeis_a207409.entry, nth_p6]; decide
+        interval_cases j <;> simp_all [OMA.S_oeis_a207409.entry, p5, p6]
+      · simp [OMA.S_oeis_a207409.entry, p6]; decide
     · refine ⟨5, by simp, fun j hj hne => ?_, fun _ => ⟨by omega, ?_⟩⟩
       · rcases mem_Ico.1 hj with ⟨hj1, hj2⟩
-        interval_cases j <;> simp_all [OMA.S_oeis_a207409.entry, nth_p5, nth_p6, nth_p7]
-      · simp [OMA.S_oeis_a207409.entry, nth_p7]; decide
+        interval_cases j <;> simp_all [OMA.S_oeis_a207409.entry, p5, p6, p7]
+      · simp [OMA.S_oeis_a207409.entry, p7]; decide
     · refine ⟨6, by simp, fun j hj hne => ?_, fun _ => ⟨by omega, ?_⟩⟩
       · rcases mem_Ico.1 hj with ⟨hj1, hj2⟩
-        interval_cases j <;> simp_all [OMA.S_oeis_a207409.entry, nth_p5, nth_p6, nth_p7, nth_p8]
-      · simp [OMA.S_oeis_a207409.entry, nth_p8]
+        interval_cases j <;> simp_all [OMA.S_oeis_a207409.entry, p5, p6, p7, p8]
+      · simp [OMA.S_oeis_a207409.entry, p8]
   · push Not at hsmall
-    let p := Nat.nth Nat.Prime (n - 1)
-    have hp_prime : p.Prime := Nat.prime_nth_prime (n - 1)
-    have hstrict : StrictMono (Nat.nth Nat.Prime) := Nat.nth_strictMono Nat.infinite_setOfPred_prime
+    let p := nth Nat.Prime (n - 1)
+    have hp_prime : p.Prime := prime_nth_prime (n - 1)
+    have hstrict : StrictMono (nth Nat.Prime) := nth_strictMono infinite_setOfPred_prime
     have hp29 : 29 ≤ p := by
-      have : Nat.nth Nat.Prime 9 ≤ Nat.nth Nat.Prime (n - 1) := hstrict.monotone (by omega)
-      rwa [nth_p9] at this
+      have : nth Nat.Prime 9 ≤ nth Nat.Prime (n - 1) := hstrict.monotone (by omega)
+      rwa [p9] at this
     have hp_odd : Odd p := hp_prime.odd_of_ne_two (by omega)
-    rcases exists_prime_Ioc (p / 2) (by omega) with ⟨q1, hq1_pr, hq1_lo, hq1_hi⟩
-    rcases exists_prime_Ioc (p / 3) (by omega) with ⟨q2, hq2_pr, hq2_lo, hq2_hi⟩
+    rcases Ex (p / 2) (by omega) with ⟨q1, hq1_pr, hq1_lo, hq1_hi⟩
+    rcases Ex (p / 3) (by omega) with ⟨q2, hq2_pr, hq2_lo, hq2_hi⟩
     have hq1_3lt : 3 * q1 < 2 * p := by
       have hle : 3 * q1 ≤ 2 * p := by omega
       have hne : 3 * q1 ≠ 2 * p := by
@@ -649,10 +644,10 @@ theorem main_proof : ∀ n : ℕ, 2 ≤ n →
     have hq2_2lt : 2 * q2 < p := by omega
     have hq2_3gt : p < 3 * q2 := by omega
     have hidx_of_prime : ∀ {q : ℕ}, q.Prime → q < p →
-        ∃ j ∈ Ico 1 n, Nat.nth Nat.Prime (j - 1) = q := by
+        ∃ j ∈ Ico 1 n, nth Nat.Prime (j - 1) = q := by
       intro q hq hqp
       let i := Nat.count Nat.Prime q
-      have hnth : Nat.nth Nat.Prime i = q := Nat.nth_count hq
+      have hnth : nth Nat.Prime i = q := nth_count hq
       have hi_lt : i < n - 1 := by
         by_contra hge
         push Not at hge
@@ -664,77 +659,77 @@ theorem main_proof : ∀ n : ℕ, 2 ≤ n →
       · simpa using hnth
     rcases hidx_of_prime hq1_pr hq1_lt_p with ⟨j1, hj1_mem, hj1_eq⟩
     rcases hidx_of_prime hq2_pr (by omega) with ⟨j2, hj2_mem, hj2_eq⟩
-    let Sset := (Ico 1 n).filter fun j => p / 2 < Nat.nth Nat.Prime (j - 1)
+    let Sset := (Ico 1 n).filter fun j => p / 2 < nth Nat.Prime (j - 1)
     have hS_ne : Sset.Nonempty := ⟨j1, mem_filter.2 ⟨hj1_mem, by rw [hj1_eq]; exact hq1_lo⟩⟩
     let k := Sset.min' hS_ne
     have hk_S : k ∈ Sset := min'_mem Sset hS_ne
     have hk_mem : k ∈ Ico 1 n := (mem_filter.1 hk_S).1
-    have hpk_lo : p / 2 < Nat.nth Nat.Prime (k - 1) := (mem_filter.1 hk_S).2
+    have hpk_lo : p / 2 < nth Nat.Prime (k - 1) := (mem_filter.1 hk_S).2
     have hk_le_j1 : k ≤ j1 := min'_le Sset j1 (mem_filter.2 ⟨hj1_mem, by rw [hj1_eq]; exact hq1_lo⟩)
-    have hpk_le_q1 : Nat.nth Nat.Prime (k - 1) ≤ q1 := by
+    have hpk_le_q1 : nth Nat.Prime (k - 1) ≤ q1 := by
       rw [← hj1_eq]
       exact hstrict.monotone (by omega)
-    have hpk_lt_p : Nat.nth Nat.Prime (k - 1) < p := lt_of_le_of_lt hpk_le_q1 hq1_lt_p
-    have hpk_2gt : p < 2 * Nat.nth Nat.Prime (k - 1) := by omega
-    have hentry_k : OMA.S_oeis_a207409.entry n k = p - Nat.nth Nat.Prime (k - 1) :=
-      mod_eq_sub_of_lt hpk_lt_p hpk_2gt
+    have hpk_lt_p : nth Nat.Prime (k - 1) < p := lt_of_le_of_lt hpk_le_q1 hq1_lt_p
+    have hpk_2gt : p < 2 * nth Nat.Prime (k - 1) := by omega
+    have hentry_k : OMA.S_oeis_a207409.entry n k = p - nth Nat.Prime (k - 1) :=
+      m1 hpk_lt_p hpk_2gt
     have h3ek : p < 3 * OMA.S_oeis_a207409.entry n k := by
       rw [hentry_k]; omega
     refine ⟨k, hk_mem, ?_, ?_⟩
     · intro j hj hne
       simp only [mem_Ico] at hj hk_mem
       by_cases hjk : k < j
-      · have hpk_lt_pj : Nat.nth Nat.Prime (k - 1) < Nat.nth Nat.Prime (j - 1) := hstrict (by omega)
-        have hpj_lt_p : Nat.nth Nat.Prime (j - 1) < p := hstrict (by omega)
-        have hpj_2gt : p < 2 * Nat.nth Nat.Prime (j - 1) := by omega
-        rw [OMA.S_oeis_a207409.entry, mod_eq_sub_of_lt hpj_lt_p hpj_2gt, hentry_k]
+      · have hpk_lt_pj : nth Nat.Prime (k - 1) < nth Nat.Prime (j - 1) := hstrict (by omega)
+        have hpj_lt_p : nth Nat.Prime (j - 1) < p := hstrict (by omega)
+        have hpj_2gt : p < 2 * nth Nat.Prime (j - 1) := by omega
+        rw [OMA.S_oeis_a207409.entry, m1 hpj_lt_p hpj_2gt, hentry_k]
         omega
       · have hj_lt_k : j < k := by omega
-        have hpj_le : Nat.nth Nat.Prime (j - 1) ≤ p / 2 := by
+        have hpj_le : nth Nat.Prime (j - 1) ≤ p / 2 := by
           by_contra hgt
           push Not at hgt
           have hjS : j ∈ Sset := mem_filter.2 ⟨mem_Ico.2 hj, hgt⟩
           have := min'_le Sset j hjS
           omega
-        have hpj_2lt : 2 * Nat.nth Nat.Prime (j - 1) < p := by
+        have hpj_2lt : 2 * nth Nat.Prime (j - 1) < p := by
           rcases hp_odd with ⟨r, hr⟩
           omega
-        by_cases h3j : 3 * Nat.nth Nat.Prime (j - 1) ≤ p
-        · have hmod : OMA.S_oeis_a207409.entry n j < Nat.nth Nat.Prime (j - 1) :=
-            Nat.mod_lt p (Nat.prime_nth_prime (j - 1)).pos
+        by_cases h3j : 3 * nth Nat.Prime (j - 1) ≤ p
+        · have hmod : OMA.S_oeis_a207409.entry n j < nth Nat.Prime (j - 1) :=
+            Nat.mod_lt p (prime_nth_prime (j - 1)).pos
           omega
         · push Not at h3j
-          have hmod : OMA.S_oeis_a207409.entry n j = p - 2 * Nat.nth Nat.Prime (j - 1) :=
-            mod_eq_sub_two_mul_of_lt hpj_2lt h3j
+          have hmod : OMA.S_oeis_a207409.entry n j = p - 2 * nth Nat.Prime (j - 1) :=
+            m2 hpj_2lt h3j
           omega
     · intro _
       have hj2_lt_k : j2 < k := by
         by_contra hge
         push Not at hge
-        have : Nat.nth Nat.Prime (k - 1) ≤ Nat.nth Nat.Prime (j2 - 1) := hstrict.monotone (by omega)
+        have : nth Nat.Prime (k - 1) ≤ nth Nat.Prime (j2 - 1) := hstrict.monotone (by omega)
         rw [hj2_eq] at this
         omega
       simp only [mem_Ico] at hj2_mem hk_mem
       have hk1 : 1 < k := by omega
       refine ⟨hk1, ?_⟩
-      have hkm1_ge : q2 ≤ Nat.nth Nat.Prime (k - 1 - 1) := by
+      have hkm1_ge : q2 ≤ nth Nat.Prime (k - 1 - 1) := by
         rw [← hj2_eq]
         exact hstrict.monotone (by omega)
-      have hkm1_le : Nat.nth Nat.Prime (k - 1 - 1) ≤ p / 2 := by
+      have hkm1_le : nth Nat.Prime (k - 1 - 1) ≤ p / 2 := by
         by_contra hgt
         push Not at hgt
         have hmemS : k - 1 ∈ Sset := mem_filter.2 ⟨mem_Ico.2 ⟨by omega, by omega⟩, hgt⟩
         have := min'_le Sset (k - 1) hmemS
         omega
-      have h2lt : 2 * Nat.nth Nat.Prime (k - 1 - 1) < p := by
+      have h2lt : 2 * nth Nat.Prime (k - 1 - 1) < p := by
         rcases hp_odd with ⟨r, hr⟩
         omega
-      have h3gt : p < 3 * Nat.nth Nat.Prime (k - 1 - 1) := by omega
-      have hmod : OMA.S_oeis_a207409.entry n (k - 1) = p - 2 * Nat.nth Nat.Prime (k - 1 - 1) :=
-        mod_eq_sub_two_mul_of_lt h2lt h3gt
+      have h3gt : p < 3 * nth Nat.Prime (k - 1 - 1) := by omega
+      have hmod : OMA.S_oeis_a207409.entry n (k - 1) = p - 2 * nth Nat.Prime (k - 1 - 1) :=
+        m2 h2lt h3gt
       rw [hmod]
       rcases hp_odd with ⟨r, hr⟩
-      refine ⟨r - Nat.nth Nat.Prime (k - 1 - 1), ?_⟩
+      refine ⟨r - nth Nat.Prime (k - 1 - 1), ?_⟩
       omega
 
 end A207409Proof
