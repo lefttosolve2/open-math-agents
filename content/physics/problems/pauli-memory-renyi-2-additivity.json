@@ -1,0 +1,16 @@
+{
+  "id": "pauli-memory-renyi-2-additivity",
+  "title": "Rényi-2 coherent information additivity for Pauli memory noise",
+  "statement": "Let $P_0=I_2$, $P_1=X$, $P_2=Y$, and $P_3=Z$ be the identity and Pauli matrices, with $X=\begin{pmatrix}0&1\\\\1&0end{pmatrix}$, $Y=\begin{pmatrix}0&-i\\\\i&0end{pmatrix}$, and $Z=operatorname{diag}(1,-1)$. For a probability vector $p=(p_0,p_1,p_2,p_3)$, define the qubit channel $mathcal N_p(T)=sum_{a=0}^{3}p_aP_aTP_a^dagger$ and set $kappa=2sum_{a=0}^{3}p_a^2$.\n\nFor $mge 1$, take two registers $R,A$, each of $m$ qubits, and any unit vector $psi$ on $Rotimes A$. Apply the noise to $A$ to obtain $\nho=(mathrm{id}_Rotimesmathcal N_p^{otimes m})(|psi\nanglelanglepsi|)$, and let $sigma=operatorname{Tr}_R\nho$. Define $B$ to act by $t^{-1/2}$ on each eigenspace of $sigma$ with eigenvalue $t>0$, and by zero on its kernel. Set $D=I_Rotimes B$ and $K(\nho)=operatorname{Tr}(D\nho D\nho)$.\n\nDoes $K(\nho)le max{1,kappa}^{m}$ hold for every $m$, $p$, and $psi$ as specified above?",
+  "why_open": "Chen et al. (arXiv:2611.34474v1, Conjecture 1) state, “For every $m$ and every $m$-qubit memory marginal $W$, $K_m(W)leqmax{1,kappa}^{m}$.” The probe here purifies the pre-noise memory marginal $W$. The authors prove the bound for one memory qubit and compute $K=kappa^m$ for maximally mixed $W$. They report numerical optimization up to four memory qubits and tests of random stabilizer codes up to seven. For $kappale1$, the conjecture would bound the per-use information obtainable with arbitrary pure probes in their Pauli channel learning model.",
+  "references": [
+    "https://arxiv.org/html/2611.34474v1#Thmconjecture1",
+    "https://arxiv.org/html/2611.34474v1#Sx4.SSx5"
+  ],
+  "fields": [
+    "Quantum Information"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and Mathlib with matrices indexed by bit strings and the tensor channel expanded as a sum over Pauli strings. Express $B$ as the positive semidefinite Moore–Penrose inverse of the positive semidefinite square root of $sigma$, including singular $sigma$. Check a proof of the universal trace inequality or a strict violation for an explicit probability vector and normalized probe.",
+  "proposer": "rpinho"
+}
