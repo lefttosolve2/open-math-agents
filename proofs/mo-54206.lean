@@ -7,7 +7,7 @@ namespace OMA.S_mo_54206.Proof
 
 /-! ### Part 1: Monotonicity of `I'_α / I_α` via power-series reduction and Riccati ODE -/
 
-private lemma gamma_add_nat_ge {α : ℝ} (hα : 0 ≤ α) (k : ℕ) :
+private lemma q1 {α : ℝ} (hα : 0 ≤ α) (k : ℕ) :
     Real.Gamma (α + 1) ≤ Real.Gamma (α + (k : ℝ) + 1) ∧
     0 < Real.Gamma (α + (k : ℝ) + 1) := by
   induction k with
@@ -27,7 +27,7 @@ private lemma gamma_add_nat_ge {α : ℝ} (hα : 0 ≤ α) (k : ℕ) :
       linarith
     exact ⟨le_trans ih.1 (le_mul_of_one_le_left ih.2.le hge1), mul_pos (by linarith) ih.2⟩
 
-private lemma summable_powerSeries {a : ℕ → ℝ} {M : ℝ}
+private lemma q2 {a : ℕ → ℝ} {M : ℝ}
     (ha : ∀ n : ℕ, |a n| ≤ M / (n.factorial : ℝ)) (u : ℝ) :
     Summable (fun n : ℕ => a n * u ^ n) := by
   refine Summable.of_norm_bounded ((Real.summable_pow_div_factorial |u|).mul_left M) fun n => ?_
@@ -36,7 +36,7 @@ private lemma summable_powerSeries {a : ℕ → ℝ} {M : ℝ}
         mul_le_mul_of_nonneg_right (ha n) (pow_nonneg (abs_nonneg u) n)
     _ = M * (|u| ^ n / (n.factorial : ℝ)) := by ring
 
-private lemma hasDerivAt_powerSeries {a : ℕ → ℝ} {M : ℝ} (hM : 0 ≤ M)
+private lemma q3 {a : ℕ → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (ha : ∀ n : ℕ, |a n| ≤ M / (n.factorial : ℝ)) (u : ℝ) :
     HasDerivAt (fun z : ℝ => ∑' n : ℕ, a n * z ^ n)
       (∑' n : ℕ, ((n + 1 : ℕ) : ℝ) * a (n + 1) * u ^ n) u := by
@@ -96,27 +96,27 @@ private lemma hasDerivAt_powerSeries {a : ℕ → ℝ} {M : ℝ} (hM : 0 ≤ M)
     ring
   rwa [htsum_eq] at hderiv
 
-private noncomputable def coeffI (α : ℝ) (k : ℕ) : ℝ :=
+private noncomputable def q4 (α : ℝ) (k : ℕ) : ℝ :=
   1 / ((4 : ℝ) ^ k * (k.factorial : ℝ) * Real.Gamma (α + (k : ℝ) + 1))
 
-private noncomputable def seriesG (α u : ℝ) : ℝ :=
-  ∑' k : ℕ, coeffI α k * u ^ k
+private noncomputable def q5 (α u : ℝ) : ℝ :=
+  ∑' k : ℕ, q4 α k * u ^ k
 
-private noncomputable def seriesG1 (α u : ℝ) : ℝ :=
-  ∑' k : ℕ, ((k + 1 : ℕ) : ℝ) * coeffI α (k + 1) * u ^ k
+private noncomputable def q6 (α u : ℝ) : ℝ :=
+  ∑' k : ℕ, ((k + 1 : ℕ) : ℝ) * q4 α (k + 1) * u ^ k
 
-private noncomputable def seriesG2 (α u : ℝ) : ℝ :=
-  ∑' k : ℕ, ((k + 1 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) * coeffI α (k + 2)) * u ^ k
+private noncomputable def q7 (α u : ℝ) : ℝ :=
+  ∑' k : ℕ, ((k + 1 : ℕ) : ℝ) * (((k + 2 : ℕ) : ℝ) * q4 α (k + 2)) * u ^ k
 
-private lemma coeffI_pos {α : ℝ} (hα : 0 ≤ α) (k : ℕ) : 0 < coeffI α k := by
-  dsimp [coeffI]
-  have hG := (gamma_add_nat_ge hα k).2
+private lemma q8 {α : ℝ} (hα : 0 ≤ α) (k : ℕ) : 0 < q4 α k := by
+  dsimp [q4]
+  have hG := (q1 hα k).2
   have hfac : (0 : ℝ) < (k.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos k)
   positivity
 
-private lemma coeffI_succ_mul {α : ℝ} (hα : 0 ≤ α) (k : ℕ) :
-    ((k + 1 : ℕ) : ℝ) * coeffI α (k + 1) = coeffI α k / (4 * (α + (k : ℝ) + 1)) := by
-  dsimp [coeffI]
+private lemma q9 {α : ℝ} (hα : 0 ≤ α) (k : ℕ) :
+    ((k + 1 : ℕ) : ℝ) * q4 α (k + 1) = q4 α k / (4 * (α + (k : ℝ) + 1)) := by
+  dsimp [q4]
   have hne : α + (k : ℝ) + 1 ≠ 0 := by positivity
   have hG : Real.Gamma (α + ((k + 1 : ℕ) : ℝ) + 1) =
       (α + (k : ℝ) + 1) * Real.Gamma (α + (k : ℝ) + 1) := by
@@ -125,16 +125,16 @@ private lemma coeffI_succ_mul {α : ℝ} (hα : 0 ≤ α) (k : ℕ) :
   have hfac : (((k + 1).factorial : ℕ) : ℝ) = ((k + 1 : ℕ) : ℝ) * (k.factorial : ℝ) := by
     rw [Nat.factorial_succ]; push_cast; ring
   have hk1 : ((k + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
-  have hG0 : Real.Gamma (α + (k : ℝ) + 1) ≠ 0 := ne_of_gt (gamma_add_nat_ge hα k).2
+  have hG0 : Real.Gamma (α + (k : ℝ) + 1) ≠ 0 := ne_of_gt (q1 hα k).2
   have hfac0 : (k.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero k)
   rw [hG, hfac, pow_succ]
   field_simp
 
-private lemma coeffI_bound {α : ℝ} (hα : 0 ≤ α) (k : ℕ) :
-    |coeffI α k| ≤ (1 / Real.Gamma (α + 1)) / (k.factorial : ℝ) := by
-  rw [abs_of_pos (coeffI_pos hα k)]
-  dsimp [coeffI]
-  have hG := gamma_add_nat_ge hα k
+private lemma q10 {α : ℝ} (hα : 0 ≤ α) (k : ℕ) :
+    |q4 α k| ≤ (1 / Real.Gamma (α + 1)) / (k.factorial : ℝ) := by
+  rw [abs_of_pos (q8 hα k)]
+  dsimp [q4]
+  have hG := q1 hα k
   have hG1 : 0 < Real.Gamma (α + 1) := Real.Gamma_pos_of_pos (by linarith)
   have h4 : (1 : ℝ) ≤ (4 : ℝ) ^ k := one_le_pow₀ (by norm_num)
   have hfac : (0 : ℝ) < (k.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos k)
@@ -143,84 +143,84 @@ private lemma coeffI_bound {α : ℝ} (hα : 0 ≤ α) (k : ℕ) :
       = 1 * (k.factorial : ℝ) * Real.Gamma (α + 1) := by ring
     _ ≤ (4 : ℝ) ^ k * (k.factorial : ℝ) * Real.Gamma (α + (k : ℝ) + 1) := by gcongr; exact hG.1
 
-private lemma coeffI1_bound {α : ℝ} (hα : 0 ≤ α) (k : ℕ) :
-    |((k + 1 : ℕ) : ℝ) * coeffI α (k + 1)| ≤ (1 / Real.Gamma (α + 1)) / (k.factorial : ℝ) := by
-  rw [coeffI_succ_mul hα k]
-  have hc_pos : 0 < coeffI α k := coeffI_pos hα k
+private lemma q11 {α : ℝ} (hα : 0 ≤ α) (k : ℕ) :
+    |((k + 1 : ℕ) : ℝ) * q4 α (k + 1)| ≤ (1 / Real.Gamma (α + 1)) / (k.factorial : ℝ) := by
+  rw [q9 hα k]
+  have hc_pos : 0 < q4 α k := q8 hα k
   have hden : 1 ≤ 4 * (α + (k : ℝ) + 1) := by
     have : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
     linarith
   rw [abs_of_pos (div_pos hc_pos (by linarith))]
-  calc coeffI α k / (4 * (α + (k : ℝ) + 1))
-      ≤ coeffI α k / 1 := div_le_div_of_nonneg_left hc_pos.le (by norm_num) hden
-    _ = |coeffI α k| := by rw [div_one, abs_of_pos hc_pos]
-    _ ≤ (1 / Real.Gamma (α + 1)) / (k.factorial : ℝ) := coeffI_bound hα k
+  calc q4 α k / (4 * (α + (k : ℝ) + 1))
+      ≤ q4 α k / 1 := div_le_div_of_nonneg_left hc_pos.le (by norm_num) hden
+    _ = |q4 α k| := by rw [div_one, abs_of_pos hc_pos]
+    _ ≤ (1 / Real.Gamma (α + 1)) / (k.factorial : ℝ) := q10 hα k
 
-private lemma hasDerivAt_seriesG {α : ℝ} (hα : 0 ≤ α) (u : ℝ) :
-    HasDerivAt (seriesG α) (seriesG1 α u) u := by
+private lemma q12 {α : ℝ} (hα : 0 ≤ α) (u : ℝ) :
+    HasDerivAt (q5 α) (q6 α u) u := by
   have hM : 0 ≤ 1 / Real.Gamma (α + 1) := by
     exact div_nonneg zero_le_one (Real.Gamma_pos_of_pos (by linarith)).le
-  exact hasDerivAt_powerSeries hM (coeffI_bound hα) u
+  exact q3 hM (q10 hα) u
 
-private lemma hasDerivAt_seriesG1 {α : ℝ} (hα : 0 ≤ α) (u : ℝ) :
-    HasDerivAt (seriesG1 α) (seriesG2 α u) u := by
+private lemma q13 {α : ℝ} (hα : 0 ≤ α) (u : ℝ) :
+    HasDerivAt (q6 α) (q7 α u) u := by
   have hM : 0 ≤ 1 / Real.Gamma (α + 1) :=
     div_nonneg zero_le_one (Real.Gamma_pos_of_pos (by linarith)).le
-  have h := hasDerivAt_powerSeries hM (coeffI1_bound hα) u
-  have hval : (∑' n : ℕ, ((n + 1 : ℕ) : ℝ) * (((n + 1 + 1 : ℕ) : ℝ) * coeffI α (n + 1 + 1)) * u ^ n) =
-      seriesG2 α u := by
-    dsimp [seriesG2]
+  have h := q3 hM (q11 hα) u
+  have hval : (∑' n : ℕ, ((n + 1 : ℕ) : ℝ) * (((n + 1 + 1 : ℕ) : ℝ) * q4 α (n + 1 + 1)) * u ^ n) =
+      q7 α u := by
+    dsimp [q7]
   exact hval ▸ h
 
-private lemma seriesG_pos {α u : ℝ} (hα : 0 ≤ α) (hu : 0 ≤ u) : 0 < seriesG α u := by
-  have hsum : Summable (fun k : ℕ => coeffI α k * u ^ k) :=
-    summable_powerSeries (coeffI_bound hα) u
-  have h0 : 0 < coeffI α 0 * u ^ 0 := by
-    simpa using coeffI_pos hα 0
-  have hle : coeffI α 0 * u ^ 0 ≤ seriesG α u :=
-    hsum.le_tsum 0 fun k _ => mul_nonneg (coeffI_pos hα k).le (pow_nonneg hu k)
+private lemma q14 {α u : ℝ} (hα : 0 ≤ α) (hu : 0 ≤ u) : 0 < q5 α u := by
+  have hsum : Summable (fun k : ℕ => q4 α k * u ^ k) :=
+    q2 (q10 hα) u
+  have h0 : 0 < q4 α 0 * u ^ 0 := by
+    simpa using q8 hα 0
+  have hle : q4 α 0 * u ^ 0 ≤ q5 α u :=
+    hsum.le_tsum 0 fun k _ => mul_nonneg (q8 hα k).le (pow_nonneg hu k)
   exact lt_of_lt_of_le h0 hle
 
-private lemma seriesG_ode {α : ℝ} (hα : 0 ≤ α) (u : ℝ) :
-    u * seriesG2 α u + (α + 1) * seriesG1 α u = (1 / 4 : ℝ) * seriesG α u := by
-  have hsumG : Summable (fun k : ℕ => coeffI α k * u ^ k) :=
-    summable_powerSeries (coeffI_bound hα) u
-  have hsumG1 : Summable (fun k : ℕ => ((k + 1 : ℕ) : ℝ) * coeffI α (k + 1) * u ^ k) :=
-    summable_powerSeries (coeffI1_bound hα) u
-  have hsum_n : Summable (fun n : ℕ => (n : ℝ) * (((n + 1 : ℕ) : ℝ) * coeffI α (n + 1)) * u ^ n) := by
-    have hEq : (fun n : ℕ => (n : ℝ) * (((n + 1 : ℕ) : ℝ) * coeffI α (n + 1)) * u ^ n) =
-        fun n : ℕ => (1 / 4 : ℝ) * (coeffI α n * u ^ n) -
-          (α + 1) * (((n + 1 : ℕ) : ℝ) * coeffI α (n + 1) * u ^ n) := by
+private lemma q15 {α : ℝ} (hα : 0 ≤ α) (u : ℝ) :
+    u * q7 α u + (α + 1) * q6 α u = (1 / 4 : ℝ) * q5 α u := by
+  have hsumG : Summable (fun k : ℕ => q4 α k * u ^ k) :=
+    q2 (q10 hα) u
+  have hsumG1 : Summable (fun k : ℕ => ((k + 1 : ℕ) : ℝ) * q4 α (k + 1) * u ^ k) :=
+    q2 (q11 hα) u
+  have hsum_n : Summable (fun n : ℕ => (n : ℝ) * (((n + 1 : ℕ) : ℝ) * q4 α (n + 1)) * u ^ n) := by
+    have hEq : (fun n : ℕ => (n : ℝ) * (((n + 1 : ℕ) : ℝ) * q4 α (n + 1)) * u ^ n) =
+        fun n : ℕ => (1 / 4 : ℝ) * (q4 α n * u ^ n) -
+          (α + 1) * (((n + 1 : ℕ) : ℝ) * q4 α (n + 1) * u ^ n) := by
       ext n
-      rw [coeffI_succ_mul hα n]
+      rw [q9 hα n]
       have hne : α + (n : ℝ) + 1 ≠ 0 := by positivity
       field_simp
       ring
     rw [hEq]
     exact (hsumG.mul_left _).sub (hsumG1.mul_left _)
-  have hmul_G2 : u * seriesG2 α u =
-      ∑' n : ℕ, (n : ℝ) * (((n + 1 : ℕ) : ℝ) * coeffI α (n + 1)) * u ^ n := by
+  have hmul_G2 : u * q7 α u =
+      ∑' n : ℕ, (n : ℝ) * (((n + 1 : ℕ) : ℝ) * q4 α (n + 1)) * u ^ n := by
     rw [hsum_n.tsum_eq_zero_add]
     simp only [Nat.cast_zero, zero_mul, zero_add]
-    dsimp [seriesG2]
+    dsimp [q7]
     rw [← tsum_mul_left]
     congr 1
     ext k
     push_cast
     ring
   rw [hmul_G2]
-  dsimp [seriesG1, seriesG]
+  dsimp [q6, q5]
   rw [← tsum_mul_left, ← tsum_mul_left, ← hsum_n.tsum_add (hsumG1.mul_left (α + 1))]
   congr 1
   ext n
-  rw [coeffI_succ_mul hα n]
+  rw [q9 hα n]
   have hne : α + (n : ℝ) + 1 ≠ 0 := by positivity
   field_simp
   ring
 
-private lemma besselI_eq_rpow_mul_seriesG {α x : ℝ} (hx : 0 < x) :
-    besselI α x = (x / 2) ^ α * seriesG α (x ^ 2) := by
-  dsimp [besselI, seriesG, coeffI]
+private lemma q16 {α x : ℝ} (hx : 0 < x) :
+    besselI α x = (x / 2) ^ α * q5 α (x ^ 2) := by
+  dsimp [besselI, q5, q4]
   rw [← tsum_mul_left]
   congr 1
   ext k
@@ -236,38 +236,38 @@ private lemma besselI_eq_rpow_mul_seriesG {α x : ℝ} (hx : 0 < x) :
   rw [hpow]
   ring
 
-private noncomputable def riccatiH (α u : ℝ) : ℝ :=
-  α + 2 * u * seriesG1 α u / seriesG α u
+private noncomputable def q17 (α u : ℝ) : ℝ :=
+  α + 2 * u * q6 α u / q5 α u
 
-private lemma hasDerivAt_riccatiH {α : ℝ} (hα : 0 ≤ α) {u : ℝ} (hu : 0 ≤ u) :
-    HasDerivAt (riccatiH α)
-      (((2 * seriesG1 α u + 2 * u * seriesG2 α u) * seriesG α u -
-        2 * u * seriesG1 α u * seriesG1 α u) / (seriesG α u) ^ 2) u := by
-  have hG_ne : seriesG α u ≠ 0 := ne_of_gt (seriesG_pos hα hu)
-  have hnum : HasDerivAt (fun z : ℝ => 2 * z * seriesG1 α z)
-      (2 * seriesG1 α u + 2 * u * seriesG2 α u) u := by
+private lemma q18 {α : ℝ} (hα : 0 ≤ α) {u : ℝ} (hu : 0 ≤ u) :
+    HasDerivAt (q17 α)
+      (((2 * q6 α u + 2 * u * q7 α u) * q5 α u -
+        2 * u * q6 α u * q6 α u) / (q5 α u) ^ 2) u := by
+  have hG_ne : q5 α u ≠ 0 := ne_of_gt (q14 hα hu)
+  have hnum : HasDerivAt (fun z : ℝ => 2 * z * q6 α z)
+      (2 * q6 α u + 2 * u * q7 α u) u := by
     have h1 : HasDerivAt (fun z : ℝ => 2 * z) 2 u := by
       simpa using (hasDerivAt_id u).const_mul (2 : ℝ)
-    have h2 : HasDerivAt (seriesG1 α) (seriesG2 α u) u := hasDerivAt_seriesG1 hα u
+    have h2 : HasDerivAt (q6 α) (q7 α u) u := q13 hα u
     exact h1.mul h2
-  have hquot := hnum.div (hasDerivAt_seriesG hα u) hG_ne
+  have hquot := hnum.div (q12 hα u) hG_ne
   exact hquot.const_add α
 
-private lemma riccatiH_ode {α : ℝ} (hα : 0 ≤ α) {u : ℝ} (hu : 0 ≤ u) :
-    2 * u * deriv (riccatiH α) u = u + α ^ 2 - (riccatiH α u) ^ 2 := by
-  rw [(hasDerivAt_riccatiH hα hu).deriv]
-  have hG_ne : seriesG α u ≠ 0 := ne_of_gt (seriesG_pos hα hu)
-  have hode := seriesG_ode hα u
-  dsimp [riccatiH]
+private lemma q19 {α : ℝ} (hα : 0 ≤ α) {u : ℝ} (hu : 0 ≤ u) :
+    2 * u * deriv (q17 α) u = u + α ^ 2 - (q17 α u) ^ 2 := by
+  rw [(q18 hα hu).deriv]
+  have hG_ne : q5 α u ≠ 0 := ne_of_gt (q14 hα hu)
+  have hode := q15 hα u
+  dsimp [q17]
   field_simp
-  linear_combination 4 * u * seriesG α u * hode
+  linear_combination 4 * u * q5 α u * hode
 
-private lemma besselI_logDeriv_eq_riccatiH {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
-    x * deriv (besselI α) x / besselI α x = riccatiH α (x ^ 2) := by
-  let F : ℝ → ℝ := fun y => (y / 2) ^ α * seriesG α (y ^ 2)
+private lemma q20 {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
+    x * deriv (besselI α) x / besselI α x = q17 α (x ^ 2) := by
+  let F : ℝ → ℝ := fun y => (y / 2) ^ α * q5 α (y ^ 2)
   have hEq : besselI α =ᶠ[𝓝 x] F := by
     filter_upwards [Ioi_mem_nhds hx] with y hy
-    exact besselI_eq_rpow_mul_seriesG hy
+    exact q16 hy
   have h1 : HasDerivAt (fun y : ℝ => (y / 2) ^ α)
       (α * (x / 2) ^ (α - 1) * (1 / 2)) x := by
     have hdiv : HasDerivAt (fun y : ℝ => y / 2) (1 / 2) x := by
@@ -275,50 +275,50 @@ private lemma besselI_logDeriv_eq_riccatiH {α x : ℝ} (hα : 0 ≤ α) (hx : 0
     have hrpow : HasDerivAt (fun z : ℝ => z ^ α) (α * (x / 2) ^ (α - 1)) (x / 2) :=
       Real.hasDerivAt_rpow_const (Or.inl (ne_of_gt (half_pos hx)))
     simpa [Function.comp_def] using hrpow.comp x hdiv
-  have h2 : HasDerivAt (fun y : ℝ => seriesG α (y ^ 2)) (seriesG1 α (x ^ 2) * (2 * x)) x := by
+  have h2 : HasDerivAt (fun y : ℝ => q5 α (y ^ 2)) (q6 α (x ^ 2) * (2 * x)) x := by
     have hsq : HasDerivAt (fun y : ℝ => y ^ 2) (2 * x) x := by
       simpa using hasDerivAt_pow 2 x
-    exact (hasDerivAt_seriesG hα (x ^ 2)).comp x hsq
+    exact (q12 hα (x ^ 2)).comp x hsq
   have hF_deriv : HasDerivAt F
-      ((α * (x / 2) ^ (α - 1) * (1 / 2)) * seriesG α (x ^ 2) +
-        (x / 2) ^ α * (seriesG1 α (x ^ 2) * (2 * x))) x := h1.mul h2
+      ((α * (x / 2) ^ (α - 1) * (1 / 2)) * q5 α (x ^ 2) +
+        (x / 2) ^ α * (q6 α (x ^ 2) * (2 * x))) x := h1.mul h2
   have hI_deriv : HasDerivAt (besselI α)
-      ((α * (x / 2) ^ (α - 1) * (1 / 2)) * seriesG α (x ^ 2) +
-        (x / 2) ^ α * (seriesG1 α (x ^ 2) * (2 * x))) x :=
+      ((α * (x / 2) ^ (α - 1) * (1 / 2)) * q5 α (x ^ 2) +
+        (x / 2) ^ α * (q6 α (x ^ 2) * (2 * x))) x :=
     hF_deriv.congr_of_eventuallyEq hEq
-  rw [hI_deriv.deriv, besselI_eq_rpow_mul_seriesG hx]
+  rw [hI_deriv.deriv, q16 hx]
   have hx2_pos : 0 < x / 2 := half_pos hx
   have hrpow_pos : 0 < (x / 2) ^ α := Real.rpow_pos_of_pos hx2_pos α
   have hrpow_sub : (x / 2) ^ (α - 1) * (x / 2) = (x / 2) ^ α := by
     rw [← Real.rpow_add_one (ne_of_gt hx2_pos)]
     ring_nf
-  have hG_pos : 0 < seriesG α (x ^ 2) := seriesG_pos hα (sq_nonneg x)
-  have hG_ne : seriesG α (x ^ 2) ≠ 0 := ne_of_gt hG_pos
+  have hG_pos : 0 < q5 α (x ^ 2) := q14 hα (sq_nonneg x)
+  have hG_ne : q5 α (x ^ 2) ≠ 0 := ne_of_gt hG_pos
   have hrpow_ne : (x / 2) ^ α ≠ 0 := ne_of_gt hrpow_pos
-  have hnum_eq : x * ((α * (x / 2) ^ (α - 1) * (1 / 2)) * seriesG α (x ^ 2) +
-      (x / 2) ^ α * (seriesG1 α (x ^ 2) * (2 * x))) =
-      (x / 2) ^ α * (α * seriesG α (x ^ 2) + 2 * x ^ 2 * seriesG1 α (x ^ 2)) := by
-    calc x * ((α * (x / 2) ^ (α - 1) * (1 / 2)) * seriesG α (x ^ 2) +
-          (x / 2) ^ α * (seriesG1 α (x ^ 2) * (2 * x)))
-        = α * ((x / 2) ^ (α - 1) * (x / 2)) * seriesG α (x ^ 2) +
-          (x / 2) ^ α * (2 * x ^ 2 * seriesG1 α (x ^ 2)) := by ring
-      _ = α * (x / 2) ^ α * seriesG α (x ^ 2) +
-          (x / 2) ^ α * (2 * x ^ 2 * seriesG1 α (x ^ 2)) := by rw [hrpow_sub]
-      _ = (x / 2) ^ α * (α * seriesG α (x ^ 2) + 2 * x ^ 2 * seriesG1 α (x ^ 2)) := by ring
+  have hnum_eq : x * ((α * (x / 2) ^ (α - 1) * (1 / 2)) * q5 α (x ^ 2) +
+      (x / 2) ^ α * (q6 α (x ^ 2) * (2 * x))) =
+      (x / 2) ^ α * (α * q5 α (x ^ 2) + 2 * x ^ 2 * q6 α (x ^ 2)) := by
+    calc x * ((α * (x / 2) ^ (α - 1) * (1 / 2)) * q5 α (x ^ 2) +
+          (x / 2) ^ α * (q6 α (x ^ 2) * (2 * x)))
+        = α * ((x / 2) ^ (α - 1) * (x / 2)) * q5 α (x ^ 2) +
+          (x / 2) ^ α * (2 * x ^ 2 * q6 α (x ^ 2)) := by ring
+      _ = α * (x / 2) ^ α * q5 α (x ^ 2) +
+          (x / 2) ^ α * (2 * x ^ 2 * q6 α (x ^ 2)) := by rw [hrpow_sub]
+      _ = (x / 2) ^ α * (α * q5 α (x ^ 2) + 2 * x ^ 2 * q6 α (x ^ 2)) := by ring
   rw [hnum_eq]
-  dsimp [riccatiH]
+  dsimp [q17]
   field_simp
 
 private lemma besselI_logDeriv_strictMono {α β x : ℝ} (hα : 0 ≤ α) (hαβ : α < β) (hx : 0 < x) :
     deriv (besselI α) x / besselI α x < deriv (besselI β) x / besselI β x := by
   have hβ : 0 ≤ β := le_trans hα hαβ.le
-  let D : ℝ → ℝ := fun u => riccatiH β u - riccatiH α u
+  let D : ℝ → ℝ := fun u => q17 β u - q17 α u
   have hD_deriv : ∀ u : ℝ, 0 ≤ u → DifferentiableAt ℝ D u := fun u hu =>
-    (hasDerivAt_riccatiH hβ hu).differentiableAt.sub (hasDerivAt_riccatiH hα hu).differentiableAt
+    (q18 hβ hu).differentiableAt.sub (q18 hα hu).differentiableAt
   have hD_cont : ContinuousOn D (Set.Ici 0) := fun u hu =>
     (hD_deriv u hu).continuousAt.continuousWithinAt
   have hD0 : D 0 = β - α := by
-    simp [D, riccatiH]
+    simp [D, q17]
   have hD0_pos : 0 < D 0 := by linarith
   have hD_pos : ∀ u : ℝ, 0 < u → 0 < D u := by
     by_contra hnot
@@ -375,22 +375,22 @@ private lemma besselI_logDeriv_strictMono {α β x : ℝ} (hα : 0 ≤ α) (hα�
       have hnum : 0 < D u - D u₀ := by rw [hDu₀_eq, sub_zero]; exact hD_pos_lt u hu.1 hu.2
       have hden : u - u₀ < 0 := sub_neg.mpr hu.2
       exact (div_neg_of_pos_of_neg hnum hden).le
-    have hderiv_eq : deriv D u₀ = deriv (riccatiH β) u₀ - deriv (riccatiH α) u₀ :=
-      deriv_sub (hasDerivAt_riccatiH hβ hu₀_pos.le).differentiableAt
-        (hasDerivAt_riccatiH hα hu₀_pos.le).differentiableAt
-    have hHeq : riccatiH β u₀ = riccatiH α u₀ := sub_eq_zero.mp hDu₀_eq
+    have hderiv_eq : deriv D u₀ = deriv (q17 β) u₀ - deriv (q17 α) u₀ :=
+      deriv_sub (q18 hβ hu₀_pos.le).differentiableAt
+        (q18 hα hu₀_pos.le).differentiableAt
+    have hHeq : q17 β u₀ = q17 α u₀ := sub_eq_zero.mp hDu₀_eq
     have hode_diff : 2 * u₀ * deriv D u₀ = β ^ 2 - α ^ 2 := by
-      rw [hderiv_eq, mul_sub, riccatiH_ode hβ hu₀_pos.le, riccatiH_ode hα hu₀_pos.le, hHeq]
+      rw [hderiv_eq, mul_sub, q19 hβ hu₀_pos.le, q19 hα hu₀_pos.le, hHeq]
       ring
     have hsq_pos : 0 < β ^ 2 - α ^ 2 := by nlinarith
     have hneg : 2 * u₀ * deriv D u₀ ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (by linarith) hderiv_le
     linarith
-  have hgt : riccatiH α (x ^ 2) < riccatiH β (x ^ 2) := by
+  have hgt : q17 α (x ^ 2) < q17 β (x ^ 2) := by
     have := hD_pos (x ^ 2) (sq_pos_of_pos hx)
     dsimp [D] at this
     linarith
-  rw [← besselI_logDeriv_eq_riccatiH hα hx, ← besselI_logDeriv_eq_riccatiH hβ hx] at hgt
+  rw [← q20 hα hx, ← q20 hβ hx] at hgt
   have h1 : x * (deriv (besselI α) x / besselI α x) < x * (deriv (besselI β) x / besselI β x) := by
     simpa [mul_div_assoc] using hgt
   exact lt_of_mul_lt_mul_left h1 hx.le
@@ -398,7 +398,7 @@ private lemma besselI_logDeriv_strictMono {α β x : ℝ} (hα : 0 ≤ α) (hα�
 /-! ### Part 2: Monotonicity of `K'_α / K_α` via differentiation under the integral sign and
 double-integral symmetrization -/
 
-private lemma cosh_ge_sq_div_four {t : ℝ} (ht : 0 ≤ t) : t ^ 2 / 4 ≤ Real.cosh t := by
+private lemma q21 {t : ℝ} (ht : 0 ≤ t) : t ^ 2 / 4 ≤ Real.cosh t := by
   have hexp : t ^ 2 / 2 ≤ Real.exp t := by
     have hsum := Real.sum_le_exp_of_nonneg ht 3
     simp [Finset.sum_range_succ, Nat.factorial] at hsum
@@ -409,12 +409,12 @@ private lemma cosh_ge_sq_div_four {t : ℝ} (ht : 0 ≤ t) : t ^ 2 / 4 ≤ Real.
     linarith
   linarith
 
-private lemma cosh_le_exp {t : ℝ} (ht : 0 ≤ t) : Real.cosh t ≤ Real.exp t := by
+private lemma q22 {t : ℝ} (ht : 0 ≤ t) : Real.cosh t ≤ Real.exp t := by
   rw [Real.cosh_eq]
   have : Real.exp (-t) ≤ Real.exp t := Real.exp_le_exp.mpr (by linarith)
   linarith
 
-private lemma besselK_dom_bound {α x₀ x t : ℝ} (hα : 0 ≤ α) (hx₀ : 0 < x₀) (hx : x₀ ≤ x)
+private lemma q23 {α x₀ x t : ℝ} (hα : 0 ≤ α) (hx₀ : 0 < x₀) (hx : x₀ ≤ x)
     (ht : 0 ≤ t) :
     Real.exp (-x * Real.cosh t) * Real.cosh t * Real.cosh (α * t) ≤
       Real.exp ((α + 2) ^ 2 / x₀) * Real.exp (-t) := by
@@ -422,10 +422,10 @@ private lemma besselK_dom_bound {α x₀ x t : ℝ} (hα : 0 ≤ α) (hx₀ : 0 
   have hcat_pos : 0 < Real.cosh (α * t) := Real.cosh_pos (α * t)
   have h1 : Real.exp (-x * Real.cosh t) ≤ Real.exp (-x₀ * (t ^ 2 / 4)) := by
     apply Real.exp_le_exp.mpr
-    have hc := cosh_ge_sq_div_four ht
+    have hc := q21 ht
     nlinarith
-  have h2 : Real.cosh t ≤ Real.exp t := cosh_le_exp ht
-  have h3 : Real.cosh (α * t) ≤ Real.exp (α * t) := cosh_le_exp (mul_nonneg hα ht)
+  have h2 : Real.cosh t ≤ Real.exp t := q22 ht
+  have h3 : Real.cosh (α * t) ≤ Real.exp (α * t) := q22 (mul_nonneg hα ht)
   have hprod : Real.exp (-x * Real.cosh t) * Real.cosh t * Real.cosh (α * t) ≤
       Real.exp (-x₀ * (t ^ 2 / 4) + t + α * t) := by
     rw [Real.exp_add, Real.exp_add]
@@ -443,7 +443,7 @@ private lemma besselK_dom_bound {α x₀ x t : ℝ} (hα : 0 ≤ α) (hx₀ : 0 
     ring
   linarith
 
-private lemma integrableOn_dom_exp (C : ℝ) :
+private lemma q24 (C : ℝ) :
     IntegrableOn (fun t : ℝ => Real.exp C * Real.exp (-t)) (Set.Ioi 0) := by
   have h1 : IntegrableOn (fun t : ℝ => Real.exp ((-1 : ℝ) * t)) (Set.Ioi 0) :=
     integrableOn_exp_mul_Ioi (by norm_num) 0
@@ -451,9 +451,9 @@ private lemma integrableOn_dom_exp (C : ℝ) :
     simpa [neg_one_mul] using h1
   exact h2.const_mul (Real.exp C)
 
-private lemma integrableOn_besselK_integrand {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
+private lemma q25 {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
     IntegrableOn (fun t : ℝ => Real.exp (-x * Real.cosh t) * Real.cosh (α * t)) (Set.Ioi 0) := by
-  refine (integrableOn_dom_exp ((α + 2) ^ 2 / x)).mono' ?_ ?_
+  refine (q24 ((α + 2) ^ 2 / x)).mono' ?_ ?_
   · exact (by fun_prop : Continuous fun t : ℝ =>
       Real.exp (-x * Real.cosh t) * Real.cosh (α * t)).aestronglyMeasurable
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
@@ -465,22 +465,22 @@ private lemma integrableOn_besselK_integrand {α x : ℝ} (hα : 0 ≤ α) (hx :
       have hp : 0 ≤ Real.exp (-x * Real.cosh t) * Real.cosh (α * t) :=
         mul_nonneg (Real.exp_pos _).le (Real.cosh_pos _).le
       nlinarith
-    exact le_trans h1 (besselK_dom_bound hα hx le_rfl ht0)
+    exact le_trans h1 (q23 hα hx le_rfl ht0)
 
-private lemma integrableOn_besselK_deriv_integrand {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
+private lemma q26 {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
     IntegrableOn (fun t : ℝ => Real.exp (-x * Real.cosh t) * Real.cosh t * Real.cosh (α * t))
       (Set.Ioi 0) := by
-  refine (integrableOn_dom_exp ((α + 2) ^ 2 / x)).mono' ?_ ?_
+  refine (q24 ((α + 2) ^ 2 / x)).mono' ?_ ?_
   · exact (by fun_prop : Continuous fun t : ℝ =>
       Real.exp (-x * Real.cosh t) * Real.cosh t * Real.cosh (α * t)).aestronglyMeasurable
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
     have ht0 : 0 ≤ t := le_of_lt ht
     rw [Real.norm_of_nonneg
       (mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.cosh_pos _).le) (Real.cosh_pos _).le)]
-    exact besselK_dom_bound hα hx le_rfl ht0
+    exact q23 hα hx le_rfl ht0
 
-private lemma besselK_pos {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) : 0 < besselK α x := by
-  have hint := integrableOn_besselK_integrand hα hx
+private lemma q27 {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) : 0 < besselK α x := by
+  have hint := q25 hα hx
   let c : ℝ := Real.exp (-x * Real.cosh 2)
   have hc_pos : 0 < c := Real.exp_pos _
   have hsub : Set.Icc (1 : ℝ) 2 ⊆ Set.Ioi 0 := fun t ht => lt_of_lt_of_le zero_lt_one ht.1
@@ -505,7 +505,7 @@ private lemma besselK_pos {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) : 0 < besse
     norm_num
   linarith
 
-private lemma hasDerivAt_besselK {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
+private lemma q28 {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
     HasDerivAt (besselK α)
       (-(∫ t in Set.Ioi (0 : ℝ), Real.exp (-x * Real.cosh t) * Real.cosh t * Real.cosh (α * t)))
       x := by
@@ -517,7 +517,7 @@ private lemma hasDerivAt_besselK {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
   have hF_meas : ∀ᶠ y in 𝓝 x, AEStronglyMeasurable (F y) μ :=
     Eventually.of_forall fun y =>
       (by fun_prop : Continuous fun t : ℝ => F y t).aestronglyMeasurable
-  have hF_int : Integrable (F x) μ := integrableOn_besselK_integrand hα hx
+  have hF_int : Integrable (F x) μ := q25 hα hx
   have hF'_meas : AEStronglyMeasurable (F' x) μ :=
     (by fun_prop : Continuous fun t : ℝ => F' x t).aestronglyMeasurable
   have h_bound : ∀ᵐ t ∂μ, ∀ y ∈ Metric.ball x (x / 2), ‖F' y t‖ ≤ bound t := by
@@ -529,8 +529,8 @@ private lemma hasDerivAt_besselK {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
       mul_nonneg (mul_nonneg (Real.exp_pos _).le (Real.cosh_pos _).le) (Real.cosh_pos _).le
     dsimp [F', bound]
     rw [abs_neg, abs_of_nonneg hnn]
-    exact besselK_dom_bound hα (half_pos hx) hy_gt.le ht.le
-  have hbound_int : Integrable bound μ := integrableOn_dom_exp ((α + 2) ^ 2 / (x / 2))
+    exact q23 hα (half_pos hx) hy_gt.le ht.le
+  have hbound_int : Integrable bound μ := q24 ((α + 2) ^ 2 / (x / 2))
   have h_diff : ∀ᵐ t ∂μ, ∀ y ∈ Metric.ball x (x / 2), HasDerivAt (F · t) (F' y t) y := by
     refine Eventually.of_forall fun t y _ => ?_
     have hlin : HasDerivAt (fun z : ℝ => -z * Real.cosh t) (-Real.cosh t) y := by
@@ -551,7 +551,7 @@ private lemma hasDerivAt_besselK {α x : ℝ} (hα : 0 ≤ α) (hx : 0 < x) :
   rw [hneg] at hres
   exact hres
 
-private lemma cosh_kernel_pos {α β t s : ℝ} (hα : 0 ≤ α) (hαβ : α < β) (hs : 0 < s) (hst : s < t) :
+private lemma q29 {α β t s : ℝ} (hα : 0 ≤ α) (hαβ : α < β) (hs : 0 < s) (hst : s < t) :
     0 < (Real.cosh t - Real.cosh s) *
       (Real.cosh (β * t) * Real.cosh (α * s) - Real.cosh (α * t) * Real.cosh (β * s)) := by
   have h1 : Real.cosh s < Real.cosh t := by
@@ -596,19 +596,19 @@ private lemma cosh_kernel_pos {α β t s : ℝ} (hα : 0 ≤ α) (hαβ : α < �
 private lemma besselK_logDeriv_strictAnti {α β x : ℝ} (hα : 0 ≤ α) (hαβ : α < β) (hx : 0 < x) :
     deriv (besselK β) x / besselK β x < deriv (besselK α) x / besselK α x := by
   have hβ : 0 ≤ β := le_trans hα hαβ.le
-  have hKα_pos : 0 < besselK α x := besselK_pos hα hx
-  have hKβ_pos : 0 < besselK β x := besselK_pos hβ hx
+  have hKα_pos : 0 < besselK α x := q27 hα hx
+  have hKβ_pos : 0 < besselK β x := q27 hβ hx
   rw [div_lt_div_iff₀ hKβ_pos hKα_pos]
-  rw [(hasDerivAt_besselK hα hx).deriv, (hasDerivAt_besselK hβ hx).deriv]
+  rw [(q28 hα hx).deriv, (q28 hβ hx).deriv]
   let μ : Measure ℝ := volume.restrict (Set.Ioi (0 : ℝ))
   let A₁ : ℝ → ℝ := fun t => Real.exp (-x * Real.cosh t) * Real.cosh t * Real.cosh (β * t)
   let B₁ : ℝ → ℝ := fun s => Real.exp (-x * Real.cosh s) * Real.cosh (α * s)
   let A₂ : ℝ → ℝ := fun t => Real.exp (-x * Real.cosh t) * Real.cosh t * Real.cosh (α * t)
   let B₂ : ℝ → ℝ := fun s => Real.exp (-x * Real.cosh s) * Real.cosh (β * s)
-  have hA₁ : Integrable A₁ μ := integrableOn_besselK_deriv_integrand hβ hx
-  have hB₁ : Integrable B₁ μ := integrableOn_besselK_integrand hα hx
-  have hA₂ : Integrable A₂ μ := integrableOn_besselK_deriv_integrand hα hx
-  have hB₂ : Integrable B₂ μ := integrableOn_besselK_integrand hβ hx
+  have hA₁ : Integrable A₁ μ := q26 hβ hx
+  have hB₁ : Integrable B₁ μ := q25 hα hx
+  have hA₂ : Integrable A₂ μ := q26 hα hx
+  have hB₂ : Integrable B₂ μ := q25 hβ hx
   let F : ℝ → ℝ → ℝ := fun t s => A₁ t * B₁ s - A₂ t * B₂ s
   have hF_int : Integrable (Function.uncurry F) (μ.prod μ) :=
     (hA₁.mul_prod hB₁).sub (hA₂.mul_prod hB₂)
@@ -655,7 +655,7 @@ private lemma besselK_logDeriv_strictAnti {α β x : ℝ} (hα : 0 ≤ α) (hα�
   have hG_pos_of_lt : ∀ p : ℝ × ℝ, 0 < p.2 → p.2 < p.1 → 0 < G p := by
     intro p hp2 hlt
     rw [hG_eq p]
-    exact mul_pos (Real.exp_pos _) (cosh_kernel_pos hα hαβ hp2 hlt)
+    exact mul_pos (Real.exp_pos _) (q29 hα hαβ hp2 hlt)
   have hG_nonneg_ae : ∀ᵐ p ∂(μ.prod μ), 0 ≤ G p := by
     have hprod_mem : ∀ᵐ p ∂(μ.prod μ), p ∈ Set.Ioi (0 : ℝ) ×ˢ Set.Ioi (0 : ℝ) := by
       rw [Measure.prod_restrict]
