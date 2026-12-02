@@ -5,30 +5,15 @@ namespace OMA.P_oeis_a364184
 
 open Nat
 
+lemma dv (a b m q : ℕ) (h : a * b = 72) : a * m / q = 72 * m / q / b := by
+  have hb : 0 < b := Nat.pos_of_mul_pos_left (by rw [h]; norm_num)
+  rw [Nat.div_div_eq_div_mul, ← h, Nat.mul_right_comm, Nat.mul_div_mul_right _ _ hb]
+
 lemma floor_even (m q : ℕ) :
     12 * m / q + 9 * m / q + 8 * m / q + 2 * m / q ≤ 24 * m / q + 4 * m / q + 3 * m / q := by
-  have h2 : 2 * m / q = 72 * m / q / 36 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * m = 2 * m * 36 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h3 : 3 * m / q = 72 * m / q / 24 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * m = 3 * m * 24 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h4 : 4 * m / q = 72 * m / q / 18 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * m = 4 * m * 18 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h8 : 8 * m / q = 72 * m / q / 9 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * m = 8 * m * 9 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h9 : 9 * m / q = 72 * m / q / 8 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * m = 9 * m * 8 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h12 : 12 * m / q = 72 * m / q / 6 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * m = 12 * m * 6 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h24 : 24 * m / q = 72 * m / q / 3 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * m = 24 * m * 3 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  rw [h2, h3, h4, h8, h9, h12, h24]
+  rw [dv 12 6 m q (by norm_num), dv 9 8 m q (by norm_num), dv 8 9 m q (by norm_num),
+    dv 2 36 m q (by norm_num), dv 24 3 m q (by norm_num), dv 4 18 m q (by norm_num),
+    dv 3 24 m q (by norm_num)]
   generalize 72 * m / q = j
   have hr : j % 72 < 72 := Nat.mod_lt _ (by norm_num)
   have hjd : j = 72 * (j / 72) + j % 72 := (Nat.div_add_mod j 72).symm
@@ -39,34 +24,9 @@ lemma floor_even (m q : ℕ) :
 
 lemma floor_gen (N Q : ℕ) :
     3 * N / Q + 12 * N / Q + 18 * N / Q + 8 * N / Q + 2 * N / Q ≤ 24 * N / Q + 4 * N / Q + 6 * N / Q + 9 * N / Q := by
-  have h2 : 2 * N / Q = 72 * N / Q / 36 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * N = 2 * N * 36 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h3 : 3 * N / Q = 72 * N / Q / 24 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * N = 3 * N * 24 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h4 : 4 * N / Q = 72 * N / Q / 18 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * N = 4 * N * 18 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h6 : 6 * N / Q = 72 * N / Q / 12 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * N = 6 * N * 12 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h8 : 8 * N / Q = 72 * N / Q / 9 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * N = 8 * N * 9 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h9 : 9 * N / Q = 72 * N / Q / 8 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * N = 9 * N * 8 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h12 : 12 * N / Q = 72 * N / Q / 6 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * N = 12 * N * 6 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h18 : 18 * N / Q = 72 * N / Q / 4 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * N = 18 * N * 4 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h24 : 24 * N / Q = 72 * N / Q / 3 := by
-    rw [Nat.div_div_eq_div_mul, show 72 * N = 24 * N * 3 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  rw [h2, h3, h4, h6, h8, h9, h12, h18, h24]
+  rw [dv 3 24 N Q (by norm_num), dv 12 6 N Q (by norm_num), dv 18 4 N Q (by norm_num),
+    dv 8 9 N Q (by norm_num), dv 2 36 N Q (by norm_num), dv 24 3 N Q (by norm_num),
+    dv 4 18 N Q (by norm_num), dv 6 12 N Q (by norm_num), dv 9 8 N Q (by norm_num)]
   generalize 72 * N / Q = j
   have hr : j % 72 < 72 := Nat.mod_lt _ (by norm_num)
   have hjd : j = 72 * (j / 72) + j % 72 := (Nat.div_add_mod j 72).symm

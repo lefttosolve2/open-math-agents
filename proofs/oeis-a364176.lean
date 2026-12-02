@@ -5,30 +5,16 @@ namespace OMA.P_oeis_a364176
 
 open Nat
 
+lemma dmul (a c M m q : ℕ) (h : 0 < c) (hM : M = a * c) : a * m / q = M * m / q / c := by
+  subst hM
+  rw [Nat.div_div_eq_div_mul, show a * c * m = a * m * c by ring, Nat.mul_div_mul_right _ _ h]
+
 lemma floor_even (m q : ℕ) :
     15 * m / q + 12 * m / q + 10 * m / q + 2 * m / q ≤ 30 * m / q + 5 * m / q + 4 * m / q := by
-  have h2 : 2 * m / q = 60 * m / q / 30 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * m = 2 * m * 30 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h4 : 4 * m / q = 60 * m / q / 15 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * m = 4 * m * 15 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h5 : 5 * m / q = 60 * m / q / 12 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * m = 5 * m * 12 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h10 : 10 * m / q = 60 * m / q / 6 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * m = 10 * m * 6 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h12 : 12 * m / q = 60 * m / q / 5 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * m = 12 * m * 5 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h15 : 15 * m / q = 60 * m / q / 4 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * m = 15 * m * 4 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h30 : 30 * m / q = 60 * m / q / 2 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * m = 30 * m * 2 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  rw [h2, h4, h5, h10, h12, h15, h30]
+  rw [dmul 2 30 60 m q (by norm_num) rfl, dmul 4 15 60 m q (by norm_num) rfl,
+    dmul 5 12 60 m q (by norm_num) rfl, dmul 10 6 60 m q (by norm_num) rfl,
+    dmul 12 5 60 m q (by norm_num) rfl, dmul 15 4 60 m q (by norm_num) rfl,
+    dmul 30 2 60 m q (by norm_num) rfl]
   generalize 60 * m / q = j
   have hr : j % 60 < 60 := Nat.mod_lt _ (by norm_num)
   have hjd : j = 60 * (j / 60) + j % 60 := (Nat.div_add_mod j 60).symm
@@ -39,22 +25,9 @@ lemma floor_even (m q : ℕ) :
 
 lemma floor_gen (N Q : ℕ) :
     5 * N / Q + 12 * N / Q + 2 * N / Q ≤ 4 * N / Q + 15 * N / Q := by
-  have h2 : 2 * N / Q = 60 * N / Q / 30 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * N = 2 * N * 30 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h4 : 4 * N / Q = 60 * N / Q / 15 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * N = 4 * N * 15 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h5 : 5 * N / Q = 60 * N / Q / 12 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * N = 5 * N * 12 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h12 : 12 * N / Q = 60 * N / Q / 5 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * N = 12 * N * 5 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h15 : 15 * N / Q = 60 * N / Q / 4 := by
-    rw [Nat.div_div_eq_div_mul, show 60 * N = 15 * N * 4 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  rw [h2, h4, h5, h12, h15]
+  rw [dmul 2 30 60 N Q (by norm_num) rfl, dmul 4 15 60 N Q (by norm_num) rfl,
+    dmul 5 12 60 N Q (by norm_num) rfl, dmul 12 5 60 N Q (by norm_num) rfl,
+    dmul 15 4 60 N Q (by norm_num) rfl]
   generalize 60 * N / Q = j
   have hr : j % 60 < 60 := Nat.mod_lt _ (by norm_num)
   have hjd : j = 60 * (j / 60) + j % 60 := (Nat.div_add_mod j 60).symm
@@ -65,16 +38,11 @@ lemma floor_gen (N Q : ℕ) :
 
 lemma floor_odd (k q : ℕ) :
     (5 * k + 2) / q + (12 * k + 6) / q + (2 * k + 1) / q ≤ (4 * k + 2) / q + (15 * k + 7) / q := by
-  have h2 : (2 * k + 1) / q = 2 * (2 * k + 1) / (2 * q) := by
-    rw [show 2 * (2 * k + 1) = 2 * (2 * k + 1) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
-  have h4 : (4 * k + 2) / q = 4 * (2 * k + 1) / (2 * q) := by
-    rw [show 4 * (2 * k + 1) = 2 * (4 * k + 2) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
-  have h5 : (5 * k + 2) / q = 5 * (2 * k + 1) / (2 * q) := by
-    rw [show 5 * (2 * k + 1) = 2 * (5 * k + 2) + 1 by ring, ← Nat.div_div_eq_div_mul]; congr 1; omega
-  have h12 : (12 * k + 6) / q = 12 * (2 * k + 1) / (2 * q) := by
-    rw [show 12 * (2 * k + 1) = 2 * (12 * k + 6) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
-  have h15 : (15 * k + 7) / q = 15 * (2 * k + 1) / (2 * q) := by
-    rw [show 15 * (2 * k + 1) = 2 * (15 * k + 7) + 1 by ring, ← Nat.div_div_eq_div_mul]; congr 1; omega
+  have h2 : (2 * k + 1) / q = 2 * (2 * k + 1) / (2 * q) := by rw [Nat.mul_div_mul_left _ _ (by norm_num)]
+  have h4 : (4 * k + 2) / q = 4 * (2 * k + 1) / (2 * q) := by rw [show 4 * (2 * k + 1) = 2 * (4 * k + 2) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
+  have h5 : (5 * k + 2) / q = 5 * (2 * k + 1) / (2 * q) := by rw [show 5 * (2 * k + 1) = 2 * (5 * k + 2) + 1 by ring, ← Nat.div_div_eq_div_mul]; congr 1; omega
+  have h12 : (12 * k + 6) / q = 12 * (2 * k + 1) / (2 * q) := by rw [show 12 * (2 * k + 1) = 2 * (12 * k + 6) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
+  have h15 : (15 * k + 7) / q = 15 * (2 * k + 1) / (2 * q) := by rw [show 15 * (2 * k + 1) = 2 * (15 * k + 7) + 1 by ring, ← Nat.div_div_eq_div_mul]; congr 1; omega
   rw [h2, h4, h5, h12, h15]
   exact floor_gen (2 * k + 1) (2 * q)
 
@@ -94,11 +62,7 @@ lemma dvd_even (m : ℕ) :
   rw [← Nat.factorization_le_iff_dvd (by positivity) (by positivity)]
   intro p
   by_cases hp : p.Prime
-  · rw [fmul _ _ p (mul_ne_zero (mul_ne_zero (f _) (f _)) (f _)) (f _),
-      fmul _ _ p (mul_ne_zero (f _) (f _)) (f _),
-      fmul _ _ p (f _) (f _),
-      fmul _ _ p (mul_ne_zero (f _) (f _)) (f _),
-      fmul _ _ p (f _) (f _)]
+  · rw [fmul _ _ p (mul_ne_zero (mul_ne_zero (f _) (f _)) (f _)) (f _), fmul _ _ p (mul_ne_zero (f _) (f _)) (f _), fmul _ _ p (f _) (f _), fmul _ _ p (mul_ne_zero (f _) (f _)) (f _), fmul _ _ p (f _) (f _)]
     rw [fact_val p _ (30 * m + 1) hp (by omega),
       fact_val p _ (30 * m + 1) hp (by omega),
       fact_val p _ (30 * m + 1) hp (by omega),
@@ -107,7 +71,7 @@ lemma dvd_even (m : ℕ) :
       fact_val p _ (30 * m + 1) hp (by omega),
       fact_val p _ (30 * m + 1) hp (by omega)]
     simp only [← Finset.sum_add_distrib]
-    exact Finset.sum_le_sum (fun i _ => floor_even m (p ^ i))
+    exact Finset.sum_le_sum fun i _ => floor_even m (p ^ i)
   · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
 
 lemma dvd_odd (k : ℕ) :
@@ -116,16 +80,14 @@ lemma dvd_odd (k : ℕ) :
   rw [← Nat.factorization_le_iff_dvd (by positivity) (by positivity)]
   intro p
   by_cases hp : p.Prime
-  · rw [fmul _ _ p (mul_ne_zero (f _) (f _)) (f _),
-      fmul _ _ p (f _) (f _),
-      fmul _ _ p (f _) (f _)]
+  · rw [fmul _ _ p (mul_ne_zero (f _) (f _)) (f _), fmul _ _ p (f _) (f _), fmul _ _ p (f _) (f _)]
     rw [fact_val p _ (15 * k + 8) hp (by omega),
       fact_val p _ (15 * k + 8) hp (by omega),
       fact_val p _ (15 * k + 8) hp (by omega),
       fact_val p _ (15 * k + 8) hp (by omega),
       fact_val p _ (15 * k + 8) hp (by omega)]
     simp only [← Finset.sum_add_distrib]
-    exact Finset.sum_le_sum (fun i _ => floor_odd k (p ^ i))
+    exact Finset.sum_le_sum fun i _ => floor_odd k (p ^ i)
   · simp [Nat.factorization_eq_zero_of_not_prime _ hp]
 
 lemma odd_fact (j : ℕ) : (2 * j + 1)! = (2 * j + 1)‼ * (2 ^ j * j !) := by
@@ -154,20 +116,13 @@ lemma a_odd (k : ℕ) : ∃ z : ℤ, OMA.S_oeis_a364176.a (2 * k + 1) = (z : ℝ
   obtain ⟨c, hc⟩ := dvd_odd k
   refine ⟨(2 ^ (20 * k + 10) * c : ℕ), ?_⟩
   unfold OMA.S_oeis_a364176.a
-  have e0 : (15 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((30 * k + 15 : ℕ) : ℝ) + 1 := by
-    push_cast; ring
-  have e1 : (5 * ((2 * k + 1 : ℕ) : ℝ) / 2 + 1) = ((5 * k + 2 : ℕ) : ℝ) + 1 + 1 / 2 := by
-    push_cast; ring
-  have e2 : (2 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((4 * k + 2 : ℕ) : ℝ) + 1 := by
-    push_cast; ring
-  have e3 : (15 * ((2 * k + 1 : ℕ) : ℝ) / 2 + 1) = ((15 * k + 7 : ℕ) : ℝ) + 1 + 1 / 2 := by
-    push_cast; ring
-  have e4 : (6 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((12 * k + 6 : ℕ) : ℝ) + 1 := by
-    push_cast; ring
-  have e5 : (5 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((10 * k + 5 : ℕ) : ℝ) + 1 := by
-    push_cast; ring
-  have e6 : (((2 * k + 1 : ℕ) : ℝ) + 1) = ((2 * k + 1 : ℕ) : ℝ) + 1 := by
-    push_cast; ring
+  have e0 : (15 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((30 * k + 15 : ℕ) : ℝ) + 1 := by push_cast; ring
+  have e1 : (5 * ((2 * k + 1 : ℕ) : ℝ) / 2 + 1) = ((5 * k + 2 : ℕ) : ℝ) + 1 + 1 / 2 := by push_cast; ring
+  have e2 : (2 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((4 * k + 2 : ℕ) : ℝ) + 1 := by push_cast; ring
+  have e3 : (15 * ((2 * k + 1 : ℕ) : ℝ) / 2 + 1) = ((15 * k + 7 : ℕ) : ℝ) + 1 + 1 / 2 := by push_cast; ring
+  have e4 : (6 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((12 * k + 6 : ℕ) : ℝ) + 1 := by push_cast; ring
+  have e5 : (5 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((10 * k + 5 : ℕ) : ℝ) + 1 := by push_cast; ring
+  have e6 : (((2 * k + 1 : ℕ) : ℝ) + 1) = ((2 * k + 1 : ℕ) : ℝ) + 1 := by push_cast; ring
   rw [e0, e1, e2, e3, e4, e5, e6, Real.Gamma_nat_add_one_add_half, Real.Gamma_nat_add_one_add_half]
   simp only [Real.Gamma_nat_eq_factorial]
   have d5 : ((2 * (5 * k + 2) + 1 : ℕ)‼ : ℝ) =

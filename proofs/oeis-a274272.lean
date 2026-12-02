@@ -112,100 +112,52 @@ lemma F_closed (N : ℕ) : 144 * S N = Fc N := by
       rw [e, hG, ihM]
       rcases (by omega : M % 12 = 0 ∨ M % 12 = 1 ∨ M % 12 = 2 ∨ M % 12 = 3 ∨ M % 12 = 4 ∨ M % 12 = 5 ∨ M % 12 = 6 ∨ M % 12 = 7 ∨ M % 12 = 8 ∨ M % 12 = 9 ∨ M % 12 = 10 ∨ M % 12 = 11) with h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0
       · have e12 : (M + 4) % 12 = 4 := by omega
-        have e6 : (M + 4) % 6 = 4 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
         have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 4 by omega, show (M + 4) % 2 = 0 by omega]
         nlinarith
       · have e12 : (M + 4) % 12 = 5 := by omega
-        have e6 : (M + 4) % 6 = 5 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
         have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 5 by omega, show (M + 4) % 2 = 1 by omega]
         nlinarith
       · have e12 : (M + 4) % 12 = 6 := by omega
-        have e6 : (M + 4) % 6 = 0 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
         have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 0 by omega, show (M + 4) % 2 = 0 by omega]
         nlinarith
       · have e12 : (M + 4) % 12 = 7 := by omega
-        have e6 : (M + 4) % 6 = 1 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
         have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 1 by omega, show (M + 4) % 2 = 1 by omega]
         nlinarith
       · have e12 : (M + 4) % 12 = 8 := by omega
-        have e6 : (M + 4) % 6 = 2 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
         have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 2 by omega, show (M + 4) % 2 = 0 by omega]
         nlinarith
       · have e12 : (M + 4) % 12 = 9 := by omega
-        have e6 : (M + 4) % 6 = 3 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
         have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 3 by omega, show (M + 4) % 2 = 1 by omega]
         nlinarith
       · have e12 : (M + 4) % 12 = 10 := by omega
-        have e6 : (M + 4) % 6 = 4 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
         have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 4 by omega, show (M + 4) % 2 = 0 by omega]
         nlinarith
       · have e12 : (M + 4) % 12 = 11 := by omega
-        have e6 : (M + 4) % 6 = 5 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
         have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 5 by omega, show (M + 4) % 2 = 1 by omega]
         nlinarith
       · have e12 : (M + 4) % 12 = 0 := by omega
-        have e6 : (M + 4) % 6 = 0 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
         have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 0 by omega, show (M + 4) % 2 = 0 by omega]
         nlinarith
       · have e12 : (M + 4) % 12 = 1 := by omega
-        have e6 : (M + 4) % 6 = 1 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
         have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 1 by omega, show (M + 4) % 2 = 1 by omega]
         nlinarith
       · have e12 : (M + 4) % 12 = 2 := by omega
-        have e6 : (M + 4) % 6 = 2 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
         have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 2 by omega, show (M + 4) % 2 = 0 by omega]
         nlinarith
       · have e12 : (M + 4) % 12 = 3 := by omega
-        have e6 : (M + 4) % 6 = 3 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
         have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
+        simp [Fc, L, K, h0, e2', e12, show (M + 4) % 6 = 3 by omega, show (M + 4) % 2 = 1 by omega]
         nlinarith
 
 lemma pow5_mod (n : ℕ) : 5 ^ n % 12 = if n % 2 = 0 then 1 else 5 := by
@@ -217,9 +169,7 @@ lemma cf (n : ℕ) : 144 * (a n : ℤ) = 57 + 8 * (-1) ^ n + 63 * 5 ^ n + 3 * 5 
   have h1 : a n = S (5 ^ n) := rfl
   have hF := F_closed (5 ^ n)
   rw [← h1] at hF
-  have hodd : 5 ^ n % 2 = 1 := by
-    have : Odd (5 ^ n) := Odd.pow (by decide)
-    exact Nat.odd_iff.mp this
+  have hodd : 5 ^ n % 2 = 1 := Nat.odd_iff.mp (Odd.pow (by decide))
   unfold Fc at hF
   rw [if_neg (by omega)] at hF
   have hz : (144 : ℤ) * (a n : ℤ) = ((5 ^ n) ^ 3 + 15 * (5 ^ n) ^ 2 + 63 * 5 ^ n + L (5 ^ n % 12) : ℕ) := by exact_mod_cast hF

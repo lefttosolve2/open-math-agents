@@ -5,24 +5,16 @@ namespace OMA.P_oeis_a364180
 
 open Nat
 
+lemma dmul (a c M m q : ℕ) (h : 0 < c) (hM : M = a * c) : a * m / q = M * m / q / c := by
+  subst hM
+  rw [Nat.div_div_eq_div_mul, show a * c * m = a * m * c by ring, Nat.mul_div_mul_right _ _ h]
+
 lemma floor_even (m q : ℕ) :
     10 * m / q + 7 * m / q + 4 * m / q ≤ 20 * m / q + m / q := by
   have h1 : m / q = 140 * m / q / 140 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * m = m * 140 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h4 : 4 * m / q = 140 * m / q / 35 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * m = 4 * m * 35 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h7 : 7 * m / q = 140 * m / q / 20 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * m = 7 * m * 20 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h10 : 10 * m / q = 140 * m / q / 14 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * m = 10 * m * 14 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h20 : 20 * m / q = 140 * m / q / 7 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * m = 20 * m * 7 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  rw [h1, h4, h7, h10, h20]
+    rw [Nat.div_div_eq_div_mul, show 140 * m = m * 140 by ring, Nat.mul_div_mul_right _ _ (by norm_num)]
+  rw [h1, dmul 10 14 140 m q (by norm_num) rfl, dmul 7 20 140 m q (by norm_num) rfl,
+    dmul 4 35 140 m q (by norm_num) rfl, dmul 20 7 140 m q (by norm_num) rfl]
   generalize 140 * m / q = j
   have hr : j % 140 < 140 := Nat.mod_lt _ (by norm_num)
   have hjd : j = 140 * (j / 140) + j % 140 := (Nat.div_add_mod j 140).symm
@@ -34,27 +26,10 @@ lemma floor_even (m q : ℕ) :
 lemma floor_gen (N Q : ℕ) :
     N / Q + 10 * N / Q + 14 * N / Q + 4 * N / Q ≤ 20 * N / Q + 2 * N / Q + 7 * N / Q := by
   have h1 : N / Q = 140 * N / Q / 140 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * N = N * 140 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h2 : 2 * N / Q = 140 * N / Q / 70 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * N = 2 * N * 70 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h4 : 4 * N / Q = 140 * N / Q / 35 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * N = 4 * N * 35 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h7 : 7 * N / Q = 140 * N / Q / 20 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * N = 7 * N * 20 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h10 : 10 * N / Q = 140 * N / Q / 14 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * N = 10 * N * 14 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h14 : 14 * N / Q = 140 * N / Q / 10 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * N = 14 * N * 10 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h20 : 20 * N / Q = 140 * N / Q / 7 := by
-    rw [Nat.div_div_eq_div_mul, show 140 * N = 20 * N * 7 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  rw [h1, h2, h4, h7, h10, h14, h20]
+    rw [Nat.div_div_eq_div_mul, show 140 * N = N * 140 by ring, Nat.mul_div_mul_right _ _ (by norm_num)]
+  rw [h1, dmul 2 70 140 N Q (by norm_num) rfl, dmul 4 35 140 N Q (by norm_num) rfl,
+    dmul 7 20 140 N Q (by norm_num) rfl, dmul 10 14 140 N Q (by norm_num) rfl,
+    dmul 14 10 140 N Q (by norm_num) rfl, dmul 20 7 140 N Q (by norm_num) rfl]
   generalize 140 * N / Q = j
   have hr : j % 140 < 140 := Nat.mod_lt _ (by norm_num)
   have hjd : j = 140 * (j / 140) + j % 140 := (Nat.div_add_mod j 140).symm
@@ -65,20 +40,13 @@ lemma floor_gen (N Q : ℕ) :
 
 lemma floor_odd (k q : ℕ) :
     (k) / q + (10 * k + 5) / q + (14 * k + 7) / q + (4 * k + 2) / q ≤ (20 * k + 10) / q + (2 * k + 1) / q + (7 * k + 3) / q := by
-  have h1 : (k) / q = (2 * k + 1) / (2 * q) := by
-    rw [← Nat.div_div_eq_div_mul]; congr 1; omega
-  have h2 : (2 * k + 1) / q = 2 * (2 * k + 1) / (2 * q) := by
-    rw [show 2 * (2 * k + 1) = 2 * (2 * k + 1) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
-  have h4 : (4 * k + 2) / q = 4 * (2 * k + 1) / (2 * q) := by
-    rw [show 4 * (2 * k + 1) = 2 * (4 * k + 2) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
-  have h7 : (7 * k + 3) / q = 7 * (2 * k + 1) / (2 * q) := by
-    rw [show 7 * (2 * k + 1) = 2 * (7 * k + 3) + 1 by ring, ← Nat.div_div_eq_div_mul]; congr 1; omega
-  have h10 : (10 * k + 5) / q = 10 * (2 * k + 1) / (2 * q) := by
-    rw [show 10 * (2 * k + 1) = 2 * (10 * k + 5) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
-  have h14 : (14 * k + 7) / q = 14 * (2 * k + 1) / (2 * q) := by
-    rw [show 14 * (2 * k + 1) = 2 * (14 * k + 7) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
-  have h20 : (20 * k + 10) / q = 20 * (2 * k + 1) / (2 * q) := by
-    rw [show 20 * (2 * k + 1) = 2 * (20 * k + 10) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
+  have h1 : (k) / q = (2 * k + 1) / (2 * q) := by rw [← Nat.div_div_eq_div_mul]; congr 1; omega
+  have h2 : (2 * k + 1) / q = 2 * (2 * k + 1) / (2 * q) := by rw [Nat.mul_div_mul_left _ _ (by norm_num)]
+  have h4 : (4 * k + 2) / q = 4 * (2 * k + 1) / (2 * q) := by rw [show 4 * (2 * k + 1) = 2 * (4 * k + 2) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
+  have h7 : (7 * k + 3) / q = 7 * (2 * k + 1) / (2 * q) := by rw [show 7 * (2 * k + 1) = 2 * (7 * k + 3) + 1 by ring, ← Nat.div_div_eq_div_mul]; congr 1; omega
+  have h10 : (10 * k + 5) / q = 10 * (2 * k + 1) / (2 * q) := by rw [show 10 * (2 * k + 1) = 2 * (10 * k + 5) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
+  have h14 : (14 * k + 7) / q = 14 * (2 * k + 1) / (2 * q) := by rw [show 14 * (2 * k + 1) = 2 * (14 * k + 7) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
+  have h20 : (20 * k + 10) / q = 20 * (2 * k + 1) / (2 * q) := by rw [show 20 * (2 * k + 1) = 2 * (20 * k + 10) by ring, Nat.mul_div_mul_left _ _ (by norm_num)]
   rw [h1, h2, h4, h7, h10, h14, h20]
   exact floor_gen (2 * k + 1) (2 * q)
 
@@ -98,9 +66,7 @@ lemma dvd_even (m : ℕ) :
   rw [← Nat.factorization_le_iff_dvd (by positivity) (by positivity)]
   intro p
   by_cases hp : p.Prime
-  · rw [fmul _ _ p (mul_ne_zero (f _) (f _)) (f _),
-      fmul _ _ p (f _) (f _),
-      fmul _ _ p (f _) (f _)]
+  · rw [fmul _ _ p (mul_ne_zero (f _) (f _)) (f _), fmul _ _ p (f _) (f _), fmul _ _ p (f _) (f _)]
     rw [fact_val p _ (20 * m + 1) hp (by omega),
       fact_val p _ (20 * m + 1) hp (by omega),
       fact_val p _ (20 * m + 1) hp (by omega),
@@ -116,11 +82,7 @@ lemma dvd_odd (k : ℕ) :
   rw [← Nat.factorization_le_iff_dvd (by positivity) (by positivity)]
   intro p
   by_cases hp : p.Prime
-  · rw [fmul _ _ p (mul_ne_zero (mul_ne_zero (f _) (f _)) (f _)) (f _),
-      fmul _ _ p (mul_ne_zero (f _) (f _)) (f _),
-      fmul _ _ p (f _) (f _),
-      fmul _ _ p (mul_ne_zero (f _) (f _)) (f _),
-      fmul _ _ p (f _) (f _)]
+  · rw [fmul _ _ p (mul_ne_zero (mul_ne_zero (f _) (f _)) (f _)) (f _), fmul _ _ p (mul_ne_zero (f _) (f _)) (f _), fmul _ _ p (f _) (f _), fmul _ _ p (mul_ne_zero (f _) (f _)) (f _), fmul _ _ p (f _) (f _)]
     rw [fact_val p _ (20 * k + 11) hp (by omega),
       fact_val p _ (20 * k + 11) hp (by omega),
       fact_val p _ (20 * k + 11) hp (by omega),
@@ -156,16 +118,11 @@ lemma a_odd (k : ℕ) : ∃ z : ℤ, OMA.S_oeis_a364180.a (2 * k + 1) = (z : ℝ
   obtain ⟨c, hc⟩ := dvd_odd k
   refine ⟨(2 ^ (12 * k + 6) * c : ℕ), ?_⟩
   unfold OMA.S_oeis_a364180.a
-  have e0 : (10 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((20 * k + 10 : ℕ) : ℝ) + 1 := by
-    push_cast; ring
-  have e1 : (((2 * k + 1 : ℕ) : ℝ) / 2 + 1) = ((k : ℕ) : ℝ) + 1 + 1 / 2 := by
-    push_cast; ring
-  have e2 : (5 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((10 * k + 5 : ℕ) : ℝ) + 1 := by
-    push_cast; ring
-  have e3 : (7 * ((2 * k + 1 : ℕ) : ℝ) / 2 + 1) = ((7 * k + 3 : ℕ) : ℝ) + 1 + 1 / 2 := by
-    push_cast; ring
-  have e4 : (2 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((4 * k + 2 : ℕ) : ℝ) + 1 := by
-    push_cast; ring
+  have e0 : (10 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((20 * k + 10 : ℕ) : ℝ) + 1 := by push_cast; ring
+  have e1 : (((2 * k + 1 : ℕ) : ℝ) / 2 + 1) = ((k : ℕ) : ℝ) + 1 + 1 / 2 := by push_cast; ring
+  have e2 : (5 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((10 * k + 5 : ℕ) : ℝ) + 1 := by push_cast; ring
+  have e3 : (7 * ((2 * k + 1 : ℕ) : ℝ) / 2 + 1) = ((7 * k + 3 : ℕ) : ℝ) + 1 + 1 / 2 := by push_cast; ring
+  have e4 : (2 * ((2 * k + 1 : ℕ) : ℝ) + 1) = ((4 * k + 2 : ℕ) : ℝ) + 1 := by push_cast; ring
   rw [e0, e1, e2, e3, e4, Real.Gamma_nat_add_one_add_half, Real.Gamma_nat_add_one_add_half]
   simp only [Real.Gamma_nat_eq_factorial]
   have d1 : ((2 * (k) + 1 : ℕ)‼ : ℝ) =

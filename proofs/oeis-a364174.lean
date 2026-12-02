@@ -5,30 +5,17 @@ namespace OMA.P_oeis_a364174
 
 open Nat
 
+lemma dv (a b m q : ℕ) (h : a * b = 90) : a * m / q = 90 * m / q / b := by
+  have hb : 0 < b := Nat.pos_of_mul_pos_left (by rw [h]; norm_num)
+  rw [Nat.div_div_eq_div_mul, ← h, Nat.mul_right_comm, Nat.mul_div_mul_right _ _ hb]
+
 lemma floor_even (m q : ℕ) :
     10 * m / q + 9 * m / q + 6 * m / q + m / q ≤ 18 * m / q + 5 * m / q + 3 * m / q := by
   have h1 : m / q = 90 * m / q / 90 := by
     rw [Nat.div_div_eq_div_mul, show 90 * m = m * 90 by ring,
       Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h3 : 3 * m / q = 90 * m / q / 30 := by
-    rw [Nat.div_div_eq_div_mul, show 90 * m = 3 * m * 30 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h5 : 5 * m / q = 90 * m / q / 18 := by
-    rw [Nat.div_div_eq_div_mul, show 90 * m = 5 * m * 18 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h6 : 6 * m / q = 90 * m / q / 15 := by
-    rw [Nat.div_div_eq_div_mul, show 90 * m = 6 * m * 15 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h9 : 9 * m / q = 90 * m / q / 10 := by
-    rw [Nat.div_div_eq_div_mul, show 90 * m = 9 * m * 10 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h10 : 10 * m / q = 90 * m / q / 9 := by
-    rw [Nat.div_div_eq_div_mul, show 90 * m = 10 * m * 9 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h18 : 18 * m / q = 90 * m / q / 5 := by
-    rw [Nat.div_div_eq_div_mul, show 90 * m = 18 * m * 5 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  rw [h1, h3, h5, h6, h9, h10, h18]
+  rw [h1, dv 10 9 m q (by norm_num), dv 9 10 m q (by norm_num), dv 6 15 m q (by norm_num),
+    dv 18 5 m q (by norm_num), dv 5 18 m q (by norm_num), dv 3 30 m q (by norm_num)]
   generalize 90 * m / q = j
   have hr : j % 90 < 90 := Nat.mod_lt _ (by norm_num)
   have hjd : j = 90 * (j / 90) + j % 90 := (Nat.div_add_mod j 90).symm
@@ -42,19 +29,8 @@ lemma floor_gen (N Q : ℕ) :
   have h1 : N / Q = 90 * N / Q / 90 := by
     rw [Nat.div_div_eq_div_mul, show 90 * N = N * 90 by ring,
       Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h2 : 2 * N / Q = 90 * N / Q / 45 := by
-    rw [Nat.div_div_eq_div_mul, show 90 * N = 2 * N * 45 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h3 : 3 * N / Q = 90 * N / Q / 30 := by
-    rw [Nat.div_div_eq_div_mul, show 90 * N = 3 * N * 30 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h5 : 5 * N / Q = 90 * N / Q / 18 := by
-    rw [Nat.div_div_eq_div_mul, show 90 * N = 5 * N * 18 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  have h9 : 9 * N / Q = 90 * N / Q / 10 := by
-    rw [Nat.div_div_eq_div_mul, show 90 * N = 9 * N * 10 by ring,
-      Nat.mul_div_mul_right _ _ (by norm_num)]
-  rw [h1, h2, h3, h5, h9]
+  rw [h1, dv 5 18 N Q (by norm_num), dv 3 30 N Q (by norm_num), dv 2 45 N Q (by norm_num),
+    dv 9 10 N Q (by norm_num)]
   generalize 90 * N / Q = j
   have hr : j % 90 < 90 := Nat.mod_lt _ (by norm_num)
   have hjd : j = 90 * (j / 90) + j % 90 := (Nat.div_add_mod j 90).symm
