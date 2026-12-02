@@ -304,17 +304,6 @@ lemma continuous_shannonEntropy : Continuous (shannonEntropy (A := A)) := by
   unfold shannonEntropy
   exact continuous_finsetSum _ fun a _ => Real.continuous_negMulLog.comp (continuous_apply a)
 
-omit [IsProbabilityMeasure μ] [MeasurableSpace A] [MeasurableSingletonClass A] in
-lemma randomEntropy_congr_ae {F G : Ω → A} (h : F =ᵐ[μ] G) : randomEntropy μ F = randomEntropy μ G := by
-  unfold randomEntropy
-  congr 1
-  funext a
-  apply measureReal_congr
-  filter_upwards [h] with x hx
-  apply propext
-  change F x = a ↔ G x = a
-  rw [hx]
-
 omit [IsProbabilityMeasure μ] in
 lemma randomEntropy_measurePreserving {Υ : Type*} [MeasurableSpace Υ] (ν : Measure Υ)
     [IsProbabilityMeasure ν] {T : Ω → Υ} (hT : MeasurePreserving T μ ν)
@@ -441,23 +430,6 @@ lemma randomConditionalEntropy_measurePreserving {Υ : Type*} [MeasurableSpace �
   rw [hp,hg] at h
   linarith
 
-include retained0 retained1 retained2 retained3 retained4 in
-lemma randomConditionalEntropy_congr_ae {F F' : Ω → A} {G G' : Ω → B}
-    (hF : F =ᵐ[μ] F') (hG : G =ᵐ[μ] G') :
-    randomConditionalEntropy μ F G = randomConditionalEntropy μ F' G' := by
-  let _ := retained0
-  let _ := retained1
-  let _ := retained2
-  let _ := retained3
-  let _ := retained4
-  unfold randomConditionalEntropy
-  congr 1
-  funext b a
-  apply measureReal_congr
-  filter_upwards [hF,hG] with x hx hy
-  apply propext
-  change (G x = b ∧ F x = a) ↔ (G' x = b ∧ F' x = a)
-  rw [hx,hy]
 end
 
 section
@@ -1067,10 +1039,6 @@ omit [Fintype A] [Nonempty A] [MeasurableSingletonClass A] in
 lemma processPast_le (F : ℤ → Ω → A) (hF : ∀ t, Measurable (F t)) (t : ℤ) :
     processPast F t ≤ m₀ := iSup_le fun _n => (measurable_integerWord F hF _ _).comap_le
 
-omit [Fintype A] [Nonempty A] [MeasurableSingletonClass A] in
-lemma processFull_le (F : ℤ → Ω → A) (hF : ∀ t, Measurable (F t)) :
-    processFull F ≤ m₀ := iSup_le fun _n => (measurable_integerWord F hF _ _).comap_le
-
 omit [Nonempty A] in
 include m₀ in
 lemma processPast_zero_le_full (F : ℤ → Ω → A) : processPast F 0 ≤ processFull F := by
@@ -1259,27 +1227,6 @@ variable {Ω : Type*} [m₀ : MeasurableSpace Ω] (μ : Measure Ω) [IsProbabili
 
 omit [IsProbabilityMeasure μ] in
 
-lemma reverse_tail_pairing (m : ℕ → MeasurableSpace Ω) (hm : ∀ n, m n ≤ m₀)
-    (hanti : Antitone m) (f : Lp ℝ 2 μ) (g : ℕ → Lp ℝ 2 μ)
-    (hg : ∀ n, AEStronglyMeasurable[m n] (g n) μ)
-    (hb : ∀ n, ‖g n‖ ≤ 1) :
-    Tendsto (fun n => ⟪f - (condExpL2 ℝ ℝ
-      (show (⨅ n, completedFactor (m₀ := m₀) μ (m n)) ≤ m₀ from
-        (iInf_le _ 0).trans (completedFactor_le μ (m 0))) f : Lp ℝ 2 μ), g n⟫)
-      atTop (𝓝 0) := by
-  let ft : Lp ℝ 2 μ := condExpL2 ℝ ℝ
-    (show (⨅ n, completedFactor (m₀ := m₀) μ (m n)) ≤ m₀ from
-      (iInf_le _ 0).trans (completedFactor_le μ (m 0))) f
-  have he n : ⟪f-ft,g n⟫ = ⟪(condExpL2 ℝ ℝ (hm n) f : Lp ℝ 2 μ)-ft,g n⟫ := by
-    simp only [inner_sub_left,inner_condExpL2_eq_inner_fun (hm n) f (g n) (hg n)]
-  have hbound n : |⟪f-ft,g n⟫| ≤ ‖(condExpL2 ℝ ℝ (hm n) f : Lp ℝ 2 μ)-ft‖ := by
-    rw [he]
-    exact (abs_real_inner_le_norm _ _).trans (by nlinarith [norm_nonneg ((condExpL2 ℝ ℝ (hm n) f : Lp ℝ 2 μ)-ft),hb n])
-  have ht : Tendsto (fun n => ‖(condExpL2 ℝ ℝ (hm n) f : Lp ℝ 2 μ)-ft‖) atTop (𝓝 0) := by
-    simpa only [ft,sub_self,norm_zero] using ((reverse_conditional_L2 μ m hm hanti f).sub (tendsto_const_nhds (x := ft))).norm
-  exact squeeze_zero_norm (fun n => by simpa only [Real.norm_eq_abs] using hbound n) ht
-
-
 end
 
 section
@@ -1393,16 +1340,6 @@ def clippedConditional (m : MeasurableSpace Ω) (f : Ω → ℝ) : Ω → ℝ :=
   fun x => max 0 (min 1 (μ[f | m] x))
 
 omit [IsProbabilityMeasure μ] in
-lemma clippedConditional_bounds (m : MeasurableSpace Ω) (f : Ω → ℝ) (x : Ω) :
-    clippedConditional (m₀ := m₀) μ m f x ∈ Set.Icc (0:ℝ) 1 := by
-  exact ⟨le_max_left _ _,max_le (by norm_num) (min_le_left _ _)⟩
-
-omit [IsProbabilityMeasure μ] in
-lemma clippedConditional_measurable (m : MeasurableSpace Ω) (f : Ω → ℝ) :
-    Measurable[m] (clippedConditional (m₀ := m₀) μ m f) := by
-  exact measurable_const.max (measurable_const.min stronglyMeasurable_condExp.measurable)
-
-omit [IsProbabilityMeasure μ] in
 lemma clippedConditional_ae (m : MeasurableSpace Ω) (f : Ω → ℝ)
     (hf : ∀ᵐ x ∂μ, f x ∈ Set.Icc (0:ℝ) 1) :
     clippedConditional (m₀ := m₀) μ m f =ᵐ[μ] μ[f | m] := by
@@ -1412,40 +1349,6 @@ lemma clippedConditional_ae (m : MeasurableSpace Ω) (f : Ω → ℝ)
   filter_upwards [hn,hb] with x hx hy
   change (0:ℝ) ≤ μ[f | m] x at hx
   simp only [clippedConditional,min_eq_right hy,max_eq_right hx]
-
-lemma clippedConditional_mean (m : MeasurableSpace Ω) (hm : m ≤ m₀) (f : Ω → ℝ)
-    (hf : ∀ᵐ x ∂μ, f x ∈ Set.Icc (0:ℝ) 1) :
-    (∫ x, clippedConditional (m₀ := m₀) μ m f x ∂μ) = ∫ x, f x ∂μ := by
-  let : MeasurableSpace Ω := m₀
-  rw [integral_congr_ae (clippedConditional_ae (m₀ := m₀) μ m f hf),integral_condExp hm]
-
-lemma exists_simple_interval_approx (m : MeasurableSpace Ω) (hm : m ≤ m₀)
-    (g : Ω → ℝ) (hg : Measurable[m] g) (hb : ∀ x, g x ∈ Set.Icc (0:ℝ) 1)
-    (ε : ℝ) (hε : 0 < ε) :
-    ∃ s : @SimpleFunc Ω m ℝ, (∀ x, s x ∈ Set.Icc (0:ℝ) 1) ∧
-      (∫ x, |s x-g x| ∂μ) < ε := by
-  let s : ℕ → @SimpleFunc Ω m ℝ := fun n =>
-    SimpleFunc.approxOn g hg (Set.Icc 0 1) 0 (by norm_num) n
-  have hs n x : s n x ∈ Set.Icc (0:ℝ) 1 := SimpleFunc.approxOn_mem hg (by norm_num) n x
-  have hsm n : Measurable[m₀] (s n) := (s n).measurable.mono hm le_rfl
-  have hgm : Measurable[m₀] g := hg.mono hm le_rfl
-  have hlim x : Tendsto (fun n => |s n x-g x|) atTop (𝓝 (0:ℝ)) := by
-    have ht : Tendsto (fun n => s n x) atTop (𝓝 (g x)) :=
-      SimpleFunc.tendsto_approxOn hg (by norm_num) (subset_closure (hb x))
-    simpa only [sub_self,abs_zero] using (ht.sub_const (g x)).abs
-  have hbound n : ∀ᵐ x ∂μ, ‖|s n x-g x|‖ ≤ (1:ℝ) := by
-    filter_upwards with x
-    rw [Real.norm_eq_abs,abs_abs]
-    exact abs_le.mpr ⟨by have h1 := (hs n x).1; have h2 := (hb x).2; linarith,
-      by have h1 := (hs n x).2; have h2 := (hb x).1; linarith⟩
-  let : MeasurableSpace Ω := m₀
-  have ht : Tendsto (fun n => ∫ x, |s n x-g x| ∂μ) atTop (𝓝 (0:ℝ)) := by
-    simpa only [integral_zero,Pi.sub_apply] using tendsto_integral_of_dominated_convergence (μ := μ)
-      (fun _ => (1:ℝ)) (fun n => ((hsm n).sub hgm).abs.aestronglyMeasurable)
-      (integrable_const _) hbound (Eventually.of_forall hlim)
-  obtain ⟨n,hn⟩ := (ht.eventually (gt_mem_nhds hε)).exists
-  exact ⟨s n,hs n,hn⟩
-
 
 end Rokhlin
 
@@ -1475,8 +1378,6 @@ variable {Ω : Type*} [MeasurableSpace Ω]
 
 def timeMap (T : Ω ≃ᵐ Ω) (n : ℤ) : Ω → Ω :=
   ⇑((T.toEquiv : Equiv.Perm Ω) ^ n)
-lemma timeMap_zero (T : Ω ≃ᵐ Ω) : timeMap T 0 = id := by
-  simp [timeMap]
 lemma timeMap_add (T : Ω ≃ᵐ Ω) (m n : ℤ) : timeMap T (m+n) = timeMap T m ∘ timeMap T n := by
   simp only [timeMap,zpow_add,Equiv.Perm.coe_mul]
 lemma timeMap_nat (T : Ω ≃ᵐ Ω) (n : ℕ) : timeMap T n = (T : Ω → Ω)^[n] := by
@@ -1522,41 +1423,6 @@ lemma reverse_tail_pairing_along (m : ℕ → MeasurableSpace Ω) (hm : ∀ n, m
     simpa only [ft,sub_self,norm_zero,Function.comp_apply] using (ht.sub (tendsto_const_nhds (x := ft))).norm
   exact squeeze_zero_norm (fun n => by simpa only [Real.norm_eq_abs] using hbound n) ht'
 
-lemma integral_tail_replacement (m : ℕ → MeasurableSpace Ω) (hm : ∀ n, m n ≤ m₀)
-    (hanti : Antitone m) (c : ℕ → ℕ) (hc : Tendsto c atTop atTop)
-    (f : Ω → ℝ) (hf : MemLp f 2 μ) (g : ℕ → Ω → ℝ)
-    (hg : ∀ n, Measurable[m (c n)] (g n)) (hb : ∀ n x, |g n x| ≤ 1) :
-    Tendsto (fun n => ∫ x, (f x-μ[f | ⨅ n, completedFactor (m₀ := m₀) μ (m n)] x)*g n x ∂μ)
-      atTop (𝓝 0) := by
-  have hgm n : MemLp (g n) 2 μ := MemLp.of_bound
-    ((hg n).mono (hm (c n)) le_rfl).aestronglyMeasurable 1
-    (Eventually.of_forall fun x => by simpa only [Real.norm_eq_abs] using hb n x)
-  let G n : Lp ℝ 2 μ := (hgm n).toLp (g n)
-  let ht : (⨅ n, completedFactor (m₀ := m₀) μ (m n)) ≤ m₀ :=
-    (iInf_le _ 0).trans (completedFactor_le μ (m 0))
-  let F : Lp ℝ 2 μ := hf.toLp f
-  let FT : Lp ℝ 2 μ := condExpL2 ℝ ℝ ht F
-  have hG n : AEStronglyMeasurable[m (c n)] (G n) μ :=
-    (hg n).stronglyMeasurable.aestronglyMeasurable.congr (hgm n).coeFn_toLp.symm
-  have hGb n : ‖G n‖ ≤ 1 := by
-    have hb' : ∀ᵐ x ∂μ, ‖G n x‖ ≤ (1:ℝ) := by
-      filter_upwards [(hgm n).coeFn_toLp] with x hx
-      simpa only [G,hx,Real.norm_eq_abs] using hb n x
-    simpa only [measureUnivNNReal,measure_univ,ENNReal.toNNReal_one,NNReal.coe_one,Real.one_rpow,one_mul]
-      using Lp.norm_le_of_ae_bound (f := G n) (by norm_num : (0:ℝ) ≤ 1) hb'
-  have hh := reverse_tail_pairing_along μ m hm hanti c hc F G hG hGb
-  change Tendsto (fun n => ⟪F-FT,G n⟫) atTop (𝓝 0) at hh
-  convert hh using 1
-  funext n
-  rw [L2.inner_def]
-  apply integral_congr_ae
-  filter_upwards [hf.coeFn_toLp,(hgm n).coeFn_toLp,
-    hf.condExpL2_ae_eq_condExp (𝕜 := ℝ) ht,Lp.coeFn_sub F FT] with x hx hy hz hw
-  change F x = f x at hx
-  change G n x = g n x at hy
-  change FT x = μ[f | ⨅ n, completedFactor (m₀ := m₀) μ (m n)] x at hz
-  rw [hw,Pi.sub_apply,hx,hy,hz]
-  simp [mul_comm]
 end
 end Rokhlin
 end
