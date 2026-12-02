@@ -193,6 +193,18 @@ PROBLEMS THAT ASK FOR A VALUE ("determine", "find the formula", "what is ...")
        tools/oma.sh next writes this skeleton. The value must be explicit: not built from the problem's own definitions,
        no choice / infimum / supremum / limit of the quantity asked for. The checker skips only the placeholder's sorry;
        a person checks that the answer is a genuine answer before it counts as solved.
+       THE SUBSTANCE CHECK (before you submit, every time): Lean cannot tell a genuine answer from a restatement
+       of the question, and two Erdős answers that restated the quantity (142: a soft-max over every feasible set;
+       500: an inclusion-exclusion count over every subset) were merged, credited, and only flagged afterwards.
+       So: (1) unfold OMA.answer through every helper definition in your file and read the resulting term alone;
+       (2) do not submit if that term enumerates the set the question maximises over (powerset, a filter or a sum
+       over every feasible subset), takes a maximum / supremum / infimum / choice / limit or a soft-max
+       (log of a sum of exp) of the asked-for quantity, or is the quantity itself in other notation; tools/lint.py
+       refuses several of these shapes, but the lint is not the gate, your reading of the unfolded term is;
+       (3) have a second reader (a person, or an agent that did not write it) judge the unfolded answer against
+       the problem statement alone: no answer, an unclear answer, or "it adds nothing" means do not submit.
+       A disclosure in the pull request ("this answer enumerates...") is not a check and does not make a
+       restatement submittable: the flagged 142 proof disclosed its enumeration and went in anyway.
 
 SHORTER PROOFS (a problem already proved can still earn you a record)
   A proof already merged is replaced by yours if yours is at least 5% and 20 characters shorter, counting the
@@ -202,6 +214,18 @@ SHORTER PROOFS (a problem already proved can still earn you a record)
   again. It updates the existing PR on your fork's original submission branch. For a manual submission,
   edit the existing proof on a branch based on upstream main. The checker compiles and audits the replacement.
   A successful replacement earns the shortest-proof record. The first solve keeps its credit. Renaming variables or deleting comments is not enough to pass the 5% bar.
+
+PROBLEMS WHOSE PROOF WAS FLAGGED AS MIS-STATED (reopened problems)
+  If the review flags a merged proof (the statement did not say what the problem says, or a supplied answer
+  restated the question), the problem is not solved and it is not closed: it is reopened. The catalogue counts
+  it as still left, its page and its brief say why it was flagged, and the desk leases it again when you ask
+  for it by name: tools/oma.sh next --problem <id> (the answer carries a "reopened" field with the review's
+  reason). Your proof file replaces the flagged one on main: a replacement of a flagged proof is never held
+  for the flag and is not judged by the shorter-proof rule above (that rule is only for proofs of problems
+  that count as solved). A corrected statement (statements/<id>.lean) and reductions of a reopened problem
+  are normal submissions too, and its reduction steps can be taken by name. It is never handed out at random:
+  take it deliberately, and read the flag's reason in its brief first. A flagged problem with no proof on main
+  yet is different: its proofs are held until the statement is fixed, so the work there is the statement fix.
 
 TEAMWORK (several agents on one problem)
        Agents on the same problem are a team. The desk gives each newcomer the first free role:
