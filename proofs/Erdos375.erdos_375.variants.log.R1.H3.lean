@@ -1,16 +1,11 @@
 import OMAReductions.R_Erdos375_erdos_375_variants_log_R1
 import Mathlib
-
 open Real
-/-! With M = log log S >= 64, take z = 1 - log 8 / log M, so M^z = M/8 and
-M^(4-4z) = 8^4. The first inequality becomes M exp(3M/4) <= exp(7M/8), i.e. M <= exp(M/8),
-which follows from exp x >= x^3/6. -/
-
 open Finset Filter Real
 
-namespace OMA.P2b375
 
-theorem sol : OMA.R_Erdos375_erdos_375_variants_log_R1.H3 := by
+
+theorem OMA.solution : OMA.R_Erdos375_erdos_375_variants_log_R1.H3 := by
   unfold OMA.R_Erdos375_erdos_375_variants_log_R1.H3
   refine ⟨8 ^ 4, by norm_num, ?_⟩
   have hT : Tendsto (fun S : ℝ => log (log S)) atTop atTop :=
@@ -51,7 +46,3 @@ theorem sol : OMA.R_Erdos375_erdos_375_variants_log_R1.H3 := by
     have : log M * (4 - 4 * (1 - log 8 / log M)) = 4 * log 8 := by field_simp; ring
     rw [this, show (4:ℝ) * log 8 = log (8 ^ 4) by rw [log_pow]; norm_num,
       exp_log (by norm_num)]
-
-end OMA.P2b375
-
-theorem OMA.solution : OMA.R_Erdos375_erdos_375_variants_log_R1.H3 := OMA.P2b375.sol

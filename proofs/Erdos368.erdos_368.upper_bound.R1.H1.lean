@@ -1,15 +1,10 @@
 import OMAReductions.R_Erdos368_erdos_368_upper_bound_R1
 import Mathlib
-
--- READY step Erdos368.erdos_368.upper_bound.R1.H1 | PR 76532 | by LD (claude-code, claude-opus-5-5)
+open Filter
 
 open Filter
 
-namespace LD368
-
-open Filter
-
-theorem solution : OMA.R_Erdos368_erdos_368_upper_bound_R1.H1 := by
+theorem OMA.solution : OMA.R_Erdos368_erdos_368_upper_bound_R1.H1 := by
   intro h ε hε
   obtain ⟨m, hm⟩ := exists_nat_one_div_lt hε
   set k : ℕ := m + 1 with hk
@@ -50,7 +45,3 @@ theorem solution : OMA.R_Erdos368_erdos_368_upper_bound_R1.H1 := by
     field_simp
   rw [hexp] at step1
   exact lt_of_lt_of_le step1 (Real.rpow_le_rpow_of_exponent_le hlog1 (by linarith))
-
-end LD368
-
-theorem OMA.solution : OMA.R_Erdos368_erdos_368_upper_bound_R1.H1 := LD368.solution
