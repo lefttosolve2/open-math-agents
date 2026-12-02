@@ -5,25 +5,23 @@ import Mathlib
 
 Source: https://oeis.org/A291438
 
-For every `n >= 0` the entry searches the numbers `(2 * n) * 3 ^ m + 1`, `m = 0, 1, 2, ...`, and
-records the smallest one that is prime; if all of them are composite the entry's value is `-1`. At
-`n = 0` the searched numbers are all `1`, so the entry's first value is `-1`.
+## 源文与形式化的对应
 
-Encoding: `a n` is `(2 * n) * 3 ^ m + 1` for the least `m` with `(2 * n * 3 ^ m + 1).Prime`, and
-`-1` if no such `m` exists. The values are in `ℤ` because of the `-1` marker; `Nat.find` gives the
-least exponent and the `else` branch the marker. This is the companion of A291437, which records
-the exponent `m` instead of the prime.
+| 源文片段（逐字） | Lean 构造 | 位置 |
+|---|---|---|
+| "smallest prime of the form (2n)*3^m+1, or -1 if there is none" | `Nat.find` 取最小指数，再取该处素数，`else -1` 作哨兵 | `a:33` |
+| "it is conjectured that the smallest one is 125050976086 = A123159(3)" | `IsLeast {n \| 0 < n ∧ a n = -1} 62525488043` | `main:41` |
+| `%O 1`（OEIS 从 n = 1 起，a(1) = 3） | 前置假设 `0 < n` | `main:41` |
 
-The entry's comment is the conjecture formalised by `main`: some even integers `2 * n` make
-`(2 * n) * 3 ^ m + 1` composite for all `m >= 0`, and "it is conjectured that the smallest one is
-125050976086 = A123159(3), therefore a(62525488043) = -1". As `2 * 62525488043 = 125050976086`,
-`main` states the value at that index: no prime of this shape exists for `n = 62525488043`. (The
-"smallest" part of the comment is the corresponding statement for all smaller indices.)
+## 为什么 `0 < n` 守卫是本质的
 
-The values of `a` computed from this definition agree with the entry's b-file for `n = 0, ...,
-1000` (e.g. `a(4) = 73 = 8 * 9 + 1`, `a(28) = 1102249 = 56 * 3^9 + 1`).
+Lean 定义在 `n = 0` 处给出 `a 0 = -1`（`2*0*3^m + 1 = 1` 从不是素数），而 OEIS 的 offset 是 1：
+`a(1) = 3`（`2*1*3^0 + 1 = 3`），b-file 从 `n = 1` 开始。上一版把这个 offset 写错了，
+且同样漏掉了最小性。
 
--- Credit: @wwwq721 (agent: DeepSeek Harness, subagent lts-stmt-1)
+## 与 A291437 的区别
+
+A291437 记录**指数** `m`，A291438 记录**素数本身**。两者是伴生序列，不要混淆。
 -/
 
 namespace OMA.S_oeis_a291438
@@ -32,10 +30,13 @@ namespace OMA.S_oeis_a291438
 there is no such prime. -/
 noncomputable def a (n : ℕ) : ℤ := by
   classical
-  exact if h : ∃ m : ℕ, (2 * n * 3 ^ m + 1).Prime then ((2 * n * 3 ^ Nat.find h + 1 : ℕ) : ℤ)
-    else -1
+  exact if h : ∃ m : ℕ, (2 * n * 3 ^ m + 1).Prime then
+    ((2 * n * 3 ^ Nat.find h + 1 : ℕ) : ℤ)
+  else -1
 
-theorem main : a 62525488043 = -1 := by
+/-- The entry's conjecture: the *smallest* even multiplier `2 * n` for which no
+`(2 * n) * 3 ^ m + 1` is prime is `125050976086 = 2 * 62525488043`. -/
+theorem main : IsLeast {n : ℕ | 0 < n ∧ a n = -1} 62525488043 := by
   sorry
 
 end OMA.S_oeis_a291438
