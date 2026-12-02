@@ -14,17 +14,26 @@ namespace OMA.S_mo_507473
 
 open Matrix
 
-/-- B_n: the unit ball of self-adjoint n×n complex matrices w.r.t. the spectral norm. -/
-abbrev B_n (n : ℕ) : Type :=
-  {A : Matrix (Fin n) (Fin n) ℂ // Matrix.IsHermitian A ∧ ‖A‖ ≤ 1}
+/-- `B_n`: the unit ball of self-adjoint `n × n` complex matrices with respect to the spectral (Euclidean operator) norm. -/
+def B_n (n : ℕ) : Set (Matrix (Fin n) (Fin n) ℂ) :=
+  {A | A.IsHermitian ∧ ‖(Matrix.toEuclideanLin (WithLp.equiv 2 (Fin n → ℂ)) (WithLp.equiv 2 (Fin n → ℂ)) A)‖ ≤ 1}
 
-/-- A(n, k) = B_n^k \ ([-1, 1] · (I, …, I)) --/
-abbrev A_nk (n k : ℕ) : Type :=
-  (Fin k → B_n n) \ {p : Fin k → B_n n | ∀ i, (p i : Matrix (Fin n) (Fin n) ℂ) = (-1 : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ)}
+/-- The line segment `[-1, 1] • (I, ..., I)` of constant scalar multiples of the identity. -/
+def scalarSegment (n k : ℕ) : Set (Fin k → Matrix (Fin n) (Fin n) ℂ) :=
+  {x | ∃ r : ℝ, r ∈ Set.Icc (-1 : ℝ) 1 ∧ ∀ i : Fin k, x i = (r : ℂ) • (1 : Matrix (Fin n) (Fin n) ℂ)}
 
-/-- The quotient space A(n,k)/U(n). -/
+/-- `A(n, k) = B_n^k \ ([-1, 1] • (I, ..., I))` as a subspace of `(Fin k → Matrix (Fin n) (Fin n) ℂ)`. -/
+def A_nk (n k : ℕ) : Type :=
+  {x : Fin k → Matrix (Fin n) (Fin n) ℂ // (∀ i, x i ∈ B_n n) ∧ x ∉ scalarSegment n k}
+
+/-- Unitary conjugation relation on `A(n, k)`: `y` is in the `U(n)`-orbit of `x`. -/
+def unitaryConjRel (n k : ℕ) (x y : A_nk n k) : Prop :=
+  ∃ u : Matrix.unitaryGroup (Fin n) ℂ,
+    ∀ i : Fin k, y.1 i = (u : Matrix (Fin n) (Fin n) ℂ) * x.1 i * star (u : Matrix (Fin n) (Fin n) ℂ)
+
+/-- The quotient space `A(n, k) / U(n)` equipped with the quotient topology. -/
 def QuotientSpace (n k : ℕ) : Type :=
-  Quotient (by exact MulAction.orbitRel (Matrix.unitaryGroup (Fin n) ℂ) (A_nk n k))
+  Quot (unitaryConjRel n k)
 
 /-- For each `n ≥ 2`, distinct `k₁ ≠ k₂` (with `k₁, k₂ ≥ 2`) yield non-homotopy-equivalent quotients `A(n, k) / U(n)`. -/
 theorem main :
