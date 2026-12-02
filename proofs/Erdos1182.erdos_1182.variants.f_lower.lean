@@ -1,13 +1,4 @@
 import FormalConjectures.ErdosProblems.«1182»
-import Mathlib.Analysis.SpecialFunctions.Log.Deriv
-import Mathlib.Analysis.Convex.Deriv
-import Mathlib.Analysis.Convex.SpecificFunctions.Basic
-import Mathlib.Combinatorics.SimpleGraph.Clique
-import Mathlib.Combinatorics.SimpleGraph.Copy
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Algebra.Order.Chebyshev
-import Mathlib.Data.Set.Card
 
 /-!
 # Erdős Problem 1182, lower bound on `f`
@@ -144,12 +135,6 @@ lemma antitoneOn_g : AntitoneOn g (Set.Ici (0 : ℝ)) := by
     rw [deriv_g x (by linarith)]
     exact g'_nonpos (le_of_lt hx0)
 
-lemma g_zero_le_one : g 0 ≤ 1 := by
-  unfold g
-  simp only [zero_add]
-  rw [div_le_one (by norm_num)]
-  have : Real.log 8 ≤ 8 - 1 := Real.log_le_sub_one_of_pos (by norm_num)
-  linarith
 
 lemma g_lower {x : ℝ} (hx : 8 ≤ x) : Real.log x / (20 * x) ≤ g x := by
   unfold g
@@ -206,30 +191,7 @@ section GraphCore
 
 open Classical
 
-/-- Sum of degrees equals twice the number of edges, cast to `ℝ`. -/
-lemma deg_sum_real {V : Type*} [Fintype V] (H : SimpleGraph V) :
-    (∑ v, (H.degree v : ℝ)) = 2 * (H.edgeFinset.card : ℝ) := by
-  classical
-  have h := SimpleGraph.sum_degrees_eq_twice_card_edges (G := H)
-  rw [← Nat.cast_sum, h]
-  push_cast
-  ring
 
-/-- Some value of `f` is at least the average of `f`. -/
-lemma exists_ge_avg {ι : Type*} [Fintype ι] (f : ι → ℝ) (h : 0 < Fintype.card ι) :
-    ∃ i, (∑ i, f i) / (Fintype.card ι : ℝ) ≤ f i := by
-  classical
-  by_contra hc
-  push Not at hc
-  have hlt : (∑ i, f i) < ∑ _i : ι, (∑ j, f j) / (Fintype.card ι : ℝ) := by
-    apply Finset.sum_lt_sum
-    · intro i _; exact le_of_lt (hc i)
-    · obtain ⟨i⟩ := Fintype.card_pos_iff.mp h
-      exact ⟨i, Finset.mem_univ i, hc i⟩
-  rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul] at hlt
-  have heq : (Fintype.card ι : ℝ) * ((∑ j, f j) / (Fintype.card ι : ℝ)) = ∑ j, f j := by
-    field_simp
-  linarith [heq]
 
 end GraphCore
 
@@ -267,8 +229,6 @@ lemma delNbr_subset {S : Finset V} {v : V} : delNbr H S v ⊆ S := by
   intro x hx
   exact Finset.mem_of_mem_erase (Finset.mem_filter.mp hx).1
 
-lemma delNbr_subset_erase {S : Finset V} {v : V} : delNbr H S v ⊆ S.erase v :=
-  Finset.filter_subset _ _
 
 lemma not_adj_of_mem_delNbr {S : Finset V} {v w : V} (hw : w ∈ delNbr H S v) :
     ¬ H.Adj v w :=
@@ -863,12 +823,6 @@ lemma starCliques_adj_of_block {u v : Fin n} (hne : u ≠ v)
     (hb : (u.val - 1) / s = (v.val - 1) / s) : (starCliques n s m).Adj u v :=
   ⟨hne, Or.inr (Or.inr ⟨hu1, hu2, hv1, hv2, hb⟩)⟩
 
-lemma starCliques_block_of_adj {u v : Fin n} (h : (starCliques n s m).Adj u v)
-    (hu : u.val ≠ 0) (hv : v.val ≠ 0) : (u.val - 1) / s = (v.val - 1) / s := by
-  obtain ⟨-, h | h | h⟩ := h
-  · exact absurd h hu
-  · exact absurd h hv
-  · exact h.2.2.2.2
 
 lemma starCliques_connected (hn : 0 < n) : (starCliques n s m).Connected := by
   haveI : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩
@@ -1215,75 +1169,6 @@ section Extract
 
 variable {α : Type*} [DecidableEq α]
 
-/-- From a finite set of size at least `t*s` one can extract `t` pairwise disjoint subsets of
-size `s`. -/
-lemma exists_disjoint_sets :
-    ∀ (t s : ℕ) (U : Finset α), t * s ≤ U.card →
-      ∃ I : Fin t → Finset α, (∀ j, I j ⊆ U) ∧ (∀ j, (I j).card = s) ∧
-        (∀ j j', j ≠ j' → Disjoint (I j) (I j')) := by
-  intro t
-  induction t with
-  | zero =>
-    intro s U _
-    exact ⟨fun j => j.elim0, fun j => j.elim0, fun j => j.elim0, fun j => j.elim0⟩
-  | succ t ih =>
-    intro s U hU
-    have hs : s ≤ U.card := by
-      have : s ≤ (t + 1) * s := Nat.le_mul_of_pos_left s (by omega)
-      omega
-    obtain ⟨A, hAU, hAcard⟩ := Finset.exists_subset_card_eq hs
-    have hU' : t * s ≤ (U \ A).card := by
-      rw [Finset.card_sdiff_of_subset hAU, hAcard]
-      have h1 : (t + 1) * s = t * s + s := by ring
-      omega
-    obtain ⟨J, hJsub, hJcard, hJdis⟩ := ih s (U \ A) hU'
-    have hJA : ∀ i, Disjoint A (J i) := by
-      intro i
-      refine Finset.disjoint_left.mpr ?_
-      intro a ha haJ
-      exact (Finset.mem_sdiff.mp (hJsub i haJ)).2 ha
-    have hJsubU : ∀ i, J i ⊆ U := fun i => (hJsub i).trans (Finset.sdiff_subset)
-    refine ⟨Fin.cons A J, ?_, ?_, ?_⟩
-    · intro j
-      match j with
-      | ⟨0, hp⟩ =>
-          have h0 : (⟨0, hp⟩ : Fin (t + 1)) = 0 := rfl
-          rw [h0, Fin.cons_zero]
-          exact hAU
-      | ⟨i + 1, hp⟩ =>
-          have hj : (⟨i + 1, hp⟩ : Fin (t + 1)) = (⟨i, by omega⟩ : Fin t).succ := rfl
-          rw [hj, Fin.cons_succ]
-          exact hJsubU ⟨i, by omega⟩
-    · intro j
-      match j with
-      | ⟨0, hp⟩ =>
-          have h0 : (⟨0, hp⟩ : Fin (t + 1)) = 0 := rfl
-          rw [h0, Fin.cons_zero]
-          exact hAcard
-      | ⟨i + 1, hp⟩ =>
-          have hj : (⟨i + 1, hp⟩ : Fin (t + 1)) = (⟨i, by omega⟩ : Fin t).succ := rfl
-          rw [hj, Fin.cons_succ]
-          exact hJcard ⟨i, by omega⟩
-    · intro j j' hne
-      match j, j' with
-      | ⟨0, hp⟩, ⟨0, hp'⟩ => exact absurd (Fin.ext rfl) hne
-      | ⟨0, hp⟩, ⟨i' + 1, hp'⟩ =>
-          have h0 : (⟨0, hp⟩ : Fin (t + 1)) = 0 := rfl
-          have hj : (⟨i' + 1, hp'⟩ : Fin (t + 1)) = (⟨i', by omega⟩ : Fin t).succ := rfl
-          rw [h0, hj, Fin.cons_zero, Fin.cons_succ]
-          exact hJA ⟨i', by omega⟩
-      | ⟨i + 1, hp⟩, ⟨0, hp'⟩ =>
-          have h0 : (⟨0, hp'⟩ : Fin (t + 1)) = 0 := rfl
-          have hj : (⟨i + 1, hp⟩ : Fin (t + 1)) = (⟨i, by omega⟩ : Fin t).succ := rfl
-          rw [h0, hj, Fin.cons_zero, Fin.cons_succ]
-          exact (hJA ⟨i, by omega⟩).symm
-      | ⟨i + 1, hp⟩, ⟨i' + 1, hp'⟩ =>
-          have hj : (⟨i + 1, hp⟩ : Fin (t + 1)) = (⟨i, by omega⟩ : Fin t).succ := rfl
-          have hj' : (⟨i' + 1, hp'⟩ : Fin (t + 1)) = (⟨i', by omega⟩ : Fin t).succ := rfl
-          rw [hj, hj', Fin.cons_succ, Fin.cons_succ]
-          refine hJdis ⟨i, by omega⟩ ⟨i', by omega⟩ ?_
-          intro h
-          exact hne (by rw [hj, hj', h])
 
 end Extract
 
@@ -1905,10 +1790,6 @@ theorem edgeSet_ncard_le_f {n : ℕ} {G : SimpleGraph (Fin n)} (hconn : G.Connec
   rintro q ⟨H, -, hq, -⟩
   rw [← hq, edgeSet_ncard_eq_edgeFinset H]
   simpa using SimpleGraph.card_edgeFinset_le_card_choose_two (G := H)
-
-theorem sOf_le' (n : ℕ) :
-    (sOf n : ℝ) ≤ (1 / 40) * Real.sqrt (((n / 2 : ℕ) : ℝ) * Real.log ((n / 2 : ℕ) : ℝ)) :=
-  sOf_le n
 
 /-- All the numerical facts about the chosen parameters, eventually in `n`. -/
 theorem starCliques_ready : ∀ᶠ n : ℕ in atTop,
