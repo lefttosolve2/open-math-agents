@@ -32,14 +32,14 @@ def unitaryConjRel (n k : ℕ) (x y : A_nk n k) : Prop :=
   ∃ u : Matrix.unitaryGroup (Fin n) ℂ,
     ∀ i : Fin k, y.1 i = (u : Matrix (Fin n) (Fin n) ℂ) * x.1 i * star (u : Matrix (Fin n) (Fin n) ℂ)
 
-/-- Orbit equivalence relation as a `Setoid` so `Quotient` automatically inherits the quotient topology. -/
+/-- Orbit equivalence relation as a `Setoid`. -/
 def unitaryConjSetoid (n k : ℕ) : Setoid (A_nk n k) where
   r := unitaryConjRel n k
   iseqv :=
     { refl := fun x => ⟨1, fun i => by simp⟩
       symm := fun {x y} ⟨u, hu⟩ =>
         ⟨star u, fun i => by
-          rw [hu i]
+          rw [hu i, Unitary.coe_star, star_star]
           have h1 : (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.1
           have h2 : (u : Matrix (Fin n) (Fin n) ℂ) * (star u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.2
           simp [mul_assoc, h1, h2]⟩
