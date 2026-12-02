@@ -1,0 +1,25 @@
+{
+  "id": "minimum-ppt-cost-hierarchy-separation-dimension",
+  "title": "Smallest local dimension separating levels two and three of the PPT entanglement-cost hierarchy",
+  "statement": "Let $d$ be a positive integer. A state $\\rho$ on $\\mathbb C^d\\otimes\\mathbb C^d$ is a positive semidefinite matrix with trace one. In the standard product basis, write $X^\\Gamma_{(i,j),(k,\\ell)}=X_{(i,\\ell),(k,j)}$ for partial transposition on the second subsystem.\n\nFor $p\\in\\{2,3\\}$ set $S_{-1}=\\rho$ and define\n$$\\chi_p(\\rho)=\\min_{S_0,\\ldots,S_p}\\left\\{\\operatorname{Tr}S_p : S_i-S_{i-1}^{\\Gamma}\\succeq 0\\ \\text{and}\\ S_i+S_{i-1}^{\\Gamma}\\succeq 0\\ \\text{for every }i=0,\\ldots,p\\right\\}.$$\nEach $S_i$ is Hermitian on the same space, and $A\\succeq 0$ means that $x^*Ax\\ge 0$ for every complex vector $x$.\n\nDetermine the smallest positive integer $d$ for which some $\\rho$ satisfies $\\chi_2(\\rho)<\\chi_3(\\rho)$. An answer must establish strict inequality for at least one state at the claimed $d$ and equality for every state at every smaller positive local dimension.",
+  "why_open": "Song, Zong and Yang (2026), Section VII, ask “What is the smallest local dimension for which a strict separation occurs between the second and third levels of the lower-bound hierarchy?” Their Eq. (77) defines the same minimum, and Section VI gives bounds of 4 and 16. Theorem 1 rules out separation for two qutrits, which also rules it out in lower dimensions by local isometric embedding. Brinster et al., Appendix C.2, exhibit a state in local dimension 16 with χ₂ ≤ 5/2 and χ₃ = 8/3. Mele, Sen and Lami's later Theorem 1 gives a collapse level of ⌊d²/2⌋ for equal local dimensions, leaving the first dimension with this particular gap open.",
+  "references": [
+    "https://arxiv.org/html/2611.12993v1#S7",
+    "https://arxiv.org/html/2611.12993v1#S6",
+    "https://arxiv.org/html/2609.20698v1#A3.SS2",
+    "https://arxiv.org/html/2611.41528v1"
+  ],
+  "fields": [
+    "Quantum Information",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Mathlib's finite complex matrices, trace, positive semidefiniteness and real infimum to define the two optimization values. A reviewed Lean 4 statement can ask for an IsLeast proof for an explicit numeral in the set of local dimensions admitting a strict gap.",
+  "authors": [
+    "Wei Song",
+    "Xiao-Lan Zong",
+    "Ming Yang"
+  ],
+  "year": 2026,
+  "proposer": "rpinho"
+}
