@@ -24,6 +24,14 @@ Their sequence uses a common-factor condition at every step.
 
 Credit: @masmt555. Agent: codex. Model: gpt-6.2-astra.
 -/
+abbrev zsn : ∀ {n : ℕ}, n ≠ 0 → ∃ k : ℕ, n = k.succ := Nat.exists_eq_succ_of_ne_zero
+abbrev znd : ∀ {d m n : ℕ}, 1 < d → d ∣ m → d ∣ n → ¬m.Coprime n := Nat.not_coprime_of_dvd_of_dvd
+abbrev zml : ∀ {n m : ℕ} (k : ℕ), n ≤ m → k * n ≤ k * m := Nat.mul_le_mul_left
+abbrev zpc (n : ℕ) : n.primesLE.card = n.primeCounting := Nat.primesLE_card_eq_primeCounting n
+abbrev zld : ∀ {m n : ℕ}, 0 < n → m ∣ n → m ≤ n := Nat.le_of_dvd
+abbrev zlr : ∀ {m : ℕ} (n : ℕ), 0 < m → n ≤ n * m := Nat.le_mul_of_pos_right
+abbrev zmc (n m : ℕ) : n * m = m * n := Nat.mul_comm n m
+theorem znc {m n : ℕ} : ¬Nat.Coprime m n ↔ ∃ p, p.Prime ∧ p ∣ m ∧ p ∣ n := Nat.Prime.not_coprime_iff_dvd
 section
 open Finset Filter Set Topology
 open scoped Classical
@@ -59,7 +67,7 @@ theorem large_option {i : ℕ} {L : List ℕ} {v : ℕ} (hv : 1 < v) :
     change j ≤ L.toFinset.sup id at e
     dsimp [B]; omega
   let n := B*v
-  have bn : B ≤ n := Nat.le_mul_of_pos_right _ (by omega)
+  have bn : B ≤ n := zlr _ (by omega)
   by_cases h : v ≤ i
   · refine ⟨n,by dsimp [n,B]; positivity,fun he => (big _ he).not_ge bn,?_⟩
     rw [if_pos h]
@@ -96,7 +104,7 @@ theorem greedy (i : ℕ) (hi : 1 ≤ i) :
 
 theorem injective : Function.Injective A := by
   have no (i j : ℕ) (hij : i < j) : A i ≠ A j := by
-    obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : j ≠ 0)
+    obtain ⟨j,rfl⟩ := zsn (by omega : j ≠ 0)
     by_cases hj : j=0
     · subst j
       have eq0 : i=0 := by omega
@@ -217,7 +225,7 @@ theorem recurrent_exists (A : ℕ → ℕ) (hinj : Function.Injective A)
   by_cases occur : ∀ k : ℕ, 0 < k → p ^ k ∈ Set.range A
   · obtain ⟨q,hqM,hq⟩ := Nat.exists_infinite_primes (m + 1)
     have qfree : q.Coprime m := hq.coprime_iff_not_dvd.mpr
-      (fun h => (show m < q by omega).not_ge (Nat.le_of_dvd hm h))
+      (fun h => (show m < q by omega).not_ge (zld hm h))
     have pq : p.Coprime q := (hq.coprime_iff_not_dvd.mpr
       (fun h => (hq.coprime_iff_not_dvd.mp qfree) (dvd_trans h divides))).symm
     have visited : ∀ k : ℕ, 0 < k → q ^ k ∈ Set.range A := by
@@ -227,7 +235,7 @@ theorem recurrent_exists (A : ℕ → ℕ) (hinj : Function.Injective A)
         (hclass.and (omitted (q ^ k) (pow_pos hq.pos _) absent))
       obtain ⟨i,⟨l,hl,hi⟩,hM,hQ⟩ := fr.exists
       have share : p ∣ A i := hi ▸ dvd_pow_self p hl.ne'
-      have high := Nat.not_coprime_of_dvd_of_dvd hp.one_lt share divides
+      have high := znd hp.one_lt share divides
       exact high (hM.mp (hQ.mpr (hi ▸ (pq.pow_left l).pow_right k)))
     refine ⟨q,hq,?_⟩
     apply ((often_powers A hq.two_le visited).and_eventually hclass).mono
@@ -247,7 +255,7 @@ theorem recurrent_exists (A : ℕ → ℕ) (hinj : Function.Injective A)
     · exact Or.inl low
     · right
       by_contra! highNext
-      exact Nat.not_coprime_of_dvd_of_dvd hp.one_lt (d1 highNext) (d0 (by omega))
+      exact znd hp.one_lt (d1 highNext) (d0 (by omega))
         (cop (by omega))
 
 end OMA.Greedy
@@ -275,7 +283,7 @@ theorem multiple_hits {r z : ℕ} (pr : r.Prime) (hz : 0 < z) (rz : r ∣ z)
     (recurs : ∃ᶠ i : ℕ in atTop, A i ≤ i+1 ∧ r ∣ A i) : z ∈ Set.range A := by
   by_contra miss
   obtain ⟨i,⟨lo,div⟩,rule⟩ := (recurs.and_eventually (missing_rule hz miss)).exists
-  exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨r,pr,div,rz⟩) (rule.mp lo)
+  exact (znc.mpr ⟨r,pr,div,rz⟩) (rule.mp lo)
 
 theorem prime_factor_outside {m r : ℕ} (hm : 0 < m) (miss : m ∉ Set.range A)
     (pr : r.Prime) (recurs : ∃ᶠ i : ℕ in atTop, A i ≤ i+1 ∧ r ∣ A i) : ¬r ∣ m := by
@@ -304,26 +312,6 @@ theorem recurrent_outside {m r q : ℕ} (hm : 0 < m) (miss : m ∉ Set.range A)
   constructor
   · exact rule.mpr (eq ▸ rc.mul_left (qc.pow_left _))
   · rw [eq,pow_succ]; exact dvd_mul_of_dvd_right (dvd_mul_left q _) _
-
-/-- A number missing one of the prime divisors of an omitted m is visited as
-well, using the high terms r*p^k. -/
-theorem missing_prime_hits {m r z p : ℕ} (hm : 0 < m) (miss : m ∉ Set.range A)
-    (pr : r.Prime) (recur : ∃ᶠ i : ℕ in atTop, A i ≤ i+1 ∧ r ∣ A i)
-    (hz : 0 < z) (rz : ¬r ∣ z) (pp : p.Prime) (pm : p ∣ m) (pz : ¬p ∣ z) :
-    z ∈ Set.range A := by
-  by_contra absent
-  have ev := (missing_rule hm miss).and (missing_rule hz absent)
-  have occ := visits (mul_prime_power_injective pr.pos pp) (fun j =>
-    multiple_hits pr (Nat.mul_pos pr.pos (pow_pos pp.pos _)) (dvd_mul_right r (p^(j+1))) recur)
-  obtain ⟨i,⟨j,e⟩,mr,zr⟩ := (occ.and_eventually ev).exists
-  have high : ¬A i ≤ i+1 := by
-    intro low
-    have div : p ∣ A i := by rw [e,pow_succ]; exact dvd_mul_of_dvd_right (dvd_mul_left p _) _
-    exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,pp,div,pm⟩) (mr.mp low)
-  apply high
-  apply zr.mpr
-  rw [e]
-  exact (pr.coprime_iff_not_dvd.mpr rz).mul_left ((pp.coprime_iff_not_dvd.mpr pz).pow_left _)
 
 /-- Any two missing positive integers have exactly the same prime factors. -/
 theorem unique_support {m z r : ℕ} (hm : 0 < m) (miss : m ∉ Set.range A)
@@ -365,25 +353,6 @@ theorem missing_support {m z : ℕ} (hm : 0 < m) (miss : m ∉ Set.range A)
     (fun _ hz absn => missing_rule hz absn) hm miss
   exact unique_support hm miss hz absent pr rc
 
-/-- Only finitely many terms have exactly the same prime divisors as an
-omitted positive value. This uses the actual coprimality rule at each step. -/
-theorem support_escapes {m : ℕ} (hm : 0 < m) (miss : m ∉ Set.range A) :
-    ∀ᶠ i : ℕ in atTop, (A i).primeFactors ≠ m.primeFactors := by
-  obtain ⟨N,hn⟩ := eventually_atTop.mp (missing_rule hm miss)
-  filter_upwards [eventually_ge_atTop (N+2)] with i hi
-  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i≠0)
-  have rule := hn j (by omega)
-  have step := (greedy j (by omega)).1.2.2
-  intro same
-  have con : (A (j+1)).Coprime (A j) ↔ (A j).Coprime m := by
-    rw [Nat.coprime_comm,←Nat.disjoint_primeFactors (term_pos j).ne' (term_pos (j+1)).ne',
-      same,Nat.disjoint_primeFactors (term_pos j).ne' hm.ne']
-  by_cases h : A j ≤ j+1
-  · rw [if_pos h] at step
-    exact step (con.mpr (rule.mp h))
-  · rw [if_neg h] at step
-    exact h (rule.mpr (con.mp step))
-
 /-- The missing values below N have at most square-root order, with a constant
 depending only on the first omitted integer. -/
 theorem missing_count {m : ℕ} (hm : 0 < m) (miss : m ∉ Set.range A) (N : ℕ) :
@@ -392,12 +361,12 @@ theorem missing_count {m : ℕ} (hm : 0 < m) (miss : m ∉ Set.range A) (N : ℕ
   apply le_trans _ (Nat.smoothNumbersUpTo_card_le N (m+1))
   apply Finset.card_le_card
   intro z hz
-  obtain ⟨mem,absent⟩ := Finset.mem_filter.mp hz
+  obtain ⟨mem,absent⟩ := mem_filter.mp hz
   obtain ⟨zp,zn⟩ := Finset.mem_Icc.mp mem
   refine Nat.mem_smoothNumbersUpTo.mpr ⟨zn,Nat.mem_smoothNumbers_of_primeFactors_subset (by omega) ?_⟩
   rw [←missing_support hm miss (by omega) absent]
   intro p hp
-  exact Finset.mem_range.mpr (Nat.lt_succ_of_le (Nat.le_of_dvd hm (Nat.dvd_of_mem_primeFactors hp)))
+  exact Finset.mem_range.mpr (Nat.lt_succ_of_le (zld hm (Nat.dvd_of_mem_primeFactors hp)))
 
 end Greedy
 
@@ -441,8 +410,8 @@ theorem prime_count_split (u v : ℕ) (h : u≤v) :
       obtain ⟨hv,hu⟩ := Finset.mem_sdiff.mp hn
       obtain ⟨b,c⟩ := Nat.mem_primesLE.mp hv
       exact ⟨⟨by_contra fun h => hu (Nat.mem_primesLE.mpr ⟨not_lt.mp h,c⟩), b⟩,c⟩
-  rw [eq, card_sdiff_of_subset (Nat.primesLE_mono h), Nat.primesLE_card_eq_primeCounting,
-    Nat.primesLE_card_eq_primeCounting]
+  rw [eq, card_sdiff_of_subset (Nat.primesLE_mono h), zpc,
+    zpc]
   have := Nat.monotone_primeCounting h
   omega
 
@@ -463,8 +432,8 @@ theorem frequently_many_dyadic_primes_sqrt (C : ℕ) :
       · have hm := Nat.monotone_primeCounting
           (Nat.pow_le_pow_right (by decide : 0 < 2) (by omega : k+1 ≤ K))
         have hh : (2^K : ℕ).primeCounting ≤ D := by dsimp [D]; omega
-        exact hm.trans (hh.trans ((Nat.le_mul_of_pos_right _ (by positivity)).trans
-          (Nat.le_mul_of_pos_right _ (by positivity))))
+        exact hm.trans (hh.trans ((zlr _ (by positivity)).trans
+          (zlr _ (by positivity))))
       · have lepow : 2^k ≤ 2^(k+1) := by simp [pow_succ]
         have leSq := Nat.sqrt_le_sqrt lepow
         have he := prime_count_split (2^k) (2^(k+1)) lepow
@@ -479,17 +448,17 @@ theorem frequently_many_dyadic_primes_sqrt (C : ℕ) :
   have bound (j : ℕ) (hj : 0 < j) : 2^j ≤ 2*j * (D*(2*j+1)*2) + 2*j+1 := by
     have low := dyadic_count_lower (2*j) (by omega)
     have hi := upper (2*j)
-    rw [Nat.mul_comm 2 j, pow_mul, Nat.sqrt_eq'] at hi
+    rw [zmc 2 j, pow_mul, Nat.sqrt_eq'] at hi
     have hpow : 1 ≤ 2^j := Nat.one_le_pow _ _ (by decide)
     have hi' : (2^(2*j) : ℕ).primeCounting ≤ D*(2*j+1)*(2*(2^j)) := by
-      rw [Nat.mul_comm 2 j, pow_mul]
-      exact hi.trans (Nat.mul_le_mul_left _ (by omega))
+      rw [zmc 2 j, pow_mul]
+      exact hi.trans (zml _ (by omega))
     have key : (2^j) * (2^j) ≤ (2*j*(D*(2*j+1)*2) + 2*j+1) * 2^j := calc
-      _ = 2^(2*j) := by rw [Nat.mul_comm 2 j, pow_mul, sq]
+      _ = 2^(2*j) := by rw [zmc 2 j, pow_mul, sq]
       _ ≤ _ := low
       _ ≤ 2*j*(D*(2*j+1)*(2*(2^j))) + (2*j+1)*(2^j) := by
-        have hu := Nat.mul_le_mul_left (2*j) hi'
-        have hl := Nat.le_mul_of_pos_right (2*j+1) (by positivity : 0 < 2^j)
+        have hu := zml (2*j) hi'
+        have hl := zlr (2*j+1) (by positivity : 0 < 2^j)
         omega
       _ = _ := by ring
     exact Nat.le_of_mul_le_mul_right key (by positivity)
@@ -498,7 +467,7 @@ theorem frequently_many_dyadic_primes_sqrt (C : ℕ) :
   have bt := bound (4*t) (by dsimp [t]; positivity)
   have ht : t+1 ≤ 2^t := Nat.lt_two_pow_self
   have ht4 : (t+1)^4 ≤ 2^(4*t) := by
-    rw [Nat.mul_comm 4 t, pow_mul]
+    rw [zmc 4 t, pow_mul]
     exact Nat.pow_le_pow_left ht _
   have last : 2*(4*t)*(D*(2*(4*t)+1)*2) + 2*(4*t)+1 < (t+1)^4 := by
     dsimp [t]
@@ -527,20 +496,20 @@ theorem adjacent_count (e : ℕ → Prop) (K : ℕ)
   let ee (i : ℕ) := if e i ∧ e (i+1) then 1 else 0
   have ident (i : ℕ) : oo i + v i + v (i+1) = 1 + ee i := by
     by_cases h : e i <;> by_cases h2 : e (i+1) <;> simp [oo,v,ee,h,h2]
-  have sumid := Finset.sum_congr (s₁:=range n) rfl (fun i _ => ident i)
-  simp only [Finset.sum_add_distrib,Finset.sum_const,Finset.card_range,smul_eq_mul,mul_one] at sumid
+  have sumid := sum_congr (s₁:=range n) rfl (fun i _ => ident i)
+  simp only [sum_add_distrib,sum_const,card_range,smul_eq_mul,mul_one] at sumid
   have shift : (∑ i∈range n,v (i+1))+v 0 = (∑ i∈range n,v i)+v n := by
     rw [←sum_range_succ',←sum_range_succ]
   have eeBound : (∑ i∈range n,ee i) ≤ K := by
     change (∑ i∈range n,if e i ∧ e (i+1) then 1 else 0) ≤ K
-    rw [←Finset.sum_filter]; simp only [Finset.sum_const,smul_eq_mul,mul_one]
+    rw [←sum_filter]; simp only [sum_const,smul_eq_mul,mul_one]
     apply le_trans (Finset.card_le_card (t:=range K) ?_) (le_of_eq (card_range K))
     intro i hi
     exact mem_range.mpr (by by_contra! h; exact isolated i h (mem_filter.mp hi).2)
   have v0 : v 0 ≤ 1 := by dsimp [v]; split <;> omega
   have oe : (∑ i∈range n,oo i)=((range n).filter (fun i=>¬e i ∧ ¬e (i+1))).card := by
-    dsimp [oo]; rw [←Finset.sum_filter]; simp
-  have ve : (∑ i∈range n,v i)=((range n).filter e).card := by dsimp [v]; rw [←Finset.sum_filter]; simp
+    dsimp [oo]; rw [←sum_filter]; simp
+  have ve : (∑ i∈range n,v i)=((range n).filter e).card := by dsimp [v]; rw [←sum_filter]; simp
   omega
 
 /-- A disjoint set of positive labels v ≤ n missing from an n-term injective
@@ -551,10 +520,10 @@ theorem prefix_excess (n : ℕ) :
   let V := (range n).image A
   have vc : V.card=n := by simp [V,Finset.card_image_of_injective _ injective]
   have whole : (Finset.Icc 1 n).card=n := by simp
-  have split := Finset.card_sdiff_add_card_inter (Finset.Icc 1 n) V
-  have parts := Finset.card_sdiff_add_card_inter V (Finset.Icc 1 n)
+  have split := card_sdiff_add_card_inter (Finset.Icc 1 n) V
+  have parts := card_sdiff_add_card_inter V (Finset.Icc 1 n)
   have same : V \ Finset.Icc 1 n = ((range n).filter (fun i=>n < A i)).image A := by
-    ext z; simp only [V,Finset.mem_sdiff,Finset.mem_image,Finset.mem_Icc,Finset.mem_filter]
+    ext z; simp only [V,Finset.mem_sdiff,Finset.mem_image,Finset.mem_Icc,mem_filter]
     constructor
     · rintro ⟨⟨i,hi,rfl⟩,h⟩
       exact ⟨i,⟨hi,by have := term_pos i; omega⟩,rfl⟩
@@ -576,14 +545,14 @@ theorem even_bookkeeping {K N B : ℕ} (hKN : K ≤ 2*N)
   let T := (range N).image (fun j=>2*(j+1))
   let V := (range (2*N)).image A
   have tc : T.card=N := by
-    rw [Finset.card_image_of_injective,Finset.card_range]
+    rw [Finset.card_image_of_injective,card_range]
     exact fun i j e => by omega
   have loss : T \ V ⊆ (Finset.Icc 1 (2*N)).filter (fun z => z∉Set.range A) := by
     intro z hz
     obtain ⟨ht,hv⟩ := Finset.mem_sdiff.mp hz
     obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp ht
     have jj := Finset.mem_range.mp hj
-    refine Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega,by omega⟩,?_⟩
+    refine mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega,by omega⟩,?_⟩
     rintro ⟨i,eq⟩; apply hv; apply Finset.mem_image.mpr
     refine ⟨i,Finset.mem_range.mpr ?_,eq⟩
     by_cases hi : K ≤ i
@@ -595,12 +564,12 @@ theorem even_bookkeeping {K N B : ℕ} (hKN : K ≤ 2*N)
     obtain ⟨j,jj,rfl⟩ := Finset.mem_image.mp et
     obtain ⟨i,hi,eq⟩ := Finset.mem_image.mp ev
     have := Finset.mem_range.mp jj
-    exact Finset.mem_image.mpr ⟨i,Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
+    exact Finset.mem_image.mpr ⟨i,mem_filter.mpr ⟨mem_filter.mpr
       ⟨hi,eq ▸ dvd_mul_right _ _⟩,by omega⟩,eq⟩
   have hitCount := Finset.card_le_card hit
   rw [Finset.card_image_of_injective _ injective] at hitCount
   have lossCount := (Finset.card_le_card loss).trans holes
-  have size := Finset.card_sdiff_add_card_inter T V
+  have size := card_sdiff_add_card_inter T V
   have se : small.card ≤ E.card := Finset.card_le_card (Finset.filter_subset _ _)
   have adj := adjacent_count (fun i=>2 ∣ A i) K isolated (2*N)
   have adj2 : ((range (2*N)).filter (fun i => ¬2 ∣ A i ∧ ¬2 ∣ A (i+1))).card+2*E.card ≤ 2*N+K+1 := by
@@ -637,26 +606,26 @@ theorem seen_primes {m K N : ℕ} (mN : m ≤ N) (two : 2 ≤ N) (hk : 1 ≤ K)
   let B := (range T).filter (fun i => i+1∈E)
   have eq : P ∩ (range T).image A = J.image A := by
     ext z
-    simp only [Finset.mem_inter,Finset.mem_image,J,Finset.mem_filter]
+    simp only [Finset.mem_inter,Finset.mem_image,J,mem_filter]
     constructor
     · rintro ⟨h,⟨i,hi,rfl⟩⟩; exact ⟨i,⟨hi,h⟩,rfl⟩
     · rintro ⟨i,⟨hi,hh⟩,rfl⟩; exact ⟨hh,i,hi,rfl⟩
   have bc : B.card ≤ E.card := by
-    apply Finset.card_le_card_of_injOn (fun i=>i+1)
-    · exact fun i hi => (Finset.mem_filter.mp hi).2
+    apply card_le_card_of_injOn (fun i=>i+1)
+    · exact fun i hi => (mem_filter.mp hi).2
     · intro i _ j _ e; exact Nat.add_right_cancel e
   have sub : J ⊆ ((range K ∪ {T-1}) ∪ O) ∪ B := by
     intro i hi
-    obtain ⟨ri,pp⟩ := Finset.mem_filter.mp hi
+    obtain ⟨ri,pp⟩ := mem_filter.mp hi
     have it := Finset.mem_range.mp ri
-    obtain ⟨bounds,pr⟩ := Finset.mem_filter.mp pp
+    obtain ⟨bounds,pr⟩ := mem_filter.mp pp
     obtain ⟨gt,le⟩ := Finset.mem_Ioc.mp bounds
     by_cases early : i<K
     · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_range.mpr early)))
     by_cases last : i=T-1
     · exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_singleton.mpr last)))
     have ii : 1 ≤ i := by omega
-    have cop := pr.coprime_iff_not_dvd.mpr (show ¬A i∣m from fun h => by have := Nat.le_of_dvd hm h; omega)
+    have cop := pr.coprime_iff_not_dvd.mpr (show ¬A i∣m from fun h => by have := zld hm h; omega)
     have low := (rule i (by omega)).mpr cop
     have choice := (greedy i ii).1.2.2
     rw [if_pos low] at choice
@@ -671,21 +640,21 @@ theorem seen_primes {m K N : ℕ} (mN : m ≤ N) (two : 2 ≤ N) (hk : 1 ≤ K)
       · simp only [Nat.mul_zero] at hw; have := term_pos (i+1); omega
       · simp only [Nat.mul_one] at hw; contradiction
     have big : T < A (i+1) := by
-      have := Nat.mul_le_mul_left (A i) wp
+      have := zml (A i) wp
       dsimp [T]; omega
     by_cases ev : 2∣A (i+1)
-    · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨ri,
-        Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),ev,big⟩⟩)
+    · exact Finset.mem_union_right _ (mem_filter.mpr ⟨ri,
+        mem_filter.mpr ⟨Finset.mem_range.mpr (by omega),ev,big⟩⟩)
     · have odd : ¬2∣A i := by
         intro dvd
         have aa := (Nat.prime_dvd_prime_iff_eq Nat.prime_two pr).mp dvd
         omega
-      exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨ri,odd,ev⟩))
+      exact Finset.mem_union_left _ (Finset.mem_union_right _ (mem_filter.mpr ⟨ri,odd,ev⟩))
   have c0 := Finset.card_le_card sub
   have c1 := Finset.card_union_le ((range K ∪ {T-1}) ∪ O) B
   have c2 := Finset.card_union_le (range K ∪ {T-1}) O
   have c3 := Finset.card_union_le (range K) ({T-1} : Finset ℕ)
-  simp only [Finset.card_range,Finset.card_singleton] at c3
+  simp only [card_range,Finset.card_singleton] at c3
   change (P ∩ (range T).image A).card ≤ K+1+O.card+E.card
   rw [eq,Finset.card_image_of_injective _ injective]
   omega
@@ -713,11 +682,11 @@ theorem odd_excess_bound (K N : ℕ) (hK : 1 ≤ K)
   have cover : (range (2*N)).filter (fun i => ¬2 ∣ A i ∧ 2*N < A i) ⊆
       range (K+2) ∪ pairOdd.image Nat.succ ∪ largeEven.image Nat.succ := by
     intro i hi
-    obtain ⟨hiN,odd,big⟩ := Finset.mem_filter.mp hi
+    obtain ⟨hiN,odd,big⟩ := mem_filter.mp hi
     have hiLt := mem_range.mp hiN
     by_cases small : i < K+2
     · exact Finset.mem_union_left _ (Finset.mem_union_left _ (mem_range.mpr small))
-    obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i ≠ 0)
+    obtain ⟨j,rfl⟩ := zsn (by omega : i ≠ 0)
     have hjN : j ∈ range (2*N) := mem_range.mpr (by omega)
     by_cases even : 2 ∣ A j
     · apply Finset.mem_union_right
@@ -735,7 +704,7 @@ theorem odd_excess_bound (K N : ℕ) (hK : 1 ≤ K)
           by_contra! h
           have beq : b=1 := by omega
           exact e (by simpa only [beq, mul_one] using hb)
-        have := Nat.mul_le_mul_left u b2
+        have := zml u b2
         omega)
       have unused : u ∉ history j := by
         intro hm
@@ -750,9 +719,9 @@ theorem odd_excess_bound (K N : ℕ) (hK : 1 ≤ K)
   have h1 := Finset.card_le_card cover
   have h2 := Finset.card_union_le (range (K+2) ∪ pairOdd.image Nat.succ) (largeEven.image Nat.succ)
   have h3 := Finset.card_union_le (range (K+2)) (pairOdd.image Nat.succ)
-  have h4 : (pairOdd.image Nat.succ).card ≤ pairOdd.card := Finset.card_image_le
-  have h5 : (largeEven.image Nat.succ).card ≤ largeEven.card := Finset.card_image_le
-  rw [Finset.card_range] at h3
+  have h4 : (pairOdd.image Nat.succ).card ≤ pairOdd.card := card_image_le
+  have h5 : (largeEven.image Nat.succ).card ≤ largeEven.card := card_image_le
+  rw [card_range] at h3
   change _ ≤ K+2+pairOdd.card+largeEven.card
   omega
 
@@ -783,26 +752,26 @@ theorem prime_interval_bound {K N B m : ℕ} (mN : m ≤ N) (hm : 0 < m) (two : 
   have seen := seen_primes mN two hk rule hm
   change (P ∩ V).card ≤ K+1+O.card+E.card at seen
   change P.card ≤ _
-  have split := Finset.card_sdiff_add_card_inter P V
+  have split := card_sdiff_add_card_inter P V
   by_cases missing : (P \ V).Nonempty
   · obtain ⟨u,hu⟩ := missing
     obtain ⟨pu,absent⟩ := Finset.mem_sdiff.mp hu
-    obtain ⟨bounds,prime⟩ := Finset.mem_filter.mp pu
+    obtain ⟨bounds,prime⟩ := mem_filter.mp pu
     obtain ⟨gt,un⟩ := Finset.mem_Ioc.mp bounds
     have odd := odd_excess_bound K N hk high u prime gt un absent
     change H.card ≤ K+2+O.card+E.card at odd
     have exc := prefix_excess (2*N)
     have cover : (range (2*N)).filter (fun i=>2*N < A i) ⊆ E ∪ H := by
       intro i hi
-      obtain ⟨bound,big⟩ := Finset.mem_filter.mp hi
+      obtain ⟨bound,big⟩ := mem_filter.mp hi
       by_cases e : 2 ∣ A i
-      · exact Finset.mem_union_left _ (Finset.mem_filter.mpr ⟨bound,e,big⟩)
-      · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨bound,e,big⟩)
+      · exact Finset.mem_union_left _ (mem_filter.mpr ⟨bound,e,big⟩)
+      · exact Finset.mem_union_right _ (mem_filter.mpr ⟨bound,e,big⟩)
     have cc := (Finset.card_le_card cover).trans (Finset.card_union_le E H)
     have incl : P \ V ⊆ Finset.Icc 1 (2*N) \ V := by
       intro a ha
       obtain ⟨inP,abs⟩ := Finset.mem_sdiff.mp ha
-      obtain ⟨lower,upper⟩ := Finset.mem_Ioc.mp (Finset.mem_filter.mp inP).1
+      obtain ⟨lower,upper⟩ := Finset.mem_Ioc.mp (mem_filter.mp inP).1
       exact Finset.mem_sdiff.mpr ⟨Finset.mem_Icc.mpr ⟨by omega,upper⟩,abs⟩
     have size := Finset.card_le_card incl
     change (Finset.Icc 1 (2*N) \ V).card=_ at exc
@@ -818,20 +787,20 @@ theorem every_even {m : ℕ} (hm : 0 < m) (ev : 2 ∣ m) : m ∈ Set.range A := 
   have low (i : ℕ) (hi : K ≤ i) := rule i (by dsimp [K] at hi; omega)
   have high (i : ℕ) (hi : K ≤ i) (e : 2 ∣ A i) : i+1 < A i := by
     by_contra! l
-    exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨2,Nat.prime_two,e,ev⟩) ((low i hi).mp l)
+    exact (znc.mpr ⟨2,Nat.prime_two,e,ev⟩) ((low i hi).mp l)
   have isolated (i : ℕ) (hi : K ≤ i) : ¬(2∣A i ∧ 2∣A (i+1)) := by
     rintro ⟨e,ee⟩
     have hh := high i hi e
     have cp := (greedy i (by dsimp [K] at hi; omega)).1.2.2
     rw [if_neg (not_le.mpr hh)] at cp
-    exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨2,Nat.prime_two,ee,e⟩) cp
+    exact (znc.mpr ⟨2,Nat.prime_two,ee,e⟩) cp
   let D := 2^((m+1).primesBelow.card)
   let C := 12*(D+K+1)
   have freq := OMA.Greedy.frequently_many_dyadic_primes_sqrt C
   obtain ⟨k,ksize,many⟩ := Filter.frequently_atTop.mp freq (m+K+2)
   let N := 2^k
   have ge : k < N := k.lt_two_pow_self
-  have nn : 2*N=2^(k+1) := by dsimp [N]; rw [pow_succ,Nat.mul_comm]
+  have nn : 2*N=2^(k+1) := by dsimp [N]; rw [pow_succ,zmc]
   have bound := prime_interval_bound (K:=K) (N:=N) (by omega) hm (by omega)
     (by dsimp [K]; omega) (by omega) low high isolated (missing_count hm miss (2*N))
   change ((Finset.Ioc N (2*N)).filter Nat.Prime).card ≤ 12*(D*(2*N).sqrt+K+1) at bound
@@ -862,21 +831,21 @@ theorem first_multiple_split {m q j : ℕ} (pr : q.Prime) (qm : q.Coprime m)
   have choice := (greedy j hj).1.2.2
   by_cases low : A j ≤ j+1
   · rw [if_pos low] at choice
-    obtain ⟨r,rp,rnext,rprev⟩ := Nat.Prime.not_coprime_iff_dvd.mp choice
+    obtain ⟨r,rp,rnext,rprev⟩ := znc.mp choice
     have distinct : r ≠ q := by rintro rfl; exact old j le_rfl rprev
     have div := Nat.Prime.dvd_mul_of_dvd_ne distinct rp pr rnext hits
     have eligible : r*q ∈ nextValues (j+1) (history j) (A j) := by
       refine ⟨Nat.mul_pos rp.pos pr.pos, unseen _ (dvd_mul_left _ _),?_⟩
       rw [if_pos low]
-      exact Nat.Prime.not_coprime_iff_dvd.mpr ⟨r,rp,dvd_mul_right _ _,rprev⟩
-    have eq := le_antisymm ((greedy j hj).2 _ eligible) (Nat.le_of_dvd (term_pos _) div)
+      exact znc.mpr ⟨r,rp,dvd_mul_right _ _,rprev⟩
+    have eq := le_antisymm ((greedy j hj).2 _ eligible) (zld (term_pos _) div)
     rw [eq]
     exact Or.inr ⟨(Nat.Coprime.of_dvd_left rprev (rule.mp low)).mul_left qm,
       Nat.mul_le_mul_right q rp.two_le⟩
   · rw [if_neg low] at choice
     have eligible : q ∈ nextValues (j+1) (history j) (A j) :=
       ⟨pr.pos,unseen _ dvd_rfl,by rw [if_neg low]; exact Nat.Coprime.of_dvd_left hits choice⟩
-    exact Or.inl (le_antisymm ((greedy j hj).2 _ eligible) (Nat.le_of_dvd (term_pos _) hits))
+    exact Or.inl (le_antisymm ((greedy j hj).2 _ eligible) (zld (term_pos _) hits))
 
 /-- If the first multiple is q itself then the next term is exactly 2q. -/
 theorem first_prime_successor {m q i : ℕ} (pr : q.Prime) (qm : q.Coprime m)
@@ -892,7 +861,7 @@ theorem first_prime_successor {m q i : ℕ} (pr : q.Prime) (qm : q.Coprime m)
       omega
     · exact old j (by omega) (val ▸ dvd_mul_left _ _)
   have el : 2*q ∈ nextValues (i+1) (history i) (A i) :=
-    ⟨by have := pr.pos; omega,unseen,by rw [if_pos low,eq]; exact Nat.Prime.not_coprime_iff_dvd.mpr ⟨q,pr,dvd_mul_left _ _,dvd_rfl⟩⟩
+    ⟨by have := pr.pos; omega,unseen,by rw [if_pos low,eq]; exact znc.mpr ⟨q,pr,dvd_mul_left _ _,dvd_rfl⟩⟩
   have up := (greedy i hi).2 _ el
   have hn := (greedy i hi).1.2.2
   rw [if_pos low,eq] at hn
@@ -906,7 +875,7 @@ theorem first_prime_successor {m q i : ℕ} (pr : q.Prime) (qm : q.Coprime m)
     interval_cases v
     · simp only [Nat.mul_zero] at ev; have := term_pos (i+1); omega
     · simp only [Nat.mul_one] at ev; exact ne ev
-  have := Nat.mul_le_mul_left q vp
+  have := zml q vp
   omega
 
 /-- At a high term with one-based index T+1, a large new prime in the top
@@ -923,7 +892,7 @@ theorem late_prime_unseen_at_high {m q T K : ℕ} (p : q.Prime) (qm : q.Coprime 
   have it : i ≤ T := (Nat.find_min' existsHit div).trans jt
   have old : ∀ t < i, ¬q∣A t := fun t h => Nat.find_min existsHit h
   have ki : K+1 < i := by by_contra! h; exact early i h first
-  obtain ⟨u,iu⟩ := Nat.exists_eq_succ_of_ne_zero (show i≠0 by omega)
+  obtain ⟨u,iu⟩ := zsn (show i≠0 by omega)
   change i = u+1 at iu
   have start : A (u+1)=q ∨ ((A (u+1)).Coprime m ∧ 2*q ≤ A (u+1)) := first_multiple_split p qm (j:=u) (by omega) (rule u (by omega))
     (fun t ht => old t (by omega)) (by rw [←iu]; exact first)
@@ -951,11 +920,11 @@ theorem odd_high_followed_low {m : ℕ} (hm : 0 < m) (miss : m∉Set.range A) (t
   have large : B < q := by omega
   have old : ∀ j ≤ K+1, ¬q∣A j := by
     intro j h div
-    have key := Nat.le_of_dvd (term_pos j) div
+    have key := zld (term_pos j) div
     have hi := le_sup (f:=A) (mem_range.mpr (show j < K+2 by omega))
     dsimp only [B] at large
     omega
-  have nq : ¬q∣m := by intro div; have := Nat.le_of_dvd hm div; dsimp only [B] at large; omega
+  have nq : ¬q∣m := by intro div; have := zld hm div; dsimp only [B] at large; omega
   have fresh := late_prime_unseen_at_high p (p.coprime_iff_not_dvd.mpr nq) two (by omega) old rule high
   have el : q ∈ nextValues (i+1) (history i) (A i) := by
     refine ⟨p.pos,?_,?_⟩
@@ -991,8 +960,8 @@ theorem odd_missing_singleton {m p : ℕ} (hm : 0 < m) (miss : m∉Set.range A)
   obtain ⟨i,hi,j,eq⟩ := Filter.frequently_atTop.mp recur (K+L+3)
   have div : p∣A i := by rw [eq,pow_succ]; exact dvd_mul_left _ _
   have high : i+1 < A i := lt_of_not_ge (fun h =>
-    (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,pr,div,pm⟩) ((rule i (by omega)).mp h))
-  obtain ⟨u,iu⟩ := Nat.exists_eq_succ_of_ne_zero (show i≠0 by omega)
+    (znc.mpr ⟨p,pr,div,pm⟩) ((rule i (by omega)).mp h))
+  obtain ⟨u,iu⟩ := zsn (show i≠0 by omega)
   change i = u+1 at iu
   have low : A u ≤ u+1 := by
     by_contra! h
@@ -1001,9 +970,9 @@ theorem odd_missing_singleton {m p : ℕ} (hm : 0 < m) (miss : m∉Set.range A)
     omega
   have H := (greedy u (by omega)).1.2.2
   rw [if_pos low,←iu,eq] at H
-  obtain ⟨r,rp,rdvd,ru⟩ := Nat.Prime.not_coprime_iff_dvd.mp H
+  obtain ⟨r,rp,rdvd,ru⟩ := znc.mp H
   have re := (Nat.prime_dvd_prime_iff_eq rp pr).mp (rp.dvd_of_dvd_pow rdvd)
-  exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨r,rp,ru,re ▸ pm⟩) ((rule u (by omega)).mp low)
+  exact (znc.mpr ⟨r,rp,ru,re ▸ pm⟩) ((rule u (by omega)).mp low)
 end Greedy
 
 end
@@ -1020,7 +989,7 @@ theorem odd_prime_overshoot {p K T i : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     (bounded : ∀ j ≤ K, A j ≤ T) (hi : i < T) (huge : T < A i) :
     ∃ r ∈ ((T/2).primesLE \ ((Finset.Ioc (T/4) (T/3)).filter Nat.Prime)), A i = r*(T/r+1) := by
   have past : K < i := by by_contra! h; exact huge.not_ge (bounded i h)
-  obtain ⟨j,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : i ≠ 0)
+  obtain ⟨j,rfl⟩ := zsn (by omega : i ≠ 0)
   have jpos : 1 ≤ j := by omega
   have jK : K ≤ j := by omega
   have divp : p ∣ A (j+1) := by
@@ -1033,16 +1002,16 @@ theorem odd_prime_overshoot {p K T i : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     have jp : p ∣ A j := by by_contra h; exact notlow ((classify j jK).mpr h)
     have cop : (A (j+1)).Coprime (A j) := by
       simpa [notlow] using (greedy j jpos).1.2.2
-    exact Nat.not_coprime_of_dvd_of_dvd hp.one_lt divp jp cop
+    exact znd hp.one_lt divp jp cop
   have common : ¬(A (j+1)).Coprime (A j) := by simpa [low] using (greedy j jpos).1.2.2
-  obtain ⟨r,hr,rd,ra⟩ := Nat.Prime.not_coprime_iff_dvd.mp common
+  obtain ⟨r,hr,rd,ra⟩ := znc.mp common
   have rp : ¬p ∣ r := fun e => (classify j jK).mp low (dvd_trans e ra)
   obtain ⟨b,br⟩ := rd
   have epos : 0 < A (j+1) := Nat.zero_lt_one.trans (gt_one _ (by omega))
   have bpos : 0 < b := by by_contra! h; simp_all
-  obtain ⟨a,rfl⟩ := Nat.exists_eq_succ_of_ne_zero bpos.ne'
+  obtain ⟨a,rfl⟩ := zsn bpos.ne'
   have pb : p ∣ a+1 := (hp.dvd_mul.mp (br ▸ divp)).resolve_left rp
-  have ap : p ≤ a+1 := Nat.le_of_dvd (by omega) pb
+  have ap : p ≤ a+1 := zld (by omega) pb
   have pa : ¬p ∣ a := by
     intro pd
     have one : p ∣ 1 := (Nat.dvd_add_right pd).mp pb
@@ -1060,29 +1029,29 @@ theorem odd_prime_overshoot {p K T i : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
     have candidate : r*a ∈ nextValues (j+1) (history j) (A j) :=
       ⟨Nat.mul_pos hr.pos (by omega),empty,by
         rw [if_pos low]
-        exact Nat.not_coprime_of_dvd_of_dvd hr.one_lt (dvd_mul_right _ _) ra⟩
+        exact znd hr.one_lt (dvd_mul_right _ _) ra⟩
     have chosen := (greedy j jpos).2 _ candidate
     rw [br,Nat.mul_succ] at chosen
     have rpos := hr.pos
     omega
   have big : T < r*(a+1) := br ▸ huge
   have eq : T/r = a := (Nat.le_antisymm
-    (by have := (Nat.div_lt_iff_lt_mul hr.pos).mpr (by simpa [Nat.mul_comm] using big); omega)
-    ((Nat.le_div_iff_mul_le hr.pos).mpr (by simpa [Nat.mul_comm] using small)))
+    (by have := (Nat.div_lt_iff_lt_mul hr.pos).mpr (by simpa [zmc] using big); omega)
+    ((Nat.le_div_iff_mul_le hr.pos).mpr (by simpa [zmc] using small)))
   refine ⟨r,Finset.mem_sdiff.mpr ⟨Nat.mem_primesLE.mpr ⟨?_,hr⟩,?_⟩, by simpa only [eq] using br⟩
   · apply (Nat.le_div_iff_mul_le (by decide : 0 < 2)).mpr
-    exact (Nat.mul_le_mul_left r (by omega : 2 ≤ a)).trans small
+    exact (zml r (by omega : 2 ≤ a)).trans small
   · intro e
-    obtain ⟨hmin,hmax⟩ := Finset.mem_Ioc.mp (Finset.mem_filter.mp e).1
-    have t4 : T < 4*r := (Nat.div_lt_iff_lt_mul (by decide : 0 < 4)).mp hmin |>.trans_eq (Nat.mul_comm _ _)
+    obtain ⟨hmin,hmax⟩ := Finset.mem_Ioc.mp (mem_filter.mp e).1
+    have t4 : T < 4*r := (Nat.div_lt_iff_lt_mul (by decide : 0 < 4)).mp hmin |>.trans_eq (zmc _ _)
     have t3 := (Nat.le_div_iff_mul_le (by decide : 0 < 3)).mp hmax
     have b3 : T/r = 3 := Nat.le_antisymm
       (by have := (Nat.div_lt_iff_lt_mul hr.pos).mpr t4; omega)
-      ((Nat.le_div_iff_mul_le hr.pos).mpr (by simpa only [Nat.mul_comm] using t3))
+      ((Nat.le_div_iff_mul_le hr.pos).mpr (by simpa only [zmc] using t3))
     have aa : a=3 := eq.symm.trans b3
     have four : p ∣ (4:ℕ) := by rw [aa] at pb; exact pb
     have pd2 : p ∣ 2 := hp.dvd_of_dvd_pow (n:=2) four
-    have := Nat.le_of_dvd (by decide : 0 < 2) pd2
+    have := zld (by decide : 0 < 2) pd2
     omega
 
 /-- Under an odd-prime threshold classifier, a sufficiently large prime in the
@@ -1099,7 +1068,7 @@ theorem late_odd_prime {p K N q : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (hK : 1 �
   have iK : K < i := by by_contra! h; have := bounded i h; omega
   have qp : ¬p ∣ q := fun e => (show p≠q by omega) ((Nat.prime_dvd_prime_iff_eq hp hq).mp e)
   have tp : ¬p ∣ 2*q := fun e => (hp.dvd_mul.mp e).elim
-    (fun t => (show 2 < p by omega).not_ge (Nat.le_of_dvd (by decide) t)) qp
+    (fun t => (show 2 < p by omega).not_ge (zld (by decide) t)) qp
   have low : A i ≤ i+1 := (classify i (by omega)).mpr (eq ▸ qp)
   have unused : 2*q ∉ history i := by
     intro h
@@ -1110,7 +1079,7 @@ theorem late_odd_prime {p K N q : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (hK : 1 �
   have eligible : 2*q ∈ nextValues (i+1) (history i) (A i) :=
     ⟨Nat.mul_pos (by decide) hq.pos,unused,by
       rw [if_pos low,eq]
-      exact Nat.not_coprime_of_dvd_of_dvd hq.one_lt (dvd_mul_left _ _) dvd_rfl⟩
+      exact znd hq.one_lt (dvd_mul_left _ _) dvd_rfl⟩
   have le2 := (greedy i (by omega)).2 _ eligible
   have common := (greedy i (by omega)).1.2.2
   rw [if_pos low,eq] at common
@@ -1123,7 +1092,7 @@ theorem late_odd_prime {p K N q : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (hK : 1 �
     by_contra! h
     interval_cases b <;> simp_all
   have eq2 : A (i+1) = 2*q := le_antisymm le2 (by
-    rw [eb,Nat.mul_comm 2 q]; exact Nat.mul_le_mul_left q bt)
+    rw [eb,zmc 2 q]; exact zml q bt)
   have lc := (classify (i+1) (by omega)).mpr (eq2 ▸ tp)
   omega
 
@@ -1155,7 +1124,7 @@ theorem singleton_prime_count {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
   have charge : excess.image A ⊆ (lower \ gap).image (fun r => r*((2*N)/r+1)) := by
     intro b hb
     obtain ⟨i,hh,rfl⟩ := Finset.mem_image.mp hb
-    obtain ⟨ihi,above⟩ := Finset.mem_filter.mp hh
+    obtain ⟨ihi,above⟩ := mem_filter.mp hh
     obtain ⟨r,hr,he⟩ := odd_prime_overshoot hp hp3 kpos cl
       (fun j h => (bounded j h).trans (by omega)) (mem_range.mp ihi) above
     by_contra hn
@@ -1166,14 +1135,14 @@ theorem singleton_prime_count {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
   rw [prefix_excess] at hm
   have hh := Finset.card_le_card charge
   rw [Finset.card_image_of_injective _ injective] at hh
-  have hc : ((lower \ gap).image (fun r => r*((2*N)/r+1))).card ≤ (lower \ gap).card := Finset.card_image_le
+  have hc : ((lower \ gap).image (fun r => r*((2*N)/r+1))).card ≤ (lower \ gap).card := card_image_le
   have sub : gap ⊆ lower := by
     intro r hr
-    obtain ⟨h1,h2⟩ := Finset.mem_filter.mp hr
+    obtain ⟨h1,h2⟩ := mem_filter.mp hr
     have := (Finset.mem_Ioc.mp h1).2
     exact Nat.mem_primesLE.mpr ⟨by omega,h2⟩
-  have hg := Finset.card_sdiff_add_card_eq_card sub
-  have hl : lower.card=N.primeCounting := Nat.primesLE_card_eq_primeCounting _
+  have hg := card_sdiff_add_card_eq_card sub
+  have hl : lower.card=N.primeCounting := zpc _
   change missed.card + gap.card ≤ N.primeCounting
   change missed.card ≤ excess.card at hm
   omega
@@ -1222,7 +1191,7 @@ theorem dyadic_prime_sum_unbounded :
   apply (Nat.Primes.summable_iff_summable_ite (fun n => (1:ℝ)/n)).mpr
   apply summable_of_sum_range_le (c:=B) (fun n => by split <;> positivity)
   intro n
-  rw [← Finset.sum_filter]
+  rw [← sum_filter]
   change ∑ p ∈ (range n).filter Nat.Prime, f p ≤ _
   have inc : (range n).filter Nat.Prime ⊆ (2^n:ℕ).primesLE := by
     intro p hp
@@ -1282,7 +1251,7 @@ theorem no_prime_budget : ¬(∀ᶠ N : ℕ in atTop,
       (Nat.add_le_add_right (card_union_le _ _) _))
   have step (k : ℕ) (hk : K ≤ k) : f (k+1) ≤ B k - B (k+1) := by
     have card := cover (2^(k+1))
-    have eq : 2^(k+1+1) = 2 * 2^(k+1) := by rw [pow_succ _ (k+1),Nat.mul_comm]
+    have eq : 2^(k+1+1) = 2 * 2^(k+1) := by rw [pow_succ _ (k+1),zmc]
     have cmp : ((block (2^(k+1)) (2^(k+1+1))).card:ℝ) ≤
         ((gap (4*2^(k+1))).card:ℝ) + (gap (5*2^(k+1))).card + (gap (6*2^(k+1))).card := by
       rw [eq]; exact_mod_cast card
@@ -1335,10 +1304,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a399681.main := by
     rw [rule]
     constructor
     · intro cop div
-      exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,pr,div,pm⟩) cop
+      exact (znc.mpr ⟨p,pr,div,pm⟩) cop
     · intro no
       by_contra notcop
-      obtain ⟨r,rp,ri,rm⟩ := Nat.Prime.not_coprime_iff_dvd.mp notcop
+      obtain ⟨r,rp,ri,rm⟩ := znc.mp notcop
       have rmem := Nat.mem_primeFactors.mpr ⟨rp,rm,hm.ne'⟩
       rw [support,Finset.mem_singleton] at rmem
       exact no (rmem ▸ ri)
