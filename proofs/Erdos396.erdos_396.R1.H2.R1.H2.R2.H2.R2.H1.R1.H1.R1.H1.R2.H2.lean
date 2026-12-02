@@ -1,20 +1,15 @@
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R1_H2_R2_H2_R2_H1_R1_H1_R1_H1_R2
 import Mathlib
-
 /-! Reciprocal-prime estimate for the eighteen-shift reduction of Erdős 396 in PR #84841.
 The Mertens estimates through Mass377.realMertens are reproduced from the merged
 Erdos46.erdos_46.variants.positive_rat.R1.H2 proof (commit 95ade3aa425590ba8f03096f2ee25b45f832608c).
 That file credits @marcusbuffett for the Erdős 377 proof and @senamakel for the elementary
 first Mertens estimate and the bound on successive errors. See the repository Apache 2.0 licence.
 The remaining argument passes to a moving square-root band and bounds the sum of integer quotients. -/
-
 section
 open scoped Classical
-
 namespace OMALib.Mertens
-
 open Real Finset
-
 theorem log_factorial_eq_sum (N : ℕ) :
     Real.log (N.factorial : ℝ) =
       ∑ p ∈ Nat.primesLE N, ((N.factorial.factorization p : ℕ) : ℝ) * Real.log p := by
@@ -26,7 +21,6 @@ theorem log_factorial_eq_sum (N : ℕ) :
     exact ⟨(Nat.Prime.dvd_factorial hp.1).1 hp.2.1, hp.1⟩
   · intro p _
     simp
-
 theorem div_le_factorization_factorial {p : ℕ} (hp : p.Prime) (N : ℕ) :
     N / p ≤ N.factorial.factorization p := by
   rcases lt_or_ge N p with h | h
@@ -38,7 +32,6 @@ theorem div_le_factorization_factorial {p : ℕ} (hp : p.Prime) (N : ℕ) :
     omega
   have := Finset.single_le_sum (f := fun i => N / p ^ i) (fun i _ => Nat.zero_le _) h1
   simpa using this
-
 theorem real_div_sub_one_le_nat_div (N p : ℕ) (hp : 0 < p) :
     (N : ℝ) / p - 1 ≤ ((N / p : ℕ) : ℝ) := by
   have h := Nat.lt_div_mul_add (a := N) hp
@@ -46,14 +39,12 @@ theorem real_div_sub_one_le_nat_div (N p : ℕ) (hp : 0 < p) :
   have h2 : (N : ℝ) < ((N / p : ℕ) : ℝ) * p + p := by exact_mod_cast h
   rw [div_sub_one hp'.ne', div_le_iff₀ hp']
   linarith
-
 theorem log_factorial_le (N : ℕ) : Real.log (N.factorial : ℝ) ≤ N * Real.log N := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · simp
   rw [← Real.log_pow]
   apply Real.log_le_log (by exact_mod_cast Nat.factorial_pos N)
   exact_mod_cast Nat.factorial_le_pow N
-
 theorem log_factorial_ge (N : ℕ) : N * Real.log N - N ≤ Real.log (N.factorial : ℝ) := by
   rcases Nat.eq_zero_or_pos N with rfl | hN
   · simp
@@ -63,8 +54,6 @@ theorem log_factorial_ge (N : ℕ) : N * Real.log N - N ≤ Real.log (N.factoria
   have h2 := Real.log_le_log (by positivity) h
   rw [Real.log_exp, Real.log_div hNp.ne' hf.ne', Real.log_pow] at h2
   linarith
-
-
 theorem summable_log_div_mul_sub_one :
     Summable (fun n : ℕ => Real.log n / ((n : ℝ) * ((n : ℝ) - 1))) := by
   have hs : Summable (fun n : ℕ => 4 * ((n : ℝ) ^ (3 / 2 : ℝ))⁻¹) :=
@@ -93,7 +82,6 @@ theorem summable_log_div_mul_sub_one :
             div_le_div_of_nonneg_right hlog hden0.le
         _ = 4 * ((n : ℝ) ^ (3 / 2 : ℝ))⁻¹ := by
             rw [← hsq]; field_simp; ring
-
 /-- Mertens' first theorem, upper half, over the naturals. -/
 theorem sum_log_div_le_nat (N : ℕ) :
     ∑ p ∈ Nat.primesLE N, Real.log p / p ≤ Real.log N + Real.log 4 := by
@@ -123,11 +111,9 @@ theorem sum_log_div_le_nat (N : ℕ) :
   have : (N : ℝ) * ∑ p ∈ Nat.primesLE N, Real.log p / p ≤ N * (Real.log N + Real.log 4) := by
     nlinarith
   exact le_of_mul_le_mul_left this hNr
-
 /-- The convergent sum over primes of `log p / (p (p - 1))`, which bounds the contribution of
 higher prime powers in Legendre's formula. -/
 noncomputable def primePowerConst : ℝ := ∑' n : ℕ, Real.log n / ((n : ℝ) * ((n : ℝ) - 1))
-
 theorem sum_log_div_mul_sub_one_le (s : Finset ℕ) :
     ∑ p ∈ s, Real.log p / ((p : ℝ) * ((p : ℝ) - 1)) ≤ primePowerConst := by
   apply summable_log_div_mul_sub_one.sum_le_tsum s
@@ -137,7 +123,6 @@ theorem sum_log_div_mul_sub_one_le (s : Finset ℕ) :
   · have h2 : (2 : ℝ) ≤ n := by exact_mod_cast h
     apply div_nonneg (Real.log_nonneg (by linarith))
     nlinarith
-
 /-- Mertens' first theorem, lower half, over the naturals. -/
 theorem sum_log_div_ge_nat (N : ℕ) :
     Real.log N - 1 - primePowerConst ≤ ∑ p ∈ Nat.primesLE N, Real.log p / p := by
@@ -181,15 +166,11 @@ theorem sum_log_div_ge_nat (N : ℕ) :
   have : (N : ℝ) * (Real.log N - 1 - primePowerConst) ≤ N * ∑ p ∈ Nat.primesLE N, Real.log p / p := by
     nlinarith
   exact le_of_mul_le_mul_left this hNr
-
-
 theorem primePowerConst_nonneg : 0 ≤ primePowerConst := by
   have := sum_log_div_mul_sub_one_le ∅
   simpa using this
-
 /-- The constant in Mertens' first theorem proved here. -/
 noncomputable def mertens1Const : ℝ := Real.log 4 + 1 + primePowerConst
-
 theorem abs_sum_log_div_sub_log_le_nat (N : ℕ) :
     |∑ p ∈ Nat.primesLE N, Real.log p / p - Real.log N| ≤ mertens1Const := by
   have h1 := sum_log_div_le_nat N
@@ -197,34 +178,6 @@ theorem abs_sum_log_div_sub_log_le_nat (N : ℕ) :
   have h3 := primePowerConst_nonneg
   have h4 : 0 ≤ Real.log 4 := Real.log_nonneg (by norm_num)
   rw [abs_le]; unfold mertens1Const; constructor <;> linarith
-
-theorem log_le_log_floor_add (x : ℝ) (hx : 1 ≤ x) :
-    Real.log ⌊x⌋₊ ≤ Real.log x ∧ Real.log x ≤ Real.log ⌊x⌋₊ + Real.log 2 := by
-  have hN1 : 1 ≤ ⌊x⌋₊ := Nat.one_le_floor_iff _ |>.mpr hx
-  have hN : (1 : ℝ) ≤ ⌊x⌋₊ := by exact_mod_cast hN1
-  have hle : (⌊x⌋₊ : ℝ) ≤ x := Nat.floor_le (by linarith)
-  have hlt : x < ⌊x⌋₊ + 1 := Nat.lt_floor_add_one x
-  constructor
-  · exact Real.log_le_log (by linarith) hle
-  · rw [← Real.log_mul (by linarith) (by norm_num)]
-    apply Real.log_le_log (by linarith)
-    linarith
-
-/-- **Mertens' first theorem.** For real `x ≥ 1`,
-`|∑_{p ≤ x} log p / p - log x| ≤ log 4 + log 2 + 1 + primePowerConst`. -/
-theorem abs_sum_log_div_sub_log_le (x : ℝ) (hx : 1 ≤ x) :
-    |∑ p ∈ Nat.primesLE ⌊x⌋₊, Real.log p / p - Real.log x| ≤ mertens1Const + Real.log 2 := by
-  have h := abs_sum_log_div_sub_log_le_nat ⌊x⌋₊
-  obtain ⟨h1, h2⟩ := log_le_log_floor_add x hx
-  have h3 : 0 ≤ Real.log 2 := Real.log_nonneg (by norm_num)
-  rw [abs_le] at h ⊢
-  constructor <;> linarith [h.1, h.2]
-
-/-- **Mertens' first theorem**, existential form. -/
-theorem mertens1 : ∃ C : ℝ, ∀ x : ℝ, 2 ≤ x →
-    |∑ p ∈ Nat.primesLE ⌊x⌋₊, Real.log p / p - Real.log x| ≤ C :=
-  ⟨mertens1Const + Real.log 2, fun x hx => abs_sum_log_div_sub_log_le x (by linarith)⟩
-
 theorem sum_succ_eq (N : ℕ) (f : ℕ → ℝ) :
     ∑ p ∈ Nat.primesLE (N + 1), f p =
       (∑ p ∈ Nat.primesLE N, f p) + if (N + 1).Prime then f (N + 1) else 0 := by
@@ -235,7 +188,6 @@ theorem sum_succ_eq (N : ℕ) (f : ℕ → ℝ) :
     have := (Nat.mem_primesLE.mp hm).1
     omega
   · simp
-
 theorem recip_step (N : ℕ) :
     (∑ p ∈ Nat.primesLE (N + 1), (1 : ℝ) / p) - ∑ p ∈ Nat.primesLE N, (1 : ℝ) / p =
       ((∑ p ∈ Nat.primesLE (N + 1), Real.log p / p) - ∑ p ∈ Nat.primesLE N, Real.log p / p) /
@@ -247,8 +199,6 @@ theorem recip_step (N : ℕ) :
     field_simp
     ring
   · simp
-
-
 /-- Elementary comparison of `log b - log a` with `(b - a) / b`, for `0 < a ≤ b ≤ a + 1`. -/
 theorem abs_log_sub_log_sub_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb1 : b ≤ a + 1) :
     |(b - a) / b - (Real.log b - Real.log a)| ≤ 1 / a - 1 / b := by
@@ -268,12 +218,10 @@ theorem abs_log_sub_log_sub_le {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hb1 : b
     nlinarith
   rw [abs_le, e2, e1]
   constructor <;> nlinarith
-
 /-- Partial sums used in the proof of Mertens' second theorem. -/
 noncomputable def mertensG (N : ℕ) : ℝ :=
   (∑ p ∈ Nat.primesLE N, (1 : ℝ) / p) - Real.log (Real.log N) -
     ((∑ p ∈ Nat.primesLE N, Real.log p / p) - Real.log N) / Real.log N
-
 theorem mertensG_step (N : ℕ) (hN : 2 ≤ N) :
     |mertensG (N + 1) - mertensG N| ≤
       (mertens1Const + 1) * (1 / Real.log N - 1 / Real.log ((N + 1 : ℕ) : ℝ)) := by
@@ -317,11 +265,8 @@ theorem mertensG_step (N : ℕ) (hN : 2 ≤ N) :
       rw [abs_mul, abs_of_nonneg hpos]
       gcongr
     _ = (mertens1Const + 1) * (1 / a - 1 / b) := by ring
-
-
 end OMALib.Mertens
 end
-
 section
 open Filter Finset Real Asymptotics
 open scoped Topology BigOperators
@@ -385,10 +330,8 @@ lemma realMertens : ∃ b : ℝ, Tendsto (fun x : ℝ => S x-log (log x)) atTop 
   simpa [S,Function.comp_def,sub_add_sub_cancel] using h
 end Mass377
 end
-
 open Filter Real Finset
 open scoped Topology
-
 namespace OMA.SqrtBand
 lemma log_ratio : Tendsto (fun x : ℝ => log (log (3*x^2)) - log (log x)) atTop (𝓝 (log 2)) := by
   have h : Tendsto (fun x : ℝ => 2 + log 3 / log x) atTop (𝓝 2) := by
@@ -403,16 +346,13 @@ lemma log_ratio : Tendsto (fun x : ℝ => log (log (3*x^2)) - log (log x)) atTop
   rw [← log_div h3.ne' lx.ne', log_mul (by norm_num) (by positivity), log_pow]
   congr 1
   field_simp <;> ring
-
 lemma band_limit : Tendsto (fun x : ℝ => Mass377.S (3*x^2) - Mass377.S x) atTop (𝓝 (log 2)) := by
   obtain ⟨b,hb⟩ := Mass377.realMertens
   have ht : Tendsto (fun x : ℝ => 3*x^2) atTop atTop := by
     exact (tendsto_pow_atTop (by decide : 2 ≠ 0)).const_mul_atTop (by norm_num)
   have h := ((hb.comp ht).sub hb).add log_ratio
   simpa only [Function.comp_def, sub_self, zero_add] using h.congr (fun x => by dsimp; ring)
-
 end OMA.SqrtBand
-
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R1_H2_R2_H2_R2_H1_R1_H1_R1_H1_R2.H2 := by
   classical
   have hlim := OMA.SqrtBand.band_limit.comp (Real.tendsto_sqrt_atTop.comp tendsto_natCast_atTop_atTop)

@@ -1,31 +1,24 @@
 import OMAReductions.R_Arxiv_2607_06396_alon_tarsi_short_cycle_cover_R1_H2_R1_H2_R1
-
 -- Step Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R1.H2.R1.H2.R1.H2: hypothesis H2 of reduction Arxiv.2607.06396.alon_tarsi_short_cycle_cover.R1.H2.R1.H2.R1
 -- Credit: @sovrana
-
 /-! Fleischner's splitting lemma, for the split that moves two edges `vu`, `vw` to a new vertex.
 Cuts are counted with darts. A split creates a bridge only if `G` has a 3-edge cut `X` with `v`
 inside and `u`, `w` outside (`bad_of_not_bridgeless`). Given any edge `vu₁`, if every partner `vw`
 were bad, take a smallest such `X` (for `w = uⱼ`), a neighbour `uₖ` of `v` inside `X` (it exists as
 `deg v ≥ 4`) and a bad `Y` for `uₖ`; counting darts between the four regions cut out by `X` and `Y`,
 bridgelessness and the minimality of `X` are contradictory (`partner`). -/
-
 namespace SplitAux
 open Finset SimpleGraph
-
 variable {V : Type} [Fintype V] [DecidableEq V]
-
 /-- The relation defining the split graph: the edges `vu`, `vw` are moved to a new vertex `none`. -/
 def rel (G : SimpleGraph V) (v u w : V) : Option V → Option V → Prop :=
   fun x y => match x, y with
     | some a, some b => G.Adj a b ∧ s(a, b) ≠ s(v, u) ∧ s(a, b) ≠ s(v, w)
     | none, some b => b = u ∨ b = w
     | _, _ => False
-
 /-- The split graph. -/
 def split (G : SimpleGraph V) (v u w : V) : SimpleGraph (Option V) :=
   SimpleGraph.fromRel (rel G v u w)
-
 lemma adj_ss (G : SimpleGraph V) (v u w a b : V) :
     (split G v u w).Adj (some a) (some b) ↔ G.Adj a b ∧ s(a, b) ≠ s(v, u) ∧ s(a, b) ≠ s(v, w) := by
   simp only [split, fromRel_adj, rel, ne_eq, Option.some.injEq]
@@ -37,18 +30,14 @@ lemma adj_ss (G : SimpleGraph V) (v u w a b : V) :
       · rw [Sym2.eq_swap]; exact h.2.2
   · intro h
     exact ⟨h.1.ne, Or.inl h⟩
-
 lemma adj_ns (G : SimpleGraph V) (v u w b : V) :
     (split G v u w).Adj none (some b) ↔ b = u ∨ b = w := by
   simp only [split, fromRel_adj, rel, ne_eq, reduceCtorEq, not_false_eq_true, true_and, or_false]
-
 lemma adj_sn (G : SimpleGraph V) (v u w b : V) :
     (split G v u w).Adj (some b) none ↔ b = u ∨ b = w := by
   rw [adj_comm]; exact adj_ns G v u w b
-
 lemma not_adj_nn (G : SimpleGraph V) (v u w : V) : ¬ (split G v u w).Adj none none :=
   (split G v u w).irrefl
-
 /-- The projection merging the new vertex back into `v`. -/
 def proj (G : SimpleGraph V) (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w) :
     split G v u w →g G where
@@ -62,11 +51,9 @@ def proj (G : SimpleGraph V) (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w) :
       · exact hu.symm
       · exact hw.symm
     · exact ((adj_ss G v u w a b).mp h).1
-
 /-- The left inverse of the projection on edges. -/
 def back (v u w : V) (e : Sym2 V) : Sym2 (Option V) :=
   if e = s(v, u) then s(none, some u) else if e = s(v, w) then s(none, some w) else e.map some
-
 lemma back_map (G : SimpleGraph V) (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w) (huw : u ≠ w)
     (e : Sym2 (Option V)) (he : e ∈ (split G v u w).edgeSet) :
     back v u w (e.map (proj G v u w hu hw)) = e := by
@@ -88,13 +75,11 @@ lemma back_map (G : SimpleGraph V) (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
       simp [back, proj, Sym2.eq_swap, hvw]
   · obtain ⟨_, h1, h2⟩ := (adj_ss G v u w a b).mp he
     simp [back, proj, h1, h2]
-
 lemma map_injOn (G : SimpleGraph V) (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w) (huw : u ≠ w) :
     ∀ e₁ ∈ (split G v u w).edgeSet, ∀ e₂ ∈ (split G v u w).edgeSet,
       e₁.map (proj G v u w hu hw) = e₂.map (proj G v u w hu hw) → e₁ = e₂ := by
   intro e₁ h₁ e₂ h₂ h
   rw [← back_map G v u w hu hw huw e₁ h₁, ← back_map G v u w hu hw huw e₂ h₂, h]
-
 lemma map_surj (G : SimpleGraph V) (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w) :
     ∀ e ∈ G.edgeSet, ∃ e' ∈ (split G v u w).edgeSet, e'.map (proj G v u w hu hw) = e := by
   intro e he
@@ -107,19 +92,10 @@ lemma map_surj (G : SimpleGraph V) (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
   induction e using Sym2.ind with
   | _ a b =>
   exact ⟨s(some a, some b), (adj_ss G v u w a b).mpr ⟨he, h1, h2⟩, by simp [proj]⟩
-
 end SplitAux
-
 namespace SplitAux
 open Finset SimpleGraph
-
 variable {V : Type} [Fintype V] [DecidableEq V]
-
-lemma deg_eq_filter (H : SimpleGraph V) [DecidableRel H.Adj] (x : V) :
-    H.degree x = #(H.edgeFinset.filter (x ∈ ·)) := by
-  rw [← card_incidenceFinset_eq_degree, incidenceFinset_eq_filter]
-
-
 lemma image_edgeFinset (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
     (huw : u ≠ w) [DecidableRel (split G v u w).Adj]
     :
@@ -131,40 +107,12 @@ lemma image_edgeFinset (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu 
     exact (proj G v u w hu hw).map_mem_edgeSet he'
   · intro he
     exact map_surj G v u w hu hw e he
-
 lemma card_edgeFinset (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
     (huw : u ≠ w) [DecidableRel (split G v u w).Adj]
     : #(split G v u w).edgeFinset = #G.edgeFinset := by
   rw [← image_edgeFinset G v u w hu hw huw, card_image_of_injOn]
   intro a ha b hb h
   exact map_injOn G v u w hu hw huw a (mem_edgeFinset.mp ha) b (mem_edgeFinset.mp hb) h
-
-lemma filter_card (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
-    (huw : u ≠ w) [DecidableRel (split G v u w).Adj]
-    (x : V) :
-    #(G.edgeFinset.filter (x ∈ ·)) =
-      #((split G v u w).edgeFinset.filter (fun e => x ∈ e.map (proj G v u w hu hw))) := by
-  rw [← image_edgeFinset G v u w hu hw huw, filter_image, card_image_of_injOn]
-  intro a ha b hb h
-  exact map_injOn G v u w hu hw huw a (mem_edgeFinset.mp (mem_filter.mp ha).1) b
-    (mem_edgeFinset.mp (mem_filter.mp hb).1) h
-
-lemma degree_some (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
-    (huw : u ≠ w) [DecidableRel (split G v u w).Adj]
-    (x : V) (hx : x ≠ v) : (split G v u w).degree (some x) = G.degree x := by
-  rw [deg_eq_filter, deg_eq_filter, filter_card G v u w hu hw huw]
-  congr 1
-  apply filter_congr
-  intro e _
-  rw [Sym2.mem_map]
-  constructor
-  · intro h; exact ⟨some x, h, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    rcases y with _ | z
-    · exact absurd hyx.symm hx
-    · have : z = x := hyx
-      subst this; exact hy
-
 lemma degree_none (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
     (huw : u ≠ w) [DecidableRel (split G v u w).Adj]
     : (split G v u w).degree none = 2 := by
@@ -176,45 +124,13 @@ lemma degree_none (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.A
     · simp [not_adj_nn]
     · rw [adj_ns]; simp
   rw [this, card_pair (by simpa using huw)]
-
-lemma degree_v (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
-    (huw : u ≠ w) [DecidableRel (split G v u w).Adj]
-    : G.degree v = (split G v u w).degree (some v) + 2 := by
-  rw [← degree_none G v u w hu hw huw, deg_eq_filter, deg_eq_filter, deg_eq_filter,
-    filter_card G v u w hu hw huw, ← card_union_of_disjoint]
-  · congr 1
-    ext e
-    simp only [mem_filter, mem_union, Sym2.mem_map]
-    constructor
-    · rintro ⟨he, y, hy, hyv⟩
-      rcases y with _ | z
-      · exact Or.inr ⟨he, hy⟩
-      · have : z = v := hyv
-        subst this; exact Or.inl ⟨he, hy⟩
-    · rintro (⟨he, hy⟩ | ⟨he, hy⟩)
-      · exact ⟨he, some v, hy, rfl⟩
-      · exact ⟨he, none, hy, rfl⟩
-  · rw [Finset.disjoint_left]
-    intro e h1 h2
-    simp only [mem_filter, mem_edgeFinset] at h1 h2
-    have hne : (some v : Option V) ≠ none := by simp
-    have : e = s(some v, none) := (Sym2.mem_and_mem_iff hne).mp ⟨h1.2, h2.2⟩
-    rw [this, mem_edgeSet, adj_sn] at h1
-    rcases h1.1 with h | h
-    · exact hu.ne h
-    · exact hw.ne h
-
 end SplitAux
-
 namespace FlAux
 open Finset SimpleGraph
-
 variable {W : Type} [Fintype W] [DecidableEq W]
-
 /-- Number of darts leaving `S` (= number of edges between `S` and its complement). -/
 def cut (H : SimpleGraph W) [DecidableRel H.Adj] (S : Finset W) : ℕ :=
   #(univ.filter (fun d : H.Dart => d.fst ∈ S ∧ d.snd ∉ S))
-
 lemma cut_ne_one (H : SimpleGraph W) [DecidableRel H.Adj] (hb : H.IsBridgeless) (S : Finset W) :
     cut H S ≠ 1 := by
   intro h
@@ -237,7 +153,6 @@ lemma cut_ne_one (H : SimpleGraph W) [DecidableRel H.Adj] (hb : H.IsBridgeless) 
   show s(d'.toProd.1, d'.toProd.2) ∈ _
   change s(d'.fst, d'.snd) ∈ _
   rw [e1, e2]; rfl
-
 lemma bridgeless_of_cut (H : SimpleGraph W) [DecidableRel H.Adj] (h : ∀ S, cut H S ≠ 1) :
     H.IsBridgeless := by
   intro e he hbr
@@ -260,7 +175,6 @@ lemma bridgeless_of_cut (H : SimpleGraph W) [DecidableRel H.Adj] (h : ∀ S, cut
       exact h1.trans (Adj.reachable (by rw [deleteEdges_adj]; exact ⟨d.adj, by simpa using hde⟩))
   · rintro rfl
     exact ⟨Reachable.refl _, hbr⟩
-
 lemma cut_compl (H : SimpleGraph W) [DecidableRel H.Adj] (S : Finset W) : cut H Sᶜ = cut H S := by
   unfold cut
   apply card_bij (fun d _ => d.symm)
@@ -273,7 +187,6 @@ lemma cut_compl (H : SimpleGraph W) [DecidableRel H.Adj] (S : Finset W) : cut H 
     refine ⟨d.symm, ?_, by simp⟩
     simp only [mem_filter, mem_univ, true_and, mem_compl, not_not] at hd ⊢
     exact ⟨hd.2, hd.1⟩
-
 /-- Darts out of a vertex `v ∈ S` to neighbours outside `S` are cut darts. -/
 lemma card_nbr_le_cut (H : SimpleGraph W) [DecidableRel H.Adj] (S : Finset W) (v : W)
     (hv : v ∈ S) : #(H.neighborFinset v \ S) ≤ cut H S := by
@@ -287,14 +200,10 @@ lemma card_nbr_le_cut (H : SimpleGraph W) [DecidableRel H.Adj] (S : Finset W) (v
   · intro z₁ _ z₂ _ h
     have : z₁.1 = z₂.1 := congrArg (fun d : H.Dart => d.snd) h
     exact Subtype.ext this
-
 end FlAux
-
 namespace FlAux
 open Finset SimpleGraph
-
 variable {W : Type} [Fintype W] [DecidableEq W]
-
 lemma cut_insert (H : SimpleGraph W) [DecidableRel H.Adj] (S : Finset W) (z : W) (hz : z ∉ S) :
     cut H (insert z S) + 2 * #(univ.filter (fun d : H.Dart => d.fst = z ∧ d.snd ∈ S)) =
       cut H S + H.degree z := by
@@ -317,20 +226,14 @@ lemma cut_insert (H : SimpleGraph W) [DecidableRel H.Adj] (S : Finset W) (z : W)
   have hne := d.adj.ne
   by_cases ha : d.fst = z <;> by_cases hb : d.snd = z <;> by_cases hA : d.fst ∈ S <;>
     by_cases hB : d.snd ∈ S <;> simp_all
-
 end FlAux
-
 namespace SplitAux
 open Finset SimpleGraph
-
 variable {V : Type} [Fintype V] [DecidableEq V]
-
-
 /-- The projection on darts. -/
 def pd (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
     (d : (split G v u w).Dart) : G.Dart :=
   ⟨(d.fst.getD v, d.snd.getD v), (proj G v u w hu hw).map_adj d.adj⟩
-
 lemma pd_injective (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
     (huw : u ≠ w)
     : Function.Injective (pd G v u w hu hw) := by
@@ -350,15 +253,10 @@ lemma pd_injective (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.
     apply this
     show d₂.fst.getD v = d₂.snd.getD v
     rw [← a2]; exact h2
-
 end SplitAux
-
 namespace SplitAux
 open Finset SimpleGraph
-
 variable {V : Type} [Fintype V] [DecidableEq V]
-
-
 lemma pd_bijective (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
     (huw : u ≠ w) [DecidableRel (split G v u w).Adj]
     : Function.Bijective (pd G v u w hu hw) := by
@@ -366,7 +264,6 @@ lemma pd_bijective (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.
   refine ⟨pd_injective G v u w hu hw huw, ?_⟩
   rw [dart_card_eq_twice_card_edges, dart_card_eq_twice_card_edges,
     card_edgeFinset G v u w hu hw huw]
-
 lemma cut_eq (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
     (huw : u ≠ w) [DecidableRel (split G v u w).Adj]
     (X : Finset V) (X'' : Finset (Option V)) (hX : ∀ z, z ∈ X'' ↔ z.getD v ∈ X) :
@@ -386,7 +283,6 @@ lemma cut_eq (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v 
     simp only [mem_filter, mem_univ, true_and] at hd ⊢
     rw [hX, hX]
     exact hd
-
 lemma bad_of_not_bridgeless (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V) (hu : G.Adj v u) (hw : G.Adj v w)
     (huw : u ≠ w) [DecidableRel (split G v u w).Adj]
     (hb : G.IsBridgeless) (hnb : ¬ (split G v u w).IsBridgeless) :
@@ -430,18 +326,13 @@ lemma bad_of_not_bridgeless (G : SimpleGraph V) [DecidableRel G.Adj] (v u w : V)
       have : 0 < k := card_pos.mpr ⟨_, hd⟩
       omega
     exact ⟨X, hvX, hmem u (Or.inl rfl), hmem w (Or.inr rfl), by omega⟩
-
 end SplitAux
-
 namespace FlAux
 open Finset SimpleGraph
-
 variable {W : Type} [Fintype W] [DecidableEq W]
-
 /-- Darts from region `i` to region `j`. -/
 def m (H : SimpleGraph W) [DecidableRel H.Adj] (reg : W → Fin 4) (i j : Fin 4) : ℕ :=
   #(univ.filter (fun d : H.Dart => reg d.fst = i ∧ reg d.snd = j))
-
 lemma m_symm (H : SimpleGraph W) [DecidableRel H.Adj] (reg : W → Fin 4) (i j : Fin 4) :
     m H reg i j = m H reg j i := by
   unfold m
@@ -450,7 +341,6 @@ lemma m_symm (H : SimpleGraph W) [DecidableRel H.Adj] (reg : W → Fin 4) (i j :
   · intro d₁ _ d₂ _ h; simpa using congrArg Dart.symm h
   · intro d hd; refine ⟨d.symm, ?_, by simp⟩
     simp only [mem_filter, mem_univ, true_and] at hd ⊢; exact ⟨hd.2, hd.1⟩
-
 lemma cut_reg (H : SimpleGraph W) [DecidableRel H.Adj] (reg : W → Fin 4) (T : Finset (Fin 4)) :
     cut H (univ.filter (fun z => reg z ∈ T)) =
       ∑ i, ∑ j, if i ∈ T ∧ j ∉ T then m H reg i j else 0 := by
@@ -476,14 +366,10 @@ lemma cut_reg (H : SimpleGraph W) [DecidableRel H.Adj] (reg : W → Fin 4) (T : 
     _ = _ := by
         apply sum_congr rfl; intro d _
         simp [Finset.sum_ite_eq']
-
 end FlAux
-
 namespace FlAux
 open Finset SimpleGraph
-
 variable {V : Type} [Fintype V] [DecidableEq V]
-
 /-- For every edge `vu₁` at a vertex of degree at least four there is a partner `vw` such that
 no 3-edge cut separates `v` from `u₁` and `w`. -/
 lemma partner (G : SimpleGraph V) [DecidableRel G.Adj] (hb : G.IsBridgeless) (v u1 : V)
@@ -573,9 +459,7 @@ lemma partner (G : SimpleGraph V) [DecidableRel G.Adj] (hb : G.IsBridgeless) (v 
           exact hj1 (congrArg (fun d : G.Dart => d.snd) h).symm
       omega
   omega
-
 end FlAux
-
 open Finset SimpleGraph in
 theorem OMA.solution : OMA.R_Arxiv_2607_06396_alon_tarsi_short_cycle_cover_R1_H2_R1_H2_R1.H2 := by
   intro V _ _ G _ hb v hv
