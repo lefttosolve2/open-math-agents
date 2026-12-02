@@ -38,7 +38,7 @@ def github_state(repo, batch, *, allow_missing=False):
 
 def planning_subset(repo, main, members, read, held):
     """Identify rows to rebuild. A partial response never authorizes a push."""
-    if not 1 <= len(members) <= 64 or len({member.pr for member in members}) != len(members):
+    if not 1 <= len(members) <= 384 or len({member.pr for member in members}) != len(members):
         return None
     eligible = []
     try:

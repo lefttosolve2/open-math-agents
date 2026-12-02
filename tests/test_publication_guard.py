@@ -51,6 +51,17 @@ class PublicationGuardTest(unittest.TestCase):
         extra = Revision(33, 'c' * 40)
         self.assertFalse(eligible_group(self.repo, self.main, [*self.members, extra], self.response, set()))
 
+    def test_large_batch_keeps_github_reads_in_small_verified_chunks(self):
+        rows = [Revision(number, f'{number:040x}') for number in range(1, 301)]
+        reads = []
+        def read(batch):
+            reads.append(len(batch))
+            return self.response(batch)
+        self.assertEqual(planning_subset(self.repo, self.main, rows, read, set()), rows)
+        self.assertEqual(sum(reads), 300)
+        self.assertLessEqual(max(reads), 32)
+        self.assertIsNone(planning_subset(self.repo, self.main, rows * 2, read, set()))
+
     def test_partial_group_can_inform_a_rebuild_but_cannot_publish(self):
         rows = [*self.members, Revision(33, 'c' * 40), Revision(34, 'd' * 40)]
         reads = []

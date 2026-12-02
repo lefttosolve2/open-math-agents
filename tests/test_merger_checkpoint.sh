@@ -12,7 +12,7 @@ runner() {
   mkdir -p "$ROOT/base/tools" "$ROOT/remerge" "$ROOT/done" "$ORDER_ROWS"
   git -C "$ROOT/base" init -q
   git -C "$ROOT/base" remote add origin "file://$tmp/remote"
-  cp "$repo/tools/credit_retries.py" "$repo/tools/merger_turn.py" "$ROOT/base/tools/"
+  cp "$repo/tools/terminal_reviews.py" "$repo/tools/credit_retries.py" "$repo/tools/merger_turn.py" "$ROOT/base/tools/"
   touch "$ROOT/queue.tsv" "$ROOT/vlog.txt" "$ROOT/merger_out.txt" "$CREDIT_RETRY_FILE"
 }
 END=$(( $(date +%s) + 600 ))
