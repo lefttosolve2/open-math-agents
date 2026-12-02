@@ -1,0 +1,10 @@
+import OMAStatements.S_mse_680391
+import Mathlib
+
+theorem OMA.solution : type_of% @OMA.S_mse_680391.main := by
+  intro n
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ih]
+    ring
