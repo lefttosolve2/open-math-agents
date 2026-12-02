@@ -1,25 +1,130 @@
 import OMAReductions.R_oeis_a399743_R1
 
 /-!
-# Signed Pascal-row representations at 197 and 199, and a lower bound in both parities
+# Signed Pascal representations for Fibonacci numbers
 
-Felix Huber conjectured that row n of Pascal's triangle admits a signed representation
-of Fibonacci(n) using at most ceil(n/3)+2 positions. The new certificate at n=197 uses
-44 positive and 24 negative positions, against a budget of 68. At n=199 it uses
-27 positive and 39 negative positions, against a budget of 69. The search used blocks
-of folded coefficients and successive suffix gcds. Verification checks the explicit
-unfolded positions, their disjointness, their signed sum and their total count.
+For the following row/term-count pairs the explicit positive and negative sets
+are disjoint and their signed sum is the Fibonacci number of that row: 191/66, 195/63, 197/68, 199/66.
+The search used block enumeration, suffix-gcd divisibility and prefix cost bounds.
+Every certificate is checked directly. Exact minima remain open.
 
-The parent reduction by @connoranderson certifies the initial window and selected later
-rows. The earlier project-board certificates by @PythonProgrammer77 establish rows 147
-and 171 (board notes 983187, 985430 and 986219). Their two folded certificates below
-are used with credit. The odd problem now has five outstanding cases through 205 and
-an unbounded tail. The exact minima at 197 and 199 remain undetermined. The final section uses the repunit theorem of @connoranderson (PR #36770) to exclude any fixed polylogarithmic cost bound on both the odd and even subsequences, including for the folded vectors of the parent reduction.
+Felix Huber proposed the uniform bound. The parent reduction by @connoranderson
+(PR #36770) covers the initial interval and selected later rows and supplies the
+repunit theorem used by the final section. The certificates for 147 and 171
+come from @PythonProgrammer77, board notes 983187, 985430, and 986219.
+@Kanash1i's PR #184591 supplies the row 193 certificate used below and independent
+certificates at 197 (68 terms) and 199 (69 terms). The corresponding certificates
+here use 68 and 66 terms and were previously disclosed in notes 989681 and 988009.
+The final section excludes every fixed polylogarithmic cost bound on both
+parities for unrestricted representations and for the parent's folded vectors.
 
-Sources: https://oeis.org/A399743 ,
-https://github.com/lefttosolve2/open-math-agents/pull/36770 and
+https://oeis.org/A399743
+https://github.com/lefttosolve2/open-math-agents/pull/36770
+https://github.com/lefttosolve2/open-math-agents/pull/184591
 https://lefttosolve.com/api/desk/board?problem=oeis-a399743.R1.H2
 -/
+
+namespace HuberRow191
+
+/-- A signed sum of 66 distinct entries from row 191 equals Fibonacci(191). -/
+theorem row191 :
+    ∃ positive negative : Finset (Fin (191 + 1)), Disjoint positive negative ∧
+      (∑ k ∈ positive, ((191 : ℕ).choose k.val : ℤ)) -
+      (∑ k ∈ negative, ((191 : ℕ).choose k.val : ℤ)) = (Nat.fib 191 : ℤ) ∧
+      positive.card + negative.card ≤ (191 + 2) / 3 + 2 := by
+  let fastChoose (n k : ℕ) : ℕ :=
+    Nat.rec 1 (fun j prev => prev * (n - j) / (j + 1)) k
+
+  have fastChoose_eq (n k : ℕ) : fastChoose n k = n.choose k := by
+    induction k with
+    | zero => simp [fastChoose]
+    | succ k ih =>
+      change fastChoose n k * (n-k) / (k+1) = _
+      rw [ih, ← Nat.choose_succ_right_eq]
+      exact Nat.mul_div_cancel _ (Nat.succ_pos _)
+  let p : Finset (Fin 192) := {0, 4, 5, 11, 12, 16, 18, 20, 25, 27, 29, 32, 34, 38, 41, 42, 44, 45, 49, 51, 53, 56, 64, 67, 69, 79, 81, 82, 86, 90, 93, 95, 101, 109, 140, 159, 162, 171}
+  let q : Finset (Fin 192) := {9, 10, 14, 28, 43, 46, 48, 52, 60, 61, 66, 70, 72, 74, 75, 76, 78, 83, 84, 88, 91, 94, 100, 103, 116, 143, 148, 181}
+  refine ⟨p, q, ?_, ?_, ?_⟩
+  · dsimp only [p, q]
+    decide +kernel
+  · simp_rw [← fastChoose_eq, ← Nat.fastFib_eq]
+    dsimp only [p, q]
+    decide +kernel
+  · dsimp only [p, q]
+    decide +kernel
+
+end HuberRow191
+
+namespace HuberRow193
+
+/-- A signed sum of 66 distinct entries from row 193 equals Fibonacci(193). -/
+theorem row193 :
+    ∃ positive negative : Finset (Fin (193 + 1)), Disjoint positive negative ∧
+      (∑ k ∈ positive, ((193 : ℕ).choose k.val : ℤ)) -
+      (∑ k ∈ negative, ((193 : ℕ).choose k.val : ℤ)) = (Nat.fib 193 : ℤ) ∧
+      positive.card + negative.card ≤ (193 + 2) / 3 + 2 := by
+  let fastChoose (n k : ℕ) : ℕ :=
+    Nat.rec 1 (fun j prev => prev * (n - j) / (j + 1)) k
+
+  have fastChoose_eq (n k : ℕ) : fastChoose n k = n.choose k := by
+    induction k with
+    | zero => simp [fastChoose]
+    | succ k ih =>
+      change fastChoose n k * (n-k) / (k+1) = _
+      rw [ih, ← Nat.choose_succ_right_eq]
+      exact Nat.mul_div_cancel _ (Nat.succ_pos _)
+  let p : Finset (Fin 194) := {1, 2, 8, 10, 13, 17, 21, 23, 28, 33, 35, 47, 52, 54, 55, 56, 60, 63, 67, 68, 70, 75, 78, 81, 82, 83, 89, 91, 94, 104, 110, 111, 115, 118, 125}
+  let q : Finset (Fin 194) := {0, 3, 5, 9, 15, 20, 27, 31, 32, 34, 37, 44, 50, 61, 64, 69, 71, 72, 73, 77, 85, 86, 92, 96, 101, 108, 122, 162, 173, 184, 190}
+  refine ⟨p, q, ?_, ?_, ?_⟩
+  · dsimp only [p, q]
+    decide +kernel
+  · simp_rw [← fastChoose_eq, ← Nat.fastFib_eq]
+    dsimp only [p, q]
+    decide +kernel
+  · dsimp only [p, q]
+    decide +kernel
+
+end HuberRow193
+
+namespace HuberRow195
+
+/-- A signed sum of 63 distinct entries from row 195 equals Fibonacci(195). -/
+theorem row195_exact :
+    ∃ positive negative : Finset (Fin (195 + 1)), Disjoint positive negative ∧
+      (∑ k ∈ positive, ((195 : ℕ).choose k.val : ℤ)) -
+      (∑ k ∈ negative, ((195 : ℕ).choose k.val : ℤ)) = (Nat.fib 195 : ℤ) ∧
+      positive.card + negative.card = 63 := by
+  let fastChoose (n k : ℕ) : ℕ :=
+    Nat.rec 1 (fun j prev => prev * (n - j) / (j + 1)) k
+
+  have fastChoose_eq (n k : ℕ) : fastChoose n k = n.choose k := by
+    induction k with
+    | zero => simp [fastChoose]
+    | succ k ih =>
+      change fastChoose n k * (n-k) / (k+1) = _
+      rw [ih, ← Nat.choose_succ_right_eq]
+      exact Nat.mul_div_cancel _ (Nat.succ_pos _)
+  let p : Finset (Fin 196) := {3, 13, 15, 31, 35, 36, 41, 42, 44, 45, 49, 58, 62, 63, 65, 68, 76, 81, 86, 90, 92, 97, 105, 109, 119, 150, 151, 153, 192}
+  let q : Finset (Fin 196) := {0, 4, 8, 9, 11, 18, 25, 27, 30, 32, 34, 47, 51, 53, 54, 55, 72, 74, 77, 80, 83, 84, 87, 88, 96, 99, 107, 115, 121, 123, 140, 141, 161, 191}
+  refine ⟨p, q, ?_, ?_, ?_⟩
+  · dsimp only [p, q]
+    decide +kernel
+  · simp_rw [← fastChoose_eq, ← Nat.fastFib_eq]
+    dsimp only [p, q]
+    decide +kernel
+  · dsimp only [p, q]
+    decide +kernel
+
+/-- The verified 63-term representation meets the conjectured 67-term budget. -/
+theorem row195 :
+    ∃ positive negative : Finset (Fin (195 + 1)), Disjoint positive negative ∧
+      (∑ k ∈ positive, ((195 : ℕ).choose k.val : ℤ)) -
+      (∑ k ∈ negative, ((195 : ℕ).choose k.val : ℤ)) = (Nat.fib 195 : ℤ) ∧
+      positive.card + negative.card ≤ (195 + 2) / 3 + 2 := by
+  obtain ⟨p, q, hd, hs, hc⟩ := row195_exact
+  exact ⟨p, q, hd, hs, hc.le.trans (by decide)⟩
+
+end HuberRow195
 
 namespace HuberRow197
 
@@ -139,7 +244,7 @@ theorem through170 (n : ℕ) (hn : n ≤ 170) : (∃ p q : Finset (Fin (n+1)), D
     | exact initial_and_selected_checked _ (Or.inr (by decide))
 
 /-- Odd rows in the previously studied window through 205 for which a witness is still needed. -/
-def H1 : Prop := ∀ n ∈ ([187,189,191,193,195] : List ℕ), (∃ p q : Finset (Fin (n+1)), Disjoint p q ∧
+def H1 : Prop := ∀ n ∈ ([187,189] : List ℕ), (∃ p q : Finset (Fin (n+1)), Disjoint p q ∧
     (∑ k ∈ p, (n.choose k.val : ℤ)) - (∑ k ∈ q, (n.choose k.val : ℤ)) = (Nat.fib n : ℤ) ∧
     p.card + q.card ≤ (n+2)/3+2)
 
@@ -162,6 +267,9 @@ theorem main : H1 → H2 → OMA.R_oeis_a399743_R1.H2 := by
     have hhi : m ≤ 102 := by omega
     interval_cases m <;> first
       | exact EarlierHuberWitnesses.row171_witness
+      | exact HuberRow191.row191
+      | exact HuberRow193.row193
+      | exact HuberRow195.row195
       | exact HuberRow197.row197
       | exact HuberRow199.row199
       | exact h₁ _ (by decide)
@@ -206,7 +314,7 @@ theorem remaining_iff : OMA.R_oeis_a399743_R1.H2 ↔ H1 ∧ H2 := by
     · intro n hn
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hn
       have he : n = 2*(n/2)+1 ∧ 147 ≤ 2*(n/2)+1 := by
-        rcases hn with h'|h'|h'|h'|h' <;> subst n <;> decide
+        rcases hn with h'|h' <;> subst n <;> decide
       obtain ⟨m,rfl,hm⟩ : ∃ m : ℕ, n = 2*m+1 ∧ 147 ≤ 2*m+1 := ⟨n/2,he⟩
       exact signed_of_parent h m hm
     · intro m hm
