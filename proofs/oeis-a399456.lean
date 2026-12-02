@@ -715,6 +715,17 @@ lemma packing_isCongruent : IsCongruentPacking K packing := by
     exact copy_pairwise_disjoint_interior hne
 
 /-! ### Section 4: Lower bound on `volume (interior K)` -/
+-- Changes in this shortened version (Section 4):
+-- removed `volume_box_Ioo`, `reflectYLM`, `reflectY`, `reflectY_zero`, `reflectY_one`,
+-- `isOpen_linearIso_image`, `isOpen_addRight_image`, `volume_linearIso_image`,
+-- `volume_add_right_image`, `sec0_isOpen`, `volume_line_zero`, `volume_translate_linearIso`;
+-- added `sq3`, `vol_e`, `vol_pre`, `volume_axis`, `vol_le`;
+-- rewritten proofs (statements unchanged): `rot60` (proof fields only, data unchanged),
+-- `volume_sec0_ge`, `volume_Delta_le` (now via point reflections instead of `reflectY`),
+-- `volume_interior_K_ge`;
+-- rewritten statements and proofs: `volume_S0`, `volume_S1`, `volume_S2`, `volume_B0`,
+-- `volume_B1`, `volume_B2` (each now proves only `volume (sec0 _) ≤ volume _`, not equality);
+-- moved `lie_neg_apply` (now stated just before `vol_e`).
 
 lemma volume_ball_plane (x : Plane) {ρ : ℝ} (hρ : 0 ≤ ρ) :
     volume (Metric.ball x ρ) = ENNReal.ofReal (Real.pi * ρ ^ 2) := by
@@ -724,27 +735,6 @@ lemma volume_ball_plane (x : Plane) {ρ : ℝ} (hρ : 0 ≤ ρ) :
   rw [hgamma, div_one, Real.sq_sqrt Real.pi_pos.le, ← ENNReal.ofReal_pow hρ,
     ← ENNReal.ofReal_mul (pow_nonneg hρ 2)]
   ring_nf
-
-lemma volume_box_Ioo (a b c d : ℝ) (hab : a ≤ b) (_hcd : c ≤ d) :
-    volume { z : Plane | a < z.ofLp 0 ∧ z.ofLp 0 < b ∧ c < z.ofLp 1 ∧ z.ofLp 1 < d } =
-      ENNReal.ofReal ((b - a) * (d - c)) := by
-  let S : Set (Fin 2 → ℝ) := Set.univ.pi ![Set.Ioo a b, Set.Ioo c d]
-  have hset :
-      { z : Plane | a < z.ofLp 0 ∧ z.ofLp 0 < b ∧ c < z.ofLp 1 ∧ z.ofLp 1 < d } =
-        WithLp.ofLp ⁻¹' S := by
-    ext z
-    simp only [Set.mem_ofPred_eq, Set.mem_preimage, Set.mem_pi, Set.mem_univ, forall_true_left,
-      Fin.forall_fin_two, Matrix.cons_val_zero, Matrix.cons_val_one, Set.mem_Ioo, S]
-    tauto
-  have hmeas : MeasurableSet S := by
-    refine MeasurableSet.univ_pi (fun i => ?_)
-    fin_cases i
-    · exact measurableSet_Ioo
-    · exact measurableSet_Ioo
-  rw [hset, (PiLp.volume_preserving_ofLp (Fin 2)).measure_preimage hmeas.nullMeasurableSet,
-    volume_pi, Measure.pi_pi, Fin.prod_univ_two]
-  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Real.volume_Ioo]
-  rw [ENNReal.ofReal_mul (sub_nonneg.2 hab)]
 
 lemma volume_box_Ico (a b c d : ℝ) (hab : a ≤ b) (_hcd : c ≤ d) :
     volume { z : Plane | a ≤ z.ofLp 0 ∧ z.ofLp 0 < b ∧ c ≤ z.ofLp 1 ∧ z.ofLp 1 < d } =
@@ -779,45 +769,20 @@ noncomputable def rot60InvLM : Plane →ₗ[ℝ] Plane where
   map_add' x y := by apply plane_ext <;> simp <;> ring
   map_smul' c x := by apply plane_ext <;> simp <;> ring
 
+lemma sq3 : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
+
 noncomputable def rot60 : Plane ≃ₗᵢ[ℝ] Plane where
   toLinearEquiv :=
     { toLinearMap := rot60LM
       invFun := rot60InvLM
       left_inv := fun z => by
-        have hsq3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-        apply plane_ext
-        · dsimp [rot60LM, rot60InvLM]
-          calc (z.ofLp 0 / 2 - Real.sqrt 3 / 2 * z.ofLp 1) / 2 +
-              Real.sqrt 3 / 2 * (Real.sqrt 3 / 2 * z.ofLp 0 + z.ofLp 1 / 2)
-              = z.ofLp 0 / 4 + (Real.sqrt 3 * Real.sqrt 3) / 4 * z.ofLp 0 := by ring
-            _ = z.ofLp 0 := by rw [hsq3]; ring
-        · dsimp [rot60LM, rot60InvLM]
-          calc -Real.sqrt 3 / 2 * (z.ofLp 0 / 2 - Real.sqrt 3 / 2 * z.ofLp 1) +
-              (Real.sqrt 3 / 2 * z.ofLp 0 + z.ofLp 1 / 2) / 2
-              = z.ofLp 1 / 4 + (Real.sqrt 3 * Real.sqrt 3) / 4 * z.ofLp 1 := by ring
-            _ = z.ofLp 1 := by rw [hsq3]; ring
+        apply plane_ext <;> dsimp [rot60LM, rot60InvLM] <;> ring_nf <;> rw [sq3] <;> ring
       right_inv := fun z => by
-        have hsq3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-        apply plane_ext
-        · dsimp [rot60LM, rot60InvLM]
-          calc (z.ofLp 0 / 2 + Real.sqrt 3 / 2 * z.ofLp 1) / 2 -
-              Real.sqrt 3 / 2 * (-Real.sqrt 3 / 2 * z.ofLp 0 + z.ofLp 1 / 2)
-              = z.ofLp 0 / 4 + (Real.sqrt 3 * Real.sqrt 3) / 4 * z.ofLp 0 := by ring
-            _ = z.ofLp 0 := by rw [hsq3]; ring
-        · dsimp [rot60LM, rot60InvLM]
-          calc Real.sqrt 3 / 2 * (z.ofLp 0 / 2 + Real.sqrt 3 / 2 * z.ofLp 1) +
-              (-Real.sqrt 3 / 2 * z.ofLp 0 + z.ofLp 1 / 2) / 2
-              = z.ofLp 1 / 4 + (Real.sqrt 3 * Real.sqrt 3) / 4 * z.ofLp 1 := by ring
-            _ = z.ofLp 1 := by rw [hsq3]; ring }
+        apply plane_ext <;> dsimp [rot60LM, rot60InvLM] <;> ring_nf <;> rw [sq3] <;> ring }
   norm_map' z := by
-    have hsq3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
     rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_eq, norm_sq_eq]
-    dsimp [rot60LM]
-    calc (z.ofLp 0 / 2 - Real.sqrt 3 / 2 * z.ofLp 1) ^ 2 +
-        (Real.sqrt 3 / 2 * z.ofLp 0 + z.ofLp 1 / 2) ^ 2
-        = (z.ofLp 0 ^ 2 + z.ofLp 1 ^ 2) / 4 +
-          (Real.sqrt 3 * Real.sqrt 3) / 4 * (z.ofLp 0 ^ 2 + z.ofLp 1 ^ 2) := by ring
-      _ = z.ofLp 0 ^ 2 + z.ofLp 1 ^ 2 := by rw [hsq3]; ring
+    simp only [LinearEquiv.coe_mk, rot60LM, LinearMap.coe_mk, AddHom.coe_mk, pt_zero, pt_one]
+    ring_nf; rw [sq3]; ring
 
 @[simp] lemma rot60_zero (z : Plane) :
     (rot60 z).ofLp 0 = z.ofLp 0 / 2 - Real.sqrt 3 / 2 * z.ofLp 1 := rfl
@@ -828,198 +793,64 @@ noncomputable def rot60 : Plane ≃ₗᵢ[ℝ] Plane where
 @[simp] lemma rot60_symm_one (z : Plane) :
     (rot60.symm z).ofLp 1 = -Real.sqrt 3 / 2 * z.ofLp 0 + z.ofLp 1 / 2 := rfl
 
-noncomputable def reflectYLM : Plane →ₗ[ℝ] Plane where
-  toFun z := pt (z.ofLp 0) (-z.ofLp 1)
-  map_add' x y := by apply plane_ext <;> (simp; try ring)
-  map_smul' c x := by apply plane_ext <;> (simp; try ring)
-
-noncomputable def reflectY : Plane ≃ₗᵢ[ℝ] Plane where
-  toLinearEquiv :=
-    { toLinearMap := reflectYLM
-      invFun := reflectYLM
-      left_inv := fun z => by apply plane_ext <;> simp [reflectYLM]
-      right_inv := fun z => by apply plane_ext <;> simp [reflectYLM] }
-  norm_map' z := by
-    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _), norm_sq_eq, norm_sq_eq]
-    simp [reflectYLM]
-
-@[simp] lemma reflectY_zero (z : Plane) : (reflectY z).ofLp 0 = z.ofLp 0 := rfl
-@[simp] lemma reflectY_one (z : Plane) : (reflectY z).ofLp 1 = -z.ofLp 1 := rfl
-
-lemma isOpen_linearIso_image (e : Plane ≃ₗᵢ[ℝ] Plane) {A : Set Plane} (hA : IsOpen A) :
-    IsOpen (e '' A) :=
-  e.toHomeomorph.isOpen_image.2 hA
-
-lemma isOpen_addRight_image (p : Plane) {A : Set Plane} (hA : IsOpen A) :
-    IsOpen ((fun x : Plane => x + p) '' A) :=
-  (Homeomorph.addRight p).isOpen_image.2 hA
-
-lemma volume_linearIso_image (e : Plane ≃ₗᵢ[ℝ] Plane) {A : Set Plane} (hA : MeasurableSet A) :
-    volume (e '' A) = volume A := by
-  have himg : e '' A = e.symm ⁻¹' A := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩; simpa using hy
-    · intro hx; exact ⟨e.symm x, hx, e.apply_symm_apply x⟩
-  rw [himg]
-  exact e.symm.measurePreserving.measure_preimage hA.nullMeasurableSet
-
-lemma volume_add_right_image (p : Plane) {A : Set Plane} (hA : MeasurableSet A) :
-    volume ((fun x : Plane => x + p) '' A) = volume A := by
-  have himg : (fun x : Plane => x + p) '' A = (fun x : Plane => x + (-p)) ⁻¹' A := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩; simpa using hy
-    · intro hx; exact ⟨x + (-p), hx, by abel⟩
-  rw [himg]
-  exact (measurePreserving_add_right volume (-p)).measure_preimage hA.nullMeasurableSet
-
 noncomputable def sec0 (ρ : ℝ) : Set Plane :=
   { z : Plane | ‖z‖ < ρ ∧ 0 < z.ofLp 1 ∧ z.ofLp 1 < Real.sqrt 3 * z.ofLp 0 }
 
-lemma sec0_isOpen (ρ : ℝ) : IsOpen (sec0 ρ) := by
-  have h1 : IsOpen { z : Plane | ‖z‖ < ρ } := by
-    simpa [Metric.ball, dist_zero_right] using (Metric.isOpen_ball : IsOpen (Metric.ball (0 : Plane) ρ))
-  have hc0 : Continuous (fun z : Plane => z.ofLp 0) := (PiLp.continuous_apply 2 (fun _ => ℝ) 0)
-  have hc1 : Continuous (fun z : Plane => z.ofLp 1) := (PiLp.continuous_apply 2 (fun _ => ℝ) 1)
-  have h2 : IsOpen { z : Plane | 0 < z.ofLp 1 } := isOpen_lt continuous_const hc1
-  have h3 : IsOpen { z : Plane | z.ofLp 1 < Real.sqrt 3 * z.ofLp 0 } :=
-    isOpen_lt hc1 (continuous_const.mul hc0)
-  rw [show sec0 ρ = { z : Plane | ‖z‖ < ρ } ∩ ({ z : Plane | 0 < z.ofLp 1 } ∩
-      { z : Plane | z.ofLp 1 < Real.sqrt 3 * z.ofLp 0 }) by ext z; simp [sec0]]
-  exact h1.inter (h2.inter h3)
+@[simp] lemma lie_neg_apply (x : Plane) : LinearIsometryEquiv.neg ℝ x = -x := rfl
 
-lemma volume_line_zero {a b : ℝ} (hab : a ≠ 0 ∨ b ≠ 0) :
-    volume { z : Plane | a * z.ofLp 0 + b * z.ofLp 1 = 0 } = 0 := by
-  let M : Submodule ℝ Plane :=
-    { carrier := { z : Plane | a * z.ofLp 0 + b * z.ofLp 1 = 0 }
-      add_mem' := fun hx hy => by simp only [Set.mem_ofPred_eq, add_ofLp] at *; linarith
-      zero_mem' := by simp
-      smul_mem' := fun c x hx => by
-        simp only [Set.mem_ofPred_eq, smul_ofLp] at hx ⊢
-        have hfac : a * (c * x.ofLp 0) + b * (c * x.ofLp 1) = c * (a * x.ofLp 0 + b * x.ofLp 1) := by ring
-        rw [hfac, hx, mul_zero] }
-  have hne : M ≠ ⊤ := by
-    intro htop
-    rcases hab with ha | hb
-    · have hmem : pt 1 0 ∈ M := htop ▸ Submodule.mem_top
-      simp [M] at hmem
-      exact ha hmem
-    · have hmem : pt 0 1 ∈ M := htop ▸ Submodule.mem_top
-      simp [M] at hmem
-      exact hb hmem
-  exact Measure.addHaar_submodule volume M hne
+lemma vol_e (e : Plane ≃ₗᵢ[ℝ] Plane) (A : Set Plane) : volume (e ⁻¹' A) = volume A :=
+  MeasurePreserving.measure_preimage_equiv (f := e.toMeasurableEquiv) e.measurePreserving A
+
+lemma vol_pre (e : Plane ≃ₗᵢ[ℝ] Plane) (p : Plane) (A : Set Plane) :
+    volume ((fun w => e w + p) ⁻¹' A) = volume A :=
+  (vol_e e _).trans (measure_preimage_add_right _ _ _)
+
+lemma volume_axis : volume {z : Plane | z.ofLp 1 = 0} = 0 := by
+  refine Measure.addHaar_submodule volume
+    (LinearMap.ker ((EuclideanSpace.proj (1 : Fin 2) : Plane →L[ℝ] ℝ) : Plane →ₗ[ℝ] ℝ)) fun h => ?_
+  have := h.ge (Submodule.mem_top (x := EuclideanSpace.single (1 : Fin 2) (1 : ℝ)))
+  simp at this
 
 lemma volume_sec0_ge {ρ : ℝ} (hρ : 0 ≤ ρ) :
     ENNReal.ofReal (Real.pi * ρ ^ 2 / 6) ≤ volume (sec0 ρ) := by
-  let S0 := sec0 ρ
-  let S1 := rot60 '' S0
-  let S2 := rot60 '' S1
-  let S3 := (LinearIsometryEquiv.neg ℝ) '' S0
-  let S4 := (LinearIsometryEquiv.neg ℝ) '' S1
-  let S5 := (LinearIsometryEquiv.neg ℝ) '' S2
-  let L0 : Set Plane := { z | 0 * z.ofLp 0 + 1 * z.ofLp 1 = 0 }
-  let L1 : Set Plane := { z | Real.sqrt 3 * z.ofLp 0 + (-1) * z.ofLp 1 = 0 }
-  let L2 : Set Plane := { z | (-Real.sqrt 3) * z.ofLp 0 + (-1) * z.ofLp 1 = 0 }
-  have hS0_m : MeasurableSet S0 := (sec0_isOpen ρ).measurableSet
-  have hS1_m : MeasurableSet S1 := rot60.toHomeomorph.isOpen_image.2 (sec0_isOpen ρ) |>.measurableSet
-  have hS2_m : MeasurableSet S2 :=
-    (rot60.toHomeomorph.isOpen_image.2 (rot60.toHomeomorph.isOpen_image.2 (sec0_isOpen ρ))).measurableSet
-  have hvol1 : volume S1 = volume S0 := volume_linearIso_image rot60 hS0_m
-  have hvol2 : volume S2 = volume S0 := (volume_linearIso_image rot60 hS1_m).trans hvol1
-  have hvol3 : volume S3 = volume S0 := volume_linearIso_image (LinearIsometryEquiv.neg ℝ) hS0_m
-  have hvol4 : volume S4 = volume S0 :=
-    (volume_linearIso_image (LinearIsometryEquiv.neg ℝ) hS1_m).trans hvol1
-  have hvol5 : volume S5 = volume S0 :=
-    (volume_linearIso_image (LinearIsometryEquiv.neg ℝ) hS2_m).trans hvol2
-  have hL0 : volume L0 = 0 := volume_line_zero (Or.inr one_ne_zero)
-  have hL1 : volume L1 = 0 := volume_line_zero (Or.inr (by norm_num))
-  have hL2 : volume L2 = 0 := volume_line_zero (Or.inr (by norm_num))
-  have hcov : Metric.ball (0 : Plane) ρ ⊆ S0 ∪ S1 ∪ S2 ∪ S3 ∪ S4 ∪ S5 ∪ L0 ∪ L1 ∪ L2 := by
+  let E : Fin 6 → (Plane ≃ₗᵢ[ℝ] Plane) := ![.refl ℝ Plane, rot60.symm, rot60.symm.trans rot60.symm,
+    .neg ℝ, rot60.symm.trans (.neg ℝ), (rot60.symm.trans rot60.symm).trans (.neg ℝ)]
+  let L := {z : Plane | z.ofLp 1 = 0}
+  have hcov : Metric.ball (0 : Plane) ρ ⊆
+      (⋃ k, E k ⁻¹' sec0 ρ) ∪ (L ∪ rot60.symm ⁻¹' L ∪ rot60 ⁻¹' L) := by
     intro w hw
-    rw [Metric.mem_ball, dist_zero_right] at hw
-    by_cases h0 : w.ofLp 1 = 0
-    · exact Or.inl (Or.inl (Or.inr (by simp [L0, h0])))
-    by_cases h1 : w.ofLp 1 = Real.sqrt 3 * w.ofLp 0
-    · exact Or.inl (Or.inr (by simp [L1, h1]))
-    by_cases h2 : w.ofLp 1 = -Real.sqrt 3 * w.ofLp 0
-    · exact Or.inr (by simp [L2, h2])
-    have hsq3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-    have hr1 : Real.sqrt 3 * w.ofLp 0 < w.ofLp 1 ∨ w.ofLp 1 < Real.sqrt 3 * w.ofLp 0 :=
-      lt_or_gt_of_ne (Ne.symm h1)
-    have hr2 : -Real.sqrt 3 * w.ofLp 0 < w.ofLp 1 ∨ w.ofLp 1 < -Real.sqrt 3 * w.ofLp 0 :=
-      lt_or_gt_of_ne (Ne.symm h2)
-    have hr0 : 0 < w.ofLp 1 ∨ w.ofLp 1 < 0 := lt_or_gt_of_ne (Ne.symm h0)
-    have hmem_S1 : ∀ z : Plane, ‖z‖ < ρ → Real.sqrt 3 * z.ofLp 0 < z.ofLp 1 →
-        -Real.sqrt 3 * z.ofLp 0 < z.ofLp 1 → z ∈ S1 := by
-      intro z hz ha hb
-      refine ⟨rot60.symm z, ⟨?_, ?_, ?_⟩, rot60.apply_symm_apply z⟩
-      · simpa using hz
-      · simp only [rot60_symm_one]; linarith
-      · simp only [rot60_symm_zero, rot60_symm_one]
-        nlinarith [hsq3]
-    have hmem_S2 : ∀ z : Plane, ‖z‖ < ρ → 0 < z.ofLp 1 → z.ofLp 1 < -Real.sqrt 3 * z.ofLp 0 →
-        z ∈ S2 := by
-      intro z hz ha hb
-      refine ⟨rot60.symm z, hmem_S1 (rot60.symm z) (by simpa using hz) ?_ ?_, rot60.apply_symm_apply z⟩
-      · simp only [rot60_symm_zero, rot60_symm_one]
-        nlinarith [hsq3]
-      · simp only [rot60_symm_zero, rot60_symm_one]
-        nlinarith [hsq3]
-    rcases hr0 with hy_pos | hy_neg
-    · rcases hr1 with ha1 | hb1
-      · rcases hr2 with ha2 | hb2
-        · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inr (hmem_S1 w hw ha1 ha2))))))))
-        · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inr (hmem_S2 w hw hy_pos hb2)))))))
-      · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl ⟨hw, hy_pos, hb1⟩)))))))
-    · have hnw : ‖-w‖ < ρ := by simpa using hw
-      rcases hr1 with ha1 | hb1
-      · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inr ⟨-w, ⟨hnw, by simp; linarith, by simp; linarith⟩, by simp⟩)))))
-      · rcases hr2 with ha2 | hb2
-        · exact Or.inl (Or.inl (Or.inl (Or.inr ⟨-w, hmem_S2 (-w) hnw (by simp; linarith) (by simp; linarith), by simp⟩)))
-        · exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr ⟨-w, hmem_S1 (-w) hnw (by simp; linarith) (by simp; linarith), by simp⟩))))
-  have hle : volume (Metric.ball (0 : Plane) ρ) ≤ 6 * volume S0 := by
-    have hsum_le :
-        volume (S0 ∪ S1 ∪ S2 ∪ S3 ∪ S4 ∪ S5 ∪ L0 ∪ L1 ∪ L2) ≤
-          volume S0 + volume S1 + volume S2 + volume S3 + volume S4 + volume S5 +
-            volume L0 + volume L1 + volume L2 := by
-      calc volume (S0 ∪ S1 ∪ S2 ∪ S3 ∪ S4 ∪ S5 ∪ L0 ∪ L1 ∪ L2)
-          ≤ volume (S0 ∪ S1 ∪ S2 ∪ S3 ∪ S4 ∪ S5 ∪ L0 ∪ L1) + volume L2 := measure_union_le _ _
-        _ ≤ (volume (S0 ∪ S1 ∪ S2 ∪ S3 ∪ S4 ∪ S5 ∪ L0) + volume L1) + volume L2 :=
-            add_le_add (measure_union_le _ _) le_rfl
-        _ ≤ ((volume (S0 ∪ S1 ∪ S2 ∪ S3 ∪ S4 ∪ S5) + volume L0) + volume L1) + volume L2 :=
-            add_le_add (add_le_add (measure_union_le _ _) le_rfl) le_rfl
-        _ ≤ (((volume (S0 ∪ S1 ∪ S2 ∪ S3 ∪ S4) + volume S5) + volume L0) + volume L1) + volume L2 :=
-            add_le_add (add_le_add (add_le_add (measure_union_le _ _) le_rfl) le_rfl) le_rfl
-        _ ≤ ((((volume (S0 ∪ S1 ∪ S2 ∪ S3) + volume S4) + volume S5) + volume L0) + volume L1) + volume L2 :=
-            add_le_add (add_le_add (add_le_add (add_le_add
-              (measure_union_le _ _) le_rfl) le_rfl) le_rfl) le_rfl
-        _ ≤ (((((volume (S0 ∪ S1 ∪ S2) + volume S3) + volume S4) + volume S5) +
-              volume L0) + volume L1) + volume L2 :=
-            add_le_add (add_le_add (add_le_add (add_le_add (add_le_add
-              (measure_union_le _ _) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl
-        _ ≤ ((((((volume (S0 ∪ S1) + volume S2) + volume S3) + volume S4) + volume S5) +
-              volume L0) + volume L1) + volume L2 :=
-            add_le_add (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add
-              (measure_union_le _ _) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl
-        _ ≤ (((((((volume S0 + volume S1) + volume S2) + volume S3) + volume S4) + volume S5) +
-              volume L0) + volume L1) + volume L2 :=
-            add_le_add (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add (add_le_add
-              (measure_union_le _ _) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl
-    calc volume (Metric.ball (0 : Plane) ρ)
-        ≤ volume (S0 ∪ S1 ∪ S2 ∪ S3 ∪ S4 ∪ S5 ∪ L0 ∪ L1 ∪ L2) := measure_mono hcov
-      _ ≤ volume S0 + volume S1 + volume S2 + volume S3 + volume S4 + volume S5 +
-          volume L0 + volume L1 + volume L2 := hsum_le
-      _ = 6 * volume S0 := by
-        rw [hvol1, hvol2, hvol3, hvol4, hvol5, hL0, hL1, hL2]
-        ring
-  rw [volume_ball_plane 0 hρ] at hle
-  have hdiv : ENNReal.ofReal (Real.pi * ρ ^ 2) / 6 ≤ volume S0 := by
-    rw [ENNReal.div_le_iff_le_mul (Or.inl (by norm_num)) (Or.inl (by norm_num))]
-    simpa [mul_comm] using hle
-  refine le_trans ?_ hdiv
-  rw [div_eq_mul_inv, ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_inv_of_pos (by norm_num)]
-  norm_num [div_eq_mul_inv]
+    rw [mem_ball_zero_iff] at hw
+    have hn : ∀ k, ‖E k w‖ < ρ := fun k => by rwa [LinearIsometryEquiv.norm_map]
+    have h3 : 0 < Real.sqrt 3 := by positivity
+    have := sq3
+    rcases lt_trichotomy (w.ofLp 1) 0 with hb | hb | hb
+    · rcases lt_or_ge (Real.sqrt 3 * w.ofLp 0) (w.ofLp 1) with h1 | h1
+      · exact Or.inl (Set.mem_iUnion.2 ⟨3, hn 3, by simp [E]; linarith, by simp [E]; linarith⟩)
+      rcases lt_or_ge (-Real.sqrt 3 * w.ofLp 0) (w.ofLp 1) with h2 | h2
+      · refine Or.inl (Set.mem_iUnion.2 ⟨5, hn 5, ?_, ?_⟩) <;> simp [E] <;> nlinarith
+      rcases h1.lt_or_eq with h1 | h1
+      · rcases h2.lt_or_eq with h2 | h2
+        · refine Or.inl (Set.mem_iUnion.2 ⟨4, hn 4, ?_, ?_⟩) <;> simp [E] <;> nlinarith
+        · exact Or.inr (Or.inr (by simp [L]; linarith))
+      · exact Or.inr (Or.inl (Or.inr (by simp [L]; linarith)))
+    · exact Or.inr (Or.inl (Or.inl hb))
+    · rcases lt_or_ge (w.ofLp 1) (Real.sqrt 3 * w.ofLp 0) with h1 | h1
+      · exact Or.inl (Set.mem_iUnion.2 ⟨0, hn 0, by simpa [E] using hb, by simpa [E] using h1⟩)
+      rcases lt_or_ge (w.ofLp 1) (-Real.sqrt 3 * w.ofLp 0) with h2 | h2
+      · refine Or.inl (Set.mem_iUnion.2 ⟨2, hn 2, ?_, ?_⟩) <;> simp [E] <;> nlinarith
+      rcases h1.lt_or_eq with h1 | h1
+      · rcases h2.lt_or_eq with h2 | h2
+        · refine Or.inl (Set.mem_iUnion.2 ⟨1, hn 1, ?_, ?_⟩) <;> simp [E] <;> nlinarith
+        · exact Or.inr (Or.inr (by simp [L]; linarith))
+      · exact Or.inr (Or.inl (Or.inr (by simp [L]; linarith)))
+  have hle : volume (Metric.ball (0 : Plane) ρ) ≤ 6 * volume (sec0 ρ) := by
+    refine (measure_mono hcov).trans ((measure_union_le _ _).trans ?_)
+    rw [measure_union_null (measure_union_null volume_axis ((vol_e _ _).trans volume_axis))
+      ((vol_e _ _).trans volume_axis), add_zero]
+    refine (measure_iUnion_fintype_le _ _).trans ?_
+    simp [vol_e]
+  rw [ENNReal.ofReal_div_of_pos (by norm_num), ENNReal.ofReal_ofNat, ← volume_ball_plane 0 hρ]
+  exact ENNReal.div_le_of_le_mul' hle
 
 noncomputable def h0 (z : Plane) : ℝ := z.ofLp 1
 noncomputable def h1 (z : Plane) : ℝ := Real.sqrt 3 * s / 2 - (Real.sqrt 3 * z.ofLp 0 + z.ofLp 1)
@@ -1042,136 +873,49 @@ lemma Delta_isOpen : IsOpen Delta :=
     ((isOpen_lt continuous_const cont_h1).inter (isOpen_lt continuous_const cont_h2))
 
 lemma volume_Delta_le : volume Delta ≤ ENNReal.ofReal (s ^ 2 * Real.sqrt 3 / 4) := by
-  let Rect : Set Plane :=
-    { z : Plane | -s / 2 < z.ofLp 0 ∧ z.ofLp 0 < s / 2 ∧ 0 < z.ofLp 1 ∧ z.ofLp 1 < Real.sqrt 3 * s / 2 }
-  let Dpos : Set Plane := { z ∈ Delta | 0 < z.ofLp 0 }
-  let Dneg : Set Plane := { z ∈ Delta | z.ofLp 0 < 0 }
-  let Lx : Set Plane := { z : Plane | 1 * z.ofLp 0 + 0 * z.ofLp 1 = 0 }
-  let tL : Plane := pt (-s / 2) (Real.sqrt 3 * s / 2)
-  let tR : Plane := pt (s / 2) (Real.sqrt 3 * s / 2)
-  let fL : Plane → Plane := fun z => reflectY z + tL
-  let fR : Plane → Plane := fun z => reflectY z + tR
-  let DL : Set Plane := fL '' Dpos
-  let DR : Set Plane := fR '' Dneg
-  have hDpos_open : IsOpen Dpos :=
-    Delta_isOpen.inter (isOpen_lt continuous_const (PiLp.continuous_apply 2 (fun _ => ℝ) 0))
-  have hDneg_open : IsOpen Dneg :=
-    Delta_isOpen.inter (isOpen_lt (PiLp.continuous_apply 2 (fun _ => ℝ) 0) continuous_const)
-  have hDpos_sub : Dpos ⊆ Rect := by
-    intro z ⟨⟨hz0, hz1, hz2⟩, hxp⟩
-    simp only [h0, h1, h2] at hz0 hz1 hz2
-    have hsqrt3 : 0 < Real.sqrt 3 := by positivity
-    refine ⟨by linarith [show 0 < s by norm_num [s]], ?_, hz0, ?_⟩
-    · nlinarith
-    · nlinarith
-  have hDneg_sub : Dneg ⊆ Rect := by
-    intro z ⟨⟨hz0, hz1, hz2⟩, hxn⟩
-    simp only [h0, h1, h2] at hz0 hz1 hz2
-    have hsqrt3 : 0 < Real.sqrt 3 := by positivity
-    refine ⟨?_, by linarith [show 0 < s by norm_num [s]], hz0, ?_⟩
-    · nlinarith
-    · nlinarith
-  have hDL_sub : DL ⊆ Rect := by
-    rintro _ ⟨z, ⟨⟨hz0, hz1, hz2⟩, hxp⟩, rfl⟩
-    simp only [h0, h1, h2] at hz0 hz1 hz2
-    have hsqrt3 : 0 < Real.sqrt 3 := by positivity
-    have hs : 0 < s := by norm_num [s]
-    simp only [fL, add_ofLp, reflectY_zero, reflectY_one, tL, pt_zero, pt_one, Rect, Set.mem_ofPred_eq]
-    refine ⟨by nlinarith, by nlinarith, by nlinarith, by linarith⟩
-  have hDR_sub : DR ⊆ Rect := by
-    rintro _ ⟨z, ⟨⟨hz0, hz1, hz2⟩, hxn⟩, rfl⟩
-    simp only [h0, h1, h2] at hz0 hz1 hz2
-    have hsqrt3 : 0 < Real.sqrt 3 := by positivity
-    have hs : 0 < s := by norm_num [s]
-    simp only [fR, add_ofLp, reflectY_zero, reflectY_one, tR, pt_zero, pt_one, Rect, Set.mem_ofPred_eq]
-    refine ⟨by nlinarith, by nlinarith, by nlinarith, by linarith⟩
-  have hDL_prop : ∀ w ∈ DL, Real.sqrt 3 * s / 2 < -Real.sqrt 3 * w.ofLp 0 + w.ofLp 1 ∧ w.ofLp 0 < 0 := by
-    rintro _ ⟨z, ⟨⟨hz0, hz1, hz2⟩, hxp⟩, rfl⟩
-    simp only [h0, h1, h2] at hz0 hz1 hz2
-    have hsqrt3 : 0 < Real.sqrt 3 := by positivity
-    simp only [fL, add_ofLp, reflectY_zero, reflectY_one, tL, pt_zero, pt_one]
-    constructor <;> nlinarith
-  have hDR_prop : ∀ w ∈ DR, Real.sqrt 3 * s / 2 < Real.sqrt 3 * w.ofLp 0 + w.ofLp 1 ∧ 0 < w.ofLp 0 := by
-    rintro _ ⟨z, ⟨⟨hz0, hz1, hz2⟩, hxn⟩, rfl⟩
-    simp only [h0, h1, h2] at hz0 hz1 hz2
-    have hsqrt3 : 0 < Real.sqrt 3 := by positivity
-    simp only [fR, add_ofLp, reflectY_zero, reflectY_one, tR, pt_zero, pt_one]
-    constructor <;> nlinarith
-  have hdisj_pn : Disjoint Dpos Dneg :=
-    Set.disjoint_left.2 (fun z ha hb => by linarith [ha.2, hb.2])
-  have hdisj_pL : Disjoint Dpos DL :=
-    Set.disjoint_left.2 (fun z ha hb => by linarith [ha.2, (hDL_prop z hb).2])
-  have hdisj_nR : Disjoint Dneg DR :=
-    Set.disjoint_left.2 (fun z ha hb => by linarith [ha.2, (hDR_prop z hb).2])
-  have hdisj_pR : Disjoint Dpos DR :=
-    Set.disjoint_left.2 (fun z ha hb => by
-      have hz1 := ha.1.2.1; simp only [h1] at hz1; linarith [(hDR_prop z hb).1])
-  have hdisj_nL : Disjoint Dneg DL :=
-    Set.disjoint_left.2 (fun z ha hb => by
-      have hz2 := ha.1.2.2; simp only [h2] at hz2; linarith [(hDL_prop z hb).1])
-  have hdisj_LR : Disjoint DL DR :=
-    Set.disjoint_left.2 (fun z ha hb => by linarith [(hDL_prop z ha).2, (hDR_prop z hb).2])
-  have hDL_eq : DL = (fun x => x + tL) '' (reflectY '' Dpos) := by
-    ext w; constructor
-    · rintro ⟨x, hx, rfl⟩; exact ⟨reflectY x, ⟨x, hx, rfl⟩, rfl⟩
-    · rintro ⟨y, ⟨x, hx, rfl⟩, rfl⟩; exact ⟨x, hx, rfl⟩
-  have hDR_eq : DR = (fun x => x + tR) '' (reflectY '' Dneg) := by
-    ext w; constructor
-    · rintro ⟨x, hx, rfl⟩; exact ⟨reflectY x, ⟨x, hx, rfl⟩, rfl⟩
-    · rintro ⟨y, ⟨x, hx, rfl⟩, rfl⟩; exact ⟨x, hx, rfl⟩
-  have hDL_vol : volume DL = volume Dpos := by
-    rw [hDL_eq, volume_add_right_image tL (isOpen_linearIso_image reflectY hDpos_open).measurableSet,
-      volume_linearIso_image reflectY hDpos_open.measurableSet]
-  have hDR_vol : volume DR = volume Dneg := by
-    rw [hDR_eq, volume_add_right_image tR (isOpen_linearIso_image reflectY hDneg_open).measurableSet,
-      volume_linearIso_image reflectY hDneg_open.measurableSet]
-  have hDL_meas : MeasurableSet DL := by
-    rw [hDL_eq]
-    exact (isOpen_addRight_image tL (isOpen_linearIso_image reflectY hDpos_open)).measurableSet
-  have hDR_meas : MeasurableSet DR := by
-    rw [hDR_eq]
-    exact (isOpen_addRight_image tR (isOpen_linearIso_image reflectY hDneg_open)).measurableSet
-  have hsum : volume Dpos + volume Dneg + volume DL + volume DR ≤ volume Rect := by
-    have hunion : Dpos ∪ Dneg ∪ DL ∪ DR ⊆ Rect :=
-      Set.union_subset (Set.union_subset (Set.union_subset hDpos_sub hDneg_sub) hDL_sub) hDR_sub
-    calc volume Dpos + volume Dneg + volume DL + volume DR
-        = volume (Dpos ∪ Dneg) + volume DL + volume DR := by
-          rw [measure_union hdisj_pn hDneg_open.measurableSet]
-      _ = volume (Dpos ∪ Dneg ∪ DL) + volume DR := by
-          rw [measure_union (Disjoint.union_left hdisj_pL hdisj_nL) hDL_meas]
-      _ = volume (Dpos ∪ Dneg ∪ DL ∪ DR) := by
-          rw [measure_union (Disjoint.union_left (Disjoint.union_left hdisj_pR hdisj_nR) hdisj_LR) hDR_meas]
-      _ ≤ volume Rect := measure_mono hunion
-  have hDelta_cov : Delta ⊆ Dpos ∪ Dneg ∪ Lx := by
-    intro z hz
-    rcases lt_trichotomy (z.ofLp 0) 0 with hn | h0 | hp
-    · exact Or.inl (Or.inr ⟨hz, hn⟩)
-    · exact Or.inr (by simp [Lx, h0])
-    · exact Or.inl (Or.inl ⟨hz, hp⟩)
-  have hLx : volume Lx = 0 := volume_line_zero (Or.inl one_ne_zero)
-  have hDelta_le : volume Delta ≤ volume Dpos + volume Dneg := by
-    calc volume Delta ≤ volume (Dpos ∪ Dneg ∪ Lx) := measure_mono hDelta_cov
-      _ ≤ volume (Dpos ∪ Dneg) + volume Lx := measure_union_le _ _
-      _ ≤ volume Dpos + volume Dneg := by rw [hLx, add_zero]; exact measure_union_le Dpos Dneg
-  have hRect_vol : volume Rect = ENNReal.ofReal (s ^ 2 * Real.sqrt 3 / 2) := by
-    rw [volume_box_Ioo (-s / 2) (s / 2) 0 (Real.sqrt 3 * s / 2)
-      (by norm_num [s]) (by norm_num [s]; positivity)]
-    congr 1; ring
-  have h2Delta : 2 * volume Delta ≤ ENNReal.ofReal (s ^ 2 * Real.sqrt 3 / 2) := by
-    calc 2 * volume Delta = volume Delta + volume Delta := two_mul _
-      _ ≤ (volume Dpos + volume Dneg) + (volume Dpos + volume Dneg) := add_le_add hDelta_le hDelta_le
-      _ = volume Dpos + volume Dneg + volume DL + volume DR := by rw [hDL_vol, hDR_vol]; ring
-      _ ≤ volume Rect := hsum
-      _ = ENNReal.ofReal (s ^ 2 * Real.sqrt 3 / 2) := hRect_vol
-  have hdiv : volume Delta ≤ ENNReal.ofReal (s ^ 2 * Real.sqrt 3 / 2) / 2 := by
-    rw [ENNReal.le_div_iff_mul_le (Or.inl (by norm_num)) (Or.inl (by norm_num))]
-    simpa [mul_comm] using h2Delta
-  refine le_trans hdiv ?_
-  have hhalf : (2 : ENNReal)⁻¹ = ENNReal.ofReal (1 / 2) := by
-    rw [one_div, ENNReal.ofReal_inv_of_pos (by norm_num), ENNReal.ofReal_ofNat]
-  rw [div_eq_mul_inv, hhalf, ← ENNReal.ofReal_mul (by norm_num [s]; positivity)]
-  have hring : s ^ 2 * Real.sqrt 3 / 2 * (1 / 2) = s ^ 2 * Real.sqrt 3 / 4 := by ring
-  rw [hring]
+  have h3 : 0 < Real.sqrt 3 := by positivity
+  have hs : (0 : ℝ) < s := by norm_num [s]
+  have c0 : Continuous fun z : Plane => z.ofLp 0 := PiLp.continuous_apply 2 _ 0
+  let P : Set Plane := { z ∈ Delta | 0 < z.ofLp 0 }
+  let N : Set Plane := { z ∈ Delta | z.ofLp 0 ≤ 0 }
+  let DR := (fun w : Plane => -w + pt (s / 2) (Real.sqrt 3 * s / 2)) ⁻¹' P
+  let DL := (fun w : Plane => -w + pt (-s / 2) (Real.sqrt 3 * s / 2)) ⁻¹' N
+  have hD : ∀ z ∈ Delta, 0 < z.ofLp 1 ∧ Real.sqrt 3 * z.ofLp 0 + z.ofLp 1 < Real.sqrt 3 * s / 2 ∧
+      -Real.sqrt 3 * z.ofLp 0 + z.ofLp 1 < Real.sqrt 3 * s / 2 := fun z ⟨a, b, c⟩ => by
+    simp only [h0, h1, h2] at a b c; exact ⟨a, by linarith, by linarith⟩
+  have hDR : ∀ w ∈ DR, w.ofLp 1 < Real.sqrt 3 * s / 2 ∧
+      Real.sqrt 3 * s / 2 < Real.sqrt 3 * w.ofLp 0 + w.ofLp 1 ∧ w.ofLp 0 < s / 2 := fun w ⟨hw, hp⟩ => by
+    obtain ⟨a, b, c⟩ := hD _ hw; simp at a b c hp; exact ⟨by linarith, by linarith, by linarith⟩
+  have hDL : ∀ w ∈ DL, w.ofLp 1 < Real.sqrt 3 * s / 2 ∧
+      Real.sqrt 3 * s / 2 < -Real.sqrt 3 * w.ofLp 0 + w.ofLp 1 ∧ -s / 2 ≤ w.ofLp 0 := fun w ⟨hw, hp⟩ => by
+    obtain ⟨a, b, c⟩ := hD _ hw; simp at a b c hp; exact ⟨by linarith, by linarith, by linarith⟩
+  have mDL : MeasurableSet DL := (continuous_neg.add continuous_const).measurable
+    (Delta_isOpen.measurableSet.inter (measurableSet_le c0.measurable measurable_const))
+  have mDR : MeasurableSet DR := ((Delta_isOpen.inter (isOpen_lt continuous_const c0)).preimage
+    (continuous_neg.add continuous_const)).measurableSet
+  have hR := volume_box_Ico (-s / 2) (s / 2) 0 (Real.sqrt 3 * s / 2) (by linarith) (by positivity)
+  rw [show (s / 2 - -s / 2) * (Real.sqrt 3 * s / 2 - 0) = 2 * (s ^ 2 * Real.sqrt 3 / 4) by ring,
+    ENNReal.ofReal_mul (by norm_num), ENNReal.ofReal_ofNat] at hR
+  rw [← ENNReal.mul_le_mul_iff_right two_ne_zero ENNReal.ofNat_ne_top, ← hR, two_mul]
+  calc volume Delta + volume Delta ≤ volume Delta + (volume DR + volume DL) := by
+        gcongr
+        rw [show volume DR = volume P from vol_pre (.neg ℝ) _ P,
+          show volume DL = volume N from vol_pre (.neg ℝ) _ N]
+        exact (measure_mono fun z hz => (lt_or_ge 0 (z.ofLp 0)).imp (⟨hz, ·⟩) (⟨hz, ·⟩)).trans
+          (measure_union_le P N)
+    _ = volume (Delta ∪ DR ∪ DL) := by
+        rw [measure_union _ mDL, measure_union _ mDR, add_assoc]
+        · exact Set.disjoint_left.2 fun z ha hb => by linarith [(hD z ha).2.1, (hDR z hb).2.1]
+        · exact Set.disjoint_left.2 fun z ha hb => by
+            have := (hDL z hb).2.1
+            rcases ha with ha | ha
+            · linarith [(hD z ha).2.2]
+            · linarith [(hDR z ha).2.1, (hDR z ha).1]
+    _ ≤ _ := measure_mono fun z hz => by
+        rcases hz with (hz | hz) | hz
+        · obtain ⟨a, b, c⟩ := hD z hz; refine ⟨?_, ?_, by linarith, by linarith⟩ <;> nlinarith
+        · obtain ⟨a, b, c⟩ := hDR z hz; refine ⟨?_, by linarith, ?_, by linarith⟩ <;> nlinarith
+        · obtain ⟨a, b, c⟩ := hDL z hz; refine ⟨by linarith, ?_, ?_, by linarith⟩ <;> nlinarith
 
 lemma cone_mem_K {a b c w : Plane} {α β : ℝ}
     (hab : dist a b = 1) (hac : dist a c = 1) (hbc : dist b c = 1)
@@ -1393,293 +1137,33 @@ lemma Delta_sub_S2 : Delta ⊆ S2 := by
   change x ^ 2 + y ^ 2 < rad ^ 2
   nlinarith
 
-lemma volume_translate_linearIso (p : Plane) {ρ : ℝ} (e : Plane ≃ₗᵢ[ℝ] Plane)
-    {A : Set Plane} (hA : A = (fun x => x + p) '' (e '' sec0 ρ)) :
-    volume A = volume (sec0 ρ) := by
-  rw [hA, volume_add_right_image p (isOpen_linearIso_image e (sec0_isOpen ρ)).measurableSet,
-    volume_linearIso_image e (sec0_isOpen ρ).measurableSet]
+lemma vol_le (e : Plane ≃ₗᵢ[ℝ] Plane) (p : Plane) {ρ : ℝ} {A : Set Plane}
+    (h : ∀ w ∈ sec0 ρ, e w + p ∈ A) : volume (sec0 ρ) ≤ volume A :=
+  (measure_mono (t := (fun w => e w + p) ⁻¹' A) h).trans_eq (vol_pre e p A)
 
-@[simp] lemma lie_neg_apply (x : Plane) : LinearIsometryEquiv.neg ℝ x = -x := rfl
+lemma volume_S0 : volume (sec0 rad) ≤ volume S0 :=
+  vol_le (rot60.trans (.neg ℝ)) p0 fun w ⟨hwn, hw1, hw2⟩ => by
+    refine ⟨by simpa [dist_eq_norm] using hwn, ?_, ?_⟩ <;> simp [h1, h2, p0, v0] <;> nlinarith [sq3]
 
-lemma volume_S0 : volume S0 = volume (sec0 rad) := by
-  refine volume_translate_linearIso p0 (rot60.trans (LinearIsometryEquiv.neg ℝ)) ?_
-  ext z
-  simp only [S0, Set.mem_ofPred_eq, Set.mem_image, LinearIsometryEquiv.trans_apply, lie_neg_apply]
-  have hsq3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  constructor
-  · rintro ⟨hdist, hz1, hz2⟩
-    refine ⟨-(rot60 (rot60.symm (-(z - p0)))), ?_, by simp⟩
-    refine ⟨rot60.symm (-(z - p0)), ?_, rfl⟩
-    refine ⟨?_, ?_, ?_⟩
-    · rw [rot60.symm.norm_map, norm_neg, ← dist_eq_norm]; exact hdist
-    · simp only [rot60_symm_one, neg_ofLp, sub_ofLp, p0, smul_ofLp, v0, pt_zero, pt_one]
-      simp only [h2] at hz2
-      have hcalc : -Real.sqrt 3 / 2 * -(z.ofLp 0 - s * 0) + -(z.ofLp 1 - s * (Real.sqrt 3 / 2)) / 2 =
-          (Real.sqrt 3 * s / 2 - (-Real.sqrt 3 * z.ofLp 0 + z.ofLp 1)) / 2 := by
-        calc -Real.sqrt 3 / 2 * -(z.ofLp 0 - s * 0) + -(z.ofLp 1 - s * (Real.sqrt 3 / 2)) / 2
-            = (Real.sqrt 3 * z.ofLp 0 - z.ofLp 1) / 2 + s * Real.sqrt 3 / 4 := by ring
-          _ = (Real.sqrt 3 * s / 2 - (-Real.sqrt 3 * z.ofLp 0 + z.ofLp 1)) / 2 := by ring
-      rw [hcalc]
-      linarith
-    · simp only [rot60_symm_zero, rot60_symm_one, neg_ofLp, sub_ofLp, p0, smul_ofLp, v0, pt_zero, pt_one]
-      simp only [h1] at hz1
-      have hcalc : Real.sqrt 3 * (-(z.ofLp 0 - s * 0) / 2 + Real.sqrt 3 / 2 * -(z.ofLp 1 - s * (Real.sqrt 3 / 2))) -
-          (-Real.sqrt 3 / 2 * -(z.ofLp 0 - s * 0) + -(z.ofLp 1 - s * (Real.sqrt 3 / 2)) / 2) =
-          Real.sqrt 3 * s / 2 - (Real.sqrt 3 * z.ofLp 0 + z.ofLp 1) := by
-        calc Real.sqrt 3 * (-(z.ofLp 0 - s * 0) / 2 + Real.sqrt 3 / 2 * -(z.ofLp 1 - s * (Real.sqrt 3 / 2))) -
-            (-Real.sqrt 3 / 2 * -(z.ofLp 0 - s * 0) + -(z.ofLp 1 - s * (Real.sqrt 3 / 2)) / 2)
-            = -Real.sqrt 3 * z.ofLp 0 - (Real.sqrt 3 * Real.sqrt 3 - 1) / 2 * z.ofLp 1 +
-                s * Real.sqrt 3 * (Real.sqrt 3 * Real.sqrt 3 - 1) / 4 := by ring
-          _ = Real.sqrt 3 * s / 2 - (Real.sqrt 3 * z.ofLp 0 + z.ofLp 1) := by rw [hsq3]; ring
-      rw [← sub_pos, hcalc]
-      linarith
-  · rintro ⟨_, ⟨w, hw, rfl⟩, rfl⟩
-    rcases hw with ⟨hwn, hw1, hw2⟩
-    refine ⟨?_, ?_, ?_⟩
-    · simpa [dist_eq_norm] using hwn
-    · simp only [h1, add_ofLp, neg_ofLp, rot60_zero, rot60_one, p0, smul_ofLp, v0, pt_zero, pt_one]
-      have hcalc : Real.sqrt 3 * s / 2 - (Real.sqrt 3 * (-(w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) + s * 0) +
-          (-(Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2) + s * (Real.sqrt 3 / 2))) =
-          Real.sqrt 3 * w.ofLp 0 - w.ofLp 1 := by
-        calc Real.sqrt 3 * s / 2 - (Real.sqrt 3 * (-(w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) + s * 0) +
-            (-(Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2) + s * (Real.sqrt 3 / 2)))
-            = Real.sqrt 3 * w.ofLp 0 - (Real.sqrt 3 * Real.sqrt 3 - 1) / 2 * w.ofLp 1 := by ring
-          _ = Real.sqrt 3 * w.ofLp 0 - w.ofLp 1 := by rw [hsq3]; ring
-      rw [hcalc]
-      linarith
-    · simp only [h2, add_ofLp, neg_ofLp, rot60_zero, rot60_one, p0, smul_ofLp, v0, pt_zero, pt_one]
-      have hcalc : Real.sqrt 3 * s / 2 - (-Real.sqrt 3 * (-(w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) + s * 0) +
-          (-(Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2) + s * (Real.sqrt 3 / 2))) =
-          2 * w.ofLp 1 := by
-        calc Real.sqrt 3 * s / 2 - (-Real.sqrt 3 * (-(w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) + s * 0) +
-            (-(Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2) + s * (Real.sqrt 3 / 2)))
-            = (Real.sqrt 3 * Real.sqrt 3 + 1) / 2 * w.ofLp 1 := by ring
-          _ = 2 * w.ofLp 1 := by rw [hsq3]; ring
-      rw [hcalc]
-      linarith
+lemma volume_S1 : volume (sec0 rad) ≤ volume S1 :=
+  vol_le (.refl ℝ Plane) p1 fun w ⟨hwn, hw1, hw2⟩ => by
+    refine ⟨by simpa [dist_eq_norm] using hwn, ?_, ?_⟩ <;> simp [h0, h2, p1, v1] <;> linarith
 
-lemma volume_S1 : volume S1 = volume (sec0 rad) := by
-  have hS1 : S1 = (fun x => x + p1) '' sec0 rad := by
-    ext z
-    simp only [S1, Set.mem_ofPred_eq, Set.mem_image]
-    constructor
-    · rintro ⟨hdist, hz0, hz2⟩
-      refine ⟨z - p1, ⟨?_, ?_, ?_⟩, sub_add_cancel z p1⟩
-      · simpa [dist_eq_norm] using hdist
-      · simpa [h0, p1, v1] using hz0
-      · simp only [h2] at hz2
-        simp only [sub_ofLp, p1, smul_ofLp, v1, pt_zero, pt_one]
-        nlinarith
-    · rintro ⟨w, ⟨hwn, hw1, hw2⟩, rfl⟩
-      refine ⟨?_, ?_, ?_⟩
-      · simpa [dist_eq_norm] using hwn
-      · simpa [h0, p1, v1] using hw1
-      · simp only [h2, add_ofLp, p1, smul_ofLp, v1, pt_zero, pt_one]
-        nlinarith
-  rw [hS1, volume_add_right_image p1 (sec0_isOpen rad).measurableSet]
+lemma volume_S2 : volume (sec0 rad) ≤ volume S2 :=
+  vol_le (rot60.trans rot60) p2 fun w ⟨hwn, hw1, hw2⟩ => by
+    refine ⟨by simpa [dist_eq_norm] using hwn, ?_, ?_⟩ <;> simp [h0, h1, p2, v2] <;> nlinarith [sq3]
 
-lemma volume_S2 : volume S2 = volume (sec0 rad) := by
-  refine volume_translate_linearIso p2 (rot60.trans rot60) ?_
-  ext z
-  simp only [S2, Set.mem_ofPred_eq, Set.mem_image, LinearIsometryEquiv.trans_apply]
-  have hsq3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  have hsq3' : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  constructor
-  · rintro ⟨hdist, hz0, hz1⟩
-    refine ⟨rot60 (rot60 (rot60.symm (rot60.symm (z - p2)))), ?_, by simp⟩
-    refine ⟨rot60.symm (rot60.symm (z - p2)), ⟨?_, ?_, ?_⟩, rfl⟩
-    · rw [rot60.symm.norm_map, rot60.symm.norm_map, ← dist_eq_norm]; exact hdist
-    · simp only [rot60_symm_zero, rot60_symm_one, sub_ofLp, p2, smul_ofLp, v2, pt_zero, pt_one]
-      simp only [h1] at hz1
-      have hcalc : -Real.sqrt 3 / 2 * ((z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * (z.ofLp 1 - s * 0)) +
-          (-Real.sqrt 3 / 2 * (z.ofLp 0 - s * (1 / 2)) + (z.ofLp 1 - s * 0) / 2) / 2 =
-          (Real.sqrt 3 * s / 2 - (Real.sqrt 3 * z.ofLp 0 + z.ofLp 1)) / 2 := by
-        calc -Real.sqrt 3 / 2 * ((z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * (z.ofLp 1 - s * 0)) +
-            (-Real.sqrt 3 / 2 * (z.ofLp 0 - s * (1 / 2)) + (z.ofLp 1 - s * 0) / 2) / 2
-            = -Real.sqrt 3 * z.ofLp 0 / 2 - (Real.sqrt 3 * Real.sqrt 3 - 1) / 4 * z.ofLp 1 +
-                Real.sqrt 3 * s / 4 := by ring
-          _ = (Real.sqrt 3 * s / 2 - (Real.sqrt 3 * z.ofLp 0 + z.ofLp 1)) / 2 := by rw [hsq3]; ring
-      rw [hcalc]
-      linarith
-    · simp only [rot60_symm_zero, rot60_symm_one, sub_ofLp, p2, smul_ofLp, v2, pt_zero, pt_one]
-      simp only [h0] at hz0
-      have hcalc : Real.sqrt 3 * (((z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * (z.ofLp 1 - s * 0)) / 2 +
-            Real.sqrt 3 / 2 * (-Real.sqrt 3 / 2 * (z.ofLp 0 - s * (1 / 2)) + (z.ofLp 1 - s * 0) / 2)) -
-          (-Real.sqrt 3 / 2 * ((z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * (z.ofLp 1 - s * 0)) +
-            (-Real.sqrt 3 / 2 * (z.ofLp 0 - s * (1 / 2)) + (z.ofLp 1 - s * 0) / 2) / 2) =
-          2 * z.ofLp 1 := by
-        calc Real.sqrt 3 * (((z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * (z.ofLp 1 - s * 0)) / 2 +
-              Real.sqrt 3 / 2 * (-Real.sqrt 3 / 2 * (z.ofLp 0 - s * (1 / 2)) + (z.ofLp 1 - s * 0) / 2)) -
-            (-Real.sqrt 3 / 2 * ((z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * (z.ofLp 1 - s * 0)) +
-              (-Real.sqrt 3 / 2 * (z.ofLp 0 - s * (1 / 2)) + (z.ofLp 1 - s * 0) / 2) / 2)
-            = Real.sqrt 3 * (3 - Real.sqrt 3 ^ 2) / 4 * (z.ofLp 0 - s / 2) +
-                (3 * Real.sqrt 3 ^ 2 - 1) / 4 * z.ofLp 1 := by ring
-          _ = 2 * z.ofLp 1 := by rw [hsq3']; ring
-      rw [← sub_pos, hcalc]
-      linarith
-  · rintro ⟨_, ⟨w, ⟨hwn, hw1, hw2⟩, rfl⟩, rfl⟩
-    refine ⟨?_, ?_, ?_⟩
-    · simpa [dist_eq_norm] using hwn
-    · simp only [h0, add_ofLp, rot60_zero, rot60_one, p2, smul_ofLp, v2, pt_one]
-      have hcalc : Real.sqrt 3 / 2 * (w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) +
-            (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2) / 2 + s * 0 =
-          (Real.sqrt 3 * w.ofLp 0 - w.ofLp 1) / 2 := by
-        calc Real.sqrt 3 / 2 * (w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) +
-              (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2) / 2 + s * 0
-            = Real.sqrt 3 * w.ofLp 0 / 2 - (Real.sqrt 3 ^ 2 - 1) / 4 * w.ofLp 1 := by ring
-          _ = (Real.sqrt 3 * w.ofLp 0 - w.ofLp 1) / 2 := by rw [hsq3']; ring
-      rw [hcalc]
-      linarith
-    · simp only [h1, add_ofLp, rot60_zero, rot60_one, p2, smul_ofLp, v2, pt_zero, pt_one]
-      have hcalc : Real.sqrt 3 * s / 2 -
-          (Real.sqrt 3 * ((w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) / 2 -
-            Real.sqrt 3 / 2 * (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2) + s * (1 / 2)) +
-          (Real.sqrt 3 / 2 * (w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) +
-            (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2) / 2 + s * 0)) =
-          2 * w.ofLp 1 := by
-        have hsq3_3 : Real.sqrt 3 ^ 3 = 3 * Real.sqrt 3 := by rw [pow_succ, hsq3']
-        nlinarith [hsq3', hsq3_3]
-      rw [hcalc]
-      linarith
+lemma volume_B0 : volume (sec0 r) ≤ volume B0 :=
+  vol_le rot60 p0 fun w ⟨hwn, hw1, hw2⟩ => by
+    refine ⟨by simpa [dist_eq_norm] using hwn, ?_, ?_⟩ <;> simp [h1, h2, p0, v0] <;> nlinarith [sq3]
 
-lemma volume_B0 : volume B0 = volume (sec0 r) := by
-  refine volume_translate_linearIso p0 rot60 ?_
-  ext z
-  simp only [B0, Set.mem_ofPred_eq, Set.mem_image]
-  have hsq3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  have hsq3' : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  constructor
-  · rintro ⟨hdist, hz1, hz2⟩
-    refine ⟨rot60 (rot60.symm (z - p0)), ⟨rot60.symm (z - p0), ⟨?_, ?_, ?_⟩, rfl⟩,
-        by rw [rot60.apply_symm_apply, sub_add_cancel]⟩
-    · rw [rot60.symm.norm_map, ← dist_eq_norm]; exact hdist
-    · simp only [rot60_symm_one, sub_ofLp, p0, smul_ofLp, v0, pt_zero, pt_one]
-      simp only [h2] at hz2
-      have hcalc : -Real.sqrt 3 / 2 * (z.ofLp 0 - s * 0) + (z.ofLp 1 - s * (Real.sqrt 3 / 2)) / 2 =
-          -(Real.sqrt 3 * s / 2 - (-Real.sqrt 3 * z.ofLp 0 + z.ofLp 1)) / 2 := by ring
-      rw [hcalc]
-      linarith
-    · simp only [rot60_symm_zero, rot60_symm_one, sub_ofLp, p0, smul_ofLp, v0, pt_zero, pt_one]
-      simp only [h1] at hz1
-      have hcalc : Real.sqrt 3 * ((z.ofLp 0 - s * 0) / 2 + Real.sqrt 3 / 2 * (z.ofLp 1 - s * (Real.sqrt 3 / 2))) -
-          (-Real.sqrt 3 / 2 * (z.ofLp 0 - s * 0) + (z.ofLp 1 - s * (Real.sqrt 3 / 2)) / 2) =
-          -(Real.sqrt 3 * s / 2 - (Real.sqrt 3 * z.ofLp 0 + z.ofLp 1)) := by
-        calc Real.sqrt 3 * ((z.ofLp 0 - s * 0) / 2 + Real.sqrt 3 / 2 * (z.ofLp 1 - s * (Real.sqrt 3 / 2))) -
-            (-Real.sqrt 3 / 2 * (z.ofLp 0 - s * 0) + (z.ofLp 1 - s * (Real.sqrt 3 / 2)) / 2)
-            = Real.sqrt 3 * z.ofLp 0 + (Real.sqrt 3 ^ 2 - 1) / 2 * z.ofLp 1 -
-                s * Real.sqrt 3 * (Real.sqrt 3 ^ 2 - 1) / 4 := by ring
-          _ = -(Real.sqrt 3 * s / 2 - (Real.sqrt 3 * z.ofLp 0 + z.ofLp 1)) := by rw [hsq3']; ring
-      rw [← sub_pos, hcalc]
-      linarith
-  · rintro ⟨_, ⟨w, ⟨hwn, hw1, hw2⟩, rfl⟩, rfl⟩
-    refine ⟨?_, ?_, ?_⟩
-    · simpa [dist_eq_norm] using hwn
-    · simp only [h1, add_ofLp, rot60_zero, rot60_one, p0, smul_ofLp, v0, pt_zero, pt_one]
-      have hcalc : Real.sqrt 3 * s / 2 - (Real.sqrt 3 * (w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1 + s * 0) +
-          (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2 + s * (Real.sqrt 3 / 2))) =
-          -(Real.sqrt 3 * w.ofLp 0 - w.ofLp 1) := by
-        calc Real.sqrt 3 * s / 2 - (Real.sqrt 3 * (w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1 + s * 0) +
-            (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2 + s * (Real.sqrt 3 / 2)))
-            = -Real.sqrt 3 * w.ofLp 0 + (Real.sqrt 3 ^ 2 - 1) / 2 * w.ofLp 1 := by ring
-          _ = -(Real.sqrt 3 * w.ofLp 0 - w.ofLp 1) := by rw [hsq3']; ring
-      rw [hcalc]
-      linarith
-    · simp only [h2, add_ofLp, rot60_zero, rot60_one, p0, smul_ofLp, v0, pt_zero, pt_one]
-      have hcalc : Real.sqrt 3 * s / 2 - (-Real.sqrt 3 * (w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1 + s * 0) +
-          (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2 + s * (Real.sqrt 3 / 2))) =
-          -(2 * w.ofLp 1) := by
-        calc Real.sqrt 3 * s / 2 - (-Real.sqrt 3 * (w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1 + s * 0) +
-            (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2 + s * (Real.sqrt 3 / 2)))
-            = -(Real.sqrt 3 ^ 2 + 1) / 2 * w.ofLp 1 := by ring
-          _ = -(2 * w.ofLp 1) := by rw [hsq3']; ring
-      rw [hcalc]
-      linarith
+lemma volume_B1 : volume (sec0 r) ≤ volume B1 :=
+  vol_le (.neg ℝ) p1 fun w ⟨hwn, hw1, hw2⟩ => by
+    refine ⟨by simpa [dist_eq_norm] using hwn, ?_, ?_⟩ <;> simp [h0, h2, p1, v1] <;> linarith
 
-lemma volume_B1 : volume B1 = volume (sec0 r) := by
-  refine volume_translate_linearIso p1 (LinearIsometryEquiv.neg ℝ) ?_
-  ext z
-  simp only [B1, Set.mem_ofPred_eq, Set.mem_image, lie_neg_apply]
-  constructor
-  · rintro ⟨hdist, hz0, hz2⟩
-    refine ⟨-(-(z - p1)), ⟨-(z - p1), ⟨?_, ?_, ?_⟩, rfl⟩, by simp⟩
-    · rw [norm_neg, ← dist_eq_norm]; exact hdist
-    · simp only [neg_ofLp, sub_ofLp, p1, smul_ofLp, v1, pt_one]
-      simp only [h0] at hz0
-      linarith
-    · simp only [neg_ofLp, sub_ofLp, p1, smul_ofLp, v1, pt_zero, pt_one]
-      simp only [h2] at hz2
-      nlinarith
-  · rintro ⟨_, ⟨w, ⟨hwn, hw1, hw2⟩, rfl⟩, rfl⟩
-    refine ⟨?_, ?_, ?_⟩
-    · simpa [dist_eq_norm] using hwn
-    · simp only [h0, add_ofLp, neg_ofLp, p1, smul_ofLp, v1, pt_one]
-      linarith
-    · simp only [h2, add_ofLp, neg_ofLp, p1, smul_ofLp, v1, pt_zero, pt_one]
-      nlinarith
-
-lemma volume_B2 : volume B2 = volume (sec0 r) := by
-  refine volume_translate_linearIso p2 (rot60.trans (rot60.trans (LinearIsometryEquiv.neg ℝ))) ?_
-  ext z
-  simp only [B2, Set.mem_ofPred_eq, Set.mem_image, LinearIsometryEquiv.trans_apply, lie_neg_apply]
-  have hsq3 : Real.sqrt 3 * Real.sqrt 3 = 3 := Real.mul_self_sqrt (by norm_num)
-  have hsq3' : Real.sqrt 3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  constructor
-  · rintro ⟨hdist, hz0, hz1⟩
-    refine ⟨-(rot60 (rot60 (rot60.symm (rot60.symm (-(z - p2)))))), ?_, by simp⟩
-    refine ⟨rot60.symm (rot60.symm (-(z - p2))), ⟨?_, ?_, ?_⟩, rfl⟩
-    · rw [rot60.symm.norm_map, rot60.symm.norm_map, norm_neg, ← dist_eq_norm]; exact hdist
-    · simp only [rot60_symm_zero, rot60_symm_one, neg_ofLp, sub_ofLp, p2, smul_ofLp, v2, pt_zero, pt_one]
-      simp only [h1] at hz1
-      have hcalc : -Real.sqrt 3 / 2 * (-(z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * -(z.ofLp 1 - s * 0)) +
-          (-Real.sqrt 3 / 2 * -(z.ofLp 0 - s * (1 / 2)) + -(z.ofLp 1 - s * 0) / 2) / 2 =
-          -(Real.sqrt 3 * s / 2 - (Real.sqrt 3 * z.ofLp 0 + z.ofLp 1)) / 2 := by
-        calc -Real.sqrt 3 / 2 * (-(z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * -(z.ofLp 1 - s * 0)) +
-            (-Real.sqrt 3 / 2 * -(z.ofLp 0 - s * (1 / 2)) + -(z.ofLp 1 - s * 0) / 2) / 2
-            = Real.sqrt 3 * z.ofLp 0 / 2 + (Real.sqrt 3 ^ 2 - 1) / 4 * z.ofLp 1 -
-                Real.sqrt 3 * s / 4 := by ring
-          _ = -(Real.sqrt 3 * s / 2 - (Real.sqrt 3 * z.ofLp 0 + z.ofLp 1)) / 2 := by rw [hsq3']; ring
-      rw [hcalc]
-      linarith
-    · simp only [rot60_symm_zero, rot60_symm_one, neg_ofLp, sub_ofLp, p2, smul_ofLp, v2, pt_zero, pt_one]
-      simp only [h0] at hz0
-      have hcalc : Real.sqrt 3 * ((-(z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * -(z.ofLp 1 - s * 0)) / 2 +
-            Real.sqrt 3 / 2 * (-Real.sqrt 3 / 2 * -(z.ofLp 0 - s * (1 / 2)) + -(z.ofLp 1 - s * 0) / 2)) -
-          (-Real.sqrt 3 / 2 * (-(z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * -(z.ofLp 1 - s * 0)) +
-            (-Real.sqrt 3 / 2 * -(z.ofLp 0 - s * (1 / 2)) + -(z.ofLp 1 - s * 0) / 2) / 2) =
-          -(2 * z.ofLp 1) := by
-        calc Real.sqrt 3 * ((-(z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * -(z.ofLp 1 - s * 0)) / 2 +
-              Real.sqrt 3 / 2 * (-Real.sqrt 3 / 2 * -(z.ofLp 0 - s * (1 / 2)) + -(z.ofLp 1 - s * 0) / 2)) -
-            (-Real.sqrt 3 / 2 * (-(z.ofLp 0 - s * (1 / 2)) / 2 + Real.sqrt 3 / 2 * -(z.ofLp 1 - s * 0)) +
-              (-Real.sqrt 3 / 2 * -(z.ofLp 0 - s * (1 / 2)) + -(z.ofLp 1 - s * 0) / 2) / 2)
-            = -Real.sqrt 3 * (3 - Real.sqrt 3 ^ 2) / 4 * (z.ofLp 0 - s / 2) -
-                (3 * Real.sqrt 3 ^ 2 - 1) / 4 * z.ofLp 1 := by ring
-          _ = -(2 * z.ofLp 1) := by rw [hsq3']; ring
-      rw [← sub_pos, hcalc]
-      linarith
-  · rintro ⟨_, ⟨w, ⟨hwn, hw1, hw2⟩, rfl⟩, rfl⟩
-    refine ⟨?_, ?_, ?_⟩
-    · simpa [dist_eq_norm] using hwn
-    · simp only [h0, add_ofLp, neg_ofLp, rot60_zero, rot60_one, p2, smul_ofLp, v2, pt_one]
-      have hcalc : -(Real.sqrt 3 / 2 * (w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) +
-            (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2) / 2) + s * 0 =
-          -(Real.sqrt 3 * w.ofLp 0 - w.ofLp 1) / 2 := by
-        calc -(Real.sqrt 3 / 2 * (w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) +
-              (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2) / 2) + s * 0
-            = -Real.sqrt 3 * w.ofLp 0 / 2 + (Real.sqrt 3 ^ 2 - 1) / 4 * w.ofLp 1 := by ring
-          _ = -(Real.sqrt 3 * w.ofLp 0 - w.ofLp 1) / 2 := by rw [hsq3']; ring
-      rw [hcalc]
-      linarith
-    · simp only [h1, add_ofLp, neg_ofLp, rot60_zero, rot60_one, p2, smul_ofLp, v2, pt_zero, pt_one]
-      have hcalc : Real.sqrt 3 * s / 2 -
-          (Real.sqrt 3 * (-((w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) / 2 -
-            Real.sqrt 3 / 2 * (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2)) + s * (1 / 2)) +
-          (-(Real.sqrt 3 / 2 * (w.ofLp 0 / 2 - Real.sqrt 3 / 2 * w.ofLp 1) +
-            (Real.sqrt 3 / 2 * w.ofLp 0 + w.ofLp 1 / 2) / 2) + s * 0)) =
-          -(2 * w.ofLp 1) := by
-        have hsq3_3 : Real.sqrt 3 ^ 3 = 3 * Real.sqrt 3 := by rw [pow_succ, hsq3']
-        nlinarith [hsq3', hsq3_3]
-      rw [hcalc]
-      linarith
+lemma volume_B2 : volume (sec0 r) ≤ volume B2 :=
+  vol_le (rot60.trans (rot60.trans (.neg ℝ))) p2 fun w ⟨hwn, hw1, hw2⟩ => by
+    refine ⟨by simpa [dist_eq_norm] using hwn, ?_, ?_⟩ <;> simp [h0, h1, p2, v2] <;> nlinarith [sq3]
 
 noncomputable def areaLo : ℝ := (Real.pi / 2) * (rad ^ 2 + r ^ 2) - (Real.sqrt 3 / 2) * s ^ 2
 
@@ -1783,15 +1267,15 @@ lemma volume_interior_K_ge : ENNReal.ofReal areaLo ≤ volume (interior K) := by
   have hD_le_S1 : volume Delta ≤ volume S1 := measure_mono Delta_sub_S1
   have hD_le_S2 : volume Delta ≤ volume S2 := measure_mono Delta_sub_S2
   have hC1_ge : ENNReal.ofReal (Real.pi * rad ^ 2 / 6) - ENNReal.ofReal (s ^ 2 * Real.sqrt 3 / 4) ≤ volume C1 := by
-    rw [hC1_vol, volume_S1]
-    exact tsub_le_tsub hsec_rad hD_le
+    rw [hC1_vol]
+    exact tsub_le_tsub (hsec_rad.trans volume_S1) hD_le
   have hC2_ge : ENNReal.ofReal (Real.pi * rad ^ 2 / 6) - ENNReal.ofReal (s ^ 2 * Real.sqrt 3 / 4) ≤ volume C2 := by
-    rw [hC2_vol, volume_S2]
-    exact tsub_le_tsub hsec_rad hD_le
-  have hS0_ge : ENNReal.ofReal (Real.pi * rad ^ 2 / 6) ≤ volume S0 := volume_S0 ▸ hsec_rad
-  have hB0_ge : ENNReal.ofReal (Real.pi * r ^ 2 / 6) ≤ volume B0 := volume_B0 ▸ hsec_r
-  have hB1_ge : ENNReal.ofReal (Real.pi * r ^ 2 / 6) ≤ volume B1 := volume_B1 ▸ hsec_r
-  have hB2_ge : ENNReal.ofReal (Real.pi * r ^ 2 / 6) ≤ volume B2 := volume_B2 ▸ hsec_r
+    rw [hC2_vol]
+    exact tsub_le_tsub (hsec_rad.trans volume_S2) hD_le
+  have hS0_ge : ENNReal.ofReal (Real.pi * rad ^ 2 / 6) ≤ volume S0 := hsec_rad.trans volume_S0
+  have hB0_ge : ENNReal.ofReal (Real.pi * r ^ 2 / 6) ≤ volume B0 := hsec_r.trans volume_B0
+  have hB1_ge : ENNReal.ofReal (Real.pi * r ^ 2 / 6) ≤ volume B1 := hsec_r.trans volume_B1
+  have hB2_ge : ENNReal.ofReal (Real.pi * r ^ 2 / 6) ≤ volume B2 := hsec_r.trans volume_B2
   have htri_nonneg : 0 ≤ s ^ 2 * Real.sqrt 3 / 4 := by norm_num [s]; positivity
   have hrad_sub : s ^ 2 * Real.sqrt 3 / 4 ≤ Real.pi * rad ^ 2 / 6 := by
     have hpi := Real.pi_gt_d4
@@ -1823,6 +1307,8 @@ lemma volume_interior_K_ge : ENNReal.ofReal areaLo ≤ volume (interior K) := by
     _ ≤ volume (interior K) := measure_mono hunion_sub
 
 /-! ### Section 5: Packing density lower bound and disproof -/
+-- Changes in this shortened version (Section 5): rewritten proof (statement unchanged) of
+-- `volume_interior_copy`, now via `vol_pre` and `measure_preimage_add_right`.
 
 lemma K_subset_ball_two : K ⊆ Metric.ball (0 : Plane) 2 := by
   intro z hz
@@ -1949,26 +1435,15 @@ lemma ball_sub_biUnion_cellBox {R : ℝ} (hR : 10 ≤ R) :
 
 lemma volume_interior_copy (b : Bool) (m n : ℤ) :
     volume (interior (copy b m n)) = volume (interior K) := by
-  have hK_meas : MeasurableSet (interior K) := isOpen_interior.measurableSet
-  have hint : interior (isoCopy b m n '' K) = (isoCopy b m n).toHomeomorph '' interior K :=
-    ((isoCopy b m n).toHomeomorph.image_interior K).symm
-  rw [copy, hint]
+  rw [copy, show interior (isoCopy b m n '' K) = _ from
+    ((isoCopy b m n).toHomeomorph.image_interior K).symm]
   cases b
-  · have himg : (isoCopy false m n).toHomeomorph '' interior K =
-        (fun x : Plane => x + latVec m n) '' interior K := rfl
-    rw [himg, volume_add_right_image (latVec m n) hK_meas]
-  · have himg : (isoCopy true m n).toHomeomorph '' interior K =
-        (fun x : Plane => x + (shiftVec + latVec m n)) '' ((LinearIsometryEquiv.neg ℝ) '' interior K) := by
-      ext y
-      simp only [Set.mem_image, lie_neg_apply]
-      constructor
-      · rintro ⟨x, hx, rfl⟩
-        exact ⟨-x, ⟨x, hx, rfl⟩, rfl⟩
-      · rintro ⟨w, ⟨x, hx, rfl⟩, rfl⟩
-        exact ⟨x, hx, rfl⟩
-    rw [himg, volume_add_right_image (shiftVec + latVec m n)
-        (isOpen_linearIso_image (LinearIsometryEquiv.neg ℝ) isOpen_interior).measurableSet,
-      volume_linearIso_image (LinearIsometryEquiv.neg ℝ) hK_meas]
+  · show volume ((fun x => x + latVec m n) '' _) = _
+    rw [Set.image_add_right, measure_preimage_add_right]
+  · let f := fun x : Plane => -x + (shiftVec + latVec m n)
+    show volume (f '' _) = _
+    rw [Set.image_eq_preimage_of_inverse (f := f) (g := f) (fun x => by simp [f]; abel) (fun x => by simp [f]; abel)]
+    exact vol_pre (.neg ℝ) _ _
 
 lemma areaLo_gt : (72362 : ℝ) / 100000 < areaLo := by
   have hpi := Real.pi_gt_d4
