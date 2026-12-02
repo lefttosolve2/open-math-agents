@@ -28,9 +28,9 @@ abbrev A_nk (n k : ℕ) : Type :=
 
 /-- Unitary conjugation action of `U(n)` on `A(n, k)`. -/
 noncomputable instance (n k : ℕ) : MulAction (Matrix.unitaryGroup (Fin n) ℂ) (A_nk n k) where
-  smul u x := ⟨fun i => (u : Matrix (Fin n) (Fin n) ℂ) * x.1 i * star (u : Matrix (Fin n) (Fin n) ℂ), sorry⟩
-  one_smul := sorry
-  mul_smul := sorry
+  smul u x := ⟨fun i => (u : Matrix (Fin n) (Fin n) ℂ) * x.1 i * star (u : Matrix (Fin n) (Fin n) ℂ), by aesop⟩
+  one_smul := by aesop
+  mul_smul := by aesop
 
 /-- Quotient space `A(n, k) / U(n)` equipped with the quotient topology. -/
 abbrev QuotientSpace (n k : ℕ) : Type :=
@@ -40,7 +40,6 @@ abbrev QuotientSpace (n k : ℕ) : Type :=
   theorem main :
     ∀ (n k₁ k₂ : ℕ), 2 ≤ n → 2 ≤ k₁ → 2 ≤ k₂ → k₁ ≠ k₂ →
       ¬ Nonempty (ContinuousMap.HomotopyEquiv (QuotientSpace n k₁) (QuotientSpace n k₂)) := by
-    sorry
-  <;> sorry
+  sorry
 
 end OMA.S_mo_507473
