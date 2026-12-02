@@ -1611,6 +1611,73 @@ theorem five_pow_sixteen_reps (a₁ h₁ : ℕ) (H : a₁^2 + h₁^2 = 5^16) :
   rcases hmem with ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ |
     ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ | ⟨e1, e2⟩ <;>
     (obtain ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ := gminmax_pair _ _ _ _ e1 e2) <;> simp
+/-- A face whose hypotenuse is divisible by five and whose odd edge is divisible by five
+forces the other leg to be divisible by five. -/
+theorem five_dvd_edge_of_five_hyp {q b c v : ℕ} (pc : 5 ∣ c) (hv : 5 ∣ v)
+    (hh : (q*v)^2 = b^2 + c^2) : 5 ∣ b := by
+  have h2 : 5 ∣ (q*v)^2 :=
+    dvd_trans (by norm_num : (5:ℕ) ∣ 5^2) (pow_dvd_pow_of_dvd (dvd_mul_of_dvd_right hv q) 2)
+  have h3 : 5 ∣ c^2 := dvd_trans (by norm_num : (5:ℕ) ∣ 5^2) (pow_dvd_pow_of_dvd pc 2)
+  have hb2 : b^2 = (q*v)^2 - c^2 := by omega
+  exact (by norm_num : Nat.Prime 5).dvd_of_dvd_pow (by rw [hb2]; exact Nat.dvd_sub h2 h3)
+
+/-- The exponent-eight window for `p = 5` collapses to a single case: the edge `a` is
+`354144 * q` and the hypotenuse of the `b`-`c` face is `164833 * q`.  Every other candidate
+pair of the classification `a₁ ^ 2 + h₁ ^ 2 = 5 ^ 16` has both entries divisible by five,
+which would make five divide the whole box. -/
+theorem five_eighth_window_pinned {q a b c : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
+    (box : IsPerfectCuboid a b c) (prim : a.gcd (b.gcd c) = 1) (qa : q ∣ a)
+    (pc : 5 ∣ c) (oc : ¬ 2 ∣ c) (hg : a^2 + b^2 + c^2 = (5^8*q)^2) :
+    ∃ h : ℕ, h^2 = b^2 + c^2 ∧ a = 354144 * q ∧ h = 164833 * q := by
+  obtain ⟨a₁, h₁, h, rfl, rfl, hh, hsum⟩ := five_eighth_circle hq box qa hg
+  have ha0 : 0 < q * a₁ := box.1
+  have hb0 : 0 < b := box.2.1
+  have h4a : 4 ∣ q * a₁ := (four_dvd_edges_of_odd_edge box oc).1
+  have hcop : Nat.Coprime 4 q := by
+    have h2 : Nat.Coprime 2 q := Nat.coprime_two_left.mpr (hq.odd_of_ne_two hq2)
+    simpa using h2.pow_left 2
+  have h4 : 4 ∣ a₁ := hcop.dvd_of_dvd_mul_left h4a
+  have ha1 : 0 < a₁ := by
+    rcases Nat.eq_zero_or_pos a₁ with h0 | h0
+    · rw [h0, Nat.mul_zero] at ha0; omega
+    · exact h0
+  have hbad : ∀ u v : ℕ, u = a₁ → 5 ∣ u → 5 ∣ v → (q*v)^2 = b^2 + c^2 → False := by
+    intro u v hua hu hv hh'
+    subst hua
+    have hb5 : 5 ∣ b := five_dvd_edge_of_five_hyp pc hv hh'
+    have hd : 5 ∣ (q * u).gcd (b.gcd c) :=
+      Nat.dvd_gcd (dvd_mul_of_dvd_right hu q) (Nat.dvd_gcd hb5 pc)
+    rw [prim] at hd
+    exact absurd (Nat.dvd_one.mp hd) (by norm_num)
+  have hpin : a₁ = 354144 ∧ h₁ = 164833 := by
+    have hrep := five_pow_sixteen_reps a₁ h₁ hsum
+    simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hrep
+    rcases hrep with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
+      ⟨rfl, rfl⟩
+    · exact (hbad 0 390625 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 390625 0 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 29625 389500 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 389500 29625 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 80620 382215 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 382215 80620 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 109375 375000 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 375000 109375 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 137500 365625 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 365625 137500 rfl (by norm_num) (by norm_num) hh).elim
+    · exact absurd h4 (by norm_num)
+    · exact ⟨rfl, rfl⟩
+    · exact (hbad 210000 329375 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 329375 210000 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 234375 312500 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 312500 234375 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 257400 293825 rfl (by norm_num) (by norm_num) hh).elim
+    · exact (hbad 293825 257400 rfl (by norm_num) (by norm_num) hh).elim
+  refine ⟨q * h₁, hh, ?_, ?_⟩
+  · rw [hpin.1]; ring
+  · rw [hpin.2]; ring
+
 /-- For diagonal p²q², primes congruent to five modulo eight cannot both
 lie in the range p ≤ q and 2q³ ≤ p⁴. The conclusion allows scaling. -/
 theorem no_five_mod_eight_squared_diagonal {p q a b c : ℕ} (hp : p.Prime) (hq : q.Prime)
