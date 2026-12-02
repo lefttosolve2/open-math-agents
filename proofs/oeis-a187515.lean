@@ -787,62 +787,6 @@ theorem quadratic (n : ℕ) (hn : 9 ≤ n) : (a n : ℤ) = 3603 * n ^ 2 - 28504 
   rw [h1, h2]
   simp
 
-/-- The values below the quadratic range, computed in the kernel. -/
-lemma a_list (n : ℕ) : a n = ((allL 9).map (term (fun w h => (n - w) * (n - h)))).sum := by
-  rw [a_formula']
-  exact sa_sum_list (fun w h => (n - w) * (n - h))
-
-lemma small1 : a 1 = 0 := by
-  have h := congrArg (fun p => p.1.2.1.2) stats
-  simp only [Prod.fst_sum, Prod.snd_sum, stat] at h
-  rw [a_formula']
-  exact h
-
-lemma small2 : a 2 = 0 := by
-  have h := congrArg (fun p => p.1.2.2) stats
-  simp only [Prod.fst_sum, Prod.snd_sum, stat] at h
-  rw [a_formula']
-  exact h
-
-lemma small3 : a 3 = 0 := by
-  have h := congrArg (fun p => p.2.1.1.1) stats
-  simp only [Prod.fst_sum, Prod.snd_sum, stat] at h
-  rw [a_formula']
-  exact h
-
-lemma small4 : a 4 = 398 := by
-  have h := congrArg (fun p => p.2.1.1.2) stats
-  simp only [Prod.fst_sum, Prod.snd_sum, stat] at h
-  rw [a_formula']
-  exact h
-
-lemma small5 : a 5 = 3868 := by
-  have h := congrArg (fun p => p.2.1.2) stats
-  simp only [Prod.fst_sum, Prod.snd_sum, stat] at h
-  rw [a_formula']
-  exact h
-
-lemma small6 : a 6 = 13796 := by
-  have h := congrArg (fun p => p.2.2.1.1) stats
-  simp only [Prod.fst_sum, Prod.snd_sum, stat] at h
-  rw [a_formula']
-  exact h
-
-lemma small7 : a 7 = 31548 := by
-  have h := congrArg (fun p => p.2.2.1.2) stats
-  simp only [Prod.fst_sum, Prod.snd_sum, stat] at h
-  rw [a_formula']
-  exact h
-
-lemma small8 : a 8 = 56952 := by
-  have h := congrArg (fun p => p.2.2.2) stats
-  simp only [Prod.fst_sum, Prod.snd_sum, stat] at h
-  rw [a_formula']
-  exact h
-
-theorem small : a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 0 ∧ a 4 = 398 ∧ a 5 = 3868 ∧ a 6 = 13796 ∧ a 7 = 31548 ∧ a 8 = 56952 :=
-  ⟨small1, small2, small3, small4, small5, small6, small7, small8⟩
-
 theorem a_zero : a 0 = 0 := by
   rw [a_formula']
   apply Finset.sum_eq_zero
@@ -850,24 +794,16 @@ theorem a_zero : a 0 = 0 := by
   simp
 
 theorem vals : (a 0 : ℤ) = 0 ∧ (a 1 : ℤ) = 0 ∧ (a 2 : ℤ) = 0 ∧ (a 3 : ℤ) = 0 ∧ (a 4 : ℤ) = 398 ∧ (a 5 : ℤ) = 3868 ∧ (a 6 : ℤ) = 13796 ∧ (a 7 : ℤ) = 31548 ∧ (a 8 : ℤ) = 56952 ∧ (a 9 : ℤ) = 89684 ∧ (a 10 : ℤ) = 129637 ∧ (a 11 : ℤ) = 176796 ∧ (a 12 : ℤ) = 231161 := by
-  obtain ⟨s1, s2, s3, s4, s5, s6, s7, s8⟩ := small
-  exact ⟨by rw [a_zero]; norm_num,
-    by rw [s1]; norm_num,
-    by rw [s2]; norm_num,
-    by rw [s3]; norm_num,
-    by rw [s4]; norm_num,
-    by rw [s5]; norm_num,
-    by rw [s6]; norm_num,
-    by rw [s7]; norm_num,
-    by rw [s8]; norm_num,
-    by rw [quadratic 9 (by norm_num)]; norm_num,
-    by rw [quadratic 10 (by norm_num)]; norm_num,
-    by rw [quadratic 11 (by norm_num)]; norm_num,
-    by rw [quadratic 12 (by norm_num)]; norm_num⟩
+  rw [quadratic 9 (by norm_num), quadratic 10 (by norm_num),
+    quadratic 11 (by norm_num), quadratic 12 (by norm_num)]
+  have h := congrArg (fun p => (p.1.2.1.2, p.1.2.2, p.2.1.1.1, p.2.1.1.2, p.2.1.2,
+    p.2.2.1.1, p.2.2.1.2, p.2.2.2)) stats
+  simp only [Prod.fst_sum, Prod.snd_sum, stat] at h
+  simp only [Prod.mk.injEq] at h
+  obtain ⟨e1, e2, e3, e4, e5, e6, e7, e8⟩ := h
+  simp only [a_formula', e1, e2, e3, e4, e5, e6, e7, e8]
+  norm_num
 
-/-- Hardin's empirical quadratic, for n > 8. -/
-theorem quadratic' (n : ℕ) (hn : 8 < n) : (a n : ℤ) = 3603 * n ^ 2 - 28504 * n + 54377 := by
-  exact quadratic n (by omega)
 
 /-- Barker's recurrence, for n > 11. -/
 theorem recurrence (n : ℕ) (hn : 11 < n) :
@@ -906,17 +842,12 @@ theorem gf : mk (fun n => (a n : ℤ)) * (1 - X) ^ 3 = X ^ 4 * (398 + 2674 * X +
     simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, show n ≠ 4 by omega, show 4 ≤ n by omega, show n - 4 ≠ 0 by omega, show n ≠ 5 by omega, show 5 ≤ n by omega, show n - 5 ≠ 0 by omega, show n ≠ 6 by omega, show 6 ≤ n by omega, show n - 6 ≠ 0 by omega, show n ≠ 7 by omega, show 7 ≤ n by omega, show n - 7 ≠ 0 by omega, show n ≠ 8 by omega, show 8 ≤ n by omega, show n - 8 ≠ 0 by omega, show n ≠ 9 by omega, show 9 ≤ n by omega, show n - 9 ≠ 0 by omega, show n ≠ 10 by omega, show 10 ≤ n by omega, show n - 10 ≠ 0 by omega, show n ≠ 11 by omega, show 11 ≤ n by omega, show n - 11 ≠ 0 by omega, coeff_C, if_true, if_false]
     linear_combination hq
 
-/-- Controls: the entry's terms a(1..12). -/
-theorem controls : a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 0 ∧ a 4 = 398 ∧ a 5 = 3868 ∧ a 6 = 13796 ∧ a 7 = 31548 ∧ a 8 = 56952 ∧ a 9 = 89684 ∧ a 10 = 129637 ∧ a 11 = 176796 ∧ a 12 = 231161 := by
-  obtain ⟨v0, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11, v12⟩ := vals
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
-
 /-- Hardin's quadratic and Barker's conjectures. -/
 theorem conjecture :
     (∀ n : ℕ, 8 < n → (a n : ℤ) = 3603 * n ^ 2 - 28504 * n + 54377) ∧
     PowerSeries.mk (fun n => (a n : ℤ)) * (1 - PowerSeries.X) ^ 3 = PowerSeries.X ^ 4 * (398 + 2674 * PowerSeries.X + 3386 * PowerSeries.X ^ 2 + 1366 * PowerSeries.X ^ 3 - 172 * PowerSeries.X ^ 4 - 324 * PowerSeries.X ^ 5 - 107 * PowerSeries.X ^ 6 - 15 * PowerSeries.X ^ 7) ∧
     (∀ n : ℕ, 11 < n → (a n : ℤ) = 3 * a (n - 1) - 3 * a (n - 2) + a (n - 3)) :=
-  ⟨quadratic', gf, recurrence⟩
+  ⟨fun n hn => quadratic n (by omega), gf, recurrence⟩
 
 end OMA.S_oeis_a187515
 
