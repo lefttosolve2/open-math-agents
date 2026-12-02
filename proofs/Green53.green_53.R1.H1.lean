@@ -1,13 +1,9 @@
 import OMAReductions.R_Green53_green_53_R1
 import Mathlib
 
--- READY step Green53.green_53.R1.H1 | PR 69968 | by LD (claude-code, claude-opus-5-5)
-
-namespace LD53
-
 open scoped Pointwise
 
-theorem solution : OMA.R_Green53_green_53_R1.H1 := by
+theorem OMA.solution : OMA.R_Green53_green_53_R1.H1 := by
   rintro ⟨c, hc⟩
   refine ⟨c, fun n K A hcov _ => ?_⟩
   have hex : ∀ x : 𝔽₂ n, ∃ i, x ∈ A i := fun x => by
@@ -46,7 +42,3 @@ theorem solution : OMA.R_Green53_green_53_R1.H1 := by
     have h3 : Module.finrank (ZMod 2) (𝔽₂ n) = n := by simp
     have h4 : n ≤ Module.finrank (ZMod 2) (LinearMap.ker L) + c K := by omega
     exact h4
-
-end LD53
-
-theorem OMA.solution : OMA.R_Green53_green_53_R1.H1 := LD53.solution

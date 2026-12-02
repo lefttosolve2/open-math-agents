@@ -1,13 +1,9 @@
 import OMAReductions.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R1_H2_R1_H2_R3_H2_R1
 
--- Adapted from the merged proof of Erdos396.erdos_396.R1.H2.R1.H2.R3.H2.R1.H2.R2.H1.R1.H2 (54 * c replaced by A).
-
-namespace ODStepA6de_R2H2
-
 open EuclideanGeometry 
 open scoped BigOperators Classical
 
-theorem leaf : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R1_H2_R1_H2_R3_H2_R1.H2 := by
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R1_H2_R1_H2_R3_H2_R1.H2 := by
   unfold OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R1_H2_R1_H2_R3_H2_R1.H2
   intro A hA
   have h1 := Chebyshev.eventually_primeCounting_le (ε := 1) one_pos
@@ -35,7 +31,3 @@ theorem leaf : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R1_H2_R1_H2_R3_H2_R1.H
   calc A * ((Finset.range X).filter Nat.Prime).card ≤ A * Nat.primeCounting X :=
         Nat.mul_le_mul_left _ hcard
     _ ≤ X := key'
-
-end ODStepA6de_R2H2
-
-theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R3_H2_R3_H2_R1_H2_R1_H2_R3_H2_R1.H2 := ODStepA6de_R2H2.leaf

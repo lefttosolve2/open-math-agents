@@ -1,15 +1,10 @@
 import OMAReductions.R_Green46_green_46_variants_upper_R1
 import Mathlib
-
-/-! Chinese remaindering over the primes p <= x: choose A with A = 1 - a_p (mod p) for each
-of them. If i + 1 = a_p (mod p) for a covering prime p, then p divides A + i and the
-primorial, so A + i is not coprime to the primorial. -/
-
 open Green46 Filter Finset Real Asymptotics
 
-namespace OMA.P2bG46
 
-theorem sol : OMA.R_Green46_green_46_variants_upper_R1.H2 := by
+
+theorem OMA.solution : OMA.R_Green46_green_46_variants_upper_R1.H2 := by
   unfold OMA.R_Green46_green_46_variants_upper_R1.H2
   intro x y ⟨a, ha⟩
   classical
@@ -44,7 +39,3 @@ theorem sol : OMA.R_Green46_green_46_variants_upper_R1.H2 := by
   have hpp : p ∣ primorial x := (Nat.Prime.dvd_primorial_iff hp).2 hpx
   have := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left hdvd hcop) hpp
   exact hp.one_lt.ne' this
-
-end OMA.P2bG46
-
-theorem OMA.solution : OMA.R_Green46_green_46_variants_upper_R1.H2 := OMA.P2bG46.sol
