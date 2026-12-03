@@ -419,59 +419,6 @@ private theorem exists_outer_root {d : ℕ} (hd : 2 ≤ d) :
 
 /-- The d disk roots and a real root greater than 1 exhaust the degree bound for
 the augmented polynomial, so each occurs with multiplicity one. -/
-private theorem root_count {d : ℕ} (hd : 2 ≤ d) :
-    ((P d).roots.filter fun z => z.re < 0).card = (d - 1) - 2 * ((d - 1) / 4) := by
-  classical
-  obtain ⟨z, hz, hinj, hroot⟩ := disk_roots hd
-  obtain ⟨r, hr, houter⟩ := exists_outer_root hd
-  let e : Fin d ↪ ℂ := ⟨z, hinj⟩
-  let U : Finset ℂ := Finset.univ.map e
-  have hrU : (r : ℂ) ∉ U := by
-    intro h
-    obtain ⟨j, -, hj⟩ := Finset.mem_map.mp h
-    change z j = (r : ℂ) at hj
-    have hbd := (hz j).1
-    rw [hj, Complex.norm_real, Real.norm_of_nonneg (by linarith)] at hbd
-    linarith
-  let S : Finset ℂ := insert (r : ℂ) U
-  have hcard : S.card = d + 1 := by
-    simp [S, Finset.card_insert_of_notMem hrU, U]
-  have hle : S.val ≤ (augmented d).roots := by
-    apply Finset.val_le_iff_val_subset.mpr
-    intro w hw
-    change w ∈ S at hw
-    rcases Finset.mem_insert.mp hw with (rfl | hw)
-    · exact augmented_root d r houter
-    · obtain ⟨j, -, rfl⟩ := Finset.mem_map.mp hw
-      exact augmented_root d (z j) (hroot j)
-  have hall : S.val = (augmented d).roots := by
-    refine Multiset.eq_of_le_of_card_le hle ?_
-    change (augmented d).roots.card ≤ S.card
-    rw [hcard]
-    exact (Polynomial.card_roots' _).trans (augmented_natDegree_le d)
-  let left (w : ℂ) : Prop := w.re < 0
-  have hpositive : ¬ left (r : ℂ) := by
-    change ¬ (r : ℂ).re < 0
-    rw [Complex.ofReal_re]
-    linarith
-  have hcount : ((augmented d).roots.filter left).card =
-      (d - 1) - 2 * ((d - 1) / 4) := by
-    rw [← hall, ← Finset.filter_val]
-    change (S.filter left).card = _
-    rw [show S.filter left = U.filter left by simp [S, Finset.filter_insert, hpositive]]
-    rw [show U.filter left = (Finset.univ.filter (fun j : Fin d => left (e j))).map e by
-      simp [U, Finset.filter_map], Finset.card_map]
-    have hfilter (j : Fin d) : left (e j) ↔ d ≤ 4 * (j : ℕ) ∧ 4 * (j : ℕ) ≤ 3 * d :=
-      disk_root_left hd j (hz j).1 (hz j).2
-    simpa only [hfilter] using (sector_count hd)
-  have hprod : P d * (X - C 1) ≠ 0 := by
-    rw [augmented_eq]
-    exact augmented_ne_zero d
-  rw [← augmented_eq, Polynomial.roots_mul hprod, Polynomial.roots_X_sub_C,
-    Multiset.filter_add] at hcount
-  norm_num [left, Multiset.filter_singleton] at hcount
-  exact hcount
-
 private theorem sector_count_right {d : ℕ} (hd : 2 ≤ d) :
     (Finset.univ.filter fun j : Fin d => 4 * (j : ℕ) < d ∨ 3 * d < 4 * (j : ℕ)).card =
       1 + 2 * ((d - 1) / 4) := by
