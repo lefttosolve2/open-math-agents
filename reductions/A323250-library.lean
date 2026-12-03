@@ -1290,6 +1290,32 @@ theorem card_mul_coprime {m n : ℕ} (h : m.Coprime n) :
     (m * n).divisors.card = m.divisors.card * n.divisors.card := by
   rw [Nat.Coprime.divisors_mul h, Finset.card_map, Finset.card_attach, Finset.card_product]
 
+
+/-- From `a ≡ b (mod n)` and `b ≤ a` get `n ∣ a - b`. -/
+theorem dvd_of_modEq_of_le {a b n : ℕ} (h : a ≡ b [MOD n]) (hba : b ≤ a) : n ∣ a - b := by
+  unfold Nat.ModEq at h
+  refine ⟨a / n - b / n, ?_⟩
+  have h1 : a = n * (a / n) + a % n := (Nat.div_add_mod a n).symm
+  have h2 : b = n * (b / n) + b % n := (Nat.div_add_mod b n).symm
+  rw [h] at h1
+  rw [Nat.mul_sub]
+  omega
+
+/-- Two numbers below the modulus that are congruent are equal. -/
+theorem eq_of_modEq_of_lt {a b n : ℕ} (h : a ≡ b [MOD n]) (ha : a < n) (hb : b < n) : a = b := by
+  unfold Nat.ModEq at h
+  rwa [Nat.mod_eq_of_lt ha, Nat.mod_eq_of_lt hb] at h
+
+/-- If `n` divides `a - 1`, `1 ≤ a` and `1 < n`, then `a ≡ 1 (mod n)`. -/
+theorem modEq_one_of_dvd {n a : ℕ} (h : n ∣ a - 1) (ha : 1 ≤ a) (hn : 1 < n) : a ≡ 1 [MOD n] := by
+  obtain ⟨c, hc⟩ := h
+  have h1 : a = n * c + 1 := by omega
+  unfold Nat.ModEq
+  rw [h1, show n * c + 1 = 1 + n * c by ring, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hn]
+
+#print axioms A323250.dvd_of_modEq_of_le
+#print axioms A323250.eq_of_modEq_of_lt
+#print axioms A323250.modEq_one_of_dvd
 #print axioms A323250.sigma_mul_coprime
 #print axioms A323250.card_mul_coprime
 #print axioms A323250.odd_solution_is_square
@@ -1309,4 +1335,85 @@ theorem card_mul_coprime {m n : ℕ} (h : m.Coprime n) :
 #print axioms A323250.two_prime_general_b
 #print axioms A323250.lin_le_pow
 
+
+set_option maxHeartbeats 2000000 in
+/-- If `k = p^2 * r` is a solution with `p` prime, `p ∤ r`, `r >= 2` and `r^3 < p^2`
+(the prime is much larger than its cofactor), that is impossible. -/
+theorem large_prime_window_sq {p r : ℕ} (hp : p.Prime) (hr : 2 ≤ r)
+    (hcop : p.Coprime r) (hsmall : r ^ 3 < p ^ 2)
+    (hcong : (p ^ 2 * r) ^ 3 ≡ (p ^ 2 * r).divisors.card
+      [MOD (p ^ 2 * r).divisors.sum id]) : False := by
+  have hp2 : 2 ≤ p := hp.two_le
+  have hr0 : 0 < r := by omega
+  have hcop' : (p ^ 2).Coprime r := by
+    simpa using Nat.Coprime.pow 2 1 hcop
+  have hσp2 : (p ^ 2).divisors.sum id = p ^ 2 + p + 1 := by
+    rw [sigma_prime_pow_eq p 1 hp]
+    simp [Finset.sum_range_succ]
+    ring
+  have hσgt : p ^ 2 < (p ^ 2).divisors.sum id := by rw [hσp2]; nlinarith
+  have hσk : (p ^ 2 * r).divisors.sum id = (p ^ 2).divisors.sum id * r.divisors.sum id :=
+    sigma_mul_coprime hcop'
+  have hτk : (p ^ 2 * r).divisors.card = 3 * r.divisors.card := by
+    rw [card_mul_coprime hcop']
+    have hc : (p ^ 2).divisors.card = 3 := by rw [card_prime_pow_eq p 1 hp]
+    rw [hc]
+  have hdd : (p ^ 2).divisors.sum id ∣ (p ^ 2 * r).divisors.sum id := by
+    rw [hσk]; exact dvd_mul_right _ _
+  -- k^3 >= 3 tau(r)
+  have hTle : 3 * r.divisors.card ≤ (p ^ 2 * r) ^ 3 := by
+    have h1 : r.divisors.card ≤ r := Nat.card_divisors_le_self r
+    have h2 : 3 * r ≤ p ^ 2 * r := by
+      have h3 : 3 ≤ p ^ 2 := by nlinarith
+      exact Nat.mul_le_mul_right r h3
+    have h4 : 1 ≤ p ^ 2 * r := by
+      have hx : 0 < p ^ 2 * r := by positivity
+      omega
+    have h5 : p ^ 2 * r ≤ (p ^ 2 * r) ^ 3 := by
+      have := Nat.pow_le_pow_right h4 (by norm_num : 1 ≤ 3)
+      simpa using this
+    omega
+  -- the congruence, as a Nat divisibility
+  have hpdvd : (p ^ 2).divisors.sum id ∣ (p ^ 2 * r) ^ 3 - 3 * r.divisors.card := by
+    have h1 : (p ^ 2 * r) ^ 3 ≡ 3 * r.divisors.card [MOD (p ^ 2 * r).divisors.sum id] := by
+      rw [hτk] at hcong
+      exact hcong
+    exact dvd_of_modEq_of_le (h1.of_dvd hdd) hTle
+  -- p^3 = 1
+  have h1mod : p ^ 3 ≡ 1 [MOD (p ^ 2).divisors.sum id] := by
+    have hd : (p ^ 2).divisors.sum id ∣ p ^ 3 - 1 := sigma_dvd p 1 hp
+    have hp2sq : 4 ≤ p ^ 2 := by nlinarith
+    exact modEq_one_of_dvd hd (Nat.one_le_pow 3 p hp.pos) (by omega)
+  have h6mod : p ^ 6 ≡ 1 [MOD (p ^ 2).divisors.sum id] := by
+    have h2 := h1mod.pow 2
+    rwa [show (p ^ 3) ^ 2 = p ^ 6 by ring, show (1 : ℕ) ^ 2 = 1 by norm_num] at h2
+  have hk3mod : (p ^ 2 * r) ^ 3 ≡ r ^ 3 [MOD (p ^ 2).divisors.sum id] := by
+    rw [show (p ^ 2 * r) ^ 3 = p ^ 6 * r ^ 3 by ring]
+    simpa using h6mod.mul_right (r ^ 3)
+  have hlast : (p ^ 2 * r) ^ 3 ≡ 3 * r.divisors.card [MOD (p ^ 2).divisors.sum id] := by
+    have h1 : (p ^ 2 * r) ^ 3 ≡ 3 * r.divisors.card [MOD (p ^ 2 * r).divisors.sum id] := by
+      rw [hτk] at hcong
+      exact hcong
+    exact h1.of_dvd hdd
+  have hfinal : r ^ 3 ≡ 3 * r.divisors.card [MOD (p ^ 2).divisors.sum id] :=
+    hk3mod.symm.trans hlast
+  -- bounds
+  have hP1 : r ^ 3 < (p ^ 2).divisors.sum id := by omega
+  have hTlt : 3 * r.divisors.card < (p ^ 2).divisors.sum id := by
+    have h1 : 3 * r.divisors.card ≤ 3 * r := Nat.mul_le_mul_left 3 (Nat.card_divisors_le_self r)
+    have h2 : 3 * r < p ^ 2 := by
+      have h2a : 3 * r ≤ r ^ 3 := by
+        have h3 : 3 ≤ r ^ 2 := by nlinarith
+        calc 3 * r ≤ r ^ 2 * r := Nat.mul_le_mul_right r h3
+          _ = r ^ 3 := by ring
+      omega
+    omega
+  have heq : r ^ 3 = 3 * r.divisors.card := eq_of_modEq_of_lt hfinal hP1 hTlt
+  have h1 : r ^ 3 ≤ 3 * r := by
+    rw [heq]
+    exact Nat.mul_le_mul_left 3 (Nat.card_divisors_le_self r)
+  have h2 : r ^ 2 ≤ 3 := by nlinarith
+  nlinarith
+
+#print axioms A323250.large_prime_window_sq
 end A323250
