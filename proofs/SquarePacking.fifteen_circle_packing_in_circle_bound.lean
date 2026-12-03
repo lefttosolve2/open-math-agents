@@ -14,7 +14,8 @@ sqrt(6 + 2/t + 4*a), so translating the open unit disk gives the target.
 
 Construction: Graham, Lubachevsky, Nurmela, and Ostergard,
 Dense packings of congruent circles in a circle (1998), Figure 2.
-Credit: @rleshner.
+Credit: @rleshner for the coordinate construction and algebraic certificates.
+We pass to metric balls to establish separation and containment by center distances.
 -/
 
 namespace OMA.Packing15
@@ -56,8 +57,9 @@ lemma bounded (t a : ℝ) (ht : t^2 = 5) (ha : a^2 = 1+2*t/5)
     ring_nf <;> (try simp only [ht, ha]) <;> ring_nf <;> (try simp only [ht]) <;>
     nlinarith only [ha0]
 
-lemma mc (p : EuclideanSpace ℝ (Fin 2)) (r : NNReal) : p ∈ SquarePacking.Circle r ↔ ‖p‖ < r := by
-  simp [SquarePacking.Circle, EuclideanSpace.norm_eq, Fin.sum_univ_two]
+lemma circle_ball (r : NNReal) : SquarePacking.Circle r = Metric.ball 0 (r : ℝ) := by
+  ext p
+  simp [SquarePacking.Circle, Metric.mem_ball, EuclideanSpace.norm_eq, Fin.sum_univ_two]
   rw [← Real.sqrt_lt_sqrt_iff (by positivity), Real.sqrt_sq r.coe_nonneg]
 
 lemma L (t a r : NNReal) (ht : t^2 = 5) (ha : a^2 = 1+2/t) (hr : r^2 = 6+2/t+4*a) :
@@ -67,24 +69,22 @@ lemma L (t a r : NNReal) (ht : t^2 = 5) (ha : a^2 = 1+2/t) (hr : r^2 = 6+2/t+4*a
   have ha' : (a:ℝ)^2 = 1+2*t/5 := by linarith
   have s := separated t a ht' ha' t.2 (by nlinarith [t.2]) a.2
   have b := bounded t a ht' ha' a.2
-  refine ⟨⟨fun i => IsometryEquiv.addRight (!₂[cx t a i, cy t a i] : EuclideanSpace ℝ (Fin 2)), ?_, ?_⟩⟩
+  let center (i : Fin 15) : EuclideanSpace ℝ (Fin 2) := !₂[cx t a i, cy t a i]
+  have image_disk (i) : IsometryEquiv.addRight (center i) '' UnitCircle = Metric.ball (center i) 1 := by
+    rw [UnitCircle, circle_ball, IsometryEquiv.image_ball]
+    simp
+  refine ⟨⟨fun i => IsometryEquiv.addRight (center i), ?_, ?_⟩⟩
   · intro i j hij
-    rw [Set.disjoint_left]
-    rintro y ⟨p, hp, rfl⟩ ⟨q, hq, hpq⟩
-    have hp' : p 0 ^ 2 + p 1 ^ 2 < 1 := by simpa [UnitCircle, SquarePacking.Circle] using hp
-    have hq' : q 0 ^ 2 + q 1 ^ 2 < 1 := by simpa [UnitCircle, SquarePacking.Circle] using hq
-    have e0 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) => v 0) hpq
-    have e1 := congrArg (fun v : EuclideanSpace ℝ (Fin 2) => v 1) hpq
-    simp only [IsometryEquiv.addRight_apply, PiLp.add_apply] at e0 e1
-    have hs := s i j hij
-    have d0 : cx t a i - cx t a j = q 0 - p 0 := by simp at e0; linarith
-    have d1 : cy t a i - cy t a j = q 1 - p 1 := by simp at e1; linarith
-    rw [d0, d1] at hs
-    nlinarith [sq_nonneg (p 0+q 0), sq_nonneg (p 1+q 1)]
-  · rintro i y ⟨p, hp, rfl⟩
-    refine (mc _ _).2 ((norm_add_le _ _).trans_lt (add_lt_add_of_lt_of_le ((mc _ 1).1 hp) ?_))
-    rw [EuclideanSpace.norm_eq, Real.sqrt_le_iff]
-    simp [Fin.sum_univ_two]
+    rw [image_disk, image_disk]
+    apply Metric.ball_disjoint_ball
+    apply (sq_le_sq₀ (by norm_num) dist_nonneg).mp
+    rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two]
+    norm_num [center, Real.dist_eq, sq_abs]
+    exact s i j hij
+  · intro i
+    rw [image_disk, circle_ball]
+    apply Metric.ball_subset_ball'
+    simp [EuclideanSpace.norm_eq, center, Fin.sum_univ_two, Real.sqrt_le_iff]
     nlinarith [b i]
 
 end OMA.Packing15
