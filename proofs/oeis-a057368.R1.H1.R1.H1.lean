@@ -4,3007 +4,3018 @@ import Mathlib
 
 /-! Each `n ≤ 3000` is settled by an explicit witness; primality is checked by `norm_num`. -/
 
+theorem wit {n : ℕ} (p : ℕ)
+    (h1 : 1 ≤ p := by norm_num)
+    (h2 : p ≤ n := by norm_num)
+    (h3 : (n ^ 2 + p ^ 2).Prime := by norm_num) :
+    ∃ b : ℕ, 1 ≤ b ∧ b ≤ n ∧ (n ^ 2 + b ^ 2).Prime :=
+  ⟨p, h1, h2, h3⟩
+
+theorem nw {n : ℕ} (h0 : Even n) (h : ¬ Even n := by decide) :
+    ∃ b : ℕ, 1 ≤ b ∧ b ≤ n ∧ (n ^ 2 + b ^ 2).Prime :=
+  (h h0).elim
+
 set_option maxHeartbeats 8000000 in
 theorem OMA.solution : OMA.R_oeis_a057368_R1_H1_R1.H1 := by
   intro n h0 h1 hN
   interval_cases n
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨47, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨45, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨41, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨27, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨41, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨27, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨27, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨55, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨43, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨47, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨45, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨51, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨27, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨51, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨71, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨67, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨27, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨43, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨47, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨43, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨71, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨45, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨55, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨55, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨55, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨49, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨77, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨43, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨43, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨33, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨33, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨27, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨35, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨19, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨9, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨25, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨37, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨31, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨23, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨17, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨33, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨15, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨21, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨41, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨41, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨13, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨1, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨5, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨29, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨11, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨3, ?_, ?_, ?_⟩ <;> norm_num
-  · exfalso; revert h0; decide
-  · refine ⟨7, ?_, ?_, ?_⟩ <;> norm_num
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 47
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 45
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 21
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 41
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 27
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 41
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 21
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 21
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 27
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 21
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 27
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 55
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 43
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 47
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 45
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 21
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 51
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 27
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 21
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 51
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 21
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 71
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 67
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 27
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 21
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 43
+  · exact nw h0
+  · exact wit 21
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 47
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 43
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 71
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 45
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 55
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 55
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 21
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 55
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 49
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 77
+  · exact nw h0
+  · exact wit 43
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 43
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 33
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 33
+  · exact nw h0
+  · exact wit 27
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 35
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 19
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 9
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 25
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 37
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 31
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 23
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 17
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 33
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 15
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 21
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 41
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 41
+  · exact nw h0
+  · exact wit 7
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 13
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 1
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 5
+  · exact nw h0
+  · exact wit 29
+  · exact nw h0
+  · exact wit 11
+  · exact nw h0
+  · exact wit 3
+  · exact nw h0
+  · exact wit 7

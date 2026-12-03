@@ -7,306 +7,318 @@ A finite check: explicit `w ∈ {0, 1}`, `x ≥ w` and integers `y, z` with `pen
 `n = w + x^5 + pen y + pen z` for each `1 ≤ n ≤ 300` (by `norm_num`).
 -/
 
+theorem wit {n : ℕ} (w x : ℕ) (y z : ℤ)
+    (h1 : w = 0 ∨ w = 1 := by decide)
+    (h2 : w ≤ x := by norm_num)
+    (h3 : OMA.S_oeis_a306225.pen y < OMA.S_oeis_a306225.pen z := by
+      unfold OMA.S_oeis_a306225.pen; norm_num)
+    (h4 : (n : ℤ) = w + x ^ 5 + OMA.S_oeis_a306225.pen y + OMA.S_oeis_a306225.pen z := by
+      unfold OMA.S_oeis_a306225.pen; norm_num) :
+    ∃ (w x : ℕ) (y z : ℤ), (w = 0 ∨ w = 1) ∧ w ≤ x ∧
+      OMA.S_oeis_a306225.pen y < OMA.S_oeis_a306225.pen z ∧
+      (n : ℤ) = w + x ^ 5 + OMA.S_oeis_a306225.pen y + OMA.S_oeis_a306225.pen z :=
+  ⟨w, x, y, z, h1, h2, h3, h4⟩
+
 theorem OMA.solution : OMA.R_oeis_a306225_R1.H1 := by
   intro n hn h0
   interval_cases n
-  · exact ⟨0, 0, 0, 1, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, (-1), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, (-1), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 1, (-1), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, 2, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, 2, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), 2, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, (-2), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), (-2), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-1), (-2), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨1, 1, (-1), (-2), Or.inr rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, 3, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, 3, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), 3, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, (-3), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, (-3), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), (-3), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-1), (-3), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), 3, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, (-3), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 2, (-3), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), (-3), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, 4, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), 4, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-1), 4, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, (-4), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, (-4), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), (-4), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), 4, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-2), 4, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, (-4), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 2, (-4), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), (-4), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, 4, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, 5, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, 5, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), 4, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, (-4), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 3, (-4), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, (-5), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), (-4), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), 5, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-2), 5, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 0, 3, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, (-5), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 2, (-5), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), (-5), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 4, (-4), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 4, (-4), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), 5, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-1), 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), (-5), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-1), (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), 5, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-2), (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), (-5), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-4), (-5), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 1, 5, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, 7, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, 7, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 4, 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 4, 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, 7, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 2, 7, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, (-7), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), (-7), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-1), (-7), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨1, 1, (-1), (-7), Or.inr rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, (-7), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), (-7), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), 7, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 5, 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 5, 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 2, 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, (-7), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 3, (-7), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), 6, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), (-7), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-1), 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), 7, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-5), (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), (-7), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 2, (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 6, (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 6, (-6), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), 7, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-5), 7, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 3, (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 4, 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-3), (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), (-7), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-1), 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 6, 7, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 2, 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-2), 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), 7, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 3, 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), (-7), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 5, (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 5, (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 2, (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 4, 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-3), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-4), 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 4, (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 6, (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-4), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 2, 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-6), (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, (-6), 7, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 5, (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-2), (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, (-5), 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, (-2), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 6, 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-7), 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-4), 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, (-3), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-6), 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-7), (-8), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-1), 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 5, 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-4), (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-6), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-5), 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 5, (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 2, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-7), 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 6, 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 6, 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 4, 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 3, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, (-7), 8, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-7), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-7), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨1, 1, (-7), (-9), Or.inr rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 6, (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 6, (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 0, 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 4, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, 12, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, 12, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-4), (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, 12, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-8), 9, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 8, (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 8, (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 1, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, (-1), (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-7), 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), 12, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-8), (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-5), (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-2), (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 3, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-7), (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 3, (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), 12, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 6, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 6, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨1, 1, 6, (-11), Or.inr rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 4, (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 0, 12, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 9, (-9), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-8), 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 7, 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), 12, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-5), 12, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-7), 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-8), (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-8), (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 5, (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 5, (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 0, (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-5), (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-7), (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 2, (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), 12, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 8, 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 4, 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 4, 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-9), 10, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 3, (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-4), 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-3), (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-8), 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-8), 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 7, 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-6), (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 7, 12, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-9), (-10), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 4, (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 4, (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 2, 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, (-7), 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-4), (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-8), (-11), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 1, 14, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-1), 14, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, (-1), 14, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 3, 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 2, 14, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 9, 11, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-2), 14, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 5, (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 1, 5, (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 2, 2, (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, 6, 13, Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-7), (-12), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
-  · exact ⟨0, 0, (-5), (-13), Or.inl rfl, by norm_num, (by unfold OMA.S_oeis_a306225.pen; norm_num), (by unfold OMA.S_oeis_a306225.pen; norm_num)⟩
+  · exact wit 0 0 0 1
+  · exact wit 0 0 0 (-1)
+  · exact wit 0 0 1 (-1)
+  · exact wit 0 1 1 (-1)
+  · exact wit 0 0 0 2
+  · exact wit 0 0 1 2
+  · exact wit 0 0 (-1) 2
+  · exact wit 0 0 1 (-2)
+  · exact wit 0 0 (-1) (-2)
+  · exact wit 0 1 (-1) (-2)
+  · exact wit 1 1 (-1) (-2)
+  · exact wit 0 0 0 3
+  · exact wit 0 0 1 3
+  · exact wit 0 0 (-1) 3
+  · exact wit 0 0 0 (-3)
+  · exact wit 0 0 1 (-3)
+  · exact wit 0 0 (-1) (-3)
+  · exact wit 0 1 (-1) (-3)
+  · exact wit 0 0 (-2) 3
+  · exact wit 0 0 2 (-3)
+  · exact wit 0 1 2 (-3)
+  · exact wit 0 0 (-2) (-3)
+  · exact wit 0 0 1 4
+  · exact wit 0 0 (-1) 4
+  · exact wit 0 1 (-1) 4
+  · exact wit 0 0 0 (-4)
+  · exact wit 0 0 1 (-4)
+  · exact wit 0 0 (-1) (-4)
+  · exact wit 0 0 (-2) 4
+  · exact wit 0 1 (-2) 4
+  · exact wit 0 0 2 (-4)
+  · exact wit 0 1 2 (-4)
+  · exact wit 0 0 (-2) (-4)
+  · exact wit 0 0 3 4
+  · exact wit 0 0 0 5
+  · exact wit 0 0 1 5
+  · exact wit 0 0 (-3) 4
+  · exact wit 0 0 3 (-4)
+  · exact wit 0 1 3 (-4)
+  · exact wit 0 0 0 (-5)
+  · exact wit 0 0 (-3) (-4)
+  · exact wit 0 0 (-2) 5
+  · exact wit 0 1 (-2) 5
+  · exact wit 0 2 0 3
+  · exact wit 0 0 2 (-5)
+  · exact wit 0 1 2 (-5)
+  · exact wit 0 0 (-2) (-5)
+  · exact wit 0 0 4 (-4)
+  · exact wit 0 1 4 (-4)
+  · exact wit 0 0 (-3) 5
+  · exact wit 0 0 0 6
+  · exact wit 0 0 1 6
+  · exact wit 0 0 (-1) 6
+  · exact wit 0 1 (-1) 6
+  · exact wit 0 0 (-3) (-5)
+  · exact wit 0 0 2 6
+  · exact wit 0 0 0 (-6)
+  · exact wit 0 0 (-2) 6
+  · exact wit 0 0 (-1) (-6)
+  · exact wit 0 1 (-1) (-6)
+  · exact wit 0 0 (-4) 5
+  · exact wit 0 0 2 (-6)
+  · exact wit 0 0 3 6
+  · exact wit 0 0 (-2) (-6)
+  · exact wit 0 1 (-2) (-6)
+  · exact wit 0 0 (-4) (-5)
+  · exact wit 0 1 (-4) (-5)
+  · exact wit 0 2 1 5
+  · exact wit 0 0 3 (-6)
+  · exact wit 0 0 0 7
+  · exact wit 0 0 1 7
+  · exact wit 0 0 (-3) (-6)
+  · exact wit 0 0 4 6
+  · exact wit 0 1 4 6
+  · exact wit 0 0 2 7
+  · exact wit 0 1 2 7
+  · exact wit 0 0 (-4) 6
+  · exact wit 0 0 1 (-7)
+  · exact wit 0 0 (-1) (-7)
+  · exact wit 0 1 (-1) (-7)
+  · exact wit 1 1 (-1) (-7)
+  · exact wit 0 0 2 (-7)
+  · exact wit 0 0 (-4) (-6)
+  · exact wit 0 0 (-2) (-7)
+  · exact wit 0 0 (-3) 7
+  · exact wit 0 0 5 6
+  · exact wit 0 1 5 6
+  · exact wit 0 2 2 6
+  · exact wit 0 0 3 (-7)
+  · exact wit 0 1 3 (-7)
+  · exact wit 0 0 (-5) 6
+  · exact wit 0 0 (-3) (-7)
+  · exact wit 0 0 1 8
+  · exact wit 0 0 (-1) 8
+  · exact wit 0 1 (-1) 8
+  · exact wit 0 0 (-4) 7
+  · exact wit 0 0 (-5) (-6)
+  · exact wit 0 1 (-5) (-6)
+  · exact wit 0 0 (-2) 8
+  · exact wit 0 0 0 (-8)
+  · exact wit 0 0 1 (-8)
+  · exact wit 0 0 (-1) (-8)
+  · exact wit 0 0 (-4) (-7)
+  · exact wit 0 0 3 8
+  · exact wit 0 0 2 (-8)
+  · exact wit 0 1 2 (-8)
+  · exact wit 0 0 (-3) 8
+  · exact wit 0 0 6 (-6)
+  · exact wit 0 1 6 (-6)
+  · exact wit 0 0 (-5) 7
+  · exact wit 0 1 (-5) 7
+  · exact wit 0 0 3 (-8)
+  · exact wit 0 1 3 (-8)
+  · exact wit 0 0 4 8
+  · exact wit 0 0 (-3) (-8)
+  · exact wit 0 1 (-3) (-8)
+  · exact wit 0 0 (-5) (-7)
+  · exact wit 0 0 (-4) 8
+  · exact wit 0 0 (-1) 9
+  · exact wit 0 1 (-1) 9
+  · exact wit 0 0 6 7
+  · exact wit 0 0 2 9
+  · exact wit 0 1 2 9
+  · exact wit 0 0 (-2) 9
+  · exact wit 0 1 (-2) 9
+  · exact wit 0 0 (-4) (-8)
+  · exact wit 0 0 (-6) 7
+  · exact wit 0 0 (-1) (-9)
+  · exact wit 0 0 3 9
+  · exact wit 0 1 3 9
+  · exact wit 0 0 2 (-9)
+  · exact wit 0 0 (-5) 8
+  · exact wit 0 0 (-2) (-9)
+  · exact wit 0 0 (-6) (-7)
+  · exact wit 0 0 5 (-8)
+  · exact wit 0 1 5 (-8)
+  · exact wit 0 2 2 (-8)
+  · exact wit 0 0 3 (-9)
+  · exact wit 0 0 4 9
+  · exact wit 0 0 (-5) (-8)
+  · exact wit 0 0 (-3) (-9)
+  · exact wit 0 1 (-3) (-9)
+  · exact wit 0 0 (-4) 9
+  · exact wit 0 1 (-4) 9
+  · exact wit 0 0 0 10
+  · exact wit 0 0 1 10
+  · exact wit 0 0 (-1) 10
+  · exact wit 0 0 4 (-9)
+  · exact wit 0 0 (-6) 8
+  · exact wit 0 0 2 10
+  · exact wit 0 0 6 (-8)
+  · exact wit 0 0 (-4) (-9)
+  · exact wit 0 1 (-4) (-9)
+  · exact wit 0 2 2 9
+  · exact wit 0 0 0 (-10)
+  · exact wit 0 0 1 (-10)
+  · exact wit 0 0 (-6) (-8)
+  · exact wit 0 1 (-6) (-8)
+  · exact wit 0 2 (-6) 7
+  · exact wit 0 0 (-3) 10
+  · exact wit 0 0 5 (-9)
+  · exact wit 0 0 (-2) (-10)
+  · exact wit 0 1 (-2) (-10)
+  · exact wit 0 2 (-5) 8
+  · exact wit 0 2 (-2) (-9)
+  · exact wit 0 0 (-5) (-9)
+  · exact wit 0 0 3 (-10)
+  · exact wit 0 0 6 9
+  · exact wit 0 0 (-7) 8
+  · exact wit 0 0 (-3) (-10)
+  · exact wit 0 0 (-4) 10
+  · exact wit 0 1 (-4) 10
+  · exact wit 0 2 (-3) (-9)
+  · exact wit 0 0 (-6) 9
+  · exact wit 0 1 (-6) 9
+  · exact wit 0 0 0 11
+  · exact wit 0 0 (-7) (-8)
+  · exact wit 0 0 (-1) 11
+  · exact wit 0 1 (-1) 11
+  · exact wit 0 0 5 10
+  · exact wit 0 0 (-4) (-10)
+  · exact wit 0 1 (-4) (-10)
+  · exact wit 0 0 (-6) (-9)
+  · exact wit 0 1 (-6) (-9)
+  · exact wit 0 0 (-5) 10
+  · exact wit 0 1 (-5) 10
+  · exact wit 0 0 0 (-11)
+  · exact wit 0 0 1 (-11)
+  · exact wit 0 0 (-1) (-11)
+  · exact wit 0 0 5 (-10)
+  · exact wit 0 0 (-3) 11
+  · exact wit 0 0 2 (-11)
+  · exact wit 0 1 2 (-11)
+  · exact wit 0 0 (-7) 9
+  · exact wit 0 0 (-5) (-10)
+  · exact wit 0 0 6 10
+  · exact wit 0 1 6 10
+  · exact wit 0 0 4 11
+  · exact wit 0 0 3 (-11)
+  · exact wit 0 1 3 (-11)
+  · exact wit 0 2 (-7) 8
+  · exact wit 0 0 (-6) 10
+  · exact wit 0 0 (-7) (-9)
+  · exact wit 0 1 (-7) (-9)
+  · exact wit 1 1 (-7) (-9)
+  · exact wit 0 0 6 (-10)
+  · exact wit 0 1 6 (-10)
+  · exact wit 0 2 0 11
+  · exact wit 0 0 4 (-11)
+  · exact wit 0 0 0 12
+  · exact wit 0 0 1 12
+  · exact wit 0 0 (-6) (-10)
+  · exact wit 0 0 (-4) (-11)
+  · exact wit 0 1 (-4) (-11)
+  · exact wit 0 0 2 12
+  · exact wit 0 0 (-5) 11
+  · exact wit 0 0 (-8) 9
+  · exact wit 0 0 8 (-9)
+  · exact wit 0 1 8 (-9)
+  · exact wit 0 2 1 (-11)
+  · exact wit 0 2 (-1) (-11)
+  · exact wit 0 0 (-7) 10
+  · exact wit 0 0 1 (-12)
+  · exact wit 0 0 (-1) (-12)
+  · exact wit 0 0 (-3) 12
+  · exact wit 0 0 (-8) (-9)
+  · exact wit 0 0 (-5) (-11)
+  · exact wit 0 1 (-5) (-11)
+  · exact wit 0 0 (-2) (-12)
+  · exact wit 0 1 (-2) (-12)
+  · exact wit 0 2 3 (-11)
+  · exact wit 0 0 (-7) (-10)
+  · exact wit 0 0 (-6) 11
+  · exact wit 0 0 3 (-12)
+  · exact wit 0 1 3 (-12)
+  · exact wit 0 0 (-4) 12
+  · exact wit 0 0 (-3) (-12)
+  · exact wit 0 0 6 (-11)
+  · exact wit 0 1 6 (-11)
+  · exact wit 1 1 6 (-11)
+  · exact wit 0 2 4 (-11)
+  · exact wit 0 2 0 12
+  · exact wit 0 0 9 (-9)
+  · exact wit 0 0 (-6) (-11)
+  · exact wit 0 0 (-8) 10
+  · exact wit 0 0 7 11
+  · exact wit 0 0 0 13
+  · exact wit 0 0 (-4) (-12)
+  · exact wit 0 0 (-1) 13
+  · exact wit 0 0 (-5) 12
+  · exact wit 0 1 (-5) 12
+  · exact wit 0 0 2 13
+  · exact wit 0 0 (-7) 11
+  · exact wit 0 0 (-2) 13
+  · exact wit 0 0 (-8) (-10)
+  · exact wit 0 1 (-8) (-10)
+  · exact wit 0 0 5 (-12)
+  · exact wit 0 1 5 (-12)
+  · exact wit 0 0 3 13
+  · exact wit 0 0 0 (-13)
+  · exact wit 0 0 1 (-13)
+  · exact wit 0 0 (-5) (-12)
+  · exact wit 0 1 (-5) (-12)
+  · exact wit 0 0 (-7) (-11)
+  · exact wit 0 0 2 (-13)
+  · exact wit 0 1 2 (-13)
+  · exact wit 0 0 (-6) 12
+  · exact wit 0 0 8 11
+  · exact wit 0 0 4 13
+  · exact wit 0 1 4 13
+  · exact wit 0 0 (-9) 10
+  · exact wit 0 0 3 (-13)
+  · exact wit 0 0 (-4) 13
+  · exact wit 0 1 (-4) 13
+  · exact wit 0 0 (-3) (-13)
+  · exact wit 0 0 (-8) 11
+  · exact wit 0 1 (-8) 11
+  · exact wit 0 2 7 11
+  · exact wit 0 0 (-6) (-12)
+  · exact wit 0 0 7 12
+  · exact wit 0 0 (-9) (-10)
+  · exact wit 0 0 4 (-13)
+  · exact wit 0 1 4 (-13)
+  · exact wit 0 2 2 13
+  · exact wit 0 2 (-7) 11
+  · exact wit 0 0 (-4) (-13)
+  · exact wit 0 0 (-8) (-11)
+  · exact wit 0 0 1 14
+  · exact wit 0 0 (-1) 14
+  · exact wit 0 1 (-1) 14
+  · exact wit 0 2 3 13
+  · exact wit 0 0 2 14
+  · exact wit 0 0 9 11
+  · exact wit 0 0 (-2) 14
+  · exact wit 0 0 5 (-13)
+  · exact wit 0 1 5 (-13)
+  · exact wit 0 2 2 (-13)
+  · exact wit 0 0 6 13
+  · exact wit 0 0 (-7) (-12)
+  · exact wit 0 0 (-5) (-13)
