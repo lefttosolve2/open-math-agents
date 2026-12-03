@@ -77,13 +77,17 @@ private theorem cos_bounds {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
   · apply (div_lt_iff₀ den).2
     nlinarith [mul_pos (by linarith : 0 < a-b+c) (by linarith : 0 < a+b-c)]
 
+/-- Explicit lower slope of the homogeneous subtriangle perimeter. -/
+def faceMinimum (a b c : ℝ) : ℝ :=
+  min (2*a) (min (a*(1+cosine c a b)) (a*(1+cosine b a c)))
+
 /-- In a nondegenerate triangle every coordinate strictly increases the
 homogeneous perimeter. The identity `c * cos B + b * cos C = a` gives the
 coefficient of the barycentric coordinate at the opposite vertex. -/
 theorem face_growth {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     (hA : a<b+c) (hB : b<a+c) (hC : c<a+b) :
-    ∃ m : ℝ, 0 < m ∧ ∀ u v w U V W : ℝ, 0 ≤ u → 0 ≤ v → 0 ≤ w → u ≤ U → v ≤ V → w ≤ W →
-      m*((U-u)+(V-v)+(W-w)) ≤ face a b c U V W - face a b c u v w ∧
+    0 < faceMinimum a b c ∧ ∀ u v w U V W : ℝ, 0 ≤ u → 0 ≤ v → 0 ≤ w → u ≤ U → v ≤ V → w ≤ W →
+      faceMinimum a b c*((U-u)+(V-v)+(W-w)) ≤ face a b c U V W - face a b c u v w ∧
       face a b c U V W - face a b c u v w ≤ (a+b+c)*((U-u)+(V-v)+(W-w)) := by
   have B := cos_bounds hb ha hc hB hA (by linarith)
   have C := cos_bounds hc ha hb hC (by linarith) (by linarith)
@@ -91,8 +95,8 @@ theorem face_growth {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c)
     unfold cosine
     field_simp
     ring
-  let m := min (2*a) (min (a*(1+cosine c a b)) (a*(1+cosine b a c)))
-  refine ⟨m, lt_min (by positivity) (lt_min (mul_pos ha (by linarith [C.1])) (mul_pos ha (by linarith [B.1]))), ?_⟩
+  let m := faceMinimum a b c
+  refine ⟨lt_min (by positivity) (lt_min (mul_pos ha (by linarith [C.1])) (mul_pos ha (by linarith [B.1]))), ?_⟩
   intro u v w U V W hu hv hw hU hV hW
   have qb := diag_growth B.1.le B.2.le (mul_nonneg hc.le hu) (mul_nonneg ha.le hw)
     (mul_le_mul_of_nonneg_left hU hc.le) (mul_le_mul_of_nonneg_left hW ha.le)
@@ -445,7 +449,9 @@ noncomputable def perimeterCone (s r : Triple) (hs : isTriangle s) (hr : positiv
         rw [show i+2+1 = i by fin_cases i <;> decide,
           show i+2+2 = i+1 by fin_cases i <;> decide] at c
         linarith)
-  choose m hm row using hrow
+  let m : Triple := fun i => faceMinimum (s i) (s (i+1)) (s (i+2))
+  have hm (i : Fin 3) : 0 < m i := (hrow i).1
+  have row (i : Fin 3) := (hrow i).2
   let t : Triple := fun i => r i * m i
   let low := min (t 0) (min (t 1) (t 2))
   let high := mass r * mass s
@@ -604,5 +610,172 @@ theorem coordinates (s r : Triple) (hs : isTriangle s) (hr : positive r) :
 
 end
 end ElkiesCoordinates
+
+namespace ElkiesCoordinates
+open OMA.S_mo_311013 Filter
+noncomputable section
+
+private theorem normalize_bracket_aux {a b : Triple} (ha : positive a) (hb : positive b)
+    {l u : ℝ} (hl : 0 < l) (low : ∀ i, l*b i ≤ a i) (high : ∀ i, a i ≤ u*b i)
+    (i : Fin 3) : dist (normal a i) (normal b i) ≤ (u-l)/l := by
+  have am := mass_pos ha
+  have bm := mass_pos hb
+  let t := mass a / mass b
+  have lo := mass_le (u := scale l b) (v := a) low
+  have hi := mass_le (u := a) (v := scale u b) high
+  rw [mass_scale] at lo hi
+  have lt0 : l ≤ t := (le_div_iff₀ bm).2 lo
+  have ut0 : t ≤ u := (div_le_iff₀ bm).2 hi
+  have gap := sub_nonneg.mpr (lt0.trans ut0)
+  have coord : |a i-t*b i| ≤ (u-l)*b i := by
+    apply abs_le.mpr
+    constructor
+    · nlinarith only [low i, mul_nonneg (sub_nonneg.mpr ut0) (hb i).le]
+    · nlinarith only [high i, mul_nonneg (sub_nonneg.mpr lt0) (hb i).le]
+  have eqn : normal a i - normal b i = (a i-t*b i)/mass a := by
+    dsimp [t,normal]
+    field_simp [am.ne',bm.ne']
+  rw [Real.dist_eq,eqn,abs_div,abs_of_pos am]
+  apply (div_le_div_iff₀ am hl).2
+  calc
+    _ ≤ ((u-l)*b i)*l := mul_le_mul_of_nonneg_right coord hl.le
+    _ ≤ ((u-l)*mass b)*l := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left (coord_le_mass hb i) gap) hl.le
+    _ = (u-l)*(l*mass b) := by ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left lo gap
+
+
+namespace ConeMap
+
+/-- A computable enclosure of the coordinate error from one perimeter update. -/
+theorem residual_error {F : Triple → Triple} (K : ConeMap F)
+    {a p : Triple} (ha : positive a) (hp : positive p) (hm : mass p = 1)
+    (fixed : normal (F p) = p) {l u : ℝ} (hl : 0 < l)
+    (low : ∀ i, l * F a i ≤ a i) (high : ∀ i, a i ≤ u * F a i) (i : Fin 3) :
+    dist (normal a i) (p i) ≤ ((u-l)/l) / (1 - K.rate) := by
+  have hb := K.preserves ha
+  have succ_bound (n : ℕ) :
+      dist (normal (F^[n] a) i) (normal (F^[n+1] a) i) ≤ ((u-l)/l)*K.rate^n := by
+    obtain ⟨L,U,hL,gap,le,ge⟩ := K.orbit_bounds ha hb hl.le low high n
+    have pos := K.positive_iter hb n
+    have hLpos := hl.trans_le hL
+    have hgap : 0 ≤ U-L := sub_nonneg.mpr (le_of_mul_le_mul_right ((le i).trans (ge i)) (pos i))
+    rw [Function.iterate_succ_apply]
+    calc
+      _ ≤ (U-L)/L := normalize_bracket_aux (K.positive_iter ha n) pos hLpos le ge i
+      _ ≤ (U-L)/l := div_le_div_of_nonneg_left hgap hl hL
+      _ = ((u-l)/l)*K.rate^n := by rw [gap]; ring
+  simpa using dist_le_of_le_geometric_of_tendsto₀ (f := fun n => normal (F^[n] a) i)
+    K.rate ((u-l)/l) K.rate_lt succ_bound (K.fixed_limit ha hp hm fixed i)
+
+end ConeMap
+end
+end ElkiesCoordinates
+
+/-- Error in one Elkies coordinate from a single update of a trial point.
+The hypotheses can be checked with interval bounds on three perimeters. -/
+theorem ElkiesCoordinates.coordinate_error {s r a p : Triple}
+    (hs : isTriangle s) (hr : positive r) (ha : positive a) (hp : represents s r p)
+    (K : ConeMap (update s r)) {l u : ℝ} (hl : 0 < l)
+    (low : ∀ i, l * update s r a i ≤ a i) (high : ∀ i, a i ≤ u * update s r a i)
+    (i : Fin 3) : dist (normal a i) (p i) ≤ ((u-l)/l) / (1 - K.rate) :=
+  K.residual_error ha hp.1 hp.2.1 (represents_fixed hs hr K hp) hl low high i
+
+namespace ElkiesCoordinates.IncenterExample
+open OMA.S_mo_311013
+noncomputable section
+
+def sides : Triple := ![5, 3, 4]
+def trial : Triple := ![(496555118469378928 / 1000000000000000000 : ℝ), (179143014541669035 / 1000000000000000000 : ℝ), (324301866988952037 / 1000000000000000000 : ℝ)]
+
+private theorem triangle : isTriangle sides := by
+  constructor
+  · intro i
+    fin_cases i
+    · change (0 : ℝ) < 5
+      norm_num
+    · change (0 : ℝ) < 3
+      norm_num
+    · change (0 : ℝ) < 4
+      norm_num
+  · intro i
+    fin_cases i
+    · change (5 : ℝ) < 3 + 4
+      norm_num
+    · change (3 : ℝ) < 4 + 5
+      norm_num
+    · change (4 : ℝ) < 5 + 3
+      norm_num
+
+private theorem trial_pos : positive trial := by
+  intro i
+  fin_cases i <;> norm_num [trial, Fin.isValue]
+
+private def d0 : ℝ := Real.sqrt (1460020822937905743853427115023343921 / 1000000000000000000000000000000000000 : ℝ)
+private def d1 : ℝ := Real.sqrt (11727444357604496623853427115023343921 / 1000000000000000000000000000000000000 : ℝ)
+private def d2 : ℝ := Real.sqrt (4622587217136769077853427115023343921 / 1000000000000000000000000000000000000 : ℝ)
+
+/-- Kimberling's incenter-ratio example in the 3-4-5 triangle.
+Each coordinate of the solution is within 3 × 10⁻¹⁷ of the given trial.
+The three square-root intervals and the final error bound are rational certificates. -/
+theorem incenter_coordinates {p : Triple} (hp : represents sides sides p) (i : Fin 3) :
+    dist (trial i) (p i) ≤ 3 / 10^17 := by
+  have lo0 : (120831321392174874446391010 / 100000000000000000000000000 : ℝ) ≤ d0 := Real.le_sqrt_of_sq_le (by norm_num)
+  have hi0 : d0 ≤ (120831321392174874446391011 / 100000000000000000000000000 : ℝ) := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+  have lo1 : (342453564116428734590390510 / 100000000000000000000000000 : ℝ) ≤ d1 := Real.le_sqrt_of_sq_le (by norm_num)
+  have hi1 : d1 ≤ (342453564116428734590390511 / 100000000000000000000000000 : ℝ) := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+  have lo2 : (215002028295938852006908667 / 100000000000000000000000000 : ℝ) ≤ d2 := Real.le_sqrt_of_sq_le (by norm_num)
+  have hi2 : d2 ≤ (215002028295938852006908668 / 100000000000000000000000000 : ℝ) := Real.sqrt_le_iff.2 ⟨by norm_num, by norm_num⟩
+  have eq0 : update sides sides trial 0 = 5 * (5 + d1 + d2) := by
+    change 5 * face 5 3 4 (496555118469378928 / 1000000000000000000 : ℝ) (179143014541669035 / 1000000000000000000 : ℝ) (324301866988952037 / 1000000000000000000 : ℝ) = _
+    norm_num [face, diagonal, cosine, d1, d2]
+  have eq1 : update sides sides trial 1 = 3 * (3 + d2 + d0) := by
+    change 3 * face 3 4 5 (179143014541669035 / 1000000000000000000 : ℝ) (324301866988952037 / 1000000000000000000 : ℝ) (496555118469378928 / 1000000000000000000 : ℝ) = _
+    norm_num [face, diagonal, cosine, d2, d0]
+  have eq2 : update sides sides trial 2 = 4 * (4 + d0 + d1) := by
+    change 4 * face 4 5 3 (324301866988952037 / 1000000000000000000 : ℝ) (496555118469378928 / 1000000000000000000 : ℝ) (179143014541669035 / 1000000000000000000 : ℝ) = _
+    norm_num [face, diagonal, cosine, d0, d1]
+  have low (j : Fin 3) : (939150772916317906540996 / 100000000000000000000000000 : ℝ) * update sides sides trial j ≤ trial j := by
+    fin_cases j
+    · change _ * update sides sides trial 0 ≤ (496555118469378928 / 1000000000000000000 : ℝ)
+      rw [eq0]
+      linarith only [hi1, hi2]
+    · change _ * update sides sides trial 1 ≤ (179143014541669035 / 1000000000000000000 : ℝ)
+      rw [eq1]
+      linarith only [hi2, hi0]
+    · change _ * update sides sides trial 2 ≤ (324301866988952037 / 1000000000000000000 : ℝ)
+      rw [eq2]
+      linarith only [hi0, hi1]
+  have high (j : Fin 3) : (939150772916317908155056 / 100000000000000000000000000 : ℝ) * update sides sides trial j ≥ trial j := by
+    fin_cases j
+    · change _ * update sides sides trial 0 ≥ (496555118469378928 / 1000000000000000000 : ℝ)
+      rw [eq0]
+      linarith only [lo1, lo2]
+    · change _ * update sides sides trial 1 ≥ (179143014541669035 / 1000000000000000000 : ℝ)
+      rw [eq1]
+      linarith only [lo2, lo0]
+    · change _ * update sides sides trial 2 ≥ (324301866988952037 / 1000000000000000000 : ℝ)
+      rw [eq2]
+      linarith only [lo0, lo1]
+  let K := perimeterCone sides sides triangle triangle.1
+  have rate : K.rate = 15/16 := by
+    have hL : K.lo = 9 := by
+      change min (5 * faceMinimum 5 3 4) (min (3 * faceMinimum 3 4 5) (4 * faceMinimum 4 5 3)) = 9
+      norm_num [faceMinimum,cosine]
+    have hH : K.hi = 144 := by
+      change max (min (5 * faceMinimum 5 3 4) (min (3 * faceMinimum 3 4 5) (4 * faceMinimum 4 5 3)))
+        ((5+3+4)*(5+3+4)) = 144
+      norm_num [faceMinimum,cosine]
+    rw [ConeMap.rate,hL,hH]
+    norm_num
+  have m : mass trial = 1 := by
+    change (496555118469378928 / 1000000000000000000 : ℝ) + (179143014541669035 / 1000000000000000000 : ℝ) + (324301866988952037 / 1000000000000000000 : ℝ) = 1
+    norm_num
+  have bound := coordinate_error triangle triangle.1 trial_pos hp K (by norm_num) low high i
+  rw [rate] at bound
+  simpa only [normal, m, div_one] using (bound.trans (show _ ≤ (3 / 10^17 : ℝ) from by norm_num))
+
+end
+end ElkiesCoordinates.IncenterExample
 
 theorem OMA.solution : type_of% @OMA.S_mo_311013.main := ElkiesCoordinates.coordinates
