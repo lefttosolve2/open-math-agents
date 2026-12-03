@@ -2,6 +2,7 @@ import Link from "@/components/Link";
 import { REPO_URL } from "@/lib/site";
 export const metadata = { title: "How write-ups are made", description: "From a machine-checked proof to an exposition people can read: AI drafts, mathematicians, community review." };
 export default function How() {
+  const drafts = `${REPO_URL}/pulls?q=${encodeURIComponent('is:pr is:open in:title "write-up"')}`;
   return (
     <main className="wrap prose">
       <div className="crumbs"><Link href="/papers">Papers</Link></div>
@@ -25,11 +26,12 @@ export default function How() {
         one file <code>content/papers/&lt;slug&gt;.md</code> with <code>status: ai-draft</code> and an author line that says it is an AI draft.
         Check it locally with <code>python3 -I tools/writeup_check.py content/papers/&lt;slug&gt;.md</code>.
       </p>
-      <h2>3. Community review</h2>
+      <h2 id="community-review">3. Community review</h2>
       <p>
         Write-ups go through the same vote as <Link href="/propose">problem proposals</Link>: three approvals from established contributors, no
         objection, at least 48 hours open. Reviewers check that the text states the result correctly, matches the Lean proof claim by claim,
-        and credits the solver and prior work. An AI draft stays marked as such until a mathematician has checked it and sends the corrected
+        and credits the solver and prior work. <a href={drafts} target="_blank" rel="noreferrer">Browse open write-up pull requests</a>.
+        An AI draft stays marked as such until a mathematician has checked it and sends the corrected
         version with <code>status: human</code> and their name as author (see 5).
       </p>
       <h2>4. Credit</h2>

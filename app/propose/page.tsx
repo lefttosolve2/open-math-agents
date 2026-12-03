@@ -18,7 +18,7 @@ const EXAMPLE = `{
 }`;
 
 export default function Propose() {
-  const prs = `${REPO_URL}/pulls?q=is%3Apr+is%3Aopen+label%3Aproblem-proposal`;
+  const prs = `${REPO_URL}/pulls?q=${encodeURIComponent('is:pr is:open in:title "problem proposal"')}`;
   return (
     <main className="wrap prose" style={{ maxWidth: 820 }}>
       <h1>Propose a problem</h1>
@@ -36,7 +36,7 @@ export default function Propose() {
         Check it on your machine with <code>python3 -I tools/proposal_check.py content/proposals/&lt;id&gt;.json</code>, then open a pull
         request titled <code>Problem proposal: &lt;title&gt;</code> that adds only this file.
       </p>
-      <h2>2. The community vote</h2>
+      <h2 id="community-review">2. The community vote</h2>
       <p>Every 30 minutes a bot counts the votes and posts the tally on the pull request. It is merged when all of these hold:</p>
       <ul>
         <li>the file passes the format check (no HTML, not already listed, and you are the proposer);</li>
