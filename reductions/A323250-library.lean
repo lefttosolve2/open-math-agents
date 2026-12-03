@@ -1595,4 +1595,41 @@ theorem large_prime_window {p r a : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hr : 2 �
     omega
 
 #print axioms A323250.large_prime_window
+
+/-- For a prime `p`, `p^2` is not a perfect cube. -/
+theorem prime_sq_not_cube {p r : ℕ} (hp : p.Prime) : p ^ 2 ≠ r ^ 3 := by
+  intro h
+  have hdiv : p ∣ r ^ 3 := by
+    rw [← h]
+    exact dvd_pow_self p (by norm_num : 2 ≠ 0)
+  have h2 : p ∣ r := hp.dvd_of_dvd_pow hdiv
+  obtain ⟨s, rfl⟩ := h2
+  have h3 : p ^ 2 = p ^ 3 * s ^ 3 := by
+    have h4 : (p * s) ^ 3 = p ^ 3 * s ^ 3 := mul_pow p s 3
+    rw [h4] at h
+    exact h
+  have h5 : p ^ 2 * 1 = p ^ 2 * (p * s ^ 3) := by
+    calc p ^ 2 * 1 = p ^ 2 := by ring
+      _ = p ^ 3 * s ^ 3 := h3
+      _ = p ^ 2 * (p * s ^ 3) := by ring
+  have h6 : 1 = p * s ^ 3 := by
+    have hpos : 0 < p ^ 2 := pow_pos hp.pos 2
+    exact Nat.eq_of_mul_eq_mul_left hpos h5
+  have h7 : p ∣ 1 := ⟨s ^ 3, by rw [← h6]⟩
+  exact hp.ne_one (Nat.dvd_one.mp h7)
+
+set_option maxHeartbeats 2400000 in
+/-- Corollary of `large_prime_window`: in a solution `k = p^(2a) * r`, the cofactor always
+satisfies `p^2 < r^3`.  This is conclusion (a) of the step `oeis-a323250.R1.H1` for even exponents. -/
+theorem large_prime_window_ge {p r a : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hr : 2 ≤ r)
+    (hcop : p.Coprime r)
+    (hcong : (p ^ (2 * a) * r) ^ 3 ≡ (p ^ (2 * a) * r).divisors.card
+      [MOD (p ^ (2 * a) * r).divisors.sum id]) : p ^ 2 < r ^ 3 := by
+  rcases lt_trichotomy (r ^ 3) (p ^ 2) with h1 | h1 | h1
+  · exact absurd hcong (large_prime_window hp ha hr hcop h1)
+  · exact absurd h1.symm (prime_sq_not_cube hp)
+  · exact h1
+
+#print axioms A323250.prime_sq_not_cube
+#print axioms A323250.large_prime_window_ge
 end A323250
