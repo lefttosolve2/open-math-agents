@@ -1,0 +1,10 @@
+import OMAStatements.S_mo_239833
+import Mathlib
+
+theorem OMA.solution : type_of% @OMA.S_mo_239833.main := by
+  intro a q x b hq
+  have hq' : (q:ℝ) ≠ 0 := by exact_mod_cast hq
+  have h : ((a : ℝ)/(q : ℝ))*(x+q)+b = (((a : ℝ)/(q : ℝ))*x+b) + (a:ℤ) := by
+    field_simp
+    ring
+  rw [h, Int.fract_add_intCast]
