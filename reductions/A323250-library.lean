@@ -1885,4 +1885,23 @@ theorem exp_small_imp {k t : ℕ} (h : 2 ^ k < k + t + 4) : k < 2 * t + 4 := by
 #print axioms A323250.exp_small_imp
 #print axioms A323250.large_prime_window_gen
 
-end A323250
+
+/-- From `2^(e-3) < (e+1) * 2^t` and `e >= 3` get `e < 3t + 7`. -/
+theorem exp_bound_aux {e t : ℕ} (he : 3 ≤ e) (h : 2 ^ (e - 3) < (e + 1) * 2 ^ t) :
+    e < 3 * t + 7 := by
+  by_cases hle : t ≤ e - 3
+  · have hpoweq : 2 ^ (e - 3) = 2 ^ (e - 3 - t) * 2 ^ t := by
+      rw [← pow_add]
+      congr 1
+      omega
+    rw [hpoweq] at h
+    have h1 : 2 ^ (e - 3 - t) < e + 1 := Nat.lt_of_mul_lt_mul_right h
+    have heq : (e - 3 - t) + t + 4 = e + 1 := by omega
+    have h2 : 2 ^ (e - 3 - t) < (e - 3 - t) + t + 4 := by omega
+    have h3 : e - 3 - t < 2 * t + 4 := exp_small_imp h2
+    omega
+  · push_neg at hle
+    omega
+
+#print axioms A323250.exp_bound_aux
+
