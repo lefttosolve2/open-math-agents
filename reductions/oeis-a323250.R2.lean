@@ -1163,34 +1163,36 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a323250.main := by
   intro h1 h2 k hk hcong
   by_contra hne
   have hodd : Odd k := Nat.not_even_iff_odd.mp hne
-  by_cases hsq : ∃ m : ℕ, k = m ^ 2
-  · obtain ⟨m, hm⟩ := hsq
-    by_cases hpp : IsPrimePow k
-    · obtain ⟨p, e, hp, he, hpe⟩ := hpp
-      have hp2 : Nat.Prime p := (Nat.prime_iff).mpr hp
-      have hp3 : 3 ≤ p := by
-        have h2 : 2 ≤ p := hp2.two_le
-        rcases eq_or_lt_of_le h2 with h3 | h3
-        · exfalso
-          rw [<- h3] at hpe
-          have hev : Even (2 ^ e) := by
-            have h1 : e = (e - 1) + 1 := by omega
-            rw [h1, pow_succ]
-            exact ⟨2 ^ (e - 1), by ring⟩
-          rw [hpe] at hev
-          exact hne hev
-        · omega
-      obtain ⟨a, ha⟩ := prime_pow_of_primepow_sq hp2 (by rw [hpe, hm])
-      have hea : 0 < a := by omega
-      have hk_eq : k = p ^ (2 * a) := by rw [<- hpe, ha]
-      rw [hk_eq] at hcong
-      rcases a with _ | a
-      · omega
-      rcases a with _ | a
-      · exact A323250.prime_square_no_solution hp2 hp3 hcong
-      rcases a with _ | a
-      · exact A323250.prime_pow_four_no_solution hp2 hp3 hcong
-      · exact A323250.prime_pow_ge_three hp2 hp3 (by omega) hcong
-    · exact h1 k hk hodd hsq hpp hcong
-  · exact h2 k hk hodd hsq hcong
+  by_cases hsqk : ∃ m : ℕ, k = m ^ 2
+  swap
+  · exact h2 k hk hodd hsqk hcong
+  obtain ⟨m, hm⟩ := hsqk
+  by_cases hpp : IsPrimePow k
+  swap
+  · exact h1 k hk hodd ⟨m, hm⟩ hpp hcong
+  obtain ⟨p, e, hp, he, hpe⟩ := hpp
+  have hp2 : Nat.Prime p := (Nat.prime_iff).mpr hp
+  have hp3 : 3 ≤ p := by
+    have h2 : 2 ≤ p := hp2.two_le
+    rcases eq_or_lt_of_le h2 with h3 | h3
+    · exfalso
+      rw [<- h3] at hpe
+      have hev : Even (2 ^ e) := by
+        have h1 : e = (e - 1) + 1 := by omega
+        rw [h1, pow_succ]
+        exact ⟨2 ^ (e - 1), by ring⟩
+      rw [hpe] at hev
+      exact hne hev
+    · omega
+  obtain ⟨a, ha⟩ := prime_pow_of_primepow_sq hp2 (by rw [hpe, hm])
+  have hea : 0 < a := by omega
+  have hk_eq : k = p ^ (2 * a) := by rw [<- hpe, ha]
+  rw [hk_eq] at hcong
+  rcases a with _ | a
+  · omega
+  rcases a with _ | a
+  · exact A323250.prime_square_no_solution hp2 hp3 hcong
+  rcases a with _ | a
+  · exact A323250.prime_pow_four_no_solution hp2 hp3 hcong
+  · exact A323250.prime_pow_ge_three hp2 hp3 (by omega) hcong
 end OMA.R_oeis_a323250_R2
