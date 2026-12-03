@@ -1313,6 +1313,38 @@ theorem modEq_one_of_dvd {n a : ℕ} (h : n ∣ a - 1) (ha : 1 ≤ a) (hn : 1 < 
   unfold Nat.ModEq
   rw [h1, show n * c + 1 = 1 + n * c by ring, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hn]
 
+
+/-- `2k + 5 <= 2^(3k+5)`. -/
+theorem two_pow_aux : ∀ k : ℕ, 2 * k + 5 ≤ 2 ^ (3 * k + 5) := by
+  intro k
+  induction k with
+  | zero => norm_num
+  | succ n ih =>
+      have e : (2 : ℕ) ^ (3 * (n + 1) + 5) = 2 ^ 3 * 2 ^ (3 * n + 5) := by
+        rw [← pow_add]
+        congr 1
+        ring
+      rw [e]
+      nlinarith
+
+/-- `2a + 1 <= r^(3a-1)` for `a >= 1`, `r >= 2`. -/
+theorem two_a_add_one_le_pow {a r : ℕ} (ha : 1 ≤ a) (hr : 2 ≤ r) :
+    2 * a + 1 ≤ r ^ (3 * a - 1) := by
+  rcases eq_or_lt_of_le ha with h1 | h2
+  · subst h1
+    have h : r ^ (3 * 1 - 1) = r ^ 2 := by norm_num
+    rw [h]
+    nlinarith
+  · obtain ⟨k, rfl⟩ : ∃ k, a = k + 2 := ⟨a - 2, by omega⟩
+    have h : 2 * (k + 2) + 1 = 2 * k + 5 := by ring
+    have h2' : 3 * (k + 2) - 1 = 3 * k + 5 := by omega
+    rw [h, h2']
+    have h3 : 2 * k + 5 ≤ 2 ^ (3 * k + 5) := two_pow_aux k
+    have h4 : (2 : ℕ) ^ (3 * k + 5) ≤ r ^ (3 * k + 5) := Nat.pow_le_pow_left hr _
+    omega
+
+#print axioms A323250.two_pow_aux
+#print axioms A323250.two_a_add_one_le_pow
 #print axioms A323250.dvd_of_modEq_of_le
 #print axioms A323250.eq_of_modEq_of_lt
 #print axioms A323250.modEq_one_of_dvd
@@ -1416,4 +1448,5 @@ theorem large_prime_window_sq {p r : ℕ} (hp : p.Prime) (hr : 2 ≤ r)
   nlinarith
 
 #print axioms A323250.large_prime_window_sq
+
 end A323250
