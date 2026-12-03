@@ -1,25 +1,44 @@
 import OMAStatements.S_mo_401929
 
--- Part 1: expand the shifted Gram matrix; D is a sum of two rank-one matrices, and for u ⊥ e,
--- D u = (Σ x · u) e, so dotting b u = a u + (Σ x · u) e with u gives a = b.
--- Part 2: explicit samples built from (1, 0) and (±3/5, ±4/5); the determinants 896/25 and 320/25
--- of the two Gram matrices differ, so the characteristic polynomials differ.
+/-!
+# Translating the samples of a Gram matrix
 
-namespace OMA.MO401929
+A translation leaves the Gram quadratic form unchanged on vectors perpendicular
+to the translation. The difference of the two matrices factors through two
+columns. Two explicit unit-sample configurations give the same shifted matrix
+and different original determinants.
+
+Proof credits
+
+MathOverflow user rostader posed question 401929. Connor Anderson supplied
+the registered statement. Starky's Lean proof in PR 29571 supplied the update
+identity and the rational sample configurations used here. For @follperson,
+OpenAI Codex (gpt-6.1-sol) developed and formalized the quadratic-form and
+rank-factorization arguments. OpenAI Codex (gpt-6.2-astra) reviewed the full
+proof, revised the presentation, and verified this version for submission.
+-/
+namespace TranslatedGram
 open Matrix Finset OMA.S_mo_401929
+open scoped Matrix
+private noncomputable abbrev sampleGram {ι : Type} [Fintype ι] {n : ℕ} (x : ι → Vec n) : Mat n :=
+  OMA.S_mo_401929.gram x
 
-lemma rank_add_le' {n : ℕ} (A B : Matrix (Fin n) (Fin n) ℝ) : (A + B).rank ≤ A.rank + B.rank := by
-  unfold Matrix.rank
-  rw [Matrix.mulVecLin_add]
-  have h1 : LinearMap.range (A.mulVecLin + B.mulVecLin) ≤
-      LinearMap.range A.mulVecLin ⊔ LinearMap.range B.mulVecLin := LinearMap.range_add_le _ _
-  exact (Submodule.finrank_mono h1).trans (Submodule.finrank_add_le_finrank_add_finrank _ _)
+lemma rank_two_outer {n : ℕ} (a b c d : Vec n) :
+    (vecMulVec a b + vecMulVec c d).rank ≤ 2 := by
+  let U : Matrix (Fin n) (Fin 2) ℝ := fun i => ![a i, c i]
+  let V : Matrix (Fin 2) (Fin n) ℝ := ![b, d]
+  have h : vecMulVec a b + vecMulVec c d = U * V := by
+    ext i j
+    change a i * b j + c i * d j = ∑ k, U i k * V k j
+    simp [U, V, Fin.sum_univ_two]
+  rw [h]
+  exact (rank_mul_le_left U V).trans (by simpa using rank_le_card_width U)
 
-lemma D_eq {T n : ℕ} (x : Fin T → Vec n) (e : Vec n) :
-    gram (fun t => x t + e) - gram x =
+private lemma gram_update {T n : ℕ} (x : Fin T → Vec n) (e : Vec n) :
+    sampleGram (fun t => x t + e) - sampleGram x =
       vecMulVec ((∑ t, x t) + (T : ℝ) • e) e + vecMulVec e (∑ t, x t) := by
   ext i j
-  simp only [OMA.S_mo_401929.gram, Matrix.sub_apply, Matrix.add_apply, Matrix.sum_apply, vecMulVec_apply, Pi.add_apply,
+  simp only [sampleGram, OMA.S_mo_401929.gram, Matrix.sub_apply, Matrix.add_apply, Matrix.sum_apply, vecMulVec_apply, Pi.add_apply,
     Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
   rw [← Finset.sum_sub_distrib, show (T : ℝ) * e i = ∑ _t : Fin T, e i by simp, add_mul, Finset.sum_mul, Finset.sum_mul,
     Finset.mul_sum, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
@@ -27,76 +46,51 @@ lemma D_eq {T n : ℕ} (x : Fin T → Vec n) (e : Vec n) :
   intro t _
   ring
 
-noncomputable def A6 : Fin 6 → Vec 2 := ![![1, 0], ![1, 0], ![3/5, 4/5], ![3/5, -4/5], ![-3/5, 4/5], ![-3/5, 4/5]]
-noncomputable def B6 : Fin 6 → Vec 2 := ![![-3/5, 4/5], ![-3/5, 4/5], ![-3/5, -4/5], ![-3/5, -4/5],
-  ![-3/5, -4/5], ![-3/5, -4/5]]
-noncomputable def C6 : Fin 6 → Vec 2 := ![![1, 0], ![1, 0], ![3/5, 4/5], ![3/5, 4/5], ![-3/5, -4/5], ![-3/5, -4/5]]
-noncomputable def D6 : Fin 6 → Vec 2 := fun _ => ![-3/5, -4/5]
+private noncomputable def xs (t : Sample) : Vec 2 :=
+  let i := 6 * t.1.val + t.2.val
+  if i < 2 then ![1, 0] else
+    ![(if i < 4 then 3/5 else -3/5), (if i = 3 ∨ 8 ≤ i then -4/5 else 4/5)]
 
-noncomputable def xs : Sample → Vec 2 := fun t => if t.1 = 0 then A6 t.2 else B6 t.2
-noncomputable def ys : Sample → Vec 2 := fun t => if t.1 = 0 then C6 t.2 else D6 t.2
+private noncomputable def ys (t : Sample) : Vec 2 :=
+  let i := 6 * t.1.val + t.2.val
+  if i < 2 then ![1, 0] else if i < 4 then ![3/5,4/5] else ![-3/5,-4/5]
 
-end OMA.MO401929
+lemma gram_quadratic {T n : ℕ} (x : Fin T → Vec n) (u : Vec n) :
+    u ⬝ᵥ (sampleGram x *ᵥ u) = ∑ t, (x t ⬝ᵥ u) ^ 2 := by
+  simp [sampleGram, OMA.S_mo_401929.gram, sum_mulVec, dotProduct_sum, vecMulVec_mulVec,
+    dotProduct_smul, pow_two, dotProduct_comm]
 
-open OMA.MO401929 OMA.S_mo_401929 Matrix in
+lemma common_eigenvalue {T n : ℕ} (x : Fin T → Vec n) (e u : Vec n)
+    (hu : u ≠ 0) (he : u ⬝ᵥ e = 0) (a b : ℝ)
+    (ha : sampleGram x *ᵥ u = a • u) (hb : sampleGram (fun t => x t + e) *ᵥ u = b • u) : a = b := by
+  have hq : u ⬝ᵥ (sampleGram x *ᵥ u) = u ⬝ᵥ (sampleGram (fun t => x t + e) *ᵥ u) := by
+    simp [gram_quadratic, add_dotProduct, dotProduct_comm e u, he]
+  rw [ha, hb, dotProduct_smul, dotProduct_smul] at hq
+  exact mul_right_cancel₀ (fun h => hu (dotProduct_self_eq_zero.mp h)) hq
+
+end TranslatedGram
+
+open TranslatedGram OMA.S_mo_401929 Matrix
+
+set_option maxRecDepth 2000 in
 theorem OMA.solution : type_of% @OMA.S_mo_401929.main := by
   refine ⟨?_, ?_⟩
   · intro T n x e
-    simp only
-    refine ⟨D_eq x e, ?_, ?_⟩
-    · rw [D_eq]
-      have h1 := rank_vecMulVec_le ((∑ t, x t) + (T : ℝ) • e) e
-      have h2 := rank_vecMulVec_le e (∑ t, x t)
-      have := rank_add_le' (vecMulVec ((∑ t, x t) + (T : ℝ) • e) e) (vecMulVec e (∑ t, x t))
-      omega
-    · intro u hu he a b ha hb
-      have hsplit : gram (fun t => x t + e) = gram x +
-          (vecMulVec ((∑ t, x t) + (T : ℝ) • e) e + vecMulVec e (∑ t, x t)) := by
-        rw [← D_eq]; abel
-      rw [hsplit, add_mulVec, add_mulVec, ha, vecMulVec_mulVec, vecMulVec_mulVec,
-        dotProduct_comm e u, he] at hb
-      have hd := congrArg (fun w => w ⬝ᵥ u) hb
-      simp only [MulOpposite.op_zero, zero_smul, zero_add, add_dotProduct, smul_dotProduct,
-        MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op, smul_eq_mul] at hd
-      rw [dotProduct_comm e u, he, zero_mul, add_zero] at hd
-      have hu2 : u ⬝ᵥ u ≠ 0 := fun h => hu (dotProduct_self_eq_zero.mp h)
-      exact mul_right_cancel₀ hu2 hd
-  · refine ⟨xs, ys, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · rintro ⟨i, j⟩
-      fin_cases i <;> fin_cases j <;>
-        simp [xs, ys, A6, B6, C6, D6, dotProduct, Fin.sum_univ_succ] <;> norm_num
-    · ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [OMA.S_mo_401929.gram, xs, A6, B6, Matrix.sum_apply, vecMulVec_apply,
-          Fintype.sum_prod_type, Fin.sum_univ_succ] <;> norm_num
-    · ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [OMA.S_mo_401929.gram, ys, C6, D6, Matrix.sum_apply, vecMulVec_apply,
-          Fintype.sum_prod_type, Fin.sum_univ_succ] <;> norm_num
-    · ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [OMA.S_mo_401929.gram, xs, A6, B6, Matrix.sum_apply, vecMulVec_apply,
-          Fintype.sum_prod_type, Fin.sum_univ_succ] <;> norm_num
-    · ext i j
-      fin_cases i <;> fin_cases j <;>
-        simp [OMA.S_mo_401929.gram, ys, C6, D6, Matrix.sum_apply, vecMulVec_apply,
-          Fintype.sum_prod_type, Fin.sum_univ_succ] <;> norm_num
-    · intro h
-      have hx : OMA.S_mo_401929.gram xs = !![28/5, 0; 0, 32/5] := by
-        ext i j
-        fin_cases i <;> fin_cases j <;>
-          simp [OMA.S_mo_401929.gram, xs, A6, B6, Matrix.sum_apply, vecMulVec_apply,
-            Fintype.sum_prod_type, Fin.sum_univ_succ] <;> norm_num
-      have hy : OMA.S_mo_401929.gram ys = !![28/5, 24/5; 24/5, 32/5] := by
-        ext i j
-        fin_cases i <;> fin_cases j <;>
-          simp [OMA.S_mo_401929.gram, ys, C6, D6, Matrix.sum_apply, vecMulVec_apply,
-            Fintype.sum_prod_type, Fin.sum_univ_succ] <;> norm_num
-      have hdet := congrArg (fun P => P.coeff 0) h
-      try simp only at hdet
-      have e1 := Matrix.det_eq_sign_charpoly_coeff (OMA.S_mo_401929.gram xs)
-      have e2 := Matrix.det_eq_sign_charpoly_coeff (OMA.S_mo_401929.gram ys)
-      rw [← hdet, ← e1] at e2
-      rw [hx, hy, Matrix.det_fin_two_of, Matrix.det_fin_two_of] at e2
-      norm_num at e2
-
+    refine ⟨gram_update x e, ?_, common_eigenvalue x e⟩
+    rw [gram_update]
+    exact rank_two_outer _ _ _ _
+  · have facts : (∀ t, xs t ⬝ᵥ xs t = 1 ∧ ys t ⬝ᵥ ys t = 1) ∧
+        sampleGram (fun t => xs t + ![1, 0]) = !![72/5,0;0,32/5] ∧
+        sampleGram (fun t => ys t + ![1, 0]) = !![72/5,0;0,32/5] ∧
+        sampleGram xs = !![28/5,0;0,32/5] ∧ sampleGram ys = !![28/5,24/5;24/5,32/5] := by
+      norm_num [funext_iff, Pi.add_apply, Matrix.ext_iff, Fin.forall_fin_succ, sampleGram, OMA.S_mo_401929.gram, xs, ys,
+        dotProduct, vecMulVec, Fintype.sum_prod_type, Fin.sum_univ_succ]
+    obtain ⟨unit_samples, shifted_x, shifted_y, gram_x, gram_y⟩ := facts
+    refine ⟨xs, ys, unit_samples, shifted_x, shifted_y, gram_x, gram_y, ?_⟩
+    intro h
+    have hd := congrArg (fun P => P.coeff 0) h
+    have hdet := (Matrix.det_eq_sign_charpoly_coeff (sampleGram xs)).trans
+      ((congrArg (fun v : ℝ => (-1 : ℝ) ^ Fintype.card (Fin 2) * v) hd).trans
+        (Matrix.det_eq_sign_charpoly_coeff (sampleGram ys)).symm)
+    rw [gram_x, gram_y] at hdet
+    norm_num [Matrix.det_fin_two] at hdet
