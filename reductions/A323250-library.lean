@@ -1449,4 +1449,150 @@ theorem large_prime_window_sq {p r : ℕ} (hp : p.Prime) (hr : 2 ≤ r)
 
 #print axioms A323250.large_prime_window_sq
 
+
+set_option maxHeartbeats 2400000 in
+/-- If `k = p^(2a) * r` is a solution with `p` prime, `p ∤ r`, `r >= 2`, `a >= 1` and
+`r^3 < p^2` (the prime is much larger than its cofactor), that is impossible. -/
+theorem large_prime_window {p r a : ℕ} (hp : p.Prime) (ha : 1 ≤ a) (hr : 2 ≤ r)
+    (hcop : p.Coprime r) (hsmall : r ^ 3 < p ^ 2)
+    (hcong : (p ^ (2 * a) * r) ^ 3 ≡ (p ^ (2 * a) * r).divisors.card
+      [MOD (p ^ (2 * a) * r).divisors.sum id]) : False := by
+  have hp2 : 2 ≤ p := hp.two_le
+  have hr0 : 0 < r := by omega
+  have hcop' : (p ^ (2 * a)).Coprime r := by
+    simpa using Nat.Coprime.pow (2 * a) 1 hcop
+  have hσp : (p ^ (2 * a)).divisors.sum id = ∑ i ∈ Finset.range (2 * a + 1), p ^ i :=
+    sigma_prime_pow_eq p a hp
+  have hσgt : p ^ (2 * a) < (p ^ (2 * a)).divisors.sum id := pow_lt_sigma p a hp ha
+  have hσk : (p ^ (2 * a) * r).divisors.sum id
+      = (p ^ (2 * a)).divisors.sum id * r.divisors.sum id := sigma_mul_coprime hcop'
+  have hτk : (p ^ (2 * a) * r).divisors.card = (2 * a + 1) * r.divisors.card := by
+    rw [card_mul_coprime hcop', card_prime_pow_eq p a hp]
+  have hdd : (p ^ (2 * a)).divisors.sum id ∣ (p ^ (2 * a) * r).divisors.sum id := by
+    rw [hσk]
+    exact dvd_mul_right _ _
+  have hKpos : 0 < p ^ (2 * a) * r := by positivity
+  -- `r^(3a) < p^(2a)`
+  have hra : r ^ (3 * a) < p ^ (2 * a) := by
+    have h5 : (r ^ 3) ^ a < (p ^ 2) ^ a := Nat.pow_lt_pow_left hsmall (by omega)
+    have h6 : (r ^ 3) ^ a = r ^ (3 * a) := by
+      rw [← pow_mul]
+    have h7 : (p ^ 2) ^ a = p ^ (2 * a) := by
+      rw [← pow_mul]
+    omega
+  -- `(2a+1) r <= r^(3a)`
+  have hTb : (2 * a + 1) * r ≤ r ^ (3 * a) := by
+    have h3 : 2 * a + 1 ≤ r ^ (3 * a - 1) := two_a_add_one_le_pow ha hr
+    have h4 : (2 * a + 1) * r ≤ r ^ (3 * a - 1) * r := Nat.mul_le_mul_right r h3
+    have h5 : r ^ (3 * a - 1) * r = r ^ (3 * a) := by
+      have e : 3 * a - 1 + 1 = 3 * a := by omega
+      rw [← pow_succ, e]
+    omega
+  -- `k^3 >= T`
+  have hTle : (2 * a + 1) * r.divisors.card ≤ (p ^ (2 * a) * r) ^ 3 := by
+    have h1 : r.divisors.card ≤ r := Nat.card_divisors_le_self r
+    have h2 : (2 * a + 1) * r.divisors.card ≤ (2 * a + 1) * r := Nat.mul_le_mul_left _ h1
+    have h3 : p ^ (2 * a) * r ≤ (p ^ (2 * a) * r) ^ 3 := by
+      have hx : 1 ≤ p ^ (2 * a) * r := by omega
+      have h4 := Nat.pow_le_pow_right hx (by norm_num : 1 ≤ 3)
+      simpa using h4
+    have hpr : p ^ (2 * a) ≤ p ^ (2 * a) * r := by
+      calc p ^ (2 * a) = p ^ (2 * a) * 1 := (mul_one _).symm
+        _ ≤ p ^ (2 * a) * r := Nat.mul_le_mul_left _ (by omega)
+    omega
+  have hpdvd : (p ^ (2 * a)).divisors.sum id ∣
+      (p ^ (2 * a) * r) ^ 3 - (2 * a + 1) * r.divisors.card := by
+    have h1 : (p ^ (2 * a) * r) ^ 3 ≡ (2 * a + 1) * r.divisors.card
+        [MOD (p ^ (2 * a) * r).divisors.sum id] := by
+      rw [hτk] at hcong
+      exact hcong
+    exact dvd_of_modEq_of_le (h1.of_dvd hdd) hTle
+  -- `p^(2a+1) = 1`
+  have h1mod : p ^ (2 * a + 1) ≡ 1 [MOD (p ^ (2 * a)).divisors.sum id] := by
+    have hd : (p ^ (2 * a)).divisors.sum id ∣ p ^ (2 * a + 1) - 1 := sigma_dvd p a hp
+    have hp3 : 1 ≤ p ^ (2 * a + 1) := Nat.one_le_pow _ p hp.pos
+    have hgt : 1 < (p ^ (2 * a)).divisors.sum id := by omega
+    exact modEq_one_of_dvd hd hp3 hgt
+  -- `p^(6a) = p^(2a-2)`
+  have hpow : p ^ (6 * a) ≡ p ^ (2 * a - 2) [MOD (p ^ (2 * a)).divisors.sum id] := by
+    have h2 := h1mod.pow 2
+    have e1 : (p ^ (2 * a + 1)) ^ 2 = p ^ (4 * a + 2) := by
+      rw [← pow_mul]; congr 1; ring
+    rw [e1, show (1 : ℕ) ^ 2 = 1 by norm_num] at h2
+    have h3 := h2.mul_right (p ^ (2 * a - 2))
+    have e2 : p ^ (4 * a + 2) * p ^ (2 * a - 2) = p ^ (6 * a) := by
+      rw [← pow_add]; congr 1; omega
+    rwa [e2, one_mul] at h3
+  have hk3mod : (p ^ (2 * a) * r) ^ 3 ≡ p ^ (2 * a - 2) * r ^ 3
+      [MOD (p ^ (2 * a)).divisors.sum id] := by
+    rw [show (p ^ (2 * a) * r) ^ 3 = p ^ (6 * a) * r ^ 3 by ring]
+    simpa using hpow.mul_right (r ^ 3)
+  have hlast : (p ^ (2 * a) * r) ^ 3 ≡ (2 * a + 1) * r.divisors.card
+      [MOD (p ^ (2 * a)).divisors.sum id] := by
+    have h1 : (p ^ (2 * a) * r) ^ 3 ≡ (2 * a + 1) * r.divisors.card
+        [MOD (p ^ (2 * a) * r).divisors.sum id] := by
+      rw [hτk] at hcong
+      exact hcong
+    exact h1.of_dvd hdd
+  have hfinal : p ^ (2 * a - 2) * r ^ 3 ≡ (2 * a + 1) * r.divisors.card
+      [MOD (p ^ (2 * a)).divisors.sum id] := hk3mod.symm.trans hlast
+  -- bounds
+  have hP1 : p ^ (2 * a - 2) * r ^ 3 < (p ^ (2 * a)).divisors.sum id := by
+    have hpos : 0 < p ^ (2 * a - 2) := pow_pos hp.pos _
+    have h1 : p ^ (2 * a - 2) * r ^ 3 < p ^ (2 * a - 2) * p ^ 2 :=
+      Nat.mul_lt_mul_of_pos_left hsmall hpos
+    have h2 : p ^ (2 * a - 2) * p ^ 2 = p ^ (2 * a) := by
+      rw [← pow_add]; congr 1; omega
+    omega
+  have hTlt : (2 * a + 1) * r.divisors.card < (p ^ (2 * a)).divisors.sum id := by
+    have h1 : r.divisors.card ≤ r := Nat.card_divisors_le_self r
+    have h2 : (2 * a + 1) * r.divisors.card ≤ (2 * a + 1) * r := Nat.mul_le_mul_left _ h1
+    have h3 : (2 * a + 1) * r ≤ r ^ (3 * a) := hTb
+    have h4 : r ^ (3 * a) < p ^ (2 * a) := hra
+    have h5 : p ^ (2 * a) < (p ^ (2 * a)).divisors.sum id := hσgt
+    omega
+  have heq : p ^ (2 * a - 2) * r ^ 3 = (2 * a + 1) * r.divisors.card :=
+    eq_of_modEq_of_lt hfinal hP1 hTlt
+  have hTbound : (2 * a + 1) * r.divisors.card ≤ (2 * a + 1) * r :=
+    Nat.mul_le_mul_left _ (Nat.card_divisors_le_self r)
+  rcases eq_or_lt_of_le ha with ha1 | ha2
+  · -- a = 1
+    subst ha1
+    have h3 : p ^ (2 * 1 - 2) = 1 := by norm_num
+    rw [h3, one_mul] at heq
+    have h4 : r ^ 3 ≤ 3 * r := by rw [heq]; exact hTbound
+    have h5 : r ^ 2 ≤ 3 := by nlinarith
+    nlinarith
+  · -- a >= 2
+    have h3 : p ^ (2 * a - 2) * r ^ 3 ≤ (2 * a + 1) * r := by
+      rw [heq]
+      exact hTbound
+    have h4 : p ^ (2 * a - 2) * r ^ 2 ≤ 2 * a + 1 := by
+      have h5 : p ^ (2 * a - 2) * r ^ 2 * r = p ^ (2 * a - 2) * r ^ 3 := by ring
+      have h6 : p ^ (2 * a - 2) * r ^ 2 * r ≤ (2 * a + 1) * r := by
+        rw [h5]
+        exact h3
+      exact Nat.le_of_mul_le_mul_right h6 hr0
+    have h6 : r ^ (3 * a - 3) < p ^ (2 * a - 2) := by
+      have h9 : (r ^ 3) ^ (a - 1) < (p ^ 2) ^ (a - 1) :=
+        Nat.pow_lt_pow_left hsmall (by omega)
+      have h10 : (r ^ 3) ^ (a - 1) = r ^ (3 * (a - 1)) := by
+        rw [← pow_mul]
+      have h11 : (p ^ 2) ^ (a - 1) = p ^ (2 * (a - 1)) := by
+        rw [← pow_mul]
+      have h12 : 3 * (a - 1) = 3 * a - 3 := by omega
+      have h13 : 2 * (a - 1) = 2 * a - 2 := by omega
+      rw [h10, h11] at h9
+      rw [h12, h13] at h9
+      exact h9
+    have h7 : r ^ (3 * a - 1) < 2 * a + 1 := by
+      have h8 : r ^ (3 * a - 1) = r ^ (3 * a - 3) * r ^ 2 := by
+        rw [← pow_add]; congr 1; omega
+      rw [h8]
+      have hpos2 : 0 < r ^ 2 := by positivity
+      exact lt_of_lt_of_le (Nat.mul_lt_mul_of_pos_right h6 hpos2) h4
+    have h8 : 2 * a + 1 ≤ r ^ (3 * a - 1) := two_a_add_one_le_pow (by omega) hr
+    omega
+
+#print axioms A323250.large_prime_window
 end A323250
