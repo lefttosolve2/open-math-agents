@@ -23,16 +23,16 @@ We prove `SidorenkoConjecture.sidorenko_even_cycle_graphon`: for every `k ≥ 1`
 -- Credit: @TheWaler (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
-namespace SidorenkoEvenCycleGraphonProof
+namespace SC
 
 open MeasureTheory Finset SimpleGraph LimitObjects Filter
 
-private abbrev U := LimitObjects.UnitInterval
+abbrev U := LimitObjects.UnitInterval
 
-private noncomputable abbrev piVol (r : ℕ) : Measure (Fin r → U) :=
+noncomputable abbrev piVol (r : ℕ) : Measure (Fin r → U) :=
   Measure.pi (fun _ : Fin r => (volume : Measure U))
 
-private lemma measurePreserving_comp_injective {m N : ℕ} (a : Fin m → Fin N)
+lemma mpci {m N : ℕ} (a : Fin m → Fin N)
     (ha : Function.Injective a) :
     MeasurePreserving (fun u : Fin N → U => u ∘ a) (piVol N) (piVol m) := by
   let R := { j : Fin N // j ∉ Set.range a }
@@ -57,7 +57,7 @@ private lemma measurePreserving_comp_injective {m N : ℕ} (a : Fin m → Fin N)
     rfl
   rwa [hfun] at hcomp
 
-private lemma measurePreserving_pair_ne {N : ℕ} {a b : Fin N} (hab : a ≠ b) :
+lemma mppn {N : ℕ} {a b : Fin N} (hab : a ≠ b) :
     MeasurePreserving (fun u : Fin N → U => (u a, u b)) (piVol N)
       ((volume : Measure U).prod (volume : Measure U)) := by
   let idx : Fin 2 → Fin N := fun i => if i = 0 then a else b
@@ -68,7 +68,7 @@ private lemma measurePreserving_pair_ne {N : ℕ} {a b : Fin N} (hab : a ≠ b) 
     · exact absurd hij hab
     · exact absurd hij.symm hab
     · rfl
-  have h1 := measurePreserving_comp_injective idx hinj
+  have h1 := mpci idx hinj
   have h2 : MeasurePreserving (MeasurableEquiv.finTwoArrow (α := U))
       (piVol 2) ((volume : Measure U).prod (volume : Measure U)) :=
     measurePreserving_finTwoArrow (volume : Measure U)
@@ -79,47 +79,47 @@ private lemma measurePreserving_pair_ne {N : ℕ} {a b : Fin N} (hab : a ≠ b) 
     simp [MeasurableEquiv.finTwoArrow, idx]
   rwa [hfun] at hcomp
 
-private lemma graphon_entry_measurable (W : Graphon) {N : ℕ} (a b : Fin N) :
+lemma geMsr (W : Graphon) {N : ℕ} (a b : Fin N) :
     Measurable (fun u : Fin N → U => (W (u a, u b) : ℝ)) :=
   measurable_subtype_coe.comp (W.measurable.comp ((measurable_pi_apply a).prodMk (measurable_pi_apply b)))
 
-private lemma graphon_entry_integrable (W : Graphon) {N : ℕ} (a b : Fin N) :
+lemma geInt (W : Graphon) {N : ℕ} (a b : Fin N) :
     Integrable (fun u : Fin N → U => (W (u a, u b) : ℝ)) (piVol N) := by
-  refine Integrable.of_bound (graphon_entry_measurable W a b).aestronglyMeasurable 1 ?_
+  refine Integrable.of_bound (geMsr W a b).aestronglyMeasurable 1 ?_
   filter_upwards with u
   rw [Real.norm_eq_abs, abs_of_nonneg (W (u a, u b)).2.1]
   exact (W (u a, u b)).2.2
 
-private lemma integral_graphon_pair_ne (W : Graphon) {N : ℕ} {a b : Fin N} (hab : a ≠ b) :
+lemma igpn (W : Graphon) {N : ℕ} {a b : Fin N} (hab : a ≠ b) :
     ∫ u, (W (u a, u b) : ℝ) ∂(piVol N) = graphonEdgeDensity W := by
-  have hmp := measurePreserving_pair_ne hab
+  have hmp := mppn hab
   have hmeas : AEStronglyMeasurable (fun p : U × U => (W p : ℝ))
       ((volume : Measure U).prod (volume : Measure U)) :=
     (measurable_subtype_coe.comp W.measurable).aestronglyMeasurable
   unfold graphonEdgeDensity
   rw [← hmp.map_eq, integral_map hmp.measurable.aemeasurable (by rwa [hmp.map_eq])]
 
-private lemma graphonEdgeDensity_nonneg (W : Graphon) : 0 ≤ graphonEdgeDensity W :=
+lemma gedN (W : Graphon) : 0 ≤ graphonEdgeDensity W :=
   integral_nonneg fun p => (W p).2.1
 
-private lemma case_k_one (W : Graphon) :
+lemma ck1 (W : Graphon) :
     (graphonEdgeDensity W) ^ (cycleGraph 2).edgeFinset.card ≤
       graphonHomDensity (cycleGraph 2) W := by
   have hedges : (cycleGraph 2).edgeFinset = {s((0 : Fin 2), (1 : Fin 2))} := by
     ext e
     induction e using Sym2.ind with
     | _ u v =>
-      simp only [mem_edgeFinset, mem_edgeSet, Finset.mem_singleton]
+      simp only [mem_edgeFinset, mem_edgeSet, mem_singleton]
       fin_cases u <;> fin_cases v <;> decide
   have hcard : (cycleGraph 2).edgeFinset.card = 1 := by
-    rw [hedges, Finset.card_singleton]
+    rw [hedges, card_singleton]
   rw [hcard, pow_one]
   have hden : graphonHomDensity (cycleGraph 2) W = graphonEdgeDensity W := by
     unfold graphonHomDensity graphonHomIntegrand graphonEdgeDensity
     have hint : ∀ x : Fin 2 → U,
         (∏ e ∈ (cycleGraph 2).edgeFinset, W.evalEdge x e) = (W (x 0, x 1) : ℝ) := by
       intro x
-      rw [hedges, Finset.prod_singleton]
+      rw [hedges, prod_singleton]
       rfl
     simp_rw [hint]
     have hmp : MeasurePreserving (MeasurableEquiv.finTwoArrow (α := U))
@@ -132,13 +132,13 @@ private lemma case_k_one (W : Graphon) :
     rfl
   rw [hden]
 
-private lemma cycleGraph_edgeFinset_eq {m : ℕ} [NeZero m] (hm : 3 ≤ m) :
-    (cycleGraph m).edgeFinset = Finset.univ.image (fun i : Fin m => s(i, i + 1)) := by
+lemma cgee {m : ℕ} [NeZero m] (hm : 3 ≤ m) :
+    (cycleGraph m).edgeFinset = univ.image (fun i : Fin m => s(i, i + 1)) := by
   obtain ⟨r, rfl⟩ : ∃ r, m = r + 2 := ⟨m - 2, by omega⟩
   ext e
   induction e using Sym2.ind with
   | _ u v =>
-    simp only [mem_edgeFinset, mem_edgeSet, cycleGraph_adj, Finset.mem_image, Finset.mem_univ,
+    simp only [mem_edgeFinset, mem_edgeSet, cycleGraph_adj, mem_image, mem_univ,
       true_and]
     constructor
     · rintro (h | h)
@@ -154,7 +154,7 @@ private lemma cycleGraph_edgeFinset_eq {m : ℕ} [NeZero m] (hm : 3 ≤ m) :
       · right; simp
       · left; simp
 
-private lemma cycleGraph_edgeOf_injective {m : ℕ} [NeZero m] (hm : 3 ≤ m) :
+lemma cgei {m : ℕ} [NeZero m] (hm : 3 ≤ m) :
     Function.Injective (fun i : Fin m => s(i, i + 1)) := by
   intro i j hij
   rw [Sym2.eq_iff] at hij
@@ -171,68 +171,68 @@ private lemma cycleGraph_edgeOf_injective {m : ℕ} [NeZero m] (hm : 3 ≤ m) :
     rw [Fin.val_add, h1val, Fin.val_zero, Nat.mod_eq_of_lt (by omega)] at hval
     omega
 
-private lemma cycleGraph_card_edgeFinset {m : ℕ} (hm : 3 ≤ m) :
+lemma cgce {m : ℕ} (hm : 3 ≤ m) :
     (cycleGraph m).edgeFinset.card = m := by
   have : NeZero m := ⟨by omega⟩
-  rw [cycleGraph_edgeFinset_eq hm,
-    Finset.card_image_of_injective _ (cycleGraph_edgeOf_injective hm),
-    Finset.card_univ, Fintype.card_fin]
+  rw [cgee hm,
+    card_image_of_injective _ (cgei hm),
+    card_univ, Fintype.card_fin]
 
-private lemma cycleGraph_homIntegrand {m : ℕ} [NeZero m] (hm : 3 ≤ m) (W : Graphon) (x : Fin m → U) :
+lemma cghi {m : ℕ} [NeZero m] (hm : 3 ≤ m) (W : Graphon) (x : Fin m → U) :
     graphonHomIntegrand (cycleGraph m) W x = ∏ i : Fin m, (W (x i, x (i + 1)) : ℝ) := by
   unfold graphonHomIntegrand
-  rw [cycleGraph_edgeFinset_eq hm,
-    Finset.prod_image (fun a _ b _ h => cycleGraph_edgeOf_injective hm h)]
+  rw [cgee hm,
+    prod_image (fun a _ b _ h => cgei hm h)]
   rfl
 
-private lemma cycle_prod_integrable {m N : ℕ} [NeZero m] (W : Graphon) (f : Fin m → Fin N) :
+lemma cpi {m N : ℕ} [NeZero m] (W : Graphon) (f : Fin m → Fin N) :
     Integrable (fun u : Fin N → U => ∏ i : Fin m, (W (u (f i), u (f (i + 1))) : ℝ)) (piVol N) := by
   have hmeas : Measurable (fun u : Fin N → U => ∏ i : Fin m, (W (u (f i), u (f (i + 1))) : ℝ)) :=
-    Finset.measurable_prod Finset.univ fun i _ => graphon_entry_measurable W (f i) (f (i + 1))
+    measurable_prod univ fun i _ => geMsr W (f i) (f (i + 1))
   refine Integrable.of_bound hmeas.aestronglyMeasurable 1 ?_
   filter_upwards with u
   have hnn : 0 ≤ ∏ i : Fin m, (W (u (f i), u (f (i + 1))) : ℝ) :=
-    Finset.prod_nonneg fun i _ => (W (u (f i), u (f (i + 1)))).2.1
+    prod_nonneg fun i _ => (W (u (f i), u (f (i + 1)))).2.1
   have hle : ∏ i : Fin m, (W (u (f i), u (f (i + 1))) : ℝ) ≤ 1 :=
-    Finset.prod_le_one (fun i _ => (W (u (f i), u (f (i + 1)))).2.1)
+    prod_le_one (fun i _ => (W (u (f i), u (f (i + 1)))).2.1)
       (fun i _ => (W (u (f i), u (f (i + 1)))).2.2)
   rw [Real.norm_eq_abs, abs_of_nonneg hnn]
   exact hle
 
-private lemma integral_cycle_prod_of_injective {m N : ℕ} [NeZero m] (hm : 3 ≤ m) (W : Graphon)
+lemma icpi {m N : ℕ} [NeZero m] (hm : 3 ≤ m) (W : Graphon)
     (f : Fin m → Fin N) (hf : Function.Injective f) :
     ∫ u, (∏ i : Fin m, (W (u (f i), u (f (i + 1))) : ℝ)) ∂(piVol N) =
       graphonHomDensity (cycleGraph m) W := by
-  have hmp := measurePreserving_comp_injective f hf
+  have hmp := mpci f hf
   have hFmeas : Measurable (fun x : Fin m → U => ∏ i : Fin m, (W (x i, x (i + 1)) : ℝ)) :=
-    Finset.measurable_prod Finset.univ fun i _ => graphon_entry_measurable W i (i + 1)
+    measurable_prod univ fun i _ => geMsr W i (i + 1)
   unfold graphonHomDensity
-  simp_rw [cycleGraph_homIntegrand hm W]
+  simp_rw [cghi hm W]
   change ∫ u, (∏ i : Fin m, (W (u (f i), u (f (i + 1))) : ℝ)) ∂(piVol N) =
     ∫ x, (∏ i : Fin m, (W (x i, x (i + 1)) : ℝ)) ∂(piVol m)
   rw [← hmp.map_eq, integral_map hmp.measurable.aemeasurable
     (by rw [hmp.map_eq]; exact hFmeas.aestronglyMeasurable)]
   rfl
 
-private lemma integral_cycle_prod_le_one {m N : ℕ} [NeZero m] (W : Graphon) (f : Fin m → Fin N) :
+lemma icpl1 {m N : ℕ} [NeZero m] (W : Graphon) (f : Fin m → Fin N) :
     ∫ u, (∏ i : Fin m, (W (u (f i), u (f (i + 1))) : ℝ)) ∂(piVol N) ≤ 1 := by
   have hle : ∀ u : Fin N → U, (∏ i : Fin m, (W (u (f i), u (f (i + 1))) : ℝ)) ≤ (1 : ℝ) := by
     intro u
-    exact Finset.prod_le_one (fun i _ => (W (u (f i), u (f (i + 1)))).2.1)
+    exact prod_le_one (fun i _ => (W (u (f i), u (f (i + 1)))).2.1)
       (fun i _ => (W (u (f i), u (f (i + 1)))).2.2)
   calc ∫ u, (∏ i : Fin m, (W (u (f i), u (f (i + 1))) : ℝ)) ∂(piVol N)
       ≤ ∫ _u : Fin N → U, (1 : ℝ) ∂(piVol N) :=
-        integral_mono (cycle_prod_integrable W f) (integrable_const 1) hle
+        integral_mono (cpi W f) (integrable_const 1) hle
     _ = 1 := by simp
 
-private lemma graphonHomDensity_nonneg {m : ℕ} (hm : 3 ≤ m) (W : Graphon) :
+lemma ghdN {m : ℕ} (hm : 3 ≤ m) (W : Graphon) :
     0 ≤ graphonHomDensity (cycleGraph m) W := by
   have : NeZero m := ⟨by omega⟩
   unfold graphonHomDensity
-  simp_rw [cycleGraph_homIntegrand hm W]
-  exact integral_nonneg fun x => Finset.prod_nonneg fun i _ => (W (x i, x (i + 1))).2.1
+  simp_rw [cghi hm W]
+  exact integral_nonneg fun x => prod_nonneg fun i _ => (W (x i, x (i + 1))).2.1
 
-private lemma matrix_pow_apply_eq_sum {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
+lemma mpas {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ) :
     ∀ (n : ℕ) (a b : Fin N),
       (A ^ (n + 1)) a b =
         ∑ f : Fin (n + 1) → Fin N,
@@ -268,9 +268,9 @@ private lemma matrix_pow_apply_eq_sum {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
             simp only [snocFun, Fin.val_last, lt_self_iff_false, ↓reduceDIte] }
     rw [← Equiv.sum_comp e]
     rw [Fintype.sum_prod_type_right]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    rw [Finset.sum_mul]
-    refine Finset.sum_congr rfl fun f _ => ?_
+    refine sum_congr rfl fun c _ => ?_
+    rw [sum_mul]
+    refine sum_congr rfl fun f _ => ?_
     change (if f 0 = a then (∏ i : Fin n, A (f i.castSucc) (f i.succ)) * A (f (Fin.last n)) c else 0) * A c b =
       if snocFun f c 0 = a then
         (∏ i : Fin (n + 1), A (snocFun f c i.castSucc) (snocFun f c i.succ)) *
@@ -283,7 +283,7 @@ private lemma matrix_pow_apply_eq_sum {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
     · rw [Fin.prod_univ_castSucc]
       congr 1
       congr 1
-      · refine Finset.prod_congr rfl fun i _ => ?_
+      · refine prod_congr rfl fun i _ => ?_
         have h1 : snocFun f c i.castSucc.castSucc = f i.castSucc := by
           simp only [snocFun, Fin.val_castSucc, Nat.lt_succ_of_lt i.2, ↓reduceDIte]
           rfl
@@ -297,17 +297,17 @@ private lemma matrix_pow_apply_eq_sum {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
         · simp only [snocFun, Fin.val_succ, Fin.val_last, lt_self_iff_false, ↓reduceDIte]
     · simp
 
-private lemma matrix_trace_pow_succ_eq_sum {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
+lemma mtps {N : ℕ} (A : Matrix (Fin N) (Fin N) ℝ)
     (n : ℕ) (hn : 1 ≤ n) :
     (A ^ (n + 1)).trace = ∑ f : Fin (n + 1) → Fin N, ∏ i : Fin (n + 1), A (f i) (f (i + 1)) := by
   rw [Matrix.trace]
-  simp_rw [Matrix.diag_apply, matrix_pow_apply_eq_sum A n]
-  rw [Finset.sum_comm]
-  refine Finset.sum_congr rfl fun f _ => ?_
-  simp only [Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+  simp_rw [Matrix.diag_apply, mpas A n]
+  rw [sum_comm]
+  refine sum_congr rfl fun f _ => ?_
+  simp only [sum_ite_eq, mem_univ, ↓reduceIte]
   rw [Fin.prod_univ_castSucc]
   congr 1
-  · refine Finset.prod_congr rfl fun i _ => ?_
+  · refine prod_congr rfl fun i _ => ?_
     have hsucc : (i.castSucc : Fin (n + 1)) + 1 = i.succ := by
       apply Fin.ext
       have hi : i.1 + 1 < n + 1 := Nat.succ_lt_succ i.2
@@ -322,13 +322,13 @@ private lemma matrix_trace_pow_succ_eq_sum {N : ℕ} (A : Matrix (Fin N) (Fin N)
       rw [Fin.val_add, h1, Fin.val_last, Fin.val_zero, Nat.mod_self]
     rw [hlast]
 
-private lemma matrix_trace_pow_eq_sum {N m : ℕ} [NeZero m] (A : Matrix (Fin N) (Fin N) ℝ)
+lemma mtpe {N m : ℕ} [NeZero m] (A : Matrix (Fin N) (Fin N) ℝ)
     (hm : 2 ≤ m) :
     (A ^ m).trace = ∑ f : Fin m → Fin N, ∏ i : Fin m, A (f i) (f (i + 1)) := by
   obtain ⟨n, rfl⟩ : ∃ n, m = n + 1 := ⟨m - 1, by omega⟩
-  convert matrix_trace_pow_succ_eq_sum A n (by omega)
+  convert mtps A n (by omega)
 
-private lemma symmetric_matrix_trace_even_pow_ge {N k : ℕ} (hN : 1 ≤ N)
+lemma smtepg {N k : ℕ} (hN : 1 ≤ N)
     (A : Matrix (Fin N) (Fin N) ℝ) (hA : A.IsHermitian) :
     ((1 / (N : ℝ)) * ∑ a : Fin N, ∑ b : Fin N, A a b) ^ (2 * k) ≤
       (A ^ (2 * k)).trace := by
@@ -352,7 +352,7 @@ private lemma symmetric_matrix_trace_even_pow_ge {N k : ℕ} (hN : 1 ≤ N)
   let v : Fin N → ℝ := fun _ => 1 / Real.sqrt (N : ℝ)
   have hvv : v ⬝ᵥ v = 1 := by
     simp only [dotProduct, v]
-    rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+    rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
     have hsq : Real.sqrt (N : ℝ) * Real.sqrt (N : ℝ) = (N : ℝ) :=
       Real.mul_self_sqrt (le_of_lt hNpos)
     have hsq_ne : Real.sqrt (N : ℝ) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hNpos)
@@ -372,10 +372,10 @@ private lemma symmetric_matrix_trace_even_pow_ge {N k : ℕ} (hN : 1 ≤ N)
       rw [hUU, Matrix.one_mulVec, hvv]
     simpa [dotProduct, sq] using hdot
   have hquad_lhs : v ⬝ᵥ (A.mulVec v) = (1 / (N : ℝ)) * ∑ a : Fin N, ∑ b : Fin N, A a b := by
-    simp only [dotProduct, Matrix.mulVec, v, Finset.mul_sum]
+    simp only [dotProduct, Matrix.mulVec, v, mul_sum]
     have hsq_ne : Real.sqrt (N : ℝ) ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hNpos)
-    refine Finset.sum_congr rfl fun a _ => ?_
-    refine Finset.sum_congr rfl fun b _ => ?_
+    refine sum_congr rfl fun a _ => ?_
+    refine sum_congr rfl fun b _ => ?_
     field_simp [hsq_ne, ne_of_gt hNpos]
     rw [Real.sq_sqrt (le_of_lt hNpos)]
     ring
@@ -388,70 +388,70 @@ private lemma symmetric_matrix_trace_even_pow_ge {N k : ℕ} (hN : 1 ≤ N)
     rw [hvU]
     change w ⬝ᵥ ((Matrix.diagonal ev).mulVec w) = _
     simp only [dotProduct, Matrix.mulVec_diagonal]
-    refine Finset.sum_congr rfl fun i _ => ?_
+    refine sum_congr rfl fun i _ => ?_
     ring
   have hconv : ConvexOn ℝ Set.univ (fun x : ℝ => x ^ (2 * k)) :=
     (even_two_mul k).convexOn_pow
-  have hjensen := hconv.map_sum_le (t := Finset.univ) (w := fun i => w i ^ 2) (p := ev)
+  have hjensen := hconv.map_sum_le (t := univ) (w := fun i => w i ^ 2) (p := ev)
     (fun i _ => sq_nonneg (w i)) hww (fun i _ => Set.mem_univ _)
   simp only [smul_eq_mul] at hjensen
   have hle_tr : ∑ i : Fin N, w i ^ 2 * ev i ^ (2 * k) ≤ ∑ i : Fin N, ev i ^ (2 * k) := by
-    refine Finset.sum_le_sum fun i _ => ?_
+    refine sum_le_sum fun i _ => ?_
     have hw_le : w i ^ 2 ≤ 1 := by
       rw [← hww]
-      exact Finset.single_le_sum (fun j _ => sq_nonneg (w j)) (Finset.mem_univ i)
+      exact single_le_sum (fun j _ => sq_nonneg (w j)) (mem_univ i)
     have hev_nn : 0 ≤ ev i ^ (2 * k) := (even_two_mul k).pow_nonneg (ev i)
     nlinarith
   rw [← hquad_lhs, hquad_rhs, htr]
   exact le_trans hjensen hle_tr
 
-private lemma card_nonInjective_le (m N : ℕ) :
-    (Finset.univ.filter (fun f : Fin m → Fin N => ¬ Function.Injective f)).card ≤
+lemma cnil (m N : ℕ) :
+    (univ.filter (fun f : Fin m → Fin N => ¬ Function.Injective f)).card ≤
       m ^ 2 * N ^ (m - 1) := by
   classical
-  let nonInj := Finset.univ.filter (fun f : Fin m → Fin N => ¬ Function.Injective f)
-  let pairs := (Finset.univ : Finset (Fin m × Fin m)).filter (fun p => p.1 ≠ p.2)
+  let nonInj := univ.filter (fun f : Fin m → Fin N => ¬ Function.Injective f)
+  let pairs := (univ : Finset (Fin m × Fin m)).filter (fun p => p.1 ≠ p.2)
   let badPair (p : Fin m × Fin m) : Finset (Fin m → Fin N) :=
-    Finset.univ.filter (fun f => f p.1 = f p.2)
+    univ.filter (fun f => f p.1 = f p.2)
   have hsub : nonInj ⊆ pairs.biUnion badPair := by
     intro f hf
-    simp only [nonInj, Finset.mem_filter, Finset.mem_univ, true_and, Function.Injective,
+    simp only [nonInj, mem_filter, mem_univ, true_and, Function.Injective,
       not_forall] at hf
     rcases hf with ⟨i, j, h⟩
     push Not at h
-    refine Finset.mem_biUnion.mpr ⟨(i, j), ?_, ?_⟩
+    refine mem_biUnion.mpr ⟨(i, j), ?_, ?_⟩
     · simp [pairs, h.2]
     · simp [badPair, h.1]
   have hpair_card : ∀ p ∈ pairs, (badPair p).card ≤ N ^ (m - 1) := by
     intro p hp
-    simp only [pairs, Finset.mem_filter, Finset.mem_univ, true_and] at hp
+    simp only [pairs, mem_filter, mem_univ, true_and] at hp
     let res : (Fin m → Fin N) → ({ r : Fin m // r ≠ p.2 } → Fin N) := fun f r => f r.1
     have hinj : Set.InjOn res (badPair p) := by
       intro f₁ hf₁ f₂ hf₂ heq
-      simp only [Finset.mem_coe, badPair, Finset.mem_filter, Finset.mem_univ, true_and] at hf₁ hf₂
+      simp only [mem_coe, badPair, mem_filter, mem_univ, true_and] at hf₁ hf₂
       funext r
       by_cases hr : r = p.2
       · subst hr
         rw [← hf₁, ← hf₂]
         exact congrFun heq ⟨p.1, hp⟩
       · exact congrFun heq ⟨r, hr⟩
-    have hle := Finset.card_le_card_of_injOn res (fun _ _ => Finset.mem_univ _) hinj
+    have hle := card_le_card_of_injOn res (fun _ _ => mem_univ _) hinj
     have hcard_dom : Fintype.card { r : Fin m // r ≠ p.2 } = m - 1 := by
       rw [Fintype.card_subtype_compl, Fintype.card_fin]
       simp
-    simpa [Finset.card_univ, Fintype.card_fun, Fintype.card_fin, hcard_dom] using hle
+    simpa [card_univ, Fintype.card_fun, Fintype.card_fin, hcard_dom] using hle
   have hpairs_le : pairs.card ≤ m ^ 2 := by
     calc pairs.card
-        ≤ (Finset.univ : Finset (Fin m × Fin m)).card := Finset.card_filter_le _ _
-      _ = m ^ 2 := by rw [Finset.card_univ, Fintype.card_prod, Fintype.card_fin, sq]
+        ≤ (univ : Finset (Fin m × Fin m)).card := card_filter_le _ _
+      _ = m ^ 2 := by rw [card_univ, Fintype.card_prod, Fintype.card_fin, sq]
   calc nonInj.card
-      ≤ (pairs.biUnion badPair).card := Finset.card_le_card hsub
-    _ ≤ ∑ p ∈ pairs, (badPair p).card := Finset.card_biUnion_le
-    _ ≤ ∑ _p ∈ pairs, N ^ (m - 1) := Finset.sum_le_sum hpair_card
-    _ = pairs.card * N ^ (m - 1) := by rw [Finset.sum_const, smul_eq_mul]
+      ≤ (pairs.biUnion badPair).card := card_le_card hsub
+    _ ≤ ∑ p ∈ pairs, (badPair p).card := card_biUnion_le
+    _ ≤ ∑ _p ∈ pairs, N ^ (m - 1) := sum_le_sum hpair_card
+    _ = pairs.card * N ^ (m - 1) := by rw [sum_const, smul_eq_mul]
     _ ≤ m ^ 2 * N ^ (m - 1) := Nat.mul_le_mul_right _ hpairs_le
 
-private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : ℕ} (hN : 1 ≤ N) :
+lemma fsb {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : ℕ} (hN : 1 ≤ N) :
     ((1 - 1 / (N : ℝ)) * graphonEdgeDensity W) ^ (2 * k) ≤
       graphonHomDensity (cycleGraph (2 * k)) W + ((2 * k : ℕ) : ℝ) ^ 2 / (N : ℝ) := by
   classical
@@ -472,8 +472,8 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
       ∑ f : Fin (2 * k) → Fin N, ∏ i : Fin (2 * k), (W (u (f i), u (f (i + 1))) : ℝ)
   have hpt : ∀ u : Fin N → U, avg u ^ (2 * k) ≤ trScaled u := by
     intro u
-    have hspec := symmetric_matrix_trace_even_pow_ge (k := k) hN (A u) (hAherm u)
-    rw [matrix_trace_pow_eq_sum (A u) hm2] at hspec
+    have hspec := smtepg (k := k) hN (A u) (hAherm u)
+    rw [mtpe (A u) hm2] at hspec
     have havg : avg u = (1 / (N : ℝ)) * ((1 / (N : ℝ)) * ∑ a : Fin N, ∑ b : Fin N, A u a b) := by
       simp only [avg, A, Matrix.of_apply]
       field_simp [ne_of_gt hNpos]
@@ -484,17 +484,17 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
     simpa [A, Matrix.of_apply] using mul_le_mul_of_nonneg_left hspec hnn
   have havg_meas : Measurable avg := by
     refine measurable_const.mul ?_
-    refine Finset.measurable_sum Finset.univ fun a _ => ?_
-    exact Finset.measurable_sum Finset.univ fun b _ => graphon_entry_measurable W a b
+    refine measurable_sum univ fun a _ => ?_
+    exact measurable_sum univ fun b _ => geMsr W a b
   have havg_int : Integrable avg (piVol N) := by
     refine Integrable.of_bound havg_meas.aestronglyMeasurable 1 ?_
     filter_upwards with u
     have hsum_nn : 0 ≤ ∑ a : Fin N, ∑ b : Fin N, (W (u a, u b) : ℝ) :=
-      Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ => (W (u a, u b)).2.1
+      sum_nonneg fun a _ => sum_nonneg fun b _ => (W (u a, u b)).2.1
     have hsum_le : ∑ a : Fin N, ∑ b : Fin N, (W (u a, u b) : ℝ) ≤ (N : ℝ) ^ 2 := by
       calc ∑ a : Fin N, ∑ b : Fin N, (W (u a, u b) : ℝ)
           ≤ ∑ _a : Fin N, ∑ _b : Fin N, (1 : ℝ) :=
-            Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b _ => (W (u a, u b)).2.2
+            sum_le_sum fun a _ => sum_le_sum fun b _ => (W (u a, u b)).2.2
         _ = (N : ℝ) ^ 2 := by simp [sq]
     have hnn : 0 ≤ avg u := mul_nonneg (by positivity) hsum_nn
     have hle : avg u ≤ 1 := by
@@ -507,11 +507,11 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
     refine Integrable.of_bound (havg_meas.pow_const (2 * k)).aestronglyMeasurable 1 ?_
     filter_upwards with u
     have hsum_nn : 0 ≤ ∑ a : Fin N, ∑ b : Fin N, (W (u a, u b) : ℝ) :=
-      Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ => (W (u a, u b)).2.1
+      sum_nonneg fun a _ => sum_nonneg fun b _ => (W (u a, u b)).2.1
     have hsum_le : ∑ a : Fin N, ∑ b : Fin N, (W (u a, u b) : ℝ) ≤ (N : ℝ) ^ 2 := by
       calc ∑ a : Fin N, ∑ b : Fin N, (W (u a, u b) : ℝ)
           ≤ ∑ _a : Fin N, ∑ _b : Fin N, (1 : ℝ) :=
-            Finset.sum_le_sum fun a _ => Finset.sum_le_sum fun b _ => (W (u a, u b)).2.2
+            sum_le_sum fun a _ => sum_le_sum fun b _ => (W (u a, u b)).2.2
         _ = (N : ℝ) ^ 2 := by simp [sq]
     have hnn : 0 ≤ avg u := mul_nonneg (by positivity) hsum_nn
     have hle : avg u ≤ 1 := by
@@ -522,7 +522,7 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
     exact pow_le_one₀ hnn hle
   have htr_int : Integrable trScaled (piVol N) := by
     refine Integrable.const_mul ?_ _
-    exact integrable_finsetSum Finset.univ fun f _ => cycle_prod_integrable W f
+    exact integrable_finsetSum univ fun f _ => cpi W f
   have hconv : ConvexOn ℝ Set.univ (fun x : ℝ => x ^ (2 * k)) :=
     (even_two_mul k).convexOn_pow
   have hjensen : (∫ u, avg u ∂(piVol N)) ^ (2 * k) ≤ ∫ u, avg u ^ (2 * k) ∂(piVol N) :=
@@ -536,10 +536,10 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
       dsimp only [avg]
       rw [integral_const_mul]
       congr 1
-      rw [integral_finsetSum Finset.univ fun a _ =>
-        integrable_finsetSum Finset.univ fun b _ => graphon_entry_integrable W a b]
-      refine Finset.sum_congr rfl fun a _ => ?_
-      exact integral_finsetSum Finset.univ fun b _ => graphon_entry_integrable W a b
+      rw [integral_finsetSum univ fun a _ =>
+        integrable_finsetSum univ fun b _ => geInt W a b]
+      refine sum_congr rfl fun a _ => ?_
+      exact integral_finsetSum univ fun b _ => geInt W a b
     rw [hsum_int]
     have hterm_lb : ∀ a b : Fin N,
         (if a = b then (0 : ℝ) else graphonEdgeDensity W) ≤
@@ -548,7 +548,7 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
       by_cases hab : a = b
       · rw [if_pos hab]
         exact integral_nonneg fun u => (W (u a, u b)).2.1
-      · rw [if_neg hab, integral_graphon_pair_ne W hab]
+      · rw [if_neg hab, igpn W hab]
     have hsum_lb : ∑ a : Fin N, ∑ b : Fin N, (if a = b then (0 : ℝ) else graphonEdgeDensity W) =
         ((N : ℝ) ^ 2 - (N : ℝ)) * graphonEdgeDensity W := by
       have hinner : ∀ a : Fin N,
@@ -557,21 +557,21 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
         intro a
         have hsplit : ∑ b : Fin N, (if a = b then (0 : ℝ) else graphonEdgeDensity W) +
             graphonEdgeDensity W = ∑ _b : Fin N, graphonEdgeDensity W := by
-          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ a)]
+          rw [← add_sum_erase _ _ (mem_univ a)]
           rw [add_comm]
-          have h0 : ∑ b ∈ Finset.univ.erase a,
+          have h0 : ∑ b ∈ univ.erase a,
               (if a = b then (0 : ℝ) else graphonEdgeDensity W) =
-              ∑ _b ∈ Finset.univ.erase a, graphonEdgeDensity W := by
-            refine Finset.sum_congr rfl fun b hb => ?_
-            rw [if_neg (Ne.symm (Finset.ne_of_mem_erase hb))]
-          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ a), if_pos rfl, zero_add, h0]
-        simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul] at hsplit
+              ∑ _b ∈ univ.erase a, graphonEdgeDensity W := by
+            refine sum_congr rfl fun b hb => ?_
+            rw [if_neg (Ne.symm (ne_of_mem_erase hb))]
+          rw [← add_sum_erase _ _ (mem_univ a), if_pos rfl, zero_add, h0]
+        simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul] at hsplit
         linarith
       simp_rw [hinner]
-      rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+      rw [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
       ring
-    have hge := Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) =>
-      Finset.sum_le_sum fun b (_ : b ∈ Finset.univ) => hterm_lb a b
+    have hge := sum_le_sum fun a (_ : a ∈ univ) =>
+      sum_le_sum fun b (_ : b ∈ univ) => hterm_lb a b
     rw [hsum_lb] at hge
     have hmul := mul_le_mul_of_nonneg_left hge (by positivity : (0 : ℝ) ≤ 1 / ((N : ℝ) ^ 2))
     have heq : (1 / ((N : ℝ) ^ 2)) * (((N : ℝ) ^ 2 - (N : ℝ)) * graphonEdgeDensity W) =
@@ -581,7 +581,7 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
   have hlhs : ((1 - 1 / (N : ℝ)) * graphonEdgeDensity W) ^ (2 * k) ≤
       (∫ u, avg u ∂(piVol N)) ^ (2 * k) := by
     have hnn : 0 ≤ (1 - 1 / (N : ℝ)) * graphonEdgeDensity W := by
-      refine mul_nonneg ?_ (graphonEdgeDensity_nonneg W)
+      refine mul_nonneg ?_ (gedN W)
       have h1 : (1 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
       have : 1 / (N : ℝ) ≤ 1 := (div_le_one hNpos).mpr h1
       linarith
@@ -593,10 +593,10 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
           ∑ f : Fin (2 * k) → Fin N,
             ∫ u, (∏ i : Fin (2 * k), (W (u (f i), u (f (i + 1))) : ℝ)) ∂(piVol N) := by
       dsimp only [trScaled]
-      rw [integral_const_mul, integral_finsetSum Finset.univ fun f _ => cycle_prod_integrable W f]
+      rw [integral_const_mul, integral_finsetSum univ fun f _ => cpi W f]
     rw [htr_eq]
-    let injSet := Finset.univ.filter (fun f : Fin (2 * k) → Fin N => Function.Injective f)
-    let nonInjSet := Finset.univ.filter (fun f : Fin (2 * k) → Fin N => ¬ Function.Injective f)
+    let injSet := univ.filter (fun f : Fin (2 * k) → Fin N => Function.Injective f)
+    let nonInjSet := univ.filter (fun f : Fin (2 * k) → Fin N => ¬ Function.Injective f)
     have hsplit :
         ∑ f : Fin (2 * k) → Fin N,
           ∫ u, (∏ i : Fin (2 * k), (W (u (f i), u (f (i + 1))) : ℝ)) ∂(piVol N) =
@@ -604,7 +604,7 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
           ∫ u, (∏ i : Fin (2 * k), (W (u (f i), u (f (i + 1))) : ℝ)) ∂(piVol N)) +
         (∑ f ∈ nonInjSet,
           ∫ u, (∏ i : Fin (2 * k), (W (u (f i), u (f (i + 1))) : ℝ)) ∂(piVol N)) :=
-      (Finset.sum_filter_add_sum_filter_not Finset.univ
+      (sum_filter_add_sum_filter_not univ
         (fun f : Fin (2 * k) → Fin N => Function.Injective f) _).symm
     have hinj_le :
         (∑ f ∈ injSet,
@@ -618,17 +618,17 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
             ∫ u, (∏ i : Fin (2 * k), (W (u (f i), u (f (i + 1))) : ℝ)) ∂(piVol N) =
               graphonHomDensity (cycleGraph (2 * k)) W := by
           intro f hf
-          simp only [injSet, Finset.mem_filter, Finset.mem_univ, true_and] at hf
-          exact integral_cycle_prod_of_injective hm3 W f hf
-        rw [Finset.sum_congr rfl hcongr, Finset.sum_const, nsmul_eq_mul]
+          simp only [injSet, mem_filter, mem_univ, true_and] at hf
+          exact icpi hm3 W f hf
+        rw [sum_congr rfl hcongr, sum_const, nsmul_eq_mul]
       rw [heq_sum]
       have hcard_le : (injSet.card : ℝ) ≤ (N : ℝ) ^ (2 * k) := by
         have hnat : injSet.card ≤ N ^ (2 * k) := by
           calc injSet.card
-              ≤ (Finset.univ : Finset (Fin (2 * k) → Fin N)).card := Finset.card_filter_le _ _
-            _ = N ^ (2 * k) := by rw [Finset.card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
+              ≤ (univ : Finset (Fin (2 * k) → Fin N)).card := card_filter_le _ _
+            _ = N ^ (2 * k) := by rw [card_univ, Fintype.card_fun, Fintype.card_fin, Fintype.card_fin]
         exact_mod_cast hnat
-      exact mul_le_mul_of_nonneg_right hcard_le (graphonHomDensity_nonneg hm3 W)
+      exact mul_le_mul_of_nonneg_right hcard_le (ghdN hm3 W)
     have hnonInj_le :
         (∑ f ∈ nonInjSet,
           ∫ u, (∏ i : Fin (2 * k), (W (u (f i), u (f (i + 1))) : ℝ)) ∂(piVol N)) ≤
@@ -636,10 +636,10 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
       calc (∑ f ∈ nonInjSet,
             ∫ u, (∏ i : Fin (2 * k), (W (u (f i), u (f (i + 1))) : ℝ)) ∂(piVol N))
           ≤ ∑ _f ∈ nonInjSet, (1 : ℝ) :=
-            Finset.sum_le_sum fun f _ => integral_cycle_prod_le_one W f
+            sum_le_sum fun f _ => icpl1 W f
         _ = (nonInjSet.card : ℝ) := by simp
         _ ≤ ((2 * k : ℕ) : ℝ) ^ 2 * (N : ℝ) ^ (2 * k - 1) := by
-            have hnat := card_nonInjective_le (2 * k) N
+            have hnat := cnil (2 * k) N
             exact_mod_cast hnat
     rw [hsplit]
     have htot := add_le_add hinj_le hnonInj_le
@@ -658,16 +658,16 @@ private lemma finite_sample_bound {k : ℕ} (hk : 2 ≤ k) (W : Graphon) {N : �
     rwa [hsimp] at hmul
   exact le_trans hlhs (le_trans hjensen (le_trans hint_mono hrhs))
 
-end SidorenkoEvenCycleGraphonProof
+end SC
 
 theorem OMA.solution : type_of% @SidorenkoConjecture.sidorenko_even_cycle_graphon := by
   intro k hk W
   by_cases hk1 : k = 1
   · subst hk1
-    simpa using SidorenkoEvenCycleGraphonProof.case_k_one W
+    simpa using SC.ck1 W
   · have hk2 : 2 ≤ k := by omega
     have hm3 : 3 ≤ 2 * k := by omega
-    rw [SidorenkoEvenCycleGraphonProof.cycleGraph_card_edgeFinset hm3]
+    rw [SC.cgce hm3]
     have h1 : Filter.Tendsto (fun N : ℕ => ((1 - 1 / (N : ℝ)) * LimitObjects.graphonEdgeDensity W) ^ (2 * k))
         Filter.atTop (nhds ((LimitObjects.graphonEdgeDensity W) ^ (2 * k))) := by
       have h0 : Filter.Tendsto (fun N : ℕ => (1 : ℝ) / (N : ℝ)) Filter.atTop (nhds 0) :=
@@ -693,4 +693,4 @@ theorem OMA.solution : type_of% @SidorenkoConjecture.sidorenko_even_cycle_grapho
       simpa using tendsto_const_nhds.add hdiv'
     refine le_of_tendsto_of_tendsto h1 h2 ?_
     exact Filter.eventually_atTop.mpr ⟨1, fun N hN =>
-      SidorenkoEvenCycleGraphonProof.finite_sample_bound hk2 W hN⟩
+      SC.fsb hk2 W hN⟩

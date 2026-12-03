@@ -26,19 +26,19 @@ subgraph of a finite triangle-free graph `H` with `degreeSequenceMultiplicity H 
 -- Credit: @TheWaler (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
-namespace Theorem2EFSProof
+namespace T2
 
 open SimpleGraph Finset
 
 /- ### Section 1: Prefix-sum interval partition helpers -/
 
-private lemma sum_range_mono (m : ℕ → ℕ) {i j : ℕ} (hij : i ≤ j) :
-    ∑ t ∈ Finset.range i, m t ≤ ∑ t ∈ Finset.range j, m t :=
-  Finset.sum_le_sum_of_subset (Finset.range_mono hij)
+lemma srm (m : ℕ → ℕ) {i j : ℕ} (hij : i ≤ j) :
+    ∑ t ∈ range i, m t ≤ ∑ t ∈ range j, m t :=
+  sum_le_sum_of_subset (range_mono hij)
 
-private lemma exists_interval_of_lt_sum (m : ℕ → ℕ) :
-    ∀ (n t : ℕ), t < ∑ j ∈ Finset.range n, m j →
-      ∃ k < n, (∑ j ∈ Finset.range k, m j) ≤ t ∧ t < (∑ j ∈ Finset.range (k + 1), m j) := by
+lemma eils (m : ℕ → ℕ) :
+    ∀ (n t : ℕ), t < ∑ j ∈ range n, m j →
+      ∃ k < n, (∑ j ∈ range k, m j) ≤ t ∧ t < (∑ j ∈ range (k + 1), m j) := by
   intro n
   induction n with
   | zero =>
@@ -46,43 +46,43 @@ private lemma exists_interval_of_lt_sum (m : ℕ → ℕ) :
     simp at ht
   | succ n ih =>
     intro t ht
-    rw [Finset.sum_range_succ] at ht
-    by_cases hlt : t < ∑ j ∈ Finset.range n, m j
+    rw [sum_range_succ] at ht
+    by_cases hlt : t < ∑ j ∈ range n, m j
     · obtain ⟨k, hk, h1, h2⟩ := ih t hlt
       exact ⟨k, by omega, h1, h2⟩
-    · exact ⟨n, by omega, by omega, by rw [Finset.sum_range_succ]; exact ht⟩
+    · exact ⟨n, by omega, by omega, by rw [sum_range_succ]; exact ht⟩
 
-private lemma interval_unique (m : ℕ → ℕ) {k₁ k₂ t : ℕ}
-    (h1a : ∑ j ∈ Finset.range k₁, m j ≤ t)
-    (h1b : t < ∑ j ∈ Finset.range (k₁ + 1), m j)
-    (h2a : ∑ j ∈ Finset.range k₂, m j ≤ t)
-    (h2b : t < ∑ j ∈ Finset.range (k₂ + 1), m j) : k₁ = k₂ := by
+lemma iUq (m : ℕ → ℕ) {k₁ k₂ t : ℕ}
+    (h1a : ∑ j ∈ range k₁, m j ≤ t)
+    (h1b : t < ∑ j ∈ range (k₁ + 1), m j)
+    (h2a : ∑ j ∈ range k₂, m j ≤ t)
+    (h2b : t < ∑ j ∈ range (k₂ + 1), m j) : k₁ = k₂ := by
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
-  · have hmono : ∑ j ∈ Finset.range (k₁ + 1), m j ≤ ∑ j ∈ Finset.range k₂, m j :=
-      sum_range_mono m (by omega)
+  · have hmono : ∑ j ∈ range (k₁ + 1), m j ≤ ∑ j ∈ range k₂, m j :=
+      srm m (by omega)
     omega
-  · have hmono : ∑ j ∈ Finset.range (k₂ + 1), m j ≤ ∑ j ∈ Finset.range k₁, m j :=
-      sum_range_mono m (by omega)
+  · have hmono : ∑ j ∈ range (k₂ + 1), m j ≤ ∑ j ∈ range k₁, m j :=
+      srm m (by omega)
     omega
 
 /- ### Section 2: Degree multiplicity characterization -/
 
-private lemma count_degreeSequence {β : Type*} [Fintype β] [DecidableEq β]
+lemma cds {β : Type*} [Fintype β] [DecidableEq β]
     (H : SimpleGraph β) [DecidableRel H.Adj] (d : ℕ) :
-    (degreeSequence H).count d = (Finset.univ.filter (fun v : β => H.degree v = d)).card := by
+    (degreeSequence H).count d = (univ.filter (fun v : β => H.degree v = d)).card := by
   classical
   simp [degreeSequence, ← Multiset.coe_count, Multiset.count_map,
-    ← Finset.filter_val, Finset.card_val, eq_comm]
+    ← filter_val, card_val, eq_comm]
 
-private lemma degreeSequenceMultiplicity_eq_of_bounds {β : Type*} [Fintype β] [DecidableEq β]
+lemma dsmEq {β : Type*} [Fintype β] [DecidableEq β]
     (H : SimpleGraph β) [DecidableRel H.Adj] (M_val : ℕ)
-    (hle : ∀ d : ℕ, (Finset.univ.filter (fun v : β => H.degree v = d)).card ≤ 3)
-    (heq : (Finset.univ.filter (fun v : β => H.degree v = M_val)).card = 3) :
+    (hle : ∀ d : ℕ, (univ.filter (fun v : β => H.degree v = d)).card ≤ 3)
+    (heq : (univ.filter (fun v : β => H.degree v = M_val)).card = 3) :
     degreeSequenceMultiplicity H = 3 := by
   let ds := degreeSequence H
-  have hCount (d : ℕ) : ds.count d = (Finset.univ.filter (fun v : β => H.degree v = d)).card :=
-    count_degreeSequence H d
+  have hCount (d : ℕ) : ds.count d = (univ.filter (fun v : β => H.degree v = d)).card :=
+    cds H d
   have hdMem : M_val ∈ ds := List.count_pos_iff.mp (by rw [hCount, heq]; decide)
   have hMax : (ds.map (fun d ↦ ds.count d)).max? = some 3 := by
     refine List.max?_eq_some_iff.mpr ⟨List.mem_map.mpr ⟨M_val, hdMem, (hCount M_val).trans heq⟩, ?_⟩
@@ -94,7 +94,7 @@ private lemma degreeSequenceMultiplicity_eq_of_bounds {β : Type*} [Fintype β] 
 
 /- ### Section 3: Explicit triangle-free supergraph construction -/
 
-private def extAdj {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n)) (a : ℕ) (S : ℕ → ℕ)
+def eA {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n)) (a : ℕ) (S : ℕ → ℕ)
     (x y : Fin n ⊕ (Fin M ⊕ Fin M)) : Prop :=
   match x, y with
   | Sum.inl u, Sum.inl v => G0.Adj u v
@@ -104,8 +104,8 @@ private def extAdj {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n)) (a : ℕ) (S :
   | Sum.inr (Sum.inr r), Sum.inr (Sum.inl ℓ) => r.1 ≤ ℓ.1
   | _, _ => False
 
-private instance instDecidableRelExtAdj {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n))
-    [DecidableRel G0.Adj] (a : ℕ) (S : ℕ → ℕ) : DecidableRel (extAdj M G0 a S) := fun x y => by
+instance iEA {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n))
+    [DecidableRel G0.Adj] (a : ℕ) (S : ℕ → ℕ) : DecidableRel (eA M G0 a S) := fun x y => by
   cases x with
   | inl u =>
     cases y with
@@ -131,9 +131,9 @@ private instance instDecidableRelExtAdj {n : ℕ} (M : ℕ) (G0 : SimpleGraph (F
         | inl ℓ => exact inferInstanceAs (Decidable (r.1 ≤ ℓ.1))
         | inr _ => exact isFalse id
 
-private def extGraph {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n)) (a : ℕ) (S : ℕ → ℕ) :
+def eG {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n)) (a : ℕ) (S : ℕ → ℕ) :
     SimpleGraph (Fin n ⊕ (Fin M ⊕ Fin M)) where
-  Adj := extAdj M G0 a S
+  Adj := eA M G0 a S
   symm := ⟨fun x y h => by
     cases x with
     | inl u =>
@@ -167,28 +167,28 @@ private def extGraph {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n)) (a : ℕ) (S
       | inl ℓ => exact False.elim h
       | inr r => exact False.elim h⟩
 
-private instance instDecidableRelExtGraph {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n))
-    [DecidableRel G0.Adj] (a : ℕ) (S : ℕ → ℕ) : DecidableRel (extGraph M G0 a S).Adj :=
-  instDecidableRelExtAdj M G0 a S
+instance iEG {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n))
+    [DecidableRel G0.Adj] (a : ℕ) (S : ℕ → ℕ) : DecidableRel (eG M G0 a S).Adj :=
+  iEA M G0 a S
 
-private lemma extGraph_cliqueFree {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n)) (h0 : G0.CliqueFree 3)
+lemma egcf {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n)) (h0 : G0.CliqueFree 3)
     (a : ℕ) (m : ℕ → ℕ) :
-    (extGraph M G0 a (fun k => ∑ j ∈ Finset.range k, m j)).CliqueFree 3 := by
-  let S : ℕ → ℕ := fun k => ∑ j ∈ Finset.range k, m j
+    (eG M G0 a (fun k => ∑ j ∈ range k, m j)).CliqueFree 3 := by
+  let S : ℕ → ℕ := fun k => ∑ j ∈ range k, m j
   intro c hc
-  obtain ⟨x, y, z, hxy, hxz, hyz, hceq⟩ := Finset.card_eq_three.mp hc.2
+  obtain ⟨x, y, z, hxy, hxz, hyz, hceq⟩ := card_eq_three.mp hc.2
   have hx : x ∈ (c : Set _) := by rw [hceq]; simp
   have hy : y ∈ (c : Set _) := by rw [hceq]; simp
   have hz : z ∈ (c : Set _) := by rw [hceq]; simp
-  have hadj_xy : extAdj M G0 a S x y := hc.1 hx hy hxy
-  have hadj_xz : extAdj M G0 a S x z := hc.1 hx hz hxz
-  have hadj_yz : extAdj M G0 a S y z := hc.1 hy hz hyz
+  have hadj_xy : eA M G0 a S x y := hc.1 hx hy hxy
+  have hadj_xz : eA M G0 a S x z := hc.1 hx hz hxz
+  have hadj_yz : eA M G0 a S y z := hc.1 hy hz hyz
   have hno_uul : ∀ (u v : Fin n) (ℓ : Fin M),
-      u ≠ v → extAdj M G0 a S (Sum.inl u) (Sum.inr (Sum.inl ℓ)) →
-      extAdj M G0 a S (Sum.inl v) (Sum.inr (Sum.inl ℓ)) → False := by
+      u ≠ v → eA M G0 a S (Sum.inl u) (Sum.inr (Sum.inl ℓ)) →
+      eA M G0 a S (Sum.inl v) (Sum.inr (Sum.inl ℓ)) → False := by
     intro u v ℓ huv hu hv
-    dsimp only [extAdj, S] at hu hv
-    have heq := interval_unique m (k₁ := u.1) (k₂ := v.1) (t := ℓ.1 - a)
+    dsimp only [eA, S] at hu hv
+    have heq := iUq m (k₁ := u.1) (k₂ := v.1) (t := ℓ.1 - a)
       (by omega) (by omega) (by omega) (by omega)
     exact huv (Fin.ext heq)
   cases x with
@@ -200,7 +200,7 @@ private lemma extGraph_cliqueFree {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n))
         have hclq : G0.IsNClique 3 {u, v, w} := by
           refine ⟨?_, ?_⟩
           · intro p hp q hq hpq
-            simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+            simp only [coe_insert, coe_singleton, Set.mem_insert_iff,
               Set.mem_singleton_iff] at hp hq
             rcases hp with rfl | rfl | rfl <;> rcases hq with rfl | rfl | rfl
             · exact absurd rfl hpq
@@ -215,7 +215,7 @@ private lemma extGraph_cliqueFree {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n))
           · have h1 : u ≠ v := fun h => hxy (congrArg Sum.inl h)
             have h2 : u ≠ w := fun h => hxz (congrArg Sum.inl h)
             have h3 : v ≠ w := fun h => hyz (congrArg Sum.inl h)
-            rw [Finset.card_insert_of_notMem (by simp [h1, h2]), Finset.card_pair h3]
+            rw [card_insert_of_notMem (by simp [h1, h2]), card_pair h3]
         exact h0 {u, v, w} hclq
       | inr zr =>
         cases zr with
@@ -266,14 +266,14 @@ private lemma extGraph_cliqueFree {n : ℕ} (M : ℕ) (G0 : SimpleGraph (Fin n))
             | inr r' => exact False.elim hadj_xz
         | inr r' => exact False.elim hadj_xy
 
-private lemma exists_fin_extension {n : ℕ} (hn : 1 ≤ n)
+lemma efe {n : ℕ} (hn : 1 ≤ n)
     (G0 : SimpleGraph (Fin n)) [DecidableRel G0.Adj] (h0 : G0.CliqueFree 3) :
     ∃ (M : ℕ) (H0 : SimpleGraph (Fin n ⊕ (Fin M ⊕ Fin M))) (_ : DecidableRel H0.Adj),
       (∀ u v : Fin n, H0.Adj (Sum.inl u) (Sum.inl v) ↔ G0.Adj u v) ∧
       H0.CliqueFree 3 ∧
       degreeSequenceMultiplicity H0 = 3 := by
   let m : ℕ → ℕ := fun k => if hk : k < n then n + k - G0.degree ⟨k, hk⟩ else 0
-  let S : ℕ → ℕ := fun k => ∑ j ∈ Finset.range k, m j
+  let S : ℕ → ℕ := fun k => ∑ j ∈ range k, m j
   let P : ℕ := S n
   let a : ℕ := 2 * n
   let b : ℕ := a + P
@@ -285,24 +285,24 @@ private lemma exists_fin_extension {n : ℕ} (hn : 1 ≤ n)
     simp only [m, dif_pos hk]
     omega
   have hP_ge : n ≤ P := by
-    calc n = ∑ _j ∈ Finset.range n, 1 := by simp
-      _ ≤ ∑ j ∈ Finset.range n, m j :=
-          Finset.sum_le_sum fun j hj => hm_ge1 j (Finset.mem_range.mp hj)
-  have hS_succ : ∀ k : ℕ, S (k + 1) = S k + m k := fun k => Finset.sum_range_succ m k
-  have hS_le_P : ∀ k ≤ n, S k ≤ P := fun k hk => sum_range_mono m hk
-  let H0 : SimpleGraph (Fin n ⊕ (Fin M ⊕ Fin M)) := extGraph M G0 a S
-  have hH0_cf : H0.CliqueFree 3 := extGraph_cliqueFree M G0 h0 a m
+    calc n = ∑ _j ∈ range n, 1 := by simp
+      _ ≤ ∑ j ∈ range n, m j :=
+          sum_le_sum fun j hj => hm_ge1 j (mem_range.mp hj)
+  have hS_succ : ∀ k : ℕ, S (k + 1) = S k + m k := fun k => sum_range_succ m k
+  have hS_le_P : ∀ k ≤ n, S k ≤ P := fun k hk => srm m hk
+  let H0 : SimpleGraph (Fin n ⊕ (Fin M ⊕ Fin M)) := eG M G0 a S
+  have hH0_cf : H0.CliqueFree 3 := egcf M G0 h0 a m
   -- Compute degrees of all three vertex classes in H0
   have hdeg_inl : ∀ u : Fin n, H0.degree (Sum.inl u) = n + u.1 := by
     intro u
     rw [SimpleGraph.degree]
     have hnb : H0.neighborFinset (Sum.inl u) =
         (G0.neighborFinset u).image Sum.inl ∪
-        ((Finset.univ : Finset (Fin M)).filter
+        ((univ : Finset (Fin M)).filter
           (fun ℓ => a + S u.1 ≤ ℓ.1 ∧ ℓ.1 < a + S (u.1 + 1))).image (fun ℓ => Sum.inr (Sum.inl ℓ)) := by
       ext x
-      simp only [mem_neighborFinset, Finset.mem_union, Finset.mem_image, Finset.mem_filter,
-        Finset.mem_univ, true_and]
+      simp only [mem_neighborFinset, mem_union, mem_image, mem_filter,
+        mem_univ, true_and]
       cases x with
       | inl v =>
         simp only [Sum.inl.injEq, reduceCtorEq, and_false, exists_false, or_false, exists_eq_right]
@@ -317,30 +317,30 @@ private lemma exists_fin_extension {n : ℕ} (hn : 1 ≤ n)
           simp only [Sum.inr.injEq, reduceCtorEq, and_false, exists_false, or_self]
           rfl
     have hdisj : Disjoint ((G0.neighborFinset u).image (Sum.inl : Fin n → Fin n ⊕ (Fin M ⊕ Fin M)))
-        (((Finset.univ : Finset (Fin M)).filter
+        (((univ : Finset (Fin M)).filter
           (fun ℓ => a + S u.1 ≤ ℓ.1 ∧ ℓ.1 < a + S (u.1 + 1))).image
             (fun ℓ => (Sum.inr (Sum.inl ℓ) : Fin n ⊕ (Fin M ⊕ Fin M)))) := by
       rw [Finset.disjoint_left]
       intro x h1 h2
-      obtain ⟨_, _, rfl⟩ := Finset.mem_image.mp h1
-      obtain ⟨_, _, h⟩ := Finset.mem_image.mp h2
+      obtain ⟨_, _, rfl⟩ := mem_image.mp h1
+      obtain ⟨_, _, h⟩ := mem_image.mp h2
       exact absurd h (by simp)
-    have hL_card : ((Finset.univ : Finset (Fin M)).filter
+    have hL_card : ((univ : Finset (Fin M)).filter
         (fun ℓ => a + S u.1 ≤ ℓ.1 ∧ ℓ.1 < a + S (u.1 + 1))).card = m u.1 := by
       have hle := hS_le_P (u.1 + 1) u.2
       let lo : Fin M := ⟨a + S u.1, by have := hS_le_P u.1 (by omega); omega⟩
       let hi : Fin M := ⟨a + S (u.1 + 1), by omega⟩
-      have hset : (Finset.univ.filter (fun ℓ : Fin M =>
-          a + S u.1 ≤ ℓ.1 ∧ ℓ.1 < a + S (u.1 + 1))) = Finset.Ico lo hi := by
+      have hset : (univ.filter (fun ℓ : Fin M =>
+          a + S u.1 ≤ ℓ.1 ∧ ℓ.1 < a + S (u.1 + 1))) = Ico lo hi := by
         ext ℓ
         simp [lo, hi, Fin.le_def, Fin.lt_def]
       rw [hset, Fin.card_Ico]
       dsimp [lo, hi]
       have := hS_succ u.1
       omega
-    rw [hnb, Finset.card_union_of_disjoint hdisj,
-      Finset.card_image_of_injective _ Sum.inl_injective,
-      Finset.card_image_of_injective _ (fun _ _ h => Sum.inl.inj (Sum.inr.inj h)),
+    rw [hnb, card_union_of_disjoint hdisj,
+      card_image_of_injective _ Sum.inl_injective,
+      card_image_of_injective _ (fun _ _ h => Sum.inl.inj (Sum.inr.inj h)),
       hL_card, ← SimpleGraph.degree]
     have hlt : G0.degree u < n := by
       simpa [Fintype.card_fin] using G0.degree_lt_card_verts u
@@ -351,14 +351,14 @@ private lemma exists_fin_extension {n : ℕ} (hn : 1 ≤ n)
       H0.degree (Sum.inr (Sum.inl ℓ)) = if a ≤ ℓ.1 ∧ ℓ.1 < b then ℓ.1 + 2 else ℓ.1 + 1 := by
     intro ℓ
     rw [SimpleGraph.degree]
-    let A_nb : Finset (Fin n) := Finset.univ.filter (fun u : Fin n =>
+    let A_nb : Finset (Fin n) := univ.filter (fun u : Fin n =>
       a + S u.1 ≤ ℓ.1 ∧ ℓ.1 < a + S (u.1 + 1))
-    let R_nb : Finset (Fin M) := Finset.univ.filter (fun r : Fin M => r.1 ≤ ℓ.1)
+    let R_nb : Finset (Fin M) := univ.filter (fun r : Fin M => r.1 ≤ ℓ.1)
     have hnb : H0.neighborFinset (Sum.inr (Sum.inl ℓ)) =
         A_nb.image Sum.inl ∪ R_nb.image (fun r => Sum.inr (Sum.inr r)) := by
       ext x
-      simp only [mem_neighborFinset, Finset.mem_union, Finset.mem_image, A_nb, R_nb,
-        Finset.mem_filter, Finset.mem_univ, true_and]
+      simp only [mem_neighborFinset, mem_union, mem_image, A_nb, R_nb,
+        mem_filter, mem_univ, true_and]
       cases x with
       | inl u =>
         simp only [Sum.inl.injEq, reduceCtorEq, and_false, exists_false, or_false, exists_eq_right]
@@ -375,48 +375,48 @@ private lemma exists_fin_extension {n : ℕ} (hn : 1 ≤ n)
         (R_nb.image (fun r => (Sum.inr (Sum.inr r) : Fin n ⊕ (Fin M ⊕ Fin M)))) := by
       rw [Finset.disjoint_left]
       intro x h1 h2
-      obtain ⟨_, _, rfl⟩ := Finset.mem_image.mp h1
-      obtain ⟨_, _, h⟩ := Finset.mem_image.mp h2
+      obtain ⟨_, _, rfl⟩ := mem_image.mp h1
+      obtain ⟨_, _, h⟩ := mem_image.mp h2
       exact absurd h (by simp)
     have hR_card : R_nb.card = ℓ.1 + 1 := by
-      change (Finset.univ.filter fun r : Fin M => r ≤ ℓ).card = ℓ.1 + 1
+      change (univ.filter fun r : Fin M => r ≤ ℓ).card = ℓ.1 + 1
       simpa only [filter_ge_eq_Iic] using Fin.card_Iic ℓ
     have hA_card : A_nb.card = if a ≤ ℓ.1 ∧ ℓ.1 < b then 1 else 0 := by
       split_ifs with hab
       · obtain ⟨k, hk, h1, h2⟩ :=
-          exists_interval_of_lt_sum m n (ℓ.1 - a) (show ℓ.1 - a < S n by omega)
+          eils m n (ℓ.1 - a) (show ℓ.1 - a < S n by omega)
         have h1' : S k ≤ ℓ.1 - a := h1
         have h2' : ℓ.1 - a < S (k + 1) := h2
         have hsing : A_nb = {⟨k, hk⟩} := by
           ext u
-          simp only [A_nb, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+          simp only [A_nb, mem_filter, mem_univ, true_and, mem_singleton]
           constructor
           · intro hu
-            have heq := interval_unique m (k₁ := u.1) (k₂ := k) (t := ℓ.1 - a)
+            have heq := iUq m (k₁ := u.1) (k₂ := k) (t := ℓ.1 - a)
               (show S u.1 ≤ ℓ.1 - a by omega) (show ℓ.1 - a < S (u.1 + 1) by omega) h1 h2
             exact Fin.ext heq
           · rintro rfl
             dsimp
             omega
-        rw [hsing, Finset.card_singleton]
-      · rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+        rw [hsing, card_singleton]
+      · rw [card_eq_zero, eq_empty_iff_forall_notMem]
         intro u hu
-        simp only [A_nb, Finset.mem_filter, Finset.mem_univ, true_and] at hu
+        simp only [A_nb, mem_filter, mem_univ, true_and] at hu
         have hle := hS_le_P (u.1 + 1) u.2
         omega
-    rw [hnb, Finset.card_union_of_disjoint hdisj,
-      Finset.card_image_of_injective _ Sum.inl_injective,
-      Finset.card_image_of_injective _ (fun _ _ h => Sum.inr.inj (Sum.inr.inj h)),
+    rw [hnb, card_union_of_disjoint hdisj,
+      card_image_of_injective _ Sum.inl_injective,
+      card_image_of_injective _ (fun _ _ h => Sum.inr.inj (Sum.inr.inj h)),
       hA_card, hR_card]
     split_ifs <;> omega
   have hdeg_R : ∀ r : Fin M, H0.degree (Sum.inr (Sum.inr r)) = M - r.1 := by
     intro r
     rw [SimpleGraph.degree]
-    let L_nb : Finset (Fin M) := Finset.univ.filter (fun ℓ : Fin M => r.1 ≤ ℓ.1)
+    let L_nb : Finset (Fin M) := univ.filter (fun ℓ : Fin M => r.1 ≤ ℓ.1)
     have hnb : H0.neighborFinset (Sum.inr (Sum.inr r)) =
         L_nb.image (fun ℓ => Sum.inr (Sum.inl ℓ)) := by
       ext x
-      simp only [mem_neighborFinset, Finset.mem_image, L_nb, Finset.mem_filter, Finset.mem_univ,
+      simp only [mem_neighborFinset, mem_image, L_nb, mem_filter, mem_univ,
         true_and]
       cases x with
       | inl u =>
@@ -431,28 +431,28 @@ private lemma exists_fin_extension {n : ℕ} (hn : 1 ≤ n)
           simp only [Sum.inr.injEq, reduceCtorEq, and_false, exists_false]
           rfl
     have hL_card : L_nb.card = M - r.1 := by
-      change (Finset.univ.filter fun ℓ : Fin M => r ≤ ℓ).card = M - r.1
+      change (univ.filter fun ℓ : Fin M => r ≤ ℓ).card = M - r.1
       simpa only [filter_le_eq_Ici] using Fin.card_Ici r
-    rw [hnb, Finset.card_image_of_injective _ (fun _ _ h => Sum.inl.inj (Sum.inr.inj h)), hL_card]
+    rw [hnb, card_image_of_injective _ (fun _ _ h => Sum.inl.inj (Sum.inr.inj h)), hL_card]
   -- Count vertices of degree d across the three disjoint parts Fin n, L, R
   have hcount_split : ∀ d : ℕ,
-      (Finset.univ.filter (fun x : Fin n ⊕ (Fin M ⊕ Fin M) => H0.degree x = d)).card =
-        (Finset.univ.filter (fun u : Fin n => H0.degree (Sum.inl u) = d)).card +
-        (Finset.univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = d)).card +
-        (Finset.univ.filter (fun r : Fin M => H0.degree (Sum.inr (Sum.inr r)) = d)).card := by
+      (univ.filter (fun x : Fin n ⊕ (Fin M ⊕ Fin M) => H0.degree x = d)).card =
+        (univ.filter (fun u : Fin n => H0.degree (Sum.inl u) = d)).card +
+        (univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = d)).card +
+        (univ.filter (fun r : Fin M => H0.degree (Sum.inr (Sum.inr r)) = d)).card := by
     intro d
     let C1 : Finset (Fin n ⊕ (Fin M ⊕ Fin M)) :=
-      (Finset.univ.filter (fun u : Fin n => H0.degree (Sum.inl u) = d)).image Sum.inl
+      (univ.filter (fun u : Fin n => H0.degree (Sum.inl u) = d)).image Sum.inl
     let C2 : Finset (Fin n ⊕ (Fin M ⊕ Fin M)) :=
-      (Finset.univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = d)).image
+      (univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = d)).image
         (fun ℓ => Sum.inr (Sum.inl ℓ))
     let C3 : Finset (Fin n ⊕ (Fin M ⊕ Fin M)) :=
-      (Finset.univ.filter (fun r : Fin M => H0.degree (Sum.inr (Sum.inr r)) = d)).image
+      (univ.filter (fun r : Fin M => H0.degree (Sum.inr (Sum.inr r)) = d)).image
         (fun r => Sum.inr (Sum.inr r))
-    have hunion : Finset.univ.filter (fun x : Fin n ⊕ (Fin M ⊕ Fin M) => H0.degree x = d) =
+    have hunion : univ.filter (fun x : Fin n ⊕ (Fin M ⊕ Fin M) => H0.degree x = d) =
         (C1 ∪ C2) ∪ C3 := by
       ext x
-      simp only [C1, C2, C3, Finset.mem_union, Finset.mem_image, Finset.mem_filter, Finset.mem_univ,
+      simp only [C1, C2, C3, mem_union, mem_image, mem_filter, mem_univ,
         true_and]
       cases x with
       | inl u => simp
@@ -463,64 +463,64 @@ private lemma exists_fin_extension {n : ℕ} (hn : 1 ≤ n)
     have hd12 : Disjoint C1 C2 := by
       rw [Finset.disjoint_left]
       intro x h1 h2
-      obtain ⟨_, _, rfl⟩ := Finset.mem_image.mp h1
-      obtain ⟨_, _, h⟩ := Finset.mem_image.mp h2
+      obtain ⟨_, _, rfl⟩ := mem_image.mp h1
+      obtain ⟨_, _, h⟩ := mem_image.mp h2
       exact absurd h (by simp)
     have hd123 : Disjoint (C1 ∪ C2) C3 := by
       rw [Finset.disjoint_left]
       intro x h12 h3
-      obtain ⟨_, _, rfl⟩ := Finset.mem_image.mp h3
-      rcases Finset.mem_union.mp h12 with h1 | h2
-      · obtain ⟨_, _, h⟩ := Finset.mem_image.mp h1; exact absurd h (by simp)
-      · obtain ⟨_, _, h⟩ := Finset.mem_image.mp h2; exact absurd h (by simp)
-    rw [hunion, Finset.card_union_of_disjoint hd123, Finset.card_union_of_disjoint hd12,
-      Finset.card_image_of_injective _ Sum.inl_injective,
-      Finset.card_image_of_injective _ (fun _ _ h => Sum.inl.inj (Sum.inr.inj h)),
-      Finset.card_image_of_injective _ (fun _ _ h => Sum.inr.inj (Sum.inr.inj h))]
+      obtain ⟨_, _, rfl⟩ := mem_image.mp h3
+      rcases mem_union.mp h12 with h1 | h2
+      · obtain ⟨_, _, h⟩ := mem_image.mp h1; exact absurd h (by simp)
+      · obtain ⟨_, _, h⟩ := mem_image.mp h2; exact absurd h (by simp)
+    rw [hunion, card_union_of_disjoint hd123, card_union_of_disjoint hd12,
+      card_image_of_injective _ Sum.inl_injective,
+      card_image_of_injective _ (fun _ _ h => Sum.inl.inj (Sum.inr.inj h)),
+      card_image_of_injective _ (fun _ _ h => Sum.inr.inj (Sum.inr.inj h))]
   -- Bound each of the three counts explicitly
   have hC1_le : ∀ d : ℕ,
-      (Finset.univ.filter (fun u : Fin n => H0.degree (Sum.inl u) = d)).card ≤
+      (univ.filter (fun u : Fin n => H0.degree (Sum.inl u) = d)).card ≤
         if d < 2 * n then 1 else 0 := by
     intro d
     split_ifs with hd
-    · refine Finset.card_le_one.mpr fun u₁ hu₁ u₂ hu₂ => ?_
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, hdeg_inl] at hu₁ hu₂
+    · refine card_le_one.mpr fun u₁ hu₁ u₂ hu₂ => ?_
+      simp only [mem_filter, mem_univ, true_and, hdeg_inl] at hu₁ hu₂
       exact Fin.ext (by omega)
-    · rw [Nat.le_zero, Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
+    · rw [Nat.le_zero, card_eq_zero, eq_empty_iff_forall_notMem]
       intro u hu
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, hdeg_inl] at hu
+      simp only [mem_filter, mem_univ, true_and, hdeg_inl] at hu
       have := u.2; omega
   have hC2_le : ∀ d : ℕ,
-      (Finset.univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = d)).card ≤
+      (univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = d)).card ≤
         if d = M then 2 else 1 := by
     intro d
     split_ifs with hd
-    · have hsub : Finset.univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = d) ⊆
+    · have hsub : univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = d) ⊆
           ({⟨b - 1, by omega⟩, ⟨b, by omega⟩} : Finset (Fin M)) := by
         intro ℓ hℓ
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, hdeg_L] at hℓ
-        simp only [Finset.mem_insert, Finset.mem_singleton]
+        simp only [mem_filter, mem_univ, true_and, hdeg_L] at hℓ
+        simp only [mem_insert, mem_singleton]
         split_ifs at hℓ with hab
         · left; exact Fin.ext (by dsimp; omega)
         · right; exact Fin.ext (by dsimp; omega)
-      calc _ ≤ ({⟨b - 1, by omega⟩, ⟨b, by omega⟩} : Finset (Fin M)).card := Finset.card_le_card hsub
-        _ ≤ 2 := Finset.card_le_two
-    · refine Finset.card_le_one.mpr fun ℓ₁ hℓ₁ ℓ₂ hℓ₂ => ?_
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, hdeg_L] at hℓ₁ hℓ₂
+      calc _ ≤ ({⟨b - 1, by omega⟩, ⟨b, by omega⟩} : Finset (Fin M)).card := card_le_card hsub
+        _ ≤ 2 := card_le_two
+    · refine card_le_one.mpr fun ℓ₁ hℓ₁ ℓ₂ hℓ₂ => ?_
+      simp only [mem_filter, mem_univ, true_and, hdeg_L] at hℓ₁ hℓ₂
       split_ifs at hℓ₁ hℓ₂ with h1 h2 h2
       · exact Fin.ext (by omega)
       · have h1M := ℓ₁.2; have h2M := ℓ₂.2; omega
       · have h1M := ℓ₁.2; have h2M := ℓ₂.2; omega
       · exact Fin.ext (by omega)
   have hC3_le : ∀ d : ℕ,
-      (Finset.univ.filter (fun r : Fin M => H0.degree (Sum.inr (Sum.inr r)) = d)).card ≤ 1 := by
+      (univ.filter (fun r : Fin M => H0.degree (Sum.inr (Sum.inr r)) = d)).card ≤ 1 := by
     intro d
-    refine Finset.card_le_one.mpr fun r₁ hr₁ r₂ hr₂ => ?_
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, hdeg_R] at hr₁ hr₂
+    refine card_le_one.mpr fun r₁ hr₁ r₂ hr₂ => ?_
+    simp only [mem_filter, mem_univ, true_and, hdeg_R] at hr₁ hr₂
     have h1 := r₁.2; have h2 := r₂.2
     exact Fin.ext (by omega)
   have hle3 : ∀ d : ℕ,
-      (Finset.univ.filter (fun x : Fin n ⊕ (Fin M ⊕ Fin M) => H0.degree x = d)).card ≤ 3 := by
+      (univ.filter (fun x : Fin n ⊕ (Fin M ⊕ Fin M) => H0.degree x = d)).card ≤ 3 := by
     intro d
     rw [hcount_split d]
     have h1 := hC1_le d
@@ -528,17 +528,17 @@ private lemma exists_fin_extension {n : ℕ} (hn : 1 ≤ n)
     have h3 := hC3_le d
     split_ifs at h1 h2 <;> omega
   have heq3 :
-      (Finset.univ.filter (fun x : Fin n ⊕ (Fin M ⊕ Fin M) => H0.degree x = M)).card = 3 := by
+      (univ.filter (fun x : Fin n ⊕ (Fin M ⊕ Fin M) => H0.degree x = M)).card = 3 := by
     rw [hcount_split M]
-    have h1 : (Finset.univ.filter (fun u : Fin n => H0.degree (Sum.inl u) = M)).card = 0 := by
+    have h1 : (univ.filter (fun u : Fin n => H0.degree (Sum.inl u) = M)).card = 0 := by
       have := hC1_le M
       split_ifs at this <;> omega
-    have h2 : (Finset.univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = M)).card = 2 := by
-      have hset : Finset.univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = M) =
+    have h2 : (univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = M)).card = 2 := by
+      have hset : univ.filter (fun ℓ : Fin M => H0.degree (Sum.inr (Sum.inl ℓ)) = M) =
           ({⟨b - 1, by omega⟩, ⟨b, by omega⟩} : Finset (Fin M)) := by
         ext ℓ
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, hdeg_L, Finset.mem_insert,
-          Finset.mem_singleton]
+        simp only [mem_filter, mem_univ, true_and, hdeg_L, mem_insert,
+          mem_singleton]
         constructor
         · intro hℓ
           split_ifs at hℓ with hab
@@ -547,27 +547,27 @@ private lemma exists_fin_extension {n : ℕ} (hn : 1 ≤ n)
         · rintro (rfl | rfl)
           · dsimp; split_ifs <;> omega
           · dsimp; split_ifs <;> omega
-      rw [hset, Finset.card_pair]
+      rw [hset, card_pair]
       intro h
       have := congrArg Fin.val h
       dsimp at this
       omega
-    have h3 : (Finset.univ.filter (fun r : Fin M => H0.degree (Sum.inr (Sum.inr r)) = M)).card = 1 := by
-      have hset : Finset.univ.filter (fun r : Fin M => H0.degree (Sum.inr (Sum.inr r)) = M) =
+    have h3 : (univ.filter (fun r : Fin M => H0.degree (Sum.inr (Sum.inr r)) = M)).card = 1 := by
+      have hset : univ.filter (fun r : Fin M => H0.degree (Sum.inr (Sum.inr r)) = M) =
           {⟨0, by omega⟩} := by
         ext r
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, hdeg_R, Finset.mem_singleton]
+        simp only [mem_filter, mem_univ, true_and, hdeg_R, mem_singleton]
         constructor
         · intro hr; exact Fin.ext (by dsimp; omega)
         · rintro rfl; simp
-      rw [hset, Finset.card_singleton]
+      rw [hset, card_singleton]
     omega
-  refine ⟨M, H0, instDecidableRelExtGraph M G0 a S, fun u v => Iff.rfl, hH0_cf, ?_⟩
-  exact degreeSequenceMultiplicity_eq_of_bounds H0 M hle3 heq3
+  refine ⟨M, H0, iEG M G0 a S, fun u v => Iff.rfl, hH0_cf, ?_⟩
+  exact dsmEq H0 M hle3 heq3
 
 /- ### Section 4: Universe-lifting wrapper -/
 
-private lemma transfer_to_ulift.{u} {γ : Type} [Fintype γ] [DecidableEq γ]
+lemma tUl.{u} {γ : Type} [Fintype γ] [DecidableEq γ]
     (H0 : SimpleGraph γ) [DecidableRel H0.Adj]
     [DecidableRel (H0.comap (ULift.down : ULift.{u} γ → γ)).Adj]
     (hcf : H0.CliqueFree 3) (hmult : degreeSequenceMultiplicity H0 = 3) :
@@ -578,16 +578,16 @@ private lemma transfer_to_ulift.{u} {γ : Type} [Fintype γ] [DecidableEq γ]
     intro c hc
     refine hcf (c.image ULift.down) ⟨?_, ?_⟩
     · intro x hx y hy hxy
-      simp only [Finset.coe_image, Set.mem_image] at hx hy
+      simp only [coe_image, Set.mem_image] at hx hy
       obtain ⟨u, hu, rfl⟩ := hx
       obtain ⟨v, hv, rfl⟩ := hy
       exact hc.1 hu hv (fun huv => hxy (congrArg ULift.down huv))
-    · rw [Finset.card_image_of_injective _ ULift.down_injective, hc.2]
+    · rw [card_image_of_injective _ ULift.down_injective, hc.2]
   refine ⟨hcf', ?_⟩
   have hdeg : ∀ v : ULift.{u} γ, H.degree v = H0.degree v.down := by
     intro v
     rw [SimpleGraph.degree, SimpleGraph.degree]
-    refine Finset.card_bij (fun w _ => w.down)
+    refine card_bij (fun w _ => w.down)
       (fun w hw => (mem_neighborFinset H0 v.down w.down).mpr ((mem_neighborFinset H v w).mp hw))
       (fun _ _ _ _ h => ULift.ext _ _ h)
       (fun w hw => ⟨ULift.up w, (mem_neighborFinset H v (ULift.up w)).mpr
@@ -595,11 +595,11 @@ private lemma transfer_to_ulift.{u} {γ : Type} [Fintype γ] [DecidableEq γ]
   have hds : degreeSequence H = degreeSequence H0 := by
     unfold degreeSequence
     congr 1
-    have hmap : Finset.univ.val.map (fun v : ULift.{u} γ => H.degree v) =
-        Finset.univ.val.map (fun w : γ => H0.degree w) := by
-      have heq : (Finset.univ : Finset (ULift.{u} γ)).val =
-          (Finset.univ : Finset γ).val.map ULift.up := by
-        rw [← Finset.image_val_of_injOn (fun _ _ _ _ h => ULift.up.inj h)]
+    have hmap : univ.val.map (fun v : ULift.{u} γ => H.degree v) =
+        univ.val.map (fun w : γ => H0.degree w) := by
+      have heq : (univ : Finset (ULift.{u} γ)).val =
+          (univ : Finset γ).val.map ULift.up := by
+        rw [← image_val_of_injOn (fun _ _ _ _ h => ULift.up.inj h)]
         congr 1
         ext v
         simp
@@ -610,8 +610,9 @@ private lemma transfer_to_ulift.{u} {γ : Type} [Fintype γ] [DecidableEq γ]
   rw [hds]
   exact hmult
 
-end Theorem2EFSProof
+end T2
 
+open Finset in
 theorem OMA.solution : type_of% @SimpleGraph.theorem2 := by
   intro α _ _ G _ h_conn h
   let n : ℕ := Fintype.card α
@@ -622,16 +623,16 @@ theorem OMA.solution : type_of% @SimpleGraph.theorem2 := by
     intro c hc
     refine h (c.image e) ⟨?_, ?_⟩
     · intro x hx y hy hxy
-      simp only [Finset.coe_image, Set.mem_image] at hx hy
+      simp only [coe_image, Set.mem_image] at hx hy
       obtain ⟨u, hu, rfl⟩ := hx
       obtain ⟨v, hv, rfl⟩ := hy
       exact hc.1 hu hv (fun huv => hxy (congrArg e huv))
-    · rw [Finset.card_image_of_injective _ e.injective, hc.2]
+    · rw [card_image_of_injective _ e.injective, hc.2]
   obtain ⟨M, H0, hdec0, h_emb0, hH0_cf, hH0_mult⟩ :=
-    Theorem2EFSProof.exists_fin_extension hn G0 hG0_cf
+    T2.efe hn G0 hG0_cf
   let H : SimpleGraph (ULift (Fin n ⊕ (Fin M ⊕ Fin M))) := H0.comap ULift.down
   let : DecidableRel H.Adj := fun x y => hdec0 x.down y.down
-  have htrans := Theorem2EFSProof.transfer_to_ulift H0 hH0_cf hH0_mult
+  have htrans := T2.tUl H0 hH0_cf hH0_mult
   let emb : G ↪g H :=
     { toFun := fun u => ULift.up (Sum.inl (e.symm u))
       inj' := fun u v huv => e.symm.injective (Sum.inl.inj (ULift.up.inj huv))

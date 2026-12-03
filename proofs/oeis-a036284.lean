@@ -5,16 +5,17 @@ import Mathlib
 -- Upstream: statements/oeis-a036284.lean (declaration OMA.S_oeis_a036284.main)
 -- Credit: @nnkostov
 
-namespace A036284Proof
+namespace O36
 
-open Polynomial
+open Polynomial Finset OMA.S_oeis_a036284
+noncomputable abbrev fac := OMA.S_oeis_a036284.factor
 open scoped BigOperators
 
-private abbrev R := (ZMod 2)[X]
+abbrev R := (ZMod 2)[X]
 
 /-! ### Part 1: Fibonacci addition formula and congruences modulo 2^(n+1) -/
 
-private lemma fib_add_succ (a b : ℕ) :
+lemma fas (a b : ℕ) :
     Nat.fib (a + b + 1) = Nat.fib (a + 1) * Nat.fib (b + 1) + Nat.fib a * Nat.fib b := by
   induction b using Nat.twoStepInduction generalizing a with
   | zero =>
@@ -31,7 +32,7 @@ private lemma fib_add_succ (a b : ℕ) :
       show b + 2 + 1 = b + 3 by omega, show b + 1 + 1 = b + 2 by omega, h3, h4]
     ring
 
-private lemma fib_pow2_cong : ∀ n : ℕ, 2 ≤ n →
+lemma fp2c : ∀ n : ℕ, 2 ≤ n →
     2 ^ (n + 1) ∣ Nat.fib (3 * 2 ^ (n - 1)) ∧
     Nat.fib (3 * 2 ^ (n - 1) + 1) % 2 ^ (n + 1) = 1 + 2 ^ n := by
   intro n hn
@@ -59,7 +60,7 @@ private lemma fib_pow2_cong : ∀ n : ℕ, 2 ≤ n →
       constructor
       · -- 2 ^ (m + 2) ∣ fib (2 * L)
         have heq : 2 * L = (L - 1) + L + 1 := by omega
-        rw [heq, fib_add_succ, Nat.sub_add_cancel hLpos]
+        rw [heq, fas, Nat.sub_add_cancel hLpos]
         have hfac : Nat.fib L * Nat.fib (L + 1) + Nat.fib (L - 1) * Nat.fib L =
             Nat.fib L * (Nat.fib (L + 1) + Nat.fib (L - 1)) := by ring
         rw [hfac]
@@ -81,7 +82,7 @@ private lemma fib_pow2_cong : ∀ n : ℕ, 2 ≤ n →
         ring
       · -- fib (2 * L + 1) % 2 ^ (m + 2) = 1 + 2 ^ (m + 1)
         have heq : 2 * L + 1 = L + L + 1 := by omega
-        rw [heq, fib_add_succ]
+        rw [heq, fas]
         obtain ⟨q, hq⟩ := hdvd
         set r := Nat.fib (L + 1) / 2 ^ (m + 1)
         have hFL1 : Nat.fib (L + 1) = 2 ^ (m + 1) * r + (1 + 2 ^ m) := by
@@ -124,9 +125,9 @@ private lemma fib_pow2_cong : ∀ n : ℕ, 2 ≤ n →
           1 + 2 ^ (m + 1)
         rw [← sq, ← sq, htot, Nat.mul_add_mod, Nat.mod_eq_of_lt hlt]
 
-private lemma fib_shift_mod {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
+lemma fsm {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     Nat.fib (k + 3 * 2 ^ (n - 1)) % 2 ^ (n + 1) = ((1 + 2 ^ n) * Nat.fib k) % 2 ^ (n + 1) := by
-  obtain ⟨hdvd, hmod⟩ := fib_pow2_cong n hn
+  obtain ⟨hdvd, hmod⟩ := fp2c n hn
   set L := 3 * 2 ^ (n - 1)
   cases k with
   | zero =>
@@ -134,7 +135,7 @@ private lemma fib_shift_mod {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
     exact Nat.mod_eq_zero_of_dvd hdvd
   | succ m =>
     have heq : m + 1 + L = m + L + 1 := by omega
-    rw [heq, fib_add_succ]
+    rw [heq, fas]
     obtain ⟨q, hq⟩ := hdvd
     set r := Nat.fib (L + 1) / 2 ^ (n + 1)
     have hFL1 : Nat.fib (L + 1) = 2 ^ (n + 1) * r + (1 + 2 ^ n) := by
@@ -148,7 +149,7 @@ private lemma fib_shift_mod {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
 
 /-! ### Part 2: Binary digit shift identity in ZMod 2 -/
 
-private lemma div_pow_mod_two_eq (n x : ℕ) :
+lemma dpm2 (n x : ℕ) :
     (x / 2 ^ n) % 2 = (x % 2 ^ (n + 1)) / 2 ^ n := by
   have hpow : 2 ^ (n + 1) = 2 ^ n * 2 := by rw [pow_succ]
   have hdiv : x = 2 ^ n * (2 * (x / 2 ^ (n + 1))) + x % 2 ^ (n + 1) := by
@@ -165,14 +166,14 @@ private lemma div_pow_mod_two_eq (n x : ℕ) :
   have hqlt : (x % 2 ^ (n + 1)) / 2 ^ n < 2 := Nat.div_lt_of_lt_mul hlt
   rw [hq, Nat.mul_add_mod, Nat.mod_eq_of_lt hqlt]
 
-private lemma digit_shift {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
-    OMA.S_oeis_a036284.digit n (k + 3 * 2 ^ (n - 1)) =
-      OMA.S_oeis_a036284.digit n k + ((Nat.fib k % 2 : ℕ) : ZMod 2) := by
-  unfold OMA.S_oeis_a036284.digit
-  have hmod := fib_shift_mod hn k
+lemma dSh {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
+    digit n (k + 3 * 2 ^ (n - 1)) =
+      digit n k + ((Nat.fib k % 2 : ℕ) : ZMod 2) := by
+  unfold digit
+  have hmod := fsm hn k
   have hbit : (Nat.fib (k + 3 * 2 ^ (n - 1)) / 2 ^ n) % 2 =
       (Nat.fib k / 2 ^ n + Nat.fib k) % 2 := by
-    rw [div_pow_mod_two_eq, hmod, ← div_pow_mod_two_eq]
+    rw [dpm2, hmod, ← dpm2]
     have hpos : 0 < 2 ^ n := Nat.pos_of_ne_zero (by positivity)
     have hmul : (1 + 2 ^ n) * Nat.fib k = 2 ^ n * Nat.fib k + Nat.fib k := by ring
     rw [hmul, Nat.mul_add_div hpos, add_comm]
@@ -184,7 +185,7 @@ private lemma digit_shift {n : ℕ} (hn : 2 ≤ n) (k : ℕ) :
 
 /-! ### Part 3: Fibonacci parity polynomial identity in (ZMod 2)[X] -/
 
-private lemma fib_mod_two (k : ℕ) :
+lemma fm2 (k : ℕ) :
     Nat.fib k % 2 = if k % 3 = 0 then 0 else 1 := by
   induction k using Nat.strong_induction_on with
   | h k ih =>
@@ -200,21 +201,21 @@ private lemma fib_mod_two (k : ℕ) :
       have hmod3 : (m + 3) % 3 = m % 3 := by omega
       rw [hmod3]
 
-private lemma sum_fib_parity_poly (m : ℕ) :
-    ∑ k ∈ Finset.range (3 * m), C ((Nat.fib k % 2 : ℕ) : ZMod 2) * (X : R) ^ k =
-      X * (X + 1) * ∑ j ∈ Finset.range m, ((X : R) ^ 3) ^ j := by
+lemma sfpp (m : ℕ) :
+    ∑ k ∈ range (3 * m), C ((Nat.fib k % 2 : ℕ) : ZMod 2) * (X : R) ^ k =
+      X * (X + 1) * ∑ j ∈ range m, ((X : R) ^ 3) ^ j := by
   induction m with
   | zero => simp
   | succ m ih =>
     have h3 : 3 * (m + 1) = 3 * m + 3 := by ring
-    rw [h3, Finset.sum_range_succ, Finset.sum_range_succ, Finset.sum_range_succ, ih,
-      Finset.sum_range_succ]
-    have h0 : Nat.fib (3 * m) % 2 = 0 := by rw [fib_mod_two]; simp
+    rw [h3, sum_range_succ, sum_range_succ, sum_range_succ, ih,
+      sum_range_succ]
+    have h0 : Nat.fib (3 * m) % 2 = 0 := by rw [fm2]; simp
     have h1 : Nat.fib (3 * m + 1) % 2 = 1 := by
-      rw [fib_mod_two]
+      rw [fm2]
       simp
     have h2 : Nat.fib (3 * m + 2) % 2 = 1 := by
-      rw [fib_mod_two]
+      rw [fm2]
       simp
     rw [h0, h1, h2]
     simp only [Nat.cast_zero, map_zero, zero_mul, add_zero, Nat.cast_one, map_one, one_mul]
@@ -227,78 +228,78 @@ private lemma sum_fib_parity_poly (m : ℕ) :
 
 /-! ### Part 4: Characteristic-2 polynomial identities in (ZMod 2)[X] -/
 
-private lemma two_eq_zero_R : (2 : R) = 0 := by
+lemma t0R : (2 : R) = 0 := by
   have h0 : (2 : ZMod 2) = 0 := by decide
   have h1 : (C (2 : ZMod 2) : R) = 0 := by rw [h0, map_zero]
   simpa only [map_ofNat] using h1
 
-private lemma add_sq_char_two (p q : R) : (p + q) ^ 2 = p ^ 2 + q ^ 2 := by
+lemma as2 (p q : R) : (p + q) ^ 2 = p ^ 2 + q ^ 2 := by
   calc
     (p + q) ^ 2 = p ^ 2 + (2 : R) * (p * q) + q ^ 2 := by ring
-    _ = p ^ 2 + q ^ 2 := by rw [two_eq_zero_R, zero_mul, add_zero]
+    _ = p ^ 2 + q ^ 2 := by rw [t0R, zero_mul, add_zero]
 
-private lemma add_pow_two_pow_char_two (p q : R) :
+lemma ap2p2 (p q : R) :
     ∀ k : ℕ, (p + q) ^ (2 ^ k) = p ^ (2 ^ k) + q ^ (2 ^ k)
   | 0 => by simp
   | k + 1 => by
-    rw [pow_succ, pow_mul, pow_mul, pow_mul, add_pow_two_pow_char_two p q k, add_sq_char_two]
+    rw [pow_succ, pow_mul, pow_mul, pow_mul, ap2p2 p q k, as2]
 
-private lemma neg_eq_self_char_two (p : R) : -p = p := by
+lemma nes2 (p : R) : -p = p := by
   have hadd : p + p = 0 := by
     calc p + p = (2 : R) * p := by ring
-    _ = 0 := by rw [two_eq_zero_R, zero_mul]
+    _ = 0 := by rw [t0R, zero_mul]
   exact neg_eq_of_add_eq_zero_right hadd
 
-private lemma X_cube_add_one_ne_zero : (X : R) ^ 3 + 1 ≠ 0 := by
+lemma xc1n0 : (X : R) ^ 3 + 1 ≠ 0 := by
   intro h
   have hev := congr_arg (Polynomial.eval (0 : ZMod 2)) h
   simp at hev
 
-private lemma geom_sum_X_cube_eq_factor (n : ℕ) :
-    ∑ j ∈ Finset.range (2 ^ (n - 1)), ((X : R) ^ 3) ^ j = OMA.S_oeis_a036284.factor n := by
-  have hne : (X : R) ^ 3 + 1 ≠ 0 := X_cube_add_one_ne_zero
+lemma gsxcf (n : ℕ) :
+    ∑ j ∈ range (2 ^ (n - 1)), ((X : R) ^ 3) ^ j = fac n := by
+  have hne : (X : R) ^ 3 + 1 ≠ 0 := xc1n0
   apply mul_left_cancel₀ hne
   have hsub : ((X : R) ^ 3 - 1) = (X : R) ^ 3 + 1 := by
-    rw [sub_eq_add_neg, neg_eq_self_char_two]
+    rw [sub_eq_add_neg, nes2]
   have hgeom := mul_geom_sum ((X : R) ^ 3) (2 ^ (n - 1))
   rw [hsub] at hgeom
-  rw [hgeom, sub_eq_add_neg, neg_eq_self_char_two]
-  unfold OMA.S_oeis_a036284.factor
+  rw [hgeom, sub_eq_add_neg, nes2]
+  unfold fac OMA.S_oeis_a036284.factor
   have hpos : 1 ≤ 2 ^ (n - 1) := Nat.one_le_pow _ _ (by omega)
   have hpow : (X ^ 3 + 1 : R) * (X ^ 3 + 1) ^ (2 ^ (n - 1) - 1) =
       (X ^ 3 + 1) ^ (2 ^ (n - 1)) := by
     rw [← pow_succ', Nat.sub_add_cancel hpos]
-  rw [hpow, add_pow_two_pow_char_two, one_pow]
+  rw [hpow, ap2p2, one_pow]
 
-private lemma X_cube_add_one_factor :
+lemma xc1f :
     (X : R) ^ 3 + 1 = (X + 1) * (X ^ 2 + X + 1) := by
   symm
   calc
     (X + 1 : R) * (X ^ 2 + X + 1)
         = X ^ 3 + (2 : R) * X ^ 2 + (2 : R) * X + 1 := by ring
-    _ = X ^ 3 + 1 := by rw [two_eq_zero_R]; ring
+    _ = X ^ 3 + 1 := by rw [t0R]; ring
 
 /-! ### Part 5: Base case n = 1 and general case n ≥ 2 -/
 
-private lemma case_one :
-    OMA.S_oeis_a036284.factor 1 ∣ OMA.S_oeis_a036284.column 1 ∧
-    OMA.S_oeis_a036284.column 1 =
-      OMA.S_oeis_a036284.factor 1 * (OMA.S_oeis_a036284.column 1 / OMA.S_oeis_a036284.factor 1) ∧
-    X * (X + 1) ∣ OMA.S_oeis_a036284.column 1 / OMA.S_oeis_a036284.factor 1 := by
-  have hfac : OMA.S_oeis_a036284.factor 1 = 1 := by
-    unfold OMA.S_oeis_a036284.factor
+lemma c1 :
+    fac 1 ∣ column 1 ∧
+    column 1 =
+      fac 1 * (column 1 / fac 1) ∧
+    X * (X + 1) ∣ column 1 / fac 1 := by
+  have hfac : fac 1 = 1 := by
+    unfold fac OMA.S_oeis_a036284.factor
     simp
-  have hcol : OMA.S_oeis_a036284.column 1 = X * (X + 1) * X ^ 2 := by
-    unfold OMA.S_oeis_a036284.column
+  have hcol : column 1 = X * (X + 1) * X ^ 2 := by
+    unfold column
     have h6 : 3 * 2 ^ 1 = 6 := by decide
     rw [h6]
-    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, zero_add]
-    have hd0 : OMA.S_oeis_a036284.digit 1 0 = 0 := by decide
-    have hd1 : OMA.S_oeis_a036284.digit 1 1 = 0 := by decide
-    have hd2 : OMA.S_oeis_a036284.digit 1 2 = 0 := by decide
-    have hd3 : OMA.S_oeis_a036284.digit 1 3 = 1 := by decide
-    have hd4 : OMA.S_oeis_a036284.digit 1 4 = 1 := by decide
-    have hd5 : OMA.S_oeis_a036284.digit 1 5 = 0 := by decide
+    simp only [sum_range_succ, range_zero, sum_empty, zero_add]
+    have hd0 : digit 1 0 = 0 := by decide
+    have hd1 : digit 1 1 = 0 := by decide
+    have hd2 : digit 1 2 = 0 := by decide
+    have hd3 : digit 1 3 = 1 := by decide
+    have hd4 : digit 1 4 = 1 := by decide
+    have hd5 : digit 1 5 = 0 := by decide
     rw [hd0, hd1, hd2, hd3, hd4, hd5]
     simp only [map_zero, zero_mul, add_zero, zero_add, map_one, one_mul]
     ring
@@ -308,11 +309,11 @@ private lemma case_one :
   · rw [EuclideanDomain.div_one]
     exact dvd_mul_right _ _
 
-private lemma case_ge_two {n : ℕ} (hn : 2 ≤ n) :
-    OMA.S_oeis_a036284.factor n ∣ OMA.S_oeis_a036284.column n ∧
-    OMA.S_oeis_a036284.column n =
-      OMA.S_oeis_a036284.factor n * (OMA.S_oeis_a036284.column n / OMA.S_oeis_a036284.factor n) ∧
-    X * (X + 1) ∣ OMA.S_oeis_a036284.column n / OMA.S_oeis_a036284.factor n := by
+lemma cg2 {n : ℕ} (hn : 2 ≤ n) :
+    fac n ∣ column n ∧
+    column n =
+      fac n * (column n / fac n) ∧
+    X * (X + 1) ∣ column n / fac n := by
   set L := 3 * 2 ^ (n - 1)
   have h2L : 3 * 2 ^ n = L + L := by
     have : 2 ^ n = 2 ^ (n - 1) + 2 ^ (n - 1) := by
@@ -322,56 +323,56 @@ private lemma case_ge_two {n : ℕ} (hn : 2 ≤ n) :
     change 3 * 2 ^ n = 3 * 2 ^ (n - 1) + 3 * 2 ^ (n - 1)
     rw [this]
     ring
-  set P : R := ∑ k ∈ Finset.range L, C (OMA.S_oeis_a036284.digit n k) * X ^ k
+  set P : R := ∑ k ∈ range L, C (digit n k) * X ^ k
   have hP_div_X : ∃ P' : R, P = X * P' := by
     have hLpos : 1 ≤ L := by
       have : 1 ≤ 2 ^ (n - 1) := Nat.one_le_pow _ _ (by omega)
       omega
-    refine ⟨∑ k ∈ Finset.range (L - 1), C (OMA.S_oeis_a036284.digit n (k + 1)) * X ^ k, ?_⟩
+    refine ⟨∑ k ∈ range (L - 1), C (digit n (k + 1)) * X ^ k, ?_⟩
     have hLsucc : L = (L - 1) + 1 := by omega
-    show ∑ k ∈ Finset.range L, C (OMA.S_oeis_a036284.digit n k) * X ^ k = _
-    rw [hLsucc, Finset.sum_range_succ']
-    have hd0 : OMA.S_oeis_a036284.digit n 0 = 0 := by
-      unfold OMA.S_oeis_a036284.digit
+    show ∑ k ∈ range L, C (digit n k) * X ^ k = _
+    rw [hLsucc, sum_range_succ']
+    have hd0 : digit n 0 = 0 := by
+      unfold digit
       simp
-    rw [hd0, map_zero, zero_mul, add_zero, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k _ => ?_
+    rw [hd0, map_zero, zero_mul, add_zero, mul_sum]
+    refine sum_congr rfl fun k _ => ?_
     rw [pow_succ']
     ring
-  have hcol_split : OMA.S_oeis_a036284.column n =
-      (X ^ L + 1) * P + X ^ L * (X * (X + 1) * OMA.S_oeis_a036284.factor n) := by
-    unfold OMA.S_oeis_a036284.column
-    rw [h2L, Finset.sum_range_add]
-    have hsecond : ∑ k ∈ Finset.range L, C (OMA.S_oeis_a036284.digit n (L + k)) * X ^ (L + k) =
-        X ^ L * P + X ^ L * (X * (X + 1) * OMA.S_oeis_a036284.factor n) := by
-      have hterm : ∀ k ∈ Finset.range L,
-          C (OMA.S_oeis_a036284.digit n (L + k)) * (X : R) ^ (L + k) =
-            X ^ L * (C (OMA.S_oeis_a036284.digit n k) * X ^ k) +
+  have hcol_split : column n =
+      (X ^ L + 1) * P + X ^ L * (X * (X + 1) * fac n) := by
+    unfold column
+    rw [h2L, sum_range_add]
+    have hsecond : ∑ k ∈ range L, C (digit n (L + k)) * X ^ (L + k) =
+        X ^ L * P + X ^ L * (X * (X + 1) * fac n) := by
+      have hterm : ∀ k ∈ range L,
+          C (digit n (L + k)) * (X : R) ^ (L + k) =
+            X ^ L * (C (digit n k) * X ^ k) +
             X ^ L * (C ((Nat.fib k % 2 : ℕ) : ZMod 2) * X ^ k) := by
         intro k _
-        rw [add_comm L k, digit_shift hn k, map_add, pow_add]
+        rw [add_comm L k, dSh hn k, map_add, pow_add]
         ring
-      rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+      rw [sum_congr rfl hterm, sum_add_distrib, ← mul_sum, ← mul_sum]
       congr 2
-      rw [sum_fib_parity_poly (2 ^ (n - 1)), geom_sum_X_cube_eq_factor n]
+      rw [sfpp (2 ^ (n - 1)), gsxcf n]
     rw [hsecond]
     ring
-  have hXL_add_one : (X : R) ^ L + 1 = OMA.S_oeis_a036284.factor n * (X ^ 3 + 1) := by
-    unfold OMA.S_oeis_a036284.factor
+  have hXL_add_one : (X : R) ^ L + 1 = fac n * (X ^ 3 + 1) := by
+    unfold fac OMA.S_oeis_a036284.factor
     have hpos : 1 ≤ 2 ^ (n - 1) := Nat.one_le_pow _ _ (by omega)
-    rw [← pow_succ, Nat.sub_add_cancel hpos, add_pow_two_pow_char_two, one_pow, ← pow_mul]
+    rw [← pow_succ, Nat.sub_add_cancel hpos, ap2p2, one_pow, ← pow_mul]
   set Q : R := (X ^ 3 + 1) * P + X ^ L * (X * (X + 1))
-  have hcol_eq : OMA.S_oeis_a036284.column n = OMA.S_oeis_a036284.factor n * Q := by
+  have hcol_eq : column n = fac n * Q := by
     rw [hcol_split, hXL_add_one]
     ring
-  have hfac_ne : OMA.S_oeis_a036284.factor n ≠ 0 := by
-    unfold OMA.S_oeis_a036284.factor
-    exact pow_ne_zero _ X_cube_add_one_ne_zero
-  have hdiv_eq : OMA.S_oeis_a036284.column n / OMA.S_oeis_a036284.factor n = Q := by
+  have hfac_ne : fac n ≠ 0 := by
+    unfold fac OMA.S_oeis_a036284.factor
+    exact pow_ne_zero _ xc1n0
+  have hdiv_eq : column n / fac n = Q := by
     apply mul_left_cancel₀ hfac_ne
-    have hmod : OMA.S_oeis_a036284.column n % OMA.S_oeis_a036284.factor n = 0 :=
+    have hmod : column n % fac n = 0 :=
       EuclideanDomain.mod_eq_zero.mpr ⟨Q, hcol_eq⟩
-    have hdm := EuclideanDomain.div_add_mod (OMA.S_oeis_a036284.column n) (OMA.S_oeis_a036284.factor n)
+    have hdm := EuclideanDomain.div_add_mod (column n) (fac n)
     rw [hmod, add_zero] at hdm
     rw [hdm, hcol_eq]
   refine ⟨⟨Q, hcol_eq⟩, ?_, ?_⟩
@@ -380,14 +381,15 @@ private lemma case_ge_two {n : ℕ} (hn : 2 ≤ n) :
     obtain ⟨P', hP'⟩ := hP_div_X
     refine ⟨(X ^ 2 + X + 1) * P' + X ^ L, ?_⟩
     change (X ^ 3 + 1) * P + X ^ L * (X * (X + 1)) = _
-    rw [hP', X_cube_add_one_factor]
+    rw [hP', xc1f]
     ring
 
-end A036284Proof
+end O36
 
+open Finset OMA.S_oeis_a036284 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a036284.main := by
   intro n hn
   by_cases h1 : n = 1
   · subst h1
-    exact A036284Proof.case_one
-  · exact A036284Proof.case_ge_two (by omega)
+    exact O36.c1
+  · exact O36.cg2 (by omega)
