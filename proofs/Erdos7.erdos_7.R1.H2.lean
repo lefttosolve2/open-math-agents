@@ -9,10 +9,9 @@ import Mathlib.Tactic
 
 /-! A conditional construction for the odd covering systems problem. -/
 
-namespace OddLift
 
 /-- An integer either has a zero prefix of length n in base p, or has a first
-nonzero digit somewhere in that prefix. The statement works for negative integers. -/
+nonzero p4 somewhere in that prefix. The statement works for negative integers. -/
 theorem first_digit (p : ℕ) (hp : 0 < p) (z : ℤ) (n : ℕ) :
     (p : ℤ)^n ∣ z ∨ ∃ j < n, ∃ r : Fin p, 0 < r.val ∧
       (p : ℤ)^j * (r.val : ℤ) ≡ z [ZMOD (p : ℤ)^(j+1)] := by
@@ -48,7 +47,7 @@ theorem crt_spot (n d s u : ℕ) (cop : n.Coprime d) (z : ℤ)
   exact ⟨(Int.natCast_modEq_iff.mpr h.1).trans h₁,
     (Int.natCast_modEq_iff.mpr h.2).trans h₂⟩
 
-/-- The exponent is recovered uniquely because the auxiliary multiplier is
+/-- The exponent is recovered uniquely because the auxiliary p1 is
 coprime to p. -/
 theorem exponent_of_class (p d j : ℕ) (prime : p.Prime) (hd : 0 < d)
     (cop : p.Coprime d) : (p^j * d).factorization p = j := by
@@ -57,24 +56,24 @@ theorem exponent_of_class (p d j : ℕ) (prime : p.Prime) (hd : 0 < d)
     Finsupp.add_apply, prime.factorization_pow, Nat.factorization_eq_zero_of_not_dvd hn]
   simp
 
-/- The inner option distinguishes the zero-digit repair from the tagged
-hole/digit repairs. The outer option reserves multiplier 1 for the free digit. -/
+/- The inner option distinguishes the zero-p4 repair from the tagged
+hole/p4 repairs. The outer option reserves p1 1 for the free p4. -/
 private abbrev Slot (p h : ℕ) := Option (Fin (p-2) × Fin h)
 private abbrev Label (p h : ℕ) := Option (Slot p h)
 
-private def multiplier {M p h : ℕ} (E : Slot p h ↪ ↥(M.divisors.erase 1)) :
+private def p1 {M p h : ℕ} (E : Slot p h ↪ ↥(M.divisors.erase 1)) :
     Label p h → ℕ
   | none => 1
   | some s => (E s).val
 
-private theorem multiplier_dvd {M p h : ℕ} (E : Slot p h ↪ ↥(M.divisors.erase 1))
-    (l : Label p h) : multiplier E l ∣ M := by
+private theorem p2 {M p h : ℕ} (E : Slot p h ↪ ↥(M.divisors.erase 1))
+    (l : Label p h) : p1 E l ∣ M := by
   cases l with
   | none => exact one_dvd _
   | some s => exact (Nat.mem_divisors.mp (Finset.mem_of_mem_erase (E s).property)).1
 
-private theorem multiplier_injective {M p h : ℕ} (E : Slot p h ↪ ↥(M.divisors.erase 1)) :
-    Function.Injective (multiplier E) := by
+private theorem p3 {M p h : ℕ} (E : Slot p h ↪ ↥(M.divisors.erase 1)) :
+    Function.Injective (p1 E) := by
   intro l r eq
   cases l with
   | none =>
@@ -86,12 +85,12 @@ private theorem multiplier_injective {M p h : ℕ} (E : Slot p h ↪ ↥(M.divis
     | none => exact False.elim ((Finset.mem_erase.mp (E s).property).1 eq)
     | some t => exact congrArg some (E.injective (Subtype.ext eq))
 
-private def digit {p h : ℕ} : Label p h → ℕ
+private def p4 {p h : ℕ} : Label p h → ℕ
   | none => p-1
   | some none => 0
   | some (some (d, _)) => d.val+1
 
-private def target {p h : ℕ} (u : Fin h → ℕ) (j : Fin h) : Label p h → ℕ
+private def p5 {p h : ℕ} (u : Fin h → ℕ) (j : Fin h) : Label p h → ℕ
   | none => 0
   | some none => u j
   | some (some (_, i)) => u i
@@ -108,58 +107,57 @@ theorem repair (M p h : ℕ) (u : Fin h → ℕ) (prime : p.Prime) (hp : 3 ≤ p
     simpa [Slot, Fintype.card_option, Fintype.card_prod] using budget
   obtain ⟨E⟩ := Function.Embedding.nonempty_of_card_le capacity
   have mpos : 0 < M := by obtain ⟨v, hv⟩ := oddM; omega
-  have multpos (l : Label p h) := Nat.pos_of_dvd_of_pos (multiplier_dvd E l) mpos
-  have multcop (l : Label p h) := cop.of_dvd_right (multiplier_dvd E l)
-  let modulus (L : Fin h × Label p h) := p^(L.1.val+1) * multiplier E L.2
+  have multpos (l : Label p h) := Nat.pos_of_dvd_of_pos (p2 E l) mpos
+  have multcop (l : Label p h) := cop.of_dvd_right (p2 E l)
+  let modulus (L : Fin h × Label p h) := p^(L.1.val+1) * p1 E L.2
   have inject : Function.Injective modulus := by
     rintro ⟨i, s⟩ ⟨j, t⟩ he
-    change p^(i.val+1) * multiplier E s = p^(j.val+1) * multiplier E t at he
+    change p^(i.val+1) * p1 E s = p^(j.val+1) * p1 E t at he
     have hj := congrArg (fun d : ℕ => d.factorization p) he
     simp only [exponent_of_class _ _ _ prime (multpos _) (multcop _)] at hj
     have hij : i = j := Fin.ext (by omega)
     subst j
     have hs := Nat.eq_of_mul_eq_mul_left (pow_pos prime.pos (i.val+1)) he
-    exact congrArg (Prod.mk i) (multiplier_injective E hs)
+    exact congrArg (Prod.mk i) (p3 E hs)
   let residue (L : Fin h × Label p h) : ℤ :=
     (Nat.chineseRemainder ((multcop L.2).pow_left (L.1.val+1))
-      (p^L.1.val * digit L.2) (target u L.1 L.2)).val
+      (p^L.1.val * p4 L.2) (p5 u L.1 L.2)).val
   let a := Function.extend modulus residue (fun _ => 0)
   refine ⟨Finset.univ.image modulus, a, ?_, ?_⟩
   · intro m hm
     obtain ⟨⟨j, l⟩, _, rfl⟩ := Finset.mem_image.mp hm
-    change 1 < p^(j.val+1) * multiplier E l ∧ Odd (p^(j.val+1) * multiplier E l) ∧ _
-    have pd : p ∣ p^(j.val+1) * multiplier E l :=
+    change 1 < p^(j.val+1) * p1 E l ∧ Odd (p^(j.val+1) * p1 E l) ∧ _
+    have pd : p ∣ p^(j.val+1) * p1 E l :=
       dvd_mul_of_dvd_left (dvd_pow_self p (Nat.succ_ne_zero _)) _
     have bound := Nat.le_of_dvd (Nat.mul_pos (pow_pos prime.pos _) (multpos l)) pd
     exact ⟨by omega, (prime.odd_of_ne_two (by omega)).pow.mul
-      (oddM.of_dvd_nat (multiplier_dvd E l)), pd⟩
+      (oddM.of_dvd_nat (p2 E l)), pd⟩
   · intro z hz
     obtain ⟨i, hi⟩ := hz
     have hit (j : Fin h) (l : Label p h)
-        (h₁ : (p : ℤ)^j.val * (digit l : ℤ) ≡ z [ZMOD (p : ℤ)^(j.val+1)])
-        (h₂ : (target u j l : ℤ) ≡ z [ZMOD (multiplier E l : ℤ)]) :
+        (h₁ : (p : ℤ)^j.val * (p4 l : ℤ) ≡ z [ZMOD (p : ℤ)^(j.val+1)])
+        (h₂ : (p5 u j l : ℤ) ≡ z [ZMOD (p1 E l : ℤ)]) :
         ∃ d ∈ Finset.univ.image modulus, (d : ℤ) ∣ z - a d := by
       refine ⟨modulus (j,l), Finset.mem_image_of_mem _ (Finset.mem_univ _), ?_⟩
       rw [show a (modulus (j,l)) = residue (j,l) from inject.extend_apply _ _ _]
       exact crt_spot _ _ _ _ ((multcop l).pow_left (j.val+1)) z (by push_cast; exact h₁) h₂
-    have base (l : Label p h) : (u i : ℤ) ≡ z [ZMOD (multiplier E l : ℤ)] :=
-      (Int.modEq_iff_dvd.mpr hi).of_dvd (Int.natCast_dvd_natCast.mpr (multiplier_dvd E l))
+    have base (l : Label p h) : (u i : ℤ) ≡ z [ZMOD (p1 E l : ℤ)] :=
+      (Int.modEq_iff_dvd.mpr hi).of_dvd (Int.natCast_dvd_natCast.mpr (p2 E l))
     rcases first_digit p prime.pos z (i.val+1) with allzero | ⟨j, hj, r, hr, first⟩
     · apply hit i (some none)
-      · simpa [digit] using allzero.modEq_zero_int.symm
+      · simpa [p4] using allzero.modEq_zero_int.symm
       · exact base _
     · let t : Fin h := ⟨j, by omega⟩
       by_cases last : r.val = p-1
       · apply hit t none
-        · simpa [t, digit, last] using first
+        · simpa [t, p4, last] using first
         · exact Int.modEq_one
       · let k : Fin (p-2) := ⟨r.val-1, by omega⟩
         have hk : k.val + 1 = r.val := by dsimp [k]; omega
         apply hit t (some (some (k,i)))
-        · simpa only [digit, hk, t] using first
+        · simpa only [p4, hk, t] using first
         · exact base _
 
-end OddLift
 
 /-- Repair each exceptional residue by distinct odd multiples of the new prime. -/
-theorem OMA.solution : OMA.R_Erdos7_erdos_7_R1.H2 := OddLift.repair
+theorem OMA.solution : OMA.R_Erdos7_erdos_7_R1.H2 := repair
