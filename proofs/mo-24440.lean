@@ -1,0 +1,5 @@
+import OMAStatements.S_mo_24440
+
+theorem OMA.solution : type_of% @OMA.S_mo_24440.main := by
+  intro E _ _ _ n T hT hn
+  exact ⟨hT.eigenvectorBasis hn, hT.eigenvalues hn, fun i => hT.apply_eigenvectorBasis hn i⟩

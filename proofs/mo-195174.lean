@@ -1,0 +1,5 @@
+import OMAStatements.S_mo_195174
+
+theorem OMA.solution : type_of% @OMA.S_mo_195174.main := by
+  intro ξ h
+  exact (Real.infinite_rat_abs_sub_lt_one_div_den_sq_iff_irrational ξ).2 h
