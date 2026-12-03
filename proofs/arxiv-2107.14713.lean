@@ -5,6 +5,12 @@ open OMA.S_arxiv_2107_14713 Finset
 
 variable {n : ℕ}
 
+@[simp] private lemma dji {s t : Finset (Fin n)} {a : Fin n} :
+    Disjoint s (insert a t) ↔ a ∉ s ∧ Disjoint s t := Finset.disjoint_insert_right
+@[simp] private lemma djs {s : Finset (Fin n)} {a : Fin n} :
+    Disjoint s {a} ↔ a ∉ s := Finset.disjoint_singleton_right
+
+
 def star (E : Finset (Finset (Fin n))) (v : Fin n) : Finset (Finset (Fin n)) :=
   E.filter (fun f => v ∈ f)
 
@@ -215,7 +221,7 @@ lemma mem_se {E : Finset (Finset (Fin n))} {e f : Finset (Fin n)} {v : Fin n} :
 lemma three_of_mem {f : Finset (Fin n)} (hf : f.card = 3) {v : Fin n} (hv : v ∈ f) :
     ∃ a b, a ≠ b ∧ a ≠ v ∧ b ≠ v ∧ f = {v, a, b} := by
   obtain ⟨p, q, r, hpq, hpr, hqr, rfl⟩ := card_eq_three.1 hf
-  simp only [mem_insert, mem_singleton] at hv
+  simp at hv
   rcases hv with rfl | rfl | rfl
   · exact ⟨q, r, hqr, hpq.symm, hpr.symm, rfl⟩
   · exact ⟨p, r, hpr, hpq, hqr.symm, by ext; simp; tauto⟩
@@ -224,7 +230,7 @@ lemma three_of_mem {f : Finset (Fin n)} (hf : f.card = 3) {v : Fin n} (hv : v �
 lemma three_of_mem2 {f : Finset (Fin n)} (hf : f.card = 3) {v u : Fin n} (hv : v ∈ f)
     (hu : u ∈ f) (hvu : v ≠ u) : ∃ w, w ≠ v ∧ w ≠ u ∧ f = {v, u, w} := by
   obtain ⟨a, b, hab, hav, hbv, rfl⟩ := three_of_mem hf hv
-  simp only [mem_insert, mem_singleton] at hu
+  simp at hu
   rcases hu with rfl | rfl | rfl
   · exact absurd rfl hvu
   · exact ⟨b, hbv, hab.symm, rfl⟩
@@ -235,7 +241,7 @@ lemma eq_three {f : Finset (Fin n)} (hf : f.card = 3) {a b c : Fin n} (ha : a �
   symm
   apply eq_of_subset_of_card_le
   · intro t ht
-    simp only [mem_insert, mem_singleton] at ht
+    simp at ht
     rcases ht with rfl | rfl | rfl <;> assumption
   · rw [hf, card_eq_three.2 ⟨a, b, c, hab, hac, hbc, rfl⟩]
 
@@ -244,7 +250,7 @@ lemma no_four {f : Finset (Fin n)} (hf : f.card = 3) {a b c d : Fin n} (ha : a �
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) : False := by
   have hs : ({a, b, c, d} : Finset (Fin n)) ⊆ f := by
     intro t ht
-    simp only [mem_insert, mem_singleton] at ht
+    simp at ht
     rcases ht with rfl | rfl | rfl | rfl <;> assumption
   have h := card_le_card hs
   rw [card_insert_of_notMem (by simp [hab, hac, had]),
@@ -363,7 +369,7 @@ lemma stepD {E : Finset (Finset (Fin n))} (hL : IsLinear3 E) (hC : ¬ HasCrown E
     have hdac : Disjoint a c := by
       rw [hceq, disjoint_left]
       intro t hta htc
-      simp only [mem_insert, mem_singleton] at htc
+      simp at htc
       rcases htc with rfl | rfl | rfl
       · exact hxa hta
       · exact hu1a hta
@@ -378,7 +384,7 @@ lemma stepD {E : Finset (Finset (Fin n))} (hL : IsLinear3 E) (hC : ¬ HasCrown E
     have hdcB : Disjoint c B' := by
       rw [hceq, disjoint_left]
       intro t htc htB
-      simp only [mem_insert, mem_singleton] at htc
+      simp at htc
       rcases htc with rfl | rfl | rfl
       · exact hxB' htB
       · exact hu1B' htB
@@ -423,7 +429,7 @@ lemma pick_g {f G1 G2 : Finset (Fin n)} {z a1 a2 b1 b2 : Fin n} (h1 : G1 = {z, a
     (h12 : a1 ∈ f → b2 ∈ f → False) (h21 : a2 ∈ f → b1 ∈ f → False)
     (h22 : a2 ∈ f → b2 ∈ f → False) : Disjoint f G1 ∨ Disjoint f G2 := by
   subst h1 h2
-  simp only [disjoint_insert_right, disjoint_singleton_right]
+  simp
   by_cases ha1 : a1 ∈ f
   · exact Or.inr ⟨hz, h11 ha1, h12 ha1⟩
   by_cases ha2 : a2 ∈ f
@@ -590,7 +596,7 @@ lemma bad {E : Finset (Finset (Fin n))} (hL : IsLinear3 E) (hC : ¬ HasCrown E)
     · exact Or.inr (Or.inl h2)
     have h3 : A ∈ (((star E y).erase e).erase A1).erase A2 := mem_erase.2 ⟨h2, mem_erase.2 ⟨h1, hA⟩⟩
     rw [hY34] at h3
-    simp only [mem_insert, mem_singleton] at h3
+    simp at h3
     exact Or.inr (Or.inr h3)
   have wname : ∀ c ∈ ((star E x).erase e), ∀ u ∈ c, u ≠ x → u = c1 ∨ u = p1 ∨ u = c2 ∨ u = p2 ∨ u = s1 ∨ u = s2 ∨ u = s3 ∨ u = s4 := by
     intro c hc u hu hux
@@ -599,25 +605,25 @@ lemma bad {E : Finset (Finset (Fin n))} (hL : IsLinear3 E) (hC : ¬ HasCrown E)
     obtain ⟨A, hA, huA⟩ := claim1 hL hC he hz hx hy hxz.symm hyz.symm hxy (by omega) (by omega) hc hu hux
     rcases hYlist A hA with h | h | h | h
     · rw [h, hA1eq] at huA
-      simp only [mem_insert, mem_singleton] at huA
+      simp at huA
       rcases huA with h' | h' | h'
       · exact (hyc (by rw [← h']; exact hu)).elim
       · exact Or.inl h'
       · exact Or.inr (Or.inl h')
     · rw [h, hA2eq] at huA
-      simp only [mem_insert, mem_singleton] at huA
+      simp at huA
       rcases huA with h' | h' | h'
       · exact (hyc (by rw [← h']; exact hu)).elim
       · exact Or.inr (Or.inr (Or.inl h'))
       · exact Or.inr (Or.inr (Or.inr (Or.inl h')))
     · rw [h, ha3eq] at huA
-      simp only [mem_insert, mem_singleton] at huA
+      simp at huA
       rcases huA with h' | h' | h'
       · exact (hyc (by rw [← h']; exact hu)).elim
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h'))))
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h')))))
     · rw [h, ha4eq] at huA
-      simp only [mem_insert, mem_singleton] at huA
+      simp at huA
       rcases huA with h' | h' | h'
       · exact (hyc (by rw [← h']; exact hu)).elim
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h'))))))
@@ -741,23 +747,23 @@ lemma bad {E : Finset (Finset (Fin n))} (hL : IsLinear3 E) (hC : ¬ HasCrown E)
     by_cases K2 : p1 ∈ f ∧ p2 ∈ f
     · obtain ⟨hf_p1, hf_p2⟩ := K2
       rcases pick_g hb3eq hb4eq hzf (fun ha hb => no_four (hL.1 f hf) hf_p1 hf_p2 ha hb d_p1_p2 d_p1_s1 d_p1_s2 d_p2_s1 d_p2_s2 d_s1_s2) (fun ha hb => no_four (hL.1 f hf) hf_p1 hf_p2 ha hb d_p1_p2 d_p1_s1 d_p1_s4 d_p2_s1 d_p2_s4 d_s1_s4) (fun ha hb => no_four (hL.1 f hf) hf_p1 hf_p2 ha hb d_p1_p2 d_p1_s3 d_p1_s2 d_p2_s3 d_p2_s2 (d_s2_s3).symm) (fun ha hb => no_four (hL.1 f hf) hf_p1 hf_p2 ha hb d_p1_p2 d_p1_s3 d_p1_s4 d_p2_s3 d_p2_s4 d_s3_s4) with hg | hg
-      · exact hC (crown_of hE_B2 hf hE_c0 hE_b3 (by rw [hc0eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hxf, (fun hu => two_in hL hf hE_A1 (d_c1_p1).symm hf_p1 hu hm_p1_A1 hm_c1_A1 hm_y_A1 hyf), (fun hu => two_in hL hf hE_B2 (d_c2_p1).symm hf_p1 hu hm_p1_B2 hm_c2_B2 hm_z_B2 hzf)⟩) hg (by rw [hb3eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hc0eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_z).symm, d_z_c1, d_z_c2⟩), (by rw [hc0eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_s1).symm, (d_c1_s1).symm, (d_c2_s1).symm⟩), (by rw [hc0eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_s3).symm, (d_c1_s3).symm, (d_c2_s3).symm⟩)⟩) hm_p1_B2 hf_p1 hm_c2_B2 hm_c2_c0 hm_z_B2 hm_z_b3)
-      · exact hC (crown_of hE_B2 hf hE_c0 hE_b4 (by rw [hc0eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hxf, (fun hu => two_in hL hf hE_A1 (d_c1_p1).symm hf_p1 hu hm_p1_A1 hm_c1_A1 hm_y_A1 hyf), (fun hu => two_in hL hf hE_B2 (d_c2_p1).symm hf_p1 hu hm_p1_B2 hm_c2_B2 hm_z_B2 hzf)⟩) hg (by rw [hb4eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hc0eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_z).symm, d_z_c1, d_z_c2⟩), (by rw [hc0eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_s2).symm, (d_c1_s2).symm, (d_c2_s2).symm⟩), (by rw [hc0eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_s4).symm, (d_c1_s4).symm, (d_c2_s4).symm⟩)⟩) hm_p1_B2 hf_p1 hm_c2_B2 hm_c2_c0 hm_z_B2 hm_z_b4)
+      · exact hC (crown_of hE_B2 hf hE_c0 hE_b3 (by rw [hc0eq]; simp; exact ⟨hxf, (fun hu => two_in hL hf hE_A1 (d_c1_p1).symm hf_p1 hu hm_p1_A1 hm_c1_A1 hm_y_A1 hyf), (fun hu => two_in hL hf hE_B2 (d_c2_p1).symm hf_p1 hu hm_p1_B2 hm_c2_B2 hm_z_B2 hzf)⟩) hg (by rw [hb3eq]; simp; exact ⟨(by rw [hc0eq]; simp; exact ⟨(d_x_z).symm, d_z_c1, d_z_c2⟩), (by rw [hc0eq]; simp; exact ⟨(d_x_s1).symm, (d_c1_s1).symm, (d_c2_s1).symm⟩), (by rw [hc0eq]; simp; exact ⟨(d_x_s3).symm, (d_c1_s3).symm, (d_c2_s3).symm⟩)⟩) hm_p1_B2 hf_p1 hm_c2_B2 hm_c2_c0 hm_z_B2 hm_z_b3)
+      · exact hC (crown_of hE_B2 hf hE_c0 hE_b4 (by rw [hc0eq]; simp; exact ⟨hxf, (fun hu => two_in hL hf hE_A1 (d_c1_p1).symm hf_p1 hu hm_p1_A1 hm_c1_A1 hm_y_A1 hyf), (fun hu => two_in hL hf hE_B2 (d_c2_p1).symm hf_p1 hu hm_p1_B2 hm_c2_B2 hm_z_B2 hzf)⟩) hg (by rw [hb4eq]; simp; exact ⟨(by rw [hc0eq]; simp; exact ⟨(d_x_z).symm, d_z_c1, d_z_c2⟩), (by rw [hc0eq]; simp; exact ⟨(d_x_s2).symm, (d_c1_s2).symm, (d_c2_s2).symm⟩), (by rw [hc0eq]; simp; exact ⟨(d_x_s4).symm, (d_c1_s4).symm, (d_c2_s4).symm⟩)⟩) hm_p1_B2 hf_p1 hm_c2_B2 hm_c2_c0 hm_z_B2 hm_z_b4)
     by_cases K3a : s1 ∈ f ∧ s4 ∈ f
     · obtain ⟨hf_s1, hf_s4⟩ := K3a
       rcases hH with ⟨h, hhE, hxh, hh1, hh2⟩ | ⟨h, hhE, hxh, hh1, hh2⟩
       · exact two_in hL hf hhE d_s1_s4 hf_s1 hf_s4 hh1 hh2 hxh hxf
       · have hheq : h = {x, s2, s3} := eq_three (hL.1 h hhE) hxh hh1 hh2 d_x_s2 d_x_s3 d_s2_s3
         rcases pick_g hB1eq hB2eq hzf (fun ha hb => no_four (hL.1 f hf) hf_s1 hf_s4 ha hb d_s1_s4 (d_c1_s1).symm (d_c2_s1).symm (d_c1_s4).symm (d_c2_s4).symm d_c1_c2) (fun ha hb => no_four (hL.1 f hf) hf_s1 hf_s4 ha hb d_s1_s4 (d_c1_s1).symm (d_p1_s1).symm (d_c1_s4).symm (d_p1_s4).symm d_c1_p1) (fun ha hb => no_four (hL.1 f hf) hf_s1 hf_s4 ha hb d_s1_s4 (d_p2_s1).symm (d_c2_s1).symm (d_p2_s4).symm (d_c2_s4).symm (d_c2_p2).symm) (fun ha hb => no_four (hL.1 f hf) hf_s1 hf_s4 ha hb d_s1_s4 (d_p2_s1).symm (d_p1_s1).symm (d_p2_s4).symm (d_p1_s4).symm (d_p1_p2).symm) with hg | hg
-        · exact hC (crown_of hE_b3 hf hhE hE_B1 (by rw [hheq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hxf, (fun hu => two_in hL hf hE_a3 d_s1_s2 hf_s1 hu hm_s1_a3 hm_s2_a3 hm_y_a3 hyf), (fun hu => two_in hL hf hE_b3 d_s1_s3 hf_s1 hu hm_s1_b3 hm_s3_b3 hm_z_b3 hzf)⟩) hg (by rw [hB1eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_z).symm, d_z_s2, d_z_s3⟩), (by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_c1).symm, d_c1_s2, d_c1_s3⟩), (by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_p2).symm, d_p2_s2, d_p2_s3⟩)⟩) hm_s1_b3 hf_s1 hm_s3_b3 (by rw [hheq]; simp) hm_z_b3 hm_z_B1)
-        · exact hC (crown_of hE_b3 hf hhE hE_B2 (by rw [hheq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hxf, (fun hu => two_in hL hf hE_a3 d_s1_s2 hf_s1 hu hm_s1_a3 hm_s2_a3 hm_y_a3 hyf), (fun hu => two_in hL hf hE_b3 d_s1_s3 hf_s1 hu hm_s1_b3 hm_s3_b3 hm_z_b3 hzf)⟩) hg (by rw [hB2eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_z).symm, d_z_s2, d_z_s3⟩), (by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_c2).symm, d_c2_s2, d_c2_s3⟩), (by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_p1).symm, d_p1_s2, d_p1_s3⟩)⟩) hm_s1_b3 hf_s1 hm_s3_b3 (by rw [hheq]; simp) hm_z_b3 hm_z_B2)
+        · exact hC (crown_of hE_b3 hf hhE hE_B1 (by rw [hheq]; simp; exact ⟨hxf, (fun hu => two_in hL hf hE_a3 d_s1_s2 hf_s1 hu hm_s1_a3 hm_s2_a3 hm_y_a3 hyf), (fun hu => two_in hL hf hE_b3 d_s1_s3 hf_s1 hu hm_s1_b3 hm_s3_b3 hm_z_b3 hzf)⟩) hg (by rw [hB1eq]; simp; exact ⟨(by rw [hheq]; simp; exact ⟨(d_x_z).symm, d_z_s2, d_z_s3⟩), (by rw [hheq]; simp; exact ⟨(d_x_c1).symm, d_c1_s2, d_c1_s3⟩), (by rw [hheq]; simp; exact ⟨(d_x_p2).symm, d_p2_s2, d_p2_s3⟩)⟩) hm_s1_b3 hf_s1 hm_s3_b3 (by rw [hheq]; simp) hm_z_b3 hm_z_B1)
+        · exact hC (crown_of hE_b3 hf hhE hE_B2 (by rw [hheq]; simp; exact ⟨hxf, (fun hu => two_in hL hf hE_a3 d_s1_s2 hf_s1 hu hm_s1_a3 hm_s2_a3 hm_y_a3 hyf), (fun hu => two_in hL hf hE_b3 d_s1_s3 hf_s1 hu hm_s1_b3 hm_s3_b3 hm_z_b3 hzf)⟩) hg (by rw [hB2eq]; simp; exact ⟨(by rw [hheq]; simp; exact ⟨(d_x_z).symm, d_z_s2, d_z_s3⟩), (by rw [hheq]; simp; exact ⟨(d_x_c2).symm, d_c2_s2, d_c2_s3⟩), (by rw [hheq]; simp; exact ⟨(d_x_p1).symm, d_p1_s2, d_p1_s3⟩)⟩) hm_s1_b3 hf_s1 hm_s3_b3 (by rw [hheq]; simp) hm_z_b3 hm_z_B2)
     by_cases K3b : s2 ∈ f ∧ s3 ∈ f
     · obtain ⟨hf_s2, hf_s3⟩ := K3b
       rcases hH with ⟨h, hhE, hxh, hh1, hh2⟩ | ⟨h, hhE, hxh, hh1, hh2⟩
       · have hheq : h = {x, s1, s4} := eq_three (hL.1 h hhE) hxh hh1 hh2 d_x_s1 d_x_s4 d_s1_s4
         rcases pick_g hB1eq hB2eq hzf (fun ha hb => no_four (hL.1 f hf) hf_s2 hf_s3 ha hb d_s2_s3 (d_c1_s2).symm (d_c2_s2).symm (d_c1_s3).symm (d_c2_s3).symm d_c1_c2) (fun ha hb => no_four (hL.1 f hf) hf_s2 hf_s3 ha hb d_s2_s3 (d_c1_s2).symm (d_p1_s2).symm (d_c1_s3).symm (d_p1_s3).symm d_c1_p1) (fun ha hb => no_four (hL.1 f hf) hf_s2 hf_s3 ha hb d_s2_s3 (d_p2_s2).symm (d_c2_s2).symm (d_p2_s3).symm (d_c2_s3).symm (d_c2_p2).symm) (fun ha hb => no_four (hL.1 f hf) hf_s2 hf_s3 ha hb d_s2_s3 (d_p2_s2).symm (d_p1_s2).symm (d_p2_s3).symm (d_p1_s3).symm (d_p1_p2).symm) with hg | hg
-        · exact hC (crown_of hE_b3 hf hhE hE_B1 (by rw [hheq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hxf, (fun hu => two_in hL hf hE_a3 (d_s1_s2).symm hf_s2 hu hm_s2_a3 hm_s1_a3 hm_y_a3 hyf), (fun hu => two_in hL hf hE_b4 d_s2_s4 hf_s2 hu hm_s2_b4 hm_s4_b4 hm_z_b4 hzf)⟩) hg (by rw [hB1eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_z).symm, d_z_s1, d_z_s4⟩), (by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_c1).symm, d_c1_s1, d_c1_s4⟩), (by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_p2).symm, d_p2_s1, d_p2_s4⟩)⟩) hm_s3_b3 hf_s3 hm_s1_b3 (by rw [hheq]; simp) hm_z_b3 hm_z_B1)
-        · exact hC (crown_of hE_b3 hf hhE hE_B2 (by rw [hheq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hxf, (fun hu => two_in hL hf hE_a3 (d_s1_s2).symm hf_s2 hu hm_s2_a3 hm_s1_a3 hm_y_a3 hyf), (fun hu => two_in hL hf hE_b4 d_s2_s4 hf_s2 hu hm_s2_b4 hm_s4_b4 hm_z_b4 hzf)⟩) hg (by rw [hB2eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_z).symm, d_z_s1, d_z_s4⟩), (by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_c2).symm, d_c2_s1, d_c2_s4⟩), (by rw [hheq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_x_p1).symm, d_p1_s1, d_p1_s4⟩)⟩) hm_s3_b3 hf_s3 hm_s1_b3 (by rw [hheq]; simp) hm_z_b3 hm_z_B2)
+        · exact hC (crown_of hE_b3 hf hhE hE_B1 (by rw [hheq]; simp; exact ⟨hxf, (fun hu => two_in hL hf hE_a3 (d_s1_s2).symm hf_s2 hu hm_s2_a3 hm_s1_a3 hm_y_a3 hyf), (fun hu => two_in hL hf hE_b4 d_s2_s4 hf_s2 hu hm_s2_b4 hm_s4_b4 hm_z_b4 hzf)⟩) hg (by rw [hB1eq]; simp; exact ⟨(by rw [hheq]; simp; exact ⟨(d_x_z).symm, d_z_s1, d_z_s4⟩), (by rw [hheq]; simp; exact ⟨(d_x_c1).symm, d_c1_s1, d_c1_s4⟩), (by rw [hheq]; simp; exact ⟨(d_x_p2).symm, d_p2_s1, d_p2_s4⟩)⟩) hm_s3_b3 hf_s3 hm_s1_b3 (by rw [hheq]; simp) hm_z_b3 hm_z_B1)
+        · exact hC (crown_of hE_b3 hf hhE hE_B2 (by rw [hheq]; simp; exact ⟨hxf, (fun hu => two_in hL hf hE_a3 (d_s1_s2).symm hf_s2 hu hm_s2_a3 hm_s1_a3 hm_y_a3 hyf), (fun hu => two_in hL hf hE_b4 d_s2_s4 hf_s2 hu hm_s2_b4 hm_s4_b4 hm_z_b4 hzf)⟩) hg (by rw [hB2eq]; simp; exact ⟨(by rw [hheq]; simp; exact ⟨(d_x_z).symm, d_z_s1, d_z_s4⟩), (by rw [hheq]; simp; exact ⟨(d_x_c2).symm, d_c2_s1, d_c2_s4⟩), (by rw [hheq]; simp; exact ⟨(d_x_p1).symm, d_p1_s1, d_p1_s4⟩)⟩) hm_s3_b3 hf_s3 hm_s1_b3 (by rw [hheq]; simp) hm_z_b3 hm_z_B2)
       · exact two_in hL hf hhE d_s2_s3 hf_s2 hf_s3 hh1 hh2 hxh hxf
     simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false] at htS
     rcases htS with h | h | h | h | h | h | h | h | h | h | h
@@ -766,36 +772,36 @@ lemma bad {E : Finset (Finset (Fin n))} (hL : IsLinear3 E) (hC : ¬ HasCrown E)
     · exact hzf (by rw [← h]; exact ht)
     · have hf_c1 : c1 ∈ f := by rw [← h]; exact ht
       rcases pick_g hb3eq hb4eq hzf (fun ha hb => (fun hu => two_in hL hf hE_a3 d_s1_s2 ha hu hm_s1_a3 hm_s2_a3 hm_y_a3 hyf) hb) (fun ha hb => (fun hu => K3a ⟨ha, hu⟩) hb) (fun ha hb => (fun hu => K3b ⟨hu, ha⟩) hb) (fun ha hb => (fun hu => two_in hL hf hE_a4 d_s3_s4 ha hu hm_s3_a4 hm_s4_a4 hm_y_a4 hyf) hb) with hg | hg
-      · exact hC (crown_of hE_B1 hf hE_A2 hE_b3 (by rw [hA2eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_c0 d_c1_c2 hf_c1 hu hm_c1_c0 hm_c2_c0 hm_x_c0 hxf), (fun hu => two_in hL hf hE_B1 d_c1_p2 hf_c1 hu hm_c1_B1 hm_p2_B1 hm_z_B1 hzf)⟩) hg (by rw [hb3eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_c2, d_z_p2⟩), (by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s1).symm, (d_c2_s1).symm, (d_p2_s1).symm⟩), (by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s3).symm, (d_c2_s3).symm, (d_p2_s3).symm⟩)⟩) hm_c1_B1 hf_c1 hm_p2_B1 hm_p2_A2 hm_z_B1 hm_z_b3)
-      · exact hC (crown_of hE_B1 hf hE_A2 hE_b4 (by rw [hA2eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_c0 d_c1_c2 hf_c1 hu hm_c1_c0 hm_c2_c0 hm_x_c0 hxf), (fun hu => two_in hL hf hE_B1 d_c1_p2 hf_c1 hu hm_c1_B1 hm_p2_B1 hm_z_B1 hzf)⟩) hg (by rw [hb4eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_c2, d_z_p2⟩), (by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s2).symm, (d_c2_s2).symm, (d_p2_s2).symm⟩), (by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s4).symm, (d_c2_s4).symm, (d_p2_s4).symm⟩)⟩) hm_c1_B1 hf_c1 hm_p2_B1 hm_p2_A2 hm_z_B1 hm_z_b4)
+      · exact hC (crown_of hE_B1 hf hE_A2 hE_b3 (by rw [hA2eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_c0 d_c1_c2 hf_c1 hu hm_c1_c0 hm_c2_c0 hm_x_c0 hxf), (fun hu => two_in hL hf hE_B1 d_c1_p2 hf_c1 hu hm_c1_B1 hm_p2_B1 hm_z_B1 hzf)⟩) hg (by rw [hb3eq]; simp; exact ⟨(by rw [hA2eq]; simp; exact ⟨(d_y_z).symm, d_z_c2, d_z_p2⟩), (by rw [hA2eq]; simp; exact ⟨(d_y_s1).symm, (d_c2_s1).symm, (d_p2_s1).symm⟩), (by rw [hA2eq]; simp; exact ⟨(d_y_s3).symm, (d_c2_s3).symm, (d_p2_s3).symm⟩)⟩) hm_c1_B1 hf_c1 hm_p2_B1 hm_p2_A2 hm_z_B1 hm_z_b3)
+      · exact hC (crown_of hE_B1 hf hE_A2 hE_b4 (by rw [hA2eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_c0 d_c1_c2 hf_c1 hu hm_c1_c0 hm_c2_c0 hm_x_c0 hxf), (fun hu => two_in hL hf hE_B1 d_c1_p2 hf_c1 hu hm_c1_B1 hm_p2_B1 hm_z_B1 hzf)⟩) hg (by rw [hb4eq]; simp; exact ⟨(by rw [hA2eq]; simp; exact ⟨(d_y_z).symm, d_z_c2, d_z_p2⟩), (by rw [hA2eq]; simp; exact ⟨(d_y_s2).symm, (d_c2_s2).symm, (d_p2_s2).symm⟩), (by rw [hA2eq]; simp; exact ⟨(d_y_s4).symm, (d_c2_s4).symm, (d_p2_s4).symm⟩)⟩) hm_c1_B1 hf_c1 hm_p2_B1 hm_p2_A2 hm_z_B1 hm_z_b4)
     · have hf_c2 : c2 ∈ f := by rw [← h]; exact ht
       rcases pick_g hb3eq hb4eq hzf (fun ha hb => (fun hu => two_in hL hf hE_a3 d_s1_s2 ha hu hm_s1_a3 hm_s2_a3 hm_y_a3 hyf) hb) (fun ha hb => (fun hu => K3a ⟨ha, hu⟩) hb) (fun ha hb => (fun hu => K3b ⟨hu, ha⟩) hb) (fun ha hb => (fun hu => two_in hL hf hE_a4 d_s3_s4 ha hu hm_s3_a4 hm_s4_a4 hm_y_a4 hyf) hb) with hg | hg
-      · exact hC (crown_of hE_B2 hf hE_A1 hE_b3 (by rw [hA1eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_c0 (d_c1_c2).symm hf_c2 hu hm_c2_c0 hm_c1_c0 hm_x_c0 hxf), (fun hu => two_in hL hf hE_B2 d_c2_p1 hf_c2 hu hm_c2_B2 hm_p1_B2 hm_z_B2 hzf)⟩) hg (by rw [hb3eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_c1, d_z_p1⟩), (by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s1).symm, (d_c1_s1).symm, (d_p1_s1).symm⟩), (by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s3).symm, (d_c1_s3).symm, (d_p1_s3).symm⟩)⟩) hm_c2_B2 hf_c2 hm_p1_B2 hm_p1_A1 hm_z_B2 hm_z_b3)
-      · exact hC (crown_of hE_B2 hf hE_A1 hE_b4 (by rw [hA1eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_c0 (d_c1_c2).symm hf_c2 hu hm_c2_c0 hm_c1_c0 hm_x_c0 hxf), (fun hu => two_in hL hf hE_B2 d_c2_p1 hf_c2 hu hm_c2_B2 hm_p1_B2 hm_z_B2 hzf)⟩) hg (by rw [hb4eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_c1, d_z_p1⟩), (by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s2).symm, (d_c1_s2).symm, (d_p1_s2).symm⟩), (by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s4).symm, (d_c1_s4).symm, (d_p1_s4).symm⟩)⟩) hm_c2_B2 hf_c2 hm_p1_B2 hm_p1_A1 hm_z_B2 hm_z_b4)
+      · exact hC (crown_of hE_B2 hf hE_A1 hE_b3 (by rw [hA1eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_c0 (d_c1_c2).symm hf_c2 hu hm_c2_c0 hm_c1_c0 hm_x_c0 hxf), (fun hu => two_in hL hf hE_B2 d_c2_p1 hf_c2 hu hm_c2_B2 hm_p1_B2 hm_z_B2 hzf)⟩) hg (by rw [hb3eq]; simp; exact ⟨(by rw [hA1eq]; simp; exact ⟨(d_y_z).symm, d_z_c1, d_z_p1⟩), (by rw [hA1eq]; simp; exact ⟨(d_y_s1).symm, (d_c1_s1).symm, (d_p1_s1).symm⟩), (by rw [hA1eq]; simp; exact ⟨(d_y_s3).symm, (d_c1_s3).symm, (d_p1_s3).symm⟩)⟩) hm_c2_B2 hf_c2 hm_p1_B2 hm_p1_A1 hm_z_B2 hm_z_b3)
+      · exact hC (crown_of hE_B2 hf hE_A1 hE_b4 (by rw [hA1eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_c0 (d_c1_c2).symm hf_c2 hu hm_c2_c0 hm_c1_c0 hm_x_c0 hxf), (fun hu => two_in hL hf hE_B2 d_c2_p1 hf_c2 hu hm_c2_B2 hm_p1_B2 hm_z_B2 hzf)⟩) hg (by rw [hb4eq]; simp; exact ⟨(by rw [hA1eq]; simp; exact ⟨(d_y_z).symm, d_z_c1, d_z_p1⟩), (by rw [hA1eq]; simp; exact ⟨(d_y_s2).symm, (d_c1_s2).symm, (d_p1_s2).symm⟩), (by rw [hA1eq]; simp; exact ⟨(d_y_s4).symm, (d_c1_s4).symm, (d_p1_s4).symm⟩)⟩) hm_c2_B2 hf_c2 hm_p1_B2 hm_p1_A1 hm_z_B2 hm_z_b4)
     · have hf_p1 : p1 ∈ f := by rw [← h]; exact ht
       rcases pick_g hb3eq hb4eq hzf (fun ha hb => (fun hu => two_in hL hf hE_a3 d_s1_s2 ha hu hm_s1_a3 hm_s2_a3 hm_y_a3 hyf) hb) (fun ha hb => (fun hu => K3a ⟨ha, hu⟩) hb) (fun ha hb => (fun hu => K3b ⟨hu, ha⟩) hb) (fun ha hb => (fun hu => two_in hL hf hE_a4 d_s3_s4 ha hu hm_s3_a4 hm_s4_a4 hm_y_a4 hyf) hb) with hg | hg
-      · exact hC (crown_of hE_B2 hf hE_A2 hE_b3 (by rw [hA2eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_B2 (d_c2_p1).symm hf_p1 hu hm_p1_B2 hm_c2_B2 hm_z_B2 hzf), (fun hu => K2 ⟨hf_p1, hu⟩)⟩) hg (by rw [hb3eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_c2, d_z_p2⟩), (by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s1).symm, (d_c2_s1).symm, (d_p2_s1).symm⟩), (by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s3).symm, (d_c2_s3).symm, (d_p2_s3).symm⟩)⟩) hm_p1_B2 hf_p1 hm_c2_B2 hm_c2_A2 hm_z_B2 hm_z_b3)
-      · exact hC (crown_of hE_B2 hf hE_A2 hE_b4 (by rw [hA2eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_B2 (d_c2_p1).symm hf_p1 hu hm_p1_B2 hm_c2_B2 hm_z_B2 hzf), (fun hu => K2 ⟨hf_p1, hu⟩)⟩) hg (by rw [hb4eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_c2, d_z_p2⟩), (by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s2).symm, (d_c2_s2).symm, (d_p2_s2).symm⟩), (by rw [hA2eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s4).symm, (d_c2_s4).symm, (d_p2_s4).symm⟩)⟩) hm_p1_B2 hf_p1 hm_c2_B2 hm_c2_A2 hm_z_B2 hm_z_b4)
+      · exact hC (crown_of hE_B2 hf hE_A2 hE_b3 (by rw [hA2eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_B2 (d_c2_p1).symm hf_p1 hu hm_p1_B2 hm_c2_B2 hm_z_B2 hzf), (fun hu => K2 ⟨hf_p1, hu⟩)⟩) hg (by rw [hb3eq]; simp; exact ⟨(by rw [hA2eq]; simp; exact ⟨(d_y_z).symm, d_z_c2, d_z_p2⟩), (by rw [hA2eq]; simp; exact ⟨(d_y_s1).symm, (d_c2_s1).symm, (d_p2_s1).symm⟩), (by rw [hA2eq]; simp; exact ⟨(d_y_s3).symm, (d_c2_s3).symm, (d_p2_s3).symm⟩)⟩) hm_p1_B2 hf_p1 hm_c2_B2 hm_c2_A2 hm_z_B2 hm_z_b3)
+      · exact hC (crown_of hE_B2 hf hE_A2 hE_b4 (by rw [hA2eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_B2 (d_c2_p1).symm hf_p1 hu hm_p1_B2 hm_c2_B2 hm_z_B2 hzf), (fun hu => K2 ⟨hf_p1, hu⟩)⟩) hg (by rw [hb4eq]; simp; exact ⟨(by rw [hA2eq]; simp; exact ⟨(d_y_z).symm, d_z_c2, d_z_p2⟩), (by rw [hA2eq]; simp; exact ⟨(d_y_s2).symm, (d_c2_s2).symm, (d_p2_s2).symm⟩), (by rw [hA2eq]; simp; exact ⟨(d_y_s4).symm, (d_c2_s4).symm, (d_p2_s4).symm⟩)⟩) hm_p1_B2 hf_p1 hm_c2_B2 hm_c2_A2 hm_z_B2 hm_z_b4)
     · have hf_p2 : p2 ∈ f := by rw [← h]; exact ht
       rcases pick_g hb3eq hb4eq hzf (fun ha hb => (fun hu => two_in hL hf hE_a3 d_s1_s2 ha hu hm_s1_a3 hm_s2_a3 hm_y_a3 hyf) hb) (fun ha hb => (fun hu => K3a ⟨ha, hu⟩) hb) (fun ha hb => (fun hu => K3b ⟨hu, ha⟩) hb) (fun ha hb => (fun hu => two_in hL hf hE_a4 d_s3_s4 ha hu hm_s3_a4 hm_s4_a4 hm_y_a4 hyf) hb) with hg | hg
-      · exact hC (crown_of hE_B1 hf hE_A1 hE_b3 (by rw [hA1eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_B1 (d_c1_p2).symm hf_p2 hu hm_p2_B1 hm_c1_B1 hm_z_B1 hzf), (fun hu => K2 ⟨hu, hf_p2⟩)⟩) hg (by rw [hb3eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_c1, d_z_p1⟩), (by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s1).symm, (d_c1_s1).symm, (d_p1_s1).symm⟩), (by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s3).symm, (d_c1_s3).symm, (d_p1_s3).symm⟩)⟩) hm_p2_B1 hf_p2 hm_c1_B1 hm_c1_A1 hm_z_B1 hm_z_b3)
-      · exact hC (crown_of hE_B1 hf hE_A1 hE_b4 (by rw [hA1eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_B1 (d_c1_p2).symm hf_p2 hu hm_p2_B1 hm_c1_B1 hm_z_B1 hzf), (fun hu => K2 ⟨hu, hf_p2⟩)⟩) hg (by rw [hb4eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_c1, d_z_p1⟩), (by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s2).symm, (d_c1_s2).symm, (d_p1_s2).symm⟩), (by rw [hA1eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_s4).symm, (d_c1_s4).symm, (d_p1_s4).symm⟩)⟩) hm_p2_B1 hf_p2 hm_c1_B1 hm_c1_A1 hm_z_B1 hm_z_b4)
+      · exact hC (crown_of hE_B1 hf hE_A1 hE_b3 (by rw [hA1eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_B1 (d_c1_p2).symm hf_p2 hu hm_p2_B1 hm_c1_B1 hm_z_B1 hzf), (fun hu => K2 ⟨hu, hf_p2⟩)⟩) hg (by rw [hb3eq]; simp; exact ⟨(by rw [hA1eq]; simp; exact ⟨(d_y_z).symm, d_z_c1, d_z_p1⟩), (by rw [hA1eq]; simp; exact ⟨(d_y_s1).symm, (d_c1_s1).symm, (d_p1_s1).symm⟩), (by rw [hA1eq]; simp; exact ⟨(d_y_s3).symm, (d_c1_s3).symm, (d_p1_s3).symm⟩)⟩) hm_p2_B1 hf_p2 hm_c1_B1 hm_c1_A1 hm_z_B1 hm_z_b3)
+      · exact hC (crown_of hE_B1 hf hE_A1 hE_b4 (by rw [hA1eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_B1 (d_c1_p2).symm hf_p2 hu hm_p2_B1 hm_c1_B1 hm_z_B1 hzf), (fun hu => K2 ⟨hu, hf_p2⟩)⟩) hg (by rw [hb4eq]; simp; exact ⟨(by rw [hA1eq]; simp; exact ⟨(d_y_z).symm, d_z_c1, d_z_p1⟩), (by rw [hA1eq]; simp; exact ⟨(d_y_s2).symm, (d_c1_s2).symm, (d_p1_s2).symm⟩), (by rw [hA1eq]; simp; exact ⟨(d_y_s4).symm, (d_c1_s4).symm, (d_p1_s4).symm⟩)⟩) hm_p2_B1 hf_p2 hm_c1_B1 hm_c1_A1 hm_z_B1 hm_z_b4)
     · have hf_s1 : s1 ∈ f := by rw [← h]; exact ht
       rcases pick_g hB1eq hB2eq hzf (fun ha hb => (fun hu => two_in hL hf hE_c0 d_c1_c2 ha hu hm_c1_c0 hm_c2_c0 hm_x_c0 hxf) hb) (fun ha hb => (fun hu => two_in hL hf hE_A1 d_c1_p1 ha hu hm_c1_A1 hm_p1_A1 hm_y_A1 hyf) hb) (fun ha hb => (fun hu => two_in hL hf hE_A2 (d_c2_p2).symm ha hu hm_p2_A2 hm_c2_A2 hm_y_A2 hyf) hb) (fun ha hb => (fun hu => K2 ⟨hu, ha⟩) hb) with hg | hg
-      · exact hC (crown_of hE_b3 hf hE_a4 hE_B1 (by rw [ha4eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_b3 d_s1_s3 hf_s1 hu hm_s1_b3 hm_s3_b3 hm_z_b3 hzf), (fun hu => K3a ⟨hf_s1, hu⟩)⟩) hg (by rw [hB1eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_s3, d_z_s4⟩), (by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_c1).symm, d_c1_s3, d_c1_s4⟩), (by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_p2).symm, d_p2_s3, d_p2_s4⟩)⟩) hm_s1_b3 hf_s1 hm_s3_b3 hm_s3_a4 hm_z_b3 hm_z_B1)
-      · exact hC (crown_of hE_b3 hf hE_a4 hE_B2 (by rw [ha4eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_b3 d_s1_s3 hf_s1 hu hm_s1_b3 hm_s3_b3 hm_z_b3 hzf), (fun hu => K3a ⟨hf_s1, hu⟩)⟩) hg (by rw [hB2eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_s3, d_z_s4⟩), (by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_c2).symm, d_c2_s3, d_c2_s4⟩), (by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_p1).symm, d_p1_s3, d_p1_s4⟩)⟩) hm_s1_b3 hf_s1 hm_s3_b3 hm_s3_a4 hm_z_b3 hm_z_B2)
+      · exact hC (crown_of hE_b3 hf hE_a4 hE_B1 (by rw [ha4eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_b3 d_s1_s3 hf_s1 hu hm_s1_b3 hm_s3_b3 hm_z_b3 hzf), (fun hu => K3a ⟨hf_s1, hu⟩)⟩) hg (by rw [hB1eq]; simp; exact ⟨(by rw [ha4eq]; simp; exact ⟨(d_y_z).symm, d_z_s3, d_z_s4⟩), (by rw [ha4eq]; simp; exact ⟨(d_y_c1).symm, d_c1_s3, d_c1_s4⟩), (by rw [ha4eq]; simp; exact ⟨(d_y_p2).symm, d_p2_s3, d_p2_s4⟩)⟩) hm_s1_b3 hf_s1 hm_s3_b3 hm_s3_a4 hm_z_b3 hm_z_B1)
+      · exact hC (crown_of hE_b3 hf hE_a4 hE_B2 (by rw [ha4eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_b3 d_s1_s3 hf_s1 hu hm_s1_b3 hm_s3_b3 hm_z_b3 hzf), (fun hu => K3a ⟨hf_s1, hu⟩)⟩) hg (by rw [hB2eq]; simp; exact ⟨(by rw [ha4eq]; simp; exact ⟨(d_y_z).symm, d_z_s3, d_z_s4⟩), (by rw [ha4eq]; simp; exact ⟨(d_y_c2).symm, d_c2_s3, d_c2_s4⟩), (by rw [ha4eq]; simp; exact ⟨(d_y_p1).symm, d_p1_s3, d_p1_s4⟩)⟩) hm_s1_b3 hf_s1 hm_s3_b3 hm_s3_a4 hm_z_b3 hm_z_B2)
     · have hf_s2 : s2 ∈ f := by rw [← h]; exact ht
       rcases pick_g hB1eq hB2eq hzf (fun ha hb => (fun hu => two_in hL hf hE_c0 d_c1_c2 ha hu hm_c1_c0 hm_c2_c0 hm_x_c0 hxf) hb) (fun ha hb => (fun hu => two_in hL hf hE_A1 d_c1_p1 ha hu hm_c1_A1 hm_p1_A1 hm_y_A1 hyf) hb) (fun ha hb => (fun hu => two_in hL hf hE_A2 (d_c2_p2).symm ha hu hm_p2_A2 hm_c2_A2 hm_y_A2 hyf) hb) (fun ha hb => (fun hu => K2 ⟨hu, ha⟩) hb) with hg | hg
-      · exact hC (crown_of hE_b4 hf hE_a4 hE_B1 (by rw [ha4eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => K3b ⟨hf_s2, hu⟩), (fun hu => two_in hL hf hE_b4 d_s2_s4 hf_s2 hu hm_s2_b4 hm_s4_b4 hm_z_b4 hzf)⟩) hg (by rw [hB1eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_s3, d_z_s4⟩), (by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_c1).symm, d_c1_s3, d_c1_s4⟩), (by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_p2).symm, d_p2_s3, d_p2_s4⟩)⟩) hm_s2_b4 hf_s2 hm_s4_b4 hm_s4_a4 hm_z_b4 hm_z_B1)
-      · exact hC (crown_of hE_b4 hf hE_a4 hE_B2 (by rw [ha4eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => K3b ⟨hf_s2, hu⟩), (fun hu => two_in hL hf hE_b4 d_s2_s4 hf_s2 hu hm_s2_b4 hm_s4_b4 hm_z_b4 hzf)⟩) hg (by rw [hB2eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_s3, d_z_s4⟩), (by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_c2).symm, d_c2_s3, d_c2_s4⟩), (by rw [ha4eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_p1).symm, d_p1_s3, d_p1_s4⟩)⟩) hm_s2_b4 hf_s2 hm_s4_b4 hm_s4_a4 hm_z_b4 hm_z_B2)
+      · exact hC (crown_of hE_b4 hf hE_a4 hE_B1 (by rw [ha4eq]; simp; exact ⟨hyf, (fun hu => K3b ⟨hf_s2, hu⟩), (fun hu => two_in hL hf hE_b4 d_s2_s4 hf_s2 hu hm_s2_b4 hm_s4_b4 hm_z_b4 hzf)⟩) hg (by rw [hB1eq]; simp; exact ⟨(by rw [ha4eq]; simp; exact ⟨(d_y_z).symm, d_z_s3, d_z_s4⟩), (by rw [ha4eq]; simp; exact ⟨(d_y_c1).symm, d_c1_s3, d_c1_s4⟩), (by rw [ha4eq]; simp; exact ⟨(d_y_p2).symm, d_p2_s3, d_p2_s4⟩)⟩) hm_s2_b4 hf_s2 hm_s4_b4 hm_s4_a4 hm_z_b4 hm_z_B1)
+      · exact hC (crown_of hE_b4 hf hE_a4 hE_B2 (by rw [ha4eq]; simp; exact ⟨hyf, (fun hu => K3b ⟨hf_s2, hu⟩), (fun hu => two_in hL hf hE_b4 d_s2_s4 hf_s2 hu hm_s2_b4 hm_s4_b4 hm_z_b4 hzf)⟩) hg (by rw [hB2eq]; simp; exact ⟨(by rw [ha4eq]; simp; exact ⟨(d_y_z).symm, d_z_s3, d_z_s4⟩), (by rw [ha4eq]; simp; exact ⟨(d_y_c2).symm, d_c2_s3, d_c2_s4⟩), (by rw [ha4eq]; simp; exact ⟨(d_y_p1).symm, d_p1_s3, d_p1_s4⟩)⟩) hm_s2_b4 hf_s2 hm_s4_b4 hm_s4_a4 hm_z_b4 hm_z_B2)
     · have hf_s3 : s3 ∈ f := by rw [← h]; exact ht
       rcases pick_g hB1eq hB2eq hzf (fun ha hb => (fun hu => two_in hL hf hE_c0 d_c1_c2 ha hu hm_c1_c0 hm_c2_c0 hm_x_c0 hxf) hb) (fun ha hb => (fun hu => two_in hL hf hE_A1 d_c1_p1 ha hu hm_c1_A1 hm_p1_A1 hm_y_A1 hyf) hb) (fun ha hb => (fun hu => two_in hL hf hE_A2 (d_c2_p2).symm ha hu hm_p2_A2 hm_c2_A2 hm_y_A2 hyf) hb) (fun ha hb => (fun hu => K2 ⟨hu, ha⟩) hb) with hg | hg
-      · exact hC (crown_of hE_b3 hf hE_a3 hE_B1 (by rw [ha3eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_b3 (d_s1_s3).symm hf_s3 hu hm_s3_b3 hm_s1_b3 hm_z_b3 hzf), (fun hu => K3b ⟨hu, hf_s3⟩)⟩) hg (by rw [hB1eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_s1, d_z_s2⟩), (by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_c1).symm, d_c1_s1, d_c1_s2⟩), (by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_p2).symm, d_p2_s1, d_p2_s2⟩)⟩) hm_s3_b3 hf_s3 hm_s1_b3 hm_s1_a3 hm_z_b3 hm_z_B1)
-      · exact hC (crown_of hE_b3 hf hE_a3 hE_B2 (by rw [ha3eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => two_in hL hf hE_b3 (d_s1_s3).symm hf_s3 hu hm_s3_b3 hm_s1_b3 hm_z_b3 hzf), (fun hu => K3b ⟨hu, hf_s3⟩)⟩) hg (by rw [hB2eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_s1, d_z_s2⟩), (by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_c2).symm, d_c2_s1, d_c2_s2⟩), (by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_p1).symm, d_p1_s1, d_p1_s2⟩)⟩) hm_s3_b3 hf_s3 hm_s1_b3 hm_s1_a3 hm_z_b3 hm_z_B2)
+      · exact hC (crown_of hE_b3 hf hE_a3 hE_B1 (by rw [ha3eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_b3 (d_s1_s3).symm hf_s3 hu hm_s3_b3 hm_s1_b3 hm_z_b3 hzf), (fun hu => K3b ⟨hu, hf_s3⟩)⟩) hg (by rw [hB1eq]; simp; exact ⟨(by rw [ha3eq]; simp; exact ⟨(d_y_z).symm, d_z_s1, d_z_s2⟩), (by rw [ha3eq]; simp; exact ⟨(d_y_c1).symm, d_c1_s1, d_c1_s2⟩), (by rw [ha3eq]; simp; exact ⟨(d_y_p2).symm, d_p2_s1, d_p2_s2⟩)⟩) hm_s3_b3 hf_s3 hm_s1_b3 hm_s1_a3 hm_z_b3 hm_z_B1)
+      · exact hC (crown_of hE_b3 hf hE_a3 hE_B2 (by rw [ha3eq]; simp; exact ⟨hyf, (fun hu => two_in hL hf hE_b3 (d_s1_s3).symm hf_s3 hu hm_s3_b3 hm_s1_b3 hm_z_b3 hzf), (fun hu => K3b ⟨hu, hf_s3⟩)⟩) hg (by rw [hB2eq]; simp; exact ⟨(by rw [ha3eq]; simp; exact ⟨(d_y_z).symm, d_z_s1, d_z_s2⟩), (by rw [ha3eq]; simp; exact ⟨(d_y_c2).symm, d_c2_s1, d_c2_s2⟩), (by rw [ha3eq]; simp; exact ⟨(d_y_p1).symm, d_p1_s1, d_p1_s2⟩)⟩) hm_s3_b3 hf_s3 hm_s1_b3 hm_s1_a3 hm_z_b3 hm_z_B2)
     · have hf_s4 : s4 ∈ f := by rw [← h]; exact ht
       rcases pick_g hB1eq hB2eq hzf (fun ha hb => (fun hu => two_in hL hf hE_c0 d_c1_c2 ha hu hm_c1_c0 hm_c2_c0 hm_x_c0 hxf) hb) (fun ha hb => (fun hu => two_in hL hf hE_A1 d_c1_p1 ha hu hm_c1_A1 hm_p1_A1 hm_y_A1 hyf) hb) (fun ha hb => (fun hu => two_in hL hf hE_A2 (d_c2_p2).symm ha hu hm_p2_A2 hm_c2_A2 hm_y_A2 hyf) hb) (fun ha hb => (fun hu => K2 ⟨hu, ha⟩) hb) with hg | hg
-      · exact hC (crown_of hE_b4 hf hE_a3 hE_B1 (by rw [ha3eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => K3a ⟨hu, hf_s4⟩), (fun hu => two_in hL hf hE_b4 (d_s2_s4).symm hf_s4 hu hm_s4_b4 hm_s2_b4 hm_z_b4 hzf)⟩) hg (by rw [hB1eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_s1, d_z_s2⟩), (by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_c1).symm, d_c1_s1, d_c1_s2⟩), (by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_p2).symm, d_p2_s1, d_p2_s2⟩)⟩) hm_s4_b4 hf_s4 hm_s2_b4 hm_s2_a3 hm_z_b4 hm_z_B1)
-      · exact hC (crown_of hE_b4 hf hE_a3 hE_B2 (by rw [ha3eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨hyf, (fun hu => K3a ⟨hu, hf_s4⟩), (fun hu => two_in hL hf hE_b4 (d_s2_s4).symm hf_s4 hu hm_s4_b4 hm_s2_b4 hm_z_b4 hzf)⟩) hg (by rw [hB2eq]; simp only [disjoint_insert_right, disjoint_singleton_right]; exact ⟨(by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_z).symm, d_z_s1, d_z_s2⟩), (by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_c2).symm, d_c2_s1, d_c2_s2⟩), (by rw [ha3eq]; simp only [mem_insert, mem_singleton, not_or]; exact ⟨(d_y_p1).symm, d_p1_s1, d_p1_s2⟩)⟩) hm_s4_b4 hf_s4 hm_s2_b4 hm_s2_a3 hm_z_b4 hm_z_B2)
+      · exact hC (crown_of hE_b4 hf hE_a3 hE_B1 (by rw [ha3eq]; simp; exact ⟨hyf, (fun hu => K3a ⟨hu, hf_s4⟩), (fun hu => two_in hL hf hE_b4 (d_s2_s4).symm hf_s4 hu hm_s4_b4 hm_s2_b4 hm_z_b4 hzf)⟩) hg (by rw [hB1eq]; simp; exact ⟨(by rw [ha3eq]; simp; exact ⟨(d_y_z).symm, d_z_s1, d_z_s2⟩), (by rw [ha3eq]; simp; exact ⟨(d_y_c1).symm, d_c1_s1, d_c1_s2⟩), (by rw [ha3eq]; simp; exact ⟨(d_y_p2).symm, d_p2_s1, d_p2_s2⟩)⟩) hm_s4_b4 hf_s4 hm_s2_b4 hm_s2_a3 hm_z_b4 hm_z_B1)
+      · exact hC (crown_of hE_b4 hf hE_a3 hE_B2 (by rw [ha3eq]; simp; exact ⟨hyf, (fun hu => K3a ⟨hu, hf_s4⟩), (fun hu => two_in hL hf hE_b4 (d_s2_s4).symm hf_s4 hu hm_s4_b4 hm_s2_b4 hm_z_b4 hzf)⟩) hg (by rw [hB2eq]; simp; exact ⟨(by rw [ha3eq]; simp; exact ⟨(d_y_z).symm, d_z_s1, d_z_s2⟩), (by rw [ha3eq]; simp; exact ⟨(d_y_c2).symm, d_c2_s1, d_c2_s2⟩), (by rw [ha3eq]; simp; exact ⟨(d_y_p1).symm, d_p1_s1, d_p1_s2⟩)⟩) hm_s4_b4 hf_s4 hm_s2_b4 hm_s2_a3 hm_z_b4 hm_z_B2)
 
 end CrownPf
 namespace CrownPf
