@@ -264,6 +264,9 @@ def refresh_file_titles(db, api):
             break
 
 
+BATCH_TITLE = re.compile(r"\s*\[batch\]", re.IGNORECASE)
+
+
 def write_rows(db, path):
     temp = path.with_suffix(".part")
     with temp.open("w") as output:
@@ -279,8 +282,13 @@ def write_rows(db, path):
             # The publisher reads this field as a problem ID. The index keeps the original title.
             # A multi-file pull request lists its submission files instead: one published row per file.
             files = json.loads(files) if files else None
+            row = json.loads(body) if files else None
+            # Only a batch is checked file by file (tools/batch_pr.sh reads a title starting "[batch]", in any case).
+            # The title is read here, not when the files are listed, so a rename takes effect without a new lookup.
+            if files and not BATCH_TITLE.match(row.get("title") or ""):
+                files = None
             if problem is not None or files:
-                row = json.loads(body)
+                row = row or json.loads(body)
                 if problem is not None:
                     row["title"] = problem
                 if files:

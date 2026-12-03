@@ -220,6 +220,25 @@ class PendingIndexTest(unittest.TestCase):
         self.assertNotIn("files", published[1])
         self.assertEqual(self.db.execute("SELECT pr FROM file_lists ORDER BY pr").fetchall(), [(1,), (3,)])
 
+    def test_only_batch_titles_publish_their_files(self):
+        # Only a batch is checked file by file, so another multi-file pull request must not hold its files.
+        row = dict(pr(1), id="1", baseRefName="main", title="[infra] refresh catalogue")
+        index.refresh(self.db, Pages((True, None, page([row])), (False, None, page([]))), NOW)
+        api = Mock(remaining=1000)
+        api.files.side_effect = lambda nodes: [dict(row, changedFiles=2, files={"nodes": [
+            {"path": "README.md", "changeType": "MODIFIED"}, {"path": "proofs/target.lean", "changeType": "MODIFIED"}]})]
+        index.refresh_file_titles(self.db, api)
+        self.assertNotIn("files", self.rows()[0])
+        # A rename takes effect at once, in either direction, from the list already read.
+        api.files.reset_mock()
+        for title, listed in (("[Batch] 1 file: target", True), ("A new submission", False), ("  [BATCH] again", True)):
+            index.refresh(self.db, Pages((False, None, page([dict(row, title=title)]))), NOW+10)
+            index.refresh_file_titles(self.db, api)
+            published = self.rows()[0]
+            self.assertEqual(published.get("files"), ["proofs/target.lean"] if listed else None, title)
+            self.assertEqual(published["title"], title)
+        api.files.assert_not_called()
+
     def test_an_index_without_file_lists_looks_up_unresolved_titles_again(self):
         self.db.execute("DROP TABLE file_lists")
         self.db.executemany("INSERT INTO file_titles VALUES (?,?,?)", [(1, "a"*40, None), (2, "b"*40, "id")])
