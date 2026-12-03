@@ -1,0 +1,19 @@
+{
+  "id": "zhang-equilateral-60-degree-tilings",
+  "title": "Zhang's equilateral triangle tiling conjecture for 60-degree tiles",
+  "statement": "Let $a,b,c$ be positive pairwise coprime integers with $c^2=a^2+b^2-ab$. Let $R$ be the triangle of side lengths $a,b,c$, with angle $\\pi/3$ opposite $c$. Assume not all angles of $R$ are rational multiples of $\\pi$. An equilateral triangle of side length $L$ is tiled by $N$ copies of $R$ when it is the union of $N$ congruent copies of $R$ with pairwise disjoint interiors. Conjecture 3 asserts both that any such $L$ is an integer multiple of $ab$, and that the possible counts $N$ are exactly $m^2ab$ for integers $m\\ge M$, where $M=3\\left\\lceil(a^2+b^2-a-b)/(ab)\\right\\rceil$ is the threshold in Theorem 5.",
+  "why_open": "This is Conjecture 3 in Section 3.2 of Yan X Zhang's paper (arXiv v4, April 2026). Theorem 5 supplies tilings at and above the given threshold. Theorem 7 of Beeson (arXiv:1812.07014v4), credited to J. P. Harries, proves the side-length divisibility claim for 60-degree tiles. The existing catalogue entry arxiv-2512.22696 concerns Conjecture 2, on 120-degree tiles. Our searches did not find a prior resolution of the remaining 60-degree count claim. While checking the problem we constructed a counterexample to that claim. The proposal pull request discloses the construction for review of its novelty and exact scope.",
+  "references": [
+    "https://arxiv.org/pdf/2512.22696v4#page=7",
+    "https://arxiv.org/pdf/1812.07014v4#page=16"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Yan X Zhang"
+  ],
+  "year": 2025,
+  "proposer": "ananshangyuan-source"
+}
