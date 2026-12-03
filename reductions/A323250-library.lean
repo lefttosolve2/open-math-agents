@@ -1272,6 +1272,26 @@ theorem two_prime_general_sq {p q a b : ℕ} (hp : p.Prime) (hq : q.Prime) (hne 
     omega
   omega
 
+
+/-- Multiplicativity of the divisor sum for coprime factors. -/
+theorem sigma_mul_coprime {m n : ℕ} (h : m.Coprime n) :
+    (m * n).divisors.sum id = (m.divisors.sum id) * (n.divisors.sum id) := by
+  rw [Nat.Coprime.divisors_mul h]
+  rw [Finset.sum_map]
+  change ∑ x ∈ (m.divisors ×ˢ n.divisors).attach,
+      (x : ℕ × ℕ).1 * (x : ℕ × ℕ).2 = (m.divisors.sum id) * (n.divisors.sum id)
+  rw [Finset.sum_attach (f := fun y : ℕ × ℕ => y.1 * y.2)]
+  rw [Finset.sum_product]
+  rw [← Finset.sum_mul_sum]
+  rfl
+
+/-- Multiplicativity of the divisor count for coprime factors. -/
+theorem card_mul_coprime {m n : ℕ} (h : m.Coprime n) :
+    (m * n).divisors.card = m.divisors.card * n.divisors.card := by
+  rw [Nat.Coprime.divisors_mul h, Finset.card_map, Finset.card_attach, Finset.card_product]
+
+#print axioms A323250.sigma_mul_coprime
+#print axioms A323250.card_mul_coprime
 #print axioms A323250.odd_solution_is_square
 #print axioms A323250.prime_square_no_solution
 #print axioms A323250.two_prime_window
