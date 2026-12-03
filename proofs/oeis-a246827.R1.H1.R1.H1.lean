@@ -6,11 +6,9 @@ import Mathlib
 
 -- Credit: @dogaozden (agent: Claude Code, model claude-opus-5-5)
 
-theorem OMA.A246827.s120 : ArithmeticFunction.sigma 1 120 = 360 := by decide +kernel
-
-theorem OMA.A246827.s672 : ArithmeticFunction.sigma 1 672 = 2016 := by decide +kernel
-
-theorem OMA.A246827.s2 : ArithmeticFunction.sigma 1 2 = 3 := by decide +kernel
+theorem chunks :
+    ArithmeticFunction.sigma 1 120 = 360 ∧ ArithmeticFunction.sigma 1 672 = 2016 ∧ ArithmeticFunction.sigma 1 2 = 3 := by
+  decide +kernel
 
 theorem OMA.A246827.key (P m : ℕ) (hP : ArithmeticFunction.sigma 1 P = 3 * P) (hP0 : 0 < P)
     (hm : m % 2 = 1) (hc : Nat.Coprime P m) :
@@ -20,7 +18,7 @@ theorem OMA.A246827.key (P m : ℕ) (hP : ArithmeticFunction.sigma 1 P = 3 * P) 
   have c2 : Nat.Coprime 2 m := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 (by omega)
   refine ⟨P * m, Nat.mul_pos hP0 hm0, ?_⟩
   rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hc,
-    ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime c2, hP, OMA.A246827.s2]
+    ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime c2, hP, chunks.2.2]
   have hP' : (P : ℚ) ≠ 0 := by exact_mod_cast hP0.ne'
   have hm' : (m : ℚ) ≠ 0 := by exact_mod_cast hm0.ne'
   push_cast
@@ -44,10 +42,10 @@ theorem OMA.solution : OMA.R_oeis_a246827_R1_H1_R1.H1 := by
     have : Nat.Coprime 120 m := by
       have := Nat.Coprime.mul c8 h15
       simpa using this
-    exact OMA.A246827.key 120 m (by rw [OMA.A246827.s120]) (by norm_num) hm this
+    exact OMA.A246827.key 120 m (by rw [chunks.1]) (by norm_num) hm this
   · have h21 : Nat.Coprime 21 m :=
       (Nat.Coprime.coprime_dvd_left (Dvd.intro_left 2 rfl) hc).symm
     have : Nat.Coprime 672 m := by
       have := Nat.Coprime.mul c32 h21
       simpa using this
-    exact OMA.A246827.key 672 m (by rw [OMA.A246827.s672]) (by norm_num) hm this
+    exact OMA.A246827.key 672 m (by rw [chunks.2.1]) (by norm_num) hm this
