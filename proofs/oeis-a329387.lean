@@ -2,6 +2,12 @@ import OMAStatements.S_oeis_a329387
 -- oeis-a329387: shorter proof (unused auxiliary lemmas removed)
 -- Credit: @yongukpark
 
+/-!
+# oeis-a329387
+
+Shortened from the previously accepted proof by removing declarations it does not use.
+-/
+
 namespace OMA.P_oeis_a329387
 
 open OMA.S_oeis_a329387
