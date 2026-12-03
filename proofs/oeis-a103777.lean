@@ -1,14 +1,24 @@
 import OMAStatements.S_oeis_a103777
-open OMA.S_oeis_a103777
-private theorem composite {j : ℕ} (hj : 3 ≤ j % 5) : ¬ (f j).Prime := fun hp => by
-  have h := (Nat.mod_modEq j 5).symm
-  have hz : f (j % 5) ≡ 0 [MOD 5] := by
-    rcases (by omega : j % 5 = 3 ∨ j % 5 = 4) with hm | hm <;> rw [hm] <;> decide
-  have := (Nat.prime_dvd_prime_iff_eq (by decide) hp).mp
-    (Nat.dvd_of_mod_eq_zero (((((h.pow 2).mul_left 8).add (h.mul_left 4)).add_right 1).trans hz))
-  unfold f at this
-  nlinarith [hj.trans (Nat.mod_le j 5)]
+
+lemma OMA.a103777_not_prime (k : ℕ) (h : k % 5 = 3 ∨ k % 5 = 4) :
+    ¬ Nat.Prime (OMA.S_oeis_a103777.f k) := by
+  intro hp
+  have hdvd : 5 ∣ OMA.S_oeis_a103777.f k := by
+    unfold OMA.S_oeis_a103777.f
+    rw [Nat.dvd_iff_mod_eq_zero]
+    rcases h with h | h <;> simp [Nat.add_mod, Nat.mul_mod, Nat.pow_mod, h]
+  have hk : 3 ≤ k := by omega
+  have hbig : 5 < OMA.S_oeis_a103777.f k := by
+    unfold OMA.S_oeis_a103777.f
+    nlinarith
+  rcases hp.eq_one_or_self_of_dvd 5 hdvd with h1 | h1 <;> omega
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a103777.main := by
-  intro n ⟨h₀, h₁, h₂, h₃⟩
-  rcases (by omega : 3 ≤ n % 5 ∨ 3 ≤ (n + 1) % 5 ∨ 3 ≤ (n + 2) % 5 ∨ 3 ≤ (n + 3) % 5) with
-    h | h | h | h <;> exact composite h ‹_›
+  intro k ⟨h0, h1, h2, h3⟩
+  have : k % 5 < 5 := Nat.mod_lt _ (by norm_num)
+  interval_cases hk : k % 5
+  · exact OMA.a103777_not_prime (k + 3) (by omega) h3
+  · exact OMA.a103777_not_prime (k + 2) (by omega) h2
+  · exact OMA.a103777_not_prime (k + 1) (by omega) h1
+  · exact OMA.a103777_not_prime k (by omega) h0
+  · exact OMA.a103777_not_prime k (by omega) h0

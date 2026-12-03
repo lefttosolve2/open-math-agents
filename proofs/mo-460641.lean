@@ -1,16 +1,25 @@
 import OMAStatements.S_mo_460641
 import Mathlib
 
-open AlgebraicGeometry CategoryTheory Set Topology
+open CategoryTheory AlgebraicGeometry
 
 theorem OMA.solution : type_of% @OMA.S_mo_460641.main := by
-  intro X Y f hf hY η hη hF
-  rw [f.range_fiberι]
-  have hall (x : X) : x ∈ closure (f ⁻¹' ({η} : Set Y)) := by
-    obtain ⟨z, hz, he⟩ := Flat.generalizingMap f (hη.specializes (mem_univ (f x)))
-    exact closure_mono (singleton_subset_iff.mpr (show z ∈ f ⁻¹' ({η} : Set Y) from he)) (specializes_iff_mem_closure.mp hz)
-  have hem : (closure (f ⁻¹' ({η} : Set Y)))ᶜ = ∅ := by
-    exact eq_empty_iff_forall_notMem.mpr fun x h => h (hall x)
-  rw [hem, image_empty]
+  intro X Y f _ _ η hη _hf
+  have hU : (closure (f ⁻¹' ({η} : Set Y)))ᶜ = (∅ : Set X) := by
+    rw [Set.compl_empty_iff, Set.eq_univ_iff_forall]
+    intro x
+    have h1 : η ⤳ f x := by
+      rw [specializes_iff_mem_closure, hη.def]
+      exact Set.mem_univ _
+    obtain ⟨x', hx', hfx'⟩ := Flat.generalizingMap f h1
+    have h2 : x ∈ closure ({x'} : Set X) := specializes_iff_mem_closure.mp hx'
+    refine closure_mono ?_ h2
+    rintro _ rfl
+    exact hfx'
+  intro U
+  refine ⟨isClosed_closure.isOpen_compl, ?_⟩
   intro hd
-  simpa using hd η
+  have hU' : U = ∅ := hU
+  rw [hU', Set.image_empty] at hd
+  have := hd η
+  simp at this

@@ -1,455 +1,469 @@
 import OMAStatements.S_mo_309912
+import Mathlib
 
 /-!
-# mo-309912: orthogonal projections of a regular simplex exposing the same vertices and edges
-
-Yes. Take the regular 9-simplex with vertex `i` at angle `θᵢ = 2πi/10`, written in an orthonormal
-Fourier basis of the sum-zero hyperplane of `ℝ¹⁰`: its coordinates are `cos kθᵢ / √5, sin kθᵢ / √5`
-for `k = 1, …, 4` and `(-1)^i / √10`. Let `V` be spanned by the first four coordinates (Fourier
-modes 1 and 2) and `W` by the next four (modes 3 and 4); they are orthogonal.
-
-The projection onto `V` is the trigonometric moment curve at ten points, and the projection onto
-`W` is the same curve reparametrized by `3θ` (3 is a unit mod 10, and `6θᵢ ≡ -4θᵢ`). Both are
-neighborly cyclic 4-polytopes, so both expose every vertex and every edge, hence the same edges.
-
-Each face is cut out by an explicit functional `⟪u, ·⟫` with `u` in the subspace (so the
-projection does not change its values): vertex `a` by `cos (θ - θₐ)`, edge `{a, b}` by
-`-(1 - cos (θ - θₐ)) (1 - cos (θ - θ_b))` up to a constant, which is maximal exactly at `a` and `b`.
+Solution with n = 9. The ten vertices of a regular simplex get integer coordinates in R^9 (an
+orthogonal basis of the sum-zero hyperplane of Z^10 with all norms 10). V and W are spanned by four
+integer vectors each, all vectors of V orthogonal to all vectors of W; they are rational
+perturbations of the Fourier modes 1,2 and 3,4 on Z/10, so that both projections are neighborly
+cyclic 4-polytopes. For every vertex and every edge a vector of the subspace is listed whose inner
+product with the vertices is maximal exactly on that face; this gives strict exposure.
 -/
 
-namespace Sol309912
+namespace OMA.P_mo_309912
 
-open Real Set
+open Set OMA.S_mo_309912
 
-noncomputable section
+theorem hull_face {n : ℕ} (v : Fin (n + 1) → EuclideanSpace ℝ (Fin n)) (F : Set (Fin (n + 1)))
+    (u : EuclideanSpace ℝ (Fin n)) (c : ℝ)
+    (hF : ∀ i ∈ F, inner ℝ u (v i) = c) (hN : ∀ i, i ∉ F → inner ℝ u (v i) < c) :
+    convexHull ℝ (range v) ⊆
+      {z | inner ℝ u z ≤ c ∧ (c ≤ inner ℝ u z → z ∈ convexHull ℝ (v '' F))} := by
+  apply convexHull_min
+  · rintro _ ⟨i, rfl⟩
+    by_cases hi : i ∈ F
+    · exact ⟨(hF i hi).le, fun _ => subset_convexHull ℝ _ (mem_image_of_mem v hi)⟩
+    · exact ⟨(hN i hi).le, fun h => absurd h (not_le.mpr (hN i hi))⟩
+  · intro x hx y hy a b ha hb hab
+    have hx1 := hx.1
+    have hy1 := hy.1
+    have e : inner ℝ u (a • x + b • y) = a * inner ℝ u x + b * inner ℝ u y := by
+      rw [inner_add_right, inner_smul_right, inner_smul_right]
+    refine ⟨?_, ?_⟩
+    · rw [e]
+      have hc1 : a * c + b * c = c := by rw [← add_mul, hab, one_mul]
+      have q1 := mul_le_mul_of_nonneg_left hx1 ha
+      have q2 := mul_le_mul_of_nonneg_left hy1 hb
+      linarith
+    · intro h
+      rw [e] at h
+      rcases eq_or_lt_of_le ha with ha0 | ha0
+      · have hb1 : b = 1 := by linarith
+        subst ha0; subst hb1
+        simp only [zero_smul, one_smul, zero_add]
+        apply hy.2; linarith
+      rcases eq_or_lt_of_le hb with hb0 | hb0
+      · have ha1 : a = 1 := by linarith
+        subst hb0; subst ha1
+        simp only [zero_smul, one_smul, add_zero]
+        apply hx.2; linarith
+      have hc1 : a * c + b * c = c := by rw [← add_mul, hab, one_mul]
+      have h1 : c ≤ inner ℝ u x := by
+        by_contra hc
+        push_neg at hc
+        have q1 := mul_lt_mul_of_pos_left hc ha0
+        have q2 := mul_le_mul_of_nonneg_left hy1 hb
+        linarith
+      have h2 : c ≤ inner ℝ u y := by
+        by_contra hc
+        push_neg at hc
+        have q1 := mul_lt_mul_of_pos_left hc hb0
+        have q2 := mul_le_mul_of_nonneg_left hx1 ha
+        linarith
+      exact convex_convexHull ℝ _ (hx.2 h1) (hy.2 h2) ha hb hab
 
-/-- The angle of vertex `i`. -/
-def θ (i : Fin 10) : ℝ := π * (i : ℝ) / 5
+theorem hull_eq {n : ℕ} (v : Fin (n + 1) → EuclideanSpace ℝ (Fin n)) (F : Set (Fin (n + 1)))
+    (u : EuclideanSpace ℝ (Fin n)) (c : ℝ)
+    (hF : ∀ i ∈ F, inner ℝ u (v i) = c) :
+    convexHull ℝ (v '' F) ⊆ {z | inner ℝ u z = c} := by
+  apply convexHull_min
+  · rintro _ ⟨i, hi, rfl⟩
+    exact hF i hi
+  · intro x hx y hy a b _ _ hab
+    have hx' : inner ℝ u x = c := hx
+    have hy' : inner ℝ u y = c := hy
+    show inner ℝ u (a • x + b • y) = c
+    rw [inner_add_right, inner_smul_right, inner_smul_right, hx', hy', ← add_mul, hab, one_mul]
 
-/-- Coordinates of vertex `i` of the regular 9-simplex in an orthonormal Fourier basis of the
-sum-zero hyperplane of `ℝ¹⁰`. -/
-def coord (i : Fin 10) : Fin 9 → ℝ :=
-  ![cos (θ i) / √5, sin (θ i) / √5, cos (2 * θ i) / √5, sin (2 * θ i) / √5,
-    cos (3 * θ i) / √5, sin (3 * θ i) / √5, cos (4 * θ i) / √5, sin (4 * θ i) / √5,
-    (-1) ^ (i : ℕ) / √10]
-
-/-- The vertices. -/
-def v (i : Fin 10) : EuclideanSpace ℝ (Fin 9) := WithLp.toLp 2 (coord i)
-
-/-- Unit coordinate vectors. -/
-abbrev e (k : Fin 9) : EuclideanSpace ℝ (Fin 9) := EuclideanSpace.single k 1
-
-/-- `V` is spanned by the first four coordinates (Fourier modes 1 and 2),
-`W` by the next four (modes 3 and 4). -/
-def V : Submodule ℝ (EuclideanSpace ℝ (Fin 9)) := Submodule.span ℝ {e 0, e 1, e 2, e 3}
-def W : Submodule ℝ (EuclideanSpace ℝ (Fin 9)) := Submodule.span ℝ {e 4, e 5, e 6, e 7}
-
-/-! ### Linear algebra -/
-
-lemma V_ortho_W : V ⟂ W := by
-  unfold V W
-  rw [Submodule.isOrtho_span]
-  intro x hx y hy
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-  rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-    simp [e, EuclideanSpace.inner_single_left]
-
-lemma pair_li (k l : Fin 9) (hkl : k ≠ l) : LinearIndependent ℝ ![e k, e l] := by
-  rw [LinearIndependent.pair_iff]
-  intro s t h
-  have h0 := congrArg (fun x : EuclideanSpace ℝ (Fin 9) => x k) h
-  have h1 := congrArg (fun x : EuclideanSpace ℝ (Fin 9) => x l) h
-  simp [e, hkl, Ne.symm hkl] at h0 h1
-  exact ⟨h0, h1⟩
-
-lemma two_le_finrank_of (K : Submodule ℝ (EuclideanSpace ℝ (Fin 9))) (k l : Fin 9) (hkl : k ≠ l)
-    (hk : e k ∈ K) (hl : e l ∈ K) : 2 ≤ Module.finrank ℝ K := by
-  have hle : Submodule.span ℝ (Set.range ![e k, e l]) ≤ K := by
-    rw [Submodule.span_le]
-    rintro _ ⟨m, rfl⟩
-    fin_cases m
-    · exact hk
-    · exact hl
-  have h := Submodule.finrank_mono hle
-  rw [finrank_span_eq_card (pair_li k l hkl)] at h
-  simpa using h
-
-lemma two_le_finrank_V : 2 ≤ Module.finrank ℝ V :=
-  two_le_finrank_of V 0 1 (by decide) (Submodule.subset_span (by simp))
-    (Submodule.subset_span (by simp))
-
-lemma two_le_finrank_W : 2 ≤ Module.finrank ℝ W :=
-  two_le_finrank_of W 4 5 (by decide) (Submodule.subset_span (by simp))
-    (Submodule.subset_span (by simp))
-
-/-- The inner product of a vector with the vertex `v i`. -/
-lemma inner_e_v (k : Fin 9) (i : Fin 10) : inner ℝ (e k) (v i) = coord i k := by
-  simp [e, v, EuclideanSpace.inner_single_left]
-
-/-! ### The regular simplex -/
-
-lemma sq_diff_trig (A B : ℝ) :
-    (cos A - cos B) ^ 2 + (sin A - sin B) ^ 2 = 2 - 2 * cos (A - B) := by
-  rw [cos_sub]
-  linear_combination cos_sq_add_sin_sq A + cos_sq_add_sin_sq B
-
-lemma telescope_cos (y : ℝ) :
-    2 * sin y * (cos (2 * y) + cos (4 * y) + cos (6 * y) + cos (8 * y)) =
-      sin (9 * y) - sin y := by
-  have e1 : sin (2 * y + y) - sin (2 * y - y) = 2 * sin y * cos (2 * y) := by
-    rw [sin_add, sin_sub]; ring
-  have e2 : sin (4 * y + y) - sin (4 * y - y) = 2 * sin y * cos (4 * y) := by
-    rw [sin_add, sin_sub]; ring
-  have e3 : sin (6 * y + y) - sin (6 * y - y) = 2 * sin y * cos (6 * y) := by
-    rw [sin_add, sin_sub]; ring
-  have e4 : sin (8 * y + y) - sin (8 * y - y) = 2 * sin y * cos (8 * y) := by
-    rw [sin_add, sin_sub]; ring
-  have r1 : 2 * y - y = y := by ring
-  have r2 : 4 * y - y = 2 * y + y := by ring
-  have r3 : 6 * y - y = 4 * y + y := by ring
-  have r4 : 8 * y - y = 6 * y + y := by ring
-  have r5 : 8 * y + y = 9 * y := by ring
-  rw [r1] at e1
-  rw [r2] at e2
-  rw [r3] at e3
-  rw [r4, r5] at e4
-  linear_combination -(e1 + e2 + e3 + e4)
-
-lemma sum_cos_sub (i j : Fin 10) (hij : i ≠ j) :
-    cos (θ i - θ j) + cos (2 * θ i - 2 * θ j) + cos (3 * θ i - 3 * θ j) +
-        cos (4 * θ i - 4 * θ j) = -(1 + (-1 : ℝ) ^ (i : ℕ) * (-1) ^ (j : ℕ)) / 2 := by
-  obtain ⟨y, hy⟩ : ∃ y, y = (θ i - θ j) / 2 := ⟨_, rfl⟩
-  have c1 : cos (θ i - θ j) = cos (2 * y) := by rw [hy]; congr 1; ring
-  have c2 : cos (2 * θ i - 2 * θ j) = cos (4 * y) := by rw [hy]; congr 1; ring
-  have c3 : cos (3 * θ i - 3 * θ j) = cos (6 * y) := by rw [hy]; congr 1; ring
-  have c4 : cos (4 * θ i - 4 * θ j) = cos (8 * y) := by rw [hy]; congr 1; ring
-  have h9 : sin (9 * y) = -((-1 : ℝ) ^ (i : ℕ) * (-1) ^ (j : ℕ)) * sin y := by
-    rw [show 9 * y = ((i : ℕ) : ℝ) * π - ((j : ℕ) : ℝ) * π - y by rw [hy]; unfold θ; ring]
-    rw [sin_sub, sin_sub, cos_sub, sin_nat_mul_pi, sin_nat_mul_pi, cos_nat_mul_pi,
-      cos_nat_mul_pi]
-    ring
-  have hsy : sin y ≠ 0 := by
-    intro h0
-    rw [sin_eq_zero_iff] at h0
-    obtain ⟨n, hn⟩ := h0
-    rw [hy] at hn
-    unfold θ at hn
-    have h1 : ((10 : ℝ) * n - (((i : ℕ) : ℝ) - ((j : ℕ) : ℝ))) * π = 0 := by
-      linear_combination 10 * hn
-    rcases mul_eq_zero.1 h1 with h2 | h2
-    · have h3 : (10 * n : ℤ) = ((i : ℕ) : ℤ) - ((j : ℕ) : ℤ) := by
-        have h4 : (10 : ℝ) * n = ((i : ℕ) : ℝ) - ((j : ℕ) : ℝ) := by linarith
-        exact_mod_cast h4
-      have hi := i.isLt
-      have hj := j.isLt
-      have hne : (i : ℕ) ≠ (j : ℕ) := fun h => hij (Fin.ext h)
-      omega
-    · exact Real.pi_ne_zero h2
-  have key : sin y * (2 * (cos (2 * y) + cos (4 * y) + cos (6 * y) + cos (8 * y)) +
-      (-1 : ℝ) ^ (i : ℕ) * (-1) ^ (j : ℕ) + 1) = 0 := by
-    linear_combination telescope_cos y + h9
-  rcases mul_eq_zero.1 key with h | h
-  · exact absurd h hsy
-  · rw [c1, c2, c3, c4]
-    linear_combination h / 2
-
-lemma dist_v (i j : Fin 10) (hij : i ≠ j) : dist (v i) (v j) = √2 := by
-  rw [EuclideanSpace.dist_eq]
-  congr 1
-  have h5 : (√5 : ℝ) ^ 2 = 5 := Real.sq_sqrt (by norm_num)
-  have h10 : (√10 : ℝ) ^ 2 = 10 := Real.sq_sqrt (by norm_num)
-  have hS := sum_cos_sub i j hij
-  have k1 := sq_diff_trig (θ i) (θ j)
-  have k2 := sq_diff_trig (2 * θ i) (2 * θ j)
-  have k3 := sq_diff_trig (3 * θ i) (3 * θ j)
-  have k4 := sq_diff_trig (4 * θ i) (4 * θ j)
-  have hp : ((-1 : ℝ) ^ (i : ℕ)) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-  have hq : ((-1 : ℝ) ^ (j : ℕ)) ^ 2 = 1 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
-  simp [v, coord, Real.dist_eq, sq_abs, Fin.sum_univ_succ, div_sub_div_same, div_pow, h5, h10]
-  linear_combination (1 / 5) * (k1 + k2 + k3 + k4) - (2 / 5) * hS + (1 / 10) * hp + (1 / 10) * hq
-
-/-! ### Faces cut out by a functional -/
-
-/-- A point of the hull of `w` where a linear functional reaches its maximum `M` over the
-vertices lies in the hull of the vertices where that maximum is attained. -/
-lemma mem_convexHull_of_le_max {ι E : Type*} [AddCommGroup E] [Module ℝ E] (w : ι → E)
-    (g : E →ₗ[ℝ] ℝ) (F : Set ι) (M : ℝ) (hin : ∀ i ∈ F, g (w i) = M)
-    (hout : ∀ i ∉ F, g (w i) < M) (x : E) (hx : x ∈ convexHull ℝ (range w)) (hM : M ≤ g x) :
-    x ∈ convexHull ℝ (w '' F) := by
-  have hrange : range w = w '' F ∪ w '' Fᶜ := by
-    rw [← Set.image_union, Set.union_compl_self, Set.image_univ]
-  have hFeq : convexHull ℝ (w '' F) ⊆ {y | g y = M} := by
-    apply convexHull_min
-    · rintro _ ⟨i, hi, rfl⟩
-      exact hin i hi
-    · exact convex_hyperplane g.isLinear M
-  have hFc : convexHull ℝ (w '' Fᶜ) ⊆ {y | g y < M} := by
-    apply convexHull_min
-    · rintro _ ⟨i, hi, rfl⟩
-      exact hout i hi
-    · exact convex_halfSpace_lt g.isLinear M
-  rw [hrange] at hx
-  rcases (w '' F).eq_empty_or_nonempty with h1 | h1
-  · rw [h1, empty_union] at hx
-    exact absurd hM (not_le.mpr (hFc hx))
-  rcases (w '' Fᶜ).eq_empty_or_nonempty with h2 | h2
-  · rwa [h2, union_empty] at hx
-  rw [convexHull_union h1 h2, mem_convexJoin] at hx
-  obtain ⟨p, hp, q, hq, a, b, ha, hb, hab, rfl⟩ := hx
-  have hgp : g p = M := hFeq hp
-  have hgq : g q < M := hFc hq
-  rw [map_add, map_smul, map_smul, smul_eq_mul, smul_eq_mul, hgp] at hM
-  have hb0 : b = 0 := by
-    by_contra hne
-    have hbpos : 0 < b := lt_of_le_of_ne hb (Ne.symm hne)
-    rw [show a = 1 - b by linarith] at hM
-    nlinarith [mul_pos hbpos (sub_pos.mpr hgq)]
-  have ha1 : a = 1 := by linarith
-  rw [ha1, hb0, one_smul, zero_smul, add_zero]
-  exact hp
-
-/-- If `⟪u, v i⟫ = M` on `F` and `< M` off `F`, with `u ∈ K`, then the face spanned by `F` is
-exposed in the projection onto `K`. -/
-lemma exposedIn_of_functional {n : ℕ} (w : Fin (n + 1) → EuclideanSpace ℝ (Fin n))
-    (K : Submodule ℝ (EuclideanSpace ℝ (Fin n))) [K.HasOrthogonalProjection]
-    (u : EuclideanSpace ℝ (Fin n)) (hu : u ∈ K) (F : Set (Fin (n + 1))) (hF : F.Nonempty)
-    (M : ℝ) (hin : ∀ i ∈ F, inner ℝ u (w i) = M) (hout : ∀ i ∉ F, inner ℝ u (w i) < M) :
-    OMA.S_mo_309912.ExposedIn w K.starProjection F := by
-  set g : StrongDual ℝ (EuclideanSpace ℝ (Fin n)) := innerSL ℝ u with hg
-  have hgx : ∀ x, g x = inner ℝ u x := fun x => by rw [hg, innerSL_apply_apply]
-  have hgπ : ∀ x, g (K.starProjection x) = g x := by
+theorem exposed_of {n : ℕ} (v : Fin (n + 1) → EuclideanSpace ℝ (Fin n))
+    (V : Submodule ℝ (EuclideanSpace ℝ (Fin n))) (F : Set (Fin (n + 1))) (hne : F.Nonempty)
+    (u : EuclideanSpace ℝ (Fin n)) (hu : u ∈ V) (c : ℝ)
+    (hF : ∀ i ∈ F, inner ℝ u (v i) = c) (hN : ∀ i, i ∉ F → inner ℝ u (v i) < c) :
+    ExposedIn v V.starProjection F := by
+  have hπ : ∀ x, inner ℝ u (V.starProjection x) = inner ℝ u x := by
     intro x
-    rw [hgx, hgx, ← Submodule.inner_starProjection_left_eq_right,
+    rw [← Submodule.inner_starProjection_left_eq_right,
       Submodule.starProjection_eq_self_iff.mpr hu]
-  have hin' : ∀ i ∈ F, g.toLinearMap (w i) = M := fun i hi => (hgx _).trans (hin i hi)
-  have hout' : ∀ i ∉ F, g.toLinearMap (w i) < M := fun i hi => (hgx _).trans_lt (hout i hi)
-  have key : ∀ x ∈ convexHull ℝ (range w), M ≤ g x → x ∈ convexHull ℝ (w '' F) :=
-    fun x hx hM => mem_convexHull_of_le_max w g.toLinearMap F M hin' hout' x hx hM
-  have hle : convexHull ℝ (range w) ⊆ {y | g y ≤ M} := by
-    apply convexHull_min
-    · rintro _ ⟨i, rfl⟩
-      by_cases hi : i ∈ F
-      · exact (hin' i hi).le
-      · exact (hout' i hi).le
-    · exact convex_halfSpace_le g.toLinearMap.isLinear M
-  have heq : convexHull ℝ (w '' F) ⊆ {y | g y = M} := by
-    apply convexHull_min
-    · rintro _ ⟨i, hi, rfl⟩
-      exact hin' i hi
-    · exact convex_hyperplane g.toLinearMap.isLinear M
-  have hsub : convexHull ℝ (w '' F) ⊆ convexHull ℝ (range w) :=
-    convexHull_mono (image_subset_range w F)
-  obtain ⟨i₀, hi₀⟩ := hF
-  have hx₀ : w i₀ ∈ convexHull ℝ (w '' F) := subset_convexHull ℝ _ (mem_image_of_mem w hi₀)
-  refine ⟨fun _ => ⟨g, ?_⟩, ?_⟩
-  · ext y
+  have hle := hull_face v F u c hF hN
+  have heq := hull_eq v F u c hF
+  have hsub : convexHull ℝ (v '' F) ⊆ convexHull ℝ (range v) :=
+    convexHull_mono (image_subset_range v F)
+  refine ⟨?_, ?_⟩
+  · intro _
+    refine ⟨innerSL ℝ u, ?_⟩
+    ext x
     constructor
-    · rintro ⟨x, hx, rfl⟩
-      refine ⟨⟨x, hsub hx, rfl⟩, ?_⟩
-      rintro _ ⟨z, hz, rfl⟩
-      rw [hgπ, hgπ, heq hx]
-      exact hle hz
-    · rintro ⟨⟨x, hx, rfl⟩, hmax⟩
-      refine ⟨x, key x hx ?_, rfl⟩
-      have h1 := hmax (K.starProjection (w i₀)) ⟨w i₀, hsub hx₀, rfl⟩
-      rw [hgπ, hgπ, heq hx₀] at h1
-      exact h1
-  · ext s
+    · rintro ⟨z, hz, rfl⟩
+      refine ⟨⟨z, hsub hz, rfl⟩, ?_⟩
+      rintro y ⟨w, hw, rfl⟩
+      rw [innerSL_apply_apply, innerSL_apply_apply, hπ, hπ, heq hz]
+      exact (hle hw).1
+    · rintro ⟨⟨z, hz, rfl⟩, hmax⟩
+      obtain ⟨i0, hi0⟩ := hne
+      have h := hmax (V.starProjection (v i0)) ⟨v i0, subset_convexHull ℝ _ (mem_range_self i0), rfl⟩
+      rw [innerSL_apply_apply, innerSL_apply_apply, hπ, hπ, hF i0 hi0] at h
+      exact ⟨z, (hle hz).2 h, rfl⟩
+  · ext z
     constructor
-    · rintro ⟨hs, x, hx, hπ⟩
-      apply key s hs
-      have h1 : g (K.starProjection x) = g (K.starProjection s) := by rw [hπ]
-      rw [hgπ, hgπ, heq hx] at h1
-      exact h1.le
-    · intro hs
-      exact ⟨hsub hs, s, hs, rfl⟩
+    · rintro ⟨hz, z', hz', hE⟩
+      apply (hle hz).2
+      have h1 : inner ℝ u z' = c := heq hz'
+      rw [← hπ z, ← hE, hπ, h1]
+    · intro hz
+      exact ⟨hsub hz, z, hz, rfl⟩
 
-/-! ### Trigonometry at the tenth roots of unity -/
+/-- integer vector as a point of R^9 -/
+noncomputable def vec (f : Fin 9 → ℤ) : EuclideanSpace ℝ (Fin 9) :=
+  WithLp.toLp 2 (fun l => (f l : ℝ))
 
-lemma cos_sub_lt_one (i a : Fin 10) (h : i ≠ a) : cos (θ i - θ a) < 1 := by
-  refine lt_of_le_of_ne (cos_le_one _) ?_
-  intro h1
-  rw [Real.cos_eq_one_iff] at h1
-  obtain ⟨n, hn⟩ := h1
-  simp only [θ] at hn
-  have h2 : (10 * (n : ℝ) - ((i : ℕ) : ℝ) + ((a : ℕ) : ℝ)) * π = 0 := by linear_combination 5 * hn
-  rcases mul_eq_zero.mp h2 with h3 | h3
-  · have h4 : (10 * n - ((i : ℕ) : ℤ) + ((a : ℕ) : ℤ) : ℤ) = 0 := by exact_mod_cast h3
-    have hi := i.isLt
-    have ha := a.isLt
-    exact h (Fin.ext (by omega))
-  · exact Real.pi_ne_zero h3
+theorem inner_vec (f g : Fin 9 → ℤ) :
+    inner ℝ (vec f) (vec g) = ((∑ l, f l * g l : ℤ) : ℝ) := by
+  simp only [vec, PiLp.inner_apply]
+  push_cast
+  apply Finset.sum_congr rfl
+  intro l _
+  simp [mul_comm]
 
-lemma cos_three_sub_lt_one (i a : Fin 10) (h : i ≠ a) : cos (3 * θ i - 3 * θ a) < 1 := by
-  refine lt_of_le_of_ne (cos_le_one _) ?_
-  intro h1
-  rw [Real.cos_eq_one_iff] at h1
-  obtain ⟨n, hn⟩ := h1
-  simp only [θ] at hn
-  have h2 : (10 * (n : ℝ) - 3 * ((i : ℕ) : ℝ) + 3 * ((a : ℕ) : ℝ)) * π = 0 := by
-    linear_combination 5 * hn
-  rcases mul_eq_zero.mp h2 with h3 | h3
-  · have h4 : (10 * n - 3 * ((i : ℕ) : ℤ) + 3 * ((a : ℕ) : ℤ) : ℤ) = 0 := by exact_mod_cast h3
-    have hi := i.isLt
-    have ha := a.isLt
-    exact h (Fin.ext (by omega))
-  · exact Real.pi_ne_zero h3
+noncomputable def sub (B : Fin 4 → Fin 9 → ℤ) : Submodule ℝ (EuclideanSpace ℝ (Fin 9)) :=
+  Submodule.span ℝ (range fun k => vec (B k))
 
-/-- `6 θᵢ ≡ -4 θᵢ` modulo `2π`. -/
-lemma cos_six_sub (i : Fin 10) (c : ℝ) : cos (6 * θ i - c) = cos (4 * θ i + c) := by
-  have h : 6 * θ i - c = ((i : ℕ) : ℝ) * (2 * π) - (4 * θ i + c) := by simp only [θ]; ring
-  rw [h, Real.cos_nat_mul_two_pi_sub]
+def val (X : Fin 10 → Fin 9 → ℤ) (B : Fin 4 → Fin 9 → ℤ) (C : Fin 10 → Fin 10 → Fin 4 → ℤ)
+    (i j m : Fin 10) : ℤ :=
+  ∑ k, C i j k * ∑ l, B k l * X m l
 
-/-! ### The exposing functionals -/
+def Good (X : Fin 10 → Fin 9 → ℤ) (B : Fin 4 → Fin 9 → ℤ) (C : Fin 10 → Fin 10 → Fin 4 → ℤ) :
+    Prop :=
+  ∀ i j m, val X B C i j j = val X B C i j i ∧
+    (m = i ∨ m = j ∨ val X B C i j m < val X B C i j i)
 
-/-- Vertex `a` in `V`. -/
-def uVv (a : Fin 10) : EuclideanSpace ℝ (Fin 9) := cos (θ a) • e 0 + sin (θ a) • e 1
+theorem exposed_pair (X : Fin 10 → Fin 9 → ℤ) (B : Fin 4 → Fin 9 → ℤ)
+    (C : Fin 10 → Fin 10 → Fin 4 → ℤ) (h : Good X B C) (i j : Fin 10) :
+    ExposedIn (fun m => vec (X m)) (sub B).starProjection {i, j} := by
+  have key : ∀ m, inner ℝ (∑ k, (C i j k : ℝ) • vec (B k)) (vec (X m)) =
+      ((val X B C i j m : ℤ) : ℝ) := by
+    intro m
+    rw [sum_inner]
+    simp only [val, real_inner_smul_left, inner_vec]
+    push_cast
+    rfl
+  apply exposed_of _ _ _ ⟨i, by simp⟩ (∑ k, (C i j k : ℝ) • vec (B k))
+    (Submodule.sum_mem _ fun k _ =>
+      Submodule.smul_mem _ _ (Submodule.subset_span (mem_range_self k)))
+    ((val X B C i j i : ℤ) : ℝ)
+  · rintro m (rfl | rfl)
+    · exact key _
+    · rw [key, (h i m m).1]
+  · intro m hm
+    rw [key]
+    simp only [mem_insert_iff, mem_singleton_iff, not_or] at hm
+    rcases (h i j m).2 with h1 | h1 | h1
+    · exact absurd h1 hm.1
+    · exact absurd h1 hm.2
+    · exact_mod_cast h1
 
-/-- Vertex `a` in `W`. -/
-def uWv (a : Fin 10) : EuclideanSpace ℝ (Fin 9) := cos (3 * θ a) • e 4 + sin (3 * θ a) • e 5
+theorem rank_two (B : Fin 4 → Fin 9 → ℤ) (p q : Fin 9) (h0 : B 0 q = 0) (h1 : B 0 p ≠ 0)
+    (h2 : B 1 q ≠ 0) : 2 ≤ Module.finrank ℝ (sub B) := by
+  have hli : LinearIndependent ℝ ![vec (B 0), vec (B 1)] := by
+    rw [LinearIndependent.pair_iff]
+    intro s t hst
+    have hq := congrArg (fun x : EuclideanSpace ℝ (Fin 9) => x q) hst
+    have hp := congrArg (fun x : EuclideanSpace ℝ (Fin 9) => x p) hst
+    simp only [vec, PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, PiLp.zero_apply] at hq hp
+    rw [h0] at hq
+    have h2' : (B 1 q : ℝ) ≠ 0 := by exact_mod_cast h2
+    have h1' : (B 0 p : ℝ) ≠ 0 := by exact_mod_cast h1
+    have ht : t = 0 := by
+      have : t * (B 1 q : ℝ) = 0 := by simpa using hq
+      rcases mul_eq_zero.mp this with h | h
+      · exact h
+      · exact absurd h h2'
+    subst ht
+    have hs : s * (B 0 p : ℝ) = 0 := by simpa using hp
+    rcases mul_eq_zero.mp hs with h | h
+    · exact ⟨h, rfl⟩
+    · exact absurd h h1'
+  have hc : Module.finrank ℝ (Submodule.span ℝ (range ![vec (B 0), vec (B 1)])) = 2 := by
+    simpa using finrank_span_eq_card hli
+  have hsub : Submodule.span ℝ (range ![vec (B 0), vec (B 1)]) ≤ sub B := by
+    apply Submodule.span_le.mpr
+    rintro _ ⟨a, rfl⟩
+    fin_cases a
+    · exact Submodule.subset_span ⟨0, rfl⟩
+    · exact Submodule.subset_span ⟨1, rfl⟩
+  calc 2 = _ := hc.symm
+    _ ≤ _ := Submodule.finrank_mono hsub
 
-/-- Edge `{a, b}` in `V`: `⟪u, v i⟫ √5 = 1 + cos (θ b - θ a) / 2 - (1 - cos (θ i - θ a)) (1 - cos (θ i - θ b))`. -/
-def uVe (a b : Fin 10) : EuclideanSpace ℝ (Fin 9) :=
-  (cos (θ a) + cos (θ b)) • e 0 + (sin (θ a) + sin (θ b)) • e 1 +
-    (-(cos (θ a + θ b) / 2)) • e 2 + (-(sin (θ a + θ b) / 2)) • e 3
+def tab2 (t : List (List ℤ)) (r c : ℕ) : ℤ := (t.getD r []).getD c 0
 
-/-- Edge `{a, b}` in `W`, using `cos (6 θᵢ - c) = cos (4 θᵢ + c)`. -/
-def uWe (a b : Fin 10) : EuclideanSpace ℝ (Fin 9) :=
-  (cos (3 * θ a) + cos (3 * θ b)) • e 4 + (sin (3 * θ a) + sin (3 * θ b)) • e 5 +
-    (-(cos (3 * θ a + 3 * θ b) / 2)) • e 6 + (sin (3 * θ a + 3 * θ b) / 2) • e 7
+def X : Fin 10 → Fin 9 → ℤ := fun m l => tab2
+  [[0, 0, 2, 0, 1, 0, 0, 2, 0],
+    [1, 1, -1, 1, -1, 1, 1, 1, 1],
+    [-1, 2, 0, 0, 1, -1, 0, -1, 1],
+    [-1, -2, -1, 1, 1, 0, 0, 0, 1],
+    [1, -1, 1, -1, -1, -1, 1, -1, 1],
+    [0, 0, 0, -1, 1, 2, 1, -1, -1],
+    [-1, 0, -1, -2, -1, 0, -1, 1, 0],
+    [-1, 0, 0, 1, -1, -1, 1, 0, -2],
+    [2, 0, -1, 0, 1, -1, -1, 0, -1],
+    [0, 0, 1, 1, -1, 1, -2, -1, 0]] m.val l.val
 
-lemma e_mem_V (k : Fin 9) (hk : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3) : e k ∈ V := by
-  apply Submodule.subset_span
-  rcases hk with rfl | rfl | rfl | rfl <;> simp
+def BV : Fin 4 → Fin 9 → ℤ := fun k l => tab2
+  [[5, 0, 0, 10, 0, -7, -11, 0, -8],
+    [0, 5, 0, 4, 0, 0, -1, 4, 1],
+    [0, 0, 5, -5, 0, 8, 5, 2, 6],
+    [0, 0, 0, 7, 5, -3, 1, -3, 11]] k.val l.val
 
-lemma e_mem_W (k : Fin 9) (hk : k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7) : e k ∈ W := by
-  apply Submodule.subset_span
-  rcases hk with rfl | rfl | rfl | rfl <;> simp
+def BW : Fin 4 → Fin 9 → ℤ := fun k l => tab2
+  [[-134, -20, 121, 25, -71, -60, 0, 0, 0],
+    [11, 1, -5, 0, -1, 0, 5, 0, 0],
+    [7, -20, -18, 0, 18, 5, 0, 25, 0],
+    [26, -5, -14, 0, -61, -10, 0, 0, 25]] k.val l.val
 
-lemma uVv_mem (a : Fin 10) : uVv a ∈ V :=
-  V.add_mem (V.smul_mem _ (e_mem_V 0 (by simp))) (V.smul_mem _ (e_mem_V 1 (by simp)))
-lemma uWv_mem (a : Fin 10) : uWv a ∈ W :=
-  W.add_mem (W.smul_mem _ (e_mem_W 4 (by simp))) (W.smul_mem _ (e_mem_W 5 (by simp)))
-lemma uVe_mem (a b : Fin 10) : uVe a b ∈ V :=
-  V.add_mem (V.add_mem (V.add_mem (V.smul_mem _ (e_mem_V 0 (by simp)))
-    (V.smul_mem _ (e_mem_V 1 (by simp)))) (V.smul_mem _ (e_mem_V 2 (by simp))))
-    (V.smul_mem _ (e_mem_V 3 (by simp)))
-lemma uWe_mem (a b : Fin 10) : uWe a b ∈ W :=
-  W.add_mem (W.add_mem (W.add_mem (W.smul_mem _ (e_mem_W 4 (by simp)))
-    (W.smul_mem _ (e_mem_W 5 (by simp)))) (W.smul_mem _ (e_mem_W 6 (by simp))))
-    (W.smul_mem _ (e_mem_W 7 (by simp)))
+def CV : Fin 10 → Fin 10 → Fin 4 → ℤ := fun i j k => tab2
+  [[37847, 30558, 71286, -5367],
+    [3590, 18917, 13187, -1726],
+    [1272, 547, 1737, 1715],
+    [486, -126, 902, 669],
+    [16751, -14338, 42294, 15793],
+    [3872, -605, 11545, -3391],
+    [8459, 23414, 17270, -26510],
+    [7804, 31265, 5427, -18047],
+    [77, 280, 20, -76],
+    [16771, -1068, 23636, -235],
+    [3590, 18917, 13187, -1726],
+    [-18331, 86034, 3117, 1398],
+    [-22721, 49736, -19335, 8714],
+    [2541, -459, 11725, 9819],
+    [-734, -10, 3225, 2332],
+    [-6569, 4961, 2314, 313],
+    [-3976, 7225, -2443, -2635],
+    [-193, 1434, -460, -348],
+    [7139, 41208, -5497, -648],
+    [23, 50, 10, 16],
+    [1272, 547, 1737, 1715],
+    [-22721, 49736, -19335, 8714],
+    [-39792, 46958, -50981, 26591],
+    [-16612, -2319, -27821, 22008],
+    [-8649, 536, 323, 5579],
+    [-29418, 4877, -17479, 4063],
+    [-43173, 16692, -45104, -2048],
+    [-26316, 27749, -47601, -267],
+    [2199, 13224, -8311, 6385],
+    [15483, 13873, 10274, 18664],
+    [486, -126, 902, 669],
+    [2541, -459, 11725, 9819],
+    [-16612, -2319, -27821, 22008],
+    [-11796, -44639, -25448, 40051],
+    [165, -3896, 200, 1874],
+    [-2905, -754, -2805, 310],
+    [-29792, -13695, -38500, 1507],
+    [-24623, -24932, -47899, 3188],
+    [1815, -8792, -5213, 4855],
+    [24811, -15478, 24751, 25494],
+    [16751, -14338, 42294, 15793],
+    [-734, -10, 3225, 2332],
+    [-8649, 536, 323, 5579],
+    [165, -3896, 200, 1874],
+    [10787, -79972, 26856, 19258],
+    [3781, -38632, 19678, -760],
+    [-1869, -2498, -2883, -160],
+    [-8799, -35856, -23486, -3322],
+    [6015, -26840, -673, -657],
+    [9727, -14180, 11990, 2664],
+    [3872, -605, 11545, -3391],
+    [-6569, 4961, 2314, 313],
+    [-29418, 4877, -17479, 4063],
+    [-2905, -754, -2805, 310],
+    [3781, -38632, 19678, -760],
+    [-8204, -35061, 20823, -19401],
+    [-15384, -1312, -3448, -19251],
+    [292, -8097, -1949, -2157],
+    [12997, -33240, 8260, -12681],
+    [6361, -7495, 7951, -4394],
+    [8459, 23414, 17270, -26510],
+    [-3976, 7225, -2443, -2635],
+    [-43173, 16692, -45104, -2048],
+    [-29792, -13695, -38500, 1507],
+    [-1869, -2498, -2883, -160],
+    [-15384, -1312, -3448, -19251],
+    [-37167, 19552, -36371, -38178],
+    [-21774, 15365, -34459, -20652],
+    [3446, -4032, 2939, -4410],
+    [16472, -4604, 18323, -22150],
+    [7804, 31265, 5427, -18047],
+    [-193, 1434, -460, -348],
+    [-26316, 27749, -47601, -267],
+    [-24623, -24932, -47899, 3188],
+    [-8799, -35856, -23486, -3322],
+    [292, -8097, -1949, -2157],
+    [-21774, 15365, -34459, -20652],
+    [-25119, 20554, -64047, -24786],
+    [-1153, 2585, -27975, -7284],
+    [664, 432, 615, -974],
+    [77, 280, 20, -76],
+    [7139, 41208, -5497, -648],
+    [2199, 13224, -8311, 6385],
+    [1815, -8792, -5213, 4855],
+    [6015, -26840, -673, -657],
+    [12997, -33240, 8260, -12681],
+    [3446, -4032, 2939, -4410],
+    [-1153, 2585, -27975, -7284],
+    [28325, -17096, -10790, -2304],
+    [32222, -18369, 19271, 1440],
+    [16771, -1068, 23636, -235],
+    [23, 50, 10, 16],
+    [15483, 13873, 10274, 18664],
+    [24811, -15478, 24751, 25494],
+    [9727, -14180, 11990, 2664],
+    [6361, -7495, 7951, -4394],
+    [16472, -4604, 18323, -22150],
+    [664, 432, 615, -974],
+    [32222, -18369, 19271, 1440],
+    [63450, -26888, 65555, 2738]] (10 * i.val + j.val) k.val
 
-/-- Product to sum, in the form used for the edge functionals. -/
-lemma cos_sub_mul_cos_sub (x p q : ℝ) :
-    cos (x - p) * cos (x - q) = (cos (2 * x - (p + q)) + cos (q - p)) / 2 := by
-  have h1 : cos (2 * x - (p + q)) = cos (x - p) * cos (x - q) - sin (x - p) * sin (x - q) := by
-    rw [show 2 * x - (p + q) = (x - p) + (x - q) by ring, cos_add]
-  have h2 : cos (q - p) = cos (x - p) * cos (x - q) + sin (x - p) * sin (x - q) := by
-    rw [show q - p = (x - p) - (x - q) by ring, cos_sub]
-  rw [h1, h2]
-  ring
+def CW : Fin 10 → Fin 10 → Fin 4 → ℤ := fun i j k => tab2
+  [[40174, 363425, 107718, -65420],
+    [57264, 952725, 192134, -30162],
+    [3941, -418325, -30859, -75668],
+    [33782, 111675, 215377, -52001],
+    [55698, 713175, 189698, 4996],
+    [42316, 904400, 65281, -276673],
+    [2682, -43050, 7161, 3701],
+    [153638, 1647150, 173363, -207349],
+    [11047, 237110, 33900, -21777],
+    [11847, -523050, 11757, -2926],
+    [57264, 952725, 192134, -30162],
+    [-19297, 1267725, 81958, 239521],
+    [-75201, 74625, -422296, 31313],
+    [72124, 840150, 512519, 117508],
+    [14893, 515275, -14077, 76326],
+    [-14802, 392550, -173377, -24754],
+    [-877, -14130, 1725, 3687],
+    [57654, 1127925, 128134, -61252],
+    [-37547, 655225, 92098, 60441],
+    [-134273, -1092900, -385318, 208019],
+    [3941, -418325, -30859, -75668],
+    [-75201, 74625, -422296, 31313],
+    [-104698, -1153325, -777158, -192726],
+    [-67516, -1789800, -15671, -55647],
+    [-879, 207170, -100745, -13196],
+    [-52442, -182125, -357452, -205264],
+    [-2659, -53545, -1238, -315],
+    [66937, 899100, -282768, -178091],
+    [-11001, -56325, -37391, 6178],
+    [-81174, -1308450, -476129, 22237],
+    [33782, 111675, 215377, -52001],
+    [72124, 840150, 512519, 117508],
+    [-67516, -1789800, -15671, -55647],
+    [2679, -1585125, 765969, 91853],
+    [100139, 643525, 407769, 136118],
+    [-25577, -436025, 21223, -20079],
+    [-55033, -1982775, 368437, 210269],
+    [48973, 63875, 164178, 64811],
+    [-39796, -264550, 340649, -3032],
+    [-1611, -74505, 438, -1015],
+    [55698, 713175, 189698, 4996],
+    [14893, 515275, -14077, 76326],
+    [-879, 207170, -100745, -13196],
+    [100139, 643525, 407769, 136118],
+    [151343, 2518225, -110267, 127006],
+    [6457, 361765, -61333, -33026],
+    [12893, -78060, 52431, 56395],
+    [28821, 384935, -6961, -9494],
+    [7115, 231900, -11679, -18797],
+    [-3629, -371125, -258679, 177842],
+    [42316, 904400, 65281, -276673],
+    [-14802, 392550, -173377, -24754],
+    [-52442, -182125, -357452, -205264],
+    [-25577, -436025, 21223, -20079],
+    [6457, 361765, -61333, -33026],
+    [-97479, 380625, -374219, -383903],
+    [-30360, -447020, -12661, 9817],
+    [101359, 2690175, -169426, -323437],
+    [-65317, 465250, -86297, -169824],
+    [-20432, -239500, -29077, 11151],
+    [2682, -43050, 7161, 3701],
+    [-877, -14130, 1725, 3687],
+    [-2659, -53545, -1238, -315],
+    [-55033, -1982775, 368437, 210269],
+    [12893, -78060, 52431, 56395],
+    [-30360, -447020, -12661, 9817],
+    [-30045, -832270, 56419, 98637],
+    [2257, -14120, 5810, 4228],
+    [-18833, -226965, -2691, 18050],
+    [-102452, -2480225, -82292, 284076],
+    [153638, 1647150, 173363, -207349],
+    [57654, 1127925, 128134, -61252],
+    [66937, 899100, -282768, -178091],
+    [48973, 63875, 164178, 64811],
+    [28821, 384935, -6961, -9494],
+    [101359, 2690175, -169426, -323437],
+    [2257, -14120, 5810, 4228],
+    [277097, 3307350, 73212, -254911],
+    [110519, 2637975, 87284, -224892],
+    [69111, -574625, -49674, 64967],
+    [11047, 237110, 33900, -21777],
+    [-37547, 655225, 92098, 60441],
+    [-11001, -56325, -37391, 6178],
+    [-39796, -264550, 340649, -3032],
+    [7115, 231900, -11679, -18797],
+    [-65317, 465250, -86297, -169824],
+    [-18833, -226965, -2691, 18050],
+    [110519, 2637975, 87284, -224892],
+    [-19458, 195865, 13348, -20073],
+    [-162439, -1535250, -300254, 136577],
+    [11847, -523050, 11757, -2926],
+    [-134273, -1092900, -385318, 208019],
+    [-81174, -1308450, -476129, 22237],
+    [-1611, -74505, 438, -1015],
+    [-3629, -371125, -258679, 177842],
+    [-20432, -239500, -29077, 11151],
+    [-102452, -2480225, -82292, 284076],
+    [69111, -574625, -49674, 64967],
+    [-162439, -1535250, -300254, 136577],
+    [-32600, -674115, -109384, 61488]] (10 * i.val + j.val) k.val
 
-lemma inner_uVv (a i : Fin 10) : inner ℝ (uVv a) (v i) = cos (θ i - θ a) / √5 := by
-  simp only [uVv, inner_add_left, real_inner_smul_left, inner_e_v]
-  simp [coord, cos_sub]
-  ring
-lemma inner_uWv (a i : Fin 10) : inner ℝ (uWv a) (v i) = cos (3 * θ i - 3 * θ a) / √5 := by
-  simp only [uWv, inner_add_left, real_inner_smul_left, inner_e_v]
-  simp [coord, cos_sub]
-  ring
+theorem goodV : Good X BV CV := by
+  unfold Good
+  decide +kernel
 
-lemma inner_uVe (a b i : Fin 10) : inner ℝ (uVe a b) (v i) =
-    (1 + cos (θ b - θ a) / 2 - (1 - cos (θ i - θ a)) * (1 - cos (θ i - θ b))) / √5 := by
-  have hp : (1 - cos (θ i - θ a)) * (1 - cos (θ i - θ b)) =
-      1 - cos (θ i - θ a) - cos (θ i - θ b) +
-        (cos (2 * θ i - (θ a + θ b)) + cos (θ b - θ a)) / 2 := by
-    rw [← cos_sub_mul_cos_sub]; ring
-  rw [hp]
-  simp only [uVe, inner_add_left, real_inner_smul_left, inner_e_v]
-  simp [coord, cos_sub]
-  ring
+theorem goodW : Good X BW CW := by
+  unfold Good
+  decide +kernel
 
-lemma inner_uWe (a b i : Fin 10) : inner ℝ (uWe a b) (v i) =
-    (1 + cos (3 * θ b - 3 * θ a) / 2 -
-      (1 - cos (3 * θ i - 3 * θ a)) * (1 - cos (3 * θ i - 3 * θ b))) / √5 := by
-  have hp : (1 - cos (3 * θ i - 3 * θ a)) * (1 - cos (3 * θ i - 3 * θ b)) =
-      1 - cos (3 * θ i - 3 * θ a) - cos (3 * θ i - 3 * θ b) +
-        (cos (4 * θ i + (3 * θ a + 3 * θ b)) + cos (3 * θ b - 3 * θ a)) / 2 := by
-    rw [← cos_six_sub, show 6 * θ i = 2 * (3 * θ i) by ring, ← cos_sub_mul_cos_sub]; ring
-  rw [hp]
-  simp only [uWe, inner_add_left, real_inner_smul_left, inner_e_v]
-  simp [coord, cos_sub, cos_add]
-  ring
+theorem distX : ∀ i j : Fin 10, i ≠ j → ∑ l, (X i l - X j l) ^ 2 = 20 := by
+  decide +kernel
 
-end
+theorem orthVW : ∀ k k' : Fin 4, ∑ l, BV k l * BW k' l = 0 := by
+  decide +kernel
 
-end Sol309912
+end OMA.P_mo_309912
 
-namespace Sol309912
-
-open Real Set
-
-lemma vertex_V (a : Fin 10) : OMA.S_mo_309912.ExposedIn v V.starProjection {a} := by
-  refine exposedIn_of_functional v V (uVv a) (uVv_mem a) {a} ⟨a, rfl⟩ (1 / √5) ?_ ?_
-  · intro i hi
-    rw [Set.mem_singleton_iff] at hi
-    subst hi
-    rw [inner_uVv, sub_self, cos_zero]
-  · intro i hi
-    rw [inner_uVv]
-    exact div_lt_div_of_pos_right (cos_sub_lt_one i a hi) (by positivity)
-
-lemma vertex_W (a : Fin 10) : OMA.S_mo_309912.ExposedIn v W.starProjection {a} := by
-  refine exposedIn_of_functional v W (uWv a) (uWv_mem a) {a} ⟨a, rfl⟩ (1 / √5) ?_ ?_
-  · intro i hi
-    rw [Set.mem_singleton_iff] at hi
-    subst hi
-    rw [inner_uWv, sub_self, cos_zero]
-  · intro i hi
-    rw [inner_uWv]
-    exact div_lt_div_of_pos_right (cos_three_sub_lt_one i a hi) (by positivity)
-
-lemma edge_V (a b : Fin 10) : OMA.S_mo_309912.ExposedIn v V.starProjection {a, b} := by
-  refine exposedIn_of_functional v V (uVe a b) (uVe_mem a b) {a, b} ⟨a, by simp⟩
-    ((1 + cos (θ b - θ a) / 2) / √5) ?_ ?_
-  · intro i hi
-    rw [inner_uVe]
-    rcases hi with rfl | hi
-    · rw [sub_self, cos_zero]; ring
-    · rw [Set.mem_singleton_iff] at hi
-      subst hi
-      rw [sub_self (θ i), cos_zero]; ring
-  · intro i hi
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hi
-    rw [inner_uVe]
-    have h1 := cos_sub_lt_one i a hi.1
-    have h2 := cos_sub_lt_one i b hi.2
-    have hp : 0 < (1 - cos (θ i - θ a)) * (1 - cos (θ i - θ b)) :=
-      mul_pos (by linarith) (by linarith)
-    exact div_lt_div_of_pos_right (by linarith) (by positivity)
-
-lemma edge_W (a b : Fin 10) : OMA.S_mo_309912.ExposedIn v W.starProjection {a, b} := by
-  refine exposedIn_of_functional v W (uWe a b) (uWe_mem a b) {a, b} ⟨a, by simp⟩
-    ((1 + cos (3 * θ b - 3 * θ a) / 2) / √5) ?_ ?_
-  · intro i hi
-    rw [inner_uWe]
-    rcases hi with rfl | hi
-    · rw [sub_self, cos_zero]; ring
-    · rw [Set.mem_singleton_iff] at hi
-      subst hi
-      rw [sub_self (3 * θ i), cos_zero]; ring
-  · intro i hi
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hi
-    rw [inner_uWe]
-    have h1 := cos_three_sub_lt_one i a hi.1
-    have h2 := cos_three_sub_lt_one i b hi.2
-    have hp : 0 < (1 - cos (3 * θ i - 3 * θ a)) * (1 - cos (3 * θ i - 3 * θ b)) :=
-      mul_pos (by linarith) (by linarith)
-    exact div_lt_div_of_pos_right (by linarith) (by positivity)
-
-end Sol309912
-
-open Sol309912 in
-theorem OMA.solution : type_of% @OMA.S_mo_309912.main :=
-  ⟨9, by norm_num, v, √2, by positivity, dist_v, V, W, V_ortho_W, two_le_finrank_V,
-    two_le_finrank_W, vertex_V, vertex_W, fun i j _ => ⟨fun _ => edge_W i j, fun _ => edge_V i j⟩⟩
+open OMA.P_mo_309912 in
+theorem OMA.solution : type_of% @OMA.S_mo_309912.main := by
+  refine ⟨9, by norm_num, fun m => vec (X m), Real.sqrt 20, by positivity, ?_, sub BV, sub BW,
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · intro i j hij
+    rw [EuclideanSpace.dist_eq]
+    congr 1
+    have h := distX i j hij
+    have h' : ((∑ l, (X i l - X j l) ^ 2 : ℤ) : ℝ) = 20 := by rw [h]; norm_num
+    rw [← h']
+    push_cast
+    apply Finset.sum_congr rfl
+    intro l _
+    simp [vec, Real.dist_eq, sq_abs]
+  · apply Submodule.isOrtho_span.mpr
+    rintro _ ⟨k, rfl⟩ _ ⟨k', rfl⟩
+    rw [inner_vec, orthVW k k']
+    norm_num
+  · exact rank_two BV 0 1 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · exact rank_two BW 3 6 (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  · intro i
+    have h := exposed_pair X BV CV goodV i i
+    rwa [Set.pair_eq_singleton] at h
+  · intro i
+    have h := exposed_pair X BW CW goodW i i
+    rwa [Set.pair_eq_singleton] at h
+  · intro i j _
+    exact ⟨fun _ => exposed_pair X BW CW goodW i j, fun _ => exposed_pair X BV CV goodV i j⟩

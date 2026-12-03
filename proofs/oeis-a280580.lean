@@ -1,96 +1,79 @@
 import OMAStatements.S_oeis_a280580
 import Mathlib
 
-namespace OMA.S_oeis_a280580
+namespace A280580
 
-open PowerSeries
+open PowerSeries OMA.S_oeis_a280580
 
-noncomputable def Bt : PowerSeries ℚ :=
-  PowerSeries.mk fun m => (-1 : ℚ) ^ m / (((m).factorial : ℚ) * ((m + 1).factorial : ℚ))
+/-- The triangle in terms of Catalan numbers. -/
+theorem T_add (k m : ℕ) : T (k + m) k = (2 * (k + m)).choose (2 * k) * catalan m := by
+  have h1 : 2 * (k + m) - 2 * k = 2 * m := by omega
+  have h2 : k + m - k = m := by omega
+  have h3 : k + m + 1 - k = m + 1 := by omega
+  rw [T, h1, h2, h3, Nat.mul_div_assoc _ ⟨catalan m, ?_⟩, catalan_eq_centralBinom_div,
+    Nat.centralBinom]
+  exact (succ_mul_catalan_eq_centralBinom m).symm
 
-noncomputable def Ct : PowerSeries ℚ :=
-  PowerSeries.mk fun m => 1 / (((m).factorial : ℚ) * ((m + 1).factorial : ℚ))
+theorem catalan_fact (m : ℕ) :
+    ((m + 1 : ℕ) : ℚ) * (catalan m : ℚ) * (m.factorial : ℚ) * (m.factorial : ℚ)
+      = ((2 * m).factorial : ℚ) := by
+  have h := Nat.choose_mul_factorial_mul_factorial (show m ≤ 2 * m by omega)
+  have h2 : 2 * m - m = m := by omega
+  rw [h2, ← Nat.centralBinom, ← succ_mul_catalan_eq_centralBinom] at h
+  exact_mod_cast h
 
-lemma bessel_eq : besselJ1Div = expand 2 (by norm_num) Bt := by
-  ext i
-  rw [coeff_expand]
-  simp only [besselJ1Div, Bt, coeff_mk]
-  by_cases h : Even i
-  · rw [if_pos h, if_pos (even_iff_two_dvd.mp h)]
-  · rw [if_neg h, if_neg (fun h2 => h (even_iff_two_dvd.mpr h2))]
+theorem choose_fact (k m : ℕ) :
+    (((2 * (k + m)).choose (2 * k) : ℕ) : ℚ) * ((2 * k).factorial : ℚ) * ((2 * m).factorial : ℚ)
+      = ((2 * (k + m)).factorial : ℚ) := by
+  have h := Nat.choose_mul_factorial_mul_factorial (show 2 * k ≤ 2 * (k + m) by omega)
+  have h2 : 2 * (k + m) - 2 * k = 2 * m := by omega
+  rw [h2] at h
+  exact_mod_cast h
 
-lemma Bt_const : constantCoeff Bt = 1 := by
-  rw [← coeff_zero_eq_constantCoeff_apply]; simp [Bt]
-
-lemma Ct_eq : rescale (-1 : ℚ) Bt = Ct := by
-  ext m
-  simp only [coeff_rescale, Bt, Ct, coeff_mk]
-  rw [← mul_div_assoc, ← pow_add, ← two_mul, pow_mul]; simp
-
-lemma inv_expand : (besselJ1Div)⁻¹ = expand 2 (by norm_num) (Bt⁻¹) := by
-  rw [bessel_eq]
-  have h1 : (Bt⁻¹ * Bt : PowerSeries ℚ) = 1 :=
-    PowerSeries.inv_mul_cancel _ (by rw [Bt_const]; norm_num)
-  symm
-  rw [PowerSeries.eq_inv_iff_mul_eq_one]
-  · rw [← map_mul, h1, map_one]
-  · rw [constantCoeff_expand, Bt_const]; norm_num
-
-
-lemma term_eq (n k : ℕ) (hk : k ≤ n) :
-    T n k * A238390 k = ((2 * n).factorial : ℚ) * coeff k (Bt⁻¹) *
-      (1 / (((n - k).factorial : ℚ) * ((n - k + 1).factorial : ℚ))) := by
-  obtain ⟨m, rfl⟩ : ∃ m, n = k + m := ⟨n - k, by omega⟩
-  have e1 : 2 * (k + m) - 2 * k = 2 * m := by omega
-  have e2 : k + m - k = m := by omega
-  have hA : A238390 k = ((2 * k).factorial : ℚ) * coeff k (Bt⁻¹) := by
-    unfold A238390
-    rw [inv_expand]
-    have := coeff_expand_mul 2 (by norm_num) (Bt⁻¹) k
-    rw [this]
-  rw [hA]
-  unfold T
-  rw [e1, e2]
-  push_cast
-  have c1 : (((2 * (k + m)).choose (2 * k) : ℕ) : ℚ) =
-      ((2 * (k + m)).factorial : ℚ) / (((2 * k).factorial : ℚ) * ((2 * m).factorial : ℚ)) := by
-    rw [Nat.cast_choose ℚ (by omega)]
-    have : 2 * (k + m) - 2 * k = 2 * m := by omega
-    rw [this]
-  have c2 : (((2 * m).choose m : ℕ) : ℚ) =
-      ((2 * m).factorial : ℚ) / (((m).factorial : ℚ) * ((m).factorial : ℚ)) := by
-    rw [Nat.cast_choose ℚ (by omega)]
-    have : 2 * m - m = m := by omega
-    rw [this]
-  rw [c1, c2, Nat.factorial_succ]
-  push_cast
-  have h1 : ((2 * k).factorial : ℚ) ≠ 0 := by positivity
-  have h2 : ((2 * m).factorial : ℚ) ≠ 0 := by positivity
-  have h3 : ((m).factorial : ℚ) ≠ 0 := by positivity
-  have h4 : ((m : ℚ) + 1) ≠ 0 := by positivity
-  have h5 : ((k : ℚ) + m + 1 - k) = m + 1 := by ring
-  rw [h5]
+theorem term (k m : ℕ) :
+    (-1 : ℚ) ^ k * (T (k + m) k : ℚ) * b k
+      = (-1) ^ (k + m) * ((2 * (k + m)).factorial : ℚ) * (coeff k E⁻¹ * coeff m E) := by
+  have hs : ((-1 : ℚ) ^ m) * (-1) ^ m = 1 := by
+    rw [← mul_pow]; simp
+  have hm : (m.factorial : ℚ) ≠ 0 := by exact_mod_cast m.factorial_ne_zero
+  have hm1 : ((m + 1 : ℕ) : ℚ) ≠ 0 := by exact_mod_cast m.succ_ne_zero
+  have hc := catalan_fact m
+  have hch := choose_fact k m
+  rw [T_add, b, E, coeff_mk, ← hch, Nat.factorial_succ, pow_add]
+  rw [← hc]
+  push_cast at hm1 ⊢
+  generalize (coeff k (PowerSeries.mk fun m : ℕ =>
+          (-1 : ℚ) ^ m / ((m.factorial : ℚ) * ((m + 1).factorial : ℚ)))⁻¹) = c
+  generalize (((2 * (k + m)).choose (2 * k) : ℕ) : ℚ) = A
+  generalize ((2 * k).factorial : ℚ) = F
+  generalize (catalan m : ℚ) = C
+  generalize (m.factorial : ℚ) = M at hm ⊢
+  generalize (-1 : ℚ) ^ m = s at hs ⊢
+  generalize (-1 : ℚ) ^ k = t
   field_simp
+  linear_combination (-t * A * C * F * c) * hs
 
-end OMA.S_oeis_a280580
-
-open OMA.S_oeis_a280580 PowerSeries in
-theorem OMA.solution : type_of% @OMA.S_oeis_a280580.main := by
+theorem main : ∀ n : ℕ,
+    ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (T n k : ℚ) * b k = if n = 0 then 1 else 0 := by
   intro n
-  have hprod : rescale (-1 : ℚ) (Bt⁻¹) * Ct = 1 := by
-    rw [← Ct_eq, ← map_mul, PowerSeries.inv_mul_cancel _ (by rw [Bt_const]; norm_num), map_one]
-  have hc := congrArg (coeff n) hprod
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, coeff_one] at hc
-  have : ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * T n k * A238390 k =
-      ((2 * n).factorial : ℚ) * ∑ k ∈ Finset.range n.succ,
-        (coeff k (rescale (-1 : ℚ) (Bt⁻¹)) * coeff (n - k) Ct) := by
+  have hE : constantCoeff E ≠ 0 := by simp [E]
+  have h := congrArg (coeff n) (PowerSeries.inv_mul_cancel E hE)
+  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+    (fun i j => coeff i E⁻¹ * coeff j E), coeff_one] at h
+  have key : ∑ k ∈ Finset.range (n + 1), (-1 : ℚ) ^ k * (T n k : ℚ) * b k
+      = (-1) ^ n * ((2 * n).factorial : ℚ)
+        * ∑ k ∈ Finset.range (n + 1), coeff k E⁻¹ * coeff (n - k) E := by
     rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun k hk => ?_
-    have hkn : k ≤ n := by have := Finset.mem_range.mp hk; omega
-    rw [mul_assoc, term_eq n k hkn, coeff_rescale]
-    simp only [Ct, coeff_mk]
-    ring
-  rw [this, hc]
+    apply Finset.sum_congr rfl
+    intro k hk
+    obtain ⟨m, rfl⟩ : ∃ m, n = k + m := ⟨n - k, by have := Finset.mem_range.mp hk; omega⟩
+    rw [Nat.add_sub_cancel_left]
+    exact term k m
+  rw [key, h]
   by_cases hn : n = 0
   · subst hn; simp
   · simp [hn]
+
+end A280580
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a280580.main := A280580.main

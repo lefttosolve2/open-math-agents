@@ -1,66 +1,59 @@
 import OMAStatements.S_oeis_a155559
-import Mathlib.Tactic
 
-/-!
-Repeated squaring shows that the exact power of two dividing
-3^(2^(j+1)) - 1 is 2^(j+3). This determines the order of 3 modulo
-each power of two from 8 onward, as recorded in OEIS A090129.
--/
--- Credit: @dk8827
+lemma three_pow_two_pow (m : ℕ) : ∃ u, Odd u ∧ 3 ^ (2 ^ (m + 1)) = 1 + 2 ^ (m + 3) * u := by
+  induction m with
+  | zero => exact ⟨1, odd_one, by norm_num⟩
+  | succ k ih =>
+    obtain ⟨u, hu, h⟩ := ih
+    refine ⟨u + 2 ^ (k + 2) * u ^ 2, ?_, ?_⟩
+    · have he : Even (2 ^ (k + 2) * u ^ 2) := ⟨2 ^ (k + 1) * u ^ 2, by ring⟩
+      exact hu.add_even he
+    · rw [pow_succ 2 (k + 1), pow_mul, h]
+      ring
 
-namespace OMA.A155559
+lemma zmod_eq_one_iff (N x : ℕ) : ((x : ZMod N) = 1) ↔ x ≡ 1 [MOD N] := by
+  rw [← Nat.cast_one, ZMod.natCast_eq_natCast_iff]
 
-open OMA.S_oeis_a155559
+lemma order_three (m : ℕ) : orderOf (3 : ZMod (2 ^ (m + 3))) = 2 ^ (m + 1) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h3 : ∀ k : ℕ, (3 : ZMod (2 ^ (m + 3))) ^ k = ((3 ^ k : ℕ) : ZMod (2 ^ (m + 3))) := by
+    intro k; push_cast; rfl
+  apply orderOf_eq_prime_pow
+  · rw [h3, zmod_eq_one_iff]
+    intro hc
+    cases m with
+    | zero =>
+      norm_num [Nat.ModEq] at hc
+    | succ k =>
+      obtain ⟨u, hu, h⟩ := three_pow_two_pow k
+      rw [h] at hc
+      have hd : 2 ^ (k + 1 + 3) ∣ 2 ^ (k + 3) * u := by
+        have := (Nat.modEq_iff_dvd' (by omega)).mp hc.symm
+        simpa using this
+      rw [show k + 1 + 3 = (k + 3) + 1 by ring, pow_succ] at hd
+      have := Nat.dvd_of_mul_dvd_mul_left (by positivity) hd
+      rw [← even_iff_two_dvd] at this
+      exact (Nat.not_even_iff_odd.mpr hu) this
+  · rw [h3, zmod_eq_one_iff]
+    obtain ⟨u, hu, h⟩ := three_pow_two_pow m
+    rw [h]
+    simp [Nat.ModEq, Nat.add_mul_mod_self_left]
 
-private theorem square_step (j : ℕ) :
-    ∃ u : ℕ, Odd u ∧ (3 : ℕ) ^ (2 ^ (j + 1)) = 1 + 2 ^ (j + 3) * u := by
-  induction j with
-  | zero => exact ⟨1, by decide, by decide⟩
-  | succ j ih =>
-    obtain ⟨u, hu, hpow⟩ := ih
-    have heven : Even ((2 : ℕ) ^ (j + 2) * u) := even_iff_two_dvd.mpr
-      (dvd_mul_of_dvd_left (dvd_pow_self 2 (by omega)) _)
-    refine ⟨u * (1 + 2 ^ (j + 2) * u), hu.mul (odd_one.add_even heven), ?_⟩
-    rw [show (2 : ℕ) ^ (j.succ + 1) = 2 ^ (j + 1) * 2 from pow_succ _ _,
-      pow_mul, hpow,
-      show (2 : ℕ) ^ (j.succ + 3) = 2 ^ (j + 2) * 2 ^ 2 by rw [← pow_add],
-      show (2 : ℕ) ^ (j + 3) = 2 ^ (j + 2) * 2 from pow_succ _ _]
-    ring
-
-private theorem order_three (j : ℕ) :
-    orderOf (3 : ZMod (2 ^ (j + 3))) = 2 ^ (j + 1) := by
-  apply orderOf_eq_prime_pow (p := 2) (n := j)
-  · cases j with
-    | zero => decide
-    | succ j =>
-      intro h
-      obtain ⟨u, hu, hpow⟩ := square_step j
-      have hnat : (((3 : ℕ) ^ (2 ^ (j + 1)) : ℕ) : ZMod (2 ^ (j + 4))) = 1 := by
-        simpa only [Nat.cast_pow, Nat.cast_ofNat] using h
-      rw [hpow, Nat.cast_add, Nat.cast_one] at hnat
-      have hzero : ((2 ^ (j + 3) * u : ℕ) : ZMod (2 ^ (j + 4))) = 0 :=
-        add_left_cancel (hnat.trans (add_zero 1).symm)
-      have hd := (ZMod.natCast_eq_zero_iff (2 ^ (j + 3) * u) (2 ^ (j + 4))).mp hzero
-      rw [show (2 : ℕ) ^ (j + 4) = 2 ^ (j + 3) * 2 from pow_succ _ _] at hd
-      exact hu.not_two_dvd_nat (Nat.dvd_of_mul_dvd_mul_left (by positivity) hd)
-  · obtain ⟨u, _, hpow⟩ := square_step j
-    have hz : ((2 ^ (j + 3) * u : ℕ) : ZMod (2 ^ (j + 3))) = 0 :=
-      (ZMod.natCast_eq_zero_iff (2 ^ (j + 3) * u) (2 ^ (j + 3))).mpr (dvd_mul_right _ _)
-    have hnat : (((3 : ℕ) ^ (2 ^ (j + 1)) : ℕ) : ZMod (2 ^ (j + 3))) = 1 := by
-      rw [hpow, Nat.cast_add, Nat.cast_one, hz, add_zero]
-    simpa only [Nat.cast_pow, Nat.cast_ofNat] using hnat
-
-theorem solution_aux (n : ℕ) : a n = A090129 (n + 3) - A090129 (n + 2) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a155559.main := by
+  intro n
+  unfold OMA.S_oeis_a155559.a OMA.S_oeis_a155559.A131577 OMA.S_oeis_a155559.A090129
   cases n with
   | zero =>
-    have h4 : orderOf (3 : ZMod 4) = 2 := by apply orderOf_eq_prime <;> decide
-    change 0 = orderOf (3 : ZMod (2 ^ (0 + 3))) - orderOf (3 : ZMod 4)
-    norm_num [order_three 0, h4]
-  | succ n =>
-    simp only [a, A131577, Nat.succ_ne_zero, if_false, Nat.succ_sub_one, A090129]
-    rw [order_three (n + 1), order_three n, pow_succ' (2 : ℕ) (n + 1), pow_succ' (2 : ℕ) n]
+    have h2 : orderOf (3 : ZMod (2 ^ (0 + 2))) = 2 := by
+      have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+      have := orderOf_eq_prime_pow (p := 2) (n := 0) (x := (3 : ZMod 4)) (by decide) (by decide)
+      simpa using this
+    rw [h2, order_three 0]
+    norm_num
+  | succ m =>
+    rw [show m + 1 + 3 = (m + 1) + 3 by rfl, order_three (m + 1),
+      show m + 1 + 2 = m + 3 by ring, order_three m]
+    simp only [Nat.add_sub_cancel, if_neg (Nat.succ_ne_zero m)]
+    rw [pow_succ 2 (m + 1)]
+    have : 2 ^ (m + 1) = 2 * 2 ^ m := by rw [pow_succ]; ring
     omega
-
-end OMA.A155559
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a155559.main := OMA.A155559.solution_aux

@@ -1,67 +1,36 @@
 import OMAStatements.S_mo_331067
 import Mathlib
-open OMA.S_mo_331067
-noncomputable section
-private abbrev π := QuotientAddGroup.mk' (AddSubgroup.zmultiples (1 : ℝ))
-private def f (a : ℝ) : ℚ →+ C := π.comp ((AddMonoidHom.mulRight a).comp (Rat.castHom ℝ).toAddMonoidHom)
-private lemma fd (a : ℝ) (ha : a ≠ 0) : Dense ((f a).range : Set C) := by
-  change DenseRange (fun q : ℚ => π ((q : ℝ) * a))
-  have h : DenseRange (fun x : ℝ => (x : C)) := by
-    exact (QuotientAddGroup.mk'_surjective _).denseRange
-  have hr : DenseRange (fun q : ℚ => (q : ℝ)) := Rat.denseRange_cast
-  have hs : Function.Surjective (fun x : ℝ => x * a) := fun y => ⟨y / a, div_mul_cancel₀ y ha⟩
-  exact h.comp (hs.denseRange.comp hr (by fun_prop)) (by fun_prop)
-private lemma eqmod {x y : ℝ} (h : π x = π y) : ∃ n : ℤ, (n : ℝ) = x-y := by
-  have hh : π (x-y) = 0 := by simp [map_sub,h]
-  simpa using (AddCircle.coe_eq_zero_iff (1:ℝ)).mp hh
-private lemma half : π (1/2) ∉ (f (Real.sqrt 2)).range := by
-  rintro ⟨q,hq⟩
-  obtain ⟨n,hn⟩ := eqmod (show π ((q:ℝ)*Real.sqrt 2) = π (1/2) from hq)
-  by_cases h : q = 0
-  · subst q; norm_num at hn; have : (2:ℝ)*n = -1 := by linarith
-    have : 2*n = -1 := by exact_mod_cast this
+
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_331067.main) := by
+  intro h
+  have hK : Dense ((AddSubgroup.zmultiples ((Real.sqrt 2 : ℝ) : AddCircle (1:ℝ)) :
+      AddSubgroup _) : Set (AddCircle (1:ℝ))) := by
+    rw [AddSubgroup.coe_zmultiples]
+    have h2 := (AddCircle.denseRange_zsmul_coe_iff (a := Real.sqrt 2) (p := 1)).2
+      (by simpa using irrational_sqrt_two)
+    exact h2
+  obtain ⟨e⟩ := h ⊤ (AddSubgroup.zmultiples ((Real.sqrt 2 : ℝ) : AddCircle (1:ℝ)))
+    (by simp) hK
+  have hsub : Subsingleton (AddCircle (1:ℝ) ⧸ (⊤ : AddSubgroup (AddCircle (1:ℝ)))) :=
+    QuotientAddGroup.subsingleton_quotient_top
+  have hsub2 : Subsingleton
+      (AddCircle (1:ℝ) ⧸ AddSubgroup.zmultiples ((Real.sqrt 2 : ℝ) : AddCircle (1:ℝ))) :=
+    e.symm.injective.subsingleton
+  have h3 := hsub2.elim
+    (QuotientAddGroup.mk ((Real.sqrt 2 / 2 : ℝ) : AddCircle (1:ℝ))) 0
+  rw [QuotientAddGroup.eq_zero_iff, AddSubgroup.mem_zmultiples_iff] at h3
+  obtain ⟨n, hn⟩ := h3
+  rw [← AddCircle.coe_zsmul, ← sub_eq_zero, ← AddCircle.coe_sub,
+    AddCircle.coe_eq_zero_iff] at hn
+  obtain ⟨m, hm⟩ := hn
+  simp at hm
+  have hne : ((n:ℝ) - 1/2) ≠ 0 := by
+    intro h0
+    have h4 : (2*n : ℤ) = 1 := by exact_mod_cast (by linarith : (2*(n:ℝ)) = 1)
     omega
-  · apply irrational_sqrt_two ⟨((n:ℚ)+1/2)/q, ?_⟩
-    push_cast
-    apply (div_eq_iff (by exact_mod_cast h : (q:ℝ) ≠ 0)).2
-    linarith [mul_comm (Real.sqrt 2) (q:ℝ)]
-private lemma sat {x : C} (hx : 2 • x ∈ (f 1).range) : x ∈ (f 1).range := by
-  obtain ⟨r,rfl⟩ := QuotientAddGroup.mk'_surjective (AddSubgroup.zmultiples (1:ℝ)) x
-  obtain ⟨q,h⟩ := hx
-  change π ((q:ℝ) * 1) = 2 • π r at h
-  rw [two_nsmul, ← map_add] at h
-  obtain ⟨n,hn⟩ := eqmod h
-  refine ⟨(q-n)/2, ?_⟩
-  change π ((_ : ℚ) * (1:ℝ)) = π r
-  congr 1
-  push_cast
-  linarith
-theorem OMA.solution : type_of% @OMA.S_mo_331067.main := by
-  let H := (f 1).range
-  let K := (f (Real.sqrt 2)).range
-  refine ⟨H,K,?_,?_,fd 1 one_ne_zero,fd _ (by positivity),⟨?_⟩⟩
-  · intro h
-    have hh : π (Real.sqrt 2) ∈ H := h ▸ AddSubgroup.mem_top _
-    obtain ⟨q,hq⟩ := hh
-    change π ((q:ℝ) * 1) = π (Real.sqrt 2) at hq
-    obtain ⟨n,hn⟩ := eqmod hq
-    exact irrational_sqrt_two ⟨q-n,by push_cast; linarith⟩
-  · intro h
-    exact half (show π (1/2) ∈ K from h ▸ AddSubgroup.mem_top _)
-  · intro e
-    let y := QuotientAddGroup.mk' K (π (1/2))
-    have hy0 : 2 • (π (1/2) : C) = 0 := by
-      rw [← map_nsmul]
-      norm_num [two_nsmul, π, AddCircle.coe_eq_zero_iff]
-    have hy : 2 • y = 0 := by
-      change QuotientAddGroup.mk' K (2 • π (1/2)) = 0
-      rw [hy0, map_zero]
-    obtain ⟨x,hx⟩ := QuotientAddGroup.mk'_surjective H (e.symm y)
-    have h : 2 • x ∈ H := (QuotientAddGroup.eq_zero_iff _).mp (by
-      change QuotientAddGroup.mk' H (2 • x) = 0
-      rw [map_nsmul, hx, ← map_nsmul, hy, map_zero])
-    have hz := (QuotientAddGroup.eq_zero_iff x).mpr (sat h)
-    have hz' : e.symm y = 0 := hx ▸ hz
-    have hy' : y = 0 := e.symm.injective (by simpa using hz')
-    exact half ((QuotientAddGroup.eq_zero_iff (N := K) (π (1/2))).mp hy')
-end
+  have h5 : Real.sqrt 2 = (m:ℝ) / ((n:ℝ) - 1/2) := by
+    rw [eq_div_iff hne]
+    linarith
+  apply irrational_sqrt_two
+  rw [h5]
+  exact ⟨(m:ℚ)/((n:ℚ) - 1/2), by push_cast; ring⟩
