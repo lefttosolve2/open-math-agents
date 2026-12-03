@@ -1904,4 +1904,114 @@ theorem exp_bound_aux {e t : ℕ} (he : 3 ≤ e) (h : 2 ^ (e - 3) < (e + 1) * 2 
     omega
 
 #print axioms A323250.exp_bound_aux
+set_option maxHeartbeats 2400000 in
+/-- The exponent bound (conclusion (b) of the step R1.H1): if `k = p^e * r` is a solution,
+`e >= 2`, `r >= 2` and `p ∤ r`, then `e < 3t + 7` whenever `r <= 2^t`. -/
+theorem exponent_bound {p e r : ℕ} (hp : p.Prime) (he : 2 ≤ e) (hr : 2 ≤ r)
+    (hrp : ¬ p ∣ r)
+    (hcong : (p ^ e * r) ^ 3 ≡ (p ^ e * r).divisors.card
+      [MOD (p ^ e * r).divisors.sum id]) :
+    ∀ t : ℕ, r ≤ 2 ^ t → e < 3 * t + 7 := by
+  intro t hrt
+  have he1 : 1 ≤ e := by omega
+  have hcp : Nat.Coprime p r := hp.coprime_iff_not_dvd.mpr hrp
+  have hcop' : (p ^ e).Coprime r := by
+    simpa using hcp.pow e 1
+  have hσk : (p ^ e * r).divisors.sum id = (p ^ e).divisors.sum id * r.divisors.sum id :=
+    sigma_mul_coprime hcop'
+  have hτk : (p ^ e * r).divisors.card = (e + 1) * r.divisors.card := by
+    rw [card_mul_coprime hcop', card_pow_gen p e hp]
+  have hdd : (p ^ e).divisors.sum id ∣ (p ^ e * r).divisors.sum id := by
+    rw [hσk]
+    exact dvd_mul_right _ _
+  have hlast : (p ^ e * r) ^ 3 ≡ (e + 1) * r.divisors.card [MOD (p ^ e).divisors.sum id] := by
+    have h1 : (p ^ e * r) ^ 3 ≡ (e + 1) * r.divisors.card
+        [MOD (p ^ e * r).divisors.sum id] := by
+      rw [hτk] at hcong
+      exact hcong
+    exact h1.of_dvd hdd
+  have h1mod : p ^ (e + 1) ≡ 1 [MOD (p ^ e).divisors.sum id] := by
+    have hd : (p ^ e).divisors.sum id ∣ p ^ (e + 1) - 1 := sigma_dvd_gen p e hp
+    have hp1 : 1 ≤ p ^ (e + 1) := Nat.one_le_pow _ p hp.pos
+    have hσgt := pow_lt_sigma_gen p e hp he1
+    have h2 : 1 ≤ p ^ e := Nat.one_le_pow _ p hp.pos
+    exact modEq_one_of_dvd hd hp1 (by omega)
+  have hpow : p ^ (3 * e) ≡ p ^ (e - 2) [MOD (p ^ e).divisors.sum id] := by
+    have h2 := h1mod.pow 2
+    have e1 : (p ^ (e + 1)) ^ 2 = p ^ (2 * e + 2) := by
+      rw [← pow_mul]; congr 1; ring
+    rw [e1, show (1 : ℕ) ^ 2 = 1 by norm_num] at h2
+    have h3 := h2.mul_right (p ^ (e - 2))
+    have e2 : p ^ (2 * e + 2) * p ^ (e - 2) = p ^ (3 * e) := by
+      rw [← pow_add]; congr 1; omega
+    rwa [e2, one_mul] at h3
+  have hk3mod : (p ^ e * r) ^ 3 ≡ p ^ (e - 2) * r ^ 3 [MOD (p ^ e).divisors.sum id] := by
+    rw [show (p ^ e * r) ^ 3 = p ^ (3 * e) * r ^ 3 by ring]
+    exact hpow.mul_right (r ^ 3)
+  have hred : p ^ (e - 2) * r ^ 3 ≡ (e + 1) * r.divisors.card [MOD (p ^ e).divisors.sum id] :=
+    hk3mod.symm.trans hlast
+  have hmain : r ^ 3 ≡ (e + 1) * r.divisors.card * p ^ 3 [MOD (p ^ e).divisors.sum id] := by
+    have h2 := hred.mul_right (p ^ 3)
+    have e1 : p ^ (e - 2) * r ^ 3 * p ^ 3 = p ^ (e + 1) * r ^ 3 := by
+      rw [show p ^ (e - 2) * r ^ 3 * p ^ 3 = p ^ (e - 2) * p ^ 3 * r ^ 3 by ring]
+      rw [← pow_add]
+      congr 2
+      omega
+    rw [e1] at h2
+    have h3 : p ^ (e + 1) * r ^ 3 ≡ r ^ 3 [MOD (p ^ e).divisors.sum id] := by
+      have h4 := h1mod.mul_right (r ^ 3)
+      simpa using h4
+    exact h3.symm.trans h2
+  have hnp : ¬ (p ^ 3 ∣ r ^ 3) := by
+    intro hx
+    have h1 : p ∣ r ^ 3 := dvd_trans (dvd_pow_self p (by norm_num : 3 ≠ 0)) hx
+    exact hrp (hp.dvd_of_dvd_pow h1)
+  have hσgt := pow_lt_sigma_gen p e hp he1
+  by_cases hle : (e + 1) * r.divisors.card * p ^ 3 ≤ r ^ 3
+  · have hdvd : (p ^ e).divisors.sum id ∣ r ^ 3 - (e + 1) * r.divisors.card * p ^ 3 :=
+      dvd_of_modEq_of_le hmain hle
+    have hpos : r ^ 3 - (e + 1) * r.divisors.card * p ^ 3 ≠ 0 := by
+      intro hz
+      have heq : r ^ 3 = (e + 1) * r.divisors.card * p ^ 3 := by omega
+      exact hnp (by rw [heq]; exact dvd_mul_left _ _)
+    have hge : (p ^ e).divisors.sum id ≤ r ^ 3 - (e + 1) * r.divisors.card * p ^ 3 :=
+      Nat.le_of_dvd (Nat.pos_of_ne_zero hpos) hdvd
+    have hpe : p ^ e < r ^ 3 := by omega
+    have h1 : 2 ^ e ≤ p ^ e := Nat.pow_le_pow_left hp.two_le e
+    have h2 : r ^ 3 ≤ (2 ^ t) ^ 3 := Nat.pow_le_pow_left hrt 3
+    have h3 : ((2 : ℕ) ^ t) ^ 3 = 2 ^ (3 * t) := by
+      rw [← pow_mul]; congr 1; ring
+    have h4 : 2 ^ e < 2 ^ (3 * t) := by omega
+    have h5 : e < 3 * t := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).mp h4
+    omega
+  · push_neg at hle
+    have hdvd : (p ^ e).divisors.sum id ∣ (e + 1) * r.divisors.card * p ^ 3 - r ^ 3 :=
+      dvd_of_modEq_of_le hmain.symm (le_of_lt hle)
+    have hpos : (e + 1) * r.divisors.card * p ^ 3 - r ^ 3 ≠ 0 := by
+      intro hz
+      have heq : r ^ 3 = (e + 1) * r.divisors.card * p ^ 3 := by omega
+      exact hnp (by rw [heq]; exact dvd_mul_left _ _)
+    have hge : (p ^ e).divisors.sum id ≤ (e + 1) * r.divisors.card * p ^ 3 - r ^ 3 :=
+      Nat.le_of_dvd (Nat.pos_of_ne_zero hpos) hdvd
+    have hpe : p ^ e < (e + 1) * r.divisors.card * p ^ 3 := by omega
+    rcases eq_or_lt_of_le he with he2 | he3
+    · subst he2
+      omega
+    · have h1 : p ^ (e - 3) * p ^ 3 = p ^ e := by
+        rw [← pow_add]
+        congr 1
+        omega
+      have h2 : p ^ (e - 3) < (e + 1) * r.divisors.card := by
+        have h3 : p ^ (e - 3) * p ^ 3 < ((e + 1) * r.divisors.card) * p ^ 3 := by
+          calc p ^ (e - 3) * p ^ 3 = p ^ e := h1
+            _ < (e + 1) * r.divisors.card * p ^ 3 := hpe
+        exact Nat.lt_of_mul_lt_mul_right h3
+      have h5 : (e + 1) * r.divisors.card ≤ (e + 1) * r :=
+        Nat.mul_le_mul_left _ (Nat.card_divisors_le_self r)
+      have h6 : (e + 1) * r ≤ (e + 1) * 2 ^ t := Nat.mul_le_mul_left _ hrt
+      have h7 : 2 ^ (e - 3) ≤ p ^ (e - 3) := Nat.pow_le_pow_left hp.two_le _
+      have h8 : 2 ^ (e - 3) < (e + 1) * 2 ^ t := by omega
+      exact exp_bound_aux (by omega) h8
 
+#print axioms A323250.exponent_bound
+end A323250
