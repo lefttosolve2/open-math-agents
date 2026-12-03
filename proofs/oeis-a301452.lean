@@ -32,7 +32,6 @@ end SunWitness
 
 namespace TwoThree
 
-/-- The prime factor list of the group order supplies all tests in Édouard Lucas's criterion. -/
 private theorem checkLucas (p : ℕ) (a : ZMod p) (factors : List ℕ)
     (hprod : factors.prod = p - 1) (ha : a ^ (p - 1) = 1)
     (hf : ∀ q ∈ factors, Nat.Prime q ∧ a ^ ((p - 1) / q) ≠ 1) : Nat.Prime p := by
@@ -42,17 +41,6 @@ private theorem checkLucas (p : ℕ) (a : ZMod p) (factors : List ℕ)
   obtain ⟨r, hr, hqr⟩ := (Nat.prime_iff.mp hq).dvd_prod_iff.mp hdiv
   obtain rfl := (Nat.prime_dvd_prime_iff_eq hq (hf r hr).1).mp hqr
   exact (hf q hr).2
-
-private theorem middlePrime : Nat.Prime 31404937 := by
-  apply checkLucas _ 5 [2, 2, 2, 3, 23, 56893] (by decide) (by reduce_mod_char)
-  intro q h
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl | rfl | rfl | rfl
-  all_goals
-    constructor
-    · norm_num
-    · reduce_mod_char
-      decide
 
 theorem largePrime₁ : Nat.Prime 1237480423 := by
   apply checkLucas _ 3 [2, 3, 17, 347, 34963] (by decide) (by reduce_mod_char)
@@ -65,16 +53,7 @@ theorem largePrime₁ : Nat.Prime 1237480423 := by
     · reduce_mod_char
       decide
 
-theorem largePrime₂ : Nat.Prime 188429623 := by
-  apply checkLucas _ 3 [2, 3, 31404937] (by decide) (by reduce_mod_char)
-  intro q h
-  simp only [List.mem_cons, List.not_mem_nil, or_false] at h
-  rcases h with rfl | rfl | rfl
-  all_goals
-    constructor
-    · first | exact middlePrime | norm_num
-    · reduce_mod_char
-      decide
+theorem largePrime₂ : Nat.Prime 188429623 := by norm_num
 
 end TwoThree
 
@@ -95,15 +74,10 @@ private def candidates : List ℕ :=
    18301, 23629, 28559, 37663, 67399, 100799, 247759, 381373, 386047, 533399, 2100559,
    2639999, 5849413, 9034511, 188429623, 1237480423]
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 12000 in
 private theorem candidate_prime {p : ℕ} (hp : p ∈ candidates) : p.Prime ∧ (p % 8 = 5 ∨ p % 8 = 7) := by
   simp [candidates] at hp
-  rcases hp with
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-    rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> constructor <;> first | exact largePrime₁ | exact largePrime₂ | norm_num
+  repeat' rcases hp with rfl | hp
+  all_goals constructor <;> first | exact largePrime₁ | exact largePrime₂ | norm_num
 
 private def remainder (m k : ℕ) : ℕ := 386749710995 ^ 2 - m * 4 ^ k
 
