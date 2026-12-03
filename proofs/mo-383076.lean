@@ -1,56 +1,72 @@
 import OMAStatements.S_mo_383076
 
-open MeasureTheory OMA.S_mo_383076
+/-!
+An arbitrary vector extends from the identity to an equivariant function supported on the subgroup.
+Two representatives of a coset differ by right multiplication by a subgroup element.
+The preimage of $[0,2]$ under doubling is $[0,1]$.
+-/
+
+open OMA.S_mo_383076 MeasureTheory
+
+private theorem pairing_iff {G V : Type*} [Group G] [NormedAddCommGroup V]
+    [InnerProductSpace ℂ V] (K : Subgroup G) (D : K →* (V ≃ₗ[ℂ] V)) :
+    PreservesPairing D ↔
+      ∀ (f g : G → V), EquivariantOnRight D f → EquivariantOnRight D g →
+        ∀ x (k : K), inner ℂ (f (x * k)) (g (x * k)) = inner ℂ (f x) (g x) := by
+  constructor
+  · intro h f g hf hg x k
+    rw [hf x k, hg x k]
+    exact h k⁻¹ (f x) (g x)
+  · intro h
+    classical
+    let f (u : V) (x : G) : V := if hx : x ∈ K then D (⟨x, hx⟩ : K)⁻¹ u else 0
+    have hf (u : V) : EquivariantOnRight D (f u) := by
+      intro x k
+      by_cases hx : x ∈ K
+      · have hxk : x * (k : G) ∈ K := K.mul_mem hx k.property
+        have hmul : (⟨x * (k : G), hxk⟩ : K) = (⟨x, hx⟩ : K) * k := rfl
+        simp only [f, dif_pos hx, dif_pos hxk, hmul, mul_inv_rev, map_mul, LinearEquiv.mul_apply]
+      · have hxk : x * (k : G) ∉ K := fun hh => hx ((K.mul_mem_cancel_right k.property).1 hh)
+        simp [f, dif_neg hx, dif_neg hxk]
+    have hfK (u : V) (k : K) : f u k = D k⁻¹ u := by
+      simp [f, k.property]
+    intro k u v
+    have h' := h (f u) (f v) (hf u) (hf v) 1 k⁻¹
+    change inner ℂ (f u (1 * ↑(k⁻¹))) (f v (1 * ↑(k⁻¹))) =
+      inner ℂ (f u ↑(1 : K)) (f v ↑(1 : K)) at h'
+    simpa only [one_mul, hfK, inv_inv, inv_one, map_one, LinearEquiv.coe_one, id_eq] using h'
+
+private theorem section_pairing {G V : Type*} [Group G] [NormedAddCommGroup V]
+    [InnerProductSpace ℂ V] (K : Subgroup G) [MeasurableSpace (G ⧸ K)]
+    (D : K →* (V ≃ₗ[ℂ] V)) (f g : G → V)
+    (s t : G ⧸ K → G) (μ : Measure (G ⧸ K))
+    (hD : PreservesPairing D) (hf : EquivariantOnRight D f) (hg : EquivariantOnRight D g)
+    (hs : ∀ q, (s q : G ⧸ K) = q) (ht : ∀ q, (t q : G ⧸ K) = q) :
+    (∫ q, inner ℂ (f (s q)) (g (s q)) ∂μ) =
+      (∫ q, inner ℂ (f (t q)) (g (t q)) ∂μ) := by
+  apply integral_congr_ae
+  apply Filter.Eventually.of_forall
+  intro q
+  let k : K := ⟨(s q)⁻¹ * t q, QuotientGroup.eq.mp ((hs q).trans (ht q).symm)⟩
+  have hk : s q * (k : G) = t q := by simp [k]
+  have h := (pairing_iff K D).mp hD f g hf hg (s q) k
+  rw [hk] at h
+  exact h.symm
+
+private theorem doubling_not_preserving :
+    ¬ MeasurePreserving (fun x : ℝ => x + x) volume volume := by
+  intro h
+  have hpre : (fun x : ℝ => x + x) ⁻¹' Set.Icc 0 2 = Set.Icc 0 1 := by
+    ext x
+    change (0 ≤ x + x ∧ x + x ≤ 2) ↔ (0 ≤ x ∧ x ≤ 1)
+    constructor <;> rintro ⟨hl, hu⟩ <;> constructor <;> linarith
+  have hvol := h.measure_preimage (s := Set.Icc 0 2) measurableSet_Icc.nullMeasurableSet
+  rw [hpre, Real.volume_Icc, Real.volume_Icc] at hvol
+  norm_num at hvol
 
 theorem OMA.solution : type_of% @OMA.S_mo_383076.main := by
-  classical
-  refine ⟨?_, ?_, inferInstance, ?_⟩
+  refine ⟨?_, ?_, inferInstance, doubling_not_preserving⟩
   · intro G V _ _ _ K D
-    constructor
-    · intro h f g hf hg x k
-      rw [hf x k, hg x k]
-      exact h k⁻¹ (f x) (g x)
-    · intro h k u v
-      let F (u : V) (x : G) : V :=
-        if hx : x ∈ K then D ((⟨x, hx⟩ : K)⁻¹) u else 0
-      have hF (u : V) : EquivariantOnRight D (F u) := by
-        intro x j
-        by_cases hx : x ∈ K
-        · have hxj : x * (j : G) ∈ K := K.mul_mem hx j.property
-          have hsub : (⟨x * (j : G), hxj⟩ : K) = (⟨x, hx⟩ : K) * j := rfl
-          dsimp only [F]
-          rw [dif_pos hxj, dif_pos hx, hsub, mul_inv_rev, map_mul, LinearEquiv.mul_apply]
-        · have hxj : x * (j : G) ∉ K := by
-            intro hp
-            have hh := K.mul_mem hp (K.inv_mem j.property)
-            exact hx (by simpa using hh)
-          simp [F, hx, hxj]
-      have h1 (w : V) : F w 1 = w := by
-        have hone : (⟨1, K.one_mem⟩ : K) = 1 := rfl
-        simp only [F, dif_pos K.one_mem, hone, inv_one, map_one]
-        rfl
-      have hk (w : V) : F w (k⁻¹ : K) = D k w := by
-        have hmem : (↑(k⁻¹ : K) : G) ∈ K := (k⁻¹).property
-        have he : (⟨(↑(k⁻¹ : K) : G), hmem⟩ : K) = k⁻¹ := rfl
-        simp only [F, dif_pos hmem, he, inv_inv]
-      have hh := h (F u) (F v) (hF u) (hF v) 1 k⁻¹
-      rw [one_mul, h1, h1, hk, hk] at hh
-      exact hh
-  · intro G V _ _ _ K _ D f g s t μ h hf hg hs ht
-    apply integral_congr_ae
-    filter_upwards [] with q
-    have heq : (t q : G ⧸ K) = s q := (ht q).trans (hs q).symm
-    let k : K := ⟨(t q)⁻¹ * s q, QuotientGroup.eq.mp heq⟩
-    have hs' : s q = t q * (k : G) := by simp [k]
-    rw [hs', hf (t q) k, hg (t q) k]
-    exact h k⁻¹ _ _
-  · intro h
-    have hm := congrArg (fun m : Measure ℝ => m (Set.Icc (0 : ℝ) 1)) h.map_eq
-    rw [Measure.map_apply h.measurable measurableSet_Icc] at hm
-    have hpre : (fun x : ℝ => x + x) ⁻¹' Set.Icc (0 : ℝ) 1 = Set.Icc 0 (1 / 2) := by
-      ext x
-      change (0 ≤ x + x ∧ x + x ≤ 1) ↔ (0 ≤ x ∧ x ≤ 1 / 2)
-      constructor <;> intro hx <;> constructor <;> linarith [hx.1, hx.2]
-    rw [hpre, Real.volume_Icc, Real.volume_Icc] at hm
-    have hreal := congrArg ENNReal.toReal hm
-    norm_num at hreal
+    exact pairing_iff K D
+  · intro G V _ _ _ K _ D f g s t μ
+    exact section_pairing K D f g s t μ
