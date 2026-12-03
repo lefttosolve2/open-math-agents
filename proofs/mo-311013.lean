@@ -778,4 +778,240 @@ theorem incenter_coordinates {p : Triple} (hp : represents sides sides p) (i : F
 end
 end ElkiesCoordinates.IncenterExample
 
+namespace ElkiesCoordinates.Isosceles
+noncomputable section
+
+/-- The positive root that selects the point on the axis of symmetry. -/
+def axisRoot (q t : ℝ) : ℝ :=
+  let B := 2-t*(1-q)
+  (B + Real.sqrt (B^2+4*(t+2)*t*q)) / (2*(t+2))
+
+theorem root_equation {q t : ℝ} (hq : 0 < q) (hq1 : q < 1) (ht : 0 < t) :
+    q < axisRoot q t ∧ axisRoot q t < 1 ∧
+    t*(1+axisRoot q t)*(axisRoot q t-q) = 2*axisRoot q t*(1-axisRoot q t) := by
+  let A := t+2
+  let B := 2-t*(1-q)
+  let D := Real.sqrt (B^2+4*A*t*q)
+  let k := axisRoot q t
+  have ha : 0 < A := by dsimp [A]; linarith
+  have hp : 0 < 4*A*t*q := by positivity
+  have dd : D^2 = B^2+4*A*t*q := Real.sq_sqrt (by nlinarith only [sq_nonneg B,hp])
+  have dn : 0 ≤ D := Real.sqrt_nonneg _
+  have bd : -B < D := by
+    by_contra! h
+    have zz : D^2 ≤ (-B)^2 := by nlinarith only [mul_nonneg (sub_nonneg.mpr h) (by linarith : 0 ≤ -B+D)]
+    nlinarith only [zz,dd,hp]
+  have hk : 0 < k := div_pos (by linarith only [bd] : 0 < B+D) (by positivity : 0 < 2*A)
+  have kv : 2*A*k=B+D := by change 2*A*((B+D)/(2*A))=B+D; field_simp
+  have poly : A*k^2-B*k=t*q := by
+    have zz : (2*A*k-B)^2=D^2 := by rw [kv]; ring
+    apply (mul_left_cancel₀ (a:=4*A) (by positivity : 4*A≠0))
+    nlinarith only [zz,dd]
+  have slope : 0 < A*k-B := by
+    have z : 0 < (A*k-B)*k := by nlinarith only [poly, mul_pos ht hq]
+    exact pos_of_mul_pos_left z hk.le
+  have factor (z : ℝ) :
+      A*z^2-B*z-t*q = (z-k)*(A*z+(A*k-B)) := by linear_combination poly
+  have below : A*q^2-B*q-t*q < 0 := by
+    dsimp [A,B]
+    nlinarith only [mul_neg_of_pos_of_neg hq (sub_neg.mpr hq1)]
+  have above : 0 < A*1^2-B*1-t*q := by
+    dsimp [A,B]
+    nlinarith only [mul_pos ht (sub_pos.mpr hq1)]
+  rw [factor] at below above
+  have kq : q < k := sub_neg.mp (neg_of_mul_neg_left below (by positivity))
+  have k1 : k < 1 := sub_pos.mp (pos_of_mul_pos_left above (by positivity))
+  refine ⟨kq,k1,?_⟩
+  change t*(1+k)*(k-q)=2*k*(1-k)
+  dsimp [A,B] at poly
+  linarith only [poly]
+
+end
+end ElkiesCoordinates.Isosceles
+
+namespace ElkiesCoordinates.Isosceles
+open OMA.S_mo_311013
+noncomputable section
+
+def sides (b : ℝ) : Triple := ![2,b,b]
+def weights (y : ℝ) : Triple := ![y,(1-y)/2,(1-y)/2]
+def ratios (t : ℝ) : Triple := ![t,1,1]
+
+private theorem square_root {x z : ℝ} (hz : 0 ≤ z) (eq : x = z^2) :
+    Real.sqrt x = z := by rw [eq, Real.sqrt_sq hz]
+
+private theorem axis_geometry {b h y L : ℝ} (hb : 0 < b) (hh : 0 < h) (hy : y < 1)
+    (hL : 0 ≤ L) (leg : b^2 = 1+h^2) (sqL : L^2 = 1+(h*y)^2) :
+    twiceArea (sides b) = 2*h ∧
+    perimeter (sides b) (weights y) 0 = 2+2*L ∧
+    perimeter (sides b) (weights y) 1 = b+L+h*(1-y) ∧
+    perimeter (sides b) (weights y) 2 = b+L+h*(1-y) := by
+  let v := (1-y)/2
+  have ds : diagonal (cosine b 2 b) (b*y) (2*v) = L := by
+    apply square_root hL
+    dsimp [cosine,v]
+    rw [sqL]
+    field_simp [hb.ne']
+    linear_combination (2*y^2) * leg
+  have ds' : diagonal (cosine b b 2) (2*v) (b*y) = L := by
+    calc
+      _ = diagonal (cosine b 2 b) (b*y) (2*v) := by
+        unfold diagonal cosine
+        congr 1
+        ring
+      _ = L := ds
+  have dt : diagonal (cosine 2 b b) (b*v) (b*v) = h*(1-y) := by
+    apply square_root (mul_nonneg hh.le (sub_nonneg.mpr hy.le))
+    dsimp [cosine,v]
+    field_simp [hb.ne']
+    linear_combination (4*(1-y)^2) * leg
+  have mass' : y+v+v=1 := by dsimp [v]; ring
+  have mass'' : v+v+y=1 := by linarith
+  have mass''' : v+y+v=1 := by linarith
+  refine ⟨?_,?_,?_,?_⟩
+  · change Real.sqrt ((2+b+b)*(b+b-2)*(b+2-b)*(2+b-b))/2 = 2*h
+    rw [square_root (z:=4*h) (by positivity)]
+    · ring
+    · linear_combination 16*leg
+  · change face 2 b b y v v = _
+    unfold face
+    rw [mass',ds]
+    ring
+  · change face b b 2 v v y = _
+    unfold face
+    rw [mass'',ds',dt]
+    ring
+  · change face b 2 b v y v = _
+    unfold face
+    rw [mass''',ds',dt]
+    ring
+
+def legLength (q : ℝ) : ℝ := (1+q^2)/(2*q)
+def height (q : ℝ) : ℝ := (1-q^2)/(2*q)
+def apexWeight (q k : ℝ) : ℝ := q*(1-k^2)/(k*(1-q^2))
+
+private theorem leg_circle {q : ℝ} (hq : 0 < q) :
+    (legLength q)^2 = 1+(height q)^2 := by
+  dsimp [legLength,height]
+  field_simp [hq.ne']
+  ring
+
+/-- In units in which the equal half-base has length one, the leg is
+`(1+q²)/(2q)`. This gives the barycentric coordinates in radicals for every
+positive reflection-symmetric triple of prescribed inradii. -/
+theorem radical_coordinates {q t : ℝ} (hq : 0 < q) (hq1 : q < 1) (ht : 0 < t) :
+    represents (sides (legLength q)) (ratios t) (weights (apexWeight q (axisRoot q t))) := by
+  let k := axisRoot q t
+  obtain ⟨kq,k1,eq⟩ := root_equation hq hq1 ht
+  change q < k at kq
+  change k < 1 at k1
+  change t*(1+k)*(k-q) = 2*k*(1-k) at eq
+  have hk := hq.trans kq
+  let b := legLength q
+  let h := height q
+  let L := legLength k
+  let y := apexWeight q k
+  have Q : 0 < 1-q^2 := by nlinarith only [mul_pos (sub_pos.mpr hq1) (by linarith : 0 < 1+q)]
+  have K : 0 < 1-k^2 := by nlinarith only [mul_pos (sub_pos.mpr k1) (by linarith : 0 < 1+k)]
+  have hb : 0 < b := div_pos (by positivity) (by positivity)
+  have hh : 0 < h := div_pos Q (by positivity)
+  have hL : 0 < L := div_pos (by positivity) (by positivity)
+  have hy : 0 < y := div_pos (mul_pos hq K) (mul_pos hk Q)
+  have hy1 : y < 1 := by
+    apply (div_lt_one (mul_pos hk Q)).2
+    nlinarith only [mul_pos (sub_pos.mpr kq) (by positivity : 0 < 1+k*q)]
+  have ys : h*y=height k := by
+    dsimp [h,y,height,apexWeight]
+    field_simp [hq.ne',hk.ne',Q.ne']
+  have circle : L^2=1+(h*y)^2 := by rw [ys]; exact leg_circle hk
+  obtain ⟨area,A,B,C⟩ := axis_geometry hb hh hy1 hL.le (leg_circle hq) circle
+  have hK : 0 < 1+k := by positivity
+  have pK : 0 < 1+k*q := by positivity
+  have eqA : 2*h*y/(2+2*L) = (1-k)/(1+k) := by
+    rw [mul_assoc,ys]
+    dsimp [height,L,legLength]
+    field_simp [hk.ne',hK.ne']
+    ring
+  have perB : b+L+h*(1-y)=(1+k*q)/q := by
+    have a1 : b+h=1/q := by dsimp [b,h,height,legLength]; field_simp; ring
+    have a2 : L-height k=k := by dsimp [L,legLength,height]; field_simp [hk.ne']; ring
+    rw [show (1+k*q)/q=1/q+k by field_simp [hq.ne']]
+    linarith only [a1,a2,ys]
+  have eqB : 2*h*((1-y)/2)/(b+L+h*(1-y))=(k-q)/(2*k) := by
+    rw [perB]
+    dsimp [h,y,height,apexWeight]
+    field_simp [hq.ne',hk.ne',Q.ne',pK.ne']
+    ring
+  have aRatio : (1-k)/(1+k) = (k-q)/(2*k)*t := by
+    field_simp [hK.ne',hk.ne']
+    linarith only [eq]
+  refine ⟨?_,?_,(k-q)/(2*k),div_pos (sub_pos.mpr kq) (by positivity),?_⟩
+  · intro j
+    fin_cases j
+    · exact hy
+    · exact div_pos (sub_pos.mpr hy1) (by norm_num)
+    · exact div_pos (sub_pos.mpr hy1) (by norm_num)
+  · change y+(1-y)/2+(1-y)/2=1
+    ring
+  · intro j
+    fin_cases j
+    · change twiceArea (sides b)*y/perimeter (sides b) (weights y) 0=(k-q)/(2*k)*t
+      rw [area,A,eqA,aRatio]
+    · change twiceArea (sides b)*((1-y)/2)/perimeter (sides b) (weights y) 1=(k-q)/(2*k)*1
+      rw [area,B,eqB,mul_one]
+    · change twiceArea (sides b)*((1-y)/2)/perimeter (sides b) (weights y) 2=(k-q)/(2*k)*1
+      rw [area,C,eqB,mul_one]
+
+/-- Shape parameter computed directly from the leg length after normalizing the base to two. -/
+def shape (b : ℝ) : ℝ := 1/(b+Real.sqrt (b^2-1))
+
+private theorem shape_data {b : ℝ} (hb : 1 < b) :
+    0 < shape b ∧ shape b < 1 ∧ legLength (shape b) = b := by
+  let h := Real.sqrt (b^2-1)
+  have sq : 0 < b^2-1 := by nlinarith only [mul_pos (sub_pos.mpr hb) (by linarith : 0 < b+1)]
+  have hh : 0 < h := Real.sqrt_pos.mpr sq
+  have den : 1 < b+h := by linarith
+  have hd : 0 < b+h := by linarith
+  have hq : 0 < shape b := one_div_pos.mpr hd
+  have s : h^2=b^2-1 := Real.sq_sqrt sq.le
+  have qeq : shape b=b-h := (div_eq_iff hd.ne').2 (by nlinarith only [s])
+  have inv : 1/shape b=b+h := by dsimp [shape,h]; simp
+  refine ⟨hq, (div_lt_one hd).2 den, ?_⟩
+  calc
+    legLength (shape b) = (shape b+1/shape b)/2 := by dsimp [legLength]; field_simp [hq.ne']; ring
+    _ = b := by rw [inv,qeq]; ring
+
+/-- In a triangle with sides `2,b,b` and target inradii `t:1:1`, this explicit
+square-root formula gives the three normalized barycentric coordinates. -/
+theorem radical_coordinates_from_sides (b t : ℝ) (hb : 1 < b) (ht : 0 < t) :
+    represents (sides b) (ratios t)
+      (weights (apexWeight (shape b) (axisRoot (shape b) t))) := by
+  obtain ⟨hq,hq1,leg⟩ := shape_data hb
+  simpa only [leg] using radical_coordinates hq hq1 ht
+
+/-- For a triangle with sides proportional to 6, 5, 5, prescribing its incenter
+ratio gives apex coordinate `(21√41-81)/128`. The two base coordinates are
+equal and each is half the remainder. -/
+theorem incenter_655 :
+    represents (sides (5/3)) (ratios (6/5)) (weights ((21*Real.sqrt 41-81)/128)) := by
+  have ds : (Real.sqrt 41)^2=41 := Real.sq_sqrt (by norm_num)
+  have rt : axisRoot (1/3) (6/5) = (3+Real.sqrt 41)/16 := by
+    have eval : Real.sqrt ((2-(6/5)*(1-1/3))^2+4*(6/5+2)*(6/5)*(1/3)) = 2*Real.sqrt 41/5 := by
+      apply square_root (by positivity)
+      nlinarith only [ds]
+    dsimp only [axisRoot]
+    rw [eval]
+    ring
+  have yy : apexWeight (1/3) ((3+Real.sqrt 41)/16) = (21*Real.sqrt 41-81)/128 := by
+    dsimp [apexWeight]
+    have pos : 0 < 3+Real.sqrt 41 := by positivity
+    field_simp [pos.ne']
+    nlinarith only [ds]
+  have coord := radical_coordinates (q:=1/3) (t:=6/5) (by norm_num) (by norm_num) (by norm_num)
+  rw [rt,yy,show legLength (1/3) = 5/3 by norm_num [legLength]] at coord
+  exact coord
+
+end
+end ElkiesCoordinates.Isosceles
+
 theorem OMA.solution : type_of% @OMA.S_mo_311013.main := ElkiesCoordinates.coordinates
