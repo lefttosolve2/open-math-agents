@@ -1848,4 +1848,41 @@ theorem large_prime_window_gen {p r e : ℕ} (hp : p.Prime) (he : 2 ≤ e) (hr :
   · exact h1
 
 #print axioms A323250.large_prime_window_gen
+
+/-- `3(j+6)+4 <= 2 * 2^(j+6)`. -/
+theorem two_pow_linear_aux : ∀ j : ℕ, 3 * (j + 6) + 4 ≤ 2 * 2 ^ (j + 6) := by
+  intro j
+  induction j with
+  | zero => norm_num
+  | succ n ih =>
+      have e1 : 2 ^ (n + 1 + 6) = 2 * 2 ^ (n + 6) := by
+        rw [show n + 1 + 6 = (n + 6) + 1 by omega, pow_succ]
+        ring
+      rw [e1]
+      nlinarith
+
+/-- `2 * 2^k >= 3k + 4` for `k >= 6`. -/
+theorem two_pow_linear {k : ℕ} (hk : 6 ≤ k) : 3 * k + 4 ≤ 2 * 2 ^ k := by
+  obtain ⟨j, rfl⟩ : ∃ j, k = j + 6 := ⟨k - 6, by omega⟩
+  exact two_pow_linear_aux j
+
+/-- If `2^k < k + t + 4` then `k < 2t + 4`. -/
+theorem exp_small_imp {k t : ℕ} (h : 2 ^ k < k + t + 4) : k < 2 * t + 4 := by
+  by_contra hc
+  push_neg at hc
+  have hk : 6 ≤ k := by
+    by_contra hk6
+    push_neg at hk6
+    have ht0 : t = 0 := by omega
+    subst ht0
+    interval_cases k <;> norm_num at h
+  have h1 : 3 * k + 4 ≤ 2 * 2 ^ k := two_pow_linear hk
+  have h3 : 2 * 2 ^ k < 2 * (k + t + 4) := by omega
+  have h2 : 2 * (k + t + 4) ≤ 3 * k + 4 := by omega
+  omega
+
+#print axioms A323250.two_pow_linear
+#print axioms A323250.exp_small_imp
+#print axioms A323250.large_prime_window_gen
+
 end A323250
