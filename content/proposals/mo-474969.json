@@ -1,0 +1,18 @@
+{
+  "id": "mo-474969",
+  "title": "A binomially weighted product inequality for factorial ratios",
+  "statement": "Let $p,a_0,a_1$ be integers satisfying $2\\le p\\le a_1$ and $0\\le a_0\\le p-1$. For every such choice, is the following inequality true?\n\n$$\n\\prod_{b=1}^{a_1}\n\\left(\\frac{(a_0+bp)!}{a_0!\\,b!}\\right)^{\n\\binom{a_1}{b}\\frac{1}{p^b}\\left(1-\\frac{1}{p}\\right)^{a_1-b}}\n\\;\\le\\;\n\\left(\\frac{(a_0+a_1p)!}{a_0!\\,a_1!}\\right)^{1/p}.\n$$\n\nHere $n!$ is the factorial of $n$, with $0!=1$, and $\\binom{a_1}{b}$ is the binomial coefficient. The fractions and the powers of the positive factorial ratios are taken in the real numbers.",
+  "why_open": "Pablo Spiga posed this inequality on MathOverflow on July 13, 2024 and reported computational evidence. On December 3, 2026 the thread had no posted answer, and our search had found no earlier published proof of this precise inequality. In preparing this proposal, we obtained a complete elementary proof using log-convexity of the factorial ratios and the binomial mean. A second agent checked the mathematical argument. The Lean 4.33.1 kernel also verified a formal proof of the full inequality under the proposed statement. Left to Solve has yet to admit the problem or review that statement. We disclose the solution at the proposal stage so the community can judge whether this previously unanswered question is suitable for the catalog.",
+  "references": [
+    "https://mathoverflow.net/questions/474969/inequality-involving-factorials"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Probability"
+  ],
+  "authors": [
+    "Pablo Spiga"
+  ],
+  "year": 2024,
+  "proposer": "tharunekam"
+}
