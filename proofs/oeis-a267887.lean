@@ -9,11 +9,8 @@ therefore row `n` followed by two ON cells, so `a (n + 3) = 100 * a (n + 2) + 11
 
 namespace OMA.S_oeis_a267887
 
-open PowerSeries
-
-lemma eca_iff (l c r : Bool) : eca 237 l c r = true ↔
-    ¬((¬l = true ∧ ¬c = true ∧ r = true) ∨ (l = true ∧ ¬c = true ∧ ¬r = true)) := by
-  cases l <;> cases c <;> cases r <;> decide
+lemma eca_iff : ∀ l c r : Bool, eca 237 l c r = true ↔
+    c = true ∨ (l = true ↔ r = true) := by decide
 
 lemma state_iff (t : ℕ) : ∀ i : ℤ, state (t + 2) i = true := by
   have r1 : ∀ i : ℤ, state 1 i = true ↔ ¬(i = -1 ∨ i = 1) := fun i => by
@@ -23,17 +20,14 @@ lemma state_iff (t : ℕ) : ∀ i : ℤ, state (t + 2) i = true := by
   | succ t ih => intro i; rw [state, ih, ih, ih]; rfl
 
 lemma a_step (n : ℕ) : a (n + 3) = 100 * a (n + 2) + 11 := by
-  unfold a
-  simp only [show ∀ i, state (n + 3) i = true from state_iff (n + 1), state_iff n, ↓reduceIte]
-  rw [show 2 * (n + 3) + 1 = 2 * (n + 2) + 1 + 1 + 1 from rfl, Finset.sum_range_succ,
-    Finset.sum_range_succ, Finset.mul_sum, add_assoc,
-    show 2 * (n + 3) - (2 * (n + 2) + 1) = 1 by omega,
-    show 2 * (n + 3) - (2 * (n + 2) + 1 + 1) = 0 by omega]
-  congr 1
-  refine Finset.sum_congr rfl fun k hk => ?_
-  rw [Finset.mem_range] at hk
-  rw [show 2 * (n + 3) - k = 2 * (n + 2) - k + 2 by omega, pow_add]
-  ring
+  have row (t : ℕ) : a (t + 2) = ∑ i ∈ Finset.range (2 * (t + 2) + 1), 10 ^ i := by
+    simpa only [a, state_iff, if_true, Nat.add_sub_cancel] using
+      Finset.sum_range_reflect (fun i => (10 : ℕ) ^ i) (2 * (t + 2) + 1)
+  rw [row (n + 1), row n, show 2 * (n + 1 + 2) + 1 = 2 + (2 * (n + 2) + 1) by omega,
+    Finset.sum_range_add]
+  simp only [pow_add, ← Finset.mul_sum]
+  rw [show (∑ i ∈ Finset.range 2, (10 : ℕ) ^ i) = 11 by decide]
+  omega
 
 end OMA.S_oeis_a267887
 
@@ -41,9 +35,9 @@ open OMA.S_oeis_a267887 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267887.main := by
   have P : ∀ n, 3 < n → (a n : ℤ) = 101 * a (n - 1) - 100 * a (n - 2) := fun n hn => by
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-    have h1 : a (m + 4) = 100 * a (m + 3) + 11 := a_step (m + 1)
-    have h2 := a_step m
-    show (a (m + 4) : ℤ) = 101 * a (m + 3) - 100 * a (m + 2)
+    have := a_step (m + 1)
+    have := a_step m
+    simp only [Nat.add_assoc, Nat.reduceAdd, Nat.reduceSubDiff] at *
     omega
   refine ⟨P, ?_⟩
   have e : ∀ B : ℤ⟦X⟧, B * ((1 - X) * (1 - 100 * X)) =
