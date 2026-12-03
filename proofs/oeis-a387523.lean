@@ -18,6 +18,9 @@ namespace OMAProofA387523
 
 open OMA.S_oeis_a387523
 
+private def Claim (H : List ℕ) (x' : ℕ) : Prop :=
+  ∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p
+
 private def downSet (used : List ℕ) (x : ℕ) : Finset ℕ :=
   (Finset.range x).filter (fun k => 0 < k ∧ k ∉ used ∧ 1 < Nat.gcd k x)
 
@@ -90,8 +93,8 @@ private lemma upSet_nonempty (used : List ℕ) {x : ℕ} (hx : 2 ≤ x) :
   let M := used.foldr max 0 + 1
   refine ⟨x * (M + 1), ?_, ?_, ?_⟩
   · dsimp [M]; nlinarith
-  · intro hmem
-    have hle := list_le_foldr_max used hmem
+  · intro q2
+    have hle := list_le_foldr_max used q2
     dsimp [M] at hle
     nlinarith
   · rw [Nat.gcd_comm, Nat.gcd_eq_left ⟨M + 1, rfl⟩]
@@ -132,18 +135,18 @@ private lemma two_le_of_one_lt_gcd {k x : ℕ} (hg : 1 < Nat.gcd k x) (hk : 0 < 
 private lemma new_prime_of_even_le {H : List ℕ} {B x' p : ℕ}
     (hB : Even B)
     (hEv : ∀ e : ℕ, Even e → 2 ≤ e → e ≤ B → e ∈ H)
-    (hx'2 : 2 ≤ x') (hx'Ev : Even x') (hx'le : x' ≤ 2 * B)
-    (hp : p.Prime) (hp2 : 2 < p) (hpx' : p ∣ x') (hnew : ∀ y ∈ H, ¬ p ∣ y) :
+    (w : 2 ≤ x') (g : Even x') (hx'le : x' ≤ 2 * B)
+    (hp : p.Prime) (hp2 : 2 < p) (q1 : p ∣ x') (o : ∀ y ∈ H, ¬ p ∣ y) :
     x' = 2 * p := by
-  have h2pNot : 2 * p ∉ H := fun h => hnew (2 * p) h (dvd_mul_left p 2)
+  have h2pNot : 2 * p ∉ H := fun h => o (2 * p) h (dvd_mul_left p 2)
   have hB2p : B + 2 ≤ 2 * p := by
     rcases hB with ⟨b, rfl⟩
     by_contra hlt
     have hle : 2 * p ≤ b + b := by omega
     exact h2pNot (hEv (2 * p) ⟨p, by ring⟩ (by omega) hle)
-  have h2dvd : 2 ∣ x' := even_iff_two_dvd.mp hx'Ev
+  have h2dvd : 2 ∣ x' := even_iff_two_dvd.mp g
   have hcop : Nat.Coprime 2 p := (Nat.coprime_primes Nat.prime_two hp).mpr (by omega)
-  have h2pdvd : 2 * p ∣ x' := hcop.mul_dvd_of_dvd_of_dvd h2dvd hpx'
+  have h2pdvd : 2 * p ∣ x' := hcop.mul_dvd_of_dvd_of_dvd h2dvd q1
   rcases h2pdvd with ⟨t, rfl⟩
   have ht0 : t ≠ 0 := by
     intro ht
@@ -161,21 +164,21 @@ private lemma no_new_prime_of_odd_le {H : List ℕ} {B x x' p : ℕ}
     (hB : Even B)
     (hEv : ∀ e : ℕ, Even e → 2 ≤ e → e ≤ B → e ∈ H)
     (hxH : x ∈ H) (hgcd : 1 < Nat.gcd x' x)
-    (hx'Odd : Odd x') (hx'le : 2 * x' ≤ 3 * B)
-    (hp : p.Prime) (hp2 : 2 < p) (hpx' : p ∣ x') (hnew : ∀ y ∈ H, ¬ p ∣ y) :
+    (d : Odd x') (hx'le : 2 * x' ≤ 3 * B)
+    (hp : p.Prime) (hp2 : 2 < p) (q1 : p ∣ x') (o : ∀ y ∈ H, ¬ p ∣ y) :
     False := by
-  have h2pNot : 2 * p ∉ H := fun h => hnew (2 * p) h (dvd_mul_left p 2)
+  have h2pNot : 2 * p ∉ H := fun h => o (2 * p) h (dvd_mul_left p 2)
   have hB2p : B + 2 ≤ 2 * p := by
     rcases hB with ⟨b, rfl⟩
     by_contra hlt
     have hle : 2 * p ≤ b + b := by omega
     exact h2pNot (hEv (2 * p) ⟨p, by ring⟩ (by omega) hle)
-  have hpnx : ¬ p ∣ x := hnew x hxH
-  rcases hpx' with ⟨t, rfl⟩
+  have hpnx : ¬ p ∣ x := o x hxH
+  rcases q1 with ⟨t, rfl⟩
   have ht0 : t ≠ 0 := by
     intro ht
     subst ht
-    rcases hx'Odd with ⟨m, hm⟩
+    rcases d with ⟨m, hm⟩
     omega
   have ht1 : t ≠ 1 := by
     intro ht
@@ -185,9 +188,9 @@ private lemma no_new_prime_of_odd_le {H : List ℕ} {B x x' p : ℕ}
     rw [hcop.gcd_eq_one] at hgcd
     omega
   have htOdd : Odd t := by
-    rcases Nat.even_or_odd t with ⟨s, rfl⟩ | hodd
-    · exact absurd ⟨p * s, by ring⟩ (Nat.not_even_iff_odd.mpr hx'Odd)
-    · exact hodd
+    rcases Nat.even_or_odd t with ⟨s, rfl⟩ | q3
+    · exact absurd ⟨p * s, by ring⟩ (Nat.not_even_iff_odd.mpr d)
+    · exact q3
   have ht3 : 3 ≤ t := by
     rcases htOdd with ⟨s, rfl⟩
     omega
@@ -217,16 +220,16 @@ private lemma inv_zero : Inv 0 := by
       omega
     · have := Nat.le_of_dvd (by omega) hpy
       omega
-  · intro e he he2 heB
+  · intro e he q4 heB
     have : e = 2 := by omega
     subst this
     simp [hist]
   · intro e he hgt
     simp only [hist, List.mem_cons, List.not_mem_nil, or_false]
     omega
-  · intro hodd
-    simp only [hist, List.headD_cons] at hodd
-    rcases hodd with ⟨m, hm⟩
+  · intro q3
+    simp only [hist, List.headD_cons] at q3
+    rcases q3 with ⟨m, hm⟩
     omega
   · intro _
     refine ⟨by simp [hist], by simp [hist], ?_, ?_⟩
@@ -241,15 +244,15 @@ private lemma inv_zero : Inv 0 := by
 
 private lemma preserve_prime_2p {H : List ℕ} {x' : ℕ}
     (hP : ∀ p : ℕ, p.Prime → 2 < p → (∃ y ∈ H, p ∣ y) → 2 * p ∈ H)
-    (hnew : ∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p) :
+    (o : Claim H x') :
     ∀ p : ℕ, p.Prime → 2 < p → (∃ y ∈ x' :: H, p ∣ y) → 2 * p ∈ x' :: H := by
   intro p hp hp2 ⟨y, hy, hpy⟩
   by_cases hex : ∃ z ∈ H, p ∣ z
   · exact List.mem_cons_of_mem x' (hP p hp hp2 hex)
   · simp only [List.mem_cons] at hy
     rcases hy with rfl | hyH
-    · have hnone : ∀ z ∈ H, ¬ p ∣ z := fun z hz hdz => hex ⟨z, hz, hdz⟩
-      rw [← hnew p hp hp2 hpy hnone]
+    · have j : ∀ z ∈ H, ¬ p ∣ z := fun z hz hdz => hex ⟨z, hz, hdz⟩
+      rw [← o p hp hp2 hpy j]
       exact List.mem_cons_self
     · exact absurd ⟨y, hyH, hpy⟩ hex
 
@@ -257,7 +260,7 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
     (∀ p : ℕ, p.Prime → 2 < p → p ∣ (hist (k + 1)).headD 0 →
       (∀ y ∈ hist k, ¬ p ∣ y) → (hist (k + 1)).headD 0 = 2 * p) ∧
     Inv (k + 1) := by
-  rcases hk with ⟨hx2, hP, B, E, hBEv, hEEv, hB2, hBE, hE2B, hInB, hOutE, hOddCase, hEvCase⟩
+  rcases hk with ⟨hx2, hP, B, E, hBEv, q5, hB2, hBE, hE2B, q6, v, hOddCase, hEvCase⟩
   set H := hist k
   set x := H.headD 0
   set x' := step H x
@@ -265,7 +268,7 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
   have hhd1 : (hist (k + 1)).headD 0 = x' := by rw [hH1]; rfl
   have hxH : x ∈ H := headD_mem_hist k
   suffices hgoal :
-      (∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p) ∧
+      Claim H x' ∧
       2 ≤ x' ∧
       ∃ B' E' : ℕ,
         Even B' ∧ Even E' ∧ 2 ≤ B' ∧ B' ≤ E' ∧ E' ≤ 2 * B' ∧
@@ -275,12 +278,12 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
         (Even x' → B' ≤ x' ∧ x' ≤ E' ∧
           (∀ e : ℕ, Even e → x' ≤ e → e ≤ E' → e ∈ x' :: H) ∧
           (∀ e : ℕ, Even e → B' < e → e < x' → e ∉ x' :: H)) by
-    rcases hgoal with ⟨hnew, hx'2, hBE'⟩
+    rcases hgoal with ⟨o, w, hBE'⟩
     refine ⟨?_, ?_⟩
-    · rw [hhd1]; exact hnew
+    · rw [hhd1]; exact o
     · unfold Inv
       rw [hH1]
-      exact ⟨hx'2, preserve_prime_2p hP hnew, hBE'⟩
+      exact ⟨w, preserve_prime_2p hP o, hBE'⟩
   rcases Nat.even_or_odd x with hxEv | hxOdd
   · -- Case 1: x is even
     rcases hEvCase hxEv with ⟨hBx, hxE, hInxE, hOutBx⟩
@@ -297,33 +300,33 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
         have hpos : 0 < Nat.gcd (x - 2) x := Nat.gcd_pos_of_pos_left x (by omega)
         have := Nat.le_of_dvd hpos h2d
         omega
-      obtain ⟨hmem, hmax⟩ := step_of_down_nonempty ⟨x - 2, hx2mem⟩
+      obtain ⟨q2, hmax⟩ := step_of_down_nonempty ⟨x - 2, hx2mem⟩
       have hge : x - 2 ≤ x' := hmax (x - 2) hx2mem
-      simp only [downSet, Finset.mem_filter, Finset.mem_range] at hmem
+      simp only [downSet, Finset.mem_filter, Finset.mem_range] at q2
       have hx'eq : x' = x - 2 := by
-        change x' < x ∧ 0 < x' ∧ x' ∉ H ∧ 1 < x'.gcd x at hmem
+        change x' < x ∧ 0 < x' ∧ x' ∉ H ∧ 1 < x'.gcd x at q2
         by_contra hne
         have h1 : x' = x - 1 := by omega
-        rw [h1] at hmem
+        rw [h1] at q2
         have hcop : Nat.gcd (x - 1) x = 1 := by
           have : x = (x - 1) + 1 := by omega
           conv_lhs => rw [this]
           simp
         omega
-      have hx'Ev : Even x' := hx'eq ▸ hx2Ev
-      have hx'2 : 2 ≤ x' := by omega
-      have hnew : ∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p :=
-        fun p hp hp2 hpx' hnone =>
-          new_prime_of_even_le hBEv hInB hx'2 hx'Ev (by omega) hp hp2 hpx' hnone
-      refine ⟨hnew, hx'2, B, E, hBEv, hEEv, hB2, hBE, hE2B, ?_, ?_, ?_, ?_⟩
-      · intro e he he2 heB
-        exact List.mem_cons_of_mem x' (hInB e he he2 heB)
+      have g : Even x' := hx'eq ▸ hx2Ev
+      have w : 2 ≤ x' := by omega
+      have o : Claim H x' :=
+        fun p hp hp2 q1 j =>
+          new_prime_of_even_le hBEv q6 w g (by omega) hp hp2 q1 j
+      refine ⟨o, w, B, E, hBEv, q5, hB2, hBE, hE2B, ?_, ?_, ?_, ?_⟩
+      · intro e he q4 heB
+        exact List.mem_cons_of_mem x' (q6 e he q4 heB)
       · intro e he hgt
         simp only [List.mem_cons, not_or]
-        exact ⟨by omega, hOutE e he hgt⟩
-      · intro hodd
-        rcases hx'Ev with ⟨m, hm⟩
-        rcases hodd with ⟨r, hr⟩
+        exact ⟨by omega, v e he hgt⟩
+      · intro q3
+        rcases g with ⟨m, hm⟩
+        rcases q3 with ⟨r, hr⟩
         omega
       · intro _
         refine ⟨by omega, by omega, ?_, ?_⟩
@@ -340,9 +343,9 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
           exact ⟨by omega, hOutBx e he h1 (by omega)⟩
     · -- Subcase 1b: x ≤ B + 2, so ALL evens in [2, E] are already in H!
       have hAllE : ∀ e : ℕ, Even e → 2 ≤ e → e ≤ E → e ∈ H := by
-        intro e he he2 heE
+        intro e he q4 heE
         by_cases hleB : e ≤ B
-        · exact hInB e he he2 hleB
+        · exact q6 e he q4 hleB
         · have hxe : x ≤ e := by
             rcases he with ⟨a, ha⟩
             rcases hBEv with ⟨b, hb⟩
@@ -351,65 +354,65 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
           exact hInxE e he hxe heE
       by_cases hdown : (downSet H x).Nonempty
       · -- Downward step: x' < x ≤ E, x' ∉ H, so x' is odd!
-        obtain ⟨hmem, _⟩ := step_of_down_nonempty hdown
-        simp only [downSet, Finset.mem_filter, Finset.mem_range] at hmem
-        have hx'2 : 2 ≤ x' := two_le_of_one_lt_gcd hmem.2.2.2 hmem.2.1
-        have hx'Odd : Odd x' := by
+        obtain ⟨q2, _⟩ := step_of_down_nonempty hdown
+        simp only [downSet, Finset.mem_filter, Finset.mem_range] at q2
+        have w : 2 ≤ x' := two_le_of_one_lt_gcd q2.2.2.2 q2.2.1
+        have d : Odd x' := by
           rcases Nat.even_or_odd x' with hEv | hOdd
-          · exact absurd (hAllE x' hEv hx'2 (by omega)) hmem.2.2.1
+          · exact absurd (hAllE x' hEv w (by omega)) q2.2.2.1
           · exact hOdd
-        have hnew : ∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p :=
-          fun p hp hp2 hpx' hnone =>
-            False.elim (no_new_prime_of_odd_le hEEv hAllE hxH hmem.2.2.2 hx'Odd (by omega)
-              hp hp2 hpx' hnone)
-        refine ⟨hnew, hx'2, E, E, hEEv, hEEv, by omega, le_rfl, by omega, ?_, ?_, ?_, ?_⟩
-        · intro e he he2 heE
-          exact List.mem_cons_of_mem x' (hAllE e he he2 heE)
+        have o : Claim H x' :=
+          fun p hp hp2 q1 j =>
+            False.elim (no_new_prime_of_odd_le q5 hAllE hxH q2.2.2.2 d (by omega)
+              hp hp2 q1 j)
+        refine ⟨o, w, E, E, q5, q5, by omega, le_rfl, by omega, ?_, ?_, ?_, ?_⟩
+        · intro e he q4 heE
+          exact List.mem_cons_of_mem x' (hAllE e he q4 heE)
         · intro e he hgt
           simp only [List.mem_cons, not_or]
-          exact ⟨by omega, hOutE e he hgt⟩
+          exact ⟨by omega, v e he hgt⟩
         · intro _
           exact ⟨rfl, by omega⟩
         · intro hEv
           rcases hEv with ⟨m, hm⟩
-          rcases hx'Odd with ⟨r, hr⟩
+          rcases d with ⟨r, hr⟩
           omega
       · -- Upward step: E + 2 ∈ upSet H x, so x' ≤ E + 2!
         have hSempty : downSet H x = ∅ := Finset.not_nonempty_iff_eq_empty.mp hdown
-        obtain ⟨hmem, hmin⟩ := step_of_down_empty hx2 hSempty
-        rcases hmem with ⟨hgt, hnotH, hgcd⟩
-        have hx'2 : 2 ≤ x' := by omega
+        obtain ⟨q2, hmin⟩ := step_of_down_empty hx2 hSempty
+        rcases q2 with ⟨hgt, hnotH, hgcd⟩
+        have w : 2 ≤ x' := by omega
         have hE2Ev : Even (E + 2) := by
-          rcases hEEv with ⟨m, hm⟩
+          rcases q5 with ⟨m, hm⟩
           exact ⟨m + 1, by omega⟩
         have hE2up : E + 2 ∈ upSet H x := by
-          refine ⟨by omega, hOutE (E + 2) hE2Ev (by omega), ?_⟩
+          refine ⟨by omega, v (E + 2) hE2Ev (by omega), ?_⟩
           have h2d : 2 ∣ Nat.gcd (E + 2) x :=
             Nat.dvd_gcd (even_iff_two_dvd.mp hE2Ev) (even_iff_two_dvd.mp hxEv)
           have hpos : 0 < Nat.gcd (E + 2) x := Nat.gcd_pos_of_pos_left x (by omega)
           have := Nat.le_of_dvd hpos h2d
           omega
         have hx'le : x' ≤ E + 2 := hmin (E + 2) hE2up
-        rcases Nat.even_or_odd x' with hx'Ev | hx'Odd
+        rcases Nat.even_or_odd x' with g | d
         · have hx'gtE : E < x' := by
             by_contra hle
-            exact hnotH (hAllE x' hx'Ev hx'2 (by omega))
+            exact hnotH (hAllE x' g w (by omega))
           have hx'eq : x' = E + 2 := by
-            rcases hx'Ev with ⟨a, ha⟩
-            rcases hEEv with ⟨b, hb⟩
+            rcases g with ⟨a, ha⟩
+            rcases q5 with ⟨b, hb⟩
             omega
-          have hnew : ∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p :=
-            fun p hp hp2 hpx' hnone =>
-              new_prime_of_even_le hEEv hAllE hx'2 hx'Ev (by omega) hp hp2 hpx' hnone
-          refine ⟨hnew, hx'2, E, E + 2, hEEv, hE2Ev, by omega, by omega, by omega, ?_, ?_, ?_, ?_⟩
-          · intro e he he2 heE
-            exact List.mem_cons_of_mem x' (hAllE e he he2 heE)
+          have o : Claim H x' :=
+            fun p hp hp2 q1 j =>
+              new_prime_of_even_le q5 hAllE w g (by omega) hp hp2 q1 j
+          refine ⟨o, w, E, E + 2, q5, hE2Ev, by omega, by omega, by omega, ?_, ?_, ?_, ?_⟩
+          · intro e he q4 heE
+            exact List.mem_cons_of_mem x' (hAllE e he q4 heE)
           · intro e he hgtE2
             simp only [List.mem_cons, not_or]
-            exact ⟨by omega, hOutE e he (by omega)⟩
-          · intro hodd
-            rcases hx'Ev with ⟨m, hm⟩
-            rcases hodd with ⟨r, hr⟩
+            exact ⟨by omega, v e he (by omega)⟩
+          · intro q3
+            rcases g with ⟨m, hm⟩
+            rcases q3 with ⟨r, hr⟩
             omega
           · intro _
             refine ⟨by omega, by omega, ?_, ?_⟩
@@ -419,56 +422,56 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
               exact List.mem_cons_self
             · intro e he h1 h2
               rcases he with ⟨a, ha⟩
-              rcases hEEv with ⟨b, hb⟩
+              rcases q5 with ⟨b, hb⟩
               omega
         · have hx'leE1 : x' ≤ E + 1 := by
-            rcases hx'Odd with ⟨a, ha⟩
-            rcases hEEv with ⟨b, hb⟩
+            rcases d with ⟨a, ha⟩
+            rcases q5 with ⟨b, hb⟩
             omega
-          have hnew : ∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p :=
-            fun p hp hp2 hpx' hnone =>
-              False.elim (no_new_prime_of_odd_le hEEv hAllE hxH hgcd hx'Odd (by omega)
-                hp hp2 hpx' hnone)
-          refine ⟨hnew, hx'2, E, E, hEEv, hEEv, by omega, le_rfl, by omega, ?_, ?_, ?_, ?_⟩
-          · intro e he he2 heE
-            exact List.mem_cons_of_mem x' (hAllE e he he2 heE)
+          have o : Claim H x' :=
+            fun p hp hp2 q1 j =>
+              False.elim (no_new_prime_of_odd_le q5 hAllE hxH hgcd d (by omega)
+                hp hp2 q1 j)
+          refine ⟨o, w, E, E, q5, q5, by omega, le_rfl, by omega, ?_, ?_, ?_, ?_⟩
+          · intro e he q4 heE
+            exact List.mem_cons_of_mem x' (hAllE e he q4 heE)
           · intro e he hgtE
             simp only [List.mem_cons, not_or]
-            refine ⟨?_, hOutE e he hgtE⟩
+            refine ⟨?_, v e he hgtE⟩
             intro heq
             subst heq
             rcases he with ⟨a, ha⟩
-            rcases hx'Odd with ⟨b, hb⟩
+            rcases d with ⟨b, hb⟩
             omega
           · intro _
             exact ⟨rfl, by omega⟩
           · intro hEv
             rcases hEv with ⟨a, ha⟩
-            rcases hx'Odd with ⟨b, hb⟩
+            rcases d with ⟨b, hb⟩
             omega
   · -- Case 2: x is odd, so B = E and 2 * x ≤ 3 * B
     rcases hOddCase hxOdd with ⟨rfl, hx3B⟩
     by_cases hdown : (downSet H x).Nonempty
     · -- Subcase 2a: downward step from odd x
-      obtain ⟨hmem, _⟩ := step_of_down_nonempty hdown
-      simp only [downSet, Finset.mem_filter, Finset.mem_range] at hmem
-      have hx'2 : 2 ≤ x' := two_le_of_one_lt_gcd hmem.2.2.2 hmem.2.1
-      rcases Nat.even_or_odd x' with hx'Ev | hx'Odd
+      obtain ⟨q2, _⟩ := step_of_down_nonempty hdown
+      simp only [downSet, Finset.mem_filter, Finset.mem_range] at q2
+      have w : 2 ≤ x' := two_le_of_one_lt_gcd q2.2.2.2 q2.2.1
+      rcases Nat.even_or_odd x' with g | d
       · have hx'gtB : B < x' := by
           by_contra hle
-          exact hmem.2.2.1 (hInB x' hx'Ev hx'2 (by omega))
-        have hnew : ∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p :=
-          fun p hp hp2 hpx' hnone =>
-            new_prime_of_even_le hBEv hInB hx'2 hx'Ev (by omega) hp hp2 hpx' hnone
-        refine ⟨hnew, hx'2, B, x', hBEv, hx'Ev, hB2, by omega, by omega, ?_, ?_, ?_, ?_⟩
-        · intro e he he2 heB
-          exact List.mem_cons_of_mem x' (hInB e he he2 heB)
+          exact q2.2.2.1 (q6 x' g w (by omega))
+        have o : Claim H x' :=
+          fun p hp hp2 q1 j =>
+            new_prime_of_even_le hBEv q6 w g (by omega) hp hp2 q1 j
+        refine ⟨o, w, B, x', hBEv, g, hB2, by omega, by omega, ?_, ?_, ?_, ?_⟩
+        · intro e he q4 heB
+          exact List.mem_cons_of_mem x' (q6 e he q4 heB)
         · intro e he hgt
           simp only [List.mem_cons, not_or]
-          exact ⟨by omega, hOutE e he (by omega)⟩
-        · intro hodd
-          rcases hx'Ev with ⟨a, ha⟩
-          rcases hodd with ⟨b, hb⟩
+          exact ⟨by omega, v e he (by omega)⟩
+        · intro q3
+          rcases g with ⟨a, ha⟩
+          rcases q3 with ⟨b, hb⟩
           omega
         · intro _
           refine ⟨by omega, le_rfl, ?_, ?_⟩
@@ -478,33 +481,33 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
             exact List.mem_cons_self
           · intro e he h1 h2
             simp only [List.mem_cons, not_or]
-            exact ⟨by omega, hOutE e he h1⟩
-      · have hnew : ∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p :=
-          fun p hp hp2 hpx' hnone =>
-            False.elim (no_new_prime_of_odd_le hBEv hInB hxH hmem.2.2.2 hx'Odd (by omega)
-              hp hp2 hpx' hnone)
-        refine ⟨hnew, hx'2, B, B, hBEv, hBEv, hB2, le_rfl, by omega, ?_, ?_, ?_, ?_⟩
-        · intro e he he2 heB
-          exact List.mem_cons_of_mem x' (hInB e he he2 heB)
+            exact ⟨by omega, v e he h1⟩
+      · have o : Claim H x' :=
+          fun p hp hp2 q1 j =>
+            False.elim (no_new_prime_of_odd_le hBEv q6 hxH q2.2.2.2 d (by omega)
+              hp hp2 q1 j)
+        refine ⟨o, w, B, B, hBEv, hBEv, hB2, le_rfl, by omega, ?_, ?_, ?_, ?_⟩
+        · intro e he q4 heB
+          exact List.mem_cons_of_mem x' (q6 e he q4 heB)
         · intro e he hgt
           simp only [List.mem_cons, not_or]
-          refine ⟨?_, hOutE e he hgt⟩
+          refine ⟨?_, v e he hgt⟩
           intro heq
           subst heq
           rcases he with ⟨a, ha⟩
-          rcases hx'Odd with ⟨b, hb⟩
+          rcases d with ⟨b, hb⟩
           omega
         · intro _
           exact ⟨rfl, by omega⟩
         · intro hEv
           rcases hEv with ⟨a, ha⟩
-          rcases hx'Odd with ⟨b, hb⟩
+          rcases d with ⟨b, hb⟩
           omega
     · -- Subcase 2b: upward step from odd x
       have hSempty : downSet H x = ∅ := Finset.not_nonempty_iff_eq_empty.mp hdown
-      obtain ⟨hmem, hmin⟩ := step_of_down_empty hx2 hSempty
-      rcases hmem with ⟨hgt, hnotH, hgcd⟩
-      have hx'2 : 2 ≤ x' := by omega
+      obtain ⟨q2, hmin⟩ := step_of_down_empty hx2 hSempty
+      rcases q2 with ⟨hgt, hnotH, hgcd⟩
+      have w : 2 ≤ x' := by omega
       let q := x.minFac
       have hqPrime : q.Prime := Nat.minFac_prime (by omega)
       have hqdvd : q ∣ x := Nat.minFac_dvd x
@@ -519,7 +522,7 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
       have h2qH : 2 * q ∈ H := hP q hqPrime hq2 ⟨x, hxH, hqdvd⟩
       have h2qB : 2 * q ≤ B := by
         by_contra hlt
-        exact hOutE (2 * q) ⟨q, by ring⟩ (by omega) h2qH
+        exact v (2 * q) ⟨q, by ring⟩ (by omega) h2qH
       by_cases hxqB : B < x + q
       · -- Sub-subcase 2b(i): B < x + q, so x' = x + q (even) and x' ≤ 2 * B!
         have hxqEv : Even (x + q) := by
@@ -528,7 +531,7 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
           rcases hqOdd with ⟨b, hb⟩
           exact ⟨a + b + 1, by omega⟩
         have hxqup : x + q ∈ upSet H x := by
-          refine ⟨by omega, hOutE (x + q) hxqEv hxqB, ?_⟩
+          refine ⟨by omega, v (x + q) hxqEv hxqB, ?_⟩
           have hqd : q ∣ Nat.gcd (x + q) x := Nat.dvd_gcd (dvd_add hqdvd dvd_rfl) hqdvd
           have hpos : 0 < Nat.gcd (x + q) x := Nat.gcd_pos_of_pos_left x (by omega)
           have := Nat.le_of_dvd hpos hqd
@@ -546,20 +549,20 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
           have hrle : r ≤ x' - x := Nat.le_of_dvd (by omega) hrdiff
           omega
         have hx'eq : x' = x + q := by omega
-        have hx'Ev : Even x' := hx'eq ▸ hxqEv
+        have g : Even x' := hx'eq ▸ hxqEv
         have hx'2B : x' ≤ 2 * B := by omega
-        have hnew : ∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p :=
-          fun p hp hp2 hpx' hnone =>
-            new_prime_of_even_le hBEv hInB hx'2 hx'Ev hx'2B hp hp2 hpx' hnone
-        refine ⟨hnew, hx'2, B, x', hBEv, hx'Ev, hB2, by omega, hx'2B, ?_, ?_, ?_, ?_⟩
-        · intro e he he2 heB
-          exact List.mem_cons_of_mem x' (hInB e he he2 heB)
+        have o : Claim H x' :=
+          fun p hp hp2 q1 j =>
+            new_prime_of_even_le hBEv q6 w g hx'2B hp hp2 q1 j
+        refine ⟨o, w, B, x', hBEv, g, hB2, by omega, hx'2B, ?_, ?_, ?_, ?_⟩
+        · intro e he q4 heB
+          exact List.mem_cons_of_mem x' (q6 e he q4 heB)
         · intro e he hgt'
           simp only [List.mem_cons, not_or]
-          exact ⟨by omega, hOutE e he (by omega)⟩
-        · intro hodd
-          rcases hx'Ev with ⟨a, ha⟩
-          rcases hodd with ⟨b, hb⟩
+          exact ⟨by omega, v e he (by omega)⟩
+        · intro q3
+          rcases g with ⟨a, ha⟩
+          rcases q3 with ⟨b, hb⟩
           omega
         · intro _
           refine ⟨by omega, le_rfl, ?_, ?_⟩
@@ -569,7 +572,7 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
             exact List.mem_cons_self
           · intro e he h1 h2
             simp only [List.mem_cons, not_or]
-            exact ⟨by omega, hOutE e he h1⟩
+            exact ⟨by omega, v e he h1⟩
       · -- Sub-subcase 2b(ii): x + q ≤ B
         let e0 := (B / (2 * q) + 1) * (2 * q)
         have he0gtB : B < e0 := by
@@ -585,30 +588,30 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
           omega
         have he0Ev : Even e0 := ⟨(B / (2 * q) + 1) * q, by dsimp [e0]; ring⟩
         have he0up : e0 ∈ upSet H x := by
-          refine ⟨by omega, hOutE e0 he0Ev he0gtB, ?_⟩
+          refine ⟨by omega, v e0 he0Ev he0gtB, ?_⟩
           have hqe0 : q ∣ e0 := ⟨(B / (2 * q) + 1) * 2, by dsimp [e0]; ring⟩
           have hqd : q ∣ Nat.gcd e0 x := Nat.dvd_gcd hqe0 hqdvd
           have hpos : 0 < Nat.gcd e0 x := Nat.gcd_pos_of_pos_left x (by omega)
           have := Nat.le_of_dvd hpos hqd
           omega
         have hx'le0 : x' ≤ e0 := hmin e0 he0up
-        rcases Nat.even_or_odd x' with hx'Ev | hx'Odd
+        rcases Nat.even_or_odd x' with g | d
         · have hx'gtB : B < x' := by
             by_contra hle
-            exact hnotH (hInB x' hx'Ev hx'2 (by omega))
+            exact hnotH (q6 x' g w (by omega))
           have hx'2B : x' ≤ 2 * B := by omega
-          have hnew : ∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p :=
-            fun p hp hp2 hpx' hnone =>
-              new_prime_of_even_le hBEv hInB hx'2 hx'Ev hx'2B hp hp2 hpx' hnone
-          refine ⟨hnew, hx'2, B, x', hBEv, hx'Ev, hB2, by omega, hx'2B, ?_, ?_, ?_, ?_⟩
-          · intro e he he2 heB
-            exact List.mem_cons_of_mem x' (hInB e he he2 heB)
+          have o : Claim H x' :=
+            fun p hp hp2 q1 j =>
+              new_prime_of_even_le hBEv q6 w g hx'2B hp hp2 q1 j
+          refine ⟨o, w, B, x', hBEv, g, hB2, by omega, hx'2B, ?_, ?_, ?_, ?_⟩
+          · intro e he q4 heB
+            exact List.mem_cons_of_mem x' (q6 e he q4 heB)
           · intro e he hgt'
             simp only [List.mem_cons, not_or]
-            exact ⟨by omega, hOutE e he (by omega)⟩
-          · intro hodd
-            rcases hx'Ev with ⟨a, ha⟩
-            rcases hodd with ⟨b, hb⟩
+            exact ⟨by omega, v e he (by omega)⟩
+          · intro q3
+            rcases g with ⟨a, ha⟩
+            rcases q3 with ⟨b, hb⟩
             omega
           · intro _
             refine ⟨by omega, le_rfl, ?_, ?_⟩
@@ -618,7 +621,7 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
               exact List.mem_cons_self
             · intro e he h1 h2
               simp only [List.mem_cons, not_or]
-              exact ⟨by omega, hOutE e he h1⟩
+              exact ⟨by omega, v e he h1⟩
         · -- Odd x': prove 2 * x' ≤ 3 * B
           have hx'3B : 2 * x' ≤ 3 * B := by
             by_cases h4q : 4 * q ≤ B
@@ -648,7 +651,7 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
                   exact Nat.mul_le_mul_right q (by omega)
                 omega
               have h4qup : 4 * q ∈ upSet H x := by
-                refine ⟨by omega, hOutE (4 * q) ⟨2 * q, by ring⟩ (by omega), ?_⟩
+                refine ⟨by omega, v (4 * q) ⟨2 * q, by ring⟩ (by omega), ?_⟩
                 rw [hxq]
                 have : Nat.gcd (4 * q) q = q := by
                   rw [Nat.gcd_comm]
@@ -663,9 +666,9 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
                 omega
               rcases hqdvdx' with ⟨s, hs⟩
               have hsOdd : Odd s := by
-                rcases Nat.even_or_odd s with ⟨u, rfl⟩ | hodd
-                · exact absurd ⟨q * u, by rw [hs]; ring⟩ (Nat.not_even_iff_odd.mpr hx'Odd)
-                · exact hodd
+                rcases Nat.even_or_odd s with ⟨u, rfl⟩ | q3
+                · exact absurd ⟨q * u, by rw [hs]; ring⟩ (Nat.not_even_iff_odd.mpr d)
+                · exact q3
               have hsle4 : s ≤ 4 :=
                 Nat.le_of_mul_le_mul_left (by rw [← hs, mul_comm q 4]; exact hx'le4q) (by omega)
               have hsle3 : s ≤ 3 := by
@@ -675,26 +678,26 @@ private lemma inv_step (k : ℕ) (hk : Inv k) :
                 rw [hs, mul_comm q s]
                 exact Nat.mul_le_mul_right q hsle3
               omega
-          have hnew : ∀ p : ℕ, p.Prime → 2 < p → p ∣ x' → (∀ y ∈ H, ¬ p ∣ y) → x' = 2 * p :=
-            fun p hp hp2 hpx' hnone =>
-              False.elim (no_new_prime_of_odd_le hBEv hInB hxH hgcd hx'Odd hx'3B
-                hp hp2 hpx' hnone)
-          refine ⟨hnew, hx'2, B, B, hBEv, hBEv, hB2, le_rfl, by omega, ?_, ?_, ?_, ?_⟩
-          · intro e he he2 heB
-            exact List.mem_cons_of_mem x' (hInB e he he2 heB)
+          have o : Claim H x' :=
+            fun p hp hp2 q1 j =>
+              False.elim (no_new_prime_of_odd_le hBEv q6 hxH hgcd d hx'3B
+                hp hp2 q1 j)
+          refine ⟨o, w, B, B, hBEv, hBEv, hB2, le_rfl, by omega, ?_, ?_, ?_, ?_⟩
+          · intro e he q4 heB
+            exact List.mem_cons_of_mem x' (q6 e he q4 heB)
           · intro e he hgt'
             simp only [List.mem_cons, not_or]
-            refine ⟨?_, hOutE e he hgt'⟩
+            refine ⟨?_, v e he hgt'⟩
             intro heq
             subst heq
             rcases he with ⟨a, ha⟩
-            rcases hx'Odd with ⟨b, hb⟩
+            rcases d with ⟨b, hb⟩
             omega
           · intro _
             exact ⟨rfl, hx'3B⟩
           · intro hEv
             rcases hEv with ⟨a, ha⟩
-            rcases hx'Odd with ⟨b, hb⟩
+            rcases d with ⟨b, hb⟩
             omega
 
 private lemma inv_all (k : ℕ) : Inv k := by
@@ -719,7 +722,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a387523.main := by
       have := Nat.le_of_dvd (by omega) hpa
       omega
   obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = k + 3 := ⟨n - 3, by omega⟩
-  have hnone : ∀ y ∈ OMA.S_oeis_a387523.hist k, ¬ p ∣ y := by
+  have j : ∀ y ∈ OMA.S_oeis_a387523.hist k, ¬ p ∣ y := by
     intro y hy
     rw [OMAProofA387523.mem_hist_iff] at hy
     rcases hy with ⟨m, hm1, hm2, rfl⟩
@@ -727,4 +730,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a387523.main := by
   have ha : OMA.S_oeis_a387523.a (k + 3) = (OMA.S_oeis_a387523.hist (k + 1)).headD 0 :=
     OMAProofA387523.a_add_two (k + 1)
   rw [ha] at hpa ⊢
-  exact (OMAProofA387523.inv_step k (OMAProofA387523.inv_all k)).1 p hp hp2 hpa hnone
+  exact (OMAProofA387523.inv_step k (OMAProofA387523.inv_all k)).1 p hp hp2 hpa j
