@@ -148,10 +148,28 @@ def get_file(path):
     try:
         r = api(f"repos/{REPO}/contents/{urllib.parse.quote(path)}?ref=main")
     except RuntimeError as e:
-        if "404" in str(e) or "Not Found" in str(e):
+        if re.search(r"\bHTTP 404\b|\b404 Not Found\b", str(e)):
             return {}, None
         raise
     return json.loads(base64.b64decode(r["content"]).decode("utf-8")), r["sha"]
+
+
+def registry_for_report(path, pid, registries):
+    # A miss can only stage a finding. The fast-forward commit rereads its own tree and resolves conflicts.
+    # A hit can tell or close an issue immediately, so confirm it against main on this visit.
+    data = registries.get(path)
+    sections = ("entries",) if path == SE_PATH else ("flagged", "known", "checked")
+    if data is None or DRY or any(pid in data.get(key, {}) for key in sections):
+        try:
+            data, _ = get_file(path)
+        except RuntimeError:
+            # The contents endpoint can be throttled for these two widely shared files. The Git Data API
+            # reads a single immutable tree. Propagate errors so an unreadable registry is retried.
+            head = api(f"repos/{REPO}/git/ref/heads/main")["object"]["sha"]
+            tree = api(f"repos/{REPO}/git/commits/{head}")["tree"]["sha"]
+            data = files_in(tree, [path])[path]
+        registries[path] = data
+    return data
 
 
 def put_file(path, data, sha, message):
@@ -166,8 +184,10 @@ def exists_on_main(path):
     try:
         api(f"repos/{REPO}/contents/{urllib.parse.quote(path)}?ref=main")
         return True
-    except RuntimeError:
-        return False
+    except RuntimeError as e:
+        if re.search(r"\bHTTP 404\b|\b404 Not Found\b", str(e)):
+            return False
+        raise
 
 
 def proof_authors(pid):
@@ -353,7 +373,7 @@ def finish(num, text, allc):
     write(f"repos/{REPO}/issues/{num}", "PATCH", {"state": "closed", "state_reason": "completed"}, True)
 
 
-def process(issue, ids, reviewed):
+def process(issue, ids, reviewed, registries):
     num, reporter = issue["number"], issue["user"]["login"]
     labels = {l["name"] for l in issue.get("labels", [])}
     if LABEL not in labels and not DRY:
@@ -474,14 +494,14 @@ def process(issue, ids, reviewed):
     reason = (f"Community review (issue {num}): " + clean(evidence, 1200))
     entry = {"date": pv.NOW.date().isoformat(), "evidence": links + [issue_url], "reason": reason,
              "reporter": reporter, "confirmed_by": confirms, "issue": num}
-    has_proof = check or exists_on_main(f"proofs/{pid}.lean")
     if any(f["pid"] == pid for f in PENDING):
         print(f"#{num}: {pid} already waits in this pass under another report: read again next pass")
         return "retry"
     mine = lambda e: isinstance(e, dict) and str(e.get("issue", "")) in (str(num), issue_url)
     done_text = None
     if check:
-        path, (data, _) = CR_PATH, get_file(CR_PATH)
+        path = CR_PATH
+        data = registry_for_report(path, pid, registries)
         state = "checked"
         what = "checked by the community (statement faithful, result new), awaiting maintainer sign-off"
         if mine(data.get("checked", {}).get(pid)):
@@ -492,8 +512,9 @@ def process(issue, ids, reviewed):
         elif pid in data.get("checked", {}):
             comment(num, "\n".join(lines + ["Already recorded."]))
             return
-    elif KIND_SETTLED in finding and not has_proof:
-        path, (data, _) = SE_PATH, get_file(SE_PATH)
+    elif KIND_SETTLED in finding and not exists_on_main(f"proofs/{pid}.lean"):
+        path = SE_PATH
+        data = registry_for_report(path, pid, registries)
         state = "entries"
         entry = {"reason": reason, "source": (links or [issue_url])[0], "issue": issue_url,
                  "date": entry["date"], "reporter": reporter, "confirmed_by": confirms}
@@ -505,7 +526,8 @@ def process(issue, ids, reviewed):
             return
     else:
         state = "known" if KIND_SETTLED in finding else "flagged"
-        path, (data, _) = CR_PATH, get_file(CR_PATH)
+        path = CR_PATH
+        data = registry_for_report(path, pid, registries)
         what = "recorded as " + ("already known" if state == "known" else "mis-stated (the proof does not solve the problem)")
         if mine(data.get(state, {}).get(pid)):
             done_text = what
@@ -648,6 +670,7 @@ def main():
         return
     ids, _ = proposal_check.known_catalogue()
     reviewed = maintainer_reviewed()
+    registries = {}
     wrote = done = 0
     waiting = {}       # issue number -> its state entry, saved once its finding is on main
     first_wait = None  # when the oldest waiting finding was decided
@@ -661,6 +684,7 @@ def main():
     def commit_waiting():
         nonlocal wrote, first_wait
         landed, finalized = flush()
+        registries.clear()
         for num in waiting:
             if num in finalized:
                 remember(waiting[num])
@@ -682,7 +706,7 @@ def main():
                 print(f"time budget of {MAX_SECONDS:.0f} s reached after {k} reports: the rest waits for the next pass")
                 break
             try:
-                r = process(it, ids, reviewed)
+                r = process(it, ids, reviewed, registries)
             except WriteBudget:
                 raise
             except Exception as e:
