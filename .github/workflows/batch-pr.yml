@@ -93,7 +93,7 @@ jobs:
         run: cp -a /mnt/oma/fc-pinned-build/. "$OMA_FC/.lake/build/"
       - name: Main with history, for the checks and the batch commit
         run: |
-          git clone -q --filter=blob:none --no-checkout "https://github.com/${{ github.repository }}" "$WS"
+          git clone -q --filter=tree:0 --no-checkout "https://github.com/${{ github.repository }}" "$WS"   # commits only; trees and blobs on demand
           git -C "$WS" sparse-checkout set tools data reductions statements
           git -C "$WS" checkout -q main
       - name: Check and land the batch
