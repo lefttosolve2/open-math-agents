@@ -1,39 +1,39 @@
 import OMAStatements.S_oeis_a394621
 
+-- Shortened from the proof by agchua, previously on main; the idea of the argument is theirs.
+
+-- A394621. For an odd term one prime is 2, and it must be p1 (else x^2 + y^2 < 0).
+-- Every even k >= 4 is a value of A145979 at 4m+2 or 2m+1.
+
 open OMA.S_oeis_a394621 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a394621.main := by
   have hodd : ∀ k, IsTerm k → Odd k → (k - 2).Prime ∧ ∃ a b : ℕ, k = a ^ 2 + b ^ 2 + 4 := by
-    rintro k ⟨p, q, hp, hq, hs, x, y, h⟩ ⟨j, hj⟩
+    rintro k ⟨p, q, hp, hq, rfl, x, y, h⟩ ho
+    have := hp.two_le
     obtain rfl : p = 2 := by
-      rcases hp.eq_two_or_odd with h1 | h1
-      · exact h1
-      have h3 := hp.two_le
-      rcases hq.eq_two_or_odd with rfl | h2
-      · have : (3 : ℤ) ≤ p := by exact_mod_cast (by omega : 3 ≤ p)
-        push_cast [hs] at h
-        nlinarith [sq_nonneg x, sq_nonneg y]
-      · omega
-    refine ⟨by rwa [show k - 2 = q by omega], x.natAbs, y.natAbs, ?_⟩
+      by_contra hp2
+      obtain rfl : q = 2 := hq.even_iff.1 ((Nat.odd_add.1 ho).1 (hp.odd_of_ne_two hp2))
+      have : (3 : ℤ) ≤ p := by omega
+      push_cast at h
+      nlinarith [sq_nonneg x, sq_nonneg y]
+    refine ⟨by simpa, x.natAbs, y.natAbs, ?_⟩
     zify
-    simp only [Int.natCast_natAbs, sq_abs]
+    simp only [sq_abs]
     push_cast at h
     linarith
-  refine ⟨fun k hk ho => ?_, fun k hk ho => ?_, fun k ⟨p, q, hp, hq, hs, _⟩ ⟨j, hj⟩ => ?_⟩
-  · obtain ⟨h, a, b, e⟩ := hodd k hk ho
-    exact And.intro h ⟨a, b, by omega⟩
-  · obtain ⟨-, a, b, e⟩ := hodd k hk ho
+  refine ⟨fun k hk ho => ?_, fun k hk ho => ?_, fun k hk ⟨j, hj⟩ => ?_⟩
+  · obtain ⟨hp, a, b, h⟩ := hodd k hk ho
+    exact ⟨hp, a, b, by omega⟩
+  · obtain ⟨-, a, b, h⟩ := hodd k hk ho
     exact ⟨a, b, by omega⟩
-  · have := hp.two_le
-    have := hq.two_le
-    obtain ⟨m, hm | hm⟩ : ∃ m, k = 4 * m + 4 ∨ k = 4 * m + 6 := ⟨(k - 4) / 4, by omega⟩
-    · refine ⟨4 * m + 2, ?_⟩
-      have : Nat.gcd (4 * m + 2) 4 = 2 := by
-        rw [Nat.gcd_comm, Nat.gcd_rec, show (4 * m + 2) % 4 = 2 by omega]; rfl
-      simp only [A145979, this]
-      omega
-    · refine ⟨2 * m + 1, ?_⟩
-      have : Nat.gcd (2 * m + 1) 4 = 1 := by
-        rw [Nat.gcd_comm, Nat.gcd_rec]
-        rcases (by omega : (2 * m + 1) % 4 = 1 ∨ (2 * m + 1) % 4 = 3) with h | h <;> rw [h] <;> rfl
-      simp only [A145979, this, Nat.div_one]
-      omega
+  obtain ⟨p, q, hp, hq, rfl, -⟩ := hk
+  have := hp.two_le
+  have := hq.two_le
+  obtain ⟨m, hm | hm⟩ : ∃ m, p + q = 4 * m + 4 ∨ p + q = 4 * m + 6 :=
+    ⟨(p + q - 4) / 4, by omega⟩
+  · refine ⟨4 * m + 2, ?_⟩
+    have : Nat.gcd (4 * m + 2) 4 = 2 := by rw [Nat.gcd_comm, Nat.gcd_rec, Nat.mul_add_mod]; rfl
+    unfold A145979; rw [this]; omega
+  · refine ⟨2 * m + 1, ?_⟩
+    have : Nat.gcd (2 * m + 1) 4 = 1 := (Nat.coprime_two_right.2 ⟨m, rfl⟩).pow_right 2
+    unfold A145979; rw [this, Nat.div_one]; omega
