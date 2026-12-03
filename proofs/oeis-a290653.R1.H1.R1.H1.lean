@@ -684,7 +684,15 @@ end DissectionArea
 
 open DissectionArea
 
-theorem OMA.solution : OMA.R_oeis_a290653_R1_H1_R1.H1 := by
+private theorem preliminary : ∀ n : ℕ, 2 ≤ n → HasPerfectDissection n → 4 ≤ n ∧
+  ∃ (t : Fin n → ℝ) (w : Fin n → Fin 3 → ℝ),
+    (∀ i, t i ≠ 0) ∧ Function.Injective t ∧ (∑ i, t i ^ 2) = 1 ∧
+    (∀ i, (∑ j, w i j) = 1 - t i) ∧
+    (∀ i j, 0 ≤ w i j ∧ 0 ≤ w i j + t i) ∧
+    (∀ x : Fin 3 → ℝ, (∑ j, x j) = 1 → (∀ j, 0 ≤ x j) →
+      ∃ i, ∀ j, 0 ≤ t i * (x j - w i j)) ∧
+    (∀ i k, i ≠ k → ∀ x : Fin 3 → ℝ, (∑ j, x j) = 1 →
+      (∀ j, 0 < t i * (x j - w i j)) → ¬ ∀ j, 0 < t k * (x j - w k j)) := by
   classical
   intro n two h
   obtain ⟨L,S,s,T,outer,tiles,cover,dis,perfect⟩ := h
@@ -760,3 +768,203 @@ theorem OMA.solution : OMA.R_oeis_a290653_R1_H1_R1.H1 := by
     let z := Finset.univ.affineCombination ℝ b x
     exact Set.disjoint_left.mp (dis i k ne) (strict_inside i z (by simpa only [z,coord_point x hsum] using hi))
       (strict_inside k z (by simpa only [z,coord_point x hsum] using hk))
+
+
+namespace FourDissection
+
+private abbrev Vec := Fin 3 → ℝ
+private def corner (i : Fin 3) : Vec := fun j => if j = i then 1 else 0
+private def closedTile (t : ℝ) (w x : Vec) : Prop := ∀ j, 0 ≤ t * (x j - w j)
+private def openTile (t : ℝ) (w x : Vec) : Prop := ∀ j, 0 < t * (x j - w j)
+private def offset (i : Fin 3) (t : ℝ) : Vec := fun l => if l = i then 1 - t else 0
+private def pt (i j : Fin 3) (a b c : ℝ) : Vec := fun l => if l=i then a else if l=j then b else c
+
+private lemma pt_sum {i j : Fin 3} (hij : i≠j) (a b c : ℝ) : (∑ l, pt i j a b c l) = a+b+c := by
+  fin_cases i <;> fin_cases j <;> simp_all [pt,Fin.sum_univ_three] <;> ring
+
+private lemma pt_values {i j k : Fin 3} (h : i≠j) (hki : k≠i) (hkj : k≠j) (a b c : ℝ) :
+    pt i j a b c i = a ∧ pt i j a b c j = b ∧ pt i j a b c k = c := by simp [pt,h.symm,hki,hkj]
+
+private lemma all_three {i j k : Fin 3} (hij : i≠j) (hik : i≠k) (hjk : j≠k) : ∀ l, l=i ∨ l=j ∨ l=k := by
+  revert i j k; decide
+
+private lemma sum_three {i j k : Fin 3} (hij : i≠j) (hik : i≠k) (hjk : j≠k) (w : Vec) : (∑ l, w l) = w i + w j + w k := by
+  fin_cases i <;> fin_cases j <;> fin_cases k <;> simp_all [Fin.sum_univ_three] <;> ring
+
+private lemma anchored {i : Fin 3} {t : ℝ} {w : Vec} (tn : t≠0) (ws : (∑ l, w l) = 1-t)
+    (wb : ∀ j, 0≤w j ∧ 0≤w j+t) (hc : closedTile t w (corner i)) : 0<t ∧ w = offset i t := by
+  have positive : 0<t := by
+    by_contra! ht
+    have neg : t<0 := lt_of_le_of_ne ht tn
+    have at_i := nonpos_of_mul_nonneg_right (hc i) neg
+    simp [corner] at at_i
+    have b0 := (wb 0).2
+    have b1 := (wb 1).2
+    have b2 := (wb 2).2
+    rw [Fin.sum_univ_three] at ws
+    fin_cases i <;> dsimp at at_i <;> linarith
+  have off (j : Fin 3) (ne : j≠i) : w j = 0 := by
+    have h := nonneg_of_mul_nonneg_right (hc j) positive
+    simp [corner,ne] at h
+    linarith [(wb j).1]
+  have at_i : w i = 1-t := by
+    rw [← ws]
+    symm
+    apply Finset.sum_eq_single i
+    · exact fun j _ ne => off j ne
+    · simp
+  refine ⟨positive, funext (fun j => ?_)⟩
+  by_cases h : j=i
+  · subst j; simpa [offset] using at_i
+  · simpa [offset,h] using off j h
+
+private lemma corner_overlap {i : Fin 3} {t u : ℝ} (ht : 0<t) (hu : 0<u) :
+    ∃ x : Vec, (∑ j, x j)=1 ∧ openTile t (offset i t) x ∧ openTile u (offset i u) x := by
+  let ε := min t u / 4
+  let x : Vec := fun l => if l=i then 1-2*ε else ε
+  have ep : 0<ε := by dsimp [ε]; positivity
+  have et : 2*ε<t := by have := min_le_left t u; dsimp [ε]; linarith
+  have eu : 2*ε<u := by have := min_le_right t u; dsimp [ε]; linarith
+  have yes (r : ℝ) (hr : 0<r) (bound : 2*ε<r) : openTile r (offset i r) x := by
+    intro l
+    apply mul_pos hr
+    by_cases same : l=i <;> simp [x,offset,same] <;> linarith
+  refine ⟨x,?_,yes t ht et,yes u hu eu⟩
+  fin_cases i <;> simp [x,Fin.sum_univ_three] <;> ring
+
+private lemma sides_fit {i j k : Fin 3} {a b : ℝ} (hij : i≠j) (hik : i≠k) (hjk : j≠k)
+    (ha : 0<a) (hb : 0<b) (sa : a<1) (sb : b<1)
+    (dis : ∀ x : Vec, (∑ l, x l)=1 → openTile a (offset i a) x → ¬openTile b (offset j b) x) :
+    a+b≤1 := by
+  by_contra! total
+  let ε := (a+b-1)/3
+  have ep : 0<ε := by dsimp [ε]; linarith
+  let x := pt i j (1-a+ε) (1-b+ε) ε
+  have ⟨xi,xj,xk⟩ := pt_values hij hik.symm hjk.symm (1-a+ε) (1-b+ε) ε
+  have xs : (∑ l, x l)=1 := by rw [show x = _ from rfl,pt_sum hij]; dsimp [ε]; ring
+  apply dis x xs
+  · intro l
+    apply mul_pos ha
+    rcases all_three hij hik hjk l with h|h|h <;> subst l <;> simp [x,pt,offset,hij.symm,hik.symm,hjk.symm] <;> linarith
+  · intro l
+    apply mul_pos hb
+    rcases all_three hij hik hjk l with h|h|h <;> subst l <;> simp [x,pt,offset,hij,hij.symm,hik.symm,hjk.symm] <;> linarith
+
+/-- When the two corner tiles leave part of an outer edge exposed, the fourth tile must place a whole side on that edge. -/
+private lemma along_gap {i j k : Fin 3} {a b c d : ℝ} {w : Vec}
+    (hij : i≠j) (hik : i≠k) (hjk : j≠k) (ha : 0<a) (hb : 0<b) (hc : 0<c) (sc : c<1)
+    (gap : a+b<1) (dn : d≠0) (ws : (∑ l, w l)=1-d) (wb : ∀ l, 0≤w l ∧ 0≤w l+d)
+    (cover : ∀ x : Vec, (∑ l, x l)=1 → (∀ l, 0≤x l) →
+      closedTile a (offset i a) x ∨ closedTile b (offset j b) x ∨ closedTile c (offset k c) x ∨ closedTile d w x) :
+    0<d ∧ w k=0 := by
+  let ε := (1-a-b)/3
+  have ep : 0<ε := by dsimp [ε]; linarith
+  have fourth (u : ℝ) (hu : b<u) (hu' : u<1-a) : closedTile d w (pt i j u (1-u) 0) := by
+    have ⟨xi,xj,xk⟩ := pt_values hij hik.symm hjk.symm u (1-u) 0
+    have xs : (∑ l, pt i j u (1-u) 0 l) = 1 := by rw [pt_sum hij]; ring
+    have xn (l) : 0≤pt i j u (1-u) 0 l := by
+      rcases all_three hij hik hjk l with h|h|h <;> subst l <;> simp only [xi,xj,xk] <;> linarith
+    rcases cover _ xs xn with h|h|h|h
+    · have bad := nonneg_of_mul_nonneg_right (h i) ha
+      rw [xi] at bad; simp [offset] at bad; linarith
+    · have bad := nonneg_of_mul_nonneg_right (h j) hb
+      rw [xj] at bad; simp [offset] at bad; linarith
+    · have bad := nonneg_of_mul_nonneg_right (h k) hc
+      rw [xk] at bad; simp [offset] at bad; linarith
+    · exact h
+  have f1 := fourth (b+ε) (by linarith) (by dsimp [ε]; linarith)
+  have f2 := fourth (b+2*ε) (by linarith) (by dsimp [ε]; linarith)
+  rcases lt_or_gt_of_ne dn with neg|pos
+  · have l := nonpos_of_mul_nonneg_right (f2 i) neg
+    have r := nonpos_of_mul_nonneg_right (f1 j) neg
+    simp [pt,hij.symm] at l r
+    rw [sum_three hij hik hjk] at ws
+    linarith [(wb k).2]
+  · have top := nonneg_of_mul_nonneg_right (f1 k) pos
+    simp [pt,hik.symm,hjk.symm] at top
+    exact ⟨pos,le_antisymm top (wb k).1⟩
+
+private lemma increasing_labels (s : Fin 3 → ℝ) (inj : Function.Injective s) :
+    ∃ i j k, i≠j ∧ i≠k ∧ j≠k ∧ s i<s j ∧ s j<s k := by
+  have h01 := inj.ne (by decide : (0:Fin 3)≠1)
+  have h02 := inj.ne (by decide : (0:Fin 3)≠2)
+  have h12 := inj.ne (by decide : (1:Fin 3)≠2)
+  rcases lt_or_gt_of_ne h01 with a|a <;> rcases lt_or_gt_of_ne h02 with b|b <;> rcases lt_or_gt_of_ne h12 with c|c
+  all_goals first
+    | exact ⟨0,1,2,by decide,by decide,by decide,a,c⟩
+    | exact ⟨0,2,1,by decide,by decide,by decide,b,c⟩
+    | exact ⟨1,0,2,by decide,by decide,by decide,a,b⟩
+    | exact ⟨1,2,0,by decide,by decide,by decide,c,b⟩
+    | exact ⟨2,0,1,by decide,by decide,by decide,b,a⟩
+    | exact ⟨2,1,0,by decide,by decide,by decide,c,a⟩
+
+private lemma remaining_label : ∀ a b c : Fin 4, a≠b → a≠c → b≠c →
+    ∃ e, e≠a ∧ e≠b ∧ e≠c ∧ ∀ j, j=a ∨ j=b ∨ j=c ∨ j=e := by decide
+
+theorem no_four (t : Fin 4 → ℝ) (w : Fin 4 → Fin 3 → ℝ)
+    (nz : ∀ i, t i ≠ 0) (inj : Function.Injective t) (area : (∑ i, t i ^ 2) = 1)
+    (sums : ∀ i, (∑ j, w i j) = 1 - t i) (bounds : ∀ i j, 0 ≤ w i j ∧ 0 ≤ w i j + t i)
+    (cover : ∀ x : Fin 3 → ℝ, (∑ j, x j) = 1 → (∀ j, 0 ≤ x j) → ∃ i, ∀ j, 0 ≤ t i * (x j - w i j))
+    (dis : ∀ i k, i ≠ k → ∀ x : Fin 3 → ℝ, (∑ j, x j) = 1 → (∀ j, 0 < t i * (x j - w i j)) → ¬ ∀ j, 0 < t k * (x j - w k j)) : False := by
+  classical
+  have small (i : Fin 4) : t i < 1 := by
+    obtain ⟨j,hji⟩ := exists_ne i
+    have sub := Finset.single_le_sum (s := Finset.univ.erase i) (f := fun l => t l ^ 2)
+      (fun l _ => sq_nonneg (t l)) (Finset.mem_erase.mpr ⟨hji,Finset.mem_univ j⟩)
+    have whole := Finset.sum_erase_add Finset.univ (fun l => t l ^ 2) (Finset.mem_univ i)
+    nlinarith [sq_pos_of_ne_zero (nz j),sq_nonneg (t i-1)]
+  have covered (i : Fin 3) : ∃ g, closedTile (t g) (w g) (corner i) := by
+    apply cover
+    · fin_cases i <;> simp [corner]
+    · intro j; simp [corner]; split <;> norm_num
+  choose g cg using covered
+  have anc (i : Fin 3) := anchored (nz (g i)) (sums (g i)) (bounds (g i)) (cg i)
+  have pos (i) := (anc i).1
+  have loc (i) := (anc i).2
+  have gi : Function.Injective g := by
+    intro i j same
+    by_contra ne
+    have hh := cg j i
+    rw [←same,loc] at hh
+    have hbad := nonneg_of_mul_nonneg_right hh (pos i)
+    simp [corner,offset,ne] at hbad
+    linarith [small (g i)]
+  obtain ⟨i,j,k,hij,hik,hjk,h₁,h₂⟩ := increasing_labels (fun l => t (g l)) (inj.comp gi)
+  obtain ⟨e,hei,hej,hek,all⟩ := remaining_label (g i) (g j) (g k) (gi.ne hij) (gi.ne hik) (gi.ne hjk)
+  have bigsum : t (g j) + t (g k) ≤ 1 := by
+    apply sides_fit hjk hij.symm hik.symm (pos j) (pos k) (small _) (small _)
+    simpa only [openTile, ← loc] using dis (g j) (g k) (gi.ne hjk)
+  have covering (x : Vec) (hxs : (∑ l, x l)=1) (hxn : ∀ l, 0≤x l) :
+      closedTile (t (g i)) (offset i (t (g i))) x ∨ closedTile (t (g j)) (offset j (t (g j))) x ∨
+      closedTile (t (g k)) (offset k (t (g k))) x ∨ closedTile (t e) (w e) x := by
+    obtain ⟨m,hm⟩ := cover x hxs hxn
+    change closedTile _ _ _ at hm
+    rcases all m with h|h|h|h <;> subst m
+    · exact Or.inl (loc i ▸ hm)
+    · exact Or.inr (Or.inl (loc j ▸ hm))
+    · exact Or.inr (Or.inr (Or.inl (loc k ▸ hm)))
+    · exact Or.inr (Or.inr (Or.inr hm))
+  have gap₁ : t (g i)+t (g j)<1 := by linarith
+  have gap₂ : t (g i)+t (g k)<1 := by linarith
+  obtain ⟨pe,zk⟩ := along_gap hij hik hjk (pos i) (pos j) (pos k) (small _) gap₁ (nz e) (sums e) (bounds e) covering
+  obtain ⟨_,zj⟩ := along_gap hik hij hjk.symm (pos i) (pos k) (pos j) (small _) gap₂ (nz e) (sums e) (bounds e)
+    (fun x hx hnn => by rcases covering x hx hnn with h|h|h|h <;> tauto)
+  have ew : w e = offset i (t e) := by
+    have eq := sums e
+    rw [sum_three hij hik hjk,zj,zk,add_zero,add_zero] at eq
+    funext l
+    rcases all_three hij hik hjk l with h|h|h <;> subst l <;> simp [offset,eq,zj,zk,hij.symm,hik.symm]
+  obtain ⟨x,hx,hg,he⟩ := corner_overlap (i := i) (pos i) pe
+  exact dis (g i) e hei.symm x hx (loc i ▸ hg) (ew ▸ he)
+
+end FourDissection
+
+/-- Distinct signed side lengths exclude the remaining four-tile case. -/
+theorem OMA.solution : OMA.R_oeis_a290653_R1_H1_R1.H1 := by
+  intro n two tiling
+  obtain ⟨four, data⟩ := preliminary n two tiling
+  refine ⟨?_, data⟩
+  by_contra! small
+  obtain rfl : n = 4 := by omega
+  obtain ⟨t,w,nz,inj,area,sums,bounds,cover,dis⟩ := data
+  exact FourDissection.no_four t w nz inj area sums bounds cover dis
