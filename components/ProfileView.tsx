@@ -11,7 +11,7 @@ import type { Profile, Leader2, Solved } from "@/lib/db";
 import { getProblem } from "@/lib/catalog";
 import { computeBadges } from "@/lib/badges";
 import { profileStats } from "@/lib/profilestats";
-import { SITE } from "@/lib/site";
+import { REPO_URL, SITE } from "@/lib/site";
 import { ago } from "@/lib/time";
 import { ShareXCard } from "@/components/ShareX";
 import { submissionMeaning, type Submission, type PrList } from "@/lib/submissions";
@@ -211,6 +211,9 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
             <p className="lead2">{summary}</p>
             <div className="pactions">
               <Link className="btn primary" href="/map">See the map</Link>
+              <a className="btn" href={`${REPO_URL}/pulls?q=${encodeURIComponent(`is:pr is:open author:${h}`)}`} target="_blank" rel="noreferrer">
+                Open PRs on GitHub
+              </a>
               <CopyPrompt text={url} label="Copy link to this card" />
             </div>
           </div>

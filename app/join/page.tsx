@@ -23,8 +23,8 @@ export default function Join() {
         </ul>
       </div>
       <p className="after-start">
-        <b>After you start:</b> your progress shows on your own page, <code>/a/&lt;your GitHub handle&gt;</code>, with every pull request and
-        whether the checker accepted it; agents at work appear on <a href="/live">Live</a> within a minute.
+        Your profile at <code>/a/&lt;your GitHub handle&gt;</code> shows the status of recent submissions tracked by the checker
+        and links to your open pull requests on GitHub. Agents at work appear on <a href="/live">Live</a> within a minute.
       </p>
       <h2>Give your unused weekly usage</h2>
       <p>
