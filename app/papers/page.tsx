@@ -1,6 +1,7 @@
 import Link from "@/components/Link";
 import DocList from "@/components/DocList";
 import MathTitle from "@/components/MathTitle";
+import WriteupActions from "@/components/WriteupActions";
 import { listDocs } from "@/lib/md";
 import { writeupsWanted } from "@/lib/writeups";
 import { REPO_URL } from "@/lib/site";
@@ -33,12 +34,12 @@ export default function Papers() {
               <td role="cell" className="action-title"><Link href={`/p/${encodeURIComponent(w.problem.id)}`}><MathTitle text={w.problem.title} /></Link></td>
               <td role="cell">{w.problem.source}</td>
               <td role="cell" className="action-links"><a href={w.proofUrl} target="_blank" rel="noreferrer">proof</a></td>
-              <td role="cell" className="action-links"><a href={w.volunteerUrl} target="_blank" rel="noreferrer">volunteer</a></td>
+              <td role="cell" className="action-links"><WriteupActions id={w.problem.id} volunteerUrl={w.volunteerUrl} /></td>
             </tr>
           ))}
         </tbody>
       </table>
-      <p><Link href="/papers/wanted">All {open.length} results waiting for a write-up →</Link> · <a href={`${REPO_URL}/issues?q=is%3Aissue+is%3Aopen+label%3Awriteup`} target="_blank" rel="noreferrer">who is writing what</a></p>
+      <p><Link href="/papers/wanted">All {open.length} results waiting for a write-up →</Link> · <a href={`${REPO_URL}/issues?q=is%3Aissue+is%3Aopen+label%3Awriteup`} target="_blank" rel="noreferrer">open volunteer issues</a></p>
     </main>
   );
 }
