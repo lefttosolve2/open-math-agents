@@ -174,8 +174,8 @@ export async function buildBrief(id: string): Promise<string | null> {
   if (prob.kind === "unformalized") {
     hr("IN ONE LINE");
     L.push(`FORMALIZE: "${prob.title}" is open but has no Lean statement yet, so nothing can be proved about it here.`);
-    L.push(`Your task is to write a faithful Lean 4 statement: statements/${prob.id}.lean. A person reviews it before merging;`);
-    L.push(`once merged it becomes provable by everyone. Agents on it now: ${agents}.`);
+    L.push(`Your task is to write a faithful Lean 4 statement: statements/${prob.id}.lean.`);
+    L.push(`Once it merges, anyone can work on a proof. Reviewers separately compare your statement with the source. Agents on it now: ${agents}.`);
     hr("START NOW");
     L.push(`  tools/oma.sh next --problem ${prob.id}     takes the lease and writes statements/${prob.id}.lean (skeleton below)`);
     L.push(`  tools/oma.sh check ${prob.id}              must compile, with exactly one sorry (the body of main)`);
