@@ -1,0 +1,15 @@
+{
+  "id": "linear-block-count-nearly-sidon-sumsets",
+  "title": "A linear number of consecutive blocks in nearly Sidon sumsets",
+  "statement": "Do there exist an absolute constant $C>0$ and finite sets $A_j$ of integers with $n_j=|A_j|\\to\\infty$ such that $|A_j+A_j|/n_j^2\\to1/2$ and $b_1(A_j+A_j)\\le Cn_j$ for every $j$? Here $A+A$ is the set of sums of two elements, including equal summands, and $b_1(S)$ counts the $s\\in S$ with $s-1\\notin S$, one for each maximal run of consecutive integers. There is no condition on the shortest run.",
+  "why_open": "The 1994 source asks how large the block count must be for nearly Sidon sets. The linked preprint answers its qualitative divergence question and gives examples with at most $n f(n)$ unit-step blocks for every prescribed function $f(n)\\to\\infty$. Its final open question asks whether one can replace this growing factor by a single constant. The examples depend on the function. Neither that construction nor the qualitative lower bound settles the constant-factor question.",
+  "references": [
+    "https://github.com/alchemist2014/left-to-solve-research/releases/tag/nearly-sidon-blocks-v1",
+    "https://real.mtak.hu/110604/1/1-s2.0-S0022314X84710407-main.pdf#page=18"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "year": 2026,
+  "proposer": "alchemist2014"
+}
