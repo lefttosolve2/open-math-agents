@@ -137,21 +137,6 @@ theorem OMA.noDecicTranslate : ¬ HasInvariantTranslate 10 resolvent10Roots := b
   rw [original2, original3, transformed2, transformed3] at heq
   norm_num at heq
 
-/-- The degree 15 resolvent admits no invariant affine normalization. -/
-theorem OMA.noPentadecicTranslate : ¬ HasInvariantTranslate 15 resolvent15Roots := by
-  intro h
-  have original2 : centeredMoment 2 (resolvent15Roots originalRoots) = 23743260 := by
-    norm_num [centeredMoment, resolvent15Roots, originalRoots, Multiset.sum_coe]
-  have original3 : centeredMoment 3 (resolvent15Roots originalRoots) = 2342413080 := by
-    norm_num [centeredMoment, resolvent15Roots, originalRoots, Multiset.sum_coe]
-  have transformed2 : centeredMoment 2 (resolvent15Roots transformedRoots) = 52415 / 384 := by
-    norm_num [centeredMoment, resolvent15Roots, transformedRoots, Multiset.sum_coe]
-  have transformed3 : centeredMoment 3 (resolvent15Roots transformedRoots) = -295015 / 2048 := by
-    norm_num [centeredMoment, resolvent15Roots, transformedRoots, Multiset.sum_coe]
-  have heq := orbit_moment_constraint h
-  rw [original2, original3, transformed2, transformed3] at heq
-  norm_num at heq
-
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_238683.main) := by
   intro h
   exact OMA.noDecicTranslate h.1
