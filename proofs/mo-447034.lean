@@ -1,60 +1,26 @@
 import OMAStatements.S_mo_447034
 import Mathlib
-open OMA.S_mo_447034
-private lemma denseTop {B J : Type} [CompleteBooleanAlgebra B] (f : J → B) :
-    (⨆ j, f j) = ⊤ ↔ ∀ p : B, p ≠ ⊥ → ∃ j, ¬ Disjoint p (f j) := by
-  constructor
-  · intro h p hp
-    by_contra! hn
-    have hd : Disjoint p (⨆ j, f j) := disjoint_iSup_iff.mpr hn
-    simpa [h, hp] using hd
-  · intro h
-    by_contra hn
-    have hh : (⨆ j, f j)ᶜ ≠ ⊥ := by simpa using hn
-    obtain ⟨j,hj⟩ := h _ hh
-    exact hj (disjoint_compl_left.mono_right (le_iSup f j))
-
+open OMA.S_mo_447034 Cardinal
 theorem OMA.solution : type_of% @OMA.S_mo_447034.main := by
-  classical
   intro B I K _ _ hi hk
   constructor
   · intro hb a ha p hp
-    obtain ⟨Y,hY⟩ := (denseTop _).mp (hb a ha) p hp
-    let t := ⨅ i, ⨆ k : Y.val, a i k
-    refine ⟨p ⊓ t, ?_, inf_le_left, ?_⟩
-    · exact fun h => hY (disjoint_iff.mpr h)
-    · rw [← Y.property]
-      apply Cardinal.mk_le_mk_of_subset
-      rintro k ⟨i, hik⟩
-      by_contra hn
-      apply hik
-      apply Disjoint.mono_left (inf_le_right.trans (iInf_le (fun j => ⨆ l : Y.val, a j l) i))
-      rw [disjoint_comm]
-      apply disjoint_iSup_iff.mpr
-      intro l
-      exact (ha i).2 (fun h => hn (h ▸ l.property))
+    obtain ⟨Y, hY⟩ : ∃ Y : {s : Set K // #s = #I}, ¬Disjoint p (⨅ i, ⨆ k : Y.1, a i k) := by
+      by_contra! hn; exact hp (disjoint_top.1 (hb a ha ▸ disjoint_iSup_iff.2 hn))
+    refine ⟨_, fun h => hY (disjoint_iff.2 h), inf_le_left, (mk_le_mk_of_subset ?_).trans_eq Y.2⟩
+    rintro k ⟨i, hik⟩
+    by_contra hn
+    exact hik (Disjoint.mono_left (inf_le_right.trans (iInf_le _ i)) (disjoint_iSup_iff.2 fun l : Y.1 => (ha i).2 fun h : k = l => hn (h ▸ l.2)).symm)
   · intro hc a ha
-    apply (denseTop _).mpr
-    intro p hp
-    obtain ⟨q,hq,hqp,hs⟩ := hc a ha p hp
-    let S := {k : K | ∃ i, ¬ Disjoint q (a i k)}
-    obtain ⟨T,hT⟩ := Cardinal.le_mk_iff_exists_set.mp hk
-    have hcard : Cardinal.mk (S ∪ T : Set K) = Cardinal.mk I := by
-      apply le_antisymm
-      · exact (Cardinal.mk_union_le S T).trans ((add_le_add hs hT.le).trans (Cardinal.add_eq_self hi).le)
-      · rw [← hT]; exact Cardinal.mk_le_mk_of_subset Set.subset_union_right
-    refine ⟨⟨S ∪ T,hcard⟩, ?_⟩
-    have hle : q ≤ ⨅ i, ⨆ l : (S ∪ T : Set K), a i l := by
-      apply le_iInf
-      intro i
-      calc
-        q = q ⊓ (⨆ k, a i k) := by rw [(ha i).1, inf_top_eq]
-        _ = _ := inf_iSup_eq _ _
-        _ ≤ _ := by
-          apply iSup_le
-          intro k
-          by_cases h : Disjoint q (a i k)
-          · rw [disjoint_iff.mp h]; exact bot_le
-          · exact inf_le_right.trans (le_iSup (fun l : (S ∪ T : Set K) => a i l) ⟨k,Or.inl ⟨i,h⟩⟩)
-    intro hd
-    exact hq (le_antisymm (hd hqp hle) bot_le)
+    rw [← compl_eq_bot]
+    by_contra h
+    obtain ⟨q, hq, hqp, hs⟩ := hc a ha _ h
+    obtain ⟨T, hT⟩ := le_mk_iff_exists_set.1 hk
+    refine hq (disjoint_self.1 ((disjoint_compl_right.mono_right hqp).mono_left ?_))
+    refine le_iSup_of_le ⟨{k | ∃ i, ¬Disjoint q (a i k)} ∪ T, le_antisymm ((mk_union_le _ T).trans ((add_le_add hs hT.le).trans (add_eq_self hi).le)) (hT ▸ mk_le_mk_of_subset Set.subset_union_right)⟩ (le_iInf fun i => ?_)
+    have := inf_iSup_eq q (a i)
+    rw [(ha i).1, inf_top_eq] at this
+    refine this.trans_le (iSup_le fun k => ?_)
+    by_cases h : Disjoint q (a i k)
+    · simp [h.eq_bot]
+    · exact inf_le_right.trans (le_iSup_of_le ⟨k, .inl ⟨i, h⟩⟩ le_rfl)
