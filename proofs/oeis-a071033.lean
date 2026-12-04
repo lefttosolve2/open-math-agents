@@ -38,8 +38,7 @@ lemma step_even (t : ℕ) : scan false false (evenWord t) = oddWord t := by
 
 lemma step_odd (t : ℕ) : scan false false (oddWord t) = evenWord (t+2) := by
   change true :: true :: false :: true :: scan true false (zig t ++ [true, true, true]) = _
-  rw [scan_zig t [true, true, true] [true, false, true, true] rfl]
-  rw [shift t [true, true]]
+  rw [scan_zig t [true, true, true] [true, false, true, true] rfl, shift t [true, true]]
   rfl
 
 lemma words (k : ℕ) :
@@ -71,20 +70,16 @@ lemma even_value (t : ℕ) :
     990 * readWord 0 (evenWord t) = 1090 * 100^(t+2) + 890 := by
   change 990 * readWord 110 (zig t ++ [true, true]) = _
   rw [read_append]
-  change 990 * ((readWord 110 (zig t)*10+1)*10+1) = _
   have hz := read_zig t 110
-  rw [pow_add]
-  norm_num at hz ⊢
+  norm_num [pow_add, readWord] at hz ⊢
   omega
 
 lemma odd_value (t : ℕ) :
     990 * readWord 0 (oddWord t) = 1099 * 100^(t+3) + 9890 := by
   change 990 * readWord 1110 (zig t ++ [true, true, true]) = _
   rw [read_append]
-  change 990 * (((readWord 1110 (zig t)*10+1)*10+1)*10+1) = _
   have hz := read_zig t 1110
-  rw [pow_add]
-  norm_num at hz ⊢
+  norm_num [pow_add, readWord] at hz ⊢
   omega
 
 end Rule94Proof
@@ -93,14 +88,10 @@ open Rule94Proof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a071033.main := by
   intro n hn
-  let k := (n-2)/2
-  have shape := words k
-  rcases (show n = 2*k+2 ∨ n = 2*k+3 by dsimp [k]; omega) with h | h
-  · have hp : n % 2 ≠ 1 := by omega
-    rw [if_neg hp, h, shape.1]
-    have hv := even_value (2*k)
+  obtain h | h : n = 2*((n-2)/2)+2 ∨ n = 2*((n-2)/2)+3 := by omega
+  · rw [if_neg (by omega), h, (words _).1]
+    have := even_value (2*((n-2)/2))
     omega
-  · have hp : n % 2 = 1 := by omega
-    rw [if_pos hp, h, shape.2]
-    have hv := odd_value (2*k)
+  · rw [if_pos (by omega), h, (words _).2]
+    have := odd_value (2*((n-2)/2))
     omega
