@@ -278,262 +278,102 @@ lemma only (x y z w : ℕ) (hsum : x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 = 11378 ^ 2) (h
     push_cast at hi
     linarith
   interval_cases j <;> interval_cases i
-  · have hyv : y = 1 := by
-      norm_num at hi
-      omega
+  · have hyv : y = 1 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129458882 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_0_0 z w hM).elim
-  · have hyv : y = 0 := by
-      norm_num at hi
-      omega
+    exact (no_0_0 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 0 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129458883 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_0_1 z w hM).elim
-  · have hyv : y = 5 := by
-      norm_num at hi
-      omega
+    exact (no_0_1 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 5 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129458843 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_1_0 z w hM).elim
-  · have hyv : y = 4 := by
-      norm_num at hi
-      omega
+    exact (no_1_0 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 4 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129458852 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_1_1 z w hM).elim
-  · have hyv : y = 0 := by
-      norm_num at hi
-      omega
+    exact (no_1_1 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 0 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129458868 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_1_2 z w hM).elim
-  · have hyv : y = 21 := by
-      norm_num at hi
-      omega
+    exact (no_1_2 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 21 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129458187 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_2_0 z w hM).elim
-  · have hyv : y = 20 := by
-      norm_num at hi
-      omega
+    exact (no_2_0 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 20 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129458228 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_2_1 z w hM).elim
-  · have hyv : y = 16 := by
-      norm_num at hi
-      omega
+    exact (no_2_1 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 16 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129458372 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_2_2 z w hM).elim
-  · have hyv : y = 0 := by
-      norm_num at hi
-      omega
+    exact (no_2_2 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 0 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129458628 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_2_3 z w hM).elim
-  · have hyv : y = 85 := by
-      norm_num at hi
-      omega
+    exact (no_2_3 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 85 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129447563 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_3_0 z w hM).elim
-  · have hyv : y = 84 := by
-      norm_num at hi
-      omega
+    exact (no_3_0 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 84 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129447732 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_3_1 z w hM).elim
-  · have hyv : y = 80 := by
-      norm_num at hi
-      omega
+    exact (no_3_1 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 80 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129448388 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_3_2 z w hM).elim
-  · have hyv : y = 64 := by
-      norm_num at hi
-      omega
+    exact (no_3_2 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 64 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129450692 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_3_3 z w hM).elim
-  · have hyv : y = 0 := by
-      norm_num at hi
-      omega
+    exact (no_3_3 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 0 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129454788 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_3_4 z w hM).elim
-  · have hyv : y = 341 := by
-      norm_num at hi
-      omega
+    exact (no_3_4 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 341 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129277067 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_4_0 z w hM).elim
-  · have hyv : y = 340 := by
-      norm_num at hi
-      omega
+    exact (no_4_0 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 340 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129277748 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_4_1 z w hM).elim
-  · have hyv : y = 336 := by
-      norm_num at hi
-      omega
+    exact (no_4_1 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 336 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129280452 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_4_2 z w hM).elim
-  · have hyv : y = 320 := by
-      norm_num at hi
-      omega
+    exact (no_4_2 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 320 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129290948 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_4_3 z w hM).elim
-  · have hyv : y = 256 := by
-      norm_num at hi
-      omega
+    exact (no_4_3 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 256 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129327812 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_4_4 z w hM).elim
-  · have hyv : y = 0 := by
-      norm_num at hi
-      omega
+    exact (no_4_4 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 0 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 129393348 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_4_5 z w hM).elim
-  · have hyv : y = 1365 := by
-      norm_num at hi
-      omega
+    exact (no_4_5 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 1365 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 126547083 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_5_0 z w hM).elim
-  · have hyv : y = 1364 := by
-      norm_num at hi
-      omega
+    exact (no_5_0 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 1364 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 126549812 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_5_1 z w hM).elim
-  · have hyv : y = 1360 := by
-      norm_num at hi
-      omega
+    exact (no_5_1 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 1360 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 126560708 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_5_2 z w hM).elim
-  · have hyv : y = 1344 := by
-      norm_num at hi
-      omega
+    exact (no_5_2 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 1344 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 126603972 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_5_3 z w hM).elim
-  · have hyv : y = 1280 := by
-      norm_num at hi
-      omega
+    exact (no_5_3 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 1280 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 126771908 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_5_4 z w hM).elim
-  · have hyv : y = 1024 := by
-      norm_num at hi
-      omega
+    exact (no_5_4 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 1024 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 127361732 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_5_5 z w hM).elim
-  · have hyv : y = 0 := by
-      norm_num at hi
-      omega
+    exact (no_5_5 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 0 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 128410308 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_5_6 z w hM).elim
-  · have hyv : y = 5461 := by
-      norm_num at hi
-      omega
+    exact (no_5_6 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 5461 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 82859147 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_6_0 z w hM).elim
-  · have hyv : y = 5460 := by
-      norm_num at hi
-      omega
+    exact (no_6_0 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 5460 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 82870068 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_6_1 z w hM).elim
-  · have hyv : y = 5456 := by
-      norm_num at hi
-      omega
+    exact (no_6_1 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 5456 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 82913732 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_6_2 z w hM).elim
-  · have hyv : y = 5440 := by
-      norm_num at hi
-      omega
+    exact (no_6_2 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 5440 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 83088068 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_6_3 z w hM).elim
-  · have hyv : y = 5376 := by
-      norm_num at hi
-      omega
+    exact (no_6_3 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 5376 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 83780292 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_6_4 z w hM).elim
+    exact (no_6_4 z w (by norm_num at hsum ⊢; omega)).elim
   · have hyv : y = 5120 := by
       norm_num at hi
       omega
@@ -543,22 +383,12 @@ lemma only (x y z w : ℕ) (hsum : x ^ 2 + y ^ 2 + z ^ 2 + w ^ 2 = 11378 ^ 2) (h
       omega
     obtain ⟨ez, ew⟩ := good z w hzw hM
     exact ⟨by norm_num, rfl, ez, ew⟩
-  · have hyv : y = 4096 := by
-      norm_num at hi
-      omega
+  · have hyv : y = 4096 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 95904452 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_6_6 z w hM).elim
-  · have hyv : y = 0 := by
-      norm_num at hi
-      omega
+    exact (no_6_6 z w (by norm_num at hsum ⊢; omega)).elim
+  · have hyv : y = 0 := by norm_num at hi; omega
     subst hyv
-    have hM : z ^ 2 + w ^ 2 = 112681668 := by
-      norm_num at hsum ⊢
-      omega
-    exact (no_6_7 z w hM).elim
+    exact (no_6_7 z w (by norm_num at hsum ⊢; omega)).elim
 
 lemma a_eq : a 11378 = 1 := by
   classical
