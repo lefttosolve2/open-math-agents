@@ -19,40 +19,30 @@ theorem OMA.solution : type_of% @OMA.S_mo_473788.main := by
       obtain ⟨l, r, s, t⟩ := (Types.FilteredColimit.isColimit_eq_iff _ hy).mp
         (congrArg Prod.snd hab)
       exact ⟨(k,l), (f,r), (g,s), Prod.ext h t⟩
+  have rect (W : Set (c.pt × d.pt)) (ho : IsOpen W) x y (hxy : (x, y) ∈ W) :
+      ∃ U V, stageOpen c U ∧ stageOpen d V ∧ x ∈ U ∧ y ∈ V ∧ U ×ˢ V ⊆ W := by
+    obtain ⟨U,V,hU,hV,hxU,hyV,hsub⟩ := isOpen_prod_iff.mp ho x y hxy
+    exact ⟨U,V,(TopCat.isOpen_iff_of_isColimit c hc U).1 hU,
+      (TopCat.isOpen_iff_of_isColimit d hd V).1 hV,hxU,hyV,hsub⟩
   have iffTest : Nonempty (IsColimit e) ↔ rectangleTest c d := by
     constructor
-    · rintro ⟨he⟩ W hW x y hxy
-      have ho : IsOpen W := (TopCat.isOpen_iff_of_isColimit e he W).2
-        (fun s ↦ hW s.1 s.2)
-      obtain ⟨U,V,hU,hV,hxU,hyV,hsub⟩ := isOpen_prod_iff.mp ho x y hxy
-      exact ⟨U,V,(TopCat.isOpen_iff_of_isColimit c hc U).1 hU,
-        (TopCat.isOpen_iff_of_isColimit d hd V).1 hV,hxU,hyV,hsub⟩
+    · rintro ⟨he⟩ W hW
+      exact rect W ((TopCat.isOpen_iff_of_isColimit e he W).2 fun s ↦ hW s.1 s.2)
     · intro ht
       apply (TopCat.nonempty_isColimit_iff_eq_coinduced e hset).2
       apply TopologicalSpace.ext
       funext W
       apply propext
       rw [isOpen_iSup_iff]
-      constructor
-      · intro ho s
-        exact (e.ι.app s).hom.continuous.isOpen_preimage W ho
-      · intro ho
-        apply isOpen_prod_iff.mpr
-        intro x y hxy
-        obtain ⟨U,V,hU,hV,hxU,hyV,hsub⟩ := ht W (fun i j ↦ ho (i,j)) x y hxy
-        exact ⟨U,V,(TopCat.isOpen_iff_of_isColimit c hc U).2 hU,
-          (TopCat.isOpen_iff_of_isColimit d hd V).2 hV,hxU,hyV,hsub⟩
-  refine ⟨iffTest, ?_⟩
-  rintro ⟨i,s,hs⟩ ⟨j,t,ht⟩
-  apply iffTest.2
-  intro W hW x y hxy
+      refine ⟨fun ho s => (e.ι.app s).hom.continuous.isOpen_preimage W ho, fun ho => ?_⟩
+      refine isOpen_prod_iff.mpr fun x y hxy => ?_
+      obtain ⟨U,V,hU,hV,hxU,hyV,hsub⟩ := ht W (fun i j ↦ ho (i,j)) x y hxy
+      exact ⟨U,V,(TopCat.isOpen_iff_of_isColimit c hc U).2 hU,
+        (TopCat.isOpen_iff_of_isColimit d hd V).2 hV,hxU,hyV,hsub⟩
+  refine ⟨iffTest, fun ⟨i,s,hs⟩ ⟨j,t,ht⟩ => iffTest.2 fun W hW => ?_⟩
   have h := (s.prodMap t).continuous.isOpen_preimage _ (hW i j)
   have heq : (s.prodMap t) ⁻¹' (Prod.map (c.ι.app i) (d.ι.app j) ⁻¹' W) = W := by
-    apply Set.ext
-    rintro ⟨a,b⟩
+    ext ⟨a,b⟩
     change (c.ι.app i (s a), d.ι.app j (t b)) ∈ W ↔ (a,b) ∈ W
     rw [hs a, ht b]
-  rw [heq] at h
-  obtain ⟨U,V,hU,hV,hxU,hyV,hsub⟩ := isOpen_prod_iff.mp h x y hxy
-  exact ⟨U,V,(TopCat.isOpen_iff_of_isColimit c hc U).1 hU,
-    (TopCat.isOpen_iff_of_isColimit d hd V).1 hV,hxU,hyV,hsub⟩
+  exact rect W (heq ▸ h)

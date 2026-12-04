@@ -37,32 +37,20 @@ lemma dvd_pq {p q k : ℕ} (hp : p.Prime) (hq : q.Prime) (hk : k ∣ p * q) :
     k = 1 ∨ k = p ∨ k = q ∨ k = p * q := by
   obtain ⟨a, b, ha, hb, hab⟩ := Nat.dvd_mul.1 hk
   rcases (Nat.dvd_prime hp).1 ha with h | h <;> rcases (Nat.dvd_prime hq).1 hb with h' | h' <;>
-    rw [h, h'] at hab
-  · left
-    omega
-  · right; right; left
-    omega
-  · right; left
-    omega
-  · right; right; right
-    exact hab.symm
+    rw [h, h'] at hab <;> first | omega | exact .inr (.inr (.inr hab.symm))
 
 -- forward direction: a composite term of A143578 is such a semiprime
 lemma forward {n : ℕ} (h : inA143578 n) (h2 : 2 ≤ n) (hnp : ¬ n.Prime) :
     ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ n = p * q ∧ (p + q) ∣ (p * q + 1) := by
   unfold inA143578 at h
   obtain ⟨hn, hall⟩ := h
-  have hJmem := j_mem hn
-  rw [Finset.mem_filter] at hJmem
-  obtain ⟨hJdiv, -⟩ := hJmem
+  obtain ⟨hJdiv, -⟩ := Finset.mem_filter.1 (j_mem hn)
   have h1 := hall 1 (Nat.one_mem_divisors.2 (by omega))
   have hpn : n.minFac ∣ n := Nat.minFac_dvd n
   have h2' := hall n.minFac (Nat.mem_divisors.2 ⟨hpn, by omega⟩)
   have hJK0 : j n * (n / j n) = n := Nat.mul_div_cancel' (Nat.dvd_of_mem_divisors hJdiv)
-  obtain ⟨J, hJ⟩ : ∃ J, j n = J := ⟨_, rfl⟩
-  rw [hJ] at h1 h2' hJK0
-  obtain ⟨K, hK⟩ : ∃ K, n / J = K := ⟨_, rfl⟩
-  rw [hK] at h1 h2' hJK0
+  generalize j n = J at h1 h2' hJK0
+  generalize n / J = K at h1 h2' hJK0
   rw [Nat.div_one] at h1
   have hp : n.minFac.Prime := Nat.minFac_prime (by omega)
   have hpp : n.minFac * (n.minFac + n / n.minFac) = n.minFac * n.minFac + n := by
@@ -76,30 +64,16 @@ lemma forward {n : ℕ} (h : inA143578 n) (h2 : 2 ≤ n) (hnp : ¬ n.Prime) :
   have hp2 : 2 ≤ n.minFac := hp.two_le
   have hpp4 : 2 * 2 ≤ n.minFac * n.minFac := Nat.mul_le_mul hp2 hp2
   have h6 : J + K ≤ n.minFac * n.minFac - 1 := Nat.le_of_dvd (by omega) h4
-  have hJ0 : J ≠ 0 := by
-    intro h0
-    rw [h0, Nat.zero_mul] at hJK0
-    omega
-  have hK0 : K ≠ 0 := by
-    intro h0
-    rw [h0, Nat.mul_zero] at hJK0
-    omega
+  have hJ0 : J ≠ 0 := by rintro rfl; omega
+  have hK0 : K ≠ 0 := by rintro rfl; omega
   have hJlt : J < n.minFac * n.minFac := by omega
   have hKlt : K < n.minFac * n.minFac := by omega
   have hJn : J ∣ n := ⟨K, hJK0.symm⟩
   have hKn : K ∣ n := ⟨J, by rw [Nat.mul_comm K J]; exact hJK0.symm⟩
   have hJ1 : J ≠ 1 := by
-    intro hJ1
-    rw [hJ1, Nat.one_mul] at hJK0
-    have hKp : K.Prime := prime_of_dvd_lt hKn (by omega) hKlt
-    rw [hJK0] at hKp
-    exact hnp hKp
+    rintro rfl; exact hnp (by rw [← hJK0, one_mul]; exact prime_of_dvd_lt hKn (by omega) hKlt)
   have hK1 : K ≠ 1 := by
-    intro hK1
-    rw [hK1, Nat.mul_one] at hJK0
-    have hJp : J.Prime := prime_of_dvd_lt hJn (by omega) hJlt
-    rw [hJK0] at hJp
-    exact hnp hJp
+    rintro rfl; exact hnp (by rw [← hJK0, mul_one]; exact prime_of_dvd_lt hJn (by omega) hJlt)
   refine ⟨J, K, prime_of_dvd_lt hJn (by omega) hJlt, prime_of_dvd_lt hKn (by omega) hKlt,
     hJK0.symm, ?_⟩
   rw [hJK0, Nat.add_comm n 1]
@@ -113,9 +87,7 @@ lemma conv {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (hlt : p < q)
   have hpq4 : 2 * 2 ≤ p * q := Nat.mul_le_mul hp2 hq2
   have hn0 : p * q ≠ 0 := by omega
   have hjp : j (p * q) = p := by
-    have hmem := j_mem (n := p * q) (by omega)
-    rw [Finset.mem_filter] at hmem
-    obtain ⟨hdiv, hsq⟩ := hmem
+    obtain ⟨hdiv, hsq⟩ := Finset.mem_filter.1 (j_mem (n := p * q) (by omega))
     have hge : p ≤ j (p * q) :=
       le_j (Nat.mem_divisors.2 ⟨Nat.dvd_mul_right p q, hn0⟩) (Nat.mul_le_mul (le_refl p) hlt.le)
     rcases dvd_pq hp hq (Nat.dvd_of_mem_divisors hdiv) with h | h | h | h

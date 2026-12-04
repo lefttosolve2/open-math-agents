@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_357871
-import Mathlib
 
 namespace OMA.P_mo_357871
 
@@ -11,13 +10,7 @@ noncomputable def tt (n : ℕ) : ℝ := 1 / ((n : ℝ) + 1)
 /-- The values `xs n = 0` for even `n` and `1 / n` for odd `n`. -/
 noncomputable def xx (n : ℕ) : ℝ := if n % 2 = 0 then 0 else 1 / (n : ℝ)
 
-lemma tt_inj : Function.Injective tt := by
-  intro a b h
-  unfold tt at h
-  have ha : (0 : ℝ) < (a : ℝ) + 1 := by positivity
-  have hb : (0 : ℝ) < (b : ℝ) + 1 := by positivity
-  rw [div_eq_div_iff ha.ne' hb.ne'] at h
-  exact_mod_cast (by linarith : (a : ℝ) = b)
+lemma tt_inj : Function.Injective tt := fun a b h => by simpa [tt] using h
 
 lemma tt_pos (n : ℕ) : 0 < tt n := by unfold tt; positivity
 
@@ -48,18 +41,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_357871.main) := by
     rw [hq]; unfold tt; push_cast; ring_nf
   have htp : tt (2 * k + 1) = p := by
     rw [hp]; unfold tt; push_cast; ring_nf
-  have hgq : g q = 0 := by
-    have := hg (2 * k)
-    rw [htq] at this
-    rw [this]
-    unfold xx
-    simp
+  have hgq : g q = 0 := by rw [← htq, hg]; simp [xx]
   have hgp : g p = p * (1 / (2 * (k : ℝ) + 1)) := by
-    have := hg (2 * k + 1)
-    rw [htp] at this
-    rw [this]
-    unfold xx
-    rw [if_neg (by omega)]
+    rw [← htp, hg, xx, if_neg (by omega)]
     push_cast
     simp [smul_eq_mul]
   obtain ⟨ξ, hξ, hξ'⟩ := exists_hasDerivAt_eq_slope g g' hpq

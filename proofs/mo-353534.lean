@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_353534
-import Mathlib
 
 open Matrix
 
@@ -35,14 +34,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_353534.main := by
   intro n ⟨ρ, hinj, hc⟩
   let a : S × S := (z, 1)
   let b : S × S := (1, z)
-  have hca : a ∈ Subgroup.center (S × S) := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    ext <;> simp [a, z_comm]
-  have hcb : b ∈ Subgroup.center (S × S) := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    ext <;> simp [b, z_comm]
+  have hca : a ∈ Subgroup.center (S × S) := Subgroup.mem_center_iff.2 fun x => by ext <;> simp [a, z_comm]
+  have hcb : b ∈ Subgroup.center (S × S) := Subgroup.mem_center_iff.2 fun x => by ext <;> simp [b, z_comm]
   have ha : a * a = 1 := by simp [a, Prod.mk_mul_mk, z_sq]
   have hb : b * b = 1 := by simp [b, Prod.mk_mul_mk, z_sq]
   have hn₁ : a ≠ 1 := fun h => z_ne (congrArg Prod.fst h)
@@ -50,19 +43,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_353534.main := by
   have hn₃ : a ≠ b := fun h => z_ne (congrArg Prod.fst h)
   by_cases hn : n = 0
   · subst n
-    apply hn₁
-    apply hinj
-    apply Units.ext
-    ext i
-    exact i.elim0
+    exact hn₁ (hinj (Units.ext (by ext i; exact i.elim0)))
   have i : Fin n := ⟨0, Nat.pos_of_ne_zero hn⟩
   have aux (x : S × S) (hx : x ∈ Subgroup.center (S × S)) (hx₂ : x * x = 1)
       (hx₁ : x ≠ 1) : ((ρ x : GeneralLinearGroup (Fin n) ℂ) : Matrix (Fin n) (Fin n) ℂ) = -(1 : Matrix (Fin n) (Fin n) ℂ) := by
     obtain ⟨c, h⟩ := center_scalar n (ρ x) (hc x hx)
-    have hgroup : ρ x * ρ x = 1 := by
-      rw [← map_mul, hx₂, map_one]
-    have hh := congrArg (fun u : GeneralLinearGroup (Fin n) ℂ => (u : Matrix (Fin n) (Fin n) ℂ)) hgroup
-    simp only [Matrix.GeneralLinearGroup.coe_mul, Matrix.GeneralLinearGroup.coe_one] at hh
+    have hh := congrArg Units.val (by rw [← map_mul, hx₂, map_one] : ρ x * ρ x = 1)
+    simp only [Units.val_mul, Units.val_one] at hh
     rw [h, smul_mul_smul_comm, mul_one] at hh
     have hh' := congrArg (fun M : Matrix (Fin n) (Fin n) ℂ => M i i) hh
     have hsq : c ^ 2 = 1 := by simpa [Matrix.one_apply, pow_two] using hh'
@@ -74,7 +61,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_353534.main := by
       apply Units.ext
       simpa [he] using h
     · simpa [he] using h
-  apply hn₃
-  apply hinj
-  apply Units.ext
-  exact (aux a hca ha hn₁).trans (aux b hcb hb hn₂).symm
+  exact hn₃ (hinj (Units.ext ((aux a hca ha hn₁).trans (aux b hcb hb hn₂).symm)))

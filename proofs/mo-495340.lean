@@ -9,12 +9,8 @@ theorem quotients (p : ℕ) [hp : Fact p.Prime] : ∀ (n : ℕ) (P : Type) [Grou
   induction n with
   | zero =>
     intro P _ _ hP k hk
-    refine ⟨⊤, inferInstance, ?_⟩
-    have : k = 0 := by omega
-    subst this
-    rw [pow_zero]
-    show (⊤ : Subgroup P).index = 1
-    exact Subgroup.index_top
+    obtain rfl : k = 0 := by omega
+    exact ⟨⊤, inferInstance, Subgroup.index_top⟩
   | succ n ih =>
     intro P _ _ hP k hk
     rcases Nat.lt_or_ge k (n + 1) with hlt | hge
@@ -24,23 +20,17 @@ theorem quotients (p : ℕ) [hp : Fact p.Prime] : ∀ (n : ℕ) (P : Type) [Grou
         rw [← Finite.one_lt_card_iff_nontrivial, hP]
         exact Nat.one_lt_pow (by omega) hp.out.one_lt
       haveI : Nontrivial (Subgroup.center P) := hpg.center_nontrivial
-      have hZp : IsPGroup p (Subgroup.center P) := hpg.to_subgroup _
-      obtain ⟨m, hm⟩ := hZp.exists_card_eq
+      obtain ⟨m, hm⟩ := (hpg.to_subgroup (Subgroup.center P)).exists_card_eq
       have hm0 : m ≠ 0 := by
         rintro rfl
-        rw [pow_zero] at hm
-        have := Finite.one_lt_card_iff_nontrivial.2 (inferInstance : Nontrivial (Subgroup.center P))
-        omega
-      have hdvd : p ∣ Nat.card (Subgroup.center P) := by
-        rw [hm]; exact dvd_pow_self p hm0
+        exact (Finite.one_lt_card_iff_nontrivial.2 ‹Nontrivial (Subgroup.center P)›).ne' (by simpa using hm)
+      have hdvd : p ∣ Nat.card (Subgroup.center P) := hm ▸ dvd_pow_self p hm0
       obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center P) p hdvd
       set N0 : Subgroup P := Subgroup.zpowers (z : P) with hN0
-      have hzc : ∀ g : P, g * (z : P) = (z : P) * g := fun g =>
-        ((Subgroup.mem_center_iff.1 z.2) g)
       haveI hN0n : N0.Normal := by
         refine ⟨fun x hx g => ?_⟩
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-        have hc : Commute g ((z : P) ^ j) := (Commute.zpow_right (hzc g) j)
+        have hc : Commute g ((z : P) ^ j) := (Commute.zpow_right ((Subgroup.mem_center_iff.1 z.2) g) j)
         rw [hc.eq, mul_inv_cancel_right]
         exact Subgroup.zpow_mem_zpowers _ _
       have hcardN0 : Nat.card N0 = p := by
@@ -51,20 +41,18 @@ theorem quotients (p : ℕ) [hp : Fact p.Prime] : ∀ (n : ℕ) (P : Type) [Grou
         exact (Nat.eq_of_mul_eq_mul_right hp.out.pos h).symm
       obtain ⟨N', hN'n, hN'⟩ := ih (P ⧸ N0) hcardQ k (by omega)
       set N : Subgroup P := N'.comap (QuotientGroup.mk' N0) with hNdef
-      have hNn : N.Normal := Subgroup.Normal.comap hN'n _
       have hle : N0 ≤ N := by
         intro x hx
         rw [hNdef, Subgroup.mem_comap, QuotientGroup.mk'_apply,
           (QuotientGroup.eq_one_iff x).2 hx]
         exact N'.one_mem
-      refine ⟨N, hNn, ?_⟩
+      refine ⟨N, hN'n.comap _, ?_⟩
       have hmap : N.map (QuotientGroup.mk' N0) = N' :=
         Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective N0) N'
       have e := QuotientGroup.quotientQuotientEquivQuotient N0 N hle
       rw [← Nat.card_congr e.toEquiv, ← hN']
       congr 2
-    · have : k = n + 1 := by omega
-      subst this
+    · obtain rfl : k = n + 1 := by omega
       refine ⟨⊥, inferInstance, ?_⟩
       rw [← hP]
       exact Nat.card_congr (QuotientGroup.quotientBot).toEquiv

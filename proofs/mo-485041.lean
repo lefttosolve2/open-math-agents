@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_485041
-import Mathlib
 open OMA.S_mo_485041
  theorem OMA.solution : type_of% @OMA.S_mo_485041.main := by
   intro N d hN hd
@@ -8,11 +7,8 @@ open OMA.S_mo_485041
   let z : Fin N := ⟨0, hpos⟩
   let o : Fin N := ⟨1, by omega⟩
   let e : Fin N → Fin d := fun i => ⟨i.val, lt_of_lt_of_le i.isLt hd⟩
-  have he : Function.Injective e := by
-    intro i j h
-    apply Fin.ext
-    have hv := congrArg (@Fin.val d) h
-    exact hv
+  have he : Function.Injective e := fun i j h => Fin.ext (congrArg (@Fin.val d) h)
+  have hzo : z ≠ o := by simp [z, o, Fin.ext_iff]
   let A : Fin N → Fin d → ℝ := fun i k => if k = e i then 1 else 0
   let B : Fin N → Fin d → ℝ := fun _ k => if k = ⟨0, hdpos⟩ then 1 else 0
   have ha : gram A = 1 := by
@@ -22,9 +18,7 @@ open OMA.S_mo_485041
     ext i j
     simp [gram, B]
   have hunitA : ∀ i, ∑ k, A i k * A i k = 1 := by
-    intro i
-    have := congrFun (congrFun ha i) i
-    simpa [gram] using this
+    exact fun i => by simpa [gram] using congrFun (congrFun ha i) i
   have hunitB : ∀ i, ∑ k, B i k * B i k = 1 := by
     intro i
     simp [B]
@@ -76,7 +70,6 @@ open OMA.S_mo_485041
       rcases ht with ht | ht
       · subst t
         let x : Fin N → ℝ := fun i => (if i = z then 1 else 0) - (if i = o then 1 else 0)
-        have hzo : z ≠ o := by intro h; have := congrArg Fin.val h; simp [z, o] at this
         refine ⟨x, ?_, ?_⟩
         · intro h
           have := congrFun h z
@@ -98,10 +91,6 @@ open OMA.S_mo_485041
     intro h
     have hg : gram (X false) = gram (X true) := congrArg gram h
     have hentry := congrArg (fun M => M z o) hg
-    have hzo : z ≠ o := by
-      intro hzo
-      have hv := congrArg Fin.val hzo
-      simp [z, o] at hv
     simp [X, ha, hb, Matrix.one_apply, hzo] at hentry
   refine ⟨X, hunitX, ?_, ?_, hneq, ?_, ?_⟩
   · simpa [X] using ha

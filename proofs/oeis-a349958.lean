@@ -35,22 +35,18 @@ lemma small_row (n : ℕ) (hn : 2 ≤ n) (hnp : ¬ IsPrimePow n) :
     ∃ m, 2 ≤ m ∧ m < n ∧ 2 * n ∣ m * (m - 1) := by
   have hn0 : n ≠ 0 := by omega
   obtain ⟨p, hpdef⟩ : ∃ p, p = n.minFac := ⟨_, rfl⟩
-  have hp : p.Prime := by rw [hpdef]; exact Nat.minFac_prime (by omega)
-  have hpn : p ∣ n := by rw [hpdef]; exact Nat.minFac_dvd n
+  have hp : p.Prime := hpdef ▸ Nat.minFac_prime (by omega)
+  have hpn : p ∣ n := hpdef ▸ Nat.minFac_dvd n
   obtain ⟨a, hadef⟩ : ∃ a, a = n.factorization p := ⟨_, rfl⟩
-  have ha : 0 < a := by rw [hadef]; exact hp.factorization_pos_of_dvd hn0 hpn
+  have ha : 0 < a := hadef ▸ hp.factorization_pos_of_dvd hn0 hpn
   obtain ⟨u, hudef⟩ : ∃ u, u = p ^ a := ⟨_, rfl⟩
   obtain ⟨W, hWdef⟩ : ∃ W, W = n / p ^ a := ⟨_, rfl⟩
   have huW : u * W = n := by
     rw [hudef, hWdef, hadef]; exact Nat.ordProj_mul_ordCompl_eq_self n p
   have hcopW : Nat.Coprime p W := by
     rw [hWdef, hadef]; exact Nat.coprime_ordCompl hp hn0
-  have hu0 : 0 < u := by rw [hudef]; exact pow_pos hp.pos a
-  have hpu : p ∣ u := by rw [hudef]; exact dvd_pow_self p ha.ne'
-  have hW0 : 0 < W := by
-    rcases Nat.eq_zero_or_pos W with h | h
-    · rw [h, mul_zero] at huW; omega
-    · exact h
+  have hu0 : 0 < u := hudef ▸ pow_pos hp.pos a
+  have hpu : p ∣ u := hudef ▸ dvd_pow_self p ha.ne'
   have hW1 : W ≠ 1 := by
     intro h
     apply hnp
@@ -75,21 +71,12 @@ lemma small_row (n : ℕ) (hn : 2 ≤ n) (hnp : ¬ IsPrimePow n) :
     rw [hm1def, ← hUW]
     exact Nat.chineseRemainder_lt_mul hco 0 1 (by omega) (by omega)
   have hU1 : 2 * u ∣ m1 := (Nat.modEq_zero_iff_dvd).mp hmod.1
-  have hm1pos : 1 ≤ m1 := by
-    rcases Nat.eq_zero_or_pos m1 with h | h
-    · exfalso
-      have h1 := hmod.2
-      rw [h] at h1
-      have h2 : W ∣ 1 := by
-        have h3 := (Nat.modEq_iff_dvd' (Nat.zero_le 1)).mp h1
-        simpa using h3
-      exact hW1 (Nat.dvd_one.mp h2)
-    · exact h
+  have hm1pos : 1 ≤ m1 := Nat.pos_of_ne_zero fun h => hW1 (Nat.dvd_one.mp (by
+    simpa using (Nat.modEq_iff_dvd' (Nat.zero_le 1)).mp (h ▸ hmod.2)))
   have hW1' : W ∣ m1 - 1 := (Nat.modEq_iff_dvd' hm1pos).mp hmod.2.symm
   have hm1ne1 : m1 ≠ 1 := by
-    intro h
-    rw [h] at hU1
-    have := Nat.le_of_dvd (by norm_num) hU1
+    rintro rfl
+    have := Nat.le_of_dvd one_pos hU1
     omega
   have hm1nen : m1 ≠ n := by
     intro h

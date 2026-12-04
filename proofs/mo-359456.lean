@@ -30,23 +30,15 @@ private lemma notBoundary : (fun _ : ℕ => (1:ℤ)) ∉ d.range := by
   omega
 
 theorem OMA.solution : type_of% @OMA.S_mo_359456.main := by
-  constructor
-  · intro b
-    constructor
-    · apply top_unique
-      rw [← full b]
-      exact le_iSup (cols b) 0
-    · apply bot_unique
-      intro x hx
-      change x = 0
-      ext n
-      exact (AddSubgroup.mem_iInf.mp hx (-(n:ℤ)-b-1)) n (by omega)
-  constructor
-  · apply top_unique
-    have h : homCols 0 = ⊤ := by
+  refine ⟨fun b => ⟨top_unique (full b ▸ le_iSup (cols b) 0), ?_⟩, ?_, ?_⟩
+  · apply bot_unique
+    intro x hx
+    change x = 0
+    ext n
+    exact (AddSubgroup.mem_iInf.mp hx (-(n:ℤ)-b-1)) n (by omega)
+  · have h : homCols 0 = ⊤ := by
       rw [homCols, full, AddSubgroup.map_top_of_surjective _ (QuotientAddGroup.mk'_surjective _)]
-    rw [← h]
-    exact le_iSup homCols 0
+    exact top_unique (h ▸ le_iSup homCols 0)
   · let y : P := fun _ => 1
     let q := QuotientAddGroup.mk' d.range
     have hm : q y ∈ ⨅ k : ℤ, homCols k := by
@@ -55,15 +47,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_359456.main := by
       let x : P := fun n => a (k.natAbs - n)
       refine ⟨y - d x, ?_, ?_⟩
       · intro n hn
-        have hn' : n < k.natAbs := by
-          have ht : -k ≤ ((-k).natAbs : ℤ) := Int.le_natAbs
-          simp only [Int.natAbs_neg] at ht
-          omega
+        have hn' : n < k.natAbs := by omega
         have he : k.natAbs - n = (k.natAbs - (n+1))+1 := by omega
         change 1 - (a (k.natAbs-n) - 3*a (k.natAbs-(n+1))) = 0
         rw [he, a]; ring
       · change q (y - d x) = q y
-        rw [map_sub]
         have hz : q (d x) = 0 := (QuotientAddGroup.eq_zero_iff _).mpr ⟨x,rfl⟩
         simp [hz]
     intro he
