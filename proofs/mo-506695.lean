@@ -978,6 +978,22 @@ private noncomputable def CB (k : ℕ) : ℝ :=
       ((2 * x + 1) ^ 3 / (2 * (x + 1) * (2 * x + 3) * (6 * x + 5))) *
       (-2 * (x + 1) * (2 * x + 3) ^ 2 / ((2 * x + 1) * (6 * x + 5)))
 
+private lemma B0_term (k n : ℕ) : ‖((1 + 2 * (k : ℝ)) + 2 * (n : ℝ)) *
+    tau n (1 + 2 * (k : ℝ)) (1 / 2 + (k : ℝ)) (1 / 2 + (k : ℝ)) (1 / 2 - (k : ℝ)) 1‖ ≤
+    (2 * (k : ℝ) + 1) ^ 3 * (1 / ((n : ℝ) + 1) ^ 2) := by
+  rw [Real.norm_eq_abs, abs_mul, abs_of_pos (by positivity)]
+  refine (mul_le_mul_of_nonneg_left (tauB0_bound k n) (by positivity)).trans ?_
+  have hcancel :
+      ((1 + 2 * (k : ℝ)) + 2 * (n : ℝ)) *
+        (((2 * (k : ℝ) + 1) / (2 * (k : ℝ) + 2 * (n : ℝ) + 1)) ^ 2 *
+          ((2 * (k : ℝ) + 1) / (2 * (k : ℝ) + 2 * (n : ℝ) + 1))) =
+      (2 * (k : ℝ) + 1) ^ 3 / (2 * (k : ℝ) + 2 * (n : ℝ) + 1) ^ 2 := by
+    have hne : (2 * (k : ℝ) + 2 * (n : ℝ) + 1 : ℝ) ≠ 0 := by positivity
+    rw [div_pow, div_mul_div_comm, mul_div_assoc]
+    field_simp [hne]; ring
+  rw [hcancel, mul_one_div]
+  exact div_le_div_of_nonneg_left (by positivity) (by positivity)
+    (pow_le_pow_left₀ (by positivity) (by linarith) 2)
 private lemma omegaB0_summable_and_H (k : ℕ) :
     Summable (fun n : ℕ => ((1 + 2 * (k : ℝ)) + 2 * (n : ℝ)) *
       tau n (1 + 2 * (k : ℝ)) (1 / 2 + (k : ℝ)) (1 / 2 + (k : ℝ)) (1 / 2 - (k : ℝ)) 1) ∧
@@ -989,24 +1005,7 @@ private lemma omegaB0_summable_and_H (k : ℕ) :
       atTop (𝓝 0) := by
   set x : ℝ := (k : ℝ)
   have hx : 0 ≤ x := Nat.cast_nonneg k
-  have h1 : ∀ n : ℕ, ‖((1 + 2 * x) + 2 * (n : ℝ)) *
-      tau n (1 + 2 * x) (1 / 2 + x) (1 / 2 + x) (1 / 2 - x) 1‖ ≤
-      (2 * x + 1) ^ 3 * (1 / ((n : ℝ) + 1) ^ 2) := by
-    intro n
-    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (by positivity)]
-    refine (mul_le_mul_of_nonneg_left (tauB0_bound k n) (by positivity)).trans ?_
-    have hcancel :
-        ((1 + 2 * x) + 2 * (n : ℝ)) *
-          (((2 * x + 1) / (2 * x + 2 * (n : ℝ) + 1)) ^ 2 *
-            ((2 * x + 1) / (2 * x + 2 * (n : ℝ) + 1))) =
-        (2 * x + 1) ^ 3 / (2 * x + 2 * (n : ℝ) + 1) ^ 2 := by
-      have hne : (2 * x + 2 * (n : ℝ) + 1 : ℝ) ≠ 0 := by positivity
-      rw [div_pow, div_mul_div_comm, mul_div_assoc]
-      field_simp [hne]; ring
-    rw [hcancel, mul_one_div]
-    exact div_le_div_of_nonneg_left (by positivity) (by positivity)
-      (pow_le_pow_left₀ (by positivity) (by linarith) 2)
-  refine ⟨Summable.of_norm_bounded (summable_inv_sq_succ.mul_left _) h1, ?_⟩
+  refine ⟨Summable.of_norm_bounded (summable_inv_sq_succ.mul_left _) (B0_term k), ?_⟩
   have hH_le : ∀ n : ℕ, ‖(((1 + 2 * x) - (1 / 2 + x) + (n : ℝ)) *
         (1 + 2 * (1 + 2 * x) - (1 / 2 + x) - (1 / 2 - x) - 1 + (n : ℝ)) /
         (1 + 2 * (1 + 2 * x) - (1 / 2 + x) - (1 / 2 + x) - (1 / 2 - x) - 1)) *
@@ -1351,31 +1350,12 @@ private lemma omegaB_step (k : ℕ) :
 
 private lemma abs_omegaB_bound (k : ℕ) :
     |omegaB k| ≤ (2 * (k : ℝ) + 1) ^ 3 * (∑' n : ℕ, 1 / ((n : ℝ) + 1) ^ 2) := by
-  set x : ℝ := (k : ℝ)
-  have hx : 0 ≤ x := Nat.cast_nonneg k
-  have hterm : ∀ n : ℕ, ‖((1 + 2 * x) + 2 * (n : ℝ)) *
-      tau n (1 + 2 * x) (1 / 2 + x) (1 / 2 + x) (1 / 2 - x) 1‖ ≤
-      (2 * x + 1) ^ 3 * (1 / ((n : ℝ) + 1) ^ 2) := by
-    intro n
-    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (by positivity)]
-    refine (mul_le_mul_of_nonneg_left (tauB0_bound k n) (by positivity)).trans ?_
-    have hcancel :
-        ((1 + 2 * x) + 2 * (n : ℝ)) *
-          (((2 * x + 1) / (2 * x + 2 * (n : ℝ) + 1)) ^ 2 *
-            ((2 * x + 1) / (2 * x + 2 * (n : ℝ) + 1))) =
-        (2 * x + 1) ^ 3 / (2 * x + 2 * (n : ℝ) + 1) ^ 2 := by
-      have hne : (2 * x + 2 * (n : ℝ) + 1 : ℝ) ≠ 0 := by positivity
-      rw [div_pow, div_mul_div_comm, mul_div_assoc]
-      field_simp [hne]; ring
-    rw [hcancel, mul_one_div]
-    exact div_le_div_of_nonneg_left (by positivity) (by positivity)
-      (pow_le_pow_left₀ (by positivity) (by linarith) 2)
-  have hs := Summable.of_norm_bounded (summable_inv_sq_succ.mul_left _) hterm
+  have hs := Summable.of_norm_bounded (summable_inv_sq_succ.mul_left _) (B0_term k)
   have h1 := norm_tsum_le_tsum_norm hs.norm
   rw [Real.norm_eq_abs] at h1
   unfold omegaB Omega
   refine h1.trans ?_
-  have h2 := Summable.tsum_le_tsum hterm hs.norm (summable_inv_sq_succ.mul_left _)
+  have h2 := Summable.tsum_le_tsum (B0_term k) hs.norm (summable_inv_sq_succ.mul_left _)
   simpa [tsum_mul_left] using h2
 
 /-! ### Section 4: Cumulative multiplier `cumM`, binomial recurrence, and telescoping -/
@@ -1387,109 +1367,22 @@ private noncomputable def baseT (k : ℕ) : ℝ :=
 private noncomputable def cumM (k : ℕ) : ℝ :=
   baseT k / ((2 * (k : ℝ) + 1) ^ 2 * (6 * (k : ℝ) + 1))
 
-private lemma choose_2_succ (k : ℕ) :
-    ((Nat.choose (2 * (k + 1)) (k + 1) : ℕ) : ℝ) * ((k + 1 : ℕ) : ℝ) =
-      ((Nat.choose (2 * k) k : ℕ) : ℝ) * (2 * (2 * (k : ℝ) + 1)) := by
-  have hfac : ∀ n : ℕ, (n.factorial : ℝ) ≠ 0 := fun n => Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-  have hchoose : ∀ a b : ℕ, b ≤ a →
-      (Nat.choose a b : ℝ) = (a.factorial : ℝ) / ((b.factorial : ℝ) * ((a - b).factorial : ℝ)) := by
-    intro a b hba
-    have h := Nat.choose_mul_factorial_mul_factorial hba
-    have hR : ((Nat.choose a b * b.factorial * (a - b).factorial : ℕ) : ℝ) = (a.factorial : ℝ) := by
-      exact_mod_cast h
-    push_cast at hR
-    field_simp [hfac b, hfac (a - b)]
-    linarith
-  rw [hchoose (2 * (k + 1)) (k + 1) (by omega), hchoose (2 * k) k (by omega)]
-  have s1 : 2 * (k + 1) - (k + 1) = k + 1 := by omega
-  have s2 : 2 * k - k = k := by omega
-  have s3 : 2 * (k + 1) = 2 * k + 2 := by omega
-  rw [s1, s2, s3]
-  have f2 : ((2 * k + 2).factorial : ℝ) =
-      ((2 * k).factorial : ℝ) * (2 * (k : ℝ) + 1) * (2 * (k : ℝ) + 2) := by
-    simp only [Nat.factorial_succ]; push_cast; ring
-  have f1 : ((k + 1).factorial : ℝ) = (k.factorial : ℝ) * ((k : ℝ) + 1) := by
-    simp only [Nat.factorial_succ]; push_cast; ring
-  rw [f2, f1]
-  push_cast
-  have hz1 : ((k : ℝ) + 1) ≠ 0 := by positivity
-  field_simp [hfac k, hz1]
-
-private lemma choose_6_3_succ (k : ℕ) :
-    ((Nat.choose (6 * (k + 1)) (3 * (k + 1)) : ℕ) : ℝ) *
-        ((Nat.choose (3 * (k + 1)) (k + 1) : ℕ) : ℝ) *
-        ((k + 1 : ℕ) : ℝ) ^ 2 =
-      ((Nat.choose (6 * k) (3 * k) : ℕ) : ℝ) *
-        ((Nat.choose (3 * k) k : ℕ) : ℝ) *
-        (12 * (6 * (k : ℝ) + 1) * (6 * (k : ℝ) + 5)) := by
-  have hfac : ∀ n : ℕ, (n.factorial : ℝ) ≠ 0 := fun n => Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
-  have hchoose : ∀ a b : ℕ, b ≤ a →
-      (Nat.choose a b : ℝ) = (a.factorial : ℝ) / ((b.factorial : ℝ) * ((a - b).factorial : ℝ)) := by
-    intro a b hba
-    have h := Nat.choose_mul_factorial_mul_factorial hba
-    have hR : ((Nat.choose a b * b.factorial * (a - b).factorial : ℕ) : ℝ) = (a.factorial : ℝ) := by
-      exact_mod_cast h
-    push_cast at hR
-    field_simp [hfac b, hfac (a - b)]
-    linarith
-  rw [hchoose (6 * (k + 1)) (3 * (k + 1)) (by omega),
-      hchoose (3 * (k + 1)) (k + 1) (by omega),
-      hchoose (6 * k) (3 * k) (by omega),
-      hchoose (3 * k) k (by omega)]
-  have s1 : 6 * (k + 1) - 3 * (k + 1) = 3 * k + 3 := by omega
-  have s2 : 3 * (k + 1) - (k + 1) = 2 * k + 2 := by omega
-  have s3 : 6 * k - 3 * k = 3 * k := by omega
-  have s4 : 3 * k - k = 2 * k := by omega
-  have s5 : 6 * (k + 1) = 6 * k + 6 := by omega
-  have s6 : 3 * (k + 1) = 3 * k + 3 := by omega
-  rw [s1, s2, s3, s4, s5, s6]
-  have f6 : ((6 * k + 6).factorial : ℝ) =
-      ((6 * k).factorial : ℝ) * (6 * (k : ℝ) + 1) * (6 * (k : ℝ) + 2) * (6 * (k : ℝ) + 3) *
-        (6 * (k : ℝ) + 4) * (6 * (k : ℝ) + 5) * (6 * (k : ℝ) + 6) := by
-    simp only [Nat.factorial_succ]; push_cast; ring
-  have f3 : ((3 * k + 3).factorial : ℝ) =
-      ((3 * k).factorial : ℝ) * (3 * (k : ℝ) + 1) * (3 * (k : ℝ) + 2) * (3 * (k : ℝ) + 3) := by
-    simp only [Nat.factorial_succ]; push_cast; ring
-  have f2 : ((2 * k + 2).factorial : ℝ) =
-      ((2 * k).factorial : ℝ) * (2 * (k : ℝ) + 1) * (2 * (k : ℝ) + 2) := by
-    simp only [Nat.factorial_succ]; push_cast; ring
-  have f1 : ((k + 1).factorial : ℝ) = (k.factorial : ℝ) * ((k : ℝ) + 1) := by
-    simp only [Nat.factorial_succ]; push_cast; ring
-  rw [f6, f3, f2, f1]
-  push_cast
-  have hz1 : (3 * (k : ℝ) + 1) ≠ 0 := by positivity
-  have hz2 : (3 * (k : ℝ) + 2) ≠ 0 := by positivity
-  have hz3 : (3 * (k : ℝ) + 3) ≠ 0 := by positivity
-  have hz4 : (2 * (k : ℝ) + 1) ≠ 0 := by positivity
-  have hz5 : (2 * (k : ℝ) + 2) ≠ 0 := by positivity
-  have hz6 : ((k : ℝ) + 1) ≠ 0 := by positivity
-  field_simp [hfac (3 * k), hfac (2 * k), hfac k, hz1, hz2, hz3, hz4, hz5, hz6]
-  ring
-
 private lemma baseT_succ (k : ℕ) :
     baseT (k + 1) =
       baseT k * (8 * ((k : ℝ) + 1) * (2 * (k : ℝ) + 1)) /
         (3 * (6 * (k : ℝ) + 1) * (6 * (k : ℝ) + 5)) := by
   unfold baseT
-  have hc2 := choose_2_succ k
-  have hc6 := choose_6_3_succ k
-  have hp1 : (0 : ℝ) < (Nat.choose (6 * k) (3 * k) : ℝ) :=
-    Nat.cast_pos.mpr (Nat.choose_pos (by omega))
-  have hp2 : (0 : ℝ) < (Nat.choose (3 * k) k : ℝ) :=
-    Nat.cast_pos.mpr (Nat.choose_pos (by omega))
-  have hk1 : ((k : ℝ) + 1) ≠ 0 := by positivity
-  have hk3 : (6 * (k : ℝ) + 1) ≠ 0 := by positivity
-  have hk4 : (6 * (k : ℝ) + 5) ≠ 0 := by positivity
-  push_cast at hc2 hc6
-  have h2_eq : (Nat.choose (2 * (k + 1)) (k + 1) : ℝ) =
-      (Nat.choose (2 * k) k : ℝ) * (2 * (2 * (k : ℝ) + 1)) / ((k : ℝ) + 1) := by
-    rw [eq_div_iff hk1]; exact hc2
-  have h6_eq : (Nat.choose (6 * (k + 1)) (3 * (k + 1)) : ℝ) * (Nat.choose (3 * (k + 1)) (k + 1) : ℝ) =
-      (Nat.choose (6 * k) (3 * k) : ℝ) * (Nat.choose (3 * k) k : ℝ) *
-        (12 * (6 * (k : ℝ) + 1) * (6 * (k : ℝ) + 5)) / ((k : ℝ) + 1) ^ 2 := by
-    rw [eq_div_iff (pow_ne_zero 2 hk1)]; exact hc6
-  rw [h2_eq, h6_eq, pow_succ]
-  field_simp [hp1.ne', hp2.ne', hk1, hk3, hk4]
+  rw [Nat.cast_choose ℝ (by omega : k + 1 ≤ 2 * (k + 1)), Nat.cast_choose ℝ (by omega : 3 * (k + 1) ≤ 6 * (k + 1)),
+    Nat.cast_choose ℝ (by omega : k + 1 ≤ 3 * (k + 1)), Nat.cast_choose ℝ (by omega : k ≤ 2 * k),
+    Nat.cast_choose ℝ (by omega : 3 * k ≤ 6 * k), Nat.cast_choose ℝ (by omega : k ≤ 3 * k),
+    show 2 * (k + 1) - (k + 1) = k + 1 by omega, show 6 * (k + 1) - 3 * (k + 1) = 3 * k + 3 by omega,
+    show 3 * (k + 1) - (k + 1) = 2 * k + 2 by omega, show 2 * k - k = k by omega,
+    show 6 * k - 3 * k = 3 * k by omega, show 3 * k - k = 2 * k by omega,
+    show 2 * (k + 1) = 2 * k + 2 by ring, show 6 * (k + 1) = 6 * k + 6 by ring,
+    show 3 * (k + 1) = 3 * k + 3 by ring]
+  simp only [Nat.factorial_succ]
+  push_cast
+  field_simp [Nat.factorial_ne_zero]
   ring
 
 private lemma cumM_zero : cumM 0 = 1 := by
@@ -1636,6 +1529,25 @@ private lemma abs_aSeq_le (n : ℕ) : |aSeq n| ≤ 1 / Real.sqrt ((n : ℝ) + 1)
   rw [mul_div_assoc, abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul]
   exact abs_poch_one_div_three_halves_le n
 
+private lemma summable_aSeq_div {c : ℝ} (hc : 1 ≤ c) :
+    Summable (fun n : ℕ => aSeq n / (2 * (n : ℝ) + c)) := by
+  refine Summable.of_norm_bounded summable_rpow_neg_three_halves (fun n => ?_)
+  have h0 : (0 : ℝ) ≤ n := n.cast_nonneg
+  rw [Real.norm_eq_abs, abs_div, abs_of_pos (by linarith : (0 : ℝ) < 2 * (n : ℝ) + c)]
+  refine (div_le_div_of_nonneg_right (abs_aSeq_le n) (by linarith)).trans ?_
+  rw [div_div, Real.rpow_neg (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1),
+      rpow_three_halves_eq (by positivity), one_div]
+  exact inv_anti₀ (by positivity) (by
+    rw [mul_comm (Real.sqrt _)]
+    exact mul_le_mul_of_nonneg_right (by linarith) (Real.sqrt_nonneg _))
+
+private lemma tsum_eq_of_bound {f : ℕ → ℝ} {L : ℝ} (hs : Summable f)
+    (h : ∀ N : ℕ, |∑ n ∈ Finset.range (N + 1), f n - L| ≤ 1 / Real.sqrt ((N : ℝ) + 1)) :
+    ∑' n, f n = L := by
+  refine tendsto_nhds_unique (hs.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)) ?_
+  refine tendsto_iff_norm_sub_tendsto_zero.2 (squeeze_zero (fun _ => norm_nonneg _) h ?_)
+  exact tendsto_const_nhds.div_atTop
+    (Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))
 private lemma omegaA_zero_eq :
     omegaA 0 = (∑' n : ℕ, aSeq n / (2 * (n : ℝ) + 1)) +
       (∑' n : ℕ, aSeq n / (2 * (n : ℝ) + 2)) := by
@@ -1674,27 +1586,9 @@ private lemma omegaA_zero_eq :
     have hn2 : (2 * (n : ℝ) + 2) ≠ 0 := by positivity
     have hn3 : ((n : ℝ) + 1) ≠ 0 := by positivity
     field_simp [hn1, hn2, hn3]; ring
-  have hs1 : Summable (fun n : ℕ => aSeq n / (2 * (n : ℝ) + 1)) := by
-    refine Summable.of_norm_bounded summable_rpow_neg_three_halves (fun n => ?_)
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 * (n : ℝ) + 1)]
-    refine (div_le_div_of_nonneg_right (abs_aSeq_le n) (by positivity : (0 : ℝ) ≤ 2 * (n : ℝ) + 1)).trans ?_
-    rw [div_div, Real.rpow_neg (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1),
-        rpow_three_halves_eq (by positivity), one_div]
-    exact inv_anti₀ (by positivity) (by
-      rw [mul_comm (Real.sqrt _)]
-      exact mul_le_mul_of_nonneg_right (by linarith) (Real.sqrt_nonneg _))
-  have hs2 : Summable (fun n : ℕ => aSeq n / (2 * (n : ℝ) + 2)) := by
-    refine Summable.of_norm_bounded summable_rpow_neg_three_halves (fun n => ?_)
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 * (n : ℝ) + 2)]
-    refine (div_le_div_of_nonneg_right (abs_aSeq_le n) (by positivity : (0 : ℝ) ≤ 2 * (n : ℝ) + 2)).trans ?_
-    rw [div_div, Real.rpow_neg (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1),
-        rpow_three_halves_eq (by positivity), one_div]
-    exact inv_anti₀ (by positivity) (by
-      rw [mul_comm (Real.sqrt _)]
-      exact mul_le_mul_of_nonneg_right (by linarith) (Real.sqrt_nonneg _))
   unfold omegaA OmegaInf
   simp_rw [hterm]
-  exact hs1.tsum_add hs2
+  exact (summable_aSeq_div (by norm_num)).tsum_add (summable_aSeq_div (by norm_num))
 
 /-- `hFn t = log (t + √(1 + t²)) / √(1 + t²)`. -/
 private noncomputable def hFn (t : ℝ) : ℝ :=
@@ -1851,68 +1745,31 @@ private lemma diff_bound_on_Icc (N : ℕ) {t : ℝ} (ht0 : 0 ≤ t) (_ht1 : t �
 
 private lemma tsum_aSeq_div_even :
     ∑' n : ℕ, aSeq n / (2 * (n : ℝ) + 2) = (Real.log (1 + Real.sqrt 2)) ^ 2 / 2 := by
+  have hc : Continuous hFn :=
+    Continuous.div (Continuous.log (by fun_prop) (fun t => (add_sqrt_one_add_sq_pos t).ne'))
+      (by fun_prop) (fun t => (Real.sqrt_pos.mpr (by positivity)).ne')
   have hint_h : ∫ t in (0 : ℝ)..1, hFn t = (Real.log (1 + Real.sqrt 2)) ^ 2 / 2 := by
-    have hd : ∀ t ∈ Set.uIcc (0 : ℝ) 1,
-        HasDerivAt (fun u : ℝ => (Real.log (u + Real.sqrt (1 + u ^ 2))) ^ 2 / 2) (hFn t) t := by
-      intro t _
-      have h1 := ((hasDerivAt_log_arsinh t).pow 2).div_const 2
-      refine h1.congr_deriv ?_
-      unfold hFn; ring
-    have hc : Continuous hFn :=
-      Continuous.div (Continuous.log (by fun_prop) (fun t => (add_sqrt_one_add_sq_pos t).ne'))
-        (by fun_prop) (fun t => (Real.sqrt_pos.mpr (by positivity)).ne')
-    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hd (hc.intervalIntegrable 0 1)]
+    rw [intervalIntegral.integral_eq_sub_of_hasDerivAt (fun t _ => (((hasDerivAt_log_arsinh t).pow 2).div_const 2).congr_deriv
+      (by unfold hFn; ring)) (hc.intervalIntegrable 0 1)]
     norm_num
-  have hint_s : ∀ N : ℕ, ∫ t in (0 : ℝ)..1, sPart N t =
-      ∑ n ∈ Finset.range N, aSeq n / (2 * (n : ℝ) + 2) := by
-    intro N
+  rw [← hint_h]
+  refine tsum_eq_of_bound (summable_aSeq_div (by norm_num)) fun N => ?_
+  have hint_s : ∫ t in (0 : ℝ)..1, sPart (N + 1) t =
+      ∑ n ∈ Finset.range (N + 1), aSeq n / (2 * (n : ℝ) + 2) := by
     unfold sPart
     rw [intervalIntegral.integral_finsetSum]
     · refine Finset.sum_congr rfl fun n _ => ?_
       rw [intervalIntegral.integral_const_mul, integral_pow, one_pow, zero_pow (by omega), sub_zero]
       push_cast; ring
     · intro n _; exact (by fun_prop : Continuous (fun t : ℝ => aSeq n * t ^ (2 * n + 1))).intervalIntegrable 0 1
-  have hlim : Tendsto (fun N : ℕ => ∑ n ∈ Finset.range (N + 1), aSeq n / (2 * (n : ℝ) + 2))
-      atTop (𝓝 (∫ t in (0 : ℝ)..1, hFn t)) := by
-    have hc : Continuous hFn :=
-      Continuous.div (Continuous.log (by fun_prop) (fun t => (add_sqrt_one_add_sq_pos t).ne'))
-        (by fun_prop) (fun t => (Real.sqrt_pos.mpr (by positivity)).ne')
-    rw [Metric.tendsto_atTop]
-    intro ε hε
-    have hsqrt : Tendsto (fun N : ℕ => 1 / Real.sqrt ((N : ℝ) + 1)) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop
-        (Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))
-    obtain ⟨M, hM⟩ := (Metric.tendsto_atTop.mp hsqrt) ε hε
-    refine ⟨M, fun N hN => ?_⟩
-    rw [Real.dist_eq, ← hint_s (N + 1), ← intervalIntegral.integral_sub
-      ((by unfold sPart; fun_prop : Continuous (sPart (N + 1))).intervalIntegrable (μ := volume) 0 1)
-      (hc.intervalIntegrable (μ := volume) 0 1)]
-    have hle : ∀ t ∈ Set.Ioc (0 : ℝ) 1, ‖sPart (N + 1) t - hFn t‖ ≤ |aSeq N| := by
-      intro t ht
-      rw [Real.norm_eq_abs, abs_sub_comm]
-      exact (diff_bound_on_Icc N ht.1.le ht.2).trans
-        (mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ ht.1.le ht.2))
-    have hbd := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := 1)
-      (C := |aSeq N|) (fun t ht => hle t (by simpa [Set.uIoc_of_le (zero_le_one' ℝ)] using ht))
-    rw [Real.norm_eq_abs] at hbd
-    have hM' := hM N hN
-    rw [Real.dist_eq, sub_zero, abs_of_pos (by positivity)] at hM'
-    calc |∫ t in (0 : ℝ)..1, (sPart (N + 1) t - hFn t)|
-        ≤ |aSeq N| * |1 - 0| := hbd
-      _ = |aSeq N| := by simp
-      _ ≤ 1 / Real.sqrt ((N : ℝ) + 1) := abs_aSeq_le N
-      _ < ε := hM'
-  have hs : Summable (fun n : ℕ => aSeq n / (2 * (n : ℝ) + 2)) := by
-    refine Summable.of_norm_bounded summable_rpow_neg_three_halves (fun n => ?_)
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 * (n : ℝ) + 2)]
-    refine (div_le_div_of_nonneg_right (abs_aSeq_le n) (by positivity : (0 : ℝ) ≤ 2 * (n : ℝ) + 2)).trans ?_
-    rw [div_div, Real.rpow_neg (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1),
-        rpow_three_halves_eq (by positivity), one_div]
-    exact inv_anti₀ (by positivity) (by
-      rw [mul_comm (Real.sqrt _)]
-      exact mul_le_mul_of_nonneg_right (by linarith) (Real.sqrt_nonneg _))
-  rw [← hint_h]
-  exact tendsto_nhds_unique (hs.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)) hlim
+  rw [← hint_s, ← intervalIntegral.integral_sub
+    ((by unfold sPart; fun_prop : Continuous (sPart (N + 1))).intervalIntegrable 0 1) (hc.intervalIntegrable 0 1)]
+  refine (intervalIntegral.norm_integral_le_of_norm_le_const (E := ℝ) (C := |aSeq N|) fun t ht => ?_).trans ?_
+  · rw [Set.uIoc_of_le zero_le_one] at ht
+    rw [Real.norm_eq_abs, abs_sub_comm]
+    exact (diff_bound_on_Icc N ht.1.le ht.2).trans
+      (mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ ht.1.le ht.2))
+  · rw [sub_zero, abs_one, mul_one]; exact abs_aSeq_le N
 
 /-- Continuous extension of `hFn t / t` to `t = 0` (value `1` at `0`). -/
 private noncomputable def hDiv (t : ℝ) : ℝ :=
@@ -1956,65 +1813,32 @@ private lemma continuousOn_hDiv : ContinuousOn hDiv (Set.Icc (0 : ℝ) 1) := by
 
 private lemma tsum_aSeq_div_odd :
     ∑' n : ℕ, aSeq n / (2 * (n : ℝ) + 1) = ∫ t in (0 : ℝ)..1, hDiv t := by
-  have hint_s : ∀ N : ℕ, ∫ t in (0 : ℝ)..1, (∑ n ∈ Finset.range N, aSeq n * t ^ (2 * n)) =
-      ∑ n ∈ Finset.range N, aSeq n / (2 * (n : ℝ) + 1) := by
-    intro N
+  refine tsum_eq_of_bound (summable_aSeq_div le_rfl) fun N => ?_
+  have hint_s : ∫ t in (0 : ℝ)..1, (∑ n ∈ Finset.range (N + 1), aSeq n * t ^ (2 * n)) =
+      ∑ n ∈ Finset.range (N + 1), aSeq n / (2 * (n : ℝ) + 1) := by
     rw [intervalIntegral.integral_finsetSum]
     · refine Finset.sum_congr rfl fun n _ => ?_
       rw [intervalIntegral.integral_const_mul, integral_pow, one_pow, zero_pow (by omega), sub_zero]
       push_cast; ring
     · intro n _; exact (by fun_prop : Continuous (fun t : ℝ => aSeq n * t ^ (2 * n))).intervalIntegrable 0 1
-  have hlim : Tendsto (fun N : ℕ => ∑ n ∈ Finset.range (N + 1), aSeq n / (2 * (n : ℝ) + 1))
-      atTop (𝓝 (∫ t in (0 : ℝ)..1, hDiv t)) := by
-    have hint_h : IntervalIntegrable hDiv volume 0 1 :=
-      continuousOn_hDiv.intervalIntegrable_of_Icc (zero_le_one' ℝ)
-    rw [Metric.tendsto_atTop]
-    intro ε hε
-    have hsqrt : Tendsto (fun N : ℕ => 1 / Real.sqrt ((N : ℝ) + 1)) atTop (𝓝 0) :=
-      tendsto_const_nhds.div_atTop
-        (Real.tendsto_sqrt_atTop.comp (tendsto_natCast_atTop_atTop.atTop_add tendsto_const_nhds))
-    obtain ⟨M, hM⟩ := (Metric.tendsto_atTop.mp hsqrt) ε hε
-    refine ⟨M, fun N hN => ?_⟩
-    rw [Real.dist_eq, ← hint_s (N + 1), ← intervalIntegral.integral_sub
-      ((by fun_prop : Continuous (fun t : ℝ => ∑ n ∈ Finset.range (N + 1), aSeq n * t ^ (2 * n))).intervalIntegrable 0 1)
-      hint_h]
-    have hle : ∀ t ∈ Set.uIoc (0 : ℝ) 1,
-        ‖(∑ n ∈ Finset.range (N + 1), aSeq n * t ^ (2 * n)) - hDiv t‖ ≤ |aSeq N| := by
-      intro t ht
-      rw [Set.uIoc_of_le (zero_le_one' ℝ)] at ht
-      have ht_pos : 0 < t := ht.1
-      rw [hDiv, if_neg ht_pos.ne', Real.norm_eq_abs, abs_sub_comm]
-      have hmul : (∑ n ∈ Finset.range (N + 1), aSeq n * t ^ (2 * n)) = sPart (N + 1) t / t := by
-        unfold sPart
-        rw [Finset.sum_div]
-        refine Finset.sum_congr rfl fun n _ => ?_
-        rw [pow_succ]; field_simp [ht_pos.ne']
-      rw [hmul, ← sub_div, abs_div, abs_of_pos ht_pos]
-      have hdiff := diff_bound_on_Icc N ht_pos.le ht.2
-      calc |hFn t - sPart (N + 1) t| / t
-          ≤ (|aSeq N| * t ^ (2 * N + 3)) / t := div_le_div_of_nonneg_right hdiff ht_pos.le
-        _ = |aSeq N| * t ^ (2 * N + 2) := by rw [pow_succ]; field_simp [ht_pos.ne']
-        _ ≤ |aSeq N| := mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ ht_pos.le ht.2)
-    have hbd := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0 : ℝ)) (b := 1)
-      (C := |aSeq N|) hle
-    rw [Real.norm_eq_abs] at hbd
-    have hM' := hM N hN
-    rw [Real.dist_eq, sub_zero, abs_of_pos (by positivity)] at hM'
-    calc |∫ t in (0 : ℝ)..1, ((∑ n ∈ Finset.range (N + 1), aSeq n * t ^ (2 * n)) - hDiv t)|
-        ≤ |aSeq N| * |1 - 0| := hbd
-      _ = |aSeq N| := by simp
-      _ ≤ 1 / Real.sqrt ((N : ℝ) + 1) := abs_aSeq_le N
-      _ < ε := hM'
-  have hs : Summable (fun n : ℕ => aSeq n / (2 * (n : ℝ) + 1)) := by
-    refine Summable.of_norm_bounded summable_rpow_neg_three_halves (fun n => ?_)
-    rw [Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : (0 : ℝ) < 2 * (n : ℝ) + 1)]
-    refine (div_le_div_of_nonneg_right (abs_aSeq_le n) (by positivity : (0 : ℝ) ≤ 2 * (n : ℝ) + 1)).trans ?_
-    rw [div_div, Real.rpow_neg (by positivity : (0 : ℝ) ≤ (n : ℝ) + 1),
-        rpow_three_halves_eq (by positivity), one_div]
-    exact inv_anti₀ (by positivity) (by
-      rw [mul_comm (Real.sqrt _)]
-      exact mul_le_mul_of_nonneg_right (by linarith) (Real.sqrt_nonneg _))
-  exact tendsto_nhds_unique (hs.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)) hlim
+  rw [← hint_s, ← intervalIntegral.integral_sub
+    ((by fun_prop : Continuous (fun t : ℝ => ∑ n ∈ Finset.range (N + 1), aSeq n * t ^ (2 * n))).intervalIntegrable 0 1)
+    (continuousOn_hDiv.intervalIntegrable_of_Icc zero_le_one)]
+  refine (intervalIntegral.norm_integral_le_of_norm_le_const (E := ℝ) (C := |aSeq N|) fun t ht => ?_).trans ?_
+  · rw [Set.uIoc_of_le zero_le_one] at ht
+    have ht_pos : 0 < t := ht.1
+    rw [hDiv, if_neg ht_pos.ne', Real.norm_eq_abs, abs_sub_comm]
+    have hmul : (∑ n ∈ Finset.range (N + 1), aSeq n * t ^ (2 * n)) = sPart (N + 1) t / t := by
+      unfold sPart
+      rw [Finset.sum_div]
+      refine Finset.sum_congr rfl fun n _ => ?_
+      rw [pow_succ]; field_simp [ht_pos.ne']
+    rw [hmul, ← sub_div, abs_div, abs_of_pos ht_pos]
+    calc |hFn t - sPart (N + 1) t| / t
+        ≤ (|aSeq N| * t ^ (2 * N + 3)) / t := div_le_div_of_nonneg_right (diff_bound_on_Icc N ht_pos.le ht.2) ht_pos.le
+      _ = |aSeq N| * t ^ (2 * N + 2) := by rw [pow_succ]; field_simp [ht_pos.ne']
+      _ ≤ |aSeq N| := mul_le_of_le_one_right (abs_nonneg _) (pow_le_one₀ ht_pos.le ht.2)
+  · rw [sub_zero, abs_one, mul_one]; exact abs_aSeq_le N
 
 /-- Continuous extension of `-log x / (1 - x²)` on `(0, 1]` (value `1/2` at `1`). -/
 private noncomputable def qFn (x : ℝ) : ℝ :=
@@ -2058,25 +1882,26 @@ private lemma continuousOn_qFn_clean {a : ℝ} (ha : 0 < a) :
     filter_upwards [nhdsWithin_le_nhds (isOpen_ne.mem_nhds h1)] with u hu
     simp [qFn, hu]
 
+private lemma c_facts : 0 < Real.sqrt 2 - 1 ∧ Real.sqrt 2 - 1 < 1 ∧
+    (Real.sqrt 2 - 1) ^ 2 + 2 * (Real.sqrt 2 - 1) = 1 := by
+  have := Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)
+  refine ⟨?_, ?_, ?_⟩ <;> nlinarith [Real.sqrt_nonneg 2]
+
+private lemma eta_bounds {ε : ℝ} (hε : 0 < ε) (hεc : ε < Real.sqrt 2 - 1) :
+    Real.sqrt 2 - 1 < (1 - ε) / (1 + ε) ∧ (1 - ε) / (1 + ε) < 1 := by
+  obtain ⟨h1, h2, h3⟩ := c_facts
+  rw [lt_div_iff₀ (by linarith), div_lt_one (by linarith)]
+  constructor <;> nlinarith
 private lemma integral_hDiv_eq_two_integral_qFn :
     ∫ t in (0 : ℝ)..1, hDiv t = 2 * ∫ x in (Real.sqrt 2 - 1 : ℝ)..1, qFn x := by
+  obtain ⟨hc_pos, hc_lt1, hc_sq⟩ := c_facts
   set c : ℝ := Real.sqrt 2 - 1
-  have hc_pos : 0 < c := by
-    have : (1 : ℝ) < Real.sqrt 2 := by
-      rw [show (1 : ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-    linarith
-  have hc_lt1 : c < 1 := by
-    have : Real.sqrt 2 < 2 := by
-      rw [show (2 : ℝ) = Real.sqrt 4 by norm_num]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-    linarith
   -- Substitution φ(x) = (1 - x²) / (2x) maps [c, 1] decreasingly onto [0, 1]
   let φ : ℝ → ℝ := fun x => (1 - x ^ 2) / (2 * x)
   let φ' : ℝ → ℝ := fun x => -(1 + x ^ 2) / (2 * x ^ 2)
   have hφc : φ c = 1 := by
-    simp only [φ, c]
-    have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-    have hne : Real.sqrt 2 - 1 ≠ 0 := by linarith
-    field_simp [hne]; nlinarith
+    simp only [φ]
+    field_simp [hc_pos.ne']; linarith
   have hφ1 : φ 1 = 0 := by simp [φ]
   have hφ_deriv : ∀ x ∈ Set.uIcc c 1, HasDerivAt φ (φ' x) x := by
     intro x hx
@@ -2097,8 +1922,6 @@ private lemma integral_hDiv_eq_two_integral_qFn :
     constructor
     · exact div_nonneg (by nlinarith [hx.2]) (by positivity)
     · rw [div_le_one (by positivity)]
-      have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-      have hc_eq : c ^ 2 + 2 * c = 1 := by simp only [c]; nlinarith
       nlinarith [hx.1, hx.2]
   have hφ'_cont : ContinuousOn φ' (Set.uIcc c 1) := by
     rw [Set.uIcc_of_le hc_lt1.le]
@@ -2143,25 +1966,13 @@ private lemma mobius_compact_identity {ε : ℝ} (hε : 0 < ε) (hεc : ε < Rea
       2 * (∫ x in (Real.sqrt 2 - 1 : ℝ)..((1 - ε) / (1 + ε)), qFn x) +
         (Real.log (Real.sqrt 2 - 1)) ^ 2 / 2 -
         Real.log ((1 - ε) / (1 + ε)) * Real.log ε / 2 := by
+  obtain ⟨hc_ltη, hη_lt1⟩ := eta_bounds hε hεc
+  obtain ⟨hc_pos, -, hc_sq⟩ := c_facts
   set c : ℝ := Real.sqrt 2 - 1
   set η : ℝ := (1 - ε) / (1 + ε)
-  have hc_pos : 0 < c := by
-    have : (1 : ℝ) < Real.sqrt 2 := by
-      rw [show (1 : ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-    linarith
-  have hc_sq : c ^ 2 + 2 * c = 1 := by
-    simp only [c]; nlinarith [Real.sq_sqrt (show (0 : ℝ) ≤ 2 by norm_num)]
   have hc_fix : (1 - c) / (1 + c) = c := by
     have h1 : 1 + c ≠ 0 := by linarith
     field_simp [h1]; linarith
-  have hc_ltη : c < η := by
-    simp only [η]
-    rw [lt_div_iff₀ (by linarith)]
-    nlinarith
-  have hη_lt1 : η < 1 := by
-    simp only [η]
-    rw [div_lt_one (by linarith)]
-    linarith
   have hη_inv : (1 - η) / (1 + η) = ε := by
     simp only [η]
     have h1 : (1 + ε : ℝ) ≠ 0 := by linarith
@@ -2312,314 +2123,130 @@ private lemma tendsto_mul_log_nhdsGT_zero :
     simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
   exact squeeze_zero_norm' hbd hsqrt0
 
+private lemma tendsto_eta : Tendsto (fun ε : ℝ => (1 - ε) / (1 + ε)) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
+  have hc : ContinuousAt (fun ε : ℝ => (1 - ε) / (1 + ε)) (0 : ℝ) :=
+    (continuousAt_const.sub continuousAt_id).div (continuousAt_const.add continuousAt_id) (by norm_num)
+  simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
+
 private lemma tendsto_integral_qFn_to_odd_zeta :
     Tendsto (fun ε : ℝ => ∫ x in ε..((1 - ε) / (1 + ε)), qFn x)
       (𝓝[>] (0 : ℝ)) (𝓝 (∑' n : ℕ, 1 / (2 * (n : ℝ) + 1) ^ 2)) := by
-  -- Use uniform geometric series expansion of qFn on [ε, η] for each ε in (0, 1/4)!
-  -- First, for any ε in (0, 1/4), η = (1 - ε)/(1 + ε) ∈ (ε, 1):
-  --   ∫_ε^η qFn x = ∑' n, ∫_ε^η (-log x) * x^(2n)
-  -- And each term is ≤ 1 / (2n + 1)^2, and tends to 1 / (2n + 1)^2 as ε → 0+!
   have hs_odd : Summable (fun n : ℕ => 1 / (2 * (n : ℝ) + 1) ^ 2) := by
     refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_) summable_inv_sq_succ
     exact div_le_div_of_nonneg_left zero_le_one (by positivity)
       (pow_le_pow_left₀ (by positivity) (by linarith) 2)
-  have hterm_le : ∀ (ε : ℝ), 0 < ε → ε < 1 / 4 → ∀ n : ℕ,
-      ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n) ≤ 1 / (2 * (n : ℝ) + 1) ^ 2 := by
-    intro ε hε hε4 n
+  have key : ∀ ε ∈ Set.Ioo (0 : ℝ) (1 / 4),
+      (∀ n : ℕ, ‖∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n)‖ ≤
+        1 / (2 * (n : ℝ) + 1) ^ 2) ∧
+      HasSum (fun n : ℕ => ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n))
+        (∫ x in ε..((1 - ε) / (1 + ε)), qFn x) := by
+    rintro ε ⟨hε, hε4⟩
     set η : ℝ := (1 - ε) / (1 + ε)
     have hη_lt1 : η < 1 := by simp only [η]; rw [div_lt_one (by linarith)]; linarith
     have hεη : ε ≤ η := by simp only [η]; rw [le_div_iff₀ (by linarith)]; nlinarith
-    rw [integral_neg_log_mul_pow n hε hεη]
-    have hη_pos : 0 < η := lt_of_lt_of_le hε hεη
-    -- f(u) = u^(2n+1) * (1 - (2n+1) log u) is strictly increasing on (0, 1] with f(0+) = 0, f(1) = 1!
-    have hf_a : 0 ≤ ε ^ (2 * n + 1) * (1 - (2 * (n : ℝ) + 1) * Real.log ε) := by
-      have hlog : Real.log ε ≤ 0 := Real.log_nonpos hε.le (by linarith)
-      exact mul_nonneg (pow_nonneg hε.le _) (by nlinarith)
-    have hf_b : η ^ (2 * n + 1) * (1 - (2 * (n : ℝ) + 1) * Real.log η) ≤ 1 := by
-      -- Since log(1/η) <= 1/η - 1, wait: for u = η^(2n+1) in (0, 1): u * (1 - log u) <= 1!
-      -- Because log u = -log(1/u) >= 1 - 1/u => 1 - log u <= 1/u => u * (1 - log u) <= 1!
-      set u : ℝ := η ^ (2 * n + 1)
-      have hu_pos : 0 < u := pow_pos hη_pos _
-      have hlu : Real.log u = (2 * (n : ℝ) + 1) * Real.log η := by
-        simp only [u, Real.log_pow]; push_cast; ring
-      rw [← hlu]
-      have hinv := Real.log_le_sub_one_of_pos (inv_pos.mpr hu_pos)
-      rw [Real.log_inv] at hinv
-      have h1 : 1 - Real.log u ≤ u⁻¹ := by linarith
-      calc u * (1 - Real.log u) ≤ u * u⁻¹ := mul_le_mul_of_nonneg_left h1 hu_pos.le
-        _ = 1 := mul_inv_cancel₀ hu_pos.ne'
-    exact div_le_div_of_nonneg_right (by linarith) (by positivity)
-  have hterm_nonneg : ∀ (ε : ℝ), 0 < ε → ε < 1 / 4 → ∀ n : ℕ,
-      0 ≤ ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n) := by
-    intro ε hε hε4 n
-    set η : ℝ := (1 - ε) / (1 + ε)
-    have hη_lt1 : η < 1 := by simp only [η]; rw [div_lt_one (by linarith)]; linarith
-    have hεη : ε ≤ η := by simp only [η]; rw [le_div_iff₀ (by linarith)]; nlinarith
-    refine intervalIntegral.integral_nonneg hεη fun x hx => ?_
-    have hlog : Real.log x ≤ 0 := Real.log_nonpos (lt_of_lt_of_le hε hx.1).le (hx.2.trans hη_lt1.le)
-    exact mul_nonneg (by linarith) (pow_nonneg (lt_of_lt_of_le hε hx.1).le _)
-  -- For any fixed ε ∈ (0, 1/4), ∫_ε^η qFn x = ∑' n, ∫_ε^η (-log x) * x^(2n)
-  have hseries : ∀ (ε : ℝ), 0 < ε → ε < 1 / 4 →
-      ∫ x in ε..((1 - ε) / (1 + ε)), qFn x =
-        ∑' n : ℕ, ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n) := by
-    intro ε hε hε4
-    set η : ℝ := (1 - ε) / (1 + ε)
-    have hη_lt1 : η < 1 := by simp only [η]; rw [div_lt_one (by linarith)]; linarith
-    have hεη : ε ≤ η := by simp only [η]; rw [le_div_iff₀ (by linarith)]; nlinarith
-    have hhs : Summable (fun n : ℕ => ∫ x in ε..η, (-Real.log x) * x ^ (2 * n)) :=
-      Summable.of_nonneg_of_le (hterm_nonneg ε hε hε4) (hterm_le ε hε hε4) hs_odd
-    have hpart : ∀ N : ℕ,
-        (∫ x in ε..η, qFn x) - ∑ n ∈ Finset.range N, ∫ x in ε..η, (-Real.log x) * x ^ (2 * n) =
-        ∫ x in ε..η, qFn x * x ^ (2 * N) := by
-      intro N
-      rw [← intervalIntegral.integral_finsetSum]
-      · rw [← intervalIntegral.integral_sub]
-        · refine intervalIntegral.integral_congr fun x hx => ?_
-          rw [Set.uIcc_of_le hεη] at hx
-          have hx_lt1 : x < 1 := lt_of_le_of_lt hx.2 hη_lt1
-          rw [qFn, if_neg hx_lt1.ne]
-          have hgeom : ∑ n ∈ Finset.range N, (x ^ 2) ^ n = (1 - (x ^ 2) ^ N) / (1 - x ^ 2) := by
-            have hx2_ne : x ^ 2 ≠ 1 := ne_of_lt (by nlinarith [lt_of_lt_of_le hε hx.1, hx_lt1])
-            rw [geom_sum_eq hx2_ne N]
-            have h1 : x ^ 2 - 1 ≠ 0 := sub_ne_zero.mpr hx2_ne
-            have h2 : 1 - x ^ 2 ≠ 0 := sub_ne_zero.mpr hx2_ne.symm
-            field_simp [h1, h2]; ring
-          have hsum : ∑ n ∈ Finset.range N, (-Real.log x) * x ^ (2 * n) =
-              (-Real.log x) * ∑ n ∈ Finset.range N, (x ^ 2) ^ n := by
-            rw [Finset.mul_sum]
-            refine Finset.sum_congr rfl fun n _ => by rw [pow_mul]
-          rw [hsum, hgeom, ← pow_mul]
-          have hne : 1 - x ^ 2 ≠ 0 := by nlinarith [lt_of_lt_of_le hε hx.1]
-          field_simp [hne]; ring
-        · exact ((continuousOn_qFn_clean hε).mono (Set.Icc_subset_Icc_right hη_lt1.le)).intervalIntegrable_of_Icc hεη
-        · refine ContinuousOn.intervalIntegrable_of_Icc hεη ?_
-          refine continuousOn_finsetSum _ fun n _ => ?_
-          exact ContinuousOn.mul (ContinuousOn.neg (ContinuousOn.log continuousOn_id
-            (fun x hx => (lt_of_lt_of_le hε hx.1).ne'))) (by fun_prop)
-      · intro n _
-        exact (ContinuousOn.mul (ContinuousOn.neg (ContinuousOn.log continuousOn_id
-          (fun x hx => (lt_of_lt_of_le hε hx.1).ne'))) (by fun_prop)).intervalIntegrable_of_Icc hεη
-    -- As N → ∞, ∫_ε^η qFn x * x^(2N) ≤ (∫_ε^η qFn x) * η^(2N) → 0
-    have hrem : Tendsto (fun N : ℕ => ∫ x in ε..η, qFn x * x ^ (2 * N)) atTop (𝓝 0) := by
-      have hq_nonneg : ∀ x ∈ Set.Icc ε η, 0 ≤ qFn x := by
-        intro x hx
-        have hx_lt1 : x < 1 := lt_of_le_of_lt hx.2 hη_lt1
-        rw [qFn, if_neg hx_lt1.ne]
-        have hlog : Real.log x ≤ 0 := Real.log_nonpos (lt_of_lt_of_le hε hx.1).le hx_lt1.le
-        exact div_nonneg (by linarith) (by nlinarith [lt_of_lt_of_le hε hx.1])
-      have hq_int : IntervalIntegrable qFn volume ε η :=
-        ((continuousOn_qFn_clean hε).mono (Set.Icc_subset_Icc_right hη_lt1.le)).intervalIntegrable_of_Icc hεη
-      have hbd : ∀ N : ℕ, ‖∫ x in ε..η, qFn x * x ^ (2 * N)‖ ≤ (∫ x in ε..η, qFn x) * η ^ (2 * N) := by
-        intro N
-        have hnn : 0 ≤ ∫ x in ε..η, qFn x * x ^ (2 * N) :=
-          intervalIntegral.integral_nonneg hεη fun x hx =>
-            mul_nonneg (hq_nonneg x hx) (pow_nonneg (lt_of_lt_of_le hε hx.1).le _)
-        rw [Real.norm_eq_abs, abs_of_nonneg hnn, ← intervalIntegral.integral_mul_const]
-        refine intervalIntegral.integral_mono_on hεη
-          (hq_int.mul_continuousOn (by fun_prop))
-          (hq_int.mul_const _)
-          (fun x hx => mul_le_mul_of_nonneg_left
-            (pow_le_pow_left₀ (lt_of_lt_of_le hε hx.1).le hx.2 _) (hq_nonneg x hx))
-      have hpow0 : Tendsto (fun N : ℕ => (∫ x in ε..η, qFn x) * (η ^ 2) ^ N) atTop (𝓝 0) := by
-        simpa using (tendsto_pow_atTop_nhds_zero_of_lt_one (sq_nonneg η)
-          (by nlinarith [lt_of_lt_of_le hε hεη, hη_lt1])).const_mul (∫ x in ε..η, qFn x)
-      exact squeeze_zero_norm (fun N => by simpa [pow_mul] using hbd N) hpow0
-    have hlim : Tendsto (fun N : ℕ => ∑ n ∈ Finset.range N, ∫ x in ε..η, (-Real.log x) * x ^ (2 * n))
-        atTop (𝓝 (∫ x in ε..η, qFn x)) := by
-      have h1 : Tendsto (fun N : ℕ => (∫ x in ε..η, qFn x) - ∫ x in ε..η, qFn x * x ^ (2 * N))
-          atTop (𝓝 (∫ x in ε..η, qFn x)) := by
-        simpa using tendsto_const_nhds.sub hrem
-      refine h1.congr fun N => ?_
-      linarith [hpart N]
-    exact tendsto_nhds_unique hlim hhs.hasSum.tendsto_sum_nat
-  -- Now pass ε → 0+ using epsilon-N tail splitting!
-  rw [Metric.tendsto_nhdsWithin_nhds]
-  intro δ hδ
-  -- Pick K so that ∑_{n >= K} 1/(2n+1)^2 < δ / 2
-  have htail : Tendsto (fun K : ℕ => (∑' n : ℕ, 1 / (2 * (n : ℝ) + 1) ^ 2) -
-      ∑ n ∈ Finset.range K, 1 / (2 * (n : ℝ) + 1) ^ 2) atTop (𝓝 0) := by
-    have h := (tendsto_const_nhds (x := ∑' n : ℕ, 1 / (2 * (n : ℝ) + 1) ^ 2)).sub hs_odd.hasSum.tendsto_sum_nat
-    rwa [sub_self] at h
-  obtain ⟨K, hK⟩ := (Metric.tendsto_atTop.mp htail) (δ / 2) (by linarith)
-  have hK' : (∑' n : ℕ, 1 / (2 * (n : ℝ) + 1) ^ 2) -
-      ∑ n ∈ Finset.range K, 1 / (2 * (n : ℝ) + 1) ^ 2 < δ / 2 := by
-    have h := hK K le_rfl
-    rw [Real.dist_eq, sub_zero] at h
-    exact (le_abs_self _).trans_lt h
-  -- For each n < K, the n-th integral tends to 1/(2n+1)^2 as ε → 0+!
-  have hfin_lim : Tendsto (fun ε : ℝ =>
-      ∑ n ∈ Finset.range K, (1 / (2 * (n : ℝ) + 1) ^ 2 -
-        ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n)))
-      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    have hterm_lim : ∀ n : ℕ,
-        Tendsto (fun ε : ℝ => 1 / (2 * (n : ℝ) + 1) ^ 2 -
-          ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n))
-          (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-      intro n
-      have hcongr : ∀ᶠ ε : ℝ in 𝓝[>] (0 : ℝ),
-          1 / (2 * (n : ℝ) + 1) ^ 2 -
-            ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n) =
-          (1 - (((1 - ε) / (1 + ε)) ^ (2 * n + 1) *
-            (1 - (2 * (n : ℝ) + 1) * Real.log ((1 - ε) / (1 + ε))) -
-            ε ^ (2 * n + 1) * (1 - (2 * (n : ℝ) + 1) * Real.log ε))) /
-            (2 * (n : ℝ) + 1) ^ 2 := by
-        filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 4 by norm_num)] with ε hε
-        have hεη : ε ≤ (1 - ε) / (1 + ε) := by
-          rw [le_div_iff₀ (by linarith [hε.1])]; nlinarith [hε.1, hε.2]
-        rw [integral_neg_log_mul_pow n hε.1 hεη, ← sub_div]
-      rw [tendsto_congr' hcongr]
-      have hη_lim : Tendsto (fun ε : ℝ => (1 - ε) / (1 + ε)) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
-        have hc : ContinuousAt (fun ε : ℝ => (1 - ε) / (1 + ε)) (0 : ℝ) :=
-          (continuousAt_const.sub continuousAt_id).div (continuousAt_const.add continuousAt_id) (by norm_num)
-        simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
-      have hlogη : Tendsto (fun ε : ℝ => Real.log ((1 - ε) / (1 + ε))) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-        simpa [Function.comp_def, Real.log_one] using (Real.continuousAt_log one_ne_zero).tendsto.comp hη_lim
-      have h1 : Tendsto (fun ε : ℝ => ((1 - ε) / (1 + ε)) ^ (2 * n + 1) *
-          (1 - (2 * (n : ℝ) + 1) * Real.log ((1 - ε) / (1 + ε)))) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
-        simpa using (hη_lim.pow (2 * n + 1)).mul
-          ((tendsto_const_nhds (x := (1 : ℝ))).sub (hlogη.const_mul (2 * (n : ℝ) + 1)))
-      have hmul_log : Tendsto (fun ε : ℝ => ε * Real.log ε) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
-        tendsto_mul_log_nhdsGT_zero
-      have h2 : Tendsto (fun ε : ℝ => ε ^ (2 * n + 1) * (1 - (2 * (n : ℝ) + 1) * Real.log ε))
-          (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-        have hrew : ∀ ε : ℝ, ε ^ (2 * n + 1) * (1 - (2 * (n : ℝ) + 1) * Real.log ε) =
-            ε ^ (2 * n + 1) - (2 * (n : ℝ) + 1) * ε ^ (2 * n) * (ε * Real.log ε) := by
-          intro ε; rw [pow_succ]; ring
-        simp_rw [hrew]
-        have hp1 : Tendsto (fun ε : ℝ => ε ^ (2 * n + 1)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-          simpa [zero_pow (Nat.succ_ne_zero _)] using
-            ((continuous_pow (2 * n + 1)).tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
-        have hp2 : Tendsto (fun ε : ℝ => (2 * (n : ℝ) + 1) * ε ^ (2 * n)) (𝓝[>] (0 : ℝ))
-            (𝓝 ((2 * (n : ℝ) + 1) * (0 : ℝ) ^ (2 * n))) :=
-          (((continuous_pow (2 * n)).const_mul (2 * (n : ℝ) + 1)).tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
-        simpa using hp1.sub (hp2.mul hmul_log)
-      simpa using (((tendsto_const_nhds (x := (1 : ℝ))).sub (h1.sub h2)).div_const ((2 * (n : ℝ) + 1) ^ 2))
-    simpa using tendsto_finsetSum (Finset.range K) (fun n _ => hterm_lim n)
-  obtain ⟨r, hr_pos, hr⟩ := Metric.tendsto_nhdsWithin_nhds.mp hfin_lim (δ / 2) (by linarith)
-  refine ⟨min (1 / 4) r, lt_min (by norm_num) hr_pos, fun ε hε hεd => ?_⟩
-  have hε0 : 0 < ε := hε
-  rw [Real.dist_eq, sub_zero, abs_of_pos hε0] at hεd
-  have hε4 : ε < 1 / 4 := lt_of_lt_of_le hεd (min_le_left _ _)
-  have hεr : ε < r := lt_of_lt_of_le hεd (min_le_right _ _)
-  rw [Real.dist_eq, hseries ε hε0 hε4]
-  have hs_eps : Summable (fun n : ℕ => ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n)) :=
-    Summable.of_nonneg_of_le (hterm_nonneg ε hε0 hε4) (hterm_le ε hε0 hε4) hs_odd
-  have hle_sum : ∑' n : ℕ, ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n) ≤
-      ∑' n : ℕ, 1 / (2 * (n : ℝ) + 1) ^ 2 :=
-    Summable.tsum_le_tsum (hterm_le ε hε0 hε4) hs_eps hs_odd
-  rw [abs_of_nonpos (sub_nonpos.mpr hle_sum), neg_sub]
-  have hpart_le : ∑ n ∈ Finset.range K, ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n) ≤
-      ∑' n : ℕ, ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n) :=
-    hs_eps.sum_le_tsum (Finset.range K) (fun n _ => hterm_nonneg ε hε0 hε4 n)
-  have hfin_lt : ∑ n ∈ Finset.range K, (1 / (2 * (n : ℝ) + 1) ^ 2 -
-      ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n)) < δ / 2 := by
-    have h := hr hε0 (by rw [Real.dist_eq, sub_zero, abs_of_pos hε0]; exact hεr)
-    rw [Real.dist_eq, sub_zero] at h
-    exact (le_abs_self _).trans_lt h
-  rw [Finset.sum_sub_distrib] at hfin_lt
-  linarith
+    have hF : ∀ t ∈ Set.uIoc ε η, 0 ≤ -Real.log t ∧ 0 < t ∧ t < 1 := by
+      intro t ht
+      rw [Set.uIoc_of_le hεη] at ht
+      have h0 : 0 < t := hε.trans ht.1
+      exact ⟨neg_nonneg.2 (Real.log_nonpos h0.le (by linarith [ht.2])), h0, by linarith [ht.2]⟩
+    refine ⟨fun n => ?_, ?_⟩
+    · rw [Real.norm_eq_abs, abs_of_nonneg (intervalIntegral.integral_nonneg hεη fun x hx =>
+        mul_nonneg (by linarith [Real.log_nonpos (hε.trans_le hx.1).le (hx.2.trans hη_lt1.le)])
+          (pow_nonneg (hε.trans_le hx.1).le _)), integral_neg_log_mul_pow n hε hεη]
+      have hf_a : 0 ≤ ε ^ (2 * n + 1) * (1 - (2 * (n : ℝ) + 1) * Real.log ε) :=
+        mul_nonneg (pow_nonneg hε.le _) (by nlinarith [Real.log_nonpos hε.le (by linarith : ε ≤ 1)])
+      have hu := pow_pos (hε.trans_le hεη) (2 * n + 1)
+      have hinv := Real.log_le_sub_one_of_pos (inv_pos.mpr hu)
+      rw [Real.log_inv, Real.log_pow] at hinv
+      push_cast at hinv
+      have hf_b : η ^ (2 * n + 1) * (1 - (2 * (n : ℝ) + 1) * Real.log η) ≤ 1 := by
+        calc _ ≤ η ^ (2 * n + 1) * (η ^ (2 * n + 1))⁻¹ := mul_le_mul_of_nonneg_left (by linarith) hu.le
+          _ = 1 := mul_inv_cancel₀ hu.ne'
+      exact div_le_div_of_nonneg_right (by linarith) (by positivity)
+    · have hH : ∀ t ∈ Set.uIoc ε η, HasSum (fun n : ℕ => (-Real.log t) * t ^ (2 * n)) (qFn t) := by
+        intro t ht
+        obtain ⟨-, h0, h1⟩ := hF t ht
+        rw [qFn, if_neg h1.ne, div_eq_mul_inv]
+        simpa [pow_mul] using
+          (hasSum_geometric_of_lt_one (sq_nonneg t) (by nlinarith)).mul_left (-Real.log t)
+      exact intervalIntegral.hasSum_integral_of_dominated_convergence _ (fun n => by fun_prop)
+        (fun n => ae_of_all _ fun t ht => (Real.norm_of_nonneg
+          (mul_nonneg (hF t ht).1 (pow_nonneg (hF t ht).2.1.le _))).le)
+        (ae_of_all _ fun t ht => (hH t ht).summable)
+        ((intervalIntegrable_congr fun t ht => (hH t ht).tsum_eq).mpr
+          (((continuousOn_qFn_clean hε).mono (Set.Icc_subset_Icc_right hη_lt1.le)).intervalIntegrable_of_Icc hεη))
+        (ae_of_all _ hH)
+  have hterm_lim : ∀ n : ℕ, Tendsto (fun ε : ℝ => ∫ x in ε..((1 - ε) / (1 + ε)), (-Real.log x) * x ^ (2 * n))
+      (𝓝[>] (0 : ℝ)) (𝓝 (1 / (2 * (n : ℝ) + 1) ^ 2)) := by
+    intro n
+    have hlogη : Tendsto (fun ε : ℝ => Real.log ((1 - ε) / (1 + ε))) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+      simpa [Function.comp_def, Real.log_one] using (Real.continuousAt_log one_ne_zero).tendsto.comp tendsto_eta
+    have h1 : Tendsto (fun ε : ℝ => ((1 - ε) / (1 + ε)) ^ (2 * n + 1) *
+        (1 - (2 * (n : ℝ) + 1) * Real.log ((1 - ε) / (1 + ε)))) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
+      simpa using (tendsto_eta.pow (2 * n + 1)).mul
+        ((tendsto_const_nhds (x := (1 : ℝ))).sub (hlogη.const_mul (2 * (n : ℝ) + 1)))
+    have h2 : Tendsto (fun ε : ℝ => ε ^ (2 * n + 1) * (1 - (2 * (n : ℝ) + 1) * Real.log ε))
+        (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+      have hrew : ∀ ε : ℝ, ε ^ (2 * n + 1) * (1 - (2 * (n : ℝ) + 1) * Real.log ε) =
+          ε ^ (2 * n + 1) - (2 * (n : ℝ) + 1) * ε ^ (2 * n) * (ε * Real.log ε) := by
+        intro ε; rw [pow_succ]; ring
+      simp_rw [hrew]
+      have hp1 : Tendsto (fun ε : ℝ => ε ^ (2 * n + 1)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+        simpa [zero_pow (Nat.succ_ne_zero _)] using
+          ((continuous_pow (2 * n + 1)).tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+      have hp2 : Tendsto (fun ε : ℝ => (2 * (n : ℝ) + 1) * ε ^ (2 * n)) (𝓝[>] (0 : ℝ))
+          (𝓝 ((2 * (n : ℝ) + 1) * (0 : ℝ) ^ (2 * n))) :=
+        (((continuous_pow (2 * n)).const_mul (2 * (n : ℝ) + 1)).tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
+      simpa using hp1.sub (hp2.mul tendsto_mul_log_nhdsGT_zero)
+    refine Tendsto.congr' ?_ (by simpa using (h1.sub h2).div_const ((2 * (n : ℝ) + 1) ^ 2))
+    filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 4 by norm_num)] with ε hε
+    exact (integral_neg_log_mul_pow n hε.1 (by rw [le_div_iff₀ (by linarith [hε.1])]; nlinarith [hε.1, hε.2])).symm
+  have hev := Ioo_mem_nhdsGT (show (0 : ℝ) < 1 / 4 by norm_num)
+  refine (tendsto_tsum_of_dominated_convergence hs_odd hterm_lim ?_).congr' ?_
+  · filter_upwards [hev] with ε hε using (key ε hε).1
+  · filter_upwards [hev] with ε hε using (key ε hε).2.tsum_eq
 
 private lemma omegaA_zero_eq_omegaB_zero : omegaA 0 = omegaB 0 := by
   rw [omegaA_zero_eq, omegaB_zero_eq, tsum_aSeq_div_even, tsum_aSeq_div_odd,
       integral_hDiv_eq_two_integral_qFn]
-  set c : ℝ := Real.sqrt 2 - 1
-  have hc_pos : 0 < c := by
-    have : (1 : ℝ) < Real.sqrt 2 := by
-      rw [show (1 : ℝ) = Real.sqrt 1 by simp]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-    linarith
-  have hc_lt1 : c < 1 := by
-    have : Real.sqrt 2 < 2 := by
-      rw [show (2 : ℝ) = Real.sqrt 4 by norm_num]; exact Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
-    linarith
+  obtain ⟨hc_pos, hc_lt1, hc_sq⟩ := c_facts
+  set c : ℝ := Real.sqrt 2 - 1 with hc
   have hlog_sq : (Real.log (1 + Real.sqrt 2)) ^ 2 = (Real.log c) ^ 2 := by
     have hinv : 1 + Real.sqrt 2 = c⁻¹ := by
-      simp only [c]
-      have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-      have hne : Real.sqrt 2 - 1 ≠ 0 := hc_pos.ne'
-      field_simp [hne]; nlinarith
+      exact eq_inv_of_mul_eq_one_left (by linear_combination hc_sq - c * hc)
     rw [hinv, Real.log_inv, neg_sq]
   rw [hlog_sq]
-  -- Pass ε → 0+ in mobius_compact_identity!
-  have hrhs_lim :
-      Tendsto (fun ε : ℝ =>
-          2 * (∫ x in c..((1 - ε) / (1 + ε)), qFn x) + (Real.log c) ^ 2 / 2 -
-            Real.log ((1 - ε) / (1 + ε)) * Real.log ε / 2)
-        (𝓝[>] (0 : ℝ))
-        (𝓝 (2 * (∫ x in c..1, qFn x) + (Real.log c) ^ 2 / 2)) := by
-    have hη_lim : Tendsto (fun ε : ℝ => (1 - ε) / (1 + ε)) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
-      have hc : ContinuousAt (fun ε : ℝ => (1 - ε) / (1 + ε)) (0 : ℝ) :=
-        (continuousAt_const.sub continuousAt_id).div (continuousAt_const.add continuousAt_id) (by norm_num)
-      simpa using hc.tendsto.mono_left nhdsWithin_le_nhds
-    have hint_lim : Tendsto (fun ε : ℝ => ∫ x in c..((1 - ε) / (1 + ε)), qFn x)
-        (𝓝[>] (0 : ℝ)) (𝓝 (∫ x in c..1, qFn x)) := by
-      have hq_cont := continuousOn_qFn_clean hc_pos
-      -- Bound |∫_c^η qFn - ∫_c^1 qFn| = |∫_η^1 qFn| <= M * |1 - η| → 0
-      obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn hq_cont
-      have hM0 : 0 ≤ M := by
-        have := hM c ⟨le_rfl, hc_lt1.le⟩
-        exact (norm_nonneg _).trans this
-      rw [Metric.tendsto_nhdsWithin_nhds]
-      intro δ hδ
-      have h1 : Tendsto (fun ε : ℝ => M * (1 - (1 - ε) / (1 + ε))) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-        simpa using ((tendsto_const_nhds (x := (1 : ℝ))).sub hη_lim).const_mul M
-      obtain ⟨r, hr_pos, hr⟩ := Metric.tendsto_nhdsWithin_nhds.mp h1 δ hδ
-      refine ⟨min c r, lt_min hc_pos hr_pos, fun ε hε hεd => ?_⟩
-      have hε0 : 0 < ε := hε
-      rw [Real.dist_eq, sub_zero, abs_of_pos hε0] at hεd
-      have hεc : ε < c := lt_of_lt_of_le hεd (min_le_left _ _)
-      have hεr : ε < r := lt_of_lt_of_le hεd (min_le_right _ _)
-      set η : ℝ := (1 - ε) / (1 + ε)
-      have hc_ltη : c < η := by
-        simp only [η]; rw [lt_div_iff₀ (by linarith)]
-        have hsq : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-        have hc_eq : c ^ 2 + 2 * c = 1 := by simp only [c]; nlinarith
-        nlinarith
-      have hη_lt1 : η < 1 := by simp only [η]; rw [div_lt_one (by linarith)]; linarith
-      have hi1 : IntervalIntegrable qFn volume c η :=
-        (hq_cont.mono (Set.Icc_subset_Icc_right hη_lt1.le)).intervalIntegrable_of_Icc hc_ltη.le
-      have hi2 : IntervalIntegrable qFn volume η 1 :=
-        (hq_cont.mono (Set.Icc_subset_Icc_left hc_ltη.le)).intervalIntegrable_of_Icc hη_lt1.le
-      rw [Real.dist_eq, ← intervalIntegral.integral_add_adjacent_intervals hi1 hi2]
-      rw [show (∫ x in c..η, qFn x) - ((∫ x in c..η, qFn x) + ∫ x in η..1, qFn x) =
-          -(∫ x in η..1, qFn x) by ring, abs_neg]
-      have hbd := intervalIntegral.norm_integral_le_of_norm_le_const (a := η) (b := 1) (C := M)
-        (fun x hx => by
-          rw [Set.uIoc_of_le hη_lt1.le] at hx
-          exact hM x ⟨hc_ltη.le.trans hx.1.le, hx.2⟩)
-      rw [Real.norm_eq_abs, abs_of_pos (by linarith : 0 < 1 - η)] at hbd
-      have hr' := hr hε0 (by rw [Real.dist_eq, sub_zero, abs_of_pos hε0]; exact hεr)
-      rw [Real.dist_eq, sub_zero, abs_of_nonneg (mul_nonneg hM0 (by linarith))] at hr'
-      exact hbd.trans_lt hr'
-    -- And log((1-ε)/(1+ε)) * log ε → 0 as ε → 0+ since log((1-ε)/(1+ε)) / ε → -2 and ε * log ε → 0!
-    have hlog_prod : Tendsto (fun ε : ℝ => Real.log ((1 - ε) / (1 + ε)) * Real.log ε)
-        (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-      have hd : HasDerivAt (fun ε : ℝ => Real.log ((1 - ε) / (1 + ε))) (-2) (0 : ℝ) := by
-        have h1 : HasDerivAt (fun u : ℝ => 1 - u) (-1) (0 : ℝ) := by
-          simpa using (hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_sub (hasDerivAt_id' (0 : ℝ))
-        have h2 : HasDerivAt (fun u : ℝ => 1 + u) 1 (0 : ℝ) := by
-          simpa using (hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_add (hasDerivAt_id' (0 : ℝ))
-        have h3 := (h1.div h2 (by norm_num)).log (by norm_num)
-        refine h3.congr_deriv ?_; norm_num
-      have hslope : Tendsto (fun ε : ℝ => Real.log ((1 - ε) / (1 + ε)) / ε) (𝓝[>] (0 : ℝ)) (𝓝 (-2)) := by
-        have h := (hasDerivAt_iff_tendsto_slope.mp hd).mono_left (nhdsWithin_mono 0 fun x hx => ne_of_gt hx)
-        refine h.congr' ?_
-        filter_upwards [self_mem_nhdsWithin] with ε hε
-        simp [slope_def_field, Real.log_one]
-      have hmul := hslope.mul tendsto_mul_log_nhdsGT_zero
-      rw [mul_zero] at hmul
-      refine hmul.congr' ?_
-      filter_upwards [self_mem_nhdsWithin] with ε hε
-      have hne : ε ≠ 0 := ne_of_gt hε
-      field_simp [hne]
-    simpa using ((hint_lim.const_mul 2).add tendsto_const_nhds).sub (hlog_prod.div_const 2)
-  have hlhs_eq :
-      (fun ε : ℝ => ∫ x in ε..((1 - ε) / (1 + ε)), qFn x) =ᶠ[𝓝[>] (0 : ℝ)]
-      (fun ε : ℝ => 2 * (∫ x in c..((1 - ε) / (1 + ε)), qFn x) + (Real.log c) ^ 2 / 2 -
-        Real.log ((1 - ε) / (1 + ε)) * Real.log ε / 2) := by
+  have hint_lim : Tendsto (fun ε : ℝ => ∫ x in c..((1 - ε) / (1 + ε)), qFn x)
+      (𝓝[>] (0 : ℝ)) (𝓝 (∫ x in c..1, qFn x)) := by
+    refine ((intervalIntegral.continuousOn_primitive_interval'
+      ((continuousOn_qFn_clean hc_pos).intervalIntegrable_of_Icc hc_lt1.le) Set.left_mem_uIcc) 1
+        Set.right_mem_uIcc).tendsto.comp (tendsto_nhdsWithin_iff.2 ⟨tendsto_eta, ?_⟩)
     filter_upwards [Ioo_mem_nhdsGT hc_pos] with ε hε
-    exact mobius_compact_identity hε.1 hε.2
-  have hlhs_lim := tendsto_integral_qFn_to_odd_zeta.congr' hlhs_eq
-  exact (tendsto_nhds_unique hlhs_lim hrhs_lim).symm
+    rw [Set.uIcc_of_le hc_lt1.le]
+    exact ⟨(eta_bounds hε.1 hε.2).1.le, (eta_bounds hε.1 hε.2).2.le⟩
+  have hlog_prod : Tendsto (fun ε : ℝ => Real.log ((1 - ε) / (1 + ε)) * Real.log ε)
+      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+    have hd : HasDerivAt (fun ε : ℝ => Real.log ((1 - ε) / (1 + ε))) (-2) (0 : ℝ) := by
+      have h1 : HasDerivAt (fun u : ℝ => 1 - u) (-1) (0 : ℝ) := by
+        simpa using (hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_sub (hasDerivAt_id' (0 : ℝ))
+      have h2 : HasDerivAt (fun u : ℝ => 1 + u) 1 (0 : ℝ) := by
+        simpa using (hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_add (hasDerivAt_id' (0 : ℝ))
+      have h3 := (h1.div h2 (by norm_num)).log (by norm_num)
+      refine h3.congr_deriv ?_; norm_num
+    have hslope : Tendsto (fun ε : ℝ => Real.log ((1 - ε) / (1 + ε)) / ε) (𝓝[>] (0 : ℝ)) (𝓝 (-2)) := by
+      have h := (hasDerivAt_iff_tendsto_slope.mp hd).mono_left (nhdsWithin_mono 0 fun x hx => ne_of_gt hx)
+      refine h.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with ε hε
+      simp [slope_def_field, Real.log_one]
+    have hmul := hslope.mul tendsto_mul_log_nhdsGT_zero
+    rw [mul_zero] at hmul
+    refine hmul.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with ε hε
+    have hne : ε ≠ 0 := ne_of_gt hε
+    field_simp [hne]
+  linarith [tendsto_nhds_unique ((((hint_lim.const_mul 2).add tendsto_const_nhds).sub
+    (hlog_prod.div_const 2)).congr' (by filter_upwards [Ioo_mem_nhdsGT hc_pos] with ε hε using
+      (mobius_compact_identity hε.1 hε.2).symm)) tendsto_integral_qFn_to_odd_zeta]
 
 /-! ### Section 6: Final convergence proof -/
 
