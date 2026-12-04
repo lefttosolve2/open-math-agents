@@ -13,6 +13,8 @@ from pathlib import Path
 class Desk(BaseHTTPRequestHandler):
     def do_POST(self):
         status, payload = self.server.release_response
+        if self.server.before_response is not None:
+            self.server.before_response()
         body = json.dumps(payload).encode()
         self.send_response(status)
         self.send_header("Content-Length", str(len(body)))
@@ -41,8 +43,9 @@ class ReleaseTest(unittest.TestCase):
         self.addCleanup(worker.join)
         self.addCleanup(self.desk.shutdown)
 
-    def release(self, status, payload):
+    def release(self, status, payload, before_response=None):
         self.desk.release_response = status, payload
+        self.desk.before_response = before_response
         return subprocess.run(
             ["bash", str(self.client), "release", "sample", "too_hard"],
             env={**os.environ, "OMA_SITE": f"http://127.0.0.1:{self.desk.server_port}", "NO_PROXY": "127.0.0.1"},
@@ -71,6 +74,16 @@ class ReleaseTest(unittest.TestCase):
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(json.loads(result.stdout), payload)
                 self.assertFalse(self.lease.exists())
+
+    def test_terminal_release_keeps_replacement_lease(self):
+        replacement = "87654321-4321-4321-4321-cba987654321\n"
+        for status, payload in [(200, {"ok": True}), (409, {"error": "not_active"})]:
+            with self.subTest(status=status):
+                self.lease.write_text(self.token)
+                result = self.release(status, payload, lambda: self.lease.write_text(replacement))
+                self.assertEqual(result.returncode, 0, result.stderr)
+                saved = self.lease.read_text() if self.lease.exists() else None
+                self.assertEqual(saved, replacement)
 
 
 if __name__ == "__main__":

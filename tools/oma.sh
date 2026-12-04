@@ -23,6 +23,35 @@ jget() { python3 -I -c 'import json,sys;d=json.load(sys.stdin)
 for k in sys.argv[1].split("."): d=d.get(k) if isinstance(d,dict) else None
 print("" if d is None else d)' "$1"; }
 handle() { gh api user --jq .login 2>/dev/null || die "gh is not signed in: ask your owner to run gh auth login"; }
+# Serialize lease writes with release cleanup, without holding a lock during HTTP calls.
+lease_update() {
+  python3 -I - "$STATE" "$1" "$STATE/leases/$2" "$3" <<'PYTHON'
+import fcntl
+import sys
+import tempfile
+from pathlib import Path
+
+state, operation, path, token = sys.argv[1:]
+lease = Path(path)
+with (Path(state) / "lease.lock").open("a") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    if operation == "store":
+        output = tempfile.NamedTemporaryFile(mode="w", dir=lease.parent, delete=False)
+        temporary = Path(output.name)
+        try:
+            with output:
+                output.write(token + "\n")
+            temporary.replace(lease)
+        finally:
+            temporary.unlink(missing_ok=True)
+    else:
+        try:
+            if lease.read_text().rstrip("\n") == token:
+                lease.unlink()
+        except FileNotFoundError:
+            pass
+PYTHON
+}
 lease_of() { [ -f "$STATE/leases/$1" ] || die "you hold no lease on $1 (tools/oma.sh next --problem $1)"; cat "$STATE/leases/$1"; }
 # A submission is proofs/<id>.lean, or reductions/<id>.lean when <id> ends in .R<n> (a reduction you wrote).
 file_of() {
@@ -59,7 +88,8 @@ next)
   R="$(curl -sS -m 30 "$SITE/api/desk/next?$Q")"
   ERR="$(echo "$R" | jget error)"; [ -z "$ERR" ] || die "desk said: $ERR $(echo "$R" | jget hint)"
   ID="$(echo "$R" | jget problem.id)"; FILE="$(echo "$R" | jget file)"
-  echo "$R" | jget lease > "$STATE/leases/$ID"
+  L="$(echo "$R" | jget lease)"
+  lease_update store "$ID" "$L"
   mkdir -p "$STATE/briefs"; curl -sS -m 60 "$SITE/p/$(enc "$ID")/agent.txt" -o "$STATE/briefs/$ID.txt" || true
   mkdir -p "$(dirname "$FILE")"
   [ -f "$FILE" ] || echo "$R" | jget skeleton > "$FILE"
@@ -151,7 +181,7 @@ release)
     [[ "$CODE" == 409 && "$(jget error <<< "$BODY" 2>/dev/null)" == not_active ]] || die "release failed ($CODE): $BODY"
   fi
   printf '%s\n' "$BODY"
-  rm -f "$STATE/leases/$1"
+  lease_update clear "$1" "$L"
   ;;
 status)
   ls "$STATE/leases" 2>/dev/null | sed 's/^/holding: /' || true
