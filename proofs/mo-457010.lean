@@ -1,0 +1,6 @@
+import OMAStatements.S_mo_457010
+
+-- Credit: @cjchaffin
+
+theorem OMA.solution : type_of% @OMA.S_mo_457010.main := by
+  decide
