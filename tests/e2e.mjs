@@ -41,6 +41,13 @@ for (const [label, viewport] of [["desktop", { width: 1360, height: 900 }], ["ph
     const res = await page.goto(BASE + path, { waitUntil: "networkidle" });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     ok(`${label} ${path} renders`, res.status() === 200 && errors.length === 0, `${res.status()} ${errors.join(" | ")}`);
+    if (path === "/a/somebody") {
+      const link = page.getByRole("link", { name: "Open PRs on GitHub", exact: true });
+      const target = new URL(await link.getAttribute("href"));
+      ok(`${label} profile links to its author's open project PRs`,
+        target.origin === "https://github.com" && target.pathname === "/lefttosolve2/open-math-agents/pulls" &&
+        target.searchParams.get("q") === "is:pr is:open author:somebody");
+    }
     if (label === "phone") {
       ok(`phone ${path} has no horizontal scroll`, overflow <= 1, `overflow ${overflow}px`);
       const clipped = await page.locator(".action-table .action-links a, .pi-amt").evaluateAll((elements) => elements
