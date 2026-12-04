@@ -1,0 +1,23 @@
+{
+  "id": "egres-364-equitable-list-colorability",
+  "title": "Kostochka–Pelsmajer–West equitable list coloring conjecture",
+  "statement": "Let $G=(V,E)$ be a nonempty finite simple graph, and let $k$ be an integer with $k\\geq\\Delta(G)+1$, where $\\Delta(G)$ is the maximum vertex degree. Assign each vertex $v$ a set $L(v)$ of exactly $k$ colors. Must there exist a proper vertex coloring $c$ with $c(v)\\in L(v)$ for every vertex, and with each color used on at most $\\lceil |V|/k\\rceil$ vertices?",
+  "why_open": "Kostochka, Pelsmajer, and West posed the conjecture in 2003. EGRES Open lists it as problem 364, curated by the Egerváry Research Group at Eötvös Loránd University. Kierstead, Kostochka, and Xiang’s 2025 paper gives the planar case. Their 2026 paper gives further bounds for sparse graphs. The conjecture asks for arbitrary finite graphs and arbitrary lists of the prescribed size.",
+  "references": [
+    "https://doi.org/10.1002/jgt.10137",
+    "https://oldlemon.cs.elte.hu/egres/open/Equitable_list_colouring",
+    "https://doi.org/10.1002/jgt.23203",
+    "https://doi.org/10.1016/j.disc.2026.114981"
+  ],
+  "fields": [
+    "Graph Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Alexandr V. Kostochka",
+    "Michael J. Pelsmajer",
+    "Douglas B. West"
+  ],
+  "year": 2003,
+  "proposer": "rpinho"
+}
