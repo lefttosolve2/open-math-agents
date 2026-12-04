@@ -11,6 +11,9 @@ If a family of periodic nonbacktracking walks accounts for every dart once and
 has at least m-n members (equivalently, m ≤ n+q), then either there is a simple
 4- or 8-cycle, or every boundary is a simple hexagon and n=2q, 2m=3n.
 
+For at most two degree-two exceptions on one shore with all other degrees at least
+three, the density is automatic, so odd order forces a short cycle outright.
+
 For the one-apex Erdős–Gyárfás step, deleting an edge gives this density for
 free. H1 retains graphs without such a bipartite deletion and boundary family.
 H2 only retains the equality case, with total original degree excess exactly two.
@@ -234,6 +237,63 @@ theorem density_after_deletion {V : Type*} [Fintype V] [DecidableEq V]
 theorem edge_card_irrel {V : Type*} (J : SimpleGraph V) (a b : Fintype J.edgeSet) :
     (@SimpleGraph.edgeFinset V J a).card = (@SimpleGraph.edgeFinset V J b).card := by
   rw [Subsingleton.elim a b]
+
+
+/-- If all possible degree-two vertices lie on one shore and there are at most two,
+the face-count density holds automatically. The bipartition may initially omit isolates. -/
+theorem density_two_marks {V : Type*} [Fintype V] (H : SimpleGraph V) [DecidableRel H.Adj]
+    {L R D : Finset V} (bip : H.IsBipartiteWith L R) (onLeft : D ⊆ L) (few : D.card ≤ 2)
+    (lo : ∀ x, 2 ≤ H.degree x) (ordinary : ∀ x, x ∉ D → 3 ≤ H.degree x) :
+    3 * Fintype.card V ≤ 2 * H.edgeFinset.card + 1 := by
+  classical
+  have spanning : L ∪ R = Finset.univ := by
+    apply Finset.eq_univ_of_forall
+    intro x
+    have support : x ∈ H.support := by
+      by_contra absent
+      have zero := (H.degree_eq_zero_iff_notMem_support x).mpr absent
+      have low := lo x
+      omega
+    exact Finset.mem_union.mpr (SimpleGraph.isBipartiteWith_support_subset bip support)
+  have sizes : L.card + R.card = Fintype.card V := by
+    simp only [← Finset.card_union_of_disjoint (Finset.disjoint_coe.mp bip.disjoint), spanning,
+      Finset.card_univ]
+  have left : (∑ _x ∈ L, 3) ≤ ∑ x ∈ L, (H.degree x + (if x ∈ D then 1 else 0)) := by
+    apply Finset.sum_le_sum
+    intro x _
+    by_cases hx : x ∈ D
+    · simpa [hx] using (show 3 ≤ H.degree x + 1 by have := lo x; omega)
+    · simpa [hx] using ordinary x hx
+  have right : (∑ _x ∈ R, 3) ≤ ∑ x ∈ R, H.degree x := by
+    apply Finset.sum_le_sum
+    intro x hx
+    exact ordinary x (fun h => Set.disjoint_left.mp bip.disjoint (onLeft h) hx)
+  rw [Finset.sum_add_distrib, Finset.sum_boole, Finset.filter_mem_eq_inter,
+      Finset.inter_eq_right.mpr onLeft, SimpleGraph.isBipartiteWith_sum_degrees_eq_card_edges bip] at left
+  rw [SimpleGraph.isBipartiteWith_sum_degrees_eq_card_edges' bip] at right
+  simp only [Finset.sum_const, smul_eq_mul] at left right
+  norm_cast at left
+  by_cases h : L.card ≤ R.card <;> omega
+
+/-- Direct marked-graph consequence at arbitrary odd order. No density assumption or
+simplicity of individual boundary walks is needed. -/
+theorem marked_odd_short {V F : Type*} [Fintype V] [Fintype F]
+    (H : SimpleGraph V) [DecidableRel H.Adj] {L R D : Finset V}
+    (bip : H.IsBipartiteWith L R) (onLeft : D ⊆ L) (few : D.card ≤ 2)
+    (lo : ∀ x, 2 ≤ H.degree x) (ordinary : ∀ x, x ∉ D → 3 ≤ H.degree x)
+    (odd : Odd (Fintype.card V)) (len : F → ℕ) (v : F → ℕ → V)
+    (pos : ∀ f, 0 < len f) (period : ∀ f i, v f (i+len f) = v f i)
+    (step : ∀ f i, H.Adj (v f i) (v f (i+1))) (turn : ∀ f i, v f i ≠ v f (i+2))
+    (cover : Function.Bijective (fun z : Σ f, Fin (len f) =>
+      (⟨(v z.1 z.2.val, v z.1 (z.2.val+1)), step z.1 z.2.val⟩ : H.Dart)))
+    (euler : H.edgeFinset.card ≤ Fintype.card V + Fintype.card F) :
+    ∃ x, ∃ w : H.Walk x x, w.IsCycle ∧ (w.length = 4 ∨ w.length = 8) := by
+  rcases short_or_hexagonal H bip.isBipartite len v pos period step turn
+    (length_sum_of_dart_cover H len v step cover) euler
+    (density_two_marks H bip onLeft few lo ordinary) with found | ⟨_,eqn,_⟩
+  · exact found
+  · obtain ⟨k,hk⟩ := odd
+    omega
 
 
 theorem main : H1 → H2 → OMA.R_Erdos64_erdos_64_R3_H2_R1_H1_R2.H1 := by
