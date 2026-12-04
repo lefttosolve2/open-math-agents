@@ -3,7 +3,7 @@ import Mathlib
 
 namespace A269906Aux
 open OMA.S_oeis_a269906 in
-lemma step_gen (code t : ℕ) (f g : ℤ → ℤ → Bool)
+lemma sg (code t : ℕ) (f g : ℤ → ℤ → Bool)
     (hf : ∀ i j, cell code t i j = f i j)
     (h : ∀ (i j : ℤ), g i j = code.testBit ((f i j).toNat + 2 * ((f (i + 1) j).toNat +
       (f (i - 1) j).toNat + (f i (j + 1)).toNat + (f i (j - 1)).toNat))) :
@@ -126,27 +126,27 @@ lemma c0 : ∀ i j, cell 1 0 i j = p0 i j := by
 
 open OMA.S_oeis_a269906 in
 lemma c1 : ∀ i j, cell 1 1 i j = p1 i j :=
-  step_gen 1 0 p0 p1 c0 tr_0_1
+  sg 1 0 p0 p1 c0 tr_0_1
 
 open OMA.S_oeis_a269906 in
-lemma cPer (n : ℕ) : (∀ i j, cell 1 (2 * n + 0) i j = p0 i j) ∧
+lemma cp (n : ℕ) : (∀ i j, cell 1 (2 * n + 0) i j = p0 i j) ∧
     (∀ i j, cell 1 (2 * n + 0 + 1) i j = p1 i j) := by
   induction n with
   | zero => exact ⟨c0, c1⟩
   | succ k ih =>
     have h1 : ∀ i j, cell 1 (2 * (k + 1) + 0) i j = p0 i j :=
-      step_gen 1 (2 * k + 0 + 1) p1 p0 ih.2 tr_1_0
-    exact ⟨h1, step_gen 1 (2 * (k + 1) + 0) p0 p1 h1 tr_0_1⟩
+      sg 1 (2 * k + 0 + 1) p1 p0 ih.2 tr_1_0
+    exact ⟨h1, sg 1 (2 * (k + 1) + 0) p0 p1 h1 tr_0_1⟩
 
 open OMA.S_oeis_a269906 in
 lemma cA (t : ℕ) (ht : 0 ≤ t) (hp : t % 2 = 0) : ∀ i j, cell 1 t i j = p0 i j := by
   obtain ⟨n, rfl⟩ : ∃ n, t = 2 * n + 0 := ⟨(t - 0) / 2, by omega⟩
-  exact (cPer n).1
+  exact (cp n).1
 
 open OMA.S_oeis_a269906 in
 lemma cB (t : ℕ) (ht : 0 ≤ t) (hp : t % 2 = 1) : ∀ i j, cell 1 t i j = p1 i j := by
   obtain ⟨n, rfl⟩ : ∃ n, t = 2 * n + 0 + 1 := ⟨(t - 0 - 1) / 2, by omega⟩
-  exact (cPer n).2
+  exact (cp n).2
 
 lemma cntbox0 : ∑ i ∈ Finset.range (2 * 0 + 1), ∑ j ∈ Finset.range (2 * 0 + 1),
     (if p0 ((i : ℤ) - ((0 : ℕ) : ℤ)) ((j : ℤ) - ((0 : ℕ) : ℤ)) then 1 else 0) = 1 := by
@@ -174,7 +174,7 @@ lemma cnt1 (t : ℕ) (ht : 1 ≤ t) : ((∑ i ∈ Finset.range (2 * t + 1), ∑ 
   rw [cntbox1] at h2
   rw [h2] at h1
   have h3 := congrArg (fun z : ℕ => (z : ℤ)) h1
-  simp only [Nat.cast_add, Nat.cast_mul] at h3
+  simp at h3
   push_cast at h3 ⊢
   linarith
 
@@ -235,18 +235,6 @@ lemma oq5 : (onCount 1 5 : ℚ) = 116 := by
   rw [onQ 5 (by norm_num)]; norm_num
 
 open OMA.S_oeis_a269906 in
-lemma oq6 : (onCount 1 6 : ℚ) = 1 := by
-  rw [onQ 6 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a269906 in
-lemma oq7 : (onCount 1 7 : ℚ) = 220 := by
-  rw [onQ 7 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a269906 in
-lemma oq8 : (onCount 1 8 : ℚ) = 1 := by
-  rw [onQ 8 (by norm_num)]; norm_num
-
-open OMA.S_oeis_a269906 in
 lemma e0 : (a 0 : ℚ) = 1 := by
   unfold a; push_cast; rw [oq0]
 
@@ -271,10 +259,6 @@ lemma e5 : (a 5 : ℚ) = 116 := by
   unfold a; push_cast; rw [oq5]
 
 open OMA.S_oeis_a269906 in
-lemma e6 : (a 6 : ℚ) = 1 := by
-  unfold a; push_cast; rw [oq6]
-
-open OMA.S_oeis_a269906 in
 lemma aQ (n : ℕ) (hn : 0 ≤ n) : (a n : ℚ) = (1 + (-1 : ℚ) ^ n) / 2 * (1) + (1 - (-1 : ℚ) ^ n) / 2 * ((2 * (n : ℚ) + 1) ^ 2 - 5) := by
   unfold a; push_cast; rw [onQ n (by omega)]
 
@@ -297,7 +281,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a269906.main := by
     ring
   · intro n hn
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-    simp only [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega, show m + 6 - 6 = m by omega]
+    simp
     rw [aQ (m + 6) (by omega), aQ (m + 4) (by omega), aQ (m + 2) (by omega), aQ (m) (by omega)]
     push_cast
     ring

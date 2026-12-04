@@ -84,13 +84,6 @@ private theorem cycleInfo (n : ℕ) :
     simp only [hdeg, sum_const, Fintype.card_fin, card_univ, smul_eq_mul] at h
     omega
 
-private theorem graphEq {V : Type}  (G : SimpleGraph V) [Fintype G.edgeSet]
-    (B : Finset (Sym2 V)) : fromEdgeSet ((G.edgeFinset \ B : Finset (Sym2 V)) : Set (Sym2 V)) =
-      G.deleteEdges (B : Set (Sym2 V)) := by
-  ext u v
-  simp only [fromEdgeSet_adj, coe_sdiff, coe_edgeFinset, deleteEdges_adj, Set.mem_sdiff, mem_edgeSet]
-  exact ⟨fun h => h.1, fun h => ⟨h, h.1.ne⟩⟩
-
 private theorem goodUnique {V : Type} [Finite V]  (G : SimpleGraph V)
     [Fintype G.edgeSet] (hr : G.IsCycles) (hc : G.Connected) {B S : Finset (Sym2 V)} (hB : B ⊆ G.edgeFinset)
     (hS : S ∈ good G.edgeFinset B) : B.card = 1 ∧ S = G.edgeFinset \ B := by
@@ -122,7 +115,7 @@ private theorem goodUnique {V : Type} [Finite V]  (G : SimpleGraph V)
     exact hw.imp (by simpa [Sym2.eq_swap]) (hpS e)
   have hsingleton : B = {s(u,v)} := by
     ext e
-    simp only [mem_singleton]
+    simp
     exact ⟨fun h => (cover e (hB h)).resolve_right (Finset.disjoint_left.mp hDS h), fun h => h ▸ hb⟩
   refine ⟨by simp [hsingleton], subset_antisymm ?_ ?_⟩
   · intro e he'; exact mem_sdiff.mpr ⟨hS' he', fun h => Finset.disjoint_left.mp hDS h he'⟩
@@ -139,7 +132,7 @@ private theorem uniqueS {V : Type} [d : DecidableEq V] (E B S : Finset (Sym2 V))
     S = E \ B := by
   ext x
   rw [h]
-  simp only [mem_sdiff]
+  simp
 
 set_option maxHeartbeats 1000000 in
 private theorem cycleP (n : ℕ) : let G := cycleGraph (n+3)
@@ -155,7 +148,7 @@ private theorem cycleP (n : ℕ) : let G := cycleGraph (n+3)
   · obtain ⟨e, rfl⟩ := card_eq_one.mp h
     have hp : good G.edgeFinset {e} = {G.edgeFinset \ {e}} := by
       ext S
-      simp only [mem_singleton]
+      simp
       constructor
       · exact fun hS => uniqueS _ _ _ (goodUnique G hr hc.1 hB hS).2
       · rintro rfl
@@ -190,7 +183,7 @@ private theorem structural (V : Type) (E B W : Finset (Sym2 V)) (hB : B ⊆ E) (
       have h := mem_powerset.mp hU
       ext x
       have hh : x ∈ U → x ∉ W := fun hx hw => (mem_sdiff.mp (h hx)).2 (mem_union_right _ hw)
-      simp only [mem_sdiff, mem_union]
+      simp
       tauto
     exact (dis S hS).symm.trans ((congrArg (fun R : Finset (Sym2 V) => R \ W) heq).trans (dis T hT))
   have bound : 2^C.card ≤ (good E B).card := by
