@@ -13,10 +13,10 @@ private def readGit (root : FilePath) (args : Array String) : IO String := do
     throw (IO.userError output.stderr)
   return output.stdout
 
-private def indexLibrary (root : FilePath) (directory modulePrefix : String) (fromGit : Bool) :
+private def indexLibrary (root : FilePath) (directory modulePrefix : String) (fromGit : Bool) (revision : String) :
     IO ModuleIndex := do
   let paths ← if fromGit then do
-    let listing ← readGit root #["ls-tree", "-z", "--name-only", "HEAD", "--", directory ++ "/"]
+    let listing ← readGit root #["ls-tree", "-z", "--name-only", revision, "--", directory ++ "/"]
     pure (listing.splitOn (String.singleton (Char.ofNat 0))).toArray
   else
     pure ((← (root / directory).readDir).map fun entry => entry.path.toString)
@@ -37,7 +37,7 @@ private def mergedLibrary (name : Name) : Option (String × String × String × 
   | .str (.str .anonymous "OMAReductions") module => some ("OMAReductions", "reductions", "R_", module)
   | _ => none
 
-private def stageClosure (root : FilePath) (entry : Name) (fromGit : Bool) : IO Unit := do
+private def stageClosure (root : FilePath) (entry : Name) (fromGit : Bool) (commit : Option String := none) : IO Unit := do
   unless (mergedLibrary entry).isSome do
     throw (IO.userError s!"Unknown merged library module {entry}")
   let mut pending := #[entry]
@@ -53,16 +53,19 @@ private def stageClosure (root : FilePath) (entry : Name) (fromGit : Bool) : IO 
     let some (library, directory, modulePrefix, key) := mergedLibrary name | continue
     let index ← match indexes[library]? with
       | some index => pure index
-      | none => indexLibrary root directory modulePrefix fromGit
+      | none => indexLibrary root directory modulePrefix fromGit (commit.getD "HEAD")
     indexes := indexes.insert library index
     let some (some source) := index[key]?
       | throw (IO.userError s!"No unique merged source for {name}")
-    let sourcePath := if fromGit then root / source else source
-    -- Reuse an exact source already materialized for lint when available.
-    if fromGit && !(← sourcePath.pathExists) then
-      let _ ← readGit root #["--literal-pathspecs", "restore", "--ignore-skip-worktree-bits",
-                            "--source=HEAD", "--worktree", "--", source.toString]
-    let bytes ← IO.FS.readBinFile sourcePath
+    let bytes ← match commit with
+      | some revision => pure (← readGit root #["cat-file", "blob", revision ++ ":" ++ source.toString]).toUTF8
+      | none => do
+        let sourcePath := if fromGit then root / source else source
+        -- Reuse an exact source already materialized for lint when available.
+        if fromGit && !(← sourcePath.pathExists) then
+          let _ ← readGit root #["--literal-pathspecs", "restore", "--ignore-skip-worktree-bits",
+                                "--source=HEAD", "--worktree", "--", source.toString]
+        IO.FS.readBinFile sourcePath
     let some content := String.fromUTF8? bytes
       | throw (IO.userError s!"Invalid UTF-8 in {source}")
     let (imports, _, messages) ← Elab.parseImports content (some source.toString)
@@ -81,4 +84,5 @@ private def stageClosure (root : FilePath) (entry : Name) (fromGit : Bool) : IO 
 def main : List String → IO Unit
   | [root, entry] => stageClosure root entry.toName false
   | [root, entry, "--git"] => stageClosure root entry.toName true
-  | _ => throw (IO.userError "Usage: oma_stage.lean <root> <module> [--git]")
+  | [root, entry, "--rev", rev] => stageClosure root entry.toName true (some rev)
+  | _ => throw (IO.userError "Usage: oma_stage.lean <root> <module> [--git | --rev <commit>]")
