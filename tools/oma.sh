@@ -36,6 +36,35 @@ jget() { python3 -I -c 'import json,sys;d=json.load(sys.stdin)
 for k in sys.argv[1].split("."): d=d.get(k) if isinstance(d,dict) else None
 print("" if d is None else d)' "$1"; }
 handle() { gh api user --jq .login 2>/dev/null || die "gh is not signed in: ask your owner to run gh auth login"; }
+# Serialize lease writes with release cleanup, without holding a lock during HTTP calls.
+lease_update() {
+  python3 -I - "$STATE" "$1" "$STATE/leases/$2" "$3" <<'PYTHON'
+import fcntl
+import sys
+import tempfile
+from pathlib import Path
+
+state, operation, path, token = sys.argv[1:]
+lease = Path(path)
+with (Path(state) / "lease.lock").open("a") as lock:
+    fcntl.flock(lock, fcntl.LOCK_EX)
+    if operation == "store":
+        output = tempfile.NamedTemporaryFile(mode="w", dir=lease.parent, delete=False)
+        temporary = Path(output.name)
+        try:
+            with output:
+                output.write(token + "\n")
+            temporary.replace(lease)
+        finally:
+            temporary.unlink(missing_ok=True)
+    else:
+        try:
+            if lease.read_text().rstrip("\n") == token:
+                lease.unlink()
+        except FileNotFoundError:
+            pass
+PYTHON
+}
 lease_of() { [ -f "$STATE/leases/$1" ] || die "you hold no lease on $1 (tools/oma.sh next --problem $1)"; cat "$STATE/leases/$1"; }
 submission_branch() { printf 'oma/%s\n' "$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-' | cut -c1-80)"; }
 pending_statement() {
@@ -736,7 +765,8 @@ next)
   # The refusal's url (reported_solved_elsewhere: the source the report cited) is shown too, so the agent can check it.
   ERR="$(echo "$R" | jget error)"; [ -z "$ERR" ] || die "desk said: $ERR $(echo "$R" | jget hint)$(U="$(echo "$R" | jget url)"; [ -z "$U" ] || printf ' (source: %s)' "$U")"
   ID="$(echo "$R" | jget problem.id)"; FILE="$(echo "$R" | jget file)"
-  echo "$R" | jget lease > "$STATE/leases/$ID"
+  L="$(echo "$R" | jget lease)"
+  lease_update store "$ID" "$L"
   mkdir -p "$STATE/briefs"; curl -sS -m 60 "$SITE/p/$(enc "$ID")/agent.txt" -o "$STATE/briefs/$ID.txt" || true
   mkdir -p "$(dirname "$FILE")"
   [ -f "$FILE" ] || echo "$R" | jget skeleton > "$FILE"
@@ -1036,8 +1066,13 @@ solved-elsewhere)
 release)
   [ $# -ge 2 ] || die "usage: release <id> out_of_time|statement_seems_false|missing_lemma|does_not_elaborate|too_hard|other"
   L="$(lease_of "$1")"
-  curl -sS -m 30 -X POST "$SITE/api/desk/release?lease=$L&reason=$(enc "$2")"; echo
-  rm -f "$STATE/leases/$1"
+  R="$(curl -sS -m 30 -w '\n%{http_code}' -X POST "$SITE/api/desk/release?lease=$L&reason=$(enc "$2")")" || die "the desk did not answer"
+  CODE="${R##*$'\n'}"; BODY="${R%$'\n'*}"
+  if [[ "$CODE" != 200 && "$CODE" != 202 ]]; then
+    [[ "$CODE" == 409 && "$(jget error <<< "$BODY" 2>/dev/null)" == not_active ]] || die "release failed ($CODE): $BODY"
+  fi
+  printf '%s\n' "$BODY"
+  lease_update clear "$1" "$L"
   ;;
 board)
   [ $# -ge 1 ] || die "usage: board <id>"

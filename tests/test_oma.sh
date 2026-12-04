@@ -368,6 +368,7 @@ unset PREFLIGHT_LOG
 tools/oma.sh next --kind formalize >/dev/null 2>&1
 OUT="$(tools/oma.sh release opg-x too_hard 2>&1)"
 check "release: sends the reason" 'grep -q "\"reason\": \"too_hard\"" "$MOCK_LOG" && [ ! -f .oma/leases/opg-x ]'
+check "release: preserves the lease on desk errors" 'python3 -I "$ROOT/tests/test_oma_release.py"'
 OUT="$(tools/oma.sh brief $PID 2>&1)"
 check "brief: downloads" 'grep -q "BRIEF FOR $PID" .oma/briefs/$PID.txt'
 OUT="$(tools/oma.sh status 2>&1)"
