@@ -3,7 +3,6 @@ import Mathlib
 
 /-!
 # A counterexample to the Nosnag conjecture
-Credit: @DanielZagaynov (Codex).
 
 Mark Ganson conjectured that every positive integer whose decimal reversal equals
 the sum of its proper divisors is divisible by three (OEIS A072234, Joseph L. Pe).
@@ -32,38 +31,11 @@ private theorem nosnag_falsifies {p : ℕ} (hp : Nat.Prime p) (hlarge : 1204 < p
 
 namespace NosnagLucas
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8000 in
-theorem prime_65407 : Nat.Prime 65407 := by
-  refine lucas_primality 65407 (3 : ZMod 65407) (by reduce_mod_char) (fun q hq hd => ?_)
-  have fac : 65407 - 1 = [2^1, 3^1, 11^1, 991^1].prod := by norm_num
-  rw [fac] at hd
-  obtain ⟨x,hx,hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl <;>
-    (rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
+theorem prime_65407 : Nat.Prime 65407 := by norm_num
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8000 in
-theorem prime_133519 : Nat.Prime 133519 := by
-  refine lucas_primality 133519 (7 : ZMod 133519) (by reduce_mod_char) (fun q hq hd => ?_)
-  have fac : 133519 - 1 = [2^1, 3^1, 7^1, 11^1, 17^2].prod := by norm_num
-  rw [fac] at hd
-  obtain ⟨x,hx,hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl <;>
-    (rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
+theorem prime_133519 : Nat.Prime 133519 := by norm_num
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8000 in
-theorem prime_388051 : Nat.Prime 388051 := by
-  refine lucas_primality 388051 (14 : ZMod 388051) (by reduce_mod_char) (fun q hq hd => ?_)
-  have fac : 388051 - 1 = [2^1, 3^1, 5^2, 13^1, 199^1].prod := by norm_num
-  rw [fac] at hd
-  obtain ⟨x,hx,hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl <;>
-    (rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
+theorem prime_388051 : Nat.Prime 388051 := by norm_num
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 8000 in
@@ -76,16 +48,7 @@ theorem prime_6208817 : Nat.Prime 6208817 := by
   rcases hx with rfl | rfl <;>
     (rw [(Nat.prime_dvd_prime_iff_eq hq (by first | exact prime_388051 | norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8000 in
-theorem prime_495757 : Nat.Prime 495757 := by
-  refine lucas_primality 495757 (2 : ZMod 495757) (by reduce_mod_char) (fun q hq hd => ?_)
-  have fac : 495757 - 1 = [2^2, 3^2, 47^1, 293^1].prod := by norm_num
-  rw [fac] at hd
-  obtain ⟨x,hx,hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl <;>
-    (rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
+theorem prime_495757 : Nat.Prime 495757 := by norm_num
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 8000 in
@@ -109,16 +72,7 @@ theorem prime_2764341197 : Nat.Prime 2764341197 := by
   rcases hx with rfl | rfl | rfl <;>
     (rw [(Nat.prime_dvd_prime_iff_eq hq (by first | exact prime_16855739 | norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8000 in
-theorem prime_275581 : Nat.Prime 275581 := by
-  refine lucas_primality 275581 (2 : ZMod 275581) (by reduce_mod_char) (fun q hq hd => ?_)
-  have fac : 275581 - 1 = [2^2, 3^2, 5^1, 1531^1].prod := by norm_num
-  rw [fac] at hd
-  obtain ⟨x,hx,hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl <;>
-    (rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
+theorem prime_275581 : Nat.Prime 275581 := by norm_num
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 8000 in
@@ -175,16 +129,7 @@ theorem prime_2264942888666135524567937009215337 : Nat.Prime 2264942888666135524
   rcases hx with rfl | rfl | rfl | rfl | rfl <;>
     (rw [(Nat.prime_dvd_prime_iff_eq hq (by first | exact prime_275581 | exact prime_103323844576645962828599 | norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8000 in
-theorem prime_452873 : Nat.Prime 452873 := by
-  refine lucas_primality 452873 (3 : ZMod 452873) (by reduce_mod_char) (fun q hq hd => ?_)
-  have fac : 452873 - 1 = [2^3, 7^1, 8087^1].prod := by norm_num
-  rw [fac] at hd
-  obtain ⟨x,hx,hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl <;>
-    (rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
+theorem prime_452873 : Nat.Prime 452873 := by norm_num
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 8000 in
@@ -197,16 +142,7 @@ theorem prime_525332681 : Nat.Prime 525332681 := by
   rcases hx with rfl | rfl | rfl | rfl <;>
     (rw [(Nat.prime_dvd_prime_iff_eq hq (by first | exact prime_452873 | norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8000 in
-theorem prime_62323 : Nat.Prime 62323 := by
-  refine lucas_primality 62323 (2 : ZMod 62323) (by reduce_mod_char) (fun q hq hd => ?_)
-  have fac : 62323 - 1 = [2^1, 3^1, 13^1, 17^1, 47^1].prod := by norm_num
-  rw [fac] at hd
-  obtain ⟨x,hx,hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl | rfl <;>
-    (rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
+theorem prime_62323 : Nat.Prime 62323 := by norm_num
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 8000 in
@@ -219,16 +155,7 @@ theorem prime_12713893 : Nat.Prime 12713893 := by
   rcases hx with rfl | rfl | rfl | rfl <;>
     (rw [(Nat.prime_dvd_prime_iff_eq hq (by first | exact prime_62323 | norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 8000 in
-theorem prime_176081 : Nat.Prime 176081 := by
-  refine lucas_primality 176081 (3 : ZMod 176081) (by reduce_mod_char) (fun q hq hd => ?_)
-  have fac : 176081 - 1 = [2^4, 5^1, 31^1, 71^1].prod := by norm_num
-  rw [fac] at hd
-  obtain ⟨x,hx,hqx⟩ := (Prime.dvd_prod_iff hq.prime).mp hd
-  simp only [List.mem_cons, List.mem_nil_iff, or_false] at hx
-  rcases hx with rfl | rfl | rfl | rfl <;>
-    (rw [(Nat.prime_dvd_prime_iff_eq hq (by norm_num)).mp (hq.dvd_of_dvd_pow hqx)]; reduce_mod_char; decide)
+theorem prime_176081 : Nat.Prime 176081 := by norm_num
 
 set_option maxHeartbeats 4000000 in
 set_option maxRecDepth 8000 in

@@ -3,7 +3,6 @@ import OMAReductions.R_oeis_a376118_R2
 /-!
 # Short palindromic prime patterns
 
-Credit: @mariebks. Among odd lengths from one through nine, 67 digit
 patterns admit two distinct primes and the remaining eight admit none.
 The Lean kernel checks the twin witnesses and their digit patterns,
 completeness of the pattern list, and the eight empty classes.
@@ -80,7 +79,7 @@ private def twins : List (List ℕ × ℕ × ℕ) := [
   ([0, 1, 2, 3, 4], 102343201, 102383201)]
 
 private def zeroShapes : List (List ℕ × ℕ) := [([0, 0], 3), ([0, 0, 0], 41), ([0, 0, 0, 0], 239), ([0, 0, 0, 0, 0], 3), ([0, 0, 0, 1, 1], 3), ([0, 0, 1, 0, 1], 3), ([0, 1, 0, 0, 1], 3), ([0, 1, 1, 1, 0], 3)]
--- Lucas verification adapted from @kelanok in reductions/oeis-a113890.R2.lean.
+-- Lucas verification adapted from another contributor in reductions/oeis-a113890.R2.lean.
 /-- A Lucas certificate using the complete factorization of the candidate minus one.
 Modular powers use binary squaring with one step for every bit of the modulus. -/
 private theorem certifiedPrime (p a : ℕ) (L : List (ℕ × ℕ)) (hp : 1 < p)
@@ -126,1207 +125,211 @@ private theorem certifiedPrime (p a : ℕ) (L : List (ℕ × ℕ)) (hp : 1 < p)
       (by rw [Nat.cast_pow, Nat.cast_one]; exact heq)
     rwa [Nat.mod_eq_of_lt hp] at h2
 
-set_option maxRecDepth 10000 in
-private theorem prime10061 : Nat.Prime 10061 :=
-  certifiedPrime 10061 3 [(2, 2), (5, 1), (503, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime10151 : Nat.Prime 10151 :=
-  certifiedPrime 10151 7 [(2, 1), (5, 2), (7, 1), (29, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime10211 : Nat.Prime 10211 :=
-  certifiedPrime 10211 6 [(2, 1), (5, 1), (1021, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime10301 : Nat.Prime 10301 :=
-  certifiedPrime 10301 2 [(2, 2), (5, 2), (103, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime10501 : Nat.Prime 10501 :=
-  certifiedPrime 10501 2 [(2, 2), (3, 1), (5, 3), (7, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime11131 : Nat.Prime 11131 :=
-  certifiedPrime 11131 2 [(2, 1), (3, 1), (5, 1), (7, 1), (53, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime11311 : Nat.Prime 11311 :=
-  certifiedPrime 11311 3 [(2, 1), (3, 1), (5, 1), (13, 1), (29, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime11411 : Nat.Prime 11411 :=
-  certifiedPrime 11411 7 [(2, 1), (5, 1), (7, 1), (163, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime11897 : Nat.Prime 11897 :=
-  certifiedPrime 11897 3 [(2, 3), (1487, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime12037 : Nat.Prime 12037 :=
-  certifiedPrime 12037 5 [(2, 2), (3, 1), (17, 1), (59, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime12101 : Nat.Prime 12101 :=
-  certifiedPrime 12101 3 [(2, 2), (5, 2), (11, 2)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime12379 : Nat.Prime 12379 :=
-  certifiedPrime 12379 2 [(2, 1), (3, 1), (2063, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime12611 : Nat.Prime 12611 :=
-  certifiedPrime 12611 2 [(2, 1), (5, 1), (13, 1), (97, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime13331 : Nat.Prime 13331 :=
-  certifiedPrime 13331 2 [(2, 1), (5, 1), (31, 1), (43, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime15551 : Nat.Prime 15551 :=
-  certifiedPrime 15551 7 [(2, 1), (5, 2), (311, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime15773 : Nat.Prime 15773 :=
-  certifiedPrime 15773 2 [(2, 2), (3943, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime16619 : Nat.Prime 16619 :=
-  certifiedPrime 16619 2 [(2, 1), (7, 1), (1187, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime17627 : Nat.Prime 17627 :=
-  certifiedPrime 17627 2 [(2, 1), (7, 1), (1259, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime17939 : Nat.Prime 17939 :=
-  certifiedPrime 17939 2 [(2, 1), (8969, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime18181 : Nat.Prime 18181 :=
-  certifiedPrime 18181 2 [(2, 2), (3, 2), (5, 1), (101, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime20707 : Nat.Prime 20707 :=
-  certifiedPrime 20707 5 [(2, 1), (3, 1), (7, 1), (17, 1), (29, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime21713 : Nat.Prime 21713 :=
-  certifiedPrime 21713 3 [(2, 4), (23, 1), (59, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime23369 : Nat.Prime 23369 :=
-  certifiedPrime 23369 3 [(2, 3), (23, 1), (127, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime25601 : Nat.Prime 25601 :=
-  certifiedPrime 25601 3 [(2, 10), (5, 2)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime26501 : Nat.Prime 26501 :=
-  certifiedPrime 26501 2 [(2, 2), (5, 3), (53, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime26591 : Nat.Prime 26591 :=
-  certifiedPrime 26591 22 [(2, 1), (5, 1), (2659, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime29251 : Nat.Prime 29251 :=
-  certifiedPrime 29251 2 [(2, 1), (3, 2), (5, 3), (13, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime32323 : Nat.Prime 32323 :=
-  certifiedPrime 32323 2 [(2, 1), (3, 1), (5387, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime33377 : Nat.Prime 33377 :=
-  certifiedPrime 33377 5 [(2, 5), (7, 1), (149, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime33569 : Nat.Prime 33569 :=
-  certifiedPrime 33569 3 [(2, 5), (1049, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime33589 : Nat.Prime 33589 :=
-  certifiedPrime 33589 2 [(2, 2), (3, 3), (311, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime36637 : Nat.Prime 36637 :=
-  certifiedPrime 36637 5 [(2, 2), (3, 1), (43, 1), (71, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime36671 : Nat.Prime 36671 :=
-  certifiedPrime 36671 13 [(2, 1), (5, 1), (19, 1), (193, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime37897 : Nat.Prime 37897 :=
-  certifiedPrime 37897 5 [(2, 3), (3, 1), (1579, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime42407 : Nat.Prime 42407 :=
-  certifiedPrime 42407 5 [(2, 1), (7, 1), (13, 1), (233, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime42643 : Nat.Prime 42643 :=
-  certifiedPrime 42643 2 [(2, 1), (3, 2), (23, 1), (103, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime43271 : Nat.Prime 43271 :=
-  certifiedPrime 43271 13 [(2, 1), (5, 1), (4327, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime45191 : Nat.Prime 45191 :=
-  certifiedPrime 45191 11 [(2, 1), (5, 1), (4519, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime48571 : Nat.Prime 48571 :=
-  certifiedPrime 48571 2 [(2, 1), (3, 1), (5, 1), (1619, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime56779 : Nat.Prime 56779 :=
-  certifiedPrime 56779 2 [(2, 1), (3, 1), (9463, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime63131 : Nat.Prime 63131 :=
-  certifiedPrime 63131 2 [(2, 1), (5, 1), (59, 1), (107, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime64091 : Nat.Prime 64091 :=
-  certifiedPrime 64091 2 [(2, 1), (5, 1), (13, 1), (17, 1), (29, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime79231 : Nat.Prime 79231 :=
-  certifiedPrime 79231 3 [(2, 1), (3, 1), (5, 1), (19, 1), (139, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime84401 : Nat.Prime 84401 :=
-  certifiedPrime 84401 3 [(2, 4), (5, 2), (211, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime85009 : Nat.Prime 85009 :=
-  certifiedPrime 85009 13 [(2, 4), (3, 1), (7, 1), (11, 1), (23, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime94343 : Nat.Prime 94343 :=
-  certifiedPrime 94343 5 [(2, 1), (43, 1), (1097, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime100999 : Nat.Prime 100999 :=
-  certifiedPrime 100999 3 [(2, 1), (3, 2), (31, 1), (181, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime112289 : Nat.Prime 112289 :=
-  certifiedPrime 112289 3 [(2, 5), (11, 2), (29, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime127979 : Nat.Prime 127979 :=
-  certifiedPrime 127979 2 [(2, 1), (61, 1), (1049, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime131113 : Nat.Prime 131113 :=
-  certifiedPrime 131113 5 [(2, 3), (3, 3), (607, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime143513 : Nat.Prime 143513 :=
-  certifiedPrime 143513 3 [(2, 3), (17939, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact prime17939
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime153649 : Nat.Prime 153649 :=
-  certifiedPrime 153649 7 [(2, 4), (3, 2), (11, 1), (97, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime168803 : Nat.Prime 168803 :=
-  certifiedPrime 168803 2 [(2, 1), (84401, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact prime84401
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime194017 : Nat.Prime 194017 :=
-  certifiedPrime 194017 5 [(2, 5), (3, 1), (43, 1), (47, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime234769 : Nat.Prime 234769 :=
-  certifiedPrime 234769 7 [(2, 4), (3, 1), (67, 1), (73, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime265151 : Nat.Prime 265151 :=
-  certifiedPrime 265151 19 [(2, 1), (5, 2), (5303, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime336767 : Nat.Prime 336767 :=
-  certifiedPrime 336767 7 [(2, 1), (23, 1), (7321, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime337607 : Nat.Prime 337607 :=
-  certifiedPrime 337607 5 [(2, 1), (168803, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact prime168803
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime339257 : Nat.Prime 339257 :=
-  certifiedPrime 339257 3 [(2, 3), (42407, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact prime42407
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime340037 : Nat.Prime 340037 :=
-  certifiedPrime 340037 2 [(2, 2), (85009, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact prime85009
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime358681 : Nat.Prime 358681 :=
-  certifiedPrime 358681 13 [(2, 3), (3, 1), (5, 1), (7, 2), (61, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime511361 : Nat.Prime 511361 :=
-  certifiedPrime 511361 6 [(2, 7), (5, 1), (17, 1), (47, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime530303 : Nat.Prime 530303 :=
-  certifiedPrime 530303 5 [(2, 1), (265151, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact prime265151
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime534101 : Nat.Prime 534101 :=
-  certifiedPrime 534101 10 [(2, 2), (5, 2), (7, 2), (109, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime540509 : Nat.Prime 540509 :=
-  certifiedPrime 540509 2 [(2, 2), (163, 1), (829, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime605051 : Nat.Prime 605051 :=
-  certifiedPrime 605051 2 [(2, 1), (5, 2), (12101, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime12101
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime643523 : Nat.Prime 643523 :=
-  certifiedPrime 643523 2 [(2, 1), (11, 1), (29251, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime29251
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime889657 : Nat.Prime 889657 :=
-  certifiedPrime 889657 7 [(2, 3), (3, 1), (19, 1), (1951, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1003001 : Nat.Prime 1003001 :=
-  certifiedPrime 1003001 3 [(2, 3), (5, 3), (17, 1), (59, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1008001 : Nat.Prime 1008001 :=
-  certifiedPrime 1008001 13 [(2, 7), (3, 2), (5, 3), (7, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1022201 : Nat.Prime 1022201 :=
-  certifiedPrime 1022201 3 [(2, 3), (5, 2), (19, 1), (269, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1028201 : Nat.Prime 1028201 :=
-  certifiedPrime 1028201 3 [(2, 3), (5, 2), (53, 1), (97, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1033033 : Nat.Prime 1033033 :=
-  certifiedPrime 1033033 5 [(2, 3), (3, 1), (7, 1), (11, 1), (13, 1), (43, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1035301 : Nat.Prime 1035301 :=
-  certifiedPrime 1035301 24 [(2, 2), (3, 1), (5, 2), (7, 1), (17, 1), (29, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1055501 : Nat.Prime 1055501 :=
-  certifiedPrime 1055501 3 [(2, 2), (5, 3), (2111, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1114111 : Nat.Prime 1114111 :=
-  certifiedPrime 1114111 3 [(2, 1), (3, 2), (5, 1), (12379, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime12379
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1117111 : Nat.Prime 1117111 :=
-  certifiedPrime 1117111 3 [(2, 1), (3, 1), (5, 1), (23, 1), (1619, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1120211 : Nat.Prime 1120211 :=
-  certifiedPrime 1120211 2 [(2, 1), (5, 1), (7, 1), (13, 1), (1231, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1123211 : Nat.Prime 1123211 :=
-  certifiedPrime 1123211 6 [(2, 1), (5, 1), (11, 1), (10211, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime10211
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1177711 : Nat.Prime 1177711 :=
-  certifiedPrime 1177711 3 [(2, 1), (3, 1), (5, 1), (37, 1), (1061, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1201021 : Nat.Prime 1201021 :=
-  certifiedPrime 1201021 2 [(2, 2), (3, 1), (5, 1), (37, 1), (541, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1210103 : Nat.Prime 1210103 :=
-  certifiedPrime 1210103 5 [(2, 1), (605051, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl
-    · exact (by norm_num1)
-    · exact prime605051
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1212121 : Nat.Prime 1212121 :=
-  certifiedPrime 1212121 23 [(2, 3), (3, 2), (5, 1), (7, 1), (13, 1), (37, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1215121 : Nat.Prime 1215121 :=
-  certifiedPrime 1215121 7 [(2, 4), (3, 1), (5, 1), (61, 1), (83, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1218121 : Nat.Prime 1218121 :=
-  certifiedPrime 1218121 34 [(2, 3), (3, 1), (5, 1), (10151, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime10151
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1221221 : Nat.Prime 1221221 :=
-  certifiedPrime 1221221 2 [(2, 2), (5, 1), (7, 1), (11, 1), (13, 1), (61, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1242421 : Nat.Prime 1242421 :=
-  certifiedPrime 1242421 6 [(2, 2), (3, 1), (5, 1), (20707, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime20707
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1262621 : Nat.Prime 1262621 :=
-  certifiedPrime 1262621 3 [(2, 2), (5, 1), (63131, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime63131
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1272049 : Nat.Prime 1272049 :=
-  certifiedPrime 1272049 17 [(2, 4), (3, 1), (26501, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime26501
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1281821 : Nat.Prime 1281821 :=
-  certifiedPrime 1281821 3 [(2, 2), (5, 1), (64091, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime64091
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1311131 : Nat.Prime 1311131 :=
-  certifiedPrime 1311131 2 [(2, 1), (5, 1), (131113, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime131113
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1333331 : Nat.Prime 1333331 :=
-  certifiedPrime 1333331 2 [(2, 1), (5, 1), (151, 1), (883, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1411141 : Nat.Prime 1411141 :=
-  certifiedPrime 1411141 2 [(2, 2), (3, 1), (5, 1), (29, 1), (811, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1444441 : Nat.Prime 1444441 :=
-  certifiedPrime 1444441 26 [(2, 3), (3, 1), (5, 1), (12037, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime12037
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1551551 : Nat.Prime 1551551 :=
-  certifiedPrime 1551551 7 [(2, 1), (5, 2), (7, 1), (11, 1), (13, 1), (31, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1616161 : Nat.Prime 1616161 :=
-  certifiedPrime 1616161 17 [(2, 5), (3, 1), (5, 1), (7, 1), (13, 1), (37, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime1640263 : Nat.Prime 1640263 :=
-  certifiedPrime 1640263 5 [(2, 1), (3, 1), (13, 1), (17, 1), (1237, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime3343433 : Nat.Prime 3343433 :=
-  certifiedPrime 3343433 3 [(2, 3), (181, 1), (2309, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime3353533 : Nat.Prime 3353533 :=
-  certifiedPrime 3353533 5 [(2, 2), (3, 1), (7, 1), (13, 1), (37, 1), (83, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime3796277 : Nat.Prime 3796277 :=
-  certifiedPrime 3796277 3 [(2, 2), (11, 1), (19, 2), (239, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime6145961 : Nat.Prime 6145961 :=
-  certifiedPrime 6145961 6 [(2, 3), (5, 1), (153649, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime153649
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime7722277 : Nat.Prime 7722277 :=
-  certifiedPrime 7722277 5 [(2, 2), (3, 1), (643523, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime643523
-    ) (by decide +kernel)
-
-set_option maxRecDepth 10000 in
-private theorem prime9094409 : Nat.Prime 9094409 :=
-  certifiedPrime 9094409 3 [(2, 3), (31, 1), (36671, 1)] (by decide) (by
-    intro r hr
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
-    rcases hr with rfl | rfl | rfl
-    · exact (by norm_num1)
-    · exact (by norm_num1)
-    · exact prime36671
-    ) (by decide +kernel)
+private theorem prime10061 : Nat.Prime 10061 := by norm_num
+
+private theorem prime10151 : Nat.Prime 10151 := by norm_num
+
+private theorem prime10211 : Nat.Prime 10211 := by norm_num
+
+private theorem prime10301 : Nat.Prime 10301 := by norm_num
+
+private theorem prime10501 : Nat.Prime 10501 := by norm_num
+
+private theorem prime11131 : Nat.Prime 11131 := by norm_num
+
+private theorem prime11311 : Nat.Prime 11311 := by norm_num
+
+private theorem prime11411 : Nat.Prime 11411 := by norm_num
+
+private theorem prime11897 : Nat.Prime 11897 := by norm_num
+
+private theorem prime12037 : Nat.Prime 12037 := by norm_num
+
+private theorem prime12101 : Nat.Prime 12101 := by norm_num
+
+private theorem prime12379 : Nat.Prime 12379 := by norm_num
+
+private theorem prime12611 : Nat.Prime 12611 := by norm_num
+
+private theorem prime13331 : Nat.Prime 13331 := by norm_num
+
+private theorem prime15551 : Nat.Prime 15551 := by norm_num
+
+private theorem prime15773 : Nat.Prime 15773 := by norm_num
+
+private theorem prime16619 : Nat.Prime 16619 := by norm_num
+
+private theorem prime17627 : Nat.Prime 17627 := by norm_num
+
+private theorem prime17939 : Nat.Prime 17939 := by norm_num
+
+private theorem prime18181 : Nat.Prime 18181 := by norm_num
+
+private theorem prime20707 : Nat.Prime 20707 := by norm_num
+
+private theorem prime21713 : Nat.Prime 21713 := by norm_num
+
+private theorem prime23369 : Nat.Prime 23369 := by norm_num
+
+private theorem prime25601 : Nat.Prime 25601 := by norm_num
+
+private theorem prime26501 : Nat.Prime 26501 := by norm_num
+
+private theorem prime26591 : Nat.Prime 26591 := by norm_num
+
+private theorem prime29251 : Nat.Prime 29251 := by norm_num
+
+private theorem prime32323 : Nat.Prime 32323 := by norm_num
+
+private theorem prime33377 : Nat.Prime 33377 := by norm_num
+
+private theorem prime33569 : Nat.Prime 33569 := by norm_num
+
+private theorem prime33589 : Nat.Prime 33589 := by norm_num
+
+private theorem prime36637 : Nat.Prime 36637 := by norm_num
+
+private theorem prime36671 : Nat.Prime 36671 := by norm_num
+
+private theorem prime37897 : Nat.Prime 37897 := by norm_num
+
+private theorem prime42407 : Nat.Prime 42407 := by norm_num
+
+private theorem prime42643 : Nat.Prime 42643 := by norm_num
+
+private theorem prime43271 : Nat.Prime 43271 := by norm_num
+
+private theorem prime45191 : Nat.Prime 45191 := by norm_num
+
+private theorem prime48571 : Nat.Prime 48571 := by norm_num
+
+private theorem prime56779 : Nat.Prime 56779 := by norm_num
+
+private theorem prime63131 : Nat.Prime 63131 := by norm_num
+
+private theorem prime64091 : Nat.Prime 64091 := by norm_num
+
+private theorem prime79231 : Nat.Prime 79231 := by norm_num
+
+private theorem prime84401 : Nat.Prime 84401 := by norm_num
+
+private theorem prime85009 : Nat.Prime 85009 := by norm_num
+
+private theorem prime94343 : Nat.Prime 94343 := by norm_num
+
+private theorem prime100999 : Nat.Prime 100999 := by norm_num
+
+private theorem prime112289 : Nat.Prime 112289 := by norm_num
+
+private theorem prime127979 : Nat.Prime 127979 := by norm_num
+
+private theorem prime131113 : Nat.Prime 131113 := by norm_num
+
+private theorem prime143513 : Nat.Prime 143513 := by norm_num
+
+private theorem prime153649 : Nat.Prime 153649 := by norm_num
+
+private theorem prime168803 : Nat.Prime 168803 := by norm_num
+
+private theorem prime194017 : Nat.Prime 194017 := by norm_num
+
+private theorem prime234769 : Nat.Prime 234769 := by norm_num
+
+private theorem prime265151 : Nat.Prime 265151 := by norm_num
+
+private theorem prime336767 : Nat.Prime 336767 := by norm_num
+
+private theorem prime337607 : Nat.Prime 337607 := by norm_num
+
+private theorem prime339257 : Nat.Prime 339257 := by norm_num
+
+private theorem prime340037 : Nat.Prime 340037 := by norm_num
+
+private theorem prime358681 : Nat.Prime 358681 := by norm_num
+
+private theorem prime511361 : Nat.Prime 511361 := by norm_num
+
+private theorem prime530303 : Nat.Prime 530303 := by norm_num
+
+private theorem prime534101 : Nat.Prime 534101 := by norm_num
+
+private theorem prime540509 : Nat.Prime 540509 := by norm_num
+
+private theorem prime605051 : Nat.Prime 605051 := by norm_num
+
+private theorem prime643523 : Nat.Prime 643523 := by norm_num
+
+private theorem prime889657 : Nat.Prime 889657 := by norm_num
+
+private theorem prime1003001 : Nat.Prime 1003001 := by norm_num
+
+private theorem prime1008001 : Nat.Prime 1008001 := by norm_num
+
+private theorem prime1022201 : Nat.Prime 1022201 := by norm_num
+
+private theorem prime1028201 : Nat.Prime 1028201 := by norm_num
+
+private theorem prime1033033 : Nat.Prime 1033033 := by norm_num
+
+private theorem prime1035301 : Nat.Prime 1035301 := by norm_num
+
+private theorem prime1055501 : Nat.Prime 1055501 := by norm_num
+
+private theorem prime1114111 : Nat.Prime 1114111 := by norm_num
+
+private theorem prime1117111 : Nat.Prime 1117111 := by norm_num
+
+private theorem prime1120211 : Nat.Prime 1120211 := by norm_num
+
+private theorem prime1123211 : Nat.Prime 1123211 := by norm_num
+
+private theorem prime1177711 : Nat.Prime 1177711 := by norm_num
+
+private theorem prime1201021 : Nat.Prime 1201021 := by norm_num
+
+private theorem prime1210103 : Nat.Prime 1210103 := by norm_num
+
+private theorem prime1212121 : Nat.Prime 1212121 := by norm_num
+
+private theorem prime1215121 : Nat.Prime 1215121 := by norm_num
+
+private theorem prime1218121 : Nat.Prime 1218121 := by norm_num
+
+private theorem prime1221221 : Nat.Prime 1221221 := by norm_num
+
+private theorem prime1242421 : Nat.Prime 1242421 := by norm_num
+
+private theorem prime1262621 : Nat.Prime 1262621 := by norm_num
+
+private theorem prime1272049 : Nat.Prime 1272049 := by norm_num
+
+private theorem prime1281821 : Nat.Prime 1281821 := by norm_num
+
+private theorem prime1311131 : Nat.Prime 1311131 := by norm_num
+
+private theorem prime1333331 : Nat.Prime 1333331 := by norm_num
+
+private theorem prime1411141 : Nat.Prime 1411141 := by norm_num
+
+private theorem prime1444441 : Nat.Prime 1444441 := by norm_num
+
+private theorem prime1551551 : Nat.Prime 1551551 := by norm_num
+
+private theorem prime1616161 : Nat.Prime 1616161 := by norm_num
+
+private theorem prime1640263 : Nat.Prime 1640263 := by norm_num
+
+private theorem prime3343433 : Nat.Prime 3343433 := by norm_num
+
+private theorem prime3353533 : Nat.Prime 3353533 := by norm_num
+
+private theorem prime3796277 : Nat.Prime 3796277 := by norm_num
+
+private theorem prime6145961 : Nat.Prime 6145961 := by norm_num
+
+private theorem prime7722277 : Nat.Prime 7722277 := by norm_num
+
+private theorem prime9094409 : Nat.Prime 9094409 := by norm_num
 
 set_option maxRecDepth 10000 in
 private theorem prime11105011 : Nat.Prime 11105011 :=

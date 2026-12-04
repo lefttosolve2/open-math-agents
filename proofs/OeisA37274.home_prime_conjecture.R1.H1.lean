@@ -102,3921 +102,445 @@ theorem primeOfFastLucas (p a : ℕ) (fs : List ℕ)
 set_option maxRecDepth 8192 in
 theorem prime_cert_2 : Nat.Prime 2 := by norm_num
 
-set_option maxRecDepth 8192 in
-theorem prime_cert_3 : Nat.Prime 3 := by
-  apply primeOfFastLucas 3 2 [2]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl
-    · exact prime_cert_2
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_5 : Nat.Prime 5 := by
-  apply primeOfFastLucas 5 2 [2, 2]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl
-    · exact prime_cert_2
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_7 : Nat.Prime 7 := by
-  apply primeOfFastLucas 7 3 [2, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_11 : Nat.Prime 11 := by
-  apply primeOfFastLucas 11 2 [2, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_13 : Nat.Prime 13 := by
-  apply primeOfFastLucas 13 2 [2, 2, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_17 : Nat.Prime 17 := by
-  apply primeOfFastLucas 17 3 [2, 2, 2, 2]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl
-    · exact prime_cert_2
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_19 : Nat.Prime 19 := by
-  apply primeOfFastLucas 19 2 [2, 3, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_23 : Nat.Prime 23 := by
-  apply primeOfFastLucas 23 5 [2, 11]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_29 : Nat.Prime 29 := by
-  apply primeOfFastLucas 29 2 [2, 2, 7]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_31 : Nat.Prime 31 := by
-  apply primeOfFastLucas 31 3 [2, 3, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_37 : Nat.Prime 37 := by
-  apply primeOfFastLucas 37 2 [2, 2, 3, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_41 : Nat.Prime 41 := by
-  apply primeOfFastLucas 41 6 [2, 2, 2, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_43 : Nat.Prime 43 := by
-  apply primeOfFastLucas 43 3 [2, 3, 7]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_47 : Nat.Prime 47 := by
-  apply primeOfFastLucas 47 5 [2, 23]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_23
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_53 : Nat.Prime 53 := by
-  apply primeOfFastLucas 53 2 [2, 2, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_59 : Nat.Prime 59 := by
-  apply primeOfFastLucas 59 2 [2, 29]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_29
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_61 : Nat.Prime 61 := by
-  apply primeOfFastLucas 61 2 [2, 2, 3, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_67 : Nat.Prime 67 := by
-  apply primeOfFastLucas 67 2 [2, 3, 11]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_11
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_71 : Nat.Prime 71 := by
-  apply primeOfFastLucas 71 7 [2, 5, 7]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_7
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_73 : Nat.Prime 73 := by
-  apply primeOfFastLucas 73 5 [2, 2, 2, 3, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_79 : Nat.Prime 79 := by
-  apply primeOfFastLucas 79 3 [2, 3, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_83 : Nat.Prime 83 := by
-  apply primeOfFastLucas 83 2 [2, 41]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_41
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_89 : Nat.Prime 89 := by
-  apply primeOfFastLucas 89 3 [2, 2, 2, 11]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_97 : Nat.Prime 97 := by
-  apply primeOfFastLucas 97 5 [2, 2, 2, 2, 2, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_101 : Nat.Prime 101 := by
-  apply primeOfFastLucas 101 2 [2, 2, 5, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_103 : Nat.Prime 103 := by
-  apply primeOfFastLucas 103 5 [2, 3, 17]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_17
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_107 : Nat.Prime 107 := by
-  apply primeOfFastLucas 107 2 [2, 53]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_53
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_109 : Nat.Prime 109 := by
-  apply primeOfFastLucas 109 6 [2, 2, 3, 3, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_113 : Nat.Prime 113 := by
-  apply primeOfFastLucas 113 3 [2, 2, 2, 2, 7]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_127 : Nat.Prime 127 := by
-  apply primeOfFastLucas 127 3 [2, 3, 3, 7]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_131 : Nat.Prime 131 := by
-  apply primeOfFastLucas 131 2 [2, 5, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_137 : Nat.Prime 137 := by
-  apply primeOfFastLucas 137 3 [2, 2, 2, 17]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_17
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_139 : Nat.Prime 139 := by
-  apply primeOfFastLucas 139 2 [2, 3, 23]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_23
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_149 : Nat.Prime 149 := by
-  apply primeOfFastLucas 149 2 [2, 2, 37]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_37
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_151 : Nat.Prime 151 := by
-  apply primeOfFastLucas 151 6 [2, 3, 5, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_157 : Nat.Prime 157 := by
-  apply primeOfFastLucas 157 5 [2, 2, 3, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_163 : Nat.Prime 163 := by
-  apply primeOfFastLucas 163 2 [2, 3, 3, 3, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_167 : Nat.Prime 167 := by
-  apply primeOfFastLucas 167 5 [2, 83]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_83
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_173 : Nat.Prime 173 := by
-  apply primeOfFastLucas 173 2 [2, 2, 43]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_43
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_179 : Nat.Prime 179 := by
-  apply primeOfFastLucas 179 2 [2, 89]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_89
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_181 : Nat.Prime 181 := by
-  apply primeOfFastLucas 181 2 [2, 2, 3, 3, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_193 : Nat.Prime 193 := by
-  apply primeOfFastLucas 193 5 [2, 2, 2, 2, 2, 2, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_199 : Nat.Prime 199 := by
-  apply primeOfFastLucas 199 3 [2, 3, 3, 11]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_11
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_211 : Nat.Prime 211 := by
-  apply primeOfFastLucas 211 2 [2, 3, 5, 7]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_7
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_223 : Nat.Prime 223 := by
-  apply primeOfFastLucas 223 3 [2, 3, 37]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_37
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_227 : Nat.Prime 227 := by
-  apply primeOfFastLucas 227 2 [2, 113]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_113
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_229 : Nat.Prime 229 := by
-  apply primeOfFastLucas 229 6 [2, 2, 3, 19]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_19
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_233 : Nat.Prime 233 := by
-  apply primeOfFastLucas 233 3 [2, 2, 2, 29]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_29
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_239 : Nat.Prime 239 := by
-  apply primeOfFastLucas 239 7 [2, 7, 17]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-    · exact prime_cert_17
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_251 : Nat.Prime 251 := by
-  apply primeOfFastLucas 251 6 [2, 5, 5, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_271 : Nat.Prime 271 := by
-  apply primeOfFastLucas 271 6 [2, 3, 3, 3, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_277 : Nat.Prime 277 := by
-  apply primeOfFastLucas 277 5 [2, 2, 3, 23]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_23
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_293 : Nat.Prime 293 := by
-  apply primeOfFastLucas 293 2 [2, 2, 73]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_73
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_307 : Nat.Prime 307 := by
-  apply primeOfFastLucas 307 5 [2, 3, 3, 17]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_17
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_311 : Nat.Prime 311 := by
-  apply primeOfFastLucas 311 17 [2, 5, 31]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_31
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_313 : Nat.Prime 313 := by
-  apply primeOfFastLucas 313 10 [2, 2, 2, 3, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_317 : Nat.Prime 317 := by
-  apply primeOfFastLucas 317 2 [2, 2, 79]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_79
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_331 : Nat.Prime 331 := by
-  apply primeOfFastLucas 331 3 [2, 3, 5, 11]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_11
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_347 : Nat.Prime 347 := by
-  apply primeOfFastLucas 347 2 [2, 173]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_173
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_359 : Nat.Prime 359 := by
-  apply primeOfFastLucas 359 7 [2, 179]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_179
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_367 : Nat.Prime 367 := by
-  apply primeOfFastLucas 367 6 [2, 3, 61]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_61
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_373 : Nat.Prime 373 := by
-  apply primeOfFastLucas 373 2 [2, 2, 3, 31]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_31
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_379 : Nat.Prime 379 := by
-  apply primeOfFastLucas 379 2 [2, 3, 3, 3, 7]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_401 : Nat.Prime 401 := by
-  apply primeOfFastLucas 401 3 [2, 2, 2, 2, 5, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_419 : Nat.Prime 419 := by
-  apply primeOfFastLucas 419 2 [2, 11, 19]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11
-    · exact prime_cert_19
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_433 : Nat.Prime 433 := by
-  apply primeOfFastLucas 433 5 [2, 2, 2, 2, 3, 3, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_443 : Nat.Prime 443 := by
-  apply primeOfFastLucas 443 2 [2, 13, 17]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_13
-    · exact prime_cert_17
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_449 : Nat.Prime 449 := by
-  apply primeOfFastLucas 449 3 [2, 2, 2, 2, 2, 2, 7]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_467 : Nat.Prime 467 := by
-  apply primeOfFastLucas 467 2 [2, 233]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_233
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_487 : Nat.Prime 487 := by
-  apply primeOfFastLucas 487 3 [2, 3, 3, 3, 3, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_491 : Nat.Prime 491 := by
-  apply primeOfFastLucas 491 2 [2, 5, 7, 7]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_7
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_503 : Nat.Prime 503 := by
-  apply primeOfFastLucas 503 5 [2, 251]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_251
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_509 : Nat.Prime 509 := by
-  apply primeOfFastLucas 509 2 [2, 2, 127]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_127
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_523 : Nat.Prime 523 := by
-  apply primeOfFastLucas 523 2 [2, 3, 3, 29]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_29
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_541 : Nat.Prime 541 := by
-  apply primeOfFastLucas 541 2 [2, 2, 3, 3, 3, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_547 : Nat.Prime 547 := by
-  apply primeOfFastLucas 547 2 [2, 3, 7, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_577 : Nat.Prime 577 := by
-  apply primeOfFastLucas 577 5 [2, 2, 2, 2, 2, 2, 3, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_593 : Nat.Prime 593 := by
-  apply primeOfFastLucas 593 3 [2, 2, 2, 2, 37]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_37
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_607 : Nat.Prime 607 := by
-  apply primeOfFastLucas 607 3 [2, 3, 101]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_101
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_613 : Nat.Prime 613 := by
-  apply primeOfFastLucas 613 2 [2, 2, 3, 3, 17]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_17
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_647 : Nat.Prime 647 := by
-  apply primeOfFastLucas 647 5 [2, 17, 19]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_17
-    · exact prime_cert_19
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_653 : Nat.Prime 653 := by
-  apply primeOfFastLucas 653 2 [2, 2, 163]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_163
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_709 : Nat.Prime 709 := by
-  apply primeOfFastLucas 709 2 [2, 2, 3, 59]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_59
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_719 : Nat.Prime 719 := by
-  apply primeOfFastLucas 719 11 [2, 359]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_359
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_727 : Nat.Prime 727 := by
-  apply primeOfFastLucas 727 5 [2, 3, 11, 11]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_11
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_773 : Nat.Prime 773 := by
-  apply primeOfFastLucas 773 2 [2, 2, 193]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_193
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_809 : Nat.Prime 809 := by
-  apply primeOfFastLucas 809 3 [2, 2, 2, 101]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_101
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_827 : Nat.Prime 827 := by
-  apply primeOfFastLucas 827 2 [2, 7, 59]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-    · exact prime_cert_59
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_859 : Nat.Prime 859 := by
-  apply primeOfFastLucas 859 2 [2, 3, 11, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_11
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_877 : Nat.Prime 877 := by
-  apply primeOfFastLucas 877 2 [2, 2, 3, 73]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_73
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_911 : Nat.Prime 911 := by
-  apply primeOfFastLucas 911 17 [2, 5, 7, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_7
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_929 : Nat.Prime 929 := by
-  apply primeOfFastLucas 929 3 [2, 2, 2, 2, 2, 29]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_29
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_941 : Nat.Prime 941 := by
-  apply primeOfFastLucas 941 2 [2, 2, 5, 47]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_47
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_967 : Nat.Prime 967 := by
-  apply primeOfFastLucas 967 5 [2, 3, 7, 23]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-    · exact prime_cert_23
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_983 : Nat.Prime 983 := by
-  apply primeOfFastLucas 983 5 [2, 491]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_491
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_991 : Nat.Prime 991 := by
-  apply primeOfFastLucas 991 6 [2, 3, 3, 5, 11]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_11
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1009 : Nat.Prime 1009 := by
-  apply primeOfFastLucas 1009 11 [2, 2, 2, 2, 3, 3, 7]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1013 : Nat.Prime 1013 := by
-  apply primeOfFastLucas 1013 3 [2, 2, 11, 23]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11
-    · exact prime_cert_23
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1019 : Nat.Prime 1019 := by
-  apply primeOfFastLucas 1019 2 [2, 509]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_509
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1031 : Nat.Prime 1031 := by
-  apply primeOfFastLucas 1031 14 [2, 5, 103]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_103
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1039 : Nat.Prime 1039 := by
-  apply primeOfFastLucas 1039 3 [2, 3, 173]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_173
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1049 : Nat.Prime 1049 := by
-  apply primeOfFastLucas 1049 3 [2, 2, 2, 131]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_131
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1061 : Nat.Prime 1061 := by
-  apply primeOfFastLucas 1061 2 [2, 2, 5, 53]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_53
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1087 : Nat.Prime 1087 := by
-  apply primeOfFastLucas 1087 3 [2, 3, 181]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_181
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1129 : Nat.Prime 1129 := by
-  apply primeOfFastLucas 1129 11 [2, 2, 2, 3, 47]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_47
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1153 : Nat.Prime 1153 := by
-  apply primeOfFastLucas 1153 5 [2, 2, 2, 2, 2, 2, 2, 3, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1171 : Nat.Prime 1171 := by
-  apply primeOfFastLucas 1171 2 [2, 3, 3, 5, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1279 : Nat.Prime 1279 := by
-  apply primeOfFastLucas 1279 3 [2, 3, 3, 71]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_71
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1409 : Nat.Prime 1409 := by
-  apply primeOfFastLucas 1409 3 [2, 2, 2, 2, 2, 2, 2, 11]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1429 : Nat.Prime 1429 := by
-  apply primeOfFastLucas 1429 6 [2, 2, 3, 7, 17]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-    · exact prime_cert_17
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1439 : Nat.Prime 1439 := by
-  apply primeOfFastLucas 1439 7 [2, 719]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_719
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1453 : Nat.Prime 1453 := by
-  apply primeOfFastLucas 1453 2 [2, 2, 3, 11, 11]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_11
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1481 : Nat.Prime 1481 := by
-  apply primeOfFastLucas 1481 3 [2, 2, 2, 5, 37]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_37
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1553 : Nat.Prime 1553 := by
-  apply primeOfFastLucas 1553 3 [2, 2, 2, 2, 97]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_97
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1621 : Nat.Prime 1621 := by
-  apply primeOfFastLucas 1621 2 [2, 2, 3, 3, 3, 3, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1709 : Nat.Prime 1709 := by
-  apply primeOfFastLucas 1709 3 [2, 2, 7, 61]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-    · exact prime_cert_61
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1783 : Nat.Prime 1783 := by
-  apply primeOfFastLucas 1783 10 [2, 3, 3, 3, 3, 11]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_11
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1931 : Nat.Prime 1931 := by
-  apply primeOfFastLucas 1931 2 [2, 5, 193]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_193
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1949 : Nat.Prime 1949 := by
-  apply primeOfFastLucas 1949 2 [2, 2, 487]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_487
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2063 : Nat.Prime 2063 := by
-  apply primeOfFastLucas 2063 5 [2, 1031]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_1031
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2081 : Nat.Prime 2081 := by
-  apply primeOfFastLucas 2081 3 [2, 2, 2, 2, 2, 5, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2141 : Nat.Prime 2141 := by
-  apply primeOfFastLucas 2141 2 [2, 2, 5, 107]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_107
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2161 : Nat.Prime 2161 := by
-  apply primeOfFastLucas 2161 23 [2, 2, 2, 2, 3, 3, 3, 5]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2281 : Nat.Prime 2281 := by
-  apply primeOfFastLucas 2281 7 [2, 2, 2, 3, 5, 19]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_19
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2339 : Nat.Prime 2339 := by
-  apply primeOfFastLucas 2339 2 [2, 7, 167]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-    · exact prime_cert_167
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2341 : Nat.Prime 2341 := by
-  apply primeOfFastLucas 2341 7 [2, 2, 3, 3, 5, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2399 : Nat.Prime 2399 := by
-  apply primeOfFastLucas 2399 11 [2, 11, 109]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11
-    · exact prime_cert_109
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2729 : Nat.Prime 2729 := by
-  apply primeOfFastLucas 2729 3 [2, 2, 2, 11, 31]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11
-    · exact prime_cert_31
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_3019 : Nat.Prime 3019 := by
-  apply primeOfFastLucas 3019 2 [2, 3, 503]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_503
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_3251 : Nat.Prime 3251 := by
-  apply primeOfFastLucas 3251 6 [2, 5, 5, 5, 13]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_13
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_3391 : Nat.Prime 3391 := by
-  apply primeOfFastLucas 3391 3 [2, 3, 5, 113]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_113
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_3463 : Nat.Prime 3463 := by
-  apply primeOfFastLucas 3463 3 [2, 3, 577]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_577
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_3517 : Nat.Prime 3517 := by
-  apply primeOfFastLucas 3517 2 [2, 2, 3, 293]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_293
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_3539 : Nat.Prime 3539 := by
-  apply primeOfFastLucas 3539 2 [2, 29, 61]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_29
-    · exact prime_cert_61
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_3709 : Nat.Prime 3709 := by
-  apply primeOfFastLucas 3709 2 [2, 2, 3, 3, 103]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_103
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_3863 : Nat.Prime 3863 := by
-  apply primeOfFastLucas 3863 5 [2, 1931]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_1931
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_4019 : Nat.Prime 4019 := by
-  apply primeOfFastLucas 4019 2 [2, 7, 7, 41]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-    · exact prime_cert_41
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_4283 : Nat.Prime 4283 := by
-  apply primeOfFastLucas 4283 2 [2, 2141]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_2141
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_4327 : Nat.Prime 4327 := by
-  apply primeOfFastLucas 4327 3 [2, 3, 7, 103]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-    · exact prime_cert_103
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_4583 : Nat.Prime 4583 := by
-  apply primeOfFastLucas 4583 5 [2, 29, 79]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_29
-    · exact prime_cert_79
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_4651 : Nat.Prime 4651 := by
-  apply primeOfFastLucas 4651 3 [2, 3, 5, 5, 31]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_31
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_4679 : Nat.Prime 4679 := by
-  apply primeOfFastLucas 4679 11 [2, 2339]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_2339
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_5107 : Nat.Prime 5107 := by
-  apply primeOfFastLucas 5107 2 [2, 3, 23, 37]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_23
-    · exact prime_cert_37
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_5669 : Nat.Prime 5669 := by
-  apply primeOfFastLucas 5669 3 [2, 2, 13, 109]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_13
-    · exact prime_cert_109
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_5717 : Nat.Prime 5717 := by
-  apply primeOfFastLucas 5717 2 [2, 2, 1429]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_1429
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_5813 : Nat.Prime 5813 := by
-  apply primeOfFastLucas 5813 2 [2, 2, 1453]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_1453
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_5839 : Nat.Prime 5839 := by
-  apply primeOfFastLucas 5839 6 [2, 3, 7, 139]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-    · exact prime_cert_139
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_5953 : Nat.Prime 5953 := by
-  apply primeOfFastLucas 5953 7 [2, 2, 2, 2, 2, 2, 3, 31]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_31
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_6079 : Nat.Prime 6079 := by
-  apply primeOfFastLucas 6079 17 [2, 3, 1013]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_1013
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_6373 : Nat.Prime 6373 := by
-  apply primeOfFastLucas 6373 2 [2, 2, 3, 3, 3, 59]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_59
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_6397 : Nat.Prime 6397 := by
-  apply primeOfFastLucas 6397 2 [2, 2, 3, 13, 41]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_13
-    · exact prime_cert_41
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_7039 : Nat.Prime 7039 := by
-  apply primeOfFastLucas 7039 3 [2, 3, 3, 17, 23]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_17
-    · exact prime_cert_23
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_8179 : Nat.Prime 8179 := by
-  apply primeOfFastLucas 8179 2 [2, 3, 29, 47]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_29
-    · exact prime_cert_47
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_8443 : Nat.Prime 8443 := by
-  apply primeOfFastLucas 8443 2 [2, 3, 3, 7, 67]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-    · exact prime_cert_67
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_8761 : Nat.Prime 8761 := by
-  apply primeOfFastLucas 8761 23 [2, 2, 2, 3, 5, 73]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_73
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_9421 : Nat.Prime 9421 := by
-  apply primeOfFastLucas 9421 2 [2, 2, 3, 5, 157]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_157
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_10781 : Nat.Prime 10781 := by
-  apply primeOfFastLucas 10781 10 [2, 2, 5, 7, 7, 11]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_7
-    · exact prime_cert_11
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_11579 : Nat.Prime 11579 := by
-  apply primeOfFastLucas 11579 2 [2, 7, 827]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-    · exact prime_cert_827
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_12739 : Nat.Prime 12739 := by
-  apply primeOfFastLucas 12739 2 [2, 3, 11, 193]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_11
-    · exact prime_cert_193
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_12743 : Nat.Prime 12743 := by
-  apply primeOfFastLucas 12743 5 [2, 23, 277]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_23
-    · exact prime_cert_277
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_12791 : Nat.Prime 12791 := by
-  apply primeOfFastLucas 12791 7 [2, 5, 1279]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_1279
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_13367 : Nat.Prime 13367 := by
-  apply primeOfFastLucas 13367 5 [2, 41, 163]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_41
-    · exact prime_cert_163
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_14251 : Nat.Prime 14251 := by
-  apply primeOfFastLucas 14251 3 [2, 3, 5, 5, 5, 19]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_19
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_16649 : Nat.Prime 16649 := by
-  apply primeOfFastLucas 16649 3 [2, 2, 2, 2081]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_2081
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_17497 : Nat.Prime 17497 := by
-  apply primeOfFastLucas 17497 5 [2, 2, 2, 3, 3, 3, 3, 3, 3, 3]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_17659 : Nat.Prime 17659 := by
-  apply primeOfFastLucas 17659 3 [2, 3, 3, 3, 3, 109]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_109
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_17791 : Nat.Prime 17791 := by
-  apply primeOfFastLucas 17791 3 [2, 3, 5, 593]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_593
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_17921 : Nat.Prime 17921 := by
-  apply primeOfFastLucas 17921 3 [2, 2, 2, 2, 2, 2, 2, 2, 2, 5, 7]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_7
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_20981 : Nat.Prime 20981 := by
-  apply primeOfFastLucas 20981 2 [2, 2, 5, 1049]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_1049
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_22073 : Nat.Prime 22073 := by
-  apply primeOfFastLucas 22073 3 [2, 2, 2, 31, 89]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_31
-    · exact prime_cert_89
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_23159 : Nat.Prime 23159 := by
-  apply primeOfFastLucas 23159 11 [2, 11579]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11579
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_25583 : Nat.Prime 25583 := by
-  apply primeOfFastLucas 25583 5 [2, 12791]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_12791
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_25889 : Nat.Prime 25889 := by
-  apply primeOfFastLucas 25889 3 [2, 2, 2, 2, 2, 809]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_809
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_25903 : Nat.Prime 25903 := by
-  apply primeOfFastLucas 25903 5 [2, 3, 3, 1439]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_1439
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_31397 : Nat.Prime 31397 := by
-  apply primeOfFastLucas 31397 2 [2, 2, 47, 167]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_47
-    · exact prime_cert_167
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_33073 : Nat.Prime 33073 := by
-  apply primeOfFastLucas 33073 5 [2, 2, 2, 2, 3, 13, 53]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_13
-    · exact prime_cert_53
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_33773 : Nat.Prime 33773 := by
-  apply primeOfFastLucas 33773 2 [2, 2, 8443]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_8443
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_38069 : Nat.Prime 38069 := by
-  apply primeOfFastLucas 38069 2 [2, 2, 31, 307]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_31
-    · exact prime_cert_307
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_46591 : Nat.Prime 46591 := by
-  apply primeOfFastLucas 46591 6 [2, 3, 5, 1553]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_1553
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_49123 : Nat.Prime 49123 := by
-  apply primeOfFastLucas 49123 2 [2, 3, 3, 2729]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_2729
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_53639 : Nat.Prime 53639 := by
-  apply primeOfFastLucas 53639 11 [2, 13, 2063]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_13
-    · exact prime_cert_2063
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_68449 : Nat.Prime 68449 := by
-  apply primeOfFastLucas 68449 7 [2, 2, 2, 2, 2, 3, 23, 31]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_23
-    · exact prime_cert_31
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_71129 : Nat.Prime 71129 := by
-  apply primeOfFastLucas 71129 3 [2, 2, 2, 17, 523]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_17
-    · exact prime_cert_523
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_79367 : Nat.Prime 79367 := by
-  apply primeOfFastLucas 79367 5 [2, 7, 5669]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-    · exact prime_cert_5669
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_93059 : Nat.Prime 93059 := by
-  apply primeOfFastLucas 93059 2 [2, 7, 17, 17, 23]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-    · exact prime_cert_17
-    · exact prime_cert_23
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_106019 : Nat.Prime 106019 := by
-  apply primeOfFastLucas 106019 2 [2, 11, 61, 79]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11
-    · exact prime_cert_61
-    · exact prime_cert_79
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_118189 : Nat.Prime 118189 := by
-  apply primeOfFastLucas 118189 13 [2, 2, 3, 3, 7, 7, 67]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-    · exact prime_cert_67
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_130517 : Nat.Prime 130517 := by
-  apply primeOfFastLucas 130517 2 [2, 2, 67, 487]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_67
-    · exact prime_cert_487
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_147517 : Nat.Prime 147517 := by
-  apply primeOfFastLucas 147517 2 [2, 2, 3, 19, 647]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_19
-    · exact prime_cert_647
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_173741 : Nat.Prime 173741 := by
-  apply primeOfFastLucas 173741 3 [2, 2, 5, 7, 17, 73]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_7
-    · exact prime_cert_17
-    · exact prime_cert_73
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_192743 : Nat.Prime 192743 := by
-  apply primeOfFastLucas 192743 5 [2, 11, 8761]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11
-    · exact prime_cert_8761
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_194867 : Nat.Prime 194867 := by
-  apply primeOfFastLucas 194867 5 [2, 7, 31, 449]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_7
-    · exact prime_cert_31
-    · exact prime_cert_449
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_241271 : Nat.Prime 241271 := by
-  apply primeOfFastLucas 241271 7 [2, 5, 23, 1049]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_23
-    · exact prime_cert_1049
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_273797 : Nat.Prime 273797 := by
-  apply primeOfFastLucas 273797 2 [2, 2, 68449]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_68449
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_302567 : Nat.Prime 302567 := by
-  apply primeOfFastLucas 302567 5 [2, 11, 17, 809]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11
-    · exact prime_cert_17
-    · exact prime_cert_809
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_331319 : Nat.Prime 331319 := by
-  apply primeOfFastLucas 331319 7 [2, 13, 12743]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_13
-    · exact prime_cert_12743
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_388499 : Nat.Prime 388499 := by
-  apply primeOfFastLucas 388499 2 [2, 11, 17659]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_11
-    · exact prime_cert_17659
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_449699 : Nat.Prime 449699 := by
-  apply primeOfFastLucas 449699 2 [2, 37, 59, 103]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_37
-    · exact prime_cert_59
-    · exact prime_cert_103
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_458663 : Nat.Prime 458663 := by
-  apply primeOfFastLucas 458663 5 [2, 53, 4327]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_53
-    · exact prime_cert_4327
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_502807 : Nat.Prime 502807 := by
-  apply primeOfFastLucas 502807 3 [2, 3, 47, 1783]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_47
-    · exact prime_cert_1783
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_761381 : Nat.Prime 761381 := by
-  apply primeOfFastLucas 761381 2 [2, 2, 5, 38069]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_38069
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_810553 : Nat.Prime 810553 := by
-  apply primeOfFastLucas 810553 10 [2, 2, 2, 3, 33773]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_33773
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_862481 : Nat.Prime 862481 := by
-  apply primeOfFastLucas 862481 3 [2, 2, 2, 2, 5, 10781]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_10781
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_917327 : Nat.Prime 917327 := by
-  apply primeOfFastLucas 917327 5 [2, 458663]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_458663
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_938953 : Nat.Prime 938953 := by
-  apply primeOfFastLucas 938953 10 [2, 2, 2, 3, 3, 3, 3, 3, 3, 7, 23]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_7
-    · exact prime_cert_23
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1331921 : Nat.Prime 1331921 := by
-  apply primeOfFastLucas 1331921 3 [2, 2, 2, 2, 5, 16649]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_5
-    · exact prime_cert_16649
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1755527 : Nat.Prime 1755527 := by
-  apply primeOfFastLucas 1755527 5 [2, 151, 5813]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_151
-    · exact prime_cert_5813
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_1815403 : Nat.Prime 1815403 := by
-  apply primeOfFastLucas 1815403 5 [2, 3, 302567]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_302567
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2062381 : Nat.Prime 2062381 := by
-  apply primeOfFastLucas 2062381 2 [2, 2, 3, 5, 37, 929]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_37
-    · exact prime_cert_929
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2484863 : Nat.Prime 2484863 := by
-  apply primeOfFastLucas 2484863 5 [2, 1061, 1171]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_1061
-    · exact prime_cert_1171
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2675557 : Nat.Prime 2675557 := by
-  apply primeOfFastLucas 2675557 2 [2, 2, 3, 3, 13, 5717]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_13
-    · exact prime_cert_5717
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_2992711 : Nat.Prime 2992711 := by
-  apply primeOfFastLucas 2992711 3 [2, 3, 5, 7, 14251]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_7
-    · exact prime_cert_14251
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_3147049 : Nat.Prime 3147049 := by
-  apply primeOfFastLucas 3147049 19 [2, 2, 2, 3, 3, 109, 401]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_109
-    · exact prime_cert_401
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_3175009 : Nat.Prime 3175009 := by
-  apply primeOfFastLucas 3175009 7 [2, 2, 2, 2, 2, 3, 33073]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_33073
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_3411949 : Nat.Prime 3411949 := by
-  apply primeOfFastLucas 3411949 2 [2, 2, 3, 331, 859]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_331
-    · exact prime_cert_859
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_4226527 : Nat.Prime 4226527 := by
-  apply primeOfFastLucas 4226527 5 [2, 3, 3, 3, 23, 41, 83]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_23
-    · exact prime_cert_41
-    · exact prime_cert_83
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_4786213 : Nat.Prime 4786213 := by
-  apply primeOfFastLucas 4786213 2 [2, 2, 3, 67, 5953]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_67
-    · exact prime_cert_5953
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_5088913 : Nat.Prime 5088913 := by
-  apply primeOfFastLucas 5088913 13 [2, 2, 2, 2, 3, 106019]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_106019
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_5782291 : Nat.Prime 5782291 := by
-  apply primeOfFastLucas 5782291 2 [2, 3, 5, 192743]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_5
-    · exact prime_cert_192743
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-
-set_option maxRecDepth 8192 in
-theorem prime_cert_6372139 : Nat.Prime 6372139 := by
-  apply primeOfFastLucas 6372139 2 [2, 3, 41, 25903]
-  · norm_num
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · exact prime_cert_2
-    · exact prime_cert_3
-    · exact prime_cert_41
-    · exact prime_cert_25903
-  · decide +kernel
-  · intro q hq
-    simp at hq
-    rcases hq with rfl | rfl | rfl | rfl
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
-    · decide +kernel
+theorem prime_cert_3 : Nat.Prime 3 := by norm_num
+
+theorem prime_cert_5 : Nat.Prime 5 := by norm_num
+
+theorem prime_cert_7 : Nat.Prime 7 := by norm_num
+
+theorem prime_cert_11 : Nat.Prime 11 := by norm_num
+
+theorem prime_cert_13 : Nat.Prime 13 := by norm_num
+
+theorem prime_cert_17 : Nat.Prime 17 := by norm_num
+
+theorem prime_cert_19 : Nat.Prime 19 := by norm_num
+
+theorem prime_cert_23 : Nat.Prime 23 := by norm_num
+
+theorem prime_cert_29 : Nat.Prime 29 := by norm_num
+
+theorem prime_cert_31 : Nat.Prime 31 := by norm_num
+
+theorem prime_cert_37 : Nat.Prime 37 := by norm_num
+
+theorem prime_cert_41 : Nat.Prime 41 := by norm_num
+
+theorem prime_cert_43 : Nat.Prime 43 := by norm_num
+
+theorem prime_cert_47 : Nat.Prime 47 := by norm_num
+
+theorem prime_cert_53 : Nat.Prime 53 := by norm_num
+
+theorem prime_cert_59 : Nat.Prime 59 := by norm_num
+
+theorem prime_cert_61 : Nat.Prime 61 := by norm_num
+
+theorem prime_cert_67 : Nat.Prime 67 := by norm_num
+
+theorem prime_cert_71 : Nat.Prime 71 := by norm_num
+
+theorem prime_cert_73 : Nat.Prime 73 := by norm_num
+
+theorem prime_cert_79 : Nat.Prime 79 := by norm_num
+
+theorem prime_cert_83 : Nat.Prime 83 := by norm_num
+
+theorem prime_cert_89 : Nat.Prime 89 := by norm_num
+
+theorem prime_cert_97 : Nat.Prime 97 := by norm_num
+
+theorem prime_cert_101 : Nat.Prime 101 := by norm_num
+
+theorem prime_cert_103 : Nat.Prime 103 := by norm_num
+
+theorem prime_cert_107 : Nat.Prime 107 := by norm_num
+
+theorem prime_cert_109 : Nat.Prime 109 := by norm_num
+
+theorem prime_cert_113 : Nat.Prime 113 := by norm_num
+
+theorem prime_cert_127 : Nat.Prime 127 := by norm_num
+
+theorem prime_cert_131 : Nat.Prime 131 := by norm_num
+
+theorem prime_cert_137 : Nat.Prime 137 := by norm_num
+
+theorem prime_cert_139 : Nat.Prime 139 := by norm_num
+
+theorem prime_cert_149 : Nat.Prime 149 := by norm_num
+
+theorem prime_cert_151 : Nat.Prime 151 := by norm_num
+
+theorem prime_cert_157 : Nat.Prime 157 := by norm_num
+
+theorem prime_cert_163 : Nat.Prime 163 := by norm_num
+
+theorem prime_cert_167 : Nat.Prime 167 := by norm_num
+
+theorem prime_cert_173 : Nat.Prime 173 := by norm_num
+
+theorem prime_cert_179 : Nat.Prime 179 := by norm_num
+
+theorem prime_cert_181 : Nat.Prime 181 := by norm_num
+
+theorem prime_cert_193 : Nat.Prime 193 := by norm_num
+
+theorem prime_cert_199 : Nat.Prime 199 := by norm_num
+
+theorem prime_cert_211 : Nat.Prime 211 := by norm_num
+
+theorem prime_cert_223 : Nat.Prime 223 := by norm_num
+
+theorem prime_cert_227 : Nat.Prime 227 := by norm_num
+
+theorem prime_cert_229 : Nat.Prime 229 := by norm_num
+
+theorem prime_cert_233 : Nat.Prime 233 := by norm_num
+
+theorem prime_cert_239 : Nat.Prime 239 := by norm_num
+
+theorem prime_cert_251 : Nat.Prime 251 := by norm_num
+
+theorem prime_cert_271 : Nat.Prime 271 := by norm_num
+
+theorem prime_cert_277 : Nat.Prime 277 := by norm_num
+
+theorem prime_cert_293 : Nat.Prime 293 := by norm_num
+
+theorem prime_cert_307 : Nat.Prime 307 := by norm_num
+
+theorem prime_cert_311 : Nat.Prime 311 := by norm_num
+
+theorem prime_cert_313 : Nat.Prime 313 := by norm_num
+
+theorem prime_cert_317 : Nat.Prime 317 := by norm_num
+
+theorem prime_cert_331 : Nat.Prime 331 := by norm_num
+
+theorem prime_cert_347 : Nat.Prime 347 := by norm_num
+
+theorem prime_cert_359 : Nat.Prime 359 := by norm_num
+
+theorem prime_cert_367 : Nat.Prime 367 := by norm_num
+
+theorem prime_cert_373 : Nat.Prime 373 := by norm_num
+
+theorem prime_cert_379 : Nat.Prime 379 := by norm_num
+
+theorem prime_cert_401 : Nat.Prime 401 := by norm_num
+
+theorem prime_cert_419 : Nat.Prime 419 := by norm_num
+
+theorem prime_cert_433 : Nat.Prime 433 := by norm_num
+
+theorem prime_cert_443 : Nat.Prime 443 := by norm_num
+
+theorem prime_cert_449 : Nat.Prime 449 := by norm_num
+
+theorem prime_cert_467 : Nat.Prime 467 := by norm_num
+
+theorem prime_cert_487 : Nat.Prime 487 := by norm_num
+
+theorem prime_cert_491 : Nat.Prime 491 := by norm_num
+
+theorem prime_cert_503 : Nat.Prime 503 := by norm_num
+
+theorem prime_cert_509 : Nat.Prime 509 := by norm_num
+
+theorem prime_cert_523 : Nat.Prime 523 := by norm_num
+
+theorem prime_cert_541 : Nat.Prime 541 := by norm_num
+
+theorem prime_cert_547 : Nat.Prime 547 := by norm_num
+
+theorem prime_cert_577 : Nat.Prime 577 := by norm_num
+
+theorem prime_cert_593 : Nat.Prime 593 := by norm_num
+
+theorem prime_cert_607 : Nat.Prime 607 := by norm_num
+
+theorem prime_cert_613 : Nat.Prime 613 := by norm_num
+
+theorem prime_cert_647 : Nat.Prime 647 := by norm_num
+
+theorem prime_cert_653 : Nat.Prime 653 := by norm_num
+
+theorem prime_cert_709 : Nat.Prime 709 := by norm_num
+
+theorem prime_cert_719 : Nat.Prime 719 := by norm_num
+
+theorem prime_cert_727 : Nat.Prime 727 := by norm_num
+
+theorem prime_cert_773 : Nat.Prime 773 := by norm_num
+
+theorem prime_cert_809 : Nat.Prime 809 := by norm_num
+
+theorem prime_cert_827 : Nat.Prime 827 := by norm_num
+
+theorem prime_cert_859 : Nat.Prime 859 := by norm_num
+
+theorem prime_cert_877 : Nat.Prime 877 := by norm_num
+
+theorem prime_cert_911 : Nat.Prime 911 := by norm_num
+
+theorem prime_cert_929 : Nat.Prime 929 := by norm_num
+
+theorem prime_cert_941 : Nat.Prime 941 := by norm_num
+
+theorem prime_cert_967 : Nat.Prime 967 := by norm_num
+
+theorem prime_cert_983 : Nat.Prime 983 := by norm_num
+
+theorem prime_cert_991 : Nat.Prime 991 := by norm_num
+
+theorem prime_cert_1009 : Nat.Prime 1009 := by norm_num
+
+theorem prime_cert_1013 : Nat.Prime 1013 := by norm_num
+
+theorem prime_cert_1019 : Nat.Prime 1019 := by norm_num
+
+theorem prime_cert_1031 : Nat.Prime 1031 := by norm_num
+
+theorem prime_cert_1039 : Nat.Prime 1039 := by norm_num
+
+theorem prime_cert_1049 : Nat.Prime 1049 := by norm_num
+
+theorem prime_cert_1061 : Nat.Prime 1061 := by norm_num
+
+theorem prime_cert_1087 : Nat.Prime 1087 := by norm_num
+
+theorem prime_cert_1129 : Nat.Prime 1129 := by norm_num
+
+theorem prime_cert_1153 : Nat.Prime 1153 := by norm_num
+
+theorem prime_cert_1171 : Nat.Prime 1171 := by norm_num
+
+theorem prime_cert_1279 : Nat.Prime 1279 := by norm_num
+
+theorem prime_cert_1409 : Nat.Prime 1409 := by norm_num
+
+theorem prime_cert_1429 : Nat.Prime 1429 := by norm_num
+
+theorem prime_cert_1439 : Nat.Prime 1439 := by norm_num
+
+theorem prime_cert_1453 : Nat.Prime 1453 := by norm_num
+
+theorem prime_cert_1481 : Nat.Prime 1481 := by norm_num
+
+theorem prime_cert_1553 : Nat.Prime 1553 := by norm_num
+
+theorem prime_cert_1621 : Nat.Prime 1621 := by norm_num
+
+theorem prime_cert_1709 : Nat.Prime 1709 := by norm_num
+
+theorem prime_cert_1783 : Nat.Prime 1783 := by norm_num
+
+theorem prime_cert_1931 : Nat.Prime 1931 := by norm_num
+
+theorem prime_cert_1949 : Nat.Prime 1949 := by norm_num
+
+theorem prime_cert_2063 : Nat.Prime 2063 := by norm_num
+
+theorem prime_cert_2081 : Nat.Prime 2081 := by norm_num
+
+theorem prime_cert_2141 : Nat.Prime 2141 := by norm_num
+
+theorem prime_cert_2161 : Nat.Prime 2161 := by norm_num
+
+theorem prime_cert_2281 : Nat.Prime 2281 := by norm_num
+
+theorem prime_cert_2339 : Nat.Prime 2339 := by norm_num
+
+theorem prime_cert_2341 : Nat.Prime 2341 := by norm_num
+
+theorem prime_cert_2399 : Nat.Prime 2399 := by norm_num
+
+theorem prime_cert_2729 : Nat.Prime 2729 := by norm_num
+
+theorem prime_cert_3019 : Nat.Prime 3019 := by norm_num
+
+theorem prime_cert_3251 : Nat.Prime 3251 := by norm_num
+
+theorem prime_cert_3391 : Nat.Prime 3391 := by norm_num
+
+theorem prime_cert_3463 : Nat.Prime 3463 := by norm_num
+
+theorem prime_cert_3517 : Nat.Prime 3517 := by norm_num
+
+theorem prime_cert_3539 : Nat.Prime 3539 := by norm_num
+
+theorem prime_cert_3709 : Nat.Prime 3709 := by norm_num
+
+theorem prime_cert_3863 : Nat.Prime 3863 := by norm_num
+
+theorem prime_cert_4019 : Nat.Prime 4019 := by norm_num
+
+theorem prime_cert_4283 : Nat.Prime 4283 := by norm_num
+
+theorem prime_cert_4327 : Nat.Prime 4327 := by norm_num
+
+theorem prime_cert_4583 : Nat.Prime 4583 := by norm_num
+
+theorem prime_cert_4651 : Nat.Prime 4651 := by norm_num
+
+theorem prime_cert_4679 : Nat.Prime 4679 := by norm_num
+
+theorem prime_cert_5107 : Nat.Prime 5107 := by norm_num
+
+theorem prime_cert_5669 : Nat.Prime 5669 := by norm_num
+
+theorem prime_cert_5717 : Nat.Prime 5717 := by norm_num
+
+theorem prime_cert_5813 : Nat.Prime 5813 := by norm_num
+
+theorem prime_cert_5839 : Nat.Prime 5839 := by norm_num
+
+theorem prime_cert_5953 : Nat.Prime 5953 := by norm_num
+
+theorem prime_cert_6079 : Nat.Prime 6079 := by norm_num
+
+theorem prime_cert_6373 : Nat.Prime 6373 := by norm_num
+
+theorem prime_cert_6397 : Nat.Prime 6397 := by norm_num
+
+theorem prime_cert_7039 : Nat.Prime 7039 := by norm_num
+
+theorem prime_cert_8179 : Nat.Prime 8179 := by norm_num
+
+theorem prime_cert_8443 : Nat.Prime 8443 := by norm_num
+
+theorem prime_cert_8761 : Nat.Prime 8761 := by norm_num
+
+theorem prime_cert_9421 : Nat.Prime 9421 := by norm_num
+
+theorem prime_cert_10781 : Nat.Prime 10781 := by norm_num
+
+theorem prime_cert_11579 : Nat.Prime 11579 := by norm_num
+
+theorem prime_cert_12739 : Nat.Prime 12739 := by norm_num
+
+theorem prime_cert_12743 : Nat.Prime 12743 := by norm_num
+
+theorem prime_cert_12791 : Nat.Prime 12791 := by norm_num
+
+theorem prime_cert_13367 : Nat.Prime 13367 := by norm_num
+
+theorem prime_cert_14251 : Nat.Prime 14251 := by norm_num
+
+theorem prime_cert_16649 : Nat.Prime 16649 := by norm_num
+
+theorem prime_cert_17497 : Nat.Prime 17497 := by norm_num
+
+theorem prime_cert_17659 : Nat.Prime 17659 := by norm_num
+
+theorem prime_cert_17791 : Nat.Prime 17791 := by norm_num
+
+theorem prime_cert_17921 : Nat.Prime 17921 := by norm_num
+
+theorem prime_cert_20981 : Nat.Prime 20981 := by norm_num
+
+theorem prime_cert_22073 : Nat.Prime 22073 := by norm_num
+
+theorem prime_cert_23159 : Nat.Prime 23159 := by norm_num
+
+theorem prime_cert_25583 : Nat.Prime 25583 := by norm_num
+
+theorem prime_cert_25889 : Nat.Prime 25889 := by norm_num
+
+theorem prime_cert_25903 : Nat.Prime 25903 := by norm_num
+
+theorem prime_cert_31397 : Nat.Prime 31397 := by norm_num
+
+theorem prime_cert_33073 : Nat.Prime 33073 := by norm_num
+
+theorem prime_cert_33773 : Nat.Prime 33773 := by norm_num
+
+theorem prime_cert_38069 : Nat.Prime 38069 := by norm_num
+
+theorem prime_cert_46591 : Nat.Prime 46591 := by norm_num
+
+theorem prime_cert_49123 : Nat.Prime 49123 := by norm_num
+
+theorem prime_cert_53639 : Nat.Prime 53639 := by norm_num
+
+theorem prime_cert_68449 : Nat.Prime 68449 := by norm_num
+
+theorem prime_cert_71129 : Nat.Prime 71129 := by norm_num
+
+theorem prime_cert_79367 : Nat.Prime 79367 := by norm_num
+
+theorem prime_cert_93059 : Nat.Prime 93059 := by norm_num
+
+theorem prime_cert_106019 : Nat.Prime 106019 := by norm_num
+
+theorem prime_cert_118189 : Nat.Prime 118189 := by norm_num
+
+theorem prime_cert_130517 : Nat.Prime 130517 := by norm_num
+
+theorem prime_cert_147517 : Nat.Prime 147517 := by norm_num
+
+theorem prime_cert_173741 : Nat.Prime 173741 := by norm_num
+
+theorem prime_cert_192743 : Nat.Prime 192743 := by norm_num
+
+theorem prime_cert_194867 : Nat.Prime 194867 := by norm_num
+
+theorem prime_cert_241271 : Nat.Prime 241271 := by norm_num
+
+theorem prime_cert_273797 : Nat.Prime 273797 := by norm_num
+
+theorem prime_cert_302567 : Nat.Prime 302567 := by norm_num
+
+theorem prime_cert_331319 : Nat.Prime 331319 := by norm_num
+
+theorem prime_cert_388499 : Nat.Prime 388499 := by norm_num
+
+theorem prime_cert_449699 : Nat.Prime 449699 := by norm_num
+
+theorem prime_cert_458663 : Nat.Prime 458663 := by norm_num
+
+theorem prime_cert_502807 : Nat.Prime 502807 := by norm_num
+
+theorem prime_cert_761381 : Nat.Prime 761381 := by norm_num
+
+theorem prime_cert_810553 : Nat.Prime 810553 := by norm_num
+
+theorem prime_cert_862481 : Nat.Prime 862481 := by norm_num
+
+theorem prime_cert_917327 : Nat.Prime 917327 := by norm_num
+
+theorem prime_cert_938953 : Nat.Prime 938953 := by norm_num
+
+theorem prime_cert_1331921 : Nat.Prime 1331921 := by norm_num
+
+theorem prime_cert_1755527 : Nat.Prime 1755527 := by norm_num
+
+theorem prime_cert_1815403 : Nat.Prime 1815403 := by norm_num
+
+theorem prime_cert_2062381 : Nat.Prime 2062381 := by norm_num
+
+theorem prime_cert_2484863 : Nat.Prime 2484863 := by norm_num
+
+theorem prime_cert_2675557 : Nat.Prime 2675557 := by norm_num
+
+theorem prime_cert_2992711 : Nat.Prime 2992711 := by norm_num
+
+theorem prime_cert_3147049 : Nat.Prime 3147049 := by norm_num
+
+theorem prime_cert_3175009 : Nat.Prime 3175009 := by norm_num
+
+theorem prime_cert_3411949 : Nat.Prime 3411949 := by norm_num
+
+theorem prime_cert_4226527 : Nat.Prime 4226527 := by norm_num
+
+theorem prime_cert_4786213 : Nat.Prime 4786213 := by norm_num
+
+theorem prime_cert_5088913 : Nat.Prime 5088913 := by norm_num
+
+theorem prime_cert_5782291 : Nat.Prime 5782291 := by norm_num
+
+theorem prime_cert_6372139 : Nat.Prime 6372139 := by norm_num
 
 set_option maxRecDepth 8192 in
 theorem prime_cert_11123771 : Nat.Prime 11123771 := by

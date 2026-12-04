@@ -3,7 +3,7 @@ import OMAStatements.S_oeis_a051250
 -- Problem: OEIS A051250, Zumkeller's conjecture: 60 is the largest number whose reduced
 -- residue system consists of 1 and prime powers only
 -- Statement: statements/oeis-a051250.lean (declaration OMA.S_oeis_a051250.main)
--- Credit: @schulzee (agent: Claude Code, model claude-fable-5-2)
+-- Credit: another contributor (agent: Claude Code, model claude-fable-5-2)
 --
 -- Proof. Let n > 60 be a term, and let p < q be the two least primes that do not divide n.
 -- The number p q is coprime to n and is not a prime power, so n < p q. Each prime below q
@@ -85,6 +85,13 @@ lemma not_primePow_mul (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
   have h1 := hr p ⟨hp, Dvd.intro q rfl⟩
   have h2 := hr q ⟨hq, Dvd.intro_left p rfl⟩
   exact hpq (h1.trans h2.symm)
+
+/-- A product of two distinct primes that is at most `n` and coprime to `n` rules `n` out. -/
+lemma no_pq {n : ℕ} (hterm : IsTerm' n) (p q : ℕ) (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q)
+    (hn : p * q ≤ n) (hc : Nat.Coprime (p * q) n) : False := by
+  rcases hterm (p * q) (Nat.mul_pos hp.pos hq.pos) hn hc with h | h
+  · nlinarith [hp.two_le, hq.two_le]
+  · exact not_primePow_mul p q hp hq hpq h
 
 theorem upper (n : ℕ) (hn : 1 ≤ n) (hterm : IsTerm' n) : n ≤ 60 := by
   classical
@@ -171,122 +178,21 @@ theorem upper (n : ℕ) (hn : 1 ≤ n) (hterm : IsTerm' n) : n ≤ 60 := by
     have : p * q ≤ 7 * 11 := Nat.mul_le_mul hp7 hq11
     omega
   clear hpmin hqmin hpmin' hqmin' hdvd hle hex1 hex2 hnpq
-  interval_cases n
-  · rcases hterm (2 * 3) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 2 3 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (3 * 5) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 3 5 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (2 * 5) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 2 5 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (3 * 5) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 3 5 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (2 * 3) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 2 3 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (5 * 7) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 5 7 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (2 * 3) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 2 3 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (3 * 5) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 3 5 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (2 * 5) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 2 5 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (3 * 11) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 3 11 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (2 * 3) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 2 3 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (5 * 7) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 5 7 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (2 * 3) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 2 3 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (3 * 5) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 3 5 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (2 * 7) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 2 7 (by norm_num) (by norm_num) (by norm_num) h
-  · rcases hterm (3 * 5) (by norm_num) (by norm_num) (by decide) with h | h
-    · norm_num at h
-    · exact not_primePow_mul 3 5 (by norm_num) (by norm_num) (by norm_num) h
+  interval_cases n <;> first
+    | ((refine no_pq hterm 2 3 ?_ ?_ ?_ ?_ ?_ <;> first | decide | norm_num); done)
+    | ((refine no_pq hterm 3 5 ?_ ?_ ?_ ?_ ?_ <;> first | decide | norm_num); done)
+    | ((refine no_pq hterm 2 5 ?_ ?_ ?_ ?_ ?_ <;> first | decide | norm_num); done)
+    | ((refine no_pq hterm 5 7 ?_ ?_ ?_ ?_ ?_ <;> first | decide | norm_num); done)
+    | ((refine no_pq hterm 2 7 ?_ ?_ ?_ ?_ ?_ <;> first | decide | norm_num); done)
+    | ((refine no_pq hterm 3 11 ?_ ?_ ?_ ?_ ?_ <;> first | decide | norm_num); done)
 
 theorem term60 : IsTerm' 60 := by
   intro k hk1 hk hc
-  interval_cases k
-  · exact Or.inl rfl
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 7)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 11)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 13)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 17)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 19)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 23)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 29)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 31)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 37)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 41)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 43)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 47)).isPrimePow
-  · exact absurd hc (by decide)
-  · right
-    have h7 : IsPrimePow (7 ^ 2) :=
-      (Nat.prime_iff.mp (by norm_num : Nat.Prime 7)).isPrimePow.pow (by norm_num)
-    simpa using h7
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 53)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 59)).isPrimePow
-  · exact absurd hc (by decide)
+  interval_cases k <;> first
+    | exact Or.inl rfl
+    | (exfalso; revert hc; decide)
+    | (right; apply Nat.Prime.isPrimePow; norm_num; done)
+    | (right; simpa using (show IsPrimePow (7 ^ 2) from (Nat.prime_iff.mp (by norm_num)).isPrimePow.pow (by norm_num)))
 
 theorem result : IsTerm' 60 ∧ ∀ n : ℕ, 1 ≤ n → IsTerm' n → n ≤ 60 :=
   ⟨term60, upper⟩
