@@ -3,12 +3,11 @@ import FormalConjectures.ErdosProblems.«23»
 /-! Each pentagon has a monochromatic side that is absent from the bipartite
 subgraph. The pair of layer labels on any side recovers its pentagon. -/
 
-open SimpleGraph Erdos23 Finset
+open SimpleGraph Finset
 
 theorem OMA.solution : type_of% @Erdos23.blowupC5_tight := by
   rintro n hn H _ ⟨color⟩
-  let _ : NeZero n := ⟨hn.ne'⟩
-  let vertex (p : Fin n × Fin n) (i : Fin 5) : Fin 5 × Fin n :=
+  let vertex (p : Fin n × Fin n) (i : Fin 5) :=
     (i, ![p.1, p.2, p.1, p.2, p.1+p.2] i)
   have odd : ∀ f : Fin 5 → Fin 2, ∃ i, f i = f (i+1) := by decide
   classical
