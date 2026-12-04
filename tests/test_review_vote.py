@@ -236,7 +236,7 @@ class GitHub:
         self.blob_fail = 0   # GET git/blobs answers a spurious 404 this many times
         self._staged = None
 
-    def __call__(self, path, method="GET", fields=None, paginate=False):
+    def __call__(self, path, method="GET", fields=None, paginate=False, accept=None):
         self.calls.append((method, path))
         if path == f"repos/{rv.REPO}/git/ref/heads/main":
             return {"object": {"sha": f"c{self.head}"}}
@@ -297,6 +297,33 @@ class GitHub:
 
     def closed(self):
         return [p for m, p in self.calls if m == "PATCH" and re.search(r"/issues/\d+$", p)]
+
+
+class ReviewCommands(Base):
+    def test_only_explicit_commands_affect_the_tally(self):
+        comments = [
+            ("alice", "/object checked the source", "<p>/object checked the source</p>"),
+            ("alice", "Example:\n\n````text\n```\n/confirm\n~~~\n````",
+             "<p>Example:</p><pre><code>```\n/confirm\n~~~\n</code></pre>"),
+            ("bob", "~~~text\n/object\n  ~~~~  \n   /CONFIRM, checked",
+             "<pre><code>/object\n</code></pre><p>/CONFIRM, checked</p>"),
+            ("carol", "    /confirm\n\t/confirm\n> /confirm\n`/confirm`",
+             "<pre><code>/confirm\n/confirm</code></pre><blockquote><p>/confirm</p></blockquote><p><code>/confirm</code></p>"),
+            ("dave", "/object\n/confirm checked again\n```\n/object",
+             "<p>/object<br>\n/confirm checked again</p><pre><code>/object</code></pre>"),
+            ("erin", "- ```\n  /confirm\n  ```\n\n/object",
+             "<ul><li><pre><code>/confirm</code></pre></li></ul><p>/object</p>"),
+        ]
+        report_issue = report(11, created=NOW - dt.timedelta(days=2))
+        with mock.patch.object(rv, "api", return_value=[
+            {"user": {"login": login, "type": "User"}, "body": body, "body_html": html} for login, body, html in comments
+        ]) as api, mock.patch.object(rv, "comment") as tally, mock.patch.object(rv.pv, "qualifies", return_value=(True, "")):
+            rv.process(report_issue, {"p-11"}, {})
+        api.assert_called_once_with(f"repos/{rv.REPO}/issues/11/comments?per_page=100", paginate=True, accept=rv.REVIEW_MEDIA)
+        body = tally.call_args.args[1]
+        self.assertIn("Confirmations: 2/2 (@bob, @dave)", body)
+        self.assertIn("Objections: @alice, @erin", body)
+        self.assertFalse(rv.PENDING)
 
 
 class DecidableFirst(Base):
@@ -505,7 +532,7 @@ class GroupedCommits(Base):
         votes = {**self.votes, 14: ["alice", "bob"]}
 
         class NoProof(GitHub):
-            def __call__(s, path, method="GET", fields=None, paginate=False):
+            def __call__(s, path, method="GET", fields=None, paginate=False, accept=None):
                 if "/contents/proofs" in path:
                     s.calls.append((method, path))
                     raise RuntimeError("404 Not Found")
@@ -546,7 +573,7 @@ class ObjectionsKeepTheLightRule(GroupedCommits):
             super().__init__(*a, **k)
             self.bodies = []
 
-        def __call__(self, path, method="GET", fields=None, paginate=False):
+        def __call__(self, path, method="GET", fields=None, paginate=False, accept=None):
             m = re.match(rf"repos/{rv.REPO}/issues/(\d+)/comments\?", path)
             if m and method == "GET":
                 self.calls.append((method, path))
@@ -584,7 +611,7 @@ class ObjectionsKeepTheLightRule(GroupedCommits):
         gh = self.Objecting(self.ready[:1], {11: ["alice", "obj-turned-confirmer"]})
         gh.votes[11] = ["alice", "objfan"]
 
-        def confirm_all(path, method="GET", fields=None, paginate=False):
+        def confirm_all(path, method="GET", fields=None, paginate=False, accept=None):
             m = re.match(rf"repos/{rv.REPO}/issues/(\d+)/comments\?", path)
             if m and method == "GET":
                 return [{"id": k, "user": {"login": u, "type": "User"}, "body": "/confirm checked"}
@@ -647,7 +674,7 @@ class CommitRaces(GroupedCommits):
 
     def test_failed_close_is_read_again(self):
         class CloseFails(GitHub):
-            def __call__(s, path, method="GET", fields=None, paginate=False):
+            def __call__(s, path, method="GET", fields=None, paginate=False, accept=None):
                 if method == "PATCH" and re.search(r"/issues/11$", path):
                     s.calls.append((method, path))
                     raise RuntimeError("502")

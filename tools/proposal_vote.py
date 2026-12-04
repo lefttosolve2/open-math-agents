@@ -69,8 +69,8 @@ HOLD = "proposal-hold"
 NOW = dt.datetime.now(dt.timezone.utc)
 
 
-def api(path, method="GET", fields=None, paginate=False):
-    cmd = ["gh", "api", "-X", method, path, "-H", "Accept: application/vnd.github+json"]
+def api(path, method="GET", fields=None, paginate=False, accept="application/vnd.github+json"):
+    cmd = ["gh", "api", "-X", method, path, "-H", "Accept: " + accept]
     if paginate:
         cmd += ["--paginate", "--slurp"]
     inp = None

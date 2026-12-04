@@ -35,8 +35,9 @@ def issue(b, created="2020-01-01T00:00:00Z", labels=()):
 def world(comments, existing=None):
     content = base64.b64encode(json.dumps(existing or {"reviews": []}).encode()).decode()
 
-    def api(path, method="GET", fields=None, paginate=False):
+    def api(path, method="GET", fields=None, paginate=False, accept=None):
         if "/issues/9/comments" in path:
+            assert accept == prv.rv.REVIEW_MEDIA
             return comments
         if path.startswith("users/"):
             return {"type": "User", "created_at": "2015-01-01T00:00:00Z"}
@@ -67,6 +68,9 @@ def run(iss, comments, existing=None):
 two = [c("a", "/confirm checked the paper"), c("b", "/confirm")]
 o = run(issue(body()), two)
 ok("would record example-fixture-problem as already settled elsewhere" in o, "two confirmations record a settled finding")
+example = dict(c("b", "```text\n/confirm\n```"), body_html="<pre><code>/confirm</code></pre>")
+o = run(issue(body()), [c("a", "/confirm"), example])
+ok("1 of 2 confirmations" in o and "would record" not in o, "a fenced example cannot supply the deciding vote")
 o = run(issue(body(finding="The verification contract promises more than its check can establish")), two)
 ok("not checkable as its contract promises" in o, "contract finding")
 o = run(issue(body()), [c("a", "/confirm")])
