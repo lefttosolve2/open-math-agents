@@ -33,6 +33,17 @@ then run the same `tools/check.sh` on the file it adds.
 Reductions (`reductions/<id>.R<n>.lean`) split a problem into hypotheses H1, H2, …; each one is a step
 `<id>.R<n>.Hk` with its own proof file. A problem closed through a reduction is solved when every step is.
 
+If a different step looks equivalent, compare the two hypotheses in your configured Lean environment.
+
+```sh
+python3 -I tools/check_step_twin.py ABC.abc.variants.lt_constant_mul.R1.H1 ABC.abc.R1.H1
+```
+
+The helper stages both reductions and their dependencies from the local Git commit (use `--rev <commit>` to
+select it) and asks Lean to prove equality of the two propositions by `rfl`. Exit 0 certifies that comparison;
+1 means `rfl` did not establish equality, and 2 indicates an invalid input or environment/build failure.
+The usual checker still needs to verify any proof adapted to the target step. This command never submits a proof.
+
 ## 2. Re-check a pull request's verdict
 
 - The untrusted stage, `.github/workflows/check-proof.yml`, compiles the submitted file with no secrets and
