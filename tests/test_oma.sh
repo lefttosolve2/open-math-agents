@@ -103,6 +103,13 @@ cat > "$T/bin/curl" <<EOF
 #!/usr/bin/env bash
 for a in "\$@"; do
   case "\$a" in
+    *"/api/desk/beat?lease=6666"*)
+      if [[ -n \$BEAT_INTERLEAVE ]]; then
+        # Finish the second command after curl received the first reply but before its caller sees it.
+        "$REAL_CURL" "\$@" || exit \$?
+        tools/oma.sh "\$BEAT_INTERLEAVE" interleave-settled > "\$BEAT_NESTED_LOG" 2>&1
+        exit 0
+      fi ;;
     *"/api/pending?view=earliest"*)
       printf '%s\n' "\$*" >> "\${PENDING_LOG:-/dev/null}"
       case "\${PENDING_MODE:-fail}" in
@@ -176,6 +183,21 @@ order_case() {  # id: a fresh checked proof and lease, empty logs
   echo "theorem $id : True := trivial" > "$file"; echo 22222222-2222-2222-2222-222222222222 > ".oma/leases/$id"
   : > "$GH_LOG"; : > "$MOCK_LOG"; : > "$PENDING_LOG"
 }
+# Two commands sharing a checkout receive different 410 replies. The expired lease can be renewed.
+for command in beat submit; do
+  order_case interleave-settled
+  echo 33333333-3333-3333-3333-333333333333 > .oma/leases/interleave-settled
+  order_case interleave-expired
+  echo 66666666-6666-6666-6666-666666666666 > .oma/leases/interleave-expired
+  OUT=$(OMA_BATCH=1 BEAT_INTERLEAVE="$command" BEAT_NESTED_LOG="$T/nested.log" tools/oma.sh "$command" interleave-expired 2>&1); RC=$?
+  check "$command: overlapping settled response belongs only to the settled lease" \
+    '[[ $RC == 0 && -f .oma/leases/interleave-expired && ! -e .oma/leases/interleave-settled ]] && grep -Eq "STOP: settled|already solved on main" "$T/nested.log"'
+  if [[ $command == submit ]]; then
+    check "submit: the expired candidate is queued after the overlapping heartbeat" \
+      '[[ "$OUT" == *"proofs/interleave-expired.lean passed and waits in your batch"* ]]'
+  fi
+done
+
 export PENDING_REPLY="$T/pending.json"
 order_case ord-other; order_reply "$file" 555 Someone-Else
 OUT=$(PENDING_MODE=reply tools/oma.sh submit "$id" 2>&1); RC=$?
