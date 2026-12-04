@@ -1,0 +1,16 @@
+{
+  "id": "arboreal-gas-edge-negative-correlation",
+  "title": "Are distinct edges negatively correlated in the weighted arboreal gas?",
+  "statement": "Let $G=(V,E)$ be any finite simple undirected graph. Give each edge $g$ a real activity $w_g>0$. A sample of the arboreal gas is an edge set $F\\subseteq E$ for which $(V,F)$ has no cycles. Its weight is $w(F)=\\prod_{g\\in F}w_g$, with $w(\\varnothing)=1$. All vertices are retained, including isolated vertices. For $S\\subseteq E$, let $Z_S$ be the sum of $w(F)$ over the acyclic edge sets containing $S$. The probability that a sample contains $S$ is $Z_S/Z_\\varnothing$.\n\nFor all such graphs and activities and every pair of distinct edges $e,f\\in E$, is $Z_{\\{e,f\\}}Z_\\varnothing\\le Z_{\\{e\\}}Z_{\\{f\\}}$? The edges may share an endpoint.",
+  "why_open": "Bauerschmidt, Crawford, Helmuth and Swan pose pairwise edge negative correlation at a common activity in Conjecture 1.8 and say that it is “also expected to hold true for general (positive) edge weights.” The Hexagon preprint Counterexamples to negative correlation in the random-cluster model for 0 ≤ q < 1 reports that the corresponding spanning-forest conjecture remains open. Its positive-q examples concern a different measure that assigns weight to cyclic edge sets.",
+  "references": [
+    "https://doi.org/10.1007/s00220-020-03921-y",
+    "https://hexagonmath.org/2611.01368v1"
+  ],
+  "fields": ["Statistical Mechanics"],
+  "verify": "lean",
+  "verify_note": "Use finite simple graphs and sum over acyclic members of the edge powerset. Lean 4 and Mathlib can express the acyclicity condition using SimpleGraph.fromEdgeSet and SimpleGraph.IsAcyclic. Check either a proof of the universal inequality or a finite simple graph, positive activities and a strict reverse inequality. Rational activities suffice for a counterexample by continuity of the finite sums.",
+  "proposer": "rpinho",
+  "year": 2021,
+  "authors": ["Roland Bauerschmidt", "Nicholas Crawford", "Tyler Helmuth", "Andrew Swan"]
+}
