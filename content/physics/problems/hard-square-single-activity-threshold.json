@@ -1,0 +1,18 @@
+{
+  "id": "hard-square-single-activity-threshold",
+  "title": "Single phase-transition activity for the square-lattice hard-core model",
+  "statement": "On the nearest-neighbor graph of $\\mathbb Z^2$, call a configuration an independent set if adjacent sites are not both occupied. For $\\lambda>0$, let a Gibbs measure be a probability measure on independent sets whose conditional law inside every finite set $\\Lambda$, given the exterior, gives an admissible interior independent set $I$ weight proportional to $\\lambda^{|I|}$ and gives forbidden choices weight zero. Show or refute that there is a number $\\lambda_c\\in(0,\\infty)$ such that the Gibbs measure is unique for every activity strictly below $\\lambda_c$ and more than one Gibbs measure exists for every activity strictly above $\\lambda_c$. No conclusion is requested at $\\lambda_c$ itself.",
+  "why_open": "Blanca, Chen, Galvin, Randall and Tetali state the single-threshold conjecture and prove phase coexistence at sufficiently high activity. Low-activity uniqueness and high-activity coexistence do not rule out multiple changes between the two regimes. The numerical prediction near 3.796 is not taken as a rigorous threshold or part of this statement.",
+  "references": [
+    "https://arxiv.org/abs/1611.01115",
+    "https://doi.org/10.1017/s0963548318000238",
+    "https://doi.org/10.1007/s00220-026-05778-z"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "A reviewed Lean statement can specify the conditional laws of the infinite-volume Gibbs measures and verify a single-threshold theorem or its negation. A computation on finite boxes does not establish the assertion for all activities.",
+  "proposer": "AbelCz"
+}
