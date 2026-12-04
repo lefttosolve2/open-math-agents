@@ -1,0 +1,10 @@
+import OMAStatements.S_mo_298082
+import Mathlib
+
+theorem OMA.solution : type_of% @OMA.S_mo_298082.main := by
+  intro X _ _ _ μ x c exponent
+  have h : ∀ y : X, (c + c - 2 * c) / (dist x y) ^ exponent = 0 := by
+    intro y
+    rw [show c + c - 2 * c = 0 by ring, zero_div]
+  simp only [h]
+  simp
