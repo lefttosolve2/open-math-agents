@@ -217,122 +217,18 @@ lemma sum_bWeight_prod_disjoint {α ι : Type*} [DecidableEq α] [DecidableEq ι
 lemma sum_bWeight_triple_bound {α : Type*} [DecidableEq α] {q : ℝ} (_hq0 : 0 ≤ q) (hq1 : q ≤ 1 / 2)
     {A : Finset α} (hA : A.card = 3) :
     ∑ C ∈ A.powerset, bWeight q A C * (if 2 ≤ C.card then (1 / 2 : ℝ) else 1) ≤ 1 - q ^ 2 := by
-  obtain ⟨x, y, z, hxy, hxz, hyz, rfl⟩ := Finset.card_eq_three.mp hA
-  have h1 : ({x, y, z} : Finset α).card = 3 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_singleton]
-    · simp [hyz]
-    · simp [hxy, hxz]
-  have hpow : ({x, y, z} : Finset α).powerset =
-      {∅, {x}, {y}, {z}, {x, y}, {x, z}, {y, z}, {x, y, z}} := by
-    ext C
-    simp only [Finset.mem_powerset, Finset.mem_insert, Finset.mem_singleton, Finset.subset_iff]
-    constructor
-    · intro hC
-      by_cases hx : x ∈ C <;> by_cases hy : y ∈ C <;> by_cases hz : z ∈ C
-      · right; right; right; right; right; right; right
-        ext w; simp only [Finset.mem_insert, Finset.mem_singleton]
-        exact ⟨fun hw => hC hw, fun hw => by rcases hw with rfl | rfl | rfl <;> assumption⟩
-      · right; right; right; right; left
-        ext w; simp only [Finset.mem_insert, Finset.mem_singleton]
-        exact ⟨fun hw => by rcases hC hw with rfl | rfl | rfl <;> tauto,
-               fun hw => by rcases hw with rfl | rfl <;> assumption⟩
-      · right; right; right; right; right; left
-        ext w; simp only [Finset.mem_insert, Finset.mem_singleton]
-        exact ⟨fun hw => by rcases hC hw with rfl | rfl | rfl <;> tauto,
-               fun hw => by rcases hw with rfl | rfl <;> assumption⟩
-      · right; left
-        ext w; simp only [Finset.mem_singleton]
-        exact ⟨fun hw => by rcases hC hw with rfl | rfl | rfl <;> tauto,
-               fun hw => by rcases hw with rfl; exact hx⟩
-      · right; right; right; right; right; right; left
-        ext w; simp only [Finset.mem_insert, Finset.mem_singleton]
-        exact ⟨fun hw => by rcases hC hw with rfl | rfl | rfl <;> tauto,
-               fun hw => by rcases hw with rfl | rfl <;> assumption⟩
-      · right; right; left
-        ext w; simp only [Finset.mem_singleton]
-        exact ⟨fun hw => by rcases hC hw with rfl | rfl | rfl <;> tauto,
-               fun hw => by rcases hw with rfl; exact hy⟩
-      · right; right; right; left
-        ext w; simp only [Finset.mem_singleton]
-        exact ⟨fun hw => by rcases hC hw with rfl | rfl | rfl <;> tauto,
-               fun hw => by rcases hw with rfl; exact hz⟩
-      · left
-        ext w; simp only [Finset.notMem_empty, iff_false]
-        intro hw; rcases hC hw with rfl | rfl | rfl <;> tauto
-    · rintro (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl) w hw
-      · simp at hw
-      · simp only [Finset.mem_singleton] at hw; subst hw; simp
-      · simp only [Finset.mem_singleton] at hw; subst hw; simp
-      · simp only [Finset.mem_singleton] at hw; subst hw; simp
-      · simp only [Finset.mem_insert, Finset.mem_singleton] at hw ⊢; tauto
-      · simp only [Finset.mem_insert, Finset.mem_singleton] at hw ⊢; tauto
-      · simp only [Finset.mem_insert, Finset.mem_singleton] at hw ⊢; tauto
-      · simp only [Finset.mem_insert, Finset.mem_singleton] at hw; exact hw
-  rw [hpow]
-  have hs0 : (∅ : Finset α) ∉ ({{x}, {y}, {z}, {x, y}, {x, z}, {y, z}, {x, y, z}} :
-      Finset (Finset α)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro h
-    · exact (Finset.singleton_ne_empty x) h.symm
-    · exact (Finset.singleton_ne_empty y) h.symm
-    · exact (Finset.singleton_ne_empty z) h.symm
-    · exact (Finset.insert_ne_empty x {y}) h.symm
-    · exact (Finset.insert_ne_empty x {z}) h.symm
-    · exact (Finset.insert_ne_empty y {z}) h.symm
-    · exact (Finset.insert_ne_empty x {y, z}) h.symm
-  have hs1 : ({x} : Finset α) ∉ ({{y}, {z}, {x, y}, {x, z}, {y, z}, {x, y, z}} :
-      Finset (Finset α)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> intro h
-    · exact hxy (by simpa using congrArg (x ∈ ·) h)
-    · exact hxz (by simpa using congrArg (x ∈ ·) h)
-    · exact hxy.symm (by simpa using congrArg (y ∈ ·) h)
-    · exact hxz.symm (by simpa using congrArg (z ∈ ·) h)
-    · exact hxy (by simpa [hxz] using congrArg (x ∈ ·) h)
-    · exact hxy.symm (by simpa using congrArg (y ∈ ·) h)
-  have hs2 : ({y} : Finset α) ∉ ({{z}, {x, y}, {x, z}, {y, z}, {x, y, z}} :
-      Finset (Finset α)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> intro h
-    · exact hyz (by simpa using congrArg (y ∈ ·) h)
-    · exact hxy (by simpa using congrArg (x ∈ ·) h)
-    · exact hxy (by simpa using congrArg (x ∈ ·) h)
-    · exact hyz.symm (by simpa using congrArg (z ∈ ·) h)
-    · exact hxy (by simpa using congrArg (x ∈ ·) h)
-  have hs3 : ({z} : Finset α) ∉ ({{x, y}, {x, z}, {y, z}, {x, y, z}} :
-      Finset (Finset α)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    refine ⟨?_, ?_, ?_, ?_⟩ <;> intro h
-    · exact hxz (by simpa using congrArg (x ∈ ·) h)
-    · exact hxz (by simpa using congrArg (x ∈ ·) h)
-    · exact hyz (by simpa using congrArg (y ∈ ·) h)
-    · exact hxz (by simpa using congrArg (x ∈ ·) h)
-  have hs4 : ({x, y} : Finset α) ∉ ({{x, z}, {y, z}, {x, y, z}} :
-      Finset (Finset α)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    refine ⟨?_, ?_, ?_⟩ <;> intro h
-    · exact hyz.symm (by simpa [hxz.symm] using congrArg (z ∈ ·) h)
-    · exact hyz.symm (by simpa [hxz.symm] using congrArg (z ∈ ·) h)
-    · exact hyz.symm (by simpa [hxz.symm] using congrArg (z ∈ ·) h)
-  have hs5 : ({x, z} : Finset α) ∉ ({{y, z}, {x, y, z}} : Finset (Finset α)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    refine ⟨?_, ?_⟩ <;> intro h
-    · exact hxy.symm (by simpa [hyz] using congrArg (y ∈ ·) h)
-    · exact hxy.symm (by simpa [hyz] using congrArg (y ∈ ·) h)
-  have hs6 : ({y, z} : Finset α) ∉ ({{x, y, z}} : Finset (Finset α)) := by
-    simp only [Finset.mem_singleton]
-    intro h
-    exact hxy (by simpa [hxz] using congrArg (x ∈ ·) h)
-  rw [Finset.sum_insert hs0, Finset.sum_insert hs1, Finset.sum_insert hs2,
-      Finset.sum_insert hs3, Finset.sum_insert hs4, Finset.sum_insert hs5,
-      Finset.sum_insert hs6, Finset.sum_singleton]
-  have hcxy : ({x, y} : Finset α).card = 2 := Finset.card_pair hxy
-  have hcxz : ({x, z} : Finset α).card = 2 := Finset.card_pair hxz
-  have hcyz : ({y, z} : Finset α).card = 2 := Finset.card_pair hyz
-  unfold bWeight
-  rw [h1, hcxy, hcxz, hcyz, Finset.card_empty, Finset.card_singleton]
+  let g : ℕ → ℝ := fun k => q ^ k * (1 - q) ^ (3 - k) * (if 2 ≤ k then (1 / 2 : ℝ) else 1)
+  have hsum : (∑ C ∈ A.powerset, bWeight q A C * (if 2 ≤ C.card then (1 / 2 : ℝ) else 1))
+      = ∑ C ∈ A.powerset, g C.card := by
+    refine Finset.sum_congr rfl fun C _ => ?_
+    unfold bWeight g
+    rw [hA]
+  rw [hsum, Finset.sum_powerset_apply_card, hA]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, Nat.choose]
   norm_num
-  nlinarith [sq_nonneg q]
+  simp only [g]
+  norm_num
+  nlinarith [mul_nonneg (sq_nonneg q) (sub_nonneg.mpr hq1)]
 
 lemma bernoulli_inv_bound {x : ℝ} (_hx0 : 0 ≤ x) (hx1 : x ≤ 1) (d : ℕ) :
     (1 - x) ^ d * (1 + (d : ℝ) * x) ≤ 1 := by
