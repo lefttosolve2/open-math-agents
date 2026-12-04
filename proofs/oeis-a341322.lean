@@ -65,37 +65,30 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a341322.main := by
   have hL4 : K * L ^ 4 < 2 * x := by
     rw [div_lt_div_iff₀ hx0 hK0] at hsmall; linarith
   have hL21 : 1 ≤ L ^ 2 := by nlinarith
-  have hL24 : L ^ 2 ≤ L ^ 4 := by nlinarith [mul_le_mul_of_nonneg_left hL21 (sq_nonneg L)]
-  have hpq := hmono (show k < k + 1 by omega)
-  have hqr := hmono (show k + 1 < k + 2 by omega)
+  have hL24 : L ^ 2 ≤ L ^ 4 := by nlinarith [hL21]
+  have hpq := hmono (Nat.lt_succ_self k)
+  have hqr := hmono (Nat.lt_succ_self (k + 1))
   have hp0 : 0 < P k := (Nat.prime_nth_prime k).pos
   have g1 := hCD k
   have g2 := hCD (k + 1)
   rw [← hx, ← hLdef] at g1
   set y : ℝ := (P (k + 1) : ℝ) with hy
-  have hy0 : 0 < y := by
-    have : (0 : ℝ) < P (k + 1) := by exact_mod_cast (Nat.prime_nth_prime (k + 1)).pos
-    exact this
+  have hy0 : 0 < y := by simpa [hy] using (Nat.prime_nth_prime (k + 1)).pos
   have hyx : y ≤ x ^ 2 := by nlinarith
   have hlogy : Real.log y ≤ 2 * L := by
     have := Real.log_le_log hy0 hyx
     rwa [Real.log_pow, Nat.cast_ofNat] at this
-  have hlogy0 : 0 ≤ Real.log y := Real.log_nonneg (by
-    have : (1 : ℝ) ≤ P (k + 1) := by exact_mod_cast (Nat.prime_nth_prime (k + 1)).one_lt.le
-    exact this)
+  have hlogy0 : 0 ≤ Real.log y := Real.log_nonneg (by simpa [hy] using (Nat.prime_nth_prime (k + 1)).one_lt.le)
   have hgap : ((P (k + 2) : ℝ) - P k) ≤ 5 * D * L ^ 2 := by
     have : Real.log y ^ 2 ≤ 4 * L ^ 2 := by nlinarith
-    have g2' : ((P (k + 2) : ℝ) - y) ≤ D * Real.log y ^ 2 := g2
     nlinarith
   have hn := natlem _ _ _ hpq hqr hp0 hk
   have hgR : ((P (k + 2) - P k : ℕ) : ℝ) = (P (k + 2) : ℝ) - P k := by
     rw [Nat.cast_sub (hpq.trans hqr).le]
   have hnR : (2 * x : ℝ) < ((P (k + 2) : ℝ) - P k) ^ 2 + ((P (k + 2) : ℝ) - P k) := by
-    rw [← hgR]; rw [hx]; exact_mod_cast hn
+    rw [← hgR, hx]; exact_mod_cast hn
   have hg0 : (0 : ℝ) ≤ (P (k + 2) : ℝ) - P k := by rw [← hgR]; positivity
   have : ((P (k + 2) : ℝ) - P k) ^ 2 + ((P (k + 2) : ℝ) - P k) ≤ K * L ^ 4 := by
-    have h1 : ((P (k + 2) : ℝ) - P k) ^ 2 ≤ (5 * D * L ^ 2) ^ 2 := by
-      exact pow_le_pow_left₀ hg0 hgap 2
     rw [hK]
-    nlinarith
+    nlinarith [pow_le_pow_left₀ hg0 hgap 2]
   linarith
