@@ -125,12 +125,12 @@ lemma new_prime {p : ℕ} (hp : p.Prime) :
       · have := side (by omega : (1 : ℤ) ≤ p) (show r + s = p by linarith) hlo hhi
         omega
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · exact ⟨⟨0, -(p : ℤ), by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨0, (p : ℤ), by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨-1, 1 - (p : ℤ), by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨1, (p : ℤ) - 1, by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨1, -(p : ℤ), by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨-1, (p : ℤ), by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
+    · exact ⟨⟨0, -(p : ℤ), by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨0, (p : ℤ), by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨-1, 1 - (p : ℤ), by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨1, (p : ℤ) - 1, by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨1, -(p : ℤ), by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨-1, (p : ℤ), by ring, by ring⟩, by omega⟩
 
 /-- At level `1` exactly three pairs are new. -/
 lemma new_one : P 1 \ P (1 - 1) = {(1, 0), (-1, 0), (0, -1)} := by
@@ -149,9 +149,9 @@ lemma new_one : P 1 \ P (1 - 1) = {(1, 0), (-1, 0), (0, -1)} := by
       have hs : s.natAbs = 1 := Nat.eq_one_of_mul_eq_one_left hab
       rcases int_eq_pm hr with rfl | rfl <;> rcases int_eq_pm hs with rfl | rfl <;> norm_num at *
   · rintro (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-    · exact ⟨⟨0, -1, by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨0, 1, by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨1, -1, by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
+    · exact ⟨⟨0, -1, by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨0, 1, by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨1, -1, by ring, by ring⟩, by omega⟩
 
 /-- At a composite level at least seven pairs are new. -/
 lemma new_composite {n : ℕ} (h2 : 2 ≤ n) (hnp : ¬ n.Prime) : 7 ≤ (P n \ P (n - 1)).card := by
@@ -178,14 +178,13 @@ lemma new_composite {n : ℕ} (h2 : 2 ≤ n) (hnp : ¬ n.Prime) : 7 ≤ (P n \ P
     rw [mem_new (by omega)]
     rcases hx with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
       ⟨rfl, rfl⟩
-    · exact ⟨⟨0, -(N : ℤ), by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨0, (N : ℤ), by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨-1, 1 - (N : ℤ), by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨1, (N : ℤ) - 1, by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨1, -(N : ℤ), by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨-1, (N : ℤ), by ring, by ring⟩, by omega, by omega, by omega, by omega, by omega⟩
-    · exact ⟨⟨(d : ℤ), -(e : ℤ), by ring, by rw [← zde]; ring⟩, by omega, by omega, by omega,
-        by omega, by omega⟩
+    · exact ⟨⟨0, -(N : ℤ), by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨0, (N : ℤ), by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨-1, 1 - (N : ℤ), by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨1, (N : ℤ) - 1, by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨1, -(N : ℤ), by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨-1, (N : ℤ), by ring, by ring⟩, by omega⟩
+    · exact ⟨⟨(d : ℤ), -(e : ℤ), by ring, by rw [← zde]; ring⟩, by omega⟩
   have hcard : S.card = 7 := by
     simp only [S]
     repeat rw [Finset.card_insert_of_notMem (by simp only [Finset.mem_insert,
