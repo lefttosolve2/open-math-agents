@@ -1,0 +1,15 @@
+{
+  "id": "superpermutation-ten-symbol-minimum",
+  "title": "Minimum length of a ten-symbol superpermutation",
+  "statement": "Let $A=\\{0,1,2,3,4,5,6,7,8,9\\}$. Determine the minimum length of a finite word over $A$ that contains each permutation of $A$ as ten consecutive letters. Any permutation may occur multiple times. Jay Pantone's Superpermutation Almanac tracks this minimum.",
+  "why_open": "The Almanac publishes Stefan Djokovic's kernel-checked lower bound of 4,033,380. Jakub Halfar's explicit word W-0062 has length 4,034,855. These bounds leave 1,476 possible integer lengths. The existing wp-superpermutation theorem gives a uniform improvement to Egan's upper bound and leaves this exact minimum open.",
+  "references": [
+    "https://superpermutations.com/n/10",
+    "https://superpermutations.com/b/53",
+    "https://superpermutations.com/w/W-0062"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "proposer": "rpinho"
+}
