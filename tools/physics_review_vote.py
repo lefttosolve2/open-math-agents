@@ -101,7 +101,7 @@ def process(issue, ids):
     if not code:
         comment(num, "\n".join(head + invalid + ["Keep exactly one of the three lines under **Finding** (edit the issue).", "", how]))
         return
-    allc = pv.api(f"repos/{pv.REPO}/issues/{num}/comments?per_page=100", paginate=True) or []
+    allc = pv.api(f"repos/{pv.REPO}/issues/{num}/comments?per_page=100", paginate=True, accept=rv.REVIEW_MEDIA) or []
     # the version of the report the confirmations are about: since when (as far as the bot knows) it reads like this
     note = rv.clean(sec.get("evidence", ""), 600)
     digest = hashlib.sha256(json.dumps([pid, code, note]).encode()).hexdigest()[:16]
@@ -119,10 +119,9 @@ def process(issue, ids):
             continue
         if pv.ts(c.get("created_at") or since) < pv.ts(since):
             continue  # about an earlier version of the report
-        for line in (c.get("body") or "").splitlines():
-            t = (line.strip().lower().split() or [""])[0].rstrip(".,:;")
-            if t in ("/confirm", "/object"):
-                cmds[u["login"]] = t
+        command = rv.review_command(c)
+        if command:
+            cmds[u["login"]] = command
     confirms, objections, ignored = [], [], []
     for login, cmd in sorted(cmds.items()):
         if login.lower() == reporter.lower():
