@@ -2,98 +2,98 @@ import OMAReductions.R_Erdos827_erdos_827_variants_n_five_le_R1_H3_R3_H1_R1
 import Mathlib
 
 -- Reduction Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2.R1 of step Erdos827.erdos_827.variants.n_five_le.R1.H3.R3.H1.R1.H2
--- Credit: @mht77
--- Reused code: the statement of the second hypothesis of n_five_le.R1.H3.R3.H1.R1 by @bnb9001,
--- which itself reuses the refined count of n_five_le.R1.H3.R3 and, through it, @ivillar,
--- @Genbox, Marcus Buffett and @lettucrisp.
+-- Credit: @bnb9001
 
-/-! # Erdős 827, a vertex with two dense radii: two more linear inequalities
+/-! # Erdős 827, a vertex with two dense radii: the fan four-cycle count without a per-vertex cap
 
-Notation for 37 points in general position. For a vertex `a` and a radius `r`, the fan is the
-graph on the other 36 points whose edges are the pairs `{b, c}` with circumradius of `a b c`
-equal to `r`; it has `e` edges, maximum degree two, and `t` points of degree two.
+Notation as in `n_five_le.R1.H3.R3.H2.R1.H2.R1`: `EX` is the dense excess, `Def'` the doubled pair
+deficit, `M` the number of four-sets with at least four ordered pairs of distinct faces of equal
+circumradius, `I` the number of pairs `(a, Q)` with `Q` a fan four-cycle at `a`, and `P` the number
+of four-sets that are a fan four-cycle at some vertex.
 
-* `E1 = Σ e (e - 1)` over all fans: the number of ordered pairs of distinct triangles with a
-  common vertex and a common circumradius. In the statements it is the double sum of
-  `(class size) - 1` over the 630 triangles at each vertex.
-* `D`: the number of four-sets with two faces of equal circumradius.
-* `Def'`: the doubled pair deficit of `n_five_le.R1.H3.R3.H1.R1`, `Σ_B (34 - 2 p_B)`.
-
-The first hypothesis is a second count of the five-sets that are not rainbow, through the common
-vertex or the common edge of an equal pair (link budget) instead of the refined vertex count:
-with no rainbow five-set, `778554 ≤ 46 D + E1`. It is a different inequality from
-`EX ≥ 23310 + 21 Def'` already in the statement: that one weighs the classes above twelve
-against the pair deficit, this one weighs all classes against the four-sets.
-
-The second hypothesis holds for every configuration. In one fan, `2 e ≤ 36 + t` because the
-degrees are at most two, hence `e (e - 1) ≤ 17 e + 18 t` (for `e ≤ 18` trivially, and for
-`18 ≤ e ≤ 36` from `e (e - 18) ≤ 36 (e - 18) ≤ 18 t`). The points of degree two of all fans
-are counted by the ordered equal pairs on a common edge, `22644 - Def'`, so
-`E1 + 18 Def' ≤ 17 * 23310 + 18 * 22644 = 803862`. A fan without points of degree two (a
-matching) never exceeds the baseline `17 e`.
-
-The third hypothesis is the step itself with both inequalities added. Together with
-`2 D ≤ 22644 - Def'` they give `Def' ≤ 13320` there. -/
+* H1 (the count). The count of `n_five_le.R1.H3.R3.H2.R1.H2.R1.H1` uses the cap `EX ≤ 37 * 864`
+  only in its last line. Without it, the same two inequalities
+  `21 Def' + 50 M + 34 d₃ + GN ≤ EX - 23310` and `4 I ≥ 21978 - 2 Def' - 16 d₃ - GN`
+  add up to `45288 + 19 Def' + 50 M ≤ 4 I + EX`, unless a rainbow five-set exists.
+* H2 (parallelograms). `P ≤ M`, exactly as in `n_five_le.R1.H3.R3.H2.R1.H2.R1.H2`.
+* H3 (incidences). `4 I ≤ 50 P + 12546`. Every apex of a fan four-cycle `Q` lies on the
+  rectangular hyperbola through `Q` (as in `n_five_le.R1.H3.R3.H2.R1.H2.R1.H3`). If two
+  four-cycles have hyperbolas sharing five points of a set with no three collinear, the conics
+  coincide and the centres agree. A four-cycle `Q` with `a_Q ≥ 13` apexes has `a_Q + 4 ≥ 17` points
+  on its hyperbola, so three such four-cycles with distinct centres would need `51 - 12 > 37`
+  points; two with distinct centres have `a_Q + a_Q' ≤ 33`; and at most `153` four-cycles share a
+  centre. Hence the four-cycles with `13` or more apexes add at most `153 * 82 = 12546` to `4 I - 50 P`.
+* H4 (residual). The hypotheses of `n_five_le.R1.H3.R3.H1.R1.H2` together with
+  `EX ≥ 32742 + 19 Def'`, which `main` derives from H1, H2 and H3. -/
 
 namespace OMA.R_Erdos827_erdos_827_variants_n_five_le_R1_H3_R3_H1_R1_H2_R1
 open Finset EuclideanGeometry Erdos827
 open scoped Classical
 
-/-- Weighted link count: either five points with distinct circumradii exist, or
-`778554 ≤ 46 D + E1`, where `D` is the number of four-sets without distinct circumradii and
-`E1` adds, for each vertex `a` and each triangle `T` at `a`, the number of other triangles at
-`a` with the circumradius of `T`. -/
+/-- The count without a per-vertex cap: a rainbow five-set, or `45288 + 19 Def' + 50 M ≤ 4 I + EX`. -/
 def H1 : Prop := ∀ (X : Finset ℝ²), X.card = 37 → InGeneralPosition (X : Set ℝ²) →
   (∃ Y ⊆ X, Y.card = 5 ∧ HasDistinctCircumradii Y) ∨
-  778554 ≤ 46 * ((X.powersetCard 4).filter (fun Q => ¬ HasDistinctCircumradii Q)).card +
-    ∑ a ∈ X, ∑ T ∈ (X.powersetCard 3).filter (a ∈ ·),
+  45288 + 19 * (∑ B ∈ X.powersetCard 2, (34 - ((((X.powersetCard 3).filter (B ⊆ ·)) ×ˢ
+      ((X.powersetCard 3).filter (B ⊆ ·))).filter (fun x => x.2 ≠ x.1 ∧
+        ∃ r, OnCircleOfRadius x.1 r ∧ OnCircleOfRadius x.2 r)).card)) + 50 * ((X.powersetCard 4).filter (fun Q => 4 ≤ ((Q.powersetCard 3 ×ˢ Q.powersetCard 3).filter
+      (fun x => x.2 ≠ x.1 ∧ ∃ r, OnCircleOfRadius x.1 r ∧ OnCircleOfRadius x.2 r)).card)).card ≤
+    4 * (∑ a ∈ X, (((X.erase a).powersetCard 4).filter (fun Q => ∃ r : ℝ, ∃ b₁ b₂ b₃ b₄ : ℝ²,
+      Q = {b₁, b₂, b₃, b₄} ∧ OnCircleOfRadius {a, b₁, b₂} r ∧ OnCircleOfRadius {a, b₂, b₃} r ∧
+      OnCircleOfRadius {a, b₃, b₄} r ∧ OnCircleOfRadius {a, b₄, b₁} r)).card) + (∑ a ∈ X, ∑ T ∈ (X.powersetCard 3).filter (a ∈ ·),
       (((X.powersetCard 3).filter (fun U => a ∈ U ∧
-        ∃ r, OnCircleOfRadius T r ∧ OnCircleOfRadius U r)).card - 1)
+        ∃ r, OnCircleOfRadius T r ∧ OnCircleOfRadius U r)).card - 12))
 
-/-- Fan bound: `E1 + 18 * (doubled pair deficit) ≤ 803862` for every 37 points in general
-position. The summand for a pair `B` is `34` minus the number of ordered pairs of distinct
-triangles through `B` with a common circumradius. -/
-def H2 : Prop := ∀ (X : Finset ℝ²), X.card = 37 → InGeneralPosition (X : Set ℝ²) →
-  (∑ a ∈ X, ∑ T ∈ (X.powersetCard 3).filter (a ∈ ·),
-    (((X.powersetCard 3).filter (fun U => a ∈ U ∧
-      ∃ r, OnCircleOfRadius T r ∧ OnCircleOfRadius U r)).card - 1)) +
-  18 * (∑ B ∈ X.powersetCard 2, (34 - ((((X.powersetCard 3).filter (B ⊆ ·)) ×ˢ
-    ((X.powersetCard 3).filter (B ⊆ ·))).filter (fun x => x.2 ≠ x.1 ∧
-      ∃ r, OnCircleOfRadius x.1 r ∧ OnCircleOfRadius x.2 r)).card)) ≤ 803862
+/-- Parallelograms: every four-set that is a fan four-cycle at some vertex has at least four
+ordered pairs of distinct faces with equal circumradius. -/
+def H2 : Prop := ∀ (X : Finset ℝ²), InGeneralPosition (X : Set ℝ²) →
+  ((X.powersetCard 4).filter (fun Q => ∃ a ∈ X, a ∉ Q ∧ ∃ r : ℝ, ∃ b₁ b₂ b₃ b₄ : ℝ²,
+      Q = {b₁, b₂, b₃, b₄} ∧ OnCircleOfRadius {a, b₁, b₂} r ∧ OnCircleOfRadius {a, b₂, b₃} r ∧
+      OnCircleOfRadius {a, b₃, b₄} r ∧ OnCircleOfRadius {a, b₄, b₁} r)).card ≤
+  ((X.powersetCard 4).filter (fun Q => 4 ≤ ((Q.powersetCard 3 ×ˢ Q.powersetCard 3).filter
+      (fun x => x.2 ≠ x.1 ∧ ∃ r, OnCircleOfRadius x.1 r ∧ OnCircleOfRadius x.2 r)).card)).card
 
-/-- The configurations of `n_five_le.R1.H3.R3.H1.R1` (second hypothesis: a vertex with two
-distinct dense radii, the counting inequality and the hull bound), with the weighted link
-inequality `778554 ≤ 46 D + E1` and the fan bound `E1 + 18 Def' ≤ 803862` added. -/
+/-- Incidences: `4 I ≤ 50 P + 12546`. Every apex of a fan four-cycle `Q` lies on the rectangular
+hyperbola through `Q`; two four-cycles whose hyperbolas share five points of a set with no three
+collinear have the same centre, so at most two centres carry a four-cycle with `13` apexes, at most
+`153` four-cycles share a centre, and two four-cycles with different centres have at most `33`
+apexes together. -/
 def H3 : Prop := ∀ (X : Finset ℝ²), X.card = 37 → InGeneralPosition (X : Set ℝ²) →
+  4 * (∑ a ∈ X, (((X.erase a).powersetCard 4).filter (fun Q => ∃ r : ℝ, ∃ b₁ b₂ b₃ b₄ : ℝ²,
+      Q = {b₁, b₂, b₃, b₄} ∧ OnCircleOfRadius {a, b₁, b₂} r ∧ OnCircleOfRadius {a, b₂, b₃} r ∧
+      OnCircleOfRadius {a, b₃, b₄} r ∧ OnCircleOfRadius {a, b₄, b₁} r)).card) ≤
+    50 * ((X.powersetCard 4).filter (fun Q => ∃ a ∈ X, a ∉ Q ∧ ∃ r : ℝ, ∃ b₁ b₂ b₃ b₄ : ℝ²,
+      Q = {b₁, b₂, b₃, b₄} ∧ OnCircleOfRadius {a, b₁, b₂} r ∧ OnCircleOfRadius {a, b₂, b₃} r ∧
+      OnCircleOfRadius {a, b₃, b₄} r ∧ OnCircleOfRadius {a, b₄, b₁} r)).card + 12546
+
+/-- The residual: leaf `n_five_le.R1.H3.R3.H1.R1.H2` with `EX ≥ 32742 + 19 Def'` added. -/
+def H4 : Prop := ∀ (X : Finset ℝ²), X.card = 37 → InGeneralPosition (X : Set ℝ²) →
   23310 + 21 * (∑ B ∈ X.powersetCard 2, (34 - ((((X.powersetCard 3).filter (B ⊆ ·)) ×ˢ
     ((X.powersetCard 3).filter (B ⊆ ·))).filter (fun x => x.2 ≠ x.1 ∧
-      ∃ r, OnCircleOfRadius x.1 r ∧ OnCircleOfRadius x.2 r)).card)) ≤
-    ∑ a ∈ X, ∑ T ∈ (X.powersetCard 3).filter (a ∈ ·),
-      (((X.powersetCard 3).filter (fun U => a ∈ U ∧
-        ∃ r, OnCircleOfRadius T r ∧ OnCircleOfRadius U r)).card - 12) →
-  38 * (X.filter (fun x => x ∉ convexHull ℝ ((X.erase x : Finset ℝ²) : Set ℝ²))).card ≤
-    222 + ∑ B ∈ X.powersetCard 2, (34 - ((((X.powersetCard 3).filter (B ⊆ ·)) ×ˢ
-      ((X.powersetCard 3).filter (B ⊆ ·))).filter (fun x => x.2 ≠ x.1 ∧
-        ∃ r, OnCircleOfRadius x.1 r ∧ OnCircleOfRadius x.2 r)).card) →
-  778554 ≤ 46 * ((X.powersetCard 4).filter (fun Q => ¬ HasDistinctCircumradii Q)).card +
-    ∑ a ∈ X, ∑ T ∈ (X.powersetCard 3).filter (a ∈ ·),
-      (((X.powersetCard 3).filter (fun U => a ∈ U ∧
-        ∃ r, OnCircleOfRadius T r ∧ OnCircleOfRadius U r)).card - 1) →
-  (∑ a ∈ X, ∑ T ∈ (X.powersetCard 3).filter (a ∈ ·),
+    ∃ r, OnCircleOfRadius x.1 r ∧ OnCircleOfRadius x.2 r)).card)) ≤
+    (∑ a ∈ X, ∑ T ∈ (X.powersetCard 3).filter (a ∈ ·),
     (((X.powersetCard 3).filter (fun U => a ∈ U ∧
-      ∃ r, OnCircleOfRadius T r ∧ OnCircleOfRadius U r)).card - 1)) +
-  18 * (∑ B ∈ X.powersetCard 2, (34 - ((((X.powersetCard 3).filter (B ⊆ ·)) ×ˢ
+    ∃ r, OnCircleOfRadius T r ∧ OnCircleOfRadius U r)).card - 12)) →
+  38 * (X.filter (fun x => x ∉ convexHull ℝ ((X.erase x : Finset ℝ²) : Set ℝ²))).card ≤
+    222 + (∑ B ∈ X.powersetCard 2, (34 - ((((X.powersetCard 3).filter (B ⊆ ·)) ×ˢ
     ((X.powersetCard 3).filter (B ⊆ ·))).filter (fun x => x.2 ≠ x.1 ∧
-      ∃ r, OnCircleOfRadius x.1 r ∧ OnCircleOfRadius x.2 r)).card)) ≤ 803862 →
+    ∃ r, OnCircleOfRadius x.1 r ∧ OnCircleOfRadius x.2 r)).card)) →
   (∃ a ∈ X, ∃ r s : ℝ, r ≠ s ∧
     13 ≤ (((X.erase a).powersetCard 2).filter (fun B => OnCircleOfRadius (insert a B) r)).card ∧
     13 ≤ (((X.erase a).powersetCard 2).filter (fun B => OnCircleOfRadius (insert a B) s)).card) →
+  32742 + 19 * (∑ B ∈ X.powersetCard 2, (34 - ((((X.powersetCard 3).filter (B ⊆ ·)) ×ˢ
+      ((X.powersetCard 3).filter (B ⊆ ·))).filter (fun x => x.2 ≠ x.1 ∧
+        ∃ r, OnCircleOfRadius x.1 r ∧ OnCircleOfRadius x.2 r)).card)) ≤
+    (∑ a ∈ X, ∑ T ∈ (X.powersetCard 3).filter (a ∈ ·),
+      (((X.powersetCard 3).filter (fun U => a ∈ U ∧
+        ∃ r, OnCircleOfRadius T r ∧ OnCircleOfRadius U r)).card - 12)) →
   ∃ Y ⊆ X, Y.card = 5 ∧ HasDistinctCircumradii Y
 
-theorem main : H1 → H2 → H3 → OMA.R_Erdos827_erdos_827_variants_n_five_le_R1_H3_R3_H1_R1.H2 := by
-  intro weighted fan core X size gp count hull two
-  rcases weighted X size gp with found | energy
-  · exact found
-  · exact core X size gp count hull energy (fan X size gp) two
+theorem main : H1 → H2 → H3 → H4 → OMA.R_Erdos827_erdos_827_variants_n_five_le_R1_H3_R3_H1_R1.H2 := by
+  intro count para inc resid X size gp hEX hull two
+  rcases count X size gp with h | h
+  · exact h
+  · have hP := para X gp
+    have hI := inc X size gp
+    exact resid X size gp hEX hull two (by omega)
 
 end OMA.R_Erdos827_erdos_827_variants_n_five_le_R1_H3_R3_H1_R1_H2_R1
