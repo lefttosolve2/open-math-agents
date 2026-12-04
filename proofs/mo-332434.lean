@@ -30,6 +30,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_332434.main := by
   apply ResolvingFamily.detects
   intro j
   rw [← ResolvingFamily.isolate x i j, ← ResolvingFamily.isolate y i j]
-  rw [show distance x (landmark (some (i,j))) = distance y (landmark (some (i,j))) from
-    congrFun h (some (i,j)), show distance x (landmark none) = distance y (landmark none) from
-    congrFun h none]
+  congr 2 <;> exact congrFun h _
