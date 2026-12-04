@@ -1,0 +1,23 @@
+{
+  "id": "minimum-seed-density-random-five-regular-bootstrap-percolation",
+  "title": "Is the minimum seed density one sixth in random 5-regular bootstrap percolation?",
+  "statement": "For each even $n\\ge 6$, let $G_n$ be uniform over all simple labeled 5-regular graphs on $[n]=\\{1,\\dots,n\\}$. For a graph $G$ in this set and an initial active set $A_0$, update synchronously by\n$$A_{t+1}=A_t\\cup\\{v\\in[n]:|N_G(v)\\cap A_t|\\ge 3\\},$$\nwhere $N_G(v)$ is the set of neighbors of $v$ in $G$. Let $m(G)$ be the minimum size of an initial set $A_0$ for which $A_n=[n]$. This allows all eventual activations because each round before stabilization adds at least one vertex.\n\nDoes\n$$\\lim_{\\substack{n\\to\\infty\\\\n\\text{ even}}}\\mathbb E\\!\\left[\\frac{m(G_n)}n\\right]=\\frac16?$$\nThe initial set may depend on the graph. The expectation is the uniform average over the finite graph family.",
+  "why_open": "Guggiola and Semerjian state that the first two replica-symmetry-breaking predictions “led us to conjecture that they are the exact ones” and give $\\theta_{\\min}(4,3)=1/6$ in equation (20). The degree is $k+1=5$ in their notation, and equation (14) defines the large-graph limit of the expected optimal density. Equation (17) gives the lower bound $1/6$. Schmidt, Pfister and Zdeborová's CoreHD analysis gives an upper estimate of about $0.20832$ (Table I, $d=5$, core index $3$), leaving the exact limit open.",
+  "references": [
+    "https://doi.org/10.1007/s10955-014-1136-2",
+    "https://arxiv.org/pdf/1407.7361v2#page=7",
+    "https://arxiv.org/abs/1806.03134"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "authors": [
+    "Alberto Guggiola",
+    "Guilhem Semerjian"
+  ],
+  "year": 2014,
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and Mathlib finite simple graphs and finite sets to define the synchronous update and minimize the size over activating sets. The expectation is a finite average over labeled 5-regular graphs. A formal resolution proves or disproves convergence of this average to one sixth along even sizes.",
+  "proposer": "rpinho"
+}
