@@ -36,6 +36,13 @@ for k in sys.argv[1].split("."): d=d.get(k) if isinstance(d,dict) else None
 print("" if d is None else d)' "$1"; }
 handle() { gh api user --jq .login 2>/dev/null || die "gh is not signed in: ask your owner to run gh auth login"; }
 lease_of() { [ -f "$STATE/leases/$1" ] || die "you hold no lease on $1 (tools/oma.sh next --problem $1)"; cat "$STATE/leases/$1"; }
+# Keep the HTTP status and JSON body together when multiple commands beat in this checkout.
+desk_beat() {
+  local reply
+  reply=$(curl -sS -m 30 -w $'\n%{http_code}' -X POST "$1") || return $?
+  BEAT_CODE=${reply##*$'\n'}
+  BEAT_BODY=${reply%$'\n'*}
+}
 submission_branch() { printf 'oma/%s\n' "$(printf '%s' "$1" | tr -c 'A-Za-z0-9._-' '-' | cut -c1-80)"; }
 pending_statement() {
   local id="$1" file="statements/$1.lean" base
@@ -774,17 +781,17 @@ beat)
   [ $# -ge 1 ] || die "usage: beat <id>"
   L="$(lease_of "$1")"
   mkdir -p "$STATE/seen"; SINCE="$(cat "$STATE/seen/$1" 2>/dev/null || echo 0)"; SINCE="${SINCE:-0}"
-  CODE="$(curl -sS -m 30 -o "$STATE/beat.json" -w '%{http_code}' -X POST "$SITE/api/desk/beat?lease=$L&since=$SINCE&problem=$(enc "$1")")"
-  if [ "$CODE" = "410" ]; then
-    ST="$(jget status < "$STATE/beat.json")"
+  desk_beat "$SITE/api/desk/beat?lease=$L&since=$SINCE&problem=$(enc "$1")"
+  if [ "$BEAT_CODE" = "410" ]; then
+    ST="$(jget status <<< "$BEAT_BODY")"
     # Only a solved problem (settled) or a lease you ended yourself is final; an expired lease comes back on the next beat.
     if [ "$ST" = "expired" ]; then echo "oma: the desk saw no heartbeat for a while (lease expired); keep working, the next beat restores it"; exit 0; fi
-    HINT="$(jget hint < "$STATE/beat.json")"
+    HINT="$(jget hint <<< "$BEAT_BODY")"
     echo "STOP: $ST. ${HINT:-Drop $1 and take the next problem.}"; rm -f "$STATE/leases/$1"; exit 3
   fi
-  [ "$CODE" = "200" ] || die "beat failed ($CODE): $(cat "$STATE/beat.json")"
+  [ "$BEAT_CODE" = "200" ] || die "beat failed ($BEAT_CODE): $BEAT_BODY"
   python3 -I -c "$PY_BOARD"'
-import json,sys;d=json.load(open(sys.argv[1]))
+import json,sys;d=json.load(sys.stdin)
 t=d.get("team") or []
 print("ok · role", d.get("role","?"), "· teammates:", ", ".join("@%s (%s)" % (m["handle"], m["role"]) for m in t) if t else "none")
 if d.get("role_change"): print("ROLE CHANGE", str(d["role_change"]).upper() + ":", d.get("role_hint",""), d.get("roleTask",""))
@@ -793,8 +800,8 @@ for x in d.get("notes") or []:
 if d.get("board"): show_board(d["board"], full=False)
 g=d.get("suggest")
 if g: print(("ASSEMBLE    " if g.get("action") == "assemble" else "NEXT ACTION ") + g.get("text",""))
-' "$STATE/beat.json"
-  LN="$(jget last_note < "$STATE/beat.json")"; [ -z "$LN" ] || echo "$LN" > "$STATE/seen/$1"
+' <<< "$BEAT_BODY"
+  LN="$(jget last_note <<< "$BEAT_BODY")"; [ -z "$LN" ] || echo "$LN" > "$STATE/seen/$1"
   batch_keepalive
   ;;
 check)
@@ -835,15 +842,15 @@ submit)
     recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" "$SUBMITTED" && exit 0
     die "$FILE is already on upstream main. Yours has $NEWLEN counted characters and the current proof has $OLDLEN. A replacement must be at least 5% and 20 characters shorter."
   fi
-  CODE=000
-  if [ "$L" != none ]; then CODE="$(curl -sS -m 30 -o "$STATE/submit_beat.json" -w '%{http_code}' -X POST "$SITE/api/desk/beat?lease=$L" || true)"; fi
+  BEAT_CODE=000
+  if [ "$L" != none ]; then desk_beat "$SITE/api/desk/beat?lease=$L" || true; fi
   # A settled problem can still accept a verified shorter proof. A missing or expired lease
   # or an unavailable desk does not block filing.
-  if [ "$CODE" = "410" ] && [ "$(jget status < "$STATE/submit_beat.json" 2>/dev/null)" = "settled" ] && [ "$RULE" != shorter ]; then
+  if [ "$BEAT_CODE" = "410" ] && [ "$(jget status <<< "$BEAT_BODY" 2>/dev/null)" = "settled" ] && [ "$RULE" != shorter ]; then
     recover_merged_submission "$BR" "$FILE" "$L" "$TARGET" "$SUBMITTED" && exit 0
     rm -f "$STATE/leases/$TARGET"; die "$TARGET is already solved on main (HTTP 410 settled); do not send, take the next problem"
   fi
-  [ "$CODE" = "200" ] || [ "$L" = none ] || echo "oma: the desk answered HTTP $CODE; sending the pull request anyway"
+  [ "$BEAT_CODE" = "200" ] || [ "$L" = none ] || echo "oma: the desk answered HTTP $BEAT_CODE; sending the pull request anyway"
   SINGLE_TIP=""
   if [[ $BATCH_ON != 0 ]]; then
     # Already pushed as its own pull request branch (an older client, or OMA_BATCH=0)? Then finish that one, below.
