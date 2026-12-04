@@ -5,12 +5,12 @@ open scoped BigOperators InnerProductSpace Topology
 
 section Helpers
 
-private lemma bessel_fin {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma qF {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {m : ℕ} {u : Fin m → H} (hu : Orthonormal ℂ u) (v : H) :
     ∑ i : Fin m, ‖⟪u i, v⟫_ℂ‖ ^ 2 ≤ ‖v‖ ^ 2 := by
   simpa using hu.sum_inner_products_le v
 
-private lemma opNorm_le_schatten2Norm {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma qD {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (T : H →L[ℂ] H) :
     ENNReal.ofReal ‖T‖ ≤ schatten2Norm T := by
   by_cases htop : schatten2Norm T = ⊤
@@ -69,23 +69,23 @@ private lemma opNorm_le_schatten2Norm {H : Type*} [NormedAddCommGroup H] [InnerP
         ENNReal.ofReal_le_ofReal hbound
       _ = schatten2Norm T := ENNReal.ofReal_toReal htop
 
-private lemma tendsto_opNorm_zero_of_schatten2Norm {H : Type*}
+lemma q3 {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {x : ℕ → H →L[ℂ] H} {x₀ : H →L[ℂ] H}
     (hx : Tendsto (fun n : ℕ => schatten2Norm (x n - x₀)) atTop (𝓝 0)) :
     Tendsto (fun n : ℕ => ‖x n - x₀‖) atTop (𝓝 0) := by
   have hof : Tendsto (fun n : ℕ => ENNReal.ofReal ‖x n - x₀‖) atTop (𝓝 0) :=
     tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hx
-      (fun _ => bot_le) (fun n => opNorm_le_schatten2Norm (x n - x₀))
+      (fun _ => bot_le) (fun n => qD (x n - x₀))
   have htr : Tendsto (fun n : ℕ => (ENNReal.ofReal ‖x n - x₀‖).toReal) atTop (𝓝 (0 : ENNReal).toReal) :=
     (ENNReal.continuousAt_toReal ENNReal.zero_ne_top).tendsto.comp hof
   simpa [ENNReal.toReal_ofReal (norm_nonneg _)] using htr
 
-private lemma det_fatou {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma qN {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {x : ℕ → H →L[ℂ] H} {x₀ : H →L[ℂ] H}
     (hx : Tendsto (fun n : ℕ => schatten2Norm (x n - x₀)) atTop (𝓝 0)) :
     schatten1Norm x₀ ≤ liminf (fun n : ℕ => schatten1Norm (x n)) atTop := by
-  have hop := tendsto_opNorm_zero_of_schatten2Norm hx
+  have hop := q3 hx
   unfold schatten1Norm
   refine iSup_le fun m => iSup_le fun e => iSup_le fun f => iSup_le fun he => iSup_le fun hf => ?_
   have hterm : ∀ i : Fin m,
@@ -116,23 +116,23 @@ private lemma det_fatou {H : Type*} [NormedAddCommGroup H] [InnerProductSpace �
       ∑ i : Fin k, ENNReal.ofReal ‖⟪e' i, x n (f' i)⟫_ℂ‖
   exact le_iSup_of_le m (le_iSup_of_le e (le_iSup_of_le f (le_iSup_of_le he (le_iSup_of_le hf le_rfl))))
 
-private noncomputable def rankOne {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+noncomputable def qI {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (u : H) : H →L[ℂ] H :=
   (innerSL ℂ u).smulRight u
 
-private noncomputable def diagOp {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+noncomputable def q0 {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (e : ℕ → H) (s : Finset ℕ) (c : ℕ → ℝ) : H →L[ℂ] H :=
-  ∑ k ∈ s, (c k : ℂ) • rankOne (e k)
+  ∑ k ∈ s, (c k : ℂ) • qI (e k)
 
-private lemma diagOp_apply {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma qG {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     (e : ℕ → H) (s : Finset ℕ) (c : ℕ → ℝ) (v : H) :
-    diagOp e s c v = ∑ k ∈ s, (c k : ℂ) • (⟪e k, v⟫_ℂ • e k) := by
-  simp [diagOp, rankOne]
+    q0 e s c v = ∑ k ∈ s, (c k : ℂ) • (⟪e k, v⟫_ℂ • e k) := by
+  simp [q0, qI]
 
-private lemma diagOp_apply_basis {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma qB {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {e : ℕ → H} (he : Orthonormal ℂ e) (s : Finset ℕ) (c : ℕ → ℝ) (j : ℕ) :
-    diagOp e s c (e j) = if j ∈ s then (c j : ℂ) • e j else 0 := by
-  rw [diagOp_apply]
+    q0 e s c (e j) = if j ∈ s then (c j : ℂ) • e j else 0 := by
+  rw [qG]
   have hterm : ∀ k : ℕ, (c k : ℂ) • (⟪e k, e j⟫_ℂ • e k) =
       if k = j then (c j : ℂ) • e j else 0 := by
     intro k
@@ -143,23 +143,23 @@ private lemma diagOp_apply_basis {H : Type*} [NormedAddCommGroup H] [InnerProduc
   simp_rw [hterm]
   simp
 
-private lemma schatten1Norm_diagOp_eq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma q6 {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {e : ℕ → H} (he : Orthonormal ℂ e) (s : Finset ℕ) (c : ℕ → ℝ) (hc : ∀ k ∈ s, 0 ≤ c k) :
-    schatten1Norm (diagOp e s c) = ∑ k ∈ s, ENNReal.ofReal (c k) := by
+    schatten1Norm (q0 e s c) = ∑ k ∈ s, ENNReal.ofReal (c k) := by
   apply le_antisymm
   · unfold schatten1Norm
     refine iSup_le fun m => iSup_le fun u => iSup_le fun v => iSup_le fun hu => iSup_le fun hv => ?_
-    have hreal : ∑ i : Fin m, ‖⟪u i, diagOp e s c (v i)⟫_ℂ‖ ≤ ∑ k ∈ s, c k := by
+    have hreal : ∑ i : Fin m, ‖⟪u i, q0 e s c (v i)⟫_ℂ‖ ≤ ∑ k ∈ s, c k := by
       have hterm : ∀ i : Fin m,
-          ‖⟪u i, diagOp e s c (v i)⟫_ℂ‖ ≤
+          ‖⟪u i, q0 e s c (v i)⟫_ℂ‖ ≤
             ∑ k ∈ s, c k * (‖⟪e k, v i⟫_ℂ‖ * ‖⟪u i, e k⟫_ℂ‖) := by
         intro i
-        rw [diagOp_apply, inner_sum]
+        rw [qG, inner_sum]
         refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun k hk => ?_)
         rw [inner_smul_right, inner_smul_right, norm_mul, norm_mul,
           Complex.norm_real, Real.norm_of_nonneg (hc k hk)]
       calc
-        ∑ i : Fin m, ‖⟪u i, diagOp e s c (v i)⟫_ℂ‖
+        ∑ i : Fin m, ‖⟪u i, q0 e s c (v i)⟫_ℂ‖
             ≤ ∑ i : Fin m, ∑ k ∈ s, c k * (‖⟪e k, v i⟫_ℂ‖ * ‖⟪u i, e k⟫_ℂ‖) :=
               Finset.sum_le_sum fun i _ => hterm i
         _ = ∑ k ∈ s, c k * ∑ i : Fin m, ‖⟪e k, v i⟫_ℂ‖ * ‖⟪u i, e k⟫_ℂ‖ := by
@@ -177,11 +177,11 @@ private lemma schatten1Norm_diagOp_eq {H : Type*} [NormedAddCommGroup H] [InnerP
                 nlinarith [sq_nonneg (‖⟪v i, e k⟫_ℂ‖ - ‖⟪u i, e k⟫_ℂ‖)]
               have hv_bes : ∑ i : Fin m, ‖⟪v i, e k⟫_ℂ‖ ^ 2 ≤ 1 := by
                 calc
-                  ∑ i : Fin m, ‖⟪v i, e k⟫_ℂ‖ ^ 2 ≤ ‖e k‖ ^ 2 := bessel_fin hv (e k)
+                  ∑ i : Fin m, ‖⟪v i, e k⟫_ℂ‖ ^ 2 ≤ ‖e k‖ ^ 2 := qF hv (e k)
                   _ = 1 := by rw [he.1 k, one_pow]
               have hu_bes : ∑ i : Fin m, ‖⟪u i, e k⟫_ℂ‖ ^ 2 ≤ 1 := by
                 calc
-                  ∑ i : Fin m, ‖⟪u i, e k⟫_ℂ‖ ^ 2 ≤ ‖e k‖ ^ 2 := bessel_fin hu (e k)
+                  ∑ i : Fin m, ‖⟪u i, e k⟫_ℂ‖ ^ 2 ≤ ‖e k‖ ^ 2 := qF hu (e k)
                   _ = 1 := by rw [he.1 k, one_pow]
               calc
                 ∑ i : Fin m, ‖⟪e k, v i⟫_ℂ‖ * ‖⟪u i, e k⟫_ℂ‖
@@ -203,19 +203,19 @@ private lemma schatten1Norm_diagOp_eq {H : Type*} [NormedAddCommGroup H] [InnerP
           = ∑ k : s, ENNReal.ofReal (c k.1) := (Finset.sum_attach s (fun k => ENNReal.ofReal (c k))).symm
       _ = ∑ i : Fin s.card, ENNReal.ofReal (c (ι i).1) :=
           (Equiv.sum_comp ι (fun k : s => ENNReal.ofReal (c k.1))).symm
-      _ = ∑ i : Fin s.card, ENNReal.ofReal ‖⟪u i, diagOp e s c (u i)⟫_ℂ‖ := by
+      _ = ∑ i : Fin s.card, ENNReal.ofReal ‖⟪u i, q0 e s c (u i)⟫_ℂ‖ := by
           refine Finset.sum_congr rfl fun i _ => ?_
           have hmem : (ι i).1 ∈ s := (ι i).2
-          simp [u, diagOp_apply_basis he s c (ι i).1,
+          simp [u, qB he s c (ι i).1,
             inner_self_eq_norm_sq_to_K, he.1 (ι i).1, abs_of_nonneg (hc _ hmem)]
-      _ ≤ schatten1Norm (diagOp e s c) := by
+      _ ≤ schatten1Norm (q0 e s c) := by
           unfold schatten1Norm
           exact le_iSup_of_le s.card (le_iSup_of_le u (le_iSup_of_le u (le_iSup_of_le hu (le_iSup_of_le hu le_rfl))))
 
-private lemma norm_diagOp_apply_sq {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma q9 {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {e : ℕ → H} (he : Orthonormal ℂ e) (s : Finset ℕ) (c : ℕ → ℝ) (v : H) :
-    ‖diagOp e s c v‖ ^ 2 = ∑ k ∈ s, (c k) ^ 2 * ‖⟪e k, v⟫_ℂ‖ ^ 2 := by
-  rw [diagOp_apply]
+    ‖q0 e s c v‖ ^ 2 = ∑ k ∈ s, (c k) ^ 2 * ‖⟪e k, v⟫_ℂ‖ ^ 2 := by
+  rw [qG]
   have h1 : (‖∑ k ∈ s, (c k : ℂ) • (⟪e k, v⟫_ℂ • e k)‖ ^ 2 : ℝ) =
       RCLike.re ⟪∑ k ∈ s, (c k : ℂ) • (⟪e k, v⟫_ℂ • e k),
         ∑ j ∈ s, (c j : ℂ) • (⟪e j, v⟫_ℂ • e j)⟫_ℂ := by
@@ -257,13 +257,13 @@ private lemma norm_diagOp_apply_sq {H : Type*} [NormedAddCommGroup H] [InnerProd
   rw [hsum, map_sum]
   simp only [RCLike.re_to_complex, Complex.ofReal_re]
 
-private lemma schatten2Norm_sq_diagOp_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma q2 {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {e : ℕ → H} (he : Orthonormal ℂ e) (s : Finset ℕ) (c : ℕ → ℝ)
     {m : ℕ} {u : Fin m → H} (hu : Orthonormal ℂ u) :
-    ∑ i : Fin m, ENNReal.ofReal (‖diagOp e s c (u i)‖ ^ 2) ≤
+    ∑ i : Fin m, ENNReal.ofReal (‖q0 e s c (u i)‖ ^ 2) ≤
       ∑ k ∈ s, ENNReal.ofReal ((c k) ^ 2) := by
-  have hreal : ∑ i : Fin m, ‖diagOp e s c (u i)‖ ^ 2 ≤ ∑ k ∈ s, (c k) ^ 2 := by
-    simp_rw [norm_diagOp_apply_sq he s c]
+  have hreal : ∑ i : Fin m, ‖q0 e s c (u i)‖ ^ 2 ≤ ∑ k ∈ s, (c k) ^ 2 := by
+    simp_rw [q9 he s c]
     rw [Finset.sum_comm]
     refine Finset.sum_le_sum fun k _ => ?_
     rw [← Finset.mul_sum]
@@ -272,7 +272,7 @@ private lemma schatten2Norm_sq_diagOp_le {H : Type*} [NormedAddCommGroup H] [Inn
         rw [← inner_conj_symm, RCLike.norm_conj]
       simp_rw [hsym]
       calc
-        ∑ i : Fin m, ‖⟪u i, e k⟫_ℂ‖ ^ 2 ≤ ‖e k‖ ^ 2 := bessel_fin hu (e k)
+        ∑ i : Fin m, ‖⟪u i, e k⟫_ℂ‖ ^ 2 ≤ ‖e k‖ ^ 2 := qF hu (e k)
         _ = 1 := by rw [he.1 k, one_pow]
     calc
       (c k) ^ 2 * ∑ i : Fin m, ‖⟪e k, u i⟫_ℂ‖ ^ 2 ≤ (c k) ^ 2 * 1 :=
@@ -282,24 +282,24 @@ private lemma schatten2Norm_sq_diagOp_le {H : Type*} [NormedAddCommGroup H] [Inn
     ← ENNReal.ofReal_sum_of_nonneg (fun _ _ => sq_nonneg _)]
   exact ENNReal.ofReal_le_ofReal hreal
 
-private lemma schatten2Norm_diagOp_le {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma qE {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {e : ℕ → H} (he : Orthonormal ℂ e) (s : Finset ℕ) (c : ℕ → ℝ) :
-    schatten2Norm (diagOp e s c) ≤ (∑ k ∈ s, ENNReal.ofReal ((c k) ^ 2)) ^ ((1 : ℝ) / 2) := by
+    schatten2Norm (q0 e s c) ≤ (∑ k ∈ s, ENNReal.ofReal ((c k) ^ 2)) ^ ((1 : ℝ) / 2) := by
   unfold schatten2Norm
   refine ENNReal.rpow_le_rpow ?_ (by positivity : (0 : ℝ) ≤ (1 : ℝ) / 2)
-  exact iSup_le fun _ => iSup_le fun _ => iSup_le fun hu => schatten2Norm_sq_diagOp_le he s c hu
+  exact iSup_le fun _ => iSup_le fun _ => iSup_le fun hu => q2 he s c hu
 
-private lemma schatten1Norm_zero {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] :
+lemma qJ {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] :
     schatten1Norm (0 : H →L[ℂ] H) = 0 := by
   unfold schatten1Norm
   simp
 
-private lemma schatten2Norm_zero {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] :
+lemma qK {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] :
     schatten2Norm (0 : H →L[ℂ] H) = 0 := by
   unfold schatten2Norm
   simp
 
-private lemma unit_norm_drop_of_orthonormal {H : Type*}
+lemma qA {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {e : ℕ → H} (he : Orthonormal ℂ e) :
     ∃ (x : ℕ → H →L[ℂ] H) (x₀ : H →L[ℂ] H),
@@ -307,20 +307,20 @@ private lemma unit_norm_drop_of_orthonormal {H : Type*}
       schatten2Norm x₀ < ⊤ ∧
       Tendsto (fun n : ℕ => schatten2Norm (x n - x₀)) atTop (𝓝 0) ∧
       schatten1Norm x₀ = 0 := by
-  let x : ℕ → H →L[ℂ] H := fun n => diagOp e (Finset.range (n + 1)) (fun _ => 1 / ((n + 1 : ℕ) : ℝ))
-  refine ⟨x, 0, ?_, ?_, ?_, schatten1Norm_zero⟩
+  let x : ℕ → H →L[ℂ] H := fun n => q0 e (Finset.range (n + 1)) (fun _ => 1 / ((n + 1 : ℕ) : ℝ))
+  refine ⟨x, 0, ?_, ?_, ?_, qJ⟩
   · intro n
-    rw [schatten1Norm_diagOp_eq he _ _ (fun _ _ => by positivity)]
+    rw [q6 he _ _ (fun _ _ => by positivity)]
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul,
       ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
     have hpos : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
     rw [mul_one_div_cancel hpos, ENNReal.ofReal_one]
-  · rw [schatten2Norm_zero]; exact ENNReal.zero_lt_top
+  · rw [qK]; exact ENNReal.zero_lt_top
   · have hbound : ∀ n : ℕ, schatten2Norm (x n - 0) ≤
         (ENNReal.ofReal (1 / ((n + 1 : ℕ) : ℝ))) ^ ((1 : ℝ) / 2) := by
       intro n
       rw [sub_zero]
-      refine (schatten2Norm_diagOp_le he _ _).trans ?_
+      refine (qE he _ _).trans ?_
       rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul,
         ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (Nat.cast_nonneg _)]
       have hpos : ((n + 1 : ℕ) : ℝ) ≠ 0 := by positivity
@@ -337,7 +337,7 @@ private lemma unit_norm_drop_of_orthonormal {H : Type*}
     exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht1
       (fun _ => bot_le) hbound
 
-private lemma inv_sq_tail_le (n : ℕ) (hn : 1 ≤ n) :
+lemma qH (n : ℕ) (hn : 1 ≤ n) :
     ∑' k : ℕ, ENNReal.ofReal ((1 / ((n + k + 1 : ℕ) : ℝ)) ^ 2) ≤ ENNReal.ofReal (1 / (n : ℝ)) := by
   refine ENNReal.tsum_le_of_sum_range_le fun M => ?_
   rw [← ENNReal.ofReal_sum_of_nonneg (fun _ _ => sq_nonneg _)]
@@ -371,7 +371,7 @@ private lemma inv_sq_tail_le (n : ℕ) (hn : 1 ≤ n) :
         ≤ 1 / (n : ℝ) - 1 / ((n + M : ℕ) : ℝ) := htele.trans_eq hsum_tele
     _ ≤ 1 / (n : ℝ) := sub_le_self _ (by positivity)
 
-private lemma inv_sq_tsum_lt_top :
+lemma qL :
     (∑' k : ℕ, ENNReal.ofReal ((1 / ((k + 1 : ℕ) : ℝ)) ^ 2)) < ⊤ := by
   have hle : (∑' k : ℕ, ENNReal.ofReal ((1 / ((k + 1 : ℕ) : ℝ)) ^ 2)) ≤ ENNReal.ofReal 2 := by
     refine ENNReal.tsum_le_of_sum_range_le fun M => ?_
@@ -381,7 +381,7 @@ private lemma inv_sq_tsum_lt_top :
       rw [Finset.sum_range_succ']
       have htail : ∑ k ∈ Finset.range M, ENNReal.ofReal ((1 / ((k + 1 + 1 : ℕ) : ℝ)) ^ 2) ≤
           ENNReal.ofReal 1 := by
-        have h1 := inv_sq_tail_le 1 le_rfl
+        have h1 := qH 1 le_rfl
         have h2 : ∑ k ∈ Finset.range M, ENNReal.ofReal ((1 / ((k + 1 + 1 : ℕ) : ℝ)) ^ 2) =
             ∑ k ∈ Finset.range M, ENNReal.ofReal ((1 / ((1 + k + 1 : ℕ) : ℝ)) ^ 2) := by
           refine Finset.sum_congr rfl fun k _ => by ring_nf
@@ -400,7 +400,7 @@ private lemma inv_sq_tsum_lt_top :
               rw [← ENNReal.ofReal_add zero_le_one zero_le_one]; norm_num
   exact lt_of_le_of_lt hle ENNReal.ofReal_lt_top
 
-private lemma non_trace_class_of_orthonormal {H : Type*}
+lemma q8 {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
     {e : ℕ → H} (he : Orthonormal ℂ e) :
     ∃ (y : ℕ → H →L[ℂ] H) (y₀ : H →L[ℂ] H),
@@ -410,20 +410,20 @@ private lemma non_trace_class_of_orthonormal {H : Type*}
       schatten1Norm y₀ = ⊤ := by
   let a : ℕ → ℝ := fun k => 1 / ((k + 1 : ℕ) : ℝ)
   have ha_nonneg : ∀ k : ℕ, 0 ≤ a k := fun k => by positivity
-  let y : ℕ → H →L[ℂ] H := fun n => diagOp e (Finset.range n) a
-  have hy_sub : ∀ m n : ℕ, m ≤ n → y n - y m = diagOp e (Finset.Ico m n) a := by
+  let y : ℕ → H →L[ℂ] H := fun n => q0 e (Finset.range n) a
+  have hy_sub : ∀ m n : ℕ, m ≤ n → y n - y m = q0 e (Finset.Ico m n) a := by
     intro m n hmn
-    change ∑ k ∈ Finset.range n, (a k : ℂ) • rankOne (e k) -
-      ∑ k ∈ Finset.range m, (a k : ℂ) • rankOne (e k) =
-      ∑ k ∈ Finset.Ico m n, (a k : ℂ) • rankOne (e k)
-    have hsplit := Finset.sum_range_add_sum_Ico (fun k => (a k : ℂ) • rankOne (e k)) hmn
+    change ∑ k ∈ Finset.range n, (a k : ℂ) • qI (e k) -
+      ∑ k ∈ Finset.range m, (a k : ℂ) • qI (e k) =
+      ∑ k ∈ Finset.Ico m n, (a k : ℂ) • qI (e k)
+    have hsplit := Finset.sum_range_add_sum_Ico (fun k => (a k : ℂ) • qI (e k)) hmn
     exact sub_eq_of_eq_add' hsplit.symm
   have hy_op_le : ∀ m n : ℕ, m ≤ n → ‖y n - y m‖ ≤ a m := by
     intro m n hmn
     rw [hy_sub m n hmn]
     refine ContinuousLinearMap.opNorm_le_bound _ (ha_nonneg m) fun v => ?_
-    have hsq : ‖diagOp e (Finset.Ico m n) a v‖ ^ 2 ≤ (a m * ‖v‖) ^ 2 := by
-      rw [norm_diagOp_apply_sq he (Finset.Ico m n) a v, mul_pow]
+    have hsq : ‖q0 e (Finset.Ico m n) a v‖ ^ 2 ≤ (a m * ‖v‖) ^ 2 := by
+      rw [q9 he (Finset.Ico m n) a v, mul_pow]
       have hterm : ∑ k ∈ Finset.Ico m n, (a k) ^ 2 * ‖⟪e k, v⟫_ℂ‖ ^ 2 ≤
           ∑ k ∈ Finset.Ico m n, (a m) ^ 2 * ‖⟪e k, v⟫_ℂ‖ ^ 2 := by
         refine Finset.sum_le_sum fun k hk => mul_le_mul_of_nonneg_right ?_ (sq_nonneg _)
@@ -442,13 +442,13 @@ private lemma non_trace_class_of_orthonormal {H : Type*}
           ∑ k ∈ s, ‖⟪e k, v⟫_ℂ‖ ^ 2
               = ∑ k : s, ‖⟪e k.1, v⟫_ℂ‖ ^ 2 := (Finset.sum_attach s _).symm
           _ = ∑ i : Fin s.card, ‖⟪u i, v⟫_ℂ‖ ^ 2 := (Equiv.sum_comp ι _).symm
-          _ ≤ ‖v‖ ^ 2 := bessel_fin hu v
+          _ ≤ ‖v‖ ^ 2 := qF hu v
       calc
         ∑ k ∈ Finset.Ico m n, (a k) ^ 2 * ‖⟪e k, v⟫_ℂ‖ ^ 2
             ≤ (a m) ^ 2 * ∑ k ∈ Finset.Ico m n, ‖⟪e k, v⟫_ℂ‖ ^ 2 := by
               rw [Finset.mul_sum]; exact hterm
         _ ≤ (a m) ^ 2 * ‖v‖ ^ 2 := mul_le_mul_of_nonneg_left hbes (sq_nonneg _)
-    nlinarith [norm_nonneg (diagOp e (Finset.Ico m n) a v), mul_nonneg (ha_nonneg m) (norm_nonneg v)]
+    nlinarith [norm_nonneg (q0 e (Finset.Ico m n) a v), mul_nonneg (ha_nonneg m) (norm_nonneg v)]
   have hcauchy : CauchySeq y := by
     rw [Metric.cauchySeq_iff]
     intro ε hε
@@ -476,7 +476,7 @@ private lemma non_trace_class_of_orthonormal {H : Type*}
       (ContinuousLinearMap.apply ℂ H (e k)).continuous.continuousAt.tendsto.comp hy₀
     have hev : ∀ᶠ n : ℕ in atTop, y n (e k) = (a k : ℂ) • e k := by
       refine Filter.eventually_atTop.mpr ⟨k + 1, fun n hn => ?_⟩
-      simp [y, diagOp_apply_basis he _ a k, Finset.mem_range.mpr hn]
+      simp [y, qB he _ a k, Finset.mem_range.mpr hn]
     exact tendsto_nhds_unique heval (tendsto_const_nhds.congr' (hev.mono fun _ h => h.symm))
   have htail_bound : ∀ n : ℕ, ∀ m : ℕ, ∀ u : Fin m → H, Orthonormal ℂ u →
       ∑ i : Fin m, ENNReal.ofReal (‖(y n - y₀) (u i)‖ ^ 2) ≤
@@ -496,9 +496,9 @@ private lemma non_trace_class_of_orthonormal {H : Type*}
       have : (y n - y N) (u i) = -((y N - y n) (u i)) := by simp [sub_eq_add_neg]
       rw [this, norm_neg]
     simp_rw [hrev, hy_sub n N hN]
-    have hstep1 : ∑ i : Fin m, ENNReal.ofReal (‖diagOp e (Finset.Ico n N) a (u i)‖ ^ 2) ≤
+    have hstep1 : ∑ i : Fin m, ENNReal.ofReal (‖q0 e (Finset.Ico n N) a (u i)‖ ^ 2) ≤
         ∑ k ∈ Finset.Ico n N, ENNReal.ofReal ((a k) ^ 2) :=
-      schatten2Norm_sq_diagOp_le he (Finset.Ico n N) a hu
+      q2 he (Finset.Ico n N) a hu
     refine hstep1.trans ?_
     have hshift : ∑ k ∈ Finset.Ico n N, ENNReal.ofReal ((a k) ^ 2) =
         ∑ k ∈ Finset.range (N - n), ENNReal.ofReal ((a (n + k)) ^ 2) := by
@@ -520,10 +520,10 @@ private lemma non_trace_class_of_orthonormal {H : Type*}
     exact iSup_le fun m => iSup_le fun u => iSup_le fun hu => htail_bound n m u hu
   refine ⟨y, y₀, ?_, ?_, ?_, ?_⟩
   · intro n
-    rw [schatten1Norm_diagOp_eq he _ _ (fun k _ => ha_nonneg k)]
+    rw [q6 he _ _ (fun k _ => ha_nonneg k)]
     exact ENNReal.sum_lt_top.mpr fun k _ => ENNReal.ofReal_lt_top
   · have h0 := hs2_tail 0
-    have hy0_zero : y 0 = 0 := by simp [y, diagOp]
+    have hy0_zero : y 0 = 0 := by simp [y, q0]
     have hneg : schatten2Norm y₀ = schatten2Norm (y 0 - y₀) := by
       rw [hy0_zero, zero_sub]
       unfold schatten2Norm
@@ -531,7 +531,7 @@ private lemma non_trace_class_of_orthonormal {H : Type*}
     rw [hneg]
     refine lt_of_le_of_lt h0 ?_
     have hfin : (∑' k : ℕ, ENNReal.ofReal ((a (0 + k)) ^ 2)) < ⊤ := by
-      simpa [a] using inv_sq_tsum_lt_top
+      simpa [a] using qL
     exact ENNReal.rpow_lt_top_of_nonneg (by positivity) hfin.ne
   · have hlim : Tendsto (fun n : ℕ => (ENNReal.ofReal (1 / (n : ℝ))) ^ ((1 : ℝ) / 2))
         atTop (𝓝 0) := by
@@ -541,7 +541,7 @@ private lemma non_trace_class_of_orthonormal {H : Type*}
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
       (Eventually.of_forall fun _ => bot_le) ?_
     refine Filter.eventually_atTop.mpr ⟨1, fun n hn => ?_⟩
-    exact (hs2_tail n).trans (ENNReal.rpow_le_rpow (by simpa [a] using inv_sq_tail_le n hn) (by positivity))
+    exact (hs2_tail n).trans (ENNReal.rpow_le_rpow (by simpa [a] using qH n hn) (by positivity))
   · rw [eq_top_iff]
     have hlower : ∀ N : ℕ, ENNReal.ofReal (∑ k ∈ Finset.range N, a k) ≤ schatten1Norm y₀ := by
       intro N
@@ -570,25 +570,25 @@ private lemma non_trace_class_of_orthonormal {H : Type*}
       ENNReal.tendsto_ofReal_atTop.comp hharm
     exact le_of_tendsto' htop_lim hlower
 
-private def unitCube (d : ℕ) (hd : 0 < d) (k : ℕ) : Set (Fin d → ℝ) :=
+def qC (d : ℕ) (hd : 0 < d) (k : ℕ) : Set (Fin d → ℝ) :=
   Set.univ.pi fun j : Fin d =>
     if j = ⟨0, hd⟩ then Set.Ico (k : ℝ) ((k : ℝ) + 1) else Set.Ico (0 : ℝ) 1
 
-private lemma unitCube_measurableSet (d : ℕ) (hd : 0 < d) (k : ℕ) :
-    MeasurableSet (unitCube d hd k) := by
+lemma q1 (d : ℕ) (hd : 0 < d) (k : ℕ) :
+    MeasurableSet (qC d hd k) := by
   refine MeasurableSet.univ_pi fun j => ?_
   split_ifs <;> exact measurableSet_Ico
 
-private lemma unitCube_volume (d : ℕ) (hd : 0 < d) (k : ℕ) :
-    (volume : Measure (Fin d → ℝ)) (unitCube d hd k) = 1 := by
-  unfold unitCube
+lemma q5 (d : ℕ) (hd : 0 < d) (k : ℕ) :
+    (volume : Measure (Fin d → ℝ)) (qC d hd k) = 1 := by
+  unfold qC
   have hpi : (volume : Measure (Fin d → ℝ)) = Measure.pi (fun _ : Fin d => (volume : Measure ℝ)) := rfl
   rw [hpi, Measure.pi_pi]
   refine Finset.prod_eq_one fun j _ => ?_
   split_ifs <;> simp [Real.volume_Ico]
 
-private lemma unitCube_disjoint (d : ℕ) (hd : 0 < d) {k m : ℕ} (hkm : k ≠ m) :
-    Disjoint (unitCube d hd k) (unitCube d hd m) := by
+lemma qM (d : ℕ) (hd : 0 < d) {k m : ℕ} (hkm : k ≠ m) :
+    Disjoint (qC d hd k) (qC d hd m) := by
   rw [Set.disjoint_left]
   intro x hxk hxm
   have h1 := hxk ⟨0, hd⟩ (Set.mem_univ _)
@@ -600,40 +600,40 @@ private lemma unitCube_disjoint (d : ℕ) (hd : 0 < d) {k m : ℕ} (hkm : k ≠ 
   · have hle : ((m : ℝ) + 1) ≤ (k : ℝ) := by exact_mod_cast hgt
     linarith
 
-private lemma exists_orthonormal_Lp (d : ℕ) (hd : 0 < d) :
+lemma q7 (d : ℕ) (hd : 0 < d) :
     ∃ e : ℕ → Lp ℂ 2 (volume : Measure (Fin d → ℝ)), Orthonormal ℂ e := by
   let e : ℕ → Lp ℂ 2 (volume : Measure (Fin d → ℝ)) := fun k =>
-    indicatorConstLp 2 (unitCube_measurableSet d hd k)
-      (by rw [unitCube_volume d hd k]; exact ENNReal.one_ne_top) (1 : ℂ)
+    indicatorConstLp 2 (q1 d hd k)
+      (by rw [q5 d hd k]; exact ENNReal.one_ne_top) (1 : ℂ)
   refine ⟨e, orthonormal_iff_ite.mpr fun k m => ?_⟩
   by_cases hkm : k = m
   · subst hkm
     rw [if_pos rfl, inner_self_eq_norm_sq_to_K]
     have hnorm : ‖e k‖ = 1 := by
       dsimp [e]
-      rw [norm_indicatorConstLp (by norm_num) (by norm_num), Measure.real, unitCube_volume d hd k]
+      rw [norm_indicatorConstLp (by norm_num) (by norm_num), Measure.real, q5 d hd k]
       simp
     simp [hnorm]
   · rw [if_neg hkm, L2.inner_def]
     have h1 := indicatorConstLp_coeFn (p := 2) (μ := (volume : Measure (Fin d → ℝ)))
-      (hs := unitCube_measurableSet d hd k)
-      (hμs := by rw [unitCube_volume d hd k]; exact ENNReal.one_ne_top) (c := (1 : ℂ))
+      (hs := q1 d hd k)
+      (hμs := by rw [q5 d hd k]; exact ENNReal.one_ne_top) (c := (1 : ℂ))
     have h2 := indicatorConstLp_coeFn (p := 2) (μ := (volume : Measure (Fin d → ℝ)))
-      (hs := unitCube_measurableSet d hd m)
-      (hμs := by rw [unitCube_volume d hd m]; exact ENNReal.one_ne_top) (c := (1 : ℂ))
+      (hs := q1 d hd m)
+      (hμs := by rw [q5 d hd m]; exact ENNReal.one_ne_top) (c := (1 : ℂ))
     have hae : (fun x : Fin d → ℝ => ⟪(e k : (Fin d → ℝ) → ℂ) x, (e m : (Fin d → ℝ) → ℂ) x⟫_ℂ) =ᵐ[volume]
         fun _ => (0 : ℂ) := by
       filter_upwards [h1, h2] with x hx1 hx2
       dsimp [e] at hx1 hx2 ⊢
       rw [hx1, hx2]
-      by_cases hxk : x ∈ unitCube d hd k
-      · have hxm : x ∉ unitCube d hd m :=
-          Set.disjoint_left.mp (unitCube_disjoint d hd hkm) hxk
+      by_cases hxk : x ∈ qC d hd k
+      · have hxm : x ∉ qC d hd m :=
+          Set.disjoint_left.mp (qM d hd hkm) hxk
         simp [Set.indicator_of_notMem hxm]
       · simp [Set.indicator_of_notMem hxk]
     rw [integral_congr_ae hae, integral_zero]
 
-private lemma ennreal_tendsto_zero_of_tsum_ne_top {a : ℕ → ENNReal}
+lemma q4 {a : ℕ → ENNReal}
     (ha : (∑' k : ℕ, a k) ≠ ⊤) :
     Tendsto a atTop (𝓝 0) := by
   have ha_ne_top : ∀ k : ℕ, a k ≠ ⊤ := fun k =>
@@ -648,7 +648,7 @@ private lemma ennreal_tendsto_zero_of_tsum_ne_top {a : ℕ → ENNReal}
     simpa [Function.comp_def] using ENNReal.continuous_ofReal.continuousAt.tendsto.comp ht_real
   exact ht_of.congr fun k => ENNReal.ofReal_toReal (ha_ne_top k)
 
-private lemma random_fatou {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+lemma qO {H : Type} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     {Ω : Type} [MeasurableSpace Ω] (μ : Measure Ω)
     (X : ℕ → Ω → H →L[ℂ] H) (X₀ : Ω → H →L[ℂ] H)
     (hm1 : ∀ n : ℕ, AEMeasurable (fun ω : Ω => schatten1Norm (X n ω)) μ)
@@ -706,7 +706,7 @@ private lemma random_fatou {H : Type} [NormedAddCommGroup H] [InnerProductSpace 
     have hae_fatou : ∀ᵐ ω : Ω ∂μ,
         schatten1Norm (X₀ ω) ≤ liminf (fun k : ℕ => schatten1Norm (X (φ k) ω)) atTop := by
       filter_upwards [hae_fin] with ω hω
-      exact det_fatou (ennreal_tendsto_zero_of_tsum_ne_top hω)
+      exact qN (q4 hω)
     have hlim_rhs : Tendsto (fun k : ℕ => L + ((k + 1 : ℕ) : ENNReal)⁻¹) atTop (𝓝 L) := by
       have h0 : Tendsto (fun k : ℕ => ((k + 1 : ℕ) : ENNReal)⁻¹) atTop (𝓝 0) := by
         have hnat : Tendsto (fun k : ℕ => ((k + 1 : ℕ) : ENNReal)) atTop (𝓝 ⊤) :=
@@ -729,12 +729,12 @@ end Helpers
 theorem OMA.solution : type_of% @OMA.S_mo_487138.main := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro H _ _ _ x x₀ hx
-    exact det_fatou hx
+    exact qN hx
   · intro d hd
-    obtain ⟨e, he⟩ := exists_orthonormal_Lp d hd
-    exact non_trace_class_of_orthonormal he
+    obtain ⟨e, he⟩ := q7 d hd
+    exact q8 he
   · intro d hd
-    obtain ⟨e, he⟩ := exists_orthonormal_Lp d hd
-    exact unit_norm_drop_of_orthonormal he
+    obtain ⟨e, he⟩ := q7 d hd
+    exact qA he
   · intro H _ _ _ Ω _ μ X X₀ hm1 hm2 hconv
-    exact random_fatou μ X X₀ hm1 hm2 hconv
+    exact qO μ X X₀ hm1 hm2 hconv
