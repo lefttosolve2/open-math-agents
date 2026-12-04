@@ -12,10 +12,8 @@ namespace RefactorableProducts
 
 private theorem products_refactorable {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
     (hp₂ : 2 < p) (hpq : p < q) : (128 * p * q).IsRefactorable := by
-  have hc_p : (128 : ℕ).Coprime p :=
-    ((Nat.coprime_primes Nat.prime_two hp).mpr (by omega)).pow_left 7
-  have hc_q : (128 : ℕ).Coprime q :=
-    ((Nat.coprime_primes Nat.prime_two hq).mpr (by omega)).pow_left 7
+  have coprime {r : ℕ} (hr : r.Prime) (hr₂ : 2 < r) : (128 : ℕ).Coprime r :=
+    ((Nat.coprime_primes Nat.prime_two hr).mpr hr₂.ne).pow_left 7
   have hc_pq : p.Coprime q := (Nat.coprime_primes hp hq).mpr hpq.ne
   have hcard {p : ℕ} (hp : p.Prime) : p.divisors.card = 2 := by
     rw [hp.divisors]
@@ -23,14 +21,14 @@ private theorem products_refactorable {p q : ℕ} (hp : p.Prime) (hq : q.Prime)
   have hp₀ := hp.pos
   have hq₀ := hq.pos
   refine ⟨Nat.succ_le_of_lt (by positivity), ?_⟩
-  rw [Nat.Coprime.card_divisors_mul (hc_q.mul_left hc_pq), Nat.Coprime.card_divisors_mul hc_p,
+  rw [Nat.Coprime.card_divisors_mul ((coprime hq (hp₂.trans hpq)).mul_left hc_pq),
+    Nat.Coprime.card_divisors_mul (coprime hp hp₂),
     hcard hp, hcard hq, show (128 : ℕ).divisors.card = 8 by decide]
   exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (by decide : 8 * 2 * 2 ∣ (128 : ℕ)) p) q
 
 private theorem primes_sdiff_card_le (a b : ℕ) :
     a.primeCounting - b.primeCounting ≤ (Nat.primesLE a \ Nat.primesLE b).card := by
-  rw [← Nat.primesLE_card_eq_primeCounting, ← Nat.primesLE_card_eq_primeCounting,
-    Finset.card_sdiff]
+  simp only [← Nat.primesLE_card_eq_primeCounting, Finset.card_sdiff]
   exact Nat.sub_le_sub_left (Finset.card_le_card Finset.inter_subset_left) _
 
 theorem count_products (s : Finset ℕ) {n B : ℕ}
@@ -181,16 +179,13 @@ private theorem finite_primes :
     · rw [erase_eq_of_notMem h2]
       linarith
 
-theorem conclusion
-    (count_products : ∀ (s : Finset ℕ) {n B : ℕ}, (∀ p ∈ s, p.Prime ∧ 2 < p ∧ p ≤ B) →
-      (∑ p ∈ s, (Nat.primeCounting (n / (128*p)) - Nat.primeCounting B)) ≤ countRefactorableNat n)
-    (fixed_prime : ∀ (p B : ℕ), 0 < p → ∀ᶠ x : ℝ in atTop,
-      x / (1024 * (p : ℝ) * Real.log x) ≤
-        ((Nat.primeCounting (⌊x⌋₊ / (128*p)) - Nat.primeCounting B : ℕ) : ℝ)) :
-    ∀ᶠ x : ℝ in atTop, (countRefactorable x : ℝ) ≥ x / (2 * Real.log x) := by
+end RefactorableLower
+
+open Filter Finset OeisA111291 RefactorableLower RefactorableProducts in
+theorem OMA.solution : type_of% @OeisA111291.conjecture := by
   classical
   obtain ⟨B, s, hs, hw⟩ := finite_primes
-  have hall := (eventually_all_finset s).2 (fun p hp => fixed_prime p B (hs p hp).1.pos)
+  have hall := (eventually_all_finset s).2 (fun p hp => OMA.eventually_div_log_le_primeCounting_sub p B (hs p hp).1.pos)
   filter_upwards [hall, eventually_ge_atTop (2 : ℝ)] with x hxe hx
   have hx1 : 1 ≤ x := by linarith
   have hlog : 0 < Real.log x := Real.log_pos (by linarith)
@@ -209,8 +204,3 @@ theorem conclusion
     _ ≤ ∑ p ∈ s, ((Nat.primeCounting (⌊x⌋₊ / (128*p)) - Nat.primeCounting B : ℕ) : ℝ) :=
       sum_le_sum hxe
     _ ≤ _ := by exact_mod_cast hcnt
-
-end RefactorableLower
-
-theorem OMA.solution : type_of% @OeisA111291.conjecture :=
-  RefactorableLower.conclusion RefactorableProducts.count_products OMA.eventually_div_log_le_primeCounting_sub

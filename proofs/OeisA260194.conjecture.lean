@@ -7,6 +7,8 @@ within 36 steps the sequence returns to `(x', 1, 1)` without ever taking a jump 
 
 namespace A260194Proof
 
+open OeisA260194
+
 private abbrev Step := ℕ × ℕ × ℕ
 private abbrev State := ℕ × ℕ × ℕ
 
@@ -26,7 +28,7 @@ private def Good (s : State) : Prop :=
   ∃ k, (run k s).2 = (1, 1) ∧ ∀ j ≤ k, (run j s).2.1 ≤ 89
 
 private lemma Good.one (x : ℕ) : Good (x, 1, 1) :=
-  ⟨0, rfl, fun j hj => by rw [Nat.le_zero.mp hj]; exact (by decide : 1 ≤ 89)⟩
+  ⟨0, rfl, fun j hj => by simp [run, Nat.eq_zero_of_le_zero hj]⟩
 
 private def Holds (x : ℕ) (hs : List Step) : Prop :=
   ∀ s ∈ hs, Nat.gcd (x + s.1) s.2.1 = s.2.2
@@ -39,10 +41,11 @@ private def impossible (m : ℕ) (hs : List Step) : Bool :=
 
 private def ms : List ℕ := [8,9,5,7,3,27,4,32,11,13,16,25,64,17,19,23,49,31,2,29]
 
-private def chk : ℕ → ℕ → ℕ → ℕ → List Step → Bool
-  | 0, _, d, e, hs => d == 1 && e == 1 || ms.any (impossible · hs)
-  | n + 1, o, d, e, hs => d == 1 && e == 1 || ms.any (impossible · hs) ||
-    d ≤ 89 && ((List.range' 1 (d + e)).filter (fun f => (d + e) % f == 0)).all
+private def chk (n o d e : ℕ) (hs : List Step) : Bool :=
+  (d == 1 && e == 1 || ms.any (impossible · hs)) ||
+    match n with
+    | 0 => false
+    | n + 1 => d ≤ 89 && ((List.range' 1 (d + e)).filter (fun f => (d + e) % f == 0)).all
       fun f => chk n (o + f) f d ((o, d + e, f) :: hs)
 
 private lemma gcd_mod_left (x d : ℕ) : Nat.gcd x d = Nat.gcd (x % d) d := by
@@ -60,32 +63,27 @@ private lemma impossible_false {m x : ℕ} {hs : List Step}
 private lemma chk_correct (n o d e x : ℕ) (hs : List Step)
     (hx : 0 < x) (hd : 0 < d) (he : 0 < e) (h : Holds x hs)
     (hc : chk n o d e hs = true) : Good (x + o, d, e) := by
-  induction n generalizing o d e hs with
-  | zero =>
-    simp only [chk, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, List.any_eq_true] at hc
-    rcases hc with ⟨rfl, rfl⟩ | ⟨_, -, hm⟩
-    · exact Good.one _
-    · exact (impossible_false hm h).elim
-  | succ n ih =>
+  induction n generalizing o d e hs <;>
     simp only [chk, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, List.any_eq_true,
-      decide_eq_true_eq, List.all_eq_true, List.mem_filter, List.mem_range'_1] at hc
-    rcases hc with (⟨rfl, rfl⟩ | ⟨_, -, hm⟩) | ⟨hbd, hcs⟩
-    · exact Good.one _
-    · exact (impossible_false hm h).elim
-    · let f := Nat.gcd (x + o) (d + e)
-      have hf : 0 < f := Nat.gcd_pos_of_pos_left _ (by omega)
-      have hfl : f ≤ d + e := Nat.gcd_le_right _ (by omega)
-      have hnext : Holds x ((o, d + e, f) :: hs) := fun s hm => by
-        rcases List.mem_cons.mp hm with rfl | ht
-        · rfl
-        · exact h s ht
-      obtain ⟨k, hke, hkb⟩ := ih (o + f) f d ((o, d + e, f) :: hs) hf hd hnext
-        (hcs f ⟨⟨by omega, by omega⟩, Nat.mod_eq_zero_of_dvd (Nat.gcd_dvd_right _ _)⟩)
-      refine ⟨k + 1, ?_, fun j hj => ?_⟩
-      · simpa only [run, next, Nat.add_assoc] using hke
-      · cases j with
-        | zero => exact hbd
-        | succ j => simpa only [run, next, Nat.add_assoc] using hkb j (by omega)
+      decide_eq_true_eq, List.all_eq_true, List.mem_filter, List.mem_range'_1] at hc <;>
+    rcases hc with (⟨rfl, rfl⟩ | ⟨_, _, hm⟩) | hc
+  all_goals first | exact Good.one _ | exact (impossible_false hm h).elim | contradiction | skip
+  rename_i n ih
+  obtain ⟨hbd, hcs⟩ := hc
+  let f := Nat.gcd (x + o) (d + e)
+  have hf : 0 < f := Nat.gcd_pos_of_pos_left _ (by omega)
+  have hfl : f ≤ d + e := Nat.gcd_le_right _ (by omega)
+  have hnext : Holds x ((o, d + e, f) :: hs) := fun s hm => by
+    rcases List.mem_cons.mp hm with rfl | ht
+    · rfl
+    · exact h s ht
+  obtain ⟨k, hke, hkb⟩ := ih (o + f) f d ((o, d + e, f) :: hs) hf hd hnext
+    (hcs f ⟨⟨by omega, by omega⟩, Nat.mod_eq_zero_of_dvd (Nat.gcd_dvd_right _ _)⟩)
+  refine ⟨k + 1, ?_, fun j hj => ?_⟩
+  · simpa only [run, next, Nat.add_assoc] using hke
+  · cases j with
+    | zero => exact hbd
+    | succ j => simpa only [run, next, Nat.add_assoc] using hkb j (by omega)
 
 set_option maxHeartbeats 20000000 in
 set_option maxRecDepth 50000 in
@@ -120,9 +118,9 @@ private lemma all_good (n x : ℕ) (hx : 0 < x) : (run n (x, 1, 1)).2.1 ≤ 89 :
 
 private lemma seq_match (n : ℕ) :
     let s := run n (3, 1, 1)
-    s.1 = OeisA260194.a (n + 4) ∧
-    OeisA260194.a (n + 4) = OeisA260194.a (n + 3) + s.2.1 ∧
-    OeisA260194.a (n + 3) = OeisA260194.a (n + 2) + s.2.2 := by
+    s.1 = a (n + 4) ∧
+    a (n + 4) = a (n + 3) + s.2.1 ∧
+    a (n + 3) = a (n + 2) + s.2.2 := by
   induction n with
   | zero => exact ⟨rfl, rfl, rfl⟩
   | succ n ih =>
@@ -132,9 +130,9 @@ private lemma seq_match (n : ℕ) :
     rcases h : run n (3, 1, 1) with ⟨x, d, e⟩
     rw [h] at hx hd he
     dsimp only at hx hd he
-    have hj : Nat.gcd x (d + e) = Nat.gcd (OeisA260194.a (n + 4)) (OeisA260194.a (n + 2)) := by
-      rw [hx, show OeisA260194.a (n + 4) = OeisA260194.a (n + 2) + (d + e) by omega,
-        Nat.gcd_add_self_left, Nat.add_comm (OeisA260194.a (n + 2)), Nat.gcd_add_self_left,
+    have hj : Nat.gcd x (d + e) = Nat.gcd (a (n + 4)) (a (n + 2)) := by
+      rw [hx, show a (n + 4) = a (n + 2) + (d + e) by omega,
+        Nat.gcd_add_self_left, Nat.add_comm (a (n + 2)), Nat.gcd_add_self_left,
         Nat.gcd_comm]
     exact ⟨by simp only [run, next]; rw [hj, hx]; rfl, by simp only [run, next]; rw [hj]; rfl, hd⟩
 
@@ -146,7 +144,7 @@ theorem disproof : ¬ (type_of% @OeisA260194.conjecture) := by
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
   have := (seq_match k).2.1
   have := all_good k 3 (by decide)
-  change OeisA260194.a (k + 4) = OeisA260194.a (k + 3) + 90 at hn
+  change a (k + 4) = a (k + 3) + 90 at hn
   omega
 
 end A260194Proof

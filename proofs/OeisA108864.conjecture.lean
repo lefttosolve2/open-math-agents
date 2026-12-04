@@ -31,6 +31,15 @@ private lemma pdef (n : ℕ) (h1 : 0 < ∑ d ∈ n.properDivisors, d)
   rw [perfectDeficiency, List.range_succ, List.foldl_append, gsub n n (List.range n) (hs ▸ h2), hs]
   simp [show ¬ n ≤ n - ∑ d ∈ n.properDivisors, d by omega]
 
+-- Split the exact count to bound the work of each kernel calculation.
+set_option maxHeartbeats 0 in
+private lemma initialCount : Nat.count A 768 = 55 := by decide +kernel
+
+set_option maxHeartbeats 0 in
+private lemma enoughEarlier : 58 < Nat.count A 1156 := by
+  change 58 < Nat.count A (768 + 388)
+  rw [Nat.count_add, initialCount]
+  decide +kernel
 set_option maxRecDepth 15000 in
 set_option maxHeartbeats 1500000 in
 theorem OMA.disproof : ¬ (type_of% @OeisA108864.conjecture) := by
@@ -44,16 +53,6 @@ theorem OMA.disproof : ¬ (type_of% @OeisA108864.conjecture) := by
     rw [sigma_one_apply, Nat.sum_divisors_eq_sum_properDivisors_add_self] at hσ
     omega
   have hn : A n := ⟨by decide, by rw [pdef _ (by omega) (by omega), hs]; decide⟩
-  let S : Finset ℕ :=
-    {1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14, 15, 16, 18, 20, 21, 22, 24,
-      26, 28, 30, 32, 40, 42, 44, 50, 52, 60, 64, 68, 72, 110, 120, 126, 128, 130,
-      136, 144, 150, 152, 180, 184, 204, 228, 256, 315, 462, 496, 512, 528, 592,
-      656, 750, 884, 1012, 1024, 1155}
-  have hc : 58 < Nat.count A n := by
-    rw [Nat.count_eq_card_filter_range]
-    apply lt_of_lt_of_le (b := S.card) (by decide)
-    apply Finset.card_le_card
-    simpa [Finset.subset_iff] using (show ∀ d ∈ S, d < n ∧ A d by decide +kernel)
-  have he := hall _ hc
+  have he := hall _ (enoughEarlier.trans_le (Nat.count_monotone A (by decide : 1156 ≤ n)))
   rw [a, Nat.nth_count hn] at he
   exact (by decide : ¬Even n) he
