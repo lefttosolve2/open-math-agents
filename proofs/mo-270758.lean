@@ -3,77 +3,35 @@ import Mathlib
 
 theorem OMA.solution : type_of% @OMA.S_mo_270758.main := by
   intro n hn
-  letI : NeZero n := ⟨by omega⟩
-  dsimp only
-  have hne : (1 : ZMod n) ≠ -1 := by
-    intro h
-    have h2 : (2 : ZMod n) = 0 := by linear_combination h
-    have hv := congrArg ZMod.val h2
-    rw [show (2 : ZMod n) = (↑(2 : ℕ) : ZMod n) by norm_num,
-      ZMod.val_natCast_of_lt (by omega)] at hv
-    norm_num at hv
-  refine ⟨Finset.card_pair hne, ?_, ?_, ?_⟩
-  · intro s hs
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hs ⊢
-    rcases hs with rfl | rfl <;> simp
-  · apply top_unique
-    intro x hx
-    have h1 : (1 : ZMod n) ∈ AddSubgroup.closure (↑({1, -1} : Finset (ZMod n)) : Set (ZMod n)) :=
-      AddSubgroup.subset_closure (by simp)
-    have h := AddSubgroup.nsmul_mem _ h1 x.val
-    simpa using h
-  · intro B hB ⟨w, hw, hr, hp⟩
-    have hc : ∀ i, i < n - 1 → w i = w 0 := by
-      intro i
-      induction i with
-      | zero => simp
-      | succ i ih =>
-        intro hi
-        have hi' : i < n - 1 := by omega
-        have a := hw i hi'
-        have b := hw (i+1) hi
-        have r := hr i hi
-        simp only [Finset.mem_insert, Finset.mem_singleton] at a b
-        have he : w (i+1) = w i := by
-          rcases a with a | a <;> rcases b with b | b
-          · exact b.trans a.symm
-          · exfalso; apply r; simpa [a] using b
-          · exfalso; apply r; simpa [a] using b
-          · exact b.trans a.symm
-        exact he.trans (ih hi')
-    have hs : ∀ j, j < n - 1 → (∑ i ∈ Finset.range (j+1), w i) = (j+1 : ℕ) • w 0 := by
-      intro j hj
-      calc
-        _ = ∑ i ∈ Finset.range (j+1), w 0 := by
-          apply Finset.sum_congr rfl
-          intro i hi
-          exact hc i (by have := Finset.mem_range.mp hi; omega)
-        _ = _ := by simp
-    let f : Fin (n-1) → ZMod n := fun j => (j.val+1) • w 0
-    have hf : Function.Injective f := by
-      intro a b hab
-      have ha : a.val + 1 < n := by have := a.isLt; omega
-      have hb : b.val + 1 < n := by have := b.isLt; omega
-      have hw0 := hw 0 (by omega)
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hw0
-      have he : (↑(a.val+1) : ZMod n) = ↑(b.val+1) := by
-        rcases hw0 with h | h
-        · simpa [f, h] using hab
-        · simpa [f, h] using hab
-      have hv := congrArg ZMod.val he
-      rw [ZMod.val_natCast_of_lt ha, ZMod.val_natCast_of_lt hb] at hv
-      apply Fin.ext
-      omega
-    have hmem : ∀ j, f j ∈ B := by
-      intro j
-      change (j.val + 1) • w 0 ∈ B
-      rw [← hs j.val j.isLt]
-      exact hp j.val j.isLt
-    let g : Fin (n-1) → {x // x ∈ B} := fun j => ⟨f j, hmem j⟩
-    have hg : Function.Injective g := by
-      intro a b h
-      apply hf
-      exact congrArg Subtype.val h
-    have hcard := Fintype.card_le_of_injective g hg
-    simp only [Fintype.card_fin, Fintype.card_coe] at hcard
+  have : NeZero n := ⟨by omega⟩
+  have hne : (1 : ZMod n) ≠ -1 := fun h => by
+    have := Nat.le_of_dvd two_pos ((ZMod.natCast_eq_zero_iff 2 n).1 (by push_cast; linear_combination h))
     omega
+  refine ⟨Finset.card_pair hne, by simp [or_comm], eq_top_iff.2 fun x _ => by
+    simpa using AddSubgroup.nsmul_mem _ (AddSubgroup.subset_closure (show (1 : ZMod n) ∈ ({1, -1} : Finset _) by simp)) x.val, ?_⟩
+  rintro B hB ⟨w, hw, hr, hp⟩
+  have hc : ∀ i < n - 1, w i = w 0 := by
+    intro i
+    induction i with
+    | zero => simp
+    | succ i ih =>
+      intro hi
+      have := hw i (by omega)
+      have := hw (i + 1) hi
+      have := hr i hi
+      rw [← ih (by omega)]
+      simp at *
+      rcases ‹w i = 1 ∨ _› with h | h <;> simp_all
+  have h0 : w 0 * w 0 = 1 := by rcases (by simpa using hw 0 (by omega) : w 0 = 1 ∨ w 0 = -1) with h | h <;> simp [h]
+  have := Finset.card_le_card_of_injOn (fun j : ℕ => ((j + 1 : ℕ) : ZMod n) * w 0) (s := Finset.range (n - 1)) (t := B)
+    (fun j hj => by
+      simp at hj
+      simpa [Finset.sum_congr rfl fun i (hi : i ∈ Finset.range (j + 1)) => hc i (by simp at hi; omega)] using hp j hj) (fun a ha b hb h => by
+      have := congrArg (· * w 0) h
+      simp only [mul_assoc, h0, mul_one] at this
+      have := congrArg ZMod.val this
+      simp at ha hb
+      rw [ZMod.val_natCast_of_lt (by omega), ZMod.val_natCast_of_lt (by omega)] at this
+      omega)
+  simp at this
+  omega
