@@ -1,23 +1,21 @@
 import OMAStatements.S_oeis_a207598
 import Mathlib
 
+open OMA.S_oeis_a207598 PowerSeries
+
 namespace A207598Aux
 
 def RS : List ℕ := [25, 27, 28, 29, 30, 31, 51, 54, 55, 57, 59, 60, 61, 62, 63, 76, 77, 78, 79, 89, 91, 92, 93, 94, 95, 102, 103, 108, 109, 110, 111, 115, 118, 119, 121, 123, 124, 125, 126, 127]
 
-open OMA.S_oeis_a207598 in
 lemma rows_eq : rows 7 0 2 = RS := by decide +kernel
 
-open OMA.S_oeis_a207598 in
 def cnt (rs : List ℕ) : ℕ → ℕ → ℕ
   | 0, _ => 1
   | h + 1, r => ((below rs r).map (cnt rs h)).sum
 
-open OMA.S_oeis_a207598 in
 lemma cnt_succ (rs : List ℕ) (h r : ℕ) :
     cnt rs (h + 1) r = ((below rs r).map (cnt rs h)).sum := rfl
 
-open OMA.S_oeis_a207598 in
 lemma len_tails (rs : List ℕ) (h : ℕ) : ∀ r : ℕ, (tails rs h r).length = cnt rs h r := by
   induction h with
   | zero =>
@@ -38,7 +36,6 @@ lemma flat_len (rs : List ℕ) (T : List (List ℕ)) :
     rw [List.flatMap_cons, List.length_append, List.length_map, ih, List.length_cons]
     ring
 
-open OMA.S_oeis_a207598 in
 lemma sum_lin (rs : List ℕ) (h : ℕ)
     (hP : ∀ s ∈ rs, cnt rs (h + 5) s + 10 * cnt rs (h + 3) s + 5 * cnt rs (h + 1) s
       = 5 * cnt rs (h + 4) s + 10 * cnt rs (h + 2) s + cnt rs h s) :
@@ -59,7 +56,6 @@ lemma sum_lin (rs : List ℕ) (h : ℕ)
     simp only [List.map_cons, List.sum_cons]
     omega
 
-open OMA.S_oeis_a207598 in
 lemma allP (rs : List ℕ)
     (hb : ∀ s ∈ rs, cnt rs 5 s + 10 * cnt rs 3 s + 5 * cnt rs 1 s
       = 5 * cnt rs 4 s + 10 * cnt rs 2 s + cnt rs 0 s) :
@@ -79,19 +75,16 @@ lemma base : ∀ s ∈ RS, cnt RS 5 s + 10 * cnt RS 3 s + 5 * cnt RS 1 s
 
 lemma mem_full : (2 ^ 7 - 1) ∈ RS := by decide +kernel
 
-open OMA.S_oeis_a207598 in
 lemma a_succ (n : ℕ) : a (n + 1) = ((RS.length * cnt RS n (2 ^ 7 - 1) : ℕ) : ℤ) := by
   have h : a (n + 1) = (((rows 7 0 2).flatMap fun r =>
       (tails (rows 7 0 2) n (2 ^ 7 - 1)).map (r :: ·)).length : ℤ) := rfl
   rw [h, flat_len, len_tails, rows_eq]
 
-open OMA.S_oeis_a207598 in
 lemma vals : a 0 = 0 ∧ a 1 = 40 ∧ a 2 = 1600 ∧ a 3 = 9240 ∧ a 4 = 30400 ∧ a 5 = 75400 :=
   ⟨rfl, (a_succ 0).trans (by decide +kernel), (a_succ 1).trans (by decide +kernel),
     (a_succ 2).trans (by decide +kernel), (a_succ 3).trans (by decide +kernel),
     (a_succ 4).trans (by decide +kernel)⟩
 
-open OMA.S_oeis_a207598 in
 lemma a_rec (n : ℕ) : a (n + 6) = 5 * a (n + 5) - 10 * a (n + 4) + 10 * a (n + 3)
     - 5 * a (n + 2) + a (n + 1) := by
   have hP := allP RS base n (2 ^ 7 - 1) mem_full
@@ -112,7 +105,6 @@ lemma a_rec (n : ℕ) : a (n + 6) = 5 * a (n + 5) - 10 * a (n + 4) + 10 * a (n +
 
 end A207598Aux
 
-open OMA.S_oeis_a207598 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a207598.main := by
   refine ⟨?_, A207598Aux.a_rec⟩
   obtain ⟨v0, v1, v2, v3, v4, v5⟩ := A207598Aux.vals
@@ -125,8 +117,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a207598.main := by
     simp only [map_neg, map_ofNat, map_one]; ring
   rw [hD, hN]
   ext n
-  simp only [mul_add, map_add, ← mul_assoc, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mul_C,
-    PowerSeries.coeff_mk, PowerSeries.coeff_C]
+  simp only [mul_add, map_add, ← mul_assoc, coeff_mul_X_pow', coeff_mul_C,
+    coeff_mk, coeff_C]
   rcases n with _ | _ | _ | _ | _ | _ | n
   · simp [v0]
   · simp [v0, v1]
