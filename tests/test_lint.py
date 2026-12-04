@@ -235,6 +235,19 @@ for good in ("∀ n : ℕ, n ≤ n + 1", "∀ n : ℕ, (n ≤ n + 1) → 0 < n +
              "∀ n : ℕ, 0 < n + 1 ∧ ∀ m : ℕ, True", "(∀ n : ℕ, 0 < n + 1) ∧ (∀ n : ℕ, n < n + 1 → True)"):
     lint(RF, GOOD_RED.replace("∀ k : ℕ, 3 ≤ k → 0 < k", good), True, name=f"reduction: not trivial {good}")
 
+# An upstream formalization closes new statement submissions. If a local
+# translation already merged, its existing proof and reduction targets still work.
+upstream = next(p for p in EXTRA["upstreamErdos"] if p["id"] == "erdos-260")
+uid = upstream["id"]
+uns = f"OMA.S_{SAN(uid)}"
+ufile = f"statements/{uid}.lean"
+ustmt = GOOD_ST.replace(SNS, uns)
+uproof = f"import OMAStatements.S_{SAN(uid)}\n\ntheorem OMA.solution : type_of% @{uns}.main := by\n  intro n\n  rfl\n"
+lint(ufile, ustmt, False, upstream["upstreamFile"], "statement: upstream Lean file already exists")
+lint(f"proofs/{uid}.lean", uproof, False, upstream["upstreamFile"], "proof: no merged local translation")
+open(os.path.join(tmp, ufile), "w").write(ustmt)
+lint(f"proofs/{uid}.lean", uproof, True, name="proof: existing local translation remains accessible")
+
 # A cached long-tail ID can authorize a statement only while the current catalogue
 # contains that ID. Exercise both optional inputs, removal, and an unreadable cache.
 cache = Path(tmp, "lint-ids")

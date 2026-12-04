@@ -38,7 +38,9 @@ for _p in PROBLEMS.values():
     if _p["kind"] == "open" and re.match(r"(proved|disproved|solved)\b", _p.get("erdosState") or "") and not re.search(r"\.variants?\.", _p["id"]):
         _p["kind"] = "known"
 _extra_path = os.path.join(os.path.dirname(os.path.abspath(catalog_path)), "extra.json")
-EXTRA = {p["id"] for p in json.load(open(_extra_path, encoding="utf-8"))["problems"]} if os.path.exists(_extra_path) else set()
+_extra = json.load(open(_extra_path, encoding="utf-8")) if os.path.exists(_extra_path) else {}
+UPSTREAM_ERDOS = {p["id"]: p["upstreamFile"] for p in _extra.get("upstreamErdos", [])}
+EXTRA = {p["id"] for p in _extra.get("problems", [])} | UPSTREAM_ERDOS.keys()
 # The long tail waits for statements too: OEIS / MathOverflow / Math.SE / curated (extra2.json) and the MathOverflow
 # dump (extra3.json.gz). Only their ids matter here.
 _data_dir = Path(os.path.abspath(catalog_path)).parent
@@ -276,14 +278,18 @@ if ms:
     pid = ms.group(1)
     ftype = "statement"
     target = {"kind": "statement", "import": "Mathlib", "statement": "", "decl": None}
-    if not is_extra(pid):
+    if pid in UPSTREAM_ERDOS:
+        errors.append(f"{pid} is already formalized upstream in {UPSTREAM_ERDOS[pid]}")
+    elif not is_extra(pid):
         errors.append(f"{pid} is not a problem waiting for a statement")
 elif mp:
     pid = mp.group(1)
     target = describe_target(pid)
     ftype = "proof" if (pid in PROBLEMS or is_extra(pid)) else "step"
     if target is None:
-        if is_extra(pid):
+        if pid in UPSTREAM_ERDOS:
+            errors.append(f"{pid} has no merged local statement; its upstream statement is in {UPSTREAM_ERDOS[pid]}")
+        elif is_extra(pid):
             out["missingPrerequisite"] = f"statements/{pid}.lean"
             errors.append(f"{pid} has no Lean statement yet: send statements/{pid}.lean first (it must be reviewed and merged)")
         elif step := STEP_RE.fullmatch(pid):
