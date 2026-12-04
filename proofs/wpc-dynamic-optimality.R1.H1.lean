@@ -12,15 +12,15 @@ discharges `n = 0`, `n = 1`, and `requests = []`, and consolidates `D := C`.
 
 open OMA.S_wpc_dynamic_optimality hiding Tree
 
-private abbrev STree := OMA.S_wpc_dynamic_optimality.Tree
+private abbrev q1 := OMA.S_wpc_dynamic_optimality.Tree
 
 private def framesInorder {α : Type} : List α → List (Frame α) → List α
   | mid, [] => mid
   | mid, .fromLeft p r :: rest => framesInorder (mid ++ p :: r.inorder) rest
   | mid, .fromRight l p :: rest => framesInorder (l.inorder ++ p :: mid) rest
 
-private lemma splayUp_inorder {α : Type} (key : α) :
-    ∀ (anc : List (Frame α)) (l r : STree α),
+private lemma q2 {α : Type} (key : α) :
+    ∀ (anc : List (Frame α)) (l r : q1 α),
       (splayUp key l r anc).inorder = framesInorder (l.inorder ++ key :: r.inorder) anc := by
   intro anc
   induction hlen : anc.length using Nat.strong_induction_on generalizing anc with
@@ -49,7 +49,7 @@ private lemma splayUp_inorder {α : Type} (key : α) :
       rw [ih rest.length (by simp [← hlen]) rest rfl]
       simp only [OMA.S_wpc_dynamic_optimality.Tree.inorder, List.append_assoc, List.cons_append]
 
-private lemma search_of_sorted_mem {n : ℕ} (target : Fin n) (t : STree (Fin n)) :
+private lemma q3 {n : ℕ} (target : Fin n) (t : q1 (Fin n)) :
     t.inorder.Pairwise (· < ·) → target ∈ t.inorder →
     ∀ anc : List (Frame (Fin n)),
       ∃ hit : SearchHit (Fin n),
@@ -97,14 +97,14 @@ private lemma search_of_sorted_mem {n : ℕ} (target : Fin n) (t : STree (Fin n)
         exact hsearch
       · simpa only [framesInorder, OMA.S_wpc_dynamic_optimality.Tree.inorder] using hfr
 
-private lemma pairwise_lt_finRange (n : ℕ) : (List.finRange n).Pairwise (· < ·) := by
+private lemma q4 (n : ℕ) : (List.finRange n).Pairwise (· < ·) := by
   rw [List.pairwise_iff_getElem]
   intro i j hi hj hij
   simp only [List.getElem_finRange, Fin.lt_def]
   exact hij
 
-private lemma exists_splayCost_of_isBST {n : ℕ} (requests : List (Fin n)) :
-    ∀ initial : STree (Fin n), IsBST initial → ∃ cost : ℕ, splayCost requests initial = some cost := by
+private lemma q5 {n : ℕ} (requests : List (Fin n)) :
+    ∀ initial : q1 (Fin n), IsBST initial → ∃ cost : ℕ, splayCost requests initial = some cost := by
   induction requests with
   | nil =>
     intro initial _
@@ -113,27 +113,27 @@ private lemma exists_splayCost_of_isBST {n : ℕ} (requests : List (Fin n)) :
     intro initial hbst
     have hsort : initial.inorder.Pairwise (· < ·) := by
       rw [hbst]
-      exact pairwise_lt_finRange n
+      exact q4 n
     have hmem : target ∈ initial.inorder := by
       rw [hbst]
       exact List.mem_finRange target
-    obtain ⟨hit, hsearch, hfr⟩ := search_of_sorted_mem target initial hsort hmem []
+    obtain ⟨hit, hsearch, hfr⟩ := q3 target initial hsort hmem []
     have hnext_bst : IsBST (splayUp hit.key hit.left hit.right hit.ancestors) := by
       unfold IsBST
-      rw [splayUp_inorder, hfr]
+      rw [q2, hfr]
       exact hbst
     obtain ⟨rem, hrem⟩ := ih (splayUp hit.key hit.left hit.right hit.ancestors) hnext_bst
     refine ⟨1 + 2 * hit.ancestors.length + rem, ?_⟩
     simp [splayCost, hsearch, hrem]
 
-private lemma offlineRun_length_le {α : Type} [Ord α] {t : STree α} {reqs : List α} {c : ℕ}
+private lemma q6 {α : Type} [Ord α] {t : q1 α} {reqs : List α} {c : ℕ}
     (h : OfflineRun t reqs c) : reqs.length ≤ c := by
   induction h with
   | done _ => simp
   | rotate _ _ ih => omega
   | access _ _ ih => simp; omega
 
-private lemma tree_eq_empty_of_inorder_nil {α : Type} {t : STree α} (h : t.inorder = []) :
+private lemma q7 {α : Type} {t : q1 α} (h : t.inorder = []) :
     t = .empty := by
   cases t with
   | empty => rfl
@@ -141,7 +141,7 @@ private lemma tree_eq_empty_of_inorder_nil {α : Type} {t : STree α} (h : t.ino
     have hlen := congrArg List.length h
     simp [OMA.S_wpc_dynamic_optimality.Tree.inorder] at hlen
 
-private lemma isBST_fin_one {t : STree (Fin 1)} (h : IsBST t) :
+private lemma q8 {t : q1 (Fin 1)} (h : IsBST t) :
     t = .node .empty 0 .empty := by
   cases t with
   | empty =>
@@ -151,15 +151,15 @@ private lemma isBST_fin_one {t : STree (Fin 1)} (h : IsBST t) :
       have h1 := congrArg List.length h
       simp [OMA.S_wpc_dynamic_optimality.Tree.inorder, List.length_finRange] at h1
       omega
-    have hl : l = .empty := tree_eq_empty_of_inorder_nil (List.eq_nil_of_length_eq_zero (by omega))
-    have hr : r = .empty := tree_eq_empty_of_inorder_nil (List.eq_nil_of_length_eq_zero (by omega))
+    have hl : l = .empty := q7 (List.eq_nil_of_length_eq_zero (by omega))
+    have hr : r = .empty := q7 (List.eq_nil_of_length_eq_zero (by omega))
     have hk : k = 0 := Subsingleton.elim k 0
     subst hl
     subst hr
     subst hk
     rfl
 
-private lemma splayCost_fin_one (requests : List (Fin 1)) :
+private lemma q9 (requests : List (Fin 1)) :
     splayCost requests (.node .empty 0 .empty) = some requests.length := by
   induction requests with
   | nil => rfl
@@ -182,15 +182,15 @@ theorem OMA.solution : OMA.R_wpc_dynamic_optimality_R1.H1 := by
       exact Fin.elim0 a
     · by_cases hn1 : n = 1
       · subst hn1
-        have hinit : initial = .node .empty 0 .empty := isBST_fin_one hbst
-        refine ⟨(a :: rest).length, by rw [hinit]; exact splayCost_fin_one (a :: rest),
+        have hinit : initial = .node .empty 0 .empty := q8 hbst
+        refine ⟨(a :: rest).length, by rw [hinit]; exact q9 (a :: rest),
           fun offlineInitial offlineCost _ hoff => ?_⟩
-        have hlen := offlineRun_length_le hoff
+        have hlen := q6 hoff
         have h1 : (a :: rest).length ≤ C * offlineCost :=
           hlen.trans (Nat.le_mul_of_pos_left offlineCost hC)
         omega
       · have hn2 : 2 ≤ n := by omega
-        obtain ⟨cost, hcost⟩ := exists_splayCost_of_isBST (a :: rest) initial hbst
+        obtain ⟨cost, hcost⟩ := q5 (a :: rest) initial hbst
         refine ⟨cost, hcost, fun offlineInitial offlineCost hoffBst hoff => ?_⟩
         have hle := hbound n hn2 initial (a :: rest) hbst (List.cons_ne_nil a rest) cost hcost
           offlineInitial offlineCost hoffBst hoff

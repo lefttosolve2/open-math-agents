@@ -21,12 +21,11 @@ by showing both sides are equivalent to
 -- Upstream: formal-conjectures FormalConjectures/Wikipedia/AgohGiuga.lean:262 (declaration AgohGiuga.isStrongGiuga_iff)
 -- Original proof: @TheWaler. Shortening: @vailKAKO.
 
-namespace AgohGiugaStrongProof
 
 open AgohGiuga
 open scoped Nat
 
-private lemma dvd_of_squarefree_forall_primeFactors_dvd {n m : ℕ} (hsq : Squarefree n)
+private lemma q1 {n m : ℕ} (hsq : Squarefree n)
     (h : ∀ p ∈ n.primeFactors, p ∣ m) : n ∣ m := by
   by_cases hm : m = 0
   · simp [hm]
@@ -34,7 +33,7 @@ private lemma dvd_of_squarefree_forall_primeFactors_dvd {n m : ℕ} (hsq : Squar
   intro p hp
   exact Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp, h p hp, hm⟩
 
-private lemma squarefree_of_forall_primeFactors_dvd_div_sub_one {n : ℕ} (hn0 : n ≠ 0)
+private lemma q2 {n : ℕ} (hn0 : n ≠ 0)
     (h : ∀ p ∈ n.primeFactors, p ∣ n / p - 1) : Squarefree n := by
   rw [Nat.squarefree_iff_prime_squarefree]
   intro p hp hpp
@@ -51,7 +50,7 @@ private lemma squarefree_of_forall_primeFactors_dvd_div_sub_one {n : ℕ} (hn0 :
     exact (Nat.dvd_add_right hdvd1).mp (hadd.symm ▸ hdvd2)
   exact hp.not_dvd_one h1
 
-private lemma sum_range_pow_zmod_mul (q d k : ℕ) :
+private lemma q3 (q d k : ℕ) :
     ((∑ i ∈ Finset.range (q * d), i ^ k : ℕ) : ZMod d) =
       (q : ZMod d) * ∑ r ∈ Finset.range d, (r : ZMod d) ^ k := by
   induction q with
@@ -68,7 +67,7 @@ private lemma sum_range_pow_zmod_mul (q d k : ℕ) :
     push_cast
     ring
 
-private lemma sum_Ioo_eq_sum_range {n k : ℕ} (hk : 0 < k) :
+private lemma q4 {n k : ℕ} (hk : 0 < k) :
     ∑ i ∈ Finset.Ioo 0 n, i ^ k = ∑ i ∈ Finset.range n, i ^ k := by
   by_cases hn : n = 0
   · subst hn; simp
@@ -78,7 +77,7 @@ private lemma sum_Ioo_eq_sum_range {n k : ℕ} (hk : 0 < k) :
     omega
   rw [hrange, Finset.sum_insert (by simp), zero_pow hk.ne', zero_add]
 
-private lemma sum_range_pow_zmod {p k : ℕ} (hp : p.Prime) (hk : 0 < k) :
+private lemma q5 {p k : ℕ} (hp : p.Prime) (hk : 0 < k) :
     ∑ r ∈ Finset.range p, (r : ZMod p) ^ k = if p - 1 ∣ k then -1 else 0 := by
   have : Fact p.Prime := ⟨hp⟩
   have hrange : ∑ r ∈ Finset.range p, (r : ZMod p) ^ k = ∑ x : ZMod p, x ^ k := by
@@ -107,7 +106,7 @@ private lemma sum_range_pow_zmod {p k : ℕ} (hp : p.Prime) (hk : 0 < k) :
       simp [unitsEmbedding, ← himage, Finset.sum_map]
     _ = _ := by simpa using FiniteField.sum_pow_units (ZMod p) k
 
-private lemma sum_primeFactors_iff_char {n : ℕ} (hn : n.Composite) :
+private lemma q6 {n : ℕ} (hn : n.Composite) :
     (∃ m : ℕ, ∑ p ∈ n.primeFactors, (1 / p : ℚ) - 1 / n = m) ↔
       Squarefree n ∧ ∀ p ∈ n.primeFactors, p ∣ n / p - 1 := by
   have hn1 : 1 < n := hn.1
@@ -164,12 +163,12 @@ private lemma sum_primeFactors_iff_char {n : ℕ} (hn : n.Composite) :
   · intro hdvd
     have hall : ∀ p ∈ n.primeFactors, p ∣ n / p - 1 := fun p hp =>
       (hp_sum_iff p hp).mp (dvd_trans (Nat.dvd_of_mem_primeFactors hp) hdvd)
-    exact ⟨squarefree_of_forall_primeFactors_dvd_div_sub_one hn0 hall, hall⟩
+    exact ⟨q2 hn0 hall, hall⟩
   · rintro ⟨hsq, hall⟩
-    exact dvd_of_squarefree_forall_primeFactors_dvd hsq fun p hp =>
+    exact q1 hsq fun p hp =>
       (hp_sum_iff p hp).mpr (hall p hp)
 
-private lemma isStrongGiuga_iff_char {a : ℕ} (ha : a.Composite) :
+private lemma q7 {a : ℕ} (ha : a.Composite) :
     IsStrongGiuga a ↔ Squarefree a ∧ ∀ p ∈ a.primeFactors, (p - 1) ∣ (a - 1) ∧ p ∣ a / p - 1 := by
   have ha1 : 1 < a := ha.1
   have ha0 : a ≠ 0 := by omega
@@ -181,39 +180,38 @@ private lemma isStrongGiuga_iff_char {a : ℕ} (ha : a.Composite) :
     have : Fact p.Prime := ⟨hp⟩
     have hpa : p ∣ a := Nat.dvd_of_mem_primeFactors hp_mem
     have hge1 : 1 ≤ a / p := Nat.div_pos (Nat.le_of_dvd (by omega) hpa) hp.pos
-    rw [sum_Ioo_eq_sum_range ha_sub_pos, ← ZMod.natCast_eq_zero_iff]
+    rw [q4 ha_sub_pos, ← ZMod.natCast_eq_zero_iff]
     have hsum_mod : ((∑ i ∈ Finset.range a, i ^ (a - 1) : ℕ) : ZMod p) =
         ((a / p : ℕ) : ZMod p) * ∑ r ∈ Finset.range p, (r : ZMod p) ^ (a - 1) := by
-      have h := sum_range_pow_zmod_mul (a / p) p (a - 1)
+      have h := q3 (a / p) p (a - 1)
       rwa [Nat.div_mul_cancel hpa] at h
     rw [Nat.cast_add, Nat.cast_one, hsum_mod]
     by_cases hdvd : p - 1 ∣ a - 1
-    · rw [sum_range_pow_zmod hp ha_sub_pos, if_pos hdvd, mul_neg_one,
+    · rw [q5 hp ha_sub_pos, if_pos hdvd, mul_neg_one,
         ← ZMod.natCast_eq_zero_iff (a / p - 1) p, Nat.cast_sub hge1, Nat.cast_one]
       constructor
       · intro h
         exact ⟨hdvd, by linear_combination -h⟩
       · rintro ⟨_, h⟩
         linear_combination -h
-    · rw [sum_range_pow_zmod hp ha_sub_pos, if_neg hdvd, mul_zero, add_zero]
+    · rw [q5 hp ha_sub_pos, if_neg hdvd, mul_zero, add_zero]
       exact ⟨fun h => absurd h one_ne_zero, fun h => absurd h.1 hdvd⟩
   constructor
   · rintro ⟨_, hdvd⟩
     have hall : ∀ p ∈ a.primeFactors, (p - 1) ∣ (a - 1) ∧ p ∣ a / p - 1 := fun p hp =>
       (hp_iff p hp).mp (dvd_trans (Nat.dvd_of_mem_primeFactors hp) hdvd)
-    exact ⟨squarefree_of_forall_primeFactors_dvd_div_sub_one ha0 fun p hp => (hall p hp).2, hall⟩
+    exact ⟨q2 ha0 fun p hp => (hall p hp).2, hall⟩
   · rintro ⟨hsq, hall⟩
-    refine ⟨ha, dvd_of_squarefree_forall_primeFactors_dvd hsq fun p hp => ?_⟩
+    refine ⟨ha, q1 hsq fun p hp => ?_⟩
     exact (hp_iff p hp).mpr (hall p hp)
 
-end AgohGiugaStrongProof
 
-open AgohGiuga AgohGiugaStrongProof
+open AgohGiuga
 
 theorem OMA.solution : type_of% @AgohGiuga.isStrongGiuga_iff := by
   intro a ha
   have ha0 : a ≠ 0 := by have := ha.1; omega
-  rw [isStrongGiuga_iff_char ha, korselts_criterion a ha, sum_primeFactors_iff_char ha]
+  rw [q7 ha, korselts_criterion a ha, q6 ha]
   constructor
   · rintro ⟨hsq, hall⟩
     refine ⟨⟨hsq, fun p hp hpa => (hall p (Nat.mem_primeFactors.mpr ⟨hp, hpa, ha0⟩)).1⟩,

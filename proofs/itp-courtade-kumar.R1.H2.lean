@@ -4,12 +4,11 @@ import Mathlib
 open Real Finset
 -- Step itp-courtade-kumar.R1.H2: finite-sum entropy decomposition of mutual information.
 
-namespace CourtadeKumarBridge
 
 open OMA.S_itp_courtade_kumar
 open scoped BigOperators
 
-lemma bitFlipKernel_pos {n : ℕ} {p : ℝ} (hp : 0 < p) (hp' : p < (1 : ℝ) / 2)
+lemma q1 {n : ℕ} {p : ℝ} (hp : 0 < p) (hp' : p < (1 : ℝ) / 2)
     (x y : Cube n) : 0 < bitFlipKernel p x y := by
   unfold bitFlipKernel
   apply prod_pos
@@ -18,7 +17,7 @@ lemma bitFlipKernel_pos {n : ℕ} {p : ℝ} (hp : 0 < p) (hp' : p < (1 : ℝ) / 
   · linarith
   · exact hp
 
-lemma jointProbability_nonneg {n : ℕ} {p : ℝ} (hp : 0 < p) (hp' : p < (1 : ℝ) / 2)
+lemma q2 {n : ℕ} {p : ℝ} (hp : 0 < p) (hp' : p < (1 : ℝ) / 2)
     (f : Cube n → Bool) (b : Bool) (y : Cube n) :
     0 ≤ jointProbability p f b y := by
   unfold jointProbability cubeAverage
@@ -26,11 +25,11 @@ lemma jointProbability_nonneg {n : ℕ} {p : ℝ} (hp : 0 < p) (hp' : p < (1 : �
   · apply sum_nonneg
     intro x _
     split_ifs
-    · exact (bitFlipKernel_pos hp hp' x y).le
+    · exact (q1 hp hp' x y).le
     · exact le_rfl
   · positivity
 
-lemma mi_term_eq {n : ℕ} {p : ℝ} (hp : 0 < p) (hp' : p < (1 : ℝ) / 2)
+lemma q3 {n : ℕ} {p : ℝ} (hp : 0 < p) (hp' : p < (1 : ℝ) / 2)
     (f : Cube n → Bool) (b : Bool) (y : Cube n) :
     (if 0 < jointProbability p f b y then
       jointProbability p f b y * log (jointProbability p f b y /
@@ -44,31 +43,30 @@ lemma mi_term_eq {n : ℕ} {p : ℝ} (hp : 0 < p) (hp' : p < (1 : ℝ) / 2)
     have hfb : 0 < functionMarginal p f b := by
       have hle : jointProbability p f b y ≤ functionMarginal p f b := by
         unfold functionMarginal
-        exact single_le_sum (fun y' _ => jointProbability_nonneg hp hp' f b y')
+        exact single_le_sum (fun y' _ => q2 hp hp' f b y')
           (mem_univ y)
       exact lt_of_lt_of_le hpos hle
     have hob : 0 < observationMarginal p f y := by
       have hle : jointProbability p f b y ≤ observationMarginal p f y := by
         unfold observationMarginal
-        exact single_le_sum (fun b' _ => jointProbability_nonneg hp hp' f b' y)
+        exact single_le_sum (fun b' _ => q2 hp hp' f b' y)
           (mem_univ b)
       exact lt_of_lt_of_le hpos hle
     rw [log_div hpos.ne' (mul_pos hfb hob).ne', log_mul hfb.ne' hob.ne']
     ring
   · rw [if_neg hpos]
     have hzero : jointProbability p f b y = 0 :=
-      le_antisymm (not_lt.mp hpos) (jointProbability_nonneg hp hp' f b y)
+      le_antisymm (not_lt.mp hpos) (q2 hp hp' f b y)
     simp [hzero]
 
-end CourtadeKumarBridge
 
-open OMA.S_itp_courtade_kumar CourtadeKumarBridge in
+open OMA.S_itp_courtade_kumar in
 open scoped BigOperators in
 theorem OMA.solution : OMA.R_itp_courtade_kumar_R1.H2 := by
   intro n p hp hp' f
   unfold mutualInformation
   congr 1
-  simp_rw [mi_term_eq hp hp' f, sum_sub_distrib]
+  simp_rw [q3 hp hp' f, sum_sub_distrib]
   have hB : (∑ b : Bool, ∑ y : Cube n,
       jointProbability p f b y * log (functionMarginal p f b)) =
       -∑ b : Bool, negMulLog (functionMarginal p f b) := by

@@ -1,8 +1,7 @@
 import OMAReductions.R_arxiv_1804_07104_R1
 
-namespace OMA.Proof_arxiv_1804_07104_R1_H1
 
-private lemma mul_inv_mod {n s t : ℕ} (hn : 2 ≤ n) (hst : (s * t) % n = 1) (j : ℕ) (hj : j < n) :
+private lemma q1 {n s t : ℕ} (hn : 2 ≤ n) (hst : (s * t) % n = 1) (j : ℕ) (hj : j < n) :
     ((j * s) % n * t) % n = j := by
   calc ((j * s) % n * t) % n
       = (j * s * t) % n := Nat.mod_mul_mod (j * s) t n
@@ -11,41 +10,41 @@ private lemma mul_inv_mod {n s t : ℕ} (hn : 2 ≤ n) (hst : (s * t) % n = 1) (
     _ = (j * 1) % n := by rw [hst]
     _ = j := by rw [mul_one, Nat.mod_eq_of_lt hj]
 
-private def tourFun (n s : ℕ) (hn : 2 ≤ n) (k : Fin (2 * n)) : Fin (2 * n) :=
+private def q2 (n s : ℕ) (hn : 2 ≤ n) (k : Fin (2 * n)) : Fin (2 * n) :=
   if k.val % 2 = 0 then
     ⟨2 * ((k.val / 2 * s) % n), by have := Nat.mod_lt (k.val / 2 * s) (show 0 < n by omega); omega⟩
   else
     ⟨2 * n - 1 - 2 * ((k.val / 2 * s) % n), by
       have := Nat.mod_lt (k.val / 2 * s) (show 0 < n by omega); omega⟩
 
-private def tourInv (n t : ℕ) (hn : 2 ≤ n) (x : Fin (2 * n)) : Fin (2 * n) :=
+private def q3 (n t : ℕ) (hn : 2 ≤ n) (x : Fin (2 * n)) : Fin (2 * n) :=
   if x.val % 2 = 0 then
     ⟨2 * ((x.val / 2 * t) % n), by have := Nat.mod_lt (x.val / 2 * t) (show 0 < n by omega); omega⟩
   else
     ⟨2 * (((2 * n - 1 - x.val) / 2 * t) % n) + 1, by
       have := Nat.mod_lt ((2 * n - 1 - x.val) / 2 * t) (show 0 < n by omega); omega⟩
 
-private lemma tourFun_val (n s : ℕ) (hn : 2 ≤ n) (k : Fin (2 * n)) :
-    (tourFun n s hn k).val =
+private lemma q4 (n s : ℕ) (hn : 2 ≤ n) (k : Fin (2 * n)) :
+    (q2 n s hn k).val =
       if k.val % 2 = 0 then 2 * ((k.val / 2 * s) % n)
       else 2 * n - 1 - 2 * ((k.val / 2 * s) % n) := by
-  unfold tourFun
+  unfold q2
   split_ifs <;> rfl
 
-private lemma tourInv_val (n t : ℕ) (hn : 2 ≤ n) (x : Fin (2 * n)) :
-    (tourInv n t hn x).val =
+private lemma q5 (n t : ℕ) (hn : 2 ≤ n) (x : Fin (2 * n)) :
+    (q3 n t hn x).val =
       if x.val % 2 = 0 then 2 * ((x.val / 2 * t) % n)
       else 2 * (((2 * n - 1 - x.val) / 2 * t) % n) + 1 := by
-  unfold tourInv
+  unfold q3
   split_ifs <;> rfl
 
-private def tourEquiv (n s t : ℕ) (hn : 2 ≤ n) (hst : (s * t) % n = 1) :
+private def q6 (n s t : ℕ) (hn : 2 ≤ n) (hst : (s * t) % n = 1) :
     Fin (2 * n) ≃ Fin (2 * n) where
-  toFun := tourFun n s hn
-  invFun := tourInv n t hn
+  toFun := q2 n s hn
+  invFun := q3 n t hn
   left_inv k := by
     ext
-    rw [tourInv_val, tourFun_val]
+    rw [q5, q4]
     set j := k.val / 2
     have hj : j < n := by omega
     set r := (j * s) % n
@@ -54,16 +53,16 @@ private def tourEquiv (n s t : ℕ) (hn : 2 ≤ n) (hst : (s * t) % n = 1) :
     · simp only [hev, ↓reduceIte]
       have h2r_ev : (2 * r) % 2 = 0 := by omega
       simp only [h2r_ev, ↓reduceIte, show (2 * r) / 2 = r by omega]
-      rw [mul_inv_mod hn hst j hj]
+      rw [q1 hn hst j hj]
       omega
     · simp only [hev, ↓reduceIte]
       have hodd : ¬ (2 * n - 1 - 2 * r) % 2 = 0 := by omega
       simp only [hodd, ↓reduceIte, show (2 * n - 1 - (2 * n - 1 - 2 * r)) / 2 = r by omega]
-      rw [mul_inv_mod hn hst j hj]
+      rw [q1 hn hst j hj]
       omega
   right_inv x := by
     ext
-    rw [tourFun_val, tourInv_val]
+    rw [q4, q5]
     have hts : (t * s) % n = 1 := by rw [mul_comm]; exact hst
     by_cases hev : x.val % 2 = 0
     · simp only [hev, ↓reduceIte]
@@ -72,7 +71,7 @@ private def tourEquiv (n s t : ℕ) (hn : 2 ≤ n) (hst : (s * t) % n = 1) :
       set j := (r * t) % n
       have h2j_ev : (2 * j) % 2 = 0 := by omega
       simp only [h2j_ev, ↓reduceIte, show (2 * j) / 2 = j by omega]
-      rw [mul_inv_mod hn hts r hr]
+      rw [q1 hn hts r hr]
       omega
     · simp only [hev, ↓reduceIte]
       set r := (2 * n - 1 - x.val) / 2
@@ -80,10 +79,10 @@ private def tourEquiv (n s t : ℕ) (hn : 2 ≤ n) (hst : (s * t) % n = 1) :
       set j := (r * t) % n
       have hodd : ¬ (2 * j + 1) % 2 = 0 := by omega
       simp only [hodd, ↓reduceIte, show (2 * j + 1) / 2 = j by omega]
-      rw [mul_inv_mod hn hts r hr]
+      rw [q1 hn hts r hr]
       omega
 
-private lemma finRotate_val {N : ℕ} (hN : 2 ≤ N) (k : Fin N) :
+private lemma q7 {N : ℕ} (hN : 2 ≤ N) (k : Fin N) :
     (finRotate N k).val = (k.val + 1) % N := by
   obtain ⟨m, rfl⟩ : ∃ m, N = m + 2 := ⟨N - 2, by omega⟩
   rw [finRotate_apply, Fin.val_add]
@@ -91,11 +90,9 @@ private lemma finRotate_val {N : ℕ} (hN : 2 ≤ N) (k : Fin N) :
     simp [Nat.mod_eq_of_lt (show 1 < m + 2 by omega)]
   rw [h1]
 
-end OMA.Proof_arxiv_1804_07104_R1_H1
 
 theorem OMA.solution : OMA.R_arxiv_1804_07104_R1.H1 := by
   intro n s hn hsn hcop hp_center hp_low hp_high
-  open OMA.Proof_arxiv_1804_07104_R1_H1 in
   have : NeZero n := ⟨by omega⟩
   have : Fact (1 < n) := ⟨by omega⟩
   have hunit : IsUnit (s : ZMod n) := (ZMod.isUnit_iff_coprime s n).mpr hcop.symm
@@ -110,10 +107,10 @@ theorem OMA.solution : OMA.R_arxiv_1804_07104_R1.H1 := by
     have hv := congrArg ZMod.val hmul
     rw [ZMod.val_natCast, ZMod.val_one] at hv
     exact hv
-  refine ⟨tourEquiv n s t hn hst, fun k => ?_⟩
-  have hrot : (finRotate (2 * n) k).val = (k.val + 1) % (2 * n) := finRotate_val (by omega) k
-  change ((tourFun n s hn k).val + 1 + ((tourFun n s hn (finRotate (2 * n) k)).val + 1)).Prime
-  rw [tourFun_val, tourFun_val, hrot]
+  refine ⟨q6 n s t hn hst, fun k => ?_⟩
+  have hrot : (finRotate (2 * n) k).val = (k.val + 1) % (2 * n) := q7 (by omega) k
+  change ((q2 n s hn k).val + 1 + ((q2 n s hn (finRotate (2 * n) k)).val + 1)).Prime
+  rw [q4, q4, hrot]
   set j := k.val / 2
   have hj : j < n := by omega
   set r := (j * s) % n

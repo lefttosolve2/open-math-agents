@@ -7,7 +7,6 @@ import OMAReductions.R_Kurepa_kurepa_conjecture_R1
 step. The loop is proved correct against `Kurepa.left_factorial` and then evaluated by the
 kernel. -/
 
-namespace OMA.KurepaFiniteCheckH1
 
 open Kurepa
 
@@ -30,9 +29,8 @@ lemma loop_spec (k : ℕ) : ∀ i, loop k i i.factorial (left_factorial i) →
 
 lemma run : loop 49998 3 6 4 := by decide +kernel
 
-end OMA.KurepaFiniteCheckH1
 
 theorem OMA.solution : OMA.R_Kurepa_kurepa_conjecture_R1.H1 := fun n h1 _ =>
-  OMA.KurepaFiniteCheckH1.loop_spec 49998 3 (by
+  loop_spec 49998 3 (by
     rw [show Nat.factorial 3 = 6 by decide, show Kurepa.left_factorial 3 = 4 by decide]
-    exact OMA.KurepaFiniteCheckH1.run) n h1 (by omega)
+    exact run) n h1 (by omega)

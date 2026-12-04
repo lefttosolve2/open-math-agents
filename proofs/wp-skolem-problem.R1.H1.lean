@@ -12,69 +12,69 @@ order-`≥ 2` predicate.
 
 open OMA.S_wp_skolem_problem
 
-private def leadZeros (c : List ℤ) : ℕ :=
+private def q1 (c : List ℤ) : ℕ :=
   (c.takeWhile (fun a : ℤ => decide (a = 0))).length
 
-private def normPair (p : List ℤ × List ℤ) : List ℤ × List ℤ :=
-  let k := leadZeros p.1
+private def q2 (p : List ℤ × List ℤ) : List ℤ × List ℤ :=
+  let k := q1 p.1
   let c' := p.1.drop k
   (c', (List.range c'.length).map (fun i => p.2.getD (k + i) 0))
 
-private def earlyZero (p : List ℤ × List ℤ) : Bool :=
+private def q3 (p : List ℤ × List ℤ) : Bool :=
   let initAll := (List.range p.1.length).map (fun i => p.2.getD i 0)
-  decide (∃ z ∈ initAll, z = 0) || decide ((p.1.drop (leadZeros p.1)).length = 0)
+  decide (∃ z ∈ initAll, z = 0) || decide ((p.1.drop (q1 p.1)).length = 0)
 
-private lemma leadZeros_le (c : List ℤ) : leadZeros c ≤ c.length := by
+private lemma q4 (c : List ℤ) : q1 c ≤ c.length := by
   induction c with
-  | nil => simp [leadZeros]
+  | nil => simp [q1]
   | cons a l ih =>
-    unfold leadZeros at ih ⊢
+    unfold q1 at ih ⊢
     by_cases ha : a = 0
     · simp [ha]
       exact ih
     · simp [ha]
 
-private lemma takeWhile_zero_getElem (c : List ℤ) :
-    ∀ (j : ℕ) (_hj : j < leadZeros c) (hjc : j < c.length), c.get ⟨j, hjc⟩ = 0 := by
+private lemma q5 (c : List ℤ) :
+    ∀ (j : ℕ) (_hj : j < q1 c) (hjc : j < c.length), c.get ⟨j, hjc⟩ = 0 := by
   induction c with
-  | nil => intro j hj; simp [leadZeros] at hj
+  | nil => intro j hj; simp [q1] at hj
   | cons a l ih =>
     intro j hj hjc
     by_cases ha : a = 0
     · cases j with
       | zero => exact ha
       | succ j' =>
-        have hj' : j' < leadZeros l := by
-          unfold leadZeros at hj ⊢
+        have hj' : j' < q1 l := by
+          unfold q1 at hj ⊢
           simp [ha] at hj
           omega
         exact ih j' hj' (by simpa using hjc)
-    · unfold leadZeros at hj
+    · unfold q1 at hj
       simp [ha] at hj
 
-private lemma drop_leadZeros_getD_zero (c : List ℤ) (hne : (c.drop (leadZeros c)).length ≠ 0) :
-    (c.drop (leadZeros c)).getD 0 0 ≠ 0 := by
+private lemma q6 (c : List ℤ) (hne : (c.drop (q1 c)).length ≠ 0) :
+    (c.drop (q1 c)).getD 0 0 ≠ 0 := by
   induction c with
   | nil => simp at hne
   | cons a l ih =>
     by_cases ha : a = 0
-    · have hstep : (a :: l).drop (leadZeros (a :: l)) = l.drop (leadZeros l) := by
-        unfold leadZeros
+    · have hstep : (a :: l).drop (q1 (a :: l)) = l.drop (q1 l) := by
+        unfold q1
         simp [ha]
       rw [hstep] at hne ⊢
       exact ih hne
-    · have hzero : leadZeros (a :: l) = 0 := by
-        unfold leadZeros
+    · have hzero : q1 (a :: l) = 0 := by
+        unfold q1
         simp [ha]
       rw [hzero]
       simpa using ha
 
-private lemma seqOf_shift (c x : List ℤ) :
-    ∀ n : ℕ, seqOf (c, x) (leadZeros c + n) = seqOf (normPair (c, x)) n := by
-  set k := leadZeros c
+private lemma q7 (c x : List ℤ) :
+    ∀ n : ℕ, seqOf (c, x) (q1 c + n) = seqOf (q2 (c, x)) n := by
+  set k := q1 c
   set c' := c.drop k
   set x' := (List.range c'.length).map (fun i => x.getD (k + i) 0)
-  have hk_le : k ≤ c.length := leadZeros_le c
+  have hk_le : k ≤ c.length := q4 c
   have hclen : c.length = k + c'.length := by
     simp only [c', List.length_drop]
     omega
@@ -99,7 +99,7 @@ private lemma seqOf_shift (c x : List ℤ) :
       have hval : (e (Fin.castAdd c'.length i)).val = i.val := rfl
       have hcz : (recurrenceOf c).coeffs (e (Fin.castAdd c'.length i)) = 0 := by
         simp only [recurrenceOf]
-        exact takeWhile_zero_getElem c (e (Fin.castAdd c'.length i)).val
+        exact q5 c (e (Fin.castAdd c'.length i)).val
           (by rw [hval]; exact i.isLt) (e (Fin.castAdd c'.length i)).isLt
       rw [hcz, zero_mul]
     rw [hleft, zero_add]
@@ -124,7 +124,7 @@ private lemma seqOf_shift (c x : List ℤ) :
   intro n
   exact (recurrenceOf c').eq_mk_of_is_sol_of_eq_init hsol hinit n
 
-private lemma seqOf_order_one (a x₀ : ℤ) (n : ℕ) :
+private lemma q8 (a x₀ : ℤ) (n : ℕ) :
     seqOf ([a], [x₀]) n = a ^ n * x₀ := by
   induction n with
   | zero =>
@@ -138,22 +138,22 @@ private lemma seqOf_order_one (a x₀ : ℤ) (n : ℕ) :
     rw [ih, pow_succ']
     ring
 
-private lemma primrec_leadZeros : Primrec (fun p : List ℤ × List ℤ => leadZeros p.1) := by
+private lemma q9 : Primrec (fun p : List ℤ × List ℤ => q1 p.1) := by
   have hp0 : Primrec (fun a : ℤ => decide (a = 0)) :=
     (Primrec.eq.comp Primrec.id (Primrec.const (0 : ℤ))).decide
   exact Primrec.list_length.comp ((Primrec.list_takeWhile hp0).comp Primrec.fst)
 
-private lemma primrec_normPair : Primrec normPair := by
-  have hc' : Primrec (fun p : List ℤ × List ℤ => p.1.drop (leadZeros p.1)) :=
-    Primrec.list_drop.comp primrec_leadZeros Primrec.fst
+private lemma q10 : Primrec q2 := by
+  have hc' : Primrec (fun p : List ℤ × List ℤ => p.1.drop (q1 p.1)) :=
+    Primrec.list_drop.comp q9 Primrec.fst
   have hx' : Primrec (fun p : List ℤ × List ℤ =>
-      (List.range (p.1.drop (leadZeros p.1)).length).map (fun i => p.2.getD (leadZeros p.1 + i) 0)) := by
+      (List.range (p.1.drop (q1 p.1)).length).map (fun i => p.2.getD (q1 p.1 + i) 0)) := by
     refine Primrec.list_map (Primrec.list_range.comp (Primrec.list_length.comp hc')) ?_
     exact ((Primrec.list_getD (0 : ℤ)).comp (Primrec.snd.comp Primrec.fst)
-      (Primrec.nat_add.comp (primrec_leadZeros.comp Primrec.fst) Primrec.snd)).to₂
+      (Primrec.nat_add.comp (q9.comp Primrec.fst) Primrec.snd)).to₂
   exact Primrec.pair hc' hx'
 
-private lemma primrec_earlyZero : Primrec earlyZero := by
+private lemma q11 : Primrec q3 := by
   have hinitAll : Primrec (fun p : List ℤ × List ℤ =>
       (List.range p.1.length).map (fun i => p.2.getD i 0)) := by
     refine Primrec.list_map (Primrec.list_range.comp (Primrec.list_length.comp Primrec.fst)) ?_
@@ -163,10 +163,10 @@ private lemma primrec_earlyZero : Primrec earlyZero := by
   have h1 : Primrec (fun p : List ℤ × List ℤ =>
       decide (∃ z ∈ (List.range p.1.length).map (fun i => p.2.getD i 0), z = 0)) :=
     (hmem.comp hinitAll).decide
-  have hc' : Primrec (fun p : List ℤ × List ℤ => p.1.drop (leadZeros p.1)) :=
-    Primrec.list_drop.comp primrec_leadZeros Primrec.fst
+  have hc' : Primrec (fun p : List ℤ × List ℤ => p.1.drop (q1 p.1)) :=
+    Primrec.list_drop.comp q9 Primrec.fst
   have h2 : Primrec (fun p : List ℤ × List ℤ =>
-      decide ((p.1.drop (leadZeros p.1)).length = 0)) :=
+      decide ((p.1.drop (q1 p.1)).length = 0)) :=
     (Primrec.eq.comp (Primrec.list_length.comp hc') (Primrec.const 0)).decide
   exact Primrec.or.comp h1 h2
 
@@ -181,23 +181,23 @@ theorem OMA.solution : OMA.R_wp_skolem_problem_R1.H1 := by
     have hq := congrFun hgq q
     exact (eq_iff_iff.mp hq).symm
   refine ComputablePred.computable_iff.mpr
-    ⟨fun p => earlyZero p || g (normPair p),
-     Primrec.or.to_comp.comp primrec_earlyZero.to_comp (hg.comp primrec_normPair.to_comp),
+    ⟨fun p => q3 p || g (q2 p),
+     Primrec.or.to_comp.comp q11.to_comp (hg.comp q10.to_comp),
      funext fun p => propext ?_⟩
   rcases p with ⟨c, x⟩
   dsimp only
   simp only [Bool.or_eq_true]
-  set k := leadZeros c
+  set k := q1 c
   set c' := c.drop k
   set x' := (List.range c'.length).map (fun i => x.getD (k + i) 0)
-  have hk_le : k ≤ c.length := leadZeros_le c
+  have hk_le : k ≤ c.length := q4 c
   have hclen : c.length = k + c'.length := by
     simp only [c', List.length_drop]
     omega
   have hx'len : x'.length = c'.length := by simp [x']
-  by_cases hez : earlyZero (c, x) = true
+  by_cases hez : q3 (c, x) = true
   · simp only [hez, true_or, iff_true]
-    simp only [earlyZero, Bool.or_eq_true, decide_eq_true_eq] at hez
+    simp only [q3, Bool.or_eq_true, decide_eq_true_eq] at hez
     rcases hez with ⟨z, hz, rfl⟩ | hc'0
     · simp only [List.mem_map, List.mem_range] at hz
       obtain ⟨i, hi, hxi⟩ := hz
@@ -217,12 +217,12 @@ theorem OMA.solution : OMA.R_wp_skolem_problem_R1.H1 := by
       refine Finset.sum_eq_zero fun j _ => ?_
       have hcz : (recurrenceOf c).coeffs j = 0 := by
         simp only [recurrenceOf]
-        exact takeWhile_zero_getElem c j.val (by omega) j.isLt
+        exact q5 c j.val (by omega) j.isLt
       rw [hcz, zero_mul]
   · simp only [hez]
     have hez' : ¬ (∃ z ∈ (List.range c.length).map (fun i => x.getD i 0), z = 0) ∧
         c'.length ≠ 0 := by
-      simp only [earlyZero, Bool.or_eq_true, decide_eq_true_eq, not_or] at hez
+      simp only [q3, Bool.or_eq_true, decide_eq_true_eq, not_or] at hez
       exact hez
     have hall_nz : ∀ i < c.length, x.getD i 0 ≠ 0 := by
       intro i hi h0
@@ -232,8 +232,8 @@ theorem OMA.solution : OMA.R_wp_skolem_problem_R1.H1 := by
       simp only [x', List.mem_map, List.mem_range] at hz
       obtain ⟨i, hi, rfl⟩ := hz
       exact hall_nz (k + i) (by omega)
-    have hc'head : c'.getD 0 0 ≠ 0 := drop_leadZeros_getD_zero c hez'.2
-    have hnp : normPair (c, x) = (c', x') := rfl
+    have hc'head : c'.getD 0 0 ≠ 0 := q6 c hez'.2
+    have hnp : q2 (c, x) = (c', x') := rfl
     have hshift : (∃ n : ℕ, seqOf (c, x) n = 0) ↔ (∃ n : ℕ, seqOf (c', x') n = 0) := by
       constructor
       · rintro ⟨n, hn⟩
@@ -244,15 +244,15 @@ theorem OMA.solution : OMA.R_wp_skolem_problem_R1.H1 := by
           exact absurd (hmk.symm.trans hn) (hall_nz n (by omega))
         · refine ⟨n - k, ?_⟩
           have heq : k + (n - k) = n := by omega
-          have hs := seqOf_shift c x (n - k)
+          have hs := q7 c x (n - k)
           rw [hnp] at hs
           rw [← hs, heq]
           exact hn
       · rintro ⟨n, hn⟩
-        have hs := seqOf_shift c x n
+        have hs := q7 c x n
         rw [hnp] at hs
         exact ⟨k + n, by rw [hs]; exact hn⟩
-    rw [hspec (normPair (c, x)), hnp]
+    rw [hspec (q2 (c, x)), hnp]
     simp only [Bool.false_eq_true, false_or]
     by_cases hlen2 : 2 ≤ c'.length
     · rw [hshift]
@@ -274,7 +274,7 @@ theorem OMA.solution : OMA.R_wp_skolem_problem_R1.H1 := by
             simp [x', hc'_eq]
           have hx0_nz : x.getD k 0 ≠ 0 := hall_nz k (by omega)
           rintro ⟨n, hn⟩
-          rw [hx'_eq, seqOf_order_one] at hn
+          rw [hx'_eq, q8] at hn
           rcases mul_eq_zero.mp hn with hpow | hx0
           · exact ha_nz (eq_zero_of_pow_eq_zero hpow)
           · exact hx0_nz hx0

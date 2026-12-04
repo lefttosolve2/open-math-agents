@@ -1,9 +1,8 @@
 import OMAReductions.R_arxiv_2011_07386_R1
 
-namespace OMA.S_arxiv_2011_07386
 
 /-- A prime dividing a nonzero rational integer divides a rational prime factor. -/
-private theorem exists_prime_multiple {z : ℤ√2} (hz : Prime z) (n : ℕ)
+private theorem q1 {z : ℤ√2} (hz : Prime z) (n : ℕ)
     (hn : n ≠ 0) (hd : z ∣ (n : ℤ√2)) : ∃ q : ℕ, q.Prime ∧ z ∣ (q : ℤ√2) := by
   induction n using Nat.recOnMul with
   | zero => contradiction
@@ -16,7 +15,7 @@ private theorem exists_prime_multiple {z : ℤ√2} (hz : Prime z) (n : ℕ)
     · exact ib (right_ne_zero_of_mul hn) hb
 
 /-- A prime on a split congruence line has absolute norm at most the square of its modulus. -/
-theorem split_prime_norm_bound {z : ℤ√2} (hz : Prime z) {p : ℕ} (hp : p.Prime)
+theorem q2 {z : ℤ√2} (hz : Prime z) {p : ℕ} (hp : p.Prime)
     {r : ℤ} (hr : r ^ 2 ≡ 2 [ZMOD (p : ℤ)])
     (hd : (p : ℤ) ∣ z.re + r * z.im) : z.norm.natAbs ≤ p ^ 2 := by
   by_cases hn : z.norm.natAbs = 0
@@ -28,7 +27,7 @@ theorem split_prime_norm_bound {z : ℤ√2} (hz : Prime z) {p : ℕ} (hp : p.Pr
       exact hdn
     · rw [← Int.cast_natCast, Int.ofNat_natAbs_of_nonpos hm.le, Int.cast_neg]
       exact dvd_neg.mpr hdn
-  obtain ⟨q,hq,w,hw⟩ := exists_prime_multiple hz _ hn hdabs
+  obtain ⟨q,hq,w,hw⟩ := q1 hz _ hn hdabs
   have hroot : (r : ZMod p) * r = ((2 : ℤ) : ZMod p) := by
     simpa [pow_two] using (ZMod.intCast_eq_intCast_iff _ _ _).mpr hr
   let φ : ℤ√2 →+* ZMod p := Zsqrtd.lift ⟨(r : ZMod p), hroot⟩
@@ -44,8 +43,7 @@ theorem split_prime_norm_bound {z : ℤ√2} (hz : Prime z) {p : ℕ} (hp : p.Pr
     simpa [pow_two,Int.natAbs_mul] using congrArg (fun x : ℤ√2 => x.norm.natAbs) hw
   exact Nat.le_of_dvd (pow_pos hq.pos _) hdvd
 
-end OMA.S_arxiv_2011_07386
 
 theorem OMA.solution : OMA.R_arxiv_2011_07386_R1.H2 := by
   intro z p r hz hp hr hd
-  exact OMA.S_arxiv_2011_07386.split_prime_norm_bound hz hp (Int.modEq_iff_dvd.mpr hr).symm hd
+  exact q2 hz hp (Int.modEq_iff_dvd.mpr hr).symm hd

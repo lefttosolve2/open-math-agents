@@ -12,8 +12,6 @@ An earlier proof by @thehalvo, posted in the A117339 project notes on
 The rank argument here proves the stabilization needed for this hypothesis.
 -/
 
-namespace OMA.A117339Even
-
 open OMA.S_oeis_a117339 OMA.R_oeis_a117339_R2
 
 lemma even_reduce {s : ℕ} (h₁ : 4 ≤ s) (he : Even s) :
@@ -61,8 +59,8 @@ lemma fixed_tail (a : ℕ) (h : reduceSum (a + a) = a) : ∀ n, term a a n = a :
     change reduceSum (term a a n + term a a (n+1)) = a
     rwa [h₀, h₁]
 
-lemma even_seeds_stabilize (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (ea : Even a) (eb : Even b) :
-    ∃ i : ℕ, ∀ m ≥ i, term a b m = term a b i := by
+theorem OMA.solution : OMA.R_oeis_a117339_R2_H2_R1_H1_R1.H1 := by
+  intro a b ha hb ea eb
   let rank (x y : ℕ) := 3 * max x y + (if x = y then 2 else if x < y then 1 else 0)
   have descent : ∀ r x y : ℕ, rank x y = r → 0 < x → 0 < y → Even x → Even y →
       ∃ i : ℕ, ∀ m ≥ i, term x y m = term x y i := by
@@ -89,7 +87,3 @@ lemma even_seeds_stabilize (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (ea : Even a) (
       exact hi k (by omega)
   exact descent _ a b rfl ha hb ea eb
 
-end OMA.A117339Even
-
-theorem OMA.solution : OMA.R_oeis_a117339_R2_H2_R1_H1_R1.H1 :=
-  OMA.A117339Even.even_seeds_stabilize

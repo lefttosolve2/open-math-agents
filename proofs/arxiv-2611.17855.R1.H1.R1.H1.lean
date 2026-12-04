@@ -12,7 +12,6 @@ the corresponding order parameter to be a square.
 open Matrix OMA.S_arxiv_2611_17855
 open scoped BigOperators
 
-namespace OMA.AntipodalDeterminants
 
 private lemma square_of_odd_power {a b d : ℚ} {n : ℕ}
     (ha : a ≠ 0) (hb : b ≠ 0) (hn : Odd n)
@@ -42,9 +41,9 @@ private lemma count_mod_four (s : ℕ) :
   have hs : s ≡ s % 4 [MOD 4] := by simp [Nat.ModEq]
   exact ((hs.pow 2).add hs).add (Nat.ModEq.refl 2)
 
-theorem obstructions (s : ℕ) (hs : 4 ≤ s) (hplane : HasAntipodalPlane s) :
-    ((s % 4 = 0 ∨ s % 4 = 3) → IsSquare (s + 1)) ∧
-      ((s % 4 = 1 ∨ s % 4 = 2) → IsSquare (s - 1)) := by
+theorem OMA.solution : OMA.R_arxiv_2611_17855_R1_H1_R1.H1 := by
+  intro s hs hplane
+
   classical
   let n := antipodalPairCount s
   have h2n : 2 * n = s ^ 2 + s + 2 := twice_count s
@@ -120,7 +119,3 @@ theorem obstructions (s : ℕ) (hs : 4 ≤ s) (hplane : HasAntipodalPlane s) :
   apply Rat.isSquare_natCast_iff.mp
   rw [Nat.cast_sub (by omega : 1 ≤ s), Nat.cast_one]
   exact square_of_odd_power ha (by positivity) hnOdd hfac
-
-end OMA.AntipodalDeterminants
-
-theorem OMA.solution : OMA.R_arxiv_2611_17855_R1_H1_R1.H1 := OMA.AntipodalDeterminants.obstructions

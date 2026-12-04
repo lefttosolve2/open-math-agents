@@ -17,14 +17,14 @@ here by the vertex type `Fin n`.
 /-- **$(0,2)$-graphs.** For a natural number $n$, a simple graph $G$ on the vertex set
 $\{0, \dots, n-1\}$ is a $(0,2)$-graph when every two distinct vertices of $G$ have either
 exactly zero or exactly two common neighbors. -/
-def IsZeroTwo {V : Type} (G : SimpleGraph V) : Prop :=
+def q1 {V : Type} (G : SimpleGraph V) : Prop :=
   ∀ u v : V, u ≠ v →
     (G.commonNeighbors u v).ncard = 0 ∨
       (G.commonNeighbors u v).ncard = 2
 
 variable {V : Type} [Fintype V] {G : SimpleGraph V}
 
-private lemma existsUnique_otherCommonNeighbor (hG : IsZeroTwo G) {a u v : V}
+private lemma q2 (hG : q1 G) {a u v : V}
     (huv : u ≠ v) (hua : G.Adj u a) (hva : G.Adj v a) :
     ∃! b, b ≠ a ∧ G.Adj u b ∧ G.Adj v b := by
   have ha : a ∈ G.commonNeighbors u v := G.mem_commonNeighbors.mpr ⟨hua, hva⟩
@@ -39,41 +39,41 @@ private lemma existsUnique_otherCommonNeighbor (hG : IsZeroTwo G) {a u v : V}
   refine ⟨b, (hmem b).mp (by rw [hb]; simp), fun x hx ↦ ?_⟩
   simpa only [hb, Set.mem_singleton_iff] using (hmem x).mpr hx
 
-private abbrev OtherNeighbors (G : SimpleGraph V) (u v : V) :=
+private abbrev q3 (G : SimpleGraph V) (u v : V) :=
   {a : V // G.Adj u a ∧ a ≠ v}
 
-private lemma existsUnique_opposite (hG : IsZeroTwo G) {u v : V} (huv : G.Adj u v)
-    (a : OtherNeighbors G u v) : ∃! b : OtherNeighbors G v u, G.Adj a.1 b.1 := by
+private lemma q4 (hG : q1 G) {u v : V} (huv : G.Adj u v)
+    (a : q3 G u v) : ∃! b : q3 G v u, G.Adj a.1 b.1 := by
   obtain ⟨b, ⟨hbu, hab, hvb⟩, huniq⟩ :=
-    existsUnique_otherCommonNeighbor hG a.2.2 a.2.1.symm huv.symm
+    q2 hG a.2.2 a.2.1.symm huv.symm
   exact ⟨⟨b, hvb, hbu⟩, hab, fun x hx ↦ Subtype.ext (huniq x ⟨x.2.2, hx, x.2.1⟩)⟩
 
 -- Completing a two-edge path to a square gives inverse maps at the two ends of an edge.
-private noncomputable def oppositeEquiv (hG : IsZeroTwo G) {u v : V} (huv : G.Adj u v) :
-    OtherNeighbors G u v ≃ OtherNeighbors G v u where
-  toFun a := (existsUnique_opposite hG huv a).exists.choose
-  invFun b := (existsUnique_opposite hG huv.symm b).exists.choose
+private noncomputable def q5 (hG : q1 G) {u v : V} (huv : G.Adj u v) :
+    q3 G u v ≃ q3 G v u where
+  toFun a := (q4 hG huv a).exists.choose
+  invFun b := (q4 hG huv.symm b).exists.choose
   left_inv a := by
     dsimp
-    have h := (existsUnique_opposite hG huv a).exists.choose_spec
-    have h' := existsUnique_opposite hG huv.symm
-      (existsUnique_opposite hG huv a).exists.choose
+    have h := (q4 hG huv a).exists.choose_spec
+    have h' := q4 hG huv.symm
+      (q4 hG huv a).exists.choose
     exact h'.unique h'.exists.choose_spec h.symm
   right_inv b := by
     dsimp
-    have h := (existsUnique_opposite hG huv.symm b).exists.choose_spec
-    have h' := existsUnique_opposite hG huv
-      (existsUnique_opposite hG huv.symm b).exists.choose
+    have h := (q4 hG huv.symm b).exists.choose_spec
+    have h' := q4 hG huv
+      (q4 hG huv.symm b).exists.choose
     exact h'.unique h'.exists.choose_spec h.symm
 
-private lemma adj_oppositeEquiv (hG : IsZeroTwo G) {u v : V} (huv : G.Adj u v)
-    (a : OtherNeighbors G u v) : G.Adj a.1 (oppositeEquiv hG huv a).1 :=
-  (existsUnique_opposite hG huv a).exists.choose_spec
+private lemma q6 (hG : q1 G) {u v : V} (huv : G.Adj u v)
+    (a : q3 G u v) : G.Adj a.1 (q5 hG huv a).1 :=
+  (q4 hG huv a).exists.choose_spec
 
 open scoped Classical in
-private lemma sum_otherNeighbors (w : V → V → ℝ)
+private lemma q7 (w : V → V → ℝ)
     (hsupport : ∀ u v, ¬G.Adj u v → w u v = 0) (u v : V) :
-    (∑ a : OtherNeighbors G u v, w u a.1) + w u v = ∑ a, w u a := by
+    (∑ a : q3 G u v, w u a.1) + w u v = ∑ a, w u a := by
   classical
   rw [← Finset.sum_subtype ((Finset.univ.erase v).filter (G.Adj u)) (by
     intro a
@@ -86,7 +86,7 @@ private lemma sum_otherNeighbors (w : V → V → ℝ)
 
 -- At a positive maximum W on u → v, square closure would make the sum of the
 -- opposite labels exceed the sum of the same number of copies of W by 2W.
-private lemma eq_zero_of_squareClosed_of_divergenceFree (hG : IsZeroTwo G)
+private lemma q8 (hG : q1 G)
     (w : V → V → ℝ) (hskew : ∀ u v, w v u = -w u v)
     (hsupport : ∀ u v, ¬G.Adj u v → w u v = 0)
     (hclosed : ∀ u v a b, G.Adj u v → G.Adj v b → G.Adj b a → G.Adj a u →
@@ -105,25 +105,25 @@ private lemma eq_zero_of_squareClosed_of_divergenceFree (hG : IsZeroTwo G)
   have huv : G.Adj u v := by
     by_contra h
     exact hW.ne' (hsupport u v h)
-  let e := oppositeEquiv hG huv
-  have hpoint (a : OtherNeighbors G u v) : w v (e a).1 ≤ w u a.1 := by
-    have hab := adj_oppositeEquiv hG huv a
+  let e := q5 hG huv
+  have hpoint (a : q3 G u v) : w v (e a).1 ≤ w u a.1 := by
+    have hab := q6 hG huv a
     have hsq := hclosed u v a.1 (e a).1 huv (e a).2.1 hab.symm a.2.1.symm
     rw [hskew a.1 (e a).1, hskew u a.1] at hsq
     have hbound := hmax (a.1, (e a).1) (Finset.mem_univ _)
     linarith only [hsq, hbound]
-  have hsum : (∑ a : OtherNeighbors G u v, w v (e a).1) ≤ ∑ a : OtherNeighbors G u v, w u a.1 :=
+  have hsum : (∑ a : q3 G u v, w v (e a).1) ≤ ∑ a : q3 G u v, w u a.1 :=
     Finset.sum_le_sum fun a _ ↦ hpoint a
   rw [Fintype.sum_equiv e _ (fun b ↦ w v b.1) (fun _ ↦ rfl)] at hsum
-  have hsu := sum_otherNeighbors w hsupport u v
-  have hsv := sum_otherNeighbors w hsupport v u
+  have hsu := q7 w hsupport u v
+  have hsv := q7 w hsupport v u
   rw [hdiv u] at hsu
   rw [hdiv v, hskew u v] at hsv
   linarith only [hsum, hsu, hsv, hW]
 
 /-- Subtracting the projection onto the masked gradients gives a skew edge label of zero
 divergence. -/
-private lemma exists_divergenceFree_sub_gradient {V : Type*} [Fintype V]
+private lemma q9 {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (w : V → V → ℝ)
     (hw : ∀ u v, w v u = -w u v) (hw₀ : ∀ u v, ¬G.Adj u v → w u v = 0) :
     ∃ f : V → ℝ,
@@ -188,28 +188,28 @@ private lemma exists_divergenceFree_sub_gradient {V : Type*} [Fintype V]
   exact neg_eq_self.mp (sub_eq_zero.mp hsum)
 
 /-- The forward step around the three colors has weight `1`, the backward step `-1`. -/
-private def cyclicColorWeight (i j : Fin 3) : ℤ :=
+private def q10 (i j : Fin 3) : ℤ :=
   if i = j then 0 else if j = i + 1 then 1 else -1
 
-private theorem cyclicColorWeight_skew :
-    ∀ i j : Fin 3, cyclicColorWeight j i = -cyclicColorWeight i j := by
+private theorem q11 :
+    ∀ i j : Fin 3, q10 j i = -q10 i j := by
   decide
 
-private theorem cyclicColorWeight_unit (i j : Fin 3) (h : i ≠ j) :
-    cyclicColorWeight i j = 1 ∨ cyclicColorWeight i j = -1 := by
-  simp only [cyclicColorWeight, if_neg h]
+private theorem q12 (i j : Fin 3) (h : i ≠ j) :
+    q10 i j = 1 ∨ q10 i j = -1 := by
+  simp only [q10, if_neg h]
   split
   · exact Or.inl rfl
   · exact Or.inr rfl
 
 /-- Exhaust the color tuples with distinct colors at consecutive positions. -/
-private theorem cyclicColorWeight_square :
+private theorem q13 :
     ∀ i j k l : Fin 3, i ≠ j → j ≠ k → k ≠ l → l ≠ i →
-      cyclicColorWeight i j + cyclicColorWeight j k + cyclicColorWeight k l +
-        cyclicColorWeight l i = 0 := by
+      q10 i j + q10 j k + q10 k l +
+        q10 l i = 0 := by
   decide
 
-private theorem exists_cyclic_color_label {V : Type*} (G : SimpleGraph V)
+private theorem q14 {V : Type*} (G : SimpleGraph V)
     (hG : G.Colorable 3) :
     ∃ w : V → V → ℝ,
       (∀ u v, w v u = -w u v) ∧
@@ -220,29 +220,29 @@ private theorem exists_cyclic_color_label {V : Type*} (G : SimpleGraph V)
   classical
   obtain ⟨c⟩ := hG
   let w : V → V → ℝ := fun u v =>
-    if G.Adj u v then (cyclicColorWeight (c u) (c v) : ℝ) else 0
+    if G.Adj u v then (q10 (c u) (c v) : ℝ) else 0
   refine ⟨w, ?_, ?_, ?_, ?_⟩
   · intro u v
     by_cases huv : G.Adj u v
     · simp only [w, if_pos huv, if_pos huv.symm,
-        cyclicColorWeight_skew (c u) (c v), Int.cast_neg]
+        q11 (c u) (c v), Int.cast_neg]
     · have hvu : ¬ G.Adj v u := fun h => huv h.symm
       simp [w, huv, hvu]
   · intro u v huv
     simp [w, huv]
   · intro u v huv
-    rcases cyclicColorWeight_unit (c u) (c v) (c.valid huv) with h | h
+    rcases q12 (c u) (c v) (c.valid huv) with h | h
     · exact Or.inl (by simp [w, huv, h])
     · exact Or.inr (by simp [w, huv, h])
   · intro u v a b huv hvb hba hau
     simpa only [w, if_pos huv, if_pos hvb, if_pos hba, if_pos hau,
       Int.cast_add, Int.cast_zero] using
       congrArg (fun z : ℤ => (z : ℝ))
-        (cyclicColorWeight_square (c u) (c v) (c b) (c a)
+        (q13 (c u) (c v) (c b) (c a)
           (c.valid huv) (c.valid hvb) (c.valid hba) (c.valid hau))
 
 /-- Adjacent vertices have integer floors of opposite parity. -/
-private theorem colorable_two_of_unit_edge_potential {V : Type*} (G : SimpleGraph V)
+private theorem q15 {V : Type*} (G : SimpleGraph V)
     (f : V → ℝ) (hf : ∀ u v, G.Adj u v → f v - f u = 1 ∨ f v - f u = -1) :
     G.Colorable 2 := by
   let p : V → Fin 2 := fun v => if ⌊f v⌋ % 2 = 0 then 0 else 1
@@ -267,27 +267,27 @@ private theorem colorable_two_of_unit_edge_potential {V : Type*} (G : SimpleGrap
 
 -- The sign label is square-closed just by the colors. The square bijection also works
 -- without a triangle-free hypothesis, so no separate orientation argument is needed.
-private lemma colorable_two (hG : IsZeroTwo G) (hc : G.Colorable 3) : G.Colorable 2 := by
+private lemma q16 (hG : q1 G) (hc : G.Colorable 3) : G.Colorable 2 := by
   classical
-  obtain ⟨w, hskew, hsupport, hunit, hclosed⟩ := exists_cyclic_color_label G hc
-  obtain ⟨f, hrskew, hrsupport, hdiv⟩ := exists_divergenceFree_sub_gradient G w hskew hsupport
+  obtain ⟨w, hskew, hsupport, hunit, hclosed⟩ := q14 G hc
+  obtain ⟨f, hrskew, hrsupport, hdiv⟩ := q9 G w hskew hsupport
   let r (u v : V) := w u v - (if G.Adj u v then f v - f u else 0)
   have hrclosed (u v a b : V) (huv : G.Adj u v) (hvb : G.Adj v b) (hba : G.Adj b a)
       (hau : G.Adj a u) : r u v + r v b + r b a + r a u = 0 := by
     simp only [r, if_pos huv, if_pos hvb, if_pos hba, if_pos hau]
     linarith only [hclosed u v a b huv hvb hba hau]
-  have hr := eq_zero_of_squareClosed_of_divergenceFree hG r hrskew hrsupport hrclosed hdiv
-  apply colorable_two_of_unit_edge_potential G f
+  have hr := q8 hG r hrskew hrsupport hrclosed hdiv
+  apply q15 G f
   intro u v huv
   have h : w u v - (f v - f u) = 0 := by simpa only [r, if_pos huv] using hr u v
   rw [← sub_eq_zero.mp h]
   exact hunit u v huv
 
-lemma not_chromaticNumber_eq_three {V : Type} [Fintype V] (G : SimpleGraph V)
-    (hG : IsZeroTwo G) : G.chromaticNumber ≠ 3 := by
+lemma q17 {V : Type} [Fintype V] (G : SimpleGraph V)
+    (hG : q1 G) : G.chromaticNumber ≠ 3 := by
   intro hchrom
   have hc : G.Colorable 3 := SimpleGraph.chromaticNumber_le_iff_colorable.mp hchrom.le
-  have htwo : G.chromaticNumber ≤ (2 : ℕ) := (colorable_two hG hc).chromaticNumber_le
+  have htwo : G.chromaticNumber ≤ (2 : ℕ) := (q16 hG hc).chromaticNumber_le
   rw [hchrom] at htwo
   exact (by decide : ¬ (3 : ℕ∞) ≤ (2 : ℕ)) htwo
 
@@ -298,4 +298,4 @@ open ZeroTwoGraphProof
 theorem OMA.disproof : ¬ (type_of% @OMA.S_opg_three_chromatic_0_2_graphs.main) := by
   rintro ⟨V, hfin, G, hG, hchrom⟩
   letI : Fintype V := hfin
-  exact not_chromaticNumber_eq_three G hG hchrom
+  exact q17 G hG hchrom

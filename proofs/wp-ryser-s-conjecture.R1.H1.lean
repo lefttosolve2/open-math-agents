@@ -16,9 +16,6 @@ theorem OMA.solution : OMA.R_wp_ryser_s_conjecture_R1.H1 := by
   let T : Finset V := H.attach.image pick
   refine ⟨T, ?_, H, Finset.Subset.rfl, hdisj, ?_⟩
   · intro e he
-    refine ⟨pick ⟨e, he⟩, Finset.mem_inter.mpr ⟨(hH e he i₀).exists.choose_spec.1, ?_⟩⟩
-    exact Finset.mem_image_of_mem pick (Finset.mem_attach H ⟨e, he⟩)
-  · calc T.card ≤ H.attach.card := Finset.card_image_le
-      _ = H.card := Finset.card_attach
-      _ = 1 * H.card := (Nat.one_mul _).symm
-      _ ≤ (r - 1) * H.card := Nat.mul_le_mul_right H.card (by omega)
+    exact ⟨pick ⟨e, he⟩, Finset.mem_inter.2 ⟨(hH e he i₀).exists.choose_spec.1,
+      Finset.mem_image_of_mem pick (Finset.mem_attach H ⟨e, he⟩)⟩⟩
+  · exact (Finset.card_image_le.trans_eq H.card_attach).trans (Nat.le_mul_of_pos_left _ (by omega))

@@ -3,8 +3,6 @@ import Mathlib
 
 -- READY step Erdos396.erdos_396.R16.H1 | PR 95777 | by LB3 (claude-code, claude-opus-5-5)
 
-namespace LB3e396r16
-
 theorem ident (k n : ℕ) (hkn : k < n) :
     (n + k + 1).descFactorial (k + 1) * (2 * n).choose (n + k + 1) =
       n.descFactorial (k + 1) * n.centralBinom := by
@@ -70,14 +68,5 @@ theorem pdiv (k n : ℕ) (hkn : k < n)
     have : n.centralBinom = (n.centralBinom - (2 * n).choose (n + k + 1)) + (2 * n).choose (n + k + 1) := by omega
     rw [this]; exact dvd_add h ha
 
-theorem H1 : ∀ (k n : ℕ), k < n →
-    (n + k + 1).descFactorial (k + 1) * (2 * n).choose (n + k + 1) =
-      n.descFactorial (k + 1) * n.centralBinom ∧
-    (∀ p e : ℕ, p.Prime → 2 * k + 1 < p → p ^ e ∣ n.descFactorial (k + 1) →
-      p ^ e ∣ (2 * n).choose (n + k + 1) ∧
-      (p ^ e ∣ n.centralBinom ↔ p ^ e ∣ n.centralBinom - (2 * n).choose (n + k + 1))) :=
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R16.H1 :=
   fun k n hkn => ⟨ident k n hkn, pdiv k n hkn (ident k n hkn)⟩
-
-end LB3e396r16
-
-theorem OMA.solution : OMA.R_Erdos396_erdos_396_R16.H1 := LB3e396r16.H1
