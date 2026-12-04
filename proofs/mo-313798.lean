@@ -11,12 +11,7 @@ private theorem digits (b : ℤ) (hb : 0 < b) (n : ℕ) (d : ℕ → ℤ)
     simp only [pow_zero, mul_one] at hs
     have he : (∑ j ∈ Finset.range n, d (j+1) * b^(j+1)) = (∑ j ∈ Finset.range n, d (j+1) * b^j) * b := by simp [Finset.sum_mul, pow_succ, mul_assoc]
     rw [he] at hs
-    have hz : d 0 = 0 := by
-      by_contra hh
-      have hdiv : b ∣ d 0 := ⟨-(∑ j ∈ Finset.range n, d (j+1) * b^j), by linear_combination hs⟩
-      have hda : b ∣ |d 0| := by rcases abs_choice (d 0) with h|h <;> simp [h,hdiv]
-      have := Int.le_of_dvd (abs_pos.mpr hh) hda
-      linarith [hd 0]
+    have hz : d 0 = 0 := Int.eq_zero_of_abs_lt_dvd ⟨-(∑ j ∈ Finset.range n, d (j+1) * b^j), by linear_combination hs⟩ (hd 0)
     rw [hz, add_zero, mul_eq_zero] at hs
     intro j hj
     cases j with
@@ -30,13 +25,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_313798.main := by
   let n := Nat.log b N + 1
   let A := (Finset.range n).image (fun j => b^j)
   refine ⟨A, ?_, ?_, ?_⟩
-  · intro a ha
-    obtain ⟨j,hj,rfl⟩ := Finset.mem_image.mp ha
-    apply Finset.mem_Icc.mpr
-    refine ⟨Nat.one_le_pow _ _ (by omega), le_trans (Nat.pow_le_pow_right (by omega : 0 < b) (Nat.le_of_lt_succ (Finset.mem_range.mp hj))) ?_⟩
-    exact Nat.pow_log_le_self b (by omega)
-  · have he : A.card = (Finset.range n).card := Finset.card_image_iff.mpr (by intro i hi j hj he; simpa [Nat.log_pow hb] using congrArg (Nat.log b) he)
-    rw [he, Finset.card_range]
+  · simp only [A, Finset.subset_iff, Finset.mem_image, Finset.mem_range, Finset.mem_Icc]
+    rintro _ ⟨j, hj, rfl⟩
+    exact ⟨Nat.one_le_pow _ _ (by omega), (Nat.pow_le_pow_right (by omega) (by omega)).trans (Nat.pow_log_le_self b (by omega))⟩
+  · rw [Finset.card_image_of_injective _ (Nat.pow_right_injective (by omega)), Finset.card_range]
   · intro c x hc hcs hx hs t
     let d := fun j : ℕ => ∑ i, if x i = b^j then c i else 0
     have hd : ∀ j, |d j| < (b : ℤ) := by
@@ -58,8 +50,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_313798.main := by
       rw [← he, Finset.sum_eq_single u]
       · simp
       · intro v hv hne
-        have h : b^u ≠ b^v := by intro h; apply hne; simpa [Nat.log_pow hb] using congrArg (Nat.log b) h.symm
-        simp [h]
+        simp [(Nat.pow_right_injective (show 2 ≤ b by omega)).ne hne.symm]
       · simp [hu]
     by_cases ht : t ∈ A
     · obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp ht

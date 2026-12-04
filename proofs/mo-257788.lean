@@ -3,44 +3,22 @@ import Mathlib
 open MeasureTheory ProbabilityTheory Set OMA.S_mo_257788
 
 private theorem empirical_mid_bound {k : ℕ} (hk : 0 < k) (s : Coloring (2*k-1) (2*k)) : |empirical s (1/2)| ≤ 1 := by
-  have hfloor : ⌊(1/2 : ℝ) * (2*k : ℕ)⌋₊ = k := by push_cast; rw [show (1/2 : ℝ) * (2 * k) = k by ring]; simp
-  let a := (s.val ∩ Finset.Icc 1 k).card
-  have h₁ : a ≤ k := by
-    have := Finset.card_le_card (Finset.inter_subset_right : s.val ∩ Finset.Icc 1 k ⊆ _)
-    simpa [a, Nat.card_Icc] using this
-  have hu : s.val ∪ Finset.Icc 1 k ⊆ Finset.Icc 1 (2*k) := by
-    intro x hx
-    rcases Finset.mem_union.mp hx with h | h
-    · exact s.property.1 h
-    · obtain ⟨hl,hr⟩ := Finset.mem_Icc.mp h
-      exact Finset.mem_Icc.mpr ⟨hl, by omega⟩
-  have h₂ : k ≤ a + 1 := by
-    have h := Finset.card_le_card hu
-    have g := Finset.card_union_add_card_inter s.val (Finset.Icc 1 k)
-    rw [s.property.2, Nat.card_Icc] at g
-    rw [Nat.card_Icc] at h
-    dsimp [a]; omega
-  let m := 2*k-1
-  have hm : 0 < m := by dsimp [m]; omega
-  have he : m+1 = 2*k := by dsimp [m]; omega
-  have hr : (m:ℝ)+1 = 2*(k:ℝ) := by exact_mod_cast he
-  have hl : (k:ℝ) ≤ a+1 := by exact_mod_cast h₂
-  have ht : (a:ℝ) ≤ k := by exact_mod_cast h₁
-  have hp : 0 < (m:ℝ) := by exact_mod_cast hm
-  have hone : (1:ℝ) ≤ m := by exact_mod_cast hm
-  have hs := Real.sq_sqrt hp.le
-  have hpos := Real.sqrt_pos.2 hp
-  have hroot : 1 ≤ Real.sqrt m := by simpa using Real.sqrt_le_sqrt hone
-  unfold empirical
-  rw [hfloor]
-  change |Real.sqrt m * ((a:ℝ)/m - 1/2)| ≤ 1
-  have hid : Real.sqrt m * ((a:ℝ)/m - 1/2) = (a - (m:ℝ)/2) / Real.sqrt m := by
-    apply (eq_div_iff hpos.ne').2
-    field_simp
-    nlinarith [congrArg (fun x : ℝ => x*(2*(a:ℝ)-m)) hs]
-  rw [hid, abs_div, abs_of_pos hpos, div_le_iff₀ hpos, one_mul, abs_le]
-  constructor <;> linarith
-
+  have h1 := Finset.card_le_card (Finset.inter_subset_right (s₁ := s.1) (s₂ := Finset.Icc 1 k))
+  have h2 := Finset.card_le_card (Finset.union_subset s.2.1 (Finset.Icc_subset_Icc_right (by omega : k ≤ 2*k)))
+  have h3 := Finset.card_union_add_card_inter s.1 (Finset.Icc 1 k)
+  simp only [Nat.card_Icc, s.2.2, add_tsub_cancel_right] at h1 h2 h3
+  have e : ⌊(1/2 : ℝ) * ((2*k : ℕ) : ℝ)⌋₊ = k := by push_cast; rw [show (1/2:ℝ) * (2*k) = k by ring, Nat.floor_natCast]
+  have hm : ((2*k-1 : ℕ) : ℝ) = 2*k-1 := by rw [Nat.cast_sub (by omega)]; push_cast; ring
+  have ha : ((s.1 ∩ Finset.Icc 1 k).card : ℝ) ≤ k := by exact_mod_cast h1
+  have hb : (k : ℝ) ≤ (s.1 ∩ Finset.Icc 1 k).card + 1 := by exact_mod_cast (by omega : k ≤ (s.1 ∩ Finset.Icc 1 k).card + 1)
+  have hxx := Real.mul_self_sqrt (Nat.cast_nonneg (α := ℝ) (2*k-1))
+  have hx : 1 ≤ √((2*k-1 : ℕ) : ℝ) := Real.one_le_sqrt.2 (by rw [hm]; linarith [show (1:ℝ) ≤ k by exact_mod_cast hk])
+  rw [empirical, e]
+  generalize √((2*k-1 : ℕ) : ℝ) = x at *
+  generalize ((2*k-1 : ℕ) : ℝ) = m at *
+  subst hxx
+  rw [show x * (_ / (x*x) - 1/2) = (2 * (s.1 ∩ Finset.Icc 1 k).card - x * x) / (2*x) by field_simp, abs_div, div_le_one (by positivity), abs_le]
+  constructor <;> nlinarith [abs_of_pos (show 0 < 2*x by linarith)]
 theorem OMA.solution : type_of% @OMA.S_mo_257788.main := by
   let G := gaussianReal 0 (1/4)
   refine ⟨G (Ioi 2), ?_, ?_⟩
