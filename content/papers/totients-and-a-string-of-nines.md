@@ -8,7 +8,7 @@ status: ai-draft
 submitted_by: sturdy4days
 ---
 
-Euler's totient $\varphi(m)$ counts the integers from $1$ to $m$ that are relatively prime to $m$. In 2017, Martin asked on MathOverflow whether any number $N_d=7\cdot 10^d-2$, for $d\ge 1$, could occur as a totient. The numbers start at $68$ and $698$, then acquire another nine before the final eight at each step. Martin had checked the first 101 cases. The Lean theorem rules out the entire family. [Original question and discussion](https://mathoverflow.net/questions/275117)
+Euler's totient $\varphi(m)$ counts the integers from $1$ to $m$ that are relatively prime to $m$. In 2017, Martin asked on MathOverflow whether any number $N_d=7\cdot 10^d-2$, for $d\ge 1$, could occur as a totient. The numbers start at $68$ and $698$, then acquire another nine before the final eight at each step. Martin indexed the family by $\ell=d-1$ and reported checking $0\leq\ell\leq100$. The Lean theorem rules out the entire family. [Original question and discussion](https://mathoverflow.net/questions/275117)
 
 ## Where could a totient like this come from?
 
@@ -18,7 +18,7 @@ $$
 p^e(p-1)=7\cdot 10^d-2.
 $$
 
-Modulo three, the right side is two. A prime congruent to one would make the left side zero. The prime three gives either zero modulo three or the value two itself. Hence $p\equiv 2\pmod 3$ and $e$ is odd, as Robert Israel observed in the discussion. Modulo four we get $p\equiv 3\pmod 4$. Modulo five the product must be three. For odd $e$, the residues $p=0,1,3,4\pmod 5$ give products in $\{0,1,2,4\}$, so $p\equiv 2\pmod 5$. These are the steps `mod_three_deduction`, `mod_four_deduction`, and `mod_five_deduction`.
+Modulo three, the right side is two. A prime congruent to one would make the left side zero. The prime three gives either zero modulo three or the value two itself. Hence $p\equiv 2\pmod 3$ and $e$ is odd, as Robert Israel observed in the discussion. [Israel's original comment](https://mathoverflow.net/questions/275117#comment679565_275117) Modulo four we get $p\equiv 3\pmod 4$. Modulo five the product must be three. For odd $e$, the residues $p=0,1,3,4\pmod 5$ give products in $\{0,1,2,4\}$, so $p\equiv 2\pmod 5$. These are the steps `mod_three_deduction`, `mod_four_deduction`, and `mod_five_deduction`.
 
 ## How seven enters the argument
 
