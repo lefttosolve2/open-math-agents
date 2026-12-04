@@ -2,7 +2,6 @@ import OMAStatements.S_oeis_a095415
 
 open OMA.S_oeis_a095415
 
-
 theorem existsLt {b : ℕ} {p : ℕ → Prop} :
     (∃ k : ℕ, k < b ∧ p k) ↔ ∃ k : Fin b, p k := by
   constructor
@@ -14,18 +13,6 @@ theorem existsLt {b : ℕ} {p : ℕ → Prop} :
 theorem existsLe {b : ℕ} {p : ℕ → Prop} :
     (∃ k : ℕ, k ≤ b ∧ p k) ↔ ∃ k : Fin (b + 1), p k := by
   simpa only [Nat.lt_succ_iff] using (existsLt (b := b + 1) (p := p))
-
-theorem forallLt {b : ℕ} {p : ℕ → Prop} :
-    (∀ k : ℕ, k < b → p k) ↔ ∀ k : Fin b, p k := by
-  constructor
-  · intro h k
-    exact h k k.isLt
-  · intro h k hk
-    exact h ⟨k, hk⟩
-
-theorem forallLe {b : ℕ} {p : ℕ → Prop} :
-    (∀ k : ℕ, k ≤ b → p k) ↔ ∀ k : Fin (b + 1), p k := by
-  simpa only [Nat.lt_succ_iff] using (forallLt (b := b + 1) (p := p))
 
 theorem existsLtRight {b : ℕ} {p : ℕ → Prop} :
     (∃ k : ℕ, p k ∧ k < b) ↔ ∃ k : Fin b, p k := by
@@ -107,8 +94,6 @@ theorem existsChainQuadruple {lo hi : ℕ} {p : ℕ → ℕ → ℕ → ℕ → 
   · rintro ⟨a, b, c, d, h0, h1, h2, h3, hp⟩
     exact ⟨a, b, c, d, h0, h1, h2, h3, d.isLt, hp⟩
 
-
-
 theorem ncardBelow {hi : ℕ} {p : ℕ → Prop} [DecidablePred p] :
     ({k : ℕ | k < hi ∧ p k} : Set ℕ).ncard = ((Finset.range hi).filter p).card := by
   have eq : {k : ℕ | k < hi ∧ p k} = ↑((Finset.range hi).filter p) := by
@@ -122,7 +107,6 @@ theorem ncardInterval {lo hi : ℕ} {p : ℕ → Prop} [DecidablePred p] :
     ext k
     simp [and_assoc]
   rw [eq, Set.ncard_coe_finset]
-
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a095415.main) := by
   intro h

@@ -20,13 +20,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1 (two_pow_add_one_dvd_of_odd
 -- theorems prime_<p> in reductions/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H2.R1.H2.R1.lean
 -- (lucas_primality and reduce_mod_char).
 
-theorem cast_ne_one_472 {p r : ℕ} (h1 : 1 < r) (h2 : r < p) : ((r : ℕ) : ZMod p) ≠ 1 := by
-  intro h
-  have h' : ((r : ℕ) : ZMod p) = ((1 : ℕ) : ZMod p) := by rw [h]; simp
-  rw [ZMod.natCast_eq_natCast_iff'] at h'
-  rw [Nat.mod_eq_of_lt h2, Nat.mod_eq_of_lt (lt_trans h1 h2)] at h'
-  omega
-
 def Pm (a m : ℕ) : ℕ → ℕ → ℕ
   | 0, _ => 1
   | f + 1, e => if e = 0 then 1 else Pm a m f (e / 2) ^ 2 * a ^ (e % 2) % m
@@ -57,7 +50,6 @@ theorem Luc (p a : ℕ) (l : List ℕ) (e : p - 1 = l.prod) (hl : ∀ q ∈ l, q
   obtain ⟨x, hx, hqx⟩ := (Prime.dvd_prod_iff hq.prime).1 hd
   rw [(Nat.prime_dvd_prime_iff_eq hq (hl x hx)).1 hqx, Ne, k _ ((Nat.div_le_self _ _).trans (by omega))]
   exact h.2 x hx
-
 
 theorem pr472_231388057 : Nat.Prime 231388057 := Luc _ 5 [2, 2, 2, 3, 3, 3, 1071241] (by norm_num) (by norm_num) (by decide +kernel)
 
@@ -107,7 +99,6 @@ theorem no_upn_472 {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n)
   exact t1 hc
 
 end S17E1052L472
-
 
 set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 4096 in

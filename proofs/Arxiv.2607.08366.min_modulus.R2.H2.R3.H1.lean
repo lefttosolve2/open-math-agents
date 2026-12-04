@@ -15,7 +15,6 @@ Choosing the anchor inside a large residue class forces every count into
 blocks of the same size and strengthens the total bound after division.
 -/
 
--- Credit: @csjune
 open Finset Arxiv.«2607.08366»
 namespace OMA.FonollosaRounded
 
@@ -218,37 +217,6 @@ theorem large_class_capacity {N d c : ℕ} [NeZero N] (hd : d ∣ N) (hdpos : 0 
   apply congruent_capacity hd hdpos A D (sub.trans (Finset.filter_subset _ _)) size hc _ valid
   intro x hx y hy
   exact congrArg Fin.val ((Finset.mem_filter.mp (sub hx)).2.trans (Finset.mem_filter.mp (sub hy)).2.symm)
-
-/-- For 6t points and a modulus divisible by three, rounding the outside
-subset count forces two extra blocks of size 2 ^ (2t−1). -/
-theorem six_levels {N t : ℕ} [NeZero N] (ht : 0 < t) (hd : 3 ∣ N)
-    (A : Finset (ZMod N)) (card : A.card = 6 * t) (valid : IsValidMod A) :
-    2 ^ (6 * t - 1) + 2 ^ (2 * t) ≤ N := by
-  have projected := large_class_capacity (d := 3) (c := 2 * t) hd (by decide) A
-    (by omega) (by omega) valid
-  have outside : 6 * t - 2 * t = 4 * t := by omega
-  have enough : 2 ^ (4 * t) ≤ 3 * (N / 3 / 2 ^ (2 * t - 1)) := by
-    simpa only [card, outside] using projected
-  let p := 2 ^ (2 * t - 1)
-  let q := N / 3 / p
-  have one : 2 ^ (4 * t) % 3 = 1 := by
-    have h := (show (2 ^ 4 : ℕ) ≡ 1 [MOD 3] by decide).pow t
-    simpa only [Nat.ModEq, ← pow_mul, one_pow, Nat.reduceMod] using h
-  have rounded : 2 ^ (4 * t) + 2 ≤ 3 * q := by
-    change 2 ^ (4 * t) ≤ 3 * q at enough
-    omega
-  have exp : 4 * t + (2 * t - 1) = 6 * t - 1 := by omega
-  have succ : (2 * t - 1) + 1 = 2 * t := by omega
-  have high : 2 * p = 2 ^ (2 * t) := by
-    change 2 * 2 ^ (2 * t - 1) = 2 ^ (2 * t)
-    rw [Nat.mul_comm, ← pow_succ, succ]
-  calc
-    2 ^ (6 * t - 1) + 2 ^ (2 * t) = (2 ^ (4 * t) + 2) * p := by
-      rw [Nat.add_mul, high, ← exp, pow_add]
-    _ ≤ 3 * q * p := Nat.mul_le_mul_right p rounded
-    _ = 3 * (q * p) := Nat.mul_assoc _ _ _
-    _ ≤ 3 * (N / 3) := Nat.mul_le_mul_left _ (Nat.div_mul_le_self _ _)
-    _ = N := Nat.mul_div_cancel' hd
 
 end OMA.FonollosaRounded
 

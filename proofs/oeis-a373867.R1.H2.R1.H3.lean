@@ -7,7 +7,6 @@ The exact adjacent-power gap first bounds the larger input by four times
 the smaller one. Raising the comparison to the common exponent then yields
 an effective ratio approaching p/(p-1). The exceptional small rectangle is
 checked exactly by a square-root bound or a prime occurring just once.
-Credit @Oceanswave
 -/
 namespace PowerGap
 
@@ -24,26 +23,6 @@ private theorem gap (a k : ℕ) :
     apply le_trans ?_ e
     rw [recur]
     nlinarith only [Nat.zero_le ((k+2)*a^(k+1)),Nat.zero_le a]
-
-/-- An exact necessary gap bound when the proposed exponent divides one input. -/
-theorem necessary {e o p d z : ℕ} (hp : 2≤p) (oe : e=p*d) (pos : 0<e) (oPos : 0<o)
-    (eq : e^o+o^e=z^p) : p*o^((p-1)*d)<e^o := by
-  have base : o^e=(o^d)^p := by rw [←pow_mul,oe,Nat.mul_comm d p]
-  rw [base] at eq
-  have lt : o^d<z := by
-    by_contra! no
-    have m := Nat.pow_le_pow_left no p
-    have a : 0<e^o := pow_pos pos _
-    omega
-  have hb := Nat.pow_le_pow_left (Nat.succ_le_of_lt lt) p
-  obtain ⟨k,ek⟩ := Nat.exists_eq_add_of_le' hp
-  subst p
-  have g := gap (o^d) k
-  rw [show k+2-1=k+1 by omega,Nat.mul_comm (k+1) d,pow_mul]
-  change (o^d+1)^(k+2)≤z^(k+2) at hb
-  have compare := g.trans hb
-  rw [←eq] at compare
-  omega
 
 private theorem geom_small {o : ℕ} (ho : 2≤o) (j : ℕ) : 2*(j+6)≤o^(j+4) := by
   induction j with
