@@ -139,50 +139,19 @@ private theorem recurrence (n : ℕ) (hn : 3 ≤ n) :
   simp only [pow_succ, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
   ring
 
-private theorem coeff_X_mul_shift (F : PowerSeries ℚ) (m : ℕ) :
-    coeff m (X * F) = if 1 ≤ m then coeff (m - 1) F else 0 := by
-  simpa only [pow_one] using coeff_X_pow_mul' F 1 m
-
-private theorem generatingFunction_cleared :
-    (C 5 * X + 1) ^ 2 * generatingFunction = X - C 4 * X ^ 2 := by
-  rw [show (C 5 * X + 1 : PowerSeries ℚ) ^ 2 = 1 + C 10 * X + C 25 * X ^ 2 by
-    simp only [map_ofNat]
-    ring]
-  ext n
-  simp only [add_mul, mul_assoc, map_add, map_sub, one_mul, coeff_C_mul, coeff_X,
-    coeff_X_pow, coeff_X_mul_shift, coeff_X_pow_mul']
-  rcases n with _ | n
-  · simp [generatingFunction]
-  rcases n with _ | n
-  · norm_num [generatingFunction, det_succ]
-  rcases n with _ | n
-  · norm_num [generatingFunction, det_succ]
-  · simp (disch := omega) [generatingFunction]
-    have h := recurrence (n + 3) (by omega)
-    rw [show n + 3 - 1 = n + 2 by omega, show n + 3 - 2 = n + 1 by omega] at h
-    linear_combination h
-
-private theorem generatingFunction_formula :
-    generatingFunction = -(X * (C 4 * X - 1)) * ((C 5 * X + 1) ^ 2)⁻¹ := by
-  let d : PowerSeries ℚ := (C 5 * X + 1) ^ 2
-  have hd : constantCoeff d ≠ 0 := by simp [d]
-  calc
-    generatingFunction = (d * (d⁻¹)) * generatingFunction := by
-      rw [PowerSeries.mul_inv_cancel _ hd, one_mul]
-    _ = (d * generatingFunction) * d⁻¹ := by ring
-    _ = _ := by
-      rw [show d * generatingFunction = X - C 4 * X ^ 2 from generatingFunction_cleared]
-      change (X - C 4 * X ^ 2) * d⁻¹ = -(X * (C 4 * X - 1)) * d⁻¹
-      ring
-
-/-- Both of Colin Barker's A204240 conjectures. -/
-theorem complete :
-    (∀ n : ℕ, 3 ≤ n → a n = -10 * a (n - 1) - 25 * a (n - 2)) ∧
-    generatingFunction = -(X * (C 4 * X - 1)) * ((C 5 * X + 1) ^ 2)⁻¹ := by
-  exact ⟨recurrence, generatingFunction_formula⟩
-
 end OMA.S_oeis_a204240
 
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a204240.main :=
-  OMA.S_oeis_a204240.complete
+open OMA.S_oeis_a204240 PowerSeries in
+theorem OMA.solution : type_of% @OMA.S_oeis_a204240.main := by
+  refine ⟨recurrence, ?_⟩
+  rw [eq_mul_inv_iff_mul_eq (by simp), show ((C 5 * X + 1) ^ 2 : ℚ⟦X⟧) = 1 + 10 * X ^ 1 + 25 * X ^ 2 by
+    simp only [map_ofNat]; ring, show (-(X * (C 4 * X - 1)) : ℚ⟦X⟧) = X ^ 1 - 4 * X ^ 2 by simp only [map_ofNat]; ring]
+  ext n
+  simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub, coeff_C_mul,
+    mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X_pow, coeff_C, coeff_one, generatingFunction, coeff_mk]
+  rcases Nat.lt_or_ge n 3 with hn | hn
+  · interval_cases n <;> norm_num [det_succ]
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
+    have h := recurrence (m + 3) (by omega)
+    simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg] at h ⊢
+    linear_combination h
