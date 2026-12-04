@@ -7,20 +7,17 @@ open OMA.S_oeis_a372031
 def Fset (n : ℕ) : Set ℕ :=
   {x : ℕ | 0 < x ∧ ∀ i : Fin n, 0 < (i : ℕ) → a i ≠ x ∧ a i ≠ x * a ((n + 1) / 2)}
 
-theorem a_small (n : ℕ) (h : n ≤ 2) : a n = n := by
-  rw [a]
-  rw [dif_pos h]
+lemma a_small (n : ℕ) (h : n ≤ 2) : a n = n := by
+  rw [a, dif_pos h]
 
-theorem a_even (n : ℕ) (h : 3 ≤ n) (he : n % 2 = 0) : a n = a (n - 1) * a (n / 2) := by
-  rw [a]
-  rw [dif_neg (by omega), if_pos he]
+lemma a_even (n : ℕ) (h : 3 ≤ n) (he : n % 2 = 0) : a n = a (n - 1) * a (n / 2) := by
+  rw [a, dif_neg (by omega), if_pos he]
 
-theorem a_odd (n : ℕ) (h : 3 ≤ n) (ho : n % 2 = 1) : a n = sInf (Fset n) := by
-  rw [a]
-  rw [dif_neg (by omega), if_neg (by omega)]
+lemma a_odd (n : ℕ) (h : 3 ≤ n) (ho : n % 2 = 1) : a n = sInf (Fset n) := by
+  rw [a, dif_neg (by omega), if_neg (by omega)]
   rfl
 
-theorem basic : ∀ n, 1 ≤ n → 0 < a n ∧ (2 ≤ n → 2 ≤ a n) ∧
+lemma basic : ∀ n, 1 ≤ n → 0 < a n ∧ (2 ≤ n → 2 ≤ a n) ∧
     (∀ i, 0 < i → i < n → a i ≠ a n) ∧
     (3 ≤ n → n % 2 = 1 → a n ∈ Fset n ∧ a n ≤ 2 * n - 1) := by
   intro n
@@ -40,9 +37,7 @@ theorem basic : ∀ n, 1 ≤ n → 0 < a n ∧ (2 ≤ n → 2 ≤ a n) ∧
         obtain ⟨hp0, _, _, hp4⟩ := hp
         obtain ⟨hmem, _⟩ := hp4 (by omega) (by omega)
         have hs2 := hs.2.1 (by omega)
-        have epar : (n - 1 + 1) / 2 = n / 2 := by
-          have : n - 1 + 1 = n := by omega
-          rw [this]
+        have epar : (n - 1 + 1) / 2 = n / 2 := by omega
         rw [a_even n h he]
         refine ⟨Nat.mul_pos hp0 (by omega), fun _ => ?_, ?_, fun _ ho => by omega⟩
         · have : 1 * 2 ≤ a (n - 1) * a (n / 2) := Nat.mul_le_mul hp0 hs2
@@ -113,35 +108,33 @@ theorem basic : ∀ n, 1 ≤ n → 0 < a n ∧ (2 ≤ n → 2 ≤ a n) ∧
           rw [a_odd n h ho]
           exact Nat.sInf_le hxmem
         have hne1 := (hmem.2 ⟨1, by omega⟩ (by norm_num)).1
-        have h1 : a 1 = 1 := a_small 1 (by norm_num)
+        have h1 : a 1 = 1 := a_small 1 (by omega)
         have hne1' : a 1 ≠ a n := hne1
         refine ⟨hmem.1, fun _ => ?_, fun i hi hin => (hmem.2 ⟨i, hin⟩ hi).1,
           fun _ _ => ⟨hmem, by omega⟩⟩
         have := hmem.1
         omega
 
-theorem a_pos (n : ℕ) (hn : 0 < n) : 0 < a n := (basic n hn).1
+lemma a_pos (n : ℕ) (hn : 0 < n) : 0 < a n := (basic n hn).1
 
-theorem a_two_le (n : ℕ) (hn : 2 ≤ n) : 2 ≤ a n := (basic n (by omega)).2.1 hn
-
-theorem a_ne {i n : ℕ} (hi : 0 < i) (h : i < n) : a i ≠ a n :=
+lemma a_ne {i n : ℕ} (hi : 0 < i) (h : i < n) : a i ≠ a n :=
   (basic n (by omega)).2.2.1 i hi h
 
-theorem a_inj (i j : ℕ) (hi : 0 < i) (hj : 0 < j) (h : a i = a j) : i = j := by
+lemma a_inj (i j : ℕ) (hi : 0 < i) (hj : 0 < j) (h : a i = a j) : i = j := by
   by_contra hne
   rcases Nat.lt_or_gt_of_ne hne with h1 | h1
   · exact a_ne hi h1 h
   · exact a_ne hj h1 h.symm
 
-theorem a_free_le (n : ℕ) (h : 3 ≤ n) (ho : n % 2 = 1) : a n ≤ 2 * n - 1 :=
+lemma a_free_le (n : ℕ) (h : 3 ≤ n) (ho : n % 2 = 1) : a n ≤ 2 * n - 1 :=
   ((basic n (by omega)).2.2.2 h ho).2
 
-theorem a_free_min (n x : ℕ) (h : 3 ≤ n) (ho : n % 2 = 1) (hx : 0 < x)
+lemma a_free_min (n x : ℕ) (h : 3 ≤ n) (ho : n % 2 = 1) (hx : 0 < x)
     (hleg : ∀ i, 0 < i → i < n → a i ≠ x ∧ a i ≠ x * a ((n + 1) / 2)) : a n ≤ x := by
   rw [a_odd n h ho]
   exact Nat.sInf_le ⟨hx, fun i hi => hleg i hi i.isLt⟩
 
-theorem free_eq (n v : ℕ) (h : 3 ≤ n) (ho : n % 2 = 1) (hv : 0 < v)
+lemma free_eq (n v : ℕ) (h : 3 ≤ n) (ho : n % 2 = 1) (hv : 0 < v)
     (hleg : ∀ i, 0 < i → i < n → a i ≠ v ∧ a i ≠ v * a ((n + 1) / 2))
     (hsmall : ∀ x, 0 < x → x < v → ∃ i, 0 < i ∧ i < n ∧ a i = x) : a n = v := by
   have h1 := a_free_min n v h ho hv hleg
@@ -149,33 +142,28 @@ theorem free_eq (n v : ℕ) (h : 3 ≤ n) (ho : n % 2 = 1) (hv : 0 < v)
   obtain ⟨i, hi, hin, hai⟩ := hsmall (a n) (a_pos n (by omega)) (by omega)
   exact a_ne hi hin hai
 
-theorem v1 : a 1 = 1 := a_small 1 (by norm_num)
-theorem v2 : a 2 = 2 := a_small 2 (by norm_num)
+lemma v1 : a 1 = 1 := a_small 1 (by omega)
+lemma v2 : a 2 = 2 := a_small 2 (by omega)
 
-theorem v3 : a 3 = 3 := by
-  apply free_eq 3 3 (by norm_num) (by norm_num) (by norm_num)
+lemma v3 : a 3 = 3 := by
+  apply free_eq 3 3 (by omega) (by omega) (by omega)
   · intro i hi hin
-    have e : (3 + 1) / 2 = 2 := by norm_num
-    rw [e, v2]
+    rw [show (3 + 1) / 2 = 2 by omega, v2]
     interval_cases i
     · rw [v1]; omega
     · rw [v2]; omega
   · intro x hx hxv
     interval_cases x
-    · exact ⟨1, by norm_num, by norm_num, v1⟩
-    · exact ⟨2, by norm_num, by norm_num, v2⟩
+    · exact ⟨1, by omega, by omega, v1⟩
+    · exact ⟨2, by omega, by omega, v2⟩
 
-theorem v4 : a 4 = 6 := by
-  rw [a_even 4 (by norm_num) (by norm_num)]
-  have e1 : 4 - 1 = 3 := by norm_num
-  have e2 : 4 / 2 = 2 := by norm_num
-  rw [e1, e2, v3, v2]
+lemma v4 : a 4 = 6 := by
+  rw [a_even 4 (by omega) (by omega), show 4 - 1 = 3 by omega, show 4 / 2 = 2 by omega, v3, v2]
 
-theorem v5 : a 5 = 4 := by
-  apply free_eq 5 4 (by norm_num) (by norm_num) (by norm_num)
+lemma v5 : a 5 = 4 := by
+  apply free_eq 5 4 (by omega) (by omega) (by omega)
   · intro i hi hin
-    have e : (5 + 1) / 2 = 3 := by norm_num
-    rw [e, v3]
+    rw [show (5 + 1) / 2 = 3 by omega, v3]
     interval_cases i
     · rw [v1]; omega
     · rw [v2]; omega
@@ -183,21 +171,17 @@ theorem v5 : a 5 = 4 := by
     · rw [v4]; omega
   · intro x hx hxv
     interval_cases x
-    · exact ⟨1, by norm_num, by norm_num, v1⟩
-    · exact ⟨2, by norm_num, by norm_num, v2⟩
-    · exact ⟨3, by norm_num, by norm_num, v3⟩
+    · exact ⟨1, by omega, by omega, v1⟩
+    · exact ⟨2, by omega, by omega, v2⟩
+    · exact ⟨3, by omega, by omega, v3⟩
 
-theorem v6 : a 6 = 12 := by
-  rw [a_even 6 (by norm_num) (by norm_num)]
-  have e1 : 6 - 1 = 5 := by norm_num
-  have e2 : 6 / 2 = 3 := by norm_num
-  rw [e1, e2, v5, v3]
+lemma v6 : a 6 = 12 := by
+  rw [a_even 6 (by omega) (by omega), show 6 - 1 = 5 by omega, show 6 / 2 = 3 by omega, v5, v3]
 
-theorem v7 : a 7 = 5 := by
-  apply free_eq 7 5 (by norm_num) (by norm_num) (by norm_num)
+lemma v7 : a 7 = 5 := by
+  apply free_eq 7 5 (by omega) (by omega) (by omega)
   · intro i hi hin
-    have e : (7 + 1) / 2 = 4 := by norm_num
-    rw [e, v4]
+    rw [show (7 + 1) / 2 = 4 by omega, v4]
     interval_cases i
     · rw [v1]; omega
     · rw [v2]; omega
@@ -207,22 +191,18 @@ theorem v7 : a 7 = 5 := by
     · rw [v6]; omega
   · intro x hx hxv
     interval_cases x
-    · exact ⟨1, by norm_num, by norm_num, v1⟩
-    · exact ⟨2, by norm_num, by norm_num, v2⟩
-    · exact ⟨3, by norm_num, by norm_num, v3⟩
-    · exact ⟨5, by norm_num, by norm_num, v5⟩
+    · exact ⟨1, by omega, by omega, v1⟩
+    · exact ⟨2, by omega, by omega, v2⟩
+    · exact ⟨3, by omega, by omega, v3⟩
+    · exact ⟨5, by omega, by omega, v5⟩
 
-theorem v8 : a 8 = 30 := by
-  rw [a_even 8 (by norm_num) (by norm_num)]
-  have e1 : 8 - 1 = 7 := by norm_num
-  have e2 : 8 / 2 = 4 := by norm_num
-  rw [e1, e2, v7, v4]
+lemma v8 : a 8 = 30 := by
+  rw [a_even 8 (by omega) (by omega), show 8 - 1 = 7 by omega, show 8 / 2 = 4 by omega, v7, v4]
 
-theorem v9 : a 9 = 7 := by
-  apply free_eq 9 7 (by norm_num) (by norm_num) (by norm_num)
+lemma v9 : a 9 = 7 := by
+  apply free_eq 9 7 (by omega) (by omega) (by omega)
   · intro i hi hin
-    have e : (9 + 1) / 2 = 5 := by norm_num
-    rw [e, v5]
+    rw [show (9 + 1) / 2 = 5 by omega, v5]
     interval_cases i
     · rw [v1]; omega
     · rw [v2]; omega
@@ -234,61 +214,46 @@ theorem v9 : a 9 = 7 := by
     · rw [v8]; omega
   · intro x hx hxv
     interval_cases x
-    · exact ⟨1, by norm_num, by norm_num, v1⟩
-    · exact ⟨2, by norm_num, by norm_num, v2⟩
-    · exact ⟨3, by norm_num, by norm_num, v3⟩
-    · exact ⟨5, by norm_num, by norm_num, v5⟩
-    · exact ⟨7, by norm_num, by norm_num, v7⟩
-    · exact ⟨4, by norm_num, by norm_num, v4⟩
+    · exact ⟨1, by omega, by omega, v1⟩
+    · exact ⟨2, by omega, by omega, v2⟩
+    · exact ⟨3, by omega, by omega, v3⟩
+    · exact ⟨5, by omega, by omega, v5⟩
+    · exact ⟨7, by omega, by omega, v7⟩
+    · exact ⟨4, by omega, by omega, v4⟩
 
-theorem v10 : a 10 = 28 := by
-  rw [a_even 10 (by norm_num) (by norm_num)]
-  have e1 : 10 - 1 = 9 := by norm_num
-  have e2 : 10 / 2 = 5 := by norm_num
-  rw [e1, e2, v9, v5]
+lemma v10 : a 10 = 28 := by
+  rw [a_even 10 (by omega) (by omega), show 10 - 1 = 9 by omega, show 10 / 2 = 5 by omega, v9, v5]
 
-theorem v11 : a 11 = 8 := by
-  apply free_eq 11 8 (by norm_num) (by norm_num) (by norm_num)
+lemma v11 : a 11 = 8 := by
+  apply free_eq 11 8 (by omega) (by omega) (by omega)
   · intro i hi hin
-    have e : (11 + 1) / 2 = 6 := by norm_num
-    rw [e, v6]
-    interval_cases i
-    · rw [v1]; omega
-    · rw [v2]; omega
-    · rw [v3]; omega
-    · rw [v4]; omega
-    · rw [v5]; omega
-    · rw [v6]; omega
-    · rw [v7]; omega
-    · rw [v8]; omega
-    · rw [v9]; omega
-    · rw [v10]; omega
+    rw [show (11 + 1) / 2 = 6 by omega, v6]
+    interval_cases i <;> simp [v1, v2, v3, v4, v5, v6, v7, v8, v9, v10]
   · intro x hx hxv
     interval_cases x
-    · exact ⟨1, by norm_num, by norm_num, v1⟩
-    · exact ⟨2, by norm_num, by norm_num, v2⟩
-    · exact ⟨3, by norm_num, by norm_num, v3⟩
-    · exact ⟨5, by norm_num, by norm_num, v5⟩
-    · exact ⟨7, by norm_num, by norm_num, v7⟩
-    · exact ⟨4, by norm_num, by norm_num, v4⟩
-    · exact ⟨9, by norm_num, by norm_num, v9⟩
+    · exact ⟨1, by omega, by omega, v1⟩
+    · exact ⟨2, by omega, by omega, v2⟩
+    · exact ⟨3, by omega, by omega, v3⟩
+    · exact ⟨5, by omega, by omega, v5⟩
+    · exact ⟨7, by omega, by omega, v7⟩
+    · exact ⟨4, by omega, by omega, v4⟩
+    · exact ⟨9, by omega, by omega, v9⟩
 
-theorem small_occur (m : ℕ) (hm : 0 < m) (h8 : m ≤ 8) : ∃ n, 0 < n ∧ a n = m := by
+lemma small_occur (m : ℕ) (hm : 0 < m) (h8 : m ≤ 8) : ∃ n, 0 < n ∧ a n = m := by
   interval_cases m
-  · exact ⟨1, by norm_num, v1⟩
-  · exact ⟨2, by norm_num, v2⟩
-  · exact ⟨3, by norm_num, v3⟩
-  · exact ⟨5, by norm_num, v5⟩
-  · exact ⟨7, by norm_num, v7⟩
-  · exact ⟨4, by norm_num, v4⟩
-  · exact ⟨9, by norm_num, v9⟩
-  · exact ⟨11, by norm_num, v11⟩
+  · exact ⟨1, by omega, v1⟩
+  · exact ⟨2, by omega, v2⟩
+  · exact ⟨3, by omega, v3⟩
+  · exact ⟨5, by omega, v5⟩
+  · exact ⟨7, by omega, v7⟩
+  · exact ⟨4, by omega, v4⟩
+  · exact ⟨9, by omega, v9⟩
+  · exact ⟨11, by omega, v11⟩
 
 /-- For a prime `p ≥ 3`, the first multiple of `p` in the sequence is `p` itself, at an odd index
 `i ≤ 2p + 1`. -/
-theorem first_mult (p : ℕ) (hp : p.Prime) (hp3 : 3 ≤ p) :
+lemma first_mult (p : ℕ) (hp : p.Prime) (hp3 : 3 ≤ p) :
     ∃ i, 3 ≤ i ∧ i ≤ 2 * p + 1 ∧ i % 2 = 1 ∧ a i = p ∧ ∀ j, 0 < j → j < i → ¬ p ∣ a j := by
-  classical
   have hex : ∃ n, 0 < n ∧ p ∣ a n := by
     by_contra hcon
     push Not at hcon
@@ -385,10 +350,10 @@ theorem first_mult (p : ℕ) (hp : p.Prime) (hp3 : 3 ≤ p) :
   simp at h1
   omega
 
-theorem le_sum (N i : ℕ) (hi : i < N) : a i ≤ ∑ t ∈ Finset.range N, a t :=
+lemma le_sum (N i : ℕ) (hi : i < N) : a i ≤ ∑ t ∈ Finset.range N, a t :=
   Finset.single_le_sum (f := fun t => a t) (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 hi)
 
-theorem surj (m : ℕ) (hm : 0 < m) : ∃ n, 0 < n ∧ a n = m := by
+lemma surj (m : ℕ) (hm : 0 < m) : ∃ n, 0 < n ∧ a n = m := by
   classical
   by_contra hcon
   have hmiss : ∃ m, 0 < m ∧ ∀ n, 0 < n → a n ≠ m := by
