@@ -1,0 +1,20 @@
+{
+  "id": "cardy-crossing-high-temperature-triangular-ising",
+  "title": "Does Cardy's crossing formula hold for high-temperature Ising spin clusters in equilateral triangles?",
+  "statement": "For each positive integer $n$, take the triangular-lattice graph with vertices $(i,j)\\in\\mathbb Z_{\\ge0}^2$ satisfying $i+j\\le n$. Two vertices are adjacent when their difference is one of $\\pm(1,0),\\pm(0,1),\\pm(-1,1)$. Use free boundary conditions and zero external field. For $0\\lt\\beta\\lt\\tfrac14\\log 3$, assign a spin configuration $\\sigma\\in\\{-1,+1\\}^{V_n}$ probability proportional to $\\exp(\\beta\\sum_{\\{u,v\\}\\in E_n}\\sigma_u\\sigma_v)$, with each undirected edge counted once.\n\nFix $0\\lt t\\lt1$. Let $P_n(\\beta,t)$ be the probability that a nearest-neighbor path of $+1$ spins joins $\\{(i,0):0\\le i\\le\\lfloor nt\\rfloor\\}$ to $\\{(i,j):i+j=n\\}$. The path includes both endpoints, which must also have spin $+1$. For every such $\\beta$ and $t$, is $\\lim_{n\\to\\infty}P_n(\\beta,t)=t$?",
+  "why_open": "Yu Feng poses the crossing limit in Conjecture 1.1, Eq. (3), and says “the arguments are heuristic; the details will be given in” a forthcoming paper. This is the specialization to equilateral triangles: the embedding $(i+j e^{i\\pi/3})/n$ makes the normalized side length in Eq. (3) equal to $t$. The independent-spin endpoint at $\\beta=0$ is the classical triangular site-percolation case proved by Smirnov.",
+  "references": [
+    "https://arxiv.org/html/2611.35535v1#S1.SS3",
+    "https://doi.org/10.1016/S0764-4442%2801%2901991-7"
+  ],
+  "fields": [
+    "Statistical Mechanics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use a finite subtype of pairs of bounded natural numbers for the sites and sum the explicit Gibbs weights over all Boolean spin assignments, filtering the numerator by reachability in the plus-spin subgraph. Lean 4 and Mathlib can express the path event with Relation.ReflTransGen and the limit with Filter.Tendsto. Check a proof of the stated universal limit or a proof of its negation.",
+  "proposer": "rpinho",
+  "year": 2026,
+  "authors": [
+    "Yu Feng"
+  ]
+}
