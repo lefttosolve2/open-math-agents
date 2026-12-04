@@ -1,0 +1,22 @@
+{
+  "id": "majority-dynamics-percolation-threshold-limit",
+  "title": "Does the square-lattice majority-dynamics percolation threshold tend to one half?",
+  "statement": "At time zero, independently set each site of the nearest-neighbor square lattice $\\mathbb Z^2$ to 1 with probability $p$ and to 0 otherwise. Give each site an independent rate-one Poisson clock, independent of the initial states. At each ring the site adopts the majority state of its four nearest neighbors and keeps its current state on a tie. For each finite $t\\ge0$, let $p_c(t)$ be the infimum of $p\\in[0,1]$ for which the origin belongs to an infinite nearest-neighbor cluster of 1s at time $t$ with positive probability.\n\nDoes $\\lim_{t\\to\\infty}p_c(t)=1/2$?",
+  "why_open": "Alves and Baldasso (2022), in the introduction's Open problems paragraph, write “we conjecture that $p_c(t)$ converges to $1/2$, as $t$ grows.” Amir and Baldasso (2020), Eq. (1.3) and Theorems 1.2–1.3, show that $p_c(t)$ is nonincreasing and continuous and that $1/2\\le p_c(t) \\lt p_c(0)$ for $t>0$. These give the existence of a limit and a lower bound of $1/2$. The question concerns the limit of the finite-time thresholds.",
+  "references": [
+    "https://doi.org/10.1214/21-AIHP1232",
+    "https://arxiv.org/pdf/1912.06524v2#page=5",
+    "https://arxiv.org/html/1902.03349v2#S1"
+  ],
+  "fields": [
+    "Statistical Mechanics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and Mathlib to check the limit or its negation. For radius r, sum the probability of an occupied origin-to-boundary path inside the radius-r square after evolving on a radius-m square with zero exterior, m at least r. Average Bernoulli initial states and uniformly ordered site choices conditional on the Poisson number of rings. Take the supremum over m, then the infimum over positive r. This gives the origin's infinite-cluster probability used in the threshold.",
+  "proposer": "rpinho",
+  "year": 2022,
+  "authors": [
+    "Caio Alves",
+    "Rangel Baldasso"
+  ]
+}
