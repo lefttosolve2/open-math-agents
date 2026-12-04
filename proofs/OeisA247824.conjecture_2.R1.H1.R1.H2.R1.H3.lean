@@ -106,6 +106,19 @@ private theorem join {f : ℕ → ℤ} {k lo : ℕ} {a b : ℤ}
     treeSum f (k+1) lo = a+b := congrArg₂ (·+·) left right
 
 
+
+private theorem joinR {f : ℕ → ℤ} {k lo : ℕ} {a : ℤ}
+    (left : treeSum f k lo = a) (right : treeSum f k (lo+2^k) = 0) :
+    treeSum f (k+1) lo = a := by rw [join left right, add_zero]
+
+private theorem chunk_zero {k lo : ℕ} (h : 43400 ≤ lo) : treeSum term k lo = 0 := by
+  rw [treeSum_eq]
+  apply Finset.sum_eq_zero
+  intro d hd
+  rw [Finset.mem_Ico] at hd
+  have hd' : ¬ d ≤ 43399 := by omega
+  simp [term, hd']
+
 set_option maxRecDepth 10000 in
 section
 set_option maxHeartbeats 1800000 in
@@ -196,49 +209,6 @@ private theorem chunk9_81 : treeSum term 9 41472 = (-56733253482 : ℤ) := by de
 private theorem chunk9_82 : treeSum term 9 41984 = (-44472781194 : ℤ) := by decide +kernel
 private theorem chunk9_83 : treeSum term 9 42496 = (-28814634793 : ℤ) := by decide +kernel
 private theorem chunk9_84 : treeSum term 9 43008 = (66236057595 : ℤ) := by decide +kernel
-private theorem chunk9_85 : treeSum term 9 43520 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_86 : treeSum term 9 44032 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_87 : treeSum term 9 44544 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_88 : treeSum term 9 45056 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_89 : treeSum term 9 45568 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_90 : treeSum term 9 46080 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_91 : treeSum term 9 46592 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_92 : treeSum term 9 47104 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_93 : treeSum term 9 47616 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_94 : treeSum term 9 48128 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_95 : treeSum term 9 48640 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_96 : treeSum term 9 49152 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_97 : treeSum term 9 49664 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_98 : treeSum term 9 50176 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_99 : treeSum term 9 50688 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_100 : treeSum term 9 51200 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_101 : treeSum term 9 51712 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_102 : treeSum term 9 52224 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_103 : treeSum term 9 52736 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_104 : treeSum term 9 53248 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_105 : treeSum term 9 53760 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_106 : treeSum term 9 54272 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_107 : treeSum term 9 54784 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_108 : treeSum term 9 55296 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_109 : treeSum term 9 55808 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_110 : treeSum term 9 56320 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_111 : treeSum term 9 56832 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_112 : treeSum term 9 57344 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_113 : treeSum term 9 57856 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_114 : treeSum term 9 58368 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_115 : treeSum term 9 58880 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_116 : treeSum term 9 59392 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_117 : treeSum term 9 59904 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_118 : treeSum term 9 60416 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_119 : treeSum term 9 60928 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_120 : treeSum term 9 61440 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_121 : treeSum term 9 61952 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_122 : treeSum term 9 62464 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_123 : treeSum term 9 62976 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_124 : treeSum term 9 63488 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_125 : treeSum term 9 64000 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_126 : treeSum term 9 64512 = (0 : ℤ) := by decide +kernel
-private theorem chunk9_127 : treeSum term 9 65024 = (0 : ℤ) := by decide +kernel
 end
 end
 
@@ -284,28 +254,7 @@ private theorem chunk10_38 : treeSum term 10 38912 = (16719592665 : ℤ) := join
 private theorem chunk10_39 : treeSum term 10 39936 = (10184540228 : ℤ) := join chunk9_78 chunk9_79
 private theorem chunk10_40 : treeSum term 10 40960 = (-62664629945 : ℤ) := join chunk9_80 chunk9_81
 private theorem chunk10_41 : treeSum term 10 41984 = (-73287415987 : ℤ) := join chunk9_82 chunk9_83
-private theorem chunk10_42 : treeSum term 10 43008 = (66236057595 : ℤ) := join chunk9_84 chunk9_85
-private theorem chunk10_43 : treeSum term 10 44032 = (0 : ℤ) := join chunk9_86 chunk9_87
-private theorem chunk10_44 : treeSum term 10 45056 = (0 : ℤ) := join chunk9_88 chunk9_89
-private theorem chunk10_45 : treeSum term 10 46080 = (0 : ℤ) := join chunk9_90 chunk9_91
-private theorem chunk10_46 : treeSum term 10 47104 = (0 : ℤ) := join chunk9_92 chunk9_93
-private theorem chunk10_47 : treeSum term 10 48128 = (0 : ℤ) := join chunk9_94 chunk9_95
-private theorem chunk10_48 : treeSum term 10 49152 = (0 : ℤ) := join chunk9_96 chunk9_97
-private theorem chunk10_49 : treeSum term 10 50176 = (0 : ℤ) := join chunk9_98 chunk9_99
-private theorem chunk10_50 : treeSum term 10 51200 = (0 : ℤ) := join chunk9_100 chunk9_101
-private theorem chunk10_51 : treeSum term 10 52224 = (0 : ℤ) := join chunk9_102 chunk9_103
-private theorem chunk10_52 : treeSum term 10 53248 = (0 : ℤ) := join chunk9_104 chunk9_105
-private theorem chunk10_53 : treeSum term 10 54272 = (0 : ℤ) := join chunk9_106 chunk9_107
-private theorem chunk10_54 : treeSum term 10 55296 = (0 : ℤ) := join chunk9_108 chunk9_109
-private theorem chunk10_55 : treeSum term 10 56320 = (0 : ℤ) := join chunk9_110 chunk9_111
-private theorem chunk10_56 : treeSum term 10 57344 = (0 : ℤ) := join chunk9_112 chunk9_113
-private theorem chunk10_57 : treeSum term 10 58368 = (0 : ℤ) := join chunk9_114 chunk9_115
-private theorem chunk10_58 : treeSum term 10 59392 = (0 : ℤ) := join chunk9_116 chunk9_117
-private theorem chunk10_59 : treeSum term 10 60416 = (0 : ℤ) := join chunk9_118 chunk9_119
-private theorem chunk10_60 : treeSum term 10 61440 = (0 : ℤ) := join chunk9_120 chunk9_121
-private theorem chunk10_61 : treeSum term 10 62464 = (0 : ℤ) := join chunk9_122 chunk9_123
-private theorem chunk10_62 : treeSum term 10 63488 = (0 : ℤ) := join chunk9_124 chunk9_125
-private theorem chunk10_63 : treeSum term 10 64512 = (0 : ℤ) := join chunk9_126 chunk9_127
+private theorem chunk10_42 : treeSum term 10 43008 = (66236057595 : ℤ) := joinR chunk9_84 (chunk_zero (by norm_num))
 private theorem chunk11_0 : treeSum term 11 0 = (349410018361 : ℤ) := join chunk10_0 chunk10_1
 private theorem chunk11_1 : treeSum term 11 2048 = (-685954419795 : ℤ) := join chunk10_2 chunk10_3
 private theorem chunk11_2 : treeSum term 11 4096 = (295376599743 : ℤ) := join chunk10_4 chunk10_5
@@ -327,17 +276,7 @@ private theorem chunk11_17 : treeSum term 11 34816 = (53261356006 : ℤ) := join
 private theorem chunk11_18 : treeSum term 11 36864 = (-27362317984 : ℤ) := join chunk10_36 chunk10_37
 private theorem chunk11_19 : treeSum term 11 38912 = (26904132893 : ℤ) := join chunk10_38 chunk10_39
 private theorem chunk11_20 : treeSum term 11 40960 = (-135952045932 : ℤ) := join chunk10_40 chunk10_41
-private theorem chunk11_21 : treeSum term 11 43008 = (66236057595 : ℤ) := join chunk10_42 chunk10_43
-private theorem chunk11_22 : treeSum term 11 45056 = (0 : ℤ) := join chunk10_44 chunk10_45
-private theorem chunk11_23 : treeSum term 11 47104 = (0 : ℤ) := join chunk10_46 chunk10_47
-private theorem chunk11_24 : treeSum term 11 49152 = (0 : ℤ) := join chunk10_48 chunk10_49
-private theorem chunk11_25 : treeSum term 11 51200 = (0 : ℤ) := join chunk10_50 chunk10_51
-private theorem chunk11_26 : treeSum term 11 53248 = (0 : ℤ) := join chunk10_52 chunk10_53
-private theorem chunk11_27 : treeSum term 11 55296 = (0 : ℤ) := join chunk10_54 chunk10_55
-private theorem chunk11_28 : treeSum term 11 57344 = (0 : ℤ) := join chunk10_56 chunk10_57
-private theorem chunk11_29 : treeSum term 11 59392 = (0 : ℤ) := join chunk10_58 chunk10_59
-private theorem chunk11_30 : treeSum term 11 61440 = (0 : ℤ) := join chunk10_60 chunk10_61
-private theorem chunk11_31 : treeSum term 11 63488 = (0 : ℤ) := join chunk10_62 chunk10_63
+private theorem chunk11_21 : treeSum term 11 43008 = (66236057595 : ℤ) := joinR chunk10_42 (chunk_zero (by norm_num))
 private theorem chunk12_0 : treeSum term 12 0 = (-336544401434 : ℤ) := join chunk11_0 chunk11_1
 private theorem chunk12_1 : treeSum term 12 4096 = (571520058816 : ℤ) := join chunk11_2 chunk11_3
 private theorem chunk12_2 : treeSum term 12 8192 = (-81700117483 : ℤ) := join chunk11_4 chunk11_5
@@ -349,25 +288,17 @@ private theorem chunk12_7 : treeSum term 12 28672 = (101846046811 : ℤ) := join
 private theorem chunk12_8 : treeSum term 12 32768 = (-83718980597 : ℤ) := join chunk11_16 chunk11_17
 private theorem chunk12_9 : treeSum term 12 36864 = (-458185091 : ℤ) := join chunk11_18 chunk11_19
 private theorem chunk12_10 : treeSum term 12 40960 = (-69715988337 : ℤ) := join chunk11_20 chunk11_21
-private theorem chunk12_11 : treeSum term 12 45056 = (0 : ℤ) := join chunk11_22 chunk11_23
-private theorem chunk12_12 : treeSum term 12 49152 = (0 : ℤ) := join chunk11_24 chunk11_25
-private theorem chunk12_13 : treeSum term 12 53248 = (0 : ℤ) := join chunk11_26 chunk11_27
-private theorem chunk12_14 : treeSum term 12 57344 = (0 : ℤ) := join chunk11_28 chunk11_29
-private theorem chunk12_15 : treeSum term 12 61440 = (0 : ℤ) := join chunk11_30 chunk11_31
 private theorem chunk13_0 : treeSum term 13 0 = (234975657382 : ℤ) := join chunk12_0 chunk12_1
 private theorem chunk13_1 : treeSum term 13 8192 = (-385433693039 : ℤ) := join chunk12_2 chunk12_3
 private theorem chunk13_2 : treeSum term 13 16384 = (-21298171022 : ℤ) := join chunk12_4 chunk12_5
 private theorem chunk13_3 : treeSum term 13 24576 = (247061986882 : ℤ) := join chunk12_6 chunk12_7
 private theorem chunk13_4 : treeSum term 13 32768 = (-84177165688 : ℤ) := join chunk12_8 chunk12_9
-private theorem chunk13_5 : treeSum term 13 40960 = (-69715988337 : ℤ) := join chunk12_10 chunk12_11
-private theorem chunk13_6 : treeSum term 13 49152 = (0 : ℤ) := join chunk12_12 chunk12_13
-private theorem chunk13_7 : treeSum term 13 57344 = (0 : ℤ) := join chunk12_14 chunk12_15
+private theorem chunk13_5 : treeSum term 13 40960 = (-69715988337 : ℤ) := joinR chunk12_10 (chunk_zero (by norm_num))
 private theorem chunk14_0 : treeSum term 14 0 = (-150458035657 : ℤ) := join chunk13_0 chunk13_1
 private theorem chunk14_1 : treeSum term 14 16384 = (225763815860 : ℤ) := join chunk13_2 chunk13_3
 private theorem chunk14_2 : treeSum term 14 32768 = (-153893154025 : ℤ) := join chunk13_4 chunk13_5
-private theorem chunk14_3 : treeSum term 14 49152 = (0 : ℤ) := join chunk13_6 chunk13_7
 private theorem chunk15_0 : treeSum term 15 0 = (75305780203 : ℤ) := join chunk14_0 chunk14_1
-private theorem chunk15_1 : treeSum term 15 32768 = (-153893154025 : ℤ) := join chunk14_2 chunk14_3
+private theorem chunk15_1 : treeSum term 15 32768 = (-153893154025 : ℤ) := joinR chunk14_2 (chunk_zero (by norm_num))
 private theorem chunk16_0 : treeSum term 16 0 = (-78587373822 : ℤ) := join chunk15_0 chunk15_1
 
 /-- Ordinary (Möbius) leaves in the Legendre sieve for A247824 H2. -/
