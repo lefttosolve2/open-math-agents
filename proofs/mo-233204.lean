@@ -82,29 +82,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_233204.main := by
   obtain ⟨α, β, hα, hβ, hPe⟩ := hPa
   obtain ⟨γ, δ, hγ, hδ, hQe⟩ := hQa
   have hpi := pi_pos
-  have hAA : ⟪A, A⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hA]; norm_num
-  have hBB : ⟪B, B⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hB]; norm_num
-  have hCC : ⟪C, C⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hC]; norm_num
-  have hPP : ⟪P, P⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hP]; norm_num
-  have hQQ : ⟪Q, Q⟫_ℝ = 1 := by rw [real_inner_self_eq_norm_sq, hQ]; norm_num
+  have nn {v : EuclideanSpace ℝ (Fin 3)} (h : ‖v‖ = 1) : ⟪v, v⟫_ℝ = 1 := by
+    rw [real_inner_self_eq_norm_sq, h]; norm_num
+  have hAA := nn hA
+  have hBB := nn hB
+  have hCC := nn hC
+  have hPP := nn hP
+  have hQQ := nn hQ
   have hAB0 : ⟪A, B⟫_ℝ = 0 := (inner_eq_zero_iff_angle_eq_pi_div_two A B).2 hAB
-  have hBA0 : ⟪B, A⟫_ℝ = 0 := by rw [real_inner_comm]; exact hAB0
+  have hBA0 : ⟪B, A⟫_ℝ = 0 := (real_inner_comm A B).trans hAB0
   have hθ0 : 0 ≤ angle A C := angle_nonneg _ _
   have hθπ : angle A C ≤ Real.pi := angle_le_pi _ _
   have hcosθ : cos (angle A C) = ⟪A, C⟫_ℝ := mo233204_cos_angle_unit hA hC
-  have hθlt : angle A C < Real.pi := by
-    rcases lt_or_eq_of_le hθπ with h | h
-    · exact h
-    · exfalso
-      apply hCA
-      have h1 : ⟪A, C⟫_ℝ = -1 := by rw [← hcosθ, h, cos_pi]
-      have h2 : ⟪A + C, A + C⟫_ℝ = 0 := by
-        simp only [inner_add_left, inner_add_right]
-        rw [real_inner_comm A C]; linarith
-      have h3 : A + C = 0 := by
-        rw [real_inner_self_eq_norm_sq] at h2
-        exact norm_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 h2)
-      exact (neg_eq_of_add_eq_zero_right h3).symm
   set θ := angle A C with hθdef
   set u := t * (Real.pi / 2) with hu
   set v := t * θ with hv
