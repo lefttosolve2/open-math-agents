@@ -1,18 +1,18 @@
 import OMAStatements.S_mo_267905
 
-open scoped Pointwise in
+open scoped Pointwise
+
 theorem OMA.solution : type_of% @OMA.S_mo_267905.main := by
-  intro A a b c d ha hb hc hd
-  intro x hx
+  intro A a b c d ha hb hc hd x hx
+  have difference_mem (u v : ℤ) (hu : u ∈ A) (hv : v ∈ A) :
+      (u + v) - (b + d) ∈ (A + A) - (A + A) :=
+    Finset.sub_mem_sub (Finset.add_mem_add hu hv) (Finset.add_mem_add hb hd)
   simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-  have hs : ∀ p q r s : ℤ, p ∈ A → q ∈ A → r ∈ A → s ∈ A → (p + q) - (r + s) ∈ (A + A) - (A + A) :=
-    fun p q r s hp hq hr hs =>
-      Finset.sub_mem_sub (Finset.add_mem_add hp hq) (Finset.add_mem_add hr hs)
   rcases hx with rfl | rfl | rfl | rfl
-  · simpa using hs a a a a ha ha ha ha
-  · have := hs a c b c ha hc hb hc
-    convert this using 1; ring
-  · have := hs c a d a hc ha hd ha
-    convert this using 1; ring
-  · have := hs a c b d ha hc hb hd
-    convert this using 1; ring
+  · simpa only [sub_self] using difference_mem b d hb hd
+  · convert difference_mem a d ha hd using 1
+    ring
+  · convert difference_mem b c hb hc using 1
+    ring
+  · convert difference_mem a c ha hc using 1
+    ring

@@ -1,242 +1,175 @@
 import OMAStatements.S_mo_230725
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecificLimits.Normed
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Order.Interval.Finset.Nat
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Positivity
 
-/-!
-# A counterexample to simultaneous small residues
+namespace OMA.S_mo_230725
 
-Source: https://mathoverflow.net/questions/230725
+def candidateModulus (K : ℕ) (t : ℕ × ℕ × ℕ × ℕ) : ℕ :=
+  (((t.2.1 : ℤ) * (t.1 : ℤ) ^ 2 - (t.2.2.1 : ℤ) * t.1 -
+      ((t.2.2.2 : ℤ) - K)) / (t.2.1 : ℤ) ^ 2).toNat
 
-Count moduli in a dyadic square interval by associating each successful modulus
-to a record of the base, two Euclidean quotients, and one bounded integer.
-The record determines the modulus. There are fewer records than moduli once
-the scale is large enough.
--/
+def residueBox (T K : ℕ) : Finset (ℕ × ℕ × ℕ × ℕ) :=
+  Finset.range T ×ˢ (Finset.range K ×ˢ (Finset.range K ×ˢ Finset.range (2 * K)))
 
-namespace ResidueWindow
+theorem card_residueBox (T K : ℕ) :
+    (residueBox T K).card = T * (K * (K * (2 * K))) := by
+  simp [residueBox]
 
-/-- A bounded record determines the modulus once one base has three small residues. -/
-private theorem boundedRecord {m s a b : ℕ} (hm : 0 < m) (ha : m ^ 2 ≤ a)
-    (hba : a < b ^ 2) (hmb : m ≤ b) (hb : b < s * m)
-    (hd : b ^ 2 % a < s * m) (he : b ^ 3 % a < s * m) :
-    ∃ u t : ℕ, ∃ z : ℤ, u < s ^ 2 ∧ t < s ^ 2 ∧ 0 < u ∧
-      -((s ^ 3 : ℕ) : ℤ) ≤ z ∧ z ≤ (s ^ 3 : ℕ) ∧
-      (u : ℤ) ^ 2 * a = (u : ℤ) * (b : ℤ) ^ 2 - (t : ℤ) * b - z := by
-  let d := b ^ 2 % a
-  let e := b ^ 3 % a
-  let u := b ^ 2 / a
-  let t := (b * d) / a
-  let z : ℤ := (u : ℤ) * d - (t : ℤ) * b
-  have ha0 : 0 < a := lt_of_lt_of_le (by positivity) ha
-  have hb0 : 0 < b := lt_of_lt_of_le hm hmb
-  have hrem : (b * d) % a = e := by
-    simp only [d, e, Nat.mul_mod_mod, pow_succ' b 2]
-  have hdiv₁ : b ^ 2 = u * a + d := by
-    simpa [u, d, add_comm, mul_comm] using (Nat.mod_add_div (b ^ 2) a).symm
-  have hdiv₂ : b * d = t * a + e := by
-    simpa [t, hrem, add_comm, mul_comm] using (Nat.mod_add_div (b * d) a).symm
-  have hu : u < s ^ 2 := by
-    apply (Nat.div_lt_iff_lt_mul ha0).2
+theorem mem_candidateModuli {a b A T K : ℕ} (ha : 0 < a) (hAa : A ≤ a)
+    (hab : a < b ^ 2) (hT : T ^ 2 ≤ A * K) (hb : b < T)
+    (hr : b ^ 2 % a < T) (hs : b ^ 3 % a < T) :
+    a ∈ (residueBox T K).image (candidateModulus K) := by
+  let r := b ^ 2 % a
+  let s := b ^ 3 % a
+  let k := b ^ 2 / a
+  let l := b * r / a
+  -- Multiplying w by a gives a difference of two products of bounded residues.
+  let w : ℤ := (k : ℤ) * r - (l : ℤ) * b
+  have hbr : b * r % a = s := by
+    dsimp [r, s]
+    rw [Nat.mul_mod_mod, ← pow_succ' b 2]
+  have h₁ : (r : ℤ) + (a : ℤ) * k = (b : ℤ) ^ 2 := by
+    exact_mod_cast Nat.mod_add_div (b ^ 2) a
+  have h₂ : (s : ℤ) + (a : ℤ) * l = (b : ℤ) * r := by
+    exact_mod_cast (show s + a * l = b * r by
+      simpa only [hbr] using Nat.mod_add_div (b * r) a)
+  have hw : (a : ℤ) * w = (b : ℤ) * s - (r : ℤ) ^ 2 := by
+    dsimp only [w]
+    linear_combination (r : ℤ) * h₁ - (b : ℤ) * h₂
+  have hdet : (k : ℤ) * (b : ℤ) ^ 2 - (l : ℤ) * b - w = (a : ℤ) * (k : ℤ) ^ 2 := by
+    dsimp only [w]
+    linear_combination -(k : ℤ) * h₁
+  have haZ : 0 < (a : ℤ) := by exact_mod_cast ha
+  have hkZ : 0 < (k : ℤ) := by exact_mod_cast Nat.div_pos hab.le ha
+  have hbound : (T : ℤ) ^ 2 ≤ (a : ℤ) * K := by
+    exact_mod_cast hT.trans (Nat.mul_le_mul_right K hAa)
+  have prodBound {x y : ℕ} (hx : x < T) (hy : y < T) :
+      (x : ℤ) * (y : ℤ) < (T : ℤ) ^ 2 := by
+    rw [pow_two]
+    exact mul_lt_mul'' (by exact_mod_cast hx) (by exact_mod_cast hy)
+      (Int.natCast_nonneg x) (Int.natCast_nonneg y)
+  have hkl : (k : ℤ) < K := by
+    apply (mul_lt_mul_iff_right₀ haZ).mp
     calc
-      b ^ 2 < (s * m) ^ 2 := pow_lt_pow_left₀ hb (by omega) (by decide)
-      _ = s ^ 2 * m ^ 2 := by ring
-      _ ≤ s ^ 2 * a := Nat.mul_le_mul_left _ ha
-  have ht : t < s ^ 2 := by
-    apply (Nat.div_lt_iff_lt_mul ha0).2
+      (a : ℤ) * k ≤ (b : ℤ) ^ 2 := by linarith only [h₁, Int.natCast_nonneg r]
+      _ < (T : ℤ) ^ 2 := by simpa only [pow_two] using prodBound hb hb
+      _ ≤ (a : ℤ) * K := hbound
+  have hll : (l : ℤ) < K := by
+    apply (mul_lt_mul_iff_right₀ haZ).mp
     calc
-      b * d < (s * m) * (s * m) :=
-        mul_lt_mul_of_pos_left (show d < s * m from hd) hb0 |>.trans_le
-          (Nat.mul_le_mul_right _ hb.le)
-      _ = s ^ 2 * m ^ 2 := by ring
-      _ ≤ s ^ 2 * a := Nat.mul_le_mul_left _ ha
-  have hu0 : 0 < u := by
-    apply (Nat.le_div_iff_mul_le ha0).2
-    simpa using hba.le
-  have h₁ : (b : ℤ) ^ 2 = (u : ℤ) * a + d := by exact_mod_cast hdiv₁
-  have h₂ : (b : ℤ) * d = (t : ℤ) * a + e := by exact_mod_cast hdiv₂
-  have hdef : z = (u : ℤ) * d - (t : ℤ) * b := rfl
-  have hz : (b : ℤ) * z = (u : ℤ) * e - (t : ℤ) * d := by
-    linear_combination (u : ℤ) * h₂ - (t : ℤ) * h₁ + (b : ℤ) * hdef
-  have hbound {q r : ℕ} (hq : q < s ^ 2) (hr : r < s * m) :
-      (q : ℤ) * r ≤ (b : ℤ) * ((s ^ 3 : ℕ) : ℤ) := by
-    exact_mod_cast (calc
-      q * r ≤ s ^ 2 * (s * m) := Nat.mul_le_mul hq.le hr.le
-      _ = m * s ^ 3 := by ring
-      _ ≤ b * s ^ 3 := Nat.mul_le_mul_right _ hmb)
-  have he' := hbound hu (show e < s * m from he)
-  have hd' := hbound ht (show d < s * m from hd)
-  have hb0' : 0 < (b : ℤ) := by exact_mod_cast hb0
-  have htd : 0 ≤ (t : ℤ) * d := by positivity
-  have hue : 0 ≤ (u : ℤ) * e := by positivity
-  have hzhi : z ≤ ((s ^ 3 : ℕ) : ℤ) :=
-    le_of_mul_le_mul_left (by linarith only [hz, he', htd]) hb0'
-  have hzlo : -((s ^ 3 : ℕ) : ℤ) ≤ z :=
-    le_of_mul_le_mul_left (by rw [mul_neg]; linarith only [hz, hd', hue]) hb0'
-  refine ⟨u, t, z, hu, ht, hu0, hzlo, hzhi, ?_⟩
-  linear_combination -(u : ℤ) * h₁ + hdef
+      (a : ℤ) * l ≤ (b : ℤ) * r := by linarith only [h₂, Int.natCast_nonneg s]
+      _ < (T : ℤ) ^ 2 := prodBound hb hr
+      _ ≤ (a : ℤ) * K := hbound
+  have hwlo : -(K : ℤ) < w := by
+    apply (mul_lt_mul_iff_right₀ haZ).mp
+    rw [mul_neg, hw]
+    have hrr : (r : ℤ) ^ 2 < (T : ℤ) ^ 2 := calc
+      (r : ℤ) ^ 2 = (r : ℤ) * r := pow_two _
+      _ < (T : ℤ) ^ 2 := prodBound (x := r) (y := r) hr hr
+    have hbs : 0 ≤ (b : ℤ) * s := by positivity
+    linarith only [hrr, hbound, hbs]
+  have hwhi : w < (K : ℤ) := by
+    apply (mul_lt_mul_iff_right₀ haZ).mp
+    rw [hw]
+    have hbs := prodBound hb hs
+    linarith only [hbs, hbound, sq_nonneg (r : ℤ)]
+  let offset := (w + K).toNat
+  have hoffset : (offset : ℤ) = w + K :=
+    Int.toNat_of_nonneg (by linarith only [hwlo])
+  have hoffsetLt : offset < 2 * K := by
+    have h : (offset : ℤ) < 2 * (K : ℤ) := by linarith only [hoffset, hwhi]
+    exact_mod_cast h
+  refine Finset.mem_image.mpr ⟨(b, k, l, offset), ?_, ?_⟩
+  · simp only [residueBox, Finset.mem_product, Finset.mem_range]
+    exact ⟨hb, by exact_mod_cast hkl, by exact_mod_cast hll, hoffsetLt⟩
+  · change (((k : ℤ) * (b : ℤ) ^ 2 - (l : ℤ) * b -
+      ((offset : ℤ) - K)) / (k : ℤ) ^ 2).toNat = a
+    rw [show (offset : ℤ) - K = w by rw [hoffset, add_sub_cancel_right],
+      hdet, Int.mul_ediv_cancel _ (pow_ne_zero _ hkZ.ne'), Int.toNat_natCast]
 
-/-- If every modulus in an interval has a record, their number is bounded by the record space. -/
-private theorem card_le_of_records (L N B U Z : ℕ)
-    (h : ∀ x : Fin N, ∃ b u t : ℕ, ∃ z : ℤ,
-      b < B ∧ u < U ∧ t < U ∧ 0 < u ∧ -(Z : ℤ) ≤ z ∧ z ≤ (Z : ℤ) ∧
-      (u : ℤ) ^ 2 * ((L : ℤ) + (x.val : ℤ)) =
-        (u : ℤ) * (b : ℤ) ^ 2 - (t : ℤ) * (b : ℤ) - z) :
-    N ≤ B * U * U * (2 * Z + 1) := by
-  classical
-  let Record := Fin B × Fin U × Fin U × Fin (2 * Z + 1)
-  have hrecord : ∀ x : Fin N, ∃ r : Record,
-      0 < r.2.1.val ∧
-      (r.2.1.val : ℤ) ^ 2 * ((L : ℤ) + (x.val : ℤ)) =
-        (r.2.1.val : ℤ) * (r.1.val : ℤ) ^ 2 -
-          (r.2.2.1.val : ℤ) * (r.1.val : ℤ) - ((r.2.2.2.val : ℤ) - (Z : ℤ)) := by
-    intro x
-    obtain ⟨b, u, t, z, hb, hu, ht, hu0, hzlo, hzhi, heq⟩ := h x
-    have hz0 : 0 ≤ z + (Z : ℤ) := by omega
-    have hc : (((z + (Z : ℤ)).toNat : ℕ) : ℤ) = z + (Z : ℤ) :=
-      Int.toNat_of_nonneg hz0
-    have hzcode : (z + (Z : ℤ)).toNat < 2 * Z + 1 := by omega
-    refine ⟨(⟨b, hb⟩, ⟨u, hu⟩, ⟨t, ht⟩, ⟨_, hzcode⟩), hu0, ?_⟩
-    change (u : ℤ) ^ 2 * ((L : ℤ) + (x.val : ℤ)) =
-      (u : ℤ) * (b : ℤ) ^ 2 - (t : ℤ) * (b : ℤ) - (((z + (Z : ℤ)).toNat : ℤ) - (Z : ℤ))
-    simpa only [hc, add_sub_cancel_right] using heq
-  choose f hf using hrecord
-  have hfinj : Function.Injective f := by
-    intro x y hxy
-    have hx := (hf x).2
-    have hy := (hf y).2
-    rw [← hxy] at hy
-    have hu : (0 : ℤ) < ((f x).2.1.val : ℤ) := by exact_mod_cast (hf x).1
-    have hpos := pow_ne_zero 2 (ne_of_gt hu)
-    have hxy' := mul_left_cancel₀ hpos (hx.trans hy.symm)
-    exact Fin.ext (by omega)
-  simpa [Record, Nat.mul_assoc] using Fintype.card_le_of_injective f hfinj
+theorem window_bound {a m : ℕ} (ha : 0 < a) (hm : 0 < m) (ham : a ≤ 2 * m ^ 16) :
+    Real.sqrt (a : ℝ) * Real.log (a : ℝ) ≤ ((64 * m ^ 9 : ℕ) : ℝ) := by
+  have haR : 0 < (a : ℝ) := by exact_mod_cast ha
+  have hmR : 0 < (m : ℝ) := by exact_mod_cast hm
+  have hamR : (a : ℝ) ≤ 2 * (m : ℝ) ^ 16 := by exact_mod_cast ham
+  have hsqrt : Real.sqrt (a : ℝ) ≤ 2 * (m : ℝ) ^ 8 := by
+    apply Real.sqrt_le_iff.mpr ⟨by positivity, hamR.trans ?_⟩
+    nlinarith only [pow_nonneg hmR.le 16]
+  have hlog : Real.log (a : ℝ) ≤ 32 * (m : ℝ) := by
+    apply (Real.log_le_log haR hamR).trans
+    rw [Real.log_mul two_ne_zero (pow_ne_zero _ hmR.ne'), Real.log_pow]
+    norm_num only [Nat.cast_ofNat]
+    have htwo := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)
+    have hmLog := Real.log_le_sub_one_of_pos hmR
+    linarith only [htwo, hmLog, hmR]
+  have haOne : (1 : ℝ) ≤ (a : ℝ) := by exact_mod_cast ha
+  calc
+    Real.sqrt (a : ℝ) * Real.log (a : ℝ) ≤ (2 * (m : ℝ) ^ 8) * (32 * (m : ℝ)) :=
+      mul_le_mul hsqrt hlog (Real.log_nonneg haOne) (by positivity)
+    _ = ((64 * m ^ 9 : ℕ) : ℝ) := by push_cast; ring
 
-/-- The real upper endpoint is at most six times the block parameter times its square-root scale. -/
-private theorem windowBound {k a : ℕ} (hk : 1 ≤ k)
-    (ha : (2 ^ k : ℕ) ^ 2 ≤ a) (ha' : a < 2 * (2 ^ k : ℕ) ^ 2) :
-    (2 ^ k : ℕ) ≤ Real.sqrt (a : ℝ) ∧
-      Real.sqrt (a : ℝ) * Real.log (a : ℝ) ≤ ((6 * k * (2 ^ k : ℕ) : ℕ) : ℝ) := by
-  let m : ℝ := (2 : ℝ) ^ k
-  have hm : 0 < m := by dsimp [m]; positivity
-  have haR : m ^ 2 ≤ (a : ℝ) := by dsimp only [m]; exact_mod_cast ha
-  have haR' : (a : ℝ) < 2 * m ^ 2 := by dsimp only [m]; exact_mod_cast ha'
-  have ha0 : 0 < (a : ℝ) := lt_of_lt_of_le (by positivity) haR
-  have hlow : m ≤ Real.sqrt (a : ℝ) := by
-    simpa only [Real.sqrt_sq hm.le] using Real.sqrt_le_sqrt haR
-  have hhigh : Real.sqrt (a : ℝ) ≤ 2 * m :=
-    ((Real.sqrt_lt ha0.le (by positivity)).2 (by nlinarith [sq_nonneg m])).le
-  have hlog2 : Real.log 2 ≤ 1 := by
-    have h := Real.log_le_sub_one_of_pos (show (0 : ℝ) < 2 by norm_num)
-    norm_num at h
-    exact h
-  have hlog : Real.log (a : ℝ) ≤ 3 * (k : ℝ) := calc
-    _ ≤ Real.log (2 * m ^ 2) := (Real.log_le_log_iff ha0 (by positivity)).2 haR'.le
-    _ = (2 * (k : ℝ) + 1) * Real.log 2 := by
-      rw [Real.log_mul (by norm_num) (by positivity), Real.log_pow]
-      dsimp [m]
-      rw [Real.log_pow]
-      ring
-    _ ≤ 2 * (k : ℝ) + 1 := by
-      simpa only [mul_one] using mul_le_mul_of_nonneg_left hlog2
-        (show 0 ≤ 2 * (k : ℝ) + 1 by positivity)
-    _ ≤ 3 * (k : ℝ) := by
-      have hk' : (1 : ℝ) ≤ k := by exact_mod_cast hk
-      linarith
-  refine ⟨?_, ?_⟩
-  · dsimp only [m] at hlow
-    exact_mod_cast hlow
-  · calc
-      _ ≤ (2 * m) * (3 * (k : ℝ)) :=
-        (mul_le_mul_of_nonneg_left hlog (Real.sqrt_nonneg _)).trans
-          (mul_le_mul_of_nonneg_right hhigh (by positivity))
-      _ = _ := by push_cast; dsimp [m]; ring
+theorem mem_candidateModuli_of_three {a A T K : ℕ} (ha : 0 < a) (hAa : A ≤ a)
+    (hT : T ^ 2 ≤ A * K)
+    (hwindowBound : Real.sqrt (a : ℝ) * Real.log (a : ℝ) ≤ (T : ℝ))
+    (hwitness : ∃ b c : ℕ, 0 < b ∧ b < c ∧ c < a ∧
+      ∀ i ∈ Finset.Icc 1 3, InWindow a (b ^ i) ∧ InWindow a (c ^ i)) :
+    a ∈ (residueBox T K).image (candidateModulus K) := by
+  obtain ⟨b, c, hb, hbc, hca, hwindow⟩ := hwitness
+  have hba : b < a := hbc.trans hca
+  have hbOne : InWindow a b := by
+    simpa only [pow_one] using (hwindow 1 (by norm_num [Finset.mem_Icc])).1
+  simp only [InWindow, Nat.mod_eq_of_lt hba] at hbOne
+  have hbTwo := (hwindow 2 (by norm_num [Finset.mem_Icc])).1
+  have hbThree := (hwindow 3 (by norm_num [Finset.mem_Icc])).1
+  have hab : a < b ^ 2 := by
+    have hbR : 0 < (b : ℝ) := by exact_mod_cast hb
+    exact_mod_cast (Real.sqrt_lt' hbR).mp hbOne.1
+  exact mem_candidateModuli ha hAa hab hT
+    (by exact_mod_cast hbOne.2.trans_le hwindowBound)
+    (by exact_mod_cast hbTwo.2.trans_le hwindowBound)
+    (by exact_mod_cast hbThree.2.trans_le hwindowBound)
 
-private theorem exists_large_scale (A : ℕ) :
-    ∃ k : ℕ, A < k ∧ 10000000 * k ^ 8 < 2 ^ k := by
-  have hlim := tendsto_pow_const_div_const_pow_of_one_lt 8 (show (1 : ℝ) < 2 by norm_num)
-  have hev : ∀ᶠ k : ℕ in Filter.atTop, (k : ℝ) ^ 8 / (2 : ℝ) ^ k < 1 / 10000000 :=
-    hlim.eventually (gt_mem_nhds (show (0 : ℝ) < 1 / 10000000 by norm_num))
-  obtain ⟨j, hj⟩ := Filter.eventually_atTop.1 hev
-  let k := max j (A + 1)
-  have hk := (div_lt_iff₀ (show (0 : ℝ) < (2 : ℝ) ^ k by positivity)).1
-    (hj k (le_max_left _ _))
-  refine ⟨k, lt_of_lt_of_le (Nat.lt_succ_self _) (le_max_right _ _), ?_⟩
-  have hk' : (10000000 : ℝ) * (k : ℝ) ^ 8 < (2 : ℝ) ^ k := by linarith
-  exact_mod_cast hk'
+theorem no_full_interval {m : ℕ} (hm : 2 ^ 43 < m) :
+    ¬ ∀ a : ℕ, m ^ 16 ≤ a → a < 2 * m ^ 16 →
+      ∃ b c : ℕ, 0 < b ∧ b < c ∧ c < a ∧
+        ∀ i ∈ Finset.Icc 1 3, InWindow a (b ^ i) ∧ InWindow a (c ^ i) := by
+  intro hall
+  -- The interval contains m^16 moduli, while the box has size 2^43 * m^15.
+  let A := m ^ 16
+  let T := 64 * m ^ 9
+  let K := 4096 * m ^ 2
+  have hmPos : 0 < m := by omega
+  have hT : T ^ 2 ≤ A * K := by
+    apply le_of_eq
+    dsimp only [T, A, K]
+    ring
+  have hcard : (residueBox T K).card < A := by
+    rw [card_residueBox]
+    calc
+      T * (K * (K * (2 * K))) = 2 ^ 43 * m ^ 15 := by dsimp only [T, K]; ring
+      _ < m * m ^ 15 := Nat.mul_lt_mul_of_pos_right hm (pow_pos hmPos _)
+      _ = A := by dsimp only [A]; ring
+  let moduli := Finset.Ico A (2 * A)
+  have hsub : moduli ⊆ (residueBox T K).image (candidateModulus K) := by
+    intro a ha
+    have ha' : A ≤ a ∧ a < 2 * A := Finset.mem_Ico.mp ha
+    have haPos : 0 < a := (pow_pos hmPos 16).trans_le ha'.1
+    exact mem_candidateModuli_of_three haPos ha'.1 hT
+      (window_bound (m := m) haPos hmPos ha'.2.le) (hall a ha'.1 ha'.2)
+  have hle : moduli.card ≤ (residueBox T K).card :=
+    (Finset.card_le_card hsub).trans Finset.card_image_le
+  have heq : moduli.card = A := by
+    change (Finset.Ico A (2 * A)).card = A
+    rw [Nat.card_Ico]
+    omega
+  exact (hle.not_gt) (hcard.trans_eq heq.symm)
 
-/-- There are arbitrarily large moduli for which even one base cannot have all three residues in the window. -/
-theorem noEventuallySmallPowers :
-    ¬ (∃ A : ℕ, ∀ a : ℕ, A < a → ∃ b : ℕ, b < a ∧
-      ∀ i : ℕ, 1 ≤ i → i ≤ 3 →
-        Real.sqrt (a : ℝ) < ((b ^ i % a : ℕ) : ℝ) ∧
-        ((b ^ i % a : ℕ) : ℝ) < Real.sqrt (a : ℝ) * Real.log (a : ℝ)) := by
-  rintro ⟨A, hA⟩
-  obtain ⟨k, hkA, hlarge⟩ := exists_large_scale A
-  have hk : 1 ≤ k := by omega
-  let m := 2 ^ k
-  have hm : 0 < m := by dsimp [m]; positivity
-  let s := 6 * k
-  have hAm : A < m ^ 2 := calc
-    A < k := hkA
-    _ ≤ m := (Nat.lt_two_pow_self (n := k)).le
-    _ ≤ m ^ 2 := by simpa [pow_two] using Nat.mul_le_mul_left m hm
-  have hcount : m ^ 2 ≤ (s * m) * s ^ 2 * s ^ 2 * (2 * s ^ 3 + 1) := by
-    apply card_le_of_records (m ^ 2)
-    intro x
-    let a := m ^ 2 + x.val
-    have ha : m ^ 2 ≤ a := Nat.le_add_right _ _
-    have ha' : a < 2 * m ^ 2 := by dsimp [a]; have := x.isLt; omega
-    obtain ⟨b, hba, hres⟩ := hA a (hAm.trans_le ha)
-    have h1 := hres 1 (by decide) (by decide)
-    rw [pow_one, Nat.mod_eq_of_lt hba] at h1
-    have h2 := hres 2 (by decide) (by decide)
-    have h3 := hres 3 (by decide) (by decide)
-    obtain ⟨hlo, hhi⟩ := windowBound hk ha ha'
-    have hmle : m ≤ b := by exact_mod_cast (hlo.trans h1.1.le)
-    have hb : b < s * m := by exact_mod_cast (h1.2.trans_le hhi)
-    have hd : b ^ 2 % a < s * m := by exact_mod_cast (h2.2.trans_le hhi)
-    have he : b ^ 3 % a < s * m := by exact_mod_cast (h3.2.trans_le hhi)
-    have hb2R : (a : ℝ) < (b : ℝ) ^ 2 :=
-      (Real.sqrt_lt (by positivity) (by positivity)).1 h1.1
-    have hb2 : a < b ^ 2 := by exact_mod_cast hb2R
-    obtain ⟨u, t, z, hu, ht, hu0, hzlo, hzhi, hrecord⟩ := boundedRecord hm ha hb2 hmle hb hd he
-    exact ⟨b, u, t, z, hb, hu, ht, hu0, hzlo, hzhi, by simpa only [a, Nat.cast_add] using hrecord⟩
-  have hs : 0 < s := by dsimp [s]; omega
-  have hs3 : 0 < s ^ 3 := pow_pos hs _
-  have hfactor : 2 * s ^ 3 + 1 ≤ 3 * s ^ 3 := by omega
-  have hupper : (s * m) * s ^ 2 * s ^ 2 * (2 * s ^ 3 + 1) < m ^ 2 := calc
-    _ ≤ (s * m) * s ^ 2 * s ^ 2 * (3 * s ^ 3) := Nat.mul_le_mul_left _ hfactor
-    _ = m * (5038848 * k ^ 8) := by dsimp [s]; ring
-    _ ≤ m * (10000000 * k ^ 8) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (by decide))
-    _ < m ^ 2 := by rw [pow_two]; exact Nat.mul_lt_mul_of_pos_left hlarge hm
-  exact (not_lt_of_ge hcount) hupper
-
-/-- The answer to the quantified MathOverflow question is negative. -/
-theorem noEventuallyDistinctSmallPowers :
-    ¬ (∀ n : ℕ, ∃ A : ℕ, ∀ a : ℕ, A < a → ∃ b c : ℕ,
-      0 < b ∧ b < c ∧ c < a ∧ ∀ i ∈ Finset.Icc 1 n,
-        (Real.sqrt (a : ℝ) < ((b ^ i % a : ℕ) : ℝ) ∧
-          ((b ^ i % a : ℕ) : ℝ) < Real.sqrt (a : ℝ) * Real.log (a : ℝ)) ∧
-        (Real.sqrt (a : ℝ) < ((c ^ i % a : ℕ) : ℝ) ∧
-          ((c ^ i % a : ℕ) : ℝ) < Real.sqrt (a : ℝ) * Real.log (a : ℝ))) := by
-  intro h
-  apply noEventuallySmallPowers
-  obtain ⟨A, hA⟩ := h 3
-  refine ⟨A, ?_⟩
-  intro a ha
-  obtain ⟨b, c, _, hbc, hca, hwindow⟩ := hA a ha
-  refine ⟨b, hbc.trans hca, ?_⟩
-  intro i hi₁ hi₃
-  exact (hwindow i (Finset.mem_Icc.mpr ⟨hi₁, hi₃⟩)).1
-
-end ResidueWindow
+end OMA.S_mo_230725
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_230725.main) := by
-  exact ResidueWindow.noEventuallyDistinctSmallPowers
+  intro h
+  obtain ⟨a₀, hall⟩ := h 3
+  let m := 2 ^ 43 + (a₀ + 1)
+  have hm : 2 ^ 43 < m := by dsimp only [m]; omega
+  have hA : a₀ < m ^ 16 := by
+    have hlt : a₀ < m := by dsimp only [m]; omega
+    exact hlt.trans_le (Nat.le_self_pow (by norm_num) m)
+  exact OMA.S_mo_230725.no_full_interval hm (fun a ha _ => hall a (hA.trans_le ha))

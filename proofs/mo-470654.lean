@@ -1,53 +1,33 @@
 import OMAStatements.S_mo_470654
 
-namespace OMA.X_mo_470654
+open Matrix OMA.S_mo_470654
 
-open Matrix
-
-lemma unit_pencil {n : Type} [Fintype n] [DecidableEq n] (M : Matrix n n ℂ) (hM : M.IsHermitian)
-    (z : ℂ) (hz : z.im ≠ 0) : IsUnit (Matrix.scalar n z - M) := by
-  rw [isUnit_iff_isUnit_det, ← eval_charpoly, hM.charpoly_eq, Polynomial.eval_prod]
-  simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_C]
-  rw [isUnit_iff_ne_zero, Finset.prod_ne_zero_iff]
-  intro i _ h
+theorem OMA.isUnit_pencil_of_im_ne_zero {J : Type} [Fintype J] [DecidableEq J]
+    {M : Matrix J J ℂ} (hM : M.IsHermitian) {z : ℂ} (hz : z.im ≠ 0) :
+    IsUnit (pencil z M) := by
+  change IsUnit (algebraMap ℂ (Matrix J J ℂ) z - M)
+  apply spectrum.notMem_iff.mp
+  rw [hM.spectrum_eq_image_range]
+  rintro ⟨r, _, hr⟩
   apply hz
-  have := congrArg Complex.im h
-  simpa using this
+  rw [← hr, RCLike.ofReal_eq_complex_ofReal, Complex.ofReal_im]
 
-lemma blk {m n : Type} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n]
-    (A : Matrix m m ℂ) (B : Matrix m n ℂ) (C : Matrix n m ℂ) (K : Matrix n n ℂ)
-    (hK : IsUnit K) (hP : IsUnit (fromBlocks A B C K)) :
-    IsUnit (A - B * K⁻¹ * C) ∧ (fromBlocks A B C K).det = K.det * (A - B * K⁻¹ * C).det ∧
-      (fromBlocks A B C K)⁻¹ = fromBlocks (A - B * K⁻¹ * C)⁻¹ (-((A - B * K⁻¹ * C)⁻¹ * B * K⁻¹))
-        (-(K⁻¹ * C * (A - B * K⁻¹ * C)⁻¹))
-        (K⁻¹ + K⁻¹ * C * (A - B * K⁻¹ * C)⁻¹ * B * K⁻¹) := by
-  letI := hK.invertible
-  have hdet : (fromBlocks A B C K).det = K.det * (A - B * K⁻¹ * C).det := by
-    rw [det_fromBlocks₂₂, invOf_eq_nonsing_inv]
-  have hS : IsUnit (A - B * K⁻¹ * C) := by
-    rw [isUnit_iff_isUnit_det]
-    rw [isUnit_iff_isUnit_det, hdet] at hP
-    exact isUnit_of_mul_isUnit_right hP
-  refine ⟨hS, hdet, ?_⟩
-  letI : Invertible (A - B * ⅟K * C) := by rw [invOf_eq_nonsing_inv]; exact hS.invertible
-  letI := hP.invertible
-  have key := invOf_fromBlocks₂₂_eq A B C K
-  simp only [invOf_eq_nonsing_inv] at key
-  exact key
-
-end OMA.X_mo_470654
-
-open Matrix OMA.X_mo_470654 in
 theorem OMA.solution : type_of% @OMA.S_mo_470654.main := by
-  intro I _ _ D H E hD hH z hz
-  have hK : IsUnit (OMA.S_mo_470654.pencil z D) := unit_pencil D hD z hz
-  have hPH : (fromBlocks H E Eᴴ D).IsHermitian := hH.fromBlocks rfl hD
-  have hPe : fromBlocks (OMA.S_mo_470654.pencil z H) (-E) (-Eᴴ) (OMA.S_mo_470654.pencil z D) =
-      Matrix.scalar (Fin 2 ⊕ I) z - fromBlocks H E Eᴴ D := by
-    ext (i | i) (j | j) <;>
-      simp [OMA.S_mo_470654.pencil, Matrix.sub_apply, Matrix.diagonal_apply]
-  have hP : IsUnit (fromBlocks (OMA.S_mo_470654.pencil z H) (-E) (-Eᴴ)
-      (OMA.S_mo_470654.pencil z D)) := by
-    rw [hPe]; exact unit_pencil _ hPH z hz
-  obtain ⟨h1, h2, h3⟩ := blk _ _ _ _ hK hP
-  exact ⟨hK, h1, h2, h3⟩
+  intro I _ _ D H E hD hH z hz A B C K P S
+  let G := Matrix.fromBlocks H E E.conjTranspose D
+  have hG : G.IsHermitian := hH.fromBlocks rfl hD
+  have hPG : P = pencil z G := by
+    dsimp only [P, A, B, C, K, G]
+    apply Matrix.ext
+    intro i j
+    cases i <;> cases j <;> simp [pencil, Matrix.diagonal_apply]
+  have hP : IsUnit P := hPG ▸ OMA.isUnit_pencil_of_im_ne_zero hG hz
+  have hK : IsUnit K := OMA.isUnit_pencil_of_im_ne_zero hD hz
+  let : Invertible K := hK.invertible
+  have hSchur : IsUnit (A - B * ⅟K * C) := isUnit_fromBlocks_iff_of_invertible₂₂.mp hP
+  let : Invertible (A - B * ⅟K * C) := hSchur.invertible
+  let : Invertible P := hP.invertible
+  refine ⟨hK, ?_, ?_, ?_⟩
+  · simpa only [invOf_eq_nonsing_inv] using hSchur
+  · simpa only [invOf_eq_nonsing_inv] using det_fromBlocks₂₂ A B C K
+  · simpa only [invOf_eq_nonsing_inv] using invOf_fromBlocks₂₂_eq A B C K
