@@ -25,9 +25,6 @@ theorem hb (u : ℕ) : b 0 u = (c u : ℚ) := by
   push_cast
   rw [cat_q, cat_q, show 2 * (u + 1) = 2 * u + 2 by ring]
   simp only [add_zero, zero_add, Nat.cast_one, one_mul, show u + 1 + 1 = u + 2 by ring]
-  have h1 : (u.factorial : ℚ) ≠ 0 := by positivity
-  have h2 : ((u + 1).factorial : ℚ) ≠ 0 := by positivity
-  have h3 : ((u + 2).factorial : ℚ) ≠ 0 := by positivity
   field_simp
 
 theorem solve : ∀ n : ℕ, 1 ≤ n → T n 0 = (n : ℚ) * (A168452 (n - 1) : ℚ) := by

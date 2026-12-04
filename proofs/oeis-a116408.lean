@@ -172,6 +172,7 @@ theorem a_eq (n : ℕ) : OMA.S_oeis_a116408.a n = TT n 2 - TT n 3 + TT n 4 := by
 
 end OMA.Helpers
 
+set_option maxHeartbeats 1000000 in
 open OMA.Helpers in
 theorem OMA.solution : type_of% @OMA.S_oeis_a116408.main := by
   intro n hn
@@ -193,20 +194,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a116408.main := by
   rw [s0_3, s1_3, TT_two (m + 3), s0_2, s1_2, TT_two (m + 2), s0_1, s1_1, TT_two (m + 1),
     s0_0, s1_0, TT_two m]
   push_cast
-  have p0 : (m : ℚ) + 2 ≠ 0 := by positivity
-  have p1 : (m : ℚ) + 3 ≠ 0 := by positivity
-  have p2 : (m : ℚ) + 4 ≠ 0 := by positivity
-  have p3 : (m : ℚ) + 1 + 2 ≠ 0 := by positivity
-  have p4 : (m : ℚ) + 1 + 3 ≠ 0 := by positivity
-  have p5 : (m : ℚ) + 1 + 4 ≠ 0 := by positivity
-  have p6 : (m : ℚ) + 2 + 2 ≠ 0 := by positivity
-  have p7 : (m : ℚ) + 2 + 3 ≠ 0 := by positivity
-  have p8 : (m : ℚ) + 2 + 4 ≠ 0 := by positivity
-  have p9 : (m : ℚ) + 3 + 2 ≠ 0 := by positivity
-  have p10 : (m : ℚ) + 3 + 3 ≠ 0 := by positivity
-  have p11 : (m : ℚ) + 3 + 4 ≠ 0 := by positivity
-  have p12 : (m : ℚ) + 4 + 2 ≠ 0 := by positivity
-  have p13 : (m : ℚ) + 4 + 3 ≠ 0 := by positivity
-  have p14 : (m : ℚ) + 4 + 4 ≠ 0 := by positivity
   field_simp
   ring

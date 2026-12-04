@@ -13,8 +13,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a383456.main := by
     show n + 4 = (n + 3) + 1 by ring, show n + 1 + 1 = (n + 1) + 1 by ring]
   simp only [Nat.factorial_succ, Nat.factorial_one, Nat.factorial_zero]
   push_cast
-  have h1 : ((2 * n + 4).factorial : ℚ) ≠ 0 := by positivity
-  have h2 : ((n + 3).factorial : ℚ) ≠ 0 := by positivity
-  have h3 : (n.factorial : ℚ) ≠ 0 := by positivity
   field_simp
   ring

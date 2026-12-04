@@ -10,8 +10,6 @@ theorem OMA.gb_succ (t : ℚ) (k : ℕ) : gbinom t (k + 1) = gbinom t k * (t - k
   unfold gbinom
   rw [descPochhammer_succ_right, Polynomial.eval_mul, Nat.factorial_succ]
   simp only [Polynomial.eval_sub, Polynomial.eval_X, Polynomial.eval_natCast]
-  have h1 : ((k : ℚ) + 1) ≠ 0 := by positivity
-  have h2 : (k.factorial : ℚ) ≠ 0 := by positivity
   push_cast
   field_simp
 

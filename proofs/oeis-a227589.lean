@@ -9,7 +9,6 @@ theorem refute : ¬ (type_of% @main) := by
   have h := congrArg (coeff 0) h3
   rw [coeff_zero_eq_constantCoeff_apply, coeff_zero_eq_constantCoeff_apply, map_mul] at h
   simp at h
-  have hpos : (0 : ℤ) ≤ (a 0 : ℤ) := by positivity
   linarith
 
 end OMA_A227589_Proof
