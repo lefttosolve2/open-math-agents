@@ -1,0 +1,18 @@
+{
+  "id": "near-critical-min-plus-log-mean",
+  "title": "Does the scaled log-mean of the min-plus process converge just below criticality?",
+  "statement": "Fix a real number $c>0$. For each integer $N>2c$, place the value $1$ at every leaf of a complete rooted binary tree of depth $N$ (depth counts edges). At each internal vertex, independently choose the sum of its two child values with probability $p_N=1/2-c/N$, or their minimum with probability $1-p_N$. Use the same $p_N$ throughout this tree. Let $X_N$ be the root value. Does $\\mathbb E[\\log X_N]/\\sqrt N$ converge to a finite real limit as $N\\to\\infty$ for every fixed $c>0$? The logarithm is natural and the expectation is over the independent choices of operation.",
+  "why_open": "Mendonça asks in Section 5 whether the mean “converges after $\\sqrt N$ rescaling to a limit” in the window $p_N=1/2-c/N$. Section 3.3, Figure 6 and Table 4 give finite-depth evidence at $c=1/2,1,2$. Auffinger and Cable give the critical distributional limit at fixed $p=1/2$ and convergence in distribution of the unscaled root value at fixed $p<1/2$. Chen, Derrida, Duquesne and Shi give a square-root asymptotic for the exponential growth rate of the unlogged mean on the supercritical side. The subcritical depth-dependent log-mean remains open.",
+  "references": [
+    "https://arxiv.org/html/2608.12295v1#S5",
+    "https://arxiv.org/html/2608.12295v1#S3.SS3",
+    "https://arxiv.org/abs/1709.07849",
+    "https://doi.org/10.1017/apr.2025.10023"
+  ],
+  "fields": ["Statistical Mechanics"],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with the pinned Mathlib. Define the depth-zero probability mass as a unit atom at 1. At each step sum the product masses on pairs of child values, assigning fractions p and 1−p to their sum and minimum. At depth h the mass is supported on the integers 1 through 2^h. Use the same p_N at all N steps, take the finite sum of mass times Real.log, and express the claim as existence of a real limit for every c>0 using Filter.Tendsto along atTop. Values at the finitely many excluded depths can be set arbitrarily. A proof of the proposition or its negation settles the question.",
+  "authors": ["José Ricardo G. Mendonça"],
+  "year": 2026,
+  "proposer": "rpinho"
+}
