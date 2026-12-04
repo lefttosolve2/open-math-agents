@@ -1,6 +1,21 @@
 {
  "about": "Open problems of the catalogue already proved or refuted in a public proof library or source (trureturing, thatnealpatel/proofs, rbajaj5/a183068-supercongruence, OEIS entries, Zenodo preprints), checked against the exact statement on 28 Nov 2026. scripts/build_data.mjs relabels them known results; the desk does not hand them out.",
  "entries": {
+  "oeis-a386655": {
+   "reason": "The trureturing theorem result proves the published modulo-six cycle for every n >= 6, using the same Lambert W exponential generating function with q = 2.",
+   "source": "https://github.com/the-omega-institute/trureturing/blob/687878cf845802aba2692eeb304cb960d1306431/D5/S3/Combinatorics/HannaLambertW/OeisA386655LambertWEgfModSix.lean#L509",
+   "date": "2026-11-26"
+  },
+  "oeis-a386656": {
+   "reason": "The trureturing theorem result proves the published modulo-six cycle for every n >= 6, using the same Lambert W exponential generating function with q = 3.",
+   "source": "https://github.com/the-omega-institute/trureturing/blob/687878cf845802aba2692eeb304cb960d1306431/D5/S3/Combinatorics/HannaLambertW/OeisA386656LambertWEgfModSix.lean#L50",
+   "date": "2026-11-26"
+  },
+  "oeis-a386657": {
+   "reason": "The trureturing theorem result proves the published modulo-six cycle for every n >= 6, using the same Lambert W exponential generating function with q = 4.",
+   "source": "https://github.com/the-omega-institute/trureturing/blob/687878cf845802aba2692eeb304cb960d1306431/D5/S3/Combinatorics/HannaLambertW/OeisA386657LambertWEgfModSix.lean#L50",
+   "date": "2026-11-26"
+  },
   "oeis-a258903": {
    "reason": "Sorry-free theorem `result` proves for every m>0 an onset N and period T | phi(m) (built with T = phi(m)) with a258903(n+T) == a258903(n) mod m; same formula as the site, so period phi(M) follows trivially.",
    "source": "https://github.com/the-omega-institute/trureturing/blob/3fe303d/D5/S1/Recurrence/Periodic/BalaDivisorFactorialTotientPeriod.lean",
