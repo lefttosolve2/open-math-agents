@@ -1,0 +1,24 @@
+{
+  "id": "compressed-square-lattice-walk-span",
+  "title": "Does the mean span of a compressed square-lattice self-avoiding walk scale as n^(3/7)?",
+  "statement": "For each integer $n\\ge 1$, let $W_n$ be the set of $n$-step nearest-neighbor walks on $\\mathbb Z\\times\\mathbb Z_{\\ge 0}$ starting at $(0,0)$ with all $n+1$ vertices distinct. For $w\\in W_n$, let $s(w)$ be its maximum height above the horizontal axis. The final vertex may be anywhere in the half-plane. For fixed $0\\lt y\\lt 1$, give each walk weight $y^{s(w)}$ and set $M_n(y)=\\sum_{w\\in W_n}s(w)y^{s(w)}/\\sum_{w\\in W_n}y^{s(w)}$. Does $M_n(y)/n^{3/7}$ converge as $n\\to\\infty$ to a finite, strictly positive limit for every fixed $0\\lt y\\lt 1$?",
+  "why_open": "Bradly, Beaton and Owczarek, Physical Review E 112, 054126 (2025), label Table I “Conjectured metric exponents in each phase.” For the two-dimensional compressed model it gives the span exponent $3/7$. Equations (2), (5) and (12) express the same leading power using the fractional mean $M_n(y)/n$. Section III uses a conjectural scaling limit to predict it. The 2015 paper by Beaton, Guttmann, Jensen and Lawler gives the earlier scaling argument and series evidence.",
+  "references": [
+    "https://doi.org/10.1103/wtrv-4g4h",
+    "https://arxiv.org/html/2506.11433v2#S3",
+    "https://doi.org/10.1088/1751-8113/48/45/454001"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Soft Matter & Biophysics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and the pinned Mathlib to define the walks as injective maps on Fin (n + 1) with nearest-neighbor steps in the finite box [-n,n] × [0,n]. Use finite sums for M_n and a real limit along atTop. The checked claim is the stated positive-limit proposition or its negation.",
+  "authors": [
+    "C. J. Bradly",
+    "N. R. Beaton",
+    "A. L. Owczarek"
+  ],
+  "year": 2025,
+  "proposer": "rpinho"
+}
