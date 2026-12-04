@@ -3,13 +3,7 @@ import OMAReductions.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H2_R2
 -- Step Erdos142.erdos_142.variants.lower.R3.H2.R4.H2.R2.H2: hypothesis H2 of reduction Erdos142.erdos_142.variants.lower.R3.H2.R4.H2.R2
 -- Credit: @dogaozden
 
-namespace ODStep_Erdos142_erdos_142_variants_lower_R3_H2_R4_H2_R2_H2
-
-open EuclideanGeometry 
-open scoped BigOperators Classical
-
-
-theorem leaf : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H2_R2.H2 := by
+theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H2_R2.H2 := by
   unfold OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H2_R2.H2
   intro C c η hC hc hη
   have hK : Filter.Tendsto (fun m : ℕ => ((m:ℝ)) ^ η) Filter.atTop Filter.atTop :=
@@ -36,7 +30,3 @@ theorem leaf : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H2_R2.H2 := by
     _ = (1 / 2 : ℝ) ^ m := by
       rw [show (4:ℝ) = 2 * 2 by norm_num, mul_pow, mul_inv, ← mul_assoc,
         mul_inv_cancel₀ (by positivity), one_mul, one_div, inv_pow]
-
-end ODStep_Erdos142_erdos_142_variants_lower_R3_H2_R4_H2_R2_H2
-
-theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R3_H2_R4_H2_R2.H2 := ODStep_Erdos142_erdos_142_variants_lower_R3_H2_R4_H2_R2_H2.leaf
