@@ -7,7 +7,7 @@ import Mathlib
 -- Kishore (1981) and Shnoudi (2026) give prior bounds for odd almost
 -- perfect numbers. The last step has no upper bound on the support size.
 
-namespace OMA.R_OeisA215926_conjecture_1_R1_H1_R1_H2_R2
+namespace OMA.R_OeisA215926_conjecture_1_R1_H1_R1_H2_R3
 
 open ArithmeticFunction
 open scoped ArithmeticFunction.sigma
@@ -42,4 +42,4 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_OeisA215926_conjecture_1_R1_H1_
   · exact h7 b odd big seven he
   exact h8 b odd big (by omega) he
 
-end OMA.R_OeisA215926_conjecture_1_R1_H1_R1_H2_R2
+end OMA.R_OeisA215926_conjecture_1_R1_H1_R1_H2_R3
