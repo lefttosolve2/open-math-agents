@@ -1,36 +1,28 @@
 import OMAStatements.S_mo_487180
 
-/-! The four-function counterexample is due to @Solfanbtc, PR #16447.
-The carries in x+x and x+2x take values in {0,1}. After subtracting the common
-term 4⌊x⌋+2⌊2x⌋, the four values are the two carries and their doubles. -/
+/- The four functions and the two carry bounds are from Solfanbtc's
+counterexample. Indexing the family makes the comparisons uniform. -/
 open OMA.S_mo_487180
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_487180.main) := by
   classical
   intro h
-  let f₁ := floorSum [1, 1, 1, 2, 3]
-  let f₂ := floorSum [1, 1, 2, 2, 2]
-  let f₃ := floorSum [1, 1, 3, 3]
-  let f₄ := floorSum [2, 2, 2, 2]
-  let S : Finset (ℝ → ℤ) := {f₁, f₂, f₃, f₄}
-  obtain ⟨x, _, f, hf, uniq⟩ := h S (by simp [S]) (by
-    intro g hg
-    simp only [S, Finset.mem_insert, Finset.mem_singleton] at hg
-    rcases hg with rfl | rfl | rfl | rfl <;> refine ⟨_, ?_, rfl⟩ <;> decide)
-  have carry (p q : ℝ) := And.intro (Int.le_floor_add p q) (Int.le_floor_add_floor p q)
-  have two := carry x x
-  have three := carry x (2 * x)
-  rw [← two_mul x] at two
-  rw [show x + 2 * x = 3 * x by ring] at three
-  have compare (g : ℝ → ℤ) (hg : g ∈ S) :
-      f x < g x ∨ (f (1/3) = g (1/3) ∧ f (1/2) = g (1/2)) := by
-    by_cases e : g = f
+  let L : Fin 4 → List ℕ := ![[1,1,1,2,3], [1,1,2,2,2], [1,1,3,3], [2,2,2,2]]
+  let F i := floorSum (L i)
+  obtain ⟨x, _, _, hf, less⟩ := h (Finset.univ.image F) (Finset.univ_nonempty.image _) (by
+    simp only [Finset.mem_image, Finset.mem_univ, true_and, forall_exists_index]
+    rintro _ i rfl
+    exact ⟨L i, by fin_cases i <;> decide, rfl⟩)
+  obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hf
+  have compare (j : Fin 4) : F i x < F j x ∨
+      (F i (1/3) = F j (1/3) ∧ F i (1/2) = F j (1/2)) := by
+    by_cases e : F j = F i
     · simp [e]
-    · exact Or.inl (uniq g hg e)
-  have c₁ := compare f₁ (by simp [S])
-  have c₂ := compare f₂ (by simp [S])
-  have c₃ := compare f₃ (by simp [S])
-  have c₄ := compare f₄ (by simp [S])
-  simp only [S, Finset.mem_insert, Finset.mem_singleton] at hf
-  rcases hf with rfl | rfl | rfl | rfl <;>
-    norm_num [f₁, f₂, f₃, f₄, floorSum] at c₁ c₂ c₃ c₄ <;> omega
+    · exact Or.inl (less _ (Finset.mem_image_of_mem _ (Finset.mem_univ j)) e)
+  have carry (u v : ℝ) := And.intro (Int.le_floor_add u v) (Int.le_floor_add_floor u v)
+  have h₂ := carry x x
+  have h₃ := carry x (2*x)
+  rw [← two_mul x] at h₂
+  rw [show x + 2*x = 3*x by ring] at h₃
+  fin_cases i <;> norm_num [Fin.forall_fin_succ, F, L, floorSum] at compare <;> omega
+
