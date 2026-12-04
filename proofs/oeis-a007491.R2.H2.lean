@@ -1,0 +1,40 @@
+import OMAReductions.R_oeis_a007491_R2
+
+-- Step oeis-a007491.R2.H2: hypothesis H2 of reduction oeis-a007491.R2
+-- Kernel search for a prime in (n^2, (n+1)^2) for n <= 100, primality by trial division up to 110.
+
+namespace OMAHelp_a2pr
+def pc (B n : ℕ) : Bool := decide (2 ≤ n ∧ ∀ m < B, 2 ≤ m → m < n → n % m ≠ 0)
+lemma pc_of_prime {B n : ℕ} (h : n.Prime) : pc B n = true := by
+  simp only [pc, decide_eq_true_eq]
+  refine ⟨h.two_le, fun m _ hm2 hmn hmod => ?_⟩
+  rcases h.eq_one_or_self_of_dvd m (Nat.dvd_of_mod_eq_zero hmod) with h' | h' <;> omega
+lemma prime_of_pc {B n : ℕ} (hB : n < B * B) (h : pc B n = true) : n.Prime := by
+  simp only [pc, decide_eq_true_eq] at h
+  obtain ⟨h2, hm⟩ := h
+  by_contra hp
+  have hsq := Nat.minFac_sq_le_self (by omega) hp
+  have hlt := (Nat.not_prime_iff_minFac_lt h2).mp hp
+  have hpr := Nat.minFac_prime (show n ≠ 1 by omega)
+  have h2' := hpr.two_le
+  have hB' : n.minFac < B := by
+    by_contra hc
+    push Not at hc
+    have : B * B ≤ n.minFac ^ 2 := by rw [sq]; exact Nat.mul_le_mul hc hc
+    omega
+  exact hm _ hB' h2' hlt (Nat.mod_eq_zero_of_dvd (Nat.minFac_dvd n))
+def pp (B n : ℕ) : Bool := decide (n < B * B) && pc B n
+lemma prime_of_pp {B n : ℕ} (h : pp B n = true) : n.Prime := by
+  simp only [pp, Bool.and_eq_true, decide_eq_true_eq] at h
+  exact prime_of_pc h.1 h.2
+end OMAHelp_a2pr
+
+open OMAHelp_a2pr in
+theorem OMA.solution : OMA.R_oeis_a007491_R2.H2 := by
+  show ∀ n : ℕ, n ≤ 100 → 1 ≤ n → ∃ p : ℕ, n ^ 2 < p ∧ p < (n + 1) ^ 2 ∧ p.Prime
+  have key : ∀ n < 101, 1 ≤ n → ∃ i < 2 * n, pp 110 (n ^ 2 + 1 + i) = true := by
+    decide +kernel
+  intro n h1 h2
+  obtain ⟨i, hi, h⟩ := key n (by omega) h2
+  have : (n + 1) ^ 2 = n ^ 2 + 2 * n + 1 := by ring
+  exact ⟨_, by omega, by omega, prime_of_pp h⟩
