@@ -1,17 +1,13 @@
 import OMAStatements.S_oeis_a065450
 
-namespace OMA.S_oeis_a065450
+open OMA.S_oeis_a065450
 
 private theorem partial_succ (n : ℕ) : partialSum (n + 1) = partialSum n + residue (n + 1) := by
   simp [partialSum, Finset.sum_range_succ]
 
 private theorem consecutive (n : ℕ) : residue (n + 1) + residue (n + 2) = 7 * n + 11 := by
   unfold residue
-  by_cases h : n % 2 = 0
-  · rw [if_neg (by omega), if_pos (by omega)]
-    omega
-  · rw [if_pos (by omega), if_neg (by omega)]
-    omega
+  split_ifs <;> omega
 
 private theorem two_steps (n : ℕ) :
     reachable (n + 4) = partialSum (n + 4) ∧ reachable (n + 5) = partialSum (n + 5) := by
@@ -28,10 +24,6 @@ private theorem two_steps (n : ℕ) :
         simpa only [Nat.add_assoc] using consecutive (n + 4)
       rw [left, right, ih.1, shell, added]
       omega
-
-end OMA.S_oeis_a065450
-
-open OMA.S_oeis_a065450
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a065450.main := by
   intro n hn

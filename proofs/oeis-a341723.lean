@@ -26,11 +26,7 @@ end OMA.S_oeis_a341723
 open OMA.S_oeis_a341723 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a341723.main := by
   refine ⟨fun p k hp hk hkp => ?_, fun m k hk _ hodd => ?_⟩
-  · have h : (p : ℤ) ∣ (Nat.choose p k : ℤ) :=
-      Int.natCast_dvd_natCast.mpr (hp.dvd_choose_self hk.ne' hkp)
-    unfold a341723
-    exact Dvd.dvd.mul_right (Dvd.dvd.mul_left h _) _
-  · have h : ((2 ^ m : ℕ) : ℤ) ∣ (Nat.choose (2 ^ m) k : ℤ) :=
-      Int.natCast_dvd_natCast.mpr (two_pow_dvd_choose m k hk hodd)
-    unfold a341723
-    exact Dvd.dvd.mul_right (Dvd.dvd.mul_left h _) _
+  · unfold a341723
+    exact ((Int.natCast_dvd_natCast.2 (hp.dvd_choose_self hk.ne' hkp)).mul_left _).mul_right _
+  · unfold a341723
+    exact ((Int.natCast_dvd_natCast.2 (two_pow_dvd_choose m k hk hodd)).mul_left _).mul_right _
