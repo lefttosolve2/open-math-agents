@@ -4,5108 +4,870 @@ import Mathlib
 
 /-! Each `n ≤ 1000` is settled by an explicit witness; primality is checked by `norm_num`. -/
 
+lemma hh {n : ℕ} (x y z : ℕ)
+    (hx : x ∈ Finset.range (n + 1) := by norm_num)
+    (hy : y ∈ Finset.Ico 1 (n + 1) := by norm_num)
+    (hz : z ∈ Finset.Ico y (n + 1) := by norm_num)
+    (h : 0 < (if (y.Prime ∨ z.Prime) ∧ x ^ 2 + Nat.totient (y ^ 2) + Nat.totient (z ^ 2) = n then 1 else 0) := by decide +kernel) :
+    0 < OeisA262781.a n := by
+  unfold OeisA262781.a
+  refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨x, hx, ?_⟩
+  refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨y, hy, ?_⟩
+  refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨z, hz, ?_⟩
+  exact h
+
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 8000000 in
 theorem OMA.solution : OMA.R_OeisA262781_conjecture_1_R1_H2_R1.H1 := by
   intro n h0 hN
   interval_cases n
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨0, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨20, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨15, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨16, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨25, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨24, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨14, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨19, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨30, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨18, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨21, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨26, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨17, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨10, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨28, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨27, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨22, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨23, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨29, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨13, by norm_num, ?_⟩
-    decide +kernel
-  · show 0 < OeisA262781.a _
-    unfold OeisA262781.a
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨8, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by norm_num, ?_⟩
-    refine Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨31, by norm_num, ?_⟩
-    decide +kernel
+  · exact hh 12 1 3
+  · exact hh 12 2 3
+  · exact hh 1 7 11
+  · exact hh 12 2 4
+  · exact hh 5 5 11
+  · exact hh 12 3 3
+  · exact hh 0 1 13
+  · exact hh 0 2 13
+  · exact hh 1 2 13
+  · exact hh 10 3 9
+  · exact hh 11 5 5
+  · exact hh 10 5 7
+  · exact hh 1 3 13
+  · exact hh 11 1 7
+  · exact hh 11 2 7
+  · exact hh 12 2 5
+  · exact hh 3 2 13
+  · exact hh 4 7 11
+  · exact hh 11 3 7
+  · exact hh 12 3 5
+  · exact hh 3 3 13
+  · exact hh 13 1 2
+  · exact hh 13 2 2
+  · exact hh 4 2 13
+  · exact hh 11 6 7
+  · exact hh 8 2 11
+  · exact hh 13 2 3
+  · exact hh 4 3 13
+  · exact hh 7 5 11
+  · exact hh 8 3 11
+  · exact hh 13 3 3
+  · exact hh 12 3 8
+  · exact hh 11 5 7
+  · exact hh 12 5 5
+  · exact hh 3 5 13
+  · exact hh 12 2 10
+  · exact hh 5 3 13
+  · exact hh 12 2 7
+  · exact hh 5 9 11
+  · exact hh 13 1 5
+  · exact hh 13 2 5
+  · exact hh 12 3 7
+  · exact hh 9 2 11
+  · exact hh 8 5 11
+  · exact hh 13 3 5
+  · exact hh 12 5 8
+  · exact hh 9 3 11
+  · exact hh 6 3 13
+  · exact hh 1 7 13
+  · exact hh 14 2 2
+  · exact hh 7 7 11
+  · exact hh 2 7 13
+  · exact hh 14 1 3
+  · exact hh 14 2 3
+  · exact hh 11 7 7
+  · exact hh 12 5 7
+  · exact hh 7 2 13
+  · exact hh 14 3 3
+  · exact hh 13 5 5
+  · exact hh 14 3 4
+  · exact hh 9 5 11
+  · exact hh 10 2 11
+  · exact hh 13 2 7
+  · exact hh 4 7 13
+  · exact hh 13 3 10
+  · exact hh 10 3 11
+  · exact hh 13 3 7
+  · exact hh 14 2 5
+  · exact hh 13 4 7
+  · exact hh 0 11 11
+  · exact hh 1 11 11
+  · exact hh 14 3 5
+  · exact hh 5 7 13
+  · exact hh 2 11 11
+  · exact hh 7 5 13
+  · exact hh 8 3 13
+  · exact hh 3 11 18
+  · exact hh 12 7 7
+  · exact hh 15 2 2
+  · exact hh 10 5 11
+  · exact hh 13 5 7
+  · exact hh 15 1 3
+  · exact hh 15 2 3
+  · exact hh 6 7 13
+  · exact hh 15 2 4
+  · exact hh 14 5 5
+  · exact hh 15 3 3
+  · exact hh 14 2 10
+  · exact hh 9 2 13
+  · exact hh 14 2 7
+  · exact hh 1 13 14
+  · exact hh 14 3 10
+  · exact hh 9 3 13
+  · exact hh 14 3 7
+  · exact hh 5 11 11
+  · exact hh 15 1 5
+  · exact hh 15 2 5
+  · exact hh 14 5 8
+  · exact hh 9 6 13
+  · exact hh 14 6 7
+  · exact hh 15 3 5
+  · exact hh 10 7 11
+  · exact hh 13 7 7
+  · exact hh 4 11 16
+  · exact hh 12 1 11
+  · exact hh 12 2 11
+  · exact hh 9 5 13
+  · exact hh 14 5 7
+  · exact hh 16 1 2
+  · exact hh 16 2 2
+  · exact hh 11 5 15
+  · exact hh 10 3 13
+  · exact hh 16 1 3
+  · exact hh 16 2 3
+  · exact hh 15 5 5
+  · exact hh 0 11 13
+  · exact hh 1 11 13
+  · exact hh 16 3 3
+  · exact hh 15 2 7
+  · exact hh 2 11 13
+  · exact hh 15 3 10
+  · exact hh 12 5 18
+  · exact hh 15 3 7
+  · exact hh 12 5 11
+  · exact hh 3 11 13
+  · exact hh 10 5 13
+  · exact hh 16 1 5
+  · exact hh 16 2 5
+  · exact hh 11 2 13
+  · exact hh 14 7 7
+  · exact hh 13 2 11
+  · exact hh 16 3 5
+  · exact hh 11 3 13
+  · exact hh 8 11 11
+  · exact hh 13 3 11
+  · exact hh 12 8 11
+  · exact hh 15 5 7
+  · exact hh 16 5 6
+  · exact hh 11 6 13
+  · exact hh 4 2 17
+  · exact hh 5 11 13
+  · exact hh 0 5 17
+  · exact hh 17 2 2
+  · exact hh 4 3 17
+  · exact hh 13 7 14
+  · exact hh 16 5 5
+  · exact hh 17 2 3
+  · exact hh 10 7 13
+  · exact hh 13 5 11
+  · exact hh 16 2 7
+  · exact hh 17 3 3
+  · exact hh 12 2 13
+  · exact hh 5 3 17
+  · exact hh 16 3 7
+  · exact hh 5 4 17
+  · exact hh 12 3 13
+  · exact hh 17 3 6
+  · exact hh 14 2 11
+  · exact hh 15 7 7
+  · exact hh 6 2 17
+  · exact hh 17 2 5
+  · exact hh 14 3 11
+  · exact hh 1 13 13
+  · exact hh 6 3 17
+  · exact hh 17 3 5
+  · exact hh 2 13 13
+  · exact hh 5 5 17
+  · exact hh 16 5 7
+  · exact hh 11 7 13
+  · exact hh 10 11 11
+  · exact hh 13 7 11
+  · exact hh 14 7 14
+  · exact hh 7 2 17
+  · exact hh 16 5 12
+  · exact hh 11 12 13
+  · exact hh 14 5 11
+  · exact hh 13 2 13
+  · exact hh 18 2 2
+  · exact hh 17 5 5
+  · exact hh 8 11 13
+  · exact hh 13 3 13
+  · exact hh 18 2 3
+  · exact hh 17 2 7
+  · exact hh 18 2 4
+  · exact hh 17 3 10
+  · exact hh 18 3 3
+  · exact hh 17 3 7
+  · exact hh 8 2 17
+  · exact hh 5 7 17
+  · exact hh 16 7 7
+  · exact hh 15 3 11
+  · exact hh 12 7 13
+  · exact hh 17 6 7
+  · exact hh 0 2 19
+  · exact hh 13 5 13
+  · exact hh 18 2 5
+  · exact hh 9 11 13
+  · exact hh 14 7 11
+  · exact hh 1 3 19
+  · exact hh 18 3 5
+  · exact hh 17 5 7
+  · exact hh 2 3 19
+  · exact hh 3 2 19
+  · exact hh 14 2 13
+  · exact hh 15 5 11
+  · exact hh 8 5 17
+  · exact hh 3 3 19
+  · exact hh 14 3 13
+  · exact hh 9 3 17
+  · exact hh 4 2 19
+  · exact hh 7 13 13
+  · exact hh 0 5 19
+  · exact hh 7 7 17
+  · exact hh 18 5 5
+  · exact hh 19 2 2
+  · exact hh 10 11 13
+  · exact hh 13 7 13
+  · exact hh 18 2 7
+  · exact hh 19 2 3
+  · exact hh 18 3 10
+  · exact hh 3 5 19
+  · exact hh 18 3 7
+  · exact hh 19 3 3
+  · exact hh 10 2 17
+  · exact hh 19 3 4
+  · exact hh 8 13 13
+  · exact hh 15 7 11
+  · exact hh 10 3 17
+  · exact hh 19 3 6
+  · exact hh 6 2 19
+  · exact hh 5 14 17
+  · exact hh 0 11 17
+  · exact hh 19 2 5
+  · exact hh 6 3 19
+  · exact hh 1 7 19
+  · exact hh 18 5 7
+  · exact hh 19 3 5
+  · exact hh 2 7 19
+  · exact hh 13 11 11
+  · exact hh 14 11 14
+  · exact hh 3 11 17
+  · exact hh 10 5 17
+  · exact hh 9 13 13
+  · exact hh 14 7 13
+  · exact hh 11 2 17
+  · exact hh 16 5 15
+  · exact hh 7 3 19
+  · exact hh 4 11 17
+  · exact hh 11 3 17
+  · exact hh 4 7 19
+  · exact hh 19 5 5
+  · exact hh 12 3 21
+  · exact hh 20 1 2
+  · exact hh 20 2 2
+  · exact hh 19 2 7
+  · exact hh 18 7 10
+  · exact hh 5 11 17
+  · exact hh 20 2 3
+  · exact hh 19 3 7
+  · exact hh 12 11 13
+  · exact hh 7 5 19
+  · exact hh 20 3 3
+  · exact hh 11 5 17
+  · exact hh 16 2 13
+  · exact hh 19 6 7
+  · exact hh 14 11 11
+  · exact hh 19 2 9
+  · exact hh 16 3 13
+  · exact hh 17 5 11
+  · exact hh 6 7 19
+  · exact hh 20 1 5
+  · exact hh 20 2 5
+  · exact hh 19 5 7
+  · exact hh 16 6 13
+  · exact hh 9 2 19
+  · exact hh 20 3 5
+  · exact hh 1 14 19
+  · exact hh 0 13 17
+  · exact hh 1 13 17
+  · exact hh 2 14 19
+  · exact hh 7 11 17
+  · exact hh 16 5 13
+  · exact hh 11 13 13
+  · exact hh 20 2 8
+  · exact hh 13 11 13
+  · exact hh 18 2 11
+  · exact hh 3 13 17
+  · exact hh 20 3 8
+  · exact hh 17 10 11
+  · exact hh 20 5 5
+  · exact hh 17 7 11
+  · exact hh 20 2 10
+  · exact hh 13 2 17
+  · exact hh 20 2 7
+  · exact hh 21 2 2
+  · exact hh 8 11 17
+  · exact hh 17 2 13
+  · exact hh 20 3 7
+  · exact hh 21 2 3
+  · exact hh 20 4 7
+  · exact hh 17 3 13
+  · exact hh 0 11 19
+  · exact hh 21 3 3
+  · exact hh 18 5 11
+  · exact hh 21 3 4
+  · exact hh 12 13 13
+  · exact hh 19 7 9
+  · exact hh 12 7 17
+  · exact hh 21 3 6
+  · exact hh 20 3 9
+  · exact hh 13 5 17
+  · exact hh 20 5 7
+  · exact hh 21 2 5
+  · exact hh 6 13 17
+  · exact hh 17 5 13
+  · exact hh 18 8 11
+  · exact hh 21 3 5
+  · exact hh 4 11 19
+  · exact hh 11 3 19
+  · exact hh 14 2 17
+  · exact hh 19 2 18
+  · exact hh 19 1 11
+  · exact hh 19 2 11
+  · exact hh 14 3 17
+  · exact hh 21 2 8
+  · exact hh 18 7 11
+  · exact hh 19 3 11
+  · exact hh 4 15 19
+  · exact hh 21 3 8
+  · exact hh 14 13 16
+  · exact hh 21 5 5
+  · exact hh 18 2 13
+  · exact hh 13 7 17
+  · exact hh 20 7 7
+  · exact hh 21 2 7
+  · exact hh 18 3 13
+  · exact hh 17 7 13
+  · exact hh 22 2 2
+  · exact hh 21 3 7
+  · exact hh 20 7 12
+  · exact hh 19 5 11
+  · exact hh 22 2 3
+  · exact hh 21 5 8
+  · exact hh 22 2 4
+  · exact hh 21 6 7
+  · exact hh 22 3 3
+  · exact hh 21 2 9
+  · exact hh 0 13 19
+  · exact hh 15 2 17
+  · exact hh 18 5 13
+  · exact hh 7 11 19
+  · exact hh 2 13 19
+  · exact hh 21 5 7
+  · exact hh 20 5 14
+  · exact hh 11 7 19
+  · exact hh 22 2 5
+  · exact hh 3 13 19
+  · exact hh 14 13 13
+  · exact hh 17 11 11
+  · exact hh 22 3 5
+  · exact hh 20 1 11
+  · exact hh 20 2 11
+  · exact hh 19 7 11
+  · exact hh 4 13 19
+  · exact hh 21 7 8
+  · exact hh 20 3 11
+  · exact hh 15 5 17
+  · exact hh 22 2 8
+  · exact hh 19 2 13
+  · exact hh 18 10 13
+  · exact hh 3 3 23
+  · exact hh 18 7 13
+  · exact hh 19 3 13
+  · exact hh 22 5 5
+  · exact hh 21 7 7
+  · exact hh 12 11 17
+  · exact hh 1 5 23
+  · exact hh 22 2 7
+  · exact hh 19 6 13
+  · exact hh 20 5 11
+  · exact hh 13 5 19
+  · exact hh 22 3 7
+  · exact hh 23 2 2
+  · exact hh 16 3 17
+  · exact hh 3 5 23
+  · exact hh 23 1 3
+  · exact hh 23 2 3
+  · exact hh 22 6 7
+  · exact hh 15 7 17
+  · exact hh 14 2 19
+  · exact hh 23 3 3
+  · exact hh 4 5 23
+  · exact hh 23 3 4
+  · exact hh 18 11 11
+  · exact hh 1 17 17
+  · exact hh 22 5 7
+  · exact hh 7 13 19
+  · exact hh 16 5 17
+  · exact hh 11 13 17
+  · exact hh 23 1 5
+  · exact hh 23 2 5
+  · exact hh 20 7 11
+  · exact hh 21 2 11
+  · exact hh 18 11 15
+  · exact hh 23 3 5
+  · exact hh 8 17 22
+  · exact hh 21 3 11
+  · exact hh 20 2 13
+  · exact hh 19 7 13
+  · exact hh 4 17 17
+  · exact hh 7 3 23
+  · exact hh 20 3 13
+  · exact hh 17 2 17
+  · exact hh 4 7 23
+  · exact hh 19 12 13
+  · exact hh 22 7 10
+  · exact hh 17 3 17
+  · exact hh 22 7 7
+  · exact hh 23 5 5
+  · exact hh 16 7 17
+  · exact hh 21 5 11
+  · exact hh 12 13 17
+  · exact hh 23 2 7
+  · exact hh 22 7 12
+  · exact hh 7 5 23
+  · exact hh 20 5 13
+  · exact hh 23 3 7
+  · exact hh 14 11 17
+  · exact hh 9 13 19
+  · exact hh 24 2 2
+  · exact hh 19 11 11
+  · exact hh 16 9 17
+  · exact hh 24 1 3
+  · exact hh 24 2 3
+  · exact hh 23 2 9
+  · exact hh 24 2 4
+  · exact hh 15 5 19
+  · exact hh 24 3 3
+  · exact hh 9 2 23
+  · exact hh 18 11 13
+  · exact hh 23 5 7
+  · exact hh 14 9 19
+  · exact hh 21 7 11
+  · exact hh 24 3 6
+  · exact hh 22 1 11
+  · exact hh 22 2 11
+  · exact hh 13 13 17
+  · exact hh 24 2 5
+  · exact hh 21 2 13
+  · exact hh 22 3 11
+  · exact hh 17 13 13
+  · exact hh 24 3 5
+  · exact hh 21 3 13
+  · exact hh 16 3 19
+  · exact hh 21 9 11
+  · exact hh 22 6 11
+  · exact hh 15 11 17
+  · exact hh 8 17 17
+  · exact hh 15 7 19
+  · exact hh 24 2 8
+  · exact hh 23 7 10
+  · exact hh 10 3 23
+  · exact hh 23 7 7
+  · exact hh 22 5 11
+  · exact hh 1 17 19
+  · exact hh 24 5 5
+  · exact hh 21 5 13
+  · exact hh 16 5 19
+  · exact hh 11 13 19
+  · exact hh 24 2 7
+  · exact hh 13 11 19
+  · exact hh 24 3 10
+  · exact hh 3 17 19
+  · exact hh 24 3 7
+  · exact hh 9 17 17
+  · exact hh 10 5 23
+  · exact hh 19 11 13
+  · exact hh 25 1 2
+  · exact hh 25 2 2
+  · exact hh 4 17 19
+  · exact hh 13 15 19
+  · exact hh 4 11 23
+  · exact hh 25 2 3
+  · exact hh 22 10 11
+  · exact hh 19 2 17
+  · exact hh 22 7 11
+  · exact hh 25 3 3
+  · exact hh 24 5 7
+  · exact hh 21 7 13
+  · exact hh 16 7 19
+  · exact hh 23 2 11
+  · exact hh 22 2 13
+  · exact hh 25 3 6
+  · exact hh 10 17 17
+  · exact hh 23 3 11
+  · exact hh 22 3 13
+  · exact hh 25 2 5
+  · exact hh 14 11 19
+  · exact hh 11 7 27
+  · exact hh 6 17 19
+  · exact hh 25 3 5
+  · exact hh 12 2 23
+  · exact hh 19 5 17
+  · exact hh 22 7 16
+  · exact hh 23 7 14
+  · exact hh 12 3 23
+  · exact hh 25 5 6
+  · exact hh 24 7 10
+  · exact hh 23 5 11
+  · exact hh 24 7 7
+  · exact hh 21 11 11
+  · exact hh 0 13 23
+  · exact hh 7 17 19
+  · exact hh 20 13 18
+  · exact hh 25 5 5
+  · exact hh 20 11 13
+  · exact hh 13 13 19
+  · exact hh 18 2 19
+  · exact hh 25 2 7
+  · exact hh 12 5 23
+  · exact hh 17 11 17
+  · exact hh 18 3 19
+  · exact hh 25 3 7
+  · exact hh 20 2 17
+  · exact hh 19 7 17
+  · exact hh 20 13 15
+  · exact hh 15 11 19
+  · exact hh 20 3 17
+  · exact hh 26 1 2
+  · exact hh 26 2 2
+  · exact hh 23 7 11
+  · exact hh 22 7 13
+  · exact hh 26 1 3
+  · exact hh 26 2 3
+  · exact hh 1 19 19
+  · exact hh 18 5 19
+  · exact hh 25 5 7
+  · exact hh 26 3 3
+  · exact hh 17 16 17
+  · exact hh 26 3 4
+  · exact hh 23 3 13
+  · exact hh 24 3 11
+  · exact hh 3 19 19
+  · exact hh 14 13 19
+  · exact hh 9 17 19
+  · exact hh 22 5 24
+  · exact hh 9 11 23
+  · exact hh 26 2 5
+  · exact hh 25 7 8
+  · exact hh 4 19 19
+  · exact hh 21 5 30
+  · exact hh 26 3 5
+  · exact hh 21 7 22
+  · exact hh 22 11 11
+  · exact hh 23 5 13
+  · exact hh 24 5 11
+  · exact hh 21 11 13
+  · exact hh 18 7 19
+  · exact hh 25 7 7
+  · exact hh 26 2 8
+  · exact hh 7 13 23
+  · exact hh 20 13 13
+  · exact hh 13 17 17
+  · exact hh 20 7 17
+  · exact hh 21 2 17
+  · exact hh 26 5 5
+  · exact hh 17 13 17
+  · exact hh 26 2 10
+  · exact hh 21 3 17
+  · exact hh 26 2 7
+  · exact hh 25 7 9
+  · exact hh 14 5 23
+  · exact hh 19 5 19
+  · exact hh 26 3 7
+  · exact hh 23 10 13
+  · exact hh 8 13 23
+  · exact hh 23 7 13
+  · exact hh 24 7 11
+  · exact hh 25 5 14
+  · exact hh 26 6 7
+  · exact hh 23 7 20
+  · exact hh 27 1 2
+  · exact hh 27 2 2
+  · exact hh 24 2 13
+  · exact hh 11 17 19
+  · exact hh 27 1 3
+  · exact hh 27 2 3
+  · exact hh 26 5 7
+  · exact hh 27 2 4
+  · exact hh 14 17 17
+  · exact hh 27 3 3
+  · exact hh 24 3 20
+  · exact hh 19 11 17
+  · exact hh 20 2 19
+  · exact hh 19 7 19
+  · exact hh 24 7 16
+  · exact hh 27 3 6
+  · exact hh 20 3 19
+  · exact hh 23 11 11
+  · exact hh 22 11 13
+  · exact hh 27 2 5
+  · exact hh 24 5 13
+  · exact hh 21 13 13
+  · exact hh 16 13 19
+  · exact hh 27 3 5
+  · exact hh 20 14 17
+  · exact hh 27 4 5
+  · exact hh 22 2 17
+  · exact hh 23 11 15
+  · exact hh 26 7 7
+  · exact hh 27 5 6
+  · exact hh 22 3 17
+  · exact hh 27 2 8
+  · exact hh 16 2 23
+  · exact hh 9 19 19
+  · exact hh 26 7 12
+  · exact hh 27 3 8
+  · exact hh 16 3 23
+  · exact hh 27 5 5
+  · exact hh 24 11 14
+  · exact hh 27 2 10
+  · exact hh 27 1 7
+  · exact hh 27 2 7
+  · exact hh 24 7 13
+  · exact hh 27 3 10
+  · exact hh 22 5 17
+  · exact hh 27 3 7
+  · exact hh 0 17 23
+  · exact hh 1 17 23
+  · exact hh 24 12 13
+  · exact hh 27 5 8
+  · exact hh 20 11 17
+  · exact hh 25 2 13
+  · exact hh 20 7 19
+  · exact hh 21 2 19
+  · exact hh 24 9 13
+  · exact hh 25 3 13
+  · exact hh 28 2 2
+  · exact hh 19 13 17
+  · exact hh 26 3 18
+  · exact hh 27 5 7
+  · exact hh 28 2 3
+  · exact hh 25 6 13
+  · exact hh 4 17 23
+  · exact hh 23 11 13
+  · exact hh 28 3 3
+  · exact hh 17 2 23
+  · exact hh 22 7 17
+  · exact hh 23 11 20
+  · exact hh 16 17 17
+  · exact hh 25 5 13
+  · exact hh 28 3 6
+  · exact hh 23 2 17
+  · exact hh 16 7 23
+  · exact hh 11 19 19
+  · exact hh 28 2 5
+  · exact hh 23 3 17
+  · exact hh 20 13 21
+  · exact hh 23 4 17
+  · exact hh 28 3 5
+  · exact hh 27 7 10
+  · exact hh 14 11 23
+  · exact hh 27 7 7
+  · exact hh 6 17 23
+  · exact hh 17 5 23
+  · exact hh 28 5 6
+  · exact hh 21 13 22
+  · exact hh 2 2 29
+  · exact hh 1 3 29
+  · exact hh 0 4 29
+  · exact hh 23 5 17
+  · exact hh 18 13 19
+  · exact hh 25 7 13
+  · exact hh 28 5 5
+  · exact hh 21 7 19
+  · exact hh 28 2 10
+  · exact hh 7 17 23
+  · exact hh 28 2 7
+  · exact hh 25 12 13
+  · exact hh 4 2 29
+  · exact hh 13 13 23
+  · exact hh 28 3 7
+  · exact hh 17 17 17
+  · exact hh 26 2 13
+  · exact hh 25 9 13
+  · exact hh 18 3 23
+  · exact hh 17 7 23
+  · exact hh 26 3 13
+  · exact hh 15 17 19
+  · exact hh 28 2 9
+  · exact hh 27 2 11
+  · exact hh 24 11 13
+  · exact hh 23 7 17
+  · exact hh 29 1 2
+  · exact hh 29 2 2
+  · exact hh 28 5 7
+  · exact hh 27 4 11
+  · exact hh 0 19 23
+  · exact hh 29 2 3
+  · exact hh 24 2 17
+  · exact hh 29 2 4
+  · exact hh 26 5 13
+  · exact hh 29 3 3
+  · exact hh 24 3 17
+  · exact hh 1 7 29
+  · exact hh 24 4 17
+  · exact hh 3 19 23
+  · exact hh 14 13 23
+  · exact hh 27 5 11
+  · exact hh 24 13 16
+  · exact hh 23 5 26
+  · exact hh 29 1 5
+  · exact hh 29 2 5
+  · exact hh 4 19 23
+  · exact hh 25 13 14
+  · exact hh 22 11 17
+  · exact hh 29 3 5
+  · exact hh 28 7 7
+  · exact hh 21 13 17
+  · exact hh 16 17 19
+  · exact hh 27 8 11
+  · exact hh 18 7 23
+  · exact hh 23 2 19
+  · exact hh 26 7 13
+  · exact hh 29 2 8
+  · exact hh 22 15 17
+  · exact hh 23 3 19
+  · exact hh 10 17 23
+  · exact hh 5 7 29
+  · exact hh 14 19 19
+  · exact hh 29 5 5
+  · exact hh 8 3 29
+  · exact hh 29 2 10
+  · exact hh 6 19 23
+  · exact hh 29 2 7
+  · exact hh 27 1 13
+  · exact hh 27 2 13
+  · exact hh 24 13 13
+  · exact hh 29 3 7
+  · exact hh 24 7 17
+  · exact hh 27 3 13
+  · exact hh 24 13 20
+  · exact hh 21 11 19
+  · exact hh 28 2 18
+  · exact hh 9 2 29
+  · exact hh 28 2 11
+  · exact hh 7 19 23
+  · exact hh 20 13 19
+  · exact hh 25 2 17
+  · exact hh 28 3 11
+  · exact hh 29 3 9
+  · exact hh 28 4 11
+  · exact hh 29 5 7
+  · exact hh 30 2 2
+  · exact hh 27 5 13
+  · exact hh 28 6 11
+  · exact hh 30 1 3
+  · exact hh 30 2 3
+  · exact hh 15 19 19
+  · exact hh 30 2 4
+  · exact hh 23 11 17
+  · exact hh 30 3 3
+  · exact hh 23 7 19
+  · exact hh 28 5 11
+  · exact hh 29 7 8
+  · exact hh 26 13 14
+  · exact hh 25 5 17
+  · exact hh 16 13 23
+  · exact hh 24 1 19
+  · exact hh 24 2 19
+  · exact hh 30 1 5
+  · exact hh 30 2 5
+  · exact hh 1 11 29
+  · exact hh 24 3 19
+  · exact hh 29 7 7
+  · exact hh 30 3 5
+  · exact hh 27 7 13
+  · exact hh 30 4 5
+  · exact hh 9 19 23
+  · exact hh 24 6 19
+  · exact hh 3 11 29
+  · exact hh 10 5 29
+  · exact hh 1 2 31
+  · exact hh 30 2 8
+  · exact hh 11 2 29
+  · exact hh 28 7 11
+  · exact hh 25 13 13
+  · exact hh 24 5 19
+  · exact hh 25 7 17
+  · exact hh 30 5 5
+  · exact hh 3 2 31
+  · exact hh 28 2 13
+  · exact hh 30 1 7
+  · exact hh 30 2 7
+  · exact hh 3 3 31
+  · exact hh 28 3 13
+  · exact hh 13 17 23
+  · exact hh 30 3 7
+  · exact hh 27 11 11
+  · exact hh 26 2 17
+  · exact hh 17 13 23
+  · exact hh 4 3 31
+  · exact hh 29 2 11
+  · exact hh 26 3 17
+  · exact hh 29 3 18
+  · exact hh 30 2 9
+  · exact hh 29 3 11
+  · exact hh 24 11 17
+  · exact hh 3 5 31
+  · exact hh 28 5 13
+  · exact hh 5 3 31
+  · exact hh 30 5 7
+  · exact hh 29 6 11
+  · exact hh 31 1 2
+  · exact hh 31 2 2
+  · exact hh 4 5 31
+  · exact hh 21 5 23
+  · exact hh 26 5 17
+  · exact hh 31 2 3
+  · exact hh 26 7 21
+  · exact hh 29 5 11
+  · exact hh 2 13 29
+  · exact hh 31 3 3
+  · exact hh 14 17 23
+  · exact hh 19 17 19
+  · exact hh 12 5 29
+  · exact hh 19 11 23
+  · exact hh 28 11 14
+  · exact hh 31 3 6
+  · exact hh 28 10 13
+  · exact hh 23 11 19
+  · exact hh 28 7 13
+  · exact hh 31 2 5
+  · exact hh 30 7 7
+  · exact hh 21 17 17
+  · exact hh 18 13 23
+  · exact hh 31 3 5
+  · exact hh 26 13 13
+  · exact hh 21 7 23
+  · exact hh 26 7 17
+  · exact hh 29 10 11
+  · exact hh 22 2 23
+  · exact hh 29 7 11
+  · exact hh 28 9 13
+  · exact hh 27 11 13
+  · exact hh 22 3 23
+  · exact hh 5 7 31
+  · exact hh 12 7 29
+  · exact hh 29 2 13
+  · exact hh 8 3 31
