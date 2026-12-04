@@ -16,13 +16,12 @@ maps combine into a surjection `Π g, (ZMod (p g))ˣ →* G`, and the fixed fiel
 Galois over `ℚ` with Galois group `G`.
 -/
 
-namespace OMA.InverseGaloisAbelian
 
 open Polynomial IntermediateField
 
 /-- If the Galois group of a finite Galois extension of `ℚ` surjects onto `G`, then `G` is
 realizable over `ℚ`: take the fixed field of the kernel. -/
-lemma realizable_of_surjective {L : Type} [Field L] [Algebra ℚ L] [FiniteDimensional ℚ L]
+lemma q1 {L : Type} [Field L] [Algebra ℚ L] [FiniteDimensional ℚ L]
     [IsGalois ℚ L] {G : Type*} [Group G] (f : Gal(L/ℚ) →* G) (hf : Function.Surjective f) :
     InverseGalois.IsRealizable ℚ G :=
   ⟨⟨{ L := fixedField f.ker
@@ -33,7 +32,7 @@ lemma realizable_of_surjective {L : Type} [Field L] [Algebra ℚ L] [FiniteDimen
         (IsGalois.normalAutEquivQuotient f.ker) }⟩⟩
 
 /-- A cyclic group surjects onto any cyclic group whose order divides its order. -/
-lemma exists_surjective_of_dvd {H G : Type*} [Group H] [Group G] (hH : IsCyclic H)
+lemma q2 {H G : Type*} [Group H] [Group G] (hH : IsCyclic H)
     (hG : IsCyclic G) (h : Nat.card G ∣ Nat.card H) :
     ∃ f : H →* G, Function.Surjective f := by
   let eH := zmodCyclicMulEquiv hH
@@ -49,7 +48,7 @@ lemma exists_surjective_of_dvd {H G : Type*} [Group H] [Group G] (hH : IsCyclic 
   exact eG.surjective.comp (hc.comp eH.symm.surjective)
 
 /-- Distinct primes `≡ 1 [MOD k]`, indexed by any finite type. -/
-lemma exists_primes (ι : Type*) [Finite ι] {k : ℕ} (hk : k ≠ 0) :
+lemma q3 (ι : Type*) [Finite ι] {k : ℕ} (hk : k ≠ 0) :
     ∃ p : ι → ℕ, Function.Injective p ∧ ∀ i, (p i).Prime ∧ p i ≡ 1 [MOD k] := by
   have : Infinite {p : ℕ | Nat.Prime p ∧ p ≡ 1 [MOD k]} :=
     (Nat.infinite_setOfPred_prime_modEq_one hk).to_subtype
@@ -62,13 +61,12 @@ lemma exists_primes (ι : Type*) [Finite ι] {k : ℕ} (hk : k ≠ 0) :
   apply emb.injective
   exact Subtype.ext hij
 
-end OMA.InverseGaloisAbelian
 
-open Polynomial OMA.InverseGaloisAbelian in
+open Polynomial in
 theorem OMA.solution : type_of% @InverseGalois.inverse_galois_problem.variants.abelian := by
   intro G _ _
   classical
-  obtain ⟨p, hpinj, hp⟩ := exists_primes G (Nat.card_pos (α := G)).ne'
+  obtain ⟨p, hpinj, hp⟩ := q3 G (Nat.card_pos (α := G)).ne'
   have hcop : Pairwise (Function.onFun Nat.Coprime p) := fun i j hij =>
     (Nat.coprime_primes (hp i).1 (hp j).1).2 (hpinj.ne hij)
   have hm0 : 0 < ∏ g, p g := Finset.prod_pos fun g _ => (hp g).1.pos
@@ -89,7 +87,7 @@ theorem OMA.solution : type_of% @InverseGalois.inverse_galois_problem.variants.a
   have hs : ∀ g : G, ∃ s : (ZMod (p g))ˣ →* Subgroup.zpowers g, Function.Surjective s := by
     intro g
     have : Fact (p g).Prime := ⟨(hp g).1⟩
-    refine exists_surjective_of_dvd inferInstance inferInstance ?_
+    refine q2 inferInstance inferInstance ?_
     rw [Nat.card_zpowers, Nat.card_eq_fintype_card (α := (ZMod (p g))ˣ), ZMod.card_units]
     exact (orderOf_dvd_natCard g).trans ((Nat.modEq_iff_dvd' (hp g).1.one_le).1 (hp g).2.symm)
   choose s hs using hs
@@ -106,7 +104,7 @@ theorem OMA.solution : type_of% @InverseGalois.inverse_galois_problem.variants.a
     rw [h1]
     show ((s y a : Subgroup.zpowers y) : G) = y
     rw [ha]
-  refine realizable_of_surjective (F.comp (e3.toMonoidHom.comp (e2.toMonoidHom.comp
+  refine q1 (F.comp (e3.toMonoidHom.comp (e2.toMonoidHom.comp
     e1.toMonoidHom))) ?_
   simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom]
   exact hF.comp (e3.surjective.comp (e2.surjective.comp e1.surjective))

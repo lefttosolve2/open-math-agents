@@ -6,8 +6,6 @@ import Mathlib
 -- prod_primeFactors_pow_self of reduction Erdos1052.erdos_1052.R1 (credit: adammcarter); the argument repeats our earlier
 -- proof of Erdos1052.erdos_1052.R1.H2.R1.H1.R4.H2.R1.H1.
 
-namespace OMA.Weed1052EvenOddPart
-
 theorem prod_eq_two_mul {n : ℕ} (h : Erdos1052.IsUnitaryPerfect n) :
     ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n := by
   obtain ⟨hpos, hs⟩ := OMA.R_Erdos1052_erdos_1052_R1.sum_udiv_of_isUnitaryPerfect h
@@ -30,9 +28,8 @@ theorem padic_pos {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) : 0 < padicValNa
     have hpo : Odd p := Nat.odd_iff.mpr (by omega)
     obtain ⟨k, hk⟩ := hpo.pow (n := n.factorization p)
     exact ⟨k + 1, by omega⟩
-  have hconst : ∏ _p ∈ n.primeFactors, (2 : ℕ) = 2 ^ n.primeFactors.card := Finset.prod_const 2
   have hdvd : 2 ^ n.primeFactors.card ∣ 2 * n := by
-    rw [← hconst, ← hprod]
+    rw [← Finset.prod_const (2 : ℕ), ← hprod]
     exact Finset.prod_dvd_prod_of_dvd _ _ hev
   rcases Nat.lt_or_ge n.primeFactors.card 2 with hc | hc
   · rcases (show n.primeFactors.card = 0 ∨ n.primeFactors.card = 1 by omega) with hc0 | hc1
@@ -70,9 +67,7 @@ theorem two_pow_add_one_dvd {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hodd)
   exact hcop.dvd_of_dvd_mul_left hdvd
 
-end OMA.Weed1052EvenOddPart
-
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R2_H2_R1_H2_R2.H1 := by
   intro n hn
-  have ha := OMA.Weed1052EvenOddPart.padic_pos hn
-  exact ⟨ha, OMA.Weed1052EvenOddPart.two_pow_add_one_dvd hn ha⟩
+  have ha := padic_pos hn
+  exact ⟨ha, two_pow_add_one_dvd hn ha⟩

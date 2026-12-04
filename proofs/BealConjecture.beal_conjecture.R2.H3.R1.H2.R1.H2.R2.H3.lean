@@ -10,33 +10,6 @@ Positivity rules out the negative and zero products, and a positive product equa
 to one forces each factor to divide one. -/
 theorem OMA.solution : OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R1_H2_R2.H3 := by
   intro u v w hu hv hw h
-  rcases h with h | h | h
-  · exfalso
-    have h1 : ((u : ℤ) * v * w) ≥ 0 := by positivity
-    linarith
-  · exfalso
-    have h1 : u * v * w ≠ 0 := by
-      intro hcon
-      rcases Nat.mul_eq_zero.mp hcon with hz | hz
-      · rcases Nat.mul_eq_zero.mp hz with ha | hb
-        · exact hu ha
-        · exact hv hb
-      · exact hw hz
-    have h2 : ((u : ℤ) * v * w) ≥ 1 := by
-      exact_mod_cast Nat.pos_of_ne_zero h1
-    linarith
-  · have h1 : (u * v * w : ℕ) = 1 := by
-      exact_mod_cast h
-    have hu1 : u = 1 := by
-      apply Nat.dvd_one.mp
-      rw [← h1]
-      exact ⟨v * w, by ring⟩
-    have hv1 : v = 1 := by
-      apply Nat.dvd_one.mp
-      rw [← h1]
-      exact ⟨u * w, by ring⟩
-    have hw1 : w = 1 := by
-      apply Nat.dvd_one.mp
-      rw [← h1]
-      exact ⟨u * v, by ring⟩
-    exact ⟨hu1, hv1, hw1⟩
+  have := Nat.pos_of_ne_zero (mul_ne_zero (mul_ne_zero hu hv) hw)
+  have : u * v * w = 1 := by zify at *; rcases h with h | h | h <;> linarith
+  simp_all [mul_eq_one]

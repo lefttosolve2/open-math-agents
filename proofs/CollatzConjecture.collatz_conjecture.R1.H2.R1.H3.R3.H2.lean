@@ -9,15 +9,14 @@ between them has denominator at least 665 + 306 = 971. Two exact power
 comparisons place the required exponential thresholds inside this interval.
 -/
 
-namespace OMA.CollatzPowersCorridor
 
-private theorem lower_power : (2 : ℕ) ^ 1054 < 3 ^ 665 := by
+private theorem q1 : (2 : ℕ) ^ 1054 < 3 ^ 665 := by
   decide +kernel
 
-private theorem upper_power : (300001 : ℕ) ^ 306 < 2 ^ 485 * 100000 ^ 306 := by
+private theorem q2 : (300001 : ℕ) ^ 306 < 2 ^ 485 * 100000 ^ 306 := by
   decide +kernel
 
-private theorem lower_cross_product {a b p q o e : ℕ} (hb : 0 < b)
+private theorem q3 {a b p q o e : ℕ} (hb : 0 < b)
     (ho : o ≠ 0) (hq : q ≠ 0) (hbase : b ^ p < a ^ q) (hpow : a ^ o < b ^ e) :
     p * o < q * e := by
   have h : b ^ (p * o) < b ^ (q * e) := calc
@@ -29,7 +28,7 @@ private theorem lower_cross_product {a b p q o e : ℕ} (hb : 0 < b)
   by_contra! hge
   exact (not_lt_of_ge (Nat.pow_le_pow_right hb hge)) h
 
-private theorem upper_cross_product {o e : ℕ} (hhi : o < 971) (hl : 1054 * o < 665 * e) :
+private theorem q4 {o e : ℕ} (hhi : o < 971) (hl : 1054 * o < 665 * e) :
     485 * o ≤ 306 * e := by
   by_contra! hu
   have hleft : 306 ≤ 306 * (665 * e - 1054 * o) := by omega
@@ -37,7 +36,7 @@ private theorem upper_cross_product {o e : ℕ} (hhi : o < 971) (hl : 1054 * o <
   have hdenom : 306 * (665 * e - 1054 * o) + 665 * (485 * o - 306 * e) = o := by omega
   omega
 
-private theorem upper_power_of_cross_product {a b c p q o e : ℕ} (hb : 0 < b)
+private theorem q5 {a b c p q o e : ℕ} (hb : 0 < b)
     (ho : o ≠ 0) (hbase : a ^ q < b ^ p * c ^ q) (hcross : p * o ≤ q * e) :
     a ^ o < b ^ e * c ^ o := by
   have h : (a ^ o) ^ q < (b ^ e * c ^ o) ^ q := calc
@@ -50,16 +49,15 @@ private theorem upper_power_of_cross_product {a b c p q o e : ℕ} (hb : 0 < b)
   by_contra! hge
   exact (not_lt_of_ge (Nat.pow_le_pow_left hge q)) h
 
-theorem bound {o e : ℕ} (hlo : 1 ≤ o) (hhi : o < 971) (hpow : 3 ^ o < 2 ^ e) :
+theorem q6 {o e : ℕ} (hlo : 1 ≤ o) (hhi : o < 971) (hpow : 3 ^ o < 2 ^ e) :
     300001 ^ o < 2 ^ e * 100000 ^ o := by
   have ho : o ≠ 0 := by omega
-  have hl := lower_cross_product (by decide : 0 < (2 : ℕ)) ho (by decide : 665 ≠ 0)
-    lower_power hpow
-  exact upper_power_of_cross_product (by decide : 0 < (2 : ℕ)) ho
-    upper_power (upper_cross_product hhi hl)
+  have hl := q3 (by decide : 0 < (2 : ℕ)) ho (by decide : 665 ≠ 0)
+    q1 hpow
+  exact q5 (by decide : 0 < (2 : ℕ)) ho
+    q2 (q4 hhi hl)
 
-end OMA.CollatzPowersCorridor
 
 theorem OMA.solution : OMA.R_CollatzConjecture_collatz_conjecture_R1_H2_R1_H3_R3.H2 := by
   intro o e hlo hhi hpow
-  exact OMA.CollatzPowersCorridor.bound hlo hhi hpow
+  exact q6 hlo hhi hpow

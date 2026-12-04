@@ -12,24 +12,24 @@ section Proof
 
 variable {X : Type*} [Fintype X]
 
-private theorem mulVec_inv_apply [DecidableEq X] {M : Matrix X X ℝ} (hM : IsUnit M.det)
+private theorem q1 [DecidableEq X] {M : Matrix X X ℝ} (hM : IsUnit M.det)
     {x y : X → ℝ} (h : M *ᵥ x = y) : M⁻¹ *ᵥ y = x := by
   rw [← h, mulVec_mulVec, nonsing_inv_mul _ hM, one_mulVec]
 
-private noncomputable def differenceMatrix (X : Type*) [MetricSpace X] (t : ℝ) : Matrix X X ℝ :=
+private noncomputable def q2 (X : Type*) [MetricSpace X] (t : ℝ) : Matrix X X ℝ :=
   Matrix.of fun i j => (1 - Real.exp (-t * dist i j)) / t
 
-private theorem tendsto_differenceMatrix [MetricSpace X] :
-    Tendsto (differenceMatrix X) (𝓝[>] 0) (𝓝 (distanceMatrix X)) := by
+private theorem q3 [MetricSpace X] :
+    Tendsto (q2 X) (𝓝[>] 0) (𝓝 (distanceMatrix X)) := by
   refine tendsto_pi_nhds.2 fun i => tendsto_pi_nhds.2 fun j => ?_
   have hd : HasDerivAt (fun t : ℝ => Real.exp (-t * dist i j)) (-dist i j) 0 := by
     simpa using ((hasDerivAt_id (0 : ℝ)).neg.mul_const (dist i j)).exp
-  simpa [differenceMatrix, distanceMatrix, sub_eq_add_neg, div_eq_mul_inv, mul_comm,
+  simpa [q2, distanceMatrix, sub_eq_add_neg, div_eq_mul_inv, mul_comm,
     add_comm] using hd.neg.tendsto_slope_zero_right
 
 variable [DecidableEq X] [MetricSpace X]
 
-private theorem similarity_eventually_isUnit :
+private theorem q4 :
     ∀ᶠ t in 𝓝[>] (0 : ℝ), IsUnit (similarityMatrix X t).det := by
   let f := fun t => (similarityMatrix X t).det
   have ha : AnalyticOnNhd ℝ f Set.univ := by
@@ -53,26 +53,26 @@ private theorem similarity_eventually_isUnit :
       trivial h (show t ∈ Set.univ from trivial))).elim
   · exact (h.filter_mono (nhdsGT_le_nhdsNE 0)).mono fun _ => isUnit_iff_ne_zero.2
 
-private theorem scaled_weighting {t : ℝ} (ht : t ≠ 0)
-    (hZ : IsUnit (similarityMatrix X t).det) (hA : IsUnit (differenceMatrix X t).det) :
-    let u := (differenceMatrix X t)⁻¹ *ᵥ (1 : X → ℝ)
+private theorem q5 {t : ℝ} (ht : t ≠ 0)
+    (hZ : IsUnit (similarityMatrix X t).det) (hA : IsUnit (q2 X t).det) :
+    let u := (q2 X t)⁻¹ *ᵥ (1 : X → ℝ)
     ((∑ i, u i) - t) • weighting X t = u := by
   dsimp only
-  set A := differenceMatrix X t
+  set A := q2 X t
   set u := A⁻¹ *ᵥ (1 : X → ℝ)
   have hAu : A *ᵥ u = 1 := by
     change A *ᵥ (A⁻¹ *ᵥ 1) = 1
     rw [mulVec_mulVec, mul_nonsing_inv _ hA, one_mulVec]
   have hZJ : similarityMatrix X t = (Matrix.of fun _ _ => 1) - t • A := by
     ext i j
-    simp [similarityMatrix, A, differenceMatrix, mul_div_cancel₀ _ ht]
+    simp [similarityMatrix, A, q2, mul_div_cancel₀ _ ht]
   have hZu : similarityMatrix X t *ᵥ u = ((∑ i, u i) - t) • (1 : X → ℝ) := by
     rw [hZJ, sub_mulVec, smul_mulVec, hAu, sub_smul]
     congr 1
     ext i
     simp [mulVec, dotProduct]
   rw [weighting, ← mulVec_smul]
-  exact mulVec_inv_apply hZ hZu
+  exact q1 hZ hZu
 
 end Proof
 
@@ -95,7 +95,7 @@ theorem OMA.solution : type_of% @Arxiv.«2607.05349».hasMicroscopicWeighting_if
       have heq : g = c • v := by
         rw [hc] at hDg
         rw [← mulVec_smul]
-        exact (mulVec_inv_apply h hDg).symm
+        exact (q1 h hDg).symm
       simp only [heq, Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum] at hg
       change c * s = 1 at hg
       simp [hs] at hg
@@ -106,10 +106,10 @@ theorem OMA.solution : type_of% @Arxiv.«2607.05349».hasMicroscopicWeighting_if
         ext i
         simp
   rw [hFC]
-  let A := differenceMatrix X
+  let A := q2 X
   let u := fun t => (A t)⁻¹ *ᵥ (1 : X → ℝ)
   let denominator := fun t => (∑ i, u t i) - t
-  have hA : Tendsto A (𝓝[>] 0) (𝓝 D) := tendsto_differenceMatrix
+  have hA : Tendsto A (𝓝[>] 0) (𝓝 D) := q3
   have hu : Tendsto u (𝓝[>] 0) (𝓝 v) :=
     ((continuous_id.matrix_mulVec continuous_const).tendsto D⁻¹).comp
       ((continuousAt_matrix_inv _ (by
@@ -118,10 +118,10 @@ theorem OMA.solution : type_of% @Arxiv.«2607.05349».hasMicroscopicWeighting_if
     simpa [denominator] using (tendsto_finsetSum Finset.univ fun i _ => (tendsto_pi_nhds.1 hu) i).sub
       (tendsto_id.mono_left nhdsWithin_le_nhds)
   have heq : ∀ᶠ t in 𝓝[>] (0 : ℝ), denominator t • weighting X t = u t := by
-    filter_upwards [similarity_eventually_isUnit (X := X),
+    filter_upwards [q4 (X := X),
       ((continuous_id.matrix_det.tendsto D).comp hA).eventually_ne h.ne_zero,
       self_mem_nhdsWithin (s := Set.Ioi (0 : ℝ))] with t hZ hAt ht
-    exact scaled_weighting ht.ne' hZ (isUnit_iff_ne_zero.2 hAt)
+    exact q5 ht.ne' hZ (isUnit_iff_ne_zero.2 hAt)
   constructor
   · rintro ⟨w, hw⟩ hs
     have hsw := tendsto_nhds_unique ((hd.smul hw).congr' heq) hu

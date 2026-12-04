@@ -13,8 +13,6 @@ n-subsets of the original reservoir. This is the counting bound of Alford,
 Granville and Pomerance, Proposition 1.2. Credit: @ZedingZhang.
 -/
 
-namespace OMA.CarmichaelSubsets
-
 open Finset
 open scoped Classical
 
@@ -56,7 +54,7 @@ private lemma decompose {A P : Finset ℕ} {M n t : ℕ} (sub : A ⊆ P)
   · exact mem_union.mpr (Or.inl h)
   · exact mem_union.mpr (Or.inr (rest (mem_sdiff.mpr ⟨ha,h⟩)))
 
-theorem counted : OMA.R_Erdos1057_erdos_1057_variants_agp_lower_bound_R1.H2 := by
+theorem OMA.solution : OMA.R_Erdos1057_erdos_1057_variants_agp_lower_bound_R1.H2 := by
   classical
   intro P M n t hnt _ extract
   let G := P.powerset.filter (fun I => t-n ≤ I.card ∧ I.card ≤ t ∧
@@ -72,8 +70,3 @@ theorem counted : OMA.R_Erdos1057_erdos_1057_variants_agp_lower_bound_R1.H2 := b
     · exact mem_powersetCard.mpr ⟨dp,dsize⟩
   have bound := (card_le_card cover).trans (card_image_le (s := pairs) (f := join))
   simpa only [pairs, card_product, card_powersetCard, G] using bound
-
-end OMA.CarmichaelSubsets
-
-theorem OMA.solution : OMA.R_Erdos1057_erdos_1057_variants_agp_lower_bound_R1.H2 :=
-  OMA.CarmichaelSubsets.counted
