@@ -3,51 +3,50 @@ import OMAStatements.S_oeis_a308109
 namespace OMA.S_oeis_a308109
 
 open PowerSeries
-
-
+open Finset
 /-- Controls: a(0) = 0 and the entry's terms a(1..24). -/
-theorem controls : (List.range 25).map a = [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 4, 4, 9, 5, 16, 11,
+theorem bg : (List.range 25).map a = [0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 0, 4, 4, 9, 5, 16, 11,
     24, 19, 34, 28, 52, 39, 66, 59] := by
   decide
 
-theorem sign_div (x y : ℕ) (hy : 0 < y) :
+theorem z (x y : ℕ) (hy : 0 < y) :
     Int.sign (((x / y : ℕ)) : ℤ) = if y ≤ x then 1 else 0 := by
   split_ifs with h
   · exact Int.sign_eq_one_of_pos (by exact_mod_cast Nat.div_pos h hy)
   · rw [Nat.div_eq_of_lt (by omega)]; rfl
 
 /-- The triangles k < i < c = n - k - i with k + i > c, as pairs (k, i). -/
-def tri (n : ℕ) : Finset (ℕ × ℕ) :=
-  ((Finset.Icc 1 ((n - 1) / 3)) ×ˢ (Finset.range (n + 1))).filter
+def t (n : ℕ) : Finset (ℕ × ℕ) :=
+  ((Icc 1 ((n - 1) / 3)) ×ˢ (range (n + 1))).filter
     (fun x => x.1 + 1 ≤ x.2 ∧ x.2 ≤ (n - x.1 - 1) / 2 ∧ n - x.2 - x.1 < x.2 + x.1)
 
-theorem a_tri (n : ℕ) : a n = ∑ x ∈ tri n, ((x.2 : ℕ) : ℤ) := by
-  unfold a tri
-  rw [Finset.sum_filter, Finset.sum_product]
-  refine Finset.sum_congr rfl (fun k _ => ?_)
-  have hI : Finset.Icc (k + 1) ((n - k - 1) / 2) =
-      (Finset.range (n + 1)).filter (fun i => k + 1 ≤ i ∧ i ≤ (n - k - 1) / 2) := by
-    ext i; simp only [Finset.mem_Icc, Finset.mem_filter, Finset.mem_range]; omega
-  rw [hI, Finset.sum_filter]
-  refine Finset.sum_congr rfl (fun i _ => ?_)
+theorem bc (n : ℕ) : a n = ∑ x ∈ t n, ((x.2 : ℕ) : ℤ) := by
+  unfold a t
+  rw [sum_filter, sum_product]
+  refine sum_congr rfl (fun k _ => ?_)
+  have hI : Icc (k + 1) ((n - k - 1) / 2) =
+      (range (n + 1)).filter (fun i => k + 1 ≤ i ∧ i ≤ (n - k - 1) / 2) := by
+    ext i; simp only [mem_Icc, mem_filter, mem_range]; omega
+  rw [hI, sum_filter]
+  refine sum_congr rfl (fun i _ => ?_)
   dsimp only
   by_cases h1 : k + 1 ≤ i ∧ i ≤ (n - k - 1) / 2
-  · rw [if_pos h1, sign_div _ _ (by omega)]
+  · rw [if_pos h1, z _ _ (by omega)]
     by_cases h2 : n - i - k < i + k
     · rw [if_pos (by omega), if_pos ⟨h1.1, h1.2, h2⟩]; ring
     · rw [if_neg (by omega), if_neg (by omega)]; ring
   · rw [if_neg h1, if_neg (by tauto)]
 
 /-- Indicator of the multiples of r. -/
-def d0 (r u : ℕ) : ℤ := if u % r = 0 then 1 else 0
+def o (r u : ℕ) : ℤ := if u % r = 0 then 1 else 0
 
 /-- u / r on the multiples of r, 0 elsewhere. -/
 def d1 (r u : ℕ) : ℤ := if u % r = 0 then ((u / r : ℕ) : ℤ) else 0
 
-theorem g0 (r : ℕ) (hr : r = 2 ∨ r = 3 ∨ r = 4) : mk (d0 r) * (1 - X ^ r) = 1 := by
+theorem g0 (r : ℕ) (hr : r = 2 ∨ r = 3 ∨ r = 4) : mk (o r) * (1 - X ^ r) = 1 := by
   ext u
   rw [mul_sub, mul_one, map_sub, coeff_mul_X_pow', coeff_mk, coeff_mk, coeff_one]
-  rcases hr with rfl | rfl | rfl <;> (unfold d0; split_ifs <;> omega)
+  rcases hr with rfl | rfl | rfl <;> (unfold o; split_ifs <;> omega)
 
 theorem g1 (r : ℕ) (hr : r = 2 ∨ r = 3 ∨ r = 4) : mk (d1 r) * (1 - X ^ r) ^ 2 = X ^ r := by
   have h2 : (C (2 : ℤ) : PowerSeries ℤ) = 2 := map_ofNat C 2
@@ -59,36 +58,36 @@ theorem g1 (r : ℕ) (hr : r = 2 ∨ r = 3 ∨ r = 4) : mk (d1 r) * (1 - X ^ r) 
   simp only [map_sub, map_add, coeff_C_mul, coeff_mul_X_pow', coeff_mk, coeff_X_pow]
   rcases hr with rfl | rfl | rfl <;> (unfold d1; split_ifs <;> omega)
 
-theorem coeff_triple (f g h : ℕ → ℤ) (m : ℕ) :
-    coeff m (mk f * mk g * mk h) = ∑ s ∈ Finset.range (m + 1), ∑ u ∈ Finset.range (s + 1),
+theorem q (f g h : ℕ → ℤ) (m : ℕ) :
+    coeff m (mk f * mk g * mk h) = ∑ s ∈ range (m + 1), ∑ u ∈ range (s + 1),
       f u * g (s - u) * h (m - s) := by
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+  rw [coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ
     (fun i j => coeff i (mk f * mk g) * coeff j (mk h)) m]
-  refine Finset.sum_congr rfl (fun s _ => ?_)
-  rw [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-    (fun i j => coeff i (mk f) * coeff j (mk g)) s, Finset.sum_mul]
+  refine sum_congr rfl (fun s _ => ?_)
+  rw [coeff_mul, Nat.sum_antidiagonal_eq_sum_range_succ
+    (fun i j => coeff i (mk f) * coeff j (mk g)) s, sum_mul]
   simp only [coeff_mk]
 
 /-- The weight 3 + a + b + p over the triples (a, b, p), with x^(3a + 4b + 2p). -/
 noncomputable def P : PowerSeries ℤ :=
-  C 3 * (mk (d0 3) * mk (d0 4) * mk (d0 2)) + mk (d1 3) * mk (d0 4) * mk (d0 2) +
-    mk (d0 3) * mk (d1 4) * mk (d0 2) + mk (d0 3) * mk (d0 4) * mk (d1 2)
+  C 3 * (mk (o 3) * mk (o 4) * mk (o 2)) + mk (d1 3) * mk (o 4) * mk (o 2) +
+    mk (o 3) * mk (d1 4) * mk (o 2) + mk (o 3) * mk (o 4) * mk (d1 2)
 
 /-- The triples, as pairs (s, u) = (3a + 4b, 3a) with 3a + 4b + 2p = m. -/
-def prodSet (m : ℕ) : Finset (ℕ × ℕ) :=
-  ((Finset.range (m + 1)) ×ˢ (Finset.range (m + 1))).filter
+def d (m : ℕ) : Finset (ℕ × ℕ) :=
+  ((range (m + 1)) ×ˢ (range (m + 1))).filter
     (fun y => y.2 ≤ y.1 ∧ y.2 % 3 = 0 ∧ (y.1 - y.2) % 4 = 0 ∧ (m - y.1) % 2 = 0)
 
-theorem coeff_P (m : ℕ) : coeff m P = ∑ y ∈ prodSet m,
+theorem bb (m : ℕ) : coeff m P = ∑ y ∈ d m,
     (3 + ((y.2 / 3 : ℕ) : ℤ) + (((y.1 - y.2) / 4 : ℕ) : ℤ) + (((m - y.1) / 2 : ℕ) : ℤ)) := by
-  have hT : coeff m P = ∑ s ∈ Finset.range (m + 1), ∑ u ∈ Finset.range (s + 1),
+  have hT : coeff m P = ∑ s ∈ range (m + 1), ∑ u ∈ range (s + 1),
       (if u % 3 = 0 ∧ (s - u) % 4 = 0 ∧ (m - s) % 2 = 0 then
         (3 + ((u / 3 : ℕ) : ℤ) + (((s - u) / 4 : ℕ) : ℤ) + (((m - s) / 2 : ℕ) : ℤ))
         else 0) := by
     unfold P
-    simp only [map_add, coeff_C_mul, coeff_triple, Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun s _ => Finset.sum_congr rfl (fun u _ => ?_))
-    unfold d0 d1
+    simp only [map_add, coeff_C_mul, q, mul_sum, ← sum_add_distrib]
+    refine sum_congr rfl (fun s _ => sum_congr rfl (fun u _ => ?_))
+    unfold o d1
     by_cases h1 : u % 3 = 0
     · by_cases h2 : (s - u) % 4 = 0
       · by_cases h3 : (m - s) % 2 = 0
@@ -104,73 +103,73 @@ theorem coeff_P (m : ℕ) : coeff m P = ∑ y ∈ prodSet m,
     · simp only [if_neg h1, if_neg (show ¬(u % 3 = 0 ∧ (s - u) % 4 = 0 ∧
         (m - s) % 2 = 0) from fun h => h1 h.1)]
       ring
-  rw [hT, prodSet, Finset.sum_filter, Finset.sum_product]
-  refine Finset.sum_congr rfl (fun s hs => ?_)
+  rw [hT, d, sum_filter, sum_product]
+  refine sum_congr rfl (fun s hs => ?_)
   dsimp only
-  simp only [Finset.mem_range] at hs
-  have e1 : ∑ u ∈ Finset.range (s + 1), (if u % 3 = 0 ∧ (s - u) % 4 = 0 ∧ (m - s) % 2 = 0 then
+  simp only [mem_range] at hs
+  have e1 : ∑ u ∈ range (s + 1), (if u % 3 = 0 ∧ (s - u) % 4 = 0 ∧ (m - s) % 2 = 0 then
       (3 + ((u / 3 : ℕ) : ℤ) + (((s - u) / 4 : ℕ) : ℤ) + (((m - s) / 2 : ℕ) : ℤ)) else 0) =
-      ∑ u ∈ Finset.range (s + 1), (if u ≤ s ∧ u % 3 = 0 ∧ (s - u) % 4 = 0 ∧ (m - s) % 2 = 0 then
+      ∑ u ∈ range (s + 1), (if u ≤ s ∧ u % 3 = 0 ∧ (s - u) % 4 = 0 ∧ (m - s) % 2 = 0 then
       (3 + ((u / 3 : ℕ) : ℤ) + (((s - u) / 4 : ℕ) : ℤ) + (((m - s) / 2 : ℕ) : ℤ)) else 0) :=
-    Finset.sum_congr rfl (fun u hu => by
-      simp only [Finset.mem_range] at hu
+    sum_congr rfl (fun u hu => by
+      simp only [mem_range] at hu
       simp only [show u ≤ s by omega, true_and])
   rw [e1]
-  exact Finset.sum_subset (fun x hx => by simp only [Finset.mem_range] at hx ⊢; omega)
+  exact sum_subset (fun x hx => by simp only [mem_range] at hx ⊢; omega)
     (fun u _ hu' => by
-      simp only [Finset.mem_range] at hu'
+      simp only [mem_range] at hu'
       rw [if_neg (show ¬(u ≤ s ∧ u % 3 = 0 ∧ (s - u) % 4 = 0 ∧ (m - s) % 2 = 0) by omega)])
 
-theorem tri_prod (n : ℕ) (hn : 9 ≤ n) :
-    ∑ x ∈ tri n, ((x.2 : ℕ) : ℤ) = ∑ y ∈ prodSet (n - 9),
+theorem w (n : ℕ) (hn : 9 ≤ n) :
+    ∑ x ∈ t n, ((x.2 : ℕ) : ℤ) = ∑ y ∈ d (n - 9),
       (3 + ((y.2 / 3 : ℕ) : ℤ) + (((y.1 - y.2) / 4 : ℕ) : ℤ) + (((n - 9 - y.1) / 2 : ℕ) : ℤ)) := by
-  apply Finset.sum_nbij'
+  apply sum_nbij'
     (fun x => (n - 9 - 2 * (x.2 - x.1 - 1), 3 * (x.1 - 2 - (n - x.1 - 2 * x.2 - 1))))
     (fun y => (2 + y.2 / 3 + (y.1 - y.2) / 4, 3 + y.2 / 3 + (y.1 - y.2) / 4 + (n - 9 - y.1) / 2))
   · intro x hx
-    simp only [tri, prodSet, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc,
-      Finset.mem_range] at hx ⊢
+    simp only [t, d, mem_filter, mem_product, mem_Icc,
+      mem_range] at hx ⊢
     omega
   · intro y hy
-    simp only [tri, prodSet, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc,
-      Finset.mem_range] at hy ⊢
+    simp only [t, d, mem_filter, mem_product, mem_Icc,
+      mem_range] at hy ⊢
     omega
   · intro x hx
-    simp only [tri, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Finset.mem_range] at hx
+    simp only [t, mem_filter, mem_product, mem_Icc, mem_range] at hx
     ext <;> simp only <;> omega
   · intro y hy
-    simp only [prodSet, Finset.mem_filter, Finset.mem_product, Finset.mem_range] at hy
+    simp only [d, mem_filter, mem_product, mem_range] at hy
     ext <;> simp only <;> omega
   · intro x hx
-    simp only [tri, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Finset.mem_range] at hx
+    simp only [t, mem_filter, mem_product, mem_Icc, mem_range] at hx
     push_cast
     omega
 
-theorem a_coeff (n : ℕ) : a n = if 9 ≤ n then coeff (n - 9) P else 0 := by
+theorem bd (n : ℕ) : a n = if 9 ≤ n then coeff (n - 9) P else 0 := by
   split_ifs with h
-  · rw [a_tri, tri_prod n h, coeff_P]
-  · rw [a_tri]
-    apply Finset.sum_eq_zero
+  · rw [bc, w n h, bb]
+  · rw [bc]
+    apply sum_eq_zero
     intro x hx
-    simp only [tri, Finset.mem_filter, Finset.mem_product, Finset.mem_Icc, Finset.mem_range] at hx
+    simp only [t, mem_filter, mem_product, mem_Icc, mem_range] at hx
     omega
 
 theorem hA : mk a = X ^ 9 * P := by
   ext n
-  rw [coeff_mk, a_coeff, coeff_X_pow_mul']
+  rw [coeff_mk, bd, coeff_X_pow_mul']
 
 theorem hP : P * ((1 - X ^ 3) ^ 2 * (1 - X ^ 4) ^ 2 * (1 - X ^ 2) ^ 2) =
     3 * ((1 - X ^ 3) * (1 - X ^ 4) * (1 - X ^ 2)) + X ^ 3 * ((1 - X ^ 4) * (1 - X ^ 2)) +
       X ^ 4 * ((1 - X ^ 3) * (1 - X ^ 2)) + X ^ 2 * ((1 - X ^ 3) * (1 - X ^ 4)) := by
   have h3 : (C (3 : ℤ) : PowerSeries ℤ) = 3 := map_ofNat C 3
   have e : P * ((1 - X ^ 3) ^ 2 * (1 - X ^ 4) ^ 2 * (1 - X ^ 2) ^ 2) =
-      3 * ((mk (d0 3) * (1 - X ^ 3)) * (mk (d0 4) * (1 - X ^ 4)) * (mk (d0 2) * (1 - X ^ 2)) *
+      3 * ((mk (o 3) * (1 - X ^ 3)) * (mk (o 4) * (1 - X ^ 4)) * (mk (o 2) * (1 - X ^ 2)) *
         ((1 - X ^ 3) * (1 - X ^ 4) * (1 - X ^ 2))) +
-      (mk (d1 3) * (1 - X ^ 3) ^ 2) * (mk (d0 4) * (1 - X ^ 4)) * (mk (d0 2) * (1 - X ^ 2)) *
+      (mk (d1 3) * (1 - X ^ 3) ^ 2) * (mk (o 4) * (1 - X ^ 4)) * (mk (o 2) * (1 - X ^ 2)) *
         ((1 - X ^ 4) * (1 - X ^ 2)) +
-      (mk (d0 3) * (1 - X ^ 3)) * (mk (d1 4) * (1 - X ^ 4) ^ 2) * (mk (d0 2) * (1 - X ^ 2)) *
+      (mk (o 3) * (1 - X ^ 3)) * (mk (d1 4) * (1 - X ^ 4) ^ 2) * (mk (o 2) * (1 - X ^ 2)) *
         ((1 - X ^ 3) * (1 - X ^ 2)) +
-      (mk (d0 3) * (1 - X ^ 3)) * (mk (d0 4) * (1 - X ^ 4)) * (mk (d1 2) * (1 - X ^ 2) ^ 2) *
+      (mk (o 3) * (1 - X ^ 3)) * (mk (o 4) * (1 - X ^ 4)) * (mk (d1 2) * (1 - X ^ 2) ^ 2) *
         ((1 - X ^ 3) * (1 - X ^ 4)) := by
     unfold P; rw [h3]; ring
   rw [e, g0 3 (by norm_num), g0 4 (by norm_num), g0 2 (by norm_num), g1 3 (by norm_num),
@@ -192,8 +191,8 @@ theorem gf : mk a * ((1 - X) ^ 4 * (1 + X) ^ 3 * (1 + X ^ 2) ^ 2 * (1 + X + X ^ 
     _ = X ^ 9 * (3 + 3 * X + 4 * X ^ 2 + 2 * X ^ 3 + X ^ 4) * ((1 - X) ^ 2 * (1 + X)) := by
       rw [hP]; ring
 
-/-- Barker's recurrence, the coefficient of x^n of the g.f. identity for n > 15. -/
-theorem recurrence (n : ℕ) (hn : 15 < n) :
+/-- Barker's l, the coefficient of x^n of the g.f. identity for n > 15. -/
+theorem l (n : ℕ) (hn : 15 < n) :
     a n = -a (n - 1) + 2 * a (n - 3) + 4 * a (n - 4) + 2 * a (n - 5) - a (n - 6) - 5 * a (n - 7) -
       5 * a (n - 8) - a (n - 9) + 2 * a (n - 10) + 4 * a (n - 11) + 2 * a (n - 12) - a (n - 14) -
       a (n - 15) := by
@@ -221,15 +220,15 @@ theorem recurrence (n : ℕ) (hn : 15 < n) :
   linear_combination h
 
 /-- Both of Barker's conjectures. -/
-theorem conjecture :
+theorem v :
     mk a * ((1 - X) ^ 4 * (1 + X) ^ 3 * (1 + X ^ 2) ^ 2 * (1 + X + X ^ 2) ^ 2) =
       X ^ 9 * (3 + 3 * X + 4 * X ^ 2 + 2 * X ^ 3 + X ^ 4) ∧
     (∀ n : ℕ, 15 < n → a n = -a (n - 1) + 2 * a (n - 3) + 4 * a (n - 4) + 2 * a (n - 5) -
       a (n - 6) - 5 * a (n - 7) - 5 * a (n - 8) - a (n - 9) + 2 * a (n - 10) + 4 * a (n - 11) +
       2 * a (n - 12) - a (n - 14) - a (n - 15)) :=
-  ⟨gf, recurrence⟩
+  ⟨gf, l⟩
 
 end OMA.S_oeis_a308109
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a308109.main :=
-  OMA.S_oeis_a308109.conjecture
+  OMA.S_oeis_a308109.v
