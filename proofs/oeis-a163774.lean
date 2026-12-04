@@ -18,33 +18,29 @@ theorem swing_two_mul (i : ℕ) : swing (2 * i) = (2 * i).choose i := by
 
 theorem inner (n i : ℕ) (hi : i ≤ n) :
     ∑ k ∈ Finset.range (i + 1), ((n - k).choose (n - i) : ℤ) = ((n + 1).choose i : ℤ) := by
-  have h1 : ∑ k ∈ Finset.range (i + 1), (n - k).choose (n - i) =
-      ∑ m ∈ Finset.Icc (n - i) n, m.choose (n - i) := by
-    apply Finset.sum_nbij' (fun k => n - k) (fun m => n - m)
-    · intro k hk; simp at hk ⊢; omega
-    · intro m hm; simp at hm ⊢; omega
-    · intro k hk; simp at hk; omega
-    · intro m hm; simp at hm; omega
-    · intro k hk; rfl
-  have h2 := Nat.sum_Icc_choose n (n - i)
-  rw [← Nat.cast_sum, h1, h2, show n - i + 1 = n + 1 - i by omega, Nat.choose_symm (by omega)]
-
-theorem main' : ∀ n : ℕ, a n = ∑ k ∈ Finset.range (n + 1),
-      (-1) ^ (n - k) * ((n + 1).choose k : ℤ) * ((2 * k).choose k : ℤ) := by
-  intro n
-  unfold a T
-  rw [Finset.sum_comm' (t' := Finset.range (n + 1)) (s' := fun i => Finset.range (i + 1))]
-  · apply Finset.sum_congr rfl
-    intro i hi
-    have hi' : i ≤ n := by simp at hi; omega
-    rw [← inner n i hi', Finset.mul_sum, Finset.sum_mul]
-    apply Finset.sum_congr rfl
-    intro k _
-    rw [swing_two_mul]
-  · intro k i
-    simp only [Finset.mem_range, Finset.mem_Icc]
-    omega
+  rw [← Nat.cast_sum, ← Finset.sum_range_reflect (fun k => (n - k).choose (n - i))]
+  congr 1
+  calc
+    _ = ∑ k ∈ Finset.range (i + 1), (k + (n - i)).choose (n - i) := by
+      refine Finset.sum_congr rfl fun k hk => ?_
+      congr 1
+      have := Finset.mem_range.mp hk
+      omega
+    _ = _ := by
+      rw [Nat.sum_range_add_choose, show i + (n - i) + 1 = n + 1 by omega,
+        show n - i + 1 = n + 1 - i by omega, Nat.choose_symm (by omega)]
 
 end OMA.P_oeis_a163774
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a163774.main := OMA.P_oeis_a163774.main'
+open OMA.S_oeis_a163774 OMA.P_oeis_a163774 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a163774.main := by
+  intro n
+  unfold a T
+  rw [Finset.sum_comm' (t' := Finset.range (n + 1)) (s' := fun i => Finset.range (i + 1))]
+  · refine Finset.sum_congr rfl fun i hi => ?_
+    have hi' := Finset.mem_range_succ_iff.mp hi
+    rw [← inner n i hi', Finset.mul_sum, Finset.sum_mul]
+    simp only [swing_two_mul]
+  · intro k i
+    simp only [Finset.mem_range, Finset.mem_Icc]
+    omega
