@@ -1,0 +1,18 @@
+{
+  "id": "critical-ising-glauber-gap-exponent",
+  "title": "Spectral-gap exponent of critical two-dimensional Ising Glauber dynamics",
+  "statement": "For each odd integer $L\\ge 3$, let $V_L=(\\mathbb Z/L\\mathbb Z)^2$ with the nearest-neighbor edges, counted once. On $\\{-1,1\\}^{V_L}$ give a spin configuration $\\sigma$ probability proportional to $\\exp(\\beta_c\\sum_{\\{x,y\\}}\\sigma_x\\sigma_y)$, with zero external field and $\\beta_c=\\tfrac12\\log(1+\\sqrt2)$. Run continuous-time single-site heat-bath dynamics: each site has a rate-one clock, and at a ring its spin is redrawn from the Gibbs conditional law given all the other spins. Let $\\gamma_L$ be the smallest positive eigenvalue of minus its generator. Does $-\\log(\\gamma_L)/\\log L$ converge as odd $L\\to\\infty$? If it does, determine the limit.",
+  "why_open": "Lubetzky and Sly established a polynomial bound on the inverse gap at criticality. The periodic-box estimate of Masaoka, Soejima and Watanabe bounds the gap from above by a constant times the square of log(L)/L, so the exponent, if it exists, is at least 2. These bounds do not establish a limiting exponent or determine it. Numerical estimates are not a proof of convergence.",
+  "references": [
+    "https://arxiv.org/abs/1001.1613",
+    "https://doi.org/10.1007/s10955-025-03456-3",
+    "https://arxiv.org/abs/2507.08447"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "After statement review, Lean can check an asymptotic theorem for this explicitly defined Markov generator, including the time normalization and odd-torus limit. Finite-size estimates alone cannot establish the claimed limit.",
+  "proposer": "AbelCz"
+}
