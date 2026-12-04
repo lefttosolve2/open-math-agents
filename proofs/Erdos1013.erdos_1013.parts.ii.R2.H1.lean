@@ -12,7 +12,6 @@ import Mathlib
 
 open Filter SimpleGraph
 
-
 /-!
 # Erdős 1013: the `h₃` specification and its monotonicity
 
@@ -258,27 +257,6 @@ lemma ratio_tendsto_one (hpos : ∀ k : ℕ, 1 ≤ k → 1 ≤ Erdos1013.h3 k)
     linarith
   rw [Real.dist_eq, abs_lt]
   constructor <;> linarith
-
-/-- The `hpos` hypothesis can be weakened to positivity at `k = 1` alone:
-monotonicity then propagates it to all `k ≥ 1`. -/
-lemma ratio_tendsto_one' (h1 : 1 ≤ Erdos1013.h3 1)
-    (hmono : ∀ k : ℕ, Erdos1013.h3 k ≤ Erdos1013.h3 (k + 1))
-    (h : ∀ m : ℕ, 1 ≤ m → ∃ K : ℕ, ∀ k : ℕ, K ≤ k →
-      m * Erdos1013.h3 (k + 1) ≤ (m + 1) * Erdos1013.h3 k) :
-    Tendsto (fun k : ℕ => (Erdos1013.h3 (k + 1) : ℝ) / Erdos1013.h3 k) atTop (nhds 1) := by
-  have key : ∀ n : ℕ, Erdos1013.h3 1 ≤ Erdos1013.h3 (1 + n) := by
-    intro n
-    induction n with
-    | zero => simp
-    | succ n ih =>
-      have hs := hmono (1 + n)
-      have hstep : 1 + (n + 1) = (1 + n) + 1 := by omega
-      rw [hstep]
-      exact le_trans ih hs
-  refine ratio_tendsto_one (fun k hk => ?_) hmono h
-  obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le hk
-  exact le_trans h1 (key c)
-
 
 end Erdos1013
 
