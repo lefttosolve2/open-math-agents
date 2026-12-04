@@ -23,9 +23,13 @@ of two of the paths and has length six.
 
 For the one-apex Erdős–Gyárfás step, deleting an edge gives this density for
 free. H1 retains graphs without such a bipartite deletion and boundary family.
-H2 retains only bipartite hosts in the hexagonal equality case. Their deletion
-has a genuine degree-two vertex, and each such vertex has a neighbor of degree
-at least four.
+With any set D of possible degree-two vertices (on either shore) in the
+hexagonal, average-degree-three case, more than 16|D| vertices suffice for a
+4-, 8-, or 16-cycle. Eight permutations of the darts track the eight required
+cubic vertices. At most 6|D| darts start at a noncubic vertex.
+
+For a single deletion |D| ≤ 2. H2 is the remaining bounded input through order
+32, a direct specialization of the previously merged marked65 theorem (#137667).
 Ordinary cellular face walks supply the data when directed boundary traversals
 cover the darts bijectively. No topological realization is assumed or required.
 -/
@@ -50,22 +54,13 @@ def H1 : Prop :=
           J.edgeFinset.card ≤ Fintype.card V + q) →
     ∃ (k : ℕ) (x : V) (w : G.Walk x x), 2 ≤ k ∧ w.IsCycle ∧ w.length = 2^k
 
-/-- Only a bipartite host with a noncubic hexagonal deletion survives this case. -/
+/-- The remaining bounded input has already been proved for up to 65 vertices by
+Erdos64MarkedBounds.marked65 in the merged proof of Erdos64.erdos_64.R3.H1.R2.H2.R1.H2.R1.H2. -/
 def H2 : Prop :=
-  ∀ (V : Type) (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj] (r : V),
-    (∀ x, 3 ≤ G.degree x) → 4 ≤ G.degree r →
-    (∃ color : V → Bool, ∀ u v, u ≠ r → v ≠ r → G.Adj u v → color u ≠ color v) →
-    (∑ x, G.degree x = 3*Fintype.card V+2) →
-    (∃ (a b : V) (J : SimpleGraph V), G.Adj a b ∧ J = G.deleteEdges {s(a,b)} ∧ J.IsBipartite ∧
-      G.IsBipartite ∧ (∃ u, J.degree u = 2) ∧
-      (∀ u, J.degree u = 2 → ∃ y, J.Adj u y ∧ 4 ≤ J.degree y) ∧
-      ∃ (q : ℕ) (v : Fin q → ℕ → V), Fintype.card V = 2*q ∧
-        (∀ f i, v f (i+6) = v f i) ∧
-        (∀ f, Function.Injective (fun i : Fin 6 => v f i.val)) ∧
-        ∃ step : ∀ f i, J.Adj (v f i) (v f (i+1)),
-          Function.Bijective (fun z : Σ _f : Fin q, Fin 6 =>
-            (⟨(v z.1 z.2.val, v z.1 (z.2.val+1)), step z.1 z.2.val⟩ : J.Dart))) →
-    ∃ (k : ℕ) (x : V) (w : G.Walk x x), 2 ≤ k ∧ w.IsCycle ∧ w.length = 2^k
+  ∀ (V : Type) (J : SimpleGraph V) [Fintype V] [DecidableRel J.Adj] (a b : V),
+    Fintype.card V ≤ 32 → J.IsBipartite → 2 ≤ J.degree a → 2 ≤ J.degree b →
+    (∀ x, x ≠ a → x ≠ b → 3 ≤ J.degree x) →
+    cycleGraph 4 ⊑ J ∨ cycleGraph 8 ⊑ J ∨ cycleGraph 16 ⊑ J ∨ cycleGraph 32 ⊑ J
 
 /-- The parity of an interval between two visits to the same vertex in a bipartite graph. -/
 theorem return_even {V : Type*} {H : SimpleGraph V} (bip : H.IsBipartite)
@@ -319,7 +314,7 @@ theorem marked_odd_short {V F : Type*} [Fintype V] [Fintype F]
 
 /-- A nonbacktracking hexagonal dart cover induces injective transitions between the
 neighbors of each vertex. A face can be read starting at any specified directed edge. -/
-theorem hex_turn_chart {V F : Type*} (H : SimpleGraph V) (p : F → Fin 6 → V)
+theorem hex_turn_chart_coherent {V F : Type*} (H : SimpleGraph V) (p : F → Fin 6 → V)
     (step : ∀ f i, H.Adj (p f i) (p f (i+1)))
     (turn : ∀ f i, p f i ≠ p f (i+1+1))
     (cover : Function.Bijective (fun z : Σ _f : F, Fin 6 =>
@@ -328,6 +323,7 @@ theorem hex_turn_chart {V F : Type*} (H : SimpleGraph V) (p : F → Fin 6 → V)
       (∀ a b, H.Adj a b → H.Adj b (next a b)) ∧
       (∀ a b, H.Adj a b → next a b ≠ a) ∧
       (∀ a b c, H.Adj a b → H.Adj c b → next a b = next c b → a = c) ∧
+      (∀ f i, next (p f i) (p f (i+1)) = p f (i+1+1)) ∧
       ∀ a b, H.Adj a b → ∃ w : Fin 6 → V, w 0 = a ∧ w 1 = b ∧
         (∀ i, H.Adj (w i) (w (i+1))) ∧ (∀ i, next (w i) (w (i+1)) = w (i+1+1)) := by
   classical
@@ -351,7 +347,7 @@ theorem hex_turn_chart {V F : Type*} (H : SimpleGraph V) (p : F → Fin 6 → V)
   let next (a b : V) := if h : H.Adj a b then (s ⟨(a,b),h⟩).snd else a
   have follows' (f : F) (i : Fin 6) : next (p f i) (p f (i+1)) = p f (i+1+1) := by
     simpa only [next, dif_pos (step f i)] using congrArg (fun z : H.Dart => z.snd) (follows f i)
-  refine ⟨next, ?_, ?_, ?_, ?_⟩
+  refine ⟨next, ?_, ?_, ?_, follows', ?_⟩
   · intro a b ab
     let h : H.Dart := ⟨(a,b),ab⟩
     have h' := (s h).adj
@@ -375,6 +371,22 @@ theorem hex_turn_chart {V F : Type*} (H : SimpleGraph V) (p : F → Fin 6 → V)
       simpa only [← add_assoc] using step f (i+k)
     · intro k
       simpa only [← add_assoc] using follows' f (i+k)
+
+/-- A nonbacktracking hexagonal dart cover induces injective transitions between the
+neighbors of each vertex. A face can be read starting at any specified directed edge. -/
+theorem hex_turn_chart {V F : Type*} (H : SimpleGraph V) (p : F → Fin 6 → V)
+    (step : ∀ f i, H.Adj (p f i) (p f (i+1)))
+    (turn : ∀ f i, p f i ≠ p f (i+1+1))
+    (cover : Function.Bijective (fun z : Σ _f : F, Fin 6 =>
+      (⟨(p z.1 z.2, p z.1 (z.2+1)), step z.1 z.2⟩ : H.Dart))) :
+    ∃ next : V → V → V,
+      (∀ a b, H.Adj a b → H.Adj b (next a b)) ∧
+      (∀ a b, H.Adj a b → next a b ≠ a) ∧
+      (∀ a b c, H.Adj a b → H.Adj c b → next a b = next c b → a = c) ∧
+      ∀ a b, H.Adj a b → ∃ w : Fin 6 → V, w 0 = a ∧ w 1 = b ∧
+        (∀ i, H.Adj (w i) (w (i+1))) ∧ (∀ i, next (w i) (w (i+1)) = w (i+1+1)) := by
+  obtain ⟨next,edge,nofix,inj,_,face⟩ := hex_turn_chart_coherent H p step turn cover
+  exact ⟨next,edge,nofix,inj,face⟩
 
 /-- At valency two a nonbacktracking transition is an involution. At valency three an
 injective nonbacktracking transition has no orbit of length two. -/
@@ -894,28 +906,31 @@ theorem five_hexagons_short {V : Type*} {H : SimpleGraph V} (bip : H.IsBipartite
 
 set_option maxRecDepth 12000 in
 set_option synthInstance.maxSize 1024 in
-/-- A nonempty finite cubic bipartite graph with an oriented hexagonal dart
-cover contains a simple cycle of length 4, 8, or 16. -/
-theorem cubic_hexagons_force {V F : Type*} [Fintype V] (H : SimpleGraph V) [DecidableRel H.Adj]
-    (u : V) (cubic : ∀ x, H.degree x = 3) (bip : H.IsBipartite) (p : F → Fin 6 → V)
-    (step : ∀ f i, H.Adj (p f i) (p f (i+1))) (turn : ∀ f i, p f i ≠ p f (i+1+1))
-    (cover : Function.Bijective (fun z : Σ _f : F, Fin 6 =>
-      (⟨(p z.1 z.2, p z.1 (z.2+1)), step z.1 z.2⟩ : H.Dart))) :
+/-- Only eight vertices of this five-face development must have degree three:
+five consecutive central vertices and the three exterior vertices at their shared sides. -/
+theorem dyadic_of_hex_fan {V : Type*} [Fintype V] (H : SimpleGraph V) [DecidableRel H.Adj]
+    (bip : H.IsBipartite) (next : V → V → V)
+    (edge : ∀ x y, H.Adj x y → H.Adj y (next x y))
+    (nofix : ∀ x y, H.Adj x y → next x y ≠ x)
+    (inj : ∀ x y z, H.Adj x y → H.Adj z y → next x y = next z y → x = z)
+    (a : Fin 6 → V) (b : Fin 6 → Fin 6 → V)
+    (sa : ∀ i, H.Adj (a i) (a (i+1))) (ra : ∀ i, next (a i) (a (i+1)) = a (i+1+1))
+    (b0 : ∀ i, b i 0 = a (i+1)) (b1 : ∀ i, b i 1 = a i)
+    (sb : ∀ i k, H.Adj (b i k) (b i (k+1)))
+    (rb : ∀ i k, next (b i k) (b i (k+1)) = b i (k+1+1))
+    (centers : ∀ i : Fin 5, H.degree (a i.castSucc) = 3)
+    (outer : ∀ i : Fin 3, H.degree (b (i.castSucc.castSucc.castSucc) 5) = 3) :
     ∃ x, ∃ w : H.Walk x x, w.IsCycle ∧ (w.length = 4 ∨ w.length = 8 ∨ w.length = 16) := by
-  obtain ⟨next,edge,nofix,inj,face⟩ := hex_turn_chart H p step turn cover
-  obtain ⟨x,hx⟩ := (H.degree_pos_iff_exists_adj u).mp (by rw [cubic]; decide)
-  obtain ⟨a,_,_,sa,ra⟩ := face u x hx
-  choose b b0 b1 sb rb using (fun i : Fin 6 => face (a (i+1)) (a i) (sa i).symm)
   -- The exterior faces on two successive sides of the central face agree
   -- on their common neighbor because rotating three times fixes the incoming edge.
-  have glue (i : Fin 6) : b (i+1) 2 = b i 5 := by
+  have glue (i : Fin 6) (hc : H.degree (a (i+1)) = 3) : b (i+1) 2 = b i 5 := by
     have first : next (b i 5) (a (i+1)) = a i := by
       simpa only [show (5+1 : Fin 6) = 0 from rfl, show (0+1 : Fin 6) = 1 from rfl,b0,b1] using rb i 5
     have third : next (a (i+1+1)) (a (i+1)) = b (i+1) 2 := by
       simpa only [show (0+1 : Fin 6) = 1 from rfl, show (1+1 : Fin 6) = 2 from rfl,b0,b1] using rb (i+1) 0
     have ed : H.Adj (b i 5) (a (i+1)) := by
       simpa only [show (5+1 : Fin 6) = 0 from rfl,b0] using sb i 5
-    have h := cubic_turn_cube H next edge nofix inj ed (cubic _)
+    have h := cubic_turn_cube H next edge nofix inj ed hc
     rwa [first,ra i,third] at h
   let tile : Fin 5 → Fin 6 → Fin 19 := ![![13, 10, 11, 4, 7, 6], ![10, 13, 12, 18, 16, 17], ![11, 10, 17, 14, 15, 8], ![4, 11, 8, 9, 3, 5], ![7, 4, 5, 0, 2, 1]]
   let faceAt : Fin 5 → Fin 6 → V := ![a, b 0, b 1, b 2, b 3]
@@ -924,8 +939,8 @@ theorem cubic_hexagons_force {V F : Type*} [Fintype V] (H : SimpleGraph V) [Deci
     fin_cases f <;> fin_cases i <;>
       first | rfl | exact (b0 0).symm | exact (b0 1).symm | exact (b0 2).symm
             | exact (b0 3).symm | exact (b1 0).symm | exact (b1 1).symm
-            | exact (b1 2).symm | exact (b1 3).symm | exact (glue 0).symm
-            | exact (glue 1).symm | exact (glue 2).symm
+            | exact (b1 2).symm | exact (b1 3).symm | exact (glue 0 (centers 1)).symm
+            | exact (glue 1 (centers 2)).symm | exact (glue 2 (centers 3)).symm
   have tile_edge (f i) : H.Adj (node (tile f i)) (node (tile f (i+1))) := by
     rw [read_node,read_node]
     fin_cases f <;> first | exact sa i | exact sb 0 i | exact sb 1 i | exact sb 2 i | exact sb 3 i
@@ -936,8 +951,9 @@ theorem cubic_hexagons_force {V F : Type*} [Fintype V] (H : SimpleGraph V) [Deci
   let E (v w : Fin 19) := ∃ f i, tile f i = v ∧ tile f (i+1) = w
   let R (v w z : Fin 19) := ∃ f i, tile f i = v ∧ tile f (i+1) = w ∧ tile f (i+1+1) = z
   have on_edge : ∀ j, ∀ k ∈ star j, E j k ∨ E k j := by decide
+  let needed : List (Fin 19) := [13,10,11,4,7,17,8,5]
   have on_turn : ∀ j, ∀ k ∈ star j, ∀ l ∈ star j, k ≠ l →
-      R k j l ∨ R l j k ∨ ∃ m ∈ star j, (R k j m ∧ R m j l) ∨ (R l j m ∧ R m j k) := by decide
+      R k j l ∨ R l j k ∨ (j ∈ needed ∧ ∃ m ∈ star j, (R k j m ∧ R m j l) ∨ (R l j m ∧ R m j k)) := by decide
   have directed {j k} (h : E j k) : H.Adj (node j) (node k) := by
     obtain ⟨f,i,rfl,rfl⟩ := h
     exact tile_edge f i
@@ -952,17 +968,164 @@ theorem cubic_hexagons_force {V F : Type*} [Fintype V] (H : SimpleGraph V) [Deci
     have n := nofix _ _ (neighbor _ _ kj).symm
     rw [rotate h] at n
     exact n.symm
-  have two {k j m l} (kj : k ∈ star j) (h : R k j m) (g : R m j l) : node k ≠ node l := by
-    have n := (neighbor_turn_order H next edge nofix inj (neighbor _ _ kj).symm).2 (cubic _)
+  have cubic_at (j) (hj : j ∈ needed) : H.degree (node j) = 3 := by
+    simp only [needed, List.mem_cons, List.not_mem_nil, or_false] at hj
+    rcases hj with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      first | exact centers 0 | exact centers 1 | exact centers 2 | exact centers 3
+            | exact centers 4 | exact outer 0 | exact outer 1 | exact outer 2
+  have two {k j m l} (hj : j ∈ needed) (kj : k ∈ star j) (h : R k j m) (g : R m j l) : node k ≠ node l := by
+    have n := (neighbor_turn_order H next edge nofix inj (neighbor _ _ kj).symm).2 (cubic_at j hj)
     rw [rotate h,rotate g] at n
     exact n.symm
   apply five_hexagons_short bip node neighbor
   intro j k kj l lj kl
-  rcases on_turn j k kj l lj kl with h | h | ⟨m,_,⟨h,g⟩ | ⟨h,g⟩⟩
+  rcases on_turn j k kj l lj kl with h | h | ⟨hj,m,_,⟨h,g⟩ | ⟨h,g⟩⟩
   · exact one kj h
   · exact (one lj h).symm
-  · exact two kj h g
-  · exact (two lj h g).symm
+  · exact two hj kj h g
+  · exact (two hj lj h g).symm
+
+
+/-- A nonempty finite cubic bipartite graph with an oriented hexagonal dart
+cover contains a simple cycle of length 4, 8, or 16. -/
+theorem cubic_hexagons_force {V F : Type*} [Fintype V] (H : SimpleGraph V) [DecidableRel H.Adj]
+    (u : V) (cubic : ∀ x, H.degree x = 3) (bip : H.IsBipartite) (p : F → Fin 6 → V)
+    (step : ∀ f i, H.Adj (p f i) (p f (i+1))) (turn : ∀ f i, p f i ≠ p f (i+1+1))
+    (cover : Function.Bijective (fun z : Σ _f : F, Fin 6 =>
+      (⟨(p z.1 z.2, p z.1 (z.2+1)), step z.1 z.2⟩ : H.Dart))) :
+    ∃ x, ∃ w : H.Walk x x, w.IsCycle ∧ (w.length = 4 ∨ w.length = 8 ∨ w.length = 16) := by
+  obtain ⟨next,edge,nofix,inj,face⟩ := hex_turn_chart H p step turn cover
+  obtain ⟨x,hx⟩ := (H.degree_pos_iff_exists_adj u).mp (by rw [cubic]; decide)
+  obtain ⟨a,_,_,sa,ra⟩ := face u x hx
+  choose b b0 b1 sb rb using (fun i : Fin 6 => face (a (i+1)) (a i) (sa i).symm)
+  exact dyadic_of_hex_fan H bip next edge nofix inj a b sa ra b0 b1 sb rb (fun _ => cubic _) (fun _ => cubic _)
+
+/-- A union bound for translates of a set of forbidden positions. -/
+theorem avoid_by_permutations {A I : Type*} [Fintype A] [Fintype I]
+    (bad : Finset A) (move : I → Equiv.Perm A) (room : Fintype.card I * bad.card < Fintype.card A) :
+    ∃ a, ∀ i, move i a ∉ bad := by
+  classical
+  by_contra! hits
+  let caught (i : I) := bad.map (move i).symm.toEmbedding
+  have sub : (univ : Finset A) ⊆ univ.biUnion caught := by
+    intro a _
+    obtain ⟨i,hi⟩ := hits a
+    exact mem_biUnion.mpr ⟨i,mem_univ _,mem_map.mpr ⟨move i a,hi,(move i).symm_apply_apply a⟩⟩
+  have bound := (card_le_card sub).trans card_biUnion_le
+  simp only [caught,card_map,card_univ,sum_const,smul_eq_mul] at bound
+  omega
+
+/-- At average degree three, at most six darts with noncubic initial vertex
+per marked vertex suffice if only marked vertices can have degree two. -/
+theorem exceptional_darts_bound {V : Type*} [Fintype V] (H : SimpleGraph V) [DecidableRel H.Adj]
+    (D : Finset V) (lo : ∀ x, 2 ≤ H.degree x) (ordinary : ∀ x, x ∉ D → 3 ≤ H.degree x)
+    (total : 2*H.edgeFinset.card = 3*Fintype.card V) :
+    ∃ B : Finset H.Dart, (∀ e, e ∈ B ↔ H.degree e.fst ≠ 3) ∧ B.card ≤ 6*D.card := by
+  classical
+  let S : Finset V := univ.filter (fun x => H.degree x ≠ 3)
+  have others : ∑ x ∈ Sᶜ, H.degree x = Sᶜ.card*3 := by
+    calc
+      _ = ∑ _x ∈ Sᶜ, (3 : ℕ) := sum_congr rfl (fun x hx => by simpa [S] using hx)
+      _ = _ := by simp
+  have balance : ∑ x ∈ S, H.degree x = 3*S.card := by
+    have h := sum_add_sum_compl S (fun x => H.degree x)
+    rw [others,H.sum_degrees_eq_twice_card_edges,total] at h
+    have size := card_add_card_compl S
+    omega
+  have extra : (∑ x ∈ S, if x ∈ D then (2 : ℕ) else 0) ≤ 2*D.card := by
+    rw [← sum_filter]
+    have sub : S.filter (· ∈ D) ⊆ D := fun _ h => (mem_filter.mp h).2
+    have size := card_le_card sub
+    simp only [sum_const,smul_eq_mul]
+    omega
+  have costs : (∑ _x ∈ S, (4 : ℕ)) ≤ ∑ x ∈ S, (H.degree x + if x ∈ D then 2 else 0) := by
+    apply sum_le_sum
+    intro x hx
+    have ne : H.degree x ≠ 3 := (mem_filter.mp hx).2
+    by_cases h : x ∈ D
+    · simp only [if_pos h]
+      have := lo x
+      omega
+    · simp only [if_neg h,add_zero]
+      have := ordinary x h
+      omega
+  simp only [sum_const,smul_eq_mul,sum_add_distrib,balance] at costs
+  let fiber (x : V) := univ.filter (fun e : H.Dart => e.fst = x)
+  refine ⟨S.biUnion fiber,?_,?_⟩
+  · intro e
+    simp [S,fiber]
+  · have bound : (S.biUnion fiber).card ≤ ∑ x ∈ S, H.degree x := by
+      simpa only [fiber,H.dart_fst_fiber_card_eq_degree] using
+        (card_biUnion_le (s := S) (t := fiber))
+    omega
+
+/-- If eight translates of the darts at noncubic vertices cannot cover all the
+darts, the hexagonal cover contains a locally cubic five-face patch. -/
+theorem hexagons_avoiding_defects {V F : Type*} [Fintype V] (H : SimpleGraph V)
+    [DecidableRel H.Adj] (bip : H.IsBipartite) (p : F → Fin 6 → V)
+    (step : ∀ f i, H.Adj (p f i) (p f (i+1))) (turn : ∀ f i, p f i ≠ p f (i+1+1))
+    (cover : Function.Bijective (fun z : Σ _f : F, Fin 6 =>
+      (⟨(p z.1 z.2, p z.1 (z.2+1)), step z.1 z.2⟩ : H.Dart)))
+    (B : Finset H.Dart) (bad : ∀ e, e ∈ B ↔ H.degree e.fst ≠ 3)
+    (room : 8*B.card < Fintype.card H.Dart) :
+    ∃ x, ∃ w : H.Walk x x, w.IsCycle ∧ (w.length = 4 ∨ w.length = 8 ∨ w.length = 16) := by
+  classical
+  obtain ⟨next,edge,nofix,inj,rotate,_⟩ := hex_turn_chart_coherent H p step turn cover
+  let d (z : Σ _f : F, Fin 6) : H.Dart := ⟨(p z.1 z.2, p z.1 (z.2+1)),step z.1 z.2⟩
+  let e := Equiv.ofBijective d cover
+  let shift (i : Fin 6) : Equiv.Perm H.Dart := e.symm.trans
+    ((Equiv.sigmaCongrRight (fun _ : F => Equiv.addRight i)).trans e)
+  let rev : Equiv.Perm H.Dart := ⟨Dart.symm,Dart.symm,Dart.symm_symm,Dart.symm_symm⟩
+  let move : Fin 5 ⊕ Fin 3 → Equiv.Perm H.Dart
+    | .inl k => shift k.castSucc
+    | .inr k => ((shift k.castSucc.castSucc.castSucc).trans rev).trans (shift 5)
+  obtain ⟨root,good⟩ := avoid_by_permutations B move (by simpa using room)
+  let vertex (h : H.Dart) (i : Fin 6) := (shift i h).fst
+  have coords (h i) : vertex h i = p (e.symm h).1 ((e.symm h).2+i) := rfl
+  have second (h i) : (shift i h).snd = vertex h (i+1) := by
+    change p (e.symm h).1 (((e.symm h).2+i)+1) = p (e.symm h).1 ((e.symm h).2+(i+1))
+    rw [add_assoc]
+  have at_zero (h : H.Dart) : vertex h 0 = h.fst := by
+    rw [coords,add_zero]
+    exact congrArg (fun k : H.Dart => k.fst) (e.apply_symm_apply h)
+  have at_one (h : H.Dart) : vertex h 1 = h.snd := by
+    rw [coords]
+    exact congrArg (fun k : H.Dart => k.snd) (e.apply_symm_apply h)
+  have goes (h i) : H.Adj (vertex h i) (vertex h (i+1)) := by
+    simp only [coords,← add_assoc]
+    exact step _ _
+  have turns (h i) : next (vertex h i) (vertex h (i+1)) = vertex h (i+1+1) := by
+    simp only [coords,← add_assoc]
+    exact rotate _ _
+  let a := vertex root
+  let b (i : Fin 6) := vertex (shift i root).symm
+  apply dyadic_of_hex_fan H bip next edge nofix inj a b (goes _) (turns _)
+  · intro i
+    exact (at_zero _).trans (second _ _)
+  · intro i
+    exact at_one _
+  · exact fun i => goes _
+  · exact fun i => turns _
+  · intro i
+    exact not_ne_iff.mp (fun ne => good (.inl i) ((bad _).2 ne))
+  · intro i
+    exact not_ne_iff.mp (fun ne => good (.inr i) ((bad _).2 ne))
+
+/-- With average degree three and a hexagonal dart cover, all orders above
+sixteen times the number of permitted degree-two vertices force C4, C8, or C16.
+The marked vertices may lie on different shores. -/
+theorem hexagonal_marked_bound {V F : Type*} [Fintype V] (H : SimpleGraph V) [DecidableRel H.Adj]
+    (bip : H.IsBipartite) (p : F → Fin 6 → V)
+    (step : ∀ f i, H.Adj (p f i) (p f (i+1))) (turn : ∀ f i, p f i ≠ p f (i+1+1))
+    (cover : Function.Bijective (fun z : Σ _f : F, Fin 6 =>
+      (⟨(p z.1 z.2, p z.1 (z.2+1)), step z.1 z.2⟩ : H.Dart)))
+    (D : Finset V) (lo : ∀ x, 2 ≤ H.degree x) (ordinary : ∀ x, x ∉ D → 3 ≤ H.degree x)
+    (total : 2*H.edgeFinset.card = 3*Fintype.card V) (size : 16*D.card < Fintype.card V) :
+    ∃ x, ∃ w : H.Walk x x, w.IsCycle ∧ (w.length = 4 ∨ w.length = 8 ∨ w.length = 16) := by
+  obtain ⟨B,bad,bound⟩ := exceptional_darts_bound H D lo ordinary total
+  apply hexagons_avoiding_defects H bip p step turn cover B bad
+  rw [H.dart_card_eq_twice_card_edges,total]
+  omega
 
 /-- With up to two same-shore exceptions to degree three and nonnegative Euler count,
 a nonempty bipartite graph with this boundary data always has a dyadic cycle of length at most 16. -/
@@ -986,28 +1149,9 @@ theorem marked_shore_dyadic {V F : Type*} [Fintype V] [Fintype F]
     obtain ⟨p,edges,nb,darts⟩ := cyclic_hexagon_data H v period turn step cover
     exact cubic_hexagons_force H u cubic bip.isBipartite p edges nb darts
 
-/-- At average degree three, a graph of minimum degree at least two is cubic unless
-there is a degree-two vertex. -/
-theorem cubic_or_defect {V : Type*} [Fintype V] (H : SimpleGraph V) [DecidableRel H.Adj]
-    (lo : ∀ x, 2 ≤ H.degree x) (total : 2*H.edgeFinset.card = 3*Fintype.card V) :
-    (∀ x, H.degree x = 3) ∨ ∃ x, H.degree x = 2 := by
-  by_cases defect : ∃ x, H.degree x = 2
-  · exact Or.inr defect
-  left
-  have lower (x : V) : 3 ≤ H.degree x := by
-    have bound := lo x
-    have ne : H.degree x ≠ 2 := fun h => defect ⟨x,h⟩
-    omega
-  intro u
-  by_contra ne
-  have strict : (∑ _x : V, (3 : ℕ)) < ∑ x, H.degree x :=
-    Finset.sum_lt_sum (fun x _ => lower x) ⟨u,Finset.mem_univ u,by have := lower u; omega⟩
-  simp only [Finset.sum_const, Finset.card_univ, smul_eq_mul, H.sum_degrees_eq_twice_card_edges] at strict
-  omega
-
 theorem main : H1 → H2 → OMA.R_Erdos64_erdos_64_R3_H2_R1_H1_R2.H1 := by
   classical
-  intro neg hex V G _ _ r lo hi col
+  intro neg bounded V G _ _ r lo hi col
   by_cases cover : ∃ (a b : V) (J : SimpleGraph V), G.Adj a b ∧ J = G.deleteEdges {s(a,b)} ∧ J.IsBipartite ∧
       ∃ (q : ℕ) (len : Fin q → ℕ) (v : Fin q → ℕ → V),
         (∀ f, 0 < len f) ∧ (∀ f i, v f (i+len f) = v f i) ∧
@@ -1025,56 +1169,32 @@ theorem main : H1 → H2 → OMA.R_Erdos64_erdos_64_R3_H2_R1_H1_R2.H1 := by
       exact (edge_card_irrel J _ _).le.trans euler
     by_cases found : ∃ x, ∃ w : J.Walk x x, w.IsCycle ∧ (w.length = 4 ∨ w.length = 8)
     · exact dyadic_of_short_subgraph (G.deleteEdges_le _) found
-    obtain ⟨ec,handshake,hsix⟩ :=
+    obtain ⟨_,handshake,hsix⟩ :=
       (short_or_hexagonal J bip len v pos period step turn inc euler' dense).resolve_left found
-    have del : J.edgeFinset.card+1 = G.edgeFinset.card := card_delete_edge G ab
-    have degsum := G.sum_degrees_eq_twice_card_edges
-    have fixed : len = (fun _ => 6) := funext hsix
-    subst len
-    obtain ⟨mindeg,ordinary,neighbor⟩ := single_deletion_degrees G ab lo
-    have high_neighbor (u : V) (hu : J.degree u = 2) : ∃ y, J.Adj u y ∧ 4 ≤ J.degree y := by
-      by_contra! absent
-      apply found
-      apply hex_short_at_two_periodic J bip v period turn step darts u hu
-      intro y uy
-      have low : 3 ≤ J.degree y := (neighbor u y hu uy).trans_eq (degree_irrel J y _ _)
-      have high : J.degree y < 4 := absent y uy
-      omega
-    have kind : G.IsBipartite ∨ ∀ x, J.degree x = 3 := by
-      rcases single_deletion_shores G a b bip with colored | ⟨L,R,parts,al,bl⟩
-      · exact Or.inl colored
-      · let D : Finset V := {a,b}
-        have onLeft : D ⊆ L := by
-          intro x hx
-          rcases Finset.mem_insert.mp hx with rfl | hx
-          · exact al
-          · exact (Finset.mem_singleton.mp hx) ▸ bl
-        have few : D.card ≤ 2 := by simp [D,ab.ne]
-        have lower (x : V) (hx : x ∉ D) : 3 ≤ J.degree x := by
-          have ends : x ≠ a ∧ x ≠ b := by simpa [D] using hx
-          exact ordinary x ends.1 ends.2
-        have rigidity := marked_short_or_cubic J parts onLeft few mindeg lower (fun _ => 6)
-          v pos period step turn darts euler'
-        exact Or.inr ((rigidity.resolve_left found).1)
-    have cubic_found (hc : ∀ x, J.degree x = 3) :
-        ∃ (k : ℕ) (x : V) (w : G.Walk x x), 2 ≤ k ∧ w.IsCycle ∧ w.length = 2^k := by
-      obtain ⟨p,edges,nb,cover'⟩ := cyclic_hexagon_data J v period turn step darts
-      obtain ⟨x,w,cy,h4 | h8 | h16⟩ := cubic_hexagons_force J r hc bip p edges nb cover'
+    obtain ⟨mindeg,ordinary,_⟩ := single_deletion_degrees G ab lo
+    have lift {n k : ℕ} (big : 2 < n) (exp : 2 ≤ k) (pow : n = 2^k) (h : cycleGraph n ⊑ J) :
+        ∃ (l : ℕ) (x : V) (w : G.Walk x x), 2 ≤ l ∧ w.IsCycle ∧ w.length = 2^l := by
+      obtain ⟨x,w,cy,len⟩ := (SimpleGraph.cycleGraph_isContained_iff big).mp h
+      exact ⟨k,x,w.mapLe (G.deleteEdges_le _),exp,cy.mapLe _,by simpa using len.trans pow⟩
+    by_cases small : Fintype.card V ≤ 32
+    · rcases bounded V J a b small bip (mindeg _) (mindeg _) ordinary with h | h | h | h
+      · exact lift (k := 2) (by decide) (by decide) rfl h
+      · exact lift (k := 3) (by decide) (by decide) rfl h
+      · exact lift (k := 4) (by decide) (by decide) rfl h
+      · exact lift (k := 5) (by decide) (by decide) rfl h
+    · let D : Finset V := {a,b}
+      have few : D.card ≤ 2 := by simp [D,ab.ne]
+      have lower (x : V) (hx : x ∉ D) : 3 ≤ J.degree x := by
+        have ends : x ≠ a ∧ x ≠ b := by simpa [D] using hx
+        exact ordinary x ends.1 ends.2
+      have fixed : len = (fun _ => 6) := funext hsix
+      subst len
+      obtain ⟨p,edges,nb,darts'⟩ := cyclic_hexagon_data J v period turn step darts
+      obtain ⟨x,w,cy,h4 | h8 | h16⟩ :=
+        hexagonal_marked_bound J bip p edges nb darts' D mindeg lower handshake (by omega)
       · exact dyadic_of_short_subgraph (G.deleteEdges_le _) ⟨x,w,cy,Or.inl h4⟩
       · exact dyadic_of_short_subgraph (G.deleteEdges_le _) ⟨x,w,cy,Or.inr h8⟩
       · exact ⟨4,x,w.mapLe (G.deleteEdges_le _),by decide,cy.mapLe _,by simpa using h16⟩
-    rcases kind with colored | hc
-    swap
-    · exact cubic_found hc
-    rcases cubic_or_defect J mindeg handshake with hc | ⟨u,hu⟩
-    · exact cubic_found hc
-    simp only [Fintype.card_fin] at ec
-    refine hex V G r lo hi col (by omega) ⟨a,b,J,ab,rfl,bip,colored,?_,?_,q,v,by omega,
-      period,fun f => six_is_simple bip (v f) (step f) (turn f) (period f),step,darts⟩
-    · exact ⟨u,(degree_irrel J u _ _).trans hu⟩
-    · intro u hu
-      obtain ⟨y,uy,hy⟩ := high_neighbor u ((degree_irrel J u _ _).trans hu)
-      exact ⟨y,uy,hy.trans_eq (degree_irrel J y _ _)⟩
   · exact neg V G r lo hi col cover
 
 end OMA.R_Erdos64_erdos_64_R3_H2_R1_H1_R2_H1_R2
