@@ -178,46 +178,6 @@ private noncomputable def barInclHomotopyEquiv :
       ((barIncl_π (k := k) S).trans (by rw [CategoryTheory.Functor.map_id, Category.comp_id]))
   e0.copy h
 
-private lemma barInclHomotopyEquiv_hom :
-    (barInclHomotopyEquiv (k := k) S).hom = barIncl (k := k) S := rfl
-
-/-- Applying `Hom(-, A)` turns a homotopy equivalence of chain complexes into a homotopy
-equivalence of cochain complexes. -/
-private noncomputable def homotopyEquivUnop {C D : ChainComplex (ModuleCat k)ᵒᵖ ℕ}
-    (e : HomotopyEquiv C D) :
-    HomotopyEquiv D.unop C.unop where
-  hom := (HomologicalComplex.unopFunctor _ _).map e.hom.op
-  inv := (HomologicalComplex.unopFunctor _ _).map e.inv.op
-  homotopyHomInvId :=
-    (Homotopy.ofEq (by ext n; rfl)).trans
-      ((e.homotopyInvHomId.unop).trans (Homotopy.ofEq (by ext n; rfl)))
-  homotopyInvHomId :=
-    (Homotopy.ofEq (by ext n; rfl)).trans
-      ((e.homotopyHomInvId.unop).trans (Homotopy.ofEq (by ext n; rfl)))
-
-private noncomputable def cochainsMap_evalOne_homotopyEquiv (A : Rep k S) :
-    { e : HomotopyEquiv
-        (inhomogeneousCochains (coind S.subtype A))
-        (inhomogeneousCochains A) //
-      e.hom = cochainsMap S.subtype (evalOne S A) } := by
-  let F := ((linearYoneda k (Rep k S)).obj A).rightOp
-  let e1 : HomotopyEquiv
-      ((F.mapHomologicalComplex _).obj (barResolution k S).complex)
-      ((F.mapHomologicalComplex _).obj
-        ((resFunctor S.subtype).mapProjectiveResolution (barResolution k G)).complex) :=
-    F.mapHomotopyEquiv (barInclHomotopyEquiv (k := k) S)
-  let e2 := homotopyEquivUnop e1
-  let e3 : HomotopyEquiv
-      (inhomogeneousCochains (coind S.subtype A))
-      (inhomogeneousCochains A) :=
-    (HomotopyEquiv.ofIso (inhomogeneousCochainsIso (coind S.subtype A))).trans
-      ((HomotopyEquiv.ofIso
-        (linearYonedaObjResProjectiveResolutionIso (barResolution k G) A).symm).trans
-        (e2.trans (HomotopyEquiv.ofIso (inhomogeneousCochainsIso A).symm)))
-  refine ⟨e3, ?_⟩
-  rw [cochainsMap_evalOne_eq_comp]
-  rfl
-
 private lemma map_evalOne_eq_coindIso (A : Rep k S) (i : ℕ) :
     groupCohomology.map S.subtype (evalOne S A) i = (groupCohomology.coindIso A i).hom := by
   let P : ProjectiveResolution (Rep.trivial k S k) := barResolution k S
