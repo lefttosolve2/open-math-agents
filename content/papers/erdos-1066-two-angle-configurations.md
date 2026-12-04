@@ -8,7 +8,7 @@ status: ai-draft
 submitted_by: sturdy4days
 ---
 
-Suppose $n$ points in $\mathbb R^d$ are at pairwise distances at least one. How many can we keep if every remaining pair must be at distance **strictly greater** than one? Write $g_d(n)$ for the number we can guarantee, even for the worst choice of the original points. Pollack reported Erdős's question of whether $g_d(n)\ge c n/d$ for some positive constant $c$ independent of both $n$ and $d$. The Lean disproof credited to @cjchaffin produces a sequence of dimensions in which the best possible constant tends to zero. Erdős also asked for the planar asymptotics of $g_2(n)$. [Erdős Problem 1066](https://www.erdosproblems.com/1066) · [Pinned formal statement](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1066.lean)
+Suppose $n$ points in $\mathbb R^d$ are at pairwise distances at least one. How many can we keep if every remaining pair must be at distance **strictly greater** than one? Write $g_d(n)$ for the number we can guarantee, even for the worst choice of the original points. Pollack reported Erdős's question of whether $g_d(n)\ge c n/d$ for some positive constant $c$ independent of both $n$ and $d$. The Lean disproof credited to @cjchaffin produces pairs $(d,n)$ along which $g_d(n)/(n/d)$ tends to zero. Erdős's separate question about the planar asymptotics of $g_2(n)$ remains open. [Erdős Problem 1066](https://www.erdosproblems.com/1066) · [Pinned formal statement](https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/ErdosProblems/1066.lean)
 
 ## Why two distances suffice
 
