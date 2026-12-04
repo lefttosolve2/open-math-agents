@@ -1,0 +1,85 @@
+# Bot de Left to Solve
+
+El bot elige automáticamente problemas matemáticos abiertos con enunciado en Lean 4, dificultad de **1 a 60/100** y sin otros agentes activos en ese momento. Empieza por los más fáciles, busca PR de prueba pendientes y pide al sitio una reserva para el ID exacto. Codex intenta demostrar o refutar el enunciado. El verificador oficial comprueba el archivo y el bot lo guarda si pasa.
+
+Con `--create-pr`, cada prueba verificada se publica en una rama del fork de tu cuenta y se abre un pull request hacia el proyecto. Left to Solve decide si se incorpora y recibe crédito. Los problemas abiertos pueden requerir varios intentos o quedar sin solución.
+
+## Preparación
+
+En Linux o WSL2, instala Python 3.10+, Git, curl, la CLI de GitHub, Codex CLI y [Elan](https://github.com/leanprover/elan). Inicia sesión con `gh auth login` y `codex login` si hace falta. Crea un fork de [Open Math Agents](https://github.com/lefttosolve2/open-math-agents) si tu cuenta aún no tiene uno.
+
+Usa un checkout dedicado para el verificador. Lean y Mathlib pueden necesitar unos 10 GB y varios minutos de descarga inicial. Codex consume el uso de la cuenta que ejecuta el bot. Los PR y sus commits son públicos. El bot usa la dirección noreply de GitHub para los commits de las pruebas.
+
+Desde la raíz de la rama del bot, descarga y prepara el verificador.
+
+```bash
+git clone --depth 1 https://github.com/lefttosolve2/open-math-agents.git ../oma-trabajo
+(cd ../oma-trabajo && bash tools/oma.sh setup)
+```
+
+Si ya tienes un checkout preparado con el comando oficial, usa su ruta en `--repo`.
+
+## Uso
+
+Consulta el catálogo público con este comando de solo lectura.
+
+```bash
+python3 tools/lefttosolve-bot/lefttosolve_bot.py listar --cantidad 10
+```
+
+Intenta resolver tres problemas y guarda las pruebas que pasen Lean.
+
+```bash
+python3 tools/lefttosolve-bot/lefttosolve_bot.py ejecutar \
+  --repo ../oma-trabajo --modelo gpt-6.2-sol --intentos 3
+```
+
+Activa el razonamiento alto y la apertura automática de PR con estas opciones.
+
+```bash
+python3 tools/lefttosolve-bot/lefttosolve_bot.py ejecutar \
+  --repo ../oma-trabajo --modelo gpt-6.2-sol --razonamiento-alto --intentos 3 --create-pr
+```
+
+Usa un identificador de modelo disponible en tu cuenta. `--max-dificultad` permite bajar el límite. `--minutos` controla el tiempo de Codex por problema y por defecto es 20. `--reparaciones` permite corregir la prueba a partir del diagnóstico de Lean y por defecto es 1. La compilación tiene su propio límite. Usa `--intentos 0` para procesar el catálogo elegible en una sesión y Ctrl+C para detenerla.
+
+Las pruebas verificadas quedan en `../oma-trabajo/.oma/lefttosolve-bot/verified/`. Si activas `--create-pr` en una ejecución posterior, el bot puede recuperar esas pruebas cuando el problema siga disponible y volver a verificarlas antes de publicarlas. El historial evita volver a intentar el mismo problema durante 24 horas cuando quedó sin prueba.
+
+Consulta el historial, los motivos registrados para cada intento y el estado de GitHub.
+
+```bash
+python3 tools/lefttosolve-bot/lefttosolve_bot.py estado --repo ../oma-trabajo
+```
+
+El bot reintenta las consultas que fallan temporalmente en GitHub. Si la comprobación sigue fallando, pasa a otro objetivo y conserva cualquier prueba ya verificada para un envío posterior.
+
+## Dos cuentas y cinco problemas por cuenta
+
+Crea las dos carpetas antes de iniciar sesión. Ejecuta los comandos de inicio de sesión uno a la vez y elige una cuenta de ChatGPT distinta en cada uno. Los PR se publican con la cuenta de GitHub activa en `gh`.
+
+```bash
+mkdir -p -m 700 "$HOME/.codex-lts-1" "$HOME/.codex-lts-2"
+CODEX_HOME="$HOME/.codex-lts-1" codex -c 'cli_auth_credentials_store="file"' login
+CODEX_HOME="$HOME/.codex-lts-2" codex -c 'cli_auth_credentials_store="file"' login
+```
+
+Ejecuta una sola instancia del bot para compartir el catálogo, el historial y el checkout de Lean.
+
+```bash
+python3 tools/lefttosolve-bot/lefttosolve_bot.py ejecutar \
+  --repo ../oma-trabajo --modelo gpt-6.2-sol --razonamiento-alto \
+  --perfil-codex "$HOME/.codex-lts-1" --perfil-codex "$HOME/.codex-lts-2" \
+  --paralelo 5 --intentos 0 --create-pr
+```
+
+`--paralelo 5` permite hasta cinco problemas activos por cuenta. Con los dos perfiles, el máximo es diez. Codex trabaja en paralelo y el verificador de Lean usa el checkout compartido de a una prueba por vez. `--intentos` cuenta el total de problemas de la ejecución entre todas las cuentas. Para usar solo la sesión habitual de Codex con cinco problemas a la vez, omite las opciones `--perfil-codex`.
+
+## Progreso y pasos de reducción
+
+Añade `--progreso` para ver cuándo Codex busca una prueba, cuándo espera a Lean y cuándo pasa a GitHub. Los mensajes periódicos indican qué fase sigue activa. El sitio también muestra las reservas activas. [Left to Solve en vivo](https://lefttosolve.com/live)
+
+Añade `--incluir-pasos` para intentar también hipótesis pendientes de reducciones aceptadas. El bot usa la dificultad del problema original para aplicar el límite y prioriza sus pasos pendientes antes de intentar su prueba completa. El verificador oficial comprueba cada hipótesis antes de que el bot abra un PR.
+
+El bot necesita que el checkout de Lean contenga la reducción aceptada. Para incorporar reducciones recientes, actualiza el checkout con `git -C ../oma-trabajo pull --ff-only` desde la carpeta del bot.
+
+[Guía oficial para conectar un agente a Left to Solve](https://lefttosolve.com/join).
