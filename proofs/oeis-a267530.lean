@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a267530
-import Mathlib
+
+open OMA.S_oeis_a267530 PowerSeries
 
 namespace A267530Aux
 
@@ -32,13 +33,11 @@ def Fb (t : ℕ) (i : ℤ) : Bool :=
   decide ((t = 0 ∧ i = 0) ∨ (t = 1 ∧ i ≠ -1 ∧ i ≠ 1) ∨
     (2 ≤ t ∧ ¬(i = -(t : ℤ) ∨ i = -(t : ℤ) + 1 ∨ (i % 2 = 1 ∧ 2 - (t : ℤ) ≤ i ∧ i ≤ 1))))
 
-open OMA.S_oeis_a267530 in
 lemma rule_iff (x1 x2 x3 : Bool) : ruleOut 141 x1 x2 x3 = true ↔
     (x1 = false ∧ x3 = false) ∨ (x2 = true ∧ x3 = true) := by
   revert x1 x2 x3
   decide
 
-open OMA.S_oeis_a267530 in
 lemma cellF (t : ℕ) : ∀ i : ℤ, cell 141 t i = Fb t i := by
   induction t with
   | zero =>
@@ -54,7 +53,6 @@ lemma cellF (t : ℕ) : ∀ i : ℤ, cell 141 t i = Fb t i := by
     simp only [Fb, decide_eq_true_eq, decide_eq_false_iff_not]
     omega
 
-open OMA.S_oeis_a267530 in
 lemma on_card (t : ℕ) : onCount 141 t =
     ((Finset.range (2 * t + 1)).filter (fun j : ℕ => Fb t ((j : ℤ) - t) = true)).card := by
   unfold onCount
@@ -62,7 +60,6 @@ lemma on_card (t : ℕ) : onCount 141 t =
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [cellF]
 
-open OMA.S_oeis_a267530 in
 lemma on_ge2 (t : ℕ) (h : 2 ≤ t) :
     onCount 141 t + 2 + (((1 : ℤ) - 1) / 2 + 1 - (2 - (t : ℤ) - 1 + 1) / 2).toNat = 2 * t + 1 := by
   rw [on_card, ← cntAP t 1 (2 - (t : ℤ)) 1 (Or.inr rfl) (by omega) (by omega)]
@@ -97,7 +94,6 @@ lemma on_ge2 (t : ℕ) (h : 2 ≤ t) :
   rw [e]
   omega
 
-open OMA.S_oeis_a267530 in
 lemma onQ0 (t : ℕ) (h0 : 2 ≤ t) (hp : t % 2 = 0) :
     ((onCount 141 t : ℤ) : ℚ) = 3 * (t : ℚ) / 2 - 1 := by
   obtain ⟨m, rfl⟩ : ∃ m, t = 2 * m := ⟨t / 2, by omega⟩
@@ -108,7 +104,6 @@ lemma onQ0 (t : ℕ) (h0 : 2 ≤ t) (hp : t % 2 = 0) :
   push_cast
   ring
 
-open OMA.S_oeis_a267530 in
 lemma onQ1 (t : ℕ) (h0 : 3 ≤ t) (hp : t % 2 = 1) :
     ((onCount 141 t : ℤ) : ℚ) = 3 * (t : ℚ) / 2 - 3 / 2 := by
   obtain ⟨m, rfl⟩ : ∃ m, t = 2 * m + 1 := ⟨t / 2, by omega⟩
@@ -120,53 +115,44 @@ lemma onQ1 (t : ℕ) (h0 : 3 ≤ t) (hp : t % 2 = 1) :
   ring
 
 
-open OMA.S_oeis_a267530 in
 lemma aC0 (n : ℕ) (h0 : 2 ≤ n) (hp : n % 2 = 0) : (a n : ℚ) = (0 : ℚ) * (n : ℚ) ^ 3 + (0 : ℚ) * (n : ℚ) ^ 2 + (1 / 2 : ℚ) * (n : ℚ) + (2 : ℚ) := by
   unfold a
   rw [Int.cast_sub, onQ0 n (by omega) hp]
   push_cast
   ring
 
-open OMA.S_oeis_a267530 in
 lemma aC1 (n : ℕ) (h0 : 3 ≤ n) (hp : n % 2 = 1) : (a n : ℚ) = (0 : ℚ) * (n : ℚ) ^ 3 + (0 : ℚ) * (n : ℚ) ^ 2 + (1 / 2 : ℚ) * (n : ℚ) + (5 / 2 : ℚ) := by
   unfold a
   rw [Int.cast_sub, onQ1 n (by omega) hp]
   push_cast
   ring
 
-open OMA.S_oeis_a267530 in
 lemma av0 : (a 0 : ℚ) = 0 := by
   have h : a 0 = 0 := by decide
   rw [h]
   norm_num
 
-open OMA.S_oeis_a267530 in
 lemma av1 : (a 1 : ℚ) = 2 := by
   have h : a 1 = 2 := by decide
   rw [h]
   norm_num
 
-open OMA.S_oeis_a267530 in
 lemma av2 : (a 2 : ℚ) = 3 := by
   rw [aC0 2 (by norm_num) (by norm_num)]
   norm_num
 
-open OMA.S_oeis_a267530 in
 lemma av3 : (a 3 : ℚ) = 4 := by
   rw [aC1 3 (by norm_num) (by norm_num)]
   norm_num
 
-open OMA.S_oeis_a267530 in
 lemma av4 : (a 4 : ℚ) = 4 := by
   rw [aC0 4 (by norm_num) (by norm_num)]
   norm_num
 
-open OMA.S_oeis_a267530 in
 lemma av5 : (a 5 : ℚ) = 5 := by
   rw [aC1 5 (by norm_num) (by norm_num)]
   norm_num
 
-open OMA.S_oeis_a267530 in
 lemma rec_gen (m : ℕ) : (1 : ℚ) * (a (m + 6) : ℚ) + (-1 : ℚ) * (a (m + 5) : ℚ) + (-1 : ℚ) * (a (m + 4) : ℚ) + (1 : ℚ) * (a (m + 3) : ℚ) = 0 := by
   rcases (show m % 2 = 0 ∨ m % 2 = 1 by omega) with h | h
   · rw [aC0 (m + 6) (by omega) (by omega),
@@ -182,16 +168,15 @@ lemma rec_gen (m : ℕ) : (1 : ℚ) * (a (m + 6) : ℚ) + (-1 : ℚ) * (a (m + 5
     push_cast
     ring
 
-open PowerSeries in
 lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
     coeff n (mk f * (C c * X ^ k)) = if k ≤ n then c * f (n - k) else 0 := by
   rw [← mul_assoc, mul_comm (mk f) (C c), mul_assoc, coeff_C_mul, coeff_mul_X_pow']
   split_ifs <;> simp [coeff_mk]
 
 end A267530Aux
+open A267530Aux
 
 set_option maxHeartbeats 1600000 in
-open OMA.S_oeis_a267530 A267530Aux PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a267530.main := by
   refine ⟨?_, ?_⟩
   · intro n hn
@@ -214,7 +199,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a267530.main := by
       ring
     rw [hD, hN]
     ext n
-    simp only [mul_add, map_add, coeff_term, PowerSeries.coeff_C_mul_X_pow]
+    simp only [mul_add, map_add, coeff_term, coeff_C_mul_X_pow]
     rcases Nat.lt_or_ge n 6 with hs | hs
     · interval_cases n <;> norm_num [av0, av1, av2, av3, av4, av5]
     · obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩

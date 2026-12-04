@@ -1,6 +1,5 @@
 import OMAStatements.S_mo_222647
 
-namespace ZetaAux
 
 open OMA.S_mo_222647 Set Topology
 open scoped ContDiff Manifold
@@ -9,8 +8,8 @@ theorem cont_ext {n m : ℕ} (U : Set (E n)) (f : U → E m) (h : HasLocalContEx
     HasNbhdContExt U f := by
   classical
   choose! Ω hΩo hxΩ F hFc hFf using h
-  set W : Set (E n) := ⋃ x ∈ U, Ω x with hW
-  have hWo : IsOpen W := isOpen_biUnion fun x hx => hΩo x hx
+  set W : Set (E n) := ⋃ x ∈ U, Ω x
+  have hWo : IsOpen W := isOpen_biUnion hΩo
   have hUW : U ⊆ W := fun x hx => mem_biUnion hx (hxΩ x hx)
   let t : W → Set (E m) := fun w => ⋂ (h : (w : E n) ∈ U), {f ⟨w, h⟩}
   have ht : ∀ w, Convex ℝ (t w) := fun w => convex_iInter fun _ => convex_singleton _
@@ -29,16 +28,14 @@ theorem cont_ext {n m : ℕ} (U : Set (E n)) (f : U → E m) (h : HasLocalContEx
     funext ⟨e, he⟩
     simp [he]
   · intro y
-    have hyW : (y : E n) ∈ W := hUW y.2
-    have := mem_iInter.1 (hg ⟨y, hyW⟩) y.2
-    simpa [hyW] using this
+    simpa [hUW y.2] using mem_iInter.1 (hg ⟨y, hUW y.2⟩) y.2
 
 theorem smooth_ext {n m : ℕ} (U : Set (E n)) (f : U → E m) (h : IsSmooth U f) :
     HasNbhdSmoothExt U f := by
   classical
   choose! Ω hΩo hxΩ F hFc hFf using h
-  set W : Set (E n) := ⋃ x ∈ U, Ω x with hW
-  have hWo : IsOpen W := isOpen_biUnion fun x hx => hΩo x hx
+  set W : Set (E n) := ⋃ x ∈ U, Ω x
+  have hWo : IsOpen W := isOpen_biUnion hΩo
   have hUW : U ⊆ W := fun x hx => mem_biUnion hx (hxΩ x hx)
   let W' : TopologicalSpace.Opens (E n) := ⟨W, hWo⟩
   have : LocallyCompactSpace W' := hWo.locallyCompactSpace
@@ -64,20 +61,15 @@ theorem smooth_ext {n m : ℕ} (U : Set (E n)) (f : U → E m) (h : IsSmooth U f
     have h1 := g.contMDiff ⟨e, he⟩
     have h2 : (g : W' → E m) = fun y : W' => (fun e => if h : e ∈ W then g ⟨e, h⟩ else 0) y := by
       funext ⟨y, hy⟩
-      have hy' : y ∈ W := hy
-      simp [hy']
+      simp [show y ∈ W from hy]
     rw [h2] at h1
     exact (contMDiffAt_subtype_iff (U := W')
       (f := fun e => if h : e ∈ W then g ⟨e, h⟩ else 0) (x := ⟨e, he⟩)).1 h1
   · intro y
-    have hyW : (y : E n) ∈ W := hUW y.2
-    have := mem_iInter.1 (hg ⟨y, hyW⟩) y.2
-    simpa [hyW] using this
+    simpa [hUW y.2] using mem_iInter.1 (hg ⟨y, hUW y.2⟩) y.2
 
-end ZetaAux
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_222647.main) := by
   rintro (⟨n, m, U, f, -, -, -, h1, h2⟩ | ⟨n, m, U, f, h1, h2⟩ | ⟨n, m, U, f, h1, h2, -⟩)
-  · exact h2 (ZetaAux.cont_ext U f h1)
-  · exact h2 (ZetaAux.smooth_ext U f h1)
-  · exact h2 (ZetaAux.smooth_ext U f h1)
+  · exact h2 (cont_ext U f h1)
+  all_goals exact h2 (smooth_ext U f h1)

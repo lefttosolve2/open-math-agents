@@ -9,11 +9,10 @@ import OMAStatements.S_oeis_a034178
 
 open OMA.S_oeis_a034178
 
-namespace OMA_A034178_Proof
 
 lemma bryant (n : ℕ) (hn : 1 ≤ n) :
     a n = {d : ℕ | d ∣ n ∧ d * d ≤ n ∧ Even (d + n / d)}.ncard := by
-  show {p : ℕ × ℕ | p.2 < p.1 ∧ p.1 ^ 2 = p.2 ^ 2 + n}.ncard = _
+  unfold a
   refine Set.ncard_congr (fun p _ => p.1 - p.2) ?_ ?_ ?_
   · rintro ⟨x, y⟩ ⟨hlt, heq⟩
     obtain ⟨m, rfl⟩ : ∃ m, x = y + m := ⟨x - y, by omega⟩
@@ -43,7 +42,7 @@ lemma bryant (n : ℕ) (hn : 1 ≤ n) :
 
 lemma arndt (n : ℕ) :
     a n = {p : ℕ × ℕ | 1 ≤ p.1 ∧ p.1 ^ 2 + 2 * p.1 * p.2 = n}.ncard := by
-  show {p : ℕ × ℕ | p.2 < p.1 ∧ p.1 ^ 2 = p.2 ^ 2 + n}.ncard = _
+  unfold a
   symm
   refine Set.ncard_congr (fun p _ => (p.1 + p.2, p.2)) ?_ ?_ ?_
   · rintro ⟨m, j⟩ ⟨hm, h⟩
@@ -82,7 +81,7 @@ lemma squares_of_sum (k n : ℕ) (hn : 1 ≤ n) (m : ℤ)
 
 lemma barrera (n : ℕ) (hn : 1 ≤ n) :
     a n = {k : ℕ | ∃ m : ℤ, Real.sqrt k + Real.sqrt ((k + n : ℕ) : ℝ) = m}.ncard := by
-  show {p : ℕ × ℕ | p.2 < p.1 ∧ p.1 ^ 2 = p.2 ^ 2 + n}.ncard = _
+  unfold a
   refine Set.ncard_congr (fun p _ => p.2 ^ 2) ?_ ?_ ?_
   · rintro ⟨x, y⟩ ⟨hlt, heq⟩
     simp only at hlt heq ⊢
@@ -100,8 +99,6 @@ lemma barrera (n : ℕ) (hn : 1 ≤ n) :
     · simp only; by_contra hc; push Not at hc; nlinarith [Nat.mul_le_mul hc hc]
     · simp only; nlinarith
 
-end OMA_A034178_Proof
 
-open OMA_A034178_Proof in
 theorem OMA.solution : type_of% @OMA.S_oeis_a034178.main :=
   fun n hn => ⟨bryant n hn, barrera n hn, arndt n⟩
