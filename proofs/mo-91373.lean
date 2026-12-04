@@ -1,0 +1,5 @@
+import OMAStatements.S_mo_91373
+
+theorem OMA.solution : type_of% @OMA.S_mo_91373.main := by
+  intro ι α _ _ t ht
+  exact (Finset.all_card_le_biUnion_card_iff_exists_injective t).mp ht

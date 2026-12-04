@@ -1,0 +1,5 @@
+import OMAStatements.S_oeis_a399934
+
+theorem OMA.solution : type_of% @OMA.S_oeis_a399934.main := by
+  intro n _
+  exact Nat.sub_le _ _
