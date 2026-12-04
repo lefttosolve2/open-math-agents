@@ -1,24 +1,16 @@
 import OMAStatements.S_mo_357250
-import Mathlib
 
 open OMA.S_mo_357250
 
-namespace OMA.S_mo_357250.Aux
 
 lemma step (n : ℕ) [NeZero n] (hn : 3 ≤ n) (A B : ZMod n → Bool) (h : Flip A B) :
     (Finset.univ.filter (fun j => A j = false)).card ≡
       (Finset.univ.filter (fun j => B j = false)).card [MOD 3] := by
   obtain ⟨i, h1, h2, hB⟩ := h
-  have n1 : (1 : ZMod n) ≠ 0 := by
-    intro h0
-    have := (ZMod.natCast_eq_zero_iff 1 n).mp (by simpa using h0)
-    have := Nat.le_of_dvd (by norm_num) this
-    omega
-  have n2 : (2 : ZMod n) ≠ 0 := by
-    intro h0
-    have := (ZMod.natCast_eq_zero_iff 2 n).mp (by simpa using h0)
-    have := Nat.le_of_dvd (by norm_num) this
-    omega
+  have nz (k : ℕ) (h0 : 0 < k) (h3 : k < 3) : (k : ZMod n) ≠ 0 := fun h =>
+    by have := Nat.le_of_dvd h0 ((ZMod.natCast_eq_zero_iff k n).mp h); omega
+  have n1 : (1 : ZMod n) ≠ 0 := by simpa using nz 1 (by omega) (by omega)
+  have n2 : (2 : ZMod n) ≠ 0 := by simpa using nz 2 (by omega) (by omega)
   have n12 : i + 1 ≠ i + 2 := by
     intro h0
     have : (1 : ZMod n) = 2 := add_left_cancel h0
@@ -69,10 +61,9 @@ lemma step (n : ℕ) [NeZero n] (hn : 3 ≤ n) (A B : ZMod n → Bool) (h : Flip
       simp at hj
       simp [hj] at this
 
-end OMA.S_mo_357250.Aux
 
 theorem OMA.solution : type_of% @OMA.S_mo_357250.main := by
   intro n _ hn A B h
   induction h with
-  | refl => exact Nat.ModEq.refl _
-  | tail _ hs ih => exact ih.trans (Aux.step n hn _ _ hs)
+  | refl => rfl
+  | tail _ hs ih => exact ih.trans (step n hn _ _ hs)
