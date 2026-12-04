@@ -1,7 +1,0 @@
-import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H4_R1_H2_R2_H2_R2
-
-/-! `2 ^ a + 1 ≤ B` gives `a ≤ Nat.log 2 B`. -/
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H4_R1_H2_R2_H2_R2.H2 := by
-  intro a B h
-  exact Nat.le_log_of_pow_le (by norm_num) (Nat.le_of_succ_le h)
