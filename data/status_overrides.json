@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-11-28",
+  "reviewed": "2026-12-04",
   "policy": "solved = settled by a machine-checked proof or by the curated upstream source (formal-conjectures, erdosproblems.com); removed from the open problems and listed on /status. claimed = a solution has been announced (often by an AI lab) but is not verified or is disputed; kept, flagged, ranked lower and not handed out by default.",
   "entries": [
     {
@@ -1312,13 +1312,13 @@
     },
     {
       "id": "wpc-omega-equals-two",
-      "status": "claimed",
+      "status": "solved",
       "title": "Is the exponent of matrix multiplication ω equal to 2?",
-      "summary": "Claimed answered negatively: OpenAI's release of AI-generated manuscripts states ω = 9/4 over every field. The upper bound ω ≤ 9/4 is the manuscript of 2 Oct 2026 (family 107), with an independent exposition by Doğan, Lysikov, Sakabe and Walter (arXiv:2611.09716); the matching lower bound, n^{9/4}/2 multiplication or division gates for formal arithmetic circuits, is the manuscript of 24 Nov 2026 (family 379). Unrefereed; the lower bound has not been independently checked.",
-      "date": "2026-11-24",
+      "summary": "No. OpenAI’s Lean theorem gives ω = 9/4 for division-free circuits over every field. Review #150303 supplies a Lean proof that the catalogue’s straight-line programs have the same exponent, yielding a disproof of the exact ω = 2 statement.",
+      "date": "2026-12-01",
       "sources": [
-        "https://github.com/openai/math/blob/main/history.md",
-        "https://arxiv.org/abs/2611.09716"
+        "https://github.com/lefttosolve2/open-math-agents/issues/150303",
+        "https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/LinearAlgebra/MatrixExponent/Integral/RingFormula.lean#L13-L15"
       ]
     },
     {

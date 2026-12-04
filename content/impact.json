@@ -1,12 +1,11 @@
 {
   "about": "Open problems whose solution would most likely matter beyond mathematics: algorithms and AI, communication and storage, quantum technology, physics and engineering, security. An editorial selection, not a measurement: each entry says why. Suggestions and corrections welcome on GitHub.",
-  "updated": "2026-11-27",
+  "updated": "2026-12-04",
   "groups": [
     {
       "name": "Computing and AI",
       "items": [
         { "id": "ComplexityTheory.P_ne_NP", "why": "Whether every problem whose solutions are quick to check is also quick to solve. Modern cryptography assumes not; optimization, scheduling and AI would change completely if yes." },
-        { "id": "wpc-omega-equals-two", "why": "Matrix multiplication sits under scientific computing, graphics and every neural network. ω = 2 would mean multiplying matrices about as fast as reading them." },
         { "id": "ComplexityTheory.P_eq_BPP", "why": "Whether randomness ever really helps algorithms. A proof would turn randomized algorithms used for testing, sampling and verification into deterministic ones." },
         { "id": "wp-unique-games-conjecture", "why": "Decides the best possible approximation guarantees for clustering, scheduling, network design and many other optimization problems." },
         { "id": "wpc-3sum-conjecture", "why": "Hundreds of lower bounds in algorithms and computational geometry rest on it; settling it tells engineers which speedups to stop looking for, or opens them." },
