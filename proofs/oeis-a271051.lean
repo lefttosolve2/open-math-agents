@@ -1,8 +1,7 @@
 import OMAStatements.S_oeis_a271051
-import Mathlib
 
 namespace A271051Aux
-open OMA.S_oeis_a271051 in
+open OMA.S_oeis_a271051
 lemma step_gen (code t : ℕ) (f g : ℤ → ℤ → Bool)
     (hf : ∀ i j, cell code t i j = f i j)
     (h : ∀ (i j : ℤ), g i j = code.testBit ((f i j).toNat + 2 * ((f (i + 1) j).toNat +
@@ -180,28 +179,22 @@ lemma tr_4_3 (i j : ℤ) : p3 i j =
       far4 i (j + 1) (by omega), far4 i (j - 1) (by omega)]
     decide
 
-open OMA.S_oeis_a271051 in
 lemma c0 : ∀ i j, cell 253 0 i j = p0 i j := by
   intro i j
   rfl
 
-open OMA.S_oeis_a271051 in
 lemma c1 : ∀ i j, cell 253 1 i j = p1 i j :=
   step_gen 253 0 p0 p1 c0 tr_0_1
 
-open OMA.S_oeis_a271051 in
 lemma c2 : ∀ i j, cell 253 2 i j = p2 i j :=
   step_gen 253 1 p1 p2 c1 tr_1_2
 
-open OMA.S_oeis_a271051 in
 lemma c3 : ∀ i j, cell 253 3 i j = p3 i j :=
   step_gen 253 2 p2 p3 c2 tr_2_3
 
-open OMA.S_oeis_a271051 in
 lemma c4 : ∀ i j, cell 253 4 i j = p4 i j :=
   step_gen 253 3 p3 p4 c3 tr_3_4
 
-open OMA.S_oeis_a271051 in
 lemma cPer (n : ℕ) : (∀ i j, cell 253 (2 * n + 3) i j = p3 i j) ∧
     (∀ i j, cell 253 (2 * n + 3 + 1) i j = p4 i j) := by
   induction n with
@@ -211,29 +204,24 @@ lemma cPer (n : ℕ) : (∀ i j, cell 253 (2 * n + 3) i j = p3 i j) ∧
       step_gen 253 (2 * k + 3 + 1) p4 p3 ih.2 tr_4_3
     exact ⟨h1, step_gen 253 (2 * (k + 1) + 3) p3 p4 h1 tr_3_4⟩
 
-open OMA.S_oeis_a271051 in
 lemma cA (t : ℕ) (ht : 3 ≤ t) (hp : t % 2 = 1) : ∀ i j, cell 253 t i j = p3 i j := by
   obtain ⟨n, rfl⟩ : ∃ n, t = 2 * n + 3 := ⟨(t - 3) / 2, by omega⟩
   exact (cPer n).1
 
-open OMA.S_oeis_a271051 in
 lemma cB (t : ℕ) (ht : 3 ≤ t) (hp : t % 2 = 0) : ∀ i j, cell 253 t i j = p4 i j := by
   obtain ⟨n, rfl⟩ : ∃ n, t = 2 * n + 3 + 1 := ⟨(t - 3 - 1) / 2, by omega⟩
   exact (cPer n).2
 
-open OMA.S_oeis_a271051 in
 lemma on0 : onCount 253 0 = 1 := by
   unfold onCount
   simp only [c0]
   decide
 
-open OMA.S_oeis_a271051 in
 lemma on1 : onCount 253 1 = 8 := by
   unfold onCount
   simp only [c1]
   decide
 
-open OMA.S_oeis_a271051 in
 lemma on2 : onCount 253 2 = 4 := by
   unfold onCount
   simp only [c2]
@@ -269,19 +257,16 @@ lemma cnt4 (t : ℕ) (ht : 2 ≤ t) : ((∑ i ∈ Finset.range (2 * t + 1), ∑ 
   rw [h2, cntbox4]
   norm_num
 
-open OMA.S_oeis_a271051 in
 lemma onA (t : ℕ) (ht : 3 ≤ t) (hp : t % 2 = 1) : (onCount 253 t : ℤ) = (2 * (t : ℤ) + 1) ^ 2 - 5 := by
   unfold onCount
   simp only [cA t ht hp]
   exact cnt3 t (by omega)
 
-open OMA.S_oeis_a271051 in
 lemma onB (t : ℕ) (ht : 3 ≤ t) (hp : t % 2 = 0) : (onCount 253 t : ℤ) = 13 := by
   unfold onCount
   simp only [cB t ht hp]
   exact cnt4 t (by omega)
 
-open OMA.S_oeis_a271051 in
 lemma onQ (t : ℕ) (ht : 3 ≤ t) : (onCount 253 t : ℚ) = (1 + (-1 : ℚ) ^ t) / 2 * (13) + (1 - (-1 : ℚ) ^ t) / 2 * ((2 * (t : ℚ) + 1) ^ 2 - 5) := by
   rcases Nat.even_or_odd t with h | h
   · have h1 := onB t ht (Nat.even_iff.mp h)
@@ -301,95 +286,72 @@ lemma coeff_term (f : ℕ → ℚ) (c : ℚ) (k n : ℕ) :
   rw [← mul_assoc, mul_comm (mk f) (C c), mul_assoc, coeff_C_mul, coeff_mul_X_pow']
   split_ifs <;> simp [coeff_mk]
 
-open OMA.S_oeis_a271051 in
 lemma oq0 : (onCount 253 0 : ℚ) = 1 := by
   rw [on0]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma oq1 : (onCount 253 1 : ℚ) = 8 := by
   rw [on1]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma oq2 : (onCount 253 2 : ℚ) = 4 := by
   rw [on2]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma oq3 : (onCount 253 3 : ℚ) = 44 := by
   rw [onQ 3 (by norm_num)]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma oq4 : (onCount 253 4 : ℚ) = 13 := by
   rw [onQ 4 (by norm_num)]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma oq5 : (onCount 253 5 : ℚ) = 116 := by
   rw [onQ 5 (by norm_num)]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma oq6 : (onCount 253 6 : ℚ) = 13 := by
   rw [onQ 6 (by norm_num)]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma oq7 : (onCount 253 7 : ℚ) = 220 := by
   rw [onQ 7 (by norm_num)]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma oq8 : (onCount 253 8 : ℚ) = 13 := by
   rw [onQ 8 (by norm_num)]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma oq9 : (onCount 253 9 : ℚ) = 356 := by
   rw [onQ 9 (by norm_num)]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma oq10 : (onCount 253 10 : ℚ) = 13 := by
   rw [onQ 10 (by norm_num)]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma oq11 : (onCount 253 11 : ℚ) = 524 := by
   rw [onQ 11 (by norm_num)]; norm_num
 
-open OMA.S_oeis_a271051 in
 lemma e0 : (a 0 : ℚ) = 1 := by
   unfold a; push_cast; rw [oq0]
 
-open OMA.S_oeis_a271051 in
 lemma e1 : (a 1 : ℚ) = 8 := by
   unfold a; push_cast; rw [oq1]
 
-open OMA.S_oeis_a271051 in
 lemma e2 : (a 2 : ℚ) = 4 := by
   unfold a; push_cast; rw [oq2]
 
-open OMA.S_oeis_a271051 in
 lemma e3 : (a 3 : ℚ) = 44 := by
   unfold a; push_cast; rw [oq3]
 
-open OMA.S_oeis_a271051 in
 lemma e4 : (a 4 : ℚ) = 13 := by
   unfold a; push_cast; rw [oq4]
 
-open OMA.S_oeis_a271051 in
 lemma e5 : (a 5 : ℚ) = 116 := by
   unfold a; push_cast; rw [oq5]
 
-open OMA.S_oeis_a271051 in
 lemma e6 : (a 6 : ℚ) = 13 := by
   unfold a; push_cast; rw [oq6]
 
-open OMA.S_oeis_a271051 in
 lemma e7 : (a 7 : ℚ) = 220 := by
   unfold a; push_cast; rw [oq7]
 
-open OMA.S_oeis_a271051 in
 lemma e8 : (a 8 : ℚ) = 13 := by
   unfold a; push_cast; rw [oq8]
 
-open OMA.S_oeis_a271051 in
 lemma e9 : (a 9 : ℚ) = 356 := by
   unfold a; push_cast; rw [oq9]
 
-open OMA.S_oeis_a271051 in
 lemma aQ (n : ℕ) (hn : 3 ≤ n) : (a n : ℚ) = (1 + (-1 : ℚ) ^ n) / 2 * (13) + (1 - (-1 : ℚ) ^ n) / 2 * ((2 * (n : ℚ) + 1) ^ 2 - 5) := by
   unfold a; push_cast; rw [onQ n (by omega)]
 
