@@ -1,0 +1,19 @@
+{
+  "id": "pressurized-square-lattice-polygon-area",
+  "title": "Does the area deficit of pressurized square-lattice polygons have coefficient 32π²/3?",
+  "statement": "For each even integer $N\\ge 4$, let $\\mathcal P_N$ be the set of simple nearest-neighbor cycles of $N$ edges in the square lattice $\\mathbb Z^2$, counted up to translation, with no distinguished start vertex or direction. Each cycle visits $N$ distinct vertices before closing. Let $A(P)$ be the number of enclosed unit lattice cells. For scaled pressure $s>0$ and zero bending energy, set $M_N(s)=\\sum_{P\\in\\mathcal P_N} A(P)e^{sA(P)/N}/\\sum_{P\\in\\mathcal P_N} e^{sA(P)/N}$. Is there an $s_0>0$ such that for every $s>s_0$, $F(s)=\\lim_{N\\to\\infty,\\ N\\text{ even}}16M_N(s)/N^2$ exists, and $\\lim_{s\\to+\\infty}s^2(1-F(s))=32\\pi^2/3$?",
+  "why_open": "Mitra, Menon and Rajesh, Journal of Statistical Physics 131 (2008), 393–404, Section V, write “We therefore conjecture that the asymptotic behavior of the area of self-avoiding polygons is given by” Eq. (51). This question takes the zero-bending-energy case. Their Figure 6 uses finite-size extrapolation at fixed scaled pressure before comparing the large-pressure coefficient.",
+  "references": [
+    "https://doi.org/10.1007/s10955-008-9512-4",
+    "https://arxiv.org/pdf/0710.1509#page=6"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Soft Matter & Biophysics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and the pinned Mathlib. Encode a polygon by an injective cyclic list in the finite grid [0,N]² with minimum coordinate zero on each axis. The shoelace formula gives its area. Keeping both traversal directions and every start vertex multiplies each sum by the same 2N. Define the finite weighted sums and the two real limits in the stated order. A checked answer proves the proposition or its negation.",
+  "authors": ["Mithun K. Mitra", "Gautam I. Menon", "R. Rajesh"],
+  "year": 2008,
+  "proposer": "rpinho"
+}
