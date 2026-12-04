@@ -12,20 +12,10 @@ private theorem cube : (q + 1) ^ 3 = 2 := by
   norm_num
 
 private theorem q_range : 20 / 77 < q ∧ q < 25 / 96 := by
-  have h : 0 ≤ q + 1 := by
-    unfold q
-    rw [sub_add_cancel]
-    positivity
-  constructor
-  · by_contra! hn
-    have hp := pow_le_pow_left₀ h (by linarith : q + 1 ≤ 1 + 20 / 77) 3
-    rw [cube] at hp
-    norm_num at hp
-  · by_contra! hn
-    have hp := pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1 + 25 / 96)
-      (by linarith : 1 + 25 / 96 ≤ q + 1) 3
-    rw [cube] at hp
-    norm_num at hp
+  have h : StrictMono (fun x : ℝ => x^3) := (by decide : Odd 3).strictMono_pow
+  suffices 1 + 20 / 77 < q + 1 ∧ q + 1 < 1 + 25 / 96 by
+    constructor <;> linarith [this.1, this.2]
+  constructor <;> apply h.lt_iff_lt.mp <;> rw [cube] <;> norm_num
 
 private theorem ratio_range : 96 / 25 < ratio ∧ ratio < 77 / 20 := by
   change 96 / 25 < 1 / q ∧ 1 / q < 77 / 20
@@ -84,40 +74,31 @@ private theorem gap_bounds (v w c : ℤ) (l : ℝ)
     have hA : 0 < 3 * (4 - ratio) := by linarith [ratio_range.2]
     have hB : 0 < 1 - 3 * q := by linarith [q_range.2]
     rw [gap_three]
-    exact ⟨low.trans_lt (add_lt_add_of_lt_of_le (add_lt_add
-      (mul_lt_mul_of_pos_left h₂ hA) (mul_lt_mul_of_pos_left h₀ hB)) (le_refl _)),
-      (add_lt_add_of_lt_of_le (add_lt_add
-      (mul_lt_mul_of_pos_left h₃ hA) (mul_lt_mul_of_pos_left h₁ hB)) (le_refl _)).trans_le high⟩
+    constructor
+    · apply low.trans_lt
+      gcongr
+    · apply lt_of_lt_of_le _ high
+      gcongr
 
 private abbrev upper := model 5 21 3
 private abbrev lower := model 3 11 (-1)
 
-private theorem upper_gap (n : ℕ) : 1 < gap upper n ∧ gap upper n < 1 + 1 := by
-  apply gap_bounds
-  · intro i hi
-    interval_cases i <;> norm_num [gap, upper, model] <;>
-      constructor <;> linarith [ratio_range.1, ratio_range.2]
-  · norm_num
-    linarith [ratio_range.2, q_range.2]
-  · norm_num
-    linarith [ratio_range.1, q_range.1]
-
-private theorem lower_gap (n : ℕ) : -1 < gap lower n ∧ gap lower n < -1 + 1 := by
-  apply gap_bounds
-  · intro i hi
-    interval_cases i <;> norm_num [gap, lower, model] <;>
-      constructor <;> linarith [ratio_range.1, ratio_range.2]
-  · norm_num
-    linarith [ratio_range.1, q_range.1]
-  · norm_num
-    linarith [ratio_range.2]
+private theorem rounding_gaps (n : ℕ) :
+    (1 < gap upper n ∧ gap upper n < 1 + 1) ∧
+    (-1 < gap lower n ∧ gap lower n < -1 + 1) := by
+  constructor <;> apply gap_bounds
+  all_goals first
+    | intro i hi
+      interval_cases i <;> norm_num [gap, upper, lower, model] <;>
+        constructor <;> linarith [ratio_range.1, ratio_range.2]
+    | norm_num; linarith [ratio_range.1, ratio_range.2, q_range.1, q_range.2]
 
 private theorem upper_eq (n : ℕ) : a (n + 1) = upper n := by
   induction n with
   | zero => rfl
   | succ n ih =>
     rw [a, ih, Int.ceil_eq_iff]
-    obtain ⟨h₁, h₂⟩ := upper_gap n
+    obtain ⟨h₁, h₂⟩ := (rounding_gaps n).1
     unfold gap at h₁ h₂
     constructor <;> linarith
 
@@ -126,7 +107,7 @@ private theorem lower_eq (n : ℕ) : a301483 (n + 1) = lower n := by
   | zero => rfl
   | succ n ih =>
     rw [a301483, ih, Int.floor_eq_iff]
-    obtain ⟨h₁, h₂⟩ := lower_gap n
+    obtain ⟨h₁, h₂⟩ := (rounding_gaps n).2
     unfold gap at h₁ h₂
     constructor <;> linarith
 
