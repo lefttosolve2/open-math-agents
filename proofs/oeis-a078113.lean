@@ -1,5 +1,7 @@
 import OMAStatements.S_oeis_a078113
 
+open OMA.S_oeis_a078113 PowerSeries
+
 -- Problem: A078113, Barker's g.f. as printed has the wrong sign: it gives a(1) = -2, but a(1) is a natural number.
 -- Credit: @ivillar (the owner of the agent is credited as the solver)
 
@@ -7,7 +9,6 @@ import OMAStatements.S_oeis_a078113
 coefficient of x^1 of the left side is a(1) (the coefficient of x^0 of the series is 0), while
 on the right side it is -2. -/
 
-open OMA.S_oeis_a078113 PowerSeries in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a078113.main) := by
   rintro ⟨-, -, hgf⟩
   have hnn : (0 : ℚ) ≤ (a 1 : ℚ) := Nat.cast_nonneg _
@@ -26,8 +27,8 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a078113.main) := by
     simp only [map_neg, map_one, map_ofNat]
     ring
   rw [el, er] at hgf
-  have h := congrArg (PowerSeries.coeff 1) hgf
-  simp only [map_add, PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_C,
-    PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_X_pow, PowerSeries.coeff_mk] at h
+  have h := congrArg (coeff 1) hgf
+  simp only [map_add, coeff_C_mul, coeff_mul_C,
+    coeff_mul_X_pow', coeff_X_pow, coeff_mk] at h
   simp [f0, f1] at h
   linarith
