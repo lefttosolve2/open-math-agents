@@ -1,0 +1,18 @@
+{
+  "id": "exact-planar-dyadic-mandelbrot-crossing-threshold",
+  "title": "Exact crossing threshold for planar dyadic Mandelbrot percolation",
+  "statement": "Start with the closed unit square $F_0=[0,1]^2$. At each step subdivide every retained square into four equal closed squares and retain each child independently with the same probability $p\\in[0,1]$. Let $F_n$ be the union of the retained level-$n$ squares, and let $F=\\bigcap_{n\\ge0}F_n$.\n\nLet $\\theta(p)$ be the unconditional probability that a connected subset of $F$ meets both vertical sides of the unit square. Determine the exact value of $p_c=\\inf\\{p\\in[0,1]:\\theta(p)>0\\}$.\n\nFor a finite-sum formulation, independently mark each dyadic square at levels $1$ through $n$ with probability $p$, including squares whose parents are unmarked. A level-$n$ square survives precisely when it and all its ancestors at levels $1$ through $n-1$ are marked. Declare a crossing when a chain of surviving squares joined by nonempty intersection meets both vertical sides. This includes corner contacts at finite levels. Let $C_n(p)$ be the sum of $p^{|S|}(1-p)^{T_n-|S|}$ over crossing mark sets $S$, with $T_n=\\sum_{k=1}^n4^k$. The crossing events decrease with $n$, and a crossing at every level gives a connected crossing of the intersection by nested compactness. Thus $\\theta(p)=\\inf_n C_n(p)$.\n\nA resolution should give an independently specified real number $a$ and establish $a=\\inf\\{p\\in[0,1]:\\inf_n C_n(p)>0\\}$. Finite numerical bounds are partial progress.",
+  "why_open": "Kolossváry and Troscheit ask in Question 7.1, “What is the critical percolation threshold $p_c$ for Mandelbrot percolation with parameters $N,d$?” This is the case $N=d=2$. Their Section 2 cites Don's Theorem 2, which gives $0.881\\lt p_c\\lt 0.993$ for this case.",
+  "references": [
+    "https://arxiv.org/html/2508.08150v1#S7.SS1",
+    "https://arxiv.org/abs/1210.4150",
+    "https://doi.org/10.1007/s40687-025-00523-9"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "A Lean 4 and Mathlib statement can define each crossing as finite graph reachability and each probability as a finite sum. A proof identifies a separately specified real with the infimum of parameters for which the infimum of the finite crossing probabilities is positive.",
+  "proposer": "rpinho"
+}
