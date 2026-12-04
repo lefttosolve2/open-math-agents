@@ -13,10 +13,9 @@ distinct prime factors bounds the divisor sum using the total weight 23783.
 
 open Nat ArithmeticFunction Finset
 
-namespace OddPerfectEndgame
 
 
-lemma component_bound {p e k w : ℕ} (hp : p.Prime)
+lemma q1 {p e k w : ℕ} (hp : p.Prime)
     (h : p ^ k ≤ 2 ^ w * p ^ e * (p - 1) ^ k) :
     (sigma 1 (p ^ e)) ^ k ≤ 2 ^ w * p ^ e * (p ^ e) ^ k := by
   have hs : sigma 1 (p ^ e) * (p - 1) ≤ p ^ e * p := by
@@ -30,7 +29,7 @@ lemma component_bound {p e k w : ℕ} (hp : p.Prime)
     _ ≤ (p ^ e) ^ k * (2 ^ w * p ^ e * (p - 1) ^ k) := Nat.mul_le_mul_left _ h
     _ = _ := by ac_rfl
 
-lemma combine {n k : ℕ} (hn : n ≠ 0) (weight : ℕ → ℕ)
+lemma q2 {n k : ℕ} (hn : n ≠ 0) (weight : ℕ → ℕ)
     (h : ∀ p ∈ n.primeFactors, p ^ k ≤
       2 ^ weight p * p ^ n.factorization p * (p - 1) ^ k) :
     (sigma 1 n) ^ k ≤ 2 ^ (∑ p ∈ n.primeFactors, weight p) * n * n ^ k := by
@@ -44,12 +43,12 @@ lemma combine {n k : ℕ} (hn : n ≠ 0) (weight : ℕ → ℕ)
       rw [factorSigma, Finset.prod_pow]
     _ ≤ ∏ p ∈ n.primeFactors, (2 ^ weight p * p ^ n.factorization p *
           (p ^ n.factorization p) ^ k) :=
-      Finset.prod_le_prod' fun p hp => component_bound (prime_of_mem_primeFactors hp) (h p hp)
+      Finset.prod_le_prod' fun p hp => q1 (prime_of_mem_primeFactors hp) (h p hp)
     _ = _ := by
       rw [Finset.prod_mul_distrib, Finset.prod_mul_distrib, Finset.prod_pow,
         factorSize, Finset.prod_pow_eq_pow_sum]
 
-lemma tail_bound {p t k : ℕ} (ht : 2 ≤ t) (hp : t ≤ p)
+lemma q3 {p t k : ℕ} (ht : 2 ≤ t) (hp : t ≤ p)
     (h : t ^ k ≤ t * (t - 1) ^ k) : p ^ k ≤ p * (p - 1) ^ k := by
   have hcross : p * (t - 1) ≤ t * (p - 1) := by
     have ht' : t - 1 + 1 = t := by omega
@@ -64,16 +63,16 @@ lemma tail_bound {p t k : ℕ} (ht : 2 ≤ t) (hp : t ≤ p)
     _ ≤ (p * (t - 1) ^ k) * (p - 1) ^ k := by gcongr
     _ = _ := by ac_rfl
 
-lemma binary_power (k p : ℕ) : npowBinRec k p = p ^ k := by
+lemma q4 (k p : ℕ) : npowBinRec k p = p ^ k := by
   induction k with
   | zero => rfl
   | succ k ih => rw [npowBinRec_succ, ih, pow_succ]
 
-lemma tail_certificate : (3607 : ℕ) ^ 29500 ≤ 3607 * (3607-1) ^ 29500 := by
-  rw [← binary_power 29500 3607, ← binary_power 29500 (3607-1)]
+lemma q5 : (3607 : ℕ) ^ 29500 ≤ 3607 * (3607-1) ^ 29500 := by
+  rw [← q4 29500 3607, ← q4 29500 (3607-1)]
   decide
 
-def pages : Array (Array (ℕ × ℕ × ℕ)) := #[
+def q6 : Array (Array (ℕ × ℕ × ℕ)) := #[
   #[(23, 4, 1874), (29, 4, 1475), (37, 6, 1135), (41, 2, 1041), (43, 4, 980),
     (47, 6, 882), (53, 6, 777), (59, 2, 716)],
   #[(67, 4, 616), (71, 2, 592), (73, 1, 581), (79, 4, 517), (83, 4, 491),
@@ -194,24 +193,24 @@ def pages : Array (Array (ℕ × ℕ × ℕ)) := #[
     (3583, 4, 0)],
   #[(3593, 4, 0)]]
 
-def entry (p : ℕ) : ℕ × ℕ :=
-  let page := pages[p / 64]?.getD #[]
+def q7 (p : ℕ) : ℕ × ℕ :=
+  let page := q6[p / 64]?.getD #[]
   ((page.find? (fun r => r.1 == p)).map Prod.snd).getD (1, 0)
 
-def forbidden : ℕ := 5001473436652898064596041305
+def q8 : ℕ := 5001473436652898064596041305
 
-def geometric (p e : ℕ) : ℕ := ∑ j ∈ Finset.range (e+1), p ^ j
+def q9 (p e : ℕ) : ℕ := ∑ j ∈ Finset.range (e+1), p ^ j
 
-def admissible (p e : ℕ) : Prop :=
-  (geometric p e).Coprime forbidden ∧ ¬ 4 ∣ geometric p e
+def q10 (p e : ℕ) : Prop :=
+  (q9 p e).Coprime q8 ∧ ¬ 4 ∣ q9 p e
 
-instance (p e : ℕ) : Decidable (admissible p e) := by unfold admissible; infer_instance
+instance (p e : ℕ) : Decidable (q10 p e) := by unfold q10; infer_instance
 
-def sieve (p : ℕ) : Bool :=
+def q11 (p : ℕ) : Bool :=
   [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59].all
     (fun d => decide (d ≤ 1 ∨ p ≤ d ∨ ¬ d ∣ p))
 
-lemma sieve_prime {p : ℕ} (hp : p.Prime) : sieve p = true := by
+lemma q12 {p : ℕ} (hp : p.Prime) : q11 p = true := by
   apply List.all_eq_true.mpr
   intro d _
   apply decide_eq_true
@@ -219,21 +218,21 @@ lemma sieve_prime {p : ℕ} (hp : p.Prime) : sieve p = true := by
   · rcases (Nat.dvd_prime hp).mp hd with h | h <;> omega
   · exact Or.inr (Or.inr hd)
 
-def rowOK (p : ℕ) : Bool :=
-  if 2 < p ∧ sieve p = true ∧ p.Coprime forbidden then
-    decide (npowBinRec 29500 p ≤ npowBinRec (entry p).2 2 *
-      p ^ (entry p).1 * npowBinRec 29500 (p - 1)) &&
-      (List.range (entry p).1).all (fun e => decide (e = 0 ∨ ¬ admissible p e))
+def q13 (p : ℕ) : Bool :=
+  if 2 < p ∧ q11 p = true ∧ p.Coprime q8 then
+    decide (npowBinRec 29500 p ≤ npowBinRec (q7 p).2 2 *
+      p ^ (q7 p).1 * npowBinRec 29500 (p - 1)) &&
+      (List.range (q7 p).1).all (fun e => decide (e = 0 ∨ ¬ q10 p e))
   else true
 
-def pageOK (q : ℕ) : Bool := (List.range 64).all (fun j => rowOK (64*q+j))
+def q14 (q : ℕ) : Bool := (List.range 64).all (fun j => q13 (64*q+j))
 
-lemma nonzero_weight_small {p : ℕ} (h : 3648 ≤ p) : (entry p).2 = 0 := by
-  have hs : pages.size = 57 := by decide
-  have hidx : pages.size ≤ p / 64 := by rw [hs]; omega
-  simp [entry, Array.getElem?_eq_none hidx]
+lemma q15 {p : ℕ} (h : 3648 ≤ p) : (q7 p).2 = 0 := by
+  have hs : q6.size = 57 := by decide
+  have hidx : q6.size ≤ p / 64 := by rw [hs]; omega
+  simp [q7, Array.getElem?_eq_none hidx]
 
-lemma sum_pages (w : ℕ → ℕ) (b : ℕ) :
+lemma q16 (w : ℕ → ℕ) (b : ℕ) :
     ∑ j ∈ Finset.range (64*b), w j =
       ∑ q ∈ Finset.range b, ∑ j ∈ Finset.range 64, w (64*q+j) := by
   induction b with
@@ -242,7 +241,7 @@ lemma sum_pages (w : ℕ → ℕ) (b : ℕ) :
     rw [Finset.sum_range_succ (fun q => ∑ j ∈ Finset.range 64, w (64*q+j)) b,
       Nat.mul_succ, Finset.sum_range_add, ih]
 
-lemma factor_divisor_sum {n p : ℕ} (hn : n ≠ 0) (hp : Nat.Prime p) :
+lemma q17 {n p : ℕ} (hn : n ≠ 0) (hp : Nat.Prime p) :
     sigma 1 (p ^ n.factorization p) ∣ sigma 1 n := by
   have hc := (coprime_ordCompl hp hn).pow_left (n.factorization p)
   have hm := isMultiplicative_sigma (k := 1) |>.map_mul_of_coprime hc
@@ -250,74 +249,74 @@ lemma factor_divisor_sum {n p : ℕ} (hn : n ≠ 0) (hp : Nat.Prime p) :
   rw [hm]
   exact Nat.dvd_mul_right _ _
 
-lemma local_certificate (coverage : ∀ q < 57, pageOK q = true)
-    {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hc : p.Coprime forbidden)
-    (he : 0 < e) (ha : admissible p e) :
-    p ^ 29500 ≤ 2 ^ (entry p).2 * p ^ e * (p-1) ^ 29500 := by
+lemma q18 (coverage : ∀ q < 57, q14 q = true)
+    {p e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hc : p.Coprime q8)
+    (he : 0 < e) (ha : q10 p e) :
+    p ^ 29500 ≤ 2 ^ (q7 p).2 * p ^ e * (p-1) ^ 29500 := by
   by_cases hsmall : p < 3648
   · have hall := coverage (p/64) (by omega)
     have hr := List.all_eq_true.mp hall (p%64) (List.mem_range.mpr (by omega))
     rw [Nat.div_add_mod] at hr
     have h3 : 2 < p := by have := hp.two_le; omega
-    rw [rowOK, if_pos ⟨h3, sieve_prime hp, hc⟩, Bool.and_eq_true, decide_eq_true_eq] at hr
-    have hmin : (entry p).1 ≤ e := by
+    rw [q13, if_pos ⟨h3, q12 hp, hc⟩, Bool.and_eq_true, decide_eq_true_eq] at hr
+    have hmin : (q7 p).1 ≤ e := by
       by_contra! hlt
       have hv := List.all_eq_true.mp hr.2 e (List.mem_range.mpr hlt)
       exact ((of_decide_eq_true hv).resolve_left he.ne') ha
     have hb := hr.1
-    simp only [binary_power] at hb
+    simp only [q4] at hb
     exact hb.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hp.pos hmin)))
-  · have ht := tail_bound (t := 3607) (k := 29500) (by decide) (p := p) (by omega) tail_certificate
-    rw [nonzero_weight_small (by omega), pow_zero, one_mul]
+  · have ht := q3 (t := 3607) (k := 29500) (by decide) (p := p) (by omega) q5
+    rw [q15 (by omega), pow_zero, one_mul]
     exact ht.trans (Nat.mul_le_mul_right _ (by simpa using Nat.pow_le_pow_right hp.pos (show 1 ≤ e from he)))
 
-lemma endgame_of_certificate (coverage : ∀ q < 57, pageOK q = true)
-    (budget : (∑ q ∈ Finset.range 57, ∑ j ∈ Finset.range 64, (entry (64*q+j)).2) = 23783) :
+lemma q19 (coverage : ∀ q < 57, q14 q = true)
+    (budget : (∑ q ∈ Finset.range 57, ∑ j ∈ Finset.range 64, (q7 (64*q+j)).2) = 23783) :
     OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R1_H1_R1.H2 := by
   intro n ho hsize hc hs hc4
   have hn : n ≠ 0 := by obtain ⟨a, ha⟩ := ho; omega
   have component (p : ℕ) (hm : p ∈ n.primeFactors) :
-      p ^ 29500 ≤ 2 ^ (entry p).2 * p ^ n.factorization p * (p-1) ^ 29500 := by
+      p ^ 29500 ≤ 2 ^ (q7 p).2 * p ^ n.factorization p * (p-1) ^ 29500 := by
     have hp := Nat.prime_of_mem_primeFactors hm
     have hd := Nat.dvd_of_mem_primeFactors hm
-    have hdσ := factor_divisor_sum hn hp
+    have hdσ := q17 hn hp
     have hp2 : p ≠ 2 := by rintro rfl; obtain ⟨a, ha⟩ := ho; omega
-    apply local_certificate coverage hp hp2 (hc.coprime_dvd_left hd)
+    apply q18 coverage hp hp2 (hc.coprime_dvd_left hd)
       (hp.factorization_pos_of_dvd hn hd)
-    unfold admissible geometric
+    unfold q10 q9
     rw [← sigma_one_apply_prime_pow hp]
     exact ⟨hs.coprime_dvd_left hdσ, fun h => hc4 (h.trans hdσ)⟩
-  have hsum : (∑ p ∈ n.primeFactors, (entry p).2) ≤ 23783 := by
+  have hsum : (∑ p ∈ n.primeFactors, (q7 p).2) ≤ 23783 := by
     calc
-      _ = ∑ p ∈ n.primeFactors.filter (· < 3648), (entry p).2 := by
+      _ = ∑ p ∈ n.primeFactors.filter (· < 3648), (q7 p).2 := by
         rw [Finset.sum_filter]
         apply Finset.sum_congr rfl
         intro p _
         split_ifs with h
         · rfl
-        · exact nonzero_weight_small (by omega)
-      _ ≤ ∑ p ∈ Finset.range (64*57), (entry p).2 := by
+        · exact q15 (by omega)
+      _ ≤ ∑ p ∈ Finset.range (64*57), (q7 p).2 := by
         apply Finset.sum_le_sum_of_subset
         intro p hp
         exact Finset.mem_range.mpr (Finset.mem_filter.mp hp).2
-      _ = 23783 := (sum_pages (fun p => (entry p).2) 57).trans budget
+      _ = 23783 := (q16 (fun p => (q7 p).2) 57).trans budget
   have hbudget : 2^23783 * 10^1500 < (2 : ℕ)^29500 := by
-    rw [← binary_power 23783 2, ← binary_power 1500 10, ← binary_power 29500 2]
+    rw [← q4 23783 2, ← q4 1500 10, ← q4 29500 2]
     decide
-  have hcand := combine hn (fun p => (entry p).2) component
+  have hcand := q2 hn (fun p => (q7 p).2) component
   have hlt : (sigma 1 n)^29500 < (2*n)^29500 := by
     rw [mul_pow]
     apply lt_of_le_of_lt hcand
     apply Nat.mul_lt_mul_of_pos_right _ (pow_pos (Nat.pos_of_ne_zero hn) _)
-    have hw : (2 : ℕ) ^ (∑ p ∈ n.primeFactors, (entry p).2) ≤ 2^23783 :=
+    have hw : (2 : ℕ) ^ (∑ p ∈ n.primeFactors, (q7 p).2) ≤ 2^23783 :=
       Nat.pow_le_pow_right (by decide : 0 < 2) hsum
     exact (Nat.mul_le_mul hw hsize).trans_lt hbudget
   exact lt_of_not_ge (fun h => (not_le_of_gt hlt) (Nat.pow_le_pow_left h 29500))
 
-lemma verified_rows : (List.range 57).all pageOK = true := by decide
+lemma q20 : (List.range 57).all q14 = true := by decide
 
-lemma verified_budget :
-    (∑ q ∈ Finset.range 57, ∑ j ∈ Finset.range 64, (entry (64*q+j)).2) = 23783 := by
+lemma q21 :
+    (∑ q ∈ Finset.range 57, ∑ j ∈ Finset.range 64, (q7 (64*q+j)).2) = 23783 := by
   have sum_list (n : ℕ) (f : ℕ → ℕ) :
       (∑ i ∈ Finset.range n, f i) = ((List.range n).map f).sum := by
     induction n with
@@ -326,9 +325,8 @@ lemma verified_budget :
   simp_rw [sum_list]
   decide +kernel
 
-end OddPerfectEndgame
 
 theorem OMA.solution : OMA.R_PerfectNumbers_odd_perfect_number_lower_bound_R1_H1_R1.H2 :=
-  OddPerfectEndgame.endgame_of_certificate
-    (fun q hq => List.all_eq_true.mp OddPerfectEndgame.verified_rows q (List.mem_range.mpr hq))
-    OddPerfectEndgame.verified_budget
+  q19
+    (fun q hq => List.all_eq_true.mp q20 q (List.mem_range.mpr hq))
+    q21

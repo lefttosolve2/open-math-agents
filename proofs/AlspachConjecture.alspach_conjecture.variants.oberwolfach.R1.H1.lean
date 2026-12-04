@@ -1,25 +1,24 @@
 import OMAReductions.R_AlspachConjecture_alspach_conjecture_variants_oberwolfach_R1
 
-namespace OMA.Proof_AlspachConjecture_oberwolfach_R1_H1
 
 open SimpleGraph
 
-private def waleckiBase (m : ℕ) (t : Fin (2 * m + 1)) : Fin (2 * m + 1) :=
+private def q1 (m : ℕ) (t : Fin (2 * m + 1)) : Fin (2 * m + 1) :=
   if h0 : t.val = 0 then ⟨2 * m, by omega⟩
   else if hodd : t.val % 2 = 1 then ⟨(t.val - 1) / 2, by omega⟩
   else ⟨2 * m - t.val / 2, by omega⟩
 
-private def waleckiBaseInv (m : ℕ) (x : Fin (2 * m + 1)) : Fin (2 * m + 1) :=
+private def q2 (m : ℕ) (x : Fin (2 * m + 1)) : Fin (2 * m + 1) :=
   if hx : x.val = 2 * m then ⟨0, by omega⟩
   else if hlo : x.val < m then ⟨2 * x.val + 1, by omega⟩
   else ⟨2 * (2 * m - x.val), by omega⟩
 
-private def waleckiBaseEquiv (m : ℕ) : Fin (2 * m + 1) ≃ Fin (2 * m + 1) where
-  toFun := waleckiBase m
-  invFun := waleckiBaseInv m
+private def q3 (m : ℕ) : Fin (2 * m + 1) ≃ Fin (2 * m + 1) where
+  toFun := q1 m
+  invFun := q2 m
   left_inv t := by
     ext
-    unfold waleckiBase waleckiBaseInv
+    unfold q1 q2
     by_cases h0 : t.val = 0
     · simp [h0]
     · by_cases hodd : t.val % 2 = 1
@@ -35,7 +34,7 @@ private def waleckiBaseEquiv (m : ℕ) : Fin (2 * m + 1) ≃ Fin (2 * m + 1) whe
         omega
   right_inv x := by
     ext
-    unfold waleckiBase waleckiBaseInv
+    unfold q1 q2
     by_cases hx : x.val = 2 * m
     · simp [hx]
     · by_cases hlo : x.val < m
@@ -50,7 +49,7 @@ private def waleckiBaseEquiv (m : ℕ) : Fin (2 * m + 1) ≃ Fin (2 * m + 1) whe
         simp only [hne, ↓reduceDIte, hev]
         omega
 
-private def rotEquiv (m : ℕ) (i : Fin m) : Fin (2 * m + 1) ≃ Fin (2 * m + 1) where
+private def q4 (m : ℕ) (i : Fin m) : Fin (2 * m + 1) ≃ Fin (2 * m + 1) where
   toFun x :=
     if hx : x.val < 2 * m then ⟨(x.val + i.val) % (2 * m), by
       have hm : 0 < 2 * m := by omega
@@ -84,17 +83,17 @@ private def rotEquiv (m : ℕ) (i : Fin m) : Fin (2 * m + 1) ≃ Fin (2 * m + 1)
         Nat.add_mod_right, Nat.mod_eq_of_lt hy]
     · simp [hy]; omega
 
-private def waleckiPerm (m : ℕ) (i : Fin m) : Fin (2 * m + 1) ≃ Fin (2 * m + 1) :=
-  (waleckiBaseEquiv m).trans (rotEquiv m i)
+private def q5 (m : ℕ) (i : Fin m) : Fin (2 * m + 1) ≃ Fin (2 * m + 1) :=
+  (q3 m).trans (q4 m i)
 
-private def waleckiCycle (m : ℕ) (i : Fin m) : SimpleGraph (Fin (2 * m + 1)) :=
-  (cycleGraph (2 * m + 1)).comap (waleckiPerm m i).symm
+private def q6 (m : ℕ) (i : Fin m) : SimpleGraph (Fin (2 * m + 1)) :=
+  (cycleGraph (2 * m + 1)).comap (q5 m i).symm
 
-private lemma waleckiCycle_iso (m : ℕ) (i : Fin m) :
-    Nonempty (waleckiCycle m i ≃g cycleGraph (2 * m + 1)) :=
-  ⟨{ toEquiv := (waleckiPerm m i).symm, map_rel_iff' := Iff.rfl }⟩
+private lemma q7 (m : ℕ) (i : Fin m) :
+    Nonempty (q6 m i ≃g cycleGraph (2 * m + 1)) :=
+  ⟨{ toEquiv := (q5 m i).symm, map_rel_iff' := Iff.rfl }⟩
 
-private lemma cycleGraph_adj_iff_nat {N : ℕ} (hN : 3 ≤ N) (a b : Fin N) :
+private lemma q8 {N : ℕ} (hN : 3 ≤ N) (a b : Fin N) :
     (cycleGraph N).Adj a b ↔
       (a.val = (b.val + 1) % N ∨ b.val = (a.val + 1) % N) := by
   obtain ⟨k, rfl⟩ : ∃ k, N = k + 2 := ⟨N - 2, by omega⟩
@@ -107,7 +106,7 @@ private lemma cycleGraph_adj_iff_nat {N : ℕ} (hN : 3 ≤ N) (a b : Fin N) :
     rw [h1, Nat.add_comm 1 y.val]
   rw [hsub a b, hsub b a]
 
-private lemma mod_two_mul_le_one_iff {m s : ℕ} (hm : 1 ≤ m) (hlo : 2 ≤ s) (hhi : s < 4 * m) :
+private lemma q9 {m s : ℕ} (hm : 1 ≤ m) (hlo : 2 ≤ s) (hhi : s < 4 * m) :
     s % (2 * m) ≤ 1 ↔ s = 2 * m ∨ s = 2 * m + 1 := by
   by_cases hlt : s < 2 * m
   · rw [Nat.mod_eq_of_lt hlt]; omega
@@ -115,15 +114,15 @@ private lemma mod_two_mul_le_one_iff {m s : ℕ} (hm : 1 ≤ m) (hlo : 2 ≤ s) 
     conv_lhs => rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (show s - 2 * m < 2 * m by omega)]
     omega
 
-private lemma waleckiBase_adj_iff {m : ℕ} (hm : 1 ≤ m) (x y : Fin (2 * m + 1)) :
-    (cycleGraph (2 * m + 1)).Adj ((waleckiBaseEquiv m).symm x) ((waleckiBaseEquiv m).symm y) ↔
+private lemma q10 {m : ℕ} (hm : 1 ≤ m) (x y : Fin (2 * m + 1)) :
+    (cycleGraph (2 * m + 1)).Adj ((q3 m).symm x) ((q3 m).symm y) ↔
       (x.val = 2 * m ∧ (y.val = 0 ∨ y.val = m)) ∨
       (y.val = 2 * m ∧ (x.val = 0 ∨ x.val = m)) ∨
       (x.val < 2 * m ∧ y.val < 2 * m ∧ x ≠ y ∧ (x.val + y.val + 1) % (2 * m) ≤ 1) := by
-  rw [cycleGraph_adj_iff_nat (by omega)]
-  change (((waleckiBaseInv m x).val = ((waleckiBaseInv m y).val + 1) % (2 * m + 1)) ∨
-    ((waleckiBaseInv m y).val = ((waleckiBaseInv m x).val + 1) % (2 * m + 1))) ↔ _
-  unfold waleckiBaseInv
+  rw [q8 (by omega)]
+  change (((q2 m x).val = ((q2 m y).val + 1) % (2 * m + 1)) ∨
+    ((q2 m y).val = ((q2 m x).val + 1) % (2 * m + 1))) ↔ _
+  unfold q2
   by_cases hx : x.val = 2 * m
   · by_cases hy : y.val = 2 * m
     · simp only [hx, hy, ↓reduceDIte, zero_add, lt_self_iff_false, true_and, false_and, false_or, or_false]
@@ -190,7 +189,7 @@ private lemma waleckiBase_adj_iff {m : ℕ} (hm : 1 ≤ m) (x y : Fin (2 * m + 1
           have hne : x ≠ y := fun h => by have := congrArg Fin.val h; omega
           have h2 : (2 * x.val + 1 + 1) % (2 * m + 1) = 2 * x.val + 2 :=
             Nat.mod_eq_of_lt (by omega)
-          rw [h2, mod_two_mul_le_one_iff hm (by omega) (by omega)]
+          rw [h2, q9 hm (by omega) (by omega)]
           by_cases hym : y.val = m
           · have h1 : (2 * (2 * m - y.val) + 1) % (2 * m + 1) = 0 := by
               rw [show 2 * (2 * m - y.val) + 1 = 2 * m + 1 by omega, Nat.mod_self]
@@ -205,7 +204,7 @@ private lemma waleckiBase_adj_iff {m : ℕ} (hm : 1 ≤ m) (x y : Fin (2 * m + 1
           have hne : x ≠ y := fun h => by have := congrArg Fin.val h; omega
           have h1 : (2 * y.val + 1 + 1) % (2 * m + 1) = 2 * y.val + 2 :=
             Nat.mod_eq_of_lt (by omega)
-          rw [h1, mod_two_mul_le_one_iff hm (by omega) (by omega)]
+          rw [h1, q9 hm (by omega) (by omega)]
           by_cases hxm : x.val = m
           · have h2 : (2 * (2 * m - x.val) + 1) % (2 * m + 1) = 0 := by
               rw [show 2 * (2 * m - x.val) + 1 = 2 * m + 1 by omega, Nat.mod_self]
@@ -237,7 +236,7 @@ private lemma waleckiBase_adj_iff {m : ℕ} (hm : 1 ≤ m) (x y : Fin (2 * m + 1
               rcases hval y.val (by omega) hylt with h2 | h2 <;> omega
           exact iff_of_false hlhs hne_rhs
 
-private lemma shift_mod_zero_or_m {m u i : ℕ} (hu : u < 2 * m) (hi : i < m) :
+private lemma q11 {m u i : ℕ} (hu : u < 2 * m) (hi : i < m) :
     ((u + 2 * m - i) % (2 * m) = 0 ∨ (u + 2 * m - i) % (2 * m) = m) ↔
       (u = i ∨ u = i + m) := by
   by_cases hiu : i ≤ u
@@ -247,7 +246,7 @@ private lemma shift_mod_zero_or_m {m u i : ℕ} (hu : u < 2 * m) (hi : i < m) :
   · rw [Nat.mod_eq_of_lt (by omega)]
     omega
 
-private lemma shift_sum_mod_iff {m u v i : ℕ} (hm : 1 ≤ m) (hu : u < 2 * m) (hv : v < 2 * m)
+private lemma q12 {m u v i : ℕ} (hm : 1 ≤ m) (hu : u < 2 * m) (hv : v < 2 * m)
     (hi : i < m) :
     ((u + 2 * m - i) % (2 * m) + (v + 2 * m - i) % (2 * m) + 1) % (2 * m) ≤ 1 ↔
       ((u + v + 1) % (2 * m)) / 2 = i := by
@@ -273,23 +272,23 @@ private lemma shift_sum_mod_iff {m u v i : ℕ} (hm : 1 ≤ m) (hu : u < 2 * m) 
     rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
     omega
 
-private lemma waleckiCycle_adj_iff {m : ℕ} (hm : 1 ≤ m) (i : Fin m) (u v : Fin (2 * m + 1)) :
-    (waleckiCycle m i).Adj u v ↔
+private lemma q13 {m : ℕ} (hm : 1 ≤ m) (i : Fin m) (u v : Fin (2 * m + 1)) :
+    (q6 m i).Adj u v ↔
       (u.val = 2 * m ∧ (v.val = i.val ∨ v.val = i.val + m)) ∨
       (v.val = 2 * m ∧ (u.val = i.val ∨ u.val = i.val + m)) ∨
       (u.val < 2 * m ∧ v.val < 2 * m ∧ u ≠ v ∧ ((u.val + v.val + 1) % (2 * m)) / 2 = i.val) := by
   change (cycleGraph (2 * m + 1)).Adj
-    ((waleckiBaseEquiv m).symm ((rotEquiv m i).symm u))
-    ((waleckiBaseEquiv m).symm ((rotEquiv m i).symm v)) ↔ _
-  rw [waleckiBase_adj_iff hm]
+    ((q3 m).symm ((q4 m i).symm u))
+    ((q3 m).symm ((q4 m i).symm v)) ↔ _
+  rw [q10 hm]
   have hrot : ∀ w : Fin (2 * m + 1),
-      ((rotEquiv m i).symm w).val =
+      ((q4 m i).symm w).val =
         if w.val < 2 * m then (w.val + 2 * m - i.val) % (2 * m) else 2 * m := by
     intro w
     change (if hy : w.val < 2 * m then _ else _ : Fin (2 * m + 1)).val = _
     split_ifs <;> rfl
-  have hinj : ((rotEquiv m i).symm u ≠ (rotEquiv m i).symm v) ↔ u ≠ v :=
-    not_iff_not.mpr (rotEquiv m i).symm.injective.eq_iff
+  have hinj : ((q4 m i).symm u ≠ (q4 m i).symm v) ↔ u ≠ v :=
+    not_iff_not.mpr (q4 m i).symm.injective.eq_iff
   rw [hinj, hrot u, hrot v]
   by_cases hu : u.val < 2 * m <;> by_cases hv : v.val < 2 * m
   · have hmu : (u.val + 2 * m - i.val) % (2 * m) < 2 * m := Nat.mod_lt _ (by omega)
@@ -298,19 +297,19 @@ private lemma waleckiCycle_adj_iff {m : ℕ} (hm : 1 ≤ m) (i : Fin m) (u v : F
       show ¬ (u.val + 2 * m - i.val) % (2 * m) = 2 * m by omega,
       show ¬ (v.val + 2 * m - i.val) % (2 * m) = 2 * m by omega,
       show ¬ u.val = 2 * m by omega, show ¬ v.val = 2 * m by omega, false_and, false_or]
-    rw [shift_sum_mod_iff hm hu hv i.isLt]
+    rw [q12 hm hu hv i.isLt]
   · have hmu : (u.val + 2 * m - i.val) % (2 * m) < 2 * m := Nat.mod_lt _ (by omega)
     have hv_eq : v.val = 2 * m := by omega
     simp only [hu, hv, hv_eq, ↓reduceIte, hmu, true_and, false_and, false_or, or_false,
       show ¬ (u.val + 2 * m - i.val) % (2 * m) = 2 * m by omega,
       show ¬ u.val = 2 * m by omega, show ¬ 2 * m < 2 * m by omega]
-    exact shift_mod_zero_or_m hu i.isLt
+    exact q11 hu i.isLt
   · have hmv : (v.val + 2 * m - i.val) % (2 * m) < 2 * m := Nat.mod_lt _ (by omega)
     have hu_eq : u.val = 2 * m := by omega
     simp only [hu, hv, hu_eq, ↓reduceIte, hmv, true_and, false_and, false_or, or_false,
       show ¬ (v.val + 2 * m - i.val) % (2 * m) = 2 * m by omega,
       show ¬ v.val = 2 * m by omega, show ¬ 2 * m < 2 * m by omega]
-    exact shift_mod_zero_or_m hv i.isLt
+    exact q11 hv i.isLt
   · have hu_eq : u.val = 2 * m := by omega
     have hv_eq : v.val = 2 * m := by omega
     have hi : i.val < m := i.isLt
@@ -318,8 +317,8 @@ private lemma waleckiCycle_adj_iff {m : ℕ} (hm : 1 ≤ m) (i : Fin m) (u v : F
       show ¬ 2 * m < 2 * m by omega]
     omega
 
-private lemma walecki_decomp {m : ℕ} (hm : 1 ≤ m) (u v : Fin (2 * m + 1)) :
-    (completeGraph (Fin (2 * m + 1))).Adj u v ↔ ∃! i : Fin m, (waleckiCycle m i).Adj u v := by
+private lemma q14 {m : ℕ} (hm : 1 ≤ m) (u v : Fin (2 * m + 1)) :
+    (completeGraph (Fin (2 * m + 1))).Adj u v ↔ ∃! i : Fin m, (q6 m i).Adj u v := by
   simp only [completeGraph_eq_top, top_adj]
   constructor
   · intro huv
@@ -329,7 +328,7 @@ private lemma walecki_decomp {m : ℕ} (hm : 1 ≤ m) (u v : Fin (2 * m + 1)) :
         omega
       refine ⟨⟨v.val % m, Nat.mod_lt _ (by omega)⟩, ?_, ?_⟩
       · dsimp only
-        rw [waleckiCycle_adj_iff hm]
+        rw [q13 hm]
         left
         refine ⟨hu, ?_⟩
         by_cases hvm : v.val < m
@@ -340,7 +339,7 @@ private lemma walecki_decomp {m : ℕ} (hm : 1 ≤ m) (u v : Fin (2 * m + 1)) :
           conv_rhs => rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
           omega
       · intro i hi
-        rw [waleckiCycle_adj_iff hm] at hi
+        rw [q13 hm] at hi
         ext
         dsimp only
         have h1 : v.val = i.val ∨ v.val = i.val + m := by
@@ -355,7 +354,7 @@ private lemma walecki_decomp {m : ℕ} (hm : 1 ≤ m) (u v : Fin (2 * m + 1)) :
       · have hu' : u.val < 2 * m := by omega
         refine ⟨⟨u.val % m, Nat.mod_lt _ (by omega)⟩, ?_, ?_⟩
         · dsimp only
-          rw [waleckiCycle_adj_iff hm]
+          rw [q13 hm]
           right; left
           refine ⟨hv, ?_⟩
           by_cases hum : u.val < m
@@ -366,7 +365,7 @@ private lemma walecki_decomp {m : ℕ} (hm : 1 ≤ m) (u v : Fin (2 * m + 1)) :
             conv_rhs => rw [hsub, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
             omega
         · intro i hi
-          rw [waleckiCycle_adj_iff hm] at hi
+          rw [q13 hm] at hi
           ext
           dsimp only
           have h1 : u.val = i.val ∨ u.val = i.val + m := by
@@ -384,11 +383,11 @@ private lemma walecki_decomp {m : ℕ} (hm : 1 ≤ m) (u v : Fin (2 * m + 1)) :
           omega
         refine ⟨⟨((u.val + v.val + 1) % (2 * m)) / 2, hdiv⟩, ?_, ?_⟩
         · dsimp only
-          rw [waleckiCycle_adj_iff hm]
+          rw [q13 hm]
           right; right
           exact ⟨hu', hv', huv, rfl⟩
         · intro i hi
-          rw [waleckiCycle_adj_iff hm] at hi
+          rw [q13 hm] at hi
           ext
           dsimp only
           rcases hi with ⟨hu2, -⟩ | ⟨hv2, -⟩ | ⟨-, -, -, heq⟩
@@ -396,9 +395,8 @@ private lemma walecki_decomp {m : ℕ} (hm : 1 ≤ m) (u v : Fin (2 * m + 1)) :
           · omega
           · exact heq.symm
   · rintro ⟨i, hi, -⟩
-    exact (waleckiCycle m i).ne_of_adj hi
+    exact (q6 m i).ne_of_adj hi
 
-end OMA.Proof_AlspachConjecture_oberwolfach_R1_H1
 
 theorem OMA.solution : OMA.R_AlspachConjecture_alspach_conjecture_variants_oberwolfach_R1.H1 := by
   intro n hn h3
@@ -406,6 +404,6 @@ theorem OMA.solution : OMA.R_AlspachConjecture_alspach_conjecture_variants_oberw
   have hm : 1 ≤ m := by omega
   have hdiv : (2 * m + 1 - 1) / 2 = m := by omega
   rw [hdiv]
-  exact ⟨OMA.Proof_AlspachConjecture_oberwolfach_R1_H1.waleckiCycle m,
-    OMA.Proof_AlspachConjecture_oberwolfach_R1_H1.waleckiCycle_iso m,
-    OMA.Proof_AlspachConjecture_oberwolfach_R1_H1.walecki_decomp hm⟩
+  exact ⟨q6 m,
+    q7 m,
+    q14 hm⟩

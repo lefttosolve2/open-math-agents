@@ -26,7 +26,7 @@ theorem extension_finite (E : Set (P →o ℕ))
   exact Set.mem_range_self p
 
 /-- A rank map with the prescribed one-based image exists for every finite poset. -/
-theorem extension_exists (P : Type) [Finite P] [PartialOrder P] :
+theorem q1 (P : Type) [Finite P] [PartialOrder P] :
     ∃ f : P →o ℕ, IsExtension f := by
   classical
   have hfin : Finite (LinearExtension P) := ‹Finite P›
@@ -56,15 +56,15 @@ theorem extension_exists (P : Type) [Finite P] [PartialOrder P] :
       omega
 
 /-- Any exact-range family contains a rank map. -/
-theorem extension_nonempty (E : Set (P →o ℕ))
+theorem q2 (E : Set (P →o ℕ))
     (hE : ∀ f, f ∈ E ↔ IsExtension f) : E.Nonempty := by
-  obtain ⟨f, hf⟩ := extension_exists P
+  obtain ⟨f, hf⟩ := q1 P
   exact ⟨f, (hE f).2 hf⟩
 
 /-- The exact-range family has positive finite cardinality. -/
-theorem extension_ncard_pos (E : Set (P →o ℕ))
+theorem q3 (E : Set (P →o ℕ))
     (hE : ∀ f, f ∈ E ↔ IsExtension f) : 0 < E.ncard :=
-  (Set.ncard_pos (extension_finite E hE)).2 (extension_nonempty E hE)
+  (Set.ncard_pos (extension_finite E hE)).2 (q2 E hE)
 
 /-- Every exact-range rank map is injective. -/
 theorem extension_injective (E : Set (P →o ℕ))
@@ -77,7 +77,7 @@ theorem extension_injective (E : Set (P →o ℕ))
   exact Set.injOn_univ.1 (Set.injOn_of_ncard_image_eq hc)
 
 /-- Precomposing a rank map by an order automorphism's inverse relabels it. -/
-noncomputable def relabel (E : Set (P →o ℕ))
+noncomputable def q4 (E : Set (P →o ℕ))
     (hE : ∀ f, f ∈ E ↔ IsExtension f) (e : P ≃o P) : E ≃ E where
   toFun f := by
     refine ⟨⟨fun x => f.1 (e.symm x), fun a b hab =>
@@ -101,12 +101,12 @@ noncomputable def relabel (E : Set (P →o ℕ))
     rw [e.apply_symm_apply]
 
 /-- Exact invariance of the number of extensions placing `x` before `y`. -/
-theorem before_ncard_invariant (E : Set (P →o ℕ))
+theorem q5 (E : Set (P →o ℕ))
     (hE : ∀ f, f ∈ E ↔ IsExtension f) (e : P ≃o P) (x y : P) :
     ({f ∈ E | f x < f y} : Set (P →o ℕ)).ncard =
       ({f ∈ E | f (e x) < f (e y)} : Set (P →o ℕ)).ncard := by
   classical
-  let r := relabel E hE e
+  let r := q4 E hE e
   let transport : {f : E // f.val x < f.val y} ≃
       {f : E // f.val (e x) < f.val (e y)} :=
     r.subtypeEquiv fun f => by
@@ -126,28 +126,28 @@ namespace OneThirdTwoThirds
 variable {ι α β : Type*}
 
 /-- Number of rankings putting `x` strictly before `y`. -/
-def pairCount [Fintype ι] [LinearOrder β] (rank : ι → α → β) (x y : α) : ℕ :=
+def q6 [Fintype ι] [LinearOrder β] (rank : ι → α → β) (x y : α) : ℕ :=
   (Finset.univ.filter fun i => rank i x < rank i y).card
 
 /-- `x` is before `y` in strictly more than two thirds of the rankings. -/
-def Strong [Fintype ι] [LinearOrder β] (rank : ι → α → β) (x y : α) : Prop :=
-  2 * Fintype.card ι < 3 * pairCount rank x y
+def q7 [Fintype ι] [LinearOrder β] (rank : ι → α → β) (x y : α) : Prop :=
+  2 * Fintype.card ι < 3 * q6 rank x y
 
 /-- The pair `(x,y)` has frequency between one and two thirds, inclusively. -/
-def Balanced [Fintype ι] [LinearOrder β] (rank : ι → α → β) (x y : α) : Prop :=
-  Fintype.card ι ≤ 3 * pairCount rank x y ∧
-    3 * pairCount rank x y ≤ 2 * Fintype.card ι
+def q8 [Fintype ι] [LinearOrder β] (rank : ι → α → β) (x y : α) : Prop :=
+  Fintype.card ι ≤ 3 * q6 rank x y ∧
+    3 * q6 rank x y ≤ 2 * Fintype.card ι
 
 section Majority
 
 variable [Fintype ι] [LinearOrder β]
 
-lemma pairCount_self (rank : ι → α → β) (x : α) : pairCount rank x x = 0 := by
-  simp [pairCount]
+lemma q9 (rank : ι → α → β) (x : α) : q6 rank x x = 0 := by
+  simp [q6]
 
-lemma pairCount_swap_add (rank : ι → α → β)
+lemma q10 (rank : ι → α → β)
     (hinj : ∀ i, Function.Injective (rank i)) {x y : α} (hxy : x ≠ y) :
-    pairCount rank x y + pairCount rank y x = Fintype.card ι := by
+    q6 rank x y + q6 rank y x = Fintype.card ι := by
   classical
   let A : Finset ι := Finset.univ.filter fun i => rank i x < rank i y
   let B : Finset ι := Finset.univ.filter fun i => rank i y < rank i x
@@ -171,28 +171,28 @@ lemma pairCount_swap_add (rank : ι → α → β)
   change A.card + B.card = Finset.univ.card
   rw [← Finset.card_union_of_disjoint hdisj, hcover]
 
-lemma strong_irrefl (rank : ι → α → β) (x : α) : ¬ Strong rank x x := by
-  simp [Strong, pairCount_self]
+lemma q11 (rank : ι → α → β) (x : α) : ¬ q7 rank x x := by
+  simp [q7, q9]
 
-lemma strong_total (rank : ι → α → β)
+lemma q12 (rank : ι → α → β)
     (hinj : ∀ i, Function.Injective (rank i))
-    (hno : ∀ x y : α, x ≠ y → ¬ Balanced rank x y)
-    {x y : α} (hxy : x ≠ y) : Strong rank x y ∨ Strong rank y x := by
-  by_cases hstrong : Strong rank x y
+    (hno : ∀ x y : α, x ≠ y → ¬ q8 rank x y)
+    {x y : α} (hxy : x ≠ y) : q7 rank x y ∨ q7 rank y x := by
+  by_cases hstrong : q7 rank x y
   · exact Or.inl hstrong
   · right
-    have hsum := pairCount_swap_add rank hinj hxy
-    have hupper : 3 * pairCount rank x y ≤ 2 * Fintype.card ι := by
+    have hsum := q10 rank hinj hxy
+    have hupper : 3 * q6 rank x y ≤ 2 * Fintype.card ι := by
       exact Nat.le_of_not_gt hstrong
-    have hsmall : 3 * pairCount rank x y < Fintype.card ι := by
+    have hsmall : 3 * q6 rank x y < Fintype.card ι := by
       by_contra hnot
       exact hno x y hxy ⟨Nat.le_of_not_gt hnot, hupper⟩
-    unfold Strong
+    unfold q7
     omega
 
-lemma strong_trans [Nonempty ι] (rank : ι → α → β)
-    (hno : ∀ x y : α, x ≠ y → ¬ Balanced rank x y)
-    {x y z : α} : Strong rank x y → Strong rank y z → Strong rank x z := by
+lemma q13 [Nonempty ι] (rank : ι → α → β)
+    (hno : ∀ x y : α, x ≠ y → ¬ q8 rank x y)
+    {x y z : α} : q7 rank x y → q7 rank y z → q7 rank x z := by
   classical
   intro hxy hyz
   let A : Finset ι := Finset.univ.filter fun i => rank i x < rank i y
@@ -214,9 +214,9 @@ lemma strong_trans [Nonempty ι] (rank : ι → α → β)
     have hformula := Finset.card_inter_add_card_union A B
     omega
   have hxys : 2 * Fintype.card ι < 3 * A.card := by
-    simpa [Strong, pairCount, A] using hxy
+    simpa [q7, q6, A] using hxy
   have hyzs : 2 * Fintype.card ι < 3 * B.card := by
-    simpa [Strong, pairCount, B] using hyz
+    simpa [q7, q6, B] using hyz
   have hsmall : Fintype.card ι < 3 * C.card := by
     omega
   have hpos : 0 < Fintype.card ι := Fintype.card_pos_iff.mpr inferInstance
@@ -236,7 +236,7 @@ section Rigidity
 
 /-- A finite strict total relation has no nontrivial order-preserving
 permutation: each point is characterized by the number of predecessors. -/
-lemma fixed_of_preserves_total [Fintype α] (R : α → α → Prop)
+lemma q14 [Fintype α] (R : α → α → Prop)
     (irrefl : ∀ x, ¬ R x x) (transitive : ∀ {x y z}, R x y → R y z → R x z)
     (total : ∀ x y, x ≠ y → R x y ∨ R y x) (e : α ≃ α)
     (preserves : ∀ x y, R x y ↔ R (e x) (e y)) : ∀ x, e x = x := by
@@ -260,24 +260,23 @@ lemma fixed_of_preserves_total [Fintype α] (R : α → α → Prop)
 
 end Rigidity
 
-theorem strong_equiv_eq_id [Fintype ι] [Nonempty ι] [LinearOrder β] [Fintype α]
+theorem q15 [Fintype ι] [Nonempty ι] [LinearOrder β] [Fintype α]
     (rank : ι → α → β) (hinj : ∀ i, Function.Injective (rank i))
-    (hno : ∀ x y : α, x ≠ y → ¬ Balanced rank x y)
+    (hno : ∀ x y : α, x ≠ y → ¬ q8 rank x y)
     (e : Equiv.Perm α)
-    (hpres : ∀ x y, Strong rank (e x) (e y) ↔ Strong rank x y) :
+    (hpres : ∀ x y, q7 rank (e x) (e y) ↔ q7 rank x y) :
     e = Equiv.refl α := by
   apply Equiv.ext
   intro x
-  apply fixed_of_preserves_total (Strong rank) (strong_irrefl rank)
-    (strong_trans rank hno) (fun a b hab => strong_total rank hinj hno hab) e _ x
+  apply q14 (q7 rank) (q11 rank)
+    (q13 rank hno) (fun a b hab => q12 rank hinj hno hab) e _ x
   intro a b
   exact (hpres a b).symm
 
 end OneThirdTwoThirds
 
-namespace PosetCountingBridge
 
-theorem filter_card {P : Type} [PartialOrder P] (E : Set (P →o ℕ)) [Fintype E] (x y : P) :
+theorem q16 {P : Type} [PartialOrder P] (E : Set (P →o ℕ)) [Fintype E] (x y : P) :
     (Finset.univ.filter (fun f : E => f.val x < f.val y)).card =
       {f ∈ E | f x < f y}.ncard := by
   classical
@@ -286,7 +285,7 @@ theorem filter_card {P : Type} [PartialOrder P] (E : Set (P →o ℕ)) [Fintype 
   exact Nat.card_congr (Equiv.subtypeSubtypeEquivSubtypeInter (· ∈ E)
     (fun f : P →o ℕ => f x < f y))
 
-theorem ratio_of_counts {n k : ℕ} (hn : 0 < n) (lo : n ≤ 3*k) (hi : 3*k ≤ 2*n) :
+theorem q17 {n k : ℕ} (hn : 0 < n) (lo : n ≤ 3*k) (hi : 3*k ≤ 2*n) :
     (k / n : ℚ) ∈ Set.Icc (1/3) (2/3) := by
   have pos : (0 : ℚ) < n := by exact_mod_cast hn
   constructor
@@ -295,7 +294,6 @@ theorem ratio_of_counts {n k : ℕ} (hn : 0 < n) (lo : n ≤ 3*k) (hi : 3*k ≤ 
   · rw [div_le_iff₀ pos]
     linarith [show (3 : ℚ)*k ≤ 2*n by exact_mod_cast hi]
 
-end PosetCountingBridge
 
 namespace OneThirdTwoThirds
 
@@ -303,20 +301,20 @@ variable {P : Type} [Finite P] [PartialOrder P]
 
 /-- The label exchange always preserves the range. Monotonicity is the only
 condition that can fail. -/
-def swappable [DecidableEq P] (E : Set (P →o ℕ)) (x y : P) : Set (P →o ℕ) :=
+def q18 [DecidableEq P] (E : Set (P →o ℕ)) (x y : P) : Set (P →o ℕ) :=
   {f ∈ E | Monotone (f ∘ Equiv.swap x y)}
 
-theorem balanced_of_swappable [DecidableEq P] (E : Set (P →o ℕ))
+theorem q19 [DecidableEq P] (E : Set (P →o ℕ))
     (hE : ∀ f, f ∈ E ↔ Set.range f = Set.Icc 1 (Nat.card P))
     {x y : P} (hne : x ≠ y)
-    (hmass : 2 * E.ncard ≤ 3 * (swappable E x y).ncard)
+    (hmass : 2 * E.ncard ≤ 3 * (q18 E x y).ncard)
     (hpos : 0 < E.ncard) :
     (({f ∈ E | f x < f y}.ncard : ℚ) / E.ncard) ∈ Set.Icc (1/3) (2/3) := by
   classical
   have efin := AutoCount.extension_finite E hE
   have distinct (f : P →o ℕ) (hf : f ∈ E) : f x ≠ f y :=
     (AutoCount.extension_injective E hE hf).ne hne
-  let S := swappable E x y
+  let S := q18 E x y
   let flip (f : S) : P →o ℕ := ⟨f.val ∘ Equiv.swap x y, f.property.2⟩
   have flip_mem (f : S) : flip f ∈ S := by
     constructor
@@ -374,24 +372,24 @@ open OneThirdTwoThirds OneThirdTwoThirds.AutoCount
 theorem OMA.solution : OMA.R_Conjecture_1_3_to_2_3_conjecture_1_3_to_2_3_R1_H3_R1.H1 := by
   intro P _ _ _ E hE cases
   classical
-  have hn := extension_ncard_pos E hE
+  have hn := q3 E hE
   rcases cases with ⟨e, x, moved⟩ | ⟨x, y, hxy, hswap⟩
   · letI : Fintype P := Fintype.ofFinite P
     letI : Fintype E := (extension_finite E hE).fintype
-    haveI : Nonempty E := (extension_nonempty E hE).to_subtype
+    haveI : Nonempty E := (q2 E hE).to_subtype
     let rank (f : E) (a : P) := f.val a
-    have count (a b : P) : pairCount rank a b = {f ∈ E | f a < f b}.ncard :=
-      PosetCountingBridge.filter_card E a b
+    have count (a b : P) : q6 rank a b = {f ∈ E | f a < f b}.ncard :=
+      q16 E a b
     by_contra noPair
-    have noBalanced (a b : P) (_ : a ≠ b) : ¬ Balanced rank a b := by
+    have noBalanced (a b : P) (_ : a ≠ b) : ¬ q8 rank a b := by
       intro h
       obtain ⟨lo, hi⟩ := h
       rw [count, Set.fintypeCard_eq_ncard] at lo hi
-      exact noPair ⟨a, b, PosetCountingBridge.ratio_of_counts hn lo hi⟩
-    have invariant (a b : P) : Strong rank (e a) (e b) ↔ Strong rank a b := by
-      unfold Strong
-      rw [count, count, before_ncard_invariant E hE e a b]
-    have fixed := strong_equiv_eq_id rank (fun f => extension_injective E hE f.property)
+      exact noPair ⟨a, b, q17 hn lo hi⟩
+    have invariant (a b : P) : q7 rank (e a) (e b) ↔ q7 rank a b := by
+      unfold q7
+      rw [count, count, q5 E hE e a b]
+    have fixed := q15 rank (fun f => extension_injective E hE f.property)
       noBalanced e.toEquiv invariant
     exact moved (congrArg (fun k : P ≃ P => k x) fixed)
-  · exact ⟨x, y, balanced_of_swappable E hE hxy hswap hn⟩
+  · exact ⟨x, y, q19 E hE hxy hswap hn⟩

@@ -1,16 +1,15 @@
 import OMAReductions.R_Grimm_grimm_conjecture_R1_H2_R1
 
-namespace OMA.Proof_Grimm_grimm_conjecture_R1_H2_R1_H1
 
 open OMA.R_Grimm_grimm_conjecture_R1_H2_R1
 
-private def noDivUpTo (q : ℕ) : ℕ → Bool
+private def q1 (q : ℕ) : ℕ → Bool
   | 0 => true
   | 1 => true
   | d + 1 =>
-    (if (d + 1) * (d + 1) ≤ q then q % (d + 1) != 0 else true) && noDivUpTo q d
+    (if (d + 1) * (d + 1) ≤ q then q % (d + 1) != 0 else true) && q1 q d
 
-private lemma not_dvd_of_noDivUpTo {q m d : ℕ} (h : noDivUpTo q m = true)
+private lemma q2 {q m d : ℕ} (h : q1 q m = true)
     (hd2 : 2 ≤ d) (hdm : d ≤ m) (hsq : d * d ≤ q) : ¬ d ∣ q := by
   induction m with
   | zero => omega
@@ -18,7 +17,7 @@ private lemma not_dvd_of_noDivUpTo {q m d : ℕ} (h : noDivUpTo q m = true)
     cases m with
     | zero => omega
     | succ m' =>
-      unfold noDivUpTo at h
+      unfold q1 at h
       simp only [Bool.and_eq_true] at h
       by_cases hEq : d = m' + 2
       · subst hEq
@@ -29,18 +28,18 @@ private lemma not_dvd_of_noDivUpTo {q m d : ℕ} (h : noDivUpTo q m = true)
         exact h1 (Nat.mod_eq_zero_of_dvd hdvd)
       · exact ih h.2 (by omega)
 
-private def isPrimeCert (q : ℕ) : Bool :=
-  decide (2 ≤ q) && decide (q < 168 * 168) && noDivUpTo q 167
+private def q3 (q : ℕ) : Bool :=
+  decide (2 ≤ q) && decide (q < 168 * 168) && q1 q 167
 
-private lemma prime_of_isPrimeCert {q : ℕ} (h : isPrimeCert q = true) : q.Prime := by
-  unfold isPrimeCert at h
+private lemma q4 {q : ℕ} (h : q3 q = true) : q.Prime := by
+  unfold q3 at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨hq2, hqhi⟩, hnd⟩ := h
   rw [Nat.prime_def_lt']
   refine ⟨hq2, fun d hd2 hdlt hdvd => ?_⟩
   by_cases hle : d * d ≤ q
   · have hd167 : d ≤ 167 := by nlinarith
-    exact not_dvd_of_noDivUpTo hnd hd2 hd167 hle hdvd
+    exact q2 hnd hd2 hd167 hle hdvd
   · have hqdiv : q / d ∣ q := Nat.div_dvd_of_dvd hdvd
     have hq2' : 2 ≤ q / d := by
       obtain ⟨c, hc⟩ := hdvd
@@ -54,19 +53,19 @@ private lemma prime_of_isPrimeCert {q : ℕ} (h : isPrimeCert q = true) : q.Prim
     have hlt2 : q / d < d := by nlinarith
     have hsq' : (q / d) * (q / d) ≤ q := by nlinarith
     have hq167 : q / d ≤ 167 := by nlinarith
-    exact not_dvd_of_noDivUpTo hnd hq2' hq167 hsq' hqdiv
+    exact q2 hnd hq2' hq167 hsq' hqdiv
 
-private def allDistinctAux : List ℕ → List ℕ → Bool
+private def q5 : List ℕ → List ℕ → Bool
   | [], _ => true
-  | q :: qs, seen => (!seen.contains q) && allDistinctAux qs (q :: seen)
+  | q :: qs, seen => (!seen.contains q) && q5 qs (q :: seen)
 
-private lemma nodup_of_allDistinctAux (l seen : List ℕ)
-    (h : allDistinctAux l seen = true) :
+private lemma q6 (l seen : List ℕ)
+    (h : q5 l seen = true) :
     l.Nodup ∧ ∀ x ∈ l, x ∉ seen := by
   induction l generalizing seen with
   | nil => simp
   | cons q qs ih =>
-    unfold allDistinctAux at h
+    unfold q5 at h
     simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
     have hq_not_seen : q ∉ seen := by
       intro hm
@@ -80,26 +79,26 @@ private lemma nodup_of_allDistinctAux (l seen : List ℕ)
     · exact hq_not_seen
     · exact fun hm => hseen x hx' (List.mem_cons_of_mem q hm)
 
-private def checkCertsAux (lo : ℕ) : ℕ → List ℕ → Bool
+private def q7 (lo : ℕ) : ℕ → List ℕ → Bool
   | _, [] => true
-  | j, q :: qs => isPrimeCert q && ((lo + j) % q == 0) && checkCertsAux lo (j + 1) qs
+  | j, q :: qs => q3 q && ((lo + j) % q == 0) && q7 lo (j + 1) qs
 
-private lemma checkCertsAux_spec (lo : ℕ) (j : ℕ) (qs : List ℕ)
-    (h : checkCertsAux lo j qs = true) (i : ℕ) (hi : i < qs.length) :
+private lemma q8 (lo : ℕ) (j : ℕ) (qs : List ℕ)
+    (h : q7 lo j qs = true) (i : ℕ) (hi : i < qs.length) :
     (qs[i]).Prime ∧ qs[i] ∣ lo + j + i := by
   induction qs generalizing j i with
   | nil => simp at hi
   | cons q rest ih =>
-    unfold checkCertsAux at h
+    unfold q7 at h
     simp only [Bool.and_eq_true, beq_iff_eq] at h
     cases i with
     | zero =>
-      simpa using ⟨prime_of_isPrimeCert h.1.1, Nat.dvd_of_mod_eq_zero h.1.2⟩
+      simpa using ⟨q4 h.1.1, Nat.dvd_of_mod_eq_zero h.1.2⟩
     | succ i' =>
       have hrec := ih (j + 1) h.2 i' (by simpa using hi)
       simpa [Nat.add_assoc, Nat.add_comm 1 i'] using hrec
 
-private def checkEntry (e : ℕ × ℕ × ℕ × List ℕ) : Bool :=
+private def q9 (e : ℕ × ℕ × ℕ × List ℕ) : Bool :=
   let d := e.1
   let pL := e.2.1
   let pR := e.2.2.1
@@ -107,13 +106,13 @@ private def checkEntry (e : ℕ × ℕ × ℕ × List ℕ) : Bool :=
   let lo := max (pL + 1) (d - 12)
   let hi := min (pR - 1) (d + 12)
   decide (pL < d) && decide (d < pR) &&
-  (decide (pL == 1) || isPrimeCert pL) &&
-  isPrimeCert pR &&
+  (decide (pL == 1) || q3 pL) &&
+  q3 pR &&
   (certs.length == hi + 1 - lo) &&
-  checkCertsAux lo 0 certs &&
-  allDistinctAux (certs.filter (fun q => decide (q < 13))) []
+  q7 lo 0 certs &&
+  q5 (certs.filter (fun q => decide (q < 13))) []
 
-private def grimmTable_0 : List (ℕ × ℕ × ℕ × List ℕ) := [
+private def q10 : List (ℕ × ℕ × ℕ × List ℕ) := [
   (4, 3, 5, [2]),
   (6, 5, 7, [2]),
   (8, 7, 11, [2,3,5]),
@@ -145,9 +144,9 @@ private def grimmTable_0 : List (ℕ × ℕ × ℕ × List ℕ) := [
   (72, 71, 73, [2]),
   (77, 73, 79, [37,3,19,7,13])
 ]
-private lemma grimmTable_0_ok : grimmTable_0.all checkEntry = true := by decide
+private lemma q11 : q10.all q9 = true := by decide
 
-private def grimmTable_1 : List (ℕ × ℕ × ℕ × List ℕ) := [
+private def q12 : List (ℕ × ℕ × ℕ × List ℕ) := [
   (84, 83, 89, [2,17,43,29,11]),
   (88, 83, 89, [2,17,43,29,11]),
   (90, 89, 97, [2,13,23,31,47,19,3]),
@@ -179,9 +178,9 @@ private def grimmTable_1 : List (ℕ × ℕ × ℕ × List ℕ) := [
   (440, 439, 443, [2,3,13]),
   (462, 461, 463, [2])
 ]
-private lemma grimmTable_1_ok : grimmTable_1.all checkEntry = true := by decide
+private lemma q13 : q12.all q9 = true := by decide
 
-private def grimmTable_2 : List (ℕ × ℕ × ℕ × List ℕ) := [
+private def q14 : List (ℕ × ℕ × ℕ × List ℕ) := [
   (495, 491, 499, [41,17,13,3,31,71,83]),
   (504, 503, 509, [2,101,23,13,127]),
   (616, 613, 617, [307,41,2]),
@@ -213,17 +212,17 @@ private def grimmTable_2 : List (ℕ × ℕ × ℕ × List ℕ) := [
   (13860, 13859, 13873, [2,83,29,4621,1733,47,2311,283,3467,23,19,13,17]),
   (27720, 27701, 27733, [2309,229,17,3079,433,37,31,23,13,9239,13859,53,2,19,83,9241,29,1109,4621,17,1733,13,47,2521,2311])
 ]
-private lemma grimmTable_2_ok : grimmTable_2.all checkEntry = true := by decide
+private lemma q15 : q14.all q9 = true := by decide
 
-private def grimmTable : List (ℕ × ℕ × ℕ × List ℕ) :=
-  grimmTable_0 ++ grimmTable_1 ++ grimmTable_2
+private def q16 : List (ℕ × ℕ × ℕ × List ℕ) :=
+  q10 ++ q12 ++ q14
 
-private lemma grimmTable_all_ok : grimmTable.all checkEntry = true := by
-  unfold grimmTable
+private lemma q17 : q16.all q9 = true := by
+  unfold q16
   simp only [List.all_append, Bool.and_eq_true]
-  exact ⟨⟨grimmTable_0_ok, grimmTable_1_ok⟩, grimmTable_2_ok⟩
+  exact ⟨⟨q11, q13⟩, q15⟩
 
-private lemma dvd_27720_decomp {d : ℕ} (hd : d ∣ 27720) :
+private lemma q18 {d : ℕ} (hd : d ∣ 27720) :
     ∃ (a : Fin 4) (b : Fin 3) (c : Fin 2) (e : Fin 2) (f : Fin 2),
       d = 2 ^ a.val * 3 ^ b.val * 5 ^ c.val * 7 ^ e.val * 11 ^ f.val := by
   have h1 : d ∣ 2 ^ 3 * (3 ^ 2 * (5 ^ 1 * (7 ^ 1 * 11 ^ 1))) := by simpa using hd
@@ -238,30 +237,30 @@ private lemma dvd_27720_decomp {d : ℕ} (hd : d ∣ 27720) :
   obtain ⟨f, hf, rfl⟩ := (Nat.dvd_prime_pow (by decide : Nat.Prime 11)).mp hx11
   exact ⟨⟨a, by omega⟩, ⟨b, by omega⟩, ⟨c, by omega⟩, ⟨e, by omega⟩, ⟨f, by omega⟩, by ring⟩
 
-private lemma comp_div_mem_table_fin :
+private lemma q19 :
     ∀ (a : Fin 4) (b : Fin 3) (c : Fin 2) (e : Fin 2) (f : Fin 2),
       let d := 2 ^ a.val * 3 ^ b.val * 5 ^ c.val * 7 ^ e.val * 11 ^ f.val
-      2 ≤ d → isPrimeCert d = false →
-      (grimmTable.map Prod.fst).contains d = true := by
+      2 ≤ d → q3 d = false →
+      (q16.map Prod.fst).contains d = true := by
   decide
 
-private lemma comp_div_mem_table {d : ℕ} (hd : d ∣ 27720) (h2 : 2 ≤ d)
-    (hnp : isPrimeCert d = false) :
-    (grimmTable.map Prod.fst).contains d = true := by
-  obtain ⟨a, b, c, e, f, rfl⟩ := dvd_27720_decomp hd
-  exact comp_div_mem_table_fin a b c e f h2 hnp
+private lemma q20 {d : ℕ} (hd : d ∣ 27720) (h2 : 2 ≤ d)
+    (hnp : q3 d = false) :
+    (q16.map Prod.fst).contains d = true := by
+  obtain ⟨a, b, c, e, f, rfl⟩ := q18 hd
+  exact q19 a b c e f h2 hnp
 
-private lemma not_composite_of_one_or_prime {q : ℕ} (h : q = 1 ∨ q.Prime) : ¬ q.Composite := by
+private lemma q21 {q : ℕ} (h : q = 1 ∨ q.Prime) : ¬ q.Composite := by
   intro hc
   rcases h with rfl | hp
   · exact absurd hc.1 (by omega)
   · exact hc.2 hp
 
-private lemma lcm_Ico_dvd_27720 {k : ℕ} (hk4 : 4 ≤ k) (hk13 : k ≤ 13) :
+private lemma q22 {k : ℕ} (hk4 : 4 ≤ k) (hk13 : k ≤ 13) :
     (Finset.Ico 1 k).lcm id ∣ 27720 := by
   interval_cases k <;> decide
 
-private lemma filter_getElem_inj {certs : List ℕ}
+private lemma q23 {certs : List ℕ}
     (hnodup : (certs.filter (fun q => decide (q < 13))).Nodup)
     {i j : ℕ} (hi : i < certs.length) (hj : j < certs.length)
     (hli : certs[i] < 13) (hlj : certs[j] < 13)
@@ -314,26 +313,25 @@ private lemma filter_getElem_inj {certs : List ℕ}
           congr 1
           exact ih hnodup (by simpa using hi) (by simpa using hj) (by simpa using hli) (by simpa using hlj) (by simpa using heq)
 
-end OMA.Proof_Grimm_grimm_conjecture_R1_H2_R1_H1
 
 theorem OMA.solution : OMA.R_Grimm_grimm_conjecture_R1_H2_R1.H1 := by
   intro n k hn hk4 hk13 _ hcomp T hT _
-  open OMA.R_Grimm_grimm_conjecture_R1_H2_R1 OMA.Proof_Grimm_grimm_conjecture_R1_H2_R1_H1 in
+  open OMA.R_Grimm_grimm_conjecture_R1_H2_R1 in
   by_contra hlt
   rw [not_le] at hlt
   have hn0 : ∀ i : Fin k, n + (i : ℕ) ≠ 0 := fun i => by have := (hcomp i).1; omega
   obtain ⟨m, hmT, hsmall⟩ := exists_member_small_powers hn0 T hlt
   set d : ℕ := n + (m : ℕ)
   have hd_dvd_lcm : d ∣ (Finset.Ico 1 k).lcm id := dvd_lcm_of_small_powers (hn0 m) hsmall
-  have hd_dvd : d ∣ 27720 := hd_dvd_lcm.trans (lcm_Ico_dvd_27720 hk4 hk13)
+  have hd_dvd : d ∣ 27720 := hd_dvd_lcm.trans (q22 hk4 hk13)
   have hd_le : d ≤ 27720 := Nat.le_of_dvd (by decide) hd_dvd
   have hd_comp : d.Composite := hcomp m
   have hd_ge2 : 2 ≤ d := hd_comp.1
-  have hd_not_pcert : isPrimeCert d = false := by
-    cases h : isPrimeCert d with
+  have hd_not_pcert : q3 d = false := by
+    cases h : q3 d with
     | false => rfl
-    | true => exact absurd (prime_of_isPrimeCert h) hd_comp.2
-  have hcont := comp_div_mem_table hd_dvd hd_ge2 hd_not_pcert
+    | true => exact absurd (q4 h) hd_comp.2
+  have hcont := q20 hd_dvd hd_ge2 hd_not_pcert
   rw [List.contains_iff_exists_mem_beq] at hcont
   obtain ⟨d', hd'mem, hd'eq⟩ := hcont
   simp only [beq_iff_eq] at hd'eq
@@ -342,18 +340,18 @@ theorem OMA.solution : OMA.R_Grimm_grimm_conjecture_R1_H2_R1.H1 := by
   dsimp only at hdeq
   have hd0 : d0 = d := hdeq.trans hd'eq.symm
   subst hd0
-  have heok : checkEntry (d, pL, pR, certs) = true :=
-    List.all_eq_true.mp grimmTable_all_ok _ hemem
-  unfold checkEntry at heok
+  have heok : q9 (d, pL, pR, certs) = true :=
+    List.all_eq_true.mp q17 _ hemem
+  unfold q9 at heok
   dsimp only at heok
   simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, beq_iff_eq] at heok
   obtain ⟨⟨⟨⟨⟨⟨hpL_lt, hd_lt_pR⟩, hpL_cert⟩, hpR_cert⟩, hlen⟩, hcerts⟩, hdist⟩ := heok
   have hpL_nc : ¬ pL.Composite := by
-    apply not_composite_of_one_or_prime
+    apply q21
     rcases hpL_cert with h1 | hp
     · exact Or.inl h1
-    · exact Or.inr (prime_of_isPrimeCert hp)
-  have hpR_nc : ¬ pR.Composite := not_composite_of_one_or_prime (Or.inr (prime_of_isPrimeCert hpR_cert))
+    · exact Or.inr (q4 hp)
+  have hpR_nc : ¬ pR.Composite := q21 (Or.inr (q4 hpR_cert))
   have hpL_lt_n : pL < n := by
     by_contra hle
     have hidx : pL - n < k := by omega
@@ -381,18 +379,18 @@ theorem OMA.solution : OMA.R_Grimm_grimm_conjecture_R1_H2_R1.H1 := by
     have hb := hbounds i
     omega
   have hnodup : (certs.filter (fun q => decide (q < 13))).Nodup :=
-    (nodup_of_allDistinctAux _ [] hdist).1
+    (q6 _ [] hdist).1
   let f : Fin k → ℕ := fun i => certs[n + (i : ℕ) - lo]'(hidx_lt i)
   have hf_mem : ∀ i ∈ T, f i ∈ T.biUnion (fun j => (n + (j : ℕ)).primeFactors) := by
     intro i hiT
-    have hspec := checkCertsAux_spec lo 0 certs hcerts (n + (i : ℕ) - lo) (hidx_lt i)
+    have hspec := q8 lo 0 certs hcerts (n + (i : ℕ) - lo) (hidx_lt i)
     have hb := hbounds i
     have hadd : lo + 0 + (n + (i : ℕ) - lo) = n + (i : ℕ) := by omega
     rw [hadd] at hspec
     exact Finset.mem_biUnion.mpr ⟨i, hiT, Nat.mem_primeFactors.mpr ⟨hspec.1, hspec.2, hn0 i⟩⟩
   have hf_lt13 : ∀ i ∈ T, f i < 13 := by
     intro i hiT
-    have hspec := checkCertsAux_spec lo 0 certs hcerts (n + (i : ℕ) - lo) (hidx_lt i)
+    have hspec := q8 lo 0 certs hcerts (n + (i : ℕ) - lo) (hidx_lt i)
     have hb := hbounds i
     have hadd : lo + 0 + (n + (i : ℕ) - lo) = n + (i : ℕ) := by omega
     rw [hadd] at hspec
@@ -400,7 +398,7 @@ theorem OMA.solution : OMA.R_Grimm_grimm_conjecture_R1_H2_R1.H1 := by
     omega
   have hf_inj : Set.InjOn f ↑T := by
     intro i hiT j hjT heq
-    have hidx_eq := filter_getElem_inj hnodup (hidx_lt i) (hidx_lt j)
+    have hidx_eq := q23 hnodup (hidx_lt i) (hidx_lt j)
       (hf_lt13 i hiT) (hf_lt13 j hjT) heq
     have hbi := hbounds i
     have hbj := hbounds j

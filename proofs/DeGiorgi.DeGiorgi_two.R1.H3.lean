@@ -15,13 +15,13 @@ namespace OMA.PlanarLiouville
 open EuclideanGeometry InnerProductSpace MeasureTheory Metric Set Filter
 open scoped Gradient
 
-private abbrev Plane := ℝ²
+private abbrev q1 := ℝ²
 
-private theorem gradient_continuous {u : Plane → ℝ} (hu : ContDiff ℝ 1 u) :
+private theorem q2 {u : q1 → ℝ} (hu : ContDiff ℝ 1 u) :
     Continuous (∇ u) :=
-  (InnerProductSpace.toDual ℝ Plane).symm.continuous.comp (hu.continuous_fderiv one_ne_zero)
+  (InnerProductSpace.toDual ℝ q1).symm.continuous.comp (hu.continuous_fderiv one_ne_zero)
 
-private theorem gradient_compact {u : Plane → ℝ} (hu : HasCompactSupport u) :
+private theorem q3 {u : q1 → ℝ} (hu : HasCompactSupport u) :
     HasCompactSupport (∇ u) := by
   apply hu.mono'
   intro x hx
@@ -30,104 +30,104 @@ private theorem gradient_compact {u : Plane → ℝ} (hu : HasCompactSupport u) 
   intro he
   exact hx (by simp [gradient, he])
 
-private theorem norm_gradient {u : Plane → ℝ} (x : Plane) :
+private theorem q4 {u : q1 → ℝ} (x : q1) :
     ‖∇ u x‖ = ‖fderiv ℝ u x‖ :=
-  (InnerProductSpace.toDual ℝ Plane).symm.norm_map _
+  (InnerProductSpace.toDual ℝ q1).symm.norm_map _
 
-private noncomputable def baseBump : ContDiffBump (0 : Plane) :=
+private noncomputable def q5 : ContDiffBump (0 : q1) :=
   ⟨1, 2, by norm_num, by norm_num⟩
 
-private noncomputable def cutoff (r : ℝ) (x : Plane) : ℝ := baseBump (r⁻¹ • x)
+private noncomputable def q6 (r : ℝ) (x : q1) : ℝ := q5 (r⁻¹ • x)
 
-private theorem cutoff_smooth (r : ℝ) : ContDiff ℝ 1 (cutoff r) := by
-  have h : ContDiff ℝ 1 (fun x : Plane => r⁻¹ • x) := contDiff_id.const_smul _
-  exact baseBump.contDiff.comp h
+private theorem q7 (r : ℝ) : ContDiff ℝ 1 (q6 r) := by
+  have h : ContDiff ℝ 1 (fun x : q1 => r⁻¹ • x) := contDiff_id.const_smul _
+  exact q5.contDiff.comp h
 
-private theorem cutoff_compact {r : ℝ} (hr : 0 < r) : HasCompactSupport (cutoff r) :=
-  baseBump.hasCompactSupport.comp_smul (inv_ne_zero hr.ne')
+private theorem q8 {r : ℝ} (hr : 0 < r) : HasCompactSupport (q6 r) :=
+  q5.hasCompactSupport.comp_smul (inv_ne_zero hr.ne')
 
-private theorem cutoff_bounds (r : ℝ) (x : Plane) : 0 ≤ cutoff r x ∧ cutoff r x ≤ 1 :=
-  ⟨baseBump.nonneg, baseBump.le_one⟩
+private theorem q9 (r : ℝ) (x : q1) : 0 ≤ q6 r x ∧ q6 r x ≤ 1 :=
+  ⟨q5.nonneg, q5.le_one⟩
 
-private theorem cutoff_one {r : ℝ} (hr : 0 < r) {x : Plane}
-    (hx : x ∈ closedBall (0 : Plane) r) : cutoff r x = 1 := by
-  apply baseBump.one_of_mem_closedBall
+private theorem q10 {r : ℝ} (hr : 0 < r) {x : q1}
+    (hx : x ∈ closedBall (0 : q1) r) : q6 r x = 1 := by
+  apply q5.one_of_mem_closedBall
   rw [Metric.mem_closedBall, dist_zero_right, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hr,
-    inv_mul_eq_div, div_le_iff₀ hr, show baseBump.rIn = 1 from rfl, one_mul]
+    inv_mul_eq_div, div_le_iff₀ hr, show q5.rIn = 1 from rfl, one_mul]
   exact mem_closedBall_zero_iff.mp hx
 
-private theorem cutoff_zero {r : ℝ} (hr : 0 < r) {x : Plane}
-    (hx : x ∉ closedBall (0 : Plane) (2 * r)) : cutoff r x = 0 := by
-  apply baseBump.zero_of_le_dist
+private theorem q11 {r : ℝ} (hr : 0 < r) {x : q1}
+    (hx : x ∉ closedBall (0 : q1) (2 * r)) : q6 r x = 0 := by
+  apply q5.zero_of_le_dist
   change 2 ≤ dist (r⁻¹ • x) 0
   rw [dist_zero_right, norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hr,
     inv_mul_eq_div, le_div_iff₀ hr]
   exact le_of_lt (lt_of_not_ge (fun he => hx (mem_closedBall_zero_iff.mpr he)))
 
-private theorem gradient_zero_of_cutoff_zero {r : ℝ} {x : Plane} (h : cutoff r x = 0) :
-    ∇ (cutoff r) x = 0 := by
-  have hmin : IsLocalMin (cutoff r) x :=
-    Eventually.of_forall fun y => by rw [h]; exact (cutoff_bounds r y).1
+private theorem q12 {r : ℝ} {x : q1} (h : q6 r x = 0) :
+    ∇ (q6 r) x = 0 := by
+  have hmin : IsLocalMin (q6 r) x :=
+    Eventually.of_forall fun y => by rw [h]; exact (q9 r y).1
   simp [gradient, hmin.fderiv_eq_zero]
 
-private theorem gradient_zero_of_cutoff_one {r : ℝ} {x : Plane} (h : cutoff r x = 1) :
-    ∇ (cutoff r) x = 0 := by
-  have hmax : IsLocalMax (cutoff r) x :=
-    Eventually.of_forall fun y => by rw [h]; exact (cutoff_bounds r y).2
+private theorem q13 {r : ℝ} {x : q1} (h : q6 r x = 1) :
+    ∇ (q6 r) x = 0 := by
+  have hmax : IsLocalMax (q6 r) x :=
+    Eventually.of_forall fun y => by rw [h]; exact (q9 r y).2
   simp [gradient, hmax.fderiv_eq_zero]
 
-private theorem cutoff_fderiv (r : ℝ) (x : Plane) :
-    fderiv ℝ (cutoff r) x =
-      (fderiv ℝ (fun y : Plane => baseBump y) (r⁻¹ • x)).comp
-        (r⁻¹ • ContinuousLinearMap.id ℝ Plane) := by
-  let L : Plane →L[ℝ] Plane := r⁻¹ • ContinuousLinearMap.id ℝ Plane
-  have hdiff : Differentiable ℝ (fun y : Plane => baseBump y) :=
-    (baseBump.contDiff (n := 1)).differentiable (by norm_num)
+private theorem q14 (r : ℝ) (x : q1) :
+    fderiv ℝ (q6 r) x =
+      (fderiv ℝ (fun y : q1 => q5 y) (r⁻¹ • x)).comp
+        (r⁻¹ • ContinuousLinearMap.id ℝ q1) := by
+  let L : q1 →L[ℝ] q1 := r⁻¹ • ContinuousLinearMap.id ℝ q1
+  have hdiff : Differentiable ℝ (fun y : q1 => q5 y) :=
+    (q5.contDiff (n := 1)).differentiable (by norm_num)
   exact ((hdiff (L x)).hasFDerivAt.comp x L.hasFDerivAt).fderiv
 
-private theorem cutoff_gradient_norm {r : ℝ} (hr : 0 < r) (M : ℝ)
-    (hM : ∀ x : Plane, ‖fderiv ℝ (fun y : Plane => baseBump y) x‖ ≤ M)
-    (x : Plane) : ‖∇ (cutoff r) x‖ ≤ M / r := by
-  rw [norm_gradient, cutoff_fderiv]
+private theorem q15 {r : ℝ} (hr : 0 < r) (M : ℝ)
+    (hM : ∀ x : q1, ‖fderiv ℝ (fun y : q1 => q5 y) x‖ ≤ M)
+    (x : q1) : ‖∇ (q6 r) x‖ ≤ M / r := by
+  rw [q4, q14]
   apply ContinuousLinearMap.opNorm_comp_le _ _ |>.trans
   rw [norm_smul, Real.norm_eq_abs, abs_inv, abs_of_pos hr, ContinuousLinearMap.norm_id, mul_one,
     div_eq_mul_inv]
   exact mul_le_mul_of_nonneg_right (hM _) (inv_nonneg.mpr hr.le)
 
-private theorem compact_gradient_square {u : Plane → ℝ} (hu : HasCompactSupport u) :
+private theorem q16 {u : q1 → ℝ} (hu : HasCompactSupport u) :
     HasCompactSupport (fun x => ‖∇ u x‖ ^ 2) := by
-  apply (gradient_compact hu).mono'
+  apply (q3 hu).mono'
   intro x hx
   apply subset_closure
   change ∇ u x ≠ 0
   intro he
   exact hx (by simp [he])
 
-private theorem cutoff_energy_bound :
-    ∃ K : ℝ, 0 ≤ K ∧ ∀ r : ℝ, 0 < r → (∫ x, ‖∇ (cutoff r) x‖ ^ 2) ≤ K := by
-  obtain ⟨M, hM⟩ := (baseBump.hasCompactSupport.fderiv ℝ).exists_bound_of_continuous
-    ((baseBump.contDiff (n := 1)).continuous_fderiv one_ne_zero)
+private theorem q17 :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ r : ℝ, 0 < r → (∫ x, ‖∇ (q6 r) x‖ ^ 2) ≤ K := by
+  obtain ⟨M, hM⟩ := (q5.hasCompactSupport.fderiv ℝ).exists_bound_of_continuous
+    ((q5.contDiff (n := 1)).continuous_fderiv one_ne_zero)
   have hM0 : 0 ≤ M := (norm_nonneg _).trans (hM 0)
-  let K := 4 * M ^ 2 * (volume : Measure Plane).real (ball 0 1)
+  let K := 4 * M ^ 2 * (volume : Measure q1).real (ball 0 1)
   refine ⟨K, by dsimp [K]; positivity, ?_⟩
   intro r hr
-  have hcompact := compact_gradient_square (cutoff_compact hr)
-  have hcont := (gradient_continuous (cutoff_smooth r)).norm.pow 2
+  have hcompact := q16 (q8 hr)
+  have hcont := (q2 (q7 r)).norm.pow 2
   have hInt := hcont.integrable_of_hasCompactSupport (μ := volume) hcompact
-  have hdim : Module.finrank ℝ Plane = 2 := finrank_euclideanSpace_fin
+  have hdim : Module.finrank ℝ q1 = 2 := finrank_euclideanSpace_fin
   calc
-    _ = ∫ x in closedBall (0 : Plane) (2 * r), ‖∇ (cutoff r) x‖ ^ 2 := by
+    _ = ∫ x in closedBall (0 : q1) (2 * r), ‖∇ (q6 r) x‖ ^ 2 := by
       symm
       apply setIntegral_eq_integral_of_forall_compl_eq_zero
       intro x hx
-      rw [gradient_zero_of_cutoff_zero (cutoff_zero hr hx)]
+      rw [q12 (q11 hr hx)]
       simp
-    _ ≤ ∫ _x in closedBall (0 : Plane) (2 * r), (M / r) ^ 2 := by
+    _ ≤ ∫ _x in closedBall (0 : q1) (2 * r), (M / r) ^ 2 := by
       apply setIntegral_mono_on hInt.integrableOn
         (integrableOn_const (hs := (isCompact_closedBall _ _).measure_lt_top.ne))
         measurableSet_closedBall
       intro x _
-      exact pow_le_pow_left₀ (norm_nonneg _) (cutoff_gradient_norm hr M hM x) 2
+      exact pow_le_pow_left₀ (norm_nonneg _) (q15 hr M hM x) 2
     _ = K := by
       rw [setIntegral_const, smul_eq_mul, Measure.addHaar_real_closedBall _ _ (by positivity), hdim]
       dsimp [K]
@@ -141,30 +141,30 @@ namespace OMA.PlanarLiouville
 open EuclideanGeometry InnerProductSpace MeasureTheory Filter Set Metric
 open scoped Gradient
 
-private noncomputable def energy (v q : Plane → ℝ) (x : Plane) : ℝ :=
+private noncomputable def q18 (v q : q1 → ℝ) (x : q1) : ℝ :=
   (v x) ^ 2 * ‖∇ q x‖ ^ 2
 
-private theorem energy_continuous {v q : Plane → ℝ}
-    (hv : ContDiff ℝ 1 v) (hq : ContDiff ℝ 1 q) : Continuous (energy v q) :=
-  (hv.continuous.pow 2).mul ((gradient_continuous hq).norm.pow 2)
+private theorem q19 {v q : q1 → ℝ}
+    (hv : ContDiff ℝ 1 v) (hq : ContDiff ℝ 1 q) : Continuous (q18 v q) :=
+  (hv.continuous.pow 2).mul ((q2 hq).norm.pow 2)
 
-private theorem energy_nonneg (v q : Plane → ℝ) (x : Plane) : 0 ≤ energy v q x := by
-  unfold energy
+private theorem q20 (v q : q1 → ℝ) (x : q1) : 0 ≤ q18 v q x := by
+  unfold q18
   positivity
 
-private theorem energy_cutoff_integrable {v q η : Plane → ℝ}
+private theorem q21 {v q η : q1 → ℝ}
     (hv : ContDiff ℝ 1 v) (hq : ContDiff ℝ 1 q) (hη : ContDiff ℝ 1 η)
-    (hs : HasCompactSupport η) : Integrable (fun x => (η x) ^ 2 * energy v q x) := by
-  have hx : HasCompactSupport (fun x => (η x) ^ 2 * energy v q x) := by
+    (hs : HasCompactSupport η) : Integrable (fun x => (η x) ^ 2 * q18 v q x) := by
+  have hx : HasCompactSupport (fun x => (η x) ^ 2 * q18 v q x) := by
     apply hs.mono'
     intro x h
     apply subset_closure
     change η x ≠ 0
     intro he
     exact h (by simp [he])
-  exact ((hη.continuous.pow 2).mul (energy_continuous hv hq)).integrable_of_hasCompactSupport hx
+  exact ((hη.continuous.pow 2).mul (q19 hv hq)).integrable_of_hasCompactSupport hx
 
-private theorem young {δ : ℝ} (hδ : 0 < δ) (a b : ℝ) :
+private theorem q22 {δ : ℝ} (hδ : 0 < δ) (a b : ℝ) :
     2 * a * b ≤ δ * a ^ 2 + b ^ 2 / δ := by
   apply sub_nonneg.mp
   have he : δ * a ^ 2 + b ^ 2 / δ - 2 * a * b = (δ * a - b) ^ 2 / δ := by
@@ -173,8 +173,8 @@ private theorem young {δ : ℝ} (hδ : 0 < δ) (a b : ℝ) :
   rw [he]
   exact div_nonneg (sq_nonneg _) hδ.le
 
-private theorem test_gradient {q η : Plane → ℝ} (hq : ContDiff ℝ 1 q)
-    (hη : ContDiff ℝ 1 η) (x : Plane) :
+private theorem q23 {q η : q1 → ℝ} (hq : ContDiff ℝ 1 q)
+    (hη : ContDiff ℝ 1 η) (x : q1) :
     ∇ (fun y => q y * (η y) ^ 2) x =
       (η x) ^ 2 • ∇ q x + (2 * q x * η x) • ∇ η x := by
   have hqd := (hq.differentiable one_ne_zero x)
@@ -190,15 +190,15 @@ private theorem test_gradient {q η : Plane → ℝ} (hq : ContDiff ℝ 1 q)
   congr 1
   ring
 
-private theorem weak_energy_estimate (v q η A : Plane → ℝ) (C δ : ℝ)
+private theorem q24 (v q η A : q1 → ℝ) (C δ : ℝ)
     (hv : ContDiff ℝ 1 v) (hq : ContDiff ℝ 1 q) (hη : ContDiff ℝ 1 η)
     (hηc : HasCompactSupport η) (hvpos : ∀ x, 0 < v x)
     (hη0 : ∀ x, 0 ≤ η x) (hC : ∀ x, |v x * q x| ≤ C) (hδ : 0 < δ)
-    (hweak : ∀ ψ : Plane → ℝ, ContDiff ℝ 1 ψ → HasCompactSupport ψ →
+    (hweak : ∀ ψ : q1 → ℝ, ContDiff ℝ 1 ψ → HasCompactSupport ψ →
       (∫ x, (v x) ^ 2 * inner ℝ (∇ q x) (∇ ψ x)) = 0)
     (hAi : Integrable A) (hA0 : ∀ x, 0 ≤ A x)
-    (hA : ∀ x, ∇ η x ≠ 0 → (η x) ^ 2 * energy v q x ≤ A x) :
-    (∫ x, (η x) ^ 2 * energy v q x) ≤
+    (hA : ∀ x, ∇ η x ≠ 0 → (η x) ^ 2 * q18 v q x ≤ A x) :
+    (∫ x, (η x) ^ 2 * q18 v q x) ≤
       δ * (∫ x, A x) + (C ^ 2 / δ) * (∫ x, ‖∇ η x‖ ^ 2) := by
   let ψ := fun x => q x * (η x) ^ 2
   have hψ : ContDiff ℝ 1 ψ := hq.mul (hη.pow 2)
@@ -211,7 +211,7 @@ private theorem weak_energy_estimate (v q η A : Plane → ℝ) (C δ : ℝ)
     exact hx (by simp [ψ, he])
   let F := fun x => (v x) ^ 2 * inner ℝ (∇ q x) (∇ ψ x)
   have hFc : HasCompactSupport F := by
-    apply (gradient_compact hψc).mono'
+    apply (q3 hψc).mono'
     intro x hx
     apply subset_closure
     change ∇ ψ x ≠ 0
@@ -221,19 +221,19 @@ private theorem weak_energy_estimate (v q η A : Plane → ℝ) (C δ : ℝ)
     rw [he, inner_zero_right, mul_zero]
   have hFi : Integrable F :=
     ((hv.continuous.pow 2).mul
-      ((gradient_continuous hq).inner (gradient_continuous hψ))).integrable_of_hasCompactSupport hFc
+      ((q2 hq).inner (q2 hψ))).integrable_of_hasCompactSupport hFc
   have hFzero : (∫ x, F x) = 0 := hweak ψ hψ hψc
   have hGi : Integrable (fun x => ‖∇ η x‖ ^ 2) :=
-    ((gradient_continuous hη).norm.pow 2).integrable_of_hasCompactSupport (compact_gradient_square hηc)
+    ((q2 hη).norm.pow 2).integrable_of_hasCompactSupport (q16 hηc)
   have hC0 : 0 ≤ C := (abs_nonneg _).trans (hC 0)
-  have hCross (x : Plane) :
-      F x = (η x) ^ 2 * energy v q x +
+  have hCross (x : q1) :
+      F x = (η x) ^ 2 * q18 v q x +
         2 * (η x) * (v x) ^ 2 * (q x) * inner ℝ (∇ q x) (∇ η x) := by
-    simp only [F, ψ, test_gradient hq hη, inner_add_right, real_inner_smul_right,
-      real_inner_self_eq_norm_sq, energy]
+    simp only [F, ψ, q23 hq hη, inner_add_right, real_inner_smul_right,
+      real_inner_self_eq_norm_sq, q18]
     ring
-  have hpoint (x : Plane) :
-      (η x) ^ 2 * energy v q x ≤ F x + δ * A x + (C ^ 2 / δ) * ‖∇ η x‖ ^ 2 := by
+  have hpoint (x : q1) :
+      (η x) ^ 2 * q18 v q x ≤ F x + δ * A x + (C ^ 2 / δ) * ‖∇ η x‖ ^ 2 := by
     rw [hCross]
     by_cases hz : ∇ η x = 0
     · simp only [hz, norm_zero, zero_pow (by decide : 2 ≠ 0), inner_zero_right, mul_zero,
@@ -247,12 +247,12 @@ private theorem weak_energy_estimate (v q η A : Plane → ℝ) (C δ : ℝ)
         _ ≤ _ := mul_le_mul (hC x) (abs_real_inner_le_norm _ _) (abs_nonneg _) hC0
     have hxb := mul_le_mul_of_nonneg_left hb (show 0 ≤ 2 * η x * v x by
       exact mul_nonneg (mul_nonneg (by norm_num) (hη0 x)) (hvpos x).le)
-    have hxy := young hδ (η x * v x * ‖∇ q x‖) (C * ‖∇ η x‖)
+    have hxy := q22 hδ (η x * v x * ‖∇ q x‖) (C * ‖∇ η x‖)
     have hxa := mul_le_mul_of_nonneg_left (hA x hz) hδ.le
-    unfold energy at hxa
+    unfold q18 at hxa
     simp only [div_eq_mul_inv] at hxy ⊢
     nlinarith only [hxb, hxy, hxa]
-  have hi := integral_mono (energy_cutoff_integrable hv hq hη hηc)
+  have hi := integral_mono (q21 hv hq hη hηc)
     ((hFi.add (hAi.const_mul δ)).add (hGi.const_mul (C ^ 2 / δ))) hpoint
   simp only [Pi.add_apply] at hi
   have hsum1 : (∫ x, F x + δ * A x) = (∫ x, F x) + ∫ x, δ * A x :=
@@ -271,47 +271,47 @@ namespace OMA.PlanarLiouville
 open EuclideanGeometry InnerProductSpace MeasureTheory Metric Set Filter
 open scoped Gradient Topology
 
-theorem constant_of_weak_divergence (v q : Plane → ℝ)
+theorem constant_of_weak_divergence (v q : q1 → ℝ)
     (hv : ContDiff ℝ 1 v) (hq : ContDiff ℝ 1 q) (hvpos : ∀ x, 0 < v x)
     (hb : ∃ C : ℝ, ∀ x, |v x * q x| ≤ C)
-    (hweak : ∀ η : Plane → ℝ, ContDiff ℝ 1 η → HasCompactSupport η →
+    (hweak : ∀ η : q1 → ℝ, ContDiff ℝ 1 η → HasCompactSupport η →
       (∫ x, (v x) ^ 2 * inner ℝ (∇ q x) (∇ η x)) = 0) :
     ∃ c : ℝ, ∀ x, q x = c := by
   classical
   obtain ⟨C, hC⟩ := hb
-  obtain ⟨K, hK0, hCut⟩ := cutoff_energy_bound
-  let E := energy v q
+  obtain ⟨K, hK0, hCut⟩ := q17
+  let E := q18 v q
   let r := fun m : ℕ => (m : ℝ) + 1
-  let S := fun m => closedBall (0 : Plane) (r m)
-  let W := fun m x => (cutoff (r m) x) ^ 2 * E x
+  let S := fun m => closedBall (0 : q1) (r m)
+  let W := fun m x => (q6 (r m) x) ^ 2 * E x
   have hp (m : ℕ) : 0 < r m := by dsimp [r]; positivity
   have hS (m : ℕ) : MeasurableSet (S m) := measurableSet_closedBall
-  have hEc : Continuous E := energy_continuous hv hq
-  have hE0 (x : Plane) : 0 ≤ E x := energy_nonneg _ _ _
+  have hEc : Continuous E := q19 hv hq
+  have hE0 (x : q1) : 0 ≤ E x := q20 _ _ _
   have hWi (m : ℕ) : Integrable (W m) :=
-    energy_cutoff_integrable hv hq (cutoff_smooth _) (cutoff_compact (hp m))
-  have hW0 (m : ℕ) (x : Plane) : 0 ≤ W m x :=
+    q21 hv hq (q7 _) (q8 (hp m))
+  have hW0 (m : ℕ) (x : q1) : 0 ≤ W m x :=
     mul_nonneg (sq_nonneg _) (hE0 x)
   have hLocal (m : ℕ) : (∫ x in S m, E x) ≤ ∫ x, W m x := by
     calc
       _ = ∫ x in S m, W m x := by
         apply setIntegral_congr_fun (hS m)
         intro x hx
-        change E x = (cutoff (r m) x) ^ 2 * E x
-        rw [cutoff_one (hp m) hx, one_pow, one_mul]
+        change E x = (q6 (r m) x) ^ 2 * E x
+        rw [q10 (hp m) hx, one_pow, one_mul]
       _ ≤ _ := setIntegral_le_integral (hWi _) (ae_of_all _ (hW0 _))
   have hBound (m : ℕ) : (∫ x in S m, E x) ≤ 4 * C ^ 2 * K := by
-    have h1 := weak_energy_estimate v q (cutoff (r m)) (W m) C (1 / 2)
-      hv hq (cutoff_smooth _) (cutoff_compact (hp m)) hvpos
-      (fun x => (cutoff_bounds _ x).1) hC (by norm_num) hweak (hWi m) (hW0 m) (by simp [W, E])
+    have h1 := q24 v q (q6 (r m)) (W m) C (1 / 2)
+      hv hq (q7 _) (q8 (hp m)) hvpos
+      (fun x => (q9 _ x).1) hC (by norm_num) hweak (hWi m) (hW0 m) (by simp [W, E])
     change (∫ x, W m x) ≤ (1 / 2) * (∫ x, W m x) +
-      (C ^ 2 / (1 / 2)) * (∫ x, ‖∇ (cutoff (r m)) x‖ ^ 2) at h1
+      (C ^ 2 / (1 / 2)) * (∫ x, ‖∇ (q6 (r m)) x‖ ^ 2) at h1
     have h2 := mul_le_mul_of_nonneg_left (hCut (r m) (hp m))
       (by positivity : 0 ≤ C ^ 2 / (1 / 2))
     linarith [hLocal m]
   have hrTop : Tendsto r atTop atTop :=
     tendsto_atTop_add_const_right _ _ tendsto_natCast_atTop_atTop
-  have hCover : AECover (volume : Measure Plane) atTop S := aecover_closedBall hrTop
+  have hCover : AECover (volume : Measure q1) atTop S := aecover_closedBall hrTop
   have hEi : Integrable E := hCover.integrable_of_integral_bounded_of_nonneg_ae
     (4 * C ^ 2 * K)
     (fun m => hEc.continuousOn.integrableOn_compact (isCompact_closedBall _ _))
@@ -329,23 +329,23 @@ theorem constant_of_weak_divergence (v q : Plane → ℝ)
         δ * (∫ x in (S m)ᶜ, E x) + (C ^ 2 / δ) * K := by
       let A := (S m)ᶜ.indicator E
       have hAi : Integrable A := hEi.indicator (hS m).compl
-      have hA0 (x : Plane) : 0 ≤ A x := by
+      have hA0 (x : q1) : 0 ≤ A x := by
         by_cases hx : x ∈ (S m)ᶜ
         · rw [show A x = E x from indicator_of_mem hx _]
           exact hE0 x
         · rw [show A x = 0 from indicator_of_notMem hx _]
-      have hDom (x : Plane) (hx : ∇ (cutoff (r m)) x ≠ 0) : W m x ≤ A x := by
+      have hDom (x : q1) (hx : ∇ (q6 (r m)) x ≠ 0) : W m x ≤ A x := by
         have hxS : x ∈ (S m)ᶜ := fun h =>
-          hx (gradient_zero_of_cutoff_one (cutoff_one (hp m) h))
+          hx (q13 (q10 (hp m) h))
         rw [show A x = E x from indicator_of_mem hxS _]
-        change (cutoff (r m) x) ^ 2 * E x ≤ E x
-        have hη := cutoff_bounds (r m) x
+        change (q6 (r m) x) ^ 2 * E x ≤ E x
+        have hη := q9 (r m) x
         exact mul_le_of_le_one_left (hE0 x) (pow_le_one₀ hη.1 hη.2)
-      have h1 := weak_energy_estimate v q (cutoff (r m)) A C δ
-        hv hq (cutoff_smooth _) (cutoff_compact (hp m)) hvpos
-        (fun x => (cutoff_bounds _ x).1) hC hδ hweak hAi hA0 hDom
+      have h1 := q24 v q (q6 (r m)) A C δ
+        hv hq (q7 _) (q8 (hp m)) hvpos
+        (fun x => (q9 _ x).1) hC hδ hweak hAi hA0 hDom
       change (∫ x, W m x) ≤ δ * (∫ x, A x) +
-        (C ^ 2 / δ) * (∫ x, ‖∇ (cutoff (r m)) x‖ ^ 2) at h1
+        (C ^ 2 / δ) * (∫ x, ‖∇ (q6 (r m)) x‖ ^ 2) at h1
       rw [show (∫ x, A x) = ∫ x in (S m)ᶜ, E x from integral_indicator (hS m).compl] at h1
       have h2 := mul_le_mul_of_nonneg_left (hCut (r m) (hp m))
         (by positivity : 0 ≤ C ^ 2 / δ)
@@ -369,7 +369,7 @@ theorem constant_of_weak_divergence (v q : Plane → ℝ)
   have hAE : E =ᵐ[volume] 0 :=
     (integral_eq_zero_iff_of_nonneg hE0 hEi).mp hI
   have hzero : E = 0 := (hEc.ae_eq_iff_eq volume continuous_zero).mp hAE
-  have hfzero (x : Plane) : fderiv ℝ q x = 0 := by
+  have hfzero (x : q1) : fderiv ℝ q x = 0 := by
     have hx := congrFun hzero x
     change (v x) ^ 2 * ‖∇ q x‖ ^ 2 = 0 at hx
     have hy : ‖∇ q x‖ ^ 2 = 0 :=

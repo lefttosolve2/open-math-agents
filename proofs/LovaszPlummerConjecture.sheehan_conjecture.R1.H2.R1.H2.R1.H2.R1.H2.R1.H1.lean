@@ -2,11 +2,10 @@ import OMAReductions.R_LovaszPlummerConjecture_sheehan_conjecture_R1_H2_R1_H2_R1
 
 /-! Rejoining two or three path segments of a Hamiltonian cycle. -/
 
-namespace OMA.CycleExchange
 
 open SimpleGraph LovaszPlummerConjecture
 
-private theorem splice_hamiltonian {V : Type} {G : SimpleGraph V} {v w : V}
+private theorem q1 {V : Type} {G : SimpleGraph V} {v w : V}
     {p : G.Walk v v} {q : G.Walk w w} (hp : LovaszPlummerConjecture.IsHamiltonianCycle G p)
     (perm : q.support.tail.Perm p.support.tail) (hq : ¬ q.Nil) :
     LovaszPlummerConjecture.IsHamiltonianCycle G q := by
@@ -27,7 +26,7 @@ private theorem splice_hamiltonian {V : Type} {G : SimpleGraph V} {v w : V}
       exact p.tail.end_mem_support
     · exact hx
 
-private theorem two_swap {V : Type} [DecidableEq V] {G : SimpleGraph V}
+private theorem q2 {V : Type} [DecidableEq V] {G : SimpleGraph V}
     {a b c d : V} (ab : G.Adj a b) (cd : G.Adj c d)
     (ac : G.Adj a c) (bd : G.Adj b d) (P : G.Walk b c) (Q : G.Walk d a)
     (oldCycle : LovaszPlummerConjecture.IsHamiltonianCycle G
@@ -41,7 +40,7 @@ private theorem two_swap {V : Type} [DecidableEq V] {G : SimpleGraph V}
       (f ∈ new.edges ↔ f ∈ old.edges) := by
   dsimp only
   refine ⟨?_, ?_, ?_⟩
-  · apply splice_hamiltonian oldCycle
+  · apply q1 oldCycle
     · simp only [Walk.support_cons, List.tail_cons, Walk.support_append, Walk.support_reverse]
       exact (List.reverse_perm P.support).append_right Q.support
     · simp
@@ -57,7 +56,7 @@ private theorem two_swap {V : Type} [DecidableEq V] {G : SimpleGraph V}
   · intro f h1 h2 h3 h4
     simp [Walk.edges_append, h1, h2, h3, h4]
 
-private theorem three_swap {V : Type} [DecidableEq V] {G : SimpleGraph V}
+private theorem q3 {V : Type} [DecidableEq V] {G : SimpleGraph V}
     {a b c d e f : V} (ab : G.Adj a b) (cd : G.Adj c d) (ef : G.Adj e f)
     (ad : G.Adj a d) (eb : G.Adj e b) (cf : G.Adj c f)
     (P : G.Walk b c) (Q : G.Walk d e) (R : G.Walk f a)
@@ -73,7 +72,7 @@ private theorem three_swap {V : Type} [DecidableEq V] {G : SimpleGraph V}
       x ≠ s(a,d) → x ≠ s(e,b) → x ≠ s(c,f) → (x ∈ new.edges ↔ x ∈ old.edges) := by
   dsimp only
   refine ⟨?_, ?_, ?_⟩
-  · apply splice_hamiltonian oldCycle
+  · apply q1 oldCycle
     · simp only [Walk.support_cons, List.tail_cons, Walk.support_append, ← List.append_assoc]
       exact (List.perm_append_comm).append_right R.support
     · simp
@@ -90,7 +89,7 @@ private theorem three_swap {V : Type} [DecidableEq V] {G : SimpleGraph V}
     tauto
 
 
-private theorem split_dart {V : Type} {G : SimpleGraph V} {u v a b : V} (p : G.Walk u v)
+private theorem q4 {V : Type} {G : SimpleGraph V} {u v a b : V} (p : G.Walk u v)
     (ab : G.Adj a b) (h : ⟨(a,b),ab⟩ ∈ p.darts) :
     ∃ P : G.Walk u a, ∃ Q : G.Walk b v, p = P.append (.cons ab Q) := by
   obtain ⟨P,Q,h⟩ := (Walk.isSubwalk_toWalk_iff_mem_darts p ab).mpr h
@@ -98,13 +97,13 @@ private theorem split_dart {V : Type} {G : SimpleGraph V} {u v a b : V} (p : G.W
   rw [h, ← Walk.append_assoc]
   rfl
 
-private theorem rebase {V : Type} {G : SimpleGraph V} {v a b : V}
+private theorem q5 {V : Type} {G : SimpleGraph V} {v a b : V}
     {p : G.Walk v v} (hp : LovaszPlummerConjecture.IsHamiltonianCycle G p)
     (ab : G.Adj a b) (h : ⟨(a,b),ab⟩ ∈ p.darts) :
     ∃ Q : G.Walk b a, LovaszPlummerConjecture.IsHamiltonianCycle G (.cons ab Q) ∧
       (.cons ab Q : G.Walk a a).darts.Perm p.darts := by
-  obtain ⟨A,B,rfl⟩ := split_dart p ab h
-  refine ⟨B.append A, splice_hamiltonian hp ?_ (by simp), ?_⟩
+  obtain ⟨A,B,rfl⟩ := q4 p ab h
+  refine ⟨B.append A, q1 hp ?_ (by simp), ?_⟩
   · rw [Walk.tail_support_append]
     simp only [Walk.support_cons, List.tail_cons, Walk.support_append]
     exact List.perm_append_comm
@@ -112,14 +111,14 @@ private theorem rebase {V : Type} {G : SimpleGraph V} {v a b : V}
     change ((_ :: B.darts) ++ A.darts).Perm _
     exact List.perm_append_comm
 
-private theorem same_start_of_darts {V : Type} {G : SimpleGraph V} {v : V}
+private theorem q6 {V : Type} {G : SimpleGraph V} {v : V}
     {p : G.Walk v v} (hp : p.IsCycle) {d e : G.Dart}
     (hd : d ∈ p.darts) (he : e ∈ p.darts) (h : d.fst = e.fst) : d = e := by
   apply List.inj_on_of_nodup_map (f := fun f : G.Dart => f.fst) _ hd he h
   rw [Walk.map_fst_darts]
   exact hp.nodup_dropLast_support
 
-private theorem same_end_of_darts {V : Type} {G : SimpleGraph V} {v : V}
+private theorem q7 {V : Type} {G : SimpleGraph V} {v : V}
     {p : G.Walk v v} (hp : p.IsCycle) {d e : G.Dart}
     (hd : d ∈ p.darts) (he : e ∈ p.darts) (h : d.snd = e.snd) : d = e := by
   apply List.inj_on_of_nodup_map (f := fun f : G.Dart => f.snd) _ hd he h
@@ -133,7 +132,7 @@ private def localExchange {V : Type} [DecidableEq V] {G : SimpleGraph V} {v : V}
     q.edges.toFinset ≠ p.edges.toFinset ∧
     ∀ f : Sym2 V, (∃ x ∈ f, x ∉ S) → (f ∈ q.edges ↔ f ∈ p.edges)
 
-private theorem avoid_cut {V : Type} {S : Set V} {a b : V} {f : Sym2 V}
+private theorem q8 {V : Type} {S : Set V} {a b : V} {f : Sym2 V}
     (out : ∃ x ∈ f, x ∉ S) (ha : a ∈ S) (hb : b ∈ S) : f ≠ s(a,b) := by
   rintro rfl
   obtain ⟨x, hx, bad⟩ := out
@@ -141,12 +140,12 @@ private theorem avoid_cut {V : Type} {S : Set V} {a b : V} {f : Sym2 V}
   · exact bad ha
   · exact bad hb
 
-private theorem edge_perm_of_dart_perm {V : Type} {G : SimpleGraph V} {u v x y : V}
+private theorem q9 {V : Type} {G : SimpleGraph V} {u v x y : V}
     {p : G.Walk u v} {q : G.Walk x y} (h : p.darts.Perm q.darts) :
     p.edges.Perm q.edges := by
   simpa only [Walk.edges_eq_map_darts] using h.map SimpleGraph.Dart.edge
 
-private theorem localExchange_congr {V : Type} [DecidableEq V] {G : SimpleGraph V} {v w : V}
+private theorem q10 {V : Type} [DecidableEq V] {G : SimpleGraph V} {v w : V}
     {p : G.Walk v v} {q : G.Walk w w} {S : Set V} (h : p.edges.Perm q.edges)
     (hp : localExchange p S) : localExchange q S := by
   have fEq : p.edges.toFinset = q.edges.toFinset := by
@@ -156,20 +155,20 @@ private theorem localExchange_congr {V : Type} [DecidableEq V] {G : SimpleGraph 
   refine ⟨u,r,cyc,?_,fun f out => (pres f out).trans h.mem_iff⟩
   simpa only [fEq] using diff
 
-private theorem two_from_darts {V : Type} [DecidableEq V] {G : SimpleGraph V} {v a b c d : V}
+private theorem q11 {V : Type} [DecidableEq V] {G : SimpleGraph V} {v a b c d : V}
     {p : G.Walk v v} {S : Set V} (hp : LovaszPlummerConjecture.IsHamiltonianCycle G p)
     (ab : G.Adj a b) (cd : G.Adj c d) (ac : G.Adj a c) (bd : G.Adj b d)
     (hAB : ⟨(a,b),ab⟩ ∈ p.darts) (hCD : ⟨(c,d),cd⟩ ∈ p.darts)
     (bc : b ≠ c) (ad : a ≠ d) (ha : a ∈ S) (hb : b ∈ S) (hc : c ∈ S) (hd : d ∈ S) :
     localExchange p S := by
-  obtain ⟨T,hT,perm⟩ := rebase hp ab hAB
+  obtain ⟨T,hT,perm⟩ := q5 hp ab hAB
   have hmember := perm.mem_iff.mpr hCD
   simp only [Walk.darts_cons, List.mem_cons] at hmember
   have cut : ⟨(c,d),cd⟩ ∈ T.darts := by
     refine hmember.resolve_left ?_
     intro h
     exact ac.ne (congrArg (fun edge : G.Dart => edge.fst) h).symm
-  obtain ⟨P,Q,rfl⟩ := split_dart T cd cut
+  obtain ⟨P,Q,rfl⟩ := q4 T cd cut
   have ac_ne : s(a,b) ≠ s(a,c) := by
     intro h
     rcases (Sym2.mk_eq_mk_iff (p := (a,b)) (q := (a,c))).mp h with h|h
@@ -180,12 +179,12 @@ private theorem two_from_darts {V : Type} [DecidableEq V] {G : SimpleGraph V} {v
     rcases (Sym2.mk_eq_mk_iff (p := (a,b)) (q := (b,d))).mp h with h|h
     · exact ab.ne (congrArg Prod.fst h)
     · exact ad (congrArg Prod.fst h)
-  obtain ⟨cyc,ne,edges⟩ := two_swap ab cd ac bd P Q hT ac_ne bd_ne
-  apply localExchange_congr (edge_perm_of_dart_perm perm)
+  obtain ⟨cyc,ne,edges⟩ := q2 ab cd ac bd P Q hT ac_ne bd_ne
+  apply q10 (q9 perm)
   exact ⟨a, Walk.cons ac (P.reverse.append (.cons bd Q)), cyc, ne, fun f out =>
-    edges f (avoid_cut out ha hb) (avoid_cut out hc hd) (avoid_cut out ha hc) (avoid_cut out hb hd)⟩
+    edges f (q8 out ha hb) (q8 out hc hd) (q8 out ha hc) (q8 out hb hd)⟩
 
-private theorem three_ordered {V : Type} [DecidableEq V] {G : SimpleGraph V}
+private theorem q12 {V : Type} [DecidableEq V] {G : SimpleGraph V}
     {a b c d e f : V} {S : Set V} (ab : G.Adj a b) (cd : G.Adj c d) (ef : G.Adj e f)
     (ad : G.Adj a d) (eb : G.Adj e b) (cf : G.Adj c f) (af : G.Adj a f)
     (P : G.Walk b c) (Q : G.Walk d e) (R : G.Walk f a)
@@ -209,18 +208,18 @@ private theorem three_ordered {V : Type} [DecidableEq V] {G : SimpleGraph V}
     rcases (Sym2.mk_eq_mk_iff (p := (a,b)) (q := (c,f))).mp h with h|h
     · exact ac (congrArg Prod.fst h)
     · exact af.ne (congrArg Prod.fst h)
-  obtain ⟨ham,ne,edges⟩ := three_swap ab cd ef ad eb cf P Q R cyc ad_ne eb_ne cf_ne
+  obtain ⟨ham,ne,edges⟩ := q3 ab cd ef ad eb cf P Q R cyc ad_ne eb_ne cf_ne
   exact ⟨a, Walk.cons ad (Q.append (.cons eb (P.append (.cons cf R)))), ham, ne,
-    fun x out => edges x (avoid_cut out ha hb) (avoid_cut out hc hd) (avoid_cut out he hf)
-      (avoid_cut out ha hd) (avoid_cut out he hb) (avoid_cut out hc hf)⟩
+    fun x out => edges x (q8 out ha hb) (q8 out hc hd) (q8 out he hf)
+      (q8 out ha hd) (q8 out he hb) (q8 out hc hf)⟩
 
-private theorem orientation_cases : ∀ (dir : Fin 3 → Bool) (r : Fin 3 → Fin 3),
+private theorem q13 : ∀ (dir : Fin 3 → Bool) (r : Fin 3 → Fin 3),
     (∀ i, dir i = true) ∨ (∀ i, dir i = false) ∨
     (∃ i j, dir i = true ∧ dir j = false ∧ r i ≠ r j) ∨
     ∃ i j, i ≠ j ∧ dir i = dir j ∧ r i = r j := by decide +kernel
 
 
-private theorem uniform_from_darts {V : Type} [DecidableEq V] {G : SimpleGraph V} {v : V}
+private theorem q14 {V : Type} [DecidableEq V] {G : SimpleGraph V} {v : V}
     {p : G.Walk v v} {S : Set V} (hp : LovaszPlummerConjecture.IsHamiltonianCycle G p)
     (u w : Fin 3 → V) (injU : Function.Injective u) (injW : Function.Injective w)
     (adj : ∀ i j, G.Adj (u i) (w j))
@@ -229,32 +228,32 @@ private theorem uniform_from_darts {V : Type} [DecidableEq V] {G : SimpleGraph V
     localExchange p S := by
   let cut (i : Fin 3) : G.Dart := ⟨(u i,w i),adj i i⟩
   have injCut : Function.Injective cut := fun i j eq => injU (congrArg (fun edge : G.Dart => edge.fst) eq)
-  obtain ⟨T,hT,perm⟩ := rebase hp (adj 0 0) (inside 0)
-  apply localExchange_congr (edge_perm_of_dart_perm perm)
+  obtain ⟨T,hT,perm⟩ := q5 hp (adj 0 0) (inside 0)
+  apply q10 (q9 perm)
   have inTail (i : Fin 3) (ne : i ≠ 0) : cut i ∈ T.darts := by
     have h := perm.mem_iff.mpr (inside i)
     change cut i ∈ cut 0 :: T.darts at h
     exact (List.mem_cons.mp h).resolve_left (injCut.ne ne)
   have h1 := inTail 1 (by decide)
   have h2 := inTail 2 (by decide)
-  obtain ⟨P,R,rfl⟩ := split_dart T (adj 1 1) h1
+  obtain ⟨P,R,rfl⟩ := q4 T (adj 1 1) h1
   simp only [Walk.darts_append, Walk.darts_cons, List.mem_append, List.mem_cons] at h2
   change cut 2 ∈ P.darts ∨ cut 2 = cut 1 ∨ cut 2 ∈ R.darts at h2
   rcases h2 with h2 | h2 | h2
-  · obtain ⟨A,B,rfl⟩ := split_dart P (adj 2 2) h2
+  · obtain ⟨A,B,rfl⟩ := q4 P (adj 2 2) h2
     simp only [← Walk.append_assoc, Walk.cons_append] at hT ⊢
-    exact three_ordered (adj 0 0) (adj 2 2) (adj 1 1)
+    exact q12 (adj 0 0) (adj 2 2) (adj 1 1)
       (adj 0 2) (adj 1 0) (adj 2 1) (adj 0 1)
       A B R hT (injW.ne (by decide)) (injU.ne (by decide)) (injU.ne (by decide))
       (hu 0) (hw 0) (hu 2) (hw 2) (hu 1) (hw 1)
   · exact ((by decide : (2 : Fin 3) ≠ 1) (injCut h2)).elim
-  · obtain ⟨B,C,rfl⟩ := split_dart R (adj 2 2) h2
-    exact three_ordered (adj 0 0) (adj 1 1) (adj 2 2)
+  · obtain ⟨B,C,rfl⟩ := q4 R (adj 2 2) h2
+    exact q12 (adj 0 0) (adj 1 1) (adj 2 2)
       (adj 0 1) (adj 2 0) (adj 1 2) (adj 0 2)
       P B C hT (injW.ne (by decide)) (injU.ne (by decide)) (injU.ne (by decide))
       (hu 0) (hw 0) (hu 1) (hw 1) (hu 2) (hw 2)
 
-private theorem orient_and_exchange {V : Type} [DecidableEq V] {G : SimpleGraph V} {v : V}
+private theorem q15 {V : Type} [DecidableEq V] {G : SimpleGraph V} {v : V}
     {p : G.Walk v v} {S : Set V} (hp : LovaszPlummerConjecture.IsHamiltonianCycle G p)
     (l r : Fin 3 ↪ V) (adj : ∀ i j, G.Adj (l i) (r j))
     (hl : ∀ i, l i ∈ S) (hr : ∀ j, r j ∈ S)
@@ -267,30 +266,30 @@ private theorem orient_and_exchange {V : Type} [DecidableEq V] {G : SimpleGraph 
     intro i k sameDir sameRight
     cases h : dir i
     · have hk := sameDir.symm.trans h
-      have eq := same_start_of_darts hp.1 ((selected i).2 h) ((selected k).2 hk)
+      have eq := q6 hp.1 ((selected i).2 h) ((selected k).2 hk)
         (congrArg r sameRight)
       exact l.injective (congrArg (fun edge : G.Dart => edge.snd) eq)
     · have hk := sameDir.symm.trans h
-      have eq := same_end_of_darts hp.1 ((selected i).1 h) ((selected k).1 hk)
+      have eq := q7 hp.1 ((selected i).1 h) ((selected k).1 hk)
         (congrArg r sameRight)
       exact l.injective (congrArg (fun edge : G.Dart => edge.fst) eq)
-  rcases orientation_cases dir j with uni | uni | ⟨i,k,hi,hk,jik⟩ | ⟨i,k,ik,sameDir,sameRight⟩
+  rcases q13 dir j with uni | uni | ⟨i,k,hi,hk,jik⟩ | ⟨i,k,ik,sameDir,sameRight⟩
   · have jin : Function.Injective j := fun i k eq => noRepeat i k ((uni i).trans (uni k).symm) eq
-    exact uniform_from_darts hp l (r ∘ j) l.injective (r.injective.comp jin)
+    exact q14 hp l (r ∘ j) l.injective (r.injective.comp jin)
       (fun i k => adj i (j k)) hl (fun i => hr (j i)) (fun i => (selected i).1 (uni i))
   · have jin : Function.Injective j := fun i k eq => noRepeat i k ((uni i).trans (uni k).symm) eq
-    exact uniform_from_darts hp (r ∘ j) l (r.injective.comp jin) l.injective
+    exact q14 hp (r ∘ j) l (r.injective.comp jin) l.injective
       (fun i k => (adj k (j i)).symm) (fun i => hr (j i)) hl (fun i => (selected i).2 (uni i))
   · have ik : i ≠ k := by
       intro eq
       subst k
       simp [hi] at hk
-    exact two_from_darts hp (adj i (j i)) (adj k (j k)).symm
+    exact q11 hp (adj i (j i)) (adj k (j k)).symm
       (adj i (j k)) (adj k (j i)).symm ((selected i).1 hi) ((selected k).2 hk)
       (r.injective.ne jik) (l.injective.ne ik) (hl i) (hr (j i)) (hr (j k)) (hl k)
   · exact (ik (noRepeat i k sameDir sameRight)).elim
 
-private theorem local_k33_exchange {V : Type} [DecidableEq V] {G : SimpleGraph V} {v : V}
+private theorem q16 {V : Type} [DecidableEq V] {G : SimpleGraph V} {v : V}
     {p : G.Walk v v} {S : Set V} (hp : LovaszPlummerConjecture.IsHamiltonianCycle G p)
     (l r : Fin 3 ↪ V) (adj : ∀ i j, G.Adj (l i) (r j))
     (hl : ∀ i, l i ∈ S) (hr : ∀ j, r j ∈ S)
@@ -306,9 +305,8 @@ private theorem local_k33_exchange {V : Type} [DecidableEq V] {G : SimpleGraph V
     · exact ⟨true, fun _ => (Walk.isSubwalk_toWalk_iff_mem_darts ..).mp fwd, by simp⟩
     · exact ⟨false, by simp, fun _ => (Walk.isSubwalk_toWalk_iff_mem_darts ..).mp rev⟩
   choose dir sel using select
-  exact orient_and_exchange hp l r adj hl hr j dir sel
+  exact q15 hp l r adj hl hr j dir sel
 
-end OMA.CycleExchange
 
 theorem OMA.solution : OMA.R_LovaszPlummerConjecture_sheehan_conjecture_R1_H2_R1_H2_R1_H2_R1_H2_R1.H1 := by
   intro V _ _ G _ v p hp l r adj touch
@@ -317,7 +315,7 @@ theorem OMA.solution : OMA.R_LovaszPlummerConjecture_sheehan_conjecture_R1_H2_R1
     rintro (⟨i,e⟩ | ⟨i,e⟩)
     · exact (h i).1 e.symm
     · exact (h i).2 e.symm
-  obtain ⟨w,q,hq,ne,agrees⟩ := OMA.CycleExchange.local_k33_exchange
+  obtain ⟨w,q,hq,ne,agrees⟩ := q16
     (S := S) hp l r adj (fun i => Or.inl ⟨i,rfl⟩) (fun i => Or.inr ⟨i,rfl⟩) touch
   refine ⟨w,q,hq,ne,?_⟩
   intro x y h

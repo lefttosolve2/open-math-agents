@@ -1,9 +1,9 @@
 import OMAStatements.S_mo_422675
+open Finset Real
 
 open Set ProbabilityTheory
 open OMA.S_mo_422675
 
-namespace MarginOptimization
 private noncomputable abbrev C := (Real.sqrt (2 * Real.pi))⁻¹
 private noncomputable abbrev ρ := gaussianPDFReal 0 1
 
@@ -23,11 +23,11 @@ private lemma dh (x : ℝ) : HasDerivAt ρ (-x * ρ x) x := by
 private lemma slope_bound (x : ℝ) : ‖-x * ρ x‖ ≤ C := by
   have h : |x| ≤ Real.exp (x^2 / 2) := by
     calc |x| ≤ x^2/2+1 := by nlinarith [sq_nonneg (|x|-1),sq_abs x]
-         _ ≤ _ := Real.add_one_le_exp _
+         _ ≤ _ := add_one_le_exp _
   have h' : |x| * Real.exp (-(x^2/2)) ≤ 1 := by
-    rw [Real.exp_neg, ← div_eq_mul_inv, div_le_one (Real.exp_pos _)]
+    rw [exp_neg, ← div_eq_mul_inv, div_le_one (Real.exp_pos _)]
     exact h
-  rw [Real.norm_eq_abs, abs_mul, abs_neg, abs_of_nonneg (gaussianPDFReal_nonneg _ _ _)]
+  rw [norm_eq_abs, abs_mul, abs_neg, abs_of_nonneg (gaussianPDFReal_nonneg _ _ _)]
   change |x| * ρ x ≤ C
   rw [density]
   calc
@@ -53,7 +53,7 @@ private lemma scalar_error (u v : ℝ) :
     (C := C * ‖v-u‖)
     (fun z hz ↦ (lip z).trans (mul_le_mul_of_nonneg_left (abs_sub_left_of_mem_uIcc hz)
       (by unfold C; positivity))) left_mem_uIcc right_mem_uIcc
-  simpa [g, Real.norm_eq_abs, sq, mul_assoc, sub_right_comm] using h
+  simpa [g, norm_eq_abs, sq, mul_assoc, sub_right_comm] using h
 
 private lemma model_error {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] {n : ℕ}
     (A : Fin n → E →L[ℝ] ℝ) (q : Fin n → ℝ) (c w : E) (δ : ℝ) (hr : ‖w-c‖ ≤ δ) :
@@ -71,34 +71,32 @@ private lemma model_error {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
       _ = _ := by ring
   unfold loss linearPart
   rw [← sub_div, ← sub_div, abs_div, abs_of_nonneg (Nat.cast_nonneg n : 0 ≤ (n:ℝ)),
-    ← Finset.sum_sub_distrib, ← Finset.sum_sub_distrib]
+    ← sum_sub_distrib, ← sum_sub_distrib]
   calc
     _ ≤ (∑ i, (C * δ^2) * ‖A i‖^2) / n := by
       gcongr
-      exact (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ one i)
+      exact (abs_sum_le_sum_abs _ _).trans (sum_le_sum fun i _ ↦ one i)
     _ = _ := by rw [← Finset.mul_sum]; ring
 
-theorem result : type_of% @OMA.S_mo_422675.main := by
+theorem OMA.solution : type_of% @OMA.S_mo_422675.main := by
   classical
   constructor
   · intro E _ _ n k hn hk A q cell c δ hc hcenter hr
     have hsub (j : Fin k) := (hc j).exists_isMinOn ⟨c j, hcenter j⟩
       (f := linearPart A q (c j)) (by unfold linearPart; fun_prop)
     choose z hz hmin using hsub
-    have hne : (Finset.univ : Finset (Fin k)).Nonempty := ⟨⟨0,hk⟩, Finset.mem_univ _⟩
-    obtain ⟨best, _, hbest⟩ := Finset.exists_min_image Finset.univ (fun j ↦ loss A q (z j)) hne
-    refine ⟨z, fun j ↦ ⟨hz j, hmin j⟩, best, fun j ↦ hbest j (Finset.mem_univ j), ?_⟩
+    have hne : (univ : Finset (Fin k)).Nonempty := ⟨⟨0,hk⟩, mem_univ _⟩
+    obtain ⟨best, _, hbest⟩ := exists_min_image univ (fun j ↦ loss A q (z j)) hne
+    refine ⟨z, fun j ↦ ⟨hz j, hmin j⟩, best, fun j ↦ hbest j (mem_univ j), ?_⟩
     intro w hw
     obtain ⟨j, hw⟩ := mem_iUnion.mp hw
     have h1 := (abs_le.mp (model_error A q (c j) (z j) δ (hr j _ (hz j)))).2
     have h2 := (abs_le.mp (model_error A q (c j) w δ (hr j _ hw))).1
     have h3 : linearPart A q (c j) (z j) ≤ linearPart A q (c j) w := hmin j hw
-    exact (hbest j (Finset.mem_univ _)).trans (by change _ ≤ _ + 2 * (C * _ / _) * _; linarith)
+    exact (hbest j (mem_univ _)).trans (by change _ ≤ _ + 2 * (C * _ / _) * _; linarith)
   · have hm : StrictMono normalCDF := strictMono_of_deriv_pos (fun x ↦ by
       rw [(cdf_deriv x).deriv]
       exact gaussianPDFReal_pos _ _ _ one_ne_zero)
     exact fun b ↦ ⟨b+1, hm (by linarith)⟩
 
-end MarginOptimization
 
-theorem OMA.solution : type_of% @OMA.S_mo_422675.main := MarginOptimization.result
