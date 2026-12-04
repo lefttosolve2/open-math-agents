@@ -1,0 +1,23 @@
+{
+  "id": "planar-layer-percolation-crossover-exponent",
+  "title": "Does the crossover exponent exist for stacked square-lattice bond percolation?",
+  "statement": "In independent bond percolation on $\\mathbb Z^2\\times\\mathbb Z$, open every nearest-neighbor bond inside a square-lattice layer with probability $p$ and every nearest-neighbor bond between layers with probability $q$, independently. For $0\\le p<1/2$, define $q_c(p)$ as the infimum of $q\\in[0,1]$ for which the origin belongs to an infinite open cluster with positive probability. Here $1/2$ is the critical probability of bond percolation on a single square lattice.\n\nDoes there exist a finite real $\\psi>0$ such that $\\displaystyle\\lim_{p\\uparrow 1/2}\\frac{\\log q_c(p)}{\\log(1/2-p)}=\\psi$?",
+  "why_open": "Gomes, Sanchis and Silva (2020), Section 1.2, Conjecture 1, write “There exists a critical exponent” and specify log-equivalence at the planar threshold. This proposal asks for the existence part in their $d=2$, $s=1$ model. Theorem 1 gives $q_c(p)\\le32(1/2-p)$ for $p$ sufficiently close to $1/2$, hence a lower bound of $1$ on the liminf of the log ratio. Their proof of exponent existence in Theorem 2 applies when the horizontal dimension is at least 11. The simulations described in Section 1.2 estimate the exponent at $2.3\\pm0.1$ in the stacked square-lattice model.",
+  "references": [
+    "https://doi.org/10.1007/s11005-020-01336-3",
+    "https://arxiv.org/pdf/1912.08709#page=2",
+    "https://arxiv.org/abs/1706.07495"
+  ],
+  "fields": [
+    "Statistical Mechanics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and Mathlib to check a proof of the stated limit or its negation. In the finite box $[-r,r]^3\\cap\\mathbb Z^3$, sum independent Bernoulli weights over all bond subsets connecting the origin to the boundary within the box. The origin has a positive probability of an infinite cluster exactly when these probabilities have a uniform positive lower bound over all integers $r\\ge1$. Use the infimum over such $q\\in[0,1]$ and the one-sided real limit in the question.",
+  "proposer": "rpinho",
+  "year": 2020,
+  "authors": [
+    "Pablo A. Gomes",
+    "Rémy Sanchis",
+    "Roger W. C. Silva"
+  ]
+}
