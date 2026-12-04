@@ -28,7 +28,7 @@ namespace OMA.S_oeis_a000001
 
 /-- Two group structures on `Fin n` are isomorphic. -/
 def IsoRel (n : ℕ) (G H : Group (Fin n)) : Prop :=
-  Nonempty (@MulEquiv (Fin n) (Fin n) (letI := G; inferInstance) (letI := H; inferInstance))
+  Nonempty (@MulEquiv (Fin n) (Fin n) G.toMul H.toMul)
 
 /-- `gnu n`: the number of groups of order `n` up to isomorphism (OEIS A000001). -/
 noncomputable def gnu (n : ℕ) : ℕ := Nat.card (Quot (IsoRel n))
