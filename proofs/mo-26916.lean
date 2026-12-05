@@ -109,27 +109,27 @@ theorem quaternion_mk_sub (r i j k r' i' j' k' : R) :
     (⟨r, i, j, k⟩ : Quaternion R) - ⟨r', i', j', k'⟩ =
       ⟨r - r', i - i', j - j', k - k'⟩ := rfl
 
-def normThreeA : Quaternion R := ⟨0, 1, 1, 1⟩
-def normThreeB : Quaternion R := ⟨0, -1, 1, 1⟩
-def normThreeC : Quaternion R := ⟨0, 1, -1, 1⟩
+def q4 : Quaternion R := ⟨0, 1, 1, 1⟩
+def q7 : Quaternion R := ⟨0, -1, 1, 1⟩
+def q9 : Quaternion R := ⟨0, 1, -1, 1⟩
 
-theorem norm_three_a : normSq (normThreeA R) = 3 := by
+theorem norm_three_a : normSq (q4 R) = 3 := by
   rw [normSq_def']
   change (0 : R) ^ 2 + (1 : R) ^ 2 + (1 : R) ^ 2 + (1 : R) ^ 2 = 3
   ring
 
-theorem norm_three_b : normSq (normThreeB R) = 3 := by
+theorem norm_three_b : normSq (q7 R) = 3 := by
   rw [normSq_def']
   change (0 : R) ^ 2 + (-1 : R) ^ 2 + (1 : R) ^ 2 + (1 : R) ^ 2 = 3
   ring
 
-theorem norm_three_c : normSq (normThreeC R) = 3 := by
+theorem norm_three_c : normSq (q9 R) = 3 := by
   rw [normSq_def']
   change (0 : R) ^ 2 + (1 : R) ^ 2 + (-1 : R) ^ 2 + (1 : R) ^ 2 = 3
   ring
 
 
-theorem quaternion_mk_mul_values (r i j k r' i' j' k' a b c d : R)
+theorem q3 (r i j k r' i' j' k' a b c d : R)
     (hr : r * r' - i * i' - j * j' - k * k' = a)
     (hi : r * i' + i * r' + j * k' - k * j' = b)
     (hj : r * j' - i * k' + j * r' + k * i' = c)
@@ -137,34 +137,34 @@ theorem quaternion_mk_mul_values (r i j k r' i' j' k' a b c d : R)
     (⟨r, i, j, k⟩ : Quaternion R) * ⟨r', i', j', k'⟩ = ⟨a, b, c, d⟩ :=
   (quaternion_mk_mul R r i j k r' i' j' k').trans (Quaternion.ext _ _ hr hi hj hk)
 
-theorem quaternion_mk_sub_values (r i j k r' i' j' k' a b c d : R)
+theorem q24 (r i j k r' i' j' k' a b c d : R)
     (hr : r - r' = a) (hi : i - i' = b) (hj : j - j' = c) (hk : k - k' = d) :
     (⟨r, i, j, k⟩ : Quaternion R) - ⟨r', i', j', k'⟩ = ⟨a, b, c, d⟩ :=
   (quaternion_mk_sub R r i j k r' i' j' k').trans (Quaternion.ext _ _ hr hi hj hk)
 
 private theorem normThree_ab :
-    normThreeA R * normThreeB R = ⟨-1, 0, -2, 2⟩ := by
-  unfold normThreeA normThreeB
-  apply quaternion_mk_mul_values <;> ring
+    q4 R * q7 R = ⟨-1, 0, -2, 2⟩ := by
+  unfold q4 q7
+  apply q3 <;> ring
 
 private theorem normThree_ba :
-    normThreeB R * normThreeA R = ⟨-1, 0, 2, -2⟩ := by
-  unfold normThreeA normThreeB
-  apply quaternion_mk_mul_values <;> ring
+    q7 R * q4 R = ⟨-1, 0, 2, -2⟩ := by
+  unfold q4 q7
+  apply q3 <;> ring
 
 private theorem normThree_ac :
-    normThreeA R * normThreeC R = ⟨-1, 2, 0, -2⟩ := by
-  unfold normThreeA normThreeC
-  apply quaternion_mk_mul_values <;> ring
+    q4 R * q9 R = ⟨-1, 2, 0, -2⟩ := by
+  unfold q4 q9
+  apply q3 <;> ring
 
 theorem commutator_norm :
-    normSq (normThreeA R * normThreeB R - normThreeB R * normThreeA R) = 32 := by
-  have hsub : normThreeA R * normThreeB R - normThreeB R * normThreeA R =
+    normSq (q4 R * q7 R - q7 R * q4 R) = 32 := by
+  have hsub : q4 R * q7 R - q7 R * q4 R =
       ⟨0, 0, -4, 4⟩ := by
     calc
       _ = (⟨-1, 0, -2, 2⟩ : Quaternion R) - ⟨-1, 0, 2, -2⟩ :=
         congrArg₂ (· - ·) (normThree_ab R) (normThree_ba R)
-      _ = _ := by apply quaternion_mk_sub_values <;> ring
+      _ = _ := by apply q24 <;> ring
   calc
     _ = normSq (⟨0, 0, -4, 4⟩ : Quaternion R) :=
       congrArg (fun z : Quaternion R => normSq z) hsub
@@ -173,23 +173,23 @@ theorem commutator_norm :
       ring)
 
 theorem product_commutator_norm :
-    normSq ((normThreeA R * normThreeB R) * (normThreeA R * normThreeC R) -
-      (normThreeA R * normThreeC R) * (normThreeA R * normThreeB R)) = 192 := by
-  have habac : (normThreeA R * normThreeB R) * (normThreeA R * normThreeC R) =
+    normSq ((q4 R * q7 R) * (q4 R * q9 R) -
+      (q4 R * q9 R) * (q4 R * q7 R)) = 192 := by
+  have habac : (q4 R * q7 R) * (q4 R * q9 R) =
       ⟨5, 2, 6, 4⟩ := by
     calc
       _ = (⟨-1, 0, -2, 2⟩ : Quaternion R) * ⟨-1, 2, 0, -2⟩ :=
         congrArg₂ (· * ·) (normThree_ab R) (normThree_ac R)
-      _ = _ := by apply quaternion_mk_mul_values <;> ring
-  have hacab : (normThreeA R * normThreeC R) * (normThreeA R * normThreeB R) =
+      _ = _ := by apply q3 <;> ring
+  have hacab : (q4 R * q9 R) * (q4 R * q7 R) =
       ⟨5, -6, -2, -4⟩ := by
     calc
       _ = (⟨-1, 2, 0, -2⟩ : Quaternion R) * ⟨-1, 0, -2, 2⟩ :=
         congrArg₂ (· * ·) (normThree_ac R) (normThree_ab R)
-      _ = _ := by apply quaternion_mk_mul_values <;> ring
+      _ = _ := by apply q3 <;> ring
   have hsub := (congrArg₂ (· - ·) habac hacab).trans
     (show (⟨5, 2, 6, 4⟩ : Quaternion R) - ⟨5, -6, -2, -4⟩ = ⟨0, 8, 8, 8⟩ by
-      apply quaternion_mk_sub_values <;> ring)
+      apply q24 <;> ring)
   calc
     _ = normSq (⟨0, 8, 8, 8⟩ : Quaternion R) :=
       congrArg (fun z : Quaternion R => normSq z) hsub
@@ -198,7 +198,7 @@ theorem product_commutator_norm :
       ring)
 
 theorem product_low_powers (n : Fin 5) :
-    ((normThreeA R * normThreeB R) ^ (n.val + 1)).imJ =
+    ((q4 R * q7 R) ^ (n.val + 1)).imJ =
       ![(-2 : R), 4, 10, -56, 22] n := by
   let q : Quaternion R := ⟨-1, 0, -2, 2⟩
   rw [normThree_ab R]
@@ -207,19 +207,19 @@ theorem product_low_powers (n : Fin 5) :
   have h2 : q ^ 2 = ⟨-7, 0, 4, -4⟩ := by
     refine (pow_succ q 1).trans ((congrArg (fun z => z * q) h1).trans ?_)
     change (⟨-1, 0, -2, 2⟩ : Quaternion R) * ⟨-1, 0, -2, 2⟩ = ⟨-7, 0, 4, -4⟩
-    apply quaternion_mk_mul_values <;> ring
+    apply q3 <;> ring
   have h3 : q ^ 3 = ⟨23, 0, 10, -10⟩ := by
     refine (pow_succ q 2).trans ((congrArg (fun z => z * q) h2).trans ?_)
     change (⟨-7, 0, 4, -4⟩ : Quaternion R) * ⟨-1, 0, -2, 2⟩ = ⟨23, 0, 10, -10⟩
-    apply quaternion_mk_mul_values <;> ring
+    apply q3 <;> ring
   have h4 : q ^ 4 = ⟨17, 0, -56, 56⟩ := by
     refine (pow_succ q 3).trans ((congrArg (fun z => z * q) h3).trans ?_)
     change (⟨23, 0, 10, -10⟩ : Quaternion R) * ⟨-1, 0, -2, 2⟩ = ⟨17, 0, -56, 56⟩
-    apply quaternion_mk_mul_values <;> ring
+    apply q3 <;> ring
   have h5 : q ^ 5 = ⟨-241, 0, 22, -22⟩ := by
     refine (pow_succ q 4).trans ((congrArg (fun z => z * q) h4).trans ?_)
     change (⟨17, 0, -56, 56⟩ : Quaternion R) * ⟨-1, 0, -2, 2⟩ = ⟨-241, 0, 22, -22⟩
-    apply quaternion_mk_mul_values <;> ring
+    apply q3 <;> ring
   fin_cases n
   · exact congrArg (fun z : Quaternion R => z.imJ) h1
   · exact congrArg (fun z : Quaternion R => z.imJ) h2
@@ -227,8 +227,8 @@ theorem product_low_powers (n : Fin 5) :
   · exact congrArg (fun z : Quaternion R => z.imJ) h4
   · exact congrArg (fun z : Quaternion R => z.imJ) h5
 
-theorem generator_product_low_powers_ac (n : Fin 5) :
-    ((normThreeA R * normThreeC R) ^ (n.val + 1)).imI =
+theorem q34 (n : Fin 5) :
+    ((q4 R * q9 R) ^ (n.val + 1)).imI =
       ![(2 : R), -4, -10, 56, -22] n := by
   let q : Quaternion R := ⟨-1, 2, 0, -2⟩
   rw [normThree_ac R]
@@ -237,19 +237,19 @@ theorem generator_product_low_powers_ac (n : Fin 5) :
   have h2 : q ^ 2 = ⟨-7, -4, 0, 4⟩ := by
     refine (pow_succ q 1).trans ((congrArg (fun z => z * q) h1).trans ?_)
     change (⟨-1, 2, 0, -2⟩ : Quaternion R) * ⟨-1, 2, 0, -2⟩ = ⟨-7, -4, 0, 4⟩
-    apply quaternion_mk_mul_values <;> ring
+    apply q3 <;> ring
   have h3 : q ^ 3 = ⟨23, -10, 0, 10⟩ := by
     refine (pow_succ q 2).trans ((congrArg (fun z => z * q) h2).trans ?_)
     change (⟨-7, -4, 0, 4⟩ : Quaternion R) * ⟨-1, 2, 0, -2⟩ = ⟨23, -10, 0, 10⟩
-    apply quaternion_mk_mul_values <;> ring
+    apply q3 <;> ring
   have h4 : q ^ 4 = ⟨17, 56, 0, -56⟩ := by
     refine (pow_succ q 3).trans ((congrArg (fun z => z * q) h3).trans ?_)
     change (⟨23, -10, 0, 10⟩ : Quaternion R) * ⟨-1, 2, 0, -2⟩ = ⟨17, 56, 0, -56⟩
-    apply quaternion_mk_mul_values <;> ring
+    apply q3 <;> ring
   have h5 : q ^ 5 = ⟨-241, -22, 0, 22⟩ := by
     refine (pow_succ q 4).trans ((congrArg (fun z => z * q) h4).trans ?_)
     change (⟨17, 56, 0, -56⟩ : Quaternion R) * ⟨-1, 2, 0, -2⟩ = ⟨-241, -22, 0, 22⟩
-    apply quaternion_mk_mul_values <;> ring
+    apply q3 <;> ring
   fin_cases n
   · exact congrArg (fun z : Quaternion R => z.imI) h1
   · exact congrArg (fun z : Quaternion R => z.imI) h2
@@ -260,7 +260,7 @@ theorem generator_product_low_powers_ac (n : Fin 5) :
 end GeneratorArithmetic
 
 
-theorem large_stabilizer_orbit_signature
+theorem q31
     (N r : ℕ) (size stab : Fin r → ℕ)
     (hN : 6 ≤ N) (hs : ∀ i, 0 < size i) (ht : ∀ i, 2 ≤ stab i)
     (hp : ∀ i, size i * stab i = N)
@@ -363,34 +363,34 @@ open Matrix
 
 variable {R : Type*} [CommRing R]
 
-def splitMatrix (a b : R) (q : Quaternion R) : Matrix (Fin 2) (Fin 2) R :=
+def q1 (a b : R) (q : Quaternion R) : Matrix (Fin 2) (Fin 2) R :=
   !![q.re + a * q.imI - b * q.imK, b * q.imI + q.imJ + a * q.imK;
      b * q.imI - q.imJ + a * q.imK, q.re - a * q.imI + b * q.imK]
 
-theorem splitMatrix_mul (a b : R) (hs : a ^ 2 + b ^ 2 = -1)
+theorem q14 (a b : R) (hs : a ^ 2 + b ^ 2 = -1)
     (x y : Quaternion R) :
-    splitMatrix a b (x * y) = splitMatrix a b x * splitMatrix a b y := by
+    q1 a b (x * y) = q1 a b x * q1 a b y := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [splitMatrix, Matrix.mul_apply, Fin.sum_univ_two]
+    simp [q1, Matrix.mul_apply, Fin.sum_univ_two]
   · linear_combination -(x.imI * y.imI + x.imK * y.imK) * hs
   · linear_combination (x.imK * y.imI - x.imI * y.imK) * hs
   · linear_combination (x.imI * y.imK - x.imK * y.imI) * hs
   · linear_combination -(x.imI * y.imI + x.imK * y.imK) * hs
 
 theorem det_splitMatrix (a b : R) (hs : a ^ 2 + b ^ 2 = -1) (q : Quaternion R) :
-    (splitMatrix a b q).det = normSq q := by
-  simp [splitMatrix, Matrix.det_fin_two, normSq_def']
+    (q1 a b q).det = normSq q := by
+  simp [q1, Matrix.det_fin_two, normSq_def']
   linear_combination -(q.imI ^ 2 + q.imK ^ 2) * hs
 
-theorem splitMatrix_injective [IsDomain R] (a b : R) (hs : a ^ 2 + b ^ 2 = -1)
-    (h2 : (2 : R) ≠ 0) : Function.Injective (splitMatrix a b) := by
+theorem q17 [IsDomain R] (a b : R) (hs : a ^ 2 + b ^ 2 = -1)
+    (h2 : (2 : R) ≠ 0) : Function.Injective (q1 a b) := by
   intro x y h
   have h00 := congrArg (fun M : Matrix (Fin 2) (Fin 2) R => M 0 0) h
   have h01 := congrArg (fun M : Matrix (Fin 2) (Fin 2) R => M 0 1) h
   have h10 := congrArg (fun M : Matrix (Fin 2) (Fin 2) R => M 1 0) h
   have h11 := congrArg (fun M : Matrix (Fin 2) (Fin 2) R => M 1 1) h
-  simp [splitMatrix] at h00 h01 h10 h11
+  simp [q1] at h00 h01 h10 h11
   have hre : x.re = y.re := by
     apply mul_left_cancel₀ h2
     linear_combination h00 + h11
@@ -407,10 +407,10 @@ theorem splitMatrix_injective [IsDomain R] (a b : R) (hs : a ^ 2 + b ^ 2 = -1)
 
 
 theorem splitMatrix_star (a b : R) (q : Quaternion R) :
-    splitMatrix a b (star q) = (splitMatrix a b q).adjugate := by
+    q1 a b (star q) = (q1 a b q).adjugate := by
   rw [Matrix.adjugate_fin_two]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [splitMatrix] <;> ring
+  fin_cases i <;> fin_cases j <;> simp [q1] <;> ring
 
 end SplitQuaternion
 
@@ -449,7 +449,7 @@ theorem imageLine_submodule (M : (Matrix (Fin 2) (Fin 2) F)) (hM : M ≠ 0) (hde
     (imageLine M hM hdet).submodule = M.mulVecLin.range := by
   simp [imageLine, Projectivization.submodule_mk'']
 
-theorem adjugate_mul_eq_zero_of_range_eq (M N : (Matrix (Fin 2) (Fin 2) F)) (hd : N.det = 0)
+theorem q32 (M N : (Matrix (Fin 2) (Fin 2) F)) (hd : N.det = 0)
     (he : M.mulVecLin.range = N.mulVecLin.range) : N.adjugate * M = 0 := by
   apply Matrix.toLin'.injective
   rw [map_zero, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
@@ -480,13 +480,13 @@ end ProjectiveTransport
 
 section ReduceQuaternion
 
-def reduceQuaternion (p : ℕ) (q : Quaternion ℤ) : Quaternion (ZMod p) :=
+def q2 (p : ℕ) (q : Quaternion ℤ) : Quaternion (ZMod p) :=
   ⟨q.re, q.imI, q.imJ, q.imK⟩
 
 theorem reduceQuaternion_mul (p : ℕ) (x y : Quaternion ℤ) :
-    reduceQuaternion p (x * y) = reduceQuaternion p x * reduceQuaternion p y := by
+    q2 p (x * y) = q2 p x * q2 p y := by
   have h :
-      reduceQuaternion p x * reduceQuaternion p y =
+      q2 p x * q2 p y =
         ⟨(x.re : ZMod p) * y.re - (x.imI : ZMod p) * y.imI -
           (x.imJ : ZMod p) * y.imJ - (x.imK : ZMod p) * y.imK,
          (x.re : ZMod p) * y.imI + (x.imI : ZMod p) * y.re +
@@ -516,24 +516,24 @@ theorem reduceQuaternion_mul (p : ℕ) (x y : Quaternion ℤ) :
     rfl
 
 theorem reduceQuaternion_star (p : ℕ) (x : Quaternion ℤ) :
-    reduceQuaternion p (star x) = star (reduceQuaternion p x) := by
+    q2 p (star x) = star (q2 p x) := by
   apply QuaternionAlgebra.ext
-  · change ((star x).re : ZMod p) = (star (reduceQuaternion p x)).re
+  · change ((star x).re : ZMod p) = (star (q2 p x)).re
     rw [Quaternion.re_star, Quaternion.re_star] <;> rfl
-  · change ((star x).imI : ZMod p) = (star (reduceQuaternion p x)).imI
+  · change ((star x).imI : ZMod p) = (star (q2 p x)).imI
     rw [Quaternion.imI_star, Quaternion.imI_star, Int.cast_neg] <;> rfl
-  · change ((star x).imJ : ZMod p) = (star (reduceQuaternion p x)).imJ
+  · change ((star x).imJ : ZMod p) = (star (q2 p x)).imJ
     rw [Quaternion.imJ_star, Quaternion.imJ_star, Int.cast_neg] <;> rfl
-  · change ((star x).imK : ZMod p) = (star (reduceQuaternion p x)).imK
+  · change ((star x).imK : ZMod p) = (star (q2 p x)).imK
     rw [Quaternion.imK_star, Quaternion.imK_star, Int.cast_neg] <;> rfl
 
 theorem normSq_reduceQuaternion (p : ℕ) (x : Quaternion ℤ) :
-    normSq (reduceQuaternion p x) = ((normSq x : ℤ) : ZMod p) := by
+    normSq (q2 p x) = ((normSq x : ℤ) : ZMod p) := by
   rw [Quaternion.normSq_def', Quaternion.normSq_def']
-  simp [reduceQuaternion]
+  simp [q2]
 
-theorem multiple_of_reduction_zero (p : ℕ) (x : Quaternion ℤ)
-    (h : reduceQuaternion p x = 0) : ∃ u : Quaternion ℤ, x = (p : ℤ) • u := by
+theorem q20 (p : ℕ) (x : Quaternion ℤ)
+    (h : q2 p x = 0) : ∃ u : Quaternion ℤ, x = (p : ℤ) • u := by
   have hr : (x.re : ZMod p) = 0 := congrArg (fun q : Quaternion (ZMod p) => q.re) h
   have hi : (x.imI : ZMod p) = 0 := congrArg (fun q : Quaternion (ZMod p) => q.imI) h
   have hj : (x.imJ : ZMod p) = 0 := congrArg (fun q : Quaternion (ZMod p) => q.imJ) h
@@ -544,10 +544,10 @@ theorem multiple_of_reduction_zero (p : ℕ) (x : Quaternion ℤ)
   obtain ⟨k, hk⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp hk
   exact ⟨⟨r, i, j, k⟩, Quaternion.ext _ _ hr hi hj hk⟩
 
-theorem reduceQuaternion_nonzero_of_norm_prime {p : ℕ} (hp : p.Prime)
-    (x : Quaternion ℤ) (hx : normSq x = p) : reduceQuaternion p x ≠ 0 := by
+theorem q19 {p : ℕ} (hp : p.Prime)
+    (x : Quaternion ℤ) (hx : normSq x = p) : q2 p x ≠ 0 := by
   intro h
-  obtain ⟨u, hu⟩ := multiple_of_reduction_zero _ _ h
+  obtain ⟨u, hu⟩ := q20 _ _ h
   rw [hu, normSq_smul] at hx
   have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
   have hdiv : (p : ℤ) * ((p : ℤ) * normSq u) = (p : ℤ) * 1 := by
@@ -592,13 +592,13 @@ variable {p : ℕ} [Fact p.Prime]
 
 def reductionMatrix (a b : ZMod p) (hs : a ^ 2 + b ^ 2 = -1) :
     Quaternion ℤ →* (Matrix (Fin 2) (Fin 2) (ZMod p)) where
-  toFun q := splitMatrix a b (reduceQuaternion p q)
+  toFun q := q1 a b (q2 p q)
   map_one' := by
     ext i j
     fin_cases i <;> fin_cases j <;>
-      simp [reduceQuaternion, splitMatrix, Matrix.one_apply, Quaternion.re_one,
+      simp [q2, q1, Matrix.one_apply, Quaternion.re_one,
         Quaternion.imI_one, Quaternion.imJ_one, Quaternion.imK_one]
-  map_mul' x y := by rw [reduceQuaternion_mul, splitMatrix_mul a b hs]
+  map_mul' x y := by rw [reduceQuaternion_mul, q14 a b hs]
 
 theorem projective_word_transport
     {A : Type*} (s : A → Quaternion ℤ)
@@ -615,15 +615,15 @@ theorem projective_word_transport
     have hp : p.Prime := Fact.out
     constructor
     · intro h
-      apply reduceQuaternion_nonzero_of_norm_prime hp z hz
-      apply splitMatrix_injective a b hs h2
-      have h0 : splitMatrix a b (0 : Quaternion (ZMod p)) = 0 := by
+      apply q19 hp z hz
+      apply q17 a b hs h2
+      have h0 : q1 a b (0 : Quaternion (ZMod p)) = 0 := by
         ext i j
         fin_cases i <;> fin_cases j <;>
-          simp [splitMatrix, Quaternion.re_zero, Quaternion.imI_zero,
+          simp [q1, Quaternion.re_zero, Quaternion.imI_zero,
             Quaternion.imJ_zero, Quaternion.imK_zero]
       exact h.trans h0.symm
-    · change (splitMatrix a b (reduceQuaternion p z)).det = 0
+    · change (q1 a b (q2 p z)).det = 0
       rw [det_splitMatrix a b hs, normSq_reduceQuaternion, hz]
       simp
   obtain ⟨hxn, hxd⟩ := hv x hx
@@ -647,23 +647,23 @@ theorem projective_word_transport
   have hM : M.submodule = (Ψ y).mulVecLin.range := imageLine_submodule _ _ _
   have hrange : ((U : (Matrix (Fin 2) (Fin 2) (ZMod p))) * Ψ x).mulVecLin.range = (Ψ y).mulVecLin.range := by
     rw [← projective_smul_range U L (Ψ x) hL, hU, hgL, hM]
-  have hzero := adjugate_mul_eq_zero_of_range_eq _ _ hyd hrange
+  have hzero := q32 _ _ hyd hrange
   have hstar : Ψ (star y) = (Ψ y).adjugate := by
-    change splitMatrix a b (reduceQuaternion p (star y)) =
-      (splitMatrix a b (reduceQuaternion p y)).adjugate
+    change q1 a b (q2 p (star y)) =
+      (q1 a b (q2 p y)).adjugate
     rw [reduceQuaternion_star, splitMatrix_star]
   have hz : Ψ (star y * ((w.map s).prod * x)) = 0 := by
     rw [map_mul, map_mul, hstar, ← Uval]
     exact hzero
-  have hzero' : reduceQuaternion p (star y * ((w.map s).prod * x)) = 0 := by
-    apply splitMatrix_injective a b hs h2
-    have h0 : splitMatrix a b (0 : Quaternion (ZMod p)) = 0 := by
+  have hzero' : q2 p (star y * ((w.map s).prod * x)) = 0 := by
+    apply q17 a b hs h2
+    have h0 : q1 a b (0 : Quaternion (ZMod p)) = 0 := by
       ext i j
       fin_cases i <;> fin_cases j <;>
-        simp [splitMatrix, Quaternion.re_zero, Quaternion.imI_zero,
+        simp [q1, Quaternion.re_zero, Quaternion.imI_zero,
           Quaternion.imJ_zero, Quaternion.imK_zero]
     exact hz.trans h0.symm
-  exact ⟨w, multiple_of_reduction_zero _ _ hzero'⟩
+  exact ⟨w, q20 _ _ hzero'⟩
 
 end GlobalWordTransport
 
@@ -672,11 +672,11 @@ section TwoFixedPoints
 
 open MulAction
 
-def exceptionalPoints (G X : Type*) [Group G] [MulAction G X] :=
+def q15 (G X : Type*) [Group G] [MulAction G X] :=
   {x : X // ∃ g : G, g ≠ 1 ∧ g • x = x}
 
 instance (G X : Type*) [Group G] [MulAction G X] :
-    MulAction G (exceptionalPoints G X) where
+    MulAction G (q15 G X) where
   smul g x := ⟨g • x.val, by
     obtain ⟨h, hne, hfix⟩ := x.property
     refine ⟨g * h * g⁻¹, ?_, ?_⟩
@@ -690,7 +690,7 @@ instance (G X : Type*) [Group G] [MulAction G X] :
 
 def exceptionalFixedEquiv {G X : Type*} [Group G] [MulAction G X]
     (g : G) (hne : g ≠ 1) :
-    fixedBy (exceptionalPoints G X) g ≃ fixedBy X g where
+    fixedBy (q15 G X) g ≃ fixedBy X g where
   toFun x := ⟨x.val.val, congrArg Subtype.val x.property⟩
   invFun x := ⟨⟨x.val, ⟨g, hne, x.property⟩⟩, Subtype.ext x.property⟩
   left_inv x := by ext; rfl
@@ -698,20 +698,20 @@ def exceptionalFixedEquiv {G X : Type*} [Group G] [MulAction G X]
 
 theorem exceptionalPoints_finite {G X : Type*} [Group G] [Finite G] [MulAction G X]
     (hfixed : ∀ g : G, g ≠ 1 → Nat.card (fixedBy X g) = 2) :
-    Finite (exceptionalPoints G X) := by
+    Finite (q15 G X) := by
   classical
   let T := {g : G // g ≠ 1}
   letI : Finite T := inferInstanceAs (Finite {g : G // g ≠ 1})
   letI (g : T) : Finite (fixedBy X g.val) :=
     Nat.finite_of_card_ne_zero (by rw [hfixed g.val g.property]; decide)
-  let f (x : exceptionalPoints G X) : Σ g : T, fixedBy X g.val :=
+  let f (x : q15 G X) : Σ g : T, fixedBy X g.val :=
     ⟨⟨Classical.choose x.property, (Classical.choose_spec x.property).1⟩,
       ⟨x.val, (Classical.choose_spec x.property).2⟩⟩
   apply Finite.of_injective f
   intro x y he
   exact Subtype.ext (congrArg (fun q : Σ g : T, fixedBy X g.val => q.2.val) he)
 
-theorem stabilizer_card_eq_of_same_orbit {G X : Type*} [Group G] [MulAction G X]
+theorem q27 {G X : Type*} [Group G] [MulAction G X]
     (x y : X) (h : (Quotient.mk'' x : MulAction.orbitRel.Quotient G X) = Quotient.mk'' y) :
     Nat.card (stabilizer G x) = Nat.card (stabilizer G y) := by
   obtain ⟨g, hg⟩ := Quotient.exact h
@@ -741,12 +741,12 @@ theorem exceptional_orbit_budget {G X : Type*} [Group G] [MulAction G X]
     (Finset.mem_univ (1 : G)), hs]
   simp [MulAction.fixedBy_one_eq_univ, Nat.mul_comm, Nat.add_comm] <;> omega
 
-theorem common_fixed_point_of_large_orders {G X : Type*} [Group G] [Finite G]
+theorem q25 {G X : Type*} [Group G] [Finite G]
     [MulAction G X] (hfixed : ∀ g : G, g ≠ 1 → Nat.card (fixedBy X g) = 2)
     (g h : G) (hg : 6 ≤ orderOf g) (hh : 6 ≤ orderOf h) :
     ∃ x : X, g • x = x ∧ h • x = x := by
   classical
-  let E := exceptionalPoints G X
+  let E := q15 G X
   letI : Finite E := exceptionalPoints_finite hfixed
   let Q := MulAction.orbitRel.Quotient G E
   letI := Fintype.ofFinite Q
@@ -820,11 +820,11 @@ theorem common_fixed_point_of_large_orders {G X : Type*} [Group G] [Finite G]
     have he : stab (enum (quotient z)) = Nat.card (stabilizer G z) := by
       change Nat.card (stabilizer G (enum.symm (enum (quotient z))).out) = _
       rw [Equiv.symm_apply_apply]
-      apply stabilizer_card_eq_of_same_orbit
+      apply q27
       exact Quotient.out_eq' (quotient z)
     rw [he]
     exact ha.trans hc
-  have hsig := large_stabilizer_orbit_signature N n size stab hN hs ht hp hsumBudget
+  have hsig := q31 N n size stab hN hs ht hp hsumBudget
     (enum (quotient x)) (hstab x g hg hx)
   have memSelf (z : E) : z ∈ (quotient z).orbit := by
     rw [orbitRel.Quotient.mem_orbit]
@@ -876,7 +876,7 @@ private lemma dickson_not_dvd_orderOf {p : ℕ} {G : Type*} [Group G] [Finite G]
     (hG_tame : ¬p ∣ Nat.card G) (g : G) : ¬p ∣ orderOf g :=
   fun h ↦ hG_tame (h.trans (orderOf_dvd_natCard g))
 
-private lemma dickson_mk_eq_one_of_toLin_eq_smul {F : Type*} [Field F]
+private lemma q11 {F : Type*} [Field F]
     (A : GL (Fin 2) F) (a : F)
     (h : (↑(Matrix.GeneralLinearGroup.toLin A) : Module.End F (Fin 2 → F)) = a • 1) :
     Matrix.ProjGenLinGroup.mk A = 1 := by
@@ -924,7 +924,7 @@ private lemma dickson_exists_two_eigenvalues
       simpa only [Module.End.eigenspace_def] using hea
     exact LinearMap.ker_eq_top.mp hker
 
-private lemma dickson_finrank_eigenspace_eq_one
+private lemma q12
     {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] (f : Module.End F V) (hdim : Module.finrank F V = 2)
     (hnonscalar : ∀ a : F, f ≠ a • 1) {a : F} (ha : f.HasEigenvalue a) :
@@ -944,7 +944,7 @@ private lemma dickson_finrank_eigenspace_eq_one
     exact LinearMap.ker_eq_top.mp hker
   omega
 
-private lemma dickson_fixed_hasEigenvector {F : Type*} [Field F]
+private lemma q8 {F : Type*} [Field F]
     (A : GL (Fin 2) F)
     (x : MulAction.fixedBy (Projectivization F (Fin 2 → F))
       (Matrix.ProjGenLinGroup.mk A)) :
@@ -967,15 +967,15 @@ private lemma dickson_card_fixedBy_mk {F : Type*} [Field F] [IsAlgClosed F]
       (Matrix.ProjGenLinGroup.mk A)) = 2 := by
   let f : Module.End F (Fin 2 → F) := Matrix.GeneralLinearGroup.toLin A
   have hnonscalar : ∀ a : F, f ≠ a • 1 := fun a ha =>
-    hne (dickson_mk_eq_one_of_toLin_eq_smul A a ha)
+    hne (q11 A a ha)
   let E := {a : F // f.HasEigenvalue a}
   let ev : MulAction.fixedBy (Projectivization F (Fin 2 → F))
       (Matrix.ProjGenLinGroup.mk A) → E := fun x =>
-    ⟨Classical.choose (dickson_fixed_hasEigenvector A x),
+    ⟨Classical.choose (q8 A x),
       Module.End.hasEigenvalue_of_hasEigenvector
-        (Classical.choose_spec (dickson_fixed_hasEigenvector A x))⟩
+        (Classical.choose_spec (q8 A x))⟩
   have hev (x) : f.HasEigenvector (ev x).1 x.1.rep := by
-    exact Classical.choose_spec (dickson_fixed_hasEigenvector A x)
+    exact Classical.choose_spec (q8 A x)
   have hinj : Function.Injective ev := by
     intro x y hxy
     apply Subtype.ext
@@ -991,12 +991,12 @@ private lemma dickson_card_fixedBy_mk {F : Type*} [Field F] [IsAlgClosed F]
     have hxeq : x.1.submodule = f.eigenspace (ev x).1 :=
       Submodule.eq_of_le_of_finrank_eq hxle <| by
         rw [Projectivization.finrank_submodule]
-        exact (dickson_finrank_eigenspace_eq_one f (Module.finrank_fin_fun F)
+        exact (q12 f (Module.finrank_fin_fun F)
           hnonscalar (ev x).2).symm
     have hyeq : y.1.submodule = f.eigenspace (ev y).1 :=
       Submodule.eq_of_le_of_finrank_eq hyle <| by
         rw [Projectivization.finrank_submodule]
-        exact (dickson_finrank_eigenspace_eq_one f (Module.finrank_fin_fun F)
+        exact (q12 f (Module.finrank_fin_fun F)
           hnonscalar (ev y).2).symm
     exact hxeq.trans <| (congrArg (fun z : E => f.eigenspace z.1) hxy).trans hyeq.symm
   let vec : E → Fin 2 → F := fun a =>
@@ -1090,7 +1090,7 @@ theorem pgl_faithful (F : Type*) [Field F] :
       simpa [f, LinearIndependent.pair_iff' hv, Projectivization.PGL.mk_smul_mk,
         Projectivization.mk_eq_mk_iff', Matrix.GeneralLinearGroup.toLin_apply,
         Matrix.smul_eq_mulVec] using! hfix
-  exact dickson_mk_eq_one_of_toLin_eq_smul A c hc
+  exact q11 A c hc
 
 theorem pgl_map_injective {F L : Type*} [Field F] [Field L] (e : F →+* L) :
     Function.Injective (Matrix.ProjGenLinGroup.map (n := Fin 2) e) := by
@@ -1117,15 +1117,15 @@ theorem pgl_map_injective {F L : Type*} [Field F] [Field L] (e : F →+* L) :
   rw [Matrix.ProjGenLinGroup.mk_eq_one, Matrix.GeneralLinearGroup.center_eq_range_scalar]
   exact ⟨Units.mk0 r hr0, by ext i j; simp [hA]⟩
 
-theorem no_common_fixed_point_of_commutator {F : Type*} [Field F]
+theorem q10 {F : Type*} [Field F]
     (A B : GL (Fin 2) F)
     (hd : (((A : Matrix (Fin 2) (Fin 2) F) * (B : Matrix (Fin 2) (Fin 2) F)) -
       ((B : Matrix (Fin 2) (Fin 2) F) * (A : Matrix (Fin 2) (Fin 2) F))).det ≠ 0) :
     ∀ x : Projectivization F (Fin 2 → F),
       Matrix.ProjGenLinGroup.mk A • x = x → Matrix.ProjGenLinGroup.mk B • x = x → False := by
   intro x ha hb
-  obtain ⟨a, ha⟩ := dickson_fixed_hasEigenvector A ⟨x, ha⟩
-  obtain ⟨b, hb⟩ := dickson_fixed_hasEigenvector B ⟨x, hb⟩
+  obtain ⟨a, ha⟩ := q8 A ⟨x, ha⟩
+  obtain ⟨b, hb⟩ := q8 B ⟨x, hb⟩
   let am := (A : Matrix (Fin 2) (Fin 2) F)
   let bm := (B : Matrix (Fin 2) (Fin 2) F)
   have ha' : am.mulVecLin x.rep = a • x.rep := ha.apply_eq_smul
@@ -1186,7 +1186,7 @@ private lemma dickson_card_fixedBy_subgroup (G : Subgroup (PGL(2, (AlgebraicClos
   simpa only [Subgroup.orderOf_coe] using dickson_not_dvd_orderOf hG_tame g
 
 
-theorem pgl_transitive_from_large_orders
+theorem q29
     (G : Subgroup PGL(2, ZMod p)) (g h : G)
     (hg : 6 ≤ orderOf g) (hh : 6 ≤ orderOf h)
     (hclosure : ∀ x : Projectivization (AlgebraicClosure (ZMod p)) (Fin 2 → (AlgebraicClosure (ZMod p))),
@@ -1208,7 +1208,7 @@ theorem pgl_transitive_from_large_orders
   have hpG : p ∣ Nat.card G := by
     by_contra hG
     have hG' : ¬ p ∣ Nat.card G' := by rwa [← hcard]
-    obtain ⟨x, hxg, hxh⟩ := common_fixed_point_of_large_orders
+    obtain ⟨x, hxg, hxh⟩ := q25
       (G := G') (X := Projectivization (AlgebraicClosure (ZMod p)) (Fin 2 → (AlgebraicClosure (ZMod p))))
       (dickson_card_fixedBy_subgroup p G' hG') (e g) (e h)
       (by
@@ -1240,37 +1240,37 @@ variable {F : Type*} [Field F]
 
 
 theorem splitMatrix_coe (a b x : F) :
-    splitMatrix a b (x : Quaternion F) = Matrix.scalar (Fin 2) x := by
+    q1 a b (x : Quaternion F) = Matrix.scalar (Fin 2) x := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [splitMatrix, Matrix.scalar_apply, Matrix.diagonal_apply]
+    simp [q1, Matrix.scalar_apply, Matrix.diagonal_apply]
 
 def splitMatrixHom (a b : F) (hs : a ^ 2 + b ^ 2 = -1) : Quaternion F →* (Matrix (Fin 2) (Fin 2) F) where
-  toFun := splitMatrix a b
+  toFun := q1 a b
   map_one' := by
     rw [← Quaternion.coe_one, splitMatrix_coe, map_one]
-  map_mul' := splitMatrix_mul a b hs
+  map_mul' := q14 a b hs
 
-def quaternionGL (a b : F) (hs : a ^ 2 + b ^ 2 = -1) (q : Quaternion F)
+def q5 (a b : F) (hs : a ^ 2 + b ^ 2 = -1) (q : Quaternion F)
     (hq : normSq q ≠ 0) : GL (Fin 2) F :=
-  Matrix.GeneralLinearGroup.mkOfDetNeZero (splitMatrix a b q) (by rwa [det_splitMatrix a b hs])
+  Matrix.GeneralLinearGroup.mkOfDetNeZero (q1 a b q) (by rwa [det_splitMatrix a b hs])
 
-theorem exists_scalar_of_projective_pow_one
+theorem q23
     (a b : F) (hs : a ^ 2 + b ^ 2 = -1) (h2 : (2 : F) ≠ 0)
     (q : Quaternion F) (hq : normSq q ≠ 0) (n : ℕ)
-    (hn : (Matrix.ProjGenLinGroup.mk (quaternionGL a b hs q hq)) ^ n = 1) :
+    (hn : (Matrix.ProjGenLinGroup.mk (q5 a b hs q hq)) ^ n = 1) :
     ∃ u : F, q ^ n = (u : Quaternion F) := by
   rw [← map_pow, Matrix.ProjGenLinGroup.mk_eq_one,
     Matrix.GeneralLinearGroup.center_eq_range_scalar] at hn
   obtain ⟨u, hu⟩ := hn
-  refine ⟨u.val, splitMatrix_injective a b hs h2 ?_⟩
+  refine ⟨u.val, q17 a b hs h2 ?_⟩
   have hcast := congrArg (fun A : GL (Fin 2) F => (A : (Matrix (Fin 2) (Fin 2) F))) hu
-  change splitMatrix a b (q ^ n) = _
+  change q1 a b (q ^ n) = _
   rw [splitMatrix_coe]
   change splitMatrixHom a b hs (q ^ n) = _
   rw [map_pow]
-  change splitMatrix a b q ^ n = Matrix.scalar (Fin 2) u.val
-  simpa [quaternionGL, Matrix.GeneralLinearGroup.coe_scalar] using hcast.symm
+  change q1 a b q ^ n = Matrix.scalar (Fin 2) u.val
+  simpa [q5, Matrix.GeneralLinearGroup.coe_scalar] using hcast.symm
 
 theorem pure_quaternion_square (q : Quaternion F) (h : q.re = 0) :
     q * q = ((-normSq q : F) : Quaternion F) := by
@@ -1279,78 +1279,78 @@ theorem pure_quaternion_square (q : Quaternion F) (h : q.re = 0) :
       Quaternion.imK_mul, Quaternion.re_coe, Quaternion.imI_coe, Quaternion.imJ_coe,
       Quaternion.imK_coe, normSq_def', h, zero_mul, mul_zero] <;> ring
 
-theorem projective_quaternion_involutive
+theorem q28
     (a b : F) (hs : a ^ 2 + b ^ 2 = -1) (q : Quaternion F)
     (hqr : q.re = 0) (hq : normSq q ≠ 0) :
-    (Matrix.ProjGenLinGroup.mk (quaternionGL a b hs q hq))⁻¹ =
-      Matrix.ProjGenLinGroup.mk (quaternionGL a b hs q hq) := by
+    (Matrix.ProjGenLinGroup.mk (q5 a b hs q hq))⁻¹ =
+      Matrix.ProjGenLinGroup.mk (q5 a b hs q hq) := by
   apply inv_eq_of_mul_eq_one_right
   rw [← map_mul, Matrix.ProjGenLinGroup.mk_eq_one,
     Matrix.GeneralLinearGroup.center_eq_range_scalar]
   refine ⟨Units.mk0 (-normSq q) (neg_ne_zero.mpr hq), Units.ext ?_⟩
-  change Matrix.scalar (Fin 2) (-normSq q) = splitMatrix a b q * splitMatrix a b q
-  rw [← splitMatrix_mul a b hs, pure_quaternion_square q hqr, splitMatrix_coe]
+  change Matrix.scalar (Fin 2) (-normSq q) = q1 a b q * q1 a b q
+  rw [← q14 a b hs, pure_quaternion_square q hqr, splitMatrix_coe]
 
-def normThreeGenerator (R : Type*) [CommRing R] (k : Fin 3) : Quaternion R :=
-  ![normThreeA R, normThreeB R, normThreeC R] k
+def q6 (R : Type*) [CommRing R] (k : Fin 3) : Quaternion R :=
+  ![q4 R, q7 R, q9 R] k
 
-theorem normThreeGenerator_norm (R : Type*) [CommRing R] (k : Fin 3) :
-    normSq (normThreeGenerator R k) = 3 := by
-  fin_cases k <;> simp [normThreeGenerator, norm_three_a, norm_three_b, norm_three_c]
+theorem q16 (R : Type*) [CommRing R] (k : Fin 3) :
+    normSq (q6 R k) = 3 := by
+  fin_cases k <;> simp [q6, norm_three_a, norm_three_b, norm_three_c]
 
 theorem normThreeGenerator_re (R : Type*) [CommRing R] (k : Fin 3) :
-    (normThreeGenerator R k).re = 0 := by
+    (q6 R k).re = 0 := by
   fin_cases k <;> rfl
 
-theorem quaternionGL_mul (a b : F) (hs : a ^ 2 + b ^ 2 = -1) (q r : Quaternion F)
+theorem q22 (a b : F) (hs : a ^ 2 + b ^ 2 = -1) (q r : Quaternion F)
     (hq : normSq q ≠ 0) (hr : normSq r ≠ 0) :
-    quaternionGL a b hs q hq * quaternionGL a b hs r hr =
-      quaternionGL a b hs (q * r) (by rw [map_mul]; exact mul_ne_zero hq hr) := by
+    q5 a b hs q hq * q5 a b hs r hr =
+      q5 a b hs (q * r) (by rw [map_mul]; exact mul_ne_zero hq hr) := by
   apply Units.ext
-  change splitMatrix a b q * splitMatrix a b r = splitMatrix a b (q * r)
-  exact (splitMatrix_mul a b hs q r).symm
+  change q1 a b q * q1 a b r = q1 a b (q * r)
+  exact (q14 a b hs q r).symm
 
-theorem quaternionGL_commutator_det (a b : F) (hs : a ^ 2 + b ^ 2 = -1)
+theorem q18 (a b : F) (hs : a ^ 2 + b ^ 2 = -1)
     (q r : Quaternion F) (hq : normSq q ≠ 0) (hr : normSq r ≠ 0) :
-    (((quaternionGL a b hs q hq : (Matrix (Fin 2) (Fin 2) F)) * (quaternionGL a b hs r hr : (Matrix (Fin 2) (Fin 2) F))) -
-     ((quaternionGL a b hs r hr : (Matrix (Fin 2) (Fin 2) F)) * (quaternionGL a b hs q hq : (Matrix (Fin 2) (Fin 2) F)))).det =
+    (((q5 a b hs q hq : (Matrix (Fin 2) (Fin 2) F)) * (q5 a b hs r hr : (Matrix (Fin 2) (Fin 2) F))) -
+     ((q5 a b hs r hr : (Matrix (Fin 2) (Fin 2) F)) * (q5 a b hs q hq : (Matrix (Fin 2) (Fin 2) F)))).det =
       normSq (q * r - r * q) := by
-  change ((splitMatrix a b q * splitMatrix a b r) -
-    (splitMatrix a b r * splitMatrix a b q)).det = _
-  rw [← splitMatrix_mul a b hs, ← splitMatrix_mul a b hs]
-  have hsub : splitMatrix a b (q * r - r * q) =
-      splitMatrix a b (q * r) - splitMatrix a b (r * q) := by
+  change ((q1 a b q * q1 a b r) -
+    (q1 a b r * q1 a b q)).det = _
+  rw [← q14 a b hs, ← q14 a b hs]
+  have hsub : q1 a b (q * r - r * q) =
+      q1 a b (q * r) - q1 a b (r * q) := by
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [splitMatrix] <;> ring
+    fin_cases i <;> fin_cases j <;> simp [q1] <;> ring
   rw [← hsub, det_splitMatrix a b hs]
 
 
-theorem large_projective_order_of_powers {F : Type*} [Field F]
+theorem q13 {F : Type*} [Field F]
     [Finite (Matrix.ProjGenLinGroup (Fin 2) F)]
     (a b : F) (hs : a ^ 2 + b ^ 2 = -1) (h2 : (2 : F) ≠ 0)
     (q : Quaternion F) (hq : normSq q ≠ 0) (coord : Quaternion F → F)
     (hscalar : ∀ t : F, coord (t : Quaternion F) = 0)
     (hnonzero : ∀ n : Fin 5, coord (q ^ (n.val + 1)) ≠ 0) :
-    6 ≤ orderOf (Matrix.ProjGenLinGroup.mk (quaternionGL a b hs q hq)) := by
-  let g := Matrix.ProjGenLinGroup.mk (quaternionGL a b hs q hq)
+    6 ≤ orderOf (Matrix.ProjGenLinGroup.mk (q5 a b hs q hq)) := by
+  let g := Matrix.ProjGenLinGroup.mk (q5 a b hs q hq)
   have hpos : 0 < orderOf g := orderOf_pos g
   change 6 ≤ orderOf g
   by_contra! h
   let n : Fin 5 := ⟨orderOf g - 1, by omega⟩
   have hn : n.val + 1 = orderOf g := by simp [n]; omega
   have hpow : g ^ (n.val + 1) = 1 := by rw [hn, pow_orderOf_eq_one]
-  obtain ⟨t, ht⟩ := exists_scalar_of_projective_pow_one a b hs h2 q hq _ hpow
+  obtain ⟨t, ht⟩ := q23 a b hs h2 q hq _ hpow
   exact hnonzero n ((congrArg coord ht).trans (hscalar t))
 
 variable {L : Type*} [Field L]
 
-theorem no_common_fixed_point_after_map (e : F →+* L) (A B : GL (Fin 2) F)
+theorem q33 (e : F →+* L) (A B : GL (Fin 2) F)
     (hd : (((A : (Matrix (Fin 2) (Fin 2) F)) * (B : (Matrix (Fin 2) (Fin 2) F))) - ((B : (Matrix (Fin 2) (Fin 2) F)) * (A : (Matrix (Fin 2) (Fin 2) F)))).det ≠ 0) :
     ∀ x : Projectivization L (Fin 2 → L),
       Matrix.ProjGenLinGroup.map e (Matrix.ProjGenLinGroup.mk A) • x = x →
       Matrix.ProjGenLinGroup.map e (Matrix.ProjGenLinGroup.mk B) • x = x → False := by
   simp only [Matrix.ProjGenLinGroup.map_mk]
-  apply no_common_fixed_point_of_commutator
+  apply q10
   let eM := RingHom.mapMatrix e (m := Fin 2)
   change ((eM (A : (Matrix (Fin 2) (Fin 2) F)) * eM (B : (Matrix (Fin 2) (Fin 2) F))) -
     (eM (B : (Matrix (Fin 2) (Fin 2) F)) * eM (A : (Matrix (Fin 2) (Fin 2) F)))).det ≠ 0
@@ -1359,17 +1359,17 @@ theorem no_common_fixed_point_after_map (e : F →+* L) (A B : GL (Fin 2) F)
 
 variable {p : ℕ} [Fact p.Prime]
 
-theorem norm_three_generators_transitive
+theorem q30
     (hp8 : p % 8 = 7) (hp7 : 7 < p) (a b : ZMod p) (hs : a ^ 2 + b ^ 2 = -1)
     (h3 : (3 : ZMod p) ≠ 0) :
     ∀ x y : Projectivization (ZMod p) (Fin 2 → ZMod p), ∃ g ∈ Subgroup.closure
       (Set.range fun k : Fin 3 => Matrix.ProjGenLinGroup.mk
-        (quaternionGL a b hs (normThreeGenerator (ZMod p) k)
-          (by rwa [normThreeGenerator_norm]))), g • x = y := by
+        (q5 a b hs (q6 (ZMod p) k)
+          (by rwa [q16]))), g • x = y := by
   classical
   let R := ZMod p
-  let ρ (k : Fin 3) := quaternionGL a b hs (normThreeGenerator R k)
-    (by rwa [normThreeGenerator_norm])
+  let ρ (k : Fin 3) := q5 a b hs (q6 R k)
+    (by rwa [q16])
   let G := Subgroup.closure (Set.range fun k : Fin 3 => Matrix.ProjGenLinGroup.mk (ρ k))
   have member (k : Fin 3) : Matrix.ProjGenLinGroup.mk (ρ k) ∈ G :=
     Subgroup.subset_closure (Set.mem_range_self k)
@@ -1410,10 +1410,10 @@ theorem norm_three_generators_transitive
   have hab : 6 ≤ orderOf g := by
     rw [← Subgroup.orderOf_coe]
     change 6 ≤ orderOf (Matrix.ProjGenLinGroup.mk (A * B))
-    rw [show A * B = quaternionGL a b hs (normThreeA R * normThreeB R) (by
+    rw [show A * B = q5 a b hs (q4 R * q7 R) (by
       rw [map_mul, norm_three_a, norm_three_b]; exact mul_ne_zero h3 h3) from
-        quaternionGL_mul a b hs _ _ _ _]
-    apply large_projective_order_of_powers a b hs h2 _ _ (fun q => q.imJ)
+        q22 a b hs _ _ _ _]
+    apply q13 a b hs h2 _ _ (fun q => q.imJ)
     · exact Quaternion.imJ_coe
     · intro n
       rw [product_low_powers]
@@ -1421,33 +1421,33 @@ theorem norm_three_generators_transitive
   have hac : 6 ≤ orderOf h := by
     rw [← Subgroup.orderOf_coe]
     change 6 ≤ orderOf (Matrix.ProjGenLinGroup.mk (A * C))
-    rw [show A * C = quaternionGL a b hs (normThreeA R * normThreeC R) (by
+    rw [show A * C = q5 a b hs (q4 R * q9 R) (by
       rw [map_mul, norm_three_a, norm_three_c]; exact mul_ne_zero h3 h3) from
-        quaternionGL_mul a b hs _ _ _ _]
-    apply large_projective_order_of_powers a b hs h2 _ _ (fun q => q.imI)
+        q22 a b hs _ _ _ _]
+    apply q13 a b hs h2 _ _ (fun q => q.imI)
     · exact Quaternion.imI_coe
     · intro n
-      rw [generator_product_low_powers_ac]
+      rw [q34]
       fin_cases n <;> simp [h2, h4, h10, h56, h22]
   have hdist (x : Projectivization R (Fin 2 → R)) : ∃ d : G, d • x ≠ x := by
     by_cases ha : Matrix.ProjGenLinGroup.mk A • x = x
     · refine ⟨⟨Matrix.ProjGenLinGroup.mk B, member 1⟩, fun hb => ?_⟩
-      apply no_common_fixed_point_of_commutator A B _ x ha hb
-      rw [show A = quaternionGL a b hs (normThreeA R)
+      apply q10 A B _ x ha hb
+      rw [show A = q5 a b hs (q4 R)
         (by rw [norm_three_a]; exact h3) from rfl,
-        show B = quaternionGL a b hs (normThreeB R) (by rw [norm_three_b]; exact h3) from rfl,
-        quaternionGL_commutator_det, commutator_norm]
+        show B = q5 a b hs (q7 R) (by rw [norm_three_b]; exact h3) from rfl,
+        q18, commutator_norm]
       exact h32
     · exact ⟨⟨Matrix.ProjGenLinGroup.mk A, member 0⟩, ha⟩
-  have trans := pgl_transitive_from_large_orders p G g h hab hac ?_ hdist
+  have trans := q29 p G g h hab hac ?_ hdist
   · intro x y
     obtain ⟨t, ht⟩ := trans x y
     exact ⟨t.val, t.property, ht⟩
-  · apply no_common_fixed_point_after_map _ (A * B) (A * C)
-    rw [quaternionGL_mul a b hs, quaternionGL_mul a b hs,
-      quaternionGL_commutator_det]
-    change normSq ((normThreeA R * normThreeB R) * (normThreeA R * normThreeC R) -
-      (normThreeA R * normThreeC R) * (normThreeA R * normThreeB R)) ≠ 0
+  · apply q33 _ (A * B) (A * C)
+    rw [q22 a b hs, q22 a b hs,
+      q18]
+    change normSq ((q4 R * q7 R) * (q4 R * q9 R) -
+      (q4 R * q9 R) * (q4 R * q7 R)) ≠ 0
     rw [product_commutator_norm]
     exact h192
 
@@ -1469,26 +1469,26 @@ theorem transport_above_seven (p : ℕ) (hp : p.Prime) (hp8 : p % 8 = 7)
   have h3 : (3 : ZMod p) ≠ 0 := fun h =>
     not_le_of_gt (show 3 < p by omega)
       (Nat.le_of_dvd (by decide) ((ZMod.natCast_eq_zero_iff 3 p).mp h))
-  let s := normThreeGenerator ℤ
-  let q := normThreeGenerator (ZMod p)
-  let ρ (k : Fin 3) := quaternionGL a b hs (q k) (by
-    change normSq (normThreeGenerator (ZMod p) k) ≠ 0
-    rwa [normThreeGenerator_norm])
+  let s := q6 ℤ
+  let q := q6 (ZMod p)
+  let ρ (k : Fin 3) := q5 a b hs (q k) (by
+    change normSq (q6 (ZMod p) k) ≠ 0
+    rwa [q16])
   have hρ (k : Fin 3) :
       (ρ k : Matrix (Fin 2) (Fin 2) (ZMod p)) = reductionMatrix a b hs (s k) := by
-    change splitMatrix a b (q k) = splitMatrix a b (reduceQuaternion p (s k))
+    change q1 a b (q k) = q1 a b (q2 p (s k))
     fin_cases k <;> congr 1 <;> apply Quaternion.ext <;>
-      simp [s, q, reduceQuaternion, normThreeGenerator, normThreeA, normThreeB,
-        normThreeC]
+      simp [s, q, q2, q6, q4, q7,
+        q9]
   have hi (k : Fin 3) :
       (Matrix.ProjGenLinGroup.mk (ρ k))⁻¹ = Matrix.ProjGenLinGroup.mk (ρ k) :=
-    projective_quaternion_involutive a b hs (q k) (normThreeGenerator_re _ k) _
+    q28 a b hs (q k) (normThreeGenerator_re _ k) _
   obtain ⟨w, u, hu⟩ := projective_word_transport s a b hs h2 ρ hρ hi
-    (norm_three_generators_transitive hp8 hp7 a b hs h3) x y hx hy
+    (q30 hp8 hp7 a b hs h3) x y hx hy
   refine ⟨w.map s, ?_, u, ?_⟩
   · intro d hd
     obtain ⟨k, _, rfl⟩ := List.mem_map.mp hd
-    fin_cases k <;> simp [s, normThreeGenerator, normThreeA, normThreeB, normThreeC]
+    fin_cases k <;> simp [s, q6, q4, q7, q9]
   · rw [← Quaternion.coe_mul_eq_smul, Quaternion.coe_natCast] at hu
     exact hu
 
@@ -1517,17 +1517,17 @@ def H2 : Prop := ∀ a x : ℍ[ℤ], (a.re = 0 ∧ (a.imI = 1 ∨ a.imI = -1) �
     ∃ z b : ℍ[ℤ], (b.re = 0 ∧ (b.imI = 1 ∨ b.imI = -1) ∧
       (b.imJ = 1 ∨ b.imJ = -1) ∧ (b.imK = 1 ∨ b.imK = -1)) ∧ a * x = z * b
 
-lemma square_residue_eight (a : ℕ) :
+lemma q21 (a : ℕ) :
     a ^ 2 % 8 = 0 ∨ a ^ 2 % 8 = 1 ∨ a ^ 2 % 8 = 4 := by
   rw [Nat.pow_mod]
   have ha : a % 8 < 8 := Nat.mod_lt _ (by decide)
   interval_cases h : a % 8 <;> decide
 
-lemma not_three_squares_seven (a b c : ℕ) :
+lemma q26 (a b c : ℕ) :
     (a ^ 2 + b ^ 2 + c ^ 2) % 8 ≠ 7 := by
-  have ha := square_residue_eight a
-  have hb := square_residue_eight b
-  have hc := square_residue_eight c
+  have ha := q21 a
+  have hb := q21 b
+  have hc := q21 c
   omega
 
 lemma decomp_nonempty_of_mod_eight (p : ℕ) (hp : p % 8 = 7) : Nonempty (Decomp p) := by
@@ -1535,7 +1535,7 @@ lemma decomp_nonempty_of_mod_eight (p : ℕ) (hp : p % 8 = 7) : Nonempty (Decomp
   have positive {w x y z : ℕ} (h : (w ^ 2 + x ^ 2 + y ^ 2 + z ^ 2) % 8 = 7) : 0 < w := by
     by_contra! hzero
     have hw : w = 0 := by omega
-    exact not_three_squares_seven x y z (by simpa [hw] using h)
+    exact q26 x y z (by simpa [hw] using h)
   have ha := positive hp
   have hb : 0 < b := positive (x := a) (y := c) (z := d) (by simpa [add_comm, add_left_comm, add_assoc] using hp)
   have hc : 0 < c := positive (x := a) (y := b) (z := d) (by simpa [add_comm, add_left_comm, add_assoc] using hp)
@@ -1556,7 +1556,7 @@ lemma quaternion_vertex {p : ℕ} (hp : p % 8 = 7) (q : ℍ[ℤ])
     by_contra! hw
     have hzero : w = 0 := by omega
     simp only [hzero, zero_pow (by decide : 2 ≠ 0), zero_add] at h
-    exact not_three_squares_seven x y z (h ▸ hp)
+    exact q26 x y z (h ▸ hp)
   have ha := positive hsum
   have hb : 0 < q.imI.natAbs := positive (x := q.re.natAbs) (y := q.imJ.natAbs) (z := q.imK.natAbs) (by simpa [add_comm, add_left_comm, add_assoc] using hsum)
   have hc : 0 < q.imJ.natAbs := positive (x := q.re.natAbs) (y := q.imI.natAbs) (z := q.imK.natAbs) (by simpa [add_comm, add_left_comm, add_assoc] using hsum)
