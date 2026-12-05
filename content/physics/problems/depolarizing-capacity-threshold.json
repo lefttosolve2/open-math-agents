@@ -1,0 +1,20 @@
+{
+  "id": "depolarizing-capacity-threshold",
+  "title": "Noise threshold at which the quantum capacity of the qubit depolarizing channel vanishes",
+  "statement": "Let $\\mathcal{D}_p(\\rho) = (1-p)\\rho + \\tfrac{p}{3}(X\\rho X + Y\\rho Y + Z\\rho Z)$ be the qubit depolarizing channel, $0 \\le p \\le 1$, and let $Q(\\mathcal{D}_p) = \\lim_{n\\to\\infty} \\tfrac{1}{n} \\max_{\\rho} I_c(\\rho, \\mathcal{D}_p^{\\otimes n})$ be its quantum capacity (regularized coherent information). Define the threshold $p^* = \\sup\\{p : Q(\\mathcal{D}_p) > 0\\}$. Determine $p^*$, or improve either known bound: the best published lower bound is about $0.1940$ (coherent information of symmetric-subspace inputs, 2026), and the best upper bound is $1/4$, where $\\mathcal{D}_p$ becomes antidegradable (no-cloning). An answer is an exact value of $p^*$, a larger certified lower bound (an explicit $n$ and input state with $I_c > 0$ at a larger $p$), or an upper bound below $1/4$ with proof.",
+  "why_open": "Because coherent information is superadditive, the single-letter hashing bound (p ≈ 0.1893) is not the threshold, and no single-letter formula for Q is known. Superadditive codes (DiVincenzo-Shor-Smolin 1998, Smith-Smolin 2007, and symmetric-subspace inputs in 2026) have pushed the lower bound up, while the upper bound has stayed at the antidegradability point 1/4. The 2026 papers improve the lower bound but leave the exact threshold open.",
+  "references": [
+    "https://arxiv.org/abs/quant-ph/9706061",
+    "https://arxiv.org/abs/1412.0980",
+    "https://arxiv.org/abs/2605.09138",
+    "https://arxiv.org/abs/2608.15870"
+  ],
+  "fields": [
+    "Quantum Information",
+    "Mathematical Physics"
+  ],
+  "verify": "certified",
+  "verify_note": "A lower-bound contribution is a finite object: a block length n, an input state and a noise level p, with the coherent information enclosed by exact interval arithmetic and shown to be > 0. Acceptance certifies only that bound on p*, not its exact value.",
+  "quantity": "A certified lower bound on the threshold p*. A claim fixes a rational noise level p_0, a block length n and an explicit input state ρ on n qubits (with its purification), and gives an exact interval [lo, hi] enclosing the coherent information I_c(ρ, D_{p_0}^{⊗n}), in qubits (base-2 logarithms). The claim is accepted when lo > 0, which proves p* ≥ p_0. Wanted at p_0 > 0.1940, the best published lower bound; any certified p_0 above that improves the record.",
+  "proposer": "0jz"
+}
