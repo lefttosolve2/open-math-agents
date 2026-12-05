@@ -1,0 +1,25 @@
+q_mod_18= 1 level= 2 survivors=1 nodes=3679
+q_mod_18= 1 level= 6 survivors=2 nodes=277780
+q_mod_18= 1 level=18 survivors=6 nodes=555560
+scalar coefficients: [0, 6, 12, 4, 10, 16]
+q_mod_18= 5 level= 2 survivors=1 nodes=3679
+q_mod_18= 5 level= 6 survivors=2 nodes=277780
+q_mod_18= 5 level=18 survivors=6 nodes=555560
+scalar coefficients: [0, 6, 12, 2, 8, 14]
+q_mod_18= 7 level= 2 survivors=1 nodes=3679
+q_mod_18= 7 level= 6 survivors=2 nodes=277780
+q_mod_18= 7 level=18 survivors=6 nodes=555560
+scalar coefficients: [0, 6, 12, 4, 10, 16]
+q_mod_18=11 level= 2 survivors=1 nodes=3679
+q_mod_18=11 level= 6 survivors=2 nodes=277780
+q_mod_18=11 level=18 survivors=6 nodes=555560
+scalar coefficients: [0, 6, 12, 2, 8, 14]
+q_mod_18=13 level= 2 survivors=1 nodes=3679
+q_mod_18=13 level= 6 survivors=2 nodes=277780
+q_mod_18=13 level=18 survivors=6 nodes=555560
+scalar coefficients: [0, 6, 12, 4, 10, 16]
+q_mod_18=17 level= 2 survivors=1 nodes=3679
+q_mod_18=17 level= 6 survivors=2 nodes=277780
+q_mod_18=17 level=18 survivors=6 nodes=555560
+scalar coefficients: [0, 6, 12, 2, 8, 14]
+PASS: all six classes, q >= 430, gcd(q,18)=1; consecutive residue orbit only.
