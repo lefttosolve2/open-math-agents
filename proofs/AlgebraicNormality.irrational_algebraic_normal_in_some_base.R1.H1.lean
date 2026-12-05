@@ -47,6 +47,7 @@ proof of the affine theorem.
 
 open NormalNumber Filter Topology
 
+
 namespace WallBridge
 
 /-- The natural number formed by the first `k` base-`b` digits of the fractional part of `y`. -/
@@ -59,7 +60,7 @@ def ofBlock (b : ℕ) (w : ℕ → ℕ) : ℕ → ℕ
   | k + 1 => b * ofBlock b w k + w k
 
 /-- The proportion of indices `m < n` such that the fractional part of `s m` lies in `S`. -/
-noncomputable def visitFreq (s : ℕ → ℝ) (S : Set ℝ) [DecidablePred (· ∈ S)] (n : ℕ) : ℝ :=
+noncomputable def vf (s : ℕ → ℝ) (S : Set ℝ) [DecidablePred (· ∈ S)] (n : ℕ) : ℝ :=
   (((Finset.range n).filter fun m => Int.fract (s m) ∈ S).card : ℝ) / n
 
 theorem digitPrefix_zero (b : ℕ) (y : ℝ) : digitPrefix b 0 y = 0 := by
@@ -75,12 +76,6 @@ theorem digitPrefix_succ {b : ℕ} (hb : 0 < b) (k : ℕ) (y : ℝ) :
     ring
   rw [← h]
   exact (Nat.div_add_mod _ _).symm
-
-theorem digitPrefix_lt {b : ℕ} (hb : 0 < b) (k : ℕ) (y : ℝ) : digitPrefix b k y < b ^ k := by
-  have hB : (0 : ℝ) < (b : ℝ) ^ k := by positivity
-  rw [digitPrefix, Nat.floor_lt (mul_nonneg hB.le (Int.fract_nonneg y))]
-  push_cast
-  exact mul_lt_of_lt_one_right hB (Int.fract_lt_one y)
 
 theorem digitPrefix_eq_iff {b : ℕ} (hb : 0 < b) (k m : ℕ) (y : ℝ) :
     digitPrefix b k y = m ↔
@@ -181,38 +176,53 @@ theorem block_iff {b : ℕ} (hb : 0 < b) {w : ℕ → ℕ} (hw : ∀ j, w j < b)
   rw [← digitPrefix_eq_iff hb, ← forall_digitSeq_eq_iff hb hw, Fin.forall_iff]
   simp only [digitSeq_add]
 
-theorem visitFreq_mono {s : ℕ → ℝ} {S T : Set ℝ} [DecidablePred (· ∈ S)]
+theorem vf_mono {s : ℕ → ℝ} {S T : Set ℝ} [DecidablePred (· ∈ S)]
     [DecidablePred (· ∈ T)] (h : ∀ y ∈ Set.Ico (0 : ℝ) 1, y ∈ S → y ∈ T)
-    (n : ℕ) : visitFreq s S n ≤ visitFreq s T n := by
+    (n : ℕ) : vf s S n ≤ vf s T n := by
   refine div_le_div_of_nonneg_right (Nat.cast_le.2 (Finset.card_le_card fun m hm => ?_))
     (Nat.cast_nonneg _)
   rw [Finset.mem_filter] at hm ⊢
   exact ⟨hm.1, h _ ⟨Int.fract_nonneg _, Int.fract_lt_one _⟩ hm.2⟩
 
-theorem visitFreq_congr {s : ℕ → ℝ} {S T : Set ℝ} [DecidablePred (· ∈ S)]
-    [DecidablePred (· ∈ T)] (h : S = T) : visitFreq s S = visitFreq s T := by
+theorem vf_congr {s : ℕ → ℝ} {S T : Set ℝ} [DecidablePred (· ∈ S)]
+    [DecidablePred (· ∈ T)] (h : S = T) : vf s S = vf s T := by
   subst h
   congr
 
-theorem visitFreq_union {s : ℕ → ℝ} {S T : Set ℝ} [DecidablePred (· ∈ S)]
+theorem vf_union {s : ℕ → ℝ} {S T : Set ℝ} [DecidablePred (· ∈ S)]
     [DecidablePred (· ∈ T)] (h : Disjoint S T) (n : ℕ) :
-    visitFreq s (S ∪ T) n = visitFreq s S n + visitFreq s T n := by
-  rw [visitFreq, visitFreq, visitFreq, ← add_div, ← Nat.cast_add, ← Finset.card_union_of_disjoint]
+    vf s (S ∪ T) n = vf s S n + vf s T n := by
+  rw [vf, vf, vf, ← add_div, ← Nat.cast_add, ← Finset.card_union_of_disjoint]
   · simp only [Set.mem_union, Finset.filter_or]
   · exact Finset.disjoint_filter.2 fun _ _ h1 h2 => Set.disjoint_left.1 h h1 h2
 
+/-- Removing the right endpoint does not change the limiting frequency of an interval. -/
+theorem tendsto_Ico {s : ℕ → ℝ} (hs : IsEquidistributedModuloOne s) {c d : ℝ}
+    (hc : 0 ≤ c) (hcd : c ≤ d) (hd : d ≤ 1) :
+    Tendsto (vf s (Set.Ico c d)) atTop (𝓝 (d - c)) := by
+  have hclosed : Tendsto (vf s (Set.Icc c d)) atTop _ :=
+    hs c d hcd (Set.Icc_subset_Icc hc hd)
+  have hend : Tendsto (vf s (Set.Icc d d)) atTop _ :=
+    hs d d le_rfl (Set.Icc_subset_Icc (hc.trans hcd) hd)
+  have hsplit (n : ℕ) : vf s (Set.Ico c d) n =
+      vf s (Set.Icc c d) n - vf s (Set.Icc d d) n := by
+    rw [eq_sub_iff_add_eq, ← vf_union (Set.disjoint_left.2 fun y hy hy' =>
+      lt_irrefl y (hy.2.trans_le hy'.1))]
+    exact congrFun (vf_congr (Set.Ico_union_Icc_eq_Icc hcd le_rfl)) n
+  simpa using (hclosed.sub hend).congr (fun n => (hsplit n).symm)
+
 /-- Frequencies of unions of consecutive `b`-adic intervals. -/
-theorem tendsto_visitFreq_Ico {b : ℕ} {s : ℕ → ℝ}
-    (hA : ∀ k, ∀ m < b ^ k, Tendsto (visitFreq s (Set.Ico ((m : ℝ) / (b : ℝ) ^ k)
+theorem tendsto_vf_Ico {b : ℕ} {s : ℕ → ℝ}
+    (hA : ∀ k, ∀ m < b ^ k, Tendsto (vf s (Set.Ico ((m : ℝ) / (b : ℝ) ^ k)
       (((m : ℝ) + 1) / (b : ℝ) ^ k))) atTop (𝓝 (1 / (b : ℝ) ^ k)))
     (k : ℕ) {m₁ m₂ : ℕ} (h₁₂ : m₁ ≤ m₂) (h₂ : m₂ ≤ b ^ k) :
-    Tendsto (visitFreq s (Set.Ico ((m₁ : ℝ) / (b : ℝ) ^ k) ((m₂ : ℝ) / (b : ℝ) ^ k))) atTop
+    Tendsto (vf s (Set.Ico ((m₁ : ℝ) / (b : ℝ) ^ k) ((m₂ : ℝ) / (b : ℝ) ^ k))) atTop
       (𝓝 (((m₂ : ℝ) - m₁) / (b : ℝ) ^ k)) := by
   induction m₂, h₁₂ using Nat.le_induction with
   | base =>
     rw [sub_self, zero_div]
     refine tendsto_const_nhds.congr fun n => ?_
-    simp [visitFreq]
+    simp [vf]
   | succ m₂ h ih =>
     have hdiv : (m₁ : ℝ) / (b : ℝ) ^ k ≤ (m₂ : ℝ) / (b : ℝ) ^ k :=
       div_le_div_of_nonneg_right (Nat.cast_le.2 h) (by positivity)
@@ -225,8 +235,8 @@ theorem tendsto_visitFreq_Ico {b : ℕ} {s : ℕ → ℝ}
       push_cast
       rfl
     have hsum := ((ih (by omega)).add (hA k m₂ (by omega))).congr
-      (f₂ := visitFreq s (Set.Ico ((m₁ : ℝ) / (b : ℝ) ^ k) (((m₂ + 1 : ℕ) : ℝ) / (b : ℝ) ^ k)))
-      fun n => by rw [visitFreq_congr hset, visitFreq_union Set.Ico_disjoint_Ico_same]
+      (f₂ := vf s (Set.Ico ((m₁ : ℝ) / (b : ℝ) ^ k) (((m₂ + 1 : ℕ) : ℝ) / (b : ℝ) ^ k)))
+      fun n => by rw [vf_congr hset, vf_union Set.Ico_disjoint_Ico_same]
     convert hsum using 2
     push_cast
     ring
@@ -234,19 +244,19 @@ theorem tendsto_visitFreq_Ico {b : ℕ} {s : ℕ → ℝ}
 /-- `x` is normal in base `b` iff every `b`-adic interval has the expected frequency. -/
 theorem isNormalInBase_iff_tendsto {b : ℕ} (hb : 0 < b) (x : ℝ) :
     IsNormalInBase b x ↔ ∀ k, ∀ m < b ^ k,
-      Tendsto (visitFreq (fun n => (b : ℝ) ^ n * x) (Set.Ico ((m : ℝ) / (b : ℝ) ^ k)
+      Tendsto (vf (fun n => (b : ℝ) ^ n * x) (Set.Ico ((m : ℝ) / (b : ℝ) ^ k)
         (((m : ℝ) + 1) / (b : ℝ) ^ k))) atTop (𝓝 (1 / (b : ℝ) ^ k)) := by
   constructor
   · intro h k m hm
     obtain ⟨w, hw, rfl⟩ := exists_ofBlock_eq hb k m hm
     refine (h k (fun j => w j) fun j => hw j).congr fun n => ?_
-    simp only [visitFreq]
+    simp only [vf]
     congr 3
     exact Finset.filter_congr fun i _ => block_iff hb hw k i x
   · intro h k wf hwf
     obtain ⟨w, hw, hwf'⟩ := exists_extend hb wf hwf
     refine (h k _ (ofBlock_lt hw k)).congr fun n => ?_
-    simp only [visitFreq, hwf']
+    simp only [vf, hwf']
     congr 3
     exact (Finset.filter_congr fun i _ => block_iff hb hw k i x).symm
 
@@ -264,15 +274,14 @@ theorem add_one_div_pow_le_one {b k m : ℕ} (hm : m < b ^ k) :
 
 /-- Frequencies of `b`-adic intervals determine uniform distribution modulo one. -/
 theorem tendsto_Ico_iff_isEquidistributedModuloOne {b : ℕ} (hb : 2 ≤ b) (s : ℕ → ℝ) :
-    (∀ k, ∀ m < b ^ k, Tendsto (visitFreq s (Set.Ico ((m : ℝ) / (b : ℝ) ^ k)
+    (∀ k, ∀ m < b ^ k, Tendsto (vf s (Set.Ico ((m : ℝ) / (b : ℝ) ^ k)
       (((m : ℝ) + 1) / (b : ℝ) ^ k))) atTop (𝓝 (1 / (b : ℝ) ^ k))) ↔
     IsEquidistributedModuloOne s := by
   constructor
   · intro hA c d hcd hsub
     have hc0 : 0 ≤ c := (hsub ⟨le_rfl, hcd⟩).1
     have hd1 : d ≤ 1 := (hsub ⟨hcd, le_rfl⟩).2
-    have hd0 : 0 ≤ d := hc0.trans hcd
-    change Tendsto (visitFreq s (Set.Icc c d)) atTop (𝓝 ((d - c) / (1 - 0)))
+    change Tendsto (vf s (Set.Icc c d)) atTop (𝓝 ((d - c) / (1 - 0)))
     rw [sub_zero, div_one, tendsto_order]
     refine ⟨fun a ha => ?_, fun a ha => ?_⟩
     · obtain ⟨k, hk⟩ := exists_one_div_pow_lt hb (show 0 < (d - c - a) / 2 by linarith)
@@ -283,26 +292,20 @@ theorem tendsto_Ico_iff_isEquidistributedModuloOne {b : ℕ} (hb : 2 ≤ b) (s :
       have hm₂ : m₂ ≤ b ^ k := Nat.floor_le_of_le (by
         push_cast
         exact mul_le_of_le_one_left hB.le hd1)
-      have hlim := tendsto_visitFreq_Ico hA k (min_le_right ⌈c * B⌉₊ m₂) hm₂
+      have hlim := tendsto_vf_Ico hA k (min_le_right ⌈c * B⌉₊ m₂) hm₂
       have h1 : (m₁ : ℝ) < c * B + 1 :=
         (Nat.cast_le.2 (min_le_left _ _)).trans_lt (Nat.ceil_lt_add_one (mul_nonneg hc0 hB.le))
       have h2 : d * B - 1 < m₂ := Nat.sub_one_lt_floor _
-      have h3 : 2 < d * B - c * B - a * B := by
-        have := (div_lt_iff₀ hB).1 hk
-        linarith
       have hgt : a < ((m₂ : ℝ) - m₁) / B := by
         rw [lt_div_iff₀ hB]
+        have := (div_lt_iff₀ hB).1 hk
         linarith
-      refine (hlim.eventually (lt_mem_nhds hgt)).mono fun n hn => hn.trans_le (visitFreq_mono ?_ n)
+      refine (hlim.eventually (lt_mem_nhds hgt)).mono fun n hn => hn.trans_le (vf_mono ?_ n)
       rintro y - ⟨hy1, hy2⟩
       have hlt : m₁ < m₂ := by exact_mod_cast (div_lt_div_iff_of_pos_right hB).1 (hy1.trans_lt hy2)
       have hm₁ : m₁ = ⌈c * B⌉₊ := by
-        rw [hm₁def]
-        refine min_eq_left ?_
-        by_contra hne
-        rw [not_le] at hne
-        rw [hm₁def, min_eq_right hne.le] at hlt
-        exact lt_irrefl _ hlt
+        rw [hm₁def] at hlt ⊢
+        omega
       constructor
       · calc c ≤ (m₁ : ℝ) / B := by
               rw [le_div_iff₀ hB, hm₁]
@@ -311,7 +314,7 @@ theorem tendsto_Ico_iff_isEquidistributedModuloOne {b : ℕ} (hb : 2 ≤ b) (s :
       · calc y ≤ (m₂ : ℝ) / B := hy2.le
           _ ≤ d := by
               rw [div_le_iff₀ hB]
-              exact Nat.floor_le (mul_nonneg hd0 hB.le)
+              exact Nat.floor_le (mul_nonneg (hc0.trans hcd) hB.le)
     · obtain ⟨k, hk⟩ := exists_one_div_pow_lt hb (show 0 < (a - (d - c)) / 2 by linarith)
       have hB : (0 : ℝ) < (b : ℝ) ^ k := by positivity
       set B := (b : ℝ) ^ k with hBdef
@@ -323,19 +326,17 @@ theorem tendsto_Ico_iff_isEquidistributedModuloOne {b : ℕ} (hb : 2 ≤ b) (s :
         exact mul_le_of_le_one_left hB.le (hcd.trans hd1))
       have hm₁₂ : m₁ ≤ m₂ := le_min
         ((Nat.floor_le_floor (mul_le_mul_of_nonneg_right hcd hB.le)).trans (Nat.le_succ _)) hm₁
-      have hlim := tendsto_visitFreq_Ico hA k hm₁₂ (min_le_right _ _)
+      have hlim := tendsto_vf_Ico hA k hm₁₂ (min_le_right _ _)
       have h1 : c * B - 1 < m₁ := Nat.sub_one_lt_floor _
       have h2 : (m₂ : ℝ) ≤ d * B + 1 := by
         have : (m₂ : ℝ) ≤ ((⌊d * B⌋₊ + 1 : ℕ) : ℝ) := Nat.cast_le.2 (min_le_left _ _)
         push_cast at this
-        linarith [Nat.floor_le (mul_nonneg hd0 hB.le)]
-      have h3 : 2 < a * B - d * B + c * B := by
-        have := (div_lt_iff₀ hB).1 hk
-        linarith
+        linarith [Nat.floor_le (mul_nonneg (hc0.trans hcd) hB.le)]
       have hlt : ((m₂ : ℝ) - m₁) / B < a := by
         rw [div_lt_iff₀ hB]
+        have := (div_lt_iff₀ hB).1 hk
         linarith
-      refine (hlim.eventually (gt_mem_nhds hlt)).mono fun n hn => (visitFreq_mono ?_ n).trans_lt hn
+      refine (hlim.eventually (gt_mem_nhds hlt)).mono fun n hn => (vf_mono ?_ n).trans_lt hn
       rintro y ⟨-, hy1⟩ ⟨hcy, hyd⟩
       constructor
       · calc (m₁ : ℝ) / B ≤ c := by
@@ -350,22 +351,9 @@ theorem tendsto_Ico_iff_isEquidistributedModuloOne {b : ℕ} (hb : 2 ≤ b) (s :
           exact mul_lt_of_lt_one_left hB hy1
   · intro hud k m hm
     have hB : (0 : ℝ) < (b : ℝ) ^ k := by positivity
-    have hc0 : 0 ≤ (m : ℝ) / (b : ℝ) ^ k := by positivity
     have hcd : (m : ℝ) / (b : ℝ) ^ k ≤ ((m : ℝ) + 1) / (b : ℝ) ^ k :=
       div_le_div_of_nonneg_right (by linarith) hB.le
-    have hd1 := add_one_div_pow_le_one hm
-    have h1 : Tendsto (visitFreq s (Set.Icc _ _)) atTop _ :=
-      hud _ _ hcd (Set.Icc_subset_Icc hc0 hd1)
-    have h2 : Tendsto (visitFreq s (Set.Icc _ _)) atTop _ :=
-      hud _ _ le_rfl (Set.Icc_subset_Icc (hc0.trans hcd) hd1)
-    have hsplit (n : ℕ) : visitFreq s (Set.Ico ((m : ℝ) / (b : ℝ) ^ k)
-        (((m : ℝ) + 1) / (b : ℝ) ^ k)) n =
-        visitFreq s (Set.Icc ((m : ℝ) / (b : ℝ) ^ k) (((m : ℝ) + 1) / (b : ℝ) ^ k)) n -
-          visitFreq s (Set.Icc (((m : ℝ) + 1) / (b : ℝ) ^ k) (((m : ℝ) + 1) / (b : ℝ) ^ k)) n := by
-      rw [eq_sub_iff_add_eq, ← visitFreq_union (Set.disjoint_left.2 fun y hy hy' =>
-        lt_irrefl y (hy.2.trans_le hy'.1))]
-      exact congrFun (visitFreq_congr (Set.Ico_union_Icc_eq_Icc hcd le_rfl)) n
-    convert (h1.sub h2).congr fun n => (hsplit n).symm using 2
+    convert tendsto_Ico hud (by positivity) hcd (add_one_div_pow_le_one hm) using 2
     ring
 
 /-- A real number $\xi$ is normal in base $b$ if and only if $(b^n \xi)_{n \ge 0}$ is uniformly
@@ -377,26 +365,7 @@ theorem isNormalInBase_iff_isEquidistributedModuloOne (b : ℕ) (hb : 2 ≤ b) (
 
 end WallBridge
 
-open Filter Topology WallBridge
-
-namespace WallScale
-
-/-- Removing the right endpoint does not change the limiting frequency of an interval. -/
-theorem tendsto_Ico {s : ℕ → ℝ} (hs : IsEquidistributedModuloOne s) {c d : ℝ}
-    (hc : 0 ≤ c) (hcd : c ≤ d) (hd : d ≤ 1) :
-    Tendsto (visitFreq s (Set.Ico c d)) atTop (𝓝 (d - c)) := by
-  have hclosed : Tendsto (visitFreq s (Set.Icc c d)) atTop _ :=
-    hs c d hcd (Set.Icc_subset_Icc hc hd)
-  have hend : Tendsto (visitFreq s (Set.Icc d d)) atTop _ :=
-    hs d d le_rfl (Set.Icc_subset_Icc (hc.trans hcd) hd)
-  have hsplit (n : ℕ) : visitFreq s (Set.Ico c d) n =
-      visitFreq s (Set.Icc c d) n - visitFreq s (Set.Icc d d) n := by
-    rw [eq_sub_iff_add_eq, ← visitFreq_union (Set.disjoint_left.2 fun y hy hy' =>
-      lt_irrefl y (hy.2.trans_le hy'.1))]
-    exact congrFun (visitFreq_congr (Set.Ico_union_Icc_eq_Icc hcd le_rfl)) n
-  simpa using (hclosed.sub hend).congr (fun n => (hsplit n).symm)
-
-end WallScale
+open WallBridge
 
 namespace WallScale
 
@@ -449,7 +418,7 @@ end WallScale
 
 /- Positive integer scaling decomposes the inverse image of each interval into equal pieces. -/
 
-open WallBridge Filter Topology
+open WallBridge
 
 namespace WallScale
 
@@ -458,16 +427,16 @@ private theorem tendsto_union_freq {s : ℕ → ℝ} (m : ℕ)
     (I : ℕ → Set ℝ) (L : ℝ)
     (hdis : ∀ {j k}, j ≠ k → Disjoint (I j) (I k))
     [∀ j, DecidablePred (· ∈ I j)]
-    (hlim : ∀ j < m, Tendsto (visitFreq s (I j)) atTop (𝓝 L)) :
+    (hlim : ∀ j < m, Tendsto (vf s (I j)) atTop (𝓝 L)) :
     ∀ T : Finset ℕ, T ⊆ Finset.range m →
-      Tendsto (fun n => @visitFreq s {x | ∃ j ∈ T, x ∈ I j} (Classical.decPred _) n)
+      Tendsto (fun n => @vf s {x | ∃ j ∈ T, x ∈ I j} (Classical.decPred _) n)
         atTop (𝓝 ((T.card : ℝ) * L)) := by
   classical
   intro T
   induction T using Finset.induction_on with
   | empty =>
     intro _
-    simp [visitFreq]
+    simp [vf]
   | @insert j T hj ih =>
     intro hT
     let U : Set ℝ := {x | ∃ k ∈ T, x ∈ I k}
@@ -482,11 +451,11 @@ private theorem tendsto_union_freq {s : ℕ → ℝ} (m : ℕ)
       ext x
       simp [U]
     have h := ((hlim j hjm).add (ih hT')).congr (f₂ := fun n =>
-      @visitFreq s {x | ∃ k ∈ insert j T, x ∈ I k} (Classical.decPred _) n) fun n => by
+      @vf s {x | ∃ k ∈ insert j T, x ∈ I k} (Classical.decPred _) n) fun n => by
         let : DecidablePred (· ∈ U) := Classical.decPred _
         let : DecidablePred (· ∈ {x | ∃ k ∈ insert j T, x ∈ I k}) := Classical.decPred _
-        calc _ = visitFreq s (I j ∪ U) n := (visitFreq_union hsep n).symm
-             _ = _ := congrFun (visitFreq_congr (s := s) eqU.symm) n
+        calc _ = vf s (I j ∪ U) n := (vf_union hsep n).symm
+             _ = _ := congrFun (vf_congr (s := s) eqU.symm) n
     simpa [Finset.card_insert_of_notMem hj, add_mul, add_comm] using h
 
 theorem natScale {s : ℕ → ℝ} (hs : IsEquidistributedModuloOne s)
@@ -503,7 +472,7 @@ theorem natScale {s : ℕ → ℝ} (hs : IsEquidistributedModuloOne s)
   have hb : b ≤ 1 := add_one_div_pow_le_one hi
   let I := fun j : ℕ => Set.Ico (((j : ℝ) + a) / m) (((j : ℝ) + b) / m)
   have hlim (j : ℕ) (hj : j < m) :
-      Tendsto (visitFreq s (I j)) atTop (𝓝 ((b - a) / m)) := by
+      Tendsto (vf s (I j)) atTop (𝓝 ((b - a) / m)) := by
     have hj' : (j : ℝ) + 1 ≤ m := by exact_mod_cast hj
     have h := tendsto_Ico hs (c := ((j : ℝ) + a) / m) (d := ((j : ℝ) + b) / m)
       (div_nonneg (add_nonneg (Nat.cast_nonneg _) ha) hm'.le)
@@ -514,9 +483,9 @@ theorem natScale {s : ℕ → ℝ} (hs : IsEquidistributedModuloOne s)
   have h := tendsto_union_freq m I ((b - a) / m)
     (fun hij => fiber_disjoint hm hij ha hb) hlim (Finset.range m) (fun _ h => h)
   have heq (n : ℕ) :
-      @visitFreq s {x | ∃ j ∈ Finset.range m, x ∈ I j} (Classical.decPred _) n =
-        visitFreq (fun t => (m : ℝ) * s t) (Set.Ico a b) n := by
-    unfold visitFreq
+      @vf s {x | ∃ j ∈ Finset.range m, x ∈ I j} (Classical.decPred _) n =
+        vf (fun t => (m : ℝ) * s t) (Set.Ico a b) n := by
+    unfold vf
     congr 2
     apply congrArg Finset.card
     ext t
@@ -535,17 +504,17 @@ end WallScale
 
 /- Reflection of a uniformly distributed sequence. -/
 
-open WallBridge Filter Topology
+open WallBridge
 
 namespace WallScale
 
 /-- Count a set of visits by covering the indices with two other sets of visits. -/
-private theorem visitFreq_cover {s t u : ℕ → ℝ} {S T U : Set ℝ}
+private theorem vf_cover {s t u : ℕ → ℝ} {S T U : Set ℝ}
     [DecidablePred (· ∈ S)] [DecidablePred (· ∈ T)] [DecidablePred (· ∈ U)]
     (h : ∀ i, Int.fract (s i) ∈ S → Int.fract (t i) ∈ T ∨ Int.fract (u i) ∈ U) (n : ℕ) :
-    visitFreq s S n ≤ visitFreq t T n + visitFreq u U n := by
+    vf s S n ≤ vf t T n + vf u U n := by
   classical
-  simp only [visitFreq, ← add_div, ← Nat.cast_add]
+  simp only [vf, ← add_div, ← Nat.cast_add]
   apply div_le_div_of_nonneg_right _ (Nat.cast_nonneg n)
   apply Nat.cast_le.mpr
   refine (Finset.card_le_card (t := ((Finset.range n).filter fun i => Int.fract (t i) ∈ T) ∪
@@ -564,35 +533,35 @@ theorem negSeq {s : ℕ → ℝ} (hs : IsEquidistributedModuloOne s) :
   have hd : d ≤ 1 := (hsub ⟨hcd, le_rfl⟩).2
   let reflected := Set.Icc (1 - d) (1 - c)
   let zeroPoint := Set.Icc (0 : ℝ) 0
-  have hr : Tendsto (visitFreq s reflected) atTop (𝓝 (d - c)) := by
+  have hr : Tendsto (vf s reflected) atTop (𝓝 (d - c)) := by
     have hr' := hs (1 - d) (1 - c) (by linarith)
       (Set.Icc_subset_Icc (by linarith) (by linarith))
-    change Tendsto (visitFreq s reflected) atTop (𝓝 ((1 - c - (1 - d)) / (1 - 0))) at hr'
+    change Tendsto (vf s reflected) atTop (𝓝 ((1 - c - (1 - d)) / (1 - 0))) at hr'
     rwa [show (1 - c - (1 - d)) / (1 - 0) = d - c by ring] at hr'
-  have hz : Tendsto (visitFreq s zeroPoint) atTop (𝓝 0) := by
+  have hz : Tendsto (vf s zeroPoint) atTop (𝓝 0) := by
     have hz' := hs 0 0 le_rfl (Set.Icc_subset_Icc (by norm_num) (by norm_num))
-    change Tendsto (visitFreq s zeroPoint) atTop (𝓝 ((0 - 0) / (1 - 0))) at hz'
+    change Tendsto (vf s zeroPoint) atTop (𝓝 ((0 - 0) / (1 - 0))) at hz'
     simpa only [sub_zero, zero_div] using hz'
   have hreflect (i : ℕ) (hi : Int.fract (s i) ≠ 0) :
       Int.fract (-s i) ∈ Set.Icc c d ↔ Int.fract (s i) ∈ reflected := by
     rw [Int.fract_neg hi]
     change (c ≤ 1 - _ ∧ 1 - _ ≤ d) ↔ 1 - d ≤ _ ∧ _ ≤ 1 - c
     constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith
-  change Tendsto (visitFreq (fun n => -s n) (Set.Icc c d)) atTop (𝓝 ((d - c) / (1 - 0)))
+  change Tendsto (vf (fun n => -s n) (Set.Icc c d)) atTop (𝓝 ((d - c) / (1 - 0)))
   rw [sub_zero, div_one]
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le
-    (g := fun n => visitFreq s reflected n - visitFreq s zeroPoint n)
-    (h := fun n => visitFreq s reflected n + visitFreq s zeroPoint n)
+    (g := fun n => vf s reflected n - vf s zeroPoint n)
+    (h := fun n => vf s reflected n + vf s zeroPoint n)
     (by simpa using hr.sub hz) (by simpa using hr.add hz)
   · intro n
     apply sub_le_iff_le_add.mpr
-    apply visitFreq_cover
+    apply vf_cover
     intro i hi
     by_cases hz' : Int.fract (s i) = 0
     · exact Or.inr (by simp [zeroPoint, hz'])
     · exact Or.inl ((hreflect i hz').mpr hi)
   · intro n
-    apply visitFreq_cover
+    apply vf_cover
     intro i hi
     by_cases hz' : Int.fract (s i) = 0
     · exact Or.inr (by simp [zeroPoint, hz'])
@@ -643,7 +612,6 @@ theorem digitPrefix_mul {b m : ℕ} (hb : 0 < b) (hm : 0 < m) (k : ℕ) (y : ℝ
 end NormalDivision
 
 /- Overlapping block counts and consecutive nonoverlapping sample positions. -/
-open Filter Topology
 namespace DivBlocks
 
 def window {b : ℕ} (s : ℕ → Fin b) (i k : ℕ) : Fin k → Fin b :=
@@ -752,7 +720,6 @@ end DivBlocks
 
 /- Sliding-window counts for disjoint samples within each long observed block. -/
 
-open Filter Topology
 namespace DivBlocks
 
 private theorem avg_weight {b k : ℕ} (s : ℕ → Fin b) (a : (Fin k → Fin b) → ℝ) (N : ℕ) :
@@ -826,7 +793,6 @@ theorem score_average_tendsto {b k L : ℕ} (s : ℕ → Fin b) (v : Fin k → F
   have h1 (i : ℕ) : f i ≤ 1 := by simp [f]; split <;> norm_num
   have sums := tendsto_finsetSum (s := (Finset.univ : Finset (Fin L)))
     (fun j _ => shift_delta h0 h1 (k*j.val))
-  have hL' : (L : ℝ) ≠ 0 := by exact_mod_cast hL.ne'
   have ht := sums.div_const (L:ℝ)
   simp only [Finset.sum_const_zero, zero_div] at ht
   refine ht.congr fun N => ?_
@@ -839,7 +805,6 @@ theorem score_average_tendsto {b k L : ℕ} (s : ℕ → Fin b) (v : Fin k → F
 end DivBlocks
 
 /- A uniform upper bound on block frequencies implies normality. -/
-open Filter Topology
 namespace DivBlocks
 
 private theorem weighted_deviation {α : Type*} [Fintype α] (f t : α → ℝ) (p D : ℝ)
@@ -884,10 +849,9 @@ theorem normal_of_freq_bound {b : ℕ} (s : ℕ → Fin b) (C : ℝ) (hC : 0 ≤
     rw [mul_one_div, div_lt_iff₀ hLpos]
     exact (div_lt_iff₀ he2).mp hL |>.trans_eq (mul_comm _ _)
   have hmoment := mul_le_mul_of_nonneg_left (moment k L hk hLn v) hC
-  have hu : ∀ᶠ N in atTop, ∀ w : Fin (k*L) → Fin b, freq s w N ≤ C/(b:ℝ)^(k*L) :=
-    Filter.eventually_all.mpr (bound (k*L))
   have hshift := (Metric.tendsto_nhds.mp (shift k L hLn v)) (ε/2) he
-  filter_upwards [hu, hshift, eventually_gt_atTop 0] with N hN hδ hpos
+  filter_upwards [Filter.eventually_all.mpr (bound (k*L)), hshift, eventually_gt_atTop 0]
+    with N hN hδ hpos
   let μ := ∑ w : Fin (k*L) → Fin b, freq s w N * score w v
   let p := 1 / (b:ℝ)^k
   have hweight := weighted_deviation (fun w : Fin (k*L) → Fin b => freq s w N)
@@ -984,10 +948,9 @@ theorem div_freq_eventually {b m : ℕ} {x : ℝ} (hb : 0 < b) (hm : 0 < m)
   have hlim : Tendsto (fun N => ∑ c ∈ Finset.range m, g c N) atTop
       (𝓝 ((m : ℝ) * (1 / (b : ℝ)^k))) := by
     simpa using tendsto_finsetSum (Finset.range m) (fun c _ => hg c)
-  have hlt : (m : ℝ) * (1 / (b : ℝ)^k) < ((m : ℝ)+1)/(b : ℝ)^k := by
+  exact (hlim.eventually_le_const (by
     rw [← mul_div_assoc, mul_one]
-    exact div_lt_div_of_pos_right (by linarith) (by positivity)
-  exact (hlim.eventually_le_const hlt).mono fun N hN => (hbnd N).trans hN
+    exact div_lt_div_of_pos_right (by linarith) (by positivity))).mono fun N hN => (hbnd N).trans hN
 
 end DivBlocks
 
@@ -1003,8 +966,7 @@ theorem mul_int : ∀ (b : ℕ), 2 ≤ b → ∀ (x : ℝ) (m : ℤ), m ≠ 0 �
   apply (WallBridge.isNormalInBase_iff_isEquidistributedModuloOne b hb _).mpr
   cases m with
   | ofNat k =>
-    have hk : 0 < k := Nat.pos_of_ne_zero (by rintro rfl; exact hm rfl)
-    have h := WallScale.natScale hud k hk
+    have h := WallScale.natScale hud k (Nat.pos_of_ne_zero (by rintro rfl; exact hm rfl))
     convert h using 1
     funext n
     change (b : ℝ) ^ n * (↑(↑k : ℤ) * x) = (k : ℝ) * ((b : ℝ) ^ n * x)
