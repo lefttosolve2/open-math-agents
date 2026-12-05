@@ -70,7 +70,6 @@ theorem final (y : ComposableArrows P 5) (hb : y.obj 2 = ({0} : P)) (hc : y.obj 
   have hle : y.obj 2 ≤ y.obj 3 := leOfHom (y.map (homOfLE (by decide : (2 : Fin 6) ≤ 3)))
   rw [hb, hc] at hle
   exact absurd hle (by decide)
-
 end OMA.P_mo_159729
 
 open OMA.S_mo_159729 OMA.P_mo_159729
