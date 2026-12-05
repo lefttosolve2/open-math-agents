@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_334657
-open Polynomial
+import Mathlib
 open OMA.S_mo_334657
+open Polynomial
 namespace OMAAux_S_mo_334657
 
 theorem main_aux :
