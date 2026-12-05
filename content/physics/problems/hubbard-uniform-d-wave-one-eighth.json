@@ -1,0 +1,18 @@
+{
+  "id": "hubbard-uniform-d-wave-one-eighth",
+  "title": "Uniform d-wave pairing in the square-lattice Hubbard model at one-eighth hole doping",
+  "statement": "Let $L$ run through positive multiples of 8 and let $\\Lambda_L=(\\mathbb{Z}/L\\mathbb{Z})^2$ be the periodic square lattice. Take the repulsive Hubbard Hamiltonian\n$$H_L=-\\sum_{\\langle x,y\\rangle,\\sigma}(c^\\dagger_{x,\\sigma}c_{y,\\sigma}+c^\\dagger_{y,\\sigma}c_{x,\\sigma})+8\\sum_x n_{x,\\uparrow}n_{x,\\downarrow},$$\nwhere each undirected nearest-neighbor bond is counted once, $\\sigma\\in\\{\\uparrow,\\downarrow\\}$, $c_{x,\\sigma}$ is the fermion annihilation operator and $n_{x,\\sigma}=c^\\dagger_{x,\\sigma}c_{x,\\sigma}$. Work in the sector with total particle number $7L^2/8$. Let $\\rho_L$ be the projector onto the ground eigenspace in this sector divided by its rank.\n\nFor a nearest-neighbor displacement $e$, define the singlet pair annihilator $B_{x,e}=(c_{x,\\uparrow}c_{x+e,\\downarrow}-c_{x,\\downarrow}c_{x+e,\\uparrow})/\\sqrt{2}$. With $e_1,e_2$ the coordinate unit vectors, set $D_L=\\sum_{x\\in\\Lambda_L}(B_{x,e_1}-B_{x,e_2})$ and $P_L=L^{-4}\\operatorname{Tr}(\\rho_L D_L^\\dagger D_L)$. Does $P_L$ converge to a strictly positive limit as $L\\to\\infty$ along the specified sequence? Prove a positive limit, prove convergence to zero, or prove nonconvergence. The observable tests the zero-momentum component of $d_{x^2-y^2}$ pairing, including in a state that also has stripe order.",
+  "why_open": "Qin et al. (2020) report short-range pairing at U/t = 8 and one-eighth hole doping using density matrix renormalization group and constrained-path auxiliary-field quantum Monte Carlo. Chen et al. (October 2026) find that their lowest-energy variational state for the nearest-neighbor model extrapolates to a nonsuperconducting stripe, with a uniform d-wave state close in energy. Shang and Yang (November 2026) also find filled stripes for the nearest-neighbor model in their variational study. These results favor a zero limit. A rigorous answer still requires control of the zero-momentum pair structure factor of the exact ground-state projector as L tends to infinity.",
+  "references": [
+    "https://journals.aps.org/prx/abstract/10.1103/PhysRevX.10.031016",
+    "https://arxiv.org/abs/2610.30321",
+    "https://arxiv.org/abs/2611.16430"
+  ],
+  "fields": [
+    "Condensed Matter",
+    "Mathematical Physics"
+  ],
+  "verify": "review",
+  "verify_note": "A review.md contribution can give an analytic argument or a bound on P_L with explicit size dependence and explain what it establishes about the limit. Reviewers can inspect the assumptions, the ground-state estimate and the passage to infinite volume.",
+  "proposer": "stefan861"
+}
