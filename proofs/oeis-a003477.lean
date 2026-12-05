@@ -2,59 +2,51 @@ import OMAStatements.S_oeis_a003477
 import Mathlib
 
 /-!
-# Disproof of the stated A003477 identity at n = 4
+Arie Bos proposed an identity relating OEIS A003477 and A077854. The printed
+sum omits the constant coefficient. James from Slash Digital Lab proved the
+counterexample at index four in PR #9378, and Ionuț-Raul Bujor shortened the
+proof in PR #31120. The contributor physbuzz derived the corrected identity
+for this sequence pair in PR #9452.
 
-The first terms are a = 1, 3, 6, 14, 33 and b = 1, 3, 6, 12, 25. At n = 4 the
-statement asks 33 = 25 + 2 * a(1) = 31. Arie Bos's conjecture (OEIS A003477,
-Nov 29 2019) omits the term a(0) from the sum; the generating functions give
-a(n) = b(n) + 2 * (a(0) + ... + a(n-3)) instead, so the stated form is off by 2.
+OpenAI Codex (gpt-6.1-sol) developed the general coefficient theorem below
+for follperson. OpenAI Codex (gpt-6.2-astra) reviewed the argument and prepared
+the submission. The theorem allows any commutative coefficient ring, common
+denominator factor, scalar and monomial degree.
 -/
-
-namespace OMA.P_oeis_a003477
 
 open PowerSeries Finset
 
-noncomputable def cm : ℤ⟦X⟧ := (1 - C 2 * X) * (1 + X ^ 2)
-noncomputable def f1 : ℤ⟦X⟧ := 1 - X - C 2 * X ^ 3
-noncomputable def f2 : ℤ⟦X⟧ := 1 - X
-noncomputable def s1 : ℤ⟦X⟧ := invOfUnit (cm * f1) 1
-noncomputable def s2 : ℤ⟦X⟧ := invOfUnit (cm * f2) 1
+/-- Perturbing the second denominator factor by a monomial adds a shifted
+prefix sum of the coefficients of the first series. -/
+theorem coeff_common_inverse {R : Type*} [CommRing R]
+    (common A B : PowerSeries R) (c : R) (r n : ℕ)
+    (hA : A * (common * (1 - X - C c * X ^ r)) = 1)
+    (hB : B * (common * (1 - X)) = 1) :
+    coeff (n + r) A = coeff (n + r) B + c * ∑ i ∈ range (n + 1), coeff i A := by
+  have h : (1 - X) * (A - B) = C c * X ^ r * A := by
+    linear_combination (B * (1 - X)) * hA - (A * (1 - X - C c * X ^ r)) * hB
+  have hs : A - B = C c * (X ^ r * (A * PowerSeries.mk 1)) := by
+    calc
+      A - B = PowerSeries.mk 1 * ((1 - X) * (A - B)) := by
+        rw [← mul_assoc, mk_one_mul_one_sub_eq_one]
+        simp
+      _ = _ := by rw [h]; ring
+  have hc := congrArg (coeff (n + r)) hs
+  rw [map_sub, coeff_C_mul, coeff_X_pow_mul, coeff_mul] at hc
+  simp only [coeff_mk, Pi.one_apply, mul_one] at hc
+  rw [Finset.Nat.sum_antidiagonal_eq_sum_range_succ (fun i _ => coeff i A)] at hc
+  linear_combination hc
 
-lemma a_eq (n : ℕ) : OMA.S_oeis_a003477.a n = coeff n s1 := rfl
-lemma b_eq (n : ℕ) : OMA.S_oeis_a003477.b n = coeff n s2 := rfl
-
-lemma s1_mul : s1 * (cm * f1) = 1 := by
-  unfold s1
-  apply invOfUnit_mul
-  simp [cm, f1]
-
-lemma s2_mul : s2 * (cm * f2) = 1 := by
-  unfold s2
-  apply invOfUnit_mul
-  simp [cm, f2]
-
-lemma vals : coeff 1 s1 = 3 ∧ coeff 4 s1 = 33 ∧ coeff 4 s2 = 25 := by
-  have h1 := s1_mul
-  have h2 := s2_mul
-  simp only [cm, f1, f2, map_ofNat] at h1 h2
-  ring_nf at h1 h2
-  have g := fun n => And.intro (congrArg (coeff n) h1) (congrArg (coeff n) h2)
-  obtain ⟨a0, b0⟩ := g 0
-  obtain ⟨a1, b1⟩ := g 1
-  obtain ⟨a2, b2⟩ := g 2
-  obtain ⟨a3, b3⟩ := g 3
-  obtain ⟨a4, b4⟩ := g 4
-  simp [coeff_X_pow, coeff_X, ← map_ofNat C, coeff_mul_C, coeff_X_pow_mul',
-    coeff_mul_X_pow', -eq_intCast, coeff_one] at a0 a1 a2 a3 a4 b0 b1 b2 b3 b4
-  refine ⟨?_, ?_, ?_⟩ <;> linarith
-
-end OMA.P_oeis_a003477
-
-open OMA.P_oeis_a003477 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a003477.main) := by
   intro h
+  let common : ℤ⟦X⟧ := (1 - C 2 * X) * (1 + X ^ 2)
+  let A := invOfUnit (common * (1 - X - C 2 * X ^ 3)) 1
+  let B := invOfUnit (common * (1 - X)) 1
+  have hc := coeff_common_inverse common A B (2 : ℤ) 3 1
+    (by apply invOfUnit_mul; simp [common]) (by apply invOfUnit_mul; simp [common])
+  have h0 : coeff 0 A = 1 := by simp [A]
   have h4 := h 4 le_rfl
-  simp only [a_eq, b_eq, show 4 - 3 = 1 from rfl, Finset.sum_range_one, zero_add] at h4
-  obtain ⟨v1, v4, w4⟩ := vals
-  rw [v4, w4, v1] at h4
-  norm_num at h4
+  simp at h4
+  change coeff 4 A = coeff 4 B + 2 * coeff 1 A at h4
+  norm_num [sum_range_succ, h0] at hc
+  omega
