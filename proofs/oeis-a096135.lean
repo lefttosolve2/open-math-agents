@@ -5,7 +5,7 @@ import Mathlib
 permutation whose decimal concatenation is divisible by its index. This settles
 the positivity conjectures A096135 and A096136. Equal-width rows use a cyclic
 translation chosen over the prime-power factors. For a mixed-width row, protect a
-two-entry suffix and use two families of transpositions within the majority-width
+two-entry suffix and use two families of transpositions within the q72-width
 interval. The second family spans a single entry of the other width.
 Source: https://oeis.org/A096135
 Written proof: https://github.com/Mapika/open-math-agents/blob/8039a71ff4d992b6e4b7388525803659814e7617/research/triangular-concatenations/mixed.md -/
@@ -19,11 +19,11 @@ def G {R : Type*} [CommSemiring R] (b : R) (n : ℕ) : R :=
 def W {R : Type*} [CommSemiring R] (b : R) (n : ℕ) : R :=
   ∑ i ∈ range n, (i:R)*b^i
 
-private theorem G_add {R : Type*} [CommSemiring R] (b : R) (m n : ℕ) :
+private theorem q117 {R : Type*} [CommSemiring R] (b : R) (m n : ℕ) :
     G b (m+n) = G b m + b^m*G b n := by
   simp [G, sum_range_add, pow_add, mul_sum]
 
-private theorem W_add {R : Type*} [CommSemiring R] (b : R) (m n : ℕ) :
+private theorem q108 {R : Type*} [CommSemiring R] (b : R) (m n : ℕ) :
     W b (m+n) = W b m + b^m*((m:R)*G b n+W b n) := by
   simp only [W, G, sum_range_add, pow_add, Nat.cast_add, mul_add, mul_sum, ← sum_add_distrib]
   congr 1
@@ -31,17 +31,17 @@ private theorem W_add {R : Type*} [CommSemiring R] (b : R) (m n : ℕ) :
   intros
   ring
 
-private theorem geom_blocks {R : Type*} [CommSemiring R] (b : R) (p m : ℕ) :
+private theorem q52 {R : Type*} [CommSemiring R] (b : R) (p m : ℕ) :
     G b (p*m) = G b p * G (b^p) m ∧
     W b (p*m) = W b p * G (b^p) m + (p:R)*G b p * W (b^p) m := by
   induction m with
   | zero => simp [G,W]
   | succ m ih =>
-    rw [Nat.mul_succ, G_add, W_add, ih.1, ih.2]
+    rw [Nat.mul_succ, q117, q108, ih.1, ih.2]
     simp only [G, W, sum_range_succ, Nat.cast_mul, ← pow_mul]
     constructor <;> ring
 
-private theorem prime_block (p B : ℕ) (h : B ≡ 1 [MOD p]) (ho : Odd p) :
+private theorem q46 (p B : ℕ) (h : B ≡ 1 [MOD p]) (ho : Odd p) :
     p ∣ G B p ∧ p ∣ W B p := by
   have s : G B p ≡ ∑ _i ∈ range p, 1 [MOD p] :=
     Nat.ModEq.sum (fun i _ => by simpa using h.pow i)
@@ -57,21 +57,21 @@ private theorem prime_block (p B : ℕ) (h : B ≡ 1 [MOD p]) (ho : Odd p) :
     rw [sum_range_id, show p-1=2*k by omega, ← Nat.mul_assoc, Nat.mul_right_comm p 2 k]
     simp
 
-private theorem vanishes (p B n a : ℕ) (h : B ≡ 1 [MOD p]) (ho : Odd p)
+private theorem q73 (p B n a : ℕ) (h : B ≡ 1 [MOD p]) (ho : Odd p)
     (hd : p^a ∣ n) : p^a ∣ G B n ∧ p^a ∣ W B n := by
   induction a generalizing B n with
   | zero => simp
   | succ a ih =>
     obtain ⟨k,rfl⟩ := hd
     rw [pow_succ',Nat.mul_assoc]
-    obtain ⟨sg,sw⟩ := prime_block p B h ho
+    obtain ⟨sg,sw⟩ := q46 p B h ho
     obtain ⟨ig,iw⟩ := ih (B^p) (p^a*k) (by simpa using h.pow p) (dvd_mul_right ..)
-    obtain ⟨g,w⟩ := geom_blocks B p (p^a*k)
+    obtain ⟨g,w⟩ := q52 B p (p^a*k)
     rw [g,w]
     exact ⟨Nat.mul_dvd_mul sg ig, dvd_add (Nat.mul_dvd_mul sw ig)
       (Nat.mul_dvd_mul (dvd_mul_right ..) iw)⟩
 
-private theorem tel {R : Type*} [CommRing R] (b : R) (n : ℕ) :
+private theorem q145 {R : Type*} [CommRing R] (b : R) (n : ℕ) :
     (b-1)*W b n = (n:R)*b^n-b*G b n := by
   induction n with
   | zero => simp [G,W]
@@ -81,16 +81,16 @@ private theorem tel {R : Type*} [CommRing R] (b : R) (n : ℕ) :
     rw [hg,hw,mul_add,ih,pow_succ,Nat.cast_succ]
     ring
 
-@[simp] private theorem map_G {R S : Type*} [CommSemiring R] [CommSemiring S]
+@[simp] private theorem q109 {R S : Type*} [CommSemiring R] [CommSemiring S]
     (f : R →+* S) (b : R) (n : ℕ) : f (G b n) = G (f b) n := by simp [G]
-@[simp] private theorem map_W {R S : Type*} [CommSemiring R] [CommSemiring S]
+@[simp] private theorem q110 {R S : Type*} [CommSemiring R] [CommSemiring S]
     (f : R →+* S) (b : R) (n : ℕ) : f (W b n) = W (f b) n := by simp [W]
 
-private theorem at_prime (n B p a : ℕ) (hB : 0<B) (he : Even B)
+private theorem q70 (n B p a : ℕ) (hB : 0<B) (he : Even B)
     (hp : p.Prime) (hd : p^a ∣ n) :
     ∃ c : ZMod (p^a), W (B:ZMod (p^a)) n + c*G (B:ZMod (p^a)) n = 0 := by
   by_cases hb : p ∣ B-1
-  · have hcon : B ≡ 1 [MOD p] := by
+  · have q126 : B ≡ 1 [MOD p] := by
       obtain ⟨v,hv⟩ := hb
       rw [show B = p*v+1 by omega]
       exact (Nat.modEq_zero_iff_dvd.mpr (dvd_mul_right p v)).add_right 1
@@ -99,7 +99,7 @@ private theorem at_prime (n B p a : ℕ) (hB : 0<B) (he : Even B)
       rcases he with ⟨k,hk⟩
       obtain ⟨v,hv⟩ := hb
       omega)
-    obtain ⟨hg,hw⟩ := vanishes p B n a hcon ho hd
+    obtain ⟨hg,hw⟩ := q73 p B n a q126 ho hd
     refine ⟨0,?_⟩
     simpa [W] using (ZMod.natCast_eq_zero_iff _ _).mpr hw
   · have hc : (B-1).Coprime (p^a) := (hp.coprime_iff_not_dvd.mpr hb).symm.pow_right _
@@ -108,30 +108,30 @@ private theorem at_prime (n B p a : ℕ) (hB : 0<B) (he : Even B)
     obtain ⟨v,hv⟩ := hu
     refine ⟨↑(v⁻¹)*(B:ZMod (p^a)),?_⟩
     apply v.isUnit.mul_right_inj.mp
-    rw [mul_zero,mul_add,show (v:ZMod (p^a))*W (B:ZMod (p^a)) n = _ from hv ▸ tel (B:ZMod (p^a)) n]
+    rw [mul_zero,mul_add,show (v:ZMod (p^a))*W (B:ZMod (p^a)) n = _ from hv ▸ q145 (B:ZMod (p^a)) n]
     rw [(ZMod.natCast_eq_zero_iff _ _).mpr hd]
     simp [← mul_assoc]
 
 /-- A single offset annihilates the positional sum of all residues in any positive even base. -/
-theorem exists_offset (n B : ℕ) (hn : 0<n) (hB : 0<B) (he : Even B) :
+theorem q76 (n B : ℕ) (hn : 0<n) (hB : 0<B) (he : Even B) :
     ∃ c : ℕ, n ∣ ∑ i ∈ range n, (i+c)*B^i := by
   classical
   let _ : NeZero n := ⟨by omega⟩
   let e := ZMod.equivPi n (by omega)
-  have loc (p : n.primeFactors) := at_prime n B p (n.factorization p) hB he
+  have q138 (p : n.primeFactors) := q70 n B p (n.factorization p) hB he
     (Nat.prime_of_mem_primeFactors p.property) (Nat.ordProj_dvd ..)
-  choose f own using loc
+  choose f own using q138
   let c := e.symm f
-  have global : W (B:ZMod n) n + c * G (B:ZMod n) n = 0 := by
+  have q103 : W (B:ZMod n) n + c * G (B:ZMod n) n = 0 := by
     apply e.injective
     ext p
-    let proj := (Pi.evalRingHom _ p).comp e.toRingHom
-    change proj (W (B:ZMod n) n + c * G (B:ZMod n) n) = proj 0
-    have hc : proj c = f p := congrFun (e.apply_symm_apply f) p
-    simpa only [map_add, map_mul, map_G, map_W, map_natCast, hc, map_zero] using
+    let q104 := (Pi.evalRingHom _ p).comp e.toRingHom
+    change q104 (W (B:ZMod n) n + c * G (B:ZMod n) n) = q104 0
+    have hc : q104 c = f p := congrFun (e.apply_symm_apply f) p
+    simpa only [map_add, map_mul, q109, q110, map_natCast, hc, map_zero] using
       (show W (B:ZMod _) n + f p*G (B:ZMod _) n = 0 from own p)
   refine ⟨c.val,(ZMod.natCast_eq_zero_iff _ _).mp ?_⟩
-  simpa [W,G,add_mul,sum_add_distrib,mul_sum] using global
+  simpa [W,G,add_mul,sum_add_distrib,mul_sum] using q103
 
 end MurthyAlgebra
 
@@ -139,7 +139,7 @@ namespace MurthyRows
 open scoped Fin.NatCast
 open Finset OMA.S_oeis_a096135
 
-private theorem fold_weight {n w : ℕ} (f : Fin n → ℕ)
+private theorem q45 {n w : ℕ} (f : Fin n → ℕ)
     (hw : ∀ i, (Nat.digits 10 (f i)).length = w) (acc : ℕ) :
     ((List.ofFn f).reverse.foldl (fun a x : ℕ => a*10^(Nat.digits 10 x).length+x) acc) =
       acc*(10^w)^n + ∑ i, f i*(10^w)^i.val := by
@@ -154,40 +154,40 @@ private theorem fold_weight {n w : ℕ} (f : Fin n → ℕ)
     ring
 
 /-- An actual permutation of the source row whose concatenation is divisible by its index. -/
-theorem equal_width (n w : ℕ) (hn : 0 < n)
+theorem q51 (n w : ℕ) (hn : 0 < n)
     (hw : ∀ x ∈ rowNums n, (Nat.digits 10 x).length = w) :
     ∃ l : List ℕ, l.Perm (rowNums n) ∧ n ∣ concatNum l := by
   classical
   let _ : NeZero n := ⟨by omega⟩
   let A := tri (n-1)+1
   let f (i : Fin n) := A + i.val
-  have list_eq : List.ofFn f = rowNums n := by
+  have q58 : List.ofFn f = rowNums n := by
     apply List.ext_getElem
     · simp [rowNums]
     · intro i hl hr
       simp [rowNums,f,A]
-  have inrow (i : Fin n) : f i ∈ rowNums n := by
-    rw [←list_eq]
+  have q85 (i : Fin n) : f i ∈ rowNums n := by
+    rw [←q58]
     exact List.mem_ofFn.mpr ⟨i,rfl⟩
-  have pos : 0 < w := by
-    rw [←hw (f 0) (inrow 0),Nat.length_digits 10 (f 0) (by decide) (by simp [f,A])]
+  have q140 : 0 < w := by
+    rw [←hw (f 0) (q85 0),Nat.length_digits 10 (f 0) (by decide) (by simp [f,A])]
     omega
   let B := 10^w
   have eb : Even B := Even.pow_of_ne_zero (by decide : Even 10) (by omega)
-  obtain ⟨c,hc⟩ := MurthyAlgebra.exists_offset n B hn (by dsimp [B]; positivity) eb
+  obtain ⟨c,hc⟩ := MurthyAlgebra.q76 n B hn (by dsimp [B]; positivity) eb
   let σ : Equiv.Perm (Fin n) := Equiv.addRight ((c : Fin n) - (A : Fin n))
   let g : Fin n → ℕ := f ∘ σ
   have congr (i : Fin n) : g i ≡ i.val+c [MOD n] := by
-    have castEq : (g i : Fin n) = ((i.val+c : ℕ) : Fin n) := by
+    have q97 : (g i : Fin n) = ((i.val+c : ℕ) : Fin n) := by
       simp [g,f,σ]
       abel
-    have e := congrArg Fin.val castEq
+    have e := congrArg Fin.val q97
     simpa only [Nat.ModEq,Fin.val_natCast] using e
   refine ⟨(List.ofFn g).reverse,(List.reverse_perm _).trans ?_,?_⟩
-  · rw [←list_eq]
+  · rw [←q58]
     exact σ.ofFn_comp_perm f
   · change n ∣ (List.ofFn g).reverse.foldl _ 0
-    rw [fold_weight g (fun i => hw _ (inrow (σ i))) 0,zero_mul,zero_add]
+    rw [q45 g (fun i => hw _ (q85 (σ i))) 0,zero_mul,zero_add]
     apply Nat.modEq_zero_iff_dvd.mp
     apply (Nat.ModEq.sum (s:=univ) (fun i _ => (congr i).mul_right (B^i.val))).trans
     rw [Fin.sum_univ_eq_sum_range (fun i => (i+c)*B^i) n]
@@ -198,12 +198,12 @@ end MurthyRows
 open OMA.S_oeis_a096135
 namespace MurthyRows
 
-def HasOrdering (n : ℕ) : Prop :=
+def q5 (n : ℕ) : Prop :=
   ∃ l : List ℕ, l.Perm (rowNums n) ∧ n ∣ concatNum l
 
-private theorem zeroRow : row 0 = [] := by decide
+private theorem q79 : row 0 = [] := by decide
 
-theorem chosen_perm (n : ℕ) (h : HasOrdering n) : (row n).Perm (rowNums n) := by
+theorem q44 (n : ℕ) (h : q5 n) : (row n).Perm (rowNums n) := by
   obtain ⟨l,hl,hd⟩ := h
   have hm : l ∈ candidates n := by simpa [candidates,List.mem_permutations'] using And.intro hl hd
   cases he : (candidates n).argmin concatNum with
@@ -212,24 +212,24 @@ theorem chosen_perm (n : ℕ) (h : HasOrdering n) : (row n).Perm (rowNums n) := 
     have hv : v ∈ candidates n := List.argmin_mem (by simp [he] : v ∈ (candidates n).argmin concatNum)
     simpa [row,he] using List.mem_permutations'.mp (List.mem_filter.mp hv).1
 
-theorem flatten_positive (H : ∀ n : ℕ, 0 < n → HasOrdering n) :
+theorem q62 (H : ∀ n : ℕ, 0 < n → q5 n) :
     type_of% @OMA.S_oeis_a096135.main := by
   intro k hk
-  have perm (n : ℕ) : (row n).Perm (rowNums n) := by
+  have q35 (n : ℕ) : (row n).Perm (rowNums n) := by
     cases n with
-    | zero => simp [zeroRow, rowNums]
-    | succ n => exact chosen_perm _ (H _ (by omega))
-  have lengths (n : ℕ) : (row n).length = n := by simpa [rowNums] using (perm n).length_eq
-  have hbound : k-1 < ((List.range (k+1)).flatMap row).length := by
+    | zero => simp [q79, rowNums]
+    | succ n => exact q44 _ (H _ (by omega))
+  have q84 (n : ℕ) : (row n).length = n := by simpa [rowNums] using (q35 n).length_eq
+  have q67 : k-1 < ((List.range (k+1)).flatMap row).length := by
     rw [List.range_succ, List.flatMap_append]
-    simp [lengths]
+    simp [q84]
     omega
-  rw [a, List.getD_eq_getElem _ _ hbound]
+  rw [a, List.getD_eq_getElem _ _ q67]
   intro hz
-  have hm := List.getElem_mem hbound
+  have hm := List.getElem_mem q67
   rw [hz] at hm
   obtain ⟨n,_,hn⟩ := List.mem_flatMap.1 hm
-  obtain ⟨i,_,hi⟩ := List.mem_range'.1 ((perm n).mem_iff.mp hn)
+  obtain ⟨i,_,hi⟩ := List.mem_range'.1 ((q35 n).mem_iff.mp hn)
   omega
 end MurthyRows
 
@@ -237,7 +237,7 @@ namespace MurthyRows
 open scoped Fin.NatCast
 open OMA.S_oeis_a096135
 
-private theorem residue_in_interval (lo len a b : ℕ) (ha : 0<a) (h : a≤len) (_hb : b<a) :
+private theorem q6 (lo len a b : ℕ) (ha : 0<a) (h : a≤len) (_hb : b<a) :
     ∃ z ∈ List.range' lo len, z ≡ b [MOD a] := by
   let _ : NeZero a := ⟨by omega⟩
   let j : Fin a := (b : Fin a) - (lo : Fin a)
@@ -245,25 +245,25 @@ private theorem residue_in_interval (lo len a b : ℕ) (ha : 0<a) (h : a≤len) 
   have eq : ((lo+j.val : ℕ) : Fin a) = (b : Fin a) := by simp [j]
   simpa only [Nat.ModEq,Fin.val_natCast] using congrArg Fin.val eq
 
-/-- In any interval of at least a consecutive integers choose two distinct entries
-giving the required residues for the last and penultimate positions. -/
-theorem suffix_entries (lo len a p : ℕ) (ha : 0<a) (hp : 1<p) (dv : p ∣ a) (h : a≤len) :
+/-- In any interval of at least a consecutive integers choose two q69 entries
+giving the required residues for the q77 and penultimate positions. -/
+theorem q30 (lo len a p : ℕ) (ha : 0<a) (hp : 1<p) (dv : p ∣ a) (h : a≤len) :
     ∃ z ∈ List.range' lo len, ∃ y ∈ List.range' lo len, y≠z ∧ a ∣ z ∧ a/p ∣ y := by
   have pa := Nat.le_of_dvd ha dv
   have pd : 0 < a/p := Nat.div_pos pa (by omega)
   have lt : a/p < a := Nat.div_lt_self ha hp
-  obtain ⟨z,hz,ez⟩ := residue_in_interval lo len a 0 ha h ha
-  obtain ⟨y,hy,ey⟩ := residue_in_interval lo len a (a/p) ha h lt
-  have ydv : a/p ∣ y := by
-    have ymod := ey.of_dvd (Nat.div_dvd_of_dvd dv)
-    exact Nat.modEq_zero_iff_dvd.mp (ymod.trans (Nat.modEq_zero_iff_dvd.mpr (dvd_refl _)))
-  refine ⟨z,hz,y,hy,?_,Nat.modEq_zero_iff_dvd.mp ez,ydv⟩
+  obtain ⟨z,hz,ez⟩ := q6 lo len a 0 ha h ha
+  obtain ⟨y,hy,ey⟩ := q6 lo len a (a/p) ha h lt
+  have q137 : a/p ∣ y := by
+    have q121 := ey.of_dvd (Nat.div_dvd_of_dvd dv)
+    exact Nat.modEq_zero_iff_dvd.mp (q121.trans (Nat.modEq_zero_iff_dvd.mpr (dvd_refl _)))
+  refine ⟨z,hz,y,hy,?_,Nat.modEq_zero_iff_dvd.mp ez,q137⟩
   intro eq
-  have bad := ey.symm.trans (eq ▸ ez)
-  have impossible := Nat.modEq_zero_iff_dvd.mp bad
-  exact (not_le.mpr lt) (Nat.le_of_dvd pd impossible)
+  have q114 := ey.symm.trans (eq ▸ ez)
+  have q54 := Nat.modEq_zero_iff_dvd.mp q114
+  exact (not_le.mpr lt) (Nat.le_of_dvd pd q54)
 
-private theorem exp_bound (j : ℕ) : 2*10^(j+2) ≤ 16^(j+2) := by
+private theorem q64 (j : ℕ) : 2*10^(j+2) ≤ 16^(j+2) := by
   induction j with
   | zero => decide
   | succ j ih =>
@@ -272,7 +272,7 @@ private theorem exp_bound (j : ℕ) : 2*10^(j+2) ≤ 16^(j+2) := by
 
 /-- Each row entry contains enough decimal digits to erase the full 2,5-part
 of the row modulus after two suffix entries. -/
-theorem width_bound {n x : ℕ} (hx : x ∈ rowNums n) : n ≤ 4^(Nat.digits 10 x).length := by
+theorem q27 {n x : ℕ} (hx : x ∈ rowNums n) : n ≤ 4^(Nat.digits 10 x).length := by
   cases n with
   | zero => exact Nat.zero_le _
   | succ j =>
@@ -280,38 +280,38 @@ theorem width_bound {n x : ℕ} (hx : x ∈ rowNums n) : n ≤ 4^(Nat.digits 10 
     simp [tri] at eq
     let w := (Nat.digits 10 x).length
     have xb : x < 10^w := Nat.lt_base_pow_length_digits (by decide : 1<10)
-    have prod : j*(j+1) < 2*x := by omega
-    have pos : 0<w := by
+    have q136 : j*(j+1) < 2*x := by omega
+    have q140 : 0<w := by
       dsimp [w]; rw [Nat.length_digits 10 x (by decide) (by omega)]; omega
     change j+1 ≤ 4^w
     by_cases small : w=1
     · rw [small,pow_one]
       rw [small,pow_one] at xb
-      by_contra! bad
+      by_contra! q114
       have := Nat.mul_le_mul (show 4≤j by omega) (show 5≤j+1 by omega)
       omega
     · obtain ⟨d,ed⟩ : ∃ d, w=d+2 := ⟨w-2,by omega⟩
-      have limit : 2*10^w ≤ 4^w*4^w := by
-        rw [←Nat.mul_pow,ed]; exact exp_bound _
-      by_contra! bad
-      have cmp := Nat.mul_le_mul (show 4^w≤j by omega) (show 4^w≤j+1 by omega)
+      have q133 : 2*10^w ≤ 4^w*4^w := by
+        rw [←Nat.mul_pow,ed]; exact q64 _
+      by_contra! q114
+      have q148 := Nat.mul_le_mul (show 4^w≤j by omega) (show 4^w≤j+1 by omega)
       omega
 
-private theorem divisor_digits {α β n y z : ℕ} (hn : 2^α*5^β ∣ n) (npos : 0<n)
+private theorem q31 {α β n y z : ℕ} (hn : 2^α*5^β ∣ n) (npos : 0<n)
     (hy : y ∈ rowNums n) (hz : z ∈ rowNums n) :
     2^α*5^β ∣ 10^((Nat.digits 10 y).length+(Nat.digits 10 z).length) := by
   let w := min (Nat.digits 10 y).length (Nat.digits 10 z).length
   have nw : n ≤ 4^w := by
     rcases le_total (Nat.digits 10 y).length (Nat.digits 10 z).length with h|h
-    · simpa [w,min_eq_left h] using width_bound hy
-    · simpa [w,min_eq_right h] using width_bound hz
-  have num : 2^α*5^β ≤ n := Nat.le_of_dvd npos hn
+    · simpa [w,min_eq_left h] using q27 hy
+    · simpa [w,min_eq_right h] using q27 hz
+  have q134 : 2^α*5^β ≤ n := Nat.le_of_dvd npos hn
   have pw : 4^w=2^(2*w) := by rw [pow_mul]; rfl
   rw [pw] at nw
   have ea : α ≤ 2*w := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp
-    ((Nat.le_mul_of_pos_right _ (by positivity)).trans (num.trans nw))
+    ((Nat.le_mul_of_pos_right _ (by positivity)).trans (q134.trans nw))
   have eb : β ≤ 2*w := (Nat.pow_le_pow_iff_right (by decide : 1<2)).mp
-    ((Nat.pow_le_pow_left (by decide : 2≤5) _).trans ((Nat.le_mul_of_pos_left _ (by positivity)).trans (num.trans nw)))
+    ((Nat.pow_le_pow_left (by decide : 2≤5) _).trans ((Nat.le_mul_of_pos_left _ (by positivity)).trans (q134.trans nw)))
   have yw : w ≤ (Nat.digits 10 y).length := min_le_left _ _
   have zw : w ≤ (Nat.digits 10 z).length := min_le_right _ _
   have ha : α ≤ (Nat.digits 10 y).length + (Nat.digits 10 z).length := by omega
@@ -319,13 +319,13 @@ private theorem divisor_digits {α β n y z : ℕ} (hn : 2^α*5^β ∣ n) (npos 
   exact (mul_pow 2 5 _).symm ▸ Nat.mul_dvd_mul (Nat.pow_dvd_pow _ ha) (Nat.pow_dvd_pow _ hb)
 
 /-- The two prescribed final values kill the full 2,5-part, for every prefix. -/
-theorem suffix_divides {n α β p y z : ℕ} (hn : 0<n) (component : 2^α*5^β ∣ n)
+theorem q33 {n α β p y z : ℕ} (hn : 0<n) (component : 2^α*5^β ∣ n)
     (hp : p ∣ 10) (pa : p ∣ 2^α*5^β) (hy : y ∈ rowNums n) (hz : z ∈ rowNums n)
     (yd : (2^α*5^β)/p ∣ y) (zd : 2^α*5^β ∣ z) (l : List ℕ) :
     2^α*5^β ∣ concatNum (l ++ [y,z]) := by
-  have yz := divisor_digits component hn hy hz
+  have yz := q31 component hn hy hz
   obtain ⟨i,hi,eq⟩ := List.mem_range'.mp hz
-  have wpos : 0 < (Nat.digits 10 z).length := by
+  have q143 : 0 < (Nat.digits 10 z).length := by
     rw [Nat.length_digits 10 z (by decide) (by omega)]; omega
   have az : p ∣ 10^(Nat.digits 10 z).length := hp.trans (dvd_pow_self 10 (by omega))
   have yd' := Nat.mul_dvd_mul yd az
@@ -337,26 +337,26 @@ theorem suffix_divides {n α β p y z : ℕ} (hn : 0<n) (component : 2^α*5^β �
 
 /-- Every row indexed by a positive 2,5-smooth integer has a divisible ordering,
 including those meeting a power of ten. -/
-theorem smooth_row {n : ℕ} (α β : ℕ) (idx : n = 2^α*5^β) :
+theorem q102 {n : ℕ} (α β : ℕ) (idx : n = 2^α*5^β) :
     ∃ l : List ℕ, l.Perm (rowNums n) ∧ n ∣ concatNum l := by
   by_cases one : n=1
   · exact ⟨rowNums n,List.Perm.refl _,one ▸ one_dvd _⟩
   have hn : 0<n := by rw [idx]; positivity
   obtain ⟨p,hp,div,ten⟩ : ∃ p : ℕ, 1<p ∧ p∣n ∧ p∣10 := by
     by_cases small : α=0
-    · have big : β≠0 := by rintro rfl; simp_all
-      exact ⟨5,by decide,by simp [idx,small,big],by decide⟩
+    · have q119 : β≠0 := by rintro rfl; simp_all
+      exact ⟨5,by decide,by simp [idx,small,q119],by decide⟩
     · exact ⟨2,by decide,by rw [idx]; exact dvd_mul_of_dvd_left (dvd_pow_self 2 small) _,by decide⟩
-  obtain ⟨z,hz,y,hy,ne,dz,dy⟩ := suffix_entries (tri (n-1)+1) n n p hn hp div (le_refl _)
+  obtain ⟨z,hz,y,hy,ne,dz,dy⟩ := q30 (tri (n-1)+1) n n p hn hp div (le_refl _)
   change z ∈ rowNums n at hz
   change y ∈ rowNums n at hy
   let r := ((rowNums n).erase z).erase y
   have hy' : y ∈ (rowNums n).erase z := (List.mem_erase_of_ne ne).2 hy
-  have perm : (z :: y :: r).Perm (rowNums n) :=
+  have q35 : (z :: y :: r).Perm (rowNums n) :=
     ((List.perm_cons_erase hy').symm.cons z).trans (List.perm_cons_erase hz).symm
   refine ⟨r.reverse ++ [y,z],?_,?_⟩
-  · simpa using (List.reverse_perm (z::y::r)).trans perm
-  · have h := suffix_divides (n:=n) (α:=α) (β:=β) hn (by rw [←idx]) ten (idx ▸ div) hy hz
+  · simpa using (List.reverse_perm (z::y::r)).trans q35
+  · have h := q33 (n:=n) (α:=α) (β:=β) hn (by rw [←idx]) ten (idx ▸ div) hy hz
       (idx ▸ dy) (idx ▸ dz) r.reverse
     simpa only [←idx] using h
 
@@ -365,49 +365,49 @@ end MurthyRows
 open OMA.S_oeis_a096135
 namespace MurthyRows
 
-private def start (n : ℕ) := tri (n-1)+1
-private def last (n : ℕ) := start n + n - 1
+private def q26 (n : ℕ) := tri (n-1)+1
+private def q77 (n : ℕ) := q26 n + n - 1
 
-private theorem uniform_ends (n : ℕ) (hn : 0 < n)
-    (h : Nat.log 10 (start n) = Nat.log 10 (last n)) : HasOrdering n := by
-  apply equal_width n (Nat.log 10 (start n)+1) hn
+private theorem q40 (n : ℕ) (hn : 0 < n)
+    (h : Nat.log 10 (q26 n) = Nat.log 10 (q77 n)) : q5 n := by
+  apply q51 n (Nat.log 10 (q26 n)+1) hn
   intro x hx
   obtain ⟨i,hi,rfl⟩ := List.mem_range'.mp hx
-  have lo : start n ≤ tri (n-1)+1+1*i := by simp [start]
-  have up : tri (n-1)+1+1*i ≤ last n := by dsimp [last,start]; omega
+  have lo : q26 n ≤ tri (n-1)+1+1*i := by simp [q26]
+  have up : tri (n-1)+1+1*i ≤ q77 n := by dsimp [q77,q26]; omega
   rw [Nat.length_digits _ _ (by decide) (by omega)]
   have l := Nat.log_mono_right (b:=10) lo
   have u := Nat.log_mono_right (b:=10) up
   omega
 
-private theorem small_range : ∀ k : Fin 1024, let n := k.val
-    Nat.log 10 (start n) = Nat.log 10 (last n) ∨ n=4 ∨ n=14 ∨ n=45 ∨ n=141 ∨ n=447 := by
+private theorem q49 : ∀ k : Fin 1024, let n := k.val
+    Nat.log 10 (q26 n) = Nat.log 10 (q77 n) ∨ n=4 ∨ n=14 ∨ n=45 ∨ n=141 ∨ n=447 := by
   decide +kernel
 
-private def exchange (n j : ℕ) := (List.range n).map (fun i =>
-  start n + (if i=0 then j else if i=j then 0 else i))
+private def q53 (n j : ℕ) := (List.range n).map (fun i =>
+  q26 n + (if i=0 then j else if i=j then 0 else i))
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 0 in
-private theorem small_special (n : ℕ) (hs : n=4 ∨ n=14 ∨ n=45 ∨ n=141 ∨ n=447) :
-    HasOrdering n := by
+private theorem q36 (n : ℕ) (hs : n=4 ∨ n=14 ∨ n=45 ∨ n=141 ∨ n=447) :
+    q5 n := by
   rcases hs with rfl|rfl|rfl|rfl|rfl
   · exact ⟨[7,9,10,8],by decide +kernel,by decide +kernel⟩
   · exact ⟨[95,97,100,101,104,105,102,92,94,103,93,99,96,98],by decide +kernel,by decide +kernel⟩
   · exact ⟨rowNums 45,List.Perm.refl _,by decide +kernel⟩
-  · exact ⟨exchange 141 4,by decide +kernel,by decide +kernel⟩
-  · exact ⟨exchange 447 8,by decide +kernel,by decide +kernel⟩
+  · exact ⟨q53 141 4,by decide +kernel,by decide +kernel⟩
+  · exact ⟨q53 447 8,by decide +kernel,by decide +kernel⟩
 
-theorem small_rows (n : ℕ) (hn : 0 < n) (hsmall : n<1024) : HasOrdering n := by
-  rcases small_range ⟨n,hsmall⟩ with h | h
-  · exact uniform_ends n hn h
-  · exact small_special n h
+theorem q98 (n : ℕ) (hn : 0 < n) (hsmall : n<1024) : q5 n := by
+  rcases q49 ⟨n,hsmall⟩ with h | h
+  · exact q40 n hn h
+  · exact q36 n h
 end MurthyRows
 
 open OMA.S_oeis_a096135
 namespace MurthyGeometry
 
-private theorem width_at {x k : ℕ} (l : 10^k ≤ x) (u : x < 10^(k+1)) :
+private theorem q32 {x k : ℕ} (l : 10^k ≤ x) (u : x < 10^(k+1)) :
     (Nat.digits 10 x).length=k+1 := by
   have hx : 0 < x := lt_of_lt_of_le (by positivity) l
   rw [Nat.length_digits _ _ (by decide) hx.ne']
@@ -415,8 +415,8 @@ private theorem width_at {x k : ℕ} (l : 10^k ≤ x) (u : x < 10^(k+1)) :
   have := Nat.log_lt_of_lt_pow hx.ne' u
   omega
 
-/-- A majority interval and an actual unused-width separator in every mixed row. -/
-theorem majority {n : ℕ} (hn : 0<n)
+/-- A q72 interval and an actual unused-width separator in every mixed row. -/
+theorem q72 {n : ℕ} (hn : 0<n)
     (hm : ¬∃ w : ℕ, ∀ x ∈ rowNums n, (Nat.digits 10 x).length=w) :
     ∃ lo len d e sep : ℕ, n ≤ 2*len ∧ (d=e+1 ∨ e=d+1) ∧
       sep ∈ rowNums n ∧ (Nat.digits 10 sep).length=e ∧
@@ -432,7 +432,7 @@ theorem majority {n : ℕ} (hn : 0<n)
       · decide
       · have h : 2*(k+1) ≤ (k+1)*(k+1+1) := by nlinarith
         omega
-  have mem (x : ℕ) : x ∈ rowNums n ↔ a ≤ x ∧ x < a+n := by
+  have q115 (x : ℕ) : x ∈ rowNums n ↔ a ≤ x ∧ x < a+n := by
     simp only [rowNums,List.mem_range',one_mul]
     change (∃ i<n, x=a+i) ↔ _
     constructor
@@ -440,32 +440,32 @@ theorem majority {n : ℕ} (hn : 0<n)
     · intro h; exact ⟨x-a,by omega,by omega⟩
   let k := Nat.log 10 a
   let b := 10^(k+1)
-  have bot : 10^k ≤ a := Nat.pow_log_le_self _ ap.ne'
+  have q132 : 10^k ≤ a := Nat.pow_log_le_self _ ap.ne'
   have ab : a<b := Nat.lt_pow_succ_log_self (by decide) a
-  have bup : b < a+n := by
+  have q135 : b < a+n := by
     by_contra! stop
     apply hm
     refine ⟨k+1,?_⟩
     intro x hx
-    obtain ⟨xl,xu⟩ := (mem x).1 hx
-    exact width_at (bot.trans xl) (xu.trans_le stop)
-  have top : a+n ≤ 10^((k+1)+1) := by
+    obtain ⟨xl,xu⟩ := (q115 x).1 hx
+    exact q32 (q132.trans xl) (xu.trans_le stop)
+  have q139 : a+n ≤ 10^((k+1)+1) := by
     change a+n ≤ b*10
     omega
-  have lower (x : ℕ) (l:a≤x) (u:x<b) := width_at (bot.trans l) u
-  have upper (x : ℕ) (l:b≤x) (u:x<a+n) := width_at l (u.trans_le top)
+  have q95 (x : ℕ) (l:a≤x) (u:x<b) := q32 (q132.trans l) u
+  have q93 (x : ℕ) (l:b≤x) (u:x<a+n) := q32 l (u.trans_le q139)
   by_cases more : n ≤ 2*(b-a)
-  · refine ⟨a,b-a,k+1,k+1+1,b,more,Or.inr rfl,(mem _).2 ⟨ab.le,bup⟩,upper b le_rfl bup,?_⟩
+  · refine ⟨a,b-a,k+1,k+1+1,b,more,Or.inr rfl,(q115 _).2 ⟨ab.le,q135⟩,q93 b le_rfl q135,?_⟩
     intro x l u
-    exact ⟨(mem _).2 ⟨l,by omega⟩,lower x l (by omega)⟩
-  · refine ⟨b,a+n-b,k+1+1,k+1,a,by omega,Or.inl rfl,(mem _).2 ⟨le_rfl,by omega⟩,lower a le_rfl ab,?_⟩
+    exact ⟨(q115 _).2 ⟨l,by omega⟩,q95 x l (by omega)⟩
+  · refine ⟨b,a+n-b,k+1+1,k+1,a,by omega,Or.inl rfl,(q115 _).2 ⟨le_rfl,by omega⟩,q95 a le_rfl ab,?_⟩
     intro x l u
-    exact ⟨(mem _).2 ⟨by omega,by omega⟩,upper x l (by omega)⟩
+    exact ⟨(q115 _).2 ⟨by omega,by omega⟩,q93 x l (by omega)⟩
 end MurthyGeometry
 
 namespace MurthyCoeff
 
-theorem split_index (n : ℕ) (hn : 0 < n) :
+theorem q90 (n : ℕ) (hn : 0 < n) :
     ∃ α β u : ℕ, n = (2^α * 5^β)*u ∧ 0<u ∧ Nat.Coprime 10 u := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
@@ -485,7 +485,7 @@ theorem split_index (n : ℕ) (hn : 0 < n) :
     exact (Nat.prime_two.coprime_iff_not_dvd.mpr e).mul_left
       ((show Nat.Prime 5 by decide).coprime_iff_not_dvd.mpr f)
 
-theorem split_coprime {u : ℕ} (hu : Nat.Coprime 10 u) (α β : ℕ) :
+theorem q75 {u : ℕ} (hu : Nat.Coprime 10 u) (α β : ℕ) :
     Nat.Coprime (2^α*5^β) u :=
   ((hu.of_dvd_left (by decide : 2∣10)).pow_left α).mul_left
     ((hu.of_dvd_left (by decide : 5∣10)).pow_left β)
@@ -495,7 +495,7 @@ end MurthyCoeff
 open OMA.S_oeis_a096135
 namespace MurthyGeometry
 
-theorem prepare {n : ℕ} (hn : 1024≤n)
+theorem q120 {n : ℕ} (hn : 1024≤n)
     (hm : ¬∃ w : ℕ, ∀ x ∈ rowNums n, (Nat.digits 10 x).length=w)
     (ns : ¬∃ α β : ℕ, n=2^α*5^β) :
     ∃ u a lo len d e sep y z : ℕ,
@@ -505,19 +505,19 @@ theorem prepare {n : ℕ} (hn : 1024≤n)
       (Nat.digits 10 z).length=d ∧ y≠z ∧ sep≠y ∧ sep≠z ∧
       (∀ x, lo≤x → x<lo+len → x∈rowNums n ∧ (Nat.digits 10 x).length=d) ∧
       (∀ l : List ℕ, a∣concatNum (l++[y,z])) := by
-  obtain ⟨lo,len,d,e,sep,hmaj,de,hs,es,I⟩ := majority (by omega) hm
-  obtain ⟨α,β,u,idx,hup,hu⟩ := MurthyCoeff.split_index n (by omega)
+  obtain ⟨lo,len,d,e,sep,hmaj,de,hs,es,I⟩ := q72 (by omega) hm
+  obtain ⟨α,β,u,idx,hup,hu⟩ := MurthyCoeff.q90 n (by omega)
   let a := 2^α*5^β
   have ap : 0<a := by dsimp [a]; positivity
-  have big : 1<u := by
+  have q119 : 1<u := by
     by_contra! h
     have eu : u=1 := by omega
     exact ns ⟨α,β,by simpa [eu] using idx⟩
-  have length : a≤len := by
-    have mul : a*2 ≤ a*u := Nat.mul_le_mul_left a big
+  have q96 : a≤len := by
+    have q151 : a*2 ≤ a*u := Nat.mul_le_mul_left a q119
     change n=a*u at idx
     omega
-  have tail : ∃ y z, (lo≤y ∧ y<lo+len) ∧ (lo≤z ∧ z<lo+len) ∧
+  have q50 : ∃ y z, (lo≤y ∧ y<lo+len) ∧ (lo≤z ∧ z<lo+len) ∧
       y≠z ∧ ∀ l : List ℕ, a∣concatNum (l++[y,z]) := by
     by_cases az : a=1
     · exact ⟨lo,lo+1,⟨le_rfl,by omega⟩,⟨by omega,by omega⟩,by omega,by simp [az]⟩
@@ -526,20 +526,20 @@ theorem prepare {n : ℕ} (hn : 1024≤n)
       · have hb : β≠0 := by rintro rfl; simp [a,ha] at az
         exact ⟨5,by decide,by simp [a,ha,hb],by decide⟩
       · exact ⟨2,by decide,dvd_mul_of_dvd_left (dvd_pow_self 2 ha) _,by decide⟩
-    obtain ⟨z,hz,y,hy,hne,zd,yd⟩ := MurthyRows.suffix_entries lo len a p ap pp pa length
-    have inside {s} (h:s∈List.range' lo len) : lo ≤ s ∧ s < lo+len := by
+    obtain ⟨z,hz,y,hy,hne,zd,yd⟩ := MurthyRows.q30 lo len a p ap pp pa q96
+    have q66 {s} (h:s∈List.range' lo len) : lo ≤ s ∧ s < lo+len := by
       obtain ⟨i,hi,rfl⟩ := List.mem_range'.1 h
       omega
-    have hy' := inside hy
-    have hz' := inside hz
+    have hy' := q66 hy
+    have hz' := q66 hz
     refine ⟨y,z,hy',hz',hne,?_⟩
-    exact MurthyRows.suffix_divides (α:=α) (β:=β) (by omega : 0<n) ⟨u,idx⟩ pt pa
+    exact MurthyRows.q33 (α:=α) (β:=β) (by omega : 0<n) ⟨u,idx⟩ pt pa
       (I y hy'.1 hy'.2).1 (I z hz'.1 hz'.2).1 yd zd
-  obtain ⟨y,z,hy,hz,ne,hend⟩ := tail
+  obtain ⟨y,z,hy,hz,ne,hend⟩ := q50
   obtain ⟨ys,yd⟩ := I y hy.1 hy.2
   obtain ⟨zs,zd⟩ := I z hz.1 hz.2
-  have dis : d≠e := by omega
-  refine ⟨u,a,lo,len,d,e,sep,y,z,idx,MurthyCoeff.split_coprime hu _ _,big,hu,hmaj,
+  have q150 : d≠e := by omega
+  refine ⟨u,a,lo,len,d,e,sep,y,z,idx,MurthyCoeff.q75 hu _ _,q119,hu,hmaj,
     de,hs,es,ys,zs,yd,zd,ne,?_,?_,I,hend⟩
   · rintro rfl; omega
   · rintro rfl; omega
@@ -548,7 +548,7 @@ end MurthyGeometry
 namespace MurthyFinish
 open OMA.S_oeis_a096135
 
-theorem from_layout (layout : ∀ {n u lo len d e z y x : ℕ} (_hn : 1024 ≤ n) (_upos : 0 < u)
+theorem q94 (q42 : ∀ {n u lo len d e z y x : ℕ} (_hn : 1024 ≤ n) (_upos : 0 < u)
     (_un : u ∣ n) (_cop : Nat.Coprime 10 u) (_major : n ≤ 2*len)
     (_neigh : e=d+1 ∨ d=e+1)
     (_interval : ∀ a, lo≤a → a<lo+len → a ∈ rowNums n ∧ (Nat.digits 10 a).length=d)
@@ -556,31 +556,31 @@ theorem from_layout (layout : ∀ {n u lo len d e z y x : ℕ} (_hn : 1024 ≤ n
     (_hwz : (Nat.digits 10 z).length=e) (_hwy : (Nat.digits 10 y).length=d)
     (_hwx : (Nat.digits 10 x).length=d) (_nod : [z,y,x].Nodup),
     ∃ l : List ℕ, (l++[y,x]).Perm (rowNums n) ∧ u ∣ concatNum (l++[y,x])) : type_of% @OMA.S_oeis_a096135.main := by
-  apply MurthyRows.flatten_positive
+  apply MurthyRows.q62
   intro n hn
   by_cases sm : n < 1024
-  · exact MurthyRows.small_rows n hn sm
+  · exact MurthyRows.q98 n hn sm
   by_cases ns : ∃ α β : ℕ, n=2^α*5^β
   · obtain ⟨α,β,eq⟩ := ns
-    exact MurthyRows.smooth_row α β eq
+    exact MurthyRows.q102 α β eq
   by_cases un : ∃ w : ℕ, ∀ x ∈ rowNums n, (Nat.digits 10 x).length=w
   · obtain ⟨w,hw⟩ := un
-    exact MurthyRows.equal_width n w hn hw
-  obtain ⟨u,a,lo,len,d,e,sep,y,z,eq,cop,big,dec,major,neigh,hs,es,hy,hz,ey,ez,ne,ny,nz,I,tail⟩ :=
-    MurthyGeometry.prepare (by omega : 1024≤n) un ns
-  obtain ⟨l,perm,du⟩ := layout (by omega : 1024≤n) (by omega : 0<u)
+    exact MurthyRows.q51 n w hn hw
+  obtain ⟨u,a,lo,len,d,e,sep,y,z,eq,cop,q119,dec,major,neigh,hs,es,hy,hz,ey,ez,ne,ny,nz,I,q50⟩ :=
+    MurthyGeometry.q120 (by omega : 1024≤n) un ns
+  obtain ⟨l,q35,du⟩ := q42 (by omega : 1024≤n) (by omega : 0<u)
     (eq ▸ dvd_mul_left u a) dec major neigh.symm I hs hy hz es ey ez
     (by simp [ne,ny,nz])
-  refine ⟨l++[y,z],perm,?_⟩
+  refine ⟨l++[y,z],q35,?_⟩
   rw [eq]
-  exact cop.mul_dvd_of_dvd_of_dvd (tail l) du
+  exact cop.mul_dvd_of_dvd_of_dvd (q50 l) du
 end MurthyFinish
 
 namespace MurthySwitch
 open Finset
 
 /-- Two translates of genuinely more than half a finite group must intersect. -/
-private theorem dense_sum {m q : ℕ} [NeZero m] (rq : m < 2*q)
+private theorem q63 {m q : ℕ} [NeZero m] (rq : m < 2*q)
     (v : Fin q → ZMod m) (inj : Function.Injective v) (u₁ u₂ : (ZMod m)ˣ) (t : ZMod m) :
     ∃ i j, (u₁ : ZMod m)*v i + (u₂ : ZMod m)*v j = t := by
   classical
@@ -595,7 +595,7 @@ private theorem dense_sum {m q : ℕ} [NeZero m] (rq : m < 2*q)
   have ha : A.card = q := by simp [A,card_image_of_injective _ hf]
   have hb : B.card = q := by simp [B,card_image_of_injective _ hg]
   have eq := card_union_add_card_inter A B
-  have cap : (A∪B).card ≤ m := by simpa only [ZMod.card] using card_le_univ (A∪B)
+  have q131 : (A∪B).card ≤ m := by simpa only [ZMod.card] using card_le_univ (A∪B)
   have hh : 0 < (A∩B).card := by omega
   obtain ⟨a,ia⟩ := card_pos.mp hh
   obtain ⟨i,-,ei⟩ := mem_image.mp (mem_inter.mp ia).1
@@ -603,8 +603,8 @@ private theorem dense_sum {m q : ℕ} [NeZero m] (rq : m < 2*q)
   refine ⟨i,j,?_⟩
   exact eq_sub_iff_add_eq.mp (ei.trans ej.symm)
 
-private theorem possible_difference (lo len d : ℕ) (S : Finset ℕ)
-    (room : d + 2*S.card < len) :
+private theorem q7 (lo len d : ℕ) (S : Finset ℕ)
+    (q57 : d + 2*S.card < len) :
     ∃ x : ℕ, lo ≤ x ∧ x+d < lo+len ∧ x ∉ S ∧ x+d ∉ S := by
   let B := S ∪ S.image (fun z => z-d)
   let A := Ico lo (lo+(len-d))
@@ -612,8 +612,8 @@ private theorem possible_difference (lo len d : ℕ) (S : Finset ℕ)
   have hb : B.card ≤ 2*S.card := by
     exact (card_union_le ..).trans (by have h := card_image_le (s:=S) (f:=fun z => z-d); omega)
   have ex : ∃ x ∈ A, x ∉ B := by
-    by_contra! bad
-    have := card_le_card (show A ⊆ B from bad)
+    by_contra! q114
+    have := card_le_card (show A ⊆ B from q114)
     omega
   obtain ⟨x,hx,out⟩ := ex
   have lr := mem_Ico.mp hx
@@ -622,60 +622,60 @@ private theorem possible_difference (lo len d : ℕ) (S : Finset ℕ)
   apply out <| mem_union_right _ <| mem_image.mpr ⟨x+d,xyS,?_⟩
   omega
 
-private def val (m D : ℕ) (i : Fin (2*D)) : ℕ :=
+private def q39 (m D : ℕ) (i : Fin (2*D)) : ℕ :=
   if i.val<D then i.val+1 else m-(i.val-D+1)
 
-private theorem val_lt {m D : ℕ} (hD : 2*D < m) (i : Fin (2*D)) : val m D i < m := by
+private theorem q99 {m D : ℕ} (hD : 2*D < m) (i : Fin (2*D)) : q39 m D i < m := by
   have := i.isLt
-  unfold val
+  unfold q39
   split <;> omega
 
-private theorem distinct {m D : ℕ} (hD : 2*D < m) :
-    Function.Injective (fun i : Fin (2*D) => (val m D i : ZMod m)) := by
+private theorem q69 {m D : ℕ} (hD : 2*D < m) :
+    Function.Injective (fun i : Fin (2*D) => (q39 m D i : ZMod m)) := by
   intro i j eq
   have e := congrArg ZMod.val eq
-  simp only [ZMod.val_natCast, Nat.mod_eq_of_lt (val_lt hD _)] at e
+  simp only [ZMod.val_natCast, Nat.mod_eq_of_lt (q99 hD _)] at e
   have ii := i.isLt
   have jj := j.isLt
   apply Fin.ext
-  unfold val at e
+  unfold q39 at e
   split at e <;> split at e <;> omega
 
-private theorem realize {m D : ℕ} (hD : 2*D < m)
-    (lo len : ℕ) (S : Finset ℕ) (room : D+2*S.card < len) (i : Fin (2*D)) :
+private theorem q43 {m D : ℕ} (hD : 2*D < m)
+    (lo len : ℕ) (S : Finset ℕ) (q57 : D+2*S.card < len) (i : Fin (2*D)) :
     ∃ a b : ℕ, a≠b ∧ (lo≤a ∧ a<lo+len ∧ a ∉ S) ∧
-      (lo≤b ∧ b<lo+len ∧ b ∉ S) ∧ (a : ZMod m)-b = val m D i := by
+      (lo≤b ∧ b<lo+len ∧ b ∉ S) ∧ (a : ZMod m)-b = q39 m D i := by
   have ii := i.isLt
   by_cases lt : i.val<D
-  · obtain ⟨x,xl,xu,xo,yo⟩ := possible_difference lo len (i.val+1) S (by omega)
+  · obtain ⟨x,xl,xu,xo,yo⟩ := q7 lo len (i.val+1) S (by omega)
     refine ⟨x+(i.val+1),x,by omega,⟨by omega,xu,yo⟩,⟨xl,by omega,xo⟩,?_⟩
-    simp [val,lt]
+    simp [q39,lt]
   · let d := i.val-D+1
     have dp : 0<d := by dsimp [d]; omega
     have dd : d≤D := by dsimp [d]; omega
-    obtain ⟨x,xl,xu,xo,yo⟩ := possible_difference lo len d S (by omega)
+    obtain ⟨x,xl,xu,xo,yo⟩ := q7 lo len d S (by omega)
     refine ⟨x,x+d,by omega,⟨xl,by omega,xo⟩,⟨by omega,xu,yo⟩,?_⟩
-    simp [val,lt, Nat.cast_sub (by omega : d ≤ m),d]
+    simp [q39,lt, Nat.cast_sub (by omega : d ≤ m),d]
 
-/-- Prescribe any desired two-pair swap increment with four distinct
+/-- Prescribe any desired two-pair swap increment with q112 q69
 available entries from one sufficiently long interval. -/
-theorem prescribe {n m lo len : ℕ} [NeZero m] (hn : 1024≤n) (hm : 1 < m)
+theorem q65 {n m lo len : ℕ} [NeZero m] (hn : 1024≤n) (hm : 1 < m)
     (odd : Odd m) (mn : m≤n) (major : n≤2*len) (S : Finset ℕ)
-    (budget : 16*(S.card+2)≤n) (u₁ u₂ : (ZMod m)ˣ) (target : ZMod m) :
+    (q100 : 16*(S.card+2)≤n) (u₁ u₂ : (ZMod m)ˣ) (target : ZMod m) :
     ∃ a b c d : ℕ, [a,b,c,d].Nodup ∧
       (∀ x ∈ [a,b,c,d], lo≤x ∧ x<lo+len ∧ x ∉ S) ∧
       (u₁ : ZMod m)*((a : ZMod m)-b) + (u₂ : ZMod m)*((c : ZMod m)-d) = target := by
   let D := min (n/3) (m/2)
   obtain ⟨k,hk⟩ := odd
-  have low : 2*D < m := by dsimp [D]; omega
-  have high : m < 2*(2*D) := by dsimp [D]; omega
-  obtain ⟨i,j,eq⟩ := dense_sum high (fun i => (val m D i : ZMod m)) (distinct low) u₁ u₂ target
-  have room : D+2*(S.card+2) < len := by dsimp [D]; omega
-  obtain ⟨a,b,ab,ao,bo,abv⟩ := realize low lo len S (by omega) i
+  have q129 : 2*D < m := by dsimp [D]; omega
+  have q128 : m < 2*(2*D) := by dsimp [D]; omega
+  obtain ⟨i,j,eq⟩ := q63 q128 (fun i => (q39 m D i : ZMod m)) (q69 q129) u₁ u₂ target
+  have q57 : D+2*(S.card+2) < len := by dsimp [D]; omega
+  obtain ⟨a,b,ab,ao,bo,abv⟩ := q43 q129 lo len S (by omega) i
   let U := insert a (insert b S)
-  have card : U.card ≤ S.card+2 :=
+  have q147 : U.card ≤ S.card+2 :=
     (card_insert_le ..).trans (by have := card_insert_le b S; omega)
-  obtain ⟨c,d,cd,co,do',cdv⟩ := realize low lo len U (by omega) j
+  obtain ⟨c,d,cd,co,do',cdv⟩ := q43 q129 lo len U (by omega) j
   have hc : c≠a ∧ c≠b ∧ c∉S := by simpa [U] using co.2.2
   have hd : d≠a ∧ d≠b ∧ d∉S := by simpa [U] using do'.2.2
   refine ⟨a,b,c,d,by simp [ab,cd,hc.1.symm,hc.2.1.symm,hd.1.symm,hd.2.1.symm],?_,?_⟩
@@ -693,11 +693,11 @@ end MurthySwitch
 namespace MurthySwitch
 
 /-- Choose all blocks without repeats, preserving individual block conditions. -/
-theorem choose_blocks {n lo len k : ℕ} (P : Fin k → (Fin 4 → ℕ) → Prop)
+theorem q37 {n lo len k : ℕ} (P : Fin k → (Fin 4 → ℕ) → Prop)
     (one : ∀ i S, 16 * (Finset.card S + 2) ≤ n →
       ∃ v : Fin 4 → ℕ, Function.Injective v ∧
         (∀ j, lo ≤ v j ∧ v j < lo+len ∧ v j ∉ S) ∧ P i v)
-    (S : Finset ℕ) (room : 16*(S.card+4*k)≤n) :
+    (S : Finset ℕ) (q57 : 16*(S.card+4*k)≤n) :
     ∃ v : Fin k → Fin 4 → ℕ, Function.Injective (fun z : Fin k × Fin 4 => v z.1 z.2) ∧
       (∀ i j, lo ≤ v i j ∧ v i j < lo+len ∧ v i j ∉ S) ∧ ∀ i, P i (v i) := by
   classical
@@ -728,18 +728,18 @@ theorem choose_blocks {n lo len k : ℕ} (P : Fin k → (Fin 4 → ℕ) → Prop
       exact ⟨lb,ub,fun hs => hS (Finset.mem_union_left _ hs)⟩
     · exact Fin.cases pw pv
 
-theorem batch {n lo len k : ℕ} (m : Fin k → ℕ) [∀ i : Fin k, NeZero (m i)]
+theorem q130 {n lo len k : ℕ} (m : Fin k → ℕ) [∀ i : Fin k, NeZero (m i)]
     (hn : 1024≤n) (hm : ∀ i : Fin k, 1 < m i) (odd : ∀ i : Fin k, Odd (m i)) (mn : ∀ i : Fin k, m i ≤ n)
-    (major : n≤2*len) (S : Finset ℕ) (room : 16*(S.card+4*k)≤n)
+    (major : n≤2*len) (S : Finset ℕ) (q57 : 16*(S.card+4*k)≤n)
     (u₁ u₂ : ∀ i, (ZMod (m i))ˣ) (target : ∀ i, ZMod (m i)) :
     ∃ v : Fin k → Fin 4 → ℕ, Function.Injective (fun z : Fin k × Fin 4 => v z.1 z.2) ∧
       (∀ i j, lo ≤ v i j ∧ v i j < lo+len ∧ v i j ∉ S) ∧
       ∀ i, (u₁ i : ZMod (m i))*((v i 0 : ZMod (m i))-v i 1) +
         (u₂ i : ZMod (m i))*((v i 2 : ZMod (m i))-v i 3) = target i := by
-  refine choose_blocks (lo:=lo) (len:=len) (fun i w => (u₁ i : ZMod (m i))*((w 0 : ZMod (m i))-w 1) + (u₂ i : ZMod (m i))*((w 2 : ZMod (m i))-w 3) = target i) ?_ S room
-  intro i U cap
+  refine q37 (lo:=lo) (len:=len) (fun i w => (u₁ i : ZMod (m i))*((w 0 : ZMod (m i))-w 1) + (u₂ i : ZMod (m i))*((w 2 : ZMod (m i))-w 3) = target i) ?_ S q57
+  intro i U q131
   obtain ⟨a,b,c,d,hnod,hmem,eq⟩ :=
-    prescribe (lo:=lo) hn (hm i) (odd i) (mn i) major U cap (u₁ i) (u₂ i) (target i)
+    q65 (lo:=lo) hn (hm i) (odd i) (mn i) major U q131 (u₁ i) (u₂ i) (target i)
   let w : Fin 4 → ℕ := [a,b,c,d].get
   refine ⟨w, List.nodup_iff_injective_get.mp hnod,fun j => hmem _ (List.get_mem ..),eq⟩
 
@@ -749,48 +749,48 @@ namespace MurthyLayout
 open OMA.S_oeis_a096135
 
 abbrev Block := Fin 4 → ℕ
-def chunks {k : ℕ} (f : Fin k → List ℕ) : List ℕ := ((List.ofFn f).reverse).flatten
+def q1 {k : ℕ} (f : Fin k → List ℕ) : List ℕ := ((List.ofFn f).reverse).flatten
 
-def adjacent (w : Block) (b : Bool) : List ℕ :=
+def q11 (w : Block) (b : Bool) : List ℕ :=
   if b then [w 0,w 1,w 2,w 3] else [w 1,w 0,w 3,w 2]
-def leftPart (w : Block) (b : Bool) : List ℕ :=
+def q12 (w : Block) (b : Bool) : List ℕ :=
   if b then [w 0,w 2] else [w 1,w 3]
-def rightPart (w : Block) (b : Bool) : List ℕ :=
+def q8 (w : Block) (b : Bool) : List ℕ :=
   if b then [w 1,w 3] else [w 0,w 2]
 
-def script {k t : ℕ} (v : Fin k → Block) (w : Fin t → Block) (i : Fin k → Bool)
+def q16 {k t : ℕ} (v : Fin k → Block) (w : Fin t → Block) (i : Fin k → Bool)
     (j : Fin t → Bool) (z y x : ℕ) : List ℕ :=
-  chunks (fun a => adjacent (v a) (i a)) ++ chunks (fun a => leftPart (w a) (j a)) ++
-  [z] ++ chunks (fun a => rightPart (w a) (j a)) ++ [y,x]
+  q1 (fun a => q11 (v a) (i a)) ++ q1 (fun a => q12 (w a) (j a)) ++
+  [z] ++ q1 (fun a => q8 (w a) (j a)) ++ [y,x]
 
-private theorem count_chunks {k : ℕ} (f : Fin k → List ℕ) (a : ℕ) :
-    (chunks f).count a = ∑ i, (f i).count a := by
+private theorem q41 {k : ℕ} (f : Fin k → List ℕ) (a : ℕ) :
+    (q1 f).count a = ∑ i, (f i).count a := by
   induction k with
-  | zero => simp [chunks]
+  | zero => simp [q1]
   | succ k ih =>
-    simp only [chunks,List.ofFn_succ,List.reverse_cons,List.flatten_append,List.flatten_cons,
+    simp only [q1,List.ofFn_succ,List.reverse_cons,List.flatten_append,List.flatten_cons,
       List.flatten_nil,List.append_nil,List.count_append,Fin.sum_univ_succ]
     rw [←ih]; exact Nat.add_comm ..
 
-def canon {k : ℕ} (v : Fin k → Block) := chunks (fun i => List.ofFn (v i))
+def q14 {k : ℕ} (v : Fin k → Block) := q1 (fun i => List.ofFn (v i))
 
-theorem script_perm {k t : ℕ} (v : Fin k → Block) (w : Fin t → Block) (i : Fin k → Bool)
+theorem q47 {k t : ℕ} (v : Fin k → Block) (w : Fin t → Block) (i : Fin k → Bool)
     (j : Fin t → Bool) (z y x : ℕ) :
-    (script v w i j z y x).Perm (canon v ++ canon w ++ [z,y,x]) := by
+    (q16 v w i j z y x).Perm (q14 v ++ q14 w ++ [z,y,x]) := by
   apply List.perm_iff_count.mpr
   intro a
-  have four (f : Block) : List.ofFn f = [f 0,f 1,f 2,f 3] := rfl
-  have ha (p : Fin k) : (adjacent (v p) (i p)).count a = (List.ofFn (v p)).count a := by
-    cases h : i p <;> simp only [adjacent, Bool.false_eq_true, if_false, if_true, four, List.count_cons, List.count_nil] <;> omega
-  have hc (p : Fin t) : (leftPart (w p) (j p)).count a + (rightPart (w p) (j p)).count a =
+  have q112 (f : Block) : List.ofFn f = [f 0,f 1,f 2,f 3] := rfl
+  have ha (p : Fin k) : (q11 (v p) (i p)).count a = (List.ofFn (v p)).count a := by
+    cases h : i p <;> simp only [q11, Bool.false_eq_true, if_false, if_true, q112, List.count_cons, List.count_nil] <;> omega
+  have hc (p : Fin t) : (q12 (w p) (j p)).count a + (q8 (w p) (j p)).count a =
       (List.ofFn (w p)).count a := by
-    cases h : j p <;> simp only [leftPart,rightPart, Bool.false_eq_true, if_false, if_true,four,List.count_cons,List.count_nil] <;> omega
-  simp only [script,canon,List.count_append,count_chunks,ha,←hc,Finset.sum_add_distrib,
+    cases h : j p <;> simp only [q12,q8, Bool.false_eq_true, if_false, if_true,q112,List.count_cons,List.count_nil] <;> omega
+  simp only [q16,q14,List.count_append,q41,ha,←hc,Finset.sum_add_distrib,
     List.count_cons,List.count_nil]
   omega
 
-theorem mem_canon {k : ℕ} {v : Fin k → Block} {x : ℕ} :
-    x ∈ canon v ↔ ∃ i j, v i j = x := by
+theorem q3 {k : ℕ} {v : Fin k → Block} {x : ℕ} :
+    x ∈ q14 v ↔ ∃ i j, v i j = x := by
   constructor
   · intro hx
     obtain ⟨l,hl,hx⟩ := List.mem_flatten.mp hx
@@ -801,79 +801,79 @@ theorem mem_canon {k : ℕ} {v : Fin k → Block} {x : ℕ} :
     exact List.mem_flatten.mpr ⟨List.ofFn (v i),List.mem_reverse.mpr (List.mem_ofFn.mpr ⟨i,rfl⟩),
       List.mem_ofFn.mpr ⟨j,rfl⟩⟩
 
-theorem canon_nodup {k : ℕ} (v : Fin k → Block)
-    (inj : Function.Injective (fun z : Fin k × Fin 4 => v z.1 z.2)) : (canon v).Nodup := by
+theorem q28 {k : ℕ} (v : Fin k → Block)
+    (inj : Function.Injective (fun z : Fin k × Fin 4 => v z.1 z.2)) : (q14 v).Nodup := by
   induction k with
-  | zero => simp [canon,chunks]
+  | zero => simp [q14,q1]
   | succ k ih =>
-    let tail (i : Fin k) := v i.succ
-    have subinj : Function.Injective (fun z : Fin k × Fin 4 => tail z.1 z.2) := by
+    let q50 (i : Fin k) := v i.succ
+    have q101 : Function.Injective (fun z : Fin k × Fin 4 => q50 z.1 z.2) := by
       rintro ⟨i,j⟩ ⟨i',j'⟩ h
       have h' := @inj (i.succ,j) (i'.succ,j') h
       simpa using h'
-    have hn := ih tail subinj
-    have eq : canon v = canon tail ++ List.ofFn (v 0) := by
-      simp [canon,chunks,tail]
+    have hn := ih q50 q101
+    have eq : q14 v = q14 q50 ++ List.ofFn (v 0) := by
+      simp [q14,q1,q50]
     rw [eq,List.nodup_append]
     refine ⟨hn,List.nodup_ofFn.mpr (fun a b h => congrArg Prod.snd (@inj (0,a) (0,b) h)),?_⟩
     rintro a ha b hb rfl
-    obtain ⟨i,j,rfl⟩ := mem_canon.mp ha
+    obtain ⟨i,j,rfl⟩ := q3.mp ha
     obtain ⟨l,hl⟩ := List.mem_ofFn.mp hb
     have := congrArg Prod.fst (@inj (0,l) (i.succ,j) hl)
     exact Fin.succ_ne_zero i this.symm
 
-theorem fill {row prescribed : List ℕ} (hn : prescribed.Nodup) (h : prescribed ⊆ row) :
+theorem q123 {row prescribed : List ℕ} (hn : prescribed.Nodup) (h : prescribed ⊆ row) :
     ∃ pre : List ℕ, (pre ++ prescribed).Perm row := by
-  obtain ⟨other,perm,sub⟩ := List.subperm_iff.mp (hn.subperm h)
+  obtain ⟨other,q35,sub⟩ := List.subperm_iff.mp (hn.subperm h)
   obtain ⟨rest,hr⟩ := sub.exists_perm_append
-  exact ⟨rest,List.perm_append_comm.trans (hr.symm.trans perm)⟩
+  exact ⟨rest,List.perm_append_comm.trans (hr.symm.trans q35)⟩
 
 end MurthyLayout
 
 namespace MurthyLayout
 open OMA.S_oeis_a096135
 
-def eval (l : List ℕ) (a : ℤ) : ℤ :=
+def q20 (l : List ℕ) (a : ℤ) : ℤ :=
   l.foldl (fun r x => r*10^(Nat.digits 10 x).length+x) a
 
-theorem eval_concat (l : List ℕ) : eval l 0 = (concatNum l : ℤ) := by
-  have h (s : List ℕ) (a : ℕ) : eval s a =
+theorem q48 (l : List ℕ) : q20 l 0 = (concatNum l : ℤ) := by
+  have h (s : List ℕ) (a : ℕ) : q20 s a =
       (s.foldl (fun r x => r*10^(Nat.digits 10 x).length+x) a : ℕ) := by
     induction s generalizing a with
     | nil => rfl
-    | cons x s ih => simpa [eval] using ih (a*10^(Nat.digits 10 x).length+x)
+    | cons x s ih => simpa [q20] using ih (a*10^(Nat.digits 10 x).length+x)
   exact h l 0
 
-theorem eval_append (l s : List ℕ) (a : ℤ) : eval (l++s) a = eval s (eval l a) :=
+theorem q19 (l s : List ℕ) (a : ℤ) : q20 (l++s) a = q20 s (q20 l a) :=
   List.foldl_append
 
-private theorem eval_chunks {k : ℕ} (f : Fin k → List ℕ) (B : ℤ) (p : Fin k → ℤ)
-    (step : ∀ i a, eval (f i) a = a*B+p i) (a : ℤ) :
-    eval (chunks f) a = a*B^k + ∑ i, p i * B^i.val := by
+private theorem q18 {k : ℕ} (f : Fin k → List ℕ) (B : ℤ) (p : Fin k → ℤ)
+    (step : ∀ i a, q20 (f i) a = a*B+p i) (a : ℤ) :
+    q20 (q1 f) a = a*B^k + ∑ i, p i * B^i.val := by
   induction k with
-  | zero => simp [chunks,eval]
+  | zero => simp [q1,q20]
   | succ k ih =>
-    have h : chunks f = chunks (fun j => f j.succ) ++ f 0 := by
-      simp [chunks,List.ofFn_succ]
-    rw [h,eval_append,step,ih (fun j => f j.succ) (fun j => p j.succ) (fun j => step j.succ),
+    have h : q1 f = q1 (fun j => f j.succ) ++ f 0 := by
+      simp [q1,List.ofFn_succ]
+    rw [h,q19,step,ih (fun j => f j.succ) (fun j => p j.succ) (fun j => step j.succ),
       Fin.sum_univ_succ,add_mul,Finset.sum_mul]
     simp only [Fin.val_zero,pow_zero,mul_one,Fin.val_succ,pow_succ,←mul_assoc]
     ring
 
-def adjValue (B : ℤ) (v : Block) (b : Bool) : ℤ :=
+def q21 (B : ℤ) (v : Block) (b : Bool) : ℤ :=
   if b then ((v 0 * B + v 1)*B + v 2)*B+v 3
   else ((v 1 * B + v 0)*B + v 3)*B+v 2
 
-def leftValue (B : ℤ) (v : Block) (b : Bool) : ℤ :=
+def q15 (B : ℤ) (v : Block) (b : Bool) : ℤ :=
   if b then v 0 * B + v 2 else v 1 * B + v 3
 
-def rightValue (B : ℤ) (v : Block) (b : Bool) : ℤ :=
+def q10 (B : ℤ) (v : Block) (b : Bool) : ℤ :=
   if b then v 1 * B + v 3 else v 0 * B + v 2
 
-def powerSum {k : ℕ} (p : Fin k → ℤ) (B : ℤ) : ℤ :=
+def q2 {k : ℕ} (p : Fin k → ℤ) (B : ℤ) : ℤ :=
   ∑ i, p i * B^i.val
 
-theorem script_value {k t : ℕ} (v : Fin k → Block) (w : Fin t → Block)
+theorem q24 {k t : ℕ} (v : Fin k → Block) (w : Fin t → Block)
     (i : Fin k → Bool) (j : Fin t → Bool) (z y x d e : ℕ) (pre : List ℕ)
     (hv : ∀ a b, (Nat.digits 10 (v a b)).length = d)
     (hw : ∀ a b, (Nat.digits 10 (w a b)).length = d)
@@ -881,22 +881,22 @@ theorem script_value {k t : ℕ} (v : Fin k → Block) (w : Fin t → Block)
     (hy : (Nat.digits 10 y).length=d) (hx : (Nat.digits 10 x).length=d) :
     let B : ℤ := 10^d
     let E : ℤ := 10^e
-    let A := powerSum (fun a => adjValue B (v a) (i a)) (B^4)
-    let L := powerSum (fun a => leftValue B (w a) (j a)) (B^2)
-    let R := powerSum (fun a => rightValue B (w a) (j a)) (B^2)
-    (concatNum (pre ++ script v w i j z y x) : ℤ) =
-      ((((eval pre 0*(B^4)^k+A)*(B^2)^t+L)*E+z)*(B^2)^t+R)*B^2+y*B+x := by
+    let A := q2 (fun a => q21 B (v a) (i a)) (B^4)
+    let L := q2 (fun a => q15 B (w a) (j a)) (B^2)
+    let R := q2 (fun a => q10 B (w a) (j a)) (B^2)
+    (concatNum (pre ++ q16 v w i j z y x) : ℤ) =
+      ((((q20 pre 0*(B^4)^k+A)*(B^2)^t+L)*E+z)*(B^2)^t+R)*B^2+y*B+x := by
   let B : ℤ := 10^d
-  have adj (p : Fin k) (s : ℤ) : eval (adjacent (v p) (i p)) s = s*B^4 + adjValue B (v p) (i p) := by
-    cases ii : i p <;> simp [eval,adjacent,adjValue,hv,B] <;> ring
-  have left (p : Fin t) (s : ℤ) : eval (leftPart (w p) (j p)) s = s*B^2 + leftValue B (w p) (j p) := by
-    cases jj : j p <;> simp [eval,leftPart,leftValue,hw,B] <;> ring
-  have right (p : Fin t) (s : ℤ) : eval (rightPart (w p) (j p)) s = s*B^2 + rightValue B (w p) (j p) := by
-    cases jj : j p <;> simp [eval,rightPart,rightValue,hw,B] <;> ring
+  have q111 (p : Fin k) (s : ℤ) : q20 (q11 (v p) (i p)) s = s*B^4 + q21 B (v p) (i p) := by
+    cases ii : i p <;> simp [q20,q11,q21,hv,B] <;> ring
+  have left (p : Fin t) (s : ℤ) : q20 (q12 (w p) (j p)) s = s*B^2 + q15 B (w p) (j p) := by
+    cases jj : j p <;> simp [q20,q12,q15,hw,B] <;> ring
+  have right (p : Fin t) (s : ℤ) : q20 (q8 (w p) (j p)) s = s*B^2 + q10 B (w p) (j p) := by
+    cases jj : j p <;> simp [q20,q8,q10,hw,B] <;> ring
   dsimp only
-  rw [←eval_concat,eval_append]
-  simp only [script,eval_append,eval_chunks _ _ _ adj,eval_chunks _ _ _ left,eval_chunks _ _ _ right]
-  simp [eval,hz,hy,hx,powerSum,B]
+  rw [←q48,q19]
+  simp only [q16,q19,q18 _ _ _ q111,q18 _ _ _ left,q18 _ _ _ right]
+  simp [q20,hz,hy,hx,q2,B]
   ring
 
 end MurthyLayout
@@ -905,107 +905,107 @@ namespace MurthyLayout
 open OMA.S_oeis_a096135
 open Finset
 
-def coeff (s D : ℕ) : ℕ := 10^s*(10^D-1)
-def adjRight (d e t j : ℕ) := (d*4)*j + d*(2*t)+e+d*(2*t)+d*2
-def crossRight (d j : ℕ) := (d*2)*j+d*2
+def q23 (s D : ℕ) : ℕ := 10^s*(10^D-1)
+def q17 (d e t j : ℕ) := (d*4)*j + d*(2*t)+e+d*(2*t)+d*2
+def q9 (d j : ℕ) := (d*2)*j+d*2
 
-def inc (C D : ℕ) (v : Block) : ℤ :=
+def q116 (C D : ℕ) (v : Block) : ℤ :=
   (C:ℤ)*((v 0:ℤ)-v 1)+(D:ℤ)*((v 2:ℤ)-v 3)
 
-def adjInc (d e t j : ℕ) (v : Block) :=
-  inc (coeff (adjRight d e t j + d*2) d) (coeff (adjRight d e t j) d) v
+def q56 (d e t j : ℕ) (v : Block) :=
+  q116 (q23 (q17 d e t j + d*2) d) (q23 (q17 d e t j) d) v
 
-def crossInc (d e t j : ℕ) (v : Block) :=
-  inc (coeff (crossRight d j+d) (d*(2*t)+e)) (coeff (crossRight d j) (d*(2*t)+e)) v
+def q29 (d e t j : ℕ) (v : Block) :=
+  q116 (q23 (q9 d j+d) (d*(2*t)+e)) (q23 (q9 d j) (d*(2*t)+e)) v
 
-private theorem coeff_cast (s D : ℕ) : (coeff s D : ℤ) = 10^s*((10:ℤ)^D-1) := by
-  simp [coeff, Nat.cast_sub (Nat.one_le_pow _ _ (by decide) : 1 ≤ (10:ℕ)^D)]
+private theorem q34 (s D : ℕ) : (q23 s D : ℤ) = 10^s*((10:ℤ)^D-1) := by
+  simp [q23, Nat.cast_sub (Nat.one_le_pow _ _ (by decide) : 1 ≤ (10:ℕ)^D)]
 
-private theorem adj_sums {k : ℕ} (v : Fin k → Block) (i : Fin k → Bool) (d e t : ℕ) :
+private theorem q71 {k : ℕ} (v : Fin k → Block) (i : Fin k → Bool) (d e t : ℕ) :
     let B : ℤ := 10^d
     let E : ℤ := 10^e
-    let A := fun bit : Fin k → Bool => powerSum (fun p => adjValue B (v p) (bit p)) (B^4)
+    let A := fun bit : Fin k → Bool => q2 (fun p => q21 B (v p) (bit p)) (B^4)
     (A i - A (fun _ => false))*((B^2)^t*E*(B^2)^t*B^2)
-      = ∑ p, if i p then adjInc d e t p.val (v p) else 0 := by
-  dsimp only [powerSum]
+      = ∑ p, if i p then q56 d e t p.val (v p) else 0 := by
+  dsimp only [q2]
   rw [sub_mul,Finset.sum_mul,Finset.sum_mul,←Finset.sum_sub_distrib]
   apply Finset.sum_congr rfl
   intro p _
-  cases h : i p <;> simp [adjValue,adjInc,inc,coeff_cast,adjRight,pow_add,pow_mul] <;> ring
+  cases h : i p <;> simp [q21,q56,q116,q34,q17,pow_add,pow_mul] <;> ring
 
-private theorem cross_sums {t : ℕ} (w : Fin t → Block) (j : Fin t → Bool) (d e : ℕ) :
+private theorem q55 {t : ℕ} (w : Fin t → Block) (j : Fin t → Bool) (d e : ℕ) :
     let B : ℤ := 10^d
     let E : ℤ := 10^e
-    let L := fun bit : Fin t → Bool => powerSum (fun p => leftValue B (w p) (bit p)) (B^2)
-    let R := fun bit : Fin t → Bool => powerSum (fun p => rightValue B (w p) (bit p)) (B^2)
+    let L := fun bit : Fin t → Bool => q2 (fun p => q15 B (w p) (bit p)) (B^2)
+    let R := fun bit : Fin t → Bool => q2 (fun p => q10 B (w p) (bit p)) (B^2)
     (L j - L (fun _ => false))*(E*(B^2)^t*B^2) + (R j - R (fun _ => false))*B^2 =
-      ∑ p, if j p then crossInc d e t p.val (w p) else 0 := by
-  dsimp only [powerSum]
+      ∑ p, if j p then q29 d e t p.val (w p) else 0 := by
+  dsimp only [q2]
   simp only [sub_mul,Finset.sum_mul,←Finset.sum_sub_distrib,←Finset.sum_add_distrib]
   apply Finset.sum_congr rfl
   intro p _
-  cases h : j p <;> simp [leftValue,rightValue,crossInc,inc,coeff_cast,crossRight,pow_add,pow_mul] <;> ring
+  cases h : j p <;> simp [q15,q10,q29,q116,q34,q9,pow_add,pow_mul] <;> ring
 
-theorem effects {k t : ℕ} (v : Fin k → Block) (w : Fin t → Block)
+theorem q80 {k t : ℕ} (v : Fin k → Block) (w : Fin t → Block)
     (z y x d e : ℕ) (pre : List ℕ)
     (hv : ∀ a b, (Nat.digits 10 (v a b)).length = d)
     (hw : ∀ a b, (Nat.digits 10 (w a b)).length = d)
     (hz : (Nat.digits 10 z).length=e) (hy : (Nat.digits 10 y).length=d) (hx : (Nat.digits 10 x).length=d) :
-    let V := fun i j => (concatNum (pre ++ script v w i j z y x) : ℤ)
+    let V := fun i j => (concatNum (pre ++ q16 v w i j z y x) : ℤ)
     (∀ i j, V i j - V (fun _ => false) j =
-      ∑ p, if i p then adjInc d e t p.val (v p) else 0) ∧
+      ∑ p, if i p then q56 d e t p.val (v p) else 0) ∧
     (∀ i j, V i j - V i (fun _ => false) =
-      ∑ p, if j p then crossInc d e t p.val (w p) else 0) := by
+      ∑ p, if j p then q29 d e t p.val (w p) else 0) := by
   dsimp only
   constructor
   · intro i j
-    simp only [script_value v w _ _ z y x d e pre hv hw hz hy hx]
-    rw [←adj_sums v i d e t]
+    simp only [q24 v w _ _ z y x d e pre hv hw hz hy hx]
+    rw [←q71 v i d e t]
     ring
   · intro i j
-    simp only [script_value v w _ _ z y x d e pre hv hw hz hy hx]
-    rw [←cross_sums w j d e]
+    simp only [q24 v w _ _ z y x d e pre hv hw hz hy hx]
+    rw [←q55 w j d e]
     ring
 end MurthyLayout
 
 namespace MurthyCoeff
 
-private theorem dvd_decimal (t d : ℕ) : t ∣ 10^d-1 ↔ (10:ZMod t)^d=1 := by
+private theorem q4 (t d : ℕ) : t ∣ 10^d-1 ↔ (10:ZMod t)^d=1 := by
   rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (show 1 ≤ (10:ℕ)^d from Nat.one_le_pow _ _ (by decide))]
   simp [sub_eq_zero]
 
-theorem adjacent_gcd {u : ℕ} (hu : Nat.Coprime 10 u) (s d : ℕ) :
+theorem q78 {u : ℕ} (hu : Nat.Coprime 10 u) (s d : ℕ) :
     Nat.gcd (10^s*(10^d-1)) u = Nat.gcd u (10^d-1) := by
   rw [(hu.pow_left s).gcd_mul_left_cancel, Nat.gcd_comm]
 
-theorem crossing_gcd {u : ℕ} (hu : Nat.Coprime 10 u) (s d e L : ℕ)
+theorem q82 {u : ℕ} (hu : Nat.Coprime 10 u) (s d e L : ℕ)
     (neigh : e=d+1 ∨ d=e+1) :
     let g := Nat.gcd u (10^d-1)
     Nat.gcd (10^s*(10^(d*L+e)-1)) g = Nat.gcd g 9 := by
   let g := Nat.gcd u (10^d-1)
   change Nat.gcd _ g = Nat.gcd g 9
-  have hgu : g ∣ u := Nat.gcd_dvd_left _ _
-  have hgc := (hu.of_dvd_right hgu).pow_left s
-  rw [hgc.gcd_mul_left_cancel]
+  have q141 : g ∣ u := Nat.gcd_dvd_left _ _
+  have q142 := (hu.of_dvd_right q141).pow_left s
+  rw [q142.gcd_mul_left_cancel]
   apply Nat.dvd_antisymm
   · let t := Nat.gcd (10^(d*L+e)-1) g
     have hg : t ∣ g := Nat.gcd_dvd_right _ _
     apply Nat.dvd_gcd hg
-    have hd := (dvd_decimal t d).1 (hg.trans (Nat.gcd_dvd_right _ _))
-    have hc := (dvd_decimal t (d*L+e)).1 (Nat.gcd_dvd_left _ _)
+    have hd := (q4 t d).1 (hg.trans (Nat.gcd_dvd_right _ _))
+    have hc := (q4 t (d*L+e)).1 (Nat.gcd_dvd_left _ _)
     rw [pow_add,pow_mul,hd,one_pow,one_mul] at hc
     have ht : (10:ZMod t)=1 := by
       rcases neigh with rfl|rfl
       · simpa [pow_succ,hd] using hc
       · simpa [pow_succ,hc] using hd
-    exact (dvd_decimal t 1).2 (by simpa using ht)
+    exact (q4 t 1).2 (by simpa using ht)
   · let t := Nat.gcd g 9
     have ht : (10:ZMod t)=1 := by
-      have h := (dvd_decimal t 1).1 (Nat.gcd_dvd_right g 9)
+      have h := (q4 t 1).1 (Nat.gcd_dvd_right g 9)
       simpa using h
-    exact Nat.dvd_gcd ((dvd_decimal t _).2 (by simp [ht])) (Nat.gcd_dvd_left _ _)
+    exact Nat.dvd_gcd ((q4 t _).2 (by simp [ht])) (Nat.gcd_dvd_left _ _)
 
-theorem coefficient_unit {C M t : ℕ} (h:C.gcd M=t) (ht:0<t) :
+theorem q61 {C M t : ℕ} (h:C.gcd M=t) (ht:0<t) :
     IsUnit (((C/t:ℕ):ZMod (M/t))) := by
   subst t
   exact (ZMod.isUnit_iff_coprime _ _).2 (Nat.coprime_div_gcd_div_gcd ht)
@@ -1013,7 +1013,7 @@ end MurthyCoeff
 
 namespace MurthyCoeff
 
-theorem lift_increment {M t C D : ℕ} (hM:t∣M) (hC:t∣C) (hD:t∣D) (x y w : ℤ)
+theorem q68 {M t C D : ℕ} (hM:t∣M) (hC:t∣C) (hD:t∣D) (x y w : ℤ)
     (eq : ((C/t:ℕ):ZMod (M/t))*(x:ZMod (M/t)) +
       ((D/t:ℕ):ZMod (M/t))*(y:ZMod (M/t)) = (w:ZMod (M/t))) :
     (M:ℤ) ∣ (C:ℤ)*x + (D:ℤ)*y - t*w := by
@@ -1033,31 +1033,31 @@ end MurthyCoeff
 namespace MurthyCoeff
 open Finset
 
-theorem binary_selection {g m : ℕ} [NeZero m] (C : ℤ) (base : (g:ℤ)∣C) :
+theorem q13 {g m : ℕ} [NeZero m] (C : ℤ) (base : (g:ℤ)∣C) :
     ∃ S : Finset ℕ, (∀ j∈S, j<Nat.clog 2 m) ∧
     ((g*m:ℕ):ℤ) ∣ C + g*(∑ j∈S, (2:ℤ)^j) := by
   obtain ⟨w,rfl⟩ := base
   let v : ZMod m := -(w:ZMod m)
   let S := v.val.bitIndices.toFinset
-  have val : (∑ j∈S, (2:ℕ)^j) = v.val := by
+  have q39 : (∑ j∈S, (2:ℕ)^j) = v.val := by
     rw [List.sum_toFinset _ Nat.bitIndices_nodup, Nat.sum_map_two_pow_bitIndices]
   refine ⟨S,?_,?_⟩
   · intro j hj
-    have le : 2^j ≤ v.val := val ▸ Finset.single_le_sum (f:=fun i => (2:ℕ)^i) (by intros; exact Nat.zero_le _) hj
+    have le : 2^j ≤ v.val := q39 ▸ Finset.single_le_sum (f:=fun i => (2:ℕ)^i) (by intros; exact Nat.zero_le _) hj
     exact (Nat.pow_lt_pow_iff_right (by decide)).1
       ((le.trans_lt v.val_lt).trans_le (Nat.le_pow_clog (by decide) m))
-  · have eq : (∑ j∈S, (2:ℤ)^j) = v.val := by exact_mod_cast val
+  · have eq : (∑ j∈S, (2:ℤ)^j) = v.val := by exact_mod_cast q39
     rw [eq,Nat.cast_mul,← mul_add]
     apply mul_dvd_mul_left
     apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp
     simp [v]
 
-theorem actual_repair {g m : ℕ} [NeZero m] (C : ℤ) (base : (g:ℤ)∣C)
+theorem q74 {g m : ℕ} [NeZero m] (C : ℤ) (base : (g:ℤ)∣C)
     (actual : Finset ℕ → ℤ)
     (increments : ∀ S : Finset ℕ, (∀ j∈S, j<Nat.clog 2 m) →
       ((g*m:ℕ):ℤ) ∣ actual S - (C + g*(∑ j∈S, (2:ℤ)^j))) :
     ∃ S : Finset ℕ, (∀ j∈S, j<Nat.clog 2 m) ∧ ((g*m:ℕ):ℤ) ∣ actual S := by
-  obtain ⟨S,hs,hv⟩ := binary_selection (m:=m) C base
+  obtain ⟨S,hs,hv⟩ := q13 (m:=m) C base
   exact ⟨S,hs,(dvd_sub_left hv).1 (increments S hs)⟩
 
 end MurthyCoeff
@@ -1065,19 +1065,19 @@ end MurthyCoeff
 open Finset
 namespace MurthyCoeff
 
-def selected {k : ℕ} (on : Fin k → Bool) : ℤ :=
+def q22 {k : ℕ} (on : Fin k → Bool) : ℤ :=
   ∑ i : Fin k, if on i then (2:ℤ)^i.val else 0
 
-theorem choose_phase {M t : ℕ} (hm : 0 < M/t) (division:t∣M) (C : ℤ)
+theorem q25 {M t : ℕ} (hm : 0 < M/t) (division:t∣M) (C : ℤ)
     (initial : (t:ℤ)∣C) (actual : (Fin (Nat.clog 2 (M/t)) → Bool) → ℤ)
-    (increments : ∀ on, (M:ℤ) ∣ actual on - (C+t*selected on)) :
+    (increments : ∀ on, (M:ℤ) ∣ actual on - (C+t*q22 on)) :
     ∃ on, (M:ℤ) ∣ actual on := by
   let _ : NeZero (M/t) := ⟨hm.ne'⟩
-  obtain ⟨S,hs,hv⟩ := binary_selection (m:=M/t) C initial
+  obtain ⟨S,hs,hv⟩ := q13 (m:=M/t) C initial
   let k := Nat.clog 2 (M/t)
   let on (i : Fin k) := decide (i.val ∈ S)
-  have val : selected on = ∑ i ∈ S,(2:ℤ)^i := by
-    unfold selected
+  have q39 : q22 on = ∑ i ∈ S,(2:ℤ)^i := by
+    unfold q22
     simp only [on, decide_eq_true_eq]
     rw [Fin.sum_univ_eq_sum_range (fun i : ℕ => if i ∈ S then (2:ℤ)^i else 0)]
     rw [← Finset.sum_filter]
@@ -1085,33 +1085,33 @@ theorem choose_phase {M t : ℕ} (hm : 0 < M/t) (division:t∣M) (C : ℤ)
     ext j
     simp only [mem_filter,mem_range, and_iff_right_iff_imp]
     exact hs j
-  rw [Nat.mul_div_cancel' division,←val] at hv
+  rw [Nat.mul_div_cancel' division,←q39] at hv
   exact ⟨on,(dvd_sub_left hv).1 (increments on)⟩
 
-theorem choose_both {u g h : ℕ} (hg : g∣u) (hh : h∣g)
+theorem q92 {u g h : ℕ} (hg : g∣u) (hh : h∣g)
     (um : 0 < u/g) (gm : 0 < g/h)
-    (val : (Fin (Nat.clog 2 (u/g)) → Bool) → (Fin (Nat.clog 2 (g/h)) → Bool) → ℕ)
-    (initial : h ∣ val (fun _ => false) (fun _ => false))
-    (cross : ∀ j, (g:ℤ) ∣ (val (fun _ => false) j : ℤ) -
-      (val (fun _ => false) (fun _ => false) + (h:ℤ)*selected j))
-    (adj : ∀ i j, (u:ℤ) ∣ (val i j : ℤ) -
-      (val (fun _ => false) j + (g:ℤ)*selected i)) :
-    ∃ i j, u ∣ val i j := by
-  obtain ⟨j,hj⟩ := choose_phase gm hh _ (Int.natCast_dvd_natCast.mpr initial) _ cross
-  obtain ⟨i,hi⟩ := choose_phase um hg _ hj _ (fun i => adj i j)
+    (q39 : (Fin (Nat.clog 2 (u/g)) → Bool) → (Fin (Nat.clog 2 (g/h)) → Bool) → ℕ)
+    (initial : h ∣ q39 (fun _ => false) (fun _ => false))
+    (cross : ∀ j, (g:ℤ) ∣ (q39 (fun _ => false) j : ℤ) -
+      (q39 (fun _ => false) (fun _ => false) + (h:ℤ)*q22 j))
+    (q111 : ∀ i j, (u:ℤ) ∣ (q39 i j : ℤ) -
+      (q39 (fun _ => false) j + (g:ℤ)*q22 i)) :
+    ∃ i j, u ∣ q39 i j := by
+  obtain ⟨j,hj⟩ := q25 gm hh _ (Int.natCast_dvd_natCast.mpr initial) _ cross
+  obtain ⟨i,hi⟩ := q25 um hg _ hj _ (fun i => q111 i j)
   exact ⟨i,j,Int.natCast_dvd_natCast.mp hi⟩
 end MurthyCoeff
 
 namespace MurthyLayout
 
-theorem stage {n lo len M t : ℕ} (hn : 1024≤n) (Mpos : 0<M) (tp : 0<t) (td : t∣M)
+theorem q88 {n lo len M t : ℕ} (hn : 1024≤n) (Mpos : 0<M) (tp : 0<t) (td : t∣M)
     (odd : Odd M) (mn : M≤n) (major : n≤2*len)
     (C D : Fin (Nat.clog 2 (M/t)) → ℕ) (Cs : ∀ i, (C i).gcd M=t) (Ds : ∀ i, (D i).gcd M=t)
-    (S : Finset ℕ) (room : 16*(S.card+4*Nat.clog 2 (M/t))≤n) :
+    (S : Finset ℕ) (q57 : 16*(S.card+4*Nat.clog 2 (M/t))≤n) :
     ∃ v : Fin (Nat.clog 2 (M/t)) → Block,
       Function.Injective (fun z : Fin (Nat.clog 2 (M/t)) × Fin 4 => v z.1 z.2) ∧
       (∀ i j, lo ≤ v i j ∧ v i j < lo+len ∧ v i j ∉ S) ∧
-      ∀ i, (M:ℤ) ∣ inc (C i) (D i) (v i) - (t:ℤ)*2^i.val := by
+      ∀ i, (M:ℤ) ∣ q116 (C i) (D i) (v i) - (t:ℤ)*2^i.val := by
   have pm : 0<M/t := Nat.div_pos (Nat.le_of_dvd Mpos td) tp
   let _ : NeZero (M/t) := ⟨pm.ne'⟩
   let k := Nat.clog 2 (M/t)
@@ -1120,19 +1120,19 @@ theorem stage {n lo len M t : ℕ} (hn : 1024≤n) (Mpos : 0<M) (tp : 0<t) (td :
     have he : M/t=1 := by omega
     have hi := _i.isLt
     simpa [k,he] using hi
-  have hC (i : Fin k) := MurthyCoeff.coefficient_unit (Cs i) tp
-  have hD (i : Fin k) := MurthyCoeff.coefficient_unit (Ds i) tp
-  obtain ⟨v,hv,member,value⟩ := MurthySwitch.batch (lo:=lo) (fun _ : Fin k => M/t)
+  have hC (i : Fin k) := MurthyCoeff.q61 (Cs i) tp
+  have hD (i : Fin k) := MurthyCoeff.q61 (Ds i) tp
+  obtain ⟨v,hv,member,value⟩ := MurthySwitch.q130 (lo:=lo) (fun _ : Fin k => M/t)
     hn hm (fun _ => odd.of_dvd_nat (Nat.div_dvd_of_dvd td)) (fun _ => (Nat.div_le_self ..).trans mn)
-    major S room (fun i => (hC i).unit) (fun i => (hD i).unit) (fun i => (2:ZMod (M/t))^i.val)
+    major S q57 (fun i => (hC i).unit) (fun i => (hD i).unit) (fun i => (2:ZMod (M/t))^i.val)
   refine ⟨v,hv,member,fun i => ?_⟩
-  apply MurthyCoeff.lift_increment td ((Cs i) ▸ Nat.gcd_dvd_left _ _) ((Ds i) ▸ Nat.gcd_dvd_left _ _)
+  apply MurthyCoeff.q68 td ((Cs i) ▸ Nat.gcd_dvd_left _ _) ((Ds i) ▸ Nat.gcd_dvd_left _ _)
   simpa only [Int.cast_sub,Int.cast_natCast,Int.cast_pow,Int.cast_ofNat,IsUnit.unit_spec] using value i
 
-theorem aggregate {k M t : ℕ} (f : Fin k → ℤ) (on : Fin k → Bool)
+theorem q38 {k M t : ℕ} (f : Fin k → ℤ) (on : Fin k → Bool)
     (h : ∀ i, (M:ℤ)∣f i - (t:ℤ)*2^i.val) :
-    (M:ℤ) ∣ (∑ i, if on i then f i else 0) - t*MurthyCoeff.selected on := by
-  simp only [MurthyCoeff.selected,Finset.mul_sum,←Finset.sum_sub_distrib]
+    (M:ℤ) ∣ (∑ i, if on i then f i else 0) - t*MurthyCoeff.q22 on := by
+  simp only [MurthyCoeff.q22,Finset.mul_sum,←Finset.sum_sub_distrib]
   apply Finset.dvd_sum
   intro i _
   cases b : on i
@@ -1142,22 +1142,22 @@ end MurthyLayout
 
 namespace MurthyCoeff
 
-theorem room_for_switches {n mOne mTwo : ℕ} (hn : 1024≤n) (h₁ : 0 < mOne) (h₂ : 0 < mTwo)
+theorem q59 {n mOne mTwo : ℕ} (hn : 1024≤n) (h₁ : 0 < mOne) (h₂ : 0 < mTwo)
     (hm : mOne*mTwo ≤ n) : 16 * (4 * (Nat.clog 2 mOne + Nat.clog 2 mTwo) + 6) ≤ n := by
-  have add : Nat.log 2 mOne + Nat.log 2 mTwo ≤ Nat.log 2 n := by
+  have q149 : Nat.log 2 mOne + Nat.log 2 mTwo ≤ Nat.log 2 n := by
     apply Nat.le_log_of_pow_le (by decide)
     rw [pow_add]
     exact (Nat.mul_le_mul (Nat.pow_log_le_self 2 h₁.ne') (Nat.pow_log_le_self 2 h₂.ne')).trans hm
-  have clog (x : ℕ) : Nat.clog 2 x ≤ Nat.log 2 x+1 :=
+  have q113 (x : ℕ) : Nat.clog 2 x ≤ Nat.log 2 x+1 :=
     (Nat.clog_le_iff_le_pow (by decide)).2 (Nat.lt_pow_succ_log_self (by decide) x).le
-  have exp (k : ℕ) (hk : 10≤k) : 16*(4*(k+2)+6) ≤ 2^k := by
+  have q146 (k : ℕ) (hk : 10≤k) : 16*(4*(k+2)+6) ≤ 2^k := by
     induction k, hk using Nat.le_induction with
     | base => decide
     | succ k hk ih => rw [pow_succ]; omega
   have hk : 10 ≤ Nat.log 2 n := Nat.le_log_of_pow_le (by decide) (by simpa using hn)
-  have hi := (exp _ hk).trans (Nat.pow_log_le_self 2 (by omega : n≠0))
-  have h1 := clog mOne
-  have h2 := clog mTwo
+  have hi := (q146 _ hk).trans (Nat.pow_log_le_self 2 (by omega : n≠0))
+  have h1 := q113 mOne
+  have h2 := q113 mTwo
   omega
 
 end MurthyCoeff
@@ -1165,38 +1165,38 @@ end MurthyCoeff
 open OMA.S_oeis_a096135
 namespace MurthyCoeff
 
-private theorem ten_one {h : ℕ} (h9 : h∣9) : (10:ZMod h)=1 := by
+private theorem q83 {h : ℕ} (h9 : h∣9) : (10:ZMod h)=1 := by
   have hv := (ZMod.natCast_eq_zero_iff 9 h).2 h9
   norm_num at hv ⊢
   linear_combination hv
 
-private theorem value_sum {h : ℕ} (h9 : h∣9) (l : List ℕ) (z : ℕ) :
+private theorem q60 {h : ℕ} (h9 : h∣9) (l : List ℕ) (z : ℕ) :
     (((l.foldl (fun acc x => acc*10^(Nat.digits 10 x).length+x) z : ℕ) : ZMod h)) = z + (l.sum:ℕ) := by
   induction l generalizing z with
   | nil => simp
-  | cons x xs ih => simp [ih,ten_one h9,add_assoc]
+  | cons x xs ih => simp [ih,q83 h9,add_assoc]
 
-theorem automatic {n h : ℕ} (hn : h∣n) (h9 : h∣9) {l : List ℕ} (hl : l.Perm (rowNums n)) :
+theorem q107 {n h : ℕ} (hn : h∣n) (h9 : h∣9) {l : List ℕ} (hl : l.Perm (rowNums n)) :
     h ∣ concatNum l := by
-  have hcop : h.Coprime 2 := (show Nat.Coprime 9 2 by decide).of_dvd_left h9
-  have heven : 2 ∣ n*(n-1) := by
+  have q124 : h.Coprime 2 := (show Nat.Coprime 9 2 by decide).of_dvd_left h9
+  have q118 : 2 ∣ n*(n-1) := by
     rcases Nat.even_or_odd n with ⟨k,hk⟩|⟨k,hk⟩
     · exact dvd_mul_of_dvd_left (by exact ⟨k,by omega⟩) _
     · exact dvd_mul_of_dvd_right (by exact ⟨k,by omega⟩) _
   have hd : h ∣ n*(n-1)/2 := by
-    apply hcop.dvd_of_dvd_mul_left
-    rw [Nat.mul_div_cancel' heven]
+    apply q124.dvd_of_dvd_mul_left
+    rw [Nat.mul_div_cancel' q118]
     exact dvd_mul_of_dvd_left hn _
   have hs : h ∣ (rowNums n).sum := by
     rw [rowNums,List.sum_range',mul_one]
     exact dvd_add (dvd_mul_of_dvd_left hn _) hd
   apply (ZMod.natCast_eq_zero_iff _ _).mp
-  simpa [concatNum,value_sum h9,hl.sum_eq] using (ZMod.natCast_eq_zero_iff _ _).2 hs
+  simpa [concatNum,q60 h9,hl.sum_eq] using (ZMod.natCast_eq_zero_iff _ _).2 hs
 end MurthyCoeff
 
 namespace MurthyLayout
 open OMA.S_oeis_a096135
-theorem realize {n u lo len d e z y x : ℕ} (hn : 1024 ≤ n) (upos : 0 < u)
+theorem q43 {n u lo len d e z y x : ℕ} (hn : 1024 ≤ n) (upos : 0 < u)
     (un : u ∣ n) (cop : Nat.Coprime 10 u) (major : n ≤ 2*len)
     (neigh : e=d+1 ∨ d=e+1)
     (interval : ∀ a, lo≤a → a<lo+len → a ∈ rowNums n ∧ (Nat.digits 10 a).length=d)
@@ -1214,79 +1214,79 @@ theorem realize {n u lo len d e z y x : ℕ} (hn : 1024 ≤ n) (upos : 0 < u)
   have hd : h∣g := Nat.gcd_dvd_left ..
   have gp : 0<g := Nat.gcd_pos_of_pos_left _ upos
   have hp : 0<h := Nat.gcd_pos_of_pos_left _ gp
-  have uquot := Nat.div_pos (Nat.le_of_dvd upos gd) gp
-  have gquot := Nat.div_pos (Nat.le_of_dvd gp hd) hp
-  have ople : u/g*(g/h)≤n := calc
+  have q86 := Nat.div_pos (Nat.le_of_dvd upos gd) gp
+  have q91 := Nat.div_pos (Nat.le_of_dvd gp hd) hp
+  have q122 : u/g*(g/h)≤n := calc
     _ ≤ (u/g)*g := Nat.mul_le_mul_left _ (Nat.div_le_self ..)
     _ = u := Nat.div_mul_cancel gd
     _ ≤ n := Nat.le_of_dvd (by omega) un
-  have budget : 16*(4*(k+t)+6)≤n := MurthyCoeff.room_for_switches hn uquot gquot ople
+  have q100 : 16*(4*(k+t)+6)≤n := MurthyCoeff.q59 hn q86 q91 q122
   let S := [z,y,x].toFinset
   have sc : S.card ≤ 3 := List.toFinset_card_le ..
   have ou : Odd u := Nat.Coprime.odd_of_left (Nat.Coprime.of_dvd_left (by decide : 2∣10) cop)
-  let A (i : Fin k) := coeff (adjRight d e t i.val+d*2) d
-  let B (i : Fin k) := coeff (adjRight d e t i.val) d
-  let C (i : Fin t) := coeff (crossRight d i.val+d) (d*(2*t)+e)
-  let D (i : Fin t) := coeff (crossRight d i.val) (d*(2*t)+e)
+  let A (i : Fin k) := q23 (q17 d e t i.val+d*2) d
+  let B (i : Fin k) := q23 (q17 d e t i.val) d
+  let C (i : Fin t) := q23 (q9 d i.val+d) (d*(2*t)+e)
+  let D (i : Fin t) := q23 (q9 d i.val) (d*(2*t)+e)
   have un' := Nat.le_of_dvd (by omega : 0<n) un
-  obtain ⟨v,injv,hv,iv⟩ := stage (lo:=lo) hn upos gp gd ou un' major A B
-    (fun _ => MurthyCoeff.adjacent_gcd cop _ _) (fun _ => MurthyCoeff.adjacent_gcd cop _ _) S (by omega)
-  let seen := Finset.univ.image (fun r : Fin k × Fin 4 => v r.1 r.2)
-  have seen_card : seen.card ≤ 4*k := by
-    simpa [seen,Nat.mul_comm] using (Finset.card_image_le (s:=Finset.univ) (f:=fun r : Fin k × Fin 4 => v r.1 r.2))
-  have unioncard := Finset.card_union_le S seen
-  obtain ⟨w,injw,hw,iw⟩ := stage (lo:=lo) hn gp hp hd (ou.of_dvd_nat gd) ((Nat.le_of_dvd upos gd).trans un') major C D
-    (fun _ => MurthyCoeff.crossing_gcd cop _ _ _ _ neigh)
-    (fun _ => MurthyCoeff.crossing_gcd cop _ _ _ _ neigh) (S∪seen) (by omega)
-  have allP : (canon v ++ canon w ++ [z,y,x]).Nodup := by
+  obtain ⟨v,injv,hv,iv⟩ := q88 (lo:=lo) hn upos gp gd ou un' major A B
+    (fun _ => MurthyCoeff.q78 cop _ _) (fun _ => MurthyCoeff.q78 cop _ _) S (by omega)
+  let q81 := Finset.univ.image (fun r : Fin k × Fin 4 => v r.1 r.2)
+  have q106 : q81.card ≤ 4*k := by
+    simpa [q81,Nat.mul_comm] using (Finset.card_image_le (s:=Finset.univ) (f:=fun r : Fin k × Fin 4 => v r.1 r.2))
+  have q105 := Finset.card_union_le S q81
+  obtain ⟨w,injw,hw,iw⟩ := q88 (lo:=lo) hn gp hp hd (ou.of_dvd_nat gd) ((Nat.le_of_dvd upos gd).trans un') major C D
+    (fun _ => MurthyCoeff.q82 cop _ _ _ _ neigh)
+    (fun _ => MurthyCoeff.q82 cop _ _ _ _ neigh) (S∪q81) (by omega)
+  have q127 : (q14 v ++ q14 w ++ [z,y,x]).Nodup := by
     rw [List.nodup_append,List.nodup_append]
-    refine ⟨⟨canon_nodup v injv,canon_nodup w injw,?_⟩,nod,?_⟩
+    refine ⟨⟨q28 v injv,q28 w injw,?_⟩,nod,?_⟩
     · rintro a ha b hb rfl
-      obtain ⟨i,j,rfl⟩ := mem_canon.mp ha
-      obtain ⟨i',j',he⟩ := mem_canon.mp hb
+      obtain ⟨i,j,rfl⟩ := q3.mp ha
+      obtain ⟨i',j',he⟩ := q3.mp hb
       exact (hw i' j').2.2 (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨(i,j),Finset.mem_univ _,he.symm⟩))
     · rintro a ha b hb rfl
       rcases List.mem_append.mp ha with ha|ha
-      · obtain ⟨i,j,rfl⟩ := mem_canon.mp ha
+      · obtain ⟨i,j,rfl⟩ := q3.mp ha
         exact (hv i j).2.2 (List.mem_toFinset.mpr hb)
-      · obtain ⟨i,j,rfl⟩ := mem_canon.mp ha
+      · obtain ⟨i,j,rfl⟩ := q3.mp ha
         exact (hw i j).2.2 (Finset.mem_union_left _ (List.mem_toFinset.mpr hb))
-  have memP : (canon v ++ canon w ++ [z,y,x]) ⊆ rowNums n := by
+  have q125 : (q14 v ++ q14 w ++ [z,y,x]) ⊆ rowNums n := by
     intro b hb
     simp only [List.mem_append] at hb
     rcases hb with (h1|h2)|h3
-    · obtain ⟨i,j,rfl⟩ := mem_canon.mp h1
+    · obtain ⟨i,j,rfl⟩ := q3.mp h1
       exact (interval _ (hv i j).1 (hv i j).2.1).1
-    · obtain ⟨i,j,rfl⟩ := mem_canon.mp h2
+    · obtain ⟨i,j,rfl⟩ := q3.mp h2
       exact (interval _ (hw i j).1 (hw i j).2.1).1
     · simp only [List.mem_cons,List.not_mem_nil,or_false] at h3
       rcases h3 with rfl|rfl|rfl <;> assumption
-  obtain ⟨pre,perm⟩ := fill allP memP
-  let V (i : Fin k → Bool) (j : Fin t → Bool) := concatNum (pre ++ script v w i j z y x)
-  have perms (i : Fin k → Bool) (j : Fin t → Bool) :
-      (pre ++ script v w i j z y x).Perm (rowNums n) :=
-    ((script_perm v w i j z y x).append_left pre).trans perm
-  have ini : h ∣ V (fun _ => false) (fun _ => false) :=
-    MurthyCoeff.automatic (hd.trans (gd.trans un)) (Nat.gcd_dvd_right _ _) (perms _ _)
-  obtain ⟨adj,cross⟩ := effects v w z y x d e pre
+  obtain ⟨pre,q35⟩ := q123 q127 q125
+  let V (i : Fin k → Bool) (j : Fin t → Bool) := concatNum (pre ++ q16 v w i j z y x)
+  have q89 (i : Fin k → Bool) (j : Fin t → Bool) :
+      (pre ++ q16 v w i j z y x).Perm (rowNums n) :=
+    ((q47 v w i j z y x).append_left pre).trans q35
+  have q144 : h ∣ V (fun _ => false) (fun _ => false) :=
+    MurthyCoeff.q107 (hd.trans (gd.trans un)) (Nat.gcd_dvd_right _ _) (q89 _ _)
+  obtain ⟨q111,cross⟩ := q80 v w z y x d e pre
     (fun i j => (interval _ (hv i j).1 (hv i j).2.1).2)
     (fun i j => (interval _ (hw i j).1 (hw i j).2.1).2) hwz hwy hwx
-  obtain ⟨i,j,divides⟩ := MurthyCoeff.choose_both gd hd uquot gquot V ini (by
+  obtain ⟨i,j,divides⟩ := MurthyCoeff.q92 gd hd q86 q91 V q144 (by
     intro j
     rw [←sub_sub]
     change (g:ℤ) ∣ (_ - _) - _
     rw [cross (fun _ => false) j]
-    exact aggregate _ _ iw) (by
+    exact q38 _ _ iw) (by
     intro i j
     rw [←sub_sub]
     change (u:ℤ) ∣ (_ - _) - _
-    rw [adj i j]
-    exact aggregate _ _ iv)
-  let front := pre ++ (chunks (fun a => adjacent (v a) (i a)) ++ chunks (fun a => leftPart (w a) (j a)) ++
-    [z] ++ chunks (fun a => rightPart (w a) (j a)))
-  have layout : pre ++ script v w i j z y x = front ++ [y,x] := (List.append_assoc ..).symm
-  exact ⟨front,layout ▸ perms i j,layout ▸ (show u∣concatNum (pre ++ script v w i j z y x) from divides)⟩
+    rw [q111 i j]
+    exact q38 _ _ iv)
+  let q87 := pre ++ (q1 (fun a => q11 (v a) (i a)) ++ q1 (fun a => q12 (w a) (j a)) ++
+    [z] ++ q1 (fun a => q8 (w a) (j a)))
+  have q42 : pre ++ q16 v w i j z y x = q87 ++ [y,x] := (List.append_assoc ..).symm
+  exact ⟨q87,q42 ▸ q89 i j,q42 ▸ (show u∣concatNum (pre ++ q16 v w i j z y x) from divides)⟩
 end MurthyLayout
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a096135.main :=
-  MurthyFinish.from_layout @MurthyLayout.realize
+  MurthyFinish.q94 @MurthyLayout.q43
