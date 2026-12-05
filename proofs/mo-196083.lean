@@ -41,10 +41,7 @@ theorem payoff_eq (A : Fin 4 → Fin 2) (i : Fin 4) :
     OMA.S_mo_196083.payoff Vr (1/2) A i = (pq A i : ℝ) := by
   unfold OMA.S_mo_196083.payoff pq
   rw [qual_eq, maxVal_eq]
-  by_cases h : (1:ℝ)/2 * ((mq A (A i) : ℚ) : ℝ) ≤ Vr i (A i)
-  · rw [if_pos h, if_pos ((half_le_iff _ _).1 h)]
-    simp only [Vr, Rat.cast_div, Rat.cast_natCast]
-  · rw [if_neg h, if_neg (fun h' => h ((half_le_iff _ _).2 h')), Rat.cast_zero]
+  simp only [Vr, half_le_iff, apply_ite Rat.cast, Rat.cast_div, Rat.cast_natCast, Rat.cast_zero]
 
 theorem noStableQ : ∀ A : Fin 4 → Fin 2, ¬ ∀ i j, pq (Function.update A i j) i ≤ pq A i := by
   decide +kernel
