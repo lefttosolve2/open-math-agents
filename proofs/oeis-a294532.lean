@@ -2,24 +2,24 @@ import OMAStatements.S_oeis_a294532
 
 namespace OMA.S_oeis_a294532
 
-private theorem indexBound {f : ℕ → ℕ} (hf : StrictMono f) (n : ℕ) : f 0+n ≤ f n := by
+open Filter
+
+noncomputable abbrev φ := Real.goldenRatio
+
+theorem indexBound {f : ℕ → ℕ} (hf : StrictMono f) (n : ℕ) : f 0+n ≤ f n := by
   induction n with
   | zero => simp
-  | succ n ih =>
-    have h : f n < f (n+1) := hf (Nat.lt_succ_self n)
-    change f 0 + (n+1) ≤ f (n+1)
-    omega
+  | succ n ih => have h : f n < f (n+1) := hf (Nat.lt_succ_self n); omega
 
-private theorem correctionBounds {v : Profile} (hv : v ∈ profiles) {n x y : ℕ}
+theorem correctionBounds {v : Profile} (hv : v ∈ profiles) {n x y : ℕ}
     (hy : n+3 ≤ y) (hxy : y < x) :
     0 ≤ correction v (n+2) x y ∧ correction v (n+2) x y ≤ 4*(x:ℤ) + 2*(n+2:ℤ) + 3 := by
   simp only [profiles, List.mem_cons, List.not_mem_nil, or_false] at hv
-  rcases hv with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;>
-    norm_num [correction] <;> omega
+  (repeat' rcases hv with rfl | hv) <;> subst_vars <;> norm_num [correction] <;> omega
 
 /-- Two consecutive integers above 3 cannot both be in `a`, so gaps in the
 complementary sequence `b` are at most two. -/
-private theorem complementBound {a b : ℕ → ℕ} (ha : StrictMono a) (hb : StrictMono b)
+theorem complementBound {a b : ℕ → ℕ} (ha : StrictMono a) (hb : StrictMono b)
     (ha0 : a 0 = 1) (ha1 : a 1 = 2) (hb0 : b 0 = 3) (hcomp : complementary a b)
     (hrec : ∀ n, a (n+1) + a n ≤ a (n+2)) : ∀ n, b n ≤ 2*n+3 := by
   have gap (n : ℕ) : b (n+1) ≤ b n+2 := by
@@ -59,7 +59,7 @@ private theorem complementBound {a b : ℕ → ℕ} (ha : StrictMono a) (hb : St
   | zero => omega
   | succ n ih => have := gap n; omega
 
-private theorem cubicLower {a : ℕ → ℕ} (hp : ∀ n, 0 < a n)
+theorem cubicLower {a : ℕ → ℕ} (hp : ∀ n, 0 < a n)
     (hrec : ∀ n, a (n+1) + a n ≤ a (n+2)) : ∀ n, (n+1)^3 ≤ 1000*a n := by
   intro n
   induction n using Nat.strong_induction_on with
@@ -79,16 +79,16 @@ private theorem cubicLower {a : ℕ → ℕ} (hp : ∀ n, 0 < a n)
         omega
       omega
 
-private theorem ratioLimit {a : ℕ → ℕ} (ha0 : a 0 = 1) (ha1 : a 1 = 2) (hp : ∀ n, 0 < a n)
+theorem ratioLimit {a : ℕ → ℕ} (ha0 : a 0 = 1) (ha1 : a 1 = 2) (hp : ∀ n, 0 < a n)
     (hlo : ∀ n, a (n+1)+a n ≤ a (n+2))
     (hhi : ∀ n, a (n+2) ≤ a (n+1)+a n+32*(n+1)) :
-    Filter.Tendsto (fun n : ℕ => (a (n+1) : ℝ) / a n) Filter.atTop (nhds Real.goldenRatio) := by
-  let D (n : ℕ) : ℝ := a (n+1) - Real.goldenRatio * a n
+    Tendsto (fun n : ℕ => (a (n+1) : ℝ) / a n) atTop (nhds φ) := by
+  let D (n : ℕ) : ℝ := a (n+1) - φ * a n
   let E (n : ℕ) : ℝ := (a (n+2):ℝ) - a (n+1) - a n
-  have hstep (n : ℕ) : D (n+1) = (1-Real.goldenRatio)*D n + E n := by
+  have hstep (n : ℕ) : D (n+1) = (1-φ)*D n + E n := by
     dsimp only [D,E]
     linear_combination -((a n):ℝ) * Real.goldenRatio_sq
-  have hcoef : |1-Real.goldenRatio| ≤ 1 := abs_le.mpr ⟨by linarith [Real.goldenRatio_lt_two], by linarith [Real.goldenRatio_pos]⟩
+  have hcoef : |1-φ| ≤ 1 := abs_le.mpr ⟨by linarith [Real.goldenRatio_lt_two], by linarith [Real.goldenRatio_pos]⟩
   have herror (n : ℕ) : |D n| ≤ 32*((n:ℝ)+1)^2 := by
     induction n with
     | zero =>
@@ -101,11 +101,11 @@ private theorem ratioLimit {a : ℕ → ℕ} (ha0 : a 0 = 1) (ha1 : a 1 = 2) (hp
       have hE : E n ≤ 32*((n:ℝ)+1) := by dsimp [E]; linarith
       rw [hstep]
       calc
-        _ ≤ |(1-Real.goldenRatio)*D n| + |E n| := abs_add_le ..
+        _ ≤ |(1-φ)*D n| + |E n| := abs_add_le ..
         _ ≤ |D n| + E n := by rw [abs_mul, abs_of_nonneg he]; gcongr; exact mul_le_of_le_one_left (abs_nonneg _) hcoef
         _ ≤ _ := by push_cast; nlinarith
   apply (tendsto_sub_nhds_zero_iff).mp
-  have htop : Filter.Tendsto (fun n : ℕ => (32000:ℝ)/((n:ℝ)+1)) Filter.atTop (nhds 0) := by
+  have htop : Tendsto (fun n : ℕ => (32000:ℝ)/((n:ℝ)+1)) atTop (nhds 0) := by
     simpa only [mul_one_div, mul_zero] using
       (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 32000
   apply squeeze_zero_norm _ htop
@@ -113,7 +113,7 @@ private theorem ratioLimit {a : ℕ → ℕ} (ha0 : a 0 = 1) (ha1 : a 1 = 2) (hp
   have ha : 0 < (a n:ℝ) := by exact_mod_cast hp n
   have hn : 0 < (n:ℝ)+1 := by positivity
   have hc : ((n:ℝ)+1)^3 ≤ 1000*(a n:ℝ) := by exact_mod_cast cubicLower hp hlo n
-  have hd : (a (n+1):ℝ)/a n - Real.goldenRatio = D n / a n := by dsimp [D]; field_simp
+  have hd : (a (n+1):ℝ)/a n - φ = D n / a n := by dsimp [D]; field_simp
   rw [Real.norm_eq_abs, hd, abs_div, abs_of_pos ha]
   apply (div_le_div_iff₀ ha hn).mpr
   calc
