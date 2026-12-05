@@ -83,30 +83,9 @@ private lemma mistakes_succ (n : ℕ) (hn : 1 ≤ n) (A : Fin (n + 1) → Fin 3 
     rw [Fin.sum_univ_castSucc]
     rfl
 
-private lemma step_card_0 : ∀ i : Fin 9, ∀ nt : Fin 2, ∀ de : Fin 2,
-    (∑ c : Fin 27, if rowType (decW c) = nt ∧ stepErr (decW ⟨0 + i.1, by omega⟩) (decW c) = de.1 then 1 else 0) =
-    multVal (rowType (decW ⟨0 + i.1, by omega⟩)) nt de := by decide
-private lemma step_card_9 : ∀ i : Fin 9, ∀ nt : Fin 2, ∀ de : Fin 2,
-    (∑ c : Fin 27, if rowType (decW c) = nt ∧ stepErr (decW ⟨9 + i.1, by omega⟩) (decW c) = de.1 then 1 else 0) =
-    multVal (rowType (decW ⟨9 + i.1, by omega⟩)) nt de := by decide
-private lemma step_card_18 : ∀ i : Fin 9, ∀ nt : Fin 2, ∀ de : Fin 2,
-    (∑ c : Fin 27, if rowType (decW c) = nt ∧ stepErr (decW ⟨18 + i.1, by omega⟩) (decW c) = de.1 then 1 else 0) =
-    multVal (rowType (decW ⟨18 + i.1, by omega⟩)) nt de := by decide
-
-private lemma step_card_code (pc : Fin 27) (nt : Fin 2) (de : Fin 2) :
+private lemma step_card_code : ∀ (pc : Fin 27) (nt : Fin 2) (de : Fin 2),
     (∑ c : Fin 27, if rowType (decW c) = nt ∧ stepErr (decW pc) (decW c) = de.1 then 1 else 0) =
-    multVal (rowType (decW pc)) nt de := by
-  if h0 : pc.1 < 9 then
-    have hp : pc = ⟨0 + (pc.1 - 0), by omega⟩ := Fin.ext (by dsimp; omega)
-    rw [hp]; exact step_card_0 ⟨pc.1 - 0, by omega⟩ nt de
-  else
-  if h9 : pc.1 < 18 then
-    have hp : pc = ⟨9 + (pc.1 - 9), by omega⟩ := Fin.ext (by dsimp; omega)
-    rw [hp]; exact step_card_9 ⟨pc.1 - 9, by omega⟩ nt de
-  else
-    have hp : pc = ⟨18 + (pc.1 - 18), by omega⟩ := Fin.ext (by dsimp; omega)
-    rw [hp]; exact step_card_18 ⟨pc.1 - 18, by omega⟩ nt de
-
+    multVal (rowType (decW pc)) nt de := by decide
 private lemma step_card (p : Fin 3 → Fin 3) (nt : Fin 2) (de : ℕ) (hde : de ≤ 1) :
     Fintype.card {v : Fin 3 → Fin 3 // rowType v = nt ∧ stepErr p v = de} =
     multVal (rowType p) nt ⟨de, by omega⟩ := by
@@ -117,10 +96,7 @@ private lemma step_card (p : Fin 3 → Fin 3) (nt : Fin 2) (de : ℕ) (hde : de 
      fun ⟨v, _⟩ => Subtype.ext (decW_encW v),
      fun ⟨c, _⟩ => Subtype.ext (encW_decW c)⟩
   rw [Fintype.card_congr e, Fintype.card_subtype]
-  have hsum : (Finset.univ.filter (fun c : Fin 27 => rowType (decW c) = nt ∧ stepErr (decW (encW p)) (decW c) = de)).card =
-      ∑ c : Fin 27, if rowType (decW c) = nt ∧ stepErr (decW (encW p)) (decW c) = de then 1 else 0 := by
-    rw [Finset.card_filter]
-  rw [hsum, step_card_code (encW p) nt ⟨de, by omega⟩, decW_encW]
+  rw [Finset.card_filter, step_card_code (encW p) nt ⟨de, by omega⟩, decW_encW]
 
 private lemma base1_card_code : ∀ t : Fin 2, ∀ err : Fin 2,
     (∑ c : Fin 27, if rowType (decW c) = t ∧ (0) = err.1 then 1 else 0) =
@@ -424,10 +400,6 @@ private lemma coeff_X_pow_mul_eq (f : PowerSeries ℚ) (j n : ℕ) :
       · omega
       · rfl
 
-private lemma coeff_mul_X_pow_eq (f : PowerSeries ℚ) (j n : ℕ) :
-    PowerSeries.coeff n (f * PowerSeries.X ^ j) = if j ≤ n then PowerSeries.coeff (n - j) f else 0 := by
-  rw [mul_comm]; exact coeff_X_pow_mul_eq f j n
-
 theorem solution : type_of% @OMA.S_oeis_a229505.main := by
   have hclosed : ∀ n : ℕ, 1 < n → (a n : ℤ) = 2 ^ (2 + n) * 3 ^ (n - 2) * (2 * (n : ℤ) - 1) := by
     intro n hn
@@ -450,7 +422,7 @@ theorem solution : type_of% @OMA.S_oeis_a229505.main := by
       c * if j ≤ n then (a (n - j) : ℚ) else 0 := by
     intro c j
     rw [mul_comm (PowerSeries.C c), ← mul_assoc, mul_comm _ (PowerSeries.C c),
-        PowerSeries.coeff_C_mul, coeff_mul_X_pow_eq, PowerSeries.coeff_mk]
+        PowerSeries.coeff_C_mul, mul_comm (PowerSeries.mk (fun m => (a m : ℚ))) (PowerSeries.X ^ j), coeff_X_pow_mul_eq, PowerSeries.coeff_mk]
   simp only [mul_add, mul_sub, mul_one, map_add, map_sub, PowerSeries.coeff_mk, hc,
     PowerSeries.coeff_C_mul, PowerSeries.coeff_X_pow]
   rcases n with _ | _ | _ | _ | m
