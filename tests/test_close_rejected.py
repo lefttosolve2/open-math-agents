@@ -407,7 +407,8 @@ class RunTest(unittest.TestCase):
             self.assertIn("If this is wrong, fix it and send it again", w[3]["body"])
         self.assertFalse(any(w[1] == "DELETE" for w in self.writes))
         times = [w[0] for w in self.writes]
-        self.assertTrue(all(b - a >= 2 for a, b in zip(times, times[1:])), times)   # 2 s between writes
+        # Compare against the same floating-point deadline the write pacer uses.
+        self.assertTrue(all(b >= a + 2 for a, b in zip(times, times[1:])), times)
         self.assertEqual(len(Path(self.tmp.name, "ledger.tsv").read_text().splitlines()), 3)
         # a person reopens #31: never closed again (its comment is there)
         self.meta[31]["state"] = "OPEN"
