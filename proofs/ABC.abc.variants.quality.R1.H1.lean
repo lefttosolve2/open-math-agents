@@ -8,7 +8,6 @@ import OMAReductions.R_ABC_abc_variants_quality_R1
 if `ab` is squarefree, `rad(abc) = ab · rad(c) ≥ 2ab ≥ a + b`. (If `a = b`, coprimality of `a`
 and `c = 2a` forces `a = b = 1`.) -/
 
-namespace Q
 
 lemma rad_mul {x y : ℕ} (hx : x ≠ 0) (hy : y ≠ 0) (h : Nat.Coprime x y) :
     ABC.radical (x * y) = ABC.radical x * ABC.radical y := by
@@ -24,12 +23,9 @@ lemma rad_sq {x : ℕ} (hx : Squarefree x) : ABC.radical x = x := by
 
 lemma t {c : ℕ} (hc : 2 ≤ c) : 2 ≤ ABC.radical c := by
   obtain ⟨p, hp, hpc⟩ := Nat.exists_prime_and_dvd (show c ≠ 1 by omega)
-  have hmem : p ∈ c.primeFactors := Nat.mem_primeFactors.mpr ⟨hp, hpc, by omega⟩
-  have hd : p ∣ ABC.radical c := by
-    unfold ABC.radical; exact Finset.dvd_prod_of_mem id hmem
-  exact le_trans hp.two_le (Nat.le_of_dvd (r c) hd)
+  exact hp.two_le.trans (Nat.le_of_dvd (r c) (Finset.dvd_prod_of_mem id (Nat.mem_primeFactors.mpr ⟨hp, hpc, by omega⟩)))
 
-theorem p : OMA.R_ABC_abc_variants_quality_R1.H1 := by
+theorem OMA.solution : OMA.R_ABC_abc_variants_quality_R1.H1 := by
   intro a b c ha hb hp habc
   have hac : a ≠ c := by omega
   have hbc : b ≠ c := by omega
@@ -58,7 +54,3 @@ theorem p : OMA.R_ABC_abc_variants_quality_R1.H1 := by
       have h2 : 2 * (a * b) ≤ a * b * ABC.radical c := by
         rw [mul_comm 2]; exact Nat.mul_le_mul_left _ r2
       omega
-
-end Q
-
-theorem OMA.solution : OMA.R_ABC_abc_variants_quality_R1.H1 := Q.p

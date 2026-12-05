@@ -11,51 +11,51 @@ open Polynomial Finset
 def resCoeff {R : Type*} [CommRing R] (d r : ℕ) (f : R[X]) : R :=
   f.sum (fun i c => if i % d = r % d then c else 0)
 
-lemma resCoeff_add {R : Type*} [CommRing R] (d r : ℕ) (f g : R[X]) :
+lemma q1 {R : Type*} [CommRing R] (d r : ℕ) (f g : R[X]) :
     resCoeff d r (f + g) = resCoeff d r f + resCoeff d r g := by
   unfold resCoeff
   exact Polynomial.sum_add_index _ _ _ (fun _ => by simp) (fun _ _ _ => by split_ifs <;> simp)
 
-lemma resCoeff_sub {R : Type*} [CommRing R] (d r : ℕ) (f g : R[X]) :
+lemma q2 {R : Type*} [CommRing R] (d r : ℕ) (f g : R[X]) :
     resCoeff d r (f - g) = resCoeff d r f - resCoeff d r g := by
-  have h := resCoeff_add d r (f - g) g
+  have h := q1 d r (f - g) g
   rw [sub_add_cancel] at h
   linear_combination -h
 
-lemma resCoeff_zero {R : Type*} [CommRing R] (d r : ℕ) :
+lemma q3 {R : Type*} [CommRing R] (d r : ℕ) :
     resCoeff d r (0 : R[X]) = 0 := by
   unfold resCoeff; simp
 
-lemma resCoeff_C_mul_X_pow {R : Type*} [CommRing R] (d r k : ℕ) (c : R) :
+lemma q4 {R : Type*} [CommRing R] (d r k : ℕ) (c : R) :
     resCoeff d r (C c * X ^ k) = if k % d = r % d then c else 0 := by
   unfold resCoeff
   rw [C_mul_X_pow_eq_monomial, Polynomial.sum_monomial_index]
   simp
 
-lemma resCoeff_X_pow_mul {R : Type*} [CommRing R] (d r : ℕ) (g : R[X]) :
+lemma q5 {R : Type*} [CommRing R] (d r : ℕ) (g : R[X]) :
     resCoeff d r (X ^ d * g) = resCoeff d r g := by
   induction g using Polynomial.induction_on' with
   | add p q hp hq =>
-    rw [mul_add, resCoeff_add, resCoeff_add, hp, hq]
+    rw [mul_add, q1, q1, hp, hq]
   | monomial k c =>
     rw [← C_mul_X_pow_eq_monomial, show X ^ d * (C c * X ^ k) = C c * X ^ (d + k) by
       rw [pow_add]; ring]
-    rw [resCoeff_C_mul_X_pow, resCoeff_C_mul_X_pow, Nat.add_mod_left]
+    rw [q4, q4, Nat.add_mod_left]
 
-lemma resCoeff_dvd_zero {R : Type*} [CommRing R] (d r : ℕ) {f : R[X]}
+lemma q6 {R : Type*} [CommRing R] (d r : ℕ) {f : R[X]}
     (h : (X ^ d - 1 : R[X]) ∣ f) : resCoeff d r f = 0 := by
   obtain ⟨g, rfl⟩ := h
-  rw [sub_mul, one_mul, resCoeff_sub, resCoeff_X_pow_mul, sub_self]
+  rw [sub_mul, one_mul, q2, q5, sub_self]
 
-lemma resCoeff_sum {R : Type*} [CommRing R] {ι : Type*} (d r : ℕ)
+lemma q7 {R : Type*} [CommRing R] {ι : Type*} (d r : ℕ)
     (s : Finset ι) (f : ι → R[X]) :
     resCoeff d r (∑ i ∈ s, f i) = ∑ i ∈ s, resCoeff d r (f i) := by
   classical
   induction s using Finset.induction_on with
-  | empty => simp [resCoeff_zero]
-  | insert a s ha ih => rw [Finset.sum_insert ha, resCoeff_add, ih, Finset.sum_insert ha]
+  | empty => simp [q3]
+  | insert a s ha ih => rw [Finset.sum_insert ha, q1, ih, Finset.sum_insert ha]
 
-lemma pow_prime_eq_of_sub_mul {R : Type*} [CommRing R] {q : ℕ} (hq : q.Prime)
+lemma q8 {R : Type*} [CommRing R] {q : ℕ} (hq : q.Prime)
     (hq2 : (q : R) ^ 2 = 0) {A B u : R} (h : A = B + (q : R) * u) :
     A ^ q = B ^ q := by
   rw [h, add_pow]
@@ -102,7 +102,7 @@ lemma pow_prime_eq_of_sub_mul {R : Type*} [CommRing R] {q : ℕ} (hq : q.Prime)
       _ = 0 := by rw [pow_add, hq2, zero_mul, zero_mul]
   rw [hrest, h0, zero_mul, add_zero]
 
-lemma sub_one_pow_prime_pow_mod_prime {q : ℕ} (hq : q.Prime) (m : ℕ) :
+lemma q9 {q : ℕ} (hq : q.Prime) (m : ℕ) :
     ((X - 1 : (ZMod q)[X]) ^ (q ^ m)) = X ^ (q ^ m) - 1 := by
   have : Fact q.Prime := ⟨hq⟩
   induction m with
@@ -110,7 +110,7 @@ lemma sub_one_pow_prime_pow_mod_prime {q : ℕ} (hq : q.Prime) (m : ℕ) :
   | succ m ih =>
     rw [pow_succ, pow_mul, ih, sub_pow_char, ← pow_mul, ← pow_succ, one_pow]
 
-lemma exists_mul_q_of_map_eq_zero {q : ℕ} (hq : q.Prime) (f : (ZMod (q ^ 2))[X])
+lemma q10 {q : ℕ} (hq : q.Prime) (f : (ZMod (q ^ 2))[X])
     (hf : f.map (ZMod.castHom (dvd_pow_self q (by norm_num : 2 ≠ 0)) (ZMod q)) = 0) :
     ∃ u : (ZMod (q ^ 2))[X], f = C (q : ZMod (q ^ 2)) * u := by
   have : NeZero (q ^ 2) := ⟨pow_ne_zero 2 hq.ne_zero⟩
@@ -146,17 +146,17 @@ lemma H2_proof : OMA.R_wp_agrawal_s_conjecture_R1.H2 := by
     rw [← pow_succ, Nat.sub_add_cancel (by omega)]
   have hmodq : (((X - 1 : (ZMod (q ^ 2))[X]) ^ m - (X ^ m - 1)).map
       (ZMod.castHom (dvd_pow_self q (by norm_num : 2 ≠ 0)) (ZMod q))) = 0 := by
-    simp [sub_one_pow_prime_pow_mod_prime hq (a - 1), m]
-  obtain ⟨u, hu⟩ := exists_mul_q_of_map_eq_zero hq _ hmodq
+    simp [q9 hq (a - 1), m]
+  obtain ⟨u, hu⟩ := q10 hq _ hmodq
   have hq2_zero : ((q : (ZMod (q ^ 2))[X]) ^ 2) = 0 := by
     rw [← C_eq_natCast, ← map_pow, ← Nat.cast_pow, ZMod.natCast_self, map_zero]
   have hlift : (X - 1 : (ZMod (q ^ 2))[X]) ^ (q ^ a) = (X ^ m - 1) ^ q := by
     rw [← hma, pow_mul]
-    apply pow_prime_eq_of_sub_mul hq hq2_zero (u := u)
+    apply q8 hq hq2_zero (u := u)
     rw [← C_eq_natCast]
     linear_combination hu
   rw [hlift] at hdiv2
-  have hres0 := resCoeff_dvd_zero d m hdiv2
+  have hres0 := q6 d m hdiv2
   have hexp : ((X : (ZMod (q ^ 2))[X]) ^ m - 1) ^ q - (X ^ (q ^ a) - 1) =
       (∑ k ∈ range q, C ((q.choose k : ZMod (q ^ 2)) * (-1) ^ (q - k)) * X ^ (k * m)) + 1 := by
     rw [show (X : (ZMod (q ^ 2))[X]) ^ m - 1 = X ^ m + C (-1) by simp [sub_eq_add_neg]]
@@ -171,7 +171,7 @@ lemma H2_proof : OMA.R_wp_agrawal_s_conjecture_R1.H2 := by
       ring
     rw [hterms]
     ring
-  rw [hexp, resCoeff_add, resCoeff_sum] at hres0
+  rw [hexp, q1, q7] at hres0
   have hcop_m : Nat.Coprime m d := hcop.pow_left _
   have hm_mod_ne_zero : m % d ≠ 0 := by
     intro h0
@@ -181,7 +181,7 @@ lemma H2_proof : OMA.R_wp_agrawal_s_conjecture_R1.H2 := by
     omega
   have hone : resCoeff d m (1 : (ZMod (q ^ 2))[X]) = 0 := by
     rw [show (1 : (ZMod (q ^ 2))[X]) = C 1 * X ^ 0 by simp]
-    rw [resCoeff_C_mul_X_pow]
+    rw [q4]
     simp [hm_mod_ne_zero.symm]
   rw [hone, add_zero] at hres0
   have h1_mem : 1 ∈ range q := mem_range.mpr hq.one_lt
@@ -190,7 +190,7 @@ lemma H2_proof : OMA.R_wp_agrawal_s_conjecture_R1.H2 := by
       resCoeff d m (C ((q.choose k : ZMod (q ^ 2)) * (-1) ^ (q - k)) * X ^ (k * m)) = 0 := by
     apply Finset.sum_eq_zero
     intro k hk
-    rw [resCoeff_C_mul_X_pow]
+    rw [q4]
     have hk_lt : k < q := mem_range.mp (mem_of_mem_erase hk)
     have hk_ne : k ≠ 1 := ne_of_mem_erase hk
     have hneq : (k * m) % d ≠ m % d := by
@@ -203,7 +203,7 @@ lemma H2_proof : OMA.R_wp_agrawal_s_conjecture_R1.H2 := by
       exact hk_ne hk1
     simp [hneq]
   rw [hrest_zero, add_zero] at hres0
-  rw [resCoeff_C_mul_X_pow] at hres0
+  rw [q4] at hres0
   simp only [one_mul, ↓reduceIte, Nat.choose_one_right] at hres0
   have hu1 : IsUnit ((-1 : ZMod (q ^ 2)) ^ (q - 1)) := (isUnit_one.neg).pow _
   have hq0 : (q : ZMod (q ^ 2)) = 0 := hu1.mul_left_eq_zero.mp hres0

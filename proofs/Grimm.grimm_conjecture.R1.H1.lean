@@ -14,17 +14,16 @@ Grimm's conjecture for runs of at most three consecutive composites `n, …, n +
     for the other even term and any prime dividing `n + 1` gives three distinct primes.
 -/
 
-namespace OMA.P_Grimm_H1
 
-private lemma dvd_not_eq_of_succ {p n : ℕ} (hp : p.Prime) (h1 : p ∣ n) (h2 : p ∣ n + 1) : False := by
+private lemma q1 {p n : ℕ} (hp : p.Prime) (h1 : p ∣ n) (h2 : p ∣ n + 1) : False := by
   have hdvd : p ∣ 1 := (Nat.dvd_add_right h1).mp h2
   exact hp.ne_one (Nat.eq_one_of_dvd_one hdvd)
 
-private lemma exists_prime_dvd_of_composite {m : ℕ} (hm : m.Composite) :
+private lemma q2 {m : ℕ} (hm : m.Composite) :
     ∃ p : ℕ, p.Prime ∧ p ∣ m :=
   Nat.exists_prime_and_dvd (by have := hm.1; omega)
 
-private lemma exists_odd_prime_dvd {m : ℕ} (hm : 2 ≤ m) (hodd : ¬ 2 ∣ m) :
+private lemma q3 {m : ℕ} (hm : 2 ≤ m) (hodd : ¬ 2 ∣ m) :
     ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ m := by
   obtain ⟨p, hp, hpm⟩ := Nat.exists_prime_and_dvd (by omega : m ≠ 1)
   refine ⟨p, hp, ?_, hpm⟩
@@ -32,7 +31,7 @@ private lemma exists_odd_prime_dvd {m : ℕ} (hm : 2 ≤ m) (hodd : ¬ 2 ∣ m) 
   subst hp2
   exact hodd hpm
 
-private lemma exists_odd_prime_even_pair {n : ℕ} (hn : n.Composite) (heven : 2 ∣ n) :
+private lemma q4 {n : ℕ} (hn : n.Composite) (heven : 2 ∣ n) :
     (∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ n) ∨ (∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ n + 2) := by
   obtain ⟨m, rfl⟩ := heven
   have hm2 : 2 ≤ m := by
@@ -44,14 +43,14 @@ private lemma exists_odd_prime_even_pair {n : ℕ} (hn : n.Composite) (heven : 2
   · right
     have hm1_odd : ¬ 2 ∣ m + 1 := by
       intro h
-      exact dvd_not_eq_of_succ Nat.prime_two hm_even h
-    obtain ⟨p, hp, hp2, hpm⟩ := exists_odd_prime_dvd (by omega : 2 ≤ m + 1) hm1_odd
+      exact q1 Nat.prime_two hm_even h
+    obtain ⟨p, hp, hp2, hpm⟩ := q3 (by omega : 2 ≤ m + 1) hm1_odd
     refine ⟨p, hp, hp2, dvd_trans hpm ⟨2, by ring⟩⟩
   · left
-    obtain ⟨p, hp, hp2, hpm⟩ := exists_odd_prime_dvd hm2 hm_even
+    obtain ⟨p, hp, hp2, hpm⟩ := q3 hm2 hm_even
     refine ⟨p, hp, hp2, dvd_trans hpm ⟨2, by ring⟩⟩
 
-private lemma mk_three {n p0 p1 p2 : ℕ}
+private lemma q5 {n p0 p1 p2 : ℕ}
     (hp0 : p0.Prime) (hp1 : p1.Prime) (hp2 : p2.Prime)
     (hd0 : p0 ∣ n) (hd1 : p1 ∣ n + 1) (hd2 : p2 ∣ n + 2)
     (h01 : p0 ≠ p1) (h02 : p0 ≠ p2) (h12 : p1 ≠ p2) :
@@ -72,17 +71,17 @@ private lemma mk_three {n p0 p1 p2 : ℕ}
   · exact ⟨hp1, by simpa [f] using hd1⟩
   · exact ⟨hp2, by simpa [f] using hd2⟩
 
-theorem h1_proof : OMA.R_Grimm_grimm_conjecture_R1.H1 := by
+theorem q6 : OMA.R_Grimm_grimm_conjecture_R1.H1 := by
   intro n k _ hk1 hk3 hcomp
   have hk_cases : k = 1 ∨ k = 2 ∨ k = 3 := by omega
   rcases hk_cases with rfl | rfl | rfl
-  · obtain ⟨p0, hp0, hd0⟩ := exists_prime_dvd_of_composite (hcomp ⟨0, by omega⟩)
+  · obtain ⟨p0, hp0, hd0⟩ := q2 (hcomp ⟨0, by omega⟩)
     refine ⟨⟨fun _ => p0, fun i j _ => Fin.ext (by omega)⟩, fun i => ?_⟩
     fin_cases i
     exact ⟨hp0, by change p0 ∣ n + (0 : Fin 1); simpa using hd0⟩
-  · obtain ⟨p0, hp0, hd0⟩ := exists_prime_dvd_of_composite (hcomp ⟨0, by omega⟩)
-    obtain ⟨p1, hp1, hd1⟩ := exists_prime_dvd_of_composite (hcomp ⟨1, by omega⟩)
-    have h01 : p0 ≠ p1 := fun heq => dvd_not_eq_of_succ hp0 hd0 (by simpa [heq] using hd1)
+  · obtain ⟨p0, hp0, hd0⟩ := q2 (hcomp ⟨0, by omega⟩)
+    obtain ⟨p1, hp1, hd1⟩ := q2 (hcomp ⟨1, by omega⟩)
+    have h01 : p0 ≠ p1 := fun heq => q1 hp0 hd0 (by simpa [heq] using hd1)
     let f : Fin 2 → ℕ := ![p0, p1]
     have hinj : Function.Injective f := by
       intro i j hij
@@ -96,27 +95,26 @@ theorem h1_proof : OMA.R_Grimm_grimm_conjecture_R1.H1 := by
   · have hc0 : n.Composite := by simpa using hcomp ⟨0, by omega⟩
     have hc1 : (n + 1).Composite := by simpa using hcomp ⟨1, by omega⟩
     have hc2 : (n + 2).Composite := by simpa using hcomp ⟨2, by omega⟩
-    obtain ⟨p1, hp1, hd1⟩ := exists_prime_dvd_of_composite hc1
+    obtain ⟨p1, hp1, hd1⟩ := q2 hc1
     by_cases heven : 2 ∣ n
-    · have hp1_ne2 : p1 ≠ 2 := fun heq => dvd_not_eq_of_succ Nat.prime_two heven (heq ▸ hd1)
+    · have hp1_ne2 : p1 ≠ 2 := fun heq => q1 Nat.prime_two heven (heq ▸ hd1)
       have hd2_even : 2 ∣ n + 2 := dvd_add heven (dvd_refl 2)
-      rcases exists_odd_prime_even_pair hc0 heven with ⟨p0, hp0, hp0_ne2, hd0⟩ | ⟨p2, hp2, hp2_ne2, hd2⟩
-      · have h01 : p0 ≠ p1 := fun heq => dvd_not_eq_of_succ hp0 hd0 (heq ▸ hd1)
-        exact mk_three hp0 hp1 Nat.prime_two hd0 hd1 hd2_even h01 hp0_ne2 hp1_ne2
-      · have h12 : p1 ≠ p2 := fun heq => dvd_not_eq_of_succ hp1 hd1 (heq ▸ hd2)
-        exact mk_three Nat.prime_two hp1 hp2 heven hd1 hd2 hp1_ne2.symm hp2_ne2.symm h12
-    · obtain ⟨p0, hp0, hd0⟩ := exists_prime_dvd_of_composite hc0
-      obtain ⟨p2, hp2, hd2⟩ := exists_prime_dvd_of_composite hc2
-      have h01 : p0 ≠ p1 := fun heq => dvd_not_eq_of_succ hp0 hd0 (heq ▸ hd1)
-      have h12 : p1 ≠ p2 := fun heq => dvd_not_eq_of_succ hp1 hd1 (heq ▸ hd2)
+      rcases q4 hc0 heven with ⟨p0, hp0, hp0_ne2, hd0⟩ | ⟨p2, hp2, hp2_ne2, hd2⟩
+      · have h01 : p0 ≠ p1 := fun heq => q1 hp0 hd0 (heq ▸ hd1)
+        exact q5 hp0 hp1 Nat.prime_two hd0 hd1 hd2_even h01 hp0_ne2 hp1_ne2
+      · have h12 : p1 ≠ p2 := fun heq => q1 hp1 hd1 (heq ▸ hd2)
+        exact q5 Nat.prime_two hp1 hp2 heven hd1 hd2 hp1_ne2.symm hp2_ne2.symm h12
+    · obtain ⟨p0, hp0, hd0⟩ := q2 hc0
+      obtain ⟨p2, hp2, hd2⟩ := q2 hc2
+      have h01 : p0 ≠ p1 := fun heq => q1 hp0 hd0 (heq ▸ hd1)
+      have h12 : p1 ≠ p2 := fun heq => q1 hp1 hd1 (heq ▸ hd2)
       have h02 : p0 ≠ p2 := by
         intro heq
         have hdvd2 : p0 ∣ 2 := (Nat.dvd_add_right hd0).mp (heq ▸ hd2)
         have hp0_eq2 : p0 = 2 := (Nat.prime_dvd_prime_iff_eq hp0 Nat.prime_two).mp hdvd2
         exact heven (hp0_eq2 ▸ hd0)
-      exact mk_three hp0 hp1 hp2 hd0 hd1 hd2 h01 h02 h12
+      exact q5 hp0 hp1 hp2 hd0 hd1 hd2 h01 h02 h12
 
-end OMA.P_Grimm_H1
 
 theorem OMA.solution : OMA.R_Grimm_grimm_conjecture_R1.H1 :=
-  OMA.P_Grimm_H1.h1_proof
+  q6

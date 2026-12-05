@@ -17,28 +17,27 @@ positive degree divisible by seven, by multiplicativity of extension degrees.
 open OMA.S_wpc_hilbert_13_algebraic OMA.R_wpc_hilbert_13_algebraic_R1
 open Polynomial
 
-namespace HilbertSeptic
 
-private def SepticRoot (x : L) : Prop :=
+private def q1 (x : L) : Prop :=
   x ^ 7 + var 0 * x ^ 3 + var 1 * x ^ 2 + var 2 * x + 1 = 0
 
-private noncomputable abbrev baseField := IntermediateField.adjoin ℂ (Set.range var)
+private noncomputable abbrev q2 := IntermediateField.adjoin ℂ (Set.range var)
 
 private abbrev Tower := Relation.ReflTransGen TwoVariableStep
 
 private abbrev R := MvPolynomial (Fin 3) ℂ
 
-private noncomputable def septic (a b c : R) : Polynomial R :=
+private noncomputable def q3 (a b c : R) : Polynomial R :=
   X ^ 7 + C a * X ^ 3 + C b * X ^ 2 + C c * X + 1
 
 private noncomputable def p : Polynomial K :=
-  (septic (.X 0) (.X 1) (.X 2)).map (algebraMap R K)
+  (q3 (.X 0) (.X 1) (.X 2)).map (algebraMap R K)
 
-private theorem integral_monic (a b c : R) : (septic a b c).Monic := by
-  unfold septic
+private theorem q4 (a b c : R) : (q3 a b c).Monic := by
+  unfold q3
   monicity!
 
-private theorem specialized_irreducible :
+private theorem q5 :
     Irreducible (X ^ 7 + C (X : Polynomial ℂ) * X + 1 : Polynomial (Polynomial ℂ)) := by
   let e := Bivariate.swap (R := ℂ)
   apply (MulEquiv.irreducible_iff e).mp
@@ -51,29 +50,29 @@ private theorem specialized_irreducible :
   simp only [map_add, map_pow, map_one]
   ring
 
-private theorem p_irreducible : Irreducible p := by
-  let f := septic (.X 0) (.X 1) (.X 2)
-  have hm : f.Monic := integral_monic _ _ _
+private theorem q6 : Irreducible p := by
+  let f := q3 (.X 0) (.X 1) (.X 2)
+  have hm : f.Monic := q4 _ _ _
   apply (hm.irreducible_iff_irreducible_map_fraction_map (K := K)).mp
   let spec := MvPolynomial.eval₂Hom (C : ℂ →+* Polynomial ℂ)
     (fun i : Fin 3 => if i = 2 then X else 0)
   apply hm.irreducible_of_irreducible_map spec
-  simpa [f, septic, spec, map_add, map_mul, map_pow] using specialized_irreducible
+  simpa [f, q3, spec, map_add, map_mul, map_pow] using q5
 
-private theorem p_monic : p.Monic := (integral_monic _ _ _).map _
+private theorem q7 : p.Monic := (q4 _ _ _).map _
 
-private theorem p_root {x : L} : aeval x p = 0 ↔ SepticRoot x := by
-  simp [p, septic, SepticRoot, var, map_add, map_mul, map_pow]
+private theorem q8 {x : L} : aeval x p = 0 ↔ q1 x := by
+  simp [p, q3, q1, var, map_add, map_mul, map_pow]
 
-private theorem conjugate {x y : L} (hx : SepticRoot x) (hy : SepticRoot y) :
+private theorem q9 {x y : L} (hx : q1 x) (hy : q1 y) :
     ∃ σ : L ≃ₐ[K] L, σ x = y := by
   apply minpoly.exists_algEquiv_of_root (Algebra.IsAlgebraic.isAlgebraic (R := K) y)
-  rw [← minpoly.eq_of_irreducible_of_monic p_irreducible (p_root.mpr hy) p_monic]
-  exact p_root.mpr hx
+  rw [← minpoly.eq_of_irreducible_of_monic q6 (q8.mpr hy) q7]
+  exact q8.mpr hx
 
-private abbrev FieldOf := IntermediateField ℂ L
+private abbrev q10 := IntermediateField ℂ L
 
-private theorem step_map (e : L →ₐ[ℂ] L) {D E : FieldOf} (h : TwoVariableStep D E) :
+private theorem q11 (e : L →ₐ[ℂ] L) {D E : q10} (h : TwoVariableStep D E) :
     TwoVariableStep (D.map e) (E.map e) := by
   obtain ⟨b, hb, c, hc, a, ha, rfl⟩ := h
   refine ⟨e b, ⟨b, hb, rfl⟩, e c, ⟨c, hc, rfl⟩, e a, ?_, ?_⟩
@@ -87,83 +86,83 @@ private theorem step_map (e : L →ₐ[ℂ] L) {D E : FieldOf} (h : TwoVariableS
     exact hi.isAlgebraic
   · simp only [IntermediateField.map_sup, IntermediateField.adjoin_map, Set.image_singleton]
 
-private theorem tower_of_composition {x : L} (h : IsTwoVariableComposition x) :
-    ∃ E : FieldOf, Tower baseField E ∧ x ∈ E := by
+private theorem q12 {x : L} (h : IsTwoVariableComposition x) :
+    ∃ E : q10, Tower q2 E ∧ x ∈ E := by
   obtain ⟨n,F,h₀,hstep,hx⟩ := h
   refine ⟨_, ?_, hx⟩
-  have reach (i : Fin (n+1)) : Tower baseField (F i) := by
+  have reach (i : Fin (n+1)) : Tower q2 (F i) := by
     induction i using Fin.induction with
     | zero => rw [h₀]
     | succ i ih => exact ih.tail (hstep i)
   exact reach (Fin.last n)
 
-private theorem tower_map (σ : L ≃ₐ[K] L) {D : FieldOf} (h : Tower baseField D) :
-    Tower baseField (D.map (σ.restrictScalars ℂ).toAlgHom) := by
+private theorem q13 (σ : L ≃ₐ[K] L) {D : q10} (h : Tower q2 D) :
+    Tower q2 (D.map (σ.restrictScalars ℂ).toAlgHom) := by
   let e := (σ.restrictScalars ℂ).toAlgHom
   have fixed (i : Fin 3) : e (var i) = var i := σ.commutes _
-  have hbase : baseField.map e = baseField := by
+  have hbase : q2.map e = q2 := by
     rw [IntermediateField.adjoin_map, ← Set.range_comp]
     congr 1
     ext z
     simp only [Set.mem_range, Function.comp_apply, fixed]
-  have imageTower : Tower (baseField.map e) (D.map e) := by
+  have imageTower : Tower (q2.map e) (D.map e) := by
     induction h with
     | refl => exact .refl
-    | tail _ hs ih => exact ih.tail (step_map e hs)
+    | tail _ hs ih => exact ih.tail (q11 e hs)
   exact hbase ▸ imageTower
 
-private theorem step_le {D E : FieldOf} (h : TwoVariableStep D E) : D ≤ E := by
+private theorem q14 {D E : q10} (h : TwoVariableStep D E) : D ≤ E := by
   obtain ⟨_,_,_,_,_,_,rfl⟩ := h
   exact le_sup_left
 
-private theorem mem_left {D E : FieldOf} {x : L} (hx : x ∈ D) : x ∈ D ⊔ E :=
+private theorem q15 {D E : q10} {x : L} (hx : x ∈ D) : x ∈ D ⊔ E :=
   (le_sup_left : D ≤ D ⊔ E) hx
 
-private theorem mem_right {D E : FieldOf} {x : L} (hx : x ∈ E) : x ∈ D ⊔ E :=
+private theorem q16 {D E : q10} {x : L} (hx : x ∈ E) : x ∈ D ⊔ E :=
   (le_sup_right : E ≤ D ⊔ E) hx
 
-private theorem tower_join {D E : FieldOf} (hd : Tower baseField D) (he : Tower baseField E) :
-    Tower baseField (D ⊔ E) := by
-  have hdle : baseField ≤ D := by
+private theorem q17 {D E : q10} (hd : Tower q2 D) (he : Tower q2 E) :
+    Tower q2 (D ⊔ E) := by
+  have hdle : q2 ≤ D := by
     induction hd with
     | refl => exact le_rfl
-    | tail _ hs ih => exact ih.trans (step_le hs)
+    | tail _ hs ih => exact ih.trans (q14 hs)
   induction he with
   | refl => simpa only [sup_eq_left.mpr hdle] using hd
   | tail _ hs ih =>
     obtain ⟨b,hb,c,hc,a,ha,rfl⟩ := hs
-    exact ih.tail ⟨b,mem_right hb,c,mem_right hc,a,ha,(sup_assoc ..).symm⟩
+    exact ih.tail ⟨b,q16 hb,c,q16 hc,a,ha,(sup_assoc ..).symm⟩
 
-private theorem common_tower (s : Finset L)
-    (h : ∀ y ∈ s, ∃ E : FieldOf, Tower baseField E ∧ y ∈ E) :
-    ∃ E : FieldOf, Tower baseField E ∧ ∀ y ∈ s, y ∈ E := by
+private theorem q18 (s : Finset L)
+    (h : ∀ y ∈ s, ∃ E : q10, Tower q2 E ∧ y ∈ E) :
+    ∃ E : q10, Tower q2 E ∧ ∀ y ∈ s, y ∈ E := by
   classical
   induction s using Finset.induction_on with
-  | empty => exact ⟨baseField,.refl,by simp⟩
+  | empty => exact ⟨q2,.refl,by simp⟩
   | insert a s _ ih =>
     obtain ⟨D,hd,ha⟩ := h a (Finset.mem_insert_self ..)
     obtain ⟨E,he,hs⟩ := ih (fun y hy => h y (Finset.mem_insert_of_mem hy))
-    refine ⟨D ⊔ E,tower_join hd he,?_⟩
+    refine ⟨D ⊔ E,q17 hd he,?_⟩
     intro y hy
     rcases Finset.mem_insert.mp hy with rfl | hy
-    · exact mem_left ha
-    · exact mem_right (hs _ hy)
+    · exact q15 ha
+    · exact q16 (hs _ hy)
 
-private noncomputable abbrev overK (D : FieldOf) : IntermediateField K L :=
+private noncomputable abbrev overK (D : q10) : IntermediateField K L :=
   IntermediateField.adjoin K (D : Set L)
 
-private theorem overK_base : overK baseField = ⊥ := by
+private theorem q19 : overK q2 = ⊥ := by
   apply le_antisymm _ bot_le
   apply IntermediateField.adjoin_le_iff.mpr
-  change baseField ≤ (⊥ : IntermediateField K L).restrictScalars ℂ
+  change q2 ≤ (⊥ : IntermediateField K L).restrictScalars ℂ
   apply IntermediateField.adjoin_le_iff.mpr
   rintro _ ⟨i,rfl⟩
   exact (⊥ : IntermediateField K L).algebraMap_mem (algebraMap R K (MvPolynomial.X i))
 
-private theorem overK_mono {D E : FieldOf} (h : D ≤ E) : overK D ≤ overK E :=
+private theorem q20 {D E : q10} (h : D ≤ E) : overK D ≤ overK E :=
   IntermediateField.adjoin.mono _ _ _ h
 
-private theorem overK_adjoin (D : FieldOf) (a : L) :
+private theorem q21 (D : q10) (a : L) :
     overK (D ⊔ IntermediateField.adjoin ℂ {a}) =
       overK D ⊔ IntermediateField.adjoin K {a} := by
   let F := overK D ⊔ IntermediateField.adjoin K {a}
@@ -176,31 +175,31 @@ private theorem overK_adjoin (D : FieldOf) (a : L) :
       apply Set.singleton_subset_iff.mpr
       exact (le_sup_right : IntermediateField.adjoin K {a} ≤ F)
         (IntermediateField.subset_adjoin K _ (Set.mem_singleton _))
-  · apply sup_le (overK_mono (le_sup_left : D ≤ D ⊔ IntermediateField.adjoin ℂ {a}))
+  · apply sup_le (q20 (le_sup_left : D ≤ D ⊔ IntermediateField.adjoin ℂ {a}))
     apply IntermediateField.adjoin_le_iff.mpr
     apply Set.singleton_subset_iff.mpr
     apply IntermediateField.subset_adjoin K
-    exact mem_right (IntermediateField.subset_adjoin ℂ {a} (Set.mem_singleton a))
+    exact q16 (IntermediateField.subset_adjoin ℂ {a} (Set.mem_singleton a))
 
-private theorem tower_finite {D : FieldOf} (h : Tower baseField D) :
+private theorem q22 {D : q10} (h : Tower q2 D) :
     FiniteDimensional K (overK D) := by
   induction h with
-  | refl => rw [overK_base]; infer_instance
+  | refl => rw [q19]; infer_instance
   | tail _ hs ih =>
     obtain ⟨_,_,_,_,a,_,rfl⟩ := hs
-    rw [overK_adjoin]
+    rw [q21]
     have := ih
     have := IntermediateField.adjoin.finiteDimensional
       (Algebra.IsIntegral.isIntegral (R := K) a)
     infer_instance
 
-private theorem seven_dvd {x : L} (hx : SepticRoot x) {D : FieldOf} (hD : x ∈ D) :
+private theorem q23 {x : L} (hx : q1 x) {D : q10} (hD : x ∈ D) :
     7 ∣ Module.finrank K (overK D) := by
-  have hmin := minpoly.eq_of_irreducible_of_monic p_irreducible (p_root.mpr hx) p_monic
+  have hmin := minpoly.eq_of_irreducible_of_monic q6 (q8.mpr hx) q7
   have hdeg : p.natDegree = 7 := by
     unfold p
-    rw [(integral_monic _ _ _).natDegree_map]
-    unfold septic
+    rw [(q4 _ _ _).natDegree_map]
+    unfold q3
     compute_degree!
   have hseven : Module.finrank K (IntermediateField.adjoin K ({x} : Set L)) = 7 := by
     rw [IntermediateField.adjoin.finrank (Algebra.IsIntegral.isIntegral (R := K) x), ← hmin, hdeg]
@@ -208,23 +207,23 @@ private theorem seven_dvd {x : L} (hx : SepticRoot x) {D : FieldOf} (hD : x ∈ 
   exact IntermediateField.finrank_dvd_of_le_right (IntermediateField.adjoin_le_iff.mpr
     (Set.singleton_subset_iff.mpr (IntermediateField.subset_adjoin K _ hD)))
 
-private theorem critical_step {E : FieldOf} (h : Tower baseField E)
+private theorem q24 {E : q10} (h : Tower q2 E)
     (hd : 7 ∣ Module.finrank K (overK E)) :
-    ∃ A B : FieldOf, Tower baseField A ∧ TwoVariableStep A B ∧
+    ∃ A B : q10, Tower q2 A ∧ TwoVariableStep A B ∧
       7 ≤ (overK A).relfinrank (overK B) ∧ 7 ∣ (overK A).relfinrank (overK B) ∧ Tower B E := by
   induction h with
   | refl =>
-    change 7 ∣ Module.finrank K (overK baseField) at hd
-    rw [overK_base, IntermediateField.finrank_bot] at hd
+    change 7 ∣ Module.finrank K (overK q2) at hd
+    rw [q19, IntermediateField.finrank_bot] at hd
     norm_num at hd
   | @tail A B prev hs ih =>
-    have hle := overK_mono (step_le hs)
+    have hle := q20 (q14 hs)
     have hm := IntermediateField.finrank_bot_mul_relfinrank hle
     by_cases hp : 7 ∣ Module.finrank K (overK A)
     · obtain ⟨U,V,hu,hv,hpos,hseven,hvA⟩ := ih hp
       exact ⟨U,V,hu,hv,hpos,hseven,hvA.tail hs⟩
     · have hseven := ((Nat.Prime.dvd_mul (by decide : Nat.Prime 7)).mp (hm.symm ▸ hd)).resolve_left hp
-      have := tower_finite (prev.tail hs)
+      have := q22 (prev.tail hs)
       have hpos : 0 < (overK A).relfinrank (overK B) := by
         by_contra! hn
         have hz : (overK A).relfinrank (overK B) = 0 := by omega
@@ -232,23 +231,21 @@ private theorem critical_step {E : FieldOf} (h : Tower baseField E)
         exact (ne_of_gt (Module.finrank_pos (R := K) (M := overK B))) hm.symm
       exact ⟨A,B,prev,hs,Nat.le_of_dvd hpos hseven,hseven,.refl⟩
 
-end HilbertSeptic
 
-open HilbertSeptic
 
 theorem OMA.solution : OMA.R_wpc_hilbert_13_algebraic_R1.H1 := by
   classical
   intro x hx hcomp
-  obtain ⟨D,hd,hxD⟩ := tower_of_composition hcomp
+  obtain ⟨D,hd,hxD⟩ := q12 hcomp
   let roots := p.rootSet L
-  have mem (y : L) : y ∈ roots ↔ SepticRoot y := by
-    rw [show roots = p.rootSet L from rfl, Polynomial.mem_rootSet_of_ne p_irreducible.ne_zero]
-    exact p_root
-  obtain ⟨E,he,hE⟩ := common_tower (p.rootSet_finite L).toFinset (by
+  have mem (y : L) : y ∈ roots ↔ q1 y := by
+    rw [show roots = p.rootSet L from rfl, Polynomial.mem_rootSet_of_ne q6.ne_zero]
+    exact q8
+  obtain ⟨E,he,hE⟩ := q18 (p.rootSet_finite L).toFinset (by
     intro y hy
-    obtain ⟨σ,hσ⟩ := conjugate hx ((mem y).mp ((p.rootSet_finite L).mem_toFinset.mp hy))
-    exact ⟨_,tower_map σ hd,⟨x,hxD,hσ⟩⟩)
-  have allRoots (y : L) (hy : SepticRoot y) : y ∈ E :=
+    obtain ⟨σ,hσ⟩ := q9 hx ((mem y).mp ((p.rootSet_finite L).mem_toFinset.mp hy))
+    exact ⟨_,q13 σ hd,⟨x,hxD,hσ⟩⟩)
+  have allRoots (y : L) (hy : q1 y) : y ∈ E :=
     hE y ((p.rootSet_finite L).mem_toFinset.mpr ((mem y).mpr hy))
-  obtain ⟨A,B,hA,hs,hl,hseven,hB⟩ := critical_step he (seven_dvd hx (allRoots x hx))
+  obtain ⟨A,B,hA,hs,hl,hseven,hB⟩ := q24 he (q23 hx (allRoots x hx))
   exact ⟨A,B,E,hA,hs,⟨hl,hseven⟩,hB,allRoots⟩

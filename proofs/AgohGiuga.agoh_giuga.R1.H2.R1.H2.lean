@@ -8,11 +8,10 @@ when `p - 1 ∣ n - 1` and `0` otherwise. Since `n` divides one plus that sum, t
 cannot vanish, so `1 - m ≡ 0 (mod p)`, that is `p ∣ n / p - 1`.
 -/
 
-namespace OMAProof.GiugaPowerSums
 
 open Finset
 
-theorem sum_pow_zmod {p : ℕ} [Fact p.Prime] (k : ℕ) (hk : k ≠ 0) :
+theorem q1 {p : ℕ} [Fact p.Prime] (k : ℕ) (hk : k ≠ 0) :
     ∑ x : ZMod p, x ^ k = if p - 1 ∣ k then -1 else 0 := by
   classical
   let φ : (ZMod p)ˣ ↪ ZMod p := ⟨fun x ↦ x, Units.val_injective⟩
@@ -28,7 +27,7 @@ theorem sum_pow_zmod {p : ℕ} [Fact p.Prime] (k : ℕ) (hk : k ≠ 0) :
     _ = ∑ x : (ZMod p)ˣ, ((x : ZMod p) ^ k) := by simp [φ, ← hmap, univ.sum_map φ]
     _ = _ := hu
 
-theorem sum_range_eq_univ {p : ℕ} [NeZero p] (f : ZMod p → ZMod p) :
+theorem q2 {p : ℕ} [NeZero p] (f : ZMod p → ZMod p) :
     ∑ j ∈ range p, f (j : ZMod p) = ∑ x : ZMod p, f x := by
   apply Finset.sum_nbij (fun j : ℕ => (j : ZMod p))
   · intro a _; exact mem_univ _
@@ -40,7 +39,7 @@ theorem sum_range_eq_univ {p : ℕ} [NeZero p] (f : ZMod p → ZMod p) :
     exact ⟨x.val, by simp [ZMod.val_lt], ZMod.natCast_zmod_val x⟩
   · intro a _; rfl
 
-theorem sum_range_mul (p m k : ℕ) :
+theorem q3 (p m k : ℕ) :
     (∑ i ∈ range (p * m), ((i : ℕ) : ZMod p) ^ k) =
       (m : ZMod p) * ∑ j ∈ range p, ((j : ℕ) : ZMod p) ^ k := by
   induction m with
@@ -55,7 +54,7 @@ theorem sum_range_mul (p m k : ℕ) :
 
 /-- The core congruences: for a strong Giuga number `n` and a prime `p ∣ n`,
 `p - 1 ∣ n - 1` and `n / p ≡ 1 (mod p)`. -/
-theorem core {n p : ℕ} (hn : AgohGiuga.IsStrongGiuga n) (hp : p.Prime) (hpn : p ∣ n) :
+theorem q4 {n p : ℕ} (hn : AgohGiuga.IsStrongGiuga n) (hp : p.Prime) (hpn : p ∣ n) :
     p - 1 ∣ n - 1 ∧ ((n / p : ℕ) : ZMod p) = 1 := by
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨⟨hn1, _⟩, hdiv⟩ := hn
@@ -72,8 +71,8 @@ theorem core {n p : ℕ} (hn : AgohGiuga.IsStrongGiuga n) (hp : p.Prime) (hpn : 
   have hm : (p * m) / p = m := Nat.mul_div_cancel_left m hp.pos
   rw [hm]
   push_cast at h0
-  rw [hIoo, sum_range_mul, sum_range_eq_univ (fun x => x ^ (p * m - 1)),
-    sum_pow_zmod _ hk] at h0
+  rw [hIoo, q3, q2 (fun x => x ^ (p * m - 1)),
+    q1 _ hk] at h0
   by_cases hd : p - 1 ∣ p * m - 1
   · rw [if_pos hd] at h0
     refine ⟨hd, ?_⟩
@@ -81,14 +80,12 @@ theorem core {n p : ℕ} (hn : AgohGiuga.IsStrongGiuga n) (hp : p.Prime) (hpn : 
   · rw [if_neg hd, mul_zero, add_zero] at h0
     exact absurd h0 one_ne_zero
 
-end OMAProof.GiugaPowerSums
 
-open OMAProof.GiugaPowerSums in
 theorem OMA.solution : OMA.R_AgohGiuga_agoh_giuga_R1_H2_R1.H2 := by
   intro n hn p hp
   have hp' := Nat.mem_primeFactors.mp hp
   have : Fact p.Prime := ⟨hp'.1⟩
-  have h1 := (core hn hp'.1 hp'.2.1).2
+  have h1 := (q4 hn hp'.1 hp'.2.1).2
   have hpos : 1 ≤ n / p := (Nat.one_le_div_iff hp'.1.pos).mpr (Nat.le_of_dvd (by have := hn.1.1; omega) hp'.2.1)
   rw [← ZMod.natCast_eq_zero_iff]
   rw [Nat.cast_sub hpos, h1, Nat.cast_one, sub_self]

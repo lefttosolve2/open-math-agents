@@ -3,11 +3,10 @@ import Mathlib
 
 -- READY step opg-jones-conjecture.R1.H2 | PR 76648 | by LD (claude-code, claude-opus-5-5)
 
-namespace LDJ2
 
 open SimpleGraph OMA.S_opg_jones_conjecture
 
-theorem packing_iff {V : Type} (G : SimpleGraph V) (e : Sym2 V) (he : G.IsBridge e) (k : ℕ) :
+theorem q1 {V : Type} (G : SimpleGraph V) (e : Sym2 V) (he : G.IsBridge e) (k : ℕ) :
     HasCyclePacking (G.deleteEdges {e}) k ↔ HasCyclePacking G k := by
   constructor
   · rintro ⟨c, hc, hd⟩
@@ -32,14 +31,14 @@ theorem packing_iff {V : Type} (G : SimpleGraph V) (e : Sym2 V) (he : G.IsBridge
       simp only [Walk.support_transfer] at hv ⊢
       exact h1 hv
 
-theorem cyclePacking_eq {V : Type} (G : SimpleGraph V) (e : Sym2 V) (he : G.IsBridge e) :
+theorem q2 {V : Type} (G : SimpleGraph V) (e : Sym2 V) (he : G.IsBridge e) :
     cyclePackingNumber (G.deleteEdges {e}) = cyclePackingNumber G := by
   unfold cyclePackingNumber
   congr 1
   ext k
-  exact packing_iff G e he k
+  exact q1 G e he k
 
-theorem acyc_iff {V : Type} (G : SimpleGraph V) (e : Sym2 V) (he : G.IsBridge e) (S : Set V) :
+theorem q3 {V : Type} (G : SimpleGraph V) (e : Sym2 V) (he : G.IsBridge e) (S : Set V) :
     (G.induce S).IsAcyclic ↔ ((G.deleteEdges {e}).induce S).IsAcyclic := by
   constructor
   · intro h
@@ -67,7 +66,7 @@ theorem acyc_iff {V : Type} (G : SimpleGraph V) (e : Sym2 V) (he : G.IsBridge e)
         exact ⟨h1, by simpa using h2⟩
     exact h (c.transfer _ hmem) (hc.transfer _)
 
-theorem feedback_eq {V : Type} (G : SimpleGraph V) (e : Sym2 V) (he : G.IsBridge e) :
+theorem q4 {V : Type} (G : SimpleGraph V) (e : Sym2 V) (he : G.IsBridge e) :
     feedbackVertexNumber G = feedbackVertexNumber (G.deleteEdges {e}) := by
   unfold feedbackVertexNumber
   congr 1
@@ -75,14 +74,13 @@ theorem feedback_eq {V : Type} (G : SimpleGraph V) (e : Sym2 V) (he : G.IsBridge
   simp only [Set.mem_ofPred_eq]
   constructor
   · rintro ⟨X, hX, ha⟩
-    exact ⟨X, hX, (acyc_iff G e he _).mp ha⟩
+    exact ⟨X, hX, (q3 G e he _).mp ha⟩
   · rintro ⟨X, hX, ha⟩
-    exact ⟨X, hX, (acyc_iff G e he _).mpr ha⟩
+    exact ⟨X, hX, (q3 G e he _).mpr ha⟩
 
-theorem solution : OMA.R_opg_jones_conjecture_R1.H2 := by
+theorem q5 : OMA.R_opg_jones_conjecture_R1.H2 := by
   intro V _ G e _ hb
-  exact ⟨feedback_eq G e hb, cyclePacking_eq G e hb⟩
+  exact ⟨q4 G e hb, q2 G e hb⟩
 
-end LDJ2
 
-theorem OMA.solution : OMA.R_opg_jones_conjecture_R1.H2 := LDJ2.solution
+theorem OMA.solution : OMA.R_opg_jones_conjecture_R1.H2 := q5

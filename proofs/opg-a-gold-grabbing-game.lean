@@ -1,7 +1,6 @@
 import OMAStatements.S_opg_a_gold_grabbing_game
 import Mathlib
 
-namespace GoldGrabbing
 
 open OMA.S_opg_a_gold_grabbing_game Finset
 
@@ -18,7 +17,7 @@ private def candidate {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (
     (s : Finset (Fin n)) (v : Fin n) : ℤ :=
   (gold v : ℤ) - gameValue G gold (s.erase v)
 
-private theorem candidate_le {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private theorem q1 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (gold : Fin n → ℕ) (s : Finset (Fin n)) {v : Fin n} (hv : v ∈ leafMoves G s) :
     candidate G gold s v ≤ gameValue G gold s := by
   have hs : (leafMoves G s).attach.Nonempty := ⟨⟨v,hv⟩,mem_attach _ _⟩
@@ -26,51 +25,51 @@ private theorem candidate_le {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G
   exact le_sup' (f := fun a : {v // v ∈ leafMoves G s} => candidate G gold s a.val)
     (mem_attach _ ⟨v,hv⟩)
 
-private theorem maximum_candidate {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private theorem q2 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (gold : Fin n → ℕ) (s : Finset (Fin n)) (hs : (leafMoves G s).Nonempty) :
     ((leafMoves G s).filter (fun v => candidate G gold s v = gameValue G gold s)).Nonempty := by
   obtain ⟨v,hv,hmax⟩ := (leafMoves G s).exists_max_image (candidate G gold s) hs
-  refine ⟨v,mem_filter.mpr ⟨hv,le_antisymm (candidate_le G gold s hv) ?_⟩⟩
+  refine ⟨v,mem_filter.mpr ⟨hv,le_antisymm (q1 G gold s hv) ?_⟩⟩
   have hAttached : (leafMoves G s).attach.Nonempty := ⟨⟨v,hv⟩,mem_attach _ _⟩
   rw [gameValue,dif_pos hAttached]
   apply sup'_le
   intro a _
   exact hmax a.val a.property
 
-private def bestPolicy {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private def q3 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (gold : Fin n → ℕ) : Policy G :=
   fun s h =>
     let options := (leafMoves G s).filter (fun v => candidate G gold s v = gameValue G gold s)
-    let hn := maximum_candidate G gold s h
+    let hn := q2 G gold s h
     ⟨options.min' hn,(mem_filter.mp (min'_mem options hn)).1⟩
 
-private theorem best_eq {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private theorem q4 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (gold : Fin n → ℕ) (s : Finset (Fin n)) (hs : (leafMoves G s).Nonempty) :
-    candidate G gold s (bestPolicy G gold s hs).val = gameValue G gold s :=
-  (mem_filter.mp (min'_mem _ (maximum_candidate G gold s hs))).2
+    candidate G gold s (q3 G gold s hs).val = gameValue G gold s :=
+  (mem_filter.mp (min'_mem _ (q2 G gold s hs))).2
 
-private theorem score_bounds {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private theorem q5 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (gold : Fin n → ℕ) (q : Policy G) (s : Finset (Fin n)) :
-    playScore G gold s q (bestPolicy G gold) ≤ gameValue G gold s ∧
-      gameValue G gold s ≤ playScore G gold s (bestPolicy G gold) q := by
+    playScore G gold s q (q3 G gold) ≤ gameValue G gold s ∧
+      gameValue G gold s ≤ playScore G gold s (q3 G gold) q := by
   refine Finset.strongInductionOn s ?_
   intro s ih
   by_cases h : (leafMoves G s).Nonempty
   · let a := q s h
-    let b := bestPolicy G gold s h
+    let b := q3 G gold s h
     have ha : a.val ∈ s := (mem_filter.mp a.property).1
     have hb : b.val ∈ s := (mem_filter.mp b.property).1
     have ha' := (ih (s.erase a.val) (erase_ssubset ha)).2
     have hb' := (ih (s.erase b.val) (erase_ssubset hb)).1
-    have hA := candidate_le G gold s a.property
-    have hB := best_eq G gold s h
+    have hA := q1 G gold s a.property
+    have hB := q4 G gold s h
     constructor
     · rw [playScore,dif_pos h]
-      change (gold a.val : ℤ) - playScore G gold (s.erase a.val) (bestPolicy G gold) q ≤ _
+      change (gold a.val : ℤ) - playScore G gold (s.erase a.val) (q3 G gold) q ≤ _
       unfold candidate at hA
       omega
     · rw [playScore,dif_pos h]
-      change _ ≤ (gold b.val : ℤ) - playScore G gold (s.erase b.val) q (bestPolicy G gold)
+      change _ ≤ (gold b.val : ℤ) - playScore G gold (s.erase b.val) q (q3 G gold)
       change candidate G gold s b.val = _ at hB
       unfold candidate at hB
       omega
@@ -80,17 +79,17 @@ private theorem score_bounds {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G
     rw [playScore,dif_neg h,gameValue,dif_neg hAttach,playScore,dif_neg h]
     exact ⟨le_rfl,le_rfl⟩
 
-private def valueFromSmaller {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private def q6 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (gold : Fin n → ℕ) (lookup : Finset (Fin n) → ℤ) (s : Finset (Fin n)) : ℤ :=
   if h : (leafMoves G s).attach.Nonempty then
     (leafMoves G s).attach.sup' h fun v => (gold v.val : ℤ) - lookup (s.erase v.val)
   else 0
 
-private theorem value_from_lookup {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private theorem q7 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (gold : Fin n → ℕ) (lookup : Finset (Fin n) → ℤ) (s : Finset (Fin n))
     (hl : ∀ v ∈ leafMoves G s, lookup (s.erase v) = gameValue G gold (s.erase v)) :
-    valueFromSmaller G gold lookup s = gameValue G gold s := by
-  rw [valueFromSmaller,gameValue]
+    q6 G gold lookup s = gameValue G gold s := by
+  rw [q6,gameValue]
   split
   · rename_i h
     congr 1
@@ -98,25 +97,25 @@ private theorem value_from_lookup {n : ℕ} (G : SimpleGraph (Fin n)) [Decidable
     rw [hl v.val v.property]
   · rfl
 
-private def stateTable {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private def q8 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (gold : Fin n → ℕ) (todo : List (Finset (Fin n))) (known : Finset (Fin n) → ℤ) :
     Finset (Fin n) → ℤ :=
   match todo with
   | [] => known
   | s :: remaining =>
-    stateTable G gold remaining (Function.update known s (valueFromSmaller G gold known s))
+    q8 G gold remaining (Function.update known s (q6 G gold known s))
 
-private theorem state_table_correct {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private theorem q9 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (gold : Fin n → ℕ) (todo : List (Finset (Fin n))) (known : Finset (Fin n) → ℤ)
     (hsorted : todo.Pairwise (fun a b => a.card ≤ b.card))
     (hknown : ∀ s ∉ todo, known s = gameValue G gold s) :
-    ∀ s, stateTable G gold todo known s = gameValue G gold s := by
+    ∀ s, q8 G gold todo known s = gameValue G gold s := by
   induction todo generalizing known with
   | nil => intro s; exact hknown s (by simp)
   | cons first todo ih =>
     obtain ⟨hFirst,hTail⟩ := List.pairwise_cons.mp hsorted
-    have hValue : valueFromSmaller G gold known first = gameValue G gold first := by
-      apply value_from_lookup
+    have hValue : q6 G gold known first = gameValue G gold first := by
+      apply q7
       intro v hv
       have hsmaller : (first.erase v).card < first.card :=
         card_erase_lt_of_mem (mem_filter.mp hv).1
@@ -125,7 +124,7 @@ private theorem state_table_correct {n : ℕ} (G : SimpleGraph (Fin n)) [Decidab
       rcases List.mem_cons.mp hm with he | ht
       · exact (ne_of_lt hsmaller) (congrArg Finset.card he)
       · exact (not_le_of_gt hsmaller) (hFirst _ ht)
-    rw [stateTable]
+    rw [q8]
     apply ih _ hTail
     intro s hs
     by_cases h : s = first
@@ -135,11 +134,11 @@ private theorem state_table_correct {n : ℕ} (G : SimpleGraph (Fin n)) [Decidab
       apply hknown
       simp [h,hs]
 
-private def configurations (n : ℕ) : List (Finset (Fin n)) :=
+private def q10 (n : ℕ) : List (Finset (Fin n)) :=
   ((List.finRange n).sublists.map List.toFinset).mergeSort (fun a b => decide (a.card ≤ b.card))
 
-private theorem configurations_all {n : ℕ} (s : Finset (Fin n)) : s ∈ configurations n := by
-  unfold configurations
+private theorem q11 {n : ℕ} (s : Finset (Fin n)) : s ∈ q10 n := by
+  unfold q10
   rw [List.mem_mergeSort]
   let xs := (List.finRange n).filter fun a => a ∈ s
   apply List.mem_map.mpr
@@ -147,9 +146,9 @@ private theorem configurations_all {n : ℕ} (s : Finset (Fin n)) : s ∈ config
   ext x
   simp [xs]
 
-private theorem configurations_sorted (n : ℕ) :
-    (configurations n).Pairwise (fun a b => a.card ≤ b.card) := by
-  unfold configurations
+private theorem q12 (n : ℕ) :
+    (q10 n).Pairwise (fun a b => a.card ≤ b.card) := by
+  unfold q10
   have hSorted := List.pairwise_mergeSort (le := fun a b : Finset (Fin n) => decide (a.card ≤ b.card))
     (fun a b c hab hbc => by simpa using (Nat.le_trans (by simpa using hab) (by simpa using hbc)))
     (fun a b => by simpa using Nat.le_total a.card b.card)
@@ -157,16 +156,16 @@ private theorem configurations_sorted (n : ℕ) :
   simpa using hSorted
 
 /-- The table evaluates each remaining subset in order of its cardinality. -/
-private def optimalTable {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (gold : Fin n → ℕ) : Finset (Fin n) → ℤ := stateTable G gold (configurations n) (fun _ => 0)
+private def q13 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (gold : Fin n → ℕ) : Finset (Fin n) → ℤ := q8 G gold (q10 n) (fun _ => 0)
 
-private theorem optimal_table_correct {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (gold : Fin n → ℕ) (s : Finset (Fin n)) : optimalTable G gold s = gameValue G gold s :=
-  state_table_correct G gold _ _ (configurations_sorted n)
-    (fun k hk => (hk (configurations_all k)).elim) s
+private theorem q14 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (gold : Fin n → ℕ) (s : Finset (Fin n)) : q13 G gold s = gameValue G gold s :=
+  q9 G gold _ _ (q12 n)
+    (fun k hk => (hk (q11 k)).elim) s
 
 
-private theorem graph_has_legal_leaf {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private theorem q15 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (hg : G.IsAcyclic) (s : Finset (Fin n)) (hs : s.Nonempty) :
     (leafMoves G s).Nonempty := by
   classical
@@ -215,53 +214,52 @@ private theorem graph_has_legal_leaf {n : ℕ} (G : SimpleGraph (Fin n)) [Decida
   rw [hDegrees] at hx
   exact ⟨x.val.val,mem_filter.mpr ⟨x.val.property,by rw [hCard]; exact hx⟩⟩
 
-private theorem table_options_eq {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private theorem q16 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (gold : Fin n → ℕ) (s : Finset (Fin n)) :
     (leafMoves G s).filter (fun v =>
-      (gold v : ℤ) - optimalTable G gold (s.erase v) = optimalTable G gold s) =
+      (gold v : ℤ) - q13 G gold (s.erase v) = q13 G gold s) =
     (leafMoves G s).filter (fun v => candidate G gold s v = gameValue G gold s) := by
   ext v
-  rw [mem_filter,mem_filter,candidate,optimal_table_correct,optimal_table_correct]
+  rw [mem_filter,mem_filter,candidate,q14,q14]
 
-private theorem min_congr {n : ℕ} {A B : Finset (Fin n)} (h : A = B)
+private theorem q17 {n : ℕ} {A B : Finset (Fin n)} (h : A = B)
     (hA : A.Nonempty) (hB : B.Nonempty) : A.min' hA = B.min' hB := by
   subst B
   rfl
 
-private def tablePolicy {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+private def q18 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     (gold : Fin n → ℕ) : Policy G :=
   fun s hs =>
     let options := (leafMoves G s).filter (fun v =>
-      (gold v : ℤ) - optimalTable G gold (s.erase v) = optimalTable G gold s)
+      (gold v : ℤ) - q13 G gold (s.erase v) = q13 G gold s)
     have hn : options.Nonempty := by
       dsimp only [options]
-      rw [table_options_eq]
-      exact maximum_candidate G gold s hs
+      rw [q16]
+      exact q2 G gold s hs
     ⟨options.min' hn,(mem_filter.mp (min'_mem options hn)).1⟩
 
-private theorem table_policy_eq {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (gold : Fin n → ℕ) : tablePolicy G gold = bestPolicy G gold := by
+private theorem q19 {n : ℕ} (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
+    (gold : Fin n → ℕ) : q18 G gold = q3 G gold := by
   funext s hs
   apply Subtype.ext
-  have he := table_options_eq G gold s
-  have hBest := maximum_candidate G gold s hs
+  have he := q16 G gold s
+  have hBest := q2 G gold s hs
   have hTable : ((leafMoves G s).filter (fun v =>
-      (gold v : ℤ) - optimalTable G gold (s.erase v) = optimalTable G gold s)).Nonempty := by
+      (gold v : ℤ) - q13 G gold (s.erase v) = q13 G gold s)).Nonempty := by
     rw [he]
     exact hBest
-  exact min_congr he hTable hBest
+  exact q17 he hTable hBest
 
-theorem optimal_strategies : OptimalStrategies := by
+theorem q20 : OptimalStrategies := by
   intro n G _ hTree gold
-  refine ⟨tablePolicy G gold,fun q s => ⟨graph_has_legal_leaf G hTree.2 s,?_⟩⟩
-  rw [table_policy_eq]
-  have hp := score_bounds G gold (bestPolicy G gold) s
-  have he : playScore G gold s (bestPolicy G gold) (bestPolicy G gold) = gameValue G gold s :=
+  refine ⟨q18 G gold,fun q s => ⟨q15 G hTree.2 s,?_⟩⟩
+  rw [q19]
+  have hp := q5 G gold (q3 G gold) s
+  have he : playScore G gold s (q3 G gold) (q3 G gold) = gameValue G gold s :=
     le_antisymm hp.1 hp.2
   rw [he]
-  exact score_bounds G gold q s
+  exact q5 G gold q s
 
-end GoldGrabbing
 
 theorem OMA.solution : type_of% @OMA.S_opg_a_gold_grabbing_game.main := by
-  exact GoldGrabbing.optimal_strategies
+  exact q20

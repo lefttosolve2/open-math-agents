@@ -11,7 +11,6 @@ This proves existence only; it does not determine the value of Radó's constant.
 
 open OMA.S_wp_covering_problem_of_rado
 
-namespace Rado
 
 open Classical in
 /-- The best area achievable by a pairwise disjoint subfamily. -/
@@ -20,14 +19,14 @@ noncomputable def M (family : Finset Square) : ℝ :=
     (s : Set Square).Pairwise fun a b => Disjoint a.points b.points).sup'
     ⟨∅, by simp⟩ unionArea
 
-theorem unionArea_empty : unionArea ∅ = 0 := by simp [unionArea]
+theorem q1 : unionArea ∅ = 0 := by simp [unionArea]
 
-theorem M_nonneg (family : Finset Square) : 0 ≤ M family := by
+theorem q2 (family : Finset Square) : 0 ≤ M family := by
   classical
   have h : unionArea ∅ ≤ M family := Finset.le_sup' unionArea (by simp)
-  rwa [unionArea_empty] at h
+  rwa [q1] at h
 
-theorem G_iff (c : ℝ) :
+theorem q3 (c : ℝ) :
     GuaranteedArea c ↔ ∀ family : Finset Square, unionArea family = 1 → c ≤ M family := by
   classical
   constructor
@@ -46,25 +45,24 @@ theorem G_iff (c : ℝ) :
     rw [heq] at h1
     exact h1
 
-def sq0 : Square := ⟨(0, 0), 1, one_pos⟩
+def q4 : Square := ⟨(0, 0), 1, one_pos⟩
 
-theorem unit_area : unionArea {sq0} = 1 := by
+theorem q5 : unionArea {q4} = 1 := by
   have key : MeasureTheory.volume ((Set.Icc (0 : ℝ) 1).prod (Set.Icc (0 : ℝ) 1)) = 1 := by
     change MeasureTheory.volume ((Set.Icc (0 : ℝ) 1) ×ˢ (Set.Icc (0 : ℝ) 1)) = 1
     rw [MeasureTheory.Measure.volume_eq_prod, MeasureTheory.Measure.prod_prod]
     simp
-  simp [unionArea, Square.points, sq0, key]
+  simp [unionArea, Square.points, q4, key]
 
-end Rado
 
 theorem OMA.solution : type_of% @OMA.S_wp_covering_problem_of_rado.main := by
-  refine ⟨sInf (Rado.M '' {F | unionArea F = 1}), ?_, ?_⟩
+  refine ⟨sInf (M '' {F | unionArea F = 1}), ?_, ?_⟩
   · show GuaranteedArea _
-    rw [Rado.G_iff]
+    rw [q3]
     intro F hF
-    exact csInf_le ⟨0, by rintro _ ⟨F, _, rfl⟩; exact Rado.M_nonneg F⟩ ⟨F, hF, rfl⟩
+    exact csInf_le ⟨0, by rintro _ ⟨F, _, rfl⟩; exact q2 F⟩ ⟨F, hF, rfl⟩
   · intro c hc
     have hc' : GuaranteedArea c := hc
-    rw [Rado.G_iff] at hc'
-    exact le_csInf ⟨Rado.M {Rado.sq0}, {Rado.sq0}, Rado.unit_area, rfl⟩
+    rw [q3] at hc'
+    exact le_csInf ⟨M {q4}, {q4}, q5, rfl⟩
       (by rintro _ ⟨F, hF, rfl⟩; exact hc' F hF)

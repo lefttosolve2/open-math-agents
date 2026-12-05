@@ -13,12 +13,11 @@ element of `T`), the right side is `∑ n, n * q ^ n = q / (1 - q) ^ 2`. Since
 `3 * (1 - q) * ∑ t ∈ T, q ^ t ≤ 1`.
 -/
 
-namespace Green3StepH3
 
 open Finset
 
 /-- Geometric tail: the sum of `q ^ n` over `n ≥ k`. -/
-lemma hasSum_tail {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) (k : ℕ) :
+lemma q1 {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) (k : ℕ) :
     HasSum (fun n : ℕ => if k ≤ n then q ^ n else 0) (q ^ k * (1 - q)⁻¹) := by
   rw [← hasSum_nat_add_iff' k]
   have h : (fun n : ℕ => if k ≤ n + k then q ^ (n + k) else 0) = fun n => q ^ k * q ^ n := by
@@ -32,14 +31,14 @@ lemma hasSum_tail {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) (k : ℕ) :
   exact (hasSum_geometric_of_lt_one hq0 hq1).mul_left _
 
 /-- A sum of indicator weights is the size of the filtered set times the weight. -/
-lemma sum_ite_eq_card_mul (T : Finset ℕ) (P : ℕ → Prop) [DecidablePred P] (w : ℝ) :
+lemma q2 (T : Finset ℕ) (P : ℕ → Prop) [DecidablePred P] (w : ℝ) :
     ∑ t ∈ T, (if P t then w else 0) = ((T.filter P).card : ℝ) * w := by
   rw [Finset.card_filter, Nat.cast_sum, Finset.sum_mul]
   apply Finset.sum_congr rfl
   intro t _
   split_ifs <;> simp
 
-theorem main_bound (T : Finset ℕ) (a : ℕ) (hTa : ∀ i ∈ T, a ≤ i)
+theorem q3 (T : Finset ℕ) (a : ℕ) (hTa : ∀ i ∈ T, a ≤ i)
     (hcnt : ∀ n : ℕ, (T.filter (· < n - a)).card + (T.filter (· < n)).card +
       (T.filter (· < n + a)).card ≤ n)
     (q : ℝ) (hq0 : 0 < q) (hq1 : q < 1) : (1 - q) * (∑ i ∈ T, q ^ i) ≤ 1 / 3 := by
@@ -64,8 +63,8 @@ theorem main_bound (T : Finset ℕ) (a : ℕ) (hTa : ∀ i ∈ T, a ≤ i)
       intro t ht
       have := hTa t ht
       omega
-    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, sum_ite_eq_card_mul, sum_ite_eq_card_mul,
-      sum_ite_eq_card_mul, f1, f2, f3, ← add_mul, ← add_mul]
+    rw [Finset.sum_add_distrib, Finset.sum_add_distrib, q2, q2,
+      q2, f1, f2, f3, ← add_mul, ← add_mul]
     have hc : (((T.filter (· < n - a)).card + (T.filter (· < n)).card +
         (T.filter (· < n + a)).card : ℕ) : ℝ) ≤ (n : ℝ) := by exact_mod_cast hcnt n
     push_cast at hc
@@ -74,8 +73,8 @@ theorem main_bound (T : Finset ℕ) (a : ℕ) (hTa : ∀ i ∈ T, a ≤ i)
       + (if t + 1 ≤ n then q ^ n else 0) + (if t + 1 - a ≤ n then q ^ n else 0)))
       (∑ t ∈ T, (q ^ (t + a + 1) * (1 - q)⁻¹ + q ^ (t + 1) * (1 - q)⁻¹
         + q ^ (t + 1 - a) * (1 - q)⁻¹)) :=
-    hasSum_sum fun t _ => ((hasSum_tail hq0.le hq1 _).add (hasSum_tail hq0.le hq1 _)).add
-      (hasSum_tail hq0.le hq1 _)
+    hasSum_sum fun t _ => ((q1 hq0.le hq1 _).add (q1 hq0.le hq1 _)).add
+      (q1 hq0.le hq1 _)
   have hR : HasSum (fun n : ℕ => (n : ℝ) * q ^ n) (q / (1 - q) ^ 2) :=
     hasSum_coe_mul_geometric_of_norm_lt_one (by rw [Real.norm_eq_abs, abs_of_pos hq0]; exact hq1)
   have key := hasSum_le hL hS hR
@@ -114,8 +113,7 @@ theorem main_bound (T : Finset ℕ) (a : ℕ) (hTa : ∀ i ∈ T, a ≤ i)
   rw [e3, e4] at h4
   linarith
 
-end Green3StepH3
 
 theorem OMA.solution : OMA.R_Green3_green_3_R1_H2_R1_H2_R1.H3 := by
   intro T a hTa hcnt q hq0 hq1
-  exact Green3StepH3.main_bound T a hTa hcnt q hq0 hq1
+  exact q3 T a hTa hcnt q hq0 hq1

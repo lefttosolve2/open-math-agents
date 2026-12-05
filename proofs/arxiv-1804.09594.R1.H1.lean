@@ -6,14 +6,13 @@ an odd `z` in `(n, 2n)` has the single representation `2 + (z - 2)`, an even one
 
 open OMA.S_arxiv_1804_09594
 
-namespace A1804
 
 def P (n y : ℕ) : Prop := y = 2 ∨ (n ≤ y ∧ y % 2 = 1)
 
-lemma terms_succ (a b M : ℕ) : terms a b (M + 1) = step a b (terms a b M) (M + 1) := by
+lemma q1 (a b M : ℕ) : terms a b (M + 1) = step a b (terms a b M) (M + 1) := by
   simp [terms, List.range_succ, List.foldl_append]
 
-lemma mem_step {a b : ℕ} {L : List ℕ} {x y : ℕ} :
+lemma q2 {a b : ℕ} {L : List ℕ} {x y : ℕ} :
     y ∈ step a b L x ↔ y ∈ L ∨ (y = x ∧ (x = a ∨ x = b ∨ (b < x ∧ reps L x = 1))) := by
   unfold step
   split_ifs with h
@@ -31,14 +30,14 @@ lemma mem_step {a b : ℕ} {L : List ℕ} {x y : ℕ} :
       · exact h'
       · exact absurd h' h
 
-lemma terms_zero {n : ℕ} (hn : 5 ≤ n) : terms 2 n 0 = [] := by
+lemma q3 {n : ℕ} (hn : 5 ≤ n) : terms 2 n 0 = [] := by
   unfold terms
   rw [show List.range (0 + 1) = [0] from rfl]
   simp only [List.foldl_cons, List.foldl_nil]
   unfold step
   rw [if_neg (by omega)]
 
-lemma bound (a b M : ℕ) : (terms a b M).Nodup ∧ ∀ y ∈ terms a b M, y ≤ M := by
+lemma q4 (a b M : ℕ) : (terms a b M).Nodup ∧ ∀ y ∈ terms a b M, y ≤ M := by
   induction M with
   | zero =>
     unfold terms
@@ -47,7 +46,7 @@ lemma bound (a b M : ℕ) : (terms a b M).Nodup ∧ ∀ y ∈ terms a b M, y ≤
     unfold step
     split_ifs <;> simp
   | succ M ih =>
-    rw [terms_succ]
+    rw [q1]
     unfold step
     split_ifs
     · refine ⟨List.nodup_append_comm.mp (List.nodup_cons.mpr ⟨fun h => ?_, ih.1⟩), ?_⟩
@@ -59,7 +58,7 @@ lemma bound (a b M : ℕ) : (terms a b M).Nodup ∧ ∀ y ∈ terms a b M, y ≤
         · exact le_rfl
     · exact ⟨ih.1, fun y hy => (ih.2 y hy).trans (by omega)⟩
 
-lemma reps_eq (L : List ℕ) (hL : L.Nodup) (x : ℕ) :
+lemma q5 (L : List ℕ) (hL : L.Nodup) (x : ℕ) :
     reps L x = ((L.toFinset ×ˢ L.toFinset).filter (fun p => p.1 ≤ p.2 ∧ p.1 + p.2 = x)).card := by
   unfold reps
   rw [← List.toFinset_card_of_nodup ((hL.product hL).filter _)]
@@ -67,10 +66,10 @@ lemma reps_eq (L : List ℕ) (hL : L.Nodup) (x : ℕ) :
   ext ⟨u, v⟩
   simp [List.mem_product]
 
-lemma reps_val {n : ℕ} (ho : n % 2 = 1) (hn : 5 ≤ n) {z : ℕ} (hz1 : n < z) (hz2 : z ≤ 2 * n)
+lemma q6 {n : ℕ} (ho : n % 2 = 1) (hn : 5 ≤ n) {z : ℕ} (hz1 : n < z) (hz2 : z ≤ 2 * n)
     {L : List ℕ} (hL : L.Nodup) (hmem : ∀ y, y ∈ L ↔ y ≤ z - 1 ∧ P n y) :
     reps L z = if z % 2 = 1 ∨ z = 2 * n then 1 else 0 := by
-  rw [reps_eq L hL]
+  rw [q5 L hL]
   split_ifs with h
   · rw [Finset.card_eq_one]
     rcases h with h | h
@@ -83,44 +82,42 @@ lemma reps_val {n : ℕ} (ho : n % 2 = 1) (hn : 5 ≤ n) {z : ℕ} (hz1 : n < z)
     simp only [Finset.mem_product, List.mem_toFinset, hmem, P] at huv
     omega
 
-lemma mem_terms {n : ℕ} (ho : n % 2 = 1) (hn : 5 ≤ n) :
+lemma q7 {n : ℕ} (ho : n % 2 = 1) (hn : 5 ≤ n) :
     ∀ M, M < 2 * n → ∀ y, y ∈ terms 2 n M ↔ y ≤ M ∧ P n y := by
   intro M
   induction M with
   | zero =>
     intro _ y
-    rw [terms_zero hn]
+    rw [q3 hn]
     simp [P]
     omega
   | succ M ih =>
     intro hM y
-    rw [terms_succ, mem_step, ih (by omega)]
+    rw [q1, q2, ih (by omega)]
     by_cases hz : n < M + 1
-    · have hr := reps_val ho hn hz (by omega) (bound 2 n M).1 (fun y => by
+    · have hr := q6 ho hn hz (by omega) (q4 2 n M).1 (fun y => by
         rw [ih (by omega)]; simp only [Nat.add_sub_cancel])
       unfold P
       split_ifs at hr <;> rw [hr] <;> omega
     · unfold P
       omega
 
-end A1804
 
-open A1804 in
 theorem OMA.solution : OMA.R_arxiv_1804_09594_R1.H1 := by
   intro n ho hn x hx he
   rw [Nat.odd_iff] at ho
   rw [Nat.even_iff] at he
   unfold InV
   rcases Nat.eq_zero_or_pos x with rfl | hpos
-  · rw [terms_zero hn]
+  · rw [q3 hn]
     simp
     omega
   obtain ⟨M, rfl⟩ : ∃ M, x = M + 1 := ⟨x - 1, by omega⟩
-  rw [terms_succ, mem_step]
-  have hnot : M + 1 ∉ terms 2 n M := fun h => by have := (bound 2 n M).2 _ h; omega
+  rw [q1, q2]
+  have hnot : M + 1 ∉ terms 2 n M := fun h => by have := (q4 2 n M).2 _ h; omega
   by_cases hz : n < M + 1
-  · have hr := reps_val ho hn hz hx (bound 2 n M).1 (fun y => by
-      rw [mem_terms ho hn M (by omega)]; simp only [Nat.add_sub_cancel])
+  · have hr := q6 ho hn hz hx (q4 2 n M).1 (fun y => by
+      rw [q7 ho hn M (by omega)]; simp only [Nat.add_sub_cancel])
     by_cases hc : (M + 1) % 2 = 1 ∨ M + 1 = 2 * n
     · rw [if_pos hc] at hr
       rw [hr]

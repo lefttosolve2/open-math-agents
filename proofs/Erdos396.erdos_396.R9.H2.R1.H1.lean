@@ -1,10 +1,7 @@
 import OMAReductions.R_Erdos396_erdos_396_R9_H2_R1
 
-namespace OMA.P_Erdos396_erdos_396_R9_H2_R1_H1
-
 open Finset
 open scoped BigOperators Classical
-
 
 private lemma div_sq_step (T j : ℕ) (hj : 0 < j) :
     T / (j + 1) + T / (j + 1) ^ 2 ≤ T / j := by
@@ -28,12 +25,7 @@ private lemma div_sq_telescope (T B l : ℕ) (hB : 0 < B) :
     rw [show B + (l + 1) = B + l + 1 by omega]
     omega
 
-private theorem h1_81420 :
-    ∀ k B M T : ℕ, k + 1 < M → 2 ≤ B → k < B →
-      (∀ p : ℕ, p.Prime → p ∣ M → p ≤ B) →
-      ∃ bad : Finset ℕ, bad.card ≤ (k + 1) * (T / B + Nat.sqrt (M * T) + 1) ∧
-        ∀ t < T, ∀ i ≤ k, ∀ p : ℕ, p.Prime → B < p →
-          p ^ 2 ∣ M * (t + 1) - 1 - i → t ∈ bad := by
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R9_H2_R1.H1 := by
   intro k B M T hM hB2 hkB hMprim
   let S := Nat.sqrt (M * T)
   let P := (Finset.Ioc B S).filter Nat.Prime
@@ -121,8 +113,3 @@ private theorem h1_81420 :
       have h2 : p ^ 2 ≤ M * T := by omega
       simpa [sq] using h2
     exact Nat.le_sqrt.mpr hleMT
-
-end OMA.P_Erdos396_erdos_396_R9_H2_R1_H1
-
-theorem OMA.solution : OMA.R_Erdos396_erdos_396_R9_H2_R1.H1 :=
-  OMA.P_Erdos396_erdos_396_R9_H2_R1_H1.h1_81420

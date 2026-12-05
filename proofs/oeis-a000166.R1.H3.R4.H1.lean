@@ -10,8 +10,6 @@ At a prime `q` of `n - s` the left side is `a ^ k`, so the signed smaller derang
 `1` (Fermat) because `q` does not divide `a` (else `q` would divide `numDerangements s`).
 -/
 
-namespace OMA.Helper_R1_H3_R4
-
 theorem neg_one_sq_int (n : ℕ) : ((-1 : ℤ) ^ n) * ((-1 : ℤ) ^ n) = 1 := by
   rw [← pow_add]
   exact Even.neg_one_pow ⟨n, by ring⟩
@@ -30,9 +28,8 @@ theorem rung_modEq (n s : ℕ) (hs : 2 * s < n) :
       neg_one_sq, one_pow, mul_one]
   rwa [hl, hr] at h2
 
-theorem rung (n a k s q t : ℕ) (heq : numDerangements n = a ^ k) (hs : 2 * s < n)
-    (hq : q.Prime) (hkt : k * t = q - 1) (hqs : q ∣ n - s) (hqsD : ¬ q ∣ numDerangements s) :
-    ((((-1 : ℤ) ^ (n - s)) * (numDerangements s : ℤ) : ℤ) : ZMod q) ^ t = 1 := by
+theorem OMA.solution : OMA.R_oeis_a000166_R1_H3_R4.H1 := by
+  intro n a k heq s q t hs hq hkt hqs hqsD
   have := Fact.mk hq
   have hc := rung_modEq n s hs
   have hcq : (numDerangements n : ℤ) ≡ (-1 : ℤ) ^ (n - s) * (numDerangements s : ℤ) [ZMOD (q : ℤ)] :=
@@ -63,9 +60,3 @@ theorem rung (n a k s q t : ℕ) (heq : numDerangements n = a ^ k) (hs : 2 * s <
     exact hqsD (Int.natCast_dvd_natCast.mp (Int.modEq_zero_iff_dvd.mp hm))
   rw [← key, ← pow_mul, hkt]
   exact ZMod.pow_card_sub_one_eq_one ha0
-
-end OMA.Helper_R1_H3_R4
-
-theorem OMA.solution : OMA.R_oeis_a000166_R1_H3_R4.H1 := by
-  intro n a k heq s q t hs hq hkt hqs hqsD
-  exact OMA.Helper_R1_H3_R4.rung n a k s q t heq hs hq hkt hqs hqsD
