@@ -314,21 +314,6 @@ theorem delPair_commonNeighbors (G : SimpleGraph V) (u v : V)
   ext t
   simp [SimpleGraph.mem_commonNeighbors]
 
-theorem val_image_delPair_commonNeighbors (G : SimpleGraph V) (u v : V)
-    (a b : {w : V // w ≠ u ∧ w ≠ v}) :
-    Subtype.val '' ((delPair G u v).commonNeighbors a b) =
-      G.commonNeighbors (a : V) (b : V) \ ({u, v} : Set V) := by
-  ext t
-  simp only [delPair_commonNeighbors, Set.mem_image, Set.mem_preimage, Set.mem_sdiff,
-    Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨⟨t', ht1, ht2⟩, hmem, rfl⟩
-    refine ⟨hmem, ?_⟩
-    rintro (h | h)
-    exacts [ht1 h, ht2 h]
-  · rintro ⟨hmem, hne⟩
-    exact ⟨⟨t, fun h => hne (Or.inl h), fun h => hne (Or.inr h)⟩, hmem, rfl⟩
-
 theorem commonNeighbors_nonempty_of_delPair {G : SimpleGraph V} {u v : V}
     {a b : {w : V // w ≠ u ∧ w ≠ v}}
     (h : ((delPair G u v).commonNeighbors a b).Nonempty) :
@@ -820,13 +805,6 @@ variable [Fintype V] [DecidableEq V]
 theorem row01_witness_symmetry (G : SimpleGraph V) (x z y : V) :
     IsWitAt G x z y ↔ IsWitAt G y z x := isWitAt_symm G x z y
 
-theorem row11_P1 (G : SimpleGraph V) (x z z' : V) (h : z ≠ z') :
-    Disjoint (WitAt G x z) (WitAt G x z') := by
-  rw [Set.disjoint_left]
-  rintro y ⟨-, -, hcn⟩ ⟨-, -, hcn'⟩
-  rw [hcn] at hcn'
-  exact h (by simpa using hcn')
-
 theorem row11_P2 (G : SimpleGraph V) {x z y t : V} (h : y ∈ WitAt G x z)
     (ht : G.Adj x t) (htz : t ≠ z) : t ≠ y ∧ ¬ G.Adj t y := by
   obtain ⟨-, hxy, hcn⟩ := h
@@ -1094,13 +1072,6 @@ theorem row04_deletion_decomposition (G : SimpleGraph V) {u v : V}
     sum_sym2_split (cwt G) (cwt_diag G) huv.ne, Finset.sum_sub_distrib, Sc_eq_sum]
   abel
 
-theorem row05_witness_survival (G : SimpleGraph V) {u v w z y : V}
-    (hy : y ∈ WitAt G w z) (hyu : y ≠ u) (hyv : y ≠ v)
-    (hwu : w ≠ u) (hwv : w ≠ v) (hzu : z ≠ u) (hzv : z ≠ v) :
-    (⟨y, hyu, hyv⟩ : {t : V // t ≠ u ∧ t ≠ v}) ∈
-      WitAt (delPair G u v) ⟨w, hwu, hwv⟩ ⟨z, hzu, hzv⟩ :=
-  delPair_witAt G (a := ⟨w, hwu, hwv⟩) (b := ⟨z, hzu, hzv⟩) hy hyu hyv
-
 theorem row06_refined_deletion_bound (G : SimpleGraph V) {u v : V}
     (huv : G.Adj u v) :
     Dinc G u v ≤ 1 + Sc G u v + (Bc G u v : ℤ) - (Rplus G u v : ℤ) := by
@@ -1108,9 +1079,6 @@ theorem row06_refined_deletion_bound (G : SimpleGraph V) {u v : V}
   have h5 := sum_remote_le G u v
   have h6 := cwt_le_one G s(u,v)
   linarith
-
-theorem row07i_K_split (G : SimpleGraph V) (u v : V) :
-    Kc G u v = KA G u v + KB G u v := rfl
 
 theorem row07i_K_split_exhaustive (G : SimpleGraph V) {x w0 : V}
     (he : s(x, w0) ∈ Ew G) :
@@ -1422,8 +1390,6 @@ theorem row07iii_S_identity (G : SimpleGraph V) {u v : V} (huv : G.Adj u v) :
   classical
   unfold Sc
   
-  
-  
   rw [Finset.sum_congr rfl (fun w hw => by
     have hw' : w ≠ u ∧ w ≠ v := by simpa using hw
     exact row07iii_pointwise G huv hw'.1 hw'.2)]
@@ -1648,11 +1614,6 @@ theorem row11_P4 (G : SimpleGraph V) {a b p q : V}
   rw [hcnp, Set.mem_singleton_iff] at hmem
   exact hmem
 
-theorem row11_P4_ne (G : SimpleGraph V) {a b p q : V}
-    (hp : p ∈ WitAt G a b) (hq : q ∈ WitAt G b a) (hpq : G.Adj p q)
-    (hdisj : q ≠ b) : False :=
-  hdisj (row11_P4 G hp hq hpq)
-
 noncomputable def RcS (G : SimpleGraph V) : Sym2 V → ℕ :=
   Sym2.lift ⟨Rc G, rc_comm G⟩
 
@@ -1843,47 +1804,6 @@ theorem row12_identity_4_1 (G : SimpleGraph V) :
   push_cast
   ring
 
-open scoped Classical in
-
-theorem row12_R_pairwise (G : SimpleGraph V) :
-    (RUnits G).ncard
-      = ∑ e ∈ Finset.univ.filter (fun e : Sym2 V => e ∈ Ew G), RcS G e := by
-  classical
-  rw [ncard_eq_sum_fiber_Ew G (RUnits G) (fun p => s(p.1, p.2.2))
-    (fun p hp => hp.2.1)]
-  refine Finset.sum_congr rfl (fun e he => ?_)
-  have heEw : e ∈ Ew G := (Finset.mem_filter.mp he).2
-  clear he
-  induction e using Sym2.ind with
-  | _ u v => exact row12_fiber_R G heEw
-
-open scoped Classical in
-
-theorem row12_B_pairwise (G : SimpleGraph V) :
-    (BUnits G).ncard
-      = ∑ e ∈ Finset.univ.filter (fun e : Sym2 V => e ∈ Ew G), BcS G e := by
-  classical
-  rw [ncard_eq_sum_fiber_Ew G (BUnits G) (fun q => q.2) (fun q hq => hq.2.1)]
-  refine Finset.sum_congr rfl (fun e he => ?_)
-  have heEw : e ∈ Ew G := (Finset.mem_filter.mp he).2
-  clear he
-  induction e using Sym2.ind with
-  | _ u v => exact row12_fiber_B G heEw
-
-open scoped Classical in
-
-theorem row12_K_pairwise (G : SimpleGraph V) :
-    (KUnits G).ncard
-      = ∑ e ∈ Finset.univ.filter (fun e : Sym2 V => e ∈ Ew G), KBS G e := by
-  classical
-  rw [ncard_eq_sum_fiber_Ew G (KUnits G) (fun q => s(q.1.1, q.2))
-    (fun q hq => hq.2.2.2.1)]
-  refine Finset.sum_congr rfl (fun e he => ?_)
-  have heEw : e ∈ Ew G := (Finset.mem_filter.mp he).2
-  clear he
-  induction e using Sym2.ind with
-  | _ u v => exact row12_fiber_K G heEw
-
 theorem row13_codeg_invariant (G : SimpleGraph V) {p y z : V}
     (h : p ∈ WitAt G y z) : codeg G p y = 1 := by
   obtain ⟨-, -, hcn⟩ := h
@@ -1929,9 +1849,7 @@ theorem row14_L1_column_contents (G : SimpleGraph V) (hE0 : E0 G = ∅)
     {p y z : V} (h : p ∈ WitAt G y z) (t : V) :
     (p, y, t) ∈ RUnits G ↔ (t ∈ Nw G p ∧ t ≠ z) := by
   
-  
   obtain ⟨hyp, hpy, hcn⟩ : y ∈ WitAt G p z := (isWitAt_symm G y z p).mp h
-  
   
   have hzmem : z ∈ G.commonNeighbors p y := by rw [hcn]; rfl
   obtain ⟨hpz, hyz⟩ := (mem_commonNeighbors G).mp hzmem
@@ -1944,32 +1862,12 @@ theorem row14_L1_column_contents (G : SimpleGraph V) (hE0 : E0 G = ∅)
     exact htnadj hyz.symm
   · 
     
-    
     rintro ⟨hNw, htz⟩
     have hpt : G.Adj p t := ((mem_Ew_iff G p t).mp hNw).1
     obtain ⟨htny, htnadj⟩ := row11_P2 G (show y ∈ WitAt G p z from ⟨hyp, hpy, hcn⟩) hpt htz
     refine ⟨?_, hNw, htny, htnadj⟩
     rw [D2set, Set.mem_setOf_eq, mem_Anon_iff]
     exact ⟨fun hc => hyp hc.symm, hpy, ⟨z, hzmem⟩⟩
-
-theorem row14_L1_slot_count (G : SimpleGraph V) (hE0 : E0 G = ∅)
-    {p y z : V} (h : p ∈ WitAt G y z) :
-    z ∈ Nw G p ∧ {t | (p, y, t) ∈ RUnits G} = Nw G p \ {z} ∧
-      {t | (p, y, t) ∈ RUnits G}.ncard = (Nw G p).ncard - 1 := by
-  obtain ⟨hyp, hpy, hcn⟩ : y ∈ WitAt G p z := (isWitAt_symm G y z p).mp h
-  have hzmem : z ∈ G.commonNeighbors p y := by rw [hcn]; rfl
-  obtain ⟨hpz, hyz⟩ := (mem_commonNeighbors G).mp hzmem
-  
-  
-  have hzNw : z ∈ Nw G p :=
-    Ew_of_witnessed G hE0 hpz ⟨y, Or.inl ⟨hyp, hpy, hcn⟩⟩
-  
-  have hset : {t | (p, y, t) ∈ RUnits G} = Nw G p \ {z} := by
-    ext t
-    rw [Set.mem_setOf_eq, row14_L1_column_contents G hE0 h t]
-    simp [Set.mem_singleton_iff]
-  refine ⟨hzNw, hset, ?_⟩
-  rw [hset, Set.ncard_sdiff_singleton_of_mem hzNw]
 
 theorem row16_lemma_A_step (G : SimpleGraph V) (hE0 : E0 G = ∅) {p v z u : V}
     (hu : u ∈ WitAt G p v) (hzp : G.Adj p z) (hzv : G.Adj v z) :
@@ -1981,15 +1879,12 @@ theorem row16_lemma_A_step (G : SimpleGraph V) (hE0 : E0 G = ∅) {p v z u : V}
   
   have hune : u ≠ z := by rintro rfl; exact hpu hzp
   
-  
   have hunadj : ¬ G.Adj u z := by
     intro hadj
     have hzmem : z ∈ G.commonNeighbors p u := (mem_commonNeighbors G).mpr ⟨hzp, hadj⟩
     rw [hcn, Set.mem_singleton_iff] at hzmem
     rw [hzmem] at hzv
     exact G.irrefl hzv
-  
-  
   
   have hpwit : p ∈ WitAt G u v := (isWitAt_symm G p v u).mp ⟨hup, hpu, hcn⟩
   have hEw : s(v,u) ∈ Ew G := Ew_of_witnessed G hE0 hvu ⟨p, Or.inr hpwit⟩
@@ -2021,7 +1916,6 @@ theorem row15_free_slot_of_column_pair (G : SimpleGraph V) (hE0 : E0 G = ∅)
     {y z p v : V} (hp : p ∈ WitAt G y z) (hv : v ∈ WitAt G y z)
     (hpv : s(p,v) ∈ Ew G) :
     ∃ t, ((p, y, t) ∈ RUnits G ∨ (v, y, t) ∈ RUnits G) ∧ ¬ G.Adj t z := by
-  
   
   have hzp : G.Adj p z := by
     obtain ⟨-, -, hcn⟩ := hp
@@ -2250,7 +2144,6 @@ theorem KTarget_mem_RUnits (G : SimpleGraph V) {κ : (V × V) × V}
     (hκ : κ ∈ KUnits G) : KTarget G κ ∈ RUnits G := by
   obtain ⟨⟨x, z⟩, t⟩ := κ
   
-  
   have hne : (WitAt G x z).Nonempty := hκ.2.1
   have htNw : t ∈ Nw G x := hκ.2.2.2.1
   have hzt : G.Adj z t := hκ.2.2.2.2
@@ -2301,7 +2194,6 @@ theorem KTarget_inj (G : SimpleGraph V) {κ κ' : (V × V) × V}
       have hx : x ∈ WitAt G (witChoice G x z) z :=
         (row01_witness_symmetry G x z (witChoice G x z)).mp hy
       have h1eq := row13_codeg_invariant G hx
-      
       
       rw [h2, h1] at h1eq
       omega
@@ -2403,16 +2295,6 @@ theorem row15_L4_private_free_slot (G : SimpleGraph V) (hE0 : E0 G = ∅) :
   · rintro u (⟨q, hqB, rfl⟩ | ⟨κ, hκK, rfl⟩)
     · exact (hφB q hqB).1
     · exact KTarget_mem_RUnits G hκK
-
-theorem row17_choice_independence_absorbed (G : SimpleGraph V)
-    (hE0 : E0 G = ∅) :
-    (∃ φ : (Sym2 V × Sym2 V) ⊕ ((V × V) × V) → V × V × V,
-      Set.InjOn φ (Sum.inl '' BUnits G ∪ Sum.inr '' KUnits G) ∧
-      Set.MapsTo φ (Sum.inl '' BUnits G ∪ Sum.inr '' KUnits G) (RUnits G)) ↔
-    (∃ φ : (Sym2 V × Sym2 V) ⊕ ((V × V) × V) → V × V × V,
-      Set.InjOn φ (Sum.inl '' BUnits G ∪ Sum.inr '' KUnits G) ∧
-      Set.MapsTo φ (Sum.inl '' BUnits G ∪ Sum.inr '' KUnits G) (RUnits G)) :=
-  Iff.rfl
 
 theorem row18_theorem_Sigma (G : SimpleGraph V) (hE0 : E0 G = ∅) :
     0 ≤ Sig G := by
@@ -2541,24 +2423,6 @@ theorem edgeFinset_card_eq_ncard (G : SimpleGraph V) [DecidableRel G.Adj] :
     G.edgeFinset.card = G.edgeSet.ncard := by
   rw [Set.ncard_eq_toFinset_card']
   congr 1
-
-theorem erdos_742_of_row20
-    (h : ∀ (W : Type) [Fintype W] [DecidableEq W] (H : SimpleGraph W),
-      Erdos742.IsDiameter2Critical H → H.edgeSet.ncard ≤ (Fintype.card W) ^ 2 / 4)
-    (W : Type) [Fintype W] [DecidableEq W] (H : SimpleGraph W)
-    [DecidableRel H.Adj] (hH : Erdos742.IsDiameter2Critical H) :
-    H.edgeFinset.card ≤ (Fintype.card W) ^ 2 / 4 := by
-  rw [edgeFinset_card_eq_ncard]
-  exact h W H hH
-
-theorem erdos_742_of_row20_campaign
-    (h : ∀ (W : Type) [Fintype W] [DecidableEq W] (H : SimpleGraph W),
-      Campaign.IsD2C H → H.edgeSet.ncard ≤ (Fintype.card W) ^ 2 / 4)
-    (W : Type) [Fintype W] [DecidableEq W] (H : SimpleGraph W)
-    [DecidableRel H.Adj] (hH : Erdos742.IsDiameter2Critical H) :
-    H.edgeFinset.card ≤ (Fintype.card W) ^ 2 / 4 := by
-  rw [edgeFinset_card_eq_ncard]
-  exact h W H ((Campaign.isD2C_iff_isDiameter2Critical H).mpr hH)
 
 end Assembly
 

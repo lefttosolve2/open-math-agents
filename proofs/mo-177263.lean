@@ -61,7 +61,6 @@ private theorem period_return {n Q : ℕ} (hQ : 0<Q) (v : Speeds (n+1)) (j : Fin
     · simp [z,div_mul_cancel₀ _ hj.ne']
     · simpa [z,div_mul_eq_mul_div,mul_div_assoc,mul_comm,mul_left_comm,mul_assoc,div_eq_mul_inv] using hm i
 
-
 private theorem cube_area (n : ℕ) {r : ℝ} (hr : 0 ≤ r) :
     volume (Icc (0:Speeds n) (fun _ => r)) = ENNReal.ofReal (r^n) := by
   rw [Real.volume_Icc_pi]
@@ -124,31 +123,6 @@ theorem slow_tail (n : ℕ) {δ T : ℝ} (hd : δ ≤ 1/4) (ht : 1≤T) :
   have r : m i < 1 := by exact_mod_cast hi
   change m i = 0
   omega
-
-private theorem measurable_returns (n : ℕ) (δ T : ℝ) :
-    MeasurableSet (cube n ∩ {v | Returned v δ T}) := by
-  let K := Icc (0:ℝ) T ×ˢ cube n
-  have cK : IsCompact K := isCompact_Icc.prod isCompact_Icc
-  let cell (m : Fin n → ℤ) : Set (ℝ × Speeds n) := {p | ∀ i, |p.1*p.2 i - m i| ≤ δ}
-  have closed (m) : IsClosed (cell m) := by
-    change IsClosed {p : ℝ × Speeds n | ∀ i, |p.1*p.2 i - m i| ≤ δ}
-    simp only [ofPred_forall]
-    apply isClosed_iInter
-    intro i
-    apply isClosed_le _ continuous_const
-    fun_prop
-  have eq : cube n ∩ {v | Returned v δ T} =
-      ⋃ m : {m : Fin n → ℤ // m ≠ 0}, Prod.snd '' (K ∩ cell m.1) := by
-    ext v
-    constructor
-    · rintro ⟨vc,s,hs,m,nz,hit⟩
-      exact mem_iUnion.mpr ⟨⟨m,nz⟩,(s,v),⟨⟨hs,vc⟩,hit⟩,rfl⟩
-    · intro h
-      obtain ⟨m,⟨s,v⟩,⟨⟨hs,vc⟩,hit⟩,rfl⟩ := mem_iUnion.mp h
-      exact ⟨vc,s,hs,m.1,m.2,hit⟩
-  rw [eq]
-  exact MeasurableSet.iUnion (fun m => ((cK.inter_right (closed m.1)).image continuous_snd).measurableSet)
-
 
 private theorem set_lintegral_le {S : Set ℝ} (hs : MeasurableSet S) {f g : ℝ → ℝ≥0∞}
     (h : ∀ t ∈ S, f t ≤ g t) : (∫⁻ t in S, f t) ≤ ∫⁻ t in S, g t :=
@@ -216,7 +190,6 @@ theorem one_infinite {δ : ℝ} (hd : δ ≤ 1/4) : mean 1 δ = ⊤ := by
     simpa [IntegrableOn,g,Real.rpow_neg_one,← mul_assoc] using ig.const_mul (4:ℝ)
   have := (integrableOn_Ioi_rpow_iff zero_lt_one).mp inv
   linarith
-
 
 private noncomputable def count (Q k : ℕ) := ⌊(k:ℝ)/Q⌋₊+3
 private def interval (Q k l : ℕ) : Set ℝ :=
@@ -327,7 +300,6 @@ private theorem hit_grid {n Q : ℕ} (hq : 4 ≤ Q) {v : Speeds n} (vc : v ∈ c
   rw [aa,div_le_iff₀ kp,le_div_iff₀ kp]
   constructor <;> nlinarith
 
-
 private noncomputable def benchmark (n Q : ℕ) : ℝ := (Q:ℝ)^n / (4*28^(n+1))
 
 private theorem half_survive (n : ℕ) {Q : ℕ} (hQ : 112 ≤ Q) :
@@ -391,7 +363,6 @@ theorem mean_lower_grid (n : ℕ) {Q : ℕ} (hQ : 112 ≤ Q) :
     _ ≤ ∫⁻ s in Ioc 0 t, tail (n+1) (1/(Q:ℝ)) s := set_lintegral_le measurableSet_Ioc
       (fun s hs => (half_survive n hQ).trans (tail_time _ hs.2))
     _ ≤ _ := lintegral_mono_set (fun _ h => h.1)
-
 
 private theorem mean_width (n : ℕ) {δ ε : ℝ} (h : δ ≤ ε) : mean n ε ≤ mean n δ :=
   lintegral_mono (fun t => tail_width t h)
@@ -479,34 +450,6 @@ theorem normalized_tail {n Q : ℕ} (hn : 0<n) (hQ : 112≤Q) {x : ℝ} (hx : 1�
   rw [show 1/(8*28^(n+1)*x) = (1/(8*28^(n+1)))/x by ring,div_pow (1/(8*28^(n+1)):ℝ) x (n+1)]
   generalize (1/(8*28^(n+1)):ℝ)^(n+1) = a
   exact le_of_eq (by ring)
-
-/-- Even along inverse integer target widths, normalization by the mean
-cannot give an exponential limiting survival distribution at any rate. -/
-theorem not_exponential {n : ℕ} (hn : 0<n) :
-    ¬ ∃ b > (0:ℝ), ∀ x ≥ (1:ℝ), Filter.Tendsto
-      (fun Q : ℕ => (tail (n+1) (1/(Q:ℝ)) (x*(mean (n+1) (1/(Q:ℝ))).toReal)).toReal)
-      Filter.atTop (nhds (Real.exp (-b*x))) := by
-  rintro ⟨b,bp,limit⟩
-  let c := (1/(8*28^(n+1)):ℝ)^(n+1)/2
-  have cp : 0<c := by dsimp [c]; positivity
-  have bound (x : ℝ) (hx : 1≤x) : c ≤ x^(n+1)*Real.exp (-b*x) := by
-    have xp : 0<x := by linarith
-    have h : c/x^(n+1) ≤ Real.exp (-b*x) := by
-      apply le_of_tendsto_of_tendsto tendsto_const_nhds (limit x hx)
-      filter_upwards [Filter.eventually_ge_atTop (112:ℕ)] with Q hQ
-      have s := normalized_tail hn hQ hx
-      have fin := lt_of_le_of_lt (tail_le_one (n+1) (1/(Q:ℝ)) (x*(mean (n+1) (1/(Q:ℝ))).toReal))
-        (show (1:ℝ≥0∞)<⊤ by norm_num)
-      have v := ENNReal.toReal_mono fin.ne s
-      simpa only [ENNReal.toReal_ofReal (by positivity : 0 ≤ ((1/(8*28^(n+1)):ℝ)^(n+1)/2)/x^(n+1))] using v
-    have est := (div_le_iff₀ (pow_pos xp _)).mp h
-    linarith
-  have decay : Filter.Tendsto (fun x : ℝ => x^(n+1)*Real.exp (-b*x)) Filter.atTop (nhds 0) := by
-    simpa only [Real.rpow_natCast] using
-      tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero ((n+1:ℕ):ℝ) b bp
-  have absurd : c ≤ 0 := le_of_tendsto_of_tendsto tendsto_const_nhds decay
-    ((Filter.eventually_ge_atTop (1:ℝ)).mono (fun x hx => bound x hx))
-  linarith
 
 end OMA.ParticleReturn
 

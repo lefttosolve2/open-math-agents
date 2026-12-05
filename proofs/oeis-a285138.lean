@@ -7,7 +7,6 @@ section Generic
 
 def Phi (c : ℕ → ℝ) (w : List ℕ) : ℝ := (w.map c).sum
 
-lemma Phi_nil (c : ℕ → ℝ) : Phi c [] = 0 := by simp [Phi]
 lemma Phi_cons (c : ℕ → ℝ) (a : ℕ) (w : List ℕ) : Phi c (a :: w) = c a + Phi c w := by
   simp [Phi]
 lemma Phi_append (c : ℕ → ℝ) (u v : List ℕ) : Phi c (u ++ v) = Phi c u + Phi c v := by
@@ -374,70 +373,6 @@ theorem generic_E (hτle : ∀ x, x ≤ 1 → ∀ y ∈ τ x, y ≤ 1) (hpos : �
       rw [div_le_iff₀ hpm]; nlinarith
 
 end Generic2
-
-theorem generic_tendsto (τ : ℕ → List ℕ) (hτle : ∀ x, x ≤ 1 → ∀ y ∈ τ x, y ≤ 1)
-    (hpos : ∀ x, x ≤ 1 → 1 ≤ (τ x).length)
-    (s : ℕ) (hs : s ≤ 1) (rest : List ℕ) (h : τ s = s :: rest) (h2 : 2 ≤ (τ s).length)
-    (t : ℕ) (β μ M L lam ψ0 ψ1 : ℝ)
-    (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hM1 : 1 ≤ M) (hμM : |μ| ≤ M) (hMl : M < lam)
-    (hψ0 : 0 < ψ0) (hψ1 : 0 < ψ1)
-    (hL : ∀ x, ((τ x).length : ℝ) ≤ L)
-    (hE : ∀ x, x ≤ 1 → Phi (cE t β) (τ x) = μ * cE t β x)
-    (hψ : ∀ x, x ≤ 1 → Phi (fun y => if y = 0 then ψ0 else ψ1) (τ x) =
-      lam * (if x = 0 then ψ0 else ψ1)) :
-    Filter.Tendsto
-      (fun n : ℕ => ((Nat.nth (fun i => 1 ≤ i ∧ gW τ s i = t) (n - 1) : ℕ) : ℝ) / n)
-      Filter.atTop (nhds (1 / β)) := by
-  classical
-  have hE' := generic_E τ hτle hpos s hs rest h h2 t β μ M L lam ψ0 ψ1 hβ0 hβ1 hM1 hμM hMl hψ0 hψ1 hL hE hψ
-  set P : ℕ → Prop := fun i => 1 ≤ i ∧ gW τ s i = t with hP
-  have hinf : (setOf P).Infinite := by
-    intro hfin
-    obtain ⟨M0, hM0⟩ := hE' (β / 2) (by positivity)
-    have hc := fun n => Nat.count_le_card hfin n
-    set B := hfin.toFinset.card with hB
-    obtain ⟨m, hm⟩ := exists_nat_gt (max (M0 : ℝ) (2 * ((B : ℝ) + 1) / β))
-    have hm1 : M0 ≤ m := by
-      have := lt_of_le_of_lt (le_max_left _ _) hm
-      exact_mod_cast this.le
-    have hm2 : 2 * ((B : ℝ) + 1) / β < m := lt_of_le_of_lt (le_max_right _ _) hm
-    rw [div_lt_iff₀ hβ0] at hm2
-    have h1 := hM0 m hm1
-    have h2 := hc (m + 1)
-    have h3 : ((Nat.count P (m + 1) : ℕ) : ℝ) ≤ B := by exact_mod_cast h2
-    rw [abs_le] at h1
-    nlinarith [h1.1]
-  have hmem := Nat.nth_mem_of_infinite hinf
-  have hcnt := Nat.count_nth_of_infinite hinf
-  have hN : ∀ n : ℕ, 1 ≤ n → Nat.count P (Nat.nth P (n - 1) + 1) = n := by
-    intro n hn
-    rw [Nat.count_succ, hcnt, if_pos (hmem (n - 1))]
-    omega
-  have htop : Filter.Tendsto (fun n : ℕ => Nat.nth P (n - 1)) Filter.atTop Filter.atTop :=
-    (Nat.nth_strictMono hinf).tendsto_atTop.comp (Filter.tendsto_sub_atTop_nat 1)
-  have h1 : Filter.Tendsto (fun n : ℕ => (n : ℝ) / (Nat.nth P (n - 1) : ℝ)) Filter.atTop (nhds β) := by
-    rw [Metric.tendsto_atTop]
-    intro ε hε
-    obtain ⟨M0, hM0⟩ := hE' (ε / 2) (by positivity)
-    obtain ⟨N1, hN1⟩ := Filter.eventually_atTop.1 (htop.eventually_ge_atTop M0)
-    refine ⟨max N1 1, fun n hn => ?_⟩
-    have hn1 : 1 ≤ n := le_trans (le_max_right _ _) hn
-    have hn2 : N1 ≤ n := le_trans (le_max_left _ _) hn
-    have ha := hN1 n hn2
-    have hge1 : 1 ≤ Nat.nth P (n - 1) := (hmem (n - 1)).1
-    have hb := hM0 _ ha
-    rw [hN n hn1] at hb
-    have hapos : (0 : ℝ) < (Nat.nth P (n - 1) : ℝ) := by exact_mod_cast hge1
-    have hdiv : (n : ℝ) / (Nat.nth P (n - 1) : ℝ) - β =
-        ((n : ℝ) - β * (Nat.nth P (n - 1) : ℝ)) / (Nat.nth P (n - 1) : ℝ) := by
-      field_simp
-    rw [Real.dist_eq, hdiv, abs_div, abs_of_pos hapos, div_lt_iff₀ hapos]
-    nlinarith [hb]
-  have h2 := h1.inv₀ hβ0.ne'
-  rw [one_div]
-  refine h2.congr (fun n => ?_)
-  rw [inv_div]
-
 
 def tau (x : ℕ) : List ℕ := (sigma x).flatMap sigma
 

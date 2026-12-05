@@ -17,7 +17,6 @@ import Mathlib.Data.Nat.Prime.Basic
 
 /-! The explicit prime cutoff is from Anmol Sahu’s manuscript and the accompanying ChatGPT Astra handoff. The extracted sieve theorem and its proof are due to PastaPastaPasta, upstream pull request 2963, original commit bcea01aab3f3a3f6ba41afd1207183477f35bade. -/
 
-
 /-!
 Disproof of `OeisA69004.conjecture2.variants.without_upper_bound`.
 
@@ -169,222 +168,6 @@ private lemma factor_bound_mod4_eq3 {p : ℕ} (hp : p.Prime) (hp3 : p % 4 = 3)
     _ ≤ ((p : ℝ) / ((p : ℝ) - 1)) ^ 2 * (1 - (p : ℝ)⁻¹) := hkey
     _ ≤ ((p : ℝ) / ((p : ℝ) - 1)) ^ 2 * (1 - (p : ℝ) ^ (-s)) := by gcongr
     _ = (1 - (p : ℝ) ^ (-s)) * ((p : ℝ) / ((p : ℝ) - 1)) ^ 2 := mul_comm _ _
-
-private lemma exists_finset_primes_mod4_eq3_prod_gt (B : ℝ) :
-    ∃ S : Finset ℕ, (∀ p ∈ S, p.Prime ∧ p % 4 = 3) ∧
-      200000 ≤ ∏ p ∈ S, p ∧ B < ∏ p ∈ S, ((p : ℝ) / ((p : ℝ) - 1)) := by
-  set C : ℝ := max (max B 200000) 1
-  have hC_ge1 : 1 ≤ C := le_max_right _ _
-  have hC_pos : 0 < C := by linarith
-  suffices h : ∃ S : Finset ℕ, (∀ p ∈ S, p.Prime ∧ p % 4 = 3) ∧
-      C < ∏ p ∈ S, ((p : ℝ) / ((p : ℝ) - 1)) by
-    obtain ⟨S, hS, hprod⟩ := h
-    refine ⟨S, hS, ?_, lt_of_le_of_lt (le_trans (le_max_left B 200000) (le_max_left _ 1)) hprod⟩
-    have hle : ∏ p ∈ S, ((p : ℝ) / ((p : ℝ) - 1)) ≤ ((∏ p ∈ S, p : ℕ) : ℝ) := by
-      rw [Nat.cast_prod]
-      refine Finset.prod_le_prod (fun p hp => ?_) (fun p hp => ?_)
-      · have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (hS p hp).1.two_le
-        exact div_nonneg (by linarith) (by linarith)
-      · have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (hS p hp).1.two_le
-        rw [div_le_iff₀ (by linarith)]
-        nlinarith
-    have h200 : (200000 : ℝ) < ((∏ p ∈ S, p : ℕ) : ℝ) :=
-      lt_of_le_of_lt (le_trans (le_max_right B 200000) (le_max_left _ 1)) (lt_of_lt_of_le hprod hle)
-    exact_mod_cast h200.le
-  by_contra hnot
-  push Not at hnot
-  have hbound : ∀ s : ℝ, 1 < s → ∑' n : ℕ, (n : ℝ) ^ (-s) ≤ 2 * C ^ 2 := by
-    intro s hs
-    have hs0 : 0 < s := by linarith
-    have ht1 := EulerProduct.eulerProduct_completely_multiplicative (summable_rpowHom hs)
-    have ht2 := EulerProduct.eulerProduct_completely_multiplicative (summable_chi4RpowHom hs)
-    have hstep : ∀ N : ℕ,
-        ∏ p ∈ N.primesBelow, (1 - rpowHom s hs0 p)⁻¹ ≤
-        (2 * C ^ 2) * ∏ p ∈ N.primesBelow, (1 - chi4RpowHom s p)⁻¹ := by
-      intro N
-      set S3 := N.primesBelow.filter (fun p => p % 4 = 3)
-      have hS3 : ∀ p ∈ S3, p.Prime ∧ p % 4 = 3 := fun p hp => by
-        simp only [S3, mem_filter] at hp
-        exact ⟨Nat.prime_of_mem_primesBelow hp.1, hp.2⟩
-      have hS3_le : ∏ p ∈ S3, ((p : ℝ) / ((p : ℝ) - 1)) ≤ C := hnot S3 hS3
-      have hS3_nonneg : 0 ≤ ∏ p ∈ S3, ((p : ℝ) / ((p : ℝ) - 1)) :=
-        Finset.prod_nonneg fun p hp => by
-          have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast (hS3 p hp).1.two_le
-          exact div_nonneg (by linarith) (by linarith)
-      have hfactor : ∀ p ∈ N.primesBelow,
-          (1 - rpowHom s hs0 p)⁻¹ ≤
-            (if p = 2 then (2 : ℝ)
-             else if p % 4 = 3 then ((p : ℝ) / ((p : ℝ) - 1)) ^ 2
-             else 1) * (1 - chi4RpowHom s p)⁻¹ := by
-        intro p hp
-        have hpp : p.Prime := Nat.prime_of_mem_primesBelow hp
-        simp only [rpowHom, chi4RpowHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
-        by_cases hp2 : p = 2
-        · subst hp2
-          simp only [ite_true, Nat.cast_ofNat]
-          have hchi2 : chi4 2 = 0 := by simp [chi4]
-          rw [hchi2, zero_mul, sub_zero, inv_one, mul_one]
-          have h2s : (2 : ℝ) ^ (-s) ≤ (2 : ℝ)⁻¹ := by
-            rw [Real.rpow_neg (by norm_num)]
-            have h1 : (2 : ℝ) ^ (1 : ℝ) ≤ (2 : ℝ) ^ s :=
-              Real.rpow_le_rpow_of_exponent_le (by norm_num) hs.le
-            rw [Real.rpow_one] at h1
-            exact inv_anti₀ (by norm_num) h1
-          have hpos : 0 < 1 - (2 : ℝ) ^ (-s) := by linarith
-          rw [inv_le_iff_one_le_mul₀ hpos]
-          linarith
-        · simp only [hp2, ite_false]
-          have hodd : p % 4 = 1 ∨ p % 4 = 3 := by
-            rcases hpp.eq_two_or_odd with rfl | hodd
-            · exact (hp2 rfl).elim
-            · omega
-          rcases hodd with hp1 | hp3
-          · have hnot3 : p % 4 ≠ 3 := by omega
-            simp only [hnot3, ite_false, one_mul]
-            have hchi1 : chi4 p = 1 := by simp [chi4, hp1]
-            rw [hchi1, one_mul]
-          · simp only [hp3, ite_true]
-            have hchi3 : chi4 p = -1 := by
-              unfold chi4
-              have h1 : p % 4 ≠ 1 := by omega
-              simp [h1, hp3]
-            rw [hchi3, neg_one_mul, sub_neg_eq_add]
-            exact factor_bound_mod4_eq3 hpp hp3 hs
-      have hprod_le :
-          ∏ p ∈ N.primesBelow, (1 - rpowHom s hs0 p)⁻¹ ≤
-          (∏ p ∈ N.primesBelow,
-            (if p = 2 then (2 : ℝ)
-             else if p % 4 = 3 then ((p : ℝ) / ((p : ℝ) - 1)) ^ 2
-             else 1)) *
-          ∏ p ∈ N.primesBelow, (1 - chi4RpowHom s p)⁻¹ := by
-        rw [← Finset.prod_mul_distrib]
-        refine Finset.prod_le_prod (fun p hp => ?_) hfactor
-        have hpp : p.Prime := Nat.prime_of_mem_primesBelow hp
-        simp only [rpowHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
-        have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hpp.two_le
-        have hps : (p : ℝ) ^ (-s) < 1 := by
-          rw [Real.rpow_neg (by linarith)]
-          exact inv_lt_one_of_one_lt₀ (Real.one_lt_rpow (by linarith) hs0)
-        exact inv_nonneg.mpr (by linarith)
-      have hmid :
-          ∏ p ∈ N.primesBelow,
-            (if p = 2 then (2 : ℝ)
-             else if p % 4 = 3 then ((p : ℝ) / ((p : ℝ) - 1)) ^ 2
-             else 1) ≤ 2 * C ^ 2 := by
-        have hsplit :
-            ∏ p ∈ N.primesBelow,
-              (if p = 2 then (2 : ℝ)
-               else if p % 4 = 3 then ((p : ℝ) / ((p : ℝ) - 1)) ^ 2
-               else 1) =
-            (∏ p ∈ N.primesBelow, if p = 2 then (2 : ℝ) else 1) *
-            (∏ p ∈ N.primesBelow, if p % 4 = 3 then ((p : ℝ) / ((p : ℝ) - 1)) ^ 2 else 1) := by
-          rw [← Finset.prod_mul_distrib]
-          refine Finset.prod_congr rfl fun p _ => ?_
-          split_ifs with h1 h2
-          · omega
-          · ring
-          · ring
-          · ring
-        rw [hsplit]
-        have hpart1 : (∏ p ∈ N.primesBelow, if p = 2 then (2 : ℝ) else 1) ≤ 2 := by
-          rw [Finset.prod_ite_eq']
-          split_ifs <;> norm_num
-        have hpart2 :
-            (∏ p ∈ N.primesBelow, if p % 4 = 3 then ((p : ℝ) / ((p : ℝ) - 1)) ^ 2 else 1) ≤ C ^ 2 := by
-          rw [← Finset.prod_filter, Finset.prod_pow]
-          exact pow_le_pow_left₀ hS3_nonneg hS3_le 2
-        have hpart2_nn : 0 ≤ ∏ p ∈ N.primesBelow,
-            if p % 4 = 3 then ((p : ℝ) / ((p : ℝ) - 1)) ^ 2 else 1 :=
-          Finset.prod_nonneg fun _ _ => by split_ifs <;> positivity
-        exact mul_le_mul hpart1 hpart2 hpart2_nn (by norm_num)
-      have hchi_prod_nn : 0 ≤ ∏ p ∈ N.primesBelow, (1 - chi4RpowHom s p)⁻¹ := by
-        refine Finset.prod_nonneg fun p hp => ?_
-        have hpp : p.Prime := Nat.prime_of_mem_primesBelow hp
-        have hp2 : (2 : ℝ) ≤ p := by exact_mod_cast hpp.two_le
-        simp only [chi4RpowHom, MonoidWithZeroHom.coe_mk, ZeroHom.coe_mk]
-        have hps : (p : ℝ) ^ (-s) < 1 := by
-          rw [Real.rpow_neg (by linarith)]
-          exact inv_lt_one_of_one_lt₀ (Real.one_lt_rpow (by linarith) hs0)
-        have hle : chi4 p * (p : ℝ) ^ (-s) ≤ (p : ℝ) ^ (-s) := by
-          calc chi4 p * (p : ℝ) ^ (-s)
-              ≤ |chi4 p| * (p : ℝ) ^ (-s) := by
-                gcongr
-                exact le_abs_self _
-            _ ≤ 1 * (p : ℝ) ^ (-s) := by gcongr; exact abs_chi4_le_one p
-            _ = (p : ℝ) ^ (-s) := one_mul _
-        exact inv_nonneg.mpr (by linarith)
-      exact hprod_le.trans (mul_le_mul_of_nonneg_right hmid hchi_prod_nn)
-    have ht_rhs := ht2.const_mul (2 * C ^ 2)
-    have htsum_le : ∑' n : ℕ, rpowHom s hs0 n ≤ (2 * C ^ 2) * ∑' n : ℕ, chi4RpowHom s n :=
-      le_of_tendsto_of_tendsto ht1 ht_rhs (Eventually.of_forall hstep)
-    have hchi_le1 : ∑' n : ℕ, chi4RpowHom s n ≤ 1 := tsum_chi4_rpow_le_one hs
-    calc ∑' n : ℕ, (n : ℝ) ^ (-s)
-        = ∑' n : ℕ, rpowHom s hs0 n := rfl
-      _ ≤ (2 * C ^ 2) * ∑' n : ℕ, chi4RpowHom s n := htsum_le
-      _ ≤ (2 * C ^ 2) * 1 := by gcongr
-      _ = 2 * C ^ 2 := mul_one _
-  have hharm : ¬ Summable (fun n : ℕ => ((n : ℝ)⁻¹)) := Real.not_summable_natCast_inv
-  have hex : ∃ K : ℕ, 2 ≤ K ∧ 4 * C ^ 2 < ∑ n ∈ Finset.Icc 1 K, (n : ℝ)⁻¹ := by
-    by_contra hall
-    push Not at hall
-    apply hharm
-    refine summable_of_sum_range_le (fun n => by positivity) (c := 4 * C ^ 2 + 2) fun N => ?_
-    rcases le_or_gt N 2 with hN | hN
-    · have : Finset.range N ⊆ Finset.range 3 := Finset.range_mono (by omega)
-      calc ∑ n ∈ Finset.range N, (n : ℝ)⁻¹
-          ≤ ∑ n ∈ Finset.range 3, (n : ℝ)⁻¹ :=
-            Finset.sum_le_sum_of_subset_of_nonneg this (fun _ _ _ => by positivity)
-        _ = 3 / 2 := by simp [Finset.sum_range_succ]; norm_num
-        _ ≤ 4 * C ^ 2 + 2 := by nlinarith
-    · have hsub : Finset.range N ⊆ insert 0 (Finset.Icc 1 N) := by
-        intro x hx
-        simp only [mem_range, mem_insert, mem_Icc] at hx ⊢
-        omega
-      calc ∑ n ∈ Finset.range N, (n : ℝ)⁻¹
-          ≤ ∑ n ∈ insert 0 (Finset.Icc 1 N), (n : ℝ)⁻¹ :=
-            Finset.sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => by positivity)
-        _ = ∑ n ∈ Finset.Icc 1 N, (n : ℝ)⁻¹ := by
-            rw [Finset.sum_insert (by simp)]
-            simp
-        _ ≤ 4 * C ^ 2 := hall N (by omega)
-        _ ≤ 4 * C ^ 2 + 2 := by linarith
-  obtain ⟨K, hK2, hKsum⟩ := hex
-  have hK_real : (2 : ℝ) ≤ K := by exact_mod_cast hK2
-  have hlogK_pos : 0 < Real.log K := Real.log_pos (by linarith)
-  set s : ℝ := 1 + Real.log 2 / Real.log K
-  have hs : 1 < s := by
-    have : 0 < Real.log 2 / Real.log K := div_pos (Real.log_pos (by norm_num)) hlogK_pos
-    linarith
-  have hKs : (K : ℝ) ^ (s - 1) = 2 := by
-    have hsub : s - 1 = Real.log 2 / Real.log K := by simp [s]
-    rw [hsub, Real.rpow_def_of_pos (by linarith), mul_div_cancel₀ _ hlogK_pos.ne',
-      Real.exp_log (by norm_num)]
-  have hterm : ∀ n ∈ Finset.Icc 1 K, (1 / 2 : ℝ) * (n : ℝ)⁻¹ ≤ (n : ℝ) ^ (-s) := by
-    intro n hn
-    simp only [mem_Icc] at hn
-    have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn.1
-    have hn_le : (n : ℝ) ≤ K := by exact_mod_cast hn.2
-    have hns : (n : ℝ) ^ (s - 1) ≤ 2 := by
-      calc (n : ℝ) ^ (s - 1) ≤ (K : ℝ) ^ (s - 1) :=
-            Real.rpow_le_rpow hn_pos.le hn_le (by linarith)
-        _ = 2 := hKs
-    have hsplit : (n : ℝ) ^ (-s) = (n : ℝ)⁻¹ * ((n : ℝ) ^ (s - 1))⁻¹ := by
-      rw [← Real.rpow_neg_one (n : ℝ), ← Real.rpow_neg hn_pos.le, ← Real.rpow_add hn_pos]
-      congr 1; ring
-    rw [hsplit, one_div, mul_comm (2 : ℝ)⁻¹]
-    gcongr
-  have hsum_le_tsum : ∑ n ∈ Finset.Icc 1 K, (n : ℝ) ^ (-s) ≤ ∑' n : ℕ, (n : ℝ) ^ (-s) := by
-    have hsum_s : Summable (fun n : ℕ => (n : ℝ) ^ (-s)) := (summable_rpowHom hs).of_norm
-    exact hsum_s.sum_le_tsum (Finset.Icc 1 K) (fun n _ => Real.rpow_nonneg (Nat.cast_nonneg n) _)
-  have hfinal : 2 * C ^ 2 < ∑' n : ℕ, (n : ℝ) ^ (-s) := calc
-    2 * C ^ 2 = (1 / 2 : ℝ) * (4 * C ^ 2) := by ring
-    _ < (1 / 2 : ℝ) * ∑ n ∈ Finset.Icc 1 K, (n : ℝ)⁻¹ := by gcongr
-    _ = ∑ n ∈ Finset.Icc 1 K, (1 / 2 : ℝ) * (n : ℝ)⁻¹ := by rw [Finset.mul_sum]
-    _ ≤ ∑ n ∈ Finset.Icc 1 K, (n : ℝ) ^ (-s) := Finset.sum_le_sum hterm
-    _ ≤ ∑' n : ℕ, (n : ℝ) ^ (-s) := hsum_le_tsum
-  linarith [hbound s hs]
-
-/- ### Part 2: Sums of two squares bound and lower bound on S₁(X) -/
 
 private def rho (m : ℕ) : ℕ :=
   ((Finset.Icc 1 m ×ˢ Finset.range (m + 1)).filter fun p => p.1 ^ 2 + p.2 ^ 2 = m).card
@@ -2641,7 +2424,6 @@ theorem finite_inert_sieve_counterexample (S : Finset ℕ)
 
 end OeisA69004Disproof
 
-
 /-! A finite bound for the alternating harmonic sum of the character modulo four. -/
 
 namespace A069004ExplicitRow
@@ -2782,7 +2564,6 @@ theorem inert_convolution : character * inertWeight = oddIndicator := by
       rw [hscalar, ← pow_mul, Nat.mul_comm, pow_mul]
       norm_num
 
-
 end A069004Cutoff
 
 /-! Finite lower bounds for the odd harmonic sum used in the explicit A069004 row. -/
@@ -2827,7 +2608,6 @@ theorem explicit_odd_harmonic :
   calc
     (10000 : ℚ) ^ 2 < 1 + (400000000 : ℚ) / 4 := by norm_num
     _ ≤ _ := oddHarmonic_two_pow 400000000
-
 
 end A069004Cutoff
 
@@ -2968,7 +2748,6 @@ theorem odd_harmonic_le_inert (Y : ℕ) :
     1 (fun d _ => by exact_mod_cast weight_nonnegative d)
     (fun Z _ => A069004ExplicitRow.chiFour_harmonic_le_one Z)
   simpa only [← odd_real_divisor, mul_one] using h
-
 
 end A069004Cutoff
 
@@ -3111,7 +2890,6 @@ theorem sieve_product_bound {Y : ℕ}
     exact_mod_cast hh
   · nlinarith
 
-
 end A069004Cutoff
 
 /-! An explicit family of A069004 counterexamples. The final sieve implication is
@@ -3126,9 +2904,6 @@ open Finset
 def dyadicCutoff (k : ℕ) : ℕ := 2 * 2^k
 
 def witnessAt (Y : ℕ) : ℕ := (∏ p ∈ inertPrimesTo Y, p)^10
-
-theorem dyadicCutoff_eq_pow (k : ℕ) : dyadicCutoff k = 2^(k+1) :=
-  (pow_succ' (2 : ℕ) k).symm
 
 private theorem odd_sum_cast (m : ℕ) (h : (10000 : ℚ)^2 < oddHarmonic m) :
     (10000 : ℝ)^2 < ∑ n ∈ Icc 1 (2*m), (oddIndicator n : ℝ)/n := by
@@ -3179,9 +2954,6 @@ theorem explicit_family (Y : ℕ) (hY : (dyadicCutoff 400000000) ≤ Y) :
 theorem explicit_row : 1 < witnessAt (dyadicCutoff 400000000) ∧
     5 * OeisA69004.a (witnessAt (dyadicCutoff 400000000)) < Nat.primeCounting (witnessAt (dyadicCutoff 400000000)) :=
   explicit_family (dyadicCutoff 400000000) le_rfl
-
-
-
 
 end A069004Cutoff
 

@@ -2,13 +2,6 @@ import OMAStatements.S_oeis_a273405
 
 namespace OMA.S_oeis_a273405
 
-
-
-
-
-
-
-
 /-! ## A finite certificate: stages `0..3` on the window `[-3, 3]²` -/
 
 /-- The background (the state of every cell far from the origin). -/
@@ -112,8 +105,6 @@ def stages : List (Bool × List ℕ) :=
     (true, [127, 127, 119, 107, 119, 127, 127]),
     (true, [127, 127, 119, 99, 119, 127, 127])]
 
-
-
 /-! ## The periodic regime: the window border shows the background -/
 
 def borderOK (s : Bool × List ℕ) : Bool :=
@@ -152,7 +143,6 @@ lemma step_border (t : ℕ) (s s' : Bool × List ℕ) (hs : ∀ p, state t p = d
     rw [hs, show (fun q => state t q) = decode s from funext hs, hp, countP_const p _ s.1 hn]
     unfold decode
     rw [if_neg hw, hbg]
-
 
 lemma stages_ok : initOK (stages.getD 0 default) = true ∧
     (∀ t < 3, stepOK (stages.getD t default) (stages.getD (t + 1) default) = true) ∧
@@ -205,11 +195,6 @@ lemma state_eq (t : ℕ) : state t = sim t := by
   · obtain ⟨m, rfl⟩ : ∃ m, t = 1 + m := ⟨t - 1, by omega⟩
     rw [periodic_all m p, Nat.add_sub_cancel_left]
 
-lemma period (t : ℕ) (ht : 1 ≤ t) : state (t + 2) = state t := by
-  rw [state_eq, state_eq]
-  unfold sim stageOf
-  rw [if_neg (by omega), if_neg (by omega), show (t + 2 - 1) % 2 = (t - 1) % 2 by omega]
-
 /-- The background bit shown at time `t ≥ 1`. -/
 def bgOf (t : ℕ) : Bool := (stages.getD (1 + (t - 1) % 2) default).1
 
@@ -241,19 +226,6 @@ lemma v4 : a 4 = 77 := vals 4 (by norm_num)
 lemma v5 : a 5 = 116 := vals 5 (by norm_num)
 lemma v6 : a 6 = 165 := vals 6 (by norm_num)
 lemma v7 : a 7 = 220 := vals 7 (by norm_num)
-lemma v8 : a 8 = 285 := vals 8 (by norm_num)
-lemma v9 : a 9 = 356 := vals 9 (by norm_num)
-lemma v10 : a 10 = 437 := vals 10 (by norm_num)
-lemma v11 : a 11 = 524 := vals 11 (by norm_num)
-lemma v12 : a 12 = 621 := vals 12 (by norm_num)
-lemma v13 : a 13 = 724 := vals 13 (by norm_num)
-lemma v14 : a 14 = 837 := vals 14 (by norm_num)
-lemma v15 : a 15 = 956 := vals 15 (by norm_num)
-lemma v16 : a 16 = 1085 := vals 16 (by norm_num)
-lemma v17 : a 17 = 1220 := vals 17 (by norm_num)
-
-/-! ## Counting ON cells: outside the window every cell shows the background -/
-
 /-- The number of ON cells of stage `n` in the square `[-n, n]²`. -/
 def cnt (n : ℕ) : ℕ :=
   ∑ x ∈ Finset.range (2 * n + 1), ∑ y ∈ Finset.range (2 * n + 1),
@@ -312,7 +284,6 @@ lemma cnt_eq (n : ℕ) (hn : 3 ≤ n) :
   push_cast
   ring
 
-
 lemma cntn0 (n : ℕ) (h1 : 3 ≤ n) (h2 : n % 2 = 0) :
     (cnt n : ℚ) = 1 * (2 * (n : ℚ) + 1) ^ 2 + (-4 : ℚ) := by
   have hk : 1 + (n - 1) % 2 = 2 := by omega
@@ -330,7 +301,6 @@ lemma cntn0 (n : ℕ) (h1 : 3 ≤ n) (h2 : n % 2 = 0) :
   rw [hc, h]
   push_cast
   ring
-
 
 lemma cntn1 (n : ℕ) (h1 : 3 ≤ n) (h2 : n % 2 = 1) :
     (cnt n : ℚ) = 1 * (2 * (n : ℚ) + 1) ^ 2 + (-5 : ℚ) := by
@@ -350,14 +320,11 @@ lemma cntn1 (n : ℕ) (h1 : 3 ≤ n) (h2 : n % 2 = 1) :
   push_cast
   ring
 
-
 lemma cfn0 (n : ℕ) (h1 : 3 ≤ n) (h2 : n % 2 = 0) :
     (a n : ℚ) = 1 * (2 * (n : ℚ) + 1) ^ 2 + (-4 : ℚ) := cntn0 n h1 h2
 
-
 lemma cfn1 (n : ℕ) (h1 : 3 ≤ n) (h2 : n % 2 = 1) :
     (a n : ℚ) = 1 * (2 * (n : ℚ) + 1) ^ 2 + (-5 : ℚ) := cntn1 n h1 h2
-
 
 /-- a(n) = ((-1)^n+8*n+8*n^2-7)/2 for n>0 -/
 theorem closed0 (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = ((((((-(1 : ℚ)) ^ n) + ((8 : ℚ) * (n : ℚ))) + ((8 : ℚ) * ((n : ℚ) ^ 2))) - (7 : ℚ)) / (2 : ℚ)) := by
@@ -375,7 +342,6 @@ theorem closed0 (n : ℕ) (hn : 1 ≤ n) : (a n : ℚ) = ((((((-(1 : ℚ)) ^ n) 
       push_cast at c0 ⊢
       linear_combination (1 / (1 : ℚ)) * c0
 
-
 /-- a(n) = 4*n^2+4*n-3 for n>0 and even -/
 theorem closed1 (n : ℕ) (hn : 1 ≤ n) (hp : n % 2 = 0) : (a n : ℚ) = ((((4 : ℚ) * ((n : ℚ) ^ 2)) + ((4 : ℚ) * (n : ℚ))) - (3 : ℚ)) := by
   rcases Nat.lt_or_ge n 3 with hlt | hge
@@ -388,7 +354,6 @@ theorem closed1 (n : ℕ) (hn : 1 ≤ n) (hp : n % 2 = 0) : (a n : ℚ) = ((((4 
       linear_combination (1 / (1 : ℚ)) * c0
     · omega
 
-
 /-- a(n) = 4*(n^2+n-1) for n>0 and odd -/
 theorem closed2 (n : ℕ) (hn : 1 ≤ n) (hp : n % 2 = 1) : (a n : ℚ) = ((4 : ℚ) * ((((n : ℚ) ^ 2) + (n : ℚ)) - (1 : ℚ))) := by
   rcases Nat.lt_or_ge n 3 with hlt | hge
@@ -400,7 +365,6 @@ theorem closed2 (n : ℕ) (hn : 1 ≤ n) (hp : n % 2 = 1) : (a n : ℚ) = ((4 : 
       try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 ⊢
       push_cast at c0 ⊢
       linear_combination (1 / (1 : ℚ)) * c0
-
 
 /-- a(n) = 2*a(n-1)-2*a(n-3)+a(n-4) for n>4 -/
 theorem recurrence3 (n : ℕ) (hn : 5 ≤ n) : (a n : ℤ) = ((((2 : ℤ) * (a (n - 1) : ℤ)) - ((2 : ℤ) * (a (n - 3) : ℤ))) + (a (n - 4) : ℤ)) := by
@@ -430,7 +394,6 @@ theorem recurrence3 (n : ℕ) (hn : 5 ≤ n) : (a n : ℤ) = ((((2 : ℤ) * (a (
       try simp only [pow_add, pow_mul, neg_one_sq, one_pow, mul_one, one_mul] at c0 c1 c3 c4 ⊢
       push_cast at c0 c1 c3 c4 ⊢
       linear_combination (1 / (1 : ℚ)) * c0 + (-((2 : ℚ)) / (1 : ℚ)) * c1 + (-((-2 : ℚ)) / (1 : ℚ)) * c3 + (-((1 : ℚ)) / (1 : ℚ)) * c4
-
 
 lemma gfrec4 (n : ℕ) (hn : 5 ≤ n) : (a n : ℚ) = ((2 : ℚ)) * (a (n - 1) : ℚ) + ((-2 : ℚ)) * (a (n - 3) : ℚ) + ((1 : ℚ)) * (a (n - 4) : ℚ) := by
   rcases Nat.lt_or_ge n 7 with hlt | hge
@@ -479,22 +442,7 @@ theorem gf4 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1+2*X+13*X ^ 2+4*X ^ 3-4
       linear_combination ((1 : ℚ)) * hr
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
-
-open PowerSeries in
-/-- All the proved formula lines of the entry, together. -/
-theorem formulas :
-    (∀ n : ℕ, 1 ≤ n → (a n : ℚ) = ((((((-(1 : ℚ)) ^ n) + ((8 : ℚ) * (n : ℚ))) + ((8 : ℚ) * ((n : ℚ) ^ 2))) - (7 : ℚ)) / (2 : ℚ))) ∧
-    (∀ n : ℕ, 1 ≤ n → n % 2 = 0 → (a n : ℚ) = ((((4 : ℚ) * ((n : ℚ) ^ 2)) + ((4 : ℚ) * (n : ℚ))) - (3 : ℚ))) ∧
-    (∀ n : ℕ, 1 ≤ n → n % 2 = 1 → (a n : ℚ) = ((4 : ℚ) * ((((n : ℚ) ^ 2) + (n : ℚ)) - (1 : ℚ)))) ∧
-    (∀ n : ℕ, 5 ≤ n → (a n : ℤ) = ((((2 : ℤ) * (a (n - 1) : ℤ)) - ((2 : ℤ) * (a (n - 3) : ℤ))) + (a (n - 4) : ℤ))) ∧
-    (PowerSeries.mk (fun n => (a n : ℚ)) = ((1+2*X+13*X ^ 2+4*X ^ 3-4*X ^ 4)) * (((1-X) ^ 3*(1+X)))⁻¹) :=
-  ⟨closed0, closed1, closed2, recurrence3, gf4⟩
-
-
-/-! ## The statement's definitions and the bridge -/
-
 open PowerSeries
-
 
 /-- The site's problem, as stated in `main`. -/
 theorem conj :

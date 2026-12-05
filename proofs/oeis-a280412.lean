@@ -2,13 +2,6 @@ import OMAStatements.S_oeis_a280412
 
 namespace OMA.S_oeis_a280412
 
-
-
-
-
-
-
-
 /-! ## A finite certificate: stages `0..2` on the window `[-2, 2]²` -/
 
 /-- The background (the state of every cell far from the origin). -/
@@ -111,8 +104,6 @@ def stages : List (Bool × List ℕ) :=
     (true, [31, 31, 27, 31, 31]),
     (false, [0, 0, 4, 0, 0])]
 
-
-
 /-! ## The periodic regime: the window border shows the background -/
 
 def borderOK (s : Bool × List ℕ) : Bool :=
@@ -151,7 +142,6 @@ lemma step_border (t : ℕ) (s s' : Bool × List ℕ) (hs : ∀ p, state t p = d
     rw [hs, show (fun q => state t q) = decode s from funext hs, hp, countP_const p _ s.1 hn]
     unfold decode
     rw [if_neg hw, hbg]
-
 
 lemma stages_ok : initOK (stages.getD 0 default) = true ∧
     (∀ t < 2, stepOK (stages.getD t default) (stages.getD (t + 1) default) = true) ∧
@@ -239,17 +229,6 @@ lemma v3 : a 3 = 14 := vals 3 (by norm_num)
 lemma v4 : a 4 = 1 := vals 4 (by norm_num)
 lemma v5 : a 5 = 62 := vals 5 (by norm_num)
 lemma v6 : a 6 = 1 := vals 6 (by norm_num)
-lemma v7 : a 7 = 254 := vals 7 (by norm_num)
-lemma v8 : a 8 = 1 := vals 8 (by norm_num)
-lemma v9 : a 9 = 1022 := vals 9 (by norm_num)
-lemma v10 : a 10 = 1 := vals 10 (by norm_num)
-lemma v11 : a 11 = 4094 := vals 11 (by norm_num)
-lemma v12 : a 12 = 1 := vals 12 (by norm_num)
-lemma v13 : a 13 = 16382 := vals 13 (by norm_num)
-lemma v14 : a 14 = 1 := vals 14 (by norm_num)
-lemma v15 : a 15 = 65534 := vals 15 (by norm_num)
-lemma v16 : a 16 = 1 := vals 16 (by norm_num)
-
 lemma low_form (n : ℕ) :
     a n = ∑ d ∈ Finset.range (n + 1), if state n (-(d : ℤ), 0) then 2 ^ d else 0 := by
   unfold a
@@ -260,7 +239,6 @@ lemma low_form (n : ℕ) :
   congr 2
   push_cast [show d ≤ n by omega]
   ring
-
 
 lemma rel (n : ℕ) (hn : 2 ≤ n) :
     a (n + 2) = a n + (if bgOf n then ∑ j ∈ Finset.range 2, 2 ^ (n + 1 + j) else 0) := by
@@ -274,7 +252,6 @@ lemma rel (n : ℕ) (hn : 2 ≤ n) :
     rw [outside n (by omega) _ (by unfold W; push_cast; omega)]
   rw [Finset.sum_congr rfl h]
   cases bgOf n <;> simp
-
 
 lemma cf0 (m : ℕ) : ((2 : ℚ) - 1) * (a (2 + 2 * m) : ℚ) = 0 * (2 : ℚ) ^ (2 + 2 * m + 1) + (1 : ℚ) := by
   have hb : ∀ m, bgOf (2 + 2 * m) = false := by
@@ -296,7 +273,6 @@ lemma cfn0 (n : ℕ) (h1 : 2 ≤ n) (h2 : n % 2 = 0) : ((2 : ℚ) - 1) * (a n : 
   obtain ⟨m, rfl⟩ : ∃ m, n = 2 + 2 * m := ⟨(n - 2) / 2, by omega⟩
   exact cf0 m
 
-
 lemma cf1 (m : ℕ) : ((2 : ℚ) - 1) * (a (3 + 2 * m) : ℚ) = 1 * (2 : ℚ) ^ (3 + 2 * m + 1) + (-2 : ℚ) := by
   have hb : ∀ m, bgOf (3 + 2 * m) = true := by
     intro m
@@ -316,7 +292,6 @@ lemma cf1 (m : ℕ) : ((2 : ℚ) - 1) * (a (3 + 2 * m) : ℚ) = 1 * (2 : ℚ) ^ 
 lemma cfn1 (n : ℕ) (h1 : 2 ≤ n) (h2 : n % 2 = 1) : ((2 : ℚ) - 1) * (a n : ℚ) = 1 * (2 : ℚ) ^ (n + 1) + (-2 : ℚ) := by
   obtain ⟨m, rfl⟩ : ∃ m, n = 3 + 2 * m := ⟨(n - 3) / 2, by omega⟩
   exact cf1 m
-
 
 lemma gfrec0 (n : ℕ) (hn : 4 ≤ n) : (a n : ℚ) = ((5 : ℚ)) * (a (n - 2) : ℚ) + ((-4 : ℚ)) * (a (n - 4) : ℚ) := by
   rcases Nat.lt_or_ge n 6 with hlt | hge
@@ -361,7 +336,6 @@ theorem gf0 : PowerSeries.mk (fun n => (a n : ℚ)) = ((1 + 2*X - 4*X ^ 2 + 4*X 
       linear_combination ((1 : ℚ)) * hr
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
-
 /-- a(n) = 5*a(n-2) - 4*a(n-4) -/
 theorem recurrence1 (n : ℕ) (hn : 4 ≤ n) : (a n : ℤ) = (((5 : ℤ) * (a (n - 2) : ℤ)) - ((4 : ℤ) * (a (n - 4) : ℤ))) := by
   qify
@@ -379,7 +353,6 @@ theorem closed2 (n : ℕ) (hp : n % 2 = 0) : (a n : ℚ) = (1 : ℚ) := by
       linear_combination (1 / ((2 : ℚ) - 1)) * c0
     · omega
 
-
 /-- a(n) = 2^(n+1) - 2 for n odd -/
 theorem closed3 (n : ℕ) (hp : n % 2 = 1) : (a n : ℚ) = (((2 : ℚ) ^ (n + 1)) - (2 : ℚ)) := by
   rcases Nat.lt_or_ge n 2 with hlt | hge
@@ -392,21 +365,7 @@ theorem closed3 (n : ℕ) (hp : n % 2 = 1) : (a n : ℚ) = (((2 : ℚ) ^ (n + 1)
       push_cast at c0 ⊢
       linear_combination (1 / ((2 : ℚ) - 1)) * c0
 
-
-open PowerSeries in
-/-- All the proved formula lines of the entry, together. -/
-theorem formulas :
-    (PowerSeries.mk (fun n => (a n : ℚ)) = ((1 + 2*X - 4*X ^ 2 + 4*X ^ 3)) * (((1 - 2*X)*(1 + 2*X)*(1 - X)*(1 + X)))⁻¹) ∧
-    (∀ n : ℕ, 4 ≤ n → (a n : ℤ) = (((5 : ℤ) * (a (n - 2) : ℤ)) - ((4 : ℤ) * (a (n - 4) : ℤ)))) ∧
-    (∀ n : ℕ, n % 2 = 0 → (a n : ℚ) = (1 : ℚ)) ∧
-    (∀ n : ℕ, n % 2 = 1 → (a n : ℚ) = (((2 : ℚ) ^ (n + 1)) - (2 : ℚ))) :=
-  ⟨gf0, recurrence1, closed2, closed3⟩
-
-
-/-! ## The statement's definitions and the bridge -/
-
 open PowerSeries
-
 
 /-- The site's problem, as stated in `main`. -/
 theorem conj :
