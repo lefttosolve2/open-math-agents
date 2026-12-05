@@ -1,31 +1,18 @@
 import OMAReductions.R_Erdos101_erdos_101_R3_H2_R3_H2_R3_H3_R2_H2_R3
 
-open MvPolynomial
-
-namespace OMAHelper
-
-private theorem tdeg_le {R : Type*} [CommSemiring R] {n : ℕ} (p : MvPolynomial (Fin n) R) (B : ℕ)
-    (h : ∀ m ∈ p.support, m.degree ≤ B) : p.totalDegree ≤ B := Finset.sup_le h
-
-private theorem tdeg_pderiv_le {R : Type*} [CommSemiring R] {n : ℕ} (i : Fin n)
-    (q : MvPolynomial (Fin n) R) : (pderiv i q).totalDegree ≤ q.totalDegree := by
-  apply tdeg_le
-  intro m hm
-  rw [mem_support_iff, coeff_pderiv] at hm
-  have h1 : m + Finsupp.single i 1 ∈ q.support := by
-    rw [mem_support_iff]; intro h; rw [h, zero_mul] at hm; exact hm rfl
-  have := le_totalDegree h1
-  change (m + Finsupp.single i 1).degree ≤ _ at this
-  rw [map_add, Finsupp.degree_single] at this
-  omega
-
-end OMAHelper
-
-
--- Step Erdos101.erdos_101.R3.H2.R3.H2.R3.H3.R2.H2.R3.H3: hypothesis H3 of reduction Erdos101.erdos_101.R3.H2.R3.H2.R3.H3.R2.H2.R3
--- Credit: @<handle>
--- H3 := ∀ F : MvPolynomial (Fin 2) ℝ, (MvPolynomial.pderiv 0 F).totalDegree ≤ F.totalDegree
-
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R3_H2_R3_H3_R2_H2_R3.H3 := by
   intro F
-  exact OMAHelper.tdeg_pderiv_le 0 F
+  have hmono : ∀ {f g : Fin 2 →₀ ℕ}, f ≤ g →
+      f.sum (fun _ e => e) ≤ g.sum (fun _ e => e) := by
+    intro f g hfg
+    classical
+    rw [Finsupp.sum, Finsupp.sum]
+    refine le_trans (Finset.sum_le_sum_of_subset_of_nonneg (Finsupp.support_mono hfg)
+      (fun i _ _ => Nat.zero_le _)) ?_
+    exact Finset.sum_le_sum (fun i _ => (Finsupp.le_def.mp hfg) i)
+  conv_lhs => rw [MvPolynomial.as_sum F]
+  simp only [map_sum]
+  refine MvPolynomial.totalDegree_finsetSum_le fun v hv => ?_
+  rw [MvPolynomial.pderiv_monomial]
+  exact le_trans (MvPolynomial.totalDegree_monomial_le _ _)
+    (le_trans (hmono tsub_le_self) (MvPolynomial.le_totalDegree hv))
