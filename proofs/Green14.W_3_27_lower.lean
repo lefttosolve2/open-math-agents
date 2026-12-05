@@ -34,88 +34,88 @@ color-0 progression of length `k` or a color-1 progression of length `r`.
 
 This is deliberately only an existence theorem; its bound is the enormous
 Hales--Jewett bound and is not intended for computation. -/
-theorem nonempty (k r : ℕ) :
+theorem q1 (k r : ℕ) :
     (mixedMonoAPGuaranteeSet k r).Nonempty := by
   let m := max k r
   obtain ⟨ι,instι,hι⟩ :=
     Combinatorics.Line.exists_mono_in_high_dimension (Fin m) (Fin 2)
   let _ : Fintype ι := instι
   let N := Fintype.card ι*(m-1)+1
-  let wordPoint (v : ι → Fin m) : Icc 1 N :=
+  let z2 (v : ι → Fin m) : Icc 1 N :=
     ⟨1+∑ i, (v i : ℕ), by
-      have bound : ∑ i, (v i : ℕ) ≤ ∑ _i : ι, (m-1) :=
+      have z7 : ∑ i, (v i : ℕ) ≤ ∑ _i : ι, (m-1) :=
         Finset.sum_le_sum fun i _ => Nat.le_pred_of_lt (v i).isLt
-      rw [show (∑ _i : ι, (m-1)) = Fintype.card ι*(m-1) by simp] at bound
+      rw [show (∑ _i : ι, (m-1)) = Fintype.card ι*(m-1) by simp] at z7
       dsimp [N]
       constructor <;> omega⟩
-  refine ⟨N, fun coloring => ?_⟩
-  obtain ⟨line,color,mono⟩ := hι (fun v => coloring (wordPoint v))
-  let d : ℕ := ∑ i, if line.idxFun i=none then 1 else 0
-  let b : ℕ := ∑ i, ((line.idxFun i).map Fin.val).getD 0
-  have pos : 0<d := by
-    obtain ⟨i,hi⟩ := line.proper
+  refine ⟨N, fun z3 => ?_⟩
+  obtain ⟨z1,color,mono⟩ := hι (fun v => z3 (z2 v))
+  let d : ℕ := ∑ i, if z1.idxFun i=none then 1 else 0
+  let b : ℕ := ∑ i, ((z1.idxFun i).map Fin.val).getD 0
+  have z10 : 0<d := by
+    obtain ⟨i,hi⟩ := z1.proper
     exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨i,Finset.mem_univ _,by simp [hi]⟩
-  have linear (x : Fin m) : ∑ i, (line x i : ℕ) = b+(x:ℕ)*d := by
+  have z6 (x : Fin m) : ∑ i, (z1 x i : ℕ) = b+(x:ℕ)*d := by
     dsimp only [b,d]
     rw [Finset.mul_sum,← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl
     intro i _
-    cases h : line.idxFun i <;> simp [Combinatorics.Line.coe_apply,h]
-  have build (q : ℕ) (hq : q ≤ m) : ∃ s : Finset (Icc 1 N),
-      ({(z : ℕ) | z ∈ s}).IsAPOfLength q ∧ ∀ z ∈ s, coloring z=color := by
-    let point (i : Fin q) := wordPoint (line (Fin.castLE hq i))
-    let value (i : Fin q) := 1+b+i.val*d
-    have val (i : Fin q) : (point i : ℕ)=value i := by
-      change 1+(∑ j, (line (Fin.castLE hq i) j : ℕ))=1+b+i.val*d
-      rw [linear]
+    cases h : z1.idxFun i <;> simp [Combinatorics.Line.coe_apply,h]
+  have z4 (q : ℕ) (hq : q ≤ m) : ∃ s : Finset (Icc 1 N),
+      ({(z : ℕ) | z ∈ s}).IsAPOfLength q ∧ ∀ z ∈ s, z3 z=color := by
+    let z5 (i : Fin q) := z2 (z1 (Fin.castLE hq i))
+    let z0 (i : Fin q) := 1+b+i.val*d
+    have val (i : Fin q) : (z5 i : ℕ)=z0 i := by
+      change 1+(∑ j, (z1 (Fin.castLE hq i) j : ℕ))=1+b+i.val*d
+      rw [z6]
       simp [Nat.add_assoc]
-    have inj : Function.Injective value := by
-      intro i j hij
-      exact Fin.ext (Nat.eq_of_mul_eq_mul_right pos (by simpa [value] using hij))
-    let s := Finset.univ.image point
-    have es : ({(z : ℕ) | z ∈ s} : Set ℕ)=Set.range value := by
+    have z9 : Function.Injective z0 := by
+      intro i j z8
+      exact Fin.ext (Nat.eq_of_mul_eq_mul_right z10 (by simpa [z0] using z8))
+    let s := Finset.univ.image z5
+    have es : ({(z : ℕ) | z ∈ s} : Set ℕ)=Set.range z0 := by
       ext z
       simp [s, ← val, Set.mem_range]
     refine ⟨s,?_,?_⟩
     · rw [es]
       refine ⟨1+b,d,?_,?_⟩
-      · rw [ENat.card_coe_set_eq,←Set.image_univ,inj.encard_image]
+      · rw [ENat.card_coe_set_eq,←Set.image_univ,z9.encard_image]
         simp
       · ext z
         constructor
         · rintro ⟨i,rfl⟩
-          exact ⟨i.val,by exact_mod_cast i.isLt,by simp [value]⟩
+          exact ⟨i.val,by exact_mod_cast i.isLt,by simp [z0]⟩
         · rintro ⟨i,hi,rfl⟩
-          exact ⟨⟨i,by exact_mod_cast hi⟩,by simp [value]⟩
+          exact ⟨⟨i,by exact_mod_cast hi⟩,by simp [z0]⟩
     · intro z hz
       obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hz
       exact mono (Fin.castLE hq i)
   fin_cases color
-  · exact Or.inl (build k (le_max_left k r))
-  · exact Or.inr (build r (le_max_right k r))
+  · exact Or.inl (z4 k (le_max_left k r))
+  · exact Or.inr (z4 r (le_max_right k r))
 
 
 
 /-- Bit i of starts m d j records that i through i+j*d all belong to m. -/
-private def starts (m d : ℕ) : ℕ → ℕ
+private def q2 (m d : ℕ) : ℕ → ℕ
   | 0 => m
-  | j+1 => starts m d j &&& (m >>> ((j+1)*d))
+  | j+1 => q2 m d j &&& (m >>> ((j+1)*d))
 
-private theorem start_bit {m d a j : ℕ} (h : ∀ i ≤ j, m.testBit (a + i*d)) :
-    (starts m d j).testBit a := by
+private theorem q3 {m d a j : ℕ} (h : ∀ i ≤ j, m.testBit (a + i*d)) :
+    (q2 m d j).testBit a := by
   induction j with
-  | zero => simpa [starts] using h 0 le_rfl
+  | zero => simpa [q2] using h 0 le_rfl
   | succ j ih =>
-    simp only [starts, Nat.testBit_and, Nat.testBit_shiftRight, Bool.and_eq_true]
+    simp only [q2, Nat.testBit_and, Nat.testBit_shiftRight, Bool.and_eq_true]
     exact ⟨ih fun i hi => h i (by omega), by simpa [Nat.add_comm] using h (j+1) le_rfl⟩
 
-private def clear (N k m : ℕ) : Bool :=
-  (List.range ((N-1)/(k-1))).all fun d => starts m (d+1) (k-1) == 0
+private def q4 (N k m : ℕ) : Bool :=
+  (List.range ((N-1)/(k-1))).all fun d => q2 m (d+1) (k-1) == 0
 
 /-- If every progression of length `k` in `{0, ..., N-1}` misses the bits of `m`, then no
 progression of length `k` in `{1, ..., M}`, `M ≤ N`, has color `c` when color `c` lies inside `m`. -/
-theorem noAP {M N k m : ℕ} {f : ℕ → Fin 2} {c : Fin 2} (hMN : M ≤ N) (hk : 2 ≤ k)
-    (hc : clear N k m) (hm : ∀ i < N, f i = c → m.testBit i) :
+theorem q5 {M N k m : ℕ} {f : ℕ → Fin 2} {c : Fin 2} (hMN : M ≤ N) (hk : 2 ≤ k)
+    (hc : q4 N k m) (hm : ∀ i < N, f i = c → m.testBit i) :
     ¬ ∃ s : Finset (Icc 1 M), {(x : ℕ) | x ∈ s}.IsAPOfLength k ∧ ∀ x ∈ s, f (x - 1) = c := by
   rintro ⟨s, ⟨a, d, h1, h2⟩, hs⟩
   have mem (i) (hi : i < k) : ∃ x ∈ s, (x : ℕ) = a + i * d := by
@@ -130,12 +130,12 @@ theorem noAP {M N k m : ℕ} {f : ℕ → Fin 2} {c : Fin 2} (hMN : M ≤ N) (hk
   obtain ⟨y, -, el⟩ := mem (k-1) (by omega)
   have := x.2.1
   have := y.2.2
-  have := start_bit (m := m) (a := a-1) (j := k-1) (d := d) fun i hi => by
+  have := q3 (m := m) (a := a-1) (j := k-1) (d := d) fun i hi => by
     obtain ⟨x, hx, e⟩ := mem i (by omega)
     have := x.2.2
     have := Nat.mul_le_mul_right d hi
     exact hm _ (by omega) (by convert hs x hx using 2; omega)
-  have hle := (Nat.le_div_iff_mul_le (show 0 < k-1 by omega)).2
+  have z11 := (Nat.le_div_iff_mul_le (show 0 < k-1 by omega)).2
     (show d*(k-1) ≤ N-1 by rw [Nat.mul_comm]; omega)
   have hz := List.all_eq_true.1 hc (d-1) (List.mem_range.2 (by omega))
   simp [Nat.sub_add_cancel hd] at hz
@@ -143,16 +143,14 @@ theorem noAP {M N k m : ℕ} {f : ℕ → Fin 2} {c : Fin 2} (hMN : M ≤ N) (hk
 
 end Green14
 
-namespace OMA.GreenCertificate
-private def red : ℕ := 0x800040004000020102000001682202000100800004100c4000008002040110000020002001800004a08800022500004010003200000b411010000a040000208062000004001020088008010001000c000024044000012800020000411000000
-private def f (i : ℕ) : Fin 2 := if red.testBit i then 0 else 1
-end OMA.GreenCertificate
+private def q6 : ℕ := 0x800040004000020102000001682202000100800004100c4000008002040110000020002001800004a08800022500004010003200000b411010000a040000208062000004001020088008010001000c000024044000012800020000411000000
+private def f (i : ℕ) : Fin 2 := if q6.testBit i then 0 else 1
 
-open Green14 OMA.GreenCertificate in
+open Green14 in
 theorem OMA.solution : type_of% @Green14.W_3_27_lower :=
-  le_csInf (nonempty 3 27) fun M hM => not_lt.1 fun hM' => by
+  le_csInf (q1 3 27) fun M hM => not_lt.1 fun z0 => by
     rcases hM fun x => f (x - 1) with h | h
-    · exact noAP (N := 769) (m := red) (by omega) (by decide) (by decide +kernel)
+    · exact q5 (N := 769) (m := q6) (by omega) (by decide) (by decide +kernel)
         (fun i _ h => by simpa [f] using h) h
-    · exact noAP (N := 769) (m := (2^769-1) ^^^ red) (by omega) (by decide) (by decide +kernel)
+    · exact q5 (N := 769) (m := (2^769-1) ^^^ q6) (by omega) (by decide) (by decide +kernel)
         (fun i hi h => by simpa [f, Nat.testBit_xor, hi] using h) h

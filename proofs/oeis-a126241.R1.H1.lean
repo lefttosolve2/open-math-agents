@@ -6,8 +6,6 @@ by induction on `d`, since `2 T(m) = m` for even `m` and `2 T(m) = 3m + 1 ≥ 3m
 drop `T^d(n) < n` then forces `3^u < 2^d`. Before a coefficient stopping time, `2^e ≤ 3^u` gives
 `n ≤ T^e(n)`. -/
 
-namespace OMA.A126241H1
-
 open OMA.S_oeis_a126241
 
 lemma oddSteps_succ (n d : ℕ) :
@@ -42,9 +40,8 @@ lemma terras (n : ℕ) : ∀ d, 3 ^ oddSteps n d * n ≤ 2 ^ d * T^[d] n := by
       rw [e, pow_succ]
       nlinarith [Nat.zero_le (2 ^ d)]
 
-theorem main (n : ℕ) (_hn : 2 ≤ n) (d : ℕ) :
-    (IsDropTime n d → 3 ^ oddSteps n d < 2 ^ d) ∧
-    (IsCoefTime n d → 1 ≤ d ∧ ∀ e, 1 ≤ e → e < d → n ≤ T^[e] n) := by
+theorem OMA.solution : OMA.R_oeis_a126241_R1.H1 := by
+  intro n _hn d
   constructor
   · rintro ⟨-, hlt, -⟩
     have h := terras n d
@@ -61,7 +58,3 @@ theorem main (n : ℕ) (_hn : 2 ≤ n) (d : ℕ) :
       have h2 : 2 ^ e * n ≤ 3 ^ oddSteps n e * n := Nat.mul_le_mul_right n (hle e hed)
       exact Nat.le_of_mul_le_mul_left (h2.trans h1) (by positivity)
 
-end OMA.A126241H1
-
-theorem OMA.solution : OMA.R_oeis_a126241_R1.H1 :=
-  OMA.A126241H1.main

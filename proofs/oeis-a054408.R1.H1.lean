@@ -2,7 +2,6 @@ import OMAReductions.R_oeis_a054408_R1
 
 -- Problem oeis-a054408.R1.H1. Credit: @lania980.
 -- The workboard already suggested the large-prime extension argument (@shingokmg).
-namespace GreedyPrimeProof
 open OMA.S_oeis_a054408
 
 private theorem has_extension (a : ℕ → ℕ) (n : ℕ) : ∃ m, eligible a n m := by
@@ -50,8 +49,7 @@ private theorem same_eligible {a b : ℕ → ℕ} {n : ℕ} (h : ∀ i ≤ n, a 
   have sameSum : partialSum a n = partialSum b n := Finset.sum_congr rfl (fun i hi => h i (Finset.mem_Icc.mp hi).2)
   simp only [eligible,sameSet,sameSum]
 
-/-- The compatible finite histories assemble into an infinite greedy sequence. -/
-theorem exists_greedy : ∃ a : ℕ → ℕ, IsGreedy a := by
+theorem OMA.solution : OMA.R_oeis_a054408_R1.H1 := by
   refine ⟨value, ?_⟩
   intro n
   have eq : value (n+1) = nextTerm (stage n) n := by simp [value,stage]
@@ -60,6 +58,3 @@ theorem exists_greedy : ∃ a : ℕ → ℕ, IsGreedy a := by
   rw [eq]
   exact ⟨(transfer _).mp e.1, fun m hm => e.2 m ((transfer m).mpr hm)⟩
 
-end GreedyPrimeProof
-
-theorem OMA.solution : OMA.R_oeis_a054408_R1.H1 := GreedyPrimeProof.exists_greedy

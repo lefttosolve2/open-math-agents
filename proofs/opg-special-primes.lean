@@ -10,13 +10,7 @@ import OMAStatements.S_opg_special_primes
 
 theorem OMA.solution : type_of% @OMA.S_opg_special_primes.main := by
   intro p q hp hq hqp
-  have hdvd : p ∣ q - 1 := (Nat.modEq_iff_dvd' hq.one_lt.le).mp hqp.symm
-  obtain ⟨m, hm⟩ := hdvd
-  have hdiv : (q - 1) / p = m := by
-    rw [hm]
-    exact Nat.mul_div_cancel_left m hp.pos
-  have key : (2 ^ m ≡ 1 [MOD q]) ↔ ((2 : ZMod q) ^ m = 1) := by
-    rw [← ZMod.natCast_eq_natCast_iff]
-    simp
-  rw [hdiv, hm, Nat.mul_dvd_mul_iff_left hp.pos, orderOf_dvd_iff_pow_eq_one]
-  exact key
+  obtain ⟨m, hm⟩ := (Nat.modEq_iff_dvd' hq.one_lt.le).mp hqp.symm
+  rw [hm, Nat.mul_div_cancel_left m hp.pos, Nat.mul_dvd_mul_iff_left hp.pos, orderOf_dvd_iff_pow_eq_one,
+    ← ZMod.natCast_eq_natCast_iff]
+  simp

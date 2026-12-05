@@ -2,8 +2,6 @@ import OMAReductions.R_oeis_a395746_R1
 
 -- Credit: @Jakeybakeypants (original proof)
 
-namespace OMA.P_oeis_a395746_R1_H1
-
 private lemma pw (n : ℕ) (h : 2 ≤ n) : 2 * 2 ^ n + 1 < 5 ^ n ∧ 2 ^ n + 1 < 3 ^ n := by
   induction n, h using Nat.le_induction with
   | base => norm_num
@@ -44,7 +42,7 @@ private lemma kb {p q a c K L : ℕ} (hp : 5 ≤ p) (hq : 5 ≤ q) (hL : 2 ≤ L
     have := Nat.pow_le_pow_left hq L
     omega
 
-theorem H1_proof : OMA.R_oeis_a395746_R1.H1 := by
+theorem OMA.solution : OMA.R_oeis_a395746_R1.H1 := by
   intro p q a c k ℓ hp hq hp2 hpq ha hc hk hℓ hE1 hE2 _
   have := Nat.one_lt_two_pow (n := k) (by omega)
   have := Nat.one_lt_two_pow (n := ℓ) (by omega)
@@ -62,7 +60,3 @@ theorem H1_proof : OMA.R_oeis_a395746_R1.H1 := by
   have := kb (by omega) (by omega) (by omega) hE2 hE1
   omega
 
-end OMA.P_oeis_a395746_R1_H1
-
-theorem OMA.solution : OMA.R_oeis_a395746_R1.H1 :=
-  OMA.P_oeis_a395746_R1_H1.H1_proof

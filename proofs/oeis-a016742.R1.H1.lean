@@ -6,12 +6,10 @@ an even square. Summing all entries of `H Hᵀ = n I` gives `n s² = n²` for th
 `s`, so `n = s²`. Rows `0` and `1` are orthogonal ±1 vectors, so `n` is even (reduce mod 2), and
 hence `s` is even. -/
 
-namespace OMA.A016742H1
-
 open Matrix OMA.S_oeis_a016742
 
-theorem main (n : ℕ) (hn : 2 ≤ n) (hH : ∃ H : Matrix (Fin n) (Fin n) ℤ, IsRegularHadamard H) :
-    ∃ m : ℕ, n = (2 * m) ^ 2 := by
+theorem OMA.solution : OMA.R_oeis_a016742_R1.H1 := by
+  intro n hn hH
   obtain ⟨H, hpm, hHH, s, hrow, hcol⟩ := hH
   have hentry : ∀ i k, ∑ j, H i j * H k j = if i = k then (n : ℤ) else 0 := by
     intro i k
@@ -53,7 +51,3 @@ theorem main (n : ℕ) (hn : 2 ≤ n) (hH : ∃ H : Matrix (Fin n) (Fin n) ℤ, 
     ring
   exact_mod_cast this
 
-end OMA.A016742H1
-
-theorem OMA.solution : OMA.R_oeis_a016742_R1.H1 :=
-  OMA.A016742H1.main

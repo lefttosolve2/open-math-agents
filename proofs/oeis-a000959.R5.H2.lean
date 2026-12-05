@@ -7,7 +7,6 @@ import Mathlib.Tactic
 
 open OMA.S_oeis_a000959
 
-namespace OMA.R_oeis_a000959_R5_H2
 
 -- Initial row `b 2 0, …, b 2 201`.
 def initRow : List ℤ := (List.range 202).map (fun i => b 2 i)
@@ -59,12 +58,11 @@ lemma bridge (t i : ℕ) (h : i + t ≤ 200) : gilbreath (b 2) t i = (rowIt t).g
 set_option maxRecDepth 100000 in
 lemma col1_decide : ∀ k ∈ List.range 200, k = 0 ∨ (rowIt k).getD 1 0 ≤ 2 := by decide
 
-end OMA.R_oeis_a000959_R5_H2
 
 theorem OMA.solution : OMA.R_oeis_a000959_R5.H2 := by
   intro t h1 h2
-  have h := OMA.R_oeis_a000959_R5_H2.col1_decide t (List.mem_range.mpr h2)
+  have h := col1_decide t (List.mem_range.mpr h2)
   rcases h with h0 | h
   · omega
-  · rw [OMA.R_oeis_a000959_R5_H2.bridge t 1 (by omega)]
+  · rw [bridge t 1 (by omega)]
     exact h

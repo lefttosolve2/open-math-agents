@@ -16,9 +16,7 @@ lemma sum_range_mul_pow_zmod (p q e : ℕ) :
     push_cast
     ring
 
-/-- A Giuga number is squarefree: if `p ^ 2 ∣ n` then `n ∤ ∑_{m < n} m ^ (n - 1) + 1`. -/
-theorem giuga_squarefree : ∀ n : ℕ, 1 < n → ¬ Squarefree n →
-    ¬ n ∣ (∑ m ∈ Finset.Icc 1 (n - 1), m ^ (n - 1)) + 1 := by
+theorem OMA.solution : OMA.R_oeis_a055023_R1.H1 := by
   intro n hn hsq hdvd
   rw [Nat.squarefree_iff_prime_squarefree] at hsq
   push Not at hsq
@@ -41,4 +39,3 @@ theorem giuga_squarefree : ∀ n : ℕ, 1 < n → ¬ Squarefree n →
   rw [hq, zero_mul, zero_add] at h0
   exact one_ne_zero h0
 
-theorem OMA.solution : OMA.R_oeis_a055023_R1.H1 := giuga_squarefree

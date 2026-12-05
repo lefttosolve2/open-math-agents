@@ -6,16 +6,13 @@ import Mathlib
 odd `m`, which is smaller in both cases. For even `n > 2`, `a (n - 1) ≥ 4 · lpf(n + 1) = a n`, so a
 record value sits at odd `n`. -/
 
-namespace OMA.A079390H1
-
 open OMA.S_oeis_a079390
 
 lemma minFac_even {m : ℕ} (h : m % 2 = 0) : m.minFac = 2 := by
   rw [Nat.minFac_eq_two_iff]; omega
 
-theorem main (n : ℕ) (hn : 2 < n) :
-    ((n.Prime ∧ (n + 2).Prime) → ∀ m, 1 ≤ m → m < n → a m < a n) ∧
-    ((∀ m, 1 ≤ m → m < n → a m < a n) → n % 2 = 1) := by
+theorem OMA.solution : OMA.R_oeis_a079390_R1.H1 := by
+  intro n hn
   constructor
   · rintro ⟨hp, hp2⟩ m hm1 hmn
     have hodd : n % 2 = 1 := by
@@ -53,7 +50,3 @@ theorem main (n : ℕ) (hn : 2 < n) :
       apply Nat.mul_le_mul_right; exact Nat.mul_le_mul_right 2 h2
     omega
 
-end OMA.A079390H1
-
-theorem OMA.solution : OMA.R_oeis_a079390_R1.H1 :=
-  OMA.A079390H1.main

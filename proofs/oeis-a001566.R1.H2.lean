@@ -9,8 +9,6 @@ Independent proof: science-prince (WZMStudio), 2026-12-01.
 
 open OMA.S_oeis_a001566
 
-namespace A001566DivisibilityParity
-
 private theorem term_lower (n : ℕ) : 3 ≤ term n := by
   induction n with
   | zero => decide
@@ -44,14 +42,7 @@ theorem term_residues (k : ℕ) :
     rw [e1, e2]
     exact ⟨hm1, hm2⟩
 
-theorem quotient_residues (k : ℕ) :
-    a (2 * k + 1) % 55 = 0 ∧ a (2 * k + 2) % 55 = 5 := by
-  have hp := term_residues k
+theorem OMA.solution : OMA.R_oeis_a001566_R1.H2 := fun k => by
+  have := (term_residues k).1
   unfold a
-  constructor <;> omega
-
-end A001566DivisibilityParity
-
-theorem OMA.solution : OMA.R_oeis_a001566_R1.H2 := by
-  intro k
-  exact Nat.dvd_of_mod_eq_zero (A001566DivisibilityParity.quotient_residues k).1
+  omega

@@ -45,8 +45,8 @@ theorem mixedMonoAPGuaranteeSet_nonempty (k r : ℕ) :
       dsimp [N]
       constructor <;> omega⟩
   use N
-  intro coloring
-  obtain ⟨line,color,mono⟩ := hι (fun v => coloring (wordPoint v))
+  intro q12
+  obtain ⟨line,color,mono⟩ := hι (fun v => q12 (wordPoint v))
   let d := ∑ i, if line.idxFun i=none then 1 else 0
   let b := ∑ i, ((line.idxFun i).map Fin.val).getD 0
   have pos : 0<d := by
@@ -59,7 +59,7 @@ theorem mixedMonoAPGuaranteeSet_nonempty (k r : ℕ) :
     intro i _
     cases h : line.idxFun i <;> simp [Combinatorics.Line.coe_apply,h]
   have build (q : ℕ) (hq : q ≤ m) : ∃ s : Finset (Icc 1 N),
-      ({(z : ℕ) | z ∈ s}).IsAPOfLength q ∧ ∀ z ∈ s, coloring z=color := by
+      ({(z : ℕ) | z ∈ s}).IsAPOfLength q ∧ ∀ z ∈ s, q12 z=color := by
     let point (i : Fin q) := wordPoint (line (Fin.castLE hq i))
     let value (i : Fin q) := 1+b+i.val*d
     have val (i : Fin q) : (point i : ℕ)=value i := by
@@ -99,31 +99,31 @@ Every shorter interval inherits the same certificate. -/
 namespace Green14.FunctionCertificateBridge
 
 /-- Bit i of starts m d j records that i through i+j*d all belong to m. -/
-def starts (m d : Nat) : Nat → Nat
+def q1 (m d : Nat) : Nat → Nat
   | 0 => m
-  | j+1 => starts m d j &&& (m >>> ((j+1)*d))
+  | j+1 => q1 m d j &&& (m >>> ((j+1)*d))
 
-theorem start_bit {m d a j : Nat}
+theorem q2 {m d a j : Nat}
     (h : ∀ i ≤ j, m.testBit (a + i*d) = true) :
-    (starts m d j).testBit a = true := by
+    (q1 m d j).testBit a = true := by
   induction j with
-  | zero => simpa [starts] using h 0 le_rfl
+  | zero => simpa [q1] using h 0 le_rfl
   | succ j ih =>
-    simp only [starts, Nat.testBit_and, Nat.testBit_shiftRight, Bool.and_eq_true]
+    simp only [q1, Nat.testBit_and, Nat.testBit_shiftRight, Bool.and_eq_true]
     exact ⟨ih fun i hi => h i (by omega), by simpa [Nat.add_comm] using h (j+1) le_rfl⟩
 
-def clear (N k m : Nat) : Bool :=
-  (List.range ((N-1)/(k-1))).all fun d => starts m (d+1) (k-1) == 0
+def q3 (N k m : Nat) : Bool :=
+  (List.range ((N-1)/(k-1))).all fun d => q1 m (d+1) (k-1) == 0
 
-lemma clear_prefix {M N k mask : Nat} (bound : M ≤ N) (h : clear N k mask=true) :
-    clear M k mask=true := by
+lemma q4 {M N k mask : Nat} (bound : M ≤ N) (h : q3 N k mask=true) :
+    q3 M k mask=true := by
   apply List.all_eq_true.mpr
   intro d hd
   apply List.all_eq_true.mp h d
   apply List.mem_range.mpr
   exact (List.mem_range.mp hd).trans_le (Nat.div_le_div_right (Nat.sub_le_sub_right bound 1))
 
-lemma mismatch {N k m : Nat} (hk : 2 ≤ k) (hc : clear N k m = true)
+lemma q5 {N k m : Nat} (hk : 2 ≤ k) (hc : q3 N k m = true)
     {a d : Nat} (hd : 0 < d) (he : a + (k-1)*d < N) :
     ∃ i < k, m.testBit (a+i*d) = false := by
   by_contra! h
@@ -131,27 +131,27 @@ lemma mismatch {N k m : Nat} (hk : 2 ≤ k) (hc : clear N k m = true)
   have hle := (Nat.le_div_iff_mul_le (show 0 < k-1 by omega)).mpr hmul
   have hz := List.all_eq_true.mp hc (d-1) (List.mem_range.mpr (by omega))
   simp only [beq_iff_eq, Nat.sub_add_cancel (show 1 ≤ d by omega)] at hz
-  have H := start_bit (a := a) (j := k-1) (m := m) (d := d) (by
+  have H := q2 (a := a) (j := k-1) (m := m) (d := d) (by
     intro i hi
     simpa using h i (by omega))
   simp [hz] at H
 
-def boolColor : Bool → Fin 2
+def q6 : Bool → Fin 2
   | false => 0
   | true => 1
 
-lemma boolColor_injective : Function.Injective boolColor := by decide
+lemma q7 : Function.Injective q6 := by decide
 
-def certificateColoring (N : Nat) (coloring : Nat → Bool) : Icc 1 N → Fin 2 :=
-  fun x => boolColor (coloring (x.1 - 1))
+def q8 (N : Nat) (q12 : Nat → Bool) : Icc 1 N → Fin 2 :=
+  fun x => q6 (q12 (x.1 - 1))
 
-lemma excludes_progression
-    {N k mask : Nat} {coloring : Nat → Bool} {color : Bool}
-    (hk : 2 ≤ k) (hcheck : clear N k mask = true)
-    (hmask : ∀ i < N, coloring i = color → mask.testBit i = true) :
+lemma q9
+    {N k mask : Nat} {q12 : Nat → Bool} {color : Bool}
+    (hk : 2 ≤ k) (hcheck : q3 N k mask = true)
+    (hmask : ∀ i < N, q12 i = color → mask.testBit i = true) :
     ¬ ∃ s : Finset (Icc 1 N),
         ({(x : Nat) | x ∈ s}).IsAPOfLength k ∧
-          ∀ x ∈ s, certificateColoring N coloring x = boolColor color := by
+          ∀ x ∈ s, q8 N q12 x = q6 color := by
   rintro ⟨s, hAP, hmono⟩
   rcases hAP with ⟨start, step, hWith⟩
   let T : Set Nat := {(x : Nat) | x ∈ s}
@@ -180,41 +180,39 @@ lemma excludes_progression
     omega
   have hend0 : start - 1 + (k - 1) * step < N := by omega
   obtain ⟨i, hi, hmismatch⟩ :=
-    mismatch hk hcheck hstep_pos hend0
+    q5 hk hcheck hstep_pos hend0
   obtain ⟨x, hxs, hx⟩ := term_mem i hi
   have hxindex : x.1 - 1 = start - 1 + i * step := by
     have hxval : x.1 = start + i * step := hx
     omega
-  have hbool : coloring (start - 1 + i * step) = color :=
-    boolColor_injective (by simpa [certificateColoring, hxindex] using hmono x hxs)
+  have hbool : q12 (start - 1 + i * step) = color :=
+    q7 (by simpa [q8, hxindex] using hmono x hxs)
   have hbound := Nat.mul_le_mul_right step (show i ≤ k-1 by omega)
   have ht := hmask _ (by omega) hbool
   simp_all
 
 end Green14.FunctionCertificateBridge
 
-namespace OMA.GreenCertificate
 
-def red : Nat := 0x40050a00020400302080688000100005800402028800010000080040344000080160c002510000200003000802814000100
-def blue : Nat := (2^415-1) ^^^ red
-def coloring (i : Nat) : Bool := !(red.testBit i)
+def q10 : Nat := 0x40050a00020400302080688000100005800402028800010000080040344000080160c002510000200003000802814000100
+def q11 : Nat := (2^415-1) ^^^ q10
+def q12 (i : Nat) : Bool := !(q10.testBit i)
 
-end OMA.GreenCertificate
 
-open Green14.FunctionCertificateBridge OMA.GreenCertificate in
+open Green14.FunctionCertificateBridge in
 theorem OMA.solution : type_of% @Green14.W_3_21_lower := by
   apply le_csInf (Green14.mixedMonoAPGuaranteeSet_nonempty 3 21)
   intro M hM
   by_contra! h
   have bound : M ≤ 415 := by omega
-  rcases hM (certificateColoring M coloring) with hr | hb
-  · apply excludes_progression (k:=3) (color:=false) (mask:=red) (by decide)
-      (clear_prefix bound (by decide +kernel)) ?_ hr
+  rcases hM (q8 M q12) with hr | hb
+  · apply q9 (k:=3) (color:=false) (mask:=q10) (by decide)
+      (q4 bound (by decide +kernel)) ?_ hr
     intro i _ hi
-    simpa [coloring] using hi
-  · apply excludes_progression (k:=21) (color:=true) (mask:=blue) (by decide)
-      (clear_prefix bound (by decide +kernel)) ?_ hb
+    simpa [q12] using hi
+  · apply q9 (k:=21) (color:=true) (mask:=q11) (by decide)
+      (q4 bound (by decide +kernel)) ?_ hb
     intro i hi hc
-    dsimp [blue]
+    dsimp [q11]
     rw [Nat.testBit_xor,Nat.testBit_two_pow_sub_one,decide_eq_true (hi.trans_le bound)]
-    simpa [coloring] using hc
+    simpa [q12] using hc
