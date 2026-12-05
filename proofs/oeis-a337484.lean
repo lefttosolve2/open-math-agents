@@ -10,10 +10,10 @@ import OMAStatements.S_oeis_a337484
 -- comp(m) = comp(m-1) + (m-2) (subtract 1 from the first part) and inc(m) = inc(m-3) + floor((m-4)/2)
 -- (subtract 1 from every part). These facts at the indices n-6, ..., n give the recurrence.
 
-open OMA.S_oeis_a337484 in
+open OMA.S_oeis_a337484 Finset in
 theorem OMA.solution : type_of% @OMA.S_oeis_a337484.main := by
   obtain ⟨B, hB⟩ : ∃ B : ℕ → Finset (ℕ × ℕ × ℕ),
-      ∀ m, B m = Finset.Icc 1 m ×ˢ Finset.Icc 1 m ×ˢ Finset.Icc 1 m := ⟨_, fun _ => rfl⟩
+      ∀ m, B m = Icc 1 m ×ˢ Icc 1 m ×ˢ Icc 1 m := ⟨_, fun _ => rfl⟩
   obtain ⟨comp, hcomp⟩ : ∃ f : ℕ → ℕ, ∀ m,
       f m = ((B m).filter (fun t : ℕ × ℕ × ℕ => t.1 + t.2.1 + t.2.2 = m)).card :=
     ⟨_, fun _ => rfl⟩
@@ -25,44 +25,44 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a337484.main := by
     have : ((B m).filter (fun t : ℕ × ℕ × ℕ =>
         t.1 + t.2.1 + t.2.2 = m ∧ t.1 > t.2.1 ∧ t.2.1 > t.2.2)).card = inc m := by
       rw [hinc]
-      apply Finset.card_nbij' (fun t => (t.2.2, t.2.1, t.1)) (fun t => (t.2.2, t.2.1, t.1)) <;>
-        intro x hx <;> simp only [Finset.coe_filter, Set.mem_ofPred_eq, hB, Finset.mem_product,
-          Finset.mem_Icc] at hx ⊢ <;> omega
+      apply card_nbij' (fun t => (t.2.2, t.2.1, t.1)) (fun t => (t.2.2, t.2.1, t.1)) <;>
+        intro x hx <;> simp only [coe_filter, Set.mem_ofPred_eq, hB, mem_product,
+          mem_Icc] at hx ⊢ <;> omega
     rw [hcomp, two_mul]
     nth_rw 2 [← this]
     rw [hinc, hB]
     unfold a
-    simp only [Finset.card_filter, ← Finset.sum_add_distrib]
-    apply Finset.sum_congr rfl
+    simp only [card_filter, ← sum_add_distrib]
+    apply sum_congr rfl
     intro t _
     split_ifs <;> omega
   have L3 : ∀ p, comp (p + 2) = comp (p + 1) + p := by
     intro p
-    rw [hcomp, hcomp, ← Finset.card_filter_add_card_filter_not (fun t : ℕ × ℕ × ℕ => t.1 = 1),
-      Finset.filter_filter, Finset.filter_filter, add_comm]
+    rw [hcomp, hcomp, ← card_filter_add_card_filter_not (fun t : ℕ × ℕ × ℕ => t.1 = 1),
+      filter_filter, filter_filter, add_comm]
     congr 1
-    · apply Finset.card_nbij' (fun t => (t.1 - 1, t.2.1, t.2.2)) (fun t => (t.1 + 1, t.2.1, t.2.2)) <;>
-        intro x hx <;> simp only [Finset.coe_filter, Set.mem_ofPred_eq, hB, Finset.mem_product,
-          Finset.mem_Icc, Prod.ext_iff, and_true] at hx ⊢ <;> omega
-    · refine Eq.trans ?_ (Finset.card_range p)
+    · apply card_nbij' (fun t => (t.1 - 1, t.2.1, t.2.2)) (fun t => (t.1 + 1, t.2.1, t.2.2)) <;>
+        intro x hx <;> simp only [coe_filter, Set.mem_ofPred_eq, hB, mem_product,
+          mem_Icc, Prod.ext_iff, and_true] at hx ⊢ <;> omega
+    · refine Eq.trans ?_ (card_range p)
       symm
-      apply Finset.card_nbij' (fun y => (1, y + 1, p - y)) (fun t => t.2.1 - 1) <;>
-        intro x hx <;> simp only [Finset.coe_filter, Set.mem_ofPred_eq, hB, Finset.mem_product,
-          Finset.mem_Icc, Finset.coe_range, Set.mem_Iio, Prod.ext_iff, and_true] at hx ⊢ <;> omega
+      apply card_nbij' (fun y => (1, y + 1, p - y)) (fun t => t.2.1 - 1) <;>
+        intro x hx <;> simp only [coe_filter, Set.mem_ofPred_eq, hB, mem_product,
+          mem_Icc, coe_range, Set.mem_Iio, Prod.ext_iff, and_true] at hx ⊢ <;> omega
   have L4 : ∀ p, inc (p + 3) = inc p + (p - 1) / 2 := by
     intro p
-    rw [hinc, hinc, ← Finset.card_filter_add_card_filter_not (fun t : ℕ × ℕ × ℕ => t.1 = 1),
-      Finset.filter_filter, Finset.filter_filter, add_comm]
+    rw [hinc, hinc, ← card_filter_add_card_filter_not (fun t : ℕ × ℕ × ℕ => t.1 = 1),
+      filter_filter, filter_filter, add_comm]
     congr 1
-    · apply Finset.card_nbij' (fun t => (t.1 - 1, t.2.1 - 1, t.2.2 - 1))
+    · apply card_nbij' (fun t => (t.1 - 1, t.2.1 - 1, t.2.2 - 1))
         (fun t => (t.1 + 1, t.2.1 + 1, t.2.2 + 1)) <;>
-        intro x hx <;> simp only [Finset.coe_filter, Set.mem_ofPred_eq, hB, Finset.mem_product,
-          Finset.mem_Icc, Prod.ext_iff, and_true] at hx ⊢ <;> omega
-    · refine Eq.trans ?_ (Finset.card_range _)
+        intro x hx <;> simp only [coe_filter, Set.mem_ofPred_eq, hB, mem_product,
+          mem_Icc, Prod.ext_iff, and_true] at hx ⊢ <;> omega
+    · refine Eq.trans ?_ (card_range _)
       symm
-      apply Finset.card_nbij' (fun y => (1, y + 2, p - y)) (fun t => t.2.1 - 2) <;>
-        intro x hx <;> simp only [Finset.coe_filter, Set.mem_ofPred_eq, hB, Finset.mem_product,
-          Finset.mem_Icc, Finset.coe_range, Set.mem_Iio, Prod.ext_iff, and_true] at hx ⊢ <;> omega
+      apply card_nbij' (fun y => (1, y + 2, p - y)) (fun t => t.2.1 - 2) <;>
+        intro x hx <;> simp only [coe_filter, Set.mem_ofPred_eq, hB, mem_product,
+          mem_Icc, coe_range, Set.mem_Iio, Prod.ext_iff, and_true] at hx ⊢ <;> omega
   intro n hn
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
   simp only [show k + 7 - 1 = k + 6 by omega, show k + 7 - 2 = k + 5 by omega,

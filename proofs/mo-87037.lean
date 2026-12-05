@@ -2,7 +2,7 @@ import OMAStatements.S_mo_87037
 import Mathlib
 open Finset
 
-open OMA.S_mo_87037
+open OMA.S_mo_87037 Finset
 
 theorem mo87037_ext (p : ℕ) [Fact p.Prime] (A : Finset (ZMod p)) (hA : A.Nonempty) :
     ∀ (n i₀ : ℕ) (a : ℕ → ZMod p),
