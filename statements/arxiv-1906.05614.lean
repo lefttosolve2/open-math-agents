@@ -4,9 +4,25 @@ import Mathlib
 # Asymmetric random Rado threshold
 
 Aigner-Horev and Person, Conjecture 1.5, https://arxiv.org/abs/1906.05614.
-The paper proves the limit of one above the proposed threshold. The
-statement includes both limits from the conjecture. Entries of a solution
-in the random set are distinct, as in the solution hypergraphs in the proof.
+The paper proves the limit of one above the proposed threshold (Theorem 1.4
+there). The statement includes both limits from the conjecture. Entries of a
+solution in the random set are distinct, as in the solution hypergraphs in
+Section 5 of the paper.
+
+A Rado matrix is an irredundant, partition regular integer matrix of full row
+rank with at least one row. The row count must be positive. A matrix with no
+rows has full row rank, every vector solves its empty system, and its
+parameter m(A) equals 1, whereas every irredundant partition regular matrix
+with a row has m(A) > 1 (Section 4 of the paper, after Hancock, Staden and
+Treglown, Proposition 4.3). For matrices with no rows the first limit below
+fails: the property then only asks for enough elements in the random set, the
+proposed threshold is of order 1/n, and the number of chosen elements stays
+bounded in probability there.
+
+For a Rado matrix with l rows and k columns one has l + 2 ≤ k, and every set W
+of at least two columns has projected dimension at least 2. Hence no
+denominator below vanishes and each supremum is a maximum over a finite
+nonempty set.
 -/
 
 namespace OMA.S_arxiv_1906_05614
@@ -23,7 +39,7 @@ noncomputable def rationalRank {V W : Type} [Fintype W] (A : Matrix V W ℤ) : �
   (A.map fun a => (a : ℚ)).rank
 
 def IsRadoMatrix {l k : ℕ} (A : Matrix (Fin l) (Fin k) ℤ) : Prop :=
-  2 ≤ k ∧ rationalRank A = l ∧
+  1 ≤ l ∧ 2 ≤ k ∧ rationalRank A = l ∧
     (∃ x : Fin k → PositiveNat, Function.Injective x ∧ Solves A (fun j => (x j).val)) ∧
     (∀ (q : ℕ), 0 < q → ∀ color : PositiveNat → Fin q,
       ∃ (i : Fin q) (x : Fin k → PositiveNat),
