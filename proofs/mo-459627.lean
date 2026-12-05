@@ -7,27 +7,22 @@ namespace P_mo_459627
 
 /-! ## Part 1: Locally tree-like regular graphs -/
 
-private def ballFinset {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
+private def q0 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
     (v₀ : V) : ℕ → Finset V
   | 0 => {v₀}
-  | k + 1 => ballFinset G v₀ k ∪ (ballFinset G v₀ k).biUnion (fun u => G.neighborFinset u)
+  | k + 1 => q0 G v₀ k ∪ (q0 G v₀ k).biUnion (fun u => G.neighborFinset u)
 
-private theorem ballFinset_mono {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
-    (v₀ : V) {m n : ℕ} (h : m ≤ n) : ballFinset G v₀ m ⊆ ballFinset G v₀ n := by
-  induction h with
-  | refl => exact Finset.Subset.rfl
-  | step _ ih => exact ih.trans Finset.subset_union_left
 
-private theorem mem_ballFinset_iff {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
+private theorem q1 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
     [DecidableEq V] (v₀ x : V) (k : ℕ) :
-    x ∈ ballFinset G v₀ k ↔ G.edist v₀ x ≤ (k : ℕ∞) := by
+    x ∈ q0 G v₀ k ↔ G.edist v₀ x ≤ (k : ℕ∞) := by
   induction k generalizing x with
   | zero =>
-    simp only [ballFinset, Finset.mem_singleton, Nat.cast_zero, nonpos_iff_eq_zero,
+    simp only [q0, Finset.mem_singleton, Nat.cast_zero, nonpos_iff_eq_zero,
       SimpleGraph.edist_eq_zero_iff]
     exact eq_comm
   | succ k ih =>
-    simp only [ballFinset, Finset.mem_union, Finset.mem_biUnion, SimpleGraph.mem_neighborFinset]
+    simp only [q0, Finset.mem_union, Finset.mem_biUnion, SimpleGraph.mem_neighborFinset]
     constructor
     · rintro (hx | ⟨y, hy, hyx⟩)
       · exact ((ih x).mp hx).trans (by norm_cast; omega)
@@ -68,20 +63,20 @@ private theorem mem_ballFinset_iff {V : Type*} (G : SimpleGraph V) [G.LocallyFin
           have hqrev : q.reverse.length = k := by simp [hq_len]
           exact (SimpleGraph.edist_le q.reverse).trans (by simp [hqrev])
 
-private def sphere {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
+private def q2 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
     (v₀ : V) : ℕ → Finset V
   | 0 => {v₀}
-  | k + 1 => ballFinset G v₀ (k + 1) \ ballFinset G v₀ k
+  | k + 1 => q0 G v₀ (k + 1) \ q0 G v₀ k
 
-private theorem mem_sphere_iff {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
+private theorem q3 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
     [DecidableEq V] (v₀ x : V) (k : ℕ) :
-    x ∈ sphere G v₀ k ↔ G.edist v₀ x = (k : ℕ∞) := by
+    x ∈ q2 G v₀ k ↔ G.edist v₀ x = (k : ℕ∞) := by
   cases k with
   | zero =>
-    simp only [sphere, Finset.mem_singleton, Nat.cast_zero, SimpleGraph.edist_eq_zero_iff]
+    simp only [q2, Finset.mem_singleton, Nat.cast_zero, SimpleGraph.edist_eq_zero_iff]
     exact eq_comm
   | succ k =>
-    simp only [sphere, Finset.mem_sdiff, mem_ballFinset_iff]
+    simp only [q2, Finset.mem_sdiff, q1]
     constructor
     · rintro ⟨h1, h2⟩
       have hne : G.edist v₀ x ≠ ⊤ :=
@@ -99,28 +94,28 @@ private theorem mem_sphere_iff {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
       have : k + 1 ≤ k := Nat.cast_le.mp h
       omega
 
-private theorem sphere_subset_ballFinset {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
+private theorem q4 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
     [DecidableEq V] (v₀ : V) {k m : ℕ} (hkm : k ≤ m) :
-    sphere G v₀ k ⊆ ballFinset G v₀ m := by
+    q2 G v₀ k ⊆ q0 G v₀ m := by
   intro x hx
-  rw [mem_sphere_iff] at hx
-  rw [mem_ballFinset_iff, hx]
+  rw [q3] at hx
+  rw [q1, hx]
   exact Nat.cast_le.mpr hkm
 
-private theorem sphere_disjoint {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
+private theorem q5 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
     [DecidableEq V] (v₀ : V) {i j : ℕ} (hij : i ≠ j) :
-    Disjoint (sphere G v₀ i) (sphere G v₀ j) := by
+    Disjoint (q2 G v₀ i) (q2 G v₀ j) := by
   rw [Finset.disjoint_left]
   intro x hi hj
-  rw [mem_sphere_iff] at hi hj
+  rw [q3] at hi hj
   rw [hi] at hj
   exact hij (Nat.cast_injective hj)
 
-private theorem ballFinset_eq_biUnion_sphere {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
+private theorem q6 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
     [DecidableEq V] (v₀ : V) (m : ℕ) :
-    ballFinset G v₀ m = (Finset.range (m + 1)).biUnion (sphere G v₀) := by
+    q0 G v₀ m = (Finset.range (m + 1)).biUnion (q2 G v₀) := by
   ext x
-  simp only [Finset.mem_biUnion, Finset.mem_range, mem_ballFinset_iff, mem_sphere_iff]
+  simp only [Finset.mem_biUnion, Finset.mem_range, q1, q3]
   constructor
   · intro h
     have hne : G.edist v₀ x ≠ ⊤ := ne_top_of_le_ne_top (ENat.natCast_ne_top m) h
@@ -133,10 +128,10 @@ private theorem ballFinset_eq_biUnion_sphere {V : Type*} (G : SimpleGraph V) [G.
     rw [hk2]
     exact Nat.cast_le.mpr (by omega)
 
-private theorem adj_sphere_cases {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
-    [DecidableEq V] (v₀ : V) {k : ℕ} {u v : V} (hu : u ∈ sphere G v₀ k) (hadj : G.Adj u v) :
-    (1 ≤ k ∧ v ∈ sphere G v₀ (k - 1)) ∨ v ∈ sphere G v₀ k ∨ v ∈ sphere G v₀ (k + 1) := by
-  rw [mem_sphere_iff] at hu
+private theorem q7 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
+    [DecidableEq V] (v₀ : V) {k : ℕ} {u v : V} (hu : u ∈ q2 G v₀ k) (hadj : G.Adj u v) :
+    (1 ≤ k ∧ v ∈ q2 G v₀ (k - 1)) ∨ v ∈ q2 G v₀ k ∨ v ∈ q2 G v₀ (k + 1) := by
+  rw [q3] at hu
   have hduv : G.edist v₀ v ≤ (k + 1 : ℕ) := by
     have h1 : G.edist v₀ u = (k : ℕ∞) := hu
     obtain ⟨p, hp⟩ := SimpleGraph.exists_walk_of_edist_eq_coe h1
@@ -154,16 +149,16 @@ private theorem adj_sphere_cases {V : Type*} (G : SimpleGraph V) [G.LocallyFinit
   by_cases hm1 : m + 1 = k
   · left
     refine ⟨by omega, ?_⟩
-    rw [mem_sphere_iff, ← hm]
+    rw [q3, ← hm]
     congr 1; omega
   · by_cases hm0 : m = k
     · right; left
-      rw [mem_sphere_iff, ← hm, hm0]
+      rw [q3, ← hm, hm0]
     · right; right
       have hm_eq : m = k + 1 := by omega
-      rw [mem_sphere_iff, ← hm, hm_eq]
+      rw [q3, ← hm, hm_eq]
 
-private theorem isCycle_cons_of_isPath {V : Type*} (G : SimpleGraph V) [DecidableEq V]
+private theorem q8 {V : Type*} (G : SimpleGraph V) [DecidableEq V]
     {u v : V} (p : G.Walk u v) (hp : p.IsPath) (hvu : G.Adj v u) (he : s(v, u) ∉ p.edges) :
     (Walk.cons hvu p).IsCycle := by
   rw [Walk.isCycle_def]
@@ -172,7 +167,7 @@ private theorem isCycle_cons_of_isPath {V : Type*} (G : SimpleGraph V) [Decidabl
     exact ⟨he, hp.isTrail.edges_nodup⟩
   · simpa [Walk.support_cons] using hp.support_nodup
 
-private theorem edge_not_mem_append_of_not_mem_support {V : Type*} (G : SimpleGraph V)
+private theorem q9 {V : Type*} (G : SimpleGraph V)
     {u v a b : V} (p₁ : G.Walk a u) (p₂ : G.Walk a b)
     (hv : v ∉ p₁.support) (hu : u ∉ p₂.support) :
     s(v, u) ∉ (p₁.reverse.append p₂).edges := by
@@ -183,13 +178,13 @@ private theorem edge_not_mem_append_of_not_mem_support {V : Type*} (G : SimpleGr
     exact hv (Walk.fst_mem_support_of_mem_edges p₁ h1)
   · exact hu (Walk.snd_mem_support_of_mem_edges p₂ h2)
 
-private theorem no_intra_edge {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
+private theorem q10 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
     {r k : ℕ} (hkr : k ≤ r)
     (hacyc : ∀ v : V, ∀ w : G.Walk v v, w.IsCycle → 2 * r + 1 < w.length)
-    (v₀ u v : V) (hu : u ∈ sphere G v₀ k) (hv : v ∈ sphere G v₀ k) : ¬ G.Adj u v := by
+    (v₀ u v : V) (hu : u ∈ q2 G v₀ k) (hv : v ∈ q2 G v₀ k) : ¬ G.Adj u v := by
   intro hadj
   have hne : u ≠ v := hadj.ne
-  rw [mem_sphere_iff] at hu hv
+  rw [q3] at hu hv
   obtain ⟨pu, hpu⟩ := SimpleGraph.exists_walk_of_edist_eq_coe hu
   obtain ⟨pv, hpv⟩ := SimpleGraph.exists_walk_of_edist_eq_coe hv
   have hv_pu : v ∉ pu.support := by
@@ -237,8 +232,8 @@ private theorem no_intra_edge {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] 
   have hp_path : p.IsPath := Walk.bypass_isPath _
   have he : s(v, u) ∉ p.edges := by
     intro hmem
-    exact edge_not_mem_append_of_not_mem_support G pu pv hv_pu hu_pv (Walk.edges_bypass_subset_edges _ hmem)
-  have hcyc : (Walk.cons hadj.symm p).IsCycle := isCycle_cons_of_isPath G p hp_path hadj.symm he
+    exact q9 G pu pv hv_pu hu_pv (Walk.edges_bypass_subset_edges _ hmem)
+  have hcyc : (Walk.cons hadj.symm p).IsCycle := q8 G p hp_path hadj.symm he
   have hlen := hacyc v (Walk.cons hadj.symm p) hcyc
   have hp_len : p.length ≤ 2 * k := by
     calc
@@ -248,15 +243,15 @@ private theorem no_intra_edge {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] 
   simp only [Walk.length_cons] at hlen
   omega
 
-private theorem unique_parent {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
+private theorem q11 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
     {r k : ℕ} (hk1 : 1 ≤ k) (hkr : k ≤ r)
     (hacyc : ∀ v : V, ∀ w : G.Walk v v, w.IsCycle → 2 * r + 1 < w.length)
-    (v₀ v u₁ u₂ : V) (hv : v ∈ sphere G v₀ k)
-    (hu₁ : u₁ ∈ ballFinset G v₀ (k - 1)) (hu₂ : u₂ ∈ ballFinset G v₀ (k - 1))
+    (v₀ v u₁ u₂ : V) (hv : v ∈ q2 G v₀ k)
+    (hu₁ : u₁ ∈ q0 G v₀ (k - 1)) (hu₂ : u₂ ∈ q0 G v₀ (k - 1))
     (h₁ : G.Adj v u₁) (h₂ : G.Adj v u₂) : u₁ = u₂ := by
   by_contra hne
-  rw [mem_sphere_iff] at hv
-  rw [mem_ballFinset_iff] at hu₁ hu₂
+  rw [q3] at hv
+  rw [q1] at hu₁ hu₂
   obtain ⟨p₁, hp₁⟩ := SimpleGraph.exists_walk_of_edist_ne_top (ne_top_of_le_ne_top (ENat.natCast_ne_top _) hu₁)
   obtain ⟨p₂, hp₂⟩ := SimpleGraph.exists_walk_of_edist_ne_top (ne_top_of_le_ne_top (ENat.natCast_ne_top _) hu₂)
   have hp₁_len : p₁.length ≤ k - 1 := Nat.cast_le.mp (hp₁ ▸ hu₁)
@@ -318,54 +313,54 @@ private theorem unique_parent {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] 
     omega
   omega
 
-private theorem exists_parent {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
-    {k : ℕ} (hk : 1 ≤ k) (v₀ v : V) (hv : v ∈ sphere G v₀ k) :
-    ∃ u ∈ sphere G v₀ (k - 1), G.Adj u v := by
-  have hmem : v ∈ ballFinset G v₀ k \ ballFinset G v₀ (k - 1) := by
+private theorem q12 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
+    {k : ℕ} (hk : 1 ≤ k) (v₀ v : V) (hv : v ∈ q2 G v₀ k) :
+    ∃ u ∈ q2 G v₀ (k - 1), G.Adj u v := by
+  have hmem : v ∈ q0 G v₀ k \ q0 G v₀ (k - 1) := by
     obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
     exact hv
   rw [Finset.mem_sdiff] at hmem
   rcases hmem with ⟨h1, h2⟩
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  simp only [ballFinset, Finset.mem_union, Finset.mem_biUnion, SimpleGraph.mem_neighborFinset] at h1
+  simp only [q0, Finset.mem_union, Finset.mem_biUnion, SimpleGraph.mem_neighborFinset] at h1
   rcases h1 with h1 | ⟨u, hu, huv⟩
   · exact absurd h1 h2
   · refine ⟨u, ?_, huv⟩
-    have huv_cases := adj_sphere_cases G v₀ hv huv.symm
+    have huv_cases := q7 G v₀ hv huv.symm
     rcases huv_cases with ⟨_, h⟩ | h | h
     · simpa using h
-    · rw [mem_sphere_iff] at h
-      rw [mem_ballFinset_iff, h] at hu
+    · rw [q3] at h
+      rw [q1, h] at hu
       have : m + 1 ≤ m := Nat.cast_le.mp hu
       omega
-    · rw [mem_sphere_iff] at h
-      rw [mem_ballFinset_iff, h] at hu
+    · rw [q3] at h
+      rw [q1, h] at hu
       have : m + 1 + 1 ≤ m := Nat.cast_le.mp hu
       omega
 
-private theorem children_card {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
+private theorem q13 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
     {d r k : ℕ} (hreg : ∀ v : V, (G.neighborFinset v).card = d)
     (hkr : k < r)
     (hacyc : ∀ v : V, ∀ w : G.Walk v v, w.IsCycle → 2 * r + 1 < w.length)
-    (v₀ u : V) (hu : u ∈ sphere G v₀ k) :
-    ((G.neighborFinset u).filter (· ∈ sphere G v₀ (k + 1))).card = if k = 0 then d else d - 1 := by
+    (v₀ u : V) (hu : u ∈ q2 G v₀ k) :
+    ((G.neighborFinset u).filter (· ∈ q2 G v₀ (k + 1))).card = if k = 0 then d else d - 1 := by
   split_ifs with hk0
   · subst hk0
-    have hu0 : u = v₀ := by simpa [sphere] using hu
+    have hu0 : u = v₀ := by simpa [q2] using hu
     subst u
-    have hsub : G.neighborFinset v₀ ⊆ sphere G v₀ 1 := by
+    have hsub : G.neighborFinset v₀ ⊆ q2 G v₀ 1 := by
       intro v hv
       rw [SimpleGraph.mem_neighborFinset] at hv
-      rcases adj_sphere_cases G v₀ hu hv with ⟨h0, _⟩ | h | h
+      rcases q7 G v₀ hu hv with ⟨h0, _⟩ | h | h
       · omega
-      · have hv0 : v = v₀ := by simpa [sphere] using h
+      · have hv0 : v = v₀ := by simpa [q2] using h
         exact absurd hv0.symm hv.ne
       · exact h
     rw [Finset.filter_true_of_mem (fun v hv => hsub hv), hreg v₀]
   · have hk1 : 1 ≤ k := Nat.pos_of_ne_zero hk0
-    obtain ⟨p, hp_sp, hp_adj⟩ := exists_parent G hk1 v₀ u hu
-    have hp_ball : p ∈ ballFinset G v₀ (k - 1) := sphere_subset_ballFinset G v₀ le_rfl hp_sp
-    have hfilter : (G.neighborFinset u).filter (· ∈ sphere G v₀ (k + 1)) =
+    obtain ⟨p, hp_sp, hp_adj⟩ := q12 G hk1 v₀ u hu
+    have hp_ball : p ∈ q0 G v₀ (k - 1) := q4 G v₀ le_rfl hp_sp
+    have hfilter : (G.neighborFinset u).filter (· ∈ q2 G v₀ (k + 1)) =
         G.neighborFinset u \ {p} := by
       ext v
       simp only [Finset.mem_filter, Finset.mem_sdiff, Finset.mem_singleton,
@@ -374,129 +369,129 @@ private theorem children_card {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] 
       · rintro ⟨huv, hv_sp⟩
         refine ⟨huv, ?_⟩
         intro rfl
-        have hdisj := sphere_disjoint G v₀ (show k - 1 ≠ k + 1 by omega)
+        have hdisj := q5 G v₀ (show k - 1 ≠ k + 1 by omega)
         exact Finset.disjoint_left.mp hdisj hp_sp hv_sp
       · rintro ⟨huv, hvp⟩
         refine ⟨huv, ?_⟩
-        rcases adj_sphere_cases G v₀ hu huv with ⟨_, hv_sp⟩ | hv_sp | hv_sp
-        · have hv_ball : v ∈ ballFinset G v₀ (k - 1) := sphere_subset_ballFinset G v₀ le_rfl hv_sp
-          have heq := unique_parent G hk1 (by omega) hacyc v₀ u v p hu hv_ball hp_ball huv hp_adj.symm
+        rcases q7 G v₀ hu huv with ⟨_, hv_sp⟩ | hv_sp | hv_sp
+        · have hv_ball : v ∈ q0 G v₀ (k - 1) := q4 G v₀ le_rfl hv_sp
+          have heq := q11 G hk1 (by omega) hacyc v₀ u v p hu hv_ball hp_ball huv hp_adj.symm
           exact absurd heq hvp
-        · exact absurd huv (no_intra_edge G (by omega) hacyc v₀ u v hu hv_sp)
+        · exact absurd huv (q10 G (by omega) hacyc v₀ u v hu hv_sp)
         · exact hv_sp
     rw [hfilter, Finset.card_sdiff_of_subset (Finset.singleton_subset_iff.mpr
       ((G.mem_neighborFinset u p).mpr hp_adj.symm)), Finset.card_singleton, hreg u]
 
-private theorem sphere_succ_eq_biUnion {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
+private theorem q14 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
     [DecidableEq V] {r k : ℕ} (_hkr : k < r)
     (_hacyc : ∀ v : V, ∀ w : G.Walk v v, w.IsCycle → 2 * r + 1 < w.length)
     (v₀ : V) :
-    sphere G v₀ (k + 1) = (sphere G v₀ k).biUnion
-      (fun u => (G.neighborFinset u).filter (· ∈ sphere G v₀ (k + 1))) := by
+    q2 G v₀ (k + 1) = (q2 G v₀ k).biUnion
+      (fun u => (G.neighborFinset u).filter (· ∈ q2 G v₀ (k + 1))) := by
   ext v
   simp only [Finset.mem_biUnion, Finset.mem_filter, SimpleGraph.mem_neighborFinset]
   constructor
   · intro hv
-    obtain ⟨u, hu, huv⟩ := exists_parent G (by omega) v₀ v hv
+    obtain ⟨u, hu, huv⟩ := q12 G (by omega) v₀ v hv
     exact ⟨u, hu, huv, hv⟩
   · rintro ⟨_, _, _, hv⟩
     exact hv
 
-private theorem sphere_children_pairwiseDisjoint {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
+private theorem q15 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
     [DecidableEq V] {r k : ℕ} (hkr : k < r)
     (hacyc : ∀ v : V, ∀ w : G.Walk v v, w.IsCycle → 2 * r + 1 < w.length)
     (v₀ : V) :
-    (sphere G v₀ k : Set V).PairwiseDisjoint
-      (fun u => (G.neighborFinset u).filter (· ∈ sphere G v₀ (k + 1))) := by
+    (q2 G v₀ k : Set V).PairwiseDisjoint
+      (fun u => (G.neighborFinset u).filter (· ∈ q2 G v₀ (k + 1))) := by
   intro u₁ hu₁ u₂ hu₂ hne
   dsimp only [Function.onFun]
   rw [Finset.disjoint_left]
   intro v hv₁ hv₂
   simp only [Finset.mem_filter, SimpleGraph.mem_neighborFinset] at hv₁ hv₂
-  have hb₁ : u₁ ∈ ballFinset G v₀ k := sphere_subset_ballFinset G v₀ le_rfl hu₁
-  have hb₂ : u₂ ∈ ballFinset G v₀ k := sphere_subset_ballFinset G v₀ le_rfl hu₂
-  exact hne (unique_parent G (by omega) (by omega) hacyc v₀ v u₁ u₂ hv₁.2 hb₁ hb₂ hv₁.1.symm hv₂.1.symm)
+  have hb₁ : u₁ ∈ q0 G v₀ k := q4 G v₀ le_rfl hu₁
+  have hb₂ : u₂ ∈ q0 G v₀ k := q4 G v₀ le_rfl hu₂
+  exact hne (q11 G (by omega) (by omega) hacyc v₀ v u₁ u₂ hv₁.2 hb₁ hb₂ hv₁.1.symm hv₂.1.symm)
 
-private theorem sphere_card {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
+private theorem q16 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
     {d r k : ℕ} (hreg : ∀ v : V, (G.neighborFinset v).card = d)
     (hk : k < r)
     (hacyc : ∀ v : V, ∀ w : G.Walk v v, w.IsCycle → 2 * r + 1 < w.length)
     (v₀ : V) :
-    (sphere G v₀ (k + 1)).card = d * (d - 1) ^ k := by
+    (q2 G v₀ (k + 1)).card = d * (d - 1) ^ k := by
   induction k with
   | zero =>
-    rw [sphere_succ_eq_biUnion G hk hacyc v₀]
-    have h0 : sphere G v₀ 0 = {v₀} := rfl
+    rw [q14 G hk hacyc v₀]
+    have h0 : q2 G v₀ 0 = {v₀} := rfl
     rw [h0, Finset.singleton_biUnion]
-    have hc := children_card G hreg hk hacyc v₀ v₀ (by simp [sphere])
+    have hc := q13 G hreg hk hacyc v₀ v₀ (by simp [q2])
     simpa using hc
   | succ k ih =>
-    rw [sphere_succ_eq_biUnion G hk hacyc v₀,
-      Finset.card_biUnion (sphere_children_pairwiseDisjoint G hk hacyc v₀)]
-    have hc : ∀ u ∈ sphere G v₀ (k + 1),
-        ((G.neighborFinset u).filter (· ∈ sphere G v₀ (k + 2))).card = d - 1 := by
+    rw [q14 G hk hacyc v₀,
+      Finset.card_biUnion (q15 G hk hacyc v₀)]
+    have hc : ∀ u ∈ q2 G v₀ (k + 1),
+        ((G.neighborFinset u).filter (· ∈ q2 G v₀ (k + 2))).card = d - 1 := by
       intro u hu
-      have := children_card G hreg hk hacyc v₀ u hu
+      have := q13 G hreg hk hacyc v₀ u hu
       simpa using this
     rw [Finset.sum_congr rfl hc, Finset.sum_const, smul_eq_mul, ih (by omega)]
     ring
 
-private theorem ballFinset_card {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
+private theorem q17 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
     {d r : ℕ} (hreg : ∀ v : V, (G.neighborFinset v).card = d)
     (hacyc : ∀ v : V, ∀ w : G.Walk v v, w.IsCycle → 2 * r + 1 < w.length)
     (v₀ : V) :
-    (ballFinset G v₀ r).card = 1 + d * ∑ i ∈ Finset.range r, (d - 1) ^ i := by
-  rw [ballFinset_eq_biUnion_sphere, Finset.card_biUnion (fun i _ j _ hij => sphere_disjoint G v₀ hij)]
+    (q0 G v₀ r).card = 1 + d * ∑ i ∈ Finset.range r, (d - 1) ^ i := by
+  rw [q6, Finset.card_biUnion (fun i _ j _ hij => q5 G v₀ hij)]
   rw [Finset.sum_range_succ']
-  have h0 : (sphere G v₀ 0).card = 1 := by simp [sphere]
-  have hs : ∑ x ∈ Finset.range r, (sphere G v₀ (x + 1)).card =
+  have h0 : (q2 G v₀ 0).card = 1 := by simp [q2]
+  have hs : ∑ x ∈ Finset.range r, (q2 G v₀ (x + 1)).card =
       ∑ x ∈ Finset.range r, d * (d - 1) ^ x := by
     apply Finset.sum_congr rfl
     intro x hx
     rw [Finset.mem_range] at hx
-    exact sphere_card G hreg hx hacyc v₀
+    exact q16 G hreg hx hacyc v₀
   rw [h0, hs, ← Finset.mul_sum]
   ring
 
-private def branchRec {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
+private def q18 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
     (v₀ u₁ : V) : ℕ → Finset V
   | 0 => {u₁}
-  | m + 1 => (branchRec G v₀ u₁ m).biUnion
-      (fun u => (G.neighborFinset u).filter (· ∈ sphere G v₀ (m + 2)))
+  | m + 1 => (q18 G v₀ u₁ m).biUnion
+      (fun u => (G.neighborFinset u).filter (· ∈ q2 G v₀ (m + 2)))
 
-private theorem branchRec_subset_sphere {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
-    [DecidableEq V] (v₀ u₁ : V) (hu₁ : u₁ ∈ sphere G v₀ 1) (m : ℕ) :
-    branchRec G v₀ u₁ m ⊆ sphere G v₀ (m + 1) := by
+private theorem q19 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite]
+    [DecidableEq V] (v₀ u₁ : V) (hu₁ : u₁ ∈ q2 G v₀ 1) (m : ℕ) :
+    q18 G v₀ u₁ m ⊆ q2 G v₀ (m + 1) := by
   induction m with
-  | zero => simpa [branchRec] using hu₁
+  | zero => simpa [q18] using hu₁
   | succ m _ =>
     intro x hx
-    simp only [branchRec, Finset.mem_biUnion, Finset.mem_filter] at hx
+    simp only [q18, Finset.mem_biUnion, Finset.mem_filter] at hx
     rcases hx with ⟨_, _, _, hx⟩
     exact hx
 
-private theorem branchRec_card {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
+private theorem q20 {V : Type*} (G : SimpleGraph V) [G.LocallyFinite] [DecidableEq V]
     {d r m : ℕ} (hreg : ∀ v : V, (G.neighborFinset v).card = d) (hmr : m < r)
     (hacyc : ∀ v : V, ∀ w : G.Walk v v, w.IsCycle → 2 * r + 1 < w.length)
-    (v₀ u₁ : V) (hu₁ : u₁ ∈ sphere G v₀ 1) :
-    (branchRec G v₀ u₁ m).card = (d - 1) ^ m := by
+    (v₀ u₁ : V) (hu₁ : u₁ ∈ q2 G v₀ 1) :
+    (q18 G v₀ u₁ m).card = (d - 1) ^ m := by
   induction m with
-  | zero => simp [branchRec]
+  | zero => simp [q18]
   | succ m ih =>
-    rw [branchRec, Finset.card_biUnion]
-    · have hc : ∀ u ∈ branchRec G v₀ u₁ m,
-          ((G.neighborFinset u).filter (· ∈ sphere G v₀ (m + 2))).card = d - 1 := by
+    rw [q18, Finset.card_biUnion]
+    · have hc : ∀ u ∈ q18 G v₀ u₁ m,
+          ((G.neighborFinset u).filter (· ∈ q2 G v₀ (m + 2))).card = d - 1 := by
         intro u hu
-        have hus := branchRec_subset_sphere G v₀ u₁ hu₁ m hu
-        have := children_card G hreg hmr hacyc v₀ u hus
+        have hus := q19 G v₀ u₁ hu₁ m hu
+        have := q13 G hreg hmr hacyc v₀ u hus
         simpa using this
       rw [Finset.sum_congr rfl hc, Finset.sum_const, smul_eq_mul, ih (by omega), pow_succ]
     · intro x₁ hx₁ x₂ hx₂ hne
-      exact sphere_children_pairwiseDisjoint G hmr hacyc v₀
-        (branchRec_subset_sphere G v₀ u₁ hu₁ m hx₁)
-        (branchRec_subset_sphere G v₀ u₁ hu₁ m hx₂) hne
+      exact q15 G hmr hacyc v₀
+        (q19 G v₀ u₁ hu₁ m hx₁)
+        (q19 G v₀ u₁ hu₁ m hx₂) hne
 
-private theorem locally_tree_cheeger (d r : ℕ) (hd : 3 ≤ d) (hr : 1 ≤ r)
+private theorem q21 (d r : ℕ) (hd : 3 ≤ d) (hr : 1 ≤ r)
     (V : Type) [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj] [G.LocallyFinite]
     (hreg : ∀ v : V, (G.neighborFinset v).card = d)
     (hacyc : ∀ v : V, ∀ w : G.Walk v v, w.IsCycle → 2 * r + 1 < w.length)
@@ -506,35 +501,35 @@ private theorem locally_tree_cheeger (d r : ℕ) (hd : 3 ≤ d) (hr : 1 ≤ r)
       Fintype.card ↑(ball G v₀ r) = 1 + d * ∑ i ∈ Finset.range r, (d - 1) ^ i ∧
       cheegerConstant (G.induce (ball G v₀ r)) ≤
         ((d : ℝ) - 2) / (((d : ℝ) - 1) ^ r - 1) := by
-  have hball_eq : ball G v₀ r = (ballFinset G v₀ r : Set V) := by
-    ext x; simp [ball, mem_ballFinset_iff]
-  have hfin : (ball G v₀ r).Finite := hball_eq ▸ (ballFinset G v₀ r).finite_toSet
+  have hball_eq : ball G v₀ r = (q0 G v₀ r : Set V) := by
+    ext x; simp [ball, q1]
+  have hfin : (ball G v₀ r).Finite := hball_eq ▸ (q0 G v₀ r).finite_toSet
   let hfin_inst : Fintype ↑(ball G v₀ r) := hfin.fintype
   have hcard_ball : Fintype.card ↑(ball G v₀ r) =
       1 + d * ∑ i ∈ Finset.range r, (d - 1) ^ i := by
-    have hcard_eq : Fintype.card ↑(ball G v₀ r) = (ballFinset G v₀ r).card := by
-      have : (ballFinset G v₀ r).card = Set.ncard (ball G v₀ r) := by
+    have hcard_eq : Fintype.card ↑(ball G v₀ r) = (q0 G v₀ r).card := by
+      have : (q0 G v₀ r).card = Set.ncard (ball G v₀ r) := by
         rw [hball_eq, Set.ncard_coe_finset]
       rw [this, Set.ncard_eq_toFinset_card _ hfin, Set.Finite.toFinset]
       simp
-    rw [hcard_eq, ballFinset_card G hreg hacyc v₀]
+    rw [hcard_eq, q17 G hreg hacyc v₀]
   refine ⟨hfin, hcard_ball, ?_⟩
   have hne_nb : (G.neighborFinset v₀).Nonempty := by
     rw [← Finset.card_pos, hreg v₀]; omega
   obtain ⟨u₁, hu₁_nb⟩ := hne_nb
-  have hu₁_sp : u₁ ∈ sphere G v₀ 1 := by
-    have hc : (G.neighborFinset v₀).filter (· ∈ sphere G v₀ 1) = G.neighborFinset v₀ := by
-      have hcard_eq := children_card G hreg hr hacyc v₀ v₀ (by simp [sphere])
+  have hu₁_sp : u₁ ∈ q2 G v₀ 1 := by
+    have hc : (G.neighborFinset v₀).filter (· ∈ q2 G v₀ 1) = G.neighborFinset v₀ := by
+      have hcard_eq := q13 G hreg hr hacyc v₀ v₀ (by simp [q2])
       simp only [↓reduceIte, ← hreg v₀] at hcard_eq
       exact Finset.eq_of_subset_of_card_le (Finset.filter_subset _ _) hcard_eq.ge
     rw [← hc] at hu₁_nb
     exact (Finset.mem_filter.mp hu₁_nb).2
-  let S_raw : Finset V := (Finset.range r).biUnion (branchRec G v₀ u₁)
-  have hS_sub : S_raw ⊆ ballFinset G v₀ r := by
+  let S_raw : Finset V := (Finset.range r).biUnion (q18 G v₀ u₁)
+  have hS_sub : S_raw ⊆ q0 G v₀ r := by
     intro x hx
     simp only [S_raw, Finset.mem_biUnion, Finset.mem_range] at hx
     rcases hx with ⟨m, hmr, hxm⟩
-    exact sphere_subset_ballFinset G v₀ (by omega) (branchRec_subset_sphere G v₀ u₁ hu₁_sp m hxm)
+    exact q4 G v₀ (by omega) (q19 G v₀ u₁ hu₁_sp m hxm)
   have hS_ball : ∀ x ∈ S_raw, x ∈ ball G v₀ r := fun x hx => by
     rw [hball_eq]; exact hS_sub hx
   have hS_card : S_raw.card = ∑ i ∈ Finset.range r, (d - 1) ^ i := by
@@ -542,11 +537,11 @@ private theorem locally_tree_cheeger (d r : ℕ) (hd : 3 ≤ d) (hr : 1 ≤ r)
     · apply Finset.sum_congr rfl
       intro m hm
       rw [Finset.mem_range] at hm
-      exact branchRec_card G hreg hm hacyc v₀ u₁ hu₁_sp
+      exact q20 G hreg hm hacyc v₀ u₁ hu₁_sp
     · intro i _ j _ hij
-      exact (sphere_disjoint G v₀ (by omega : i + 1 ≠ j + 1)).mono
-        (branchRec_subset_sphere G v₀ u₁ hu₁_sp i)
-        (branchRec_subset_sphere G v₀ u₁ hu₁_sp j)
+      exact (q5 G v₀ (by omega : i + 1 ≠ j + 1)).mono
+        (q19 G v₀ u₁ hu₁_sp i)
+        (q19 G v₀ u₁ hu₁_sp j)
   let S : Finset ↑(ball G v₀ r) := Finset.univ.filter (fun x => x.1 ∈ S_raw)
   have hS_card' : S.card = S_raw.card := by
     refine Finset.card_bij (fun x _ => x.1) (fun x hx => by simpa [S] using hx)
@@ -561,8 +556,8 @@ private theorem locally_tree_cheeger (d r : ℕ) (hd : 3 ≤ d) (hr : 1 ≤ r)
       Nat.mul_le_mul_right _ (by omega)
     omega
   have hv₀_ball : v₀ ∈ ball G v₀ r := by
-    rw [hball_eq]; exact sphere_subset_ballFinset G v₀ (Nat.zero_le _) (by simp [sphere])
-  have hu₁_ball : u₁ ∈ ball G v₀ r := hS_ball u₁ (Finset.mem_biUnion.mpr ⟨0, Finset.mem_range.mpr hr, by simp [branchRec]⟩)
+    rw [hball_eq]; exact q4 G v₀ (Nat.zero_le _) (by simp [q2])
+  have hu₁_ball : u₁ ∈ ball G v₀ r := hS_ball u₁ (Finset.mem_biUnion.mpr ⟨0, Finset.mem_range.mpr hr, by simp [q18]⟩)
   have hbd_eq : edgeBoundaryFinset (G.induce (ball G v₀ r)) S =
       {(⟨u₁, hu₁_ball⟩, ⟨v₀, hv₀_ball⟩)} := by
     ext e
@@ -575,49 +570,49 @@ private theorem locally_tree_cheeger (d r : ℕ) (hd : 3 ≤ d) (hr : 1 ≤ r)
       have hadj : G.Adj x.1 y.1 := (SimpleGraph.mem_neighborFinset _ x y).mp hy_nb
       simp only [S_raw, Finset.mem_biUnion, Finset.mem_range] at hx_raw
       rcases hx_raw with ⟨m, hmr, hxm⟩
-      have hx_sp : x.1 ∈ sphere G v₀ (m + 1) := branchRec_subset_sphere G v₀ u₁ hu₁_sp m hxm
-      rcases adj_sphere_cases G v₀ hx_sp hadj with ⟨_, hy_sp⟩ | hy_sp | hy_sp
+      have hx_sp : x.1 ∈ q2 G v₀ (m + 1) := q19 G v₀ u₁ hu₁_sp m hxm
+      rcases q7 G v₀ hx_sp hadj with ⟨_, hy_sp⟩ | hy_sp | hy_sp
       · by_cases hm0 : m = 0
         · subst hm0
-          have hxu : x.1 = u₁ := by simpa [branchRec] using hxm
-          have hyv : y.1 = v₀ := by simpa [sphere] using hy_sp
+          have hxu : x.1 = u₁ := by simpa [q18] using hxm
+          have hyv : y.1 = v₀ := by simpa [q2] using hy_sp
           exact Prod.ext (Subtype.ext hxu) (Subtype.ext hyv)
         · have hm1 : 1 ≤ m := Nat.pos_of_ne_zero hm0
           have hm_sub : m - 1 + 1 = m := by omega
-          have hxm' : x.1 ∈ branchRec G v₀ u₁ (m - 1 + 1) := by simpa [hm_sub] using hxm
-          simp only [branchRec, Finset.mem_biUnion, Finset.mem_filter,
+          have hxm' : x.1 ∈ q18 G v₀ u₁ (m - 1 + 1) := by simpa [hm_sub] using hxm
+          simp only [q18, Finset.mem_biUnion, Finset.mem_filter,
             SimpleGraph.mem_neighborFinset] at hxm'
           rcases hxm' with ⟨p, hp_rec, hpx, _⟩
-          have hp_sp : p ∈ sphere G v₀ m := by
-            simpa [hm_sub] using branchRec_subset_sphere G v₀ u₁ hu₁_sp (m - 1) hp_rec
-          have hp_ball : p ∈ ballFinset G v₀ m := sphere_subset_ballFinset G v₀ le_rfl hp_sp
-          have hy_ball : y.1 ∈ ballFinset G v₀ m := sphere_subset_ballFinset G v₀ le_rfl (by simpa using hy_sp)
-          have hyp_eq : y.1 = p := unique_parent G (by omega) (by omega) hacyc v₀ x.1 y.1 p
+          have hp_sp : p ∈ q2 G v₀ m := by
+            simpa [hm_sub] using q19 G v₀ u₁ hu₁_sp (m - 1) hp_rec
+          have hp_ball : p ∈ q0 G v₀ m := q4 G v₀ le_rfl hp_sp
+          have hy_ball : y.1 ∈ q0 G v₀ m := q4 G v₀ le_rfl (by simpa using hy_sp)
+          have hyp_eq : y.1 = p := q11 G (by omega) (by omega) hacyc v₀ x.1 y.1 p
             hx_sp hy_ball hp_ball hadj hpx.symm
           exfalso
           apply hy_not_raw
           rw [hyp_eq]
           exact Finset.mem_biUnion.mpr ⟨m - 1, Finset.mem_range.mpr (by omega), hp_rec⟩
-      · exact absurd hadj (no_intra_edge G (by omega) hacyc v₀ x.1 y.1 hx_sp hy_sp)
+      · exact absurd hadj (q10 G (by omega) hacyc v₀ x.1 y.1 hx_sp hy_sp)
       · by_cases hmr1 : m + 1 = r
-        · have hy_ball : y.1 ∈ ballFinset G v₀ r :=
-            (mem_ballFinset_iff G v₀ y.1 r).mpr (by simpa [ball] using y.2)
-          rw [mem_ballFinset_iff] at hy_ball
-          rw [mem_sphere_iff] at hy_sp
+        · have hy_ball : y.1 ∈ q0 G v₀ r :=
+            (q1 G v₀ y.1 r).mpr (by simpa [ball] using y.2)
+          rw [q1] at hy_ball
+          rw [q3] at hy_sp
           rw [hy_sp] at hy_ball
           have : m + 2 ≤ r := Nat.cast_le.mp hy_ball
           omega
         · exfalso
           apply hy_not_raw
           refine Finset.mem_biUnion.mpr ⟨m + 1, Finset.mem_range.mpr (by omega), ?_⟩
-          rw [branchRec]
+          rw [q18]
           exact Finset.mem_biUnion.mpr ⟨x.1, hxm, Finset.mem_filter.mpr
             ⟨(G.mem_neighborFinset _ _).mpr hadj, hy_sp⟩⟩
     · intro he
       subst he
       refine ⟨⟨u₁, hu₁_ball⟩, ?_, ⟨v₀, hv₀_ball⟩, ⟨?_, ?_⟩, rfl⟩
       · have hu₁_raw : u₁ ∈ S_raw :=
-          Finset.mem_biUnion.mpr ⟨0, Finset.mem_range.mpr hr, by simp [branchRec]⟩
+          Finset.mem_biUnion.mpr ⟨0, Finset.mem_range.mpr hr, by simp [q18]⟩
         simpa [S] using hu₁_raw
       · rw [SimpleGraph.mem_neighborFinset]
         exact ((G.mem_neighborFinset v₀ u₁).mp hu₁_nb).symm
@@ -625,8 +620,8 @@ private theorem locally_tree_cheeger (d r : ℕ) (hd : 3 ≤ d) (hr : 1 ≤ r)
         simp only [S, Finset.mem_filter, Finset.mem_univ, true_and,
           S_raw, Finset.mem_biUnion, Finset.mem_range] at hv₀S
         rcases hv₀S with ⟨m, _, hm⟩
-        have h0 := branchRec_subset_sphere G v₀ u₁ hu₁_sp m hm
-        exact Finset.disjoint_left.mp (sphere_disjoint G v₀ (by omega : 0 ≠ m + 1)) (by simp [sphere]) h0
+        have h0 := q19 G v₀ u₁ hu₁_sp m hm
+        exact Finset.disjoint_left.mp (q5 G v₀ (by omega : 0 ≠ m + 1)) (by simp [q2]) h0
   have hbd_card : (edgeBoundaryFinset (G.induce (ball G v₀ r)) S).card = 1 := by
     rw [hbd_eq, Finset.card_singleton]
   have hcheeger_le : cheegerConstant (G.induce (ball G v₀ r)) ≤
@@ -676,27 +671,27 @@ private theorem locally_tree_cheeger (d r : ℕ) (hd : 3 ≤ d) (hr : 1 ≤ r)
 
 /-! ## Part 2: The d-regular infinite tree `T_d` -/
 
-private abbrev TreeWord (d : ℕ) : Type :=
+private abbrev q22 (d : ℕ) : Type :=
   { l : List (Fin d) // l.IsChain (· ≠ ·) }
 
-private def altWord (d : ℕ) (hd : 3 ≤ d) : ℕ → List (Fin d)
+private def q23 (d : ℕ) (hd : 3 ≤ d) : ℕ → List (Fin d)
   | 0 => []
-  | n + 1 => (if n % 2 = 0 then ⟨0, by omega⟩ else ⟨1, by omega⟩) :: altWord d hd n
+  | n + 1 => (if n % 2 = 0 then ⟨0, by omega⟩ else ⟨1, by omega⟩) :: q23 d hd n
 
-private theorem altWord_length (d : ℕ) (hd : 3 ≤ d) (n : ℕ) : (altWord d hd n).length = n := by
+private theorem q24 (d : ℕ) (hd : 3 ≤ d) (n : ℕ) : (q23 d hd n).length = n := by
   induction n with
-  | zero => simp [altWord]
-  | succ n ih => simp [altWord, ih]
+  | zero => simp [q23]
+  | succ n ih => simp [q23, ih]
 
-private theorem altWord_chain (d : ℕ) (hd : 3 ≤ d) (n : ℕ) :
-    (altWord d hd n).IsChain (· ≠ ·) := by
+private theorem q25 (d : ℕ) (hd : 3 ≤ d) (n : ℕ) :
+    (q23 d hd n).IsChain (· ≠ ·) := by
   induction n with
-  | zero => simp [altWord]
+  | zero => simp [q23]
   | succ n ih =>
     cases n with
-    | zero => simp [altWord]
+    | zero => simp [q23]
     | succ n =>
-      simp only [altWord]
+      simp only [q23]
       rw [List.isChain_cons_cons]
       refine ⟨?_, ih⟩
       have hmod : (n + 1) % 2 ≠ n % 2 := by omega
@@ -706,13 +701,13 @@ private theorem altWord_chain (d : ℕ) (hd : 3 ≤ d) (n : ℕ) :
       · simp [Fin.ext_iff]
       · omega
 
-private theorem infinite_treeWord (d : ℕ) (hd : 3 ≤ d) : Infinite (TreeWord d) := by
-  refine Infinite.of_injective (fun n => ⟨altWord d hd n, altWord_chain d hd n⟩) ?_
+private theorem q26 (d : ℕ) (hd : 3 ≤ d) : Infinite (q22 d) := by
+  refine Infinite.of_injective (fun n => ⟨q23 d hd n, q25 d hd n⟩) ?_
   intro m n h
-  have := congrArg (fun w : TreeWord d => w.1.length) h
-  simpa [altWord_length] using this
+  have := congrArg (fun w : q22 d => w.1.length) h
+  simpa [q24] using this
 
-private def treeGraph (d : ℕ) : SimpleGraph (TreeWord d) where
+private def q27 (d : ℕ) : SimpleGraph (q22 d) where
   Adj u v := (∃ a : Fin d, v.1 = a :: u.1) ∨ (∃ a : Fin d, u.1 = a :: v.1)
   symm := ⟨fun _ _ h => Or.elim h Or.inr Or.inl⟩
   loopless := ⟨fun _ h => by
@@ -720,7 +715,7 @@ private def treeGraph (d : ℕ) : SimpleGraph (TreeWord d) where
     · have := congrArg List.length ha; simp at this
     · have := congrArg List.length ha; simp at this⟩
 
-private instance (d : ℕ) : DecidableRel (treeGraph d).Adj :=
+private instance (d : ℕ) : DecidableRel (q27 d).Adj :=
   fun u v => decidable_of_iff
     ((u.1.length + 1 = v.1.length ∧ v.1.tail = u.1) ∨
       (v.1.length + 1 = u.1.length ∧ u.1.tail = v.1))
@@ -743,12 +738,12 @@ private instance (d : ℕ) : DecidableRel (treeGraph d).Adj :=
         · left; simp [ha]
         · right; simp [ha])
 
-private def treeNbList {d : ℕ} : (l : List (Fin d)) → l.IsChain (· ≠ ·) → Finset (TreeWord d)
+private def q28 {d : ℕ} : (l : List (Fin d)) → l.IsChain (· ≠ ·) → Finset (q22 d)
   | [], _ => Finset.univ.map
       ⟨fun a : Fin d => ⟨[a], List.isChain_singleton a⟩,
-       fun _ _ hab => by simpa using congrArg (fun w : TreeWord d => w.1.head?) hab⟩
+       fun _ _ hab => by simpa using congrArg (fun w : q22 d => w.1.head?) hab⟩
   | b :: rest, hl =>
-      insert (⟨rest, hl.tail⟩ : TreeWord d)
+      insert (⟨rest, hl.tail⟩ : q22 d)
         ((Finset.univ.filter (fun x : Fin d => x ≠ b)).attach.map
           ⟨fun a : { x : Fin d // x ∈ Finset.univ.filter (fun x : Fin d => x ≠ b) } =>
             ⟨a.1 :: b :: rest, by
@@ -756,25 +751,25 @@ private def treeNbList {d : ℕ} : (l : List (Fin d)) → l.IsChain (· ≠ ·) 
               rw [Finset.mem_filter] at hmem
               exact List.isChain_cons_cons.mpr ⟨hmem.2, hl⟩⟩,
            fun a₁ a₂ ha => by
-             have := congrArg (fun w : TreeWord d => w.1.head?) ha
+             have := congrArg (fun w : q22 d => w.1.head?) ha
              simp only [List.head?_cons, Option.some.injEq] at this
              exact Subtype.ext this⟩)
 
-private def treeNbFinset {d : ℕ} (u : TreeWord d) : Finset (TreeWord d) :=
-  treeNbList u.1 u.2
+private def q29 {d : ℕ} (u : q22 d) : Finset (q22 d) :=
+  q28 u.1 u.2
 
-private theorem mem_treeNbFinset_iff {d : ℕ} (u v : TreeWord d) :
-    v ∈ treeNbFinset u ↔ (treeGraph d).Adj u v := by
+private theorem q30 {d : ℕ} (u v : q22 d) :
+    v ∈ q29 u ↔ (q27 d).Adj u v := by
   rcases u with ⟨_ | ⟨b, rest⟩, hl⟩
-  · simp only [treeNbFinset, treeNbList, Finset.mem_map, Finset.mem_univ, true_and, treeGraph]
+  · simp only [q29, q28, Finset.mem_map, Finset.mem_univ, true_and, q27]
     constructor
     · rintro ⟨a, rfl⟩
       left; exact ⟨a, rfl⟩
     · rintro (⟨a, ha⟩ | ⟨a, ha⟩)
       · exact ⟨a, Subtype.ext ha.symm⟩
       · simp at ha
-  · simp only [treeNbFinset, treeNbList, Finset.mem_insert, Finset.mem_map, Finset.mem_attach,
-      true_and, Subtype.exists, Finset.mem_filter, Finset.mem_univ, treeGraph]
+  · simp only [q29, q28, Finset.mem_insert, Finset.mem_map, Finset.mem_attach,
+      true_and, Subtype.exists, Finset.mem_filter, Finset.mem_univ, q27]
     constructor
     · rintro (rfl | ⟨a, _, rfl⟩)
       · right; exact ⟨b, rfl⟩
@@ -790,33 +785,33 @@ private theorem mem_treeNbFinset_iff {d : ℕ} (u v : TreeWord d) :
           simpa using this
         exact Subtype.ext hrest.symm
 
-private instance (d : ℕ) : (treeGraph d).LocallyFinite :=
-  fun u => Fintype.ofFinset (treeNbFinset u) (mem_treeNbFinset_iff u)
+private instance (d : ℕ) : (q27 d).LocallyFinite :=
+  fun u => Fintype.ofFinset (q29 u) (q30 u)
 
-private theorem treeGraph_neighborFinset_eq {d : ℕ} (u : TreeWord d) :
-    (treeGraph d).neighborFinset u = treeNbFinset u := by
-  ext v; simp [SimpleGraph.mem_neighborFinset, mem_treeNbFinset_iff]
+private theorem q31 {d : ℕ} (u : q22 d) :
+    (q27 d).neighborFinset u = q29 u := by
+  ext v; simp [SimpleGraph.mem_neighborFinset, q30]
 
-private theorem treeGraph_regular {d : ℕ} (hd : 1 ≤ d) (u : TreeWord d) :
-    ((treeGraph d).neighborFinset u).card = d := by
-  rw [treeGraph_neighborFinset_eq]
+private theorem q32 {d : ℕ} (hd : 1 ≤ d) (u : q22 d) :
+    ((q27 d).neighborFinset u).card = d := by
+  rw [q31]
   rcases u with ⟨_ | ⟨b, rest⟩, hl⟩
-  · simp [treeNbFinset, treeNbList]
-  · simp only [treeNbFinset, treeNbList]
-    have hnot : (⟨rest, hl.tail⟩ : TreeWord d) ∉
+  · simp [q29, q28]
+  · simp only [q29, q28]
+    have hnot : (⟨rest, hl.tail⟩ : q22 d) ∉
         ((Finset.univ.filter (fun x : Fin d => x ≠ b)).attach.map
           ⟨fun a : { x : Fin d // x ∈ Finset.univ.filter (fun x : Fin d => x ≠ b) } =>
             (⟨a.1 :: b :: rest, by
               have hmem := a.2
               rw [Finset.mem_filter] at hmem
-              exact List.isChain_cons_cons.mpr ⟨hmem.2, hl⟩⟩ : TreeWord d),
+              exact List.isChain_cons_cons.mpr ⟨hmem.2, hl⟩⟩ : q22 d),
            fun a₁ a₂ ha => by
-             have := congrArg (fun w : TreeWord d => w.1.head?) ha
+             have := congrArg (fun w : q22 d => w.1.head?) ha
              simp only [List.head?_cons, Option.some.injEq] at this
              exact Subtype.ext this⟩) := by
       simp only [Finset.mem_map, Finset.mem_attach, true_and, Subtype.exists, not_exists]
       intro a ha_mem h
-      have hlen := congrArg (fun w : TreeWord d => w.1.length) h
+      have hlen := congrArg (fun w : q22 d => w.1.length) h
       change (a :: b :: rest).length = rest.length at hlen
       simp only [List.length_cons] at hlen
       omega
@@ -829,20 +824,20 @@ private theorem treeGraph_regular {d : ℕ} (hd : 1 ≤ d) (u : TreeWord d) :
     rw [hb]
     omega
 
-private def reduceWord {d : ℕ} : List (Fin d) → List (Fin d)
+private def q33 {d : ℕ} : List (Fin d) → List (Fin d)
   | [] => []
   | a :: xs =>
-    match reduceWord xs with
+    match q33 xs with
     | [] => [a]
     | b :: ys => if a = b then ys else a :: b :: ys
 
-private theorem reduceWord_chain {d : ℕ} (l : List (Fin d)) :
-    (reduceWord l).IsChain (· ≠ ·) := by
+private theorem q34 {d : ℕ} (l : List (Fin d)) :
+    (q33 l).IsChain (· ≠ ·) := by
   induction l with
-  | nil => simp [reduceWord]
+  | nil => simp [q33]
   | cons a l ih =>
-    simp only [reduceWord]
-    cases hr : reduceWord l with
+    simp only [q33]
+    cases hr : q33 l with
     | nil => simp
     | cons b ys =>
       dsimp only
@@ -852,24 +847,24 @@ private theorem reduceWord_chain {d : ℕ} (l : List (Fin d)) :
       · rw [hr] at ih
         exact List.isChain_cons_cons.mpr ⟨h, ih⟩
 
-private theorem reduceWord_eq_self {d : ℕ} {l : List (Fin d)} (hl : l.IsChain (· ≠ ·)) :
-    reduceWord l = l := by
+private theorem q35 {d : ℕ} {l : List (Fin d)} (hl : l.IsChain (· ≠ ·)) :
+    q33 l = l := by
   induction l with
-  | nil => simp [reduceWord]
+  | nil => simp [q33]
   | cons a l ih =>
     cases l with
-    | nil => simp [reduceWord]
+    | nil => simp [q33]
     | cons b ys =>
       rw [List.isChain_cons_cons] at hl
-      rw [reduceWord, ih hl.2]
+      rw [q33, ih hl.2]
       dsimp only
       simp [hl.1]
 
-private theorem reduceWord_cons_cons {d : ℕ} (a : Fin d) (l : List (Fin d)) :
-    reduceWord (a :: a :: l) = reduceWord l := by
-  have hchain := reduceWord_chain l
-  simp only [reduceWord]
-  cases hr : reduceWord l with
+private theorem q36 {d : ℕ} (a : Fin d) (l : List (Fin d)) :
+    q33 (a :: a :: l) = q33 l := by
+  have hchain := q34 l
+  simp only [q33]
+  cases hr : q33 l with
   | nil => simp
   | cons b ys =>
     rw [hr] at hchain
@@ -885,76 +880,76 @@ private theorem reduceWord_cons_cons {d : ℕ} (a : Fin d) (l : List (Fin d)) :
     · dsimp only
       simp
 
-private theorem reduceWord_cons_reduceWord {d : ℕ} (a : Fin d) (l : List (Fin d)) :
-    reduceWord (a :: reduceWord l) = reduceWord (a :: l) := by
-  simp only [reduceWord, reduceWord_eq_self (reduceWord_chain l)]
+private theorem q37 {d : ℕ} (a : Fin d) (l : List (Fin d)) :
+    q33 (a :: q33 l) = q33 (a :: l) := by
+  simp only [q33, q35 (q34 l)]
 
-private theorem reduceWord_append_right {d : ℕ} (u v : List (Fin d)) :
-    reduceWord (u ++ reduceWord v) = reduceWord (u ++ v) := by
+private theorem q38 {d : ℕ} (u v : List (Fin d)) :
+    q33 (u ++ q33 v) = q33 (u ++ v) := by
   induction u with
-  | nil => simp [reduceWord_eq_self (reduceWord_chain v)]
+  | nil => simp [q35 (q34 v)]
   | cons a u ih =>
-    simp only [List.cons_append, reduceWord, ih]
+    simp only [List.cons_append, q33, ih]
 
-private theorem reduceWord_append_left {d : ℕ} (u v : List (Fin d)) :
-    reduceWord (reduceWord u ++ v) = reduceWord (u ++ v) := by
+private theorem q39 {d : ℕ} (u v : List (Fin d)) :
+    q33 (q33 u ++ v) = q33 (u ++ v) := by
   induction u with
-  | nil => simp [reduceWord]
+  | nil => simp [q33]
   | cons a u ih =>
-    simp only [List.cons_append, reduceWord]
-    cases hr : reduceWord u with
+    simp only [List.cons_append, q33]
+    cases hr : q33 u with
     | nil =>
-      have h1 : reduceWord (u ++ v) = reduceWord v := by
+      have h1 : q33 (u ++ v) = q33 v := by
         rw [← ih, hr, List.nil_append]
-      rw [List.singleton_append, reduceWord, ← h1]
+      rw [List.singleton_append, q33, ← h1]
     | cons b ys =>
       dsimp only
       split_ifs with hab
       · subst hab
-        have h1 : reduceWord (a :: ys ++ v) = reduceWord (u ++ v) := by
+        have h1 : q33 (a :: ys ++ v) = q33 (u ++ v) := by
           rw [← hr, ih]
-        have h2 : reduceWord (a :: (u ++ v)) = reduceWord (a :: a :: ys ++ v) := by
-          rw [← reduceWord_cons_reduceWord, ← h1, reduceWord_cons_reduceWord]; rfl
-        change reduceWord (ys ++ v) = reduceWord (a :: (u ++ v))
-        rw [h2, List.cons_append, List.cons_append, reduceWord_cons_cons]
-      · change reduceWord (a :: b :: ys ++ v) = reduceWord (a :: (u ++ v))
-        have h1 : reduceWord (b :: ys ++ v) = reduceWord (u ++ v) := by
+        have h2 : q33 (a :: (u ++ v)) = q33 (a :: a :: ys ++ v) := by
+          rw [← q37, ← h1, q37]; rfl
+        change q33 (ys ++ v) = q33 (a :: (u ++ v))
+        rw [h2, List.cons_append, List.cons_append, q36]
+      · change q33 (a :: b :: ys ++ v) = q33 (a :: (u ++ v))
+        have h1 : q33 (b :: ys ++ v) = q33 (u ++ v) := by
           rw [← hr, ih]
-        rw [List.cons_append, List.cons_append, ← reduceWord_cons_reduceWord,
-          ← List.cons_append, h1, reduceWord_cons_reduceWord]
+        rw [List.cons_append, List.cons_append, ← q37,
+          ← List.cons_append, h1, q37]
 
-private theorem reduceWord_reverse_cancel {d : ℕ} (l : List (Fin d)) :
-    reduceWord (l ++ l.reverse) = [] := by
+private theorem q40 {d : ℕ} (l : List (Fin d)) :
+    q33 (l ++ l.reverse) = [] := by
   induction l with
-  | nil => simp [reduceWord]
+  | nil => simp [q33]
   | cons a l ih =>
     rw [List.cons_append, List.reverse_cons, ← List.append_assoc,
-      ← reduceWord_cons_reduceWord, ← reduceWord_append_left (l ++ l.reverse) [a], ih]
-    simp [reduceWord]
+      ← q37, ← q39 (l ++ l.reverse) [a], ih]
+    simp [q33]
 
-private def mulR {d : ℕ} (w u : TreeWord d) : TreeWord d :=
-  ⟨reduceWord (u.1 ++ w.1), reduceWord_chain _⟩
+private def q41 {d : ℕ} (w u : q22 d) : q22 d :=
+  ⟨q33 (u.1 ++ w.1), q34 _⟩
 
-private theorem mulR_mulR {d : ℕ} (w₁ w₂ u : TreeWord d) :
-    mulR w₂ (mulR w₁ u) = mulR ⟨reduceWord (w₁.1 ++ w₂.1), reduceWord_chain _⟩ u := by
+private theorem q42 {d : ℕ} (w₁ w₂ u : q22 d) :
+    q41 w₂ (q41 w₁ u) = q41 ⟨q33 (w₁.1 ++ w₂.1), q34 _⟩ u := by
   apply Subtype.ext
-  simp only [mulR]
-  rw [reduceWord_append_left, reduceWord_append_right, List.append_assoc]
+  simp only [q41]
+  rw [q39, q38, List.append_assoc]
 
-private theorem adj_iff_reduceWord_cons {d : ℕ} (u v : TreeWord d) :
-    (treeGraph d).Adj u v ↔ ∃ a : Fin d, v.1 = reduceWord (a :: u.1) := by
+private theorem q43 {d : ℕ} (u v : q22 d) :
+    (q27 d).Adj u v ↔ ∃ a : Fin d, v.1 = q33 (a :: u.1) := by
   constructor
   · intro h
-    dsimp only [treeGraph] at h
+    dsimp only [q27] at h
     rcases h with ⟨a, ha⟩ | ⟨a, ha⟩
     · refine ⟨a, ?_⟩
-      rw [ha, reduceWord_eq_self (ha ▸ v.2)]
+      rw [ha, q35 (ha ▸ v.2)]
     · refine ⟨a, ?_⟩
-      rw [ha, reduceWord_cons_cons, reduceWord_eq_self v.2]
+      rw [ha, q36, q35 v.2]
   · rintro ⟨a, ha⟩
-    have hu : reduceWord u.1 = u.1 := reduceWord_eq_self u.2
-    simp only [reduceWord, hu] at ha
-    dsimp only [treeGraph]
+    have hu : q33 u.1 = u.1 := q35 u.2
+    simp only [q33, hu] at ha
+    dsimp only [q27]
     cases hu_eq : u.1 with
     | nil =>
       left; exact ⟨a, by simpa [hu_eq] using ha⟩
@@ -965,75 +960,75 @@ private theorem adj_iff_reduceWord_cons {d : ℕ} (u v : TreeWord d) :
       · subst hab; right; exact ⟨a, by simp [ha]⟩
       · left; exact ⟨a, by simp [ha]⟩
 
-private theorem mulR_adj_mp {d : ℕ} (w u v : TreeWord d)
-    (h : (treeGraph d).Adj u v) : (treeGraph d).Adj (mulR w u) (mulR w v) := by
-  rw [adj_iff_reduceWord_cons] at h ⊢
+private theorem q44 {d : ℕ} (w u v : q22 d)
+    (h : (q27 d).Adj u v) : (q27 d).Adj (q41 w u) (q41 w v) := by
+  rw [q43] at h ⊢
   rcases h with ⟨a, ha⟩
   refine ⟨a, ?_⟩
-  simp only [mulR]
-  rw [ha, reduceWord_append_left, List.cons_append]
-  rw [← List.singleton_append, ← reduceWord_append_right [a] (u.1 ++ w.1), List.singleton_append]
+  simp only [q41]
+  rw [ha, q39, List.cons_append]
+  rw [← List.singleton_append, ← q38 [a] (u.1 ++ w.1), List.singleton_append]
 
-private def revWord {d : ℕ} (w : TreeWord d) : TreeWord d :=
-  ⟨reduceWord w.1.reverse, reduceWord_chain _⟩
+private def q45 {d : ℕ} (w : q22 d) : q22 d :=
+  ⟨q33 w.1.reverse, q34 _⟩
 
-private theorem mulR_revWord_cancel {d : ℕ} (w u : TreeWord d) :
-    mulR (revWord w) (mulR w u) = u := by
-  rw [mulR_mulR]
+private theorem q46 {d : ℕ} (w u : q22 d) :
+    q41 (q45 w) (q41 w u) = u := by
+  rw [q42]
   apply Subtype.ext
-  simp only [mulR, revWord]
-  rw [reduceWord_append_right w.1, reduceWord_reverse_cancel]
-  simp [reduceWord_eq_self u.2]
+  simp only [q41, q45]
+  rw [q38 w.1, q40]
+  simp [q35 u.2]
 
-private theorem revWord_mulR_cancel {d : ℕ} (w u : TreeWord d) :
-    mulR w (mulR (revWord w) u) = u := by
-  rw [mulR_mulR]
+private theorem q47 {d : ℕ} (w u : q22 d) :
+    q41 w (q41 (q45 w) u) = u := by
+  rw [q42]
   apply Subtype.ext
-  simp only [mulR, revWord]
-  rw [reduceWord_append_left]
+  simp only [q41, q45]
+  rw [q39]
   have hrev : w.1.reverse ++ w.1 = w.1.reverse ++ w.1.reverse.reverse := by simp
-  rw [hrev, reduceWord_reverse_cancel, List.append_nil]
-  exact reduceWord_eq_self u.2
+  rw [hrev, q40, List.append_nil]
+  exact q35 u.2
 
-private def mulRIso {d : ℕ} (w : TreeWord d) : (treeGraph d) ≃g (treeGraph d) where
-  toFun := mulR w
-  invFun := mulR (revWord w)
-  left_inv := mulR_revWord_cancel w
-  right_inv := revWord_mulR_cancel w
+private def q48 {d : ℕ} (w : q22 d) : (q27 d) ≃g (q27 d) where
+  toFun := q41 w
+  invFun := q41 (q45 w)
+  left_inv := q46 w
+  right_inv := q47 w
   map_rel_iff' := by
     intro u v
     constructor
     · intro h
-      have h1 := mulR_adj_mp (revWord w) (mulR w u) (mulR w v) h
-      rwa [mulR_revWord_cancel, mulR_revWord_cancel] at h1
-    · exact mulR_adj_mp w u v
+      have h1 := q44 (q45 w) (q41 w u) (q41 w v) h
+      rwa [q46, q46] at h1
+    · exact q44 w u v
 
-private theorem treeGraph_transitive (d : ℕ) (u v : TreeWord d) :
-    ∃ φ : (treeGraph d) ≃g (treeGraph d), φ u = v := by
-  refine ⟨(mulRIso (revWord u)).trans (mulRIso v), ?_⟩
-  change mulR v (mulR (revWord u) u) = v
-  have h1 : mulR (revWord u) u = ⟨[], by simp⟩ := by
+private theorem q49 (d : ℕ) (u v : q22 d) :
+    ∃ φ : (q27 d) ≃g (q27 d), φ u = v := by
+  refine ⟨(q48 (q45 u)).trans (q48 v), ?_⟩
+  change q41 v (q41 (q45 u) u) = v
+  have h1 : q41 (q45 u) u = ⟨[], by simp⟩ := by
     apply Subtype.ext
-    simp only [mulR, revWord]
-    rw [reduceWord_append_right]
-    exact reduceWord_reverse_cancel u.1
+    simp only [q41, q45]
+    rw [q38]
+    exact q40 u.1
   rw [h1]
   apply Subtype.ext
-  simp only [mulR, List.nil_append]
-  exact reduceWord_eq_self v.2
+  simp only [q41, List.nil_append]
+  exact q35 v.2
 
-private theorem treeGraph_expander (d : ℕ) (hd : 3 ≤ d) (S : Finset (TreeWord d)) (hS : S.Nonempty) :
-    ((d : ℝ) - 2) * (S.card : ℝ) ≤ ((edgeBoundaryFinset (treeGraph d) S).card : ℝ) := by
-  let internal : Finset (TreeWord d × TreeWord d) :=
-    S.biUnion fun u => ((treeGraph d).neighborFinset u).filter (· ∈ S) |>.image (fun v => (u, v))
+private theorem q50 (d : ℕ) (hd : 3 ≤ d) (S : Finset (q22 d)) (hS : S.Nonempty) :
+    ((d : ℝ) - 2) * (S.card : ℝ) ≤ ((edgeBoundaryFinset (q27 d) S).card : ℝ) := by
+  let internal : Finset (q22 d × q22 d) :=
+    S.biUnion fun u => ((q27 d).neighborFinset u).filter (· ∈ S) |>.image (fun v => (u, v))
   have hsum_deg : d * S.card =
-      (edgeBoundaryFinset (treeGraph d) S).card + internal.card := by
-    have hd_sum : d * S.card = ∑ u ∈ S, ((treeGraph d).neighborFinset u).card := by
-      have hc : ∀ u ∈ S, ((treeGraph d).neighborFinset u).card = d :=
-        fun u _ => treeGraph_regular (by omega) u
+      (edgeBoundaryFinset (q27 d) S).card + internal.card := by
+    have hd_sum : d * S.card = ∑ u ∈ S, ((q27 d).neighborFinset u).card := by
+      have hc : ∀ u ∈ S, ((q27 d).neighborFinset u).card = d :=
+        fun u _ => q32 (by omega) u
       rw [Finset.sum_congr rfl hc, Finset.sum_const, smul_eq_mul, mul_comm]
-    have hbd_card : (edgeBoundaryFinset (treeGraph d) S).card =
-        ∑ u ∈ S, ((treeGraph d).neighborFinset u |>.filter (· ∉ S)).card := by
+    have hbd_card : (edgeBoundaryFinset (q27 d) S).card =
+        ∑ u ∈ S, ((q27 d).neighborFinset u |>.filter (· ∉ S)).card := by
       rw [edgeBoundaryFinset, Finset.card_biUnion]
       · apply Finset.sum_congr rfl
         intro u _; simp
@@ -1049,7 +1044,7 @@ private theorem treeGraph_expander (d : ℕ) (hd : 3 ≤ d) (S : Finset (TreeWor
         rw [← h₁] at h₂
         exact hne (Prod.ext_iff.mp h₂).1.symm
     have hint_card : internal.card =
-        ∑ u ∈ S, ((treeGraph d).neighborFinset u |>.filter (· ∈ S)).card := by
+        ∑ u ∈ S, ((q27 d).neighborFinset u |>.filter (· ∈ S)).card := by
       rw [Finset.card_biUnion]
       · apply Finset.sum_congr rfl
         intro u _
@@ -1066,15 +1061,15 @@ private theorem treeGraph_expander (d : ℕ) (hd : 3 ≤ d) (S : Finset (TreeWor
     apply Finset.sum_congr rfl
     intro u _
     have hdisj : Disjoint
-        ((treeGraph d).neighborFinset u |>.filter (· ∉ S))
-        ((treeGraph d).neighborFinset u |>.filter (· ∈ S)) := by
+        ((q27 d).neighborFinset u |>.filter (· ∉ S))
+        ((q27 d).neighborFinset u |>.filter (· ∈ S)) := by
       rw [Finset.disjoint_left]
       intro v hv₁ hv₂
       exact (Finset.mem_filter.mp hv₁).2 (Finset.mem_filter.mp hv₂).2
     have hunion :
-        ((treeGraph d).neighborFinset u |>.filter (· ∉ S)) ∪
-        ((treeGraph d).neighborFinset u |>.filter (· ∈ S)) =
-        (treeGraph d).neighborFinset u := by
+        ((q27 d).neighborFinset u |>.filter (· ∉ S)) ∪
+        ((q27 d).neighborFinset u |>.filter (· ∈ S)) =
+        (q27 d).neighborFinset u := by
       ext v
       simp only [Finset.mem_union, Finset.mem_filter]
       tauto
@@ -1086,7 +1081,7 @@ private theorem treeGraph_expander (d : ℕ) (hd : 3 ≤ d) (S : Finset (TreeWor
       simp only [internal, Finset.mem_biUnion, Finset.mem_image, Finset.mem_filter,
         SimpleGraph.mem_neighborFinset] at hp
       rcases hp with ⟨u, huS, v, ⟨huv, hvS⟩, rfl⟩
-      dsimp only [treeGraph] at huv
+      dsimp only [q27] at huv
       rcases huv with ⟨a, ha⟩ | ⟨a, ha⟩
       · apply Finset.mem_union_right
         refine Finset.mem_image.mpr ⟨(v, u), ?_, rfl⟩
@@ -1118,7 +1113,7 @@ private theorem treeGraph_expander (d : ℕ) (hd : 3 ≤ d) (S : Finset (TreeWor
       have := hu₀min y hyS
       rw [← heq] at this
       omega
-    have hinj : Set.InjOn Prod.fst (U : Set (TreeWord d × TreeWord d)) := by
+    have hinj : Set.InjOn Prod.fst (U : Set (q22 d × q22 d)) := by
       intro ⟨u₁, v₁⟩ hp₁ ⟨u₂, v₂⟩ hp₂ hfst
       dsimp only at hfst
       subst hfst
@@ -1129,7 +1124,7 @@ private theorem treeGraph_expander (d : ℕ) (hd : 3 ≤ d) (S : Finset (TreeWor
       obtain ⟨rfl, rfl⟩ := Prod.ext_iff.mp hxy₁
       obtain ⟨heq1, rfl⟩ := Prod.ext_iff.mp hxy₂
       dsimp only at hlen₁ hlen₂ heq1
-      dsimp only [treeGraph] at hadj₁ hadj₂
+      dsimp only [q27] at hadj₁ hadj₂
       rcases hadj₁ with ⟨a₁, ha₁⟩ | ⟨a₁, ha₁⟩
       · have := congrArg List.length ha₁; simp at this; omega
       · rcases hadj₂ with ⟨a₂, ha₂⟩ | ⟨a₂, ha₂⟩
@@ -1142,20 +1137,20 @@ private theorem treeGraph_expander (d : ℕ) (hd : 3 ≤ d) (S : Finset (TreeWor
       U.card = (U.image Prod.fst).card := (Finset.card_image_of_injOn hinj).symm
       _ ≤ (S.erase u₀).card := Finset.card_le_card himg_sub
       _ = S.card - 1 := Finset.card_erase_of_mem hu₀S
-  have hnat : (d - 2) * S.card ≤ (edgeBoundaryFinset (treeGraph d) S).card := by
-    have h1 : d * S.card ≤ (edgeBoundaryFinset (treeGraph d) S).card + 2 * (S.card - 1) := by
+  have hnat : (d - 2) * S.card ≤ (edgeBoundaryFinset (q27 d) S).card := by
+    have h1 : d * S.card ≤ (edgeBoundaryFinset (q27 d) S).card + 2 * (S.card - 1) := by
       omega
     have h2 : 2 * (S.card - 1) ≤ 2 * S.card := Nat.mul_le_mul_left 2 (Nat.sub_le _ _)
     have h3 : (d - 2) * S.card + 2 * S.card = d * S.card := by
       rw [← add_mul, Nat.sub_add_cancel (by omega)]
     omega
-  have hreal : ((d - 2 : ℕ) : ℝ) * (S.card : ℝ) ≤ ((edgeBoundaryFinset (treeGraph d) S).card : ℝ) := by
+  have hreal : ((d - 2 : ℕ) : ℝ) * (S.card : ℝ) ≤ ((edgeBoundaryFinset (q27 d) S).card : ℝ) := by
     exact_mod_cast hnat
   have hd_sub : ((d - 2 : ℕ) : ℝ) = (d : ℝ) - 2 := by
     rw [Nat.cast_sub (by omega)]; norm_num
   rwa [hd_sub] at hreal
 
-private theorem treeGraph_acyclic (d : ℕ) (v : TreeWord d) (w : (treeGraph d).Walk v v) :
+private theorem q51 (d : ℕ) (v : q22 d) (w : (q27 d).Walk v v) :
     ¬ w.IsCycle := by
   intro hw
   have hlen3 : 3 ≤ w.length := hw.three_le_length
@@ -1186,16 +1181,16 @@ private theorem treeGraph_acyclic (d : ℕ) (v : TreeWord d) (w : (treeGraph d).
     rw [← hget_tail j₁, ← hget_tail j₂] at hEq
     have hidx := (List.Nodup.getElem_inj_iff htail_nodup).mp hEq
     exact hj (Fin.ext hidx)
-  have hadj_len : ∀ x y : TreeWord d, (treeGraph d).Adj x y →
+  have hadj_len : ∀ x y : q22 d, (q27 d).Adj x y →
       y.1.length ≤ x.1.length → y.1 = x.1.tail := by
     intro x y hxy hle
-    dsimp only [treeGraph] at hxy
+    dsimp only [q27] at hxy
     rcases hxy with ⟨a, ha⟩ | ⟨a, ha⟩
     · have := congrArg List.length ha; simp at this; omega
     · rw [ha]; simp
   let u := w.getVert i.1
-  have hu_neighbors : ∃ x y : TreeWord d, x ≠ y ∧
-      (treeGraph d).Adj u x ∧ (treeGraph d).Adj u y ∧
+  have hu_neighbors : ∃ x y : q22 d, x ≠ y ∧
+      (q27 d).Adj u x ∧ (q27 d).Adj u y ∧
       x.1.length ≤ u.1.length ∧ y.1.length ≤ u.1.length := by
     by_cases hi0 : i.1 = 0
     · have hu0 : u = v := by simp [u, hi0]
@@ -1240,11 +1235,11 @@ private theorem treeGraph_acyclic (d : ℕ) (v : TreeWord d) (w : (treeGraph d).
 end P_mo_459627
 
 theorem OMA.solution : type_of% @OMA.S_mo_459627.main := by
-  refine ⟨P_mo_459627.locally_tree_cheeger, ?_⟩
+  refine ⟨P_mo_459627.q21, ?_⟩
   intro d hd
-  refine ⟨P_mo_459627.TreeWord d, P_mo_459627.infinite_treeWord d hd, inferInstance,
-    P_mo_459627.treeGraph d, inferInstance, inferInstance,
-    P_mo_459627.treeGraph_regular (by omega),
-    P_mo_459627.treeGraph_transitive d,
-    P_mo_459627.treeGraph_expander d hd,
-    P_mo_459627.treeGraph_acyclic d⟩
+  refine ⟨P_mo_459627.q22 d, P_mo_459627.q26 d hd, inferInstance,
+    P_mo_459627.q27 d, inferInstance, inferInstance,
+    P_mo_459627.q32 (by omega),
+    P_mo_459627.q49 d,
+    P_mo_459627.q50 d hd,
+    P_mo_459627.q51 d⟩
