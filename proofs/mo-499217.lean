@@ -10,23 +10,18 @@ open scoped BigOperators
 theorem circulant_smul {n : ℕ} {B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
     (h : Circulant B) (c : ℝ) : Circulant (c • B) := by
   obtain ⟨row, hrow⟩ := h
-  exact ⟨fun i => c * row i, fun i j => by simp [Matrix.smul_apply, hrow, smul_eq_mul]⟩
+  exact ⟨fun i => c * row i, fun i j => by simp [hrow]⟩
 
 theorem skewCirculant_smul {n : ℕ} {A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
     (h : SkewCirculant A) (c : ℝ) : SkewCirculant (c • A) := by
   obtain ⟨row, hrow⟩ := h
   refine ⟨fun i => c * row i, fun i j => ?_⟩
-  by_cases hij : i ≤ j <;> simp [Matrix.smul_apply, hrow, smul_eq_mul, hij]
+  by_cases hij : i ≤ j <;> simp [hrow, hij]
 
 theorem objective_pos {n : ℕ} {A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ}
     (hA : A.PosDef) : 0 < objective A := by
-  have hone : (fun _ : Fin (n + 1) => (1 : ℝ)) ≠ 0 := by
-    intro h
-    have he := congrFun h (0 : Fin (n + 1))
-    norm_num at he
-  have hsum : 0 < ∑ i, ∑ j, A i j := by
-    simpa [dotProduct, Matrix.mulVec] using hA.dotProduct_mulVec_pos hone
-  exact div_pos hsum (by positivity)
+  have hone : (fun _ : Fin (n + 1) => (1 : ℝ)) ≠ 0 := fun h => by simpa using congrFun h 0
+  exact div_pos (by simpa [dotProduct, Matrix.mulVec] using hA.dotProduct_mulVec_pos hone) (by positivity)
 
 theorem objective_smul {n : ℕ} (A : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
     (c : ℝ) : objective (c • A) = c * objective A := by
@@ -55,11 +50,9 @@ theorem saturation {n : ℕ} (A B : Matrix (Fin (n + 1)) (Fin (n + 1)) ℝ)
   have hnew : Feasible (c • A) (c • B) :=
     ⟨skewCirculant_smul hA c, circulant_smul hB c,
       by rw [← smul_sub]; exact hAB.smul hc.le, hpos.smul hc, hscaled.le⟩
-  have hApos : A.PosDef := by
-    simpa [add_comm B (A - B)] using hpos.add_posSemidef hAB
   have himproved : objective (c • A) < objective A := by
     rw [objective_smul]
-    simpa using mul_lt_mul_of_pos_right hc_lt (objective_pos hApos)
+    simpa using mul_lt_mul_of_pos_right hc_lt (objective_pos (A := A) (by simpa [add_comm B (A - B)] using hpos.add_posSemidef hAB))
   exact (not_lt_of_ge (optimal _ _ hnew)) himproved
 
 end OMA.P_mo_499217

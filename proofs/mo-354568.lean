@@ -12,15 +12,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_354568.main := by
       evalZero (segreProjection '' Set.image2 segre (algClosure (affineCone U)) (algClosure (affineCone V))) := by
     ext p
     constructor
-    · intro hp w hw
-      obtain ⟨_, ⟨x, hx, y, hy, rfl⟩, rfl⟩ := hw
+    · rintro hp _ ⟨_, ⟨x, hx, y, hy, rfl⟩, rfl⟩
       let a (x : Option ι → k) (y : Option κ → k) : Option (ι ⊕ κ) → k := segreProjection (segre x y)
       have base : ∀ x ∈ affineCone U, ∀ y ∈ affineCone V, eval (a x y) p = 0 := by
         rintro _ ⟨t, ht, u, hu, rfl⟩ _ ⟨s, hs, v, hv, rfl⟩
         apply hp
         refine ⟨t*s, mul_ne_zero ht hs, Sum.elim u v, ⟨hu,hv⟩, ?_⟩
         funext i
-        rcases i with _ | (i | j) <;> simp [a, segreProjection, segre, Pi.smul_apply, smul_eq_mul] <;> ring
+        rcases i with _ | (i | j) <;> simp [a, segreProjection, segre] <;> ring
       let q (x : Option ι → k) : MvPolynomial (Option κ) k :=
         eval₂ C (fun i => match i with
           | none => C (x none) * X (none : Option κ)
@@ -36,15 +35,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_354568.main := by
         congr 1
         · ext c
           simp
-        · funext i
-          rcases i with _ | (i | j) <;> simp [a, segreProjection, segre]
+        · ext (_ | (i | j)) <;> simp [a, segreProjection, segre]
       have eq₂ (x y) : eval x (r y) = eval (a x y) p := by
         rw [eval_eval₂]
         congr 1
         · ext c
           simp
-        · funext i
-          rcases i with _ | (i | j) <;> simp [a, segreProjection, segre]
+        · ext (_ | (i | j)) <;> simp [a, segreProjection, segre]
       change eval (a x y) p = 0
       rw [← eq₂]
       apply hx
@@ -54,10 +51,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_354568.main := by
       intro v hv
       rw [eq₁]
       exact base u hu v hv
-    · intro hp w hw
-      obtain ⟨t, ht, u, hu, rfl⟩ := hw
+    · rintro hp _ ⟨t, ht, u, hu, rfl⟩
       apply hp
       refine ⟨_, ⟨_, hsub _ ⟨t, ht, _, hu.1, rfl⟩, _, hsub _ ⟨1, one_ne_zero, _, hu.2, rfl⟩, rfl⟩, ?_⟩
-      funext i
-      rcases i with _ | (i | j) <;> simp [segreProjection, segre, Pi.smul_apply, smul_eq_mul]
+      ext (_ | (i | j)) <;> simp [segreProjection, segre]
   rw [h]

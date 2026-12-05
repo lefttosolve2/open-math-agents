@@ -27,13 +27,8 @@ lemma entry_succ (e : ℕ → ℕ → ℕ) (he0 : ∀ q, e q 0 = 0)
     rw [hes, he0]
     simp
   | succ m ih =>
-    have h1 := hes q (m + 1)
-    have h2 := hes q m
-    have h3 := geo_succ q (m + 1)
-    have hq : q * e q (m + 1) = q * e q m + q * ∑ j ∈ range (m + 1), q ^ j := by
-      rw [ih, mul_add]
-    rw [h3, h1]
-    linarith
+    rw [geo_succ, hes q (m + 1), ih]
+    linarith [hes q m]
 
 lemma main' (e : ℕ → ℕ → ℕ) (he0 : ∀ q, e q 0 = 0)
     (hes : ∀ q k, e q (k + 1) = q * e q k + (k + 1)) :

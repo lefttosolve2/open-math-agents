@@ -57,31 +57,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_424801.main := by
   obtain ⟨k,hk⟩ := hn
   have e : 1+N=T := by dsimp [N]; abel
   constructor
-  · refine ⟨fun z => f N z k, ?_, ?_⟩
-    · intro i j
-      exact diffF N k i j
-    · intro z _
-      obtain ⟨B,h,hB⟩ := factorF N z k
-      constructor
-      · change IsUnit (f N z k)
-        rw [hB]
-        apply IsNilpotent.isUnit_one_add
-        exact ⟨k, by rw [h.mul_pow, show N^k=0 from hk, zero_mul]⟩
-      · have hh := recF N z k
-        simpa [pow_succ, show N^k=0 from hk,e] using hh
+  · refine ⟨fun z => f N z k, fun i j => diffF N k i j, ?_⟩
+    intro z _
+    obtain ⟨B,h,hB⟩ := factorF N z k
+    constructor
+    · change IsUnit (f N z k)
+      rw [hB]
+      apply IsNilpotent.isUnit_one_add
+      exact ⟨k, by rw [h.mul_pow, show N^k=0 from hk, zero_mul]⟩
+    · simpa [pow_succ, show N^k=0 from hk,e] using recF N z k
   · constructor
     · rintro ⟨A,h⟩
-      obtain ⟨u,hu⟩ := (h Complex.I (by simp)).1
-      change ↑u = A at hu
+      obtain ⟨u,rfl⟩ := (h Complex.I (by simp)).1
       have hh := (h Complex.I (by simp)).2
-      change A = T*A at hh
-      let B : Mat n := ↑(u⁻¹)
-      have hA : A * B = 1 := by rw [← hu]; exact u.val_inv
-      calc
-        T = T * 1 := by simp
-        _ = T * (A * B) := by rw [hA]
-        _ = (T*A) * B := by simp [mul_assoc]
-        _ = A * B := by rw [← hh]
-        _ = 1 := hA
+      change ↑u = T*↑u at hh
+      rw [← mul_one T, ← Units.mul_inv u, ← mul_assoc, ← hh]
     · rintro rfl
       exact ⟨1, fun _ _ => ⟨isUnit_one, by simp⟩⟩

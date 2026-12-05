@@ -8,10 +8,7 @@ private theorem dup {R : Type*} [Ring R] (C : Calculus R) {x y z : R}
     (x*y)*(x*z) = 0 ∧ (y*x)*(x*z) = 0 ∧ (y*x)*(z*x) = 0 ∧ (x*y)*(z*x) = 0 := by
   have h : (y*x)*(x*z) = 0 := by
     rw [mul_assoc, ← mul_assoc x, C.alt x hx, zero_mul, mul_zero]
-  refine ⟨?_, h, ?_, ?_⟩
-  · rw [C.anti x hx y hy, neg_mul, h, neg_zero]
-  · rw [C.anti z hz x hx, mul_neg, h, neg_zero]
-  · rw [C.anti x hx y hy, C.anti z hz x hx, neg_mul_neg, h]
+  refine ⟨?_, h, ?_, ?_⟩ <;> simp [h, C.anti x hx y hy, C.anti z hz x hx]
 
 private theorem triple {R : Type*} [Ring R] (C : Calculus R) {x y z : R}
     (hx : x ∈ C.oneForms) (hy : y ∈ C.oneForms) (hz : z ∈ C.oneForms) :
@@ -21,11 +18,8 @@ private theorem triple {R : Type*} [Ring R] (C : Calculus R) {x y z : R}
   abel
 
 theorem OMA.solution : type_of% @OMA.S_mo_308002.main := by
-  intro R _ C A hA
-  rcases A with ⟨a,b,c,d,e,f⟩
-  rcases hA with ⟨ha,hb,hc,hd,he,hf⟩
-  dsimp at ha hb hc hd he hf
-  dsimp [cs, pf, curvature]
+  rintro R _ C ⟨a,b,c,d,e,f⟩ ⟨ha,hb,hc,hd,he,hf⟩
+  dsimp [cs, pf, curvature] at *
   simp only [map_sub, map_add, triple C ha hb hc, triple C ha hd he,
     triple C hb hd hf, triple C hc he hf, C.leib a ha, C.leib b hb, C.leib c hc,
     C.dd, mul_zero, sub_zero, add_mul, sub_mul, mul_add, mul_sub, neg_mul, mul_neg]
