@@ -17,6 +17,10 @@ reached.  Its conjecture is that `a(196) = -1` is the first `-1` term.
 The statement below records the same two facts directly: every positive
 starting value below `196` reaches a palindrome, and every iterate starting
 from `196` is non-palindromic.
+
+Cross-reference: `statements/oeis-a023108.lean` (OEIS A023108) formalizes
+the same proposition independently. Each remains a separate Lean theorem
+target; a proof of either can be adapted to the other.
 -/
 
 namespace OMA.S_oeis_a030547

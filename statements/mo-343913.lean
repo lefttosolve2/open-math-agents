@@ -12,6 +12,12 @@ The real unit interval has its Borel sigma-algebra and the product carries the
 product sigma-algebra. The parameter space is arbitrary. This is the only ask.
 There was no accepted answer on 2026-11-29. The negative answer and the
 counterexample here are this submission's own.
+
+Note (statement audit, 2026-12-05): `main` asserts the negative answer
+restricted to `Ω : Type` (Type 0), which is stronger than a bare negative
+answer to the MathOverflow question (arbitrary measurable space `Ω`).
+Proving `main` answers the question "No" with a small counterexample;
+disproving it proves the universal only for Type-0 parameter spaces.
 -/
 
 namespace OMA.S_mo_343913
