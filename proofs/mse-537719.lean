@@ -1,30 +1,6 @@
 import OMAStatements.S_mse_537719
-import Mathlib.Algebra.Polynomial.SpecificDegree
-import Mathlib.Algebra.Polynomial.Splits
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.FieldTheory.Normal.Basic
-import Mathlib.FieldTheory.Separable
-import Mathlib.LinearAlgebra.Charpoly.BaseChange
-import Mathlib.Order.Zorn
-import Mathlib.RingTheory.AdicCompletion.Completeness
-import Mathlib.RingTheory.AdicCompletion.RingHom
-import Mathlib.RingTheory.Etale.Field
-import Mathlib.RingTheory.Etale.Finite
-import Mathlib.RingTheory.Flat.FaithfullyFlat.Algebra
-import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
-import Mathlib.RingTheory.Flat.TorsionFree
-import Mathlib.RingTheory.Henselian
-import Mathlib.RingTheory.LaurentSeries
-import Mathlib.RingTheory.LocalRing.Quotient
-import Mathlib.RingTheory.LocalRing.ResidueField.Basic
-import Mathlib.RingTheory.Nakayama
-import Mathlib.RingTheory.PowerSeries.Inverse
-import Mathlib.RingTheory.Smooth.Flat
-import Mathlib.RingTheory.TensorProduct.Pi
-import Mathlib.RingTheory.TensorProduct.Quotient
-import Mathlib.RingTheory.Valuation.LocalSubring
-import Mathlib.Tactic
+
+private noncomputable abbrev PSX : LaurentSeries ℂ := ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ)
 
 namespace OMA.Field537719
 
@@ -157,15 +133,15 @@ theorem ratFunc_no_root (r : RatFunc ℂ) : r ^ 3 - r ^ 2 ≠ RatFunc.X := by
     omega
 
 theorem laurent_root_orders {r : LaurentSeries ℂ}
-    (hr : r ^ 3 - r ^ 2 = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ)) :
+    (hr : r ^ 3 - r ^ 2 = PSX) :
     r.order = 0 ∧ (r - 1).order = 1 := by
-  have ht : ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ) =
+  have ht : PSX =
       HahnSeries.single (1 : ℤ) (1 : ℂ) := PowerSeries.coe_X
-  have ht0 : ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ) ≠ 0 := by
+  have ht0 : PSX ≠ 0 := by
     rw [ht]
     simp
   have hfact : r ^ 2 * (r - 1) =
-      ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ) := by
+      PSX := by
     rw [show r ^ 2 * (r - 1) = r ^ 3 - r ^ 2 by ring, hr]
   have hn : r ≠ 0 := by
     intro h
@@ -202,7 +178,7 @@ theorem laurent_root_orders {r : LaurentSeries ℂ}
   exact ⟨hr0, by omega⟩
 
 private theorem coeff_zero_of_root {r : LaurentSeries ℂ}
-    (hr : r ^ 3 - r ^ 2 = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ)) :
+    (hr : r ^ 3 - r ^ 2 = PSX) :
     PowerSeries.constantCoeff r.powerSeriesPart = 1 := by
   obtain ⟨h0, h1⟩ := laurent_root_orders hr
   have hcoeff : (r - 1).coeff 0 = 0 :=
@@ -211,8 +187,8 @@ private theorem coeff_zero_of_root {r : LaurentSeries ℂ}
     h0, HahnSeries.coeff_sub, sub_eq_zero] using hcoeff
 
 theorem laurent_root_unique {r s : LaurentSeries ℂ}
-    (hr : r ^ 3 - r ^ 2 = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ))
-    (hs : s ^ 3 - s ^ 2 = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ)) :
+    (hr : r ^ 3 - r ^ 2 = PSX)
+    (hs : s ^ 3 - s ^ 2 = PSX) :
     r = s := by
   have hfactor : (r - s) * (r ^ 2 + r * s + s ^ 2 - r - s) = 0 := by
     linear_combination hr - hs
@@ -259,15 +235,8 @@ theorem toPower_coe (x : ring ι) : (toPower ι x : LaurentSeries ℂ) = ι x :=
   congrArg Subtype.val ((LaurentSeries.powerSeriesEquivSubring ℂ).apply_symm_apply
     (toLaurentSubring ι x))
 
-theorem toPower_injective : Function.Injective (toPower ι) := by
-  intro x y h
-  apply Subtype.ext
-  apply ι.injective
-  calc
-    ι x = (toPower ι x : LaurentSeries ℂ) := (toPower_coe ι x).symm
-    _ = (toPower ι y : LaurentSeries ℂ) :=
-      congrArg (fun p : PowerSeries ℂ => (p : LaurentSeries ℂ)) h
-    _ = ι y := toPower_coe ι y
+theorem toPower_injective : Function.Injective (toPower ι) := fun x y h =>
+  Subtype.ext (ι.injective ((toPower_coe ι x).symm.trans ((congrArg (fun p : PowerSeries ℂ => (p : LaurentSeries ℂ)) h).trans (toPower_coe ι y))))
 
 def ofPower (f : PowerSeries ℂ) (x : K) (hx : ι x = (f : LaurentSeries ℂ)) : ring ι :=
   ⟨x, (LaurentSeries.val_le_one_iff_eq_coe ℂ (ι x)).mpr ⟨f, hx.symm⟩⟩
@@ -294,18 +263,18 @@ def residueEquiv (h : Function.Surjective (constant ι)) :
 @[simp] theorem residueEquiv_residue (h : Function.Surjective (constant ι)) (x : ring ι) :
     residueEquiv ι h (IsLocalRing.residue (ring ι) x) = constant ι x := rfl
 
-def uniformizer (x : K) (hx : ι x = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ)) :
+def uniformizer (x : K) (hx : ι x = PSX) :
     ring ι := ofPower ι PowerSeries.X x hx
 
 theorem uniformizer_ne_zero (x : K)
-    (hx : ι x = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ)) :
+    (hx : ι x = PSX) :
     uniformizer ι x hx ≠ 0 := by
   intro hzero
   exact (PowerSeries.X_ne_zero (R := ℂ))
     (by simpa [uniformizer] using congrArg (toPower ι) hzero)
 
 theorem uniformizer_residue_zero (h : Function.Surjective (constant ι)) (x : K)
-    (hx : ι x = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ)) :
+    (hx : ι x = PSX) :
     IsLocalRing.residue (ring ι) (uniformizer ι x hx) = 0 := by
   apply (residueEquiv ι h).injective
   simp [constant, uniformizer]
@@ -334,22 +303,14 @@ abbrev intRing_residueEquiv : IsLocalRing.ResidueField (intRing L) ≃+* ℂ :=
 
 theorem liftX_eq :
     fieldEmbedding L (baseLift L RatFunc.X) =
-      ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ) := by
+      PSX := by
   change ((RatFunc.X : RatFunc ℂ) : LaurentSeries ℂ) = _
-  rw [RatFunc.coe_X, PowerSeries.coe_X]
+  rw [RatFunc.coe_X]; exact PowerSeries.coe_X.symm
 
 def parameter : intRing L := uniformizer _ (baseLift L RatFunc.X) (liftX_eq L)
 
-theorem parameter_ne_zero : parameter L ≠ 0 := uniformizer_ne_zero _ _ (liftX_eq L)
-
 theorem parameter_residue_zero : IsLocalRing.residue (intRing L) (parameter L) = 0 :=
   uniformizer_residue_zero _ (intRing_constant_surjective L) _ (liftX_eq L)
-
-theorem parameter_nonunit : ¬ IsUnit (parameter L) := by
-  intro h
-  have hu := h.map (IsLocalRing.residue (intRing L))
-  rw [parameter_residue_zero] at hu
-  exact not_isUnit_zero hu
 
 @[simp] theorem parameter_algebraMap :
     algebraMap (intRing L) L (parameter L) = baseLift L RatFunc.X := rfl
@@ -840,19 +801,15 @@ private theorem cubic_no_root (r : RatFunc ℂ) : ¬ cubic.IsRoot r := by
 
 private theorem cubic_not_splits :
     ¬ (cubic.map (algebraMap (RatFunc ℂ) (LaurentSeries ℂ))).Splits := by
-  apply Field537719.not_splits_of_unique cubic_natDegree cubic_no_root
-  intro x y hx hy
+  refine Field537719.not_splits_of_unique cubic_natDegree cubic_no_root fun x y hx hy => ?_
   have ht : algebraMap (RatFunc ℂ) (LaurentSeries ℂ) RatFunc.X =
-      ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ) := by
+      PSX := by
     change ((RatFunc.X : RatFunc ℂ) : LaurentSeries ℂ) = _
-    rw [RatFunc.coe_X, PowerSeries.coe_X]
-  have hx' : x ^ 3 - x ^ 2 = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ) := by
-    apply sub_eq_zero.mp
-    simpa only [cubic, map_sub, map_pow, aeval_X, aeval_C, ht] using hx
-  have hy' : y ^ 3 - y ^ 2 = ((PowerSeries.X : PowerSeries ℂ) : LaurentSeries ℂ) := by
-    apply sub_eq_zero.mp
-    simpa only [cubic, map_sub, map_pow, aeval_X, aeval_C, ht] using hy
-  exact Cubic537719.laurent_root_unique hx' hy'
+    rw [RatFunc.coe_X]; exact PowerSeries.coe_X.symm
+  have key (z : LaurentSeries ℂ) (hz : aeval z cubic = 0) :
+      z ^ 3 - z ^ 2 = PSX := by
+    exact sub_eq_zero.mp (by simpa only [cubic, map_sub, map_pow, aeval_X, aeval_C, ht] using hz)
+  exact Cubic537719.laurent_root_unique (key x hx) (key y hy)
 
 theorem exists_required_ring :
     ∃ (A : Type) (_ : CommRing A) (_ : IsLocalRing A),
