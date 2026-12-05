@@ -63,9 +63,9 @@ def gridColors : (k : ℕ) → Config k → Paint k → Prop
       (∀ j : Fin k, j.val = 0 → joins (c 0).2 (p 0) (p j.succ)) ∧
       gridColors k (fun i => c i.succ) (fun i => p i.succ)
 
-def constantPaint (p : Paint k) : Prop := ∀ (i j : Fin k) (r s : Row), p i r = p j s
+def constantPaint {k : ℕ} (p : Paint k) : Prop := ∀ (i j : Fin k) (r s : Row), p i r = p j s
 
-def connected (s : State) (c : Config (k + 1)) : Prop :=
+def connected {k : ℕ} (s : State) (c : Config (k + 1)) : Prop :=
   ∀ p : Paint (k + 1), respects (pairEdge s) (p 0) → gridColors (k + 1) c p → constantPaint p
 
 abbrev completions (s : State) (k : ℕ) :=
