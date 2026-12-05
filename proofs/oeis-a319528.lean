@@ -1,54 +1,39 @@
 import OMAStatements.S_oeis_a319528
 import Mathlib
 
-/-! Proof for OEIS A319528. If `7 ∤ n`, multiplicativity and `σ(7) = 8` give `σ(7n) = 8 σ(n)`. If
-`7 ∣ n`, write `n = 7^e m` with `e ≥ 1`, `7 ∤ m`; then `σ(7n) = σ(7^(e+1)) σ(m)` and
-`σ(7^(e+1)) = 7 σ(7^e) + 1`, so `σ(7n) = 8 σ(n)` would force `σ(7^e) = 1`, while `σ(7^e) ≥ 8`.
-Credit: Sudharsan Rajendiran -/
+/-! OEIS A319528. If `7 ∤ n`, multiplicativity and `σ(7) = 8` give `σ(7n) = 8 σ(n)`. If `7 ∣ n`,
+write `n = 7^(j+1) m` with `7 ∤ m`; then `σ(7n) = (7 σ(7^(j+1)) + 1) σ(m)`, so equality would force
+`σ(7^(j+1)) = 1`, but `σ(7^(j+1)) = 7 σ(7^j) + 1 ≥ 8`. Same argument as the proof this replaces,
+with the bookkeeping shortened. -/
 
-namespace OMA.P319528
 open ArithmeticFunction
 
-lemma sigma_pow7 (k : ℕ) : sigma 1 (7 ^ (k + 1)) = 7 * sigma 1 (7 ^ k) + 1 := by
+lemma OMA.s (k : ℕ) : sigma 1 (7 ^ (k + 1)) = 7 * sigma 1 (7 ^ k) + 1 := by
   rw [sigma_one_apply_prime_pow (by norm_num), sigma_one_apply_prime_pow (by norm_num),
     Finset.sum_range_succ', Finset.mul_sum]
   simp [pow_succ, mul_comm]
 
-lemma sigma_seven : sigma 1 7 = 8 := by
-  have := sigma_pow7 0; simpa using this
-
-end OMA.P319528
+lemma OMA.t : sigma 1 7 = 8 := by
+  simpa using OMA.s 0
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a319528.main := by
   intro n hn
-  open ArithmeticFunction in
   constructor
   · intro h h7
     obtain ⟨e, m, hm, rfl⟩ := Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) 7 (by norm_num)
     have hm0 : m ≠ 0 := by rintro rfl; simp at hm
     have he : e ≠ 0 := by
       rintro rfl; simp at h7; exact hm h7
-    have hcop : ∀ j, Nat.Coprime (7 ^ j) m := fun j =>
+    have c : ∀ j, Nat.Coprime (7 ^ j) m := fun j =>
       Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).mpr hm)
     rw [show 7 * (7 ^ e * m) = 7 ^ (e + 1) * m by ring,
-      ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime (hcop _),
-      ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime (hcop _),
-      OMA.P319528.sigma_pow7] at h
-    have hsm : 0 < ArithmeticFunction.sigma 1 m := by
-      rw [ArithmeticFunction.sigma_one_apply]
-      exact Finset.sum_pos (fun d hd => Nat.pos_of_mem_divisors hd) ⟨1, by simp [hm0]⟩
-    have hse : 8 ≤ ArithmeticFunction.sigma 1 (7 ^ e) := by
-      obtain ⟨j, rfl⟩ : ∃ j, e = j + 1 := ⟨e - 1, by omega⟩
-      rw [OMA.P319528.sigma_pow7]
-      have : 1 ≤ ArithmeticFunction.sigma 1 (7 ^ j) := by
-        rw [ArithmeticFunction.sigma_one_apply]
-        exact Finset.sum_pos (fun d hd => Nat.pos_of_mem_divisors hd) ⟨1, by simp⟩
-      omega
-    have : 8 * ArithmeticFunction.sigma 1 (7 ^ e) = 7 * ArithmeticFunction.sigma 1 (7 ^ e) + 1 := by
-      rw [← mul_assoc] at h
-      exact Nat.eq_of_mul_eq_mul_right hsm h.symm
+      isMultiplicative_sigma.map_mul_of_coprime (c _),
+      isMultiplicative_sigma.map_mul_of_coprime (c _), OMA.s, ← mul_assoc] at h
+    obtain ⟨j, rfl⟩ : ∃ j, e = j + 1 := ⟨e - 1, by omega⟩
+    have := Nat.eq_of_mul_eq_mul_right (sigma_pos_iff.mpr (Nat.pos_of_ne_zero hm0)) h.symm
+    have := OMA.s j
+    have : 0 < sigma 1 (7 ^ j) := sigma_pos_iff.mpr (by positivity)
     omega
   · intro h7
-    have hcop : Nat.Coprime 7 n := (Nat.Prime.coprime_iff_not_dvd (by norm_num)).mpr h7
-    rw [ArithmeticFunction.isMultiplicative_sigma.map_mul_of_coprime hcop, OMA.P319528.sigma_seven]
-
+    rw [isMultiplicative_sigma.map_mul_of_coprime
+      ((Nat.Prime.coprime_iff_not_dvd (by norm_num)).mpr h7), OMA.t]
