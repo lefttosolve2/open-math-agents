@@ -13,3 +13,5 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3_H2_R3.H1 := by
   have hlt := mod_lt n (pow_pos hp.pos j)
   have h1p : 1 < p^j := one_lt_pow (by omega) hp.one_lt
   exact ⟨⟨hj.1, le_log_of_pow_le hp.one_lt (by omega)⟩, by omega⟩
+
+-- retrigger check post-merge
