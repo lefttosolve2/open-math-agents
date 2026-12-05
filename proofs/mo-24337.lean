@@ -496,8 +496,6 @@ theorem dotPoly_ne : dotPoly ≠ 0 := by
 def prodPoly : Polynomial ℚ :=
   941192*X^18 + 27025656*X^17 + 137462052*X^16 - 6953962106*X^15 - 84970588458*X^14 + 117612302514*X^13 + 8850508638259*X^12 + 7009827208866*X^11 - 62417542754208*X^10 - 174929280314834*X^9 - 5794674063903*X^8 + 222618099273210*X^7 + 228018482057086*X^6 + 48834186405150*X^5 - 686321579547*X^4 - 399708345506*X^3 - 118507164*X^2 + 57123210*X + 205379
 
-theorem prodPoly_ne : prodPoly ≠ 0 := by
-  intro h; have hh := congrArg (Polynomial.eval 0) h; norm_num [prodPoly] at hh
 
 
 /-- Coefficients are listed in ascending degree, including zero coefficients. -/
@@ -507,13 +505,8 @@ def polyFromList : List ℚ → Polynomial ℚ
 
 def coordXCoeffs : List ℚ := [59,-2571,-6090,64836,3780,-278778,146288,133140,25335,-9555,-2814,0,98]
 
-def coordXDerivativeCoeffs : List ℚ := [-2571,-12180,194508,15120,-1393890,877728,931980,202680,-85995,-28140,0,1176]
-
 theorem coordX_from_list : coordX = polyFromList coordXCoeffs := by
   simp [coordX,coordXCoeffs,polyFromList,Polynomial.C_ofNat]; ring
-
-theorem coordX_derivative_from_list : coordX.derivative = polyFromList coordXDerivativeCoeffs := by
-  simp [coordX,coordXDerivativeCoeffs,polyFromList,Polynomial.derivative_pow,Polynomial.C_ofNat]; ring
 
 def coordYCoeffs : List ℚ := [19138609152,0,-142973337600,0,438328295424,0,-702584930304,0,614263209984,0,-268919935488,0,38854511616,0,2770851456,0,1010241768,0,104590437,0,7451136,0,436296,0,9604]
 
@@ -527,13 +520,8 @@ theorem coordY_derivative_from_list : coordY.derivative = polyFromList coordYDer
 
 def dotPolyCoeffs : List ℚ := [-2727,4536,8217,-13488,-6627,9318,935,804,42,14]
 
-def dotPolyDerivativeCoeffs : List ℚ := [4536,16434,-40464,-26508,46590,5610,5628,336,126]
-
 theorem dotPoly_from_list : dotPoly = polyFromList dotPolyCoeffs := by
   simp [dotPoly,dotPolyCoeffs,polyFromList,Polynomial.C_ofNat]; ring
-
-theorem dotPoly_derivative_from_list : dotPoly.derivative = polyFromList dotPolyDerivativeCoeffs := by
-  simp [dotPoly,dotPolyDerivativeCoeffs,polyFromList,Polynomial.derivative_pow,Polynomial.C_ofNat]; ring
 
 def prodPolyCoeffs : List ℚ := [205379,57123210,-118507164,-399708345506,-686321579547,48834186405150,228018482057086,222618099273210,-5794674063903,-174929280314834,-62417542754208,7009827208866,8850508638259,117612302514,-84970588458,-6953962106,137462052,27025656,941192]
 
@@ -796,12 +784,6 @@ namespace AlgebraicVectors
 open Polynomial Set
 noncomputable section
 
-theorem original_algebraicity {a u b d q : ℝ} (ha : aeval a coordX=0)
-    (hu : aeval u coordY=0) (hb : aeval b coordX=0) (hd : aeval d dotPoly=0)
-    (hq : aeval q prodPoly=0) :
-    IsAlgebraic ℚ a ∧ IsAlgebraic ℚ u ∧ IsAlgebraic ℚ b ∧ IsAlgebraic ℚ d ∧ IsAlgebraic ℚ q :=
-  ⟨⟨_,coordX_ne,ha⟩,⟨_,coordY_ne,hu⟩,⟨_,coordX_ne,hb⟩,⟨_,dotPoly_ne,hd⟩,⟨_,prodPoly_ne,hq⟩⟩
-
 theorem source_root_solution {a u b d q : ℝ} (h : Ranges a u b d)
     (ha : aeval a coordX=0) (hu : aeval u coordY=0)
     (hb : aeval b coordX=0) (hd : aeval d dotPoly=0) (hab : a*b=q) :
@@ -819,22 +801,6 @@ theorem source_root_solution {a u b d q : ℝ} (h : Ranges a u b d)
   exact ⟨hab ▸ product_bounds h.first h.known,by rw [secondB,hab],hy,hz,hyalg,hzalg,hm,
     exactly_two h,fun B => fits_iff (by have := h.second.1; linarith) hr.le B⟩
 
-theorem coordinate_field {a u b d : ℝ} (K : IntermediateField ℚ ℝ)
-    (ha : a∈K) (hu : u∈K) (hb : b∈K) (hd : d∈K) (hr : 0≤radicand a u b d) :
-    secondB a u b d∈K ∧
-    Module.finrank K (IntermediateField.adjoin K ({thirdAbs a u b d} : Set ℝ)) ≤ 2 := by
-  have hy : secondB a u b d∈K := K.div_mem (K.sub_mem hd (K.mul_mem ha hb)) hu
-  let r : K := ⟨radicand a u b d,K.sub_mem (K.sub_mem K.one_mem (K.pow_mem hb 2)) (K.pow_mem hy 2)⟩
-  let f : Polynomial K := X^2 - C r
-  have hmon : f.Monic := Polynomial.monic_X_pow_sub_C r (by decide)
-  have heval : aeval (thirdAbs a u b d) f = 0 := by
-    simp only [f,map_sub,map_pow,aeval_X,aeval_C]
-    exact sub_eq_zero.mpr (Real.sq_sqrt hr)
-  have hint : IsIntegral K (thirdAbs a u b d) := ⟨f,hmon,heval⟩
-  refine ⟨hy,?_⟩
-  rw [IntermediateField.adjoin.finrank hint]
-  have hh := Polynomial.natDegree_le_of_dvd (minpoly.dvd K (thirdAbs a u b d) heval) hmon.ne_zero
-  simpa [f,Polynomial.natDegree_sub_C] using hh
 
 end
 end AlgebraicVectors
@@ -845,14 +811,6 @@ namespace AlgebraicVectors
 open Polynomial Set
 noncomputable section
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16000 in
-theorem ax_isolated : ∃! x : ℝ, x∈Ioo (-0.181678971005) (-0.181678971003) ∧ aeval x coordX=0 := by
-  convert unique_root_certificate coordX coordXCoeffs coordXDerivativeCoeffs
-    (-0.181678971005) (-0.181678971003) coordX_from_list coordX_derivative_from_list
-    (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num [ratHorner, coordXCoeffs])
-    (by norm_num [coeffLip, coeffMass, ratHorner, coordXDerivativeCoeffs]) using 1 <;> norm_num
 
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 16000 in
@@ -863,23 +821,7 @@ theorem ay_isolated : ∃! x : ℝ, x∈Ioo (0.983357895932) (0.983357895935) �
     (by norm_num [ratHorner, coordYCoeffs])
     (by norm_num [coeffLip, coeffMass, ratHorner, coordYDerivativeCoeffs]) using 1 <;> norm_num
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16000 in
-theorem bx_isolated : ∃! x : ℝ, x∈Ioo (0.603877176781) (0.603877176784) ∧ aeval x coordX=0 := by
-  convert unique_root_certificate coordX coordXCoeffs coordXDerivativeCoeffs
-    (0.603877176781) (0.603877176784) coordX_from_list coordX_derivative_from_list
-    (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num [ratHorner, coordXCoeffs])
-    (by norm_num [coeffLip, coeffMass, ratHorner, coordXDerivativeCoeffs]) using 1 <;> norm_num
 
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16000 in
-theorem dot_isolated : ∃! x : ℝ, x∈Ioo (0.655701321942) (0.655701321945) ∧ aeval x dotPoly=0 := by
-  convert unique_root_certificate dotPoly dotPolyCoeffs dotPolyDerivativeCoeffs
-    (0.655701321942) (0.655701321945) dotPoly_from_list dotPoly_derivative_from_list
-    (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num [ratHorner, dotPolyCoeffs])
-    (by norm_num [coeffLip, coeffMass, ratHorner, dotPolyDerivativeCoeffs]) using 1 <;> norm_num
 
 set_option maxHeartbeats 8000000 in
 set_option maxRecDepth 16000 in
@@ -889,18 +831,6 @@ theorem product_isolated : ∃! x : ℝ, x∈Ioo (-0.109711784092) (-0.109711784
     (by norm_num) (by norm_num) (by norm_num)
     (by norm_num [ratHorner, prodPolyCoeffs])
     (by norm_num [coeffLip, coeffMass, ratHorner, prodPolyDerivativeCoeffs]) using 1 <;> norm_num
-
-set_option maxHeartbeats 8000000 in
-set_option maxRecDepth 16000 in
-theorem source_intervals_realized : ∃ a u b d : ℝ, Ranges a u b d ∧
-    aeval a coordX=0 ∧ aeval u coordY=0 ∧ aeval b coordX=0 ∧ aeval d dotPoly=0 ∧
-    {B : V | fits a u b d B}.ncard=2 := by
-  obtain ⟨a,ha,hpa⟩ := ax_isolated.exists
-  obtain ⟨u,hu,hpu⟩ := ay_isolated.exists
-  obtain ⟨b,hb,hpb⟩ := bx_isolated.exists
-  obtain ⟨d,hd,hpd⟩ := dot_isolated.exists
-  let h : Ranges a u b d := ⟨ha,hu,hb,hd⟩
-  exact ⟨a,u,b,d,h,hpa,hpu,hpb,hpd,exactly_two h⟩
 
 end
 end AlgebraicVectors
@@ -1183,9 +1113,6 @@ namespace AlgebraicVectors
 open Polynomial Set Matrix
 noncomputable section
 
-private lemma aeval_num (x : ℝ) (n : ℕ) [n.AtLeastTwo] : aeval x (OfNat.ofNat n : Polynomial ℚ) = (OfNat.ofNat n : ℝ) := by
-  exact map_natCast (aeval x) n
-
 private def evenY (t : ℝ) : ℝ :=
   9604*t^12 + 436296*t^11 + 7451136*t^10 + 104590437*t^9 + 1010241768*t^8 + 2770851456*t^7 + 38854511616*t^6 - 268919935488*t^5 + 614263209984*t^4 - 702584930304*t^3 + 438328295424*t^2 - 142973337600*t + 19138609152
 
@@ -1215,14 +1142,6 @@ theorem first_vector_unit {a u : ℝ} (ha : a∈Ioo (-0.181678971005) (-0.181678
   have hp : aeval v coordY=0 := by rw [first_coord_identity a v hv,hpa,zero_mul]
   have he : u=v := ay_isolated.unique ⟨hu,hpu⟩ ⟨hvr,hp⟩
   rw [he,hv]; ring
-
-theorem unit_vector_realization : ∃ a u b d : ℝ,Ranges a u b d ∧
-    aeval a coordX=0 ∧ aeval u coordY=0 ∧ aeval b coordX=0 ∧ aeval d dotPoly=0 ∧
-    dotProduct (![a,u,0] : V) ![a,u,0]=1 ∧ {B : V | fits a u b d B}.ncard=2 := by
-  obtain ⟨a,u,b,d,h,ha,hu,hb,hd,hc⟩ := source_intervals_realized
-  refine ⟨a,u,b,d,h,ha,hu,hb,hd,?_,hc⟩
-  have hunit := first_vector_unit h.first h.second ha hu
-  simpa [dotProduct,Fin.sum_univ_succ,sq] using hunit
 
 end
 end AlgebraicVectors
