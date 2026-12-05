@@ -11,14 +11,14 @@ namespace Erdos67ComplexH1
 open MeasureTheory
 
 noncomputable def χ1 (M : ℕ) [NeZero M] (k : ZMod M) : ℂ :=
-  Complex.exp (2 * Real.pi * Complex.I * (k.val : ℂ) / (M : ℂ))
+  Complex.exp (2 * Real.pi * Complex.I * (k.val : ℂ) / ↑M)
 
 lemma χ1_zero (M : ℕ) [NeZero M] : χ1 M 0 = 1 := by
   simp [χ1]
 
 lemma norm_χ1 (M : ℕ) [NeZero M] (k : ZMod M) : ‖χ1 M k‖ = 1 := by
   have harg :
-      2 * Real.pi * Complex.I * (k.val : ℂ) / (M : ℂ) =
+      2 * Real.pi * Complex.I * (k.val : ℂ) / ↑M =
         (((2 * Real.pi * (k.val : ℝ) / (M : ℝ)) : ℝ) : ℂ) * Complex.I := by
     push_cast
     ring
@@ -27,28 +27,23 @@ lemma norm_χ1 (M : ℕ) [NeZero M] (k : ZMod M) : ‖χ1 M k‖ = 1 := by
 
 lemma χ1_add (M : ℕ) [NeZero M] (k l : ZMod M) : χ1 M (k + l) = χ1 M k * χ1 M l := by
   have hM0 : (M : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne M)
-  have hval : ((k.val + l.val : ℕ) : ℂ) = (((k + l).val : ℕ) : ℂ) + (M : ℂ) * (((k.val + l.val) / M : ℕ) : ℂ) := by
-    have hnat : k.val + l.val = (k + l).val + M * ((k.val + l.val) / M) := by
+  have hval : (k.val + l.val : ℂ) = (↑(k + l).val : ℂ) + ↑M * (((k.val+l.val) / M : ℕ) : ℂ) := by
+    have hnat : k.val + l.val = (k + l).val + M * ((k.val+l.val) / M) := by
       rw [ZMod.val_add]
-      exact (Nat.mod_add_div (k.val + l.val) M).symm
+      exact (Nat.mod_add_div (k.val+l.val) M).symm
     exact_mod_cast hnat
   have hexp :
-      2 * Real.pi * Complex.I * (k.val : ℂ) / (M : ℂ) +
-        2 * Real.pi * Complex.I * (l.val : ℂ) / (M : ℂ) =
-        2 * Real.pi * Complex.I * ((k + l).val : ℂ) / (M : ℂ) +
-          (((k.val + l.val) / M : ℕ) : ℂ) * (2 * Real.pi * Complex.I) := by
-    have hsum : (k.val : ℂ) + (l.val : ℂ) = ((k.val + l.val : ℕ) : ℂ) := by push_cast; rfl
+      2 * Real.pi * Complex.I * (k.val : ℂ) / ↑M +
+        2 * Real.pi * Complex.I * (l.val : ℂ) / ↑M =
+        2 * Real.pi * Complex.I * ((k + l).val : ℂ) / ↑M +
+          (((k.val+l.val) / M : ℕ) : ℂ) * (2 * Real.pi * Complex.I) := by
+    have hsum : (k.val : ℂ) + (l.val : ℂ) = (k.val + l.val : ℂ) := by push_cast; rfl
     calc
-      2 * Real.pi * Complex.I * (k.val : ℂ) / (M : ℂ) +
-          2 * Real.pi * Complex.I * (l.val : ℂ) / (M : ℂ)
-          = 2 * Real.pi * Complex.I * ((k.val : ℂ) + (l.val : ℂ)) / (M : ℂ) := by ring
-      _ = 2 * Real.pi * Complex.I * ((k.val + l.val : ℕ) : ℂ) / (M : ℂ) := by rw [hsum]
-      _ = 2 * Real.pi * Complex.I *
-            ((((k + l).val : ℕ) : ℂ) + (M : ℂ) * (((k.val + l.val) / M : ℕ) : ℂ)) / (M : ℂ) := by
-            rw [hval]
-      _ = 2 * Real.pi * Complex.I * ((k + l).val : ℂ) / (M : ℂ) +
-            (((k.val + l.val) / M : ℕ) : ℂ) * (2 * Real.pi * Complex.I) := by
-            field_simp
+      2 * Real.pi * Complex.I * (k.val : ℂ) / ↑M +
+          2 * Real.pi * Complex.I * (l.val : ℂ) / ↑M
+          = 2 * Real.pi * Complex.I * (k.val + l.val : ℂ) / ↑M := by rw [hsum]; ring
+      _ = 2 * Real.pi * Complex.I * ((k + l).val : ℂ) / ↑M +
+            (((k.val+l.val) / M : ℕ) : ℂ) * (2 * Real.pi * Complex.I) := by rw [hval]; field_simp
   rw [χ1, χ1, χ1, ← Complex.exp_add, hexp, Complex.exp_add, Complex.exp_nat_mul,
     Complex.exp_two_pi_mul_I, one_pow, mul_one]
 
@@ -72,7 +67,7 @@ lemma χ1_natCast_mul (M : ℕ) [NeZero M] (m : ℕ) (x : ZMod M) :
     rw [Nat.cast_succ, add_mul, one_mul, χ1_add, ih, pow_succ]
 
 lemma sum_χ1_mul (M : ℕ) [NeZero M] (c : ZMod M) :
-    (∑ u : ZMod M, χ1 M (c * u)) = if c = 0 then (M : ℂ) else 0 := by
+    (∑ u : ZMod M, χ1 M (c * u)) = if c = 0 then ↑M else 0 := by
   by_cases hc : c = 0
   · subst hc
     simp [χ1_zero, ZMod.card]
@@ -90,9 +85,8 @@ lemma sum_χ1_mul (M : ℕ) [NeZero M] (c : ZMod M) :
       rw [sub_mul, one_mul, hshift, sub_self]
     have hne : χ1 M c - 1 ≠ 0 := by
       intro h0
-      have heq1 : χ1 M c = 1 := sub_eq_zero.mp h0
       have hdvd : M ∣ c.val :=
-        (Complex.exp_two_pi_mul_I_mul_div_eq_one_iff (NeZero.ne M)).mp heq1
+        (Complex.exp_two_pi_mul_I_mul_div_eq_one_iff (NeZero.ne M)).mp (sub_eq_zero.mp h0)
       have hlt : c.val < M := ZMod.val_lt c
       have hval0 : c.val = 0 := Nat.eq_zero_of_dvd_of_lt hdvd hlt
       exact hc ((ZMod.val_eq_zero c).mp hval0)
@@ -111,10 +105,8 @@ lemma star_ψ (M : ℕ) [NeZero M] {r : ℕ} (a u : Fin r → ZMod M) :
 
 lemma sum_ψ_right (M : ℕ) [NeZero M] {r : ℕ} (c : Fin r → ZMod M) :
     (∑ u : Fin r → ZMod M, ψ M c u) = if c = 0 then ((M ^ r : ℕ) : ℂ) else 0 := by
-  have hprod :
-      (∑ u : Fin r → ZMod M, ψ M c u) = ∏ i : Fin r, ∑ x : ZMod M, χ1 M (c i * x) :=
-    (Fintype.prod_sum (fun i (x : ZMod M) => χ1 M (c i * x))).symm
-  rw [hprod]
+  rw [show (∑ u : Fin r → ZMod M, ψ M c u) = ∏ i : Fin r, ∑ x : ZMod M, χ1 M (c i * x) from
+    (Fintype.prod_sum (fun i (x : ZMod M) => χ1 M (c i * x))).symm]
   by_cases hc : c = 0
   · subst hc
     simp [χ1_zero, ZMod.card]
@@ -233,17 +225,9 @@ lemma plancherel (M : ℕ) [NeZero M] {r : ℕ} (H : (Fin r → ZMod M) → ℂ)
             ∑ a : Fin r → ZMod M, H a * star (H a) := by ring
     _ = (((M ^ r : ℕ) : ℂ)⁻¹) * ∑ a : Fin r → ZMod M, H a * star (H a) := by
           rw [inv_mul_cancel₀ hMr_ne, mul_one]
-    _ = ((M : ℂ) ^ r)⁻¹ * ∑ a : Fin r → ZMod M, H a * star (H a) := by
+    _ = (↑M ^ r)⁻¹ * ∑ a : Fin r → ZMod M, H a * star (H a) := by
           push_cast
           rfl
-
-lemma finset_sum_measure_apply {α ι : Type*} [MeasurableSpace α] [DecidableEq ι]
-    (s : Finset ι) (ν : ι → Measure α) (A : Set α) :
-    (∑ u ∈ s, ν u) A = ∑ u ∈ s, ν u A := by
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert u s hu ih =>
-    rw [Finset.sum_insert hu, Finset.sum_insert hu, Measure.add_apply, ih]
 
 lemma integrable_and_integral_finset_sum_dirac
     {α ι : Type*} [TopologicalSpace α] [MeasurableSpace α] [BorelSpace α]
@@ -253,19 +237,16 @@ lemma integrable_and_integral_finset_sum_dirac
     Integrable g (∑ u ∈ s, ENNReal.ofReal (w u) • Measure.dirac (z u)) ∧
       (∫ x, g x ∂(∑ u ∈ s, ENNReal.ofReal (w u) • Measure.dirac (z u))) =
         ∑ u ∈ s, w u * g (z u) := by
-  induction s using Finset.induction_on with
-  | empty =>
-    refine ⟨integrable_zero_measure, ?_⟩
-    simp [integral_zero_measure]
-  | insert u s hu ih =>
-    have hterm_int : Integrable g (ENNReal.ofReal (w u) • Measure.dirac (z u)) := by
-      refine ⟨hg.aestronglyMeasurable, ?_⟩
-      rw [HasFiniteIntegral, lintegral_smul_measure, lintegral_dirac]
-      exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (by simp)
-    rw [Finset.sum_insert hu, Finset.sum_insert hu]
-    refine ⟨hterm_int.add_measure ih.1, ?_⟩
-    rw [integral_add_measure hterm_int ih.1, ih.2, integral_smul_measure, integral_dirac,
-      smul_eq_mul, ENNReal.toReal_ofReal (hw u)]
+  have hterm : ∀ u ∈ s, Integrable g (ENNReal.ofReal (w u) • Measure.dirac (z u)) := by
+    intro u _
+    refine ⟨hg.aestronglyMeasurable, ?_⟩
+    rw [HasFiniteIntegral, lintegral_smul_measure, lintegral_dirac]
+    exact ENNReal.mul_lt_top ENNReal.ofReal_lt_top (by simp)
+  refine ⟨integrable_finsetSum_measure.2 hterm, ?_⟩
+  rw [integral_finsetSum_measure hterm]
+  exact Finset.sum_congr rfl fun u _ => by
+    rw [integral_smul_measure, integral_dirac, smul_eq_mul, ENNReal.toReal_ofReal (hw u)]
+
 
 lemma card_slice_mul_le (M r N : ℕ) [NeZero M] (hNM : N < M) (i : Fin r) :
     (Finset.univ.filter (fun a : Fin r → ZMod M => M ≤ (a i).val + N)).card * M ≤
@@ -346,25 +327,19 @@ lemma primeFactors_subset_filter_prime {j N : ℕ} (hj1 : 1 ≤ j) (hjN : j ≤ 
     j.primeFactors ⊆ (Finset.Icc 1 N).filter Nat.Prime := by
   intro p hp
   have hp_prime : Nat.Prime p := Nat.prime_of_mem_primeFactors hp
-  have hp_dvd : p ∣ j := Nat.dvd_of_mem_primeFactors hp
-  have hp_le : p ≤ j := Nat.le_of_dvd (by omega) hp_dvd
   rw [Finset.mem_filter, Finset.mem_Icc]
-  exact ⟨⟨hp_prime.one_le, le_trans hp_le hjN⟩, hp_prime⟩
+  exact ⟨⟨hp_prime.one_le, le_trans (Nat.le_of_dvd (by omega) (Nat.dvd_of_mem_primeFactors hp)) hjN⟩, hp_prime⟩
 
 lemma factorization_lt_of_le {j N p : ℕ} (hj1 : 1 ≤ j) (hjN : j ≤ N) (hp : Nat.Prime p) :
     j.factorization p < N := by
-  have hdvd : p ^ j.factorization p ∣ j := Nat.ordProj_dvd j p
-  have hle1 : p ^ j.factorization p ≤ j := Nat.le_of_dvd (by omega) hdvd
-  have hle2 : 2 ^ j.factorization p ≤ p ^ j.factorization p :=
-    Nat.pow_le_pow_left hp.two_le _
+  have hle1 : p ^ j.factorization p ≤ j := Nat.le_of_dvd (by omega) (Nat.ordProj_dvd j p)
+  have hle2 : 2 ^ j.factorization p ≤ p ^ j.factorization p := Nat.pow_le_pow_left hp.two_le _
   have hlt : j.factorization p < 2 ^ j.factorization p := Nat.lt_two_pow_self
   omega
 
 lemma prod_primeFactors_eq_self {j : ℕ} (hj1 : 1 ≤ j) :
-    ∏ p ∈ j.primeFactors, p ^ j.factorization p = j := by
-  have h0 : j ≠ 0 := by omega
-  have h := Nat.prod_factorization_pow_eq_self h0
-  simpa [Finsupp.prod, Nat.support_factorization] using h
+    ∏ p ∈ j.primeFactors, p ^ j.factorization p = j :=
+  (Nat.prod_primeFactors_pow_factorization (by omega)).symm
 
 lemma solve_for_horizon
     (f : ℕ → Metric.sphere (0 : ℂ) 1) (C : ℝ)
@@ -408,7 +383,7 @@ lemma solve_for_horizon
   have hprob : IsProbabilityMeasure μ₀ := by
     refine ⟨?_⟩
     simp only [μ₀]
-    rw [finset_sum_measure_apply]
+    simp only [Measure.coe_finsetSum, Finset.sum_apply]
     have hterm : ∀ u : Fin r → ZMod M,
         (ENNReal.ofReal (w u) • Measure.dirac (z u)) Set.univ = ENNReal.ofReal (w u) := by
       intro u
@@ -420,12 +395,7 @@ lemma solve_for_horizon
   intro n hnN
   by_cases hn0 : n = 0
   · subst hn0
-    have hzero :
-        ∀ x : ℕ → Metric.sphere (0 : ℂ) 1,
-          ‖∑ j ∈ Finset.Icc 1 0, ∏ p ∈ j.primeFactors, (x p).1 ^ j.factorization p‖ ^ 2 = 0 := by
-      intro x
-      simp
-    simp only [ProbabilityMeasure.coe_mk, hzero, integral_zero]
+    simp [ProbabilityMeasure.coe_mk]
     positivity
   have hn1 : 1 ≤ n := Nat.pos_of_ne_zero hn0
   let ev : ℕ → (Fin r → ZMod M) := fun j i => (j.factorization (e i : ℕ) : ZMod M)
@@ -559,15 +529,8 @@ lemma solve_for_horizon
     have hpt : ∀ a ∈ S_bdry, ‖∑ j ∈ Finset.Icc 1 n, F (a + ev j)‖ ^ 2 ≤ (N : ℝ) ^ 2 := by
       intro a _
       have hcard_Icc : (Finset.Icc 1 n).card ≤ n := by
-        have hsub : Finset.Icc 1 n ⊆ Finset.Ico 1 (n + 1) := by
-          intro j hj
-          rw [Finset.mem_Icc] at hj
-          rw [Finset.mem_Ico]
-          omega
-        calc
-          (Finset.Icc 1 n).card ≤ (Finset.Ico 1 (n + 1)).card := Finset.card_le_card hsub
-          _ = n + 1 - 1 := Nat.card_Ico 1 (n + 1)
-          _ = n := by omega
+        rw [Nat.card_Icc]
+        omega
       have htr : ‖∑ j ∈ Finset.Icc 1 n, F (a + ev j)‖ ≤ (N : ℝ) := by
         calc
           ‖∑ j ∈ Finset.Icc 1 n, F (a + ev j)‖
