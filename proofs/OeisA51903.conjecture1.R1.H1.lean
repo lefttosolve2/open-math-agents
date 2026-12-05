@@ -19,25 +19,25 @@ Proof.
 namespace OMA.Helpers
 
 /-- A prime whose square divides `n` divides the totient of `n`. -/
-theorem a51903_prime_dvd_totient_of_sq_dvd {p n : ℕ} (hp : p.Prime) (h : p * p ∣ n) :
+theorem P {p n : ℕ} (hp : p.Prime) (h : p * p ∣ n) :
     p ∣ n.totient := by
   obtain ⟨k, rfl⟩ := h
   rw [mul_assoc, Nat.totient_mul_of_prime_of_dvd hp (dvd_mul_right p k)]
   exact dvd_mul_right p _
 
 /-- The Lehmer congruence `φ n ∣ n - 1` forces `n` to be squarefree. -/
-theorem a51903_squarefree_of_lehmer {n : ℕ} (hn : 1 < n) (h : n.totient ∣ n - 1) :
+theorem S {n : ℕ} (hn : 1 < n) (h : n.totient ∣ n - 1) :
     Squarefree n := by
   rw [Nat.squarefree_iff_prime_squarefree]
   intro p hp hpp
-  have h1 : p ∣ n - 1 := (a51903_prime_dvd_totient_of_sq_dvd hp hpp).trans h
+  have h1 : p ∣ n - 1 := (P hp hpp).trans h
   have h2 : p ∣ n - 1 + 1 := by
     rw [Nat.sub_add_cancel hn.le]
     exact (dvd_mul_right p p).trans hpp
   exact hp.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right h1).mp h2))
 
 /-- The right fold of `max` from `0` over a nonempty list of ones is one. -/
-theorem a51903_foldr_max_of_all_one :
+theorem F :
     ∀ l : List ℕ, l ≠ [] → (∀ x ∈ l, x = 1) → l.foldr max 0 = 1
   | [], hne, _ => absurd rfl hne
   | [a], _, h => by
@@ -45,7 +45,7 @@ theorem a51903_foldr_max_of_all_one :
     rfl
   | a :: b :: t, _, h => by
     rw [List.foldr_cons,
-      a51903_foldr_max_of_all_one (b :: t) (List.cons_ne_nil b t)
+      F (b :: t) (List.cons_ne_nil b t)
         (fun x hx => h x (List.mem_cons_of_mem a hx)),
       h a List.mem_cons_self]
     rfl
@@ -56,9 +56,9 @@ theorem OMA.solution : OMA.R_OeisA51903_conjecture1_R1.H1 := by
   intro n hn hφ
   have hnd : n.primeFactorsList.Nodup :=
     (Nat.squarefree_iff_nodup_primeFactorsList (by omega)).mp
-      (OMA.Helpers.a51903_squarefree_of_lehmer hn hφ)
+      (OMA.Helpers.S hn hφ)
   unfold OeisA51903.a
-  apply OMA.Helpers.a51903_foldr_max_of_all_one
+  apply OMA.Helpers.F
   · rw [Ne, List.map_eq_nil_iff]
     exact (Nat.primeFactorsList_ne_nil n).mpr hn
   · intro x hx
