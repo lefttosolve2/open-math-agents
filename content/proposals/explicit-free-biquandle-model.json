@@ -1,0 +1,30 @@
+{
+  "id": "explicit-free-biquandle-model",
+  "title": "Explicit construction of free biquandles",
+  "statement": "Problem 28A (the first of the three questions in Problem 28) of Fenn, Ilyutko, Kauffman and Manturov (2014) asks for a descriptive representation of the free biquandle. Construct such a representation in the full category specified by Definition 5.1, with homomorphisms preserving the four binary operations, without assuming strongness, or establish that the corresponding free object does not exist. Describe the carrier and operations and establish the free-object universal property if it exists. This proposal concerns only the first question of Problem 28, not the fundamental-biquandle or partial-biquandle questions.",
+  "why_open": "Problem 28A is the first question of Fenn et al., §8.1, p. 34 (2014). The request for a descriptive representation has a 2004 antecedent in Fenn, Jordan-Santana and Kauffman. Scope and outstanding question: Definition 5.1(3) requires existence of the four sideways solutions but calls a biquandle strong when they are unique. Problem 28 does not impose strongness. The linked candidate construction is partial progress in the strong category; existence and a descriptive representation in the full category are not established by that construction. The open target is the full free-object problem, including targets not assumed strong. Prior analytical work: an AI-assisted research note, An explicit model of the free biquandle (November 2026), documented by Danil Pokulevskii (@555tery), presents a candidate construction for arbitrary nonempty generating sets in the strong-biquandle convention. It constructs a free permutation table and a bijective cocycle on free groups and proves the free-object universal property. Computable operations and equality for finite generating sets are additional results, not literal requirements of Problem 28. The note is attributed to the account in the research repository; its title page identifies it as an AI-assisted research note for expert review. Fixed revision: https://github.com/555tery/quandle-orbit-series/blob/9763681484149c632c3ae1d9ea2717e8f1aec53c/problem-28a/free-biquandle.tex . Prior work: Al-Kaabi, Ebrahimi-Fard and Manchon established the free post-group extension; the cocycle argument is included for self-containment, not as a priority claim. Ishikawa's adjunction is relevant to abstract freeness in the modern biquandle convention, but we have not obtained the full article to assess its precise scope or whether its construction gives the requested representation in the historical convention. The free dibiquandle construction of Kim, Lee and Sheikh and the recent work of Jespers et al. on free skew braces and free solutions of the Yang-Baxter equation also require detailed comparison. No priority is claimed for previously established results or constructions. Subject to independent verification of correctness and novelty, Danil Pokulevskii (@555tery) claims scientific priority for original contributions in the documented AI-assisted work, specifically the free permutation table and the proof of the universal property of the resulting free strong biquandle, not the earlier free post-group construction, insofar as those contributions have no earlier equivalent. Subsequent work or formalization based on these contributions should cite the analytical work and distinguish analytical authorship from formalization credit. Independent mathematical review and priority assessment remain pending. We ask the maintainers whether this historical question is eligible for inclusion with its disclosed partial progress and prior literature.",
+  "references": [
+    "https://doi.org/10.4064/bc103-0-1",
+    "https://www.impan.pl/shop/en/publication/transaction/download/product/86155#page=26",
+    "https://arxiv.org/abs/1409.2823v1",
+    "https://doi.org/10.1016/j.topol.2004.06.008",
+    "https://doi.org/10.1016/j.jpaa.2021.106936",
+    "https://arxiv.org/abs/1908.08301v1",
+    "https://doi.org/10.1142/S0129167X20500159",
+    "https://arxiv.org/abs/2306.08284v4",
+    "https://doi.org/10.1016/j.topol.2025.109358",
+    "https://arxiv.org/abs/2606.27056v2"
+  ],
+  "fields": [
+    "General Algebra",
+    "Algebraic Topology"
+  ],
+  "authors": [
+    "Roger Fenn",
+    "Denis P. Ilyutko",
+    "Louis H. Kauffman",
+    "Vassily O. Manturov"
+  ],
+  "year": 2014,
+  "proposer": "555tery"
+}
