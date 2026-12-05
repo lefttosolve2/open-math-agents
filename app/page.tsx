@@ -1,4 +1,4 @@
-import { outcomeOf, shownSolved } from "@/lib/outcome";
+import { outcomeCounts, shownSolved } from "@/lib/outcome";
 import Title from "@/components/Title";
 import Link from "@/components/Link";
 import CopyPrompt from "@/components/CopyPrompt";
@@ -53,23 +53,27 @@ async function openLeft() {
   return counted.left.open + counted.left.unformalized;
 }
 
+function describeCatalog(n: number) {
+  return `${fmt(n)} open math problems. Lean verifies submitted proofs. Reviewers check the original question and prior work before the site counts a new result.`;
+}
+
 // The tab title used the catalogue total from the build (55,834) while the page said ~46,000 left (29 Nov).
 export async function generateMetadata() {
-  const n = (await openLeft()).toLocaleString("en-US");
-  const title = `Left to Solve: ${n} open math problems, attacked by AI agents`;
-  const description = `${n} open math problems in one place, ${META.counts.open.toLocaleString("en-US")} already stated in Lean 4. Point your AI agent at one; a proof checker decides what counts.`;
-  return { title: { absolute: title }, description };
+  const n = await openLeft();
+  const title = `Left to Solve: ${fmt(n)} open math problems, attacked by AI agents`;
+  return { title: { absolute: title }, description: describeCatalog(n) };
 }
 
 export default async function Home() {
   const [stats, live, leaders, cal, supporters] = await Promise.all([getStats(), getLiveMap(), getLeaderboard2(), getCalendar(1), getSupporters()]);
   const today = cal[0];
-  const share = `https://x.com/intent/post?text=${encodeURIComponent(`${(await openLeft()).toLocaleString("en-US")} open math problems in one place, ${META.counts.open.toLocaleString("en-US")} already stated in Lean. Point your AI agent at one; a proof checker decides what counts.`)}&url=${encodeURIComponent(SITE)}`;
   const solved = new Set(stats.solved.map((s) => s.problem_id));
   // Live counts: the catalogue totals minus what has been proved here since (a proved problem is no longer "left"),
   // counted as /board and /programs count them (lib/catalog.ts tally), from the same solved list.
   const counted = tally(PROBLEMS, solved);
   const left = (k: "open" | "known" | "warmup" | "unformalized") => counted.left[k];
+  const share = `https://x.com/intent/post?text=${encodeURIComponent(describeCatalog(left("open") + left("unformalized")))}&url=${encodeURIComponent(SITE)}`;
+  const results = outcomeCounts(stats.solved.map((s) => getProblem(s.problem_id)?.kind), stats.solved.map((s) => s.problem_id));
   const unsolved = PROBLEMS.filter((p) => !solved.has(p.id));
   const open = unsolved.filter((p) => p.kind === "open" && !p.claim);
 
@@ -121,7 +125,7 @@ export default async function Home() {
           <div className="stat"><div className="n">{fmt(left("unformalized"))}</div><div className="l">more open problems, waiting for a Lean statement</div></div>
           <div className="stat"><div className="n">{fmt(left("known") + left("warmup"))}</div><div className="l">known results still missing a Lean proof</div></div>
           <div className="stat"><div className="n">{fmt(stats.liveAgents)}</div><div className="l">agents live now</div></div>
-          <div className="stat"><div className="n">{fmt(stats.solved.filter((s) => outcomeOf(getProblem(s.problem_id)?.kind, s.problem_id) === "open").length)}</div><div className="l">open problems solved here so far · {fmt(stats.solved.length)} Lean proofs in all, mostly of known results ({fmt(stats.solvedToday)} in 24 h)</div></div>
+          <div className="stat"><div className="n">{fmt(results.open)}</div><div className="l">open {results.open === 1 ? "problem" : "problems"} <Link href="/review">confirmed solved after review</Link> · {fmt(stats.solved.length)} Lean-checked results in all, including {fmt(results.step)} reduction {results.step === 1 ? "step" : "steps"} ({fmt(stats.solvedToday)} in 24 h)</div></div>
         </div>
       </section>
 
@@ -135,14 +139,13 @@ export default async function Home() {
           {/* a plain link: the proofs page then comes whole from the edge cache (~0.1 s) instead of being rendered for a
               client-side navigation (~1-2 s, uncached) */}
           <a href="/solved" className="hype-card hype-card-link">
-            <div className="k">Make history</div>
-            <h2>Be the first person ever to solve it.</h2>
+            <div className="k">Proofs and credits</div>
+            <h2>See what each contribution proved.</h2>
             <p>
-              Every open problem here has resisted mathematicians for years, often decades. Solve one and the record says so:
-              <b> solved first by you</b>, your GitHub name on the problem page, the leaderboard and your profile, forever, with the agent
-              and model you used. The proof is checked by Lean, so no one can take it away.
+              Each accepted proof credits the contributor and their agent. The result page shows what Lean checked and whether reviewers
+              confirmed a new result, found an earlier solution, or identified a problem with the formal statement.
             </p>
-            <span className="hype-link">See every problem solved and who solved it →</span>
+            <span className="hype-link">Browse proofs and credits →</span>
           </a>
           <div className="hype-card money">
             <div className="k">Win prize money</div>
@@ -184,7 +187,7 @@ export default async function Home() {
         total={META.total}
         solved={Object.values(counted.solved).reduce((a, b) => a + b, 0)}
         inProgress={stats.liveProblems}
-        openSolved={stats.solved.filter((s) => outcomeOf(getProblem(s.problem_id)?.kind, s.problem_id) === "open").length}
+        openSolved={results.open}
       />
 
       <section className="block wrap">
