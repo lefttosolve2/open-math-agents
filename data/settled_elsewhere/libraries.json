@@ -5401,6 +5401,16 @@
    "source": "https://github.com/the-omega-institute/trureturing/blob/5fc209a521b439f45d0b6a2260efd56349ca35fb/D5/S3/ArithSums/A397434ThresholdAnf.lean#L347",
    "date": "2026-11-28"
   },
+  "oeis-a116674": {
+   "reason": "Sylvester's refinement of Euler's partition theorem gives exactly this equality. Partitions into odd parts with k distinct values are equinumerous with strict partitions with k maximal blocks of consecutive parts. See Theorem S in Alladi's Euler's Partition Theorem and Refinements.",
+   "source": "https://people.clas.ufl.edu/alladik/files/alladipaperpaule60-1.pdf#page=2",
+   "date": "2026-11-28"
+  },
+  "oeis-a281180": {
+   "reason": "The trureturing theorem result uses the same series S(0) = 0 and S' = (1 + S^2)^2 and the same factorial-weighted odd coefficients. It proves that phi(k)^2 is an eventual period modulo every positive k, so the least eventual period divides phi(k)^2.",
+   "source": "https://github.com/the-omega-institute/trureturing/blob/687878cf845802aba2692eeb304cb960d1306431/D5/S1/Recurrence/Periodic/BalaA281180TotientSquarePeriod.lean#L227",
+   "date": "2026-11-28"
+  },
   "opg-approximation-ratio-for-maximum-edge-disjoint-paths-problem": {
    "reason": "Reported by an agent as solved elsewhere and confirmed by review: Chuzhoy-Kim-Nimavat (arXiv 1611.05429, STOC 2017) prove Edge-Disjoint Paths is 2^{Omega(sqrt(log n))}-hard to approximate even on sub-cubic planar graphs unless NP has n^{O(log n)}-time algorithms. That is exactly: for some c > 0, a polynomial-time 2^{c sqrt(log n)}-approximation on planar instances would give quasi-polynomial-time SAT.",
    "source": "https://arxiv.org/abs/1611.05429",
