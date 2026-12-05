@@ -160,22 +160,22 @@ private theorem Pages.planar {V : Type*} {G : SimpleGraph V} (D : Pages G) : IsP
       · exact (strict ha hb (by omega) hlt₂).ne hY'.symm
       · exact (strict ha hb (by omega) hlt₁).ne hY'
 
-/-- An edge set with named edges, allowing parallel edges in the graph being subdivided. -/
-private structure Wiring (V E : Type*) where
+/-- An edge set with named edges, allowing parallel edges in the q2 being subdivided. -/
+private structure q0 (V E : Type*) where
   src : E → V
   dst : E → V
 
-namespace Wiring
+namespace q0
 
-private def pair {V E : Type*} (W : Wiring V E) (i : E) : Sym2 V := s(W.src i, W.dst i)
+private def q30 {V E : Type*} (W : q0 V E) (i : E) : Sym2 V := s(W.src i, W.dst i)
 
-private def graph {V E : Type*} (W : Wiring V E) (s : Set E) : SimpleGraph V :=
-  fromEdgeSet (W.pair '' s)
+private def q2 {V E : Type*} (W : q0 V E) (s : Set E) : SimpleGraph V :=
+  fromEdgeSet (W.q30 '' s)
 
-private theorem adj {V E : Type*} (W : Wiring V E) {s : Set E} {u v : V} :
-    (W.graph s).Adj u v ↔ u ≠ v ∧ ∃ i ∈ s,
+private theorem adj {V E : Type*} (W : q0 V E) {s : Set E} {u v : V} :
+    (W.q2 s).Adj u v ↔ u ≠ v ∧ ∃ i ∈ s,
       (u = W.src i ∧ v = W.dst i) ∨ (u = W.dst i ∧ v = W.src i) := by
-  simp only [graph, fromEdgeSet_adj, Set.mem_image, pair, Sym2.eq_iff]
+  simp only [q2, fromEdgeSet_adj, Set.mem_image, q30, Sym2.eq_iff]
   constructor <;> rintro ⟨h, H⟩
   · obtain ⟨i, hi, he⟩ := h
     exact ⟨H, i, hi, he.elim (fun h => Or.inl ⟨h.1.symm, h.2.symm⟩)
@@ -184,13 +184,13 @@ private theorem adj {V E : Type*} (W : Wiring V E) {s : Set E} {u v : V} :
     exact ⟨⟨i, hi, he.elim (fun h => Or.inl ⟨h.1.symm, h.2.symm⟩)
       (fun h => Or.inr ⟨h.2.symm, h.1.symm⟩)⟩, h⟩
 
-private theorem reach {V E : Type*} (W : Wiring V E) {s : Set E} {i : E} (hi : i ∈ s) :
-    (W.graph s).Reachable (W.src i) (W.dst i) := by
+private theorem reach {V E : Type*} (W : q0 V E) {s : Set E} {i : E} (hi : i ∈ s) :
+    (W.q2 s).Reachable (W.src i) (W.dst i) := by
   by_cases h : W.src i = W.dst i
   · rw [h]
   · exact ((W.adj).2 ⟨h, i, hi, Or.inl ⟨rfl, rfl⟩⟩).reachable
 
-private theorem reach_map {V V' : Type*} {G : SimpleGraph V} {H : SimpleGraph V'} (f : V → V')
+private theorem q68 {V V' : Type*} {G : SimpleGraph V} {H : SimpleGraph V'} (f : V → V')
     (hf : ∀ ⦃u v⦄, G.Adj u v → H.Reachable (f u) (f v)) {u v : V}
     (h : G.Reachable u v) : H.Reachable (f u) (f v) := by
   have hr := (reachable_iff_reflTransGen u v).1 h
@@ -199,36 +199,36 @@ private theorem reach_map {V V' : Type*} {G : SimpleGraph V} {H : SimpleGraph V'
   | refl => exact .rfl
   | tail _ h ih => exact ih.trans (hf h)
 
-private def Covers {V E : Type*} (W : Wiring V E) (s : Set E) (a b : V) : Prop :=
-  ∀ v, (W.graph s).Reachable v a ∨ (W.graph s).Reachable v b
+private def q50 {V E : Type*} (W : q0 V E) (s : Set E) (a b : V) : Prop :=
+  ∀ v, (W.q2 s).Reachable v a ∨ (W.q2 s).Reachable v b
 
-private def Valid {V E : Type*} (W : Wiring V E) (a b : V) (j : Bool) (s : Set E) : Prop :=
-  W.Covers s a b ∧ ((W.graph s).Reachable a b ↔ j = true) ∧
+private def q67 {V E : Type*} (W : q0 V E) (a b : V) (j : Bool) (s : Set E) : Prop :=
+  W.q50 s a b ∧ ((W.q2 s).Reachable a b ↔ j = true) ∧
     Nat.card s + (if j then 1 else 2) = Nat.card V
 
-private abbrev State {V E : Type*} (W : Wiring V E) (a b : V) (j : Bool) :=
-  {s : Set E // W.Valid a b j s}
+private abbrev q42 {V E : Type*} (W : q0 V E) (a b : V) (j : Bool) :=
+  {s : Set E // W.q67 a b j s}
 
-private theorem connected {V E : Type*} {W : Wiring V E} {s : Set E} {a b : V}
-    (hc : W.Covers s a b) (h : (W.graph s).Reachable a b) : (W.graph s).Connected :=
+private theorem connected {V E : Type*} {W : q0 V E} {s : Set E} {a b : V}
+    (hc : W.q50 s a b) (h : (W.q2 s).Reachable a b) : (W.q2 s).Connected :=
   (connected_iff _).2 ⟨fun u v => ((hc u).elim id (fun e => e.trans h.symm)).trans
     ((hc v).elim id (fun e => e.trans h.symm)).symm, ⟨a⟩⟩
 
-private theorem card_bound {V E : Type*} [Finite E] (W : Wiring V E) (s : Set E) (a b : V)
-    (j : Bool) (hc : W.Covers s a b) (hj : (W.graph s).Reachable a b ↔ j = true) :
+private theorem card_bound {V E : Type*} [Finite E] (W : q0 V E) (s : Set E) (a b : V)
+    (j : Bool) (hc : W.q50 s a b) (hj : (W.q2 s).Reachable a b ↔ j = true) :
     Nat.card V ≤ Nat.card s + (if j then 1 else 2) := by
-  have sub : (W.graph s).edgeSet ⊆ W.pair '' s := by
-    rw [graph, edgeSet_fromEdgeSet]; exact Set.sdiff_subset
+  have sub : (W.q2 s).edgeSet ⊆ W.q30 '' s := by
+    rw [q2, edgeSet_fromEdgeSet]; exact Set.sdiff_subset
   cases j
-  · have hh : (W.graph s ⊔ edge a b).Connected := by
-      have hab : (W.graph s ⊔ edge a b).Reachable a b := by
+  · have hh : (W.q2 s ⊔ edge a b).Connected := by
+      have hab : (W.q2 s ⊔ edge a b).Reachable a b := by
         by_cases he : a = b
         · rw [he]
         exact .mono le_sup_right ((edge_adj a b a b).2 ⟨Or.inl ⟨rfl, rfl⟩, he⟩).reachable
-      have H (v) : (W.graph s ⊔ edge a b).Reachable v a :=
+      have H (v) : (W.q2 s ⊔ edge a b).Reachable v a :=
         (hc v).elim (fun h => h.mono le_sup_left) (fun h => (h.mono le_sup_left).trans hab.symm)
       exact (connected_iff _).2 ⟨fun u v => (H u).trans (H v).symm, ⟨a⟩⟩
-    have hsub : (W.graph s ⊔ edge a b).edgeSet ⊆ insert s(a,b) (W.pair '' s) := by
+    have hsub : (W.q2 s ⊔ edge a b).edgeSet ⊆ insert s(a,b) (W.q30 '' s) := by
       rw [edgeSet_sup]
       exact Set.union_subset (sub.trans (Set.subset_insert ..)) (by
         intro e he
@@ -238,129 +238,129 @@ private theorem card_bound {V E : Type*} [Finite E] (W : Wiring V E) (s : Set E)
           · exact (by simpa [edgeSet_edge] using he : e = s(a,b) ∧ ¬ e.IsDiag).1
         exact this ▸ Set.mem_insert _ _)
     have hk := (Nat.card_mono (Set.toFinite _) hsub).trans (Set.ncard_insert_le _ _)
-    have hi := Nat.card_image_le (f := W.pair) (Set.toFinite s)
+    have hi := Nat.card_image_le (f := W.q30) (Set.toFinite s)
     have := hh.card_vert_le_card_edgeSet_add_one
     simp only [Bool.false_eq_true, ↓reduceIte]
     change Nat.card _ ≤ Nat.card _ + 1 at hk
     omega
   · have := (connected hc (hj.mpr rfl)).card_vert_le_card_edgeSet_add_one
-    have := (Nat.card_mono (Set.toFinite _) sub).trans (Nat.card_image_le (f := W.pair) (Set.toFinite s))
+    have := (Nat.card_mono (Set.toFinite _) sub).trans (Nat.card_image_le (f := W.q30) (Set.toFinite s))
     simp only [↓reduceIte]
     omega
 
-private theorem card_trees {V E : Type*} [Finite V] (W : Wiring V E)
-    (hi : Function.Injective W.pair) (hd : ∀ i, W.src i ≠ W.dst i) (a b : V) :
-    spanningTreeCount (W.graph Set.univ) = Nat.card (W.State a b true) := by
+private theorem card_trees {V E : Type*} [Finite V] (W : q0 V E)
+    (hi : Function.Injective W.q30) (hd : ∀ i, W.src i ≠ W.dst i) (a b : V) :
+    spanningTreeCount (W.q2 Set.univ) = Nat.card (W.q42 a b true) := by
   classical
-  have he (s : Set E) : (W.graph s).edgeSet = W.pair '' s := by
-    rw [graph, edgeSet_fromEdgeSet]
+  have he (s : Set E) : (W.q2 s).edgeSet = W.q30 '' s := by
+    rw [q2, edgeSet_fromEdgeSet]
     apply Set.Subset.antisymm Set.sdiff_subset
     rintro e ⟨i, hi, rfl⟩
     exact ⟨⟨i, hi, rfl⟩, fun h => hd i (Sym2.mk_isDiag_iff.mp h)⟩
-  have he' (s : Set E) : W.graph s ≤ W.graph Set.univ :=
+  have he' (s : Set E) : W.q2 s ≤ W.q2 Set.univ :=
     fromEdgeSet_mono (Set.image_mono (Set.subset_univ _))
-  have hr (s : Set E) : (W.graph s).Connected ↔
-      W.Covers s a b ∧ ((W.graph s).Reachable a b ↔ true = true) :=
+  have hr (s : Set E) : (W.q2 s).Connected ↔
+      W.q50 s a b ∧ ((W.q2 s).Reachable a b ↔ true = true) :=
     ⟨fun h => ⟨fun v => Or.inl (h.preconnected v a), ⟨fun _ => rfl, fun _ => h.preconnected a b⟩⟩,
       fun h => connected h.1 (h.2.mpr rfl)⟩
   unfold spanningTreeCount
   symm
   apply Nat.card_congr
-  refine Equiv.ofBijective (fun (s : W.State a b true) => ⟨W.graph s, he' s, ?_⟩) ⟨?_, ?_⟩
+  refine Equiv.ofBijective (fun (s : W.q42 a b true) => ⟨W.q2 s, he' s, ?_⟩) ⟨?_, ?_⟩
   · rw [isTree_iff_connected_and_card, he, Nat.card_image_of_injective hi]
     exact ⟨(hr s).2 ⟨s.2.1, s.2.2.1⟩, s.2.2.2⟩
   · intro s t h
     apply Subtype.ext
-    have h' := congrArg (fun x : {H : SimpleGraph V // H ≤ W.graph Set.univ ∧ H.IsTree} => x.1.edgeSet) h
-    change (W.graph s).edgeSet = (W.graph t).edgeSet at h'
+    have h' := congrArg (fun x : {H : SimpleGraph V // H ≤ W.q2 Set.univ ∧ H.IsTree} => x.1.edgeSet) h
+    change (W.q2 s).edgeSet = (W.q2 t).edgeSet at h'
     rwa [he, he, (Set.image_injective.mpr hi).eq_iff] at h'
   · rintro ⟨H, hH, ht⟩
-    have hs : H.edgeSet ⊆ Set.range W.pair := by
+    have hs : H.edgeSet ⊆ Set.range W.q30 := by
       simpa [he] using edgeSet_mono hH
-    let s := W.pair ⁻¹' H.edgeSet
-    have hgr : W.graph s = H := by
-      rw [graph, Set.image_preimage_eq_of_subset hs, fromEdgeSet_edgeSet]
+    let s := W.q30 ⁻¹' H.edgeSet
+    have hgr : W.q2 s = H := by
+      rw [q2, Set.image_preimage_eq_of_subset hs, fromEdgeSet_edgeSet]
     have hh := (hr s).1 (hgr.symm ▸ ht.connected)
     refine ⟨⟨s, hh.1, hh.2, ?_⟩, Subtype.ext hgr⟩
     have hcard := (isTree_iff_connected_and_card.mp ht).2
     rw [← hgr, he, Nat.card_image_of_injective hi] at hcard
     exact hcard
 
-end Wiring
+end q0
 
-namespace Wiring
+namespace q0
 
 section Assembly
 
-variable {V I : Type} (W : Wiring V I) {X E : I → Type}
+variable {V I : Type} (W : q0 V I) {X E : I → Type}
 
-private def place (i : I) : Bool ⊕ X i → V ⊕ (Σ i, X i)
+private def q6 (i : I) : Bool ⊕ X i → V ⊕ (Σ i, X i)
   | .inl false => .inl (W.src i)
   | .inl true => .inl (W.dst i)
   | .inr x => .inr ⟨i, x⟩
 
 private theorem place_inj (i : I) (h : W.src i ≠ W.dst i) :
-    Function.Injective (W.place (X := X) i) := by
+    Function.Injective (W.q6 (X := X) i) := by
   intro a b hab
   rcases a with a | a <;> rcases b with b | b
-  · cases a <;> cases b <;> simp_all [place]
-  · cases a <;> simp [place] at hab
-  · cases b <;> simp [place] at hab
-  · simpa [place] using hab
+  · cases a <;> cases b <;> simp_all [q6]
+  · cases a <;> simp [q6] at hab
+  · cases b <;> simp [q6] at hab
+  · simpa [q6] using hab
 
 private theorem place_inner {i j : I} {x : Bool ⊕ X i} {y : X j}
-    (h : W.place i x = .inr ⟨j, y⟩) : ∃ hij : i = j, hij ▸ x = Sum.inr y := by
+    (h : W.q6 i x = .inr ⟨j, y⟩) : ∃ hij : i = j, hij ▸ x = Sum.inr y := by
   rcases x with x | x
-  · cases x <;> simp [place] at h
+  · cases x <;> simp [q6] at h
   · have hh := Sigma.mk.inj_iff.mp (Sum.inr.inj h)
     obtain ⟨rfl, hx⟩ := hh
     exact ⟨rfl, congrArg Sum.inr (eq_of_heq hx)⟩
 
-private def assemble (N : ∀ i, Wiring (Bool ⊕ X i) (E i)) :
-    Wiring (V ⊕ (Σ i, X i)) (Σ i, E i) :=
-  ⟨fun e => W.place e.1 ((N e.1).src e.2), fun e => W.place e.1 ((N e.1).dst e.2)⟩
+private def q4 (N : ∀ i, q0 (Bool ⊕ X i) (E i)) :
+    q0 (V ⊕ (Σ i, X i)) (Σ i, E i) :=
+  ⟨fun e => W.q6 e.1 ((N e.1).src e.2), fun e => W.q6 e.1 ((N e.1).dst e.2)⟩
 
-private def fiber (s : Set (Σ i, E i)) (i : I) : Set (E i) := {e | ⟨i, e⟩ ∈ s}
+private def q23 (s : Set (Σ i, E i)) (i : I) : Set (E i) := {e | ⟨i, e⟩ ∈ s}
 
-variable (N : ∀ i, Wiring (Bool ⊕ X i) (E i)) (s : Set (Σ i, E i))
+variable (N : ∀ i, q0 (Bool ⊕ X i) (E i)) (s : Set (Σ i, E i))
 
-private def joined : Set I := {i | ((N i).graph (fiber s i)).Reachable (.inl false) (.inl true)}
+private def q26 : Set I := {i | ((N i).q2 (q23 s i)).Reachable (.inl false) (.inl true)}
 
 private theorem lift_reach (i : I) {p q : Bool ⊕ X i}
-    (h : ((N i).graph (fiber s i)).Reachable p q) :
-    ((W.assemble N).graph s).Reachable (W.place i p) (W.place i q) := by
-  refine reach_map (W.place i) (fun u v huv => ?_) h
+    (h : ((N i).q2 (q23 s i)).Reachable p q) :
+    ((W.q4 N).q2 s).Reachable (W.q6 i p) (W.q6 i q) := by
+  refine q68 (W.q6 i) (fun u v huv => ?_) h
   obtain ⟨_, e, he, hs | hs⟩ := (adj (N i)).1 huv
   · rw [hs.1, hs.2]
-    exact (W.assemble N).reach (i := ⟨i,e⟩) he
+    exact (W.q4 N).reach (i := ⟨i,e⟩) he
   · rw [hs.1, hs.2]
-    exact ((W.assemble N).reach (i := ⟨i,e⟩) he).symm
+    exact ((W.q4 N).reach (i := ⟨i,e⟩) he).symm
 
-private theorem core_lift {a b : V} (h : (W.graph (joined N s)).Reachable a b) :
-    ((W.assemble N).graph s).Reachable (.inl a) (.inl b) := by
-  refine reach_map Sum.inl (fun u v huv => ?_) h
+private theorem q51 {a b : V} (h : (W.q2 (q26 N s)).Reachable a b) :
+    ((W.q4 N).q2 s).Reachable (.inl a) (.inl b) := by
+  refine q68 Sum.inl (fun u v huv => ?_) h
   obtain ⟨_, i, hi, hs | hs⟩ := (W.adj).1 huv
   · rw [hs.1, hs.2]; exact W.lift_reach N s i hi
   · rw [hs.1, hs.2]; exact (W.lift_reach N s i hi).symm
 
-private theorem local_cover {a b : V} (hc : (W.assemble N).Covers s (.inl a) (.inl b))
-    (i : I) : (N i).Covers (fiber s i) (.inl false) (.inl true) := by
+private theorem local_cover {a b : V} (hc : (W.q4 N).q50 s (.inl a) (.inl b))
+    (i : I) : (N i).q50 (q23 s i) (.inl false) (.inl true) := by
   intro v
   rcases v with v | x
   · cases v
     · exact Or.inl .rfl
     · exact Or.inr .rfl
-  change ((N i).graph (fiber s i)).Reachable (.inr x) (.inl false) ∨
-    ((N i).graph (fiber s i)).Reachable (.inr x) (.inl true)
+  change ((N i).q2 (q23 s i)).Reachable (.inr x) (.inl false) ∨
+    ((N i).q2 (q23 s i)).Reachable (.inr x) (.inl true)
   by_contra no
-  have hop {v w} (h : ((W.assemble N).graph s).Adj v w)
-      (hv : ∃ y : X i, v = .inr ⟨i,y⟩ ∧ ((N i).graph (fiber s i)).Reachable (.inr x) (.inr y)) :
-      ∃ y : X i, w = .inr ⟨i,y⟩ ∧ ((N i).graph (fiber s i)).Reachable (.inr x) (.inr y) := by
+  have hop {v w} (h : ((W.q4 N).q2 s).Adj v w)
+      (hv : ∃ y : X i, v = .inr ⟨i,y⟩ ∧ ((N i).q2 (q23 s i)).Reachable (.inr x) (.inr y)) :
+      ∃ y : X i, w = .inr ⟨i,y⟩ ∧ ((N i).q2 (q23 s i)).Reachable (.inr x) (.inr y) := by
     obtain ⟨y, rfl, hy⟩ := hv
-    obtain ⟨_, ⟨j,e⟩, he, h⟩ := adj (W.assemble N) |>.mp h
-    have H (j : I) (c d : Bool ⊕ X j) (hadj : ((N j).graph (fiber s j)).Reachable c d)
-        (hsrc : W.place j c = .inr ⟨i,y⟩) (hdst : w = W.place j d) :
-        ∃ y : X i, w = .inr ⟨i,y⟩ ∧ ((N i).graph (fiber s i)).Reachable (.inr x) (.inr y) := by
+    obtain ⟨_, ⟨j,e⟩, he, h⟩ := adj (W.q4 N) |>.mp h
+    have H (j : I) (c d : Bool ⊕ X j) (hadj : ((N j).q2 (q23 s j)).Reachable c d)
+        (hsrc : W.q6 j c = .inr ⟨i,y⟩) (hdst : w = W.q6 j d) :
+        ∃ y : X i, w = .inr ⟨i,y⟩ ∧ ((N i).q2 (q23 s i)).Reachable (.inr x) (.inr y) := by
       obtain ⟨rfl, rfl⟩ := W.place_inner hsrc
       have hh := hy.trans hadj
       rcases d with d | d
@@ -369,8 +369,8 @@ private theorem local_cover {a b : V} (hc : (W.assemble N).Covers s (.inl a) (.i
     rcases h with h | h
     · exact H j _ _ ((N j).reach he) h.1.symm h.2
     · exact H j _ _ ((N j).reach he).symm h.1.symm h.2
-  have closure {v} (h : ((W.assemble N).graph s).Reachable (.inr ⟨i,x⟩) v) :
-      ∃ y : X i, v = .inr ⟨i,y⟩ ∧ ((N i).graph (fiber s i)).Reachable (.inr x) (.inr y) := by
+  have closure {v} (h : ((W.q4 N).q2 s).Reachable (.inr ⟨i,x⟩) v) :
+      ∃ y : X i, v = .inr ⟨i,y⟩ ∧ ((N i).q2 (q23 s i)).Reachable (.inr x) (.inr y) := by
     have hr := (reachable_iff_reflTransGen _ _).mp h
     clear h
     induction hr with
@@ -380,47 +380,47 @@ private theorem local_cover {a b : V} (hc : (W.assemble N).Covers s (.inl a) (.i
     obtain ⟨y, hy, _⟩ := closure h <;> cases hy
 
 private theorem core_project
-    (hc : ∀ i, (N i).Covers (fiber s i) (.inl false) (.inl true)) :
+    (hc : ∀ i, (N i).q50 (q23 s i) (.inl false) (.inl true)) :
     ∃ f : V ⊕ (Σ i, X i) → V, (∀ a, f (.inl a) = a) ∧
-      ∀ ⦃u v⦄, ((W.assemble N).graph s).Reachable u v →
-        (W.graph (joined N s)).Reachable (f u) (f v) := by
+      ∀ ⦃u v⦄, ((W.q4 N).q2 s).Reachable u v →
+        (W.q2 (q26 N s)).Reachable (f u) (f v) := by
   classical
   let pole (i : I) (b : Bool) := if b then W.dst i else W.src i
   let flag (i : I) : Bool ⊕ X i → Bool
     | .inl b => b
-    | .inr x => if ((N i).graph (fiber s i)).Reachable (.inr x) (.inl false) then false else true
+    | .inr x => if ((N i).q2 (q23 s i)).Reachable (.inr x) (.inl false) then false else true
   let f : V ⊕ (Σ i, X i) → V :=
     fun v => v.elim id fun e => pole e.1 (flag e.1 (.inr e.2))
-  have hf (i : I) (v : Bool ⊕ X i) : f (W.place i v) = pole i (flag i v) := by
+  have hf (i : I) (v : Bool ⊕ X i) : f (W.q6 i v) = pole i (flag i v) := by
     rcases v with v | v
     · cases v <;> rfl
     · rfl
   have hr (i : I) (v : Bool ⊕ X i) :
-      ((N i).graph (fiber s i)).Reachable v (.inl (flag i v)) := by
+      ((N i).q2 (q23 s i)).Reachable v (.inl (flag i v)) := by
     cases v with
     | inl v => exact .rfl
     | inr x =>
-      by_cases h : ((N i).graph (fiber s i)).Reachable (.inr x) (.inl false)
+      by_cases h : ((N i).q2 (q23 s i)).Reachable (.inr x) (.inl false)
       · simpa only [flag, if_pos h] using h
       · simpa only [flag, if_neg h] using (hc i (.inr x)).resolve_left h
-  refine ⟨f, fun _ => rfl, fun _ _ h => reach_map f (fun u v h => ?_) h⟩
-  obtain ⟨_, ⟨i,e⟩, he, hs⟩ := adj (W.assemble N) |>.mp h
-  have hp (u v : Bool ⊕ X i) (h : ((N i).graph (fiber s i)).Reachable u v) :
-      (W.graph (joined N s)).Reachable (f (W.place i u)) (f (W.place i v)) := by
+  refine ⟨f, fun _ => rfl, fun _ _ h => q68 f (fun u v h => ?_) h⟩
+  obtain ⟨_, ⟨i,e⟩, he, hs⟩ := adj (W.q4 N) |>.mp h
+  have hp (u v : Bool ⊕ X i) (h : ((N i).q2 (q23 s i)).Reachable u v) :
+      (W.q2 (q26 N s)).Reachable (f (W.q6 i u)) (f (W.q6 i v)) := by
     have hh := (hr i u).symm.trans (h.trans (hr i v))
     rw [hf, hf]
     cases hu : flag i u <;> cases hv : flag i v <;> simp only [hu, hv] at hh
     · exact .rfl
-    · exact W.reach (s := joined N s) (i := i) hh
-    · exact (W.reach (s := joined N s) (i := i) hh.symm).symm
+    · exact W.reach (s := q26 N s) (i := i) hh
+    · exact (W.reach (s := q26 N s) (i := i) hh.symm).symm
     · exact .rfl
   rcases hs with hs | hs <;> rw [hs.1, hs.2]
   · exact hp _ _ ((N i).reach he)
   · exact hp _ _ ((N i).reach he).symm
 
 private theorem cover_iff (a b : V) :
-    (W.assemble N).Covers s (.inl a) (.inl b) ↔
-    (∀ i, (N i).Covers (fiber s i) (.inl false) (.inl true)) ∧ W.Covers (joined N s) a b := by
+    (W.q4 N).q50 s (.inl a) (.inl b) ↔
+    (∀ i, (N i).q50 (q23 s i) (.inl false) (.inl true)) ∧ W.q50 (q26 N s) a b := by
   constructor
   · intro h
     have hh := W.local_cover N s h
@@ -430,24 +430,24 @@ private theorem cover_iff (a b : V) :
     · exact Or.inl (by simpa only [hf] using hr h)
     · exact Or.inr (by simpa only [hf] using hr h)
   · rintro ⟨hl, h⟩ (v | ⟨i,x⟩)
-    · exact (h v).imp (W.core_lift N s) (W.core_lift N s)
-    · have hp (j : Bool) (hh : ((N i).graph (fiber s i)).Reachable (.inr x) (.inl j)) :=
+    · exact (h v).imp (W.q51 N s) (W.q51 N s)
+    · have hp (j : Bool) (hh : ((N i).q2 (q23 s i)).Reachable (.inr x) (.inl j)) :=
         W.lift_reach N s i hh
       rcases hl i (.inr x) with hr | hr
-      · exact (h (W.src i)).imp (fun k => (hp false hr).trans (W.core_lift N s k))
-          (fun k => (hp false hr).trans (W.core_lift N s k))
-      · exact (h (W.dst i)).imp (fun k => (hp true hr).trans (W.core_lift N s k))
-          (fun k => (hp true hr).trans (W.core_lift N s k))
+      · exact (h (W.src i)).imp (fun k => (hp false hr).trans (W.q51 N s k))
+          (fun k => (hp false hr).trans (W.q51 N s k))
+      · exact (h (W.dst i)).imp (fun k => (hp true hr).trans (W.q51 N s k))
+          (fun k => (hp true hr).trans (W.q51 N s k))
 
 private theorem reach_core_iff (a b : V)
-    (hl : ∀ i, (N i).Covers (fiber s i) (.inl false) (.inl true)) :
-    ((W.assemble N).graph s).Reachable (.inl a) (.inl b) ↔ (W.graph (joined N s)).Reachable a b := by
+    (hl : ∀ i, (N i).q50 (q23 s i) (.inl false) (.inl true)) :
+    ((W.q4 N).q2 s).Reachable (.inl a) (.inl b) ↔ (W.q2 (q26 N s)).Reachable a b := by
   obtain ⟨f, hf, hr⟩ := W.core_project N s hl
-  exact ⟨fun h => by simpa only [hf] using hr h, W.core_lift N s⟩
+  exact ⟨fun h => by simpa only [hf] using hr h, W.q51 N s⟩
 
 variable [Fintype I] [Finite V] [∀ i, Finite (X i)] [∀ i, Finite (E i)]
 
-private theorem card_fibers : Nat.card s = ∑ i, Nat.card (fiber s i) := by
+private theorem card_fibers : Nat.card s = ∑ i, Nat.card (q23 s i) := by
   rw [← Nat.card_sigma]
   exact Nat.card_congr
     { toFun := fun e => ⟨e.1.1, e.1.2, e.2⟩
@@ -462,36 +462,36 @@ private theorem card_indicators (q : Set I) [DecidablePred (· ∈ q)] :
   · simp
 
 open scoped Classical in
-private theorem valid_assemble (a b : V) (j : Bool) :
-    (W.assemble N).Valid (.inl a) (.inl b) j s ↔
-    W.Valid a b j (joined N s) ∧
-      ∀ i, (N i).Valid (.inl false) (.inl true) (decide (i ∈ joined N s)) (fiber s i) := by
+private theorem q59 (a b : V) (j : Bool) :
+    (W.q4 N).q67 (.inl a) (.inl b) j s ↔
+    W.q67 a b j (q26 N s) ∧
+      ∀ i, (N i).q67 (.inl false) (.inl true) (decide (i ∈ q26 N s)) (q23 s i) := by
   classical
   have countV : Nat.card (V ⊕ (Σ i, X i)) = Nat.card V + ∑ i, Nat.card (X i) := by
     rw [Nat.card_sum, Nat.card_sigma]
-  let c (i : I) := Nat.card (X i) + if i ∈ joined N s then 1 else 0
-  have hsum : ∑ i, c i = (∑ i, Nat.card (X i)) + Nat.card (joined N s) := by
-    rw [card_indicators (joined N s), ← Finset.sum_add_distrib]
+  let c (i : I) := Nat.card (X i) + if i ∈ q26 N s then 1 else 0
+  have hsum : ∑ i, c i = (∑ i, Nat.card (X i)) + Nat.card (q26 N s) := by
+    rw [card_indicators (q26 N s), ← Finset.sum_add_distrib]
   have he (i : I) :
-      ((N i).graph (fiber s i)).Reachable (.inl false) (.inl true) ↔
-        decide (i ∈ joined N s) = true := by exact (decide_eq_true_iff (p := i ∈ joined N s)).symm
-  have he' (i : I) : Nat.card (fiber s i) + (if decide (i ∈ joined N s) then 1 else 2) =
-      Nat.card (Bool ⊕ X i) ↔ Nat.card (fiber s i) = c i := by
+      ((N i).q2 (q23 s i)).Reachable (.inl false) (.inl true) ↔
+        decide (i ∈ q26 N s) = true := by exact (decide_eq_true_iff (p := i ∈ q26 N s)).symm
+  have he' (i : I) : Nat.card (q23 s i) + (if decide (i ∈ q26 N s) then 1 else 2) =
+      Nat.card (Bool ⊕ X i) ↔ Nat.card (q23 s i) = c i := by
     rw [Nat.card_sum]; norm_num [Nat.card_eq_fintype_card (α := Bool)]
-    by_cases h : i ∈ joined N s <;> simp [h, c] <;> omega
+    by_cases h : i ∈ q26 N s <;> simp [h, c] <;> omega
   constructor
   · rintro ⟨hc, hj, hz⟩
     obtain ⟨hl, hc⟩ := (W.cover_iff N s a b).1 hc
     have hj' := (W.reach_core_iff N s a b hl).symm.trans hj
-    have low i : c i ≤ Nat.card (fiber s i) := by
-      have hh := (N i).card_bound (fiber s i) _ _ _ (hl i) (he i)
+    have low i : c i ≤ Nat.card (q23 s i) := by
+      have hh := (N i).card_bound (q23 s i) _ _ _ (hl i) (he i)
       rw [Nat.card_sum] at hh
       norm_num [Nat.card_eq_fintype_card (α := Bool)] at hh
-      by_cases h : i ∈ joined N s <;> simp [h, c] at hh ⊢ <;> omega
+      by_cases h : i ∈ q26 N s <;> simp [h, c] at hh ⊢ <;> omega
     have hlow := Finset.sum_le_sum (s := Finset.univ) (fun i _ => low i)
-    have hb := W.card_bound (joined N s) a b j hc hj'
+    have hb := W.card_bound (q26 N s) a b j hc hj'
     rw [countV, card_fibers s] at hz
-    have hesum : ∑ i, c i = ∑ i, Nat.card (fiber s i) := by omega
+    have hesum : ∑ i, c i = ∑ i, Nat.card (q23 s i) := by omega
     refine ⟨⟨hc, hj', by omega⟩, fun i => ⟨hl i, he i, (he' i).2 ?_⟩⟩
     by_contra h
     have := Finset.sum_lt_sum (s := Finset.univ) (fun i _ => low i)
@@ -501,27 +501,27 @@ private theorem valid_assemble (a b : V) (j : Bool) :
     have hl i := (h i).1
     refine ⟨(W.cover_iff N s a b).2 ⟨hl, hc⟩, (W.reach_core_iff N s a b hl).trans hj, ?_⟩
     rw [countV, card_fibers s]
-    have eq : (∑ i, Nat.card (fiber s i)) = ∑ i, c i :=
+    have eq : (∑ i, Nat.card (q23 s i)) = ∑ i, c i :=
       Finset.sum_congr rfl fun i _ => (he' i).1 (h i).2.2
     omega
 
 open scoped Classical in
-private theorem count_assemble (a b : V) (j : Bool) :
-    letI : Fintype (W.State a b j) := Fintype.ofFinite _
-    Nat.card ((W.assemble N).State (.inl a) (.inl b) j) =
-      ∑ q : W.State a b j, ∏ i : I,
-        Nat.card ((N i).State (.inl false) (.inl true) (if i ∈ q.1 then true else false)) := by
+private theorem q62 (a b : V) (j : Bool) :
+    letI : Fintype (W.q42 a b j) := Fintype.ofFinite _
+    Nat.card ((W.q4 N).q42 (.inl a) (.inl b) j) =
+      ∑ q : W.q42 a b j, ∏ i : I,
+        Nat.card ((N i).q42 (.inl false) (.inl true) (if i ∈ q.1 then true else false)) := by
   classical
-  let S := W.State a b j
-  let B (q : S) (i : I) := (N i).State (.inl false) (.inl true) (if i ∈ q.1 then true else false)
+  let S := W.q42 a b j
+  let B (q : S) (i : I) := (N i).q42 (.inl false) (.inl true) (if i ∈ q.1 then true else false)
   letI : Fintype S := Fintype.ofFinite _
   change _ = ∑ q : S, ∏ i : I, Nat.card (B q i)
   have hsum : (∑ q : S, Nat.card (∀ i, B q i)) = ∑ q : S, ∏ i : I, Nat.card (B q i) := by
     simp only [Nat.card_pi]
   rw [← hsum, ← Nat.card_sigma]
   refine Nat.card_congr (Equiv.ofBijective (fun g => ?_) ⟨?_, ?_⟩)
-  · have hg := (W.valid_assemble N g.1 a b j).1 g.2
-    exact ⟨⟨joined N g.1, hg.1⟩, fun i => ⟨fiber g.1 i, by simpa [B] using hg.2 i⟩⟩
+  · have hg := (W.q59 N g.1 a b j).1 g.2
+    exact ⟨⟨q26 N g.1, hg.1⟩, fun i => ⟨q23 g.1 i, by simpa [B] using hg.2 i⟩⟩
   · intro g h eq
     apply Subtype.ext
     ext ⟨i,e⟩
@@ -529,19 +529,19 @@ private theorem count_assemble (a b : V) (j : Bool) :
     exact Set.ext_iff.mp he e
   · rintro ⟨q, h⟩
     let t : Set (Σ i, E i) := {e | e.2 ∈ (h e.1).1}
-    have hf (i : I) : fiber t i = (h i).1 := rfl
-    have hq : joined N t = q.1 := by
+    have hf (i : I) : q23 t i = (h i).1 := rfl
+    have hq : q26 N t = q.1 := by
       ext i
-      change ((N i).graph (fiber t i)).Reachable (.inl false) (.inl true) ↔ _
+      change ((N i).q2 (q23 t i)).Reachable (.inl false) (.inl true) ↔ _
       rw [hf, (h i).2.2.1]
       by_cases hi : i ∈ q.1 <;> simp [hi]
-    have ht : (W.assemble N).Valid (.inl a) (.inl b) j t := by
-      rw [W.valid_assemble N t a b j]
+    have ht : (W.q4 N).q67 (.inl a) (.inl b) j t := by
+      rw [W.q59 N t a b j]
       refine ⟨by rw [hq]; exact q.2, fun i => ?_⟩
       rw [hq, hf]
       by_cases hi : i ∈ q.1 <;> simpa [B, hi] using (h i).2
     refine ⟨⟨t, ht⟩, ?_⟩
-    have eq : (⟨joined N t, (W.valid_assemble N t a b j |>.mp ht).1⟩ : S) = q := Subtype.ext hq
+    have eq : (⟨q26 N t, (W.q59 N t a b j |>.mp ht).1⟩ : S) = q := Subtype.ext hq
     apply Sigma.ext eq
     have help {q r : S} (e : q = r) (f : ∀ i, B q i) (g : ∀ i, B r i)
         (h : ∀ i, (f i).1 = (g i).1) : HEq f g := by
@@ -550,78 +550,78 @@ private theorem count_assemble (a b : V) (j : Bool) :
     exact help eq _ _ hf
 
 end Assembly
-end Wiring
+end q0
 
-namespace Wiring
+namespace q0
 
-private def lineVertex (n k : ℕ) : Bool ⊕ Fin n :=
+private def q5 (n k : ℕ) : Bool ⊕ Fin n :=
   if h : 0 < k ∧ k ≤ n then .inr ⟨k-1, by omega⟩ else .inl (decide (k ≠ 0))
 
-private def linePos (n : ℕ) : Bool ⊕ Fin n → ℕ
+private def q8 (n : ℕ) : Bool ⊕ Fin n → ℕ
   | .inl false => 0
   | .inl true => n+1
   | .inr k => k.val+1
 
-private theorem linePos_inj (n : ℕ) : Function.Injective (linePos n) := by
+private theorem linePos_inj (n : ℕ) : Function.Injective (q8 n) := by
   intro u v h
   rcases u with u | u <;> rcases v with v | v
-  · cases u <;> cases v <;> simp_all [linePos]
-  · cases u <;> simp [linePos] at h <;> omega
-  · cases v <;> simp [linePos] at h <;> omega
-  · exact congrArg Sum.inr (Fin.ext (by simpa [linePos] using h))
+  · cases u <;> cases v <;> simp_all [q8]
+  · cases u <;> simp [q8] at h <;> omega
+  · cases v <;> simp [q8] at h <;> omega
+  · exact congrArg Sum.inr (Fin.ext (by simpa [q8] using h))
 
-private theorem linePos_le (n : ℕ) (u : Bool ⊕ Fin n) : linePos n u ≤ n+1 := by
+private theorem linePos_le (n : ℕ) (u : Bool ⊕ Fin n) : q8 n u ≤ n+1 := by
   rcases u with u | u
-  · cases u <;> simp [linePos]
-  · simp [linePos]
+  · cases u <;> simp [q8]
+  · simp [q8]
 
-private theorem linePos_vertex {n k : ℕ} (h : k ≤ n+1) : linePos n (lineVertex n k) = k := by
+private theorem q61 {n k : ℕ} (h : k ≤ n+1) : q8 n (q5 n k) = k := by
   by_cases hk : k = 0
-  · simp [hk, lineVertex, linePos]
+  · simp [hk, q5, q8]
   by_cases hn : k ≤ n
-  · simp [lineVertex, linePos, hn, show 0 < k by omega]; omega
-  · simp [lineVertex, linePos, hn, hk]; omega
+  · simp [q5, q8, hn, show 0 < k by omega]; omega
+  · simp [q5, q8, hn, hk]; omega
 
-private def line (n : ℕ) : Wiring (Bool ⊕ Fin n) (Fin (n+1)) :=
-  ⟨fun i => lineVertex n i.val, fun i => lineVertex n (i.val+1)⟩
+private def q24 (n : ℕ) : q0 (Bool ⊕ Fin n) (Fin (n+1)) :=
+  ⟨fun i => q5 n i.val, fun i => q5 n (i.val+1)⟩
 
 @[simp] private theorem line_src (n : ℕ) (i : Fin (n+1)) :
-    linePos n ((line n).src i) = i.val := linePos_vertex i.isLt.le
+    q8 n ((q24 n).src i) = i.val := q61 i.isLt.le
 
 @[simp] private theorem line_dst (n : ℕ) (i : Fin (n+1)) :
-    linePos n ((line n).dst i) = i.val+1 := linePos_vertex i.isLt
+    q8 n ((q24 n).dst i) = i.val+1 := q61 i.isLt
 
-private theorem line_interval {n : ℕ} {s : Set (Fin (n+1))} {a b : ℕ} (hab : a ≤ b) (hb : b ≤ n+1)
+private theorem q64 {n : ℕ} {s : Set (Fin (n+1))} {a b : ℕ} (hab : a ≤ b) (hb : b ≤ n+1)
     (hs : ∀ i : Fin (n+1), a ≤ i.val → i.val < b → i ∈ s) :
-    ((line n).graph s).Reachable (lineVertex n a) (lineVertex n b) := by
+    ((q24 n).q2 s).Reachable (q5 n a) (q5 n b) := by
   induction b, hab using Nat.le_induction with
   | base => exact .rfl
   | succ b hb' ih =>
-    have he := (line n).reach (i := ⟨b, by omega⟩) (hs ⟨b, by omega⟩ hb' (by simp))
+    have he := (q24 n).reach (i := ⟨b, by omega⟩) (hs ⟨b, by omega⟩ hb' (by simp))
     exact (ih (by omega) (fun i hi h => hs i hi (by omega))).trans he
 
 private theorem line_covers {n : ℕ} {s : Set (Fin (n+1))} (k : Fin (n+1))
-    (hs : ∀ i, i ≠ k → i ∈ s) : (line n).Covers s (.inl false) (.inl true) := by
+    (hs : ∀ i, i ≠ k → i ∈ s) : (q24 n).q50 s (.inl false) (.inl true) := by
   intro u
   have hu := linePos_le n u
-  have hx : lineVertex n (linePos n u) = u := linePos_inj n (linePos_vertex hu)
-  have h0 : lineVertex n 0 = .inl false := by simp [lineVertex]
-  have h1 : lineVertex n (n+1) = .inl true := by simp [lineVertex]
-  by_cases h : linePos n u ≤ k.val
+  have hx : q5 n (q8 n u) = u := linePos_inj n (q61 hu)
+  have h0 : q5 n 0 = .inl false := by simp [q5]
+  have h1 : q5 n (n+1) = .inl true := by simp [q5]
+  by_cases h : q8 n u ≤ k.val
   · left
     rw [← h0, ← hx]
-    apply (line_interval (by omega) hu (fun i _ hi => hs i (fun he => by subst i; omega))).symm
+    apply (q64 (by omega) hu (fun i _ hi => hs i (fun he => by subst i; omega))).symm
   · right
     rw [← h1, ← hx]
-    exact line_interval hu le_rfl (fun i hi _ => hs i (fun he => by subst i; omega))
+    exact q64 hu le_rfl (fun i hi _ => hs i (fun he => by subst i; omega))
 
 private theorem line_no_reach {n : ℕ} {s : Set (Fin (n+1))} {k : Fin (n+1)} (hk : k ∉ s) :
-    ¬ ((line n).graph s).Reachable (.inl false) (.inl true) := by
+    ¬ ((q24 n).q2 s).Reachable (.inl false) (.inl true) := by
   intro h
   have hr := (reachable_iff_reflTransGen _ _).1 h
   clear h
-  have step {u v} (h : ((line n).graph s).Adj u v) (hu : linePos n u ≤ k.val) : linePos n v ≤ k.val := by
-    obtain ⟨_, i, hi, he | he⟩ := (adj (line n)).1 h
+  have step {u v} (h : ((q24 n).q2 s).Adj u v) (hu : q8 n u ≤ k.val) : q8 n v ≤ k.val := by
+    obtain ⟨_, i, hi, he | he⟩ := (adj (q24 n)).1 h
     · rw [he.1, line_src] at hu
       rw [he.2, line_dst]
       have hn : i.val ≠ k.val := fun h => hk ((Fin.ext h : i = k) ▸ hi)
@@ -629,23 +629,23 @@ private theorem line_no_reach {n : ℕ} {s : Set (Fin (n+1))} {k : Fin (n+1)} (h
     · rw [he.1, line_dst] at hu
       rw [he.2, line_src]
       omega
-  have closure {v} (h : Relation.ReflTransGen ((line n).graph s).Adj (.inl false) v) : linePos n v ≤ k.val := by
+  have closure {v} (h : Relation.ReflTransGen ((q24 n).q2 s).Adj (.inl false) v) : q8 n v ≤ k.val := by
     induction h with
-    | refl => simp [linePos]
+    | refl => simp [q8]
     | tail _ h ih => exact step h ih
   have this := closure hr
-  simp [linePos] at this
+  simp [q8] at this
   omega
 
-private theorem line_valid (n : ℕ) (j : Bool) (s : Set (Fin (n+1))) :
-    (line n).Valid (.inl false) (.inl true) j s ↔
+private theorem q31 (n : ℕ) (j : Bool) (s : Set (Fin (n+1))) :
+    (q24 n).q67 (.inl false) (.inl true) j s ↔
     if j then s = Set.univ else ∃ k : Fin (n+1), s = {k}ᶜ := by
-  have cover_all : (line n).Covers Set.univ (.inl false) (.inl true) :=
+  have cover_all : (q24 n).q50 Set.univ (.inl false) (.inl true) :=
     line_covers ⟨0, by omega⟩ (fun _ _ => Set.mem_univ _)
-  have reach_all : ((line n).graph Set.univ).Reachable (.inl false) (.inl true) := by
-    have h := line_interval (n := n) (s := Set.univ) (a := 0) (b := n+1)
+  have reach_all : ((q24 n).q2 Set.univ).Reachable (.inl false) (.inl true) := by
+    have h := q64 (n := n) (s := Set.univ) (a := 0) (b := n+1)
       (by omega) le_rfl (fun i _ _ => Set.mem_univ i)
-    simpa [lineVertex] using h
+    simpa [q5] using h
   have comp := Set.ncard_add_ncard_compl s
   rw [Nat.card_fin] at comp
   have cv : Nat.card (Bool ⊕ Fin n) = n+2 := by simp [Nat.card_sum, Nat.card_eq_fintype_card]; omega
@@ -677,83 +677,83 @@ private theorem line_valid (n : ℕ) (j : Bool) (s : Set (Fin (n+1))) :
       exact ⟨cover_all, ⟨fun _ => rfl, fun _ => reach_all⟩, by simp; omega⟩
 
 private theorem count_line (n : ℕ) (j : Bool) :
-    Nat.card ((line n).State (.inl false) (.inl true) j) = if j then 1 else n+1 := by
+    Nat.card ((q24 n).q42 (.inl false) (.inl true) j) = if j then 1 else n+1 := by
   cases j
   · simp only [Bool.false_eq_true, ↓reduceIte]
     refine (Nat.card_congr ?_).trans (Nat.card_fin (n+1))
     symm
-    apply Equiv.ofBijective (fun k : Fin (n+1) => (⟨{k}ᶜ, (line_valid n false _).2 ⟨k,rfl⟩⟩ : (line n).State (.inl false) (.inl true) false))
+    apply Equiv.ofBijective (fun k : Fin (n+1) => (⟨{k}ᶜ, (q31 n false _).2 ⟨k,rfl⟩⟩ : (q24 n).q42 (.inl false) (.inl true) false))
     constructor
     · intro i j h
       exact Set.singleton_injective (compl_injective (congrArg Subtype.val h))
     · intro s
-      obtain ⟨k,hk⟩ := (line_valid n false s.1).1 s.2
+      obtain ⟨k,hk⟩ := (q31 n false s.1).1 s.2
       exact ⟨k, Subtype.ext hk.symm⟩
   · apply Nat.card_eq_one_iff_unique.mpr
-    refine ⟨⟨fun s t => Subtype.ext (((line_valid n true s.1).1 s.2).trans
-      ((line_valid n true t.1).1 t.2).symm)⟩, ⟨⟨_, (line_valid n true Set.univ).2 rfl⟩⟩⟩
+    refine ⟨⟨fun s t => Subtype.ext (((q31 n true s.1).1 s.2).trans
+      ((q31 n true t.1).1 t.2).symm)⟩, ⟨⟨_, (q31 n true Set.univ).2 rfl⟩⟩⟩
 
-end Wiring
+end q0
 
-namespace Wiring
+namespace q0
 
-private def relabel {V U E : Type*} (W : Wiring V E) (f : V ≃ U) : Wiring U E :=
+private def q17 {V U E : Type*} (W : q0 V E) (f : V ≃ U) : q0 U E :=
   ⟨f ∘ W.src, f ∘ W.dst⟩
 
-private theorem relabel_reach {V U E : Type*} (W : Wiring V E) (f : V ≃ U)
-    (s : Set E) (u v : V) : ((W.relabel f).graph s).Reachable (f u) (f v) ↔ (W.graph s).Reachable u v := by
-  have h (u v) : (W.graph s).Adj u v ↔ ((W.relabel f).graph s).Adj (f u) (f v) := by
-    rw [W.adj, (W.relabel f).adj]
-    simp [relabel, f.injective.eq_iff]
+private theorem q43 {V U E : Type*} (W : q0 V E) (f : V ≃ U)
+    (s : Set E) (u v : V) : ((W.q17 f).q2 s).Reachable (f u) (f v) ↔ (W.q2 s).Reachable u v := by
+  have h (u v) : (W.q2 s).Adj u v ↔ ((W.q17 f).q2 s).Adj (f u) (f v) := by
+    rw [W.adj, (W.q17 f).adj]
+    simp [q17, f.injective.eq_iff]
   constructor
   · intro H
-    simpa using reach_map f.symm (G := (W.relabel f).graph s) (H := W.graph s)
+    simpa using q68 f.symm (G := (W.q17 f).q2 s) (H := W.q2 s)
       (fun x y hxy => ((h (f.symm x) (f.symm y)).mpr (by simpa using hxy)).reachable) H
-  · exact reach_map f (fun _ _ hxy => ((h _ _).mp hxy).reachable)
+  · exact q68 f (fun _ _ hxy => ((h _ _).mp hxy).reachable)
 
-private theorem relabel_valid {V U E : Type*} (W : Wiring V E) (f : V ≃ U)
+private theorem relabel_valid {V U E : Type*} (W : q0 V E) (f : V ≃ U)
     (s : Set E) (a b : V) (j : Bool) :
-    (W.relabel f).Valid (f a) (f b) j s ↔ W.Valid a b j s := by
-  simp only [Valid, ← Nat.card_congr f, relabel_reach]
+    (W.q17 f).q67 (f a) (f b) j s ↔ W.q67 a b j s := by
+  simp only [q67, ← Nat.card_congr f, q43]
   apply and_congr_left
   intro _
   constructor
   · intro h v
-    simpa only [relabel_reach] using h (f v)
+    simpa only [q43] using h (f v)
   · intro h v
-    simpa only [relabel_reach, f.apply_symm_apply] using
-      ((h (f.symm v)).imp ((relabel_reach W f s _ _).mpr) ((relabel_reach W f s _ _).mpr))
+    simpa only [q43, f.apply_symm_apply] using
+      ((h (f.symm v)).imp ((q43 W f s _ _).mpr) ((q43 W f s _ _).mpr))
 
-private theorem count_relabel {V U E : Type*} (W : Wiring V E) (f : V ≃ U) (a b : V) (j : Bool) :
-    Nat.card ((W.relabel f).State (f a) (f b) j) = Nat.card (W.State a b j) :=
+private theorem q66 {V U E : Type*} (W : q0 V E) (f : V ≃ U) (a b : V) (j : Bool) :
+    Nat.card ((W.q17 f).q42 (f a) (f b) j) = Nat.card (W.q42 a b j) :=
   Nat.card_congr (Equiv.subtypeEquivRight fun s => W.relabel_valid f s a b j)
 
 private def stateDec {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (W : Wiring V E) (a b : V) (j : Bool) (s : Finset E) : Decidable (W.Valid a b j (s : Set E)) := by
-  letI : DecidableRel (W.graph (s : Set E)).Adj := fun u v => decidable_of_iff
+    (W : q0 V E) (a b : V) (j : Bool) (s : Finset E) : Decidable (W.q67 a b j (s : Set E)) := by
+  letI : DecidableRel (W.q2 (s : Set E)).Adj := fun u v => decidable_of_iff
     (u ≠ v ∧ ∃ i : E, i ∈ s ∧ ((u = W.src i ∧ v = W.dst i) ∨ (u = W.dst i ∧ v = W.src i))) (W.adj).symm
   exact decidable_of_iff
-    ((∀ v, (W.graph (s : Set E)).Reachable v a ∨ (W.graph (s : Set E)).Reachable v b) ∧
-      ((W.graph (s : Set E)).Reachable a b ↔ j = true) ∧ s.card + (if j then 1 else 2) = Fintype.card V)
-    (by simp [Valid, Covers, Nat.card_eq_fintype_card])
+    ((∀ v, (W.q2 (s : Set E)).Reachable v a ∨ (W.q2 (s : Set E)).Reachable v b) ∧
+      ((W.q2 (s : Set E)).Reachable a b ↔ j = true) ∧ s.card + (if j then 1 else 2) = Fintype.card V)
+    (by simp [q67, q50, Nat.card_eq_fintype_card])
 
-private def masks {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
-    (W : Wiring V E) (a b : V) (j : Bool) : Finset (Finset E) :=
-  @Finset.filter _ (fun s => W.Valid a b j (s : Set E)) (W.stateDec a b j) Finset.univ
+private def q56 {V E : Type} [Fintype V] [DecidableEq V] [Fintype E] [DecidableEq E]
+    (W : q0 V E) (a b : V) (j : Bool) : Finset (Finset E) :=
+  @Finset.filter _ (fun s => W.q67 a b j (s : Set E)) (W.stateDec a b j) Finset.univ
 
 private theorem count_masks {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
-    (W : Wiring V I) {X E : I → Type} [∀ i, Finite (X i)] [∀ i, Finite (E i)]
-    (N : ∀ i, Wiring (Bool ⊕ X i) (E i)) (a b : V) (j : Bool) :
-    Nat.card ((W.assemble N).State (.inl a) (.inl b) j) =
-      ∑ q ∈ W.masks a b j, ∏ i : I,
-        Nat.card ((N i).State (.inl false) (.inl true) (if i ∈ q then true else false)) := by
+    (W : q0 V I) {X E : I → Type} [∀ i, Finite (X i)] [∀ i, Finite (E i)]
+    (N : ∀ i, q0 (Bool ⊕ X i) (E i)) (a b : V) (j : Bool) :
+    Nat.card ((W.q4 N).q42 (.inl a) (.inl b) j) =
+      ∑ q ∈ W.q56 a b j, ∏ i : I,
+        Nat.card ((N i).q42 (.inl false) (.inl true) (if i ∈ q then true else false)) := by
   classical
-  rw [W.count_assemble N a b j]
+  rw [W.q62 N a b j]
   conv_rhs => rw [← Finset.sum_coe_sort]
-  let S := W.State a b j
-  let T := ↥(W.masks a b j)
-  have hm (q : Finset I) : q ∈ W.masks a b j ↔ W.Valid a b j (q : Set I) := by
-    simp [masks]
+  let S := W.q42 a b j
+  let T := ↥(W.q56 a b j)
+  have hm (q : Finset I) : q ∈ W.q56 a b j ↔ W.q67 a b j (q : Set I) := by
+    simp [q56]
   let e : T ≃ S :=
     { toFun := fun q => ⟨q.1, (hm q.1).mp q.2⟩
       invFun := fun q => ⟨q.1.toFinite.toFinset, (hm _).2 (by simpa using q.2)⟩
@@ -764,12 +764,12 @@ private theorem count_masks {V I : Type} [Fintype V] [DecidableEq V] [Fintype I]
       right_inv := fun q => Subtype.ext (by simp) }
   letI : Fintype S := Fintype.ofFinite _
   exact Fintype.sum_equiv e.symm
-    (fun q : S => ∏ i : I, Nat.card ((N i).State (.inl false) (.inl true) (if i ∈ q.1 then true else false)))
-    (fun q : T => ∏ i : I, Nat.card ((N i).State (.inl false) (.inl true) (if i ∈ q.1 then true else false)))
+    (fun q : S => ∏ i : I, Nat.card ((N i).q42 (.inl false) (.inl true) (if i ∈ q.1 then true else false)))
+    (fun q : T => ∏ i : I, Nat.card ((N i).q42 (.inl false) (.inl true) (if i ∈ q.1 then true else false)))
     (fun x => Finset.prod_congr rfl fun i _ => by simp [e])
 
 /-- Edge pages and vertex positions for an edge-labelled drawing. -/
-private structure Layout {V E : Type*} (W : Wiring V E) where
+private structure q58 {V E : Type*} (W : q0 V E) where
   pos : V → ℕ
   inj : Function.Injective pos
   up : E → Bool
@@ -777,12 +777,12 @@ private structure Layout {V E : Type*} (W : Wiring V E) where
   separated : ∀ i k, up i = up k →
     ¬ (pos (W.src i) < pos (W.src k) ∧ pos (W.src k) < pos (W.dst i) ∧ pos (W.dst i) < pos (W.dst k))
 
-private theorem Layout.planar {V E : Type*} {W : Wiring V E} (D : W.Layout)
-    (hi : Function.Injective W.pair) : IsPlanar (W.graph Set.univ) := by
+private theorem q58.planar {V E : Type*} {W : q0 V E} (D : W.q58)
+    (hi : Function.Injective W.q30) : IsPlanar (W.q2 Set.univ) := by
   classical
-  let page (u v : V) := decide (∃ i : E, W.pair i = s(u,v) ∧ D.up i = true)
-  have he (i) (u v : V) (h : W.pair i = s(u,v)) : page u v = D.up i := by
-    have H : (∃ k : E, W.pair k = s(u,v) ∧ D.up k = true) ↔ D.up i = true := by
+  let page (u v : V) := decide (∃ i : E, W.q30 i = s(u,v) ∧ D.up i = true)
+  have he (i) (u v : V) (h : W.q30 i = s(u,v)) : page u v = D.up i := by
+    have H : (∃ k : E, W.q30 k = s(u,v) ∧ D.up k = true) ↔ D.up i = true := by
       refine ⟨?_, fun hk => ⟨i, h, hk⟩⟩
       rintro ⟨k, hk, hu⟩
       rwa [hi (hk.trans h.symm)] at hu
@@ -802,56 +802,56 @@ private theorem Layout.planar {V E : Type*} {W : Wiring V E} (D : W.Layout)
     · rw [h₁.1, h₁.2] at hc
       exact (D.forward i).not_gt (hc.1.trans hc.2.1)
 
-private theorem relabel_pair_inj {V U E : Type*} (W : Wiring V E) (f : V ≃ U)
-    (h : Function.Injective W.pair) : Function.Injective (W.relabel f).pair := by
+private theorem q53 {V U E : Type*} (W : q0 V E) (f : V ≃ U)
+    (h : Function.Injective W.q30) : Function.Injective (W.q17 f).q30 := by
   intro i k he
   apply h
   exact Sym2.eq_iff.mpr ((Sym2.eq_iff.mp he).imp
     (fun h => ⟨f.injective h.1, f.injective h.2⟩)
     (fun h => ⟨f.injective h.1, f.injective h.2⟩))
 
-private def Layout.relabel {V U E : Type*} {W : Wiring V E} (D : W.Layout) (f : V ≃ U) :
-    (W.relabel f).Layout where
+private def q58.q17 {V U E : Type*} {W : q0 V E} (D : W.q58) (f : V ≃ U) :
+    (W.q17 f).q58 where
   pos := D.pos ∘ f.symm
   inj := D.inj.comp f.symm.injective
   up := D.up
-  forward i := by simpa [Wiring.relabel] using D.forward i
-  separated i k hk := by simpa [Wiring.relabel] using D.separated i k hk
+  forward i := by simpa [q0.q17] using D.forward i
+  separated i k hk := by simpa [q0.q17] using D.separated i k hk
 
-private def lineLayout (n : ℕ) : (line n).Layout :=
-  ⟨linePos n, linePos_inj n, fun _ => false, by simp only [line_src, line_dst]; omega,
+private def lineLayout (n : ℕ) : (q24 n).q58 :=
+  ⟨q8 n, linePos_inj n, fun _ => false, by simp only [line_src, line_dst]; omega,
     fun i k _ => by simp only [line_src, line_dst]; omega⟩
 
-private theorem line_simple (n : ℕ) : Function.Injective (line n).pair := by
+private theorem q63 (n : ℕ) : Function.Injective (q24 n).q30 := by
   intro i k h
   apply Fin.ext
   rcases Sym2.eq_iff.mp h with h | h <;>
     obtain ⟨ha,hb⟩ := h <;>
-    have h₁ := congrArg (linePos n) ha <;>
-    have h₂ := congrArg (linePos n) hb <;>
+    have h₁ := congrArg (q8 n) ha <;>
+    have h₂ := congrArg (q8 n) hb <;>
     simp only [line_src, line_dst] at h₁ h₂ <;> omega
 
-end Wiring
+end q0
 
-namespace Wiring
+namespace q0
 
 section Placement
 
-variable {V I : Type} (W : Wiring V I) (d : I → ℕ)
+variable {V I : Type} (W : q0 V I) (d : I → ℕ)
 
-private abbrev subdivide := W.assemble (fun i => line (d i))
+private abbrev q40 := W.q4 (fun i => q24 (d i))
 
-private def subPos (p : V → ℕ) (o : I → ℕ) : V ⊕ (Σ i, Fin (d i)) → ℕ
+private def q49 (p : V → ℕ) (o : I → ℕ) : V ⊕ (Σ i, Fin (d i)) → ℕ
   | .inl v => p v
   | .inr ⟨i,x⟩ => o i + x.val + 1
 
-private def slots (o : I → ℕ) (i : I) := Set.Ioc (o i) (o i + d i)
+private def q29 (o : I → ℕ) (i : I) := Set.Ioc (o i) (o i + d i)
 
 private theorem subPos_inj (p : V → ℕ) (o : I → ℕ) (hp : Function.Injective p)
-    (hc : ∀ v i, p v ∉ slots d o i)
-    (hi : ∀ i j, i ≠ j → Disjoint (slots d o i) (slots d o j)) :
-    Function.Injective (subPos d p o) := by
-  have hm (i : I) (x : Fin (d i)) : o i + x.val + 1 ∈ slots d o i := by
+    (hc : ∀ v i, p v ∉ q29 d o i)
+    (hi : ∀ i j, i ≠ j → Disjoint (q29 d o i) (q29 d o j)) :
+    Function.Injective (q49 d p o) := by
+  have hm (i : I) (x : Fin (d i)) : o i + x.val + 1 ∈ q29 d o i := by
     change o i < o i + x.val + 1 ∧ o i + x.val + 1 ≤ o i + d i
     omega
   intro a b h
@@ -873,12 +873,12 @@ private def along (p : V → ℕ) (o : I → ℕ) (i : I) (k : ℕ) : ℕ :=
   if k = 0 then p (W.src i) else if k ≤ d i then o i + k else p (W.dst i)
 
 private theorem position_vertex (p : V → ℕ) (o : I → ℕ) (i : I) (k : ℕ) :
-    subPos d p o (W.place i (lineVertex (d i) k)) = W.along d p o i k := by
+    q49 d p o (W.q6 i (q5 (d i) k)) = W.along d p o i k := by
   by_cases hk : k = 0
-  · simp [hk, subPos, place, along, lineVertex]
+  · simp [hk, q49, q6, along, q5]
   by_cases hi : k ≤ d i
-  · simp [lineVertex, along, hk, hi, show 0 < k by omega, subPos, place]; omega
-  · simp [lineVertex, along, hk, hi, subPos, place]
+  · simp [q5, along, hk, hi, show 0 < k by omega, q49, q6]; omega
+  · simp [q5, along, hk, hi, q49, q6]
 
 private theorem along_mono (p : V → ℕ) (o : I → ℕ) (i : I)
     (hl : p (W.src i) ≤ o i) (hr : o i+d i < p (W.dst i)) :
@@ -905,27 +905,27 @@ private theorem jump_or_succ (p : V → ℕ) (o : I → ℕ) (i : I) (k : Fin (d
 
 private def subdivideLayout (p : V → ℕ) (o : I → ℕ) (up : I → Bool)
     (hp : Function.Injective p)
-    (hc : ∀ v i, p v ∉ slots d o i)
-    (hi : ∀ i j, i ≠ j → Disjoint (slots d o i) (slots d o j))
+    (hc : ∀ v i, p v ∉ q29 d o i)
+    (hi : ∀ i j, i ≠ j → Disjoint (q29 d o i) (q29 d o j))
     (hl : ∀ i, p (W.src i) ≤ o i) (hr : ∀ i, o i + d i < p (W.dst i))
     (hs : ∀ i j, i ≠ j → up i = up j → ∀ {a b c t},
       W.Jump d p o i a b → W.Jump d p o j c t → ¬ (a < c ∧ c < b ∧ b < t)) :
-    (W.subdivide d).Layout := by
+    (W.q40 d).q58 := by
 
   have src (i : I) (k : Fin (d i+1)) :
-      subPos d p o ((W.subdivide d).src ⟨i,k⟩) = W.along d p o i k.val := W.position_vertex d p o i k.val
+      q49 d p o ((W.q40 d).src ⟨i,k⟩) = W.along d p o i k.val := W.position_vertex d p o i k.val
   have dst (i : I) (k : Fin (d i+1)) :
-      subPos d p o ((W.subdivide d).dst ⟨i,k⟩) = W.along d p o i (k.val+1) := W.position_vertex d p o i (k.val+1)
-  refine ⟨subPos d p o, subPos_inj d p o hp hc hi, fun i => up i.1, ?_, ?_⟩
+      q49 d p o ((W.q40 d).dst ⟨i,k⟩) = W.along d p o i (k.val+1) := W.position_vertex d p o i (k.val+1)
+  refine ⟨q49 d p o, subPos_inj d p o hp hc hi, fun i => up i.1, ?_, ?_⟩
   · rintro ⟨i,k⟩
     rw [src, dst]
     exact W.along_mono d p o i (hl i) (hr i) (by change k.val ≤ _; omega)
       (by change k.val+1 ≤ _; omega) (by omega)
   · rintro ⟨i,k⟩ ⟨j,l⟩ eq
     change up i = up j at eq
-    change ¬ (subPos d p o ((W.subdivide d).src ⟨i,k⟩) < subPos d p o ((W.subdivide d).src ⟨j,l⟩) ∧
-      subPos d p o ((W.subdivide d).src ⟨j,l⟩) < subPos d p o ((W.subdivide d).dst ⟨i,k⟩) ∧
-      subPos d p o ((W.subdivide d).dst ⟨i,k⟩) < subPos d p o ((W.subdivide d).dst ⟨j,l⟩))
+    change ¬ (q49 d p o ((W.q40 d).src ⟨i,k⟩) < q49 d p o ((W.q40 d).src ⟨j,l⟩) ∧
+      q49 d p o ((W.q40 d).src ⟨j,l⟩) < q49 d p o ((W.q40 d).dst ⟨i,k⟩) ∧
+      q49 d p o ((W.q40 d).dst ⟨i,k⟩) < q49 d p o ((W.q40 d).dst ⟨j,l⟩))
     simp only [src, dst]
     intro h
     by_cases hij : i = j
@@ -943,13 +943,13 @@ private def subdivideLayout (p : V → ℕ) (o : I → ℕ) (up : I → Bool)
       · omega
 
 set_option maxHeartbeats 3000000 in
-private theorem assemble_simple {X E : I → Type} (N : ∀ i, Wiring (Bool ⊕ X i) (E i))
-    (hd : ∀ i, W.src i ≠ W.dst i) (hl : ∀ i, Function.Injective (N i).pair)
+private theorem q55 {X E : I → Type} (N : ∀ i, q0 (Bool ⊕ X i) (E i))
+    (hd : ∀ i, W.src i ≠ W.dst i) (hl : ∀ i, Function.Injective (N i).q30)
     (hn : ∀ i k, (N i).src k ≠ (N i).dst k)
-    (hc : ∀ i j, i ≠ j → W.pair i = W.pair j →
+    (hc : ∀ i j, i ≠ j → W.q30 i = W.q30 j →
       (∀ k : E i, (∃ x, (N i).src k = .inr x) ∨ ∃ x, (N i).dst k = .inr x) ∨
       (∀ k : E j, (∃ x, (N j).src k = .inr x) ∨ ∃ x, (N j).dst k = .inr x)) :
-    Function.Injective (W.assemble N).pair := by
+    Function.Injective (W.q4 N).q30 := by
   rintro ⟨i,k⟩ ⟨j,l⟩ h
   by_cases hij : i = j
   · subst j
@@ -961,10 +961,10 @@ private theorem assemble_simple {X E : I → Type} (N : ∀ i, Wiring (Bool ⊕ 
     exact congrArg (Sigma.mk i) he
   · exfalso
     have endpoints {i j : I} (hij : i ≠ j) {u v : Bool ⊕ X i} {x y : Bool ⊕ X j}
-        (h : W.place i u = W.place j x) (h' : W.place i v = W.place j y) :
+        (h : W.q6 i u = W.q6 j x) (h' : W.q6 i v = W.q6 j y) :
         (∃ a b c e : Bool, u = .inl a ∧ v = .inl b ∧ x = .inl c ∧ y = .inl e) := by
       have nop {i j : I} (hij : i ≠ j) {u : Bool ⊕ X i} {x : Bool ⊕ X j}
-          (h : W.place i u = W.place j x) : ∃ a : Bool, u = .inl a := by
+          (h : W.q6 i u = W.q6 j x) : ∃ a : Bool, u = .inl a := by
         rcases u with u | u
         · exact ⟨u,rfl⟩
         · exact (hij (W.place_inner h.symm).choose.symm).elim
@@ -974,14 +974,14 @@ private theorem assemble_simple {X E : I → Type} (N : ∀ i, Wiring (Bool ⊕ 
       obtain ⟨d, hd⟩ := nop hij.symm h'.symm
       exact ⟨a, b, c, d, ha, hb, hc, hd⟩
     have check {u v : Bool ⊕ X i} {x y : Bool ⊕ X j} (hu : u ≠ v) (hx : x ≠ y)
-        (h : W.place i u = W.place j x) (h' : W.place i v = W.place j y)
+        (h : W.q6 i u = W.q6 j x) (h' : W.q6 i v = W.q6 j y)
         (ok : (∃ z, u = .inr z) ∨ (∃ z, v = .inr z) ∨ (∃ z, x = .inr z) ∨ ∃ z, y = .inr z) : False := by
       obtain ⟨a,b,c,e,rfl,rfl,rfl,rfl⟩ := endpoints hij h h'
       simp at ok
     have cases' {u v : Bool ⊕ X i} {x y : Bool ⊕ X j} (hu : u ≠ v) (hx : x ≠ y)
-        (h : W.place i u = W.place j x) (h' : W.place i v = W.place j y) : W.pair i = W.pair j := by
+        (h : W.q6 i u = W.q6 j x) (h' : W.q6 i v = W.q6 j y) : W.q30 i = W.q30 j := by
       obtain ⟨a,b,c,e,rfl,rfl,rfl,rfl⟩ := endpoints hij h h'
-      cases a <;> cases b <;> cases c <;> cases e <;> simp_all [place, pair, Sym2.eq_iff]
+      cases a <;> cases b <;> cases c <;> cases e <;> simp_all [q6, q30, Sym2.eq_iff]
 
     have hk := hn i k
     have hh := hn j l
@@ -994,67 +994,67 @@ private theorem assemble_simple {X E : I → Type} (N : ∀ i, Wiring (Bool ⊕ 
       exact hq.elim (fun h => (h k).imp id Or.inl) (fun h => Or.inr (Or.inr ((h l).symm)))
 
 end Placement
-end Wiring
+end q0
 
-namespace Wiring
+namespace q0
 
 private abbrev left {X : Type} : Bool ⊕ X := .inl false
 private abbrev right {X : Type} : Bool ⊕ X := .inl true
 private abbrev middle {r : ℕ} (i : Fin r) : Bool ⊕ Fin r := .inr i
 
-private structure Bead where
+private structure q44 where
   X : Type
   E : Type
   [finX : Fintype X]
   [finE : Fintype E]
-  wires : Wiring (Bool ⊕ X) E
-  drawing : wires.Layout
-  simple : Function.Injective wires.pair
+  wires : q0 (Bool ⊕ X) E
+  drawing : wires.q58
+  simple : Function.Injective wires.q30
   width : ℕ
   lo : drawing.pos left = 0
   hi : drawing.pos right = width
   bound : ∀ x : X, 0 < drawing.pos (.inr x) ∧ drawing.pos (.inr x) < width
 
-private instance (N : Bead) : Fintype N.X := N.finX
-private instance (N : Bead) : Fintype N.E := N.finE
+private instance (N : q44) : Fintype N.X := N.finX
+private instance (N : q44) : Fintype N.E := N.finE
 
-private def Bead.count (N : Bead) (j : Bool) : ℕ := Nat.card (N.wires.State left right j)
+private def q44.count (N : q44) (j : Bool) : ℕ := Nat.card (N.wires.q42 left right j)
 
 private theorem line_inner {n : ℕ} (hn : 0 < n) (k : Fin (n+1)) :
-    (∃ x, (line n).src k = .inr x) ∨ ∃ x, (line n).dst k = .inr x := by
+    (∃ x, (q24 n).src k = .inr x) ∨ ∃ x, (q24 n).dst k = .inr x := by
   by_cases hk : k.val = 0
   · right
     refine ⟨⟨0, hn⟩, ?_⟩
-    simp [line, lineVertex, hk, hn]
+    simp [q24, q5, hk, hn]
   · left
     refine ⟨⟨k.val-1, by omega⟩, ?_⟩
     have hh : (0 : Fin (n+1)) < k := by exact (show 0 < k.val by omega)
-    simp [line, lineVertex, hh, show k.val ≤ n by omega]
+    simp [q24, q5, hh, show k.val ≤ n by omega]
 
-private def pathBead (n : ℕ) : Bead where
+private def q36 (n : ℕ) : q44 where
   X := Fin n
   E := Fin (n+1)
-  wires := line n
+  wires := q24 n
   drawing := lineLayout n
-  simple := line_simple n
+  simple := q63 n
   width := n+1
   lo := rfl
   hi := rfl
   bound x := by change 0 < x.val+1 ∧ x.val+1 < n+1; omega
 
-private theorem pathBead_count (n : ℕ) (j : Bool) : (pathBead n).count j = if j then 1 else n+1 := count_line n j
+private theorem q60 (n : ℕ) (j : Bool) : (q36 n).count j = if j then 1 else n+1 := count_line n j
 
 private def foldBead {K I : Type} [Fintype K] [Fintype I] {X E : I → Type}
     [∀ i, Fintype (X i)] [∀ i, Fintype (E i)]
-    (W : Wiring (Bool ⊕ K) I) (N : ∀ i, Wiring (Bool ⊕ X i) (E i)) (D : (W.assemble N).Layout)
-    (hs : Function.Injective (W.assemble N).pair) (w : ℕ) (h0 : D.pos (.inl left) = 0)
+    (W : q0 (Bool ⊕ K) I) (N : ∀ i, q0 (Bool ⊕ X i) (E i)) (D : (W.q4 N).q58)
+    (hs : Function.Injective (W.q4 N).q30) (w : ℕ) (h0 : D.pos (.inl left) = 0)
     (h1 : D.pos (.inl right) = w) (hb : ∀ x, 0 < D.pos (.inl (.inr x)) ∧ D.pos (.inl (.inr x)) < w)
-    (hb' : ∀ i x, 0 < D.pos (.inr ⟨i,x⟩) ∧ D.pos (.inr ⟨i,x⟩) < w) : Bead where
+    (hb' : ∀ i x, 0 < D.pos (.inr ⟨i,x⟩) ∧ D.pos (.inr ⟨i,x⟩) < w) : q44 where
   X := K ⊕ (Σ i, X i)
   E := Σ i, E i
-  wires := (W.assemble N).relabel (Equiv.sumAssoc ..)
-  drawing := D.relabel _
-  simple := relabel_pair_inj _ _ hs
+  wires := (W.q4 N).q17 (Equiv.sumAssoc ..)
+  drawing := D.q17 _
+  simple := q53 _ _ hs
   width := w
   lo := h0
   hi := h1
@@ -1064,34 +1064,34 @@ private def foldBead {K I : Type} [Fintype K] [Fintype I] {X E : I → Type}
     · exact hb' i x
 
 set_option maxHeartbeats 3000000 in
-private theorem foldBead_card {K I : Type} [Fintype K] [Fintype I] {X E : I → Type}
+private theorem q65 {K I : Type} [Fintype K] [Fintype I] {X E : I → Type}
     [∀ i, Fintype (X i)] [∀ i, Fintype (E i)]
-    (W : Wiring (Bool ⊕ K) I) (N : ∀ i, Wiring (Bool ⊕ X i) (E i)) (D : (W.assemble N).Layout)
-    (hs : Function.Injective (W.assemble N).pair) (w : ℕ) (h0 : D.pos (.inl left) = 0)
+    (W : q0 (Bool ⊕ K) I) (N : ∀ i, q0 (Bool ⊕ X i) (E i)) (D : (W.q4 N).q58)
+    (hs : Function.Injective (W.q4 N).q30) (w : ℕ) (h0 : D.pos (.inl left) = 0)
     (h1 : D.pos (.inl right) = w) (hb : ∀ x, 0 < D.pos (.inl (.inr x)) ∧ D.pos (.inl (.inr x)) < w)
     (hb' : ∀ i x, 0 < D.pos (.inr ⟨i,x⟩) ∧ D.pos (.inr ⟨i,x⟩) < w) (j : Bool) :
-    (foldBead W N D hs w h0 h1 hb hb').count j = Nat.card ((W.assemble N).State (.inl left) (.inl right) j) :=
-  count_relabel (W.assemble N) (Equiv.sumAssoc Bool K (Σ i, X i)) (.inl left) (.inl right) j
+    (foldBead W N D hs w h0 h1 hb hb').count j = Nat.card ((W.q4 N).q42 (.inl left) (.inl right) j) :=
+  q66 (W.q4 N) (Equiv.sumAssoc Bool K (Σ i, X i)) (.inl left) (.inl right) j
 
 set_option maxHeartbeats 3000000 in
-private def subdivideBead {K I : Type} [Fintype K] [Fintype I] (W : Wiring (Bool ⊕ K) I) (d : I → ℕ)
+private def q27 {K I : Type} [Fintype K] [Fintype I] (W : q0 (Bool ⊕ K) I) (d : I → ℕ)
     (p : Bool ⊕ K → ℕ) (o : I → ℕ) (up : I → Bool) (hp : Function.Injective p)
-    (hc : ∀ v i, p v ∉ slots d o i)
-    (hi : ∀ i j, i ≠ j → Disjoint (slots d o i) (slots d o j))
+    (hc : ∀ v i, p v ∉ q29 d o i)
+    (hi : ∀ i j, i ≠ j → Disjoint (q29 d o i) (q29 d o j))
     (hl : ∀ i, p (W.src i) ≤ o i) (hr : ∀ i, o i + d i < p (W.dst i))
     (hs : ∀ i j, i ≠ j → up i = up j → ∀ {a b c t},
       W.Jump d p o i a b → W.Jump d p o j c t → ¬ (a < c ∧ c < b ∧ b < t))
-    (hx : ∀ i j, i ≠ j → W.pair i = W.pair j → 0 < d i ∨ 0 < d j)
-    (h0 : p left = 0) (hb : ∀ x : K, 0 < p (.inr x) ∧ p (.inr x) < p right) : Bead := by
+    (hx : ∀ i j, i ≠ j → W.q30 i = W.q30 j → 0 < d i ∨ 0 < d j)
+    (h0 : p left = 0) (hb : ∀ x : K, 0 < p (.inr x) ∧ p (.inr x) < p right) : q44 := by
   have hw (v) : p v ≤ p right := by
     rcases v with v | v
     · cases v
       · simp [left] at h0; simp [h0]
       · exact le_rfl
     · exact (hb v).2.le
-  refine foldBead W (fun i => line (d i)) (W.subdivideLayout d p o up hp hc hi hl hr hs) ?_ (p right) h0 rfl hb ?_
-  · apply W.assemble_simple _ (fun i h => by have h' := hr i; have hh := hl i; rw [← h] at h'; omega)
-      (fun i => line_simple (d i)) (fun i k h => by have he := (lineLayout (d i)).forward k; rw [h] at he; exact lt_irrefl _ he)
+  refine foldBead W (fun i => q24 (d i)) (W.subdivideLayout d p o up hp hc hi hl hr hs) ?_ (p right) h0 rfl hb ?_
+  · apply W.q55 _ (fun i h => by have h' := hr i; have hh := hl i; rw [← h] at h'; omega)
+      (fun i => q63 (d i)) (fun i k h => by have he := (lineLayout (d i)).forward k; rw [h] at he; exact lt_irrefl _ he)
     intro i j hij h
     exact (hx i j hij h).imp (fun hi e => line_inner hi e) (fun hj e => line_inner hj e)
   · intro i x
@@ -1100,20 +1100,20 @@ private def subdivideBead {K I : Type} [Fintype K] [Fintype I] (W : Wiring (Bool
     omega
 
 set_option maxHeartbeats 3000000 in
-private theorem subdivideBead_spec {K I : Type} [Fintype K] [DecidableEq K] [Fintype I] [DecidableEq I]
-    (W : Wiring (Bool ⊕ K) I) (d : I → ℕ)
+private theorem q22 {K I : Type} [Fintype K] [DecidableEq K] [Fintype I] [DecidableEq I]
+    (W : q0 (Bool ⊕ K) I) (d : I → ℕ)
     (p : Bool ⊕ K → ℕ) (o : I → ℕ) (up : I → Bool) (hp : Function.Injective p)
-    (hc : ∀ v i, p v ∉ slots d o i)
-    (hi : ∀ i j, i ≠ j → Disjoint (slots d o i) (slots d o j))
+    (hc : ∀ v i, p v ∉ q29 d o i)
+    (hi : ∀ i j, i ≠ j → Disjoint (q29 d o i) (q29 d o j))
     (hl : ∀ i, p (W.src i) ≤ o i) (hr : ∀ i, o i + d i < p (W.dst i))
     (hs : ∀ i j, i ≠ j → up i = up j → ∀ {a b c t},
       W.Jump d p o i a b → W.Jump d p o j c t → ¬ (a < c ∧ c < b ∧ b < t))
-    (hx : ∀ i j, i ≠ j → W.pair i = W.pair j → 0 < d i ∨ 0 < d j)
+    (hx : ∀ i j, i ≠ j → W.q30 i = W.q30 j → 0 < d i ∨ 0 < d j)
     (h0 : p left = 0) (hb : ∀ x : K, 0 < p (.inr x) ∧ p (.inr x) < p right) (j : Bool) :
-    (W.subdivideBead d p o up hp hc hi hl hr hs hx h0 hb).count j =
-      ∑ q ∈ W.masks left right j, ∏ i, if i ∈ q then 1 else d i+1 := by
-  unfold subdivideBead
-  erw [foldBead_card, count_masks]
+    (W.q27 d p o up hp hc hi hl hr hs hx h0 hb).count j =
+      ∑ q ∈ W.q56 left right j, ∏ i, if i ∈ q then 1 else d i+1 := by
+  unfold q27
+  erw [q65, count_masks]
   simp_rw [count_line]
   apply Finset.sum_congr rfl
   intro q _
@@ -1121,41 +1121,41 @@ private theorem subdivideBead_spec {K I : Type} [Fintype K] [DecidableEq K] [Fin
   intro i _
   by_cases hi : i ∈ q <;> simp [hi]
 
-private def beadPos {r : ℕ} (w : ℕ) (coords : Fin r → ℕ) : Bool ⊕ Fin r → ℕ
+private def q1 {r : ℕ} (w : ℕ) (coords : Fin r → ℕ) : Bool ⊕ Fin r → ℕ
   | .inl false => 0
   | .inl true => w
   | .inr j => coords j
 
-private theorem beadPos_inj {r : ℕ} (w : ℕ) (coords : Fin r → ℕ) (hw : 0 < w)
-    (hc : Function.Injective coords) (hb : ∀ j, 0 < coords j ∧ coords j < w) : Function.Injective (beadPos w coords) := by
+private theorem q48 {r : ℕ} (w : ℕ) (coords : Fin r → ℕ) (hw : 0 < w)
+    (hc : Function.Injective coords) (hb : ∀ j, 0 < coords j ∧ coords j < w) : Function.Injective (q1 w coords) := by
   intro u v h
   cases u with
   | inl a =>
     cases v with
-    | inl b => cases a <;> cases b <;> simp_all [beadPos]
-    | inr b => have := hb b; cases a <;> simp [beadPos] at h <;> omega
+    | inl b => cases a <;> cases b <;> simp_all [q1]
+    | inr b => have := hb b; cases a <;> simp [q1] at h <;> omega
   | inr a =>
     cases v with
-    | inl b => have := hb a; cases b <;> simp [beadPos] at h <;> omega
+    | inl b => have := hb a; cases b <;> simp [q1] at h <;> omega
     | inr b => exact congrArg Sum.inr (hc h)
 
-end Wiring
+end q0
 
-namespace Wiring
+namespace q0
 
-private def cycleBeadCore : Wiring (Bool ⊕ Fin 0) (Fin 2) :=
+private def q28 : q0 (Bool ⊕ Fin 0) (Fin 2) :=
   ⟨![left, left], ![right, right]⟩
 
-private def cycleBeadLen (a b : ℕ) : Fin 2 → ℕ := ![a, b]
-private def cycleBeadPos (a b : ℕ) := beadPos (a+b+1) ![]
-private def cycleBeadOff (a b : ℕ) : Fin 2 → ℕ := ![0, a]
+private def q11 (a b : ℕ) : Fin 2 → ℕ := ![a, b]
+private def q33 (a b : ℕ) := q1 (a+b+1) ![]
+private def q34 (a b : ℕ) : Fin 2 → ℕ := ![0, a]
 private def cycleBeadPage : Fin 2 → Bool := ![false, true]
 
 set_option maxHeartbeats 3000000 in
-private def cycleBead (a b : ℕ) (h : 0 < a+b) : Bead := by
-  refine cycleBeadCore.subdivideBead (cycleBeadLen a b) (cycleBeadPos a b) (cycleBeadOff a b) cycleBeadPage
+private def q69 (a b : ℕ) (h : 0 < a+b) : q44 := by
+  refine q28.q27 (q11 a b) (q33 a b) (q34 a b) cycleBeadPage
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl ?_
-  · apply beadPos_inj
+  · apply q48
     · simp <;> omega
     · intro i j h'
       fin_cases i <;> fin_cases j <;> simp at h' ⊢ <;> omega
@@ -1163,41 +1163,41 @@ private def cycleBead (a b : ℕ) (h : 0 < a+b) : Bead := by
       fin_cases i <;> simp <;> omega
   · intro v i
     rcases v with v | v
-    · cases v <;> fin_cases i <;> simp [cycleBeadPos, beadPos, cycleBeadLen, cycleBeadOff, slots] <;> omega
-    · fin_cases v <;> fin_cases i <;> simp [cycleBeadPos, beadPos, cycleBeadLen, cycleBeadOff, slots] <;> omega
+    · cases v <;> fin_cases i <;> simp [q33, q1, q11, q34, q29] <;> omega
+    · fin_cases v <;> fin_cases i <;> simp [q33, q1, q11, q34, q29] <;> omega
   · intro i j hij
     simp only [Set.disjoint_left]
     intro u hu hv
-    fin_cases i <;> fin_cases j <;> simp [cycleBeadLen, cycleBeadOff, slots] at hu hv hij <;> omega
+    fin_cases i <;> fin_cases j <;> simp [q11, q34, q29] at hu hv hij <;> omega
   · intro i
-    fin_cases i <;> simp [cycleBeadCore, cycleBeadPos, cycleBeadOff, beadPos] <;> omega
+    fin_cases i <;> simp [q28, q33, q34, q1] <;> omega
   · intro i
-    fin_cases i <;> simp [cycleBeadCore, cycleBeadPos, cycleBeadOff, cycleBeadLen, beadPos] <;> omega
+    fin_cases i <;> simp [q28, q33, q34, q11, q1] <;> omega
   · intro i j hij he a b c d h₁ h₂ h₃
-    fin_cases i <;> fin_cases j <;> simp [cycleBeadPage, cycleBeadCore, cycleBeadPos, cycleBeadOff, cycleBeadLen, Jump, beadPos] at * <;> omega
+    fin_cases i <;> fin_cases j <;> simp [cycleBeadPage, q28, q33, q34, q11, Jump, q1] at * <;> omega
   · intro i j hij he
-    fin_cases i <;> fin_cases j <;> simp [cycleBeadCore, cycleBeadLen, pair, Sym2.eq_iff] at * <;> omega
+    fin_cases i <;> fin_cases j <;> simp [q28, q11, q30, Sym2.eq_iff] at * <;> omega
   · intro i
-    fin_cases i <;> simp [cycleBeadPos, beadPos] <;> omega
+    fin_cases i <;> simp [q33, q1] <;> omega
 
-private theorem cycleBeadMasks1 : cycleBeadCore.masks left right true = {{0}, {1}} := by
+private theorem cycleBeadMasks1 : q28.q56 left right true = {{0}, {1}} := by
   decide +kernel
 
-private theorem cycleBeadMasks0 : cycleBeadCore.masks left right false = {∅} := by
+private theorem cycleBeadMasks0 : q28.q56 left right false = {∅} := by
   decide +kernel
-private def hubBeadCore : Wiring (Bool ⊕ Fin 0) (Fin 3) :=
+private def q39 : q0 (Bool ⊕ Fin 0) (Fin 3) :=
   ⟨![left, left, left], ![right, right, right]⟩
 
-private def hubBeadLen (a : ℕ) : Fin 3 → ℕ := ![1, a, 0]
-private def hubBeadPos (a : ℕ) := beadPos (a+2) ![]
-private def hubBeadOff (a : ℕ) : Fin 3 → ℕ := ![0, 1, 0]
+private def q19 (a : ℕ) : Fin 3 → ℕ := ![1, a, 0]
+private def q45 (a : ℕ) := q1 (a+2) ![]
+private def q46 (a : ℕ) : Fin 3 → ℕ := ![0, 1, 0]
 private def hubBeadPage : Fin 3 → Bool := ![false, true, true]
 
 set_option maxHeartbeats 3000000 in
-private def hubBead (a : ℕ) (h : 0 < a) : Bead := by
-  refine hubBeadCore.subdivideBead (hubBeadLen a) (hubBeadPos a) (hubBeadOff a) hubBeadPage
+private def hubBead (a : ℕ) (h : 0 < a) : q44 := by
+  refine q39.q27 (q19 a) (q45 a) (q46 a) hubBeadPage
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl ?_
-  · apply beadPos_inj
+  · apply q48
     · simp <;> omega
     · intro i j h'
       fin_cases i <;> fin_cases j <;> simp at h' ⊢ <;> omega
@@ -1205,41 +1205,41 @@ private def hubBead (a : ℕ) (h : 0 < a) : Bead := by
       fin_cases i <;> simp <;> omega
   · intro v i
     rcases v with v | v
-    · cases v <;> fin_cases i <;> simp [hubBeadPos, beadPos, hubBeadLen, hubBeadOff, slots] <;> omega
-    · fin_cases v <;> fin_cases i <;> simp [hubBeadPos, beadPos, hubBeadLen, hubBeadOff, slots] <;> omega
+    · cases v <;> fin_cases i <;> simp [q45, q1, q19, q46, q29] <;> omega
+    · fin_cases v <;> fin_cases i <;> simp [q45, q1, q19, q46, q29] <;> omega
   · intro i j hij
     simp only [Set.disjoint_left]
     intro u hu hv
-    fin_cases i <;> fin_cases j <;> simp [hubBeadLen, hubBeadOff, slots] at hu hv hij <;> omega
+    fin_cases i <;> fin_cases j <;> simp [q19, q46, q29] at hu hv hij <;> omega
   · intro i
-    fin_cases i <;> simp [hubBeadCore, hubBeadPos, hubBeadOff, beadPos] <;> omega
+    fin_cases i <;> simp [q39, q45, q46, q1] <;> omega
   · intro i
-    fin_cases i <;> simp [hubBeadCore, hubBeadPos, hubBeadOff, hubBeadLen, beadPos] <;> omega
+    fin_cases i <;> simp [q39, q45, q46, q19, q1] <;> omega
   · intro i j hij he a b c d h₁ h₂ h₃
-    fin_cases i <;> fin_cases j <;> simp [hubBeadPage, hubBeadCore, hubBeadPos, hubBeadOff, hubBeadLen, Jump, beadPos] at * <;> omega
+    fin_cases i <;> fin_cases j <;> simp [hubBeadPage, q39, q45, q46, q19, Jump, q1] at * <;> omega
   · intro i j hij he
-    fin_cases i <;> fin_cases j <;> simp [hubBeadCore, hubBeadLen, pair, Sym2.eq_iff] at * <;> omega
+    fin_cases i <;> fin_cases j <;> simp [q39, q19, q30, Sym2.eq_iff] at * <;> omega
   · intro i
-    fin_cases i <;> simp [hubBeadPos, beadPos] <;> omega
+    fin_cases i <;> simp [q45, q1] <;> omega
 
-private theorem hubBeadMasks1 : hubBeadCore.masks left right true = {{0}, {1}, {2}} := by
+private theorem hubBeadMasks1 : q39.q56 left right true = {{0}, {1}, {2}} := by
   decide +kernel
 
-private theorem hubBeadMasks0 : hubBeadCore.masks left right false = {∅} := by
+private theorem hubBeadMasks0 : q39.q56 left right false = {∅} := by
   decide +kernel
-private def triangleBeadCore : Wiring (Bool ⊕ Fin 1) (Fin 4) :=
+private def q13 : q0 (Bool ⊕ Fin 1) (Fin 4) :=
   ⟨![left, left, middle 0, left], ![right, middle 0, right, middle 0]⟩
 
-private def triangleBeadLen (a b c : ℕ) : Fin 4 → ℕ := ![a, b, c, 0]
-private def triangleBeadPos (a b c : ℕ) := beadPos (a+b+c+2) ![a+b+1]
-private def triangleBeadOff (a b c : ℕ) : Fin 4 → ℕ := ![0, a, a+b+1, 0]
-private def triangleBeadPage : Fin 4 → Bool := ![false, true, true, true]
+private def q7 (a b c : ℕ) : Fin 4 → ℕ := ![a, b, c, 0]
+private def q14 (a b c : ℕ) := q1 (a+b+c+2) ![a+b+1]
+private def q15 (a b c : ℕ) : Fin 4 → ℕ := ![0, a, a+b+1, 0]
+private def q70 : Fin 4 → Bool := ![false, true, true, true]
 
 set_option maxHeartbeats 3000000 in
-private def triangleBead (a b c : ℕ) (h : 0 < b) : Bead := by
-  refine triangleBeadCore.subdivideBead (triangleBeadLen a b c) (triangleBeadPos a b c) (triangleBeadOff a b c) triangleBeadPage
+private def q41 (a b c : ℕ) (h : 0 < b) : q44 := by
+  refine q13.q27 (q7 a b c) (q14 a b c) (q15 a b c) q70
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl ?_
-  · apply beadPos_inj
+  · apply q48
     · simp <;> omega
     · intro i j h'
       fin_cases i <;> fin_cases j <;> simp at h' ⊢ <;> omega
@@ -1247,41 +1247,41 @@ private def triangleBead (a b c : ℕ) (h : 0 < b) : Bead := by
       fin_cases i <;> simp <;> omega
   · intro v i
     rcases v with v | v
-    · cases v <;> fin_cases i <;> simp [triangleBeadPos, beadPos, triangleBeadLen, triangleBeadOff, slots] <;> omega
-    · fin_cases v <;> fin_cases i <;> simp [triangleBeadPos, beadPos, triangleBeadLen, triangleBeadOff, slots] <;> omega
+    · cases v <;> fin_cases i <;> simp [q14, q1, q7, q15, q29] <;> omega
+    · fin_cases v <;> fin_cases i <;> simp [q14, q1, q7, q15, q29] <;> omega
   · intro i j hij
     simp only [Set.disjoint_left]
     intro u hu hv
-    fin_cases i <;> fin_cases j <;> simp [triangleBeadLen, triangleBeadOff, slots] at hu hv hij <;> omega
+    fin_cases i <;> fin_cases j <;> simp [q7, q15, q29] at hu hv hij <;> omega
   · intro i
-    fin_cases i <;> simp [triangleBeadCore, triangleBeadPos, triangleBeadOff, beadPos] <;> omega
+    fin_cases i <;> simp [q13, q14, q15, q1] <;> omega
   · intro i
-    fin_cases i <;> simp [triangleBeadCore, triangleBeadPos, triangleBeadOff, triangleBeadLen, beadPos] <;> omega
+    fin_cases i <;> simp [q13, q14, q15, q7, q1] <;> omega
   · intro i j hij he a b c d h₁ h₂ h₃
-    fin_cases i <;> fin_cases j <;> simp [triangleBeadPage, triangleBeadCore, triangleBeadPos, triangleBeadOff, triangleBeadLen, Jump, beadPos] at * <;> omega
+    fin_cases i <;> fin_cases j <;> simp [q70, q13, q14, q15, q7, Jump, q1] at * <;> omega
   · intro i j hij he
-    fin_cases i <;> fin_cases j <;> simp [triangleBeadCore, triangleBeadLen, pair, Sym2.eq_iff] at * <;> omega
+    fin_cases i <;> fin_cases j <;> simp [q13, q7, q30, Sym2.eq_iff] at * <;> omega
   · intro i
-    fin_cases i <;> simp [triangleBeadPos, beadPos] <;> omega
+    fin_cases i <;> simp [q14, q1] <;> omega
 
-private theorem triangleBeadMasks1 : triangleBeadCore.masks left right true = {{0, 1}, {0, 2}, {0, 3}, {1, 2}, {2, 3}} := by
+private theorem triangleBeadMasks1 : q13.q56 left right true = {{0, 1}, {0, 2}, {0, 3}, {1, 2}, {2, 3}} := by
   decide +kernel
 
-private theorem triangleBeadMasks0 : triangleBeadCore.masks left right false = {{1}, {2}, {3}} := by
+private theorem triangleBeadMasks0 : q13.q56 left right false = {{1}, {2}, {3}} := by
   decide +kernel
-private def diamondBeadCore : Wiring (Bool ⊕ Fin 2) (Fin 5) :=
+private def q16 : q0 (Bool ⊕ Fin 2) (Fin 5) :=
   ⟨![left, middle 0, left, middle 1, middle 0], ![middle 0, right, middle 1, right, middle 1]⟩
 
-private def diamondBeadLen (a b : ℕ) : Fin 5 → ℕ := ![0, a, 0, b, 0]
-private def diamondBeadPos (a b : ℕ) := beadPos (a+b+3) ![1, a+2]
-private def diamondBeadOff (a b : ℕ) : Fin 5 → ℕ := ![0, 1, 0, a+2, 1]
+private def q9 (a b : ℕ) : Fin 5 → ℕ := ![0, a, 0, b, 0]
+private def q20 (a b : ℕ) := q1 (a+b+3) ![1, a+2]
+private def q21 (a b : ℕ) : Fin 5 → ℕ := ![0, 1, 0, a+2, 1]
 private def diamondBeadPage : Fin 5 → Bool := ![false, false, true, true, true]
 
 set_option maxHeartbeats 3000000 in
-private def diamondBead (a b : ℕ) : Bead := by
-  refine diamondBeadCore.subdivideBead (diamondBeadLen a b) (diamondBeadPos a b) (diamondBeadOff a b) diamondBeadPage
+private def q54 (a b : ℕ) : q44 := by
+  refine q16.q27 (q9 a b) (q20 a b) (q21 a b) diamondBeadPage
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl ?_
-  · apply beadPos_inj
+  · apply q48
     · simp <;> omega
     · intro i j h'
       fin_cases i <;> fin_cases j <;> simp at h' ⊢ <;> omega
@@ -1289,104 +1289,86 @@ private def diamondBead (a b : ℕ) : Bead := by
       fin_cases i <;> simp <;> omega
   · intro v i
     rcases v with v | v
-    · cases v <;> fin_cases i <;> simp [diamondBeadPos, beadPos, diamondBeadLen, diamondBeadOff, slots] <;> omega
-    · fin_cases v <;> fin_cases i <;> simp [diamondBeadPos, beadPos, diamondBeadLen, diamondBeadOff, slots] <;> omega
+    · cases v <;> fin_cases i <;> simp [q20, q1, q9, q21, q29] <;> omega
+    · fin_cases v <;> fin_cases i <;> simp [q20, q1, q9, q21, q29] <;> omega
   · intro i j hij
     simp only [Set.disjoint_left]
     intro u hu hv
-    fin_cases i <;> fin_cases j <;> simp [diamondBeadLen, diamondBeadOff, slots] at hu hv hij <;> omega
+    fin_cases i <;> fin_cases j <;> simp [q9, q21, q29] at hu hv hij <;> omega
   · intro i
-    fin_cases i <;> simp [diamondBeadCore, diamondBeadPos, diamondBeadOff, beadPos] <;> omega
+    fin_cases i <;> simp [q16, q20, q21, q1] <;> omega
   · intro i
-    fin_cases i <;> simp [diamondBeadCore, diamondBeadPos, diamondBeadOff, diamondBeadLen, beadPos] <;> omega
+    fin_cases i <;> simp [q16, q20, q21, q9, q1] <;> omega
   · intro i j hij he a b c d h₁ h₂ h₃
-    fin_cases i <;> fin_cases j <;> simp [diamondBeadPage, diamondBeadCore, diamondBeadPos, diamondBeadOff, diamondBeadLen, Jump, beadPos] at * <;> omega
+    fin_cases i <;> fin_cases j <;> simp [diamondBeadPage, q16, q20, q21, q9, Jump, q1] at * <;> omega
   · intro i j hij he
-    fin_cases i <;> fin_cases j <;> simp [diamondBeadCore, diamondBeadLen, pair, Sym2.eq_iff] at * <;> omega
+    fin_cases i <;> fin_cases j <;> simp [q16, q9, q30, Sym2.eq_iff] at * <;> omega
   · intro i
-    fin_cases i <;> simp [diamondBeadPos, beadPos] <;> omega
+    fin_cases i <;> simp [q20, q1] <;> omega
 
 set_option maxHeartbeats 3000000 in
-private theorem diamondBeadMasks1 : diamondBeadCore.masks left right true = {{0, 1, 2}, {0, 1, 3}, {0, 1, 4}, {0, 2, 3}, {0, 3, 4}, {1, 2, 3}, {1, 2, 4}, {2, 3, 4}} := by
+private theorem diamondBeadMasks1 : q16.q56 left right true = {{0, 1, 2}, {0, 1, 3}, {0, 1, 4}, {0, 2, 3}, {0, 3, 4}, {1, 2, 3}, {1, 2, 4}, {2, 3, 4}} := by
   decide +kernel
 
 set_option maxHeartbeats 3000000 in
-private theorem diamondBeadMasks0 : diamondBeadCore.masks left right false = {{0, 2}, {0, 3}, {0, 4}, {1, 2}, {1, 3}, {1, 4}, {2, 4}, {3, 4}} := by
+private theorem diamondBeadMasks0 : q16.q56 left right false = {{0, 2}, {0, 3}, {0, 4}, {1, 2}, {1, 3}, {1, 4}, {2, 4}, {3, 4}} := by
   decide +kernel
 
-end Wiring
+end q0
 
-namespace Wiring
+namespace q0
 
 private theorem cycleBead_counts (a b : ℕ) (h : 0 < a+b) :
-    (cycleBead a b h).count true = a+b+2 ∧
-    (cycleBead a b h).count false = (a+1)*(b+1) := by
-  constructor <;> unfold cycleBead <;> erw [subdivideBead_spec]
+    (q69 a b h).count true = a+b+2 ∧
+    (q69 a b h).count false = (a+1)*(b+1) := by
+  constructor <;> unfold q69 <;> erw [q22]
   · rw [cycleBeadMasks1]
-    simp [Fin.prod_univ_two, cycleBeadLen] <;> omega
+    simp [Fin.prod_univ_two, q11] <;> omega
   · rw [cycleBeadMasks0]
-    simp [Fin.prod_univ_two, cycleBeadLen]
+    simp [Fin.prod_univ_two, q11]
 
 private theorem hubBead_counts (a : ℕ) (h : 0 < a) :
     (hubBead a h).count true = 3*(a+1)+2 ∧ (hubBead a h).count false = 2*(a+1) := by
-  constructor <;> unfold hubBead <;> erw [subdivideBead_spec]
+  constructor <;> unfold hubBead <;> erw [q22]
   · rw [hubBeadMasks1]
-    simp [Fin.prod_univ_succ, hubBeadLen] <;> ring
+    simp [Fin.prod_univ_succ, q19] <;> ring
   · rw [hubBeadMasks0]
-    simp [Fin.prod_univ_succ, hubBeadLen]
+    simp [Fin.prod_univ_succ, q19]
 
-private theorem triangleBead_counts (a b c : ℕ) (h : 0 < b) :
-    (triangleBead a b c h).count true = (a+c+2)*(b+2)+(b+1) ∧
-    (triangleBead a b c h).count false = (a+1)*((b+1)+(c+1)*(b+2)) := by
-  constructor <;> unfold triangleBead <;> erw [subdivideBead_spec]
+private theorem q57 (a b c : ℕ) (h : 0 < b) :
+    (q41 a b c h).count true = (a+c+2)*(b+2)+(b+1) ∧
+    (q41 a b c h).count false = (a+1)*((b+1)+(c+1)*(b+2)) := by
+  constructor <;> unfold q41 <;> erw [q22]
   · rw [triangleBeadMasks1]
-    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, triangleBeadLen] <;> ring
+    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, q7] <;> ring
   · rw [triangleBeadMasks0]
-    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, triangleBeadLen] <;> ring
+    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, q7] <;> ring
 
 set_option maxHeartbeats 3000000 in
 private theorem diamondBead_counts (a b : ℕ) :
-    (diamondBead a b).count true = 3*(a+b+2)+2 ∧
-    (diamondBead a b).count false = 2*(a+b+2)+1+3*(a+1)*(b+1) := by
-  constructor <;> unfold diamondBead <;> erw [subdivideBead_spec]
+    (q54 a b).count true = 3*(a+b+2)+2 ∧
+    (q54 a b).count false = 2*(a+b+2)+1+3*(a+1)*(b+1) := by
+  constructor <;> unfold q54 <;> erw [q22]
   · rw [diamondBeadMasks1]
-    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, diamondBeadLen] <;> ring
+    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, q9] <;> ring
   · rw [diamondBeadMasks0]
-    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, diamondBeadLen] <;> ring
+    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, q9] <;> ring
 
-private theorem cycleBead_size (a b : ℕ) (h : 0 < a+b) : Nat.card (cycleBead a b h).X = a+b := by
-  change Nat.card (Fin 0 ⊕ (Σ i : Fin 2, Fin (cycleBeadLen a b i))) = _
-  simp [Nat.card_sum, Nat.card_sigma, Fin.sum_univ_two, cycleBeadLen]
+end q0
 
-private theorem hubBead_size (a : ℕ) (h : 0 < a) : Nat.card (hubBead a h).X = a+1 := by
-  change Nat.card (Fin 0 ⊕ (Σ i : Fin 3, Fin (hubBeadLen a i))) = _
-  simp [Nat.card_sum, Nat.card_sigma, Fin.sum_univ_succ, hubBeadLen, Nat.add_comm]
+namespace q0
 
-private theorem triangleBead_size (a b c : ℕ) (h : 0 < b) : Nat.card (triangleBead a b c h).X = a+b+c+1 := by
-  change Nat.card (Fin 1 ⊕ (Σ i : Fin 4, Fin (triangleBeadLen a b c i))) = _
-  simp [Nat.card_sum, Nat.card_sigma, Fin.sum_univ_succ, triangleBeadLen]
-  omega
-
-private theorem diamondBead_size (a b : ℕ) : Nat.card (diamondBead a b).X = a+b+2 := by
-  change Nat.card (Fin 2 ⊕ (Σ i : Fin 5, Fin (diamondBeadLen a b i))) = _
-  simp [Nat.card_sum, Nat.card_sigma, Fin.sum_univ_succ, diamondBeadLen]
-  omega
-
-end Wiring
-
-namespace Wiring
-
-private def polePos {V I : Type} (W : Wiring V I) (N : I → Bead) (p : V → ℕ) (o : I → ℕ) :
+private def q18 {V I : Type} (W : q0 V I) (N : I → q44) (p : V → ℕ) (o : I → ℕ) :
     V ⊕ (Σ i, (N i).X) → ℕ
   | .inl v => p v
   | .inr ⟨i,x⟩ => o i + (N i).drawing.pos (.inr x)
 
-private theorem polePos_inj {V I : Type} (W : Wiring V I) (N : I → Bead) (p : V → ℕ) (o : I → ℕ)
+private theorem polePos_inj {V I : Type} (W : q0 V I) (N : I → q44) (p : V → ℕ) (o : I → ℕ)
     (hp : Function.Injective p)
     (hm : ∀ v i, ¬ (o i < p v ∧ p v < o i + (N i).width))
     (hj : ∀ i j, i ≠ j → Nonempty (N i).X → Nonempty (N j).X →
       o i + (N i).width ≤ o j ∨ o j + (N j).width ≤ o i) :
-    Function.Injective (W.polePos N p o) := by
+    Function.Injective (W.q18 N p o) := by
   intro u v h
   rcases u with u | ⟨i,x⟩ <;> rcases v with v | ⟨j,y⟩
   · exact congrArg Sum.inl (hp h)
@@ -1405,10 +1387,10 @@ private theorem polePos_inj {V I : Type} (W : Wiring V I) (N : I → Bead) (p : 
       have h₂ := (N j).bound y
       exact False.elim (by rcases hj i j h' ⟨x⟩ ⟨y⟩ with hh | hh <;> omega)
 
-private theorem assemblyPos_bounds {V I : Type} (W : Wiring V I) (N : I → Bead) (p : V → ℕ) (o : I → ℕ)
+private theorem q10 {V I : Type} (W : q0 V I) (N : I → q44) (p : V → ℕ) (o : I → ℕ)
     (hl : ∀ i, p (W.src i) ≤ o i) (hr : ∀ i, o i + (N i).width ≤ p (W.dst i))
     (hd : ∀ i, p (W.src i) < p (W.dst i)) (i : I) (x : Bool ⊕ (N i).X) :
-    p (W.src i) ≤ W.polePos N p o (W.place i x) ∧ W.polePos N p o (W.place i x) ≤ p (W.dst i) := by
+    p (W.src i) ≤ W.q18 N p o (W.q6 i x) ∧ W.q18 N p o (W.q6 i x) ≤ p (W.dst i) := by
   rcases x with x | x
   · cases x
     · exact ⟨le_rfl, (hd i).le⟩
@@ -1419,10 +1401,10 @@ private theorem assemblyPos_bounds {V I : Type} (W : Wiring V I) (N : I → Bead
     change _ ≤ o i + _ ∧ o i + _ ≤ _
     constructor <;> omega
 
-private theorem assemblyPos_order {V I : Type} (W : Wiring V I) (N : I → Bead) (p : V → ℕ) (o : I → ℕ)
+private theorem q35 {V I : Type} (W : q0 V I) (N : I → q44) (p : V → ℕ) (o : I → ℕ)
     (hl : ∀ i, p (W.src i) ≤ o i) (hr : ∀ i, o i + (N i).width ≤ p (W.dst i))
     (hd : ∀ i, p (W.src i) < p (W.dst i)) (i : I) (u v : Bool ⊕ (N i).X) :
-    W.polePos N p o (W.place i u) < W.polePos N p o (W.place i v) ↔
+    W.q18 N p o (W.q6 i u) < W.q18 N p o (W.q6 i v) ↔
     (N i).drawing.pos u < (N i).drawing.pos v := by
   have hw : 0 < (N i).width := by
     have hh := (N i).drawing.inj.ne (show (left : Bool ⊕ (N i).X) ≠ right by simp)
@@ -1431,14 +1413,14 @@ private theorem assemblyPos_order {V I : Type} (W : Wiring V I) (N : I → Bead)
   have hli := hl i
   have hri := hr i
   rcases u with u | u <;> rcases v with v | v
-  · cases u <;> cases v <;> simp [polePos, place, (N i).lo, (N i).hi, hd i, hw, (hd i).not_gt]
+  · cases u <;> cases v <;> simp [q18, q6, (N i).lo, (N i).hi, hd i, hw, (hd i).not_gt]
   · have hb := (N i).bound v
-    cases u <;> simp [polePos, place, (N i).lo, (N i).hi] <;> omega
+    cases u <;> simp [q18, q6, (N i).lo, (N i).hi] <;> omega
   · have hb := (N i).bound u
-    cases v <;> simp [polePos, place, (N i).lo, (N i).hi] <;> omega
-  · simp [polePos, place]
+    cases v <;> simp [q18, q6, (N i).lo, (N i).hi] <;> omega
+  · simp [q18, q6]
 
-private def linearLayout {V I : Type} (W : Wiring V I) (N : I → Bead) (p : V → ℕ) (o : I → ℕ)
+private def q72 {V I : Type} (W : q0 V I) (N : I → q44) (p : V → ℕ) (o : I → ℕ)
     (hp : Function.Injective p)
     (hm : ∀ v i, ¬ (o i < p v ∧ p v < o i + (N i).width))
     (hj : ∀ i j, i ≠ j → Nonempty (N i).X → Nonempty (N j).X →
@@ -1446,57 +1428,57 @@ private def linearLayout {V I : Type} (W : Wiring V I) (N : I → Bead) (p : V �
     (hl : ∀ i, p (W.src i) ≤ o i) (hr : ∀ i, o i + (N i).width ≤ p (W.dst i))
     (hd : ∀ i, p (W.src i) < p (W.dst i))
     (hx : ∀ i j, i ≠ j → ∀ k : (N i).E, ∀ l : (N j).E,
-      ¬ (W.polePos N p o (W.place i ((N i).wires.src k)) < W.polePos N p o (W.place j ((N j).wires.src l)) ∧
-         W.polePos N p o (W.place j ((N j).wires.src l)) < W.polePos N p o (W.place i ((N i).wires.dst k)) ∧
-         W.polePos N p o (W.place i ((N i).wires.dst k)) < W.polePos N p o (W.place j ((N j).wires.dst l)))) :
-    (W.assemble fun i => (N i).wires).Layout := by
-  refine ⟨W.polePos N p o, polePos_inj W N p o hp hm hj, fun i => (N i.1).drawing.up i.2, ?_, ?_⟩
+      ¬ (W.q18 N p o (W.q6 i ((N i).wires.src k)) < W.q18 N p o (W.q6 j ((N j).wires.src l)) ∧
+         W.q18 N p o (W.q6 j ((N j).wires.src l)) < W.q18 N p o (W.q6 i ((N i).wires.dst k)) ∧
+         W.q18 N p o (W.q6 i ((N i).wires.dst k)) < W.q18 N p o (W.q6 j ((N j).wires.dst l)))) :
+    (W.q4 fun i => (N i).wires).q58 := by
+  refine ⟨W.q18 N p o, polePos_inj W N p o hp hm hj, fun i => (N i.1).drawing.up i.2, ?_, ?_⟩
   · rintro ⟨i,k⟩
-    exact (W.assemblyPos_order N p o hl hr hd i _ _).mpr ((N i).drawing.forward k)
+    exact (W.q35 N p o hl hr hd i _ _).mpr ((N i).drawing.forward k)
   · rintro ⟨i,k⟩ ⟨j,l⟩ eq H
     by_cases hij : i = j
     · subst j
       exact (N i).drawing.separated k l eq
-        ⟨(W.assemblyPos_order N p o hl hr hd i _ _).mp H.1,
-          (W.assemblyPos_order N p o hl hr hd i _ _).mp H.2.1,
-          (W.assemblyPos_order N p o hl hr hd i _ _).mp H.2.2⟩
+        ⟨(W.q35 N p o hl hr hd i _ _).mp H.1,
+          (W.q35 N p o hl hr hd i _ _).mp H.2.1,
+          (W.q35 N p o hl hr hd i _ _).mp H.2.2⟩
     · exact hx i j hij k l H
 
 set_option maxHeartbeats 3000000 in
-private def seriesBead {n : ℕ} (N : Fin (n+1) → Bead) (D : ℕ) (hD : 0 < D)
-    (hN : ∀ i, (N i).width ≤ D) : Bead := by
-  let p (v : Bool ⊕ Fin n) := D * linePos n v
+private def q52 {n : ℕ} (N : Fin (n+1) → q44) (D : ℕ) (hD : 0 < D)
+    (hN : ∀ i, (N i).width ≤ D) : q44 := by
+  let p (v : Bool ⊕ Fin n) := D * q8 n v
   let o (i : Fin (n+1)) := D * i.val
-  have hl (i) : p ((line n).src i) ≤ o i := by simp [p,o]
-  have he (i) : p ((line n).dst i) = o i + D := by simp [p,o,Nat.mul_add]
-  have hr (i) : o i + (N i).width ≤ p ((line n).dst i) := by rw [he]; exact Nat.add_le_add_left (hN i) _
-  have hd (i) : p ((line n).src i) < p ((line n).dst i) := by simp [p,o]; exact Nat.mul_lt_mul_of_pos_left (by omega) hD
+  have hl (i) : p ((q24 n).src i) ≤ o i := by simp [p,o]
+  have he (i) : p ((q24 n).dst i) = o i + D := by simp [p,o,Nat.mul_add]
+  have hr (i) : o i + (N i).width ≤ p ((q24 n).dst i) := by rw [he]; exact Nat.add_le_add_left (hN i) _
+  have hd (i) : p ((q24 n).src i) < p ((q24 n).dst i) := by simp [p,o]; exact Nat.mul_lt_mul_of_pos_left (by omega) hD
   have lim (i j : Fin (n+1)) (h : i < j) : o i + D ≤ o j := by
     simpa [o, Nat.mul_add] using Nat.mul_le_mul_left D (show i.val+1 ≤ j.val from h)
   have dis (i j : Fin (n+1)) (h : i ≠ j) : o i + D ≤ o j ∨ o j+D ≤ o i :=
     (lt_or_gt_of_ne h).imp (lim i j) (lim j i)
-  let L := (line n).linearLayout N p o (fun _ _ h => linePos_inj n (Nat.eq_of_mul_eq_mul_left hD h))
+  let L := (q24 n).q72 N p o (fun _ _ h => linePos_inj n (Nat.eq_of_mul_eq_mul_left hD h))
     (fun v i h => by
-      by_cases hh : linePos n v ≤ i.val
+      by_cases hh : q8 n v ≤ i.val
       · exact h.1.not_ge (Nat.mul_le_mul_left D hh)
       · exact h.2.not_ge ((Nat.add_le_add_left (hN i) _).trans (by
-          simpa [p,o,Nat.mul_add] using Nat.mul_le_mul_left D (show i.val+1 ≤ linePos n v by omega))))
+          simpa [p,o,Nat.mul_add] using Nat.mul_le_mul_left D (show i.val+1 ≤ q8 n v by omega))))
     (fun i j h _ _ => (dis i j h).imp (fun hi => (Nat.add_le_add_left (hN i) _).trans hi)
       (fun hj => (Nat.add_le_add_left (hN j) _).trans hj)) hl hr hd
     (fun i j h k l h' => by
-      have l₁ := (line n).assemblyPos_bounds N p o hl hr hd i ((N i).wires.src k)
-      have l₂ := (line n).assemblyPos_bounds N p o hl hr hd i ((N i).wires.dst k)
-      have l₃ := (line n).assemblyPos_bounds N p o hl hr hd j ((N j).wires.src l)
+      have l₁ := (q24 n).q10 N p o hl hr hd i ((N i).wires.src k)
+      have l₂ := (q24 n).q10 N p o hl hr hd i ((N i).wires.dst k)
+      have l₃ := (q24 n).q10 N p o hl hr hd j ((N j).wires.src l)
       rcases dis i j h with hh | hh
-      · have : p ((line n).dst i) ≤ p ((line n).src j) := by simpa [he,p,o] using hh
+      · have : p ((q24 n).dst i) ≤ p ((q24 n).src j) := by simpa [he,p,o] using hh
         omega
-      · have : p ((line n).dst j) ≤ p ((line n).src i) := by simpa [he,p,o] using hh
-        have l₄ := (line n).assemblyPos_bounds N p o hl hr hd j ((N j).wires.dst l)
+      · have : p ((q24 n).dst j) ≤ p ((q24 n).src i) := by simpa [he,p,o] using hh
+        have l₄ := (q24 n).q10 N p o hl hr hd j ((N j).wires.dst l)
         omega)
-  refine foldBead (line n) (fun i => (N i).wires) L ?_ (D*(n+1)) (by simp [L, p, linearLayout, polePos, linePos]) rfl ?_ ?_
-  · refine (line n).assemble_simple _ (fun i h => (hd i).ne (congrArg p h)) (fun i => (N i).simple)
+  refine foldBead (q24 n) (fun i => (N i).wires) L ?_ (D*(n+1)) (by simp [L, p, q72, q18, q8]) rfl ?_ ?_
+  · refine (q24 n).q55 _ (fun i h => (hd i).ne (congrArg p h)) (fun i => (N i).simple)
       (fun i k h => (N i).drawing.forward k |>.ne (congrArg (N i).drawing.pos h)) ?_
-    exact fun i j h he => (h (line_simple n he)).elim
+    exact fun i j h he => (h (q63 n he)).elim
   · intro x
     change 0 < D * (x.val+1) ∧ D*(x.val+1) < D*(n+1)
     exact ⟨by positivity, Nat.mul_lt_mul_of_pos_left (by omega) hD⟩
@@ -1508,33 +1490,33 @@ private def seriesBead {n : ℕ} (N : Fin (n+1) → Bead) (D : ℕ) (hD : 0 < D)
       simpa [o, Nat.mul_add] using Nat.mul_le_mul_left D (show i.val+1 ≤ n+1 from i.isLt)
     omega
 
-private theorem seriesBead_card {n : ℕ} (N : Fin (n+1) → Bead) (D : ℕ) (hD : 0 < D) (hN : ∀ i, (N i).width ≤ D) :
-    Nat.card (seriesBead N D hD hN).X = n + ∑ i, Nat.card (N i).X := by
+private theorem seriesBead_card {n : ℕ} (N : Fin (n+1) → q44) (D : ℕ) (hD : 0 < D) (hN : ∀ i, (N i).width ≤ D) :
+    Nat.card (q52 N D hD hN).X = n + ∑ i, Nat.card (N i).X := by
   change Nat.card (Fin n ⊕ (Σ i : Fin (n+1), (N i).X)) = _
   rw [Nat.card_sum, Nat.card_fin, Nat.card_sigma]
 
 set_option maxHeartbeats 3000000 in
-private theorem seriesBead_counts {n : ℕ} (N : Fin (n+1) → Bead) (D : ℕ) (hD : 0 < D) (hN : ∀ i, (N i).width ≤ D) :
-    (seriesBead N D hD hN).count true = ∏ i, (N i).count true ∧
-    (seriesBead N D hD hN).count false = ∑ i : Fin (n+1), ∏ j : Fin (n+1), (N j).count (decide (i ≠ j)) := by
+private theorem seriesBead_counts {n : ℕ} (N : Fin (n+1) → q44) (D : ℕ) (hD : 0 < D) (hN : ∀ i, (N i).width ≤ D) :
+    (q52 N D hD hN).count true = ∏ i, (N i).count true ∧
+    (q52 N D hD hN).count false = ∑ i : Fin (n+1), ∏ j : Fin (n+1), (N j).count (decide (i ≠ j)) := by
   classical
   constructor
-  · unfold seriesBead
-    erw [foldBead_card, count_assemble]
-    let S := (line n).State (left : Bool ⊕ Fin n) right true
-    let q : S := ⟨Set.univ, (line_valid n true _).2 rfl⟩
+  · unfold q52
+    erw [q65, q62]
+    let S := (q24 n).q42 (left : Bool ⊕ Fin n) right true
+    let q : S := ⟨Set.univ, (q31 n true _).2 rfl⟩
     rw [Finset.sum_eq_single q]
-    · simp [q, Bead.count]
+    · simp [q, q44.count]
     · intro r hr hn
-      exact (hn (Subtype.ext ((line_valid n true r.1).1 r.2))).elim
+      exact (hn (Subtype.ext ((q31 n true r.1).1 r.2))).elim
     · simp
-  · unfold seriesBead
-    erw [foldBead_card, count_assemble]
-    let S := (line n).State (left : Bool ⊕ Fin n) right false
+  · unfold q52
+    erw [q65, q62]
+    let S := (q24 n).q42 (left : Bool ⊕ Fin n) right false
     let e : Fin (n+1) ≃ S := Equiv.ofBijective
-      (fun k : Fin (n+1) => ⟨{k}ᶜ, (line_valid n false _).2 ⟨k,rfl⟩⟩)
+      (fun k : Fin (n+1) => ⟨{k}ᶜ, (q31 n false _).2 ⟨k,rfl⟩⟩)
       ⟨fun i j h => Set.singleton_injective (compl_injective (congrArg Subtype.val h)),
-        fun s => by obtain ⟨k,hk⟩ := (line_valid n false s.1).1 s.2; exact ⟨k, Subtype.ext hk.symm⟩⟩
+        fun s => by obtain ⟨k,hk⟩ := (q31 n false s.1).1 s.2; exact ⟨k, Subtype.ext hk.symm⟩⟩
     letI : Fintype S := Fintype.ofFinite _
     symm
     apply Fintype.sum_equiv e
@@ -1548,31 +1530,31 @@ private theorem seriesBead_counts {n : ℕ} (N : Fin (n+1) → Bead) (D : ℕ) (
     · subst j; simp
     · simp [h, Ne.symm h]
 
-end Wiring
+end q0
 
-namespace Wiring
+namespace q0
 
-private def claspCore : Wiring (Bool ⊕ Fin 2) (Fin 4) :=
+private def q3 : q0 (Bool ⊕ Fin 2) (Fin 4) :=
   ⟨![left, middle 0, left, middle 1], ![middle 0, middle 1, middle 1, right]⟩
 
-private theorem claspMasks : claspCore.masks left right true = {{0,1,3}, {0,2,3}, {1,2,3}} := by
+private theorem claspMasks : q3.q56 left right true = {{0,1,3}, {0,2,3}, {1,2,3}} := by
   decide +kernel
 
-private theorem Bead.width_pos (N : Bead) : 0 < N.width := by
+private theorem q44.width_pos (N : q44) : 0 < N.width := by
   have h := N.drawing.inj.ne (show (left : Bool ⊕ N.X) ≠ right by simp)
   rw [N.lo, N.hi] at h
   omega
 
 set_option maxHeartbeats 3000000 in
-private theorem closeBead (N : Bead) (k t : ℕ) :
+private theorem closeBead (N : q44) (k t : ℕ) :
     ∃ G : SimpleGraph (Fin (Nat.card N.X + k + t + 4)),
       IsPlanar G ∧ spanningTreeCount G = (k+2)*N.count true + N.count false := by
-  let B : Fin 4 → Bead := ![N, pathBead k, pathBead 0, pathBead t]
-  let p := beadPos (N.width+k+t+2) (![N.width, N.width+k+1] : Fin 2 → ℕ)
+  let B : Fin 4 → q44 := ![N, q36 k, q36 0, q36 t]
+  let p := q1 (N.width+k+t+2) (![N.width, N.width+k+1] : Fin 2 → ℕ)
   let o : Fin 4 → ℕ := ![0, N.width, 0, N.width+k+1]
   have w := N.width_pos
   have hp : Function.Injective p := by
-    apply beadPos_inj
+    apply q48
     · omega
     · intro i j h
       fin_cases i <;> fin_cases j <;> simp at h ⊢ <;> omega
@@ -1580,39 +1562,39 @@ private theorem closeBead (N : Bead) (k t : ℕ) :
       fin_cases i <;> simp <;> omega
   have hm (v) (i : Fin 4) : ¬ (o i < p v ∧ p v < o i + (B i).width) := by
     rcases v with v | v
-    · cases v <;> fin_cases i <;> simp [p, o, B, beadPos, pathBead] <;> omega
-    · fin_cases v <;> fin_cases i <;> simp [p,o,B,beadPos,pathBead] <;> omega
+    · cases v <;> fin_cases i <;> simp [p, o, B, q1, q36] <;> omega
+    · fin_cases v <;> fin_cases i <;> simp [p,o,B,q1,q36] <;> omega
   have hj (i j : Fin 4) (h : i ≠ j) (hi : Nonempty (B i).X) (hj : Nonempty (B j).X) :
       o i + (B i).width ≤ o j ∨ o j + (B j).width ≤ o i := by
     have h₂i : i ≠ 2 := fun e => by subst i; exact Fin.elim0 hi.some
     have h₂j : j ≠ 2 := fun e => by subst j; exact Fin.elim0 hj.some
-    fin_cases i <;> fin_cases j <;> simp [B,o,pathBead] at * <;> omega
-  have hl (i : Fin 4) : p (claspCore.src i) ≤ o i := by
-    fin_cases i <;> simp [B, p, o, pathBead, claspCore, beadPos]
-  have hr (i : Fin 4) : o i + (B i).width ≤ p (claspCore.dst i) := by
-    fin_cases i <;> simp [B,p,o,pathBead,claspCore,beadPos,Nat.add_assoc] <;> omega
-  have hd (i : Fin 4) : p (claspCore.src i) < p (claspCore.dst i) := by
-    fin_cases i <;> simp [B,p,o,pathBead,claspCore,beadPos,Nat.add_assoc] <;> omega
+    fin_cases i <;> fin_cases j <;> simp [B,o,q36] at * <;> omega
+  have hl (i : Fin 4) : p (q3.src i) ≤ o i := by
+    fin_cases i <;> simp [B, p, o, q36, q3, q1]
+  have hr (i : Fin 4) : o i + (B i).width ≤ p (q3.dst i) := by
+    fin_cases i <;> simp [B,p,o,q36,q3,q1,Nat.add_assoc] <;> omega
+  have hd (i : Fin 4) : p (q3.src i) < p (q3.dst i) := by
+    fin_cases i <;> simp [B,p,o,q36,q3,q1,Nat.add_assoc] <;> omega
   have bridge (e : (B (2 : Fin 4)).E) : ((B (2 : Fin 4)).wires.src e = left ∧ (B (2 : Fin 4)).wires.dst e = right) := by
-    change (line 0).src e = left ∧ (line 0).dst e = right
+    change (q24 0).src e = left ∧ (q24 0).dst e = right
     fin_cases e
     decide
   have sep (i j : Fin 4) (h : i ≠ j) (hi : i ≠ 2) (hj : j ≠ 2) :
-      p (claspCore.dst i) ≤ p (claspCore.src j) ∨ p (claspCore.dst j) ≤ p (claspCore.src i) := by
-    fin_cases i <;> fin_cases j <;> simp [p, claspCore, beadPos] at * <;> omega
-  have front (i : Fin 4) (h : i ≠ 3) : p (claspCore.dst i) ≤ N.width+k+1 := by
-    fin_cases i <;> simp [p, claspCore, beadPos] at * <;> omega
-  have back : N.width+k+1 ≤ p (claspCore.src 3) := le_rfl
-  have fix₁ (e : (B 2).E) : claspCore.polePos B p o (claspCore.place 2 ((B 2).wires.src e)) = 0 := by
+      p (q3.dst i) ≤ p (q3.src j) ∨ p (q3.dst j) ≤ p (q3.src i) := by
+    fin_cases i <;> fin_cases j <;> simp [p, q3, q1] at * <;> omega
+  have front (i : Fin 4) (h : i ≠ 3) : p (q3.dst i) ≤ N.width+k+1 := by
+    fin_cases i <;> simp [p, q3, q1] at * <;> omega
+  have back : N.width+k+1 ≤ p (q3.src 3) := le_rfl
+  have fix₁ (e : (B 2).E) : q3.q18 B p o (q3.q6 2 ((B 2).wires.src e)) = 0 := by
     rw [(bridge e).1]; rfl
-  have fix₂ (e : (B 2).E) : claspCore.polePos B p o (claspCore.place 2 ((B 2).wires.dst e)) = N.width+k+1 := by
+  have fix₂ (e : (B 2).E) : q3.q18 B p o (q3.q6 2 ((B 2).wires.dst e)) = N.width+k+1 := by
     rw [(bridge e).2]; rfl
-  let D := claspCore.linearLayout B p o hp hm hj hl hr hd (by
+  let D := q3.q72 B p o hp hm hj hl hr hd (by
     intro i j h e f hk
-    have a₁ := claspCore.assemblyPos_bounds B p o hl hr hd i ((B i).wires.src e)
-    have a₂ := claspCore.assemblyPos_bounds B p o hl hr hd i ((B i).wires.dst e)
-    have b₁ := claspCore.assemblyPos_bounds B p o hl hr hd j ((B j).wires.src f)
-    have b₂ := claspCore.assemblyPos_bounds B p o hl hr hd j ((B j).wires.dst f)
+    have a₁ := q3.q10 B p o hl hr hd i ((B i).wires.src e)
+    have a₂ := q3.q10 B p o hl hr hd i ((B i).wires.dst e)
+    have b₁ := q3.q10 B p o hl hr hd j ((B j).wires.src f)
+    have b₂ := q3.q10 B p o hl hr hd j ((B j).wires.dst f)
     by_cases hi : i = 2
     · subst i
       rw [fix₁ e, fix₂ e] at hk
@@ -1624,12 +1606,12 @@ private theorem closeBead (N : Bead) (k t : ℕ) :
       rw [fix₁ f, fix₂ f] at hk
       omega
     rcases sep i j h hi hj with h | h <;> omega)
-  let W := claspCore.assemble fun i => (B i).wires
-  have hW : Function.Injective W.pair := by
-    refine claspCore.assemble_simple _ (fun i h => (hd i).ne (congrArg p h))
+  let W := q3.q4 fun i => (B i).wires
+  have hW : Function.Injective W.q30 := by
+    refine q3.q55 _ (fun i h => (hd i).ne (congrArg p h))
       (fun i => (B i).simple) (fun i k h => (B i).drawing.forward k |>.ne (congrArg (B i).drawing.pos h)) ?_
     intro i j h he
-    fin_cases i <;> fin_cases j <;> simp [claspCore, pair, Sym2.eq_iff] at h he
+    fin_cases i <;> fin_cases j <;> simp [q3, q30, Sym2.eq_iff] at h he
   have hcard : Nat.card ((Bool ⊕ Fin 2) ⊕ (Σ i : Fin 4, (B i).X)) = Nat.card N.X + k + t + 4 := by
     change Nat.card ((Bool ⊕ Fin 2) ⊕ (Σ i : Fin 4, (B i).X)) = _
     rw [Nat.card_sum, Nat.card_sigma]
@@ -1637,31 +1619,31 @@ private theorem closeBead (N : Bead) (k t : ℕ) :
     change Nat.card (Bool ⊕ Fin 2) + (Nat.card N.X + (Nat.card (Fin k) + (Nat.card (Fin 0) + (Nat.card (Fin t) + 0)))) = _
     simp [Nat.card_sum, Nat.card_fin, Nat.card_eq_fintype_card (α := Bool)] <;> omega
   let f := Fintype.equivFinOfCardEq (Nat.card_eq_fintype_card.symm.trans hcard)
-  let H := W.relabel f
-  have Hs : Function.Injective H.pair := relabel_pair_inj _ _ hW
-  have Hd := D.relabel f
-  refine ⟨H.graph Set.univ, Hd.planar Hs, ?_⟩
+  let H := W.q17 f
+  have Hs : Function.Injective H.q30 := q53 _ _ hW
+  have Hd := D.q17 f
+  refine ⟨H.q2 Set.univ, Hd.planar Hs, ?_⟩
   rw [card_trees H Hs (fun i h => (Hd.forward i).ne (congrArg Hd.pos h)) (f (.inl left)) (f (.inl right)),
-    count_relabel W f, count_masks claspCore _ left right true, claspMasks]
-  simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, B, ← Bead.count.eq_1, pathBead_count] <;> ring
+    q66 W f, count_masks q3 _ left right true, claspMasks]
+  simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, B, ← q44.count.eq_1, q60] <;> ring
 
-end Wiring
+end q0
 
-namespace Wiring
+namespace q0
 
-private def zeroBeadCore : Wiring (Bool ⊕ Fin 1) (Fin 3) :=
+private def q32 : q0 (Bool ⊕ Fin 1) (Fin 3) :=
   ⟨![left, middle 0, middle 0], ![right, right, right]⟩
 
-private def zeroBeadLen (a : ℕ) : Fin 3 → ℕ := ![0, 0, a]
-private def zeroBeadPos (a : ℕ) := beadPos (a+2) ![1]
-private def zeroBeadOff (a : ℕ) : Fin 3 → ℕ := ![0, 1, 1]
+private def q25 (a : ℕ) : Fin 3 → ℕ := ![0, 0, a]
+private def q37 (a : ℕ) := q1 (a+2) ![1]
+private def q38 (a : ℕ) : Fin 3 → ℕ := ![0, 1, 1]
 private def zeroBeadPage : Fin 3 → Bool := ![false, true, false]
 
 set_option maxHeartbeats 3000000 in
-private def zeroBead (a : ℕ) (h : 0 < a) : Bead := by
-  refine zeroBeadCore.subdivideBead (zeroBeadLen a) (zeroBeadPos a) (zeroBeadOff a) zeroBeadPage
+private def zeroBead (a : ℕ) (h : 0 < a) : q44 := by
+  refine q32.q27 (q25 a) (q37 a) (q38 a) zeroBeadPage
     ?_ ?_ ?_ ?_ ?_ ?_ ?_ rfl ?_
-  · apply beadPos_inj
+  · apply q48
     · simp <;> omega
     · intro i j h'
       fin_cases i <;> fin_cases j <;> simp at h' ⊢ <;> omega
@@ -1669,38 +1651,38 @@ private def zeroBead (a : ℕ) (h : 0 < a) : Bead := by
       fin_cases i <;> simp <;> omega
   · intro v i
     rcases v with v | v
-    · cases v <;> fin_cases i <;> simp [zeroBeadPos, beadPos, zeroBeadLen, zeroBeadOff, slots] <;> omega
-    · fin_cases v <;> fin_cases i <;> simp [zeroBeadPos, beadPos, zeroBeadLen, zeroBeadOff, slots] <;> omega
+    · cases v <;> fin_cases i <;> simp [q37, q1, q25, q38, q29] <;> omega
+    · fin_cases v <;> fin_cases i <;> simp [q37, q1, q25, q38, q29] <;> omega
   · intro i j hij
     simp only [Set.disjoint_left]
     intro u hu hv
-    fin_cases i <;> fin_cases j <;> simp [zeroBeadLen, zeroBeadOff, slots] at hu hv hij <;> omega
+    fin_cases i <;> fin_cases j <;> simp [q25, q38, q29] at hu hv hij <;> omega
   · intro i
-    fin_cases i <;> simp [zeroBeadCore, zeroBeadPos, zeroBeadOff, beadPos] <;> omega
+    fin_cases i <;> simp [q32, q37, q38, q1] <;> omega
   · intro i
-    fin_cases i <;> simp [zeroBeadCore, zeroBeadPos, zeroBeadOff, zeroBeadLen, beadPos] <;> omega
+    fin_cases i <;> simp [q32, q37, q38, q25, q1] <;> omega
   · intro i j hij he a b c d h₁ h₂ h₃
-    fin_cases i <;> fin_cases j <;> simp [zeroBeadPage, zeroBeadCore, zeroBeadPos, zeroBeadOff, zeroBeadLen, Jump, beadPos] at * <;> omega
+    fin_cases i <;> fin_cases j <;> simp [zeroBeadPage, q32, q37, q38, q25, Jump, q1] at * <;> omega
   · intro i j hij he
-    fin_cases i <;> fin_cases j <;> simp [zeroBeadCore, zeroBeadLen, pair, Sym2.eq_iff] at * <;> omega
+    fin_cases i <;> fin_cases j <;> simp [q32, q25, q30, Sym2.eq_iff] at * <;> omega
   · intro i
-    fin_cases i <;> simp [zeroBeadPos, beadPos] <;> omega
+    fin_cases i <;> simp [q37, q1] <;> omega
 
-private theorem zeroBeadMasks1 : zeroBeadCore.masks left right true = {{0, 1}, {0, 2}} := by
+private theorem zeroBeadMasks1 : q32.q56 left right true = {{0, 1}, {0, 2}} := by
   decide +kernel
 
-private theorem zeroBeadMasks0 : zeroBeadCore.masks left right false = {{1}, {2}} := by
+private theorem zeroBeadMasks0 : q32.q56 left right false = {{1}, {2}} := by
   decide +kernel
 
 private theorem zeroBead_counts (a : ℕ) (h : 0 < a) :
     (zeroBead a h).count true = a+2 ∧ (zeroBead a h).count false = a+2 := by
-  constructor <;> unfold zeroBead <;> erw [subdivideBead_spec]
+  constructor <;> unfold zeroBead <;> erw [q22]
   · rw [zeroBeadMasks1]
-    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, zeroBeadLen] <;> omega
+    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, q25] <;> omega
   · rw [zeroBeadMasks0]
-    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, zeroBeadLen] <;> omega
+    simp (disch := decide) [Finset.sum_insert, Fin.prod_univ_succ, q25] <;> omega
 
-private theorem two_nonsquare_mod_three : ¬ IsSquare (2 : ZMod 3) := by
+private theorem q71 : ¬ IsSquare (2 : ZMod 3) := by
   change ¬ ∃ x : ZMod 3, 2 = x * x
   decide +kernel
 private theorem three_nonsquare {p : ℕ} [Fact p.Prime] (hp : p % 12 = 5) : ¬ IsSquare (3 : ZMod p) := by
@@ -1709,12 +1691,12 @@ private theorem three_nonsquare {p : ℕ} [Fact p.Prime] (hp : p % 12 = 5) : ¬ 
     rw [← ZMod.natCast_mod p 3]
     rw [show p % 3 = 2 by omega]
     rfl
-  exact fun h => two_nonsquare_mod_three (he ▸
+  exact fun h => q71 (he ▸
     (ZMod.exists_sq_eq_prime_iff_of_mod_four_eq_one (p := p) (q := 3) (by omega) (by decide)).1 h)
 
 set_option maxHeartbeats 3000000 in
 private theorem pBead {p : ℕ} (h : Nat.Prime p) (hp : p % 12 = 5) (hp' : 5 < p) (z : ZMod p) :
-    ∃ N : Bead, N.width ≤ p ∧ N.count true = p ∧ N.count false ≤ p*p ∧ (N.count false : ZMod p) = z := by
+    ∃ N : q44, N.width ≤ p ∧ N.count true = p ∧ N.count false ≤ p*p ∧ (N.count false : ZMod p) = z := by
   letI : Fact (Nat.Prime p) := ⟨h⟩
   by_cases hz : z = 0
   · let N := zeroBead (p-2) (by omega)
@@ -1729,7 +1711,7 @@ private theorem pBead {p : ℕ} (h : Nat.Prime p) (hp : p % 12 = 5) (hp' : 5 < p
     let d := r.val
     have hd₀ : 0 < d := Nat.pos_of_ne_zero (fun he => hr0 (((ZMod.val_eq_zero r).mp he)))
     have hd₁ : d < p := r.val_lt
-    let N := cycleBead (d-1) (p-d-1) (by omega)
+    let N := q69 (d-1) (p-d-1) (by omega)
     have hN := cycleBead_counts (d-1) (p-d-1) (by omega)
     have hf : N.count false = d*(p-d) := by rw [hN.2]; congr 1 <;> omega
     have hw : N.width ≤ p := by change (d-1)+(p-d-1)+1 ≤ p; omega
@@ -1785,14 +1767,14 @@ private theorem pBead {p : ℕ} (h : Nat.Prime p) (hp : p % 12 = 5) (hp' : 5 < p
       have he : (2:ZMod p)*(t:ZMod p) = u := by simpa using congrArg (fun x : ℕ => (x:ZMod p)) ht
       rw [← he, mul_pow, mul_pow, mul_right_inj' (pow_ne_zero _ h2')] at huZ
       exact huZ
-    have hv : ∃ N : Bead, N.width ≤ p ∧ N.count true = p ∧ N.count false = t*(p-3*t) := by
+    have hv : ∃ N : q44, N.width ≤ p ∧ N.count true = p ∧ N.count false = t*(p-3*t) := by
       by_cases he : t=c
       · let N := hubBead (c-1) (by omega)
         have hN := hubBead_counts (c-1) (by omega)
         refine ⟨N,by change (c-1)+2 ≤ p; omega, by rw [hN.1]; omega, ?_⟩
         rw [hN.2, he, show p-3*c=2 by omega]; omega
-      · let N := triangleBead (t-1) 1 (c-t-1) (by decide)
-        have hN := triangleBead_counts (t-1) 1 (c-t-1) (by decide)
+      · let N := q41 (t-1) 1 (c-t-1) (by decide)
+        have hN := q57 (t-1) 1 (c-t-1) (by decide)
         refine ⟨N, by change (t-1)+1+(c-t-1)+2 ≤ p; omega, by rw [hN.1]; omega, ?_⟩
         rw [hN.2, show t-1+1=t by omega]
         congr 1; omega
@@ -1803,14 +1785,14 @@ private theorem pBead {p : ℕ} (h : Nat.Prime p) (hp : p % 12 = 5) (hp' : 5 < p
   · let t := (c-u)/2
     have ht : u+2*t=c := by dsimp [t]; omega
     have ht1 : t < c := by omega
-    have hv : ∃ N : Bead, N.width ≤ p ∧ N.count true = p ∧ N.count false = 2*c+1+3*t*(c-t) := by
+    have hv : ∃ N : q44, N.width ≤ p ∧ N.count true = p ∧ N.count false = 2*c+1+3*t*(c-t) := by
       by_cases he : t=0
-      · let N := triangleBead 0 (c-1) 0 (by omega)
-        have hN := triangleBead_counts 0 (c-1) 0 (by omega)
+      · let N := q41 0 (c-1) 0 (by omega)
+        have hN := q57 0 (c-1) 0 (by omega)
         refine ⟨N,by change 0+(c-1)+0+2≤p; omega, ?_, ?_⟩
         · rw [hN.1]; omega
         · rw [hN.2,he]; omega
-      · let N := diamondBead (t-1) (c-t-1)
+      · let N := q54 (t-1) (c-t-1)
         have hN := diamondBead_counts (t-1) (c-t-1)
         refine ⟨N, by change (t-1)+(c-t-1)+3 ≤ p; omega, by rw [hN.1]; omega, ?_⟩
         rw [hN.2, show t-1+1=t by omega, show c-t-1+1=c-t by omega,
@@ -1832,19 +1814,19 @@ private theorem pBead {p : ℕ} (h : Nat.Prime p) (hp : p % 12 = 5) (hp' : 5 < p
       push_cast
       linear_combination -3*huZ + ((c:ZMod p)+2)*hcz
 
-end Wiring
+end q0
 
 open ArithmeticFunction.vonMangoldt Filter
 
-private abbrev goodPrime (p : ℕ) := p.Prime ∧ (p : ZMod 12) = 5
+private abbrev q47 (p : ℕ) := p.Prime ∧ (p : ZMod 12) = 5
 
-private def primeMass (x : ℝ) (p : ℕ) : ℝ :=
-  if goodPrime p then Real.log p / (p : ℝ)^x else 0
+private def q12 (x : ℝ) (p : ℕ) : ℝ :=
+  if q47 p then Real.log p / (p : ℝ)^x else 0
 
 set_option maxHeartbeats 3000000 in
 private theorem mass_bounds : ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ Set.Ioc (1 : ℝ) 2,
-    Summable (primeMass x) ∧
-    |(∑' p, primeMass x p) - 1/(4*(x-1))| ≤ C := by
+    Summable (q12 x) ∧
+    |(∑' p, q12 x p) - 1/(4*(x-1))| ≤ C := by
   let a : ZMod 12 := 5
   have ha : IsUnit a := by decide
   let F (x : ℝ) := (LFunctionResidueClassAux a (x : ℂ)).re
@@ -1868,14 +1850,14 @@ private theorem mass_bounds : ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ Set.Ioc (1 : �
     apply tsum_congr; intro n; by_cases h : n = 0 <;> simp [h]
   let b (n : ℕ) := (if n.Prime then 0 else residueClass a n) / (n : ℝ)^x
   have hn (n) : 0 ≤ b n := by dsimp [b]; positivity [residueClass_nonneg a n]
-  have h0 (n) : 0 ≤ primeMass x n := by
-    unfold primeMass
+  have h0 (n) : 0 ≤ q12 x n := by
+    unfold q12
     split_ifs with h
     · positivity [Real.log_nonneg (show (1:ℝ) ≤ n by exact_mod_cast h.1.one_lt.le)]
     · rfl
-  have hadd (n : ℕ) : primeMass x n + b n = residueClass a n / (n : ℝ)^x := by
+  have hadd (n : ℕ) : q12 x n + b n = residueClass a n / (n : ℝ)^x := by
     by_cases h : n.Prime <;> by_cases hh : (n : ZMod 12) = 5 <;>
-      simp [primeMass,b,goodPrime,h,hh,a,residueClass, ArithmeticFunction.vonMangoldt_apply_prime]
+      simp [q12,b,q47,h,hh,a,residueClass, ArithmeticFunction.vonMangoldt_apply_prime]
   have hp := Summable.of_nonneg_of_le h0 (fun n => by linarith [hadd n, hn n]) hs
   have hb (n : ℕ) : b n ≤ (if n.Prime then 0 else residueClass a n) / (n : ℝ) := by
     rcases n.eq_zero_or_pos with rfl | hn
@@ -1885,7 +1867,7 @@ private theorem mass_bounds : ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ Set.Ioc (1 : �
       exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn) hx.1.le
   have hsb := Summable.of_nonneg_of_le hn hb (summable_residueClass_non_primes_div a)
   have H := hsb.tsum_le_tsum hb (summable_residueClass_non_primes_div a)
-  have eq : (∑' n : ℕ, (primeMass x n + b n)) = ∑' n : ℕ, residueClass a n / (n:ℝ)^x := tsum_congr hadd
+  have eq : (∑' n : ℕ, (q12 x n + b n)) = ∑' n : ℕ, residueClass a n / (n:ℝ)^x := tsum_congr hadd
   rw [hp.tsum_add hsb,he] at eq
   have hF' := hB _ (Set.mem_image_of_mem _ (Set.mem_Icc_of_Ioc hx))
   have hB' := le_abs_self B
@@ -1896,7 +1878,7 @@ private theorem mass_bounds : ∃ C : ℝ, 0 ≤ C ∧ ∀ x ∈ Set.Ioc (1 : �
 
 set_option maxHeartbeats 3000000 in
 private theorem enough_primes : ∃ K A : ℕ, ∀ n : ℕ,
-    n+1 ≤ ((Finset.range (A*(n+1)^K+1)).filter fun p => goodPrime p ∧ 5 < p).card := by
+    n+1 ≤ ((Finset.range (A*(n+1)^K+1)).filter fun p => q47 p ∧ 5 < p).card := by
   classical
   obtain ⟨C,hC,h⟩ := mass_bounds
   let R : ℝ := Real.exp 2
@@ -1904,7 +1886,7 @@ private theorem enough_primes : ∃ K A : ℕ, ∀ n : ℕ,
   have hR : 0 < R := Real.exp_pos _
   have hK0 : (0:ℝ) < K := by linarith
   let B := K*K
-  let S (n : ℕ) := (Finset.range (n^B+1)).filter (fun p => goodPrime p ∧ n^2 < p)
+  let S (n : ℕ) := (Finset.range (n^B+1)).filter (fun p => q47 p ∧ n^2 < p)
   have hmain : ∀ᶠ n : ℕ in atTop, n+1 ≤ (S n).card := by
     have H := Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
     filter_upwards [H.eventually_ge_atTop (1+(R+2)*C), eventually_ge_atTop (B+B+6)] with n hn hn'
@@ -1929,7 +1911,7 @@ private theorem enough_primes : ∃ K A : ℕ, ∀ n : ℕ,
     obtain ⟨hs₂,ha₂⟩ := h _ h2
     obtain ⟨hs₃,ha₃⟩ := h _ h3
     have hn0 : (0:ℝ) < n := by exact_mod_cast (show 0 < n by omega)
-    let F (x : ℝ) := ∑' p, primeMass x p
+    let F (x : ℝ) := ∑' p, q12 x p
     have exp_le : Real.exp (-(K:ℝ)/2) ≤ 2/(K:ℝ) := by
       rw [show -(K:ℝ)/2 = -((K:ℝ)/2) by ring, Real.exp_neg]
       have := Real.add_one_le_exp ((K:ℝ)/2)
@@ -1943,15 +1925,15 @@ private theorem enough_primes : ∃ K A : ℕ, ∀ n : ℕ,
       simp only [div_eq_mul_inv, ← Real.exp_neg]
       rw [mul_left_comm, ← Real.exp_add]
       congr 2; ring
-    have hpw (p : ℕ) : primeMass (1+δ) p ≤
-        R * primeMass (1+ε) p + (2/(K:ℝ)) * primeMass (1+δ/2) p + (if p ∈ S n then w else 0) := by
-      by_cases hg : goodPrime p
+    have hpw (p : ℕ) : q12 (1+δ) p ≤
+        R * q12 (1+ε) p + (2/(K:ℝ)) * q12 (1+δ/2) p + (if p ∈ S n then w else 0) := by
+      by_cases hg : q47 p
       · have hp : (0:ℝ) < p := by exact_mod_cast hg.1.pos
         have hpp : (1:ℝ) ≤ p := by exact_mod_cast hg.1.one_lt.le
         have hpl := Real.log_nonneg hpp
         have hA : 0 ≤ R * (Real.log (p:ℝ) / (p:ℝ)^(1+ε)) := by positivity
         have hB : 0 ≤ (2/(K:ℝ)) * (Real.log (p:ℝ) / (p:ℝ)^(1+δ/2)) := by positivity
-        simp only [primeMass, if_pos hg]
+        simp only [q12, if_pos hg]
         by_cases hsmall : p ≤ n^2
         · have hh : Real.log (p:ℝ) ≤ 2*L := by
             have := Real.strictMonoOn_log.monotoneOn (Set.mem_Ioi.mpr hp) (Set.mem_Ioi.mpr (by positivity : 0 < (n:ℝ)^2))
@@ -1991,7 +1973,7 @@ private theorem enough_primes : ∃ K A : ℕ, ∀ n : ℕ,
           conv_lhs => rw [← Real.rpow_one (p:ℝ)]
           exact Real.rpow_le_rpow_of_exponent_le hpp (by linarith)
         exact (div_le_div₀ (by positivity) hlog (by positivity) hpow).trans (by linarith)
-      · simp only [primeMass, if_neg hg, mul_zero, add_zero, zero_add]
+      · simp only [q12, if_neg hg, mul_zero, add_zero, zero_add]
         have hw : 0 ≤ w := by dsimp [w]; positivity
         split <;> positivity
     have hs₄ : Summable (fun p : ℕ => if p ∈ S n then w else 0) :=
@@ -2000,8 +1982,8 @@ private theorem enough_primes : ∃ K A : ℕ, ∀ n : ℕ,
     have eqw : (∑' p : ℕ, if p ∈ S n then w else 0) = ((S n).card:ℝ)*w := by
       rw [tsum_eq_sum (s := S n) (fun p hp => if_neg hp)]
       simp
-    change (∑' p, primeMass (1+δ) p) ≤
-      ∑' p, ((R * primeMass (1+ε) p + (2/(K:ℝ)) * primeMass (1+δ/2) p) + (if p ∈ S n then w else 0)) at hh
+    change (∑' p, q12 (1+δ) p) ≤
+      ∑' p, ((R * q12 (1+ε) p + (2/(K:ℝ)) * q12 (1+δ/2) p) + (if p ∈ S n then w else 0)) at hh
     rw [Summable.tsum_add ((hs₂.mul_left R).add (hs₃.mul_left _)) hs₄,
       Summable.tsum_add (hs₂.mul_left R) (hs₃.mul_left _), tsum_mul_left, tsum_mul_left, eqw] at hh
     have e₁ : 1 / (4 * (1+δ-1)) = K*L/4 := by dsimp [δ]; field_simp; ring
@@ -2048,9 +2030,9 @@ private theorem enough_primes : ∃ K A : ℕ, ∀ n : ℕ,
     m^B ≤ ((T+6)*(n+1))^B := Nat.pow_le_pow_left hm' _
     _ ≤ ((T+6)^B+1)*(n+1)^B := by rw [Nat.mul_pow]; exact Nat.mul_le_mul_right _ (Nat.le_succ _)
 
-namespace Wiring
+namespace q0
 
-private theorem closed_at_size (N : Bead) (k m : ℕ) (hm : Nat.card N.X+k+4 ≤ m) :
+private theorem closed_at_size (N : q44) (k m : ℕ) (hm : Nat.card N.X+k+4 ≤ m) :
     ∃ G : SimpleGraph (Fin m), IsPlanar G ∧ spanningTreeCount G = (k+2)*N.count true+N.count false := by
   have h : Nat.card N.X+k+(m-(Nat.card N.X+k+4))+4 = m := by omega
   rw [← h]
@@ -2066,22 +2048,22 @@ private theorem small (m i : ℕ) (hm : 2 ≤ m) (hmi : i+1 ≤ m) (hi : i ≠ 2
     refine ⟨G, Pages.planar ⟨Fin.val,Fin.val_injective,fun _ _ => false,by simp,?_⟩, Nat.card_eq_zero.mpr (Or.inl he)⟩
     simp [G]
   rcases i with _ | i
-  · let W := line (m-2)
+  · let W := q24 (m-2)
     let ψ : Bool ⊕ Fin (m-2) ≃ Fin m := Fintype.equivFinOfCardEq (by simp; omega)
-    let D := (lineLayout (m-2)).relabel ψ
-    have hW : Function.Injective (W.relabel ψ).pair := relabel_pair_inj _ _ (line_simple _)
-    refine ⟨(W.relabel ψ).graph Set.univ,D.planar hW,?_⟩
-    rw [card_trees _ hW (fun i h => (D.forward i).ne (congrArg D.pos h)) (ψ left) (ψ right), count_relabel]
+    let D := (lineLayout (m-2)).q17 ψ
+    have hW : Function.Injective (W.q17 ψ).q30 := q53 _ _ (q63 _)
+    refine ⟨(W.q17 ψ).q2 Set.univ,D.planar hW,?_⟩
+    rw [card_trees _ hW (fun i h => (D.forward i).ne (congrArg D.pos h)) (ψ left) (ψ right), q66]
     exact count_line _ true
   · have hi' : 3 ≤ i+2 := by omega
-    obtain ⟨G,hG,hc⟩ := closed_at_size (pathBead (i-1)) 0 m (by change Nat.card (Fin (i-1))+0+4 ≤ m; rw [Nat.card_fin]; omega)
+    obtain ⟨G,hG,hc⟩ := closed_at_size (q36 (i-1)) 0 m (by change Nat.card (Fin (i-1))+0+4 ≤ m; rw [Nat.card_fin]; omega)
     refine ⟨G,hG,?_⟩
-    rw [hc,pathBead_count,pathBead_count]
+    rw [hc,q60,q60]
     simp; omega
 
 set_option maxHeartbeats 3000000 in
 private theorem necklace {n B : ℕ} (p : Fin (n+1) → ℕ) (inj : Function.Injective p)
-    (hp : ∀ i, goodPrime (p i) ∧ 5 < p i ∧ p i ≤ B)
+    (hp : ∀ i, q47 (p i) ∧ 5 < p i ∧ p i ≤ B)
     (a T m : ℕ) (hA : (n+1)*B+2 ≤ a)
     (hT : a*(∏ i, p i) ≤ T) (hT' : T ≤ a*B*(∏ i,p i))
     (hm : a*B+(n+1)*(B+1)+4 ≤ m) :
@@ -2109,7 +2091,7 @@ private theorem necklace {n B : ℕ} (p : Fin (n+1) → ℕ) (inj : Function.Inj
     simpa using eq) (hp i).2.1 ((T : ZMod (p i))/(Q i : ZMod (p i)))
   choose N hw ht hf hz using H
   have hW (i) : (N i).width ≤ B := (hw i).trans (hp i).2.2
-  let S := seriesBead N B hB hW
+  let S := q52 N B hB hW
   have hc := seriesBead_counts N B hB hW
   have sc : S.count true = P := by rw [hc.1]; simp [ht, P]
   have sf : S.count false = ∑ i, Q i * (N i).count false := by
@@ -2180,7 +2162,7 @@ private theorem necklace {n B : ℕ} (p : Fin (n+1) → ℕ) (inj : Function.Inj
 
 set_option maxHeartbeats 3000000 in
 private theorem realize {n B : ℕ} (s : Finset ℕ) (hn : n+1 ≤ s.card)
-    (hs : ∀ p ∈ s, goodPrime p ∧ 5 < p ∧ p ≤ B) (i : ℕ) (hi : i < 2^n) (hi2 : i ≠ 2) :
+    (hs : ∀ p ∈ s, q47 p ∧ 5 < p ∧ p ≤ B) (i : ℕ) (hi : i < 2^n) (hi2 : i ≠ 2) :
     let a := (n+1)*B+2
     ∃ G : SimpleGraph (Fin (a*B+(n+1)*(B+1)+4)), IsPlanar G ∧ spanningTreeCount G = i := by
   classical
@@ -2231,7 +2213,7 @@ private theorem realize {n B : ℕ} (s : Finset ℕ) (hn : n+1 ≤ s.card)
     (Nat.add_le_add_right (Nat.mul_le_mul_right B (by dsimp [r]; omega)) _)
     (pP.symm ▸ htI) (pP.symm ▸ hT') (by dsimp [m]; gcongr; dsimp [r]; omega)
 
-end Wiring
+end q0
 
 end
 end OMA.Mo474763
@@ -2270,7 +2252,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_474763.main := by
         D*(n+1+1)^q ≤ D*(2*(n+1))^q := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hn _)
         _ = (D*2^q)*(n+1)^q := by rw [Nat.mul_pow]; dsimp [D]; ring
         _ ≤ _ := Nat.le_add_right _ _
-  · apply Wiring.realize ((Finset.range (B+1)).filter fun p => goodPrime p ∧ 5 < p) (h n) _ i hi hi2
+  · apply q0.realize ((Finset.range (B+1)).filter fun p => q47 p ∧ 5 < p) (h n) _ i hi hi2
     intro p hp
     obtain ⟨h₁,h₂⟩ := Finset.mem_filter.mp hp
     exact ⟨h₂.1,h₂.2,Nat.le_of_lt_succ (Finset.mem_range.mp h₁)⟩

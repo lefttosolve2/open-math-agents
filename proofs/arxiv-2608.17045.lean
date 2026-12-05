@@ -16,28 +16,28 @@ Table: https://wwwhomes.uni-bielefeld.de/achim/HCN/
 
 namespace HCN
 
-def profileValue (ps es : List ℕ) : ℕ := (ps.zipWith (· ^ ·) es).prod
-def profileTau (es : List ℕ) : ℕ := (es.map (·+1)).prod
+def r0 (ps es : List ℕ) : ℕ := (ps.zipWith (· ^ ·) es).prod
+def r6 (es : List ℕ) : ℕ := (es.map (·+1)).prod
 
-structure ScoreRow where
+structure r4 where
   prime : ℕ
   center : ℕ
   weights : List ℕ
 
-def scoreScale : ℕ := 4096
-def scoreCap : ℕ := 11881
+def r3 : ℕ := 4096
+def r8 : ℕ := 11881
 
-def recordH : ℕ := 1762535618477653737991840481952590966940651576262747381115049225782332306991616654181274539986256419497891273105711480786681542326823308639709118428296671978001593393879999346121727760662167556589494782061440942321807359059167629420142673670539182759175140828668887502743222400000
+def r11 : ℕ := 1762535618477653737991840481952590966940651576262747381115049225782332306991616654181274539986256419497891273105711480786681542326823308639709118428296671978001593393879999346121727760662167556589494782061440942321807359059167629420142673670539182759175140828668887502743222400000
 
-def recordK : ℕ := 1853461935315196561380677149180911352188304682319056984100712680438789012218346597344277632277017212806456780950553573824385881635250157052452663543320002264528178353421399139474444631804933508058775716458596106573381546712657697268622635968044679350217080627941856479019064320000
+def r5 : ℕ := 1853461935315196561380677149180911352188304682319056984100712680438789012218346597344277632277017212806456780950553573824385881635250157052452663543320002264528178353421399139474444631804933508058775716458596106573381546712657697268622635968044679350217080627941856479019064320000
 
-def countH : ℕ := 78069428453607717662223843870029905920
+def r15 : ℕ := 78069428453607717662223843870029905920
 
 def countK : ℕ := 78596175307520553825427768952959795200
 
 /-- Each row stores a prime, the exponent maximizing the local score, and integer lower bounds on
 its score loss at successive exponents. The scale is 4096. -/
-def scoreRows : List ScoreRow := [
+def r10 : List r4 := [
   ⟨2, 12, [11882, 11882, 11882, 11882, 11882, 11882, 11882, 11882, 11882, 11882, 7735, 4948, 4096, 4223, 5261, 7730, 11882]⟩,
   ⟨3, 7, [11882, 11882, 11882, 11882, 11882, 11882, 7072, 4096, 4248, 6976, 11882]⟩,
   ⟨5, 5, [11882, 11882, 11882, 11882, 5574, 4096, 8535, 11882]⟩,
@@ -161,46 +161,46 @@ def scoreRows : List ScoreRow := [
   ⟨661, 0, [4096, 5689, 11882]⟩
 ]
 
-def scorePrimes : List ℕ := scoreRows.map ScoreRow.prime
+def r1 : List ℕ := r10.map r4.prime
 
 end HCN
 
 namespace HCN
 
-def rowWeight (r : ScoreRow) (e : ℕ) := r.weights[e]?.getD (scoreCap+1)
-def denom (r : ScoreRow) (e : ℕ) := (e+1)^37 * (r.prime^r.center)^4
-def numer (r : ScoreRow) (e : ℕ) := (r.center+1)^37 * (r.prime^e)^4
-def rowBound (r : ScoreRow) (e : ℕ) : Bool :=
-  decide (scoreScale ≤ rowWeight r e ∧ rowWeight r e * denom r e ≤ scoreScale * numer r e)
+def r9 (r : r4) (e : ℕ) := r.weights[e]?.getD (r8+1)
+def r26 (r : r4) (e : ℕ) := (e+1)^37 * (r.prime^r.center)^4
+def r38 (r : r4) (e : ℕ) := (r.center+1)^37 * (r.prime^e)^4
+def rowBound (r : r4) (e : ℕ) : Bool :=
+  decide (r3 ≤ r9 r e ∧ r9 r e * r26 r e ≤ r3 * r38 r e)
 
 /-- Check the tabulated lower bounds and the one-step slope from which later losses increase. -/
-def rowGood (r : ScoreRow) : Bool :=
+def r21 (r : r4) : Bool :=
   decide (0 < r.prime ∧ (r.weights.length+2)^37 ≤ r.prime^4*(r.weights.length+1)^37) &&
     (List.range (r.weights.length+1)).all (rowBound r)
 
-def costStep (c : ℕ) (r : ScoreRow) (e : ℕ) := c * rowWeight r e / scoreScale
+def r12 (c : ℕ) (r : r4) (e : ℕ) := c * r9 r e / r3
 
-def finalCost (c : ℕ) : List ScoreRow → List ℕ → ℕ
+def r13 (c : ℕ) : List r4 → List ℕ → ℕ
   | [], _ => c
-  | r :: rs, [] => finalCost (costStep c r 0) rs []
-  | r :: rs, e :: es => finalCost (costStep c r e) rs es
+  | r :: rs, [] => r13 (r12 c r 0) rs []
+  | r :: rs, e :: es => r13 (r12 c r e) rs es
 
-def baseCount (rs : List ScoreRow) := profileTau (rs.map ScoreRow.center)
-def baseValue (rs : List ScoreRow) := profileValue (rs.map ScoreRow.prime) (rs.map ScoreRow.center)
+def r18 (rs : List r4) := r6 (rs.map r4.center)
+def r17 (rs : List r4) := r0 (rs.map r4.prime) (rs.map r4.center)
 
 def recordOK (v d : ℕ) : Bool :=
-  decide ((countH ≤ d → recordH ≤ v) ∧ (countH < d → recordK ≤ v))
+  decide ((r15 ≤ d → r11 ≤ v) ∧ (r15 < d → r5 ≤ v))
 
 /-- Check each feasible positive exponent prefix. A prefix may stop at any prime. Its divisor count
 and integer value are tested before extending it by the next prime. -/
-def searchRows : List ScoreRow → ℕ → ℕ → ℕ → Bool
-  | [], c, v, d => decide (scoreCap < c ∨ recordK < v) || recordOK v d
+def r19 : List r4 → ℕ → ℕ → ℕ → Bool
+  | [], c, v, d => decide (r8 < c ∨ r5 < v) || recordOK v d
   | r :: rs, c, v, d =>
-    decide (scoreCap < c ∨ recordK < v) ||
+    decide (r8 < c ∨ r5 < v) ||
     (recordOK v d && ((List.range r.weights.length).all fun j =>
       let e := j+1
-      let cost := costStep c r e
-      decide (scoreCap < cost) || searchRows rs cost (v*r.prime^e) (d*(e+1))))
+      let cost := r12 c r e
+      decide (r8 < cost) || r19 rs cost (v*r.prime^e) (d*(e+1))))
 
 end HCN
 
@@ -217,18 +217,18 @@ private theorem step_growth {p q e t : ℕ} (h : (q+2)^t ≤ p^4*(q+1)^t) (he : 
     _ ≤ (p^4*(q+1)^t)*(e+1)^t := Nat.mul_le_mul_right _ h
     _ = _ := by simp only [Nat.mul_comm, Nat.mul_left_comm]
 
-private theorem all_weights {r : ScoreRow} (h : rowGood r = true) (e : ℕ) :
-    scoreScale ≤ rowWeight r e ∧ rowWeight r e * denom r e ≤ scoreScale * numer r e := by
+private theorem all_weights {r : r4} (h : r21 r = true) (e : ℕ) :
+    r3 ≤ r9 r e ∧ r9 r e * r26 r e ≤ r3 * r38 r e := by
   obtain ⟨hh,hr⟩ := Bool.and_eq_true_iff.mp h
   obtain ⟨_,hg⟩ := of_decide_eq_true hh
   have hpre (j : ℕ) (hj : j ≤ r.weights.length) :
-      scoreScale ≤ rowWeight r j ∧ rowWeight r j * denom r j ≤ scoreScale * numer r j :=
+      r3 ≤ r9 r j ∧ r9 r j * r26 r j ≤ r3 * r38 r j :=
     of_decide_eq_true (List.all_eq_true.mp hr _ (List.mem_range.mpr (by omega)))
   by_cases he : e ≤ r.weights.length
   · exact hpre _ he
   · have qle : r.weights.length ≤ e := by omega
-    have hout (t : ℕ) (ht : r.weights.length ≤ t) : rowWeight r t = scoreCap + 1 := by
-      simp [rowWeight, List.getElem?_eq_none ht]
+    have hout (t : ℕ) (ht : r.weights.length ≤ t) : r9 r t = r8 + 1 := by
+      simp [r9, List.getElem?_eq_none ht]
     rw [hout e qle]
     refine ⟨by decide, ?_⟩
     clear he
@@ -238,42 +238,42 @@ private theorem all_weights {r : ScoreRow} (h : rowGood r = true) (e : ℕ) :
       simpa only [hout _ le_rfl] using hbase
     | succ e hqe ih =>
       have hstep := step_growth hg hqe
-      change (scoreCap+1)*((e+2)^37 * (r.prime^r.center)^4) ≤
-        scoreScale*((r.center+1)^37*(r.prime^(e+1))^4)
+      change (r8+1)*((e+2)^37 * (r.prime^r.center)^4) ≤
+        r3*((r.center+1)^37*(r.prime^(e+1))^4)
       calc
-        _ ≤ (scoreCap+1)*((r.prime^4*(e+1)^37)*(r.prime^r.center)^4) :=
+        _ ≤ (r8+1)*((r.prime^4*(e+1)^37)*(r.prime^r.center)^4) :=
           Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ hstep)
-        _ = ((scoreCap+1)*denom r e)*r.prime^4 := by simp only [denom, Nat.mul_comm, Nat.mul_left_comm]
-        _ ≤ (scoreScale * numer r e)*r.prime^4 := Nat.mul_le_mul_right _ ih
-        _ = _ := by simp only [numer, pow_succ r.prime e, Nat.mul_pow, Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc]
+        _ = ((r8+1)*r26 r e)*r.prime^4 := by simp only [r26, Nat.mul_comm, Nat.mul_left_comm]
+        _ ≤ (r3 * r38 r e)*r.prime^4 := Nat.mul_le_mul_right _ ih
+        _ = _ := by simp only [r38, pow_succ r.prime e, Nat.mul_pow, Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc]
 
-private theorem step_lower {r : ScoreRow} (h : rowGood r = true) (c e : ℕ) :
-    c ≤ costStep c r e :=
-  (Nat.le_div_iff_mul_le (by decide : 0 < scoreScale)).mpr
+private theorem r36 {r : r4} (h : r21 r = true) (c e : ℕ) :
+    c ≤ r12 c r e :=
+  (Nat.le_div_iff_mul_le (by decide : 0 < r3)).mpr
     (Nat.mul_le_mul_left _ (all_weights h e).1)
 
-private theorem step_upper {r : ScoreRow} (h : rowGood r = true) (c e : ℕ) :
-    costStep c r e * denom r e ≤ c * numer r e := by
-  refine Nat.le_of_mul_le_mul_right ?_ (by decide : 0 < scoreScale)
+private theorem step_upper {r : r4} (h : r21 r = true) (c e : ℕ) :
+    r12 c r e * r26 r e ≤ c * r38 r e := by
+  refine Nat.le_of_mul_le_mul_right ?_ (by decide : 0 < r3)
   calc
-    _ = (costStep c r e * scoreScale)*denom r e := by ac_rfl
-    _ ≤ (c*rowWeight r e)*denom r e :=
+    _ = (r12 c r e * r3)*r26 r e := by ac_rfl
+    _ ≤ (c*r9 r e)*r26 r e :=
       Nat.mul_le_mul_right _ (Nat.div_mul_le_self _ _)
-    _ = c*(rowWeight r e*denom r e) := Nat.mul_assoc _ _ _
-    _ ≤ c*(scoreScale*numer r e) := Nat.mul_le_mul_left _ (all_weights h e).2
+    _ = c*(r9 r e*r26 r e) := Nat.mul_assoc _ _ _
+    _ ≤ c*(r3*r38 r e) := Nat.mul_le_mul_left _ (all_weights h e).2
     _ = _ := by simp only [Nat.mul_comm, Nat.mul_left_comm]
 
-private theorem final_lower (c : ℕ) (rs : List ScoreRow) (es : List ℕ)
-    (hg : rs.all rowGood = true) : c ≤ finalCost c rs es := by
+private theorem final_lower (c : ℕ) (rs : List r4) (es : List ℕ)
+    (hg : rs.all r21 = true) : c ≤ r13 c rs es := by
   induction rs generalizing c es with
   | nil => exact le_rfl
   | cons r rs ih =>
     obtain ⟨hr, hrest⟩ := Bool.and_eq_true_iff.mp hg
     cases es with
-    | nil => exact (step_lower hr c 0).trans (ih _ _ hrest)
-    | cons e es => exact (step_lower hr c e).trans (ih _ _ hrest)
+    | nil => exact (r36 hr c 0).trans (ih _ _ hrest)
+    | cons e es => exact (r36 hr c e).trans (ih _ _ hrest)
 
-private theorem combine_cost {f d' c' n' d c n : ℕ}
+private theorem r43 {f d' c' n' d c n : ℕ}
     (hr : f*d' ≤ c'*n') (hs : c'*d ≤ c*n) : f*(d*d') ≤ c*(n*n') := by
   calc
     _ = (f*d')*d := by ac_rfl
@@ -282,32 +282,32 @@ private theorem combine_cost {f d' c' n' d c n : ℕ}
     _ ≤ (c*n)*n' := Nat.mul_le_mul_right _ hs
     _ = _ := Nat.mul_assoc _ _ _
 
-def totalDen (rs : List ScoreRow) (es : List ℕ) := profileTau es ^ 37 * baseValue rs ^ 4
-def totalNum (rs : List ScoreRow) (es : List ℕ) :=
-  baseCount rs ^ 37 * profileValue (rs.map ScoreRow.prime) es ^ 4
+def r40 (rs : List r4) (es : List ℕ) := r6 es ^ 37 * r17 rs ^ 4
+def r39 (rs : List r4) (es : List ℕ) :=
+  r18 rs ^ 37 * r0 (rs.map r4.prime) es ^ 4
 
 /-- Multiplying the row inequalities bounds the accumulated rounded cost by the ratio of
 the optimal score to the candidate score, where the score is the divisor count^37 / value^4. -/
-private theorem final_upper (c : ℕ) (rs : List ScoreRow) (es : List ℕ) (hlen : es.length ≤ rs.length)
-    (hg : rs.all rowGood = true) : finalCost c rs es * totalDen rs es ≤ c * totalNum rs es := by
+private theorem final_upper (c : ℕ) (rs : List r4) (es : List ℕ) (hlen : es.length ≤ rs.length)
+    (hg : rs.all r21 = true) : r13 c rs es * r40 rs es ≤ c * r39 rs es := by
   induction rs generalizing c es with
   | nil =>
     have hz : es = [] := List.length_eq_zero_iff.mp (by simpa using hlen)
     subst es
-    simp [finalCost, totalDen, totalNum, baseCount, baseValue, profileTau, profileValue]
+    simp [r13, r40, r39, r18, r17, r6, r0]
   | cons r rs ih =>
     obtain ⟨hr, hrest⟩ := Bool.and_eq_true_iff.mp hg
     cases es with
     | nil =>
-      have t := combine_cost (ih (costStep c r 0) [] (by simp) hrest) (step_upper hr c 0)
-      simpa only [finalCost, totalDen, totalNum, baseCount, baseValue, profileTau, profileValue,
-        denom, numer, List.map_cons, List.zipWith_cons_cons, List.prod_cons, List.map_nil,
+      have t := r43 (ih (r12 c r 0) [] (by simp) hrest) (step_upper hr c 0)
+      simpa only [r13, r40, r39, r18, r17, r6, r0,
+        r26, r38, List.map_cons, List.zipWith_cons_cons, List.prod_cons, List.map_nil,
         List.zipWith_nil_right, List.prod_nil, one_pow, zero_add, pow_zero, one_mul, mul_one,
         Nat.mul_pow, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using t
     | cons e es =>
-      have t := combine_cost (ih (costStep c r e) es (by simpa using hlen) hrest) (step_upper hr c e)
-      simpa only [finalCost, totalDen, totalNum, baseCount, baseValue, profileTau, profileValue,
-        denom, numer, List.map_cons, List.zipWith_cons_cons, List.prod_cons,
+      have t := r43 (ih (r12 c r e) es (by simpa using hlen) hrest) (step_upper hr c e)
+      simpa only [r13, r40, r39, r18, r17, r6, r0,
+        r26, r38, List.map_cons, List.zipWith_cons_cons, List.prod_cons,
         Nat.mul_pow, Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using t
 
 end HCN
@@ -317,61 +317,61 @@ end HCN
 
 namespace HCN
 
-private theorem profile_positive {rs : List ScoreRow} (hg : rs.all rowGood = true) (es : List ℕ) :
-    0 < profileValue (rs.map ScoreRow.prime) es := by
+private theorem r23 {rs : List r4} (hg : rs.all r21 = true) (es : List ℕ) :
+    0 < r0 (rs.map r4.prime) es := by
   induction rs generalizing es with
-  | nil => simp [profileValue]
+  | nil => simp [r0]
   | cons r rs ih =>
     cases es with
-    | nil => simp [profileValue]
+    | nil => simp [r0]
     | cons e es =>
       obtain ⟨hr,hrest⟩ := Bool.and_eq_true_iff.mp hg
       have hp : 0 < r.prime := (of_decide_eq_true (Bool.and_eq_true_iff.mp hr).1).1
       exact Nat.mul_pos (Nat.pow_pos hp) (ih hrest es)
 
-private theorem search_sound {rs : List ScoreRow} (hg : rs.all rowGood = true)
+private theorem search_sound {rs : List r4} (hg : rs.all r21 = true)
     (es : List ℕ) (hl : es.length ≤ rs.length) (hp : ∀ e ∈ es, 0 < e)
-    {c v d : ℕ} (hstart : scoreScale ≤ c) (hfin : finalCost c rs es ≤ scoreCap)
-    (hsize : v * profileValue (rs.map ScoreRow.prime) es ≤ recordK)
-    (checked : searchRows rs c v d = true) :
-    recordOK (v*profileValue (rs.map ScoreRow.prime) es) (d*profileTau es) = true := by
-  have hv : v ≤ recordK := (Nat.le_mul_of_pos_right _ (profile_positive hg es)).trans hsize
-  have hc : c ≤ scoreCap := (final_lower c rs es hg).trans hfin
-  have hneg : decide (scoreCap < c ∨ recordK < v) = false := decide_eq_false (by omega)
+    {c v d : ℕ} (hstart : r3 ≤ c) (hfin : r13 c rs es ≤ r8)
+    (hsize : v * r0 (rs.map r4.prime) es ≤ r5)
+    (checked : r19 rs c v d = true) :
+    recordOK (v*r0 (rs.map r4.prime) es) (d*r6 es) = true := by
+  have hv : v ≤ r5 := (Nat.le_mul_of_pos_right _ (r23 hg es)).trans hsize
+  have hc : c ≤ r8 := (final_lower c rs es hg).trans hfin
+  have hneg : decide (r8 < c ∨ r5 < v) = false := decide_eq_false (by omega)
   induction rs generalizing es c v d with
   | nil =>
     have he : es = [] := List.length_eq_zero_iff.mp (by simpa using hl)
     subst es
-    simpa [searchRows, hneg, profileValue, profileTau] using checked
+    simpa [r19, hneg, r0, r6] using checked
   | cons r rs ih =>
-    simp only [searchRows, hneg, Bool.false_or] at checked
+    simp only [r19, hneg, Bool.false_or] at checked
     obtain ⟨ hhere,hkids ⟩ := Bool.and_eq_true_iff.mp checked
     cases es with
-    | nil => simpa [profileValue, profileTau] using hhere
+    | nil => simpa [r0, r6] using hhere
     | cons e es =>
       obtain ⟨hr,hg'⟩ := Bool.and_eq_true_iff.mp hg
-      have hnext : costStep c r e ≤ scoreCap :=
-        (final_lower (costStep c r e) rs es hg').trans hfin
+      have hnext : r12 c r e ≤ r8 :=
+        (final_lower (r12 c r e) rs es hg').trans hfin
       have hepos := hp e (.head _)
       have helen : e < r.weights.length := by
         by_contra! he
-        have hx : rowWeight r e = scoreCap+1 := by
-          simp [rowWeight, List.getElem?_eq_none he]
-        have hx' : rowWeight r e ≤ costStep c r e :=
-          (Nat.le_div_iff_mul_le (by decide : 0 < scoreScale)).mpr
+        have hx : r9 r e = r8+1 := by
+          simp [r9, List.getElem?_eq_none he]
+        have hx' : r9 r e ≤ r12 c r e :=
+          (Nat.le_div_iff_mul_le (by decide : 0 < r3)).mpr
             (by rw [Nat.mul_comm]; exact Nat.mul_le_mul_right _ hstart)
         omega
       have kk := List.all_eq_true.mp hkids (e-1) (List.mem_range.mpr (by omega))
-      simp only [Nat.sub_add_cancel hepos, decide_eq_false (by omega : ¬ scoreCap < costStep c r e),
+      simp only [Nat.sub_add_cancel hepos, decide_eq_false (by omega : ¬ r8 < r12 c r e),
         Bool.false_or] at kk
-      have hs' : (v*r.prime^e)*profileValue (rs.map ScoreRow.prime) es ≤ recordK := by
-        simpa [profileValue,Nat.mul_assoc] using hsize
-      have vv : v*r.prime^e ≤ recordK :=
-        (Nat.le_mul_of_pos_right _ (profile_positive hg' es)).trans hs'
+      have hs' : (v*r.prime^e)*r0 (rs.map r4.prime) es ≤ r5 := by
+        simpa [r0,Nat.mul_assoc] using hsize
+      have vv : v*r.prime^e ≤ r5 :=
+        (Nat.le_mul_of_pos_right _ (r23 hg' es)).trans hs'
       have t := ih hg' es (by simpa using hl) (fun a h => hp a (.tail _ h))
-        (hstart.trans (step_lower hr c e)) hfin hs' kk vv hnext
+        (hstart.trans (r36 hr c e)) hfin hs' kk vv hnext
         (decide_eq_false (by omega))
-      simpa [profileTau, profileValue, Nat.mul_assoc] using t
+      simpa [r6, r0, Nat.mul_assoc] using t
 
 private theorem budget_bound {c cap S W V K n d D : ℕ}
     (upper : c*(d^37*V^4) ≤ S*(W^37*n^4))
@@ -388,22 +388,22 @@ private theorem budget_bound {c cap S W V K n d D : ℕ}
   exact Nat.le_of_lt_succ (Nat.lt_of_mul_lt_mul_right hp)
 
 set_option maxRecDepth 4096 in
-theorem compressed_record_bound {es : List ℕ} (hl : es.length ≤ scorePrimes.length)
-    (hp : ∀ e ∈ es, 0 < e) (hsize : profileValue scorePrimes es ≤ recordK)
-    (hcount : countH ≤ profileTau es)
-    (bounds : scoreRows.all rowGood = true)
-    (scale : scoreScale * baseCount scoreRows ^ 37 * recordK^4 <
-        (scoreCap+1) * countH ^ 37 * baseValue scoreRows ^ 4)
-    (checked : searchRows scoreRows scoreScale 1 1 = true) :
-    recordH ≤ profileValue scorePrimes es ∧
-      (countH < profileTau es → recordK ≤ profileValue scorePrimes es) := by
-  have hu := final_upper scoreScale scoreRows es (by simpa [scorePrimes] using hl) bounds
-  have hbudget : finalCost scoreScale scoreRows es ≤ scoreCap :=
-    budget_bound (D := countH) (d := profileTau es) (V := baseValue scoreRows)
-      (W := baseCount scoreRows) (n := profileValue scorePrimes es) (K := recordK)
+theorem r25 {es : List ℕ} (hl : es.length ≤ r1.length)
+    (hp : ∀ e ∈ es, 0 < e) (hsize : r0 r1 es ≤ r5)
+    (hcount : r15 ≤ r6 es)
+    (bounds : r10.all r21 = true)
+    (scale : r3 * r18 r10 ^ 37 * r5^4 <
+        (r8+1) * r15 ^ 37 * r17 r10 ^ 4)
+    (checked : r19 r10 r3 1 1 = true) :
+    r11 ≤ r0 r1 es ∧
+      (r15 < r6 es → r5 ≤ r0 r1 es) := by
+  have hu := final_upper r3 r10 es (by simpa [r1] using hl) bounds
+  have hbudget : r13 r3 r10 es ≤ r8 :=
+    budget_bound (D := r15) (d := r6 es) (V := r17 r10)
+      (W := r18 r10) (n := r0 r1 es) (K := r5)
       hu hcount hsize scale
-  have res := search_sound bounds es (by simpa [scorePrimes] using hl) hp (le_refl scoreScale)
-    hbudget (v := 1) (d := 1) (by simpa [scorePrimes] using hsize) checked
+  have res := search_sound bounds es (by simpa [r1] using hl) hp (le_refl r3)
+    hbudget (v := 1) (d := 1) (by simpa [r1] using hsize) checked
   simp only [one_mul] at res
   obtain ⟨h1,h2⟩ := of_decide_eq_true res
   exact ⟨h1 hcount,h2⟩
@@ -414,60 +414,60 @@ end HCN
 namespace HCN
 set_option maxHeartbeats 10000000 in
 set_option maxRecDepth 100000 in
-theorem checkedBounds : scoreRows.all rowGood = true := by decide +kernel
+theorem checkedBounds : r10.all r21 = true := by decide +kernel
 set_option maxHeartbeats 10000000 in
 set_option maxRecDepth 100000 in
-theorem checkedScale : scoreScale * baseCount scoreRows ^ 37 * recordK^4 <
-    (scoreCap+1) * countH ^ 37 * baseValue scoreRows ^ 4 := by decide +kernel
+theorem checkedScale : r3 * r18 r10 ^ 37 * r5^4 <
+    (r8+1) * r15 ^ 37 * r17 r10 ^ 4 := by decide +kernel
 set_option maxHeartbeats 10000000 in
 set_option maxRecDepth 100000 in
-theorem checkedSearch : searchRows scoreRows scoreScale 1 1 = true := by decide +kernel
+theorem checkedSearch : r19 r10 r3 1 1 = true := by decide +kernel
 
 end HCN
 
 namespace HCN
 
-theorem recordProfile_bound {es : List ℕ} (hl : es.length ≤ scorePrimes.length)
-    (hp : ∀ e ∈ es, 0 < e) (hsize : profileValue scorePrimes es ≤ recordK)
-    (hcount : countH ≤ profileTau es) :
-    recordH ≤ profileValue scorePrimes es ∧
-      (countH < profileTau es → recordK ≤ profileValue scorePrimes es) :=
-  compressed_record_bound hl hp hsize hcount checkedBounds checkedScale checkedSearch
+theorem r31 {es : List ℕ} (hl : es.length ≤ r1.length)
+    (hp : ∀ e ∈ es, 0 < e) (hsize : r0 r1 es ≤ r5)
+    (hcount : r15 ≤ r6 es) :
+    r11 ≤ r0 r1 es ∧
+      (r15 < r6 es → r5 ≤ r0 r1 es) :=
+  r25 hl hp hsize hcount checkedBounds checkedScale checkedSearch
 
 end HCN
 
 namespace HCN
 
-private def factorValue : List (ℕ × ℕ) → ℕ
+private def r7 : List (ℕ × ℕ) → ℕ
   | [] => 1
-  | (p,e)::rest => p^e * factorValue rest
+  | (p,e)::rest => p^e * r7 rest
 
-private def factorCount (f : List (ℕ × ℕ)) : ℕ := (f.map (fun pe => pe.2 + 1)).prod
+private def r20 (f : List (ℕ × ℕ)) : ℕ := (f.map (fun pe => pe.2 + 1)).prod
 
-private def verifiedFactors : List (ℕ × ℕ) → Bool
+private def r14 : List (ℕ × ℕ) → Bool
   | [] => true
-  | (p,e)::rest => decide (p.Prime ∧ e ≠ 0 ∧ ¬p ∣ factorValue rest) && verifiedFactors rest
+  | (p,e)::rest => decide (p.Prime ∧ e ≠ 0 ∧ ¬p ∣ r7 rest) && r14 rest
 
-private theorem factors_sound {f : List (ℕ × ℕ)} (ok : verifiedFactors f = true) :
-    factorValue f ≠ 0 ∧ tau (factorValue f) = factorCount f ∧
-    (factorValue f).primeFactors.card = f.length := by
+private theorem r35 {f : List (ℕ × ℕ)} (ok : r14 f = true) :
+    r7 f ≠ 0 ∧ tau (r7 f) = r20 f ∧
+    (r7 f).primeFactors.card = f.length := by
   induction f with
-  | nil => simp [tau, factorValue, factorCount]
+  | nil => simp [tau, r7, r20]
   | cons pe rest ih =>
     obtain ⟨p,e⟩ := pe
     obtain ⟨head, tailok⟩ := Bool.and_eq_true_iff.mp ok
-    obtain ⟨hp, he, hfresh⟩ : p.Prime ∧ e ≠ 0 ∧ ¬p ∣ factorValue rest := of_decide_eq_true head
+    obtain ⟨hp, he, hfresh⟩ : p.Prime ∧ e ≠ 0 ∧ ¬p ∣ r7 rest := of_decide_eq_true head
     obtain ⟨hrest, hcount, hlength⟩ := ih tailok
     have hcop := (hp.coprime_iff_not_dvd.mpr hfresh).pow_left e
     have hpcount : (p^e).divisors.card = e + 1 := by
       rw [← ArithmeticFunction.sigma_zero_apply, ArithmeticFunction.sigma_zero_apply_prime_pow hp]
     refine ⟨mul_ne_zero (pow_ne_zero _ hp.ne_zero) hrest, ?_, ?_⟩
-    · change ((p^e)*(factorValue rest)).divisors.card = (e+1)*factorCount rest
+    · change ((p^e)*(r7 rest)).divisors.card = (e+1)*r20 rest
       rw [hcop.card_divisors_mul, hpcount]
       exact congrArg ((e+1)* ·) hcount
-    · have hmem : p ∉ (factorValue rest).primeFactors :=
+    · have hmem : p ∉ (r7 rest).primeFactors :=
         fun hm => hfresh (Nat.dvd_of_mem_primeFactors hm)
-      rw [factorValue, Nat.primeFactors_mul (pow_ne_zero _ hp.ne_zero) hrest,
+      rw [r7, Nat.primeFactors_mul (pow_ne_zero _ hp.ne_zero) hrest,
         Nat.primeFactors_prime_pow he hp, Finset.singleton_union, Finset.card_insert_of_notMem hmem,
         hlength, List.length_cons]
 
@@ -485,11 +485,11 @@ private def factorsH : List (ℕ × ℕ) := [
   (547,1), (557,1), (563,1), (569,1), (571,1), (577,1), (587,1), (593,1), (599,1), (601,1),
   (607,1), (613,1), (617,1)]
 
-theorem recordH_facts : tau recordH = countH ∧ recordH.primeFactors.card = 113 := by
-  have ok : verifiedFactors factorsH = true := by decide +kernel
-  have hval : factorValue factorsH = recordH := by decide +kernel
-  have hτ : factorCount factorsH = countH := by decide +kernel
-  have ⟨_,ht,hlen⟩ := factors_sound ok
+theorem r34 : tau r11 = r15 ∧ r11.primeFactors.card = 113 := by
+  have ok : r14 factorsH = true := by decide +kernel
+  have hval : r7 factorsH = r11 := by decide +kernel
+  have hτ : r20 factorsH = r15 := by decide +kernel
+  have ⟨_,ht,hlen⟩ := r35 ok
   rw [hval] at ht hlen
   exact ⟨ht.trans hτ, hlen.trans (by decide +kernel)⟩
 
@@ -507,33 +507,33 @@ private def factorsK : List (ℕ × ℕ) := [
   (547,1), (557,1), (563,1), (569,1), (571,1), (577,1), (587,1), (593,1), (599,1), (601,1),
   (607,1)]
 
-theorem recordK_facts : tau recordK = countK ∧ recordK.primeFactors.card = 111 := by
-  have ok : verifiedFactors factorsK = true := by decide +kernel
-  have hval : factorValue factorsK = recordK := by decide +kernel
-  have hτ : factorCount factorsK = countK := by decide +kernel
-  have ⟨_,ht,hlen⟩ := factors_sound ok
+theorem r33 : tau r5 = countK ∧ r5.primeFactors.card = 111 := by
+  have ok : r14 factorsK = true := by decide +kernel
+  have hval : r7 factorsK = r5 := by decide +kernel
+  have hτ : r20 factorsK = countK := by decide +kernel
+  have ⟨_,ht,hlen⟩ := r35 ok
   rw [hval] at ht hlen
   exact ⟨ht.trans hτ, hlen.trans (by decide +kernel)⟩
 
-theorem endpoint_prime_facts :
-    613 ∣ recordH ∧ 617 ∣ recordH ∧ ¬613 ∣ recordK ∧ ¬617 ∣ recordK := by decide +kernel
+theorem r29 :
+    613 ∣ r11 ∧ 617 ∣ r11 ∧ ¬613 ∣ r5 ∧ ¬617 ∣ r5 := by decide +kernel
 
 end HCN
 
 namespace HCN
 
-private def noSkippedPrimes (lo : ℕ) : List ℕ → Bool
+private def r2 (lo : ℕ) : List ℕ → Bool
   | [] => true
-  | p :: ps => decide (∀ q ∈ Finset.Ico lo p, ¬ Nat.Prime q) && noSkippedPrimes (p+1) ps
+  | p :: ps => decide (∀ q ∈ Finset.Ico lo p, ¬ Nat.Prime q) && r2 (p+1) ps
 
-private lemma support_head {lo p q : ℕ} {ps : List ℕ}
-    (h : noSkippedPrimes lo (p::ps) = true) (hq : q.Prime) (hl : lo ≤ q) : p ≤ q := by
+private lemma r42 {lo p q : ℕ} {ps : List ℕ}
+    (h : r2 lo (p::ps) = true) (hq : q.Prime) (hl : lo ≤ q) : p ≤ q := by
   by_contra! hbad
-  have hs : (∀ i ∈ Finset.Ico lo p, ¬ Nat.Prime i) ∧ noSkippedPrimes (p+1) ps = true := by simpa [noSkippedPrimes] using h
+  have hs : (∀ i ∈ Finset.Ico lo p, ¬ Nat.Prime i) ∧ r2 (p+1) ps = true := by simpa [r2] using h
   have hgap : ∀ i ∈ Finset.Ico lo p, ¬ Nat.Prime i := hs.1
   exact hgap q (Finset.mem_Ico.mpr ⟨hl,hbad⟩) hq
 
-private lemma power_prod_pos (f : ℕ → ℕ) {qs : List ℕ} (h : ∀ q ∈ qs, q.Prime) :
+private lemma r28 (f : ℕ → ℕ) {qs : List ℕ} (h : ∀ q ∈ qs, q.Prime) :
     0 < (qs.map (fun q => q^f q)).prod := by
   induction qs with
   | nil => simp
@@ -542,41 +542,41 @@ private lemma power_prod_pos (f : ℕ → ℕ) {qs : List ℕ} (h : ∀ q ∈ qs
       (ih (fun j hj => h j (by simp [hj])))
 
 private lemma compress_values (f : ℕ → ℕ) {ps qs : List ℕ} {lo : ℕ}
-    (init : noSkippedPrimes lo ps = true) (sorted : qs.Pairwise (· < ·))
+    (init : r2 lo ps = true) (sorted : qs.Pairwise (· < ·))
     (data : ∀ q ∈ qs, lo ≤ q ∧ Nat.Prime q) :
-    profileValue ps (qs.map f) ≤ (qs.map (fun q => q^f q)).prod := by
+    r0 ps (qs.map f) ≤ (qs.map (fun q => q^f q)).prod := by
   induction ps generalizing qs lo with
-  | nil => exact power_prod_pos f (fun j hj => (data j hj).2)
+  | nil => exact r28 f (fun j hj => (data j hj).2)
   | cons p ps ih =>
     cases qs with
-    | nil => simp [profileValue]
+    | nil => simp [r0]
     | cons q qs =>
       have ⟨hlo,hp⟩ := data q (by simp)
-      have hhead := support_head init hp hlo
+      have hhead := r42 init hp hlo
       have hs := List.pairwise_cons.mp sorted
-      have ht : noSkippedPrimes (p+1) ps = true := by
-        have hx : (∀ i ∈ Finset.Ico lo p, ¬ Nat.Prime i) ∧ noSkippedPrimes (p+1) ps = true := by simpa [noSkippedPrimes] using init
+      have ht : r2 (p+1) ps = true := by
+        have hx : (∀ i ∈ Finset.Ico lo p, ¬ Nat.Prime i) ∧ r2 (p+1) ps = true := by simpa [r2] using init
         exact hx.2
       have rest := ih ht hs.2
         (fun j hj => ⟨by have := hs.1 j hj; omega, (data j (by simp [hj])).2⟩)
       exact Nat.mul_le_mul (Nat.pow_le_pow_left hhead _) rest
 
-private lemma compressed_primorial (f : ℕ → ℕ) {ps qs : List ℕ} {lo : ℕ}
-    (init : noSkippedPrimes lo ps = true) (sorted : qs.Pairwise (· < ·))
+private lemma r30 (f : ℕ → ℕ) {ps qs : List ℕ} {lo : ℕ}
+    (init : r2 lo ps = true) (sorted : qs.Pairwise (· < ·))
     (data : ∀ q ∈ qs, lo ≤ q ∧ Nat.Prime q ∧ 0 < f q)
     (hlen : ps.length ≤ qs.length) :
     ps.prod ≤ (qs.map (fun q => q^f q)).prod := by
   induction ps generalizing qs lo with
-  | nil => exact power_prod_pos f (fun j hj => (data j hj).2.1)
+  | nil => exact r28 f (fun j hj => (data j hj).2.1)
   | cons p ps ih =>
     cases qs with
     | nil => simp at hlen
     | cons q qs =>
       have ⟨hlo,hp,he⟩ := data q (by simp)
-      have hhead := support_head init hp hlo
+      have hhead := r42 init hp hlo
       have hs := List.pairwise_cons.mp sorted
-      have ht : noSkippedPrimes (p+1) ps = true := by
-        have hx : (∀ i ∈ Finset.Ico lo p, ¬ Nat.Prime i) ∧ noSkippedPrimes (p+1) ps = true := by simpa [noSkippedPrimes] using init
+      have ht : r2 (p+1) ps = true := by
+        have hx : (∀ i ∈ Finset.Ico lo p, ¬ Nat.Prime i) ∧ r2 (p+1) ps = true := by simpa [r2] using init
         exact hx.2
       have rest := ih ht hs.2
         (fun j hj => ⟨by have := hs.1 j hj; omega, (data j (by simp [hj])).2⟩)
@@ -584,7 +584,7 @@ private lemma compressed_primorial (f : ℕ → ℕ) {ps qs : List ℕ} {lo : �
       have hpow : q ≤ q^(f q) := Nat.le_self_pow (by omega : f q ≠ 0) q
       exact Nat.mul_le_mul (hhead.trans hpow) rest
 
-private lemma prod_over_sort (s : Finset ℕ) (f : ℕ → ℕ) :
+private lemma r27 (s : Finset ℕ) (f : ℕ → ℕ) :
     (s.sort.map f).prod = ∏ q ∈ s, f q := by
   change (Multiset.map f (s.sort : Multiset ℕ)).prod = _
   rw [Finset.sort_eq]
@@ -592,9 +592,9 @@ private lemma prod_over_sort (s : Finset ℕ) (f : ℕ → ℕ) :
 
 set_option maxRecDepth 50000 in
 set_option maxHeartbeats 2000000 in
-lemma compression_certificate (z : ℕ) (hz : 0 < z) (hk : z ≤ recordK) :
-    ∃ es : List ℕ, es.length ≤ scorePrimes.length ∧ (∀ e ∈ es, 0 < e) ∧
-      profileValue scorePrimes es ≤ z ∧ profileTau es = tau z := by
+lemma r24 (z : ℕ) (hz : 0 < z) (hk : z ≤ r5) :
+    ∃ es : List ℕ, es.length ≤ r1.length ∧ (∀ e ∈ es, 0 < e) ∧
+      r0 r1 es ≤ z ∧ r6 es = tau z := by
   let qs : List ℕ := z.primeFactors.sort
   let f : ℕ → ℕ := z.factorization
   have hs : qs.Pairwise (· < ·) := List.sortedLT_iff_pairwise.mp z.primeFactors.sortedLT_sort
@@ -602,15 +602,15 @@ lemma compression_certificate (z : ℕ) (hz : 0 < z) (hk : z ≤ recordK) :
     have cm : q ∈ z.primeFactors := (Finset.mem_sort (· ≤ ·)).mp hq
     exact ⟨Nat.zero_le _, Nat.prime_of_mem_primeFactors cm, Finsupp.mem_support_iff.mp cm |> Nat.pos_of_ne_zero⟩
   have hv : (qs.map (fun q => q^f q)).prod = z :=
-    (prod_over_sort _ _).trans (Nat.prod_primeFactors_pow_factorization hz.ne').symm
-  have init : noSkippedPrimes 0 (scorePrimes ++ [673]) = true := by decide +kernel
-  have init' : noSkippedPrimes 0 scorePrimes = true := by decide +kernel
-  have hlen : qs.length ≤ scorePrimes.length := by
+    (r27 _ _).trans (Nat.prod_primeFactors_pow_factorization hz.ne').symm
+  have init : r2 0 (r1 ++ [673]) = true := by decide +kernel
+  have init' : r2 0 r1 = true := by decide +kernel
+  have hlen : qs.length ≤ r1.length := by
     by_contra! hl
-    have big := compressed_primorial f init hs valid
-      (show (scorePrimes ++ [673]).length ≤ qs.length by simp; omega)
+    have big := r30 f init hs valid
+      (show (r1 ++ [673]).length ≤ qs.length by simp; omega)
     rw [hv] at big
-    have limit : recordK < (scorePrimes++[673]).prod := by decide +kernel
+    have limit : r5 < (r1++[673]).prod := by decide +kernel
     omega
   refine ⟨qs.map f, by simpa, ?_, ?_, ?_⟩
   · intro e he
@@ -618,7 +618,7 @@ lemma compression_certificate (z : ℕ) (hz : 0 < z) (hk : z ≤ recordK) :
     exact (valid q hq).2.2
   · exact (compress_values f init' hs (fun q hq => ⟨Nat.zero_le _, (valid q hq).2.1⟩)).trans_eq hv
   · change ((qs.map f).map (·+1)).prod = z.divisors.card
-    rw [List.map_map, prod_over_sort]
+    rw [List.map_map, r27]
     have he := ArithmeticFunction.sigma_eq_prod_primeFactors_sum_range_factorization_pow_mul
        (k := 0) hz.ne'
     simpa [ArithmeticFunction.sigma_apply, Function.comp_def, f] using he.symm
@@ -627,20 +627,20 @@ end HCN
 
 namespace HCN
 
-theorem pair_consecutive_of_compression
-    (compress : ∀ z : ℕ, 0 < z → z ≤ recordK →
-      ∃ es : List ℕ, es.length ≤ scorePrimes.length ∧ (∀ e ∈ es, 0 < e) ∧
-        profileValue scorePrimes es ≤ z ∧ profileTau es = tau z) :
-    Consecutive recordH recordK := by
-  have hcount := recordH_facts.1
-  have kcount := recordK_facts.1
-  have hlt : recordH < recordK := by decide
-  have hD : countH < countK := by decide
-  have hp : 0 < recordH := by decide
-  have hbound {z : ℕ} (hz : 0 < z) (hk : z ≤ recordK) (hd : countH ≤ tau z) :
-      recordH ≤ z ∧ (countH < tau z → recordK ≤ z) := by
+theorem r16
+    (compress : ∀ z : ℕ, 0 < z → z ≤ r5 →
+      ∃ es : List ℕ, es.length ≤ r1.length ∧ (∀ e ∈ es, 0 < e) ∧
+        r0 r1 es ≤ z ∧ r6 es = tau z) :
+    Consecutive r11 r5 := by
+  have hcount := r34.1
+  have kcount := r33.1
+  have hlt : r11 < r5 := by decide
+  have hD : r15 < countK := by decide
+  have hp : 0 < r11 := by decide
+  have hbound {z : ℕ} (hz : 0 < z) (hk : z ≤ r5) (hd : r15 ≤ tau z) :
+      r11 ≤ z ∧ (r15 < tau z → r5 ≤ z) := by
     obtain ⟨es,hel,hepos,hv,ht⟩ := compress _ hz hk
-    obtain ⟨hh,hk'⟩ := recordProfile_bound hel hepos (hv.trans hk) (by simpa only [ht] using hd)
+    obtain ⟨hh,hk'⟩ := r31 hel hepos (hv.trans hk) (by simpa only [ht] using hd)
     exact ⟨hh.trans hv, fun h => (hk' (by simpa only [ht] using h)).trans hv⟩
   refine ⟨⟨hp, ?_⟩, ⟨hp.trans hlt, ?_⟩, hlt, ?_⟩
   · intro z hz hzh
@@ -734,7 +734,7 @@ end HCN
 
 namespace HCN
 
-private lemma tau_over {n m : ℕ} (hn : n ≠ 0) (hm : m ≠ 0) (hd : n ∣ m) :
+private lemma r41 {n m : ℕ} (hn : n ≠ 0) (hm : m ≠ 0) (hd : n ∣ m) :
     tau n = ∏ p ∈ m.primeFactors, (n.factorization p + 1) := by
   rw [tau, Nat.card_divisors hn]
   apply Finset.prod_subset (Nat.primeFactors_mono hd hm)
@@ -759,14 +759,14 @@ private lemma inside_products {a b c d : ℕ} (hl : min a b ≤ c) (hu : c ≤ m
     exact aux hba (by simpa [min_eq_right hba] using hl)
       (by simpa [max_eq_left hba] using hu) (by omega)
 
-theorem divisor_reflection {h k z w : ℕ} (hh : h ≠ 0) (hk : k ≠ 0)
+theorem r37 {h k z w : ℕ} (hh : h ≠ 0) (hk : k ≠ 0)
     (hz : z ≠ 0) (hw : w ≠ 0) (box : InBox h k z) (eqw : h*k=z*w) :
     tau h * tau k ≤ tau z * tau w := by
   have hprod := mul_ne_zero hh hk
   have hzdiv : z ∣ h*k := by rw [eqw]; exact dvd_mul_right .. 
   have hwdiv : w ∣ h*k := by rw [eqw]; exact dvd_mul_left ..
-  rw [tau_over hh hprod (dvd_mul_right h k), tau_over hk hprod (dvd_mul_left k h),
-    tau_over hz hprod hzdiv, tau_over hw hprod hwdiv, ← Finset.prod_mul_distrib,
+  rw [r41 hh hprod (dvd_mul_right h k), r41 hk hprod (dvd_mul_left k h),
+    r41 hz hprod hzdiv, r41 hw hprod hwdiv, ← Finset.prod_mul_distrib,
     ← Finset.prod_mul_distrib]
   apply Finset.prod_le_prod (by intros; omega)
   intro p _
@@ -779,7 +779,7 @@ theorem divisor_reflection {h k z w : ℕ} (hh : h ≠ 0) (hk : k ≠ 0)
   have facteq := congrArg (fun n : ℕ => n.factorization p) eqw
   simpa [Nat.factorization_mul hh hk, Nat.factorization_mul hz hw] using facteq
 
-theorem before_next_record {h k z : ℕ} (hc : Consecutive h k) (hz : 0<z)
+theorem r22 {h k z : ℕ} (hc : Consecutive h k) (hz : 0<z)
     (hlt : z<k) : tau z ≤ tau h := by
   classical
   by_contra! hbad
@@ -803,7 +803,7 @@ theorem before_next_record {h k z : ℕ} (hc : Consecutive h k) (hz : 0<z)
   omega
 
 /-- Theorem 4.2 of the source follows by reflecting a putative interior state. -/
-theorem consecutive_box_gap {h k : ℕ} (hc : Consecutive h k) : BoxGap h k := by
+theorem r32 {h k : ℕ} (hc : Consecutive h k) : BoxGap h k := by
   intro z box zle zne
   by_contra! hz
   have zlt := lt_of_le_of_ne zle zne
@@ -820,9 +820,9 @@ theorem consecutive_box_gap {h k : ℕ} (hc : Consecutive h k) : BoxGap h k := b
   have hlt : h < w := Nat.lt_of_mul_lt_mul_left below
   have kgt : w < k := Nat.lt_of_mul_lt_mul_left above
   have wp := hh.trans hlt
-  have hzτ := before_next_record hc zp zlt
-  have hwτ := before_next_record hc wp kgt
-  have prod := divisor_reflection hh.ne' hk.ne' zp.ne' wp.ne' box eqw
+  have hzτ := r22 hc zp zlt
+  have hwτ := r22 hc wp kgt
+  have prod := r37 hh.ne' hk.ne' zp.ne' wp.ne' box eqw
   have strict := hc.2.1.2 h hh hc.2.2.1
   have τpos : 0<tau h := Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hh.ne'⟩
   exact (Nat.not_lt_of_ge ((Nat.mul_le_mul hzτ hwτ).trans' prod))
@@ -833,24 +833,24 @@ end HCN
 namespace HCN
 
 /-- The same record transition refutes both universal statements in Section 9. -/
-theorem refutes_both (hc : Consecutive recordH recordK) :
+theorem refutes_both (hc : Consecutive r11 r5) :
     (¬∀ h k : ℕ, Consecutive h k → 1 / 2 ≤ capacity h k) ∧
     (¬∀ h k : ℕ, Consecutive h k →
       (capacity h k = 1 / 2 ↔ k.primeFactors.card < h.primeFactors.card)) := by
-  obtain ⟨hu,hv,ku,kv⟩ := endpoint_prime_facts
-  have hcap := two_lost_primes hc.1 (consecutive_box_gap hc)
+  obtain ⟨hu,hv,ku,kv⟩ := r29
+  have hcap := two_lost_primes hc.1 (r32 hc)
     (by decide +kernel : Nat.Prime 613) (by decide +kernel : Nat.Prime 617)
     (by decide : 613 ≠ 617) hu hv ku kv
-  have shrink : recordK.primeFactors.card < recordH.primeFactors.card := by
-    rw [recordK_facts.2, recordH_facts.2]
+  have shrink : r5.primeFactors.card < r11.primeFactors.card := by
+    rw [r33.2, r34.2]
     decide
   exact ⟨fun h => hcap.not_ge (h _ _ hc),
     fun h => hcap.ne ((h _ _ hc).mpr shrink)⟩
 
 end HCN
 
-theorem HCN.counterexample_consecutive : HCN.Consecutive HCN.recordH HCN.recordK :=
-  HCN.pair_consecutive_of_compression HCN.compression_certificate
+theorem HCN.counterexample_consecutive : HCN.Consecutive HCN.r11 HCN.r5 :=
+  HCN.r16 HCN.r24
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_arxiv_2608_17045.main) := by
   intro h
