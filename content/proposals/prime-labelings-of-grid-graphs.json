@@ -1,0 +1,21 @@
+{
+  "id": "prime-labelings-of-grid-graphs",
+  "title": "Every m×n grid graph has a prime labeling",
+  "statement": "A *prime labeling* of a graph $G$ with $N$ vertices is a bijection $f : V(G) \\to \\{1, 2, \\dots, N\\}$ such that $\\gcd(f(u), f(v)) = 1$ for every edge $uv$ of $G$; $G$ is *prime* if it has one. For positive integers $m$ and $n$, the grid graph $P_m \\times P_n$ is the Cartesian product of the paths on $m$ and $n$ vertices: its vertices are the pairs $(i, j)$ with $1 \\le i \\le m$ and $1 \\le j \\le n$, and $(i, j)$ is adjacent to $(i', j')$ exactly when $|i - i'| + |j - j'| = 1$.\n\n**Conjecture.** For all positive integers $m$ and $n$, the grid graph $P_m \\times P_n$ has a prime labeling.",
+  "why_open": "Stated as an open conjecture in the abstract of S. J. Curran and M. A. Ollis, *Prime labelings on a 3×n grid graph*, Theory and Applications of Graphs 12(1) (2025), Article 4: it is conjectured that the m×n grid graph has a prime labeling for all positive integers m and n. Known cases: for every prime $p$ and every $n$ with $1 \\le n \\le p^2$, $P_p \\times P_n$ is prime (the range $n \\le p$ is earlier work; S. J. Curran, *Prime labelings on planar grid graphs*, Theory and Applications of Graphs 9(1) (2022), Article 6, covers odd primes $p$ and $p \\lt n \\le p^2$). Curran and Ollis (2025) prove that $P_3 \\times P_n$ is prime for every $n$ assuming Goldbach's even conjecture and a strengthened Lemoine conjecture, and verify it unconditionally for $n \\le 10^7$. For ladders ($m = 2$), Curran and Ollis (arXiv:2306.04088, 2023) point out that Dean's construction needs an extra hypothesis. The general case remains open.",
+  "references": [
+    "https://digitalcommons.georgiasouthern.edu/tag/vol12/iss1/4/",
+    "https://digitalcommons.georgiasouthern.edu/tag/vol9/iss1/6/",
+    "https://arxiv.org/abs/2306.04088",
+    "https://arxiv.org/abs/1604.07698"
+  ],
+  "fields": [
+    "Combinatorics"
+  ],
+  "authors": [
+    "Stephen J. Curran",
+    "Matt A. Ollis"
+  ],
+  "year": 2025,
+  "proposer": "John-A-McMahon"
+}
