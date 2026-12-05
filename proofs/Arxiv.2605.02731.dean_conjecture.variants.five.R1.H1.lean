@@ -49,22 +49,11 @@ theorem qaf7 {H : SimpleGraph W} (f : H →g G) (hf : Function.Injective f)
   rwa [Walk.length_map] at h
 theorem qaa4 {H : SimpleGraph W} (f : H ↪g G) (hG : Nf0 G) : Nf0 H :=
   qaf7 f.toHom f.injective hG
-theorem qaq7 {H : SimpleGraph V} (h : H≤ G) (hG : Nf0 G) : Nf0 H :=
-  qaf7 (SimpleGraph.Hom.ofLE h) (fun _ _ hab=>hab) hG
 theorem qk1 (s : Set V) (hG : Nf0 G) : Nf0 (G.induce s) :=
   qaa4 (SimpleGraph.Embedding.induce s) hG
 theorem qb8 {H : SimpleGraph W} (f : G →g H) (hf : Function.Injective f)
     {u v : V} {p : G.Walk u v} (hp : p.IsPath) : (p.map f).IsPath :=
   (Walk.isPath_map_iff_of_injective hf).mpr hp
-theorem qan9 {H : SimpleGraph W} (f : G →g H) (hf : Function.Injective f)
-    {u : V} {p : G.Walk u u} (hp : p.IsCycle) : (p.map f).IsCycle :=
-  (Walk.isCycle_map_iff_of_injective hf).mpr hp
-theorem qao0 {H : SimpleGraph W} (f : G →g H) {u v : V} (p : G.Walk u v) :
-    (p.map f).length=p.length :=
-  Walk.length_map f p
-theorem qan8 {H : SimpleGraph W} (f : G →g H) {u v : V} (p : G.Walk u v) :
-    (p.map f).support=p.support.map f :=
-  Walk.support_map f p
 theorem qd3 (s : Set V) {u v : s} {p : (G.induce s).Walk u v}
     (hp : p.IsPath) :
     ∃ q : G.Walk u v,q.IsPath∧q.length=p.length ∧
@@ -78,14 +67,6 @@ theorem qd3 (s : Set V) {u v : s} {p : (G.induce s).Walk u v}
   rw [hs,List.mem_map] at ha
   obtain ⟨b,-,rfl⟩:=ha
   exact b.property
-theorem qaj7 (s : Set V) {u v : V} {q : G.Walk u v} (hq : q.IsPath)
-    (hs : ∀ a∈q.support,a∈s) :
-    (q.induce s hs).IsPath∧(q.induce s hs).length=q.length:=by
-  have h:=Walk.map_induce q hs
-  refine ⟨Walk.IsPath.of_map (f:=(SimpleGraph.Embedding.induce s).toHom) ?_,?_⟩
-  · rw [h]
-    exact hq
-  · exact (Walk.length_map _ _).symm.trans (congrArg Walk.length h)
 theorem qy4 {u v : V} (h : G.Reachable u v) : ∃ p : G.Walk u v,p.IsPath :=
   h.exists_isPath
 theorem qz1 {u v : V} (w : G.Walk u v) :
@@ -155,14 +136,6 @@ theorem qn1 {x y : V} {p q : G.Walk x y} (hp : p.IsPath) (hq : q.IsPath)
   refine ⟨hc,?_⟩
   have h:=qf7 hc
   rwa [Walk.length_append,Walk.length_reverse] at h
-theorem qah4 {x y : V} {p q : G.Walk x y} (hp : p.IsPath)
-    (hq : q.IsPath) (hd : List.Disjoint p.support.tail.dropLast q.support.tail.dropLast)
-    (hlen : 3≤ p.length+q.length) :
-    (p.append q.reverse).IsCycle∧p.length+q.length∈G.cycleLengths:=by
-  refine qn1 hp hq (fun v hv1 hv2=>?_) hlen
-  by_contra hne
-  obtain ⟨hx,hy⟩:=not_or.mp hne
-  exact hd (qg5 hv1 hx hy) (qg5 hv2 hx hy)
 theorem qc4 (hG : Nf0 G) {x y : V} {p q : G.Walk x y} (hp : p.IsPath)
     (hq : q.IsPath) (hint : ∀ v,v∈p.support→ v∈q.support→ v=x∨v=y)
     (hlen : 3≤ p.length+q.length) : ¬ 5∣p.length+q.length :=
@@ -293,19 +266,6 @@ theorem qe0 (hG : Nf0 G) {x y : V}
   apply qc4 hG (hP i).1 (hQ j).1 (hint i j) (hlen i j)
   rw [(hP i).2,(hQ j).2]
   omega
-theorem qad2 (hG : Nf0 G) {x y : V}
-    {p q a₁ a₂ d₁ d₂ b : ℕ} (hp : 2≤ p) (hq : 2≤ q) (hpq : 5≤ p+q)
-    (hd₁ : d₁=1∨d₁=2) (hd₂ : d₂=1∨d₂=2) (hne : d₁≠d₂)
-    (P : Fin p→ G.Walk x y) (Q : Fin q→ G.Walk x y)
-    (hP : ∀ i,(P i).IsPath∧(P i).length=a₁+i.val*d₁)
-    (hQ : ∀ j,(Q j).IsPath∧(Q j).length=a₂+j.val*d₂+b)
-    (hint : ∀ i j v,v∈(P i).support→ v∈(Q j).support→ v=x∨v=y)
-    (hlen : ∀ i j,3≤ (P i).length+(Q j).length) : False:=by
-  obtain ⟨i,j,h⟩ :=
-    qk5 hp hq hd₁ hd₂ hne (Or.inl (by omega)) a₁ a₂ b
-  apply qc4 hG (hP i).1 (hQ j).1 (hint i j) (hlen i j)
-  rw [(hP i).2,(hQ j).2]
-  omega
 theorem qe4 (hG : Nf0 G) {x y : V}
     (f g : Fin 3→ G.Walk x y) (hf : ∀ i,(f i).IsPath) (hg : ∀ j,(g j).IsPath)
     (hint : ∀ i j v,v∈(f i).support→ v∈(g j).support→ v=x∨v=y)
@@ -315,12 +275,6 @@ theorem qe4 (hG : Nf0 G) {x y : V}
   obtain ⟨i,j,h⟩ :=
     qt8 (fun i=>(f i).length) (fun j=>(g j).length) hfi hgi
   exact qc4 hG (hf i) (hg j) (hint i j) (hlen i j) h
-theorem qan6 {x y : V} {q : ℕ} (h : Adm0 G x y q) :
-    ∃ a d : ℕ,2≤ a∧(d=1∨d=2)∧∃ P : Fin q→ G.Walk x y,
-      ∀ i,(P i).IsPath∧(P i).length=a+i.val*d:=by
-  obtain ⟨a,d,ha,hd,hP⟩:=h
-  choose P hP1 hP2 using hP
-  exact ⟨a,d,ha,hd,P,fun i=>⟨hP1 i,hP2 i⟩⟩
 theorem qg1 {x y : V} {q : ℕ} (h : Adm0 G x y q) :
     Adm0 G y x q:=by
   obtain ⟨a,d,ha,hd,hP⟩:=h
@@ -340,10 +294,6 @@ theorem qj2 {H : SimpleGraph W} (f : G →g H) (hf : Function.Injective f)
 theorem qp2 {H : SimpleGraph V} (hle : H≤ G) {x y : V} {q : ℕ}
     (h : Adm0 H x y q) : Adm0 G x y q :=
   qj2 (SimpleGraph.Hom.ofLE hle) (fun _ _ hab=>hab) h
-theorem qae8 {x y : V} {q : ℕ} (h : Adm0 G x y q) :
-    qal2 G x y q:=by
-  obtain ⟨a,d,ha,hd,hP⟩:=h
-  exact ⟨a,d,by omega,hd,hP⟩
 end DeanK5
 end M0
 section M1
@@ -1382,16 +1332,6 @@ theorem qf1 [Fintype V] [Fintype W] {H : SimpleGraph W} (f : G →g H)
 theorem qs4 [Fintype V] [Fintype W] {H : SimpleGraph W} (e : G ≃g H) {k : ℕ}
     (h : Kc0 G k) : Kc0 H k :=
   qf1 e.toHom e.bijective h
-theorem qao5 [Fintype V] [Fintype W] {H : SimpleGraph W} (e : G ≃g H) {x y : V}
-    (h : Rt0 G x y) : Rt0 H (e x) (e y):=by
-  refine ⟨e.injective.ne h.1,
-    qf1 (G:=G ⊔ edge x y) ⟨fun a=>e a,fun {a b} hab=>?_⟩ e.bijective h.2⟩
-  simp only [sup_adj,edge_adj] at hab ⊢
-  rcases hab with hab|⟨hab,hne⟩
-  · exact Or.inl (e.map_adj_iff.mpr hab)
-  · refine Or.inr ⟨?_,e.injective.ne hne⟩
-    rcases hab with ⟨rfl,rfl⟩|⟨rfl,rfl⟩
-    exacts [Or.inl ⟨rfl,rfl⟩,Or.inr ⟨rfl,rfl⟩]
 theorem qh5 [Fintype V] [DecidableEq V] {k r : ℕ} (T : Finset V)
     (hT : T.card≤ r) (h : Kc0 G (k+r)) : Kc0 (G.induce ((T : Set V)ᶜ)) k:=by
   classical
@@ -1423,9 +1363,6 @@ theorem qw2 {s t : Set V} [Fintype s] [Fintype t] (hst : s=t) {k : ℕ}
     (h : Kc0 (G.induce s) k) : Kc0 (G.induce t) k:=by
   subst hst
   convert h
-theorem qaj6 [Fintype V] [DecidableEq V] {k : ℕ} (h : Kc0 G (k+1))
-    (v : V) : Kc0 (G.induce ({v}ᶜ : Set V)) k :=
-  qw2 (by rw [Finset.coe_singleton]) (qh5 {v} (by simp) h)
 theorem qq9 [Fintype V] [DecidableEq V] [DecidableRel G.Adj] {k : ℕ}
     (h : Kc0 G k) {Q U : Finset V} (hQ : Q.Nonempty) (hU : U.Nonempty) (hQU : Disjoint Q U)
     (hno : ∀ q∈Q,∀ u∈U,¬ G.Adj q u) :
@@ -1496,11 +1433,6 @@ theorem qi2 [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (Z : Finset V)
     neighborFinset_eq_filter,neighborFinset_eq_filter,Finset.card_filter,Finset.card_filter,
     Fintype.sum_option]
   simp [add_comm]
-theorem qam6 [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (Z : Finset V) :
-    (av0 G Z).degree none=Z.card:=by
-  rw [← card_neighborFinset_eq_degree,neighborFinset_eq_filter,Finset.card_filter,
-    Fintype.sum_option]
-  simp
 theorem qm5 [Fintype V] {Z : Finset V} (h : Kc0 G 2) (hZ : 2≤ Z.card) :
     Kc0 (av0 G Z) 2:=by
   classical
@@ -1717,15 +1649,6 @@ theorem qf2 [Fintype V] [DecidableEq V] (hG : G.Connected)
     fun a ha=>⟨qab4 (ql3 hB₁) hP (Finset.notMem_erase _ _) hout₂ a ha,
       qab4 (ql3 hB₂) hP.reverse (Finset.notMem_erase _ _) hout₁ a
         (by simpa using ha)⟩⟩
-theorem qag0 [Fintype V] [DecidableEq V] (hG : G.Connected)
-    (hc : 2 < Fintype.card V) (c : V) :
-    ∃ B b,Ieb0 G B b∧c∉B.erase b∧(Kc0 G 2→ B=Finset.univ):=by
-  by_cases h2 : Kc0 G 2
-  · exact ⟨_,c,qac0 h2 c,Finset.notMem_erase c _,fun _=>rfl⟩
-  · obtain ⟨B₁,b₁,B₂,b₂,hB₁,hB₂,hd,-⟩:=qf2 hG hc h2
-    by_cases hc₁ : c∈B₁.erase b₁
-    · exact ⟨B₂,b₂,hB₂,Finset.disjoint_left.mp hd hc₁,fun h=>absurd h h2⟩
-    · exact ⟨B₁,b₁,hB₁,hc₁,fun h=>absurd h h2⟩
 end EndBlocks
 section RootedSides
 variable {G : SimpleGraph V}
@@ -1864,34 +1787,6 @@ theorem qm4 [Fintype V] [DecidableEq V] {x y b : V} (h : Rt0 G x y)
     · exact Or.inl hCy
     · exact Or.inr fun h₁ h₂=>qo4 (qq0 (qo4 h) hby hbx hyC
         (Finset.disjoint_left.mp hdisj hxC) hbCy hcly hly hCy h₂ h₁)
-theorem qai2 [Fintype V] [DecidableEq V] {x y : V} (h : Rt0 G x y)
-    (h2 : ¬ Kc0 G 2) {B : Finset V} {b : V} (hB : Ieb0 G B b) :
-    x∈B.erase b∨y∈B.erase b:=by
-  by_contra hno
-  rw [not_or] at hno
-  obtain ⟨hc,hl⟩:=kConn_two_iff.mp h.2
-  by_cases hBu : B=Finset.univ
-  · subst hBu
-    rcases hB.2.2.2 with h'|h'
-    · rw [Finset.card_univ] at h'
-      omega
-    · exact h2 (kConn_induce_univ_iff.mp h')
-  obtain ⟨t,htB⟩ : ∃ t,t∉B:=by
-    by_contra hall
-    simp only [not_exists,not_not] at hall
-    exact hBu (Finset.eq_univ_of_forall hall)
-  obtain ⟨i,hiB,hib⟩:=Finset.exists_mem_ne (by have:=hB.2.1;omega : 1 < B.card) b
-  obtain ⟨p,hp⟩:=hl b i (by simp [hib]) t (by simp;rintro rfl;exact htB hB.1)
-  have hcl : ∀ c∈B.erase b,∀ d,(G ⊔ edge x y).Adj c d→ d∈B.erase b∨d=b :=
-    fun c hc d hd=>by
-      have hG : G.Adj c d:=by
-        simp only [sup_adj,edge_adj] at hd
-        rcases hd with hd|⟨⟨rfl,-⟩|⟨rfl,-⟩,-⟩
-        exacts [hd,absurd hc hno.1,absurd hc hno.2]
-      exact ql3 hB c hc d hG
-  exact htB (Finset.mem_of_mem_erase (qb9 (D:=(·=b)) hcl p
-    (Finset.mem_erase.mpr ⟨hib,hiB⟩) (fun z hz hzb=>Finset.notMem_erase b _ (hzb ▸ hp z hz))
-    t p.end_mem_support))
 theorem qak0 [DecidableEq V] {Q : Finset V} {x y : V} (hxy : x≠y) (hxQ : x∉Q)
     (hyQ : y∉Q) (hQ : Lk0 G Q) (hx : ∃ q∈Q,G.Adj x q) (hy : ∃ q∈Q,G.Adj y q)
     (hcut : ∀ w∈Q,∀ C⊆Q.erase w,C.Nonempty →
@@ -1975,10 +1870,6 @@ def bg0 (Q : SimpleGraph W) (A₁ A₂ : Finset W) : SimpleGraph (Fin 2 ⊕ W) w
     (bg0 Q A₁ A₂).Adj (Sum.inr u) (Sum.inl i)↔u∈qm8 A₁ A₂ i:=Iff.rfl
 @[simp] theorem bnd_not_adj_inl {i j : Fin 2} :
     ¬ (bg0 Q A₁ A₂).Adj (Sum.inl i) (Sum.inl j):=id
-def qas3 (Q : SimpleGraph W) (A₁ A₂ : Finset W) : Q ↪g bg0 Q A₁ A₂ where
-  toFun:=Sum.inr
-  inj':=Sum.inr_injective
-  map_rel_iff':=Iff.rfl
 theorem qv7 {H : SimpleGraph (Fin 2 ⊕ W)} (hle : bg0 Q A₁ A₂≤ H)
     {s : Finset W} {t : Finset (Fin 2 ⊕ W)} {u v : W} (hst : ∀ a∈s,Sum.inr a∈t)
     (h : Rc0 Q s u v) : Rc0 H t (Sum.inr u) (Sum.inr v) :=
@@ -2106,33 +1997,6 @@ theorem qe2 {p : (bg0 Q A₁ A₂).Walk (Sum.inl 0) (Sum.inl 1)}
   have hnd:=hp.support_nodup
   rw [hs,List.nodup_cons] at hnd
   exact Walk.IsPath.mk' (List.Nodup.of_map Sum.inr (hnd.2.sublist (List.sublist_append_left _ _)))
-theorem qam0 {G : SimpleGraph V} (ι : Q ↪g G) {r₀ r₁ : V} (h01 : r₀≠r₁)
-    (hr₀ : ∀ u,ι u≠r₀) (hr₁ : ∀ u,ι u≠r₁) (hA₁ : ∀ u∈A₁,G.Adj r₀ (ι u))
-    (hA₂ : ∀ u∈A₂,G.Adj (ι u) r₁)
-    {p : (bg0 Q A₁ A₂).Walk (Sum.inl 0) (Sum.inl 1)} (hp : p.IsPath) :
-    ∃ q : G.Walk r₀ r₁,q.IsPath∧q.length=p.length ∧
-      ∀ a∈q.support,a=r₀∨a=r₁∨a∈Set.range ι:=by
-  obtain ⟨u₁,hu₁,u₂,hu₂,m,hm,hl,-⟩:=qe2 hp
-  have hm' : (m.map ι.toHom).IsPath:=qb8 _ ι.injective hm
-  have hmem : ∀ a∈(m.map ι.toHom).support,a∈Set.range ι:=fun a ha=>by
-    rw [Walk.support_map,List.mem_map] at ha
-    obtain ⟨b,-,rfl⟩:=ha
-    exact ⟨b,rfl⟩
-  have hn₁ : r₁∉(m.map ι.toHom).support:=fun h'=>by
-    obtain ⟨b,hb⟩:=hmem _ h'
-    exact hr₁ b hb
-  refine ⟨Walk.cons (hA₁ u₁ hu₁) ((m.map ι.toHom).concat (hA₂ u₂ hu₂)),?_,by simp [hl],?_⟩
-  · refine (Walk.cons_isPath_iff _ _).mpr ⟨hm'.concat hn₁ _,fun h'=>?_⟩
-    rw [Walk.support_concat,List.mem_append,List.mem_singleton] at h'
-    rcases h' with h'|h'
-    · obtain ⟨b,hb⟩:=hmem _ h'
-      exact hr₀ b hb
-    · exact h01 h'
-  · intro a ha
-    rw [Walk.support_cons,List.mem_cons,Walk.support_concat,List.mem_append,
-      List.mem_singleton] at ha
-    rcases ha with rfl|ha|rfl
-    exacts [Or.inl rfl,Or.inr (Or.inr (hmem a ha)),Or.inr (Or.inl rfl)]
 end Boundary
 section Contract
 variable {G : SimpleGraph V}
@@ -2158,53 +2022,6 @@ theorem qf4 {Z : Finset V} {v : V} {p : (av0 G Z).Walk none (some v)}
 def cs0 [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
     (S : Finset V) : SimpleGraph (Option ((S : Set V)ᶜ : Set V)) :=
   av0 (G.induce ((S : Set V)ᶜ)) (Finset.univ.filter fun v=>∃ s∈S,G.Adj v.1 s)
-theorem qy7 [Fintype V] [DecidableEq V] [DecidableRel G.Adj] {S : Finset V}
-    {k : ℕ} (hk : Kc0 G k) (hS : S.Nonempty) (hQ : Kc0 (G.induce ((S : Set V)ᶜ)) (k - 1)) :
-    Kc0 (cs0 G S) k:=by
-  classical
-  obtain ⟨-,hl⟩:=kConn_iff_linked.mp hk
-  obtain ⟨hcQ,hlQ⟩:=kConn_iff_linked.mp hQ
-  refine kConn_iff_linked.mpr ⟨by rw [Fintype.card_option];omega,fun T hT u hu v hv=>?_⟩
-  by_cases hn : none∈T
-  · obtain ⟨u,rfl⟩:=Option.ne_none_iff_exists'.mp fun h : u=none =>
-      Finset.mem_compl.mp hu (h ▸ hn)
-    obtain ⟨v,rfl⟩:=Option.ne_none_iff_exists'.mp fun h : v=none =>
-      Finset.mem_compl.mp hv (h ▸ hn)
-    have hsub : insert none ((Finset.univ.filter fun a=>some a∈T).map
-        Function.Embedding.some)⊆T:=fun o ho=>by
-      simp only [Finset.mem_insert,Finset.mem_map,Finset.mem_filter,Finset.mem_univ,
-        true_and,Function.Embedding.some_apply] at ho
-      rcases ho with rfl|⟨a,ha,rfl⟩
-      exacts [hn,ha]
-    have hc:=Finset.card_le_card hsub
-    rw [Finset.card_insert_of_notMem (by simp),Finset.card_map] at hc
-    exact (hlQ (Finset.univ.filter fun a=>some a∈T) (by omega) u (by simpa using hu) v
-      (by simpa using hv)).map
-      (qab2 _ _).toHom (fun a ha=>by simpa using ha)
-  obtain ⟨s₀,hs₀⟩:=hS
-  let π : V→ Option ((S : Set V)ᶜ : Set V):=fun a =>
-    if h : a∈S then none else some ⟨a,h⟩
-  let ρ : Option ((S : Set V)ᶜ : Set V)→ V:=fun o=>o.elim s₀ Subtype.val
-  have hπρ : ∀ o,π (ρ o)=o:=by
-    rintro (_|x)
-    · simp [π,ρ,hs₀]
-    · have hx : x.1∉S:=x.2
-      simp [π,ρ,hx]
-  have hT₀ : (Finset.univ.filter fun a=>π a∈T).card < k:=by
-    refine lt_of_le_of_lt (Finset.card_le_card_of_injOn π (fun a ha=>by simpa using ha)
-      fun a ha b hb hab=>?_) hT
-    have hna : a∉S:=fun h'=>hn (by simpa [π,h'] using (Finset.mem_filter.mp ha).2)
-    have hnb : b∉S:=fun h'=>hn (by simpa [π,h'] using (Finset.mem_filter.mp hb).2)
-    simpa [π,hna,hnb] using hab
-  have hr:=hl _ hT₀ (ρ u) (by simpa [hπρ] using hu) (ρ v) (by simpa [hπρ] using hv)
-  have:=hr.proj (H:=cs0 G S) (t:=Tᶜ) π (fun a _ d _ had=>?_)
-    (fun a ha=>by simpa using ha)
-  · rwa [hπρ,hπρ] at this
-  by_cases ha : a∈S <;> by_cases hd : d∈S
-  · exact Or.inl (by simp [π,ha,hd])
-  · exact Or.inr (by simpa [π,ha,hd,cs0] using ⟨a,ha,had.symm⟩)
-  · exact Or.inr (by simpa [π,ha,hd,cs0] using ⟨d,hd,had⟩)
-  · exact Or.inr (by simpa [π,ha,hd,cs0] using had)
 theorem qv9 [Fintype V] [DecidableEq V] [DecidableRel G.Adj] {S : Finset V}
     {v : ((S : Set V)ᶜ : Set V)} {p : (cs0 G S).Walk none (some v)} (hp : p.IsPath) :
     ∃ s∈S,∃ q : G.Walk s v.1,q.IsPath∧q.length=p.length ∧
@@ -2364,12 +2181,6 @@ theorem qx7 {H : SimpleGraph W} (f : H →g G) (hf : Function.Injective f) {x y 
   rw [Walk.support_map,List.mem_map] at hv
   obtain ⟨w,-,rfl⟩:=hv
   exact ⟨w,rfl⟩
-theorem qar1 {X : Finset V} {x y : (X : Set V)} {q : ℕ}
-    (h : Adm0 (G.induce (X : Set V)) x y q) : AdmH G x.1 y.1 q (X : Set V):=by
-  refine (qx7 (Embedding.induce (G:=G) (X : Set V)).toHom
-    (Embedding.induce (G:=G) _).injective h).mono ?_
-  rintro _ ⟨v,rfl⟩
-  exact v.2
 theorem AdmH.false (hG : Nf0 G) {x y : V} {A₁ A₂ : Set V}
     (h₁ : AdmH G x y 3 (insert x (insert y A₁))) (h₂ : AdmH G x y 3 (insert x (insert y A₂)))
     (hA : Disjoint A₁ A₂) : False:=by
@@ -2843,28 +2654,6 @@ variable (h : H40 B)
 theorem card_U : 5≤ h.U.card:=(kConn_induce_iff.mp h.hconn4).1
 theorem linked : ∀ T : Finset V,T.card < 4→ Lk0 B (h.U\T) :=
   (kConn_induce_iff.mp h.hconn4).2
-theorem qam7 (hc : h.c=none) : h.D=∅ :=
-  Finset.eq_empty_of_forall_notMem fun v hv=>by
-    obtain ⟨cv,hcv,-⟩:=h.hD_adj v hv
-    simp [hc] at hcv
-theorem qap9 {v : V} (hv : v∈h.U) : 5≤ B.degree v:=by
-  have hsub : h.U.filter (B.Adj v)⊆Finset.univ.filter (B.Adj v) :=
-    Finset.filter_subset_filter _ (Finset.subset_univ _)
-  have hJ : (B.induce (h.U : Set V)).degree ⟨v,hv⟩=(h.U.filter (B.Adj v)).card :=
-    qa5 h.U ⟨v,hv⟩
-  rw [qb5]
-  by_cases hD : (⟨v,hv⟩ : (h.U : Set V))∈h.D
-  · obtain ⟨cv,hcv,hadj⟩:=h.hD_adj _ hD
-    have : (insert cv (h.U.filter (B.Adj v))).card≤ (Finset.univ.filter (B.Adj v)).card :=
-      Finset.card_le_card (Finset.insert_subset
-        (Finset.mem_filter.mpr ⟨Finset.mem_univ _,hadj.symm⟩) hsub)
-    rw [Finset.card_insert_of_notMem fun h'=>h.hc_not_mem cv hcv (Finset.mem_filter.mp h').1]
-      at this
-    have:=(h.hD_def _).mp hD
-    omega
-  · have:=h.hdeg5_off_D _ hD
-    have:=Finset.card_le_card hsub
-    omega
 theorem restore_on_sub (coy : COY4) {X : Finset V} (hXU : X⊆h.U) {x y : V} (hx : x∈X)
     (hy : y∈X) (hr : Rt0 (B.induce (X : Set V)) ⟨x,hx⟩ ⟨y,hy⟩) {Z : Finset V}
     (hZ : ∀ v∈Z,v∈X∧v≠x∧v≠y)
@@ -2876,35 +2665,6 @@ theorem restore_on_sub (coy : COY4) {X : Finset V} (hXU : X⊆h.U) {x y : V} (hx
     (fun v hv=>h.hD_adj _ (hZD v (hXU (hZ v hv).1) hv)) h3 h4
 end H40
 end Host
-theorem qh6 (coy : COY4) {V : Type} [Fintype V] [DecidableEq V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (hmin : 5≤ G.minDegree) (hG : Nf0 G) :
-    ∃ E : Finset V,Nf0 (G.induce (E : Set V))∧Nonempty (H40 (G.induce (E : Set V))):=by
-  rcases isEmpty_or_nonempty V with hV|⟨⟨v₀⟩⟩
-  · simp at hmin
-  have hd : ∀ v,5≤ (Finset.univ.filter (G.Adj v)).card:=fun v =>
-    qb5 (B:=G) v ▸ hmin.trans (G.minDegree_le_degree v)
-  obtain ⟨w₀,hw₀⟩:=Finset.card_pos.mp (by have:=hd v₀;omega :
-    0 < (Finset.univ.filter (G.Adj v₀)).card)
-  have hw₀Y : w₀∈Finset.univ.erase v₀:=by simp [(Finset.mem_filter.mp hw₀).2.ne.symm]
-  obtain ⟨C,hCY,hCr,-,hCcl⟩:=qi7 (B:=G) _ hw₀Y
-  obtain ⟨E,b,hE,-,-⟩:=qc8 (G:=G) C v₀
-    (fun h=>Finset.notMem_erase v₀ _ (hCY h)) ⟨w₀,(hCr w₀).mpr (Rc0.refl hw₀Y)⟩
-    fun c hc w hw=>(em (w=v₀)).symm.imp (fun hwv=>hCcl c hc w (by simp [hwv]) hw) id
-  have hfE : ∀ v∈E,v≠b→ E.filter (G.Adj v)=Finset.univ.filter (G.Adj v) :=
-    fun v hv hvb=>by
-      ext a
-      simp only [Finset.mem_filter,Finset.mem_univ,true_and]
-      exact ⟨fun h=>h.2,fun h=>⟨hE.2.2.1 v hv hvb a h,h⟩⟩
-  obtain ⟨i,hiE,hib⟩:=Finset.exists_mem_ne (show 1 < E.card by have:=hE.2.1;omega) b
-  have hE6 : 6≤ E.card:=by
-    have:=qc3 (B:=G) hiE
-    rw [hfE i hiE hib] at this
-    have:=hd i
-    omega
-  refine ⟨E,qk1 _ hG,qap5 coy _ (hE.2.2.2.resolve_left (by omega))
-    (qk1 _ hG) ⟨some ⟨b,hE.1⟩,fun v hv=>?_⟩⟩
-  rw [qa5,hfE v.1 v.2 fun h=>hv (congrArg some (Subtype.ext h)).symm]
-  exact hd v.1
 end DeanK5
 end M3
 section M4
@@ -2919,159 +2679,6 @@ private theorem qae3 {V : Type} {B : SimpleGraph V} (hB : Nf0 B)
   exact hB _ w hw (by change 5∣5;decide)
 section Host
 variable {V : Type} [Fintype V] [DecidableEq V] {B : SimpleGraph V} [DecidableRel B.Adj]
-theorem qaf5 (coy : COY4) (hB : Nf0 B) (h : H40 B)
-    {x y a b : V} (hx : x∈h.U) (hy : y∈h.U) (ha : a∈h.U) (hb : b∈h.U)
-    (hxb : x≠b) (hxy : B.Adj x y) (hxa : B.Adj x a) (hya : B.Adj y a)
-    (hyb : B.Adj y b) (hab : B.Adj a b) : False:=by
-  classical
-  let T : Finset V:={a,b}
-  let X:=h.U\T
-  have hTU : T⊆h.U:=Finset.insert_subset ha (Finset.singleton_subset_iff.mpr hb)
-  have hT : T.card=2:=by simp [T,hab.ne]
-  have hxX : x∈X:=by simp [X,T,hx,hxa.ne,hxb]
-  have hyX : y∈X:=by simp [X,T,hy,hya.ne,hyb.ne]
-  have hXU : X⊆h.U:=Finset.sdiff_subset
-  have hnotBoth (w : V) (hw : w∈X) (hwx : w≠x) (hwy : w≠y) :
-      ¬ (B.Adj w a∧B.Adj w b):=by
-    rintro ⟨hwa,hwb⟩
-    exact qae3 hB hxy hyb hwb.symm hwa hxa.symm (by
-      simp [hxy.ne,hxb,Ne.symm hwx,hxa.ne,hyb.ne,Ne.symm hwy,hya.ne,hwb.ne.symm,
-        hab.ne.symm,hwa.ne])
-  have hU:=h.card_U
-  by_cases hsmall : h.U.card=5
-  · have complete (u : V) (hu : u∈h.U) (v : V) (hv : v∈h.U) (hne : u≠v) :
-        B.Adj u v:=by
-      have hdeg:=h.hdeg4 ⟨u,hu⟩
-      rw [qa5] at hdeg
-      have he : h.U.filter (B.Adj u)=h.U.erase u :=
-        Finset.eq_of_subset_of_card_le
-          (fun w hw=>Finset.mem_erase.mpr
-            ⟨(Finset.mem_filter.mp hw).2.ne.symm,(Finset.mem_filter.mp hw).1⟩)
-          (by simpa [Finset.card_erase_of_mem hu,hsmall] using hdeg)
-      exact (Finset.mem_filter.mp (he.symm ▸ Finset.mem_erase.mpr ⟨hne.symm,hv⟩)).2
-    have hfour : ({x,y,a,b} : Finset V).card=4:=by
-      simp [Finset.card_insert_of_notMem,hxy.ne,hxa.ne,hxb,hya.ne,hyb.ne,hab.ne]
-    obtain ⟨w,hw,hn⟩:=Finset.exists_mem_notMem_of_card_lt_card (t:=h.U) (by rw [hfour,hsmall];decide)
-    simp only [Finset.mem_insert,Finset.mem_singleton,not_or] at hn
-    exact hnotBoth w (by simp [X,T,hw,hn.2.2.1,hn.2.2.2]) hn.1 hn.2.1
-      ⟨complete w hw a ha hn.2.2.1,complete w hw b hb hn.2.2.2⟩
-  have hX : 4≤ X.card:=by
-    change 4≤ (h.U\T).card
-    rw [Finset.card_sdiff_of_subset hTU,hT]
-    omega
-  have hr : Rt0 (B.induce (X : Set V)) ⟨x,hxX⟩ ⟨y,hyX⟩:=by
-    apply qb4 hxy.ne (by omega) _ hxX hyX
-    intro w _
-    have he : X.erase w=h.U\(insert w T):=by
-      ext v
-      simp [X,and_left_comm]
-    rw [he]
-    exact (h.linked _ (lt_of_le_of_lt (Finset.card_insert_le _ _) (by omega))).mono_graph le_sup_left
-  let Z:=X.filter fun v=>v≠x∧v≠y∧(∃ hv : v∈h.U,(⟨v,hv⟩ : (h.U : Set V))∈h.D)
-  have hZ (v : V) (hv : v∈Z):=Finset.mem_filter.mp hv
-  have hloss (v : V) (hv : v∈X) (hvx : v≠x) (hvy : v≠y) :
-      (h.U.filter (B.Adj v)).card≤ (X.filter (B.Adj v)).card+1:=by
-    have he : (h.U.filter (B.Adj v)).filter (fun w=>w∉T)=X.filter (B.Adj v):=by
-      ext w
-      simp [X,and_right_comm]
-    have hn : (T.filter (B.Adj v)).card≤ 1:=by
-      apply Finset.card_le_one_iff.mpr
-      intro u w hu hw
-      obtain ⟨hu,hadju⟩:=Finset.mem_filter.mp hu
-      obtain ⟨hw,hadjw⟩:=Finset.mem_filter.mp hw
-      simp only [T,Finset.mem_insert,Finset.mem_singleton] at hu hw
-      rcases hu with rfl|rfl <;> rcases hw with rfl|rfl
-      · rfl
-      · exact (hnotBoth v hv hvx hvy ⟨hadju,hadjw⟩).elim
-      · exact (hnotBoth v hv hvx hvy ⟨hadjw,hadju⟩).elim
-      · rfl
-    have he' : ((h.U.filter (B.Adj v)).filter fun w=>¬ w∉T)=T.filter (B.Adj v):=by
-      ext w
-      simp only [Finset.mem_filter,not_not]
-      exact ⟨fun h=>⟨h.2,h.1.2⟩,fun h=>⟨⟨hTU h.1,h.2⟩,h.1⟩⟩
-    have hc:=Finset.card_filter_add_card_filter_not (s:=h.U.filter (B.Adj v)) (·∉T)
-    rw [he,he'] at hc
-    omega
-  have hpaths:=h.restore_on_sub coy hXU hxX hyX hr (Z:=Z)
-    (fun v hv=>⟨(hZ v hv).1,(hZ v hv).2.1,(hZ v hv).2.2.1⟩)
-    (fun v _ hv=>(hZ v hv).2.2.2.elim fun _ hD=>hD)
-    (fun v hv hvx hvy=>by
-      have hd:=h.hdeg4 ⟨v,hXU hv⟩
-      rw [qa5] at hd
-      change _≤ (h.U.filter (B.Adj v)).card at hd
-      have:=hloss v hv hvx hvy
-      omega)
-    (fun v hv hvx hvy hvZ=>by
-      have hd:=h.hdeg5_off_D ⟨v,hXU hv⟩ (fun hD =>
-        hvZ (Finset.mem_filter.mpr ⟨hv,hvx,hvy,hXU hv,hD⟩))
-      rw [qa5] at hd
-      change _≤ (h.U.filter (B.Adj v)).card at hd
-      have:=hloss v hv hvx hvy
-      omega)
-  obtain ⟨m,d,hm,hd,hpaths⟩:=hpaths
-  choose P hP using hpaths
-  let Q : Fin 3→ B.Walk x y :=
-    ![hxy.toWalk,Walk.cons hxa hya.symm.toWalk,Walk.cons hxa (Walk.cons hab hyb.symm.toWalk)]
-  have hQpath (i : Fin 3) : (Q i).IsPath:=by
-    fin_cases i <;>
-      simp [Q,Walk.isPath_def,hxy.ne,hxa.ne,hxb,hya.ne.symm,
-        hab.ne,hyb.ne.symm]
-  have hQlen (i : Fin 3) : (Q i).length=i.val+1:=by fin_cases i <;> rfl
-  refine qe4 hB P Q (fun i=>(hP i).1) hQpath ?_ ?_ ?_ ?_
-  · intro i j v hv hw
-    have hv':=(hP i).2.2 v hv
-    have hnot : v∉T:=by
-      rcases hv' with hv'|⟨_,hc⟩
-      · exact (Finset.mem_sdiff.mp hv').2
-      · intro hvT
-        exact h.hc_not_mem v hc (by
-          simp only [T,Finset.mem_insert,Finset.mem_singleton] at hvT
-          rcases hvT with rfl|rfl <;> assumption)
-    fin_cases j <;> simp [Q] at hw <;>
-      simp_all [T]
-  · intro i j
-    rw [(hP i).2.1,hQlen]
-    omega
-  · intro i j hij
-    apply qg4 hd m 0
-    change (P i).length % 5=(P j).length % 5 at hij
-    simpa only [Nat.add_zero,(hP i).2.1,(hP j).2.1] using hij
-  · intro i j hij
-    change (Q i).length % 5=(Q j).length % 5 at hij
-    rw [hQlen,hQlen] at hij
-    have hi:=i.isLt
-    have hj:=j.isLt
-    exact Fin.ext (by omega)
-private theorem qad3 {W : Type} [Fintype W] [DecidableEq W]
-    {G : SimpleGraph W} [DecidableRel G.Adj] {S : Finset W}
-    [DecidableRel (cs0 G S).Adj] (v : ((S : Set W)ᶜ : Set W))
-    (hunique : ∀ a∈S,∀ b∈S,G.Adj v.1 a→ G.Adj v.1 b→ a=b) :
-    (cs0 G S).degree (some v)=G.degree v.1:=by
-  classical
-  symm
-  rw [← card_neighborFinset_eq_degree,← card_neighborFinset_eq_degree]
-  let f (a : W):=if ha : a∈S then none else some (⟨a,ha⟩ : ((S : Set W)ᶜ : Set W))
-  refine Finset.card_bij (fun a _=>f a) ?_ ?_ ?_
-  · intro a ha
-    rw [mem_neighborFinset] at ha ⊢
-    by_cases h : a∈S
-    · rw [show f a=none by simp [f,h]]
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,a,h,ha⟩
-    · simpa [f,h,cs0] using ha
-  · intro a ha b hb hab
-    rw [mem_neighborFinset] at ha hb
-    by_cases haS : a∈S <;> by_cases hbS : b∈S
-    · exact hunique a haS b hbS ha hb
-    · simp [f,haS,hbS] at hab
-    · simp [f,haS,hbS] at hab
-    · simpa [f,haS,hbS] using hab
-  · intro o ho
-    rw [mem_neighborFinset] at ho
-    rcases o with _|a
-    · obtain ⟨b,hb,hadj⟩:=(Finset.mem_filter.mp ho).2
-      exact ⟨b,(mem_neighborFinset _ _ _).mpr hadj,by simp [f,hb]⟩
-    · have ha : a.1∉S:=a.2
-      exact ⟨a.1,(mem_neighborFinset _ _ _).mpr ho,by simp [f,ha]⟩
 omit [Fintype V] [DecidableEq V] [DecidableRel B.Adj] in
 private theorem qs1 (hB : Nf0 B) {p e t : V}
     (hep : B.Adj e p) (het : B.Adj e t) (htp : B.Adj t p)
@@ -3092,31 +2699,6 @@ private theorem qs1 (hB : Nf0 B) {p e t : V}
     · exact Or.inl rfl
     · exact (ht hv).elim
     · exact Or.inr rfl
-private theorem qm7 (hB : Nf0 B) {p q r : V}
-    (hpq : B.Adj p q) (hpr : B.Adj p r) (hqr : B.Adj q r)
-    {hp : p∈(({q,r} : Finset V) : Set V)ᶜ}
-    (hpaths : Adm0 (cs0 B ({q,r} : Finset V)) none (some ⟨p,hp⟩) 4) :
-    False:=by
-  obtain ⟨a,d,ha,hd,hpaths⟩:=hpaths
-  have hbad (i : Fin 4) : (¬ 5∣a+i.val*d+1)∧(¬ 5∣a+i.val*d+2):=by
-    obtain ⟨w,hw,hlen⟩:=hpaths i
-    obtain ⟨e,he,w',hw',hlen',htail⟩:=qv9 hw
-    simp only [Finset.mem_insert,Finset.mem_singleton] at he
-    rw [hlen] at hlen'
-    have hav : ∀ b∈({q,r} : Finset V),b≠e→ b∉w'.support:=by
-      intro b hb hbe hbw
-      rw [← Walk.cons_tail_support w',List.mem_cons] at hbw
-      exact htail b (hbw.resolve_left hbe) hb
-    rcases he with rfl|rfl
-    · simpa only [hlen'] using qs1 hB hpq.symm hqr hpr.symm hw' (by omega)
-        (hav r (by simp) hqr.ne.symm)
-    · simpa only [hlen'] using qs1 hB hpr.symm hqr.symm hpq.symm hw' (by omega)
-        (hav q (by simp) hqr.ne)
-  have h0:=hbad 0
-  have h1:=hbad 1
-  have h2:=hbad 2
-  have h3:=hbad 3
-  rcases hd with rfl|rfl <;> norm_num at h0 h1 h2 h3 <;> omega
 end Host
 end DeanK5
 end M4
@@ -4033,42 +3615,6 @@ private theorem qao8 (coy : COY4) (hB : Nf0 B) {r : ℕ} {S T Q : Finset (U h)}
       simpa [Nat.add_comm,Nat.mul_comm] using
         h'.mono (Finset.union_subset_union Finset.Subset.rfl (Finset.erase_subset y T))
 end Host
-theorem qaq2 (coy : COY4) {V : Type} [Fintype V] [DecidableEq V]
-    {B : SimpleGraph V} [DecidableRel B.Adj] (hB : Nf0 B) (h : H40 B)
-    (h3 : 3∉(B.induce (h.U : Set V)).cycleLengths) :
-    4∉(B.induce (h.U : Set V)).cycleLengths:=by
-  classical
-  intro h4
-  obtain ⟨r,S,T,c⟩:=qam8 (qk1 (h.U : Set V) hB) h3 h4
-  obtain ⟨Q,e⟩:=qai5 c h.hdeg4 (qad1 h3 c h.hD_def h.hD_card h.hdeg4)
-  have e' : Exterior (J h) (T∪S) Q:=by simpa only [Finset.union_comm T S] using e
-  by_cases hS : qai1 h Q S
-  · by_cases hT : qai1 h Q T
-    · rcases c.shape with ⟨hc,-⟩|⟨x,y,hm,hs,ht,hr⟩
-      · exact qae1 h coy hB c e (O:=∅) (by simp) (by simp) (by simp)
-          (by simpa using hc) hS (by simpa using hT)
-      · by_cases hT' : qai1 h Q (T.erase y)
-        · exact qx8 h coy hB c e hm hr hS hT'
-        · have hS' : qai1 h Q (S.erase x):=by
-            by_contra hn
-            have hF : 4≤ (S∪T).card:=by rw [Finset.card_union_of_disjoint c.disj];omega
-            have hc : 4≤ (qm1 (J h) (S∪T) Q).card :=
-              qt3 h.hconn4 e hF
-            have hsub : qm1 (J h) (S∪T) Q⊆{x,y}:=by
-              intro a ha
-              obtain ⟨ha,v,hv,ev⟩:=Finset.mem_filter.mp ha
-              rcases Finset.mem_union.mp ha with ha|ha
-              · by_cases he : a=x
-                · simp [he]
-                · exact (hn ⟨v,hv,a,Finset.mem_erase.mpr ⟨he,ha⟩,ev⟩).elim
-              · by_cases he : a=y
-                · simp [he]
-                · exact (hT' ⟨v,hv,a,Finset.mem_erase.mpr ⟨he,ha⟩,ev⟩).elim
-            have:=(Finset.card_le_card hsub).trans Finset.card_le_two
-            omega
-          exact qx8 h coy hB c.flip e' hm.flip hr hT hS'
-    · exact qao8 h coy hB c e hT
-  · exact qao8 h coy hB c.flip e' hS
 end DeanK5
 end M5
 section M6
@@ -4634,101 +4180,6 @@ private theorem qaj0 (coy : COY4) (hB : Nf0 B) (h : H40 B)
   · exact qac5 coy hB h C hX hY hXY hX2 hY2 hXC hYC hu₁ hu₂ hv₂ hv₁
       hua.symm hua' hvb' hvb.symm ha' hb'.symm hp hq hpq
 end Host
-theorem qag2 (coy : COY4) {V : Type} [Fintype V] [DecidableEq V]
-    {B : SimpleGraph V} [DecidableRel B.Adj] (hB : Nf0 B) (h : H40 B)
-    (h3 : 3∉(B.induce (h.U : Set V)).cycleLengths)
-    (h4 : 4∉(B.induce (h.U : Set V)).cycleLengths) : False:=by
-  classical
-  let J:=B.induce (h.U : Set V)
-  have hJ:=noFive_iff_cycleLengths.mp (qk1 (h.U : Set V) hB)
-  have hcyc : ∀ n∈({3,4,5,10} : Finset ℕ),n∉J.cycleLengths:=by
-    intro n hn
-    simp only [Finset.mem_insert,Finset.mem_singleton] at hn
-    rcases hn with rfl|rfl|rfl|rfl
-    · exact h3
-    · exact h4
-    · exact fun hm=>hJ 5 hm (by decide)
-    · exact fun hm=>hJ 10 hm (by decide)
-  obtain ⟨S,hS,hconn,hd,ho,x,y,hxy,p,hp,hmod⟩ :=
-    Dt.thetaCore_H2 (h.U : Set V) J h.hdeg4
-      (fun T ht=>h.hconn4.2 T (by omega)) hcyc
-  let K:=qc1 h.U S
-  let W:=h.U\K
-  let e:=qac4 (B:=B) h.U S
-  have hKS : K⊆h.U:=qq5
-  have hK2 : Kc0 (B.induce (K : Set V)) 2:=by
-    apply qs4 e
-    refine qg8 S hS fun v _=>?_
-    apply qg3
-    have hv:=hconn {v} (by simp)
-    have he : (S : Set (h.U : Set V))\(({v} : Finset (h.U : Set V)) : Set (h.U : Set V)) =
-        (S.erase v : Set (h.U : Set V)):=by ext w;simp [and_comm]
-    rwa [he] at hv
-  have hinner : ∀ v∈K,(K.filter (B.Adj v)).card≤ 3:=by
-    intro v hv
-    obtain ⟨hvU,hvS⟩:=extImage_mem.mp hv
-    exact (qo8 (B:=B) S ⟨v,hvU⟩).symm ▸ hd ⟨v,hvU⟩ hvS
-  have houter : ∀ v∈W,(K.filter (B.Adj v)).card≤ 1:=by
-    intro v hv
-    obtain ⟨hvU,hvK⟩:=Finset.mem_sdiff.mp hv
-    exact (qo8 (B:=B) S ⟨v,hvU⟩).symm ▸
-      ho ⟨v,hvU⟩ (fun hm=>hvK (extImage_coe.mpr hm))
-  have C : Ec0 h K:=⟨hKS,hK2,houter⟩
-  have hAttach : ∀ v∈K,∃ w∈W,B.Adj v w:=by
-    intro v hv
-    have hdeg:=h.hdeg4 ⟨v,hKS hv⟩
-    rw [qa5] at hdeg
-    change 4≤ (h.U.filter (B.Adj v)).card at hdeg
-    have hs:=qs7 (B:=B) hKS v
-    have:=hinner v hv
-    have hpos : 0 < ((h.U\K).filter (B.Adj v)).card:=by omega
-    exact (Finset.card_pos.mp hpos).imp (fun _ hw=>Finset.mem_filter.mp hw)
-  let a:=(e x).val
-  let b:=(e y).val
-  have ha : a∈K:=(e x).property
-  have hb : b∈K:=(e y).property
-  have hab : a≠b:=fun hn=>hxy (e.injective (Subtype.ext hn))
-  obtain ⟨u,hu,hau⟩:=hAttach a ha
-  obtain ⟨v,hv,hbv⟩:=hAttach b hb
-  have huv : u≠v:=by
-    rintro rfl
-    exact ql2 h C hu ha hb hab hau.symm hbv.symm
-  have hW2:=qu0 coy hB h C (subset_rfl : W⊆W) ⟨u,hu⟩
-    (qaj0 coy hB h C) (fun _ _ _ hw _=>hw)
-  have hWsub : W⊆h.U:=fun _ hw=>(Finset.mem_sdiff.mp hw).1
-  let T : Set V:=(W : Set V)∪{z|2≤ (qh1 h W u v).card∧h.c=some z}
-  have hP : AdmH B u v 3 T :=
-    qn7 coy h hWsub hu hv huv hW2
-      (fun w hw _ _=>qk6 h hKS hw (houter w hw) (fun _ hm _=>hm))
-  obtain ⟨s,d,hs,hd,hP⟩:=hP
-  choose q hq hlen hsup using hP
-  have hTK : ∀ z∈T,z∉K:=by
-    intro z hz
-    rcases hz with hz|⟨_,hc⟩
-    · exact (Finset.mem_sdiff.mp hz).2
-    · exact fun hzK=>h.hc_not_mem z hc (hKS hzK)
-  let G (i : Fin 3) : Ep0 B a b (insert a (insert b T)) :=
-    (Ep0.mk (q i) (hq i) (hsup i)).attach hau hbv.symm
-      (fun hm=>hTK a hm ha) (fun hm=>hTK b hm hb) hab
-  let F (i : Fin 3) : Ep0 B a b (K : Set V) :=
-    qt9 ((p i).map e.toHom) (qb8 _ e.injective (hp i))
-  have hF i : (F i).walk.length=(p i).length:=by
-    exact (Walk.length_map (Embedding.induce (G:=B) (K : Set V)).toHom _).trans
-      (Walk.length_map e.toHom _)
-  have hG i : (G i).walk.length=s+i.val*d+2:=by
-    simp only [G,Ep0.attach,Walk.length_concat,Walk.length_cons,hlen]
-  refine qe4 hB (fun i=>(F i).walk) (fun j=>(G j).walk)
-    (fun i=>(F i).isPath) (fun j=>(G j).isPath) ?_ ?_ ?_ ?_
-  · intro i j z hz hw
-    rcases (G j).inside z hw with hza|hzb|hzT
-    · exact Or.inl hza
-    · exact Or.inr hzb
-    · exact (hTK z hzT ((F i).inside z hz)).elim
-  · intro i j
-    rw [hG]
-    omega
-  · simpa only [hF] using hmod
-  · simpa only [hG] using qg4 hd s 2
 end DeanK5
 end M6
 section M7
@@ -5741,12 +5192,6 @@ theorem qd5 (ih : Cb0 (Fintype.card V+G.edgeFinset.card))
   qh4 (ih.toAt hq4) (qu8 hHyp) (fun h=>hfail (qg1 h))
     (qb7 ih hHyp hq4 hfail) (fun h=>qb3 ih hHyp hq4 hfail h.symm)
     hz hzy hzx
-theorem qam2 (ih : Cb0 (Fintype.card V+G.edgeFinset.card))
-    (hHyp : Ch0 G x y z q) (hq4 : q≤ 4) (hfail : ¬ Adm0 G x y q) :
-    ¬ G.Adj x y∧∀ zv,z=some zv→ zv≠x→ zv≠y→ ¬ G.Adj x zv∧¬ G.Adj y zv :=
-  ⟨qb3 ih hHyp hq4 hfail,fun zv hz hzx hzy =>
-    ⟨qf3 ih hHyp hq4 hfail zv hz hzx hzy,
-      qd5 ih hHyp hq4 hfail zv hz hzx hzy⟩⟩
 end Exported
 end DeanK5
 end M8
@@ -6140,19 +5585,6 @@ theorem ql4 (H : Cc0 G x y) (hk : H.kind=.t3) {A : Finset V}
 theorem ql5 (H : Cc0 G x y) (hk : H.kind=.t3) {t : V} (ht : t∈H.T) :
     ∀ i : Fin (H.ell+1),Pi0 G H.verts x t (1+2*i.val):=fun i =>
   ql4 H hk subset_rfl (by have:=(H.shape3 hk).1;rw [H.ell_t3 hk];omega) ht i
-theorem qaj3 (H : Cc0 G x y) (hk : H.kind=.t3) {t t' : V} (ht : t∈H.T)
-    (ht' : t'∈H.T) (hne : t≠t') (hc : H.ell+2≤ H.T.card) :
-    ∀ i : Fin (H.ell+1),Pi0 G (H.verts.erase t') x t (1+2*i.val):=by
-  intro i
-  refine (ql4 H hk (Finset.erase_subset t' H.T)
-    (by rw [Finset.card_erase_of_mem ht'];omega) (Finset.mem_erase.mpr ⟨hne,ht⟩) i).mono ?_
-  intro c hc
-  rw [Finset.mem_erase]
-  simp only [Finset.mem_insert,Finset.mem_union,Finset.mem_erase] at hc
-  rcases hc with rfl|hcS|⟨hct,hcT⟩
-  · exact ⟨fun h=>H.x_notMem_T (h ▸ ht'),H.x_mem_verts⟩
-  · exact ⟨fun h=>Finset.disjoint_left.mp H.disj hcS (h ▸ ht'),H.S_subset_verts hcS⟩
-  · exact ⟨hct,H.T_subset_verts hcT⟩
 theorem qr0 (H : Cc0 G x y) (hk : H.kind=.t3) {s t₀ : V} (hs : s∈H.S)
     (ht₀ : t₀∈H.T) : ∀ i : Fin H.ell,Pi0 G (H.verts.erase t₀) x s (2+2*i.val):=by
   intro i
@@ -6703,10 +6135,6 @@ theorem qk3 : Lk0 G (ci0 G Y u):=by
   have hu : u∈ci0 G Y u:=mem_compIn.mpr (Rc0.refl (hp u p.start_mem_support))
   exact ⟨p,qb9 (D:=(·∉Y)) (fun _ hb _ hc=>qo6 hb hc) p hu
     (fun b hb hc=>hc (hp b hb))⟩
-omit [DecidableEq V] in
-theorem qaa9 (h : ¬ Rc0 G Y u v) :
-    Disjoint (ci0 G Y u) (ci0 G Y v) :=
-  Finset.disjoint_left.mpr fun _ hu hv=>h ((mem_compIn.mp hu).trans (mem_compIn.mp hv).symm)
 end Components
 namespace Cr
 variable [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -7556,47 +6984,6 @@ theorem h_ell_le_tight (W : Wc0 G x y z) (hfail : ¬ Adm0 G x y q)
     · rw [W.hC_eq] at hv
       exact qj7 W.core hfail (mem_compIn.mp hv) ht hvt
   omega
-theorem qan1 (W : Wc0 G x y z)
-    (ih : Cb0 (Fintype.card V+G.edgeFinset.card))
-    (hHyp : Ch0 G x y z q) (hq4 : q≤ 4) (hfail : ¬ Adm0 G x y q)
-    (hk : W.core.kind=.t1∨W.core.kind=.t3)
-    {D : Finset V} {b : V} (hD : D=ci0 G (Finset.univ\W.core.verts) b)
-    (hyD : y∉D) (hord : ∃ v∈D,z≠some v)
-    (hcase : W.isFlat≠none ∨
-      (∀ v∈D,¬ G.Adj v x)∧(∀ t∈W.core.T,G.Adj y t)) :
-    ∃ v∈D,∃ s∈W.core.S,G.Adj v s:=by
-  have hsub : D⊆W.core.vertsᶜ:=hD ▸ qe7
-  have hext : ∀ v∈D,W.isFlat≠some v →
-      (G.neighborFinset v∩W.core.verts).card≤ W.core.ell+1:=fun v hv hm =>
-    (W.h_ext_deg v (outside_mem.mp (hsub hv)) (qa0 hv hyD) hm).1
-  cases hf : W.isFlat with
-  | none =>
-    obtain ⟨hx,hy⟩:=hcase.resolve_left (fun h=>h hf)
-    exact other_hits ih hHyp hq4 hfail hk hD hyD hord hx hy
-      (fun v hv=>hext v hv (by simp [hf]))
-  | some t =>
-    have hmode:=W.h_mode
-    rw [hf] at hmode
-    obtain ⟨hflat,htr⟩:=hmode
-    have htx:=htr.2.2.2.1
-    have hty:=htr.2.2.2.2.1
-    have ht : G.Adj y t:=(G.mem_neighborFinset _ _).mp (hty.symm ▸ hflat.2.1)
-    have htD : t∉D:=by
-      intro h
-      have hreach:=Rc0.adj (outside_mem.mpr hflat.t₀_notMem)
-        (outside_mem.mpr W.core.y_notMem_verts) ht.symm
-      apply hyD
-      rw [hD] at h ⊢
-      exact mem_compIn.mpr ((mem_compIn.mp h).trans hreach)
-    apply other_hits ih hHyp hq4 hfail hk hD hyD hord
-    · intro v hv hvx
-      have hvT : v∈W.base.T:=htx ▸ (G.mem_neighborFinset _ _).mpr hvx.symm
-      have hvT' : v∈W.core.T:=by
-        rw [hflat.2.2.2.1]
-        exact Finset.mem_erase.mpr ⟨qa0 hv htD,hvT⟩
-      exact outside_mem.mp (hsub hv) (W.core.T_subset_verts hvT')
-    · exact fun s hs=>(G.mem_neighborFinset _ _).mp (hty.symm ▸ hflat.T_subset hs)
-    · exact fun v hv=>hext v hv (fun e=>htD (Option.some.inj (hf.symm.trans e) ▸ hv))
 end Wc0
 namespace Cr
 variable [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
