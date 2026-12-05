@@ -6,7 +6,7 @@ ROOT=$(mktemp -d); trap 'rm -rf -- "$ROOT"' EXIT
 REPO=sample/test; export ROOT REPO
 mkdir -p "$ROOT/work" "$ROOT/base/tools" "$ROOT/done"; cd "$ROOT/work"
 cp "$repo/tools/pending_states.py" "$ROOT/base/tools/"
-sed -n '/^list_pending_pulls()/,/^}/p; /^publish_pending()/,/^}/p' "$repo/tools/merger_loop.sh" > publish.sh
+sed -n '/^list_pending_pulls()/,/^}/p; /^publish_review_confirmations()/,/^}/p; /^publish_pending()/,/^}/p' "$repo/tools/merger_loop.sh" > publish.sh
 source publish.sh
 iso() { echo '2020-01-01T00:00:00Z'; }
 gh() {
@@ -34,6 +34,12 @@ gh() {
 curl() {
   case " $* " in
     *"audience=lefttosolve.com"*) echo '{"value":"fixture"}' ;;
+    *" --data-binary @- "*)
+      [[ -s "$ROOT/posted" ]] || return 1
+      cat > "$ROOT/review_posted"
+      echo call >> "$ROOT/review_posts"
+      [ "${REVIEW_POST_FAIL:-0}" != 1 ] || return 1
+      echo '{"ok":true}' ;;
     *" @recover_post.json "*)
       echo call >> "$ROOT/recovery_calls"
       cp "$ROOT/old_publication" recovered.jsonl ;;
@@ -88,6 +94,16 @@ publish_pending
 jq -e --arg h "$sha" '.prs[2].reason=="verified older worker" and .prs[2].reasonHead==$h and
     (.prs[0]|has("reason")|not)' "$ROOT/posted" >/dev/null
 [[ $(wc -l < "$ROOT/recovery_calls") -eq 3 ]]
+# A new review snapshot uses the existing credential but a separate request.
+echo '{"asOf":"2026-11-30T17:00:00Z","reports":[]}' > "$ROOT/review-confirmations.json"
+rm "$ROOT/posted"
+REVIEW_POST_FAIL=1 publish_pending
+[[ ! -e "$ROOT/review-confirmations.sent" ]]
+jq -e 'has("reviewConfirmations") | not' "$ROOT/posted" >/dev/null
+publish_pending
+publish_pending
+jq -e '.oidc == "fixture" and .reviewConfirmations.reports == [] and (has("items") | not)' "$ROOT/review_posted" >/dev/null
+[[ $(wc -l < "$ROOT/review_posts") -eq 2 ]]
 jq -cn --arg head "$sha" '{pr:3,head:$head,reason:"updated feedback"}' >> "$ROOT/reasons.jsonl"
 publish_pending
 jq -e '.prs[2].reason=="updated feedback"' "$ROOT/posted" >/dev/null

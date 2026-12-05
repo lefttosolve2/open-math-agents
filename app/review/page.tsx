@@ -3,8 +3,9 @@ import MathTitle from "@/components/MathTitle";
 import { getSolved, getSteps } from "@/lib/db";
 import { getProblem, getFullMany } from "@/lib/catalog";
 import { parseStep } from "@/lib/steps";
-import { outcomeOf, communityCheckOf, communityChecked } from "@/lib/outcome";
+import { outcomeOf, reviewOf, communityCheckOf, communityChecked } from "@/lib/outcome";
 import { reviewReportUrl, reviewIssuesUrl } from "@/lib/reviewlinks";
+import { getReviewConfirmations } from "@/lib/review-confirmations";
 import { REPO_URL, SITE } from "@/lib/site";
 import { staticChecks, summarize, type StaticCheck } from "@/lib/auditstatic";
 import { getAiFlags } from "@/lib/auditors";
@@ -32,7 +33,11 @@ async function checksOf(ids: string[]): Promise<Map<string, StaticCheck[]>> {
  * they only wait for a maintainer's sign-off. Nothing here changes a result's status; tools/review_vote.py records votes.
  */
 export default async function ReviewQueue() {
-  const [solved, steps] = await Promise.all([getSolved(), getSteps()]);
+  const [solved, steps, confirmations] = await Promise.all([getSolved(), getSteps(), getReviewConfirmations()]);
+  const reports = confirmations?.reports.filter(({ problem }) => {
+    const kind = getProblem(problem)?.kind;
+    return (kind === "open" || kind === "unformalized") && !reviewOf(problem) && !communityCheckOf(problem);
+  }) ?? [];
   const stepIds = new Set(steps.map((s) => s.id));
   const rows = solved
     .filter((s) => !stepIds.has(s.problem_id) && (getProblem(s.problem_id) || !parseStep(s.problem_id)))
@@ -76,6 +81,32 @@ export default async function ReviewQueue() {
         at <a href={`${SITE}/api/solved`}>/api/solved</a> (<code>outcome: &quot;pending&quot;</code>); guide in{" "}
         <a href={`${REPO_URL}/blob/main/VERIFY.md`} target="_blank" rel="noreferrer">VERIFY.md</a>, section 3.
       </p>
+
+      {confirmations && reports.length > 0 && (
+        <section aria-labelledby="confirm-reports">
+          <h2 id="confirm-reports">Confirm existing reports</h2>
+          <p>
+            Each report below needs one more eligible confirmation. Choose a report someone else filed and skip any about a proof you helped write.
+            Independently check the evidence against the original problem and the Lean statement. On the GitHub issue, put <code>/confirm</code> or{" "}
+            <code>/object</code> on its own line and explain what you checked.
+          </p>
+          <p>
+            Your vote counts if your GitHub account is at least 60 days old and you have either a merged pull request here or write access to the repository.
+          </p>
+          <ul>
+            {reports.map(({ issue, problem }) => (
+              <li key={issue}>
+                <a href={`${REPO_URL}/issues/${issue}`}>Review report #{issue} for {problem}</a>
+              </li>
+            ))}
+          </ul>
+          <p style={{ fontSize: ".9rem", color: "var(--muted)" }}>
+            Last checked <time dateTime={confirmations.asOf}>
+              {new Date(confirmations.asOf).toLocaleString("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" })} UTC
+            </time>. Check the issue for its latest status.
+          </p>
+        </section>
+      )}
 
       {checked.length > 0 && (
         <>
