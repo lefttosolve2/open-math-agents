@@ -1,5 +1,9 @@
 import OMAStatements.S_oeis_a066337
-import Mathlib
+import Mathlib.Tactic
+import Mathlib.RingTheory.PowerSeries.Basic
+
+-- Shortening of Genbox's original proof (PR #40007); first-solve credit retained.
+-- Replacement credit: @AmfixXx.
 
 namespace OMA.S_oeis_a066337
 
@@ -110,9 +114,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a066337.main := by
   open PowerSeries in
   have hnum : OMA.S_oeis_a066337.numerator = 2*PowerSeries.X^1 + 3*PowerSeries.X^2 + 2*PowerSeries.X^4 + 5*PowerSeries.X^5 + 2*PowerSeries.X^6 + PowerSeries.X^7 + 5*PowerSeries.X^8 + 4*PowerSeries.X^9 + 4*PowerSeries.X^10 + 5*PowerSeries.X^12 + 4*PowerSeries.X^13 + 4*PowerSeries.X^14 + 4*PowerSeries.X^15 + 4*PowerSeries.X^16 + 2*PowerSeries.X^17 + PowerSeries.X^18 + 5*PowerSeries.X^19 + 2*PowerSeries.X^20 + 2*PowerSeries.X^22 + 3*PowerSeries.X^23 + 2*PowerSeries.X^27 - (PowerSeries.X^3 + 14*PowerSeries.X^11 + PowerSeries.X^21 + PowerSeries.X^24 + PowerSeries.X^28) := by
     unfold OMA.S_oeis_a066337.numerator; ring
-  open PowerSeries in
-  have hmul : (PowerSeries.X^0 + PowerSeries.X^4 + PowerSeries.X^8 + PowerSeries.X^12 + PowerSeries.X^17 + PowerSeries.X^21 + PowerSeries.X^25 + PowerSeries.X^29 - (PowerSeries.X^1 + PowerSeries.X^5 + PowerSeries.X^9 + PowerSeries.X^13 + PowerSeries.X^16 + PowerSeries.X^20 + PowerSeries.X^24 + PowerSeries.X^28)) * PowerSeries.mk OMA.S_oeis_a066337.a = PowerSeries.X^0 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^4 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^8 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^12 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^17 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^21 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^25 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^29 * PowerSeries.mk OMA.S_oeis_a066337.a - (PowerSeries.X^1 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^5 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^9 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^13 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^16 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^20 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^24 * PowerSeries.mk OMA.S_oeis_a066337.a + PowerSeries.X^28 * PowerSeries.mk OMA.S_oeis_a066337.a) := by ring
-  rw [hden, hnum, hmul]
+  rw [hden, hnum]
+  simp only [add_mul, sub_mul]
   ext n
   have hc : ∀ k : ℕ, PowerSeries.coeff n (PowerSeries.X ^ k * PowerSeries.mk OMA.S_oeis_a066337.a) =
       if k ≤ n then OMA.S_oeis_a066337.a (n - k) else 0 := by
