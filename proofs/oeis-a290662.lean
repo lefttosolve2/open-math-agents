@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a290662
 
-namespace OMA.S_oeis_a290662
+open OMA.S_oeis_a290662
 
 
 
@@ -240,15 +240,6 @@ lemma v3 : a 3 = 15 := vals 3 (by norm_num)
 lemma v4 : a 4 = 23 := vals 4 (by norm_num)
 lemma v5 : a 5 = 63 := vals 5 (by norm_num)
 lemma v6 : a 6 = 95 := vals 6 (by norm_num)
-lemma v7 : a 7 = 255 := vals 7 (by norm_num)
-lemma v8 : a 8 = 383 := vals 8 (by norm_num)
-lemma v9 : a 9 = 1023 := vals 9 (by norm_num)
-lemma v10 : a 10 = 1535 := vals 10 (by norm_num)
-lemma v11 : a 11 = 4095 := vals 11 (by norm_num)
-lemma v12 : a 12 = 6143 := vals 12 (by norm_num)
-lemma v13 : a 13 = 16383 := vals 13 (by norm_num)
-lemma v14 : a 14 = 24575 := vals 14 (by norm_num)
-lemma v15 : a 15 = 65535 := vals 15 (by norm_num)
 
 lemma rel (n : ℕ) (hn : 3 ≤ n) :
     a (n + 2) = 2 ^ 2 * a n + (if bgOf n then ∑ j ∈ Finset.range 2, 2 ^ (2 - 1 - j) else 0) := by
@@ -373,28 +364,14 @@ theorem gf1 : PowerSeries.mk (fun n => (a n : ℚ)) = ((2*X ^ 3 - 2*X ^ 2 + 2*X 
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
 
-open PowerSeries in
-/-- All the proved formula lines of the entry, together. -/
-theorem formulas :
-    (∀ n : ℕ, 4 ≤ n → (a n : ℤ) = (((a (n - 1) : ℤ) + ((4 : ℤ) * (a (n - 2) : ℤ))) - ((4 : ℤ) * (a (n - 3) : ℤ)))) ∧
-    (PowerSeries.mk (fun n => (a n : ℚ)) = ((2*X ^ 3 - 2*X ^ 2 + 2*X + 1)) * (((X - 1)*(2*X - 1)*(2*X + 1)))⁻¹) :=
-  ⟨recurrence0, gf1⟩
-
-
 /-! ## The statement's definitions and the bridge -/
 
 open PowerSeries
 
 
 /-- The site's problem, as stated in `main`. -/
-theorem conj :
-    (∀ n : ℕ, 3 < n → (a n : ℤ) = a (n - 1) + 4 * a (n - 2) - 4 * a (n - 3)) ∧
-    A = (2 * X ^ 3 - 2 * X ^ 2 + 2 * X + 1) * ((X - 1) * (2 * X - 1) * (2 * X + 1))⁻¹ := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a290662.main := by
   rw [show A = PowerSeries.mk (fun n => (a n : ℚ)) from rfl]
   exact ⟨fun n hn => (recurrence0 n (by omega)).trans (by ring),
     gf1⟩
 
-end OMA.S_oeis_a290662
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a290662.main :=
-  OMA.S_oeis_a290662.conj

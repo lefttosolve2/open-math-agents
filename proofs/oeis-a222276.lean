@@ -1,6 +1,6 @@
 import OMAStatements.S_oeis_a222276
 
-namespace OMA.S_oeis_a222276
+open OMA.S_oeis_a222276
 
 open PowerSeries Finset
 
@@ -289,23 +289,6 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
   exact hk
 
 /-- Both of Barker's conjectures. -/
-theorem conjecture :
-    PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) *
-    (1 - 92 * X + 335 * X ^ 2) =
-      5 * X * (5 - 19 * X) ∧
-    ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
-      ((46 - Real.sqrt 1781) ^ n * (-801 + 19 * Real.sqrt 1781) +
-      (46 + Real.sqrt 1781) ^ n * (801 + 19 * Real.sqrt 1781)) / (134 * Real.sqrt 1781) :=
+theorem OMA.solution : type_of% @OMA.S_oeis_a222276.main :=
   ⟨gf, closed_form⟩
 
-/-- Controls: the entry's terms a(1..10), from the recurrence and a(1), a(2). -/
-theorem controls : a 1 = 25 ∧ a 2 = 2205 ∧ a 3 = 194485 ∧ a 4 = 17153945 ∧ a 5 = 1513010465 ∧ a 6 = 133450391205 ∧ a 7 = 11770577485085 ∧ a 8 = 1038187247574145 ∧ a 9 = 91570083319317865 ∧ a 10 = 8076654937439905005 := by
-  have r0 := a_rec 0; have r1 := a_rec 1; have r2 := a_rec 2; have r3 := a_rec 3; have r4 := a_rec 4; have r5 := a_rec 5; have r6 := a_rec 6; have r7 := a_rec 7
-  have h1 := a_one; have h2 := a_two
-  norm_num at r0 r1 r2 r3 r4 r5 r6 r7
-  omega
-
-end OMA.S_oeis_a222276
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a222276.main :=
-  OMA.S_oeis_a222276.conjecture

@@ -86,12 +86,6 @@ theorem tripling_holds : tripling := by
       omega
     simpa only [a, h] using scaleFigure n (Nat.clog 3 n)
 
-/-- At the exact enclosing powers the entire figure is counted. -/
-theorem full_square (k : ℕ) : a (3^k) = 5^k := by
-  induction k with
-  | zero => decide
-  | succ k ih => rw [pow_succ', tripling_holds, ih, pow_succ']
-
 private theorem figureBound (k : ℕ) (f : ℤ → ℤ → ℕ) (hf : ∀ x y, f x y ≤ 1) :
     figureSum k f ≤ 5^k := by
   induction k generalizing f with
@@ -133,7 +127,6 @@ theorem growth_holds : growth := by
 
 theorem listed_witness : a 3 = 5 ∧ holladayUlam 1 = 1 := by decide
 
-theorem shifted_witness : a 17 = 49 ∧ holladayUlam 9 = 57 := by decide
 
 theorem oddTerms_fails : ¬ oddTerms := by
   intro h
@@ -142,11 +135,8 @@ theorem oddTerms_fails : ¬ oddTerms := by
   rw [listed_witness.1, listed_witness.2] at he
   contradiction
 
-theorem mixed_verdict : growth ∧ tripling ∧ ¬ oddTerms :=
-  ⟨growth_holds, tripling_holds, oddTerms_fails⟩
-
 end OMA.S_oeis_a373226
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a373226.main) := by
   rintro ⟨_, _, h⟩
-  exact OMA.S_oeis_a373226.mixed_verdict.2.2 h
+  exact OMA.S_oeis_a373226.oddTerms_fails h
