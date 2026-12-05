@@ -1,0 +1,22 @@
+{
+  "id": "densest-k-subgraph-constant-factor-hardness",
+  "title": "Densest k-Subgraph: constant-factor NP-hardness",
+  "statement": "Does there exist a rational $\\varepsilon>0$ such that for every language $L$ in NP there is a deterministic polynomial-time reduction sending each input $x$ to an explicitly encoded simple unweighted graph $G$ and integers $1\\le k\\le |V(G)|$ and $t\\ge1$? The reduction must ensure that if $x\\in L$ some $k$-vertex subset of $G$ spans at least $t$ edges, and if $x\\notin L$ every $k$-vertex subset spans strictly fewer than $t/(1+\\varepsilon)$ edges. The gap is fixed independently of $L$ and $x$, with no additional hardness assumption.",
+  "why_open": "Feige, Kortsarz and Peleg posed constant-factor NP-hardness in the conclusion of their 2001 paper. Ábel Czupor has posted a Lean-checked candidate for the exact gap statement. It has not been accepted by Left to Solve or independently reviewed by specialists. This proposes a catalogue entry for the historical question and discloses the candidate for maintainers to classify.",
+  "references": [
+    "https://doi.org/10.1007/s004530010050",
+    "https://czupor.me/research/problem-389/",
+    "https://github.com/AbelCz/densest-k-subgraph/releases/tag/v0.1.0-review"
+  ],
+  "fields": [
+    "Computational Complexity",
+    "Graph Theory"
+  ],
+  "authors": [
+    "Uriel Feige",
+    "Guy Kortsarz",
+    "David Peleg"
+  ],
+  "year": 2001,
+  "proposer": "AbelCz"
+}
