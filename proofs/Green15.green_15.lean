@@ -22,48 +22,48 @@ def B (a : Fin 6) (r : Fin 4) : ℤ :=
   (![![0, -3, -4, -7], ![0, -3, -1, -4], ![0, -3, -4, -1],
       ![0, 3, 5, 2], ![0, 3, 2, 5], ![0, 3, 5, 8]] : Fin 6 → Fin 4 → ℤ) a r
 
-lemma q_bounds (a : Fin 6) : 0 ≤ q a ∧ q a ≤ 10 := by fin_cases a <;> decide
-lemma B_bounds (a : Fin 6) (r : Fin 4) : -7 ≤ B a r ∧ B a r ≤ 8 :=
+lemma q1 (a : Fin 6) : 0 ≤ q a ∧ q a ≤ 10 := by fin_cases a <;> decide
+lemma q2 (a : Fin 6) (r : Fin 4) : -7 ≤ B a r ∧ B a r ≤ 8 :=
   (by decide : ∀ a r, -7 ≤ B a r ∧ B a r ≤ 8) a r
 
-def digit (n : ℕ) : Fin 4 := ⟨n % 4, Nat.mod_lt _ (by decide)⟩
+def q3 (n : ℕ) : Fin 4 := ⟨n % 4, Nat.mod_lt _ (by decide)⟩
 
-def u (n : ℕ) : Fin 6 := if n = 0 then 5 else H (u (n / 4)) (digit n)
+def u (n : ℕ) : Fin 6 := if n = 0 then 5 else H (u (n / 4)) (q3 n)
 termination_by n
 decreasing_by omega
 
-def G (n : ℕ) : ℤ := if n = 0 then 0 else 3 * G (n / 4) + B (u (n / 4)) (digit n)
+def G (n : ℕ) : ℤ := if n = 0 then 0 else 3 * G (n / 4) + B (u (n / 4)) (q3 n)
 termination_by n
 decreasing_by omega
 
-lemma u_div (n : ℕ) : u n = H (u (n / 4)) (digit n) := by
+lemma q4 (n : ℕ) : u n = H (u (n / 4)) (q3 n) := by
   by_cases hn : n = 0
   · subst hn; rw [u]; decide
   · conv_lhs => rw [u, if_neg hn]
 
-lemma G_div (n : ℕ) : G n = 3 * G (n / 4) + B (u (n / 4)) (digit n) := by
+lemma q5 (n : ℕ) : G n = 3 * G (n / 4) + B (u (n / 4)) (q3 n) := by
   by_cases hn : n = 0
   · subst hn; rw [G, u]; decide
   · conv_lhs => rw [G, if_neg hn]
 
-lemma u_digit (m : ℕ) (r : Fin 4) : u (4 * m + r.val) = H (u m) r := by
-  rw [u_div, show (4 * m + r.val) / 4 = m by have := r.2; omega,
-    show digit (4 * m + r.val) = r from Fin.ext (by have := r.2; change (4 * m + r.val) % 4 = r.val; omega)]
+lemma q6 (m : ℕ) (r : Fin 4) : u (4 * m + r.val) = H (u m) r := by
+  rw [q4, show (4 * m + r.val) / 4 = m by have := r.2; omega,
+    show q3 (4 * m + r.val) = r from Fin.ext (by have := r.2; change (4 * m + r.val) % 4 = r.val; omega)]
 
-lemma G_digit (m : ℕ) (r : Fin 4) : G (4 * m + r.val) = 3 * G m + B (u m) r := by
-  rw [G_div, show (4 * m + r.val) / 4 = m by have := r.2; omega,
-    show digit (4 * m + r.val) = r from Fin.ext (by have := r.2; change (4 * m + r.val) % 4 = r.val; omega)]
+lemma q7 (m : ℕ) (r : Fin 4) : G (4 * m + r.val) = 3 * G m + B (u m) r := by
+  rw [q5, show (4 * m + r.val) / 4 = m by have := r.2; omega,
+    show q3 (4 * m + r.val) = r from Fin.ext (by have := r.2; change (4 * m + r.val) % 4 = r.val; omega)]
 
-lemma G_step (n : ℕ) : G (n + 1) - G n = w (u n) - 3 := by
+lemma q8 (n : ℕ) : G (n + 1) - G n = w (u n) - 3 := by
   induction n using Nat.strongRecOn with | ind n ih =>
     let m := n / 4
     by_cases hr : n % 4 < 3
     · let r : Fin 3 := ⟨n % 4, hr⟩
       rw [show n + 1 = 4 * m + r.succ.val by change n + 1 = 4 * (n / 4) + (n % 4 + 1); omega,
-        show n = 4 * m + r.castSucc.val by change n = 4 * (n / 4) + n % 4; omega, G_digit, G_digit, u_digit]
+        show n = 4 * m + r.castSucc.val by change n = 4 * (n / 4) + n % 4; omega, q7, q7, q6]
       linarith only [(by decide : ∀ a (r : Fin 3), B a r.succ - B a r.castSucc = w (H a r.castSucc) - 3) (u m) r]
     · rw [show n + 1 = 4 * (m + 1) + (0 : Fin 4).val by change n + 1 = 4 * (n / 4 + 1) + 0; omega,
-        show n = 4 * m + (3 : Fin 4).val by change n = 4 * (n / 4) + 3; omega, G_digit, G_digit, u_digit,
+        show n = 4 * m + (3 : Fin 4).val by change n = 4 * (n / 4) + 3; omega, q7, q7, q6,
         (by decide : ∀ a, B a 0 = 0) (u (m + 1))]
       linarith only [ih m (by omega), (by decide : ∀ a, 3 * (w a - 3) - B a 3 = w (H a 3) - 3) (u m)]
 
@@ -74,10 +74,10 @@ lemma F_lipschitz : LipschitzWith 136 F := by
   refine LipschitzWith.of_dist_le_mul fun m n => ?_
   have hstep (k : ℕ) : dist (F k) (F (k + 1)) ≤ 136 := by
     have hF : F (k + 1) - F k = 21 * w (u k) + q (u (k + 1)) - q (u k) := by
-      simp only [F, S, Nat.cast_add, Nat.cast_one]; linarith only [G_step k]
+      simp only [F, S, Nat.cast_add, Nat.cast_one]; linarith only [q8 k]
     rw [Int.dist_eq, abs_sub_comm, ← Int.cast_sub, hF]
     have hw := (by decide : ∀ a, 0 ≤ w a ∧ w a ≤ 6) (u k)
-    have hq1 := q_bounds (u k); have hq2 := q_bounds (u (k + 1))
+    have hq1 := q1 (u k); have hq2 := q1 (u (k + 1))
     exact_mod_cast (abs_le.2 ⟨by omega, by omega⟩ : |21 * w (u k) + q (u (k + 1)) - q (u k)| ≤ (136 : ℤ))
   have hadd (a d : ℕ) : dist (F a) (F (a + d)) ≤ 136 * (d : ℝ) := by
     induction d with
@@ -94,7 +94,7 @@ lemma F_lipschitz : LipschitzWith 136 F := by
   change dist (F m) (F n) ≤ (136 : ℝ) * dist m n
   exact (le_total m n).elim (hle m n) fun h => by simpa only [dist_comm] using hle n m h
 
-def packedIndices : ℕ → ℕ
+def q9 : ℕ → ℕ
   | 0 => 0x90703603703603080
   | 1 => 0x10102105102105010
   | 2 => 0x20205201205201020
@@ -133,25 +133,25 @@ def packedIndices : ℕ → ℕ
   | 35 => 0x80703603703603090
   | _ => 0
 
-def maskIndex (a b c : Fin 6) (A : ℤ) : Fin 10 :=
-  ⟨(packedIndices (6 * a.val + b.val) / 16 ^ (3 * c.val + (A + 1).toNat) % 16) % 10, Nat.mod_lt _ (by decide)⟩
+def q10 (a b c : Fin 6) (A : ℤ) : Fin 10 :=
+  ⟨(q9 (6 * a.val + b.val) / 16 ^ (3 * c.val + (A + 1).toNat) % 16) % 10, Nat.mod_lt _ (by decide)⟩
 
-def mask (i : Fin 10) : ℕ :=
+def q11 (i : Fin 10) : ℕ :=
   ![0x0, 0x12492492, 0x24924924, 0x36db6db6, 0x49241249, 0x49249249, 0x5b6db6db, 0x6db6db6d, 0x7fff7fff, 0x7fffffff] i
 
-def nextA (A : ℤ) (x y z : Fin 4) : ℤ := 4 * A + ((x.val : ℤ) - 2 * y.val + z.val)
-def corr (a b c : Fin 6) (x y z : Fin 4) : ℤ := B a x - 2 * B b y + B c z
-def nextD (a b c : Fin 6) (D : ℤ) (x y z : Fin 4) : ℤ := 3 * D + corr a b c x y z
-def contains (m : ℕ) (D : ℤ) : Bool := decide (m / 2 ^ (D + 15).toNat % 2 = 1)
+def q12 (A : ℤ) (x y z : Fin 4) : ℤ := 4 * A + ((x.val : ℤ) - 2 * y.val + z.val)
+def q13 (a b c : Fin 6) (x y z : Fin 4) : ℤ := B a x - 2 * B b y + B c z
+def q14 (a b c : Fin 6) (D : ℤ) (x y z : Fin 4) : ℤ := 3 * D + q13 a b c x y z
+def q15 (m : ℕ) (D : ℤ) : Bool := decide (m / 2 ^ (D + 15).toNat % 2 = 1)
 
 def R (a b c : Fin 6) (A D : ℤ) (e : Bool) : Bool :=
-  if e then contains (mask (maskIndex a b c A)) D else decide (a = b ∧ b = c ∧ A = 0 ∧ D = 0)
+  if e then q15 (q11 (q10 a b c A)) D else decide (a = b ∧ b = c ∧ A = 0 ∧ D = 0)
 
-def allFin {n : ℕ} (f : Fin n → Bool) : Bool := (List.finRange n).all f
-lemma fromAllFin {n : ℕ} {f : Fin n → Bool} (h : allFin f = true) (i : Fin n) : f i = true :=
+def q16 {n : ℕ} (f : Fin n → Bool) : Bool := (List.finRange n).all f
+lemma q17 {n : ℕ} {f : Fin n → Bool} (h : q16 f = true) (i : Fin n) : f i = true :=
   List.all_eq_true.1 h i (List.mem_finRange i)
 
-def packedCorrections : ℕ → ℕ
+def q18 : ℕ → ℕ
   | 0 => 0x0
   | 1 => 0x20a2f866000000000001c31010000000005144100000000a2cb6590080009009249249200000004004100000000025b6db6c92000000492492480000004924924924000000000000000000
   | 2 => 0x1e1ba8820000010070c40000000000105144000000020165b2ca2000000249249248048000000104004000000125b6db6c90000000492492490000004924924924000000000000000000
@@ -164,110 +164,110 @@ def packedCorrections : ℕ → ℕ
   | 9 => 0x201008040200000000000000000000000010400000000201040041008024024924124920120000000000000000012492492492000000492492480000000000000000000000000000000000
   | _ => 0
 
-def allows (src tgt : Fin 10) (off : ℤ) : Bool :=
-  let m := packedCorrections src.val / 2305843009213693952 ^ tgt.val % 2305843009213693952
+def q19 (src tgt : Fin 10) (off : ℤ) : Bool :=
+  let m := q18 src.val / 2305843009213693952 ^ tgt.val % 2305843009213693952
   decide (m / 2 ^ (off + 30).toNat % 2 = 1)
 
-def checkBits (src tgt : Fin 10) (off : ℤ) : Bool :=
-  allFin fun n : Fin 11 =>
+def q20 (src tgt : Fin 10) (off : ℤ) : Bool :=
+  q16 fun n : Fin 11 =>
     let D : ℤ := (-13 - off) / 3 + n.val
     let E := 3 * D + off
-    if contains (mask src) D then if -15 ≤ E ∧ E ≤ 15 then contains (mask tgt) E else true else true
+    if q15 (q11 src) D then if -15 ≤ E ∧ E ≤ 15 then q15 (q11 tgt) E else true else true
 
-def checkCorr (src : Fin 10) : Bool :=
-  allFin fun tgt => allFin fun i : Fin 61 =>
+def q21 (src : Fin 10) : Bool :=
+  q16 fun tgt => q16 fun i : Fin 61 =>
     let off := (i.val : ℤ) - 30
-    if allows src tgt off then checkBits src tgt off else true
+    if q19 src tgt off then q20 src tgt off else true
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-lemma corrChecked (src : Fin 10) : checkCorr src = true := by
+lemma q22 (src : Fin 10) : q21 src = true := by
   fin_cases src <;> exact eagerReduce (Eq.refl true)
 
-def checkRow (a b c : Fin 6) (A : ℤ) : Bool :=
-  let src := maskIndex a b c A
+def q23 (a b c : Fin 6) (A : ℤ) : Bool :=
+  let src := q10 a b c A
   if src = 0 then true else
-    allFin fun x => allFin fun y => allFin fun z =>
-      let A' := nextA A x y z
-      if -1 ≤ A' ∧ A' ≤ 1 then allows src (maskIndex (H a x) (H b y) (H c z) A') (corr a b c x y z) else true
+    q16 fun x => q16 fun y => q16 fun z =>
+      let A' := q12 A x y z
+      if -1 ≤ A' ∧ A' ≤ 1 then q19 src (q10 (H a x) (H b y) (H c z) A') (q13 a b c x y z) else true
 
-def checkLetter (a : Fin 6) : Bool :=
-  allFin fun b => allFin fun c => allFin fun p : Fin 3 => checkRow a b c ((p.val : ℤ) - 1)
+def q24 (a : Fin 6) : Bool :=
+  q16 fun b => q16 fun c => q16 fun p : Fin 3 => q23 a b c ((p.val : ℤ) - 1)
 
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 0 in
-lemma cert (a : Fin 6) : checkLetter a = true := by
+lemma q25 (a : Fin 6) : q24 a = true := by
   fin_cases a <;> exact eagerReduce (Eq.refl true)
 
-def diffDig (x y z : Fin 4) : Bool := decide (x ≠ y ∨ y ≠ z)
+def q26 (x y z : Fin 4) : Bool := decide (x ≠ y ∨ y ≠ z)
 
-lemma advance (a b c : Fin 6) (A D : ℤ) (e : Bool) (x y z : Fin 4)
+lemma q27 (a b c : Fin 6) (A D : ℤ) (e : Bool) (x y z : Fin 4)
     (hA : -1 ≤ A ∧ A ≤ 1) (h : R a b c A D e = true)
-    (hA' : -1 ≤ nextA A x y z ∧ nextA A x y z ≤ 1)
-    (hD' : -15 ≤ nextD a b c D x y z ∧ nextD a b c D x y z ≤ 15) :
-    R (H a x) (H b y) (H c z) (nextA A x y z) (nextD a b c D x y z) (e || diffDig x y z) = true := by
+    (hA' : -1 ≤ q12 A x y z ∧ q12 A x y z ≤ 1)
+    (hD' : -15 ≤ q14 a b c D x y z ∧ q14 a b c D x y z ≤ 15) :
+    R (H a x) (H b y) (H c z) (q12 A x y z) (q14 a b c D x y z) (e || q26 x y z) = true := by
   cases e with
   | false =>
     obtain ⟨rfl, rfl, rfl, rfl⟩ := (of_decide_eq_true h : a = b ∧ b = c ∧ A = 0 ∧ D = 0)
-    exact (by decide : ∀ (a : Fin 6) (x y z : Fin 4), (-1 ≤ nextA 0 x y z ∧ nextA 0 x y z ≤ 1) →
-      (-15 ≤ nextD a a a 0 x y z ∧ nextD a a a 0 x y z ≤ 15) →
-      R (H a x) (H a y) (H a z) (nextA 0 x y z) (nextD a a a 0 x y z) (diffDig x y z) = true) a x y z hA' hD'
+    exact (by decide : ∀ (a : Fin 6) (x y z : Fin 4), (-1 ≤ q12 0 x y z ∧ q12 0 x y z ≤ 1) →
+      (-15 ≤ q14 a a a 0 x y z ∧ q14 a a a 0 x y z ≤ 15) →
+      R (H a x) (H a y) (H a z) (q12 0 x y z) (q14 a a a 0 x y z) (q26 x y z) = true) a x y z hA' hD'
   | true =>
     let p : Fin 3 := ⟨(A + 1).toNat, by omega⟩
-    have hrow := fromAllFin (fromAllFin (fromAllFin (cert a) b) c) p
-    change checkRow a b c ((p.val : ℤ) - 1) = true at hrow
+    have hrow := q17 (q17 (q17 (q25 a) b) c) p
+    change q23 a b c ((p.val : ℤ) - 1) = true at hrow
     rw [show (p.val : ℤ) - 1 = A by change ((A + 1).toNat : ℤ) - 1 = A; omega] at hrow
-    set src := maskIndex a b c A; set tgt := maskIndex (H a x) (H b y) (H c z) (nextA A x y z)
+    set src := q10 a b c A; set tgt := q10 (H a x) (H b y) (H c z) (q12 A x y z)
     by_cases hm : src = 0
-    · have hmem : contains (mask src) D = true := h
-      simp [contains, hm, show mask 0 = 0 by decide] at hmem
+    · have hmem : q15 (q11 src) D = true := h
+      simp [q15, hm, show q11 0 = 0 by decide] at hmem
     · change (if src = 0 then true else _) = true at hrow; rw [if_neg hm] at hrow
-      have hedge := fromAllFin (fromAllFin (fromAllFin hrow x) y) z
-      change (if -1 ≤ nextA A x y z ∧ nextA A x y z ≤ 1 then allows src tgt (corr a b c x y z) else true) = true at hedge
+      have hedge := q17 (q17 (q17 hrow x) y) z
+      change (if -1 ≤ q12 A x y z ∧ q12 A x y z ≤ 1 then q19 src tgt (q13 a b c x y z) else true) = true at hedge
       rw [if_pos hA'] at hedge
-      have := B_bounds a x; have := B_bounds b y; have := B_bounds c z
-      set off := corr a b c x y z
-      have hoff : -30 ≤ off ∧ off ≤ 30 := by unfold off corr; omega
+      have := q2 a x; have := q2 b y; have := q2 c z
+      set off := q13 a b c x y z
+      have hoff : -30 ≤ off ∧ off ≤ 30 := by unfold off q13; omega
       let i : Fin 61 := ⟨(off + 30).toNat, by omega⟩
-      have hchk := fromAllFin (fromAllFin (corrChecked src) tgt) i
-      change (if allows src tgt ((i.val : ℤ) - 30) then checkBits src tgt ((i.val : ℤ) - 30) else true) = true at hchk
-      have hbits : checkBits src tgt off = true := by
+      have hchk := q17 (q17 (q22 src) tgt) i
+      change (if q19 src tgt ((i.val : ℤ) - 30) then q20 src tgt ((i.val : ℤ) - 30) else true) = true at hchk
+      have hbits : q20 src tgt off = true := by
         simpa only [show (i.val : ℤ) - 30 = off by change ((off + 30).toNat : ℤ) - 30 = off; omega, hedge, if_true] using hchk
       let lo := (-13 - off) / 3
-      let n : Fin 11 := ⟨(D - lo).toNat, by unfold nextD at hD'; dsimp [lo]; omega⟩
-      have hbit := fromAllFin hbits n
+      let n : Fin 11 := ⟨(D - lo).toNat, by unfold q14 at hD'; dsimp [lo]; omega⟩
+      have hbit := q17 hbits n
       have hE' : -15 ≤ 3 * D + off ∧ 3 * D + off ≤ 15 := hD'
-      change contains (mask tgt) (3 * D + off) = true
-      simpa only [show (-13 - off) / 3 + (n.val : ℤ) = D by change lo + ((D - lo).toNat : ℤ) = D; unfold nextD at hD'; dsimp [lo]; omega,
-        show contains (mask src) D = true from h, if_true, if_pos hE'] using hbit
+      change q15 (q11 tgt) (3 * D + off) = true
+      simpa only [show (-13 - off) / 3 + (n.val : ℤ) = D by change lo + ((D - lo).toNat : ℤ) = D; unfold q14 at hD'; dsimp [lo]; omega,
+        show q15 (q11 src) D = true from h, if_true, if_pos hE'] using hbit
 
 def A (i j k : ℕ) : ℤ := (i : ℤ) - 2 * j + k
 def D (i j k : ℕ) : ℤ := G i - 2 * G j + G k
-def dist3 (i j k : ℕ) : Bool := decide (i ≠ j ∨ j ≠ k)
+def q28 (i j k : ℕ) : Bool := decide (i ≠ j ∨ j ≠ k)
 
-lemma reachable (i j k : ℕ) (hA : -1 ≤ A i j k ∧ A i j k ≤ 1) (hD : -15 ≤ D i j k ∧ D i j k ≤ 15) :
-    R (u i) (u j) (u k) (A i j k) (D i j k) (dist3 i j k) = true := by
+lemma q29 (i j k : ℕ) (hA : -1 ≤ A i j k ∧ A i j k ≤ 1) (hD : -15 ≤ D i j k ∧ D i j k ≤ 15) :
+    R (u i) (u j) (u k) (A i j k) (D i j k) (q28 i j k) = true := by
   induction hs : i + j + k using Nat.strongRecOn generalizing i j k with | ind n ih =>
     by_cases hn : n = 0
     · obtain ⟨rfl, rfl, rfl⟩ : i = 0 ∧ j = 0 ∧ k = 0 := by omega
       rw [show u 0 = 5 by rw [u]; rfl, A, D, show G 0 = 0 by rw [G]; rfl]; decide
     · let I := i / 4; let J := j / 4; let K := k / 4
-      have hAs : A i j k = nextA (A I J K) (digit i) (digit j) (digit k) := by simp only [A, nextA, digit]; omega
-      have hDs : D i j k = nextD (u I) (u J) (u K) (D I J K) (digit i) (digit j) (digit k) := by
-        unfold D nextD corr; linarith only [G_div i, G_div j, G_div k]
+      have hAs : A i j k = q12 (A I J K) (q3 i) (q3 j) (q3 k) := by simp only [A, q12, q3]; omega
+      have hDs : D i j k = q14 (u I) (u J) (u K) (D I J K) (q3 i) (q3 j) (q3 k) := by
+        unfold D q14 q13; linarith only [q5 i, q5 j, q5 k]
       rw [hAs] at hA; rw [hDs] at hD
       have hAp : -1 ≤ A I J K ∧ A I J K ≤ 1 := by
-        have := (digit i).2; have := (digit j).2; have := (digit k).2; simp only [nextA] at hA; omega
+        have := (q3 i).2; have := (q3 j).2; have := (q3 k).2; simp only [q12] at hA; omega
       have hDp : -15 ≤ D I J K ∧ D I J K ≤ 15 := by
-        have := B_bounds (u I) (digit i); have := B_bounds (u J) (digit j); have := B_bounds (u K) (digit k)
-        simp only [nextD, corr] at hD; omega
-      have hsp : dist3 i j k = (dist3 I J K || diffDig (digit i) (digit j) (digit k)) := by
-        have ep (m n : ℕ) : m = n ↔ m / 4 = n / 4 ∧ digit m = digit n :=
+        have := q2 (u I) (q3 i); have := q2 (u J) (q3 j); have := q2 (u K) (q3 k)
+        simp only [q14, q13] at hD; omega
+      have hsp : q28 i j k = (q28 I J K || q26 (q3 i) (q3 j) (q3 k)) := by
+        have ep (m n : ℕ) : m = n ↔ m / 4 = n / 4 ∧ q3 m = q3 n :=
           ⟨fun h => h ▸ ⟨rfl, rfl⟩, fun ⟨h1, h2⟩ => by have := congrArg Fin.val h2; change m % 4 = n % 4 at this; omega⟩
         apply Bool.eq_iff_iff.2
-        simp only [dist3, diffDig, Bool.or_eq_true_iff, decide_eq_true_eq, ne_eq, ep i j, ep j k]; tauto
-      rw [hAs, hDs, hsp, u_div i, u_div j, u_div k]
-      exact advance _ _ _ _ _ _ _ _ _ hAp (ih (I + J + K) (by omega) I J K hAp hDp rfl) hA hD
+        simp only [q28, q26, Bool.or_eq_true_iff, decide_eq_true_eq, ne_eq, ep i j, ep j k]; tauto
+      rw [hAs, hDs, hsp, q4 i, q4 j, q4 k]
+      exact q27 _ _ _ _ _ _ _ _ _ hAp (ih (I + J + K) (by omega) I J K hAp hDp rfl) hA hD
 
 lemma free : Set.IsAPOfLengthFree {((n, F n) : ℤ × ℤ) | (n : ℕ)} 3 := by
   rintro t ht ⟨a, d, hcard, rfl⟩
@@ -282,16 +282,16 @@ lemma free : Set.IsAPOfLengthFree {((n, F n) : ℤ × ℤ) | (n : ℕ)} 3 := by
   have hF : F i - 2 * F j + F k = 0 := by
     have := congrArg Prod.snd hi'; have := congrArg Prod.snd hj'; have := congrArg Prod.snd hk'
     simp only [Prod.snd_add] at *; omega
-  have := q_bounds (u i); have := q_bounds (u j); have := q_bounds (u k)
+  have := q1 (u i); have := q1 (u j); have := q1 (u k)
   unfold F at hF
   have hS : S i - 2 * S j + S k = 0 := by omega
   obtain ⟨hij, hjk⟩ := (by decide : ∀ a b c : Fin 6, q a - 2 * q b + q c = 0 → a = b ∧ b = c) (u i) (u j) (u k) (by omega)
   have hD : D i j k = 0 := by unfold A S D at *; linarith
-  have hr := reachable i j k (by omega) (by omega)
+  have hr := q29 i j k (by omega) (by omega)
   rw [hA, hD, ← hjk, ← hij] at hr
   have hijk : i = j := by
     by_contra hij'
-    have h1 : dist3 i j k = true := decide_eq_true (Or.inl hij')
+    have h1 : q28 i j k = true := decide_eq_true (Or.inl hij')
     have h2 : R (u i) (u i) (u i) 0 0 true = false := (by decide : ∀ a, R a a a 0 0 true = false) (u i)
     simp [h1, h2] at hr
   subst hijk

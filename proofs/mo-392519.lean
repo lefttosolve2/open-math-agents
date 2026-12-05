@@ -1,12 +1,12 @@
 import OMAStatements.S_mo_392519
 import Mathlib
+open Real
 
 -- Construction: with S = sqrt (x^2 + 1/(n+1)), t = x2 - S x1, A = (1 + S'^2)^(-1/2) and
 -- C = -A^4 S'^2 S'' / 2, the function A t exp (C t) works; the derivatives on the graph are explicit.
 -- Credit: @t1c1
 -- Author: Thomas Ciszek
 
-namespace OMA.P_mo_392519
 open OMA.S_mo_392519
 open Filter Topology
 open scoped ContDiff
@@ -44,7 +44,7 @@ lemma A_pos (x : ℝ) : 0 < A S x := by
 lemma A_sq (x : ℝ) : A S x ^ 2 * (1 + deriv S x ^ 2) = 1 := by
   have hq : 0 < 1 + deriv S x ^ 2 := by positivity
   unfold A
-  rw [inv_pow, Real.sq_sqrt hq.le]
+  rw [inv_pow, sq_sqrt hq.le]
   field_simp
 
 lemma cd1 (hS : ContDiff ℝ ∞ S) : ContDiff ℝ ∞ (deriv S) := (contDiff_infty_iff_deriv.mp hS).2
@@ -75,7 +75,7 @@ lemma hasDerivAt_A (hS : ContDiff ℝ ∞ S) (x : ℝ) :
     HasDerivAt (A S) (-(A S x) ^ 3 * deriv S x * deriv (deriv S) x) x := by
   have d1S : Differentiable ℝ (deriv S) := (contDiff_infty_iff_deriv.mp (cd1 hS)).1
   have hq : 0 < 1 + deriv S x ^ 2 := by positivity
-  have hr : 0 < √(1 + deriv S x ^ 2) := Real.sqrt_pos.mpr hq
+  have hr : 0 < √(1 + deriv S x ^ 2) := sqrt_pos.mpr hq
   have h : HasDerivAt (A S) _ x :=
     ((((d1S x).hasDerivAt.pow 2).const_add 1).sqrt hq.ne').inv hr.ne'
   refine h.congr_deriv ?_
@@ -193,7 +193,7 @@ theorem key (hS : ContDiff ℝ ∞ S) :
   have hz : ∀ p, F S p = 0 ↔ p.2 = S p.1 := by
     intro p
     have := A_pos (S := S) p.1
-    simp [F, this.ne', Real.exp_ne_zero, sub_eq_zero]
+    simp [F, this.ne', exp_ne_zero, sub_eq_zero]
   refine ⟨?_, hz, ?_, ?_⟩
   · unfold F
     fun_prop
@@ -220,22 +220,16 @@ lemma cdSn (n : ℕ) : ContDiff ℝ ∞ (Sn n) := by
     positivity)
 
 lemma sqrt_bound (x e : ℝ) (he : 0 < e) : abs (√(x ^ 2 + e) - |x|) ≤ √e := by
-  have h1 : |x| ≤ √(x ^ 2 + e) := Real.abs_le_sqrt (by linarith)
+  have h1 : |x| ≤ √(x ^ 2 + e) := abs_le_sqrt (by linarith)
   have h2 : √(x ^ 2 + e) ≤ |x| + √e := by
     calc √(x ^ 2 + e) ≤ √((|x| + √e) ^ 2) := by
-          apply Real.sqrt_le_sqrt
-          nlinarith [abs_nonneg x, Real.sqrt_nonneg e, Real.sq_sqrt he.le, sq_abs x]
-      _ = |x| + √e := Real.sqrt_sq (by positivity)
+          apply sqrt_le_sqrt
+          nlinarith [abs_nonneg x, sqrt_nonneg e, sq_sqrt he.le, sq_abs x]
+      _ = |x| + √e := sqrt_sq (by positivity)
   rw [abs_le]
-  constructor <;> linarith [Real.sqrt_nonneg e]
+  constructor <;> linarith [sqrt_nonneg e]
 
-theorem solution : ∃ f : ℕ → ℝ × ℝ → ℝ,
-    (∀ n, ContDiff ℝ ∞ (f n)) ∧
-    Tendsto (fun n => Metric.hausdorffEDist (f n ⁻¹' {0}) {p : ℝ × ℝ | p.2 = |p.1|}) atTop (𝓝 0) ∧
-    (∀ n p, f n p = 0 → d1 (f n) p ^ 2 + d2 (f n) p ^ 2 = 1) ∧
-    (∀ n p, f n p = 0 →
-      d1 (d1 (f n)) p * d1 (f n) p + d2 (d1 (f n)) p * d2 (f n) p = 0 ∧
-      d1 (d2 (f n)) p * d1 (f n) p + d2 (d2 (f n)) p * d2 (f n) p = 0) := by
+theorem OMA.solution : type_of% @OMA.S_mo_392519.main := by
   refine ⟨fun n => F (Sn n), fun n => (key (cdSn n)).1, ?_, fun n => (key (cdSn n)).2.2.1,
     fun n => (key (cdSn n)).2.2.2⟩
   have hb : ∀ n : ℕ, Metric.hausdorffEDist (F (Sn n) ⁻¹' {0}) {p : ℝ × ℝ | p.2 = |p.1|} ≤
@@ -247,21 +241,19 @@ theorem solution : ∃ f : ℕ → ℝ × ℝ → ℝ,
     · intro p hp
       have hp' : p.2 = Sn n p.1 := (hz p).mp hp
       refine ⟨(p.1, |p.1|), rfl, ?_⟩
-      rw [edist_le_ofReal (Real.sqrt_nonneg _), Prod.dist_eq, Real.dist_eq, Real.dist_eq, hp',
+      rw [edist_le_ofReal (sqrt_nonneg _), Prod.dist_eq, dist_eq, dist_eq, hp',
         sub_self, abs_zero]
-      exact max_le (Real.sqrt_nonneg _) (sqrt_bound _ _ he)
+      exact max_le (sqrt_nonneg _) (sqrt_bound _ _ he)
     · intro p hp
       have hp : p.2 = |p.1| := hp
       refine ⟨(p.1, Sn n p.1), (hz _).mpr rfl, ?_⟩
-      rw [edist_le_ofReal (Real.sqrt_nonneg _), Prod.dist_eq, Real.dist_eq, Real.dist_eq, hp,
+      rw [edist_le_ofReal (sqrt_nonneg _), Prod.dist_eq, dist_eq, dist_eq, hp,
         sub_self, abs_zero, abs_sub_comm]
-      exact max_le (Real.sqrt_nonneg _) (sqrt_bound _ _ he)
+      exact max_le (sqrt_nonneg _) (sqrt_bound _ _ he)
   have ht : Tendsto (fun n : ℕ => ENNReal.ofReal (√(1 / ((n : ℝ) + 1)))) atTop (𝓝 0) := by
     have h0 := tendsto_one_div_add_atTop_nhds_zero_nat.sqrt
-    rw [Real.sqrt_zero] at h0
+    rw [sqrt_zero] at h0
     simpa using ENNReal.tendsto_ofReal h0
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds ht (fun n => zero_le) hb
 
-end OMA.P_mo_392519
 
-theorem OMA.solution : type_of% @OMA.S_mo_392519.main := OMA.P_mo_392519.solution

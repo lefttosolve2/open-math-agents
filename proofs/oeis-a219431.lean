@@ -2,6 +2,7 @@ import OMAStatements.S_oeis_a219431
 import Mathlib.Data.ZMod.Basic
 import Mathlib.NumberTheory.Divisors
 import Mathlib.Tactic
+open PowerSeries
 
 namespace OMA.P_oeis_a219431
 
@@ -235,28 +236,28 @@ private lemma four_eq_zero_ps : (4 : PowerSeries (ZMod 4)) = 0 := by
 
 private lemma map_derivative {R S : Type*} [CommRing R] [CommRing S] (φ : R →+* S)
     (f : PowerSeries R) :
-    PowerSeries.map φ (PowerSeries.derivative R f) = PowerSeries.derivative S (PowerSeries.map φ f) := by
+    map φ (derivative R f) = derivative S (map φ f) := by
   ext n
-  rw [PowerSeries.coeff_map, PowerSeries.coeff_derivative, PowerSeries.coeff_derivative,
-    PowerSeries.coeff_map, map_mul, map_add, map_natCast, map_one]
+  rw [coeff_map, coeff_derivative, coeff_derivative,
+    coeff_map, map_mul, map_add, map_natCast, map_one]
 
 private lemma coeff_X_mul_eq {R : Type*} [CommRing R] (f : PowerSeries R) (n : ℕ) :
-    PowerSeries.coeff n (PowerSeries.X * f) =
-      if 1 ≤ n then PowerSeries.coeff (n - 1) f else 0 := by
-  rw [PowerSeries.coeff_mul]
+    coeff n (PowerSeries.X * f) =
+      if 1 ≤ n then coeff (n - 1) f else 0 := by
+  rw [coeff_mul]
   split_ifs with h1
   · rw [Finset.sum_eq_single (1, n - 1)]
-    · rw [PowerSeries.coeff_X, if_pos rfl, one_mul]
+    · rw [coeff_X, if_pos rfl, one_mul]
     · intro p hp hne
       rw [Finset.mem_antidiagonal] at hp
       have ha1 : p.1 ≠ 1 := fun h => hne (Prod.ext h (by omega))
-      rw [PowerSeries.coeff_X, if_neg ha1, zero_mul]
+      rw [coeff_X, if_neg ha1, zero_mul]
     · intro hnot
       exfalso; apply hnot; rw [Finset.mem_antidiagonal]; omega
   · apply Finset.sum_eq_zero
     intro p hp
     rw [Finset.mem_antidiagonal] at hp
-    rw [PowerSeries.coeff_X, if_neg (by omega), zero_mul]
+    rw [coeff_X, if_neg (by omega), zero_mul]
 
 private lemma int_mod4_eq_of_zmod4 {x : ℤ} {r : ℤ} (hr0 : 0 ≤ r) (hr4 : r < 4)
     (h : (x : ZMod 4) = (r : ZMod 4)) : x % 4 = r := by
@@ -274,29 +275,29 @@ end OMA.P_oeis_a219431
 theorem OMA.solution : type_of% @OMA.S_oeis_a219431.main := by
   intro A hA n
   let φ : ℤ →+* ZMod 4 := Int.castRingHom (ZMod 4)
-  let Fm : PowerSeries (ZMod 4) := PowerSeries.map φ OMA.S_oeis_a219431.Fseries
-  let Am : PowerSeries (ZMod 4) := PowerSeries.map φ A
-  have hrel : Fm * Am = PowerSeries.X * PowerSeries.derivative (ZMod 4) Fm := by
-    have hmap := congrArg (PowerSeries.map φ) hA
-    rw [map_mul, map_mul, PowerSeries.map_X, OMA.P_oeis_a219431.map_derivative] at hmap
+  let Fm : PowerSeries (ZMod 4) := map φ OMA.S_oeis_a219431.Fseries
+  let Am : PowerSeries (ZMod 4) := map φ A
+  have hrel : Fm * Am = PowerSeries.X * derivative (ZMod 4) Fm := by
+    have hmap := congrArg (map φ) hA
+    rw [map_mul, map_mul, map_X, OMA.P_oeis_a219431.map_derivative] at hmap
     exact hmap
-  let U : PowerSeries (ZMod 4) := PowerSeries.mk fun k => if k = 0 then 0 else 1
+  let U : PowerSeries (ZMod 4) := mk fun k => if k = 0 then 0 else 1
   have hFm_eq : Fm = 1 + 2 * U := by
     ext k
-    rw [PowerSeries.coeff_map, OMA.S_oeis_a219431.Fseries, PowerSeries.coeff_mk, map_add,
-      PowerSeries.coeff_one]
+    rw [coeff_map, OMA.S_oeis_a219431.Fseries, coeff_mk, map_add,
+      coeff_one]
     change (OMA.S_oeis_a219431.overpartitionCount (k ^ 2) : ZMod 4) =
-      (if k = 0 then 1 else 0) + PowerSeries.coeff k (PowerSeries.C (2 : ZMod 4) * U)
-    rw [PowerSeries.coeff_C_mul]
+      (if k = 0 then 1 else 0) + coeff k (PowerSeries.C (2 : ZMod 4) * U)
+    rw [coeff_C_mul]
     cases k with
     | zero =>
       simp only [zero_pow (by omega : 2 ≠ 0), OMA.P_oeis_a219431.overpartitionCount_zero,
-        Nat.cast_one, ↓reduceIte, U, PowerSeries.coeff_mk, mul_zero, add_zero]
+        Nat.cast_one, ↓reduceIte, U, coeff_mk, mul_zero, add_zero]
     | succ m =>
       rw [OMA.P_oeis_a219431.overpartitionCount_sq_mod4 (m + 1) (by omega),
         if_neg (by omega), zero_add]
       simp [U]
-  have hAm_eq : Am = (1 - 2 * U) * (PowerSeries.X * PowerSeries.derivative (ZMod 4) Fm) := by
+  have hAm_eq : Am = (1 - 2 * U) * (PowerSeries.X * derivative (ZMod 4) Fm) := by
     have hinv : (1 - 2 * U) * Fm = 1 := by
       rw [hFm_eq]
       calc (1 - 2 * U) * (1 + 2 * U) = 1 - 4 * U ^ 2 := by ring
@@ -305,36 +306,36 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a219431.main := by
     calc Am = 1 * Am := by ring
       _ = ((1 - 2 * U) * Fm) * Am := by rw [hinv]
       _ = (1 - 2 * U) * (Fm * Am) := by ring
-      _ = (1 - 2 * U) * (PowerSeries.X * PowerSeries.derivative (ZMod 4) Fm) := by rw [hrel]
-  have hAm_simp : Am = PowerSeries.X * PowerSeries.derivative (ZMod 4) (2 * U) := by
-    have hd : PowerSeries.derivative (ZMod 4) Fm = PowerSeries.derivative (ZMod 4) (2 * U) := by
-      rw [hFm_eq, map_add, PowerSeries.derivative_one, zero_add]
-    have hd2 : PowerSeries.derivative (ZMod 4) (2 * U) = 2 * PowerSeries.derivative (ZMod 4) U := by
+      _ = (1 - 2 * U) * (PowerSeries.X * derivative (ZMod 4) Fm) := by rw [hrel]
+  have hAm_simp : Am = PowerSeries.X * derivative (ZMod 4) (2 * U) := by
+    have hd : derivative (ZMod 4) Fm = derivative (ZMod 4) (2 * U) := by
+      rw [hFm_eq, map_add, derivative_one, zero_add]
+    have hd2 : derivative (ZMod 4) (2 * U) = 2 * derivative (ZMod 4) U := by
       ext k
-      rw [PowerSeries.coeff_derivative,
+      rw [coeff_derivative,
         show (2 : PowerSeries (ZMod 4)) = PowerSeries.C (2 : ZMod 4) from rfl,
-        PowerSeries.coeff_C_mul, PowerSeries.coeff_C_mul, PowerSeries.coeff_derivative]
+        coeff_C_mul, coeff_C_mul, coeff_derivative]
       ring
     rw [hAm_eq, hd, hd2]
-    calc (1 - 2 * U) * (PowerSeries.X * (2 * PowerSeries.derivative (ZMod 4) U))
-        = PowerSeries.X * (2 * PowerSeries.derivative (ZMod 4) U) -
-          4 * (U * PowerSeries.X * PowerSeries.derivative (ZMod 4) U) := by ring
-      _ = PowerSeries.X * (2 * PowerSeries.derivative (ZMod 4) U) -
-          0 * (U * PowerSeries.X * PowerSeries.derivative (ZMod 4) U) := by
+    calc (1 - 2 * U) * (PowerSeries.X * (2 * derivative (ZMod 4) U))
+        = PowerSeries.X * (2 * derivative (ZMod 4) U) -
+          4 * (U * PowerSeries.X * derivative (ZMod 4) U) := by ring
+      _ = PowerSeries.X * (2 * derivative (ZMod 4) U) -
+          0 * (U * PowerSeries.X * derivative (ZMod 4) U) := by
             rw [OMA.P_oeis_a219431.four_eq_zero_ps]
-      _ = PowerSeries.X * (2 * PowerSeries.derivative (ZMod 4) U) := by ring
-  have hcoeff : ∀ k : ℕ, ((PowerSeries.coeff k A : ℤ) : ZMod 4) = 2 * (k : ZMod 4) := by
+      _ = PowerSeries.X * (2 * derivative (ZMod 4) U) := by ring
+  have hcoeff : ∀ k : ℕ, ((coeff k A : ℤ) : ZMod 4) = 2 * (k : ZMod 4) := by
     intro k
-    have h1 : ((PowerSeries.coeff k A : ℤ) : ZMod 4) = PowerSeries.coeff k Am := by
-      rw [PowerSeries.coeff_map]; rfl
+    have h1 : ((coeff k A : ℤ) : ZMod 4) = coeff k Am := by
+      rw [coeff_map]; rfl
     rw [h1, hAm_simp, OMA.P_oeis_a219431.coeff_X_mul_eq]
     cases k with
     | zero => simp
     | succ m =>
       simp only [show 1 ≤ m + 1 by omega, ↓reduceIte, show m + 1 - 1 = m by omega]
-      rw [PowerSeries.coeff_derivative,
+      rw [coeff_derivative,
         show (2 : PowerSeries (ZMod 4)) = PowerSeries.C (2 : ZMod 4) from rfl,
-        PowerSeries.coeff_C_mul]
+        coeff_C_mul]
       simp [U]
   constructor
   · apply OMA.P_oeis_a219431.int_mod4_eq_of_zmod4 (by omega) (by omega)

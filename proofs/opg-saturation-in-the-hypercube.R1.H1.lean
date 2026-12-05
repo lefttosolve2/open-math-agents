@@ -8,11 +8,11 @@ open SimpleGraph OMA.S_opg_saturation_in_the_hypercube
 abbrev V2 := Fin 2 → Bool
 abbrev V3 := Fin 3 → Bool
 
-lemma forall_v2 {P : V2 → Prop} (h : ∀ a b : Bool, P ![a, b]) (x : V2) : P x := by
+lemma q4 {P : V2 → Prop} (h : ∀ a b : Bool, P ![a, b]) (x : V2) : P x := by
   have hx : x = ![x 0, x 1] := by funext i; fin_cases i <;> rfl
   rw [hx]; exact h _ _
 
-lemma forall_v3 {P : V3 → Prop} (h : ∀ a b c : Bool, P ![a, b, c]) (x : V3) : P x := by
+lemma q5 {P : V3 → Prop} (h : ∀ a b c : Bool, P ![a, b, c]) (x : V3) : P x := by
   have hx : x = ![x 0, x 1, x 2] := by funext i; fin_cases i <;> rfl
   rw [hx]; exact h _ _ _
 
@@ -23,13 +23,13 @@ lemma forall_m12 {P : (Fin 12 → Bool) → Prop}
     funext i; fin_cases i <;> rfl
   rw [hm]; exact h _ _ _ _ _ _ _ _ _ _ _ _
 
-lemma ncard_le_of_isContained {α β : Type} [Finite β] {A : SimpleGraph α} {B : SimpleGraph β}
+lemma q6 {α β : Type} [Finite β] {A : SimpleGraph α} {B : SimpleGraph β}
     (h : A.IsContained B) : A.edgeSet.ncard ≤ B.edgeSet.ncard := by
   obtain ⟨f⟩ := h
   rw [← Nat.card_coe_set_eq, ← Nat.card_coe_set_eq]
   exact Nat.card_le_card_of_injective _ f.mapEdgeSet.injective
 
-lemma ncard_sup_edge_le {V : Type} [Finite V] (F : SimpleGraph V) (u v : V) :
+lemma q7 {V : Type} [Finite V] (F : SimpleGraph V) (u v : V) :
     (F ⊔ edge u v).edgeSet.ncard ≤ F.edgeSet.ncard + 1 := by
   rw [edgeSet_sup]
   refine (Set.ncard_union_le _ _).trans (Nat.add_le_add_left ?_ _)
@@ -45,7 +45,7 @@ lemma ncard_sup_edge_le {V : Type} [Finite V] (F : SimpleGraph V) (u v : V) :
         Set.ncard_le_ncard hsub (Set.toFinite _)
     _ = 1 := Set.ncard_singleton _
 
-lemma sat_self {V : Type} [Fintype V] (G : SimpleGraph V) {u v : V} (huv : G.Adj u v) :
+lemma q8 {V : Type} [Fintype V] (G : SimpleGraph V) {u v : V} (huv : G.Adj u v) :
     sat G G = G.edgeSet.ncard - 1 := by
   have hcard : (G.deleteEdges {s(u, v)}).edgeSet.ncard = G.edgeSet.ncard - 1 := by
     rw [edgeSet_deleteEdges, Set.ncard_sdiff_singleton_of_mem (by exact huv)]
@@ -58,7 +58,7 @@ lemma sat_self {V : Type} [Fintype V] (G : SimpleGraph V) {u v : V} (huv : G.Adj
       {k | ∃ F : SimpleGraph V, IsSaturated G G F ∧ F.edgeSet.ncard = k} := by
     refine ⟨G.deleteEdges {s(u, v)}, ⟨deleteEdges_le _, ?_, ?_⟩, hcard⟩
     · intro h
-      have := ncard_le_of_isContained h
+      have := q6 h
       omega
     · intro x y hxy hn
       apply IsContained.of_le
@@ -81,11 +81,11 @@ lemma sat_self {V : Type} [Fintype V] (G : SimpleGraph V) {u v : V} (huv : G.Adj
     by_contra hc
     push Not at hc
     exact hnot (IsContained.of_le fun a b h => hc a b h)
-  have h1 := ncard_le_of_isContained (hsat a b hab hn)
-  have h2 := ncard_sup_edge_le F a b
+  have h1 := q6 (hsat a b hab hn)
+  have h2 := q7 F a b
   omega
 
-lemma edgeSet_eq_image {V : Type} {k : ℕ} (G : SimpleGraph V) (a b : Fin k → V)
+lemma q9 {V : Type} {k : ℕ} (G : SimpleGraph V) (a b : Fin k → V)
     (p : Fin k → Prop)
     (h : ∀ x y, G.Adj x y ↔ ∃ i, p i ∧ (x = a i ∧ y = b i ∨ x = b i ∧ y = a i)) :
     G.edgeSet = (fun i => s(a i, b i)) '' {i | p i} := by
@@ -108,71 +108,71 @@ def ib : Fin 12 → Fin 8 := ![1, 3, 5, 7, 2, 3, 6, 7, 4, 5, 6, 7]
 def ea (i : Fin 12) : V3 := vt (ia i)
 def eb (i : Fin 12) : V3 := vt (ib i)
 
-lemma adj3_aux : ∀ a b c a' b' c' : Bool,
+lemma q10 : ∀ a b c a' b' c' : Bool,
     (![a, b, c] ≠ ![a', b', c'] ∧ (hammingDist ![a, b, c] ![a', b', c'] = 1 ∨
       hammingDist ![a', b', c'] ![a, b, c] = 1)) ↔
     ∃ i, (![a, b, c] = ea i ∧ ![a', b', c'] = eb i ∨ ![a, b, c] = eb i ∧ ![a', b', c'] = ea i) := by
   decide
 
-lemma adj3 (x y : V3) :
+lemma q11 (x y : V3) :
     (hypercube 3).Adj x y ↔ ∃ i, (x = ea i ∧ y = eb i ∨ x = eb i ∧ y = ea i) := by
   simp only [hypercube, fromRel_adj]
   revert x y
-  exact forall_v3 fun a b c => forall_v3 fun a' b' c' => adj3_aux a b c a' b' c'
+  exact q5 fun a b c => q5 fun a' b' c' => q10 a b c a' b' c'
 
 def c2 : Fin 4 → V2 := ![![false, false], ![true, false], ![true, true], ![false, true]]
 
-lemma adj2_aux : ∀ a b a' b' : Bool,
+lemma q12 : ∀ a b a' b' : Bool,
     (![a, b] ≠ ![a', b'] ∧
       (hammingDist ![a, b] ![a', b'] = 1 ∨ hammingDist ![a', b'] ![a, b] = 1)) ↔
     ∃ i : Fin 4, True ∧
       (![a, b] = c2 i ∧ ![a', b'] = c2 (i + 1) ∨ ![a, b] = c2 (i + 1) ∧ ![a', b'] = c2 i) := by
   decide
 
-lemma adj2 (x y : V2) : (hypercube 2).Adj x y ↔
+lemma q13 (x y : V2) : (hypercube 2).Adj x y ↔
     ∃ i : Fin 4, True ∧ (x = c2 i ∧ y = c2 (i + 1) ∨ x = c2 (i + 1) ∧ y = c2 i) := by
   simp only [hypercube, fromRel_adj]
   revert x y
-  exact forall_v2 fun a b => forall_v2 fun a' b' => adj2_aux a b a' b'
+  exact q4 fun a b => q4 fun a' b' => q12 a b a' b'
 
-lemma inj2_aux : ∀ i j : Fin 4,
+lemma q14 : ∀ i j : Fin 4,
     (c2 i = c2 j ∧ c2 (i + 1) = c2 (j + 1) ∨ c2 i = c2 (j + 1) ∧ c2 (i + 1) = c2 j) → i = j := by
   decide
 
-lemma inj2 : Function.Injective fun i : Fin 4 => s(c2 i, c2 (i + 1)) :=
-  fun i j h => inj2_aux i j (Sym2.eq_iff.1 h)
+lemma q15 : Function.Injective fun i : Fin 4 => s(c2 i, c2 (i + 1)) :=
+  fun i j h => q14 i j (Sym2.eq_iff.1 h)
 
-lemma ncard_Q2 : (hypercube 2).edgeSet.ncard = 4 := by
-  rw [edgeSet_eq_image _ c2 (fun i => c2 (i + 1)) (fun _ => True) adj2,
-    Set.ncard_image_of_injective _ inj2]
+lemma q16 : (hypercube 2).edgeSet.ncard = 4 := by
+  rw [q9 _ c2 (fun i => c2 (i + 1)) (fun _ => True) q13,
+    Set.ncard_image_of_injective _ q15]
   simp
 
-lemma inj3_aux : ∀ i j : Fin 12,
+lemma q17 : ∀ i j : Fin 12,
     (ea i = ea j ∧ eb i = eb j ∨ ea i = eb j ∧ eb i = ea j) → i = j := by
   decide
 
-lemma inj3 : Function.Injective fun i : Fin 12 => s(ea i, eb i) :=
-  fun i j h => inj3_aux i j (Sym2.eq_iff.1 h)
+lemma q18 : Function.Injective fun i : Fin 12 => s(ea i, eb i) :=
+  fun i j h => q17 i j (Sym2.eq_iff.1 h)
 
-lemma ncard_Q3 : (hypercube 3).edgeSet.ncard = 12 := by
-  rw [edgeSet_eq_image _ ea eb (fun _ => True) (fun x y => by rw [adj3]; simp only [true_and]),
-    Set.ncard_image_of_injective _ inj3]
+lemma q19 : (hypercube 3).edgeSet.ncard = 12 := by
+  rw [q9 _ ea eb (fun _ => True) (fun x y => by rw [q11]; simp only [true_and]),
+    Set.ncard_image_of_injective _ q18]
   simp
 
 lemma satQ2Q2 : sat (hypercube 2) (hypercube 2) = 3 := by
-  rw [sat_self (hypercube 2) ((adj2 (c2 0) (c2 1)).2 ⟨0, trivial, Or.inl ⟨rfl, rfl⟩⟩), ncard_Q2]
+  rw [q8 (hypercube 2) ((q13 (c2 0) (c2 1)).2 ⟨0, trivial, Or.inl ⟨rfl, rfl⟩⟩), q16]
 
-lemma Q3adj_e (i : Fin 12) : (hypercube 3).Adj (ea i) (eb i) :=
-  (adj3 _ _).2 ⟨i, Or.inl ⟨rfl, rfl⟩⟩
+lemma q20 (i : Fin 12) : (hypercube 3).Adj (ea i) (eb i) :=
+  (q11 _ _).2 ⟨i, Or.inl ⟨rfl, rfl⟩⟩
 
 lemma satQ3Q3 : sat (hypercube 3) (hypercube 3) = 11 := by
-  rw [sat_self (hypercube 3) (Q3adj_e 0), ncard_Q3]
+  rw [q8 (hypercube 3) (q20 0), q19]
 
-lemma adjF {F : SimpleGraph V3} (hF : F ≤ hypercube 3) (x y : V3) :
+lemma q21 {F : SimpleGraph V3} (hF : F ≤ hypercube 3) (x y : V3) :
     F.Adj x y ↔ ∃ i, F.Adj (ea i) (eb i) ∧ (x = ea i ∧ y = eb i ∨ x = eb i ∧ y = ea i) := by
   constructor
   · intro h
-    obtain ⟨i, hi⟩ := (adj3 x y).1 (hF h)
+    obtain ⟨i, hi⟩ := (q11 x y).1 (hF h)
     refine ⟨i, ?_, hi⟩
     rcases hi with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact h
@@ -184,84 +184,84 @@ lemma adjF {F : SimpleGraph V3} (hF : F ≤ hypercube 3) (x y : V3) :
 noncomputable def mk (F : SimpleGraph V3) (i : Fin 12) : Bool :=
   @decide (F.Adj (ea i) (eb i)) (Classical.propDecidable _)
 
-lemma mk_iff (F : SimpleGraph V3) (i : Fin 12) : mk F i = true ↔ F.Adj (ea i) (eb i) := by
+lemma q22 (F : SimpleGraph V3) (i : Fin 12) : mk F i = true ↔ F.Adj (ea i) (eb i) := by
   unfold mk; exact @decide_eq_true_iff _ (Classical.propDecidable _)
 
-def cnt (m : Fin 12 → Bool) : ℕ := (Finset.univ.filter fun i => m i = true).card
+def q23 (m : Fin 12 → Bool) : ℕ := (Finset.univ.filter fun i => m i = true).card
 
-lemma ncard_F {F : SimpleGraph V3} (hF : F ≤ hypercube 3) : F.edgeSet.ncard = cnt (mk F) := by
-  rw [edgeSet_eq_image F ea eb (fun i => F.Adj (ea i) (eb i)) (adjF hF),
-    Set.ncard_image_of_injective _ inj3, cnt, ← Set.ncard_coe_finset]
+lemma q24 {F : SimpleGraph V3} (hF : F ≤ hypercube 3) : F.edgeSet.ncard = q23 (mk F) := by
+  rw [q9 F ea eb (fun i => F.Adj (ea i) (eb i)) (q21 hF),
+    Set.ncard_image_of_injective _ q18, q23, ← Set.ncard_coe_finset]
   congr 1
   ext i
-  simp [mk_iff]
+  simp [q22]
 
-def face : Fin 6 → Fin 4 → Fin 12 := ![![4, 6, 8, 10], ![5, 7, 9, 11], ![0, 2, 8, 9],
+def q25 : Fin 6 → Fin 4 → Fin 12 := ![![4, 6, 8, 10], ![5, 7, 9, 11], ![0, 2, 8, 9],
   ![1, 3, 10, 11], ![0, 1, 4, 5], ![2, 3, 6, 7]]
 
-def hasFace (m : Fin 12 → Bool) : Bool := decide (∃ j : Fin 6, ∀ t : Fin 4, m (face j t) = true)
+def q26 (m : Fin 12 → Bool) : Bool := decide (∃ j : Fin 6, ∀ t : Fin 4, m (q25 j t) = true)
 
-def phi : Fin 6 → V2 → V3 := ![fun x => ![false, x 0, x 1], fun x => ![true, x 0, x 1],
+def q27 : Fin 6 → V2 → V3 := ![fun x => ![false, x 0, x 1], fun x => ![true, x 0, x 1],
   fun x => ![x 0, false, x 1], fun x => ![x 0, true, x 1], fun x => ![x 0, x 1, false],
   fun x => ![x 0, x 1, true]]
 
-lemma phi_inj_aux : ∀ j : Fin 6, ∀ a b a' b' : Bool,
-    phi j ![a, b] = phi j ![a', b'] → ![a, b] = ![a', b'] := by
+lemma q28 : ∀ j : Fin 6, ∀ a b a' b' : Bool,
+    q27 j ![a, b] = q27 j ![a', b'] → ![a, b] = ![a', b'] := by
   decide
 
-lemma phi_inj (j : Fin 6) : Function.Injective (phi j) := by
+lemma q29 (j : Fin 6) : Function.Injective (q27 j) := by
   intro x y h
-  exact forall_v2 (P := fun x => ∀ y, phi j x = phi j y → x = y)
-    (fun a b => forall_v2 (P := fun y => phi j ![a, b] = phi j y → ![a, b] = y)
-      (fun a' b' => phi_inj_aux j a b a' b')) x y h
+  exact q4 (P := fun x => ∀ y, q27 j x = q27 j y → x = y)
+    (fun a b => q4 (P := fun y => q27 j ![a, b] = q27 j y → ![a, b] = y)
+      (fun a' b' => q28 j a b a' b')) x y h
 
-lemma phi_adj : ∀ j : Fin 6, ∀ i : Fin 4, ∃ t : Fin 4,
-    (phi j (c2 i) = ea (face j t) ∧ phi j (c2 (i + 1)) = eb (face j t)) ∨
-    (phi j (c2 i) = eb (face j t) ∧ phi j (c2 (i + 1)) = ea (face j t)) := by
+lemma q30 : ∀ j : Fin 6, ∀ i : Fin 4, ∃ t : Fin 4,
+    (q27 j (c2 i) = ea (q25 j t) ∧ q27 j (c2 (i + 1)) = eb (q25 j t)) ∨
+    (q27 j (c2 i) = eb (q25 j t) ∧ q27 j (c2 (i + 1)) = ea (q25 j t)) := by
   decide
 
 abbrev onEdge (e : Fin 12) (q q' : Fin 8) : Prop := ia e = q ∧ ib e = q' ∨ ia e = q' ∧ ib e = q
 
 set_option synthInstance.maxSize 2048 in
 set_option synthInstance.maxHeartbeats 400000 in
-lemma c4idx : ∀ q0 q1 q2 q3 : Fin 8, (∃ i, onEdge i q0 q1) → (∃ i, onEdge i q1 q2) →
+lemma q31 : ∀ q0 q1 q2 q3 : Fin 8, (∃ i, onEdge i q0 q1) → (∃ i, onEdge i q1 q2) →
     (∃ i, onEdge i q2 q3) → (∃ i, onEdge i q3 q0) → q0 ≠ q2 → q1 ≠ q3 →
-    ∃ j : Fin 6, ∀ t : Fin 4, onEdge (face j t) q0 q1 ∨ onEdge (face j t) q1 q2 ∨
-      onEdge (face j t) q2 q3 ∨ onEdge (face j t) q3 q0 := by
+    ∃ j : Fin 6, ∀ t : Fin 4, onEdge (q25 j t) q0 q1 ∨ onEdge (q25 j t) q1 q2 ∨
+      onEdge (q25 j t) q2 q3 ∨ onEdge (q25 j t) q3 q0 := by
   decide +kernel
 
-lemma vt_inj : ∀ q q' : Fin 8, vt q = vt q' → q = q' := by decide
+lemma q32 : ∀ q q' : Fin 8, vt q = vt q' → q = q' := by decide
 
-lemma vt_surj_aux : ∀ a b c : Bool, ∃ q, vt q = ![a, b, c] := by decide
+lemma q33 : ∀ a b c : Bool, ∃ q, vt q = ![a, b, c] := by decide
 
-lemma vt_surj (x : V3) : ∃ q, vt q = x := forall_v3 (P := fun x => ∃ q, vt q = x) vt_surj_aux x
+lemma q34 (x : V3) : ∃ q, vt q = x := q5 (P := fun x => ∃ q, vt q = x) q33 x
 
-lemma adj8_of {q q' : Fin 8} (h : (hypercube 3).Adj (vt q) (vt q')) : ∃ i, onEdge i q q' := by
-  obtain ⟨i, hi⟩ := (adj3 _ _).1 h
+lemma q35 {q q' : Fin 8} (h : (hypercube 3).Adj (vt q) (vt q')) : ∃ i, onEdge i q q' := by
+  obtain ⟨i, hi⟩ := (q11 _ _).1 h
   refine ⟨i, ?_⟩
   rcases hi with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact Or.inl ⟨vt_inj (ia i) q h1.symm, vt_inj (ib i) q' h2.symm⟩
-  · exact Or.inr ⟨vt_inj (ia i) q' h2.symm, vt_inj (ib i) q h1.symm⟩
+  · exact Or.inl ⟨q32 (ia i) q h1.symm, q32 (ib i) q' h2.symm⟩
+  · exact Or.inr ⟨q32 (ia i) q' h2.symm, q32 (ib i) q h1.symm⟩
 
-lemma mk_of_onEdge {F : SimpleGraph V3} {e : Fin 12} {q q' : Fin 8} (h : onEdge e q q')
+lemma q36 {F : SimpleGraph V3} {e : Fin 12} {q q' : Fin 8} (h : onEdge e q q')
     (hadj : F.Adj (vt q) (vt q')) : mk F e = true := by
-  rw [mk_iff]
+  rw [q22]
   show F.Adj (vt (ia e)) (vt (ib e))
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [h1, h2]; exact hadj
   · rw [h1, h2]; exact hadj.symm
 
-lemma contained_iff {F : SimpleGraph V3} (hF : F ≤ hypercube 3) :
-    (hypercube 2).IsContained F ↔ hasFace (mk F) = true := by
-  rw [hasFace, decide_eq_true_iff]
+lemma q37 {F : SimpleGraph V3} (hF : F ≤ hypercube 3) :
+    (hypercube 2).IsContained F ↔ q26 (mk F) = true := by
+  rw [q26, decide_eq_true_iff]
   constructor
   · rintro ⟨f⟩
     have hA : ∀ k : Fin 4, F.Adj (f (c2 k)) (f (c2 (k + 1))) := fun k =>
-      f.toHom.map_adj ((adj2 _ _).2 ⟨k, trivial, Or.inl ⟨rfl, rfl⟩⟩)
-    obtain ⟨q0, h0⟩ := vt_surj (f (c2 0))
-    obtain ⟨q1, h1⟩ := vt_surj (f (c2 1))
-    obtain ⟨q2, h2⟩ := vt_surj (f (c2 2))
-    obtain ⟨q3, h3⟩ := vt_surj (f (c2 3))
+      f.toHom.map_adj ((q13 _ _).2 ⟨k, trivial, Or.inl ⟨rfl, rfl⟩⟩)
+    obtain ⟨q0, h0⟩ := q34 (f (c2 0))
+    obtain ⟨q1, h1⟩ := q34 (f (c2 1))
+    obtain ⟨q2, h2⟩ := q34 (f (c2 2))
+    obtain ⟨q3, h3⟩ := q34 (f (c2 3))
     have e01 : F.Adj (vt q0) (vt q1) := by rw [h0, h1]; exact hA 0
     have e12 : F.Adj (vt q1) (vt q2) := by rw [h1, h2]; exact hA 1
     have e23 : F.Adj (vt q2) (vt q3) := by rw [h2, h3]; exact hA 2
@@ -274,19 +274,19 @@ lemma contained_iff {F : SimpleGraph V3} (hF : F ≤ hypercube 3) :
       rintro rfl
       have := f.injective (h1.symm.trans h3)
       exact absurd this (by decide)
-    obtain ⟨j, hj⟩ := c4idx q0 q1 q2 q3 (adj8_of (hF e01)) (adj8_of (hF e12))
-      (adj8_of (hF e23)) (adj8_of (hF e30)) n02 n13
+    obtain ⟨j, hj⟩ := q31 q0 q1 q2 q3 (q35 (hF e01)) (q35 (hF e12))
+      (q35 (hF e23)) (q35 (hF e30)) n02 n13
     refine ⟨j, fun t => ?_⟩
     rcases hj t with h | h | h | h
-    · exact mk_of_onEdge h e01
-    · exact mk_of_onEdge h e12
-    · exact mk_of_onEdge h e23
-    · exact mk_of_onEdge h e30
+    · exact q36 h e01
+    · exact q36 h e12
+    · exact q36 h e23
+    · exact q36 h e30
   · rintro ⟨j, hj⟩
-    refine ⟨⟨⟨phi j, fun {x y} hxy => ?_⟩, phi_inj j⟩⟩
-    obtain ⟨i, -, hi⟩ := (adj2 x y).1 hxy
-    obtain ⟨t, ht⟩ := phi_adj j i
-    have hE := (mk_iff F (face j t)).1 (hj t)
+    refine ⟨⟨⟨q27 j, fun {x y} hxy => ?_⟩, q29 j⟩⟩
+    obtain ⟨i, -, hi⟩ := (q13 x y).1 hxy
+    obtain ⟨t, ht⟩ := q30 j i
+    have hE := (q22 F (q25 j t)).1 (hj t)
     rcases hi with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · rcases ht with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · rw [h1, h2]; exact hE
@@ -295,100 +295,100 @@ lemma contained_iff {F : SimpleGraph V3} (hF : F ≤ hypercube 3) :
       · rw [h1, h2]; exact hE.symm
       · rw [h1, h2]; exact hE
 
-def setb (m : Fin 12 → Bool) (i0 : Fin 12) : Fin 12 → Bool := fun i => m i || decide (i = i0)
+def q38 (m : Fin 12 → Bool) (i0 : Fin 12) : Fin 12 → Bool := fun i => m i || decide (i = i0)
 
-lemma edge_idx : ∀ i i0 : Fin 12,
+lemma q39 : ∀ i i0 : Fin 12,
     ((ea i = ea i0 ∧ eb i = eb i0 ∨ ea i = eb i0 ∧ eb i = ea i0) ∧ ea i ≠ eb i) ↔ i = i0 := by
   decide
 
-lemma ne_ea_eb : ∀ i : Fin 12, ea i ≠ eb i := by decide
+lemma q40 : ∀ i : Fin 12, ea i ≠ eb i := by decide
 
-lemma sup_le3 {F : SimpleGraph V3} (hF : F ≤ hypercube 3) (i0 : Fin 12) :
+lemma q41 {F : SimpleGraph V3} (hF : F ≤ hypercube 3) (i0 : Fin 12) :
     F ⊔ edge (ea i0) (eb i0) ≤ hypercube 3 := by
   intro a b h
   rw [sup_adj, edge_adj] at h
   rcases h with h | ⟨⟨rfl, rfl⟩ | ⟨rfl, rfl⟩, -⟩
   · exact hF h
-  · exact Q3adj_e i0
-  · exact (Q3adj_e i0).symm
+  · exact q20 i0
+  · exact (q20 i0).symm
 
-lemma mk_sup (F : SimpleGraph V3) (i0 : Fin 12) :
-    mk (F ⊔ edge (ea i0) (eb i0)) = setb (mk F) i0 := by
+lemma q42 (F : SimpleGraph V3) (i0 : Fin 12) :
+    mk (F ⊔ edge (ea i0) (eb i0)) = q38 (mk F) i0 := by
   funext i
-  rw [Bool.eq_iff_iff, mk_iff, setb, Bool.or_eq_true, mk_iff, decide_eq_true_iff, sup_adj,
-    edge_adj, edge_idx]
+  rw [Bool.eq_iff_iff, q22, q38, Bool.or_eq_true, q22, decide_eq_true_iff, sup_adj,
+    edge_adj, q39]
 
-def satB (m : Fin 12 → Bool) : Bool :=
-  !hasFace m && decide (∀ i, m i = false → hasFace (setb m i) = true)
+def q43 (m : Fin 12 → Bool) : Bool :=
+  !q26 m && decide (∀ i, m i = false → q26 (q38 m i) = true)
 
-lemma satB_iff (m : Fin 12 → Bool) : satB m = true ↔
-    (hasFace m = false ∧ ∀ i, m i = false → hasFace (setb m i) = true) := by
-  simp [satB]
+lemma q44 (m : Fin 12 → Bool) : q43 m = true ↔
+    (q26 m = false ∧ ∀ i, m i = false → q26 (q38 m i) = true) := by
+  simp [q43]
 
-lemma sat_iff {F : SimpleGraph V3} (hF : F ≤ hypercube 3) :
-    IsSaturated (hypercube 3) (hypercube 2) F ↔ satB (mk F) = true := by
+lemma q45 {F : SimpleGraph V3} (hF : F ≤ hypercube 3) :
+    IsSaturated (hypercube 3) (hypercube 2) F ↔ q43 (mk F) = true := by
   unfold IsSaturated
-  rw [contained_iff hF, satB_iff]
+  rw [q37 hF, q44]
   constructor
   · rintro ⟨-, hn, hs⟩
     refine ⟨by simpa using hn, fun i hi => ?_⟩
-    have hna : ¬F.Adj (ea i) (eb i) := fun h => by simp [(mk_iff F i).2 h] at hi
-    rw [← mk_sup, ← contained_iff (sup_le3 hF i)]
-    exact hs _ _ (Q3adj_e i) hna
+    have hna : ¬F.Adj (ea i) (eb i) := fun h => by simp [(q22 F i).2 h] at hi
+    rw [← q42, ← q37 (q41 hF i)]
+    exact hs _ _ (q20 i) hna
   · rintro ⟨hn, hs⟩
     refine ⟨hF, by rw [hn]; exact Bool.false_ne_true, fun u v huv hna => ?_⟩
-    obtain ⟨i, hi⟩ := (adj3 u v).1 huv
+    obtain ⟨i, hi⟩ := (q11 u v).1 huv
     rcases hi with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · rw [contained_iff (sup_le3 hF i), mk_sup]
-      exact hs i (Bool.eq_false_iff.2 fun h => hna ((mk_iff F i).1 h))
-    · rw [edge_comm, contained_iff (sup_le3 hF i), mk_sup]
-      exact hs i (Bool.eq_false_iff.2 fun h => hna ((mk_iff F i).1 h).symm)
+    · rw [q37 (q41 hF i), q42]
+      exact hs i (Bool.eq_false_iff.2 fun h => hna ((q22 F i).1 h))
+    · rw [edge_comm, q37 (q41 hF i), q42]
+      exact hs i (Bool.eq_false_iff.2 fun h => hna ((q22 F i).1 h).symm)
 
-lemma low_bits : ∀ b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 : Bool,
-    satB ![b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11] = true →
-      8 ≤ cnt ![b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11] := by
+lemma q46 : ∀ b0 b1 b2 b3 b4 b5 b6 b7 b8 b9 b10 b11 : Bool,
+    q43 ![b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11] = true →
+      8 ≤ q23 ![b0, b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11] := by
   decide +kernel
 
-lemma low_aux (m : Fin 12 → Bool) (h : satB m = true) : 8 ≤ cnt m :=
-  forall_m12 (P := fun m => satB m = true → 8 ≤ cnt m) low_bits m h
+lemma q47 (m : Fin 12 → Bool) (h : q43 m = true) : 8 ≤ q23 m :=
+  forall_m12 (P := fun m => q43 m = true → 8 ≤ q23 m) q46 m h
 
 def w : Fin 12 → Bool :=
   ![false, true, true, false, true, true, true, true, true, true, false, false]
 
 def F0 : SimpleGraph V3 := SimpleGraph.fromRel fun x y => ∃ i, w i = true ∧ x = ea i ∧ y = eb i
 
-lemma F0_le : F0 ≤ hypercube 3 := by
+lemma q48 : F0 ≤ hypercube 3 := by
   intro x y h
   rw [F0, fromRel_adj] at h
   rcases h.2 with ⟨i, -, rfl, rfl⟩ | ⟨i, -, rfl, rfl⟩
-  · exact Q3adj_e i
-  · exact (Q3adj_e i).symm
+  · exact q20 i
+  · exact (q20 i).symm
 
-lemma mk_F0 : mk F0 = w := by
+lemma q49 : mk F0 = w := by
   funext i
-  rw [Bool.eq_iff_iff, mk_iff, F0, fromRel_adj]
+  rw [Bool.eq_iff_iff, q22, F0, fromRel_adj]
   constructor
   · rintro ⟨-, ⟨k, hk, h1, h2⟩ | ⟨k, hk, h1, h2⟩⟩
-    · rwa [(edge_idx i k).1 ⟨Or.inl ⟨h1, h2⟩, ne_ea_eb i⟩]
-    · rwa [(edge_idx i k).1 ⟨Or.inr ⟨h2, h1⟩, ne_ea_eb i⟩]
+    · rwa [(q39 i k).1 ⟨Or.inl ⟨h1, h2⟩, q40 i⟩]
+    · rwa [(q39 i k).1 ⟨Or.inr ⟨h2, h1⟩, q40 i⟩]
   · intro h
-    exact ⟨ne_ea_eb i, Or.inl ⟨i, h, rfl, rfl⟩⟩
+    exact ⟨q40 i, Or.inl ⟨i, h, rfl, rfl⟩⟩
 
-lemma w_sat : satB w = true := by decide
+lemma q50 : q43 w = true := by decide
 
-lemma w_cnt : cnt w = 8 := by decide
+lemma q51 : q23 w = 8 := by decide
 
 lemma satQ3Q2 : sat (hypercube 3) (hypercube 2) = 8 := by
   have hmem : 8 ∈ {k | ∃ F : SimpleGraph V3,
       IsSaturated (hypercube 3) (hypercube 2) F ∧ F.edgeSet.ncard = k} := by
-    refine ⟨F0, (sat_iff F0_le).2 ?_, ?_⟩
-    · rw [mk_F0]; exact w_sat
-    · rw [ncard_F F0_le, mk_F0, w_cnt]
+    refine ⟨F0, (q45 q48).2 ?_, ?_⟩
+    · rw [q49]; exact q50
+    · rw [q24 q48, q49, q51]
   apply le_antisymm (Nat.sInf_le hmem)
   apply le_csInf ⟨_, hmem⟩
   rintro k ⟨F, hs, rfl⟩
-  rw [ncard_F hs.1]
-  exact low_aux (mk F) ((sat_iff hs.1).1 hs)
+  rw [q24 hs.1]
+  exact q47 (mk F) ((q45 hs.1).1 hs)
 
 end HypSatProof
 

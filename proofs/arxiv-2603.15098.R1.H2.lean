@@ -7,19 +7,19 @@ noncomputable section
 open Set Filter Topology Classical
 open scoped OnePoint
 namespace OMA.S_arxiv_2603_15098
-@[simp] lemma sphereInv_infty : sphereInv ∞ = ((0 : ℂ) : Sphere) := rfl
-@[simp] lemma finiteCoord_coe (z : ℂ) : finiteCoord (z : Sphere) = z := rfl
+@[simp] lemma q1 : sphereInv ∞ = ((0 : ℂ) : Sphere) := rfl
+@[simp] lemma q2 (z : ℂ) : finiteCoord (z : Sphere) = z := rfl
 
 namespace CannonMobius
 def inv (p : Sphere) : Sphere :=
   p.elim ((0:ℂ):Sphere) (fun z => if z=0 then ∞ else (z⁻¹:ℂ)) 
 
-@[simp] lemma inv_infty : inv ∞ = ((0 : ℂ) : Sphere) := rfl
-lemma inv_coe {z : ℂ} (hz : z ≠ 0) : inv (z:Sphere)=(z⁻¹:ℂ) := by simp [inv,hz] 
+@[simp] lemma q3 : inv ∞ = ((0 : ℂ) : Sphere) := rfl
+lemma q4 {z : ℂ} (hz : z ≠ 0) : inv (z:Sphere)=(z⁻¹:ℂ) := by simp [inv,hz] 
 
 @[simp] lemma inv_zero : inv ((0:ℂ):Sphere)=∞ := by simp [inv] 
 
-lemma continuous_inv : Continuous inv := by
+lemma q5 : Continuous inv := by
   rw [OnePoint.continuous_iff]
   constructor
   · have ht : Tendsto (fun z : ℂ => ((z⁻¹:ℂ):Sphere)) (coclosedCompact ℂ)
@@ -32,7 +32,7 @@ lemma continuous_inv : Continuous inv := by
       rw [coclosedCompact_eq_cocompact]
       exact isCompact_singleton.compl_mem_cocompact
     filter_upwards [hn] with z hz
-    exact (inv_coe hz).symm
+    exact (q4 hz).symm
   · apply continuous_iff_continuousAt.mpr
     intro z
     by_cases hz : z=0
@@ -42,13 +42,13 @@ lemma continuous_inv : Continuous inv := by
         simpa only [coclosedCompact_eq_cocompact,← Metric.cobounded_eq_cocompact] using
           (tendsto_inv₀_nhdsNE_zero : Tendsto Inv.inv (𝓝[≠] (0:ℂ)) (Bornology.cobounded ℂ))
       have hcon : Tendsto (fun z : ℂ => inv (z:Sphere)) (𝓝[≠] (0:ℂ)) (𝓝 ∞) := ht.congr'
-        (Filter.Eventually.mono self_mem_nhdsWithin (fun z hz => (inv_coe hz).symm))
+        (Filter.Eventually.mono self_mem_nhdsWithin (fun z hz => (q4 hz).symm))
       have hw : ContinuousWithinAt (fun z : ℂ => inv (z:Sphere)) (univ \ {0}) 0 := by
         simpa only [ContinuousWithinAt,compl_eq_univ_sdiff,inv_zero] using hcon
       exact (continuousWithinAt_univ _ _).mp (continuousWithinAt_sdiff_self.mp hw)
     · apply (OnePoint.continuous_coe.continuousAt.comp (continuousAt_inv₀ hz)).congr_of_eventuallyEq
       filter_upwards [eventually_ne_nhds hz] with w hw
-      exact inv_coe hw 
+      exact q4 hw 
 
 lemma inv_involutive : Function.Involutive inv := by
   intro p
@@ -57,19 +57,19 @@ lemma inv_involutive : Function.Involutive inv := by
   | coe z =>
     by_cases hz : z=0
     · simp [hz]
-    · rw [inv_coe hz,inv_coe (inv_ne_zero hz),inv_inv] 
+    · rw [q4 hz,q4 (inv_ne_zero hz),inv_inv] 
 
 def inversion : Sphere ≃ₜ Sphere where
   toFun := inv
   invFun := inv
   left_inv := inv_involutive
   right_inv := inv_involutive
-  continuous_toFun := continuous_inv
-  continuous_invFun := continuous_inv 
+  continuous_toFun := q5
+  continuous_invFun := q5 
 
 def coordinate (p : Sphere) : ℂ := p.elim 0 id 
 
-@[simp] lemma coordinate_infty : coordinate ∞ = 0 := rfl
+@[simp] lemma q6 : coordinate ∞ = 0 := rfl
 lemma coe_coordinate {p : Sphere} (hp : p ≠ ∞) : (coordinate p:Sphere)=p := by
   induction p using OnePoint.rec with
   | infty => exact (hp rfl).elim
@@ -79,12 +79,12 @@ end CannonMobius
 def chartTransform (p : Sphere) : Sphere ≃ₜ Sphere :=
   if p = ∞ then CannonMobius.inversion else Homeomorph.refl _ 
 
-theorem chartSymm_eq_transform (p : Sphere) (z : ℂ) :
+theorem q7 (p : Sphere) (z : ℂ) :
     chartSymm p z = chartTransform p (z : Sphere) := by
   unfold chartSymm chartTransform
   split_ifs <;> rfl 
 
-theorem chartTransform_involutive (p : Sphere) : Function.Involutive (chartTransform p) := by
+theorem q8 (p : Sphere) : Function.Involutive (chartTransform p) := by
   by_cases hp : p = ∞
   · rw [chartTransform, if_pos hp]
     change Function.Involutive CannonMobius.inv
@@ -92,17 +92,17 @@ theorem chartTransform_involutive (p : Sphere) : Function.Involutive (chartTrans
   · simp only [chartTransform, if_neg hp, Homeomorph.refl_apply]
     exact fun _ => rfl 
 
-theorem chart_eq_coordinate_transform (p q : Sphere) :
+theorem q9 (p q : Sphere) :
     chart p q = CannonMobius.coordinate (chartTransform p q) := by
   unfold chart chartTransform
   split_ifs <;> rfl 
 
-theorem chartSymm_chart_of_ne (p q : Sphere) (hq : chartTransform p q ≠ ∞) :
+theorem q10 (p q : Sphere) (hq : chartTransform p q ≠ ∞) :
     chartSymm p (chart p q) = q := by
-  rw [chartSymm_eq_transform, chart_eq_coordinate_transform, CannonMobius.coe_coordinate hq]
-  exact chartTransform_involutive p q 
+  rw [q7, q9, CannonMobius.coe_coordinate hq]
+  exact q8 p q 
 
-theorem chartTransform_center_ne_infty (p : Sphere) : chartTransform p p ≠ ∞ := by
+theorem q11 (p : Sphere) : chartTransform p p ≠ ∞ := by
   by_cases hp : p = ∞
   · subst p
     rw [chartTransform, if_pos rfl]
@@ -111,21 +111,21 @@ theorem chartTransform_center_ne_infty (p : Sphere) : chartTransform p p ≠ ∞
   · rw [chartTransform, if_neg hp]
     exact hp 
 
-theorem chartSymm_chart_self (p : Sphere) : chartSymm p (chart p p) = p :=
-  chartSymm_chart_of_ne p p (chartTransform_center_ne_infty p) 
+theorem q12 (p : Sphere) : chartSymm p (chart p p) = p :=
+  q10 p p (q11 p) 
 
-theorem continuous_chartSymm (p : Sphere) : Continuous (chartSymm p) := by
+theorem q13 (p : Sphere) : Continuous (chartSymm p) := by
   have heq : chartSymm p = fun z : ℂ => chartTransform p (z : Sphere) :=
-    funext (chartSymm_eq_transform p)
+    funext (q7 p)
   rw [heq]
   exact (chartTransform p).continuous.comp OnePoint.continuous_coe 
 
-theorem eventually_chartSymm_chart (p : Sphere) :
+theorem q14 (p : Sphere) :
     ∀ᶠ q in 𝓝 p, chartSymm p (chart p q) = q := by
   have hn : ∀ᶠ q in 𝓝 p, chartTransform p q ≠ ∞ :=
     ((chartTransform p).continuous.continuousAt).eventually
-      (isOpen_compl_singleton.mem_nhds (chartTransform_center_ne_infty p))
-  exact hn.mono (fun q hq => chartSymm_chart_of_ne p q hq) 
+      (isOpen_compl_singleton.mem_nhds (q11 p))
+  exact hn.mono (fun q hq => q10 p q hq) 
 
 theorem IsConformalAt.comp {f g : Sphere → Sphere} {p : Sphere}
     (hg : IsConformalAt g (f p)) (hf : IsConformalAt f p) : IsConformalAt (g ∘ f) p := by
@@ -133,25 +133,25 @@ theorem IsConformalAt.comp {f g : Sphere → Sphere} {p : Sphere}
   obtain ⟨hgc, dg, hdg, hgder⟩ := hg
   refine ⟨hgc.comp hfc, dg * df, mul_ne_zero hdg hdf, ?_⟩
   have hx : chart (f p) (f (chartSymm p (chart p p))) = chart (f p) (f p) := by
-    rw [chartSymm_chart_self]
+    rw [q12]
   have hgder' : HasDerivAt
       (fun z => chart (g (f p)) (g (chartSymm (f p) z))) dg
       (chart (f p) (f (chartSymm p (chart p p)))) := hx.symm ▸ hgder
   have hd := hgder'.comp (chart p p) hfder
   have hcont : Tendsto (fun z => f (chartSymm p z)) (𝓝 (chart p p)) (𝓝 (f p)) := by
     have hfc' : ContinuousAt f (chartSymm p (chart p p)) := by
-      rw [chartSymm_chart_self]
+      rw [q12]
       exact hfc
-    have hc := hfc'.comp (continuous_chartSymm p).continuousAt
-    simpa only [Function.comp_def, chartSymm_chart_self] using hc.tendsto
-  have he := hcont.eventually (eventually_chartSymm_chart (f p))
+    have hc := hfc'.comp (q13 p).continuousAt
+    simpa only [Function.comp_def, q12] using hc.tendsto
+  have he := hcont.eventually (q14 (f p))
   apply hd.congr_of_eventuallyEq
   filter_upwards [he] with z hz
   change chart (g (f p)) (g (f (chartSymm p z))) =
     chart (g (f p)) (g (chartSymm (f p) (chart (f p) (f (chartSymm p z)))))
   rw [hz] 
 
-def affineHomeomorph (a b : ℂ) (ha : a ≠ 0) : ℂ ≃ₜ ℂ where
+def q15 (a b : ℂ) (ha : a ≠ 0) : ℂ ≃ₜ ℂ where
   toFun z := a * z + b
   invFun z := (z - b) / a
   left_inv z := by dsimp; field_simp; ring
@@ -159,62 +159,62 @@ def affineHomeomorph (a b : ℂ) (ha : a ≠ 0) : ℂ ≃ₜ ℂ where
   continuous_toFun := by fun_prop
   continuous_invFun := by fun_prop 
 
-def affineSphere (a b : ℂ) (ha : a ≠ 0) : Sphere ≃ₜ Sphere :=
-  (affineHomeomorph a b ha).onePointCongr 
+def q16 (a b : ℂ) (ha : a ≠ 0) : Sphere ≃ₜ Sphere :=
+  (q15 a b ha).onePointCongr 
 
-@[simp] theorem affineSphere_coe (a b : ℂ) (ha : a ≠ 0) (z : ℂ) :
-    affineSphere a b ha (z : Sphere) = ((a * z + b : ℂ) : Sphere) := rfl 
+@[simp] theorem q17 (a b : ℂ) (ha : a ≠ 0) (z : ℂ) :
+    q16 a b ha (z : Sphere) = ((a * z + b : ℂ) : Sphere) := rfl 
 
-@[simp] theorem chart_infty_apply (q : Sphere) :
+@[simp] theorem q18 (q : Sphere) :
     chart OnePoint.infty q = finiteCoord (sphereInv q) := by simp [chart] 
 
 namespace CannonMobius
-@[simp] lemma coordinate_coe (z : ℂ) : coordinate (z:Sphere)=z := rfl 
+@[simp] lemma q19 (z : ℂ) : coordinate (z:Sphere)=z := rfl 
 
 @[simp] lemma coordinate_inv_coe (z : ℂ) : coordinate (inv (z:Sphere))=z⁻¹ := by
   by_cases hz : z=0
   · simp [hz]
-  · rw [inv_coe hz,coordinate_coe] 
+  · rw [q4 hz,q19] 
 
 end CannonMobius
-theorem finiteCoord_sphereInv_coe (z : ℂ) : finiteCoord (sphereInv (z : Sphere)) = z⁻¹ := by
+theorem q20 (z : ℂ) : finiteCoord (sphereInv (z : Sphere)) = z⁻¹ := by
   change CannonMobius.coordinate (CannonMobius.inv (z : Sphere)) = z⁻¹
   exact CannonMobius.coordinate_inv_coe z 
 
-theorem affine_chart_at_infinity (a b : ℂ) (ha : a ≠ 0) (z : ℂ) :
-    chart OnePoint.infty (affineSphere a b ha (chartSymm OnePoint.infty z)) = z / (a + b * z) := by
+theorem q21 (a b : ℂ) (ha : a ≠ 0) (z : ℂ) :
+    chart OnePoint.infty (q16 a b ha (chartSymm OnePoint.infty z)) = z / (a + b * z) := by
   by_cases hz : z = 0
-  · simp [hz, chart, chartSymm, sphereInv, affineSphere, finiteCoord]
+  · simp [hz, chart, chartSymm, sphereInv, q16, finiteCoord]
   · have hden : a * z⁻¹ + b = (a + b * z) / z := by field_simp
     have hs : chartSymm OnePoint.infty z = ((z⁻¹ : ℂ) : Sphere) := by
       simp [chartSymm, sphereInv, hz]
-    rw [hs, affineSphere_coe]
-    rw [chart_infty_apply, finiteCoord_sphereInv_coe, hden, inv_div] 
+    rw [hs, q17]
+    rw [q18, q20, hden, inv_div] 
 
-@[simp] theorem chartSymm_coe_apply (p z : ℂ) : chartSymm (p : Sphere) z = (z : Sphere) := by
+@[simp] theorem q22 (p z : ℂ) : chartSymm (p : Sphere) z = (z : Sphere) := by
   simp [chartSymm] 
 
-@[simp] theorem chart_coe_apply (p : ℂ) (q : Sphere) :
+@[simp] theorem q23 (p : ℂ) (q : Sphere) :
     chart (p : Sphere) q = finiteCoord q := by
   simp [chart] 
 
-@[simp] theorem chart_infty_self : chart OnePoint.infty OnePoint.infty = 0 := by
+@[simp] theorem q24 : chart OnePoint.infty OnePoint.infty = 0 := by
   simp [finiteCoord] 
 
-theorem isConformalAt_affineSphere (a b : ℂ) (ha : a ≠ 0) (p : Sphere) :
-    IsConformalAt (affineSphere a b ha) p := by
-  refine ⟨(affineSphere a b ha).continuous.continuousAt, ?_⟩
+theorem q25 (a b : ℂ) (ha : a ≠ 0) (p : Sphere) :
+    IsConformalAt (q16 a b ha) p := by
+  refine ⟨(q16 a b ha).continuous.continuousAt, ?_⟩
   cases p using OnePoint.rec with
   | infty =>
     refine ⟨a⁻¹, inv_ne_zero ha, ?_⟩
     have hd := (hasDerivAt_id (0 : ℂ)).div
       ((hasDerivAt_const (0 : ℂ) a).add ((hasDerivAt_id (0 : ℂ)).const_mul b))
       (by simpa using ha)
-    have heq : (fun z => chart (affineSphere a b ha OnePoint.infty)
-        (affineSphere a b ha (chartSymm OnePoint.infty z))) = fun z => z / (a + b * z) := by
+    have heq : (fun z => chart (q16 a b ha OnePoint.infty)
+        (q16 a b ha (chartSymm OnePoint.infty z))) = fun z => z / (a + b * z) := by
       funext z
-      exact affine_chart_at_infinity a b ha z
-    rw [heq, chart_infty_self]
+      exact q21 a b ha z
+    rw [heq, q24]
     have hscalar : (1 * (a + b * 0) - 0 * (0 + b * 1)) / (a + b * 0) ^ 2 = a⁻¹ := by
       simp only [mul_zero, add_zero, zero_mul, sub_zero, one_mul]
       field_simp
@@ -222,12 +222,12 @@ theorem isConformalAt_affineSphere (a b : ℂ) (ha : a ≠ 0) (p : Sphere) :
     exact hd
   | coe z =>
     refine ⟨a, ha, ?_⟩
-    simpa only [affineSphere_coe, chart_coe_apply, chartSymm_coe_apply,
+    simpa only [q17, q23, q22,
       finiteCoord, OnePoint.elim_some, id_eq, mul_one] using
         ((hasDerivAt_id z).const_mul a).add_const b 
 
 /-- Sphere inversion exchanges zero and infinity and is its own inverse. -/
-theorem sphereInv_involutive : Function.Involutive sphereInv := by
+theorem q26 : Function.Involutive sphereInv := by
   intro p
   cases p using OnePoint.rec with
   | infty => simp [sphereInv]
@@ -237,30 +237,30 @@ theorem sphereInv_involutive : Function.Involutive sphereInv := by
       simp [sphereInv]
     · simp [sphereInv, hz, inv_ne_zero hz] 
 
-@[simp] theorem sphereInv_sphereInv (p : Sphere) : sphereInv (sphereInv p) = p :=
-  sphereInv_involutive p 
+@[simp] theorem q27 (p : Sphere) : sphereInv (sphereInv p) = p :=
+  q26 p 
 
 /-- The concrete chart and inverse chart are inverse at all finite chart values. -/
-theorem chart_chartSymm (p : Sphere) (z : ℂ) :
+theorem q28 (p : Sphere) (z : ℂ) :
     chart p (chartSymm p z) = z := by
   by_cases hp : p = ∞
   · simp [chart, chartSymm, hp, finiteCoord]
   · simp [chart, chartSymm, hp, finiteCoord] 
 
 /-- The identity is conformal in both finite and infinite charts. -/
-theorem isConformalAt_id (p : Sphere) : IsConformalAt id p := by
+theorem q29 (p : Sphere) : IsConformalAt id p := by
   refine ⟨continuousAt_id, 1, one_ne_zero, ?_⟩
-  have he : (fun z => chart (id p) (id (chartSymm p z))) = id := funext (chart_chartSymm p)
+  have he : (fun z => chart (id p) (id (chartSymm p z))) = id := funext (q28 p)
   rw [he]
   exact hasDerivAt_id _ 
 
-@[simp] theorem chart_coe_self (p : ℂ) : chart (p : Sphere) (p : Sphere) = p := by
+@[simp] theorem q30 (p : ℂ) : chart (p : Sphere) (p : Sphere) = p := by
   simp [finiteCoord] 
 
-@[simp] theorem sphereInv_zero : sphereInv ((0 : ℂ) : Sphere) = OnePoint.infty := by
+@[simp] theorem q31 : sphereInv ((0 : ℂ) : Sphere) = OnePoint.infty := by
   simp [sphereInv] 
 
-theorem isConformalAt_inversion (p : Sphere) : IsConformalAt CannonMobius.inversion p := by
+theorem q32 (p : Sphere) : IsConformalAt CannonMobius.inversion p := by
   refine ⟨CannonMobius.inversion.continuous.continuousAt, ?_⟩
   cases p using OnePoint.rec with
   | infty =>
@@ -268,11 +268,11 @@ theorem isConformalAt_inversion (p : Sphere) : IsConformalAt CannonMobius.invers
     have heq : (fun z => chart (sphereInv OnePoint.infty)
         (sphereInv (chartSymm OnePoint.infty z))) = id := by
       funext z
-      simp only [sphereInv_infty, chart_coe_apply, chartSymm, ite_true,
-        sphereInv_sphereInv, finiteCoord, OnePoint.elim_some, id_eq]
+      simp only [q1, q23, chartSymm, ite_true,
+        q27, finiteCoord, OnePoint.elim_some, id_eq]
     change HasDerivAt (fun z => chart (sphereInv OnePoint.infty)
       (sphereInv (chartSymm OnePoint.infty z))) 1 (chart OnePoint.infty OnePoint.infty)
-    rw [heq, chart_infty_self]
+    rw [heq, q24]
     exact hasDerivAt_id 0
   | coe z =>
     by_cases hz : z = 0
@@ -281,33 +281,33 @@ theorem isConformalAt_inversion (p : Sphere) : IsConformalAt CannonMobius.invers
       have heq : (fun w => chart (sphereInv ((0 : ℂ) : Sphere))
           (sphereInv (chartSymm ((0 : ℂ) : Sphere) w))) = id := by
         funext w
-        simp only [sphereInv_zero, chart_infty_apply, chartSymm_coe_apply,
-          sphereInv_sphereInv, finiteCoord, OnePoint.elim_some, id_eq]
+        simp only [q31, q18, q22,
+          q27, finiteCoord, OnePoint.elim_some, id_eq]
       change HasDerivAt (fun w => chart (sphereInv ((0 : ℂ) : Sphere))
         (sphereInv (chartSymm ((0 : ℂ) : Sphere) w))) 1 (chart ((0 : ℂ) : Sphere) ((0 : ℂ) : Sphere))
-      rw [heq, chart_coe_self]
+      rw [heq, q30]
       exact hasDerivAt_id 0
     · refine ⟨-(z ^ 2)⁻¹, neg_ne_zero.mpr (inv_ne_zero (pow_ne_zero _ hz)), ?_⟩
       have hfp : sphereInv (z : Sphere) = ((z⁻¹ : ℂ) : Sphere) := by simp [sphereInv, hz]
       change HasDerivAt (fun w => chart (sphereInv (z : Sphere))
         (sphereInv (chartSymm (z : Sphere) w))) _ (chart (z : Sphere) (z : Sphere))
-      simpa only [hfp, chart_coe_apply, chartSymm_coe_apply,
-        finiteCoord_sphereInv_coe, finiteCoord_coe] using hasDerivAt_inv hz 
+      simpa only [hfp, q23, q22,
+        q20, q2] using hasDerivAt_inv hz 
 
-def pointToInfinity (p : Sphere) : Sphere ≃ₜ Sphere :=
+def q33 (p : Sphere) : Sphere ≃ₜ Sphere :=
   p.elim (Homeomorph.refl _) (fun z =>
-    (affineSphere 1 (-z) one_ne_zero).trans CannonMobius.inversion) 
+    (q16 1 (-z) one_ne_zero).trans CannonMobius.inversion) 
 
-theorem isConformalAt_pointToInfinity (p q : Sphere) :
-    IsConformalAt (pointToInfinity p) q := by
+theorem q34 (p q : Sphere) :
+    IsConformalAt (q33 p) q := by
   cases p using OnePoint.rec with
-  | infty => exact isConformalAt_id q
+  | infty => exact q29 q
   | coe z =>
-    change IsConformalAt (CannonMobius.inversion ∘ affineSphere 1 (-z) one_ne_zero) q
-    exact (isConformalAt_inversion _).comp (isConformalAt_affineSphere _ _ _ q) 
+    change IsConformalAt (CannonMobius.inversion ∘ q16 1 (-z) one_ne_zero) q
+    exact (q32 _).comp (q25 _ _ _ q) 
 
-theorem affineSphere_symm_eq (a b : ℂ) (ha : a ≠ 0) :
-    (affineSphere a b ha).symm = affineSphere a⁻¹ (-b / a) (inv_ne_zero ha) := by
+theorem q35 (a b : ℂ) (ha : a ≠ 0) :
+    (q16 a b ha).symm = q16 a⁻¹ (-b / a) (inv_ne_zero ha) := by
   apply Homeomorph.ext
   intro p
   cases p using OnePoint.rec with
@@ -317,20 +317,20 @@ theorem affineSphere_symm_eq (a b : ℂ) (ha : a ≠ 0) :
     congr 1
     ring 
 
-theorem isConformalAt_affineSphere_symm (a b : ℂ) (ha : a ≠ 0) (p : Sphere) :
-    IsConformalAt (affineSphere a b ha).symm p := by
-  rw [affineSphere_symm_eq]
-  exact isConformalAt_affineSphere _ _ _ p 
+theorem q36 (a b : ℂ) (ha : a ≠ 0) (p : Sphere) :
+    IsConformalAt (q16 a b ha).symm p := by
+  rw [q35]
+  exact q25 _ _ _ p 
 
-theorem isConformalAt_pointToInfinity_symm (p q : Sphere) :
-    IsConformalAt (pointToInfinity p).symm q := by
+theorem q37 (p q : Sphere) :
+    IsConformalAt (q33 p).symm q := by
   cases p using OnePoint.rec with
-  | infty => exact isConformalAt_id q
+  | infty => exact q29 q
   | coe z =>
-    change IsConformalAt ((affineSphere 1 (-z) one_ne_zero).symm ∘ CannonMobius.inversion) q
-    exact (isConformalAt_affineSphere_symm _ _ _ _).comp (isConformalAt_inversion q) 
+    change IsConformalAt ((q16 1 (-z) one_ne_zero).symm ∘ CannonMobius.inversion) q
+    exact (q36 _ _ _ _).comp (q32 q) 
 
-theorem isConformalEquivalence_of_homeomorph (e : Sphere ≃ₜ Sphere) (U : Set Sphere)
+theorem q38 (e : Sphere ≃ₜ Sphere) (U : Set Sphere)
     (he : IsConformalOn e U) (hi : IsConformalOn e.symm (e '' U)) :
     IsConformalEquivalence e U (e '' U) := by
   refine ⟨he, mapsTo_image _ _, e.symm, hi, ?_, ?_, ?_⟩
@@ -341,18 +341,18 @@ theorem isConformalEquivalence_of_homeomorph (e : Sphere ≃ₜ Sphere) (U : Set
   · intro p _
     exact e.apply_symm_apply p 
 
-theorem isConformalEquivalence_pointToInfinity (p : Sphere) (U : Set Sphere) :
-    IsConformalEquivalence (pointToInfinity p) U (pointToInfinity p '' U) :=
-  isConformalEquivalence_of_homeomorph _ U (fun q _ => isConformalAt_pointToInfinity p q)
-    (fun q _ => isConformalAt_pointToInfinity_symm p q) 
+theorem q39 (p : Sphere) (U : Set Sphere) :
+    IsConformalEquivalence (q33 p) U (q33 p '' U) :=
+  q38 _ U (fun q _ => q34 p q)
+    (fun q _ => q37 p q) 
 
-theorem pointToInfinity_apply_self (p : Sphere) : pointToInfinity p p = OnePoint.infty := by
+theorem q40 (p : Sphere) : q33 p p = OnePoint.infty := by
   cases p using OnePoint.rec with
   | infty => rfl
   | coe z =>
-    change CannonMobius.inv (affineSphere 1 (-z) one_ne_zero (z : Sphere)) = OnePoint.infty
-    have heq : affineSphere 1 (-z) one_ne_zero (z : Sphere) = ((0 : ℂ) : Sphere) := by
-      simp [affineSphere, affineHomeomorph]
+    change CannonMobius.inv (q16 1 (-z) one_ne_zero (z : Sphere)) = OnePoint.infty
+    have heq : q16 1 (-z) one_ne_zero (z : Sphere) = ((0 : ℂ) : Sphere) := by
+      simp [q16, q15]
     rw [heq]
     exact CannonMobius.inv_zero 
 
@@ -379,10 +379,10 @@ open OMA.S_arxiv_2603_15098
 theorem OMA.solution : OMA.R_arxiv_2603_15098_R1.H2 := by
   intro U ho hc
   obtain ⟨p, hp⟩ := hc.nonempty
-  let g := pointToInfinity p
+  let g := q33 p
   refine ⟨g, g.isOpenMap U ho, hc.image g g.continuous.continuousOn,
-    ⟨p, hp, pointToInfinity_apply_self p⟩, ?_⟩
+    ⟨p, hp, q40 p⟩, ?_⟩
   intro V f hf
-  exact (isConformalEquivalence_pointToInfinity p U).trans hf
+  exact (q39 p U).trans hf
 
 end

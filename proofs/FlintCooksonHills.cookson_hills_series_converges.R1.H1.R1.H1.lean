@@ -216,7 +216,7 @@ namespace OAI
 
 namespace PiExponent
 
-theorem exists_rational_parameters (ν : ℝ) (hν : 2 < ν) :
+theorem q1 (ν : ℝ) (hν : 2 < ν) :
     ∃ θ A B C : ℚ,
       0 < (θ : ℝ) ∧ (θ : ℝ) < A ∧ (A : ℝ) < B ∧ (B : ℝ) < 1 ∧
       ν * ((A : ℝ) - θ) > 1 - θ ∧
@@ -280,7 +280,7 @@ theorem exists_rational_parameters (ν : ℝ) (hν : 2 < ν) :
   exact ⟨θ, A, B, C, hθpos, hθA, hBlo, lt_trans hBCθ hCθ1,
     hgap, hC1, hBinv, hBCθ, hCθ1⟩
 
-theorem exists_eta_preserving_exponent_gap
+theorem q2
     (nu theta A : ℝ) (hnu : 2 < nu) (hA : 0 < A)
     (hgap : 1 - theta < nu * (A - theta)) :
     ∃ eta : ℝ, 0 < eta ∧ eta < 1 ∧
@@ -321,10 +321,10 @@ structure Parameters (ν : ℝ) where
   eta_lt_one : eta < 1
   gap_pos : 0 < ν * ((A : ℝ) * (1 - eta) - theta) - (1 - theta)
 
-theorem exists_parameters (ν : ℝ) (hν : 2 < ν) : Nonempty (Parameters ν) := by
+theorem q3 (ν : ℝ) (hν : 2 < ν) : Nonempty (Parameters ν) := by
   obtain ⟨theta, A, B, C, htheta, hthetaA, hAB, hB, hgap, hC, hBinv, hBC, hCtheta⟩ :=
-    exists_rational_parameters ν hν
-  obtain ⟨eta, heta, heta1, hgapeta⟩ := exists_eta_preserving_exponent_gap
+    q1 ν hν
+  obtain ⟨eta, heta, heta1, hgapeta⟩ := q2
     ν theta A hν (lt_trans htheta hthetaA) hgap
   exact ⟨⟨theta, A, B, C, eta, htheta, hthetaA, hAB, hB, hgap, hC,
     hBinv, hBC, hCtheta, heta, heta1, hgapeta⟩⟩
@@ -365,7 +365,7 @@ namespace OAI
 
 namespace PiExponent
 
-theorem exists_small_rational_sigma
+theorem q4
     (m : ℕ) (α β θ : ℝ) (hα : α < 1) (hβ : β < 1) (hθ : θ < 1) :
     ∃ σ : ℚ, 0 < (σ : ℝ) ∧
       (1 + 3 * (σ : ℝ)) ^ (m + 1) * α < 1 ∧
@@ -435,51 +435,51 @@ open scoped Topology
 
 namespace PiExponent
 
-def dimensionK (C : ℝ) (m : ℕ) : ℕ := ⌊C ^ m⌋₊
+def q5 (C : ℝ) (m : ℕ) : ℕ := ⌊C ^ m⌋₊
 
-def dimensionW (B : ℝ) (m : ℕ) : ℝ := (B ^ m)⁻¹
+def q6 (B : ℝ) (m : ℕ) : ℝ := (B ^ m)⁻¹
 
-def dimensionV (theta B C : ℝ) (m : ℕ) : ℝ :=
-  2 * (dimensionK C m : ℝ) * theta ^ m * dimensionW B m
+def q7 (theta B C : ℝ) (m : ℕ) : ℝ :=
+  2 * (q5 C m : ℝ) * theta ^ m * q6 B m
 
-theorem dimensionK_le (C : ℝ) (hC : 0 ≤ C) (m : ℕ) :
-    (dimensionK C m : ℝ) ≤ C ^ m :=
+theorem q8 (C : ℝ) (hC : 0 ≤ C) (m : ℕ) :
+    (q5 C m : ℝ) ≤ C ^ m :=
   Nat.floor_le (pow_nonneg hC m)
 
-theorem dimensionK_one_le (C : ℝ) (hC : 1 ≤ C) (m : ℕ) :
-    1 ≤ dimensionK C m := by
+theorem q9 (C : ℝ) (hC : 1 ≤ C) (m : ℕ) :
+    1 ≤ q5 C m := by
   exact (Nat.one_le_floor_iff _).2 (one_le_pow₀ hC)
 
-theorem dimensionK_div_W_le (B C : ℝ) (hB : 0 < B) (hC : 0 ≤ C) (m : ℕ) :
-    (dimensionK C m : ℝ) / dimensionW B m ≤ (C * B) ^ m := by
-  rw [dimensionW, div_inv_eq_mul, mul_pow]
-  exact mul_le_mul_of_nonneg_right (dimensionK_le C hC m) (pow_pos hB m).le
+theorem q10 (B C : ℝ) (hB : 0 < B) (hC : 0 ≤ C) (m : ℕ) :
+    (q5 C m : ℝ) / q6 B m ≤ (C * B) ^ m := by
+  rw [q6, div_inv_eq_mul, mul_pow]
+  exact mul_le_mul_of_nonneg_right (q8 C hC m) (pow_pos hB m).le
 
-theorem dimensionV_geometric_lower (theta B C : ℝ) (htheta : 0 < theta)
+theorem q11 (theta B C : ℝ) (htheta : 0 < theta)
     (hB : 0 < B) (m : ℕ) (hlarge : 2 ≤ C ^ m) :
-    (C * theta / B) ^ m ≤ dimensionV theta B C m := by
-  have hfloor : C ^ m < (dimensionK C m : ℝ) + 1 := Nat.lt_floor_add_one _
-  have hK : C ^ m ≤ 2 * (dimensionK C m : ℝ) := by linarith
+    (C * theta / B) ^ m ≤ q7 theta B C m := by
+  have hfloor : C ^ m < (q5 C m : ℝ) + 1 := Nat.lt_floor_add_one _
+  have hK : C ^ m ≤ 2 * (q5 C m : ℝ) := by linarith
   rw [div_pow, mul_pow, div_eq_mul_inv]
-  unfold dimensionV dimensionW
+  unfold q7 q6
   exact mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_right hK (pow_pos htheta m).le)
     (inv_pos.mpr (pow_pos hB m)).le
 
-theorem dimension_volume_lt_one (theta C : ℝ) (htheta : 0 < theta)
+theorem q12 (theta C : ℝ) (htheta : 0 < theta)
     (hC : 0 ≤ C) (hsmall : C * theta < 1) (m : ℕ) (hm : 1 ≤ m) :
-    (dimensionK C m : ℝ) * theta ^ m < 1 := by
+    (q5 C m : ℝ) * theta ^ m < 1 := by
   calc
-    (dimensionK C m : ℝ) * theta ^ m ≤ C ^ m * theta ^ m :=
-      mul_le_mul_of_nonneg_right (dimensionK_le C hC m) (pow_pos htheta m).le
+    (q5 C m : ℝ) * theta ^ m ≤ C ^ m * theta ^ m :=
+      mul_le_mul_of_nonneg_right (q8 C hC m) (pow_pos htheta m).le
     _ = (C * theta) ^ m := (mul_pow _ _ _).symm
     _ < 1 := pow_lt_one₀ (mul_nonneg hC htheta.le) hsmall (by omega)
 
-theorem dimension_error_le (theta B C a b : ℝ) (htheta : 0 < theta)
+theorem q13 (theta B C a b : ℝ) (htheta : 0 < theta)
     (hB : 0 < B) (hC : 0 ≤ C) (ha : 0 ≤ a) (hb : 0 ≤ b)
     (m : ℕ) (hlarge : 2 ≤ C ^ m) :
-    (a * (m : ℝ) + b) / dimensionV theta B C m +
-        100 * (dimensionK C m : ℝ) / dimensionW B m ≤
+    (a * (m : ℝ) + b) / q7 theta B C m +
+        100 * (q5 C m : ℝ) / q6 B m ≤
       (a * (m : ℝ) + b) / (C * theta / B) ^ m + 100 * (C * B) ^ m := by
   have hr : 0 < (C * theta / B) ^ m := by
     have hCp : 0 < C := by
@@ -490,27 +490,27 @@ theorem dimension_error_le (theta B C a b : ℝ) (htheta : 0 < theta)
     positivity
   apply add_le_add
   · exact div_le_div_of_nonneg_left (by positivity) hr
-      (dimensionV_geometric_lower theta B C htheta hB m hlarge)
+      (q11 theta B C htheta hB m hlarge)
   · rw [mul_div_assoc]
-    exact mul_le_mul_of_nonneg_left (dimensionK_div_W_le B C hB hC m) (by norm_num)
+    exact mul_le_mul_of_nonneg_left (q10 B C hB hC m) (by norm_num)
 
-theorem dimension_collision_identity (theta A B C eta : ℝ)
+theorem q14 (theta A B C eta : ℝ)
     (htheta : 0 < theta) (hA : 0 < A) (hB : 0 < B) (hC : 1 ≤ C) (m : ℕ) :
-    eta ^ 2 * (dimensionK C m : ℝ) * theta ^ m /
-        (((m : ℝ) + 1) * dimensionV theta B C m * A ^ m) =
+    eta ^ 2 * (q5 C m : ℝ) * theta ^ m /
+        (((m : ℝ) + 1) * q7 theta B C m * A ^ m) =
       eta ^ 2 * (B / A) ^ m / (2 * ((m : ℝ) + 1)) := by
-  have hK : (dimensionK C m : ℝ) ≠ 0 := by
+  have hK : (q5 C m : ℝ) ≠ 0 := by
     exact ne_of_gt (by exact_mod_cast
-      (lt_of_lt_of_le Nat.zero_lt_one (dimensionK_one_le C hC m)))
+      (lt_of_lt_of_le Nat.zero_lt_one (q9 C hC m)))
   have ht : theta ^ m ≠ 0 := ne_of_gt (pow_pos htheta m)
   have hA' : A ^ m ≠ 0 := ne_of_gt (pow_pos hA m)
   have hB' : B ^ m ≠ 0 := ne_of_gt (pow_pos hB m)
   have hm : (m : ℝ) + 1 ≠ 0 := by positivity
-  unfold dimensionV dimensionW
+  unfold q7 q6
   rw [div_pow]
   field_simp
 
-theorem tendsto_dimension_error_majorant (theta B C a b : ℝ)
+theorem q15 (theta B C a b : ℝ)
     (hB : 0 < B) (hC : 0 < C) (hsmall : C * B < 1)
     (hlarge : 1 < C * theta / B) :
     Tendsto (fun m : ℕ => (a * (m : ℝ) + b) / (C * theta / B) ^ m +
@@ -527,7 +527,7 @@ theorem tendsto_dimension_error_majorant (theta B C a b : ℝ)
   have hgeom := tendsto_pow_atTop_nhds_zero_of_lt_one (mul_pos hC hB).le hsmall
   simpa only [mul_zero, add_zero] using hlin.add (hgeom.const_mul 100)
 
-theorem tendsto_dimension_collision (A B eta : ℝ)
+theorem q16 (A B eta : ℝ)
     (hratio : 1 < B / A) (heta : 0 < eta) :
     Tendsto (fun m : ℕ => eta ^ 2 * (B / A) ^ m /
       (2 * ((m : ℝ) + 1))) atTop atTop := by
@@ -537,28 +537,28 @@ theorem tendsto_dimension_collision (A B eta : ℝ)
   ext m
   rw [mul_div_mul_comm]
 
-theorem exists_dimension_margin (theta A B C eta a b epsilon target : ℝ)
+theorem q17 (theta A B C eta a b epsilon target : ℝ)
     (htheta : 0 < theta) (hB : 0 < B) (hC : 1 < C)
     (hsmall : C * B < 1) (hlarge : 1 < C * theta / B)
     (hratio : 1 < B / A) (heta : 0 < eta)
     (ha : 0 ≤ a) (hb : 0 ≤ b) (hepsilon : 0 < epsilon) :
     ∃ m : ℕ, 1 ≤ m ∧
-      (a * (m : ℝ) + b) / dimensionV theta B C m +
-        100 * (dimensionK C m : ℝ) / dimensionW B m < epsilon ∧
+      (a * (m : ℝ) + b) / q7 theta B C m +
+        100 * (q5 C m : ℝ) / q6 B m < epsilon ∧
       target < eta ^ 2 * (B / A) ^ m / (2 * ((m : ℝ) + 1)) := by
-  have herrors := (tendsto_dimension_error_majorant theta B C a b hB
+  have herrors := (q15 theta B C a b hB
     (zero_lt_one.trans hC) hsmall hlarge).eventually (gt_mem_nhds hepsilon)
-  have hcollision := (tendsto_dimension_collision A B eta hratio heta).eventually
+  have hcollision := (q16 A B eta hratio heta).eventually
     (eventually_gt_atTop target)
   have hfloor := (tendsto_pow_atTop_atTop_of_one_lt hC).eventually
     (eventually_ge_atTop (2 : ℝ))
   have hgood : ∀ᶠ m : ℕ in atTop, 1 ≤ m ∧
-      (a * (m : ℝ) + b) / dimensionV theta B C m +
-        100 * (dimensionK C m : ℝ) / dimensionW B m < epsilon ∧
+      (a * (m : ℝ) + b) / q7 theta B C m +
+        100 * (q5 C m : ℝ) / q6 B m < epsilon ∧
       target < eta ^ 2 * (B / A) ^ m / (2 * ((m : ℝ) + 1)) := by
     filter_upwards [herrors, hcollision, hfloor, eventually_ge_atTop 1]
       with m herror hcollision hfloor hm
-    exact ⟨hm, (dimension_error_le theta B C a b htheta hB
+    exact ⟨hm, (q13 theta B C a b htheta hB
       (zero_lt_one.trans hC).le ha hb m hfloor).trans_lt herror, hcollision⟩
   exact hgood.exists
 
@@ -570,7 +570,7 @@ end OAI
 
 namespace OAI.PiExponent
 
-theorem exists_initial_scale (nu theta epsilon : ℝ) (_htheta : 0 < theta)
+theorem q18 (nu theta epsilon : ℝ) (_htheta : 0 < theta)
     (hepsilon : 0 < epsilon) :
     ∃ F0 : ℝ, 0 < F0 ∧ 2 / theta < F0 ∧ nu / F0 < epsilon / 3 := by
   obtain ⟨N, hN⟩ := exists_nat_gt (max 1 (max (2 / theta) (3 * nu / epsilon)))
@@ -589,34 +589,34 @@ end OAI.PiExponent
 open OAI.PiExponent in
 theorem OMA.solution : OMA.R_FlintCooksonHills_cookson_hills_series_converges_R1_H1_R1.H1 := by
   intro nu hnu
-  obtain ⟨P⟩ := exists_parameters nu hnu
+  obtain ⟨P⟩ := q3 nu hnu
   let gap : ℝ := nu * ((P.A : ℝ) * (1 - P.eta) - P.theta) - (1 - P.theta)
   have hgap : 0 < gap := P.gap_pos
   let eps : ℝ := min (gap / 2) (1 / 2)
   have epsPos : 0 < eps := lt_min (by positivity) (by norm_num)
   have epsGap : eps < gap := (min_le_left _ _).trans_lt (by linarith)
   have epsHalf : eps ≤ 1 / 2 := min_le_right _ _
-  obtain ⟨F, Fpos, Ftheta, Fmargin⟩ := exists_initial_scale nu P.theta eps P.theta_pos epsPos
+  obtain ⟨F, Fpos, Ftheta, Fmargin⟩ := q18 nu P.theta eps P.theta_pos epsPos
   let lambda := Real.log 4 + 4
   let coeff := Real.log 2 / 4
   have lambdaPos : 0 < lambda := by dsimp [lambda]; positivity
   have coeffPos : 0 < coeff := by dsimp [coeff]; positivity
-  obtain ⟨m, hm, dim, coll⟩ := exists_dimension_margin
+  obtain ⟨m, hm, dim, coll⟩ := q17
     P.theta P.A P.B P.C P.eta (lambda * F) (2 * Real.log 2)
     (eps / 3) (2 / coeff) P.theta_pos P.B_pos P.one_lt_C
     P.CB_lt_one P.one_lt_C_theta_div_B P.one_lt_B_div_A P.eta_pos
     (mul_pos lambdaPos Fpos).le (by positivity) (by positivity)
-  let K := dimensionK (P.C : ℝ) m
+  let K := q5 (P.C : ℝ) m
   have centers : (K : ℝ) * (P.theta : ℝ) ^ m < 1 :=
-    dimension_volume_lt_one P.theta P.C P.theta_pos P.C_pos.le P.C_theta_lt_one m hm
+    q12 P.theta P.C P.theta_pos P.C_pos.le P.C_theta_lt_one m hm
   obtain ⟨sig, sigPos, sigVol, sigK, sigTheta⟩ :=
-    exists_small_rational_sigma m (1 / 2) ((K : ℝ) * (P.theta : ℝ) ^ m)
+    q4 m (1 / 2) ((K : ℝ) * (P.theta : ℝ) ^ m)
       P.theta (by norm_num) centers P.theta_lt_one
   have collision : 2 < coeff *
       (P.eta ^ 2 * (K : ℝ) * (P.theta : ℝ) ^ m /
-        (((m : ℝ) + 1) * dimensionV P.theta P.B P.C m * (P.A : ℝ) ^ m)) := by
+        (((m : ℝ) + 1) * q7 P.theta P.B P.C m * (P.A : ℝ) ^ m)) := by
     dsimp only [K]
-    rw [dimension_collision_identity P.theta P.A P.B P.C P.eta
+    rw [q14 P.theta P.A P.B P.C P.eta
       P.theta_pos P.A_pos P.B_pos P.one_lt_C.le]
     exact (div_lt_iff₀ coeffPos).mp coll |>.trans_eq (mul_comm _ _)
   exact ⟨P.theta, P.A, P.B, P.C, sig, P.eta, eps, F, m,

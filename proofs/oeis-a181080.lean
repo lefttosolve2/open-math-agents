@@ -188,7 +188,7 @@ decreasing_by
   omega
 
 private noncomputable def expSeries (G : PowerSeries ℚ) : PowerSeries ℚ :=
-  PowerSeries.mk (expCoeffs G)
+  mk (expCoeffs G)
 
 private lemma coeff_zero_expSeries (G : PowerSeries ℚ) :
     coeff 0 (expSeries G) = 1 := by
@@ -197,7 +197,7 @@ private lemma coeff_zero_expSeries (G : PowerSeries ℚ) :
 private lemma expSeries_ode (G : PowerSeries ℚ) :
     PowerSeries.X * derivative ℚ (expSeries G) =
       expSeries G * (PowerSeries.X * derivative ℚ G) := by
-  apply PowerSeries.ext; intro n
+  apply ext; intro n
   cases n with
   | zero =>
       rw [coeff_zero_X_mul, coeff_zero_eq_constantCoeff, map_mul,
@@ -206,7 +206,7 @@ private lemma expSeries_ode (G : PowerSeries ℚ) :
       rw [coeff_succ_X_mul, coeff_derivative, expSeries,
           coeff_mk, coeff_mul,
           Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-            (fun i j => coeff i (PowerSeries.mk (expCoeffs G)) *
+            (fun i j => coeff i (mk (expCoeffs G)) *
               coeff j (PowerSeries.X * derivative ℚ G))]
       rw [expCoeffs]
       have hpos : ((n : ℚ) + 1) ≠ 0 := by positivity
@@ -269,7 +269,7 @@ private lemma eq_expSeries_of_ode {G F : PowerSeries ℚ}
     (hode : PowerSeries.X * derivative ℚ F =
       F * (PowerSeries.X * derivative ℚ G)) :
     F = expSeries G := by
-  apply PowerSeries.ext; intro n
+  apply ext; intro n
   exact eq_expSeries_upTo h0 (fun m _ _ => congr_arg (coeff m) hode) n (le_refl n)
 
 private lemma expSeries_add (G₁ G₂ : PowerSeries ℚ) :
@@ -309,7 +309,7 @@ private lemma expSeries_nsmul (G : PowerSeries ℚ) (m : ℕ) :
 
 /-- Formal substitution `F(X^p)`. -/
 private noncomputable def substPow (p : ℕ) (F : PowerSeries ℚ) : PowerSeries ℚ :=
-  PowerSeries.mk fun n => if p ∣ n then coeff (n / p) F else 0
+  mk fun n => if p ∣ n then coeff (n / p) F else 0
 
 private lemma coeff_substPow (p : ℕ) (F : PowerSeries ℚ) (n : ℕ) :
     coeff n (substPow p F) = if p ∣ n then coeff (n / p) F else 0 := by
@@ -317,7 +317,7 @@ private lemma coeff_substPow (p : ℕ) (F : PowerSeries ℚ) (n : ℕ) :
 
 private lemma substPow_mul {p : ℕ} (hp : 0 < p) (F G : PowerSeries ℚ) :
     substPow p (F * G) = substPow p F * substPow p G := by
-  apply PowerSeries.ext; intro n
+  apply ext; intro n
   rw [coeff_substPow]
   conv_rhs =>
     rw [coeff_mul,
@@ -366,7 +366,7 @@ private lemma substPow_mul {p : ℕ} (hp : 0 < p) (F G : PowerSeries ℚ) :
 private lemma X_mul_deriv_substPow {p : ℕ} (hp : 0 < p) (F : PowerSeries ℚ) :
     PowerSeries.X * derivative ℚ (substPow p F) =
       PowerSeries.C (p : ℚ) * substPow p (PowerSeries.X * derivative ℚ F) := by
-  apply PowerSeries.ext; intro n
+  apply ext; intro n
   cases n with
   | zero =>
       rw [coeff_zero_X_mul, coeff_C_mul, coeff_substPow]
@@ -692,7 +692,7 @@ private lemma dwork_lemma {p N : ℕ} (hp : p.Prime) {G : PowerSeries ℚ}
       isPInt p (coeff m (substPow p G - PowerSeries.C (p : ℚ) * G) / (p : ℚ))) :
     ∀ n ≤ N, isPInt p (coeff n (expSeries G)) := by
   set H := expSeries G
-  let F : PowerSeries ℚ := PowerSeries.mk fun m =>
+  let F : PowerSeries ℚ := mk fun m =>
     if m = 0 then 0 else coeff m (substPow p G - PowerSeries.C (p : ℚ) * G) / (p : ℚ)
   have hF0 : coeff 0 F = 0 := by simp [F]
   have hFp : ∀ m ≤ N, isPInt p (coeff m F) := by
@@ -702,7 +702,7 @@ private lemma dwork_lemma {p N : ℕ} (hp : p.Prime) {G : PowerSeries ℚ}
     · exact isPInt_zero hp
     · exact hG m (by omega) hm
   have hCF_eq : PowerSeries.C (p : ℚ) * F = substPow p G - PowerSeries.C (p : ℚ) * G := by
-    apply PowerSeries.ext; intro m
+    apply ext; intro m
     rw [coeff_C_mul, coeff_mk]
     by_cases hm0 : m = 0
     · subst hm0
@@ -727,7 +727,7 @@ private lemma dwork_lemma {p N : ℕ} (hp : p.Prime) {G : PowerSeries ℚ}
         rw [coeff_zero_expSeries]; exact isPInt_int hp 1
     | succ n' =>
         set n := n' + 1
-        let Htrunc : PowerSeries ℚ := PowerSeries.mk fun j => if j < n then coeff j H else 0
+        let Htrunc : PowerSeries ℚ := mk fun j => if j < n then coeff j H else 0
         have hHt_pInt : ∀ j, isPInt p (coeff j Htrunc) := by
           intro j; rw [coeff_mk]
           split_ifs with hj
