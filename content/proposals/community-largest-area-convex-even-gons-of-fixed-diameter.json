@@ -1,0 +1,16 @@
+{
+  "id": "community-largest-area-convex-even-gons-of-fixed-diameter",
+  "title": "Largest-area convex even-gons of fixed diameter",
+  "statement": "For every even n≥6, determine the maximum area of a convex n-gon of diameter one as a function of n.",
+  "why_open": "The odd cases were solved classically, and separate exact optimizations settle small even cases through n=12 in the 2024 account. The general even-n problem remains open.",
+  "references": [
+    "https://mathweb.ucsd.edu/~ronspubs/75_02_hexagon.pdf",
+    "https://www.gerad.ca/Charles.Audet/PUB/extremal.pdf",
+    "https://optimization-online.org/wp-content/uploads/2022/05/8902.pdf",
+    "https://arxiv.org/abs/2611.29185"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry"
+  ],
+  "proposer": "Dugongue"
+}
