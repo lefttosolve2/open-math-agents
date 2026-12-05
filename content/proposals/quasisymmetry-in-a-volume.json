@@ -1,0 +1,24 @@
+{
+  "id": "quasisymmetry-in-a-volume",
+  "title": "Exact quasisymmetry in a volume for non-axisymmetric magnetohydrostatic equilibria",
+  "statement": "Decide whether there exist a solid torus $T \\subset \\mathbb{R}^3$ with smooth boundary and a smooth solution $(B, p)$, on the closure $\\overline{T}$, of the magnetohydrostatic equations\n\n$$(\\nabla \\times B) \\times B = \\nabla p, \\qquad \\nabla \\cdot B = 0 \\quad \\text{in } T, \\qquad B \\cdot n = 0 \\quad \\text{on } \\partial T,$$\n\nwith $|B| > 0$ on $\\overline{T}$, such that:\n\n1. **Nested flux surfaces.** There is a smooth closed curve $\\Gamma \\subset T$, the magnetic axis, such that $\\overline{T} \\setminus \\Gamma$ is foliated by nested tori to which $B$ is tangent, the outermost being $\\partial T$.\n2. **Quasisymmetry on every flux surface.** In Boozer coordinates $(s, \\theta, \\varphi)$ adapted to these tori, $|B| = f(s, M\\theta - N\\varphi)$ for some function $f$ and fixed integers $(M, N) \\neq (0, 0)$.\n3. **No continuous Euclidean symmetry.** There is no non-trivial continuous one-parameter group of Euclidean isometries $g$ of $\\mathbb{R}^3$ with $g(T) = T$, $g_* B = B$ and $p \\circ g = p$.\n\nThe pressure $p$ may be constant, which includes force-free and vacuum fields. Every pair $(M, N) \\neq (0, 0)$ is admitted: $N = 0$ is quasi-axisymmetry, $M = 0$ is quasi-poloidal symmetry, and $M \\neq 0 \\neq N$ is quasi-helical symmetry. The quasisymmetry has to be exact and to hold on all the flux surfaces at once.\n\n**Definitions.** $T$ is the interior of the image of the closed solid torus $\\overline{D^2} \\times S^1$ under a smooth embedding into $\\mathbb{R}^3$. Smooth on $\\overline{T}$ means $C^\\infty$ on an open neighbourhood of $\\overline{T}$, and $n$ is the unit normal of $\\partial T$. The foliation in 1 is a smooth embedding $x(s, \\theta, \\varphi)$ of $(0, 1] \\times (\\mathbb{R}/2\\pi\\mathbb{Z})^2$ onto $\\overline{T} \\setminus \\Gamma$ that maps $s = 1$ onto $\\partial T$; its leaves are the tori of constant $s$. Write $e_\\theta = \\partial x/\\partial\\theta$, $e_\\varphi = \\partial x/\\partial\\varphi$ and $J = \\partial_s x \\cdot (e_\\theta \\times e_\\varphi)$. The coordinates are Boozer coordinates for $B$ when there are functions $\\chi, \\tau, I, G$ of $s$ alone with\n\n$$J\\,B = \\chi(s)\\, e_\\theta + \\tau(s)\\, e_\\varphi, \\qquad B \\cdot e_\\theta = I(s), \\qquad B \\cdot e_\\varphi = G(s).$$\n\nThe first identity says that $B$ is tangent to the leaves with straight field lines, and the other two that its covariant angular components are flux functions. Where $\\tau \\neq 0$, taking the flux $\\psi$ with $d\\psi/ds = \\tau$ as the label and $\\iota = \\chi/\\tau$ gives the usual form $B = \\nabla\\psi \\times \\nabla\\theta + \\iota\\,\\nabla\\varphi \\times \\nabla\\psi = G\\,\\nabla\\varphi + I\\,\\nabla\\theta + K\\,\\nabla\\psi$. The two angles enter symmetrically, so no convention on handedness, or on which angle is poloidal, is needed. In 3 the push-forward of $B$ by $g(x) = Ox + c$, with $O$ orthogonal, is $(g_* B)(g(x)) = O\\,B(x)$; for a solid torus a continuous symmetry is an axisymmetry.",
+  "why_open": "Quasisymmetric stellarators are designed as if exact quasisymmetry throughout a volume were possible. Garren and Boozer (1991) expanded a quasisymmetric magnetohydrostatic equilibrium about its magnetic axis and found the equations overdetermined at third order, which suggests, without proving it, that exact quasisymmetry in a volume forces axisymmetry. Burby, Kallinikos and MacKay (2020) describe this as very likely and still undecided. Constantin, Drivas and Ginsberg (2021) construct quasisymmetric equilibria that need a small external force. Numerical optimisation reaches quasisymmetry to high precision but not exactly, and Sengupta et al. (2023) obtain excellent, not exact, quasisymmetry from soliton potentials. Landreman (arXiv:2609.26742, September 2026), presenting closed-form non-axisymmetric equilibria with nested flux surfaces, lists the existence of non-axisymmetric equilibria with exact quasisymmetry as an open question. To our knowledge neither an exact example nor a proof of impossibility has been published. The statement follows problem P12 of the Ignition problem list (ignition.cafe, version 1.1 of 29 November 2026).",
+  "references": [
+    "https://ignition.cafe/problems/P12",
+    "https://doi.org/10.1063/1.859916",
+    "https://arxiv.org/abs/1912.06468",
+    "https://arxiv.org/abs/2009.08860",
+    "https://arxiv.org/abs/2302.13924",
+    "https://arxiv.org/abs/2609.26742"
+  ],
+  "fields": [
+    "PDEs",
+    "Differential Geometry"
+  ],
+  "authors": [
+    "D. A. Garren",
+    "A. H. Boozer"
+  ],
+  "year": 1991,
+  "proposer": "stubbi"
+}
