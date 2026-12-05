@@ -11,13 +11,13 @@ private abbrev B : ℝ := 1000
 
 private noncomputable def hy (y : ℝ) : ℝ := max 0 (1 / 2 - |y - 3 / 2|)
 
-private lemma hy_nonneg (y : ℝ) : 0 ≤ hy y := le_max_left _ _
+private lemma zl (y : ℝ) : 0 ≤ hy y := le_max_left _ _
 
-private lemma hy_le_half (y : ℝ) : hy y ≤ 1 / 2 := by
+private lemma zi (y : ℝ) : hy y ≤ 1 / 2 := by
   unfold hy
   exact max_le (by norm_num) (by linarith [abs_nonneg (y - 3 / 2)])
 
-private lemma hy_eq_zero_of_not_strip {y : ℝ} (h : ¬ (1 < y ∧ y < 2)) : hy y = 0 := by
+private lemma qu {y : ℝ} (h : ¬ (1 < y ∧ y < 2)) : hy y = 0 := by
   unfold hy
   apply max_eq_left
   rcases le_or_gt y 1 with h1 | h1
@@ -27,13 +27,13 @@ private lemma hy_eq_zero_of_not_strip {y : ℝ} (h : ¬ (1 < y ∧ y < 2)) : hy 
     have : |y - 3 / 2| = y - 3 / 2 := abs_of_nonneg (by linarith)
     linarith
 
-private lemma hy_ge_quarter {y : ℝ} (h1 : 5 / 4 ≤ y) (h2 : y ≤ 7 / 4) : 1 / 4 ≤ hy y := by
+private lemma zb {y : ℝ} (h1 : 5 / 4 ≤ y) (h2 : y ≤ 7 / 4) : 1 / 4 ≤ hy y := by
   unfold hy
   apply le_max_of_le_right
   have : |y - 3 / 2| ≤ 1 / 4 := abs_le.mpr ⟨by linarith, by linarith⟩
   linarith
 
-private lemma hy_lip (y₁ y₂ : ℝ) : |hy y₁ - hy y₂| ≤ |y₁ - y₂| := by
+private lemma zn (y₁ y₂ : ℝ) : |hy y₁ - hy y₂| ≤ |y₁ - y₂| := by
   unfold hy
   calc |max 0 (1 / 2 - |y₁ - 3 / 2|) - max 0 (1 / 2 - |y₂ - 3 / 2|)|
       ≤ |(1 / 2 - |y₁ - 3 / 2|) - (1 / 2 - |y₂ - 3 / 2|)| := by
@@ -42,7 +42,7 @@ private lemma hy_lip (y₁ y₂ : ℝ) : |hy y₁ - hy y₂| ≤ |y₁ - y₂| :
     _ ≤ |(y₂ - 3 / 2) - (y₁ - 3 / 2)| := abs_abs_sub_abs_le_abs_sub _ _
     _ = |y₁ - y₂| := by rw [show (y₂ - 3 / 2) - (y₁ - 3 / 2) = -(y₁ - y₂) by ring, abs_neg]
 
-private lemma hy_le_dist_bdry {y : ℝ} (h1 : 1 < y) (h2 : y < 2) :
+private lemma q5 {y : ℝ} (h1 : 1 < y) (h2 : y < 2) :
     hy y ≤ y - 1 ∧ hy y ≤ 2 - y := by
   unfold hy
   constructor
@@ -56,7 +56,7 @@ private lemma hy_le_dist_bdry {y : ℝ} (h1 : 1 < y) (h2 : y < 2) :
 private noncomputable def hx (x : ℝ) : ℝ :=
   max 0 (1 - |x - P * (round (x / P) : ℝ)|)
 
-private lemma round_eq_of_abs_sub_lt_half {t : ℝ} {n : ℤ} (h : |t - (n : ℝ)| < 1 / 2) :
+private lemma qo {t : ℝ} {n : ℤ} (h : |t - (n : ℝ)| < 1 / 2) :
     round t = n := by
   by_contra hne
   have h1 : (1 : ℝ) ≤ |((round t : ℤ) : ℝ) - (n : ℝ)| := by
@@ -70,9 +70,9 @@ private lemma round_eq_of_abs_sub_lt_half {t : ℝ} {n : ℤ} (h : |t - (n : ℝ
       _ = |t - (round t : ℝ)| + |t - (n : ℝ)| := by rw [abs_neg]
   linarith
 
-private lemma hx_nonneg (x : ℝ) : 0 ≤ hx x := le_max_left _ _
+private lemma qs (x : ℝ) : 0 ≤ hx x := le_max_left _ _
 
-private lemma hx_pos_imp {x : ℝ} (h : 0 < hx x) : ∃ n : ℤ, |x - P * (n : ℝ)| < 1 := by
+private lemma zj {x : ℝ} (h : 0 < hx x) : ∃ n : ℤ, |x - P * (n : ℝ)| < 1 := by
   unfold hx at h
   refine ⟨round (x / P), ?_⟩
   have hlt : 0 < 1 - |x - P * (round (x / P) : ℝ)| := by
@@ -82,31 +82,31 @@ private lemma hx_pos_imp {x : ℝ} (h : 0 < hx x) : ∃ n : ℤ, |x - P * (n : �
     exact lt_irrefl 0 h
   linarith
 
-private lemma hx_ge_sub_int (x : ℝ) (n : ℤ) : 1 - |x - P * (n : ℝ)| ≤ hx x := by
+private lemma qz (x : ℝ) (n : ℤ) : 1 - |x - P * (n : ℝ)| ≤ hx x := by
   by_cases h : |x - P * (n : ℝ)| < 1
   · have hdiv : |x / P - (n : ℝ)| < 1 / 2 := by
       have hP : (0 : ℝ) < P := by norm_num
       rw [show x / P - (n : ℝ) = (x - P * (n : ℝ)) / P by field_simp [hP.ne'],
         abs_div, abs_of_pos hP]
       linarith
-    have hround : round (x / P) = n := round_eq_of_abs_sub_lt_half hdiv
+    have hround : round (x / P) = n := qo hdiv
     unfold hx
     rw [hround]
     exact le_max_right _ _
   · push Not at h
-    exact le_trans (by linarith) (hx_nonneg x)
+    exact le_trans (by linarith) (qs x)
 
-private lemma hx_ge_half {x : ℝ} {n : ℤ} (h : |x - P * (n : ℝ)| ≤ 1 / 2) : 1 / 2 ≤ hx x := by
-  linarith [hx_ge_sub_int x n]
+private lemma zk {x : ℝ} {n : ℤ} (h : |x - P * (n : ℝ)| ≤ 1 / 2) : 1 / 2 ≤ hx x := by
+  linarith [qz x n]
 
-private lemma hx_sub_le (x₁ x₂ : ℝ) : hx x₁ - hx x₂ ≤ |x₁ - x₂| := by
+private lemma zc (x₁ x₂ : ℝ) : hx x₁ - hx x₂ ≤ |x₁ - x₂| := by
   by_cases h : 0 < hx x₁
   · have hmax : hx x₁ = 1 - |x₁ - P * (round (x₁ / P) : ℝ)| := by
       unfold hx at h ⊢
       have hpos : 0 < 1 - |x₁ - P * (round (x₁ / P) : ℝ)| := by
         by_contra hle; push Not at hle; rw [max_eq_left hle] at h; exact lt_irrefl 0 h
       exact max_eq_right hpos.le
-    have h2 : 1 - |x₂ - P * (round (x₁ / P) : ℝ)| ≤ hx x₂ := hx_ge_sub_int x₂ (round (x₁ / P))
+    have h2 : 1 - |x₂ - P * (round (x₁ / P) : ℝ)| ≤ hx x₂ := qz x₂ (round (x₁ / P))
     have htri : |x₂ - P * (round (x₁ / P) : ℝ)| - |x₁ - P * (round (x₁ / P) : ℝ)| ≤ |x₁ - x₂| := by
       calc |x₂ - P * (round (x₁ / P) : ℝ)| - |x₁ - P * (round (x₁ / P) : ℝ)|
           ≤ |(x₂ - P * (round (x₁ / P) : ℝ)) - (x₁ - P * (round (x₁ / P) : ℝ))| :=
@@ -116,34 +116,34 @@ private lemma hx_sub_le (x₁ x₂ : ℝ) : hx x₁ - hx x₂ ≤ |x₁ - x₂| 
               -(x₁ - x₂) by ring, abs_neg]
     linarith
   · push Not at h
-    have h1 : hx x₁ = 0 := le_antisymm h (hx_nonneg x₁)
-    linarith [hx_nonneg x₂, abs_nonneg (x₁ - x₂)]
+    have h1 : hx x₁ = 0 := le_antisymm h (qs x₁)
+    linarith [qs x₂, abs_nonneg (x₁ - x₂)]
 
-private lemma hx_lip (x₁ x₂ : ℝ) : |hx x₁ - hx x₂| ≤ |x₁ - x₂| := by
+private lemma zo (x₁ x₂ : ℝ) : |hx x₁ - hx x₂| ≤ |x₁ - x₂| := by
   rw [abs_le]
-  refine ⟨?_, hx_sub_le x₁ x₂⟩
-  have := hx_sub_le x₂ x₁
+  refine ⟨?_, zc x₁ x₂⟩
+  have := zc x₂ x₁
   rw [abs_sub_comm] at this
   linarith
 
 private noncomputable def g (p : ℝ × ℝ) : ℝ := min (hx p.1) (hy p.2)
 
-private lemma g_nonneg (p : ℝ × ℝ) : 0 ≤ g p := le_min (hx_nonneg _) (hy_nonneg _)
+private lemma q7 (p : ℝ × ℝ) : 0 ≤ g p := le_min (qs _) (zl _)
 
-private lemma g_le_half (p : ℝ × ℝ) : g p ≤ 1 / 2 := (min_le_right _ _).trans (hy_le_half _)
+private lemma zd (p : ℝ × ℝ) : g p ≤ 1 / 2 := (min_le_right _ _).trans (zi _)
 
-private lemma g_eq_zero_of_not_strip {p : ℝ × ℝ} (h : ¬ (1 < p.2 ∧ p.2 < 2)) : g p = 0 := by
+private lemma qv {p : ℝ × ℝ} (h : ¬ (1 < p.2 ∧ p.2 < 2)) : g p = 0 := by
   unfold g
-  rw [hy_eq_zero_of_not_strip h]
-  exact min_eq_right (hx_nonneg _)
+  rw [qu h]
+  exact min_eq_right (qs _)
 
-private lemma g_ge_quarter {p : ℝ × ℝ} {n : ℤ} (h1 : |p.1 - P * (n : ℝ)| ≤ 1 / 2)
+private lemma zf {p : ℝ × ℝ} {n : ℤ} (h1 : |p.1 - P * (n : ℝ)| ≤ 1 / 2)
     (h2 : 5 / 4 ≤ p.2) (h3 : p.2 ≤ 7 / 4) : 1 / 4 ≤ g p :=
-  le_min ((by norm_num : (1 / 4 : ℝ) ≤ 1 / 2).trans (hx_ge_half h1)) (hy_ge_quarter h2 h3)
+  le_min ((by norm_num : (1 / 4 : ℝ) ≤ 1 / 2).trans (zk h1)) (zb h2 h3)
 
-private lemma g_lip (p q : ℝ × ℝ) : |g p - g q| ≤ max |p.1 - q.1| |p.2 - q.2| := by
-  have h1 : |hx p.1 - hx q.1| ≤ |p.1 - q.1| := hx_lip p.1 q.1
-  have h2 : |hy p.2 - hy q.2| ≤ |p.2 - q.2| := hy_lip p.2 q.2
+private lemma zp (p q : ℝ × ℝ) : |g p - g q| ≤ max |p.1 - q.1| |p.2 - q.2| := by
+  have h1 : |hx p.1 - hx q.1| ≤ |p.1 - q.1| := zo p.1 q.1
+  have h2 : |hy p.2 - hy q.2| ≤ |p.2 - q.2| := zn p.2 q.2
   have hmin : ∀ a₁ b₁ a₂ b₂ : ℝ, |min a₁ b₁ - min a₂ b₂| ≤ max |a₁ - a₂| |b₁ - b₂| := by
     intro a₁ b₁ a₂ b₂
     have ha1 : a₁ - a₂ ≤ |a₁ - a₂| := le_abs_self _
@@ -155,12 +155,12 @@ private lemma g_lip (p q : ℝ × ℝ) : |g p - g q| ≤ max |p.1 - q.1| |p.2 - 
     rw [abs_le]; simp only [min_def]; split_ifs <;> constructor <;> linarith
   exact (hmin _ _ _ _).trans (max_le_max h1 h2)
 
-private noncomputable def fTerm (N : ℕ) (p : ℝ × ℝ) : ℝ :=
+private noncomputable def qi (N : ℕ) (p : ℝ × ℝ) : ℝ :=
   B⁻¹ ^ N * g (B ^ N * p.1, B ^ N * p.2)
 
-private noncomputable def f (p : ℝ × ℝ) : ℝ := ∑' N : ℕ, fTerm N p
+private noncomputable def f (p : ℝ × ℝ) : ℝ := ∑' N : ℕ, qi N p
 
-private lemma strip_disjoint {N M : ℕ} {y : ℝ}
+private lemma q8 {N M : ℕ} {y : ℝ}
     (hN : B⁻¹ ^ N < y ∧ y < 2 * B⁻¹ ^ N) (hM : B⁻¹ ^ M < y ∧ y < 2 * B⁻¹ ^ M) : N = M := by
   by_contra hne
   have aux : ∀ {a b : ℕ}, a < b → ¬ (B⁻¹ ^ a < y ∧ y < 2 * B⁻¹ ^ b) := by
@@ -174,120 +174,120 @@ private lemma strip_disjoint {N M : ℕ} {y : ℝ}
   · exact aux hlt ⟨hN.1, hM.2⟩
   · exact aux hgt ⟨hM.1, hN.2⟩
 
-private lemma fTerm_eq_zero_of_not_strip {N : ℕ} {p : ℝ × ℝ}
-    (h : ¬ (B⁻¹ ^ N < p.2 ∧ p.2 < 2 * B⁻¹ ^ N)) : fTerm N p = 0 := by
-  unfold fTerm
+private lemma qj {N : ℕ} {p : ℝ × ℝ}
+    (h : ¬ (B⁻¹ ^ N < p.2 ∧ p.2 < 2 * B⁻¹ ^ N)) : qi N p = 0 := by
+  unfold qi
   have hnot : ¬ (1 < B ^ N * p.2 ∧ B ^ N * p.2 < 2) := by
     intro ⟨h1, h2⟩
     have hBN : (0 : ℝ) < B ^ N := by positivity
     have hmul : B⁻¹ ^ N * B ^ N = 1 := by rw [← mul_pow, inv_mul_cancel₀ (by norm_num), one_pow]
     apply h
     constructor <;> nlinarith
-  rw [g_eq_zero_of_not_strip hnot, mul_zero]
+  rw [qv hnot, mul_zero]
 
-private lemma f_eq_fTerm {N : ℕ} {p : ℝ × ℝ} (hN : B⁻¹ ^ N < p.2 ∧ p.2 < 2 * B⁻¹ ^ N) :
-    f p = fTerm N p := by
+private lemma qm {N : ℕ} {p : ℝ × ℝ} (hN : B⁻¹ ^ N < p.2 ∧ p.2 < 2 * B⁻¹ ^ N) :
+    f p = qi N p := by
   unfold f
-  refine tsum_eq_single N fun M hMN => fTerm_eq_zero_of_not_strip fun hM => hMN (strip_disjoint hM hN)
+  refine tsum_eq_single N fun M hMN => qj fun hM => hMN (q8 hM hN)
 
-private lemma f_eq_zero_of_no_strip {p : ℝ × ℝ}
+private lemma qd {p : ℝ × ℝ}
     (h : ∀ N : ℕ, ¬ (B⁻¹ ^ N < p.2 ∧ p.2 < 2 * B⁻¹ ^ N)) : f p = 0 := by
   unfold f
-  have h0 : (fun N => fTerm N p) = fun _ => 0 := funext fun N => fTerm_eq_zero_of_not_strip (h N)
+  have h0 : (fun N => qi N p) = fun _ => 0 := funext fun N => qj (h N)
   rw [h0, tsum_zero]
 
-private lemma f_nonneg (p : ℝ × ℝ) : 0 ≤ f p := by
+private lemma qr (p : ℝ × ℝ) : 0 ≤ f p := by
   by_cases h : ∃ N : ℕ, B⁻¹ ^ N < p.2 ∧ p.2 < 2 * B⁻¹ ^ N
   · obtain ⟨N, hN⟩ := h
-    rw [f_eq_fTerm hN]
-    exact mul_nonneg (by positivity) (g_nonneg _)
-  · rw [f_eq_zero_of_no_strip (not_exists.mp h)]
+    rw [qm hN]
+    exact mul_nonneg (by positivity) (q7 _)
+  · rw [qd (not_exists.mp h)]
 
-private lemma f_le_half (p : ℝ × ℝ) : f p ≤ 1 / 2 := by
+private lemma ze (p : ℝ × ℝ) : f p ≤ 1 / 2 := by
   by_cases h : ∃ N : ℕ, B⁻¹ ^ N < p.2 ∧ p.2 < 2 * B⁻¹ ^ N
   · obtain ⟨N, hN⟩ := h
-    rw [f_eq_fTerm hN]
-    unfold fTerm
+    rw [qm hN]
+    unfold qi
     have h1 : B⁻¹ ^ N ≤ 1 := pow_le_one₀ (by positivity) (by norm_num)
-    have h2 : g (B ^ N * p.1, B ^ N * p.2) ≤ 1 / 2 := g_le_half _
-    have h3 : 0 ≤ g (B ^ N * p.1, B ^ N * p.2) := g_nonneg _
+    have h2 : g (B ^ N * p.1, B ^ N * p.2) ≤ 1 / 2 := zd _
+    have h3 : 0 ≤ g (B ^ N * p.1, B ^ N * p.2) := q7 _
     nlinarith
-  · rw [f_eq_zero_of_no_strip (not_exists.mp h)]; norm_num
+  · rw [qd (not_exists.mp h)]; norm_num
 
-private lemma f_zero_y (x : ℝ) : f (x, 0) = 0 := by
-  refine f_eq_zero_of_no_strip fun N hN => ?_
+private lemma zh (x : ℝ) : f (x, 0) = 0 := by
+  refine qd fun N hN => ?_
   have : (0 : ℝ) < B⁻¹ ^ N := by positivity
   linarith [hN.1]
 
-private lemma f_sub_le_max (p q : ℝ × ℝ) : f p - f q ≤ max |p.1 - q.1| |p.2 - q.2| := by
+private lemma q1 (p q : ℝ × ℝ) : f p - f q ≤ max |p.1 - q.1| |p.2 - q.2| := by
   by_cases hp : ∃ N : ℕ, B⁻¹ ^ N < p.2 ∧ p.2 < 2 * B⁻¹ ^ N
   · obtain ⟨N, hN⟩ := hp
-    rw [f_eq_fTerm hN]
+    rw [qm hN]
     by_cases hq : B⁻¹ ^ N < q.2 ∧ q.2 < 2 * B⁻¹ ^ N
-    · rw [f_eq_fTerm hq]
+    · rw [qm hq]
       have hBN : (0 : ℝ) < B ^ N := by positivity
       have hmul : B⁻¹ ^ N * B ^ N = 1 := by rw [← mul_pow, inv_mul_cancel₀ (by norm_num), one_pow]
-      calc fTerm N p - fTerm N q
-          ≤ |fTerm N p - fTerm N q| := le_abs_self _
+      calc qi N p - qi N q
+          ≤ |qi N p - qi N q| := le_abs_self _
         _ = B⁻¹ ^ N * |g (B ^ N * p.1, B ^ N * p.2) - g (B ^ N * q.1, B ^ N * q.2)| := by
-            unfold fTerm; rw [← mul_sub, abs_mul, abs_of_pos (by positivity)]
+            unfold qi; rw [← mul_sub, abs_mul, abs_of_pos (by positivity)]
         _ ≤ B⁻¹ ^ N * max |B ^ N * p.1 - B ^ N * q.1| |B ^ N * p.2 - B ^ N * q.2| := by
-            gcongr; exact g_lip _ _
+            gcongr; exact zp _ _
         _ = max |p.1 - q.1| |p.2 - q.2| := by
             rw [← mul_sub, ← mul_sub, abs_mul, abs_mul, abs_of_pos hBN, ← mul_max_of_nonneg _ _ hBN.le,
               ← mul_assoc, hmul, one_mul]
-    · have hfq : 0 ≤ f q := f_nonneg q
+    · have hfq : 0 ≤ f q := qr q
       have hBN : (0 : ℝ) < B ^ N := by positivity
       have hmul : B⁻¹ ^ N * B ^ N = 1 := by rw [← mul_pow, inv_mul_cancel₀ (by norm_num), one_pow]
       have hstrip : 1 < B ^ N * p.2 ∧ B ^ N * p.2 < 2 := ⟨by nlinarith [hN.1], by nlinarith [hN.2]⟩
-      have hbd := hy_le_dist_bdry hstrip.1 hstrip.2
-      have hfp_le : fTerm N p ≤ p.2 - B⁻¹ ^ N ∧ fTerm N p ≤ 2 * B⁻¹ ^ N - p.2 := by
-        have hgle : fTerm N p ≤ B⁻¹ ^ N * hy (B ^ N * p.2) :=
+      have hbd := q5 hstrip.1 hstrip.2
+      have hfp_le : qi N p ≤ p.2 - B⁻¹ ^ N ∧ qi N p ≤ 2 * B⁻¹ ^ N - p.2 := by
+        have hgle : qi N p ≤ B⁻¹ ^ N * hy (B ^ N * p.2) :=
           mul_le_mul_of_nonneg_left (min_le_right _ _) (by positivity)
         constructor
-        · calc fTerm N p ≤ B⁻¹ ^ N * (B ^ N * p.2 - 1) :=
+        · calc qi N p ≤ B⁻¹ ^ N * (B ^ N * p.2 - 1) :=
                 hgle.trans (mul_le_mul_of_nonneg_left hbd.1 (by positivity))
             _ = p.2 - B⁻¹ ^ N := by rw [mul_sub, ← mul_assoc, hmul, one_mul, mul_one]
-        · calc fTerm N p ≤ B⁻¹ ^ N * (2 - B ^ N * p.2) :=
+        · calc qi N p ≤ B⁻¹ ^ N * (2 - B ^ N * p.2) :=
                 hgle.trans (mul_le_mul_of_nonneg_left hbd.2 (by positivity))
             _ = 2 * B⁻¹ ^ N - p.2 := by rw [mul_sub, ← mul_assoc, hmul, one_mul]; ring
-      have hdist : fTerm N p ≤ |p.2 - q.2| := by
+      have hdist : qi N p ≤ |p.2 - q.2| := by
         rcases le_or_gt q.2 (B⁻¹ ^ N) with hq1 | hq1
-        · calc fTerm N p ≤ p.2 - B⁻¹ ^ N := hfp_le.1
+        · calc qi N p ≤ p.2 - B⁻¹ ^ N := hfp_le.1
             _ ≤ p.2 - q.2 := by linarith
             _ ≤ |p.2 - q.2| := le_abs_self _
         · have hq2 : 2 * B⁻¹ ^ N ≤ q.2 := not_lt.mp (fun hlt => hq ⟨hq1, hlt⟩)
-          calc fTerm N p ≤ 2 * B⁻¹ ^ N - p.2 := hfp_le.2
+          calc qi N p ≤ 2 * B⁻¹ ^ N - p.2 := hfp_le.2
             _ ≤ q.2 - p.2 := by linarith
             _ = -(p.2 - q.2) := by ring
             _ ≤ |p.2 - q.2| := neg_le_abs _
-      calc fTerm N p - f q ≤ fTerm N p := by linarith
+      calc qi N p - f q ≤ qi N p := by linarith
         _ ≤ |p.2 - q.2| := hdist
         _ ≤ max |p.1 - q.1| |p.2 - q.2| := le_max_right _ _
-  · rw [f_eq_zero_of_no_strip (not_exists.mp hp)]
-    have hfq : 0 ≤ f q := f_nonneg q
+  · rw [qd (not_exists.mp hp)]
+    have hfq : 0 ≤ f q := qr q
     have hmax : 0 ≤ max |p.1 - q.1| |p.2 - q.2| := le_trans (abs_nonneg _) (le_max_left _ _)
     linarith
 
-private lemma f_lip_max (p q : ℝ × ℝ) : |f p - f q| ≤ max |p.1 - q.1| |p.2 - q.2| := by
+private lemma q3 (p q : ℝ × ℝ) : |f p - f q| ≤ max |p.1 - q.1| |p.2 - q.2| := by
   rw [abs_le]
-  refine ⟨?_, f_sub_le_max p q⟩
-  have := f_sub_le_max q p
+  refine ⟨?_, q1 p q⟩
+  have := q1 q p
   rw [abs_sub_comm q.1 p.1, abs_sub_comm q.2 p.2] at this
   linarith
 
-private lemma abs_fst_le_eucNorm (p : ℝ × ℝ) : |p.1| ≤ eucNorm p := by
+private lemma qc (p : ℝ × ℝ) : |p.1| ≤ eucNorm p := by
   unfold eucNorm
   rw [← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt (le_add_of_nonneg_right (sq_nonneg p.2))
 
-private lemma abs_snd_le_eucNorm (p : ℝ × ℝ) : |p.2| ≤ eucNorm p := by
+private lemma qe (p : ℝ × ℝ) : |p.2| ≤ eucNorm p := by
   unfold eucNorm
   rw [← Real.sqrt_sq_eq_abs]
   exact Real.sqrt_le_sqrt (le_add_of_nonneg_left (sq_nonneg p.1))
 
-private lemma f_lip_euc (p q : ℝ × ℝ) : |f p - f q| ≤ eucNorm (p - q) :=
-  (f_lip_max p q).trans (max_le (abs_fst_le_eucNorm (p - q)) (abs_snd_le_eucNorm (p - q)))
+private lemma zm (p q : ℝ × ℝ) : |f p - f q| ≤ eucNorm (p - q) :=
+  (q3 p q).trans (max_le (qc (p - q)) (qe (p - q)))
 
 private lemma f_continuous : Continuous f := by
   rw [Metric.continuous_iff]
@@ -296,25 +296,25 @@ private lemma f_continuous : Continuous f := by
   rw [Real.dist_eq]
   have h1 : |q.1 - p.1| < ε := (le_max_left _ _).trans_lt hq
   have h2 : |q.2 - p.2| < ε := (le_max_right _ _).trans_lt hq
-  exact (f_lip_max q p).trans_lt (max_lt h1 h2)
+  exact (q3 q p).trans_lt (max_lt h1 h2)
 
 /-! ### Part 2: Properties of the radial mollifier `mollify η f ε` -/
 
-private lemma prod_sub_zero (t : ℝ) (w : ℝ × ℝ) : (t, (0 : ℝ)) - w = (t - w.1, -w.2) :=
+private lemma q9 (t : ℝ) (w : ℝ × ℝ) : (t, (0 : ℝ)) - w = (t - w.1, -w.2) :=
   Prod.ext rfl (zero_sub w.2)
 
-private lemma eucNorm_nonneg (p : ℝ × ℝ) : 0 ≤ eucNorm p := Real.sqrt_nonneg _
+private lemma qb (p : ℝ × ℝ) : 0 ≤ eucNorm p := Real.sqrt_nonneg _
 
 private lemma eucNorm_continuous : Continuous eucNorm := by
   unfold eucNorm
   fun_prop
 
-private lemma eucNorm_div_pos {ε : ℝ} (hε : 0 < ε) (p : ℝ × ℝ) :
+private lemma q6 {ε : ℝ} (hε : 0 < ε) (p : ℝ × ℝ) :
     eucNorm (p.1 / ε, p.2 / ε) = eucNorm p / ε := by
   unfold eucNorm
   rw [div_pow, div_pow, ← add_div, Real.sqrt_div (by positivity), Real.sqrt_sq hε.le]
 
-private lemma integrable_eta {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η) :
+private lemma qy {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η) :
     Integrable (fun z : ℝ × ℝ => η (eucNorm z)) := by
   have hcont : Continuous (fun z : ℝ × ℝ => η (eucNorm z)) :=
     hη.1.continuous.comp eucNorm_continuous
@@ -325,17 +325,17 @@ private lemma integrable_eta {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η
     have hlt : eucNorm z < 2 := by
       by_contra hge
       push Not at hge
-      exact hz (hη.2.2.2.1 (eucNorm z) (by rwa [abs_of_nonneg (eucNorm_nonneg z)]))
-    have h1 : |z.1| ≤ 2 := (abs_fst_le_eucNorm z).trans hlt.le
-    have h2 : |z.2| ≤ 2 := (abs_snd_le_eucNorm z).trans hlt.le
+      exact hz (hη.2.2.2.1 (eucNorm z) (by rwa [abs_of_nonneg (qb z)]))
+    have h1 : |z.1| ≤ 2 := (qc z).trans hlt.le
+    have h2 : |z.2| ≤ 2 := (qe z).trans hlt.le
     exact ⟨abs_le.mp h1, abs_le.mp h2⟩
   have hts : HasCompactSupport (fun z : ℝ × ℝ => η (eucNorm z)) :=
     HasCompactSupport.of_support_subset_isCompact (isCompact_Icc.prod isCompact_Icc) hsupp
   exact hcont.integrable_of_hasCompactSupport hts
 
-private lemma one_le_C_and_le_sixteen {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η) :
+private lemma qa {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η) :
     1 ≤ (∫ z : ℝ × ℝ, η (eucNorm z)) ∧ (∫ z : ℝ × ℝ, η (eucNorm z)) ≤ 16 := by
-  have hint := integrable_eta hη
+  have hint := qy hη
   have hnn : ∀ z : ℝ × ℝ, 0 ≤ η (eucNorm z) := fun z => (hη.2.1 _).1
   constructor
   · let S₁ : Set (ℝ × ℝ) := Icc (-(1 / 2 : ℝ)) (1 / 2) ×ˢ Icc (-(1 / 2 : ℝ)) (1 / 2)
@@ -353,7 +353,7 @@ private lemma one_le_C_and_le_sixteen {η : ℝ → ℝ} (hη : IsStandardRadial
         calc Real.sqrt (z.1 ^ 2 + z.2 ^ 2) ≤ Real.sqrt (1 / 2) := Real.sqrt_le_sqrt (by linarith)
           _ < Real.sqrt 1 := Real.sqrt_lt_sqrt (by norm_num) (by norm_num)
           _ = 1 := Real.sqrt_one
-      exact hη.2.2.1 (eucNorm z) (by rwa [abs_of_nonneg (eucNorm_nonneg z)])
+      exact hη.2.2.1 (eucNorm z) (by rwa [abs_of_nonneg (qb z)])
     have hvol1 : ∫ _ in S₁, (1 : ℝ) = 1 := by
       rw [setIntegral_const, smul_eq_mul, mul_one]
       change (volume.prod volume S₁).toReal = 1
@@ -368,10 +368,10 @@ private lemma one_le_C_and_le_sixteen {η : ℝ → ℝ} (hη : IsStandardRadial
       have hge : 2 ≤ eucNorm z := by
         by_contra hlt
         push Not at hlt
-        have h1 : |z.1| ≤ 2 := (abs_fst_le_eucNorm z).trans hlt.le
-        have h2 : |z.2| ≤ 2 := (abs_snd_le_eucNorm z).trans hlt.le
+        have h1 : |z.1| ≤ 2 := (qc z).trans hlt.le
+        have h2 : |z.2| ≤ 2 := (qe z).trans hlt.le
         exact hz ⟨abs_le.mp h1, abs_le.mp h2⟩
-      exact hη.2.2.2.1 (eucNorm z) (by rwa [abs_of_nonneg (eucNorm_nonneg z)])
+      exact hη.2.2.2.1 (eucNorm z) (by rwa [abs_of_nonneg (qb z)])
     have hle2 : (∫ z in S₂, η (eucNorm z)) ≤ ∫ _ in S₂, (1 : ℝ) := by
       refine setIntegral_mono_on hint.integrableOn ?_ hS₂ fun z _ => (hη.2.1 _).2
       exact integrableOn_const (by
@@ -385,7 +385,7 @@ private lemma one_le_C_and_le_sixteen {η : ℝ → ℝ} (hη : IsStandardRadial
       norm_num
     linarith
 
-private lemma integrable_eta_eps {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma ql {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε : 0 < ε) :
     Integrable (fun z : ℝ × ℝ => η (eucNorm z / ε)) := by
   have hcont : Continuous (fun z : ℝ × ℝ => η (eucNorm z / ε)) :=
@@ -398,25 +398,25 @@ private lemma integrable_eta_eps {η : ℝ → ℝ} (hη : IsStandardRadialCutof
       by_contra hge
       push Not at hge
       have hdiv : 2 ≤ eucNorm z / ε := (le_div_iff₀ hε).mpr hge
-      exact hz (hη.2.2.2.1 _ (by rwa [abs_of_nonneg (div_nonneg (eucNorm_nonneg z) hε.le)]))
-    have h1 : |z.1| ≤ 2 * ε := (abs_fst_le_eucNorm z).trans hlt.le
-    have h2 : |z.2| ≤ 2 * ε := (abs_snd_le_eucNorm z).trans hlt.le
+      exact hz (hη.2.2.2.1 _ (by rwa [abs_of_nonneg (div_nonneg (qb z) hε.le)]))
+    have h1 : |z.1| ≤ 2 * ε := (qc z).trans hlt.le
+    have h2 : |z.2| ≤ 2 * ε := (qe z).trans hlt.le
     exact ⟨abs_le.mp h1, abs_le.mp h2⟩
   exact hcont.integrable_of_hasCompactSupport
     (HasCompactSupport.of_support_subset_isCompact (isCompact_Icc.prod isCompact_Icc) hsupp)
 
-private lemma integral_eta_eps {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma q4 {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε : 0 < ε) :
     let C : ℝ := ∫ z : ℝ × ℝ, η (eucNorm z)
     ∫ z : ℝ × ℝ, η (eucNorm z / ε) / (C * ε ^ 2) = 1 := by
   intro C
-  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (one_le_C_and_le_sixteen hη).1
+  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (qa hη).1
   rw [integral_div]
   have hscale : (∫ z : ℝ × ℝ, η (eucNorm z / ε)) = ε ^ 2 * C := by
     have hint1 : Integrable (fun z : ℝ × ℝ => η (eucNorm z / ε)) (volume.prod volume) :=
-      integrable_eta_eps hη hε
+      ql hη hε
     have hint0 : Integrable (fun z : ℝ × ℝ => η (eucNorm z)) (volume.prod volume) :=
-      integrable_eta hη
+      qy hη
     change ∫ z : ℝ × ℝ, η (eucNorm z / ε) ∂(volume.prod volume) =
       ε ^ 2 * ∫ z : ℝ × ℝ, η (eucNorm z) ∂(volume.prod volume)
     rw [integral_prod _ hint1, integral_prod _ hint0]
@@ -425,7 +425,7 @@ private lemma integral_eta_eps {η : ℝ → ℝ} (hη : IsStandardRadialCutoff 
       intro u
       have hfun : (fun v : ℝ => η (eucNorm (u, v) / ε)) =
           (fun v : ℝ => η (eucNorm (u / ε, v / ε))) := by
-        funext v; rw [← eucNorm_div_pos hε (u, v)]
+        funext v; rw [← q6 hε (u, v)]
       rw [hfun, Measure.integral_comp_div (fun v' => η (eucNorm (u / ε, v'))) ε,
         abs_of_pos hε, smul_eq_mul]
     simp_rw [hinner]
@@ -435,34 +435,34 @@ private lemma integral_eta_eps {η : ℝ → ℝ} (hη : IsStandardRadialCutoff 
   rw [hscale]
   field_simp [hC.ne', hε.ne']
 
-private lemma integrable_mollify_integrand {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma qg {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε : 0 < ε) (p : ℝ × ℝ) :
     let C : ℝ := ∫ z : ℝ × ℝ, η (eucNorm z)
     Integrable (fun z : ℝ × ℝ => f (p - z) * (η (eucNorm z / ε) / (C * ε ^ 2))) := by
   intro C
-  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (one_le_C_and_le_sixteen hη).1
+  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (qa hη).1
   have hcont : Continuous (fun z : ℝ × ℝ => f (p - z) * (η (eucNorm z / ε) / (C * ε ^ 2))) :=
     (f_continuous.comp (continuous_const.sub continuous_id)).mul
       ((hη.1.continuous.comp (eucNorm_continuous.div_const ε)).div_const _)
   have hint_ker : Integrable (fun z : ℝ × ℝ => (1 / 2) * (η (eucNorm z / ε) / (C * ε ^ 2))) :=
-    ((integrable_eta_eps hη hε).div_const _).const_mul _
+    ((ql hη hε).div_const _).const_mul _
   refine hint_ker.mono' hcont.aestronglyMeasurable (Eventually.of_forall fun z => ?_)
-  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (f_nonneg _),
+  rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (qr _),
     abs_of_nonneg (div_nonneg (hη.2.1 _).1 (by positivity))]
-  exact mul_le_mul_of_nonneg_right (f_le_half _) (div_nonneg (hη.2.1 _).1 (by positivity))
+  exact mul_le_mul_of_nonneg_right (ze _) (div_nonneg (hη.2.1 _).1 (by positivity))
 
-private lemma integrable_conv_integrand {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma qh {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε : 0 < ε) (t : ℝ) :
     let C : ℝ := ∫ z : ℝ × ℝ, η (eucNorm z)
     Integrable (fun w : ℝ × ℝ => f w * (η (eucNorm (t - w.1, -w.2) / ε) / (C * ε ^ 2))) := by
   intro C
-  have hsub := (integrable_mollify_integrand hη hε (t, 0)).comp_sub_left (t, 0)
+  have hsub := (qg hη hε (t, 0)).comp_sub_left (t, 0)
   refine hsub.congr (Eventually.of_forall fun w => ?_)
   have h1 : (t, (0 : ℝ)) - ((t, (0 : ℝ)) - w) = w := by ext <;> simp
   change f ((t, 0) - ((t, 0) - w)) * (η (eucNorm ((t, 0) - w) / ε) / (C * ε ^ 2)) = _
-  rw [h1, prod_sub_zero]
+  rw [h1, q9]
 
-private lemma mollify_eq_conv (η : ℝ → ℝ) (ε t : ℝ) :
+private lemma qn (η : ℝ → ℝ) (ε t : ℝ) :
     let C : ℝ := ∫ z : ℝ × ℝ, η (eucNorm z)
     mollify η f ε (t, 0) =
       ∫ w : ℝ × ℝ, f w * (η (eucNorm (t - w.1, -w.2) / ε) / (C * ε ^ 2)) := by
@@ -478,19 +478,19 @@ private lemma mollify_eq_conv (η : ℝ → ℝ) (ε t : ℝ) :
     ext <;> simp
   rw [h1]
 
-private lemma mollify_x_lip {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma za {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε : 0 < ε) (t₁ t₂ : ℝ) :
     |mollify η f ε (t₁, 0) - mollify η f ε (t₂, 0)| ≤ |t₁ - t₂| := by
   set C : ℝ := ∫ z : ℝ × ℝ, η (eucNorm z)
-  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (one_le_C_and_le_sixteen hη).1
+  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (qa hη).1
   unfold mollify
   dsimp only
-  rw [← integral_sub (integrable_mollify_integrand hη hε (t₁, 0))
-    (integrable_mollify_integrand hη hε (t₂, 0))]
+  rw [← integral_sub (qg hη hε (t₁, 0))
+    (qg hη hε (t₂, 0))]
   have hker_nn : ∀ z : ℝ × ℝ, 0 ≤ η (eucNorm z / ε) / (C * ε ^ 2) := fun z =>
     div_nonneg (hη.2.1 _).1 (by positivity)
   have hker_int : Integrable (fun z : ℝ × ℝ => |t₁ - t₂| * (η (eucNorm z / ε) / (C * ε ^ 2))) :=
-    ((integrable_eta_eps hη hε).div_const _).const_mul _
+    ((ql hη hε).div_const _).const_mul _
   calc |∫ z : ℝ × ℝ, (f ((t₁, 0) - z) * (η (eucNorm z / ε) / (C * ε ^ 2)) -
           f ((t₂, 0) - z) * (η (eucNorm z / ε) / (C * ε ^ 2)))|
       ≤ ∫ z : ℝ × ℝ, |f ((t₁, 0) - z) * (η (eucNorm z / ε) / (C * ε ^ 2)) -
@@ -502,43 +502,43 @@ private lemma mollify_x_lip {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
         dsimp only
         rw [← sub_mul, abs_mul, abs_of_nonneg (hker_nn z)]
         refine mul_le_mul_of_nonneg_right ?_ (hker_nn z)
-        have hlip := f_lip_max ((t₁, 0) - z) ((t₂, 0) - z)
+        have hlip := q3 ((t₁, 0) - z) ((t₂, 0) - z)
         simpa [sub_sub_sub_cancel_right] using hlip
     _ = |t₁ - t₂| * ∫ z : ℝ × ℝ, η (eucNorm z / ε) / (C * ε ^ 2) := integral_const_mul _ _
-    _ = |t₁ - t₂| := by rw [integral_eta_eps hη hε, mul_one]
+    _ = |t₁ - t₂| := by rw [q4 hη hε, mul_one]
 
-private lemma abs_deriv_mollify_le_one {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma qk {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε : 0 < ε) (t : ℝ) :
     |deriv (fun x => mollify η f ε (x, 0)) t| ≤ 1 := by
   have hlip : LipschitzWith 1 (fun x => mollify η f ε (x, 0)) := by
     refine LipschitzWith.of_dist_le_mul fun x y => ?_
-    simpa [Real.dist_eq] using mollify_x_lip hη hε x y
+    simpa [Real.dist_eq] using za hη hε x y
   simpa [Real.norm_eq_abs] using norm_deriv_le_of_lipschitz (x₀ := t) hlip
 
-private noncomputable def radialDeriv (η : ℝ → ℝ) (ε u v t : ℝ) : ℝ :=
+private noncomputable def qf (η : ℝ → ℝ) (ε u v t : ℝ) : ℝ :=
   if eucNorm (t - u, -v) = 0 then 0
   else deriv η (eucNorm (t - u, -v) / ε) * ((t - u) / (eucNorm (t - u, -v) * ε))
 
-private lemma hasDerivAt_radial {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma q2 {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε : 0 < ε) (u v t : ℝ) :
-    HasDerivAt (fun x => η (eucNorm (x - u, -v) / ε)) (radialDeriv η ε u v t) t := by
+    HasDerivAt (fun x => η (eucNorm (x - u, -v) / ε)) (qf η ε u v t) t := by
   by_cases hlt : eucNorm (t - u, -v) < ε
   · have hcont : Continuous (fun x : ℝ => eucNorm (x - u, -v)) :=
       eucNorm_continuous.comp ((continuous_id.sub continuous_const).prodMk continuous_const)
     have hev : ∀ᶠ x in 𝓝 t, η (eucNorm (x - u, -v) / ε) = 1 := by
       filter_upwards [hcont.continuousAt.eventually (Iio_mem_nhds hlt)] with x hx
       have hdiv : |eucNorm (x - u, -v) / ε| < 1 := by
-        rw [abs_of_nonneg (div_nonneg (eucNorm_nonneg _) hε.le), div_lt_one hε]
+        rw [abs_of_nonneg (div_nonneg (qb _) hε.le), div_lt_one hε]
         exact hx
       exact hη.2.2.1 _ hdiv
     have hd0 : HasDerivAt (fun x => η (eucNorm (x - u, -v) / ε)) 0 t :=
       (hasDerivAt_const t (1 : ℝ)).congr_of_eventuallyEq hev
-    have hval0 : radialDeriv η ε u v t = 0 := by
-      unfold radialDeriv
+    have hval0 : qf η ε u v t = 0 := by
+      unfold qf
       split_ifs with h0
       · rfl
       · have hdiv : |eucNorm (t - u, -v) / ε| < 1 := by
-          rw [abs_of_nonneg (div_nonneg (eucNorm_nonneg _) hε.le), div_lt_one hε]
+          rw [abs_of_nonneg (div_nonneg (qb _) hε.le), div_lt_one hε]
           exact hlt
         have hev_eta : ∀ᶠ r in 𝓝 (eucNorm (t - u, -v) / ε), η r = 1 := by
           filter_upwards [(continuous_abs.continuousAt.eventually (Iio_mem_nhds hdiv))] with r hr
@@ -567,33 +567,33 @@ private lemma hasDerivAt_radial {η : ℝ → ℝ} (hη : IsStandardRadialCutoff
       (hη.1.differentiable (by simp) _).hasDerivAt
     have h5 := h4.comp t h3
     have hne : eucNorm (t - u, -v) ≠ 0 := hpos.ne'
-    simpa [radialDeriv, hne, Function.comp_def] using h5
+    simpa [qf, hne, Function.comp_def] using h5
 
-private lemma abs_radialDeriv_le {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma q0 {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε : 0 < ε) (u v t : ℝ) :
-    |radialDeriv η ε u v t| ≤ 2 / ε := by
-  unfold radialDeriv
+    |qf η ε u v t| ≤ 2 / ε := by
+  unfold qf
   split_ifs with h0
   · rw [abs_zero]; positivity
-  · have hpos : 0 < eucNorm (t - u, -v) := lt_of_le_of_ne (eucNorm_nonneg _) (Ne.symm h0)
+  · have hpos : 0 < eucNorm (t - u, -v) := lt_of_le_of_ne (qb _) (Ne.symm h0)
     rw [abs_mul, abs_div, abs_of_pos (mul_pos hpos hε)]
     have h1 : |deriv η (eucNorm (t - u, -v) / ε)| ≤ 2 := hη.2.2.2.2 _
     have h2 : |t - u| / (eucNorm (t - u, -v) * ε) ≤ 1 / ε := by
       rw [div_le_div_iff₀ (mul_pos hpos hε) hε]
-      have hle : |t - u| ≤ eucNorm (t - u, -v) := abs_fst_le_eucNorm (t - u, -v)
+      have hle : |t - u| ≤ eucNorm (t - u, -v) := qc (t - u, -v)
       nlinarith
     calc |deriv η (eucNorm (t - u, -v) / ε)| * (|t - u| / (eucNorm (t - u, -v) * ε))
         ≤ 2 * (1 / ε) := mul_le_mul h1 h2 (by positivity) (by norm_num)
       _ = 2 / ε := by ring
 
-private lemma radialDeriv_eq_zero_of_gt {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma qq {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε : 0 < ε) {u v t : ℝ} (hgt : 2 * ε < eucNorm (t - u, -v)) :
-    radialDeriv η ε u v t = 0 := by
-  unfold radialDeriv
+    qf η ε u v t = 0 := by
+  unfold qf
   split_ifs with h0
   · rfl
   · have hdiv : 2 < |eucNorm (t - u, -v) / ε| := by
-      rw [abs_of_nonneg (div_nonneg (eucNorm_nonneg _) hε.le), lt_div_iff₀ hε]
+      rw [abs_of_nonneg (div_nonneg (qb _) hε.le), lt_div_iff₀ hε]
       exact hgt
     have hev : ∀ᶠ r in 𝓝 (eucNorm (t - u, -v) / ε), η r = 0 := by
       filter_upwards [continuous_abs.continuousAt.eventually (Ioi_mem_nhds hdiv)] with r hr
@@ -602,17 +602,17 @@ private lemma radialDeriv_eq_zero_of_gt {η : ℝ → ℝ} (hη : IsStandardRadi
       ((hasDerivAt_const _ (0 : ℝ)).congr_of_eventuallyEq hev).deriv
     rw [hdη, zero_mul]
 
-private lemma differentiableAt_mollify_x {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma qp {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε : 0 < ε) (x₀ : ℝ) :
     DifferentiableAt ℝ (fun t => mollify η f ε (t, 0)) x₀ := by
   set C : ℝ := ∫ z : ℝ × ℝ, η (eucNorm z)
-  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (one_le_C_and_le_sixteen hη).1
+  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (qa hη).1
   have hfun : (fun t => mollify η f ε (t, 0)) =
       fun t => ∫ w : ℝ × ℝ, f w * (η (eucNorm (t - w.1, -w.2) / ε) / (C * ε ^ 2)) := by
-    funext t; exact mollify_eq_conv η ε t
+    funext t; exact qn η ε t
   rw [hfun]
   let F : ℝ → ℝ × ℝ → ℝ := fun t w => f w * (η (eucNorm (t - w.1, -w.2) / ε) / (C * ε ^ 2))
-  let F' : ℝ → ℝ × ℝ → ℝ := fun t w => f w * (radialDeriv η ε w.1 w.2 t / (C * ε ^ 2))
+  let F' : ℝ → ℝ × ℝ → ℝ := fun t w => f w * (qf η ε w.1 w.2 t / (C * ε ^ 2))
   let box : Set (ℝ × ℝ) := Icc (x₀ - 1 - 3 * ε) (x₀ + 1 + 3 * ε) ×ˢ Icc (-(3 * ε)) (3 * ε)
   let bound : ℝ × ℝ → ℝ := box.indicator (fun _ => (1 / 2 : ℝ) * ((2 / ε) / (C * ε ^ 2)))
   have hbox : MeasurableSet box := measurableSet_Icc.prod measurableSet_Icc
@@ -621,13 +621,13 @@ private lemma differentiableAt_mollify_x {η : ℝ → ℝ} (hη : IsStandardRad
       f_continuous.mul ((hη.1.continuous.comp
         ((eucNorm_continuous.comp ((continuous_const.sub continuous_fst).prodMk continuous_snd.neg)).div_const ε)).div_const _)
     exact hcont.aestronglyMeasurable
-  have hF_int : Integrable (F x₀) volume := integrable_conv_integrand hη hε x₀
+  have hF_int : Integrable (F x₀) volume := qh hη hε x₀
   have hF'_meas : AEStronglyMeasurable (F' x₀) volume := by
     have h1 : Measurable (fun w : ℝ × ℝ => eucNorm (x₀ - w.1, -w.2)) :=
       (eucNorm_continuous.comp ((continuous_const.sub continuous_fst).prodMk continuous_snd.neg)).measurable
     have hη' : Continuous (deriv η) := hη.1.continuous_deriv (by simp)
-    have h2 : Measurable (fun w : ℝ × ℝ => radialDeriv η ε w.1 w.2 x₀) := by
-      unfold radialDeriv
+    have h2 : Measurable (fun w : ℝ × ℝ => qf η ε w.1 w.2 x₀) := by
+      unfold qf
       refine Measurable.ite (measurableSet_eq_fun h1 measurable_const) measurable_const ?_
       exact (hη'.measurable.comp (h1.div_const ε)).mul
         ((measurable_const.sub measurable_fst).div (h1.mul_const ε))
@@ -641,30 +641,30 @@ private lemma differentiableAt_mollify_x {η : ℝ → ℝ} (hη : IsStandardRad
     refine Eventually.of_forall fun w t ht => ?_
     by_cases hw : w ∈ box
     · simp only [bound, indicator_of_mem hw, F', Real.norm_eq_abs, abs_mul, abs_div,
-        abs_of_nonneg (f_nonneg w), abs_of_pos (mul_pos hC (sq_pos_of_pos hε))]
-      exact mul_le_mul (f_le_half w)
-        (div_le_div_of_nonneg_right (abs_radialDeriv_le hη hε w.1 w.2 t) (by positivity))
+        abs_of_nonneg (qr w), abs_of_pos (mul_pos hC (sq_pos_of_pos hε))]
+      exact mul_le_mul (ze w)
+        (div_le_div_of_nonneg_right (q0 hη hε w.1 w.2 t) (by positivity))
         (by positivity) (by norm_num)
     · simp only [bound, indicator_of_notMem hw, F', Real.norm_eq_abs]
       have hgt : 2 * ε < eucNorm (t - w.1, -w.2) := by
         by_contra hle
         push Not at hle
-        have h1 : |t - w.1| ≤ 2 * ε := (abs_fst_le_eucNorm _).trans hle
-        have h2 : |(-w.2)| ≤ 2 * ε := (abs_snd_le_eucNorm _).trans hle
+        have h1 : |t - w.1| ≤ 2 * ε := (qc _).trans hle
+        have h2 : |(-w.2)| ≤ 2 * ε := (qe _).trans hle
         rw [abs_neg] at h2
         rw [abs_le] at h1 h2
         exact hw ⟨⟨by linarith [ht.1, h1.2], by linarith [ht.2, h1.1]⟩,
           ⟨by linarith [h2.1], by linarith [h2.2]⟩⟩
-      rw [radialDeriv_eq_zero_of_gt hη hε hgt, zero_div, mul_zero, abs_zero]
+      rw [qq hη hε hgt, zero_div, mul_zero, abs_zero]
   have hdiff : ∀ᵐ w : ℝ × ℝ ∂volume, ∀ t ∈ Ioo (x₀ - 1) (x₀ + 1), HasDerivAt (F · w) (F' t w) t := by
     refine Eventually.of_forall fun w t _ => ?_
-    exact ((hasDerivAt_radial hη hε w.1 w.2 t).div_const (C * ε ^ 2)).const_mul (f w)
+    exact ((q2 hη hε w.1 w.2 t).div_const (C * ε ^ 2)).const_mul (f w)
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (Ioo_mem_nhds (by linarith) (by linarith))
     (Eventually.of_forall hF_meas) hF_int hF'_meas hbound hbound_int hdiff).2.differentiableAt
 
 /-! ### Part 3: Uniform variation bound for all `0 < ε ≤ 3` -/
 
-private lemma exists_scale {ε : ℝ} (hε0 : 0 < ε) (hε3 : ε ≤ 3) :
+private lemma zg {ε : ℝ} (hε0 : 0 < ε) (hε3 : ε ≤ 3) :
     ∃ N : ℕ, 3 * B⁻¹ ^ N ≤ ε ∧ ε ≤ 3000 * B⁻¹ ^ N := by
   have hex : ∃ n : ℕ, 3 * B⁻¹ ^ n ≤ ε := by
     have htend : Tendsto (fun n : ℕ => 3 * B⁻¹ ^ n) atTop (nhds 0) := by
@@ -686,18 +686,18 @@ private lemma exists_scale {ε : ℝ} (hε0 : 0 < ε) (hε3 : ε ≤ 3) :
       ring
     linarith
 
-private lemma mollify_lower_at_peak {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma qw {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε0 : 0 < ε) {N : ℕ} (hN_lo : 3 * B⁻¹ ^ N ≤ ε) (n : ℤ) :
     let C : ℝ := ∫ z : ℝ × ℝ, η (eucNorm z)
     let x₀ : ℝ := P * B⁻¹ ^ N * (n : ℝ)
     (1 / (C * ε ^ 2)) * (1 / 8) * B⁻¹ ^ (3 * N) ≤ mollify η f ε (x₀, 0) := by
   intro C x₀
-  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (one_le_C_and_le_sixteen hη).1
-  rw [mollify_eq_conv η ε x₀]
+  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (qa hη).1
+  rw [qn η ε x₀]
   have hint : Integrable (fun w : ℝ × ℝ => f w * (η (eucNorm (x₀ - w.1, -w.2) / ε) / (C * ε ^ 2))) :=
-    integrable_conv_integrand hη hε0 x₀
+    qh hη hε0 x₀
   have hnn : ∀ w : ℝ × ℝ, 0 ≤ f w * (η (eucNorm (x₀ - w.1, -w.2) / ε) / (C * ε ^ 2)) := fun w =>
-    mul_nonneg (f_nonneg w) (div_nonneg (hη.2.1 _).1 (by positivity))
+    mul_nonneg (qr w) (div_nonneg (hη.2.1 _).1 (by positivity))
   let s : ℝ := B⁻¹ ^ N
   have hs : 0 < s := by positivity
   have hs_lo : 3 * s ≤ ε := hN_lo
@@ -714,8 +714,8 @@ private lemma mollify_lower_at_peak {η : ℝ → ℝ} (hη : IsStandardRadialCu
     refine setIntegral_mono_on (integrableOn_const hB₀_fin) hint.integrableOn hB₀ fun w hw => ?_
     have hstrip : s < w.2 ∧ w.2 < 2 * s := ⟨by linarith [hw.2.1], by linarith [hw.2.2]⟩
     have hfw : (1 / 4) * s ≤ f w := by
-      rw [f_eq_fTerm hstrip]
-      unfold fTerm
+      rw [qm hstrip]
+      unfold qi
       rw [mul_comm (1 / 4 : ℝ) s]
       refine mul_le_mul_of_nonneg_left ?_ hs.le
       have hx1 : |B ^ N * w.1 - P * (n : ℝ)| ≤ 1 / 2 := by
@@ -737,10 +737,10 @@ private lemma mollify_lower_at_peak {η : ℝ → ℝ} (hη : IsStandardRadialCu
         calc B ^ N * w.2 ≤ B ^ N * ((7 / 4) * s) := mul_le_mul_of_nonneg_left hw.2.2 hBN.le
           _ = (7 / 4) * (s * B ^ N) := by ring
           _ = 7 / 4 := by rw [hmul, mul_one]
-      exact g_ge_quarter hx1 hy1 hy2
+      exact zf hx1 hy1 hy2
     have heta1 : η (eucNorm (x₀ - w.1, -w.2) / ε) = 1 := by
       apply hη.2.2.1
-      rw [abs_of_nonneg (div_nonneg (eucNorm_nonneg _) hε0.le), div_lt_one hε0]
+      rw [abs_of_nonneg (div_nonneg (qb _) hε0.le), div_lt_one hε0]
       unfold eucNorm
       have h1 : (x₀ - w.1) ^ 2 ≤ ((1 / 2) * s) ^ 2 := by
         have h1a : |x₀ - w.1| ≤ (1 / 2) * s := abs_le.mpr ⟨by linarith [hw.1.2], by linarith [hw.1.1]⟩
@@ -769,16 +769,16 @@ private lemma mollify_lower_at_peak {η : ℝ → ℝ} (hη : IsStandardRadialCu
     _ ≤ ∫ w : ℝ × ℝ, f w * (η (eucNorm (x₀ - w.1, -w.2) / ε) / (C * ε ^ 2)) :=
         setIntegral_le_integral hint (Eventually.of_forall hnn)
 
-private lemma mollify_upper_at_valley {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma qt {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε0 : 0 < ε) {N : ℕ} (hN_hi : ε ≤ 3000 * B⁻¹ ^ N) (n : ℤ) :
     let C : ℝ := ∫ z : ℝ × ℝ, η (eucNorm z)
     let x₁ : ℝ := (P * (n : ℝ) + P / 2) * B⁻¹ ^ N
     mollify η f ε (x₁, 0) ≤ (1 / (C * ε ^ 2)) * (24 / 2000) * B⁻¹ ^ (3 * N) := by
   intro C x₁
-  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (one_le_C_and_le_sixteen hη).1
-  rw [mollify_eq_conv η ε x₁]
+  have hC : 0 < C := lt_of_lt_of_le zero_lt_one (qa hη).1
+  rw [qn η ε x₁]
   have hint : Integrable (fun w : ℝ × ℝ => f w * (η (eucNorm (x₁ - w.1, -w.2) / ε) / (C * ε ^ 2))) :=
-    integrable_conv_integrand hη hε0 x₁
+    qh hη hε0 x₁
   let s : ℝ := B⁻¹ ^ N
   have hs : 0 < s := by positivity
   let R₁ : Set (ℝ × ℝ) := Icc (x₁ - 2 * ε) (x₁ + 2 * ε) ×ˢ Icc 0 ((2 / 1000) * s)
@@ -798,24 +798,24 @@ private lemma mollify_upper_at_valley {η : ℝ → ℝ} (hη : IsStandardRadial
       by_contra hge
       push Not at hge
       have hdiv : 2 ≤ |eucNorm (x₁ - w.1, -w.2) / ε| := by
-        rw [abs_of_nonneg (div_nonneg (eucNorm_nonneg _) hε0.le), le_div_iff₀ hε0]
+        rw [abs_of_nonneg (div_nonneg (qb _) hε0.le), le_div_iff₀ hε0]
         exact hge
       exact heta_ne (hη.2.2.2.1 _ hdiv)
-    have hwu : |x₁ - w.1| ≤ 2 * ε := (abs_fst_le_eucNorm _).trans hdist_lt.le
+    have hwu : |x₁ - w.1| ≤ 2 * ε := (qc _).trans hdist_lt.le
     have hwv : |w.2| ≤ 2 * ε := by
-      simpa [abs_neg] using (abs_snd_le_eucNorm (x₁ - w.1, -w.2)).trans hdist_lt.le
+      simpa [abs_neg] using (qe (x₁ - w.1, -w.2)).trans hdist_lt.le
     have hstrip_ex : ∃ k : ℕ, B⁻¹ ^ k < w.2 ∧ w.2 < 2 * B⁻¹ ^ k := by
       by_contra hno
-      exact hfw_ne (f_eq_zero_of_no_strip (not_exists.mp hno))
+      exact hfw_ne (qd (not_exists.mp hno))
     obtain ⟨k, hk⟩ := hstrip_ex
-    have hfw_eq : f w = fTerm k w := f_eq_fTerm hk
+    have hfw_eq : f w = qi k w := qm hk
     have hgk_pos : 0 < g (B ^ k * w.1, B ^ k * w.2) := by
-      have hpos : 0 < fTerm k w :=
-        lt_of_le_of_ne (by rw [← hfw_eq]; exact f_nonneg w) (by rw [← hfw_eq]; exact Ne.symm hfw_ne)
-      unfold fTerm at hpos
+      have hpos : 0 < qi k w :=
+        lt_of_le_of_ne (by rw [← hfw_eq]; exact qr w) (by rw [← hfw_eq]; exact Ne.symm hfw_ne)
+      unfold qi at hpos
       exact pos_of_mul_pos_right hpos (by positivity)
     have hxk_pos : 0 < hx (B ^ k * w.1) := lt_of_lt_of_le hgk_pos (min_le_left _ _)
-    obtain ⟨m, hm⟩ := hx_pos_imp hxk_pos
+    obtain ⟨m, hm⟩ := zj hxk_pos
     have hk_gt : N + 1 ≤ k := by
       by_contra hle
       push Not at hle
@@ -903,9 +903,9 @@ private lemma mollify_upper_at_valley {η : ℝ → ℝ} (hη : IsStandardRadial
     refine ⟨⟨⟨by linarith [hwu'.2], by linarith [hwu'.1]⟩,
       ⟨by linarith [hk.1, show (0 : ℝ) < B⁻¹ ^ k by positivity], by linarith [hk.2, hpow_le]⟩⟩, ?_⟩
     rw [hfw_eq]
-    unfold fTerm
-    have hgle : g (B ^ k * w.1, B ^ k * w.2) ≤ 1 / 2 := g_le_half _
-    have hgnn : 0 ≤ g (B ^ k * w.1, B ^ k * w.2) := g_nonneg _
+    unfold qi
+    have hgle : g (B ^ k * w.1, B ^ k * w.2) ≤ 1 / 2 := zd _
+    have hgnn : 0 ≤ g (B ^ k * w.1, B ^ k * w.2) := q7 _
     nlinarith
   have heq_set : (∫ w : ℝ × ℝ, f w * (η (eucNorm (x₁ - w.1, -w.2) / ε) / (C * ε ^ 2))) =
       ∫ w in R₁, f w * (η (eucNorm (x₁ - w.1, -w.2) / ε) / (C * ε ^ 2)) := by
@@ -942,18 +942,18 @@ private lemma mollify_upper_at_valley {η : ℝ → ℝ} (hη : IsStandardRadial
 
 private noncomputable abbrev c₀ : ℝ := 1 / (16 * 9000000 * 10)
 
-private lemma integral_abs_deriv_ge {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
+private lemma qx {η : ℝ → ℝ} (hη : IsStandardRadialCutoff η)
     {ε : ℝ} (hε0 : 0 < ε) (hε3 : ε ≤ 3) :
     c₀ ≤ ∫ t in Ioc (0 : ℝ) P, |deriv (fun x => mollify η f ε (x, 0)) t| := by
-  obtain ⟨N, hN_lo, hN_hi⟩ := exists_scale hε0 hε3
+  obtain ⟨N, hN_lo, hN_hi⟩ := zg hε0 hε3
   set C : ℝ := ∫ z : ℝ × ℝ, η (eucNorm z)
-  have hC_pos : 0 < C := lt_of_lt_of_le zero_lt_one (one_le_C_and_le_sixteen hη).1
-  have hC_le : C ≤ 16 := (one_le_C_and_le_sixteen hη).2
+  have hC_pos : 0 < C := lt_of_lt_of_le zero_lt_one (qa hη).1
+  have hC_le : C ≤ 16 := (qa hη).2
   let F : ℝ → ℝ := fun x => mollify η f ε (x, 0)
-  have hF_diff : ∀ x : ℝ, DifferentiableAt ℝ F x := differentiableAt_mollify_x hη hε0
+  have hF_diff : ∀ x : ℝ, DifferentiableAt ℝ F x := qp hη hε0
   have hF'_meas : AEStronglyMeasurable (deriv F) volume :=
     aestronglyMeasurable_deriv F volume
-  have hF'_le : ∀ x : ℝ, |deriv F x| ≤ 1 := abs_deriv_mollify_le_one hη hε0
+  have hF'_le : ∀ x : ℝ, |deriv F x| ≤ 1 := qk hη hε0
   have hF'_int : ∀ a b : ℝ, IntervalIntegrable (deriv F) volume a b := fun a b => by
     rw [intervalIntegrable_iff]
     refine (integrableOn_const (C := (1 : ℝ)) (hs := by
@@ -984,9 +984,9 @@ private lemma integral_abs_deriv_ge {η : ℝ → ℝ} (hη : IsStandardRadialCu
       have : (0 : ℝ) < B⁻¹ ^ N := by positivity
       nlinarith
     have hlo : (1 / (C * ε ^ 2)) * (1 / 8) * B⁻¹ ^ (3 * N) ≤ F x₀ :=
-      mollify_lower_at_peak hη hε0 hN_lo (k : ℤ)
+      qw hη hε0 hN_lo (k : ℤ)
     have hhi : F x₁ ≤ (1 / (C * ε ^ 2)) * (24 / 2000) * B⁻¹ ^ (3 * N) :=
-      mollify_upper_at_valley hη hε0 hN_hi (k : ℤ)
+      qt hη hε0 hN_hi (k : ℤ)
     have hdiff_val : c₀ * B⁻¹ ^ N ≤ F x₀ - F x₁ := by
       have h1 : (1 / (C * ε ^ 2)) * (1 / 10) * B⁻¹ ^ (3 * N) ≤ F x₀ - F x₁ := by
         have hpos_fac : 0 ≤ (1 / (C * ε ^ 2)) * B⁻¹ ^ (3 * N) := by positivity
@@ -1053,9 +1053,9 @@ theorem solution_main :
           ¬ (∀ᵐ x : ℝ,
               Filter.Tendsto (fun j => deriv (fun t => mollify η f (ε j) (t, 0)) x)
                 Filter.atTop (nhds (deriv (fun t => f (t, 0)) x))) := by
-  refine ⟨f, f_lip_euc, f_zero_y, fun η hη ε hε_pos hε_tend hae => ?_⟩
+  refine ⟨f, zm, zh, fun η hη ε hε_pos hε_tend hae => ?_⟩
   have hderiv_f : ∀ x : ℝ, deriv (fun t => f (t, 0)) x = 0 := fun x => by
-    simp [f_zero_y]
+    simp [zh]
   simp_rw [hderiv_f] at hae
   let μ : Measure ℝ := volume.restrict (Ioc (0 : ℝ) P)
   have hmeas : ∀ j : ℕ, AEStronglyMeasurable
@@ -1065,7 +1065,7 @@ theorem solution_main :
       ‖|deriv (fun t => mollify η f (ε j) (t, 0)) x|‖ ≤ (1 : ℝ) := fun j =>
     Eventually.of_forall fun x => by
       rw [Real.norm_eq_abs, abs_abs]
-      exact abs_deriv_mollify_le_one hη (hε_pos j) x
+      exact qk hη (hε_pos j) x
   have hbound_int : Integrable (fun _ : ℝ => (1 : ℝ)) μ :=
     integrableOn_const (by rw [Real.volume_Ioc]; exact ENNReal.ofReal_ne_top)
   have hlim_ae : ∀ᵐ x ∂μ,
@@ -1082,7 +1082,7 @@ theorem solution_main :
       (∫ x in Ioc (0 : ℝ) P, |deriv (fun t => mollify η f (ε j) (t, 0)) x|) < c₀ :=
     htend_int.eventually (Iio_mem_nhds (by norm_num [c₀]))
   obtain ⟨j, hj3, hjsmall⟩ := (hev_le3.and hev_small).exists
-  have hge := integral_abs_deriv_ge hη (hε_pos j) hj3
+  have hge := qx hη (hε_pos j) hj3
   linarith
 
 end MO492309Proof
