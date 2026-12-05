@@ -1,0 +1,24 @@
+{
+  "id": "free-biquandle-associated-quandle",
+  "title": "Freeness of the associated quandle of a free biquandle",
+  "statement": "In the terminology of Bardakov, Nasybullov and Singh, can a free biquandle be obtained from a biquandle structure on a free quandle? For a biquandle $B$ with operations $\\underline{*}$ and $\\overline{*}$, define its associated right quandle $\\mathcal Q(B)$ by $a*b=R_b^{-1}(a\\underline{*}b)$, where $R_b(a)=a\\overline{*}b$. By Theorem 4.5 of the source, the conjecture is equivalent to asking whether the associated quandle of a free biquandle is free. No prescribed rank of this free quandle is part of the question. Use the free-object universal properties in the categories and the biquandle convention of the source.",
+  "why_open": "Historical source: V. Bardakov, T. Nasybullov and M. Singh, General constructions of biquandles and their symmetries, Journal of Pure and Applied Algebra 226 (2022), 106936; the conjectural sentence is recorded in the 2019 arXiv v1 preprint, Section 4.3, after Proposition 4.24, p. 24. The numbering refers to that preprint; the final journal wording has not been independently rechecked. Prior analytical work: Danil Pokulevskii (@555tery) documented an AI-assisted candidate affirmative solution in issue 55 before this proposal. The preferred elementary argument lifts the structure automorphisms to the free quandle on their orbit union of the biquandle generators and uses the two free-object universal properties to obtain inverse maps. It is independent of the separate explicit-model construction and does not require the known subquandle-freeness theorem of Ivanov, Kadantsev and Kuznetsov (used in an alternative argument). Candidate analytical proof: https://github.com/555tery/quandle-orbit-series/issues/55#issuecomment-7187797953 . Ishikawa's 2020 adjunction is relevant prior work: existence of a left adjoint alone does not imply freeness of the associated quandle; its concrete construction still requires comparison. We have not been able to obtain the full text of Ishikawa's article, so its exact bearing on the conjecture remains unverified. No priority is claimed for previously established results or constructions. Subject to independent verification of correctness and novelty, Danil Pokulevskii (@555tery) claims scientific priority for original contributions in the documented AI-assisted work, specifically the direct lifting argument for freeness of the associated quandle, not the known adjunction or subquandle-freeness theorem, insofar as those contributions have no earlier equivalent. Subsequent work or formalization based on these contributions should cite the analytical work and distinguish analytical authorship from formalization credit. Independent mathematical review and priority assessment remain pending. We ask the maintainers whether this historical question is eligible for inclusion with its disclosed candidate solution and prior literature.",
+  "references": [
+    "https://doi.org/10.1016/j.jpaa.2021.106936",
+    "https://arxiv.org/pdf/1908.08301v1#page=24",
+    "https://arxiv.org/pdf/1908.08301v1#page=13",
+    "https://arxiv.org/abs/1908.08301v1",
+    "https://doi.org/10.1142/S0129167X20500159",
+    "https://arxiv.org/abs/1904.06571"
+  ],
+  "fields": [
+    "General Algebra"
+  ],
+  "authors": [
+    "Valeriy Bardakov",
+    "Timur Nasybullov",
+    "Mahender Singh"
+  ],
+  "year": 2019,
+  "proposer": "555tery"
+}
