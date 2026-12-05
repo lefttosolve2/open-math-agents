@@ -1,16 +1,18 @@
 import FormalConjectures.ErdosProblems.«770»
 
-/-! Unifies both directions of `Erdos770.h n = n + 1 ↔ (n + 1).Prime` using a single root-counting
-contradiction over `ZMod q` (at most `n` roots of `X^n - 1` vs `n + 1` distinct residues `1..n+1`). -/
+/-! A prime dividing the gcd cannot occur inside the tested interval: its
+residue would have a positive power equal to one. Use the same equivalence
+between divisibility and a root over the residue field for the converse bound.
+The root-counting argument follows the merged Lean proof, blob
+b02866715e5510a98366e12f262207c2677a6aee. -/
 
 open Finset
 
 theorem OMA.solution : type_of% @Erdos770.Nat.Prime.h_eq_add_one := by
   intro n hn
-  have cast_pow {q i : ℕ} (hi : 1 ≤ i) (h : q ∣ i ^ n - 1) : ((i : ℕ) : ZMod q) ^ n = 1 := by
-    have h1 := (ZMod.natCast_eq_zero_iff (i ^ n - 1) q).mpr h
-    rw [Nat.cast_sub (Nat.one_le_pow _ _ hi), sub_eq_zero] at h1
-    exact_mod_cast h1
+  have pow_iff {q i : ℕ} (hi : 0 < i) : q ∣ i ^ n - 1 ↔ (i : ZMod q) ^ n = 1 := by
+    rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (Nat.one_le_pow _ _ hi)]
+    simp [sub_eq_zero]
   have roots {q : ℕ} [Fact q.Prime] (hq : n + 1 < q)
       (h : ∀ i ∈ Icc 1 (n + 1), ((i : ℕ) : ZMod q) ^ n = 1) : False := by
     have hinj : Set.InjOn (fun i : ℕ => (i : ZMod q)) (Icc 1 (n + 1) : Finset ℕ) :=
@@ -27,10 +29,10 @@ theorem OMA.solution : type_of% @Erdos770.Nat.Prime.h_eq_add_one := by
     have h2 := (Multiset.toFinset_card_le _).trans (Polynomial.card_nthRoots n (1 : ZMod q))
     omega
   have pgt {q k : ℕ} (hq : q.Prime) (h : ∀ i ∈ Icc 2 k, q ∣ i ^ n - 1) : k < q := by
-    by_contra hc
-    refine hq.one_lt.ne' (Nat.dvd_one.mp ((Nat.dvd_add_right (h q (mem_Icc.mpr ⟨hq.two_le, by omega⟩))).mp ?_))
-    rw [Nat.sub_add_cancel (Nat.one_le_pow _ _ hq.pos)]
-    exact dvd_pow_self q (by omega)
+    have : Fact q.Prime := ⟨hq⟩
+    by_contra! hk
+    have := (pow_iff hq.pos).1 (h q (mem_Icc.mpr ⟨hq.two_le, hk⟩))
+    simp [show n ≠ 0 by omega] at this
   have gcd_one {k : ℕ} (hk : n ≤ k) (hcomp : k = n → ¬(n + 1).Prime) :
       ((Icc 2 k).image fun i => i ^ n - 1).gcd id = 1 := by
     rw [Nat.eq_one_iff_not_exists_prime_dvd]
@@ -49,41 +51,41 @@ theorem OMA.solution : type_of% @Erdos770.Nat.Prime.h_eq_add_one := by
     rcases Nat.eq_or_lt_of_le hi.1 with rfl | h1
     · simp
     by_cases hik : i ≤ k
-    · exact cast_pow (by omega) (hall i (mem_Icc.mpr ⟨by omega, hik⟩))
+    · exact (pow_iff (by omega)).1 (hall i (mem_Icc.mpr ⟨by omega, hik⟩))
     · have hkn : k = n := by omega
       obtain ⟨a, ⟨b, hab⟩, ha2, halt⟩ := Nat.exists_dvd_of_not_prime2 (by omega) (hcomp hkn)
       have hb2 : 2 ≤ b := by rcases b with _ | _ | b <;> simp at hab ⊢ <;> omega
       rw [show i = a * b by omega, Nat.cast_mul, mul_pow,
-        cast_pow (by omega) (hall a (mem_Icc.mpr ⟨ha2, by omega⟩)),
-        cast_pow (by omega) (hall b (mem_Icc.mpr ⟨hb2, by nlinarith⟩)), one_mul]
-  unfold Erdos770.h
+        (pow_iff (by omega)).1 (hall a (mem_Icc.mpr ⟨ha2, by omega⟩)),
+        (pow_iff (by omega)).1 (hall b (mem_Icc.mpr ⟨hb2, by nlinarith⟩)), one_mul]
+  have upper {k : ℕ} (hk : 2 < k) (hG : ((Icc 2 k).image fun i => i ^ n - 1).gcd id = 1) :
+      Erdos770.h n ≤ k := by
+    apply sInf_le
+    exact ⟨by exact_mod_cast hk, by simpa using hG⟩
   constructor
-  · intro h; by_contra hnp
-    have : n + 1 ≤ n := by
-      exact_mod_cast h.symm.le.trans (sInf_le ⟨(by exact_mod_cast hn : (2 : ℕ∞) < (n : ℕ)), by
-        rw [ENat.toNat_natCast]; exact gcd_one le_rfl fun _ => hnp⟩)
-    omega
+  · intro he
+    by_contra hnp
+    have h := upper hn (gcd_one le_rfl fun _ => hnp)
+    rw [he] at h
+    exact (not_le_of_gt (by exact_mod_cast Nat.lt_succ_self n)) h
   · intro hp
-    apply le_antisymm
-    · refine sInf_le ⟨(by exact_mod_cast (by omega : 2 < n + 1) : (2 : ℕ∞) < ((n + 1 : ℕ) : ℕ∞)), ?_⟩
-      change ((Icc 2 ((n + 1 : ℕ) : ℕ∞).toNat).image fun i => i ^ n - 1).gcd id = 1
-      rw [ENat.toNat_natCast]; exact gcd_one (by omega) (by omega)
-    · refine le_sInf fun m ⟨hm2, hmg⟩ => ?_
-      cases m with
-      | top => exact le_top
-      | coe k =>
-        rw [ENat.toNat_natCast] at hmg
-        have hk2 : 2 < k := by exact_mod_cast hm2
-        by_contra hc
-        have hkn : k ≤ n := by by_contra h4; exact hc (by exact_mod_cast (by omega : n + 1 ≤ k))
-        have : Fact (n + 1).Prime := ⟨hp⟩
-        have hd : n + 1 ∣ ((Icc 2 k).image fun i => i ^ n - 1).gcd id := Finset.dvd_gcd fun b hb => by
-          obtain ⟨i, hi, rfl⟩ := mem_image.mp hb; rw [mem_Icc] at hi
-          have hi0 : ((i : ℕ) : ZMod (n + 1)) ≠ 0 := fun h0 => by
-            have := Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ _).mp h0); omega
-          have h1 := ZMod.pow_card_sub_one_eq_one hi0
-          rw [Nat.add_sub_cancel] at h1
-          dsimp only [id_eq]
-          rw [← ZMod.natCast_eq_zero_iff, Nat.cast_sub (Nat.one_le_pow _ _ (by omega)), sub_eq_zero]
-          exact_mod_cast h1
-        rw [hmg] at hd; have := Nat.dvd_one.mp hd; omega
+    have : Fact (n + 1).Prime := ⟨hp⟩
+    refine le_antisymm (upper (k := n + 1) (by omega) (gcd_one (by omega) (by omega))) ?_
+    refine le_sInf fun m ⟨_, hm⟩ => ?_
+    cases m with
+    | top => exact le_top
+    | coe k =>
+      by_contra! h
+      have hk : k < n + 1 := by exact_mod_cast h
+      have hd : n + 1 ∣ ((Icc 2 k).image fun i => i ^ n - 1).gcd id := dvd_gcd fun b hb => by
+        obtain ⟨i, hi, rfl⟩ := mem_image.mp hb
+        rw [mem_Icc] at hi
+        refine (pow_iff (by omega)).2 ?_
+        have hi0 : (i : ZMod (n + 1)) ≠ 0 := fun hz => by
+          have := Nat.le_of_dvd (by omega) ((ZMod.natCast_eq_zero_iff _ _).1 hz)
+          omega
+        simpa using ZMod.pow_card_sub_one_eq_one hi0
+      rw [ENat.toNat_natCast] at hm
+      rw [hm] at hd
+      have := Nat.dvd_one.mp hd
+      omega
