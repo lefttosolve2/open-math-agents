@@ -56,20 +56,6 @@ lemma erase_mem {n : ℕ} {B : Finset ℝ²} (hB : B ∈ separatedSets (n + 1)) 
     simp
   · intro x hx y hy hxy
     exact sep_dist hB (Finset.mem_of_mem_erase hx) (Finset.mem_of_mem_erase hy) hxy
-
-/-- Step 1: deletions are minimisers. -/
-lemma erase_isMinimiser {n : ℕ} {B : Finset ℝ²} (hB : B ∈ separatedSets (n + 1))
-    (hmin : ∀ C ∈ separatedSets n, Metric.diam (B : Set ℝ²) ≤ Metric.diam (C : Set ℝ²))
-    {p : ℝ²} (hp : p ∈ B) : IsMinimiser n (B.erase p) := by
-  refine ⟨erase_mem hB hp, ?_⟩
-  rw [isMinOn_iff]
-  intro C hC
-  have h1 : Metric.diam ((B.erase p : Finset ℝ²) : Set ℝ²) ≤ Metric.diam (B : Set ℝ²) :=
-    Metric.diam_mono (Finset.coe_subset.mpr (Finset.erase_subset p B))
-      B.finite_toSet.isBounded
-  exact h1.trans (hmin C hC)
-
-/-- Congruent finite sets have the same sum of squared distances. -/
 lemma sumsq_congr {X Y : Finset ℝ²} (h : Congruent X Y) :
     ∑ x ∈ X, ∑ y ∈ X, dist x y ^ 2 = ∑ x ∈ Y, ∑ y ∈ Y, dist x y ^ 2 := by
   obtain ⟨f, hf⟩ := h
@@ -154,37 +140,6 @@ lemma centroid_sq (N s x d : ℝ) (hN : 0 < N) (h : |N * x - s| ≤ N * d) :
   have h2 : |x - s / N| ≤ d := le_of_mul_le_mul_left h' hN
   have h3 := abs_le.mp h2
   exact sq_le_sq' h3.1 h3.2
-
-/-- Step 2: if all one-point deletions are congruent, the points lie on a circle whose
-squared radius is at most twice the squared diameter. -/
-lemma exists_center (B : Finset ℝ²) (hne : B.Nonempty)
-    (hcong : ∀ p ∈ B, ∀ q ∈ B, Congruent (B.erase p) (B.erase q)) :
-    ∃ cx cy ρ : ℝ, (∀ p ∈ B, (p 0 - cx) ^ 2 + (p 1 - cy) ^ 2 = ρ) ∧
-      ρ ≤ 2 * Metric.diam (B : Set ℝ²) ^ 2 := by
-  obtain ⟨p₀, hp₀⟩ := hne
-  have hN : (0 : ℝ) < (B.card : ℝ) := by
-    exact_mod_cast Finset.card_pos.mpr ⟨p₀, hp₀⟩
-  have hg : ∀ p ∈ B, ∀ q ∈ B, ∑ y ∈ B, dist p y ^ 2 = ∑ y ∈ B, dist q y ^ 2 := by
-    intro p hp q hq
-    have h1 := sumsq_congr (hcong p hp q hq)
-    rw [sumsq_erase hp, sumsq_erase hq] at h1
-    linarith
-  have key : ∀ p ∈ B, ∀ q ∈ B,
-      (p 0 - (∑ y ∈ B, y 0) / (B.card : ℝ)) ^ 2 + (p 1 - (∑ y ∈ B, y 1) / (B.card : ℝ)) ^ 2
-        = (q 0 - (∑ y ∈ B, y 0) / (B.card : ℝ)) ^ 2
-          + (q 1 - (∑ y ∈ B, y 1) / (B.card : ℝ)) ^ 2 := by
-    intro p hp q hq
-    have h := hg p hp q hq
-    rw [g_expand, g_expand] at h
-    exact center_alg _ _ _ _ _ _ _ _ hN h
-  refine ⟨(∑ y ∈ B, y 0) / (B.card : ℝ), (∑ y ∈ B, y 1) / (B.card : ℝ),
-    (p₀ 0 - (∑ y ∈ B, y 0) / (B.card : ℝ)) ^ 2
-      + (p₀ 1 - (∑ y ∈ B, y 1) / (B.card : ℝ)) ^ 2, fun p hp => key p hp p₀ hp₀, ?_⟩
-  have h0 := centroid_sq _ _ _ _ hN (centroid_coord B p₀ hp₀ 0)
-  have h1 := centroid_sq _ _ _ _ hN (centroid_coord B p₀ hp₀ 1)
-  linarith
-
-/-- Step 3, one class: points on a circle with `|u| ≤ v`, pairwise at distance at least 1. -/
 lemma class_card {ι : Type*} (F : Finset ι) (u v : ι → ℝ) (ρ : ℝ)
     (h1 : ∀ i ∈ F, |u i| ≤ v i) (h2 : ∀ i ∈ F, u i ^ 2 + v i ^ 2 = ρ)
     (h3 : ∀ i ∈ F, ∀ j ∈ F, i ≠ j → 1 ≤ (u i - u j) ^ 2 + (v i - v j) ^ 2) :
