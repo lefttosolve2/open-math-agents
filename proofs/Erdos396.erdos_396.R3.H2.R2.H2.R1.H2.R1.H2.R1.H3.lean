@@ -20,11 +20,6 @@ theorem carry_iff : ∀ n p j : ℕ, 0 < p →
     have := (Nat.le_div_iff_mul_le hq).mp h1
     rwa [one_mul] at this
 
-theorem carry_le_log : ∀ n p j : ℕ, p.Prime → 1 ≤ n → p ^ j ≤ 2 * (n % p ^ j) →
-    j ≤ Nat.log p (2 * n) := by
-  intro n p j hp _ h
-  exact Nat.le_log_of_pow_le hp.one_lt (h.trans (Nat.mul_le_mul_left 2 (Nat.mod_le _ _)))
-
 end OMAEzA6de
 
 theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R2_H2_R1_H2_R1_H2_R1.H3 := OMAEzA6de.carry_iff
