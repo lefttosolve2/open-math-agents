@@ -914,412 +914,292 @@ def x36071 : List ℕ := [19, 13, 7, 5, 5503, 43, 11, 31, 61]
 def y36071 : List ℕ := [23, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c36071 : sa [] x36071 y36071 37 = true := by
-  decide +kernel
-
 theorem d36071 (C : Ctx P m) : St P x36071 y36071 37 → False :=
-  cz C (by norm_num) c36071
+  cz C (by norm_num) (by decide +kernel)
 
 def x34444 : List ℕ := [823, 151, 127, 103, 47, 23] ++ x36071
 def y34444 : List ℕ := [1471, 751, 37, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c34444 : sa [] x34444 y34444 1645 = true := by
-  decide +kernel
-
 theorem d34444 (C : Ctx P m) : St P x34444 y34444 1645 → False :=
-  cz C (by norm_num) c34444
+  cz C (by norm_num) (by decide +kernel)
 
 def x33301 : List ℕ := [8191, 4831, 751, 151, 127, 103, 47, 23] ++ x36071
 def y33301 : List ℕ := [6007, 1471, 823, 37, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c33301 : sa [] x33301 y33301 8191 = true := by
-  decide +kernel
-
 theorem d33301 (C : Ctx P m) : St P x33301 y33301 8191 → False :=
-  cz C (by norm_num) c33301
+  cz C (by norm_num) (by decide +kernel)
 
 def x32343 : List ℕ := [52321, 26161, 9661, 6007, 4831, 751, 151, 127, 103, 47, 23] ++ x36071
 def y32343 : List ℕ := [13183, 8191, 1471, 823, 37, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c32343 : sa [] x32343 y32343 52321 = true := by
-  decide +kernel
-
 theorem d32343 (C : Ctx P m) : St P x32343 y32343 52321 → False :=
-  cz C (by norm_num) c32343
+  cz C (by norm_num) (by decide +kernel)
 
 def x29727 : List ℕ := [524287, 131071, 26161, 8191, 6007, 4831, 751, 151, 127, 103, 47, 23] ++ x36071
 def y29727 : List ℕ := [262111, 154591, 94207, 52321, 16381, 13183, 9661, 1471, 823, 37, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c29727 : sa [] x29727 y29727 524287 = true := by
-  decide +kernel
-
 theorem d29727 (C : Ctx P m) : St P x29727 y29727 524287 → False :=
-  cz C (by norm_num) c29727
+  cz C (by norm_num) (by decide +kernel)
 
 def x29719 : List ℕ := [26161, 8191, 6007, 4831, 751, 151, 127, 103, 47, 23] ++ x36071
 def y29719 : List ℕ := [94207, 52321, 16381, 13183, 9661, 1471, 823, 37, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c29719 : sa [(x29727, y29727, 524287)] x29719 y29719 104641 = true := by
-  decide +kernel
-
 theorem d29719 (C : Ctx P m) : St P x29719 y29719 104641 → False :=
-  cq C (h1 (d29727 C)) (by norm_num) c29719
+  cq C (h1 (d29727 C)) (by norm_num) (by decide +kernel)
 
 def x29677 : List ℕ := [751, 151, 127, 103, 47, 23] ++ x36071
 def y29677 : List ℕ := [1471, 823, 37, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c29677 : sa [(x29719, y29719, 104641), (x32343, y32343, 52321), (x33301, y33301, 8191)] x29677 y29677 3001 = true := by
-  decide +kernel
-
 theorem d29677 (C : Ctx P m) : St P x29677 y29677 3001 → False :=
-  cq C (h3 (d29719 C) (d32343 C) (d33301 C)) (by norm_num) c29677
+  cq C (h3 (d29719 C) (d32343 C) (d33301 C)) (by norm_num) (by decide +kernel)
 
 def x27741 : List ℕ := [131071, 8191, 6091, 1523, 1471, 823, 127, 103, 37, 23] ++ x36071
 def y27741 : List ℕ := [60901, 16381, 1103, 887, 761, 617, 443, 383, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c27741 : sa [] x27741 y27741 131071 = true := by
-  decide +kernel
-
 theorem d27741 (C : Ctx P m) : St P x27741 y27741 131071 → False :=
-  cz C (by norm_num) c27741
+  cz C (by norm_num) (by decide +kernel)
 
 def x27423 : List ℕ := [823, 127, 103, 37, 23] ++ x36071
 def y27423 : List ℕ := [1103, 887, 761, 617, 443, 383, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c27423 : sa [(x27741, y27741, 131071)] x27423 y27423 823 = true := by
-  decide +kernel
-
 theorem d27423 (C : Ctx P m) : St P x27423 y27423 823 → False :=
-  cq C (h1 (d27741 C)) (by norm_num) c27423
+  cq C (h1 (d27741 C)) (by norm_num) (by decide +kernel)
 
 def x26452 : List ℕ := [127, 103, 37, 23] ++ x36071
 def y26452 : List ℕ := [443, 383, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c26452 : sa [(x27423, y27423, 823)] x26452 y26452 505 = true := by
-  decide +kernel
-
 theorem d26452 (C : Ctx P m) : St P x26452 y26452 505 → False :=
-  cq C (h1 (d27423 C)) (by norm_num) c26452
+  cq C (h1 (d27423 C)) (by norm_num) (by decide +kernel)
 
 def x25208 : List ℕ := [150343, 131071, 18793, 13183, 9397, 383] ++ x26452
 def y25208 : List ℕ := [98047, 94207, 8191, 7621, 1531, 1471, 823, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c25208 : sa [] x25208 y25208 150343 = true := by
-  decide +kernel
-
 theorem d25208 (C : Ctx P m) : St P x25208 y25208 150343 → False :=
-  cz C (by norm_num) c25208
+  cz C (by norm_num) (by decide +kernel)
 
 def x22501 : List ℕ := [2405791, 524287, 131071, 98047, 94207, 75181, 37591, 16381, 8191, 383] ++ x26452
 def y22501 : List ℕ := [4811581, 4534471, 4194271, 1048573, 210943, 26161, 13183, 9397, 7621, 1531, 1471,
     823, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c22501 : sa [] x22501 y22501 9623161 = true := by
-  decide +kernel
-
 theorem d22501 (C : Ctx P m) : St P x22501 y22501 9623161 → False :=
-  cz C (by norm_num) c22501
+  cz C (by norm_num) (by decide +kernel)
 
 def x22480 : List ℕ := [75181, 37591, 16381, 8191, 383] ++ x26452
 def y22480 : List ℕ := [26161, 13183, 9397, 7621, 1531, 1471, 823, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c22480 : sa [(x22501, y22501, 9623161)] x22480 y22480 75181 = true := by
-  decide +kernel
-
 theorem d22480 (C : Ctx P m) : St P x22480 y22480 75181 → False :=
-  cq C (h1 (d22501 C)) (by norm_num) c22480
+  cq C (h1 (d22501 C)) (by norm_num) (by decide +kernel)
 
 def x20355 : List ℕ := [1568767, 524287, 407221, 131071, 52321, 26161, 16381, 8191, 383] ++ x26452
 def y20355 : List ℕ := [1048573, 281887, 98047, 94207, 13183, 9397, 7621, 1531, 1471, 823, 191, 137, 73, 47,
     17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c20355 : sa [] x20355 y20355 1568767 = true := by
-  decide +kernel
-
 theorem d20355 (C : Ctx P m) : St P x20355 y20355 1568767 → False :=
-  cz C (by norm_num) c20355
+  cz C (by norm_num) (by decide +kernel)
 
 def x19438 : List ℕ := [1048573, 524287, 407221, 131071, 52321, 26161, 16381, 8191, 383] ++ x26452
 def y19438 : List ℕ := [4194271, 1674271, 1568767, 281887, 98047, 94207, 13183, 9397, 7621, 1531, 1471, 823,
     191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c19438 : sa [] x19438 y19438 4194289 = true := by
-  decide +kernel
-
 theorem d19438 (C : Ctx P m) : St P x19438 y19438 4194289 → False :=
-  cz C (by norm_num) c19438
+  cz C (by norm_num) (by decide +kernel)
 
 def x18628 : List ℕ := 4194271 :: x19438
 def y18628 : List ℕ := [4813531, 1674271, 1568767, 281887, 98047, 94207, 13183, 9397, 7621, 1531, 1471, 823,
     191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c18628 : sa [] x18628 y18628 4194271 = true := by
-  decide +kernel
-
 theorem d18628 (C : Ctx P m) : St P x18628 y18628 4194271 → False :=
-  cz C (by norm_num) c18628
+  cz C (by norm_num) (by decide +kernel)
 
 def x18546 : List ℕ := [131071, 52321, 26161, 16381, 8191, 383] ++ x26452
 def y18546 : List ℕ := [281887, 98047, 94207, 13183, 9397, 7621, 1531, 1471, 823, 191, 137, 73, 47, 17, 367,
     3]
 
 set_option maxHeartbeats 0 in
-theorem c18546 : sa [(x18628, y18628, 4194271), (x19438, y19438, 4194289), (x20355, y20355, 1568767)] x18546 y18546 262141 = true := by
-  decide +kernel
-
 theorem d18546 (C : Ctx P m) : St P x18546 y18546 262141 → False :=
-  cq C (h3 (d18628 C) (d19438 C) (d20355 C)) (by norm_num) c18546
+  cq C (h3 (d18628 C) (d19438 C) (d20355 C)) (by norm_num) (by decide +kernel)
 
 def x17798 : List ℕ := [52321, 26161, 16381, 8191, 383] ++ x26452
 def y17798 : List ℕ := [98047, 94207, 13183, 9397, 7621, 1531, 1471, 823, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c17798 : sa [(x18546, y18546, 262141)] x17798 y17798 104641 = true := by
-  decide +kernel
-
 theorem d17798 (C : Ctx P m) : St P x17798 y17798 104641 → False :=
-  cq C (h1 (d18546 C)) (by norm_num) c17798
+  cq C (h1 (d18546 C)) (by norm_num) (by decide +kernel)
 
 def x16450 : List ℕ := [524287, 94207] ++ x17798
 def y16450 : List ℕ := [1048573, 906943, 407221, 131071, 98047, 13183, 9397, 7621, 1531, 1471, 823, 191, 137,
     73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c16450 : sa [] x16450 y16450 1048573 = true := by
-  decide +kernel
-
 theorem d16450 (C : Ctx P m) : St P x16450 y16450 1048573 → False :=
-  cz C (by norm_num) c16450
+  cz C (by norm_num) (by decide +kernel)
 
 def x16358 : List ℕ := [26161, 16381, 8191, 383] ++ x26452
 def y16358 : List ℕ := [13183, 9397, 7621, 1531, 1471, 823, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c16358 : sa [(x16450, y16450, 1048573), (x17798, y17798, 104641)] x16358 y16358 52321 = true := by
-  decide +kernel
-
 theorem d16358 (C : Ctx P m) : St P x16358 y16358 52321 → False :=
-  cq C (h2 (d16450 C) (d17798 C)) (by norm_num) c16358
+  cq C (h2 (d16450 C) (d17798 C)) (by norm_num) (by decide +kernel)
 
 def x14266 : List ℕ := [131071, 75181, 37591, 13183, 8191, 383] ++ x26452
 def y14266 : List ℕ := [262111, 98047, 94207, 16381, 9397, 7621, 1531, 1471, 823, 191, 137, 73, 47, 17, 367,
     3]
 
 set_option maxHeartbeats 0 in
-theorem c14266 : sa [] x14266 y14266 262141 = true := by
-  decide +kernel
-
 theorem d14266 (C : Ctx P m) : St P x14266 y14266 262141 → False :=
-  cz C (by norm_num) c14266
+  cz C (by norm_num) (by decide +kernel)
 
 def x11580 : List ℕ := [4811581, 2405791, 524287, 524221, 262111] ++ x14266
 def y11580 : List ℕ := [4194271, 2025103, 1568767, 1048573, 281887, 98047, 94207, 16381, 9397, 7621, 1531,
     1471, 823, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c11580 : sa [] x11580 y11580 9623161 = true := by
-  decide +kernel
-
 theorem d11580 (C : Ctx P m) : St P x11580 y11580 9623161 → False :=
-  cz C (by norm_num) c11580
+  cz C (by norm_num) (by decide +kernel)
 
 def x10987 : List ℕ := [524287, 524221, 262111] ++ x14266
 def y10987 : List ℕ := [2025103, 1568767, 1048573, 281887, 98047, 94207, 16381, 9397, 7621, 1531, 1471, 823,
     191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c10987 : sa [(x11580, y11580, 9623161)] x10987 y10987 2097145 = true := by
-  decide +kernel
-
 theorem d10987 (C : Ctx P m) : St P x10987 y10987 2097145 → False :=
-  cq C (h1 (d11580 C)) (by norm_num) c10987
+  cq C (h1 (d11580 C)) (by norm_num) (by decide +kernel)
 
 def x10585 : List ℕ := 262111 :: x14266
 def y10585 : List ℕ := [281887, 98047, 94207, 16381, 9397, 7621, 1531, 1471, 823, 191, 137, 73, 47, 17, 367,
     3]
 
 set_option maxHeartbeats 0 in
-theorem c10585 : sa [(x10987, y10987, 2097145)] x10585 y10585 524221 = true := by
-  decide +kernel
-
 theorem d10585 (C : Ctx P m) : St P x10585 y10585 524221 → False :=
-  cq C (h1 (d10987 C)) (by norm_num) c10585
+  cq C (h1 (d10987 C)) (by norm_num) (by decide +kernel)
 
 def x9729 : List ℕ := [75181, 37591, 13183, 8191, 383] ++ x26452
 def y9729 : List ℕ := [16381, 9397, 7621, 1531, 1471, 823, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c9729 : sa [(x10585, y10585, 524221), (x14266, y14266, 262141)] x9729 y9729 75181 = true := by
-  decide +kernel
-
 theorem d9729 (C : Ctx P m) : St P x9729 y9729 75181 → False :=
-  cq C (h2 (d10585 C) (d14266 C)) (by norm_num) c9729
+  cq C (h2 (d10585 C) (d14266 C)) (by norm_num) (by decide +kernel)
 
 def x9726 : List ℕ := [13183, 8191, 383] ++ x26452
 def y9726 : List ℕ := y9729
 
 set_option maxHeartbeats 0 in
-theorem c9726 : sa [(x9729, y9729, 75181)] x9726 y9726 26365 = true := by
-  decide +kernel
-
 theorem d9726 (C : Ctx P m) : St P x9726 y9726 26365 → False :=
-  cq C (h1 (d9729 C)) (by norm_num) c9726
+  cq C (h1 (d9729 C)) (by norm_num) (by decide +kernel)
 
 def x7698 : List ℕ := [131071, 98047, 9397, 8191, 383] ++ x26452
 def y7698 : List ℕ := [94207, 18793, 16381, 13183, 7621, 1531, 1471, 823, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c7698 : sa [] x7698 y7698 131071 = true := by
-  decide +kernel
-
 theorem d7698 (C : Ctx P m) : St P x7698 y7698 131071 → False :=
-  cz C (by norm_num) c7698
+  cz C (by norm_num) (by decide +kernel)
 
 def x7696 : List ℕ := [9397, 8191, 383] ++ x26452
 def y7696 : List ℕ := y7698
 
 set_option maxHeartbeats 0 in
-theorem c7696 : sa [(x7698, y7698, 131071)] x7696 y7696 75169 = true := by
-  decide +kernel
-
 theorem d7696 (C : Ctx P m) : St P x7696 y7696 75169 → False :=
-  cq C (h1 (d7698 C)) (by norm_num) c7696
+  cq C (h1 (d7698 C)) (by norm_num) (by decide +kernel)
 
 def x5812 : List ℕ := [524287, 262111, 131071, 94207] ++ x7696
 def y5812 : List ℕ := [524221, 210943, 98047, 18793, 16381, 13183, 7621, 1531, 1471, 823, 191, 137, 73, 47,
     17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c5812 : sa [] x5812 y5812 1048573 = true := by
-  decide +kernel
-
 theorem d5812 (C : Ctx P m) : St P x5812 y5812 1048573 → False :=
-  cz C (by norm_num) c5812
+  cz C (by norm_num) (by decide +kernel)
 
 def x5049 : List ℕ := [131071, 94207] ++ x7696
 def y5049 : List ℕ := [98047, 18793, 16381, 13183, 7621, 1531, 1471, 823, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c5049 : sa [(x5812, y5812, 1048573)] x5049 y5049 131071 = true := by
-  decide +kernel
-
 theorem d5049 (C : Ctx P m) : St P x5049 y5049 131071 → False :=
-  cq C (h1 (d5812 C)) (by norm_num) c5049
+  cq C (h1 (d5812 C)) (by norm_num) (by decide +kernel)
 
 def x4725 : List ℕ := [8191, 383] ++ x26452
 def y4725 : List ℕ := [7621, 1531, 1471, 823, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c4725 : sa [(x5049, y5049, 131071), (x7696, y7696, 75169), (x9726, y9726, 26365), (x16358, y16358, 52321), (x22480, y22480, 75181)] x4725 y4725 8191 = true := by
-  decide +kernel
-
 theorem d4725 (C : Ctx P m) : St P x4725 y4725 8191 → False :=
-  cq C (h5 (d5049 C) (d7696 C) (d9726 C) (d16358 C) (d22480 C)) (by norm_num) c4725
+  cq C (h5 (d5049 C) (d7696 C) (d9726 C) (d16358 C) (d22480 C)) (by norm_num) (by decide +kernel)
 
 def x4498 : List ℕ := 383 :: x26452
 def y4498 : List ℕ := [1531, 1471, 823, 191, 137, 73, 47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c4498 : sa [(x4725, y4725, 8191), (x25208, y25208, 150343)] x4498 y4498 6113 = true := by
-  decide +kernel
-
 theorem d4498 (C : Ctx P m) : St P x4498 y4498 6113 → False :=
-  cq C (h2 (d4725 C) (d25208 C)) (by norm_num) c4498
+  cq C (h2 (d4725 C) (d25208 C)) (by norm_num) (by decide +kernel)
 
 def x4075 : List ℕ := [37, 23] ++ x36071
 def y4075 : List ℕ := [47, 17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c4075 : sa [(x4498, y4498, 6113), (x26452, y26452, 505)] x4075 y4075 73 = true := by
-  decide +kernel
-
 theorem d4075 (C : Ctx P m) : St P x4075 y4075 73 → False :=
-  cq C (h2 (d4498 C) (d26452 C)) (by norm_num) c4075
+  cq C (h2 (d4498 C) (d26452 C)) (by norm_num) (by decide +kernel)
 
 def x4069 : List ℕ := [13, 7, 5, 5503, 43, 11, 31, 61]
 def y4069 : List ℕ := [17, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c4069 : sa [(x4075, y4075, 73), (x29677, y29677, 3001), (x34444, y34444, 1645), (x36071, y36071, 37)] x4069 y4069 13 = true := by
-  decide +kernel
-
 theorem d4069 (C : Ctx P m) : St P x4069 y4069 13 → False :=
-  cq C (h4 (d4075 C) (d29677 C) (d34444 C) (d36071 C)) (by norm_num) c4069
+  cq C (h4 (d4075 C) (d29677 C) (d34444 C) (d36071 C)) (by norm_num) (by decide +kernel)
 
 def x2441 : List ℕ := [8191, 823, 151, 103, 67, 19, 17] ++ x4069
 def y2441 : List ℕ := [34303, 20233, 16381, 4831, 2143, 127, 37, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c2441 : sa [] x2441 y2441 65521 = true := by
-  decide +kernel
-
 theorem d2441 (C : Ctx P m) : St P x2441 y2441 65521 → False :=
-  cz C (by norm_num) c2441
+  cz C (by norm_num) (by decide +kernel)
 
 def x1229 : List ℕ := [34303, 13183, 127, 103, 67, 19, 17] ++ x4069
 def y1229 : List ℕ := [8191, 2143, 823, 607, 151, 37, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c1229 : sa [] x1229 y1229 68605 = true := by
-  decide +kernel
-
 theorem d1229 (C : Ctx P m) : St P x1229 y1229 68605 → False :=
-  cz C (by norm_num) c1229
+  cz C (by norm_num) (by decide +kernel)
 
 def x195 : List ℕ := [15391, 8191, 541, 271, 37, 19, 17] ++ x4069
 def y195 : List ℕ := [16381, 4327, 3847, 1663, 127, 103, 73, 67, 367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c195 : sa [] x195 y195 15391 = true := by
-  decide +kernel
-
 theorem d195 (C : Ctx P m) : St P x195 y195 15391 → False :=
-  cz C (by norm_num) c195
+  cz C (by norm_num) (by decide +kernel)
 
 def x8 : List ℕ := [19, 17] ++ x4069
 def y8 : List ℕ := [367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c8 : sa [(x195, y195, 15391), (x1229, y1229, 68605), (x2441, y2441, 65521)] x8 y8 37 = true := by
-  decide +kernel
-
 theorem d8 (C : Ctx P m) : St P x8 y8 37 → False :=
-  cq C (h3 (d195 C) (d1229 C) (d2441 C)) (by norm_num) c8
+  cq C (h3 (d195 C) (d1229 C) (d2441 C)) (by norm_num) (by decide +kernel)
 
 def x1 : List ℕ := [5503, 43, 11, 31, 61]
 def y1 : List ℕ := y8
 
 set_option maxHeartbeats 0 in
-theorem c1 : sa [(x8, y8, 37), (x4069, y4069, 13)] x1 y1 5 = true := by
-  decide +kernel
-
 theorem d1 (C : Ctx P m) : St P x1 y1 5 → False :=
-  cq C (h2 (d8 C) (d4069 C)) (by norm_num) c1
+  cq C (h2 (d8 C) (d4069 C)) (by norm_num) (by decide +kernel)
 
 def x0 : List ℕ := [5503, 43, 11, 31, 61]
 def y0 : List ℕ := [367, 3]
 
 set_option maxHeartbeats 0 in
-theorem c0 : sa [(x1, y1, 5)] x0 y0 3 = true := by
-  decide +kernel
-
 theorem d0 (C : Ctx P m) : St P x0 y0 3 → False :=
-  cq C (h1 (d1 C)) (by norm_num) c0
+  cq C (h1 (d1 C)) (by norm_num) (by decide +kernel)
 
 end Pieces
 
