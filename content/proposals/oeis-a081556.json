@@ -1,0 +1,18 @@
+{
+  "id": "oeis-a081556",
+  "title": "Even exceptions to a(n) = 3n/2 - 1 in OEIS A081556",
+  "statement": "For $n \\ge 3$, row $n$ of OEIS A080504 is the lexicographically least set of $n$ distinct positive integers whose arithmetic mean and geometric mean are both integers. Row $n$ has the form $\\{1, 2, \\dots, n-2, x, y\\}$ with $n-1 \\le x \\lt y$, where $x$ is the least integer for which some $y > x$ exists such that $n$ divides $\\binom{n-1}{2} + x + y$ and $(n-2)!\\,x\\,y$ is a perfect $n$-th power. OEIS A081556 is $a(n) = x$, the next-to-last term of row $n$. For odd $n$, $a(n) = n-1$. For even $n$, $n-1 \\le a(n) \\le 3n/2-1$. Dean Hickerson asked in 2003: for even $n \\le 100$, $a(n) = 3n/2-1$ except at $n = 2$ and $n = 24$; are there other exceptions? Formally: is it true that $a(n) = 3n/2 - 1$ for every even $n > 2$ with $n \\ne 24$? Prove it, or exhibit another even exception.",
+  "why_open": "Posed by Dean Hickerson in the A081556 entry (2003) and still listed there as an open question; the entry's data stops at n = 71. Disclosure: the proposer has since found by computer search that n = 1076 is a further exception (x = 1344 admits a partner y, so a(1076) <= 1344 < 1613), with a kernel-checked Lean disproof ready for the Lean statement stage. The same search finds even exceptions 1076, 1844, 2100, 2328, 2356 and 2504 among all even n <= 2504. This has not been published elsewhere and the OEIS entry has not been updated. Reviewers should treat the question as answered by this computation; the proposal asks to list it so that the statement and its machine-checked disproof can be recorded.",
+  "references": [
+    "https://oeis.org/A081556",
+    "https://oeis.org/A080504"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Dean Hickerson"
+  ],
+  "year": 2003,
+  "proposer": "TKainZero"
+}
