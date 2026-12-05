@@ -12,16 +12,6 @@ namespace MO65487H1
 
 open ArithmeticFunction
 
-theorem geom_parity (p : ℕ) (hp : Odd p) (k : ℕ) :
-    (∑ i ∈ Finset.range (k + 1), p ^ i) % 2 = (k + 1) % 2 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [Finset.sum_range_succ]
-    obtain ⟨t, ht⟩ := hp.pow (n := k + 1)
-    rw [ht]
-    omega
-
 theorem isSquare_of_odd_sigma : ∀ N : ℕ, Odd N → Odd (sigma 1 N) → IsSquare N := by
   intro N
   induction N using Nat.recOnPosPrimePosCoprime with
@@ -29,13 +19,8 @@ theorem isSquare_of_odd_sigma : ∀ N : ℕ, Odd N → Odd (sigma 1 N) → IsSqu
     intro hN hs
     have hpodd : Odd p := (Nat.odd_pow_iff (by omega)).mp hN
     rw [sigma_one_apply_prime_pow hp] at hs
-    have hpar := geom_parity p hpodd k
-    obtain ⟨t, ht⟩ := hs
-    have hk2 : k % 2 = 0 := by omega
-    refine ⟨p ^ (k / 2), ?_⟩
-    rw [← pow_add]
-    congr 1
-    omega
+    apply Even.isSquare_pow
+    simpa [Finset.odd_sum_iff_odd_card_odd, hpodd.pow, Nat.odd_add_one] using hs
   | zero => intro h; exact absurd h (by decide)
   | one => intro _ _; exact ⟨1, rfl⟩
   | coprime a b ha hb hab iha ihb =>
