@@ -8,10 +8,9 @@ theorem mo393323_fin {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X] [Com
     {i : ι | Continuous (b.coord i)}.Finite := by
   classical
   by_contra hinf
-  obtain ⟨e, he⟩ : ∃ e : ℕ → ι, Function.Injective e ∧ ∀ n, Continuous (b.coord (e n)) := by
+  obtain ⟨e, hinj, hcont⟩ : ∃ e : ℕ → ι, Function.Injective e ∧ ∀ n, Continuous (b.coord (e n)) := by
     let f := (Set.Infinite.natEmbedding _ hinf)
     exact ⟨fun n => (f n : ι), fun a c h => f.injective (Subtype.ext h), fun n => (f n).2⟩
-  obtain ⟨hinj, hcont⟩ := he
   let C : ℕ → X →L[ℝ] ℝ := fun n => ⟨b.coord (e n), hcont n⟩
   let t : ℕ → ℝ := fun n => (1 / 2 : ℝ) ^ n / (‖b (e n)‖ + 1)
   have ht : ∀ n, 0 < t n := fun n => by positivity
@@ -55,19 +54,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_393323.main := by
     by_contra h
     rw [not_infinite_iff_finite] at h
     exact hX (Module.Finite.of_basis b0)
-  set S := {i : ι | Continuous (b0.coord i)} with hSdef
+  set S := {i : ι | Continuous (b0.coord i)}
   have hSfin : S.Finite := mo393323_fin b0
   have hScinf : Sᶜ.Infinite := hSfin.infinite_compl
   -- an injection from S into its complement
+  have hSf : Finite S := hSfin.to_subtype
   obtain ⟨v, hvinj, hvS⟩ : ∃ v : S → ι, Function.Injective v ∧ ∀ j, v j ∉ S := by
-    have : Finite S := hSfin.to_subtype
     have : Infinite (Sᶜ : Set ι) := hScinf.to_subtype
     obtain ⟨n, ⟨eqv⟩⟩ := Finite.exists_equiv_fin S
     let N := Infinite.natEmbedding (Sᶜ : Set ι)
     refine ⟨fun j => (N (eqv j : ℕ) : ι), fun a c h => ?_, fun j => (N _).2⟩
     have h1 := N.injective (Subtype.ext h)
     exact eqv.injective (Fin.ext h1)
-  have hSf : Finite S := hSfin.to_subtype
   have : Fintype S := Fintype.ofFinite S
   have hvb : ∀ (j k : S), b0.coord (v j) (b0 (k : ι)) = 0 := by
     intro j k
@@ -121,11 +119,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_393323.main := by
       rw [if_neg]
       intro h; exact hk (h ▸ j.2)
   intro hc
-  have hc' : Continuous (fun x => b0.coord k x - (if hk : k ∈ S then b0.coord (v ⟨k, hk⟩) x else 0)) := by
-    have : (fun x => b1.reindexRange.coord ⟨b1 k, Set.mem_range_self k⟩ x) =
-        (fun x => b0.coord k x - (if hk : k ∈ S then b0.coord (v ⟨k, hk⟩) x else 0)) :=
-      funext hfun
-    rw [← this]; exact hc
+  have hc' := (continuous_congr hfun).1 hc
   by_cases hk : k ∈ S
   · simp only [dif_pos hk] at hc'
     apply hvS ⟨k, hk⟩

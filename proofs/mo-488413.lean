@@ -7,7 +7,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_488413.main := by
     ((F.D₂.comp F.s).comp F.W.subtype).codRestrict F.A
       (fun x => Submodule.mem_sup_left ⟨x, x.property, rfl⟩)
   have hs (x : F.C₂) : F.p₂ (F.s x) = x := LinearMap.congr_fun F.lift₂ x
-  have hL (x : F.W) : (L x : F.T₃) = F.D₂ (F.s x) := rfl
   have hE : F.E ≤ (F.R.comap F.A.subtype).comap L := by
     intro x hx
     change (x : F.C₂) ∈ F.b₁.range at hx
@@ -19,14 +18,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_488413.main := by
       rw [map_sub, hs, show F.p₂ (F.D₁ u) = F.b₁ (F.p₁ u) from
         LinearMap.congr_fun F.comm₁ u, hv, sub_self]
     · rw [map_sub, show F.D₂ (F.D₁ u) = 0 from LinearMap.congr_fun F.sqD u,
-        sub_zero, hL]
+        sub_zero]
+      rfl
   let δ := F.E.mapQ (F.R.comap F.A.subtype) L hE
   have hδ (x : F.W) : δ (Submodule.Quotient.mk x) = Submodule.Quotient.mk (L x) := rfl
   have hz (x : F.W) : δ (Submodule.Quotient.mk x) = 0 ↔ F.D₂ (F.s x) ∈ F.R := by
     rw [hδ, Submodule.Quotient.mk_eq_zero]
     rfl
   have hf (z : F.Z) : F.f (Submodule.Quotient.mk z) = Submodule.Quotient.mk (F.proj z) := rfl
-  have hp (z : F.Z) : (F.proj z : F.C₂) = F.p₂ z := rfl
   have hex : Function.Exact F.f δ := by
     intro q
     obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective F.E q
@@ -47,7 +46,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_488413.main := by
         refine ⟨F.s (F.p₂ z) - z, ?_, ?_⟩
         · change F.p₂ (F.s (F.p₂ z) - z) = 0
           rw [map_sub, hs, sub_self]
-        · rw [map_sub, show F.D₂ z = 0 from z.property, sub_zero, hp]
+        · rw [map_sub, show F.D₂ z = 0 from z.property, sub_zero]
+          rfl
       exact (hz x).1 (by rw [← hq, hf, hzero])
   have hsur : Function.Surjective δ := by
     intro q
@@ -60,20 +60,11 @@ theorem OMA.solution : type_of% @OMA.S_mo_488413.main := by
     simpa using F.R.neg_mem hw
   have hcond : Function.Surjective F.f ↔ ∀ x : F.C₂, F.b₂ x = 0 →
       ∃ y : F.T₂, F.p₂ y = 0 ∧ F.D₂ y = F.D₂ (F.s x) := by
-    constructor
-    · intro h x hx
-      exact (hz ⟨x, hx⟩).1 ((hex _).2 (h _))
-    · intro h q
-      obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective F.E q
-      exact (hex _).1 ((hz x).2 (h x x.property))
+    refine ⟨fun h x hx => (hz ⟨x, hx⟩).1 ((hex _).2 (h _)), fun h q => ?_⟩
+    obtain ⟨x, rfl⟩ := Submodule.Quotient.mk_surjective F.E q
+    exact (hex _).1 ((hz x).2 (h x x.property))
   refine ⟨δ, fun x => hδ x, hex, hsur, ?_, hcond⟩
   rw [hcond]
-  constructor
-  · intro h
-    apply le_antisymm _ le_sup_right
-    apply sup_le _ le_rfl
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  · intro h x hx
-    have hm : F.D₂ (F.s x) ∈ F.A := Submodule.mem_sup_left ⟨x, hx, rfl⟩
-    rwa [h] at hm
+  refine ⟨fun h => sup_eq_right.2 ?_, fun h x hx => sup_eq_right.1 h ⟨x, hx, rfl⟩⟩
+  rintro _ ⟨x, hx, rfl⟩
+  exact h x hx

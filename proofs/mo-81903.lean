@@ -5,21 +5,8 @@ namespace OMA.S_mo_81903
 lemma singleton_power {a q : ℕ} (ha : a ≠ 0)
     (hs : a.factorization.support = {q}) :
     q ^ a.factorization q = a := by
-  have he : a.factorization = Finsupp.single q (a.factorization q) := by
-    ext x
-    by_cases hx : q = x
-    · subst x
-      simp
-    · have hn : x ∉ a.factorization.support := by
-        rw [hs, Finset.mem_singleton]
-        exact Ne.symm hx
-      have hz : a.factorization x = 0 := by
-        apply Classical.not_not.mp
-        intro hne
-        exact hn (Finsupp.mem_support_iff.mpr hne)
-      simp [Finsupp.single_apply, hx, hz]
   have h := Nat.prod_factorization_pow_eq_self ha
-  rw [he, Finsupp.prod_single_index] at h
+  rw [(Finsupp.support_eq_singleton.1 hs).2, Finsupp.prod_single_index] at h
   · exact h
   · simp
 end OMA.S_mo_81903
