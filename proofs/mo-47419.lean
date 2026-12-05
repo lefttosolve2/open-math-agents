@@ -2,7 +2,12 @@ import OMAStatements.S_mo_47419
 import Mathlib
 
 /-!
-Poonen's family `𝒜³` on `{0, …, 8}`: counterexample to a naive union-closed conjecture variant.
+Poonen's family `𝒜³` on the ground set `{0, …, 8}`: with `K = {0, 1, 2}` and `R = {3, …, 8}`,
+it consists of `K`, the sets `S ∪ (R \ {r})` for `S ∈ {∅, {i}, K}` and `r` one of the two
+elements `2i + 3, 2i + 4` attached to `i ∈ K`, and the sets `S ∪ R` for `S ⊆ K`. It has 27
+members, is union-closed, its unique smallest non-empty member is `K`, and each element of `K`
+lies in only 13 members.
+All three properties are checked by `decide`, as in the merged proof.
 -/
 
 def fam : Finset (Finset (Fin 9)) :=
@@ -16,18 +21,5 @@ def fam : Finset (Finset (Fin 9)) :=
     {0, 1, 2, 3, 4, 5, 6, 7, 8}}
 
 set_option maxRecDepth 100000 in
-theorem fam_closed : ∀ S ∈ fam, ∀ T ∈ fam, S ∪ T ∈ fam := by decide +kernel
-
-set_option maxRecDepth 100000 in
-theorem fam_min : ∀ T ∈ fam, T.Nonempty → ({0, 1, 2} : Finset (Fin 9)).card ≤ T.card := by
-  decide
-
-set_option maxRecDepth 100000 in
-theorem fam_rare : ∀ x ∈ ({0, 1, 2} : Finset (Fin 9)),
-    2 * (fam.filter (fun T => x ∈ T)).card < fam.card := by decide
-
-theorem OMA.solution : type_of% @OMA.S_mo_47419.main := by
-  intro h
-  obtain ⟨x, hx, hle⟩ := h 9 fam fam_closed {0, 1, 2} (by decide) (by decide) fam_min
-  have := fam_rare x hx
-  omega
+theorem OMA.solution : type_of% @OMA.S_mo_47419.main := fun h =>
+  absurd (h 9 fam (by decide +kernel) {0, 1, 2} (by decide) (by decide) (by decide)) (by decide)
