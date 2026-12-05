@@ -4,9 +4,6 @@ namespace OMA.S_oeis_a308034
 
 open Finset PowerSeries
 
-
-
-
 lemma mem_parts {n : ℕ} {t : ℕ × ℕ × ℕ} :
     t ∈ parts n ↔ 1 ≤ t.1 ∧ t.1 ≤ t.2.1 ∧ t.2.1 ≤ t.2.2 ∧ t.1 + t.2.1 + t.2.2 = n := by
   simp only [parts, mem_filter, mem_product, mem_Icc]
@@ -255,54 +252,21 @@ lemma a_small : a 0 = 0 ∧ a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 0 ∧ a 4 = 0 ∧ a 5 
   refine ⟨rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     rw [a_eq_af _ (by norm_num)] <;> decide
 
-/-- Barker's g.f. as an identity in Q[[x]]. -/
-theorem gf_eq : gf = X ^ 5 * (2 - 3 * X + 6 * X ^ 2 - 6 * X ^ 3 + 6 * X ^ 4 - 3 * X ^ 5) *
-    ((1 - X) ^ 3 * (1 + X) * (1 - X + X ^ 2) * (1 + X ^ 2) * (1 + X + X ^ 2))⁻¹ := by
-  set D : ℚ⟦X⟧ := (1 - X) ^ 3 * (1 + X) * (1 - X + X ^ 2) * (1 + X ^ 2) * (1 + X + X ^ 2) with hD
-  have hden : constantCoeff D ≠ 0 := by rw [hD]; simp
-  have key : gf * D = X ^ 5 * (2 - 3 * X + 6 * X ^ 2 - 6 * X ^ 3 + 6 * X ^ 4 - 3 * X ^ 5) := by
-    have e : gf * D = gf - C 2 * (gf * X ^ 1) + C 2 * (gf * X ^ 2) - C 2 * (gf * X ^ 3) +
-        gf * X ^ 4 - gf * X ^ 6 + C 2 * (gf * X ^ 7) - C 2 * (gf * X ^ 8) + C 2 * (gf * X ^ 9) -
-        gf * X ^ 10 := by
-      rw [hD]; simp only [map_ofNat]; ring
-    have en : (X : ℚ⟦X⟧) ^ 5 * (2 - 3 * X + 6 * X ^ 2 - 6 * X ^ 3 + 6 * X ^ 4 - 3 * X ^ 5) =
-        C 2 * X ^ 5 - C 3 * X ^ 6 + C 6 * X ^ 7 - C 6 * X ^ 8 + C 6 * X ^ 9 - C 3 * X ^ 10 := by
-      simp only [map_ofNat]; ring
-    rw [e, en]
-    ext n
-    simp only [map_sub, map_add, coeff_mul_X_pow', coeff_gf, coeff_C_mul, coeff_C]
-    obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := a_small
-    rcases Nat.lt_or_ge n 11 with hn | hn
-    · interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10] <;> norm_num
-    · have hr := recurrence n (by omega)
-      have hq : (a n : ℚ) = 2 * a (n - 1) - 2 * a (n - 2) + 2 * a (n - 3) - a (n - 4) +
-          a (n - 6) - 2 * a (n - 7) + 2 * a (n - 8) - 2 * a (n - 9) + a (n - 10) := by
-        exact_mod_cast hr
-      simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega,
-        show 4 ≤ n by omega, show 6 ≤ n by omega, show 7 ≤ n by omega, show 8 ≤ n by omega,
-        show 9 ≤ n by omega, show 10 ≤ n by omega, show 5 ≤ n by omega, if_true,
-        show n - 5 ≠ 0 by omega, show n - 6 ≠ 0 by omega, show n - 7 ≠ 0 by omega,
-        show n - 8 ≠ 0 by omega, show n - 9 ≠ 0 by omega, show n - 10 ≠ 0 by omega, if_false]
-      linarith
-  calc gf = gf * (D * D⁻¹) := by rw [PowerSeries.mul_inv_cancel _ hden, mul_one]
-    _ = (gf * D) * D⁻¹ := (mul_assoc gf _ _).symm
-    _ = _ := by rw [key]
-
-/-- Both of Barker's conjectures. -/
-theorem conjecture :
-    gf = X ^ 5 * (2 - 3 * X + 6 * X ^ 2 - 6 * X ^ 3 + 6 * X ^ 4 - 3 * X ^ 5) *
-      ((1 - X) ^ 3 * (1 + X) * (1 - X + X ^ 2) * (1 + X ^ 2) * (1 + X + X ^ 2))⁻¹ ∧
-    (∀ n : ℕ, 10 < n → (a n : ℤ) = 2 * a (n - 1) - 2 * a (n - 2) + 2 * a (n - 3) -
-      a (n - 4) + a (n - 6) - 2 * a (n - 7) + 2 * a (n - 8) - 2 * a (n - 9) + a (n - 10)) :=
-  ⟨gf_eq, recurrence⟩
-
-/-- Controls from the entry, a(1..12) = 0, 0, 0, 0, 2, 1, 4, 4, 6, 8, 10, 9, by kernel computation
-from the definition. -/
-example : a 1 = 0 ∧ a 5 = 2 ∧ a 6 = 1 ∧ a 7 = 4 ∧ a 10 = 8 ∧ a 11 = 10 ∧ a 12 = 9 := by
-  unfold a parts
-  decide +kernel
-
 end OMA.S_oeis_a308034
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a308034.main :=
-  OMA.S_oeis_a308034.conjecture
+open OMA.S_oeis_a308034 PowerSeries in
+theorem OMA.solution : type_of% @OMA.S_oeis_a308034.main := by
+  refine ⟨?_, recurrence⟩
+  rw [eq_mul_inv_iff_mul_eq (by simp), show ((1 - X) ^ 3 * (1 + X) * (1 - X + X ^ 2) * (1 + X ^ 2) * (1 + X + X ^ 2) : ℚ⟦X⟧) = 1 - 2 * X ^ 1 + 2 * X ^ 2 - 2 * X ^ 3 + X ^ 4 - X ^ 6 + 2 * X ^ 7 - 2 * X ^ 8 + 2 * X ^ 9 - X ^ 10 by ring,
+    show (X ^ 5 * (2 - 3 * X + 6 * X ^ 2 - 6 * X ^ 3 + 6 * X ^ 4 - 3 * X ^ 5) : ℚ⟦X⟧) = 2 * X ^ 5 - 3 * X ^ 6 + 6 * X ^ 7 - 6 * X ^ 8 + 6 * X ^ 9 - 3 * X ^ 10 by ring]
+  ext n
+  simp only [mul_sub, mul_add, mul_one, ← map_ofNat (C (R := ℚ)), map_add, map_sub, coeff_C_mul,
+    mul_left_comm _ (C _), coeff_mul_X_pow', coeff_X_pow, coeff_C, coeff_one, gf, coeff_mk]
+  obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := a_small
+  rcases Nat.lt_or_ge n 11 with hn | hn
+  · interval_cases n <;> simp [h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10] <;> norm_num
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 11 := ⟨n - 11, by omega⟩
+    have h := recurrence (m + 11) (by omega)
+    simp only [Nat.reduceSubDiff, Nat.reduceLeDiff, Nat.reduceEqDiff, ↓reduceIte] at h ⊢
+    qify at h
+    linear_combination h
