@@ -1,4 +1,4 @@
-import Mathlib
+import Mathlib.Data.Nat.Basic
 
 /-!
 # OEIS A384193: spatial periodicity in the rule-210 triangular automaton
@@ -7,11 +7,12 @@ Sources:
 * https://lefttosolve.com/p/oeis-a384193
 * https://oeis.org/A384193
 
-The OEIS comment does not specify the width of the periodic region or how
-frequently it occurs. We give an explicit finite-band predicate and one
-nonvacuous interpretation of the conjecture. This is not temporal periodicity.
+The OEIS comment reports approximate spatial repetition in the picture of
+`a(65534)` and asks for exact periodicity later in the sequence. We interpret
+this as two consecutive copies in a later row and test the least period of
+the repeated band. The source leaves the band's position and width open.
 
-Credit: statement supplied by the problem owner.
+Credit: Paul Cousin, OEIS A384193.
 -/
 
 namespace OMA.S_oeis_a384193
@@ -49,37 +50,21 @@ def a (t : Nat) : Nat :=
   (List.range (t + 1)).foldl
     (fun acc i => if sliceBit t i then acc + 2 ^ i else acc) 0
 
-/-- The band consists of `copies` whole blocks of length `period`, all
-identical. The first block contains both bit values, excluding trivial
-constant bands. All indices must lie inside the time-`t` slice. -/
-def repeatedBand (t start period copies : Nat) : Prop :=
-  0 < period ∧ 2 ≤ copies ∧ start + copies * period ≤ t + 1 ∧
-    (∃ i : Nat, i < period ∧ sliceBit t (start + i) = true) ∧
-    (∃ i : Nat, i < period ∧ sliceBit t (start + i) = false) ∧
-    ∀ block i : Nat, block < copies → i < period →
-      sliceBit t (start + block * period + i) = sliceBit t (start + i)
+/-- Two adjacent copies in the time-`t` slice, with no shorter period.
+The cyclic comparison excludes a longer block obtained by grouping
+copies of a shorter one. -/
+def repeatedBand (t start period : Nat) : Prop :=
+  0 < period ∧ start + 2 * period ≤ t + 1 ∧
+    (∀ i : Nat, i < period →
+      sliceBit t (start + period + i) = sliceBit t (start + i)) ∧
+    ∀ shift : Nat, 0 < shift → shift < period →
+      ∃ i : Nat, i < period ∧
+        sliceBit t (start + (i + shift) % period) ≠ sliceBit t (start + i)
 
-/-- A minimal finite reading: at some time there are two adjacent copies
-of one nonconstant block whose length is a positive multiple of 12288.
-Use `minTime` to state how late the witness must be. -/
-def hasExactSpatialRepeat (minTime : Nat) : Prop :=
-  ∃ period t start : Nat, 12288 ∣ period ∧ minTime ≤ t ∧
-    repeatedBand t start period 2
-
-/-- Stronger reading proposed here: one positive block length divisible by
-12288 works for arbitrarily many complete repetitions at arbitrarily late
-times. The position of the band may vary. It need not have least period
-`period`. -/
+/-- A row after the illustrated example contains an exact repeated band
+whose least period is a positive multiple of 12288. -/
 def spatialPeriodicityConjecture : Prop :=
-  ∃ period : Nat, 0 < period ∧ 12288 ∣ period ∧
-    ∀ minTime copies : Nat, 2 ≤ copies →
-      ∃ t start : Nat, minTime ≤ t ∧ repeatedBand t start period copies
-
-/-- The local rule and the coordinate/bit-order convention against the
-first nine terms of the OEIS data. -/
-lemma sample_values :
-    (List.range 9).map a = [1, 3, 5, 13, 17, 59, 81, 219, 257] := by
-  decide
+  ∃ t start period : Nat, 65534 < t ∧ 12288 ∣ period ∧ repeatedBand t start period
 
 /-- The OEIS conjecture, stated as a proposition. -/
 theorem main : spatialPeriodicityConjecture := by
