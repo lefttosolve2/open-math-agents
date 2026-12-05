@@ -31,10 +31,10 @@ lemma OMA.exp_gamma_bounds :
   have hhi : (harmonic 800 : ℝ) < (7.2625 : ℝ) := by
     rw [← show ((7.2625 : ℚ) : ℝ) = 7.2625 by norm_num]
     exact Rat.cast_lt.mpr OMA.harmonic800_bounds.2
+  have hseven : Real.exp 7 = (Real.exp 1) ^ 7 := by
+    rw [← Real.exp_nat_mul]; norm_num
   have exp_lo : (1424 : ℝ) < Real.exp 7.2624 := by
     have hsum := Real.sum_le_exp_of_nonneg (x := (0.2624 : ℝ)) (by norm_num) 8
-    have hseven : Real.exp 7 = (Real.exp 1) ^ 7 := by
-      rw [← Real.exp_nat_mul]; norm_num
     rw [show (7.2624 : ℝ) = 7 + 0.2624 by norm_num, Real.exp_add, hseven]
     calc
       (1424 : ℝ) < 2.7182818283 ^ 7 *
@@ -46,8 +46,6 @@ lemma OMA.exp_gamma_bounds :
   have exp_hi : Real.exp 7.2625 < (800 : ℝ) * (41 / 23) := by
     have hsum := Real.exp_bound' (x := (0.2625 : ℝ)) (by norm_num) (by norm_num)
       (n := 8) (by decide)
-    have hseven : Real.exp 7 = (Real.exp 1) ^ 7 := by
-      rw [← Real.exp_nat_mul]; norm_num
     rw [show (7.2625 : ℝ) = 7 + 0.2625 by norm_num, Real.exp_add, hseven]
     calc
       _ ≤ (2.7182818286 : ℝ) ^ 7 *
@@ -72,73 +70,46 @@ lemma OMA.oeis_gap (n : ℕ) (hn : 1 ≤ n) : diff n = 2 ∨ diff n = 3 := by
   · interval_cases n <;> norm_num [diff, a_1, a_2, a_3, a_4, a_5]
   have hn₅ : 5 ≤ n := Nat.le_of_not_gt hsmall
   let E (k : ℕ) : ℝ := Real.exp (harmonic k : ℝ)
-  have step (k : ℕ) :
-      E (k + 1) = E k * Real.exp (((k : ℝ) + 1)⁻¹) := by
-    simp only [E, harmonic_succ, Rat.cast_add, Rat.cast_inv, Rat.cast_natCast, Rat.cast_one,
-      Nat.cast_add, Nat.cast_one, Real.exp_add]
-  have exp_upper (k : ℕ) (hk : 0 < k) :
-      Real.exp (((k : ℝ) + 1)⁻¹) ≤ 1 + (k : ℝ)⁻¹ := by
-    have hk' : 0 < (k : ℝ) := by exact_mod_cast hk
-    have hc : ((k : ℝ) + 1)⁻¹ < 1 := by
-      apply inv_lt_one_of_one_lt₀
-      linarith
+  have hratio {j k : ℕ} (hj : 0 < j) (hjk : j ≤ k) : E k / k ≤ E j / j := by
+    have eq (m : ℕ) (hm : 0 < m) : Real.exp (Real.eulerMascheroniSeq' m) = E m / m := by
+      rw [Real.eulerMascheroniSeq', if_neg hm.ne', Real.exp_sub, Real.exp_log (by positivity)]
+    rw [← eq j hj, ← eq k (hj.trans_le hjk)]
+    exact Real.exp_le_exp.mpr (Real.strictAnti_eulerMascheroniSeq'.antitone hjk)
+  have hE5 : E 5 ≤ 10 := by
+    have hsum : (harmonic 5 : ℝ) = 137 / 60 := by
+      norm_num [harmonic, Finset.sum_range_succ]
+    change Real.exp (harmonic 5 : ℝ) ≤ 10
+    rw [hsum]
+    apply (lt_of_pow_lt_pow_left₀ 60 (by norm_num) ?_).le
+    rw [← Real.exp_nat_mul,
+      show (↑(60 : ℕ) : ℝ) * (137 / 60) = (↑(137 : ℕ) : ℝ) * 1 by norm_num,
+      Real.exp_nat_mul]
     calc
-      Real.exp (((k : ℝ) + 1)⁻¹) ≤ 1 / (1 - ((k : ℝ) + 1)⁻¹) :=
-        Real.exp_bound_div_one_sub_of_interval (by positivity) hc
-      _ = 1 + (k : ℝ)⁻¹ := by field_simp <;> simp [ne_of_gt hk']
-  have hE_upper (k : ℕ) (hk : 5 ≤ k) : E k ≤ 2 * (k : ℝ) := by
-    induction k, hk using Nat.le_induction with
-    | base =>
-      have hsum : (harmonic 5 : ℝ) = 137 / 60 := by
-        norm_num [harmonic, Finset.sum_range_succ]
-      change Real.exp (harmonic 5 : ℝ) ≤ 2 * (5 : ℝ)
-      rw [hsum]
-      have hpow : (Real.exp (137 / 60)) ^ 60 = (Real.exp 1) ^ 137 := by
-        rw [← Real.exp_nat_mul, ← Real.exp_nat_mul]
-        ring_nf
-      have hlt : (Real.exp (137 / 60)) ^ 60 < (10 : ℝ) ^ 60 := by
-        rw [hpow]
-        calc
-          (Real.exp 1) ^ 137 < 2.7182818286 ^ 137 := by
-            gcongr
-            exact Real.exp_one_lt_d9
-          _ < (10 : ℝ) ^ 60 := by norm_num
-      have : Real.exp (137 / 60) < (10 : ℝ) :=
-        lt_of_pow_lt_pow_left₀ 60 (by norm_num) hlt
-      norm_num
-      exact this.le
-    | succ k hk ih =>
-      have hk' : 0 < (k : ℝ) := by exact_mod_cast (by omega : 0 < k)
-      calc
-        E (k + 1) = E k * Real.exp (((k : ℝ) + 1)⁻¹) := step k
-        _ ≤ (2 * (k : ℝ)) * (1 + (k : ℝ)⁻¹) :=
-          mul_le_mul ih (exp_upper k (by omega)) (Real.exp_nonneg _) (by positivity)
-        _ = 2 * (↑(k + 1) : ℝ) := by push_cast; field_simp
+      (Real.exp 1) ^ 137 ≤ 2.7182818286 ^ 137 := by gcongr; exact Real.exp_one_lt_d9.le
+      _ < (10 : ℝ) ^ 60 := by norm_num
   have hE_lower (k : ℕ) : (k : ℝ) + 1 ≤ E k := by
     have hlog : Real.log ((k : ℝ) + 1) ≤ harmonic k := by
       simpa only [Nat.cast_add, Nat.cast_one] using log_add_one_le_harmonic k
-    have hp : 0 < (k : ℝ) + 1 := by positivity
-    rw [← Real.exp_log hp]
+    rw [← Real.exp_log (by positivity : 0 < (k : ℝ) + 1)]
     exact Real.exp_le_exp.mpr hlog
   have hlower : E n + 1 ≤ E (n + 1) := by
-    rw [step]
-    have hmul : 1 ≤ E n * (Real.exp (((n : ℝ) + 1)⁻¹) - 1) := by
-      calc
-        1 = ((n : ℝ) + 1) * ((n : ℝ) + 1)⁻¹ := by field_simp
-        _ ≤ E n * (Real.exp (((n : ℝ) + 1)⁻¹) - 1) :=
-          mul_le_mul (hE_lower n) (by linarith [Real.add_one_le_exp (((n : ℝ) + 1)⁻¹)])
-            (by positivity) (Real.exp_nonneg _)
+    have eq (m : ℕ) : Real.exp (Real.eulerMascheroniSeq m) = E m / ((m : ℝ) + 1) := by
+      unfold Real.eulerMascheroniSeq
+      rw [Real.exp_sub, Real.exp_log (by positivity)]
+    have h := Real.exp_le_exp.mpr (Real.strictMono_eulerMascheroniSeq.monotone (Nat.le_succ n))
+    rw [eq n, eq (n + 1), le_div_iff₀ (by positivity)] at h
+    push_cast at h
+    have hq : 1 ≤ E n / ((n : ℝ) + 1) := (one_le_div₀ (by positivity)).mpr (hE_lower n)
+    rw [mul_add,
+      div_mul_cancel₀ _ (by positivity), mul_one] at h
     linarith
   have hupper : E (n + 1) ≤ E n + 2 := by
-    rw [step]
-    have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
-    have hmul : E n * (n : ℝ)⁻¹ ≤ 2 := by
-      rw [← div_eq_mul_inv]
-      exact (div_le_iff₀ hn').mpr (hE_upper n hn₅)
-    calc
-      E n * Real.exp (((n : ℝ) + 1)⁻¹) ≤ E n * (1 + (n : ℝ)⁻¹) :=
-        mul_le_mul_of_nonneg_left (exp_upper n hn) (Real.exp_nonneg _)
-      _ ≤ E n + 2 := by linarith
+    have hq : E n / n ≤ 2 := (hratio (by decide : 0 < 5) hn₅).trans (by linarith)
+    have h := hratio (by omega : 0 < n) (Nat.le_succ n)
+    rw [div_le_iff₀ (by positivity)] at h
+    push_cast at h
+    rw [mul_add, div_mul_cancel₀ _ (by positivity), mul_one] at h
+    linarith
   let u : ℝ := E n - 1
   let v : ℝ := E (n + 1) - 1
   have hfloor_lower : ⌊u⌋ + 1 ≤ ⌊v⌋ := by
