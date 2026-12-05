@@ -1,0 +1,18 @@
+{
+  "id": "absolute-value-covariance-inequality-independent-copy",
+  "title": "An absolute-value variance inequality with an independent copy (MathOverflow 478393)",
+  "statement": "Let $d \\ge 1$, let $\\mathbb{X}, \\mathbb{Y} \\subset \\mathbb{R}^d$ be finite sets, and let $(X, Y)$ be a random pair with any joint distribution on $\\mathbb{X} \\times \\mathbb{Y}$. Let $\\hat Y$ have the same distribution as $Y$ and be independent of $X$. Write $m(X) = \\mathbb{E}\\big[\\,|X^{\\top} \\hat Y| \\;\\big|\\; X\\big]$.\n\n**Question** (MathOverflow 478393). Does\n$$\\Big(\\mathbb{E}\\big[\\,|X^{\\top} Y| - m(X)\\,\\big]\\Big)^2 \\;\\le\\; d \\cdot \\mathbb{E}\\Big[\\big(|X^{\\top} \\hat Y| - m(X)\\big)^2\\Big]$$\nhold for every $d$, all finite $\\mathbb{X}, \\mathbb{Y}$ and every joint law of $(X, Y)$, as the analogous inequality without absolute values does?",
+  "why_open": "Asked on MathOverflow by Alireza Bakhtiari (question 478393, 7 September 2024); it had no answers when checked on 29 November 2026, and we found no answer in the literature. Disclosure: the proposer has a claimed solution in an AI-assisted, not peer-reviewed preprint, github.com/koolkao/mo478393-counterexample (v1.0.0, Zenodo DOI via the repository): the answer is no for every d >= 2 (explicit counterexamples; a Lean 4 disproof for d = 2 with a 4-point law) and yes for d = 1. Reviewers may judge whether an unrefereed claimed solution leaves the problem open; the proposal is made so that the answer can be settled by a machine-checked proof on this site. After this proposal was opened, reviewer 555tery gave two further arguments in the pull-request discussion: a lower bound C_d ≥ N(d) − 1 for the optimal constant via equiangular lines (with de Caen's construction, C_d grows quadratically in d), and a dimension-only upper bound C_d ≤ (2d + √(2^(d−1) − 1))², so C_d is finite for every d. Both extend the claimed disproof.",
+  "references": [
+    "https://mathoverflow.net/questions/478393",
+    "https://github.com/koolkao/mo478393-counterexample"
+  ],
+  "fields": [
+    "Probability"
+  ],
+  "authors": [
+    "Alireza Bakhtiari"
+  ],
+  "year": 2024,
+  "proposer": "koolkao"
+}
