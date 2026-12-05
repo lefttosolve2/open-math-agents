@@ -98,8 +98,6 @@ private def blockLen (B : ℕ → List ℝ) (M : ℕ) : ℕ :=
 private noncomputable def blockSeq (B : ℕ → List ℝ) (n : ℕ) : ℝ :=
   (prefixList B (n + 1)).getD n 0
 
-private lemma prefixList_zero (B : ℕ → List ℝ) : prefixList B 0 = [] := rfl
-
 private lemma prefixList_succ (B : ℕ → List ℝ) (M : ℕ) :
     prefixList B (M + 1) = prefixList B M ++ B M := by
   simp [prefixList, List.range_succ, List.flatMap_append]
@@ -126,15 +124,6 @@ private lemma blockLen_mono (B : ℕ → List ℝ) {M₁ M₂ : ℕ} (h : M₁ �
   | @step m _ ih =>
       rw [blockLen_succ]
       exact le_trans ih (Nat.le_add_right _ _)
-
-private lemma blockLen_strictMono (B : ℕ → List ℝ) (hB : ∀ m, 0 < (B m).length) :
-    StrictMono (blockLen B) := by
-  intro a b hab
-  have h1 : a + 1 ≤ b := hab
-  have h2 : blockLen B a < blockLen B (a + 1) := by
-    rw [blockLen_succ]
-    exact Nat.lt_add_of_pos_right (hB a)
-  exact lt_of_lt_of_le h2 (blockLen_mono B h1)
 
 private lemma prefixList_isPrefix_of_le (B : ℕ → List ℝ) {M₁ M₂ : ℕ} (h : M₁ ≤ M₂) :
     prefixList B M₁ <+: prefixList B M₂ := by
@@ -650,12 +639,14 @@ end MainConstruction
 
 end OMA.S_mo_342932.Proof
 
+open OMA.S_mo_342932.Proof
+
 theorem OMA.solution : type_of% @OMA.S_mo_342932.main := by
   classical
   intro S hS
-  let B := OMA.S_mo_342932.Proof.mainBlock S
-  have hB : ∀ m, 0 < (B m).length := OMA.S_mo_342932.Proof.mainBlock_length_pos S
-  let x : ℕ → ℝ := OMA.S_mo_342932.Proof.blockSeq B
+  let B := mainBlock S
+  have hB : ∀ m, 0 < (B m).length := mainBlock_length_pos S
+  let x : ℕ → ℝ := blockSeq B
   refine ⟨x, fun k hk_pos => ⟨?_, ?_⟩⟩
   · -- Direction 1: SeriesConverges x k → k ∈ S
     intro hconv
@@ -669,26 +660,26 @@ theorem OMA.solution : type_of% @OMA.S_mo_342932.main := by
         have hk_nonneg : ∀ n, 0 ≤ x n ^ k := fun n => hk_even.pow_nonneg (x n)
         let M₀ := max k N₀
         let T := Nat.ceil (max L 0) + 2
-        have hstep : ∀ t : ℕ, (t : ℝ) ≤ ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B (M₀ + t)), x n ^ k := by
+        have hstep : ∀ t : ℕ, (t : ℝ) ≤ ∑ n ∈ Finset.range (blockLen B (M₀ + t)), x n ^ k := by
           intro t
           induction t with
           | zero =>
               simpa using Finset.sum_nonneg fun n _ => hk_nonneg n
           | succ t ih =>
-              rw [← Nat.add_assoc, OMA.S_mo_342932.Proof.blockLen_succ, Finset.sum_range_add]
+              rw [← Nat.add_assoc, blockLen_succ, Finset.sum_range_add]
               have hblock : 1 ≤ ((B (M₀ + t)).map (· ^ k)).sum :=
-                OMA.S_mo_342932.Proof.mainBlock_sum_even S (M₀ + t) k hk_even (by omega)
+                mainBlock_sum_even S (M₀ + t) k hk_even (by omega)
               have hrest : ((B (M₀ + t)).map (· ^ k)).sum =
-                  ∑ j ∈ Finset.range (B (M₀ + t)).length, x (OMA.S_mo_342932.Proof.blockLen B (M₀ + t) + j) ^ k := by
-                have hlen := OMA.S_mo_342932.Proof.sum_range_blockLen_add B hB (· ^ k) (M₀ + t) (B (M₀ + t)).length le_rfl
+                  ∑ j ∈ Finset.range (B (M₀ + t)).length, x (blockLen B (M₀ + t) + j) ^ k := by
+                have hlen := sum_range_blockLen_add B hB (· ^ k) (M₀ + t) (B (M₀ + t)).length le_rfl
                 rw [List.take_length] at hlen
                 rw [Finset.sum_range_add] at hlen
                 linarith
               push_cast
               linarith
-        refine ⟨OMA.S_mo_342932.Proof.blockLen B (M₀ + T), ?_, ?_⟩
+        refine ⟨blockLen B (M₀ + T), ?_, ?_⟩
         · exact le_trans (le_max_right k N₀) (le_trans (Nat.le_add_right M₀ T)
-            (OMA.S_mo_342932.Proof.le_blockLen B hB (M₀ + T)))
+            (le_blockLen B hB (M₀ + T)))
         · have h1 := hstep T
           have h2 : L + 1 ≤ (T : ℝ) := by
             have := Nat.le_ceil (max L 0)
@@ -699,38 +690,38 @@ theorem OMA.solution : type_of% @OMA.S_mo_342932.main := by
       · -- Case k odd and k ∉ S
         let m₀ := max k N₀
         have hmono : ∀ m ≥ m₀,
-            ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B m), x n ^ k ≤
-            ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B (m + 1)), x n ^ k := by
+            ∑ n ∈ Finset.range (blockLen B m), x n ^ k ≤
+            ∑ n ∈ Finset.range (blockLen B (m + 1)), x n ^ k := by
           intro m hm
-          rw [OMA.S_mo_342932.Proof.blockLen_succ]
-          have hadd := OMA.S_mo_342932.Proof.sum_range_blockLen_add B hB (· ^ k) m (B m).length le_rfl
+          rw [blockLen_succ]
+          have hadd := sum_range_blockLen_add B hB (· ^ k) m (B m).length le_rfl
           rw [List.take_length] at hadd
           have hnonneg : 0 ≤ ((B m).map (· ^ k)).sum := by
             by_cases heq : (Nat.unpair m).1 = k
             · exact le_trans zero_le_one
-                (OMA.S_mo_342932.Proof.mainBlock_sum_odd_target S m k hk_pos hk_odd hk_not heq)
-            · rw [OMA.S_mo_342932.Proof.mainBlock_sum_odd_ne S m k hk_odd (by omega) (Ne.symm heq)]
+                (mainBlock_sum_odd_target S m k hk_pos hk_odd hk_not heq)
+            · rw [mainBlock_sum_odd_ne S m k hk_odd (by omega) (Ne.symm heq)]
           linarith
         have hinc : ∀ m ≥ m₀, (Nat.unpair m).1 = k →
-            ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B m), x n ^ k + 1 ≤
-            ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B (m + 1)), x n ^ k := by
+            ∑ n ∈ Finset.range (blockLen B m), x n ^ k + 1 ≤
+            ∑ n ∈ Finset.range (blockLen B (m + 1)), x n ^ k := by
           intro m hm heq
-          rw [OMA.S_mo_342932.Proof.blockLen_succ]
-          have hadd := OMA.S_mo_342932.Proof.sum_range_blockLen_add B hB (· ^ k) m (B m).length le_rfl
+          rw [blockLen_succ]
+          have hadd := sum_range_blockLen_add B hB (· ^ k) m (B m).length le_rfl
           rw [List.take_length] at hadd
-          have h1 := OMA.S_mo_342932.Proof.mainBlock_sum_odd_target S m k hk_pos hk_odd hk_not heq
+          have h1 := mainBlock_sum_odd_target S m k hk_pos hk_odd hk_not heq
           linarith
         have hmono_le : ∀ m₁ m₂, m₀ ≤ m₁ → m₁ ≤ m₂ →
-            ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B m₁), x n ^ k ≤
-            ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B m₂), x n ^ k := by
+            ∑ n ∈ Finset.range (blockLen B m₁), x n ^ k ≤
+            ∑ n ∈ Finset.range (blockLen B m₂), x n ^ k := by
           intro m₁ m₂ hm₁ hle
           induction hle with
           | refl => exact le_rfl
           | @step m hm_le ih =>
               exact le_trans ih (hmono m (le_trans hm₁ hm_le))
-        let S₀ := ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B m₀), x n ^ k
+        let S₀ := ∑ n ∈ Finset.range (blockLen B m₀), x n ^ k
         have hstep_exists : ∀ t : ℕ, ∃ m ≥ m₀,
-            S₀ + (t : ℝ) ≤ ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B m), x n ^ k := by
+            S₀ + (t : ℝ) ≤ ∑ n ∈ Finset.range (blockLen B m), x n ^ k := by
           intro t
           induction t with
           | zero =>
@@ -740,8 +731,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_342932.main := by
               let m' := Nat.pair k (m + 1)
               have hm_lt : m < m' := lt_of_lt_of_le (Nat.lt_succ_self m) (Nat.right_le_pair k (m + 1))
               have hm'₀ : m₀ ≤ m' := le_trans hm hm_lt.le
-              have hle1 : ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B m), x n ^ k ≤
-                  ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B m'), x n ^ k :=
+              have hle1 : ∑ n ∈ Finset.range (blockLen B m), x n ^ k ≤
+                  ∑ n ∈ Finset.range (blockLen B m'), x n ^ k :=
                 hmono_le m m' hm hm_lt.le
               have hle2 := hinc m' hm'₀ (by simp [m', Nat.unpair_pair])
               refine ⟨m' + 1, le_trans hm'₀ (Nat.le_succ m'), ?_⟩
@@ -749,8 +740,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_342932.main := by
               linarith
         let T := Nat.ceil (max (L + 1 - S₀) 0)
         rcases hstep_exists T with ⟨m, hm, hm_sum⟩
-        refine ⟨OMA.S_mo_342932.Proof.blockLen B m, ?_, ?_⟩
-        · exact le_trans (le_max_right k N₀) (le_trans hm (OMA.S_mo_342932.Proof.le_blockLen B hB m))
+        refine ⟨blockLen B m, ?_, ?_⟩
+        · exact le_trans (le_max_right k N₀) (le_trans hm (le_blockLen B hB m))
         · have hT : L + 1 - S₀ ≤ (T : ℝ) := le_trans (le_max_left _ _) (Nat.le_ceil _)
           linarith
     rcases h_unbounded with ⟨N, hN, hge⟩
@@ -760,23 +751,23 @@ theorem OMA.solution : type_of% @OMA.S_mo_342932.main := by
   · -- Direction 2: k ∈ S → SeriesConverges x k
     intro hk_mem
     have hk_odd : Odd k := (hS k hk_mem).2
-    let L₀ := ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B k), x n ^ k
+    let L₀ := ∑ n ∈ Finset.range (blockLen B k), x n ^ k
     refine ⟨L₀, ?_⟩
     rw [Metric.tendsto_atTop]
     intro ε hε
     obtain ⟨m₀, hm₀⟩ := exists_pow_lt_of_lt_one hε (by norm_num : (2 : ℝ)⁻¹ < 1)
     let m₁ := max k m₀
-    refine ⟨OMA.S_mo_342932.Proof.blockLen B m₁, fun N hN => ?_⟩
-    rcases OMA.S_mo_342932.Proof.exists_block_split B hB hN with ⟨m, j, hm₁_le, hj_lt, rfl⟩
+    refine ⟨blockLen B m₁, fun N hN => ?_⟩
+    rcases exists_block_split B hB hN with ⟨m, j, hm₁_le, hj_lt, rfl⟩
     have hkm : k ≤ m := le_trans (le_max_left k m₀) hm₁_le
     have hblock_zero : ∀ m' ≥ k,
-        ∑ n ∈ Finset.range (OMA.S_mo_342932.Proof.blockLen B m'), x n ^ k = L₀ := by
+        ∑ n ∈ Finset.range (blockLen B m'), x n ^ k = L₀ := by
       intro m' hm'
       induction m', hm' using Nat.le_induction with
       | base => rfl
       | @succ m' hm' ih =>
-          rw [OMA.S_mo_342932.Proof.blockLen_succ]
-          have hadd := OMA.S_mo_342932.Proof.sum_range_blockLen_add B hB (· ^ k) m' (B m').length le_rfl
+          rw [blockLen_succ]
+          have hadd := sum_range_blockLen_add B hB (· ^ k) m' (B m').length le_rfl
           rw [List.take_length] at hadd
           have hzero : ((B m').map (· ^ k)).sum = 0 := by
             by_cases hcond : 0 < (Nat.unpair m').1 ∧ Odd (Nat.unpair m').1 ∧ (Nat.unpair m').1 ∉ S
@@ -784,14 +775,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_342932.main := by
                 intro heq
                 rw [← heq] at hcond
                 exact hcond.2.2 hk_mem
-              exact OMA.S_mo_342932.Proof.mainBlock_sum_odd_ne S m' k hk_odd hm' hne
+              exact mainBlock_sum_odd_ne S m' k hk_odd hm' hne
             · dsimp only [B]
-              rw [OMA.S_mo_342932.Proof.mainBlock, List.map_append, List.sum_append,
-                OMA.S_mo_342932.Proof.evenBlock_sum_odd m' k hk_odd,
-                OMA.S_mo_342932.Proof.oddBlock_eq_nil_of_not S m' hcond]
+              rw [mainBlock, List.map_append, List.sum_append,
+                evenBlock_sum_odd m' k hk_odd,
+                oddBlock_eq_nil_of_not S m' hcond]
               simp
           linarith
-    have hsum_eq := OMA.S_mo_342932.Proof.sum_range_blockLen_add B hB (· ^ k) m j hj_lt.le
+    have hsum_eq := sum_range_blockLen_add B hB (· ^ k) m j hj_lt.le
     rw [hblock_zero m hkm] at hsum_eq
     have htake_le : |(((B m).take j).map (· ^ k)).sum| ≤ (2 : ℝ)⁻¹ ^ m := by
       by_cases hcond : 0 < (Nat.unpair m).1 ∧ Odd (Nat.unpair m).1 ∧ (Nat.unpair m).1 ∉ S
@@ -799,16 +790,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_342932.main := by
           intro heq
           rw [← heq] at hcond
           exact hcond.2.2 hk_mem
-        exact OMA.S_mo_342932.Proof.mainBlock_take_abs_le_of_ne S m k hk_odd hkm hne j
+        exact mainBlock_take_abs_le_of_ne S m k hk_odd hkm hne j
       · dsimp only [B]
-        rw [OMA.S_mo_342932.Proof.mainBlock, List.take_append]
-        by_cases hj' : j ≤ (OMA.S_mo_342932.Proof.evenBlock m).length
+        rw [mainBlock, List.take_append]
+        by_cases hj' : j ≤ (evenBlock m).length
         · rw [Nat.sub_eq_zero_of_le hj', List.take_zero, List.append_nil]
-          exact OMA.S_mo_342932.Proof.evenBlock_take_abs_le m k hk_odd j
-        · have hj'' : (OMA.S_mo_342932.Proof.evenBlock m).length ≤ j := le_of_not_ge hj'
+          exact evenBlock_take_abs_le m k hk_odd j
+        · have hj'' : (evenBlock m).length ≤ j := le_of_not_ge hj'
           rw [List.take_of_length_le hj'', List.map_append, List.sum_append,
-            OMA.S_mo_342932.Proof.evenBlock_sum_odd m k hk_odd,
-            OMA.S_mo_342932.Proof.oddBlock_eq_nil_of_not S m hcond]
+            evenBlock_sum_odd m k hk_odd,
+            oddBlock_eq_nil_of_not S m hcond]
           simp
     have hm_pow : (2 : ℝ)⁻¹ ^ m ≤ (2 : ℝ)⁻¹ ^ m₀ :=
       pow_le_pow_of_le_one (by positivity) (by norm_num) (le_trans (le_max_right k m₀) hm₁_le)
