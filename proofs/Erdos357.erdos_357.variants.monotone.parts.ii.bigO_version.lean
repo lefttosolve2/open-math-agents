@@ -35,18 +35,11 @@ theorem OMA.solution : Erdos357.erdos_357.variants.monotone.parts.ii.bigO_versio
         have h2 : (B.card : ℤ) ≤ n.sqrt := by exact_mod_cast (by simpa using card_le_univ B : B.card ≤ n.sqrt)
         have h3 : (n.sqrt : ℤ) * n.sqrt ≤ n := by exact_mod_cast Nat.sqrt_le n
         nlinarith [(hbnd A).2, (hbnd B).1]
-      have hcard : J.card = K.card := by
-        rcases lt_trichotomy J.card K.card with h | h | h
-        · exact (hne_len h hsum).elim
-        · exact h
-        · exact (hne_len h hsum.symm).elim
+      have hcard : J.card = K.card := by grind
       by_contra hne
       have hJK : (J \ K).Nonempty := sdiff_nonempty.2 fun h => hne (eq_of_subset_of_card_le h hcard.ge)
       have hKJ : (K \ J).Nonempty := sdiff_nonempty.2 fun h => hne (eq_of_subset_of_card_le h hcard.le).symm
-      have hcd : (J \ K).card = (K \ J).card := by
-        have h1 := card_sdiff_add_card_inter J K
-        have h2 := card_sdiff_add_card_inter K J
-        rw [inter_comm] at h2; omega
+      have hcd : (J \ K).card = (K \ J).card := by grind
       have hsep {A B : Finset (Fin n.sqrt)} (hA : (A : Set (Fin n.sqrt)).OrdConnected)
           (hAB : (A \ B).Nonempty) (hBA : (B \ A).Nonempty) (hc : (A \ B).card = (B \ A).card)
           (hlt : (A \ B).min' hAB < (B \ A).min' hBA) : ∑ i ∈ A, a i < ∑ i ∈ B, a i := by
