@@ -66,33 +66,19 @@ lemma dir2 : bisectorDir pentagon 2 = (1, -1) := by
   rw [dist21, dist23]
   norm_num [vecAdd, smulPt, vecSub, pentagon, Matrix.cons_val_two, Matrix.cons_val_three, Matrix.cons_val_four]
 
-lemma first_intersection {q : Point}
-    (h0 : OnBisectorLine pentagon 0 q) (h1 : OnBisectorLine pentagon 1 q) :
-    q = (0, 0) := by
-  obtain ⟨s, hs⟩ := h0
-  obtain ⟨t, ht⟩ := h1
-  rw [dir0] at hs
-  rw [dir1] at ht
-  have hx := congrArg Prod.fst hs
-  have hy := congrArg Prod.snd hs
-  have hx' := congrArg Prod.fst ht
-  have hy' := congrArg Prod.snd ht
-  simp [pentagon, vecAdd, smulPt] at hx hy hx' hy'
-  apply Prod.ext <;> dsimp <;> linarith
-
-lemma second_intersection {q : Point}
-    (h1 : OnBisectorLine pentagon 1 q) (h2 : OnBisectorLine pentagon 2 q) :
-    q = (0, 0) := by
-  obtain ⟨s, hs⟩ := h1
-  obtain ⟨t, ht⟩ := h2
-  rw [dir1] at hs
-  rw [dir2] at ht
-  have hx := congrArg Prod.fst hs
-  have hy := congrArg Prod.snd hs
-  have hx' := congrArg Prod.fst ht
-  have hy' := congrArg Prod.snd ht
-  simp [pentagon, vecAdd, smulPt] at hx hy hx' hy'
-  apply Prod.ext <;> dsimp <;> linarith
+lemma intersection {q : Point} (i j : Fin 5) (hij : i = 0 ∧ j = 1 ∨ i = 1 ∧ j = 2)
+    (hi : OnBisectorLine pentagon i q) (hj : OnBisectorLine pentagon j q) : q = (0, 0) := by
+  obtain ⟨s, hs⟩ := hi
+  obtain ⟨t, ht⟩ := hj
+  rcases hij with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+  all_goals
+    simp only [dir0, dir1, dir2] at hs ht
+    have hx := congrArg Prod.fst hs
+    have hy := congrArg Prod.snd hs
+    have hx' := congrArg Prod.fst ht
+    have hy' := congrArg Prod.snd ht
+    simp [pentagon, vecAdd, smulPt] at hx hy hx' hy'
+    apply Prod.ext <;> dsimp <;> linarith
 
 end MSE4937560
 
@@ -105,6 +91,6 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mse_4937560.main) := by
   rw [hstart] at hstep
   have h3 := hstep 3
   have h4 := hstep 4
-  have hz3 : seq 1 3 = (0, 0) := first_intersection h3.2.1 h3.2.2
-  have hz4 : seq 1 4 = (0, 0) := second_intersection h4.2.1 h4.2.2
+  have hz3 : seq 1 3 = (0, 0) := intersection 0 1 (Or.inl ⟨rfl, rfl⟩) h3.2.1 h3.2.2
+  have hz4 : seq 1 4 = (0, 0) := intersection 1 2 (Or.inr ⟨rfl, rfl⟩) h4.2.1 h4.2.2
   exact hdistinct 1 3 (hz3.trans hz4.symm)
