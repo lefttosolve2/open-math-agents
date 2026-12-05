@@ -25,6 +25,9 @@ Formalization notes:
 * The recurrence is stated in `ℤ` for every n > 7, as in the entry. On the data it holds for
   n = 8 and for every listed n ≥ 10, and fails at n = 9 (2*129 - 94 + 39 - 2*21 + 10 = 171,
   while a(9) = 167); Barker's empirical g.f. of the entry implies the recurrence only for n ≥ 10.
+
+Corrected statement (review report #115404): `main` now states the recurrence for n > 9, the
+range in which the g.f. of the same conjecture implies it; the printed "n>7" fails at n = 9.
 -/
 
 namespace OMA.S_oeis_a253687
@@ -45,8 +48,8 @@ def a : ℕ → ℕ
   | 0 => 0
   | n + 1 => a n + b (n + 1)
 
-/-- Barker's recurrence for n > 7. -/
-theorem main : ∀ n : ℕ, 7 < n →
+/-- Barker's recurrence, for n > 9 (corrected range, review report #115404). -/
+theorem main : ∀ n : ℕ, 9 < n →
     (a n : ℤ) = 2 * a (n - 1) - a (n - 2) + a (n - 4) - 2 * a (n - 5) + a (n - 6) := by
   sorry
 
