@@ -830,7 +830,7 @@ private theorem primitiveBasisExists (E : Type*) [Field E] [Algebra (ZMod 2) E]
   refine ⟨g,hg,pb.map ((IntermediateField.equivOfEq he).trans IntermediateField.topEquiv),?_⟩
   rfl
 
-theorem register_generator (k : ℕ) (hk : 2 ≤ k) :
+theorem primitiveRegisterGenerator (k : ℕ) (hk : 2 ≤ k) :
     ∃ (g : (GaloisField 2 k)ˣ) (pb : PowerBasis (ZMod 2) (GaloisField 2 k)),
       pb.dim=k ∧ pb.gen=(g : GaloisField 2 k) ∧ (g : GaloisField 2 k) ≠ 1 ∧
       ∀ x : (GaloisField 2 k)ˣ, x ∈ Subgroup.zpowers g := by
@@ -951,8 +951,8 @@ private theorem from_observation {k : ℕ} {E : Type*} [Field E] [Finite E] (g :
     have hs : (g:E)*v=v := add_left_cancel he
     exact gne ((mul_left_inj' hv).mp (hs.trans (one_mul v).symm))
 
-theorem register_exists (k : ℕ) (hk : 2 ≤ k) : Nonempty (Register k) := by
-  obtain ⟨g,pb,hd,hgen,hne,hpow⟩:=register_generator k hk
+theorem existsFeedbackRegister (k : ℕ) (hk : 2 ≤ k) : Nonempty (Register k) := by
+  obtain ⟨g,pb,hd,hgen,hne,hpow⟩:=primitiveRegisterGenerator k hk
   obtain ⟨e,e0,hs,v,hv,hf⟩:=observation pb (by omega)
   have hr : Nonempty (Register pb.dim) := by
     apply from_observation g hne hpow e e0 _ v hv hf
@@ -1071,7 +1071,7 @@ theorem rich_prefix {k n : ℕ} (hk : 1 ≤ k) (lo : 2^k+k ≤ n) (hi : n ≤ 2^
   by_cases h : k=1
   · subst k
     exact rich_one (by norm_num at lo; omega) (by norm_num at hi; omega)
-  let R : Register k := Classical.choice (register_exists k (by omega))
+  let R : Register k := Classical.choice (existsFeedbackRegister k (by omega))
   obtain ⟨L,y,hW,hlen,hN,hC⟩ := build_walk (by omega) R (n-k) (by omega) (by omega)
   obtain ⟨w,hw,hpref,hnice⟩ := trail_word (by omega) (regs R) (regs_shift R) (regs_diff R) R.zero L y hW hN hC
   exact ⟨w,by rw [hw,hlen]; omega,hpref,hnice⟩
