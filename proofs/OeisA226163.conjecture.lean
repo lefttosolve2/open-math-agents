@@ -22,12 +22,9 @@ private lemma shared_null {ι : Type*} [Fintype ι] (U : Matrix ι ι ℤ)
     (normal : Uᵀ * U = U * Uᵀ) {v : ι → ℤ} (hv : v ᵥ* U = 0) : v ᵥ* Uᵀ = 0 := by
   rw [vecMul_transpose]
   apply dotProduct_self_eq_zero.mp
-  calc
-    (U *ᵥ v) ⬝ᵥ (U *ᵥ v) = v ⬝ᵥ (Uᵀ *ᵥ (U *ᵥ v)) := by
-      symm
-      rw [dotProduct_mulVec, vecMul_transpose]
-    _ = v ⬝ᵥ (U *ᵥ (Uᵀ *ᵥ v)) := by rw [mulVec_mulVec, normal, ← mulVec_mulVec]
-    _ = 0 := by rw [mulVec_transpose, hv, mulVec_zero, dotProduct_zero]
+  have e : v ⬝ᵥ (Uᵀ *ᵥ (U *ᵥ v)) = (U *ᵥ v) ⬝ᵥ (U *ᵥ v) := by
+    rw [dotProduct_mulVec, vecMul_transpose]
+  rw [← e, mulVec_mulVec, normal, ← mulVec_mulVec, mulVec_transpose, hv, mulVec_zero, dotProduct_zero]
 
 /-- An odd-dimensional normal matrix gives a singular difference after a symmetric involution of determinant one. -/
 private lemma det_normal_signed {ι : Type*} [Fintype ι] [DecidableEq ι]
@@ -49,30 +46,56 @@ private lemma det_normal_signed {ι : Type*} [Fintype ι] [DecidableEq ι]
     have hdet := congrArg Matrix.det h
     rw [det_mul, det_mul, sign, mul_one, det_neg, odd.neg_one_pow, det_mul, det_transpose] at hdet
     change M.det = 0
-    have hz : (2 * M.det) * U.det = 0 := by linarith [hdet, mul_comm U.det M.det]
-    exact (by rcases mul_eq_zero.mp hz with left | right <;> omega : M.det = 0)
+    exact (mul_eq_zero.mp (show M.det * U.det = 0 by
+      linarith [hdet, mul_comm U.det M.det])).resolve_right hu
 
 private lemma factorial_product (p m : ℕ) :
     ∏ i ∈ range m, ((i+1 : ℕ) : ZMod p) = (m.factorial : ZMod p) := by
   rw [← Nat.cast_prod, prod_range_add_one_eq_factorial]
+
+/-- The representatives 1 through m embed in the field of residues. -/
+private lemma half_natural_value {p m : ℕ} (hm : m < p) (i : Fin m) :
+    ((i.val + 1 : ℕ) : ZMod p).val = i.val + 1 :=
+  ZMod.val_natCast_of_lt (by omega)
+
+private lemma half_injective {p m : ℕ} (hm : m < p) :
+    Function.Injective (fun i : Fin m => ((i.val + 1 : ℕ) : ZMod p)) := by
+  intro i j h
+  apply Fin.ext
+  simpa only [half_natural_value hm, Nat.add_right_cancel_iff] using congrArg ZMod.val h
+
+private lemma half_nonzero {p m : ℕ} (hm : m < p) (i : Fin m) :
+    ((i.val + 1 : ℕ) : ZMod p) ≠ 0 := by
+  intro h
+  have e := congrArg ZMod.val h
+  rw [half_natural_value hm, ZMod.val_zero] at e
+  omega
+
+private lemma half_factorial_nonzero {p m : ℕ} (hp : p.Prime) (hm : m < p) :
+    (m.factorial : ZMod p) ≠ 0 := by
+  rw [ne_eq, ZMod.natCast_eq_zero_iff, hp.dvd_factorial]
+  exact hm.not_ge
+
+private lemma product_scaled_half (p m : ℕ) :
+    (∏ j : Fin m, (m.factorial : ZMod p) * ((j.val + 1 : ℕ) : ZMod p)) =
+      (m.factorial : ZMod p) ^ (m + 1) := by
+  rw [prod_mul_distrib, prod_const, card_univ, Fintype.card_fin,
+    Fin.prod_univ_eq_prod_range (fun i => ((i + 1 : ℕ) : ZMod p)), factorial_product, pow_succ]
 
 /-- Pair the two halves of Wilson’s product by negation. -/
 private lemma half_factorial_sq (p m : ℕ) [Fact p.Prime]
     (hp : p = m + m + 1) (hm : Even m) : (m.factorial : ZMod p)^2 = -1 := by
   let f (i : ℕ) : ZMod p := (i + 1 : ℕ)
   have small : ∏ i ∈ range m, f i = (m.factorial : ZMod p) := factorial_product p m
-  have reflect (i : ℕ) (hi : i ∈ range m) : f (m+i) = -1 * f (m-1-i) := by
+  have reflect (i : ℕ) (hi : i ∈ range m) : f (m+i) = -f (m-1-i) := by
+    apply eq_neg_of_add_eq_zero_left
     have hi' := mem_range.mp hi
-    have eqn : m+i+1 + (m-1-i+1) = p := by omega
-    have e : f (m+i) + f (m-1-i) = 0 := by
-      dsimp only [f]
-      rw [← Nat.cast_add, eqn, ZMod.natCast_self]
-    linear_combination e
+    dsimp [f]
+    rw [← Nat.cast_add, show m+i+1+(m-1-i+1) = p by omega, ZMod.natCast_self]
   have large : ∏ i ∈ range m, f (m+i) = (m.factorial : ZMod p) := by
     calc
-      _ = ∏ i ∈ range m, (-1 : ZMod p) * f (m-1-i) := prod_congr rfl reflect
-      _ = _ := by rw [prod_mul_distrib, prod_const, card_range, hm.neg_one_pow,
-                    one_mul, prod_range_reflect, small]
+      _ = ∏ i ∈ range m, -f (m-1-i) := prod_congr rfl reflect
+      _ = _ := by rw [Finset.prod_neg, card_range, hm.neg_one_pow, one_mul, prod_range_reflect, small]
   have w := ZMod.wilsons_lemma p
   rw [show p-1 = m+m by omega, ← factorial_product, prod_range_add] at w
   change (∏ i ∈ range m, f i) * (∏ i ∈ range m, f (m+i)) = -1 at w
@@ -82,10 +105,7 @@ private lemma cast_injective_half (p m : ℕ) [Fact p.Prime] (hp : p = m + m + 1
     Function.Injective (fun i : Fin m => (((i.val + 1 : ℕ) : ZMod p))^2) := by
   intro i j eqn
   obtain eq | opp := sq_eq_sq_iff_eq_or_eq_neg.mp eqn
-  · have e := congrArg ZMod.val eq
-    rw [ZMod.val_natCast_of_lt (show i.val+1 < p by omega),
-      ZMod.val_natCast_of_lt (show j.val+1 < p by omega)] at e
-    exact Fin.ext (by omega)
+  · exact half_injective (by omega : m < p) eq
   · have hz : (↑((i.val+1)+(j.val+1)) : ZMod p) = 0 := by rw [Nat.cast_add, opp, neg_add_cancel]
     have hd := (ZMod.natCast_eq_zero_iff _ _).mp hz
     have bound := Nat.le_of_dvd (show 0 < i.val+1+(j.val+1) by omega) hd
@@ -95,23 +115,13 @@ private lemma cast_injective_half (p m : ℕ) [Fact p.Prime] (hp : p = m + m + 1
 private lemma prod_scaled_half_ne_one (p m : ℕ) [Fact p.Prime] (hp : p = m+m+1)
     (hp2 : 2 < p) (hm : Even m) :
     (∏ j : Fin m, (m.factorial : ZMod p) * ((j.val+1 : ℕ) : ZMod p)) ≠ 1 := by
-  let c : ZMod p := m.factorial
-  have hs : c ^ 2 = -1 := half_factorial_sq p m hp hm
-  have ho : Odd (m+1) := hm.add_one
-  have prod : (∏ j : Fin m, c * ((j.val+1 : ℕ) : ZMod p)) = c^(m+1) := by
-    rw [prod_mul_distrib, prod_const, card_univ, Fintype.card_fin,
-        Fin.prod_univ_eq_prod_range (fun i => ((i+1 : ℕ) : ZMod p)), factorial_product, pow_succ]
-  intro he
-  change (∏ j : Fin m, c * ((j.val+1 : ℕ) : ZMod p)) = 1 at he
-  rw [prod] at he
-  have neg : (1 : ZMod p) = -1 := calc
-    1 = (c^(m+1))^2 := by rw [he, one_pow]
-    _ = (c^2)^(m+1) := by rw [← pow_mul, Nat.mul_comm, pow_mul]
-    _ = -1 := by rw [hs, ho.neg_one_pow]
-  have hz : (2 : ZMod p) = 0 := by linear_combination neg
-  have hd := (ZMod.natCast_eq_zero_iff 2 p).mp (by exact_mod_cast hz)
-  have hp_le := Nat.le_of_dvd (by decide : 0 < 2) hd
-  omega
+  letI : Fact (2 < p) := ⟨hp2⟩
+  rw [product_scaled_half]
+  intro h
+  apply ZMod.neg_one_ne_one (n := p)
+  have hs := congrArg (fun z : ZMod p => z ^ 2) h
+  rwa [← pow_mul, Nat.mul_comm, pow_mul, half_factorial_sq p m hp hm,
+    hm.add_one.neg_one_pow, one_pow] at hs
 
 /-- The shifted powers are nonsingular when the row parameters are distinct roots of unity and the column product differs from one. -/
 private lemma det_shifted_powers (p m : ℕ) [hp : Fact p.Prime] (hm : 0 < m) (hp' : m < p)
@@ -167,28 +177,24 @@ private lemma det_shifted_powers (p m : ℕ) [hp : Fact p.Prime] (hm : 0 < m) (h
   simp only [finsetSum_coeff, coeff_C_mul, P, coeff_X_add_C_pow, kr, coeff_zero,
     ← mul_assoc, ← sum_mul] at hc
   have nonzero : (m.choose r : ZMod p) ≠ 0 := by
-    intro h
-    have hdiv : p ∣ m.choose r := (ZMod.natCast_eq_zero_iff _ _).mp h
-    have hdvd : m.choose r ∣ m.factorial := by
-      use r.factorial * (m-r).factorial
-      rw [← mul_assoc, Nat.choose_mul_factorial_mul_factorial (show r ≤ m by dsimp [r]; omega)]
-    exact (Nat.not_le.mpr hp') (hp.out.dvd_factorial.mp (hdiv.trans hdvd))
+    rw [ne_eq, ZMod.natCast_eq_zero_iff, ← hp.out.coprime_iff_not_dvd]
+    exact hp.out.coprime_choose_of_lt hp' (by dsimp [r]; omega)
   exact (mul_eq_zero.mp hc).resolve_right nonzero
 
 private lemma half_representative (p m : ℕ) [Fact p.Prime] (hp : p = m+m+1)
     (z : ZMod p) (hz : z ≠ 0) :
     ∃ i : Fin m, ((i.val+1 : ℕ) : ZMod p) = z ∨ ((i.val+1 : ℕ) : ZMod p) = -z := by
-  have hl := z.val_lt
-  have hn := (ZMod.val_ne_zero z).mpr hz
-  by_cases hv : z.val ≤ m
-  · refine ⟨⟨z.val-1, by omega⟩, Or.inl ?_⟩
-    change ((z.val-1+1 : ℕ) : ZMod p) = z
-    rw [show z.val-1+1 = z.val by omega, ZMod.natCast_zmod_val]
-  · refine ⟨⟨p-z.val-1, by omega⟩, Or.inr ?_⟩
-    change ((p-z.val-1+1 : ℕ) : ZMod p) = -z
-    apply eq_neg_of_add_eq_zero_left
-    nth_rw 2 [← ZMod.natCast_zmod_val z]
-    rw [← Nat.cast_add, show p-z.val-1+1+z.val = p by omega, ZMod.natCast_self]
+  have rep (w : ZMod p) (hn : w ≠ 0) (h : w.val ≤ m) :
+      ∃ i : Fin m, ((i.val+1 : ℕ) : ZMod p) = w := by
+    have hw := (ZMod.val_ne_zero w).mpr hn
+    refine ⟨⟨w.val-1, by omega⟩, ?_⟩
+    change ((w.val-1+1 : ℕ) : ZMod p) = w
+    rw [show w.val-1+1 = w.val by omega, ZMod.natCast_zmod_val]
+  by_cases h : z.val ≤ m
+  · exact (rep z hz h).imp fun _ h => Or.inl h
+  · haveI : NeZero z := ⟨hz⟩
+    exact (rep (-z) (neg_ne_zero.mpr hz) (by rw [ZMod.val_neg_of_ne_zero]; omega)).imp
+      fun _ h => Or.inr h
 
 /-- Represent the involution sending x to xᵢxⱼ/x on the nonzero squares. -/
 private lemma quotient_perm {p m : ℕ} [Fact p.Prime] (t : Fin m → ZMod p)
@@ -266,16 +272,9 @@ private lemma odd_decomposition (p : ℕ) (hp : p.Prime) (h3 : p%4 = 3) :
   let t (i : Fin m) : ZMod p := (i.val+1 : ℕ)
   let c : ZMod p := m.factorial
   let χ := quadraticChar (ZMod p)
-  have tn (i : Fin m) : t i ≠ 0 := by
-    intro h0
-    have hd := (ZMod.natCast_eq_zero_iff _ _).mp h0
-    have bound := Nat.le_of_dvd (show 0 < i.val+1 by omega) hd
-    omega
-  have cn : c ≠ 0 := by
-    intro h
-    have hd := (ZMod.natCast_eq_zero_iff _ _).mp h
-    have bound := hp.dvd_factorial.mp hd
-    omega
+  have hsmall : m < p := by omega
+  have tn (i : Fin m) : t i ≠ 0 := half_nonzero hsmall i
+  have cn : c ≠ 0 := half_factorial_nonzero hp hsmall
   have inj : Function.Injective (fun i => t i^2) := cast_injective_half p m hr
   have rep : ∀ z ≠ 0, ∃ i, t i = z ∨ t i = -z := half_representative p m hr
   have negOne : χ (-1) = -1 :=
@@ -308,17 +307,9 @@ private lemma odd_decomposition (p : ℕ) (hp : p.Prime) (h3 : p%4 = 3) :
   · rw [det_diagonal]
     change (∏ j, χ (c * t (e j))) = 1
     rw [Equiv.prod_comp e (fun j => χ (c * t j)), ← map_prod]
-    have hprod : (∏ j, c * t j) = c^(m+1) := by
-      rw [prod_mul_distrib, prod_const, card_univ, Fintype.card_fin]
-      change c^m * (∏ j : Fin m, ((j.val+1 : ℕ) : ZMod p)) = c^(m+1)
-      rw [Fin.prod_univ_eq_prod_range (fun i => ((i+1 : ℕ) : ZMod p)), factorial_product, pow_succ]
-    rw [hprod, map_pow]
-    have evenM : Even (m+1) := Nat.even_iff.mpr (by dsimp [m]; omega)
-    rcases quadraticChar_dichotomy cn with h | h
-    · change χ c = 1 at h
-      rw [h, one_pow]
-    · change χ c = -1 at h
-      rw [h, evenM.neg_one_pow]
+    rw [show (∏ j, c * t j) = c ^ (m + 1) from product_scaled_half p m, map_pow]
+    obtain ⟨k, hk⟩ := (Nat.even_iff.mpr (by dsimp [m]; omega) : Even (m+1))
+    rw [hk, ← two_mul, pow_mul, quadraticChar_sq_one cn, one_pow]
   · have entry (i j : Fin m) : OeisA226163.legendreMatrix p i j = χ (t i^2 - c*t j) := by
       change jacobiSym _ p = _
       rw [← jacobiSym.legendreSym.to_jacobiSym, legendreSym]
@@ -346,23 +337,11 @@ private lemma det_ne_zero_of_even (p : ℕ) [hp : Fact p.Prime] (hp2 : 2 < p)
   have hm : Even m := Nat.even_iff.mpr (by dsimp [m]; omega)
   let t (i : Fin m) : ZMod p := (i.val+1 : ℕ)
   let c : ZMod p := m.factorial
-  have tc (i : Fin m) : t i ≠ 0 := by
-    intro h0
-    have hd := (ZMod.natCast_eq_zero_iff _ _).mp h0
-    have b := Nat.le_of_dvd (show 0 < i.val+1 by omega) hd
-    omega
-  have cc : c ≠ 0 := by
-    have hs := half_factorial_sq p m hr hm
-    change c^2 = -1 at hs
-    rintro rfl₀
-    simp [rfl₀] at hs
-  have ty : Function.Injective (fun i => c * t i) := by
-    intro i j hij
-    have eqn := congrArg ZMod.val (mul_left_cancel₀ cc hij)
-    change ZMod.val ((i.val+1 : ℕ) : ZMod p) = ZMod.val ((j.val+1 : ℕ) : ZMod p) at eqn
-    rw [ZMod.val_natCast_of_lt (show i.val+1 < p by omega),
-        ZMod.val_natCast_of_lt (show j.val+1 < p by omega)] at eqn
-    exact Fin.ext (by omega)
+  have hsmall : m < p := by omega
+  have tc (i : Fin m) : t i ≠ 0 := half_nonzero hsmall i
+  have cc : c ≠ 0 := half_factorial_nonzero hp.out hsmall
+  have ty : Function.Injective (fun i => c * t i) :=
+    fun _ _ eqn => half_injective hsmall (mul_left_cancel₀ cc eqn)
   have xp (i : Fin m) : (t i ^ 2)^m = 1 := by
     rw [← pow_mul, show 2*m = p-1 by omega]
     exact ZMod.pow_card_sub_one_eq_one (tc i)
@@ -372,8 +351,7 @@ private lemma det_ne_zero_of_even (p : ℕ) [hp : Fact p.Prime] (hp2 : 2 < p)
   have matrix_eq : f.mapMatrix (OeisA226163.legendreMatrix p) =
       Matrix.of (fun (i j : Fin m) => (t i^2 - c*t j)^m) := by
     ext i j
-    change (↑(jacobiSym (((i.val : ℤ)+1)*((i.val:ℤ)+1) -
-      ((m.factorial:ℤ)*((j.val:ℤ)+1))) p) : ZMod p) = (t i^2 - c*t j)^m
+    change (↑(jacobiSym _ p) : ZMod p) = (t i^2 - c*t j)^m
     rw [← jacobiSym.legendreSym.to_jacobiSym, legendreSym.eq_pow]
     dsimp [t, c]
     push_cast
@@ -403,5 +381,4 @@ theorem OMA.solution : type_of% @OeisA226163.conjecture := by
       omega
     have zero := det_normal_signed U D hu hd hi hsign ho
     rw [← he, det_smul, det_permute'] at zero
-    have ne : (↑(Equiv.Perm.sign e) : ℤ) ≠ 0 := Units.ne_zero _
-    exact (mul_eq_zero.mp ((mul_eq_zero.mp zero).resolve_left (pow_ne_zero _ (by decide)))).resolve_left ne
+    simpa [mul_eq_zero, pow_ne_zero _ (by decide : (2 : ℤ) ≠ 0), Units.ne_zero] using zero
