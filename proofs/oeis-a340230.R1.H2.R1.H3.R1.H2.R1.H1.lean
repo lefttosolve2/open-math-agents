@@ -105,109 +105,11 @@ inductive Chain : ℕ → ℕ → ℕ → Prop
       (tail : Chain (p+1) k u) :
       Chain lo (v+k) (p ^ (2^v-1) * u)
 
-private theorem eq_one_of_card_one {n : ℕ} (hn : n ≠ 0) (h : n.divisors.card = 1) : n = 1 := by
-  by_contra hh
-  have hs : ({1,n} : Finset ℕ) ⊆ n.divisors := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl <;> simp [Nat.mem_divisors, hn]
-  have bound := Finset.card_le_card hs
-  simp [Ne.symm hh, h] at bound
-
-/-- Every integer in the specified divisor-count class is represented. -/
-theorem chain_of_tau (k n lo : ℕ) (hn : n ≠ 0) (ht : n.divisors.card = 2^k)
-    (rough : ∀ p : ℕ, p.Prime → p ∣ n → lo ≤ p) : Chain lo k n := by
-  induction k using Nat.strong_induction_on generalizing n lo with
-  | h k ih =>
-    by_cases hk : k = 0
-    · subst k
-      have h1 := eq_one_of_card_one hn (by simpa using ht)
-      subst n
-      exact .one lo
-    have hn1 : n ≠ 1 := by
-      rintro rfl
-      simp at ht
-      exact hk (Nat.pow_right_injective (by decide : 2 ≤ 2) (by simpa using ht.symm : 2^k = 2^0))
-    let p := n.minFac
-    let e := n.factorization p
-    let u := n / p^e
-    have hp : p.Prime := Nat.minFac_prime hn1
-    have hpn : p ∣ n := Nat.minFac_dvd n
-    have he : 0 < e := hp.factorization_pos_of_dvd hn hpn
-    have hu : 0 < u := Nat.ordCompl_pos p hn
-    have hnot : ¬ p ∣ u := Nat.not_dvd_ordCompl hp hn
-    have hm : p ^ e * u = n := Nat.ordProj_mul_ordCompl_eq_self n p
-    have htau : n.divisors.card = (e+1)*u.divisors.card := by
-      conv_lhs => rw [← hm]
-      rw [((Nat.coprime_ordCompl hp hn).pow_left e).card_divisors_mul, Nat.divisors_prime_pow hp]
-      simp [u,e]
-    have hd : e+1 ∣ 2^k := ⟨u.divisors.card, ht.symm.trans htau⟩
-    obtain ⟨v,hvk,hv⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd
-    have hvpos : 0 < v := by
-      by_contra! h
-      have : v = 0 := by omega
-      simp [this] at hv
-      omega
-    have hchild : u.divisors.card = 2^(k-v) := by
-      rw [← Nat.pow_div hvk (by decide : 0 < 2), ← ht, htau, hv,
-        Nat.mul_div_cancel_left _ (by positivity)]
-    have hrough (q : ℕ) (hq : q.Prime) (hqu : q ∣ u) : p+1 ≤ q := by
-      have hl : p ≤ q := Nat.minFac_le_of_dvd hq.two_le (hqu.trans (Nat.ordCompl_dvd n p))
-      have hne : q ≠ p := by rintro rfl; exact hnot hqu
-      omega
-    have tail := ih (k-v) (by omega) u (p+1) hu.ne' hchild hrough
-    have chain := Chain.step hp (rough p hp hpn) hvpos tail
-    have hk' : v + (k-v) = k := by omega
-    have he' : 2^v-1 = e := by omega
-    rwa [hk', he', hm] at chain
-
-/-- The exponent sum gives a cheap safe stop in every prime loop. -/
-theorem Chain.pow_le {lo k n : ℕ} (c : Chain lo k n) : lo^k ≤ n := by
-  induction c with
-  | one => simp
-  | @step lo p k v u hp hlo hv tail ih =>
-    have he : v ≤ 2^v-1 := by have := Nat.lt_two_pow_self (n:=v); omega
-    calc
-      lo^(v+k) = lo^v * lo^k := by rw [pow_add]
-      _ ≤ p^(2^v-1) * (p+1)^k := Nat.mul_le_mul
-        ((Nat.pow_le_pow_left hlo _).trans (Nat.pow_le_pow_right hp.pos he))
-        (Nat.pow_le_pow_left (by omega) _)
-      _ ≤ _ := Nat.mul_le_mul_left _ ih
-
 theorem Chain.zero {lo n : ℕ} (c : Chain lo 0 n) : n = 1 := by
   generalize hk : 0 = k at c
   cases c with
   | one => rfl
   | step hp hlo hv tail => omega
-
-private theorem odd_power_unit {p v : ℕ} (hp : p.Prime) (hlo : 7 ≤ p) (hv : 0 < v) :
-    p^(2^v-1) ≡ p [MOD 24] := by
-  have hh (q : ℕ) (hq : 2 ≤ q) (hq' : q < p) : p % q ≠ 0 := by
-    intro h
-    have := (Nat.dvd_prime_two_le hp hq).mp (Nat.dvd_of_mod_eq_zero h)
-    omega
-  have tab : ∀ s : Fin 24, s.val%2 ≠ 0 → s.val%3 ≠ 0 → s.val^2 % 24 = 1 := by decide +kernel
-  have a := tab ⟨p%24, Nat.mod_lt p (by decide)⟩
-  have h2 : (p%24)%2 ≠ 0 := by rw [Nat.mod_mod_of_dvd _ (by decide : 2 ∣ 24)]; exact hh 2 (by decide) (by omega)
-  have h3 : (p%24)%3 ≠ 0 := by rw [Nat.mod_mod_of_dvd _ (by decide : 3 ∣ 24)]; exact hh 3 (by decide) (by omega)
-  have hs : p^2 ≡ 1 [MOD 24] := by
-    change p^2 % 24 = 1
-    rw [Nat.pow_mod]
-    exact a h2 h3
-  obtain ⟨v,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt hv)
-  have hpos : 0 < 2^v := by positivity
-  have e : 2^(v+1)-1 = 2*(2^v-1)+1 := by rw [pow_succ]; omega
-  rw [e, pow_succ, pow_mul]
-  simpa using (hs.pow (2^v-1)).mul (Nat.ModEq.refl p)
-
-/-- With an odd-prime terminal power, the target residue determines its prime residue. -/
-theorem terminal_residue {base p v : ℕ} (hp : p.Prime) (hlo : 7 ≤ p) (hv : 0 < v)
-    (hm : (base*p^(2^v-1)) % 24 = 19) : p % 24 = (19*(base%24))%24 := by
-  have he := (Nat.ModEq.refl base).mul (odd_power_unit hp hlo hv)
-  have h : (base*p)%24 = 19 := Eq.trans (show (base*p)%24 = _ from he.symm) hm
-  have tab : ∀ a r : Fin 24, (a.val*r.val)%24 = 19 → r.val = (19*a.val)%24 := by decide +kernel
-  apply tab ⟨base%24,Nat.mod_lt _ (by decide)⟩ ⟨p%24,Nat.mod_lt _ (by decide)⟩
-  simpa only [← Nat.mul_mod] using h
 
 /-- Walk an arithmetic progression, stopping as soon as its power exceeds the cap. -/
 def scan (visit : ℕ → Bool) (cap exp step : ℕ) : ℕ → ℕ → Bool
@@ -229,112 +131,6 @@ theorem scan_mem (visit : ℕ → Bool) (cap exp step fuel start j : ℕ)
       have eq : start+(j+1)*step = (start+step)+j*step := by ring
       rw [eq] at hu ⊢
       exact ih _ j hh.2 (by omega) hu
-
-/-- Check one possible contribution v to the binary logarithm of the divisor count. -/
-def inspect (bound : ℕ) (primeOK reject : ℕ → Bool) (recur : ℕ → ℕ → ℕ → Bool)
-    (k lo base v : ℕ) : Bool :=
-  let ex := 2^v-1
-  let remaining := k-v
-  let cap := bound/base
-  if remaining = 0 then
-    let strt := (lo/24)*24 + (19*(base%24))%24
-    scan (fun p => decide (p < lo) || !primeOK p || reject (base*p^ex)) cap ex 24 (bound+1) strt
-  else
-    scan (fun p => !primeOK p || recur remaining (p+1) (base*p^ex))
-      cap (ex+remaining) 1 (bound+1) lo
-
-/-- The initial depth is k. Each recursive factor consumes at least one unit. -/
-def verify (bound : ℕ) (primeOK reject : ℕ → Bool) : ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, _, _, base => reject base
-  | depth+1, k, lo, base =>
-    if k = 0 then reject base
-    else (List.range k).all fun j => inspect bound primeOK reject
-      (verify bound primeOK reject depth) k lo base (j+1)
-
-theorem verify_sound (bound : ℕ) (primeOK reject : ℕ → Bool)
-    (prime_ok : ∀ p : ℕ, p.Prime → primeOK p = true) (depth k lo base n : ℕ)
-    (hd : k ≤ depth) (hlo : 7 ≤ lo) (hb : 0 < base) (c : Chain lo k n)
-    (hbound : base*n ≤ bound) (hmod : (base*n)%24 = 19)
-    (checked : verify bound primeOK reject depth k lo base = true) : reject (base*n) = true := by
-  induction depth generalizing k lo base n with
-  | zero =>
-    have hk : k = 0 := by omega
-    subst k
-    simpa [c.zero,verify] using checked
-  | succ depth ih =>
-    cases c with
-    | one => simpa [verify] using checked
-    | @step lo p k v u hp hlp hv tail =>
-      have ht : v+k ≠ 0 := by omega
-      simp only [verify,if_neg ht,List.all_eq_true,List.mem_range] at checked
-      have jlt : v-1 < v+k := by omega
-      have hi := checked (v-1) jlt
-      rw [show v-1+1 = v by omega] at hi
-      let e := 2^v-1
-      have he : 0 < e := by
-        change 0 < 2^v-1
-        have := Nat.lt_two_pow_self (n:=v)
-        omega
-      have hlower : p^k ≤ u :=
-        (Nat.pow_le_pow_left (by omega : p ≤ p+1) k).trans tail.pow_le
-      have hcap : p^(e+k) ≤ bound/base := by
-        apply (Nat.le_div_iff_mul_le hb).mpr
-        rw [pow_add, Nat.mul_comm _ base]
-        exact (Nat.mul_le_mul_left base (Nat.mul_le_mul_left _ hlower)).trans hbound
-      have pbound : p ≤ bound := (Nat.le_self_pow (by omega : e+k ≠ 0) p).trans
-        (hcap.trans (Nat.div_le_self _ _))
-      have hrem : v+k-v = k := by omega
-      by_cases hk : k=0
-      · subst k
-        have hu := tail.zero
-        subst u
-        simp only [Nat.mul_one] at hmod hbound ⊢
-        have hr := terminal_residue hp (hlo.trans hlp) hv hmod
-        let start := lo/24*24+(19*(base%24))%24
-        let j := p/24-lo/24
-        have hidx : start+j*24 = p := by
-          dsimp [start,j]
-          omega
-        have hj : j < bound+1 := by dsimp [j]; omega
-        simp only [inspect,hrem,ite_true] at hi
-        have hh := scan_mem _ _ _ _ _ start j hi hj
-          (by simpa only [hidx,Nat.add_zero] using hcap)
-        rw [hidx] at hh
-        simpa [not_lt.mpr hlp,prime_ok p hp,e] using hh
-      · simp only [inspect,hrem,if_neg hk] at hi
-        have hidx : lo+(p-lo)*1=p := by omega
-        have hh := scan_mem _ _ _ _ _ lo (p-lo) hi (by omega)
-          (by simpa only [hidx] using hcap)
-        rw [hidx] at hh
-        simp only [prime_ok p hp,Bool.not_true,Bool.false_or] at hh
-        have hnext :=  ih k (p+1) (base*p^e) u (by omega) (by omega) (Nat.mul_pos hb (pow_pos hp.pos _)) tail
-          (by simpa only [Nat.mul_assoc] using hbound) (by simpa only [Nat.mul_assoc] using hmod) hh
-        simpa only [Nat.mul_assoc] using hnext
-
-/-- Reduce the prime-start branch to one reflected enumeration and a rejection rule. -/
-theorem prime_start_bound (primeOK reject : ℕ → Bool)
-    (prime_ok : ∀ p : ℕ, p.Prime → primeOK p = true)
-    (checked : verify 213536830506 primeOK reject 7 7 7 1 = true)
-    (reject_sound : ∀ m : ℕ, m < 213536830501 → m.Prime → m % 24 = 13 → ((m+1)/2).Prime →
-      (m+6).Coprime 30 → (∀ i : ℕ, i < 7 →
-        (m+i).divisors.card = 2^i*m.divisors.card) → reject (m+6) = false)
-    (m : ℕ) (hp : m.Prime) (hres : m%24=13) (hh : ((m+1)/2).Prime)
-    (hc : (m+6).Coprime 30)
-    (hrun : ∀ i : ℕ, i < 7 → (m+i).divisors.card = 2^i*m.divisors.card) :
-    213536830501 ≤ m := by
-  by_contra! small
-  have ht : m.divisors.card = 2 := by simp [hp.divisors, ne_of_lt hp.one_lt]
-  have htq : (m+6).divisors.card = 2^7 := by
-    simpa [ht] using hrun 6 (by decide)
-  have rough (p : ℕ) (hprime : p.Prime) (hd : p ∣ m+6) : 7 ≤ p := by
-    by_contra! h
-    have hh30 : p ∣ 30 := by
-      interval_cases p <;> first | decide | norm_num at hprime
-    exact (Nat.Prime.not_coprime_iff_dvd.mpr ⟨p,hprime,hd,hh30⟩) hc
-  have rep := chain_of_tau 7 (m+6) 7 (by omega) htq rough
-  have yes := verify_sound 213536830506 primeOK reject prime_ok 7 7 7 1 (m+6)
-    (by decide) (by decide) (by decide) rep (by omega) (by omega) checked
-  simp [reject_sound m small hp hres hh hc hrun] at yes
 
 end A340230.PrimePower
 end
@@ -371,105 +167,6 @@ private theorem count_pos {lo t n : ℕ} (c : DivisorChain lo t n) : 0 < t := by
   | one => decide
   | step hp hlo he tail ih => exact Nat.mul_pos (by omega) ih
 
-private theorem one_tail {lo t n : ℕ} (c : DivisorChain lo t n) (ht : t=1) : n=1 := by
-  cases c with
-  | one => rfl
-  | @step lo p e t u hp hl he tail =>
-    have h := Nat.mul_le_mul_left (e+1) (count_pos tail)
-    have : e+1 ≤ (e+1)*t := by simpa using h
-    omega
-
-/-- The caller can supply an over-approximation of divisor choices and terminal
-prime residue classes. Their completeness is a hypothesis of the soundness theorem. -/
-def inspect (bound modulus : ℕ) (primes reject : ℕ → Bool)
-    (residues : ℕ → ℕ → List ℕ) (recur : ℕ → ℕ → ℕ → Bool)
-    (t lo base d : ℕ) : Bool :=
-  let e := d-1
-  let rest := t/d
-  if rest=1 then
-    (residues base e).all fun r =>
-      scan (fun p => decide (p<lo) || !primes p || reject (base*p^e))
-        (bound/base) e modulus (bound+1) (lo/modulus*modulus+r)
-  else
-    scan (fun p => !primes p || recur rest (p+1) (base*p^e))
-      (bound/base) (e+needed rest) 1 (bound+1) lo
-
-def verify (bound modulus : ℕ) (primes reject : ℕ → Bool) (choices : ℕ → List ℕ)
-    (residues : ℕ → ℕ → List ℕ) : ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, t, _, base => decide (t=1) && reject base
-  | depth+1, t, lo, base =>
-    if t=1 then reject base else (choices t).all fun d =>
-      inspect bound modulus primes reject residues
-        (verify bound modulus primes reject choices residues depth) t lo base d
-
-theorem verify_sound (bound modulus minPrime : ℕ) (primes reject : ℕ → Bool)
-    (choices : ℕ → List ℕ) (residues : ℕ → ℕ → List ℕ) (allowed : ℕ → Prop)
-    (choice_ok : ∀ d u : ℕ, 2≤d → 0<u → d ∈ choices (d*u))
-    (residue_ok : ∀ base p e : ℕ, minPrime≤p → p.Prime → 0<e →
-      allowed (base*p^e) → p%modulus ∈ residues base e)
-    (depth lo t n base : ℕ) (hb : 0<base) (hlo : minPrime≤lo)
-    (prime_ok : ∀ p : ℕ, p.Prime → p ∣ n → primes p=true)
-    (c : DivisorChain lo t n) (hbound : base*n≤bound) (hallow : allowed (base*n))
-    (checked : verify bound modulus primes reject choices residues depth t lo base=true) :
-    reject (base*n)=true := by
-  induction depth generalizing lo t n base with
-  | zero =>
-    simp only [verify,Bool.and_eq_true,decide_eq_true_eq] at checked
-    simpa [one_tail c checked.1] using checked.2
-  | succ depth ih =>
-    cases c with
-    | one => simpa [verify] using checked
-    | @step lo p e t u hp hlp he tail =>
-      have pd : p ∣ p^e*u := dvd_mul_of_dvd_left (dvd_pow_self p he.ne') _
-      have pok := prime_ok p hp pd
-      have qok (q : ℕ) (hq : q.Prime) (hd : q ∣ u) : primes q=true :=
-        prime_ok q hq (dvd_mul_of_dvd_right hd _)
-      have hpos := count_pos tail
-      have hne : (e+1)*t ≠ 1 := by
-        have h := Nat.mul_le_mul_left (e+1) hpos
-        simp only [Nat.mul_one] at h
-        omega
-      simp only [verify,if_neg hne,List.all_eq_true] at checked
-      have choice := checked (e+1) (choice_ok (e+1) t (by omega) hpos)
-      have rest : ((e+1)*t)/(e+1)=t := Nat.mul_div_cancel_left _ (by omega)
-      have pover : p^(needed t) ≤ u := (Nat.pow_le_pow_left (by omega : p≤p+1) _).trans
-        (tail.rough_power (by omega) (needed_bound t))
-      have cap : p^(e+needed t) ≤ bound/base := by
-        apply (Nat.le_div_iff_mul_le hb).mpr
-        rw [pow_add,Nat.mul_comm _ base]
-        exact (Nat.mul_le_mul_left base (Nat.mul_le_mul_left _ pover)).trans hbound
-      have pb : p ≤ bound := (Nat.le_self_pow (by omega : e+needed t ≠ 0) p).trans
-        (cap.trans (Nat.div_le_self _ _))
-      by_cases ht : t=1
-      · have hu := one_tail tail ht
-        subst u
-        simp only [Nat.mul_one] at hallow hbound ⊢
-        simp only [inspect,rest,Nat.add_sub_cancel] at choice
-        rw [if_pos ht, List.all_eq_true] at choice
-        have hrow := choice (p%modulus) (residue_ok base p e (hlo.trans hlp) hp he hallow)
-        let j := p/modulus-lo/modulus
-        let s := lo/modulus*modulus+p%modulus
-        have hd : lo/modulus ≤ p/modulus := Nat.div_le_div_right hlp
-        have hsum : lo/modulus + j = p/modulus := by dsimp [j]; omega
-        have idx : s+j*modulus=p := by
-          calc
-            _ = p%modulus+(lo/modulus+j)*modulus := by dsimp [s]; ring
-            _ = p := by rw [hsum,Nat.mul_comm (p/modulus),Nat.mod_add_div]
-        have jbound : j < bound+1 := Nat.lt_succ_of_le
-          (((Nat.sub_le (p/modulus) (lo/modulus)).trans (Nat.div_le_self p modulus)).trans pb)
-        have hpbound : p^e ≤ bound/base := (Nat.le_div_iff_mul_le hb).mpr (by simpa [Nat.mul_comm] using hbound)
-        have hh := scan_mem _ _ _ _ _ s j hrow jbound (by rwa [idx])
-        rw [idx] at hh
-        simpa [not_lt.mpr hlp,pok] using hh
-      · simp only [inspect,rest,if_neg ht,Nat.add_sub_cancel] at choice
-        have idx : lo+(p-lo)*1=p := by omega
-        have hh := scan_mem _ _ _ _ _ lo (p-lo) choice (by omega) (by rwa [idx])
-        rw [idx] at hh
-        simp only [pok,Bool.not_true,Bool.false_or] at hh
-        have next := ih (p+1) t u (base*p^e) (Nat.mul_pos hb (pow_pos hp.pos _)) (by omega)
-          qok tail (by simpa [Nat.mul_assoc] using hbound) (by simpa [Nat.mul_assoc] using hallow) hh
-        simpa [Nat.mul_assoc] using next
-
 end A340230.ExactEnumeration
 end
 section
@@ -496,20 +193,6 @@ def Covers (b mask : ℕ) : Prop :=
 instance (b mask : ℕ) : Decidable (Covers b mask) := inferInstanceAs
   (Decidable (∀ p : Fin b, p.val.Prime → p.val ∣ mask))
 
-theorem rough_tau {q b mask h : ℕ} (hq : q ≠ 0) (hb : 0 < b) (hc : Covers b mask)
-    (hg : q.Coprime mask) (hu : q < b ^ (h + 1)) : q.divisors.card ≤ 2 ^ h := by
-  have hmin (p : ℕ) (hp : p ∈ q.primeFactorsList) : b ≤ p := by
-    by_contra! hh
-    have hd := hc ⟨p, hh⟩ (Nat.prime_of_mem_primeFactorsList hp)
-    exact (Nat.Prime.not_coprime_iff_dvd.mpr
-      ⟨p, Nat.prime_of_mem_primeFactorsList hp, Nat.dvd_of_mem_primeFactorsList hp, hd⟩) hg
-  have hprod := q.primeFactorsList.pow_card_le_prod b hmin
-  rw [Nat.prod_primeFactorsList hq] at hprod
-  have hlength : q.primeFactorsList.length ≤ h := by
-    by_contra! hh
-    exact (not_lt_of_ge ((Nat.pow_le_pow_right hb hh).trans hprod)) hu
-  exact (tau_le_two_pow_length hq).trans (Nat.pow_le_pow_right (by decide) hlength)
-
 /-- Counts divisors from the list of prime factors. Used only for small smooth parts. -/
 def smallTau (d : ℕ) : ℕ :=
   ∏ p ∈ d.primeFactorsList.toFinset, (d.primeFactorsList.count p + 1)
@@ -517,64 +200,6 @@ def smallTau (d : ℕ) : ℕ :=
 theorem smallTau_eq {d : ℕ} (hd : d ≠ 0) : smallTau d = d.divisors.card := by
   rw [Nat.card_divisors hd]
   simp only [smallTau, Nat.primeFactorsList_count_eq, Nat.primeFactors]
-
-/-- A rule selects one offset and bounds the divisor count there. -/
-structure Rule where
-  offset : ℕ
-  smooth : ℕ
-  cap : ℕ
-  mask : ℕ
-  offset_lt : offset < 7
-  excludes : ∀ q : ℕ, q ≠ 0 → q.Coprime mask → q < cap →
-    (smooth * q).divisors.card < 3 * 2 ^ offset
-
-def mkRule (i d b mask h td : ℕ)
-    (hi : i < 7) (hd : d ≠ 0) (hb : 0 < b) (hc : Covers b mask)
-    (ht : smallTau d = td) (hu : td * 2 ^ h < 3 * 2 ^ i) : Rule where
-  offset := i
-  smooth := d
-  cap := b ^ (h + 1)
-  mask := d * mask
-  offset_lt := hi
-  excludes := by
-    intro q hq hg hcap
-    obtain ⟨hqd, hqm⟩ := Nat.coprime_mul_iff_right.mp hg
-    rw [hqd.symm.card_divisors_mul, ← smallTau_eq hd, ht]
-    exact (Nat.mul_le_mul_left td (rough_tau hq hb hc hqm hcap)).trans_lt hu
-
-theorem square_three_divisors {r : ℕ} (hr : 2 ≤ r) : 3 ≤ (r*r).divisors.card := by
-  have h1 : 1 < r := by omega
-  have hr2 : r < r*r := by nlinarith
-  have hn : r*r ≠ 0 := by positivity
-  have hs : ({1,r,r*r} : Finset ℕ) ⊆ (r*r).divisors := by
-    intro d hd
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hd
-    rcases hd with h | h | h <;> subst d <;> simp [Nat.mem_divisors, hn]
-  have hz := Finset.card_le_card hs
-  simpa [ne_of_lt h1, ne_of_lt hr2, ne_of_lt (h1.trans hr2)] using hz
-
-def Rule.accepts (w : Rule) (r : ℕ) : Bool :=
-  let n := r*r + w.offset
-  let q := n / w.smooth
-  w.smooth * q == n && q < w.cap && q.gcd w.mask == 1
-
-theorem Rule.sound (w : Rule) {r : ℕ} (hr : 2 ≤ r) (hw : w.accepts r = true) :
-    ¬Run (r*r) := by
-  let q := (r*r + w.offset) / w.smooth
-  change (w.smooth*q == r*r+w.offset && q < w.cap && q.gcd w.mask == 1) = true at hw
-  simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hw
-  obtain ⟨⟨heq,hcap⟩,hg⟩ := hw
-  have hq : q ≠ 0 := by
-    intro h
-    rw [h, Nat.mul_zero] at heq
-    have : 0 < r*r := by positivity
-    omega
-  have ht := w.excludes q hq hg hcap
-  rw [heq] at ht
-  intro hrun
-  rw [hrun w.offset w.offset_lt] at ht
-  have hs := Nat.mul_le_mul_left (2 ^ w.offset) (square_three_divisors hr)
-  omega
 
 /-- The interval is half-open so adjacent checked blocks compose directly. -/
 def NoSquares (start stop : ℕ) : Prop :=
@@ -587,12 +212,6 @@ theorem NoSquares.join {a b c : ℕ} (hl : NoSquares a b) (hr : NoSquares b c) :
   · exact hl r ha h
   · exact hr r (by omega) hc
 
-structure Cutoff where
-  base : ℕ
-  mask : ℕ
-  pos : 0 < base
-  cover : Covers base mask
-
 structure Family where
   offset : ℕ
   smooth : ℕ
@@ -602,48 +221,6 @@ structure Family where
   smooth_ne : smooth ≠ 0
   count_eq : smallTau smooth = count
   limit : count * 2 ^ height < 3 * 2 ^ offset
-
-def Family.rule (f : Family) (c : Cutoff) : Rule :=
-  mkRule f.offset f.smooth c.base c.mask f.height f.count
-    f.offset_lt f.smooth_ne c.pos c.cover f.count_eq f.limit
-
-/-- Read a unary index from the low bits. The fuel bounds work even on invalid data. -/
-def popChoice : ℕ → ℕ → ℕ × ℕ
-  | 0, bits => (0, bits)
-  | fuel+1, bits =>
-    if bits % 2 = 0 then (0, bits / 2)
-    else
-      match popChoice fuel (bits/2) with
-      | (n, rest) => (n+1, rest)
-
-def pickRule (families : ℕ → ℕ → Family) (cut : ℕ → ℕ → Cutoff)
-    (r bits : ℕ) : Rule × ℕ :=
-  match popChoice 64 bits with
-  | (n, rest) =>
-    let f := families (r % 210) n
-    let q := (r*r + f.offset) / f.smooth
-    (f.rule (cut f.height q), rest)
-
-def checkEncoded (choose : ℕ → ℕ → Rule × ℕ) : ℕ → ℕ → ℕ → Bool
-  | 0, _, _ => true
-  | len+1, r, bits =>
-    match choose r bits with
-    | (w, rest) => w.accepts r && checkEncoded choose len (r+1) rest
-
-theorem checkEncoded_sound (choose : ℕ → ℕ → Rule × ℕ) (len start bits : ℕ)
-    (hstart : 2 ≤ start) (hc : checkEncoded choose len start bits = true) :
-    NoSquares start (start + len) := by
-  induction len generalizing start bits with
-  | zero => intro r h₁ h₂; omega
-  | succ len ih =>
-    obtain ⟨w,z,hchoose⟩ : ∃ w z, choose start bits = (w,z) := ⟨_,_,rfl⟩
-    simp only [checkEncoded, hchoose, Bool.and_eq_true] at hc
-    obtain ⟨hw,hrest⟩ := hc
-    intro r hlo hhi
-    by_cases heq : r = start
-    · subst r
-      exact w.sound hstart hw
-    · exact ih (start+1) z (by omega) hrest r (by omega) (by omega)
 
 end A340230
 end
@@ -1312,24 +889,6 @@ theorem alone_false {m K : ℕ} (hm : 0 < m) (h : ∀ i<7, (m+i).divisors.card=2
     omega
   simp [alone,offsets_false hm h _ hi,except_false h]
 
-theorem paired_left_false {l K : ℕ} (hl : 0<l) (h : ∀ i<7, (l+i).divisors.card=2^i*K) : paired l K=false := by
-  have hi (i : ℕ) (hh : i∈[5,4,3,2,1]) : i<7 := by simp only [List.mem_cons,List.not_mem_nil,or_false] at hh; omega
-  have start : l.divisors.card=K := by simpa using h 0 (by decide)
-  simp [paired,offsets_false hl h _ hi,term_false (by omega : l≠0) start,except_false h]
-
-theorem paired_right_false {l K : ℕ} (h : ∀ i<7, (l+1+i).divisors.card=2^i*(2*K)) : paired l K=false := by
-  have common : runOffsets l K [5,4,3,2,1]=false := by
-    simp only [runOffsets,List.any_eq_false]
-    intro i hi yes
-    simp only [List.mem_cons,List.not_mem_nil,or_false] at hi
-    have hi1 : 1 ≤ i := by omega
-    have eq := h (i-1) (by omega)
-    have power : 2^(i-1)*(2*K)=2^i*K := by rw [←Nat.mul_assoc,←Nat.pow_succ,show (i-1).succ=i by omega]
-    rw [show l+1+(i-1)=l+i by omega,power] at eq
-    simp [term_false (by omega : l+i≠0) eq] at yes
-  have last : (l+7).divisors.card=128*K := by simpa [Nat.add_assoc,←Nat.mul_assoc] using h 6 (by decide)
-  simp [paired,common,term_false (by omega : l+7≠0) last,except_false h]
-
 end A340230.ReducedCheck
 end
 section
@@ -1342,10 +901,6 @@ inductive Family where
 
 def bound (f : Family) : ℕ := if f=.half then 106768415253 else 213536830506
 
-def divisorCount (f : Family) (K : ℕ) : ℕ := match f with
-  | .left | .paired => 64*K
-  | .right | .half => 32*K
-
 def lower (f : Family) : ℕ := if f=.half then 5 else 3
 
 def allowed (f : Family) (q : ℕ) : Bool := if f=.half then q%4 == 1 else true
@@ -1355,59 +910,6 @@ end
 section
 
 namespace A340230.PrimePower
-
-theorem scan_mono (f g : ℕ → Bool) (hfg : ∀ p, f p=true → g p=true)
-    (cap exp step fuel start : ℕ) (h : scan f cap exp step fuel start=true) :
-    scan g cap exp step fuel start=true := by
-  induction fuel generalizing start with
-  | zero => rfl
-  | succ fuel ih =>
-    by_cases hs : start^exp ≤ cap
-    · simp only [scan,if_pos hs,Bool.and_eq_true] at h ⊢
-      exact ⟨hfg start h.1,ih _ h.2⟩
-    · simp [scan,hs]
-
-private theorem inspect_mono (bound : ℕ) (primeOK reject : ℕ → Bool)
-    (f g : ℕ → ℕ → ℕ → Bool) (hfg : ∀ k l b, f k l b=true → g k l b=true)
-    (k lo base v : ℕ) (h : inspect bound primeOK reject f k lo base v = true) :
-    inspect bound primeOK reject g k lo base v = true := by
-  by_cases hz : k-v=0
-  · simpa only [inspect,if_pos hz] using h
-  · simp only [inspect,if_neg hz] at h ⊢
-    apply scan_mono _ _ _ _ _ _ _ _ h
-    intro p hp
-    simp only [Bool.or_eq_true] at hp ⊢
-    exact hp.imp_right (hfg _ _ _)
-
-def checkedTree (bound : ℕ) (primeOK reject : ℕ → Bool) (known : ℕ → ℕ → ℕ → ℕ → Bool) :
-    ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, k, lo, base => known 0 k lo base || reject base
-  | depth+1, k, lo, base =>
-    known (depth+1) k lo base ||
-      (if k=0 then reject base else (List.range k).all fun j =>
-        inspect bound primeOK reject (checkedTree bound primeOK reject known depth) k lo base (j+1))
-
-theorem checkedTree_sound (bound : ℕ) (primeOK reject : ℕ → Bool) (known : ℕ → ℕ → ℕ → ℕ → Bool)
-    (hk : ∀ d k l b, known d k l b=true → verify bound primeOK reject d k l b=true)
-    (depth k lo base : ℕ) (h : checkedTree bound primeOK reject known depth k lo base=true) :
-    verify bound primeOK reject depth k lo base=true := by
-  induction depth generalizing k lo base with
-  | zero =>
-    simp only [checkedTree,Bool.or_eq_true] at h
-    exact h.elim (hk _ _ _ _) id
-  | succ depth ih =>
-    simp only [checkedTree,Bool.or_eq_true] at h
-    rcases h with h | h
-    · exact hk _ _ _ _ h
-    by_cases hz : k=0
-    · simpa only [verify,if_pos hz] using (show reject base=true by simpa [hz] using h)
-    · simp only [verify,if_neg hz,List.all_eq_true] at h ⊢
-      intro j hj
-      exact inspect_mono _ _ _ _ _ ih _ _ _ _ (h j hj)
-
-/-- One packed row represents a depth, remaining weight, prime lower bound and product. -/
-def rowCheck (bound : ℕ) (primeOK reject : ℕ → Bool) (row : ℕ) : Bool :=
-  verify bound primeOK reject (row%8) (row/8%8) (row/64%32768) (row/2097152)
 
 def RowSpan (ok : ℕ → Bool) (start stop : ℕ) : Prop :=
   ∀ i, start ≤ i → i < stop → ok i=true
@@ -1438,83 +940,11 @@ theorem rowBlock_sound (ok : ℕ → Bool) (len start : ℕ) (hh : rowBlock ok l
     · simpa [hi] using hh.1
     · exact ih _ hh.2 i (by omega) (by omega)
 
-def recognizedBy (rowAt indexOf : ℕ → ℕ) (size depth k lo base : ℕ) : Bool :=
-  let i := indexOf base
-  let row := rowAt i
-  decide (i<size) && row%8 == depth && row/8%8 == k &&
-    row/64%32768 == lo && row/2097152 == base
-
-theorem recognizedBy_sound (bound : ℕ) (primeOK reject : ℕ → Bool) (rowAt indexOf : ℕ → ℕ)
-    (size : ℕ) (hRows : RowSpan (fun i => rowCheck bound primeOK reject (rowAt i)) 0 size)
-    (d k l b : ℕ) (hit : recognizedBy rowAt indexOf size d k l b=true) :
-    verify bound primeOK reject d k l b=true := by
-  simp only [recognizedBy,Bool.and_eq_true,decide_eq_true_eq,beq_iff_eq] at hit
-  obtain ⟨⟨⟨⟨hi,hd⟩,hk⟩,hl⟩,hb⟩ := hit
-  have h := hRows (indexOf b) (by omega) hi
-  simpa only [rowCheck,hd,hk,hl,hb] using h
-
 end A340230.PrimePower
 end
 section
 
 namespace A340230.PrimeFilter
-
-/-- Modular binary exponentiation. The fuel counts exponent bits. -/
-def powLoop (modulus : ℕ) : ℕ → ℕ → ℕ → ℕ → ℕ
-  | 0, acc, _, _ => acc % modulus
-  | fuel+1, acc, a, e =>
-    if e=0 then acc % modulus else
-      powLoop modulus fuel (if e%2=1 then (acc*a)%modulus else acc)
-        ((a*a)%modulus) (e/2)
-
-theorem powLoop_eq (n fuel acc a e : ℕ) (limit : e < 2^fuel) :
-    powLoop n fuel acc a e = (acc*a^e)%n := by
-  induction fuel generalizing acc a e with
-  | zero =>
-    have he : e = 0 := by simpa using limit
-    simp [powLoop,he]
-  | succ fuel ih =>
-    by_cases hz : e=0
-    · simp [powLoop,hz]
-    rw [powLoop,if_neg hz]
-    have hl : e/2 < 2^fuel := by rw [pow_succ] at limit; omega
-    rw [ih _ _ _ hl]
-    have hsq : ((a*a)%n)^(e/2) ≡ (a*a)^(e/2) [MOD n] := (Nat.mod_modEq _ _).pow _
-    by_cases he : e%2=1
-    · rw [if_pos he]
-      have hmod := (Nat.mod_modEq (acc*a) n).mul hsq
-      have eq : (acc*a)*(a*a)^(e/2) = acc*a^e := by
-        calc
-          _ = acc*(a^(2*(e/2))*a) := by rw [pow_mul,pow_two]; ring
-          _ = _ := by rw [←pow_succ, show 2*(e/2)+1=e by omega]
-      rw [eq] at hmod
-      exact hmod
-    · rw [if_neg he]
-      have hmod := (Nat.ModEq.refl acc).mul hsq
-      have eq : acc*(a*a)^(e/2) = acc*a^e := by
-        rw [←pow_two, ←pow_mul, show 2*(e/2)=e by omega]
-      rw [eq] at hmod
-      exact hmod
-
-/-- A one-sided Fermat test. Its rejection proves compositeness. -/
-def fermatTwo (n : ℕ) : Bool := powLoop n 38 1 2 (n-1) == 1
-
-theorem fermatTwo_prime {p : ℕ} (hp : p.Prime) (h₂ : 2 < p) (hhi : p ≤ 2^38) :
-    fermatTwo p = true := by
-  have hf : ¬p ∣ 2 := fun h => (not_le_of_gt h₂) (Nat.le_of_dvd (by decide) h)
-  have h := Nat.ModEq.pow_totient (hp.coprime_iff_not_dvd.mpr hf).symm
-  rw [Nat.totient_prime hp] at h
-  change (2^(p-1))%p = 1%p at h
-  rw [Nat.mod_eq_of_lt hp.one_lt] at h
-  simp [fermatTwo, powLoop_eq p 38 1 2 (p-1) (by omega),h]
-
-
-/-- Product of the primes through 997. The sole mathematical fact used about
-the stored integer is its verified divisibility into 997 factorial. -/
-def smallMask : ℕ := 0xbe0f0c31d0243c3e18b15e7eb8fd4a97f3ae4a5a61753efe596658ed204dbc89152cce4f6d45ff31e75e47af0d9ee0769cc2359ed51b3d07670fa3841bfb1ab25c81a32286bc76a00d1099cda6579441ac501c02fc26f0af5f8cc3be08a0bf94463ca1907448cce8674a9e295c0ae0e69e87c82733ac3152cbb92ef1bcbd031323b19855bf71377f659746fb77fab5061f6f26bf8cac3eb81bfac313af73f48414820594f2bbfa1772ed42696
-
-set_option maxRecDepth 4096 in
-private theorem smallMask_dvd : smallMask ∣ (997 : ℕ).factorial := by decide +kernel
 
 /-- The trial mask covers the small divisors needed for the factor enumeration.
 For a large input, the test may pass composites. This is safe for enumeration. -/
@@ -1533,29 +963,6 @@ theorem possiblePrime_prime (p : ℕ) (hp : p.Prime) : possiblePrime p = true :=
   · exact possiblePrime_small ⟨p,by omega⟩ hp
   · have hno : ¬p ∣ trialMask := fun d => h (hp.dvd_factorial.mp (d.trans trialMask_dvd))
     simp [possiblePrime,h,hp.coprime_iff_not_dvd.mpr hno]
-
-def viable (m : ℕ) : Bool :=
-  let half := (m+1)/2
-  (m%48 == 37 || m%768 == 637) &&
-  (m%9 == 1 || m%9 == 4 || m%81 == 25 || m%81 == 52) &&
-  (decide (m ≤ 1994) || (m*half).gcd smallMask == 1) &&
-  fermatTwo m && fermatTwo half
-
-theorem viable_of {m : ℕ} (hm : m.Prime) (hh : ((m+1)/2).Prime) (hu : m ≤ 2^38)
-    (h₂ : m%48=37 ∨ m%768=637)
-    (h₃ : m%9=1 ∨ m%9=4 ∨ m%81=25 ∨ m%81=52) : viable m = true := by
-  have bound : (m+1)/2 ≤ 2^38 := by omega
-  have hc : m ≤ 1994 ∨ (m*((m+1)/2)).gcd smallMask=1 := by
-    by_cases h : m ≤ 1994
-    · exact Or.inl h
-    · have cop (p : ℕ) (hp : p.Prime) (big : 997<p) : p.Coprime smallMask :=
-        hp.coprime_iff_not_dvd.mpr fun d =>
-          (not_le_of_gt big) (hp.dvd_factorial.mp (d.trans smallMask_dvd))
-      exact Or.inr (Nat.coprime_mul_iff_left.mpr
-        ⟨cop m hm (by omega), cop _ hh (by omega)⟩)
-  simp only [viable,Bool.and_eq_true,Bool.or_eq_true,beq_iff_eq,decide_eq_true_eq]
-  exact ⟨⟨⟨⟨h₂,by tauto⟩,hc⟩,fermatTwo_prime hm (by omega) hu⟩,
-    fermatTwo_prime hh (by omega) bound⟩
 
 end A340230.PrimeFilter
 end
@@ -2497,16 +1904,6 @@ def reject (f : SquarefulTrees.Family) (K q : ℕ) : Bool := match f with
 
 def subtree (f : SquarefulTrees.Family) (K : ℕ) (hint : ℕ → ℕ → ℕ → ℕ → Bool) :=
   PrimeScan.tree (bound f) (allowed f) (reject f K) hint
-
-def search (f : SquarefulTrees.Family) (K : ℕ) := subtree f K PrimeScan.empty 12 (divisorCount f K) (lower f) 1
-
-theorem search_sound {f : SquarefulTrees.Family} {K q : ℕ} (hq : 0<q) (small : q≤bound f)
-    (ht : q.divisors.card=divisorCount f K) (hlo : ∀ p, p.Prime → p∣q → lower f≤p)
-    (hres : allowed f q=true) (checked : search f K=true) : reject f K q=true := by
-  have c := divisorChain_of_pos q (lower f) (by omega) hlo
-  rw [ht] at c
-  simpa using PrimeScan.tree_sound (bound f) (allowed f) (reject f K) 12 (divisorCount f K)
-    (lower f) q 1 (by decide) c (by simpa using small) (by simpa using hres) checked
 
 end A340230.ReducedRuns
 end
