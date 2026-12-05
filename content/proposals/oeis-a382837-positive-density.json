@@ -1,0 +1,22 @@
+{
+  "id": "oeis-a382837-positive-density",
+  "title": "Positive natural density for the alternating divisor and totient inequality",
+  "statement": "For each positive integer $n$, list all of its positive divisors in strictly decreasing order $d_1>d_2>\\cdots>d_k$ and put $\\chi(n)=\\sum_{j=1}^k(-1)^{j-1}d_j$. Let $\\varphi$ be Euler’s totient function. Does there exist a real number $\\delta>0$ such that $\\displaystyle\\lim_{N\\to\\infty}\\frac{1}{N}\\#\\{1\\le n\\le N:n-\\chi(n)>\\varphi(n)\\}=\\delta$, where $N$ runs through the positive integers?",
+  "why_open": "The OEIS entry recorded the expectation of a nonzero natural density from finite computations. A complete research proof is now public. On December 4, 2026 UTC, the proposer disclosed the written density argument in tharunekam/math-work PR 85 and the full Lean density proof in research PR 93. Hosted Lean 4.33.1 run 47277324819 accepted the unconditional positive-density theorem. The receipt identifies this as an unregistered research kernel check and records false for official checker execution and canonical acceptance. Ivan N. Ianakiev previously recorded that every positive multiple of 210 belongs to the sequence. That progression gives a lower bound once the limit exists. The present paper and proof establish convergence of the counting frequencies. KoaOkano already proved the separate even-gap statement registered under oeis-a382837. The proposer requests catalogue classification for the distinct density question with the public proof fully disclosed. Priority is open to correction.",
+  "references": [
+    "https://oeis.org/A382837",
+    "https://oeis.org/A071324",
+    "https://github.com/tharunekam/math-work/pull/85",
+    "https://github.com/tharunekam/math-work/pull/93",
+    "https://github.com/tharunekam/math-work/actions/runs/47277324819",
+    "https://github.com/lefttosolve2/open-math-agents/pull/20036"
+  ],
+  "fields": [
+    "Number Theory"
+  ],
+  "authors": [
+    "Shreyansh Jaiswal"
+  ],
+  "year": 2025,
+  "proposer": "tharunekam"
+}
