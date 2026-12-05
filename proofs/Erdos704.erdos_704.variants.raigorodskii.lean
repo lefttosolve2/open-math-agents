@@ -854,231 +854,174 @@ private theorem log_cert {q l u : ℝ} {k : ℕ}
   · linarith [mul_le_mul_of_nonneg_left log_two_lt_d9.le hk]
   · linarith [mul_le_mul_of_nonneg_left log_two_gt_d9.le hk]
 
-private theorem numlog_1 : (21430458/100000000:ℝ) ≤ log (1239/1000) ∧
-    log (1239/1000) ≤ 21430463/100000000 := by
+private abbrev nb (q : ℝ) : ℝ → Prop := fun a => a ≤ log q ∧ log q ≤ a + 1/20000000
+
+theorem nl1 : nb (1239/1000) 0.21430458 := by
   apply log_cert (k := 0) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_2 : (-124653244/100000000:ℝ) ≤ log (23/80) ∧
-    log (23/80) ≤ -124653239/100000000 := by
+theorem nl2 : nb (23/80) (-1.24653244 : ℝ) := by
   apply log_cert (k := 2) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_3 : (-290955460/100000000:ℝ) ≤ log (109/2000) ∧
-    log (109/2000) ≤ -290955455/100000000 := by
+theorem nl3 : nb (109/2000) (-2.90955460 : ℝ) := by
   apply log_cert (k := 5) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_4 : (-41855037/100000000:ℝ) ≤ log (329/500) ∧
-    log (329/500) ≤ -41855032/100000000 := by
+theorem nl4 : nb (329/500) (-0.41855037 : ℝ) := by
   apply log_cert (k := 1) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_5 : (-160943794/100000000:ℝ) ≤ log (1/5) ∧
-    log (1/5) ≤ -160943789/100000000 := by
+theorem nl5 : nb (1/5) (-1.60943794 : ℝ) := by
   apply log_cert (k := 3) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_6 : (21511135/100000000:ℝ) ≤ log (31/25) ∧
-    log (31/25) ≤ 21511140/100000000 := by
+theorem nl6 : nb (31/25) 0.21511135 := by
   apply log_cert (k := 0) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_7 : (-124219404/100000000:ℝ) ≤ log (231/800) ∧
-    log (231/800) ≤ -124219399/100000000 := by
+theorem nl7 : nb (231/800) (-1.24219404 : ℝ) := by
   apply log_cert (k := 2) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_8 : (-288687789/100000000:ℝ) ≤ log (223/4000) ∧
-    log (223/4000) ≤ -288687784/100000000 := by
+theorem nl8 : nb (223/4000) (-2.88687789 : ℝ) := by
   apply log_cert (k := 5) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_9 : (-42235700/100000000:ℝ) ≤ log (1311/2000) ∧
-    log (1311/2000) ≤ -42235695/100000000 := by
+theorem nl9 : nb (1311/2000) (-0.42235700 : ℝ) := by
   apply log_cert (k := 1) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_10 : (-157021722/100000000:ℝ) ≤ log (26/125) ∧
-    log (26/125) ≤ -157021717/100000000 := by
+theorem nl10 : nb (26/125) (-1.57021722 : ℝ) := by
   apply log_cert (k := 3) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_11 : (22415422/100000000:ℝ) ≤ log (19551/15625) ∧
-    log (19551/15625) ≤ 22415427/100000000 := by
+theorem nl11 : nb (19551/15625) 0.22415422 := by
   apply log_cert (k := 0) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_12 : (-121824080/100000000:ℝ) ≤ log (1183/4000) ∧
-    log (1183/4000) ≤ -121824075/100000000 := by
+theorem nl12 : nb (1183/4000) (-1.21824080 : ℝ) := by
   apply log_cert (k := 2) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_13 : (-276859673/100000000:ℝ) ≤ log (251/4000) ∧
-    log (251/4000) ≤ -276859668/100000000 := by
+theorem nl13 : nb (251/4000) (-2.76859673 : ℝ) := by
   apply log_cert (k := 4) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_14 : (-44394612/100000000:ℝ) ≤ log (1283/2000) ∧
-    log (1283/2000) ≤ -44394607/100000000 := by
+theorem nl14 : nb (1283/2000) (-0.44394612 : ℝ) := by
   apply log_cert (k := 1) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_15 : (-151868357/100000000:ℝ) ≤ log (219/1000) ∧
-    log (219/1000) ≤ -151868352/100000000 := by
+theorem nl15 : nb (219/1000) (-1.51868357 : ℝ) := by
   apply log_cert (k := 3) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_16 : (23662109/100000000:ℝ) ≤ log (1266961/1000000) ∧
-    log (1266961/1000000) ≤ 23662114/100000000 := by
+theorem nl16 : nb (1266961/1000000) 0.23662109 := by
   apply log_cert (k := 0) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_17 : (-119484792/100000000:ℝ) ≤ log (1211/4000) ∧
-    log (1211/4000) ≤ -119484787/100000000 := by
+theorem nl17 : nb (1211/4000) (-1.19484792 : ℝ) := by
   apply log_cert (k := 2) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_18 : (-266283788/100000000:ℝ) ≤ log (279/4000) ∧
-    log (279/4000) ≤ -266283783/100000000 := by
+theorem nl18 : nb (279/4000) (-2.66283788 : ℝ) := by
   apply log_cert (k := 4) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_19 : (-46601163/100000000:ℝ) ≤ log (251/400) ∧
-    log (251/400) ≤ -46601158/100000000 := by
+theorem nl19 : nb (251/400) (-0.46601163 : ℝ) := by
   apply log_cert (k := 1) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_20 : (-147840968/100000000:ℝ) ≤ log (57/250) ∧
-    log (57/250) ≤ -147840963/100000000 := by
+theorem nl20 : nb (57/250) (-1.47840968 : ℝ) := by
   apply log_cert (k := 3) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_21 : (24684755/100000000:ℝ) ≤ log (79999/62500) ∧
-    log (79999/62500) ≤ 24684760/100000000 := by
+theorem nl21 : nb (79999/62500) 0.24684755 := by
   apply log_cert (k := 0) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_22 : (-118662419/100000000:ℝ) ≤ log (1221/4000) ∧
-    log (1221/4000) ≤ -118662414/100000000 := by
+theorem nl22 : nb (1221/4000) (-1.18662419 : ℝ) := by
   apply log_cert (k := 2) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_23 : (-262762298/100000000:ℝ) ≤ log (289/4000) ∧
-    log (289/4000) ≤ -262762293/100000000 := by
+theorem nl23 : nb (289/4000) (-2.62762298 : ℝ) := by
   apply log_cert (k := 4) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_24 : (-47401168/100000000:ℝ) ≤ log (249/400) ∧
-    log (249/400) ≤ -47401163/100000000 := by
+theorem nl24 : nb (249/400) (-0.47401168 : ℝ) := by
   apply log_cert (k := 1) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_25 : (-146231187/100000000:ℝ) ≤ log (2317/10000) ∧
-    log (2317/10000) ≤ -146231182/100000000 := by
+theorem nl25 : nb (2317/10000) (-1.46231187 : ℝ) := by
   apply log_cert (k := 3) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_26 : (25105817/100000000:ℝ) ≤ log (128538489/100000000) ∧
-    log (128538489/100000000) ≤ 25105822/100000000 := by
+theorem nl26 : nb (128538489/100000000) 0.25105817 := by
   apply log_cert (k := 0) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_27 : (-118204827/100000000:ℝ) ≤ log (6133/20000) ∧
-    log (6133/20000) ≤ -118204822/100000000 := by
+theorem nl27 : nb (6133/20000) (-1.18204827 : ℝ) := by
   apply log_cert (k := 2) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_28 : (-260843116/100000000:ℝ) ≤ log (1473/20000) ∧
-    log (1473/20000) ≤ -260843111/100000000 := by
+theorem nl28 : nb (1473/20000) (-2.60843116 : ℝ) := by
   apply log_cert (k := 4) <;> norm_num [logSeries, Finset.sum_range_succ]
 
-private theorem numlog_29 : (-47851981/100000000:ℝ) ≤ log (6197/10000) ∧
-    log (6197/10000) ≤ -47851976/100000000 := by
+theorem nl29 : nb (6197/10000) (-0.47851981 : ℝ) := by
   apply log_cert (k := 1) <;> norm_num [logSeries, Finset.sum_range_succ]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 private theorem endpoint_0 : log (1239/1000:ℝ) <
     entropyDiff (1/5) (4510/20000) := by
-  have h0 := numlog_1.2
-  have h1 := numlog_2.2
-  have h2 := numlog_3.2
-  have h3 := numlog_4.2
-  have h4 := numlog_5.1
-  have h5 := numlog_6.2
   norm_num [entropyDiff, rpos, rneg, rzero] at *
-  linarith
+  linarith [nl1.2, nl2.2, nl3.2, nl4.2, nl5.1, nl6.2]
 
 private theorem endpoint_1 : log (1239/1000:ℝ) <
     entropyDiff (1/5) (4560/20000) := by
-  have h0 := numlog_1.2
-  have h1 := numlog_7.2
-  have h2 := numlog_8.2
-  have h3 := numlog_9.2
-  have h4 := numlog_5.1
-  have h5 := numlog_6.2
   norm_num [entropyDiff, rpos, rneg, rzero] at *
-  linarith
+  linarith [nl1.2, nl7.2, nl8.2, nl9.2, nl5.1, nl6.2]
 
 private theorem endpoint_2 : log (1239/1000:ℝ) <
     entropyDiff (208/1000) (4560/20000) := by
-  have h0 := numlog_1.2
-  have h1 := numlog_7.2
-  have h2 := numlog_8.2
-  have h3 := numlog_9.2
-  have h4 := numlog_10.1
-  have h5 := numlog_11.2
   norm_num [entropyDiff, rpos, rneg, rzero] at *
-  linarith
+  linarith [nl1.2, nl7.2, nl8.2, nl9.2, nl10.1, nl11.2]
 
 private theorem endpoint_3 : log (1239/1000:ℝ) <
     entropyDiff (208/1000) (4840/20000) := by
-  have h0 := numlog_1.2
-  have h1 := numlog_12.2
-  have h2 := numlog_13.2
-  have h3 := numlog_14.2
-  have h4 := numlog_10.1
-  have h5 := numlog_11.2
   norm_num [entropyDiff, rpos, rneg, rzero] at *
-  linarith
+  linarith [nl1.2, nl12.2, nl13.2, nl14.2, nl10.1, nl11.2]
 
 private theorem endpoint_4 : log (1239/1000:ℝ) <
     entropyDiff (219/1000) (4840/20000) := by
-  have h0 := numlog_1.2
-  have h1 := numlog_12.2
-  have h2 := numlog_13.2
-  have h3 := numlog_14.2
-  have h4 := numlog_15.1
-  have h5 := numlog_16.2
   norm_num [entropyDiff, rpos, rneg, rzero] at *
-  linarith
+  linarith [nl1.2, nl12.2, nl13.2, nl14.2, nl15.1, nl16.2]
 
 private theorem endpoint_5 : log (1239/1000:ℝ) <
     entropyDiff (219/1000) (5120/20000) := by
-  have h0 := numlog_1.2
-  have h1 := numlog_17.2
-  have h2 := numlog_18.2
-  have h3 := numlog_19.2
-  have h4 := numlog_15.1
-  have h5 := numlog_16.2
   norm_num [entropyDiff, rpos, rneg, rzero] at *
-  linarith
+  linarith [nl1.2, nl17.2, nl18.2, nl19.2, nl15.1, nl16.2]
 
 private theorem endpoint_6 : log (1239/1000:ℝ) <
     entropyDiff (228/1000) (5120/20000) := by
-  have h0 := numlog_1.2
-  have h1 := numlog_17.2
-  have h2 := numlog_18.2
-  have h3 := numlog_19.2
-  have h4 := numlog_20.1
-  have h5 := numlog_21.2
   norm_num [entropyDiff, rpos, rneg, rzero] at *
-  linarith
+  linarith [nl1.2, nl17.2, nl18.2, nl19.2, nl20.1, nl21.2]
 
 private theorem endpoint_7 : log (1239/1000:ℝ) <
     entropyDiff (228/1000) (5220/20000) := by
-  have h0 := numlog_1.2
-  have h1 := numlog_22.2
-  have h2 := numlog_23.2
-  have h3 := numlog_24.2
-  have h4 := numlog_20.1
-  have h5 := numlog_21.2
   norm_num [entropyDiff, rpos, rneg, rzero] at *
-  linarith
+  linarith [nl1.2, nl22.2, nl23.2, nl24.2, nl20.1, nl21.2]
 
 private theorem endpoint_8 : log (1239/1000:ℝ) <
     entropyDiff (2317/10000) (5220/20000) := by
-  have h0 := numlog_1.2
-  have h1 := numlog_22.2
-  have h2 := numlog_23.2
-  have h3 := numlog_24.2
-  have h4 := numlog_25.1
-  have h5 := numlog_26.2
   norm_num [entropyDiff, rpos, rneg, rzero] at *
-  linarith
+  linarith [nl1.2, nl22.2, nl23.2, nl24.2, nl25.1, nl26.2]
 
 private theorem endpoint_9 : log (1239/1000:ℝ) <
     entropyDiff (2317/10000) (5276/20000) := by
-  have h0 := numlog_1.2
-  have h1 := numlog_27.2
-  have h2 := numlog_28.2
-  have h3 := numlog_29.2
-  have h4 := numlog_25.1
-  have h5 := numlog_26.2
   norm_num [entropyDiff, rpos, rneg, rzero] at *
-  linarith
+  linarith [nl1.2, nl27.2, nl28.2, nl29.2, nl25.1, nl26.2]
 
 private theorem entropy_interval {x : ℝ} (hx : x ∈ Icc (451/2000:ℝ) (1319/5000)) :
     ∃ t : ℝ, 1/5 ≤ t ∧ t ≤ 1/4 ∧ log (1239/1000:ℝ) ≤ entropyDiff t x := by
