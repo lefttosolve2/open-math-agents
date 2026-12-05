@@ -35,16 +35,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_495185.main := by
   have pos {a : ℝ × ℝ} (ha : a ∈ X) : 0 < g a := inv_pos.mpr (denom ha)
   constructor
   · intro z hz
-    exact ⟨r_mem (by linarith [pos hz.1,pos hz.2]),r_mem (by linarith [pos hz.1,pos hz.2])⟩
+    refine ⟨r_mem ?_,r_mem ?_⟩ <;> linarith [pos hz.1,pos hz.2]
   constructor
   · intro z hz
     let t := fun y : (ℝ × ℝ) × (ℝ × ℝ) => 1+g y.1+g y.2
     have hct : ContinuousAt t z := (continuousAt_const.add
       ((g_cont hz.1).comp continuous_fst.continuousAt)).add ((g_cont hz.2).comp continuous_snd.continuousAt)
     have ht : 0 < t z := by dsimp [t]; linarith [pos hz.1,pos hz.2]
-    have hct' : ContinuousAt (fun y => t y+1) z := hct.add continuousAt_const
-    have hout : ContinuousAt r ((fun y => t y+1) z) := r_cont (by dsimp; linarith)
-    exact ((r_cont ht.ne').comp hct |>.prodMk (ContinuousAt.comp (f := fun y => t y+1) hout hct')).continuousWithinAt
+    exact ((r_cont ht.ne').comp hct |>.prodMk (ContinuousAt.comp (f := fun y => t y+1) (r_cont (by dsimp; linarith)) (hct.add continuousAt_const))).continuousWithinAt
   · intro z hz he
     let t := 1+g z.1+g z.2
     have ht : 0 < t := by dsimp [t]; linarith [pos hz.1,pos hz.2]

@@ -31,9 +31,7 @@ theorem a_eq (n : ℕ) : a n = r (n + 1) := by
   ring
 
 theorem t_succ (k : ℕ) : t (k + 1) = t k + r (k + 1) := by
-  rw [t, sum_range_succ']
-  simp only [Nat.add_sub_add_right, Nat.sub_zero]
-  rfl
+  simp [t, sum_range_succ']
 
 theorem s_succ (k : ℕ) : s (k + 1) = s k + t (k + 1) := by
   rw [t_succ, s, sum_range_succ', s, t]
@@ -48,12 +46,9 @@ theorem s_succ (k : ℕ) : s (k + 1) = s k + t (k + 1) := by
   ring
 
 theorem s_rec (k : ℕ) : s (k + 2) = ((k : ℤ) + 4) * s (k + 1) - s k := by
-  have h1 := s_succ (k + 1)
-  have h2 := s_succ k
-  have h3 := t_succ (k + 1)
   have h4 := r_succ (k + 1)
   push_cast at h4
-  linear_combination h1 + h3 + h4 - h2
+  linear_combination s_succ (k + 1) + t_succ (k + 1) + h4 - s_succ k
 
 theorem main' : ∀ n : ℕ, 3 ≤ n →
     a n + (-(n : ℤ) - 4) * a (n - 1) + ((n : ℤ) + 1) * a (n - 2) - a (n - 3) = 0 := by

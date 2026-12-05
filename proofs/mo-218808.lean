@@ -49,8 +49,7 @@ theorem left_inv (hext : ExtendsRepresentation G H V) (x : AssociatedBundle G H 
   induction x using Quotient.ind with
   | _ p =>
     obtain ⟨g, v⟩ := p
-    show (Quotient.mk (assocSetoid G H V) (g, g⁻¹ • g • v) : AssociatedBundle G H V)
-      = Quotient.mk (assocSetoid G H V) (g, v)
+    show Quotient.mk _ (g, g⁻¹ • g • v) = Quotient.mk _ (g, v)
     rw [inv_smul_smul]
 
 theorem right_inv (hext : ExtendsRepresentation G H V) (x : RightCoset G H × V) :
@@ -58,8 +57,7 @@ theorem right_inv (hext : ExtendsRepresentation G H V) (x : RightCoset G H × V)
   obtain ⟨c, w⟩ := x
   induction c using Quotient.ind with
   | _ g =>
-    show ((Quotient.mk (rightCosetSetoid G H) g : RightCoset G H), g • g⁻¹ • w)
-      = (Quotient.mk (rightCosetSetoid G H) g, w)
+    show (Quotient.mk _ g, g • g⁻¹ • w) = (Quotient.mk _ g, w)
     rw [smul_inv_smul]
 
 end OMA.P218808
