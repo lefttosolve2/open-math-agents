@@ -12,15 +12,13 @@ lemma bound (k : ℕ) : (3 * k + 1) * (Nat.centralBinom k) ^ 2 ≤ 16 ^ k := by
     have h := Nat.succ_mul_centralBinom_succ k
     set a := Nat.centralBinom k
     set b := Nat.centralBinom (k + 1)
-    have h2 : (k + 1) * (3 * (k + 1) + 1) * 0 = 0 := by ring
     have key : (k + 1) ^ 2 * ((3 * (k + 1) + 1) * b ^ 2) ≤ (k + 1) ^ 2 * 16 ^ (k + 1) := by
       have e1 : (k + 1) ^ 2 * ((3 * (k + 1) + 1) * b ^ 2)
           = (3 * k + 4) * (4 * (2 * k + 1) ^ 2 * a ^ 2) := by
         have : ((k + 1) * b) ^ 2 = (2 * (2 * k + 1) * a) ^ 2 := by rw [h]
-        have e : (k + 1) ^ 2 * b ^ 2 = 4 * (2 * k + 1) ^ 2 * a ^ 2 := by nlinarith [this]
         calc (k + 1) ^ 2 * ((3 * (k + 1) + 1) * b ^ 2)
             = (3 * k + 4) * ((k + 1) ^ 2 * b ^ 2) := by ring
-          _ = _ := by rw [e]
+          _ = _ := by nlinarith [this]
       rw [e1, pow_succ]
       have e3 : (3 * k + 4) * (4 * (2 * k + 1) ^ 2) ≤ 16 * (k + 1) ^ 2 * (3 * k + 1) := by
         nlinarith [sq_nonneg k]
@@ -46,11 +44,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_432947.main := by
   rw [hc]
   have h256 : (256 : ℝ) ^ k = (16 ^ k) ^ 2 := by rw [← pow_mul, mul_comm, pow_mul]; norm_num
   rw [h256]
-  have hpos : (0 : ℝ) < (16 ^ k) ^ 2 := by positivity
-  rw [div_le_div_iff₀ hpos (by positivity)]
-  have hk : (0 : ℝ) ≤ k := Nat.cast_nonneg k
+  rw [div_le_div_iff₀ (by positivity) (by positivity)]
   have h4 : ((3 * k + 1 : ℝ) * (Nat.centralBinom k : ℝ) ^ 2) ^ 2 ≤ (16 ^ k) ^ 2 :=
     pow_le_pow_left₀ (by positivity) hb' 2
   have : (Nat.centralBinom k : ℝ) ^ 4 * ((k : ℝ) + 1) ^ 2 ≤ (Nat.centralBinom k : ℝ) ^ 4 * (3 * k + 1) ^ 2 :=
     mul_le_mul_of_nonneg_left (by nlinarith) (by positivity)
-  nlinarith [this, h4]
+  nlinarith [this, h4, (Nat.cast_nonneg k : (0 : ℝ) ≤ (k : ℝ))]
