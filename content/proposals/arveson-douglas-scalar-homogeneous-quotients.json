@@ -1,0 +1,22 @@
+{
+  "id": "arveson-douglas-scalar-homogeneous-quotients",
+  "title": "Arveson–Douglas Schatten bounds for scalar homogeneous quotients",
+  "statement": "For every integer $d\\ge1$ and every proper homogeneous ideal $I$ of $\\mathbb C[z_1,\\ldots,z_d]$, let $H^2_d$ be the scalar Drury–Arveson space on the unit ball with kernel $(1-\\langle z,w\\rangle)^{-1}$. On the quotient $H^2_d/\\overline I$, let $S_i$ be the operator induced by multiplication by the coordinate $z_i$. Is $[S_i^*,S_j]$ in the Schatten class $\\mathcal S_p$ for every $i,j\\in\\{1,\\ldots,d\\}$ and real $p>\\dim_{\\mathbb C}Z(I)$, where $Z(I)$ is the complex affine zero set of $I$? This includes nonradical homogeneous ideals but not arbitrary finite-multiplicity or nonhomogeneous modules.",
+  "why_open": "The proposed entry isolates the scalar homogeneous case of the Arveson–Douglas problem. Ábel Czupor’s manuscript and pinned Lean project claim the dimension-dependent Schatten bound; the Is It Solved replay is linked below. Specialist review is pending. This is not a claim that the full module conjecture has been settled.",
+  "references": [
+    "https://arxiv.org/abs/math/0502388",
+    "https://arxiv.org/abs/math/0404167",
+    "https://czupor.me/research/arveson-douglas/",
+    "https://isitsolved.com/lean/receipts/fc920e9b9efc"
+  ],
+  "fields": [
+    "Operator Theory",
+    "Functional Analysis"
+  ],
+  "authors": [
+    "William Arveson",
+    "Ronald Douglas"
+  ],
+  "year": 2005,
+  "proposer": "AbelCz"
+}
