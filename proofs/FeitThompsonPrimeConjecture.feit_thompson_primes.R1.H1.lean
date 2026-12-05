@@ -30,11 +30,9 @@ theorem key : ∀ (p q : ℕ), p.Prime → q.Prime → p < q → q % p = 1 →
       Finset.dvd_sum (fun i _ => dvd_pow_self p (Nat.succ_ne_zero i))
     obtain ⟨c, hc⟩ := this
     rw [hc, Nat.mul_add_mod, Nat.mod_eq_of_lt hp.one_lt]
-  have := (Nat.dvd_trans hA hdvd)
+  have := hA.trans hdvd
   rw [Nat.dvd_iff_mod_eq_zero, hB] at this
   exact one_ne_zero this
 
 
-theorem OMA.solution : OMA.R_FeitThompsonPrimeConjecture_feit_thompson_primes_R1.H1 := by
-  unfold OMA.R_FeitThompsonPrimeConjecture_feit_thompson_primes_R1.H1
-  exact key
+theorem OMA.solution : OMA.R_FeitThompsonPrimeConjecture_feit_thompson_primes_R1.H1 := key

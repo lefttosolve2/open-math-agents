@@ -22,7 +22,6 @@ stereographic projection contracts the loop in the punctured sphere.
 open Metric Filter Set Polynomial
 open scoped unitInterval BigOperators
 
-namespace P5SphereLoops
 
 private abbrev E (m : ℕ) := EuclideanSpace ℝ (Fin (m + 2 + 1))
 private abbrev S (m : ℕ) := sphere (0 : E m) 1
@@ -31,22 +30,22 @@ private def i0 (m : ℕ) : Fin (m + 2 + 1) := ⟨0, by omega⟩
 private def i1 (m : ℕ) : Fin (m + 2 + 1) := ⟨1, by omega⟩
 private def i2 (m : ℕ) : Fin (m + 2 + 1) := ⟨2, by omega⟩
 
-private noncomputable def radial {m : ℕ} (y : E m) : E m := ‖y‖⁻¹ • y
+private noncomputable def q1 {m : ℕ} (y : E m) : E m := ‖y‖⁻¹ • y
 
-private theorem radial_mem {m : ℕ} (y : E m) (hy : y ≠ 0) : radial y ∈ sphere (0 : E m) 1 := by
+private theorem q2 {m : ℕ} (y : E m) (hy : y ≠ 0) : q1 y ∈ sphere (0 : E m) 1 := by
   have hn : 0 < ‖y‖ := norm_pos_iff.2 hy
-  change dist (radial y) 0 = 1
-  rw [dist_zero_right, radial, norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity),
+  change dist (q1 y) 0 = 1
+  rw [dist_zero_right, q1, norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity),
     inv_mul_cancel₀ hn.ne']
 
-private theorem radial_fixed {m : ℕ} (x : S m) : radial (x : E m) = x := by
-  rw [radial, norm_eq_of_mem_sphere x, inv_one, one_smul]
+private theorem q3 {m : ℕ} (x : S m) : q1 (x : E m) = x := by
+  rw [q1, norm_eq_of_mem_sphere x, inv_one, one_smul]
 
-private theorem radial_continuous {m : ℕ} : ContinuousOn (radial (m := m)) ({0}ᶜ : Set (E m)) := by
+private theorem q4 {m : ℕ} : ContinuousOn (q1 (m := m)) ({0}ᶜ : Set (E m)) := by
   exact (continuous_norm.continuousOn.inv₀
     (fun _ hy => norm_ne_zero_iff.2 (by simpa using hy))).smul continuous_id.continuousOn
 
-private theorem bernstein_coord {m : ℕ} (n : ℕ) (f : C(I, E m)) :
+private theorem q5 {m : ℕ} (n : ℕ) (f : C(I, E m)) :
     ∃ P : ℝ[X], ∀ t : I, P.eval (t : ℝ) = bernsteinApproximation n f t (i0 m) := by
   let l : E m →L[ℝ] ℝ := EuclideanSpace.proj (i0 m)
   refine ⟨∑ k : Fin (n + 1), C (l (f (bernstein.z k))) *
@@ -57,14 +56,14 @@ private theorem bernstein_coord {m : ℕ} (n : ℕ) (f : C(I, E m)) :
   intro k _
   simp [bernstein, Polynomial.toContinuousMapOn, Polynomial.toContinuousMap, mul_comm]
 
-private theorem radial_ratio {m : ℕ} (u : E m) (hu : u ≠ 0) :
-    radial u (i2 m) / radial u (i1 m) = u (i2 m) / u (i1 m) := by
+private theorem q6 {m : ℕ} (u : E m) (hu : u ≠ 0) :
+    q1 u (i2 m) / q1 u (i1 m) = u (i2 m) / u (i1 m) := by
   change ((‖u‖ : ℝ)⁻¹ * u (i2 m)) / ((‖u‖ : ℝ)⁻¹ * u (i1 m)) = _
   exact mul_div_mul_left _ _ (inv_ne_zero (norm_ne_zero_iff.2 hu))
 
-private theorem omits_point {m : ℕ} (g : C(I, E m)) (hn : ∀ t, g t ≠ 0)
+private theorem q7 {m : ℕ} (g : C(I, E m)) (hn : ∀ t, g t ≠ 0)
     (P : ℝ[X]) (hP : ∀ t : I, P.eval (t : ℝ) = g t (i0 m)) :
-    ∃ y : S m, ∀ t : I, radial (g t) ≠ (y : E m) := by
+    ∃ y : S m, ∀ t : I, q1 (g t) ≠ (y : E m) := by
   classical
   have h01 : i0 m ≠ i1 m := by simp [i0, i1]
   have h02 : i0 m ≠ i2 m := by simp [i0, i2, Fin.ext_iff]
@@ -77,7 +76,7 @@ private theorem omits_point {m : ℕ} (g : C(I, E m)) (hn : ∀ t, g t ≠ 0)
       have h0 := congrArg (fun x : E m => x (i0 m)) he
       simp only [hw0] at h0
       norm_num at h0
-    refine ⟨⟨radial w, radial_mem w hw⟩, fun t he => ?_⟩
+    refine ⟨⟨q1 w, q2 w hw⟩, fun t he => ?_⟩
     have h0 : g t (i0 m) = 0 := by simp [← hP t, h]
     have he0 := congrArg (fun x : E m => x (i0 m)) he
     change ‖g t‖⁻¹ * g t (i0 m) = ‖w‖⁻¹ * w (i0 m) at he0
@@ -97,7 +96,7 @@ private theorem omits_point {m : ℕ} (g : C(I, E m)) (hn : ∀ t, g t ≠ 0)
       have h1 := congrArg (fun x : E m => x (i1 m)) he
       simp only [hw1] at h1
       norm_num at h1
-    refine ⟨⟨radial w, radial_mem w hw⟩, fun t he => ?_⟩
+    refine ⟨⟨q1 w, q2 w hw⟩, fun t he => ?_⟩
     have he0 := congrArg (fun x : E m => x (i0 m)) he
     change ‖g t‖⁻¹ * g t (i0 m) = ‖w‖⁻¹ * w (i0 m) at he0
     have ht0 : P.eval (t : ℝ) = 0 := by
@@ -106,11 +105,11 @@ private theorem omits_point {m : ℕ} (g : C(I, E m)) (hn : ∀ t, g t ≠ 0)
       exact (mul_eq_zero.1 he0).resolve_left (inv_ne_zero (norm_ne_zero_iff.2 (hn t)))
     have heR := congrArg (fun x : E m => x (i2 m) / x (i1 m)) he
     simp only at heR
-    rw [radial_ratio _ (hn t), radial_ratio w hw, hw1, hw2] at heR
+    rw [q6 _ (hn t), q6 w hw, hw1, hw2] at heR
     change ratio t = r / 1 at heR
     exact hr ⟨t, ht0, by simpa using heR⟩
 
-private theorem homotopic_omitting {m : ℕ} {x : S m} (p : Path x x) :
+private theorem q8 {m : ℕ} {x : S m} (p : Path x x) :
     ∃ q : Path x x, p.Homotopic q ∧ ∃ y : S m, ∀ t : I, q t ≠ y := by
   let f : C(I, E m) := ⟨fun t => (p t : E m), continuous_subtype_val.comp p.continuous⟩
   have hnear : ∀ᶠ n in atTop, dist (bernsteinApproximation n f) f < 1 :=
@@ -137,33 +136,33 @@ private theorem homotopic_omitting {m : ℕ} {x : S m} (p : Path x x) :
     nlinarith [u.1.2.2, dist_nonneg (x := g u.2) (y := f u.2), hclose u.2]
   have g_ne (t : I) : g t ≠ 0 := by
     simpa [B] using B_ne (1, t)
-  have g_radial_cont : Continuous (fun t => radial (g t)) :=
-    radial_continuous.comp_continuous g.continuous (fun t => by simpa using g_ne t)
+  have g_radial_cont : Continuous (fun t => q1 (g t)) :=
+    q4.comp_continuous g.continuous (fun t => by simpa using g_ne t)
   let q : Path x x :=
-    { toFun := fun t => ⟨radial (g t), radial_mem _ (g_ne t)⟩
+    { toFun := fun t => ⟨q1 (g t), q2 _ (g_ne t)⟩
       continuous_toFun := g_radial_cont.subtype_mk _
-      source' := Subtype.ext (by simpa [g_zero] using radial_fixed x)
-      target' := Subtype.ext (by simpa [g_one] using radial_fixed x) }
-  have B_radial_cont : Continuous (fun u => radial (B u)) :=
-    radial_continuous.comp_continuous B_cont (fun u => by simpa using B_ne u)
+      source' := Subtype.ext (by simpa [g_zero] using q3 x)
+      target' := Subtype.ext (by simpa [g_one] using q3 x) }
+  have B_radial_cont : Continuous (fun u => q1 (B u)) :=
+    q4.comp_continuous B_cont (fun u => by simpa using B_ne u)
   refine ⟨q, ⟨{
-    toFun := fun u => ⟨radial (B u), radial_mem _ (B_ne u)⟩
+    toFun := fun u => ⟨q1 (B u), q2 _ (B_ne u)⟩
     continuous_toFun := B_radial_cont.subtype_mk _
-    map_zero_left := fun t => Subtype.ext (by simpa [B, f] using radial_fixed (p t))
+    map_zero_left := fun t => Subtype.ext (by simpa [B, f] using q3 (p t))
     map_one_left := fun t => Subtype.ext (by simp [B, q])
     prop' := ?_ }⟩, ?_⟩
   · intro t u hu
     have h := (show u = 0 ∨ u = 1 by simpa using hu)
     rcases h with rfl | rfl
     · apply Subtype.ext
-      simp [B, f, g_zero, p.source, radial_fixed x]
+      simp [B, f, g_zero, p.source, q3 x]
     · apply Subtype.ext
-      simp [B, f, g_one, p.target, radial_fixed x]
-  · obtain ⟨P, hP⟩ := bernstein_coord n f
-    obtain ⟨y, hy⟩ := omits_point g g_ne P hP
+      simp [B, f, g_one, p.target, q3 x]
+  · obtain ⟨P, hP⟩ := q5 n f
+    obtain ⟨y, hy⟩ := q7 g g_ne P hP
     exact ⟨y, fun t he => hy t (congrArg Subtype.val he)⟩
 
-private theorem punctured_simplyConnected {m : ℕ} (y : S m) :
+private theorem q9 {m : ℕ} (y : S m) :
     SimplyConnectedSpace ↥(({y} : Set (S m))ᶜ) := by
   let e := stereographic (norm_eq_of_mem_sphere y)
   have hs : e.source = ({y} : Set (S m))ᶜ :=
@@ -176,15 +175,15 @@ private theorem punctured_simplyConnected {m : ℕ} (y : S m) :
     SimplyConnectedSpace.ofContractible _
   exact h.toHomotopyEquiv.simplyConnectedSpace
 
-theorem sphere_simplyConnected (m : ℕ) : SimplyConnectedSpace (S m) := by
+theorem q10 (m : ℕ) : SimplyConnectedSpace (S m) := by
   rw [simply_connected_iff_loops_nullhomotopic]
   refine ⟨isPathConnected_iff_pathConnectedSpace.1
     (isPathConnected_sphere (by
       rw [← Module.finrank_eq_rank, finrank_euclideanSpace_fin]
       norm_cast; omega) (0 : E m) zero_le_one), ?_⟩
   intro x p
-  obtain ⟨q, hpq, y, hy⟩ := homotopic_omitting p
-  have := punctured_simplyConnected y
+  obtain ⟨q, hpq, y, hy⟩ := q8 p
+  have := q9 y
   let x' : ↥(({y} : Set (S m))ᶜ) := ⟨x, by simpa [q.source] using hy 0⟩
   have hmem (t : I) : q t ∈ ({y} : Set (S m))ᶜ := by simpa using hy t
   let q' : Path x' x' :=
@@ -199,8 +198,7 @@ theorem sphere_simplyConnected (m : ℕ) : SimplyConnectedSpace (S m) := by
   refine hpq.trans ⟨?_⟩
   simpa only [hq, hr] using H.map incl
 
-end P5SphereLoops
 
 theorem OMA.solution : OMA.R_PoincareConjecture_poincare_conjecture_R1_H4_R1.H1 := by
   unfold OMA.R_PoincareConjecture_poincare_conjecture_R1_H4_R1.H1
-  exact P5SphereLoops.sphere_simplyConnected 1
+  exact q10 1

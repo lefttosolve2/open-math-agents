@@ -9,12 +9,12 @@ sum into even and odd parts, discharges `n ∈ {1, 3}`, and bounds the harmonic 
 Cauchy condensation.
 -/
 
-private lemma collatzStep_two_mul (k : ℕ) : CollatzConjecture.collatzStep (2 * k) = k := by
+private lemma q1 (k : ℕ) : CollatzConjecture.collatzStep (2 * k) = k := by
   unfold CollatzConjecture.collatzStep
   rw [if_pos ⟨k, by omega⟩]
   omega
 
-private lemma collatz_reaches_one_iff_two_mul (k : ℕ) :
+private lemma q2 (k : ℕ) :
     (∃ t : ℕ, CollatzConjecture.collatzStep^[t] (2 * k) = 1) ↔
     (∃ t : ℕ, CollatzConjecture.collatzStep^[t] k = 1) := by
   constructor
@@ -24,31 +24,31 @@ private lemma collatz_reaches_one_iff_two_mul (k : ℕ) :
       simp only [Function.iterate_zero_apply] at ht
       omega
     | succ s =>
-      rw [Function.iterate_succ_apply, collatzStep_two_mul] at ht
+      rw [Function.iterate_succ_apply, q1] at ht
       exact ⟨s, ht⟩
   · rintro ⟨t, ht⟩
     refine ⟨t + 1, ?_⟩
-    rw [Function.iterate_succ_apply, collatzStep_two_mul]
+    rw [Function.iterate_succ_apply, q1]
     exact ht
 
-private lemma collatz_reaches_one_of_three :
+private lemma q3 :
     ∃ t : ℕ, CollatzConjecture.collatzStep^[t] 3 = 1 := by
   have h3 : CollatzConjecture.collatzStep 3 = 10 := by
     unfold CollatzConjecture.collatzStep
     rw [if_neg (fun ⟨r, hr⟩ => by omega)]
-  have h10 : CollatzConjecture.collatzStep 10 = 5 := collatzStep_two_mul 5
+  have h10 : CollatzConjecture.collatzStep 10 = 5 := q1 5
   have h5 : CollatzConjecture.collatzStep 5 = 16 := by
     unfold CollatzConjecture.collatzStep
     rw [if_neg (fun ⟨r, hr⟩ => by omega)]
-  have h16 : CollatzConjecture.collatzStep 16 = 8 := collatzStep_two_mul 8
-  have h8 : CollatzConjecture.collatzStep 8 = 4 := collatzStep_two_mul 4
-  have h4 : CollatzConjecture.collatzStep 4 = 2 := collatzStep_two_mul 2
-  have h2 : CollatzConjecture.collatzStep 2 = 1 := collatzStep_two_mul 1
+  have h16 : CollatzConjecture.collatzStep 16 = 8 := q1 8
+  have h8 : CollatzConjecture.collatzStep 8 = 4 := q1 4
+  have h4 : CollatzConjecture.collatzStep 4 = 2 := q1 2
+  have h2 : CollatzConjecture.collatzStep 2 = 1 := q1 1
   refine ⟨7, ?_⟩
   simp only [Function.iterate_succ_apply, Function.iterate_zero_apply,
     h3, h10, h5, h16, h8, h4, h2]
 
-private lemma harmonic_two_pow_ge (k : ℕ) :
+private lemma q4 (k : ℕ) :
     (k : ℚ) / 2 + 1 ≤ ∑ n ∈ Finset.range (2 ^ k), (1 : ℚ) / (n + 1) := by
   induction k with
   | zero => simp
@@ -74,7 +74,7 @@ private lemma harmonic_two_pow_ge (k : ℕ) :
     rw [Nat.cast_succ]
     linarith
 
-private lemma sum_exc_le_two_mul_odd (Y : ℕ) :
+private lemma q5 (Y : ℕ) :
     (∑ n ∈ @Finset.filter ℕ
       (fun n => 1 ≤ n ∧ ¬ ∃ t : ℕ, CollatzConjecture.collatzStep^[t] n = 1)
       (fun _ => Classical.propDecidable _) (Finset.range Y), (1 : ℚ) / n) ≤
@@ -107,7 +107,7 @@ private lemma sum_exc_le_two_mul_odd (Y : ℕ) :
         by_contra h
         exact hne ⟨m / 2, by omega⟩⟩
       have hm_ne1 : m ≠ 1 := fun h => hmexc (h ▸ ⟨0, rfl⟩)
-      have hm_ne3 : m ≠ 3 := fun h => hmexc (h ▸ collatz_reaches_one_of_three)
+      have hm_ne3 : m ≠ 3 := fun h => hmexc (h ▸ q3)
       obtain ⟨r, hr⟩ := hmodd
       exact ⟨hmY, ⟨r, hr⟩, by omega, hmexc⟩
     · rintro ⟨hmY, ⟨r, hr⟩, hm5, hmexc⟩
@@ -124,7 +124,7 @@ private lemma sum_exc_le_two_mul_odd (Y : ℕ) :
         rw [hdiv]
         refine ⟨⟨by omega, by omega, ?_⟩, by omega⟩
         intro hreach
-        exact hnexc (hn2r ▸ (collatz_reaches_one_iff_two_mul r).mpr hreach)
+        exact hnexc (hn2r ▸ (q2 r).mpr hreach)
       · intro a ha b hb hab
         simp only [Finset.mem_filter] at ha hb
         obtain ⟨r, hr⟩ := ha.2
@@ -137,7 +137,7 @@ private lemma sum_exc_le_two_mul_odd (Y : ℕ) :
         simp only [S, Finset.mem_filter, Finset.mem_range]
         refine ⟨⟨hk2Y, by omega, ?_⟩, ⟨k, by omega⟩⟩
         intro hreach
-        exact hkexc ((collatz_reaches_one_iff_two_mul k).mp hreach)
+        exact hkexc ((q2 k).mp hreach)
       · intro n hn
         simp only [S, Finset.mem_filter] at hn
         obtain ⟨⟨_, hn1, _⟩, ⟨r, hr⟩⟩ := hn
@@ -160,8 +160,8 @@ theorem OMA.solution : OMA.R_CollatzConjecture_collatz_conjecture_R3_H1_R4_H2_R1
   intro hdyad d M hd
   obtain ⟨k, hk, hbound⟩ := hdyad (4 * d) (max M 1) (by omega)
   refine ⟨2 ^ k, le_trans (le_max_left M 1) (le_trans hk (le_of_lt k.lt_two_pow_self)), ?_⟩
-  have h1 := sum_exc_le_two_mul_odd (2 ^ k)
-  have h2 := harmonic_two_pow_ge k
+  have h1 := q5 (2 ^ k)
+  have h2 := q4 k
   have h3 : (4 : ℚ) * (d : ℚ) *
       (∑ m ∈ @Finset.filter ℕ
         (fun m => Odd m ∧ 5 ≤ m ∧ ¬ ∃ t : ℕ, CollatzConjecture.collatzStep^[t] m = 1)

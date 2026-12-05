@@ -10,24 +10,23 @@ Two perfect matchings are forced to share two of their three entries.
 Their remaining entries then agree, contradicting edge-disjointness.
 -/
 
-namespace ShuffleProof
 
 open OMA.S_opg_shuffle_exchange_conjecture_graph_theoretic_form
 
 def hi (w : Fin 9) : Fin 3 := ⟨w.val / 3, by omega⟩
 def lo (w : Fin 9) : Fin 3 := ⟨w.val % 3, by omega⟩
 
-private lemma shift_digit : ∀ i j : Fin 9, SEAdj 3 9 i j → lo i = hi j := by
+private lemma q1 : ∀ i j : Fin 9, SEAdj 3 9 i j → lo i = hi j := by
   unfold SEAdj lo hi
   decide
 
-private lemma digits_det : ∀ i j : Fin 9, hi i = hi j → lo i = lo j → i = j := by
+private lemma q2 : ∀ i j : Fin 9, hi i = hi j → lo i = lo j → i = j := by
   unfold lo hi
   decide
 
 /-- The middle vertex colors a routed demand. Traversing each of the four
     layers gives one injectivity constraint; the two middle maps are onto by counting. -/
-lemma route_colors (m : Fin 27 → Fin 9 × Fin 9) (hm : IsMask 3 9 m)
+lemma q3 (m : Fin 27 → Fin 9 × Fin 9) (hm : IsMask 3 9 m)
     (H : IsRearrangeable 3 3 5) :
     ∃ col : Fin 27 → Fin 9,
       Function.Injective (fun e => ((m e).1, hi (col e))) ∧
@@ -39,22 +38,22 @@ lemma route_colors (m : Fin 27 → Fin 9 × Fin 9) (hm : IsMask 3 9 m)
   have dst (e : Fin 27) : P e 4 = (m e).2 := (ends e (by decide)).2
   have layer₁ (e : Fin 27) : lo (m e).1 = hi (P e 1) := by
     rw [← src]
-    exact shift_digit _ _ (adj e 0 (by decide))
+    exact q1 _ _ (adj e 0 (by decide))
   have layer₂ (e : Fin 27) : lo (P e 1) = hi (P e 2) :=
-    shift_digit _ _ (adj e 1 (by decide))
+    q1 _ _ (adj e 1 (by decide))
   have layer₃ (e : Fin 27) : lo (P e 2) = hi (P e 3) :=
-    shift_digit _ _ (adj e 2 (by decide))
+    q1 _ _ (adj e 2 (by decide))
   have layer₄ (e : Fin 27) : lo (P e 3) = hi (m e).2 := by
     rw [← dst]
-    exact shift_digit _ _ (adj e 3 (by decide))
+    exact q1 _ _ (adj e 3 (by decide))
   have first {e f : Fin 27} (a : lo (m e).1 = lo (m f).1)
       (b : hi (P e 2) = hi (P f 2)) : P e 1 = P f 1 := by
-    apply digits_det
+    apply q2
     · rwa [← layer₁, ← layer₁]
     · rwa [layer₂, layer₂]
   have last {e f : Fin 27} (a : lo (P e 2) = lo (P f 2))
       (b : hi (m e).2 = hi (m f).2) : P e 3 = P f 3 := by
-    apply digits_det
+    apply q2
     · rwa [← layer₃, ← layer₃]
     · rwa [layer₄, layer₄]
   have same {e f : Fin 27} (s : ℕ) (hs : s+1 < 5)
@@ -79,49 +78,49 @@ lemma route_colors (m : Fin 27 → Fin 9 × Fin 9) (hm : IsMask 3 9 m)
     apply same 3 (by decide) (last (congrArg Prod.snd h) (congrArg hi a)) _
     exact (dst e).trans (a.trans (dst f).symm)
 
-def source (e : Fin 27) : Fin 9 := ⟨e.val / 3, by omega⟩
+def q4 (e : Fin 27) : Fin 9 := ⟨e.val / 3, by omega⟩
 
-def edge (s : Fin 9) (i : Fin 3) : Fin 27 := ⟨3 * s.val + i.val, by omega⟩
+def q5 (s : Fin 9) (i : Fin 3) : Fin 27 := ⟨3 * s.val + i.val, by omega⟩
 
 /-- Start with three parallel copies of each indicated connection, then exchange
 the destinations of requests 8 and 20. This is Chojecki's mask for three letters. -/
-def target (e : Fin 27) : Fin 9 :=
+def q6 (e : Fin 27) : Fin 9 :=
   if e = 8 then 5 else if e = 20 then 6 else
-    ![0, 3, 6, 1, 4, 7, 5, 8, 2] (source e)
+    ![0, 3, 6, 1, 4, 7, 5, 8, 2] (q4 e)
 
-def mask (e : Fin 27) : Fin 9 × Fin 9 := (source e, target e)
+def q7 (e : Fin 27) : Fin 9 × Fin 9 := (q4 e, q6 e)
 
-lemma regular : IsMask 3 9 mask := by
+lemma q8 : IsMask 3 9 q7 := by
   unfold IsMask
   decide
 
-lemma source_edge : ∀ s i, source (edge s i) = s := by decide
-lemma edge_inj : ∀ s, Function.Injective (edge s) := by
+lemma q9 : ∀ s i, q4 (q5 s i) = s := by decide
+lemma q10 : ∀ s, Function.Injective (q5 s) := by
   intro s i j h
   have he := congrArg Fin.val h
   change 3 * s.val + i.val = 3 * s.val + j.val at he
   exact Fin.ext (by omega)
 
-lemma from_source : ∀ e, ∃ i, edge (source e) i = e := by decide
+lemma q11 : ∀ e, ∃ i, q5 (q4 e) i = e := by decide
 
-lemma full_seven : ∀ i, target (edge 7 i) = 8 := by decide
-lemma full_eight : ∀ i, target (edge 8 i) = 2 := by decide
+lemma q12 : ∀ i, q6 (q5 7 i) = 8 := by decide
+lemma q13 : ∀ i, q6 (q5 8 i) = 2 := by decide
 
-lemma into_zero : ∀ e, hi (target e) = 0 → source e = 8 ∨ lo (source e) = 0 := by decide
-lemma from_one : ∀ e, lo (source e) = 1 → source e = 7 ∨ hi (target e) = 1 := by decide
+lemma q14 : ∀ e, hi (q6 e) = 0 → q4 e = 8 ∨ lo (q4 e) = 0 := by decide
+lemma q15 : ∀ e, lo (q4 e) = 1 → q4 e = 7 ∨ hi (q6 e) = 1 := by decide
 
-lemma third_digit : ∀ a b x y : Fin 3,
+lemma q16 : ∀ a b x y : Fin 3,
     a ≠ b → x ≠ a → x ≠ b → y ≠ a → y ≠ b → x = y := by decide
 
-lemma eq_of_digits : ∀ x y : Fin 9, hi x = hi y → lo x = lo y → x = y := by decide
+lemma q17 : ∀ x y : Fin 9, hi x = hi y → lo x = lo y → x = y := by decide
 
-lemma inj_on_range {A : Fin 3 → Fin 9} {f : Fin 9 → Fin 3}
+lemma q18 {A : Fin 3 → Fin 9} {f : Fin 9 → Fin 3}
     (h : Function.Injective (fun i => f (A i))) : Set.InjOn f (Set.range A) := by
   rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩ he
   exact congrArg A (h he)
 
 /-- Two perfect matchings on a three-by-three grid that share two entries coincide. -/
-lemma matching_subset (A B : Fin 3 → Fin 9)
+lemma q19 (A B : Fin 3 → Fin 9)
     (hAh : Function.Injective (fun i => hi (A i)))
     (hAl : Function.Injective (fun i => lo (A i)))
     (hBh : Function.Injective (fun i => hi (B i)))
@@ -140,78 +139,76 @@ lemma matching_subset (A B : Fin 3 → Fin 9)
   have hn {w : Fin 9} (hw : w ∈ Set.range A) (hne : z ≠ w) : B j ≠ w := by
     intro he
     apply hne
-    exact inj_on_range hAh hz hw (hj.symm.trans (congrArg hi he))
-  refine ⟨j, eq_of_digits _ _ hj (third_digit (lo x) (lo y) _ _ ?_ ?_ ?_ ?_ ?_)⟩
-  · exact fun h => hxy (inj_on_range hAl hxA hyA h)
-  · exact fun h => hn hxA hzx (inj_on_range hBl hB hxB h)
-  · exact fun h => hn hyA hzy (inj_on_range hBl hB hyB h)
-  · exact fun h => hzx (inj_on_range hAl hz hxA h)
-  · exact fun h => hzy (inj_on_range hAl hz hyA h)
+    exact q18 hAh hz hw (hj.symm.trans (congrArg hi he))
+  refine ⟨j, q17 _ _ hj (q16 (lo x) (lo y) _ _ ?_ ?_ ?_ ?_ ?_)⟩
+  · exact fun h => hxy (q18 hAl hxA hyA h)
+  · exact fun h => hn hxA hzx (q18 hBl hB hxB h)
+  · exact fun h => hn hyA hzy (q18 hBl hB hyB h)
+  · exact fun h => hzx (q18 hAl hz hxA h)
+  · exact fun h => hzy (q18 hAl hz hyA h)
 
-lemma no_colours (col : Fin 27 → Fin 9)
-    (hfirst : Function.Injective (fun e => ((mask e).1, hi (col e))))
-    (hin : Function.Bijective (fun e => (lo (mask e).1, col e)))
-    (hout : Function.Bijective (fun e => (hi (mask e).2, col e)))
-    (hlast : Function.Injective (fun e => ((mask e).2, lo (col e)))) : False := by
-  let X (s : Fin 9) (i : Fin 3) := col (edge s i)
+lemma q20 (col : Fin 27 → Fin 9)
+    (hfirst : Function.Injective (fun e => ((q7 e).1, hi (col e))))
+    (hin : Function.Bijective (fun e => (lo (q7 e).1, col e)))
+    (hout : Function.Bijective (fun e => (hi (q7 e).2, col e)))
+    (hlast : Function.Injective (fun e => ((q7 e).2, lo (col e)))) : False := by
+  let X (s : Fin 9) (i : Fin 3) := col (q5 s i)
   have hh (s : Fin 9) : Function.Injective (fun i => hi (X s i)) := by
     intro i j he
-    apply edge_inj s
+    apply q10 s
     apply hfirst
-    exact Prod.ext (by simp [mask, source_edge]) he
-  have hl (s t : Fin 9) (hs : ∀ i, target (edge s i) = t) :
+    exact Prod.ext (by simp [q7, q9]) he
+  have hl (s t : Fin 9) (hs : ∀ i, q6 (q5 s i) = t) :
       Function.Injective (fun i => lo (X s i)) := by
     intro i j he
-    apply edge_inj s
+    apply q10 s
     apply hlast
-    exact Prod.ext (by simp [mask, hs]) he
-  have inX {s : Fin 9} {e : Fin 27} (hs : source e = s) : col e ∈ Set.range (X s) := by
-    obtain ⟨i, hi⟩ := from_source e
+    exact Prod.ext (by simp [q7, hs]) he
+  have inX {s : Fin 9} {e : Fin 27} (hs : q4 e = s) : col e ∈ Set.range (X s) := by
+    obtain ⟨i, hi⟩ := q11 e
     exact ⟨i, by simpa [X, ← hs] using congrArg col hi⟩
   -- Compare the complete sets of colors entering and leaving block zero.
-  have inEight (e : Fin 27) (hs : source e = 6) (ht : hi (target e) ≠ 0) :
+  have inEight (e : Fin 27) (hs : q4 e = 6) (ht : hi (q6 e) ≠ 0) :
       col e ∈ Set.range (X 8) := by
     obtain ⟨j, hj⟩ := hout.2 (0, col e)
-    have hd : hi (target j) = 0 := congrArg Prod.fst hj
+    have hd : hi (q6 j) = 0 := congrArg Prod.fst hj
     have hc : col j = col e := congrArg Prod.snd hj
-    rcases into_zero j hd with h | h
+    rcases q14 j hd with h | h
     · exact hc ▸ inX h
-    · have hzero : lo (source e) = 0 := by rw [hs]; decide
+    · have hzero : lo (q4 e) = 0 := by rw [hs]; decide
       have he : j = e := hin.1 (Prod.ext (h.trans hzero.symm) hc)
       exact (ht (he ▸ hd)).elim
   -- In block one, every demand arriving at vertex 5 has a counterpart from vertex 7.
-  have inSeven (e : Fin 27) (ht : target e = 5) (hs : lo (source e) ≠ 1) :
+  have inSeven (e : Fin 27) (ht : q6 e = 5) (hs : lo (q4 e) ≠ 1) :
       col e ∈ Set.range (X 7) := by
     obtain ⟨j, hj⟩ := hin.2 (1, col e)
-    have hd : lo (source j) = 1 := congrArg Prod.fst hj
+    have hd : lo (q4 j) = 1 := congrArg Prod.fst hj
     have hc : col j = col e := congrArg Prod.snd hj
-    rcases from_one j hd with h | h
+    rcases q15 j hd with h | h
     · exact hc ▸ inX h
-    · have hone : hi (target e) = 1 := by rw [ht]; decide
+    · have hone : hi (q6 e) = 1 := by rw [ht]; decide
       have he : j = e := hout.1 (Prod.ext (h.trans hone.symm) hc)
       exact (hs (he ▸ hd)).elim
   have hc : col 18 ≠ col 19 := by
     intro h
-    have hs : source 18 = source 19 := by decide
+    have hs : q4 18 = q4 19 := by decide
     have he : (18 : Fin 27) = 19 := hfirst (Prod.ext hs (congrArg hi h))
     exact (by decide : (18 : Fin 27) ≠ 19) he
-  have incl := matching_subset (X 8) (X 7) (hh 8) (hl 8 2 full_eight)
-    (hh 7) (hl 7 8 full_seven) hc
+  have incl := q19 (X 8) (X 7) (hh 8) (hl 8 2 q13)
+    (hh 7) (hl 7 8 q12) hc
     (inEight 18 (by decide) (by decide)) (inEight 19 (by decide) (by decide))
     (inSeven 18 (by decide) (by decide)) (inSeven 19 (by decide) (by decide))
   obtain ⟨i, hi'⟩ := incl (inEight 20 (by decide) (by decide))
-  have hdst : hi (target (edge 7 i)) = hi (target 20) := by rw [full_seven]; decide
-  have he : edge 7 i = 20 := hout.1 (Prod.ext hdst hi')
-  have hs := congrArg source he
-  rw [source_edge] at hs
-  exact (by decide : (7 : Fin 9) ≠ source 20) hs
+  have hdst : hi (q6 (q5 7 i)) = hi (q6 20) := by rw [q12]; decide
+  have he : q5 7 i = 20 := hout.1 (Prod.ext hdst hi')
+  have hs := congrArg q4 he
+  rw [q9] at hs
+  exact (by decide : (7 : Fin 9) ≠ q4 20) hs
 
-end ShuffleProof
 
-open ShuffleProof
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_opg_shuffle_exchange_conjecture_graph_theoretic_form.main) := by
   intro hall
   have hroute := (hall 3 3 (by decide) (by decide)).1
-  obtain ⟨col, hfirst, hin, hout, hlast⟩ := route_colors mask regular hroute
-  exact no_colours col hfirst hin hout hlast
+  obtain ⟨col, hfirst, hin, hout, hlast⟩ := q3 q7 q8 hroute
+  exact q20 col hfirst hin hout hlast
