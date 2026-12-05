@@ -29,15 +29,15 @@ namespace OMA.A343464Geom
 abbrev P := ℝ × ℝ
 
 /-- Twice the signed area of the triangle `a b c`. -/
-def orient (a b c : P) : ℝ := (b.1 - a.1) * (c.2 - a.2) - (b.2 - a.2) * (c.1 - a.1)
+abbrev orient (a b c : P) : ℝ := (b.1 - a.1) * (c.2 - a.2) - (b.2 - a.2) * (c.1 - a.1)
 
 /-- `z` lies in the open triangle `u v w` (meant for `0 < orient u v w`). -/
 def InTri (u v w z : P) : Prop := 0 < orient u v z ∧ 0 < orient v w z ∧ 0 < orient w u z
 
-theorem orient_cyc (a b c : P) : orient b c a = orient a b c := by unfold orient; ring
+theorem orient_cyc (a b c : P) : orient b c a = orient a b c := by ring1
 
 theorem continuous_orient (a b : P) : Continuous (fun z : P => orient a b z) := by
-  unfold orient; fun_prop
+  fun_prop
 
 theorem isOpen_inTri (u v w : P) : IsOpen {z : P | InTri u v w z} :=
   (isOpen_lt continuous_const (continuous_orient u v)).inter
@@ -55,8 +55,8 @@ theorem orient_of_mem_segment {u v z : P} (hz : z ∈ segment ℝ u v) :
 theorem orient_seg_zero {u v z : P} (hz : z ∈ segment ℝ u v) : orient u v z = 0 := by
   obtain ⟨s, t, hs, ht, hst, h⟩ := orient_of_mem_segment hz
   rw [h u v]
-  have h1 : orient u v u = 0 := by unfold orient; ring
-  have h2 : orient u v v = 0 := by unfold orient; ring
+  have h1 : orient u v u = 0 := by ring1
+  have h2 : orient u v v = 0 := by ring1
   rw [h1, h2]
   ring
 
@@ -65,10 +65,10 @@ theorem seg_nonneg {u v w z : P} (h : 0 < orient u v w) (hz : z ∈ segment ℝ 
   obtain ⟨s, t, hs, ht, hst, hz'⟩ := orient_of_mem_segment hz
   have e2 := hz' v w
   have e3 := hz' w u
-  have z1 : orient v w v = 0 := by unfold orient; ring
-  have z2 : orient w u u = 0 := by unfold orient; ring
-  have c1 : orient v w u = orient u v w := by unfold orient; ring
-  have c2 : orient w u v = orient u v w := by unfold orient; ring
+  have z1 : orient v w v = 0 := by ring1
+  have z2 : orient w u u = 0 := by ring1
+  have c1 : orient v w u = orient u v w := by ring1
+  have c2 : orient w u v = orient u v w := by ring1
   rw [z1, c1] at e2
   rw [z2, c2] at e3
   constructor <;> nlinarith [mul_nonneg hs h.le, mul_nonneg ht h.le]
@@ -76,11 +76,11 @@ theorem seg_nonneg {u v w z : P} (h : 0 < orient u v w) (hz : z ∈ segment ℝ 
 /-- A point on the line `u v` that is on the inner side of the other two edges lies on `[u, v]`. -/
 theorem on_edge (u v w z : P) (h : 0 < orient u v w) (h1 : orient u v z = 0)
     (h2 : 0 ≤ orient v w z) (h3 : 0 ≤ orient w u z) : z ∈ segment ℝ u v := by
-  have hsum : orient u v w = orient v w z + orient w u z + orient u v z := by unfold orient; ring
+  have hsum : orient u v w = orient v w z + orient w u z + orient u v z := by ring1
   have hx : orient u v w * z.1 = orient v w z * u.1 + orient w u z * v.1 + orient u v z * w.1 := by
-    unfold orient; ring
+    ring1
   have hy : orient u v w * z.2 = orient v w z * u.2 + orient w u z * v.2 + orient u v z * w.2 := by
-    unfold orient; ring
+    ring1
   rw [h1] at hsum hx hy
   rw [hsum] at hx hy
   have hpos : 0 < orient v w z + orient w u z := by linarith
@@ -112,8 +112,8 @@ theorem exit_tri (u v w : P) (h : 0 < orient u v w) {x y : P} (hx : InTri u v w 
   have hTU : Disjoint T U := by
     rw [Set.disjoint_left]
     rintro z ⟨h1, h2, h3⟩ (h4 | h4 | h4) <;> linarith
-  have c1 : orient v w u = orient u v w := by unfold orient; ring
-  have c2 : orient w u v = orient u v w := by unfold orient; ring
+  have c1 : orient v w u = orient u v w := by ring1
+  have c2 : orient w u v = orient u v w := by ring1
   have hsub : segment ℝ x y ⊆ T ∪ U := by
     intro z hz
     obtain ⟨n1, n2, n3⟩ := hne' z hz
@@ -139,9 +139,9 @@ theorem sub_tri (a b c d : P) (h : 0 < orient a b c) (hd : InTri a b c d) {z : P
   obtain ⟨d1, d2, d3⟩ := hd
   obtain ⟨z1, z2, z3⟩ := hz
   have i1 : orient a b d * orient b c z =
-      orient b d z * orient a b c + orient a b z * orient b c d := by unfold orient; ring
+      orient b d z * orient a b c + orient a b z * orient b c d := by ring1
   have i2 : orient a b d * orient c a z =
-      orient d a z * orient a b c + orient a b z * orient c a d := by unfold orient; ring
+      orient d a z * orient a b c + orient a b z * orient c a d := by ring1
   refine ⟨z1, ?_, ?_⟩
   · have hp : 0 < orient a b d * orient b c z := by
       rw [i1]; exact add_pos (mul_pos z2 h) (mul_pos z1 d2)
@@ -169,7 +169,7 @@ theorem partition (a b c d : P) (h : 0 < orient a b c) (hd : InTri a b c d) (z :
   have g3 : 0 ≤ orient c a z := le_of_not_gt fun e => hout (Or.inr (Or.inr e))
   have hbca : 0 < orient b c a := by rw [orient_cyc]; exact h
   have hcab : 0 < orient c a b := by
-    have : orient c a b = orient a b c := by unfold orient; ring
+    have : orient c a b = orient a b c := by ring1
     rw [this]; exact h
   have p1 : 0 < orient a b z := by
     rcases g1.lt_or_eq with g | g
@@ -184,18 +184,18 @@ theorem partition (a b c d : P) (h : 0 < orient a b c) (hd : InTri a b c d) (z :
     · exact g
     · exact absurd (on_edge c a b z hcab g.symm g1 g2) n3
   have key : orient b c d * orient d a z + orient c a d * orient d b z +
-      orient a b d * orient d c z = 0 := by unfold orient; ring
-  have e1 : orient b d z = -orient d b z := by unfold orient; ring
-  have e2 : orient c d z = -orient d c z := by unfold orient; ring
-  have e3 : orient a d z = -orient d a z := by unfold orient; ring
+      orient a b d * orient d c z = 0 := by ring1
+  have e1 : orient b d z = -orient d b z := by ring1
+  have e2 : orient c d z = -orient d c z := by ring1
+  have e3 : orient a d z = -orient d a z := by ring1
   have hdab : 0 < orient d a b := by
-    have : orient d a b = orient a b d := by unfold orient; ring
+    have : orient d a b = orient a b d := by ring1
     rw [this]; exact hd1
   have hdbc : 0 < orient d b c := by
-    have : orient d b c = orient b c d := by unfold orient; ring
+    have : orient d b c = orient b c d := by ring1
     rw [this]; exact hd2
   have hdca : 0 < orient d c a := by
-    have : orient d c a = orient c a d := by unfold orient; ring
+    have : orient d c a = orient c a d := by ring1
     rw [this]; exact hd3
   by_cases hA : 0 < orient d a z ∧ orient d b z < 0
   · exact Or.inl ⟨p1, by linarith [hA.2], hA.1⟩
@@ -240,7 +240,7 @@ theorem partition (a b c d : P) (h : 0 < orient a b c) (hd : InTri a b c d) (z :
 
 /-- The face argument: a preconnected set avoiding a straight-line `K4` (with `d` inside
 `a b c`) cannot be joined, by segments avoiding the `K4`, to all four of its vertices. -/
-theorem face_contra (a b c d : P) (h : 0 < orient a b c) (hd : InTri a b c d)
+theorem face_contra {a b c d : P} (h : 0 < orient a b c) (hd : InTri a b c d)
     (K : Set P) (ha : a ∈ K) (hb : b ∈ K) (hc : c ∈ K) (hdK : d ∈ K)
     (B : Set P) (hB : IsPreconnected B)
     (hBS : ∀ z ∈ B, ∀ u ∈ K, ∀ v ∈ K, z ∉ segment ℝ u v)
@@ -249,7 +249,7 @@ theorem face_contra (a b c d : P) (h : 0 < orient a b c) (hd : InTri a b c d)
   obtain ⟨hd1, hd2, hd3⟩ := hd
   have hbca : 0 < orient b c a := by rw [orient_cyc]; exact h
   have hcab : 0 < orient c a b := by
-    have : orient c a b = orient a b c := by unfold orient; ring
+    have : orient c a b = orient a b c := by ring1
     rw [this]; exact h
   let F0 : Set P := {z | orient a b z < 0 ∨ orient b c z < 0 ∨ orient c a z < 0}
   let F1 : Set P := {z | InTri a b d z}
@@ -280,15 +280,15 @@ theorem face_contra (a b c d : P) (h : 0 < orient a b c) (hd : InTri a b c d)
   have d1 : Disjoint F1 (F2 ∪ F3) := by
     rw [Set.disjoint_left]
     intro z hz1 hz
-    have e1 : orient b d z = -orient d b z := by unfold orient; ring
-    have e3 : orient a d z = -orient d a z := by unfold orient; ring
+    have e1 : orient b d z = -orient d b z := by ring1
+    have e3 : orient a d z = -orient d a z := by ring1
     rcases hz with hz | hz
     · linarith [hz1.2.1, hz.2.2]
     · linarith [hz1.2.2, hz.2.1]
   have d2 : Disjoint F2 F3 := by
     rw [Set.disjoint_left]
     intro z hz2 hz3
-    have e2 : orient c d z = -orient d c z := by unfold orient; ring
+    have e2 : orient c d z = -orient d c z := by ring1
     linarith [hz2.2.1, hz3.2.2]
   have hcov : B ⊆ F0 ∪ (F1 ∪ (F2 ∪ F3)) := by
     intro z hz
@@ -358,12 +358,12 @@ theorem face_contra (a b c d : P) (h : 0 < orient a b c) (hd : InTri a b c d)
     · exact hxs z hzo a ha b hb e
     · exact hxs z hzo b hb c hc e
     · exact hxs z hzo c hc a ha e
-  have r1 : orient b d c = -orient b c d := by unfold orient; ring
-  have r2 : orient d a c = -orient c a d := by unfold orient; ring
-  have r3 : orient c d a = -orient c a d := by unfold orient; ring
-  have r4 : orient d b a = -orient a b d := by unfold orient; ring
-  have r5 : orient a d b = -orient a b d := by unfold orient; ring
-  have r6 : orient d c b = -orient b c d := by unfold orient; ring
+  have r1 : orient b d c = -orient b c d := by ring1
+  have r2 : orient d a c = -orient c a d := by ring1
+  have r3 : orient c d a = -orient c a d := by ring1
+  have r4 : orient d b a = -orient a b d := by ring1
+  have r5 : orient a d b = -orient a b d := by ring1
+  have r6 : orient d c b = -orient b c d := by ring1
   have r7 : orient b c a = orient a b c := orient_cyc a b c
   rcases hB.subset_or_subset o0 (o1.union (o2.union o3)) d0 hcov with hF | hF
   · exact outer fun x hx => hF hx
@@ -396,7 +396,7 @@ theorem between_of_collinear {a b c : P} (hab : a ≠ b) (hac : a ≠ c) (hbc : 
     have h1 : b.1 - a.1 = 0 := by nlinarith [sq_nonneg (b.1 - a.1), sq_nonneg (b.2 - a.2)]
     have h2 : b.2 - a.2 = 0 := by nlinarith [sq_nonneg (b.1 - a.1), sq_nonneg (b.2 - a.2)]
     exact hab (Prod.ext (by linarith) (by linarith))
-  unfold orient at h
+  change (b.1 - a.1) * (c.2 - a.2) - (b.2 - a.2) * (c.1 - a.1) = 0 at h
   obtain ⟨t, ht⟩ : ∃ t : ℝ, t = ((c.1 - a.1) * (b.1 - a.1) + (c.2 - a.2) * (b.2 - a.2)) /
       ((b.1 - a.1) ^ 2 + (b.2 - a.2) ^ 2) := ⟨_, rfl⟩
   have k1 : (c.1 - a.1) * ((b.1 - a.1) ^ 2 + (b.2 - a.2) ^ 2) =
@@ -449,11 +449,11 @@ theorem between_of_collinear {a b c : P} (hab : a ≠ b) (hac : a ≠ c) (hbc : 
 theorem cross_of_signs {a b c d : P} (h1 : orient a b c * orient a b d < 0)
     (h2 : orient c d a * orient c d b < 0) :
     ∃ z, z ∈ openSegment ℝ a b ∧ z ∈ openSegment ℝ c d := by
-  have hD : orient c d a - orient c d b = orient a b d - orient a b c := by unfold orient; ring
+  have hD : orient c d a - orient c d b = orient a b d - orient a b c := by ring1
   have hx : -orient c d b * a.1 + orient c d a * b.1 = orient a b d * c.1 - orient a b c * d.1 := by
-    unfold orient; ring
+    ring1
   have hy : -orient c d b * a.2 + orient c d a * b.2 = orient a b d * c.2 - orient a b c * d.2 := by
-    unfold orient; ring
+    ring1
   have hD0 : orient c d a - orient c d b ≠ 0 := by
     intro e
     have : orient c d a = orient c d b := by linarith
@@ -493,72 +493,56 @@ theorem config (w x y z : P) (o1 : orient w x y ≠ 0) (o2 : orient w x z ≠ 0)
     (0 < orient w x z ∧ InTri w x z y) ∨ (0 < orient w z x ∧ InTri w z x y) ∨
     (0 < orient w y z ∧ InTri w y z x) ∨ (0 < orient w z y ∧ InTri w z y x) ∨
     (0 < orient x y z ∧ InTri x y z w) ∨ (0 < orient x z y ∧ InTri x z y w) := by
-  have r1 : orient y w z = -orient w y z := by unfold orient; ring
-  have r2 : orient y x z = -orient x y z := by unfold orient; ring
-  have r3 : orient x w z = -orient w x z := by unfold orient; ring
-  have r4 : orient x z y = -orient x y z := by unfold orient; ring
-  have r5 : orient z w y = orient w y z := by unfold orient; ring
-  have r6 : orient w z y = -orient w y z := by unfold orient; ring
-  have r7 : orient z x y = orient x y z := by unfold orient; ring
-  have r8 : orient x w y = -orient w x y := by unfold orient; ring
-  have r9 : orient w y x = -orient w x y := by unfold orient; ring
-  have r10 : orient y z x = orient x y z := by unfold orient; ring
-  have r11 : orient z w x = orient w x z := by unfold orient; ring
-  have r12 : orient w z x = -orient w x z := by unfold orient; ring
-  have r13 : orient z y x = -orient x y z := by unfold orient; ring
-  have r14 : orient y w x = orient w x y := by unfold orient; ring
-  have r15 : orient x y w = orient w x y := by unfold orient; ring
-  have r16 : orient y z w = orient w y z := by unfold orient; ring
-  have r17 : orient z x w = -orient w x z := by unfold orient; ring
-  have r18 : orient x z w = orient w x z := by unfold orient; ring
-  have r19 : orient z y w = -orient w y z := by unfold orient; ring
-  have r20 : orient y x w = -orient w x y := by unfold orient; ring
+  have r1 : orient y w z = -orient w y z := by ring1
+  have r2 : orient y x z = -orient x y z := by ring1
+  have r3 : orient x w z = -orient w x z := by ring1
+  have r4 : orient x z y = -orient x y z := by ring1
+  have r5 : orient z w y = orient w y z := by ring1
+  have r6 : orient w z y = -orient w y z := by ring1
+  have r7 : orient z x y = orient x y z := by ring1
+  have r8 : orient x w y = -orient w x y := by ring1
+  have r9 : orient w y x = -orient w x y := by ring1
+  have r10 : orient y z x = orient x y z := by ring1
+  have r11 : orient z w x = orient w x z := by ring1
+  have r12 : orient w z x = -orient w x z := by ring1
+  have r13 : orient z y x = -orient x y z := by ring1
+  have r14 : orient y w x = orient w x y := by ring1
+  have r15 : orient x y w = orient w x y := by ring1
+  have r16 : orient y z w = orient w y z := by ring1
+  have r17 : orient z x w = -orient w x z := by ring1
+  have r18 : orient x z w = orient w x z := by ring1
+  have r19 : orient z y w = -orient w y z := by ring1
+  have r20 : orient y x w = -orient w x y := by ring1
   have h4 : orient w x y - orient w x z + orient w y z - orient x y z = 0 := by
-    unfold orient; ring
+    ring1
   rw [r16, r10] at n1
   rw [r9, r18, r4] at n2
   rw [r12, r6, r15] at n3
   rcases lt_or_gt_of_ne o1 with a1 | a1 <;> rcases lt_or_gt_of_ne o2 with a2 | a2 <;>
     rcases lt_or_gt_of_ne o3 with a3 | a3 <;> rcases lt_or_gt_of_ne o4 with a4 | a4
-  · -- (-,-,-,-)
-    exact absurd ⟨mul_neg_of_pos_of_neg (neg_pos.mpr a1) a3,
+  · exact absurd ⟨mul_neg_of_pos_of_neg (neg_pos.mpr a1) a3,
       mul_neg_of_neg_of_pos a2 (neg_pos.mpr a4)⟩ n2
-  · -- (-,-,-,+): y inside w z x
-    exact Or.inr (Or.inr (Or.inr (Or.inl ⟨by linarith, by linarith, by linarith, by linarith⟩)))
-  · -- (-,-,+,-): z inside w y x
-    exact Or.inr (Or.inl ⟨by linarith, by linarith, by linarith, by linarith⟩)
-  · -- (-,-,+,+)
-    exact absurd ⟨mul_neg_of_pos_of_neg (neg_pos.mpr a2) (neg_lt_zero.mpr a3),
+  · refine Or.inr (Or.inr (Or.inr (Or.inl ⟨?_, ?_, ?_, ?_⟩))) <;> linarith
+  · refine Or.inr (Or.inl ⟨?_, ?_, ?_, ?_⟩) <;> linarith
+  · exact absurd ⟨mul_neg_of_pos_of_neg (neg_pos.mpr a2) (neg_lt_zero.mpr a3),
       mul_neg_of_neg_of_pos a1 a4⟩ n3
-  · -- (-,+,-,-): w inside x z y
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      ⟨by linarith, by linarith, by linarith, by linarith⟩))))))
-  · -- (-,+,-,+)
-    exfalso; linarith
-  · -- (-,+,+,-)
-    exact absurd ⟨mul_neg_of_neg_of_pos a1 a2, mul_neg_of_pos_of_neg a3 a4⟩ n1
-  · -- (-,+,+,+): x inside w y z
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨by linarith, by linarith, by linarith, by linarith⟩))))
-  · -- (+,-,-,-): x inside w z y
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨by linarith, by linarith, by linarith, by linarith⟩)))))
-  · -- (+,-,-,+)
-    exact absurd ⟨mul_neg_of_pos_of_neg a1 a2, mul_neg_of_neg_of_pos a3 a4⟩ n1
-  · -- (+,-,+,-)
-    exfalso; linarith
-  · -- (+,-,+,+): w inside x y z
-    exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨by linarith, by linarith, by linarith, by linarith⟩))))))
-  · -- (+,+,-,-)
-    exact absurd ⟨mul_neg_of_neg_of_pos (neg_lt_zero.mpr a2) (neg_pos.mpr a3),
+  · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
+      ⟨?_, ?_, ?_, ?_⟩)))))) <;> linarith
+  · exfalso; linarith
+  · exact absurd ⟨mul_neg_of_neg_of_pos a1 a2, mul_neg_of_pos_of_neg a3 a4⟩ n1
+  · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨?_, ?_, ?_, ?_⟩)))) <;> linarith
+  · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨?_, ?_, ?_, ?_⟩))))) <;> linarith
+  · exact absurd ⟨mul_neg_of_pos_of_neg a1 a2, mul_neg_of_neg_of_pos a3 a4⟩ n1
+  · exfalso; linarith
+  · refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
+      ⟨?_, ?_, ?_, ?_⟩)))))) <;> linarith
+  · exact absurd ⟨mul_neg_of_neg_of_pos (neg_lt_zero.mpr a2) (neg_pos.mpr a3),
       mul_neg_of_pos_of_neg a1 a4⟩ n3
-  · -- (+,+,-,+): z inside w x y
-    exact Or.inl ⟨by linarith, by linarith, by linarith, by linarith⟩
-  · -- (+,+,+,-): y inside w x z
-    exact Or.inr (Or.inr (Or.inl ⟨by linarith, by linarith, by linarith, by linarith⟩))
-  · -- (+,+,+,+)
-    exact absurd ⟨mul_neg_of_neg_of_pos (neg_lt_zero.mpr a1) a3,
+  · refine Or.inl ⟨?_, ?_, ?_, ?_⟩ <;> linarith
+  · refine Or.inr (Or.inr (Or.inl ⟨?_, ?_, ?_, ?_⟩)) <;> linarith
+  · exact absurd ⟨mul_neg_of_neg_of_pos (neg_lt_zero.mpr a1) a3,
       mul_neg_of_pos_of_neg a2 (neg_lt_zero.mpr a4)⟩ n2
 
 end OMA.A343464Geom
@@ -623,13 +607,14 @@ theorem minus_emb (v : Fin 10) : HammingEmbeddable (G.induce {w | w ≠ v}) := b
 section Hamming
 
 
-variable {ι : Type*} [Fintype ι] [DecidableEq ι] {β : ι → Type*} [∀ i, DecidableEq (β i)]
+variable {ι : Type*} {β : ι → Type*}
 
 /-- `x` and `y` differ exactly at coordinate `k`. -/
 def DiffAt (x y : ∀ i, β i) (k : ι) : Prop :=
   x k ≠ y k ∧ ∀ j, j ≠ k → x j = y j
 
-omit [DecidableEq ι] in
+variable [Fintype ι] [DecidableEq ι] [∀ i, DecidableEq (β i)]
+
 theorem diffAt_of_dist {x y : ∀ i, β i} (h : hammingDist x y = 1) : ∃ k, DiffAt x y k := by
   unfold hammingDist at h
   obtain ⟨k, hk⟩ := Finset.card_eq_one.mp h
@@ -657,11 +642,9 @@ theorem dist_of_diffAt {x y : ∀ i, β i} {k : ι} (h : DiffAt x y k) : hamming
   · rintro rfl
     exact h.1
 
-omit [Fintype ι] [DecidableEq ι] [∀ i, DecidableEq (β i)] in
 theorem DiffAt.symm {x y : ∀ i, β i} {k : ι} (h : DiffAt x y k) : DiffAt y x k :=
   ⟨fun e => h.1 e.symm, fun j hj => (h.2 j hj).symm⟩
 
-omit [Fintype ι] [∀ i, DecidableEq (β i)] in
 theorem diffAt_tri {x y z : ∀ i, β i} {k1 k2 k3 : ι} (h1 : DiffAt x y k1) (h2 : DiffAt y z k2)
     (h3 : DiffAt x z k3) : k1 = k2 := by
   by_contra hne
@@ -850,11 +833,6 @@ theorem not_planar : ¬ HasPlaneDrawing G := by
       · exact Set.disjoint_left.mp
           (hE x m u v hxm huv fun h => h.elim (fun h => hxu h.1) fun h => hxv h.1) hz hz'
   let K : Set P := {p 2, p 5, p 7, p 9}
-  have k2 : p 2 ∈ K := Set.mem_insert _ _
-  have k5 : p 5 ∈ K := Set.mem_insert_of_mem _ (Set.mem_insert _ _)
-  have k7 : p 7 ∈ K := Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_insert _ _))
-  have k9 : p 9 ∈ K :=
-    Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ (Set.mem_insert_of_mem _ rfl))
   have hK : ∀ u ∈ K, ∃ i : Fin 10, (i = 2 ∨ i = 5 ∨ i = 7 ∨ i = 9) ∧ u = p i := by
     intro u hu
     have hu' : u = p 2 ∨ u = p 5 ∨ u = p 7 ∨ u = p 9 := hu
@@ -873,12 +851,12 @@ theorem not_planar : ¬ HasPlaneDrawing G := by
     have s := fun i j : Fin 10 => (convex_segment (p i) (p j)).isPreconnected
     have c1 := IsPreconnected.union (p 0) (left_mem_segment ℝ (p 0) (p 1))
       (left_mem_segment ℝ (p 0) (p 3)) (s 0 1) (s 0 3)
-    have c2 := IsPreconnected.union (p 1) (Set.mem_union_left _ (right_mem_segment ℝ (p 0) (p 1)))
+    have c2 := IsPreconnected.union (p 1) (Or.inl (right_mem_segment ℝ (p 0) (p 1)))
       (left_mem_segment ℝ (p 1) (p 4)) c1 (s 1 4)
-    have c3 := IsPreconnected.union (p 4) (Set.mem_union_right _ (right_mem_segment ℝ (p 1) (p 4)))
+    have c3 := IsPreconnected.union (p 4) (Or.inr (right_mem_segment ℝ (p 1) (p 4)))
       (left_mem_segment ℝ (p 4) (p 6)) c2 (s 4 6)
     exact IsPreconnected.union (p 4)
-      (Set.mem_union_left _ (Set.mem_union_right _ (right_mem_segment ℝ (p 1) (p 4))))
+      (Or.inl (Or.inr (right_mem_segment ℝ (p 1) (p 4))))
       (left_mem_segment ℝ (p 4) (p 8)) c3 (s 4 8)
   have hBS : ∀ z ∈ B, ∀ u ∈ K, ∀ v ∈ K, z ∉ segment ℝ u v := by
     intro z hz u hu v hv
@@ -906,12 +884,12 @@ theorem not_planar : ¬ HasPlaneDrawing G := by
     intro m hm
     have hm' : m = p 2 ∨ m = p 5 ∨ m = p 7 ∨ m = p 9 := hm
     rcases hm' with rfl | rfl | rfl | rfl
-    · exact ⟨p 0, Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_union_left _
-        (Set.mem_union_left _ (left_mem_segment ℝ _ _)))), gen 0 2 (by decide) (by decide)⟩
-    · exact ⟨p 8, Set.mem_union_right _ (right_mem_segment ℝ _ _), gen 8 5 (by decide) (by decide)⟩
-    · exact ⟨p 3, Set.mem_union_left _ (Set.mem_union_left _ (Set.mem_union_left _
-        (Set.mem_union_right _ (right_mem_segment ℝ _ _)))), gen 3 7 (by decide) (by decide)⟩
-    · exact ⟨p 6, Set.mem_union_left _ (Set.mem_union_right _ (right_mem_segment ℝ _ _)),
+    · exact ⟨p 0, Or.inl (Or.inl (Set.mem_union_left _
+        (Or.inl (left_mem_segment ℝ _ _)))), gen 0 2 (by decide) (by decide)⟩
+    · exact ⟨p 8, Or.inr (right_mem_segment ℝ _ _), gen 8 5 (by decide) (by decide)⟩
+    · exact ⟨p 3, Or.inl (Or.inl (Set.mem_union_left _
+        (Or.inr (right_mem_segment ℝ _ _)))), gen 3 7 (by decide) (by decide)⟩
+    · exact ⟨p 6, Or.inl (Or.inr (right_mem_segment ℝ _ _)),
         gen 6 9 (by decide) (by decide)⟩
   have noncol : ∀ i j k : Fin 10, G.Adj i j → G.Adj i k → G.Adj j k →
       orient (p i) (p j) (p k) ≠ 0 := by
@@ -936,14 +914,7 @@ theorem not_planar : ¬ HasPlaneDrawing G := by
     (nocross 2 7 5 9 (by decide) (by decide) (by decide) (by decide))
     (nocross 2 9 5 7 (by decide) (by decide) (by decide) (by decide)) with
     h | h | h | h | h | h | h | h
-  · exact face_contra _ _ _ _ h.1 h.2 K k2 k5 k7 k9 B hB hBS hatt
-  · exact face_contra _ _ _ _ h.1 h.2 K k2 k7 k5 k9 B hB hBS hatt
-  · exact face_contra _ _ _ _ h.1 h.2 K k2 k5 k9 k7 B hB hBS hatt
-  · exact face_contra _ _ _ _ h.1 h.2 K k2 k9 k5 k7 B hB hBS hatt
-  · exact face_contra _ _ _ _ h.1 h.2 K k2 k7 k9 k5 B hB hBS hatt
-  · exact face_contra _ _ _ _ h.1 h.2 K k2 k9 k7 k5 B hB hBS hatt
-  · exact face_contra _ _ _ _ h.1 h.2 K k5 k7 k9 k2 B hB hBS hatt
-  · exact face_contra _ _ _ _ h.1 h.2 K k5 k9 k7 k2 B hB hBS hatt
+  all_goals refine face_contra h.1 h.2 K ?_ ?_ ?_ ?_ B hB hBS hatt <;> simp [K]
 
 end OMA.A343464Disproof
 
