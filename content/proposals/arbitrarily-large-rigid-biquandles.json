@@ -1,0 +1,28 @@
+{
+  "id": "arbitrarily-large-rigid-biquandles",
+  "title": "Existence of arbitrarily large finite rigid biquandles",
+  "statement": "Does an integer $N$ exist such that every finite biquandle $B$ of order at least $N$ admits an automorphism other than the identity? A biquandle automorphism is a bijection preserving both operations, in the convention of Bardakov, Nasybullov and Singh. This is their Problem 5.21. The authors conjecture a negative answer: for every positive integer $N$ there exists a finite biquandle $B$ with $|B|\\ge N$ and $\\operatorname{Aut}(B)=\\{\\operatorname{id}_B\\}$. The latter assertion is the negation of the threshold assertion, not an equivalent affirmative answer.",
+  "why_open": "Historical source: V. Bardakov, T. Nasybullov and M. Singh, General constructions of biquandles and their symmetries, J. Pure Appl. Algebra 226 (2022), 106936; Problem 5.21, p. 35 of arXiv:1908.08301v1 (2019). The final journal wording has not been independently rechecked. The threshold question has a negative answer. Earlier work: Cindy Tsang (2026), Theorem 1.2 and Section 6, constructs rigid skew braces of order 2p^3 for odd primes p. The proposer's priority audit derives the biquandle conclusion via a socle-free reconstruction argument; this deduction remains separately subject to review, and is not claimed to be explicitly stated by Tsang. Alternative analytical work: Danil Pokulevskii (@555tery) documented an AI-assisted elementary construction in November 2026, before this proposal, giving rigid biquandles of order m+6 for every odd m>=3. It parametrizes the known six-element GAP YangBaxter catalogue seed (CSsize6.g, entry 342, up to relabelling) and uses a passive dihedral extension. The proof is independent of Tsang's theorem. No priority is claimed for the known seed, Tsang's construction, or the original unbounded-order conclusion deducible from earlier work. Subject to correctness and novelty assessment, priority is claimed only for genuinely original aspects of the documented parametrization, extension and rigidity proof; subsequent work based on these aspects should cite the analytical contribution separately from formalization credit.\n\nCommunity review (December 1, 2026): reviewer sturdy4days confirmed the fidelity of the proposed question, checked the structural rigidity argument for arbitrary odd m, and reported computational checks of the exchange identities, switch bijectivity and trivial automorphism groups for m=3,5,7,9,11. This supports the negative answer. The review explicitly requests withdrawal from the open-problem queue or a distinct unresolved question. We agree that the original question should not be classified as unresolved. As in PR #89680, we request maintainer guidance on a possible route to register a historical research question as a known result, review its faithful Lean statement, and subsequently submit a formal proof through the official checker. No completed Lean proof or eligibility under the ordinary open-problem rules is claimed. The stronger spectrum and graph-realization questions are separate and are not substituted for the original statement.",
+  "references": [
+    "https://doi.org/10.1016/j.jpaa.2021.106936",
+    "https://arxiv.org/pdf/1908.08301v1#page=35",
+    "https://arxiv.org/abs/1908.08301v1",
+    "https://arxiv.org/abs/2603.17276v2",
+    "https://doi.org/10.1515/jgth-2026-0054",
+    "https://github.com/gap-packages/YangBaxter/blob/master/data/CSsize6.g",
+    "https://github.com/555tery/quandle-orbit-series/issues/11#issuecomment-7132110987",
+    "https://github.com/555tery/quandle-orbit-series/issues/11#issuecomment-7193083521",
+    "https://github.com/lefttosolve2/open-math-agents/pull/89769#pullrequestreview-6137020565"
+  ],
+  "fields": [
+    "General Algebra",
+    "Group Theory"
+  ],
+  "authors": [
+    "Valeriy Bardakov",
+    "Timur Nasybullov",
+    "Mahender Singh"
+  ],
+  "year": 2019,
+  "proposer": "555tery"
+}
