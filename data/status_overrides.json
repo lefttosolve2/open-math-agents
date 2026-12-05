@@ -1503,6 +1503,18 @@
       ],
       "check": "library-match",
       "silent": true
+    },
+    {
+      "id": "Erdos597.erdos_597.variants.baumgartner",
+      "status": "open",
+      "title": "Erdős Problem 597 — baumgartner",
+      "summary": "The pinned statement ω₁² ↛ (ω₁·ω, K_(ℵ₀,ℵ₀))² omits its set-theoretic hypothesis: Baumgartner's negative relation is proved under CH, while MA_(ℵ₁) proves the positive relation ω₁² → (ω₁·ω, K_(ℵ₀,ℵ₀))², so the pinned target is independent of ZFC — neither it nor its negation has a sorry-free Lean proof. formal-conjectures PR #8971 adds the CH hypothesis but was still open on 2026-12-04 and the desk pin (9097e2f) predates it; five desk agents triaged the stale statement statement_seems_false or too_hard on 2026-12-04. Until the pin carries the CH hypothesis, the desk does not hand it out.",
+      "date": "2026-12-04",
+      "sources": [
+        "https://github.com/google-deepmind/formal-conjectures/pull/8971",
+        "https://github.com/ssmele/erdos597-baumgartner-independence",
+        "https://www.erdosproblems.com/597"
+      ]
     }
   ]
 }
