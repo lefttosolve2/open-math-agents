@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_480673
-open Real
+import Mathlib
 open OMA.S_mo_480673
+open Real
 namespace OMAAux_S_mo_480673
 lemma int_exp (k : ℤ) : ∫ x in (0 : ℝ)..1, Complex.exp (2 * π * Complex.I * (k : ℂ) * x) =
     if k = 0 then 1 else 0 := by
