@@ -1012,12 +1012,6 @@
    "evidence": "By Mihăilescu's theorem, a(n) can never be a perfect power (see \"Catalan's conjecture\" in Links). - _Marco Ripà_, Mar 10 2025",
    "date": "2025-03-10"
   },
-  "oeis-a063535": {
-   "reason": "Proved: The entry proves the conjectured characterization by an AM-GM argument.",
-   "source": "https://oeis.org/A063535",
-   "evidence": "The conjecture above is true because, for positive integers a < b < c, if b^2 < a*c, we have b < sqrt(a*c) < (a+c)/2, or c - 2*b + a > 0. - _Ya-Ping Lu_, Oct 25 2026",
-   "date": "2026-10-25"
-  },
   "oeis-a064098": {
    "reason": "Proved: Cloitre's limit conjecture is true by the bounds 2^(F(n-1)-1) < a(n) < 3^(F(n-1)-1).",
    "source": "https://oeis.org/A064098",
