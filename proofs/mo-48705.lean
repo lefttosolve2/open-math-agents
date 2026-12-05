@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_48705
-open Polynomial
+import Mathlib
 open OMA.S_mo_48705
+open Polynomial
 namespace OMAAux_S_mo_48705
 open Polynomial
 
