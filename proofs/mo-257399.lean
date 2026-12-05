@@ -1,6 +1,7 @@
 import OMAStatements.S_mo_257399
-open Complex
+import Mathlib
 open OMA.S_mo_257399
+open Complex
 namespace OMAAux_S_mo_257399
 
 theorem main_aux : ¬ (e (exp (Real.pi / 4 * I)) (-I) = 3 * Real.pi / 4) := by
