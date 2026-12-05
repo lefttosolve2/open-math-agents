@@ -602,7 +602,7 @@ theorem sixteen_of_even_mod {e : ℕ} (hev : Even e) (h4 : e % 4 ≠ 2) (h8 : e 
     (h16 : e % 16 ≠ 8) : 16 ∣ e := by
   obtain ⟨k, rfl⟩ := hev; omega
 
-theorem t6_facts {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+theorem t6_facts {n u z : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
     (h5 : 5 ∣ n) (h19 : 19 ∣ n) (h48 : 48 ≤ padicValNat 2 n) (hge : ∀ z ∈ S, 25000 ≤ z)
     (hall : ∀ p : ℕ, p.Prime → p ∣ n → p < 25000 →
@@ -708,7 +708,7 @@ theorem t6_facts {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
         [true, false, false, false, false, false, false] (by decide) (by decide))
   exact ⟨hmod128, hzS, h274, hcard2, hda, eight_of_even_mod hzeven hne4 hne8, hne32, hne128⟩
 
-theorem t7_facts {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
+theorem t7_facts {n u : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
     (h5 : 5 ∣ n) (h48 : 48 ≤ padicValNat 2 n) (hge : ∀ z ∈ S, 25000 ≤ z)
     (hpar : ∀ z ∈ S, z % 3 = 2 → Even (n.factorization z))
