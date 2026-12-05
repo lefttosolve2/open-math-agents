@@ -7,25 +7,25 @@ namespace OMA.S_mo_301108_Proof
 
 /-! ### Section 0: Finite-support expectation, covariance, and variance algebra -/
 
-private lemma expect_const {ι : Type} [Fintype ι] {w : ι → ℝ} (hw : IsProbWeight w) (c : ℝ) :
+private lemma q1 {ι : Type} [Fintype ι] {w : ι → ℝ} (hw : IsProbWeight w) (c : ℝ) :
     expect w (fun _ => c) = c := by
   simp only [expect, ← Finset.sum_mul, hw.2, one_mul]
 
-private lemma expect_add {ι : Type} [Fintype ι] (w X Y : ι → ℝ) :
+private lemma q2 {ι : Type} [Fintype ι] (w X Y : ι → ℝ) :
     expect w (fun ω => X ω + Y ω) = expect w X + expect w Y := by
   simp only [expect, mul_add, Finset.sum_add_distrib]
 
-private lemma expect_sub {ι : Type} [Fintype ι] (w X Y : ι → ℝ) :
+private lemma q3 {ι : Type} [Fintype ι] (w X Y : ι → ℝ) :
     expect w (fun ω => X ω - Y ω) = expect w X - expect w Y := by
   simp only [expect, mul_sub, Finset.sum_sub_distrib]
 
-private lemma expect_const_mul {ι : Type} [Fintype ι] (w X : ι → ℝ) (c : ℝ) :
+private lemma q4 {ι : Type} [Fintype ι] (w X : ι → ℝ) (c : ℝ) :
     expect w (fun ω => c * X ω) = c * expect w X := by
   simp only [expect, Finset.mul_sum]
   refine Finset.sum_congr rfl fun ω _ => ?_
   ring
 
-private lemma expect_nonneg {ι : Type} [Fintype ι] {w X : ι → ℝ}
+private lemma q5 {ι : Type} [Fintype ι] {w X : ι → ℝ}
     (hw : IsProbWeight w) (hX : ∀ ω, 0 ≤ X ω) : 0 ≤ expect w X :=
   Finset.sum_nonneg fun ω _ => mul_nonneg (hw.1 ω) (hX ω)
 
@@ -33,19 +33,19 @@ private lemma expect_le_expect {ι : Type} [Fintype ι] {w X Y : ι → ℝ}
     (hw : IsProbWeight w) (h : ∀ ω, X ω ≤ Y ω) : expect w X ≤ expect w Y :=
   Finset.sum_le_sum fun ω _ => mul_le_mul_of_nonneg_left (h ω) (hw.1 ω)
 
-private lemma expect_finset_sum {ι : Type} [Fintype ι] {k : ℕ}
+private lemma q6 {ι : Type} [Fintype ι] {k : ℕ}
     (w : ι → ℝ) (F : Fin k → ι → ℝ) :
     expect w (fun ω => ∑ r : Fin k, F r ω) = ∑ r : Fin k, expect w (F r) := by
   simp only [expect, Finset.mul_sum]
   rw [Finset.sum_comm]
 
-private lemma cov_symm {ι : Type} [Fintype ι] (w X Y : ι → ℝ) :
+private lemma q7 {ι : Type} [Fintype ι] (w X Y : ι → ℝ) :
     cov w X Y = cov w Y X := by
   simp only [cov, expect]
   refine Finset.sum_congr rfl fun ω _ => ?_
   ring
 
-private lemma cov_eq_expect_mul_sub {ι : Type} [Fintype ι] {w : ι → ℝ} (hw : IsProbWeight w)
+private lemma q8 {ι : Type} [Fintype ι] {w : ι → ℝ} (hw : IsProbWeight w)
     (X Y : ι → ℝ) :
     cov w X Y = expect w (fun ω => X ω * Y ω) - expect w X * expect w Y := by
   unfold cov
@@ -58,32 +58,32 @@ private lemma cov_eq_expect_mul_sub {ι : Type} [Fintype ι] {w : ι → ℝ} (h
           fun ω => (X ω * Y ω - expect w X * Y ω - expect w Y * X ω) +
             expect w X * expect w Y := by
       funext ω; ring
-    rw [h1, expect_add, expect_sub, expect_sub, expect_const_mul, expect_const_mul,
-      expect_const hw]
+    rw [h1, q2, q3, q3, q4, q4,
+      q1 hw]
   linarith
 
-private lemma var_eq_expect_sq_sub {ι : Type} [Fintype ι] {w : ι → ℝ} (hw : IsProbWeight w)
+private lemma q9 {ι : Type} [Fintype ι] {w : ι → ℝ} (hw : IsProbWeight w)
     (X : ι → ℝ) :
     var w X = expect w (fun ω => (X ω) ^ 2) - (expect w X) ^ 2 := by
   unfold var
-  rw [cov_eq_expect_mul_sub hw]
+  rw [q8 hw]
   simp only [sq]
 
-private lemma var_eq_expect_sub_sq {ι : Type} [Fintype ι] (w X : ι → ℝ) :
+private lemma q10 {ι : Type} [Fintype ι] (w X : ι → ℝ) :
     var w X = expect w (fun ω => (X ω - expect w X) ^ 2) := by
   simp only [var, cov, sq]
 
 private lemma var_nonneg {ι : Type} [Fintype ι] {w : ι → ℝ} (hw : IsProbWeight w) (X : ι → ℝ) :
     0 ≤ var w X := by
-  rw [var_eq_expect_sub_sq]
-  exact expect_nonneg hw fun ω => sq_nonneg _
+  rw [q10]
+  exact q5 hw fun ω => sq_nonneg _
 
-private lemma cov_eq_half_double_sum {ι : Type} [Fintype ι] {w : ι → ℝ} (hw : IsProbWeight w)
+private lemma q11 {ι : Type} [Fintype ι] {w : ι → ℝ} (hw : IsProbWeight w)
     (X Y : ι → ℝ) :
     cov w X Y =
       (1 / 2 : ℝ) * ∑ ω₁ : ι, ∑ ω₂ : ι,
         w ω₁ * w ω₂ * ((X ω₁ - X ω₂) * (Y ω₁ - Y ω₂)) := by
-  rw [cov_eq_expect_mul_sub hw]
+  rw [q8 hw]
   have hsplit :
       ∀ ω₁ ω₂ : ι,
         w ω₁ * w ω₂ * ((X ω₁ - X ω₂) * (Y ω₁ - Y ω₂)) =
@@ -95,39 +95,39 @@ private lemma cov_eq_half_double_sum {ι : Type} [Fintype ι] {w : ι → ℝ} (
   simp only [expect]
   ring
 
-private lemma var_eq_half_double_sum {ι : Type} [Fintype ι] {w : ι → ℝ} (hw : IsProbWeight w)
+private lemma q12 {ι : Type} [Fintype ι] {w : ι → ℝ} (hw : IsProbWeight w)
     (X : ι → ℝ) :
     var w X =
       (1 / 2 : ℝ) * ∑ ω₁ : ι, ∑ ω₂ : ι, w ω₁ * w ω₂ * (X ω₁ - X ω₂) ^ 2 := by
   unfold var
-  rw [cov_eq_half_double_sum hw]
+  rw [q11 hw]
   simp only [sq]
 
 /-! ### Section 1: Softmax, Log-Sum-Exp, and Affine Free Energy -/
 
-private lemma sum_exp_pos {m : ℕ} (hm : 0 < m) (z : Fin m → ℝ) :
+private lemma q13 {m : ℕ} (hm : 0 < m) (z : Fin m → ℝ) :
     0 < ∑ j : Fin m, Real.exp (z j) := by
   have hi : (⟨0, hm⟩ : Fin m) ∈ (Finset.univ : Finset (Fin m)) := Finset.mem_univ _
   exact Finset.sum_pos (fun j _ => Real.exp_pos (z j)) ⟨⟨0, hm⟩, hi⟩
 
-private lemma sum_exp_pos_of_fin {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
+private lemma q14 {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
     0 < ∑ j : Fin m, Real.exp (z j) :=
-  sum_exp_pos (Nat.pos_of_ne_zero (Fin.pos i).ne') z
+  q13 (Nat.pos_of_ne_zero (Fin.pos i).ne') z
 
-private lemma softmax_pos {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
+private lemma q15 {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
     0 < softmax z i :=
-  div_pos (Real.exp_pos (z i)) (sum_exp_pos_of_fin z i)
+  div_pos (Real.exp_pos (z i)) (q14 z i)
 
-private lemma softmax_le_one {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
+private lemma q16 {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
     softmax z i ≤ 1 := by
   unfold softmax
-  rw [div_le_one (sum_exp_pos_of_fin z i)]
+  rw [div_le_one (q14 z i)]
   exact Finset.single_le_sum (fun j _ => (Real.exp_pos (z j)).le) (Finset.mem_univ i)
 
-private lemma softmax_lt_one {m : ℕ} (hm : 2 ≤ m) (z : Fin m → ℝ) (i : Fin m) :
+private lemma q17 {m : ℕ} (hm : 2 ≤ m) (z : Fin m → ℝ) (i : Fin m) :
     softmax z i < 1 := by
   unfold softmax
-  rw [div_lt_one (sum_exp_pos_of_fin z i)]
+  rw [div_lt_one (q14 z i)]
   have hj : ∃ j : Fin m, j ≠ i := by
     by_cases h0 : i = ⟨0, by omega⟩
     · refine ⟨⟨1, by omega⟩, ?_⟩
@@ -143,12 +143,12 @@ private lemma softmax_lt_one {m : ℕ} (hm : 2 ≤ m) (z : Fin m → ℝ) (i : F
     Finset.sum_pos (fun k _ => Real.exp_pos (z k)) ⟨j, hmem⟩
   linarith
 
-private lemma sum_softmax {m : ℕ} (hm : 0 < m) (z : Fin m → ℝ) :
+private lemma q18 {m : ℕ} (hm : 0 < m) (z : Fin m → ℝ) :
     ∑ i : Fin m, softmax z i = 1 := by
   simp only [softmax, ← Finset.sum_div]
-  exact div_self (sum_exp_pos hm z).ne'
+  exact div_self (q13 hm z).ne'
 
-private lemma sum_exp_update_eq {m : ℕ} (z : Fin m → ℝ) (i : Fin m) (t : ℝ) :
+private lemma q19 {m : ℕ} (z : Fin m → ℝ) (i : Fin m) (t : ℝ) :
     (∑ j : Fin m, Real.exp (Function.update z i (z i + t) j)) =
       Real.exp (z i + t) + ∑ j ∈ Finset.univ.erase i, Real.exp (z j) := by
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i), Function.update_self]
@@ -156,13 +156,13 @@ private lemma sum_exp_update_eq {m : ℕ} (z : Fin m → ℝ) (i : Fin m) (t : �
   refine Finset.sum_congr rfl fun j hj => ?_
   rw [Function.update_of_ne (Finset.ne_of_mem_erase hj)]
 
-private lemma hasDerivAt_sum_exp_update {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
+private lemma q20 {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
     HasDerivAt (fun t => ∑ j : Fin m, Real.exp (Function.update z i (z i + t) j))
       (Real.exp (z i)) 0 := by
   have hfun :
       (fun t => ∑ j : Fin m, Real.exp (Function.update z i (z i + t) j)) =
         fun t => Real.exp (z i + t) + ∑ j ∈ Finset.univ.erase i, Real.exp (z j) :=
-    funext (sum_exp_update_eq z i)
+    funext (q19 z i)
   rw [hfun]
   have h1 : HasDerivAt (fun t : ℝ => z i + t) 1 0 := by
     simpa using (hasDerivAt_id (0 : ℝ)).const_add (z i)
@@ -170,24 +170,24 @@ private lemma hasDerivAt_sum_exp_update {m : ℕ} (z : Fin m → ℝ) (i : Fin m
     Real.hasDerivAt_exp (z i + 0) |>.comp 0 h1
   simpa using h2.add_const (∑ j ∈ Finset.univ.erase i, Real.exp (z j))
 
-private lemma hasDerivAt_lse_update {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
+private lemma q21 {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
     HasDerivAt (fun t => lse (Function.update z i (z i + t))) (softmax z i) 0 := by
-  have hS := hasDerivAt_sum_exp_update z i
+  have hS := q20 z i
   have hne : (∑ j : Fin m, Real.exp (Function.update z i (z i + 0) j)) ≠ 0 := by
-    simpa using (sum_exp_pos_of_fin z i).ne'
+    simpa using (q14 z i).ne'
   have hlog := hS.log hne
   simpa [lse, softmax] using hlog
 
-private lemma hasDerivAt_softmax_update {m : ℕ} (z : Fin m → ℝ) (i j : Fin m) :
+private lemma q22 {m : ℕ} (z : Fin m → ℝ) (i j : Fin m) :
     HasDerivAt (fun t => softmax (Function.update z j (z j + t)) i)
       (softmax z i * ((if i = j then 1 else 0) - softmax z j)) 0 := by
-  have hS := hasDerivAt_sum_exp_update z j
+  have hS := q20 z j
   have hS0 : (∑ k : Fin m, Real.exp (Function.update z j (z j + 0) k)) =
       ∑ k : Fin m, Real.exp (z k) := by
     simp
   have hne : (∑ k : Fin m, Real.exp (Function.update z j (z j + 0) k)) ≠ 0 := by
     rw [hS0]
-    exact (sum_exp_pos_of_fin z i).ne'
+    exact (q14 z i).ne'
   by_cases hij : i = j
   · subst hij
     have hnum : HasDerivAt (fun t : ℝ => Real.exp (Function.update z i (z i + t) i))
@@ -202,7 +202,7 @@ private lemma hasDerivAt_softmax_update {m : ℕ} (z : Fin m → ℝ) (i j : Fin
     refine (hnum.div hS hne).congr_deriv ?_
     rw [hS0]
     simp only [Function.update_self, add_zero, ↓reduceIte, softmax]
-    have hpos : (∑ k : Fin m, Real.exp (z k)) ≠ 0 := (sum_exp_pos_of_fin z i).ne'
+    have hpos : (∑ k : Fin m, Real.exp (z k)) ≠ 0 := (q14 z i).ne'
     field_simp [hpos]
   · have hnum : HasDerivAt (fun t : ℝ => Real.exp (Function.update z j (z j + t) i)) 0 0 := by
       have hfun : (fun t : ℝ => Real.exp (Function.update z j (z j + t) i)) =
@@ -213,11 +213,11 @@ private lemma hasDerivAt_softmax_update {m : ℕ} (z : Fin m → ℝ) (i j : Fin
     refine (hnum.div hS hne).congr_deriv ?_
     rw [hS0]
     simp only [Function.update_of_ne hij, hij, ↓reduceIte, softmax]
-    have hpos : (∑ k : Fin m, Real.exp (z k)) ≠ 0 := (sum_exp_pos_of_fin z i).ne'
+    have hpos : (∑ k : Fin m, Real.exp (z k)) ≠ 0 := (q14 z i).ne'
     field_simp [hpos]
     ring
 
-private lemma affine_update_eq {m : ℕ} (u b : Fin m → ℝ) (i : Fin m) (t : ℝ) :
+private lemma q23 {m : ℕ} (u b : Fin m → ℝ) (i : Fin m) (t : ℝ) :
     (fun k => u k + Function.update b i (b i + t) k) =
       Function.update (fun k => u k + b k) i ((u i + b i) + t) := by
   funext k
@@ -225,7 +225,7 @@ private lemma affine_update_eq {m : ℕ} (u b : Fin m → ℝ) (i : Fin m) (t : 
   · subst hki; simp [add_assoc]
   · simp [Function.update_of_ne hki]
 
-private lemma hasDerivAt_freeEnergy_at {ι : Type} [Fintype ι] {m : ℕ}
+private lemma q24 {ι : Type} [Fintype ι] {m : ℕ}
     (w : ι → ℝ) (a : ι → Fin m → ℝ) (b : Fin m → ℝ) (i : Fin m) (t : ℝ) :
     HasDerivAt (fun s => freeEnergy w a (Function.update b i (b i + s)))
       (expect w (fun ω => softmax (fun k => a ω k + Function.update b i (b i + t) k) i)) t := by
@@ -253,7 +253,7 @@ private lemma hasDerivAt_freeEnergy_at {ι : Type} [Fintype ι] {m : ℕ}
         (fun u => lse (Function.update (fun k => a ω k + b' k) i ((a ω i + b' i) + u)))
         (softmax (fun k => a ω k + b' k) i) (t - t) := by
       rw [sub_self]
-      exact hasDerivAt_lse_update (fun k => a ω k + b' k) i
+      exact q21 (fun k => a ω k + b' k) i
     have hlse : HasDerivAt
         (fun s => lse (Function.update (fun k => a ω k + b' k) i ((a ω i + b' i) + (s - t))))
         (softmax (fun k => a ω k + b' k) i) t := by
@@ -261,7 +261,7 @@ private lemma hasDerivAt_freeEnergy_at {ι : Type} [Fintype ι] {m : ℕ}
     simpa [b'] using hlse.const_mul (w ω)
   simpa using HasDerivAt.fun_sum hterm
 
-private lemma hasDerivAt_deriv_freeEnergy {ι : Type} [Fintype ι] {m : ℕ}
+private lemma q25 {ι : Type} [Fintype ι] {m : ℕ}
     (w : ι → ℝ) (a : ι → Fin m → ℝ) (b : Fin m → ℝ) (i : Fin m) :
     HasDerivAt
       (fun t => deriv (fun s => freeEnergy w a (Function.update b i (b i + s))) t)
@@ -270,7 +270,7 @@ private lemma hasDerivAt_deriv_freeEnergy {ι : Type} [Fintype ι] {m : ℕ}
   have heq :
       (fun t => deriv (fun s => freeEnergy w a (Function.update b i (b i + s))) t) =
         fun t => expect w (fun ω => softmax (fun k => a ω k + Function.update b i (b i + t) k) i) :=
-    funext fun t => (hasDerivAt_freeEnergy_at w a b i t).deriv
+    funext fun t => (q24 w a b i t).deriv
   rw [heq]
   unfold expect
   have hterm : ∀ ω ∈ (Finset.univ : Finset ι),
@@ -280,22 +280,22 @@ private lemma hasDerivAt_deriv_freeEnergy {ι : Type} [Fintype ι] {m : ℕ}
     intro ω _
     have hfun : (fun t => w ω * softmax (fun k => a ω k + Function.update b i (b i + t) k) i) =
         fun t => w ω * softmax (Function.update (fun k => a ω k + b k) i ((a ω i + b i) + t)) i :=
-      funext fun t => by rw [affine_update_eq]
+      funext fun t => by rw [q23]
     rw [hfun]
-    have hd := hasDerivAt_softmax_update (fun k => a ω k + b k) i i
+    have hd := q22 (fun k => a ω k + b k) i i
     simpa using hd.const_mul (w ω)
   simpa using HasDerivAt.fun_sum hterm
 
 private lemma part1_freeEnergy : FreeEnergyVarianceIdentity := by
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · intro m z i
-    exact ⟨softmax_pos z i, softmax_le_one z i, fun hm => softmax_lt_one hm z i⟩
+    exact ⟨q15 z i, q16 z i, fun hm => q17 hm z i⟩
   · intro m hm z
-    exact sum_softmax hm z
+    exact q18 hm z
   · intro m z i
-    exact hasDerivAt_lse_update z i
+    exact q21 z i
   · intro m z i j
-    exact hasDerivAt_softmax_update z i j
+    exact q22 z i j
   · intro ι _ w hw m hm a b
     dsimp only
     set p : Fin m → ι → ℝ := fun i ω => softmax (fun k => a ω k + b k) i
@@ -303,12 +303,12 @@ private lemma part1_freeEnergy : FreeEnergyVarianceIdentity := by
     have hderiv1 : ∀ i : Fin m,
         HasDerivAt (fun t => freeEnergy w a (Function.update b i (b i + t))) (μ i) 0 := by
       intro i
-      simpa [p, μ] using hasDerivAt_freeEnergy_at w a b i 0
+      simpa [p, μ] using q24 w a b i 0
     have hderiv2 : ∀ i : Fin m,
         HasDerivAt
           (fun t => deriv (fun s => freeEnergy w a (Function.update b i (b i + s))) t)
           (expect w (fun ω => p i ω * (1 - p i ω))) 0 := fun i =>
-      hasDerivAt_deriv_freeEnergy w a b i
+      q25 w a b i
     have hvar : ∀ i : Fin m,
         var w (p i) =
           μ i * (1 - μ i) -
@@ -317,13 +317,13 @@ private lemma part1_freeEnergy : FreeEnergyVarianceIdentity := by
       have hd2 :
           deriv (deriv (fun s => freeEnergy w a (Function.update b i (b i + s)))) 0 =
             expect w (fun ω => p i ω * (1 - p i ω)) := (hderiv2 i).deriv
-      rw [hd2, var_eq_expect_sq_sub hw]
+      rw [hd2, q9 hw]
       have hsub :
           expect w (fun ω => p i ω * (1 - p i ω)) =
             μ i - expect w (fun ω => (p i ω) ^ 2) := by
         have hfun : (fun ω => p i ω * (1 - p i ω)) = fun ω => p i ω - (p i ω) ^ 2 := by
           funext ω; ring
-        rw [hfun, expect_sub]
+        rw [hfun, q3]
       rw [hsub]
       ring
     have hbounds : ∀ i : Fin m, var w (p i) ≤ μ i * (1 - μ i) ∧ μ i * (1 - μ i) ≤ 1 / 4 := by
@@ -331,8 +331,8 @@ private lemma part1_freeEnergy : FreeEnergyVarianceIdentity := by
       have hd2_nonneg :
           0 ≤ deriv (deriv (fun s => freeEnergy w a (Function.update b i (b i + s)))) 0 := by
         rw [(hderiv2 i).deriv]
-        exact expect_nonneg hw fun ω =>
-          mul_nonneg (softmax_pos _ _).le (sub_nonneg.mpr (softmax_le_one _ _))
+        exact q5 hw fun ω =>
+          mul_nonneg (q15 _ _).le (sub_nonneg.mpr (q16 _ _))
       constructor
       · linarith [hvar i]
       · nlinarith [sq_nonneg (μ i - 1 / 2)]
@@ -342,10 +342,10 @@ private lemma part1_freeEnergy : FreeEnergyVarianceIdentity := by
             ∑ i : Fin m,
               deriv (deriv (fun s => freeEnergy w a (Function.update b i (b i + s)))) 0 := by
       have hsum_μ : ∑ i : Fin m, μ i = 1 := by
-        simp only [μ, ← expect_finset_sum]
+        simp only [μ, ← q6]
         have h1 : (fun ω => ∑ i : Fin m, p i ω) = fun _ => (1 : ℝ) :=
-          funext fun ω => sum_softmax hm (fun k => a ω k + b k)
-        rw [h1, expect_const hw]
+          funext fun ω => q18 hm (fun k => a ω k + b k)
+        rw [h1, q1 hw]
       have hsum_var :
           ∑ i : Fin m, var w (p i) =
             ∑ i : Fin m, (μ i - (μ i) ^ 2 -
@@ -358,7 +358,7 @@ private lemma part1_freeEnergy : FreeEnergyVarianceIdentity := by
 
 /-! ### Section 2: Rao–Blackwellization and Law of Total Variance -/
 
-private lemma expect_tower {ι κ : Type} [Fintype ι] [DecidableEq κ]
+private lemma q26 {ι κ : Type} [Fintype ι] [DecidableEq κ]
     {w : ι → ℝ} (hw : IsProbWeight w) (T : ι → κ) (g : κ → ℝ) (X : ι → ℝ) :
     expect w (fun ω => g (T ω) * condExpect w T X ω) =
       expect w (fun ω => g (T ω) * X ω) := by
@@ -410,9 +410,9 @@ private lemma part2_raoBlackwell : RaoBlackwellBoltzmann := by
   set p := boltzmannProb f i
   set pHat := condExpect w T p
   have hunbiased : expect w pHat = expect w p := by
-    simpa [pHat] using expect_tower hw T (fun _ => (1 : ℝ)) p
+    simpa [pHat] using q26 hw T (fun _ => (1 : ℝ)) p
   have hltv : var w p = var w pHat + expect w (fun ω => (p ω - pHat ω) ^ 2) := by
-    rw [var_eq_expect_sub_sq, var_eq_expect_sub_sq, hunbiased]
+    rw [q10, q10, hunbiased]
     have hcross : expect w (fun ω => (pHat ω - expect w p) * (p ω - pHat ω)) = 0 := by
       let g : κ → ℝ := fun y =>
         (∑ ω' with T ω' = y, w ω' * p ω') / fiberWeight w T y - expect w p
@@ -421,17 +421,17 @@ private lemma part2_raoBlackwell : RaoBlackwellBoltzmann := by
           (fun ω => (pHat ω - expect w p) * (p ω - pHat ω)) =
             fun ω => g (T ω) * p ω - g (T ω) * pHat ω := by
         funext ω; rw [hg ω]; ring
-      rw [hsplit, expect_sub, expect_tower hw T g p, sub_self]
+      rw [hsplit, q3, q26 hw T g p, sub_self]
     have hexpand :
         (fun ω => (p ω - expect w p) ^ 2) =
           fun ω => (pHat ω - expect w p) ^ 2 +
             2 * ((pHat ω - expect w p) * (p ω - pHat ω)) + (p ω - pHat ω) ^ 2 := by
       funext ω; ring
-    rw [hexpand, expect_add, expect_add, expect_const_mul, hcross]
+    rw [hexpand, q2, q2, q4, hcross]
     ring
   have hle : var w pHat ≤ var w p := by
     have hnn : 0 ≤ expect w (fun ω => (p ω - pHat ω) ^ 2) :=
-      expect_nonneg hw fun ω => sq_nonneg _
+      q5 hw fun ω => sq_nonneg _
     linarith
   have hstrict :
       var w pHat < var w p ↔
@@ -497,12 +497,12 @@ private lemma part2_raoBlackwell : RaoBlackwellBoltzmann := by
 
 /-! ### Section 3: Optimal Linear Control Variates -/
 
-private lemma covMatrix_transpose {ι : Type} [Fintype ι] {k : ℕ}
+private lemma q27 {ι : Type} [Fintype ι] {k : ℕ}
     (w : ι → ℝ) (g : ι → Fin k → ℝ) :
     (covMatrix w g)ᵀ = covMatrix w g := by
   ext r s
   simp only [Matrix.transpose_apply, covMatrix, Matrix.of_apply]
-  exact cov_symm w _ _
+  exact q7 w _ _
 
 private lemma part3_controlVariates : OptimalControlVariates := by
   constructor
@@ -514,15 +514,15 @@ private lemma part3_controlVariates : OptimalControlVariates := by
     have hunbiased : ∀ β : Fin k → ℝ, expect w (controlVariate p g β) = expect w p := by
       intro β
       unfold controlVariate
-      rw [expect_sub, expect_finset_sum]
+      rw [q3, q6]
       have hzero : ∑ r : Fin k, expect w (fun ω => β r * g ω r) = 0 :=
-        Finset.sum_eq_zero fun r _ => by rw [expect_const_mul, hg0 r, mul_zero]
+        Finset.sum_eq_zero fun r _ => by rw [q4, hg0 r, mul_zero]
       rw [hzero, sub_zero]
     have hquad : ∀ β : Fin k → ℝ,
         var w (controlVariate p g β) =
           var w p - 2 * dotProduct β c + dotProduct β (S.mulVec β) := by
       intro β
-      rw [var_eq_expect_sub_sq, hunbiased β]
+      rw [q10, hunbiased β]
       have hexp :
           (fun ω => (controlVariate p g β ω - expect w p) ^ 2) =
             fun ω => (p ω - expect w p) ^ 2 -
@@ -548,15 +548,15 @@ private lemma part3_controlVariates : OptimalControlVariates := by
                   2 * ((p ω - expect w p) * (∑ r : Fin k, β r * g ω r)) +
                   (∑ r : Fin k, β r * g ω r) ^ 2 := by ring
           _ = _ := by rw [hlin, hsq]
-      rw [hexp, expect_add, expect_sub, expect_const_mul, expect_finset_sum, expect_finset_sum]
+      rw [hexp, q2, q3, q4, q6, q6]
       have hterm1 : expect w (fun ω => (p ω - expect w p) ^ 2) = var w p :=
-        (var_eq_expect_sub_sq w p).symm
+        (q10 w p).symm
       have hterm2 :
           (∑ r : Fin k, expect w (fun ω => β r * ((p ω - expect w p) * g ω r))) =
             dotProduct β c := by
         simp only [dotProduct]
         refine Finset.sum_congr rfl fun r _ => ?_
-        rw [expect_const_mul]
+        rw [q4]
         congr 1
         simp only [c, covVec, cov, hg0 r, sub_zero]
       have hterm3 :
@@ -564,9 +564,9 @@ private lemma part3_controlVariates : OptimalControlVariates := by
             dotProduct β (S.mulVec β) := by
         simp only [dotProduct, Matrix.mulVec]
         refine Finset.sum_congr rfl fun r _ => ?_
-        rw [expect_finset_sum, Finset.mul_sum]
+        rw [q6, Finset.mul_sum]
         refine Finset.sum_congr rfl fun s _ => ?_
-        rw [expect_const_mul, expect_const_mul]
+        rw [q4, q4]
         have hcov : expect w (fun ω => g ω r * g ω s) = S r s := by
           simp only [S, covMatrix, Matrix.of_apply, cov, hg0 r, hg0 s, sub_zero]
         rw [hcov]
@@ -577,7 +577,7 @@ private lemma part3_controlVariates : OptimalControlVariates := by
     set βStar := S⁻¹.mulVec c
     have hdet : IsUnit S.det := hS.isUnit.map Matrix.detMonoidHom
     have hS_mul_inv : S * S⁻¹ = 1 := Matrix.mul_nonsing_inv S hdet
-    have hS_symm : Sᵀ = S := covMatrix_transpose w g
+    have hS_symm : Sᵀ = S := q27 w g
     have hS_βStar : S.mulVec βStar = c := by
       simp only [βStar, Matrix.mulVec_mulVec, hS_mul_inv, Matrix.one_mulVec]
     have hdot_symm : ∀ u v : Fin k → ℝ, dotProduct u (S.mulVec v) = dotProduct v (S.mulVec u) := by
@@ -654,24 +654,24 @@ private lemma part3_controlVariates : OptimalControlVariates := by
     set βStar := cov w p g / var w g
     have hunbiased : ∀ β : ℝ, expect w (fun ω => p ω - β * g ω) = expect w p := by
       intro β
-      rw [expect_sub, expect_const_mul, hg0, mul_zero, sub_zero]
+      rw [q3, q4, hg0, mul_zero, sub_zero]
     have hquad : ∀ β : ℝ,
         var w (fun ω => p ω - β * g ω) =
           var w p - (cov w p g) ^ 2 / var w g + var w g * (β - βStar) ^ 2 := by
       intro β
-      rw [var_eq_expect_sub_sq, hunbiased β]
+      rw [q10, hunbiased β]
       have hexp :
           (fun ω => (p ω - β * g ω - expect w p) ^ 2) =
             fun ω => (p ω - expect w p) ^ 2 -
               2 * β * ((p ω - expect w p) * g ω) + β ^ 2 * (g ω) ^ 2 := by
         funext ω; ring
-      rw [hexp, expect_add, expect_sub, expect_const_mul, expect_const_mul]
+      rw [hexp, q2, q3, q4, q4]
       have h1 : expect w (fun ω => (p ω - expect w p) ^ 2) = var w p :=
-        (var_eq_expect_sub_sq w p).symm
+        (q10 w p).symm
       have h2 : expect w (fun ω => (p ω - expect w p) * g ω) = cov w p g := by
         simp only [cov, hg0, sub_zero]
       have h3 : expect w (fun ω => (g ω) ^ 2) = var w g := by
-        rw [var_eq_expect_sq_sub hw, hg0, zero_pow two_ne_zero, sub_zero]
+        rw [q9 hw, hg0, zero_pow two_ne_zero, sub_zero]
       rw [h1, h2, h3]
       simp only [βStar]
       have hvg_ne : var w g ≠ 0 := hvg.ne'
@@ -689,7 +689,7 @@ private lemma part3_controlVariates : OptimalControlVariates := by
 
 /-! ### Section 4: Antithetic Variates and 2-Class Logistic Model -/
 
-private lemma expect_comp_invol {ι : Type} [Fintype ι] {w : ι → ℝ}
+private lemma q28 {ι : Type} [Fintype ι] {w : ι → ℝ}
     {τ : ι → ι} (hτ : ∀ ω, τ (τ ω) = ω) (hwτ : ∀ ω, w (τ ω) = w ω) (X : ι → ℝ) :
     expect w (X ∘ τ) = expect w X := by
   unfold expect
@@ -701,28 +701,28 @@ private lemma expect_comp_invol {ι : Type} [Fintype ι] {w : ι → ℝ}
   rw [show (fun ω => w ω * (X ∘ τ) ω) = fun ω => w ω * X (τ ω) from rfl, h1]
   exact Equiv.sum_comp e (fun ω => w ω * X ω)
 
-private lemma var_comp_invol {ι : Type} [Fintype ι] {w : ι → ℝ}
+private lemma q29 {ι : Type} [Fintype ι] {w : ι → ℝ}
     {τ : ι → ι} (hτ : ∀ ω, τ (τ ω) = ω) (hwτ : ∀ ω, w (τ ω) = w ω) (X : ι → ℝ) :
     var w (X ∘ τ) = var w X := by
-  rw [var_eq_expect_sub_sq, var_eq_expect_sub_sq, expect_comp_invol hτ hwτ]
-  exact expect_comp_invol hτ hwτ (fun ω => (X ω - expect w X) ^ 2)
+  rw [q10, q10, q28 hτ hwτ]
+  exact q28 hτ hwτ (fun ω => (X ω - expect w X) ^ 2)
 
-private lemma sigmoid_pos (t : ℝ) : 0 < sigmoid t := by
+private lemma q30 (t : ℝ) : 0 < sigmoid t := by
   unfold sigmoid
   exact inv_pos.mpr (by linarith [Real.exp_pos (-t)])
 
-private lemma sigmoid_le_one (t : ℝ) : sigmoid t ≤ 1 := by
+private lemma q31 (t : ℝ) : sigmoid t ≤ 1 := by
   unfold sigmoid
   rw [inv_le_one₀ (by linarith [Real.exp_pos (-t)])]
   linarith [Real.exp_pos (-t)]
 
-private lemma sigmoid_mono {a b : ℝ} (hab : a ≤ b) : sigmoid a ≤ sigmoid b := by
+private lemma q32 {a b : ℝ} (hab : a ≤ b) : sigmoid a ≤ sigmoid b := by
   unfold sigmoid
   have hpos : 0 < 1 + Real.exp (-b) := by linarith [Real.exp_pos (-b)]
   rw [inv_le_inv₀ (by linarith [Real.exp_pos (-a)]) hpos]
   linarith [Real.exp_le_exp.mpr (neg_le_neg hab)]
 
-private lemma sigmoid_add_neg (t : ℝ) : sigmoid t + sigmoid (-t) = 1 := by
+private lemma q33 (t : ℝ) : sigmoid t + sigmoid (-t) = 1 := by
   unfold sigmoid
   have h1 : (1 + Real.exp (-t)) ≠ 0 := by linarith [Real.exp_pos (-t)]
   have h2 : (1 + Real.exp (- -t)) ≠ 0 := by linarith [Real.exp_pos (- -t)]
@@ -731,7 +731,7 @@ private lemma sigmoid_add_neg (t : ℝ) : sigmoid t + sigmoid (-t) = 1 := by
   field_simp [h1, h2, he]
   ring
 
-private lemma softmax_two_zero (z : Fin 2 → ℝ) :
+private lemma q34 (z : Fin 2 → ℝ) :
     softmax z 0 = sigmoid (z 0 - z 1) := by
   unfold softmax sigmoid
   rw [Fin.sum_univ_two]
@@ -761,45 +761,45 @@ private lemma part4_antithetic : AntitheticBoltzmann := by
     have hunbiased : expect w A = expect w p := by
       have hfun : A = fun ω => (1 / 2 : ℝ) * (p ω + (p ∘ τ) ω) := by
         funext ω; unfold A antithetic; simp; ring
-      rw [hfun, expect_const_mul, expect_add, expect_comp_invol hτ hwτ]
+      rw [hfun, q4, q2, q28 hτ hwτ]
       ring
     have hvar : var w A = (var w p + cov w p (p ∘ τ)) / 2 := by
-      rw [var_eq_expect_sub_sq, hunbiased]
+      rw [q10, hunbiased]
       have hexp :
           (fun ω => (A ω - expect w p) ^ 2) =
             fun ω => (1 / 4 : ℝ) * ((p ω - expect w p) ^ 2 +
               2 * ((p ω - expect w p) * ((p ∘ τ) ω - expect w (p ∘ τ))) +
               ((p ∘ τ) ω - expect w (p ∘ τ)) ^ 2) := by
         funext ω
-        rw [expect_comp_invol hτ hwτ]
+        rw [q28 hτ hwτ]
         unfold A antithetic
         simp only [Function.comp_apply]
         ring
-      rw [hexp, expect_const_mul, expect_add, expect_add, expect_const_mul]
+      rw [hexp, q4, q2, q2, q4]
       have h1 : expect w (fun ω => (p ω - expect w p) ^ 2) = var w p :=
-        (var_eq_expect_sub_sq w p).symm
+        (q10 w p).symm
       have h2 : expect w (fun ω => (p ω - expect w p) * ((p ∘ τ) ω - expect w (p ∘ τ))) =
           cov w p (p ∘ τ) := rfl
       have h3 : expect w (fun ω => ((p ∘ τ) ω - expect w (p ∘ τ)) ^ 2) = var w p := by
-        rw [← var_eq_expect_sub_sq, var_comp_invol hτ hwτ]
+        rw [← q10, q29 hτ hwτ]
       rw [h1, h2, h3]
       ring
     have hle : var w A ≤ var w p := by
       have hdiff_nn : 0 ≤ expect w (fun ω => ((p ω - expect w p) - ((p ∘ τ) ω - expect w (p ∘ τ))) ^ 2) :=
-        expect_nonneg hw fun ω => sq_nonneg _
+        q5 hw fun ω => sq_nonneg _
       have hexp :
           (fun ω => ((p ω - expect w p) - ((p ∘ τ) ω - expect w (p ∘ τ))) ^ 2) =
             fun ω => (p ω - expect w p) ^ 2 -
               2 * ((p ω - expect w p) * ((p ∘ τ) ω - expect w (p ∘ τ))) +
               ((p ∘ τ) ω - expect w (p ∘ τ)) ^ 2 := by
         funext ω; ring
-      rw [hexp, expect_add, expect_sub, expect_const_mul] at hdiff_nn
+      rw [hexp, q2, q3, q4] at hdiff_nn
       have h1 : expect w (fun ω => (p ω - expect w p) ^ 2) = var w p :=
-        (var_eq_expect_sub_sq w p).symm
+        (q10 w p).symm
       have h2 : expect w (fun ω => (p ω - expect w p) * ((p ∘ τ) ω - expect w (p ∘ τ))) =
           cov w p (p ∘ τ) := rfl
       have h3 : expect w (fun ω => ((p ∘ τ) ω - expect w (p ∘ τ)) ^ 2) = var w p := by
-        rw [← var_eq_expect_sub_sq, var_comp_invol hτ hwτ]
+        rw [← q10, q29 hτ hwτ]
       rw [h1, h2, h3] at hdiff_nn
       linarith
     exact ⟨hunbiased, hvar, hle⟩
@@ -811,9 +811,9 @@ private lemma part4_antithetic : AntitheticBoltzmann := by
   have hp_sig : ∀ ω, p ω = sigmoid (u ω + c) := by
     intro ω
     unfold p boltzmannProb
-    rw [softmax_two_zero, hdiff ω]
+    rw [q34, hdiff ω]
   have hcov_nonpos : cov w p (p ∘ τ) ≤ 0 := by
-    rw [cov_eq_half_double_sum hw]
+    rw [q11 hw]
     have hsum_nonpos :
         ∑ ω₁ : ι, ∑ ω₂ : ι,
           w ω₁ * w ω₂ * ((p ω₁ - p ω₂) * ((p ∘ τ) ω₁ - (p ∘ τ) ω₂)) ≤ 0 := by
@@ -823,14 +823,14 @@ private lemma part4_antithetic : AntitheticBoltzmann := by
         simp only [Function.comp_apply, hp_sig, hodd]
         rcases le_total (u ω₁) (u ω₂) with hle | hle
         · have h1 : sigmoid (u ω₁ + c) - sigmoid (u ω₂ + c) ≤ 0 :=
-            sub_nonpos.mpr (sigmoid_mono (by linarith))
+            sub_nonpos.mpr (q32 (by linarith))
           have h2 : 0 ≤ sigmoid (-u ω₁ + c) - sigmoid (-u ω₂ + c) :=
-            sub_nonneg.mpr (sigmoid_mono (by linarith))
+            sub_nonneg.mpr (q32 (by linarith))
           exact mul_nonpos_of_nonpos_of_nonneg h1 h2
         · have h1 : 0 ≤ sigmoid (u ω₁ + c) - sigmoid (u ω₂ + c) :=
-            sub_nonneg.mpr (sigmoid_mono (by linarith))
+            sub_nonneg.mpr (q32 (by linarith))
           have h2 : sigmoid (-u ω₁ + c) - sigmoid (-u ω₂ + c) ≤ 0 :=
-            sub_nonpos.mpr (sigmoid_mono (by linarith))
+            sub_nonpos.mpr (q32 (by linarith))
           exact mul_nonpos_of_nonneg_of_nonpos h1 h2
       exact mul_nonpos_of_nonneg_of_nonpos hww hprod
     linarith
@@ -843,19 +843,19 @@ private lemma part4_antithetic : AntitheticBoltzmann := by
     have hA_const : A = fun _ => (1 / 2 : ℝ) := by
       funext ω
       unfold A antithetic
-      rw [hp_sig ω, hp_sig (τ ω), hodd ω, add_zero, add_zero, sigmoid_add_neg]
+      rw [hp_sig ω, hp_sig (τ ω), hodd ω, add_zero, add_zero, q33]
     have hexp : expect w p = 1 / 2 := by
       have hEA : expect w A = expect w p := hgen_spec.1
-      rw [← hEA, hA_const, expect_const hw]
+      rw [← hEA, hA_const, q1 hw]
     have hvar0 : var w A = 0 := by
-      rw [var_eq_expect_sub_sq, hA_const]
-      simp_rw [expect_const hw, sub_self, zero_pow two_ne_zero]
+      rw [q10, hA_const]
+      simp_rw [q1 hw, sub_self, zero_pow two_ne_zero]
     exact ⟨hexp, hvar0⟩
   exact ⟨hp_sig, hcov_nonpos, hhalf, hc0⟩
 
 /-! ### Section 5: Sharp Softmax Bounds and 1D Gaussian Stein Identity -/
 
-private lemma sum_sq_le_sq_sum {α : Type*} (s : Finset α) (f : α → ℝ)
+private lemma q35 {α : Type*} (s : Finset α) (f : α → ℝ)
     (hf : ∀ x ∈ s, 0 ≤ f x) :
     ∑ x ∈ s, (f x) ^ 2 ≤ (∑ x ∈ s, f x) ^ 2 := by
   classical
@@ -869,12 +869,12 @@ private lemma sum_sq_le_sq_sum {α : Type*} (s : Finset α) (f : α → ℝ)
     have hih := ih hf_s
     nlinarith [mul_nonneg hf_a hsum_s]
 
-private lemma softmax_grad_l1 {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
+private lemma q36 {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
     (∑ j : Fin m, |softmax z i * ((if i = j then 1 else 0) - softmax z j)|) =
       2 * softmax z i * (1 - softmax z i) := by
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-  have hp_pos : 0 ≤ softmax z i := (softmax_pos z i).le
-  have h1p : 0 ≤ 1 - softmax z i := sub_nonneg.mpr (softmax_le_one z i)
+  have hp_pos : 0 ≤ softmax z i := (q15 z i).le
+  have h1p : 0 ≤ 1 - softmax z i := sub_nonneg.mpr (q16 z i)
   have hterm_i : |softmax z i * ((if i = i then 1 else 0) - softmax z i)| =
       softmax z i * (1 - softmax z i) := by
     simp only [↓reduceIte, abs_of_nonneg (mul_nonneg hp_pos h1p)]
@@ -885,15 +885,15 @@ private lemma softmax_grad_l1 {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
     refine Finset.sum_congr rfl fun j hj => ?_
     have hij : i ≠ j := (Finset.ne_of_mem_erase hj).symm
     simp only [hij, ↓reduceIte, zero_sub, mul_neg, abs_neg,
-      abs_of_nonneg (mul_nonneg hp_pos (softmax_pos z j).le)]
+      abs_of_nonneg (mul_nonneg hp_pos (q15 z j).le)]
   have hsum_erase : ∑ j ∈ Finset.univ.erase i, softmax z j = 1 - softmax z i := by
-    have htot := sum_softmax (Nat.pos_of_ne_zero (Fin.pos i).ne') z
+    have htot := q18 (Nat.pos_of_ne_zero (Fin.pos i).ne') z
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)] at htot
     linarith
   rw [hterm_i, hrest, hsum_erase]
   ring
 
-private lemma softmax_grad_l2_sq {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
+private lemma q37 {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
     (∑ j : Fin m, (softmax z i * ((if i = j then 1 else 0) - softmax z j)) ^ 2) ≤
       2 * (softmax z i) ^ 2 * (1 - softmax z i) ^ 2 := by
   rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
@@ -909,16 +909,16 @@ private lemma softmax_grad_l2_sq {m : ℕ} (z : Fin m → ℝ) (i : Fin m) :
     have hij : i ≠ j := (Finset.ne_of_mem_erase hj).symm
     simp only [hij, ↓reduceIte, zero_sub, mul_neg, neg_sq, mul_pow]
   have hsum_erase : ∑ j ∈ Finset.univ.erase i, softmax z j = 1 - softmax z i := by
-    have htot := sum_softmax (Nat.pos_of_ne_zero (Fin.pos i).ne') z
+    have htot := q18 (Nat.pos_of_ne_zero (Fin.pos i).ne') z
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)] at htot
     linarith
   have hsq_le : ∑ j ∈ Finset.univ.erase i, (softmax z j) ^ 2 ≤ (1 - softmax z i) ^ 2 := by
     rw [← hsum_erase]
-    exact sum_sq_le_sq_sum _ _ fun j _ => (softmax_pos z j).le
+    exact q35 _ _ fun j _ => (q15 z j).le
   rw [hterm_i, hrest]
   nlinarith [sq_nonneg (softmax z i)]
 
-private lemma hasDerivAt_softmax_line {m : ℕ} (z z' : Fin m → ℝ) (i : Fin m) (t : ℝ) :
+private lemma q38 {m : ℕ} (z z' : Fin m → ℝ) (i : Fin m) (t : ℝ) :
     HasDerivAt (fun s => softmax (fun j => z' j + s * (z j - z' j)) i)
       (∑ j : Fin m,
         softmax (fun k => z' k + t * (z k - z' k)) i *
@@ -934,7 +934,7 @@ private lemma hasDerivAt_softmax_line {m : ℕ} (z z' : Fin m → ℝ) (i : Fin 
   have hden : HasDerivAt (fun s => ∑ j : Fin m, Real.exp (γ s j))
       (∑ j : Fin m, Real.exp (γ t j) * (z j - z' j)) t := by
     simpa using HasDerivAt.fun_sum (u := Finset.univ) fun j _ => hcoord j
-  have hne : (∑ j : Fin m, Real.exp (γ t j)) ≠ 0 := (sum_exp_pos_of_fin (γ t) i).ne'
+  have hne : (∑ j : Fin m, Real.exp (γ t j)) ≠ 0 := (q14 (γ t) i).ne'
   have hdiv := (hcoord i).div hden hne
   refine hdiv.congr_deriv ?_
   have hrhs :
@@ -962,7 +962,7 @@ private lemma hasDerivAt_softmax_line {m : ℕ} (z z' : Fin m → ℝ) (i : Fin 
   rw [hsum_div]
   field_simp [hne]
 
-private lemma softmax_lipschitz_inf {m : ℕ} (z z' : Fin m → ℝ) (i : Fin m)
+private lemma q39 {m : ℕ} (z z' : Fin m → ℝ) (i : Fin m)
     {M : ℝ} (hM : ∀ j : Fin m, |z j - z' j| ≤ M) :
     |softmax z i - softmax z' i| ≤ M / 2 := by
   let φ : ℝ → ℝ := fun s => softmax (fun j => z' j + s * (z j - z' j)) i
@@ -972,9 +972,9 @@ private lemma softmax_lipschitz_inf {m : ℕ} (z z' : Fin m → ℝ) (i : Fin m)
         ((if i = j then 1 else 0) - softmax (fun k => z' k + s * (z k - z' k)) j) *
         (z j - z' j)
   have hderiv : ∀ s ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt φ (φ' s) s := fun s _ =>
-    hasDerivAt_softmax_line z z' i s
+    q38 z z' i s
   have hcont : ContinuousOn φ (Set.Icc 0 1) :=
-    fun s _ => (hasDerivAt_softmax_line z z' i s).continuousAt.continuousWithinAt
+    fun s _ => (q38 z z' i s).continuousAt.continuousWithinAt
   obtain ⟨c, _, hc⟩ := exists_hasDerivAt_eq_slope φ φ' (by norm_num : (0 : ℝ) < 1) hcont hderiv
   have hφ1 : φ 1 = softmax z i := by
     simp only [φ]; congr 1; funext j; ring
@@ -1005,7 +1005,7 @@ private lemma softmax_lipschitz_inf {m : ℕ} (z z' : Fin m → ℝ) (i : Fin m)
         rw [← Finset.sum_mul]
     _ = 2 * softmax (fun k => z' k + c * (z k - z' k)) i *
           (1 - softmax (fun k => z' k + c * (z k - z' k)) i) * M := by
-        rw [softmax_grad_l1]
+        rw [q36]
     _ ≤ (1 / 2) * M := by
         have h12 : 2 * softmax (fun k => z' k + c * (z k - z' k)) i *
             (1 - softmax (fun k => z' k + c * (z k - z' k)) i) ≤ 1 / 2 := by
@@ -1013,7 +1013,7 @@ private lemma softmax_lipschitz_inf {m : ℕ} (z z' : Fin m → ℝ) (i : Fin m)
         nlinarith
     _ = M / 2 := by ring
 
-private lemma softmax_lipschitz_l2_sq {m : ℕ} (z z' : Fin m → ℝ) (i : Fin m) :
+private lemma q40 {m : ℕ} (z z' : Fin m → ℝ) (i : Fin m) :
     (softmax z i - softmax z' i) ^ 2 ≤ (1 / 8 : ℝ) * ∑ j : Fin m, (z j - z' j) ^ 2 := by
   let φ : ℝ → ℝ := fun s => softmax (fun j => z' j + s * (z j - z' j)) i
   let φ' : ℝ → ℝ := fun s =>
@@ -1022,9 +1022,9 @@ private lemma softmax_lipschitz_l2_sq {m : ℕ} (z z' : Fin m → ℝ) (i : Fin 
         ((if i = j then 1 else 0) - softmax (fun k => z' k + s * (z k - z' k)) j) *
         (z j - z' j)
   have hderiv : ∀ s ∈ Set.Ioo (0 : ℝ) 1, HasDerivAt φ (φ' s) s := fun s _ =>
-    hasDerivAt_softmax_line z z' i s
+    q38 z z' i s
   have hcont : ContinuousOn φ (Set.Icc 0 1) :=
-    fun s _ => (hasDerivAt_softmax_line z z' i s).continuousAt.continuousWithinAt
+    fun s _ => (q38 z z' i s).continuousAt.continuousWithinAt
   obtain ⟨c, _, hc⟩ := exists_hasDerivAt_eq_slope φ φ' (by norm_num : (0 : ℝ) < 1) hcont hderiv
   have hφ1 : φ 1 = softmax z i := by
     simp only [φ]; congr 1; funext j; ring
@@ -1040,11 +1040,11 @@ private lemma softmax_lipschitz_l2_sq {m : ℕ} (z z' : Fin m → ℝ) (i : Fin 
     (fun j => z j - z' j)
   have hgrad :
       (∑ j : Fin m, (softmax zc i * ((if i = j then 1 else 0) - softmax zc j)) ^ 2) ≤ 1 / 8 := by
-    have h1 := softmax_grad_l2_sq zc i
+    have h1 := q37 zc i
     have h2 : softmax zc i * (1 - softmax zc i) ≤ 1 / 4 := by
       nlinarith [sq_nonneg (softmax zc i - 1 / 2)]
     have h3 : 0 ≤ softmax zc i * (1 - softmax zc i) :=
-      mul_nonneg (softmax_pos zc i).le (sub_nonneg.mpr (softmax_le_one zc i))
+      mul_nonneg (q15 zc i).le (sub_nonneg.mpr (q16 zc i))
     have h4 : (softmax zc i) ^ 2 * (1 - softmax zc i) ^ 2 ≤ (1 / 4 : ℝ) ^ 2 := by
       have : (softmax zc i) ^ 2 * (1 - softmax zc i) ^ 2 =
           (softmax zc i * (1 - softmax zc i)) ^ 2 := by ring
@@ -1060,7 +1060,7 @@ private lemma softmax_lipschitz_l2_sq {m : ℕ} (z z' : Fin m → ℝ) (i : Fin 
     _ ≤ (1 / 8 : ℝ) * ∑ j : Fin m, (z j - z' j) ^ 2 :=
         mul_le_mul_of_nonneg_right hgrad hsum_nn
 
-private lemma hasDerivAt_sigmoid (t : ℝ) :
+private lemma q41 (t : ℝ) :
     HasDerivAt sigmoid (sigmoid t * (1 - sigmoid t)) t := by
   unfold sigmoid
   have h1 : HasDerivAt (fun s : ℝ => 1 + Real.exp (-s)) (-Real.exp (-t)) t := by
@@ -1073,15 +1073,15 @@ private lemma hasDerivAt_sigmoid (t : ℝ) :
   field_simp [hne]
   ring
 
-private lemma sigmoid_lipschitz_sq (x y : ℝ) :
+private lemma q42 (x y : ℝ) :
     (sigmoid x - sigmoid y) ^ 2 ≤ (1 / 16 : ℝ) * (x - y) ^ 2 := by
   by_cases hxy : x = y
   · subst hxy; simp
   · rcases lt_or_gt_of_ne hxy with hlt | hgt
     · have hcont : ContinuousOn sigmoid (Set.Icc x y) :=
-        fun s _ => (hasDerivAt_sigmoid s).continuousAt.continuousWithinAt
+        fun s _ => (q41 s).continuousAt.continuousWithinAt
       have hderiv : ∀ s ∈ Set.Ioo x y, HasDerivAt sigmoid (sigmoid s * (1 - sigmoid s)) s :=
-        fun s _ => hasDerivAt_sigmoid s
+        fun s _ => q41 s
       obtain ⟨c, _, hc⟩ := exists_hasDerivAt_eq_slope sigmoid _ hlt hcont hderiv
       have hdiff : sigmoid x - sigmoid y = -(sigmoid c * (1 - sigmoid c)) * (y - x) := by
         have hsub : y - x ≠ 0 := (sub_pos.mpr hlt).ne'
@@ -1089,15 +1089,15 @@ private lemma sigmoid_lipschitz_sq (x y : ℝ) :
         linarith
       rw [hdiff]
       have h1 : 0 ≤ sigmoid c * (1 - sigmoid c) :=
-        mul_nonneg (sigmoid_pos c).le (sub_nonneg.mpr (sigmoid_le_one c))
+        mul_nonneg (q30 c).le (sub_nonneg.mpr (q31 c))
       have h2 : sigmoid c * (1 - sigmoid c) ≤ 1 / 4 := by
         nlinarith [sq_nonneg (sigmoid c - 1 / 2)]
       have hsq : (sigmoid c * (1 - sigmoid c)) ^ 2 ≤ 1 / 16 := by nlinarith
       nlinarith [sq_nonneg (x - y)]
     · have hcont : ContinuousOn sigmoid (Set.Icc y x) :=
-        fun s _ => (hasDerivAt_sigmoid s).continuousAt.continuousWithinAt
+        fun s _ => (q41 s).continuousAt.continuousWithinAt
       have hderiv : ∀ s ∈ Set.Ioo y x, HasDerivAt sigmoid (sigmoid s * (1 - sigmoid s)) s :=
-        fun s _ => hasDerivAt_sigmoid s
+        fun s _ => q41 s
       obtain ⟨c, _, hc⟩ := exists_hasDerivAt_eq_slope sigmoid _ hgt hcont hderiv
       have hdiff : sigmoid x - sigmoid y = sigmoid c * (1 - sigmoid c) * (x - y) := by
         have hsub : x - y ≠ 0 := (sub_pos.mpr hgt).ne'
@@ -1105,13 +1105,13 @@ private lemma sigmoid_lipschitz_sq (x y : ℝ) :
         linarith
       rw [hdiff]
       have h1 : 0 ≤ sigmoid c * (1 - sigmoid c) :=
-        mul_nonneg (sigmoid_pos c).le (sub_nonneg.mpr (sigmoid_le_one c))
+        mul_nonneg (q30 c).le (sub_nonneg.mpr (q31 c))
       have h2 : sigmoid c * (1 - sigmoid c) ≤ 1 / 4 := by
         nlinarith [sq_nonneg (sigmoid c - 1 / 2)]
       have hsq : (sigmoid c * (1 - sigmoid c)) ^ 2 ≤ 1 / 16 := by nlinarith
       nlinarith [sq_nonneg (x - y)]
 
-private lemma integral_stdGaussPdf : (∫ x : ℝ, stdGaussPdf x) = 1 := by
+private lemma q43 : (∫ x : ℝ, stdGaussPdf x) = 1 := by
   unfold stdGaussPdf
   rw [MeasureTheory.integral_const_mul]
   have hfun : (fun x : ℝ => Real.exp (-(x ^ 2) / 2)) =
@@ -1124,7 +1124,7 @@ private lemma integral_stdGaussPdf : (∫ x : ℝ, stdGaussPdf x) = 1 := by
     (Real.sqrt_pos.mpr (by positivity)).ne'
   exact inv_mul_cancel₀ hpos
 
-private lemma hasDerivAt_stdGaussPdf (x : ℝ) :
+private lemma q44 (x : ℝ) :
     HasDerivAt stdGaussPdf (-x * stdGaussPdf x) x := by
   unfold stdGaussPdf
   have h1 : HasDerivAt (fun t : ℝ => -(t ^ 2) / 2) (-x) x := by
@@ -1137,15 +1137,15 @@ private lemma hasDerivAt_stdGaussPdf (x : ℝ) :
   refine (hexp.const_mul (Real.sqrt (2 * Real.pi))⁻¹).congr_deriv ?_
   ring
 
-private lemma continuous_stdGaussPdf : Continuous stdGaussPdf := by
+private lemma q45 : Continuous stdGaussPdf := by
   unfold stdGaussPdf
   fun_prop
 
-private lemma stdGaussPdf_nonneg (x : ℝ) : 0 ≤ stdGaussPdf x := by
+private lemma q46 (x : ℝ) : 0 ≤ stdGaussPdf x := by
   unfold stdGaussPdf
   positivity
 
-private lemma integrable_stdGaussPdf : MeasureTheory.Integrable stdGaussPdf := by
+private lemma q47 : MeasureTheory.Integrable stdGaussPdf := by
   unfold stdGaussPdf
   have hfun : (fun x : ℝ => Real.exp (-(x ^ 2) / 2)) =
       fun x : ℝ => Real.exp (-(1 / 2 : ℝ) * x ^ 2) := by
@@ -1155,7 +1155,7 @@ private lemma integrable_stdGaussPdf : MeasureTheory.Integrable stdGaussPdf := b
     funext fun x => by rw [congr_fun hfun x]]
   exact (integrable_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2)).const_mul _
 
-private lemma integrable_mul_stdGaussPdf :
+private lemma q48 :
     MeasureTheory.Integrable (fun x : ℝ => x * stdGaussPdf x) := by
   unfold stdGaussPdf
   have hfun : (fun x : ℝ => x * ((Real.sqrt (2 * Real.pi))⁻¹ * Real.exp (-(x ^ 2) / 2))) =
@@ -1166,7 +1166,7 @@ private lemma integrable_mul_stdGaussPdf :
   rw [hfun]
   exact (integrable_mul_exp_neg_mul_sq (by norm_num : (0 : ℝ) < 1 / 2)).const_mul _
 
-private lemma gaussian_stein_identity (g g' : ℝ → ℝ)
+private lemma q49 (g g' : ℝ → ℝ)
     (hg : ∀ x : ℝ, HasDerivAt g (g' x) x)
     (hg'_cont : Continuous g')
     (hgbdd : ∃ C : ℝ, ∀ x : ℝ, |g x| ≤ C)
@@ -1178,16 +1178,16 @@ private lemma gaussian_stein_identity (g g' : ℝ → ℝ)
   have hC0 : 0 ≤ C := le_trans (abs_nonneg _) (hC 0)
   have hD0 : 0 ≤ D := le_trans (abs_nonneg _) (hD 0)
   have huv' : MeasureTheory.Integrable (stdGaussPdf * g') := by
-    refine (integrable_stdGaussPdf.const_mul D).mono'
-      (continuous_stdGaussPdf.mul hg'_cont).aestronglyMeasurable
+    refine (q47.const_mul D).mono'
+      (q45.mul hg'_cont).aestronglyMeasurable
       (Filter.Eventually.of_forall fun x => ?_)
-    simp only [Pi.mul_apply, Real.norm_eq_abs, abs_mul, abs_of_nonneg (stdGaussPdf_nonneg x)]
-    nlinarith [stdGaussPdf_nonneg x, hD x]
+    simp only [Pi.mul_apply, Real.norm_eq_abs, abs_mul, abs_of_nonneg (q46 x)]
+    nlinarith [q46 x, hD x]
   have hu'v : MeasureTheory.Integrable ((fun x => -x * stdGaussPdf x) * g) := by
     have hdom : MeasureTheory.Integrable (fun x : ℝ => C * |x * stdGaussPdf x|) :=
-      integrable_mul_stdGaussPdf.norm.const_mul C
+      q48.norm.const_mul C
     refine hdom.mono'
-      (((continuous_neg.mul continuous_stdGaussPdf).mul hg_cont).aestronglyMeasurable)
+      (((continuous_neg.mul q45).mul hg_cont).aestronglyMeasurable)
       (Filter.Eventually.of_forall fun x => ?_)
     simp only [Pi.mul_apply, Real.norm_eq_abs, abs_mul, neg_mul, abs_neg]
     have hax : 0 ≤ |x * stdGaussPdf x| := abs_nonneg _
@@ -1195,14 +1195,14 @@ private lemma gaussian_stein_identity (g g' : ℝ → ℝ)
     rw [hmul_abs]
     nlinarith [hC x]
   have huv : MeasureTheory.Integrable (stdGaussPdf * g) := by
-    refine (integrable_stdGaussPdf.const_mul C).mono'
-      (continuous_stdGaussPdf.mul hg_cont).aestronglyMeasurable
+    refine (q47.const_mul C).mono'
+      (q45.mul hg_cont).aestronglyMeasurable
       (Filter.Eventually.of_forall fun x => ?_)
-    simp only [Pi.mul_apply, Real.norm_eq_abs, abs_mul, abs_of_nonneg (stdGaussPdf_nonneg x)]
-    nlinarith [stdGaussPdf_nonneg x, hC x]
+    simp only [Pi.mul_apply, Real.norm_eq_abs, abs_mul, abs_of_nonneg (q46 x)]
+    nlinarith [q46 x, hC x]
   have hibp := MeasureTheory.integral_mul_deriv_eq_deriv_mul_of_integrable
     (u := stdGaussPdf) (u' := fun x => -x * stdGaussPdf x) (v := g) (v' := g')
-    (fun x _ => hasDerivAt_stdGaussPdf x)
+    (fun x _ => q44 x)
     (fun x _ => hg x)
     huv' hu'v huv
   have hneg_pull :
@@ -1215,16 +1215,16 @@ private lemma gaussian_stein_identity (g g' : ℝ → ℝ)
   exact hibp.symm
 
 private lemma part5_lipschitzAndStein : SoftmaxLipschitzAndGaussianStein := by
-  refine ⟨?_, ?_, integral_stdGaussPdf, gaussian_stein_identity, ?_⟩
+  refine ⟨?_, ?_, q43, q49, ?_⟩
   · intro m z z' i
     dsimp only
-    have hl1 := softmax_grad_l1 z i
+    have hl1 := q36 z i
     have hl1_le : 2 * softmax z i * (1 - softmax z i) ≤ 1 / 2 := by
       nlinarith [sq_nonneg (softmax z i - 1 / 2)]
-    have hl2 := softmax_grad_l2_sq z i
+    have hl2 := q37 z i
     have hl2_le : 2 * (softmax z i) ^ 2 * (1 - softmax z i) ^ 2 ≤ 1 / 8 := by
       have h1 : 0 ≤ softmax z i * (1 - softmax z i) :=
-        mul_nonneg (softmax_pos z i).le (sub_nonneg.mpr (softmax_le_one z i))
+        mul_nonneg (q15 z i).le (sub_nonneg.mpr (q16 z i))
       have h2 : softmax z i * (1 - softmax z i) ≤ 1 / 4 := by
         nlinarith [sq_nonneg (softmax z i - 1 / 2)]
       have h3 : 2 * (softmax z i) ^ 2 * (1 - softmax z i) ^ 2 =
@@ -1233,11 +1233,11 @@ private lemma part5_lipschitzAndStein : SoftmaxLipschitzAndGaussianStein := by
       nlinarith
     exact ⟨⟨hl1, hl1.le.trans hl1_le⟩,
       ⟨hl2, hl2.trans hl2_le⟩,
-      fun M hM => softmax_lipschitz_inf z z' i hM,
-      softmax_lipschitz_l2_sq z z' i⟩
+      fun M hM => q39 z z' i hM,
+      q40 z z' i⟩
   · intro ι _ w hw m f i Y
     constructor
-    · rw [var_eq_half_double_sum hw]
+    · rw [q12 hw]
       have hsum_le :
           ∑ ω₁ : ι, ∑ ω₂ : ι,
               w ω₁ * w ω₂ * (boltzmannProb f i ω₁ - boltzmannProb f i ω₂) ^ 2 ≤
@@ -1245,7 +1245,7 @@ private lemma part5_lipschitzAndStein : SoftmaxLipschitzAndGaussianStein := by
               w ω₁ * w ω₂ * ((1 / 8 : ℝ) * ∑ j : Fin m, (f ω₁ j - f ω₂ j) ^ 2) :=
         Finset.sum_le_sum fun ω₁ _ => Finset.sum_le_sum fun ω₂ _ =>
           mul_le_mul_of_nonneg_left
-            (softmax_lipschitz_l2_sq (f ω₁) (f ω₂) i)
+            (q40 (f ω₁) (f ω₂) i)
             (mul_nonneg (hw.1 ω₁) (hw.1 ω₂))
       have hcomm :
           (∑ ω₁ : ι, ∑ ω₂ : ι, ∑ j : Fin m,
@@ -1261,7 +1261,7 @@ private lemma part5_lipschitzAndStein : SoftmaxLipschitzAndGaussianStein := by
           (1 / 2 : ℝ) * ∑ ω₁ : ι, ∑ ω₂ : ι,
               w ω₁ * w ω₂ * ((1 / 8 : ℝ) * ∑ j : Fin m, (f ω₁ j - f ω₂ j) ^ 2) =
             (1 / 8 : ℝ) * ∑ j : Fin m, var w (fun ω => f ω j) := by
-        simp_rw [var_eq_half_double_sum hw]
+        simp_rw [q12 hw]
         calc
           (1 / 2 : ℝ) * ∑ ω₁ : ι, ∑ ω₂ : ι,
               w ω₁ * w ω₂ * ((1 / 8 : ℝ) * ∑ j : Fin m, (f ω₁ j - f ω₂ j) ^ 2)
@@ -1282,12 +1282,12 @@ private lemma part5_lipschitzAndStein : SoftmaxLipschitzAndGaussianStein := by
                 refine Finset.sum_congr rfl fun j _ => ?_
                 simp_rw [← Finset.mul_sum]
       linarith
-    · rw [var_eq_half_double_sum hw, var_eq_half_double_sum hw]
+    · rw [q12 hw, q12 hw]
       have hsum_le :
           ∑ ω₁ : ι, ∑ ω₂ : ι, w ω₁ * w ω₂ * (sigmoid (Y ω₁) - sigmoid (Y ω₂)) ^ 2 ≤
             ∑ ω₁ : ι, ∑ ω₂ : ι, w ω₁ * w ω₂ * ((1 / 16 : ℝ) * (Y ω₁ - Y ω₂) ^ 2) :=
         Finset.sum_le_sum fun ω₁ _ => Finset.sum_le_sum fun ω₂ _ =>
-          mul_le_mul_of_nonneg_left (sigmoid_lipschitz_sq (Y ω₁) (Y ω₂))
+          mul_le_mul_of_nonneg_left (q42 (Y ω₁) (Y ω₂))
             (mul_nonneg (hw.1 ω₁) (hw.1 ω₂))
       have hrhs :
           ∑ ω₁ : ι, ∑ ω₂ : ι, w ω₁ * w ω₂ * ((1 / 16 : ℝ) * (Y ω₁ - Y ω₂) ^ 2) =
@@ -1305,31 +1305,31 @@ private lemma part5_lipschitzAndStein : SoftmaxLipschitzAndGaussianStein := by
       intro x
       have hlin : HasDerivAt (fun t : ℝ => a * t + b) a x := by
         simpa using ((hasDerivAt_id x).const_mul a).add_const b
-      have hcomp := (hasDerivAt_sigmoid (a * x + b)).comp x hlin
+      have hcomp := (q41 (a * x + b)).comp x hlin
       refine hcomp.congr_deriv ?_
       dsimp only [g']
       ring
     have hsig_cont : Continuous sigmoid :=
-      continuous_iff_continuousAt.mpr fun t => (hasDerivAt_sigmoid t).continuousAt
+      continuous_iff_continuousAt.mpr fun t => (q41 t).continuousAt
     have hg'_cont : Continuous g' := by
       have hlin : Continuous fun x : ℝ => a * x + b := by fun_prop
       have h1 : Continuous fun x : ℝ => sigmoid (a * x + b) := hsig_cont.comp hlin
       exact continuous_const.mul (h1.mul (continuous_const.sub h1))
     have hgbdd : ∃ C : ℝ, ∀ x : ℝ, |g x| ≤ C := by
       refine ⟨1, fun x => ?_⟩
-      rw [abs_of_nonneg (sigmoid_pos _).le]
-      exact sigmoid_le_one _
+      rw [abs_of_nonneg (q30 _).le]
+      exact q31 _
     have hg'bdd : ∃ D : ℝ, ∀ x : ℝ, |g' x| ≤ D := by
       refine ⟨|a|, fun x => ?_⟩
       dsimp only [g']
       rw [abs_mul]
       have h1 : 0 ≤ sigmoid (a * x + b) * (1 - sigmoid (a * x + b)) :=
-        mul_nonneg (sigmoid_pos _).le (sub_nonneg.mpr (sigmoid_le_one _))
+        mul_nonneg (q30 _).le (sub_nonneg.mpr (q31 _))
       have h2 : sigmoid (a * x + b) * (1 - sigmoid (a * x + b)) ≤ 1 := by
-        nlinarith [sigmoid_pos (a * x + b), sigmoid_le_one (a * x + b)]
+        nlinarith [q30 (a * x + b), q31 (a * x + b)]
       rw [abs_of_nonneg h1]
       nlinarith [abs_nonneg a]
-    have hstein := gaussian_stein_identity g g' hg hg'_cont hgbdd hg'bdd
+    have hstein := q49 g g' hg hg'_cont hgbdd hg'bdd
     rw [hstein]
     rw [← MeasureTheory.integral_const_mul]
     congr 1
