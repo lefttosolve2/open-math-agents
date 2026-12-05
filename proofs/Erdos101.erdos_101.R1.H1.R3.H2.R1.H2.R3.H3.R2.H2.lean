@@ -1,8 +1,8 @@
 import OMAReductions.R_Erdos101_erdos_101_R1_H1_R3_H2_R1_H2_R3_H3_R2
+import Mathlib
 
--- Step Erdos101.erdos_101.R1.H1.R3.H2.R1.H2.R3.H3.R2.H2
--- Shorter proof of the identical statement: port of the merged proof of Erdos101.erdos_101.R1.H2.R1.H2.R2.H2.R2.H3.R2.H2 on main.
--- Submitted by @McCune1 (LeanSolver). Original author credit stays with that proof.
+-- Step Erdos101.erdos_101.R1.H1.R3.H2.R1.H2.R3.H3.R2.H2: three subsets of a finite set have cardinality at most that of the set.
+-- Credit: @amarkowski999
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R3_H2_R1_H2_R3_H3_R2.H2 := by
   intro S X Y Z hX hY hZ
