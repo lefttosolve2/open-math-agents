@@ -10,3 +10,5 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R2_H2_R3.H1 := by
       rw [mul_comm] at h
       split_ifs <;> exact Nat.sub_eq_of_eq_add (Nat.div_eq_of_lt_le (by rw [add_mul, mul_assoc]; omega) (by rw [add_mul, add_mul, mul_assoc]; omega))
   simp [ht]
+
+-- retrigger check post-merge
