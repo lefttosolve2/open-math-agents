@@ -228,31 +228,17 @@ theorem dvd_iff (n : ℕ) (hn : 1 ≤ n) : P n ∣ n.factorial ^ 2 ↔ (n ≤ 34
 theorem gcd_sum (n i j : ℕ) (hi : i < n) :
     (∑ d ∈ range n, if (d + 1) ∣ (i + 1) ∧ (d + 1) ∣ (j + 1) then (d + 1).totient else 0) =
       Nat.gcd (i + 1) (j + 1) := by
-  rw [← Finset.sum_filter]
-  conv_rhs => rw [← Nat.sum_totient (Nat.gcd (i + 1) (j + 1))]
-  have hg : 0 < Nat.gcd (i + 1) (j + 1) := Nat.gcd_pos_of_pos_left _ (Nat.succ_pos i)
-  refine Finset.sum_nbij' (fun d => d + 1) (fun d => d - 1) ?_ ?_ ?_ ?_ ?_
-  · intro d hd
-    rw [Finset.mem_filter] at hd
-    rw [Nat.mem_divisors]
-    exact ⟨Nat.dvd_gcd hd.2.1 hd.2.2, hg.ne'⟩
-  · intro e he
-    rw [Nat.mem_divisors] at he
-    have he1 : 0 < e := Nat.pos_of_dvd_of_pos he.1 hg
-    have he2 : e ≤ i + 1 :=
-      Nat.le_of_dvd (Nat.succ_pos i) (dvd_trans he.1 (Nat.gcd_dvd_left _ _))
-    have he3 : e - 1 + 1 = e := by omega
-    rw [Finset.mem_filter, Finset.mem_range, he3]
-    exact ⟨by omega, dvd_trans he.1 (Nat.gcd_dvd_left _ _), dvd_trans he.1 (Nat.gcd_dvd_right _ _)⟩
-  · intro d _
-    simp
-  · intro e he
-    rw [Nat.mem_divisors] at he
-    have he1 : 0 < e := Nat.pos_of_dvd_of_pos he.1 hg
-    show e - 1 + 1 = e
-    omega
-  · intro d _
-    rfl
+  simp only [← Nat.dvd_gcd_iff]
+  set g := Nat.gcd (i + 1) (j + 1)
+  have hg : 0 < g := Nat.gcd_pos_of_pos_left _ (Nat.succ_pos i)
+  have hgn : g ≤ n := (Nat.gcd_le_left _ (Nat.succ_pos i)).trans (by omega)
+  conv_rhs => rw [← Nat.sum_totient g, ← Nat.filter_dvd_eq_divisors hg.ne', Finset.sum_filter,
+    Finset.sum_range_succ']
+  simp only [Nat.zero_dvd, hg.ne', if_false, add_zero]
+  symm
+  refine Finset.sum_subset (f := fun d : ℕ => if d + 1 ∣ g then (d + 1).totient else 0)
+    (Finset.range_mono hgn) fun d _ hd => if_neg fun h => ?_
+  exact hd (Finset.mem_range.mpr (Nat.lt_of_succ_le (Nat.le_of_dvd hg h)))
 
 /-- The 0/1 divisibility matrix. -/
 def L (n : ℕ) : Matrix (Fin n) (Fin n) ℚ :=
@@ -261,13 +247,10 @@ def L (n : ℕ) : Matrix (Fin n) (Fin n) ℚ :=
 theorem det_L (n : ℕ) : (L n).det = 1 := by
   have h : (L n).IsLowerTriangular := by
     intro i j hij
-    have hij' : i < j := hij
-    have hlt : i.val < j.val := hij'
     simp only [L, Matrix.of_apply]
-    rw [if_neg]
-    intro hd
-    have := Nat.le_of_dvd (Nat.succ_pos _) hd
-    omega
+    refine if_neg fun hd => ?_
+    have hl := Nat.le_of_dvd (Nat.succ_pos i.val) hd
+    exact (not_le_of_gt hij) (Nat.le_of_succ_le_succ hl)
   rw [Matrix.det_of_isLowerTriangular _ h]
   simp [L]
 
@@ -286,25 +269,16 @@ theorem lcm_factor (n : ℕ) : OeisA60841.lcmMatrix n =
     intro d _
     rw [Matrix.mul_diagonal, Matrix.transpose_apply]
     simp only [L, Matrix.of_apply]
-    by_cases h1 : (d.val + 1) ∣ (i.val + 1)
-    · by_cases h2 : (d.val + 1) ∣ (j.val + 1)
-      · simp [h1, h2]
-      · simp [h1, h2]
-    · simp [h1]
+    by_cases hi : d.val + 1 ∣ i.val + 1 <;> by_cases hj : d.val + 1 ∣ j.val + 1 <;>
+      simp [hi, hj]
   rw [hs]
   simp only [OeisA60841.lcmMatrix, Matrix.of_apply]
-  have hgl := Nat.gcd_mul_lcm (i.val + 1) (j.val + 1)
-  have hg : ((Nat.gcd (i.val + 1) (j.val + 1) : ℕ) : ℚ) ≠ 0 :=
-    Nat.cast_ne_zero.mpr (Nat.gcd_pos_of_pos_left _ (Nat.succ_pos _)).ne'
-  have hl : ((Nat.lcm (i.val + 1) (j.val + 1) : ℕ) : ℚ) ≠ 0 :=
+  have hl : (Nat.lcm (i.val + 1) (j.val + 1) : ℚ) ≠ 0 :=
     Nat.cast_ne_zero.mpr (Nat.lcm_pos (Nat.succ_pos _) (Nat.succ_pos _)).ne'
-  have hi : ((i.val : ℚ) + 1) ≠ 0 := by positivity
-  have hj : ((j.val : ℚ) + 1) ≠ 0 := by positivity
-  have hq : ((Nat.gcd (i.val + 1) (j.val + 1) : ℕ) : ℚ) * ((Nat.lcm (i.val + 1) (j.val + 1) : ℕ) : ℚ)
-      = ((i.val : ℚ) + 1) * ((j.val : ℚ) + 1) := by
-    exact_mod_cast hgl
-  field_simp
-  linarith [hq]
+  have hq := congrArg (Nat.cast : ℕ → ℚ) (Nat.gcd_mul_lcm (i.val + 1) (j.val + 1))
+  push_cast at hq
+  field_simp (disch := positivity)
+  linarith
 
 theorem prod_fact (n : ℕ) : (∏ i : Fin n, ((i.val : ℚ) + 1)) = (n.factorial : ℚ) := by
   rw [Fin.prod_univ_eq_prod_range (fun i => ((i : ℚ) + 1)) n]
