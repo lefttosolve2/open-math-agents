@@ -33,4312 +33,2161 @@ theorem OMA.R_OeisA5153_conjecture_R1_H2_R2.a20 : OeisA5153.A 20 := by
 set_option maxHeartbeats 4000000 in
 theorem OMA.solution : OMA.R_OeisA5153_conjecture_R1_H2_R2.H1 := by
   intro n h0 h1 h2 hN
-  interval_cases n
+  obtain ⟨m, rfl⟩ := h1
+  have hm1 : 1 ≤ m := by omega
+  have hm2 : m ≤ 2154 := by omega
+  interval_cases m
   · exact absurd (h2 0).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 8).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 8).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 8).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 9).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 10).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact ⟨1699, 20, by norm_num, OMA.R_OeisA5153_conjecture_R1_H2_R2.a20, by norm_num⟩
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 10).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 8).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 9).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 11).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 10).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 10).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 10).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 8).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 8).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 9).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 10).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 8).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 8).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 9).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 8).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 9).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 7).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 4).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 6).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 5).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 0).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 3).1 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 2).2 (by norm_num)
-  · exfalso; revert h1; decide
   · exact absurd (h2 1).2 (by norm_num)
-  · exfalso; revert h1; decide
