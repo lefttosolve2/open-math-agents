@@ -1,50 +1,59 @@
 import Mathlib
 
 /-!
-# A335411: a(n) is the number of vertices formed by n-secting the angles of an equilateral triangle.
+# A335411: vertices formed by n-secting the angles of an equilateral triangle
 
-Source: https://oeis.org/A335411
-Credit: @vivanpoddar
+Source: https://oeis.org/A335411 (illustrations in https://oeis.org/A277402)
+Credit: @jakobbb (restating an earlier file by @vivanpoddar)
 
-The sequence (offset 1) begins 3, 7, 21, 25, 63, 67, 129, 133, 219, 199, 333, 337, 471, 475, ...
-The entry records the following conjectures (Colin Barker, Jun 08 2020):
-  (F1) a(n) = a(n-1) + a(n-2) - a(n-3) + a(n-10) - a(n-11) - a(n-12) + a(n-13) for n>13.
-  (F2) G.f.: x*(3 + 4*x + 11*x^2 + 24*x^4 + 24*x^6 + 24*x^8 - 24*x^9 + 45*x^10 + 20*x^11 - 11*x^12) / ((1 - x)^3*(1 + x)^2*(1 - x + x^2 - x^3 + x^4)*(1 + x + x^2 + x^3 + x^4)).
+OEIS: "a(n) is the number of vertices formed by n-secting the angles of an equilateral triangle."
 
-Reading: the sequence is taken to be the one given by the terms a(1), ..., a(13) of the
-DATA section and the conjectured recurrence (F1) for n >= 14 (with a(n) = 0 below the offset),
-and the theorem states that the conjectured generating function (F2) is the generating function
-of this sequence. The identity is stated after multiplying by the denominator of (F2).
+Construction: from each corner of an equilateral triangle draw the `n - 1` segments that cut its
+60° angle into `n` equal angles, each running from the corner to the opposite side. With the three
+sides, the figure consists of the `3n` segments from corner `i` at the angles `k · 60°/n`,
+`k < n`, measured from the side leaving corner `i` (`k = 0` is that side). The vertices are the
+points where two of these segments meet (corners, feet on the sides, interior crossings), each
+counted once; no two segments overlap in more than a point.
 
-Numerical check (Python): the recurrence with these initial terms reproduces all 47 terms
-of the DATA section, and the expansion of (F2) agrees with it for the first 200 coefficients.
+A direct computation of this construction reproduces the DATA of both A335411 and A335412 for
+`n ≤ 20`.
+
+Conjecture (Colin Barker, Jun 08 2020; Lars Blomberg checked it for `13 < n ≤ 500`):
+`a(n) = a(n-1) + a(n-2) - a(n-3) + a(n-10) - a(n-11) - a(n-12) + a(n-13)` for `n > 13`,
+equivalently the rational generating function recorded in the entry.
 -/
 
 namespace OMA.S_oeis_a335411
 
-open PowerSeries
+abbrev Point := ℝ × ℝ
 
-/-- A335411: the initial terms of the entry and the conjectured recurrence (F1) for `n ≥ 14`. -/
-def a : ℕ → ℤ
-  | 0 => 0
-  | 1 => 3
-  | 2 => 7
-  | 3 => 21
-  | 4 => 25
-  | 5 => 63
-  | 6 => 67
-  | 7 => 129
-  | 8 => 133
-  | 9 => 219
-  | 10 => 199
-  | 11 => 333
-  | 12 => 337
-  | 13 => 471
-  | n + 14 => a (n + 13) + a (n + 12) - a (n + 11) + a (n + 4) - a (n + 3) - a (n + 2) + a (n + 1)
+/-- The corners `(0,0)`, `(1,0)`, `(1/2, √3/2)`, counterclockwise. -/
+noncomputable def corner : Fin 3 → Point :=
+  ![(0, 0), (1, 0), (1 / 2, Real.sqrt 3 / 2)]
 
-/-- The conjectured generating function (F2). -/
-theorem main :
-    PowerSeries.mk a * ((1 - X) ^ 3 * (1 + X) ^ 2 * (1 - X + X ^ 2 - X ^ 3 + X ^ 4) * (1 + X + X ^ 2 + X ^ 3 + X ^ 4)) = (X * (3 + 4 * X + 11 * X ^ 2 + 24 * X ^ 4 + 24 * X ^ 6 + 24 * X ^ 8 - 24 * X ^ 9 + 45 * X ^ 10 + 20 * X ^ 11 - 11 * X ^ 12) : PowerSeries ℤ) := by
+/-- The closed triangle. -/
+def triangle : Set Point := convexHull ℝ (Set.range corner)
+
+/-- Direction of the `k`-th line from corner `i`: the side from corner `i` to corner `i + 1`
+points at angle `2πi/3`, and the interior angle at corner `i` is swept counterclockwise. -/
+noncomputable def direction (n : ℕ) (r : Fin 3 × Fin n) : Point :=
+  let θ := 2 * Real.pi * (r.1 : ℝ) / 3 + Real.pi * (r.2 : ℝ) / (3 * n)
+  (Real.cos θ, Real.sin θ)
+
+/-- The segment from corner `r.1` at angle index `r.2`, ending on the opposite side. -/
+def cut (r : Fin 3 × Fin n) : Set Point :=
+  {p | p ∈ triangle ∧ ∃ t : ℝ, 0 ≤ t ∧ p = corner r.1 + t • direction n r}
+
+/-- Points where two different segments of the figure meet. -/
+def vertices (n : ℕ) : Set Point :=
+  {p | ∃ r s : Fin 3 × Fin n, r ≠ s ∧ p ∈ cut r ∧ p ∈ cut s}
+
+/-- A335411(n): the number of vertices. -/
+noncomputable def a (n : ℕ) : ℕ := (vertices n).ncard
+
+theorem main : ∀ n : ℕ, 13 < n →
+    (a n : ℤ) = a (n - 1) + a (n - 2) - a (n - 3) + a (n - 10) - a (n - 11) - a (n - 12) +
+      a (n - 13) := by
   sorry
 
 end OMA.S_oeis_a335411
