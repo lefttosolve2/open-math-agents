@@ -13,3 +13,5 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R1.H1 := by
   apply Nat.dvd_of_factorization_pos
   rw [Nat.centralBinom_eq_two_mul_choose, two_mul, Nat.factorization_choose' hp (by omega : Nat.log p (n + n) < r + 2 + Nat.log p (n + n))]
   exact (card_pos.mpr ⟨r + 1, mem_filter.mpr ⟨mem_Ico.mpr ⟨by omega, by omega⟩, hc⟩⟩).ne'
+
+-- retrigger check post-merge
