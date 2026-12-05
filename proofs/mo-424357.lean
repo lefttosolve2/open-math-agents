@@ -49,7 +49,12 @@ lemma normal_var (n : ℕ) : IsNormal (.var n) := by
   intro u h
   cases h
 
-lemma normal_lam_var (n : ℕ) : IsNormal (.lam (.var n)) := by
+lemma normal_K : IsNormal K := by
+  intro u h
+  cases h with
+  | lam h' => cases h'
+
+lemma normal_K2 : IsNormal K2 := by
   intro u h
   cases h with
   | lam h' => cases h'
@@ -59,6 +64,8 @@ lemma normal_xx : IsNormal (.app (.var 0) (.var 0)) := by
   cases h with
   | appL _ h' => cases h'
   | appR _ h' => cases h'
+
+lemma normal_lam1 : IsNormal (.lam (.var 1)) := normal_K
 
 lemma step_B : Step B (.var 1) := Step.beta (.var 2) (.app (.var 0) (.var 0))
 
@@ -70,7 +77,7 @@ lemma wn_T : WeaklyNormalizing T :=
     normal_var 0⟩
 
 lemma wn_M : WeaklyNormalizing M :=
-  ⟨.lam (.var 1), Relation.ReflTransGen.single (Step.lam step_B), normal_lam_var 1⟩
+  ⟨.lam (.var 1), Relation.ReflTransGen.single (Step.lam step_B), normal_lam1⟩
 
 lemma wn_B : WeaklyNormalizing B :=
   ⟨.var 1, Relation.ReflTransGen.single step_B, normal_var 1⟩
@@ -83,7 +90,7 @@ lemma all_wn : ∀ s ∈ subterms T, WeaklyNormalizing s := by
     | exact wn_T
     | exact wn_M
     | exact wn_B
-    | exact wn_normal _ (normal_lam_var _)
+    | exact wn_normal _ normal_K2
     | exact wn_normal _ normal_xx
     | exact wn_normal _ (normal_var _)
 
