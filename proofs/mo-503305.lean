@@ -104,7 +104,6 @@ theorem r1_inv : Function.Involutive r1 := by
   intro x
   funext j
   fin_cases j <;> simp [r1] <;> ring
-
 noncomputable def σ0 : Equiv.Perm (Fin 3 → ℝ) := Function.Involutive.toPerm r0 r0_inv
 noncomputable def σ1 : Equiv.Perm (Fin 3 → ℝ) := Function.Involutive.toPerm r1 r1_inv
 

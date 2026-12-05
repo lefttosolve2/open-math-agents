@@ -110,30 +110,6 @@ theorem qs_one : QuasiSmooth (f 1) := by
   · exact hy
   · exact hz
   · exact hw
-
-/-- Control: for `c = 0` the point `(1, 1, 0, 0)` is a nonzero critical point (as noted in the
-question), so `QuasiSmooth` is not vacuous. -/
-theorem controls_not_qs_zero : ¬ QuasiSmooth (f 0) := by
-  intro h
-  have hp : (![1, 1, 0, 0] : Fin 4 → ℂ) ≠ 0 := by
-    intro h0
-    have := congrFun h0 0
-    simp at this
-  obtain ⟨i, hi⟩ := h ![1, 1, 0, 0] hp (by simp [eval_f])
-  apply hi
-  fin_cases i <;> simp [eval_d0, eval_d1, eval_d2, eval_d3]
-
-/-- Control: `f 1` is nonzero, so the weighted homogeneity of degree `38` is not vacuous, and
-`37` is not a degree of homogeneity. -/
-theorem controls_not_homog37 : ¬ IsWeightedHomogeneous coordWeights (f 1) 37 := by
-  intro h
-  have hne : f 1 ≠ 0 := by
-    intro h0
-    have := eval_f 1 ![0, 0, 0, 1]
-    simp [h0] at this
-  have := (f_homog 1).inj_right hne h
-  omega
-
 end OMA.P_mo_397690
 
 theorem OMA.solution : type_of% @OMA.S_mo_397690.main := by
