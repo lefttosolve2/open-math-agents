@@ -3,18 +3,18 @@ import OMAStatements.S_mo_373858
 -- Condition number bounds for the factorially scaled Hilbert matrix (MathOverflow 373858).
 -- Original proof: @EmadY. Shortened using Mathlib summation and exponential bounds.
 
-open Finset
+open Finset OMA.S_mo_373858
 
 noncomputable section
 
-private def legCoeff (k i : ℕ) : ℝ :=
+private def lc (k i : ℕ) : ℝ :=
   (-1 : ℝ) ^ (k - i) * (k.choose i : ℝ) * ((k + i).choose i : ℝ)
 
-private lemma legCoeff_eq_zero_of_lt {k i : ℕ} (h : k < i) : legCoeff k i = 0 := by
-  simp [legCoeff, Nat.choose_eq_zero_of_lt h]
+private lemma legCoeff_eq_zero_of_lt {k i : ℕ} (h : k < i) : lc k i = 0 := by
+  simp [lc, Nat.choose_eq_zero_of_lt h]
 
-private lemma legCoeff_diag (k : ℕ) : legCoeff k k = ((2 * k).choose k : ℝ) := by
-  simp [legCoeff, two_mul]
+private lemma legCoeff_diag (k : ℕ) : lc k k = ((2 * k).choose k : ℝ) := by
+  simp [lc, two_mul]
 
 private lemma hilb_prod_sub_eq_factorial (s : ℕ) :
     ∏ r ∈ range s, ((s : ℝ) - r) = (s.factorial : ℝ) := by
@@ -61,10 +61,10 @@ private lemma hilb_prod_erase_sub (k s : ℕ) (hs : s ≤ k) :
   rw [hp1, hp2]
 
 private lemma hilb_leg_hilbert_sum (k j : ℕ) :
-    ∑ i ∈ range (k + 1), legCoeff k i / ((i : ℝ) + j + 1) =
+    ∑ i ∈ range (k + 1), lc k i / ((i : ℝ) + j + 1) =
       (∏ r ∈ range k, ((j : ℝ) - r)) / (∏ r ∈ range (k + 1), ((j : ℝ) + r + 1)) := by
   let A : Polynomial ℝ :=
-    ∑ i ∈ range (k + 1), Polynomial.C (legCoeff k i) *
+    ∑ i ∈ range (k + 1), Polynomial.C (lc k i) *
       ∏ r ∈ (range (k + 1)).erase i, (Polynomial.X + Polynomial.C ((r : ℝ) + 1))
   let B : Polynomial ℝ :=
     ∏ r ∈ range k, (Polynomial.X - Polynomial.C (r : ℝ))
@@ -94,7 +94,7 @@ private lemma hilb_leg_hilbert_sum (k j : ℕ) :
     refine Polynomial.eq_of_natDegree_lt_card_of_eval_eq A B hinj (fun s => ?_) ?_
     · have hs : s.1 ≤ k := by omega
       have hevalA : Polynomial.eval (-((s.1 : ℝ) + 1)) A =
-          legCoeff k s.1 * ((-1 : ℝ) ^ s.1 * (s.1.factorial : ℝ) * ((k - s.1).factorial : ℝ)) := by
+          lc k s.1 * ((-1 : ℝ) ^ s.1 * (s.1.factorial : ℝ) * ((k - s.1).factorial : ℝ)) := by
         simp only [A, Polynomial.eval_finsetSum, Polynomial.eval_mul, Polynomial.eval_C,
           Polynomial.eval_prod, Polynomial.eval_add, Polynomial.eval_X]
         rw [sum_eq_single s.1]
@@ -131,11 +131,11 @@ private lemma hilb_leg_hilbert_sum (k j : ℕ) :
       have hpow : (-1 : ℝ) ^ (k - s.1) * (-1 : ℝ) ^ s.1 = (-1 : ℝ) ^ k := by
         rw [← pow_add, Nat.sub_add_cancel hs]
       calc (s.1.factorial : ℝ) *
-            (legCoeff k s.1 * ((-1 : ℝ) ^ s.1 * (s.1.factorial : ℝ) * ((k - s.1).factorial : ℝ)))
+            (lc k s.1 * ((-1 : ℝ) ^ s.1 * (s.1.factorial : ℝ) * ((k - s.1).factorial : ℝ)))
           = ((-1 : ℝ) ^ (k - s.1) * (-1 : ℝ) ^ s.1) *
               ((k + s.1).choose s.1 : ℝ) * (s.1.factorial : ℝ) *
               ((k.choose s.1 : ℝ) * (s.1.factorial : ℝ) * ((k - s.1).factorial : ℝ)) := by
-            unfold legCoeff; ring
+            unfold lc; ring
         _ = (-1 : ℝ) ^ k *
               (((k + s.1).choose s.1 : ℝ) * (s.1.factorial : ℝ) * (k.factorial : ℝ)) := by
             rw [hpow, hc1]; ring
@@ -155,24 +155,24 @@ private lemma hilb_leg_hilbert_sum (k j : ℕ) :
     have hcomm : ∀ r : ℕ, (j : ℝ) + ((r : ℝ) + 1) = (j : ℝ) + r + 1 := fun r => by ring
     simp_rw [hcomm]
     exact mul_prod_erase (range (k + 1)) (fun r : ℕ => (j : ℝ) + r + 1) hi
-  calc legCoeff k i / ((i : ℝ) + j + 1) * P
-      = legCoeff k i / ((i : ℝ) + j + 1) *
+  calc lc k i / ((i : ℝ) + j + 1) * P
+      = lc k i / ((i : ℝ) + j + 1) *
           (((i : ℝ) + j + 1) * ∏ r ∈ (range (k + 1)).erase i, ((j : ℝ) + ((r : ℝ) + 1))) := by
         rw [← herase]; ring
-    _ = legCoeff k i * ∏ r ∈ (range (k + 1)).erase i, ((j : ℝ) + ((r : ℝ) + 1)) := by
+    _ = lc k i * ∏ r ∈ (range (k + 1)).erase i, ((j : ℝ) + ((r : ℝ) + 1)) := by
         rw [← mul_assoc, div_mul_cancel₀ _ hij]
 
 private lemma hilb_leg_inner_of_le {k₁ k₂ : ℕ} (h : k₂ ≤ k₁) :
     ∑ i ∈ range (k₁ + 1), ∑ j ∈ range (k₂ + 1),
-      legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1) =
+      lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1) =
         if k₁ = k₂ then 1 / (2 * (k₁ : ℝ) + 1) else 0 := by
   rw [sum_comm]
   have hinner : ∀ j : ℕ,
-      ∑ i ∈ range (k₁ + 1), legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1) =
-        legCoeff k₂ j * ((∏ r ∈ range k₁, ((j : ℝ) - r)) /
+      ∑ i ∈ range (k₁ + 1), lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1) =
+        lc k₂ j * ((∏ r ∈ range k₁, ((j : ℝ) - r)) /
           (∏ r ∈ range (k₁ + 1), ((j : ℝ) + r + 1))) := fun j => by
-    have hrew : ∀ i : ℕ, legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1) =
-        legCoeff k₂ j * (legCoeff k₁ i / ((i : ℝ) + j + 1)) := fun i => by ring
+    have hrew : ∀ i : ℕ, lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1) =
+        lc k₂ j * (lc k₁ i / ((i : ℝ) + j + 1)) := fun i => by ring
     simp_rw [hrew, ← mul_sum, hilb_leg_hilbert_sum]
   simp_rw [hinner]
   have hzero_lt : ∀ j < k₁, ∏ r ∈ range k₁, ((j : ℝ) - r) = 0 := fun j hj =>
@@ -184,7 +184,7 @@ private lemma hilb_leg_inner_of_le {k₁ k₂ : ℕ} (h : k₂ ≤ k₁) :
     rw [hzero_lt j (by omega), zero_div, mul_zero]
   · rw [if_pos rfl, sum_range_succ]
     have hsum0 : ∑ j ∈ range k₂,
-        legCoeff k₂ j * ((∏ r ∈ range k₂, ((j : ℝ) - r)) /
+        lc k₂ j * ((∏ r ∈ range k₂, ((j : ℝ) - r)) /
           (∏ r ∈ range (k₂ + 1), ((j : ℝ) + r + 1))) = 0 :=
       sum_eq_zero fun j hj => by
         rw [hzero_lt j (mem_range.mp hj), zero_div, mul_zero]
@@ -215,7 +215,7 @@ private lemma hilb_leg_inner_of_le {k₁ k₂ : ℕ} (h : k₂ ≤ k₁) :
 
 private lemma hilb_leg_inner (k₁ k₂ : ℕ) :
     ∑ i ∈ range (k₁ + 1), ∑ j ∈ range (k₂ + 1),
-      legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1) =
+      lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1) =
         if k₁ = k₂ then 1 / (2 * (k₁ : ℝ) + 1) else 0 := by
   rcases le_total k₂ k₁ with h | h
   · exact hilb_leg_inner_of_le h
@@ -223,35 +223,35 @@ private lemma hilb_leg_inner (k₁ k₂ : ℕ) :
     · exact hilb_leg_inner_of_le le_rfl
     · rw [sum_comm]
       have hsymm : ∀ j i : ℕ,
-          legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1) =
-            legCoeff k₂ j * legCoeff k₁ i / ((j : ℝ) + i + 1) := fun j i => by ring
+          lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1) =
+            lc k₂ j * lc k₁ i / ((j : ℝ) + i + 1) := fun j i => by ring
       simp_rw [hsymm]
       rw [hilb_leg_inner_of_le hlt.le, if_neg (by omega), if_neg (by omega)]
 
 private lemma hilb_energy_legendre (m : ℕ) (c : ℕ → ℝ) :
-    OMA.S_mo_373858.energy m (fun i => (i.factorial : ℝ) * ∑ k ∈ Ico i (m + 1), legCoeff k i * c k) =
+    energy m (fun i => (i.factorial : ℝ) * ∑ k ∈ Ico i (m + 1), lc k i * c k) =
       ∑ k ∈ range (m + 1), c k ^ 2 / (2 * (k : ℝ) + 1) := by
-  unfold OMA.S_mo_373858.energy
+  unfold energy
   have hfac : ∀ i : ℕ,
-      ((i.factorial : ℝ) * ∑ k ∈ Ico i (m + 1), legCoeff k i * c k) / (i.factorial : ℝ) =
-        ∑ k ∈ range (m + 1), legCoeff k i * c k := fun i => by
+      ((i.factorial : ℝ) * ∑ k ∈ Ico i (m + 1), lc k i * c k) / (i.factorial : ℝ) =
+        ∑ k ∈ range (m + 1), lc k i * c k := fun i => by
     rw [mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero i))]
     refine sum_subset (fun k hk => mem_range.mpr (mem_Ico.mp hk).2) fun k hk hni => ?_
     rw [mem_range] at hk; rw [mem_Ico] at hni
     rw [legCoeff_eq_zero_of_lt (by omega), zero_mul]
   have hswap :
       ∑ i ∈ range (m + 1), ∑ j ∈ range (m + 1),
-        ((∑ k₁ ∈ range (m + 1), legCoeff k₁ i * c k₁) *
-          (∑ k₂ ∈ range (m + 1), legCoeff k₂ j * c k₂)) / ((i : ℝ) + j + 1) =
+        ((∑ k₁ ∈ range (m + 1), lc k₁ i * c k₁) *
+          (∑ k₂ ∈ range (m + 1), lc k₂ j * c k₂)) / ((i : ℝ) + j + 1) =
       ∑ k₁ ∈ range (m + 1), ∑ k₂ ∈ range (m + 1),
         c k₁ * c k₂ * (∑ i ∈ range (m + 1), ∑ j ∈ range (m + 1),
-          legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1)) := by
+          lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1)) := by
     calc ∑ i ∈ range (m + 1), ∑ j ∈ range (m + 1),
-          ((∑ k₁ ∈ range (m + 1), legCoeff k₁ i * c k₁) *
-            (∑ k₂ ∈ range (m + 1), legCoeff k₂ j * c k₂)) / ((i : ℝ) + j + 1)
+          ((∑ k₁ ∈ range (m + 1), lc k₁ i * c k₁) *
+            (∑ k₂ ∈ range (m + 1), lc k₂ j * c k₂)) / ((i : ℝ) + j + 1)
         = ∑ i ∈ range (m + 1), ∑ j ∈ range (m + 1),
             ∑ k₁ ∈ range (m + 1), ∑ k₂ ∈ range (m + 1),
-              c k₁ * c k₂ * (legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1)) := by
+              c k₁ * c k₂ * (lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1)) := by
           refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => ?_
           rw [sum_mul, sum_div]
           refine sum_congr rfl fun k₁ _ => ?_
@@ -259,16 +259,16 @@ private lemma hilb_energy_legendre (m : ℕ) (c : ℕ → ℝ) :
           exact sum_congr rfl fun k₂ _ => by ring
       _ = ∑ i ∈ range (m + 1), ∑ k₁ ∈ range (m + 1),
             ∑ j ∈ range (m + 1), ∑ k₂ ∈ range (m + 1),
-              c k₁ * c k₂ * (legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1)) :=
+              c k₁ * c k₂ * (lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1)) :=
           sum_congr rfl fun i _ => sum_comm
       _ = ∑ k₁ ∈ range (m + 1), ∑ i ∈ range (m + 1),
             ∑ k₂ ∈ range (m + 1), ∑ j ∈ range (m + 1),
-              c k₁ * c k₂ * (legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1)) := by
+              c k₁ * c k₂ * (lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1)) := by
           rw [sum_comm]
           exact sum_congr rfl fun k₁ _ => sum_congr rfl fun i _ => sum_comm
       _ = ∑ k₁ ∈ range (m + 1), ∑ k₂ ∈ range (m + 1),
             c k₁ * c k₂ * (∑ i ∈ range (m + 1), ∑ j ∈ range (m + 1),
-              legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1)) := by
+              lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1)) := by
           refine sum_congr rfl fun k₁ _ => ?_
           rw [sum_comm]
           refine sum_congr rfl fun k₂ _ => ?_
@@ -278,13 +278,13 @@ private lemma hilb_energy_legendre (m : ℕ) (c : ℕ → ℝ) :
   refine sum_congr rfl fun k₁ hk₁ => ?_
   have hsub : ∀ k₂ ∈ range (m + 1),
       ∑ i ∈ range (m + 1), ∑ j ∈ range (m + 1),
-        legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1) =
+        lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1) =
       if k₁ = k₂ then 1 / (2 * (k₁ : ℝ) + 1) else 0 := by
     intro k₂ hk₂
     rw [mem_range] at hk₁ hk₂
     have hi_trim : ∀ i,
-        ∑ j ∈ range (m + 1), legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1) =
-        ∑ j ∈ range (k₂ + 1), legCoeff k₁ i * legCoeff k₂ j / ((i : ℝ) + j + 1) := fun i =>
+        ∑ j ∈ range (m + 1), lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1) =
+        ∑ j ∈ range (k₂ + 1), lc k₁ i * lc k₂ j / ((i : ℝ) + j + 1) := fun i =>
       (sum_subset (fun j hj => mem_range.mpr (by rw [mem_range] at hj; omega)) fun j _ hnj => by
         rw [mem_range] at hnj
         rw [legCoeff_eq_zero_of_lt (by omega : k₂ < j), mul_zero, zero_div]).symm
@@ -304,19 +304,19 @@ private lemma hilb_energy_legendre (m : ℕ) (c : ℕ → ℝ) :
 
 private lemma hilb_exists_legendre (m : ℕ) (x : ℕ → ℝ) :
     ∃ c : ℕ → ℝ, ∀ i ≤ m,
-      x i = (i.factorial : ℝ) * ∑ k ∈ Ico i (m + 1), legCoeff k i * c k := by
+      x i = (i.factorial : ℝ) * ∑ k ∈ Ico i (m + 1), lc k i * c k := by
   induction m generalizing x with
   | zero =>
     refine ⟨fun _ => x 0, fun i hi => ?_⟩
     obtain rfl : i = 0 := by omega
-    simp [legCoeff]
+    simp [lc]
   | succ m ih =>
-    let c_top : ℝ := x (m + 1) / (((m + 1).factorial : ℝ) * legCoeff (m + 1) (m + 1))
-    obtain ⟨c', hc'⟩ := ih (fun i => x i - (i.factorial : ℝ) * (legCoeff (m + 1) i * c_top))
+    let c_top : ℝ := x (m + 1) / (((m + 1).factorial : ℝ) * lc (m + 1) (m + 1))
+    obtain ⟨c', hc'⟩ := ih (fun i => x i - (i.factorial : ℝ) * (lc (m + 1) i * c_top))
     refine ⟨fun k => if k = m + 1 then c_top else c' k, fun i hi => ?_⟩
     rcases hi.eq_or_lt with rfl | hlt
     · have hIco : Ico (m + 1) (m + 1 + 1) = {m + 1} := Nat.Ico_succ_singleton (m + 1)
-      have hpos : ((m + 1).factorial : ℝ) * legCoeff (m + 1) (m + 1) ≠ 0 := by
+      have hpos : ((m + 1).factorial : ℝ) * lc (m + 1) (m + 1) ≠ 0 := by
         rw [legCoeff_diag]
         have hch : 0 < (2 * (m + 1)).choose (m + 1) := Nat.choose_pos (by omega)
         have hchR : (0 : ℝ) < ((2 * (m + 1)).choose (m + 1) : ℝ) := by exact_mod_cast hch
@@ -328,22 +328,22 @@ private lemma hilb_exists_legendre (m : ℕ) (x : ℕ → ℝ) :
       rw [sum_Ico_succ_top (by omega : i ≤ m + 1)]
       dsimp only
       rw [if_pos rfl]
-      have hcongr : ∑ k ∈ Ico i (m + 1), legCoeff k i * (if k = m + 1 then c_top else c' k) =
-          ∑ k ∈ Ico i (m + 1), legCoeff k i * c' k :=
+      have hcongr : ∑ k ∈ Ico i (m + 1), lc k i * (if k = m + 1 then c_top else c' k) =
+          ∑ k ∈ Ico i (m + 1), lc k i * c' k :=
         sum_congr rfl fun k hk => by
           rw [if_neg (by rw [mem_Ico] at hk; omega)]
       rw [hcongr, mul_add, ← hc' i him]
       ring
 
 private lemma energy_congr (m : ℕ) (x x' : ℕ → ℝ) (h : ∀ i ≤ m, x i = x' i) :
-    OMA.S_mo_373858.energy m x = OMA.S_mo_373858.energy m x' := by
-  unfold OMA.S_mo_373858.energy
+    energy m x = energy m x' := by
+  unfold energy
   refine sum_congr rfl fun i hi => sum_congr rfl fun j hj => ?_
   rw [h i (Nat.lt_succ_iff.mp (mem_range.mp hi)),
     h j (Nat.lt_succ_iff.mp (mem_range.mp hj))]
 
-private lemma hilb_energy_pos (m : ℕ) (x : ℕ → ℝ) (hx : 0 < OMA.S_mo_373858.lengthSq m x) :
-    0 < OMA.S_mo_373858.energy m x := by
+private lemma hilb_energy_pos (m : ℕ) (x : ℕ → ℝ) (hx : 0 < lengthSq m x) :
+    0 < energy m x := by
   obtain ⟨c, hc⟩ := hilb_exists_legendre m x
   rw [energy_congr m x _ hc, hilb_energy_legendre]
   have hnonneg : 0 ≤ ∑ k ∈ range (m + 1), c k ^ 2 / (2 * (k : ℝ) + 1) :=
@@ -358,13 +358,13 @@ private lemma hilb_energy_pos (m : ℕ) (x : ℕ → ℝ) (hx : 0 < OMA.S_mo_373
       have hdenom : (2 * (k : ℝ) + 1) ≠ 0 := by positivity
       have hsq : c k ^ 2 = 0 := (div_eq_zero_iff.mp hk0).resolve_right hdenom
       exact sq_eq_zero_iff.mp hsq
-    have hlen0 : OMA.S_mo_373858.lengthSq m x = 0 := by
-      unfold OMA.S_mo_373858.lengthSq
+    have hlen0 : lengthSq m x = 0 := by
+      unfold lengthSq
       refine sum_eq_zero fun i hi => ?_
       rw [mem_range] at hi
       have hxi : x i = 0 := by
         rw [hc i (by omega)]
-        suffices ∑ k ∈ Ico i (m + 1), legCoeff k i * c k = 0 by rw [this, mul_zero]
+        suffices ∑ k ∈ Ico i (m + 1), lc k i * c k = 0 by rw [this, mul_zero]
         refine sum_eq_zero fun k hk => ?_
         rw [hck k (mem_range.mpr (mem_Ico.mp hk).2), mul_zero]
       rw [hxi, sq, zero_mul]
@@ -441,11 +441,11 @@ private lemma sum_range_sum_Ico (n : ℕ) (F : ℕ → ℕ → ℝ) :
     sum_Ico_Ico_comm 0 n (fun i k => F k i)
 
 private lemma energy_le_three_lengthSq (m : ℕ) (x : ℕ → ℝ) :
-    OMA.S_mo_373858.energy m x ≤ 3 * OMA.S_mo_373858.lengthSq m x := by
-  have h1 : OMA.S_mo_373858.energy m x ≤
+    energy m x ≤ 3 * lengthSq m x := by
+  have h1 : energy m x ≤
       (∑ i ∈ range (m + 1), |x i| / (i.factorial : ℝ)) ^ 2 := by
     rw [sq, sum_mul]
-    unfold OMA.S_mo_373858.energy
+    unfold energy
     refine sum_le_sum fun i _ => ?_
     rw [mul_sum]
     refine sum_le_sum fun j _ => ?_
@@ -458,8 +458,8 @@ private lemma energy_le_three_lengthSq (m : ℕ) (x : ℕ → ℝ) :
       _ = (|x i| / i.factorial) * (|x j| / j.factorial) := by
           simp [abs_mul, abs_div]
   have hcs : (∑ i ∈ range (m + 1), |x i| / (i.factorial : ℝ)) ^ 2 ≤
-      OMA.S_mo_373858.lengthSq m x * ∑ i ∈ range (m + 1), (1 / (i.factorial : ℝ)) ^ 2 := by
-    simpa [div_eq_mul_inv, sq_abs, OMA.S_mo_373858.lengthSq] using
+      lengthSq m x * ∑ i ∈ range (m + 1), (1 / (i.factorial : ℝ)) ^ 2 := by
+    simpa [div_eq_mul_inv, sq_abs, lengthSq] using
       sum_mul_sq_le_sq_mul_sq (range (m + 1))
         (fun i => |x i|) (fun i => (i.factorial : ℝ)⁻¹)
   have hsum : ∑ i ∈ range (m + 1), (1 / (i.factorial : ℝ)) ^ 2 ≤ 3 := by
@@ -470,39 +470,39 @@ private lemma energy_le_three_lengthSq (m : ℕ) (x : ℕ → ℝ) :
         exact sq_le (by positivity) ((div_le_one (by positivity)).mpr hi)
       _ ≤ Real.exp 1 := by simpa using Real.sum_le_exp_of_nonneg (by norm_num : (0 : ℝ) ≤ 1) (m + 1)
       _ ≤ 3 := Real.exp_one_lt_three.le
-  have hlen_nn : 0 ≤ OMA.S_mo_373858.lengthSq m x :=
+  have hlen_nn : 0 ≤ lengthSq m x :=
     sum_nonneg fun i _ => sq_nonneg (x i)
   nlinarith
 
 private lemma hilb_cond_bounds (m : ℕ) :
-    OMA.S_mo_373858.scale m ≤ OMA.S_mo_373858.cond₂ m ∧
-      OMA.S_mo_373858.cond₂ m ≤ 12 * OMA.S_mo_373858.scale m := by
+    scale m ≤ cond₂ m ∧
+      cond₂ m ≤ 12 * scale m := by
   have h_len_ub : ∀ y : ℕ → ℝ,
-      OMA.S_mo_373858.lengthSq m y ≤ 4 * OMA.S_mo_373858.scale m * OMA.S_mo_373858.energy m y := by
+      lengthSq m y ≤ 4 * scale m * energy m y := by
     intro y
     obtain ⟨c, hc⟩ := hilb_exists_legendre m y
-    have hey : OMA.S_mo_373858.energy m y =
+    have hey : energy m y =
         ∑ k ∈ range (m + 1), c k ^ 2 / (2 * (k : ℝ) + 1) := by
       rw [energy_congr m y _ hc, hilb_energy_legendre m c]
-    have hey_nn : 0 ≤ OMA.S_mo_373858.energy m y := by
+    have hey_nn : 0 ≤ energy m y := by
       rw [hey]; exact sum_nonneg fun k _ => by positivity
-    have hyi : ∀ i ∈ range (m + 1), y i ^ 2 ≤ OMA.S_mo_373858.energy m y *
+    have hyi : ∀ i ∈ range (m + 1), y i ^ 2 ≤ energy m y *
         ∑ k ∈ Ico i (m + 1), (2 * (k : ℝ) + 1) * (ANat k i : ℝ) ^ 2 := by
       intro i hi
       have him : i ≤ m := Nat.lt_succ_iff.mp (mem_range.mp hi)
       have hy_eq : y i = ∑ k ∈ Ico i (m + 1),
           (c k / Real.sqrt (2 * (k : ℝ) + 1)) *
-            (Real.sqrt (2 * (k : ℝ) + 1) * ((i.factorial : ℝ) * legCoeff k i)) := by
+            (Real.sqrt (2 * (k : ℝ) + 1) * ((i.factorial : ℝ) * lc k i)) := by
         rw [hc i him, mul_sum]
         refine sum_congr rfl fun k _ => ?_
         have hs : Real.sqrt (2 * (k : ℝ) + 1) ≠ 0 := (Real.sqrt_pos.mpr (by positivity)).ne'
         field_simp [hs]
       have hcs := sum_mul_sq_le_sq_mul_sq (Ico i (m + 1))
         (fun k => c k / Real.sqrt (2 * (k : ℝ) + 1))
-        (fun k => Real.sqrt (2 * (k : ℝ) + 1) * ((i.factorial : ℝ) * legCoeff k i))
+        (fun k => Real.sqrt (2 * (k : ℝ) + 1) * ((i.factorial : ℝ) * lc k i))
       rw [← hy_eq] at hcs
       have hs1 : (∑ k ∈ Ico i (m + 1), (c k / Real.sqrt (2 * (k : ℝ) + 1)) ^ 2) ≤
-          OMA.S_mo_373858.energy m y := by
+          energy m y := by
         have hrew : ∑ k ∈ Ico i (m + 1), (c k / Real.sqrt (2 * (k : ℝ) + 1)) ^ 2 =
             ∑ k ∈ Ico i (m + 1), c k ^ 2 / (2 * (k : ℝ) + 1) := by
           refine sum_congr rfl fun k _ => ?_
@@ -512,12 +512,12 @@ private lemma hilb_cond_bounds (m : ℕ) :
           (fun k hk => mem_range.mpr (mem_Ico.mp hk).2)
           (fun k _ _ => by positivity)
       have hs2 : ∑ k ∈ Ico i (m + 1),
-          (Real.sqrt (2 * (k : ℝ) + 1) * ((i.factorial : ℝ) * legCoeff k i)) ^ 2 =
+          (Real.sqrt (2 * (k : ℝ) + 1) * ((i.factorial : ℝ) * lc k i)) ^ 2 =
           ∑ k ∈ Ico i (m + 1), (2 * (k : ℝ) + 1) * (ANat k i : ℝ) ^ 2 := by
         refine sum_congr rfl fun k _ => ?_
         rw [mul_pow, Real.sq_sqrt (by positivity)]
         congr 1
-        unfold legCoeff ANat
+        unfold lc ANat
         have hneg : ((-1 : ℝ) ^ (k - i)) ^ 2 = 1 := by
           rw [← pow_mul, mul_comm, pow_mul]; norm_num
         push_cast
@@ -526,19 +526,19 @@ private lemma hilb_cond_bounds (m : ℕ) :
       have hb_nn : 0 ≤ ∑ k ∈ Ico i (m + 1), (2 * (k : ℝ) + 1) * (ANat k i : ℝ) ^ 2 :=
         sum_nonneg fun k _ => by positivity
       exact hcs.trans (mul_le_mul_of_nonneg_right hs1 hb_nn)
-    have hsum1 : OMA.S_mo_373858.lengthSq m y ≤ OMA.S_mo_373858.energy m y *
+    have hsum1 : lengthSq m y ≤ energy m y *
         ∑ k ∈ range (m + 1), (2 * (k : ℝ) + 1) * ∑ i ∈ range (k + 1), (ANat k i : ℝ) ^ 2 := by
-      calc OMA.S_mo_373858.lengthSq m y
-          ≤ ∑ i ∈ range (m + 1), OMA.S_mo_373858.energy m y *
+      calc lengthSq m y
+          ≤ ∑ i ∈ range (m + 1), energy m y *
               ∑ k ∈ Ico i (m + 1), (2 * (k : ℝ) + 1) * (ANat k i : ℝ) ^ 2 :=
             sum_le_sum hyi
-        _ = OMA.S_mo_373858.energy m y *
+        _ = energy m y *
             ∑ i ∈ range (m + 1), ∑ k ∈ Ico i (m + 1), (2 * (k : ℝ) + 1) * (ANat k i : ℝ) ^ 2 := by
             rw [← mul_sum]
-        _ = OMA.S_mo_373858.energy m y *
+        _ = energy m y *
             ∑ k ∈ range (m + 1), ∑ i ∈ range (k + 1), (2 * (k : ℝ) + 1) * (ANat k i : ℝ) ^ 2 := by
             rw [sum_range_sum_Ico (m + 1) (fun k i => (2 * (k : ℝ) + 1) * (ANat k i : ℝ) ^ 2)]
-        _ = OMA.S_mo_373858.energy m y *
+        _ = energy m y *
             ∑ k ∈ range (m + 1), (2 * (k : ℝ) + 1) * ∑ i ∈ range (k + 1), (ANat k i : ℝ) ^ 2 := by
             congr 1; refine sum_congr rfl fun k _ => (mul_sum _ _ _).symm
     have h_inner : ∀ k : ℕ, ∑ i ∈ range (k + 1), (ANat k i : ℝ) ^ 2 ≤ 2 * (ANat k k : ℝ) ^ 2 := by
@@ -548,8 +548,8 @@ private lemma hilb_cond_bounds (m : ℕ) :
       have hnn : (0 : ℝ) ≤ ANat k i := Nat.cast_nonneg _
       nlinarith
     have h_outer : ∑ k ∈ range (m + 1), (2 * (k : ℝ) + 1) * (ANat k k : ℝ) ^ 2 ≤
-        2 * OMA.S_mo_373858.scale m := by
-      have hm_eq : (2 * (m : ℝ) + 1) * (ANat m m : ℝ) ^ 2 = OMA.S_mo_373858.scale m := by
+        2 * scale m := by
+      have hm_eq : (2 * (m : ℝ) + 1) * (ANat m m : ℝ) ^ 2 = scale m := by
         rw [anat_diag_cast]; rfl
       rw [← hm_eq]
       refine sum_le_two_mul_last (fun k => (2 * (k : ℝ) + 1) * (ANat k k : ℝ) ^ 2)
@@ -563,7 +563,7 @@ private lemma hilb_cond_bounds (m : ℕ) :
       nlinarith
     have h_tot : ∑ k ∈ range (m + 1),
         (2 * (k : ℝ) + 1) * ∑ i ∈ range (k + 1), (ANat k i : ℝ) ^ 2 ≤
-        4 * OMA.S_mo_373858.scale m := by
+        4 * scale m := by
       have hle : ∑ k ∈ range (m + 1),
           (2 * (k : ℝ) + 1) * ∑ i ∈ range (k + 1), (ANat k i : ℝ) ^ 2 ≤
           2 * ∑ k ∈ range (m + 1), (2 * (k : ℝ) + 1) * (ANat k k : ℝ) ^ 2 := by
@@ -572,37 +572,37 @@ private lemma hilb_cond_bounds (m : ℕ) :
         have hk : 0 ≤ 2 * (k : ℝ) + 1 := by positivity
         linarith [mul_le_mul_of_nonneg_left (h_inner k) hk]
       linarith
-    calc OMA.S_mo_373858.lengthSq m y
-        ≤ OMA.S_mo_373858.energy m y *
+    calc lengthSq m y
+        ≤ energy m y *
             ∑ k ∈ range (m + 1), (2 * (k : ℝ) + 1) * ∑ i ∈ range (k + 1), (ANat k i : ℝ) ^ 2 := hsum1
-      _ ≤ OMA.S_mo_373858.energy m y * (4 * OMA.S_mo_373858.scale m) :=
+      _ ≤ energy m y * (4 * scale m) :=
           mul_le_mul_of_nonneg_left h_tot hey_nn
-      _ = 4 * OMA.S_mo_373858.scale m * OMA.S_mo_373858.energy m y := mul_comm _ _
-  set S : Set ℝ := {r | ∃ x y : ℕ → ℝ, 0 < OMA.S_mo_373858.lengthSq m x ∧
-    0 < OMA.S_mo_373858.lengthSq m y ∧
-    r = (OMA.S_mo_373858.energy m x * OMA.S_mo_373858.lengthSq m y) /
-      (OMA.S_mo_373858.lengthSq m x * OMA.S_mo_373858.energy m y)}
-  have hS_ub : ∀ r ∈ S, r ≤ 12 * OMA.S_mo_373858.scale m := by
+      _ = 4 * scale m * energy m y := mul_comm _ _
+  set S : Set ℝ := {r | ∃ x y : ℕ → ℝ, 0 < lengthSq m x ∧
+    0 < lengthSq m y ∧
+    r = (energy m x * lengthSq m y) /
+      (lengthSq m x * energy m y)}
+  have hS_ub : ∀ r ∈ S, r ≤ 12 * scale m := by
     rintro r ⟨x, y, hx, hy, rfl⟩
-    have hey_pos : 0 < OMA.S_mo_373858.energy m y := hilb_energy_pos m y hy
+    have hey_pos : 0 < energy m y := hilb_energy_pos m y hy
     have h1 := energy_le_three_lengthSq m x
     have h2 := h_len_ub y
     rw [div_le_iff₀ (mul_pos hx hey_pos)]
-    calc OMA.S_mo_373858.energy m x * OMA.S_mo_373858.lengthSq m y
-        ≤ (3 * OMA.S_mo_373858.lengthSq m x) * (4 * OMA.S_mo_373858.scale m * OMA.S_mo_373858.energy m y) :=
+    calc energy m x * lengthSq m y
+        ≤ (3 * lengthSq m x) * (4 * scale m * energy m y) :=
           mul_le_mul h1 h2 (le_of_lt hy) (by linarith)
-      _ = 12 * OMA.S_mo_373858.scale m * (OMA.S_mo_373858.lengthSq m x * OMA.S_mo_373858.energy m y) := by ring
+      _ = 12 * scale m * (lengthSq m x * energy m y) := by ring
   let x₀ : ℕ → ℝ := fun i => if i = 0 then 1 else 0
   let c₀ : ℕ → ℝ := fun k => if k = m then 1 else 0
-  let y₀ : ℕ → ℝ := fun i => (i.factorial : ℝ) * ∑ k ∈ Ico i (m + 1), legCoeff k i * c₀ k
-  have hx₀_len : OMA.S_mo_373858.lengthSq m x₀ = 1 := by
-    unfold OMA.S_mo_373858.lengthSq
+  let y₀ : ℕ → ℝ := fun i => (i.factorial : ℝ) * ∑ k ∈ Ico i (m + 1), lc k i * c₀ k
+  have hx₀_len : lengthSq m x₀ = 1 := by
+    unfold lengthSq
     rw [sum_eq_single 0]
     · simp [x₀]
     · intro i _ hi; simp [x₀, hi]
     · intro h0; exact absurd (mem_range.mpr (Nat.succ_pos m)) h0
-  have hx₀_en : OMA.S_mo_373858.energy m x₀ = 1 := by
-    unfold OMA.S_mo_373858.energy
+  have hx₀_en : energy m x₀ = 1 := by
+    unfold energy
     rw [sum_eq_single 0]
     · rw [sum_eq_single 0]
       · simp [x₀]
@@ -611,7 +611,7 @@ private lemma hilb_cond_bounds (m : ℕ) :
     · intro i _ hi
       exact sum_eq_zero fun j _ => by simp [x₀, hi]
     · intro h0; exact absurd (mem_range.mpr (Nat.succ_pos m)) h0
-  have hy₀_en : OMA.S_mo_373858.energy m y₀ = 1 / (2 * (m : ℝ) + 1) := by
+  have hy₀_en : energy m y₀ = 1 / (2 * (m : ℝ) + 1) := by
     rw [hilb_energy_legendre m c₀, sum_eq_single m]
     · simp [c₀]
     · intro k _ hk; simp [c₀, hk]
@@ -620,28 +620,28 @@ private lemma hilb_cond_bounds (m : ℕ) :
     dsimp only [y₀, c₀]
     rw [sum_Ico_succ_top le_rfl, Ico_self, sum_empty, zero_add, if_pos rfl,
       mul_one, ← anat_diag_cast m]
-    unfold legCoeff ANat
+    unfold lc ANat
     simp [Nat.choose_self]
   have hy₀_m_pos : 0 < y₀ m := by
     rw [hy₀_m]
     exact div_pos (Nat.cast_pos.mpr (Nat.factorial_pos _)) (Nat.cast_pos.mpr (Nat.factorial_pos _))
   have hy₀_len_ge : (((2 * m).factorial : ℝ) / (m.factorial : ℝ)) ^ 2 ≤
-      OMA.S_mo_373858.lengthSq m y₀ := by
+      lengthSq m y₀ := by
     rw [← hy₀_m]
     exact single_le_sum (fun i _ => sq_nonneg (y₀ i)) (mem_range.mpr (Nat.lt_succ_self m))
-  have hy₀_len_pos : 0 < OMA.S_mo_373858.lengthSq m y₀ :=
+  have hy₀_len_pos : 0 < lengthSq m y₀ :=
     lt_of_lt_of_le (by rw [← hy₀_m]; exact sq_pos_of_pos hy₀_m_pos) hy₀_len_ge
-  let r₀ : ℝ := (OMA.S_mo_373858.energy m x₀ * OMA.S_mo_373858.lengthSq m y₀) /
-    (OMA.S_mo_373858.lengthSq m x₀ * OMA.S_mo_373858.energy m y₀)
+  let r₀ : ℝ := (energy m x₀ * lengthSq m y₀) /
+    (lengthSq m x₀ * energy m y₀)
   have hr₀_mem : r₀ ∈ S := ⟨x₀, y₀, by linarith, hy₀_len_pos, rfl⟩
-  have hr₀_ge : OMA.S_mo_373858.scale m ≤ r₀ := by
-    have hr₀_eq : r₀ = (2 * (m : ℝ) + 1) * OMA.S_mo_373858.lengthSq m y₀ := by
+  have hr₀_ge : scale m ≤ r₀ := by
+    have hr₀_eq : r₀ = (2 * (m : ℝ) + 1) * lengthSq m y₀ := by
       simp only [r₀, hx₀_en, hx₀_len, hy₀_en, one_mul]
       have hm_pos : (2 * (m : ℝ) + 1) ≠ 0 := by positivity
       field_simp [hm_pos]
     rw [hr₀_eq]
     exact mul_le_mul_of_nonneg_left hy₀_len_ge (by positivity)
-  exact ⟨hr₀_ge.trans (le_csSup ⟨12 * OMA.S_mo_373858.scale m, hS_ub⟩ hr₀_mem),
+  exact ⟨hr₀_ge.trans (le_csSup ⟨12 * scale m, hS_ub⟩ hr₀_mem),
     csSup_le ⟨r₀, hr₀_mem⟩ hS_ub⟩
 
 end
