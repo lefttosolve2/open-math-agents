@@ -595,7 +595,6 @@ theorem F_of_le_one {x : ℤ} (h : x ≤ 1) : F x = 2 * x - 3 := by
 @[simp] theorem F_three : F 3 = 0 := by
   norm_num [F]
 
-
 theorem F_sub_three_le (z : ℤ) : F (z - 3) ≤ F z := by
   unfold F
   split_ifs <;> omega
@@ -632,8 +631,6 @@ theorem one_vertex_flux_mod_three {y A B : ℤ}
     (A - 2 * B) % 3 = F y % 3 := by
   unfold F
   split_ifs <;> omega
-
-
 
 end TreeStack
 
@@ -698,16 +695,6 @@ theorem parent_not_mem_vertices (B : OrientedBranch T) :
       ¬ (T.graph.deleteEdges {s(B.root, B.parent)}).Reachable B.root B.parent :=
     SimpleGraph.isBridge_iff.mp hbridge
   exact hnot (by simpa [deletedGraph] using hreach)
-
-/-- Every oriented branch is nonempty. -/
-theorem vertices_nonempty (B : OrientedBranch T) :
-    B.vertices.Nonempty :=
-  ⟨B.root, B.root_mem_vertices⟩
-
-theorem card_pos (B : OrientedBranch T) : 0 < B.card := by
-  classical
-  simpa [card] using Finset.card_pos.mpr B.vertices_nonempty
-
 
 structure Child (B : OrientedBranch T) where
   vertex : V
@@ -839,7 +826,6 @@ theorem eq_root_of_mem_vertices_adj_parent (B : OrientedBranch T)
   rcases hEdge with h | h
   · exact h.1
   · exact (B.root_ne_parent h.2.symm).elim
-
 
 /-- Every non-root vertex of an oriented branch lies in one of the genuine
 child branches at the branch root.  This is the existence half of the child
@@ -996,7 +982,6 @@ theorem branchMessage_eq_some_of_occupied
     branchMessage C B = some (F (effectiveInput C B)) := by
   rw [branchMessage]
   simp [hB, effectiveInput, childMessageSum]
-
 
 end OrientedBranch
 
@@ -1181,24 +1166,6 @@ theorem taskScheduleSafe_of_all_pos (gain : α → ℤ) :
       constructor
       · linarith
       · exact taskScheduleSafe_of_all_pos gain (by linarith) hts
-
-theorem taskScheduleSafe_of_all_zero (gain : α → ℤ) :
-    ∀ {a : ℤ} {tasks : List α},
-      0 < a →
-      (∀ t ∈ tasks, gain t = 0) →
-      TaskScheduleSafe gain a tasks
-  | _, [], _, _ => by simp [TaskScheduleSafe]
-  | a, t :: ts, ha, hzero => by
-      have ht : gain t = 0 := hzero t (by simp)
-      have hts : ∀ u ∈ ts, gain u = 0 := by
-        intro u hu
-        exact hzero u (by simp [hu])
-      change 0 < a + gain t ∧
-        TaskScheduleSafe gain (a + gain t) ts
-      constructor
-      · simpa [ht] using ha
-      · simpa [ht] using
-          (taskScheduleSafe_of_all_zero gain ha hts)
 
 theorem taskScheduleSafe_of_all_nonpos_of_final_pos
     (gain : α → ℤ) :
@@ -1443,24 +1410,6 @@ def MoveSignature.CausalOutward (m : MoveSignature T)
     (B : OrientedBranch T) : Prop :=
   0 < m.count B.root B.parent
 
-/-- Signature-level data used by the upper-bound induction for a nonempty
-branch.  This deliberately includes causal outward crossing; balance equations
-alone permit phantom unschedulable solutions at nonpositive effective input. -/
-def MoveSignature.FeasibleClearing (m : MoveSignature T)
-    (C : Configuration V) (B : OrientedBranch T) : Prop :=
-  MoveSignature.SupportedOn m B ∧
-    MoveSignature.Clears m C B ∧
-    MoveSignature.CausalOutward m B
-
-/-- Signature-level balance for an initially and finally empty branch.
-Unlike `FeasibleClearing`, no causal outward condition is imposed; these
-signatures model optional empty-branch excursions. -/
-def MoveSignature.EmptyExcursion (m : MoveSignature T)
-    (B : OrientedBranch T) : Prop :=
-  MoveSignature.SupportedOn m B ∧
-    ∀ v ∈ B.vertices,
-      (m.incoming v : ℤ) - 2 * (m.outgoing v : ℤ) = 0
-
 theorem occupied_congr_vertices
     (B : OrientedBranch T) (C D : Configuration V)
     (hCD : ∀ v ∈ B.vertices, C v = D v) :
@@ -1625,7 +1574,6 @@ theorem childBranch_vertices_disjoint
       T.isTree.isAcyclic) d.adj.symm
   exact (SimpleGraph.isBridge_iff.mp hbridge) hreachRoot
 
-
 /-- A vertex in one child branch is outside the full carrier of every
 distinct sibling.  The only extra carrier vertex of a child is the common
 parent root, which lies in no child vertex set. -/
@@ -1783,15 +1731,6 @@ def withBoundary (B : OrientedBranch T) (C : Configuration V) (q : ℕ) :
     subst v
     exact B.parent_not_mem_vertices hv
   simp [withBoundary, hne]
-
-theorem occupied_withBoundary_iff (B : OrientedBranch T)
-    (C : Configuration V) (q : ℕ) :
-    B.Occupied (B.withBoundary C q) ↔ B.Occupied C := by
-  constructor
-  · rintro ⟨v, hv, hpos⟩
-    exact ⟨v, hv, by simpa [B.withBoundary_of_mem_vertices C q hv] using hpos⟩
-  · rintro ⟨v, hv, hpos⟩
-    exact ⟨v, hv, by simpa [B.withBoundary_of_mem_vertices C q hv] using hpos⟩
 
 /-- Predicate saying that a vertex indexes a genuine child branch. -/
 def IsChildVertex (B : OrientedBranch T) (v : V) : Prop :=
@@ -2599,120 +2538,6 @@ theorem BranchReach.exists_moveSignature
           refine ⟨w, hwA, ?_⟩
           simpa [move, hwu, hwv] using hwpos
 
-theorem MoveSignature.incoming_parent_eq_boundary
-    (B : OrientedBranch T) (m : MoveSignature T)
-    (hm : MoveSignature.SupportedOn m B) :
-    m.incoming B.parent = m.count B.root B.parent := by
-  classical
-  rw [MoveSignature.incoming]
-  apply Finset.sum_eq_single B.root
-  · intro u _ hune
-    apply Nat.eq_zero_of_not_pos
-    intro hpos
-    have hadj := m.supported hpos
-    have hcar := (hm hpos).1
-    have huCases : u = B.parent ∨ u ∈ B.vertices := by
-      simpa [carrier] using hcar
-    rcases huCases with hup | hub
-    · subst u
-      exact hadj.ne rfl
-    · exact hune (B.eq_root_of_mem_vertices_adj_parent hub hadj)
-  · simp
-
-theorem MoveSignature.outgoing_parent_eq_boundary
-    (B : OrientedBranch T) (m : MoveSignature T)
-    (hm : MoveSignature.SupportedOn m B) :
-    m.outgoing B.parent = m.count B.parent B.root := by
-  classical
-  rw [MoveSignature.outgoing]
-  apply Finset.sum_eq_single B.root
-  · intro v _ hvne
-    apply Nat.eq_zero_of_not_pos
-    intro hpos
-    have hadj := m.supported hpos
-    have hcar := (hm hpos).2
-    have hvCases : v = B.parent ∨ v ∈ B.vertices := by
-      simpa [carrier] using hcar
-    rcases hvCases with hvp | hvb
-    · subst v
-      exact hadj.ne rfl
-    · exact hvne (B.eq_root_of_mem_vertices_adj_parent hvb hadj.symm)
-  · simp
-
-/-- Every legal clearing of an initially occupied branch yields a genuine
-feasible clearing signature, and the final boundary pile is exactly the
-initial boundary pile plus the signature's boundary flux. -/
-theorem ClearOutcome.exists_feasibleClearing_signature
-    (B : OrientedBranch T) (C : Configuration V) (q : ℕ)
-    {D : Configuration V} (hOcc : B.Occupied C)
-    (hClear : B.ClearOutcome C q D) :
-    ∃ m : MoveSignature T,
-      MoveSignature.FeasibleClearing m C B ∧
-      (D B.parent : ℤ) =
-        (q : ℤ) + MoveSignature.boundaryFlux m B := by
-  rcases BranchReach.exists_moveSignature B hClear.1 with
-    ⟨m, hmSupp, hmBal, hmPersist⟩
-  have hClears : MoveSignature.Clears m C B := by
-    intro v hv
-    have h := hmBal v
-    rw [hClear.2 v hv, B.withBoundary_of_mem_vertices C q hv] at h
-    simpa [MoveSignature.BalancesAt] using h.symm
-  have hCausal : MoveSignature.CausalOutward m B := by
-    apply Nat.pos_of_ne_zero
-    intro hzero
-    have hInitialOcc : B.Occupied (B.withBoundary C q) := by
-      exact (B.occupied_withBoundary_iff C q).2 hOcc
-    have hFinalOcc :=
-      hmPersist B (by intro v hv; exact hv) hInitialOcc hzero
-    rcases hFinalOcc with ⟨v, hv, hpos⟩
-    rw [hClear.2 v hv] at hpos
-    omega
-  refine ⟨m, ⟨hmSupp, hClears, hCausal⟩, ?_⟩
-  have hParent := hmBal B.parent
-  rw [B.withBoundary_parent C q,
-    MoveSignature.incoming_parent_eq_boundary B m hmSupp,
-    MoveSignature.outgoing_parent_eq_boundary B m hmSupp] at hParent
-  calc
-    (D B.parent : ℤ) =
-        (q : ℤ) + (m.count B.root B.parent : ℤ) -
-          2 * (m.count B.parent B.root : ℤ) := hParent
-    _ = (q : ℤ) + MoveSignature.boundaryFlux m B := by
-      rw [MoveSignature.boundaryFlux]
-      ring
-
-
-/-- Total pebble mass on the branch carrier. -/
-noncomputable def carrierMass (B : OrientedBranch T) (C : Configuration V) : ℕ :=
-  ∑ v ∈ B.carrier, C v
-
-theorem carrierMass_move_add_one (B : OrientedBranch T)
-    (C : Configuration V) {u v : V} (huv : u ≠ v) (hu : 2 ≤ C u)
-    (huB : u ∈ B.carrier) (hvB : v ∈ B.carrier) :
-    B.carrierMass (move C u v) + 1 = B.carrierMass C := by
-  classical
-  simp only [carrierMass, move]
-  rw [Finset.sum_update_of_mem hvB, Finset.sdiff_singleton_eq_erase]
-  have hu_mem : u ∈ B.carrier.erase v := by
-    simp [huB, huv]
-  rw [Finset.sum_update_of_mem (s := B.carrier.erase v) (i := u)
-      (f := C) (b := C u - 2) hu_mem,
-    Finset.sdiff_singleton_eq_erase]
-  have hv := Finset.sum_erase_add B.carrier C hvB
-  have hu' := Finset.sum_erase_add (B.carrier.erase v) C hu_mem
-  omega
-
-theorem BranchReach.carrierMass_le
-    (B : OrientedBranch T) {C D : Configuration V}
-    (hreach : B.BranchReach C D) :
-    B.carrierMass D ≤ B.carrierMass C := by
-  induction hreach with
-  | refl => rfl
-  | tail hCE hED ih =>
-      rcases hED with ⟨u, v, huv, hlegal, huB, hvB, rfl⟩
-      have hdrop :=
-        B.carrierMass_move_add_one _ huv.ne hlegal huB hvB
-      omega
-
 theorem not_occupied_iff_zero_on_vertices
     (B : OrientedBranch T) (C : Configuration V) :
     ¬ B.Occupied C ↔ ∀ v ∈ B.vertices, C v = 0 := by
@@ -2726,53 +2551,6 @@ theorem not_occupied_iff_zero_on_vertices
     rw [hz v hv] at hpos
     omega
 
-theorem carrierMass_withBoundary_eq_of_not_occupied
-    (B : OrientedBranch T) (C : Configuration V) (q : ℕ)
-    (hEmpty : ¬ B.Occupied C) :
-    B.carrierMass (B.withBoundary C q) = q := by
-  classical
-  have hp : B.parent ∈ B.carrier := by
-    simp [carrier]
-  have herase := B.carrier_erase_parent
-  have hz := (B.not_occupied_iff_zero_on_vertices C).1 hEmpty
-  have hsum : ∑ v ∈ B.vertices, B.withBoundary C q v = 0 := by
-    apply Finset.sum_eq_zero
-    intro v hv
-    rw [B.withBoundary_of_mem_vertices C q hv, hz v hv]
-  have hdecomp :=
-    Finset.sum_erase_add B.carrier (B.withBoundary C q) hp
-  simp only [herase, hsum, B.withBoundary_parent] at hdecomp
-  rw [carrierMass]
-  omega
-
-theorem carrierMass_eq_parent_of_cleared
-    (B : OrientedBranch T) (D : Configuration V) (hClear : B.Cleared D) :
-    B.carrierMass D = D B.parent := by
-  classical
-  have hp : B.parent ∈ B.carrier := by
-    simp [carrier]
-  have herase := B.carrier_erase_parent
-  have hsum : ∑ v ∈ B.vertices, D v = 0 := by
-    apply Finset.sum_eq_zero
-    intro v hv
-    exact hClear v hv
-  have hdecomp := Finset.sum_erase_add B.carrier D hp
-  simp only [herase, hsum] at hdecomp
-  rw [carrierMass]
-  omega
-
-/-- A legal initially empty excursion cannot increase the boundary pile. -/
-theorem BranchReach.empty_boundary_nonincrease
-    (B : OrientedBranch T) (C : Configuration V) (q : ℕ)
-    {D : Configuration V} (hEmpty : ¬ B.Occupied C)
-    (hreach : B.BranchReach (B.withBoundary C q) D)
-    (hClear : B.Cleared D) :
-    D B.parent ≤ q := by
-  have hle := BranchReach.carrierMass_le B hreach
-  rw [B.carrierMass_eq_parent_of_cleared D hClear,
-    B.carrierMass_withBoundary_eq_of_not_occupied C q hEmpty] at hle
-  exact hle
-
 /-- The ±1 bipartite weight based at the exterior boundary vertex. -/
 noncomputable def boundaryParityWeight (B : OrientedBranch T) (v : V) : ℤ :=
   if T.graph.dist B.parent v % 2 = 0 then 1 else -1
@@ -2780,204 +2558,6 @@ noncomputable def boundaryParityWeight (B : OrientedBranch T) (v : V) : ℤ :=
 @[simp] theorem boundaryParityWeight_parent (B : OrientedBranch T) :
     B.boundaryParityWeight B.parent = 1 := by
   simp [boundaryParityWeight]
-
-theorem boundaryParityWeight_adj_neg (B : OrientedBranch T)
-    {u v : V} (huv : T.graph.Adj u v) :
-    B.boundaryParityWeight v = -B.boundaryParityWeight u := by
-  let col := T.isTree.coloringTwoOfVert B.parent
-  have hne : col u ≠ col v := col.valid huv
-  have hval :
-      T.graph.dist B.parent u % 2 ≠ T.graph.dist B.parent v % 2 := by
-    intro h
-    apply hne
-    apply Fin.ext
-    exact h
-  have huLt : T.graph.dist B.parent u % 2 < 2 :=
-    Nat.mod_lt _ (by omega)
-  have hvLt : T.graph.dist B.parent v % 2 < 2 :=
-    Nat.mod_lt _ (by omega)
-  unfold boundaryParityWeight
-  by_cases hu0 : T.graph.dist B.parent u % 2 = 0
-  · have hv0 : T.graph.dist B.parent v % 2 ≠ 0 := by
-      intro hv0
-      exact hval (hu0.trans hv0.symm)
-    simp [hu0, hv0]
-  · have hu1 : T.graph.dist B.parent u % 2 = 1 := by omega
-    have hv0 : T.graph.dist B.parent v % 2 = 0 := by
-      by_contra hv0
-      have hv1 : T.graph.dist B.parent v % 2 = 1 := by omega
-      exact hval (hu1.trans hv1.symm)
-    simp [hu0, hv0]
-
-/-- Signed carrier mass for the tree bipartition based at the boundary. -/
-noncomputable def signedCarrierMass
-    (B : OrientedBranch T) (C : Configuration V) : ℤ :=
-  ∑ v ∈ B.carrier, B.boundaryParityWeight v * (C v : ℤ)
-
-theorem signedCarrierMass_move (B : OrientedBranch T)
-    (C : Configuration V) {u v : V} (huv : T.graph.Adj u v)
-    (hu : 2 ≤ C u) (huB : u ∈ B.carrier) (hvB : v ∈ B.carrier) :
-    B.signedCarrierMass (move C u v) =
-      B.signedCarrierMass C - 3 * B.boundaryParityWeight u := by
-  classical
-  rw [signedCarrierMass]
-  calc
-    (∑ w ∈ B.carrier,
-        B.boundaryParityWeight w * (move C u v w : ℤ)) =
-        ∑ w ∈ B.carrier,
-          B.boundaryParityWeight w *
-            ((C w : ℤ) + (if w = v then 1 else 0) -
-              2 * (if w = u then 1 else 0)) := by
-      apply Finset.sum_congr rfl
-      intro w hw
-      rw [move_balance_int C huv.ne hu w]
-    _ =
-        (∑ w ∈ B.carrier, B.boundaryParityWeight w * (C w : ℤ)) +
-          B.boundaryParityWeight v - 2 * B.boundaryParityWeight u := by
-      simp [Finset.sum_add_distrib, Finset.sum_sub_distrib,
-        mul_add, mul_sub, huB, hvB] <;> ring
-    _ = B.signedCarrierMass C - 3 * B.boundaryParityWeight u := by
-      rw [B.boundaryParityWeight_adj_neg huv, signedCarrierMass]
-      ring
-
-theorem signedCarrierMass_move_mod_three (B : OrientedBranch T)
-    (C : Configuration V) {u v : V} (huv : T.graph.Adj u v)
-    (hu : 2 ≤ C u) (huB : u ∈ B.carrier) (hvB : v ∈ B.carrier) :
-    B.signedCarrierMass (move C u v) ≡ B.signedCarrierMass C [ZMOD 3] := by
-  rw [B.signedCarrierMass_move C huv hu huB hvB, Int.modEq_iff_dvd]
-  refine ⟨B.boundaryParityWeight u, ?_⟩
-  ring
-
-theorem BranchReach.signedCarrierMass_modEq
-    (B : OrientedBranch T) {C D : Configuration V}
-    (hreach : B.BranchReach C D) :
-    B.signedCarrierMass D ≡ B.signedCarrierMass C [ZMOD 3] := by
-  induction hreach with
-  | refl => exact Int.ModEq.refl _
-  | tail hCE hED ih =>
-      rcases hED with ⟨u, v, huv, hlegal, huB, hvB, rfl⟩
-      exact (B.signedCarrierMass_move_mod_three _ huv hlegal huB hvB).trans ih
-
-theorem signedCarrierMass_withBoundary_eq_of_not_occupied
-    (B : OrientedBranch T) (C : Configuration V) (q : ℕ)
-    (hEmpty : ¬ B.Occupied C) :
-    B.signedCarrierMass (B.withBoundary C q) = q := by
-  classical
-  have hp : B.parent ∈ B.carrier := by
-    simp [carrier]
-  have herase := B.carrier_erase_parent
-  have hz := (B.not_occupied_iff_zero_on_vertices C).1 hEmpty
-  have hsum :
-      ∑ v ∈ B.vertices,
-        B.boundaryParityWeight v * (B.withBoundary C q v : ℤ) = 0 := by
-    apply Finset.sum_eq_zero
-    intro v hv
-    rw [B.withBoundary_of_mem_vertices C q hv, hz v hv]
-    simp
-  have hdecomp :=
-    Finset.sum_erase_add B.carrier
-      (fun v => B.boundaryParityWeight v * (B.withBoundary C q v : ℤ)) hp
-  simp only [herase, hsum, B.withBoundary_parent,
-    B.boundaryParityWeight_parent, zero_add, one_mul] at hdecomp
-  rw [signedCarrierMass]
-  norm_num at hdecomp ⊢
-  linarith
-
-theorem signedCarrierMass_eq_parent_of_cleared
-    (B : OrientedBranch T) (D : Configuration V) (hClear : B.Cleared D) :
-    B.signedCarrierMass D = D B.parent := by
-  classical
-  have hp : B.parent ∈ B.carrier := by
-    simp [carrier]
-  have herase := B.carrier_erase_parent
-  have hsum :
-      ∑ v ∈ B.vertices, B.boundaryParityWeight v * (D v : ℤ) = 0 := by
-    apply Finset.sum_eq_zero
-    intro v hv
-    rw [hClear v hv]
-    simp
-  have hdecomp :=
-    Finset.sum_erase_add B.carrier
-      (fun v => B.boundaryParityWeight v * (D v : ℤ)) hp
-  simp only [herase, hsum, B.boundaryParityWeight_parent,
-    zero_add, one_mul] at hdecomp
-  rw [signedCarrierMass]
-  norm_num at hdecomp ⊢
-  linarith
-
-/-- An initially and finally empty legal branch excursion preserves the
-boundary pile modulo three. -/
-theorem BranchReach.empty_boundary_mod_three
-    (B : OrientedBranch T) (C : Configuration V) (q : ℕ)
-    {D : Configuration V} (hEmpty : ¬ B.Occupied C)
-    (hreach : B.BranchReach (B.withBoundary C q) D)
-    (hClear : B.Cleared D) :
-    (D B.parent : ℤ) ≡ (q : ℤ) [ZMOD 3] := by
-  have hmod := BranchReach.signedCarrierMass_modEq B hreach
-  rw [B.signedCarrierMass_eq_parent_of_cleared D hClear,
-    B.signedCarrierMass_withBoundary_eq_of_not_occupied C q hEmpty] at hmod
-  exact hmod
-
-/-- Every legal empty-branch excursion has exact boundary flux -3k for some
-nonnegative integer k.  The branch remains EMPTY at the message level; zero is
-used here only as the omitted formal gain in this excursion calculation. -/
-theorem ClearOutcome.exists_emptyExcursion_signature
-    (B : OrientedBranch T) (C : Configuration V) (q : ℕ)
-    {D : Configuration V} (hEmpty : ¬ B.Occupied C)
-    (hClear : B.ClearOutcome C q D) :
-    ∃ m : MoveSignature T,
-      MoveSignature.EmptyExcursion m B ∧
-      (D B.parent : ℤ) =
-        (q : ℤ) + MoveSignature.boundaryFlux m B ∧
-      ∃ k : ℤ, 0 ≤ k ∧ MoveSignature.boundaryFlux m B = -3 * k := by
-  rcases BranchReach.exists_moveSignature B hClear.1 with
-    ⟨m, hmSupp, hmBal, hmPersist⟩
-  have hz := (B.not_occupied_iff_zero_on_vertices C).1 hEmpty
-  have hExc : MoveSignature.EmptyExcursion m B := by
-    refine ⟨hmSupp, ?_⟩
-    intro v hv
-    have h := hmBal v
-    rw [hClear.2 v hv, B.withBoundary_of_mem_vertices C q hv, hz v hv] at h
-    omega
-  have hParent := hmBal B.parent
-  rw [B.withBoundary_parent C q,
-    MoveSignature.incoming_parent_eq_boundary B m hmSupp,
-    MoveSignature.outgoing_parent_eq_boundary B m hmSupp] at hParent
-  have hFlux :
-      (D B.parent : ℤ) =
-        (q : ℤ) + MoveSignature.boundaryFlux m B := by
-    calc
-      (D B.parent : ℤ) =
-          (q : ℤ) + (m.count B.root B.parent : ℤ) -
-            2 * (m.count B.parent B.root : ℤ) := hParent
-      _ = (q : ℤ) + MoveSignature.boundaryFlux m B := by
-        rw [MoveSignature.boundaryFlux]
-        ring
-  have hNonpos : MoveSignature.boundaryFlux m B ≤ 0 := by
-    have hle :=
-      BranchReach.empty_boundary_nonincrease B C q hEmpty hClear.1 hClear.2
-    omega
-  have hBoundaryMod :=
-    BranchReach.empty_boundary_mod_three B C q hEmpty hClear.1 hClear.2
-  have hFluxMod :
-      MoveSignature.boundaryFlux m B ≡ 0 [ZMOD 3] := by
-    rw [Int.modEq_iff_dvd] at hBoundaryMod ⊢
-    have heq :
-        (q : ℤ) - (D B.parent : ℤ) =
-          -MoveSignature.boundaryFlux m B := by
-      omega
-    rw [heq] at hBoundaryMod
-    simpa using hBoundaryMod
-  have hDvd : (3 : ℤ) ∣ MoveSignature.boundaryFlux m B :=
-    Int.modEq_zero_iff_dvd.mp hFluxMod
-  rcases hDvd with ⟨a, ha⟩
-  have haNonpos : a ≤ 0 := by
-    rw [ha] at hNonpos
-    omega
-  refine ⟨m, hExc, hFlux, -a, by omega, ?_⟩
-  rw [ha]
-  ring
-
 
 /-- Net signature flux contributed by all genuine child edges at the branch
 root. This is the signature analogue of the recursive child-message sum. -/
@@ -3173,7 +2753,6 @@ theorem F_sub_three_mul_mod_three (z : ℤ) :
         ring
       rw [harg, F_sub_three_mod_three]
       exact F_sub_three_mul_mod_three z k
-
 
 /-- Recursive signature bound.  Every genuine child contributes its recursive
 message minus a nonnegative multiple of three; an empty child contributes only
@@ -3372,83 +2951,6 @@ termination_by B.card
 decreasing_by
   exact B.childBranch_card_lt c
 
-
-/-- Necessity half of the exact boundary invariant.  Any legal clearing of an
-occupied branch leaves no more than its recursive message gain at the external
-boundary. -/
-theorem ClearOutcome.boundary_le_message
-    (B : OrientedBranch T) (C : Configuration V) (q : ℕ)
-    {D : Configuration V} {d : ℤ}
-    (hOcc : B.Occupied C)
-    (hMsg : branchMessage C B = some d)
-    (hClear : B.ClearOutcome C q D) :
-    (D B.parent : ℤ) ≤ (q : ℤ) + d := by
-  rcases BranchReach.exists_moveSignature B hClear.1 with
-    ⟨m, hmSupp, hmBal, hmPersist⟩
-  have hClears : MoveSignature.Clears m C B := by
-    intro v hv
-    have h := hmBal v
-    rw [hClear.2 v hv, B.withBoundary_of_mem_vertices C q hv] at h
-    simpa [MoveSignature.BalancesAt] using h.symm
-  have hCausal :
-      ∀ A : OrientedBranch T,
-        A.vertices ⊆ B.vertices →
-        A.Occupied C →
-        MoveSignature.CausalOutward m A := by
-    intro A hAB hAOcc
-    apply Nat.pos_of_ne_zero
-    intro hzero
-    have hAOcc' : A.Occupied (B.withBoundary C q) := by
-      rcases hAOcc with ⟨v, hvA, hvpos⟩
-      have hvB : v ∈ B.vertices := hAB hvA
-      refine ⟨v, hvA, ?_⟩
-      simpa [B.withBoundary_of_mem_vertices C q hvB] using hvpos
-    have hFinalOcc := hmPersist A hAB hAOcc' hzero
-    rcases hFinalOcc with ⟨v, hvA, hvpos⟩
-    have hvB : v ∈ B.vertices := hAB hvA
-    rw [hClear.2 v hvB] at hvpos
-    omega
-  have hBound :=
-    (signature_branchFlux_bounds m C B hClears hCausal).1 hOcc
-  have hMsgCanonical :=
-    branchMessage_eq_some_of_occupied C B hOcc
-  have hd : d = F (effectiveInput C B) := by
-    rw [hMsgCanonical] at hMsg
-    exact (Option.some.inj hMsg).symm
-  have hParent := hmBal B.parent
-  rw [B.withBoundary_parent C q,
-    MoveSignature.incoming_parent_eq_boundary B m hmSupp,
-    MoveSignature.outgoing_parent_eq_boundary B m hmSupp] at hParent
-  have hFlux :
-      (D B.parent : ℤ) =
-        (q : ℤ) + MoveSignature.boundaryFlux m B := by
-    calc
-      (D B.parent : ℤ) =
-          (q : ℤ) + (m.count B.root B.parent : ℤ) -
-            2 * (m.count B.parent B.root : ℤ) := hParent
-      _ = (q : ℤ) + MoveSignature.boundaryFlux m B := by
-        rw [MoveSignature.boundaryFlux]
-        ring
-  rw [hFlux, hd]
-  linarith [hBound.1]
-
-/-- If the boundary plus recursive message is nonpositive, no legal clearing
-can leave a positive boundary pile. -/
-theorem ClearOutcome.no_positive_boundary_of_message_nonpos
-    (B : OrientedBranch T) (C : Configuration V) (q : ℕ)
-    {d : ℤ}
-    (hOcc : B.Occupied C)
-    (hMsg : branchMessage C B = some d)
-    (hNonpos : (q : ℤ) + d ≤ 0) :
-    ¬ ∃ D : Configuration V,
-      B.ClearOutcome C q D ∧ 0 < D B.parent := by
-  rintro ⟨D, hClear, hPos⟩
-  have hle :=
-    ClearOutcome.boundary_le_message B C q hOcc hMsg hClear
-  have hPosInt : 0 < (D B.parent : ℤ) := by
-    exact_mod_cast hPos
-  omega
-
 /-- Constructive half of the exact boundary invariant.  For every occupied
 branch, whenever the requested final boundary value q+d is positive, there is
 a legal branch-local clearing that attains it exactly.  The recursion is on
@@ -3646,9 +3148,6 @@ theorem boundary_attainment
 termination_by B.card
 decreasing_by
   exact B.childBranch_card_lt c
-
-
-
 
 end LegalSequences
 
@@ -3969,8 +3468,6 @@ theorem taskGainSum_rootTasks
             exact huNot (Finset.mem_filter.mpr ⟨huUniv, huOcc⟩)
           exact rootMessageTerm_eq_zero_of_not_occupied T C r huNotOcc
     _ = rootMessageSum T C r := rfl
-
-
 
 /-- A branch-local legal reach is in particular a global legal reach. -/
 theorem OrientedBranch.BranchReach.toReach
@@ -4344,7 +3841,6 @@ theorem Reach.exists_moveSignature
           refine ⟨w, hwA, ?_⟩
           simpa [move, hwu, hwv] using hwpos
 
-
 /-- Net signature flux into a candidate target, summed over all possible
 neighbors. Nonedges contribute zero because every positive signature count is
 supported on an actual tree edge. -/
@@ -4636,7 +4132,6 @@ theorem obstructionHeight_pos (B : OrientedBranch T) :
   rw [obstructionHeight]
   split_ifs <;> positivity
 
-
 /-- A degree-one branch root has no genuine child besides its boundary parent. -/
 theorem no_child_of_degree_one (B : OrientedBranch T)
     (hLeaf : T.graph.degree B.root = 1) (v : V) :
@@ -4664,7 +4159,6 @@ theorem child_nonempty_of_internal (B : OrientedBranch T)
       T.graph.degree B.root = 1 :=
     (SimpleGraph.degree_eq_one_iff_existsUnique_adj).mpr huniq
   omega
-
 
 /-- In a tree, every path is the unique shortest path between its endpoints. -/
 theorem tree_path_length_eq_dist {u v : V} (p : T.graph.Walk u v)
@@ -4698,8 +4192,6 @@ theorem vertices_eq_singleton_of_degree_one (B : OrientedBranch T)
       simpa using hx
     subst x
     exact B.root_mem_vertices
-
-
 
 /-- Every vertex of an oriented branch is one edge farther from the external
 parent than from the branch root. -/
@@ -4926,7 +4418,6 @@ theorem sum_childBranch_vertices (B : OrientedBranch T) (f : V → ℕ) :
               (B.vertices.erase B.root)
               (fun _ => Iff.rfl) f
 
-
 /-- Weighted internal-vertex potential carried by an oriented branch. -/
 noncomputable def internalPotential (B : OrientedBranch T) : ℕ :=
   ∑ x ∈ B.vertices,
@@ -4986,7 +4477,6 @@ theorem two_mul_sum_child_internalPotential (B : OrientedBranch T) :
                   T.graph.degree x * 2 ^ T.graph.dist B.root x
                 else
                   0)
-
 
 /-- Closed form for the recursive obstruction height. -/
 theorem obstructionHeight_eq_one_add_two_mul_internalPotential
@@ -5245,7 +4735,6 @@ decreasing_by
   all_goals
     exact B.childBranch_card_lt _
 
-
 /-- The same tree edge with its orientation reversed. -/
 def reverseBranch (B : OrientedBranch T) : OrientedBranch T where
   root := B.parent
@@ -5459,7 +4948,6 @@ theorem obstruction_score_root_of_parent_score_zero
       ring
     rw [hFHeight, hInput] at hRootDecomp
     linarith
-
 
 end OrientedBranch
 
@@ -5778,7 +5266,6 @@ theorem obstruction_score_selected_root
   rw [score, obstruction_root, hTerms]
   ring
 
-
 namespace OrientedBranch
 
 /-- Once the parent score is zero, zero score propagates recursively through
@@ -5989,8 +5476,6 @@ noncomputable def scoreDefect
     0 ≤ scoreDefect T C v ↔ score T C v ≤ 0 := by
   simp [scoreDefect]
 
-
-
 namespace OrientedBranch
 
 variable {V : Type*} [Fintype V] {T : FiniteTree V}
@@ -6036,7 +5521,6 @@ theorem defect_equations_of_both_occupied
   · congr 1
     omega
 
-
 end OrientedBranch
 
 end TreeStack
@@ -6049,39 +5533,6 @@ open scoped BigOperators Classical
 namespace OrientedBranch
 
 variable {V : Type*} [Fintype V] {T : FiniteTree V}
-
-/-- The two orientations of a tree edge determine disjoint vertex sides. -/
-theorem vertices_disjoint_reverseBranch (B : OrientedBranch T) :
-    Disjoint B.vertices B.reverseBranch.vertices := by
-  classical
-  rw [Finset.disjoint_left]
-  intro x hx hxR
-  have hxComp : x ∈ B.component.supp := by
-    simpa [vertices] using hx
-  have hrootComp : B.root ∈ B.component.supp :=
-    SimpleGraph.ConnectedComponent.connectedComponentMk_mem
-  have hrootx : B.deletedGraph.Reachable B.root x :=
-    B.component.reachable_of_mem_supp hrootComp hxComp
-  have hxRComp : x ∈ B.reverseBranch.component.supp := by
-    simpa [vertices] using hxR
-  have hparentComp : B.parent ∈ B.reverseBranch.component.supp := by
-    have hroot := B.reverseBranch.root_mem_vertices
-    simpa [vertices] using hroot
-  have hparentxR :
-      B.reverseBranch.deletedGraph.Reachable B.parent x :=
-    B.reverseBranch.component.reachable_of_mem_supp hparentComp hxRComp
-  have hparentx : B.deletedGraph.Reachable B.parent x := by
-    change
-      (T.graph.deleteEdges {s(B.root, B.parent)}).Reachable B.parent x
-    rw [Sym2.eq_swap]
-    simpa [deletedGraph, reverseBranch] using hparentxR
-  have hreach : B.deletedGraph.Reachable B.root B.parent :=
-    hrootx.trans hparentx.symm
-  have hbridge : T.graph.IsBridge s(B.root, B.parent) :=
-    (SimpleGraph.isAcyclic_iff_forall_adj_isBridge.mp
-      T.isTree.isAcyclic) B.adj
-  exact (SimpleGraph.isBridge_iff.mp hbridge) (by
-    simpa [deletedGraph] using hreach)
 
 /-- Every vertex lies on one of the two sides of an oriented tree edge. -/
 theorem mem_vertices_or_mem_reverseBranch
@@ -6125,43 +5576,6 @@ def SupportEdge (C : Configuration V) (B : OrientedBranch T) : Prop :=
     B.reverseBranch.SupportEdge C ↔ B.SupportEdge C := by
   simp [SupportEdge, and_comm]
 
-
-/-- The occupied exterior side of a retained edge lies on the reverse side of
-every genuine child edge.  This is the one-step separation fact that makes the
-retained support core path-closed without changing the ambient vertex type. -/
-theorem reverse_child_occupied_of_supportEdge
-    (C : Configuration V) (B : OrientedBranch T)
-    (hEdge : B.SupportEdge C) (c : B.Child) :
-    (B.childBranch c).reverseBranch.Occupied C := by
-  rcases hEdge.2 with ⟨y, hyReverseB, hyPos⟩
-  have hyNotChild : y ∉ (B.childBranch c).vertices := by
-    intro hyChild
-    have hyB : y ∈ B.vertices :=
-      B.childBranch_vertices_subset c hyChild
-    exact
-      (Finset.disjoint_left.mp B.vertices_disjoint_reverseBranch)
-        hyB hyReverseB
-  rcases (B.childBranch c).mem_vertices_or_mem_reverseBranch y with
-    hyChild | hyReverseChild
-  · exact (hyNotChild hyChild).elim
-  · exact ⟨y, hyReverseChild, hyPos⟩
-
-/-- Below a retained support edge, a genuine child edge is retained exactly
-when its child branch contains positive support.  The occupied reverse side is
-supplied by the exterior witness of the parent retained edge. -/
-theorem child_supportEdge_iff_occupied_of_supportEdge
-    (C : Configuration V) (B : OrientedBranch T)
-    (hEdge : B.SupportEdge C) (c : B.Child) :
-    (B.childBranch c).SupportEdge C ↔
-      (B.childBranch c).Occupied C := by
-  constructor
-  · intro hChild
-    exact hChild.1
-  · intro hChildOcc
-    exact
-      ⟨hChildOcc,
-        B.reverse_child_occupied_of_supportEdge C hEdge c⟩
-
 /-- A rooted certificate that a vertex is reached from an oriented-branch root
 by descending only through retained support edges.  It is an in-place path
 object for the minimal support core. -/
@@ -6173,34 +5587,6 @@ inductive SupportDescent (C : Configuration V) :
       (hEdge : (B.childBranch c).SupportEdge C)
       (hTail : SupportDescent C (B.childBranch c) x) :
       SupportDescent C B x
-
-/-- Every positive-support vertex on the root side of a retained edge is joined
-to the edge root by a descent consisting entirely of retained support edges.
-This is the rooted path-closure form of connectedness of the minimal support
-subtree. -/
-theorem supportDescent_of_mem_pos
-    (C : Configuration V) (B : OrientedBranch T)
-    (hEdge : B.SupportEdge C) {x : V}
-    (hx : x ∈ B.vertices) (hxPos : 0 < C x) :
-    SupportDescent C B x := by
-  classical
-  by_cases hxr : x = B.root
-  · subst x
-    exact SupportDescent.root B
-  · rcases B.exists_childBranch_mem_of_mem_vertices_ne_root hx hxr with
-      ⟨c, hxChild⟩
-    have hChildOcc : (B.childBranch c).Occupied C :=
-      ⟨x, hxChild, hxPos⟩
-    have hChildEdge : (B.childBranch c).SupportEdge C :=
-      (B.child_supportEdge_iff_occupied_of_supportEdge C hEdge c).2 hChildOcc
-    exact
-      SupportDescent.child B c hChildEdge
-        (supportDescent_of_mem_pos
-          C (B.childBranch c) hChildEdge hxChild hxPos)
-termination_by B.card
-decreasing_by
-  exact B.childBranch_card_lt _
-
 
 def DefectArrow (C : Configuration V) (B : OrientedBranch T) : Prop :=
   B.SupportEdge C ∧
@@ -6278,7 +5664,6 @@ theorem supportEdge_defectArrow_or_reverse_or_both_neg
       right
       exact ⟨hForwardNeg, lt_of_not_ge hReverse⟩
 
-
 /-- Retained edges whose later weighted edge estimate has a genuine defect
 excess.  Oriented-type edges are defective exactly when the head defect is
 positive; a two-negative edge is defective exactly when at least one endpoint
@@ -6305,8 +5690,6 @@ def DefectiveSupportEdge (C : Configuration V) (B : OrientedBranch T) : Prop :=
 
 end OrientedBranch
 
-
-
 end TreeStack
 
 /- Source module: TreeStack.ForestOwner.lean -/
@@ -6315,8 +5698,6 @@ namespace TreeStack
 namespace OrientedBranch
 
 variable {V : Type*} [Fintype V] {T : FiniteTree V}
-
-
 
 noncomputable def rootedOwner (r : V) (B : OrientedBranch T) : V :=
   if T.graph.dist r B.root = T.graph.dist r B.parent + 1 then
@@ -6454,7 +5835,6 @@ theorem rootedOwner_reverse
     omega
   · simp [rootedOwner, reverseBranch, hReverse]
     omega
-
 
 end OrientedBranch
 
@@ -9383,9 +8763,6 @@ theorem exists_root_auxHeight_le_dist
     exists_global_heightDominatingRoot_from_sourceCarrier
       C ambientRoot hScores R₀ r₀ hConn hDom
 
-
-
-
 end OrientedBranch
 
 end TreeStack
@@ -9662,7 +9039,6 @@ The tree stacking conjecture is due to Tamás Csernák and Lajos Soukup
 (arXiv:2610.09650, Conjecture 5.6). The nontrivial-tree proof is adapted
 from James Fairfax-Ball's TreeStack formalization of his result
 "The stacking number of a tree" (https://arxiv.org/html/2609.31811v2).
-Credit for the registered formulation's proof: @grp06.
 -/
 
 section
