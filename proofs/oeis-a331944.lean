@@ -22,22 +22,22 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331944.main := by
     intro d
     rw [E]
   have E1 : E 1 = 6 := by
-    rw [show (1 : ℕ) = 0 + 1 from rfl, Erec 0, show min (0 + 1) 6 = 1 from rfl]
+    rw [Erec 0]
     norm_num [Finset.sum_range_succ, E0]
   have E2 : E 2 = 6 := by
-    rw [show (2 : ℕ) = 1 + 1 from rfl, Erec 1, show min (1 + 1) 6 = 2 from rfl]
+    rw [Erec 1]
     norm_num [Finset.sum_range_succ, E0, E1]
   have E3 : E 3 = 6 := by
-    rw [show (3 : ℕ) = 2 + 1 from rfl, Erec 2, show min (2 + 1) 6 = 3 from rfl]
+    rw [Erec 2]
     norm_num [Finset.sum_range_succ, E0, E1, E2]
   have E4 : E 4 = 6 := by
-    rw [show (4 : ℕ) = 3 + 1 from rfl, Erec 3, show min (3 + 1) 6 = 4 from rfl]
+    rw [Erec 3]
     norm_num [Finset.sum_range_succ, E0, E1, E2, E3]
   have E5 : E 5 = 6 := by
-    rw [show (5 : ℕ) = 4 + 1 from rfl, Erec 4, show min (4 + 1) 6 = 5 from rfl]
+    rw [Erec 4]
     norm_num [Finset.sum_range_succ, E0, E1, E2, E3, E4]
   have E6 : E 6 = 6 := by
-    rw [show (6 : ℕ) = 5 + 1 from rfl, Erec 5, show min (5 + 1) 6 = 6 from rfl]
+    rw [Erec 5]
     norm_num [Finset.sum_range_succ, E0, E1, E2, E3, E4, E5]
   have Erec6 : ∀ j : ℕ, E (j + 6) =
       (6 + E (j + 5) + E (j + 4) + E (j + 3) + E (j + 2) + E (j + 1) + E j) / 6 := by
@@ -60,11 +60,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331944.main := by
     ring
   have Erec7 : ∀ j : ℕ, E (j + 7) = 7 / 6 * E (j + 6) - 1 / 6 * E j := by
     intro j
-    have h1 : E (j + 7) =
-        (6 + E (j + 6) + E (j + 5) + E (j + 4) + E (j + 3) + E (j + 2) + E (j + 1)) / 6 :=
-      Erec6 (j + 1)
-    have h0 := Erec6 j
-    rw [h1, h0]
+    rw [Erec6 (j + 1), Erec6 j]
     ring
   have hc1 : ∀ n : ℕ, n ≤ 7 → ⌈(6 : ℚ) ^ ((n : ℤ) - 7)⌉ = 1 := by
     intro n hn
@@ -101,28 +97,22 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331944.main := by
     rw [h, E6, E5, E4, E3, E2, E1]
     norm_num
   have E8 : E 8 = 43 / 6 := by
-    have h : E 8 = 7 / 6 * E 7 - 1 / 6 * E 1 := Erec7 1
-    rw [h, E7, E1]
+    rw [Erec7 1, E7, E1]
     norm_num
   have E9 : E 9 = 265 / 36 := by
-    have h : E 9 = 7 / 6 * E 8 - 1 / 6 * E 2 := Erec7 2
-    rw [h, E8, E2]
+    rw [Erec7 2, E8, E2]
     norm_num
   have E10 : E 10 = 1639 / 216 := by
-    have h : E 10 = 7 / 6 * E 9 - 1 / 6 * E 3 := Erec7 3
-    rw [h, E9, E3]
+    rw [Erec7 3, E9, E3]
     norm_num
   have E11 : E 11 = 10177 / 1296 := by
-    have h : E 11 = 7 / 6 * E 10 - 1 / 6 * E 4 := Erec7 4
-    rw [h, E10, E4]
+    rw [Erec7 4, E10, E4]
     norm_num
   have E12 : E 12 = 63463 / 7776 := by
-    have h : E 12 = 7 / 6 * E 11 - 1 / 6 * E 5 := Erec7 5
-    rw [h, E11, E5]
+    rw [Erec7 5, E11, E5]
     norm_num
   have E13 : E 13 = 397585 / 46656 := by
-    have h : E 13 = 7 / 6 * E 12 - 1 / 6 * E 6 := Erec7 6
-    rw [h, E12, E6]
+    rw [Erec7 6, E12, E6]
     norm_num
   have q1 : a 1 = 6 := by rw [ha_small 1 (by norm_num), E1]
   have q2 : a 2 = 6 := by rw [ha_small 2 (by norm_num), E2]
@@ -132,28 +122,22 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a331944.main := by
   have q6 : a 6 = 6 := by rw [ha_small 6 (by norm_num), E6]
   have q7 : a 7 = 7 := by rw [ha_small 7 (by norm_num), E7]
   have q8 : a 8 = 43 := by
-    have h : a 8 = E 8 * (6 : ℚ) ^ 1 := ha7 1
-    rw [h, E8]
+    rw [ha7 1, E8]
     norm_num
   have q9 : a 9 = 265 := by
-    have h : a 9 = E 9 * (6 : ℚ) ^ 2 := ha7 2
-    rw [h, E9]
+    rw [ha7 2, E9]
     norm_num
   have q10 : a 10 = 1639 := by
-    have h : a 10 = E 10 * (6 : ℚ) ^ 3 := ha7 3
-    rw [h, E10]
+    rw [ha7 3, E10]
     norm_num
   have q11 : a 11 = 10177 := by
-    have h : a 11 = E 11 * (6 : ℚ) ^ 4 := ha7 4
-    rw [h, E11]
+    rw [ha7 4, E11]
     norm_num
   have q12 : a 12 = 63463 := by
-    have h : a 12 = E 12 * (6 : ℚ) ^ 5 := ha7 5
-    rw [h, E12]
+    rw [ha7 5, E12]
     norm_num
   have q13 : a 13 = 397585 := by
-    have h : a 13 = E 13 * (6 : ℚ) ^ 6 := ha7 6
-    rw [h, E13]
+    rw [ha7 6, E13]
     norm_num
   obtain ⟨B, hB⟩ : ∃ B : PowerSeries ℚ,
       B = mk (fun n => if n = 0 then (0 : ℚ) else a n) := ⟨_, rfl⟩
