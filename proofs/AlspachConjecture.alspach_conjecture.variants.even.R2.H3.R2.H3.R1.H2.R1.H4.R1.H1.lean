@@ -1,19 +1,29 @@
 import OMAReductions.R_AlspachConjecture_alspach_conjecture_variants_even_R2_H3_R2_H3_R1_H2_R1_H4_R1
 import Mathlib.Combinatorics.SimpleGraph.Circulant
+open Finset Nat Equiv
+open scoped Classical
 
 /-! Even-order cycle decompositions. -/
 
-/- Circulant -/
+/- Circ -/
+/- Ancestor -/
+section
+namespace T
+
+abbrev rep (k d : ℕ) := Multiset.replicate k d
+
+end T
+end
 section
 open SimpleGraph AlspachConjecture
 
-namespace TwoHams
+namespace T
 
-def Circulant (n : ℕ) [NeZero n] (S : Finset ℕ) : SimpleGraph (Fin n) :=
+def Circ (n : ℕ) [NeZero n] (S : Finset ℕ) : SimpleGraph (Fin n) :=
   circulantGraph {d | d.val ∈ S}
 
 open Classical in
-def Realizes {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+def Rlz {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (m : Multiset ℕ) : Prop :=
   ∃ C : Multiset (Cycle G), IsCycleDecomposition G C ∧ lengths C = m
 
@@ -48,7 +58,7 @@ private theorem count_edges [Fintype V] [DecidableEq V] (C : Multiset (Cycle G))
 
 theorem join [Fintype V] [DecidableEq V] {m r : Multiset ℕ} (hg : G ≤ K) (hh : H ≤ K)
     (partition : ∀ e ∈ K.edgeSet, e ∈ H.edgeSet ↔ e ∉ G.edgeSet)
-    (a : Realizes G m) (b : Realizes H r) : Realizes K (m + r) := by
+    (a : Rlz G m) (b : Rlz H r) : Rlz K (m + r) := by
   classical
   obtain ⟨A, hA, rfl⟩ := a
   obtain ⟨B, hB, rfl⟩ := b
@@ -60,14 +70,14 @@ theorem join [Fintype V] [DecidableEq V] {m r : Multiset ℕ} (hg : G ≤ K) (hh
     split_ifs <;> tauto
   · simp [lengths, Multiset.map_map]
 
-end TwoHams
+end T
 end
 
 /- Difference -/
 section
 open SimpleGraph AlspachConjecture Fin.NatCast
 
-namespace TwoHams
+namespace T
 
 variable {n : ℕ} [NeZero n] {S : Finset ℕ}
 
@@ -79,19 +89,19 @@ theorem step_unique {p q : Fin n} {d f : ℕ} (hd : 0 < d ∧ 2*d < n)
     (hf : 0 < f ∧ 2*f < n) (he : stepEdge p d = stepEdge q f) : p = q ∧ d = f := by
   rcases Sym2.eq_iff.mp he with ⟨rfl,h⟩ | ⟨h,h'⟩
   · have hc := congrArg Fin.val (add_left_cancel h)
-    simp only [Fin.val_natCast, Nat.mod_eq_of_lt (show d < n by omega),
-      Nat.mod_eq_of_lt (show f < n by omega)] at hc
+    simp only [Fin.val_natCast, mod_eq_of_lt (show d < n by omega),
+      mod_eq_of_lt (show f < n by omega)] at hc
     exact ⟨rfl,hc⟩
   · have hz : ((f+d : ℕ) : Fin n) = 0 := by
       push_cast
       rw [h, add_assoc] at h'
       exact add_left_cancel (h'.trans (add_zero q).symm)
     have hz' := congrArg Fin.val hz
-    simp only [Fin.val_natCast, Nat.mod_eq_of_lt (show f+d < n by omega), Fin.val_zero] at hz'
+    simp only [Fin.val_natCast, mod_eq_of_lt (show f+d < n by omega), Fin.val_zero] at hz'
     omega
 
-theorem circulant_edge_iff (short : Short n S) (e : Sym2 (Fin n)) :
-    e ∈ (Circulant n S).edgeSet ↔ ∃ d ∈ S, ∃ p : Fin n, e = stepEdge p d := by
+theorem cei (short : Short n S) (e : Sym2 (Fin n)) :
+    e ∈ (Circ n S).edgeSet ↔ ∃ d ∈ S, ∃ p : Fin n, e = stepEdge p d := by
   induction e using Sym2.ind with
   | h a b =>
     change (a ≠ b ∧ ((a-b).val ∈ S ∨ (b-a).val ∈ S)) ↔ _
@@ -101,18 +111,18 @@ theorem circulant_edge_iff (short : Short n S) (e : Sym2 (Fin n)) :
       · exact ⟨_,hba,a,by simp [stepEdge]⟩
     · rintro ⟨d,hd,p,he⟩
       obtain ⟨dp,db⟩ := short d hd
-      have val : ((d : Fin n)).val = d := Nat.mod_eq_of_lt (by omega)
+      have val : ((d : Fin n)).val = d := mod_eq_of_lt (by omega)
       have nz : (d : Fin n) ≠ 0 := by intro hz; rw [hz] at val; simp at val; omega
       rcases Sym2.eq_iff.mp he with ⟨ha,hb⟩|⟨ha,hb⟩ <;> subst a <;> subst b <;> simp_all
 
-end TwoHams
+end T
 end
 
 /- Relabel -/
 section
 open SimpleGraph AlspachConjecture
 
-namespace TwoHams
+namespace T
 
 variable {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
 
@@ -130,7 +140,7 @@ theorem relabel_edges (f : G ≃g H) (c : Cycle G) (e : Sym2 V) :
     fun h => ⟨e,h,rfl⟩⟩
 
 theorem relabel [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
-    (f : G ≃g H) {m : Multiset ℕ} (hm : Realizes G m) : Realizes H m := by
+    (f : G ≃g H) {m : Multiset ℕ} (hm : Rlz G m) : Rlz H m := by
   classical
   obtain ⟨C,hC,rfl⟩ := hm
   refine ⟨C.map (relabelCycle f), ?_, ?_⟩
@@ -146,16 +156,16 @@ theorem relabel [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
       simpa only [Function.comp_def, relabel_edges] using hC s(u,v) hg
   · simp [lengths, Multiset.map_map]
 
-end TwoHams
+end T
 end
 
 /- HamiltonSteps -/
 section
 open SimpleGraph AlspachConjecture Fin.NatCast
 
-namespace TwoHams
+namespace T
 
-private theorem cycle_graph_ham {n : ℕ} (hn : 3 ≤ n) : Realizes (cycleGraph n) {n} := by
+private theorem cycle_graph_ham {n : ℕ} (hn : 3 ≤ n) : Rlz (cycleGraph n) {n} := by
   obtain ⟨k,rfl⟩ : ∃ k, n = k+3 := ⟨n-3,by omega⟩
   classical
   let c : Cycle (cycleGraph (k+3)) := ⟨_,cycleGraph.cycle k,cycleGraph.isCycle_cycle⟩
@@ -182,7 +192,7 @@ private theorem cycle_graph_ham {n : ℕ} (hn : 3 ≤ n) : Realizes (cycleGraph 
 
 variable {n : ℕ} [NeZero n]
 
-private theorem coprime_injective {d : ℕ} (hn : d.Coprime n) :
+private theorem cinj {d : ℕ} (hn : d.Coprime n) :
     Function.Injective (fun x : Fin n => (d : Fin n)*x) := by
   intro x y h
   have hmod : d*x.val ≡ d*y.val [MOD n] := by
@@ -190,23 +200,23 @@ private theorem coprime_injective {d : ℕ} (hn : d.Coprime n) :
     simpa [Nat.ModEq, Fin.val_mul] using h'
   exact Fin.ext ((hmod.cancel_left_of_coprime hn.symm).eq_of_lt_of_lt x.isLt y.isLt)
 
-theorem single_ham {d : ℕ} (hs : 0 < d ∧ 2*d < n) (hd : d.Coprime n) :
-    Realizes (Circulant n {d}) {n} := by
+theorem sgl {d : ℕ} (hs : 0 < d ∧ 2*d < n) (hd : d.Coprime n) :
+    Rlz (Circ n {d}) {n} := by
   let f := fun x : Fin n => (d : Fin n)*x
-  have hi : Function.Injective f := coprime_injective hd
-  have val : ((d : Fin n)).val = d := Nat.mod_eq_of_lt (by omega)
+  have hi : Function.Injective f := cinj hd
+  have val : ((d : Fin n)).val = d := mod_eq_of_lt (by omega)
   have unitVal : (1 : Fin n).val = 1 := by
     change 1 % n = 1
-    exact Nat.mod_eq_of_lt (by omega)
+    exact mod_eq_of_lt (by omega)
   have iffD (x : Fin n) : x.val = d ↔ x = (d : Fin n) := by rw [Fin.ext_iff, val]
   have iffOne (x : Fin n) : x.val = 1 ↔ x = 1 := by rw [Fin.ext_iff, unitVal]
-  let iso : cycleGraph n ≃g Circulant n {d} := {
+  let iso : cycleGraph n ≃g Circ n {d} := {
     toEquiv := Equiv.ofBijective f (Finite.injective_iff_bijective.mp hi)
     map_rel_iff' := by
       intro x y
       change (f x ≠ f y ∧ ((f x-f y).val ∈ ({d} : Finset ℕ) ∨ (f y-f x).val ∈ ({d} : Finset ℕ))) ↔ _
       rw [cycleGraph_adj']
-      simp only [Finset.mem_singleton, iffD, iffOne]
+      simp only [mem_singleton, iffD, iffOne]
       have eq1 (x y : Fin n) : f x - f y = (d : Fin n) ↔ x-y = 1 := by
         change (d : Fin n)*x - (d : Fin n)*y = _ ↔ _
         rw [← mul_sub]
@@ -222,19 +232,19 @@ theorem single_ham {d : ℕ} (hs : 0 < d ∧ 2*d < n) (hd : d.Coprime n) :
         simp_all }
   exact relabel iso (cycle_graph_ham (by omega))
 
-theorem join_jumps {S T : Finset ℕ} (hs : Short n (S ∪ T)) (hd : Disjoint S T)
-    {a b : Multiset ℕ} (ha : Realizes (Circulant n S) a) (hb : Realizes (Circulant n T) b) :
-    Realizes (Circulant n (S ∪ T)) (a+b) := by
+theorem jj {S T : Finset ℕ} (hs : Short n (S ∪ T)) (hd : Disjoint S T)
+    {a b : Multiset ℕ} (ha : Rlz (Circ n S) a) (hb : Rlz (Circ n T) b) :
+    Rlz (Circ n (S ∪ T)) (a+b) := by
   have hS : Short n S := fun d h => hs d (Finset.mem_union_left _ h)
   have hT : Short n T := fun d h => hs d (Finset.mem_union_right _ h)
-  apply join (G := Circulant n S) (H := Circulant n T) _ _ _ ha hb
+  apply join (G := Circ n S) (H := Circ n T) _ _ _ ha hb
   · intro x y h
     exact ⟨h.1, h.2.imp (Finset.mem_union_left _) (Finset.mem_union_left _)⟩
   · intro x y h
     exact ⟨h.1, h.2.imp (Finset.mem_union_right _) (Finset.mem_union_right _)⟩
   · intro e he
-    rw [circulant_edge_iff hS, circulant_edge_iff hT]
-    obtain ⟨d,hd',p,rfl⟩ := (circulant_edge_iff hs _).mp he
+    rw [cei hS, cei hT]
+    obtain ⟨d,hd',p,rfl⟩ := (cei hs _).mp he
     constructor
     · rintro ⟨u,hu,q,hq⟩ ⟨v,hv,r,hr⟩
       have eq := (step_unique (hT u hu) (hS v hv) (hq.symm.trans hr)).2
@@ -243,40 +253,40 @@ theorem join_jumps {S T : Finset ℕ} (hs : Short n (S ∪ T)) (hd : Disjoint S 
       refine ⟨d,?_,p,rfl⟩
       exact (Finset.mem_union.mp hd').resolve_left (fun hx => h ⟨d,hx,p,rfl⟩)
 
-theorem coprime_hams (S : Finset ℕ) (hs : Short n S) (units : ∀ d ∈ S, d.Coprime n) :
-    Realizes (Circulant n S) (Multiset.replicate S.card n) := by
+theorem ch (S : Finset ℕ) (hs : Short n S) (units : ∀ d ∈ S, d.Coprime n) :
+    Rlz (Circ n S) (Multiset.replicate S.card n) := by
   classical
   induction S using Finset.induction_on with
   | empty =>
     refine ⟨0, ?_, by simp [lengths]⟩
     intro e he
-    obtain ⟨_,h,_⟩ := (circulant_edge_iff hs _).mp (mem_edgeFinset.mp he)
+    obtain ⟨_,h,_⟩ := (cei hs _).mp (mem_edgeFinset.mp he)
     simp at h
   | @insert d S h ih =>
-    have sub (k) (hk : k ∈ S) : k ∈ insert d S := Finset.mem_insert_of_mem hk
+    have sub (k) (hk : k ∈ S) : k ∈ insert d S := mem_insert_of_mem hk
     have hb := ih (fun k hk => hs k (sub k hk)) (fun k hk => units k (sub k hk))
-    have ha := single_ham (hs d (Finset.mem_insert_self ..)) (units d (Finset.mem_insert_self ..))
+    have ha := sgl (hs d (mem_insert_self ..)) (units d (mem_insert_self ..))
     have same : {d} ∪ S = insert d S := Finset.singleton_union _ _
     simpa [same, h, Multiset.replicate_succ, Multiset.singleton_add] using
-      join_jumps (same.symm ▸ hs) (Finset.disjoint_singleton_left.mpr h) ha hb
+      jj (same.symm ▸ hs) (Finset.disjoint_singleton_left.mpr h) ha hb
 
-end TwoHams
+end T
 end
 
 /- PrimeOrders -/
 section
 open SimpleGraph
 
-namespace TwoHams
+namespace T
 
 variable {n : ℕ} [NeZero n]
 
-theorem complement_interval (w : ℕ) (_hw : w ≤ n/2) :
-    Circulant n (Finset.Icc (w+1) (n/2)) = (Circulant n (Finset.Icc 1 w))ᶜ := by
+theorem ci (w : ℕ) (_hw : w ≤ n/2) :
+    Circ n (Icc (w+1) (n/2)) = (Circ n (Icc 1 w))ᶜ := by
   ext u v
-  change (u ≠ v ∧ ((u-v).val ∈ Finset.Icc (w+1) (n/2) ∨ (v-u).val ∈ Finset.Icc (w+1) (n/2))) ↔
-    u ≠ v ∧ ¬ (u ≠ v ∧ ((u-v).val ∈ Finset.Icc 1 w ∨ (v-u).val ∈ Finset.Icc 1 w))
-  simp only [Finset.mem_Icc]
+  change (u ≠ v ∧ ((u-v).val ∈ Icc (w+1) (n/2) ∨ (v-u).val ∈ Icc (w+1) (n/2))) ↔
+    u ≠ v ∧ ¬ (u ≠ v ∧ ((u-v).val ∈ Icc 1 w ∨ (v-u).val ∈ Icc 1 w))
+  simp only [mem_Icc]
   rcases lt_trichotomy u v with h|rfl|h
   · rw [Fin.coe_sub_iff_lt.mpr h, Fin.coe_sub_iff_le.mpr h.le]
     have := u.isLt
@@ -289,91 +299,83 @@ theorem complement_interval (w : ℕ) (_hw : w ≤ n/2) :
     omega
 
 def ConsecutivePairs (n : ℕ) [NeZero n] := ∀ d : ℕ, 0 < d → 2*(d+1) < n →
-  Realizes (Circulant n {d,d+1}) (Multiset.replicate 2 n)
+  Rlz (Circ n {d,d+1}) (rep 2 n)
 
-end TwoHams
+end T
 end
 
-/- Ancestor -/
-section
-namespace TwoHams
-
-abbrev rep (k d : ℕ) := Multiset.replicate k d
-
-end TwoHams
-end
 
 /- SmallSpec -/
 section
-namespace TwoHams
+namespace T
 
 def jumps (w : ℕ) : Finset ℕ :=
-  if w = 5 ∨ w = 6 then insert (w+1) (Finset.Icc 1 (w-1)) else Finset.Icc 1 w
+  if w = 5 ∨ w = 6 then insert (w+1) (Icc 1 (w-1)) else Icc 1 w
 
-end TwoHams
+end T
 end
 
 /- PrimeComplements -/
 section
 open SimpleGraph
 
-namespace TwoHams
+namespace T
 
-end TwoHams
+end T
 end
 
 /- TrianglePairTails -/
 section
 open SimpleGraph
 
-namespace TwoHams
+namespace T
 
-theorem even_interval_hams {n : ℕ} [NeZero n] (pairs : ConsecutivePairs n)
+theorem eih {n : ℕ} [NeZero n] (pairs : ConsecutivePairs n)
     (b t : ℕ) (room : 2*(b+2*t) < n) :
-    Realizes (Circulant n (Finset.Icc (b+1) (b+2*t))) (rep (2*t) n) := by
+    Rlz (Circ n (Icc (b+1) (b+2*t))) (rep (2*t) n) := by
   induction t with
   | zero =>
-    have empty : Finset.Icc (b+1) (b+2*0) = ∅ := Finset.Icc_eq_empty_of_lt (by omega)
-    simpa [empty,rep] using coprime_hams (n := n) ∅ (by simp [Short]) (by simp)
+    have empty : Icc (b+1) (b+2*0) = ∅ := Icc_eq_empty_of_lt (by omega)
+    simpa [empty,rep] using ch (n := n) ∅ (by simp [Short]) (by simp)
   | succ t ih =>
     let d := b+2*t+1
-    let A := Finset.Icc (b+1) (b+2*t)
-    have split : A ∪ {d,d+1} = Finset.Icc (b+1) (b+2*(t+1)) := by
+    let A := Icc (b+1) (b+2*t)
+    have split : A ∪ {d,d+1} = Icc (b+1) (b+2*(t+1)) := by
       ext x
-      simp only [A,d,Finset.mem_union,Finset.mem_insert,Finset.mem_singleton,Finset.mem_Icc]
+      simp only [A,d,Finset.mem_union,mem_insert,mem_singleton,mem_Icc]
       omega
     have short : Short n (A ∪ {d,d+1}) := by
       rw [split]
       intro x hx
-      obtain ⟨_,_⟩ := Finset.mem_Icc.mp hx
+      obtain ⟨_,_⟩ := mem_Icc.mp hx
       omega
     have disj : Disjoint A {d,d+1} := by
       rw [Finset.disjoint_left]
       intro x hx hi
-      have := (Finset.mem_Icc.mp hx).2
-      simp only [d,Finset.mem_insert,Finset.mem_singleton] at hi
+      have := (mem_Icc.mp hx).2
+      simp only [d,mem_insert,mem_singleton] at hi
       omega
-    have both := join_jumps short disj (ih (by omega))
+    have both := jj short disj (ih (by omega))
       (pairs d (by dsimp [d]; omega) (by dsimp [d]; omega))
     rw [split] at both
     simpa only [rep,← Multiset.replicate_add,Nat.mul_succ] using both
 
-end TwoHams
+end T
 end
 
 /- FoldedBlock -/
 section
 open SimpleGraph
 
-namespace TwoHams
+namespace T
 
-def blockStep (k a b : ℕ) : Prop :=
+def bS (k a b : ℕ) : Prop :=
   a+2 = b ∨ (a+1 = b ∧ (a = 0 ∨ b+1 = k))
 
-def blockGraph (k : ℕ) : SimpleGraph (Fin k) where
-  Adj a b := blockStep k a.val b.val ∨ blockStep k b.val a.val
+def bG (k : ℕ) : SimpleGraph (Fin k) where
+  Adj a b := bS k a.val b.val ∨ bS k b.val a.val
   symm.symm _ _ := Or.symm
-  loopless := ⟨fun a h => by simp [blockStep] at h⟩
+  loopless := ⟨fun a h => by simp [bS] at h⟩
 
 private def foldIndex {k : ℕ} (i : Fin k) : Fin k :=
   ⟨if 2*i.val < k then 2*i.val else 2*k-1-2*i.val, by
@@ -389,17 +391,17 @@ private theorem fold_injective {k : ℕ} : Function.Injective (@foldIndex k) := 
   apply Fin.ext
   split at h <;> split at h <;> omega
 
-noncomputable def blockIso (k : ℕ) (hk : 3 ≤ k) : cycleGraph k ≃g blockGraph k where
+noncomputable def blockIso (k : ℕ) (hk : 3 ≤ k) : cycleGraph k ≃g bG k where
   toEquiv := Equiv.ofBijective foldIndex (Finite.injective_iff_bijective.mp fold_injective)
   map_rel_iff' := by
     let : NeZero k := ⟨by omega⟩
     intro i j
-    change (blockStep k (foldIndex i).val (foldIndex j).val ∨
-      blockStep k (foldIndex j).val (foldIndex i).val) ↔ _
+    change (bS k (foldIndex i).val (foldIndex j).val ∨
+      bS k (foldIndex j).val (foldIndex i).val) ↔ _
     rw [cycleGraph_adj']
     have hi := i.isLt
     have hj := j.isLt
-    simp only [foldIndex,blockStep]
+    simp only [foldIndex,bS]
     rcases lt_trichotomy i j with h | rfl | h
     · rw [Fin.coe_sub_iff_lt.mpr h,Fin.coe_sub_iff_le.mpr h.le]
       have : i.val < j.val := h
@@ -409,16 +411,16 @@ noncomputable def blockIso (k : ℕ) (hk : 3 ≤ k) : cycleGraph k ≃g blockGra
       have : j.val < i.val := h
       split_ifs <;> omega
 
-theorem folded_block_cycle (k : ℕ) (hk : 3 ≤ k) : Realizes (blockGraph k) {k} := by
+theorem fbc (k : ℕ) (hk : 3 ≤ k) : Rlz (bG k) {k} := by
   obtain ⟨a,rfl⟩ : ∃ a, k = a+3 := ⟨k-3,by omega⟩
   let n := a+3
   have sh : 0 < 1 ∧ 2*1 < n := by dsimp [n]; omega
-  have one := single_ham sh (Nat.coprime_one_left n)
-  have eq : Circulant n {1} = cycleGraph n := by
+  have one := sgl sh (Nat.coprime_one_left n)
+  have eq : Circ n {1} = cycleGraph n := by
     ext i j
     change (i ≠ j ∧ ((i-j).val ∈ ({1} : Finset ℕ) ∨ (j-i).val ∈ ({1} : Finset ℕ))) ↔ _
     rw [cycleGraph_adj']
-    simp only [Finset.mem_singleton]
+    simp only [mem_singleton]
     constructor
     · exact And.right
     · intro h
@@ -426,13 +428,13 @@ theorem folded_block_cycle (k : ℕ) (hk : 3 ≤ k) : Realizes (blockGraph k) {k
   rw [eq] at one
   exact relabel (blockIso n hk) one
 
-end TwoHams
+end T
 end
 
 /- EvenPrism -/
 section
 open SimpleGraph
-namespace TwoHams.Prism
+namespace T.Prism
 private def slot (m i : ℕ) := i/2 + if i%4=0 ∨ i%4=3 then 0 else m
 
 private noncomputable def perm (m : ℕ) : Fin (2*m) ≃ Fin (2*m) :=
@@ -474,11 +476,11 @@ theorem perfect {m : ℕ} (hm : 3 ≤ m) : (matching hm).IsPerfectMatching := by
   exact ⟨⟨mate m x.val,by unfold mate; split_ifs <;> omega⟩,rfl,fun y h => Fin.ext (show mate m x.val=y.val from h).symm⟩
 
 private theorem adj_top {m : ℕ} [NeZero (2*m)] (hm : 3 ≤ m) (u v : Fin (2*m)) :
-    (Circulant (2*m) {m-1,m}).Adj u v ↔
+    (Circ (2*m) {m-1,m}).Adj u v ↔
     u.val+m-1=v.val ∨ v.val+m-1=u.val ∨ u.val+m=v.val ∨ v.val+m=u.val ∨
     u.val+m+1=v.val ∨ v.val+m+1=u.val := by
   change (u≠v ∧ ((u-v).val ∈ ({m-1,m} : Finset ℕ) ∨ (v-u).val ∈ ({m-1,m} : Finset ℕ))) ↔ _
-  simp only [Finset.mem_insert,Finset.mem_singleton,ne_eq,Fin.ext_iff]
+  simp only [mem_insert,mem_singleton,ne_eq,Fin.ext_iff]
   have := u.isLt
   have := v.isLt
   rcases lt_or_ge u v with lt|le
@@ -492,7 +494,7 @@ private theorem adj_top {m : ℕ} [NeZero (2*m)] (hm : 3 ≤ m) (u v : Fin (2*m)
     · simp; omega
 
 theorem incl {m : ℕ} [NeZero (2*m)] (hm : 3 ≤ m) :
-    (matching hm).spanningCoe ≤ Circulant (2*m) {m-1,m} := by
+    (matching hm).spanningCoe ≤ Circ (2*m) {m-1,m} := by
   intro x y h
   rw [adj_top hm]
   change mate m x.val=y.val at h
@@ -501,33 +503,33 @@ theorem incl {m : ℕ} [NeZero (2*m)] (hm : 3 ≤ m) :
 
 set_option maxHeartbeats 3000000 in
 theorem hamilton {m : ℕ} [NeZero (2*m)] (hm : 3 ≤ m) :
-    Realizes (Circulant (2*m) {m-1,m} \ (matching hm).spanningCoe) {2*m} := by
-  apply relabel _ (folded_block_cycle (2*m) (by omega))
+    Rlz (Circ (2*m) {m-1,m} \ (matching hm).spanningCoe) {2*m} := by
+  apply relabel _ (fbc (2*m) (by omega))
   refine {toEquiv := perm m, map_rel_iff' := ?_}
   intro i j
-  change ((Circulant (2*m) {m-1,m}).Adj (perm m i) (perm m j) ∧
-    ¬mate m (slot m i.val)=slot m j.val) ↔ blockStep (2*m) i.val j.val ∨ blockStep (2*m) j.val i.val
+  change ((Circ (2*m) {m-1,m}).Adj (perm m i) (perm m j) ∧
+    ¬mate m (slot m i.val)=slot m j.val) ↔ bS (2*m) i.val j.val ∨ bS (2*m) j.val i.val
   rw [adj_top hm]
   change ((slot m i.val+m-1=slot m j.val ∨ slot m j.val+m-1=slot m i.val ∨
     slot m i.val+m=slot m j.val ∨ slot m j.val+m=slot m i.val ∨
     slot m i.val+m+1=slot m j.val ∨ slot m j.val+m+1=slot m i.val) ∧ _) ↔ _
   have := i.isLt
   have := j.isLt
-  unfold slot mate blockStep
+  unfold slot mate bS
   split_ifs <;> omega
 
-end TwoHams.Prism
+end T.Prism
 end
 
 /- CycleColoring -/
 section
 open SimpleGraph AlspachConjecture
 
-namespace TwoHams
+namespace T
 
-theorem connected_two_regular {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
+theorem ctr {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X]
     (G : SimpleGraph X) (conn : ∀ x y, G.Reachable x y)
-    (degree : ∀ x, (G.neighborSet x).ncard=2) : Realizes G {Fintype.card X} := by
+    (degree : ∀ x, (G.neighborSet x).ncard=2) : Rlz G {Fintype.card X} := by
   classical
   let x : X := Classical.choice inferInstance
   let cc := G.connectedComponentMk x
@@ -558,14 +560,14 @@ theorem connected_two_regular {X : Type*} [Fintype X] [DecidableEq X] [Nonempty 
     change p.length=Fintype.card X
     omega
 
-namespace Cayley
+namespace C
 
 variable {X : Type*}
 
-def OneOrbit (a : Equiv.Perm X) : Prop :=
+def OO (a : Perm X) : Prop :=
   ∀ (P : X → Prop), (∀ x, P x ↔ P (a x)) → ∀ x y, P x ↔ P y
 
-theorem OneOrbit.forward [Finite X] {a : Equiv.Perm X} (o : OneOrbit a)
+theorem OO.forward [Finite X] {a : Perm X} (o : OO a)
     {P : X → Prop} (step : ∀ x, P x → P (a x)) {x : X} (start : P x) (y : X) : P y := by
   let f (z : Subtype P) : Subtype P := ⟨a z.val,step _ z.property⟩
   have inj : Function.Injective f := fun _ _ h => Subtype.ext (a.injective (congrArg Subtype.val h))
@@ -574,32 +576,32 @@ theorem OneOrbit.forward [Finite X] {a : Equiv.Perm X} (o : OneOrbit a)
     exact a.injective (congrArg Subtype.val eq) ▸ v.property
   exact (o P (fun z => ⟨step z,rev z⟩) x y).mp start
 
-theorem OneOrbit.symm {a : Equiv.Perm X} (o : OneOrbit a) : OneOrbit a.symm :=
+theorem OO.symm {a : Perm X} (o : OO a) : OO a.symm :=
   fun P s => o P (fun x => by simpa using (s (a x)).symm)
 
 def bit (b : Bool) := if b then 1 else 0
 
-structure Coloring (a b : Equiv.Perm X) where
+structure Col (a b : Perm X) where
   ca : X → Bool
   cb : X → Bool
   degree : ∀ x, bit (ca x)+bit (ca (a.symm x))+bit (cb x)+bit (cb (b.symm x))=2
   spans : ∀ (k : Bool) (P : X → Prop), (∀ x, ca x=k → (P x ↔ P (a x))) →
     (∀ x, cb x=k → (P x ↔ P (b x))) → ∀ x y, P x ↔ P y
 
-end Cayley
-end TwoHams
+end C
+end T
 end
 
 /- SheetLift -/
 section
-namespace TwoHams.Cayley
+namespace T.C
 
 variable {Y : Type*}
 
-def incoming (r : ℕ) (tw : Equiv.Perm Y) (h : ℕ → Y → Bool) (i : ℕ) (y : Y) :=
+def incoming (r : ℕ) (tw : Perm Y) (h : ℕ → Y → Bool) (i : ℕ) (y : Y) :=
   if i=0 then h (r-1) (tw.symm y) else h (i-1) y
 
-structure Sheet (r : ℕ) (u tw : Equiv.Perm Y) where
+structure Sh (r : ℕ) (u tw : Perm Y) where
   h : ℕ → Y → Bool
   v : ℕ → Y → Bool
   degree : ∀ i < r, ∀ y, bit (h i y)+bit (incoming r tw h i y)+bit (v i y)+bit (v i (u.symm y))=2
@@ -610,9 +612,9 @@ structure Sheet (r : ℕ) (u tw : Equiv.Perm Y) where
     (∀ i<r, ∀ y, v i y=k → (P i y ↔ P i (u y))) →
     ∀ i<r, ∀ j<r, ∀ x y, P i x ↔ P j y
 
-theorem Sheet.extend [Finite Y] {r : ℕ} {u tw : Equiv.Perm Y} (S : Sheet r u tw)
-    (hr : 0<r) (orbit : OneOrbit u) :
-    ∃ T : Sheet (r+2) u tw, ∀ i<r, ∀ y, T.v i y=S.v i y := by
+theorem Sh.extend [Finite Y] {r : ℕ} {u tw : Perm Y} (S : Sh r u tw)
+    (hr : 0<r) (orbit : OO u) :
+    ∃ T : Sh (r+2) u tw, ∀ i<r, ∀ y, T.v i y=S.v i y := by
   let cut := S.h (r-1)
   let H i y := if i<r then S.h i y else if i=r then cut (u y) else cut y
   let V i y := if i<r then S.v i y else !(cut (u y))
@@ -681,16 +683,16 @@ theorem Sheet.extend [Finite Y] {r : ℕ} {u tw : Equiv.Perm Y} (S : Sheet r u t
     intro i hi j hj x y
     exact (all i hi x).trans (all j hj y).symm
 
-end TwoHams.Cayley
+end T.C
 end
 
 /- CyclicLayers -/
 section
-namespace TwoHams.Cayley
+namespace T.C
 
 variable {X : Type*}
 
-def layer (r : ℕ) (hr : 0<r) (tw : Equiv.Perm X) : Equiv.Perm (Fin r × X) where
+def layer (r : ℕ) (hr : 0<r) (tw : Perm X) : Perm (Fin r × X) where
   toFun p := if h : p.1.val+1<r then (⟨p.1.val+1,h⟩,p.2) else (⟨0,hr⟩,tw p.2)
   invFun p := if h : 0<p.1.val then (⟨p.1.val-1,by omega⟩,p.2) else (⟨r-1,by omega⟩,tw.symm p.2)
   left_inv := by
@@ -704,10 +706,10 @@ def layer (r : ℕ) (hr : 0<r) (tw : Equiv.Perm X) : Equiv.Perm (Fin r × X) whe
     · simp [h,show i-1+1=i by omega,hi]
     · simp [show r-1+1=r by omega,show i=0 by omega]
 
-def along (r : ℕ) (u : Equiv.Perm X) : Equiv.Perm (Fin r × X) := Equiv.prodCongr (Equiv.refl _) u
+def along (r : ℕ) (u : Perm X) : Perm (Fin r × X) := Equiv.prodCongr (Equiv.refl _) u
 
-theorem layer_oneOrbit {r : ℕ} (hr : 0<r) {tw : Equiv.Perm X} (orb : OneOrbit tw) :
-    OneOrbit (layer r hr tw) := by
+theorem loo {r : ℕ} (hr : 0<r) {tw : Perm X} (orb : OO tw) :
+    OO (layer r hr tw) := by
   intro P step
   let z : Fin r := ⟨0,hr⟩
   have row (i : ℕ) (hi : i<r) (x : X) : P (⟨i,hi⟩,x) ↔ P (z,x) := by
@@ -722,8 +724,8 @@ theorem layer_oneOrbit {r : ℕ} (hr : 0<r) {tw : Equiv.Perm X} (orb : OneOrbit 
   rintro ⟨i,x⟩ ⟨j,y⟩
   exact (row _ i.isLt x).trans ((orb _ s x y).trans (row _ j.isLt y).symm)
 
-def Sheet.coloring {r : ℕ} (hr : 0<r) {u tw : Equiv.Perm X} (S : Sheet r u tw) :
-    Coloring (layer r hr tw) (along r u) := by
+def Sh.coloring {r : ℕ} (hr : 0<r) {u tw : Perm X} (S : Sh r u tw) :
+    Col (layer r hr tw) (along r u) := by
   refine ⟨fun p => S.h p.1.val p.2,fun p => S.v p.1.val p.2,?_,?_⟩
   · rintro ⟨⟨i,hi⟩,x⟩
     have e := S.degree i hi x
@@ -748,10 +750,10 @@ def Sheet.coloring {r : ℕ} (hr : 0<r) {u tw : Equiv.Perm X} (S : Sheet r u tw)
       rw [iffQ _ ht,iffQ _ ht]
       exact ver (⟨t,ht⟩,x) col
 
-theorem Sheet.more [Finite X] {r s : ℕ} (hr : 0<r) {u tw : Equiv.Perm X} (S : Sheet r u tw)
-    (orbit : OneOrbit u) (how : s=r+2*((s-r)/2)) :
-    ∃ T : Sheet s u tw, ∀ i<r, ∀ y, T.v i y=S.v i y := by
-  suffices ∀ k, ∃ T : Sheet (r+2*k) u tw, ∀ i<r, ∀ y, T.v i y=S.v i y by
+theorem Sh.more [Finite X] {r s : ℕ} (hr : 0<r) {u tw : Perm X} (S : Sh r u tw)
+    (orbit : OO u) (how : s=r+2*((s-r)/2)) :
+    ∃ T : Sh s u tw, ∀ i<r, ∀ y, T.v i y=S.v i y := by
+  suffices ∀ k, ∃ T : Sh (r+2*k) u tw, ∀ i<r, ∀ y, T.v i y=S.v i y by
     exact how.symm ▸ this ((s-r)/2)
   intro k
   induction k with
@@ -761,8 +763,8 @@ theorem Sheet.more [Finite X] {r s : ℕ} (hr : 0<r) {u tw : Equiv.Perm X} (S : 
     obtain ⟨U,hU⟩ := T.extend (by omega) orbit
     exact ⟨U,fun i hi y => (hU i (by omega) y).trans (hT i hi y)⟩
 
-def Coloring.single {a b : Equiv.Perm X} (C : Coloring a b) (seam : ∀ k, ∃ x, C.ca x=k) :
-    Sheet 1 b a where
+def Col.single {a b : Perm X} (C : Col a b) (seam : ∀ k, ∃ x, C.ca x=k) :
+    Sh 1 b a where
   h _ := C.ca
   v _ := C.cb
   degree i hi x := by
@@ -775,22 +777,22 @@ def Coloring.single {a b : Equiv.Perm X} (C : Coloring a b) (seam : ∀ k, ∃ x
     subst i j
     exact C.spans k (P 0) wrap (ver 0 (by decide)) x y
 
-def Coloring.swap {a b : Equiv.Perm X} (C : Coloring a b) : Coloring b a where
+def Col.swap {a b : Perm X} (C : Col a b) : Col b a where
   ca := C.cb
   cb := C.ca
   degree x := by have := C.degree x; omega
   spans k P v h := C.spans k P h v
 
-end TwoHams.Cayley
+end T.C
 end
 
 /- CoreSwitch -/
 section
-namespace TwoHams.Cayley
+namespace T.C
 
 variable {X : Type*} [Finite X] [DecidableEq X]
 
-private theorem switch_connected (a b : Equiv.Perm X) (orb : OneOrbit a) (x : X)
+private theorem switch_connected (a b : Perm X) (orb : OO a) (x : X)
     (P : X → Prop) (hor : ∀ y, y ≠ x → y ≠ b x → (P y ↔ P (a y)))
     (link : P x ↔ P (b x)) (y z : X) : P y ↔ P z := by
   let E v := P v ↔ P x
@@ -803,37 +805,37 @@ private theorem switch_connected (a b : Equiv.Perm X) (orb : OneOrbit a) (x : X)
     simpa using h.trans (by simpa using hv : P (a (a.symm v)) ↔ P x)
   exact (orb.symm.forward back (x:=x) Iff.rfl y).trans (orb.symm.forward back (x:=x) Iff.rfl z).symm
 
-end TwoHams.Cayley
+end T.C
 end
 
 /- LayerTransport -/
 section
-namespace TwoHams.Cayley
+namespace T.C
 
 variable {X Y : Type*}
 
-def Coloring.pull {a b : Equiv.Perm X} {u v : Equiv.Perm Y} (C : Coloring u v) (f : X ≃ Y)
-    (ha : ∀ x, f (a x)=u (f x)) (hb : ∀ x, f (b x)=v (f x)) : Coloring a b where
+def Col.pull {a b : Perm X} {u v : Perm Y} (C : Col u v) (f : X ≃ Y)
+    (ha : ∀ x, f (a x)=u (f x)) (hb : ∀ x, f (b x)=v (f x)) : Col a b where
   ca x := C.ca (f x)
   cb x := C.cb (f x)
   degree x := by
-    have back (g : Equiv.Perm X) (w : Equiv.Perm Y) (h : ∀ y, f (g y)=w (f y)) :
+    have back (g : Perm X) (w : Perm Y) (h : ∀ y, f (g y)=w (f y)) :
         f (g.symm x)=w.symm (f x) := by
       apply w.injective
       simpa using (h (g.symm x)).symm
     simpa [back a u ha,back b v hb] using C.degree (f x)
   spans k P h v' x y := by
     let Q y := P (f.symm y)
-    have step (g : Equiv.Perm X) (w : Equiv.Perm Y) (c : Y → Bool)
+    have step (g : Perm X) (w : Perm Y) (c : Y → Bool)
         (eq : ∀ y, f (g y)=w (f y)) (s : ∀ y, c (f y)=k → (P y ↔ P (g y))) (z : Y)
         (hz : c z=k) : Q z ↔ Q (w z) := by
       obtain ⟨t,rfl⟩ := f.surjective z
       simpa [Q,← eq] using s t hz
     simpa [Q] using C.spans k Q (step a u C.ca ha h) (step b v C.cb hb v') (f x) (f y)
 
-def Coloring.toSheet {r : ℕ} (hr : 0<r) {tw u : Equiv.Perm X}
-    (C : Coloring (layer r hr tw) (along r u))
-    (seam : ∀ k, ∃ x, C.ca (⟨r-1,by omega⟩,x)=k) : Sheet r u tw where
+def Col.toSheet {r : ℕ} (hr : 0<r) {tw u : Perm X}
+    (C : Col (layer r hr tw) (along r u))
+    (seam : ∀ k, ∃ x, C.ca (⟨r-1,by omega⟩,x)=k) : Sh r u tw where
   h i x := if h : i<r then C.ca (⟨i,h⟩,x) else false
   v i x := if h : i<r then C.cb (⟨i,h⟩,x) else false
   degree i hi x := by
@@ -854,12 +856,12 @@ def Coloring.toSheet {r : ℕ} (hr : 0<r) {tw u : Equiv.Perm X}
     · rintro ⟨⟨i,hi⟩,z⟩ col
       exact v i hi z (by simpa [hi] using col)
 
-end TwoHams.Cayley
+end T.C
 end
 
 /- TorusBase -/
 section
-namespace TwoHams.Cayley
+namespace T.C
 
 variable {X : Type*}
 
@@ -869,32 +871,32 @@ private def flip {r s : ℕ} : (Fin s × Fin r × X) ≃ (Fin r × Fin s × X) w
   left_inv _ := rfl
   right_inv _ := rfl
 
-private theorem transpose_first {r s : ℕ} (hs : 0<s) (b : Equiv.Perm X) (p : Fin s × Fin r × X) :
+private theorem transpose_first {r s : ℕ} (hs : 0<s) (b : Perm X) (p : Fin s × Fin r × X) :
     flip (layer s hs (along r b) p)=along r (layer s hs b) (flip p) := by
   rcases p with ⟨i,j,x⟩
   by_cases h : i.val+1<s <;> simp [flip,layer,along,h]
 
-private theorem transpose_second {r s : ℕ} (hr : 0<r) (a : Equiv.Perm X) (p : Fin s × Fin r × X) :
+private theorem transpose_second {r s : ℕ} (hr : 0<r) (a : Perm X) (p : Fin s × Fin r × X) :
     flip (along s (layer r hr a) p)=layer r hr (along s a) (flip p) := by
   rcases p with ⟨i,j,x⟩
   by_cases h : j.val+1<r <;> simp [flip,layer,along,h]
 
-end TwoHams.Cayley
+end T.C
 end
 
 /- LayerCoordinates -/
 section
-namespace TwoHams.Cayley
+namespace T.C
 
 open Fin.NatCast
 
-def move {n : ℕ} [NeZero n] (d : ℕ) : Equiv.Perm (Fin n) where
+def move {n : ℕ} [NeZero n] (d : ℕ) : Perm (Fin n) where
   toFun x := x+(d : Fin n)
   invFun x := x-(d : Fin n)
   left_inv _ := add_sub_cancel_right ..
   right_inv _ := sub_add_cancel ..
 
-theorem move_oneOrbit {n d : ℕ} [NeZero n] (hd : d.Coprime n) : OneOrbit (move (n:=n) d) := by
+theorem moo {n d : ℕ} [NeZero n] (hd : d.Coprime n) : OO (move (n:=n) d) := by
   have inj : Function.Injective (fun x : Fin n => (d : Fin n)*x) := by
     intro x y he
     have mod : d*x.val ≡ d*y.val [MOD n] := by simpa [Nat.ModEq,Fin.val_mul] using congrArg Fin.val he
@@ -911,7 +913,7 @@ theorem move_oneOrbit {n d : ℕ} [NeZero n] (hd : d.Coprime n) : OneOrbit (move
   intro x y
   exact (atFin x).trans (atFin y).symm
 
-theorem coordinate_equiv {n r s m a b d : ℕ} [NeZero n] [NeZero m] (hr : 0<r) (hs : 0<s)
+theorem coe {n r s m a b d : ℕ} [NeZero n] [NeZero m] (hr : 0<r) (hs : 0<s)
     (order : r*s*m=n) (da : s*a=d) (db : r*b=d+1) :
     ∃ f : (Fin s × Fin r × Fin m) ≃ Fin n,
       (∀ p, f (layer s hs (along r (move b)) p)=move (d+1) (f p)) ∧
@@ -961,34 +963,34 @@ theorem coordinate_equiv {n r s m a b d : ℕ} [NeZero n] [NeZero m] (hr : 0<r) 
       rw [v,eq]
       simp [move,add_assoc]
     let p : Fin s × Fin r × Fin m := (⟨0,hs⟩,⟨0,hr⟩,0)
-    exact (move_oneOrbit (n:=n) (d:=1) (by simp)).forward step (x:=F p) ⟨p,rfl⟩
+    exact (moo (n:=n) (d:=1) (by simp)).forward step (x:=F p) ⟨p,rfl⟩
   have bij := (Fintype.bijective_iff_surjective_and_card F).mpr ⟨surj,by simp; nlinarith only [order]⟩
   exact ⟨Equiv.ofBijective F bij,v,u⟩
 
-end TwoHams.Cayley
+end T.C
 end
 
 /- EvenCayleySeeds -/
 section
-namespace TwoHams.Cayley
+namespace T.C
 
-private def edgeOK {X : Type*} [DecidableEq X] (a b : Equiv.Perm X) (h v : X → Bool)
+private def edgeOK {X : Type*} [DecidableEq X] (a b : Perm X) (h v : X → Bool)
     (k : Bool) (x y : X) : Bool :=
   (h x==k && a x==y) || (h y==k && a y==x) ||
   (v x==k && b x==y) || (v y==k && b y==x)
 
-private def from_paths {X : Type*} [DecidableEq X] (a b : Equiv.Perm X)
+private def from_paths {X : Type*} [DecidableEq X] (a b : Perm X)
     (h v : X → Bool) (path : Bool → Fin 12 → X)
     (degree : ∀ x, bit (h x)+bit (h (a.symm x))+bit (v x)+bit (v (b.symm x))=2)
     (onto : ∀ k x, ∃ i, path k i=x)
-    (steps : ∀ k i, edgeOK a b h v k (path k i) (path k (i+1))) : Coloring a b where
+    (steps : ∀ k i, edgeOK a b h v k (path k i) (path k (i+1))) : Col a b where
   ca := h
   cb := v
   degree := degree
   spans k P hor ver x y := by
     obtain ⟨i,rfl⟩ := onto k x
     obtain ⟨j,rfl⟩ := onto k y
-    apply move_oneOrbit (n:=12) (d:=1) (by decide) (fun i => P (path k i)) _ i j
+    apply moo (n:=12) (d:=1) (by decide) (fun i => P (path k i)) _ i j
     intro i
     change P (path k i) ↔ P (path k (i+1))
     have ok := steps k i
@@ -1002,19 +1004,19 @@ private def from_paths {X : Type*} [DecidableEq X] (a b : Equiv.Perm X)
 private theorem grow_core {X : Type*} [Finite X]
     {r₀ s₀ r s : ℕ} (rpos : 0 < r₀) (spos : 0 < s₀)
     (rhow : r=r₀+2*((r-r₀)/2)) (showS : s=s₀+2*((s-s₀)/2))
-    {a b : Equiv.Perm X} (oa : OneOrbit a) (ob : OneOrbit b)
-    (D : Coloring (layer r₀ rpos (along s₀ a)) (along r₀ (layer s₀ spos b)))
+    {a b : Perm X} (oa : OO a) (ob : OO b)
+    (D : Col (layer r₀ rpos (along s₀ a)) (along r₀ (layer s₀ spos b)))
     (cm : ∀ k, ∃ y, D.ca (⟨r₀-1,by omega⟩,y)=k)
     (cross : ∀ k, ∃ i : Fin r₀, ∃ y, D.cb (i,⟨s₀-1,by omega⟩,y)=k) :
-    Nonempty (Coloring (layer s (by omega) (along r b)) (along s (layer r (by omega) a))) := by
-  obtain ⟨T,keep⟩ := (D.toSheet _ cm).more rpos (layer_oneOrbit _ ob) rhow
+    Nonempty (Col (layer s (by omega) (along r b)) (along s (layer r (by omega) a))) := by
+  obtain ⟨T,keep⟩ := (D.toSheet _ cm).more rpos (loo _ ob) rhow
   let E := ((T.coloring (by omega)).swap).pull flip (transpose_first _ b) (transpose_second _ a)
   have seam (k) : ∃ p, E.ca (⟨s₀-1,by omega⟩,p)=k := by
     obtain ⟨i,y,h⟩ := cross k
     refine ⟨(⟨i.val,by have := i.isLt; omega⟩,y),?_⟩
     change T.v i.val (⟨s₀-1,by omega⟩,y)=k
-    exact (keep _ i.isLt _).trans (by simpa [Coloring.toSheet] using h)
-  obtain ⟨U,_⟩ := (E.toSheet _ seam).more spos (layer_oneOrbit _ oa) showS
+    exact (keep _ i.isLt _).trans (by simpa [Col.toSheet] using h)
+  obtain ⟨U,_⟩ := (E.toSheet _ seam).more spos (loo _ oa) showS
   exact ⟨U.coloring (by omega)⟩
 
 namespace Seed1
@@ -1028,15 +1030,15 @@ private def v (x : X) : Bool := (2646 : ℕ).testBit ((x.1.val*3+x.2.1.val)*1+x.
 private def path0 : Fin 12 → X := ![(0,0,0),(3,0,0),(2,0,0),(2,2,0),(2,1,0),(3,1,0),(3,2,0),(0,2,0),(1,2,0),(1,0,0),(1,1,0),(0,1,0)]
 private def path1 : Fin 12 → X := ![(0,0,0),(1,0,0),(2,0,0),(2,1,0),(1,1,0),(1,2,0),(2,2,0),(3,2,0),(3,0,0),(3,1,0),(0,1,0),(0,2,0)]
 
-private def cols : Coloring A B := from_paths A B h v (fun k => if k then path1 else path0)
+private def cols : Col A B := from_paths A B h v (fun k => if k then path1 else path0)
   (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem extend {r s : ℕ} (re : Even r) (so : Odd s) (hr : 4 ≤ r) (hs : 3 ≤ s) :
-    Nonempty (Coloring (layer s (by omega) (along r a)) (along s (layer r (by omega) a))) := by
+    Nonempty (Col (layer s (by omega) (along r a)) (along s (layer r (by omega) a))) := by
   obtain ⟨i,hi⟩ := re
   obtain ⟨j,hj⟩ := so
   apply grow_core (r₀:=4) (s₀:=3) (by decide) (by decide) (by omega) (by omega)
-    (move_oneOrbit (by decide)) (move_oneOrbit (by decide)) cols
+    (moo (by decide)) (moo (by decide)) cols
   · change ∀ k : Bool, ∃ y : Fin 3 × Fin 1, h (3,y)=k
     decide +kernel
   · change ∀ k : Bool, ∃ i : Fin 4, ∃ y : Fin 1, v (i,2,y)=k
@@ -1055,15 +1057,15 @@ private def v (x : X) : Bool := (1446 : ℕ).testBit ((x.1.val*3+x.2.1.val)*2+x.
 private def path0 : Fin 12 → X := ![(0,0,0),(1,0,1),(0,0,1),(0,2,0),(1,2,0),(0,2,1),(0,1,1),(1,1,0),(1,0,0),(1,2,1),(1,1,1),(0,1,0)]
 private def path1 : Fin 12 → X := ![(0,0,0),(1,0,0),(0,0,1),(0,1,1),(1,1,1),(1,0,1),(1,2,0),(1,1,0),(0,1,0),(0,2,0),(1,2,1),(0,2,1)]
 
-private def cols : Coloring A B := from_paths A B h v (fun k => if k then path1 else path0)
+private def cols : Col A B := from_paths A B h v (fun k => if k then path1 else path0)
   (by decide +kernel) (by decide +kernel) (by decide +kernel)
 
 theorem extend {r s : ℕ} (re : Even r) (so : Odd s) (hr : 2 ≤ r) (hs : 3 ≤ s) :
-    Nonempty (Coloring (layer s (by omega) (along r a)) (along s (layer r (by omega) a))) := by
+    Nonempty (Col (layer s (by omega) (along r a)) (along s (layer r (by omega) a))) := by
   obtain ⟨i,hi⟩ := re
   obtain ⟨j,hj⟩ := so
   apply grow_core (r₀:=2) (s₀:=3) (by decide) (by decide) (by omega) (by omega)
-    (move_oneOrbit (by decide)) (move_oneOrbit (by decide)) cols
+    (moo (by decide)) (moo (by decide)) cols
   · change ∀ k : Bool, ∃ y : Fin 3 × Fin 2, h (1,y)=k
     decide +kernel
   · change ∀ k : Bool, ∃ i : Fin 2, ∃ y : Fin 2, v (i,2,y)=k
@@ -1071,15 +1073,15 @@ theorem extend {r s : ℕ} (re : Even r) (so : Odd s) (hr : 2 ≤ r) (hs : 3 ≤
 
 end Seed2
 
-end TwoHams.Cayley
+end T.C
 end
 
 /- EvenSheet -/
 section
-namespace TwoHams.Cayley
+namespace T.C
 variable {X : Type*} [Finite X] [DecidableEq X]
 
-private theorem cut_orbit {u : Equiv.Perm X} (o : OneOrbit u) (a : X)
+private theorem cut_orbit {u : Perm X} (o : OO u) (a : X)
     (P : X → Prop) (step : ∀ y, y≠a → (P y ↔ P (u y))) (x y : X) : P x ↔ P y := by
   let R (z : X) := P z ↔ P a
   have prev (z : X) (hz : R z) : R (u.symm z) := by
@@ -1088,9 +1090,9 @@ private theorem cut_orbit {u : Equiv.Perm X} (o : OneOrbit u) (a : X)
     · exact (step _ e).trans (by simpa using hz : P (u (u.symm z)) ↔ P a)
   exact (o.symm.forward prev (x:=a) Iff.rfl x).trans (o.symm.forward prev (x:=a) Iff.rfl y).symm
 
-theorem sheet_two {u tw : Equiv.Perm X} (ou : OneOrbit u) (ot : OneOrbit tw)
+theorem sheet_two {u tw : Perm X} (ou : OO u) (ot : OO tw)
     (x : X) (ne : x ≠ u x) (comm : tw (u x)=u (tw x)) (away : ∃ y, y≠x ∧ y≠u x) :
-    ∃ S : Sheet 2 u tw, ∀ k, ∃ y, S.v 1 y=k := by
+    ∃ S : Sh 2 u tw, ∀ k, ∃ y, S.v 1 y=k := by
   let H (i : ℕ) (y : X) := if i=0 then true else !(decide (y=x ∨ y=u x))
   let V (i : ℕ) (y : X) := decide (y=if i=0 then tw x else x)
   have twPre (a y : X) : tw.symm y=a ↔ y=tw a := by
@@ -1139,45 +1141,45 @@ theorem sheet_two {u tw : Equiv.Perm X} (ou : OneOrbit u) (ot : OneOrbit tw)
     · exact ⟨u x,by simpa [V] using ne.symm⟩
     · exact ⟨x,by simp [V]⟩
 
-end TwoHams.Cayley
+end T.C
 end
 
 /- ColorRealization -/
 section
 open SimpleGraph
 
-namespace TwoHams.Cayley
+namespace T.C
 
-variable {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X] {a b : Equiv.Perm X}
+variable {X : Type*} [Fintype X] [DecidableEq X] [Nonempty X] {a b : Perm X}
 
-private def adjacentList (a b : Equiv.Perm X) (x : X) : List X := [a x,a.symm x,b x,b.symm x]
+private def aL (a b : Perm X) (x : X) : List X := [a x,a.symm x,b x,b.symm x]
 
-private def colored (C : Coloring a b) (k : Bool) := SimpleGraph.fromRel
+private def colored (C : Col a b) (k : Bool) := SimpleGraph.fromRel
   (fun x y => (a x=y ∧ C.ca x=k) ∨ (b x=y ∧ C.cb x=k))
 
-private def adjacentColors (C : Coloring a b) (x : X) : List (X × Bool) :=
+private def aCs (C : Col a b) (x : X) : List (X × Bool) :=
   [(a x,C.ca x),(a.symm x,C.ca (a.symm x)),(b x,C.cb x),(b.symm x,C.cb (b.symm x))]
 
 omit [Fintype X] [DecidableEq X] [Nonempty X] in
-private theorem color_iff (C : Coloring a b) (k : Bool) (x y : X)
-    (uniq : (adjacentList a b x).Nodup) :
-    (colored C k).Adj x y ↔ (y,k) ∈ adjacentColors C x := by
-  have pre (f : Equiv.Perm X) : f y=x ↔ y=f.symm x := by rw [← f.injective.eq_iff (a:=y) (b:=f.symm x),Equiv.apply_symm_apply]
-  have fixed (f : Equiv.Perm X) (h : f x ≠ f.symm x) : f x ≠ x := by
+private theorem color_iff (C : Col a b) (k : Bool) (x y : X)
+    (uniq : (aL a b x).Nodup) :
+    (colored C k).Adj x y ↔ (y,k) ∈ aCs C x := by
+  have pre (f : Perm X) : f y=x ↔ y=f.symm x := by rw [← f.injective.eq_iff (a:=y) (b:=f.symm x),Equiv.apply_symm_apply]
+  have fixed (f : Perm X) (h : f x ≠ f.symm x) : f x ≠ x := by
     intro e
     have inv : x=f.symm x := by simpa using congrArg f.symm e
     exact h (e.trans inv)
-  simp [adjacentList] at uniq
+  simp [aL] at uniq
   have fa := fixed a uniq.1.1
   have fb := fixed b uniq.2.2
   have ba : a.symm x ≠ x := by intro e; exact fa (by simpa using (congrArg a e).symm)
   have bb : b.symm x ≠ x := by intro e; exact fb (by simpa using (congrArg b e).symm)
-  simp only [colored,fromRel_adj,pre,adjacentColors,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq]
+  simp only [colored,fromRel_adj,pre,aCs,List.mem_cons,List.not_mem_nil,or_false,Prod.mk.injEq]
   grind
 
-private theorem color_cycle (C : Coloring a b) (unique : ∀ x, (adjacentList a b x).Nodup) (k : Bool) :
-    Realizes (colored C k) {Fintype.card X} := by
-  apply connected_two_regular
+private theorem color_cycle (C : Col a b) (unique : ∀ x, (aL a b x).Nodup) (k : Bool) :
+    Rlz (colored C k) {Fintype.card X} := by
+  apply ctr
   · intro x y
     let G := colored C k
     have follow (v w : X) (e : G.Adj v w) : G.Reachable x v ↔ G.Reachable x w :=
@@ -1186,13 +1188,13 @@ private theorem color_cycle (C : Coloring a b) (unique : ∀ x, (adjacentList a 
     · intro z hz
       apply follow
       rw [color_iff _ _ _ _ (unique z)]
-      simp [adjacentColors,hz]
+      simp [aCs,hz]
     · intro z hz
       apply follow
       rw [color_iff _ _ _ _ (unique z)]
-      simp [adjacentColors,hz]
+      simp [aCs,hz]
   · intro x
-    let L := ((adjacentColors C x).filter (fun p => p.2==k)).map Prod.fst
+    let L := ((aCs C x).filter (fun p => p.2==k)).map Prod.fst
     have nodup : L.Nodup := (unique x).sublist (List.filter_sublist.map Prod.fst)
     have eq : (colored C k).neighborSet x = (L.toFinset : Set X) := by
       ext y
@@ -1201,20 +1203,20 @@ private theorem color_cycle (C : Coloring a b) (unique : ∀ x, (adjacentList a 
     have len : L.length=2 := by
       have d := C.degree x
       generalize ha : C.ca x=p at d ⊢
-      dsimp [L,adjacentColors]
+      dsimp [L,aCs]
       rw [ha]
       cases p <;> cases h1 : C.ca (a.symm x) <;> cases h2 : C.cb x <;> cases h3 : C.cb (b.symm x) <;>
         cases k <;> simp_all [bit]
     rw [eq,Set.ncard_coe_finset,List.toFinset_card_of_nodup nodup,len]
 
-theorem Coloring.realizes (C : Coloring a b) (G : SimpleGraph X)
+theorem Col.realizes (C : Col a b) (G : SimpleGraph X)
     (unique : ∀ x, [a x,a.symm x,b x,b.symm x].Nodup)
     (covers : ∀ x y, G.Adj x y ↔ y ∈ [a x,a.symm x,b x,b.symm x]) :
-    Realizes G (Multiset.replicate 2 (Fintype.card X)) := by
+    Rlz G (rep 2 (Fintype.card X)) := by
   have sub (k) : colored C k ≤ G := by
     intro x y h
     apply (covers x y).mpr
-    change y ∈ (adjacentColors C x).map Prod.fst
+    change y ∈ (aCs C x).map Prod.fst
     exact List.mem_map.mpr ⟨(y,k),(color_iff _ _ _ _ (unique x)).mp h,rfl⟩
   have result := join (sub false) (sub true) (a:=color_cycle C unique false) (b:=color_cycle C unique true)
   apply result
@@ -1226,21 +1228,21 @@ theorem Coloring.realizes (C : Coloring a b) (G : SimpleGraph X)
     rw [color_iff _ _ _ _ (unique x),color_iff _ _ _ _ (unique x)]
     have u := unique x
     have h := (covers x y).mp he
-    simp [adjacentColors] at u h ⊢
+    simp [aCs] at u h ⊢
     grind
 
-end TwoHams.Cayley
+end T.C
 end
 
 /- ConsecutiveHamilton -/
 section
 open SimpleGraph Fin.NatCast
 
-namespace TwoHams.Cayley
+namespace T.C
 
 private theorem extraction {n d : ℕ} [NeZero n] (pos : 0<d) (room : 2*(d+1)<n)
-    (C : Coloring (move (n:=n) (d+1)) (move d)) :
-    Realizes (Circulant n {d,d+1}) (Multiset.replicate 2 n) := by
+    (C : Col (move (n:=n) (d+1)) (move d)) :
+    Rlz (Circ n {d,d+1}) (rep 2 n) := by
   let p : Fin n := (d : Fin n)
   let q : Fin n := ((d+1 : ℕ) : Fin n)
   have noOpp (a b : ℕ) (positive : 0<a+b) (bound : a+b<n) : (a : Fin n) ≠ -(b : Fin n) := by
@@ -1252,7 +1254,7 @@ private theorem extraction {n d : ℕ} [NeZero n] (pos : 0<d) (room : 2*(d+1)<n)
   have pq : p≠q := by
     intro e
     have ev := congrArg Fin.val e
-    simp only [p,q,Fin.val_natCast,Nat.mod_eq_of_lt (show d<n by omega),Nat.mod_eq_of_lt (show d+1<n by omega)] at ev
+    simp only [p,q,Fin.val_natCast,mod_eq_of_lt (show d<n by omega),mod_eq_of_lt (show d+1<n by omega)] at ev
     omega
   have unique (x : Fin n) : [x+q,x-q,x+p,x-p].Nodup := by
     have qq := noOpp (d+1) (d+1) (by omega) (by omega)
@@ -1264,24 +1266,24 @@ private theorem extraction {n d : ℕ} [NeZero n] (pos : 0<d) (room : 2*(d+1)<n)
     change p ≠ -q at op
     change q ≠ -p at oq
     simp [sub_eq_add_neg,qq,pp,oq,pq.symm,op.symm]
-  have cover (x y : Fin n) : (Circulant n {d,d+1}).Adj x y ↔ y ∈ [x+q,x-q,x+p,x-p] := by
+  have cover (x y : Fin n) : (Circ n {d,d+1}).Adj x y ↔ y ∈ [x+q,x-q,x+p,x-p] := by
     have jump (z w : Fin n) (v : ℕ) (h : v<n) : (z-w).val=v ↔ z=w+(v : Fin n) := by
-      rw [← show ((v : Fin n)).val=v from Nat.mod_eq_of_lt h,← Fin.ext_iff,sub_eq_iff_eq_add,add_comm,Fin.cast_val_eq_self]
+      rw [← show ((v : Fin n)).val=v from mod_eq_of_lt h,← Fin.ext_iff,sub_eq_iff_eq_add,add_comm,Fin.cast_val_eq_self]
     change (x≠y ∧ ((x-y).val ∈ ({d,d+1} : Finset ℕ) ∨ (y-x).val ∈ ({d,d+1} : Finset ℕ))) ↔ _
-    simp only [Finset.mem_insert,Finset.mem_singleton,jump _ _ d (by omega),jump _ _ (d+1) (by omega),
+    simp only [mem_insert,mem_singleton,jump _ _ d (by omega),jump _ _ (d+1) (by omega),
       List.mem_cons,List.not_mem_nil,or_false,eq_sub_iff_add_eq]
     change (x≠y ∧ ((x=y+p ∨ x=y+q) ∨ (y=x+p ∨ y=x+q))) ↔ _
     have np : p≠0 := by intro e; have := Fin.natCast_eq_zero.mp e; have := Nat.le_of_dvd pos this; omega
     have nq : q≠0 := by intro e; have := Fin.natCast_eq_zero.mp e; have := Nat.le_of_dvd (by omega : 0<d+1) this; omega
     grind
-  simpa only [Fintype.card_fin] using C.realizes (Circulant n {d,d+1}) unique cover
+  simpa only [Fintype.card_fin] using C.realizes (Circ n {d,d+1}) unique cover
 
-end TwoHams.Cayley
+end T.C
 end
 
 /- EvenConsecutive -/
 section
-namespace TwoHams.Cayley
+namespace T.C
 open Fin.NatCast
 
 private theorem small_move {m d : ℕ} [NeZero m] (small : m=1 ∨ m=2) (hd : d.Coprime m) :
@@ -1300,7 +1302,7 @@ private theorem small_move {m d : ℕ} [NeZero m] (small : m=1 ∨ m=2) (hd : d.
 private theorem core_even_first {m r s a b : ℕ} [NeZero m] (re : Even r) (so : Odd s)
     (hr : 0 < r) (hs : 0 < s) (ua : a.Coprime m) (ub : b.Coprime m)
     (bound1 : m=1 → 4 ≤ r ∧ 3 ≤ s) (bound2 : m=2 → 3 ≤ s) :
-    Nonempty (Coloring (layer s hs (along r (move (n:=m) b))) (along s (layer r hr (move a)))) := by
+    Nonempty (Col (layer s hs (along r (move (n:=m) b))) (along s (layer r hr (move a)))) := by
   by_cases one : m=1
   · obtain ⟨br,bs⟩ := bound1 one
     rw [small_move (Or.inl one) ua,small_move (Or.inl one) ub]
@@ -1326,20 +1328,20 @@ private theorem core_even_first {m r s a b : ℕ} [NeZero m] (re : Even r) (so :
       simpa [S] using (show (insert (0 : Fin m) {move b 0} : Finset (Fin m)).card < m by simp at this; omega)
     obtain ⟨z,_,hz⟩ := Finset.exists_mem_notMem_of_card_lt_card size
     exact ⟨z,by simpa [S] using hz⟩
-  obtain ⟨D,keep⟩ := sheet_two (move_oneOrbit ub) (move_oneOrbit ua) 0 nz
+  obtain ⟨D,keep⟩ := sheet_two (moo ub) (moo ua) 0 nz
     (by simp [move,add_comm]) away
   obtain ⟨i,hi⟩ := re
   obtain ⟨j,hj⟩ := so
-  obtain ⟨T,old⟩ := D.more (by decide) (move_oneOrbit ub) (s:=r) (by omega)
+  obtain ⟨T,old⟩ := D.more (by decide) (moo ub) (s:=r) (by omega)
   let C := T.coloring hr
   have seam (k) : ∃ p, C.swap.ca p=k := by
     obtain ⟨z,h⟩ := keep k
     exact ⟨(⟨1,by omega⟩,z),(old 1 (by decide) _).trans h⟩
   obtain ⟨U,_⟩ := (C.swap.single seam).more (by decide)
-    (layer_oneOrbit hr (move_oneOrbit ua)) (s:=s) (by omega)
+    (loo hr (moo ua)) (s:=s) (by omega)
   exact ⟨U.coloring hs⟩
 
-theorem consecutive_hamilton_even {n : ℕ} [NeZero n] (even : Even n) : ConsecutivePairs n := by
+theorem che {n : ℕ} [NeZero n] (even : Even n) : ConsecutivePairs n := by
   intro d pos room
   let r := (d+1).gcd n
   let s := d.gcd n
@@ -1374,7 +1376,7 @@ theorem consecutive_hamilton_even {n : ℕ} [NeZero n] (even : Even n) : Consecu
   have rd : r ≤ d+1 := Nat.le_of_dvd (by omega) rb
   have sd : s ≤ d := Nat.le_of_dvd pos sa
   have rsm : r*s*m=n := order.symm
-  have core : Nonempty (Coloring (layer s hs (along r (move (n:=m) b))) (along s (layer r hr (move a)))) := by
+  have core : Nonempty (Col (layer s hs (along r (move (n:=m) b))) (along s (layer r hr (move a)))) := by
     have both : (Even r ∧ Odd s) ∨ (Odd r ∧ Even s) := by
       by_cases ed : Even d
       · have es : Even s := by
@@ -1415,31 +1417,31 @@ theorem consecutive_hamilton_even {n : ℕ} [NeZero n] (even : Even n) : Consecu
         have := bound2 h; obtain ⟨i,hi⟩ := or'; omega)
       exact ⟨C.swap.pull flip (transpose_first hs _) (transpose_second hr _)⟩
   obtain ⟨C⟩ := core
-  obtain ⟨f,v,u⟩ := coordinate_equiv hr hs order.symm da db
-  have inv {g : Equiv.Perm (Fin s × Fin r × Fin m)} {w : Equiv.Perm (Fin n)}
+  obtain ⟨f,v,u⟩ := coe hr hs order.symm da db
+  have inv {g : Perm (Fin s × Fin r × Fin m)} {w : Perm (Fin n)}
       (h : ∀ x, f (g x)=w (f x)) (y) : f.symm (w y)=g (f.symm y) := by
     apply f.injective
     simpa using (h (f.symm y)).symm
   exact extraction pos room (C.pull f.symm (inv v) (inv u))
 
-end TwoHams.Cayley
+end T.C
 end
 
 /- EvenDiameter -/
 section
 open SimpleGraph
-namespace TwoHams
+namespace T
 
 variable {n : ℕ} [NeZero n]
 
-def diameterMatching (n : ℕ) [NeZero n] : (completeGraph (Fin n)).Subgraph where
+def dm (n : ℕ) [NeZero n] : (completeGraph (Fin n)).Subgraph where
   verts := Set.univ
-  Adj x y := (Circulant n {n/2}).Adj x y
+  Adj x y := (Circ n {n/2}).Adj x y
   adj_sub := fun h => h.ne
   edge_vert := by simp
   symm := ⟨fun _ _ h => h.symm⟩
 
-theorem diameterMatching_perfect (even : Even n) : (diameterMatching n).IsPerfectMatching := by
+theorem dmp (even : Even n) : (dm n).IsPerfectMatching := by
   obtain ⟨k,hk⟩ := even
   have hn := NeZero.pos n
   have half : n/2=k := by omega
@@ -1449,9 +1451,9 @@ theorem diameterMatching_perfect (even : Even n) : (diameterMatching n).IsPerfec
     change (k+k)%n=0
     rw [← hk,Nat.mod_self]
   have nz : d ≠ 0 := by intro e; have : k=0 := congrArg Fin.val e; omega
-  have adj (x y : Fin n) : (diameterMatching n).Adj x y ↔ y=x+d := by
+  have adj (x y : Fin n) : (dm n).Adj x y ↔ y=x+d := by
     change (x≠y ∧ ((x-y).val ∈ ({n/2} : Finset ℕ) ∨ (y-x).val ∈ ({n/2} : Finset ℕ))) ↔ _
-    simp only [Finset.mem_singleton,half]
+    simp only [mem_singleton,half]
     change (x≠y ∧ ((x-y).val=d.val ∨ (y-x).val=d.val)) ↔ _
     rw [←Fin.ext_iff,←Fin.ext_iff]
     constructor
@@ -1464,39 +1466,39 @@ theorem diameterMatching_perfect (even : Even n) : (diameterMatching n).IsPerfec
   rw [Subgraph.isPerfectMatching_iff]
   exact fun x => ⟨x+d,(adj _ _).mpr rfl,fun y h => (adj x y).mp h⟩
 
-end TwoHams
+end T
 end
 
 /- EvenComplement -/
 section
 open SimpleGraph
-namespace TwoHams
+namespace T
 
-def ExtendsCirculant (n : ℕ) [NeZero n] (w : ℕ) (b : Multiset ℕ) : Prop :=
+def EC (n : ℕ) [NeZero n] (w : ℕ) (b : Multiset ℕ) : Prop :=
   ∃ J : (completeGraph (Fin n)).Subgraph, J.IsPerfectMatching ∧
-    Circulant n (jumps w) ≤ completeGraph (Fin n) \ J.spanningCoe ∧
-    Realizes ((completeGraph (Fin n) \ J.spanningCoe) \ Circulant n (jumps w)) b
+    Circ n (jumps w) ≤ completeGraph (Fin n) \ J.spanningCoe ∧
+    Rlz ((completeGraph (Fin n) \ J.spanningCoe) \ Circ n (jumps w)) b
 
-end TwoHams
+end T
 end
 
 /- EvenTails -/
 section
 open SimpleGraph
-namespace TwoHams
+namespace T
 
 def jump {n : ℕ} [NeZero n] (x y : Fin n) := min (x-y).val (y-x).val
 
-theorem adj_iff_jump {n : ℕ} [NeZero n] {S : Finset ℕ}
-    (hs : S ⊆ Finset.Icc 1 (n/2)) (x y : Fin n) :
-    (Circulant n S).Adj x y ↔ jump x y ∈ S := by
+theorem aij {n : ℕ} [NeZero n] {S : Finset ℕ}
+    (hs : S ⊆ Icc 1 (n/2)) (x y : Fin n) :
+    (Circ n S).Adj x y ↔ jump x y ∈ S := by
   change (x≠y ∧ ((x-y).val ∈ S ∨ (y-x).val ∈ S)) ↔ _
   by_cases eq : x=y
   · subst y
     simp only [jump,sub_self,Fin.val_zero,min_self,ne_eq,not_true_eq_false,false_and]
     refine ⟨False.elim,?_⟩
     intro h
-    have := (Finset.mem_Icc.mp (hs h)).1
+    have := (mem_Icc.mp (hs h)).1
     omega
   have sum : (x-y).val + (y-x).val=n := by
     rcases lt_or_gt_of_ne eq with h|h
@@ -1512,92 +1514,92 @@ theorem adj_iff_jump {n : ℕ} [NeZero n] {S : Finset ℕ}
   unfold jump
   constructor
   · rintro (h|h)
-    · have := (Finset.mem_Icc.mp (hs h)).2
+    · have := (mem_Icc.mp (hs h)).2
       rwa [min_eq_left (by omega)]
-    · have := (Finset.mem_Icc.mp (hs h)).2
+    · have := (mem_Icc.mp (hs h)).2
       rwa [min_eq_right (by omega)]
   · intro h
     rcases le_total (x-y).val (y-x).val with le|le
     · exact Or.inl (min_eq_left le ▸ h)
     · exact Or.inr (min_eq_right le ▸ h)
 
-theorem upper_tail {n w h : ℕ} [NeZero n] (even : Even n) (hn : 6 ≤ n)
+theorem ut {n w h : ℕ} [NeZero n] (even : Even n) (hn : 6 ≤ n)
     (total : w+h=n/2-1) (pos : 1 ≤ h) :
     ∃ J : (completeGraph (Fin n)).Subgraph, J.IsPerfectMatching ∧
-      J.spanningCoe ≤ Circulant n (Finset.Icc (w+1) (n/2)) ∧
-      Realizes (Circulant n (Finset.Icc (w+1) (n/2)) \ J.spanningCoe) (rep h n) := by
+      J.spanningCoe ≤ Circ n (Icc (w+1) (n/2)) ∧
+      Rlz (Circ n (Icc (w+1) (n/2)) \ J.spanningCoe) (rep h n) := by
   obtain ⟨m,hm⟩ := even
   have en : n=2*m := by omega
   clear hm
   subst n
   have half : 2*m/2=m := by omega
-  have pair := Cayley.consecutive_hamilton_even (n:=2*m) ⟨m,by omega⟩
-  let U := Finset.Icc (w+1) m
-  have su : U ⊆ Finset.Icc 1 (2*m/2) := by intro x hx; have := Finset.mem_Icc.mp hx; apply Finset.mem_Icc.mpr; omega
+  have pair := C.che (n:=2*m) ⟨m,by omega⟩
+  let U := Icc (w+1) m
+  have su : U ⊆ Icc 1 (2*m/2) := by intro x hx; have := mem_Icc.mp hx; apply mem_Icc.mpr; omega
   rw [half]
   by_cases evenH : Even h
   · obtain ⟨t,ht⟩ := evenH
-    let J := diameterMatching (2*m)
-    have sj : ({m} : Finset ℕ) ⊆ Finset.Icc 1 (2*m/2) := by simp [half]; omega
-    have sr : Finset.Icc (w+1) (w+2*t) ⊆ Finset.Icc 1 (2*m/2) := by
-      intro x hx; have := Finset.mem_Icc.mp hx; apply Finset.mem_Icc.mpr; omega
+    let J := dm (2*m)
+    have sj : ({m} : Finset ℕ) ⊆ Icc 1 (2*m/2) := by simp [half]; omega
+    have sr : Icc (w+1) (w+2*t) ⊆ Icc 1 (2*m/2) := by
+      intro x hx; have := mem_Icc.mp hx; apply mem_Icc.mpr; omega
     have adj (x y : Fin (2*m)) : J.Adj x y ↔ jump x y=m := by
-      change (Circulant (2*m) {2*m/2}).Adj x y ↔ _
-      rw [half,adj_iff_jump sj,Finset.mem_singleton]
-    refine ⟨J,diameterMatching_perfect ⟨m,by omega⟩,?_,?_⟩
+      change (Circ (2*m) {2*m/2}).Adj x y ↔ _
+      rw [half,aij sj,mem_singleton]
+    refine ⟨J,dmp ⟨m,by omega⟩,?_,?_⟩
     · intro x y h
-      apply (adj_iff_jump su x y).mpr
-      exact Finset.mem_Icc.mpr ⟨by have := (adj x y).mp h; omega,by have := (adj x y).mp h; omega⟩
-    · have eq : Circulant (2*m) U \ J.spanningCoe = Circulant (2*m) (Finset.Icc (w+1) (w+2*t)) := by
+      apply (aij su x y).mpr
+      exact mem_Icc.mpr ⟨by have := (adj x y).mp h; omega,by have := (adj x y).mp h; omega⟩
+    · have eq : Circ (2*m) U \ J.spanningCoe = Circ (2*m) (Icc (w+1) (w+2*t)) := by
         ext x y
-        change ((Circulant (2*m) U).Adj x y ∧ ¬J.Adj x y) ↔ _
-        rw [adj_iff_jump su,adj,adj_iff_jump sr]
-        simp only [U,Finset.mem_Icc]; omega
+        change ((Circ (2*m) U).Adj x y ∧ ¬J.Adj x y) ↔ _
+        rw [aij su,adj,aij sr]
+        simp only [U,mem_Icc]; omega
       rw [eq,show h=2*t by omega]
-      exact even_interval_hams pair _ _ (by omega)
+      exact eih pair _ _ (by omega)
   · let top : Finset ℕ := {m-1,m}
-    let A := Finset.Icc (w+1) (w+2*(h/2))
+    let A := Icc (w+1) (w+2*(h/2))
     let J := Prism.matching (m:=m) (by omega)
-    have st : top ⊆ Finset.Icc 1 (2*m/2) := by
-      intro x hx; simp only [top,Finset.mem_insert,Finset.mem_singleton] at hx
-      apply Finset.mem_Icc.mpr; omega
-    have sa : A ⊆ Finset.Icc 1 (2*m/2) := by
-      intro x hx; have := Finset.mem_Icc.mp hx; apply Finset.mem_Icc.mpr; omega
+    have st : top ⊆ Icc 1 (2*m/2) := by
+      intro x hx; simp only [top,mem_insert,mem_singleton] at hx
+      apply mem_Icc.mpr; omega
+    have sa : A ⊆ Icc 1 (2*m/2) := by
+      intro x hx; have := mem_Icc.mp hx; apply mem_Icc.mpr; omega
     have oddH := Nat.not_even_iff_odd.mp evenH
     obtain ⟨k,hk⟩ := oddH
     have split (d : ℕ) : d∈U ↔ d∈A ∨ d∈top := by
-      simp only [U,A,top,Finset.mem_Icc,Finset.mem_insert,Finset.mem_singleton]; omega
+      simp only [U,A,top,mem_Icc,mem_insert,mem_singleton]; omega
     have dis (d : ℕ) : d∈A → d∉top := by
-      simp only [A,top,Finset.mem_Icc,Finset.mem_insert,Finset.mem_singleton]; omega
+      simp only [A,top,mem_Icc,mem_insert,mem_singleton]; omega
     have incl {x y} (hJ : J.Adj x y) : jump x y∈top :=
-      (adj_iff_jump st _ _).mp (Prism.incl (by omega) hJ)
+      (aij st _ _).mp (Prism.incl (by omega) hJ)
     refine ⟨J,Prism.perfect _,?_,?_⟩
-    · intro x y hJ; exact (adj_iff_jump su _ _).mpr ((split _).mpr (Or.inr (incl hJ)))
+    · intro x y hJ; exact (aij su _ _).mpr ((split _).mpr (Or.inr (incl hJ)))
     · rw [show h=2*(h/2)+1 by omega,rep,Multiset.replicate_add,Multiset.replicate_one]
-      apply join (G:=Circulant (2*m) A) (H:=Circulant (2*m) top \ J.spanningCoe) _ _ _
-        (even_interval_hams pair _ _ (by omega)) (Prism.hamilton (by omega))
+      apply join (G:=Circ (2*m) A) (H:=Circ (2*m) top \ J.spanningCoe) _ _ _
+        (eih pair _ _ (by omega)) (Prism.hamilton (by omega))
       · intro x y hx
-        have ha := (adj_iff_jump sa x y).mp hx
-        exact ⟨(adj_iff_jump su _ _).mpr ((split _).mpr (Or.inl ha)),fun hJ => dis _ ha (incl hJ)⟩
+        have ha := (aij sa x y).mp hx
+        exact ⟨(aij su _ _).mpr ((split _).mpr (Or.inl ha)),fun hJ => dis _ ha (incl hJ)⟩
       · intro x y hx
-        exact ⟨(adj_iff_jump su _ _).mpr ((split _).mpr (Or.inr ((adj_iff_jump st _ _).mp hx.1))),hx.2⟩
+        exact ⟨(aij su _ _).mpr ((split _).mpr (Or.inr ((aij st _ _).mp hx.1))),hx.2⟩
       · intro e he
         induction e using Sym2.ind with
         | h x y =>
-          change ((Circulant (2*m) U).Adj x y ∧ ¬J.Adj x y) at he
-          change ((Circulant (2*m) top).Adj x y ∧ ¬J.Adj x y) ↔ ¬(Circulant (2*m) A).Adj x y
-          rw [adj_iff_jump st,adj_iff_jump sa]
-          have := (split _).mp ((adj_iff_jump su _ _).mp he.1)
+          change ((Circ (2*m) U).Adj x y ∧ ¬J.Adj x y) at he
+          change ((Circ (2*m) top).Adj x y ∧ ¬J.Adj x y) ↔ ¬(Circ (2*m) A).Adj x y
+          rw [aij st,aij sa]
+          have := (split _).mp ((aij su _ _).mp he.1)
           have := dis (jump x y)
           tauto
 
-theorem small_width_tail {n : ℕ} [NeZero n] (even : Even n) (hn : 16 ≤ n) (w h : ℕ)
+theorem swt {n : ℕ} [NeZero n] (even : Even n) (hn : 16 ≤ n) (w h : ℕ)
     (lo : 2 ≤ w) (hi : w ≤ 3) (pos : 1 ≤ h) (total : w+h=n/2-1) :
-    ExtendsCirculant n w (rep h n) := by
-  obtain ⟨J,hJ,incl,cycles⟩ := upper_tail even (by omega) total pos
-  rw [complement_interval w (by omega)] at incl cycles
-  have jw : jumps w=Finset.Icc 1 w := if_neg (by omega)
-  unfold ExtendsCirculant
+    EC n w (rep h n) := by
+  obtain ⟨J,hJ,incl,cycles⟩ := ut even (by omega) total pos
+  rw [ci w (by omega)] at incl cycles
+  have jw : jumps w=Icc 1 w := if_neg (by omega)
+  unfold EC
   rw [jw]
   refine ⟨J,hJ,?_,?_⟩
   · intro x y he
@@ -1607,18 +1609,18 @@ theorem small_width_tail {n : ℕ} [NeZero n] (even : Even n) (hn : 16 ≤ n) (w
     change ((x≠y ∧ ¬J.Adj x y) ∧ ¬_) ↔ ((x≠y ∧ ¬_) ∧ ¬J.Adj x y)
     tauto
 
-end TwoHams
+end T
 
-namespace TwoHams
+namespace T
 open SimpleGraph
 
-end TwoHams
+end T
 end
 
-open SimpleGraph AlspachConjecture TwoHams
+open SimpleGraph AlspachConjecture T
 open scoped Classical
 
 theorem OMA.solution : OMA.R_AlspachConjecture_alspach_conjecture_variants_even_R2_H3_R2_H3_R1_H2_R1_H4_R1.H1 := by
   dsimp only [OMA.R_AlspachConjecture_alspach_conjecture_variants_even_R2_H3_R2_H3_R1_H2_R1_H4_R1.H1]
   intro n ev hn inst w h lo hi hh wt
-  exact small_width_tail ev hn w h lo hi hh wt
+  exact swt ev hn w h lo hi hh wt
