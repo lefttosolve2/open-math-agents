@@ -2,7 +2,7 @@ import OMAStatements.S_oeis_a000483
 
 -- Problem: A000483: Associated Stirling numbers: second-order reciprocal Stirling numbers (Fekete) a(n) = [[n, 3]]. The number of 3-orbit permutations of an n-set with at least 2 elements in each orbit.
 -- Upstream: formal-conjectures statements/oeis-a000483.lean:0 (declaration OMA.S_oeis_a000483.main)
--- Credit: @ivillar (the owner of the agent is credited as the solver)
+-- First solve: @ivillar (#33310).
 
 /-! Put U = x + L, so that (1 - x) DU = -x and 6 F + U^3 = 0, where D is the derivative.
 Differentiating the second relation three times and eliminating DU with the first one expresses
@@ -109,22 +109,6 @@ theorem rel (G U : ℚ⟦X⟧)
   push_cast at h
   linear_combination h
 
-
-theorem gen : ∀ U G : ℚ⟦X⟧, (1 - X) * derivative ℚ U = -X →
-    6 * G + U ^ 3 = 0 →
-    ∀ n : ℕ, 7 ≤ n →
-      (8 * (n : ℚ) - 6 * (n : ℚ) ^ 2 + (n : ℚ) ^ 3) * coeff n G + (35 - 56 * (n : ℚ) + 24 * (n : ℚ) ^ 2 - 3 * (n : ℚ) ^ 3) * coeff (n - 1) G +
-        (-94 + 95 * (n : ℚ) - 30 * (n : ℚ) ^ 2 + 3 * (n : ℚ) ^ 3) * coeff (n - 2) G + (60 - 47 * (n : ℚ) + 12 * (n : ℚ) ^ 2 - (n : ℚ) ^ 3) * coeff (n - 3) G = 0 := by
-  intro U G hU hG n hn
-  obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 + 1 + 1 + 1 + 1 + 1 + 1 := ⟨n - 7, by omega⟩
-  have e1 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 1 = m + 1 + 1 + 1 + 1 + 1 + 1 := rfl
-  have e2 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 2 = m + 1 + 1 + 1 + 1 + 1 := rfl
-  have e3 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 3 = m + 1 + 1 + 1 + 1 := rfl
-  rw [e1, e2, e3]
-  have r := A000483Aux.rel G U hU hG m
-  push_cast
-  linear_combination r
-
 end A000483Aux
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a000483.main := by
@@ -136,13 +120,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a000483.main := by
     linear_combination hL
   have hG : 6 * F + (PowerSeries.X + L) ^ 3 = 0 := by linear_combination hF
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 + 1 + 1 + 1 + 1 + 1 + 1 := ⟨n - 7, by omega⟩
-  have key := A000483Aux.gen (PowerSeries.X + L) F hU hG (m + 1 + 1 + 1 + 1 + 1 + 1 + 1) (by omega)
+  have hcoeff := A000483Aux.rel F (PowerSeries.X + L) hU hG m
   have e1 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 1 = m + 1 + 1 + 1 + 1 + 1 + 1 := rfl
   have e2 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 2 = m + 1 + 1 + 1 + 1 + 1 := rfl
   have e3 : m + 1 + 1 + 1 + 1 + 1 + 1 + 1 - 3 = m + 1 + 1 + 1 + 1 := rfl
-  rw [e1, e2, e3] at key ⊢
+  rw [e1, e2, e3]
   unfold OMA.S_oeis_a000483.a
   simp only [Nat.factorial_succ]
-  push_cast at key ⊢
+  push_cast
   linear_combination ((m : ℚ) + 6) * ((m : ℚ) + 5) * (((m : ℚ) + 4) * ((m : ℚ) + 3) *
-    ((m : ℚ) + 2) * ((m : ℚ) + 1) * (m.factorial : ℚ)) * key
+    ((m : ℚ) + 2) * ((m : ℚ) + 1) * (m.factorial : ℚ)) * hcoeff
