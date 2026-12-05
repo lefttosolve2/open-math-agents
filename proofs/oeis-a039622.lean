@@ -214,7 +214,6 @@ Source: https://github.com/NoahW314/KostkaNumbers/tree/135e49269833f4a760717b307
 
 -/
 
-
 /- Source module: KostkaNumbers.Util.Remove -/
 section
 /-
@@ -222,8 +221,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
 
 /-!
 Define a remove operation on multisets that removes all copies of a single element from a multiset.
@@ -277,24 +274,8 @@ lemma remove_toFinset (S : Multiset α) (a : α) : (S.remove a).toFinset = S.toF
 
 lemma remove_toFinset_card (S : Multiset α) (a : α) (ha : a ∈ S) :
     (S.remove a).toFinset.card = S.toFinset.card - 1 := by grind [remove_toFinset]
-
-lemma remove_zero_sum (μ : Multiset ℕ) : μ.sum = (μ.remove 0).sum := by
-  by_cases! h0 : 0 ∉ μ
-  · rw [remove_of_notMem μ 0 h0]
-  simp only [Finset.sum_multiset_count, smul_eq_mul, remove, count_sub, count_replicate]
-  rw [← insert_remove_toFinset h0, Finset.sum_insert_zero]
-  · exact Finset.sum_congr rfl (by grind)
-  · rw [mul_zero]
-
-lemma cons_remove {μ : Multiset α} (a : α) : (a ::ₘ μ).remove a = μ.remove a := by
-  simp [remove]
-
 lemma sub_card_le_card {s t : Multiset α} : (s - t).card ≤ s.card := by
   exact card_le_card <| Multiset.sub_le_self s t
-
-lemma remove_card_le_card {μ : Multiset α} {a : α} : (μ.remove a).card ≤ μ.card := by
-  simp [remove, sub_card_le_card]
-
 lemma remove_replicate {n : ℕ} {a b : α} (h : a = b) : (Multiset.replicate n a).remove b = ∅ := by
   simp [remove, h]
 
@@ -318,7 +299,6 @@ end Multiset
 end
 end
 
-
 /- Source module: KostkaNumbers.Util.Counts -/
 section
 /-
@@ -326,8 +306,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
 
 section
 
@@ -351,61 +329,17 @@ def counts : Multiset ℕ := Multiset.map (fun x : α => Multiset.count x M) M.d
 
 lemma bot_counts_iff : M.counts = ⊥ ↔ M = ⊥ := by
   simp [counts, dedup_eq_zero]
-
-lemma sum_counts_eq_card : M.counts.sum = M.card := by
-  simp only [counts, Finset.sum_multiset_map_count, toFinset_dedup, count_dedup, smul_eq_mul,
-    ite_mul, one_mul, zero_mul,
-    ← Multiset.sum_count_eq_card (s := M.toFinset) (m := M) (by simp)]
-  exact Finset.sum_congr rfl (by grind)
-
 lemma counts_card : M.counts.card = M.toFinset.card := by
   simp only [counts, card_map]
   rfl
-
-lemma counts_replicate {n : ℕ} (a : α) (hn : n ≠ 0) : (replicate n a).counts = {n} := by
-  simp_rw [counts, count_replicate, map_eq_singleton]
-  use a
-  simp [← nsmul_singleton, dedup_nsmul hn]
-
--- upstream
 lemma replicate_dedup {x : α} {k : ℕ} (h : k ≠ 0) : (replicate k x).dedup = {x} := by
   simp [← coe_replicate, List.replicate_dedup h]
-
-lemma replicate_add_counts_of_notMem {a : α} {M : Multiset α} {n : ℕ} (h : a ∉ M) (hn : n ≠ 0) :
-    ((replicate n a) + M).counts = {n} + M.counts := by
-  simp only [counts, count_add, count_replicate]
-  ext m
-  rw [count_add, count_map, count_map, Disjoint.dedup_add, replicate_dedup hn, filter_add,
-    card_add]
-  · by_cases hmn : m = n
-    · simp only [hmn, nodup_singleton, mem_singleton, count_eq_one_of_mem]
-      · congr 2
-        · rw [card_eq_one]
-          use a
-          simp [h]
-        · exact filter_congr (by grind [mem_dedup])
-    · rw [← count_pos, Nat.pos_iff_ne_zero] at h
-      push Not at h
-      simp only [filter_singleton, ↓reduceIte, h, add_zero, hmn, empty_eq_zero, card_zero,
-        mem_singleton, not_false_eq_true, count_eq_zero_of_notMem]
-      congr 2
-      refine filter_congr ?_
-      intro x hx
-      have hax : a ≠ x := by
-        rw [mem_dedup, ← count_pos, Nat.pos_iff_ne_zero] at hx
-        grind
-      simp [hax]
-  · refine disjoint_left.mpr ?_
-    simp_all [mem_replicate]
-
-
 end Counts
 
 end Multiset
 
 end
 end
-
 
 /- Source module: KostkaNumbers.Util.Util -/
 section
@@ -414,8 +348,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
 
 /-!
 This file contains some basic results about Lists and Multisets that I need that are not in Mathlib.
@@ -427,74 +359,37 @@ section
 namespace List
 
 variable {α : Type*} {x : α} {R : α → α → Prop} {r : α → α → Bool}
-
-lemma sortedGE_replicate {α : Type*} [Preorder α] {a : α} (n : ℕ) :
-    (replicate n a).SortedGE := pairwise_replicate_of_refl.sortedGE
-
 lemma perm_iff_eq_of_sortedGE {α : Type*} [PartialOrder α] {l₁ l₂ : List α} (h₁ : l₁.SortedGE)
     (h₂ : l₂.SortedGE) : l₁.Perm l₂ ↔ l₁ = l₂ :=
   ⟨List.Perm.eq_of_sortedGE h₁ h₂, List.Perm.of_eq⟩
-
-lemma pairwise_append_singleton {L : List α} (hL : Pairwise R L) (h : ∀ y ∈ L, R y x) :
-    Pairwise R (L ++ [x]) := by
-  simpa [pairwise_append, hL]
-
--- include dual version
 lemma max_eq_bot_iff {α : Type*} [Max α] [PartialOrder α] [OrderBot α] [Std.LawfulOrderSup α]
     {l : List α} (hl : l ≠ []) :
     l.max hl = ⊥ ↔ ∀ x ∈ l, x = ⊥ := by
   simp_rw [eq_bot_iff, List.max_le_iff]
 
 -- include dual version
-lemma min_eq_bot_of_bot_mem {α : Type*} [LinearOrder α] [OrderBot α]
-    {l : List α} (hl : l ≠ []) (h : ⊥ ∈ l) :
-    l.min hl = ⊥ := by
-  rw [eq_bot_iff]
-  exact min_le_of_mem h
-
 lemma mem_tail_of_mem_ne_head {α : Type*} {l : List α} {a : α} (hl : l ≠ []) (ha : a ∈ l)
     (hah : a ≠ l.head hl) :
     a ∈ l.tail := by
   rw [← List.cons_head_tail hl] at ha
   grind
 
-
 end List
-
 
 namespace Multiset
 
 variable {α : Type*}
-
-lemma prod_eq_one_iff_eq_one [CommMonoid α] [PartialOrder α] [IsOrderedMonoid α]
-    [CanonicallyOrderedMul α] {μ : Multiset α} (h0 : 1 ∉ μ) :
-    μ.prod = 1 ↔ μ = 0 := by
-  refine ⟨?_, fun h ↦ h ▸ prod_zero⟩
-  rw [prod_eq_one_iff, eq_zero_iff_forall_notMem]
-  grind
-
 lemma sum_eq_zero_iff_eq_zero [AddCommMonoid α] [PartialOrder α] [IsOrderedAddMonoid α]
     [CanonicallyOrderedAdd α] {μ : Multiset α} (h0 : 0 ∉ μ) :
     μ.sum = 0 ↔ μ = 0 := by
   refine ⟨?_, fun h ↦ h ▸ sum_zero⟩
   rw [sum_eq_zero_iff, eq_zero_iff_forall_notMem]
   grind
-
-lemma card_le_sum (μ : Multiset ℕ) (hp : ∀ x ∈ μ, x > 0) : μ.card ≤ μ.sum := by
-  grind [card_nsmul_le_sum hp]
-
-lemma sum_erase' [DecidableEq α] [AddCommMonoid α] [PartialOrder α] [Sub α] [OrderedSub α]
-    [AddLeftReflectLE α] {μ : Multiset α} {a : α} (h : a ∈ μ) : (μ.erase a).sum = μ.sum - a := by
-  rw [← sum_erase h]
-  simp only [add_tsub_cancel_left]
-
-
 lemma dedup_eq_range {M : Multiset ℕ} {m : ℕ} (h : ∀ n < m, n ∈ M) (h' : ∀ n ≥ m, n ∉ M) :
     M.dedup = range m := by
   ext n
   rw [count_eq_of_nodup (nodup_dedup M), count_eq_of_nodup (nodup_range m)]
   grind [mem_dedup, mem_range]
-
 
 lemma erase_eq_zero_iff [DecidableEq α] (s : Multiset α) (a : α) :
     s.erase a = 0 ↔ s = 0 ∨ s = {a} := by
@@ -517,50 +412,12 @@ lemma replicate_eq_zero_iff {α : Type*} (n : ℕ) (a : α) :
   simp [replicate]
 
 variable {r : α → α → Prop} [DecidableRel r] [IsTrans α r] [Std.Antisymm r] [Std.Total r]
-
-lemma count_sort [DecidableEq α] {M : Multiset α} {x : α} :
-    List.count x (M.sort r) = count x M := by
-  simp [← coe_count]
-
 lemma sort_perm_toList (s : Multiset α) : (s.sort r).Perm s.toList := by
   nth_rw 1 [← coe_toList s]
   rw [coe_sort]
   exact List.mergeSort_perm _ _
 
 -- model after corresponding Finset lemmas
-lemma sort_getElem_zero_eq_max {α : Type*} [LinearOrder α] {μ : Multiset α}
-    (hμ : μ.toList ≠ []) :
-    (μ.sort (· ≥ ·))[0]'(by simp [card_pos, ← toList_eq_nil, hμ]) =
-    μ.toList.max hμ := by
-  symm
-  rw [List.max_eq_iff]
-  simp_rw [mem_toList, ← mem_sort (· ≥ ·)]
-  constructor
-  · exact List.getElem_mem _
-  · intro a ha
-    obtain ⟨i, _, hia⟩ := List.getElem_of_mem ha
-    rw [← hia]
-    exact List.Pairwise.rel_get_of_le (pairwise_sort _ (· ≥ ·)) (by simp)
-
-lemma sort_getElem_zero_eq_min {α : Type*} [LinearOrder α] {μ : Multiset α}
-    (hμ : μ.toList ≠ []) :
-    (μ.sort (· ≤ ·))[0]'(by simp [card_pos, ← toList_eq_nil, hμ]) =
-    μ.toList.min hμ := by
-  symm
-  rw [List.min_eq_iff]
-  simp_rw [mem_toList, ← mem_sort (· ≤ ·)]
-  constructor
-  · exact List.getElem_mem _
-  · intro a ha
-    obtain ⟨i, _, hia⟩ := List.getElem_of_mem ha
-    rw [← hia]
-    exact List.Pairwise.rel_get_of_le (pairwise_sort _ (· ≤ ·)) (by simp)
-
--- don't upstream
-lemma sort_eq_replicate_iff {μ : Multiset α} {n : ℕ} {x : α} :
-    (μ.sort r) = List.replicate n x ↔ μ = replicate n x := by
-  simp [List.eq_replicate_iff, eq_replicate, length_sort, mem_sort]
-
 @[simp]
 lemma sort_sum (r : α → α → Prop) [DecidableRel r] [IsTrans α r]
     [Std.Antisymm r] [Std.Total r] [AddCommMonoid α] (s : Multiset α) :
@@ -579,7 +436,6 @@ end Multiset
 end
 end
 
-
 /- Source module: KostkaNumbers.Util.FromCounts -/
 section
 /-
@@ -587,12 +443,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
-
-
-
 
 section
 
@@ -658,12 +508,6 @@ lemma fromCounts_counts (h0 : 0 ∉ μ) : μ.fromCounts.counts = μ := by
   nth_rw 2 [← coe_toList μ]
   rw [coe_eq_coe]
   exact Multiset.sort_perm_toList _
-
-lemma fromCounts_sorted (μ : Multiset ℕ) : List.Pairwise (· ≥ ·) <|
-    List.map (fun n => Multiset.count n μ.fromCounts) (List.range μ.card) := by
-  rw [map_count_fromCounts]
-  exact Multiset.pairwise_sort _ _
-
 @[simp]
 lemma fromCounts_card : μ.fromCounts.card = μ.sum := by
   simp only [fromCounts, ge_iff_le, card_sum, card_replicate]
@@ -689,7 +533,6 @@ lemma fromCounts_card : μ.fromCounts.card = μ.sum := by
   exact notMem_zero 0
 
 @[simp] lemma fromCounts_bot : fromCounts ⊥ = ⊥ := by simp
-
 
 lemma ne_zero_of_fromCounts_ne_zero (hμ : μ.fromCounts ≠ 0) : μ ≠ 0 := by
   contrapose! hμ
@@ -718,17 +561,6 @@ lemma fromCounts_eq_zero_iff (μ : Multiset ℕ) (h0 : 0 ∉ μ) :
 lemma fromCounts_eq_nil_iff (h0 : 0 ∉ μ) :
     μ.fromCounts.toList = [] ↔ μ.toList = [] := by
   rw [Multiset.toList_eq_nil, Multiset.toList_eq_nil, Multiset.fromCounts_eq_zero_iff μ h0]
-
-lemma fromCounts_remove_card (h0 : 0 ∉ μ) :
-    (μ.fromCounts.remove 0).toFinset.card = μ.card - 1 := by
-  by_cases hμ : μ = 0
-  · simp [hμ]
-  · rw [remove_toFinset_card]
-    · nth_rw 2 [← fromCounts_counts h0]
-      rw [counts_card]
-    · refine zero_mem_fromCounts_of_nonempty ?_
-      rwa [ne_eq, fromCounts_eq_zero_iff μ h0]
-
 lemma cons_fromCounts_of_min (n : ℕ) (h : ∀ m ∈ μ, m ≥ n) :
     (n ::ₘ μ).fromCounts = μ.fromCounts + Multiset.replicate n (μ.card) := by
   simp only [fromCounts, ge_iff_le, Multiset.sort_cons' h]
@@ -786,7 +618,6 @@ end Multiset
 end
 end
 
-
 /- Source module: KostkaNumbers.Util.SemistandardYoungTableau -/
 section
 /-
@@ -794,8 +625,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
 
 /-!
 This file contains some basic results about SemistandardYoungTableau that I need that are not in
@@ -812,19 +641,10 @@ variable {γ : YoungDiagram}
 
 lemma entry_eq_zero_of_bot (T : SemistandardYoungTableau γ) {i j : ℕ} (h : γ = ⊥) : T i j = 0 :=
   T.zeros <| h ▸ notMem_bot _
-
-lemma col_le_entry {i j : ℕ} (h : (i, j) ∈ γ) (T : SemistandardYoungTableau γ) : i ≤ T i j := by
-  induction i with
-  | zero => exact Nat.zero_le _
-  | succ i ih =>
-    exact lt_of_le_of_lt (ih <| γ.up_left_mem (lt_add_one i).le (by rfl) h)
-      <| T.col_strict (lt_add_one i) h
-
 end SemistandardYoungTableau
 
 end
 end
-
 
 /- Source module: KostkaNumbers.Util.Diagrams -/
 section
@@ -833,9 +653,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
 
 /-!
 This file contains some basic results about YoungDiagrams that I need that are not in Mathlib.
@@ -867,24 +684,11 @@ lemma eq_bot_iff_zero_zero_notMem : γ = ⊥ ↔ (0, 0) ∉ γ := by
 
 lemma eq_iff_rowLens_eq {γ γ' : YoungDiagram} : γ = γ' ↔ γ.rowLens = γ'.rowLens := by
   simp_rw [← equivListRowLens_apply_coe, Subtype.coe_inj, equivListRowLens.apply_eq_iff_eq]
-
-lemma eq_iff_rowLens_eq' {γ γ' : YoungDiagram} :
-    γ = γ' ↔ Multiset.ofList γ.rowLens = Multiset.ofList γ'.rowLens := by
-  rw [eq_iff_rowLens_eq, Multiset.coe_eq_coe,
-    List.perm_iff_eq_of_sortedGE γ.rowLens_sorted γ'.rowLens_sorted]
-
 lemma colLen_mono {γ γ' : YoungDiagram} (h : γ' ≤ γ) (j : ℕ) : γ'.colLen j ≤ γ.colLen j := by
   by_contra!
   rw [← mem_iff_lt_colLen] at this
   apply h at this
   simp [mem_iff_lt_colLen] at this
-
-lemma rowLen_mono {γ γ' : YoungDiagram} (h : γ' ≤ γ) (i : ℕ) : γ'.rowLen i ≤ γ.rowLen i := by
-  by_contra!
-  rw [← mem_iff_lt_rowLen] at this
-  apply h at this
-  simp [mem_iff_lt_rowLen] at this
-
 @[simp]
 lemma rowLen_bot : (⊥ : YoungDiagram).rowLen = 0 := by
   ext i
@@ -911,20 +715,10 @@ lemma col_transpose (γ : YoungDiagram) (i : ℕ) : γ.transpose.col i =
     Finset.image Prod.swap (γ.row i) := by
   nth_rw 2 [← transpose_transpose γ]
   rw [row_transpose γ.transpose, Finset.image_image, Prod.swap_swap_eq, Finset.image_id]
-
-lemma col_eq_image_swap_transpose {γ : YoungDiagram} (i : ℕ) : γ.col i =
-    Finset.image Prod.swap (γ.transpose.row i) := by
-  rw [row_transpose, Finset.image_image, Prod.swap_swap_eq, Finset.image_id]
-
-lemma row_eq_image_swap_transpose {γ : YoungDiagram} (i : ℕ) : γ.row i =
-    Finset.image Prod.swap (γ.transpose.col i) := by
-  rw [col_transpose, Finset.image_image, Prod.swap_swap_eq, Finset.image_id]
-
 end YoungDiagram
 
 end
 end
-
 
 /- Source module: KostkaNumbers.Defs -/
 section
@@ -933,12 +727,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
-
-
-
 
 /-
 This file defines horizontal and hook diagrams (of shape (n) and (n-1,1)).  It also defines the
@@ -968,11 +756,6 @@ lemma mem_horizontalDiagram (n : ℕ) (x : ℕ × ℕ) : x ∈ horizontalDiagram
 lemma horizontalDiagram_zero : horizontalDiagram 0 = ⊥ := by
   ext x
   simp [horizontalDiagram, mem_ofRowLens]
-
-lemma horizontalDiagram_succ (n : ℕ) :
-    (horizontalDiagram (n + 1)).cells.val = (0 , n) ::ₘ (horizontalDiagram n).cells.val := by
-  simp [horizontalDiagram, ofRowLens, YoungDiagram.cellsOfRowLens]
-
 @[simp]
 lemma horizontalDiagram_card {n : ℕ} : (horizontalDiagram n).card = n := by
   simp [horizontalDiagram, ofRowLens, YoungDiagram.cellsOfRowLens, YoungDiagram.card]
@@ -1075,17 +858,6 @@ theorem kostka_eq_zero {γ : YoungDiagram} {μ : Multiset ℕ}
   rw [kostkaNumber, Nat.card_eq_zero]
   left
   exact Subtype.isEmpty_of_false h
-
-theorem kostka_eq_zero_iff_forall_not {γ : YoungDiagram} {μ : Multiset ℕ} :
-    kostkaNumber γ μ = 0 ↔ ∀ T : SemistandardYoungTableau γ, T.content ≠ μ.fromCounts := by
-  constructor
-  · intro h
-    contrapose! h
-    simp only [kostkaNumber, Set.coe_ofPred, nonempty_subtype, h, ne_eq, Nat.card_eq_zero,
-      not_isEmpty_of_nonempty, false_or, not_infinite_iff_finite]
-    exact finite_SSYTWithContent γ μ
-  · exact kostka_eq_zero
-
 theorem kostka_ne_card (γ : YoungDiagram) (μ : Multiset ℕ) (h : γ.card ≠ μ.sum) :
     kostkaNumber γ μ = 0 := by
   refine kostka_eq_zero ?_
@@ -1099,7 +871,6 @@ end Kostka
 end
 end
 
-
 /- Source module: KostkaNumbers.HookLength.HookLength -/
 section
 /-
@@ -1107,9 +878,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
 
 /-!
 This files has three definitions and proves lemmas about them and their interactions:
@@ -1225,14 +993,6 @@ lemma hookLength_ne_zero (γ : YoungDiagram) (x : ℕ × ℕ) : γ.hookLength x 
     exact γ.self_mem_hook x h
   · rw [hookLength_eq_one_of_notMem _ h]
     exact zero_ne_one.symm
-
-lemma exists_hook_of_hookLength_ne_one (γ : YoungDiagram) (x : ℕ × ℕ) (hij : x ∈ γ)
-    (h : γ.hookLength x ≠ 1) : ∃ y ∈ γ.hook x, y ≠ x := by
-  refine Finset.exists_mem_ne ?_ x
-  rw [hook_card_eq_hookLength _ _ hij]
-  have hhl := γ.hookLength_ne_zero x
-  lia
-
 lemma le_of_mem_hook (γ : YoungDiagram) {x y : ℕ × ℕ} (h : x ∈ γ.hook y) : y ≤ x := by
   grind [Prod.le_def, hook]
 
@@ -1246,7 +1006,6 @@ end YoungDiagram
 end
 end
 
-
 /- Source module: KostkaNumbers.HookLength.HookPath.Basic -/
 section
 /-
@@ -1254,10 +1013,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
-
 
 section
 
@@ -1349,13 +1104,6 @@ lemma path_sortedLE {p : γ.hookPath} : p.path.SortedLE := by
   rw [List.sortedLE_iff_getElem_le_getElem_of_le]
   intro i j hi
   exact path_mono
-
-lemma head_le {p : γ.hookPath} {x : ℕ × ℕ} (hx : x ∈ p.path) :
-    p.path.head p.ne_nil ≤ x := by
-  obtain ⟨i, hi⟩ := List.get_of_mem hx
-  rw [← hi, List.head_eq_getElem, List.get_eq_getElem]
-  exact path_mono _ (Nat.zero_le _)
-
 lemma notMem_path_of_mem_hook {p : γ.hookPath} {x : ℕ × ℕ}
     (hx : x ∈ γ.hook (p.path.getLast p.ne_nil)) (hx' : x ≠ p.path.getLast p.ne_nil) :
     x ∉ p.path := by
@@ -1411,7 +1159,6 @@ lemma path_length_eq_one_card : ({p : γ.hookPath | p.path.length = 1} : Finset 
     use ⟨[(a, b)], by simp, by simp, by simp, by simp [hab]⟩
     simp
 
-
 lemma hookLength_path_getElem_ne_zero {p : γ.hookPath} (i : ℕ) (hi : i < p.path.length - 1)
     (hpc : p.path.getLast p.ne_nil ∈ γ.corners) :
     (γ.hookLength (p.path[i]'(by lia)) - 1 : ℝ≥0) ≠ 0 := by
@@ -1440,7 +1187,6 @@ end YoungDiagram
 end
 end
 
-
 /- Source module: KostkaNumbers.HookLength.HookPath.Projections -/
 section
 /-
@@ -1448,9 +1194,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
 
 /-!
 Define the horizontal and vertical projections of a hook path as the set of
@@ -1571,18 +1314,6 @@ lemma length_gt_one_of_horz_nonempty {p : γ.hookPath} {s : Finset ℕ} (hs : p.
     List.mem_toFinset]
   use (i, j), (p.path.getLast p.ne_nil)
   simp [hj, Prod.eq_iff_fst_eq_snd_eq, hi]
-
-lemma length_gt_one_of_vert_nonempty {p : γ.hookPath} {t : Finset ℕ} (ht : p.vertical = t)
-    (ht0 : t.Nonempty) : p.path.length > 1 := by
-  obtain ⟨j, hj⟩ := ht0
-  simp only [← SetLike.mem_coe, ← ht, Set.mem_sdiff, Prod.exists, exists_eq_right, Set.mem_ofPred_eq,
-    Set.mem_singleton_iff] at hj
-  obtain ⟨⟨i, hi⟩, hj⟩ := hj
-  simp_rw [← List.toFinset_card_of_nodup p.nodup, gt_iff_lt, Finset.one_lt_card_iff,
-    List.mem_toFinset]
-  use (i, j), (p.path.getLast p.ne_nil)
-  simp [hj, Prod.eq_iff_fst_eq_snd_eq, hi]
-
 lemma eq_min'_iff_ne_min' {p : γ.hookPath} (hp : p.path.length > 1) {s t : Finset ℕ}
     (hs : p.horizontal = s) (ht : p.vertical = t) (hs0 : s.Nonempty) (ht0 : t.Nonempty) :
     p.path[1].1 = s.min' hs0 ↔ p.path[1].2 ≠ t.min' ht0 := by
@@ -1606,7 +1337,6 @@ end YoungDiagram
 end
 end
 
-
 /- Source module: KostkaNumbers.HookLength.HookPath.Special -/
 section
 /-
@@ -1614,9 +1344,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
 
 /-!
 Define two special hook paths: one goes straight down from a given cell hitting a chosen set of
@@ -1693,7 +1420,6 @@ def downHookPath {x : ℕ × ℕ} (hx : x ∈ γ.corners) {t : Finset ℕ}
   ⟩,
   by simp [hx]⟩
 
-
 def leftHookPath {x : ℕ × ℕ} (hx : x ∈ γ.corners) {s : Finset ℕ}
   (hsx : s ∈ (Finset.range x.1).powerset) :
   γ.cornerHookPath :=
@@ -1744,7 +1470,6 @@ lemma leftHookPath_getLast {x : ℕ × ℕ} (hx : x ∈ γ.corners) {s : Finset 
 end
 end
 
-
 /- Source module: KostkaNumbers.HookLength.HookPath.Operations -/
 section
 /-
@@ -1752,9 +1477,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
 
 /-!
 Convert the list operations dropLast, append, tail, and cons to operations on hookPath.
@@ -1827,18 +1549,6 @@ lemma getLast_dropLast_notMem_corners (p : γ.hookPath) (hp : p.path.length > 1)
   simp only [Finset.ext_iff, Finset.mem_singleton, not_forall]
   use p.path.getLast p.ne_nil
   simp [getLast_ne_getLast_dropLast p hp, getLast_mem_hook_getLast_dropLast p]
-
-lemma getLast_dropLast_le_getLast (p : γ.hookPath) :
-    (p.dropLast.path.getLast p.dropLast.ne_nil) ≤ (p.path.getLast p.ne_nil) := by
-  by_cases! hp : p.path.length = 1
-  · rw [dropLast_of_length_eq_one _ hp]
-  have hp : p.path.length > 1 := by
-    have hp0 : p.path.length ≠ 0 := by simp [ne_eq, List.length_eq_zero_iff]
-    lia
-  simp only [path_dropLast _ hp, List.getLast_eq_getElem, List.length_dropLast,
-    List.getElem_dropLast, ge_iff_le]
-  exact path_mono _ (by lia)
-
 lemma getElem_dropLast_eq_getElem (p : γ.hookPath) (a : ℕ) (ha : a < p.dropLast.path.length) :
     p.dropLast.path[a] = p.path[a]'(by grind [length_dropLast_le]) := by
   by_cases! hp : p.path.length = 1
@@ -1858,8 +1568,6 @@ lemma eq_of_length_dropLast_getLast_eq {p q : γ.hookPath} (hl : p.path.length =
       ← path_dropLast p hp1, ← path_dropLast q hq1, ht, hg]
 
 end DropLast
-
-
 
 section Extend
 
@@ -1914,11 +1622,7 @@ lemma getLast_extend (p : γ.hookPath) (x : ℕ × ℕ) (hx : x ∈ γ.hook (p.p
 
 end Extend
 
-
-
 section Tail
-
-
 
 def hookPath.tail (p : γ.hookPath) : γ.hookPath := if hp : p.path.length = 1 then p else
   ⟨p.path.tail,
@@ -1951,16 +1655,7 @@ lemma path_tail (p : γ.hookPath) (hp : p.path.length > 1) :
 lemma length_tail (p : γ.hookPath) (hp : p.path.length > 1) :
     p.tail.path.length = p.path.length - 1 := by
   simp [hp, path_tail]
-
-lemma length_tail_le (p : γ.hookPath) : p.tail.path.length ≤ p.path.length := by
-  by_cases! hp : p.path.length = 1
-  · simp [hp]
-  · have hp1 : p.path.length > 1 := by grind [hookPath_length_ne_zero]
-    simp [hp1, path_tail]
-
 end Tail
-
-
 
 section Cons
 
@@ -2026,7 +1721,6 @@ end YoungDiagram
 end
 end
 
-
 /- Source module: KostkaNumbers.HookLength.HookPath.ProjOps -/
 section
 /-
@@ -2034,12 +1728,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
-
-
-
 
 /-!
 Lemmas about how the horizontal and vertical projections interact with the other
@@ -2218,8 +1906,6 @@ lemma vertical_tail_of_ne_min' {p : γ.hookPath} (hp : p.path.length > 1) {t : F
 
 end Tail
 
-
-
 section Cons
 
 lemma cons_horizontal_of_mem_horizontal (p : γ.hookPath) {x : ℕ × ℕ}
@@ -2282,9 +1968,7 @@ lemma cons_vertical_of_mem_horizontal (p : γ.hookPath) {x : ℕ × ℕ}
 
 end Cons
 
-
 section DownLeft
-
 
 lemma downHookPath_horizontal {x : ℕ × ℕ} (hx : x ∈ γ.corners) {t : Finset ℕ}
     (htx : t ∈ (Finset.range x.2).powerset) :
@@ -2309,7 +1993,6 @@ lemma leftHookPath_vertical {x : ℕ × ℕ} (hx : x ∈ γ.corners) {s : Finset
     (leftHookPath hx hsx).1.vertical = ∅ := by
   simp [leftHookPath, hookPath.vertical]
   grind
-
 
 lemma setOf_horizontal_empty_eq_down {x : ℕ × ℕ} (hx : x ∈ γ.corners) {t : Finset ℕ}
     (htx : t ∈ (Finset.range x.2).powerset) :
@@ -2467,7 +2150,6 @@ end DownLeft
 end
 end
 
-
 /- Source module: KostkaNumbers.HookLength.PMF -/
 section
 /-
@@ -2475,11 +2157,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
-
-
 
 /-!
 Define the probability mass function for the trial described in GNW.  The experiment is to uniformly
@@ -2671,8 +2348,6 @@ lemma cornerHookPath_eq_setOf_card_hookPath :
     (p.path.length < γ.card + 1 ∧ p.path.getLast p.ne_nil ∈ γ.corners)} : Finset _) := by
   grind [hookPath_length_le_card]
 
-
-
 noncomputable abbrev pmf_fun' : γ.cornerHookPath → ℝ≥0∞ := fun ⟨p, _⟩ ↦ γ.pmf_fun p
 
 noncomputable
@@ -2696,7 +2371,6 @@ end YoungDiagram
 end
 end
 
-
 /- Source module: KostkaNumbers.Diagrams.FinsuppEquiv -/
 section
 /-
@@ -2704,9 +2378,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
 
 section
 
@@ -2776,27 +2447,11 @@ def ofRowLen' (f : ℕ →₀ ℕ) (hf : Antitone f) : YoungDiagram :=
     rw [this]
     simp
   aesop
-
-def equivRowLen' : YoungDiagram ≃ {f : ℕ →₀ ℕ // Antitone f} where
-  toFun γ := ⟨γ.rowLen', γ.rowLen'_anti⟩
-  invFun f := ofRowLen' f.1 f.2
-  left_inv := ofRowLen'_rowLen'_eq_self
-  right_inv := by
-    intro ⟨f, hf⟩
-    simp
-
-
 @[simp] lemma rowLen'_eq_zero {γ : YoungDiagram} {i : ℕ} (hi : ¬ i < γ.colLen 0) :
     γ.rowLen' i = 0 := by
   rw [← mem_iff_lt_colLen, mem_iff_lt_rowLen, Nat.pos_iff_ne_zero] at hi
   push Not at hi
   exact hi
-
-lemma rowLen'_eq_zero_of_ge_length {γ : YoungDiagram} (i : ℕ) (hi : i ≥ γ.rowLens.length) :
-    γ.rowLen' i = 0 := by
-  rw [length_rowLens] at hi
-  exact rowLen'_eq_zero (by lia)
-
 @[simp]
 lemma rowLen'_bot : (⊥ : YoungDiagram).rowLen' = 0 := by
   ext
@@ -2815,7 +2470,6 @@ end YoungDiagram
 end
 end
 
-
 /- Source module: KostkaNumbers.HookLength.F -/
 section
 /-
@@ -2823,10 +2477,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
-
 
 /-!
 Define the function `F` from the GNW paper as well as the useful collection, `SubSingle`.
@@ -2885,13 +2535,8 @@ lemma coe_F :
 
 lemma F_ne_zero : F γ ≠ 0 := by
   simp [F, Nat.factorial_ne_zero, ENNReal.prod_ne_top]
-
-lemma F_ne_top : F γ ≠ ⊤ := by
-  simp [F, ENNReal.div_eq_top, Nat.factorial_ne_zero, Finset.prod_eq_zero_iff, hookLength_ne_zero]
-
 end
 end
-
 
 /- Source module: KostkaNumbers.HookLength.Prob -/
 section
@@ -2901,12 +2546,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
 
-
-
-
-
-
-
 /-!
 This file formalizes part of the GNW proof involving p(A, B ∣ a, b).
 -/
@@ -2915,7 +2554,6 @@ section
 
 open MeasureTheory YoungDiagram
 open scoped ENNReal NNReal
-
 
 variable {γ : YoungDiagram}
 
@@ -3037,7 +2675,6 @@ lemma pmf_leftHookPath {x : ℕ × ℕ} (hx : x ∈ γ.corners) {s : Finset ℕ}
       simp only [Fin.mk.injEq] at hi' ⊢
       exact hookLength_path_getElem_ne_zero i (by lia) (leftHookPath hx hsx).2
 
-
 lemma pmf_fun_eq_div_mul_tail (p : γ.hookPath) (hp : p.path.length > 1)
     (hpc : p.path.getLast p.ne_nil ∈ γ.corners) :
     γ.pmf_fun p = 1 / (γ.hookLength (p.path.head p.ne_nil) - 1) * γ.pmf_fun p.tail := by
@@ -3078,7 +2715,6 @@ lemma pmf_fun_eq_div_mul_tail (p : γ.hookPath) (hp : p.path.length > 1)
     use ⟨a - 1, by lia⟩
     grind
   · simp [path_tail _ hp]
-
 
 noncomputable
 abbrev pab {x : ℕ × ℕ} (hx : x ∈ γ.corners) (s t : Finset ℕ) :=
@@ -3260,7 +2896,6 @@ lemma pab_recursion {x : ℕ × ℕ} (hx : x ∈ γ.corners) {s t : Finset ℕ}
 end
 end
 
-
 /- Source module: KostkaNumbers.Diagrams.Diagrams -/
 section
 /-
@@ -3268,9 +2903,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
 
 /-!
 Some additional lemmas about Young Diagrams that are used.  These are either more complicated to
@@ -3324,10 +2956,6 @@ lemma card_eq_sum_rowLen : γ.card = ∑ i : Fin (γ.rowLens.length + 1), γ.row
     rw [Fin.eq_mk_iff_val_eq] at hi
     use ⟨i, by lia⟩
   · simp only [Finset.mem_univ, List.get_eq_getElem, get_rowLens, imp_self, implies_true, e]
-
-lemma card_eq_sum_rowLens : γ.card = γ.rowLens.sum := by
-  simp only [card_eq_sum_rowLens_get, List.get_eq_getElem, Fin.sum_univ_getElem]
-
 @[simp]
 lemma card_ofRowLens {L : List ℕ} {hL : L.SortedGE} (hp : ∀ x ∈ L, 0 < x) :
     (ofRowLens L hL).card = L.sum := by
@@ -3363,7 +2991,6 @@ end YoungDiagram
 end
 end
 
-
 /- Source module: KostkaNumbers.Diagrams.Sub -/
 section
 /-
@@ -3371,12 +2998,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
-
-
-
 
 /-!
 Defines an operation on Young diagrams that creates a new diagram by removing a specified number of
@@ -3528,21 +3149,10 @@ noncomputable
 instance subRowLensFintype (γ : YoungDiagram) : Fintype (SubRowLensType γ) := by
   have := finite_subRowLensType γ
   exact Fintype.ofFinite (SubRowLensType γ)
-
-lemma zero_subRowLensType {γ : YoungDiagram} :
-    (∀ i, γ.rowLen' i - (0 : ℕ →₀ ℕ) i ≥ γ.rowLen' (i + 1)) ∧
-    (∀ i, (0 : ℕ →₀ ℕ) i ≤ γ.rowLen' i) := by
-  constructor
-  · simp only [Finsupp.coe_zero, Pi.zero_apply, tsub_zero, ge_iff_le]
-    intro i
-    exact γ.rowLen'_anti (Nat.le_add_right i 1)
-  · simp
-
 end SubRowLensType
 
 end
 end
-
 
 /- Source module: KostkaNumbers.HookLength.Calc -/
 section
@@ -3551,11 +3161,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
-
-
 
 /-!
 This files completes most of the GNW proof.  The only thing not done here is the connection to
@@ -3590,7 +3195,6 @@ lemma col_sub_corner {w : ℕ × ℕ} (hw : w ∈ γ.corners) {j : ℕ} :
       rw [mem_iff_lt_rowLen]
       lia
     · simp [hyw, rowLen'_eq_rowLen, ← mem_iff_lt_rowLen]
-
 
 lemma hookLength_sub_of_antiHook {x w : ℕ × ℕ} (hw : w ∈ γ.corners)
     (hx : x ∈ (γ.sub (Finsupp.single w.1 1)).cells)
@@ -3673,7 +3277,6 @@ lemma prod_hookLength_not_eq_sub {x : ℕ × ℕ} (hx : x ∈ γ.corners) :
   ext z
   simp [mem_sub _ (sub_cond (subSingle_sub_cond hx)), rowLen'_eq_rowLen]
   grind [mem_iff_lt_rowLen]
-
 
 lemma ENNReal.mul_inv_sub_one {a : ℝ≥0∞} (ha : a ≥ 1) (hat : a ≠ ⊤) :
     a * (a - 1)⁻¹ = 1 + (a - 1)⁻¹ := by
@@ -3801,7 +3404,6 @@ lemma F_div_eq_prod_mul_prod {x : ℕ × ℕ} (hx : x ∈ γ.corners) :
   rw [← Finset.prod_mul_distrib]
   nth_rw 2 [mul_comm]
   rw [prod_range_hookLength hx, prod_range_hookLength' hx]
-
 
 lemma hookLength_add_of_mem_corners {γ : YoungDiagram} (x y : ℕ × ℕ) (hy : y ∈ γ.corners)
     (h : x ≤ y) :
@@ -3942,12 +3544,10 @@ theorem F_prob {x : ℕ × ℕ} (hx : x ∈ γ.corners) :
   · intro _ _
     exact DiscreteMeasurableSpace.forall_measurableSet _
 
-
 -- upstream(ed)
 lemma ENNReal.sum_div {α : Type*} {s : Finset α} (f : α → ℝ≥0∞) (a : ℝ≥0∞) :
     (∑ i ∈ s, f i) / a = ∑ i ∈ s, f i / a := by
   simp [div_eq_mul_inv, Finset.sum_mul]
-
 
 lemma sum_subSingle_eq_sum_corners : ∑ a : SubSingle γ,
     (F (γ.sub (Finsupp.single a.1 1)) / F γ : ℝ≥0∞) =
@@ -4011,7 +3611,6 @@ theorem F_recursion {γ : YoungDiagram} (hγ : γ.card ≠ 0) :
 
 end
 
-
 /- Source module: KostkaNumbers.Diagrams.RestrictExtend -/
 section
 /-
@@ -4019,10 +3618,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
-
 
 /-!
 Define operations on SSYT to restrict them to smaller shape or extend them by a new value to a
@@ -4186,7 +3781,6 @@ end SemistandardYoungTableau
 end
 end
 
-
 /- Source module: KostkaNumbers.Kostka.Recursion -/
 section
 /-
@@ -4194,11 +3788,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
-
-
 
 /-!
 Prove a recursion for the Kostka numbers.  This is the standard recursion which involves removing
@@ -4374,7 +3963,6 @@ lemma entry_restrict_lt_max {γ : YoungDiagram} (T : SemistandardYoungTableau γ
   rw [restrict_entry _ _ _ _ hij']
   exact entry_lt_max T hTc i j hij'
 
-
 lemma max_notMem_restrict_max_cells {γ : YoungDiagram} (T : SemistandardYoungTableau γ)
     (hTc : T.content.toList ≠ []) : (T.content.toList.max hTc) ∉
     (T.restrict (γ.sub_le (sub_cond (max_cell_len_sub T hTc)))).content := by
@@ -4444,13 +4032,6 @@ def unionEquiv (γ : YoungDiagram) (μ : Multiset ℕ) (hμ : μ.toList ≠ []) 
   left_inv := by simp [Function.LeftInverse]
   right_inv := by simp [Function.RightInverse, Function.LeftInverse]
 
-
-
-
-
-
-
-
 lemma entry_eq_ite_max {γ : YoungDiagram} {μ : Multiset ℕ} (hμ : μ.toList ≠ []) (h0 : 0 ∉ μ)
     {f : ℕ →₀ ℕ} (hf : ∀ i, γ.rowLen' i - f i ≥ γ.rowLen' (i + 1))
     (T : SemistandardYoungTableau γ) (hT : T.content = μ.fromCounts)
@@ -4489,8 +4070,6 @@ lemma entry_eq_ite_max {γ : YoungDiagram} {μ : Multiset ℕ} (hμ : μ.toList 
       exact List.min_mem hμ
     · rw [ne_eq, ← hT']
       exact hc0
-
-
 
 noncomputable
 def recEquiv (γ : YoungDiagram) (μ : Multiset ℕ) (hμ : μ.toList ≠ []) (h0 : 0 ∉ μ)
@@ -4548,8 +4127,6 @@ def recEquiv (γ : YoungDiagram) (μ : Multiset ℕ) (hμ : μ.toList ≠ []) (h
     exact T.extend_restrict (γ.sub_le (sub_cond hf)) (γ.sub_valid hf)
       _ (entry_lt_ite_max T)
 
-
-
 theorem kostka_recursion {γ : YoungDiagram} {μ : Multiset ℕ} (hμ : μ.toList ≠ []) (h0 : 0 ∉ μ)
     (h : γ.card = μ.sum) : kostkaNumber γ μ =
     ∑ f : SubRowLensType γ, kostkaNumber (γ.sub f.1) (μ.erase (μ.toList.min hμ)) := by
@@ -4590,9 +4167,6 @@ theorem kostka_recursion {γ : YoungDiagram} {μ : Multiset ℕ} (hμ : μ.toLis
     · rw [← hT]
       exact mem_content_of_mem hxγ
 
-
-
-
 -- This is used in the proof of the hook length formula
 lemma sum_support_subRowLensType_le_card {γ : YoungDiagram} (f : SubRowLensType γ) :
     ∑ x ∈ f.1.support, f.1 x ≤ γ.card := by
@@ -4613,25 +4187,6 @@ lemma sum_support_subRowLensType_le_card {γ : YoungDiagram} (f : SubRowLensType
   exact f.2.2 i
 
 -- This is used in the final SumInequality file
-lemma sum_subRowLensSumType {γ : YoungDiagram} {μ : Multiset ℕ} (hμ : μ.toList ≠ [])
-    (h0 : 0 ∉ μ) (k : ℕ) (h : γ.card - k = μ.sum) :
-    ∑ f : SubRowLensType γ, kostkaNumber (γ.sub f.1) μ =
-    ∑ f : SubRowLensType γ with (∑ x ∈ f.1.support, f.1 x = k), kostkaNumber (γ.sub f.1) μ := by
-  classical
-  refine (Finset.sum_subset_zero_on_sdiff ?_ ?_ ?_).symm
-  · intro f _
-    exact Finset.mem_univ f
-  · intro f hf
-    simp only [Finset.mem_sdiff, Finset.mem_univ, Finset.mem_filter, true_and] at hf
-    refine kostka_ne_card _ _ ?_
-    rw [card_sub (sub_cond f.2.1) f.2.2]
-    have hcf := sum_support_subRowLensType_le_card f
-    have hμ0 : μ.sum ≠ 0 := by
-      rwa [ne_eq, Multiset.sum_eq_zero_iff_eq_zero h0, ← Multiset.toList_eq_nil]
-    lia
-  · intro _ _
-    rfl
-
 lemma sum_subRowLensType_with_sum_eq {γ : YoungDiagram} {μ : Multiset ℕ} {hμ : μ.toList ≠ []}
     (h : γ.card = μ.sum) :
     ∑ f : SubRowLensType γ, kostkaNumber (γ.sub f.1)
@@ -4654,15 +4209,7 @@ lemma sum_subRowLensType_with_sum_eq {γ : YoungDiagram} {μ : Multiset ℕ} {h�
     lia
   · intro _ _
     rfl
-
-theorem kostka_recursion' {γ : YoungDiagram} {μ : Multiset ℕ} (hμ : μ.toList ≠ []) (h0 : 0 ∉ μ)
-    (h : γ.card = μ.sum) :
-    kostkaNumber γ μ = ∑ f : SubRowLensType γ with ∑ x ∈ f.1.support, f.1 x = μ.toList.min hμ,
-    kostkaNumber (γ.sub f.1) (μ.erase (μ.toList.min hμ)) := by
-  rw [kostka_recursion hμ h0 h, sum_subRowLensType_with_sum_eq h]
-
 end
-
 
 /- Source module: KostkaNumbers.Basic -/
 section
@@ -4671,12 +4218,6 @@ Copyright (c) 2026 Noah Walker. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
-
-
-
-
-
-
 
 /-!
 This file contains various basic results about the definitions from the Defs file.  We place proofs
@@ -4708,39 +4249,6 @@ end YoungDiagram
 namespace SemistandardYoungTableau
 
 variable {γ : YoungDiagram} {T : SemistandardYoungTableau γ}
-
-lemma entry_lt_card {μ : Multiset ℕ} (h : T.content = μ.fromCounts) {i j : ℕ}
-    (hij : (i, j) ∈ γ) : T i j < μ.card := by
-  have := h ▸ mem_content_of_mem hij
-  contrapose! this
-  exact Multiset.notMem_fromCounts μ (T i j) this
-
--- lemma entry_eq_zero_of_content_eq_replicate (n : ℕ) (h : T.content = Multiset.replicate n 0)
---     (i j : ℕ) : T i j = 0 := by
---   by_cases hb : γ = ⊥
---   · exact entry_eq_zero_of_bot T hb
---   suffices T i j ∈ T.content by exact Multiset.eq_of_mem_replicate (h ▸ this)
---   by_cases htij : T i j = 0
---   · rw [htij, h, Multiset.mem_replicate]
---     simp only [ne_eq, and_true]
---     contrapose! hb
---     rwa [hb, Multiset.replicate_zero, ← Multiset.bot_eq_zero, content_eq_bot_iff] at h
---   · exact mem_content_of_nonzero htij
-
-theorem top_left_eq_zero_of_content_eq_fromCounts {μ : Multiset ℕ}
-    (h : T.content = μ.fromCounts) : T 0 0 = 0 := by
-  by_cases! hγ : γ = ⊥
-  · exact entry_eq_zero_of_bot T hγ
-  have h0 : 0 ∈ μ.fromCounts := by
-    refine Multiset.zero_mem_fromCounts_of_nonempty ?_
-    rwa [← h, ne_eq, ← bot_eq_zero, content_eq_bot_iff]
-  simp only [← h, content, Multiset.mem_map, Finset.mem_val, mem_cells, Prod.exists] at h0
-  obtain ⟨i, j, hij, hT⟩ := h0
-  refine antisymm ?_ (Nat.zero_le (T 0 0))
-  nth_rw 3 [← hT]
-  refine le_trans (T.col_weak (Nat.zero_le i) <| γ.up_left_mem (by rfl) (Nat.zero_le j) hij) ?_
-  exact T.row_weak_of_le (Nat.zero_le j) hij
-
 end SemistandardYoungTableau
 
 namespace Kostka
@@ -4755,10 +4263,6 @@ section SSYTBot
 
 instance : Subsingleton (SemistandardYoungTableau ⊥) where
   allEq T T' := by simp [SemistandardYoungTableau.ext_iff]
-
-lemma card_SSYTBot : Nat.card (SemistandardYoungTableau ⊥) = 1 :=
-  Nat.card_eq_one_iff_unique.mpr ⟨inferInstance, inferInstance⟩
-
 lemma kostka_bot_bot : kostkaNumber ⊥ ⊥ = 1 := by
   simp [kostka_eq_card_SSYTWithContent, SemistandardYoungTableauWithContent]
 
@@ -4769,7 +4273,6 @@ end Kostka
 end
 end
 
-
 /- Source module: KostkaNumbers.HookLength.HookLengthFormula -/
 section
 /-
@@ -4778,15 +4281,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Noah Walker
 -/
 
-
-
-
-
-
-
-
-
-
 /-!
 This file formalizes the probabilistic proof of the hook length formula given by
   Greene, Nijenhus, and Wilf (1979).
@@ -4794,7 +4288,6 @@ This file formalizes the probabilistic proof of the hook length formula given by
 
 open MeasureTheory YoungDiagram Kostka
 open scoped ENNReal NNReal
-
 
 open Classical in
 lemma subSingle_sum_eq_subRowLensType_sum {γ : YoungDiagram} : ∑ a : SubSingle γ,
@@ -4892,14 +4385,7 @@ theorem hookLength_formula (γ : YoungDiagram) {n : ℕ} (h : γ.card = n) :
   rw [Nat.cast_mul, ennreal_hookLength_formula γ, ENNReal.mul_div_cancel]
   · simp [Finset.prod_eq_zero_iff, hookLength_ne_zero]
   · simp [ENNReal.prod_ne_top]
-
-theorem hookLength_formula' (γ : YoungDiagram) {n : ℕ} (h : γ.card = n) :
-    kostkaNumber γ (Multiset.replicate n 1) =
-    Nat.factorial n / (∏ x ∈ γ.cells, γ.hookLength x) := by
-  simp [← hookLength_formula γ h, hookLength]
-
 end
-
 
 namespace OMA.S_oeis_a039622
 

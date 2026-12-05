@@ -76,7 +76,6 @@ private theorem mixed_regular_criterion {R : Type} [CommRing R] [Nontrivial R]
 
 end MixedProof
 
-
 /-! A dimension-four example separating regularity over ℚ from regularity over ℤ.
 The characteristic-zero fiber consists of the origin. A nonzero integral class
 annihilated by the fourth form proves failure of regularity directly. -/
@@ -90,11 +89,6 @@ def basisMatrices : Fin 4 → Matrix (Fin 4) (Fin 4) ℤ :=
     1,
     !![1,0,0,0; 0,1,0,0; 0,-1,1,0; 0,-1,0,1],
     !![3,-1,0,1; 1,0,0,-1; 1,0,-1,-1; 1,0,0,-2]]
-
-theorem determinants (i : Fin 4) : (basisMatrices i).det = 1 := by
-  fin_cases i <;> norm_num [basisMatrices, Matrix.det_succ_row_zero, Fin.sum_univ_succ,
-    Matrix.submatrix, Fin.succAbove] <;> decide +kernel
-
 noncomputable def mixedEval {K : Type*} [CommRing K] (i : Fin 4) (x : Fin 4 → K) : K :=
   MvPolynomial.aeval (((basisMatrices i).map (Int.castRingHom K)) *ᵥ x)
     (MvPolynomial.esymm (Fin 4) K (i.val+1))
@@ -154,78 +148,10 @@ private lemma after_first {K : Type*} [CommRing K] (s t u : K) :
     rw [evaluate4]
     simp [basisMatrices,Matrix.mulVec,dotProduct,Fin.sum_univ_succ]
     ring
-
-/-- Over any field of characteristic zero, all four forms vanish only at zero. -/
-theorem common_zero_char_zero {K : Type*} [Field K] [CharZero K] (x : Fin 4 → K)
-    (hx : ∀ i, mixedEval i x = 0) : x = 0 := by
-  have h1 := hx 0
-  rw [first_equation,sub_eq_zero] at h1
-  let s := x 0
-  let t := x 1
-  let u := x 3
-  have ex : x = ![s,t,t,u] := by funext i; fin_cases i <;> simp [s,t,u,h1]
-  have h2 := hx 1
-  have h3 := hx 2
-  have h4 := hx 3
-  obtain ⟨f2,f3,f4⟩ := after_first s t u
-  rw [ex,f2] at h2
-  rw [ex,f3] at h3
-  rw [ex,f4] at h4
-  have ez : s=0 ∧ t=0 ∧ u=0 := by
-    rcases (mul_eq_zero.mp h3) with st|ut
-    · rcases (mul_eq_zero.mp st) with hs|ht
-      · rw [hs] at h2 h4
-        have et : t*(t+2*u)=0 := by linear_combination h2
-        rcases mul_eq_zero.mp et with ht|ht
-        · rw [ht] at h4
-          ring_nf at h4
-          exact ⟨hs,ht,by simpa using h4⟩
-        · have et' : t= -2*u := by linear_combination ht
-          rw [et'] at h4
-          ring_nf at h4
-          have hu : u=0 := by simpa using h4
-          simp [hs,et',hu]
-      · rw [ht] at h2 h4
-        simp at h2
-        rcases h2 with hs|hu
-        · rw [hs] at h4
-          ring_nf at h4
-          exact ⟨hs,ht,by simpa using h4⟩
-        · rw [hu] at h4
-          ring_nf at h4
-          exact ⟨by simpa using h4,ht,hu⟩
-    · have eu := sub_eq_zero.mp ut
-      rw [eu] at h2 h4
-      have et : (3:K)*t*(s+t)=0 := by linear_combination h2
-      rcases mul_eq_zero.mp et with ht|hs
-      · have ht' : t=0 := by simpa using ht
-        rw [ht'] at h4
-        ring_nf at h4
-        exact ⟨by simpa using h4,ht',eu.trans ht'⟩
-      · have es : s= -t := by linear_combination hs
-        rw [es] at h4
-        ring_nf at h4
-        have ht : t=0 := by simpa using h4
-        simp [es,eu,ht]
-  rw [ex,ez.1,ez.2.1,ez.2.2]
-  funext i
-  fin_cases i <;> rfl
-
-
-/-- The two-dimensional family of common zeros in the characteristic-three
-fiber, as an injective linear map. -/
 def badPlane (K : Type*) [Field K] : (Fin 2 → K) →ₗ[K] (Fin 4 → K) where
   toFun v := ![v 0,v 1,v 1,v 1]
   map_add' v w := by funext i; fin_cases i <;> rfl
   map_smul' z v := by funext i; fin_cases i <;> rfl
-
-theorem badPlane_injective (K : Type*) [Field K] : Function.Injective (badPlane K) := by
-  intro v w he
-  funext i
-  fin_cases i
-  · exact congrFun he 0
-  · exact congrFun he 1
-
 theorem badPlane_zeros (K : Type*) [Field K] [CharP K 3] (v : Fin 2 → K) (i : Fin 4) :
     mixedEval i (badPlane K v) = 0 := by
   change mixedEval i ![v 0,v 1,v 1,v 1]=0
@@ -247,14 +173,6 @@ theorem aeval_mixed_integer {K : Type} [CommRing K] (i : Fin 4) (x : Fin 4 → K
     MvPolynomial.aeval x (mixed basisMatrices i) = mixedEval i x := by
   classical
   simp [mixed, mixedEval, MvPolynomial.esymm, Matrix.mulVec, dotProduct]
-
-/-- Evaluation of the mixed forms with the matrices reduced to the coefficient ring. -/
-theorem aeval_mixed {K : Type} [CommRing K] (i : Fin 4) (x : Fin 4 → K) :
-    MvPolynomial.aeval x (mixed (fun j => (basisMatrices j).map (Int.castRingHom K)) i)
-      = mixedEval i x := by
-  classical
-  simp [mixed, mixedEval, MvPolynomial.esymm, Matrix.mulVec, dotProduct]
-
 private lemma annihilator {R : Type} [CommRing R] (s t u : R)
     (hF : 2*s*t+s*u+t^2+2*t*u=0) (hG : s*t*(u-t)=0) :
     mixedEval 3 ![s,t,t,u] * (s*t^2*(s+t))=0 := by
@@ -322,25 +240,6 @@ private lemma witness_killed : f 3 * witness ∈ prev := by
   have evw : q witness = s*t^2*(s+t) := by simp [witness,s,t,y]
   rw [ex,evw]
   exact annihilator s t u h2 h3
-
-/-- The fourth of these mixed forms annihilates an explicitly nonzero class
-modulo its three predecessors over the integers. -/
-theorem integer_not_regular :
-    ¬ RingTheory.Sequence.IsRegular (Poly ℤ 4) (List.ofFn (mixed basisMatrices)) := by
-  intro h
-  have inj := h.regular_mod_prev 3 (by decide)
-  change IsSMulRegular (P ⧸ (prev • (⊤ : Submodule P P))) (f 3) at inj
-  have ht : prev • (⊤ : Submodule P P) = prev := by
-    change prev • (⊤ : Ideal P) = prev
-    rw [Ideal.smul_eq_mul,Ideal.mul_top]
-  rw [ht,isSMulRegular_iff_right_eq_zero_of_smul] at inj
-  let q := Ideal.Quotient.mk prev
-  change ∀ z : P ⧸ prev, q (f 3)*z=0 → z=0 at inj
-  have killed : q (f 3) * q witness = 0 := by
-    rw [← map_mul]
-    exact Ideal.Quotient.eq_zero_iff_mem.mpr witness_killed
-  exact witness_survives (Ideal.Quotient.eq_zero_iff_mem.mp (inj (q witness) killed))
-
 end OMA.S_mo_500081.Example
 
 theorem OMA.solution : type_of% @OMA.S_mo_500081.main := by
