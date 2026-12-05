@@ -1,0 +1,15 @@
+{
+  "id": "community-maximum-perimeter-of-small-polygons-with-power-of-two-order",
+  "title": "Maximum perimeter of small polygons with power-of-two order",
+  "statement": "Determine the maximum perimeter of a convex polygon of diameter one with 2^k vertices for each k≥3.",
+  "why_open": "The general maximum-perimeter problem reduces to the power-of-two orders as the unresolved family. The 2026 computer-assisted paper describes candidates at 16, 32 and 64, leaving the infinite family open.",
+  "references": [
+    "https://link.springer.com/article/10.1007/s10107-025-02244-x",
+    "https://arxiv.org/abs/2608.08001",
+    "https://arxiv.org/abs/2611.23066"
+  ],
+  "fields": [
+    "Convex & Discrete Geometry"
+  ],
+  "proposer": "Dugongue"
+}
