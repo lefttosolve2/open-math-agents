@@ -1,7 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R2_H1_R1_H2_R1_H2_R1_H1_R2
 import Mathlib
 
-
 lemma mem_udiv {n d : ℕ} :
     d ∈ n.divisors.filter (fun d => Nat.Coprime d (n / d)) ↔ d ∣ n ∧ n ≠ 0 ∧ d.Coprime (n / d) := by
   simp [and_assoc]
@@ -162,46 +161,6 @@ theorem sum_padicValNat_two_eq {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
   rw [hzero, zero_add, padicValNat_two_prod (fun _ _ => by positivity)] at hval
   omega
 
-lemma card_odd_primeFactors_le {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (ha1 : 1 ≤ padicValNat 2 n) :
-    (n.primeFactors.erase 2).card ≤ padicValNat 2 n + 1 := by
-  have hsum := sum_padicValNat_two_eq hn ha1
-  have hle : (n.primeFactors.erase 2).card ≤
-      ∑ p ∈ n.primeFactors.erase 2, padicValNat 2 (1 + p ^ n.factorization p) := by
-    calc (n.primeFactors.erase 2).card
-        = ∑ _p ∈ n.primeFactors.erase 2, 1 := by simp
-      _ ≤ ∑ p ∈ n.primeFactors.erase 2, padicValNat 2 (1 + p ^ n.factorization p) := by
-          refine Finset.sum_le_sum fun p hp => ?_
-          obtain ⟨hp2, hpm⟩ := Finset.mem_erase.mp hp
-          exact one_le_padicValNat_two_of_odd_prime (Nat.prime_of_mem_primeFactors hpm) hp2
-  omega
-
-/-- Fermat-seed divisibility: `2 ^ padicValNat 2 n + 1 ∣ n / 2 ^ padicValNat 2 n`. -/
-theorem two_pow_add_one_dvd_odd_part {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
-    (ha1 : 1 ≤ padicValNat 2 n) :
-    2 ^ padicValNat 2 n + 1 ∣ n / 2 ^ padicValNat 2 n := by
-  haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hpos : 0 < n := hn.2
-  have h2dvd : 2 ∣ n := dvd_of_one_le_padicValNat ha1
-  have h2mem : 2 ∈ n.primeFactors := Nat.mem_primeFactors.mpr ⟨Nat.prime_two, h2dvd, hpos.ne'⟩
-  have hbal := prod_eq_two_mul hn
-  have hfac2 : n.factorization 2 = padicValNat 2 n := Nat.factorization_def n Nat.prime_two
-  have hdiv2n : 2 ^ padicValNat 2 n + 1 ∣ 2 * n := by
-    rw [← hbal, ← Finset.mul_prod_erase _ _ h2mem, hfac2, add_comm 1 (2 ^ padicValNat 2 n)]
-    exact dvd_mul_right _ _
-  have hpow_dvd : 2 ^ padicValNat 2 n ∣ n := pow_padicValNat_dvd
-  have h2n_eq : 2 * n = 2 ^ (padicValNat 2 n + 1) * (n / 2 ^ padicValNat 2 n) := by
-    rw [pow_succ', mul_assoc, Nat.mul_div_cancel' hpow_dvd]
-  rw [h2n_eq] at hdiv2n
-  have hodd : ¬ 2 ∣ 2 ^ padicValNat 2 n + 1 := by
-    have h2p : 2 ∣ 2 ^ padicValNat 2 n := dvd_pow_self 2 (by omega)
-    intro hdiv
-    have := (Nat.dvd_add_right h2p).mp hdiv
-    norm_num at this
-  have hcop : Nat.Coprime (2 ^ padicValNat 2 n + 1) (2 ^ (padicValNat 2 n + 1)) :=
-    ((Nat.prime_two.coprime_iff_not_dvd.mpr hodd).symm).pow_right _
-  exact hcop.dvd_of_dvd_mul_left hdiv2n
-
 /-- Every unitary perfect number is even (`1 ≤ padicValNat 2 n`). -/
 theorem one_le_padicValNat_two {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
     1 ≤ padicValNat 2 n := by
@@ -240,9 +199,6 @@ theorem one_le_padicValNat_two {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n) :
     have hn1 : n = 1 := by omega
     rw [hn1] at hp
     simp at hp
-
-
-
 
 lemma sq_part (q e : ℕ) (hq : q.Prime) (hq2 : q ≠ 2) (he : Even e) :
     (1 + q ^ e).factorization 2 = 1 := by
