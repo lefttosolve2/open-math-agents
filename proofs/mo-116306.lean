@@ -9,8 +9,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_116306.main := by
     rw [funext ha] at h₁
     have hh := h₁.unique (hf t).hasDerivAt.neg
     simp only [one_smul] at hh
-    dsimp [D]
-    rw [hh, mul_neg]
+    simp [D, hh]
   have hA (x : ℝ) : HasDerivAt a (2 / (1 + x^2)) x := by
     simpa [a, div_eq_mul_inv] using ((Real.hasDerivAt_arctan x).const_mul 2).sub_const (Real.pi / 2)
   have hB (x : ℝ) : HasDerivAt b (-(2 / (1 + x^2))) x := by
@@ -23,28 +22,22 @@ theorem OMA.solution : type_of% @OMA.S_mo_116306.main := by
     dsimp [a,b]
     rw [one_div, Real.arctan_inv_of_neg hx]
     ring
-  have hden (x : ℝ) : (1 + (x : ℂ)^2) ≠ 0 := by
-    exact_mod_cast (show (1 + x^2 : ℝ) ≠ 0 by positivity)
+  have hden (x : ℝ) : (1 + (x : ℂ)^2) ≠ 0 := by norm_cast; positivity
   refine ⟨hD, ?_, ?_, ?_, ?_⟩
   · intro x
     rw [((hf (a x)).hasDerivAt.scomp x (hA x)).deriv]
-    simp only [Complex.real_smul, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_pow, Complex.ofReal_ofNat]
-    dsimp only [D]
+    simp only [D, Complex.real_smul, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_pow, Complex.ofReal_ofNat]
     field_simp [hden x] <;> ring
   · intro x
     rw [((hf (b x)).hasDerivAt.scomp x (hB x)).deriv]
-    simp only [Complex.real_smul, Complex.ofReal_neg, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_pow, Complex.ofReal_ofNat]
-    dsimp only [D]
+    simp only [D, Complex.real_smul, Complex.ofReal_neg, Complex.ofReal_div, Complex.ofReal_add, Complex.ofReal_one, Complex.ofReal_pow, Complex.ofReal_ofNat]
     field_simp [hden x] <;> ring
   · intro x hx
-    simp only [Function.comp_apply]
-    rw [hpos x hx]
-    exact ⟨rfl, rfl⟩
+    simp only [Function.comp_apply, hpos x hx, and_self]
   · intro x hx
-    have he : (b x - 2 * Real.pi) + 2 * Real.pi = b x := by ring
     have h₁ := ha (b x - 2 * Real.pi)
     have h₂ := hD (b x - 2 * Real.pi)
-    rw [he] at h₁ h₂
+    rw [sub_add_cancel] at h₁ h₂
     simp only [Function.comp_apply]
     rw [hneg x hx]
     exact ⟨by rw [h₁, neg_neg], by rw [h₂, neg_neg]⟩

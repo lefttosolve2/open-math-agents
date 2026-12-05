@@ -4,7 +4,7 @@ open OMA.S_mo_227350
 open scoped BigOperators
 private lemma pairbound {n : ℕ} (x : Fin n → ℂ) (hz : ∑ i, x i = 0) :
     ∑ p ∈ (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2), ((x p.1 * star (x p.2)).re) ≤ 0 := by
-  let s := (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2)
+  let s := Finset.univ.filter (fun p : Fin n × Fin n => p.1 < p.2)
   let f := fun p : Fin n × Fin n => (x p.1 * star (x p.2)).re
   have sym (i j : Fin n) : f (i,j) = f (j,i) := by simp [f, Complex.mul_re]; ring
   have tot : ∑ p : Fin n × Fin n, f p = 0 := by
@@ -29,17 +29,14 @@ private lemma pairbound {n : ℕ} (x : Fin n → ℂ) (hz : ∑ i, x i = 0) :
 
 theorem OMA.solution : type_of% @OMA.S_mo_227350.main := by
   intro n hn x hx hz
-  let s := (Finset.univ : Finset (Fin n × Fin n)).filter (fun p => p.1 < p.2)
-  have hb := pairbound x hz
-  change ∑ p ∈ s, (x p.1 * star (x p.2)).re ≤ 0 at hb
+  let s := Finset.univ.filter (fun p : Fin n × Fin n => p.1 < p.2)
   have fac (i j : Fin n) : ‖x i + x j‖ ^ 2 ≤ 2 * Real.exp ((x i * star (x j)).re) := by
-    have he := Real.add_one_le_exp ((x i * star (x j)).re)
-    rw [Complex.sq_norm, Complex.normSq_add]; simp only [Complex.normSq_eq_norm_sq, hx, one_pow]; change 1 + 1 + 2 * (x i * star (x j)).re ≤ _; linarith
+    rw [Complex.sq_norm, Complex.normSq_add]; simp only [Complex.normSq_eq_norm_sq, hx, one_pow]; change 1 + 1 + 2 * (x i * star (x j)).re ≤ _; linarith [Real.add_one_le_exp ((x i * star (x j)).re)]
   simp only [staircase, norm_mul, norm_prod, hx, Finset.prod_const_one, one_mul]
   change (∏ p ∈ s, ‖x p.1 + x p.2‖) ^ 2 ≤ ∏ _p ∈ s, ‖(1:ℂ) + 1‖
   calc
-    (∏ p ∈ s, ‖x p.1 + x p.2‖) ^ 2 = ∏ p ∈ s, ‖x p.1 + x p.2‖ ^ 2 := (Finset.prod_pow s 2 (fun p => ‖x p.1 + x p.2‖)).symm
-    _ ≤ ∏ p ∈ s, (2 * Real.exp ((x p.1 * star (x p.2)).re)) := Finset.prod_le_prod (fun p _ => sq_nonneg ‖x p.1 + x p.2‖) (fun p _ => fac _ _)
+    (∏ p ∈ s, ‖x p.1 + x p.2‖) ^ 2 = ∏ p ∈ s, ‖x p.1 + x p.2‖ ^ 2 := by rw [Finset.prod_pow]
+    _ ≤ ∏ p ∈ s, (2 * Real.exp ((x p.1 * star (x p.2)).re)) := Finset.prod_le_prod (fun _ _ => sq_nonneg _) (fun p _ => fac _ _)
     _ = 2 ^ s.card * Real.exp (∑ p ∈ s, (x p.1 * star (x p.2)).re) := by rw [Finset.prod_mul_distrib, Finset.prod_const, Real.exp_sum]
-    _ ≤ 2 ^ s.card := mul_le_of_le_one_right (pow_nonneg (by norm_num : (0:ℝ) ≤ 2) _) (Real.exp_le_one_iff.mpr hb)
+    _ ≤ 2 ^ s.card := mul_le_of_le_one_right (by positivity) (Real.exp_le_one_iff.mpr (pairbound x hz))
     _ = ∏ _p ∈ s, ‖(1:ℂ) + 1‖ := by norm_num
