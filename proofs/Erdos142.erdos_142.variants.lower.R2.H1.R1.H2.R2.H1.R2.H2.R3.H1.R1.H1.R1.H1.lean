@@ -110,17 +110,6 @@ theorem digit_set : ∃ D : Finset (ZMod (3 ^ 10)),
 
 
 
-/-- From `4 m b ≥ n c` and `n m^2 ≤ N c^2` to `n^3 ≤ 16 N b^2`. -/
-lemma final_arith {n N m c b : ℕ} (hm : 0 < m) (h1 : n * m ^ 2 ≤ N * c ^ 2)
-    (hb : n * c ≤ 4 * m * b) : n ^ 3 ≤ 16 * N * b ^ 2 := by
-  have hm2 : 0 < m ^ 2 := by positivity
-  apply Nat.le_of_mul_le_mul_right _ hm2
-  calc n ^ 3 * m ^ 2 = n ^ 2 * (n * m ^ 2) := by ring
-    _ ≤ n ^ 2 * (N * c ^ 2) := Nat.mul_le_mul_left _ h1
-    _ = N * (n * c) ^ 2 := by ring
-    _ ≤ N * (4 * m * b) ^ 2 := Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hb 2)
-    _ = 16 * N * b ^ 2 * m ^ 2 := by ring
-
 /-- Two points in one cell of width `p / (2 m)` are closer than that width. -/
 lemma cell_close {p m y1 y2 : ℕ} (hp : 0 < p)
     (h : (2 * m * y1) / p = (2 * m * y2) / p) (hle : y1 ≤ y2) :
@@ -319,36 +308,6 @@ lemma cell_eq_of_cast_eq {m J1 J2 h : ℕ} (hm : 0 < m) (hJ1 : J1 < 2 * m) (hJ2 
   have e := congrArg ZMod.val hc
   rw [ZMod.val_natCast_of_lt k1, ZMod.val_natCast_of_lt k2] at e
   omega
-
-/-- Increasing pairs of `U` are at most half of all ordered pairs. -/
-lemma two_lt_pairs (U : Finset ℕ) :
-    2 * ((U ×ˢ U).filter (fun p : ℕ × ℕ => p.1 < p.2)).card ≤ U.card ^ 2 := by
-  obtain ⟨Q, hQ⟩ : ∃ Q, Q = (U ×ˢ U).filter (fun p : ℕ × ℕ => p.1 < p.2) := ⟨_, rfl⟩
-  rw [← hQ]
-  have hQm : ∀ p, p ∈ Q ↔ (p.1 ∈ U ∧ p.2 ∈ U) ∧ p.1 < p.2 := by
-    intro p
-    rw [hQ, Finset.mem_filter, Finset.mem_product]
-  have hd : Disjoint Q (Q.image Prod.swap) := by
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hx2
-    have h1 := ((hQm _).mp hx1).2
-    have h2 := ((hQm _).mp hp).2
-    simp only [Prod.fst_swap, Prod.snd_swap] at h1
-    omega
-  have hsub : Q ∪ Q.image Prod.swap ⊆ U ×ˢ U := by
-    intro x hx
-    rw [Finset.mem_product]
-    rcases Finset.mem_union.mp hx with h | h
-    · exact ((hQm _).mp h).1
-    · obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp h
-      have h1 := ((hQm _).mp hp).1
-      exact ⟨h1.2, h1.1⟩
-  calc 2 * Q.card = Q.card + (Q.image Prod.swap).card := by
-        rw [Finset.card_image_of_injective _ Prod.swap_injective]; ring
-    _ = (Q ∪ Q.image Prod.swap).card := (Finset.card_union_of_disjoint hd).symm
-    _ ≤ (U ×ˢ U).card := Finset.card_le_card hsub
-    _ = U.card ^ 2 := by rw [Finset.card_product, sq]
 
 /-- For every cell index and residue there are exactly `card D` rotations and parities that
 select it. -/
@@ -684,29 +643,15 @@ theorem free_fraction (N m : ℕ) (hm : 0 < m) (D : Finset (ZMod m))
     exact (Finset.mem_sdiff.mp ha).2 (Finset.mem_image.mpr ⟨(a, t), hmem, rfl⟩)
   refine ⟨U, fun x hx => hBS o (hUB x hx), hUne, ?_, hfinal⟩
   intro a ha b hb c hc habc
-  have ha' : a ∈ U := Finset.mem_coe.mp ha
-  have hb' : b ∈ U := Finset.mem_coe.mp hb
-  have hc' : c ∈ U := Finset.mem_coe.mp hc
+  simp only [Finset.mem_coe] at ha hb hc
   by_contra hab
   rcases Nat.lt_or_gt_of_ne hab with hlt | hgt
   · have e1 : a + (b - a) = b := by omega
     have e2 : a + 2 * (b - a) = c := by omega
-    have hb2 : a + (b - a) ∈ U := by
-      rw [e1]
-      exact hb'
-    have hc2 : a + 2 * (b - a) ∈ U := by
-      rw [e2]
-      exact hc'
-    exact hnoap a (b - a) (by omega) ha' hb2 hc2
+    exact hnoap a (b - a) (by omega) ha (e1.symm ▸ hb) (e2.symm ▸ hc)
   · have e1 : c + (b - c) = b := by omega
     have e2 : c + 2 * (b - c) = a := by omega
-    have hb2 : c + (b - c) ∈ U := by
-      rw [e1]
-      exact hb'
-    have ha2 : c + 2 * (b - c) ∈ U := by
-      rw [e2]
-      exact ha'
-    exact hnoap c (b - c) (by omega) hc' hb2 ha2
+    exact hnoap c (b - c) (by omega) hc (e1.symm ▸ hb) (e2.symm ▸ ha)
 
 
 section SizeBound
