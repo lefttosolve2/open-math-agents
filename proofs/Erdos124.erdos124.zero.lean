@@ -1,9 +1,6 @@
 import FormalConjectures.ErdosProblems.«124»
 
--- Problem: Erdős Problem 124 — zero
--- Upstream: formal-conjectures FormalConjectures/ErdosProblems/124.lean:48 (declaration Erdos124.erdos124.zero)
--- Credit: @LordMike (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
+-- Shortens the proof contributed by @LordMike.
 
 open Finset
 
@@ -64,15 +61,8 @@ theorem key (D : Finset ℕ) (hD : ∀ d ∈ D, 3 ≤ d) (hsum : 1 ≤ ∑ d ∈
     (x X : ℕ) (hx1 : 1 ≤ x) (hx : x < X) :
     x ≤ 1 + ∑ b ∈ ((D ×ˢ range X).filter (fun p : ℕ × ℕ => p.1 ^ p.2 < X)).filter
       (fun b : ℕ × ℕ => b.1 ^ b.2 < x), b.1 ^ b.2 := by
-  rw [filter_filter]
-  have hcongr : ((D ×ˢ range X).filter (fun p : ℕ × ℕ => p.1 ^ p.2 < X ∧ p.1 ^ p.2 < x)) =
-      ((D ×ˢ range X).filter (fun p : ℕ × ℕ => p.1 ^ p.2 < x)) := by
-    apply filter_congr
-    intro p _
-    constructor
-    · exact fun h => h.2
-    · exact fun h => ⟨by omega, h⟩
-  rw [hcongr, sum_filter, sum_product]
+  rw [filter_filter, filter_congr (fun (p : ℕ × ℕ) _ => and_iff_right_of_imp
+    (fun h : p.1 ^ p.2 < x => h.trans hx)), sum_filter, sum_product]
   simp_rw [← sum_filter]
   have hQ : ((x : ℚ) - 1) ≤ ∑ e ∈ D, ∑ j ∈ (range X).filter (fun j => e ^ j < x), ((e : ℚ) ^ j) := by
     calc ((x : ℚ) - 1) ≤ ((x : ℚ) - 1) * ∑ d ∈ D, (d - 1 : ℚ)⁻¹ := by
@@ -106,14 +96,6 @@ theorem OMA.solution : type_of% @Erdos124.erdos124.zero := by
   classical
   set X := n + 2 with hX
   set s := (D ×ˢ range X).filter (fun p : ℕ × ℕ => p.1 ^ p.2 < X) with hs
-  have hcond : ∀ a ∈ s, (fun p : ℕ × ℕ => p.1 ^ p.2) a ≤
-      1 + ∑ b ∈ s.filter (fun b => (fun p : ℕ × ℕ => p.1 ^ p.2) b <
-        (fun p : ℕ × ℕ => p.1 ^ p.2) a), (fun p : ℕ × ℕ => p.1 ^ p.2) b := by
-    intro a ha
-    have ha' := (mem_filter.1 ha)
-    have hd := hD a.1 (mem_product.1 ha'.1).1
-    have h1 : 1 ≤ a.1 ^ a.2 := Nat.one_le_pow _ _ (by omega)
-    exact OMA.key D hD hsum (a.1 ^ a.2) X h1 ha'.2
   have htot : n ≤ ∑ b ∈ s, (fun p : ℕ × ℕ => p.1 ^ p.2) b := by
     have := OMA.key D hD hsum (n + 1) X (by omega) (by omega)
     rw [← hs] at this
@@ -121,7 +103,10 @@ theorem OMA.solution : type_of% @Erdos124.erdos124.zero := by
         ∑ b ∈ s, b.1 ^ b.2 := sum_le_sum_of_subset (filter_subset _ _)
     simp only
     omega
-  obtain ⟨t, hts, htn⟩ := OMA.brown (fun p : ℕ × ℕ => p.1 ^ p.2) s hcond n htot
+  obtain ⟨t, hts, htn⟩ := OMA.brown (fun p : ℕ × ℕ => p.1 ^ p.2) s
+    (fun a ha => OMA.key D hD hsum _ X (Nat.one_le_pow _ _ (by
+      have := hD a.1 (mem_product.1 (mem_filter.1 ha).1).1
+      omega)) (mem_filter.1 ha).2) n htot
   rw [Set.mem_finsetSum]
   have hmaps : ∀ p ∈ t, p.1 ∈ D := fun p hp =>
     (mem_product.1 (mem_filter.1 (hts hp)).1).1
