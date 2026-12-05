@@ -15,16 +15,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a131391.main := by
   intro h m hm
   have index_infinite (s : Set ℤ) (hs : s.Infinite) :
       ({i : ℕ | d (i+1) ∈ s} : Set ℕ).Infinite := by
-    intro hf
-    apply hs ((hf.image (fun i => d (i+1))).subset ?_)
-    intro z hz
+    apply hs.preimage (f := fun i : ℕ => d (i+1))
+    intro z _
     obtain ⟨n, hn, he⟩ := (h z).exists
-    have hidx : n-1+1 = n := by omega
-    refine ⟨n-1, ?_, ?_⟩
-    · change d (n-1+1) ∈ s
-      rwa [hidx, he]
-    · change d (n-1+1) = z
-      rwa [hidx]
+    exact ⟨n-1, by simpa [Nat.sub_add_cancel hn] using he⟩
   have hpos : (Set.ofPred fun i : ℕ => 0 < d (i+1)).Infinite :=
     index_infinite (Set.Ioi 0) (Set.Ioi_infinite 0)
   have hneg : (Set.ofPred fun i : ℕ => d (i+1) < 0).Infinite :=

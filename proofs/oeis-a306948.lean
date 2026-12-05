@@ -14,12 +14,10 @@ private lemma rec1 (m : ℕ) :
   have h := congrArg (coeff (m + 1)) ode
   simp only [map_add, map_sub, add_mul, one_mul, coeff_succ_X_mul, coeff_succ_mul_X,
     coeff_derivative, coeff_exp] at h
-  have e1 : ((m : ℚ) + 1) * m.factorial * (1 / ((m + 1) * m.factorial)) = 1 :=
-    mul_one_div_cancel (by positivity)
-  have e2 : (m.factorial : ℚ) * (1 / m.factorial) = 1 := mul_one_div_cancel (by positivity)
   simp only [a, Nat.factorial_succ] at h ⊢
   push_cast at h ⊢
-  linear_combination (m + 1) * (m.factorial : ℚ) * h + e1 + (m + 1) * e2
+  field_simp (disch := positivity) at h
+  linear_combination h
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a306948.main := by
   intro n hn
