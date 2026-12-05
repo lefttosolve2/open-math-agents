@@ -4,8 +4,6 @@ namespace OMA.S_oeis_a221526
 
 open PowerSeries Finset
 
-
-
 /-- The values u and v differ by at most 1 (a bad pair: they do not differ by 2 or more). -/
 def bad (u v : ℕ) : Prop := u ≤ v + 1 ∧ v ≤ u + 1
 
