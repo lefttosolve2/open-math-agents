@@ -13,21 +13,6 @@ lemma coeff_tpow_mul (n : ℤ) (g : R) (i : ℕ) (j : ℤ) :
   simp only [Prod.mk_add_mk, Prod.mk.injEq]
   omega
 
-lemma coeff_xx_mul_succ (g : R) (i : ℕ) (j : ℤ) :
-    (xx * g).coeff (i + 1, j) = g.coeff (i, j) := by
-  unfold xx
-  rw [AddMonoidAlgebra.coeff_single_mul_eq_mul_coeff (m₂ := (i, j)), one_mul]
-  rintro ⟨a, b⟩ _
-  simp only [Prod.mk_add_mk, Prod.mk.injEq]
-  omega
-
-lemma coeff_xx_mul_zero (g : R) (j : ℤ) : (xx * g).coeff (0, j) = 0 := by
-  unfold xx
-  apply AddMonoidAlgebra.coeff_single_mul_of_forall_add_ne
-  rintro ⟨a, b⟩
-  simp only [Prod.mk_add_mk, ne_eq, Prod.mk.injEq]
-  omega
-
 /-- exponent map `x^a y^b ↦ x^(a+b) t^b`. -/
 def κ0 (m : Fin 2 →₀ ℕ) : ℕ × ℤ := (m 0 + m 1, (m 1 : ℤ))
 
@@ -131,4 +116,3 @@ theorem OMA.solution : type_of% @OMA.S_mo_249374.main := by
     have hx : sigma xx = -xx := by simp [sigma, xx]
     rw [map_mul, hx, rho1, map_neg, ← AlgHom.comp_apply, hs, AlgHom.comp_apply]
     ring
-

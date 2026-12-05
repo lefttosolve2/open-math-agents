@@ -307,33 +307,6 @@ theorem weight_scale {r : ℕ} (b : ℝ) (x : Coords r) (hx : x ∈ box r 1) {c 
     Fin.card_Iio]
   ring
 
-/-- Exact tail-to-total mass identity for the real Jacobi law with zero
-exponent at the lower endpoint. In the variables x = 1 - eigenvalue,
-the smallest-eigenvalue event is a box of side c. -/
-theorem gap_one_mass (r : ℕ) (b : ℝ) {c : ℝ} (hc : 0 < c) :
-    (∫ x in box r c, weight b x) =
-      (c^r * (c^b)^r * ∏ i : Fin r, c^(i:ℕ)) * ∫ x in box r 1, weight b x := by
-  have hbox : c • box r 1 = box r c := by
-    ext x
-    constructor
-    · rintro ⟨y,hy,rfl⟩ i
-      change 0 ≤ c*y i ∧ c*y i ≤ c
-      exact ⟨mul_nonneg hc.le (hy i).1,mul_le_of_le_one_right hc.le (hy i).2⟩
-    · intro hx
-      refine ⟨c⁻¹ • x,?_,by simp [smul_smul,hc.ne']⟩
-      intro i
-      change 0 ≤ c⁻¹*x i ∧ c⁻¹*x i ≤ 1
-      exact ⟨mul_nonneg (inv_nonneg.mpr hc.le) (hx i).1, by rw [←div_eq_inv_mul]; exact (div_le_one hc).mpr (hx i).2⟩
-  have he := (volume : Measure (Coords r)).setIntegral_comp_smul_of_pos (weight (r:=r) b) (box r 1) hc
-  rw [hbox] at he
-  have hmeas : MeasurableSet (box r 1) := by
-    change MeasurableSet {x : Coords r | ∀ i, x i ∈ Icc 0 1}
-    rw [show {x : Coords r | ∀ i, x i ∈ Icc 0 1} = ⋂ i, (fun x : Coords r => x i) ⁻¹' Icc 0 1 by ext x; simp]
-    exact MeasurableSet.iInter (fun i => (measurable_pi_apply i) measurableSet_Icc)
-  rw [setIntegral_congr_fun hmeas (fun x hx => weight_scale b x hx hc),integral_const_mul] at he
-  simp only [Module.finrank_pi,Fintype.card_fin,smul_eq_mul] at he
-  field_simp [hc.ne'] at he
-  linear_combination -he
 end
 end JacobiGap
 

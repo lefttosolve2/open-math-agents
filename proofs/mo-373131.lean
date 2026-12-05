@@ -13,7 +13,6 @@ gives a finite Boolean test for existence of a multiplication table.
 Source: https://mathoverflow.net/questions/373131
 -/
 
-
 namespace OMA.S_mo_373131
 
 variable {n : ℕ} {K : Type} [Field K] {C : Pattern n} {t u : Table n K}
@@ -228,7 +227,6 @@ theorem iso_of_gauge (h : ∀ i j, C i j = D (p i) (p j))
 
 end ComboIsomorphism
 
-
 namespace ComboTransport
 
 theorem pullTable {K : Type} [Field K] {n m : ℕ} {C : Pattern n} {D : Pattern m}
@@ -434,7 +432,6 @@ theorem character (hc : shape C) {t : Table n K} (ht : algebraTable C t)
   refine ⟨i,fun x => ?_⟩
   have eq := congrArg χ (vertex_corner hc ht i x)
   simpa only [hm, hone, one_mul, mul_one, map_smul, smul_eq_mul] using eq
-
 
 variable {m : ℕ} {D : Pattern m}
 
@@ -649,25 +646,6 @@ theorem canonicalSupport (hC : shape C) (ht : algebraTable C t) (i j k : Fin n) 
 def maximalTable (C : Pattern n) : Table n Bool :=
   fun i j k => C i j && C j k && C i k
 
-theorem matrixOnly (hC : shape C) :
-    (∃ t : Table n K, algebraTable C t) ↔ certificate C (maximalTable C) := by
-  classical
-  constructor
-  · rintro ⟨t,ht⟩
-    have he (i j k) : decide (t i j k ≠ 0) = maximalTable C i j k := by
-      apply Bool.eq_iff_iff.mpr
-      simpa only [decide_eq_true_eq,maximalTable,Bool.and_eq_true,and_assoc] using
-        canonicalSupport hC ht i j k
-    refine ⟨?_,?_,?_,?_⟩
-    · simpa only [← he,decide_eq_true_eq] using ht.1
-    · intro i j; rw [← he,ht.2.1]; cases C i j <;> simp
-    · intro i j; rw [← he,ht.2.2.1]; cases C i j <;> simp
-    · intro i j k l
-      have assoc := congrArg (fun a : K => decide (a ≠ 0)) (ht.2.2.2 i j k l)
-      simpa [mul_ne_zero_iff,he] using assoc
-  · intro h
-    exact (ComboRecognition.recognition K n C).2 ⟨_,h⟩
-
 end ComboBalance
 
 namespace ComboDirect
@@ -684,50 +662,7 @@ def terminalRows : Prop :=
 def terminalCols : Prop :=
   ∀ j, ∃! i, C i j = true ∧ ∀ h, h ≠ i → ¬ (C h i = true ∧ C h j = true)
 
-theorem readable (shapeC : shape C) :
-    certificate C (ComboBalance.maximalTable C) ↔ balanced C ∧ terminalRows C ∧ terminalCols C := by
-  classical
-  constructor
-  · rintro ⟨⟨_,cols,rows⟩,_,_,assoc⟩
-    refine ⟨?_,?_,?_⟩
-    · intro a b c d hab hbc hcd had
-      have h := assoc a b c d
-      have heq : C a c = C b d := by simpa [ComboBalance.maximalTable,hab,hbc,hcd,had] using h
-      rw [heq]
-    · intro i
-      convert rows i using 1
-      funext j
-      apply propext
-      by_cases h : C i j = true <;> simp [ComboBalance.maximalTable,h]
-    · intro j
-      convert cols j using 1
-      funext i
-      apply propext
-      by_cases h : C i j = true <;> simp [ComboBalance.maximalTable,h]
-  · rintro ⟨balance,rows,cols⟩
-    refine ⟨⟨?_,?_,?_⟩,?_,?_,?_⟩
-    · intro i j k h
-      simpa [ComboBalance.maximalTable,and_assoc] using h
-    · intro j
-      convert cols j using 1
-      funext i
-      apply propext
-      by_cases h : C i j = true <;> simp [ComboBalance.maximalTable,h]
-    · intro i
-      convert rows i using 1
-      funext j
-      apply propext
-      by_cases h : C i j = true <;> simp [ComboBalance.maximalTable,h]
-    · intro i j; simp [ComboBalance.maximalTable,shapeC.2.1]
-    · intro i j; simp [ComboBalance.maximalTable,shapeC.2.1]
-    · intro a b c d
-      by_cases hab : C a b = true <;> by_cases hbc : C b c = true <;>
-        by_cases hcd : C c d = true <;> by_cases had : C a d = true <;>
-        simp [ComboBalance.maximalTable,hab,hbc,hcd,had]
-      exact Bool.eq_iff_iff.mpr (balance a b c d hab hbc hcd had)
-
 end ComboDirect
-
 
 namespace ComboGrid
 open OMA.S_mo_373131
@@ -771,10 +706,6 @@ theorem grid_certificate : certificate grid keep := by
 end ComboGrid
 namespace ComboGrid
 open OMA.S_mo_373131
-
-theorem grid_example (K : Type) [Field K] :
-    shape grid ∧ ∃ t : Table 9 K, algebraTable grid t :=
-  ⟨grid_shape, (ComboRecognition.recognition K 9 grid).2 ⟨keep, grid_certificate⟩⟩
 
 end ComboGrid
 theorem OMA.solution : type_of% @OMA.S_mo_373131.main := by

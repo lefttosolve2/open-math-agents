@@ -30,35 +30,6 @@ theorem sumT : ∑ y : Fin (2 - 1) → Fin 2, T y = 4 := by decide +kernel
 
 /-! Controls, cross-checked against an exact Python enumeration. -/
 
-theorem control_K1 : K1 (![0, 1, 1] : Fin 3 → Fin 2) = 1 := by decide +kernel
-
-theorem control_G_d2_m3 :
-    ∑ x : Fin 3 → Fin 2, ∑ x' : Fin 3 → Fin 2, G x x' = 48 := by decide +kernel
-
-theorem control_G_d3_m2 :
-    ∑ x : Fin 2 → Fin 3, ∑ x' : Fin 2 → Fin 3, G x x' = 288 := by decide +kernel
-
-theorem control_T_d3_m2 : ∑ y : Fin 1 → Fin 3, T y = 12 := by decide +kernel
-
-/-- The weights of `expect` sum to one for a probability vector `p`: the total mass is `1`, so
-`expect` is an expectation. -/
-theorem expect_one {d : ℕ} (n : ℕ) (p : Fin d → ℝ) (hp : ∑ i, p i = 1) :
-    expect n p (fun _ => 1) = 1 := by
-  unfold expect
-  simp only [mul_one]
-  have h := Finset.prod_univ_sum (fun _ : Fin n => (Finset.univ : Finset (Fin d))) (fun _ i => p i)
-  rw [Fintype.piFinset_univ] at h
-  simpa [hp] using h.symm
-
-/-- The pointwise form of the identity also fails at `d = m = 2`, uniform `p`, `x₁ = 0`: the sum
-over `(X₂, X₂') = (a, b)` of the squared differences is `8`, so the conditional expectation is
-`8 / 4 = 2`, while the pair sum of the right-hand side is `2` and gives `2 / 4 = 1/2`. -/
-theorem control_pointwise_lhs : ∑ a : Fin 2, ∑ b : Fin 2,
-    ((K1 (![0, a] : Fin 2 → Fin 2) : ℤ) - (K1 (![0, b] : Fin 2 → Fin 2) : ℤ)) ^ 2 = 8 := by
-  decide +kernel
-
-theorem control_pointwise_rhs : T (![0] : Fin 1 → Fin 2) = 2 := by decide +kernel
-
 /-- The left-hand side of the quoted equality at `d = 2`, `m = 2`, uniform `p`, equals `2`. -/
 theorem lhs_eq : (1 / 2 : ℝ) * expect 2 (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun x =>
       expect 2 (fun _ : Fin 2 => (1 / 2 : ℝ)) (fun x' =>

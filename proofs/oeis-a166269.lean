@@ -58,15 +58,6 @@ lemma split3 (g : ℕ → ℤ) (q : ℕ) :
       Finset.sum_range_succ, ih, Finset.sum_range_succ]
     ring_nf
 
-lemma reflect_sum (g : ℕ → ℤ) (q c : ℕ) :
-    ∑ i ∈ Finset.range q, g (c + q - i) = ∑ i ∈ Finset.range q, g (c + i + 1) := by
-  rw [← Finset.sum_range_reflect (fun i => g (c + i + 1)) q]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have := Finset.mem_range.mp hi
-  congr 1
-  omega
-
 /-- The key relations: with m = 6q + 1, m ≡ 3 (mod 4), m ≡ 1 (mod 3), and s1, s2, s3 the sums of J(j, m) over
 the thirds 1..q, q+1..2q, 2q+1..3q of 1..3q: s1 + s2 = J(2,m) (s1 - s3) and s3 = -s1. -/
 lemma key (q : ℕ) (hm4 : (6 * q + 1) % 4 = 3) :
@@ -151,17 +142,6 @@ lemma head2 (q : ℕ) (hq : 0 < q) :
   rw [Finset.sum_range_succ']
   have h0 := f_zero (6 * q + 1) (by omega)
   rw [show 2 * q = q + q by ring, Finset.sum_range_add]
-  unfold f at h0 ⊢
-  push_cast at h0 ⊢
-  rw [h0, add_zero]
-
-lemma head3 (q : ℕ) (hq : 0 < q) :
-    ∑ i ∈ Finset.range (3 * q + 1), jacobiSym (i : ℤ) (6 * q + 1) =
-      (∑ i ∈ Finset.range q, f (6 * q + 1) (i + 1)) + (∑ i ∈ Finset.range q, f (6 * q + 1) (q + i + 1)) +
-        ∑ i ∈ Finset.range q, f (6 * q + 1) (q + q + i + 1) := by
-  rw [Finset.sum_range_succ']
-  have h0 := f_zero (6 * q + 1) (by omega)
-  rw [show 3 * q = q + q + q by ring, Finset.sum_range_add, Finset.sum_range_add]
   unfold f at h0 ⊢
   push_cast at h0 ⊢
   rw [h0, add_zero]
