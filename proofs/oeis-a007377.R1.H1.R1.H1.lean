@@ -54,42 +54,43 @@ theorem OMA.solution : OMA.R_oeis_a007377_R1_H1_R1.H1 := by
   have key := oma_per (k / 100 - 1) (k % 100 + 100) (by omega)
   rw [show 100 * (k / 100 - 1) + (k % 100 + 100) = k by omega] at key
   have hb : 10 ^ 2 ≤ 2 ^ k := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) (show 7 ≤ k by omega))
+  have hb1 : 10 ^ 1 ≤ 2 ^ k := le_trans (by norm_num) hb
   obtain h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h := hr
   · rw [h] at key
-    exact oma_fin _ 3 1 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 1 0 hb1 (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 1 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 1 0 hb1 (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 2 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 2 0 hb (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 2 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 2 0 hb (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 2 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 2 0 hb (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 2 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 2 0 hb (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 2 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 2 0 hb (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 2 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 2 0 hb (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 2 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 2 0 hb (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 1 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 1 0 hb1 (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 1 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 1 0 hb1 (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 1 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 1 0 hb1 (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 1 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 1 0 hb1 (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 1 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 1 0 hb1 (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 1 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 1 0 hb1 (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 2 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 2 0 hb (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 1 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 1 0 hb1 (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 1 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 1 0 hb1 (by norm_num) (by rw [key]; decide)
   · rw [h] at key
-    exact oma_fin _ 3 2 0 (le_trans (Nat.pow_le_pow_right (by norm_num) (by norm_num)) hb) (by norm_num) (by rw [key]; decide)
+    exact oma_fin _ 3 2 0 hb (by norm_num) (by rw [key]; decide)

@@ -27,7 +27,7 @@ lemma oma_nt_5 : ¬ InA094383 5 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_7 : ¬ InA094383 7 := by
@@ -36,8 +36,8 @@ lemma oma_nt_7 : ¬ InA094383 7 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
+  · norm_num at h1
+  · norm_num at h4
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_11 : ¬ InA094383 11 := by
@@ -46,9 +46,9 @@ lemma oma_nt_11 : ¬ InA094383 11 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_13 : ¬ InA094383 13 := by
@@ -57,10 +57,10 @@ lemma oma_nt_13 : ¬ InA094383 13 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_17 : ¬ InA094383 17 := by
@@ -69,11 +69,11 @@ lemma oma_nt_17 : ¬ InA094383 17 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_19 : ¬ InA094383 19 := by
@@ -82,12 +82,12 @@ lemma oma_nt_19 : ¬ InA094383 19 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_31 : ¬ InA094383 31 := by
@@ -96,16 +96,16 @@ lemma oma_nt_31 : ¬ InA094383 31 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_37 : ¬ InA094383 37 := by
@@ -114,18 +114,18 @@ lemma oma_nt_37 : ¬ InA094383 37 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_47 : ¬ InA094383 47 := by
@@ -134,21 +134,21 @@ lemma oma_nt_47 : ¬ InA094383 47 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_61 : ¬ InA094383 61 := by
@@ -157,26 +157,26 @@ lemma oma_nt_61 : ¬ InA094383 61 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_67 : ¬ InA094383 67 := by
@@ -185,28 +185,28 @@ lemma oma_nt_67 : ¬ InA094383 67 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_71 : ¬ InA094383 71 := by
@@ -215,29 +215,29 @@ lemma oma_nt_71 : ¬ InA094383 71 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_73 : ¬ InA094383 73 := by
@@ -246,30 +246,30 @@ lemma oma_nt_73 : ¬ InA094383 73 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_89 : ¬ InA094383 89 := by
@@ -278,35 +278,35 @@ lemma oma_nt_89 : ¬ InA094383 89 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_109 : ¬ InA094383 109 := by
@@ -315,42 +315,42 @@ lemma oma_nt_109 : ¬ InA094383 109 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_137 : ¬ InA094383 137 := by
@@ -359,51 +359,51 @@ lemma oma_nt_137 : ¬ InA094383 137 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_179 : ¬ InA094383 179 := by
@@ -412,65 +412,65 @@ lemma oma_nt_179 : ¬ InA094383 179 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_211 : ¬ InA094383 211 := by
@@ -479,76 +479,76 @@ lemma oma_nt_211 : ¬ InA094383 211 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_277 : ¬ InA094383 277 := by
@@ -557,98 +557,98 @@ lemma oma_nt_277 : ¬ InA094383 277 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_337 : ¬ InA094383 337 := by
@@ -657,118 +657,118 @@ lemma oma_nt_337 : ¬ InA094383 337 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_379 : ¬ InA094383 379 := by
@@ -777,132 +777,132 @@ lemma oma_nt_379 : ¬ InA094383 379 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_499 : ¬ InA094383 499 := by
@@ -911,172 +911,172 @@ lemma oma_nt_499 : ¬ InA094383 499 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
 
 set_option maxHeartbeats 400000 in
 lemma oma_nt_557 : ¬ InA094383 557 := by
@@ -1085,191 +1085,191 @@ lemma oma_nt_557 : ¬ InA094383 557 := by
   obtain ⟨hd1, hd2⟩ := hd
   norm_num at hd2
   interval_cases d
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h4 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h1 (by norm_num)
-  · exact absurd h2 (by norm_num)
-  · exact absurd h1 (by norm_num)
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h4
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h1
+  · norm_num at h2
+  · norm_num at h1
 
 set_option maxHeartbeats 1000000 in
 lemma oma_iff (k : ℕ) (hk : k < 557) : IsTerm k ↔ k ∈ ({2, 3, 5, 7, 11, 13, 17, 19, 31, 37, 47, 61, 67, 71, 73, 89, 109, 137, 179, 211, 277, 337, 379, 499} : Finset ℕ) := by

@@ -225,68 +225,68 @@ theorem term60 : IsTerm' 60 := by
   intro k hk1 hk hc
   interval_cases k
   · exact Or.inl rfl
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 7)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 11)).isPrimePow
-  · exact absurd hc (by decide)
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 13)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 17)).isPrimePow
-  · exact absurd hc (by decide)
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 19)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 23)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 29)).isPrimePow
-  · exact absurd hc (by decide)
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 31)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 37)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 41)).isPrimePow
-  · exact absurd hc (by decide)
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 43)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 47)).isPrimePow
-  · exact absurd hc (by decide)
+  · norm_num at hc
   · right
     have h7 : IsPrimePow (7 ^ 2) :=
       (Nat.prime_iff.mp (by norm_num : Nat.Prime 7)).isPrimePow.pow (by norm_num)
     simpa using h7
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 53)).isPrimePow
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
-  · exact absurd hc (by decide)
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
+  · norm_num at hc
   · exact Or.inr (Nat.prime_iff.mp (by norm_num : Nat.Prime 59)).isPrimePow
-  · exact absurd hc (by decide)
+  · norm_num at hc
 
 theorem result : IsTerm' 60 ∧ ∀ n : ℕ, 1 ≤ n → IsTerm' n → n ≤ 60 :=
   ⟨term60, upper⟩
