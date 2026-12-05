@@ -12,6 +12,8 @@ some `t_* < 0` with `1/2 + t_* > 0`, which is impossible because no `-2⁻ᴺ` i
 `A(t)` when `1/2 + t ≠ 0`.
 -/
 
+open Complex
+
 namespace OMA.P_mo_302651
 
 open Filter Topology
@@ -19,25 +21,25 @@ open scoped NNReal ENNReal ComplexConjugate
 
 abbrev H : Type := lp (fun _ : ℕ => ℂ) 2
 
-lemma summable_geom_four : Summable (fun n : ℕ => ((4 : ℝ)⁻¹) ^ n) :=
+lemma q19 : Summable (fun n : ℕ => ((4 : ℝ)⁻¹) ^ n) :=
   summable_geometric_of_lt_one (by norm_num) (by norm_num)
 
-lemma summable_geom_two : Summable (fun n : ℕ => ((2 : ℝ)⁻¹) ^ n) :=
+lemma q21 : Summable (fun n : ℕ => ((2 : ℝ)⁻¹) ^ n) :=
   summable_geometric_of_lt_one (by norm_num) (by norm_num)
 
-lemma tsum_geom_two : (∑' n : ℕ, ((2 : ℝ)⁻¹) ^ n) = 2 := by
+lemma q35 : (∑' n : ℕ, ((2 : ℝ)⁻¹) ^ n) = 2 := by
   rw [tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
   norm_num
 
-lemma tsum_geom_four : (∑' n : ℕ, ((4 : ℝ)⁻¹) ^ n) = 4 / 3 := by
+lemma q30 : (∑' n : ℕ, ((4 : ℝ)⁻¹) ^ n) = 4 / 3 := by
   rw [tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
   norm_num
 
-lemma lp_norm_sq_eq (v : H) : ‖v‖ ^ 2 = ∑' n : ℕ, ‖v n‖ ^ 2 := by
+lemma q34 (v : H) : ‖v‖ ^ 2 = ∑' n : ℕ, ‖v n‖ ^ 2 := by
   have h := lp.norm_rpow_eq_tsum (p := (2 : ℝ≥0∞)) (by norm_num) v
   simpa using h
 
-lemma lp_norm_le_of_pointwise {C : ℝ} (hC : 0 ≤ C) (f g : H)
+lemma q13 {C : ℝ} (hC : 0 ≤ C) (f g : H)
     (hle : ∀ n : ℕ, ‖f n‖ ≤ C * ‖g n‖) : ‖f‖ ≤ C * ‖g‖ := by
   have hf_sum : Summable (fun n : ℕ => ‖f n‖ ^ 2) := by
     have h := (memℓp_gen_iff (by norm_num)).mp f.2
@@ -47,37 +49,37 @@ lemma lp_norm_le_of_pointwise {C : ℝ} (hC : 0 ≤ C) (f g : H)
     have h' : Summable (fun n : ℕ => ‖g n‖ ^ 2) := by simpa using h
     exact h'.mul_left (C ^ 2)
   have hsq : ‖f‖ ^ 2 ≤ (C * ‖g‖) ^ 2 := by
-    rw [lp_norm_sq_eq f, mul_pow, lp_norm_sq_eq g, ← tsum_mul_left]
+    rw [q34 f, mul_pow, q34 g, ← tsum_mul_left]
     refine hf_sum.tsum_le_tsum (fun n => ?_) hg_sum
     have h0 : ‖f n‖ ^ 2 ≤ (C * ‖g n‖) ^ 2 :=
       pow_le_pow_left₀ (norm_nonneg _) (hle n) 2
     simpa [mul_pow] using h0
   exact le_of_sq_le_sq hsq (mul_nonneg hC (norm_nonneg g))
 
-noncomputable def uFun (n : ℕ) : ℂ := (((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ)
+noncomputable def q50 (n : ℕ) : ℂ := (((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ)
 
-lemma memℓp_uFun : Memℓp uFun 2 := by
+lemma q41 : Memℓp q50 2 := by
   rw [memℓp_gen_iff (by norm_num)]
-  have h : (fun n : ℕ => ‖uFun n‖ ^ ((2 : ℝ≥0∞).toReal)) = fun n : ℕ => ((4 : ℝ)⁻¹) ^ n := by
+  have h : (fun n : ℕ => ‖q50 n‖ ^ ((2 : ℝ≥0∞).toReal)) = fun n : ℕ => ((4 : ℝ)⁻¹) ^ n := by
     ext n
-    rw [uFun, ENNReal.toReal_ofNat, Complex.norm_real,
+    rw [q50, ENNReal.toReal_ofNat, norm_real,
       Real.norm_of_nonneg (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2⁻¹) n),
       ← Real.rpow_natCast]
     norm_cast
     rw [← pow_mul, mul_comm, pow_mul]
     norm_num
   rw [h]
-  exact summable_geom_four
+  exact q19
 
-noncomputable def u : H := ⟨uFun, memℓp_uFun⟩
+noncomputable def u : H := ⟨q50, q41⟩
 
-lemma u_apply (n : ℕ) : u n = (((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) := rfl
+lemma q47 (n : ℕ) : u n = (((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) := rfl
 
 noncomputable def P : H →L[ℂ] H := (innerSL ℂ u).smulRight u
 
-lemma P_apply (v : H) : P v = (inner ℂ u v) • u := rfl
+lemma q45 (v : H) : P v = (inner ℂ u v) • u := rfl
 
-lemma isCompactOperator_smulRight (f : H →L[ℂ] ℂ) (w : H) :
+lemma q10 (f : H →L[ℂ] ℂ) (w : H) :
     IsCompactOperator (f.smulRight w) := by
   have hcomp : (f.smulRight w : H → H) = (((1 : ℂ →L[ℂ] ℂ).smulRight w).comp f : H → H) := by
     ext v n
@@ -85,69 +87,69 @@ lemma isCompactOperator_smulRight (f : H →L[ℂ] ℂ) (w : H) :
   rw [hcomp]
   exact (isCompactOperator_of_locallyCompactSpace_rng ((1 : ℂ →L[ℂ] ℂ).smulRight w)).comp_clm f
 
-lemma isCompactOperator_P : IsCompactOperator P :=
-  isCompactOperator_smulRight (innerSL ℂ u) u
+lemma q16 : IsCompactOperator P :=
+  q10 (innerSL ℂ u) u
 
-lemma isSelfAdjoint_P : IsSelfAdjoint P := by
+lemma q28 : IsSelfAdjoint P := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
   intro x y
   change inner ℂ (P x) y = inner ℂ x (P y)
-  rw [P_apply, P_apply, inner_smul_left, inner_smul_right, inner_conj_symm x u, mul_comm]
+  rw [q45, q45, inner_smul_left, inner_smul_right, inner_conj_symm x u, mul_comm]
 
-lemma memℓp_of_norm_le {f g : ℕ → ℂ} (hg : Memℓp g 2) (hle : ∀ n, ‖f n‖ ≤ ‖g n‖) :
+lemma q25 {f g : ℕ → ℂ} (hg : Memℓp g 2) (hle : ∀ n, ‖f n‖ ≤ ‖g n‖) :
     Memℓp f 2 := by
   rw [memℓp_gen_iff (by norm_num)] at hg ⊢
   refine Summable.of_nonneg_of_le (fun _ => by positivity) (fun n => ?_) hg
   simpa using pow_le_pow_left₀ (norm_nonneg _) (hle n) 2
 
-lemma memℓp_D_apply (v : H) : Memℓp (fun n : ℕ => (-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) * v n) 2 := by
-  refine memℓp_of_norm_le v.2 fun n => ?_
-  rw [norm_mul, norm_neg, Complex.norm_real,
+lemma q33 (v : H) : Memℓp (fun n : ℕ => (-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) * v n) 2 := by
+  refine q25 v.2 fun n => ?_
+  rw [norm_mul, norm_neg, norm_real,
     Real.norm_of_nonneg (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2⁻¹) n)]
   exact mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ (by norm_num) (by norm_num))
 
-noncomputable def DFun (v : H) : H :=
-  ⟨fun n : ℕ => (-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) * v n, memℓp_D_apply v⟩
+noncomputable def q49 (v : H) : H :=
+  ⟨fun n : ℕ => (-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) * v n, q33 v⟩
 
-lemma DFun_apply (v : H) (n : ℕ) : DFun v n = (-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) * v n := rfl
+lemma q40 (v : H) (n : ℕ) : q49 v n = (-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) * v n := rfl
 
 noncomputable def D : H →L[ℂ] H :=
   LinearMap.mkContinuous
-    { toFun := DFun
+    { toFun := q49
       map_add' := fun x y => by
         ext n
-        simp [DFun_apply, mul_add]
+        simp [q40, mul_add]
       map_smul' := fun c x => by
         ext n
-        simp [DFun_apply]
+        simp [q40]
         ring }
     1
     (fun v => by
-      change ‖DFun v‖ ≤ 1 * ‖v‖
-      refine lp_norm_le_of_pointwise zero_le_one (DFun v) v fun n => ?_
-      rw [one_mul, DFun_apply, norm_mul, norm_neg, Complex.norm_real,
+      change ‖q49 v‖ ≤ 1 * ‖v‖
+      refine q13 zero_le_one (q49 v) v fun n => ?_
+      rw [one_mul, q40, norm_mul, norm_neg, norm_real,
         Real.norm_of_nonneg (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2⁻¹) n)]
       exact mul_le_of_le_one_left (norm_nonneg _) (pow_le_one₀ (by norm_num) (by norm_num)))
 
-lemma D_apply (v : H) (n : ℕ) : D v n = (-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) * v n := rfl
+lemma q44 (v : H) (n : ℕ) : D v n = (-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) * v n := rfl
 
-lemma isSelfAdjoint_D : IsSelfAdjoint D := by
+lemma q27 : IsSelfAdjoint D := by
   rw [ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric]
   intro x y
   change inner ℂ (D x) y = inner ℂ x (D y)
   rw [lp.inner_eq_tsum, lp.inner_eq_tsum]
   refine tsum_congr fun n => ?_
-  rw [D_apply, D_apply, RCLike.inner_apply, RCLike.inner_apply, map_mul, map_neg,
-    Complex.conj_ofReal]
+  rw [q44, q44, RCLike.inner_apply, RCLike.inner_apply, map_mul, map_neg,
+    conj_ofReal]
   ring
 
-noncomputable def DTrunc (N : ℕ) : H →L[ℂ] H :=
+noncomputable def q48 (N : ℕ) : H →L[ℂ] H :=
   ∑ n ∈ Finset.range N,
     (-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) •
       ((innerSL ℂ (lp.single 2 n (1 : ℂ))).smulRight (lp.single 2 n (1 : ℂ)))
 
-lemma DTrunc_apply (N : ℕ) (v : H) (m : ℕ) :
-    DTrunc N v m = if m < N then (-((2 : ℝ)⁻¹ ^ m : ℝ) : ℂ) * v m else 0 := by
+lemma q38 (N : ℕ) (v : H) (m : ℕ) :
+    q48 N v m = if m < N then (-((2 : ℝ)⁻¹ ^ m : ℝ) : ℂ) * v m else 0 := by
   have hterm : ∀ n : ℕ,
       (((-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) •
         ((innerSL ℂ (lp.single 2 n (1 : ℂ))).smulRight (lp.single 2 n (1 : ℂ))) : H →L[ℂ] H) v) m =
@@ -161,7 +163,7 @@ lemma DTrunc_apply (N : ℕ) (v : H) (m : ℕ) :
     by_cases hmn : m = n
     · rw [if_pos hmn, if_pos hmn, mul_one]
     · rw [if_neg hmn, if_neg hmn, mul_zero, mul_zero]
-  rw [DTrunc, FunLike.coe_sum, Finset.sum_apply, lp.coeFn_sum, Finset.sum_apply]
+  rw [q48, FunLike.coe_sum, Finset.sum_apply, lp.coeFn_sum, Finset.sum_apply]
   trans ∑ n ∈ Finset.range N, if m = n then (-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) * v n else 0
   · exact Finset.sum_congr rfl fun n _ => hterm n
   · by_cases hm : m < N
@@ -174,69 +176,69 @@ lemma DTrunc_apply (N : ℕ) (v : H) (m : ℕ) :
       have hmn : m ≠ n := fun h => hm (h ▸ Finset.mem_range.mp hn)
       simp [hmn]
 
-lemma isCompactOperator_DTrunc (N : ℕ) : IsCompactOperator (DTrunc N) := by
+lemma q12 (N : ℕ) : IsCompactOperator (q48 N) := by
   classical
   induction N with
   | zero =>
-    simpa [DTrunc] using (isCompactOperator_zero : IsCompactOperator (0 : H → H))
+    simpa [q48] using (isCompactOperator_zero : IsCompactOperator (0 : H → H))
   | succ N ih =>
-    have hsplit : DTrunc (N + 1) = DTrunc N +
+    have hsplit : q48 (N + 1) = q48 N +
         (-((2 : ℝ)⁻¹ ^ N : ℝ) : ℂ) •
           ((innerSL ℂ (lp.single 2 N (1 : ℂ))).smulRight (lp.single 2 N (1 : ℂ))) := by
-      simp only [DTrunc, Finset.sum_range_succ]
+      simp only [q48, Finset.sum_range_succ]
     rw [hsplit]
-    exact ih.add ((isCompactOperator_smulRight _ _).smul _)
+    exact ih.add ((q10 _ _).smul _)
 
-lemma isCompactOperator_D : IsCompactOperator D := by
-  have hnorm : ∀ N : ℕ, ‖D - DTrunc N‖ ≤ (2 : ℝ)⁻¹ ^ N := by
+lemma q18 : IsCompactOperator D := by
+  have hnorm : ∀ N : ℕ, ‖D - q48 N‖ ≤ (2 : ℝ)⁻¹ ^ N := by
     intro N
     refine ContinuousLinearMap.opNorm_le_bound _ (pow_nonneg (by norm_num) N) fun v => ?_
-    refine lp_norm_le_of_pointwise (pow_nonneg (by norm_num) N) ((D - DTrunc N) v) v fun m => ?_
-    rw [sub_apply, lp.coeFn_sub, Pi.sub_apply, D_apply, DTrunc_apply]
+    refine q13 (pow_nonneg (by norm_num) N) ((D - q48 N) v) v fun m => ?_
+    rw [sub_apply, lp.coeFn_sub, Pi.sub_apply, q44, q38]
     by_cases hm : m < N
     · simp [hm]
-    · simp only [hm, ↓reduceIte, sub_zero, norm_mul, norm_neg, Complex.norm_real,
+    · simp only [hm, ↓reduceIte, sub_zero, norm_mul, norm_neg, norm_real,
         Real.norm_of_nonneg (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2⁻¹) m)]
       have hm_ge : N ≤ m := Nat.le_of_not_lt hm
       have hpow : (2 : ℝ)⁻¹ ^ m ≤ (2 : ℝ)⁻¹ ^ N :=
         pow_le_pow_of_le_one (by norm_num) (by norm_num) hm_ge
       exact mul_le_mul_of_nonneg_right hpow (norm_nonneg _)
-  have htend : Tendsto DTrunc atTop (𝓝 D) := by
+  have htend : Tendsto q48 atTop (𝓝 D) := by
     rw [tendsto_iff_norm_sub_tendsto_zero]
     have h0 : Tendsto (fun N : ℕ => (2 : ℝ)⁻¹ ^ N) atTop (𝓝 0) :=
       tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
     refine squeeze_zero (fun N => norm_nonneg _) (fun N => ?_) h0
     simpa [norm_sub_rev] using hnorm N
-  exact isCompactOperator_of_tendsto htend (Eventually.of_forall isCompactOperator_DTrunc)
+  exact isCompactOperator_of_tendsto htend (Eventually.of_forall q12)
 
 noncomputable def A (t : ℝ) : H →L[ℂ] H := D + (((1 / 2 + t : ℝ) : ℂ)) • P
 
-lemma analyticAt_A (t : ℝ) : AnalyticAt ℝ A t := by
+lemma q37 (t : ℝ) : AnalyticAt ℝ A t := by
   have h1 : AnalyticAt ℝ (fun _ : ℝ => D) t := analyticAt_const
   have h2 : AnalyticAt ℝ (fun s : ℝ => ((1 / 2 + s : ℝ) : ℂ)) t :=
-    (Complex.ofRealCLM.analyticAt _).comp (analyticAt_const.add analyticAt_id)
+    (ofRealCLM.analyticAt _).comp (analyticAt_const.add analyticAt_id)
   have h3 : AnalyticAt ℝ (fun s : ℝ => (((1 / 2 + s : ℝ) : ℂ)) • P) t :=
     h2.smul analyticAt_const
   exact h1.add h3
 
-lemma isCompactOperator_A (t : ℝ) : IsCompactOperator (A t) :=
-  isCompactOperator_D.add (isCompactOperator_P.smul _)
+lemma q17 (t : ℝ) : IsCompactOperator (A t) :=
+  q18.add (q16.smul _)
 
-lemma isSelfAdjoint_A (t : ℝ) : IsSelfAdjoint (A t) := by
-  refine isSelfAdjoint_D.add ?_
-  rw [IsSelfAdjoint, star_smul, Complex.star_def, Complex.conj_ofReal, isSelfAdjoint_P.star_eq]
+lemma q26 (t : ℝ) : IsSelfAdjoint (A t) := by
+  refine q27.add ?_
+  rw [IsSelfAdjoint, star_smul, star_def, conj_ofReal, q28.star_eq]
 
-lemma A_apply (t : ℝ) (v : H) (n : ℕ) :
+lemma q46 (t : ℝ) (v : H) (n : ℕ) :
     A t v n = (-((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) * v n +
       (((1 / 2 + t : ℝ) : ℂ) * inner ℂ u v) * (((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) := by
   simp only [A, add_apply, smul_apply, lp.coeFn_add, lp.coeFn_smul, Pi.add_apply, Pi.smul_apply,
-    D_apply, P_apply, u_apply, smul_eq_mul]
+    q44, q45, q47, smul_eq_mul]
   ring
 
-noncomputable def phi (x : ℝ) : ℝ :=
+noncomputable def q51 (x : ℝ) : ℝ :=
   ∑' n : ℕ, (4 : ℝ)⁻¹ ^ n / (x + (2 : ℝ)⁻¹ ^ n)
 
-lemma phi_term_le {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
+lemma q39 {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
     ‖(4 : ℝ)⁻¹ ^ n / (x + (2 : ℝ)⁻¹ ^ n)‖ ≤ (2 : ℝ)⁻¹ ^ n := by
   have hden_pos : 0 < x + (2 : ℝ)⁻¹ ^ n := add_pos_of_nonneg_of_pos hx (pow_pos (by norm_num) n)
   have hnonneg : 0 ≤ (4 : ℝ)⁻¹ ^ n / (x + (2 : ℝ)⁻¹ ^ n) :=
@@ -249,47 +251,47 @@ lemma phi_term_le {x : ℝ} (hx : 0 ≤ x) (n : ℕ) :
       gcongr
       linarith
 
-lemma summable_phi {x : ℝ} (hx : 0 ≤ x) :
+lemma q36 {x : ℝ} (hx : 0 ≤ x) :
     Summable (fun n : ℕ => (4 : ℝ)⁻¹ ^ n / (x + (2 : ℝ)⁻¹ ^ n)) :=
-  Summable.of_norm_bounded summable_geom_two (phi_term_le hx)
+  Summable.of_norm_bounded q21 (q39 hx)
 
-lemma phi_zero : phi 0 = 2 := by
+lemma q43 : q51 0 = 2 := by
   have h : (fun n : ℕ => (4 : ℝ)⁻¹ ^ n / ((0 : ℝ) + (2 : ℝ)⁻¹ ^ n)) = fun n => (2 : ℝ)⁻¹ ^ n := by
     ext n
     rw [zero_add]
     have h4 : (4 : ℝ)⁻¹ ^ n = (2 : ℝ)⁻¹ ^ n * (2 : ℝ)⁻¹ ^ n := by rw [← mul_pow]; norm_num
     rw [h4, mul_div_cancel_right₀ _ (pow_ne_zero n (by norm_num))]
-  simp only [phi, h, tsum_geom_two]
+  simp only [q51, h, q35]
 
-lemma phi_two_lt_one : phi 2 < 1 := by
-  have hle : phi 2 ≤ ∑' n : ℕ, (4 : ℝ)⁻¹ ^ n / 2 := by
-    refine (summable_phi (by norm_num)).tsum_le_tsum (fun n => ?_) (summable_geom_four.div_const 2)
+lemma q29 : q51 2 < 1 := by
+  have hle : q51 2 ≤ ∑' n : ℕ, (4 : ℝ)⁻¹ ^ n / 2 := by
+    refine (q36 (by norm_num)).tsum_le_tsum (fun n => ?_) (q19.div_const 2)
     have hpos : (0 : ℝ) < 2 := by norm_num
     have hle' : (2 : ℝ) ≤ 2 + (2 : ℝ)⁻¹ ^ n := le_add_of_nonneg_right (pow_nonneg (by norm_num) n)
     exact div_le_div_of_nonneg_left (pow_nonneg (by norm_num) n) hpos hle'
   have hsum : (∑' n : ℕ, (4 : ℝ)⁻¹ ^ n / 2) = 2 / 3 := by
-    rw [tsum_div_const, tsum_geom_four]
+    rw [tsum_div_const, q30]
     norm_num
   linarith
 
-lemma phi_strictAntiOn : StrictAntiOn phi (Set.Ici 0) := by
+lemma q24 : StrictAntiOn q51 (Set.Ici 0) := by
   intro x hx y hy hxy
-  refine (summable_phi hy).tsum_lt_tsum (i := 0) (fun n => ?_) ?_ (summable_phi hx)
+  refine (q36 hy).tsum_lt_tsum (i := 0) (fun n => ?_) ?_ (q36 hx)
   · have hx_pos : 0 < x + (2 : ℝ)⁻¹ ^ n := add_pos_of_nonneg_of_pos hx (pow_pos (by norm_num) n)
     exact div_le_div_of_nonneg_left (pow_nonneg (by norm_num) n) hx_pos (by linarith)
   · have hx_pos : 0 < x + (2 : ℝ)⁻¹ ^ 0 := add_pos_of_nonneg_of_pos hx (by norm_num)
     exact div_lt_div_of_pos_left (by norm_num) hx_pos (by linarith)
 
-lemma phi_continuousOn : ContinuousOn phi (Set.Ici 0) := by
-  refine continuousOn_tsum (u := fun n : ℕ => (2 : ℝ)⁻¹ ^ n) (fun n => ?_) summable_geom_two ?_
+lemma q22 : ContinuousOn q51 (Set.Ici 0) := by
+  refine continuousOn_tsum (u := fun n : ℕ => (2 : ℝ)⁻¹ ^ n) (fun n => ?_) q21 ?_
   · refine ContinuousOn.div continuousOn_const (continuousOn_id.add continuousOn_const) ?_
     intro x hx
     exact (add_pos_of_nonneg_of_pos hx (pow_pos (by norm_num) n)).ne'
   · intro n x hx
-    exact phi_term_le hx n
+    exact q39 hx n
 
-lemma exists_phi_eq {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
-    ∃ x ∈ Set.Ioo (0 : ℝ) 2, phi x = (1 / 2 + t)⁻¹ := by
+lemma q32 {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
+    ∃ x ∈ Set.Ioo (0 : ℝ) 2, q51 x = (1 / 2 + t)⁻¹ := by
   have ht0 : 0 < t := ht.1
   have ht1 : t < 1 / 2 := ht.2
   have hinv_lt : (1 / 2 + t)⁻¹ < 2 := by
@@ -298,31 +300,31 @@ lemma exists_phi_eq {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
   have hinv_gt : 1 < (1 / 2 + t)⁻¹ := by
     rw [one_lt_inv₀ (by linarith)]
     linarith
-  have hcont : ContinuousOn phi (Set.Icc 0 2) :=
-    phi_continuousOn.mono (fun x hx => hx.1)
-  have hmem : (1 / 2 + t)⁻¹ ∈ Set.Icc (phi 2) (phi 0) := by
-    rw [phi_zero]
-    exact ⟨le_trans phi_two_lt_one.le hinv_gt.le, hinv_lt.le⟩
+  have hcont : ContinuousOn q51 (Set.Icc 0 2) :=
+    q22.mono (fun x hx => hx.1)
+  have hmem : (1 / 2 + t)⁻¹ ∈ Set.Icc (q51 2) (q51 0) := by
+    rw [q43]
+    exact ⟨le_trans q29.le hinv_gt.le, hinv_lt.le⟩
   obtain ⟨x, hx_mem, hx_eq⟩ := intermediate_value_Icc' (by norm_num) hcont hmem
   have hx_ne0 : x ≠ 0 := by
     rintro rfl
-    rw [phi_zero] at hx_eq
+    rw [q43] at hx_eq
     linarith
   have hx_ne2 : x ≠ 2 := by
     rintro rfl
-    linarith [phi_two_lt_one]
+    linarith [q29]
   exact ⟨x, ⟨lt_of_le_of_ne hx_mem.1 hx_ne0.symm, lt_of_le_of_ne hx_mem.2 hx_ne2⟩, hx_eq⟩
 
-noncomputable def lam (t : ℝ) : ℝ :=
-  if ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2) then Classical.choose (exists_phi_eq ht) else 0
+noncomputable def q52 (t : ℝ) : ℝ :=
+  if ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2) then Classical.choose (q32 ht) else 0
 
-lemma lam_spec {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
-    lam t ∈ Set.Ioo (0 : ℝ) 2 ∧ phi (lam t) = (1 / 2 + t)⁻¹ := by
-  simp only [lam, dif_pos ht]
-  exact Classical.choose_spec (exists_phi_eq ht)
+lemma q42 {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
+    q52 t ∈ Set.Ioo (0 : ℝ) 2 ∧ q51 (q52 t) = (1 / 2 + t)⁻¹ := by
+  simp only [q52, dif_pos ht]
+  exact Classical.choose_spec (q32 ht)
 
-lemma phi_hasFPowerSeriesAt {x₀ : ℝ} (hx₀ : 0 < x₀) :
-    ∃ c : ℕ → ℝ, HasFPowerSeriesAt phi (FormalMultilinearSeries.ofScalars ℝ c) x₀ ∧ c 1 < 0 := by
+lemma q15 {x₀ : ℝ} (hx₀ : 0 < x₀) :
+    ∃ c : ℕ → ℝ, HasFPowerSeriesAt q51 (FormalMultilinearSeries.ofScalars ℝ c) x₀ ∧ c 1 < 0 := by
   let c : ℕ → ℝ := fun k => ∑' n : ℕ, (-1 : ℝ) ^ k * (4 : ℝ)⁻¹ ^ n / (x₀ + (2 : ℝ)⁻¹ ^ n) ^ (k + 1)
   refine ⟨c, ?_, ?_⟩
   · let r : ℝ := x₀ / 2
@@ -346,18 +348,18 @@ lemma phi_hasFPowerSeriesAt {x₀ : ℝ} (hx₀ : 0 < x₀) :
       intro k
       refine Summable.of_norm_bounded (g := fun n : ℕ => ((4 : ℝ)⁻¹ ^ n / x₀) * (x₀⁻¹) ^ k) ?_
         (fun n => ha_norm n k)
-      exact ((summable_geom_four.div_const x₀).mul_right _)
+      exact ((q19.div_const x₀).mul_right _)
     have hck : ∀ k : ℕ, ‖c k‖ ≤ ((4 / 3 : ℝ) / x₀) * (x₀⁻¹) ^ k := by
       intro k
       have hsum_norm : Summable (fun n : ℕ => ‖a n k‖) := (ha_sum_n k).norm
       have hsum_bd : Summable (fun n : ℕ => ((4 : ℝ)⁻¹ ^ n / x₀) * (x₀⁻¹) ^ k) :=
-        (summable_geom_four.div_const x₀).mul_right _
+        (q19.div_const x₀).mul_right _
       calc
         ‖c k‖ ≤ ∑' n : ℕ, ‖a n k‖ := norm_tsum_le_tsum_norm hsum_norm
         _ ≤ ∑' n : ℕ, ((4 : ℝ)⁻¹ ^ n / x₀) * (x₀⁻¹) ^ k :=
           hsum_norm.tsum_le_tsum (fun n => ha_norm n k) hsum_bd
         _ = ((4 / 3 : ℝ) / x₀) * (x₀⁻¹) ^ k := by
-          rw [tsum_mul_right, tsum_div_const, tsum_geom_four]
+          rw [tsum_mul_right, tsum_div_const, q30]
     have hrad : (ENNReal.ofReal r) ≤ (FormalMultilinearSeries.ofScalars ℝ c).radius := by
       refine FormalMultilinearSeries.le_radius_of_bound _ (2 * ((4 / 3 : ℝ) / x₀)) ?_
       intro k
@@ -398,7 +400,7 @@ lemma phi_hasFPowerSeriesAt {x₀ : ℝ} (hx₀ : 0 < x₀) :
         _ = ((4 : ℝ)⁻¹ ^ n / x₀) * (‖y‖ / x₀) ^ k := by
           rw [mul_assoc, ← mul_pow, mul_comm (x₀⁻¹), ← div_eq_mul_inv]
     have hbd_summ : Summable (fun p : ℕ × ℕ => ((4 : ℝ)⁻¹ ^ p.1 / x₀) * (‖y‖ / x₀) ^ p.2) :=
-      Summable.mul_of_nonneg (summable_geom_four.div_const x₀)
+      Summable.mul_of_nonneg (q19.div_const x₀)
         (summable_geometric_of_lt_one (div_nonneg (norm_nonneg _) hx₀.le) hyx₀_lt1)
         (fun n => div_nonneg (pow_nonneg (by norm_num) n) hx₀.le)
         (fun k => pow_nonneg (div_nonneg (norm_nonneg _) hx₀.le) k)
@@ -448,12 +450,12 @@ lemma phi_hasFPowerSeriesAt {x₀ : ℝ} (hx₀ : 0 < x₀) :
     have hcol_sum : ∀ k : ℕ, (∑' n : ℕ, b n k) = c k * y ^ k := by
       intro k
       simp only [b, a, c, tsum_mul_right]
-    have hcomm : (∑' k : ℕ, c k * y ^ k) = phi (x₀ + y) := by
+    have hcomm : (∑' k : ℕ, c k * y ^ k) = q51 (x₀ + y) := by
       calc
         (∑' k : ℕ, c k * y ^ k) = ∑' k : ℕ, ∑' n : ℕ, b n k := by simp_rw [hcol_sum]
         _ = ∑' n : ℕ, ∑' k : ℕ, b n k := hb_summ.tsum_comm' hb_row hb_col
         _ = ∑' n : ℕ, (4 : ℝ)⁻¹ ^ n / (x₀ + y + (2 : ℝ)⁻¹ ^ n) := by simp_rw [hrow_sum]
-        _ = phi (x₀ + y) := rfl
+        _ = q51 (x₀ + y) := rfl
     have hsumm_k : Summable (fun k : ℕ => c k * y ^ k) := by
       refine Summable.of_norm_bounded
         ((summable_geometric_of_lt_one (div_nonneg (norm_nonneg _) hx₀.le) hyx₀_lt1).mul_left
@@ -464,11 +466,11 @@ lemma phi_hasFPowerSeriesAt {x₀ : ℝ} (hx₀ : 0 < x₀) :
           gcongr; exact hck k
         _ = ((4 / 3 : ℝ) / x₀) * (‖y‖ / x₀) ^ k := by
           rw [mul_assoc, ← mul_pow, mul_comm (x₀⁻¹), ← div_eq_mul_inv]
-    have hgoal : HasSum (fun k : ℕ => c k * y ^ k) (phi (x₀ + y)) := hcomm ▸ hsumm_k.hasSum
+    have hgoal : HasSum (fun k : ℕ => c k * y ^ k) (q51 (x₀ + y)) := hcomm ▸ hsumm_k.hasSum
     simpa [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul, add_comm, mul_comm] using hgoal
   · have hpos_term : ∀ n : ℕ, 0 ≤ (4 : ℝ)⁻¹ ^ n / (x₀ + (2 : ℝ)⁻¹ ^ n) ^ 2 := fun n => by positivity
     have hsumm_sq : Summable (fun n : ℕ => (4 : ℝ)⁻¹ ^ n / (x₀ + (2 : ℝ)⁻¹ ^ n) ^ 2) := by
-      refine Summable.of_nonneg_of_le hpos_term (fun n => ?_) (summable_geom_four.div_const (x₀ ^ 2))
+      refine Summable.of_nonneg_of_le hpos_term (fun n => ?_) (q19.div_const (x₀ ^ 2))
       have hden_ge : x₀ ≤ x₀ + (2 : ℝ)⁻¹ ^ n := le_add_of_nonneg_right (pow_nonneg (by norm_num) n)
       exact div_le_div_of_nonneg_left (pow_nonneg (by norm_num) n) (pow_pos hx₀ 2)
         (pow_le_pow_left₀ hx₀.le hden_ge 2)
@@ -478,12 +480,12 @@ lemma phi_hasFPowerSeriesAt {x₀ : ℝ} (hx₀ : 0 < x₀) :
       simp only [c, pow_one, neg_one_mul, neg_div, tsum_neg]
     linarith
 
-lemma lam_analyticOnNhd : AnalyticOnNhd ℝ lam (Set.Ioo (0 : ℝ) (1 / 2)) := by
+lemma q20 : AnalyticOnNhd ℝ q52 (Set.Ioo (0 : ℝ) (1 / 2)) := by
   intro t₀ ht₀
-  obtain ⟨hx₀_mem, hphi_lam⟩ := lam_spec ht₀
-  let x₀ := lam t₀
+  obtain ⟨hx₀_mem, hphi_lam⟩ := q42 ht₀
+  let x₀ := q52 t₀
   have hx₀ : 0 < x₀ := hx₀_mem.1
-  obtain ⟨c, hp, hc1_neg⟩ := phi_hasFPowerSeriesAt hx₀
+  obtain ⟨c, hp, hc1_neg⟩ := q15 hx₀
   have hc1_ne : c 1 ≠ 0 := hc1_neg.ne
   let i : ℝ ≃L[ℝ] ℝ :=
     { toFun := fun s => c 1 * s
@@ -498,20 +500,20 @@ lemma lam_analyticOnNhd : AnalyticOnNhd ℝ lam (Set.Ioo (0 : ℝ) (1 / 2)) := b
       (continuousMultilinearCurryFin1 ℝ ℝ ℝ).symm i := by
     ext
     simp [FormalMultilinearSeries.ofScalars, i]
-  have hsda : HasStrictFDerivAt phi (i : ℝ →L[ℝ] ℝ) x₀ := by
+  have hsda : HasStrictFDerivAt q51 (i : ℝ →L[ℝ] ℝ) x₀ := by
     have hf := hp.hasStrictFDerivAt
     rw [hp1] at hf
     simpa using hf
-  let e := hsda.toOpenPartialHomeomorph phi
+  let e := hsda.toOpenPartialHomeomorph q51
   have hx₀_src : x₀ ∈ e.source := hsda.mem_toOpenPartialHomeomorph_source
   have he_p : HasFPowerSeriesAt e (FormalMultilinearSeries.ofScalars ℝ c) x₀ := hp
-  have he_symm : AnalyticAt ℝ e.symm (phi x₀) := by
+  have he_symm : AnalyticAt ℝ e.symm (q51 x₀) := by
     have hsymm_fp := e.hasFPowerSeriesAt_symm hx₀_src he_p hp1
     change HasFPowerSeriesAt e.symm ((FormalMultilinearSeries.ofScalars ℝ c).leftInv i x₀) (e x₀) at hsymm_fp
-    rw [show e x₀ = phi x₀ from rfl] at hsymm_fp
+    rw [show e x₀ = q51 x₀ from rfl] at hsymm_fp
     exact ⟨_, hsymm_fp⟩
   let g : ℝ → ℝ := fun t => (1 / 2 + t)⁻¹
-  have hg_eq : g t₀ = phi x₀ := hphi_lam.symm
+  have hg_eq : g t₀ = q51 x₀ := hphi_lam.symm
   have hg_an : AnalyticAt ℝ g t₀ :=
     (analyticAt_const.add analyticAt_id).inv (by change (1 / 2 + t₀ : ℝ) ≠ 0; linarith [ht₀.1])
   have hcomp_an : AnalyticAt ℝ (fun t => e.symm (g t)) t₀ := by
@@ -533,66 +535,66 @@ lemma lam_analyticOnNhd : AnalyticOnNhd ℝ lam (Set.Ioo (0 : ℝ) (1 / 2)) := b
     exact he_symm.continuousAt
   filter_upwards [hIoo_mem, hg_cont.preimage_mem_nhds htrg_mem,
     (he_symm_cont.comp hg_cont).preimage_mem_nhds hpos_mem] with t ht hgt hpos
-  have hphi_eq : phi (e.symm (g t)) = phi (lam t) := by
+  have hphi_eq : q51 (e.symm (g t)) = q51 (q52 t) := by
     have h1 : e (e.symm (g t)) = g t := e.right_inv hgt
-    have h2 : e (e.symm (g t)) = phi (e.symm (g t)) := rfl
-    rw [← h2, h1, (lam_spec ht).2]
-  exact phi_strictAntiOn.injOn
+    have h2 : e (e.symm (g t)) = q51 (e.symm (g t)) := rfl
+    rw [← h2, h1, (q42 ht).2]
+  exact q24.injOn
     (show (0 : ℝ) ≤ e.symm (g t) from le_of_lt (Set.mem_Ioi.mp hpos))
-    (show (0 : ℝ) ≤ lam t from (lam_spec ht).1.1.le)
+    (show (0 : ℝ) ≤ q52 t from (q42 ht).1.1.le)
     hphi_eq
 
-lemma lam_tendsto_zero : Tendsto lam (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
+lemma q23 : Tendsto q52 (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) := by
   rw [Metric.tendsto_nhdsWithin_nhds]
   intro ε hε
   let ε' : ℝ := min ε 1
   have hε'_pos : 0 < ε' := lt_min hε one_pos
-  have hphi_lt : phi ε' < 2 := by
-    rw [← phi_zero]
-    exact phi_strictAntiOn (by simp) hε'_pos.le hε'_pos
-  have hphi_pos : 0 < phi ε' := by
+  have hphi_lt : q51 ε' < 2 := by
+    rw [← q43]
+    exact q24 (by simp) hε'_pos.le hε'_pos
+  have hphi_pos : 0 < q51 ε' := by
     have h0 : 0 ≤ (4 : ℝ)⁻¹ ^ 0 / (ε' + (2 : ℝ)⁻¹ ^ 0) := by positivity
-    exact (summable_phi hε'_pos.le).tsum_pos (fun n => by positivity) 0 (by positivity)
-  let δ₀ : ℝ := min (1 / 2) ((phi ε')⁻¹ - 1 / 2)
+    exact (q36 hε'_pos.le).tsum_pos (fun n => by positivity) 0 (by positivity)
+  let δ₀ : ℝ := min (1 / 2) ((q51 ε')⁻¹ - 1 / 2)
   have hδ₀_pos : 0 < δ₀ := by
     refine lt_min (by norm_num) ?_
-    have hhalf : (1 / 2 : ℝ) < (phi ε')⁻¹ := by
+    have hhalf : (1 / 2 : ℝ) < (q51 ε')⁻¹ := by
       rw [← one_div, lt_div_iff₀ hphi_pos]
       linarith
     linarith
   refine ⟨δ₀, hδ₀_pos, fun {t} ht hdist => ?_⟩
   rw [Real.dist_eq, sub_zero, abs_of_pos ht] at hdist
   have ht_mem : t ∈ Set.Ioo (0 : ℝ) (1 / 2) := ⟨ht, lt_of_lt_of_le hdist (min_le_left _ _)⟩
-  have ht_lt2 : t < (phi ε')⁻¹ - 1 / 2 := lt_of_lt_of_le hdist (min_le_right _ _)
-  have hinv_gt : phi ε' < (1 / 2 + t)⁻¹ := by
+  have ht_lt2 : t < (q51 ε')⁻¹ - 1 / 2 := lt_of_lt_of_le hdist (min_le_right _ _)
+  have hinv_gt : q51 ε' < (1 / 2 + t)⁻¹ := by
     have ht_pos : (0 : ℝ) < t := ht
     rw [← one_div, lt_div_iff₀ (by linarith)]
-    have hmul := mul_lt_mul_of_pos_right (show (1 / 2 : ℝ) + t < (phi ε')⁻¹ by linarith) hphi_pos
+    have hmul := mul_lt_mul_of_pos_right (show (1 / 2 : ℝ) + t < (q51 ε')⁻¹ by linarith) hphi_pos
     rwa [inv_mul_cancel₀ hphi_pos.ne', mul_comm] at hmul
-  have hlam_lt : lam t < ε' := by
+  have hlam_lt : q52 t < ε' := by
     by_contra hge
     push Not at hge
-    have hphi_le : phi (lam t) ≤ phi ε' :=
-      phi_strictAntiOn.antitoneOn hε'_pos.le (lam_spec ht_mem).1.1.le hge
-    rw [(lam_spec ht_mem).2] at hphi_le
+    have hphi_le : q51 (q52 t) ≤ q51 ε' :=
+      q24.antitoneOn hε'_pos.le (q42 ht_mem).1.1.le hge
+    rw [(q42 ht_mem).2] at hphi_le
     linarith
-  have hlam_pos : 0 < lam t := (lam_spec ht_mem).1.1
+  have hlam_pos : 0 < q52 t := (q42 ht_mem).1.1
   rw [Real.dist_eq, sub_zero, abs_of_pos hlam_pos]
   exact lt_of_lt_of_le hlam_lt (min_le_left _ _)
 
-lemma lam_eigenvalue {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
-    lam t ≠ 0 ∧ ∃ v : H, v ≠ 0 ∧ A t v = (lam t : ℂ) • v := by
-  obtain ⟨hlam_mem, hphi_eq⟩ := lam_spec ht
-  have hlam_pos : 0 < lam t := hlam_mem.1
+lemma q31 {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
+    q52 t ≠ 0 ∧ ∃ v : H, v ≠ 0 ∧ A t v = (q52 t : ℂ) • v := by
+  obtain ⟨hlam_mem, hphi_eq⟩ := q42 ht
+  have hlam_pos : 0 < q52 t := hlam_mem.1
   refine ⟨hlam_pos.ne', ?_⟩
-  let vFun : ℕ → ℂ := fun n => (((2 : ℝ)⁻¹ ^ n / (lam t + (2 : ℝ)⁻¹ ^ n) : ℝ) : ℂ)
+  let vFun : ℕ → ℂ := fun n => (((2 : ℝ)⁻¹ ^ n / (q52 t + (2 : ℝ)⁻¹ ^ n) : ℝ) : ℂ)
   have hv_mem : Memℓp vFun 2 := by
-    have hu_scaled : Memℓp (fun n : ℕ => ((lam t)⁻¹ : ℂ) * uFun n) 2 :=
-      memℓp_uFun.const_smul ((lam t)⁻¹ : ℂ)
-    refine memℓp_of_norm_le hu_scaled fun n => ?_
-    have hpos_v : 0 ≤ (2 : ℝ)⁻¹ ^ n / (lam t + (2 : ℝ)⁻¹ ^ n) := by positivity
-    rw [Complex.norm_real, Real.norm_of_nonneg hpos_v, norm_mul, norm_inv, Complex.norm_real,
-      Real.norm_of_nonneg hlam_pos.le, uFun, Complex.norm_real,
+    have hu_scaled : Memℓp (fun n : ℕ => ((q52 t)⁻¹ : ℂ) * q50 n) 2 :=
+      q41.const_smul ((q52 t)⁻¹ : ℂ)
+    refine q25 hu_scaled fun n => ?_
+    have hpos_v : 0 ≤ (2 : ℝ)⁻¹ ^ n / (q52 t + (2 : ℝ)⁻¹ ^ n) := by positivity
+    rw [norm_real, Real.norm_of_nonneg hpos_v, norm_mul, norm_inv, norm_real,
+      Real.norm_of_nonneg hlam_pos.le, q50, norm_real,
       Real.norm_of_nonneg (pow_nonneg (by norm_num) n), inv_mul_eq_div]
     exact div_le_div_of_nonneg_left (pow_nonneg (by norm_num) n) hlam_pos
       (le_add_of_nonneg_right (pow_nonneg (by norm_num) n))
@@ -600,22 +602,22 @@ lemma lam_eigenvalue {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
   refine ⟨v, ?_, ?_⟩
   · intro hv0
     have h0 : v 0 = (0 : H) 0 := congrArg (fun w : H => w 0) hv0
-    simp only [v, vFun, lp.coeFn_zero, Pi.zero_apply, pow_zero, Complex.ofReal_eq_zero,
+    simp only [v, vFun, lp.coeFn_zero, Pi.zero_apply, pow_zero, ofReal_eq_zero,
       div_eq_zero_iff] at h0
     rcases h0 with h | h <;> linarith
   · have hinner : inner ℂ u v = (((1 / 2 + t : ℝ)⁻¹ : ℝ) : ℂ) := by
       rw [lp.inner_eq_tsum]
       have hterm : (fun n : ℕ => inner ℂ (u n) (v n)) =
-          fun n => (((4 : ℝ)⁻¹ ^ n / (lam t + (2 : ℝ)⁻¹ ^ n) : ℝ) : ℂ) := by
+          fun n => (((4 : ℝ)⁻¹ ^ n / (q52 t + (2 : ℝ)⁻¹ ^ n) : ℝ) : ℂ) := by
         ext n
-        simp only [u_apply, v, vFun, RCLike.inner_apply, Complex.conj_ofReal]
+        simp only [q47, v, vFun, RCLike.inner_apply, conj_ofReal]
         norm_cast
         rw [div_mul_eq_mul_div, ← mul_pow]
         norm_num
-      rw [hterm, ← Complex.ofReal_tsum]
-      exact congrArg Complex.ofReal hphi_eq
+      rw [hterm, ← ofReal_tsum]
+      exact congrArg ofReal hphi_eq
     ext n
-    rw [A_apply, hinner, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
+    rw [q46, hinner, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul]
     have h12t : (1 / 2 + t : ℝ) ≠ 0 := by linarith [ht.1]
     have hmul : (((1 / 2 + t : ℝ) : ℂ) * (((1 / 2 + t : ℝ)⁻¹ : ℝ) : ℂ)) = 1 := by
       norm_cast
@@ -623,11 +625,11 @@ lemma lam_eigenvalue {t : ℝ} (ht : t ∈ Set.Ioo (0 : ℝ) (1 / 2)) :
     rw [hmul, one_mul]
     simp only [v, vFun]
     norm_cast
-    have hden_ne : lam t + (2 : ℝ)⁻¹ ^ n ≠ 0 := (add_pos hlam_pos (pow_pos (by norm_num) n)).ne'
+    have hden_ne : q52 t + (2 : ℝ)⁻¹ ^ n ≠ 0 := (add_pos hlam_pos (pow_pos (by norm_num) n)).ne'
     field_simp [hden_ne]
     ring
 
-lemma no_nonneg_eigenvalue_of_neg {t μ : ℝ} (ht : t ∈ Set.Ioo (-1 / 2 : ℝ) 0) (hμ : 0 ≤ μ) :
+lemma q11 {t μ : ℝ} (ht : t ∈ Set.Ioo (-1 / 2 : ℝ) 0) (hμ : 0 ≤ μ) :
     ¬ ∃ v : H, v ≠ 0 ∧ A t v = (μ : ℂ) • v := by
   rintro ⟨v, hv0, hv_eq⟩
   have hcoord : ∀ n : ℕ,
@@ -635,7 +637,7 @@ lemma no_nonneg_eigenvalue_of_neg {t μ : ℝ} (ht : t ∈ Set.Ioo (-1 / 2 : ℝ
         (((1 / 2 + t : ℝ) : ℂ) * inner ℂ u v) * (((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) := by
     intro n
     have hn := congrArg (fun w : H => w n) hv_eq
-    rw [A_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at hn
+    rw [q46, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at hn
     push_cast at hn ⊢
     linear_combination -hn
   have hinner_ne : inner ℂ u v ≠ 0 := by
@@ -663,12 +665,12 @@ lemma no_nonneg_eigenvalue_of_neg {t μ : ℝ} (ht : t ∈ Set.Ioo (-1 / 2 : ℝ
       norm_cast
       field_simp [hpos.ne']
     linear_combination hn - (((1 / 2 + t : ℝ) : ℂ) * inner ℂ u v) * hdiv
-  have hinner_eq : inner ℂ u v = (((1 / 2 + t : ℝ) * phi μ : ℝ) : ℂ) * inner ℂ u v := by
+  have hinner_eq : inner ℂ u v = (((1 / 2 + t : ℝ) * q51 μ : ℝ) : ℂ) * inner ℂ u v := by
     have hterm : (fun n : ℕ => inner ℂ (u n) (v n)) =
         fun n => (((1 / 2 + t : ℝ) : ℂ) * inner ℂ u v) *
           (((4 : ℝ)⁻¹ ^ n / (μ + (2 : ℝ)⁻¹ ^ n) : ℝ) : ℂ) := by
       ext n
-      rw [hv_formula n, u_apply, RCLike.inner_apply, Complex.conj_ofReal]
+      rw [hv_formula n, q47, RCLike.inner_apply, conj_ofReal]
       have h4 : (((4 : ℝ)⁻¹ ^ n / (μ + (2 : ℝ)⁻¹ ^ n) : ℝ) : ℂ) =
           (((2 : ℝ)⁻¹ ^ n / (μ + (2 : ℝ)⁻¹ ^ n) : ℝ) : ℂ) * (((2 : ℝ)⁻¹ ^ n : ℝ) : ℂ) := by
         norm_cast
@@ -677,29 +679,29 @@ lemma no_nonneg_eigenvalue_of_neg {t μ : ℝ} (ht : t ∈ Set.Ioo (-1 / 2 : ℝ
       rw [h4]
       ring
     conv_lhs =>
-      rw [lp.inner_eq_tsum, hterm, tsum_mul_left, ← Complex.ofReal_tsum]
-    have hphi_eq : (∑' n : ℕ, (4 : ℝ)⁻¹ ^ n / (μ + (2 : ℝ)⁻¹ ^ n)) = phi μ := rfl
-    rw [hphi_eq, Complex.ofReal_mul]
+      rw [lp.inner_eq_tsum, hterm, tsum_mul_left, ← ofReal_tsum]
+    have hphi_eq : (∑' n : ℕ, (4 : ℝ)⁻¹ ^ n / (μ + (2 : ℝ)⁻¹ ^ n)) = q51 μ := rfl
+    rw [hphi_eq, ofReal_mul]
     ring
-  have hcoeff : ((1 / 2 + t : ℝ) * phi μ : ℝ) = 1 := by
-    have h1 : (((1 / 2 + t : ℝ) * phi μ : ℝ) : ℂ) * inner ℂ u v = 1 * inner ℂ u v := by
+  have hcoeff : ((1 / 2 + t : ℝ) * q51 μ : ℝ) = 1 := by
+    have h1 : (((1 / 2 + t : ℝ) * q51 μ : ℝ) : ℂ) * inner ℂ u v = 1 * inner ℂ u v := by
       simpa using hinner_eq.symm
     exact_mod_cast mul_right_cancel₀ hinner_ne h1
-  have hphi_le : phi μ ≤ 2 := by
-    rw [← phi_zero]
-    exact phi_strictAntiOn.antitoneOn (by simp) hμ hμ
+  have hphi_le : q51 μ ≤ 2 := by
+    rw [← q43]
+    exact q24.antitoneOn (by simp) hμ hμ
   have h12t_pos : 0 < 1 / 2 + t := by linarith [ht.1]
   have h12t_lt : 1 / 2 + t < 1 / 2 := by linarith [ht.2]
-  have hphi_nonneg : 0 ≤ phi μ := tsum_nonneg fun n => by
+  have hphi_nonneg : 0 ≤ q51 μ := tsum_nonneg fun n => by
     have hpos : 0 < μ + (2 : ℝ)⁻¹ ^ n := add_pos_of_nonneg_of_pos hμ (pow_pos (by norm_num) n)
     positivity
   nlinarith
 
-lemma not_eigenvalue_neg_pow {t : ℝ} (ht : 1 / 2 + t ≠ 0) (N : ℕ) :
+lemma q14 {t : ℝ} (ht : 1 / 2 + t ≠ 0) (N : ℕ) :
     ¬ ∃ v : H, v ≠ 0 ∧ A t v = (-((2 : ℝ)⁻¹ ^ N : ℝ) : ℂ) • v := by
   rintro ⟨v, hv0, hv_eq⟩
   have hN := congrArg (fun w : H => w N) hv_eq
-  rw [A_apply, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at hN
+  rw [q46, lp.coeFn_smul, Pi.smul_apply, smul_eq_mul] at hN
   have hterm0 : (((1 / 2 + t : ℝ) : ℂ) * inner ℂ u v) * (((2 : ℝ)⁻¹ ^ N : ℝ) : ℂ) = 0 := by
     linear_combination hN
   have h2N_ne : (((2 : ℝ)⁻¹ ^ N : ℝ) : ℂ) ≠ 0 := by
@@ -712,7 +714,7 @@ lemma not_eigenvalue_neg_pow {t : ℝ} (ht : 1 / 2 + t ≠ 0) (N : ℕ) :
   have hm_zero : ∀ m : ℕ, m ≠ N → v m = 0 := by
     intro m hmN
     have hm := congrArg (fun w : H => w m) hv_eq
-    rw [A_apply, hinner0, mul_zero, zero_mul, add_zero, lp.coeFn_smul, Pi.smul_apply,
+    rw [q46, hinner0, mul_zero, zero_mul, add_zero, lp.coeFn_smul, Pi.smul_apply,
       smul_eq_mul] at hm
     have hdiff_ne : (-((2 : ℝ)⁻¹ ^ m : ℝ) - -((2 : ℝ)⁻¹ ^ N : ℝ) : ℝ) ≠ 0 := by
       intro heq
@@ -723,7 +725,7 @@ lemma not_eigenvalue_neg_pow {t : ℝ} (ht : 1 / 2 + t ≠ 0) (N : ℕ) :
     exact (mul_eq_zero.mp hdiff_c).resolve_left (by exact_mod_cast hdiff_ne)
   have hinner_single : inner ℂ u v = (((2 : ℝ)⁻¹ ^ N : ℝ) : ℂ) * v N := by
     rw [lp.inner_eq_tsum, tsum_eq_single N]
-    · rw [u_apply, RCLike.inner_apply, Complex.conj_ofReal, mul_comm]
+    · rw [q47, RCLike.inner_apply, conj_ofReal, mul_comm]
     · intro m hmN
       simp [hm_zero m hmN]
   have hvN : v N = 0 := by
@@ -740,9 +742,9 @@ end OMA.P_mo_302651
 open OMA.P_mo_302651 Filter Topology
 
 theorem OMA.solution : type_of% @OMA.S_mo_302651.main := by
-  refine ⟨H, inferInstance, inferInstance, inferInstance, A, 1 / 2, lam, by norm_num,
-    analyticAt_A, isCompactOperator_A, isSelfAdjoint_A, lam_analyticOnNhd,
-    fun t ht => lam_eigenvalue ht, lam_tendsto_zero, ?_⟩
+  refine ⟨H, inferInstance, inferInstance, inferInstance, A, 1 / 2, q52, by norm_num,
+    q37, q17, q26, q20,
+    fun t ht => q31 ht, q23, ?_⟩
   intro ε hε mu hmu_an hmu_eq
   have hmu_cont : ContinuousOn mu (Set.Ioo (-ε) ε) := hmu_an.continuousOn
   have hmu0 : mu 0 = 0 := by
@@ -752,7 +754,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_302651.main := by
     have hmem : Set.Ioo 0 (min (1 / 2) ε) ∈ nhdsWithin (0 : ℝ) (Set.Ioi 0) :=
       Ioo_mem_nhdsGT (lt_min (by norm_num) hε)
     have htend_lam : Tendsto mu (nhdsWithin 0 (Set.Ioi 0)) (nhds 0) :=
-      lam_tendsto_zero.congr' (mem_of_superset hmem fun t ht => (hmu_eq t ht).symm)
+      q23.congr' (mem_of_superset hmem fun t ht => (hmu_eq t ht).symm)
     exact tendsto_nhds_unique htend_mu htend_lam
   let δ' : ℝ := min ε (1 / 4)
   have hδ'_pos : 0 < δ' := lt_min hε (by norm_num)
@@ -762,7 +764,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_302651.main := by
   have ht₁_mem : t₁ ∈ Set.Ioo (-ε) ε := by dsimp only [t₁]; exact ⟨by linarith, by linarith⟩
   have ht₁_neg : t₁ ∈ Set.Ioo (-1 / 2 : ℝ) 0 := by dsimp only [t₁]; exact ⟨by linarith, by linarith⟩
   by_cases hneg : 0 ≤ mu t₁
-  · exact ⟨t₁, ht₁_mem, no_nonneg_eigenvalue_of_neg ht₁_neg hneg⟩
+  · exact ⟨t₁, ht₁_mem, q11 ht₁_neg hneg⟩
   · push Not at hneg
     have hpow0 : Tendsto (fun N : ℕ => (2 : ℝ)⁻¹ ^ N) atTop (𝓝 0) :=
       tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
@@ -781,4 +783,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_302651.main := by
       linarith [ht_star_Icc.1]
     refine ⟨t_star, ht_star_mem, ?_⟩
     rw [hmu_star]
-    simpa using not_eigenvalue_neg_pow h12t_ne N
+    simpa using q14 h12t_ne N
