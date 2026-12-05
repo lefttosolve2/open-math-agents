@@ -5,6 +5,12 @@ namespace GenVN
 
 open Finset Real
 
+/-- The eight-term `U^3` sum over `x, k₁, k₂, k₃`. -/
+abbrev U3 (q : ℕ) [Fact q.Prime] (f : ZMod q → ℝ) : ℝ :=
+  ∑ x : ZMod q, ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q,
+    f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
+    f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃)
+
 /-- One-step Cauchy-Schwarz elimination of a bounded factor `g i x` from a linear-form sum on `ZMod q`. -/
 lemma elim_one_factor {q : ℕ} [NeZero q] {ι : Type*} [Fintype ι]
     (g : ι → ZMod q → ℝ) (H : ι → ZMod q → ZMod q → ℝ)
@@ -70,11 +76,8 @@ lemma gvN_4 (q : ℕ) [Fact q.Prime] (u₀ u₁ u₂ u₃ : ZMod q)
     (∑ x : ZMod q, ∑ d : ZMod q,
         g₀ (x + u₀ * d) * g₁ (x + u₁ * d) * g₂ (x + u₂ * d) * f (x + u₃ * d)) ^ 8 ≤
       (q : ℝ) ^ 12 *
-        ∑ x : ZMod q, ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q,
-          f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
-          f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃) := by
+        U3 q f := by
   haveI : NeZero q := ⟨(Fact.out : q.Prime).ne_zero⟩
-  have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (Fact.out : q.Prime).pos
   let T : ℝ := ∑ x : ZMod q, ∑ d : ZMod q,
     g₀ (x + u₀ * d) * g₁ (x + u₁ * d) * g₂ (x + u₂ * d) * f (x + u₃ * d)
   -- Step 1: Shift x ↦ x - u₀ * d and eliminate g₀
@@ -194,9 +197,7 @@ lemma gvN_4 (q : ℕ) [Fact q.Prime] (u₀ u₁ u₂ u₃ : ZMod q)
       rw [b3]
     rwa [hEq] at hel
   -- Step 4: Evaluate S₃ = q * U^3(f) by reindexing x and scaling h₁, h₂, h₃ by units
-  have hS₃ : S₃ = (q : ℝ) * ∑ x : ZMod q, ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q,
-      f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
-      f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃) := by
+  have hS₃ : S₃ = (q : ℝ) * U3 q f := by
     have hd_drop : S₃ = (q : ℝ) * ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q, ∑ x : ZMod q,
         F₃ h₁ h₂ h₃ x := by
       dsimp only [S₃]
@@ -218,14 +219,16 @@ lemma gvN_4 (q : ℕ) [Fact q.Prime] (u₀ u₁ u₂ u₃ : ZMod q)
     let e1 : ZMod q ≃ ZMod q := Equiv.mulLeft₀ (u₃ - u₁) h1
     let e2 : ZMod q ≃ ZMod q := Equiv.mulLeft₀ (u₃ - u₂) h2
     have hre : (∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q, ∑ x : ZMod q, F₃ h₁ h₂ h₃ x) =
-        ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q, ∑ x : ZMod q,
-          f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
-          f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃) := by
+        U3 q f := by
+      dsimp only [U3]
       symm
+      rw [Finset.sum_comm]
       rw [← Equiv.sum_comp e0]
       refine Finset.sum_congr rfl fun h₁ _ => ?_
+      rw [Finset.sum_comm]
       rw [← Equiv.sum_comp e1]
       refine Finset.sum_congr rfl fun h₂ _ => ?_
+      rw [Finset.sum_comm]
       rw [← Equiv.sum_comp e2]
       refine Finset.sum_congr rfl fun h₃ _ => Finset.sum_congr rfl fun x _ => ?_
       simp only [F₃, F₂, F₁, e0, e1, e2, Equiv.mulLeft₀_apply]
@@ -237,17 +240,6 @@ lemma gvN_4 (q : ℕ) [Fact q.Prime] (u₀ u₁ u₂ u₃ : ZMod q)
       rw [s4, s3, s2, s1]
       ring
     rw [hre]
-    -- Move x to outermost sum
-    trans ∑ x : ZMod q, ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q,
-        f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
-        f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃)
-    · symm
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun k₁ _ => ?_
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun k₂ _ => ?_
-      rw [Finset.sum_comm]
-    · rfl
   -- Combine Steps 1, 2, 3, 4
   have hT4 : T ^ 4 ≤ (q : ℝ) ^ 4 * S₂ := by
     have h1 := pow_le_pow_left₀ (sq_nonneg T) hStep1 2
@@ -264,12 +256,8 @@ lemma gvN_4 (q : ℕ) [Fact q.Prime] (u₀ u₁ u₂ u₃ : ZMod q)
       _ ≤ (q : ℝ) ^ 8 * ((q : ℝ) ^ 3 * S₃) := mul_le_mul_of_nonneg_left hStep3 (by positivity)
       _ = (q : ℝ) ^ 11 * S₃ := by ring
   rw [hS₃] at hT8
-  calc T ^ 8 ≤ (q : ℝ) ^ 11 * ((q : ℝ) * ∑ x : ZMod q, ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q,
-        f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
-        f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃)) := hT8
-    _ = (q : ℝ) ^ 12 * ∑ x : ZMod q, ∑ k₁ : ZMod q, ∑ k₂ : ZMod q, ∑ k₃ : ZMod q,
-        f x * f (x + k₁) * f (x + k₂) * f (x + k₁ + k₂) *
-        f (x + k₃) * f (x + k₁ + k₃) * f (x + k₂ + k₃) * f (x + k₁ + k₂ + k₃) := by ring
+  calc T ^ 8 ≤ (q : ℝ) ^ 11 * ((q : ℝ) * U3 q f) := hT8
+    _ = (q : ℝ) ^ 12 * U3 q f := by ring
 
 lemma zmod_nat_ne_zero {q : ℕ} [Fact q.Prime] {m : ℕ} (hm0 : 0 < m) (hmq : m < q) :
     (m : ZMod q) ≠ 0 := by
@@ -286,9 +274,7 @@ lemma u3_gen_von_neumann_poly (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Fins
     let f : ZMod q → ℝ := fun x => (if x ∈ E then (1 : ℝ) else 0) - α
     ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8 ≤
       (3 : ℝ) ^ 8 * (q : ℝ) ^ 12 *
-        ∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
-          f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-          f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
+        U3 q f := by
   have : NeZero q := ⟨(Fact.out : q.Prime).ne_zero⟩
   have hqpos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr (Fact.out : q.Prime).pos
   intro α f
@@ -365,9 +351,6 @@ lemma u3_gen_von_neumann_poly (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Fins
       rw [h0, h1, h2, h3]
       ring
     rw [hcomb, hlast, add_zero]
-  let U3 : ℝ := ∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
-    f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-    f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃)
   have h1ne : (1 : ZMod q) ≠ 0 := by
     have h := zmod_nat_ne_zero (q := q) (m := 1) (by omega) (by omega)
     simpa using h
@@ -377,17 +360,17 @@ lemma u3_gen_von_neumann_poly (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Fins
   have h3ne : (3 : ZMod q) ≠ 0 := by
     have h := zmod_nat_ne_zero (q := q) (m := 3) (by omega) (by omega)
     simpa using h
-  have hA0 : A0 ^ 8 ≤ (q : ℝ) ^ 12 * U3 :=
+  have hA0 : A0 ^ 8 ≤ (q : ℝ) ^ 12 * U3 q f :=
     gvN_4 q 1 2 3 0
       (by simp [h1ne]) (by simp [h2ne]) (by simp [h3ne])
       ind ind ind f hind hind hind
-  have hA1 : A1 ^ 8 ≤ (q : ℝ) ^ 12 * U3 :=
+  have hA1 : A1 ^ 8 ≤ (q : ℝ) ^ 12 * U3 q f :=
     gvN_4 q 0 2 3 1
       (by simp [h1ne])
       (by rw [show (1 : ZMod q) - 2 = -(1 : ZMod q) by ring]; exact neg_ne_zero.mpr h1ne)
       (by rw [show (1 : ZMod q) - 3 = -(2 : ZMod q) by ring]; exact neg_ne_zero.mpr h2ne)
       (fun _ => 1) ind ind f (fun _ => by norm_num) hind hind
-  have hA2 : A2 ^ 8 ≤ (q : ℝ) ^ 12 * U3 :=
+  have hA2 : A2 ^ 8 ≤ (q : ℝ) ^ 12 * U3 q f :=
     gvN_4 q 0 1 3 2
       (by simp [h2ne])
       (by rw [show (2 : ZMod q) - 1 = (1 : ZMod q) by ring]; exact h1ne)
@@ -413,7 +396,7 @@ lemma u3_gen_von_neumann_poly (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Fins
     have m1 : |A1| ≤ M := le_trans (le_max_left _ _) (le_max_right _ _)
     have m2 : |A2| ≤ M := le_trans (le_max_right _ _) (le_max_right _ _)
     linarith
-  have hM8 : M ^ 8 ≤ (q : ℝ) ^ 12 * U3 := by
+  have hM8 : M ^ 8 ≤ (q : ℝ) ^ 12 * U3 q f := by
     have hpow : ∀ x : ℝ, |x| ^ 8 = x ^ 8 := fun x => by
       rw [show |x| ^ 8 = (|x| ^ 2) ^ 4 by ring, sq_abs]; ring
     rcases le_total |A1| |A2| with h12 | h21
@@ -439,11 +422,13 @@ lemma u3_gen_von_neumann_poly (q : ℕ) [Fact q.Prime] (hq5 : 5 ≤ q) (E : Fins
   calc ((E.card : ℝ) - α ^ 4 * (q : ℝ) ^ 2) ^ 8
       ≤ (3 * M) ^ 8 := h8
     _ = (3 : ℝ) ^ 8 * M ^ 8 := by ring
-    _ ≤ (3 : ℝ) ^ 8 * ((q : ℝ) ^ 12 * U3) := mul_le_mul_of_nonneg_left hM8 (by positivity)
-    _ = (3 : ℝ) ^ 8 * (q : ℝ) ^ 12 * U3 := by ring
+    _ ≤ (3 : ℝ) ^ 8 * ((q : ℝ) ^ 12 * U3 q f) := mul_le_mul_of_nonneg_left hM8 (by positivity)
+    _ = (3 : ℝ) ^ 8 * (q : ℝ) ^ 12 * U3 q f := by ring
 
 end GenVN
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R4_H1_R2_H1_R1_H2_R1.H2 := by
   intro p _ hp5 E hfree
-  exact GenVN.u3_gen_von_neumann_poly p hp5 E hfree
+  have h := GenVN.u3_gen_von_neumann_poly p hp5 E hfree
+  dsimp only [GenVN.U3] at h ⊢
+  exact h
