@@ -3,18 +3,18 @@ import Mathlib
 
 namespace OMA.P_oeis_a397245
 
-open Classical
+open Classical Finset
 
 /-- Indicator of powers of 3 in `ZMod 3`. -/
-private noncomputable def sInd (n : ℕ) : ZMod 3 :=
+private noncomputable def si (n : ℕ) : ZMod 3 :=
   if ∃ k : ℕ, n = 3 ^ k then 1 else 0
 
 /-- Discrete convolution over `ZMod 3`. -/
-private noncomputable def conv (f g : ℕ → ZMod 3) (n : ℕ) : ZMod 3 :=
-  ∑ i ∈ Finset.range (n + 1), f i * g (n - i)
+private noncomputable def cv (f g : ℕ → ZMod 3) (n : ℕ) : ZMod 3 :=
+  ∑ i ∈ range (n + 1), f i * g (n - i)
 
-private lemma sInd_zero : sInd 0 = 0 := by
-  dsimp [sInd]
+private lemma sInd_zero : si 0 = 0 := by
+  dsimp [si]
   rw [if_neg]
   rintro ⟨k, hk⟩
   exact absurd hk.symm (pow_ne_zero k (by norm_num))
@@ -105,28 +105,28 @@ private lemma two_pow3_ne_sum_distinct {m j k : ℕ} (hjk : j < k) : 2 * 3 ^ m �
   omega
 
 private lemma conv_sInd_sInd (N : ℕ) :
-    conv sInd sInd N =
+    cv si si N =
       if ∃ k : ℕ, N = 2 * 3 ^ k then 1
       else if ∃ j k : ℕ, j < k ∧ N = 3 ^ j + 3 ^ k then 2 else 0 := by
-  dsimp [conv]
+  dsimp [cv]
   by_cases h2 : ∃ k : ℕ, N = 2 * 3 ^ k
   · rw [if_pos h2]
     obtain ⟨k, rfl⟩ := h2
-    have hmem : 3 ^ k ∈ Finset.range (2 * 3 ^ k + 1) := by
-      rw [Finset.mem_range]
+    have hmem : 3 ^ k ∈ range (2 * 3 ^ k + 1) := by
+      rw [mem_range]
       have : 0 < 3 ^ k := by positivity
       omega
-    rw [Finset.sum_eq_single (3 ^ k)]
+    rw [sum_eq_single (3 ^ k)]
     · have hsub : 2 * 3 ^ k - 3 ^ k = 3 ^ k := by omega
       rw [hsub]
-      simp [sInd]
+      simp [si]
     · intro i hi hne
-      dsimp [sInd]
+      dsimp [si]
       split_ifs with h1 h3
       · exfalso
         obtain ⟨a, ha⟩ := h1
         obtain ⟨b, hb⟩ := h3
-        have hlt : i ≤ 2 * 3 ^ k := by rw [Finset.mem_range] at hi; omega
+        have hlt : i ≤ 2 * 3 ^ k := by rw [mem_range] at hi; omega
         have hsum : 3 ^ a + 3 ^ b = 3 ^ k + 3 ^ k := by omega
         rcases le_total a b with hab | hba
         · obtain ⟨hka, _⟩ := pow3_add_unique hab le_rfl hsum
@@ -142,29 +142,29 @@ private lemma conv_sInd_sInd (N : ℕ) :
     · rw [if_pos hsum]
       obtain ⟨j, k, hjk, rfl⟩ := hsum
       have hne_jk : 3 ^ j ≠ 3 ^ k := fun h => absurd (pow3_inj h) (by omega)
-      have hmem_j : 3 ^ j ∈ Finset.range (3 ^ j + 3 ^ k + 1) := by
-        rw [Finset.mem_range]
+      have hmem_j : 3 ^ j ∈ range (3 ^ j + 3 ^ k + 1) := by
+        rw [mem_range]
         have : 0 < 3 ^ k := by positivity
         omega
-      have hmem_k : 3 ^ k ∈ Finset.range (3 ^ j + 3 ^ k + 1) := by
-        rw [Finset.mem_range]
+      have hmem_k : 3 ^ k ∈ range (3 ^ j + 3 ^ k + 1) := by
+        rw [mem_range]
         have : 0 < 3 ^ j := by positivity
         omega
-      have hpair : ∑ i ∈ Finset.range (3 ^ j + 3 ^ k + 1), sInd i * sInd (3 ^ j + 3 ^ k - i) =
-          sInd (3 ^ j) * sInd (3 ^ j + 3 ^ k - 3 ^ j) +
-          sInd (3 ^ k) * sInd (3 ^ j + 3 ^ k - 3 ^ k) := by
-        rw [← Finset.sum_subset (s₁ := {3 ^ j, 3 ^ k}) (by
-          intro x hx; simp only [Finset.mem_insert, Finset.mem_singleton] at hx
+      have hpair : ∑ i ∈ range (3 ^ j + 3 ^ k + 1), si i * si (3 ^ j + 3 ^ k - i) =
+          si (3 ^ j) * si (3 ^ j + 3 ^ k - 3 ^ j) +
+          si (3 ^ k) * si (3 ^ j + 3 ^ k - 3 ^ k) := by
+        rw [← sum_subset (s₁ := {3 ^ j, 3 ^ k}) (by
+          intro x hx; simp only [mem_insert, mem_singleton] at hx
           rcases hx with rfl | rfl <;> assumption)]
-        · rw [Finset.sum_pair hne_jk]
+        · rw [sum_pair hne_jk]
         · intro i hi hnot
-          simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-          dsimp [sInd]
+          simp only [mem_insert, mem_singleton, not_or] at hnot
+          dsimp [si]
           split_ifs with h1 h3
           · exfalso
             obtain ⟨a, ha⟩ := h1
             obtain ⟨b, hb⟩ := h3
-            have hle : i ≤ 3 ^ j + 3 ^ k := by rw [Finset.mem_range] at hi; omega
+            have hle : i ≤ 3 ^ j + 3 ^ k := by rw [mem_range] at hi; omega
             have heq : 3 ^ a + 3 ^ b = 3 ^ j + 3 ^ k := by omega
             rcases le_total a b with hab | hba
             · obtain ⟨haj, _⟩ := pow3_add_unique hab (le_of_lt hjk) heq
@@ -175,17 +175,17 @@ private lemma conv_sInd_sInd (N : ℕ) :
           · simp
           · simp
       rw [hpair, Nat.add_sub_cancel_left, Nat.add_sub_cancel]
-      have h1 : sInd (3 ^ j) = 1 := if_pos ⟨j, rfl⟩
-      have h2' : sInd (3 ^ k) = 1 := if_pos ⟨k, rfl⟩
+      have h1 : si (3 ^ j) = 1 := if_pos ⟨j, rfl⟩
+      have h2' : si (3 ^ k) = 1 := if_pos ⟨k, rfl⟩
       rw [h1, h2']; decide
     · rw [if_neg hsum]
-      refine Finset.sum_eq_zero (fun i hi => ?_)
-      dsimp [sInd]
+      refine sum_eq_zero (fun i hi => ?_)
+      dsimp [si]
       split_ifs with h1 h3
       · exfalso
         obtain ⟨a, ha⟩ := h1
         obtain ⟨b, hb⟩ := h3
-        have hle : i ≤ N := by rw [Finset.mem_range] at hi; omega
+        have hle : i ≤ N := by rw [mem_range] at hi; omega
         rcases lt_trichotomy a b with hab | rfl | hba
         · exact hsum ⟨a, b, hab, by omega⟩
         · exact h2 ⟨a, by omega⟩
@@ -195,62 +195,62 @@ private lemma conv_sInd_sInd (N : ℕ) :
       · simp
 
 private lemma conv_sInd_cube (N : ℕ) (hN : 2 ≤ N) :
-    conv sInd (conv sInd sInd) N = sInd N := by
+    cv si (cv si si) N = si N := by
   -- Express as sum over triples `(a, b, c) ∈ (range (N+1))^3` with `a + b + c = N`!
-  set R := Finset.range (N + 1)
+  set R := range (N + 1)
   set T := (R ×ˢ (R ×ˢ R)).filter (fun t : ℕ × ℕ × ℕ => t.1 + t.2.1 + t.2.2 = N)
-  have htriple : conv sInd (conv sInd sInd) N =
-      ∑ t ∈ T, sInd t.1 * sInd t.2.1 * sInd t.2.2 := by
-    dsimp [conv]
-    have h1 : ∑ i ∈ R, sInd i * ∑ j ∈ Finset.range (N - i + 1), sInd j * sInd (N - i - j) =
-        ∑ i ∈ R, ∑ j ∈ Finset.range (N - i + 1), sInd i * sInd j * sInd (N - i - j) := by
-      refine Finset.sum_congr rfl (fun i _ => ?_)
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl (fun j _ => by ring)
-    rw [h1, Finset.sum_sigma']
-    refine Finset.sum_bij (fun x _ => (x.1, (x.2, N - x.1 - x.2))) ?_ ?_ ?_ ?_
+  have htriple : cv si (cv si si) N =
+      ∑ t ∈ T, si t.1 * si t.2.1 * si t.2.2 := by
+    dsimp [cv]
+    have h1 : ∑ i ∈ R, si i * ∑ j ∈ range (N - i + 1), si j * si (N - i - j) =
+        ∑ i ∈ R, ∑ j ∈ range (N - i + 1), si i * si j * si (N - i - j) := by
+      refine sum_congr rfl (fun i _ => ?_)
+      rw [mul_sum]
+      refine sum_congr rfl (fun j _ => by ring)
+    rw [h1, sum_sigma']
+    refine sum_bij (fun x _ => (x.1, (x.2, N - x.1 - x.2))) ?_ ?_ ?_ ?_
     · rintro ⟨i, j⟩ hx
-      simp only [Finset.mem_sigma, R, Finset.mem_range] at hx
-      simp only [T, Finset.mem_filter, Finset.mem_product, R, Finset.mem_range]
+      simp only [mem_sigma, R, mem_range] at hx
+      simp only [T, mem_filter, mem_product, R, mem_range]
       exact ⟨⟨by omega, by omega, by omega⟩, by omega⟩
     · rintro ⟨i1, j1⟩ _ ⟨i2, j2⟩ _ h
       simp only [Prod.mk.injEq] at h
       exact Sigma.ext h.1 (heq_of_eq h.2.1)
     · rintro ⟨a, b, c⟩ ht
-      simp only [T, Finset.mem_filter, Finset.mem_product, R, Finset.mem_range] at ht
+      simp only [T, mem_filter, mem_product, R, mem_range] at ht
       refine ⟨⟨a, b⟩, ?_, ?_⟩
-      · simp only [Finset.mem_sigma, R, Finset.mem_range]; omega
+      · simp only [mem_sigma, R, mem_range]; omega
       · refine Prod.ext rfl (Prod.ext rfl ?_); dsimp; omega
     · rintro ⟨i, j⟩ _; rfl
   rw [htriple]
   -- Split `T` into diagonal (`a = b ∧ b = c`) and off-diagonal (`¬ (a = b ∧ b = c)`).
   set Tdiag := T.filter (fun t => t.1 = t.2.1 ∧ t.2.1 = t.2.2)
   set Toff := T.filter (fun t => ¬ (t.1 = t.2.1 ∧ t.2.1 = t.2.2))
-  have hsplit : ∑ t ∈ T, sInd t.1 * sInd t.2.1 * sInd t.2.2 =
-      (∑ t ∈ Tdiag, sInd t.1 * sInd t.2.1 * sInd t.2.2) +
-      (∑ t ∈ Toff, sInd t.1 * sInd t.2.1 * sInd t.2.2) := by
-    rw [← Finset.sum_filter_add_sum_filter_not T (fun t => t.1 = t.2.1 ∧ t.2.1 = t.2.2)]
+  have hsplit : ∑ t ∈ T, si t.1 * si t.2.1 * si t.2.2 =
+      (∑ t ∈ Tdiag, si t.1 * si t.2.1 * si t.2.2) +
+      (∑ t ∈ Toff, si t.1 * si t.2.1 * si t.2.2) := by
+    rw [← sum_filter_add_sum_filter_not T (fun t => t.1 = t.2.1 ∧ t.2.1 = t.2.2)]
   rw [hsplit]
   -- Off-diagonal splits into 3 disjoint isomorphic pieces via cyclic shift `rot (a, b, c) = (b, c, a)`!
-  have hoff : ∑ t ∈ Toff, sInd t.1 * sInd t.2.1 * sInd t.2.2 = 0 := by
+  have hoff : ∑ t ∈ Toff, si t.1 * si t.2.1 * si t.2.2 = 0 := by
     let P : ℕ × ℕ × ℕ → Prop := fun t => (t.1 < t.2.1 ∧ t.1 < t.2.2) ∨ (t.1 = t.2.1 ∧ t.2.1 < t.2.2)
     let rot : ℕ × ℕ × ℕ → ℕ × ℕ × ℕ := fun t => (t.2.1, t.2.2, t.1)
     set S0 := Toff.filter P
     set S1 := Toff.filter (fun t => P (rot t))
     set S2 := Toff.filter (fun t => P (rot (rot t)))
     have hdisj01 : Disjoint S0 S1 := by
-      rw [Finset.disjoint_left]
+      rw [disjoint_left]
       rintro ⟨a, b, c⟩ h0 h1
-      simp only [S0, S1, Finset.mem_filter, P, rot] at h0 h1
+      simp only [S0, S1, mem_filter, P, rot] at h0 h1
       omega
     have hdisj012 : Disjoint (S0 ∪ S1) S2 := by
-      rw [Finset.disjoint_left]
+      rw [disjoint_left]
       rintro ⟨a, b, c⟩ h01 h2
-      simp only [Finset.mem_union, S0, S1, S2, Finset.mem_filter, P, rot] at h01 h2
+      simp only [mem_union, S0, S1, S2, mem_filter, P, rot] at h01 h2
       omega
     have hunion : Toff = S0 ∪ S1 ∪ S2 := by
       ext ⟨a, b, c⟩
-      simp only [Finset.mem_union, S0, S1, S2, Finset.mem_filter, P, rot, Toff]
+      simp only [mem_union, S0, S1, S2, mem_filter, P, rot, Toff]
       constructor
       · intro h
         have hne := h.2
@@ -262,51 +262,51 @@ private lemma conv_sInd_cube (N : ℕ) (hN : 2 ≤ N) :
         · exact Or.inl (Or.inr ⟨h, h1⟩)
         · exact Or.inr ⟨h, h2⟩
       · rintro ((⟨h, _⟩ | ⟨h, _⟩) | ⟨h, _⟩) <;> exact h
-    have hsum_eq1 : ∑ t ∈ S1, sInd t.1 * sInd t.2.1 * sInd t.2.2 =
-        ∑ t ∈ S0, sInd t.1 * sInd t.2.1 * sInd t.2.2 := by
-      refine Finset.sum_bij (fun t _ => rot t) ?_ ?_ ?_ ?_
+    have hsum_eq1 : ∑ t ∈ S1, si t.1 * si t.2.1 * si t.2.2 =
+        ∑ t ∈ S0, si t.1 * si t.2.1 * si t.2.2 := by
+      refine sum_bij (fun t _ => rot t) ?_ ?_ ?_ ?_
       · rintro ⟨a, b, c⟩ ht
-        simp only [S1, S0, Toff, T, R, Finset.mem_filter, Finset.mem_product, Finset.mem_range, P, rot] at ht ⊢
+        simp only [S1, S0, Toff, T, R, mem_filter, mem_product, mem_range, P, rot] at ht ⊢
         refine ⟨⟨⟨⟨by omega, by omega, by omega⟩, by omega⟩, by omega⟩, ht.2⟩
       · rintro ⟨a1, b1, c1⟩ _ ⟨a2, b2, c2⟩ _ h
         simp only [rot, Prod.mk.injEq] at h
         ext <;> dsimp <;> omega
       · rintro ⟨a, b, c⟩ ht
         refine ⟨(c, a, b), ?_, rfl⟩
-        simp only [S1, S0, Toff, T, R, Finset.mem_filter, Finset.mem_product, Finset.mem_range, P, rot] at ht ⊢
+        simp only [S1, S0, Toff, T, R, mem_filter, mem_product, mem_range, P, rot] at ht ⊢
         refine ⟨⟨⟨⟨by omega, by omega, by omega⟩, by omega⟩, by omega⟩, ht.2⟩
       · rintro ⟨a, b, c⟩ _; dsimp [rot]; ring
-    have hsum_eq2 : ∑ t ∈ S2, sInd t.1 * sInd t.2.1 * sInd t.2.2 =
-        ∑ t ∈ S0, sInd t.1 * sInd t.2.1 * sInd t.2.2 := by
-      refine Finset.sum_bij (fun t _ => rot (rot t)) ?_ ?_ ?_ ?_
+    have hsum_eq2 : ∑ t ∈ S2, si t.1 * si t.2.1 * si t.2.2 =
+        ∑ t ∈ S0, si t.1 * si t.2.1 * si t.2.2 := by
+      refine sum_bij (fun t _ => rot (rot t)) ?_ ?_ ?_ ?_
       · rintro ⟨a, b, c⟩ ht
-        simp only [S2, S0, Toff, T, R, Finset.mem_filter, Finset.mem_product, Finset.mem_range, P, rot] at ht ⊢
+        simp only [S2, S0, Toff, T, R, mem_filter, mem_product, mem_range, P, rot] at ht ⊢
         refine ⟨⟨⟨⟨by omega, by omega, by omega⟩, by omega⟩, by omega⟩, ht.2⟩
       · rintro ⟨a1, b1, c1⟩ _ ⟨a2, b2, c2⟩ _ h
         simp only [rot, Prod.mk.injEq] at h
         ext <;> dsimp <;> omega
       · rintro ⟨a, b, c⟩ ht
         refine ⟨(b, c, a), ?_, rfl⟩
-        simp only [S2, S0, Toff, T, R, Finset.mem_filter, Finset.mem_product, Finset.mem_range, P, rot] at ht ⊢
+        simp only [S2, S0, Toff, T, R, mem_filter, mem_product, mem_range, P, rot] at ht ⊢
         refine ⟨⟨⟨⟨by omega, by omega, by omega⟩, by omega⟩, by omega⟩, ht.2⟩
       · rintro ⟨a, b, c⟩ _; dsimp [rot]; ring
-    rw [hunion, Finset.sum_union hdisj012, Finset.sum_union hdisj01, hsum_eq1, hsum_eq2]
-    set S := ∑ t ∈ S0, sInd t.1 * sInd t.2.1 * sInd t.2.2
+    rw [hunion, sum_union hdisj012, sum_union hdisj01, hsum_eq1, hsum_eq2]
+    set S := ∑ t ∈ S0, si t.1 * si t.2.1 * si t.2.2
     have h3 : (3 : ZMod 3) = 0 := by decide
     calc S + S + S = 3 * S := by ring
       _ = 0 := by rw [h3, zero_mul]
   rw [hoff, add_zero]
-  -- Diagonal sum: nonzero only if `3 ∣ N`, when `(N/3, N/3, N/3)` gives `sInd (N/3)^3 = sInd N`!
+  -- Diagonal sum: nonzero only if `3 ∣ N`, when `(N/3, N/3, N/3)` gives `si (N/3)^3 = si N`!
   by_cases h3N : 3 ∣ N
   · obtain ⟨q, rfl⟩ := h3N
     have hmem : (q, q, q) ∈ Tdiag := by
-      simp only [Tdiag, T, R, Finset.mem_filter, Finset.mem_product, Finset.mem_range, and_true]
+      simp only [Tdiag, T, R, mem_filter, mem_product, mem_range, and_true]
       exact ⟨⟨by omega, by omega, by omega⟩, by omega⟩
-    rw [Finset.sum_eq_single (q, q, q)]
-    · have hcube : sInd q * sInd q * sInd q = sInd q := by
-        dsimp [sInd]; split_ifs <;> decide
+    rw [sum_eq_single (q, q, q)]
+    · have hcube : si q * si q * si q = si q := by
+        dsimp [si]; split_ifs <;> decide
       rw [hcube]
-      dsimp [sInd]
+      dsimp [si]
       have hiff : (∃ k : ℕ, q = 3 ^ k) ↔ (∃ k : ℕ, 3 * q = 3 ^ k) := by
         constructor
         · rintro ⟨k, rfl⟩; exact ⟨k + 1, by rw [pow_succ, mul_comm]⟩
@@ -318,16 +318,16 @@ private lemma conv_sInd_cube (N : ℕ) (hN : 2 ≤ N) :
       exact if_congr hiff rfl rfl
     · rintro ⟨a, b, c⟩ ht hne
       exfalso
-      simp only [Tdiag, T, Finset.mem_filter] at ht
+      simp only [Tdiag, T, mem_filter] at ht
       exact hne (by ext <;> dsimp <;> omega)
     · intro hnot; exact absurd hmem hnot
   · have hempty : Tdiag = ∅ := by
       ext ⟨a, b, c⟩
-      simp only [Tdiag, T, Finset.mem_filter, Finset.notMem_empty, iff_false]
+      simp only [Tdiag, T, mem_filter, notMem_empty, iff_false]
       rintro ⟨⟨_, hsum⟩, h1, h2⟩
       exact h3N ⟨a, by omega⟩
-    rw [hempty, Finset.sum_empty]
-    dsimp [sInd]
+    rw [hempty, sum_empty]
+    dsimp [si]
     rw [if_neg]
     rintro ⟨k, rfl⟩
     rcases k with _ | k'
@@ -335,22 +335,22 @@ private lemma conv_sInd_cube (N : ℕ) (hN : 2 ≤ N) :
     · exact h3N ⟨3 ^ k', by rw [pow_succ, mul_comm]⟩
 
 /-- Target value of `b n` in `ZMod 3` (where `a n = n * b n`). -/
-private noncomputable def b3Target (n : ℕ) : ZMod 3 :=
-  if n % 3 = 0 then (if n = 0 then 0 else - sInd (n / 3))
-  else if n % 3 = 1 then sInd (n / 3 + 1) + conv sInd sInd (n / 3 + 1)
-  else sInd (n / 3 + 1)
+private noncomputable def bt (n : ℕ) : ZMod 3 :=
+  if n % 3 = 0 then (if n = 0 then 0 else - si (n / 3))
+  else if n % 3 = 1 then si (n / 3 + 1) + cv si si (n / 3 + 1)
+  else si (n / 3 + 1)
 
 private lemma b3Target_rec (n : ℕ) (hn : 2 ≤ n) :
-    b3Target n = ((n - 1 : ℕ) : ZMod 3) * b3Target (n - 1) -
-      ∑ k ∈ (Finset.Icc 2 (n - 1)).filter (fun k => 3 ∣ k),
-        b3Target k * ((n - k : ℕ) : ZMod 3) * b3Target (n - k) := by
+    bt n = ((n - 1 : ℕ) : ZMod 3) * bt (n - 1) -
+      ∑ k ∈ (Icc 2 (n - 1)).filter (fun k => 3 ∣ k),
+        bt k * ((n - k : ℕ) : ZMod 3) * bt (n - k) := by
   have hmod3 : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
   rcases hmod3 with h0 | h1 | h2
   · -- `n = 3 * m` (`m ≥ 1`): every `n - k` with `3 ∣ k` is divisible by 3, so the sum vanishes!
-    have hsum0 : ∑ k ∈ (Finset.Icc 2 (n - 1)).filter (fun k => 3 ∣ k),
-        b3Target k * ((n - k : ℕ) : ZMod 3) * b3Target (n - k) = 0 := by
-      refine Finset.sum_eq_zero (fun k hk => ?_)
-      simp only [Finset.mem_filter, Finset.mem_Icc] at hk
+    have hsum0 : ∑ k ∈ (Icc 2 (n - 1)).filter (fun k => 3 ∣ k),
+        bt k * ((n - k : ℕ) : ZMod 3) * bt (n - k) = 0 := by
+      refine sum_eq_zero (fun k hk => ?_)
+      simp only [mem_filter, mem_Icc] at hk
       have h3 : 3 ∣ n - k := by
         obtain ⟨q1, hq1⟩ := Nat.dvd_of_mod_eq_zero h0
         obtain ⟨q2, hq2⟩ := hk.2
@@ -363,7 +363,7 @@ private lemma b3Target_rec (n : ℕ) (hn : 2 ≤ n) :
     have hprev_div : (n - 1) / 3 + 1 = n / 3 := by omega
     have hcoeff : ((n - 1 : ℕ) : ZMod 3) = -1 := by
       rw [← ZMod.natCast_mod, hprev_mod]; decide
-    dsimp [b3Target]
+    dsimp [bt]
     rw [if_pos h0, if_neg (by omega : n ≠ 0), if_neg (by omega : (n - 1) % 3 ≠ 0),
       if_neg (by omega : (n - 1) % 3 ≠ 1), hprev_div, hcoeff]
     ring
@@ -375,61 +375,61 @@ private lemma b3Target_rec (n : ℕ) (hn : 2 ≤ n) :
       (ZMod.natCast_eq_zero_iff (n - 1) 3).mpr ⟨m, by omega⟩
     rw [hfirst0, zero_mul, zero_sub]
     -- Reindex `k = 3 * r` for `r ∈ Icc 1 m`!
-    have hsum_re : ∑ k ∈ (Finset.Icc 2 (n - 1)).filter (fun k => 3 ∣ k),
-        b3Target k * ((n - k : ℕ) : ZMod 3) * b3Target (n - k) =
-        ∑ r ∈ Finset.Icc 1 m, (- sInd r) * b3Target (3 * (m - r) + 1) := by
-      refine Finset.sum_bij (fun k _ => k / 3) ?_ ?_ ?_ ?_
-      · intro k hk; simp only [Finset.mem_filter, Finset.mem_Icc] at hk ⊢; omega
-      · intro k1 h1 k2 h2 h; simp only [Finset.mem_filter] at h1 h2; omega
-      · intro r hr; simp only [Finset.mem_Icc, Finset.mem_filter] at hr ⊢
+    have hsum_re : ∑ k ∈ (Icc 2 (n - 1)).filter (fun k => 3 ∣ k),
+        bt k * ((n - k : ℕ) : ZMod 3) * bt (n - k) =
+        ∑ r ∈ Icc 1 m, (- si r) * bt (3 * (m - r) + 1) := by
+      refine sum_bij (fun k _ => k / 3) ?_ ?_ ?_ ?_
+      · intro k hk; simp only [mem_filter, mem_Icc] at hk ⊢; omega
+      · intro k1 h1 k2 h2 h; simp only [mem_filter] at h1 h2; omega
+      · intro r hr; simp only [mem_Icc, mem_filter] at hr ⊢
         exact ⟨3 * r, ⟨⟨by omega, by omega⟩, ⟨r, rfl⟩⟩, by omega⟩
       · intro k hk
-        simp only [Finset.mem_filter, Finset.mem_Icc] at hk
+        simp only [mem_filter, mem_Icc] at hk
         set r := k / 3
         have hk_eq : k = 3 * r := by omega
         have hr1 : 1 ≤ r := by omega
         have hnk : n - k = 3 * (m - r) + 1 := by omega
         have hnk_mod : ((n - k : ℕ) : ZMod 3) = 1 := by
           rw [← ZMod.natCast_mod, hnk, show (3 * (m - r) + 1) % 3 = 1 by omega]; rfl
-        have hbk : b3Target k = - sInd r := by
-          dsimp [b3Target]; rw [if_pos (by omega), if_neg (by omega)]
+        have hbk : bt k = - si r := by
+          dsimp [bt]; rw [if_pos (by omega), if_neg (by omega)]
         rw [hbk, hnk_mod, mul_one, hnk]
-    rw [hsum_re, ← Finset.sum_neg_distrib]
-    have hneg : ∑ r ∈ Finset.Icc 1 m, -((- sInd r) * b3Target (3 * (m - r) + 1)) =
-        ∑ r ∈ Finset.Icc 1 m, sInd r * (sInd (m - r + 1) + conv sInd sInd (m - r + 1)) := by
-      refine Finset.sum_congr rfl (fun r hr => ?_)
+    rw [hsum_re, ← sum_neg_distrib]
+    have hneg : ∑ r ∈ Icc 1 m, -((- si r) * bt (3 * (m - r) + 1)) =
+        ∑ r ∈ Icc 1 m, si r * (si (m - r + 1) + cv si si (m - r + 1)) := by
+      refine sum_congr rfl (fun r hr => ?_)
       have hdiv : (3 * (m - r) + 1) / 3 = m - r := by omega
-      have hb : b3Target (3 * (m - r) + 1) = sInd (m - r + 1) + conv sInd sInd (m - r + 1) := by
-        dsimp [b3Target]
+      have hb : bt (3 * (m - r) + 1) = si (m - r + 1) + cv si si (m - r + 1) := by
+        dsimp [bt]
         rw [if_neg (by omega), if_pos (by omega), hdiv]
       rw [hb]; ring
     rw [hneg]
-    -- Show `∑ r ∈ Icc 1 m, sInd r * (sInd + conv sInd sInd)(m + 1 - r) = conv sInd (sInd + conv sInd sInd) (m + 1)`!
-    have hconv_eq : ∑ r ∈ Finset.Icc 1 m, sInd r * (sInd (m - r + 1) + conv sInd sInd (m - r + 1)) =
-        conv sInd sInd (m + 1) + conv sInd (conv sInd sInd) (m + 1) := by
-      have hsplit_sum : ∑ r ∈ Finset.Icc 1 m, sInd r * (sInd (m - r + 1) + conv sInd sInd (m - r + 1)) =
-          (∑ r ∈ Finset.Icc 1 m, sInd r * sInd (m + 1 - r)) +
-          (∑ r ∈ Finset.Icc 1 m, sInd r * conv sInd sInd (m + 1 - r)) := by
-        rw [← Finset.sum_add_distrib]
-        refine Finset.sum_congr rfl (fun r hr => ?_)
-        have hrm : r ≤ m := (Finset.mem_Icc.mp hr).2
+    -- Show `∑ r ∈ Icc 1 m, si r * (si + cv si si)(m + 1 - r) = cv si (si + cv si si) (m + 1)`!
+    have hconv_eq : ∑ r ∈ Icc 1 m, si r * (si (m - r + 1) + cv si si (m - r + 1)) =
+        cv si si (m + 1) + cv si (cv si si) (m + 1) := by
+      have hsplit_sum : ∑ r ∈ Icc 1 m, si r * (si (m - r + 1) + cv si si (m - r + 1)) =
+          (∑ r ∈ Icc 1 m, si r * si (m + 1 - r)) +
+          (∑ r ∈ Icc 1 m, si r * cv si si (m + 1 - r)) := by
+        rw [← sum_add_distrib]
+        refine sum_congr rfl (fun r hr => ?_)
+        have hrm : r ≤ m := (mem_Icc.mp hr).2
         rw [show m - r + 1 = m + 1 - r by omega]; ring
       rw [hsplit_sum]
       have hpad : ∀ g : ℕ → ZMod 3, g 0 = 0 →
-          ∑ r ∈ Finset.Icc 1 m, sInd r * g (m + 1 - r) = conv sInd g (m + 1) := by
+          ∑ r ∈ Icc 1 m, si r * g (m + 1 - r) = cv si g (m + 1) := by
         intro g hg0
-        dsimp [conv]
-        refine Finset.sum_subset (fun r hr => ?_) (fun r hr hnot => ?_)
-        · simp only [Finset.mem_Icc, Finset.mem_range] at hr ⊢; omega
-        · simp only [Finset.mem_range, Finset.mem_Icc] at hr hnot
+        dsimp [cv]
+        refine sum_subset (fun r hr => ?_) (fun r hr hnot => ?_)
+        · simp only [mem_Icc, mem_range] at hr ⊢; omega
+        · simp only [mem_range, mem_Icc] at hr hnot
           have hcase : r = 0 ∨ r = m + 1 := by omega
           rcases hcase with rfl | rfl
           · rw [sInd_zero, zero_mul]
           · rw [Nat.sub_self, hg0, mul_zero]
-      have hcs0 : conv sInd sInd 0 = 0 := by simp [conv, sInd_zero]
-      rw [hpad sInd sInd_zero, hpad (conv sInd sInd) hcs0]
+      have hcs0 : cv si si 0 = 0 := by simp [cv, sInd_zero]
+      rw [hpad si sInd_zero, hpad (cv si si) hcs0]
     rw [hconv_eq, conv_sInd_cube (m + 1) (by omega)]
-    dsimp [b3Target]
+    dsimp [bt]
     rw [if_neg (by omega : n % 3 ≠ 0), if_pos h1]
     ring
   · -- `n = 3 * m + 2` (`m ≥ 0`): `n - 1 ≡ 1 (mod 3)`, `n - k ≡ 2 ≡ -1 (mod 3)` for `3 ∣ k`!
@@ -437,44 +437,44 @@ private lemma b3Target_rec (n : ℕ) (hn : 2 ≤ n) :
     have hn_eq : n = 3 * m + 2 := by omega
     have hcoeff1 : ((n - 1 : ℕ) : ZMod 3) = 1 := by
       rw [← ZMod.natCast_mod, show (n - 1) % 3 = 1 by omega]; rfl
-    have hprev_b : b3Target (n - 1) = sInd (m + 1) + conv sInd sInd (m + 1) := by
-      dsimp [b3Target]
+    have hprev_b : bt (n - 1) = si (m + 1) + cv si si (m + 1) := by
+      dsimp [bt]
       rw [if_neg (by omega : (n - 1) % 3 ≠ 0), if_pos (by omega : (n - 1) % 3 = 1),
         show (n - 1) / 3 = m by omega]
     rw [hcoeff1, one_mul, hprev_b]
-    have hsum_re : ∑ k ∈ (Finset.Icc 2 (n - 1)).filter (fun k => 3 ∣ k),
-        b3Target k * ((n - k : ℕ) : ZMod 3) * b3Target (n - k) =
-        conv sInd sInd (m + 1) := by
-      have hbij : ∑ k ∈ (Finset.Icc 2 (n - 1)).filter (fun k => 3 ∣ k),
-          b3Target k * ((n - k : ℕ) : ZMod 3) * b3Target (n - k) =
-          ∑ r ∈ Finset.Icc 1 m, sInd r * sInd (m + 1 - r) := by
-        refine Finset.sum_bij (fun k _ => k / 3) ?_ ?_ ?_ ?_
-        · intro k hk; simp only [Finset.mem_filter, Finset.mem_Icc] at hk ⊢; omega
-        · intro k1 h1 k2 h2 h; simp only [Finset.mem_filter] at h1 h2; omega
-        · intro r hr; simp only [Finset.mem_Icc, Finset.mem_filter] at hr ⊢
+    have hsum_re : ∑ k ∈ (Icc 2 (n - 1)).filter (fun k => 3 ∣ k),
+        bt k * ((n - k : ℕ) : ZMod 3) * bt (n - k) =
+        cv si si (m + 1) := by
+      have hbij : ∑ k ∈ (Icc 2 (n - 1)).filter (fun k => 3 ∣ k),
+          bt k * ((n - k : ℕ) : ZMod 3) * bt (n - k) =
+          ∑ r ∈ Icc 1 m, si r * si (m + 1 - r) := by
+        refine sum_bij (fun k _ => k / 3) ?_ ?_ ?_ ?_
+        · intro k hk; simp only [mem_filter, mem_Icc] at hk ⊢; omega
+        · intro k1 h1 k2 h2 h; simp only [mem_filter] at h1 h2; omega
+        · intro r hr; simp only [mem_Icc, mem_filter] at hr ⊢
           exact ⟨3 * r, ⟨⟨by omega, by omega⟩, ⟨r, rfl⟩⟩, by omega⟩
         · intro k hk
-          simp only [Finset.mem_filter, Finset.mem_Icc] at hk
+          simp only [mem_filter, mem_Icc] at hk
           set r := k / 3
           have hnk_mod : ((n - k : ℕ) : ZMod 3) = -1 := by
             rw [← ZMod.natCast_mod, show (n - k) % 3 = 2 by omega]; decide
-          have hbk : b3Target k = - sInd r := by
-            dsimp [b3Target]; rw [if_pos (by omega), if_neg (by omega)]
-          have hbnk : b3Target (n - k) = sInd (m + 1 - r) := by
-            dsimp [b3Target]
+          have hbk : bt k = - si r := by
+            dsimp [bt]; rw [if_pos (by omega), if_neg (by omega)]
+          have hbnk : bt (n - k) = si (m + 1 - r) := by
+            dsimp [bt]
             rw [if_neg (by omega), if_neg (by omega), show (n - k) / 3 + 1 = m + 1 - r by omega]
           rw [hbk, hnk_mod, hbnk]; ring
       rw [hbij]
-      dsimp [conv]
-      refine Finset.sum_subset (fun r hr => ?_) (fun r hr hnot => ?_)
-      · simp only [Finset.mem_Icc, Finset.mem_range] at hr ⊢; omega
-      · simp only [Finset.mem_range, Finset.mem_Icc] at hr hnot
+      dsimp [cv]
+      refine sum_subset (fun r hr => ?_) (fun r hr hnot => ?_)
+      · simp only [mem_Icc, mem_range] at hr ⊢; omega
+      · simp only [mem_range, mem_Icc] at hr hnot
         have hcase : r = 0 ∨ r = m + 1 := by omega
         rcases hcase with rfl | rfl
         · rw [sInd_zero, zero_mul]
         · rw [Nat.sub_self, sInd_zero, mul_zero]
     rw [hsum_re]
-    dsimp [b3Target]
+    dsimp [bt]
     rw [if_neg (by omega : n % 3 ≠ 0), if_neg (by omega : n % 3 ≠ 1)]
     ring
 
@@ -482,7 +482,7 @@ private lemma prove_a397245
     (a : ℕ → ℤ) (_ha0 : a 0 = 1) (ha1 : a 1 = 1)
     (harec : ∀ n : ℕ, 2 ≤ n →
       (a n : ℚ) = (4 * n : ℚ) * ((a (n - 1) : ℚ) +
-        ∑ k ∈ Finset.Icc 2 (n - 1),
+        ∑ k ∈ Icc 2 (n - 1),
           ((4 * k ^ 2 - 1 : ℕ) : ℚ) / (4 * k : ℚ) * (a k : ℚ) * (a (n - k) : ℚ))) :
     ∀ n : ℕ, 1 ≤ n →
       ((a n : ZMod 3) = 1 ↔ (∃ m : ℕ, n + 2 = 3 ^ m) ∨ (∃ m : ℕ, n + 2 = 2 * 3 ^ m)) ∧
@@ -493,13 +493,13 @@ private lemma prove_a397245
     | h n ih =>
       intro hn2
       have hrec := harec n hn2
-      have hsum_int : ∑ k ∈ Finset.Icc 2 (n - 1),
+      have hsum_int : ∑ k ∈ Icc 2 (n - 1),
           ((4 * k ^ 2 - 1 : ℕ) : ℚ) / (4 * k : ℚ) * (a k : ℚ) * (a (n - k) : ℚ) =
-          ((∑ k ∈ Finset.Icc 2 (n - 1),
+          ((∑ k ∈ Icc 2 (n - 1),
             ((4 * k ^ 2 - 1 : ℕ) : ℤ) * (a k / (4 * k : ℤ)) * a (n - k) : ℤ) : ℚ) := by
         push_cast
-        refine Finset.sum_congr rfl (fun k hk => ?_)
-        simp only [Finset.mem_Icc] at hk
+        refine sum_congr rfl (fun k hk => ?_)
+        simp only [mem_Icc] at hk
         have hkd := ih k (by omega) (by omega)
         have hkeq : (a k : ℚ) = (4 * k : ℚ) * ((a k / (4 * k : ℤ) : ℤ) : ℚ) := by
           have hz : a k = (4 * k : ℤ) * (a k / (4 * k : ℤ)) := (Int.mul_ediv_cancel' hkd).symm
@@ -508,7 +508,7 @@ private lemma prove_a397245
         rw [hkeq]; field_simp [hk0]
       rw [hsum_int] at hrec
       have heq_z : a n = (4 * n : ℤ) * (a (n - 1) +
-          ∑ k ∈ Finset.Icc 2 (n - 1), ((4 * k ^ 2 - 1 : ℕ) : ℤ) * (a k / (4 * k : ℤ)) * a (n - k)) := by
+          ∑ k ∈ Icc 2 (n - 1), ((4 * k ^ 2 - 1 : ℕ) : ℤ) * (a k / (4 * k : ℤ)) * a (n - k)) := by
         exact_mod_cast hrec
       exact ⟨_, heq_z⟩
   have hdvd : ∀ n : ℕ, 1 ≤ n → ((n : ℤ) ∣ a n) := by
@@ -522,17 +522,17 @@ private lemma prove_a397245
   have hb1 : b 1 = 1 := by simp [b, ha1]
   have hbrec : ∀ n : ℕ, 2 ≤ n →
       b n = 4 * ((n - 1 : ℕ) : ℤ) * b (n - 1) +
-        ∑ k ∈ Finset.Icc 2 (n - 1),
+        ∑ k ∈ Icc 2 (n - 1),
           ((4 * k ^ 2 - 1 : ℕ) : ℤ) * b k * ((n - k : ℕ) : ℤ) * b (n - k) := by
     intro n hn2
     have hrec := harec n hn2
-    have hsum_int : (4 : ℚ) * ∑ k ∈ Finset.Icc 2 (n - 1),
+    have hsum_int : (4 : ℚ) * ∑ k ∈ Icc 2 (n - 1),
         ((4 * k ^ 2 - 1 : ℕ) : ℚ) / (4 * k : ℚ) * (a k : ℚ) * (a (n - k) : ℚ) =
-        ((∑ k ∈ Finset.Icc 2 (n - 1),
+        ((∑ k ∈ Icc 2 (n - 1),
           ((4 * k ^ 2 - 1 : ℕ) : ℤ) * b k * ((n - k : ℕ) : ℤ) * b (n - k) : ℤ) : ℚ) := by
-      rw [Finset.mul_sum]; push_cast
-      refine Finset.sum_congr rfl (fun k hk => ?_)
-      simp only [Finset.mem_Icc] at hk
+      rw [mul_sum]; push_cast
+      refine sum_congr rfl (fun k hk => ?_)
+      simp only [mem_Icc] at hk
       have hkeq : (a k : ℚ) = (k : ℚ) * (b k : ℚ) := by exact_mod_cast hab k (by omega)
       have hnkeq : (a (n - k) : ℚ) = ((n - k : ℕ) : ℚ) * (b (n - k) : ℚ) := by
         exact_mod_cast hab (n - k) (by omega)
@@ -542,24 +542,24 @@ private lemma prove_a397245
       exact_mod_cast hab (n - 1) (by omega)
     have han_eq : (a n : ℚ) = (n : ℚ) * (b n : ℚ) := by exact_mod_cast hab n (by omega)
     have hmul : (n : ℚ) * (b n : ℚ) = (n : ℚ) * (4 * ((n - 1 : ℕ) : ℚ) * (b (n - 1) : ℚ) +
-        (4 : ℚ) * ∑ k ∈ Finset.Icc 2 (n - 1),
+        (4 : ℚ) * ∑ k ∈ Icc 2 (n - 1),
           ((4 * k ^ 2 - 1 : ℕ) : ℚ) / (4 * k : ℚ) * (a k : ℚ) * (a (n - k) : ℚ)) := by
       rw [← han_eq, hrec, ha1_eq]; ring
     rw [hsum_int] at hmul
     have hn0 : (n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
     have hq := mul_left_cancel₀ hn0 hmul
     exact_mod_cast hq
-  have hb3 : ∀ n : ℕ, 1 ≤ n → (b n : ZMod 3) = b3Target n := by
+  have hb3 : ∀ n : ℕ, 1 ≤ n → (b n : ZMod 3) = bt n := by
     intro n
     induction n using Nat.strong_induction_on with
     | h n ih =>
       intro hn
       by_cases hn1 : n = 1
       · subst hn1; rw [hb1]
-        have hs1 : sInd 1 = 1 := if_pos ⟨0, by norm_num⟩
-        have hcs1 : conv sInd sInd 1 = 0 := by
-          simp [conv, Finset.sum_range_succ, sInd_zero]
-        simp [b3Target, hs1, hcs1]
+        have hs1 : si 1 = 1 := if_pos ⟨0, by norm_num⟩
+        have hcs1 : cv si si 1 = 0 := by
+          simp [cv, sum_range_succ, sInd_zero]
+        simp [bt, hs1, hcs1]
       · have hn2 : 2 ≤ n := by omega
         have h := congr_arg (Int.cast (R := ZMod 3)) (hbrec n hn2)
         push_cast at h
@@ -567,10 +567,10 @@ private lemma prove_a397245
         rw [h41, one_mul] at h
         rw [h, ih (n - 1) (by omega) (by omega), b3Target_rec n hn2, sub_eq_add_neg]
         congr 1
-        rw [← Finset.sum_neg_distrib,
-          ← Finset.sum_subset (s₁ := (Finset.Icc 2 (n - 1)).filter (fun k => 3 ∣ k)) (Finset.filter_subset _ _)]
-        · refine Finset.sum_congr rfl (fun k hk => ?_)
-          simp only [Finset.mem_filter, Finset.mem_Icc] at hk
+        rw [← sum_neg_distrib,
+          ← sum_subset (s₁ := (Icc 2 (n - 1)).filter (fun k => 3 ∣ k)) (filter_subset _ _)]
+        · refine sum_congr rfl (fun k hk => ?_)
+          simp only [mem_filter, mem_Icc] at hk
           have hk1 : 1 ≤ k := by omega
           have hnk1 : 1 ≤ n - k := by omega
           rw [ih k (by omega) hk1, ih (n - k) (by omega) hnk1]
@@ -581,7 +581,7 @@ private lemma prove_a397245
             rw [hk0]; ring
           rw [hk3]; ring
         · intro k hk hnot
-          simp only [Finset.mem_filter, Finset.mem_Icc, not_and] at hk hnot
+          simp only [mem_filter, mem_Icc, not_and] at hk hnot
           have hnd : ¬ 3 ∣ k := hnot hk
           have hsq0 : ((4 * k ^ 2 - 1 : ℕ) : ZMod 3) = 0 := by
             have h1 : 1 ≤ 4 * k ^ 2 := by nlinarith
@@ -594,7 +594,7 @@ private lemma prove_a397245
               rw [hk2]; decide
           rw [hsq0, zero_mul, zero_mul, zero_mul]
   intro n hn
-  have ha3 : (a n : ZMod 3) = (n : ZMod 3) * b3Target n := by
+  have ha3 : (a n : ZMod 3) = (n : ZMod 3) * bt n := by
     rw [hab n hn]; push_cast; rw [hb3 n hn]
   rw [ha3]
   have hmod3 : n % 3 = 0 ∨ n % 3 = 1 ∨ n % 3 = 2 := by omega
@@ -622,8 +622,8 @@ private lemma prove_a397245
   · set m := n / 3
     have hn_eq : n = 3 * m + 1 := by omega
     have hn1 : (n : ZMod 3) = 1 := by rw [← ZMod.natCast_mod, h1]; rfl
-    have hb_eq : b3Target n = sInd (m + 1) + conv sInd sInd (m + 1) := by
-      dsimp [b3Target]; rw [if_neg (by omega), if_pos h1]
+    have hb_eq : bt n = si (m + 1) + cv si si (m + 1) := by
+      dsimp [bt]; rw [if_neg (by omega), if_pos h1]
     rw [hn1, one_mul, hb_eq, conv_sInd_sInd (m + 1)]
     have hiff1 : (∃ k, m + 1 = 3 ^ k) ↔ (∃ k, n + 2 = 3 ^ k) := by
       constructor
@@ -649,7 +649,7 @@ private lemma prove_a397245
         · obtain ⟨k', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
           rw [pow_succ, pow_succ] at h; exact ⟨j', k', by omega, by omega⟩
     rw [← hiff1, ← hiff2, ← hiff3]
-    dsimp [sInd]
+    dsimp [si]
     by_cases hp1 : ∃ k, m + 1 = 3 ^ k
     · have hnot2 : ¬ ∃ k, m + 1 = 2 * 3 ^ k := by
         obtain ⟨a, ha⟩ := hp1; rintro ⟨b, hb⟩; exact pow3_ne_two_pow3 a b (ha.symm.trans hb)
@@ -672,8 +672,8 @@ private lemma prove_a397245
   · set m := n / 3
     have hn_eq : n = 3 * m + 2 := by omega
     have hn2 : (n : ZMod 3) = 2 := by rw [← ZMod.natCast_mod, h2]; rfl
-    have hb_eq : b3Target n = sInd (m + 1) := by
-      dsimp [b3Target]; rw [if_neg (by omega), if_neg (by omega)]
+    have hb_eq : bt n = si (m + 1) := by
+      dsimp [bt]; rw [if_neg (by omega), if_neg (by omega)]
     rw [hn2, hb_eq]
     have hnot1 : ¬ ((∃ k, n + 2 = 3 ^ k) ∨ (∃ k, n + 2 = 2 * 3 ^ k)) := by
       rintro (⟨k, hk⟩ | ⟨k, hk⟩)
@@ -692,7 +692,7 @@ private lemma prove_a397245
           rw [pow_zero, pow_succ] at h; exact ⟨k', by omega⟩
         · obtain ⟨k', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
           rw [pow_succ, pow_succ] at h; omega
-    dsimp [sInd]
+    dsimp [si]
     by_cases hp : ∃ k, m + 1 = 3 ^ k
     · rw [if_pos hp, mul_one]
       exact ⟨⟨fun h => absurd h (by decide), fun h => absurd h hnot1⟩,
