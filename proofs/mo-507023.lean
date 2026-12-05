@@ -15,54 +15,35 @@ namespace OMA.S_mo_507023
 
 variable {q m n : ℕ} {S : Type*} [Fintype S]
 
-/-- For a uniform seed, every context and target word have the same marginal
-as a uniformly sampled word. The equality counts the seeds in each fiber. -/
-def UniformSeedTargets (Y : S → Targets q m n) : Prop :=
-  ∀ x y, (univ.filter (fun s ↦ Y s x = y)).card * Fintype.card (Word q n) = Fintype.card S
-
-theorem uniformSeedTargets_of_bijective (Y : S → Targets q m n)
-    (h : ∀ x, Function.Bijective (fun s ↦ Y s x)) : UniformSeedTargets Y := by
-  classical
-  intro x y
-  obtain ⟨s, rfl⟩ := (h x).surjective y
-  have h_single : univ.filter (fun t ↦ Y t x = Y s x) = {s} := by
-    ext t
-    simp [(h x).injective.eq_iff]
-  rw [h_single, card_singleton, one_mul]
-  exact (Fintype.card_congr (Equiv.ofBijective _ (h x))).symm
-
 private noncomputable def seedWeight (Y : S → Targets q m n) (y : Targets q m n) : ℝ :=
   ∑ s, if Y s = y then (Fintype.card S : ℝ)⁻¹ else 0
 
 /-- The pushforward of the uniform seed under `Y`. -/
 noncomputable def uniformSeedLaw [Nonempty S] (Y : S → Targets q m n)
-    (hUniform : UniformSeedTargets Y) : TargetLaw q m n where
+    (hUniform : ∀ x, Function.Bijective (fun s ↦ Y s x)) : TargetLaw q m n where
   weight := seedWeight Y
   nonneg y := sum_nonneg fun s _ ↦ by split <;> positivity
   total := by
     have hS : (Fintype.card S : ℝ) ≠ 0 := by positivity
     simp [seedWeight, sum_comm (s := (univ : Finset (Targets q m n))), nsmul_eq_mul, hS]
   uniform x y := by
-    have hS : (Fintype.card S : ℝ) ≠ 0 := by positivity
-    have hy : (Fintype.card (Word q n) : ℝ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Fintype.card_pos_iff.mpr ⟨y⟩).ne'
+    classical
+    obtain ⟨s, rfl⟩ := (hUniform x).2 y
     calc
-      (∑ a : Targets q m n, if a x = y then seedWeight Y a else 0)
-          = ∑ a : Targets q m n, ∑ s : S,
-              if Y s = a then (if a x = y then (Fintype.card S : ℝ)⁻¹ else 0) else 0 := by
+      (∑ a : Targets q m n, if a x = Y s x then seedWeight Y a else 0)
+          = ∑ a : Targets q m n, ∑ t : S,
+              if Y t = a then (if a x = Y s x then (Fintype.card S : ℝ)⁻¹ else 0) else 0 := by
         apply sum_congr rfl
         intro a _
-        by_cases h : a x = y <;> simp [seedWeight, h]
-      _ = ∑ s, if Y s x = y then (Fintype.card S : ℝ)⁻¹ else 0 := by
+        by_cases h : a x = Y s x <;> simp [seedWeight, h]
+      _ = ∑ t, if Y t x = Y s x then (Fintype.card S : ℝ)⁻¹ else 0 := by
         rw [sum_comm]
         simp
       _ = (Fintype.card (Word q n) : ℝ)⁻¹ := by
-        rw [← sum_filter, sum_const, nsmul_eq_mul]
-        field_simp
-        exact_mod_cast hUniform x y
+        simp [(hUniform x).1.eq_iff, Fintype.card_congr (Equiv.ofBijective _ (hUniform x))]
 
 theorem expectedScore_uniformSeed [Nonempty S] (Y : S → Targets q m n)
-    (hUniform : UniformSeedTargets Y) :
+    (hUniform : ∀ x, Function.Bijective (fun s ↦ Y s x)) :
     expectedScore (uniformSeedLaw Y hUniform) =
       (∑ s, optimalScore (Y s)) / (Fintype.card S : ℝ) := by
   simp only [expectedScore, uniformSeedLaw, seedWeight, sum_mul, ite_mul, zero_mul]
@@ -85,13 +66,9 @@ private theorem kernelScore_le_one (P : Kernel q m) (Y : Targets q m n) :
     exact single_le_sum (fun b _ ↦ P.nonneg x b) (mem_univ a)
   have hpath (x) : pathProb P x (Y x) ≤ 1 :=
     Finset.prod_le_one (fun i _ ↦ P.nonneg _ _) (fun i _ ↦ hrow _ _)
-  have hsum : (∑ x, pathProb P x (Y x)) ≤ (Fintype.card (Word q m) : ℝ) := by
-    simpa using (sum_le_sum (fun x _ ↦ hpath x) :
-      (∑ x, pathProb P x (Y x)) ≤ ∑ _ : Word q m, (1 : ℝ))
-  calc
-    kernelScore P Y ≤ (Fintype.card (Word q m) : ℝ) / Fintype.card (Word q m) :=
-      div_le_div_of_nonneg_right hsum (by positivity)
-    _ ≤ 1 := div_self_le_one _
+  have hsum := sum_le_sum (s := (univ : Finset (Word q m))) (fun x _ ↦ hpath x)
+  simp only [sum_const, nsmul_eq_mul, mul_one] at hsum
+  exact (div_le_div_of_nonneg_right hsum (by positivity)).trans (div_self_le_one _)
 
 private theorem optimalScore_ge_card (Y : Targets q m n) (D : Word q m → Fin q)
     (good : Finset (Word q m))
@@ -115,23 +92,19 @@ private theorem optimalScore_ge_card (Y : Targets q m n) (D : Word q m → Fin q
 /-- Realizing at least `k` starting contexts for each seed gives the same lower
 bound after taking the optimum and averaging over targets. -/
 theorem expectedScore_uniformSeed_ge [Nonempty S]
-    (Y : S → Targets q m n) (D : S → Word q m → Fin q) (good : S → Finset (Word q m)) (k : ℕ)
-    (hUniform : UniformSeedTargets Y) (hk : ∀ s, k ≤ (good s).card)
-    (hgood : ∀ s x, x ∈ good s → ∀ i : Fin n, D s (context x (Y s x) i) = Y s x i) :
-    (k : ℝ) / (Fintype.card (Word q m) : ℝ) ≤ expectedScore (uniformSeedLaw Y hUniform) := by
+    (Y : S → Targets q m n) (D : S → Word q m → Fin q) (good : Finset (Word q m))
+    (hUniform : ∀ x, Function.Bijective (fun s ↦ Y s x))
+    (hgood : ∀ s x, x ∈ good → ∀ i : Fin n, D s (context x (Y s x) i) = Y s x i) :
+    (good.card : ℝ) / (Fintype.card (Word q m) : ℝ) ≤ expectedScore (uniformSeedLaw Y hUniform) := by
   rw [expectedScore_uniformSeed]
   have hS : (Fintype.card S : ℝ) ≠ 0 := by positivity
   calc
-    (k : ℝ) / (Fintype.card (Word q m) : ℝ) =
-        (∑ _s : S, (k : ℝ) / (Fintype.card (Word q m) : ℝ)) / (Fintype.card S : ℝ) := by
-      simp [nsmul_eq_mul, mul_comm, hS]
+    (good.card : ℝ) / (Fintype.card (Word q m) : ℝ) =
+        (∑ _s : S, (good.card : ℝ) / (Fintype.card (Word q m) : ℝ)) / (Fintype.card S : ℝ) := by
+      simp [nsmul_eq_mul, hS]
     _ ≤ (∑ s, optimalScore (Y s)) / (Fintype.card S : ℝ) := by
-      apply div_le_div_of_nonneg_right _ (by positivity)
-      apply sum_le_sum
-      intro s _
-      refine (div_le_div_of_nonneg_right ?_ (by positivity)).trans
-        (optimalScore_ge_card (Y s) (D s) (good s) (hgood s))
-      exact_mod_cast hk s
+      exact div_le_div_of_nonneg_right
+        (sum_le_sum fun s _ ↦ optimalScore_ge_card (Y s) (D s) good (hgood s)) (by positivity)
 
 end OMA.S_mo_507023
 
@@ -471,11 +444,9 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_507023.main) := by
   obtain ⟨m, hm, L, _, hmass⟩ := MarkovMarkerCount.exists_good_proportion n hε M
   let Y := MarkovMarkerPhase.targets (m := m) (n := n) L
   let G := Finset.univ.filter (MarkovMarkerCount.Good (m := m) n L)
-  have hu : UniformSeedTargets Y :=
-    uniformSeedTargets_of_bijective Y (MarkovMarkerPhase.targets_bijective L)
+  have hu := MarkovMarkerPhase.targets_bijective (m := m) (n := n) L
   refine ⟨m, hm, uniformSeedLaw Y hu, ?_⟩
-  have hscore := expectedScore_uniformSeed_ge Y (MarkovMarkerPhase.policy L) (fun _ ↦ G)
-    G.card hu (fun _ ↦ le_rfl) (fun s x hx i ↦
+  have hscore := expectedScore_uniformSeed_ge Y (MarkovMarkerPhase.policy L) G hu (fun s x hx i ↦
       marker_predicts_word (Finset.mem_filter.mp hx).2 s i)
   have hc : Nat.card {x : Fin m → Fin 2 // MarkovMarkerCount.Good n L x} = G.card := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
