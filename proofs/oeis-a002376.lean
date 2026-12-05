@@ -22,9 +22,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a002376.main) := by
   ring_nf at hc
   have numCoeff (n k : ℕ) [k.AtLeastTwo] :
       coeff n (OfNat.ofNat k : PowerSeries ℤ) = if n=0 then (OfNat.ofNat k : ℤ) else 0 := by
-    calc
-      _ = coeff n (C (OfNat.ofNat k : ℤ)) := congrArg _ (map_ofNat (C : ℤ →+* PowerSeries ℤ) k).symm
-      _ = _ := by rw [coeff_C]
+    rw [← map_ofNat (C : ℤ →+* PowerSeries ℤ) k, coeff_C]
   norm_num [mul_two, map_add, map_sub, map_neg, coeff_mul_X_pow', coeff_X_pow_mul',
     coeff_X_pow, coeff_X, numCoeff, F] at hc
   have hle : A002376 27 ≤ 1 := by
