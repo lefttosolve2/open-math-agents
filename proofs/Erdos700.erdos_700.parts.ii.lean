@@ -1,7 +1,7 @@
 import FormalConjectures.ErdosProblems.«700»
 
 /-!
-Erdős–Szekeres, problem 700(b). This formalizes the elementary prime-triple
+Erdős–Szekeres, problem 700(b). This formalizes the elementary prime-q12
 argument of Adam Tresmontant. The Lucas digit bounds and Chebyshev/pigeonhole
 proof below are adapted from implicitall's PRs 1393 and 1422, following
 their reduction in PR 1069. Marcus Buffett also formalized the two steps
@@ -13,7 +13,9 @@ https://www.erdosproblemaday.com/day/700-tresmontant-elementary-proof-of-b-check
 https://www.erdosproblems.com/700
 -/
 
-namespace OMA_E700H1
+open Erdos700 Finset
+
+namespace n1
 
 lemma dig {P x y : ℕ} (hP : P.Prime) (h : ¬ P ∣ x.choose y) :
     y % P ≤ x % P ∧ ¬ P ∣ (x / P).choose (y / P) := by
@@ -42,20 +44,20 @@ lemma dm {P x u v : ℕ} (h : x = P * u + v) (hv : v < P) : x % P = v ∧ x / P 
   · rw [Nat.add_mul_div_left _ _ hP, Nat.div_eq_of_lt hv, zero_add]
 
 
-lemma ar_ab (a b p : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) : a * b < p := by
+lemma q1 (a b p : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) : a * b < p := by
   have : a * b ≤ b * b := Nat.mul_le_mul_right b hab
   nlinarith
 
-lemma ar_apb (a b p : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) : a + b < p := by
+lemma q2 (a b p : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) : a + b < p := by
   rcases Nat.eq_zero_or_pos b with h | h
   · subst h; simp at hab; subst hab; omega
   · have : b ≤ b ^ 2 := by nlinarith
     omega
 
-lemma ar_prod (a b p j : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) (hj : 2 * j ≤ p + b) :
+lemma q3 (a b p j : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) (hj : 2 * j ≤ p + b) :
     (p + a) * j < p * p := by
-  have h1 := ar_ab a b p hab hs
-  have h2 := ar_apb a b p hab hs
+  have h1 := q1 a b p hab hs
+  have h2 := q2 a b p hab hs
   have h3 : 2 * ((p + a) * j) ≤ (p + a) * (p + b) := by
     have := Nat.mul_le_mul_left (p + a) hj
     linarith
@@ -64,20 +66,20 @@ lemma ar_prod (a b p j : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) (hj : 2 * j �
     nlinarith
   omega
 
-lemma ar_aj (a b p j : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) (hj : j ≤ a + b) : a * j < p := by
+lemma q4 (a b p j : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) (hj : j ≤ a + b) : a * j < p := by
   have : a * j ≤ b * (2 * b) := Nat.mul_le_mul hab (by omega)
   nlinarith
 
 
 /-- Case: `p` and `q = p + a` both fail to divide. -/
-lemma casePQ (p a c j : ℕ) (hp : p.Prime) (hq : (p + a).Prime) (ha : 0 < a)
+lemma q5 (p a c j : ℕ) (hp : p.Prime) (hq : (p + a).Prime) (ha : 0 < a)
     (hs : 2 * (2 * a + 1 + c) ^ 2 < p) (hj : 1 ≤ j) (hj2 : 2 * j ≤ p + (2 * a + 1 + c))
     (h1 : ¬ p ∣ ((p + a) * (p + (2 * a + 1 + c))).choose ((p + a) * j))
     (h2 : ¬ (p + a) ∣ (p * (p + (2 * a + 1 + c))).choose (p * j)) : False := by
   set b := 2 * a + 1 + c with hb
   have hab' : a ≤ b := by omega
-  have hab : a * b < p := ar_ab a b p hab' hs
-  have hapb : a + b < p := ar_apb a b p hab' hs
+  have hab : a * b < p := q1 a b p hab' hs
+  have hapb : a + b < p := q2 a b p hab' hs
   obtain ⟨d1, d1'⟩ := dig hp h1
   have d2 := (dig hp d1').1
   obtain ⟨e1, e2⟩ := dm (P := p) (x := (p + a) * (p + b)) (u := p + a + b) (v := a * b)
@@ -86,7 +88,7 @@ lemma casePQ (p a c j : ℕ) (hp : p.Prime) (hq : (p + a).Prime) (ha : 0 < a)
   rw [e2] at d2
   obtain ⟨e3, -⟩ := dm (P := p) (x := p + a + b) (u := 1) (v := a + b) (by ring) hapb
   rw [e3] at d2
-  have hlt : (p + a) * j < p * p := ar_prod a b p j hab' hs hj2
+  have hlt : (p + a) * j < p * p := q3 a b p j hab' hs hj2
   have hjle : j ≤ (p + a) * j / p := by
     rw [Nat.le_div_iff_mul_le hp.pos]
     have := Nat.mul_le_mul_right j (show p ≤ p + a by omega)
@@ -95,7 +97,7 @@ lemma casePQ (p a c j : ℕ) (hp : p.Prime) (hq : (p + a).Prime) (ha : 0 < a)
     rw [Nat.div_lt_iff_lt_mul hp.pos]; exact hlt
   rw [Nat.mod_eq_of_lt hdlt] at d2
   have hjab : j ≤ a + b := by omega
-  have haj : a * j < p := ar_aj a b p j hab' hs hjab
+  have haj : a * j < p := q4 a b p j hab' hs hjab
   obtain ⟨e4, -⟩ := dm (P := p) (x := (p + a) * j) (u := j) (v := a * j) (by ring) haj
   rw [e4] at d1
   have hjb : j ≤ b := by
@@ -105,7 +107,7 @@ lemma casePQ (p a c j : ℕ) (hp : p.Prime) (hq : (p + a).Prime) (ha : 0 < a)
   -- base q = p + a
   obtain ⟨f1, f1'⟩ := dig hq h2
   have f2 := (dig hq f1').1
-  have hw : a * (a + 1 + c) < p := ar_ab a (a + 1 + c) p (by omega)
+  have hw : a * (a + 1 + c) < p := q1 a (a + 1 + c) p (by omega)
     (lt_of_le_of_lt (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_left (by omega) 2)) hs)
   obtain ⟨v, hv⟩ : ∃ v, p + a = a * (a + 1 + c) + v := ⟨p + a - a * (a + 1 + c), by omega⟩
   have hw1 : 1 ≤ a * (a + 1 + c) := Nat.one_le_iff_ne_zero.mpr (by positivity)
@@ -138,10 +140,10 @@ lemma casePQ (p a c j : ℕ) (hp : p.Prime) (hq : (p + a).Prime) (ha : 0 < a)
   omega
 
 
-lemma ar_prod' (a b p j : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) (hj : 2 * j ≤ p + a) :
+lemma q6 (a b p j : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) (hj : 2 * j ≤ p + a) :
     (p + b) * j < p * p := by
-  have h1 := ar_ab a b p hab hs
-  have h2 := ar_apb a b p hab hs
+  have h1 := q1 a b p hab hs
+  have h2 := q2 a b p hab hs
   have h3 : 2 * ((p + b) * j) ≤ (p + b) * (p + a) := by
     have := Nat.mul_le_mul_left (p + b) hj
     linarith
@@ -151,7 +153,7 @@ lemma ar_prod' (a b p j : ℕ) (hab : a ≤ b) (hs : 2 * b ^ 2 < p) (hj : 2 * j 
   omega
 
 /-- `p * q` written in base `r = p + b`. -/
-lemma pq_base_r (p a c : ℕ) (hs : 2 * (2 * a + 1 + c) ^ 2 < p) :
+lemma q7 (p a c : ℕ) (hs : 2 * (2 * a + 1 + c) ^ 2 < p) :
     (p * (p + a)) % (p + (2 * a + 1 + c)) = (2 * a + 1 + c) * (a + 1 + c) := by
   have hb : a + 1 + c ≤ 2 * a + 1 + c := by omega
   have hm : (2 * a + 1 + c) * (a + 1 + c) < p :=
@@ -161,15 +163,15 @@ lemma pq_base_r (p a c : ℕ) (hs : 2 * (2 * a + 1 + c) ^ 2 < p) :
   refine (dm (P := p + (2 * a + 1 + c)) (u := u) (by rw [hu]; ring) (by omega)).1
 
 /-- Case: `p` and `r = p + b` both fail to divide. -/
-lemma casePR (p a c j : ℕ) (hp : p.Prime) (hr : (p + (2 * a + 1 + c)).Prime) (ha : 0 < a)
+lemma q8 (p a c j : ℕ) (hp : p.Prime) (hr : (p + (2 * a + 1 + c)).Prime) (ha : 0 < a)
     (hs : 2 * (2 * a + 1 + c) ^ 2 < p) (hj : 1 ≤ j) (hj2 : 2 * j ≤ p + a)
     (h1 : ¬ p ∣ ((p + (2 * a + 1 + c)) * (p + a)).choose ((p + (2 * a + 1 + c)) * j))
     (h2 : ¬ (p + (2 * a + 1 + c)) ∣ (p * (p + a)).choose (p * j)) : False := by
-  have hpq := pq_base_r p a c hs
+  have hpq := q7 p a c hs
   set b := 2 * a + 1 + c with hb
   have hab' : a ≤ b := by omega
-  have hab : a * b < p := ar_ab a b p hab' hs
-  have hapb : a + b < p := ar_apb a b p hab' hs
+  have hab : a * b < p := q1 a b p hab' hs
+  have hapb : a + b < p := q2 a b p hab' hs
   obtain ⟨d1, d1'⟩ := dig hp h1
   have d2 := (dig hp d1').1
   obtain ⟨e1, e2⟩ := dm (P := p) (x := (p + b) * (p + a)) (u := p + a + b) (v := a * b)
@@ -178,7 +180,7 @@ lemma casePR (p a c j : ℕ) (hp : p.Prime) (hr : (p + (2 * a + 1 + c)).Prime) (
   rw [e2] at d2
   obtain ⟨e3, -⟩ := dm (P := p) (x := p + a + b) (u := 1) (v := a + b) (by ring) hapb
   rw [e3] at d2
-  have hlt : (p + b) * j < p * p := ar_prod' a b p j hab' hs hj2
+  have hlt : (p + b) * j < p * p := q6 a b p j hab' hs hj2
   have hjle : j ≤ (p + b) * j / p := by
     rw [Nat.le_div_iff_mul_le hp.pos]
     have := Nat.mul_le_mul_right j (show p ≤ p + b by omega)
@@ -187,7 +189,7 @@ lemma casePR (p a c j : ℕ) (hp : p.Prime) (hr : (p + (2 * a + 1 + c)).Prime) (
     rw [Nat.div_lt_iff_lt_mul hp.pos]; exact hlt
   rw [Nat.mod_eq_of_lt hdlt] at d2
   have hjab : j ≤ a + b := by omega
-  have hbj : b * j < p := ar_aj b b p j le_rfl hs (by omega)
+  have hbj : b * j < p := q4 b b p j le_rfl hs (by omega)
   obtain ⟨e4, -⟩ := dm (P := p) (x := (p + b) * j) (u := j) (v := b * j) (by ring) hbj
   rw [e4] at d1
   have hja : j ≤ a := by
@@ -212,15 +214,15 @@ lemma casePR (p a c j : ℕ) (hp : p.Prime) (hr : (p + (2 * a + 1 + c)).Prime) (
   omega
 
 /-- Case: `q = p + a` and `r = p + b` both fail to divide. -/
-lemma caseQR (p a c j : ℕ) (hq : (p + a).Prime) (hr : (p + (2 * a + 1 + c)).Prime) (ha : 0 < a)
+lemma q9 (p a c j : ℕ) (hq : (p + a).Prime) (hr : (p + (2 * a + 1 + c)).Prime) (ha : 0 < a)
     (hs : 2 * (2 * a + 1 + c) ^ 2 < p) (hj : 1 ≤ j) (hj2 : 2 * j ≤ p)
     (h1 : ¬ (p + a) ∣ ((p + (2 * a + 1 + c)) * p).choose ((p + (2 * a + 1 + c)) * j))
     (h2 : ¬ (p + (2 * a + 1 + c)) ∣ ((p + a) * p).choose ((p + a) * j)) : False := by
-  have hpq := pq_base_r p a c hs
+  have hpq := q7 p a c hs
   set b := 2 * a + 1 + c with hb
   have hab' : a ≤ b := by omega
-  have hab : a * b < p := ar_ab a b p hab' hs
-  have hapb : a + b < p := ar_apb a b p hab' hs
+  have hab : a * b < p := q1 a b p hab' hs
+  have hapb : a + b < p := q2 a b p hab' hs
   -- base q = p + a, two digits
   obtain ⟨f1, f1'⟩ := dig hq h1
   have f2 := (dig hq f1').1
@@ -295,6 +297,27 @@ lemma key (p a c k : ℕ) (hp : p.Prime) (hq : (p + a).Prime) (hr : (p + (2 * a 
   have dpn : p ∣ n := ⟨(p + a) * (p + b), by rw [hn]; ring⟩
   have dqn : (p + a) ∣ n := ⟨p * (p + b), by rw [hn]; ring⟩
   have drn : (p + b) ∣ n := ⟨p * (p + a), by rw [hn]; ring⟩
+  have hPQ : ¬ p ∣ n.choose k → ¬ (p + a) ∣ n.choose k → False := by
+    intro h1 h2
+    have hpk := prime_dvd_of_not_dvd_choose _ n k hp dpn h1
+    have hqk := prime_dvd_of_not_dvd_choose _ n k hq dqn h2
+    obtain ⟨j, rfl⟩ := Nat.Coprime.mul_dvd_of_dvd_of_dvd cpq hpk hqk
+    have hj : 1 ≤ j := by
+      rcases Nat.eq_zero_or_pos j with h | h
+      · subst h; omega
+      · exact h
+    have hj2 : 2 * j ≤ p + b := by
+      have : p * (p + a) * (2 * j) ≤ p * (p + a) * (p + b) := by
+        rw [hn] at hk2'; nlinarith
+      exact Nat.le_of_mul_le_mul_left this (by positivity)
+    have e1 : n = p * ((p + a) * (p + b)) := by rw [hn]; ring
+    have e2 : p * (p + a) * j = p * ((p + a) * j) := by ring
+    have e3 : n = (p + a) * (p * (p + b)) := by rw [hn]; ring
+    have e4 : p * (p + a) * j = (p + a) * (p * j) := by ring
+    have h1' := h1
+    rw [e1, e2] at h1'
+    rw [e3, e4] at h2
+    exact q5 p a c j hp hq ha hs hj hj2 (red hp h1') (red hq h2)
   by_cases h1 : p ∣ n.choose k <;> by_cases h2 : (p + a) ∣ n.choose k <;>
     by_cases h3 : (p + b) ∣ n.choose k
   · exact Nat.le_of_dvd hg0 (Nat.Coprime.mul_dvd_of_dvd_of_dvd cpq
@@ -305,8 +328,8 @@ lemma key (p a c k : ℕ) (hp : p.Prime) (hq : (p + a).Prime) (hr : (p + (2 * a 
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd cpr (Nat.dvd_gcd dpn h1) (Nat.dvd_gcd drn h3)))
   · -- only p divides: q and r do not
     exfalso
-    have hqk := Erdos700.prime_dvd_of_not_dvd_choose _ n k hq dqn h2
-    have hrk := Erdos700.prime_dvd_of_not_dvd_choose _ n k hr drn h3
+    have hqk := prime_dvd_of_not_dvd_choose _ n k hq dqn h2
+    have hrk := prime_dvd_of_not_dvd_choose _ n k hr drn h3
     obtain ⟨j, rfl⟩ := Nat.Coprime.mul_dvd_of_dvd_of_dvd cqr hqk hrk
     have hj : 1 ≤ j := by
       rcases Nat.eq_zero_or_pos j with h | h
@@ -323,14 +346,14 @@ lemma key (p a c k : ℕ) (hp : p.Prime) (hq : (p + a).Prime) (hr : (p + (2 * a 
     have h2' := h2
     rw [e1, e2] at h2'
     rw [e3, e4] at h3
-    exact caseQR p a c j hq hr ha hs hj hj2 (red hq h2') (red hr h3)
+    exact q9 p a c j hq hr ha hs hj hj2 (red hq h2') (red hr h3)
   · refine le_trans ?_ (Nat.le_of_dvd hg0
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd cqr (Nat.dvd_gcd dqn h2) (Nat.dvd_gcd drn h3)))
     rw [Nat.mul_comm]; exact Nat.mul_le_mul_left _ (by omega)
   · -- only q divides: p and r do not
     exfalso
-    have hpk := Erdos700.prime_dvd_of_not_dvd_choose _ n k hp dpn h1
-    have hrk := Erdos700.prime_dvd_of_not_dvd_choose _ n k hr drn h3
+    have hpk := prime_dvd_of_not_dvd_choose _ n k hp dpn h1
+    have hrk := prime_dvd_of_not_dvd_choose _ n k hr drn h3
     obtain ⟨j, rfl⟩ := Nat.Coprime.mul_dvd_of_dvd_of_dvd cpr hpk hrk
     have hj : 1 ≤ j := by
       rcases Nat.eq_zero_or_pos j with h | h
@@ -347,56 +370,17 @@ lemma key (p a c k : ℕ) (hp : p.Prime) (hq : (p + a).Prime) (hr : (p + (2 * a 
     have h1' := h1
     rw [e1, e2] at h1'
     rw [e3, e4] at h3
-    exact casePR p a c j hp hr ha hs hj hj2 (red hp h1') (red hr h3)
-  · -- only r divides (or none): p and q do not
-    exfalso
-    have hpk := Erdos700.prime_dvd_of_not_dvd_choose _ n k hp dpn h1
-    have hqk := Erdos700.prime_dvd_of_not_dvd_choose _ n k hq dqn h2
-    obtain ⟨j, rfl⟩ := Nat.Coprime.mul_dvd_of_dvd_of_dvd cpq hpk hqk
-    have hj : 1 ≤ j := by
-      rcases Nat.eq_zero_or_pos j with h | h
-      · subst h; omega
-      · exact h
-    have hj2 : 2 * j ≤ p + b := by
-      have : p * (p + a) * (2 * j) ≤ p * (p + a) * (p + b) := by
-        rw [hn] at hk2'; nlinarith
-      exact Nat.le_of_mul_le_mul_left this (by positivity)
-    have e1 : n = p * ((p + a) * (p + b)) := by rw [hn]; ring
-    have e2 : p * (p + a) * j = p * ((p + a) * j) := by ring
-    have e3 : n = (p + a) * (p * (p + b)) := by rw [hn]; ring
-    have e4 : p * (p + a) * j = (p + a) * (p * j) := by ring
-    have h1' := h1
-    rw [e1, e2] at h1'
-    rw [e3, e4] at h2
-    exact casePQ p a c j hp hq ha hs hj hj2 (red hp h1') (red hq h2)
-  · exfalso
-    have hpk := Erdos700.prime_dvd_of_not_dvd_choose _ n k hp dpn h1
-    have hqk := Erdos700.prime_dvd_of_not_dvd_choose _ n k hq dqn h2
-    obtain ⟨j, rfl⟩ := Nat.Coprime.mul_dvd_of_dvd_of_dvd cpq hpk hqk
-    have hj : 1 ≤ j := by
-      rcases Nat.eq_zero_or_pos j with h | h
-      · subst h; omega
-      · exact h
-    have hj2 : 2 * j ≤ p + b := by
-      have : p * (p + a) * (2 * j) ≤ p * (p + a) * (p + b) := by
-        rw [hn] at hk2'; nlinarith
-      exact Nat.le_of_mul_le_mul_left this (by positivity)
-    have e1 : n = p * ((p + a) * (p + b)) := by rw [hn]; ring
-    have e2 : p * (p + a) * j = p * ((p + a) * j) := by ring
-    have e3 : n = (p + a) * (p * (p + b)) := by rw [hn]; ring
-    have e4 : p * (p + a) * j = (p + a) * (p * j) := by ring
-    have h1' := h1
-    rw [e1, e2] at h1'
-    rw [e3, e4] at h2
-    exact casePQ p a c j hp hq ha hs hj hj2 (red hp h1') (red hq h2)
+    exact q8 p a c j hp hr ha hs hj hj2 (red hp h1') (red hr h3)
+  · exfalso; exact hPQ h1 h2
+  · exfalso; exact hPQ h1 h2
 
-end OMA_E700H1
+end n1
 
-namespace OMA_E700H2
+namespace n2
 
 open Finset
 
-lemma cheb (n : ℕ) (hn : 0 < n) :
+lemma q10 (n : ℕ) (hn : 0 < n) :
     4 ^ n ≤ (2 * n + 1) * (2 * n) ^ (Nat.count Nat.Prime (2 * n + 1)) := by
   refine le_trans (Nat.four_pow_le_two_mul_add_one_mul_central_binom n) ?_
   apply Nat.mul_le_mul_left
@@ -405,11 +389,11 @@ lemma cheb (n : ℕ) (hn : 0 < n) :
       = ∏ p ∈ ((2 * n).choose n).primeFactors, p ^ ((2 * n).choose n).factorization p :=
         Nat.prod_primeFactors_pow_factorization hC0
     _ ≤ (2 * n) ^ ((2 * n).choose n).primeFactors.card :=
-        Finset.prod_le_pow_card _ _ _ (fun p _ => Nat.pow_factorization_choose_le (by omega))
+        prod_le_pow_card _ _ _ (fun p _ => Nat.pow_factorization_choose_le (by omega))
     _ ≤ (2 * n) ^ (Nat.count Nat.Prime (2 * n + 1)) := by
         apply Nat.pow_le_pow_right (by omega)
         rw [Nat.count_eq_card_filter_range]
-        apply Finset.card_le_card
+        apply card_le_card
         intro p hp
         have hp' := Nat.mem_primeFactors.mp hp
         have hv : 0 < ((2 * n).choose n).factorization p :=
@@ -417,12 +401,12 @@ lemma cheb (n : ℕ) (hn : 0 < n) :
         have h1 : p ≤ p ^ ((2 * n).choose n).factorization p := Nat.le_self_pow hv.ne' p
         have h2 : p ^ ((2 * n).choose n).factorization p ≤ 2 * n :=
           Nat.pow_factorization_choose_le (by omega)
-        simp only [Finset.mem_filter, Finset.mem_range]
+        simp only [mem_filter, mem_range]
         exact ⟨by omega, hp'.1⟩
 
-lemma chebPow (s : ℕ) :
+lemma q11 (s : ℕ) :
     2 ^ (s + 1) ≤ s + 2 + (s + 1) * Nat.count Nat.Prime (2 ^ (s + 1) + 1) := by
-  have h := cheb (2 ^ s) (by positivity)
+  have h := q10 (2 ^ s) (by positivity)
   have e1 : 2 * 2 ^ s = 2 ^ (s + 1) := by ring
   rw [e1] at h
   have e2 : (4 : ℕ) ^ (2 ^ s) = 2 ^ (2 ^ (s + 1)) := by
@@ -440,54 +424,54 @@ lemma chebPow (s : ℕ) :
       _ = 2 ^ (s + 2 + (s + 1) * c) := (pow_add 2 (s + 2) ((s + 1) * c)).symm
   exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h2
 
-lemma triple (K : ℕ) : ∀ S : Finset ℕ, K + 2 ≤ S.card → (∀ a ∈ S, ∀ b ∈ S, b - a < 2 ^ K) →
+lemma q12 (K : ℕ) : ∀ S : Finset ℕ, K + 2 ≤ S.card → (∀ a ∈ S, ∀ b ∈ S, b - a < 2 ^ K) →
     ∃ p ∈ S, ∃ q ∈ S, ∃ r ∈ S, p < q ∧ q < r ∧ q - p < r - q := by
   induction K with
   | zero =>
     intro S hS hd
-    obtain ⟨a, ha, b, hb, hab⟩ := Finset.one_lt_card.mp (show 1 < S.card by omega)
+    obtain ⟨a, ha, b, hb, hab⟩ := one_lt_card.mp (show 1 < S.card by omega)
     have h1 := hd a ha b hb
     have h2 := hd b hb a ha
     simp at h1 h2
     omega
   | succ K ih =>
     intro S hS hd
-    have hne : S.Nonempty := Finset.card_pos.mp (show 0 < S.card by omega)
+    have hne : S.Nonempty := card_pos.mp (show 0 < S.card by omega)
     set x1 := S.min' hne with hx1
     set z := S.max' hne with hz
-    have hx1S : x1 ∈ S := Finset.min'_mem S hne
+    have hx1S : x1 ∈ S := min'_mem S hne
     set S' := S.erase x1 with hS'
     have hS'c : K + 2 ≤ S'.card := by
-      rw [hS', Finset.card_erase_of_mem hx1S]; omega
-    have hne' : S'.Nonempty := Finset.card_pos.mp (show 0 < S'.card by omega)
+      rw [hS', card_erase_of_mem hx1S]; omega
+    have hne' : S'.Nonempty := card_pos.mp (show 0 < S'.card by omega)
     set x2 := S'.min' hne' with hx2
-    have hx2S' : x2 ∈ S' := Finset.min'_mem S' hne'
-    have hx2S : x2 ∈ S := Finset.mem_of_mem_erase hx2S'
+    have hx2S' : x2 ∈ S' := min'_mem S' hne'
+    have hx2S : x2 ∈ S := mem_of_mem_erase hx2S'
     have hx12 : x1 < x2 := by
-      have hne2 : x2 ≠ x1 := Finset.ne_of_mem_erase hx2S'
-      have : x1 ≤ x2 := Finset.min'_le S x2 hx2S
+      have hne2 : x2 ≠ x1 := ne_of_mem_erase hx2S'
+      have : x1 ≤ x2 := min'_le S x2 hx2S
       omega
-    obtain ⟨w, hw⟩ : (S'.erase x2).Nonempty := Finset.card_pos.mp (by
-      rw [Finset.card_erase_of_mem hx2S']; omega)
-    have hwS' : w ∈ S' := Finset.mem_of_mem_erase hw
-    have hwS : w ∈ S := Finset.mem_of_mem_erase hwS'
+    obtain ⟨w, hw⟩ : (S'.erase x2).Nonempty := card_pos.mp (by
+      rw [card_erase_of_mem hx2S']; omega)
+    have hwS' : w ∈ S' := mem_of_mem_erase hw
+    have hwS : w ∈ S := mem_of_mem_erase hwS'
     have hw2 : x2 < w := by
-      have hne2 : w ≠ x2 := Finset.ne_of_mem_erase hw
-      have : x2 ≤ w := Finset.min'_le S' w hwS'
+      have hne2 : w ≠ x2 := ne_of_mem_erase hw
+      have : x2 ≤ w := min'_le S' w hwS'
       omega
-    have hzS : z ∈ S := Finset.max'_mem S hne
-    have hwz : w ≤ z := Finset.le_max' S w hwS
+    have hzS : z ∈ S := max'_mem S hne
+    have hwz : w ≤ z := le_max' S w hwS
     by_cases h : x2 - x1 < z - x2
     · exact ⟨x1, hx1S, x2, hx2S, z, hzS, hx12, by omega, h⟩
     · have hzx := hd x1 hx1S z hzS
       rw [pow_succ] at hzx
       obtain ⟨p, hp, q, hq, r, hr, h1, h2, h3⟩ := ih S' hS'c (by
         intro a ha b hb
-        have : x2 ≤ a := Finset.min'_le S' a ha
-        have : b ≤ z := Finset.le_max' S b (Finset.mem_of_mem_erase hb)
+        have : x2 ≤ a := min'_le S' a ha
+        have : b ≤ z := le_max' S b (mem_of_mem_erase hb)
         omega)
-      exact ⟨p, Finset.mem_of_mem_erase hp, q, Finset.mem_of_mem_erase hq, r,
-        Finset.mem_of_mem_erase hr, h1, h2, h3⟩
+      exact ⟨p, mem_of_mem_erase hp, q, mem_of_mem_erase hq, r,
+        mem_of_mem_erase hr, h1, h2, h3⟩
 
 lemma big (m : ℕ) (hm : 10 ≤ m) : 4 * m ^ 2 + 20 * m ≤ 2 ^ m := by
   induction m, hm using Nat.le_induction with
@@ -497,13 +481,13 @@ lemma big (m : ℕ) (hm : 10 ≤ m) : 4 * m ^ 2 + 20 * m ≤ 2 ^ m := by
     rw [e]
     nlinarith
 
-end OMA_E700H2
+end n2
 
 namespace Erdos700Proof
 
-open OMA_E700H2
+open n2
 
-private theorem exists_close_triple (N : ℕ) :
+private theorem q13 (N : ℕ) :
     ∃ p q r : ℕ, N < p ∧ p.Prime ∧ q.Prime ∧ r.Prime ∧ p < q ∧ q < r ∧
       q - p < r - q ∧ 2 * (r - p)^2 < p := by
   set m := N + 10 with hm
@@ -511,27 +495,27 @@ private theorem exists_close_triple (N : ℕ) :
   have hYbig : 4 * m ^ 2 + 20 * m ≤ Y := big m (by omega)
   have hY1 : m < Y := Nat.lt_two_pow_self
   have hX : 2 ^ (3 * m) = Y * Y * Y := by rw [hY, ← pow_add, ← pow_add]; ring_nf
-  have hch := chebPow (3 * m - 1)
+  have hch := q11 (3 * m - 1)
   rw [show 3 * m - 1 + 1 = 3 * m by omega, hX] at hch
   set M := Nat.count Nat.Prime (Y * Y * Y + 1) with hM
-  set S := (Finset.Ioc (2 * Y * Y) (Y * Y * Y)).filter Nat.Prime with hS
+  set S := (Ioc (2 * Y * Y) (Y * Y * Y)).filter Nat.Prime with hS
   have hSc : M ≤ (2 * Y * Y + 1) + S.card := by
     rw [hM, Nat.count_eq_card_filter_range]
-    calc ((Finset.range (Y * Y * Y + 1)).filter Nat.Prime).card
-        ≤ (Finset.range (2 * Y * Y + 1) ∪ S).card := by
-          apply Finset.card_le_card
+    calc ((range (Y * Y * Y + 1)).filter Nat.Prime).card
+        ≤ (range (2 * Y * Y + 1) ∪ S).card := by
+          apply card_le_card
           intro p hp
-          simp only [Finset.mem_filter, Finset.mem_range] at hp
-          simp only [Finset.mem_union, Finset.mem_range, hS, Finset.mem_filter, Finset.mem_Ioc]
+          simp only [mem_filter, mem_range] at hp
+          simp only [mem_union, mem_range, hS, mem_filter, mem_Ioc]
           by_cases h : p ≤ 2 * Y * Y
           · left; omega
           · right; exact ⟨⟨by omega, by omega⟩, hp.2⟩
       _ ≤ _ := by
-          refine (Finset.card_union_le _ _).trans ?_
-          rw [Finset.card_range]
+          refine (card_union_le _ _).trans ?_
+          rw [card_range]
   -- counting inequality
-  have hcount : (Finset.range (Y * Y + 1)).card * (m + 1) < S.card := by
-    rw [Finset.card_range]
+  have hcount : (range (Y * Y + 1)).card * (m + 1) < S.card := by
+    rw [card_range]
     have h3m : 3 * m - 1 + 2 = 3 * m + 1 := by omega
     rw [h3m] at hch
     have hY2 : Y * Y * (4 * m ^ 2 + 20 * m) ≤ Y * Y * Y := Nat.mul_le_mul_left _ hYbig
@@ -539,18 +523,18 @@ private theorem exists_close_triple (N : ℕ) :
     have key : 3 * m * ((Y * Y + 1) * (m + 1) + 2 * Y * Y + 1) < 3 * m * M := by nlinarith
     have key2 : (Y * Y + 1) * (m + 1) + 2 * Y * Y + 1 < M := Nat.lt_of_mul_lt_mul_left key
     omega
-  obtain ⟨i, -, hi⟩ := Finset.exists_lt_card_fiber_of_mul_lt_card_of_maps_to
-    (s := S) (t := Finset.range (Y * Y + 1)) (f := fun p => p / Y) (n := m + 1)
+  obtain ⟨i, -, hi⟩ := exists_lt_card_fiber_of_mul_lt_card_of_maps_to
+    (s := S) (t := range (Y * Y + 1)) (f := fun p => p / Y) (n := m + 1)
     (by
       intro p hp
-      simp only [hS, Finset.mem_filter, Finset.mem_Ioc] at hp
-      simp only [Finset.mem_range]
+      simp only [hS, mem_filter, mem_Ioc] at hp
+      simp only [mem_range]
       have : p / Y ≤ Y * Y := Nat.div_le_of_le_mul (by nlinarith)
       omega) hcount
   set F := S.filter (fun p => p / Y = i) with hF
-  obtain ⟨p, hp, q, hq, r, hr, h1, h2, h3⟩ := triple m F (by omega) (by
+  obtain ⟨p, hp, q, hq, r, hr, h1, h2, h3⟩ := q12 m F (by omega) (by
     intro a ha b hb
-    simp only [hF, Finset.mem_filter] at ha hb
+    simp only [hF, mem_filter] at ha hb
     have hYpos : 0 < Y := by positivity
     have ea := Nat.div_add_mod a Y
     have eb := Nat.div_add_mod b Y
@@ -560,7 +544,7 @@ private theorem exists_close_triple (N : ℕ) :
     rw [hb.2] at eb
     rw [← hY]
     omega)
-  simp only [hF, hS, Finset.mem_filter, Finset.mem_Ioc] at hp hq hr
+  simp only [hF, hS, mem_filter, mem_Ioc] at hp hq hr
   have hYpos : 0 < Y := by positivity
   have hrp : r - p < Y := by
     have ea := Nat.div_add_mod p Y
@@ -578,8 +562,8 @@ private theorem exists_close_triple (N : ℕ) :
   · omega
 
 /-- At index r, one Lucas step excludes r from the gcd. -/
-private lemma upper_at_prime {s r : ℕ} (hs : 2 ≤ s) (hr : r.Prime) (hcop : ¬ r ∣ s) :
-    Erdos700.f (s * r) ≤ s := by
+private lemma q14 {s r : ℕ} (hs : 2 ≤ s) (hr : r.Prime) (hcop : ¬ r ∣ s) :
+    f (s * r) ≤ s := by
   have : Fact r.Prime := ⟨hr⟩
   have hmod : (s * r).choose r ≡ s [MOD r] := by
     have h : (s * r).choose r ≡
@@ -591,38 +575,38 @@ private lemma upper_at_prime {s r : ℕ} (hs : 2 ≤ s) (hr : r.Prime) (hcop : �
     (h.trans (Nat.gcd_dvd_right _ _)))
   have hgs : g ∣ s :=
     (hr.coprime_iff_not_dvd.mpr hrg).symm.dvd_of_dvd_mul_right (Nat.gcd_dvd_left _ _)
-  apply (Erdos700.f_le _ r hr.one_lt ?_).trans (Nat.le_of_dvd (by omega) hgs)
+  apply (f_le _ r hr.one_lt ?_).trans (Nat.le_of_dvd (by omega) hgs)
   rw [Nat.le_div_iff_mul_le two_pos, Nat.mul_comm r 2]
   exact Nat.mul_le_mul_right r hs
 
-/-- The minimum is attained at the largest prime of every qualifying triple. -/
-theorem close_triple_value {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
+/-- The minimum is attained at the largest prime of every qualifying q12. -/
+theorem q15 {p q r : ℕ} (hp : p.Prime) (hq : q.Prime) (hr : r.Prime)
     (hpq : p < q) (hqr : q < r) (hgap : q - p < r - q) (hsmall : 2 * (r - p)^2 < p) :
-    Erdos700.f (p * q * r) = p * q := by
+    f (p * q * r) = p * q := by
   have hp2 := hp.two_le
   have hprod : 2 ≤ p * q := hp2.trans (Nat.le_mul_of_pos_right _ hq.pos)
-  apply le_antisymm (upper_at_prime hprod hr ?_) ?_
+  apply le_antisymm (q14 hprod hr ?_) ?_
   · exact fun hd => (hr.dvd_mul.mp hd).elim
       (fun h => (not_le_of_gt (hpq.trans hqr)) (Nat.le_of_dvd hp.pos h))
       (fun h => (not_le_of_gt hqr) (Nat.le_of_dvd hq.pos h))
   · obtain ⟨a, rfl⟩ : ∃ a, q = p + a := ⟨q - p, by omega⟩
     obtain ⟨c, rfl⟩ : ∃ c, r = p + (2 * a + 1 + c) := ⟨r - p - (2 * a + 1), by omega⟩
-    rw [Erdos700.f_eq]
+    rw [f_eq]
     apply le_csInf
-    · refine ⟨_, Erdos700.f_mem _ _ hr.one_lt ?_⟩
+    · refine ⟨_, f_mem _ _ hr.one_lt ?_⟩
       rw [Nat.le_div_iff_mul_le two_pos, Nat.mul_comm _ 2]
       exact Nat.mul_le_mul_right _ hprod
     · rintro _ ⟨k, hk1, hk2, rfl⟩
-      exact OMA_E700H1.key p a c k hp hq hr (by omega) (by simpa using hsmall) hk1 hk2
+      exact n1.key p a c k hp hq hr (by omega) (by simpa using hsmall) hk1 hk2
 
 /-- A quantitative form of the two-thirds exponent. The relative error in f(n)^3
 compared with n^2 can be made smaller than any given positive tolerance. -/
 theorem close_triple_witness (N : ℕ) :
-    ∃ n > N, ¬ n.Prime ∧ 1 < n ∧ n < (Erdos700.f n)^2 ∧
-      (Erdos700.f n)^3 ≤ n^2 ∧ N * (n^2 - (Erdos700.f n)^3) ≤ n^2 := by
+    ∃ n > N, ¬ n.Prime ∧ 1 < n ∧ n < (f n)^2 ∧
+      (f n)^3 ≤ n^2 ∧ N * (n^2 - (f n)^3) ≤ n^2 := by
   obtain ⟨p, q, r, hN, hp, hq, hr, hpq, hqr, hgap, hsmall⟩ :=
-    exists_close_triple ((2 * N + 1)^2)
-  have hf := close_triple_value hp hq hr hpq hqr hgap hsmall
+    q13 ((2 * N + 1)^2)
+  have hf := q15 hp hq hr hpq hqr hgap hsmall
   let d := r - p
   have hrd : r = p + d := by dsimp [d]; omega
   have hpd : 2 * d^2 < p := hsmall
