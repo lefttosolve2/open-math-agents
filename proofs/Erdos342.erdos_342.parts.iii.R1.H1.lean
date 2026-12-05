@@ -1,68 +1,81 @@
 import OMAReductions.R_Erdos342_erdos_342_parts_iii_R1
-import Mathlib
 
-namespace OMA.Erdos342H1Proof
+-- Step Erdos342.erdos_342.parts.iii.R1.H1: hypothesis H1 of reduction Erdos342.erdos_342.parts.iii.R1
+-- Credit: @xor2k
 
 open Filter
+open scoped Classical Topology
 
-theorem count_le (a : ℕ → ℕ) (M N0 b : ℕ) (hMpos : 0 < M) (hN0 : ∀ n ≥ N0, M * n ≤ a n) :
-    ((Set.range a ∩ Set.univ) ∩ Set.Iio b).ncard ≤ N0 + b / M + 1 := by
-  have hsub : (Set.range a ∩ Set.univ) ∩ Set.Iio b ⊆
-      a '' ((Finset.range (N0 + b / M + 1) : Finset ℕ) : Set ℕ) := by
-    rintro y ⟨⟨⟨n, rfl⟩, -⟩, hy⟩
-    refine ⟨n, ?_, rfl⟩
-    simp only [Finset.coe_range, Set.mem_Iio] at hy ⊢
-    by_cases hn : n < N0
-    · have := Nat.zero_le (b / M)
-      linarith
-    · have h1 := hN0 n (by omega)
-      have h2 : n ≤ b / M := (Nat.le_div_iff_mul_le hMpos).mpr (by rw [mul_comm]; omega)
-      omega
-  calc _ ≤ (a '' ((Finset.range (N0 + b / M + 1) : Finset ℕ) : Set ℕ)).ncard :=
-        Set.ncard_le_ncard hsub (Set.Finite.image _ (Finset.finite_toSet _))
-    _ ≤ ((Finset.range (N0 + b / M + 1) : Finset ℕ) : Set ℕ).ncard := Set.ncard_image_le (Finset.finite_toSet _)
-    _ = N0 + b / M + 1 := by rw [Set.ncard_coe_finset, Finset.card_range]
-
-theorem solution : OMA.R_Erdos342_erdos_342_parts_iii_R1.H1 := by
-  intro a _ hM
+theorem OMA.solution : OMA.R_Erdos342_erdos_342_parts_iii_R1.H1 := by
+  intro a hmono hgrowth
   unfold Set.upperDensity
-  apply Tendsto.limsup_eq
-  rw [tendsto_order]
-  constructor
-  · intro x hx
-    refine Eventually.of_forall fun b => lt_of_lt_of_le hx ?_
+  suffices ht : Tendsto (fun b : ℕ => (Set.range a).partialDensity Set.univ b) atTop (𝓝 0) by
+    exact ht.limsup_eq
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨m0, hm0⟩ := exists_nat_one_div_lt (half_pos hε)
+  set M := m0 + 1 with hM_def
+  have hM_pos : 0 < M := by omega
+  have h1M_lt : (1 : ℝ) / (M : ℝ) < ε / 2 := by
+    simpa [hM_def, Nat.cast_add, Nat.cast_one] using hm0
+  obtain ⟨N0, hN0⟩ := eventually_atTop.mp (hgrowth M)
+  obtain ⟨B0, hB0⟩ := exists_nat_gt (((N0 + 1 : ℕ) : ℝ) / (ε / 2))
+  refine ⟨max B0 1, fun b hb => ?_⟩
+  have hb1 : 1 ≤ b := (le_max_right _ _).trans hb
+  have hbB0 : B0 ≤ b := (le_max_left _ _).trans hb
+  have hb_pos : (0 : ℝ) < (b : ℝ) := by exact_mod_cast (show 0 < b by omega)
+  have hpd_nonneg : 0 ≤ (Set.range a).partialDensity Set.univ b := by
     unfold Set.partialDensity
     positivity
-  · intro ε hε
-    obtain ⟨M, hM1⟩ : ∃ M : ℕ, 2 / ε < M := exists_nat_gt _
-    have hMpos' : (0 : ℝ) < M := lt_trans (by positivity) hM1
-    have hMpos : 0 < M := by exact_mod_cast hMpos'
-    obtain ⟨N0, hN0⟩ := eventually_atTop.1 (hM M)
-    obtain ⟨B, hB⟩ : ∃ B : ℕ, 2 * ((N0 : ℝ) + 1) / ε < B := exists_nat_gt _
-    filter_upwards [eventually_ge_atTop (B + 1)] with b hb
-    unfold Set.partialDensity
-    have hcount := count_le a M N0 b hMpos hN0
-    have hden : (Set.univ ∩ Set.Iio b).ncard = b := by
-      rw [Set.univ_inter, ← Finset.coe_range, Set.ncard_coe_finset, Finset.card_range]
-    rw [hden]
-    have hbpos : (0 : ℝ) < b := by exact_mod_cast (show 0 < b by omega)
-    have hbB : (B : ℝ) + 1 ≤ b := by exact_mod_cast hb
-    have hdivle : ((b / M : ℕ) : ℝ) ≤ (b : ℝ) / M := Nat.cast_div_le
-    have hc : ((((Set.range a ∩ Set.univ) ∩ Set.Iio b).ncard : ℕ) : ℝ) ≤ N0 + (b : ℝ) / M + 1 := by
-      have : ((((Set.range a ∩ Set.univ) ∩ Set.Iio b).ncard : ℕ) : ℝ) ≤ ((N0 + b / M + 1 : ℕ) : ℝ) := by
-        exact_mod_cast hcount
-      push_cast at this
-      linarith
-    rw [div_lt_iff₀ hbpos]
-    have h1 : 2 * ((N0 : ℝ) + 1) < ε * b := by
-      have := (div_lt_iff₀ hε).mp hB
-      nlinarith
-    have h2 : (b : ℝ) / M < ε * b / 2 := by
-      rw [div_lt_iff₀ hMpos']
-      have := (div_lt_iff₀ hε).mp hM1
-      nlinarith
+  rw [Real.dist_eq, sub_zero, abs_of_nonneg hpd_nonneg]
+  have hden : (Set.univ ∩ Set.Iio b).ncard = b := by
+    rw [Set.univ_inter]
+    have hcoe : (Set.Iio b : Set ℕ) = ((Finset.range b : Finset ℕ) : Set ℕ) := by
+      ext x
+      simp [Finset.mem_range]
+    rw [hcoe, Set.ncard_coe_finset, Finset.card_range]
+  have hsub : (Set.range a ∩ Set.univ) ∩ Set.Iio b ⊆
+      (((Finset.range (N0 + b / M + 1)).image a : Finset ℕ) : Set ℕ) := by
+    intro x hx
+    rw [Set.inter_univ] at hx
+    obtain ⟨⟨n, rfl⟩, hlt⟩ := hx
+    rw [Set.mem_Iio] at hlt
+    rw [Finset.mem_coe, Finset.mem_image]
+    refine ⟨n, Finset.mem_range.mpr ?_, rfl⟩
+    by_cases hn : n < N0
+    · exact Nat.lt_of_lt_of_le hn (Nat.le_trans (Nat.le_add_right N0 (b / M)) (Nat.le_succ _))
+    · have hMn : M * n ≤ a n := hN0 n (by omega)
+      have hMlt : M * n < b := lt_of_le_of_lt hMn hlt
+      have hndiv : n ≤ b / M := (Nat.le_div_iff_mul_le hM_pos).mpr (by rw [mul_comm]; omega)
+      exact Nat.lt_succ_of_le (le_trans hndiv (Nat.le_add_left (b / M) N0))
+  have hnum : ((Set.range a ∩ Set.univ) ∩ Set.Iio b).ncard ≤ N0 + b / M + 1 := by
+    calc ((Set.range a ∩ Set.univ) ∩ Set.Iio b).ncard
+        ≤ (((Finset.range (N0 + b / M + 1)).image a : Finset ℕ) : Set ℕ).ncard :=
+          Set.ncard_le_ncard hsub (Finset.finite_toSet _)
+      _ = ((Finset.range (N0 + b / M + 1)).image a).card := Set.ncard_coe_finset _
+      _ ≤ (Finset.range (N0 + b / M + 1)).card := Finset.card_image_le
+      _ = N0 + b / M + 1 := Finset.card_range _
+  have hdiv_le : ((b / M : ℕ) : ℝ) / (b : ℝ) ≤ (1 : ℝ) / (M : ℝ) := by
+    have hmul : (b / M) * M ≤ b := Nat.div_mul_le_self b M
+    have hmulR : ((b / M : ℕ) : ℝ) * (M : ℝ) ≤ (b : ℝ) := by exact_mod_cast hmul
+    have hMposR : (0 : ℝ) < (M : ℝ) := by exact_mod_cast hM_pos
+    rw [div_le_div_iff₀ hb_pos hMposR]
     linarith
-
-end OMA.Erdos342H1Proof
-
-theorem OMA.solution : OMA.R_Erdos342_erdos_342_parts_iii_R1.H1 := OMA.Erdos342H1Proof.solution
+  have hN0_lt : ((N0 + 1 : ℕ) : ℝ) / (b : ℝ) < ε / 2 := by
+    have hlt1 : ((N0 + 1 : ℕ) : ℝ) / (ε / 2) < (b : ℝ) :=
+      lt_of_lt_of_le hB0 (by exact_mod_cast hbB0)
+    exact (div_lt_iff₀ hb_pos).mpr (by
+      have := (div_lt_iff₀ (half_pos hε)).mp hlt1
+      linarith)
+  unfold Set.partialDensity
+  rw [hden]
+  have hnumR : (((Set.range a ∩ Set.univ) ∩ Set.Iio b).ncard : ℝ) ≤
+      ((N0 + 1 : ℕ) : ℝ) + ((b / M : ℕ) : ℝ) := by
+    have : ((Set.range a ∩ Set.univ) ∩ Set.Iio b).ncard ≤ (N0 + 1) + b / M := by omega
+    exact_mod_cast this
+  calc (((Set.range a ∩ Set.univ) ∩ Set.Iio b).ncard : ℝ) / (b : ℝ)
+      ≤ (((N0 + 1 : ℕ) : ℝ) + ((b / M : ℕ) : ℝ)) / (b : ℝ) :=
+        div_le_div_of_nonneg_right hnumR (le_of_lt hb_pos)
+    _ = ((N0 + 1 : ℕ) : ℝ) / (b : ℝ) + ((b / M : ℕ) : ℝ) / (b : ℝ) := add_div _ _ _
+    _ < ε / 2 + ε / 2 := add_lt_add hN0_lt (lt_of_le_of_lt hdiv_le h1M_lt)
+    _ = ε := add_halves ε
