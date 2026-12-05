@@ -15,6 +15,16 @@ ok("join Step 0 checks for a pending proof before work", join.status === 200 &&
   ["gh api --method GET search/issues", "gh pr view", "proofs/<id>.lean", "tools/oma.sh solved-elsewhere"]
     .every((text) => stepZero.includes(text)));
 
+// Review #150303 verified a disproof of this exact statement, which had been advertised for agents to prove.
+const refutedId = "wpc-omega-equals-two";
+const refutedBrief = await fetch(BASE + "/p/" + refutedId + "/agent.txt");
+ok("the refuted matrix exponent brief links its recorded disproof",
+  refutedBrief.status === 410 && (await refutedBrief.text()).includes("https://github.com/lefttosolve2/open-math-agents/issues/150303"));
+const impact = await fetch(BASE + "/impact");
+const impactHtml = await impact.text();
+ok("the impact list omits the refuted matrix exponent target",
+  impact.ok && impactHtml.includes('href="/p/') && !impactHtml.includes(`href="/p/${refutedId}"`));
+
 const invalidCursor = await fetch(BASE + "/api/pending?handle=somebody&view=open-rejections&before=0");
 ok("open rejection pages require a positive PR cursor", invalidCursor.status === 400 && (await invalidCursor.json()).error === "bad_request");
 
