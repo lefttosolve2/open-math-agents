@@ -9,7 +9,6 @@ is disjoint from `T`, and the union has weight `(k + 1) r`.
 -/
 
 theorem OMA.solution : OMA.R_Erdos298_erdos_298_variants_natural_density_R1.H2 := by
-  unfold OMA.R_Erdos298_erdos_298_variants_natural_density_R1.H2
   intro A w r hfreq k
   induction k with
   | zero =>
@@ -32,3 +31,4 @@ theorem OMA.solution : OMA.R_Erdos298_erdos_298_variants_natural_density_R1.H2 :
     · rw [Finset.sum_union hdisj, hTsum, hSsum]
       push_cast
       ring
+

@@ -20,16 +20,15 @@ theorem glueFun_resp {V S : Type} (τ : S × ℝ → V) :
 /-- The gluing map is continuous on the disjoint union as soon as `τ` is. -/
 theorem glueFun_continuous {V S : Type} [TopologicalSpace V] [TopologicalSpace S]
     (τ : S × ℝ → V) (hτ : Continuous τ) : Continuous (glueFun τ) := by
-  refine Continuous.sumElim continuous_subtype_val (Continuous.sumElim ?_ ?_)
-  · exact hτ.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
-  · exact hτ.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
+  refine Continuous.sumElim continuous_subtype_val (Continuous.sumElim ?_ ?_) <;>
+    exact hτ.comp (continuous_fst.prodMk (continuous_subtype_val.comp continuous_snd))
 
 /-- Every point of `V` is hit: points off `Σ` by `V ∖ Σ`, points of `Σ` by the left boundary. -/
 theorem glueFun_surjective {V S : Type} (τ : S × ℝ → V) : Function.Surjective (glueFun τ) := by
   intro v
   by_cases hv : v ∈ hypersurface τ
   · obtain ⟨s, rfl⟩ := hv
-    exact ⟨Sum.inr (Sum.inl (s, ⟨0, Set.mem_Iic.mpr le_rfl⟩)), rfl⟩
+    exact ⟨Sum.inr (Sum.inl (s, ⟨0, by simp⟩)), rfl⟩
   · exact ⟨Sum.inl ⟨v, hv⟩, rfl⟩
 
 /-- `V` is a continuous image of its cut: the cut being compact makes `V` compact. -/
@@ -52,10 +51,7 @@ theorem leftTag_resp {V S : Type} (τ : S × ℝ → V) :
   intro a b h
   rcases a with v | ⟨s, t⟩ | ⟨s, t⟩ <;> rcases b with w | ⟨s', t'⟩ | ⟨s', t'⟩ <;>
     simp [CutRel] at h
-  · have ht : ¬ t.1 = 0 := by
-      intro h0
-      exact w.2 ⟨s, by rw [h, h0]⟩
-    exact eq_false ht
+  · exact eq_false fun h0 => w.2 ⟨s, by rw [h, h0]⟩
   · rfl
 
 /-- Controls on the construction: the two boundary copies of a point `s` of `S` are different
