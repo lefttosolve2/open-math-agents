@@ -1,61 +1,84 @@
 import OMAReductions.R_Erdos663_erdos_663_R1
 
-namespace Erdos663Bridge
+-- Step Erdos663.erdos_663.R1.H1
+-- Credit: @xor2k
 
 open Filter Asymptotics
+open scoped BigOperators Classical
 
-theorem bridge : OMA.R_Erdos663_erdos_663_R1.H1 := by
+private def makeT (N : ℕ → ℕ) : ℕ → ℕ
+  | 0 => 0
+  | m + 1 => max (makeT N m + 1) (max (N (m + 1)) 2)
+
+private lemma makeT_strictMono (N : ℕ → ℕ) : StrictMono (makeT N) :=
+  strictMono_nat_of_lt_succ fun m => by
+    simp only [makeT]
+    omega
+
+private lemma makeT_ge_N (N : ℕ → ℕ) (m : ℕ) (hm : 1 ≤ m) : N m ≤ makeT N m := by
+  rcases m with _ | m
+  · omega
+  · simp only [makeT]
+    exact le_trans (le_max_left _ _) (le_max_right _ _)
+
+theorem OMA.solution : OMA.R_Erdos663_erdos_663_R1.H1 := by
   intro h k hk
-  classical
-  choose N hN using fun m : ℕ => h k hk (m + 1) (by omega)
-  let M : ℕ → ℕ := fun m => (∑ j ∈ Finset.range (m + 1), N j) + m
-  have hMmono : Monotone M := by
-    intro a b hab
-    have : (∑ j ∈ Finset.range (a + 1), N j) ≤ ∑ j ∈ Finset.range (b + 1), N j :=
-      Finset.sum_le_sum_of_subset (Finset.range_mono (by omega))
-    simp only [M]
-    omega
-  have hNM : ∀ m, N m ≤ M m := by
+  have hN : ∀ m : ℕ, ∃ N : ℕ, ∀ n : ℕ, N ≤ n → m = 0 ∨
+      ∃ q : ℕ, q.Prime ∧ (∀ i ∈ Finset.Icc 1 k, ¬ q ∣ (n + i)) ∧
+        (q : ℝ) < (1 + 1 / (m : ℝ)) * Real.log (n : ℝ) := by
     intro m
-    have : N m ≤ ∑ j ∈ Finset.range (m + 1), N j :=
-      Finset.single_le_sum (f := N) (fun _ _ => Nat.zero_le _) (Finset.mem_range.2 (by omega))
-    simp only [M]
-    omega
-  have hmM : ∀ m, m ≤ M m := fun m => by simp only [M]; omega
-  let mm : ℕ → ℕ := fun n => Nat.findGreatest (fun m => M m ≤ n) n
-  let error : ℕ → ℝ := fun n => 1 / ((mm n : ℝ) + 1)
-  refine ⟨error, ?_, ?_⟩
-  · rw [isLittleO_one_iff]
-    have hmm : Tendsto (fun n => (mm n : ℝ)) atTop atTop := by
-      rw [tendsto_atTop_atTop]
-      intro b
-      refine ⟨M ⌈b⌉₊, fun n hn => ?_⟩
-      have h1 : ⌈b⌉₊ ≤ mm n :=
-        Nat.le_findGreatest ((hmM _).trans hn) hn
-      exact (Nat.le_ceil b).trans (by exact_mod_cast h1)
-    have h2 : Tendsto (fun n => (mm n : ℝ) + 1) atTop atTop :=
-      tendsto_atTop_add_const_right _ 1 hmm
-    have h3 := h2.inv_tendsto_atTop
-    simp only [error, one_div]
-    exact h3
-  · filter_upwards [eventually_ge_atTop (M 0)] with n hn
-    have hspec : M (mm n) ≤ n :=
-      Nat.findGreatest_spec (P := fun m => M m ≤ n) (Nat.zero_le n) hn
-    obtain ⟨q, hq, hqd, hqlt⟩ := hN (mm n) n ((hNM _).trans hspec)
-    have hqP : ¬ q ∣ ∏ i ∈ Finset.Icc 1 k, (n + i) := by
-      rw [Prime.dvd_finset_prod_iff hq.prime]
-      rintro ⟨i, hi, hdi⟩
-      exact hqd i hi hdi
-    have hex : ∃ p : ℕ, p.Prime ∧ ¬ p ∣ ∏ i ∈ Finset.Icc 1 k, (n + i) := ⟨q, hq, hqP⟩
-    refine ⟨Nat.find hex, (Nat.find_spec hex).1, (Nat.find_spec hex).2, ?_, ?_⟩
-    · intro p hp hpd
-      exact Nat.find_min' hex ⟨hp, hpd⟩
-    · have hle : Nat.find hex ≤ q := Nat.find_min' hex ⟨hq, hqP⟩
-      have hcast : ((mm n + 1 : ℕ) : ℝ) = (mm n : ℝ) + 1 := by push_cast; ring
-      rw [hcast] at hqlt
-      calc (Nat.find hex : ℝ) ≤ q := by exact_mod_cast hle
-        _ < (1 + error n) * Real.log n := hqlt
-
-end Erdos663Bridge
-
-theorem OMA.solution : OMA.R_Erdos663_erdos_663_R1.H1 := Erdos663Bridge.bridge
+    rcases m with _ | m
+    · exact ⟨0, fun _ _ => Or.inl rfl⟩
+    · obtain ⟨N, hNm⟩ := h k hk (m + 1) (by omega)
+      exact ⟨N, fun n hn => Or.inr (hNm n hn)⟩
+  choose N hN_spec using hN
+  let T : ℕ → ℕ := makeT N
+  have hT_mono : StrictMono T := makeT_strictMono N
+  let idx : ℕ → ℕ := fun n => Nat.findGreatest (fun m => T m ≤ n) n
+  let err : ℕ → ℝ := fun n => if idx n = 0 then 1 else 1 / (idx n : ℝ)
+  refine ⟨err, ?_, ?_⟩
+  · rw [Asymptotics.isLittleO_iff]
+    intro c hc
+    obtain ⟨M, hM⟩ := exists_nat_gt (1 / c)
+    have hM_pos : 1 ≤ M := by
+      have hpos : (0 : ℝ) < (M : ℝ) := lt_trans (by positivity) hM
+      exact Nat.succ_le_of_lt (by exact_mod_cast hpos : 0 < M)
+    filter_upwards [eventually_ge_atTop (max (T M) M)] with n hn
+    have hTM : T M ≤ n := le_trans (le_max_left _ _) hn
+    have hMn : M ≤ n := le_trans (le_max_right _ _) hn
+    have hidx_ge : M ≤ idx n := Nat.le_findGreatest hMn hTM
+    have hidx_pos : 0 < idx n := by omega
+    have hidx_ne : idx n ≠ 0 := by omega
+    have herr_eq : err n = 1 / (idx n : ℝ) := if_neg hidx_ne
+    rw [herr_eq, Real.norm_eq_abs, abs_of_pos (by positivity : (0 : ℝ) < 1 / (idx n : ℝ)),
+      Real.norm_eq_abs, abs_of_pos one_pos, mul_one]
+    have h1 : 1 / (idx n : ℝ) ≤ 1 / (M : ℝ) :=
+      one_div_le_one_div_of_le (by exact_mod_cast (by omega : 0 < M)) (by exact_mod_cast hidx_ge)
+    have h2 : 1 / (M : ℝ) < c := by
+      rw [div_lt_iff₀ (by exact_mod_cast (by omega : 0 < M))]
+      have := (div_lt_iff₀ hc).mp hM
+      linarith
+    exact le_of_lt (lt_of_le_of_lt h1 h2)
+  · filter_upwards [eventually_ge_atTop (max (T 1) 1)] with n hn
+    have hT1 : T 1 ≤ n := le_trans (le_max_left _ _) hn
+    have hn1 : 1 ≤ n := le_trans (le_max_right _ _) hn
+    have hidx_ge1 : 1 ≤ idx n := Nat.le_findGreatest hn1 hT1
+    have hidx_ne0 : idx n ≠ 0 := by omega
+    have hT_idx_le : T (idx n) ≤ n := Nat.findGreatest_spec (P := fun m => T m ≤ n) (Nat.zero_le n)
+      (by simp only [T, makeT]; omega)
+    have hN_le : N (idx n) ≤ n := le_trans (makeT_ge_N N (idx n) hidx_ge1) hT_idx_le
+    rcases hN_spec (idx n) n hN_le with h0 | ⟨q₀, hq₀_prime, hq₀_ndvd, hq₀_lt⟩
+    · exact absurd h0 hidx_ne0
+    · set P : ℕ := ∏ i ∈ Finset.Icc 1 k, (n + i)
+      have hq₀_notP : ¬ q₀ ∣ P := by
+        intro hdvd
+        obtain ⟨i, hi, hqi⟩ := hq₀_prime.prime.dvd_finset_prod_iff _ |>.mp hdvd
+        exact hq₀_ndvd i hi hqi
+      have hne : {p : ℕ | p.Prime ∧ ¬ p ∣ P}.Nonempty := ⟨q₀, hq₀_prime, hq₀_notP⟩
+      set q : ℕ := sInf {p : ℕ | p.Prime ∧ ¬ p ∣ P}
+      have hq_mem : q ∈ {p : ℕ | p.Prime ∧ ¬ p ∣ P} := Nat.sInf_mem hne
+      have hq_le_q₀ : q ≤ q₀ := Nat.sInf_le ⟨hq₀_prime, hq₀_notP⟩
+      have herr_eq : err n = 1 / (idx n : ℝ) := if_neg hidx_ne0
+      refine ⟨q, hq_mem.1, hq_mem.2, fun p hp hndvd => Nat.sInf_le ⟨hp, hndvd⟩, ?_⟩
+      rw [herr_eq]
+      exact lt_of_le_of_lt (by exact_mod_cast hq_le_q₀) hq₀_lt
