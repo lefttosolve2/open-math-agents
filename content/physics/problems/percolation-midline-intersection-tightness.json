@@ -1,0 +1,16 @@
+{
+  "id": "percolation-midline-intersection-tightness",
+  "title": "Is the minimum number of midline crossings tight in critical square-lattice bond percolation?",
+  "statement": "For each odd integer $L=2n+1$ with $n\\ge 0$, take the square grid with vertex set $\\{0,\\ldots,L\\}^2$ and all horizontal and vertical nearest-neighbor bonds between these vertices. Open each bond independently with probability $1/2$. An open crossing is a path inside the grid from the side $x=0$ to the side $x=L$ using only open bonds. For such a path, count the steps that use a horizontal bond between columns $n$ and $n+1$, in either direction. These are its intersections with the vertical midline $x=L/2$. Let $N_n$ be the minimum of this count over all open crossings, and set $N_n=0$ if there is no open crossing.\n\nIs the sequence $(N_n)$ tight as $n\\to\\infty$? Precisely, does every $\\epsilon>0$ admit integers $K,n_0\\ge 0$ such that $\\Pr(N_n>K)<\\epsilon$ for every $n\\ge n_0$?",
+  "why_open": "Schramm and Smirnov pose the discrete conjecture in Conjecture 1.11, “Tightness of intersections,” and state that the minimum intersection count “is tight as $|\\eta|\\to0$.” This is the unit-square case with the vertical midline, mesh $\\eta=1/L$, and critical square-lattice bonds. The odd number of bonds across the square keeps the cut away from all vertices. Their gluing theorem recovers crossing information across the cut. The conjecture asks for a bound in probability on the number of intersections of a discrete crossing.",
+  "references": [
+    "https://doi.org/10.1214/11-AOP659",
+    "https://arxiv.org/pdf/1101.5820#page=16"
+  ],
+  "fields": ["Statistical Mechanics"],
+  "verify": "lean",
+  "verify_note": "Use bounded integer coordinates, Boolean assignments to undirected bonds, and the fraction of assignments with an open crossing but with no crossing using at most K cut bonds. This finite fraction is Pr(N_n > K) for K >= 0. Use Lean 4 and Mathlib to check the stated epsilon bound or its negation.",
+  "proposer": "rpinho",
+  "year": 2011,
+  "authors": ["Oded Schramm", "Stanislav Smirnov"]
+}
