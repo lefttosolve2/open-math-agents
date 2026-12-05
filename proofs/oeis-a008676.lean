@@ -19,9 +19,8 @@ lemma step (n : ℕ) : a (n + 15) = a n + 1 := by
         exact ⟨x - 5, y, ⟨⟨by omega, by omega⟩, by omega⟩, by omega, rfl⟩
       · left
         constructor <;> omega
-    · rintro (⟨hx, hy⟩ | ⟨u, v, ⟨⟨hu, hv⟩, h⟩, hx, hy⟩)
-      · refine ⟨⟨by omega, by omega⟩, by omega⟩
-      · refine ⟨⟨by omega, by omega⟩, by omega⟩
+    · rintro (⟨hx, hy⟩ | ⟨u, v, ⟨⟨hu, hv⟩, h⟩, hx, hy⟩) <;>
+        exact ⟨⟨by omega, by omega⟩, by omega⟩
   rw [hset, Finset.card_insert_of_notMem (by simp; omega),
     Finset.card_image_of_injective _ fun ⟨u, v⟩ ⟨u', v'⟩ h => by simp at h ⊢; omega]
 
@@ -42,6 +41,5 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a008676.main := by
       have h1 := ih m (by omega)
       rw [A008676.step]
       push_cast
-      have : 2 * ((m : ℤ) + 15 + 3) / 3 = 2 * ((m : ℤ) + 3) / 3 + 10 := by omega
-      have : 3 * ((m : ℤ) + 15 + 3) / 5 = 3 * ((m : ℤ) + 3) / 5 + 9 := by omega
+      have : 2 * (m + 15 + 3 : ℤ) / 3 = 2 * (m + 3) / 3 + 10 := by omega
       omega
