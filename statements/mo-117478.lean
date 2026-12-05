@@ -18,7 +18,7 @@ def exterior : Set Space := {x | 1 < ‖x‖}
 noncomputable def den (m e : ℝ) : ℝ := Real.sqrt m * (Real.sqrt e)^3
 
 def admissible (s : Set Space) : Set ℝ := {C | 0 ≤ C ∧
-  ∀ u : Space → ℝ, ContDiff ℝ ⊤ u → HasCompactSupport u →
+  ∀ u : Space → ℝ, ContDiff ℝ (⊤ : ℕ∞) u → HasCompactSupport u →
     (∫ x in s, (u x)^4) ≤ C * den (∫ x in s, (u x)^2) (∫ x in s, ‖fderiv ℝ u x‖^2)}
 
 def half : Set Space := {x | 0 < x 0}
