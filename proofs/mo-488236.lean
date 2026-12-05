@@ -50,14 +50,8 @@ theorem not_cohomologous : ¬ Cohomologous op β β' := by
   simp only [op, mul_inv_cancel] at h
   exact absurd h (by decide)
 
-theorem disproved : ¬ (∀ (Q S : Type) (op : Q → Q → Q), IsQuandle op →
-      ∀ β β' : Q → Q → Equiv.Perm S, IsCocycle op β → IsCocycle op β' →
-        (∃ φ : Q × S ≃ Q × S, ∀ p q, φ (ext op β p q) = ext op β' (φ p) (φ q)) →
-          Cohomologous op β β') := by
-  intro H
-  exact not_cohomologous (H Bool Bool op quandle β β' cocycle cocycle' ⟨φ, iso⟩)
-
 end OMA.P_mo_488236
 
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_488236.main) := by
-  exact OMA.P_mo_488236.disproved
+open OMA.P_mo_488236 in
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_488236.main) := fun H =>
+  not_cohomologous (H Bool Bool op quandle β β' cocycle cocycle' ⟨φ, iso⟩)
