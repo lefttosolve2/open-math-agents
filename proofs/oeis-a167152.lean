@@ -1,273 +1,307 @@
 import OMAStatements.S_oeis_a167152
-import Mathlib.Tactic
 
--- Problem: A167152: Lexicographically earliest injective sequence such that a(n) = A007953(a(a(n))), where A007953 = sum of digits (in base 10).
--- Upstream: formal-conjectures statements/oeis-a167152.lean:0 (declaration OMA.S_oeis_a167152.main)
--- Credit: @pat198707 (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
-
+namespace OMA.P_oeis_a167152
 open OMA.S_oeis_a167152
+open scoped Classical
 
-lemma ds_step (y d : ℕ) (hd : d < 10) : digitSum (10 * y + d) = digitSum y + d := by
-  unfold digitSum
-  rcases Nat.eq_zero_or_pos (10 * y + d) with h | h
-  · have h1 : y = 0 := by omega
-    have h2 : d = 0 := by omega
-    subst h1; subst h2; simp
-  · rw [Nat.digits_def' (by norm_num) h, List.sum_cons]
-    have h1 : (10 * y + d) % 10 = d := by omega
-    have h2 : (10 * y + d) / 10 = y := by omega
-    rw [h1, h2, add_comm]
+/-- The least natural number with decimal digit sum `n`. -/
+private def d (n : ℕ) : ℕ := (n % 9 + 1) * 10 ^ (n / 9) - 1
 
-lemma ds_le (x : ℕ) : digitSum x ≤ x := Nat.digit_sum_le 10 x
+private theorem d_small {n : ℕ} (h : n < 9) : d n = n := by
+  simp [d, Nat.mod_eq_of_lt h, Nat.div_eq_of_lt h]
 
-lemma ds_small (x : ℕ) (h : x < 10) : digitSum x = x := by
-  have := ds_step 0 x h
-  simpa [digitSum] using this
-
-lemma ds_big (x : ℕ) (h : 10 ≤ x) : digitSum x + 9 ≤ x := by
-  have h1 := ds_step (x / 10) (x % 10) (by omega)
-  rw [show 10 * (x / 10) + x % 10 = x by omega] at h1
-  have := ds_le (x / 10)
+private theorem d_shift (n : ℕ) : d (n + 9) = 10 * d n + 9 := by
+  unfold d
+  have hp : 0 < (10 : ℕ) ^ (n / 9) := by positivity
+  rw [show (n + 9) % 9 = n % 9 by omega, show (n + 9) / 9 = n / 9 + 1 by omega,
+    pow_succ, ← Nat.mul_assoc]
+  have : 0 < (n % 9 + 1) * 10 ^ (n / 9) := by positivity
   omega
 
-def rep : ℕ → ℕ
-  | 0 => 0
-  | m + 1 => 10 * rep m + 1
+private theorem ds_step (m : ℕ) (hm : m ≠ 0) :
+    digitSum m = m % 10 + digitSum (m / 10) := by
+  unfold digitSum
+  rw [Nat.digits_eq_cons_digits_div (by decide : 1 < 10) hm, List.sum_cons]
 
-lemma rep_ds (m : ℕ) : digitSum (rep m) = m := by
-  induction m with
-  | zero => simp [rep, digitSum]
-  | succ m ih => rw [rep, ds_step _ _ (by norm_num), ih]
+private theorem ds_small {m : ℕ} (hm : m < 10) : digitSum m = m := by
+  by_cases h : m = 0
+  · subst m
+    decide
+  · simp [digitSum, Nat.digits_of_lt 10 m h hm]
 
-lemma rep_lt (m : ℕ) : rep m < rep (m + 1) := by rw [rep]; omega
+private theorem ds_bound (m : ℕ) : digitSum m ≤ m :=
+  Nat.digit_sum_le 10 m
 
-lemma rep_mono {m k : ℕ} (h : m < k) : rep m < rep k := strictMono_nat_of_lt_succ rep_lt h
+private theorem ds_gap {m : ℕ} (hm : 10 ≤ m) : digitSum m + 9 ≤ m := by
+  rw [ds_step m (by omega)]
+  have := ds_bound (m / 10)
+  omega
 
-lemma le_rep (m : ℕ) : m ≤ rep m := (strictMono_nat_of_lt_succ rep_lt).le_apply
-
-lemma ds_pow (K x : ℕ) : digitSum (10 ^ K * x) = digitSum x := by
-  induction K with
-  | zero => simp
-  | succ K ih =>
-    have := ds_step (10 ^ K * x) 0 (by norm_num)
-    rw [ih, add_zero, add_zero] at this
-    rw [← this]; congr 1; ring
-
-lemma extend {a : ℕ → ℕ} (ha : IsLexEarliest a) (n w : ℕ) (hn : 1 ≤ n)
-    (hw : ∀ i, 1 ≤ i → i < n → a i ≠ w)
-    (h1 : (n < w ∧ ((∃ j, 1 ≤ j ∧ j < n ∧ a j = n) → digitSum w = n)) ∨ (w = n ∧ digitSum n = n)) :
-    a n ≤ w := by
-  obtain ⟨⟨hpos, hinj, hval⟩, hlex⟩ := ha
-  set K := w + ∑ i ∈ Finset.range n, a i with hK
-  have hKa : ∀ i, i < n → a i ≤ K := by
-    intro i hi
-    have := Finset.single_le_sum (f := a) (fun j _ => Nat.zero_le _) (Finset.mem_range.mpr hi)
-    omega
-  have hX : ∀ m, n < m → K < 10 ^ K * rep m ∧ m < 10 ^ K * rep m := by
-    intro m hm
-    have e1 := le_rep m
-    have e2 : K < 10 ^ K := Nat.lt_pow_self (by norm_num)
-    have e4 : 2 ≤ 10 ^ K := by
-      have : K ≠ 0 := by omega
-      calc 2 ≤ 10 ^ 1 := by norm_num
-        _ ≤ 10 ^ K := Nat.pow_le_pow_right (by norm_num) (by omega)
-    constructor <;> nlinarith
-  have hXm : ∀ m k, m < k → 10 ^ K * rep m < 10 ^ K * rep k := fun m k h =>
-    Nat.mul_lt_mul_of_pos_left (rep_mono h) (by positivity)
-  let b : ℕ → ℕ := fun m => if m < n then a m else if m = n then w else 10 ^ K * rep m
-  have b1 : ∀ m, m < n → b m = a m := fun m h => if_pos h
-  have b2 : b n = w := by simp [b]
-  have b3 : ∀ m, n < m → b m = 10 ^ K * rep m := fun m h => by
-    simp only [b]; rw [if_neg (by omega), if_neg (by omega)]
-  have hb : Valid b := by
-    refine ⟨?_, ?_, ?_⟩
-    · intro m hm
-      rcases lt_trichotomy m n with h | h | h
-      · rw [b1 m h]; exact hpos m hm
-      · rw [h, b2]; omega
-      · rw [b3 m h]; have := hX m h; omega
-    · have key : ∀ i j, 1 ≤ i → i < j → b i ≠ b j := by
-        intro i j hi hij
-        rcases lt_trichotomy j n with h | h | h
-        · rw [b1 j h, b1 i (by omega)]
-          intro e
-          have := hinj (show 1 ≤ i from hi) (show 1 ≤ j by omega) e
-          omega
-        · rw [h, b2, b1 i (by omega)]; exact hw i hi (by omega)
-        · rw [b3 j h]
-          have hj := hX j h
-          rcases lt_trichotomy i n with h' | h' | h'
-          · rw [b1 i h']; have := hKa i h'; omega
-          · rw [h', b2]; omega
-          · rw [b3 i h']; have := hXm i j hij; omega
-      intro i hi j hj e
-      rcases lt_trichotomy i j with h | h | h
-      · exact absurd e (key i j hi h)
-      · exact h
-      · exact absurd e.symm (key j i hj h)
-    · have big : ∀ v, n < v → v = digitSum (b v) := by
-        intro v hv; rw [b3 v hv, ds_pow, rep_ds]
-      intro i hi
-      rcases lt_trichotomy i n with h | h | h
-      · rw [b1 i h]
-        rcases lt_trichotomy (a i) n with h' | h' | h'
-        · rw [b1 _ h']; exact hval i hi
-        · rw [h', b2]
-          rcases h1 with h1 | h1
-          · exact (h1.2 ⟨i, hi, h, h'⟩).symm
-          · rw [h1.1]; exact h1.2.symm
-        · exact big _ h'
-      · rw [h, b2]
-        rcases h1 with h1 | h1
-        · exact big _ h1.1
-        · rw [h1.1, b2, h1.1]; exact h1.2.symm
-      · rw [b3 i h]; exact big _ (by have := hX i h; omega)
-  have := hlex b hb n hn (fun i _ hi => b1 i hi)
-  rwa [b2] at this
-
-lemma small {a : ℕ → ℕ} (ha : IsLexEarliest a) : ∀ n, 1 ≤ n → n < 10 → a n = n := by
-  intro n
+private theorem ds_d (n : ℕ) : digitSum (d n) = n := by
   induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro h1 h2
-    have hw : ∀ i, 1 ≤ i → i < n → a i ≠ n := by
-      intro i hi hin; rw [ih i hin hi (by omega)]; omega
-    have hle := extend ha n n h1 hw (Or.inr ⟨rfl, ds_small n h2⟩)
-    rcases Nat.lt_or_ge (a n) n with h | h
-    · have hp := ha.1.1 n h1
-      have e := ih (a n) h hp (by omega)
-      have := ha.1.2.1 (show 1 ≤ a n from hp) (show 1 ≤ n from h1) e
-      omega
-    · omega
-
-lemma ds_pred (y : ℕ) : 1 ≤ digitSum y → ∃ y', y' < y ∧ digitSum y' + 1 = digitSum y := by
-  induction y using Nat.strong_induction_on with
-  | _ y ih =>
-    intro h
-    have h1 := ds_step (y / 10) (y % 10) (by omega)
-    rw [show 10 * (y / 10) + y % 10 = y by omega] at h1
-    rcases Nat.eq_zero_or_pos (y % 10) with h0 | h0
-    · have hy : 0 < y := by
-        rcases Nat.eq_zero_or_pos y with rfl | h
-        · simp [digitSum] at h
-        · exact h
-      obtain ⟨z, hz, hz'⟩ := ih (y / 10) (by omega) (by omega)
-      refine ⟨10 * z, by omega, ?_⟩
-      have := ds_step z 0 (by norm_num)
-      rw [add_zero, add_zero] at this
-      omega
-    · refine ⟨y - 1, by omega, ?_⟩
-      have := ds_step (y / 10) (y % 10 - 1) (by omega)
-      rw [show 10 * (y / 10) + (y % 10 - 1) = y - 1 by omega] at this
+  | h n ih =>
+    by_cases hn : n < 9
+    · rw [d_small hn, ds_small (by omega)]
+    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 9 := ⟨n-9, by omega⟩
+      rw [d_shift, ds_step _ (by omega)]
+      rw [show (10 * d k + 9) % 10 = 9 by omega,
+        show (10 * d k + 9) / 10 = d k by omega, ih k (by omega)]
       omega
 
-/-- The least number with digit sum `n ≥ 10` ends in 9. -/
-lemma least (n : ℕ) (hn : 10 ≤ n) : ∃ x, digitSum x = n ∧ (∀ y, digitSum y = n → x ≤ y) ∧
-    x % 10 = 9 ∧ n + 9 ≤ x := by
+private theorem d_step (n : ℕ) : d n + (if 9 ≤ n then 10 else 1) ≤ d (n + 1) := by
+  induction n using Nat.strong_induction_on with
+  | h n ih =>
+    by_cases hn : n < 9
+    · by_cases hh : n + 1 < 9
+      · simp [d_small hn, d_small hh, show ¬ 9 ≤ n by omega]
+      · have : n = 8 := by omega
+        subst n
+        decide
+    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 9 := ⟨n-9, by omega⟩
+      rw [if_pos (by omega), show k + 9 + 1 = (k + 1) + 9 by omega, d_shift, d_shift]
+      have h := ih k (by omega)
+      split at h <;> omega
+
+private theorem d_strict : StrictMono d :=
+  strictMono_nat_of_lt_succ fun n => by
+    have h := d_step n
+    split at h <;> omega
+
+private theorem d_gap {n : ℕ} (hn : 10 ≤ n) : n + 3 ≤ d n := by
+  obtain ⟨k, rfl⟩ : ∃ k, n = 10 + k := ⟨n-10, by omega⟩
+  induction k with
+  | zero => decide
+  | succ k ih =>
+    have h := d_strict (show 10 + k < 10 + (k + 1) by omega)
+    omega
+
+private theorem d_pack (s r : ℕ) (hr : r ≤ 9) : d (s + r) ≤ 10 * d s + r := by
+  induction s using Nat.strong_induction_on with
+  | h s ih =>
+    by_cases hs : s < 9
+    · rw [d_small hs]
+      by_cases hsr : s+r < 9
+      · rw [d_small hsr]
+        omega
+      · have he : s+r = (s+r-9)+9 := by omega
+        rw [he, d_shift, d_small (by omega : s+r-9 < 9)]
+        omega
+    · obtain ⟨k, rfl⟩ : ∃ k, s = k + 9 := ⟨s-9, by omega⟩
+      rw [show k+9+r = (k+r)+9 by omega, d_shift, d_shift]
+      have h := ih k (by omega)
+      omega
+
+private theorem d_min (m : ℕ) : d (digitSum m) ≤ m := by
+  induction m using Nat.strong_induction_on with
+  | h m ih =>
+    by_cases hm : m = 0
+    · subst m
+      decide
+    · rw [ds_step m hm, Nat.add_comm]
+      have h := d_pack (digitSum (m / 10)) (m % 10) (by omega)
+      have hh := ih (m / 10) (by omega)
+      omega
+
+/-- An index already used as a value requires a prescribed digit sum.
+At a fresh index from 10 onward, try the next two integers in order. -/
+private noncomputable def a (n : ℕ) : ℕ := by
   classical
-  have hex : ∃ x, digitSum x = n := ⟨rep n, rep_ds n⟩
-  refine ⟨Nat.find hex, Nat.find_spec hex, fun y hy => Nat.find_min' hex hy, ?_, ?_⟩
-  · by_contra h9
-    have hs := Nat.find_spec hex
-    set x := Nat.find hex with hx
-    have h1 := ds_step (x / 10) (x % 10) (by omega)
-    rw [show 10 * (x / 10) + x % 10 = x by omega] at h1
-    obtain ⟨z, hz, hz'⟩ := ds_pred (x / 10) (by omega)
-    have h2 := ds_step z (x % 10 + 1) (by omega)
-    have := Nat.find_min' hex (show digitSum (10 * z + (x % 10 + 1)) = n by omega)
-    omega
-  · have hs := Nat.find_spec hex
-    have h1 := ds_le (Nat.find hex)
-    have h2 := ds_big (Nat.find hex) (by omega)
-    omega
+  exact if n < 10 ∨ (∃ i : {i : ℕ // 1 ≤ i ∧ i < n}, a i = n) then d n
+    else if (∃ i : {i : ℕ // 1 ≤ i ∧ i < n}, a i = n + 1) then n + 2 else n + 1
+termination_by n
+decreasing_by all_goals exact i.property.2
 
-lemma core {a : ℕ → ℕ} (ha : IsLexEarliest a) : ∀ n, 10 ≤ n →
-    ((∃ j, 1 ≤ j ∧ j < n ∧ a j = n) → a n % 10 = 9) ∧
-    ((∀ j, 1 ≤ j → j < n → a j ≠ n) →
-      ((∀ j, 1 ≤ j → j < n → a j ≠ n + 1) → a n = n + 1) ∧
-      ((∃ j, 1 ≤ j ∧ j < n ∧ a j = n + 1) → a n = n + 2)) := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro hn
-    have new : ∀ i, 10 ≤ i → i < n → (∀ j, 1 ≤ j → j < i → a j ≠ i) → a i = i + 1 ∨ a i = i + 2 := by
-      intro i hi hin hno
-      have h := (ih i hin hi).2 hno
-      by_cases hc : ∃ j, 1 ≤ j ∧ j < i ∧ a j = i + 1
-      · exact Or.inr (h.2 hc)
-      · exact Or.inl (h.1 (fun j h1 h2 h3 => hc ⟨j, h1, h2, h3⟩))
-    constructor
-    · rintro ⟨j, hj1, hj2, hj3⟩
-      obtain ⟨x, hx, hmin, h9, hbig⟩ := least n hn
-      have hds : digitSum (a n) = n := by
-        have := ha.1.2.2 j hj1; rw [hj3] at this; exact this.symm
-      have hle : a n ≤ x := by
-        refine extend ha n x (by omega) ?_ (Or.inl ⟨by omega, fun _ => hx⟩)
-        intro i hi hin e
-        by_cases hs : ∃ k, 1 ≤ k ∧ k < i ∧ a k = i
-        · obtain ⟨k, k1, k2, k3⟩ := hs
-          have := ha.1.2.2 k k1
-          rw [k3, e, hx] at this; omega
-        · rcases Nat.lt_or_ge i 10 with h | h
-          · have := small ha i hi h; omega
-          · rcases new i h hin (fun k h1 h2 h3 => hs ⟨k, h1, h2, h3⟩) with h' | h' <;> omega
-      have := hmin _ hds
-      have e : a n = x := by omega
-      rw [e]; exact h9
-    · intro hno
-      have hlow : n < a n := by
-        by_contra hcon
-        have hp := ha.1.1 n (by omega)
-        have hv := ha.1.2.2 n (by omega)
-        rcases Nat.lt_or_ge (a n) n with h | h
-        · rcases Nat.lt_or_ge (a n) 10 with h' | h'
-          · have e := small ha (a n) hp h'
-            have := ha.1.2.1 (show 1 ≤ a n from hp) (show 1 ≤ n by omega) e
-            omega
-          · have hun : ∀ k, 1 ≤ k → k < a n → a k ≠ a n := by
-              intro k k1 k2 e
-              have := ha.1.2.1 (show 1 ≤ k from k1) (show 1 ≤ n by omega) e
+private def past (n m : ℕ) : Prop := ∃ i, 1 ≤ i ∧ i < n ∧ a i = m
+
+private theorem past_iff (n m : ℕ) :
+    (∃ i : {i : ℕ // 1 ≤ i ∧ i < n}, a i = m) ↔ past n m := by
+  constructor
+  · rintro ⟨⟨i, hi, hin⟩, he⟩
+    exact ⟨i, hi, hin, he⟩
+  · rintro ⟨i, hi, hin, he⟩
+    exact ⟨⟨i, hi, hin⟩, he⟩
+
+private theorem forced {n : ℕ} (h : n < 10 ∨ past n n) : a n = d n := by
+  rw [a, past_iff, if_pos h]
+
+private theorem free {n : ℕ} (hn : 10 ≤ n) (h : ¬ past n n) :
+    a n = if past n (n + 1) then n + 2 else n + 1 := by
+  classical
+  conv_lhs => rw [a]
+  simp only [past_iff]
+  rw [if_neg (not_or_intro (show ¬ n < 10 by omega) h)]
+
+private theorem a_small {n : ℕ} (hn : n < 10) : a n = n := by
+  rw [forced (Or.inl hn)]
+  by_cases h : n < 9
+  · exact d_small h
+  · have : n = 9 := by omega
+    subst n
+    decide
+
+private theorem free_bounds {n : ℕ} (hn : 10 ≤ n) (h : ¬ past n n) :
+    n + 1 ≤ a n ∧ a n ≤ n + 2 := by
+  rw [free hn h]
+  split <;> omega
+
+private theorem a_ge (n : ℕ) : n ≤ a n := by
+  by_cases hn : n < 10
+  · rw [a_small hn]
+  · by_cases h : past n n
+    · rw [forced (Or.inr h)]
+      have := d_gap (n := n) (by omega)
+      omega
+    · have := (free_bounds (by omega) h).1
+      omega
+
+private theorem a_fresh {n : ℕ} (hn : 1 ≤ n) : ¬ past n (a n) := by
+  intro ⟨i, hi, hin, hie⟩
+  by_cases hnsmall : n < 10
+  · rw [a_small hnsmall, a_small (show i < 10 by omega)] at hie
+    omega
+  have hn10 : 10 ≤ n := by omega
+  by_cases hnused : past n n
+  · rw [forced (Or.inr hnused)] at hie
+    by_cases hiused : i < 10 ∨ past i i
+    · rw [forced hiused] at hie
+      have := d_strict hin
+      omega
+    · have hb := (free_bounds (n := i) (by omega) (fun h => hiused (Or.inr h))).2
+      have hg := d_gap hn10
+      omega
+  · rw [free hn10 hnused] at hie
+    split at hie
+    next hnext =>
+      -- Earlier occurrences of both consecutive values would have to come
+      -- from forced indices. Those outputs are at least ten apart.
+      obtain ⟨j, hj, hjn, hje⟩ := hnext
+      have hi10 : 10 ≤ i := by
+        by_contra! hh
+        rw [a_small hh] at hie
+        omega
+      have hj10 : 10 ≤ j := by
+        by_contra! hh
+        rw [a_small hh] at hje
+        omega
+      have hiused : past i i := by
+        by_contra hh
+        have := (free_bounds hi10 hh).2
+        omega
+      have hjused : past j j := by
+        by_contra hh
+        have hb := (free_bounds hj10 hh).2
+        have hji : j + 1 = n := by omega
+        have hp : past j (j + 1) := by
+          by_contra h
+          rw [free hj10 hh, if_neg h] at hje
+          omega
+        rw [hji] at hp
+        obtain ⟨k, hk, hkj, hke⟩ := hp
+        exact hnused ⟨k, hk, by omega, hke⟩
+      rw [forced (Or.inr hiused)] at hie
+      rw [forced (Or.inr hjused)] at hje
+      have hji : j < i := d_strict.lt_iff_lt.mp (by omega)
+      have hs := d_step j
+      rw [if_pos (by omega)] at hs
+      have hm := d_strict.monotone (show j + 1 ≤ i by omega)
+      omega
+    next hnext =>
+      exact hnext ⟨i, hi, hin, hie⟩
+
+private theorem a_valid : Valid a := by
+  refine ⟨fun n hn => hn.trans (a_ge n), ?_, ?_⟩
+  · intro i hi j hj he
+    rcases lt_trichotomy i j with h | h | h
+    · exact False.elim (a_fresh hj ⟨i, hi, h, he⟩)
+    · exact h
+    · exact False.elim (a_fresh hi ⟨j, hj, h, he.symm⟩)
+  · intro n hn
+    rcases eq_or_lt_of_le (a_ge n) with h | h
+    · have hh : a n < 10 := by
+        by_contra! hlarge
+        have hnlarge : 10 ≤ n := by omega
+        by_cases hp : past n n
+        · have hf := forced (Or.inr hp)
+          have hd := d_gap hnlarge
+          omega
+        · have hb := (free_bounds hnlarge hp).1
+          omega
+      rw [a_small hh, ds_small hh]
+    · rw [forced (Or.inr ⟨n, hn, h, rfl⟩), ds_d]
+
+private theorem a_earliest : IsLexEarliest a := by
+  refine ⟨a_valid, ?_⟩
+  intro b hb n hn hagree
+  by_cases hs : n < 10
+  · rw [a_small hs]
+    by_contra! h
+    have hk := hb.1 n hn
+    have he := hagree (b n) hk h
+    rw [a_small (show b n < 10 by omega)] at he
+    exact (Nat.ne_of_lt h) (hb.2.1 hk hn he)
+  · by_cases hp : past n n
+    · obtain ⟨i, hi, hin, hie⟩ := hp
+      have hbi := hb.2.2 i hi
+      rw [hagree i hi hin, hie] at hbi
+      calc
+        a n = d n := forced (Or.inr ⟨i, hi, hin, hie⟩)
+        _ = d (digitSum (b n)) := congrArg d hbi
+        _ ≤ b n := d_min _
+    · -- A smaller value would refer back to an index already determined
+      -- by the common prefix, or require a fixed point of the digit sum.
+      have hge : n + 1 ≤ b n := by
+        by_contra! h
+        have hk := hb.1 n hn
+        rcases eq_or_lt_of_le (show b n ≤ n by omega) with he | he
+        · have hd := hb.2.2 n hn
+          simp only [he] at hd
+          have hg := ds_gap (m := n) (by omega)
+          omega
+        · have hc := hb.2.2 n hn
+          rw [hagree (b n) hk he] at hc
+          by_cases hsmall : b n < 10
+          · have ha := a_small hsmall
+            have hbad : b (b n) = b n := (hagree (b n) hk he).trans ha
+            exact (Nat.ne_of_lt he) (hb.2.1 hk hn hbad)
+          · by_cases hused : past (b n) (b n)
+            · obtain ⟨j, hj, hjk, hje⟩ := hused
+              have hbad := (hagree j hj (by omega)).trans hje
+              exact (Nat.ne_of_lt (show j < n by omega)) (hb.2.1 hj hn hbad)
+            · have hh := free_bounds (by omega) hused
+              have hg := ds_gap (m := a (b n)) (by omega)
               omega
-            have hb : 10 ≤ a (a n) := by rcases new _ h' h hun with e | e <;> omega
-            have := ds_big _ hb
-            rcases new _ h' h hun with e | e <;> omega
-        · have e : a n = n := by omega
-          rw [e, e] at hv
-          have := ds_big n hn
-          omega
-      constructor
-      · intro hfree
-        have := extend ha n (n + 1) (by omega) hfree
-          (Or.inl ⟨by omega, fun ⟨j, h1, h2, h3⟩ => absurd h3 (hno j h1 h2)⟩)
+      rw [free (by omega) hp]
+      split
+      next hnext =>
+        obtain ⟨i, hi, hin, hie⟩ := hnext
+        have hne : b n ≠ n + 1 := by
+          intro he
+          have hbad := (hagree i hi hin).trans (hie.trans he.symm)
+          exact (Nat.ne_of_lt hin) (hb.2.1 hi hn hbad)
         omega
-      · rintro ⟨j, hj1, hj2, hj3⟩
-        -- both occupied values come from indices that occurred before, hence end in 9
-        have occ : ∀ i v, 1 ≤ i → i < n → a i = v → (v = n + 1 ∨ v = n + 2) → v % 10 = 9 := by
-          intro i v hi hin hv hvn
-          rcases Nat.lt_or_ge i 10 with h | h
-          · have := small ha i hi h; omega
-          · by_cases hs : ∃ k, 1 ≤ k ∧ k < i ∧ a k = i
-            · rw [← hv]; exact (ih i hin h).1 hs
-            · exfalso
-              have hs' : ∀ k, 1 ≤ k → k < i → a k ≠ i := fun k h1 h2 h3 => hs ⟨k, h1, h2, h3⟩
-              by_cases hc : ∃ k, 1 ≤ k ∧ k < i ∧ a k = i + 1
-              · have := ((ih i hin h).2 hs').2 hc
-                obtain ⟨k, k1, k2, k3⟩ := hc
-                have hin' : i + 1 = n := by omega
-                exact hno k k1 (by omega) (by omega)
-              · have := ((ih i hin h).2 hs').1 (fun k h1 h2 h3 => hc ⟨k, h1, h2, h3⟩)
-                omega
-        have h9 := occ j (n + 1) hj1 hj2 hj3 (Or.inl rfl)
-        have hle := extend ha n (n + 2) (by omega)
-          (fun i hi hin e => by have := occ i (n + 2) hi hin e (Or.inr rfl); omega)
-          (Or.inl ⟨by omega, fun ⟨j, h1, h2, h3⟩ => absurd h3 (hno j h1 h2)⟩)
-        have hne : a n ≠ n + 1 := by
-          intro e
-          have := ha.1.2.1 (show 1 ≤ j from hj1) (show 1 ≤ n by omega) (hj3.trans e.symm)
-          omega
-        omega
+      next => exact hge
+
+end OMA.P_oeis_a167152
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a167152.main := by
-  intro a ha n hn hno
-  exact (core ha n hn).2 hno
+  intro b hb
+  have he (n : ℕ) (hn : 1 ≤ n) : b n = P_oeis_a167152.a n := by
+    induction n using Nat.strong_induction_on with
+    | h n ih =>
+      have hh i (hi : 1 ≤ i) (hin : i < n) := ih i hin hi
+      exact le_antisymm
+        (hb.2 _ P_oeis_a167152.a_valid n hn fun i hi hin => (hh i hi hin).symm)
+        (P_oeis_a167152.a_earliest.2 _ hb.1 n hn hh)
+  intro n hn hup
+  have hp : ¬ P_oeis_a167152.past n n := by
+    rintro ⟨i, hi, hin, hie⟩
+    exact hup i hi hin ((he i hi).trans hie)
+  rw [he n (by omega), P_oeis_a167152.free hn hp]
+  constructor
+  · intro h
+    rw [if_neg]
+    rintro ⟨i, hi, hin, hie⟩
+    exact h i hi hin ((he i hi).trans hie)
+  · rintro ⟨i, hi, hin, hie⟩
+    rw [if_pos]
+    exact ⟨i, hi, hin, (he i hi).symm.trans hie⟩

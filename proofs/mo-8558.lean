@@ -1,153 +1,216 @@
 import OMAStatements.S_mo_8558
 
-open PowerSeries OMA.S_mo_8558
+namespace OMA.Proof_mo_8558
+
+open PowerSeries
+
 private abbrev PS := PowerSeries ℝ
+private noncomputable abbrev deriv := PowerSeries.derivative ℝ
 
-private theorem scaleCoeff (f : PS) (n k : ℕ) :
-    coeff n ((k : PS)*f) = (k:ℝ)*coeff n f := by
-  rw [← map_natCast (C : ℝ →+* PS), coeff_C_mul]
-
-private theorem diffCoeff (f : PS) (n k : ℕ) :
-    coeff (n+1) (f^k) * (n+1 : ℝ) =
-      (k:ℝ)*coeff n (f^(k-1)*derivative ℝ f) := by
-  rw [← coeff_derivative, derivative_pow, mul_assoc, scaleCoeff]
-
-private theorem lagrange (M φ : PS) (e : M = subst (X*M) φ) (n : ℕ) (f : PS) :
-    (n+1 : ℝ)*coeff (n+1) (subst (X*M) f) = coeff n (derivative ℝ f*φ^(n+1)) := by
-  classical
-  have hs : HasSubst (X*M) := .of_constantCoeff_zero' (by simp)
-  induction n using Nat.strong_induction_on generalizing f with
-  | h n ih =>
-    have mono (k : ℕ) (hk : k ≤ n) :
-        (n+1 : ℝ)*coeff (n+1) ((X*M)^(k+1)) =
-          (k+1 : ℝ)*coeff (n-k) (φ^(n+1)) := by
-      rw [mul_pow, coeff_X_pow_mul', if_pos (by omega)]
-      rw [show n+1-(k+1) = n-k by omega]
-      by_cases he : n=k
-      · subst n
-        simp only [Nat.sub_self,coeff_zero_eq_constantCoeff_apply,map_pow]
-        have c : M.constantCoeff = φ.constantCoeff := by
-          have h0 := congrArg (coeff 0) e
-          rw [coeff_subst' hs,finsum_eq_single (a:=0)] at h0
-          · simpa [smul_eq_mul] using h0
-          · intro i hi
-            simp [mul_pow,coeff_X_pow_mul',hi,smul_eq_mul]
-        rw [c]
-      · obtain ⟨r, hr⟩ : ∃ r : ℕ, n-k=r+1 := ⟨n-k-1, by omega⟩
-        have hn : n=k+r+1 := by omega
-        have L := ih r (by omega) (φ^(k+1))
-        rw [subst_pow hs, ← e, derivative_pow] at L
-        have prodId : (((k+1 : ℕ):PS)*φ^(k+1-1)*derivative ℝ φ)*φ^(r+1) =
-            ((k+1:ℕ):PS)*(φ^n*derivative ℝ φ) := by
-          rw [show k+1-1=k by omega, show n=k+(r+1) by omega,pow_add]
+/-- The coefficient change of variables on a monomial under \(P = X/Q\). -/
+private lemma coeff_subst_monomial (Q : PS) (hQ : constantCoeff Q = 1) (n j : ℕ) :
+    coeff n ((X * Q⁻¹) ^ j * (deriv (X * Q⁻¹) * Q ^ (n + 1))) = if j = n then 1 else 0 := by
+  have huv : Q⁻¹ * Q = 1 := PowerSeries.inv_mul_cancel Q (by simp [hQ])
+  rcases le_or_gt j n with hj | hj
+  · obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hj
+    have hfactor :
+        (X * Q⁻¹) ^ j * (deriv (X * Q⁻¹) * Q ^ (j + d + 1)) =
+          X ^ j * (deriv (X * Q⁻¹) * Q ^ (d + 1)) := by
+      rw [show j + d + 1 = j + (d + 1) by omega, pow_add, mul_pow]
+      calc
+        _ = X ^ j * (deriv (X * Q⁻¹) * Q ^ (d + 1)) * (Q⁻¹ * Q) ^ j := by
+          rw [mul_pow]
           ring
-        rw [prodId,scaleCoeff] at L
-        have R := diffCoeff φ r (n+1)
-        simp only [Nat.add_sub_cancel] at R
-        rw [hr]
-        push_cast at L R ⊢
-        apply mul_left_cancel₀ (show (r:ℝ)+1 ≠ 0 by positivity)
-        linear_combination ((n:ℝ)+1)*L - ((k:ℝ)+1)*R
-    rw [coeff_subst' hs]
-    rw [finsum_eq_sum_of_support_subset (fun d : ℕ => coeff d f • coeff (n+1) ((X*M)^d)) (s:=Finset.range (n+2)) (by
-      intro i hi
-      contrapose! hi
-      have hh : n+2 ≤ i := by simpa using hi
-      simp [Function.mem_support,mul_pow,coeff_X_pow_mul',show ¬i ≤ n+1 by omega])]
-    rw [Finset.sum_range_succ' _ (n+1)]
-    simp only [pow_zero,coeff_one, Nat.succ_ne_zero, if_false, smul_zero,add_zero,
-      smul_eq_mul,mul_zero,Finset.mul_sum,coeff_mul,Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
-    apply Finset.sum_congr rfl
-    intro k hk
-    have H := mono k (by simpa using Finset.mem_range.mp hk)
-    rw [coeff_derivative]
-    linear_combination coeff (k+1) f * H
+        _ = _ := by simp [huv]
+    rw [hfactor, coeff_X_pow_mul', if_pos (by omega), Nat.add_sub_cancel_left]
+    cases d with
+    | zero =>
+      simp [coeff_zero_eq_constantCoeff, Derivation.leibniz, hQ, smul_eq_mul]
+    | succ d =>
+      have hD : deriv (X * Q⁻¹) * Q ^ 2 = Q - X * deriv Q := by
+        simp only [Derivation.leibniz, derivative_X, derivative_inv', smul_eq_mul]
+        calc
+          _ = Q * (Q⁻¹ * Q) - X * deriv Q * (Q⁻¹ * Q) ^ 2 := by ring
+          _ = _ := by simp [huv]
+      have hpow : deriv (X * Q⁻¹) * Q ^ (d + 1 + 1) = Q ^ (d + 1) - X * (Q ^ d * deriv Q) := by
+        rw [show d + 1 + 1 = 2 + d by omega, pow_add, ← mul_assoc, hD, sub_mul, pow_succ]
+        ring
+      rw [if_neg (by omega), hpow, map_sub, coeff_succ_X_mul]
+      have hc := coeff_derivative (Q ^ (d + 1)) d
+      rw [derivative_pow, Nat.add_sub_cancel, mul_assoc] at hc
+      have hcast : (↑(d + 1) : PS) = C (↑(d + 1) : ℝ) := by simp
+      rw [hcast, coeff_C_mul] at hc
+      have hne : (↑(d + 1) : ℝ) ≠ 0 := by positivity
+      exact sub_eq_zero.mpr (mul_left_cancel₀ hne (by simpa [mul_comm] using hc.symm))
+  · rw [mul_pow, mul_assoc, coeff_X_pow_mul', if_neg (by omega), if_neg (by omega)]
 
-private noncomputable def geom : PS := mk 1
+/-- The factor \(P'Q^{n+1}\) makes coefficient extraction invariant under \(P = X/Q\). -/
+private lemma coeff_subst_change (Q H : PS) (hQ : constantCoeff Q = 1) (n : ℕ) :
+    coeff n (H.subst (X * Q⁻¹) * (deriv (X * Q⁻¹) * Q ^ (n + 1))) = coeff n H := by
+  let P : PS := X * Q⁻¹
+  let W := deriv P * Q ^ (n + 1)
+  have hP : HasSubst P := HasSubst.of_constantCoeff_zero'
+    (by simp only [P, map_mul, constantCoeff_X, zero_mul])
+  let S : PS →ₐ[ℝ] PS := substAlgHom hP
+  let T := mk (fun i ↦ coeff (i + (n + 1)) H)
+  have hH : H = X ^ (n + 1) * T + (trunc (n + 1) H : PS) :=
+    eq_X_pow_mul_shift_add_trunc _ _
+  have htrunc : S (trunc (n + 1) H : PS) =
+      ∑ j ∈ Finset.range (n + 1), C (coeff j H) * P ^ j := by
+    change substAlgHom hP (trunc (n + 1) H : PS) = _
+    rw [substAlgHom_coe, Polynomial.aeval_def, eval₂_trunc_eq_sum_range]
+    rfl
+  change coeff n (H.subst P * W) = _
+  rw [← coe_substAlgHom hP]
+  change coeff n (S H * W) = _
+  conv_lhs => rw [hH]
+  simp only [map_add, map_mul, map_pow, show S X = P from substAlgHom_X hP, htrunc, add_mul]
+  have htail : coeff n (P ^ (n + 1) * S T * W) = 0 := by
+    simp [P, mul_pow, mul_assoc, coeff_X_pow_mul']
+  rw [htail, zero_add, Finset.sum_mul, map_sum]
+  simp_rw [mul_assoc, coeff_C_mul]
+  change ∑ j ∈ Finset.range (n + 1), coeff j H *
+    coeff n ((X * Q⁻¹) ^ j * (deriv (X * Q⁻¹) * Q ^ (n + 1))) = coeff n H
+  simp_rw [coeff_subst_monomial Q hQ, mul_ite, mul_one, mul_zero]
+  simp
 
-private noncomputable def phi (a : ℝ) : PS := C a*X*geom^2 + geom
+private lemma coeff_binomial (k m : ℕ) :
+    coeff k ((1 + X : PS) ^ m) = (m.choose k : ℝ) := by
+  have h := Polynomial.coeff_one_add_X_pow ℝ m k
+  rw [← Polynomial.coeff_coe, Polynomial.coe_pow, Polynomial.coe_add,
+    Polynomial.coe_one, Polynomial.coe_X] at h
+  exact h
 
-private theorem phi_zero (a : ℝ) : constantCoeff (phi a) = 1 := by
-  simp [phi,geom]
-
-private theorem phiIdentity (a : ℝ) : phi a*(1-X)^2 = 1-X+C a*X := by
-  have E : geom*(1-X)=1 := mk_one_mul_one_sub_eq_one ℝ
-  calc
-    _ = C a*X*(geom*(1-X))^2 + (geom*(1-X))*(1-X) := by unfold phi; ring
-    _ = _ := by rw [E]; ring
-
-private theorem fixed (M : PS) (a : ℝ) :
-    M*(1-X*M)^2=1-X*M+C a*(X*M) ↔ M = subst (X*M) (phi a) := by
-  have hs : HasSubst (X*M) := .of_constantCoeff_zero' (by simp)
-  let S : PS →ₐ[ℝ] PS := substAlgHom hs
-  have SX : S X = X*M := by simpa only [S,coe_substAlgHom] using (subst_X (R:=ℝ) hs)
-  have SC : S (C a) = C a := by simpa only [C_eq_algebraMap] using S.commutes a
-  have E := congrArg S (phiIdentity a)
-  simp only [map_mul,map_add,map_sub,map_one,map_pow,SX,SC] at E
-  have nz : 1-X*M ≠ 0 := by
-    intro h
-    have := congrArg (constantCoeff (R:=ℝ)) h
-    simpa using this
-  rw [← coe_substAlgHom hs]
-  change _ ↔ M = S (phi a)
-  rw [← E, mul_left_inj' (pow_ne_zero 2 nz)]
-
-private theorem existsFixed (a : ℝ) : ∃ M : PS, M = subst (X*M) (phi a) := by
-  let P : PS := X*(phi a)⁻¹
-  have h0 : P.constantCoeff = 0 := by simp [P]
-  have h1 : P.coeff 1 = 1 := by
-    rw [show P=X^1*(phi a)⁻¹ by simp [P],coeff_X_pow_mul']
-    simp [phi_zero]
-  have hu : IsUnit (P.coeff 1) := h1 ▸ isUnit_one
-  let H := substInvOfIsUnit P hu
-  have hs : HasSubst H := HasSubst.substInvOfIsUnit _ _
-  let S : PS →ₐ[ℝ] PS := substAlgHom hs
-  have SX : S X = H := by simpa only [S,coe_substAlgHom] using (subst_X (R:=ℝ) hs)
-  have SP : S P = X := by simpa only [S,H,coe_substAlgHom] using (subst_substInvOfIsUnit_right P h0 hu)
-  have eq : P*phi a = X := by
-    dsimp [P]
-    rw [mul_assoc,PowerSeries.inv_mul_cancel _ (by simp [phi_zero]),mul_one]
-  have E := congrArg S eq
-  simp only [map_mul,SP,SX] at E
-  refine ⟨S (phi a), ?_⟩
-  rw [E]
-  exact congrFun (coe_substAlgHom hs) _
-
-private theorem binCoeffs (a : ℝ) (k : ℕ) :
-    coeff k (phi a^(k+1)) =
-      ∑ l ∈ Finset.range (k+1), ((2*k).choose (k-l):ℝ)*((k+1).choose l:ℝ)*a^l := by
-  unfold phi
-  rw [add_pow,map_sum,Finset.sum_range_succ]
-  have term (l : ℕ) (hl : l ≤ k+1) :
-      (C a*X*geom^2)^l * geom^(k+1-l) * ((k+1).choose l : PS) =
-        X^l*(C (a^l*((k+1).choose l:ℝ))*geom^(k+l+1)) := by
-    simp only [map_mul,map_pow,map_natCast,mul_pow,← pow_mul]
-    rw [show k+l+1 = 2*l+(k+1-l) by omega,pow_add]
-    ring
-  simp only [term (k+1) le_rfl,coeff_X_pow_mul',show ¬k+1 ≤ k by omega,if_false,add_zero]
-  refine Finset.sum_congr rfl fun l hl => ?_
-  have h := Finset.mem_range.mp hl
-  rw [term l (by omega), coeff_X_pow_mul',if_pos (by omega),coeff_C_mul]
-  simp only [geom,mk_one_pow_eq_mk_choose_add,coeff_mk]
-  rw [show k+l+(k-l)=2*k by omega,← Nat.choose_symm (show k+l ≤ 2*k by omega),
-    show 2*k-(k+l)=k-l by omega]
+private lemma coeff_moment (a : ℝ) (k : ℕ) :
+    coeff k ((1 + X : PS) ^ (2 * k) * (1 + C a * X) ^ (k + 1)) =
+      OMA.S_mo_8558.moment a k * (k + 1) := by
+  have hbin (m j : ℕ) : coeff j ((1 + C a * X : PS) ^ m) = (m.choose j : ℝ) * a ^ j := by
+    have h := coeff_rescale ((1 + X : PS) ^ m) a j
+    rw [map_pow, map_add, map_one, rescale_X, coeff_binomial] at h
+    exact h.trans (mul_comm _ _)
+  unfold OMA.S_mo_8558.moment
+  rw [div_mul_cancel₀ _ (by positivity), mul_comm, coeff_mul,
+    Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk]
+  simp_rw [hbin, coeff_binomial]
+  apply Finset.sum_congr rfl
+  intro j hj
   ring
 
-private theorem forward (M : PS) (a : ℝ) (e : M = subst (X*M) (phi a)) (k : ℕ) :
-    coeff k M = moment a k := by
-  have R := lagrange M (phi a) e k X
-  rw [subst_X (.of_constantCoeff_zero' (by simp)),derivative_X,one_mul] at R
-  rw [show X*M=X^1*M by simp,coeff_X_pow_mul,binCoeffs] at R
-  unfold moment
-  apply (eq_div_iff (by positivity)).2
-  linarith
+private lemma subst_cancel {P U : PS} (R : PS) (hP : HasSubst P) (hU : HasSubst U)
+    (hUP : U.subst P = (X : PS)) : PowerSeries.subst P (R.subst U : PS) = R := by
+  calc
+    _ = R.subst (U.subst P : PS) :=
+      subst_comp_subst_apply (R := ℝ) (S := ℝ) (T := ℝ) (υ := Unit) hU hP R
+    _ = R := (congrArg (fun t : PS ↦ R.subst t) hUP).trans (X_subst R)
+
+/-- The transformation \(F = U/(1+U)\) gives \(U = X(1+U)^2(1+aU)\). -/
+private lemma exists_moment_series (a : ℝ) :
+    ∃ G : PS, G * (1-X * G) ^ 2 = 1-X * G + C a * (X * G) ∧
+      ∀ k, coeff k G = OMA.S_mo_8558.moment a k := by
+  let A : PS := 1 + X
+  let B : PS := 1 + C a * X
+  let Q := A ^ 2 * B
+  let P : PS := X * Q⁻¹
+  let V := A⁻¹
+  let R : PS := X * V
+  have hQ : constantCoeff Q = 1 := by simp [Q, A, B]
+  have hA : constantCoeff A = 1 := by simp [A]
+  have hP : constantCoeff P = 0 := by simp only [P, map_mul, constantCoeff_X, zero_mul]
+  have hPsub : HasSubst P := HasSubst.of_constantCoeff_zero' hP
+  have hP1 : IsUnit (coeff 1 P) := by
+    simp [P, coeff_succ_X_mul, coeff_zero_eq_constantCoeff, hQ]
+  let U := P.substInvOfIsUnit hP1
+  have hU : constantCoeff U = 0 := constantCoeff_substInvOfIsUnit P hP1
+  have hUsub : HasSubst U := HasSubst.of_constantCoeff_zero' hU
+  have hPU : P.subst U = X := subst_substInvOfIsUnit_right P hP hP1
+  have hUP : U.subst P = X := subst_substInvOfIsUnit_left P hP hP1
+  let F : PS := R.subst U
+  have hFP : F.subst P = R := subst_cancel R hPsub hUsub hUP
+  have hF : constantCoeff F = 0 := by
+    change constantCoeff (R.subst U) = 0
+    have hR : constantCoeff R = 0 := by
+      simp only [R, map_mul, constantCoeff_X, zero_mul]
+    exact constantCoeff_subst_eq_zero hU R hR
+  let G : PS := mk (fun k ↦ coeff (k + 1) F)
+  have hFG : F = X * G := by
+    simpa only [hF, map_zero, add_zero] using eq_X_mul_shift_add_const F
+  have hVA : V * A = 1 := PowerSeries.inv_mul_cancel A (by simp [hA])
+  have hRV : 1 - R = V := by
+    change 1 - X * V = V
+    linear_combination -hVA
+  have hRB : 1 - R + C a * R = V * B := by
+    rw [hRV]
+    dsimp [R, B]
+    ring
+  have hPQ : P * Q = X := by
+    rw [show P = X * Q⁻¹ by rfl, mul_assoc, PowerSeries.inv_mul_cancel Q (by simp [hQ]), mul_one]
+  have hModel : R * (1-R) ^ 2 = P * (1-R + C a * R) := by
+    rw [hRB, hRV]
+    apply mul_right_cancel₀ (show Q ≠ 0 from fun h ↦ by simp [h, map_zero] at hQ)
+    calc
+      (R * V ^ 2) * Q = X * (V * B) * (V * A) ^ 2 := by
+        dsimp [R, Q]
+        ring
+      _ = (P * (V * B)) * Q := by
+        rw [hVA, one_pow, mul_one, ← hPQ]
+        ring
+  refine ⟨G, ?_, ?_⟩
+  · have hh := congrArg (substAlgHom hUsub : PS →ₐ[ℝ] PS) hModel
+    have hC : substAlgHom hUsub (C a) = C a := by
+      rw [coe_substAlgHom, subst_C]
+      rfl
+    simp only [map_mul, map_pow, map_sub, map_add, map_one, hC] at hh
+    simp only [coe_substAlgHom] at hh
+    change F * (1 - F) ^ 2 = P.subst U * (1 - F + C a * F) at hh
+    rw [hPU, hFG] at hh
+    apply mul_left_cancel₀ (X_ne_zero (R := ℝ))
+    rwa [← mul_assoc]
+  · intro k
+    have hDR : deriv R = V ^ 2 := by
+      change deriv (X * A⁻¹) = V ^ 2
+      simp only [Derivation.leibniz, derivative_X, derivative_inv', smul_eq_mul, mul_one]
+      change X * (-V ^ 2 * deriv A) + V = V ^ 2
+      have hDA : deriv A = 1 := by simp [A]
+      rw [hDA]
+      linear_combination -V * hVA
+    have hweight : deriv R * Q ^ (k + 1) = A ^ (2 * k) * B ^ (k + 1) := by
+      rw [hDR, show Q = A ^ 2 * B by rfl, mul_pow, ← pow_mul,
+        show 2 * (k + 1) = 2 + 2 * k by omega, pow_add]
+      calc
+        _ = (V * A) ^ 2 * (A ^ (2 * k) * B ^ (k + 1)) := by
+          rw [mul_pow]
+          ring
+        _ = _ := by simp [hVA]
+    have hc := coeff_subst_change Q (deriv F) hQ k
+    change coeff k ((deriv F).subst P * (deriv P * Q ^ (k + 1))) = _ at hc
+    rw [← mul_assoc, ← derivative_subst hPsub, hFP, hweight, coeff_moment,
+      coeff_derivative, hFG, coeff_succ_X_mul] at hc
+    exact (mul_right_cancel₀ (by positivity : (k + 1 : ℝ) ≠ 0) hc).symm
+
+private lemma moment_series_unique (a : ℝ) (G H : PS)
+    (hG : G * (1-X * G) ^ 2 = 1-X * G + C a * (X * G))
+    (hH : H * (1-X * H) ^ 2 = 1-X * H + C a * (X * H)) : G = H := by
+  let L : PS := 1 - 2 * X * (G + H) + X ^ 2 * (G ^ 2 + G * H + H ^ 2) + X - C a * X
+  have hL : constantCoeff L = 1 := by
+    simp only [L, map_add, map_sub, map_mul, map_pow, map_one, constantCoeff_X, zero_mul,
+      mul_zero, zero_pow (by decide : (2 : ℕ) ≠ 0), sub_zero, add_zero]
+  have hfactor : (G-H) * L = 0 := by
+    dsimp [L]
+    linear_combination hG - hH
+  exact sub_eq_zero.mp ((mul_eq_zero.mp hfactor).resolve_right (fun h ↦ by
+    simp [h, map_zero] at hL))
+
+end OMA.Proof_mo_8558
+
+open PowerSeries OMA.Proof_mo_8558
 
 theorem OMA.solution : type_of% @OMA.S_mo_8558.main := by
-  intro a M
-  rw [fixed]
+  intro a G
+  obtain ⟨H, hH, hcoeff⟩ := exists_moment_series a
   constructor
-  · exact forward M a
-  · intro h
-    obtain ⟨N,e⟩ := existsFixed a
-    have : M=N := by ext k; rw [h,forward _ _ e]
-    rwa [this]
+  · intro hG
+    rw [moment_series_unique a G H hG hH]
+    exact hcoeff
+  · intro hG
+    have h : G = H := PowerSeries.ext fun k ↦ (hG k).trans (hcoeff k).symm
+    rwa [h]
