@@ -1,5 +1,8 @@
 import OMAStatements.S_mo_437415
 import Mathlib
+set_option maxRecDepth 5000 in
+set_option maxHeartbeats 4000000 in
+section
 
 /-!
 # A symmetric matrix of ternary quadrics whose octic determinant does not split
@@ -33,8 +36,6 @@ the modular certificate with the actual matrix of polynomial cofactors.
 
 section
 namespace Surface437415.Cert
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def input : Array ℕ := #[
 2242252730545,
 1562644126142,
@@ -45,8 +46,6 @@ def input : Array ℕ := #[
 2412332160055,
 2407131028541,
 3460241491329]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def torig : Array ℕ := #[
 303542718548297673764635505085008336711636474861415350749646332047629539557068128566,
 38853467974182102241873344650881067099089468782261164895954730502096581063304720456448,
@@ -90,8 +89,6 @@ def torig : Array ℕ := #[
 42738719616556128727059129484164877084497134765168781721302926402032457601968287425536,
 940980673803654905515995101269651691800860737529555888237843487665789682637354139650,
 120445526246867827906047372962515416550510174403783153694443966421221079377581329875200]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def pivotInv : Array ℕ := #[
 14522028551936829822201566028892465155552084974229363993311101195968445458634091730266332,
 7555788360557045091833440889556987249870370576128994509684107250674459981985587359878791,
@@ -135,14 +132,10 @@ def pivotInv : Array ℕ := #[
 9063570157675670395210652614923163820380936793806515780851456137253392839954947025273692,
 19720601508851663974913067715002463138728547655450739231065046346483385655948723385860249,
 8338126337535375554875797821825978599614813186737111362803991684389487640572032177360445]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def nulls : Array ℕ := #[
 31920731115409984604975659805347662257547752471688606196608022314707275180682725741550019,
 4076643354725652059246035528485256132491153504366592849890441130071536256005495663456524842,
 521499693595966724509108410781785521413240565285857177500002597117172331456355567758792862267]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def ginv : Array ℕ := #[
 22603833037010014752515020556498,
 23380342873675945020338551146385,
@@ -159,8 +152,6 @@ def ginv : Array ℕ := #[
 12608003936290264273997502697422,
 9950029809944015159799806374313,
 25430530307344984803930660463815]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def us : Array ℕ := #[
 4278621226418751331229795404875,
 1925002852658965557290027626068,
@@ -177,8 +168,6 @@ def us : Array ℕ := #[
 15730410504663720050184524287133,
 10200901132708419631100069160672,
 7523355484584013025855868755213]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def vs : Array ℕ := #[
 23819306103760075617219305948036,
 24752928134572715268835681737110,
@@ -195,8 +184,6 @@ def vs : Array ℕ := #[
 20719738073257873511889212099778,
 14062276412220131035681934765114,
 10369010709793474898752854058583]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def uvs : Array ℕ := #[
 17963161060031145277368610656477,
 29507542932137794586520517301852,
@@ -213,8 +200,6 @@ def uvs : Array ℕ := #[
 10472364526697815103337617542492,
 7930331402316807688994472552747,
 11752442657417548038939591442993]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def vus : Array ℕ := #[
 20136346193251310219051101540880,
 7780987863451851414606729237395,
@@ -231,8 +216,6 @@ def vus : Array ℕ := #[
 21619578935842670822716390780747,
 29937377394233786603774239658379,
 14193110758095051521926596710820]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def ks : Array ℕ := #[
 29835007785238378345473457647949,
 21978587844373398699833041339081,
@@ -249,8 +232,6 @@ def ks : Array ℕ := #[
 21111027253793394037844100370577,
 10253149295153045896716928817056,
 29817588705716686619725678338829]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def turn1 : Array ℕ := #[
 12088217773323666831930242555399,
 18576528253374490263508600640009,
@@ -267,8 +248,6 @@ def turn1 : Array ℕ := #[
 3994938766294019761554690659739,
 13969192465417264463574001109303,
 24283717659468269698125038889010]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def other : Array ℕ := #[
 28301129789635147764694312982482,
 5605472681831968636194261216266,
@@ -285,8 +264,6 @@ def other : Array ℕ := #[
 27102248587412692683622004899879,
 22066925159570615146108884084447,
 30652074963348040726647729947689]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def turn2 : Array ℕ := #[
 17859616280150931803343123768264,
 17250544870340263245012212400704,
@@ -303,8 +280,6 @@ def turn2 : Array ℕ := #[
 7998284588726014997632451062558,
 31481273033907510179472393871832,
 14350725663232697287637631930816]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def turn3 : Array ℕ := #[
 25168447302635861357695851883174,
 15916642806934097154689213830326,
@@ -321,8 +296,6 @@ def turn3 : Array ℕ := #[
 22652699617737210570684005716246,
 24331519278203466152143911472037,
 1308571034000207666350712573193]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def turn4 : Array ℕ := #[
 7134128076851496549328108089248,
 6129534461529326447202625974489,
@@ -339,8 +312,6 @@ def turn4 : Array ℕ := #[
 16928972420709583830979947433521,
 12110602434921403779319058305093,
 29655266598081184291454763100450]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def stack : Array ℕ := #[
 29835007785238378345473457647949,
 21978587844373398699833041339081,
@@ -357,8 +328,6 @@ def stack : Array ℕ := #[
 25168447302635861357695851883174,
 15916642806934097154689213830326,
 7134128076851496549328108089248]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def stackInv : Array ℕ := #[
 12243929602977026094494756286948,
 13788556570218884520779468606506,
@@ -375,44 +344,18 @@ def stackInv : Array ℕ := #[
 28356450247154041938018520831800,
 25198475089470623036851678638156,
 4817380261877061223831122352302]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def chosenRows : Array ℕ := #[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,36,37,38,39,40,41,42,43,48,49]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def wordChoice : Array ℕ := #[0,0,0,0,1,1,1,1,2,3,3,3,4,4,5]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def rowChoice : Array ℕ := #[0,1,2,3,0,1,2,3,0,0,1,2,0,1,0]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def x2 : Array ℕ := #[0,0,0,1,1,2]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def y2 : Array ℕ := #[0,1,2,0,1,0]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def x4 : Array ℕ := #[0,0,0,0,0,1,1,1,1,2,2,2,3,3,4]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def y4 : Array ℕ := #[0,1,2,3,4,0,1,2,3,0,1,2,0,1,0]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def x8 : Array ℕ := #[0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,1,1,2,2,2,2,2,2,2,3,3,3,3,3,3,4,4,4,4,4,5,5,5,5,6,6,6,7,7,8]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def y8 : Array ℕ := #[0,1,2,3,4,5,6,7,8,0,1,2,3,4,5,6,7,0,1,2,3,4,5,6,0,1,2,3,4,5,0,1,2,3,4,0,1,2,3,0,1,2,0,1,0]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def upperRow : Array ℕ := #[0,0,0,1,1,1,2,2,3]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def upperCol : Array ℕ := #[1,2,3,1,2,3,2,3,3]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def slot : Array ℕ := #[9,0,1,2,0,3,4,5,1,4,6,7,2,5,7,8]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def perms : Array ℕ := #[32896,16640,32769,257,16386,130]
 end Surface437415.Cert
 end
@@ -421,68 +364,32 @@ section
 namespace Surface437415.Cert
 open Matrix
 open scoped BigOperators
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 abbrev F := ZMod 101
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 instance : Fact (Nat.Prime 101) := ⟨by decide⟩
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def get (t : Array ℕ) (i : ℕ) := (t[i]?).getD 0
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def digit (s j : ℕ) := (s/128^j)%128
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def entry (t : Array ℕ) (i j : ℕ) := digit (get t i) j
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def eye (i j : ℕ) := if i=j then 1 else 0
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def addEntry (A B : ℕ→ℕ→ℕ) (i j : ℕ) := A i j + B i j
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def asMatrix {n m : ℕ} (f : ℕ→ℕ→ℕ) : Matrix (Fin n) (Fin m) F := fun i j=> f i j
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def arrayMatrix {n m : ℕ} (t : Array ℕ) : Matrix (Fin n) (Fin m) F := asMatrix (entry t)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def total (f : ℕ→ℕ) : ℕ→ℕ
   | 0 => 0
   | n+1 => total f n+f n
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem total_eq (f : ℕ→ℕ) (n : ℕ) : total f n = ∑ j ∈ Finset.range n, f j := by
   induction n with
   | zero => simp [total]
   | succ n ih => simp [total,ih,Finset.sum_range_succ]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def each (n : ℕ) (f : ℕ→Bool) := (List.range n).all f
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem each_at {n : ℕ} {f : ℕ→Bool} (h : each n f=true) (i : Fin n) : f i=true :=
   List.all_eq_true.mp h i (List.mem_range.mpr i.isLt)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def vecCheck (m : ℕ) (L R : ℕ→ℕ) := each m (fun j=>L j%101==R j%101)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def eqCheck (n m : ℕ) (L R : ℕ→ℕ→ℕ) := each n (fun i=>vecCheck m (L i) (R i))
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def product (k : ℕ) (a b : ℕ→ℕ→ℕ) (i j : ℕ) := total (fun l=>a i l*b l j) k
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem checked_eq {n m : ℕ} (a b : ℕ→ℕ→ℕ) (h : eqCheck n m a b=true) :
     asMatrix (n:=n) (m:=m) a=asMatrix b := by
   ext i j
   exact (ZMod.natCast_eq_natCast_iff' _ _ _).mpr (beq_iff_eq.mp (each_at (each_at h i) j))
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem cast_product {n m : ℕ} (k : ℕ) (a b : ℕ→ℕ→ℕ) :
     asMatrix (n:=n) (m:=m) (product k a b) = asMatrix a * asMatrix (n:=k) b := by
   ext i j
@@ -490,85 +397,45 @@ theorem cast_product {n m : ℕ} (k : ℕ) (a b : ℕ→ℕ→ℕ) :
   rw [total_eq,←Fin.sum_univ_eq_sum_range]
   push_cast
   rfl
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem cast_eye (n : ℕ) : asMatrix (n:=n) (m:=n) eye=1 := by
   ext i j
   simp [asMatrix,eye,Matrix.one_apply,Fin.ext_iff,apply_ite]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem cast_add {n m : ℕ} (a b : ℕ→ℕ→ℕ) :
     asMatrix (n:=n) (m:=m) (addEntry a b)=asMatrix a+asMatrix b := by
   ext i j
   exact Nat.cast_add _ _
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem cast_zero (n m : ℕ) : asMatrix (n:=n) (m:=m) (fun _ _=>0)=0 := by ext; simp [asMatrix]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def idx (d i j : ℕ) := i*(d+1) - i*(i-1)/2 + j
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def pairIndex (i j : ℕ) := idx 8 (get x4 i+get x4 j) (get y4 i+get y4 j)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def hankel (r i j : ℕ) := entry nulls r (pairIndex i j)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def gEntry := addEntry (addEntry (hankel 0) (hankel 1)) (hankel 2)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def hMat (r : ℕ) : Matrix (Fin 15) (Fin 15) F := asMatrix (hankel r)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def gMat : Matrix (Fin 15) (Fin 15) F := asMatrix gEntry
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 abbrev m15 (t : Array ℕ) : Matrix (Fin 15) (Fin 15) F := arrayMatrix t
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 abbrev w42 (t : Array ℕ) : Matrix (Fin 42) (Fin 42) F := arrayMatrix t
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem Gdef : gMat=hMat 0+hMat 1+hMat 2 := by rw [gMat,gEntry,cast_add,cast_add]; rfl
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem checked_mul {n m : ℕ} (k : ℕ) (a b c : ℕ→ℕ→ℕ)
     (ok : eqCheck n m (product k a b) c=true) :
     asMatrix (n:=n) (m:=k) a * asMatrix (m:=m) b=asMatrix c := by
   rw [←cast_product]
   exact checked_eq _ _ ok
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem pivot_right_inverse : w42 torig * w42 pivotInv=1 := by
   rw [←cast_eye 42]
   exact checked_mul _ _ _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem nullity_relation :
     (arrayMatrix torig : Matrix (Fin 42) (Fin 45) F) *
     (arrayMatrix nulls : Matrix (Fin 3) (Fin 45) F)ᵀ=0 := by
   rw [←cast_zero 42 3]
   exact checked_mul 45 (entry torig) (fun i j=>entry nulls j i) _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem null_identity :
     asMatrix (n:=3) (m:=3) (fun i j=>entry nulls i (42+j))=1 := by
   rw [←cast_eye 3]
   exact checked_eq _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem g_left_inverse : m15 ginv * gMat=1 := by
   rw [←cast_eye 15]
   exact checked_mul _ _ _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem g_u : gMat * m15 us=hMat 1 := checked_mul _ _ _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem g_v : gMat * m15 vs=hMat 2 := checked_mul _ _ _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem commutator : m15 ks=m15 us*m15 vs-m15 vs*m15 us := by
   have hUV : m15 us*m15 vs=m15 uvs := checked_mul _ _ _ _ (by decide +kernel)
   have hVU : m15 vs*m15 us=m15 vus := checked_mul _ _ _ _ (by decide +kernel)
@@ -576,31 +443,15 @@ theorem commutator : m15 ks=m15 us*m15 vs-m15 vs*m15 us := by
   change asMatrix (entry ks)+asMatrix (entry vus)=asMatrix (n:=15) (m:=15) (entry uvs)
   rw [←cast_add]
   exact checked_eq _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem t1 : m15 ks*m15 us=m15 turn1 := checked_mul _ _ _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem tv : m15 ks*m15 vs=m15 other := checked_mul _ _ _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem t2 : m15 turn1*m15 us=m15 turn2 := checked_mul _ _ _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem t3 : m15 turn2*m15 us=m15 turn3 := checked_mul _ _ _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem t4 : m15 turn3*m15 us=m15 turn4 := checked_mul _ _ _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem stack_inverse : m15 stackInv*m15 stack=1 := by
   rw [←cast_eye 15]
   exact checked_mul _ _ _ _ (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def powerChoice (k : ℕ) := #[ks,turn1,other,turn2,turn3,turn4][k]?.getD #[]
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem stack_rows (i j : Fin 15) : m15 stack i j =
     (entry (powerChoice (get wordChoice i)) (get rowChoice i) j : F) := by
   have h : asMatrix (n:=15) (m:=15) (entry stack) =
@@ -775,33 +626,17 @@ def standardLayout (d n : ℕ) (hb : ∀ i : Fin n, (pairAt d i).1+(pairAt d i).
   ⟨fun i => pairAt d i,hb,fun {_ _} h => hd _ _ h⟩
 
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def layout2 : Layout 2 6 := standardLayout _ _ (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def layout4 : Layout 4 15 := standardLayout _ _ (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def layout6 : Layout 6 28 := standardLayout _ _ (by decide +kernel) (by decide +kernel)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def layout8 : Layout 8 45 := standardLayout _ _ (by decide +kernel) (by decide +kernel)
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def idx (d i j : ℕ) : ℕ := i*(d+1)-i*(i-1)/2+j
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def index44Nat (i j : Fin 15) : ℕ :=
   idx 8 ((pairAt 4 i).1+(pairAt 4 j).1) ((pairAt 4 i).2+(pairAt 4 j).2)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def index44 (i j : Fin 15) : Fin 45 :=
   ⟨index44Nat i j, (by decide +kernel : ∀ i j : Fin 15, index44Nat i j < 45) i j⟩
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem index44_exp (i j : Fin 15) : layout8.exp (index44 i j) = layout4.exp i + layout4.exp j := by
   have middle : ∀ i j : Fin 15, let p := pairAt 4 i; let q := pairAt 4 j
     let r := pairAt 8 (index44 i j)
@@ -813,8 +648,6 @@ theorem index44_exp (i j : Fin 15) : layout8.exp (index44 i j) = layout4.exp i +
   simp only [triple,Finsupp.single_add,layout4,standardLayout]
   ac_rfl
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem weighted_monomial {K : Type*} [Field K] (r : Fin 45 → K)
     (m : Fin 45) (a : K) :
     ∑ k, r k * layout8.coords (monomial (layout8.exp m) a) k = r m*a := by
@@ -822,8 +655,6 @@ theorem weighted_monomial {K : Type*} [Field K] (r : Fin 45 → K)
   simp only [coeff_monomial,layout8.exp_injective.eq_iff,mul_ite,mul_zero]
   simp
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 /-- A contraction of the coefficients of a quartic times a monomial is the
 appropriate row of its associated catalecticant applied to its quartic vector. -/
 theorem contraction {K : Type*} [Field K] (r : Fin 45 → K) (f : S K 4) (j : Fin 15) :
@@ -1779,52 +1610,30 @@ end
 section
 namespace Surface437415.Cert
 open Matrix MvPolynomial Surface437415.Graded Surface437415.Family
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def params : Matrix (Fin 9) (Fin 6) F := arrayMatrix input
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def pickK (i : Fin 42) : Fin 9 := ⟨get chosenRows i/6,(by decide +kernel :
     ∀i : Fin 42, get chosenRows i/6<9) i⟩
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def pickJ (i : Fin 42) : Fin 6 := ⟨get chosenRows i%6,Nat.mod_lt _ (by decide)⟩
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab9 (t : Array ℕ) : Matrix (Fin 9) (Fin 45) F := arrayMatrix t
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 abbrev tab42 (t : Array ℕ) : Matrix (Fin 42) (Fin 45) F := arrayMatrix t
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def fastDet3 {K : Type*} [CommRing K] (A : Matrix (Fin 3) (Fin 3) K) :=
   A 0 0 * A 1 1 * A 2 2 - A 0 0 * A 1 2 * A 2 1
       - A 0 1 * A 1 0 * A 2 2 + A 0 1 * A 1 2 * A 2 0
       + A 0 2 * A 1 0 * A 2 1 - A 0 2 * A 1 1 * A 2 0
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 def fastCof {K : Type*} [CommRing K] (q : Fin 9→K) (k : Fin 9) := let i := (slots k).1; let j := (slots k).2
   (-1:K)^(i.val+j.val) * fastDet3 ((matrixOf q).submatrix i.succAbove j.succAbove)
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem fast_cof {K : Type*} [CommRing K] (q : Fin 9→K) (k : Fin 9) : cof q k = fastCof q k := by
   rw [cof,Matrix.adjugate_fin_succ_eq_det_submatrix,Matrix.det_fin_three]
   rfl
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem matrixOf_map {K J : Type*} [CommRing K] [CommRing J] (h : K→+*J) (q : Fin 9→K) :
     h.mapMatrix (matrixOf q) = matrixOf (fun i=>h (q i)) := by
   ext i j
   fin_cases i <;> fin_cases j <;> first | rfl | exact h.map_zero
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem map_cof {K J : Type*} [CommRing K] [CommRing J] (h : K→+*J) (q : Fin 9→K) (j : Fin 9) :
     h (cof q j) = cof (fun i=>h (q i)) j := by
   have hh := congrFun (congrFun (h.map_adjugate (matrixOf q)) (slots j).2) (slots j).1
   rw [matrixOf_map] at hh
   exact hh
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem form_value (i : Fin 9) (s : Fin 45) :
     eval (pnt s) (form params i) = tab9 quadEval i s := by
   have eq : (params : Matrix (Fin 9) (Fin 6) F) * arrayMatrix vals2 = tab9 quadEval :=
@@ -1832,8 +1641,6 @@ theorem form_value (i : Fin 9) (s : Fin 45) :
   have e := congrFun (congrFun eq i) s
   change (∑ k,params i k * (arrayMatrix vals2 : Matrix (Fin 6) (Fin 45) F) k s) = _ at e
   simpa only [form,map_sum,mono2] using e
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem cof_value (i : Fin 9) (s : Fin 45) :
     eval (pnt s) (cof (form params) i) = tab9 cofEval i s := by
   rw [map_cof]
@@ -1841,8 +1648,6 @@ theorem cof_value (i : Fin 9) (s : Fin 45) :
   apply (ZMod.val_injective 101)
   exact (by decide +kernel : ∀i : Fin 9, ∀s : Fin 45,
     (fastCof (fun k=>tab9 quadEval k s) i).val=(tab9 cofEval i s).val) i s
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem row_value (i : Fin 42) (s : Fin 45) :
     eval (pnt s) (Family.row params (pickK i) (pickJ i)) = tab42 rowEval i s := by
   change (eval (pnt s)) (cof (form params) (pickK i) * monomial (layout2.exp (pickJ i)) (1 : F)) = _
@@ -1850,8 +1655,6 @@ theorem row_value (i : Fin 42) (s : Fin 45) :
   apply (ZMod.val_injective 101)
   exact (by decide +kernel : ∀i : Fin 42, ∀s : Fin 45,
     (tab9 cofEval (pickK i) s * (arrayMatrix vals2 : Matrix (Fin 6) (Fin 45) F) (pickJ i) s).val=(tab42 rowEval i s).val) i s
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 2000000 in
 theorem all_values (i : Fin 42) (s : Fin 45) :
     eval (pnt s) (Family.row params (pickK i) (pickJ i)) =
       ∑ j, W0 i j * (arrayMatrix vals8 : Matrix (Fin 45) (Fin 45) F) j s := by
@@ -1937,16 +1740,12 @@ section
 open MvPolynomial Matrix TrivSqZeroExt
 namespace Surface437415.Family
 noncomputable section
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 5000 in
 private theorem det_exp {R : Type*} [CommRing R] (q : Fin 9 → R) :
     (matrixOf q).det = -q 0*q 0*q 6*q 8 + q 0*q 0*q 7*q 7 + 2*q 0*q 1*q 4*q 8 + (-2)*q 0*q 1*q 5*q 7 + (-2)*q 0*q 2*q 4*q 7 + 2*q 0*q 2*q 5*q 6 + -q 1*q 1*q 3*q 8 + q 1*q 1*q 5*q 5 + 2*q 1*q 2*q 3*q 7 + (-2)*q 1*q 2*q 4*q 5 + -q 2*q 2*q 3*q 6 + q 2*q 2*q 4*q 4 := by
   rw [Matrix.det_succ_row_zero]
   simp [Fin.sum_univ_four,Matrix.det_fin_three,Matrix.submatrix_apply,Fin.succAbove,matrixOf]
   ring
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 5000 in
 private def cof_exp {R : Type*} [CommRing R] (q : Fin 9 → R) : Fin 9 → R :=
   ![-q 0*q 6*q 8 + q 0*q 7*q 7 + q 1*q 4*q 8 + -q 1*q 5*q 7 + -q 2*q 4*q 7 + q 2*q 5*q 6,
     q 0*q 4*q 8 + -q 0*q 5*q 7 + -q 1*q 3*q 8 + q 1*q 5*q 5 + q 2*q 3*q 7 + -q 2*q 4*q 5,
@@ -1957,18 +1756,12 @@ private def cof_exp {R : Type*} [CommRing R] (q : Fin 9 → R) : Fin 9 → R :=
     -q 0*q 0*q 8 + 2*q 0*q 2*q 5 + -q 2*q 2*q 3,
     q 0*q 0*q 7 + -q 0*q 1*q 5 + -q 0*q 2*q 4 + q 1*q 2*q 3,
     -q 0*q 0*q 6 + 2*q 0*q 1*q 4 + -q 1*q 1*q 3]
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 5000 in
 private theorem cof_entry {R : Type*} [CommRing R] (q : Fin 9 → R) (k : Fin 9) : cof q k = cof_exp q k := by
   fin_cases k <;>
     simp [cof,cof_exp,slots,Matrix.adjugate_fin_succ_eq_det_submatrix,Matrix.det_fin_three,
       Matrix.submatrix_apply,Fin.succAbove,matrixOf] <;> ring
 
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 5000 in
 def mult (k : Fin 9) : ℕ := if (slots k).1=(slots k).2 then 1 else 2
-set_option maxHeartbeats 4000000 in
-set_option maxRecDepth 5000 in
 theorem det_direction {R : Type} [CommRing R] (q : Fin 9 → R) (u : R) (k : Fin 9) :
     ((matrixOf (fun l => Jets.pair (q l) (if l=k then u else 0))).det).snd =
       (mult k : R)*cof q k*u := by
@@ -2009,4 +1802,5 @@ section
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_437415.main) :=
   Surface437415.Finish.disproof_of_inputs Surface437415.Cert.pickK Surface437415.Cert.pickJ
     Surface437415.Cert.params Surface437415.Cert.input_valid Surface437415.Derivatives.all_rows
+end
 end
