@@ -41,14 +41,11 @@ lemma consec_eq (m k : ℕ) (hk : 1 ≤ k) :
       · rw [mul_add, mul_one]; omega
   · rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
     rintro a ha hsum
-    have ha1 := (Finset.mem_Icc.mp ha).1
+    have hka : k ≤ k * a := Nat.le_mul_of_pos_right _ (Finset.mem_Icc.mp ha).1
     apply h
     refine ⟨?_, a - 1, ?_⟩
-    · have : k ≤ k * a := Nat.le_mul_of_pos_right _ ha1
-      omega
-    · rw [Nat.mul_sub, mul_one]
-      have : k ≤ k * a := Nat.le_mul_of_pos_right _ ha1
-      omega
+    · omega
+    · rw [Nat.mul_sub, mul_one]; omega
 
 lemma P_eq (n k : ℕ) (hk : 1 ≤ k) :
     P n k = if k * (k + 1) / 2 ≤ n then (n - k * (k + 1) / 2) / k + 1 else 0 := by
@@ -75,13 +72,12 @@ end OMA.A196020
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a196020.main := by
   intro n k hn hk htn
-  have ht1 : 1 ≤ k * (k + 1) / 2 := by rw [OMA.A196020.t_eq]; omega
   rw [OMA.A196020.P_eq n k hk, OMA.A196020.P_eq (n - 1) k hk, if_pos htn]
   unfold OMA.S_oeis_a196020.T
-  set t := k * (k + 1) / 2 with htdef
+  set t := k * (k + 1) / 2
   by_cases heq : n = t
   · rw [if_neg (show ¬ t ≤ n - 1 by omega),
-      if_pos ⟨htn, by rw [heq, Nat.sub_self]; exact dvd_zero k⟩, heq, Nat.sub_self, Nat.zero_div]
+      if_pos ⟨htn, by rw [heq, Nat.sub_self]; exact dvd_zero k⟩, heq, Nat.sub_self]
     simp
   · have h1 : t ≤ n - 1 := by omega
     have hnt : n - t = (n - 1 - t) + 1 := by omega
