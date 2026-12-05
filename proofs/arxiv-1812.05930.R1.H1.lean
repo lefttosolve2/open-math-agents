@@ -154,16 +154,6 @@ theorem regular_greedy (G : SimpleGraph (Fin n)) [DecidableRel G.Adj] (t : ℕ)
     _ ≤ 2 * (M.card*(2*t*t+2*t+1)) := Nat.mul_le_mul_left _ hsize
     _ = _ := by ring
 
-theorem target_degree_at_most_two (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (d : ℕ) (hd : 0 < d) (hsmall : d ≤ 2) (reg : ∀ v, G.degree v = d) :
-    ∃ M, inducedMatching G M ∧ 2*n ≤ 5*d*M.card := by
-  interval_cases d
-  · obtain ⟨M,hm,h⟩ := regular_greedy G 0 reg
-    exact ⟨M,hm,by omega⟩
-  · obtain ⟨M,hm,h⟩ := regular_greedy G 1 reg
-    exact ⟨M,hm,by omega⟩
-
-
 theorem conflicts_self {G : SimpleGraph (Fin n)} {e} (he : e ∈ edges G) :
     e ∈ conflicts G e :=
   Finset.mem_biUnion.mpr ⟨e,block_self he,block_self he⟩
@@ -335,21 +325,6 @@ theorem target_of_combined_bound (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
     _ ≤ _ := h1
     _ = _ := by ring
 
-theorem target_of_private_bound (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
-    (d : ℕ) (hd : 0 < d) (reg : ∀ v, G.degree v = d)
-    (M) (hm : Maximum G M)
-    (priv : ∀ e ∈ M, 2*(privateEdges G M e).card ≤ d*d + 4*d - 2) :
-    2*n ≤ 5*d*M.card := by
-  apply target_of_combined_bound G d hd reg M hm
-  intro e he
-  obtain ⟨t,rfl⟩ := Nat.exists_eq_succ_of_ne_zero hd.ne'
-  have hc := regular_conflict_width G t reg e (hm.1.1 he)
-  have hp := priv e he
-  have hsub : (t+1)*(t+1)+4*(t+1)-2+2 = (t+1)*(t+1)+4*(t+1) := by omega
-  change 2*_ ≤ 5*(t+1)*(t+1)
-  change 2*_ ≤ (t+1)*(t+1)+4*(t+1)-2 at hp
-  nlinarith
-
 end MatchGreedy
 
 namespace MatchGreedy
@@ -423,45 +398,6 @@ theorem private_endpoint_closure {G : SimpleGraph (Fin n)} {M e h} (hm : Maximum
 
 noncomputable def privateVertices (G : SimpleGraph (Fin n)) (M : Finset (Sym2 (Fin n)))
     (e : Sym2 (Fin n)) : Finset (Fin n) := (privateEdges G M e).biUnion Sym2.toFinset
-
-theorem private_iff_on_vertices {G : SimpleGraph (Fin n)} {M e h} (hm : Maximum G M)
-    (hh : h ∈ edges G) : h ∈ privateEdges G M e ↔ h.toFinset ⊆ privateVertices G M e := by
-  constructor
-  · intro he v hv
-    exact Finset.mem_biUnion.mpr ⟨h,he,hv⟩
-  · intro sub
-    apply private_endpoint_closure hm hh
-    intro v hv
-    obtain ⟨f,hf,hv⟩ := Finset.mem_biUnion.mp (sub (Sym2.mem_toFinset.mpr hv))
-    exact ⟨f,hf,Sym2.mem_toFinset.mp hv⟩
-
-/-- The connecting edge for two private edges can be chosen in the private set itself. -/
-theorem private_connector {G : SimpleGraph (Fin n)} {M e f g}
-    (hm : Maximum G M) (he : e ∈ M)
-    (hf : f ∈ privateEdges G M e) (hg : g ∈ privateEdges G M e) :
-    ∃ c ∈ privateEdges G M e, c ∈ incidentBlock G f ∧ g ∈ incidentBlock G c := by
-  classical
-  have hcross := privateEdges_pair hm he hf hg
-  obtain ⟨c,hcf,hgc⟩ := Finset.mem_biUnion.mp hcross
-  obtain ⟨hc,u,huf,huc⟩ := in_block.mp hcf
-  obtain ⟨_,v,hvc,hvg⟩ := in_block.mp hgc
-  by_cases same : u=v
-  · subst v
-    exact ⟨f,hf,block_self (Finset.mem_filter.mp hf).1,
-      in_block.mpr ⟨(Finset.mem_filter.mp hg).1,u,huf,hvg⟩⟩
-  · have hp : c ∈ privateEdges G M e := by
-      apply private_endpoint_closure hm hc
-      intro x hx
-      have hxu : x = u ∨ x = v := by
-        induction c using Sym2.inductionOn with
-        | _ a b =>
-          rcases Sym2.mem_iff.mp hx with rfl|rfl <;>
-            rcases Sym2.mem_iff.mp huc with rfl|rfl <;>
-              rcases Sym2.mem_iff.mp hvc with rfl|rfl <;> tauto
-      rcases hxu with rfl|rfl
-      · exact ⟨f,hf,huf⟩
-      · exact ⟨g,hg,hvg⟩
-    exact ⟨c,hp,hcf,hgc⟩
 
 end MatchGreedy
 
@@ -620,44 +556,6 @@ theorem cut_edge_bound {d : ℕ} (reg : ∀ v, G.degree v = d)
       (qsub.trans sub) (by simp) cover (by simp)
     simpa [reg] using budget
   · simp [Finset.not_nonempty_iff_eq_empty.mp hQ]
-
-theorem cut_bound {d : ℕ} (reg : ∀ v, G.degree v = d)
-    (P : Finset (Sym2 (Fin n))) (sub : P ⊆ edges G)
-    (closed : ∀ e ∈ P, ∀ f ∈ P, ∀ x ∈ e, ∀ y ∈ f, G.Adj x y → s(x,y) ∈ P)
-    (strong : ∀ e ∈ P, ∀ f ∈ P, ∃ x ∈ e, ∃ y ∈ f, G.Adj x y)
-    (A : Finset (Fin n)) (indep : ∀ x ∈ A, ∀ z ∈ A, s(x,z) ∉ P) :
-    (P.filter (fun f => (f.toFinset ∩ A).Nonempty ∧ ¬f.toFinset ⊆ A)).card ≤ d*d := by
-  apply cut_edge_bound G reg P sub closed strong A indep _ (Finset.filter_subset ..)
-  intro f hf
-  obtain ⟨v,hv⟩ := (Finset.mem_filter.mp hf).2.1
-  exact ⟨v,Sym2.mem_toFinset.mp (Finset.mem_inter.mp hv).1,(Finset.mem_inter.mp hv).2⟩
-
-
-/-- For K4 use the number of clique neighbors for t. The lower bound on all
-edge weights makes the vertices weighing at most one an independent set. -/
-theorem weight_three_bound {d : ℕ} (reg : ∀ v, G.degree v = d)
-    (P : Finset (Sym2 (Fin n))) (sub : P ⊆ edges G)
-    (closed : ∀ e ∈ P, ∀ f ∈ P, ∀ x ∈ e, ∀ y ∈ f, G.Adj x y → s(x,y) ∈ P)
-    (strong : ∀ e ∈ P, ∀ f ∈ P, ∃ x ∈ e, ∃ y ∈ f, G.Adj x y)
-    (t : Fin n → ℕ) (lower : ∀ a b, s(a,b) ∈ P → 3 ≤ t a + t b)
-    (Q : Finset (Sym2 (Fin n))) (qsub : Q ⊆ P)
-    (upper : ∀ a b, s(a,b) ∈ Q → t a + t b ≤ 3) : Q.card ≤ d*d := by
-  classical
-  let A := Finset.univ.filter fun a => t a ≤ 1
-  apply cut_edge_bound G reg P sub closed strong A ?_ Q qsub ?_
-  · intro x hx z hz he
-    have hx' := (Finset.mem_filter.mp hx).2
-    have hz' := (Finset.mem_filter.mp hz).2
-    have h := lower x z he
-    omega
-  · intro f
-    induction f using Sym2.inductionOn with
-    | _ a b =>
-      intro hf
-      have h := upper a b hf
-      by_cases ha : t a ≤ 1
-      · exact ⟨a,Sym2.mem_mk_left ..,Finset.mem_filter.mpr ⟨Finset.mem_univ _,ha⟩⟩
-      · exact ⟨b,Sym2.mem_mk_right ..,Finset.mem_filter.mpr ⟨Finset.mem_univ _,by omega⟩⟩
 
 end MatchK4
 
@@ -952,16 +850,6 @@ theorem sparse_outside_on_support [DecidableRel G.Adj] {d : ℕ} (reg : ∀ v, G
   · exact ⟨_,_,pc 0,bound 0 1 h⟩
   · exact ⟨_,_,pc 2,bound 2 3 (by omega)⟩
 
-theorem sparse_outside [DecidableRel G.Adj] {d : ℕ} (reg : ∀ v, G.degree v = d)
-    (sub : P ⊆ edges G)
-    (closed : ∀ e ∈ P, ∀ f ∈ P, ∀ x ∈ e, ∀ y ∈ f, G.Adj x y → s(x,y) ∈ P)
-    (strong : ∀ e ∈ P, ∀ f ∈ P, ∃ x ∈ e, ∃ y ∈ f, G.Adj x y)
-    (tri : ∀ {a b c}, G.Adj a b → G.Adj b c → ¬G.Adj c a)
-    (v : Fin 5 → Fin n) (pc : ∀ i, s(v i,v (i+1)) ∈ P) :
-    ∃ a b, s(a,b) ∈ P ∧
-      2*(P.filter (fun f => ¬ f.toFinset ⊆ G.neighborFinset a ∪ G.neighborFinset b)).card ≤ d*d :=
-  sparse_outside_on_support reg sub closed strong (fun _ _ _ => tri) v pc
-
 end MatchCycle.Pentagon
 
 
@@ -1090,19 +978,6 @@ theorem bipartite_private_dominating
       have hed := sub ((mem_near P).mp (hcov_b v hvy hvw))
       exact Finset.mem_union_right _ ((G.mem_neighborFinset ..).mpr (by simpa [edges] using hed))
 
-theorem bipartite_private_graph
-    (sub : P ⊆ edges G) (hne : P.Nonempty)
-    (closed : ∀ e ∈ P, ∀ f ∈ P, ∀ x ∈ e, ∀ y ∈ f, G.Adj x y → s(x,y) ∈ P)
-    (strong : ∀ e ∈ P, ∀ f ∈ P, ∃ x ∈ e, ∃ y ∈ f, G.Adj x y)
-    (bip : (SimpleGraph.fromEdgeSet (P : Set (Sym2 (Fin n)))).IsBipartite) :
-    ∃ a b, s(a,b) ∈ P ∧
-      P.filter (fun f => ¬ f.toFinset ⊆ G.neighborFinset a ∪ G.neighborFinset b) = ∅ := by
-  obtain ⟨c⟩ := bip
-  apply bipartite_private_dominating G P sub hne closed strong c
-  intro x y hxy
-  have adj : G.Adj x y := by simpa [edges] using sub hxy
-  exact c.valid ⟨hxy,adj.ne⟩
-
 end MatchChain
 namespace MatchCycle
 open OMA.S_arxiv_1812_05930
@@ -1181,13 +1056,6 @@ theorem regular_from_triangle_case (hd : 0<d) (reg : ∀ v, G.degree v = d)
   · obtain ⟨a,b,h,hb⟩ := MatchCycle.private_cover_of_triangle_free reg sub ne closed strong tri
     exact ⟨a,b,h,hb.trans (Nat.le_add_right ..)⟩
   exact remaining P sub ne closed strong hc tri
-
-theorem triangle_free_regular (hd : 0<d) (reg : ∀ v, G.degree v = d)
-    (tri : ∀ a b c, G.Adj a b → G.Adj b c → ¬G.Adj c a) :
-    ∃ M, inducedMatching G M ∧ 2*n ≤ 5*d*M.card := by
-  apply regular_from_triangle_case hd reg
-  intro P _ _ _ _ _ h
-  exact False.elim (h (fun {a b c} _ _ _ => tri a b c))
 
 end RegularMatch
 
@@ -1347,16 +1215,6 @@ theorem witness_mono (sub : H ≤ G) (P : Finset (Sym2 V)) (a b : V) (d : ℕ)
   exact (Nat.mul_le_mul_left _ miss).trans
     (h.trans (Nat.add_le_add_left (Nat.mul_le_mul_left _ (Finset.card_le_card hI)) _))
 
-theorem lift_witness (sub : H ≤ G) (P : Finset (Sym2 V)) (d : ℕ)
-    (h : ∃ a b, s(a,b) ∈ P ∧
-      2*(P.filter (fun f => ¬f.toFinset ⊆ H.neighborFinset a ∪ H.neighborFinset b)).card ≤
-      d*d + 2*d*(H.neighborFinset a ∩ H.neighborFinset b).card) :
-    ∃ a b, s(a,b) ∈ P ∧
-      2*(P.filter (fun f => ¬f.toFinset ⊆ G.neighborFinset a ∪ G.neighborFinset b)).card ≤
-      d*d + 2*d*(G.neighborFinset a ∩ G.neighborFinset b).card := by
-  obtain ⟨a,b,hP,hAB⟩ := h
-  exact ⟨a,b,hP,witness_mono sub P a b d hAB⟩
-
 theorem missed_le_outside_degree (H : SimpleGraph V) [DecidableRel H.Adj]
     (P : Finset (Sym2 V)) (sub : P ⊆ H.edgeFinset) (a b : V) :
     (P.filter (fun f => ¬f.toFinset ⊆ H.neighborFinset a ∪ H.neighborFinset b)).card ≤
@@ -1419,15 +1277,6 @@ theorem privateGraph_adj (sub : P ⊆ edges G) {x y : Fin n} :
 theorem privateGraph_cap (sub : P ⊆ edges G) (d : ℕ) (reg : ∀ v, G.degree v = d)
     (v : Fin n) : (SimpleGraph.fromEdgeSet (P : Set (Sym2 (Fin n)))).degree v ≤ d :=
   ((SimpleGraph.fromEdgeSet (P : Set (Sym2 (Fin n)))).degree_le_of_le (privateGraph_le sub)).trans_eq (reg v)
-
-omit [DecidableRel G.Adj] in
-theorem privateGraph_edges (sub : P ⊆ edges G) :
-    P ⊆ (SimpleGraph.fromEdgeSet (P : Set (Sym2 (Fin n)))).edgeFinset := by
-  intro f
-  induction f using Sym2.inductionOn with
-  | _ x y =>
-    intro hf
-    exact SimpleGraph.mem_edgeFinset.mpr ((privateGraph_adj sub).mpr hf)
 
 set_option maxHeartbeats 2000000 in
 theorem lift_outside_witness (sub : P ⊆ edges G) (d : ℕ)
@@ -1624,35 +1473,6 @@ theorem local_lower {d a b : ℕ} (h : d*d+2*d*(1+b) < 2*d*a) :
     d*(d+2*(1+b)) = d*d+2*d*(1+b) := by ring
     _ < 2*d*a := h
     _ = d*(2*a) := by ring
-
-theorem counts (d : ℕ) (A B : Fin 3 → ℕ)
-    (fail : ∀ i, d*d+2*d*(1+B i) < 2*d*A i)
-    (total : (∑ i, A i) + 2*(∑ i, B i) + 6 ≤ 3*d)
-    (cap : ∀ i, A i ≤ d) :
-    (∀ i, d < 2 * A i) ∧
-    2*(1 + ∑ i, B i) ≤ d ∧
-    (∀ i, 2 * A i * (1 + ∑ j, B j) ≤ d*d) ∧
-    (∀ i, 2 * d * (1+B i) ≤ d*d) := by
-  have lo (i : Fin 3) := local_lower (fail i)
-  have wide (i : Fin 3) : d < 2*A i := by have := lo i; omega
-  have small : 2*(1+∑ i, B i) ≤ d := by
-    have h0 := lo 0
-    have h1 := lo 1
-    have h2 := lo 2
-    rw [Fin.sum_univ_three, Fin.sum_univ_three] at total
-    rw [Fin.sum_univ_three]
-    omega
-  refine ⟨wide,small,?_,?_⟩
-  · intro i
-    calc
-      _ = A i * (2*(1+∑ j, B j)) := by ring
-      _ ≤ d*d := Nat.mul_le_mul (cap i) small
-  · intro i
-    have hb : B i ≤ ∑ j, B j :=
-      Finset.single_le_sum (f := B) (fun _ _ => Nat.zero_le _) (Finset.mem_univ i)
-    calc
-      _ = d*(2*(1+B i)) := by ring
-      _ ≤ d*d := Nat.mul_le_mul_left _ (by omega)
 
 theorem inclusive_lower {d a b : ℕ} (h : d*d+2*d*b < 2*d*a) :
     d+2*b < 2*a := by
