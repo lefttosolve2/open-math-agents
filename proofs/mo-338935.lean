@@ -1,85 +1,61 @@
 import OMAStatements.S_mo_338935
-import Mathlib
+import Mathlib.Algebra.MvPolynomial.Eval
+import Mathlib.Algebra.BigOperators.Intervals
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Data.Nat.Sqrt
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import Mathlib.LinearAlgebra.Dimension.Finite
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
 
 open MvPolynomial Finset
 
 theorem OMA.solution : type_of% @OMA.S_mo_338935.main := by
   intro p hp f
-  have hp2 : 2 ≤ p := hp.out.two_le
-  set d := Nat.sqrt (2 * p - 1) with hd
-  have hd1 : d * d ≤ 2 * p - 1 := Nat.sqrt_le _
-  have hd2 : 2 * p - 1 < (d + 1) * (d + 1) := Nat.lt_succ_sqrt _
-  refine ⟨d, ?_, ?_⟩
-  · rw [Real.lt_sqrt (Nat.cast_nonneg _)]
-    have : d * d < 2 * p := by omega
-    have : ((d * d : ℕ) : ℝ) < ((2 * p : ℕ) : ℝ) := by exact_mod_cast this
-    push_cast at this; nlinarith
+  have hp2 := hp.out.two_le
+  let d := Nat.sqrt (2 * p - 1)
+  have hl : d * d ≤ 2 * p - 1 := Nat.sqrt_le _
+  have hu : 2 * p - 1 < (d + 1) * (d + 1) := Nat.lt_succ_sqrt _
+  refine ⟨d, (Real.lt_sqrt (by positivity)).2 ?_, ?_⟩
+  · have : d * d < 2 * p := by omega
+    exact_mod_cast (show d ^ 2 < 2 * p by simpa [pow_two])
   let S : Finset (ℕ × ℕ) := (range (d + 1)).biUnion antidiagonal
-  have hS : ∀ m : ℕ × ℕ, m ∈ S ↔ m.1 + m.2 ≤ d := by
-    intro m
-    simp only [S, mem_biUnion, mem_range, Finset.HasAntidiagonal.mem_antidiagonal]
-    constructor
-    · rintro ⟨k, hk, e⟩; omega
-    · intro h; exact ⟨m.1 + m.2, by omega, rfl⟩
-  have hcardS : S.card = ∑ k ∈ range (d + 1), (k + 1) := by
-    rw [card_biUnion]
-    · exact sum_congr rfl fun k _ => Finset.Nat.card_antidiagonal k
-    · intro x _ y _ hxy
-      exact Finset.disjoint_left.2 fun a ha hb =>
-        hxy ((Finset.HasAntidiagonal.mem_antidiagonal.1 ha).symm.trans (Finset.HasAntidiagonal.mem_antidiagonal.1 hb))
-  have hgauss : (∑ k ∈ range (d + 1), (k + 1)) * 2 = (d + 2) * (d + 1) := by
-    have h := Finset.sum_range_id_mul_two (d + 2)
-    rw [Finset.sum_range_succ'] at h
-    simpa using h
-  have hpS : p < S.card := by
-    have h3 : 2 * p ≤ (d + 1) * (d + 1) := by
-      generalize (d + 1) * (d + 1) = A at hd2 ⊢; omega
-    have h4 : (d + 1) * (d + 1) < (d + 2) * (d + 1) := Nat.mul_lt_mul_of_pos_right (by omega) (by omega)
-    rw [hcardS]
-    generalize (∑ k ∈ range (d + 1), (k + 1)) = B at hgauss ⊢
-    generalize (d + 2) * (d + 1) = C at hgauss h4
-    generalize (d + 1) * (d + 1) = A at h3 h4
-    omega
-  -- linear algebra
-  let v : S → ZMod p → ZMod p := fun m x => x ^ m.1.1 * f x ^ m.1.2
-  let L : (S → ZMod p) →ₗ[ZMod p] (ZMod p → ZMod p) :=
-    ∑ m : S, (LinearMap.proj m : (S → ZMod p) →ₗ[ZMod p] ZMod p).smulRight (v m)
-  have hL : ∀ c x, L c x = ∑ m : S, c m * (x ^ m.1.1 * f x ^ m.1.2) := by
-    intro c x
-    simp [L, v, LinearMap.sum_apply, Finset.sum_apply]
-  have hrank : Module.finrank (ZMod p) (ZMod p → ZMod p) <
-      Module.finrank (ZMod p) (S → ZMod p) := by
-    rw [Module.finrank_fintype_fun_eq_card, Module.finrank_fintype_fun_eq_card, ZMod.card,
-      Fintype.card_coe]
-    exact hpS
-  obtain ⟨c, hcker, hc0⟩ := (Submodule.ne_bot_iff _).1 (LinearMap.ker_ne_bot_of_finrank_lt hrank)
-  rw [LinearMap.mem_ker] at hcker
-  obtain ⟨m0, hm0⟩ := Function.ne_iff.1 hc0
-  let mon : S → (Fin 2 →₀ ℕ) := fun m => Finsupp.single 0 m.1.1 + Finsupp.single 1 m.1.2
-  have hmon : Function.Injective mon := by
+  have hcard : S.card * 2 = (d + 2) * (d + 1) := by
+    have hdj : ∀ a ∈ range (d + 1), ∀ b ∈ range (d + 1),
+        a ≠ b → Disjoint (antidiagonal a) (antidiagonal b) := by
+      intro a _ b _ hab
+      exact disjoint_left.2 fun x ha hb => hab
+        ((HasAntidiagonal.mem_antidiagonal.1 ha).symm.trans
+          (HasAntidiagonal.mem_antidiagonal.1 hb))
+    change ((range (d + 1)).biUnion antidiagonal).card * 2 = _
+    rw [card_biUnion hdj]
+    simp only [Nat.card_antidiagonal]
+    simpa [sum_range_succ'] using sum_range_id_mul_two (d + 2)
+  have hlow : 2 * p ≤ (d + 1) * (d + 1) := by omega
+  have hs : p < S.card := by nlinarith
+  let mon : S → (Fin 2 →₀ ℕ) := fun m => Finsupp.equivFunOnFinite.symm ![m.1.1, m.1.2]
+  have hm : Function.Injective mon := by
     intro a b h
-    have h0 := congrArg (fun g => g 0) h
-    have h1 := congrArg (fun g => g 1) h
-    simp [mon] at h0 h1
-    exact Subtype.ext (Prod.ext h0 h1)
-  refine ⟨∑ m : S, monomial (mon m) (c m), ?_, ?_, ?_⟩
-  · intro h0
-    have := congrArg (coeff (mon m0)) h0
-    rw [coeff_sum, coeff_zero, Finset.sum_eq_single m0] at this
-    · rw [coeff_monomial, if_pos rfl] at this; exact hm0 this
-    · intro b _ hb
-      rw [coeff_monomial, if_neg]
-      intro e; exact hb (hmon e)
-    · intro h; exact absurd (mem_univ _) h
-  · refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun m _ => ?_)
-    refine (totalDegree_monomial_le _ _).trans ?_
-    have := (hS m.1).1 m.2
-    simp [mon, Finsupp.sum_add_index', Finsupp.sum_single_index]
+    exact Subtype.ext (Prod.ext (congrArg (fun v : Fin 2 →₀ ℕ => v 0) h)
+      (congrArg (fun v : Fin 2 →₀ ℕ => v 1) h))
+  let v (m : S) (x : ZMod p) := eval ![x, f x] (monomial (mon m) 1)
+  have hv : ¬ LinearIndependent (ZMod p) v := by
+    intro h
+    have := h.fintype_card_le_finrank
+    simp only [Module.finrank_fintype_fun_eq_card, ZMod.card, Fintype.card_coe] at this
     omega
+  obtain ⟨c, hc, m₀, hm₀⟩ := Fintype.not_linearIndependent_iff.1 hv
+  refine ⟨∑ m : S, monomial (mon m) (c m), ?_, ?_, ?_⟩
+  · intro h
+    apply hm₀
+    simpa [coeff_sum, coeff_monomial, hm.eq_iff] using congrArg (coeff (mon m₀)) h
+  · apply (totalDegree_finsetSum _ _).trans
+    refine Finset.sup_le fun m _ => (totalDegree_monomial_le _ _).trans ?_
+    have h := m.2
+    simp only [S, mem_biUnion, mem_range, HasAntidiagonal.mem_antidiagonal] at h
+    obtain ⟨k, hk, he⟩ := h
+    simpa [mon, Finsupp.sum_fintype, Fin.sum_univ_two] using (show m.1.1 + m.1.2 ≤ d by omega)
   · intro x
-    have := congrFun hcker x
-    rw [hL, Pi.zero_apply] at this
-    rw [map_sum]
-    convert this using 1
-    refine sum_congr rfl fun m _ => ?_
-    simp [mon, eval_monomial, Finsupp.prod_add_index', Finsupp.prod_single_index, pow_add]
+    simpa [v, map_sum, eval_monomial, smul_eq_mul, Finset.sum_apply, Pi.smul_apply] using
+      congrFun hc x
