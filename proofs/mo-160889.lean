@@ -8,14 +8,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_160889.main := by
   have : NeZero p := ⟨hp.out.ne_zero⟩
   let b := Module.Basis.ofVectorSpace (ZMod p) D
   let ι := Module.Basis.ofVectorSpaceIndex (ZMod p) D
-  have hι_inf : Infinite ι := by
-    by_contra hnot
-    have : Finite ι := not_infinite_iff_finite.mp hnot
-    have : Fintype ι := Fintype.ofFinite ι
-    have : Finite D := Finite.of_equiv (ι → ZMod p) b.equivFun.toEquiv.symm
-    exact not_finite D
-  have : Infinite ι := hι_inf
-  have : Nonempty ι := inferInstance
+  have : Infinite ι := by
+    by_contra! hnot
+    have := Fintype.ofFinite ι
+    exact (Finite.of_equiv _ b.equivFun.toEquiv.symm : Finite D).false
   have hcardD : #D = #ι := by
     have h1 : #D = #(ι →₀ ZMod p) := Cardinal.mk_congr b.repr.toEquiv
     rw [h1, Cardinal.mk_finsupp_of_infinite]
@@ -31,7 +27,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_160889.main := by
       rw [Cardinal.mk_fintype, ZMod.card p]
       exact_mod_cast hp.out.two_le
     exact (Cardinal.cantor #ι).trans_le (Cardinal.power_le_power_right h2le)
-  obtain ⟨i₀⟩ := ‹Nonempty ι›
+  obtain ⟨i₀⟩ : Nonempty ι := inferInstance
   let h : D →ₗ[ZMod p] ZMod p := b.coord i₀
   have h_bi0 : h (b i₀) = 1 := by
     simp [h]
@@ -41,12 +37,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_160889.main := by
       map_smul' := fun r x => by
         simp only [RingHom.id_apply]
         rw [Algebra.mul_smul_comm, map_smul] }
-  have hnot_surj : ¬ Function.Surjective Φ := by
-    intro hsurj
-    exact not_le_of_gt hcardDual (Cardinal.mk_le_of_surjective hsurj)
-  have hnot_all : ¬ ∀ g, ∃ c, Φ c = g := hnot_surj
-  push Not at hnot_all
-  obtain ⟨g, hg⟩ := hnot_all
+  obtain ⟨g, hg⟩ : ∃ g, ∀ c, Φ c ≠ g := by
+    by_contra! H
+    exact not_le_of_gt hcardDual (Cardinal.mk_le_of_surjective H)
   let φ : (D × D) →ₗ[ZMod p] ZMod p :=
     g.comp (LinearMap.fst (ZMod p) D D) + h.comp (LinearMap.snd (ZMod p) D D)
   refine ⟨LinearMap.ker φ, ?_, ?_⟩
@@ -68,10 +61,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_160889.main := by
       have hmem : a • z ∈ LinearMap.ker φ := hU (a • z) haz
       simpa [φ, LinearMap.mem_ker] using hmem
     by_cases hx : z.1 = 0
-    · have hy : z.2 ≠ 0 := by
-        intro hy0
-        apply hzne
-        ext <;> assumption
+    · have hy : z.2 ≠ 0 := fun hy0 => hzne (Prod.ext hx hy0)
       have h0 := hkill (b i₀ * z.2⁻¹)
       rw [hx, mul_zero, map_zero, zero_add, mul_assoc, inv_mul_cancel₀ hy, mul_one, h_bi0] at h0
       exact one_ne_zero h0

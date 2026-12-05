@@ -1,46 +1,23 @@
 import OMAStatements.S_mo_420769
-import Mathlib
-
-open OMA.S_mo_420769
 
 theorem OMA.solution : type_of% @OMA.S_mo_420769.main := by
   intro T _ U D M S _ _ _ _ _ _ _ _ _ _ _ _ hn i p j q hi hip hp hj hjq hq
-  have hqi : q.comp i ≠ 0 := by
-    intro hz
-    have hle : i.range ≤ j.range := by
-      rw [hjq]
-      rintro _ ⟨x,rfl⟩
-      exact DFunLike.congr_fun hz x
-    let f := (LinearEquiv.ofInjective j hj).symm.toLinearMap.comp (i.codRestrict j.range (fun x => hle ⟨x,rfl⟩))
-    have hfi : Function.Injective f := by
-      intro x y h
-      apply hi
-      exact congrArg Subtype.val ((LinearEquiv.ofInjective j hj).symm.injective h)
-    have hfs : Function.Surjective f := by
-      rcases eq_bot_or_eq_top f.range with h|h
-      · have hf := LinearMap.range_eq_bot.mp h
-        obtain ⟨x,hx⟩ := exists_ne (0 : U)
-        exact False.elim (hx (hfi (by simp [hf])))
-      · exact LinearMap.range_eq_top.mp h
-    exact hn ⟨LinearEquiv.ofBijective f ⟨hfi,hfs⟩⟩
-  have hk : (q.comp i).ker = ⊥ := (eq_bot_or_eq_top (q.comp i).ker).resolve_right (fun h => hqi (LinearMap.ker_eq_top.mp h))
-  have hr : (q.comp i).range = ⊤ := (eq_bot_or_eq_top (q.comp i).range).resolve_left (fun h => hqi (LinearMap.range_eq_bot.mp h))
-  refine ⟨(LinearEquiv.ofBijective (p.comp j) ⟨?_,?_⟩).symm⟩
-  · apply LinearMap.ker_eq_bot.mp
-    apply le_antisymm _ bot_le
-    intro x hx
-    have hm : j x ∈ i.range := by rw [hip]; exact hx
-    obtain ⟨u,hu⟩ := hm
-    have hju : j x ∈ q.ker := hjq ▸ j.mem_range_self x
-    have hqu : u ∈ (q.comp i).ker := by change q (i u) = 0; rw [hu]; exact hju
-    rw [hk, Submodule.mem_bot] at hqu
-    rw [Submodule.mem_bot]
-    apply hj
-    rw [← hu,hqu,map_zero,map_zero]
-  · intro s
-    obtain ⟨m,rfl⟩ := hp s
-    obtain ⟨u,hu⟩ := LinearMap.range_eq_top.mp hr (q m)
-    have hm : m - i u ∈ j.range := by rw [hjq]; change q (m - i u) = 0; rw [map_sub]; exact sub_eq_zero.mpr hu.symm
-    obtain ⟨x,hx⟩ := hm
-    have hpu : i u ∈ p.ker := hip ▸ i.mem_range_self u
-    exact ⟨x, by change p (j x) = p m; rw [hx,map_sub,show p (i u) = 0 from hpu,sub_zero]⟩
+  have hq0 x : q (j x) = 0 := LinearMap.mem_ker.1 (hjq ▸ j.mem_range_self x)
+  have hb : Function.Bijective (q ∘ₗ i) := by
+    refine (q ∘ₗ i).bijective_or_eq_zero.resolve_right fun hz => ?_
+    have hle : i.range ≤ j.range := by rw [hjq]; rintro _ ⟨x, rfl⟩; exact DFunLike.congr_fun hz x
+    let f := (LinearEquiv.ofInjective j hj).symm.toLinearMap ∘ₗ i.codRestrict _ fun x => hle ⟨x, rfl⟩
+    have hf : Function.Injective f := fun x y h => hi (congrArg Subtype.val ((LinearEquiv.ofInjective j hj).symm.injective h))
+    refine hn ⟨.ofBijective f (f.bijective_or_eq_zero.resolve_right fun h => ?_)⟩
+    obtain ⟨x, hx⟩ := exists_ne (0 : U)
+    exact hx (hf (by simp [h]))
+  refine ⟨(LinearEquiv.ofBijective (p ∘ₗ j) ⟨fun x y h => ?_, fun s => ?_⟩).symm⟩
+  · obtain ⟨u, hu⟩ : j x - j y ∈ i.range := by rw [hip, LinearMap.mem_ker, map_sub, sub_eq_zero]; exact h
+    have : u = 0 := hb.1 (by simp [hu, hq0])
+    rw [this, map_zero, eq_comm, sub_eq_zero] at hu
+    exact hj hu
+  · obtain ⟨m, rfl⟩ := hp s
+    obtain ⟨u, hu⟩ := hb.2 (q m)
+    obtain ⟨x, hx⟩ : m - i u ∈ j.range := by rw [hjq, LinearMap.mem_ker, map_sub, sub_eq_zero]; exact hu.symm
+    have : p (i u) = 0 := LinearMap.mem_ker.1 (hip ▸ i.mem_range_self u)
+    exact ⟨x, by simp [hx, this]⟩

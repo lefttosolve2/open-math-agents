@@ -17,20 +17,8 @@ lemma sum_inv_eq_zero (p : ℕ) [hp : Fact p.Prime] (h2 : p ≠ 2) :
   have hUU : U = -U := by
     rw [← hneg]
     exact hrefl.symm
-  have h2ne : (2 : ZMod p) ≠ 0 := by
-    intro h
-    have : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-    rw [ZMod.natCast_eq_zero_iff] at this
-    have := (Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp this
-    exact h2 this
-  have : (2 : ZMod p) * U = 0 := by
-    have : U + U = 0 := by
-      nth_rewrite 2 [hUU]
-      ring
-    rw [two_mul]; exact this
-  rcases mul_eq_zero.mp this with h | h
-  · exact absurd h h2ne
-  · exact h
+  have h2ne : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rwa [ZMod.ringChar_zmod_n])
+  exact (mul_eq_zero.1 (by linear_combination hUU : (2 : ZMod p) * U = 0)).resolve_left h2ne
 
 end OMA.P_oeis_a091817
 
@@ -85,11 +73,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a091817.main := by
     rw [show (1 : ZMod p) = ((1 : ℕ) : ZMod p) by norm_num, ← Nat.cast_add,
       show n + 1 + 1 + 1 = p by omega, ZMod.natCast_self]
   rw [e1, e2] at hU
-  have h2ne : (2 : ZMod p) ≠ 0 := by
-    intro h
-    have : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-    rw [ZMod.natCast_eq_zero_iff] at this
-    exact h2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this)
+  have h2ne : (2 : ZMod p) ≠ 0 := Ring.two_ne_zero (by rwa [ZMod.ringChar_zmod_n])
   have hT : 2 * T = 3 := by
     have : T = 2⁻¹ + 1 := by
       rw [inv_neg, inv_neg, inv_one] at hU
@@ -106,6 +90,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a091817.main := by
   push_cast
   have : (F : ZMod p) * (2 * (H.num : ZMod p) - 3 * (H.den : ZMod p)) = 0 := by
     linear_combination 2 * hNDz + (F : ZMod p) * (H.den : ZMod p) * hT
-  rcases mul_eq_zero.mp this with h | h
-  · exact absurd h hFne
-  · exact h
+  exact (mul_eq_zero.1 this).resolve_left hFne

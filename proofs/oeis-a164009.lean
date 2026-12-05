@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a164009
-import Mathlib
 
 namespace OMA.S_oeis_a164009
 
@@ -15,22 +14,15 @@ theorem lowerDiv_eq (n j : ℕ) (hn : 0 < n) :
       exact absurd h.symm (Nat.pos_iff_ne_zero.1 hn)
     obtain ⟨m, hm, hsup⟩ := Finset.exists_mem_eq_sup _ hne id
     rw [h] at hsup
-    have hm' : m = n := hsup.symm
-    subst hm'
+    subst hsup
     rw [Finset.mem_filter, Nat.mem_divisors] at hm
     refine ⟨hm.1.1, hm.2, fun d hd hdd => ?_⟩
     rw [← h]
     exact Finset.le_sup (f := id) (Finset.mem_filter.2 ⟨Nat.mem_divisors.2 ⟨hd, hm.1.2⟩, hdd⟩)
   · rintro ⟨h1, h2, h3⟩
-    have hj : j ≠ 0 := by
-      rintro rfl
-      have : 0 < n * n := Nat.mul_pos hn hn
-      omega
+    have hj : j ≠ 0 := by rintro rfl; nlinarith
     apply le_antisymm
-    · apply Finset.sup_le
-      intro d hd
-      rw [Finset.mem_filter, Nat.mem_divisors] at hd
-      exact h3 d hd.1.1 hd.2
+    · exact Finset.sup_le fun d hd => by simp at hd; exact h3 d hd.1.1 hd.2
     · exact Finset.le_sup (f := id) (Finset.mem_filter.2 ⟨Nat.mem_divisors.2 ⟨h1, hj⟩, h2⟩)
 
 theorem key (n i : ℕ) (hn : 12 < n) (hi : i ≤ 8) : lowerDiv (n * (n + i)) = n := by
@@ -56,7 +48,10 @@ theorem key (n i : ℕ) (hn : 12 < n) (hi : i ≤ 8) : lowerDiv (n * (n + i)) = 
   have ht : t ≤ 5 := by omega
   interval_cases s <;> interval_cases t <;> omega
 
-theorem conj : ∀ n : ℕ, 12 < n → a n = n * (n + 8) := by
+end OMA.S_oeis_a164009
+
+open OMA.S_oeis_a164009 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a164009.main := by
   intro n hn
   have hn0 : 0 < n := by omega
   have hset : (Finset.range (n * (n + 8))).filter (fun j => lowerDiv j = n) =
@@ -78,14 +73,6 @@ theorem conj : ∀ n : ℕ, 12 < n → a n = n * (n + 8) := by
     intro x y hxy
     have := Nat.eq_of_mul_eq_mul_left hn0 hxy
     omega
-  have hp : lowerDiv (n * (n + 8)) = n := key n 8 hn (le_refl 8)
-  have := Nat.nth_count (p := fun j => lowerDiv j = n) hp
+  have := Nat.nth_count (p := fun j => lowerDiv j = n) (key n 8 hn le_rfl)
   rw [hcount] at this
-  unfold a T
-  rw [if_neg (by omega)]
-  exact this
-
-end OMA.S_oeis_a164009
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a164009.main :=
-  OMA.S_oeis_a164009.conj
+  simpa [a, T, show n ≠ 0 by omega] using this

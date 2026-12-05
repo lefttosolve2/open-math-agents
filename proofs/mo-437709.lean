@@ -1,18 +1,11 @@
 import OMAStatements.S_mo_437709
-import Mathlib
-
-open OMA.S_mo_437709
 
 theorem key (F : Finset (Finset ℕ)) (hU : ∀ A ∈ F, ∀ B ∈ F, A ∪ B ∈ F) (h0 : ∅ ∉ F) :
     2 * (F.offDiag.filter (fun p => ¬ (p.1 ∩ p.2).Nonempty)).card ≤
       (F.offDiag.filter (fun p => (p.1 ∩ p.2).Nonempty)).card := by
   set Dj := F.offDiag.filter (fun p => ¬ (p.1 ∩ p.2).Nonempty) with hDj
   set I := F.offDiag.filter (fun p => (p.1 ∩ p.2).Nonempty) with hI
-  have ne : ∀ A ∈ F, A.Nonempty := by
-    intro A hA
-    rcases Finset.eq_empty_or_nonempty A with h | h
-    · exact absurd (h ▸ hA) h0
-    · exact h
+  have ne : ∀ A ∈ F, A.Nonempty := fun A hA => Finset.nonempty_iff_ne_empty.2 fun h => h0 (h ▸ hA)
   have memD : ∀ p ∈ Dj, p.1 ∈ F ∧ p.2 ∈ F ∧ Disjoint p.1 p.2 := by
     intro p hp
     rw [hDj, Finset.mem_filter, Finset.mem_offDiag] at hp
@@ -37,14 +30,8 @@ theorem key (F : Finset (Finset ℕ)) (hU : ∀ A ∈ F, ∀ B ∈ F, A ∪ B �
     have e2 : p.2 = q.2 := by
       rw [← Finset.union_sdiff_cancel_left hdp, ← Finset.union_sdiff_cancel_left hdq, h.2, h.1]
     exact Prod.ext h.1 e2
-  have ginj : Set.InjOn g Dj := by
-    intro p hp q hq h
-    simp only [g, Prod.mk.injEq] at h
-    obtain ⟨-, -, hdp⟩ := memD p hp
-    obtain ⟨-, -, hdq⟩ := memD q hq
-    have e2 : p.2 = q.2 := by
-      rw [← Finset.union_sdiff_cancel_left hdp, ← Finset.union_sdiff_cancel_left hdq, h.1, h.2]
-    exact Prod.ext h.2 e2
+  have ginj : Set.InjOn g Dj := fun p hp q hq h =>
+    finj hp hq (Prod.ext (congrArg Prod.snd h) (congrArg Prod.fst h))
   have fsub : Dj.image f ⊆ I := by
     intro x hx
     obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hx
