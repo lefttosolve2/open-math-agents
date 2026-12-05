@@ -261,14 +261,10 @@ private noncomputable def c (n l : ℕ) : ℕ := Nat.card (Fiber n l)
 private noncomputable def v (k n l : ℕ) : ℕ := Nat.card (Ordered k n l)
 
 private lemma c_zero_nodes (l : ℕ) : c 0 l=0 := by
-  apply Nat.card_eq_zero.mpr
-  apply Or.inl
-  exact ⟨fun q => (nodes_pos q.val).ne' q.2.1⟩
+  exact Nat.card_eq_zero.mpr (Or.inl ⟨fun q => (nodes_pos q.val).ne' q.2.1⟩)
 
 private lemma c_zero_tips (n : ℕ) : c n 0=0 := by
-  apply Nat.card_eq_zero.mpr
-  apply Or.inl
-  exact ⟨fun q => (tips_pos q.val).ne' q.2.2⟩
+  exact Nat.card_eq_zero.mpr (Or.inl ⟨fun q => (tips_pos q.val).ne' q.2.2⟩)
 
 private lemma as_c (n : ℕ) : a n = (c n 4 : ℤ) := by
   unfold a c
@@ -384,9 +380,7 @@ private lemma classes_zero (n l : ℕ) : classes 0 n l = if n=0 ∧ l=1 then 1 e
           rw [hnil v] }
     rw [classes,Nat.card_unique]
   · rw [if_neg e]
-    apply Nat.card_eq_zero.mpr
-    apply Or.inl
-    exact ⟨fun q => Quotient.inductionOn q (fun x => e (hc x))⟩
+    exact Nat.card_eq_zero.mpr (Or.inl ⟨fun q => Quotient.inductionOn q (fun x => e (hc x))⟩)
 
 private lemma v_zero (n l : ℕ) : v 0 n l = if n=0 ∧ l=0 then 1 else 0 := by
   classical
@@ -401,9 +395,7 @@ private lemma v_zero (n l : ℕ) : v 0 n l = if n=0 ∧ l=0 then 1 else 0 := by
       uniq q := Subtype.ext (hnil q) }
     rw [v,Nat.card_unique]
   · rw [if_neg e]
-    apply Nat.card_eq_zero.mpr
-    apply Or.inl
-    exact ⟨fun q => e (hc q)⟩
+    exact Nat.card_eq_zero.mpr (Or.inl ⟨fun q => e (hc q)⟩)
 
 private noncomputable def glue (k n l : ℕ)
     (p : Σ i : Fin (n+1), Σ j : Fin (l+1), Fiber i.val j.val × Ordered k (n-i.val) (l-j.val)) :
@@ -589,102 +581,32 @@ private lemma fc_scaled (k n l r j f : ℕ) (hk : 0<k) (hf : 0<f) (eq : k=f*j)
     exact ⟨⟨t,ht,hn,hl⟩,Subtype.ext (Subtype.ext he)⟩
   exact (Nat.card_congr (Equiv.ofBijective glue ⟨hi,hs⟩)).symm
 
-private lemma period21 (qs : List Mob) (h : qs.length=2) :
-    qs.rotate 1=qs ↔ ∃ ts : List Mob, ts.length=1 ∧ repeated 2 ts=qs := by
+private lemma period_one (qs : List Mob) (k : ℕ) (h : qs.length = k) :
+    qs.rotate 1 = qs ↔ ∃ ts : List Mob, ts.length = 1 ∧ repeated k ts = qs := by
+  haveI : Nonempty Mob := ⟨mq (.node [])⟩
+  rw [List.rotate_one_eq_self_iff_eq_replicate, h]
   constructor
-  · intro hf
-    rcases qs with _|⟨a,_|⟨b,t⟩⟩ <;> simp at h
-    subst t
-    change [b,a] = [a,b] at hf
-    simp only [List.cons.injEq] at hf
-    have e : b=a := hf.1
-    subst b
-    exact ⟨[a],rfl,rfl⟩
-  · rintro ⟨ts,ht,rfl⟩
-    obtain ⟨x,rfl⟩ := List.length_eq_one_iff.mp ht
-    rfl
-
-private lemma period31 (qs : List Mob) (h : qs.length=3) :
-    qs.rotate 1=qs ↔ ∃ ts : List Mob, ts.length=1 ∧ repeated 3 ts=qs := by
-  constructor
-  · intro hf
-    rcases qs with _|⟨a,_|⟨b,_|⟨c,t⟩⟩⟩ <;> simp at h
-    subst t
-    change [b,c,a] = [a,b,c] at hf
-    simp only [List.cons.injEq] at hf
-    have e : b=a := hf.1
-    have e' : c=b := hf.2.1
-    subst b c
-    exact ⟨[a],rfl,rfl⟩
-  · rintro ⟨ts,ht,rfl⟩
-    obtain ⟨x,rfl⟩ := List.length_eq_one_iff.mp ht
-    rfl
-
-private lemma period32 (qs : List Mob) (h : qs.length=3) :
-    qs.rotate 2=qs ↔ ∃ ts : List Mob, ts.length=1 ∧ repeated 3 ts=qs := by
-  constructor
-  · intro hf
-    rcases qs with _|⟨a,_|⟨b,_|⟨c,t⟩⟩⟩ <;> simp at h
-    subst t
-    change [c,a,b] = [a,b,c] at hf
-    simp only [List.cons.injEq] at hf
-    have e : b=a := hf.2.1.symm
-    have e' : c=a := hf.1
-    subst b c
-    exact ⟨[a],rfl,rfl⟩
-  · rintro ⟨ts,ht,rfl⟩
-    obtain ⟨x,rfl⟩ := List.length_eq_one_iff.mp ht
-    rfl
-
-private lemma period41 (qs : List Mob) (h : qs.length=4) :
-    qs.rotate 1=qs ↔ ∃ ts : List Mob, ts.length=1 ∧ repeated 4 ts=qs := by
-  constructor
-  · intro hf
-    rcases qs with _|⟨a,_|⟨b,_|⟨c,_|⟨d,t⟩⟩⟩⟩ <;> simp at h
-    subst t
-    change [b,c,d,a] = [a,b,c,d] at hf
-    simp only [List.cons.injEq] at hf
-    have e : b=a := hf.1
-    have e' : c=b := hf.2.1
-    have e'' : d=c := hf.2.2.1
-    subst b c d
-    exact ⟨[a],rfl,rfl⟩
-  · rintro ⟨ts,ht,rfl⟩
-    obtain ⟨x,rfl⟩ := List.length_eq_one_iff.mp ht
-    rfl
+  · rintro ⟨a, rfl⟩
+    exact ⟨[a], rfl, by simp [repeated]⟩
+  · rintro ⟨ts, ht, rfl⟩
+    obtain ⟨a, rfl⟩ := List.length_eq_one_iff.mp ht
+    exact ⟨a, by simp [repeated]⟩
 
 private lemma period42 (qs : List Mob) (h : qs.length=4) :
     qs.rotate 2=qs ↔ ∃ ts : List Mob, ts.length=2 ∧ repeated 2 ts=qs := by
   constructor
   · intro hf
-    rcases qs with _|⟨a,_|⟨b,_|⟨c,_|⟨d,t⟩⟩⟩⟩ <;> simp at h
+    rcases qs with _|⟨x,_|⟨y,_|⟨z,_|⟨a,t⟩⟩⟩⟩ <;> simp at h
     subst t
-    change [c,d,a,b] = [a,b,c,d] at hf
+    change [z,a,x,y] = [x,y,z,a] at hf
     simp only [List.cons.injEq] at hf
-    have e : c=a := hf.1
-    have e' : d=b := hf.2.1
-    subst c d
-    exact ⟨[a,b],rfl,rfl⟩
+    have e : z=x := hf.1
+    have e' : a=y := hf.2.1
+    subst z a
+    exact ⟨[x,y],rfl,rfl⟩
   · rintro ⟨ts,ht,rfl⟩
     rcases ts with _|⟨x,_|⟨y,t⟩⟩ <;> simp at ht
     subst t
-    rfl
-
-private lemma period43 (qs : List Mob) (h : qs.length=4) :
-    qs.rotate 3=qs ↔ ∃ ts : List Mob, ts.length=1 ∧ repeated 4 ts=qs := by
-  constructor
-  · intro hf
-    rcases qs with _|⟨a,_|⟨b,_|⟨c,_|⟨d,t⟩⟩⟩⟩ <;> simp at h
-    subst t
-    change [d,a,b,c] = [a,b,c,d] at hf
-    simp only [List.cons.injEq] at hf
-    have e : d=a := hf.1
-    have e' : b=a := hf.2.1.symm
-    have e'' : c=b := hf.2.2.1.symm
-    subst b c d
-    exact ⟨[a],rfl,rfl⟩
-  · rintro ⟨ts,ht,rfl⟩
-    obtain ⟨x,rfl⟩ := List.length_eq_one_iff.mp ht
     rfl
 
 private lemma scaled_div (j f n l : ℕ) (hf : 0<f) :
@@ -701,33 +623,31 @@ private lemma scaled_div (j f n l : ℕ) (hf : 0<f) :
     · rintro ⟨h1,h2,h3⟩
       exact ⟨h1,by rw [h2,Nat.mul_div_cancel' e.1],by rw [h3,Nat.mul_div_cancel' e.2]⟩
   · rw [if_neg e]
-    apply Nat.card_eq_zero.mpr
-    apply Or.inl
-    exact ⟨fun a => e ⟨⟨_,a.2.2.1.symm⟩,⟨_,a.2.2.2.symm⟩⟩⟩
+    exact Nat.card_eq_zero.mpr (Or.inl ⟨fun a => e ⟨⟨_,a.2.2.1.symm⟩,⟨_,a.2.2.2.symm⟩⟩⟩)
 
 private lemma fixed_two (n l : ℕ) :
     classes 2 n l * 2 = v 2 n l+scaled 1 2 n l := by
   have h := burnside 2 n l
   change (∑ g : Fin 2, fc 2 n l g.val) = _ at h
   rw [Fin.sum_univ_two] at h
-  simpa [fc_zero 2 n l (by decide),fc_scaled 2 n l 1 1 2 (by decide) (by decide) rfl period21] using h.symm
+  simpa [fc_zero 2 n l (by decide),fc_scaled 2 n l 1 1 2 (by decide) (by decide) rfl (fun qs h => period_one qs 2 h)] using h.symm
 
 private lemma fixed_three (n l : ℕ) :
     classes 3 n l * 3 = v 3 n l+scaled 1 3 n l+scaled 1 3 n l := by
   have h := burnside 3 n l
   change (∑ g : Fin 3, fc 3 n l g.val) = _ at h
   rw [Fin.sum_univ_three] at h
-  simpa [fc_zero 3 n l (by decide),fc_scaled 3 n l 1 1 3 (by decide) (by decide) rfl period31,
-    fc_scaled 3 n l 2 1 3 (by decide) (by decide) rfl period32,add_assoc] using h.symm
+  simpa [fc_zero 3 n l (by decide),fc_scaled 3 n l 1 1 3 (by decide) (by decide) rfl (fun qs h => period_one qs 3 h),
+    fc_scaled 3 n l 2 1 3 (by decide) (by decide) rfl (fun qs h => by rw [List.rotate_eq_iff,h,eq_comm]; norm_num; exact period_one qs 3 h),add_assoc] using h.symm
 
 private lemma fixed_four (n l : ℕ) :
     classes 4 n l * 4 = v 4 n l+scaled 1 4 n l+scaled 2 2 n l+scaled 1 4 n l := by
   have h := burnside 4 n l
   change (∑ g : Fin 4, fc 4 n l g.val) = _ at h
   rw [Fin.sum_univ_four] at h
-  simpa [fc_zero 4 n l (by decide),fc_scaled 4 n l 1 1 4 (by decide) (by decide) rfl period41,
+  simpa [fc_zero 4 n l (by decide),fc_scaled 4 n l 1 1 4 (by decide) (by decide) rfl (fun qs h => period_one qs 4 h),
     fc_scaled 4 n l 2 2 2 (by decide) (by decide) rfl period42,
-    fc_scaled 4 n l 3 1 4 (by decide) (by decide) rfl period43,add_assoc] using h.symm
+    fc_scaled 4 n l 3 1 4 (by decide) (by decide) rfl (fun qs h => by rw [List.rotate_eq_iff,h,eq_comm]; norm_num; exact period_one qs 4 h),add_assoc] using h.symm
 
 open PowerSeries
 
@@ -741,13 +661,11 @@ private noncomputable def C (k l : ℕ) : PS := PowerSeries.mk fun n => (classes
 
 
 private lemma L_zero : L 0=0 := by
-  apply PowerSeries.ext
-  intro n
+  ext n
   simp [L,c_zero_tips]
 
 private lemma V_short {k l : ℕ} (h : l<k) : V k l=0 := by
-  apply PowerSeries.ext
-  intro n
+  ext n
   have e : v k n l=0 := by
     apply Nat.card_eq_zero.mpr
     apply Or.inl
@@ -757,15 +675,13 @@ private lemma V_short {k l : ℕ} (h : l<k) : V k l=0 := by
   simp [V,e]
 
 private lemma V_zero (l : ℕ) : V 0 l = if l=0 then 1 else 0 := by
-  apply PowerSeries.ext
-  intro n
+  ext n
   by_cases h : l=0 <;> by_cases h' : n=0 <;>
     simp [V,v_zero,h,h',PowerSeries.coeff_one]
 
 private lemma V_step (k l : ℕ) :
     V (k+1) l = ∑ j ∈ Finset.range (l+1), L j * V k (l-j) := by
-  apply PowerSeries.ext
-  intro n
+  ext n
   simp only [V,PowerSeries.coeff_mk,v_step,Nat.cast_sum,Nat.cast_mul,map_sum]
   conv_rhs =>
     arg 2
@@ -824,8 +740,7 @@ private lemma V44 : V 4 4=L 1^4 := by
   ring
 
 private lemma L_step (l : ℕ) : L l = X * ∑ k : Fin (l+1), C k.val l := by
-  apply PowerSeries.ext
-  intro n
+  ext n
   cases n with
   | zero =>
     simp [L,c_zero_nodes,PowerSeries.coeff_zero_eq_constantCoeff_apply]
@@ -833,14 +748,12 @@ private lemma L_step (l : ℕ) : L l = X * ∑ k : Fin (l+1), C k.val l := by
     simp only [PowerSeries.coeff_succ_X_mul,map_sum,C,L,PowerSeries.coeff_mk,root_count,Nat.cast_sum]
 
 private lemma C0 (l : ℕ) : C 0 l = if l=1 then 1 else 0 := by
-  apply PowerSeries.ext
-  intro n
+  ext n
   by_cases h:n=0 <;> by_cases h':l=1 <;>
     simp [C,classes_zero,h,h',PowerSeries.coeff_one]
 
 private lemma C1 (l : ℕ) : C 1 l=L l := by
-  apply PowerSeries.ext
-  intro n
+  ext n
   simp [C,L,classes_one]
 
 private noncomputable def expandBy (r : ℕ) [NeZero r] (x : PS) : PS := x.expand r (NeZero.ne r)
@@ -848,8 +761,7 @@ private noncomputable def expandBy (r : ℕ) [NeZero r] (x : PS) : PS := x.expan
 private lemma scaled_series (k r l : ℕ) [NeZero r] :
     (PowerSeries.mk fun n => (scaled k r n l:ℚ)) =
       if r∣l then expandBy r (V k (l/r)) else 0 := by
-  apply PowerSeries.ext
-  intro n
+  ext n
   have hr : 0<r := Nat.pos_of_ne_zero (NeZero.ne r)
   rw [PowerSeries.coeff_mk,scaled_div _ _ _ _ hr]
   by_cases hl : r∣l <;> by_cases hn : r∣n <;>
@@ -860,8 +772,7 @@ private lemma C_two (l : ℕ) :
   have se : (PowerSeries.mk fun n => (scaled 1 2 n l:ℚ)) =
       if 2∣l then expandBy 2 (L (l/2)) else 0 := by rw [scaled_series,V_one]
   rw [←se,show (2:PS)=PowerSeries.C 2 by simp only [map_ofNat]]
-  apply PowerSeries.ext
-  intro n
+  ext n
   simp only [map_add,PowerSeries.coeff_C_mul,PowerSeries.coeff_mk,C,V]
   exact_mod_cast (by simpa [mul_comm] using fixed_two n l)
 
@@ -873,8 +784,7 @@ private lemma C_three (l : ℕ) :
       (PowerSeries.mk fun n => (scaled 1 3 n l:ℚ)) +
       (PowerSeries.mk fun n => (scaled 1 3 n l:ℚ)) := by rw [se]; split <;> ring
   rw [e,show (3:PS)=PowerSeries.C 3 by simp only [map_ofNat]]
-  apply PowerSeries.ext
-  intro n
+  ext n
   simp only [map_add,PowerSeries.coeff_C_mul,PowerSeries.coeff_mk,C,V]
   exact_mod_cast (by simpa [mul_comm,add_assoc] using fixed_three n l)
 
@@ -886,8 +796,7 @@ private lemma C_four :
     rw [scaled_series]
     norm_num [V22]
   rw [←e1,←e2,show (4:PS)=PowerSeries.C 4 by simp only [map_ofNat],←V44,two_mul]
-  apply PowerSeries.ext
-  intro n
+  ext n
   simp only [map_add,PowerSeries.coeff_C_mul,PowerSeries.coeff_mk,C,V]
   exact_mod_cast (by have h := fixed_four n 4; omega)
 private lemma L_step_range (l : ℕ) : L l = X * ∑ k ∈ Finset.range (l+1), C k l := by
@@ -1040,8 +949,7 @@ private noncomputable def packed (xs : List ℤ) : PS :=
 
 private lemma packed_sum (xs : List ℤ) :
     packed xs = ∑ i ∈ Finset.range xs.length, PowerSeries.C ((xs[i]?.getD 0 : ℤ):ℚ) * (X : PS)^i := by
-  apply PowerSeries.ext
-  intro n
+  ext n
   simp only [packed,PowerSeries.coeff_mk,map_sum,PowerSeries.coeff_C_mul,PowerSeries.coeff_X_pow]
   rw [Finset.sum_eq_single n]
   · simp
