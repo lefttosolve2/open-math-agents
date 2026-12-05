@@ -1,14 +1,25 @@
 import OMAReductions.R_Erdos1_erdos_1_variants_least_N_9_R1_H2_R1_H3_R1_H1_R1
 import Mathlib
 
+/-! Assembly proof of Erdos1.erdos_1.variants.least_N_9.R1.H2.R1.H3.R1.H1.R1.H4 combining reduction R1 and proved hypotheses H1, H2. -/
+
+
+-- Reduction Erdos1.erdos_1.variants.least_N_9.R1.H2.R1.H3.R1.H1.R1.H4.R1 of step Erdos1.erdos_1.variants.least_N_9.R1.H2.R1.H3.R1.H1.R1.H4
+-- Credit: @alanglinais7
+
+/- The exhaustive collision search for this slice of screened nine-element
+candidates is too large for one kernel check, so the slice is cut along the
+third largest element into pieces of bounded search size. -/
 namespace OMA.R_Erdos1_erdos_1_variants_least_N_9_R1_H2_R1_H3_R1_H1_R1_H4_R1
 
+/-- Candidates with largest element 159, second largest 149, third largest 128 to 145. -/
 def H1 : Prop :=
   ∀ (a b : ℕ) (C : Finset ℕ), 159 ≤ a → a ≤ 159 → 149 ≤ b → b ≤ 149 → b < a →
     C.card = 7 → C ⊆ Finset.Ico 1 b → (∃ x ∈ C, 128 ≤ x) → (∀ x ∈ C, x ≤ 145) →
     87381 ≤ (∑ x ∈ insert a (insert b C), x^2) → 511 ≤ (insert a (insert b C)).sum id →
     ∃ S ⊆ insert a (insert b C), ∃ T ⊆ insert a (insert b C), S ≠ T ∧ S.sum id = T.sum id
 
+/-- Candidates with largest element 159, second largest 149, third largest 146 to 148. -/
 def H2 : Prop :=
   ∀ (a b : ℕ) (C : Finset ℕ), 159 ≤ a → a ≤ 159 → 149 ≤ b → b ≤ 149 → b < a →
     C.card = 7 → C ⊆ Finset.Ico 1 b → (∃ x ∈ C, 146 ≤ x) → (∀ x ∈ C, x ≤ 148) →
@@ -29,10 +40,17 @@ end OMA.R_Erdos1_erdos_1_variants_least_N_9_R1_H2_R1_H3_R1_H1_R1_H4_R1
 
 namespace ChildH1
 
+/- Search engine for nine-element sum-distinct sets, parametrised by the maximum N.
+The bounds part (rank, envelope, certified stages) is adapted from the merged reduction
+Erdos1.erdos_1.variants.least_N_9.R1.H2.R1; all credit for it goes to the authors of that
+reduction. The search itself is a scalar free-mask descent written with raw Nat
+operations so that the kernel evaluates it quickly. -/
 namespace OMA.SumDistinct9
 
 open Finset
 
+/-- Carrier of a kernel-decided fact. Facts stated as definitions of this type are
+checked one after the other, which keeps memory low. -/
 structure Holds (p : Prop) : Type where
   out : p
 
@@ -147,6 +165,7 @@ theorem every_intro {p : ℕ → Bool} {n : ℕ} (h : ∀ i, i < n → p i = tru
     simp only [every,Bool.and_eq_true]
     exact ⟨h n (Nat.lt_succ_self n),ih fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
 
+/-- The same test on the block lo, lo+1, ..., lo+n-1. -/
 def everyFrom (p : ℕ → Bool) (lo : ℕ) : ℕ → Bool
   | 0 => true
   | n+1 => p (lo+n) && everyFrom p lo n
@@ -333,6 +352,7 @@ def verifyStage (s : ℕ × ℕ × ℕ × ℕ) (f : ℕ → ℕ → ℕ) : Bool 
       let z := digit v (2+j)
       if z == 0 then true else decide (z ≤ f m (digit v 0+j))) (digit v 1)) s.2.1
 
+/-- One row of verifyStage, so that a stage can be checked in blocks of rows. -/
 def rowOK (s : ℕ × ℕ × ℕ × ℕ) (f : ℕ → ℕ → ℕ) (m : ℕ) : Bool :=
   let v := stageRow s m
   every (fun j =>
@@ -369,6 +389,7 @@ def verifiedLayers (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r : ℕ) :=
   every (fun k => verifyStage (st r (k+1))
     (fun m b => bell (r+k) m b (certified st r k))) 8
 
+/-- The layers can be checked one stage at a time (smaller kernel computations). -/
 theorem verifiedLayers_intro (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r : ℕ)
     (h : ∀ k, k < 8 → verifyStage (st r (k+1))
       (fun m b => bell (r+k) m b (certified st r k)) = true) :
@@ -383,6 +404,7 @@ theorem certified_le (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r k m b : 
     have hrow := every_spec (p := fun k => _) (show every _ 8 = true from h) (i := k) (by omega)
     exact (lookup_le hrow m b).trans (bell_mono _ _ _ fun i d => ih i d (by omega))
 
+/-- Lower bound on the maximum of an r-element subset, from the certified envelope. -/
 theorem bound_on_subset {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut bound : ℕ → ℕ} {N : ℕ}
     (hcut : ∀ r, 1 ≤ r → r ≤ 8 → cut r ≤ 512)
     (hv : ∀ r, 1 ≤ r → r ≤ 8 → verifiedLayers st r = true)
@@ -411,14 +433,21 @@ theorem bound_on_subset {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut bou
   change bound r ≤ w
   omega
 
+/- Fast search engine: free masks, raw kernel-accelerated Nat operations, and
+continuation-passing descent written with Nat.rec. -/
+
+/-- Mask of the empty prefix: every offset in [-1450, 1450] is free except 0. -/
 def FZ (c : Nat) : Nat := Nat.sub (Nat.sub (Nat.pow 2 (2*c+1)) 1) (Nat.pow 2 c)
 
 def F0 : Nat := FZ 1450
 
+/-- Add the element a, given as p = 2^a. -/
 def fcommon (F p : Nat) : Nat := Nat.land (Nat.land F (Nat.mul F p)) (Nat.div F p)
 
+/-- Candidates x with l = 2^lo ≤ 2^x < p = 2^hi that are free in F. -/
 def fopts (l p F : Nat) : Nat := Nat.land (Nat.shiftRight F 1450) (Nat.sub p l)
 
+/-- Existential over the set bits of bits, lowest first, in continuation-passing style. -/
 noncomputable def pickK (q : Nat → Bool → Bool) (fuel bits : Nat) (k : Bool) : Bool :=
   Nat.rec (motive := fun _ => Nat → Bool)
     (fun bits => Nat.rec (motive := fun _ => Bool) k (fun _ _ => true) bits)
@@ -449,13 +478,14 @@ theorem pickK_succ_succ (q : Nat → Bool → Bool) (n m : Nat) (k : Bool) :
     pickK q (n+1) (m+1) k =
       q ((m+1) - ((m+1) &&& m)) (pickK q n ((m+1) &&& m) k) := rfl
 
+/-- Clearing the lowest set bit keeps every other set bit. -/
 theorem low_bit (b : ℕ) : ∀ i, (b+1).testBit i = true →
     ((b+1) &&& b).testBit i = true ∨ (b+1) - ((b+1) &&& b) = 2^i := by
   induction b using Nat.strongRecOn with
   | _ b ih =>
     intro i hi
     rcases Nat.even_or_odd' b with ⟨h,hb | hb⟩
-    ·
+    · -- b+1 = 2h+1 is odd
       have e : (b+1) &&& b = b := by
         apply Nat.eq_of_testBit_eq
         intro j
@@ -472,7 +502,7 @@ theorem low_bit (b : ℕ) : ∀ i, (b+1).testBit i = true →
         left
         rw [Nat.testBit_succ] at hi ⊢
         rwa [show (b+1)/2 = b/2 by omega] at hi
-    ·
+    · -- b+1 = 2(h+1) is even
       have e : (b+1) &&& b = 2 * ((h+1) &&& h) := by
         apply Nat.eq_of_testBit_eq
         intro j
@@ -527,6 +557,8 @@ theorem pickK_complete {q : Nat → Bool → Bool} (hq : ∀ p, q p true = true)
       · rw [ih _ k h]; exact hq _
       · rw [h]; exact hi _
 
+/-- A clear bit n of the free mask F of P, inside the window, is a signed difference of
+two subset sums of P (shifted by the centre 1450). -/
 def FreeSound (P : Finset ℕ) (F : ℕ) : Prop :=
   ∀ n, P.sum id ≤ n → n + P.sum id ≤ 2900 → F.testBit n = false →
     ∃ S ⊆ P, ∃ T ⊆ P, n + T.sum id = 1450 + S.sum id
@@ -600,6 +632,8 @@ theorem fopts_bit {lo hi F x : ℕ} (h1 : lo ≤ x) (h2 : x < hi)
   simp only [Nat.testBit_two_pow_sub_one,Bool.true_and,Bool.and_eq_true,decide_eq_true_eq]
   omega
 
+/-- The standing assumptions: A is a nine-element set with distinct subset sums inside
+[1,N], N ≤ 160, and bd r bounds the largest of any r elements from below. -/
 def Ctx (A : Finset ℕ) (N : ℕ) (bd : ℕ → ℕ) : Prop :=
   Erdos1.IsSumDistinctSet A N ∧ A.card = 9 ∧ N ≤ 160 ∧
     ∀ (B : Finset ℕ), B ⊆ A → ∀ hne : B.Nonempty, B.card ≤ 8 → bd B.card ≤ B.max' hne
@@ -629,6 +663,8 @@ theorem free_allowed {A P : Finset ℕ} {N F x : ℕ} {bd : ℕ → ℕ} (c : Ct
   change S = insert x T at eqST
   exact hxP (hS (eqST.symm ▸ mem_insert_self x T))
 
+/-- Search state: j further elements of A, all below hi, remain to be chosen, and F is a
+sound free mask of the chosen ones. -/
 def St (A : Finset ℕ) (j hi F : ℕ) : Prop :=
   ∃ B P : Finset ℕ, B.card = j ∧ B ⊆ A ∧ P ⊆ A ∧ Disjoint B P ∧ FreeSound P F ∧
     ∀ x ∈ B, x < hi
@@ -661,6 +697,7 @@ def Mono (nxt : Nat → Nat → Bool → Bool) : Prop := ∀ p F, nxt p F true =
 theorem level_mono {nxt : Nat → Nat → Bool → Bool} (hm : Mono nxt) (l : ℕ) :
     Mono (levelK nxt l) := fun _ F => pickK_true (fun q => hm q (fcommon F q)) _ _
 
+/-- A chunk: the next element a lies in [lo,hi). -/
 theorem range_true {A : Finset ℕ} {j : ℕ} {nxt : Nat → Nat → Bool → Bool}
     (hc : Complete A j nxt) (hm : Mono nxt) {lo hi a F : ℕ} (h1 : lo ≤ a) (h2 : a < hi)
     (hf : F.testBit (1450+a) = true) (hst : St A j a (fcommon F (Nat.pow 2 a))) (k : Bool) :
@@ -735,6 +772,10 @@ theorem k7_complete : Complete A 7 (k7 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
 
 end
 
+/-- Glue. cb are the certified envelope bounds, sb the bounds used by the search. sb may
+exceed cb at r = 8 up to f8 (a known lower bound for the second largest value b) and at
+r = 7 up to f7 (a known lower bound for some element of C). If no search state of the
+root exists for any admissible set, the set N, b, C has a subset-sum collision. -/
 theorem collision_fast {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut cb sb : ℕ → ℕ} {N : ℕ}
     (hN : N ≤ 160)
     (hcut : ∀ r, 1 ≤ r → r ≤ 8 → cut r ≤ 512)
@@ -812,6 +853,9 @@ theorem collision_fast {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut cb s
   have c : Ctx A N sb := ⟨h,hc,hN,hbound⟩
   exact hrej A c (st_start c hmem)
 
+/-- Slice of the search: second largest value b fixed. If the set N, b, C had distinct
+subset sums, its third largest value a (the largest element of C) would be a free
+candidate at the node of N and b, and the search state below it would exist. -/
 theorem slice_core {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut cb sb : ℕ → ℕ} {N : ℕ}
     (hN : N ≤ 160)
     (hcut : ∀ r, 1 ≤ r → r ≤ 8 → cut r ≤ 512)
@@ -4455,6 +4499,11 @@ end ChildH1
 
 namespace ChildH2
 
+/- Search engine for nine-element sum-distinct sets, parametrised by the maximum N.
+The bounds part (rank, envelope, certified stages) is adapted from the merged reduction
+Erdos1.erdos_1.variants.least_N_9.R1.H2.R1; all credit for it goes to the authors of that
+reduction. The search itself is a scalar free-mask descent written with raw Nat
+operations so that the kernel evaluates it quickly. -/
 namespace OMA.SumDistinct9
 open ChildH1.OMA.SumDistinct9
 
