@@ -782,12 +782,11 @@ theorem roots {p : Nat} (hp : PrimeFactor p) [NeZero p] :
     product,natCast_add,natCast_mul,natCast_zero] at h0
   have v : 2*a*b+b^(2 : Nat)=b := by dsimp [a,b]; grobner
   have h1 := cast_frobenius hp 1
-  have fs (j : Nat) : fib (j+1)=(power j).1+(power j).2 := (fib_power (j+1)).symm
-  simp only [fs,dbl,show power 0=(1,0) from rfl,product,natCast_add,natCast_mul,natCast_one,natCast_zero] at h1
+  simp only [fib_succ,dbl,show power 0=(1,0) from rfl,product,natCast_add,natCast_mul,natCast_one,natCast_zero] at h1
   have u : a^(2 : Nat)+b^(2 : Nat)=a+1 := by dsimp [a,b] at *; grobner
   have det : (a^(2 : Nat)+a*b-b^(2 : Nat))^(2 : Nat)=1 := det_sq p p
   change p∣5 ∨ (a,b)=(0,1) ∨ (a,b)=(1,-1)
-  clear h0 h1 dbl fs
+  clear h0 h1 dbl
   have split : b*(2*a+b-1)=0 := by clear det u hp; grobner
   rcases zero_product hp _ _ split with hb|ht
   · apply Or.inl
@@ -1580,8 +1579,6 @@ theorem odd_first_hit_shape (n : Nat) (odd : n%2=1)
     exact firstHitAt.2.2 _ nz (by have :=Nat.mod_lt i pt;omega) hit
   rcases first with h|h <;> exact False.elim (impossible _ h (by omega))
 
-open scoped Fin.NatCast
-open Lean.Grind.Semiring
 
 private theorem ord_min {m : Nat} [NeZero m] (B : Nat) (pos : 0 < B) (ret : phase m B=(1,0)) :
     ∃ d, 0 < d ∧ phase m d=(1,0) ∧ ∀ j, 0 < j → phase m j=(1,0) → d ≤ j := by
@@ -1876,8 +1873,6 @@ theorem odd_semiprime_earlier {p q : Nat} (lt : p < q) (hp : IsPrimeN p) (hq : I
         obtain ⟨S,sp,short,r⟩:=inert_short lt (by omega) (by omega) choice
         exact shortened_product big (by omega) (by omega) po qo cop pi qi sp short r hit
 
-open scoped Fin.NatCast
-open Lean.Grind.Semiring
 
 private theorem pair_ident (t : Nat) :
     A214791PrimePowers.pair t=((power t).2,(power t).1+(power t).2) := by
@@ -2020,14 +2015,9 @@ theorem odd_square_divisor_earlier {p n : Nat} (pr : IsPrimeN p) (away : p≠3 �
   exact ⟨(n+7)%T,gt,by have :=Nat.mod_lt (n+7) pos;dsimp only [T] at *;omega,z⟩
 
 open A214791PrimePowers (state state_spec pair)
-private theorem cube_pair_ident (t : Nat) : pair t=((power t).2,(power t).1+(power t).2) := by
-  induction t with
-  | zero => rfl
-  | succ t ih => simp only [pair,power,ih]
-
 theorem terminal_residue {n m P t : Nat} (div : m∣n) (hit : n∣fib t+8)
     (pos : 0 < P) (r : state m P=state m 0) : ((state m (t%P)).1+8)%m=0 := by
-  rw [←A214791PrimePowers.index_mod m P pos r t,state_spec,cube_pair_ident,fib_power]
+  rw [←A214791PrimePowers.index_mod m P pos r t,state_spec,pair_ident,fib_power]
   simpa only [Nat.mod_add_mod] using Nat.mod_eq_zero_of_dvd (Nat.dvd_trans div hit)
 
 set_option maxRecDepth 12000 in
@@ -2074,133 +2064,15 @@ theorem odd_first_hit_cube_free (n : Nat) (odd : n%2=1) (first : firstHit n (n+7
   obtain ⟨i,pos,lt,hit⟩:=odd_square_divisor_earlier pr ⟨three,thirteen⟩ odd sq first.2.1
   exact first.2.2 i pos lt hit
 
-open scoped Fin.NatCast
-open Lean.Grind.Semiring
 
-private theorem bAbove (n k : Nat) (h : n < k) : choose n k=0 := by
-  induction n generalizing k with
-  | zero => cases k <;> simp_all [choose]
-  | succ n ih =>
-    cases k with
-    | zero => omega
-    | succ k => rw [choose,ih k (by omega),ih (k+1) (by omega)]
-
-private theorem bDiagonal (n : Nat) : choose n n=1 := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [choose,ih,bAbove n (n+1) (by omega)]
-
-private theorem bWeighted (n k : Nat) :
-    (k+1)*choose (n+1) (k+1)=(n+1)*choose n k := by
-  induction n generalizing k with
-  | zero => cases k <;> simp [choose]
-  | succ n ih =>
-    cases k with
-    | zero =>
-      have step:=ih 0
-      simp only [choose, Nat.zero_add, Nat.one_mul, Nat.mul_one] at step ⊢
-      omega
-    | succ k =>
-      have left:=ih k
-      have right:=ih (k+1)
-      have mid : choose (n+1) (k+1) = choose n k + choose n (k+1) := rfl
-      rw [show choose (n+2) (k+2) = choose (n+1) (k+1)+choose (n+1) (k+2) from rfl]
-      grind only
-
-
-private theorem bSum_add (f g : Nat → Nat) (n : Nat) :
-    total (fun k => f k+g k) n = total f n + total g n := by
-  induction n with
-  | zero => simp [total]
-  | succ n ih => simp only [total,ih];omega
-
-private theorem bDrop (f : Nat → Nat) (n : Nat) :
-    total f (n+1) = f 0 + total (fun k => f (k+1)) n := by
-  induction n with
-  | zero => simp [total]
-  | succ n ih => rw [show total f (n+2)=total f (n+1)+f (n+1) from rfl,ih,total];omega
-
-
-private theorem bInterior {p : Nat} (hp : PrimeFactor p) (k : Nat) (hk : 0 < k) (lt : k < p) :
-    p ∣ choose p k := by
-  have w:=bWeighted (p-1) (k-1)
-  rw [show p-1+1=p by omega,show k-1+1=k by omega] at w
-  have h : p∣k*choose p k := ⟨choose (p-1) (k-1),w⟩
-  rcases hp.2 _ _ h with bad|good
-  · have := Nat.le_of_dvd hk bad;omega
-  · exact good
-
-
-private theorem total_times (f : Nat→Nat) (n x : Nat) :
-    total (fun k=>f k*x) n=total f n*x := by
-  induction n with
-  | zero => simp [total]
-  | succ n ih => simp only [total,ih,Nat.add_mul]
-
-private def powersum (x n : Nat) := total (fun k=>choose n k*x^k) (n+1)
-private theorem binomial_power (x n : Nat) : powersum x n=(1+x)^n := by
-  induction n with
-  | zero => simp [powersum,total,choose]
-  | succ n ih =>
-    let left (k : Nat) := choose n k*x^k*x
-    let right (k : Nat) := choose n (k+1)*x^(k+1)
-    have split (k : Nat) : choose (n+1) (k+1)*x^(k+1)=left k+right k := by
-      simp only [left,right,choose,Nat.pow_succ,Nat.add_mul,Nat.mul_assoc]
-    have all : (fun k=>choose (n+1) (k+1)*x^(k+1))=(fun k=>left k+right k) := funext split
-    have last : right n = 0 := by simp [right,bAbove n (n+1) (by omega)]
-    have middle : powersum x n=1+total right n := by
-      unfold powersum;rw [bDrop];simp [right,choose]
-    have l : total left (n+1)=powersum x n*x := total_times (fun k=>choose n k*x^k) (n+1) x
-    change total _ (n+2)=_
-    rw [bDrop,all,bSum_add,l,show total right (n+1)=total right n+right n from rfl,last,Nat.pow_succ,←ih,middle]
-    change 1*1+((1+total right n)*x+(total right n+0))=(1+total right n)*(1+x)
-    grobner
-
-private theorem freshmen (p x : Nat) (pr : PrimeFactor p) :
-    (1+x)^p%p=(1+x^p)%p := by
-  rw [←binomial_power];unfold powersum;rw [total,bDiagonal]
-  have mid (m : Nat) (lt : m < p) : p∣total (fun k=>choose p (k+1)*x^(k+1)) m := by
-    induction m with
-    | zero => exact Nat.dvd_zero p
-    | succ m ih => exact Nat.dvd_add (ih (by omega)) (Nat.dvd_mul_right_of_dvd (bInterior pr (m+1) (by omega) lt) _)
-  have pp:=pr.1
-  have h:=bDrop (fun k=>choose p k*x^k) (p-1)
-  rw [show p-1+1=p by omega] at h
-  rw [h];obtain ⟨u,e⟩:=mid (p-1) (by omega)
-  rw [e];simp only [choose,Nat.pow_zero,Nat.one_mul]
-  rw [Nat.add_right_comm,Nat.add_mul_mod_self_left]
-
-private theorem little_fermat (p x : Nat) (pr : PrimeFactor p) : x^p%p=x%p := by
-  induction x with
-  | zero => rw [Nat.zero_pow (by have:=pr.1;omega)]
-  | succ x ih =>
-    rw [Nat.add_comm x 1,freshmen p x pr,Nat.add_mod,ih,←Nat.add_mod]
-
-/-- A prime equal to 3 modulo 4 cannot divide a number with a square root of -1. -/
-private theorem root_obstruction {q R x : Nat} (prime : PrimeFactor q) (three : q%4=3)
+private theorem root_obstruction {q R x : Nat} (prime : IsPrimeN q) (three : q%4=3)
     (cert : R∣x^(2 : Nat)+1) : ¬q∣R := by
   intro qr
-  have qq:=prime.1
-  letI : NeZero q:=⟨by omega⟩
-  have eq:=cast_zero (Nat.dvd_trans qr cert)
-  rw [natCast_add,natCast_pow] at eq
-  have ss : (x:Fin q)^(2 : Nat)= -1 := by grobner
-  have fp : (x:Fin q)^q=(x:Fin q) := by
-    rw [←natCast_pow];apply Fin.ext;exact little_fermat q x prime
-  have four : (x:Fin q)^(4 : Nat)=1 := by grobner
-  have f (k : Nat) : (x:Fin q)^(4*k)=1 := by
-    induction k with
-    | zero => rfl
-    | succ k ih => rw [show 4*(k+1)=4*k+4 by omega,Lean.Grind.Semiring.pow_add,ih,four];grobner
-  have idx := congrArg (fun e : Nat => (x:Fin q)^e) (show q=4*(q/4)+3 by omega)
-  rw [Lean.Grind.Semiring.pow_add,f] at idx
-  rw [idx] at fp
-  have twox : (2:Fin q)*x=0 := by grobner
-  rcases zero_product prime _ _ twox with bad|bad
-  · have bd:=Nat.le_of_dvd (by decide : 0 < 2) (divides_cast 2 bad);omega
-  · have one : (1:Fin q)=0 := by grobner
-    have bd:=Nat.le_of_dvd (by decide : 0 < 1) (divides_cast 1 one);omega
-
+  letI : Fact q.Prime := ⟨Nat.prime_def.mpr prime⟩
+  have h : ((x^(2 : Nat)+1 : Nat) : ZMod q) = 0 :=
+    (ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_trans qr cert)
+  push_cast at h
+  exact ZMod.mod_four_ne_three_of_sq_eq_neg_one (eq_neg_of_add_eq_zero_left h) three
 private theorem no_five {n : Nat} (odd : n%2=1) (hit : n∣fib (n+7)+8) : ¬5∣n := by
   intro d
   have z:=terminal_residue d hit (by decide : 0 < 20) (by decide +kernel)
@@ -2313,7 +2185,7 @@ private theorem square_cofactor {p q : Nat} (choice : p=3 ∨ p=13) (hq : PrimeF
     · have bd:=Nat.le_of_dvd (by decide : 0 < 5) five;omega
     · have z:=cases.1 split;rw [←fib_power] at z
       rw [show (power (169+7)).2+8=2706074082469569338358691163510069165 by decide +kernel] at z
-      exact root_obstruction (x:=1047719875027619403942473736537962137) hq three (by decide +kernel) z
+      exact root_obstruction (x:=1047719875027619403942473736537962137) (divisor_prime hq) three (by decide +kernel) z
     · have z:=cases.2 inert;rw [←fib_power] at z
       rw [show (power (169-7)).2+8=64776804192*49555652667603397244917 by decide +kernel] at z
       rcases hq.2 _ _ z with small|large
@@ -2339,12 +2211,7 @@ private theorem square_cofactor {p q : Nat} (choice : p=3 ∨ p=13) (hq : PrimeF
         have only : ∀ i : Fin 1428, i.val%28=15 → (i.val∣2 ∨ i.val∣3 ∨ i.val∣83 ∨ i.val∣211 ∨ i.val∣1427) → i.val=211 := by decide +kernel
         have eq:=only ⟨q,by omega⟩ res factors;change q=211 at eq;subst q
         exact split211 inert
-      · exact root_obstruction (x:=14305491317748295309159) hq three (by decide +kernel) large
-
-private theorem pair_ident_final (t : Nat) : A214791PrimePowers.pair t=((power t).2,(power t).1+(power t).2) := by
-  induction t with
-  | zero => rfl
-  | succ t ih => simp only [A214791PrimePowers.pair,power,ih]
+      · exact root_obstruction (x:=14305491317748295309159) (divisor_prime hq) three (by decide +kernel) large
 
 private theorem power_factor {p i j : Nat} (le : i ≤ j) : p^i∣p^j := by
   refine ⟨p^(j-i),?_⟩
@@ -2360,9 +2227,9 @@ private theorem pure_term (p j : Nat) (prime : IsPrimeN p) (f : firstHit (p^j) (
     cases j with
     | zero => simpa using prime
     | succ j =>
-      have h : p^(j+2)∣(A214791PrimePowers.pair (p^(j+2)+7)).1+8 := by simpa only [pair_ident_final,fib_power] using f.2.1
+      have h : p^(j+2)∣(A214791PrimePowers.pair (p^(j+2)+7)).1+8 := by simpa only [pair_ident,fib_power] using f.2.1
       obtain ⟨i,pi,lt,hit⟩:=A214791PrimePowers.prime_power_excluded p (j+2) prime.1 (by omega) prime.2 h
-      exact False.elim (f.2.2 i pi lt (by simpa only [pair_ident_final,fib_power] using hit))
+      exact False.elim (f.2.2 i pi lt (by simpa only [pair_ident,fib_power] using hit))
 
 set_option maxRecDepth 10000 in
 /-- On the odd branch the first positive Fibonacci hit at n+7 forces n to be prime. -/
