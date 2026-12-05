@@ -46,19 +46,14 @@ private theorem transport_natural {I : Type} [PartialOrder I] (F : I ⥤ SSet.{0
 theorem OMA.solution : type_of% @OMA.S_mo_252265.main := by
   intro I _ _ F
   refine ⟨?_, ?_, ?_, ?_⟩
-  · intro m n a x
-    rcases x with ⟨c,z⟩
+  · rintro m n a ⟨c,z⟩
     exact (transport_trans F m (c.monotone (Fin.zero_le (a.toOrderHom 0))) (le_top : c (a.toOrderHom 0) ≤ ⊤) ((F.obj (c 0)).map a.op z)).trans (transport_natural F a (le_top : c 0 ≤ ⊤) z).symm
   · intro m n a z
-    refine Sigma.ext (by rfl) ?_
-    exact heq_of_eq (transport_id F m ⊤ ((F.obj ⊤).map a.op z))
+    exact Sigma.ext rfl (heq_of_eq (transport_id F m ⊤ ((F.obj ⊤).map a.op z)))
   · intro n z
     exact transport_id F n ⊤ z
-  let H (n : SimplexCategory) (t : Fin (n.len + 1) →o Fin 2) (x : Replacement I F n) : Replacement I F n :=
-    ⟨splice t x.1, transport F n (splice_le t x.1 0) x.2⟩
-  refine ⟨H, ?_, ?_, ?_⟩
-  · intro m n a t x
-    rcases x with ⟨c,z⟩
+  refine ⟨fun n t x => ⟨splice t x.1, transport F n (splice_le t x.1 0) x.2⟩, ?_, ?_, ?_⟩
+  · rintro m n a t ⟨c,z⟩
     refine Sigma.ext (by rfl) ?_
     let h₁ := splice_le t c 0
     let h₂ := (splice t c).monotone (Fin.zero_le (a.toOrderHom 0))
@@ -67,10 +62,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_252265.main := by
     let y := (F.obj (c 0)).map a.op z
     apply heq_of_eq
     exact ((congrArg (transport F m h₂) (transport_natural F a h₁ z)).trans (transport_trans F m h₁ h₂ y)).trans (transport_trans F m h₃ h₄ y).symm
-  · intro n x
-    rcases x with ⟨c,z⟩
-    refine Sigma.ext (by rfl) ?_
-    exact heq_of_eq (transport_id F n (c 0) z)
-  · intro n x
-    rcases x with ⟨c,z⟩
+  · rintro n ⟨c,z⟩
+    exact Sigma.ext rfl (heq_of_eq (transport_id F n (c 0) z))
+  · rintro n ⟨c,z⟩
     rfl
