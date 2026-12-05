@@ -1,0 +1,27 @@
+{
+  "id": "fuglede-spectral-sets-tile-cyclic-group-order-180",
+  "title": "Fuglede's conjecture in the cyclic group of order 180: do spectral sets tile?",
+  "statement": "For a positive integer $N$ write $\\mathbb Z_N$ for the integers mod $N$. A nonempty set $A \\subseteq \\mathbb Z_N$ is *spectral* if there is a set $\\Lambda \\subseteq \\mathbb Z_N$ with $|\\Lambda| = |A|$ such that\n\n$$\\sum_{a \\in A} e^{2\\pi i (\\lambda - \\lambda') a / N} = 0 \\quad \\text{for all distinct } \\lambda, \\lambda' \\in \\Lambda.$$\n\nA set $A \\subseteq \\mathbb Z_N$ *tiles* $\\mathbb Z_N$ if there is a set $B \\subseteq \\mathbb Z_N$ such that every $x \\in \\mathbb Z_N$ can be written in exactly one way as $x = a + b$ with $a \\in A$ and $b \\in B$.\n\n**Problem.** Let $N = 180 = 2^2 \\cdot 3^2 \\cdot 5$. Prove or disprove: every spectral set $A \\subseteq \\mathbb Z_{180}$ tiles $\\mathbb Z_{180}$.\n\nThe converse (every tile of $\\mathbb Z_{180}$ is spectral) follows from known results, so this is the open half of Fuglede's conjecture for $\\mathbb Z_{180}$.",
+  "why_open": "Fuglede's conjecture (1974) fails in dimension 3 and higher, and in dimension 2 (T. Zhang, 2026). In dimension 1 it is equivalent to the conjecture for every finite cyclic group $\\mathbb Z_N$ (Dutkay and Lai 2014, together with the rationality of spectra). For cyclic groups it is proved for the orders $p^n$, $p^nq$, $pqr$, $p^2qr$, $p^nqr$ and $pqrs$, for $p^mq^n$ under conditions (Malikiosis 2022), for the spectral-to-tile direction in $p^2q^2r$ when $r > p^2q^2$ (Fallon, Kiss, Mayeli, Somlai), and for square-free orders with rapidly growing prime factors (Somlai 2026, whose introduction surveys the state of the art; all square-free orders are claimed in a 2026 preprint of Tan and Zhang). None of these covers $N = 180$: it has two squared primes, and $2^2 \\cdot 3^2 > 5$. To our knowledge 180 is the smallest order for which the conjecture is open. Kiss, Marshall, Matolcsi and Somlai (arXiv 2611.13593, November 2026) study related tiling questions in this same group. The tile-to-spectral direction holds in $\\mathbb Z_{180}$: every tile satisfies the Coven-Meyerowitz condition (T1), a tiling of $\\mathbb Z_{180}$ has period $900 = (2 \\cdot 3 \\cdot 5)^2$, where Laba and Londner proved (T2), and (T1) with (T2) implies spectral (Laba 2002).\n\nDisclosure: the proposer's group ran a computer-assisted census of all $2^{17}$ sets of cyclotomic divisors of $\\mathbb Z_{180}$ and found no spectral set that fails to tile (code and data in the last reference). It is unrefereed and not yet independently checked, so we do not regard the problem as settled.",
+  "references": [
+    "https://arxiv.org/abs/2607.26534",
+    "https://arxiv.org/abs/2308.16277",
+    "https://arxiv.org/abs/2210.15174",
+    "https://arxiv.org/abs/2011.09578",
+    "https://arxiv.org/abs/2005.05800",
+    "https://arxiv.org/abs/2207.11809",
+    "https://arxiv.org/abs/2611.13593",
+    "https://arxiv.org/abs/1301.0814",
+    "https://github.com/ShadowAlzazel/Fang-and-Fox-Lemma-Office/blob/main/results/fuglede-dim1/JOURNEY.md"
+  ],
+  "fields": [
+    "Harmonic Analysis",
+    "Combinatorics",
+    "Group Theory"
+  ],
+  "authors": [
+    "Bent Fuglede"
+  ],
+  "year": 1974,
+  "proposer": "ShadowAlzazel"
+}
