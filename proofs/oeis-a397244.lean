@@ -1,5 +1,6 @@
 import OMAStatements.S_oeis_a397244
 import Mathlib.RingTheory.PowerSeries.Substitution
+import Mathlib.RingTheory.PowerSeries.WellKnown
 import Mathlib.RingTheory.PowerSeries.Inverse
 import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.FieldTheory.Finite.Basic
@@ -98,9 +99,7 @@ private lemma Ffib_eq : Ffib = Ffib ^ 2 + (PowerSeries.X : PowerSeries (ZMod 2))
       have : n = 2 * (n / 2) := by omega
       conv_lhs => rw [this]
       exact isFibbinary_two_mul (n / 2)
-    by_cases h : isFibbinary n
-    · rw [if_pos h, if_pos (hiff.mp h)]
-    · rw [if_neg h, if_neg (fun h' => h (hiff.mpr h'))]
+    simp only [hiff]
   · have hodd : ¬ Even n := by rintro ⟨k, hk⟩; omega
     rw [if_neg hodd, zero_add, if_pos (by omega : 1 ≤ n), coeff_sq_zmod2]
     have hev1 : Even (n - 1) := ⟨(n - 1) / 2, by omega⟩
@@ -114,9 +113,7 @@ private lemma Ffib_eq : Ffib = Ffib ^ 2 + (PowerSeries.X : PowerSeries (ZMod 2))
         have : n = 4 * (n / 4) + 1 := by omega
         conv_lhs => rw [this]
         exact isFibbinary_four_mul_add_one (n / 4)
-      by_cases h : isFibbinary n
-      · rw [if_pos h, if_pos (hiff.mp h)]
-      · rw [if_neg h, if_neg (fun h' => h (hiff.mpr h'))]
+      simp only [hiff]
     · have h4m3 : n % 4 = 3 := by omega
       have hodd2 : ¬ Even ((n - 1) / 2) := by rintro ⟨k, hk⟩; omega
       rw [if_neg hodd2]
@@ -155,9 +152,7 @@ private lemma coeff_u0 (n : ℕ) :
           have hmeq : m' = m := by omega
           rw [show (m + m) / 2 = m by omega, ← hmeq]
           exact hm'
-      by_cases h : isFibbinary (k / 2)
-      · rw [if_pos h, if_pos (hiff.mp h)]
-      · rw [if_neg h, if_neg (fun h' => h (hiff.mpr h'))]
+      simp only [hiff]
     · rw [if_neg hev, if_neg]
       rintro ⟨m, _, hm⟩; exact hev ⟨m, by omega⟩
 
@@ -259,8 +254,7 @@ private lemma subst_XX3_u0 :
   ext n
   have h0 := hzero n
   rw [map_add] at h0
-  have heq : ∀ x y : ZMod 2, x + y = 0 → x = y := by decide
-  exact heq _ _ h0
+  exact CharTwo.add_eq_zero.mp h0
 
 private lemma subst_XX3_B0_pow (m : ℕ) :
     PowerSeries.subst ((PowerSeries.X : PowerSeries (ZMod 2)) + PowerSeries.X ^ 3) (B0 ^ m) =
@@ -273,42 +267,23 @@ private lemma subst_XX3_B0_pow (m : ℕ) :
     change PowerSeries.subst _ (PowerSeries.C 1) = 1; rw [PowerSeries.subst_C]; rfl
   rw [PowerSeries.subst_pow hSub, B0, PowerSeries.subst_add hSub, h1s, subst_XX3_u0]
 
-private def inv1X : PowerSeries (ZMod 2) := PowerSeries.mk fun _ => 1
+private noncomputable def inv1X : PowerSeries (ZMod 2) := (PowerSeries.invOneSubPow (ZMod 2) 1).val
+
+private lemma inv1X_eq : inv1X = (PowerSeries.mk 1 : PowerSeries (ZMod 2)) := by
+  rw [inv1X, PowerSeries.invOneSubPow_val_one_eq_invUnitSub_one]
+  ext n; simp [PowerSeries.invUnitsSub]
 
 private lemma one_add_X_mul_inv1X :
     (1 + (PowerSeries.X : PowerSeries (ZMod 2))) * inv1X = 1 := by
-  ext n
-  rw [add_mul, one_mul, map_add, PowerSeries.coeff_one]
-  have hX : PowerSeries.coeff n ((PowerSeries.X : PowerSeries (ZMod 2)) * inv1X) =
-      if 1 ≤ n then PowerSeries.coeff (n - 1) inv1X else 0 := by
-    rw [← pow_one (PowerSeries.X : PowerSeries (ZMod 2)), PowerSeries.coeff_X_pow_mul']
-  rw [hX]
-  simp only [inv1X, PowerSeries.coeff_mk]
-  cases n with
-  | zero => decide
-  | succ m => simp [show 1 ≤ m + 1 by omega]; decide
+  have h : (1 - (PowerSeries.X : PowerSeries (ZMod 2))) = 1 + PowerSeries.X := by
+    rw [sub_eq_add_neg, neg_eq_of_add_eq_zero_right (zmod2_ps_add_self _)]
+  rw [inv1X_eq, mul_comm, ← h]
+  exact PowerSeries.mk_one_mul_one_sub_eq_one (S := ZMod 2)
 
 private lemma coeff_inv1X_pow (k n : ℕ) :
     PowerSeries.coeff n (inv1X ^ (k + 1)) = (Nat.choose (n + k) n : ZMod 2) := by
-  induction k generalizing n with
-  | zero => simp [inv1X]
-  | succ k ih =>
-    rw [pow_succ, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-      (fun i j => PowerSeries.coeff i (inv1X ^ (k + 1)) * PowerSeries.coeff j inv1X)]
-    have hterm : ∀ i ∈ Finset.range (n + 1),
-        PowerSeries.coeff i (inv1X ^ (k + 1)) * PowerSeries.coeff (n - i) inv1X =
-          (Nat.choose (i + k) i : ZMod 2) := by
-      intro i _
-      rw [ih i, show PowerSeries.coeff (n - i) inv1X = 1 by simp [inv1X], mul_one]
-    rw [Finset.sum_congr rfl hterm]
-    clear hterm ih
-    induction n with
-    | zero => simp
-    | succ m ihm =>
-      rw [Finset.sum_range_succ, ihm, ← Nat.cast_add]
-      congr 1
-      conv_rhs => rw [show m + 1 + (k + 1) = (m + k + 1) + 1 by omega, Nat.choose_succ_succ]
-      rw [show m + 1 + k = m + k + 1 by omega, show m + (k + 1) = m + k + 1 by omega, add_comm]
+  rw [inv1X_eq, PowerSeries.mk_one_pow_eq_mk_choose_add (S := ZMod 2) (d := k)]
+  rw [PowerSeries.coeff_mk, Nat.choose_symm_add, add_comm]
 
 private lemma choose_even_of_bit {v M K : ℕ}
     (hK : (K / 2 ^ v) % 2 = 1) (hM : (M / 2 ^ v) % 2 = 0) :
@@ -389,28 +364,17 @@ private lemma lagrange_cubic_zmod2 (F : PowerSeries (ZMod 2)) (n : ℕ) :
         PowerSeries.coeff i (PowerSeries.subst S F) * PowerSeries.coeff (n - i) (inv1X ^ (2 * n)) =
       ∑ d ∈ Finset.range (n + 1),
         PowerSeries.coeff d F * PowerSeries.coeff n (S ^ d * inv1X ^ (2 * n)) := by
-    calc ∑ i ∈ Finset.range (n + 1),
-            PowerSeries.coeff i (PowerSeries.subst S F) * PowerSeries.coeff (n - i) (inv1X ^ (2 * n))
-        = ∑ i ∈ Finset.range (n + 1),
-            (∑ d ∈ Finset.range (n + 1), PowerSeries.coeff d F * PowerSeries.coeff i (S ^ d)) *
-              PowerSeries.coeff (n - i) (inv1X ^ (2 * n)) :=
-          Finset.sum_congr rfl fun i hi => by rw [hsubst_split i hi]
-      _ = ∑ i ∈ Finset.range (n + 1), ∑ d ∈ Finset.range (n + 1),
-            PowerSeries.coeff d F * (PowerSeries.coeff i (S ^ d) * PowerSeries.coeff (n - i) (inv1X ^ (2 * n))) := by
-          refine Finset.sum_congr rfl fun i _ => ?_
-          rw [Finset.sum_mul]
-          refine Finset.sum_congr rfl fun d _ => by ring
-      _ = ∑ d ∈ Finset.range (n + 1), ∑ i ∈ Finset.range (n + 1),
-            PowerSeries.coeff d F * (PowerSeries.coeff i (S ^ d) * PowerSeries.coeff (n - i) (inv1X ^ (2 * n))) :=
-          Finset.sum_comm
-      _ = ∑ d ∈ Finset.range (n + 1), PowerSeries.coeff d F *
-            ∑ i ∈ Finset.range (n + 1), PowerSeries.coeff i (S ^ d) * PowerSeries.coeff (n - i) (inv1X ^ (2 * n)) := by
-          refine Finset.sum_congr rfl fun d _ => (Finset.mul_sum _ _ _).symm
-      _ = ∑ d ∈ Finset.range (n + 1),
-            PowerSeries.coeff d F * PowerSeries.coeff n (S ^ d * inv1X ^ (2 * n)) := by
-          refine Finset.sum_congr rfl fun d _ => ?_
-          rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
-            (fun i j => PowerSeries.coeff i (S ^ d) * PowerSeries.coeff j (inv1X ^ (2 * n)))]
+    have h1 : ∀ i ∈ Finset.range (n + 1),
+        PowerSeries.coeff i (PowerSeries.subst S F) * PowerSeries.coeff (n - i) (inv1X ^ (2 * n)) =
+        ∑ d ∈ Finset.range (n + 1),
+          PowerSeries.coeff d F * (PowerSeries.coeff i (S ^ d) * PowerSeries.coeff (n - i) (inv1X ^ (2 * n))) := by
+      intro i hi
+      rw [hsubst_split i hi, Finset.sum_mul]
+      exact Finset.sum_congr rfl fun d _ => by ring
+    rw [Finset.sum_congr rfl h1, Finset.sum_comm]
+    refine Finset.sum_congr rfl fun d _ => ?_
+    rw [← Finset.mul_sum, PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ
+      (fun i j => PowerSeries.coeff i (S ^ d) * PowerSeries.coeff j (inv1X ^ (2 * n)))]
   rw [hswap, Finset.sum_eq_single n]
   · have hcancel : S ^ n * inv1X ^ (2 * n) = PowerSeries.X ^ n := by
       rw [hS_fac, mul_pow, ← pow_mul, mul_assoc, ← mul_pow, one_add_X_mul_inv1X, one_pow, mul_one]
@@ -455,14 +419,12 @@ private lemma coeff_pow_diff_of_agree {f g : PowerSeries (ZMod 2)} {n : ℕ}
   induction k with
   | zero =>
     simp only [pow_zero, Nat.cast_zero, zero_mul]
-    have h2 : ∀ x : ZMod 2, x + x = 0 := by decide
-    exact h2 _
+    exact CharTwo.add_self_eq_zero _
   | succ k ih =>
     cases n with
     | zero =>
       simp only [PowerSeries.coeff_zero_eq_constantCoeff, map_pow, hf0, hg0, one_pow]
-      have h2 : (1 : ZMod 2) + 1 = 0 := by decide
-      rw [h2, mul_zero]
+      exact CharTwo.add_self_eq_zero 1
     | succ m =>
       have hsplit : ∀ h : PowerSeries (ZMod 2), PowerSeries.constantCoeff h = 1 →
           PowerSeries.coeff (m + 1) (h ^ (k + 1)) =
@@ -481,14 +443,14 @@ private lemma coeff_pow_diff_of_agree {f g : PowerSeries (ZMod 2)} {n : ℕ}
         rw [Finset.mem_range] at hi
         rw [hpow_agree k (i + 1) (by omega), hagree (m + 1 - (i + 1)) (by omega)]
       rw [hsplit f hf0, hsplit g hg0, hmid, Nat.cast_add, Nat.cast_one]
-      have h2 : ∀ x : ZMod 2, x + x = 0 := by decide
       set S := ∑ i ∈ Finset.range m, PowerSeries.coeff (i + 1) (g ^ k) * PowerSeries.coeff (m + 1 - (i + 1)) g
       calc (S + PowerSeries.coeff (m + 1) f + PowerSeries.coeff (m + 1) (f ^ k)) +
             (S + PowerSeries.coeff (m + 1) g + PowerSeries.coeff (m + 1) (g ^ k))
           = (S + S) + (PowerSeries.coeff (m + 1) f + PowerSeries.coeff (m + 1) g) +
               (PowerSeries.coeff (m + 1) (f ^ k) + PowerSeries.coeff (m + 1) (g ^ k)) := by ring
         _ = 0 + (PowerSeries.coeff (m + 1) f + PowerSeries.coeff (m + 1) g) +
-              (k : ZMod 2) * (PowerSeries.coeff (m + 1) f + PowerSeries.coeff (m + 1) g) := by rw [h2 S, ih]
+              (k : ZMod 2) * (PowerSeries.coeff (m + 1) f + PowerSeries.coeff (m + 1) g) := by
+            rw [CharTwo.add_self_eq_zero, ih]
         _ = ((k : ZMod 2) + 1) * (PowerSeries.coeff (m + 1) f + PowerSeries.coeff (m + 1) g) := by ring
 
 private lemma odd_iff_zmod2_eq_one (z : ℤ) : Odd z ↔ (z : ZMod 2) = 1 := by
@@ -498,9 +460,7 @@ private lemma odd_iff_zmod2_eq_one (z : ℤ) : Odd z ↔ (z : ZMod 2) = 1 := by
   · intro h
     rcases Int.even_or_odd z with ⟨k, rfl⟩ | hodd
     · push_cast at h
-      have h2 : (k : ZMod 2) + (k : ZMod 2) = 0 := by
-        generalize (k : ZMod 2) = x; revert x; decide
-      rw [h2] at h; exact absurd h (by decide)
+      rw [CharTwo.add_self_eq_zero] at h; exact absurd h (by decide)
     · exact hodd
 
 private theorem prove_main : type_of% @OMA.S_oeis_a397244.main := by
@@ -542,8 +502,7 @@ private theorem prove_main : type_of% @OMA.S_oeis_a397244.main := by
           have h2 : ((2 : ℕ) : ZMod 2) = 0 := by decide
           rw [h2, zero_mul, zero_add]
         rw [h2m1, one_mul] at h1
-        have heq : ∀ x y : ZMod 2, x + y = 0 → x = y := by decide
-        exact heq _ _ h1.symm
+        exact CharTwo.add_eq_zero.mp h1.symm
   intro n hn
   rw [odd_iff_zmod2_eq_one]
   have hc : ((PowerSeries.coeff n A : ℤ) : ZMod 2) = PowerSeries.coeff n B0 := by

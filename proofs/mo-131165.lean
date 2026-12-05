@@ -521,6 +521,42 @@ private lemma integrable_threeFactor_1d :
   rw [← integrableOn_univ, ← huniv]
   exact (hIcc.union hIoi).union hIio
 
+private lemma norm_fin1 (v : EuclideanSpace ℝ (Fin 1)) : ‖v‖ = |v 0| := by
+  rw [EuclideanSpace.norm_eq, Finset.univ_unique, Finset.sum_singleton, Real.sqrt_sq (norm_nonneg _)]
+  rfl
+
+private lemma norm_fin1_sq (v : EuclideanSpace ℝ (Fin 1)) : ‖v‖ ^ 2 = (v 0) ^ 2 := by
+  rw [EuclideanSpace.real_norm_sq_eq, Finset.univ_unique, Finset.sum_singleton]; rfl
+
+private def k₁ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ : Fin 1 => (1 : ℝ))
+
+private def k₂ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ : Fin 1 => (2 : ℝ))
+
+private lemma threeFactor_ne_top :
+    threeFactorIntegral (1 / 2) (1 / 2) (1 / 2) k₁ k₂ 1 1 ≠ ⊤ := by
+    unfold threeFactorIntegral
+    have hmp1 := EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (ι := Fin 1)
+    have hmp2 := volume_preserving_funUnique (Fin 1) ℝ
+    have hmp := hmp2.comp hmp1
+    have heq :
+        (∫⁻ q : EuclideanSpace ℝ (Fin 1),
+          ENNReal.ofReal (‖q‖ ^ (-(1 / 2 : ℝ)) * ‖q + (1 : ℝ) • k₁‖ ^ (-(1 / 2 : ℝ)) *
+            ‖q + (1 : ℝ) • k₂‖ ^ (-(1 / 2 : ℝ)))) =
+        ∫⁻ x : ℝ, ENNReal.ofReal (|x| ^ (-(1 / 2 : ℝ)) * |x + 1| ^ (-(1 / 2 : ℝ)) *
+          |x + 2| ^ (-(1 / 2 : ℝ))) := by
+      have h1 := hmp.lintegral_comp_emb
+        ((MeasurableEquiv.funUnique (Fin 1) ℝ).measurableEmbedding.comp
+          (MeasurableEquiv.toLp 2 (Fin 1 → ℝ)).symm.measurableEmbedding)
+        (fun x : ℝ => ENNReal.ofReal (|x| ^ (-(1 / 2 : ℝ)) * |x + 1| ^ (-(1 / 2 : ℝ)) *
+          |x + 2| ^ (-(1 / 2 : ℝ))))
+      rw [← h1]
+      congr 1; ext q; congr 1
+      simp [norm_fin1, k₁, k₂]
+    rw [heq]
+    rw [← ofReal_integral_eq_lintegral_ofReal integrable_threeFactor_1d
+      (Filter.Eventually.of_forall fun x => by positivity)]
+    exact ENNReal.ofReal_ne_top
+
 private lemma threeFactor_asymm :
     ∃ (d : ℕ) (_ : 0 < d) (ν₁ ν₂ ν₃ : ℝ) (_ : 0 < ν₁) (_ : 0 < ν₂) (_ : 0 < ν₃)
       (k₁ k₂ : EuclideanSpace ℝ (Fin d)),
@@ -528,8 +564,6 @@ private lemma threeFactor_asymm :
       threeFactorIntegral ν₁ ν₂ ν₃ k₁ k₂ 1 (-1) <
         threeFactorIntegral ν₁ ν₂ ν₃ k₁ k₂ 1 1 ∧
       threeFactorIntegral ν₁ ν₂ ν₃ k₁ k₂ 1 1 ≠ ⊤ := by
-  let k₁ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ : Fin 1 => (1 : ℝ))
-  let k₂ : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ : Fin 1 => (2 : ℝ))
   refine ⟨1, by norm_num, 1 / 2, 1 / 2, 1 / 2, by norm_num, by norm_num, by norm_num, k₁, k₂,
     ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro h; have := congrArg (fun v : EuclideanSpace ℝ (Fin 1) => v 0) h; norm_num [k₁] at this
@@ -545,44 +579,14 @@ private lemma threeFactor_asymm :
       unfold threeFactorIntegral multiFactorIntegral
       congr 1; ext q; congr 1
       rw [Fin.prod_univ_three]
-      simp [ν, kp, sub_neg_eq_add]
+      simp [ν, kp, k₁, k₂, sub_neg_eq_add]
     have hIm : threeFactorIntegral (1 / 2) (1 / 2) (1 / 2) k₁ k₂ 1 (-1) =
         multiFactorIntegral ν km := by
       unfold threeFactorIntegral multiFactorIntegral
       congr 1; ext q; congr 1
       rw [Fin.prod_univ_three]
-      simp [ν, km, sub_eq_add_neg]
-    have hfin_p : threeFactorIntegral (1 / 2) (1 / 2) (1 / 2) k₁ k₂ 1 1 ≠ ⊤ := by
-      unfold threeFactorIntegral
-      have hmp1 := EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (ι := Fin 1)
-      have hmp2 := volume_preserving_funUnique (Fin 1) ℝ
-      have hmp := hmp2.comp hmp1
-      have heq :
-          (∫⁻ q : EuclideanSpace ℝ (Fin 1),
-            ENNReal.ofReal (‖q‖ ^ (-(1 / 2 : ℝ)) * ‖q + (1 : ℝ) • k₁‖ ^ (-(1 / 2 : ℝ)) *
-              ‖q + (1 : ℝ) • k₂‖ ^ (-(1 / 2 : ℝ)))) =
-          ∫⁻ x : ℝ, ENNReal.ofReal (|x| ^ (-(1 / 2 : ℝ)) * |x + 1| ^ (-(1 / 2 : ℝ)) *
-            |x + 2| ^ (-(1 / 2 : ℝ))) := by
-        have h1 := hmp.lintegral_comp_emb
-          ((MeasurableEquiv.funUnique (Fin 1) ℝ).measurableEmbedding.comp
-            (MeasurableEquiv.toLp 2 (Fin 1 → ℝ)).symm.measurableEmbedding)
-          (fun x : ℝ => ENNReal.ofReal (|x| ^ (-(1 / 2 : ℝ)) * |x + 1| ^ (-(1 / 2 : ℝ)) *
-            |x + 2| ^ (-(1 / 2 : ℝ))))
-        rw [← h1]
-        congr 1; ext q; congr 1
-        have hnorm : ∀ v : EuclideanSpace ℝ (Fin 1), ‖v‖ = |v 0| := by
-          intro v
-          rw [EuclideanSpace.norm_eq, Finset.univ_unique, Finset.sum_singleton, Real.sqrt_sq (norm_nonneg _)]
-          rfl
-        simp [hnorm, k₁, k₂]
-      rw [heq]
-      have hnn : 0 ≤ᵐ[volume] (fun x : ℝ => |x| ^ (-(1 / 2 : ℝ)) * |x + 1| ^ (-(1 / 2 : ℝ)) *
-          |x + 2| ^ (-(1 / 2 : ℝ))) :=
-        Filter.Eventually.of_forall fun x =>
-          mul_nonneg (mul_nonneg (Real.rpow_nonneg (abs_nonneg _) _)
-            (Real.rpow_nonneg (abs_nonneg _) _)) (Real.rpow_nonneg (abs_nonneg _) _)
-      rw [← ofReal_integral_eq_lintegral_ofReal integrable_threeFactor_1d hnn]
-      exact ENNReal.ofReal_ne_top
+      simp [ν, km, k₁, k₂, sub_eq_add_neg]
+    have hfin_p := threeFactor_ne_top
     rw [hIp, hIm, multiFactor_schwinger 1 3 (by norm_num) (by norm_num) ν (fun _ => by norm_num) kp,
       multiFactor_schwinger 1 3 (by norm_num) (by norm_num) ν (fun _ => by norm_num) km]
     simp only [Nat.cast_one]
@@ -602,18 +606,13 @@ private lemma threeFactor_asymm :
       rw [Measure.restrict_apply (MeasurableSet.univ_pi fun _ => measurableSet_Ioo),
         inter_eq_left.mpr hsub, Real.volume_pi_Ioo] at h1
       simp at h1
+    let G : (Fin 3 → EuclideanSpace ℝ (Fin 1)) → (Fin 3 → ℝ) → ENNReal := fun k t =>
+      ENNReal.ofReal ((∏ i : Fin 3, t i ^ (ν i / 2 - 1)) * (∑ i : Fin 3, t i) ^ (-(1 : ℝ) / 2) *
+        Real.exp (-(∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖k i - k j‖ ^ 2) / (2 * ∑ i : Fin 3, t i)))
     have hlt_ae : ∀ᵐ t : Fin 3 → ℝ ∂μt,
-        ENNReal.ofReal (
-          (∏ i : Fin 3, t i ^ (ν i / 2 - 1)) *
-          (∑ i : Fin 3, t i) ^ (-(1 : ℝ) / 2) *
-          Real.exp (-(∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖km i - km j‖ ^ 2) /
-            (2 * ∑ i : Fin 3, t i))) <
-        ENNReal.ofReal (
-          (∏ i : Fin 3, t i ^ (ν i / 2 - 1)) *
-          (∑ i : Fin 3, t i) ^ (-(1 : ℝ) / 2) *
-          Real.exp (-(∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖kp i - kp j‖ ^ 2) /
-            (2 * ∑ i : Fin 3, t i))) := by
+        G km t < G kp t := by
       filter_upwards [ae_restrict_mem (MeasurableSet.univ_pi fun _ => measurableSet_Ioi)] with t ht
+      dsimp only [G]
       have ht0 : 0 < t 0 := ht 0 (mem_univ 0)
       have ht1 : 0 < t 1 := ht 1 (mem_univ 1)
       have ht2 : 0 < t 2 := ht 2 (mem_univ 2)
@@ -622,12 +621,10 @@ private lemma threeFactor_asymm :
           (∑ i : Fin 3, t i) ^ (-(1 : ℝ) / 2) :=
         mul_pos (Finset.prod_pos fun i _ => Real.rpow_pos_of_pos (ht i (mem_univ i)) _)
           (Real.rpow_pos_of_pos hS _)
-      have hnorm_sq : ∀ v : EuclideanSpace ℝ (Fin 1), ‖v‖ ^ 2 = (v 0) ^ 2 := by
-        intro v; rw [EuclideanSpace.real_norm_sq_eq, Finset.univ_unique, Finset.sum_singleton]; rfl
       have hdbl_lt :
           ∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖kp i - kp j‖ ^ 2 <
           ∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖km i - km j‖ ^ 2 := by
-        simp [Fin.sum_univ_three, hnorm_sq, kp, km, k₁, k₂]
+        simp [Fin.sum_univ_three, norm_fin1_sq, kp, km, k₁, k₂]
         nlinarith
       have hexp_lt :
           Real.exp (-(∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖km i - km j‖ ^ 2) /
@@ -641,40 +638,20 @@ private lemma threeFactor_asymm :
           Real.exp (-(∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖kp i - kp j‖ ^ 2) /
             (2 * ∑ i : Fin 3, t i)) := mul_pos hpre_pos (Real.exp_pos _)
       exact (ENNReal.ofReal_lt_ofReal_iff hrhs_pos).mpr (mul_lt_mul_of_pos_left hexp_lt hpre_pos)
-    have hmeas_p : AEMeasurable (fun t : Fin 3 → ℝ =>
-        ENNReal.ofReal (
-          (∏ i : Fin 3, t i ^ (ν i / 2 - 1)) *
-          (∑ i : Fin 3, t i) ^ (-(1 : ℝ) / 2) *
-          Real.exp (-(∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖kp i - kp j‖ ^ 2) /
-            (2 * ∑ i : Fin 3, t i)))) μt := by fun_prop
+    have hmeas_p : AEMeasurable (fun t : Fin 3 → ℝ => G kp t) μt := by
+      dsimp only [G]; fun_prop
     have hfin_schwinger_m :
         (∫⁻ t : Fin 3 → ℝ,
-          ENNReal.ofReal (
-            (∏ i : Fin 3, t i ^ (ν i / 2 - 1)) *
-            (∑ i : Fin 3, t i) ^ (-(1 : ℝ) / 2) *
-            Real.exp (-(∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖km i - km j‖ ^ 2) /
-              (2 * ∑ i : Fin 3, t i))) ∂μt) ≠ ⊤ := by
+          G km t ∂μt) ≠ ⊤ := by
       have hle :
           (∫⁻ t : Fin 3 → ℝ,
-            ENNReal.ofReal (
-              (∏ i : Fin 3, t i ^ (ν i / 2 - 1)) *
-              (∑ i : Fin 3, t i) ^ (-(1 : ℝ) / 2) *
-              Real.exp (-(∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖km i - km j‖ ^ 2) /
-                (2 * ∑ i : Fin 3, t i))) ∂μt) ≤
+            G km t ∂μt) ≤
           (∫⁻ t : Fin 3 → ℝ,
-            ENNReal.ofReal (
-              (∏ i : Fin 3, t i ^ (ν i / 2 - 1)) *
-              (∑ i : Fin 3, t i) ^ (-(1 : ℝ) / 2) *
-              Real.exp (-(∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖kp i - kp j‖ ^ 2) /
-                (2 * ∑ i : Fin 3, t i))) ∂μt) :=
+            G kp t ∂μt) :=
         lintegral_mono_ae (hlt_ae.mono fun _ h => le_of_lt h)
       have hfin_schwinger_p :
           (∫⁻ t : Fin 3 → ℝ,
-            ENNReal.ofReal (
-              (∏ i : Fin 3, t i ^ (ν i / 2 - 1)) *
-              (∑ i : Fin 3, t i) ^ (-(1 : ℝ) / 2) *
-              Real.exp (-(∑ i : Fin 3, ∑ j : Fin 3, t i * t j * ‖kp i - kp j‖ ^ 2) /
-                (2 * ∑ i : Fin 3, t i))) ∂μt) ≠ ⊤ := by
+            G kp t ∂μt) ≠ ⊤ := by
         intro htop
         rw [hIp, multiFactor_schwinger 1 3 (by norm_num) (by norm_num) ν
           (fun _ => by norm_num) kp] at hfin_p
@@ -682,37 +659,7 @@ private lemma threeFactor_asymm :
         exact hfin_p (by rw [htop, ENNReal.mul_top hC_ne0])
       exact ne_top_of_le_ne_top hfin_schwinger_p hle
     exact lintegral_strict_mono hμt_ne0 hmeas_p hfin_schwinger_m hlt_ae
-  · -- Finiteness of I(1, 1)
-    unfold threeFactorIntegral
-    have hmp1 := EuclideanSpace.volume_preserving_symm_measurableEquiv_toLp (ι := Fin 1)
-    have hmp2 := volume_preserving_funUnique (Fin 1) ℝ
-    have hmp := hmp2.comp hmp1
-    have heq :
-        (∫⁻ q : EuclideanSpace ℝ (Fin 1),
-          ENNReal.ofReal (‖q‖ ^ (-(1 / 2 : ℝ)) * ‖q + (1 : ℝ) • k₁‖ ^ (-(1 / 2 : ℝ)) *
-            ‖q + (1 : ℝ) • k₂‖ ^ (-(1 / 2 : ℝ)))) =
-        ∫⁻ x : ℝ, ENNReal.ofReal (|x| ^ (-(1 / 2 : ℝ)) * |x + 1| ^ (-(1 / 2 : ℝ)) *
-          |x + 2| ^ (-(1 / 2 : ℝ))) := by
-      have h1 := hmp.lintegral_comp_emb
-        ((MeasurableEquiv.funUnique (Fin 1) ℝ).measurableEmbedding.comp
-          (MeasurableEquiv.toLp 2 (Fin 1 → ℝ)).symm.measurableEmbedding)
-        (fun x : ℝ => ENNReal.ofReal (|x| ^ (-(1 / 2 : ℝ)) * |x + 1| ^ (-(1 / 2 : ℝ)) *
-          |x + 2| ^ (-(1 / 2 : ℝ))))
-      rw [← h1]
-      congr 1; ext q; congr 1
-      have hnorm : ∀ v : EuclideanSpace ℝ (Fin 1), ‖v‖ = |v 0| := by
-        intro v
-        rw [EuclideanSpace.norm_eq, Finset.univ_unique, Finset.sum_singleton, Real.sqrt_sq (norm_nonneg _)]
-        rfl
-      simp [hnorm, k₁, k₂]
-    rw [heq]
-    have hnn : 0 ≤ᵐ[volume] (fun x : ℝ => |x| ^ (-(1 / 2 : ℝ)) * |x + 1| ^ (-(1 / 2 : ℝ)) *
-        |x + 2| ^ (-(1 / 2 : ℝ))) :=
-      Filter.Eventually.of_forall fun x =>
-        mul_nonneg (mul_nonneg (Real.rpow_nonneg (abs_nonneg _) _)
-          (Real.rpow_nonneg (abs_nonneg _) _)) (Real.rpow_nonneg (abs_nonneg _) _)
-    rw [← ofReal_integral_eq_lintegral_ofReal integrable_threeFactor_1d hnn]
-    exact ENNReal.ofReal_ne_top
+  · exact threeFactor_ne_top
 
 theorem OMA.solution : type_of% @OMA.S_mo_131165.main := by
   refine ⟨multiFactor_schwinger, threeFactor_symm, threeFactor_asymm⟩
