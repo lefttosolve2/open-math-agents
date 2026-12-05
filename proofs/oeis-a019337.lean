@@ -11,11 +11,8 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a019337.main := by
   have := hp.two_le
   have hp7 : p ≠ 7 := by
     rintro rfl
-    rw [OMA.z, orderOf_eq_zero_iff'.mpr] at hord
-    · norm_num at hord
-    · intro n hn h
-      rw [zero_pow hn.ne'] at h
-      exact zero_ne_one h
+    rw [OMA.z, orderOf_zero] at hord
+    omega
   have hd : ¬ 7 ∣ p := fun h => hp7 ((Nat.prime_dvd_prime_iff_eq (by norm_num) hp).1 h).symm
   have h7 : (7 : ZMod p) ≠ 0 := fun h => hp7 ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1
     ((ZMod.natCast_eq_zero_iff 7 p).1 (by exact_mod_cast h)))
