@@ -278,7 +278,6 @@ theorem five_in_simple_primes {a : ℕ} {P : Finset ℕ}
   exact ⟨(hP q hq).1, (hP q hq).2, fun e => h3 (e ▸ hq),
     fun e => hn (by simp [e]), fun e => hn (by simp [e])⟩
 
-
 end ElevenLeaves
 
 /-!
@@ -306,7 +305,6 @@ structure PrimeForest (D : ℕ) (V : Finset ℕ) : Prop where
   rootSquare : ∀ {c}, SimplePrime c → ¬ c * c ∣ D
   childSquare : ∀ {c p}, SimplePrime c → p ∈ V → ¬ c * c ∣ p + 1
   source : ∀ c ∈ V, c ∣ D ∨ ∃ p ∈ V, c ∣ p + 1
-
 
 /-- Edges are directed from the source prime to its child. -/
 def Edge (S : Finset ℕ) (q p : ℕ) : Prop := q ∈ S ∧ p ∈ S ∧ p ∣ q + 1
@@ -442,7 +440,6 @@ theorem split_forests {D F C : ℕ} {S : Finset ℕ}
       induction hpath with
       | refl => exact hUroot (hS.prime r hrS) hrC
       | tail _ hq ih => exact hUchild (hS.prime _ hq.2.1) ih hq.2.2
-
 
 def valuationSum (q : ℕ) (V : Finset ℕ) : ℕ :=
   ∑ p ∈ V, (p + 1).factorization q
@@ -745,10 +742,6 @@ theorem ratio_one_le (R : Finset ℕ) : 1 ≤ ratio R := by
   have h : (0 : ℚ) ≤ 1 / (p : ℚ) := by positivity
   linarith
 
-private theorem ratio_union {V W : Finset ℕ} (h : Disjoint V W) :
-    ratio V * ratio W = ratio (V ∪ W) := by
-  simp [ratio, prod_union h]
-
 private structure PacketPartition (ds : List ℕ) (R : Finset ℕ)
     (L : List (ℕ × Finset ℕ)) (W : Finset ℕ) : Prop where
   factors : L.map Prod.fst = ds
@@ -757,36 +750,6 @@ private structure PacketPartition (ds : List ℕ) (R : Finset ℕ)
   forests : ∀ X ∈ L, PrimeForest X.1 X.2
   charge : ∀ q, (L.map (fun X => valuationSum q X.2)).sum + valuationSum q W = valuationSum q R
   total_mass : (L.map (fun X => ratio X.2)).prod * ratio W = ratio R
-
-private theorem split_list {S C : ℕ} {R : Finset ℕ}
-    (ds : List ℕ) (hR : PrimeForest S R) (hseed : S = ds.prod * C) :
-    ∃ (L : List (ℕ × Finset ℕ)) (W : Finset ℕ), PacketPartition ds R L W := by
-  induction ds generalizing S R with
-  | nil =>
-    exact ⟨[], R, by simp, by simp, by simp, by simp, by simp, by simp⟩
-  | cons d ds ih =>
-    have hseed' : S = d * (ds.prod * C) := by simpa [mul_assoc] using hseed
-    obtain ⟨V, U, hVU, hd, hV, hU, _, _⟩ := split_forests hR hseed'
-    obtain ⟨L, W, hL⟩ := ih hU rfl
-    have hVR : V ⊆ R := hVU ▸ subset_union_left
-    have hUR : U ⊆ R := hVU ▸ subset_union_right
-    have hsum (q : ℕ) : valuationSum q V + valuationSum q U = valuationSum q R := by
-      simp only [valuationSum, ← hVU, sum_union hd]
-    refine ⟨(d, V) :: L, W, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · simp [hL.factors]
-    · exact List.pairwise_cons.mpr ⟨fun X hx => hd.mono_right (hL.subset X hx), hL.pairwise⟩
-    · intro X hX
-      rcases List.mem_cons.mp hX with rfl | hx
-      · exact hVR
-      · exact (hL.subset X hx).trans hUR
-    · intro X hX
-      rcases List.mem_cons.mp hX with rfl | hx
-      · exact hV
-      · exact hL.forests X hx
-    · intro q
-      simpa only [List.map_cons, List.sum_cons, Prod.snd, add_assoc, hL.charge q] using hsum q
-    · simp only [List.map_cons, List.prod_cons, mul_assoc, hL.total_mass,
-        ratio_union hd, hVU]
 
 /-- The requested seed factors, in order, paired with their disjoint prime packets. -/
 structure Packets (ds : List ℕ) (R : Finset ℕ) (L : List (ℕ × Finset ℕ)) : Prop where
@@ -799,54 +762,6 @@ structure Packets (ds : List ℕ) (R : Finset ℕ) (L : List (ℕ × Finset ℕ)
   three_budget : (L.map (fun X => valuationSum 3 X.2)).sum ≤ 7
   five_budget : (L.map (fun X => valuationSum 5 X.2)).sum ≤ 1
   mass_bound : (L.map (fun X => ratio X.2)).prod ≤ (10935 / 8192 : ℚ)
-
-theorem packets_of_stripped {a : ℕ} {R : Finset ℕ} (ds : List ℕ)
-    (h4 : 4 ∣ a) (hR : ∀ p ∈ R, SimplePrime p) (E : StrippedBalance a R)
-    (hd : ds.prod ∣ 2 ^ a + 1) :
-    ∃ L : List (ℕ × Finset ℕ), Packets ds R L := by
-  obtain ⟨ha, E'⟩ := reduced_of_stripped hR E
-  have hn : (2 ^ a + 1 : ℕ) ≠ 0 := Nat.succ_ne_zero _
-  have ha0 : a ≠ 0 := by omega
-  obtain ⟨hn2, hn3, hn5⟩ := seed_small ha0 h4
-  obtain ⟨C, hC⟩ := hd
-  have hforest := primeForest_of_balance hn hR E'
-  obtain ⟨L, W, hL⟩ := split_list ds hforest hC
-  obtain ⟨b2, b3, b5⟩ := reduced_budgets hR E' ha0 h4
-  refine ⟨L, hL.factors, hL.pairwise, hL.subset, hL.forests, ?_, ?_, ?_, ?_⟩
-  · intro X hX
-    have hm : X.1 ∈ ds := hL.factors ▸ List.mem_map.mpr ⟨X, hX, rfl⟩
-    have hXd : X.1 ∣ 2 ^ a + 1 := by
-      rw [hC]
-      exact (List.dvd_prod hm).mul_right C
-    exact (hL.forests X hX).ratio_eq (ne_zero_of_dvd_ne_zero hn hXd)
-      (fun h => hn2 (h.trans hXd)) (fun h => hn3 (h.trans hXd)) (fun h => hn5 (h.trans hXd))
-  · have h := hL.charge 3
-    omega
-  · have h := hL.charge 5
-    omega
-  · have hratio : ratio R ≤ (10935 / 8192 : ℚ) := by
-      have hm := hforest.ratio_eq hn hn2 hn3 hn5
-      push_cast at hm
-      rw [b2, b3, b5] at hm
-      have hp : (2 : ℚ) ^ a = (2 : ℚ) ^ (a - 13) * 8192 := by
-        rw [← show (2 : ℚ) ^ 13 = 8192 by norm_num, ← pow_add, show a - 13 + 13 = a by omega]
-      apply (le_div_iff₀ (by norm_num : (0 : ℚ) < 8192)).2
-      apply (mul_le_mul_iff_left₀ (by positivity : 0 < (2 : ℚ) ^ a + 1)).1
-      calc
-        ratio R * 8192 * ((2 : ℚ) ^ a + 1) =
-            8192 * (ratio R * ((2 : ℚ) ^ a + 1)) := by ring
-        _ = 10935 * (2 : ℚ) ^ a := by rw [hm, hp]; ring
-        _ ≤ 10935 * ((2 : ℚ) ^ a + 1) := by linarith
-    set M := (L.map (fun X => ratio X.2)).prod
-    have hM : 0 ≤ M := List.prod_nonneg (by
-      intro m hm
-      obtain ⟨X, _, rfl⟩ := List.mem_map.mp hm
-      exact (by norm_num : (0 : ℚ) ≤ 1).trans (ratio_one_le X.2))
-    calc
-      M = M * 1 := (mul_one M).symm
-      _ ≤ M * ratio W := mul_le_mul_of_nonneg_left (ratio_one_le W) hM
-      _ = ratio R := hL.total_mass
-      _ ≤ 10935 / 8192 := hratio
 
 def fixed : Finset ℕ := {5, 7, 17, 67, 83, 331, 661}
 
@@ -890,37 +805,10 @@ theorem stripped_of_full {a : ℕ} {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime �
   have hpge := hprime.two_le
   exact ⟨hprime, by omega⟩
 
-theorem packets_of_full {a : ℕ} {P : Finset ℕ} (ds : List ℕ) (h4 : 4 ∣ a)
-    (hP : ∀ p ∈ P, p.Prime ∧ p ≠ 2) (h3P : 3 ∉ P)
-    (E : FullBalance a P) (hd : ds.prod ∣ 2 ^ a + 1) :
-    ∃ L : List (ℕ × Finset ℕ), Packets ds (P \ fixed) L := by
-  obtain ⟨_, hR, hE⟩ := stripped_of_full hP h3P E
-  exact packets_of_stripped ds h4 hR hE hd
-
 def simpleSupport (n : ℕ) : Finset ℕ :=
   (n.primeFactors.erase 2).filter (fun p => ¬p ∈ ({3} : Finset ℕ))
 
-theorem packets_of_unitary {n : ℕ} (ds : List ℕ) (h : Erdos1052.IsUnitaryPerfect n)
-    (hiff : ∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
-    (he : n.factorization 3 = 11)
-    (h4 : 4 ∣ padicValNat 2 n) (hd : ds.prod ∣ 2 ^ padicValNat 2 n + 1) :
-    ∃ L : List (ℕ × Finset ℕ), Packets ds (simpleSupport n \ fixed) L := by
-  have hn0 : n ≠ 0 := h.2.ne'
-  have hs : ∀ p ∈ n.primeFactors, p ≠ 2 → p ≠ 3 → n.factorization p = 1 := by
-    intro p hp hp2 hp3
-    have hprime := Nat.prime_of_mem_primeFactors hp
-    have hpos := hprime.factorization_pos_of_dvd hn0 (Nat.dvd_of_mem_primeFactors hp)
-    have hlt : ¬ 2 ≤ n.factorization p := fun hle =>
-      hp3 ((hiff p).mp ⟨hprime, hp2, (hprime.pow_dvd_iff_le_factorization hn0).mpr hle⟩)
-    omega
-  have h3n : 3 ∣ n := Nat.dvd_of_factorization_pos (by omega)
-  have h3pf := Nat.mem_primeFactors.mpr ⟨Nat.prime_three, h3n, hn0⟩
-  obtain ⟨hP, hE⟩ := kernel_balance_one h h3pf (by decide) hs
-  rw [he, Nat.factorization_def n Nat.prime_two] at hE
-  exact packets_of_full ds h4 hP (by simp [simpleSupport]) hE hd
-
 end ElevenForest
-
 
 /- Dyadic transitions adapted from the exponent-five F24 work, commit 0f8e3ab. -/
 namespace ElevenPackets
@@ -1019,7 +907,6 @@ private lemma le_scale {v j h : ℕ} (hle : v+j ≤ h) :
     (2:ℚ)^v * 2^j ≤ 2^h := by
   rw [← pow_add]
   exact pow_le_pow_right₀ (by norm_num) hle
-
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1000000 in
@@ -1289,7 +1176,6 @@ theorem eleven_neutral_mass_no_first_leaf {L D v : ℕ} {P : Finset ℕ}
   · have hpos : (0 : ℚ) < (2 : ℚ) ^ L := by positivity
     have hco : (42 / 125 : ℚ) < 9 / 10 := by norm_num
     exact add_lt_add_right (div_lt_div_of_pos_right hco hpos) _
-
 
 /- Append after the ElevenForest, ElevenPackets and neutral-leaf helpers. -/
 
@@ -1691,16 +1577,6 @@ theorem level_twenty {n : ℕ} (no₂ : NarrowExclusion 2 0 (9/8))
     (prime_factors_leaf (d := 17) (by decide) (by decide) ⟨61681, by decide⟩)
     no₂ excludePair no₅ h hiff he ha
 
-theorem level_twenty_four {n : ℕ} (no₂ : NarrowExclusion 2 0 (9/8))
-    (excludePair : PairExclusion) (no₅ : NarrowExclusion 0 1 (5/4))
-    (h : Erdos1052.IsUnitaryPerfect n)
-    (hiff : ∀ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 3)
-    (he : n.factorization 3 = 11) (ha : padicValNat 2 n % 2^25 = 2^24) :
-    padicValNat 2 n ≤ 2^24 := by
-  exact exact_level (by decide : 220 < 2^24) (by decide : 4 ∣ 2^24)
-    (prime_factors_leaf (d := 257) (by decide) (by decide) ⟨65281, by decide⟩)
-    no₂ excludePair no₅ h hiff he ha
-
 end ElevenFixedLevel
 
 theorem ElevenFixedLevel.conditional_solution
@@ -1708,7 +1584,6 @@ theorem ElevenFixedLevel.conditional_solution
     (excludePair : ElevenFixedLevel.PairExclusion)
     (hc₅ : ElevenFixedLevel.NarrowExclusion 0 1 (5/4)) : E1052D4R58.EngineTarget := by
   exact ⟨2^20, fun _ => ElevenFixedLevel.level_twenty hc₂ excludePair hc₅⟩
-
 
 namespace ElevenBand
 
@@ -1876,125 +1751,9 @@ lemma prefix_disjoint_band (P : Finset ℕ) (X : ℕ) :
   intro p hp hb
   exact Nat.not_lt_of_ge (mem_filter.mp hp).2 (mem_filter.mp hb).2.1
 
-lemma band_children_frontier {P : Finset ℕ} {b : ℕ} (H : Support b P) {X p : ℕ}
-    (hp : p ∈ band P X) : kids p ⊆ frontier (pref P X) := by
-  intro q hq
-  obtain ⟨hpP, hlo, hhi⟩ := mem_filter.mp hp
-  have hqP := H.closed p hpP hq
-  obtain ⟨hqpr, hq3, _, _⟩ := H.prime q hqP
-  obtain ⟨hppr, hp3, _, _⟩ := H.prime p hpP
-  have hsmall := two_mul_le hqpr (by omega) hppr (by omega) (kids_dvd hq)
-  refine mem_filter.mpr ⟨mem_filter.mpr ⟨hqP, by omega⟩, ?_⟩
-  intro r hr hd
-  obtain ⟨hrP, hro⟩ := mem_filter.mp hr
-  have h := H.unique p hpP r hrP q hq hd
-  omega
-
-lemma band_cost {P : Finset ℕ} {b : ℕ} (H : Support b P) (X : ℕ) :
-    used (band P X) ≤ b - used (pref P X) := by
-  have hsub : pref P X ∪ band P X ⊆ P := by
-    rw [prefix_union_band]
-    exact filter_subset _ _
-  have hle : used (pref P X ∪ band P X) ≤ used P :=
-    sum_le_sum_of_subset_of_nonneg hsub (fun _ _ _ => Nat.zero_le _)
-  have hb := hle.trans H.budget
-  rw [used, sum_union (prefix_disjoint_band P X)] at hb
-  change used (band P X) ≤ b - used (pref P X)
-  change used (pref P X) + used (band P X) ≤ b at hb
-  omega
-
-lemma actual_mem_options {P : Finset ℕ} {b : ℕ} (H : Support b P) {t p : ℕ}
-    (hp : p ∈ band P (2 ^ t)) :
-    actual p ∈ options t (b - used (pref P (2 ^ t))) (frontier (pref P (2 ^ t))) := by
-  obtain ⟨hpP, hlo, hhi⟩ := mem_filter.mp hp
-  obtain ⟨hppr, hp3, hp31, hp61⟩ := H.prime p hpP
-  have hcost : charge p ≤ b - used (pref P (2 ^ t)) :=
-    (single_le_sum (f := charge) (fun _ _ => Nat.zero_le _) hp).trans (band_cost H _)
-  have hpar : p % 2 = 1 := hppr.eq_two_or_odd.resolve_left (by omega)
-  have hpd : 2 ∣ p + 1 := ⟨p / 2 + 1, by omega⟩
-  have hpos := Nat.prime_two.factorization_pos_of_dvd (Nat.succ_ne_zero p) hpd
-  have hle : 2 ^ (p + 1).factorization 2 ≤ 2 ^ (t + 1) := by
-    have hd := (Nat.prime_two.pow_dvd_iff_le_factorization (Nat.succ_ne_zero p)).mpr
-      (le_refl (p + 1).factorization 2)
-    have hd' := Nat.le_of_dvd (Nat.succ_pos p) hd
-    rw [pow_succ, Nat.mul_comm]
-    have hEven : (2 * 2 ^ t) % 2 = 0 := by simp
-    omega
-  have hrange : (p + 1).factorization 2 < t + 2 :=
-    Nat.lt_succ_of_le ((pow_le_pow_iff_right₀ (by decide : 1 < (2 : ℕ))).mp hle)
-  have hrepr : candidate ((p + 1).factorization 2) (charge p) (kids p) = actual p := by
-    unfold candidate actual
-    rw [← decompose p (H.noSquare p hpP)]
-    simp
-  exact mem_filter.mpr ⟨mem_biUnion.mpr ⟨_, mem_erase.mpr
-    ⟨Nat.ne_of_gt hpos, mem_range.mpr hrange⟩,
-    mem_biUnion.mpr ⟨_, mem_range.mpr (Nat.lt_succ_of_le hcost),
-    mem_image.mpr ⟨_, mem_powerset.mpr (band_children_frontier H hp), hrepr⟩⟩⟩,
-    hlo, hhi, screened_of_prime hppr hp3 hp31 hp61⟩
-
-/-- Every actual band gives one enumerated transition with disjoint child attribution. -/
-theorem band_transition_complete {P : Finset ℕ} {b : ℕ} (H : Support b P) (t : ℕ) :
-    (band P (2 ^ t)).image actual ∈
-      transitions t (b - used (pref P (2 ^ t))) (frontier (pref P (2 ^ t))) := by
-  apply mem_filter.mpr
-  refine ⟨mem_powerset.mpr ?_, ?_⟩
-  · intro c hc
-    obtain ⟨p, hp, rfl⟩ := mem_image.mp hc
-    exact actual_mem_options H hp
-  · refine ⟨?_, ?_⟩
-    · rw [sum_image]
-      · exact band_cost H _
-      · intro p _ q _ heq
-        exact congrArg Choice.prime heq
-    · intro c hc d hd hcd
-      obtain ⟨p, hp, rfl⟩ := mem_image.mp hc
-      obtain ⟨p', hp', rfl⟩ := mem_image.mp hd
-      rw [disjoint_left]
-      intro q hq hq'
-      exact hcd (congrArg actual (H.unique p (mem_filter.mp hp).1
-        p' (mem_filter.mp hp').1 q hq (kids_dvd hq')))
-
 /-- Update the roots by consuming attributed children and adding the new primes. -/
 def growRoots (roots : Finset ℕ) (D : Finset Choice) : Finset ℕ :=
   (roots \ D.biUnion Choice.children) ∪ D.image Choice.prime
-
-private theorem frontier_step {P : Finset ℕ} {b : ℕ} (H : Support b P) (X : ℕ) :
-    (frontier (pref P X) \ (band P X).biUnion kids) ∪ band P X =
-      frontier (pref P (2 * X)) := by
-  rw [← prefix_union_band]
-  ext q
-  change (q ∈ frontier (pref P X) \ (band P X).biUnion kids ∪ band P X) ↔
-    q ∈ (pref P X ∪ band P X).filter
-      (fun q => ∀ p ∈ pref P X ∪ band P X, ¬q ∣ p + 1)
-  simp only [mem_union, mem_sdiff, mem_biUnion, frontier, mem_filter]
-  constructor
-  · rintro (⟨⟨hq, hOld⟩, hNew⟩ | hq)
-    · refine ⟨Or.inl hq, ?_⟩
-      intro p hp hd
-      rcases hp with hp | hp
-      · exact hOld p hp hd
-      · obtain ⟨hqpr, hq3, _, _⟩ := H.prime q (mem_filter.mp hq).1
-        exact hNew ⟨p, hp, mem_kids hqpr hq3 hd⟩
-    · refine ⟨Or.inr hq, ?_⟩
-      intro p hp hd
-      obtain ⟨hqP, hqX, _⟩ := mem_filter.mp hq
-      obtain ⟨hqpr, hq3, _, _⟩ := H.prime q hqP
-      have hbounded : p ∈ pref P (2 * X) := prefix_union_band P X ▸ mem_union.mpr hp
-      obtain ⟨hpP, hpX⟩ := mem_filter.mp hbounded
-      obtain ⟨hppr, hp3, _, _⟩ := H.prime p hpP
-      have hle := two_mul_le hqpr (by omega) hppr (by omega) hd
-      omega
-  · rintro ⟨hq | hq, h⟩
-    · refine Or.inl ⟨⟨hq, fun p hp => h p (Or.inl hp)⟩, ?_⟩
-      rintro ⟨p, hp, hk⟩
-      exact h p (Or.inr hp) (kids_dvd hk)
-    · exact Or.inr hq
-
-theorem grow_actual {P : Finset ℕ} {b : ℕ} (H : Support b P) (X : ℕ) :
-    growRoots (frontier (pref P X)) ((band P X).image actual) =
-      frontier (pref P (2 * X)) := by
-  simpa [growRoots, image_biUnion, image_image, Function.comp_def, actual]
-    using frontier_step H X
 
 def factor (p : ℕ) : ℚ := 1 + 1 / (p : ℚ)
 def weight (P : Finset ℕ) : ℚ := ∏ p ∈ P, factor p
@@ -2036,18 +1795,6 @@ instance decideViable (lo hi : ℚ) (d t : ℕ) (O : Finset ℕ) (rem : ℕ) (M 
     letI (s : Finset Choice) := ih (t+1) (growRoots O s) (rem-∑ c ∈ s,c.cost)
       (M*∏ c ∈ s,factor c.prime)
     infer_instance
-
-theorem viable_complete {P : Finset ℕ} {b : ℕ} (H : Support b P) {lo hi : ℚ}
-    (lower : ∀ t, 3 ≤ t → weight (pref P (2^t)) ≤ hi)
-    (upper : ∀ t, 3 ≤ t → lo ≤ weight (pref P (2^t)) *
-      tailRatio t ((frontier (pref P (2^t))).card+(b-used (pref P (2^t))))) (d t : ℕ) (ht : 3 ≤ t) :
-    viable lo hi d t (frontier (pref P (2^t))) (b-used (pref P (2^t))) (weight (pref P (2^t))) := by
-  induction d generalizing t with
-  | zero => exact ⟨lower _ ht,upper _ ht⟩
-  | succ d ih =>
-    refine ⟨lower _ ht,upper _ ht,_,band_transition_complete H t,?_⟩
-    rw [grow_actual H, ← actual_weight_step, Nat.sub_sub, ← actual_cost_step]
-    simpa only [pow_succ',Nat.mul_comm 2 (2^t)] using ih (t+1) (by omega)
 
 end ElevenBand
 /- Prefix path bound adapted from the checked exponent-five proof 049305f. -/
@@ -2127,8 +1874,6 @@ theorem prefix_remainder_le {P X O : Finset ℕ} {child lower leafLower : ℕ �
   exact mul_le_mul hA hL
     (prod_nonneg (fun p hp => zero_le_one.trans (one_le_cap (hP p (hy (mem_filter.mp hp).1)))))
     (prod_nonneg (fun q hq => zero_le_one.trans (one_le_cap (hlower q hq))))
-
-
 
 theorem mersenne_prod_le {M : Finset ℕ} {t : ℕ} (ht : 3 ≤ t)
     (hM : ∀ p ∈ M, 2^t+1 ≤ p ∧ ∃ k, p+1=2^k) :
@@ -2276,25 +2021,6 @@ theorem Support.prefix_tail {b : ℕ} {P : Finset ℕ} (H : Support b P) (t : �
     ring_nf
   simpa only [weight,factor,pointWeight,tailRatio,hcap,mul_comm (_ ^ _) (_ / _),X] using hh
 
-theorem Support.initial_viable {b : ℕ} {P : Finset ℕ} (H : Support b P) {lo hi : ℚ}
-    (hl : lo ≤ weight P) (hu : weight P ≤ hi) (d : ℕ) :
-    viable lo hi d 3 ∅ b 1 := by
-  have hpre : pref P 8 = ∅ := by
-    apply eq_empty_iff_forall_notMem.mpr
-    intro p hp
-    obtain ⟨hp,h8⟩ := mem_filter.mp hp
-    have h := H.prime p hp
-    have he : p = 8 := by omega
-    subst p
-    exact (by decide : ¬ Nat.Prime 8) h.1
-  have hh := viable_complete H (lo := lo) (hi := hi) (fun t _ => le_trans (by
-    unfold weight
-    apply prod_le_prod_of_subset_of_one_le (filter_subset _ _)
-    · intro p _; unfold factor; positivity
-    · intro p _ _; unfold factor; linarith [show (0:ℚ) ≤ 1/p by positivity]) hu)
-    (fun t ht => hl.trans (H.prefix_tail t ht)) d 3 (by decide)
-  simpa [show 2^3=8 by decide,hpre,frontier,used,weight] using hh
-
 end ElevenBand
 namespace ElevenForest
 
@@ -2319,16 +2045,6 @@ theorem balance_from_ratio {D A : ℕ} {V : Finset ℕ}
       ((A * (∏ p ∈ V, p) : ℕ) : ℚ) := by
     simpa only [Nat.cast_mul, Nat.cast_prod, Nat.cast_add, Nat.cast_one] using hm
   exact (Nat.cast_injective (R := ℚ)) hcast
-
-
-theorem Packets.balance_at {ds : List ℕ} {R : Finset ℕ} {L : List (ℕ × Finset ℕ)}
-    (h : Packets ds R L) (X : ℕ × Finset ℕ) (hX : X ∈ L) :
-    X.1 * (∏ p ∈ X.2, (p + 1)) =
-      2 ^ valuationSum 2 X.2 * 3 ^ valuationSum 3 X.2 * 5 ^ valuationSum 5 X.2 *
-        (∏ p ∈ X.2, p) := by
-  apply balance_from_ratio (fun p hp => ((h.forests X hX).prime p hp).1)
-  push_cast
-  exact h.mass_eq X hX
 
 /-- A packet with no five-charge uses the band search's full odd successors. -/
 theorem PrimeForest.toBandSupport {D b : ℕ} {V : Finset ℕ}
@@ -2523,7 +2239,6 @@ theorem eleven_one_five_mass_lt {D v : ℕ} {P : Finset ℕ}
       mul_le_mul hU hT hT0 (by norm_num)
     _ < 121 / 100 := by norm_num
 
-
 namespace ElevenFixedLevel
 
 open Finset ElevenForest
@@ -2552,7 +2267,6 @@ theorem no_one_five : NarrowExclusion 0 1 (5 / 4) := by
 
 end ElevenFixedLevel
 
-
 namespace ElevenBand
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (two_mul_le exists_child)
@@ -2562,7 +2276,6 @@ structure WeakSupport (b : ℕ) (P : Finset ℕ) : Prop where
   noSquare : ∀ p ∈ P, ∀ q ∈ kids p, ¬q * q ∣ p + 1
   unique : ∀ p ∈ P, ∀ p' ∈ P, ∀ q ∈ kids p, q ∣ p' + 1 → p = p'
   budget : used P ≤ b
-
 
 theorem Support.weak {b : ℕ} {P : Finset ℕ} (H : Support b P) : WeakSupport b P :=
   ⟨fun p hp => ⟨(H.prime p hp).1, (H.prime p hp).2.1,
@@ -2742,7 +2455,6 @@ theorem WeakSupport.prefix_tail {b : ℕ} {P : Finset ℕ} (H : WeakSupport b P)
     ring_nf
   simpa only [weight,factor,pointWeight,tailRatio,hcap,mul_comm (_ ^ _) (_ / _),X] using hh
 
-
 def viableOutside (A : Finset ℕ) (lo hi : ℚ) : ℕ → ℕ → Finset ℕ → ℕ → ℚ → Prop
   | 0,t,O,rem,M => M ≤ hi ∧ lo ≤ M * tailRatio t (O.card+rem)
   | d+1,t,O,rem,M =>
@@ -2909,25 +2621,12 @@ theorem PrimeForest.toWeakSupportWithFive {D b : ℕ} {V : Finset ℕ}
     change 1 + valuationSum 3 V ≤ b + 1
     omega
 
-theorem PrimeForest.ratio_insert_five {D : ℕ} {V : Finset ℕ}
-    (h : PrimeForest D V) :
-    ratio (insert 5 V) = (6 / 5 : ℚ) * ratio V := by
-  have hnot : 5 ∉ V := fun hp => by have := (h.prime 5 hp).2; omega
-  unfold ratio
-  rw [prod_insert hnot]
-  norm_num
-
 end ElevenForest
-
-
 
 /-! Computational reflection for the exact band viability predicate. -/
 namespace ElevenReplay
 
 open Finset ElevenBand
-
-def relLo (target : ℚ) : ℚ := target * (1 - 1 / 2^220)
-def relHi (target : ℚ) : ℚ := target * (1 + 1 / 2^220)
 
 /-- Modular exponentiation with structural fuel, for kernel reduction. -/
 def modLoop (a m : ℕ) : ℕ → ℕ → ℕ
@@ -2936,22 +2635,6 @@ def modLoop (a m : ℕ) : ℕ → ℕ → ℕ
     if e = 0 then 1 % m else
       let b := modLoop a m k (e / 2)
       (b * b * (if e % 2 = 0 then 1 else a)) % m
-
-theorem modLoop_eq (a m k e : ℕ) (h : e < 2^k) :
-    modLoop a m k e = ElevenBand.modPow a m e := by
-  induction k generalizing e with
-  | zero =>
-    have he : e = 0 := by simpa using h
-    subst e
-    simp [modLoop, ElevenBand.modPow]
-  | succ k ih =>
-    by_cases he : e = 0
-    · subst e
-      simp [modLoop, ElevenBand.modPow]
-    · have hlt : e / 2 < 2^k := (Nat.div_lt_iff_lt_mul (by decide)).2
-          (by simpa only [pow_succ] using h)
-      rw [modLoop, if_neg he, ih _ hlt]
-      conv_rhs => rw [ElevenBand.modPow, if_neg he]
 
 /-- Binary logarithm with a small structural bound on the number of bits. -/
 def logLoop : ℕ → ℕ → ℕ
@@ -2983,14 +2666,6 @@ def fastScreen (t p : ℕ) : Bool :=
   decide (∀ d ∈ smallDivisors, p = d ∨ p % d ≠ 0) &&
   (modLoop 2 p (t+2) (p-1) == 1 && modLoop 3 p (t+2) (p-1) == 1 &&
     modLoop 5 p (t+2) (p-1) == 1)
-
-theorem fastScreen_of_screened {p t : ℕ} (h : Screened p) (hband : p ≤ 2 * 2^t) :
-    fastScreen t p = true := by
-  obtain ⟨ha, hb, hc, hd, he, hf⟩ := h
-  have hpow : p - 1 < 2^(t+2) :=
-    lt_of_le_of_lt ((Nat.sub_le p 1).trans hband) (band_lt_pow t)
-  simp [fastScreen, modLoop_eq _ _ _ _ hpow, ha, hb, hd, he, hf]
-  exact hc
 
 /-- The unique power of two which can give a successor in the band. -/
 def binaryExponent (t m : ℕ) : ℕ := logLoop (t+1) ((2 * 2^t) / m)
@@ -3034,27 +2709,6 @@ theorem children_subset_of_option {c : Choice} {t rem : ℕ} {O : Finset ℕ}
   obtain ⟨C, hC, rfl⟩ := mem_image.mp hj
   exact mem_powerset.mp hC
 
-theorem mem_fastOptions_of_mem_options {c : Choice} {t rem : ℕ} {O : Finset ℕ}
-    (hc : c ∈ options t rem O) : c ∈ fastOptions t rem O := by
-  obtain ⟨hopt, hl, hu, hscreen⟩ := mem_filter.mp hc
-  obtain ⟨i, hi0, hi⟩ := mem_biUnion.mp hopt
-  obtain ⟨j, hj0, hj⟩ := mem_biUnion.mp hi
-  obtain ⟨C, hC, rfl⟩ := mem_image.mp hj
-  have hbin : binaryExponent t (3^j * ∏ q ∈ C, q) = i := by
-    apply binaryExponent_eq (mem_erase.mp hi0).1
-    · simpa only [candidate, mul_assoc] using hl
-    · simpa only [candidate, mul_assoc] using hu
-  let L := (O.sort (· ≤ ·)).filter fun q => decide (q ∈ C)
-  have hL : L.toFinset = C := by
-    ext q
-    simp only [L, List.mem_toFinset, List.mem_filter, Finset.mem_sort, decide_eq_true_eq]
-    exact ⟨fun h => h.2, fun h => ⟨(mem_powerset.mp hC) h, h⟩⟩
-  apply List.mem_filter.mpr
-  refine ⟨List.mem_flatMap.mpr ⟨L, List.mem_sublists'.mpr List.filter_sublist, ?_⟩, ?_⟩
-  · exact List.mem_map.mpr ⟨j, List.mem_range.mpr (mem_range.mp hj0),
-      by rw [hL, hbin]⟩
-  · simp [hl, hu, fastScreen_of_screened hscreen hu]
-
 /-- Enumerate feasible subsets without traversing impossible supersets. -/
 def picks : List Choice → Finset ℕ → ℕ → List (Finset Choice)
   | [], _, _ => [∅]
@@ -3062,40 +2716,6 @@ def picks : List Choice → Finset ℕ → ℕ → List (Finset Choice)
     if c.cost ≤ rem ∧ c.children ⊆ O then
       picks cs O rem ++ (picks cs (O \ c.children) (rem-c.cost)).map (insert c)
     else picks cs O rem
-
-theorem mem_picks {D : Finset Choice} {C : List Choice} {O : Finset ℕ} {rem : ℕ}
-    (hitems : ∀ c ∈ D, c ∈ C) (hkids : ∀ c ∈ D, c.children ⊆ O)
-    (hfit : Fits rem D) : D ∈ picks C O rem := by
-  induction C generalizing D O rem with
-  | nil =>
-    have hD : D = ∅ := Finset.eq_empty_iff_forall_notMem.mpr (by simpa using hitems)
-    simp [picks, hD]
-  | cons c cs ih =>
-    by_cases hc : c ∈ D
-    · have hcost := (single_le_sum (f := Choice.cost) (fun x hx => Nat.zero_le _) hc).trans hfit.1
-      rw [picks, if_pos ⟨hcost, hkids c hc⟩, List.mem_append]
-      right
-      apply List.mem_map.mpr
-      refine ⟨D.erase c, ih ?_ ?_ ?_, insert_erase hc⟩
-      · intro x hx
-        exact (List.mem_cons.mp (hitems x (mem_erase.mp hx).2)).resolve_left
-          (mem_erase.mp hx).1
-      · intro x hx q hq
-        obtain ⟨hne, hxD⟩ := mem_erase.mp hx
-        refine mem_sdiff.mpr ⟨hkids x hxD hq, ?_⟩
-        exact fun hh => (Finset.disjoint_left.mp (hfit.2 x hxD c hc hne)) hq hh
-      · obtain ⟨hE, hDisj⟩ := hfit
-        refine ⟨?_, fun x hx y hy hne => hDisj x (mem_erase.mp hx).2 y (mem_erase.mp hy).2 hne⟩
-        have hs := Finset.sum_erase_add D Choice.cost hc
-        omega
-    · have htail : ∀ x ∈ D, x ∈ cs := by
-        intro x hx
-        exact (List.mem_cons.mp (hitems x hx)).resolve_left (by rintro rfl; exact hc hx)
-      have hh := ih htail hkids hfit
-      by_cases h : c.cost ≤ rem ∧ c.children ⊆ O
-      · rw [picks, if_pos h]
-        exact List.mem_append_left _ hh
-      · simpa only [picks, if_neg h] using hh
 
 def replay (lo hi : ℚ) : ℕ → ℕ → Finset ℕ → ℕ → ℚ → Bool
   | 0, t, O, rem, M => decide (M ≤ hi ∧ lo ≤ M * tailRatio t (O.card+rem))
@@ -3105,23 +2725,7 @@ def replay (lo hi : ℚ) : ℕ → ℕ → Finset ℕ → ℕ → ℚ → Bool
       replay lo hi d (t+1) (growRoots O C) (rem-∑ c ∈ C, c.cost)
         (M*∏ c ∈ C, factor c.prime))
 
-theorem replay_complete {lo hi : ℚ} {d t : ℕ} {O : Finset ℕ} {rem : ℕ} {M : ℚ} :
-    viable lo hi d t O rem M → replay lo hi d t O rem M = true := by
-  induction d generalizing t O rem M with
-  | zero => intro h; exact decide_eq_true h
-  | succ d ih =>
-    intro h
-    obtain ⟨hhi, hlo, C, hC, hchild⟩ := h
-    obtain ⟨hsubset, hfit⟩ := mem_filter.mp hC
-    have hsub := mem_powerset.mp hsubset
-    have hlist : C ∈ picks (fastOptions t rem O) O rem :=
-      mem_picks (fun c hc => mem_fastOptions_of_mem_options (hsub hc))
-        (fun c hc => children_subset_of_option (hsub hc)) hfit
-    rw [replay, decide_eq_true (And.intro hhi hlo), Bool.true_and]
-    exact List.any_eq_true.mpr ⟨C, hlist, ih hchild⟩
-
 end ElevenReplay
-
 
 /-! Integer comparison for replay, avoiding normalization of intermediate ratios. -/
 namespace ElevenReplay
@@ -3174,14 +2778,6 @@ theorem guard_of_bounds (w : Window) {t roots rem num den : ℕ}
     exact_mod_cast (div_le_div_iff₀ hld' hprod').mp hlo
   simp [guard, X, k, hhi', hlo']
 
-def replayNat (w : Window) : ℕ → ℕ → Finset ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, t, O, rem, num, den => guard w t O.card rem num den
-  | d+1, t, O, rem, num, den =>
-    guard w t O.card rem num den &&
-    (picks (fastOptions t rem O) O rem).any (fun C =>
-      replayNat w d (t+1) (growRoots O C) (rem-∑ c ∈ C, c.cost)
-        (num * ∏ c ∈ C, (c.prime+1)) (den * ∏ c ∈ C, c.prime))
-
 lemma mass_fraction (num den : ℕ) (C : Finset Choice)
     (h : ∀ c ∈ C, 0 < c.prime) :
     (num : ℚ) / den * ∏ c ∈ C, factor c.prime =
@@ -3193,29 +2789,6 @@ lemma mass_fraction (num den : ℕ) (C : Finset Choice)
   have hc' : (0 : ℚ) < c.prime := by exact_mod_cast h c hc
   simp only [factor, Nat.cast_add, Nat.cast_one]
   field_simp
-
-theorem replayNat_complete (w : Window) (hld : 0 < w.loDen) (hhd : 0 < w.hiDen)
-    {fuel t rem num den : ℕ} {O : Finset ℕ}
-    (ht : 3 ≤ t) (hden : 0 < den)
-    (h : viable w.lower w.upper fuel t O rem ((num : ℚ) / den)) :
-    replayNat w fuel t O rem num den = true := by
-  induction fuel generalizing t O rem num den with
-  | zero =>
-    exact guard_of_bounds w ht hld hhd hden h.1 h.2
-  | succ fuel ih =>
-    obtain ⟨hhi, hlo, C, hC, hchild⟩ := h
-    obtain ⟨hsubset, hfit⟩ := mem_filter.mp hC
-    have hsub := mem_powerset.mp hsubset
-    have hlist : C ∈ picks (fastOptions t rem O) O rem :=
-      mem_picks (fun c hc => mem_fastOptions_of_mem_options (hsub hc))
-        (fun c hc => children_subset_of_option (hsub hc)) hfit
-    have hpr (c : Choice) (hc : c ∈ C) : 0 < c.prime :=
-      (Nat.two_pow_pos t).trans ((mem_filter.mp (hsub hc)).2.1)
-    have hD : 0 < den * ∏ c ∈ C, c.prime :=
-      Nat.mul_pos hden (Finset.prod_pos hpr)
-    rw [mass_fraction num den C hpr] at hchild
-    simp only [replayNat, guard_of_bounds w ht hld hhd hden hhi hlo, Bool.true_and]
-    exact List.any_eq_true.mpr ⟨C, hlist, ih (by omega) hD hchild⟩
 
 end ElevenReplay
 
@@ -3246,129 +2819,12 @@ lemma trialPass_prime {p : ℕ} (hp : p.Prime) : trialPass p = true := by
       · exact Or.inr (Or.inl hd.symm)
     · exact Or.inr (Or.inr hm)
 
-def trialOptions (A : Finset ℕ) (t rem : ℕ) (O : Finset ℕ) : List Choice :=
-  ((O.sort (· ≤ ·)).sublists.flatMap fun L =>
-    let C := L.toFinset
-    (List.range (rem+1)).map fun j =>
-      candidate (binaryExponent t (3^j * ∏ q ∈ C,q)) j C).filter fun c =>
-        decide (2^t < c.prime ∧ c.prime ≤ 2*2^t ∧ c.prime ∉ A ∧
-          c.prime ∉ ({5,7,17,67,83,331,661}:Finset ℕ)) && trialPass c.prime
-
-theorem mem_trialOptions {A : Finset ℕ} {c : Choice} {t rem : ℕ} {O : Finset ℕ}
-    (hc : c ∈ options t rem O) (hp : c.prime.Prime) (ha : c.prime ∉ A) :
-    c ∈ trialOptions A t rem O := by
-  obtain ⟨hopt, hlo, hhi, hscreen⟩ := mem_filter.mp hc
-  obtain ⟨i, hi0, hi⟩ := mem_biUnion.mp hopt
-  obtain ⟨j, hj0, hj⟩ := mem_biUnion.mp hi
-  obtain ⟨C, hC, rfl⟩ := mem_image.mp hj
-  have hbin : binaryExponent t (3^j * ∏ q ∈ C, q) = i := by
-    apply binaryExponent_eq (mem_erase.mp hi0).1
-    · simpa only [candidate, mul_assoc] using hlo
-    · simpa only [candidate, mul_assoc] using hhi
-  let L := (O.sort (· ≤ ·)).filter fun q => decide (q ∈ C)
-  have hL : L.toFinset = C := by
-    ext q
-    simp only [L, List.mem_toFinset, List.mem_filter, Finset.mem_sort, decide_eq_true_eq]
-    exact ⟨fun h => h.2, fun h => ⟨(mem_powerset.mp hC) h, h⟩⟩
-  apply List.mem_filter.mpr
-  refine ⟨List.mem_flatMap.mpr ⟨L, List.mem_sublists.mpr List.filter_sublist, ?_⟩, ?_⟩
-  · exact List.mem_map.mpr ⟨j, List.mem_range.mpr (mem_range.mp hj0), by rw [hL, hbin]⟩
-  · simp [hlo, hhi, ha, hscreen.2.1, trialPass_prime hp]
-
-
-def replayAvoid (A : Finset ℕ) (w : Window) : ℕ → ℕ → Finset ℕ → ℕ → ℕ → ℕ → Bool
-  | 0, t, O, rem, num, den => guard w t O.card rem num den
-  | d+1, t, O, rem, num, den =>
-    guard w t O.card rem num den &&
-    (picks (trialOptions A t rem O) O rem).any (fun C =>
-      replayAvoid A w d (t+1) (growRoots O C) (rem-∑ c ∈ C, c.cost)
-        (num * ∏ c ∈ C, (c.prime+1)) (den * ∏ c ∈ C, c.prime))
-
-theorem replayAvoid_complete (A : Finset ℕ) (w : Window) (hld : 0 < w.loDen) (hhd : 0 < w.hiDen)
-    {fuel t rem num den : ℕ} {O : Finset ℕ}
-    (ht : 3 ≤ t) (hden : 0 < den)
-    (h : viableOutside A w.lower w.upper fuel t O rem ((num : ℚ) / den)) :
-    replayAvoid A w fuel t O rem num den = true := by
-  induction fuel generalizing t O rem num den with
-  | zero =>
-    exact guard_of_bounds w ht hld hhd hden h.1 h.2
-  | succ fuel ih =>
-    obtain ⟨hhi, hlo, C, hC, hban, hchild⟩ := h
-    obtain ⟨hsubset, hfit⟩ := mem_filter.mp hC
-    have hsub := mem_powerset.mp hsubset
-    have hlist : C ∈ picks (trialOptions A t rem O) O rem :=
-      mem_picks (fun c hc => mem_trialOptions (hsub hc) (hban c hc).1 (hban c hc).2)
-        (fun c hc => children_subset_of_option (hsub hc)) hfit
-    have hpr (c : Choice) (hc : c ∈ C) : 0 < c.prime :=
-      (Nat.two_pow_pos t).trans ((mem_filter.mp (hsub hc)).2.1)
-    have hD : 0 < den * ∏ c ∈ C, c.prime :=
-      Nat.mul_pos hden (Finset.prod_pos hpr)
-    rw [mass_fraction num den C hpr] at hchild
-    simp only [replayAvoid, guard_of_bounds w ht hld hhd hden hhi hlo, Bool.true_and]
-    exact List.any_eq_true.mpr ⟨C, hlist, ih (by omega) hD hchild⟩
-
-
-
-theorem no_avoiding_of_guard {A : Finset ℕ} (w : Window) (hld : 0 < w.loDen)
-    (hhd : 0 < w.hiDen) (d : ℕ) (O : Finset ℕ) (r n m : ℕ) (hm : 0 < m)
-    (hz : replayAvoid A w d 3 O r n m = false) :
-    ¬ viableOutside A w.lower w.upper d 3 O r ((n:ℚ)/m) := by
-  intro h
-  have he := replayAvoid_complete A w hld hhd (by decide : 3 ≤ 3) hm h
-  rw [hz] at he
-  contradiction
-
 end ElevenReplay
 
 namespace ElevenReplay
 open Finset ElevenBand
 
-theorem disjoint_mass_obstruction {V W : Finset ℕ}
-    (hV : Support 4 V) (hW : WeakSupport 4 (insert 5 W)) (h5 : 5 ∉ W)
-    (hd : Disjoint V W)
-    (hVl : (81/64:ℚ)*(1-1/2^220) < weight V)
-    (hVu : weight V < (81/64:ℚ)*(1+1/2^220))
-    (hWl : (135/128:ℚ)*(1-1/2^220) < weight W)
-    (hWu : weight W < (135/128:ℚ)*(1+1/2^220))
-    (n23 : replayAvoid {23} (window 81 64) 6 3 ∅ 4 1 1 = false)
-    (n31 : replayAvoid {31} (window 81 64) 5 3 ∅ 4 1 1 = false)
-    (n47 : replayAvoid {47} (window 81 64) 9 3 ∅ 4 1 1 = false)
-    (nc : replayAvoid {23,31,47} (window 81 64) 29 3 {5} 3 6 5 = false) : False := by
-  let w := window 81 64
-  have hld : 0 < w.loDen := by decide
-  have hhd : 0 < w.hiDen := by decide
-  have hl : w.lower = (81/64:ℚ)*(1-1/2^220) := by norm_num [w,window,Window.lower]
-  have hu : w.upper = (81/64:ℚ)*(1+1/2^220) := by norm_num [w,window,Window.upper]
-  have forced {p d : ℕ} (hz : replayAvoid {p} w d 3 ∅ 4 1 1 = false) : p ∈ V := by
-    by_contra hn
-    have hdis : Disjoint V {p} := Finset.disjoint_singleton_right.mpr hn
-    have hh := hV.outside_empty (lo:=w.lower) (hi:=w.upper) hdis (by rw [hl]; exact hVl.le) (by rw [hu]; exact hVu.le) d
-    exact no_avoiding_of_guard w hld hhd d ∅ 4 1 1 (by decide) hz (by simpa using hh)
-  have hA : ({23,31,47}:Finset ℕ) ⊆ V := by
-    intro p hp
-    simp only [mem_insert,mem_singleton] at hp
-    rcases hp with rfl|rfl|rfl
-    · exact forced n23
-    · exact forced n31
-    · exact forced n47
-  have hdis : Disjoint (insert 5 W) ({23,31,47}:Finset ℕ) := by
-    apply disjoint_left.mpr
-    intro p hp hpa
-    rcases mem_insert.mp hp with rfl | hp
-    · exact (by decide : 5 ∉ ({23,31,47}:Finset ℕ)) hpa
-    · exact disjoint_left.mp hd (hA hpa) hp
-  have hw : weight (insert 5 W) = (6/5:ℚ)*weight W := by
-    unfold weight
-    rw [prod_insert h5]
-    norm_num [factor]
-  have whl : w.lower ≤ weight (insert 5 W) := by rw [hl,hw]; linarith
-  have whu : weight (insert 5 W) ≤ w.upper := by rw [hu,hw]; linarith
-  have hh := hW.outside_five (b:=3) (mem_insert_self ..) hdis whl whu 29
-  exact no_avoiding_of_guard w hld hhd 29 {5} 3 6 5 (by decide) nc (by simpa using hh)
-
 end ElevenReplay
-
-
 
 /- Append after Band.lean, WeakBand.inc, and the integer Window and guard.
    Only the completeness proof uses Finset and Rat. -/
@@ -3529,19 +2985,10 @@ def rawGrow (R : List ℕ) (L : List RawChoice) : List ℕ :=
 theorem rawGrow_nodup (R : List ℕ) (L : List RawChoice) : (rawGrow R L).Nodup :=
   (List.perm_insertionSort (· ≤ ·) _).nodup_iff.mpr (List.nodup_dedup _)
 
-theorem rawGrow_sorted (R : List ℕ) (L : List RawChoice) : (rawGrow R L).Pairwise (· ≤ ·) :=
-  List.pairwise_insertionSort (· ≤ ·) _
-
 theorem rawGrow_toFinset (R : List ℕ) (L : List RawChoice) :
     (rawGrow R L).toFinset = growRoots R.toFinset (L.map RawChoice.toChoice).toFinset := by
   ext p
   simp [rawGrow, growRoots, rawRemove, RawChoice.toChoice]
-
-theorem rawGrow_eq_sort (R : List ℕ) (L : List RawChoice) :
-    rawGrow R L = (growRoots R.toFinset (L.map RawChoice.toChoice).toFinset).sort (· ≤ ·) := by
-  have h := (List.toFinset_sort (· ≤ ·) (rawGrow_nodup R L)).mpr (rawGrow_sorted R L)
-  rw [rawGrow_toFinset] at h
-  exact h.symm
 
 /-- Integer arithmetic and lists alone are used below this evaluation entry point. -/
 def replayListAvoid (pass : ℕ → Bool) (banned : List ℕ) (w : Window) :
@@ -3610,7 +3057,6 @@ theorem no_avoiding_of_list_guard {pass : ℕ → Bool} {banned R : List ℕ}
   contradiction
 
 end ElevenReplay
-
 
 namespace ElevenReplay
 open Finset ElevenBand
@@ -3750,8 +3196,6 @@ theorem RawNode.reject_of_cover (A : List ℕ) (w : Window) (d t : ℕ)
   · have hz' : guard w (t+1) z.roots.length z.remaining z.numerator z.denominator = false :=
       Bool.eq_false_iff.mpr hg
     cases d <;> simp [RawNode.rejects,replayListAvoid,hz']
-
-
 
 def RawNode.reachable (A : List ℕ) (w : Window) :
     ℕ → ℕ → RawNode → List RawNode
@@ -6599,7 +6043,6 @@ private theorem h0 : (s0).rejects banned target 29 3 :=
   RawNode.cover_stride banned target 4 25 3 s0 [s4,s5,s6,s19,s265,s269,s273,s274,s278,s289,s290,s292,s293,s294,s299,s300,s310,s341,s345,s346,s348,s352,s357,s1637,s1650,s1659] (by decide +kernel) (raw_local_cons h4 (raw_local_cons h5 (raw_local_cons h6 (raw_local_cons h19 (raw_local_cons h265 (raw_local_cons h269 (raw_local_cons h273 (raw_local_cons h274 (raw_local_cons h278 (raw_local_cons h289 (raw_local_cons h290 (raw_local_cons h292 (raw_local_cons h293 (raw_local_cons h294 (raw_local_cons h299 (raw_local_cons h300 (raw_local_cons h310 (raw_local_cons h341 (raw_local_cons h345 (raw_local_cons h346 (raw_local_cons h348 (raw_local_cons h352 (raw_local_cons h357 (raw_local_cons h1637 (raw_local_cons h1650 (raw_local_cons h1659 raw_local_nil))))))))))))))))))))))))))
 theorem closed : replayListAvoid trialPass [23,31,47] (window 81 64) 29 3 [5] 3 6 5 = false := h0
 end Complement
-
 
 theorem engine : EngineTarget :=
   ElevenFixedLevel.fixed20_of_list_replays
