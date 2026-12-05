@@ -1,0 +1,23 @@
+{
+  "id": "saari-conjecture-newtonian-four-or-more-bodies",
+  "title": "Saari's conjecture for four or more Newtonian bodies: does constant moment of inertia force a relative equilibrium?",
+  "statement": "**Setting.** Newtonian $n$-body problem in $\\mathbb R^d$, $d\\in\\{2,3\\}$, gravitational constant $G=1$, masses $m_1,\\dots,m_n>0$. A solution is a $C^2$ map $q=(q_1,\\dots,q_n):T\\to(\\mathbb R^d)^n$ on an open interval $T\\subset\\mathbb R$, with $q_i(t)\\ne q_j(t)$ for $i\\ne j$ and\n\n$$m_i\\ddot q_i=\\sum_{j\\ne i}\\frac{m_im_j\\,(q_j-q_i)}{|q_j-q_i|^3},\\qquad i=1,\\dots,n.$$\n\nBy translation and Galilean invariance assume the centre of mass is fixed at the origin, $\\sum_i m_iq_i(t)=0$. The moment of inertia is $I(t)=\\sum_i m_i|q_i(t)|^2$.\n\n**Question (Saari's conjecture, $n\\ge 4$).** If $I$ is constant on $T$, must every mutual distance $|q_i(t)-q_j(t)|$ be constant on $T$, so that the motion is that of a rotating rigid body, a relative equilibrium (for $d\\le 3$: $q_i(t)=R(t)q_i(0)$ with $R(t)$ a uniform rotation about a fixed axis and $q(0)$ a central configuration)?\n\nA complete answer is a proof for every $n\\ge 4$ and $d\\in\\{2,3\\}$, or a counterexample: positive masses and a collision-free solution with constant $I$ and a non-constant mutual distance. A proof for $n=4$ (planar or spatial) is the natural first target and counts as progress on its own.",
+  "why_open": "Saari posed the question in 1969 (published 1970). Tibboel, A proof of Saari's conjecture (arXiv 2212.09718, v4 of 29 December 2023, Section 1), writes that Saari's conjecture is an open problem for the classical $n$-body problem and reviews the known cases; his claimed proof was then withdrawn by the author (v5, March 2024; v7, October 2026, comment: the proof is incomplete), so it does not settle the question. Zhou (arXiv 2611.33570, November 2026, Section 1, preprint) states the conjecture, recalls the algebraic approach of Moeckel's 2005 proof for the planar three-body problem, and proves only the amended-potential form for the planar circular restricted problem. Albouy, Cabral and Santos (arXiv 1305.3191, 2012, Problem 3) list the three-body case as proved (Moeckel 2008).\n\nKnown cases, as listed by Tibboel: $n=3$ in every dimension (Moeckel, Trans. AMS 357 (2005) 3105-3117 for the plane; Moeckel, DCDS-S 1 (2008) 631-646 for $\\mathbb R^d$, computer-assisted); planar three-body analytic proofs by Llibre and Piña (preprint) and by McCord for equal masses (Celest. Mech. Dyn. Astr. 89 (2004)); the collinear case for every $n$ (Diacu, Pérez-Chavela and Santoprete); the elliptic-type case (Yu and Zhang, arXiv 1308.2376); generic generalisations (Schmah and Stoica). Counterexamples exist only for modified problems: generalized potentials or masses of mixed sign (Roberts, Trans. AMS 358 (2006) 251-265; Santoprete 2004), and harmonic potentials (Fernandez-Guasti, Fujiwara, Pérez-Chavela and Zhu, arXiv 2504.21713, 2025: choreographies with constant $I$ for $\\tfrac12\\sum\\kappa_{jl}|q_j-q_l|^2$, not Newtonian). No proof or counterexample for $n\\ge 4$ Newtonian bodies with positive masses was found.",
+  "references": [
+    "https://arxiv.org/abs/2212.09718",
+    "https://arxiv.org/abs/2611.33570",
+    "https://arxiv.org/abs/1305.3191",
+    "https://arxiv.org/abs/2504.21713"
+  ],
+  "fields": [
+    "Classical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "A Lean 4 proof (or disproof) against a reviewed formal statement: collision-free $C^2$ solutions of the Newtonian equations on an open interval, positive masses, centre of mass at the origin, constant $I$, conclusion that all mutual distances are constant; separate statements for $n=4$ and for all $n\\ge 4$, $d\\in\\{2,3\\}$. Settles the formal statement only. A full proof is expected to be hard; no automatic check yet.",
+  "authors": [
+    "Donald G. Saari"
+  ],
+  "year": 1970,
+  "proposer": "raidwaleed"
+}
