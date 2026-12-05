@@ -60,14 +60,6 @@ theorem kappaBase_le_kappa (b : ℕ) (x : ℝ) : kappaBase (b + 2) x ≤ kappa x
   le_ciSup (f := fun k : ℕ => kappaBase (k + 2) x)
     ⟨1, by rintro _ ⟨k,rfl⟩; exact kappaBase_le_one _ _⟩ b
 
-/-- Eleven consecutive equal digits give a period-one factor of length eleven. -/
-theorem period_of_eleven_zeros {b s : ℕ} {x : ℝ}
-    (hz : ∀ i : ℕ, i < 11 → digit b x (s + i) = 0) :
-    HasPeriod (digit b x) s 11 1 := by
-  refine ⟨by decide, by decide, ?_⟩
-  intro i hi
-  rw [hz i (by omega), Nat.add_assoc, hz (i + 1) hi]
-
 /-- Locating a shifted real strictly inside the interval immediately after
 an integer forces the next L digits to be zero, in the attachment's floor convention. -/
 theorem zeros_of_shift_window {b s L : ℕ} (hb : 2 ≤ b) {x : ℝ} {q : ℤ}
@@ -96,30 +88,6 @@ theorem zeros_of_shift_window {b s L : ℕ} (hb : 2 ≤ b) {x : ℝ} {q : ℤ}
           rw [add_mul, div_mul_eq_mul_div, one_mul]
         _ ≤ _ := add_le_add_right hquot _
   rw [digit, hfloor, pow_succ, ← mul_assoc, Int.mul_emod_left]
-
-/-- Sufficient digit conditions for the exact equality in MO 376516.
-The three hypotheses separate the lower bound in base 11, the upper bound
-in its powers, and the upper bound in all remaining bases. -/
-theorem fixed_of_digit_conditions (x : ℝ) (hx : (1 : ℝ) / 11 ≤ x)
-    (hlower : ∀ s l p : ℕ, HasPeriod (digit 11 x) s l p →
-      x ≤ (p : ℝ) / (l : ℝ))
-    (hpowers : ∀ k : ℕ, 0 < k → ∀ ε : ℝ, 0 < ε →
-      ∃ s l p : ℕ, HasPeriod (digit (11 ^ k) x) s l p ∧
-        (p : ℝ) / (l : ℝ) < x + ε)
-    (hothers : ∀ b : ℕ, 2 ≤ b → (¬ ∃ k : ℕ, 0 < k ∧ b = 11 ^ k) →
-      ∃ s : ℕ, ∀ i : ℕ, i < 11 → digit b x (s + i) = 0) :
-    kappa x = x := by
-  apply le_antisymm
-  · apply ciSup_le
-    intro j
-    by_cases h : ∃ k : ℕ, 0 < k ∧ j + 2 = 11 ^ k
-    · obtain ⟨k,hk,heq⟩ := h
-      rw [heq]
-      exact kappaBase_le_of_approximations (hpowers k hk)
-    · obtain ⟨s,hzeros⟩ := hothers (j + 2) (by omega) h
-      apply (kappaBase_le_ratio (period_of_eleven_zeros hzeros)).trans
-      simpa using hx
-  · exact (le_kappaBase_of_ratios hlower).trans (kappaBase_le_kappa 9 x)
 
 theorem periodic_of_nonzero_fixed
     (h : ∃ x : ℝ, 0 < x ∧ x ≤ 1 ∧ kappa x = x) : HasNonzeroPeriodicPoint := by
@@ -464,36 +432,6 @@ theorem switchSum_residue (D j : Nat) :
     rw [switchSum, Nat.add_mul, Nat.one_mul, Nat.mul_add]
     omega
 
-/-- The choice of grid index only uses the integral part a of the initial
-phase in units of the grid spacing. It aims for the second grid cell. -/
-theorem choose_index (D a : Int) (hd : 0 < D) :
-    ∃ j k : Int, 0 ≤ j ∧ j < D ∧ a+j = 1+k*D := by
-  let j := (1-a) % D
-  let k := -((1-a) / D)
-  have h := Int.emod_add_mul_ediv (1-a) D
-  refine ⟨j,k,Int.emod_nonneg _ (by omega),Int.emod_lt_of_pos _ hd,?_⟩
-  dsimp [j,k]
-  rw [Int.neg_mul, Int.mul_comm ((1-a)/D) D]
-  omega
-
-/-- A perturbation of less than one grid spacing, even when the error
-depends on the selected index, still hits (0,3V) modulo D*V. -/
-theorem perturbed_grid_hit (D V phase : Int) (hd : 3 ≤ D) (hv : 0 < V)
-    (error : Int → Int)
-    (hsmall : ∀ j, 0 ≤ j → j < D → -V < error j ∧ error j < V) :
-    ∃ j k : Int, 0 ≤ j ∧ j < D ∧
-      0 < phase + j*V + error j - k*(D*V) ∧
-      phase + j*V + error j - k*(D*V) < 3*V := by
-  obtain ⟨j,k,hj,hjd,hcell⟩ := choose_index D (phase / V) (by omega)
-  obtain ⟨he₁,he₂⟩ := hsmall j hj hjd
-  have hbase := Int.emod_add_mul_ediv phase V
-  have h₀ := Int.emod_nonneg phase (by omega : V ≠ 0)
-  have h₁ := Int.emod_lt_of_pos phase hv
-  have hh := congrArg (fun t : Int => t*V) hcell
-  simp only [Int.add_mul, Int.one_mul, Int.mul_assoc] at hh
-  rw [Int.mul_comm V (phase / V)] at hbase
-  exact ⟨j,k,hj,hjd,by omega,by omega⟩
-
 end MO376516.Grid
 
 /-! A perturbed grid on the circle. Both the initial phase and the prescribed
@@ -615,49 +553,6 @@ end MO376516.Realization
 
 namespace MO376516.Realization
 open OMA.S_mo_376516
-
-/-- A purely symbolic construction suffices. The hypotheses speak only about
-    the word, its finite prefix intervals, and their grouped symbols.
-    The proof builds a real and uses exactly the digit convention in the question. -/
-theorem fixed_of_word (w : ℕ → ℕ) (hhead : w 0 = 1) (hdigits : ∀ i, w i ≤ 6)
-    (bounded : ∀ s l p, HasPeriod w s l p →
-      ∃ e, hi w e ≤ (p : ℝ) / (l : ℝ))
-    (approximates : ∀ k : ℕ, 0 < k → ∀ ε : ℝ, 0 < ε →
-      ∃ e s l p : ℕ, HasPeriod (MO376516.Grouping.grouped k w) s l p ∧
-        (p : ℝ) / (l : ℝ) < lo w e + ε)
-    (windows : ∀ b : ℕ, 2 ≤ b → (¬ ∃ k : ℕ, 0 < k ∧ b = 11 ^ k) →
-      ∃ (e n : ℕ) (z : ℤ), (z : ℝ) ≤ lo w e * (b : ℝ)^n ∧
-        hi w e * (b : ℝ)^n < z + 1 / (b : ℝ)^11) :
-    ∃ x : ℝ, 0 < x ∧ x ≤ 1 ∧ kappa x = x := by
-  obtain ⟨x, hx, hread⟩ := exists_floor_digits w hdigits
-  have hd (i : ℕ) : digit 11 x i = (w i : ℤ) := hread i
-  have hfirst := hx 1
-  norm_num [lo,hi,prefixCode,hhead] at hfirst
-  refine ⟨x, by linarith, by linarith,
-    fixed_of_digit_conditions x (by linarith) ?_ ?_ ?_⟩
-  · intro s l p hp
-    have hw : HasPeriod w s l p := by
-      refine ⟨hp.1,hp.2.1,?_⟩
-      intro i hi'
-      have hh := hp.2.2 i hi'
-      simp only [hd,Int.natCast_inj] at hh
-      exact hh
-    obtain ⟨e,he⟩ := bounded s l p hw
-    exact (hx e).2.le.trans he
-  · intro k hk ε hε
-    obtain ⟨e,s,l,p,hp,hr⟩ := approximates k hk ε hε
-    refine ⟨s,l,p,⟨hp.1,hp.2.1,?_⟩,lt_of_lt_of_le hr (by linarith [(hx e).1])⟩
-    intro i hi'
-    apply MO376516.Radix.equal_digit_of_equal_group (by decide) k x
-    intro j hj
-    rw [hd,hd]
-    exact_mod_cast congrFun (hp.2.2 i hi') ⟨j,hj⟩
-  · intro b hb hind
-    obtain ⟨e,n,z,hl,hu⟩ := windows b hb hind
-    have hpos : 0 < (b : ℝ)^n := pow_pos (by exact_mod_cast (show 0 < b by omega)) n
-    refine ⟨n,zeros_of_shift_window hb (hl.trans ?_) (lt_trans ?_ hu)⟩
-    · exact mul_le_mul_of_nonneg_right (hx e).1 hpos.le
-    · exact mul_lt_mul_of_pos_right (hx e).2 hpos
 
 end MO376516.Realization
 
@@ -1009,19 +904,6 @@ theorem exact_values_of_layout (w : ℕ → ℕ) (hdigits : ∀ i, w i ≤ 6)
     have heq : kappaBase 11 x = x := hpowers 1 (by decide)
     change kappaBase 11 x ≤ kappa x at hh
     rwa [heq] at hh
-
-/-- The exact platform fixed-point conclusion, with the word construction
-explicitly on the premise side rather than assumed. -/
-theorem fixed_and_periodic_of_layout (w : ℕ → ℕ) (hdigits : ∀ i, w i ≤ 6)
-    (hsecond : 0 < w 1) (S : Layout w)
-    (cofinal : ∀ k N : ℕ, 0 < k → ∃ j P : ℕ,
-      N ≤ S.sep j + 1 ∧ N ≤ P ∧ k ∣ P ∧ PeriodicStage w S j P)
-    (windows : Windows w) :
-    (∃ x : ℝ, 0 < x ∧ x ≤ 1 ∧ kappa x = x) ∧ HasNonzeroPeriodicPoint := by
-  obtain ⟨x,hl,hu,_,_,hf⟩ := exact_values_of_layout w hdigits hsecond S cofinal windows
-  have h : ∃ x : ℝ, 0 < x ∧ x ≤ 1 ∧ kappa x = x := ⟨x,by linarith,by linarith,hf⟩
-  exact ⟨h,periodic_of_nonzero_fixed h⟩
-
 
 end MO376516.Assembly
 
@@ -1803,13 +1685,6 @@ theorem cross_base_extension : CrossBaseExtension := by
   exact ⟨L,w,h,hL,fun i _ => (hw i).2.2,n,z,
     ((div_lt_iff₀ hpow).mp (hle.trans_le hLo)).le,
     (lt_div_iff₀ hpow).mp (hHi.trans_lt hue)⟩
-
-theorem exact_values :
-    ∃ x : ℝ, 1/11 < x ∧ x < 2/11 ∧
-      (∀ k : ℕ, 0 < k → OMA.S_mo_376516.kappaBase (11^k) x = x) ∧
-      (∀ b : ℕ, IsOther b → OMA.S_mo_376516.kappaBase b x = 0) ∧
-      OMA.S_mo_376516.kappa x = x :=
-  exact_values_of_extension cross_base_extension
 
 end MO376516.Filling
 
