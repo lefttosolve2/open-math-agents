@@ -1,22 +1,4 @@
 import OMAStatements.S_oeis_a213978
-import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Data.Fin.Tuple.Basic
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Prod
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.List.OfFn
-import Mathlib.Data.List.TakeDrop
-import Mathlib.Data.Nat.Choose.Bounds
-import Mathlib.Data.Nat.Choose.Sum
-import Mathlib.Order.WellFounded
-import Mathlib.SetTheory.Cardinal.Finite
-import Mathlib.Tactic
-
 /-!
 # Exponential growth of solid tableaux of shape [[n,n,n],[n]]
 
@@ -33,9 +15,8 @@ therefore gives at least 256^b/(4b+1)^4 such blocks. First take n to infinity
 for a fixed b, then let b increase. The nth-root limit is 256.
 -/
 
-section
-
-open Finset
+open Finset Filter
+open scoped Topology
 
 namespace OEISA213978Proof
 
@@ -70,9 +51,6 @@ lemma mem_goodWords {n : ℕ} {w : Word n} : w ∈ goodWords n ↔ Good w := by
   classical
   simp [goodWords]
 
-lemma prefixCount_zero {n : ℕ} (w : Word n) (r : Fin 4) : prefixCount w r 0 = 0 := by
-  simp [prefixCount]
-
 lemma prefixCount_mono {n : ℕ} (w : Word n) (r : Fin 4) {s t : ℕ} (h : s ≤ t) :
     prefixCount w r s ≤ prefixCount w r t := by
   apply Finset.card_le_card
@@ -84,27 +62,11 @@ lemma prefixCount_total {n : ℕ} (w : Word n) (r : Fin 4) :
     prefixCount w r (4 * n) = (Finset.univ.filter fun j => w j = r).card := by
   simp [prefixCount]
 
-lemma prefixCount_le_total {n : ℕ} (w : Word n) (r : Fin 4) (t : ℕ) :
-    prefixCount w r t ≤ prefixCount w r (4 * n) := by
-  rw [prefixCount_total]
-  apply Finset.card_le_card
-  intro j hj
-  simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hj ⊢
-  exact hj.2
-
 lemma shapeBallot_of_ordered {n : ℕ} {w : Word n}
     (h : ∀ t (r s : Fin 4), r ≤ s → prefixCount w s t ≤ prefixCount w r t) :
     ShapeBallot w := by
   intro t
   exact ⟨h t 0 1 (by decide), h t 1 2 (by decide), h t 0 3 (by decide)⟩
-
-end OEISA213978Proof
-
-end
-
-section
-
-namespace OEISA213978Proof
 
 abbrev Cell (n : ℕ) := {x : ℕ × ℕ × ℕ // x ∈ OMA.S_oeis_a213978.cells n}
 
@@ -154,20 +116,6 @@ lemma cellEquiv_lt_iff (n : ℕ) (r s : Fin 4) (c d : Fin n) :
       RowLe r s ∧ c ≤ d ∧ (r ≠ s ∨ c < d) := by
   fin_cases r <;> fin_cases s <;>
     simp [cellEquiv, cellMap, RowLe, Prod.lt_iff, Prod.le_def] <;> omega
-
-lemma card_cells (n : ℕ) : Nat.card (Cell n) = 4 * n := by
-  rw [← Nat.card_congr (cellEquiv n)]
-  simp
-
-end OEISA213978Proof
-
-end
-
-section
-
-open Finset
-
-namespace OEISA213978Proof
 
 lemma prefixCount_strict {n : ℕ} (w : Word n) (r : Fin 4) {i j : ℕ}
     (hi : i < 4 * n) (hij : i < j) (hw : w ⟨i, hi⟩ = r) :
@@ -261,16 +209,6 @@ lemma position_lt_of_prefix_le {n : ℕ} (w : Word n) (hw : Balanced w)
   rw [prefixCount_position] at hh
   omega
 
-end OEISA213978Proof
-
-end
-
-section
-
-open Finset
-
-namespace OEISA213978Proof
-
 noncomputable def equivWord {n : ℕ} (e : (Fin 4 × Fin n) ≃ Fin (4 * n)) : Word n :=
   fun i => (e.symm i).1
 
@@ -350,16 +288,6 @@ lemma equivWord_rank_symm {n : ℕ} (w : Word n) (hw : Balanced w) :
     equivWord (rankEquiv w hw).symm = w := by
   rfl
 
-end OEISA213978Proof
-
-end
-
-section
-
-open Finset
-
-namespace OEISA213978Proof
-
 abbrev Tableau (n : ℕ) :=
   {f : Cell n → Fin (4 * n) // Function.Bijective f ∧
     ∀ p q : Cell n, p.val < q.val → f p < f q}
@@ -369,9 +297,6 @@ abbrev GoodWord (n : ℕ) := {w : Word n // Good w}
 noncomputable def tableauRows {n : ℕ} (T : Tableau n) :
     (Fin 4 × Fin n) ≃ Fin (4 * n) :=
   (cellEquiv n).trans (Equiv.ofBijective T.val T.property.1)
-
-lemma tableauRows_apply {n : ℕ} (T : Tableau n) (r : Fin 4) (c : Fin n) :
-    tableauRows T (r,c) = T.val (cellEquiv n (r,c)) := rfl
 
 lemma tableauRows_strictMono {n : ℕ} (T : Tableau n) (r : Fin 4) :
     StrictMono (fun c => tableauRows T (r,c)) := by
@@ -463,18 +388,6 @@ lemma goodWords_card_eq_a (n : ℕ) :
   · exact Nat.card_le_card_of_injective
       (fun T : Tableau n => (⟨tableauWord T, tableauWord_good T⟩ : GoodWord n))
       (fun T U h => tableauWord_injective n (congrArg Subtype.val h))
-
-lemma a_le_pow (n : ℕ) : OMA.S_oeis_a213978.a n ≤ 4 ^ (4 * n) := by
-  have h := Nat.card_le_card_of_injective (@tableauWord n) (tableauWord_injective n)
-  simpa [OMA.S_oeis_a213978.a, Tableau, Word, Nat.card_fun] using h
-
-end OEISA213978Proof
-
-end
-
-section
-
-namespace OEISA213978Proof
 
 def ListOrdered (l : List (Fin 4)) : Prop :=
   ∀ q (r s : Fin 4), r ≤ s → (l.take q).count s ≤ (l.take q).count r
@@ -627,15 +540,6 @@ lemma complete_length (n : ℕ) (l : List (Fin 4))
   simp only [complete_count n l h]
   omega
 
-end OEISA213978Proof
-
-end
-
-section
-
-open Finset
-namespace OEISA213978Proof
-
 lemma count_take_ofFn {α : Type*} [DecidableEq α] {m : ℕ}
     (f : Fin m → α) (r : α) (t : ℕ) :
     List.count r ((List.ofFn f).take t) =
@@ -699,14 +603,6 @@ lemma flatten_ofFn_injective {α : Type*} {m b : ℕ} (f g : Fin m → List α)
   · simpa using hf
   · simpa using hg
   · exact h
-
-end OEISA213978Proof
-
-end
-
-section
-
-namespace OEISA213978Proof
 
 abbrev BalancedBlock (b : ℕ) := {w // w ∈ balancedWords b}
 
@@ -799,14 +695,6 @@ lemma balancedWords_floor_le_goodWords (n b : ℕ) (hb : 0 < b) (hn : 3 * b ≤ 
   rw [Nat.sub_add_cancel hdiv]
   exact Nat.div_mul_le_self n b
 
-end OEISA213978Proof
-
-end
-
-section
-
-namespace OEISA213978Proof
-
 lemma entropy_bound_of_choose (b m : ℕ)
     (h : (4 * b).choose (2 * b) * ((2 * b).choose b) ^ 2 ≤ m) :
     256 ^ b ≤ (4 * b + 1) ^ 4 * m := by
@@ -830,15 +718,6 @@ lemma entropy_bound_of_choose (b m : ℕ)
         ((4 * b).choose (2 * b) * ((2 * b).choose b) ^ 2) := by
       convert hprod using 1; ring
     _ ≤ (4 * b + 1) ^ 4 * m := Nat.mul_le_mul hpoly h
-
-end OEISA213978Proof
-
-end
-
-section
-
-open Finset
-namespace OEISA213978Proof
 
 abbrev SplitData (b : ℕ) :=
   Σ s : {s : Finset (Fin (4 * b)) // s.card = 2 * b},
@@ -988,17 +867,6 @@ lemma goodWords_card_le (n : ℕ) : (goodWords n).card ≤ 256 ^ n := by
   rw [← card_word]
   exact Finset.card_le_univ _
 
-end OEISA213978Proof
-
-end
-
-section
-
-open Filter
-open scoped Topology
-
-namespace OEISA213978Proof
-
 lemma block_ratio_limit (b : ℕ) (hb : 0 < b) :
     Tendsto (fun n : ℕ => ((n / b - 3 : ℕ) : ℝ) / (n : ℝ))
       atTop (𝓝 (1 / (b : ℝ))) := by
@@ -1107,14 +975,6 @@ lemma root_growth_of_polynomial_bound (M : ℕ → ℕ)
   · filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
     exact root_le_256 (M n) n hn (hupper n)
 
-end OEISA213978Proof
-
-end
-
-section
-
-namespace OEISA213978Proof
-
 theorem solved : Filter.Tendsto
     (fun n : ℕ => (OMA.S_oeis_a213978.a n : ℝ) ^ (1 / (n : ℝ)))
     Filter.atTop (nhds 256) := by
@@ -1129,8 +989,6 @@ theorem solved : Filter.Tendsto
     exact balancedWords_floor_le_goodWords n b hb hn
 
 end OEISA213978Proof
-
-end
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a213978.main := by
   exact OEISA213978Proof.solved
