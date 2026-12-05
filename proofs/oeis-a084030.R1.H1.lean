@@ -918,7 +918,6 @@ theorem step_spec {M acc r : ℕ} (hr : r < M) (stage : List ℕ) :
 
 end A084030Bitmap
 
-
 /-- Add each residue in the stage by a cyclic shift of the covered bitmap. -/
 def step (M : Nat) (acc : Nat) (stage : List Nat) : Nat :=
   A084030Bitmap.step M acc stage
@@ -930,7 +929,6 @@ def coverBits (M g : Nat) (xs : List Int) (jmax : Nat) : Nat :=
 /-- certificat bitmap : tous les bits `< M` poses. -/
 def checkCoverB (M g : Nat) (xs : List Int) (jmax : Nat) : Bool :=
   coverBits M g xs jmax == (1 <<< M) - 1
-
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 400000000 in
@@ -1194,7 +1192,6 @@ theorem stage_cover_small_aux' :
   decide
 /-! ## A077754 (verbatim, imports stripped) -/
 
-
 open scoped Pointwise
 
 /- A077754 / Murthy - formalisation complète prouvée.
@@ -1202,328 +1199,6 @@ open scoped Pointwise
    N ≥ 10 à chiffres tous non nuls et σ₁₀(N) = n. -/
 
 def sigma10 (N : ℕ) : ℕ := (Nat.digits 10 N).sum
-def allNonzero (N : ℕ) : Bool := (Nat.digits 10 N).all (· ≠ 0)
-def exceptions (n : ℕ) : Prop := n ∈ ({1,2,5,11} : Set ℕ) ∨ 10 ∣ n
-
-/-- Étape 0 : tout multiple de 10 contient le chiffre 0. -/
-theorem exc_10 (n : ℕ) (hn : 10 ∣ n) (N : ℕ) (hN : n ∣ N) (h10 : N ≥ 10) :
-    allNonzero N = false := by
-  have hmod : N % 10 = 0 :=
-    Nat.dvd_iff_mod_eq_zero.mp (dvd_trans hn hN)
-  have hN0 : N ≠ 0 := by omega
-  rw [allNonzero, List.all_eq_false]
-  refine ⟨0, ?_, by simp⟩
-  rw [Nat.digits_def' (by norm_num) (by omega : 0 < N), hmod]
-  simp
-
-/-- Auxiliaire : N ≥ 10 à chiffres non nuls ⇒ σ ≥ dernier
-    chiffre + 1 (le préfixe est non vide et tout chiffre ≥ 1). -/
-theorem sigma_ge_last_add_one (N : ℕ) (h10 : N ≥ 10) (h : allNonzero N) :
-    sigma10 N ≥ N % 10 + 1 := by
-  have hN0 : 0 < N := by omega
-  rw [allNonzero, Nat.digits_def' (by norm_num) hN0,
-      List.all_eq_true] at h
-  have hq : Nat.digits 10 (N / 10) ≠ [] :=
-    Nat.digits_ne_nil_iff_ne_zero.mpr (by omega)
-  rw [sigma10, Nat.digits_def' (by norm_num) hN0]
-  cases hD : Nat.digits 10 (N / 10) with
-  | nil => exact absurd hD hq
-  | cons d ds =>
-    have hdm : d ∈ N % 10 :: Nat.digits 10 (N / 10) := by
-      rw [hD]; simp
-    have hd : d ≥ 1 :=
-      Nat.pos_iff_ne_zero.mpr (of_decide_eq_true (h d hdm))
-    rw [List.sum_cons, List.sum_cons]
-    omega
-
-/-- n = 1 : impossible (σ ≥ 2). -/
-theorem exc_1 (N : ℕ) (h10 : N ≥ 10) (h : allNonzero N) :
-    sigma10 N ≠ 1 := by
-  have hs := sigma_ge_last_add_one N h10 h
-  have hdig : N % 10 ∈ Nat.digits 10 N := by
-    rw [Nat.digits_def' (by norm_num) (by omega : 0 < N)]; simp
-  rw [allNonzero, List.all_eq_true] at h
-  have h0 : N % 10 ≥ 1 := Nat.pos_iff_ne_zero.mpr (of_decide_eq_true (h (N % 10) hdig))
-  omega
-
-/-- n = 2 : le dernier chiffre est pair et non nul ⇒ ≥ 2,
-    donc σ ≥ 3. -/
-theorem exc_2 (N : ℕ) (hN : 2 ∣ N) (h10 : N ≥ 10) (h : allNonzero N) :
-    sigma10 N ≠ 2 := by
-  have hs := sigma_ge_last_add_one N h10 h
-  have hdig : N % 10 ∈ Nat.digits 10 N := by
-    rw [Nat.digits_def' (by norm_num) (by omega : 0 < N)]; simp
-  rw [allNonzero, List.all_eq_true] at h
-  have h0 : N % 10 ≠ 0 := by
-    have := h (N % 10) hdig; simpa using this
-  have hpar : N % 10 % 2 = 0 := by omega
-  omega
-
-/-- n = 5 : multiple finit par 0 ou 5 ; non nul ⇒ finit par
-    5, et ≥ 2 chiffres ⇒ σ ≥ 6. -/
-theorem exc_5 (N : ℕ) (hN : 5 ∣ N) (h10 : N ≥ 10) (h : allNonzero N) :
-    sigma10 N ≠ 5 := by
-  have hs := sigma_ge_last_add_one N h10 h
-  have hdig : N % 10 ∈ Nat.digits 10 N := by
-    rw [Nat.digits_def' (by norm_num) (by omega : 0 < N)]; simp
-  rw [allNonzero, List.all_eq_true] at h
-  have h0 : N % 10 ≠ 0 := by
-    have := h (N % 10) hdig; simpa using this
-  have h5 : N % 10 % 5 = 0 := by omega
-  have hge : N % 10 ≥ 5 := by omega
-  omega
-
-/-- Borne faible : |somme alternée| ≤ somme (éléments ≥ 0). -/
-lemma abs_altSum_le_sum (l : List ℤ) (h : ∀ x ∈ l, 0 ≤ x) :
-    |l.alternatingSum| ≤ l.sum := by
-  induction l using List.alternatingSum.induct with
-  | case1 => simp
-  | case2 a =>
-    have := h a (by simp); simp [abs_of_nonneg this]
-  | case3 a b rest ih =>
-    have ha := h a (by simp)
-    have hb := h b (by simp)
-    have hrest : ∀ x ∈ rest, 0 ≤ x := fun x hx => h x (by simp [hx])
-    have habs := ih hrest
-    simp only [List.alternatingSum, List.sum_cons]
-    calc |a + -b + rest.alternatingSum|
-        ≤ |a + -b| + |rest.alternatingSum| := abs_add_le _ _
-      _ ≤ (a + b) + rest.sum :=
-          add_le_add (by rw [abs_le]; omega) habs
-      _ = a + (b + rest.sum) := by ring
-
-/-- Borne forte : ≥ 2 éléments tous ≥ 1 ⇒ |alt| ≤ somme − 2. -/
-lemma abs_altSum_le_sum_sub_two (l : List ℤ) (h : ∀ x ∈ l, 1 ≤ x)
-    (hlen : l.length ≥ 2) :
-    |l.alternatingSum| ≤ l.sum - 2 := by
-  match l with
-  | [] => simp at hlen
-  | [_] => simp at hlen
-  | a :: b :: rest =>
-    have ha := h a (by simp)
-    have hb := h b (by simp)
-    have hrest : ∀ x ∈ rest, 0 ≤ x := fun x hx => by
-      have := h x (by simp [hx]); omega
-    have habs := abs_altSum_le_sum rest hrest
-    simp only [List.alternatingSum, List.sum_cons]
-    calc |a + -b + rest.alternatingSum|
-        ≤ |a + -b| + |rest.alternatingSum| := abs_add_le _ _
-      _ ≤ (a + b - 2) + rest.sum :=
-          add_le_add (by rw [abs_le]; omega) habs
-      _ = a + (b + rest.sum) - 2 := by ring
-
-/-- n = 11 : obstruction de la somme alternee. -/
-theorem exc_11 (N : ℕ) (hN : 11 ∣ N) (h10 : N ≥ 10) (h : allNonzero N) :
-    sigma10 N ≠ 11 := by
-  intro hσ
-  rw [allNonzero, List.all_eq_true] at h
-  have hA := Nat.eleven_dvd_iff.mp hN
-  have hall : ∀ x ∈ (Nat.digits 10 N).map (fun n : ℕ => (n : ℤ)), 1 ≤ x := by
-    intro x hx
-    rw [List.mem_map] at hx
-    obtain ⟨d, hd, hdx⟩ := hx
-    rw [← hdx]
-    have hd0 : d ≠ 0 := of_decide_eq_true (h d hd)
-    exact_mod_cast Nat.succ_le_iff.mpr (Nat.pos_of_ne_zero hd0)
-  have hlen : ((Nat.digits 10 N).map (fun n : ℕ => (n : ℤ))).length ≥ 2 := by
-    have e : ((Nat.digits 10 N).map (fun n : ℕ => (n : ℤ))).length
-        = (Nat.digits 10 N).length := List.length_map _
-    have hlog : Nat.log 10 N ≥ 1 :=
-      Nat.le_log_of_pow_le (by norm_num) (by simpa using h10)
-    have hlen' := Nat.length_digits 10 N (by norm_num) (by omega : N ≠ 0)
-    omega
-  have habs := abs_altSum_le_sum_sub_two _ hall hlen
-  have hsum : ((Nat.digits 10 N).map (fun n : ℕ => (n : ℤ))).sum
-      = (sigma10 N : ℤ) := by
-    have hmap : ∀ l : List ℕ,
-        ((l.map (fun n : ℕ => (n : ℤ))).sum : ℤ) = l.sum := by
-      intro l; induction l with
-      | nil => simp
-      | cons a t ih =>
-        rw [List.map_cons, List.sum_cons, List.sum_cons, Nat.cast_add, ih]
-    rw [sigma10]; exact hmap _
-  have hmod : 2 ∣ (((Nat.digits 10 N).map (fun n : ℕ => (n : ℤ))).sum
-      - ((Nat.digits 10 N).map (fun n : ℕ => (n : ℤ))).alternatingSum) := by
-    have hp : ∀ l : List ℤ, 2 ∣ (l.sum - l.alternatingSum) := by
-      intro l
-      induction l using List.alternatingSum.induct with
-      | case1 => simp
-      | case2 a => simp [List.alternatingSum]
-      | case3 a b rest ih =>
-        obtain ⟨k, hk⟩ := ih
-        use k + b
-        simp only [List.alternatingSum, List.sum_cons]
-        omega
-    exact hp _
-  obtain ⟨k, hk⟩ := hA
-  obtain ⟨k2, hk2⟩ := hmod
-  rw [hσ] at hsum
-  have hb : |((Nat.digits 10 N).map (fun n : ℕ => (n : ℤ))).alternatingSum|
-      ≤ 9 := by omega
-  rw [abs_le] at hb
-  omega
-
-/-- Lemme du bloc bas (partie 2^a) : pour tout a >= 1 il existe
-    B a a chiffres, tous dans {1,2}, divisible par 2^a, et
-    sigma(B) <= 2a. Construction B_{a+1} = B_a + c.10^a,
-    c dans {1,2} choisi par la parite de B_a / 2^a. -/
-theorem lowBlock2 (a : ℕ) (ha : 1 ≤ a) :
-    ∃ B : ℕ, 2 ^ a ∣ B ∧ (Nat.digits 10 B).length = a ∧
-      (∀ d ∈ Nat.digits 10 B, d = 1 ∨ d = 2) ∧ sigma10 B ≤ 2 * a := by
-  induction a with
-  | zero => omega
-  | succ k ih =>
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · refine ⟨2, ?_, ?_, ?_, ?_⟩
-      · norm_num
-      · norm_num [Nat.digits, Nat.digitsAux]
-      · intro d hd
-        have : Nat.digits 10 2 = [2] := by norm_num [Nat.digits, Nat.digitsAux]
-        rw [this] at hd
-        simp at hd
-        exact Or.inr hd
-      · norm_num [sigma10, Nat.digits, Nat.digitsAux]
-    · obtain ⟨B, hdiv, hlen, hdig, hsum⟩ := ih hk
-      set t := B / 2 ^ k with ht
-      set c := if t % 2 = 0 then 2 else 1 with hc
-      have hcpos : 0 < c := by unfold c; split <;> norm_num
-      have hclt : c < 10 := by unfold c; split <;> norm_num
-      have hcmem : c = 1 ∨ c = 2 := by
-        unfold c; split <;> simp
-      have hBt : B = t * 2 ^ k := (Nat.div_mul_cancel hdiv).symm
-      have h10k : (10 : ℕ) ^ k = 2 ^ k * 5 ^ k := by
-        rw [← Nat.mul_pow]
-      have hpar : 2 ∣ t + c * 5 ^ k := by
-        unfold c
-        split_ifs with hev
-        · exact ⟨t / 2 + 5 ^ k, by omega⟩
-        · have h5 : (5 : ℕ) ^ k % 2 = 1 := by
-            have ho : Odd ((5 : ℕ) ^ k) := Odd.pow (by decide)
-            exact Nat.odd_iff.mp ho
-          have ht2 : t % 2 = 1 := by omega
-          refine ⟨(t + 5 ^ k) / 2, ?_⟩
-          omega
-      have hd : Nat.digits 10 (B + c * 10 ^ k)
-          = Nat.digits 10 B ++ [c] := by
-        have h := Nat.digits_append_digits (b := 10) (m := c) (n := B)
-          (by norm_num)
-        rw [hlen] at h
-        have hdc : Nat.digits 10 c = [c] :=
-          Nat.digits_of_lt 10 c (by omega) hclt
-        rw [hdc, mul_comm (10 ^ k) c] at h
-        exact h.symm
-      refine ⟨B + c * 10 ^ k, ?_, ?_, ?_, ?_⟩
-      · rw [hBt, h10k]
-        have hE : t * 2 ^ k + c * (2 ^ k * 5 ^ k)
-            = 2 ^ k * (t + c * 5 ^ k) := by ring
-        rw [hE]
-        obtain ⟨w, hw⟩ := hpar
-        rw [hw]
-        exact ⟨w, by ring⟩
-      · rw [hd, List.length_append, List.length_singleton, hlen]
-      · rw [hd]
-        intro d hd'
-        rw [List.mem_append] at hd'
-        rcases hd' with h1 | h2
-        · exact hdig d h1
-        · rw [List.mem_singleton] at h2
-          rw [h2]; exact hcmem
-      · rw [sigma10, hd, List.sum_append, List.sum_singleton]
-        rw [sigma10] at hsum
-        have hc2 : c ≤ 2 := by unfold c; split <;> norm_num
-        omega
-
-/-- Lemme du bloc bas (partie 5^b) : pour tout b >= 1 il existe
-    B a b chiffres, tous dans {1,..,5}, divisible par 5^b, et
-    sigma(B) <= 5b. Construction B_{b+1} = B_b + c.10^b,
-    c dans {1,..,5} choisi modulo 5. -/
-theorem lowBlock5 (b : ℕ) (hb : 1 ≤ b) :
-    ∃ B : ℕ, 5 ^ b ∣ B ∧ (Nat.digits 10 B).length = b ∧
-      (∀ d ∈ Nat.digits 10 B, 1 ≤ d ∧ d ≤ 5) ∧ sigma10 B ≤ 5 * b := by
-  induction b with
-  | zero => omega
-  | succ k ih =>
-    rcases Nat.eq_zero_or_pos k with rfl | hk
-    · refine ⟨5, ?_, ?_, ?_, ?_⟩
-      · norm_num
-      · norm_num [Nat.digits, Nat.digitsAux]
-      · intro d hd
-        have : Nat.digits 10 5 = [5] := by norm_num [Nat.digits, Nat.digitsAux]
-        rw [this] at hd; simp at hd; omega
-      · norm_num [sigma10, Nat.digits, Nat.digitsAux]
-    · obtain ⟨B, hdiv, hlen, hdig, hsum⟩ := ih hk
-      set t := B / 5 ^ k with ht
-      set w := t * 2 ^ (3 * k) % 5 with hw
-      have hwlt : w < 5 := Nat.mod_lt _ (by norm_num)
-      set c := 5 - w with hcdef
-      have hcpos : 0 < c := by omega
-      have hcle : c ≤ 5 := by omega
-      have hclt : c < 10 := by omega
-      have hBt : B = t * 5 ^ k := (Nat.div_mul_cancel hdiv).symm
-      have h10k : (10 : ℕ) ^ k = 5 ^ k * 2 ^ k := by
-        rw [← Nat.mul_pow]
-      have h2k : (2 : ZMod 5) ^ (3 * k) * (2 : ZMod 5) ^ k = 1 := by
-        rw [← pow_add]
-        have : 3 * k + k = 4 * k := by ring
-        rw [this, pow_mul]
-        have h16 : ((2 : ZMod 5) ^ 4) = 1 := by decide
-        rw [h16, one_pow]
-      have hwz : (w : ZMod 5) = (t : ZMod 5) * (2 : ZMod 5) ^ (3 * k) := by
-        have e : (w : ZMod 5) = ((t * 2 ^ (3 * k) : ℕ) : ZMod 5) := by
-          rw [ZMod.natCast_eq_natCast_iff, hw]
-          exact Nat.mod_modEq _ _
-        calc (w : ZMod 5) = ((t * 2 ^ (3 * k) : ℕ) : ZMod 5) := e
-        _ = (t : ZMod 5) * (2 : ZMod 5) ^ (3 * k) := by push_cast; rfl
-      have hcz : (c : ZMod 5) = -(w : ZMod 5) := by
-        have hcw : c + w = 5 := by omega
-        have h2 := congrArg (Nat.cast : ℕ → ZMod 5) hcw
-        push_cast at h2
-        have h5z : (5 : ZMod 5) = 0 := by decide
-        rw [h5z] at h2
-        exact eq_neg_of_add_eq_zero_left h2
-      have key : ((t : ZMod 5) + (c : ZMod 5) * (2 : ZMod 5) ^ k) = 0 := by
-        calc (t : ZMod 5) + (c : ZMod 5) * (2 : ZMod 5) ^ k
-            = (t : ZMod 5) + (-(w : ZMod 5)) * (2 : ZMod 5) ^ k := by
-              rw [hcz]
-          _ = (t : ZMod 5) - (t * (2 : ZMod 5) ^ (3 * k))
-                * (2 : ZMod 5) ^ k := by rw [hwz]; ring
-          _ = (t : ZMod 5) - t * ((2 : ZMod 5) ^ (3 * k)
-                * (2 : ZMod 5) ^ k) := by ring
-          _ = (t : ZMod 5) - t * 1 := by rw [h2k]
-          _ = 0 := by ring
-      have hpar : 5 ∣ t + c * 2 ^ k := by
-        have h2 : ((t + c * 2 ^ k : ℕ) : ZMod 5) = 0 := by
-          push_cast; exact key
-        exact (CharP.cast_eq_zero_iff (ZMod 5) 5 _).mp h2
-      have hd : Nat.digits 10 (B + c * 10 ^ k)
-          = Nat.digits 10 B ++ [c] := by
-        have h := Nat.digits_append_digits (b := 10) (m := c) (n := B)
-          (by norm_num)
-        rw [hlen] at h
-        have hdc : Nat.digits 10 c = [c] :=
-          Nat.digits_of_lt 10 c (by omega) hclt
-        rw [hdc, mul_comm (10 ^ k) c] at h
-        exact h.symm
-      refine ⟨B + c * 10 ^ k, ?_, ?_, ?_, ?_⟩
-      · rw [hBt, h10k]
-        have hE : t * 5 ^ k + c * (5 ^ k * 2 ^ k)
-            = 5 ^ k * (t + c * 2 ^ k) := by ring
-        rw [hE]
-        obtain ⟨w2, hw2⟩ := hpar
-        rw [hw2]
-        exact ⟨w2, by ring⟩
-      · rw [hd, List.length_append, List.length_singleton, hlen]
-      · rw [hd]
-        intro d hd'
-        rw [List.mem_append] at hd'
-        rcases hd' with h1 | h2
-        · exact hdig d h1
-        · rw [List.mem_singleton] at h2
-          rw [h2]; omega
-      · rw [sigma10, hd, List.sum_append, List.sum_singleton]
-        rw [sigma10] at hsum
-        omega
-
 /-- La grille d echange : x = d1 + 11 d2, d_i in [-4,4],
     |d1+d2| <= 4, x =/= 0. |X| = 60 (decidable). -/
 def Xgrid : List ℤ :=
@@ -1533,45 +1208,10 @@ def Xgrid : List ℤ :=
       if -4 ≤ p.1 + p.2 ∧ p.1 + p.2 ≤ 4 ∧ p.1 + 11 * p.2 ≠ 0
       then some (p.1 + 11 * p.2) else none
 
-/-- |X| = 60 et listes d unites {2,5}-smooth / {2,3,5}-smooth.
-    [T-Lean] par calcul natif. -/
-theorem Xgrid_card : Xgrid.length = 60 := by decide
-
 /-- les elements {2,5}-smooth de X : 16 signes. -/
 theorem Xsmooth25_sub : ∀ x ∈ Xsmooth25, x ∈ Xgrid := by decide
 
 theorem Xsmooth235_sub : ∀ x ∈ Xsmooth235, x ∈ Xgrid := by decide
-
-/-- Concatenation sans retenue : N = B + 10^d.H avec
-    d = nb de chiffres de B (B /= 0) se decompose en
-    digits N = digits B ++ digits H. -/
-theorem digits_concat (B H : ℕ) (hB : B ≠ 0) :
-    Nat.digits 10 (B + 10 ^ (Nat.digits 10 B).length * H)
-      = Nat.digits 10 B ++ Nat.digits 10 H := by
-  have h := Nat.digits_append_digits (b := 10) (m := H) (n := B)
-    (by norm_num)
-  exact h.symm
-
-/-- sigma se distribue sur la concatenation. -/
-theorem sigma_concat (B H : ℕ) (hB : B ≠ 0) :
-    sigma10 (B + 10 ^ (Nat.digits 10 B).length * H)
-      = sigma10 B + sigma10 H := by
-  rw [sigma10, digits_concat B H hB, List.sum_append]; rfl
-
-/-- nonnul se distribue sur la concatenation. -/
-theorem nonzero_concat (B H : ℕ) (hB : B ≠ 0) :
-    allNonzero (B + 10 ^ (Nat.digits 10 B).length * H)
-      = (allNonzero B && allNonzero H) := by
-  simp only [allNonzero, digits_concat B H hB, List.all_append]
-
-/-- Echange equilibre sur un triple {10^{3i},10^{3i+1},10^{3i+2}}
-    avec d0 = -(d1+d2) : la valeur change de 9.10^{3i}.(d1+11d2). -/
-theorem exchange_value (i : ℕ) (d1 d2 : ℤ) :
-    (10 : ℤ) ^ (3 * i) * (-(d1 + d2))
-      + (10 : ℤ) ^ (3 * i + 1) * d1
-      + (10 : ℤ) ^ (3 * i + 2) * d2
-      = 9 * (10 : ℤ) ^ (3 * i) * (d1 + 11 * d2) := by
-  ring
 
 /-- Theoreme de Chowla (1935) : dans Z/k, si 0 in B et tout
     autre element de B est une unite, alors
@@ -1721,40 +1361,6 @@ theorem fibre_delta (u v : ℕ → ℕ) (D : ℕ → ℤ) (L : ℕ)
   intro e _
   rw [hd e]; ring
 
-/-- Echange applique a la fibre : modifier u aux positions
-    3i, 3i+1, 3i+2 par des deltas entiers d de somme nulle
-    change la valeur de 9.10^{3i}.(d1 + 11.d2) (sur Z). -/
-theorem fibre_exchange_delta (u v : ℕ → ℕ) (d : ℕ → ℤ) (L i : ℕ)
-    (h3i : 3 * i + 2 < L)
-    (hd : ∀ e, (v e : ℤ) = u e + d e)
-    (hd0 : ∀ e, e ∉ ({3 * i, 3 * i + 1, 3 * i + 2} : Finset ℕ) → d e = 0)
-    (hbal : d (3 * i) + d (3 * i + 1) + d (3 * i + 2) = 0) :
-    (fibre v L : ℤ) = fibre u L +
-      9 * 10 ^ (3 * i) * (d (3 * i + 1) + 11 * d (3 * i + 2)) := by
-  rw [fibre_delta u v d L hd]; congr 1
-  have hset : ({3 * i, 3 * i + 1, 3 * i + 2} : Finset ℕ) ⊆
-      Finset.range L := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl | rfl <;>
-      rw [Finset.mem_range] <;> omega
-  rw [← Finset.sum_subset hset (fun e _ he => by
-    have hde : d e = 0 := hd0 e he
-    rw [hde]; simp)]
-  have hi1 : 3 * i ∉ ({3 * i + 1, 3 * i + 2} : Finset ℕ) := by
-    simp
-  have hi2 : 3 * i + 1 ∉ ({3 * i + 2} : Finset ℕ) := by
-    simp
-  rw [Finset.sum_insert hi1, Finset.sum_insert hi2,
-      Finset.sum_singleton]
-  have h0d : d (3 * i) = -(d (3 * i + 1) + d (3 * i + 2)) := by
-    omega
-  have e1 : (10 : ℤ) ^ (3 * i + 1) = 10 * 10 ^ (3 * i) :=
-    pow_succ' 10 (3 * i)
-  have e2 : (10 : ℤ) ^ (3 * i + 2) = 10 * 10 ^ (3 * i + 1) :=
-    pow_succ' 10 (3 * i + 1)
-  rw [h0d, e1, e2]; ring
-
 /-- Deltas equilibres sur s triplets disjoints {3j+3,3j+4,
     3j+5} (j < s) : la fibre change de la somme des
     9.10^{3(j+1)}.(D(3j+4) + 11 D(3j+5)). -/
@@ -1838,48 +1444,6 @@ theorem fibre_sigma (u : ℕ → ℕ) (L : ℕ) (hu : ∀ e < L, u e ≤ 8) :
       rw [List.map_cons, List.sum_cons, List.map_cons, List.sum_cons,
           List.length_cons, ih]; omega
   rw [hgen, List.length_range]
-
-/-- Alignement : g = gcd(9,m) divise toujours n des que m | n
-    (la condition g | sigma_total est donc automatique
-    puisque sigma_total = n). -/
-theorem align_trivial (g m n : ℕ) (hgm : g = Nat.gcd 9 m) (hmn : m ∣ n) :
-    g ∣ n :=
-  Nat.dvd_trans (hgm ▸ Nat.gcd_dvd_right 9 m) hmn
-
-/-- Assemblage final : si B et H sont a chiffres non nuls,
-    B /= 0, et n divise B + 10^{len B}.H, alors N = B + 10^d.H
-    est un temoin de l existence (somme sigma B + sigma H,
-    au moins 2 chiffres des que len B + len H >= 2). -/
-theorem assemble (n B H : ℕ) (hB : B ≠ 0)
-    (hnonB : allNonzero B) (hnonH : allNonzero H)
-    (hdiv : n ∣ B + 10 ^ (Nat.digits 10 B).length * H)
-    (hsum : sigma10 B + sigma10 H = n)
-    (hlen : 2 ≤ (Nat.digits 10 B).length + (Nat.digits 10 H).length) :
-    ∃ N : ℕ, n ∣ N ∧ allNonzero N ∧ sigma10 N = n ∧
-        (Nat.digits 10 N).length ≥ 2 := by
-  refine ⟨B + 10 ^ (Nat.digits 10 B).length * H, hdiv, ?_, ?_, ?_⟩
-  · rw [nonzero_concat B H hB, hnonB, hnonH]; rfl
-  · rw [sigma_concat B H hB]; exact hsum
-  · rw [digits_concat B H hB, List.length_append]; exact hlen
-
-/-- Division coprime : si R et m copremiers divisent N,
-    alors R.m | N. -/
-theorem coprime_mul_dvd {R m N : ℕ} (hcop : Nat.Coprime R m)
-    (hR : R ∣ N) (hm : m ∣ N) : R * m ∣ N :=
-  Nat.Coprime.mul_dvd_of_dvd_of_dvd hcop hR hm
-
-/-- Reduction mod R : si R | 10^d et R | B, alors
-    R | B + 10^d.H (le bloc bas absorbe la fibre). -/
-theorem dvd_concat_base (R B H d : ℕ) (hR10 : R ∣ 10 ^ d)
-    (hRB : R ∣ B) : R ∣ B + 10 ^ d * H :=
-  dvd_add hRB (dvd_mul_of_dvd_left hR10 H)
-
-/- DETTE CENTRALE (papier SS4-SS6) : pour m coprime a 10, tout
-    residu t est atteint par une fibre a L positions et somme
-    4L + r0 des que L >= 3s+4, s = ceil((M-1)/(U-1)) avec
-    U in {16,28} (s <= m/27+1 dans le pire cas 3∤M).
-    Contenu : grille d echange X (60 valeurs, echange
-    9.10^{3i}(d1+11d2)), sous-ensembles d unites garanties. -/
 
 /-- Le scalaire 9/g est premier avec M = m/g (g = gcd(9,m)) :
     c'est ce qui rend chaque facteur d'etage une unite mod M. -/
@@ -2244,12 +1808,6 @@ theorem ubase_triple (s r0 : ℕ) (j e : ℕ) (hj : j < s)
   push_neg
   refine ⟨by omega, fun h => ?_⟩
   rcases he with rfl | rfl | rfl <;> omega
-
-/-- Hors du support (positions >= 3s+4), ubase vaut 4. -/
-theorem ubase_out (s r0 e : ℕ) (he : 3 * s + 4 ≤ e) :
-    ubase s r0 e = 4 := by
-  rw [ubase, if_neg]; push_neg
-  refine ⟨by omega, fun h => by omega⟩
 
 private theorem indicator_at_successor (L p : ℕ) (P : Prop) [Decidable P] :
     (if p < L+1 ∧ P then 1 else 0 : ℕ) =
@@ -3159,203 +2717,6 @@ theorem residue_reach (m : ℕ) (hm : Nat.Coprime m 10)
       rw [ZMod.card]
       exact hkc
 
-theorem coverage (m : ℕ) (hm : Nat.Coprime m 10) (t : ZMod m) :
-    ∃ C : ℕ, C ≤ m / 9 + 7 ∧ ∀ L : ℕ, C ≤ L → ∀ r0 : ℕ, r0 ≤ 4 →
-      (∃ c : ℤ, t = ((5 * L + r0 : ℕ) : ZMod m) +
-          ((Nat.gcd 9 m : ℕ) : ZMod m) * (c : ZMod m)) →
-      ∃ u : ℕ → ℕ, (∀ e < L, u e ≤ 8) ∧
-        ((List.range L).map u).sum = 4 * L + r0 ∧
-        ((fibre u L : ZMod m) = t) := by
-  refine ⟨3 * (m / 27 + 1) + 4, by omega, ?_⟩
-  intro L hL r0 hr0 hcos
-  exact residue_reach m hm t L r0 hL hr0 hcos
-
-/-- Existence conditionnelle : sous l hypothese de
-    couverture, n = R.m avec R | 10^d se traite par
-    bloc bas + fibre + CRT. La somme des chiffres exige
-    sigma H = n - sigma B, i.e. somme u_e = K. -/
-theorem existence_step (n R m B d : ℕ) (hn : n = R * m)
-    (hRc : Nat.Coprime R m) (hR10 : R ∣ 10 ^ d)
-    (hRB : R ∣ B) (hBl : (Nat.digits 10 B).length = d) (hB0 : B ≠ 0)
-    (hBn : allNonzero B)
-    (L : ℕ) (u : ℕ → ℕ) (hu : ∀ e < L, u e ≤ 8)
-    (hres : (fibre u L : ZMod m) * (10 : ZMod m) ^ d + (B : ZMod m) = 0)
-    (hsum : sigma10 B + sigma10 (fibre u L) = n)
-    (hlen2 : 2 ≤ d + L)
-    (hfibre_nz : allNonzero (fibre u L)) :
-    ∃ N : ℕ, n ∣ N ∧ allNonzero N ∧ sigma10 N = n ∧
-        (Nat.digits 10 N).length ≥ 2 := by
-  have hdiv : n ∣ B + 10 ^ d * fibre u L := by
-    rw [hn]
-    apply Nat.Coprime.mul_dvd_of_dvd_of_dvd hRc
-    · exact dvd_concat_base R B _ d hR10 hRB
-    · have hz : ((B + 10 ^ d * fibre u L : ℕ) : ZMod m) = 0 := by
-        push_cast
-        linear_combination hres
-      exact (CharP.cast_eq_zero_iff (ZMod m) m _).mp hz
-  refine ⟨B + 10 ^ d * fibre u L, hdiv, ?_, ?_, ?_⟩
-  · rw [← hBl, nonzero_concat B _ hB0, hBn, hfibre_nz]; rfl
-  · rw [← hBl, sigma_concat B _ hB0]; exact hsum
-  · rw [← hBl, digits_concat B _ hB0, List.length_append]
-    have hfL : (Nat.digits 10 (fibre u L)).length = L := by
-      rw [fibre_digits u L hu, List.length_map, List.length_range]
-    rw [hfL, hBl]; exact hlen2
-
-/-- Raccord : pour n = R*m (R | 10^d, gcd(R,m)=1, m cop 10),
-    bloc bas B + fibre de couverture a somme fixee
-    L + K = n - sigma B, K <= 4L. -/
-theorem existence_Rm (n R m : ℕ) (hn : n = R * m)
-    (hRc : Nat.Coprime R m) (hm : Nat.Coprime m 10)
-    (d : ℕ) (hR10 : R ∣ 10 ^ d)
-    (B : ℕ) (hRB : R ∣ B) (hBl : (Nat.digits 10 B).length = d)
-    (hB0 : B ≠ 0) (hBn : allNonzero B)
-    (hsig : sigma10 B < n)
-    (L K : ℕ) (hLK : L + K = n - sigma10 B)
-    (hm1 : 1 < m)
-    (hcov : ∀ t : ZMod m, (∃ c : ℤ, t = ((L + K : ℕ) : ZMod m) +
-        ((Nat.gcd 9 m : ℕ) : ZMod m) * (c : ZMod m)) →
-      ∃ u : ℕ → ℕ, (∀ e < L, u e ≤ 8) ∧
-      ((List.range L).map u).sum = K ∧ (fibre u L : ZMod m) = t)
-    (hLge : 2 ≤ d + L) :
-    ∃ N : ℕ, n ∣ N ∧ allNonzero N ∧ sigma10 N = n ∧
-        (Nat.digits 10 N).length ≥ 2 := by
-  -- cible t = -B . (10^d)^{-1} dans ZMod m
-  have hunit : IsUnit ((10 : ZMod m) ^ d) := by
-    apply IsUnit.pow
-    exact (ZMod.isUnit_iff_coprime 10 m).mpr (Nat.coprime_comm.mp hm)
-  obtain ⟨v, hv⟩ := hunit.exists_right_inv
-  set t : ZMod m := -(B : ZMod m) * v with ht
-  have htgt : t * (10 : ZMod m) ^ d + (B : ZMod m) = 0 := by
-    rw [ht, mul_assoc]
-    have hv' : (v : ZMod m) * (10 : ZMod m) ^ d = 1 := by
-      rw [mul_comm]; exact hv
-    rw [hv']; simp
-  -- condition de coset : t = ↑(L+K) + g.c (mod m)
-  have hcosB : ∃ c : ℤ, t = ((L + K : ℕ) : ZMod m) +
-      ((Nat.gcd 9 m : ℕ) : ZMod m) * (c : ZMod m) := by
-    haveI : NeZero m := ⟨by omega⟩
-    have hg9 : Nat.gcd 9 m ∣ 9 := Nat.gcd_dvd_left 9 m
-    have hgm : Nat.gcd 9 m ∣ m := Nat.gcd_dvd_right 9 m
-    set g := Nat.gcd 9 m
-    have hmodg : B ≡ sigma10 B [MOD g] := by
-      have h9 : (9 : ℤ) ∣ (sigma10 B : ℤ) - B :=
-        Nat.ModEq.dvd (Nat.modEq_nine_digits_sum B)
-      have hg9z : (g : ℤ) ∣ 9 := Int.natCast_dvd_natCast.mpr hg9
-      exact Nat.modEq_of_dvd (dvd_trans hg9z h9)
-    have hcast : ZMod.castHom hgm (ZMod g) t =
-        ((L + K : ℕ) : ZMod g) := by
-      have hcv : ZMod.castHom hgm (ZMod g) v = 1 := by
-        have hmul := congrArg (ZMod.castHom hgm (ZMod g)) hv
-        rw [map_mul, map_one] at hmul
-        have h10d : ZMod.castHom hgm (ZMod g)
-            ((10 : ZMod m) ^ d) = 1 := by
-          rw [map_pow]
-          have h10g : ((10 : ℕ) : ZMod g) = 1 := by
-            rw [← Nat.cast_one, ZMod.natCast_eq_natCast_iff]
-            exact (Nat.modEq_zero_iff_dvd.mpr hg9).add
-              (Nat.ModEq.refl 1)
-          rw [show (10 : ZMod m) = ((10 : ℕ) : ZMod m) from rfl,
-              map_natCast, h10g, one_pow]
-        rw [h10d, one_mul] at hmul
-        exact hmul
-      have hBg : ((B : ℕ) : ZMod g) = ((sigma10 B : ℕ) : ZMod g) := by
-        rw [ZMod.natCast_eq_natCast_iff]; exact hmodg
-      have hLKg : ((L + K : ℕ) : ZMod g) =
-          -((sigma10 B : ℕ) : ZMod g) := by
-        have hsum : L + K + sigma10 B = n := by omega
-        have hgn : g ∣ n := dvd_trans hgm ⟨R, by rw [mul_comm]; exact hn⟩
-        apply eq_neg_of_add_eq_zero_left
-        rw [← Nat.cast_add, hsum]
-        exact (CharP.cast_eq_zero_iff (ZMod g) g n).mpr hgn
-      rw [ht, map_mul, map_neg, map_natCast, hcv, mul_one, hBg, hLKg]
-    -- (t - ↑V).val divisible par g -> le coset c
-    set z := t - ((L + K : ℕ) : ZMod m)
-    have hz : ZMod.castHom hgm (ZMod g) z = 0 := by
-      rw [map_sub, hcast, map_natCast, sub_self]
-    have hcv2 : ZMod.castHom hgm (ZMod g) z =
-        ((z.val : ℕ) : ZMod g) := by
-      conv_lhs => rw [← ZMod.natCast_zmod_val z]
-      rw [map_natCast]
-    rw [hcv2] at hz
-    have hdv : g ∣ z.val :=
-      (CharP.cast_eq_zero_iff (ZMod g) g z.val).mp hz
-    refine ⟨((z.val / g : ℕ) : ℤ), ?_⟩
-    have ht2 : t = ((L + K : ℕ) : ZMod m) + z :=
-      (add_sub_cancel _ _).symm
-    rw [ht2]; congr 1
-    rw [Int.cast_natCast, ← Nat.cast_mul, Nat.mul_div_cancel' hdv,
-        ZMod.natCast_zmod_val]
-  obtain ⟨u, hu8, huK, hut⟩ := hcov t hcosB
-  refine existence_step n R m B d hn hRc hR10 hRB hBl hB0 hBn
-    L u hu8 ?_ ?_ hLge ?_
-  · rw [hut]; exact htgt
-  · have hfs := fibre_sigma u L hu8
-    rw [huK] at hfs
-    have : sigma10 B + (L + K) = n := by omega
-    rw [hfs]; omega
-  · have hfd := fibre_digits u L hu8
-    rw [allNonzero, List.all_eq_true]
-    intro x hx
-    rw [hfd] at hx
-    rw [List.mem_map] at hx
-    obtain ⟨e, -, rfl⟩ := hx
-    simp
-
-/-- Decomposition n = R.m : on retire de n toute la 2-partie puis
-    toute la 5-partie ; 10 non-divisant n force l'une des deux
-    a etre 1, donc R = 2^d ou R = 5^d, et gcd(m,10) = 1. -/
-theorem decomp_Rm (n : ℕ) (hn0 : n ≠ 0) (h10 : ¬ 10 ∣ n) :
-    ∃ R m d : ℕ, n = R * m ∧ Nat.Coprime m 10 ∧ R ∣ 10 ^ d ∧
-      Nat.Coprime R m ∧ (R = 2 ^ d ∨ R = 5 ^ d) := by
-  set q1 := Nat.divMaxPow n 2 with hq1
-  set a := padicValNat 2 n with ha
-  have hq1n : q1 * 2 ^ a = n := Nat.divMaxPow_mul_pow_padicValNat 2 n
-  have h2q1 : ¬ 2 ∣ q1 := Nat.not_dvd_divMaxPow (by norm_num) hn0
-  have hq10 : q1 ≠ 0 := by
-    intro h; rw [h, Nat.zero_mul] at hq1n; exact hn0 hq1n.symm
-  set m := Nat.divMaxPow q1 5 with hm
-  set b := padicValNat 5 q1 with hb
-  have hmq : m * 5 ^ b = q1 := Nat.divMaxPow_mul_pow_padicValNat 5 q1
-  have h5m : ¬ 5 ∣ m := Nat.not_dvd_divMaxPow (by norm_num) hq10
-  have hmq1 : m ∣ q1 := ⟨5 ^ b, hmq.symm⟩
-  have h2m : ¬ 2 ∣ m := fun h => h2q1 (h.trans hmq1)
-  -- a et b ne sont pas tous deux >= 1 (sinon 10 | n)
-  have hab : a = 0 ∨ b = 0 := by
-    rcases Nat.eq_zero_or_pos a with h | ha1
-    · exact Or.inl h
-    rcases Nat.eq_zero_or_pos b with h | hb1
-    · exact Or.inr h
-    exfalso; apply h10
-    have h2an : 2 ^ a ∣ n := ⟨q1, by rw [← hq1n]; ring⟩
-    have h2n : 2 ∣ n := dvd_trans (dvd_pow_self 2 ha1.ne') h2an
-    have h5bn : 5 ^ b ∣ n := ⟨m * 2 ^ a, by rw [← hq1n, ← hmq]; ring⟩
-    have h5n : 5 ∣ n := dvd_trans (dvd_pow_self 5 hb1.ne') h5bn
-    have := Nat.Coprime.mul_dvd_of_dvd_of_dvd
-      (by norm_num : Nat.Coprime 2 5) h2n h5n
-    exact this
-  have h2 : Nat.Coprime m 2 :=
-    ((Nat.prime_two.coprime_iff_not_dvd).mpr h2m).symm
-  have h5 : Nat.Coprime m 5 :=
-    ((Nat.prime_five.coprime_iff_not_dvd).mpr h5m).symm
-  refine ⟨2 ^ a * 5 ^ b, m, a + b, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← hq1n, ← hmq]; ring
-  · have hc : Nat.Coprime m (2 * 5) := Nat.Coprime.mul_right h2 h5
-    rwa [show (2 : ℕ) * 5 = 10 from rfl] at hc
-  · have h10a : 2 ^ a ∣ 10 ^ a := pow_dvd_pow_of_dvd (by norm_num) a
-    have h10b : 5 ^ b ∣ 10 ^ b := pow_dvd_pow_of_dvd (by norm_num) b
-    have h2a5b : Nat.Coprime (2 ^ a) (5 ^ b) :=
-      Nat.Coprime.pow_left a (Nat.Coprime.pow_right b
-        (by norm_num : Nat.Coprime 2 5))
-    have hd := Nat.Coprime.mul_dvd_of_dvd_of_dvd h2a5b
-      (h10a.trans (pow_dvd_pow 10 (Nat.le_add_right a b)))
-      (h10b.trans (pow_dvd_pow 10 (Nat.le_add_left b a)))
-    exact hd
-  · exact (Nat.Coprime.mul_right
-      (Nat.Coprime.pow_right a h2) (Nat.Coprime.pow_right b h5)).symm
-  · rcases hab with h0 | h0
-    · refine Or.inr ?_; simp [h0]
-    · refine Or.inl ?_; simp [h0]
-
 namespace A084029
 
 /-- Liste indicatrice : 1 exactement aux positions de I. -/
@@ -4051,7 +3412,6 @@ theorem A084029_large (n : ℕ) (hn : 131 ≤ n) :
       simp
       omega
 
-
 end A084029
 
 namespace A084030Compact
@@ -4163,7 +3523,6 @@ private theorem row_sound {n : ℕ} {row : ℕ × List ℕ} (h : rowOK n row = t
     obtain ⟨⟨⟨hlo, hhi⟩, hsum⟩, hdiv⟩ := hcodes
     have hp := inflate_properties hw hlo hhi
     exact ⟨Nat.dvd_of_mod_eq_zero hdiv, hp.1, hp.2.trans hsum⟩
-
 
 /-- Leading digits and short suffixes for the small rows. -/
 private def compactTable : ℕ → ℕ × List ℕ
@@ -5564,33 +4923,7 @@ namespace A084030Compact
 
 open OMA.S_oeis_a084030
 
-private theorem witnesses_small : (witnesses 1).card = 1 ∧ (witnesses 2).card = 1 := by
-  constructor <;> decide
-
-private theorem witnesses_many (n : ℕ) (hn : 3 ≤ n) : n ≤ (witnesses n).card := by
-  have h : ∃ s : Finset ℕ, n ≤ s.card ∧ ∀ N ∈ s,
-        n ∣ N ∧ (Nat.digits 10 N).length = n ∧ (Nat.digits 10 N).sum = n := by
-    by_cases hn130 : n ≤ 130
-    · exact compact_exists n hn hn130
-    · exact A084029.A084029_large n (by omega)
-  obtain ⟨s, hs, hmem⟩ := h
-  refine hs.trans (Finset.card_le_card ?_)
-  intro N hN
-  have hq := hmem N hN
-  have hlt := Nat.lt_base_pow_length_digits (b := 10) (m := N) (by norm_num)
-  rw [hq.2.1] at hlt
-  exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hlt, hq⟩
-
-theorem exact_result (n : ℕ) (hn : 0 < n) : ((witnesses n).card < n ↔ n = 2) := by
-  rcases Nat.lt_or_ge n 3 with hn3 | hn3
-  · interval_cases n
-    · simp [witnesses_small.1]
-    · simp [witnesses_small.2]
-  · have hn2 : n ≠ 2 := by omega
-    simp [hn2, Nat.not_lt.mpr (witnesses_many n hn3)]
-
 end A084030Compact
-
 
 theorem OMA.solution : OMA.R_oeis_a084030_R1.H1 := by
   intro n hn

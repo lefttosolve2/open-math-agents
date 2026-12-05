@@ -192,7 +192,6 @@ theorem growth (A : Finset ℕ) (w : ℕ) (hw : ∀ x ∈ A, x ≤ w)
     rw [he] at hb1
     exact hh.trans (Nat.add_le_add hb0 (max_le hs hb1))
 
-
 def minFrom (f : ℕ → ℕ) (lo : ℕ) : ℕ → ℕ
   | 0 => 512
   | n+1 => min (f (lo+n)) (minFrom f lo n)
@@ -284,7 +283,6 @@ theorem envelope_sound (P B : Finset ℕ) (hd : Disjoint P B)
     change envelope r P.card j (b-d) + j ≤ rank U (t+w-a) at e1
     omega
 
-
 def bell (n m b : ℕ) (f : ℕ → ℕ → ℕ) : ℕ :=
   minFrom (fun j =>
     let i := m-j
@@ -354,7 +352,6 @@ theorem lookup_le {s : ℕ × ℕ × ℕ × ℕ} {f : ℕ → ℕ → ℕ}
       rwa [show lo+(b-lo)=b by omega] at cell
   · omega
 
-
 def certified (st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ) (r : ℕ) : ℕ → ℕ → ℕ → ℕ
   | 0,m,_ => expand r m-m
   | k+1,m,b => lookup (st r (k+1)) m b
@@ -407,7 +404,6 @@ theorem bound_on_subset {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut bou
   change bound r ≤ w
   omega
 
-
 /- Fast search engine: free masks, raw kernel-accelerated Nat operations, and
 continuation-passing descent written with Nat.rec. -/
 
@@ -439,16 +435,6 @@ noncomputable def k2 (l1 l2 : Nat) := levelK (k1 l1) l2
 noncomputable def k3 (l1 l2 l3 : Nat) := levelK (k2 l1 l2) l3
 noncomputable def k4 (l1 l2 l3 l4 : Nat) := levelK (k3 l1 l2 l3) l4
 noncomputable def k5 (l1 l2 l3 l4 l5 : Nat) := levelK (k4 l1 l2 l3 l4) l5
-noncomputable def k6 (l1 l2 l3 l4 l5 l6 : Nat) := levelK (k5 l1 l2 l3 l4 l5) l6
-noncomputable def k7 (l1 l2 l3 l4 l5 l6 l7 : Nat) := levelK (k6 l1 l2 l3 l4 l5 l6) l7
-noncomputable def k8 (l1 l2 l3 l4 l5 l6 l7 l8 : Nat) := levelK (k7 l1 l2 l3 l4 l5 l6 l7) l8
-
-theorem pickK_zero (q : Nat → Bool → Bool) (bits : Nat) (k : Bool) :
-    pickK q 0 bits k = Nat.rec (motive := fun _ => Bool) k (fun _ _ => true) bits := rfl
-
-theorem pickK_succ_zero (q : Nat → Bool → Bool) (n : Nat) (k : Bool) :
-    pickK q (n+1) 0 k = k := rfl
-
 theorem pickK_succ_succ (q : Nat → Bool → Bool) (n m : Nat) (k : Bool) :
     pickK q (n+1) (m+1) k =
       q ((m+1) - ((m+1) &&& m)) (pickK q n ((m+1) &&& m) k) := rfl
@@ -703,25 +689,11 @@ theorem k1_complete {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N b
   | zero => rw [he] at hb; simp at hb
   | succ m => rfl
 
-theorem st_start {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd) (hN : N ∈ A) :
-    St A 8 N (fcommon F0 (Nat.pow 2 N)) := by
-  refine ⟨A.erase N,{N},?_,erase_subset _ _,singleton_subset_iff.mpr hN,?_,?_,?_⟩
-  · rw [card_erase_of_mem hN,c.2.1]
-  · simp
-  · exact free_insert free_empty (notMem_empty _)
-  · intro x hx
-    exact lt_of_le_of_ne (mem_Icc.mp (c.1.1 (mem_of_mem_erase hx))).2 (mem_erase.mp hx).1
-
 theorem k2_mono (l1 l2 : ℕ) : Mono (k2 l1 l2) := level_mono (k1_mono l1) l2
 theorem k3_mono (l1 l2 l3 : ℕ) : Mono (k3 l1 l2 l3) := level_mono (k2_mono l1 l2) l3
 theorem k4_mono (l1 l2 l3 l4 : ℕ) : Mono (k4 l1 l2 l3 l4) := level_mono (k3_mono l1 l2 l3) l4
 theorem k5_mono (l1 l2 l3 l4 l5 : ℕ) : Mono (k5 l1 l2 l3 l4 l5) :=
   level_mono (k4_mono l1 l2 l3 l4) l5
-theorem k6_mono (l1 l2 l3 l4 l5 l6 : ℕ) : Mono (k6 l1 l2 l3 l4 l5 l6) :=
-  level_mono (k5_mono l1 l2 l3 l4 l5) l6
-theorem k7_mono (l1 l2 l3 l4 l5 l6 l7 : ℕ) : Mono (k7 l1 l2 l3 l4 l5 l6 l7) :=
-  level_mono (k6_mono l1 l2 l3 l4 l5 l6) l7
-
 section
 variable {A : Finset ℕ} {N : ℕ} {bd : ℕ → ℕ} (c : Ctx A N bd)
 include c
@@ -737,207 +709,7 @@ theorem k4_complete : Complete A 4 (k4 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
 theorem k5_complete : Complete A 5 (k5 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
     (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5))) :=
   level_complete c (by decide) (k4_complete c) (k4_mono _ _ _ _)
-theorem k6_complete : Complete A 6 (k6 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
-    (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5)) (Nat.pow 2 (bd 6))) :=
-  level_complete c (by decide) (k5_complete c) (k5_mono _ _ _ _ _)
-theorem k7_complete : Complete A 7 (k7 (Nat.pow 2 (bd 1)) (Nat.pow 2 (bd 2))
-    (Nat.pow 2 (bd 3)) (Nat.pow 2 (bd 4)) (Nat.pow 2 (bd 5)) (Nat.pow 2 (bd 6))
-    (Nat.pow 2 (bd 7))) :=
-  level_complete c (by decide) (k6_complete c) (k6_mono _ _ _ _ _ _)
-
 end
-
-/-- Glue. cb are the certified envelope bounds, sb the bounds used by the search. sb may
-exceed cb at r = 8 up to f8 (a known lower bound for the second largest value b) and at
-r = 7 up to f7 (a known lower bound for some element of C). If no search state of the
-root exists for any admissible set, the set N, b, C has a subset-sum collision. -/
-theorem collision_fast {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut cb sb : ℕ → ℕ} {N : ℕ}
-    (hN : N ≤ 160)
-    (hcut : ∀ r, 1 ≤ r → r ≤ 8 → cut r ≤ 512)
-    (hv : ∀ r, 1 ≤ r → r ≤ 8 → verifiedLayers st r = true)
-    (hcert : ∀ r, 1 ≤ r → r ≤ 8 → cb r ≤ certified st r (9-r) (cut r) N)
-    (f7 f8 : ℕ)
-    (hsb : ∀ r, 1 ≤ r → r ≤ 8 → sb r ≤ cb r ∨ (r = 8 ∧ sb r ≤ f8) ∨ (r = 7 ∧ sb r ≤ f7))
-    (hrej : ∀ A : Finset ℕ, Ctx A N sb → ¬ St A 8 N (fcommon F0 (Nat.pow 2 N)))
-    (b : ℕ) (C : Finset ℕ) (hba : b < N) (hC : C.card = 7) (hsub : C ⊆ Finset.Ico 1 b)
-    (h8 : f8 ≤ b) (h7 : ∃ x ∈ C, f7 ≤ x) :
-    ∃ S ⊆ insert N (insert b C), ∃ T ⊆ insert N (insert b C), S ≠ T ∧ S.sum id = T.sum id := by
-  by_contra hno
-  have hlt : ∀ x ∈ C, 1 ≤ x ∧ x < b := fun x hx => mem_Ico.mp (hsub hx)
-  have hbC : b ∉ C := fun hx => by have := (hlt b hx).2; omega
-  have hNbC : N ∉ insert b C := by
-    intro hx
-    rcases mem_insert.mp hx with e | hx
-    · omega
-    · have := (hlt N hx).2; omega
-  let A := insert N (insert b C)
-  have hc : A.card = 9 := by
-    simp only [A,card_insert_of_notMem hNbC,card_insert_of_notMem hbC,hC]
-  have hmem : N ∈ A := mem_insert_self _ _
-  have hbA : b ∈ A := mem_insert_of_mem (mem_insert_self _ _)
-  have hCA : C ⊆ A := fun x hx => mem_insert_of_mem (mem_insert_of_mem hx)
-  obtain ⟨x0,hx0,hx0f⟩ := h7
-  have hb1 : 1 ≤ b := by have := hlt x0 hx0; omega
-  have h : Erdos1.IsSumDistinctSet A N := by
-    refine ⟨fun x hx => ?_,?_⟩
-    · rcases mem_insert.mp hx with e | hx
-      · exact mem_Icc.mpr ⟨by omega,by omega⟩
-      rcases mem_insert.mp hx with e | hx
-      · exact mem_Icc.mpr ⟨by omega,by omega⟩
-      · have := hlt x hx
-        exact mem_Icc.mpr ⟨by omega,by omega⟩
-    · rintro ⟨S,hS⟩ ⟨T,hT⟩ heq
-      apply Subtype.ext
-      by_contra hne
-      exact hno ⟨S,mem_powerset.mp hS,T,mem_powerset.mp hT,hne,heq⟩
-  have split : ∀ x ∈ A, x = N ∨ x = b ∨ x ∈ C := fun x hx => by
-    rcases mem_insert.mp hx with e | hx
-    · exact Or.inl e
-    · exact Or.inr (mem_insert.mp hx)
-  have hbound : ∀ (B : Finset ℕ), B ⊆ A → ∀ hne : B.Nonempty, B.card ≤ 8 →
-      sb B.card ≤ B.max' hne := by
-    intro B hB hne hB8
-    have h0 := bound_on_subset hcut hv hcert h hc hB hne hB8
-    rcases hsb B.card (card_pos.mpr hne) hB8 with h1 | ⟨hr,h1⟩ | ⟨hr,h1⟩
-    · exact h1.trans h0
-    · by_cases hNB : N ∈ B
-      · have := le_max' B N hNB; omega
-      by_cases hbB : b ∈ B
-      · have := le_max' B b hbB; omega
-      have hBC : B ⊆ C := fun x hx => by
-        rcases split x (hB hx) with e | e | e
-        · exact absurd (e ▸ hx) hNB
-        · exact absurd (e ▸ hx) hbB
-        · exact e
-      have := card_le_card hBC
-      omega
-    · by_cases hNB : N ∈ B
-      · have := le_max' B N hNB; have := (hlt x0 hx0).2; omega
-      by_cases hbB : b ∈ B
-      · have := le_max' B b hbB; have := (hlt x0 hx0).2; omega
-      by_cases hxB : x0 ∈ B
-      · have := le_max' B x0 hxB; omega
-      have hBC : B ⊆ C.erase x0 := fun x hx => by
-        rcases split x (hB hx) with e | e | e
-        · exact absurd (e ▸ hx) hNB
-        · exact absurd (e ▸ hx) hbB
-        · exact mem_erase.mpr ⟨fun e' => hxB (e' ▸ hx),e⟩
-      have := card_le_card hBC
-      rw [card_erase_of_mem hx0] at this
-      omega
-  have c : Ctx A N sb := ⟨h,hc,hN,hbound⟩
-  exact hrej A c (st_start c hmem)
-
-/-- Slice of the search: second largest value b fixed. If the set N, b, C had distinct
-subset sums, its third largest value a (the largest element of C) would be a free
-candidate at the node of N and b, and the search state below it would exist. -/
-theorem slice_core {st : ℕ → ℕ → ℕ × ℕ × ℕ × ℕ} {cut cb sb : ℕ → ℕ} {N : ℕ}
-    (hN : N ≤ 160)
-    (hcut : ∀ r, 1 ≤ r → r ≤ 8 → cut r ≤ 512)
-    (hv : ∀ r, 1 ≤ r → r ≤ 8 → verifiedLayers st r = true)
-    (hcert : ∀ r, 1 ≤ r → r ≤ 8 → cb r ≤ certified st r (9-r) (cut r) N)
-    (f7 f8 : ℕ)
-    (hsb : ∀ r, 1 ≤ r → r ≤ 8 → sb r ≤ cb r ∨ (r = 8 ∧ sb r ≤ f8) ∨ (r = 7 ∧ sb r ≤ f7))
-    (b : ℕ) (C : Finset ℕ) (hba : b < N) (hC : C.card = 7) (hsub : C ⊆ Finset.Ico 1 b)
-    (h8 : f8 ≤ b) (h7 : ∃ x ∈ C, f7 ≤ x)
-    (hno : ¬ ∃ S ⊆ insert N (insert b C), ∃ T ⊆ insert N (insert b C),
-      S ≠ T ∧ S.sum id = T.sum id) :
-    ∃ a, Ctx (insert N (insert b C)) N sb ∧ a ∈ C ∧ (∀ x ∈ C, x ≤ a) ∧ sb 7 ≤ a ∧
-      (fcommon (fcommon F0 (Nat.pow 2 N)) (Nat.pow 2 b)).testBit (1450+a) = true ∧
-      St (insert N (insert b C)) 6 a
-        (fcommon (fcommon (fcommon F0 (Nat.pow 2 N)) (Nat.pow 2 b)) (Nat.pow 2 a)) := by
-  have hlt : ∀ x ∈ C, 1 ≤ x ∧ x < b := fun x hx => mem_Ico.mp (hsub hx)
-  have hbC : b ∉ C := fun hx => by have := (hlt b hx).2; omega
-  have hNbC : N ∉ insert b C := by
-    intro hx
-    rcases mem_insert.mp hx with e | hx
-    · omega
-    · have := (hlt N hx).2; omega
-  let A := insert N (insert b C)
-  have hc : A.card = 9 := by
-    simp only [A,card_insert_of_notMem hNbC,card_insert_of_notMem hbC,hC]
-  have hmem : N ∈ A := mem_insert_self _ _
-  have hbA : b ∈ A := mem_insert_of_mem (mem_insert_self _ _)
-  have hCA : C ⊆ A := fun x hx => mem_insert_of_mem (mem_insert_of_mem hx)
-  obtain ⟨x0,hx0,hx0f⟩ := h7
-  have hb1 : 1 ≤ b := by have := hlt x0 hx0; omega
-  have h : Erdos1.IsSumDistinctSet A N := by
-    refine ⟨fun x hx => ?_,?_⟩
-    · rcases mem_insert.mp hx with e | hx
-      · exact mem_Icc.mpr ⟨by omega,by omega⟩
-      rcases mem_insert.mp hx with e | hx
-      · exact mem_Icc.mpr ⟨by omega,by omega⟩
-      · have := hlt x hx
-        exact mem_Icc.mpr ⟨by omega,by omega⟩
-    · rintro ⟨S,hS⟩ ⟨T,hT⟩ heq
-      apply Subtype.ext
-      by_contra hne
-      exact hno ⟨S,mem_powerset.mp hS,T,mem_powerset.mp hT,hne,heq⟩
-  have split : ∀ x ∈ A, x = N ∨ x = b ∨ x ∈ C := fun x hx => by
-    rcases mem_insert.mp hx with e | hx
-    · exact Or.inl e
-    · exact Or.inr (mem_insert.mp hx)
-  have hbound : ∀ (B : Finset ℕ), B ⊆ A → ∀ hne : B.Nonempty, B.card ≤ 8 →
-      sb B.card ≤ B.max' hne := by
-    intro B hB hne hB8
-    have h0 := bound_on_subset hcut hv hcert h hc hB hne hB8
-    rcases hsb B.card (card_pos.mpr hne) hB8 with h1 | ⟨hr,h1⟩ | ⟨hr,h1⟩
-    · exact h1.trans h0
-    · by_cases hNB : N ∈ B
-      · have := le_max' B N hNB; omega
-      by_cases hbB : b ∈ B
-      · have := le_max' B b hbB; omega
-      have hBC : B ⊆ C := fun x hx => by
-        rcases split x (hB hx) with e | e | e
-        · exact absurd (e ▸ hx) hNB
-        · exact absurd (e ▸ hx) hbB
-        · exact e
-      have := card_le_card hBC
-      omega
-    · by_cases hNB : N ∈ B
-      · have := le_max' B N hNB; have := (hlt x0 hx0).2; omega
-      by_cases hbB : b ∈ B
-      · have := le_max' B b hbB; have := (hlt x0 hx0).2; omega
-      by_cases hxB : x0 ∈ B
-      · have := le_max' B x0 hxB; omega
-      have hBC : B ⊆ C.erase x0 := fun x hx => by
-        rcases split x (hB hx) with e | e | e
-        · exact absurd (e ▸ hx) hNB
-        · exact absurd (e ▸ hx) hbB
-        · exact mem_erase.mpr ⟨fun e' => hxB (e' ▸ hx),e⟩
-      have := card_le_card hBC
-      rw [card_erase_of_mem hx0] at this
-      omega
-  have c : Ctx A N sb := ⟨h,hc,hN,hbound⟩
-  have hne : C.Nonempty := card_pos.mp (by omega)
-  have ha := max'_mem C hne
-  have hbN : b ∉ ({N} : Finset ℕ) := fun hx => by have := mem_singleton.mp hx; omega
-  have hPA : insert b ({N} : Finset ℕ) ⊆ A :=
-    insert_subset_iff.mpr ⟨hbA,singleton_subset_iff.mpr hmem⟩
-  have hF : FreeSound (insert b ({N} : Finset ℕ)) (fcommon (fcommon F0 (Nat.pow 2 N)) (Nat.pow 2 b)) :=
-    free_insert (free_insert free_empty (notMem_empty _)) hbN
-  have haP : C.max' hne ∉ insert b ({N} : Finset ℕ) := by
-    intro hp
-    rcases mem_insert.mp hp with e | hp
-    · exact hbC (e ▸ ha)
-    · have := mem_singleton.mp hp; have := (hlt _ ha).2; omega
-  have hl := hbound C hCA hne (by omega)
-  rw [hC] at hl
-  refine ⟨C.max' hne,c,ha,fun x hx => le_max' C x hx,hl,
-    free_allowed c hPA hF haP (hCA ha),
-    C.erase (C.max' hne),insert (C.max' hne) (insert b {N}),?_,
-    (erase_subset _ _).trans hCA,insert_subset_iff.mpr ⟨hCA ha,hPA⟩,?_,free_insert hF haP,?_⟩
-  · rw [card_erase_of_mem ha,hC]
-  · refine disjoint_left.mpr fun x hx hp => ?_
-    have hxC := mem_of_mem_erase hx
-    rcases mem_insert.mp hp with e | hp
-    · exact (mem_erase.mp hx).1 e
-    rcases mem_insert.mp hp with e | hp
-    · exact hbC (e ▸ hxC)
-    · have := mem_singleton.mp hp; have := (hlt x hxC).2; omega
-  · intro x hx
-    exact lt_of_le_of_ne (le_max' C x (mem_of_mem_erase hx)) (mem_erase.mp hx).1
-
 
 namespace St0
 
@@ -1685,48 +1457,6 @@ theorem cert (r : ℕ) (h1 : 1 ≤ r) (h8 : r ≤ 8) :
     cb r ≤ certified St0.stages r (9-r) (cut r) 158 := by
   interval_cases r <;> decide +kernel
 
-theorem sb_ok (r : ℕ) (_ : 1 ≤ r) (_ : r ≤ 8) :
-    cb r ≤ cb r ∨ (r = 8 ∧ cb r ≤ 143) ∨ (r = 7 ∧ cb r ≤ 128) := Or.inl (le_refl _)
-
-noncomputable def K1 : ℕ → ℕ → Bool → Bool := k1 (Nat.pow 2 1)
-
-theorem comp1 {A : Finset ℕ} (c : Ctx A 158 cb) : Complete A 1 K1 := by
-  have h := k1_complete c
-  rw [show cb 1 = 1 from rfl] at h
-  exact h
-
-theorem R1 {A : Finset ℕ} (c : Ctx A 158 cb) {lo hi a F : ℕ}
-    (hch : levelK K1 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false)
-    (h1 : lo ≤ a) (h2 : a < hi) (hf : F.testBit (1450+a) = true)
-    (hst : St A 1 a (fcommon F (Nat.pow 2 a))) : False :=
-  Bool.false_ne_true (hch.symm.trans (range_true (comp1 c) (k1_mono _) h1 h2 hf hst false))
-
-noncomputable def K2 : ℕ → ℕ → Bool → Bool := k2 (Nat.pow 2 1) (Nat.pow 2 17)
-
-theorem comp2 {A : Finset ℕ} (c : Ctx A 158 cb) : Complete A 2 K2 := by
-  have h := k2_complete c
-  rw [show cb 1 = 1 from rfl, show cb 2 = 17 from rfl] at h
-  exact h
-
-theorem R2 {A : Finset ℕ} (c : Ctx A 158 cb) {lo hi a F : ℕ}
-    (hch : levelK K2 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false)
-    (h1 : lo ≤ a) (h2 : a < hi) (hf : F.testBit (1450+a) = true)
-    (hst : St A 2 a (fcommon F (Nat.pow 2 a))) : False :=
-  Bool.false_ne_true (hch.symm.trans (range_true (comp2 c) (k2_mono _ _) h1 h2 hf hst false))
-
-noncomputable def K3 : ℕ → ℕ → Bool → Bool := k3 (Nat.pow 2 1) (Nat.pow 2 17) (Nat.pow 2 36)
-
-theorem comp3 {A : Finset ℕ} (c : Ctx A 158 cb) : Complete A 3 K3 := by
-  have h := k3_complete c
-  rw [show cb 1 = 1 from rfl, show cb 2 = 17 from rfl, show cb 3 = 36 from rfl] at h
-  exact h
-
-theorem R3 {A : Finset ℕ} (c : Ctx A 158 cb) {lo hi a F : ℕ}
-    (hch : levelK K3 (Nat.pow 2 lo) (Nat.pow 2 hi) F false = false)
-    (h1 : lo ≤ a) (h2 : a < hi) (hf : F.testBit (1450+a) = true)
-    (hst : St A 3 a (fcommon F (Nat.pow 2 a))) : False :=
-  Bool.false_ne_true (hch.symm.trans (range_true (comp3 c) (k3_mono _ _ _) h1 h2 hf hst false))
-
 noncomputable def K4 : ℕ → ℕ → Bool → Bool := k4 (Nat.pow 2 1) (Nat.pow 2 17) (Nat.pow 2 36) (Nat.pow 2 64)
 
 theorem comp4 {A : Finset ℕ} (c : Ctx A 158 cb) : Complete A 4 K4 := by
@@ -1787,12 +1517,6 @@ theorem exclude {A : Finset ℕ} {remaining mask hi : ℕ}
   obtain ⟨candidate, hlo, hhi, hbit, hnext⟩ := st_step ctx hcount hstate
   exact certificate hlo hhi hbit hnext
 
-theorem reject3 {A : Finset ℕ} {mask lo hi : ℕ}
-    (ctx : Ctx A 158 cb) (certificate : NoRange K3 mask lo hi) :
-    Reject A 3 mask lo hi := by
-  intro value hlo hhi hbit hstate
-  exact R3 ctx certificate hlo hhi hbit hstate
-
 theorem reject4 {A : Finset ℕ} {mask lo hi : ℕ}
     (ctx : Ctx A 158 cb) (certificate : NoRange K4 mask lo hi) :
     Reject A 4 mask lo hi := by
@@ -1805,191 +1529,6 @@ theorem reject5 {A : Finset ℕ} {mask lo hi : ℕ}
   intro value hlo hhi hbit hstate
   exact R5 ctx certificate hlo hhi hbit hstate
 
-abbrev mask_152 : ℕ := addMask mask1 152
-abbrev mask_152_131 : ℕ := addMask mask_152 131
-abbrev mask_152_132 : ℕ := addMask mask_152 132
-abbrev mask_152_133 : ℕ := addMask mask_152 133
-abbrev mask_152_134 : ℕ := addMask mask_152 134
-abbrev mask_152_134_122 : ℕ := addMask mask_152_134 122
-abbrev mask_152_134_130 : ℕ := addMask mask_152_134 130
-abbrev mask_152_134_132 : ℕ := addMask mask_152_134 132
-abbrev mask_152_135 : ℕ := addMask mask_152 135
-abbrev mask_152_136 : ℕ := addMask mask_152 136
-abbrev mask_152_136_120 : ℕ := addMask mask_152_136 120
-abbrev mask_152_136_124 : ℕ := addMask mask_152_136 124
-abbrev mask_152_136_128 : ℕ := addMask mask_152_136 128
-abbrev mask_152_136_132 : ℕ := addMask mask_152_136 132
-abbrev mask_152_136_134 : ℕ := addMask mask_152_136 134
-abbrev mask_152_137 : ℕ := addMask mask_152 137
-abbrev mask_152_137_134 : ℕ := addMask mask_152_137 134
-abbrev mask_152_138 : ℕ := addMask mask_152 138
-abbrev mask_152_138_124 : ℕ := addMask mask_152_138 124
-abbrev mask_152_138_126 : ℕ := addMask mask_152_138 126
-abbrev mask_152_138_130 : ℕ := addMask mask_152_138 130
-abbrev mask_152_138_134 : ℕ := addMask mask_152_138 134
-abbrev mask_152_138_135 : ℕ := addMask mask_152_138 135
-abbrev mask_152_138_136 : ℕ := addMask mask_152_138 136
-abbrev mask_152_138_137 : ℕ := addMask mask_152_138 137
-abbrev mask_152_139 : ℕ := addMask mask_152 139
-abbrev mask_152_139_126 : ℕ := addMask mask_152_139 126
-abbrev mask_152_139_136 : ℕ := addMask mask_152_139 136
-abbrev mask_152_139_137 : ℕ := addMask mask_152_139 137
-abbrev mask_152_139_138 : ℕ := addMask mask_152_139 138
-abbrev mask_152_140 : ℕ := addMask mask_152 140
-abbrev mask_152_140_122 : ℕ := addMask mask_152_140 122
-abbrev mask_152_140_128 : ℕ := addMask mask_152_140 128
-abbrev mask_152_140_132 : ℕ := addMask mask_152_140 132
-abbrev mask_152_140_136 : ℕ := addMask mask_152_140 136
-abbrev mask_152_140_137 : ℕ := addMask mask_152_140 137
-abbrev mask_152_140_138 : ℕ := addMask mask_152_140 138
-abbrev mask_152_140_139 : ℕ := addMask mask_152_140 139
-abbrev mask_152_141 : ℕ := addMask mask_152 141
-abbrev mask_152_141_124 : ℕ := addMask mask_152_141 124
-abbrev mask_152_141_130 : ℕ := addMask mask_152_141 130
-abbrev mask_152_141_134 : ℕ := addMask mask_152_141 134
-abbrev mask_152_141_136 : ℕ := addMask mask_152_141 136
-abbrev mask_152_141_138 : ℕ := addMask mask_152_141 138
-abbrev mask_152_141_139 : ℕ := addMask mask_152_141 139
-abbrev mask_152_141_140 : ℕ := addMask mask_152_141 140
-abbrev mask_152_142 : ℕ := addMask mask_152 142
-abbrev mask_152_142_126 : ℕ := addMask mask_152_142 126
-abbrev mask_152_142_130 : ℕ := addMask mask_152_142 130
-abbrev mask_152_142_132 : ℕ := addMask mask_152_142 132
-abbrev mask_152_142_134 : ℕ := addMask mask_152_142 134
-abbrev mask_152_142_135 : ℕ := addMask mask_152_142 135
-abbrev mask_152_142_137 : ℕ := addMask mask_152_142 137
-abbrev mask_152_142_138 : ℕ := addMask mask_152_142 138
-abbrev mask_152_142_139 : ℕ := addMask mask_152_142 139
-abbrev mask_152_142_140 : ℕ := addMask mask_152_142 140
-abbrev mask_152_142_141 : ℕ := addMask mask_152_142 141
-abbrev mask_152_143 : ℕ := addMask mask_152 143
-abbrev mask_152_143_128 : ℕ := addMask mask_152_143 128
-abbrev mask_152_143_131 : ℕ := addMask mask_152_143 131
-abbrev mask_152_143_134 : ℕ := addMask mask_152_143 134
-abbrev mask_152_143_136 : ℕ := addMask mask_152_143 136
-abbrev mask_152_143_138 : ℕ := addMask mask_152_143 138
-abbrev mask_152_143_139 : ℕ := addMask mask_152_143 139
-abbrev mask_152_143_140 : ℕ := addMask mask_152_143 140
-abbrev mask_152_143_141 : ℕ := addMask mask_152_143 141
-abbrev mask_152_143_142 : ℕ := addMask mask_152_143 142
-abbrev mask_152_144 : ℕ := addMask mask_152 144
-abbrev mask_152_144_130 : ℕ := addMask mask_152_144 130
-abbrev mask_152_144_132 : ℕ := addMask mask_152_144 132
-abbrev mask_152_144_134 : ℕ := addMask mask_152_144 134
-abbrev mask_152_144_135 : ℕ := addMask mask_152_144 135
-abbrev mask_152_144_136 : ℕ := addMask mask_152_144 136
-abbrev mask_152_144_137 : ℕ := addMask mask_152_144 137
-abbrev mask_152_144_139 : ℕ := addMask mask_152_144 139
-abbrev mask_152_144_140 : ℕ := addMask mask_152_144 140
-abbrev mask_152_144_141 : ℕ := addMask mask_152_144 141
-abbrev mask_152_144_142 : ℕ := addMask mask_152_144 142
-abbrev mask_152_144_143 : ℕ := addMask mask_152_144 143
-abbrev mask_152_145 : ℕ := addMask mask_152 145
-abbrev mask_152_145_132 : ℕ := addMask mask_152_145 132
-abbrev mask_152_145_136 : ℕ := addMask mask_152_145 136
-abbrev mask_152_145_137 : ℕ := addMask mask_152_145 137
-abbrev mask_152_145_138 : ℕ := addMask mask_152_145 138
-abbrev mask_152_145_140 : ℕ := addMask mask_152_145 140
-abbrev mask_152_145_141 : ℕ := addMask mask_152_145 141
-abbrev mask_152_145_142 : ℕ := addMask mask_152_145 142
-abbrev mask_152_145_143 : ℕ := addMask mask_152_145 143
-abbrev mask_152_145_144 : ℕ := addMask mask_152_145 144
-abbrev mask_152_146 : ℕ := addMask mask_152 146
-abbrev mask_152_146_114 : ℕ := addMask mask_152_146 114
-abbrev mask_152_146_116 : ℕ := addMask mask_152_146 116
-abbrev mask_152_146_118 : ℕ := addMask mask_152_146 118
-abbrev mask_152_146_120 : ℕ := addMask mask_152_146 120
-abbrev mask_152_146_121 : ℕ := addMask mask_152_146 121
-abbrev mask_152_146_122 : ℕ := addMask mask_152_146 122
-abbrev mask_152_146_123 : ℕ := addMask mask_152_146 123
-abbrev mask_152_146_124 : ℕ := addMask mask_152_146 124
-abbrev mask_152_146_125 : ℕ := addMask mask_152_146 125
-abbrev mask_152_146_126 : ℕ := addMask mask_152_146 126
-abbrev mask_152_146_127 : ℕ := addMask mask_152_146 127
-abbrev mask_152_146_128 : ℕ := addMask mask_152_146 128
-abbrev mask_152_146_129 : ℕ := addMask mask_152_146 129
-abbrev mask_152_146_130 : ℕ := addMask mask_152_146 130
-abbrev mask_152_146_131 : ℕ := addMask mask_152_146 131
-abbrev mask_152_146_132 : ℕ := addMask mask_152_146 132
-abbrev mask_152_146_133 : ℕ := addMask mask_152_146 133
-abbrev mask_152_146_134 : ℕ := addMask mask_152_146 134
-abbrev mask_152_146_135 : ℕ := addMask mask_152_146 135
-abbrev mask_152_146_136 : ℕ := addMask mask_152_146 136
-abbrev mask_152_146_137 : ℕ := addMask mask_152_146 137
-abbrev mask_152_146_138 : ℕ := addMask mask_152_146 138
-abbrev mask_152_146_139 : ℕ := addMask mask_152_146 139
-abbrev mask_152_146_141 : ℕ := addMask mask_152_146 141
-abbrev mask_152_146_142 : ℕ := addMask mask_152_146 142
-abbrev mask_152_146_143 : ℕ := addMask mask_152_146 143
-abbrev mask_152_146_144 : ℕ := addMask mask_152_146 144
-abbrev mask_152_146_145 : ℕ := addMask mask_152_146 145
-abbrev mask_152_147 : ℕ := addMask mask_152 147
-abbrev mask_152_147_135 : ℕ := addMask mask_152_147 135
-abbrev mask_152_147_136 : ℕ := addMask mask_152_147 136
-abbrev mask_152_147_138 : ℕ := addMask mask_152_147 138
-abbrev mask_152_147_139 : ℕ := addMask mask_152_147 139
-abbrev mask_152_147_140 : ℕ := addMask mask_152_147 140
-abbrev mask_152_147_142 : ℕ := addMask mask_152_147 142
-abbrev mask_152_147_143 : ℕ := addMask mask_152_147 143
-abbrev mask_152_147_144 : ℕ := addMask mask_152_147 144
-abbrev mask_152_147_145 : ℕ := addMask mask_152_147 145
-abbrev mask_152_147_146 : ℕ := addMask mask_152_147 146
-abbrev mask_152_148 : ℕ := addMask mask_152 148
-abbrev mask_152_148_130 : ℕ := addMask mask_152_148 130
-abbrev mask_152_148_132 : ℕ := addMask mask_152_148 132
-abbrev mask_152_148_134 : ℕ := addMask mask_152_148 134
-abbrev mask_152_148_136 : ℕ := addMask mask_152_148 136
-abbrev mask_152_148_137 : ℕ := addMask mask_152_148 137
-abbrev mask_152_148_138 : ℕ := addMask mask_152_148 138
-abbrev mask_152_148_139 : ℕ := addMask mask_152_148 139
-abbrev mask_152_148_140 : ℕ := addMask mask_152_148 140
-abbrev mask_152_148_141 : ℕ := addMask mask_152_148 141
-abbrev mask_152_148_143 : ℕ := addMask mask_152_148 143
-abbrev mask_152_148_144 : ℕ := addMask mask_152_148 144
-abbrev mask_152_148_145 : ℕ := addMask mask_152_148 145
-abbrev mask_152_148_146 : ℕ := addMask mask_152_148 146
-abbrev mask_152_148_146_144 : ℕ := addMask mask_152_148_146 144
-abbrev mask_152_148_147 : ℕ := addMask mask_152_148 147
-abbrev mask_152_149 : ℕ := addMask mask_152 149
-abbrev mask_152_149_134 : ℕ := addMask mask_152_149 134
-abbrev mask_152_149_140 : ℕ := addMask mask_152_149 140
-abbrev mask_152_149_141 : ℕ := addMask mask_152_149 141
-abbrev mask_152_149_142 : ℕ := addMask mask_152_149 142
-abbrev mask_152_149_144 : ℕ := addMask mask_152_149 144
-abbrev mask_152_149_145 : ℕ := addMask mask_152_149 145
-abbrev mask_152_149_146 : ℕ := addMask mask_152_149 146
-abbrev mask_152_149_147 : ℕ := addMask mask_152_149 147
-abbrev mask_152_149_148 : ℕ := addMask mask_152_149 148
-abbrev mask_152_150 : ℕ := addMask mask_152 150
-abbrev mask_152_150_132 : ℕ := addMask mask_152_150 132
-abbrev mask_152_150_134 : ℕ := addMask mask_152_150 134
-abbrev mask_152_150_136 : ℕ := addMask mask_152_150 136
-abbrev mask_152_150_137 : ℕ := addMask mask_152_150 137
-abbrev mask_152_150_138 : ℕ := addMask mask_152_150 138
-abbrev mask_152_150_139 : ℕ := addMask mask_152_150 139
-abbrev mask_152_150_140 : ℕ := addMask mask_152_150 140
-abbrev mask_152_150_141 : ℕ := addMask mask_152_150 141
-abbrev mask_152_150_142 : ℕ := addMask mask_152_150 142
-abbrev mask_152_150_143 : ℕ := addMask mask_152_150 143
-abbrev mask_152_150_145 : ℕ := addMask mask_152_150 145
-abbrev mask_152_150_146 : ℕ := addMask mask_152_150 146
-abbrev mask_152_150_147 : ℕ := addMask mask_152_150 147
-abbrev mask_152_150_148 : ℕ := addMask mask_152_150 148
-abbrev mask_152_150_149 : ℕ := addMask mask_152_150 149
-abbrev mask_152_151 : ℕ := addMask mask_152 151
-abbrev mask_152_151_136 : ℕ := addMask mask_152_151 136
-abbrev mask_152_151_138 : ℕ := addMask mask_152_151 138
-abbrev mask_152_151_139 : ℕ := addMask mask_152_151 139
-abbrev mask_152_151_140 : ℕ := addMask mask_152_151 140
-abbrev mask_152_151_141 : ℕ := addMask mask_152_151 141
-abbrev mask_152_151_142 : ℕ := addMask mask_152_151 142
-abbrev mask_152_151_143 : ℕ := addMask mask_152_151 143
-abbrev mask_152_151_144 : ℕ := addMask mask_152_151 144
-abbrev mask_152_151_146 : ℕ := addMask mask_152_151 146
-abbrev mask_152_151_147 : ℕ := addMask mask_152_151 147
-abbrev mask_152_151_148 : ℕ := addMask mask_152_151 148
-abbrev mask_152_151_149 : ℕ := addMask mask_152_151 149
-abbrev mask_152_151_150 : ℕ := addMask mask_152_151 150
 abbrev mask_153 : ℕ := addMask mask1 153
 abbrev mask_153_131 : ℕ := addMask mask_153 131
 abbrev mask_153_132 : ℕ := addMask mask_153 132

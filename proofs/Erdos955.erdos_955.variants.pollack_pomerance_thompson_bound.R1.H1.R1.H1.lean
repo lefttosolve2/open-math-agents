@@ -262,35 +262,6 @@ section
 
 namespace Erdos955.PPT
 
-/-- A positive powerful number has a square divisor whose square root is at
-least its cube root. Take half of each prime exponent, rounded down. -/
-theorem powerful_square_divisor {q : ℕ} (hq : 0 < q)
-    (powerful : ∀ p : ℕ, p.Prime → p ∣ q → p ^ 2 ∣ q) :
-    ∃ t : ℕ, t ^ 2 ∣ q ∧ q ≤ t ^ 3 := by
-  let t := ∏ p ∈ q.primeFactors, p ^ (q.factorization p / 2)
-  have repr := Nat.prod_primeFactors_pow_factorization (Nat.ne_of_gt hq)
-  refine ⟨t, ?_, ?_⟩
-  · have div : t ^ 2 ∣ ∏ p ∈ q.primeFactors, p ^ q.factorization p := by
-      change (∏ p ∈ q.primeFactors, p ^ (q.factorization p / 2)) ^ 2 ∣ _
-      rw [← Finset.prod_pow]
-      apply Finset.prod_dvd_prod_of_dvd
-      intro p _
-      rw [← pow_mul]
-      apply pow_dvd_pow
-      omega
-    simpa only [← repr] using div
-  · calc
-      q = ∏ p ∈ q.primeFactors, p ^ q.factorization p := repr
-      _ ≤ ∏ p ∈ q.primeFactors, (p ^ (q.factorization p / 2)) ^ 3 := by
-        apply Finset.prod_le_prod'
-        intro p hp
-        have pp := Nat.prime_of_mem_primeFactors hp
-        have he := (pp.pow_dvd_iff_le_factorization (Nat.ne_of_gt hq)).1
-          (powerful p pp (Nat.dvd_of_mem_primeFactors hp))
-        rw [← pow_mul]
-        exact Nat.pow_le_pow_right pp.pos (by omega)
-      _ = t ^ 3 := Finset.prod_pow ..
-
 end Erdos955.PPT
 
 end
@@ -343,40 +314,6 @@ theorem square_divisor_union_bound {N U : ℕ} (hU : 0 < U) (S : Finset ℕ)
     _ ≤ ∑ i ∈ Finset.range N, (A i).card := Finset.card_biUnion_le
     _ = ∑ i ∈ Finset.range N, N / (U + i + 1) ^ 2 := Finset.sum_congr rfl fun i _ => sizes i
     _ ≤ N / U := (Nat.le_add_right ..).trans (square_quotient_sum N U N hU)
-
-/-- A positive multiple of a powerful divisor q > U³ has a square divisor t²
-with t > U, so there are at most floor(N/U) such numbers up to N. -/
-theorem powerful_divisor_union_bound {N U : ℕ} (hU : 0 < U) (S : Finset ℕ)
-    (member : ∀ n ∈ S, 0 < n ∧ n ≤ N ∧ ∃ q, U ^ 3 < q ∧ q ∣ n ∧
-      ∀ p : ℕ, p.Prime → p ∣ q → p ^ 2 ∣ q) :
-    S.card ≤ N / U := by
-  apply square_divisor_union_bound hU S
-  intro n hn
-  obtain ⟨pos,hi,q,hq,hd,hpow⟩ := member n hn
-  obtain ⟨t,ht,hcube⟩ := powerful_square_divisor (Nat.zero_lt_of_lt hq) hpow
-  have large : U < t := by
-    by_cases h : U < t
-    · exact h
-    have rev := Nat.pow_le_pow_left (Nat.le_of_not_gt h) 3
-    omega
-  exact ⟨pos,hi,t,large,dvd_trans ht hd⟩
-
-open Classical in
-theorem count_large_square_divisors (N U : ℕ) (hU : 0 < U) :
-    ((Finset.Ioc 0 N).filter (fun n => ∃ t, U < t ∧ t ^ 2 ∣ n)).card ≤ N / U := by
-  apply square_divisor_union_bound hU
-  intro n hn
-  obtain ⟨range,large⟩ := Finset.mem_filter.mp hn
-  exact ⟨(Finset.mem_Ioc.mp range).1,(Finset.mem_Ioc.mp range).2,large⟩
-
-open Classical in
-theorem count_large_powerful_divisors (N U : ℕ) (hU : 0 < U) :
-    ((Finset.Ioc 0 N).filter (fun n => ∃ q, U ^ 3 < q ∧ q ∣ n ∧
-      ∀ p : ℕ, p.Prime → p ∣ q → p ^ 2 ∣ q)).card ≤ N / U := by
-  apply powerful_divisor_union_bound hU
-  intro n hn
-  obtain ⟨range,large⟩ := Finset.mem_filter.mp hn
-  exact ⟨(Finset.mem_Ioc.mp range).1,(Finset.mem_Ioc.mp range).2,large⟩
 
 end Erdos955.PPT
 
@@ -876,35 +813,6 @@ section
 namespace Erdos955.PPT
 open Finset
 
-/-- Transfer the reciprocal-prime interval estimate to a moving interval of
-powers, uniformly in both exponents above the fixed positive threshold `t`. -/
-theorem prime_reciprocal_power_window_of_bound (Y0 : ℝ)
-    (bound : ∀ Y Z : ℝ, Y0 ≤ Y → Y ≤ Z → ∀ P : Finset ℕ,
-      (∀ p ∈ P, p.Prime ∧ Y < (p : ℝ) ∧ (p : ℝ) ≤ Z) →
-      ∑ p ∈ P, (1 / (p : ℝ)) ≤ (139 / 100 : ℝ) *
-        (1 / Real.log Z + (Real.log (Real.log Z) - Real.log (Real.log Y))))
-    {x t a b : ℝ} (hx : 1 < x) (ht : 0 < t) (hta : t ≤ a) (hab : a ≤ b)
-    (hy : Y0 ≤ x ^ t) (P : Finset ℕ)
-    (hP : ∀ p ∈ P, p.Prime ∧ x ^ a < (p : ℝ) ∧ (p : ℝ) ≤ x ^ b) :
-    ∑ p ∈ P, (1 / (p : ℝ)) ≤ (139 / 100 : ℝ) * (1 / (t * Real.log x) + (b - a) / t) := by
-  have hx0 := zero_lt_one.trans hx
-  have hl := Real.log_pos hx
-  have ha := ht.trans_le hta
-  have hb := ha.trans_le hab
-  have hbound := bound (x ^ a) (x ^ b) (hy.trans (Real.rpow_le_rpow_of_exponent_le hx.le hta))
-    (Real.rpow_le_rpow_of_exponent_le hx.le hab) P hP
-  rw [Real.log_rpow hx0 a, Real.log_rpow hx0 b, Real.log_mul ha.ne' hl.ne',
-    Real.log_mul hb.ne' hl.ne'] at hbound
-  apply hbound.trans
-  apply mul_le_mul_of_nonneg_left _ (by norm_num)
-  have hinv := one_div_le_one_div_of_le (mul_pos ht hl) (mul_le_mul_of_nonneg_right (hta.trans hab) hl.le)
-  have hlog := Real.log_le_sub_one_of_pos (div_pos hb ha)
-  rw [Real.log_div hb.ne' ha.ne'] at hlog
-  have hratio : b/a - 1 = (b-a)/a := by field_simp
-  rw [hratio] at hlog
-  have hinc := div_le_div_of_nonneg_left (sub_nonneg.mpr hab) ht hta
-  linarith
-
 /-- The prime number bound's asymptotic coefficient `log 4` leaves room below 1.39. -/
 theorem log_four_lt_prime_constant : Real.log 4 < (139 / 100 : ℝ) := by
   have hsum := Real.sum_le_exp_of_nonneg (x := 139/200) (by norm_num) 6
@@ -1094,30 +1002,6 @@ theorem strip_from_quotients {x h u p B : ℝ} (hx : 0 < x) (hB : 0 < B)
   have eq : x ^ (1/2-h-u) / B = x ^ (1/2-h)/(x^u*B) := by
     rw [Real.rpow_sub hx, div_div]
   exact ⟨(div_lt_iff₀ hB).mp (eq ▸ lo), (lt_div_iff₀ hB).mp hi⟩
-
-/-- A smooth factor at most `x^u` widens the divisor window by `u` on the
-lower side. In the application `u = t^(99/100 : ℝ)`. -/
-theorem strip_of_representation {x h u : ℝ} {d p s B : ℕ} (hx : 0 < x)
-    (hlo : x ^ (1/2-h) < (d : ℝ)) (hhi : (d : ℝ) < x ^ (1/2+h))
-    (rep : d = p*s*B) (hs : 0 < s) (hsmax : (s : ℝ) ≤ x^u) :
-    x ^ (1/2-h-u) < (p : ℝ)*B ∧ (p : ℝ)*B < x ^ (1/2+h) := by
-  have eq : (d : ℝ) = (p : ℝ)*B*s := by rw [rep]; push_cast; ring
-  have hs1 : 1 ≤ (s : ℝ) := by exact_mod_cast hs
-  have hpB : 0 ≤ (p : ℝ)*B := mul_nonneg (Nat.cast_nonneg p) (Nat.cast_nonneg B)
-  constructor
-  · by_contra! low
-    have bound := mul_le_mul low hsmax (Nat.cast_nonneg s) (Real.rpow_pos_of_pos hx _).le
-    rw [← eq, ← Real.rpow_add hx, sub_add_cancel] at bound
-    exact hlo.not_ge bound
-  · rw [eq] at hhi
-    exact (le_mul_of_one_le_right hpB hs1).trans_lt hhi
-
-/-- For a positive half-width, the central window strictly straddles `√x`. -/
-theorem sqrt_in_window {x h : ℝ} (hx : 1 < x) (hh : 0 < h) :
-    x ^ (1/2-h) < Real.sqrt x ∧ Real.sqrt x < x ^ (1/2+h) := by
-  rw [Real.sqrt_eq_rpow]
-  exact ⟨Real.rpow_lt_rpow_of_exponent_lt hx (by linarith),
-    Real.rpow_lt_rpow_of_exponent_lt hx (by linarith)⟩
 
 end Erdos955.Window
 
@@ -1608,16 +1492,6 @@ theorem eventually_retained_estimate_of_Chebyshev
   apply ((Nat.cast_le.mpr hcount).trans hfinite).trans
   exact mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right
     (mul_le_mul_of_nonneg_left hK (by positivity)) (Nat.cast_nonneg _)) hW
-
-theorem eventually_retained_estimate
-    {c t : ℝ} (hc : 0 < c) (ht : 0 < t) (ht1 : t ≤ 1) :
-    ∀ᶠ X : ℕ in atTop, ∀ h : ℝ, 0 ≤ h → h ≤ 1/20 → ∀ E : Finset ℕ,
-      E ⊆ (Icc 1 X).filter (fun n : ℕ => ∃ d ∈ n.divisors,
-        (X : ℝ)^(1/2-h) < (d : ℝ) ∧ (d : ℝ) < (X : ℝ)^(1/2+h)) →
-      (∀ n ∈ E, retained X c t n) → (E.card : ℝ) ≤
-        (4/c^2)*(2:ℝ)^((142/100:ℝ)*Real.log (1/t))*X*
-          (1/Real.log X+2*h+t^(99/100:ℝ)) :=
-  eventually_retained_estimate_of_Chebyshev Erdos955.PPT.eventual_prime_count_from_primorial hc ht ht1
 
 end Erdos955.Window
 

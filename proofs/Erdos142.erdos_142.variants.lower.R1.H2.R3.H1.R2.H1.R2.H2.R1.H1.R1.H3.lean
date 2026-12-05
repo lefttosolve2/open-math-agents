@@ -843,57 +843,6 @@ lemma u4_additive_energy (q : ℕ) [NeZero q] (f : ZMod q → ℝ) (ξ : ZMod q 
       _ = (q : ℝ) ^ 12 * ∑ h₁ : ZMod q, E h₁ := by rw [← Finset.mul_sum]; ring
   exact le_of_mul_le_mul_left hfinal (pow_pos hqpos 12)
 
-lemma u3_parseval_extract (q : ℕ) [NeZero q] (f : ZMod q → ℝ) (hf : ∀ x, |f x| ≤ 1) :
-    ∃ ξ : ZMod q → ZMod q,
-      ∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) ≤
-      (q : ℝ) * ∑ h₁ : ZMod q,
-        ‖∑ x : ZMod q, ((f x * f (x + h₁) : ℝ) : ℂ) * eChar q (x * ξ h₁)‖ ^ 2 := by
-  have hex : ∀ h₁ : ZMod q, ∃ r₀ : ZMod q,
-      ∑ h₂ : ZMod q, ∑ h₃ : ZMod q, ∑ x : ZMod q,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) ≤
-      (q : ℝ) * ‖∑ x : ZMod q, ((f x * f (x + h₁) : ℝ) : ℂ) * eChar q (x * r₀)‖ ^ 2 := by
-    intro h₁
-    let g : ZMod q → ℝ := fun x => f x * f (x + h₁)
-    have hg : ∀ x, |g x| ≤ 1 := fun x => by
-      dsimp only [g]
-      rw [abs_mul]
-      calc |f x| * |f (x + h₁)| ≤ 1 * 1 := mul_le_mul (hf x) (hf (x + h₁)) (abs_nonneg _) zero_le_one
-        _ = 1 := one_mul 1
-    obtain ⟨r₀, hr₀⟩ := u2_parseval_extract q g hg
-    refine ⟨r₀, ?_⟩
-    have hEq : (∑ h₂ : ZMod q, ∑ h₃ : ZMod q, ∑ x : ZMod q,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃)) =
-      ∑ h₂ : ZMod q, ∑ h₃ : ZMod q, ∑ x : ZMod q, g x * g (x + h₂) * g (x + h₃) * g (x + h₂ + h₃) := by
-      refine Finset.sum_congr rfl fun h₂ _ => Finset.sum_congr rfl fun h₃ _ => Finset.sum_congr rfl fun x _ => ?_
-      dsimp only [g]
-      have s3 : x + h₂ + h₃ + h₁ = x + h₁ + h₂ + h₃ := by ring
-      have s2 : x + h₃ + h₁ = x + h₁ + h₃ := by ring
-      have s1 : x + h₂ + h₁ = x + h₁ + h₂ := by ring
-      rw [s3, s2, s1]
-      ring
-    rw [hEq]
-    exact hr₀
-  choose ξ hξ using hex
-  refine ⟨ξ, ?_⟩
-  have hreord : (∑ x : ZMod q, ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃)) =
-      ∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q, ∑ x : ZMod q,
-        f x * f (x + h₁) * f (x + h₂) * f (x + h₁ + h₂) *
-        f (x + h₃) * f (x + h₁ + h₃) * f (x + h₂ + h₃) * f (x + h₁ + h₂ + h₃) := by
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun h₁ _ => ?_
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun h₂ _ => ?_
-    rw [Finset.sum_comm]
-  rw [hreord, Finset.mul_sum]
-  exact Finset.sum_le_sum fun h₁ _ => hξ h₁
-
-
 lemma u4_parseval_and_energy_poly (q : ℕ) [NeZero q] (f : ZMod q → ℝ) (hf : ∀ x, |f x| ≤ 1) :
     ∃ ξ : ZMod q → ZMod q → ZMod q,
       (∑ h₁ : ZMod q, ∑ h₂ : ZMod q, ∑ h₃ : ZMod q, ∑ h₄ : ZMod q, ∑ x : ZMod q,
@@ -930,7 +879,6 @@ lemma u4_parseval_and_energy_poly (q : ℕ) [NeZero q] (f : ZMod q → ℝ) (hf 
   exact mul_le_mul_of_nonneg_left hE (by positivity)
 
 end GowersEngine
-
 
 theorem OMA.solution : OMA.R_Erdos142_erdos_142_variants_lower_R1_H2_R3_H1_R2_H1_R2_H2_R1_H1_R1.H3 := by
   intro q _ f hf

@@ -429,9 +429,6 @@ theorem fat_budget (S : Finset ℕ) (h : ℕ)
     apply (le_div_iff₀ (show (0 : ℚ) < 2097 * ((h : ℚ) + 3) by positivity)).mpr
     nlinarith
 
-theorem kernel_floor (h q : ℕ) (hq : 2101 * h + 6299 ≤ 4 * q) :
-    (2101 * h + 6302) / 4 ≤ q := by omega
-
 theorem square_reciprocal_sum (S : Finset ℕ) (L : ℕ) (B : ℚ)
     (hL : 0 < L) (hfloor : ∀ q ∈ S, L ≤ q)
     (hsum : (∑ q ∈ S, 1 / (q : ℚ)) ≤ B) :
@@ -1062,7 +1059,6 @@ namespace E1052ThickFiber
 
 def wheel : ℕ := 48229106993824266975435944947725406426199731516939250986996447922255767197349850559452203374174281563698996504744426103883488064404478106877586314293629083449975694966806780884275095317554398981857907250587132310097345265242146609295955720665574546704991752701361409373809950756590840504911787169480510354977531497217907626657355297927296292039422340473122761970961357884979313261441460308082079115378179289665636751828141176632958356289763280097251173581280836191587437986010607395847678166582549830224962756720132789747211995452074928988144898357813113046425284455494124492635836903141510637763397395311985277018875214737432836508584301942909243771530703872528033772625260453087101086116437066004186480822399887696501015519596667431969366562975646050861089785878247749485660889716503106927286402109201165527735851567633812998824726128192445
 
-
 def scale : ℕ := 4194304
 
 def allowed (q : ℕ) : Bool :=
@@ -1092,19 +1088,6 @@ def primeWeight (z : ℕ) : ℕ :=
     let q := 2^k*z-1
     if allowed q then ceilingQuotient (cap 5 q) (2^k) else 0) 10
 
-def linearComparison (w z a d : ℕ) : Bool :=
-  w*10000000000 ≤ scale*(10000000*a+d*z)
-
-def localBounds (z : ℕ) : Bool :=
-  let w := primeWeight z
-  (z != 6841 || w ≤ 4778129) &&
-  (z != 10321 || w ≤ 4634946) &&
-  (z != 35311 || w ≤ 4678976) &&
-  (z != 212851 || w ≤ 4802900) &&
-  (z < 36724 || z == 212851 || linearComparison w z 1059 2000) &&
-  (z == 6841 || z == 10321 || z == 35311 || z == 212851 || linearComparison w z 1098 1500) &&
-  (z < 6302 || z == 6841 || linearComparison w z 1123 1800)
-
 end E1052ThickFiber
 
 -- Component: lean/FiberCore.body
@@ -1127,10 +1110,6 @@ theorem allowed_of_good {q : ℕ} (hp : q.Prime) (hq : 2000 < q)
 theorem allowed_mod_three {q : ℕ} (h : allowed q = true) : q % 3 = 1 := by
   simp only [allowed,Bool.and_eq_true,bne_iff_ne,beq_iff_eq] at h
   exact h.1.1.1.1.1
-
-theorem allowed_coprime {q : ℕ} (h : allowed q = true) : q.Coprime wheel := by
-  simp only [allowed,Bool.and_eq_true,bne_iff_ne,beq_iff_eq] at h
-  exact h.2
 
 theorem maxLevels_le {f : ℕ → ℕ} {n m : ℕ} (h : ∀ k, 1 ≤ k → k ≤ n → f k ≤ m) :
     maxLevels f n ≤ m := by
@@ -1354,26 +1333,6 @@ theorem shift_mod (z k : ℕ) (hz : 0 < z) :
     _ = (2^k*z+2)%3 := by omega
     _ = _ := by simp [Nat.add_mod,Nat.mul_mod]
 
-theorem cap_no_double {p d : ℕ} (hp : p ≤ 2^54) (h2 : allowed (2*p-1) = false)
-    (h4 : allowed (4*p-1) = false) : cap (d+1) p ≤ scale+(scale/4) := by
-  rw [cap,if_neg (by omega)]
-  apply Nat.add_le_add_left
-  apply max_le (by decide)
-  apply maxLevels_le
-  intro k hk _
-  by_cases h1 : k=1
-  · subst k
-    simp [h2]
-  by_cases hk2 : k=2
-  · subst k
-    simp [show (2:ℕ)^2=4 by decide,h4]
-  dsimp only
-  split
-  · apply ceilingQuotient_le (by positivity)
-    have hge : 8 ≤ 2^k := Nat.pow_le_pow_right (by decide : 0 < (2:ℕ)) (by omega : 3≤k)
-    exact (cap_bounds _ _).2.trans ((by decide : 2*scale ≤ 8*(scale/4)).trans (Nat.mul_le_mul_right _ hge))
-  · omega
-
 def residueTerm (r first k : ℕ) : ℕ :=
   if (2^k*r+2)%3=1 then
     if k=1 then first else ceilingQuotient (2*scale) (2^k)
@@ -1405,46 +1364,6 @@ theorem weight_template {z r first : ℕ}
         rw [shift_mod z k hz,hr] at hm
         exact (e hm).elim
     simp [hx]
-
-theorem triple_from_large {z : ℕ} (hzlo : 5777 ≤ z) (hzhi : z ≤ 2000000)
-    (hw : scale < primeWeight z) :
-    z%3=1 ∧ allowed (2*z-1)=true ∧ allowed (4*z-3)=true := by
-  have hz : 0 < z := by omega
-  have hbase : (if allowed (2*z-1) then ceilingQuotient (cap 5 (2*z-1)) 2 else 0) ≤ scale := by
-    split
-    · exact ceilingQuotient_le (by decide) (cap_bounds _ _).2
-    · omega
-  have hrem : z%3=1 := by
-    have hr := Nat.mod_lt z (by decide : 0 < 3)
-    by_contra hh
-    rcases (show z%3=0 ∨ z%3=2 by omega) with h | h
-    · exact (Nat.not_le.mpr hw) ((weight_template hz h hbase).trans (by decide))
-    · exact (Nat.not_le.mpr hw) ((weight_template hz h hbase).trans (by decide))
-  have hfirst : allowed (2*z-1)=true := by
-    cases h : allowed (2*z-1) with
-    | true => rfl
-    | false =>
-      have h1 : (if allowed (2*z-1) then ceilingQuotient (cap 5 (2*z-1)) 2 else 0) ≤ 0 := by simp [h]
-      exact ((Nat.not_le.mpr hw) ((weight_template hz hrem h1).trans (by decide))).elim
-  refine ⟨hrem,hfirst,?_⟩
-  cases hd : allowed (4*z-3) with
-  | true => rfl
-  | false =>
-    let p:=2*z-1
-    have hp : p≤2^54 := by dsimp [p]; omega
-    have he : 2*p-1 = 4*z-3 := by dsimp [p]; omega
-    have hforbid : allowed (4*p-1)=false := by
-      cases h : allowed (4*p-1) with
-      | false => rfl
-      | true =>
-        have hbad := allowed_mod_three h
-        dsimp [p] at hbad
-        omega
-    have hb := cap_no_double (d:=4) hp (he ▸ hd) hforbid
-    have h1 : (if allowed (2*z-1) then ceilingQuotient (cap 5 (2*z-1)) 2 else 0) ≤ 5*scale/8 := by
-      rw [if_pos hfirst]
-      exact ceilingQuotient_le (by decide) (hb.trans (by decide))
-    exact ((Nat.not_le.mpr hw) ((weight_template hz hrem h1).trans (by decide))).elim
 
 end E1052ThickFiber
 
@@ -2655,85 +2574,8 @@ open scoped BigOperators
 
 namespace E1052ThickAggregation
 
-/-- An affine reciprocal estimate with a finite list of explicit exceptions.
-The correction list is charged once, without sorting the kernel primes. -/
-theorem affine_exception_sum (S E : Finset ℕ) (f R : ℕ → ℚ) (α δ B : ℚ)
-    (hα : 0 ≤ α) (hB : (∑ z ∈ S, 1 / (z : ℚ)) ≤ B)
-    (hR : ∀ z ∈ E, 0 ≤ R z)
-    (hgen : ∀ z ∈ S, z ∉ E → f z ≤ α * (1 / (z : ℚ)) + δ)
-    (hexc : ∀ z ∈ S, z ∈ E → f z ≤ α * (1 / (z : ℚ)) + δ + R z) :
-    (∑ z ∈ S, f z) ≤ α * B + (S.card : ℚ) * δ + ∑ z ∈ E, R z := by
-  classical
-  have hpoint (z : ℕ) (hz : z ∈ S) :
-      f z ≤ α * (1 / (z : ℚ)) + δ + if z ∈ E then R z else 0 := by
-    by_cases he : z ∈ E
-    · simpa only [if_pos he] using hexc z hz he
-    · simpa only [if_neg he, add_zero] using hgen z hz he
-  have hcorr : (∑ z ∈ S, if z ∈ E then R z else 0) ≤ ∑ z ∈ E, R z := by
-    rw [← Finset.sum_filter]
-    exact Finset.sum_le_sum_of_subset_of_nonneg
-      (fun z hz => (Finset.mem_filter.mp hz).2) (fun z hz _ => hR z hz)
-  have hs := Finset.sum_le_sum hpoint
-  simp only [Finset.sum_add_distrib, ← Finset.mul_sum, Finset.sum_const,
-    nsmul_eq_mul] at hs
-  have hαB := mul_le_mul_of_nonneg_left hB hα
-  linarith only [hs, hαB, hcorr]
-
-theorem erase_reciprocal_budget (S : Finset ℕ) (B : ℚ) {p : ℕ}
-    (hp : p ∈ S) (hB : (∑ z ∈ S, 1 / (z : ℚ)) ≤ B) :
-    (∑ z ∈ S.erase p, 1 / (z : ℚ)) ≤ B - 1 / (p : ℚ) := by
-  have he := Finset.sum_erase_add S (fun z => 1 / (z : ℚ)) hp
-  linarith
-
-set_option maxHeartbeats 1000000 in
-theorem reserved_floor {S : Finset ℕ} (h6841 : 6841 ∈ S)
-    (hB : (∑ z ∈ S, 1 / (z : ℚ)) ≤ 4 / 23067)
-    {z : ℕ} (hz : z ∈ S) (hne : z ≠ 6841) (hz0 : 0 < z) : 36724 ≤ z := by
-  have hrem := erase_reciprocal_budget S (4 / 23067) h6841 hB
-  have hzE : z ∈ S.erase 6841 := Finset.mem_erase.mpr ⟨hne, hz⟩
-  have hnonneg (q : ℕ) : (0 : ℚ) ≤ 1 / (q : ℚ) :=
-    div_nonneg zero_le_one (Nat.cast_nonneg q)
-  have hsingle : 1 / (z : ℚ) ≤ ∑ q ∈ S.erase 6841, 1 / (q : ℚ) :=
-    Finset.single_le_sum (f := fun (q : ℕ) => 1 / (q : ℚ)) (fun q _ => hnonneg q) hzE
-  have hzq : (0 : ℚ) < z := by exact_mod_cast hz0
-  have hbound := (div_le_iff₀ hzq).mp (hsingle.trans hrem)
-  by_contra hlt
-  have hzle : z ≤ 36723 := by omega
-  have hzleq : (z : ℚ) ≤ 36723 := by exact_mod_cast hzle
-  norm_num at hbound
-  linarith only [hbound, hzleq]
-
-def reservedPrimeBound : ℚ :=
-  4778129 / (4194304 * 6841) +
-  (1059 / 1000) * (4 / 23067 - 1 / 6841) + 7 * (2000 / 10^10) +
-  ((4802900 / 4194304 - 1059 / 1000) / 212851 - 2000 / 10^10)
-
-def unreservedPrimeBound : ℚ :=
-  (1098 / 1000) * (4 / 23067) + 8 * (1500 / 10^10) +
-  ((4634946 / 4194304 - 1098 / 1000) / 10321 - 1500 / 10^10) +
-  ((4678976 / 4194304 - 1098 / 1000) / 35311 - 1500 / 10^10) +
-  ((4802900 / 4194304 - 1098 / 1000) / 212851 - 1500 / 10^10)
-
-/-- Use the largest reciprocal budget (h=9) and largest cardinality (h=20).
-The slack is wide enough to avoid thirteen separate rational comparisons. -/
-def manyPrimeBound : ℚ :=
-  (1123 / 1000) * (4 / 25164) + 20 * (1800 / 10^10) +
-  ((4778129 / 4194304 - 1123 / 1000) / 6841 - 1800 / 10^10)
-
 def terminalBound (L : ℕ) (B prime : ℚ) : ℚ :=
   (L : ℚ) / (L - 1) * (prime + (4 / 3) * B^2 / (1 - B))
-
-theorem reserved_numeric :
-    terminalBound 5777 (4 / 23067) reservedPrimeBound < 1975 / 10^7 := by
-  norm_num [terminalBound, reservedPrimeBound]
-
-theorem unreserved_numeric :
-    terminalBound 5777 (4 / 23067) unreservedPrimeBound < 1929 / 10^7 := by
-  norm_num [terminalBound, unreservedPrimeBound]
-
-theorem many_numeric :
-    terminalBound 6302 (4 / 25164) manyPrimeBound < 1937 / 10^7 := by
-  norm_num [terminalBound, manyPrimeBound]
 
 /-- Final abundance contradiction once the independent terminal estimates
 and the small Mersenne branch product have been established. -/
@@ -2748,88 +2590,6 @@ end E1052ThickAggregation
 
 -- Component: root/CoefficientSums.body
 namespace E1052ThickAggregation
-
-theorem weighted_coefficient_sum (S E : Finset ℕ) (w C : ℕ → ℚ) (α δ B : ℚ)
-    (hpos : ∀ z ∈ S, 0 < z)
-    (hα : 0 ≤ α) (hB : (∑ z ∈ S, 1 / (z : ℚ)) ≤ B)
-    (hR : ∀ z ∈ E, 0 ≤ (C z - α) / (z : ℚ) - δ)
-    (hgen : ∀ z ∈ S, z ∉ E → w z ≤ α + δ * z)
-    (hexc : ∀ z ∈ S, z ∈ E → w z ≤ C z) :
-    (∑ z ∈ S, w z / (z : ℚ)) ≤ α * B + (S.card : ℚ) * δ +
-      ∑ z ∈ E, ((C z - α) / (z : ℚ) - δ) := by
-  apply affine_exception_sum S E (fun z => w z / z)
-    (fun z => (C z - α) / z - δ) α δ B hα hB hR
-  · intro z hz hne
-    have hzq : (0:ℚ) < z := by exact_mod_cast hpos z hz
-    calc
-      w z / z ≤ (α + δ * z) / z :=
-        div_le_div_of_nonneg_right (hgen z hz hne) hzq.le
-      _ = α * (1 / (z:ℚ)) + δ := by field_simp
-  · intro z hz he
-    have hzq : (0:ℚ) < z := by exact_mod_cast hpos z hz
-    calc
-      w z / z ≤ C z / z := div_le_div_of_nonneg_right (hexc z hz he) hzq.le
-      _ = α * (1 / (z:ℚ)) + δ + ((C z - α) / z - δ) := by ring
-
-def exceptionCap (z : ℕ) : ℚ :=
-  if z = 6841 then 4778129 / 4194304 else
-  if z = 10321 then 4634946 / 4194304 else
-  if z = 35311 then 4678976 / 4194304 else
-  4802900 / 4194304
-
-theorem sum_reserved {S : Finset ℕ} {w : ℕ → ℚ}
-    (hpos : ∀ z ∈ S, 0 < z) (hcard : S.card = 8) (h6841 : 6841 ∈ S)
-    (hB : (∑ z ∈ S, 1 / (z:ℚ)) ≤ 4 / 23067)
-    (h6841cap : w 6841 ≤ 4778129 / 4194304)
-    (hgen : ∀ z ∈ S.erase 6841, z ≠ 212851 →
-      w z ≤ 1059 / 1000 + (2000 / 10^10:ℚ) * z)
-    (hexc : w 212851 ≤ 4802900 / 4194304) :
-    (∑ z ∈ S, w z / (z:ℚ)) ≤ reservedPrimeBound := by
-  have hcount : (S.erase 6841).card = 7 := by
-    rw [Finset.card_erase_of_mem h6841, hcard]
-  have hs := weighted_coefficient_sum (S.erase 6841) {212851} w exceptionCap
-    (1059 / 1000) (2000 / 10^10) (4 / 23067 - 1 / 6841)
-    (fun z hz => hpos z (Finset.mem_of_mem_erase hz)) (by norm_num)
-    (erase_reciprocal_budget S _ h6841 hB)
-    (by intro z hz; simp only [Finset.mem_singleton] at hz; subst z; norm_num [exceptionCap])
-    (by intro z hz hn; exact hgen z hz (by simpa using hn))
-    (by intro z hz he; simp only [Finset.mem_singleton] at he; subst z
-        simpa [exceptionCap] using hexc)
-  have hsplit := Finset.sum_erase_add S (fun z => w z / (z:ℚ)) h6841
-  have hterm := div_le_div_of_nonneg_right h6841cap (by norm_num : (0:ℚ) ≤ 6841)
-  simp only [Finset.sum_singleton, hcount, Nat.cast_ofNat] at hs
-  norm_num [exceptionCap, reservedPrimeBound] at hs ⊢
-  linarith
-
-theorem sum_unreserved {S : Finset ℕ} {w : ℕ → ℚ}
-    (hpos : ∀ z ∈ S, 0 < z) (hcard : S.card = 8)
-    (hB : (∑ z ∈ S, 1 / (z:ℚ)) ≤ 4 / 23067)
-    (hgen : ∀ z ∈ S, z ∉ ({10321,35311,212851}:Finset ℕ) →
-      w z ≤ 1098 / 1000 + (1500 / 10^10:ℚ) * z)
-    (hexc : ∀ z ∈ S, z ∈ ({10321,35311,212851}:Finset ℕ) → w z ≤ exceptionCap z) :
-    (∑ z ∈ S, w z / (z:ℚ)) ≤ unreservedPrimeBound := by
-  have hs := weighted_coefficient_sum S {10321,35311,212851} w exceptionCap
-    (1098 / 1000) (1500 / 10^10) (4 / 23067) hpos (by norm_num) hB
-    (by intro z hz; simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-        rcases hz with rfl | rfl | rfl <;> norm_num [exceptionCap]) hgen hexc
-  norm_num [hcard, exceptionCap, unreservedPrimeBound] at hs ⊢
-  exact hs
-
-theorem sum_many {S : Finset ℕ} {w : ℕ → ℚ}
-    (hpos : ∀ z ∈ S, 0 < z) (hcard : S.card ≤ 20)
-    (hB : (∑ z ∈ S, 1 / (z:ℚ)) ≤ 4 / 25164)
-    (hgen : ∀ z ∈ S, z ≠ 6841 → w z ≤ 1123 / 1000 + (1800 / 10^10:ℚ) * z)
-    (hexc : w 6841 ≤ 4778129 / 4194304) :
-    (∑ z ∈ S, w z / (z:ℚ)) ≤ manyPrimeBound := by
-  have hs := weighted_coefficient_sum S {6841} w exceptionCap
-    (1123 / 1000) (1800 / 10^10) (4 / 25164) hpos (by norm_num) hB
-    (by intro z hz; simp only [Finset.mem_singleton] at hz; subst z; norm_num [exceptionCap])
-    (by intro z hz hn; exact hgen z hz (by simpa using hn))
-    (by intro z hz he; simp only [Finset.mem_singleton] at he; subst z
-        simpa [exceptionCap] using hexc)
-  have hcount : (S.card:ℚ) ≤ 20 := by exact_mod_cast hcard
-  norm_num [exceptionCap, manyPrimeBound] at hs ⊢
-  linarith
 
 end E1052ThickAggregation
 

@@ -14,7 +14,6 @@ of oeis-a342678), or one factor has a single digit ≥ 5, which forces every dig
 with a nonzero digit at a fixed offset (rare by a block count), or n has no digit 9 (rare).
 -/
 
-
 namespace LM
 
 open Finset
@@ -57,7 +56,6 @@ lemma sum_powerset_split (U V : Finset ℕ) (hUV : U ⊆ V) (F : Finset ℕ → 
     ext y
     by_cases hy : y ∈ U <;> simp [hy]
   · intro x _; rfl
-
 
 lemma FL (U : ℕ → Finset ℕ) (g : ℕ → Finset ℕ → ℝ) (P : Finset ℕ) :
     ∀ V : Finset ℕ, (∀ b ∈ P, U b ⊆ V) → (P : Set ℕ).PairwiseDisjoint U →
@@ -120,7 +118,6 @@ lemma FL (U : ℕ → Finset ℕ) (g : ℕ → Finset ℕ → ℝ) (P : Finset �
     have h2 : (0:ℝ) < 2 ^ (U j).card := by positivity
     field_simp
 
-
 def blk (T : Finset ℕ) (b : ℕ) : Finset ℕ := T.image (fun t => b + t)
 
 def cntP (T P S : Finset ℕ) : ℕ := (P.filter (fun b => blk T b ⊆ S)).card
@@ -173,7 +170,6 @@ lemma mgf_class (T P : Finset ℕ) (M : ℕ) (θ : ℝ)
   congr 2
   field_simp
 
-
 lemma color_exists (T : Finset ℕ) (N : ℕ) : ∃ col : ℕ → ℕ, (∀ b, col b < T.card * T.card + 1) ∧
     ∀ b < N, ∀ b' < N, b ≠ b' → col b = col b' → ∀ t ∈ T, ∀ t' ∈ T, b + t ≠ b' + t' := by
   induction N with
@@ -218,7 +214,6 @@ lemma color_exists (T : Finset ℕ) (N : ℕ) : ∃ col : ℕ → ℕ, (∀ b, c
           rw [this, hcc]
         · rw [Function.update_of_ne h1, Function.update_of_ne h2] at hcc
           exact hprop b (by omega) b' (by omega) hne hcc t ht t' ht'
-
 
 def Nc (T : Finset ℕ) (M : ℕ) (S : Finset ℕ) : ℕ := ((range M).filter (fun b => blk T b ⊆ S)).card
 
@@ -343,7 +338,6 @@ lemma chernoff (T : Finset ℕ) (M a v g : ℕ) (z : ℝ) (hz1 : 1 ≤ z) (hv : 
     _ ≤ ∑ c ∈ range D, (2 ^ M / z ^ e : ℝ) := Finset.sum_le_sum hclass
     _ = _ := by simp
 
-
 noncomputable def rho (x : ℝ) (v : ℕ) : ℝ := (1 + x) / x ^ ((v : ℝ)⁻¹)
 
 lemma rho_pow (x : ℝ) (v : ℕ) (hx : 0 < x) (hv : 1 ≤ v) : (rho x v) ^ v = (1 + x) ^ v / x := by
@@ -386,7 +380,6 @@ lemma small_count (M v : ℕ) (hv : 1 ≤ v) (x : ℝ) (hx0 : 0 < x) (hx1 : x �
     rw [div_eq_inv_mul]
   rw [this, le_div_iff₀ hpos]
   exact h1
-
 
 def BadS (M k v : ℕ) : Finset (Finset ℕ) :=
   (range M).powerset.filter (fun S => ∃ T ∈ powersetCard k (range M), M ≤ v * Nc T M S)
@@ -461,7 +454,6 @@ lemma sizes {S A B : Finset ℕ} {M k v : ℕ} (hS : S ∈ (range M).powerset) (
       rw [add_comm]; exact this
   have : v * B.card ≤ v * Nc T M S := Nat.mul_le_mul_left _ hB
   omega
-
 
 lemma small3_card (M : ℕ) (hM : 1 ≤ M) :
     ((range M).powerset.filter (fun A => A.card ≤ 3)).card ≤ 4 * M ^ 3 := by
@@ -550,7 +542,6 @@ lemma sumsets_card (M : ℕ) (hM : 1 ≤ M) :
     rw [sq]; exact mul_le_mul hY2' hY2' (by positivity) (by unfold rho; positivity)
   linarith
 
-
 open Filter Topology in
 lemma tail_tendsto (k L : ℕ) (hL : 1 ≤ L) (z : ℝ) (hz : 1 < z) (C : ℝ) (hC : 0 ≤ C) :
     Tendsto (fun M : ℕ => (M : ℝ) ^ k * C / z ^ (M / L)) atTop (𝓝 0) := by
@@ -577,78 +568,12 @@ lemma tail_tendsto (k L : ℕ) (hL : 1 ≤ L) (z : ℝ) (hz : 1 < z) (C : ℝ) (
         mul_le_mul_of_nonneg_left h1 (by positivity)
       _ = _ := by ring
 
-
 lemma rho1_lt : rho (1 / 2) 3 < 19 / 10 :=
   rho_lt _ _ (by norm_num) (by norm_num) _ (by norm_num) (by norm_num)
 
 lemma rho2_lt : rho (1 / 11) 12 < 7 / 5 :=
   rho_lt _ _ (by norm_num) (by norm_num) _ (by norm_num) (by norm_num)
 
-open Filter Topology in
-lemma sumsets_small :
-    Tendsto (fun M : ℕ => ((SumSets M).card : ℝ) / 2 ^ M) atTop (𝓝 0) := by
-  set z : ℝ := 101 / 100 with hz
-  have hz1 : 1 < z := by rw [hz]; norm_num
-  have hc1 : 1 + (z ^ (2 * 3 + 1) - 1) / 2 ^ 2 ≤ z ^ 2 := by rw [hz]; norm_num
-  have hc2 : 1 + (z ^ (1 * 12 + 1) - 1) / 2 ^ 4 ≤ z ^ 1 := by rw [hz]; norm_num
-  have hT1 := tail_tendsto 2 15 (by norm_num) z hz1 5 (by norm_num)
-  have hT2 := tail_tendsto 4 204 (by norm_num) z hz1 17 (by norm_num)
-  have hT3 := (tendsto_pow_const_mul_const_pow_of_abs_lt_one 3 (r := (19 / 20 : ℝ))
-    (by rw [abs_of_pos (by norm_num)]; norm_num)).const_mul 8
-  have hT4 := tendsto_pow_atTop_nhds_zero_of_lt_one (r := (49 / 50 : ℝ)) (by norm_num) (by norm_num)
-  have hsum := ((hT1.add hT2).add hT3).add hT4
-  have hsum' : Tendsto (fun M : ℕ => (M : ℝ) ^ 2 * 5 / z ^ (M / 15) + (M : ℝ) ^ 4 * 17 / z ^ (M / 204)
-      + 8 * ((M : ℝ) ^ 3 * (19 / 20) ^ M) + (49 / 50) ^ M) atTop (𝓝 0) := by
-    simpa using hsum
-  refine squeeze_zero' ?_ ?_ hsum'
-  · filter_upwards with M; positivity
-  · filter_upwards [eventually_ge_atTop 1] with M hM
-    have h2 : (0:ℝ) < 2 ^ M := by positivity
-    have hs := sumsets_card M hM
-    have b1 := bad_card M 2 3 2 1 z hz1.le (by norm_num) (by norm_num) hc1
-    have b2 := bad_card M 4 12 1 1 z hz1.le (by norm_num) (by norm_num) hc2
-    have e1 : 1 * M / (3 * (2 * 2 + 1)) = M / 15 := by omega
-    have e2 : 1 * M / (12 * (4 * 4 + 1)) = M / 204 := by omega
-    rw [e1] at b1
-    rw [e2] at b2
-    have hch1 : (M.choose 2 : ℝ) ≤ (M : ℝ) ^ 2 := by exact_mod_cast Nat.choose_le_pow M 2
-    have hch2 : (M.choose 4 : ℝ) ≤ (M : ℝ) ^ 4 := by exact_mod_cast Nat.choose_le_pow M 4
-    have hzp1 : (0:ℝ) < z ^ (M / 15) := by positivity
-    have hzp2 : (0:ℝ) < z ^ (M / 204) := by positivity
-    have f1 : ((BadS M 2 3).card : ℝ) ≤ ((M : ℝ) ^ 2 * 5 / z ^ (M / 15)) * 2 ^ M := by
-      refine b1.trans ?_
-      push_cast
-      have : (M.choose 2 : ℝ) * (5 * (2 ^ M / z ^ (M / 15))) =
-          (M.choose 2 : ℝ) * 5 / z ^ (M / 15) * 2 ^ M := by
-        field_simp
-      rw [this]
-      gcongr
-    have f2 : ((BadS M 4 12).card : ℝ) ≤ ((M : ℝ) ^ 4 * 17 / z ^ (M / 204)) * 2 ^ M := by
-      refine b2.trans ?_
-      push_cast
-      have : (M.choose 4 : ℝ) * (17 * (2 ^ M / z ^ (M / 204))) =
-          (M.choose 4 : ℝ) * 17 / z ^ (M / 204) * 2 ^ M := by
-        field_simp
-      rw [this]
-      gcongr
-    have f3 : 8 * (M : ℝ) ^ 3 * (rho (1 / 2) 3) ^ M ≤ 8 * ((M : ℝ) ^ 3 * (19 / 20) ^ M) * 2 ^ M := by
-      have h0 : 0 ≤ rho (1 / 2) 3 := by unfold rho; positivity
-      have : (rho (1 / 2) 3) ^ M ≤ (19 / 10) ^ M := pow_le_pow_left₀ h0 rho1_lt.le M
-      have h19 : ((19:ℝ) / 10) ^ M = (19 / 20) ^ M * 2 ^ M := by rw [← mul_pow]; norm_num
-      rw [h19] at this
-      calc 8 * (M : ℝ) ^ 3 * (rho (1 / 2) 3) ^ M ≤ 8 * (M : ℝ) ^ 3 * ((19 / 20) ^ M * 2 ^ M) :=
-            mul_le_mul_of_nonneg_left this (by positivity)
-        _ = _ := by ring
-    have f4 : ((rho (1 / 11) 12) ^ M) ^ 2 ≤ (49 / 50) ^ M * 2 ^ M := by
-      have h0 : 0 ≤ rho (1 / 11) 12 := by unfold rho; positivity
-      have h1 : (rho (1 / 11) 12) ^ 2 ≤ (7 / 5) ^ 2 := pow_le_pow_left₀ h0 rho2_lt.le 2
-      have h2' : ((rho (1 / 11) 12) ^ 2) ^ M ≤ ((7 / 5 : ℝ) ^ 2) ^ M := pow_le_pow_left₀ (by positivity) h1 M
-      have : ((rho (1 / 11) 12) ^ M) ^ 2 = ((rho (1 / 11) 12) ^ 2) ^ M := by ring
-      rw [this]
-      refine h2'.trans (le_of_eq ?_)
-      rw [← mul_pow]; norm_num
-    rw [div_le_iff₀ h2]
-    nlinarith [hs, f1, f2, f3, f4]
 open Finset OMA.S_oeis_a342676
 
 def D (n p : ℕ) : ℕ := n / 10 ^ p % 10
@@ -1463,7 +1388,6 @@ lemma a_lower (N M : ℕ) (hN : N < 10 ^ M) :
   have c6 : 9 * N ≤ 10 * (a N + (Bad M).card + 2) + 10 := by omega
   have c7 : (9 : ℝ) * N ≤ 10 * ((a N : ℝ) + ((Bad M).card : ℝ) + 2) + 10 := by exact_mod_cast c6
   linarith
-
 
 end LM
 
