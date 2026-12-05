@@ -28,17 +28,15 @@ private lemma floor_derangements (n : ℕ) :
     field
   rw [polynomial, iteratedDeriv_eq_iterate, Real.iter_deriv_exp, sub_zero] at remainder
   have hp : (n.factorial : ℝ) ≠ 0 := by positivity
-  let error : ℝ := Real.exp t * ((n.factorial : ℝ) / (n+1).factorial)
+  let error : ℝ := Real.exp t / (n+1)
   have positive : 0 < error := by dsimp [error]; positivity
-  have small : error < 1 := by
-    have bound : (n.factorial : ℝ) / (n+1).factorial ≤ 1 := (div_le_one (by positivity)).2
-      (by exact_mod_cast Nat.factorial_le (Nat.le_succ n))
-    exact (mul_lt_mul_of_pos_right (Real.exp_lt_one_iff.2 ht.2) (by positivity)).trans_le
-      (by simpa using bound)
+  have small : error < 1 := (div_lt_one (by positivity)).2 (by
+    linarith [Real.exp_lt_one_iff.2 ht.2, n.cast_nonneg (α := ℝ)])
   have scaled : Real.exp (-1) * n.factorial - numDerangements n = (-1 : ℝ) ^ (n+1) * error := by
-    rw [← div_mul_cancel₀ (numDerangements n : ℝ) hp, ← sub_mul, remainder]
+    rw [← div_mul_cancel₀ (numDerangements n : ℝ) hp, ← sub_mul, remainder, Nat.factorial_succ]
+    push_cast
     dsimp [error]
-    ring
+    field_simp [hp]
   rw [div_eq_mul_inv, ← Real.exp_neg]
   apply Int.floor_eq_iff.2
   by_cases he : Even n
