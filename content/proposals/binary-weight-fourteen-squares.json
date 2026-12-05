@@ -1,0 +1,26 @@
+{
+  "id": "binary-weight-fourteen-squares",
+  "title": "Finiteness of odd integers of binary weight fourteen whose squares also have weight fourteen",
+  "statement": "For a positive integer $n$, let $s_2(n)$ be the number of ones in its base-two expansion. Is the set of odd positive integers $n$ satisfying $s_2(n)=s_2(n^2)=14$ finite? Conjecture 1 of Aloui and coauthors predicts finiteness.",
+  "why_open": "Aloui and coauthors left weight 14 open in Conjecture 1 after proving finiteness at weights 9, 10 and 11. Since this proposal was filed, a computer-assisted finiteness argument has been made publicly available for independent review. Lean checks the reduction to six cases, and exact computations accompany their exclusions. Full Lean verification and external review of that deduction remain outstanding. The A261593 catalogue entry concerns weights 9 and 10.",
+  "references": [
+    "https://arxiv.org/abs/2203.05451",
+    "https://doi.org/10.1016/j.tcs.2022.10.018",
+    "https://github.com/lefttosolve2/open-math-agents/pull/158807",
+    "https://github.com/SantaDemolisher/open-math-agents/tree/7aad8255b77ee9bba2e90832e49acb0a7a53436d/research/binary-square-weights"
+  ],
+  "fields": [
+    "Number Theory",
+    "Combinatorics"
+  ],
+  "authors": [
+    "Karam Aloui",
+    "Damien Jamet",
+    "Hajime Kaneko",
+    "Steffen Kopecki",
+    "Pierre Popoli",
+    "Thomas Stoll"
+  ],
+  "year": 2022,
+  "proposer": "SantaDemolisher"
+}
