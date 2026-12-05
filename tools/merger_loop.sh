@@ -851,9 +851,10 @@ verdict() {  # $1 run id, $2 head sha, $3 attempt, $4 url, $5 old (1/0), $6 slot
       *) return 1 ;;
     esac
   fi
-  local VT0; VT0=$(date +%s)
+  local VT0 verdict_timeout=1200
+  VT0=$(date +%s)
   ( cd "$W" && VERDICT_MODE="$MODE" OMA_GONE_DIR="$ROOT/gone-prs" RELINT="$W/relint.json" RUN_ID="$ID" RUN_ATTEMPT="$ATT" HEAD_SHA="$SHA" RUN_URL="$URL" REMERGE="$RM" \
-      OMA_SITE_YIELD_DIR="$ROOT/siteyield" timeout 1200 bash "$B/tools/verdict_one.sh" ) > "$W/log.txt" 2>&1
+      OMA_SITE_YIELD_DIR="$ROOT/siteyield" OMA_VERDICT_DEADLINE=$((VT0 + verdict_timeout)) timeout "$verdict_timeout" bash "$B/tools/verdict_one.sh" ) > "$W/log.txt" 2>&1
   local RC=$? SUM VT; VT=$(( $(date +%s) - VT0 ))
   # GitHub health for the dispatcher's back-off (tools/merger_backoff.sh)
   if declare -F github_backoff_record >/dev/null; then github_backoff_record "$RC" "$W/log.txt" || true; fi
