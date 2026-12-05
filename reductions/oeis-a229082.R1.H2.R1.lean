@@ -25,6 +25,15 @@ def H2 : Prop := ∀ (n : ℕ) (hn : 45 < n), n % 3 = 2 →
     B.IsChain (fun x y => (2 * (x.val ^ 2 + y.val) + 1).Prime) ∧
     B.head? = some ⟨2, by omega⟩ ∧ B.getLast? = some ⟨1, by omega⟩
 
+lemma nonzero_residue (one : H1) (two : H2) (n : ℕ) (hn : 45 < n)
+    (h : n % 3 ≠ 0) :
+  ∃ B : List (Fin (n + 1)),
+    B.Nodup ∧ (∀ x, x ∈ B ↔ ¬ 3 ∣ x.val) ∧
+    B.IsChain (fun x y => (2 * (x.val ^ 2 + y.val) + 1).Prime) ∧
+    B.head? = some ⟨2, by omega⟩ ∧ B.getLast? = some ⟨1, by omega⟩ := by
+  have residues : n % 3 = 1 ∨ n % 3 = 2 := by omega
+  exact residues.elim (one n hn) (two n hn)
+
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 4000000 in
 /-- Each explicit path is checked for coverage, distinctness, primality and endpoints. -/
@@ -163,15 +172,6 @@ lemma finite_paths (n : ℕ) (hn : 2 ≤ n) (bound : n ≤ 45) (hne : n ≠ 4) :
   · subst n
     exact ⟨[2, 35, 40, 26, 43, 34, 22, 41, 25, 23, 29, 38, 37, 7, 16, 44, 28, 19, 32, 31, 14, 8, 17, 11, 10, 13, 20, 4, 5, 1], by decide +kernel⟩
   interval_cases n <;> omega
-
-lemma nonzero_residue (one : H1) (two : H2) (n : ℕ) (hn : 45 < n)
-    (h : n % 3 ≠ 0) :
-  ∃ B : List (Fin (n + 1)),
-    B.Nodup ∧ (∀ x, x ∈ B ↔ ¬ 3 ∣ x.val) ∧
-    B.IsChain (fun x y => (2 * (x.val ^ 2 + y.val) + 1).Prime) ∧
-    B.head? = some ⟨2, by omega⟩ ∧ B.getLast? = some ⟨1, by omega⟩ := by
-  have cases : n % 3 = 1 ∨ n % 3 = 2 := by omega
-  exact cases.elim (one n hn) (two n hn)
 
 /-- The only vertex outside the image of `Fin.castSucc` is the new upper endpoint. -/
 lemma extend_across_multiple (n : ℕ) (hn : 2 ≤ n) (hd : 3 ∣ n + 1)
