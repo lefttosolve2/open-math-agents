@@ -76,25 +76,10 @@ lemma G_closed (N : ℕ) : 12 * G N = N ^ 2 + 6 * N + K (N % 6) := by
       have ihM := ih M (by omega)
       have hd : (M + 3) / 2 * 2 + (M + 3) % 2 = M + 3 := by omega
       have hp : (M + 3) % 2 < 2 := Nat.mod_lt _ (by norm_num)
-      rcases (by omega : M % 6 = 0 ∨ M % 6 = 1 ∨ M % 6 = 2 ∨ M % 6 = 3 ∨ M % 6 = 4 ∨ M % 6 = 5) with h0 | h0 | h0 | h0 | h0 | h0
-      · have e6 : (M + 3) % 6 = 3 := by omega
-        have e2 : (M + 3) % 2 = 1 := by omega
-        rw [h0] at ihM; rw [e6]; rw [e2] at hd; simp [K] at ihM ⊢; nlinarith
-      · have e6 : (M + 3) % 6 = 4 := by omega
-        have e2 : (M + 3) % 2 = 0 := by omega
-        rw [h0] at ihM; rw [e6]; rw [e2] at hd; simp [K] at ihM ⊢; nlinarith
-      · have e6 : (M + 3) % 6 = 5 := by omega
-        have e2 : (M + 3) % 2 = 1 := by omega
-        rw [h0] at ihM; rw [e6]; rw [e2] at hd; simp [K] at ihM ⊢; nlinarith
-      · have e6 : (M + 3) % 6 = 0 := by omega
-        have e2 : (M + 3) % 2 = 0 := by omega
-        rw [h0] at ihM; rw [e6]; rw [e2] at hd; simp [K] at ihM ⊢; nlinarith
-      · have e6 : (M + 3) % 6 = 1 := by omega
-        have e2 : (M + 3) % 2 = 1 := by omega
-        rw [h0] at ihM; rw [e6]; rw [e2] at hd; simp [K] at ihM ⊢; nlinarith
-      · have e6 : (M + 3) % 6 = 2 := by omega
-        have e2 : (M + 3) % 2 = 0 := by omega
-        rw [h0] at ihM; rw [e6]; rw [e2] at hd; simp [K] at ihM ⊢; nlinarith
+      obtain ⟨k, hk, h0⟩ : ∃ k, k < 6 ∧ M % 6 = k := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
+      have d1 : (M + 3) % 6 = (k + 3) % 6 := by omega
+      have d2 : (M + 3) % 2 = (k + 3) % 2 := by omega
+      interval_cases k <;> simp [K, d1, d2, h0] at ihM hd ⊢ <;> nlinarith
 
 lemma F_closed (N : ℕ) : 144 * S N = Fc N := by
   induction N using Nat.strong_induction_on with
@@ -110,103 +95,12 @@ lemma F_closed (N : ℕ) : 144 * S N = Fc N := by
       have hG := G_closed (M + 4)
       have e : 144 * (G (M + 4) + S M) = 12 * (12 * G (M + 4)) + 144 * S M := by ring
       rw [e, hG, ihM]
-      rcases (by omega : M % 12 = 0 ∨ M % 12 = 1 ∨ M % 12 = 2 ∨ M % 12 = 3 ∨ M % 12 = 4 ∨ M % 12 = 5 ∨ M % 12 = 6 ∨ M % 12 = 7 ∨ M % 12 = 8 ∨ M % 12 = 9 ∨ M % 12 = 10 ∨ M % 12 = 11) with h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0 | h0
-      · have e12 : (M + 4) % 12 = 4 := by omega
-        have e6 : (M + 4) % 6 = 4 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
-        have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
-      · have e12 : (M + 4) % 12 = 5 := by omega
-        have e6 : (M + 4) % 6 = 5 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
-        have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
-      · have e12 : (M + 4) % 12 = 6 := by omega
-        have e6 : (M + 4) % 6 = 0 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
-        have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
-      · have e12 : (M + 4) % 12 = 7 := by omega
-        have e6 : (M + 4) % 6 = 1 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
-        have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
-      · have e12 : (M + 4) % 12 = 8 := by omega
-        have e6 : (M + 4) % 6 = 2 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
-        have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
-      · have e12 : (M + 4) % 12 = 9 := by omega
-        have e6 : (M + 4) % 6 = 3 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
-        have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
-      · have e12 : (M + 4) % 12 = 10 := by omega
-        have e6 : (M + 4) % 6 = 4 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
-        have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
-      · have e12 : (M + 4) % 12 = 11 := by omega
-        have e6 : (M + 4) % 6 = 5 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
-        have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
-      · have e12 : (M + 4) % 12 = 0 := by omega
-        have e6 : (M + 4) % 6 = 0 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
-        have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
-      · have e12 : (M + 4) % 12 = 1 := by omega
-        have e6 : (M + 4) % 6 = 1 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
-        have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
-      · have e12 : (M + 4) % 12 = 2 := by omega
-        have e6 : (M + 4) % 6 = 2 := by omega
-        have e2 : (M + 4) % 2 = 0 := by omega
-        have e2' : M % 2 = 0 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
-      · have e12 : (M + 4) % 12 = 3 := by omega
-        have e6 : (M + 4) % 6 = 3 := by omega
-        have e2 : (M + 4) % 2 = 1 := by omega
-        have e2' : M % 2 = 1 := by omega
-        unfold Fc
-        rw [e12, e2, e6]
-        simp [Fc, L, K, h0, e2']
-        nlinarith
+      obtain ⟨k, hk, h0⟩ : ∃ k, k < 12 ∧ M % 12 = k := ⟨_, Nat.mod_lt _ (by norm_num), rfl⟩
+      have d1 : (M + 4) % 12 = (k + 4) % 12 := by omega
+      have d2 : (M + 4) % 6 = (k + 4) % 6 := by omega
+      have d3 : (M + 4) % 2 = (k + 4) % 2 := by omega
+      have d5 : M % 2 = k % 2 := by omega
+      interval_cases k <;> simp [Fc, L, K, d1, d2, d3, d5, h0] <;> ring
 
 lemma pow3_mod (n : ℕ) : 3 ^ (n + 1) % 12 = 3 ∨ 3 ^ (n + 1) % 12 = 9 := by
   induction n with

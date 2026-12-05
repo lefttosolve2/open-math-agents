@@ -73,62 +73,24 @@ theorem solution : type_of% @main := by
     rcases h1 with ⟨i, hi⟩ | hev
     · by_cases hodd : Even l.length
       · obtain ⟨j, hj⟩ := List.exists_mem_of_ne_nil l h0
-        obtain ⟨l1, l2, rfl⟩ := List.append_of_mem hj
-        have hnd := hl
-        rw [List.nodup_append, List.nodup_cons] at hnd
+        have hlen : 0 < l.length := List.length_pos_of_ne_nil h0
         apply trace_zero_of_conj (E j) _ (hsq j)
-        have c1 := conj_prod_neg (E j) (hsq j) (l1.map E) (by
-          intro y hy; obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hy
-          exact hanti' j k (fun h => hnd.2.2 k hk j List.mem_cons_self h.symm))
-        have c2 := conj_prod_neg (E j) (hsq j) (l2.map E) (by
-          intro y hy; obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hy
-          exact hanti' j k (fun h => hnd.2.1.1 (h ▸ hk)))
-        have e : E j * (List.map E (l1 ++ j :: l2)).prod * E j =
-            (E j * (l1.map E).prod * E j) * (E j * E j * E j) * (E j * (l2.map E).prod * E j) := by
-          simp only [List.map_append, List.map_cons, List.prod_append, List.prod_cons]
-          rw [show (E j * (l1.map E).prod * E j) * (E j * E j * E j) * (E j * (l2.map E).prod * E j)
-              = E j * (l1.map E).prod * (E j * E j) * E j * (E j * E j) * (l2.map E).prod * E j by
-              noncomm_ring, hsq]
-          noncomm_ring
-        rw [e, c1, c2, hsq, one_mul]
-        simp only [List.length_map, List.map_append, List.map_cons, List.prod_append,
-          List.prod_cons, smul_mul_assoc, mul_smul_comm, smul_smul]
-        rw [List.length_append, List.length_cons] at hodd
-        have hs : (-1 : ℂ) ^ (l2.length + l1.length) = -1 := by
-          rcases hodd with ⟨m, hm⟩
-          exact Odd.neg_one_pow ⟨m - 1, by omega⟩
-        rw [← pow_add, hs, neg_one_smul, mul_assoc]
+        rw [conj_mem E hsq hanti' l hl j hj]
+        rcases hodd with ⟨m, hm⟩
+        rw [show (-1 : ℂ) ^ (l.length - 1) = -1 from Odd.neg_one_pow ⟨m - 1, by omega⟩,
+          neg_one_smul]
       · apply trace_zero_of_conj (E i) _ (hsq i)
         rw [conj_prod_neg (E i) (hsq i) (l.map E) (by
           intro y hy; obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hy
           exact hanti' i k (fun h => hi (h ▸ hk))), List.length_map,
           Odd.neg_one_pow (Nat.not_even_iff_odd.1 hodd), neg_one_smul]
     · obtain ⟨j, hj⟩ := List.exists_mem_of_ne_nil l h0
-      obtain ⟨l1, l2, rfl⟩ := List.append_of_mem hj
-      have hnd := hl
-      rw [List.nodup_append, List.nodup_cons] at hnd
+      have hlen : 0 < l.length := List.length_pos_of_ne_nil h0
       apply trace_zero_of_conj (E j) _ (hsq j)
-      have c1 := conj_prod_neg (E j) (hsq j) (l1.map E) (by
-        intro y hy; obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hy
-        exact hanti' j k (fun h => hnd.2.2 k hk j List.mem_cons_self h.symm))
-      have c2 := conj_prod_neg (E j) (hsq j) (l2.map E) (by
-        intro y hy; obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hy
-        exact hanti' j k (fun h => hnd.2.1.1 (h ▸ hk)))
-      have e : E j * (List.map E (l1 ++ j :: l2)).prod * E j =
-          (E j * (l1.map E).prod * E j) * (E j * E j * E j) * (E j * (l2.map E).prod * E j) := by
-        simp only [List.map_append, List.map_cons, List.prod_append, List.prod_cons]
-        rw [show (E j * (l1.map E).prod * E j) * (E j * E j * E j) * (E j * (l2.map E).prod * E j)
-            = E j * (l1.map E).prod * (E j * E j) * E j * (E j * E j) * (l2.map E).prod * E j by
-            noncomm_ring, hsq]
-        noncomm_ring
-      rw [e, c1, c2, hsq, one_mul]
-      simp only [List.length_map, List.map_append, List.map_cons, List.prod_append,
-        List.prod_cons, smul_mul_assoc, mul_smul_comm, smul_smul]
-      rw [List.length_append, List.length_cons] at hev
-      have hs : (-1 : ℂ) ^ (l2.length + l1.length) = -1 := by
-        rcases hev with ⟨m, hm⟩
-        exact Odd.neg_one_pow ⟨m - 1, by omega⟩
-      rw [← pow_add, hs, neg_one_smul, mul_assoc]
+      rw [conj_mem E hsq hanti' l hl j hj]
+      rcases hev with ⟨m, hm⟩
+      rw [show (-1 : ℂ) ^ (l.length - 1) = -1 from Odd.neg_one_pow ⟨m - 1, by omega⟩,
+        neg_one_smul]
   · have hall : ∀ i, i ∈ l := fun i => by
       by_contra hi
       exact h1 (Or.inl ⟨i, hi⟩)
