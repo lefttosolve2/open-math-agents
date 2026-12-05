@@ -468,108 +468,8 @@ set_option maxHeartbeats 2000000 in
 set_option maxRecDepth 200000 in
 lemma init_ok : checkInitAux 0 (cfg 0) initList = true := by decide
 
-lemma a_val_0 : a 0 = 1 := by
-  have h := checkInitAux_ok 0 initList init_ok 0 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_1 : a 1 = 2 := by
-  have h := checkInitAux_ok 0 initList init_ok 1 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_2 : a 2 = 4 := by
-  have h := checkInitAux_ok 0 initList init_ok 2 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_3 : a 3 = 11 := by
-  have h := checkInitAux_ok 0 initList init_ok 3 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_4 : a 4 = 17 := by
-  have h := checkInitAux_ok 0 initList init_ok 4 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_5 : a 5 = 46 := by
-  have h := checkInitAux_ok 0 initList init_ok 5 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_6 : a 6 = 70 := by
-  have h := checkInitAux_ok 0 initList init_ok 6 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_7 : a 7 = 190 := by
-  have h := checkInitAux_ok 0 initList init_ok 7 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_8 : a 8 = 284 := by
-  have h := checkInitAux_ok 0 initList init_ok 8 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_9 : a 9 = 763 := by
-  have h := checkInitAux_ok 0 initList init_ok 9 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_10 : a 10 = 1137 := by
-  have h := checkInitAux_ok 0 initList init_ok 10 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_11 : a 11 = 3070 := by
-  have h := checkInitAux_ok 0 initList init_ok 11 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_12 : a 12 = 4606 := by
-  have h := checkInitAux_ok 0 initList init_ok 12 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_13 : a 13 = 12286 := by
-  have h := checkInitAux_ok 0 initList init_ok 13 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_14 : a 14 = 18430 := by
-  have h := checkInitAux_ok 0 initList init_ok 14 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_15 : a 15 = 49150 := by
-  have h := checkInitAux_ok 0 initList init_ok 15 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_16 : a 16 = 73726 := by
-  have h := checkInitAux_ok 0 initList init_ok 16 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_17 : a 17 = 196606 := by
-  have h := checkInitAux_ok 0 initList init_ok 17 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_18 : a 18 = 294910 := by
-  have h := checkInitAux_ok 0 initList init_ok 18 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_19 : a 19 = 786430 := by
-  have h := checkInitAux_ok 0 initList init_ok 19 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_20 : a 20 = 1179646 := by
-  have h := checkInitAux_ok 0 initList init_ok 20 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_21 : a 21 = 3145726 := by
-  have h := checkInitAux_ok 0 initList init_ok 21 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_22 : a 22 = 4718590 := by
-  have h := checkInitAux_ok 0 initList init_ok 22 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_23 : a 23 = 12582910 := by
-  have h := checkInitAux_ok 0 initList init_ok 23 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_24 : a 24 = 18874366 := by
-  have h := checkInitAux_ok 0 initList init_ok 24 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_25 : a 25 = 50331646 := by
-  have h := checkInitAux_ok 0 initList init_ok 25 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_26 : a 26 = 75497470 := by
-  have h := checkInitAux_ok 0 initList init_ok 26 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_27 : a 27 = 201326590 := by
-  have h := checkInitAux_ok 0 initList init_ok 27 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_28 : a 28 = 301989886 := by
-  have h := checkInitAux_ok 0 initList init_ok 28 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_29 : a 29 = 805306366 := by
-  have h := checkInitAux_ok 0 initList init_ok 29 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_30 : a 30 = 1207959548 := by
-  have h := checkInitAux_ok 0 initList init_ok 30 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_31 : a 31 = 3221225471 := by
-  have h := checkInitAux_ok 0 initList init_ok 31 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_32 : a 32 = 4831838207 := by
-  have h := checkInitAux_ok 0 initList init_ok 32 (by decide)
-  simpa [initList, lookupL] using h
-lemma a_val_33 : a 33 = 12884901887 := by
-  have h := checkInitAux_ok 0 initList init_ok 33 (by decide)
-  simpa [initList, lookupL] using h
+lemma a_val {i : ℕ} (h : i < 34) : a i = lookupL initList i 0 := by
+  simpa using checkInitAux_ok 0 initList init_ok i (by simpa [initList] using h)
 
 -- 3. Moving right-front triangle T_5
 def evalTri (tr : List (List Bool)) (dx y : ℤ) : Bool :=
@@ -838,7 +738,7 @@ lemma gf_claim :
   simp only [map_add, coeff_C_mul]
   simp only [coeff_mul_X_pow', coeff_X_pow, s, coeff_mk]
   by_cases hn : n ≤ 33
-  · interval_cases n <;> norm_num [a_val_0, a_val_1, a_val_2, a_val_3, a_val_4, a_val_5, a_val_6, a_val_7, a_val_8, a_val_9, a_val_10, a_val_11, a_val_12, a_val_13, a_val_14, a_val_15, a_val_16, a_val_17, a_val_18, a_val_19, a_val_20, a_val_21, a_val_22, a_val_23, a_val_24, a_val_25, a_val_26, a_val_27, a_val_28, a_val_29, a_val_30, a_val_31, a_val_32, a_val_33]
+  · interval_cases n <;> norm_num [a_val, initList, lookupL]
   · have hrec := rec_claim n (by omega)
     simp [show n ≠ 0 by omega, show n ≠ 1 by omega, show n ≠ 2 by omega, show n ≠ 3 by omega, show n ≠ 4 by omega, show n ≠ 5 by omega, show n ≠ 7 by omega, show n ≠ 8 by omega, show n ≠ 9 by omega, show n ≠ 10 by omega, show n ≠ 11 by omega, show n ≠ 12 by omega, show n ≠ 13 by omega, show n ≠ 30 by omega, show n ≠ 31 by omega, show n ≠ 32 by omega, show n ≠ 33 by omega, show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega]
     linarith
