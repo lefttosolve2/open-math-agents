@@ -5,8 +5,6 @@ import Mathlib
 Credit: @ECqwq. The weighted inclusion-exclusion theorem is from Mathlib.
 -/
 
-namespace TatamiProof
-
 open OMA.S_mo_103165
 
 lemma covered (region s : Finset Cell) :
@@ -22,13 +20,12 @@ lemma covered (region s : Finset Cell) :
     change _ ↔ m ∈ ((missing region p)ᶜ ∩ _)
     simp [missing]
 
-end TatamiProof
 
 open OMA.S_mo_103165
 
 theorem OMA.solution : type_of% @OMA.S_mo_103165.main := by
   classical
   intro region A inst w
-  rw [tatami, TatamiProof.covered]
+  rw [tatami, covered]
   exact Finset.inclusion_exclusion_sum_inf_compl (squares region)
     (missing region) (weight w)
