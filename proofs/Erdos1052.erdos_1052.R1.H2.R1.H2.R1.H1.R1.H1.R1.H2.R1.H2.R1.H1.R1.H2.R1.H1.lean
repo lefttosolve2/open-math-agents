@@ -100,29 +100,19 @@ open scoped BigOperators
 namespace SparsePairActual
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 (facts)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7 (setup7)
-set_option maxRecDepth 5000 in
 abbrev Q : ℕ := 67280421310721
-set_option maxRecDepth 5000 in
 abbrev T : ℕ := 4000000000
-set_option maxRecDepth 5000 in
 abbrev smallCore : Finset ℕ := {3,5,7,19,31,223,607,3967,7933,19423}
-set_option maxRecDepth 5000 in
 abbrev slots : Finset ℕ := {223,7933,19423}
-set_option maxRecDepth 5000 in
 abbrev ratio (s : Finset ℕ) : ℚ := ∏ p∈s, (1+1/(p:ℚ))
-set_option maxRecDepth 5000 in
 noncomputable def freeSlots (X : Finset ℕ) : Finset ℕ := (slots∪X).filter (fun r => ∀ p∈X, ¬r∣p+1)
 
-set_option maxRecDepth 5000 in
 theorem core_value : ratio smallCore = 68719476736/34360432957 := by norm_num [ratio,smallCore,Finset.prod_insert]
-set_option maxRecDepth 5000 in
 theorem coreData : ∀ p∈smallCore, Nat.Prime p ∧ p≠2 ∧ p<49468 := by
   intro p hp
   simp only [smallCore, Finset.mem_insert, Finset.mem_singleton] at hp
   rcases hp with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> norm_num
-set_option maxRecDepth 5000 in
 private theorem live_in : slots⊆smallCore := by decide
-set_option maxRecDepth 5000 in
 private theorem spent : ∀ r∈smallCore, r∉slots → ∃ p ∈ smallCore, r∣p+1 := by
   intro r hr h
   simp only [smallCore,Finset.mem_insert,Finset.mem_singleton] at hr
@@ -137,7 +127,6 @@ private theorem spent : ∀ r∈smallCore, r∉slots → ∃ p ∈ smallCore, r�
     | exact ⟨7933,by decide,by decide⟩
 
 /- Extract the exact rational balance used by the path argument, as in #43304. -/
-set_option maxRecDepth 5000 in
 theorem exact_balance {a K K' : ℕ} {P : Finset ℕ} (hK : 0<K)
     (hpos : ∀p∈P,0<p)
     (E : (2 ^ a + 1) * K' * ∏ p ∈ P, (p + 1) = 2 ^ (a + 1) * K * ∏ p ∈ P, p) :
@@ -163,7 +152,6 @@ theorem exact_balance {a K K' : ℕ} {P : Finset ℕ} (hK : 0<K)
   linarith
 
 /- Finite-support interface used by the final exhaustive check. -/
-set_option maxRecDepth 5000 in
 def CheckedLow (y : ℕ) : Prop :=
   ∀ X : Finset ℕ,
     (∀ q∈X, q.Prime ∧ 49468≤q ∧ q≤T ∧ q%3=1) →
@@ -175,7 +163,6 @@ def CheckedLow (y : ℕ) : Prop :=
     (68719476736/34360432957:ℚ)*ratio X ≤ 2/(1+(if y=137089 then 9/1000000000 else 14/10000000 : ℚ)) ∧
       (freeSlots X).card ≤ (if y=137089 then 9 else 6)
 
-set_option maxRecDepth 5000 in
 def TailFor (y : ℕ) : Prop :=
   ∀ H F : Finset ℕ,
     (∀p∈H, p.Prime ∧ p≠2 ∧ T<p) →
@@ -187,7 +174,6 @@ def TailFor (y : ℕ) : Prop :=
 
 /- An ordinary supplier used by a lower successor is unavailable across the cut.
 Each nonroot chooses one used ordinary supplier, and the chosen suppliers are distinct. -/
-set_option maxRecDepth 5000 in
 theorem free_card (X : Finset ℕ)
     (hu : ∀p∈X, ∀q∈X, ∀r∈slots∪X, r∣p+1 → r∣q+1 → p=q) :
     (freeSlots X).card ≤ 3+(X.filter (fun p => ∀r∈slots∪X, ¬r∣p+1)).card := by
@@ -226,7 +212,6 @@ end SparsePairActual
 namespace SparsePairActual
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 (facts)
 
-set_option maxRecDepth 5000 in
 theorem state_excluded {a K K' y : ℕ} {P : Finset ℕ}
     (hy : y=137089 ∨ y=274177)
     (hp : ∀p∈P,p.Prime ∧ p≠2) (sep : ∀p∈P,p≠Q ∧ p≠y)
@@ -493,19 +478,11 @@ theorem catalogue_of_check {y bank : ℕ} {X : Finset ℕ} {cat ds : List ℕ}
 
 -- Generated numerical closures
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 abbrev cat137089 : List ℕ := [63463,131071,155383,274177,524287,1015423,1048573,4194271,4386847,8123383,8662657,16777183,17325313,33554167,61141693,67108351,116916223,140379103,277205023,280758271,489131767,536866807,554410111,561516541,636452863,1073733343,1108813087,2147477503,2147483647]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 abbrev ds137089 : List ℕ := [223,7933,19423,63463,131071,137089,155383,274177,524287,1015423,1048573,4194271,4386847,8123383,8662657,16777183,17325313,33554167,61141693,67108351,116916223,140379103,277205023,280758271,489131767,536866807,554410111,561516541,636452863,1073733343,1108813087,2147477503,2147483647]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem ok137089 : (List.range 33).all (fun j => walk (leaf cat137089 275009978027558261161309479465648140848597714699896036493294501440932768632189288165) ds137089 (2^j)) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem closed137089 {X : Finset ℕ}
     (hp : ∀ q∈X, q.Prime ∧ 49468 ≤ q ∧ q ≤ cutoff ∧ q%3=1)
     (src : ∀ q∈X, ∀ r, r.Prime → r ≠ 2 → r ∣ q+1 → r=137089 ∨ r∈live ∨ r∈X)
@@ -514,19 +491,11 @@ theorem closed137089 {X : Finset ℕ}
   catalogue_of_check (ds:=ds137089) (by decide) (by decide) (by decide) (by decide) (by decide)
     ok137089 hp src sq
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 abbrev cat274177 : List ℕ := [63463,131071,155383,524287,1015423,1048573,4194271,8123383,8662657,16777183,17325313,33554167,67108351,116916223,277205023,489131767,536866807,554410111,636452863,1073733343,1108813087,2147477503,2147483647]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 abbrev ds274177 : List ℕ := [223,7933,19423,63463,131071,155383,274177,524287,1015423,1048573,4194271,8123383,8662657,16777183,17325313,33554167,67108351,116916223,277205023,489131767,536866807,554410111,636452863,1073733343,1108813087,2147477503,2147483647]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem ok274177 : (List.range 33).all (fun j => walk (leaf cat274177 21577687357174324376686636096513360684117135207387637920791247287474815) ds274177 (2^j)) = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem closed274177 {X : Finset ℕ}
     (hp : ∀ q∈X, q.Prime ∧ 49468 ≤ q ∧ q ≤ cutoff ∧ q%3=1)
     (src : ∀ q∈X, ∀ r, r.Prime → r ≠ 2 → r ∣ q+1 → r=274177 ∨ r∈live ∨ r∈X)
@@ -537,8 +506,6 @@ theorem closed274177 {X : Finset ℕ}
 
 
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1.Window1052
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem trial {p k : ℕ} (p2 : 2≤p) (root : p < (k+1)*(k+1))
     (ok : (List.range k).all (fun i => decide (¬i+2∣p)) = true) : p.Prime := by
   apply Nat.prime_def_le_sqrt.mpr ⟨p2,?_⟩
@@ -546,54 +513,22 @@ theorem trial {p k : ℕ} (p2 : 2≤p) (root : p < (k+1)*(k+1))
   have sk : p.sqrt < k+1 := Nat.sqrt_lt.mpr root
   have h := of_decide_eq_true (List.all_eq_true.mp ok (m-2) (List.mem_range.mpr (by omega)))
   simpa only [Nat.sub_add_cancel hm] using h
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr223 : Nat.Prime 223 := pairPrime223
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr7933 : Nat.Prime 7933 := pairPrime7933
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr19423 : Nat.Prime 19423 := pairPrime19423
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr131071 : Nat.Prime 131071 := pairPrime131071
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr155383 : Nat.Prime 155383 := pairPrime155383
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr274177 : Nat.Prime 274177 := trial (k:=523) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr524287 : Nat.Prime 524287 := pairPrime524287
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr1015423 : Nat.Prime 1015423 := pairPrime1015423
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr1048573 : Nat.Prime 1048573 := pairPrime1048573
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr4194271 : Nat.Prime 4194271 := trial (k:=2047) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr4386847 : Nat.Prime 4386847 := trial (k:=2094) (by decide) (by decide) (by decide +kernel)
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr8662657 : Nat.Prime 8662657 := pairPrime8662657
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr33554167 : Nat.Prime 33554167 := pairPrime33554167
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr67108351 : Nat.Prime 67108351 := pairPrime67108351
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem pr280758271 : Nat.Prime 280758271 := trial (k:=16755) (by decide) (by decide) (by decide +kernel)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem weight137089 {X : Finset ℕ}
     (sub : ∀q∈X, q∈cat137089)
     (src : ∀ q∈X, ∀r:ℕ, r.Prime → r≠2 → r∣q+1 → r=137089 ∨ r∈live ∨ r∈X)
@@ -749,8 +684,6 @@ theorem weight137089 {X : Finset ℕ}
     ·
       exact absent [63463,131071] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; rcases h with rfl|rfl <;> assumption) (by decide)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem weight274177 {X : Finset ℕ}
     (sub : ∀q∈X, q∈cat274177)
     (src : ∀ q∈X, ∀r:ℕ, r.Prime → r≠2 → r∣q+1 → r=274177 ∨ r∈live ∨ r∈X)
@@ -811,8 +744,6 @@ theorem weight274177 {X : Finset ℕ}
     exact absent [63463] (by intro p h; simp only [List.mem_cons,List.not_mem_nil,or_false] at h; subst p; assumption) (by decide)
 
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem root_count {y k : ℕ} {X : Finset ℕ} {cat roots deps : List ℕ}
     (sub : ∀q∈X,q∈cat)
     (src : ∀q∈X, ∀r:ℕ,r.Prime → r≠2 → r∣q+1 → r=y ∨ r∈live ∨ r∈X)
@@ -828,8 +759,6 @@ theorem root_count {y k : ℕ} {X : Finset ℕ} {cat roots deps : List ℕ}
   · have rx := ((src p hx r (pr r hr) (ok r hr).1 hd).resolve_left (ok r hr).2)
     exact (free r (Finset.mem_union.mpr rx) hd).elim
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem roots137089 {X : Finset ℕ} (sub : ∀q∈X,q∈cat137089)
     (src : ∀q∈X, ∀r:ℕ,r.Prime → r≠2 → r∣q+1 → r=137089 ∨ r∈live ∨ r∈X) :
     (X.filter (fun p => ∀r∈live∪X, ¬r∣p+1)).card ≤ 6 := by
@@ -838,8 +767,6 @@ theorem roots137089 {X : Finset ℕ} (sub : ∀q∈X,q∈cat137089)
   simp only [List.mem_cons,List.not_mem_nil,or_false] at hr
   rcases hr with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> first | exact pr223 | exact pr7933 | exact pr19423 | exact pr131071 | exact pr524287 | exact pr1015423 | exact pr1048573 | exact pr4194271 | exact pr4386847 | exact pr8662657 | exact pr33554167 | exact pr67108351 | exact pr280758271
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 5000000 in
 theorem roots274177 {X : Finset ℕ} (sub : ∀q∈X,q∈cat274177)
     (src : ∀q∈X, ∀r:ℕ,r.Prime → r≠2 → r∣q+1 → r=274177 ∨ r∈live ∨ r∈X) :
     (X.filter (fun p => ∀r∈live∪X, ¬r∣p+1)).card ≤ 3 := by
@@ -873,8 +800,6 @@ end SparsePairFinite
 namespace SparsePairActual
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1 (prime_67280421310721)
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 1600000 in
 theorem tail_for {y : ℕ} (hy : y=137089 ∨ y=274177) : TailFor y := by
   intro H F hH hF cover uniq
   let count : ℕ := if y=137089 then 9 else 6
@@ -900,8 +825,6 @@ namespace SparsePairActual
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1.Erdos1052C7 (setup7)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1 (prime_67280421310721 required_divisor)
 
-set_option maxRecDepth 5000 in
-set_option maxHeartbeats 1600000 in
 theorem public_of_bounds (h137 : CheckedLow 137089) (h274 : CheckedLow 274177) :
     OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H2_R1_H2_R1_H1_R1_H2_R1.H1 := by
   refine ⟨0,?_⟩
