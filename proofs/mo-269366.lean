@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_269366
-import Mathlib
 
 /-!
 Taking `b = a` gives `a = min a a ≤ a + a ≤ max a a = a`, so `a + a = a` and hence `a = 0`,
@@ -14,6 +13,6 @@ theorem OMA.solution : type_of% @OMA.S_mo_269366.main := by
   obtain ⟨h1, h2⟩ := h a a
   rw [min_self] at h1
   rw [max_self] at h2
-  have he : add a a = a := le_antisymm h2 h1
+  have he := le_antisymm h2 h1
   have := congrFun (congrArg Subtype.val he) ⟨0, hk⟩
-  simp [add, a] at this
+  simp [add,] at this
