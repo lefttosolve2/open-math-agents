@@ -1,38 +1,38 @@
 import OMAStatements.S_mo_458567
-import Mathlib
+
+-- 利用环面平移族构造覆盖映射的连续截面，再由实直线上的介值定理导出矛盾
 open OMA.S_mo_458567
-private theorem same (f g : G) (h : f.val 0 = g.val 0) : (Quot.mk _ f : H) = Quot.mk _ g := by
-  obtain ⟨F,cF,aF,bF,_⟩ := f.property
-  obtain ⟨J,cJ,aJ,bJ,_⟩ := g.property
-  let k : T ≃ₜ T := Homeomorph.addLeft (f.val 0)
-  have aux (u : G) (P : unitInterval → T ≃ₜ T) (hc : Continuous (fun p : unitInterval × T => P p.1 p.2)) (a : P 0 = Homeomorph.refl T) (b : P 1 = u.val) (eq : u.val 0 = f.val 0) : Iso k u.val true := by
-    refine ⟨fun t => (P t).trans (Homeomorph.addLeft (f.val 0 - P t 0)), ?_, ?_, ?_, ?_⟩
-    · change Continuous (fun p : unitInterval × T => (f.val 0 - P p.1 0) + P p.1 p.2)
-      exact (continuous_const.sub (hc.comp (continuous_fst.prodMk continuous_const))).add hc
-    · ext x <;> simp [a,k]
-    · ext x <;> simp [b,eq]
-    · intro _ t; simp [k]
-  have hg := aux g J cJ aJ bJ h.symm
-  have hk : Iso (Homeomorph.refl T) k false := by
-    refine ⟨fun t => Homeomorph.addLeft (F t 0), ?_, ?_, ?_, by simp⟩
-    · change Continuous (fun p : unitInterval × T => F p.1 0 + p.2)
-      exact (cF.comp (continuous_fst.prodMk continuous_const)).add continuous_snd
-    · ext x <;> simp [aF]
-    · simp [bF,k]
-  let v : G := ⟨k,hk⟩
-  exact (Quot.sound (a := v) (b := f) (aux f F cF aF bF rfl)).symm.trans (Quot.sound (a := v) (b := g) hg)
+
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_458567.main) := by
-  rintro ⟨e,he⟩
-  obtain ⟨f,hf⟩ := Quot.exists_rep (e.symm (0,0))
-  obtain ⟨g,hg⟩ := Quot.exists_rep (e.symm (1,0))
-  have a := he f
-  have b := he g
-  rw [hf,e.apply_symm_apply] at a
-  rw [hg,e.apply_symm_apply] at b
-  have p : proj (0,0) = proj (1,0) := by
-    simp [proj]
-    exact ((AddCircle.coe_eq_zero_iff (1 : ℝ)).2 ⟨1, one_zsmul _⟩).symm
-  have z := congrArg e (same f g (a.symm.trans (p.trans b)))
-  rw [hf,hg,e.apply_symm_apply,e.apply_symm_apply] at z
-  have := congrArg Prod.fst z
-  norm_num at this
+  rintro ⟨e, he⟩
+  -- 构造沿环面第一坐标平移 r 的自同胚族及其到恒等映射的同痕
+  let c (r : ℝ) : T := ((r : AddCircle (1 : ℝ)), 0)
+  let tr (r : ℝ) : T ≃ₜ T := Homeomorph.addRight (c r)
+  let γ (r : ℝ) : G := ⟨tr r, fun t => tr (t.1 * r),
+    by change Continuous (fun p : unitInterval × T => p.2 + c (p.1.1 * r)); fun_prop,
+    by ext ⟨x, y⟩ <;> simp [tr, c], by ext ⟨x, y⟩ <;> simp [tr, c], by simp⟩
+  -- 在紧致开拓扑与商拓扑下，诱导出的实提升函数 ψ 连续
+  have hγ : Continuous γ := continuous_induced_rng.mpr <|
+    ContinuousMap.continuous_of_continuous_uncurry _ <| by
+      change Continuous (fun p : ℝ × T => p.2 + c p.1); fun_prop
+  let ψ (r : ℝ) : ℝ := (e (Quot.mk _ (γ r))).1
+  have hψ : Continuous ψ := continuous_fst.comp (e.continuous.comp (continuous_coinduced_rng.comp hγ))
+  -- 对任意实数 r，ψ r - r 恒为整数
+  have hmod (r : ℝ) : ∃ k : ℤ, ψ r - r = k := by
+    have h1 := congrArg Prod.fst (he (γ r)); simp [proj, γ, tr, c] at h1
+    obtain ⟨k, hk⟩ := (AddCircle.coe_eq_zero_iff (1 : ℝ)).mp
+      (show ((ψ r - r : ℝ) : AddCircle (1 : ℝ)) = 0 by rw [QuotientAddGroup.mk_sub, h1, sub_self])
+    exact ⟨k, by simpa using hk.symm⟩
+  -- AddCircle 1 中 1 = 0 导致 ψ 1 = ψ 0，进而由介值定理在 [0, 1] 上取到半整数矛盾
+  have h01 : ψ 1 = ψ 0 := by
+    have h10 : ((1 : ℝ) : AddCircle (1 : ℝ)) = 0 :=
+      (AddCircle.coe_eq_zero_iff (1 : ℝ)).mpr ⟨1, one_zsmul _⟩
+    simp [ψ, show γ 1 = γ 0 from Subtype.ext (by simp [γ, tr, c, h10])]
+  obtain ⟨k₀, hk₀⟩ := hmod 0
+  obtain ⟨x, -, hx⟩ := intermediate_value_Icc' (by norm_num : (0 : ℝ) ≤ 1)
+    (hψ.sub continuous_id).continuousOn
+    (⟨by linarith, by linarith⟩ : ψ 0 - 1 / 2 ∈ Set.Icc (ψ 1 - 1) (ψ 0 - 0))
+  obtain ⟨k₁, hk₁⟩ := hmod x
+  change ψ x - x = ψ 0 - 1 / 2 at hx
+  exact absurd (by exact_mod_cast (by linarith : (2 * k₁ : ℝ) = 2 * k₀ - 1) : 2 * k₁ = 2 * k₀ - 1)
+    (by omega)
