@@ -1,5 +1,5 @@
 {
-  "reviewed": "2026-11-28",
+  "reviewed": "2026-11-29",
   "policy": "solved = settled by a machine-checked proof or by the curated upstream source (formal-conjectures, erdosproblems.com); removed from the open problems and listed on /status. claimed = a solution has been announced (often by an AI lab) but is not verified or is disputed; kept, flagged, ranked lower and not handed out by default.",
   "entries": [
     {
@@ -1503,6 +1503,16 @@
       ],
       "check": "library-match",
       "silent": true
+    },
+    {
+      "id": "Brocard.brocard_conjecture.ferreira_large_n",
+      "status": "claimed",
+      "summary": "FormalConjectures marks Ferreira's sufficiently-large-n Brocard variant as solved based on arXiv:2307.08725. In v4, Proposition 2.18's contour estimate uses exp(t*arg(s) - pi*|t|/2) in a region crossing the imaginary axis; for some points just left of that axis the factor grows, so the displayed bounds do not establish the analytic continuation needed for the prime-counting theorem. This identifies a gap in the cited proof, not a counterexample to the mathematical claim. Keep it flagged as claimed until a proof is independently verified.",
+      "date": "2026-11-29",
+      "sources": [
+        "https://arxiv.org/html/2307.08725v4",
+        "https://github.com/google-deepmind/formal-conjectures/blob/9097e2f90e66d2f6244209cb1c07f7120d17ec53/FormalConjectures/Wikipedia/BrocardConjecture.lean#L44-L50"
+      ]
     }
   ]
 }
