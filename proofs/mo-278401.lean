@@ -1,181 +1,164 @@
 import OMAStatements.S_mo_278401
-import Mathlib
-
-open OMA.S_mo_278401
-
-namespace MO278401
 
 open SimpleGraph
 
-/-- An acyclic graph on a nonempty finite vertex type has at most `|V| - 1` edges. -/
-lemma acyc_card {V : Type*} [Fintype V] [DecidableEq V] [Nonempty V] (G : SimpleGraph V)
-    [Fintype G.edgeSet] (hG : G.IsAcyclic) : G.edgeFinset.card + 1 ≤ Fintype.card V := by
+private def edgeColor (r n : ℕ) (hr : 1 ≤ r) (e : Sym2 (Fin n)) : Fin r :=
+  Sym2.lift
+    ⟨fun (u v : Fin n) =>
+      ⟨((u.val + v.val) % (2 * r)) / 2,
+        Nat.div_lt_of_lt_mul (Nat.mod_lt _ (by omega))⟩,
+      fun u v => by simp [add_comm]⟩
+    e
+
+private lemma edgeColor_mk (r n : ℕ) (hr : 1 ≤ r) (u v : Fin n) :
+    (edgeColor r n hr s(u, v)).val = ((u.val + v.val) % (2 * r)) / 2 := rfl
+
+private lemma isAcyclic_of_nat_embed {V : Type*} (G : SimpleGraph V) (φ : V → ℕ)
+    (hinj : Function.Injective φ)
+    (hadj : ∀ u v, G.Adj u v → φ u + 1 = φ v ∨ φ v + 1 = φ u) : G.IsAcyclic := by
   classical
-  obtain ⟨H, hGH, hmax⟩ := exists_maximal_isAcyclic_of_le_isAcyclic (le_top : G ≤ ⊤) hG
-  have hm : Maximal IsAcyclic H := ⟨hmax.1.2, fun y hy hle => hmax.2 ⟨le_top, hy⟩ hle⟩
-  have hT : H.IsTree := maximal_isAcyclic_iff_isTree.mp hm
-  have := hT.card_edgeFinset
-  have hle : G.edgeFinset.card ≤ H.edgeFinset.card :=
-    Finset.card_le_card (edgeFinset_subset_edgeFinset.mpr hGH)
-  omega
+  intro v w hw
+  let S : Finset V := w.support.toFinset
+  have hS : S.Nonempty := ⟨v, List.mem_toFinset.mpr w.start_mem_support⟩
+  obtain ⟨m, hmS, hmmax⟩ := S.exists_max_image φ hS
+  have hm_supp : m ∈ w.support := List.mem_toFinset.mp hmS
+  have hcard : (w.toSubgraph.neighborSet m).ncard = 2 :=
+    hw.ncard_neighborSet_toSubgraph_eq_two hm_supp
+  obtain ⟨a, b, hab, hset⟩ := Set.ncard_eq_two.mp hcard
+  have ha_sub : w.toSubgraph.Adj m a := by
+    change a ∈ w.toSubgraph.neighborSet m
+    rw [hset]
+    simp
+  have hb_sub : w.toSubgraph.Adj m b := by
+    change b ∈ w.toSubgraph.neighborSet m
+    rw [hset]
+    simp
+  have ha_adj : G.Adj m a := ha_sub.adj_sub
+  have hb_adj : G.Adj m b := hb_sub.adj_sub
+  have ha_supp : a ∈ w.support :=
+    w.mem_verts_toSubgraph.mp (w.toSubgraph.edge_vert ha_sub.symm)
+  have hb_supp : b ∈ w.support :=
+    w.mem_verts_toSubgraph.mp (w.toSubgraph.edge_vert hb_sub.symm)
+  have hma : φ a ≤ φ m := hmmax a (List.mem_toFinset.mpr ha_supp)
+  have hmb : φ b ≤ φ m := hmmax b (List.mem_toFinset.mpr hb_supp)
+  have h1 : φ m + 1 = φ a ∨ φ a + 1 = φ m := hadj m a ha_adj
+  have h2 : φ m + 1 = φ b ∨ φ b + 1 = φ m := hadj m b hb_adj
+  have hφeq : φ a = φ b := by omega
+  exact hab (hinj hφeq)
 
-/-- A graph with an injective rank in which every vertex has at most one lower neighbour is
-acyclic. -/
-lemma acyc_of_rank {V : Type*} (G : SimpleGraph V) (ρ : V → ℕ) (hinj : Function.Injective ρ)
-    (hu : ∀ x y z, G.Adj x y → G.Adj x z → ρ y < ρ x → ρ z < ρ x → y = z) : G.IsAcyclic := by
-  rw [isAcyclic_iff_free_cycleGraph]
-  intro k hk hcont
-  obtain ⟨f⟩ := hcont
-  obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
-  obtain ⟨i, -, hi⟩ := Finset.exists_max_image (Finset.univ : Finset (Fin (m + 3)))
-    (fun j => ρ (f.toHom j)) ⟨0, Finset.mem_univ _⟩
-  have adj : ∀ a b : Fin (m + 3), a - b = 1 → G.Adj (f.toHom a) (f.toHom b) := by
-    intro a b h
-    apply f.toHom.map_adj
-    show (cycleGraph ((m + 1) + 2)).Adj a b
-    rw [cycleGraph_adj]; exact Or.inl h
-  have lt : ∀ j, j ≠ i → ρ (f.toHom j) < ρ (f.toHom i) := by
-    intro j hj
-    have h1 := hi j (Finset.mem_univ _)
-    have h2 : ρ (f.toHom j) ≠ ρ (f.toHom i) := fun h => hj (f.injective (hinj h))
-    omega
-  have hne1 : i + 1 ≠ i := by
-    intro h
-    have : (1 : Fin (m + 3)) = 0 := by
-      have := congrArg (· - i) h; simp at this
-    exact absurd (congrArg Fin.val this) (by simp)
-  have hne2 : i - 1 ≠ i := by
-    intro h
-    have : (1 : Fin (m + 3)) = 0 := by
-      have := congrArg (fun x => i - x) h; simp at this
-    exact absurd (congrArg Fin.val this) (by simp)
-  have heq := hu _ _ _ (adj (i + 1) i (by simp)).symm (adj i (i - 1) (by simp))
-    (lt _ hne1) (lt _ hne2)
-  have h3 := f.injective heq
-  have h2 : (2 : Fin (m + 3)) = 0 := by
-    have := congrArg (· - (i - 1)) h3
-    simp only [sub_self] at this
-    rw [← this]; abel
-  have := congrArg Fin.val h2
-  simp at this
-  rw [Nat.mod_eq_of_lt (by omega)] at this
-  omega
+private def shiftDist (r c u : ℕ) : ℕ :=
+  if c ≤ u then u - c else 2 * r + u - c
 
-/-- The zigzag coloring of `K_n` for `n ≤ 2 r`. -/
-def zcol (r n : ℕ) (_hr : 1 ≤ r) : Sym2 (Fin n) → Fin r :=
-  Sym2.lift ⟨fun x y => ⟨((x.val + y.val) % (2 * r)) / 2, by
-    have := Nat.mod_lt (x.val + y.val) (show 0 < 2 * r by omega); omega⟩,
-    fun x y => by simp [Nat.add_comm]⟩
+private lemma shiftDist_lt {r c u : ℕ} (hc : c < r) (hu : u < 2 * r) :
+    shiftDist r c u < 2 * r := by
+  unfold shiftDist
+  split_ifs <;> omega
 
-lemma col_iff (r s c : ℕ) (_hr : 1 ≤ r) (hs : s < 4 * r) (hc : c < r) :
-    (s % (2 * r)) / 2 = c ↔ (s = 2 * c ∨ s = 2 * c + 1 ∨ s = 2 * c + 2 * r ∨ s = 2 * c + 2 * r + 1) := by
-  rcases Nat.lt_or_ge s (2 * r) with h | h
-  · rw [Nat.mod_eq_of_lt h]; omega
-  · rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]; omega
+private lemma shiftDist_inj {r c u v : ℕ} (hc : c < r) (hu : u < 2 * r) (hv : v < 2 * r)
+    (h : shiftDist r c u = shiftDist r c v) : u = v := by
+  unfold shiftDist at h
+  split_ifs at h <;> omega
 
-def dd (r c x : ℕ) : ℕ := if c ≤ x then x - c else x + 2 * r - c
+private def zigzagPos (r d : ℕ) : ℕ :=
+  if d = 0 then 0 else if d ≤ r then 2 * d - 1 else 2 * (2 * r - d)
 
-def rkd (r d : ℕ) : ℕ := if d = 0 then 0 else if d ≤ r then 2 * d - 1 else 2 * (2 * r - d)
+private lemma zigzagPos_inj {r d1 d2 : ℕ} (hd1 : d1 < 2 * r) (hd2 : d2 < 2 * r)
+    (h : zigzagPos r d1 = zigzagPos r d2) : d1 = d2 := by
+  unfold zigzagPos at h
+  split_ifs at h <;> omega
 
-def rk (r c x : ℕ) : ℕ := rkd r (dd r c x)
+private lemma zigzagPos_step {r d1 d2 : ℕ} (hd1 : d1 < 2 * r) (hd2 : d2 < 2 * r)
+    (hne : d1 ≠ d2) (hsum : d1 + d2 = 1 ∨ d1 + d2 = 2 * r ∨ d1 + d2 = 2 * r + 1) :
+    zigzagPos r d1 + 1 = zigzagPos r d2 ∨ zigzagPos r d2 + 1 = zigzagPos r d1 := by
+  unfold zigzagPos
+  split_ifs <;> omega
 
-lemma dd_lt (r c x : ℕ) (hc : c < r) (hx : x < 2 * r) : dd r c x < 2 * r := by
-  unfold dd; split_ifs <;> omega
-
-lemma dd_inj (r c x y : ℕ) (hc : c < r) (hx : x < 2 * r) (hy : y < 2 * r)
-    (h : dd r c x = dd r c y) : x = y := by
-  unfold dd at h; split_ifs at h <;> omega
-
-lemma rkd_inj (r d e : ℕ) (hd : d < 2 * r) (he : e < 2 * r) (h : rkd r d = rkd r e) : d = e := by
-  unfold rkd at h; split_ifs at h <;> omega
-
-lemma adj_d (r c x y : ℕ) (hc : c < r) (hx : x < 2 * r) (hy : y < 2 * r)
-    (a : x + y = 2 * c ∨ x + y = 2 * c + 1 ∨ x + y = 2 * c + 2 * r ∨ x + y = 2 * c + 2 * r + 1) :
-    dd r c x + dd r c y = 0 ∨ dd r c x + dd r c y = 1 ∨ dd r c x + dd r c y = 2 * r ∨
-      dd r c x + dd r c y = 2 * r + 1 := by
-  unfold dd; split_ifs <;> omega
-
-lemma low (r d e : ℕ) (hd : d < 2 * r) (he : e < 2 * r) (_hne : d ≠ e)
-    (a : d + e = 0 ∨ d + e = 1 ∨ d + e = 2 * r ∨ d + e = 2 * r + 1) (l : rkd r e < rkd r d) :
-    e = (if d ≤ r then (if d = 1 then 0 else 2 * r + 1 - d) else 2 * r - d) := by
-  unfold rkd at l; split_ifs at l ⊢ <;> omega
-
-lemma rk_inj (r c x y : ℕ) (hc : c < r) (hx : x < 2 * r) (hy : y < 2 * r)
-    (h : rk r c x = rk r c y) : x = y :=
-  dd_inj r c x y hc hx hy (rkd_inj r _ _ (dd_lt r c x hc hx) (dd_lt r c y hc hy) h)
-
-lemma rk_uniq (r c x y z : ℕ) (hc : c < r) (hx : x < 2 * r) (hy : y < 2 * r) (hz : z < 2 * r)
-    (hxy : x ≠ y) (hxz : x ≠ z)
-    (ay : x + y = 2 * c ∨ x + y = 2 * c + 1 ∨ x + y = 2 * c + 2 * r ∨ x + y = 2 * c + 2 * r + 1)
-    (az : x + z = 2 * c ∨ x + z = 2 * c + 1 ∨ x + z = 2 * c + 2 * r ∨ x + z = 2 * c + 2 * r + 1)
-    (ly : rk r c y < rk r c x) (lz : rk r c z < rk r c x) : y = z := by
-  have e1 := low r _ _ (dd_lt r c x hc hx) (dd_lt r c y hc hy)
-    (fun h => hxy (dd_inj r c x y hc hx hy h)) (adj_d r c x y hc hx hy ay) ly
-  have e2 := low r _ _ (dd_lt r c x hc hx) (dd_lt r c z hc hz)
-    (fun h => hxz (dd_inj r c x z hc hx hz h)) (adj_d r c x z hc hx hz az) lz
-  exact dd_inj r c y z hc hy hz (e1.trans e2.symm)
-
-lemma lower (r n : ℕ) (hr : 1 ≤ r) (hn : n ≤ 2 * r) (c : Fin r) :
-    (fromEdgeSet {e | zcol r n hr e = c}).IsAcyclic := by
-  apply acyc_of_rank _ (fun x : Fin n => rk r c.val x.val)
-  · intro x y h
-    exact Fin.ext (rk_inj r c.val x.val y.val c.isLt (by omega) (by omega) h)
-  · intro x y z hy hz ly lz
-    rw [fromEdgeSet_adj] at hy hz
-    obtain ⟨hy, hxy⟩ := hy
-    obtain ⟨hz, hxz⟩ := hz
-    simp only [Set.mem_ofPred_eq, zcol, Sym2.lift_mk, Fin.ext_iff] at hy hz
-    rw [col_iff r _ _ hr (by omega) c.isLt] at hy hz
-    exact Fin.ext (rk_uniq r c.val x.val y.val z.val c.isLt (by omega) (by omega) (by omega)
-      (fun h => hxy (Fin.ext h)) (fun h => hxz (Fin.ext h)) hy hz ly lz)
-
-lemma upper (r : ℕ) (hr : 1 ≤ r) : ForcesMonoCycle r (2 * r + 1) := by
-  classical
-  intro col
-  by_contra hno
-  push_neg at hno
-  have hb : ∀ c : Fin r, (Finset.univ.filter (fun e : Sym2 (Fin (2 * r + 1)) =>
-      ¬ e.IsDiag ∧ col e = c)).card ≤ 2 * r := by
-    intro c
-    have h := acyc_card _ (hno c)
-    have he : (fromEdgeSet {e | col e = c}).edgeFinset =
-        Finset.univ.filter (fun e : Sym2 (Fin (2 * r + 1)) => ¬ e.IsDiag ∧ col e = c) := by
-      ext e
-      simp [mem_edgeFinset, edgeSet_fromEdgeSet, Sym2.mem_diagSet, and_comm]
-    rw [he, Fintype.card_fin] at h
-    omega
-  have htot : (Finset.univ.filter (fun e : Sym2 (Fin (2 * r + 1)) => ¬ e.IsDiag)).card =
-      (2 * r + 1).choose 2 := by
-    have := card_edgeFinset_top_eq_card_choose_two (V := Fin (2 * r + 1))
-    rw [Fintype.card_fin] at this
-    rw [← this]
-    congr 1
-    ext e
-    simp [Sym2.mem_diagSet]
-  have hsum := Finset.card_eq_sum_card_fiberwise (s := Finset.univ.filter
-    (fun e : Sym2 (Fin (2 * r + 1)) => ¬ e.IsDiag)) (t := Finset.univ) (f := col)
-    (fun _ _ => Finset.mem_univ _)
-  have hsum2 : ∑ c : Fin r, ((Finset.univ.filter (fun e : Sym2 (Fin (2 * r + 1)) =>
-      ¬ e.IsDiag)).filter (fun e => col e = c)).card ≤ ∑ _c : Fin r, 2 * r := by
-    apply Finset.sum_le_sum
-    intro c _
-    rw [Finset.filter_filter]
-    exact hb c
-  rw [← hsum, htot, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hsum2
-  have hch : (2 * r + 1).choose 2 = r * (2 * r + 1) := by
-    rw [Nat.choose_two_right]
-    have : (2 * r + 1) * (2 * r) = 2 * (r * (2 * r + 1)) := by ring
-    rw [show 2 * r + 1 - 1 = 2 * r by omega, this, Nat.mul_div_cancel_left _ (by norm_num)]
-  rw [hch] at hsum2
-  nlinarith
-
-end MO278401
-open MO278401
+private lemma shiftDist_sum {r c u v : ℕ} (hc : c < r) (hu : u < 2 * r) (hv : v < 2 * r)
+    (hne : u ≠ v) (hmod : (u + v) % (2 * r) = 2 * c ∨ (u + v) % (2 * r) = 2 * c + 1) :
+    shiftDist r c u + shiftDist r c v = 1 ∨
+      shiftDist r c u + shiftDist r c v = 2 * r ∨
+      shiftDist r c u + shiftDist r c v = 2 * r + 1 := by
+  have hmod_cases : (u + v) % (2 * r) =
+      if u + v < 2 * r then u + v else u + v - 2 * r := by
+    split_ifs with hlt
+    · exact Nat.mod_eq_of_lt hlt
+    · have hsub : u + v - 2 * r < 2 * r := by omega
+      have heq : u + v = 2 * r + (u + v - 2 * r) := by omega
+      conv_lhs => rw [heq, Nat.add_mod_left, Nat.mod_eq_of_lt hsub]
+  rw [hmod_cases] at hmod
+  unfold shiftDist
+  split_ifs at hmod ⊢ <;> omega
 
 theorem OMA.solution : type_of% @OMA.S_mo_278401.main := by
   intro r hr
-  refine ⟨upper r hr, fun n hn => ?_⟩
-  by_contra hlt
-  push_neg at hlt
-  obtain ⟨c, hc⟩ := hn (zcol r n hr)
-  exact hc (lower r n hr (by omega) c)
+  refine ⟨?_, ?_⟩
+  · intro col
+    classical
+    by_contra! hacyc
+    let G : Fin r → SimpleGraph (Fin (2 * r + 1)) :=
+      fun c => SimpleGraph.fromEdgeSet {e | col e = c}
+    have hcard_le : ∀ c : Fin r, (G c).edgeFinset.card ≤ 2 * r := by
+      intro c
+      have hconn : (⊤ : SimpleGraph (Fin (2 * r + 1))).Connected :=
+        SimpleGraph.connected_top
+      obtain ⟨T, hGT, -, hT⟩ :=
+        hconn.exists_isTree_le_of_le_of_isAcyclic le_top (hacyc c)
+      have h1 : (G c).edgeFinset.card ≤ T.edgeFinset.card :=
+        Finset.card_le_card (SimpleGraph.edgeFinset_mono hGT)
+      have h2 := hT.card_edgeFinset
+      simp only [Fintype.card_fin] at h2
+      omega
+    have htop_sub : (⊤ : SimpleGraph (Fin (2 * r + 1))).edgeFinset ⊆
+        Finset.univ.biUnion (fun c : Fin r => (G c).edgeFinset) := by
+      intro e he
+      have hnd : ¬ e.IsDiag :=
+        (⊤ : SimpleGraph (Fin (2 * r + 1))).not_isDiag_of_mem_edgeFinset he
+      refine Finset.mem_biUnion.mpr ⟨col e, Finset.mem_univ _, ?_⟩
+      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.edgeSet_fromEdgeSet]
+      exact ⟨rfl, hnd⟩
+    have htop_card : (⊤ : SimpleGraph (Fin (2 * r + 1))).edgeFinset.card =
+        Nat.choose (2 * r + 1) 2 := by
+      simpa [Fintype.card_fin] using
+        (SimpleGraph.card_edgeFinset_top_eq_card_choose_two (V := Fin (2 * r + 1)))
+    have hchoose : Nat.choose (2 * r + 1) 2 = r * (2 * r + 1) := by
+      rw [Nat.choose_two_right, show 2 * r + 1 - 1 = 2 * r by omega]
+      have hmul : (2 * r + 1) * (2 * r) = 2 * (r * (2 * r + 1)) := by ring
+      rw [hmul, Nat.mul_div_right _ (by decide)]
+    have hsum_le : Nat.choose (2 * r + 1) 2 ≤ ∑ c : Fin r, (G c).edgeFinset.card := by
+      rw [← htop_card]
+      exact le_trans (Finset.card_le_card htop_sub) Finset.card_biUnion_le
+    have hsum_ub : ∑ c : Fin r, (G c).edgeFinset.card ≤ r * (2 * r) := by
+      calc ∑ c : Fin r, (G c).edgeFinset.card
+          ≤ ∑ _c : Fin r, (2 * r) := Finset.sum_le_sum fun c _ => hcard_le c
+        _ = r * (2 * r) := by simp
+    have hbad : r * (2 * r + 1) ≤ r * (2 * r) := by
+      rw [← hchoose]
+      exact le_trans hsum_le hsum_ub
+    nlinarith
+  · intro n hn
+    by_contra! hnlt
+    have hnle : n ≤ 2 * r := by omega
+    obtain ⟨c, hc⟩ := hn (edgeColor r n hr)
+    apply hc
+    let φ : Fin n → ℕ := fun u => zigzagPos r (shiftDist r c.val u.val)
+    refine isAcyclic_of_nat_embed _ φ ?_ ?_
+    · intro u v huv
+      have hu : u.val < 2 * r := lt_of_lt_of_le u.isLt hnle
+      have hv : v.val < 2 * r := lt_of_lt_of_le v.isLt hnle
+      have hdeq : shiftDist r c.val u.val = shiftDist r c.val v.val :=
+        zigzagPos_inj (shiftDist_lt c.isLt hu) (shiftDist_lt c.isLt hv) huv
+      exact Fin.ext (shiftDist_inj c.isLt hu hv hdeq)
+    · intro u v hadj
+      rw [SimpleGraph.fromEdgeSet_adj] at hadj
+      obtain ⟨hcol, hne⟩ := hadj
+      have hval : (edgeColor r n hr s(u, v)).val = c.val := congrArg Fin.val hcol
+      rw [edgeColor_mk] at hval
+      have hu : u.val < 2 * r := lt_of_lt_of_le u.isLt hnle
+      have hv : v.val < 2 * r := lt_of_lt_of_le v.isLt hnle
+      have hmod : (u.val + v.val) % (2 * r) = 2 * c.val ∨
+          (u.val + v.val) % (2 * r) = 2 * c.val + 1 := by omega
+      have huv_ne : u.val ≠ v.val := fun h => hne (Fin.ext h)
+      have hd_ne : shiftDist r c.val u.val ≠ shiftDist r c.val v.val :=
+        fun h => huv_ne (shiftDist_inj c.isLt hu hv h)
+      exact zigzagPos_step (shiftDist_lt c.isLt hu) (shiftDist_lt c.isLt hv) hd_ne
+        (shiftDist_sum c.isLt hu hv huv_ne hmod)
