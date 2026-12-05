@@ -1,78 +1,55 @@
 import OMAStatements.S_arxiv_2209_05389
+import Mathlib
 
-namespace OMA.S_arxiv_2209_05389
+open OMA.S_arxiv_2209_05389
 
-private lemma w_main : ∀ (N : ℕ) (s q lam A B C D : ℝ), 1 ≤ N → 0 < s → s ≤ 1 →
-    2 + 4 * s / N < q → (N - 2 * s) * q < 2 * N →
-    0 ≤ A → 0 ≤ B → 0 ≤ C → 0 ≤ D →
-    A + B = lam * C + D →
-    (N - 2 * s) * A + (N + 2) * B = N * lam * C + 2 * N / q * D →
-    s * A = B + (q - 2) / (2 * q) * N * D ∧
-    2 * (1 + s) * B - 2 * s * lam * C = (2 * N / q - (N - 2 * s)) * D ∧
-    0 < kexp N s q ∧
-    Φ lam q A B C D = (1 + s) / (2 * s) * (1 + kexp N s q) * B - (1 + kexp N s q) * lam / 2 * C ∧
-    - (1 + kexp N s q) * lam / 2 * C ≤ Φ lam q A B C D := by
-  intro N s q lam A B C D hN hs hs1 hq_lo hq_hi hA hB hC hD h1 h2
-  have hN_pos : (0 : ℝ) < N := by exact_mod_cast (by omega : 0 < N)
-  have hN_ne : (N : ℝ) ≠ 0 := ne_of_gt hN_pos
-  have hs_ne : s ≠ 0 := ne_of_gt hs
-  have hq_pos : 0 < q := by
-    have : 0 < 4 * s / N := div_pos (by linarith) hN_pos
+theorem OMA.solution : type_of% @OMA.S_arxiv_2209_05389.main := by
+  intro N s q lam A B C D hN hs hs1 hq hq' hA hB hC hD h1 h2
+  have hN' : (1 : ℝ) ≤ N := by exact_mod_cast hN
+  have hNpos : (0 : ℝ) < N := by linarith
+  have hq2 : 2 < q := by
+    have : 0 < 4 * s / N := by positivity
     linarith
-  have hq_ne : q ≠ 0 := ne_of_gt hq_pos
-  have hden_pos : 0 < 2 * (N : ℝ) - ((N : ℝ) - 2 * s) * q := by linarith
-  have hden_ne : 2 * (N : ℝ) - ((N : ℝ) - 2 * s) * q ≠ 0 := ne_of_gt hden_pos
-  have hnum_pos : 0 < (q - 2) * (N : ℝ) - 4 * s := by
-    have hmul : (2 + 4 * s / (N : ℝ)) * N < q * N := mul_lt_mul_of_pos_right hq_lo hN_pos
-    have hsimp : (2 + 4 * s / (N : ℝ)) * N = 2 * N + 4 * s := by
-      field_simp [hN_ne]
+  have hq0 : q ≠ 0 := by linarith
+  have hnum : 0 < (q - 2) * N - 4 * s := by
+    have h : 4 * s / N < q - 2 := by linarith
+    rw [div_lt_iff₀ hNpos] at h
     linarith
-  have heq1 : s * A = B + (q - 2) / (2 * q) * N * D := by
-    field_simp [hq_ne]
-    have h2' : ((N : ℝ) - 2 * s) * A * q + ((N : ℝ) + 2) * B * q =
-        (N : ℝ) * lam * C * q + 2 * (N : ℝ) * D := by
-      have := congrArg (· * q) h2
-      field_simp [hq_ne] at this
-      linarith
-    linear_combination (N : ℝ) * q * h1 - h2'
-  have heq2 : 2 * (1 + s) * B - 2 * s * lam * C = (2 * N / q - (N - 2 * s)) * D := by
-    field_simp [hq_ne]
-    have h2' : ((N : ℝ) - 2 * s) * A * q + ((N : ℝ) + 2) * B * q =
-        (N : ℝ) * lam * C * q + 2 * (N : ℝ) * D := by
-      have := congrArg (· * q) h2
-      field_simp [hq_ne] at this
-      linarith
-    linear_combination h2' - ((N : ℝ) - 2 * s) * q * h1
-  have hk_pos : 0 < kexp N s q := div_pos hnum_pos hden_pos
-  have hPhi : Φ lam q A B C D =
-      (1 + s) / (2 * s) * (1 + kexp N s q) * B - (1 + kexp N s q) * lam / 2 * C := by
-    have h1k : 1 + kexp N s q = 2 * s * (q - 2) / (2 * (N : ℝ) - ((N : ℝ) - 2 * s) * q) := by
-      unfold kexp
-      rw [one_add_div hden_ne]
-      congr 1; ring
-    have hPhi1 : Φ lam q A B C D = (q - 2) / (2 * q) * D := by
-      unfold Φ
-      rw [h1]
-      field_simp [hq_ne]
-      ring
-    have heq2' : 2 * (1 + s) * B - 2 * s * lam * C =
-        (2 * (N : ℝ) - ((N : ℝ) - 2 * s) * q) / q * D := by
-      rw [heq2]
-      congr 1
-      field_simp [hq_ne]
-    rw [hPhi1]
-    have hrhs : (1 + s) / (2 * s) * (1 + kexp N s q) * B - (1 + kexp N s q) * lam / 2 * C =
-        (1 + kexp N s q) / (4 * s) * (2 * (1 + s) * B - 2 * s * lam * C) := by
-      field_simp [hs_ne]; ring
-    rw [hrhs, h1k, heq2']
-    set den := 2 * (N : ℝ) - ((N : ℝ) - 2 * s) * q
-    field_simp [hs_ne, hq_ne, hden_ne]
+  have hden : 0 < 2 * N - (N - 2 * s) * q := by linarith
+  obtain ⟨E, rfl⟩ : ∃ E, D = q * E := ⟨D / q, by field_simp⟩
+  have h2' : (N - 2 * s) * A + (N + 2) * B = N * lam * C + 2 * N * E := by
+    rw [h2]; field_simp
+  have ha : s * A = B + (q - 2) / (2 * q) * N * (q * E) := by
+    have e : (q - 2) / (2 * q) * N * (q * E) = (q - 2) / 2 * N * E := by field_simp
+    rw [e]
+    linear_combination (N / 2 : ℝ) * h1 - (1 / 2) * h2'
+  have hb' : 2 * (1 + s) * B - 2 * s * lam * C = (2 * N - (N - 2 * s) * q) * E := by
+    linear_combination (2 * s - N) * h1 + h2'
+  have hb : 2 * (1 + s) * B - 2 * s * lam * C = (2 * N / q - (N - 2 * s)) * (q * E) := by
+    rw [hb']; field_simp
+  have hk : 0 < kexp N s q := div_pos hnum hden
+  have hden0 : 2 * (N : ℝ) - (N - 2 * s) * q ≠ 0 := hden.ne'
+  have hs0 : s ≠ 0 := hs.ne'
+  have hk1 : 1 + kexp N s q = 2 * s * (q - 2) / (2 * N - (N - 2 * s) * q) := by
+    unfold kexp
+    rw [eq_div_iff hden0, add_mul, div_mul_cancel₀ _ hden0]
     ring
-  refine ⟨heq1, heq2, hk_pos, hPhi, ?_⟩
-  rw [hPhi]
-  have hterm : 0 ≤ (1 + s) / (2 * s) * (1 + kexp N s q) * B := by positivity
+  have hd : Φ lam q A B C (q * E)
+      = (1 + s) / (2 * s) * (1 + kexp N s q) * B - (1 + kexp N s q) * lam / 2 * C := by
+    have e1 : Φ lam q A B C (q * E) = (q - 2) / 2 * E := by
+      unfold Φ
+      field_simp
+      linear_combination h1
+    have e2 : (1 + s) / (2 * s) * (1 + kexp N s q) * B - (1 + kexp N s q) * lam / 2 * C
+        = (q - 2) / (2 * (2 * N - (N - 2 * s) * q)) * (2 * (1 + s) * B - 2 * s * lam * C) := by
+      rw [hk1]
+      generalize 2 * (N : ℝ) - (N - 2 * s) * q = den at hden0
+      field_simp
+    rw [e1, e2, hb']
+    generalize 2 * (N : ℝ) - (N - 2 * s) * q = den at hden0
+    field_simp
+  refine ⟨ha, hb, hk, hd, ?_⟩
+  rw [hd]
+  have : 0 ≤ (1 + s) / (2 * s) * (1 + kexp N s q) * B :=
+    mul_nonneg (mul_nonneg (by positivity) (by linarith)) hB
   linarith
-
-end OMA.S_arxiv_2209_05389
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_2209_05389.main := OMA.S_arxiv_2209_05389.w_main

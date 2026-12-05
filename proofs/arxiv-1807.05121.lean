@@ -1,84 +1,71 @@
 import OMAStatements.S_arxiv_1807_05121
 import Mathlib
 
-open OMA.S_arxiv_1807_05121
-
-private lemma choose_shift_down (m j : ℕ) (hj : 1 ≤ j) (hjm : j ≤ m) :
-    (j : ℚ) * (m.choose j : ℚ) = (m : ℚ) * ((m - 1).choose (j - 1) : ℚ) := by
-  obtain ⟨m', rfl⟩ := Nat.exists_eq_add_of_le' (show 1 ≤ m by omega)
-  obtain ⟨j', rfl⟩ := Nat.exists_eq_add_of_le' hj
-  rw [Nat.add_sub_cancel, Nat.add_sub_cancel]
-  have h := Nat.add_one_mul_choose_eq m' j'
-  have hq : ((m' + 1 : ℕ) : ℚ) * (m'.choose j' : ℚ) =
-      ((m' + 1).choose (j' + 1) : ℚ) * ((j' + 1 : ℕ) : ℚ) := by exact_mod_cast h
-  linarith
-
-private lemma choose_top_shift (m j : ℕ) (hjm : j < m) :
-    ((m : ℚ) - (j : ℚ)) * (m.choose j : ℚ) = (m : ℚ) * ((m - 1).choose j : ℚ) := by
-  have h1 := Nat.choose_mul_factorial_mul_factorial hjm.le
-  have h2 := Nat.choose_mul_factorial_mul_factorial (show j ≤ m - 1 by omega)
-  have hm_eq : m - 1 + 1 = m := by omega
-  have hmj_eq : (m - 1 - j) + 1 = m - j := by omega
-  have hfac1 : m.factorial = m * (m - 1).factorial := by
-    conv_lhs => rw [← hm_eq, Nat.factorial_succ]
-    rw [hm_eq]
-  have hfac2 : (m - j).factorial = (m - j) * (m - 1 - j).factorial := by
-    conv_lhs => rw [← hmj_eq, Nat.factorial_succ]
-    rw [hmj_eq]
-  have hnat : (m - j) * m.choose j * (j.factorial * (m - 1 - j).factorial) =
-      m * (m - 1).choose j * (j.factorial * (m - 1 - j).factorial) := by
-    calc (m - j) * m.choose j * (j.factorial * (m - 1 - j).factorial)
-        = m.choose j * j.factorial * ((m - j) * (m - 1 - j).factorial) := by ring
-      _ = m.choose j * j.factorial * (m - j).factorial := by rw [hfac2]
-      _ = m.factorial := h1
-      _ = m * (m - 1).factorial := hfac1
-      _ = m * ((m - 1).choose j * j.factorial * (m - 1 - j).factorial) := by rw [← h2]
-      _ = m * (m - 1).choose j * (j.factorial * (m - 1 - j).factorial) := by ring
-  have hpos : 0 < j.factorial * (m - 1 - j).factorial := by positivity
-  have hnat' := Nat.eq_of_mul_eq_mul_right hpos hnat
-  have hq : (((m - j : ℕ) : ℚ)) * (m.choose j : ℚ) = (m : ℚ) * ((m - 1).choose j : ℚ) := by
-    exact_mod_cast hnat'
-  rwa [Nat.cast_sub hjm.le] at hq
-
 theorem OMA.solution : type_of% @OMA.S_arxiv_1807_05121.main := by
-  intro k i hi hik
-  have hk1 : (k : ℚ) - 1 ≠ 0 := by
-    have : (4 : ℚ) ≤ (k : ℚ) := by exact_mod_cast (by omega : 4 ≤ k)
+  intro k i hi hk
+  obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m, k = j + m + 3 + 1 := ⟨k - (j + 4), by omega⟩
+  have e1 : j + m + 3 + 1 - 2 = j + m + 2 := by omega
+  have e2 : j + m + 3 + 1 - 4 = j + m := by omega
+  have e3 : j + 1 - 1 = j := by omega
+  have a1 := Nat.add_one_mul_choose_eq (j + m + 3) (j + 1)
+  have a2 := Nat.add_one_mul_choose_eq (j + m + 2) j
+  have b1 := Nat.choose_mul_succ_eq (j + m + 1) j
+  have b2 := Nat.choose_mul_succ_eq (j + m) j
+  have e4 : j + m + 1 + 1 - j = m + 2 := by omega
+  have e5 : j + m + 1 - j = m + 1 := by omega
+  rw [e4] at b1
+  rw [e5] at b2
+  have hj : (0 : ℚ) ≤ j := Nat.cast_nonneg j
+  have hm : (0 : ℚ) ≤ m := Nat.cast_nonneg m
+  have A1 : ((j : ℚ) + m + 4) * ((j + m + 3).choose (j + 1) : ℚ) =
+      ((j + m + 3 + 1).choose (j + 1 + 1) : ℚ) * (j + 2) := by
+    have := congrArg (Nat.cast : ℕ → ℚ) a1
+    push_cast at this
     linarith
-  have hk0 : (k : ℚ) ≠ 0 := by
-    have : (4 : ℚ) ≤ (k : ℚ) := by exact_mod_cast (by omega : 4 ≤ k)
+  have A2 : ((j : ℚ) + m + 3) * ((j + m + 2).choose j : ℚ) =
+      ((j + m + 3).choose (j + 1) : ℚ) * (j + 1) := by
+    have := congrArg (Nat.cast : ℕ → ℚ) a2
+    push_cast at this
     linarith
-  have hi1 : (i : ℚ) + 1 ≠ 0 := by positivity
-  have hki1 : (k : ℚ) - (i : ℚ) - 1 ≠ 0 := by
-    have : (i : ℚ) + 3 ≤ (k : ℚ) := by exact_mod_cast hik
+  have B1 : ((j + m + 1).choose j : ℚ) * ((j : ℚ) + m + 2) =
+      ((j + m + 2).choose j : ℚ) * (m + 2) := by
+    have := congrArg (Nat.cast : ℕ → ℚ) b1
+    push_cast at this
     linarith
+  have B2 : ((j + m).choose j : ℚ) * ((j : ℚ) + m + 1) =
+      ((j + m + 1).choose j : ℚ) * (m + 1) := by
+    have := congrArg (Nat.cast : ℕ → ℚ) b2
+    push_cast at this
+    linarith
+  unfold OMA.S_arxiv_1807_05121.betaSchreyer OMA.S_arxiv_1807_05121.rankN OMA.S_arxiv_1807_05121.coeffA
+  rw [e1, e2, e3]
+  generalize ((j + m + 3 + 1).choose (j + 1 + 1) : ℚ) = X at *
+  generalize ((j + m + 3).choose (j + 1) : ℚ) = Y at *
+  generalize ((j + m + 2).choose j : ℚ) = Z at *
+  generalize ((j + m + 1).choose j : ℚ) = W at *
+  generalize ((j + m).choose j : ℚ) = U at *
+  push_cast
+  have d1 : (j : ℚ) + m + 3 + 1 - 1 = j + m + 3 := by ring
+  have d2 : (j : ℚ) + m + 3 + 1 - 2 - (j + 1) = m + 1 := by ring
+  have d3 : (j : ℚ) + m + 3 + 1 - (j + 1) - 1 = m + 2 := by ring
+  have d4 : (j : ℚ) + m + 3 + 1 - 2 = j + m + 2 := by ring
+  have d5 : (j : ℚ) + m + 3 + 1 - 3 = j + m + 1 := by ring
+  rw [d1, d2, d3, d4, d5]
+  have hW : W = U * ((j : ℚ) + m + 1) / (m + 1) := by
+    rw [eq_div_iff (by positivity)]
+    linarith
+  have hZ : Z = W * ((j : ℚ) + m + 2) / (m + 2) := by
+    rw [eq_div_iff (by positivity)]
+    linarith
+  have hY : Y = ((j : ℚ) + m + 3) * Z / (j + 1) := by
+    rw [eq_div_iff (by positivity)]
+    linarith
+  have hX : X = ((j : ℚ) + m + 4) * Y / (j + 2) := by
+    rw [eq_div_iff (by positivity)]
+    linarith
+  rw [hX, hY, hZ, hW]
   constructor
-  · unfold betaSchreyer rankN
-    have h1 := choose_shift_down k (i + 1) (by omega) (by omega)
-    have h2 := choose_shift_down (k - 1) i hi (by omega)
-    rw [Nat.add_sub_cancel] at h1
-    rw [show k - 1 - 1 = k - 2 by omega] at h2
-    have hk_sub1 : ((k - 1 : ℕ) : ℚ) = (k : ℚ) - 1 := by
-      rw [Nat.cast_sub (by omega)]; norm_num
-    rw [hk_sub1] at h2
-    push_cast at h1
-    have hcomb : (i : ℚ) * ((i : ℚ) + 1) * (k.choose (i + 1) : ℚ) =
-        (k : ℚ) * ((k : ℚ) - 1) * ((k - 2).choose (i - 1) : ℚ) := by
-      linear_combination (i : ℚ) * h1 + (k : ℚ) * h2
-    field_simp
-    linear_combination ((k : ℚ) - 2 - (i : ℚ)) * hcomb
-  · unfold coeffA rankN
-    have h1 := choose_top_shift (k - 2) (i - 1) (by omega)
-    have h2 := choose_top_shift (k - 3) (i - 1) (by omega)
-    rw [show k - 2 - 1 = k - 3 by omega] at h1
-    rw [show k - 3 - 1 = k - 4 by omega] at h2
-    have hk2 : ((k - 2 : ℕ) : ℚ) = (k : ℚ) - 2 := by rw [Nat.cast_sub (by omega)]; norm_num
-    have hk3 : ((k - 3 : ℕ) : ℚ) = (k : ℚ) - 3 := by rw [Nat.cast_sub (by omega)]; norm_num
-    have hi_sub : ((i - 1 : ℕ) : ℚ) = (i : ℚ) - 1 := by rw [Nat.cast_sub hi]; norm_num
-    rw [hk2, hi_sub] at h1
-    rw [hk3, hi_sub] at h2
-    have hcomb : ((k : ℚ) - (i : ℚ) - 1) * ((k : ℚ) - 2 - (i : ℚ)) * ((k - 2).choose (i - 1) : ℚ) =
-        ((k : ℚ) - 2) * ((k : ℚ) - 3) * ((k - 4).choose (i - 1) : ℚ) := by
-      linear_combination ((k : ℚ) - 2 - (i : ℚ)) * h1 + ((k : ℚ) - 2) * h2
-    field_simp
-    linear_combination -((k - 4).choose (i - 1) : ℚ) * hcomb
+  · field_simp
+    ring
+  · field_simp

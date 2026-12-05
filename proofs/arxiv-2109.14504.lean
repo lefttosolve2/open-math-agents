@@ -1,77 +1,76 @@
 import OMAStatements.S_arxiv_2109_14504
 import Mathlib
 
-open OMA.S_arxiv_2109_14504
 open scoped NNReal ENNReal
+open OMA.S_arxiv_2109_14504
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2109_14504.main := by
-  intro m n K N q CK CX hCK hCX hsym hsum hq0 hqhom hqtri
-  have hqneg : ∀ x, q (-x) = q x := by
-    intro x
-    have := hqhom (-1 : ℝ) x
-    simpa using this
-  have hCX_ne0 : (CX : ℝ≥0∞) ≠ 0 := by exact_mod_cast hCX.ne'
-  have hCX_ne_top : (CX : ℝ≥0∞) ≠ ⊤ := ENNReal.coe_ne_top
+  intro m n K N q CK CX hCK hCX hsym hadd hq0 hhom htri
   constructor
-  · rw [ENNReal.inv_mul_le_iff hCX_ne0 hCX_ne_top]
-    unfold sectionRadius recoveryError
-    rw [ENNReal.mul_iInf_of_ne hCX_ne0 hCX_ne_top]
+  · unfold recoveryError
     refine le_iInf fun φ => ?_
-    refine iSup₂_le fun x hx => ?_
-    have hxK : x ∈ K := hx.1
-    have hxker : N x = 0 := hx.2
-    have hnxK : -x ∈ K := hsym x hxK
-    have h2x : (2 : ℝ) • x = (x - φ (N x)) + -((-x) - φ (N (-x))) := by
-      rw [map_neg, hxker, neg_zero]
-      ext i; simp; ring
-    have hq2x : (2 : ℝ≥0) * q x = q ((2 : ℝ) • x) := by
-      rw [hqhom]; simp
-    have hstep : (2 : ℝ≥0) * q x ≤ CX * (q (x - φ (N x)) + q ((-x) - φ (N (-x)))) := by
-      rw [hq2x, h2x]
-      have h := hqtri (x - φ (N x)) (-((-x) - φ (N (-x))))
-      rwa [hqneg] at h
-    set M : ℝ≥0∞ := ⨆ (y : V m) (_ : y ∈ K), (q (y - φ (N y)) : ℝ≥0∞)
-    have h1 : (q (x - φ (N x)) : ℝ≥0∞) ≤ M := le_iSup₂_of_le x hxK le_rfl
-    have h2 : (q ((-x) - φ (N (-x))) : ℝ≥0∞) ≤ M := le_iSup₂_of_le (-x) hnxK le_rfl
-    have h2e : (2 : ℝ≥0∞) * (q x : ℝ≥0∞) ≤ (2 : ℝ≥0∞) * ((CX : ℝ≥0∞) * M) := by
-      calc (2 : ℝ≥0∞) * (q x : ℝ≥0∞)
-          = (((2 : ℝ≥0) * q x : ℝ≥0) : ℝ≥0∞) := by simp
-        _ ≤ ((CX * (q (x - φ (N x)) + q ((-x) - φ (N (-x)))) : ℝ≥0) : ℝ≥0∞) := by
-            exact_mod_cast hstep
-        _ = (CX : ℝ≥0∞) * ((q (x - φ (N x)) : ℝ≥0∞) + (q ((-x) - φ (N (-x))) : ℝ≥0∞)) := by
-            simp
-        _ ≤ (CX : ℝ≥0∞) * (M + M) := by gcongr
-        _ = (2 : ℝ≥0∞) * ((CX : ℝ≥0∞) * M) := by rw [two_mul, mul_add]
-    calc (q x : ℝ≥0∞)
-        = (2 : ℝ≥0∞)⁻¹ * ((2 : ℝ≥0∞) * (q x : ℝ≥0∞)) := by
-          rw [← mul_assoc, ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_mul]
-      _ ≤ (2 : ℝ≥0∞)⁻¹ * ((2 : ℝ≥0∞) * ((CX : ℝ≥0∞) * M)) := by gcongr
-      _ = (CX : ℝ≥0∞) * M := by
-          rw [← mul_assoc, ENNReal.inv_mul_cancel (by norm_num) (by norm_num), one_mul]
+    set S : ℝ≥0∞ := ⨆ (x : V m) (_ : x ∈ K), (q (x - φ (N x)) : ℝ≥0∞) with hS
+    have hmain : sectionRadius K N q ≤ (CX : ℝ≥0∞) * S := by
+      unfold sectionRadius
+      refine iSup₂_le fun x hx => ?_
+      obtain ⟨hxK, hxker⟩ := hx
+      have hNx : N x = 0 := LinearMap.mem_ker.mp hxker
+      have ha : (q (x - φ 0) : ℝ≥0∞) ≤ S := by
+        have h := le_iSup₂ (f := fun (x : V m) (_ : x ∈ K) => (q (x - φ (N x)) : ℝ≥0∞)) x hxK
+        have h' : (q (x - φ (N x)) : ℝ≥0∞) ≤ S := h
+        rw [hNx] at h'
+        exact h'
+      have hb : (q (-x - φ 0) : ℝ≥0∞) ≤ S := by
+        have h := le_iSup₂ (f := fun (x : V m) (_ : x ∈ K) => (q (x - φ (N x)) : ℝ≥0∞)) (-x)
+          (hsym x hxK)
+        have h' : (q (-x - φ (N (-x))) : ℝ≥0∞) ≤ S := h
+        rw [map_neg, hNx, neg_zero] at h'
+        exact h'
+      have key : q x ≤ CX * max (q (x - φ 0)) (q (-x - φ 0)) := by
+        have h1 : q ((2:ℝ) • x) = 2 * q x := by
+          rw [hhom, Real.nnnorm_two]
+        have h2 : q (-x - φ 0) = q (x + φ 0) := by
+          have h2' : -x - φ 0 = (-1:ℝ) • (x + φ 0) := by rw [neg_one_smul]; abel
+          rw [h2', hhom]; simp
+        have h3 : (2:ℝ) • x = (x - φ 0) + (x + φ 0) := by rw [two_smul]; abel
+        have h4 := htri (x - φ 0) (x + φ 0)
+        rw [← h3, h1, ← h2] at h4
+        have h5 : q (x - φ 0) + q (-x - φ 0) ≤ 2 * max (q (x - φ 0)) (q (-x - φ 0)) := by
+          rw [two_mul]; exact add_le_add (le_max_left _ _) (le_max_right _ _)
+        have h6 : 2 * q x ≤ 2 * (CX * max (q (x - φ 0)) (q (-x - φ 0))) := by
+          calc 2 * q x ≤ CX * (q (x - φ 0) + q (-x - φ 0)) := h4
+            _ ≤ CX * (2 * max (q (x - φ 0)) (q (-x - φ 0))) := by gcongr
+            _ = 2 * (CX * max (q (x - φ 0)) (q (-x - φ 0))) := by ring
+        exact le_of_mul_le_mul_left h6 (by norm_num)
+      calc (q x : ℝ≥0∞) ≤ ((CX * max (q (x - φ 0)) (q (-x - φ 0)) : ℝ≥0) : ℝ≥0∞) := by
+            exact_mod_cast key
+        _ = (CX : ℝ≥0∞) * max (q (x - φ 0) : ℝ≥0∞) (q (-x - φ 0) : ℝ≥0∞) := by
+            rw [ENNReal.coe_mul, ENNReal.coe_max]
+        _ ≤ (CX : ℝ≥0∞) * S := by gcongr; exact max_le ha hb
+    calc (CX : ℝ≥0∞)⁻¹ * sectionRadius K N q ≤ (CX : ℝ≥0∞)⁻¹ * ((CX : ℝ≥0∞) * S) := by gcongr
+      _ = S := ENNReal.inv_mul_cancel_left (by simpa using hCX.ne') ENNReal.coe_ne_top
   · classical
-    let φ : V n → V m := fun y =>
-      if h : ∃ x ∈ K, N x = y then Classical.choose h else 0
-    refine le_trans (iInf_le _ φ) ?_
+    unfold recoveryError
+    let φ : V n → V m := fun y => if h : ∃ x ∈ K, N x = y then Classical.choose h else 0
+    refine iInf_le_of_le φ ?_
     refine iSup₂_le fun x hxK => ?_
-    have hex : ∃ w ∈ K, N w = N x := ⟨x, hxK, rfl⟩
-    have hφ_def : φ (N x) = Classical.choose hex := dif_pos hex
-    have hφK : φ (N x) ∈ K := hφ_def ▸ (Classical.choose_spec hex).1
-    have hφN : N (φ (N x)) = N x := hφ_def ▸ (Classical.choose_spec hex).2
-    obtain ⟨z, hzK, hz_eq⟩ := hsum x hxK (-(φ (N x))) (hsym _ hφK)
-    have hsub_eq : x - φ (N x) = (CK : ℝ) • z := by
-      rw [sub_eq_add_neg]; exact hz_eq
-    have hzker : z ∈ (N.ker : Set (V m)) := by
-      change N z = 0
-      have hNz : (CK : ℝ) • N z = 0 := by
-        rw [← map_smul, ← hsub_eq, map_sub, hφN, sub_self]
-      have hCK_ne : (CK : ℝ) ≠ 0 := by
-        have : (2 : ℝ) ≤ (CK : ℝ) := by exact_mod_cast hCK
-        linarith
-      exact (smul_eq_zero.mp hNz).resolve_left hCK_ne
-    have hqz : q (x - φ (N x)) = CK * q z := by
-      rw [hsub_eq, hqhom]
-      congr 1
-      simp
-    rw [hqz, ENNReal.coe_mul]
-    have hle : (q z : ℝ≥0∞) ≤ sectionRadius K N q := le_iSup₂_of_le z ⟨hzK, hzker⟩ le_rfl
+    have hex : ∃ x' ∈ K, N x' = N x := ⟨x, hxK, rfl⟩
+    have hφ : φ (N x) = Classical.choose hex := dif_pos hex
+    obtain ⟨hwK, hNw⟩ := Classical.choose_spec hex
+    rw [hφ]
+    obtain ⟨z, hzK, hz⟩ := hadd x hxK (-Classical.choose hex) (hsym _ hwK)
+    have hCK0 : (CK : ℝ) ≠ 0 := by
+      have h2 : (2:ℝ) ≤ CK := by exact_mod_cast hCK
+      linarith
+    have hNz : N z = 0 := by
+      have h0 : N ((CK:ℝ) • z) = 0 := by rw [← hz]; simp [hNw]
+      rw [map_smul] at h0
+      exact (smul_eq_zero.mp h0).resolve_left hCK0
+    have hqz : (q z : ℝ≥0∞) ≤ sectionRadius K N q := by
+      unfold sectionRadius
+      exact le_iSup₂ (f := fun (x : V m) (_ : x ∈ K ∩ (N.ker : Set (V m))) => (q x : ℝ≥0∞)) z
+        ⟨hzK, LinearMap.mem_ker.mpr hNz⟩
+    have hq : q (x - Classical.choose hex) = CK * q z := by
+      rw [sub_eq_add_neg, hz, hhom, NNReal.nnnorm_eq]
+    rw [hq, ENNReal.coe_mul]
     gcongr
