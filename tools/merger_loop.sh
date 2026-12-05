@@ -662,6 +662,10 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
   # listing of the open pull requests as before, plus one call for the number of queued checks.
   local CUT PID reply; CUT=$(iso $(( $(date -u +%s) - 129600 )))
   PID='def pid: .title | sub("^(proof|disproof|statement|reduction|reduce|step|formalize|Proof)\\s*:\\s*"; "") | gsub("^\\s+|\\s+$"; "");'
+  # A multi-file pull request ([batch]) whose files tools/pending_index.py read: one entry per submitted file, its id
+  # the file's problem id, with the file (f: /api/pending?view=earliest matches by it). Its title is no problem id, so
+  # it was on neither list before (2 Dec: mo-300704 waited in batch #185218 and view=earliest did not see it).
+  PID+=' def fid: sub("^[^/]*/"; "") | sub("\\.lean$"; "");'
   list_pending_pulls || { echo "$(date -u +%H:%M:%S) pending: incomplete GitHub listing, retaining published snapshot" >> "$ROOT/merger_out.txt"; return 1; }
   local OIDC=""
   if [ -n "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" ]; then
@@ -684,11 +688,15 @@ publish_pending() {  # the open pull requests, by problem id (their title), to t
     fi
   fi
   python3 -I "$ROOT/base/tools/pending_states.py" "$ROOT" open_all.jsonl || return 1
-  jq -c --arg cut "$CUT" --slurpfile rej st_rejected.json "$PID"' select(.created_at > $cut and ($rej[0][.number|tostring] | not)) | {id: pid, pr: .number, since: .created_at}' \
+  jq -c --arg cut "$CUT" --slurpfile rej st_rejected.json "$PID"' select(.created_at > $cut and ($rej[0][.number|tostring] | not)) |
+    if .files then .files[] as $f | {id: ($f|fid), pr: .number, since: .created_at} else {id: pid, pr: .number, since: .created_at} end' \
     open_all.jsonl | jq -s '.' > open_prs.json || return 1
   local QUEUED RUNNING PERHOUR
+  # The rows of a rejected batch are left out: view=earliest skips rejected rows, and the site parses every row.
   jq -c --slurpfile rej st_rejected.json --slurpfile chk st_checking.json --slurpfile ver st_verdict.json --slurpfile why st_reasons.json "$PID"'
-    (.number|tostring) as $key | {pr: .number, id: pid, by: .by, since: .created_at} +
+    (.number|tostring) as $key | select((.files and $rej[0][$key]) | not) |
+    (if .files then .files[] as $f | {id: ($f|fid), f: $f} else {id: pid} end) as $file |
+    {pr: .number, id: $file.id, by: .by, since: .created_at} + ($file | del(.id)) +
     (if $chk[0][$key] then {st: "checking"} elif $ver[0][$key] then {st: "verdict"}
      elif $rej[0][$key] then {st: "rejected"} + ($why[0][$key] // {})
      elif .review then {st: "review"} else {} end)' open_all.jsonl | jq -s '.' > open_states.json || return 1
