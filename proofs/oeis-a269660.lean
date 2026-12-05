@@ -25,19 +25,6 @@ private def tuple {α : Type*} (a b c d e f g : α) (i : Fin 7) : α :=
   | 5 => f
   | _ => g
 
-@[simp] private theorem cast0 : (0 : Fin 6).castSucc = (0 : Fin 7) := rfl
-@[simp] private theorem cast1 : (1 : Fin 6).castSucc = (1 : Fin 7) := rfl
-@[simp] private theorem cast2 : (2 : Fin 6).castSucc = (2 : Fin 7) := rfl
-@[simp] private theorem cast3 : (3 : Fin 6).castSucc = (3 : Fin 7) := rfl
-@[simp] private theorem cast4 : (4 : Fin 6).castSucc = (4 : Fin 7) := rfl
-@[simp] private theorem succ0 : (0 : Fin 6).succ = (1 : Fin 7) := rfl
-@[simp] private theorem succ1 : (1 : Fin 6).succ = (2 : Fin 7) := rfl
-@[simp] private theorem succ2 : (2 : Fin 6).succ = (3 : Fin 7) := rfl
-@[simp] private theorem succ3 : (3 : Fin 6).succ = (4 : Fin 7) := rfl
-@[simp] private theorem succ4 : (4 : Fin 6).succ = (5 : Fin 7) := rfl
-
-@[simp] private theorem cast5 : (5 : Fin 6).castSucc = (5 : Fin 7) := rfl
-@[simp] private theorem succ5 : (5 : Fin 6).succ = (6 : Fin 7) := rfl
 
 private def valid {n : ℕ} (w : Word n) :=
   ∀ i j : Fin 6, i < j → ¬ repeated w i j
@@ -236,6 +223,8 @@ private def shape {n width : ℕ} (layout : Fin 7 → Option (Fin (width + 1)))
         have ho := offset.isLt
         omega⟩
 
+private noncomputable abbrev cnt (n : ℕ) (a b c d : Fin 6) := Nat.card {w : Word n // repeated w a b ∧ repeated w c d}
+
 -- The maximal offset bounds the starting value. The layout and any free
 -- coordinate reconstruct the word from this starting value.
 private theorem countByShape {n width : ℕ} {Extra : Type} {P : Word n → Prop}
@@ -270,7 +259,7 @@ private theorem countByShape {n width : ℕ} {Extra : Type} {P : Word n → Prop
 
 -- Pattern 010101*, with each digit an offset from the first free parameter.
 private theorem count0204 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 0 2 ∧ repeated w 0 4} = (n) * (n + 1) := by
+    cnt n 0 2 0 4 = (n) * (n + 1) := by
   calc
     _ = (n + 1 - 1) * Nat.card (Fin (n + 1)) := by
       refine countByShape 0 1
@@ -284,7 +273,7 @@ private theorem count0204 (n : ℕ) :
 
 -- Pattern 0101*01, with each digit an offset from the first free parameter.
 private theorem count0205 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 0 2 ∧ repeated w 0 5} = (n) * (n + 1) := by
+    cnt n 0 2 0 5 = (n) * (n + 1) := by
   calc
     _ = (n + 1 - 1) * Nat.card (Fin (n + 1)) := by
       refine countByShape 0 1
@@ -298,7 +287,7 @@ private theorem count0205 (n : ℕ) :
 
 -- Pattern 01*0101, with each digit an offset from the first free parameter.
 private theorem count0305 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 0 3 ∧ repeated w 0 5} = (n) * (n + 1) := by
+    cnt n 0 3 0 5 = (n) * (n + 1) := by
   calc
     _ = (n + 1 - 1) * Nat.card (Fin (n + 1)) := by
       refine countByShape 0 1
@@ -312,7 +301,7 @@ private theorem count0305 (n : ℕ) :
 
 -- Pattern *010101, with each digit an offset from the first free parameter.
 private theorem count1315 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 1 3 ∧ repeated w 1 5} = (n) * (n + 1) := by
+    cnt n 1 3 1 5 = (n) * (n + 1) := by
   calc
     _ = (n + 1 - 1) * Nat.card (Fin (n + 1)) := by
       refine countByShape 1 2
@@ -326,7 +315,7 @@ private theorem count1315 (n : ℕ) :
 
 -- Pattern 0101212, with each digit an offset from the first free parameter.
 private theorem count0235 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 0 2 ∧ repeated w 3 5} = n - 1 := by
+    cnt n 0 2 3 5 = n - 1 := by
   calc
     _ = (n + 1 - 2) * Nat.card (Unit) := by
       refine countByShape 0 4
@@ -340,7 +329,7 @@ private theorem count0235 (n : ℕ) :
 
 -- Pattern 012012*, with each digit an offset from the first free parameter.
 private theorem count0314 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 0 3 ∧ repeated w 1 4} = (n - 1) * (n + 1) := by
+    cnt n 0 3 1 4 = (n - 1) * (n + 1) := by
   calc
     _ = (n + 1 - 2) * Nat.card (Fin (n + 1)) := by
       refine countByShape 0 2
@@ -354,7 +343,7 @@ private theorem count0314 (n : ℕ) :
 
 -- Pattern 0120112, with each digit an offset from the first free parameter.
 private theorem count0315 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 0 3 ∧ repeated w 1 5} = n - 1 := by
+    cnt n 0 3 1 5 = n - 1 := by
   calc
     _ = (n + 1 - 2) * Nat.card (Unit) := by
       refine countByShape 0 2
@@ -368,7 +357,7 @@ private theorem count0315 (n : ℕ) :
 
 -- Pattern 1201201, with each digit an offset from the first free parameter.
 private theorem count0325 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 0 3 ∧ repeated w 2 5} = n - 1 := by
+    cnt n 0 3 2 5 = n - 1 := by
   calc
     _ = (n + 1 - 2) * Nat.card (Unit) := by
       refine countByShape 2 1
@@ -382,7 +371,7 @@ private theorem count0325 (n : ℕ) :
 
 -- Pattern 012*012, with each digit an offset from the first free parameter.
 private theorem count0415 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 0 4 ∧ repeated w 1 5} = (n - 1) * (n + 1) := by
+    cnt n 0 4 1 5 = (n - 1) * (n + 1) := by
   calc
     _ = (n + 1 - 2) * Nat.card (Fin (n + 1)) := by
       refine countByShape 0 2
@@ -396,7 +385,7 @@ private theorem count0415 (n : ℕ) :
 
 -- Pattern 0112012, with each digit an offset from the first free parameter.
 private theorem count0425 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 0 4 ∧ repeated w 2 5} = n - 1 := by
+    cnt n 0 4 2 5 = n - 1 := by
   calc
     _ = (n + 1 - 2) * Nat.card (Unit) := by
       refine countByShape 0 3
@@ -410,7 +399,7 @@ private theorem count0425 (n : ℕ) :
 
 -- Pattern 0121201, with each digit an offset from the first free parameter.
 private theorem count0513 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 0 5 ∧ repeated w 1 3} = n - 1 := by
+    cnt n 0 5 1 3 = n - 1 := by
   calc
     _ = (n + 1 - 2) * Nat.card (Unit) := by
       refine countByShape 0 2
@@ -424,7 +413,7 @@ private theorem count0513 (n : ℕ) :
 
 -- Pattern 1201012, with each digit an offset from the first free parameter.
 private theorem count0524 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 0 5 ∧ repeated w 2 4} = n - 1 := by
+    cnt n 0 5 2 4 = n - 1 := by
   calc
     _ = (n + 1 - 2) * Nat.card (Unit) := by
       refine countByShape 2 1
@@ -438,7 +427,7 @@ private theorem count0524 (n : ℕ) :
 
 -- Pattern *012012, with each digit an offset from the first free parameter.
 private theorem count1425 (n : ℕ) :
-    Nat.card {w : Word n // repeated w 1 4 ∧ repeated w 2 5} = (n - 1) * (n + 1) := by
+    cnt n 1 4 2 5 = (n - 1) * (n + 1) := by
   calc
     _ = (n + 1 - 2) * Nat.card (Fin (n + 1)) := by
       refine countByShape 1 3
