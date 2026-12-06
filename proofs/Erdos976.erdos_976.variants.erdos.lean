@@ -24,7 +24,7 @@ merged Nagell–Ricci proof, contributed by @koolkao to open-math-agents.
 The aggregate estimate below is the same elementary factorial comparison. -/
 namespace OMA.Growth976
 open Finset Real Polynomial Filter
-theorem eval_ne_zero {f : ℤ[X]} (hf : Irreducible f) (hd : 2 ≤ f.natDegree) (k : ℤ) :
+theorem zz07 {f : ℤ[X]} (hf : Irreducible f) (hd : 2 ≤ f.natDegree) (k : ℤ) :
     f.eval k ≠ 0 := by
   intro h
   have hdvd : X - C k ∣ f := dvd_iff_isRoot.mpr h
@@ -39,7 +39,7 @@ theorem eval_ne_zero {f : ℤ[X]} (hf : Irreducible f) (hd : 2 ≤ f.natDegree) 
     omega
 
 /-- `|f(k)| ≤ S k^d` for `k ≥ 1`. -/
-theorem natAbs_eval_le (f : ℤ[X]) : ∃ S : ℕ, 1 ≤ S ∧ ∀ k : ℕ, 1 ≤ k →
+theorem zz12 (f : ℤ[X]) : ∃ S : ℕ, 1 ≤ S ∧ ∀ k : ℕ, 1 ≤ k →
     (f.eval ((k : ℕ) : ℤ)).natAbs ≤ S * k ^ f.natDegree := by
   refine ⟨∑ i ∈ range (f.natDegree + 1), (f.coeff i).natAbs + 1, by omega, fun k hk ↦ ?_⟩
   have h1 : (f.eval ((k : ℕ) : ℤ)).natAbs ≤ ∑ i ∈ range (f.natDegree + 1), (f.coeff i).natAbs * k ^ i := by
@@ -57,7 +57,7 @@ theorem natAbs_eval_le (f : ℤ[X]) : ∃ S : ℕ, 1 ≤ S ∧ ∀ k : ℕ, 1 �
     _ ≤ _ := Nat.mul_le_mul_right _ (by omega)
 
 /-- `d log k - C ≤ log |f(k)|` for all `k ≥ 1`. -/
-theorem log_abs_eval_ge {f : ℤ[X]} (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
+theorem zz1g {f : ℤ[X]} (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
     ∃ C : ℝ, ∀ k : ℕ, 1 ≤ k → f.natDegree * Real.log k - C ≤ Real.log |((f.eval ((k : ℕ) : ℤ) : ℤ) : ℝ)| := by
   set fR := f.map (Int.castRingHom ℝ)
   have hlead : fR.leadingCoeff = f.leadingCoeff := by
@@ -82,7 +82,7 @@ theorem log_abs_eval_ge {f : ℤ[X]} (hf : Irreducible f) (hd : 2 ≤ f.natDegre
     simpa using this
   refine ⟨f.natDegree * Real.log (k0 + 1) + Real.log 2, fun k hk ↦ ?_⟩
   have hfk : (1 : ℝ) ≤ |((f.eval ((k : ℕ) : ℤ) : ℤ) : ℝ)| := by
-    exact_mod_cast Int.one_le_abs (eval_ne_zero hf hd (k : ℤ))
+    exact_mod_cast Int.one_le_abs (zz07 hf hd (k : ℤ))
   have hlogf : 0 ≤ Real.log |((f.eval ((k : ℕ) : ℤ) : ℤ) : ℝ)| := Real.log_nonneg hfk
   have hk1 : (1 : ℝ) ≤ k := by exact_mod_cast hk
   by_cases hkk : (k : ℝ) < x0
@@ -119,7 +119,7 @@ theorem log_abs_eval_ge {f : ℤ[X]} (hf : Irreducible f) (hd : 2 ≤ f.natDegre
       positivity
     linarith
 
-theorem log_factorial_ge (n : ℕ) : n * Real.log n - n ≤ Real.log (n.factorial) := by
+theorem zz0t (n : ℕ) : n * Real.log n - n ≤ Real.log (n.factorial) := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simp
   have h := Real.pow_div_factorial_le_exp (x := (n : ℝ)) (by positivity) n
@@ -131,23 +131,6 @@ theorem log_factorial_ge (n : ℕ) : n * Real.log n - n ≤ Real.log (n.factoria
   linarith
 
 
-theorem total {f : Polynomial ℤ} (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
-    ∃ D : ℝ, ∀ n : ℕ, (f.natDegree:ℝ)*n*log n-D*n ≤
-      ∑ k ∈ Icc 1 n, log ((f.eval (k:ℤ)).natAbs : ℝ) := by
-  obtain ⟨C,hC⟩ := log_abs_eval_ge hf hd
-  refine ⟨f.natDegree+C, fun n => ?_⟩
-  have cmp := sum_le_sum (s:=Icc 1 n) (fun k hk => hC k (mem_Icc.mp hk).1)
-  have fac : ∑ k ∈ Icc 1 n, log (k:ℝ) = log n.factorial := by
-    have iset : Icc 1 n = Ico 1 (n+1) := by ext; simp only [mem_Icc,mem_Ico]; omega
-    rw [←Real.log_prod (fun k hk => by have := (mem_Icc.mp hk).1; positivity),
-      ←Nat.cast_prod,iset,Finset.prod_Ico_id_eq_factorial]
-  rw [sum_sub_distrib, ←Finset.mul_sum,fac] at cmp
-  simp only [sum_const, Nat.card_Icc, Nat.add_one_sub_one, nsmul_eq_mul] at cmp
-  have e : ∀ k : ℕ, (((f.eval (k:ℤ)).natAbs:ℕ):ℝ) = |((f.eval (k:ℤ):ℤ):ℝ)| := by
-    intro k
-    rw [←Int.cast_abs, ←Int.natCast_natAbs,Int.cast_natCast]
-  simp_rw [e]
-  nlinarith [mul_le_mul_of_nonneg_left (log_factorial_ge n) (Nat.cast_nonneg (α:=ℝ) f.natDegree)]
 end OMA.Growth976
 end
 
@@ -176,7 +159,7 @@ theorem split (B m : ℕ) (hm : m ≠ 0) : small B m * (big B m).prod = m := by
 theorem small_pos (B m : ℕ) (hm : 0 < m) : 0 < small B m :=
   Nat.pos_of_ne_zero fun h => by have := split B m hm.ne'; rw [h,zero_mul] at this; omega
 
-theorem divisor_small {B m t : ℕ} (hm : 0 < m) (ht : t ∣ m) (hle : t ≤ B) :
+theorem zz1i {B m t : ℕ} (hm : 0 < m) (ht : t ∣ m) (hle : t ≤ B) :
     t ∣ small B m := by
   obtain ⟨q,rfl⟩ := ht
   have ht0 : 0 < t := Nat.pos_of_mul_pos_right hm
@@ -190,49 +173,6 @@ theorem divisor_small {B m t : ℕ} (hm : 0 < m) (ht : t ∣ m) (hle : t ≤ B) 
     (show t ∣ ((t*q).primeFactorsList.filter (· ≤ B)).prod from by
       rw [e,List.filter_append,List.prod_append,hfilter,Nat.prod_primeFactorsList ht0.ne']
       exact dvd_mul_right ..)
-
-theorem large_count {S n d m : ℕ} (hS : 1 ≤ S) (hn : 1 ≤ n) (hd : 2 ≤ d)
-    (hm : 0 < m) (hu : m ≤ S*n^d) :
-    (big (2*S*n) m).length ≤ d-1 ∧
-    (∀ t : ℕ, n/2 < t → t ≤ n → t ∣ m → (big (2*S*n) m).length ≤ d-2) := by
-  let B := 2*S*n
-  let l := big B m
-  have hB : 1 ≤ B := by dsimp [B]; nlinarith
-  have hl : B^l.length ≤ l.prod := by
-    apply List.pow_card_le_prod
-    intro p hp
-    exact le_of_lt (of_decide_eq_true (List.mem_filter.mp hp).2)
-  have hs : small B m * l.prod = m := split B m hm.ne'
-  have hsmall := small_pos B m hm
-  have upper (j : ℕ) (hj : j ≤ l.length) :
-      small B m * ((2*S)^j * n^j) ≤ S*n^d := by
-    rw [← mul_pow]
-    exact (Nat.mul_le_mul_left _ ((Nat.pow_le_pow_right hB hj).trans hl)).trans (hs.le.trans hu)
-  constructor
-  · by_contra! h
-    have E := upper d (by change _ ≤ (big (2*S*n) m).length; omega)
-    have s : 2*S ≤ (2*S)^d := by
-      simpa using Nat.pow_le_pow_right (show 1 ≤ 2*S by omega) (show 1 ≤ d by omega)
-    have w : S < small B m * (2*S)^d := by
-      have z := Nat.mul_le_mul_right ((2*S)^d) hsmall
-      simp only [Nat.succ_eq_add_one,zero_add,one_mul] at z
-      omega
-    have v := Nat.mul_lt_mul_of_pos_right w (show 0 < n^d by positivity)
-    nlinarith only [v,E]
-  · intro t ht htn htm
-    have hnb : n ≤ B := by dsimp [B]; nlinarith
-    have hts := Nat.le_of_dvd hsmall (divisor_small hm htm (htn.trans hnb))
-    by_contra! h
-    have E := upper (d-1) (by change _ ≤ (big (2*S*n) m).length; omega)
-    have s : 2*S ≤ (2*S)^(d-1) := by
-      simpa using Nat.pow_le_pow_right (show 1 ≤ 2*S by omega) (show 1 ≤ d-1 by omega)
-    have w : S*n < small B m * (2*S)^(d-1) := by
-      have h2 : n < 2*t := by omega
-      nlinarith [Nat.mul_lt_mul_of_pos_left h2 (by omega : 0 < S),
-        Nat.mul_le_mul hts s]
-    have v := Nat.mul_lt_mul_of_pos_right w (show 0 < n^(d-1) by positivity)
-    rw [show n^d = n^(d-1)*n by rw [←pow_succ]; congr 1; omega] at E
-    nlinarith only [v,E]
 
 end OMA.Split976
 end
@@ -300,23 +240,6 @@ noncomputable def rootIdealEquiv {K : Type*} [Field K] [NumberField K] (θ : �
 open Filter
 open scoped Topology
 
-/-- Landau's ideal-count asymptotic, with the count grouped by its positive norm.
-The reindexing follows Mathlib's proof of the Dirichlet class number formula. -/
-lemma coefficient_mean (K : Type*) [Field K] [NumberField K] :
-    Tendsto (fun N : ℕ => (∑ n ∈ Finset.Icc 1 N,
-      (Nat.card {I : Ideal (𝓞 K) // I.absNorm = n} : ℝ)) / N)
-      atTop (𝓝 (NumberField.dedekindZeta_residue K)) := by
-  refine ((NumberField.Ideal.tendsto_norm_le_div_atTop₀ K).comp
-    tendsto_natCast_atTop_atTop).congr fun n => ?_
-  simp only [Function.comp_apply, Nat.cast_le, ← Nat.cast_sum]
-  congr
-  rw [← add_left_inj 1, ← Ideal.card_norm_le_eq_card_norm_le_add_one,
-    show Finset.Icc 1 n = Finset.Ioc 0 n from Finset.Icc_succ_left_eq_Ioc _ _,
-    show 1 = Nat.card {I : Ideal (𝓞 K) // I.absNorm = 0} by simp [Ideal.absNorm_eq_zero_iff],
-    Finset.sum_Ioc_add_eq_sum_Icc n.zero_le,
-    ← Finset.card_preimage_eq_sum_card_image_eq (fun k _ => Ideal.finite_setOfPred_absNorm_eq k)]
-  simp [Set.coe_eq_subtype]
-
 end OMA.Kummer975
 end
 
@@ -327,7 +250,7 @@ open Polynomial NumberField
 open scoped NumberField
 
 /-- Changing variables by a unit identifies the integral normalization over the rationals. -/
-theorem irreducible_normalization (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree) :
+theorem zz00 (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree) :
     Irreducible (f.integralNormalization.map (Int.castRingHom ℚ)) := by
   let a : ℚ := f.leadingCoeff
   have ha : a ≠ 0 := by dsimp [a]; exact_mod_cast leadingCoeff_ne_zero.mpr hf.ne_zero
@@ -356,7 +279,7 @@ noncomputable def scaledRoots (f : ℤ[X]) (hd : 0 < f.natDegree) (p : ℕ) [Fac
     f.integralNormalization_eval₂_leadingCoeff_mul hd]
   simp [good]
 
-lemma exponent_pos {K : Type*} [Field K] [NumberField K] (θ : 𝓞 K)
+lemma zz1c {K : Type*} [Field K] [NumberField K] (θ : 𝓞 K)
     (hθ : (minpoly ℤ θ).natDegree = Module.finrank ℚ K) :
     0 < RingOfIntegers.exponent θ := by
   let A := Algebra.adjoin ℤ ({θ} : Set (𝓞 K))
@@ -380,7 +303,7 @@ lemma exponent_pos {K : Type*} [Field K] [NumberField K] (θ : 𝓞 K)
   exact (Nat.sInf_mem (show {d : ℕ | 0 < d ∧ (d : 𝓞 K) ∈ conductor ℤ θ}.Nonempty from
     ⟨m, hm, hmθ⟩)).1
 
-private lemma original_isRoot_cast (f : ℤ[X]) (p r : ℕ) :
+private lemma zz0e (f : ℤ[X]) (p r : ℕ) :
     (f.map (Int.castRingHom (ZMod p))).IsRoot (r : ZMod p) ↔
       (p : ℤ) ∣ f.eval (r : ℤ) := by
   rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, Polynomial.IsRoot, eval_map]
@@ -397,8 +320,8 @@ theorem root_count (f : ℤ[X]) (p : ℕ) [NeZero p] :
   rw [aux]
   apply Nat.card_congr
   exact {
-    toFun := fun r => ⟨r.val, (original_isRoot_cast f p r.val).mpr r.property.2⟩
-    invFun := fun r => ⟨r.val.val, ZMod.val_lt _, (original_isRoot_cast f p _).mp
+    toFun := fun r => ⟨r.val, (zz0e f p r.val).mpr r.property.2⟩
+    invFun := fun r => ⟨r.val.val, ZMod.val_lt _, (zz0e f p _).mp
       (by simpa only [ZMod.natCast_zmod_val] using r.property)⟩
     left_inv := fun r => Subtype.ext (by simp [ZMod.val_natCast, Nat.mod_eq_of_lt r.property.1])
     right_inv := fun r => Subtype.ext (ZMod.natCast_zmod_val _)
@@ -408,7 +331,7 @@ noncomputable abbrev definingPolynomial (f : ℤ[X]) := f.integralNormalization.
 
 abbrev canonicalField (f : ℤ[X]) := AdjoinRoot (definingPolynomial f)
 
-theorem canonical_link (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
+theorem zz1h (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
     [Fact (Irreducible (definingPolynomial f))] :
     ∃ M : ℕ, 0 < M ∧
       ∀ p : ℕ, p.Prime → ¬ p ∣ M →
@@ -416,7 +339,7 @@ theorem canonical_link (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
           Nat.card {I : Ideal (𝓞 (canonicalField f)) // I.absNorm = p} := by
   let g := f.integralNormalization
   let F := g.map (Int.castRingHom ℚ)
-  have irr : Irreducible F := irreducible_normalization f hf hd
+  have irr : Irreducible F := zz00 f hf hd
   let K := AdjoinRoot F
   let x := AdjoinRoot.root F
   have mon : g.Monic := f.monic_integralNormalization hf.ne_zero
@@ -438,7 +361,7 @@ theorem canonical_link (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
     exact (Polynomial.natDegree_map_eq_of_injective Int.cast_injective g).symm
   refine ⟨f.leadingCoeff.natAbs * RingOfIntegers.exponent θ,
     Nat.mul_pos (Int.natAbs_pos.mpr (leadingCoeff_ne_zero.mpr hf.ne_zero))
-      (exponent_pos θ hdeg), ?_⟩
+      (zz1c θ hdeg), ?_⟩
   intro p hp good
   let : Fact p.Prime := ⟨hp⟩
   have h1 : ¬ p ∣ f.leadingCoeff.natAbs := fun h => good (dvd_mul_of_dvd_left h _)
@@ -450,14 +373,6 @@ theorem canonical_link (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
   apply Nat.card_congr
   apply (scaledRoots f hd p hnon).trans
   simpa [hmin] using OMA.Kummer975.rootIdealEquiv θ p h2
-
-theorem field_link (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree) :
-    ∃ (K : Type) (_ : Field K) (_ : NumberField K), ∃ M : ℕ, 0 < M ∧
-      ∀ p : ℕ, p.Prime → ¬ p ∣ M →
-        Nat.count (fun r : ℕ => (p : ℤ) ∣ f.eval (r : ℤ)) p =
-          Nat.card {I : Ideal (𝓞 K) // I.absNorm = p} := by
-  let : Fact (Irreducible (definingPolynomial f)) := ⟨irreducible_normalization f hf hd⟩
-  exact ⟨canonicalField f, inferInstance, inferInstance, canonical_link f hf hd⟩
 
 end OMA.Field975
 end
@@ -511,14 +426,14 @@ lemma eval_T {R : Type*} [CommRing R] (f : ℤ[X]) (r : R)
   rw [eval_column f r hr, pow_succ]
   ring
 
-lemma eval_iterate {R : Type*} [CommRing R] (f : ℤ[X]) (r : R)
+lemma zz11 {R : Type*} [CommRing R] (f : ℤ[X]) (r : R)
     (hr : f.eval₂ (Int.castRingHom R) r = 0) (b : Fin f.natDegree → ℤ) (j : ℕ) :
     vEval r ((T f)^[j] b) = ((f.leadingCoeff : R) * r) ^ j * vEval r b := by
   induction j with
   | zero => simp
   | succ j ih => rw [Function.iterate_succ_apply', eval_T f r hr, ih, pow_succ']; ring
 
-private lemma eval_coeffs_zero {R : Type*} [Field R] [Algebra ℚ R] {d : ℕ} (r : R)
+private lemma zz0u {R : Type*} [Field R] [Algebra ℚ R] {d : ℕ} (r : R)
     (basis : LinearIndependent ℚ (fun i : Fin d => r ^ i.val)) (b : Fin d → ℤ)
     (zero : vEval r b = 0) : b = 0 := by
   apply _root_.funext
@@ -558,7 +473,7 @@ lemma det_ne_zero (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0)
     exact pb.basis.linearIndependent
   have basis : LinearIndependent ℚ (fun i : Fin f.natDegree => r ^ i.val) := by
     exact hlin.comp (Fin.cast e.symm) (Fin.cast_injective _)
-  have vne : vEval r b ≠ 0 := fun z => hb (eval_coeffs_zero r basis b z)
+  have vne : vEval r b ≠ 0 := fun z => hb (zz0u r basis b z)
   rw [← Matrix.nonsingular_iff_det_ne_zero, ← Matrix.linearIndependent_col_iff,
     Fintype.linearIndependent_iff]
   intro g hg i
@@ -566,7 +481,7 @@ lemma det_ne_zero (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0)
   rw [eval_lincomb] at hzero
   have hcol (j : Fin f.natDegree) :
       vEval r ((matrix f b).col j) = ((f.leadingCoeff : AdjoinRoot F) * r) ^ j.val * vEval r b :=
-    eval_iterate f r hr b j.val
+    zz11 f r hr b j.val
   simp only [hcol, ← mul_assoc, ← Finset.sum_mul] at hzero
   have heval0 : vEval r (0 : Fin f.natDegree → ℤ) = 0 := by simp [vEval]
   rw [heval0] at hzero
@@ -574,7 +489,7 @@ lemma det_ne_zero (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0)
   let coeff (j : Fin f.natDegree) := g j * f.leadingCoeff ^ j.val
   have rel : vEval r coeff = 0 := by
     simpa [vEval, coeff, mul_pow, mul_assoc] using hz
-  have hc := congrFun (eval_coeffs_zero r basis coeff rel) i
+  have hc := congrFun (zz0u r basis coeff rel) i
   exact (mul_eq_zero.mp hc).resolve_right (pow_ne_zero _ (leadingCoeff_ne_zero.mpr hf.ne_zero))
 
 /-- One common bound on the column sums of multiplication by aX. -/
@@ -593,7 +508,7 @@ private lemma step_bound (f : ℤ[X]) (t : ℕ) (b : Fin f.natDegree → ℤ)
       rw [← Finset.sum_mul]
       exact Nat.mul_le_mul_right _ (le_trans hcol (by unfold stepSize; omega))
 
-private lemma iterate_bound (f : ℤ[X]) (t : ℕ) (b : Fin f.natDegree → ℤ)
+private lemma zz0r (f : ℤ[X]) (t : ℕ) (b : Fin f.natDegree → ℤ)
     (hb : ∀ i, (b i).natAbs ≤ t) (j : ℕ) (i : Fin f.natDegree) :
     ((T f)^[j] b i).natAbs ≤ stepSize f ^ j * t := by
   induction j generalizing i with
@@ -602,7 +517,7 @@ private lemma iterate_bound (f : ℤ[X]) (t : ℕ) (b : Fin f.natDegree → ℤ)
     rw [Function.iterate_succ_apply', pow_succ', mul_assoc]
     exact step_bound f _ _ ih i
 
-lemma determinant_bound (f : ℤ[X]) :
+lemma zz0b (f : ℤ[X]) :
     ∃ K : ℕ, ∀ (t : ℕ) (b : Fin f.natDegree → ℤ), (∀ i, (b i).natAbs ≤ t) →
       (matrix f b).det.natAbs ≤ K * t ^ f.natDegree := by
   classical
@@ -611,7 +526,7 @@ lemma determinant_bound (f : ℤ[X]) :
   refine ⟨Fintype.card (Equiv.Perm (Fin d)) * A ^ d, ?_⟩
   intro t b hb
   have entry (i j : Fin d) : ((matrix f b) i j).natAbs ≤ A * t := by
-    apply (iterate_bound f t b hb j.val i).trans
+    apply (zz0r f t b hb j.val i).trans
     have hpos : 0 < stepSize f := by unfold stepSize; omega
     exact Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hpos j.isLt.le)
   rw [Matrix.det_apply]
@@ -624,7 +539,7 @@ lemma determinant_bound (f : ℤ[X]) :
       exact (Finset.prod_le_prod' (fun i _ => entry (σ i) i)).trans_eq (by simp)
     _ = _ := by simp [d, mul_pow, mul_assoc]
 
-lemma columns_divisible (f : ℤ[X]) (q r : ℕ) (b : Fin f.natDegree → ℤ)
+lemma zz1a (f : ℤ[X]) (q r : ℕ) (b : Fin f.natDegree → ℤ)
     (hroot : (q : ℤ) ∣ f.eval (r : ℤ))
     (hzero : ∑ i, (b i : ZMod q) * (r : ZMod q) ^ i.val = 0) (j : Fin f.natDegree) :
     (q : ℤ) ∣ ∑ i, (r : ℤ) ^ i.val * matrix f b i j := by
@@ -632,7 +547,7 @@ lemma columns_divisible (f : ℤ[X]) (q r : ℕ) (b : Fin f.natDegree → ℤ)
     have h := Polynomial.eval₂_at_apply (p := f) (Int.castRingHom (ZMod q)) (r : ℤ)
     simpa only [Int.coe_castRingHom, Int.cast_natCast] using
       h.trans ((ZMod.intCast_zmod_eq_zero_iff_dvd _ q).mpr hroot)
-  have ev := eval_iterate f (r : ZMod q) hr b j.val
+  have ev := zz11 f (r : ZMod q) hr b j.val
   change vEval (r : ZMod q) b = 0 at hzero
   rw [hzero, mul_zero] at ev
   apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ q).mp
@@ -727,7 +642,7 @@ theorem radius_pow {d q : ℕ} (hd : 0 < d) : (radius d q)^d ≤ q :=
 theorem radius_pos {d q : ℕ} (hq : 0 < q) : 1 ≤ radius d q :=
   Nat.le_findGreatest (P := fun n => n^d ≤ q) hq (by simpa using (show 1 ≤ q from hq))
 
-theorem lt_succ_radius_pow {d q : ℕ} (hd : 0 < d) : q < (radius d q+1)^d := by
+theorem zz05 {d q : ℕ} (hd : 0 < d) : q < (radius d q+1)^d := by
   by_contra! he
   have hle : radius d q+1 ≤ q := (le_self_pow₀ (by omega : 1 ≤ radius d q+1) hd.ne').trans he
   have h := Nat.le_findGreatest (P := fun n => n^d ≤ q) hle he
@@ -744,7 +659,7 @@ theorem short_vector {d q : ℕ} (hd : 0 < d) (hq : 0 < q) (r : ℕ) :
   let t := radius d q
   let E (u : Fin d → Fin (t+1)) := ∑ i, ((u i).val : ZMod q) * (r : ZMod q)^i.val
   have hcard : Fintype.card (ZMod q) < Fintype.card (Fin d → Fin (t+1)) := by
-    simpa [Fintype.card_pi_const, ZMod.card, t] using lt_succ_radius_pow (q:=q) hd
+    simpa [Fintype.card_pi_const, ZMod.card, t] using zz05 (q:=q) hd
   obtain ⟨u,v,huv,he⟩ := Fintype.exists_ne_map_eq_of_card_lt E hcard
   let b (i : Fin d) : ℤ := ((u i).val : ℤ) - (v i).val
   refine ⟨b, ?_, ?_, ?_⟩
@@ -788,7 +703,7 @@ end OMA.Box975
 end
 
 section
-/- Small representatives for all residue classes in the polynomial evaluation lattice. -/
+/- Small zz0i for all residue classes in the polynomial evaluation lattice. -/
 
 
 namespace OMA.ShortRep976
@@ -833,7 +748,7 @@ theorem round {d B : ℕ} (A : Matrix (Fin d) (Fin d) ℤ) (nonsing : A.det ≠ 
   rw [← Int.cast_abs, ← Int.natCast_natAbs] at bound
   exact_mod_cast bound
 
-theorem representatives (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree) :
+theorem zz0i (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree) :
     ∃ C : ℕ, 0 < C ∧ ∀ (q : ℕ) (_ : 0 < q) (r : ZMod q),
       f.eval₂ (Int.castRingHom _) r = 0 → ∀ u : ZMod q,
       ∃ w : Fin f.natDegree → ℤ, (∀ i, (w i).natAbs ≤ C * Box975.radius f.natDegree q) ∧
@@ -851,11 +766,11 @@ theorem representatives (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
   have bzero : vEval r b = 0 := by simpa only [vEval,ZMod.natCast_zmod_val] using zero
   let A := matrix f b
   have hbnd (i j : Fin d) : (A i j).natAbs ≤ K*t :=
-    (OMA.Companion975.iterate_bound f t b bnd j.val i).trans
+    (OMA.Companion975.zz0r f t b bnd j.val i).trans
       (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hstep j.isLt.le))
   have colzero (j : Fin d) : vEval r (A.col j) = 0 := by
     change vEval r ((T f)^[j.val] b) = 0
-    rw [eval_iterate f r hr,bzero,mul_zero]
+    rw [zz11 f r hr,bzero,mul_zero]
   let j₀ : Fin d := ⟨0,hd⟩
   let v (i : Fin d) : ℤ := if j₀ = i then u.val else 0
   have val : vEval r v = u := by simp [vEval,v,ite_mul,j₀]
@@ -955,7 +870,7 @@ theorem fiber_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree) :
       f.eval₂ (Int.castRingHom _) r = 0 → ∀ t : ℕ, 0 < t →
       (1 - (C : ℝ)*Box975.radius f.natDegree q/t)/q ≤
         (((box f.natDegree t).filter (fun v => vEval r v=0)).card : ℝ)/(t:ℝ)^f.natDegree := by
-  obtain ⟨K,hK,represent⟩ := ShortRep976.representatives f hf hd
+  obtain ⟨K,hK,represent⟩ := ShortRep976.zz0i f hf hd
   let d := f.natDegree
   refine ⟨2*d*K,by dsimp [d]; positivity,?_⟩
   intro q hq r hr t ht
@@ -1038,7 +953,7 @@ theorem multiplicative (f : ℤ[X]) : (rho f).IsMultiplicative := by
   simp only [rho_apply, Field975.root_count]
   exact_mod_cast (Nat.card_congr (rootsCRT f cop)).trans (Nat.card_prod ..)
 
-theorem prime_le_degree (f : ℤ[X]) (p : ℕ) (hp : p.Prime)
+theorem zz0j (f : ℤ[X]) (p : ℕ) (hp : p.Prime)
     (good : (f.leadingCoeff : ZMod p) ≠ 0) : rho f p ≤ f.natDegree := by
   classical
   let : Fact p.Prime := ⟨hp⟩
@@ -1058,9 +973,9 @@ theorem prime_le_degree (f : ℤ[X]) (p : ℕ) (hp : p.Prime)
     _ ≤ _ := f.card_roots_map_le_natDegree
   exact_mod_cast card
 
-theorem prime_le_degree_of_not_dvd (f : ℤ[X]) (p : ℕ) (hp : p.Prime)
+theorem zz0k (f : ℤ[X]) (p : ℕ) (hp : p.Prime)
     (h : ¬ (p:ℤ) ∣ f.leadingCoeff) : rho f p ≤ f.natDegree :=
-  prime_le_degree f p hp fun he => h ((ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp he)
+  zz0j f p hp fun he => h ((ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp he)
 
 end OMA.RootsEuler975
 end
@@ -1087,12 +1002,12 @@ theorem zeros_dvd (f : ℤ[X]) (p : ℕ) (hp : p.Prime) (hdp : f.natDegree ≤ p
   apply OMA.Charge976.root_charge hp hdp
   · exact (filter_subset ..).trans (filter_subset ..)
   · apply (card_le_card (show zeros f p v ⊆ rows f p from filter_subset ..)).trans
-    have h := OMA.RootsEuler975.prime_le_degree f p hp hlc
+    have h := OMA.RootsEuler975.zz0j f p hp hlc
     rw [←rows_count] at h
     exact_mod_cast h
   · intro r hr j
     obtain ⟨hm,hz⟩ := mem_filter.mp hr
-    exact columns_divisible f p r v (mem_filter.mp hm).2 hz j
+    exact zz1a f p r v (mem_filter.mp hm).2 hz j
 
 theorem factor_sum {D : ℕ} (hne : D ≠ 0) (G : Finset ℕ) (k : ℕ → ℕ)
     (hp : ∀ p ∈ G, p.Prime) (hdiv : ∀ p ∈ G, p^(k p) ∣ D) :
@@ -1121,7 +1036,7 @@ theorem budget {f : ℤ[X]} (hf : Irreducible f) (hd : 0 < f.natDegree) :
     (∀ p ∈ G, p.Prime ∧ f.natDegree ≤ p ∧ (f.leadingCoeff:ZMod p) ≠ 0) →
     ∀ t : ℕ, 0 < t → ∀ v ∈ OMA.Occupancy976.box f.natDegree t,
       (∑ p ∈ G, ((zeros f p v).card:ℝ)*log p) ≤ log (K * t^f.natDegree : ℕ) := by
-  obtain ⟨K,bound⟩ := determinant_bound f
+  obtain ⟨K,bound⟩ := zz0b f
   refine ⟨K+1,by omega,?_⟩
   intro G hG t ht v hv
   have hdet := det_ne_zero f hf hd.ne' v (OMA.Occupancy976.nonzero hd hv)
@@ -1308,7 +1223,7 @@ theorem mertens (d C K : ℕ) (hd : 0 < d) (hK : 0 < K) :
   have dp : (0:ℝ) < d := by exact_mod_cast hd
   have rootle : (n:ℝ)^(1/(d:ℝ)) ≤ t := by
     rw [one_div,Real.rpow_inv_le_iff_of_pos (by positivity) tr.le dp,Real.rpow_natCast]
-    exact_mod_cast (Box975.lt_succ_radius_pow (q:=n) hd).le
+    exact_mod_cast (Box975.zz05 (q:=n) hd).le
   let w (p : ℕ) := ρ p * (log p/(p:ℝ))
   have hpartial : (∑ p ∈ G, w p*Box975.radius d p) ≤ A*t := calc
     _ ≤ ∑ p ∈ G, (d:ℝ)*(log p/(p:ℝ))*Box975.radius d p := by
@@ -1377,7 +1292,7 @@ theorem close (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
     exact ⟨prime,Int.natCast_dvd.mp ((ZMod.intCast_zmod_eq_zero_iff_dvd ..).mp h),
       Int.natAbs_ne_zero.mpr (leadingCoeff_ne_zero.mpr hf.ne_zero)⟩
   have gBound : (∑ p ∈ G, w p) ≤ log n + B := est n hn G sdiff_subset (rho f)
-    (fun p hp => prime_le_degree f p (good p hp).1 (good p hp).2.2) (avg G good)
+    (fun p hp => zz0j f p (good p hp).1 (good p hp).2.2) (avg G good)
   have subset : n.primesLE \ G ⊆ S := by
     intro p hp
     obtain ⟨h,hg⟩ := mem_sdiff.mp hp
@@ -1398,7 +1313,7 @@ open Polynomial Finset
 
 namespace OMA.Local975
 
-theorem resultant_nonzero (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0) :
+theorem zz0a (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0) :
     f.resultant f.derivative ≠ 0 := by
   let φ := Int.castRingHom ℚ
   have hφ : Function.Injective φ := Int.cast_injective
@@ -1413,7 +1328,7 @@ theorem resultant_nonzero (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree �
   rw [natDegree_map_eq_of_injective hφ, natDegree_map_eq_of_injective hφ,
     resultant_map_map, he, map_zero]
 
-theorem derivative_not_dvd (f : ℤ[X]) (hd : f.natDegree ≠ 0) {p : ℕ} [Fact p.Prime]
+theorem zz0l (f : ℤ[X]) (hd : f.natDegree ≠ 0) {p : ℕ} [Fact p.Prime]
     (hn : f.resultant f.derivative ≠ 0) {k : ℕ} {r : ℤ}
     (hk : padicValInt p (f.resultant f.derivative) < k) (hr : (p:ℤ)^k ∣ f.eval r) :
     ¬ (p:ℤ)^(padicValInt p (f.resultant f.derivative)+1) ∣ f.derivative.eval r := by
@@ -1431,7 +1346,7 @@ theorem derivative_not_dvd (f : ℤ[X]) (hd : f.natDegree ≠ 0) {p : ℕ} [Fact
 
 /-- In a fixed residue class modulo p^(w+1), two roots agree modulo p^(k-w).
 Only the bound on the valuation of the derivative at the first root is needed. -/
-theorem root_separation (f : ℤ[X]) {p : ℕ} [Fact p.Prime] {k w : ℕ} {r s : ℤ}
+theorem zz0z (f : ℤ[X]) {p : ℕ} [Fact p.Prime] {k w : ℕ} {r s : ℤ}
     (hr : (p:ℤ)^k ∣ f.eval r) (hs : (p:ℤ)^k ∣ f.eval s)
     (hder : ¬ (p:ℤ)^(w+1) ∣ f.derivative.eval r)
     (hclose : (p:ℤ)^(w+1) ∣ s-r) : (p:ℤ)^(k-w) ∣ s-r := by
@@ -1491,8 +1406,8 @@ theorem count (f : ℤ[X]) (hd : f.natDegree ≠ 0) (hD : f.resultant f.derivati
     have hquot : r/b = s/b := congrArg Prod.snd he
     have hcl : (p:ℤ)^(w+1) ∣ (s:ℤ)-r := by
       simpa [a] using (Int.natCast_modEq_iff.mpr hrem).dvd
-    have hsep := root_separation f hr' hs'
-      (derivative_not_dvd f hd hD (show w<k by omega) hr') hcl
+    have hsep := zz0z f hr' hs'
+      (zz0l f hd hD (show w<k by omega) hr') hcl
     change (p:ℤ)^(k-w) ∣ (s:ℤ)-r at hsep
     have hfin : r ≡ s [MOD b] := by
       apply Int.natCast_modEq_iff.mp
@@ -1504,7 +1419,7 @@ theorem count (f : ℤ[X]) (hd : f.natDegree ≠ 0) (hD : f.resultant f.derivati
 theorem bounded (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0) (p : ℕ) (hp : p.Prime) :
     ∃ B : ℕ, ∀ k : ℕ,
       Nat.count (fun r : ℕ => ((p^k:ℕ):ℤ) ∣ f.eval (r:ℤ)) (p^k) ≤ B :=
-  ⟨_, count f hd (resultant_nonzero f hf hd) p hp⟩
+  ⟨_, count f hd (zz0a f hf hd) p hp⟩
 
 /-- A simple root modulo p^k, k positive, lifts to the next power. The new
 base-p digit is solved in the field Z/pZ. -/
@@ -1557,7 +1472,7 @@ theorem hensel (f : ℤ[X]) (hd : f.natDegree ≠ 0) (p : ℕ) (hp : p.Prime)
     simpa using h
   have simple {m r : ℕ} (hm : 0 < m) (hr : (p:ℤ)^m ∣ f.eval (r:ℤ)) :
       ¬ (p:ℤ) ∣ f.derivative.eval (r:ℤ) := by
-    simpa only [hw, zero_add, pow_one] using derivative_not_dvd f hd hD (hw ▸ hm) hr
+    simpa only [hw, zero_add, pow_one] using zz0l f hd hD (hw ▸ hm) hr
   have step (m : ℕ) (hm : 0 < m) : (residues f (p^(m+1))).card = (residues f (p^m)).card := by
     let big := residues f (p^(m+1))
     let small := residues f (p^m)
@@ -1590,7 +1505,7 @@ theorem hensel (f : ℤ[X]) (hd : f.natDegree ≠ 0) (p : ℕ) (hp : p.Prime)
       have hmod : r ≡ s [MOD p^m] := he
       have hpmod : r ≡ s [MOD p] := hmod.of_dvd (dvd_pow_self p hm.ne')
       have hcl := (Int.natCast_modEq_iff.mpr hpmod).dvd
-      have hsep := root_separation (w:=0) f hr' hs'
+      have hsep := zz0z (w:=0) f hr' hs'
         (by simpa using simple (Nat.succ_pos m) hr') (by simpa using hcl)
       have hstrong : r ≡ s [MOD p^(m+1)] :=
         Int.natCast_modEq_iff.mp (Int.modEq_of_dvd (by simpa only [Nat.cast_pow,Nat.sub_zero] using hsep))
@@ -1629,85 +1544,19 @@ variable (K : Type*) [Field K] [NumberField K]
 noncomputable def fiber (n : ℕ) : Finset (Ideal (𝓞 K)) :=
   (Ideal.finite_setOfPred_absNorm_eq n).toFinset
 
-lemma mem_fiber {n : ℕ} {I : Ideal (𝓞 K)} : I ∈ fiber K n ↔ I.absNorm = n := by
-  simp [fiber]
-
 noncomputable def avoid (S : Finset (Ideal (𝓞 K))) (n : ℕ) : Finset (Ideal (𝓞 K)) :=
   (fiber K n).filter fun I => ∀ P ∈ S, ¬P ∣ I
 
-lemma mem_avoid {n : ℕ} {I : Ideal (𝓞 K)} {S : Finset (Ideal (𝓞 K))} :
-    I ∈ avoid K S n ↔ I.absNorm = n ∧ ∀ P ∈ S, ¬P ∣ I := by
-  simp [avoid, mem_fiber]
-
 noncomputable def countAvoid (S : Finset (Ideal (𝓞 K))) : ArithmeticFunction ℝ :=
   ⟨fun n => if n = 0 then 0 else (avoid K S n).card, by simp⟩
-
-private lemma countAvoid_apply (S : Finset (Ideal (𝓞 K))) (n : ℕ) :
-    countAvoid K S n = if n = 0 then (0 : ℝ) else ((avoid K S n).card : ℝ) := rfl
 
 noncomputable abbrev a := countAvoid K ∅
 
 private lemma norm_pos {P : Ideal (𝓞 K)} (hP : Prime P) : 0 < P.absNorm :=
   Nat.pos_of_ne_zero (Ideal.absNorm_eq_zero_iff.not.mpr hP.ne_zero)
 
-private lemma insert_count {S : Finset (Ideal (𝓞 K))} {P : Ideal (𝓞 K)} (hP : Prime P)
-    (hPS : P ∉ S) (hs : ∀ Q ∈ S, Prime Q) :
-    countAvoid K (insert P S) = (1 - atom P.absNorm) * countAvoid K S := by
-  classical
-  ext n
-  rcases Nat.eq_zero_or_pos n with rfl|hn
-  · simp
-  rw [sub_mul, one_mul]
-  change (countAvoid K (insert P S)) n = (countAvoid K S) n - (atom P.absNorm * countAvoid K S) n
-  rw [atom_mul _ (norm_pos K hP) hn]
-  have split : avoid K (insert P S) n = (avoid K S n).filter (fun I => ¬ P ∣ I) := by
-    ext I; simp [mem_avoid]; tauto
-  simp only [countAvoid_apply, if_neg hn.ne', split]
-  by_cases hd : P.absNorm ∣ n
-  · have hdiv : 0 < n / P.absNorm := Nat.div_pos (Nat.le_of_dvd hn hd) (norm_pos K hP)
-    simp only [if_pos hd, if_neg hdiv.ne']
-    have bij : (avoid K S (n / P.absNorm)).card =
-        ((avoid K S n).filter (fun I => P ∣ I)).card := by
-      apply card_nbij (fun J => P * J)
-      · intro J hJ
-        obtain ⟨hjn, hjs⟩ := (mem_avoid K).mp hJ
-        apply mem_filter.mpr
-        refine ⟨(mem_avoid K).mpr ⟨by rw [map_mul, hjn, Nat.mul_div_cancel' hd], ?_⟩, dvd_mul_right _ _⟩
-        intro Q hQ h
-        rcases (hs Q hQ).dvd_or_dvd h with h | h
-        · exact hPS (associated_iff_eq.mp ((hs Q hQ).irreducible.associated_of_dvd hP.irreducible h) ▸ hQ)
-        · exact hjs Q hQ h
-      · exact fun J _ J' _ hh => mul_left_cancel₀ hP.ne_zero hh
-      · intro I hI
-        obtain ⟨hI, J, rfl⟩ := mem_filter.mp hI
-        obtain ⟨hjn, hjs⟩ := (mem_avoid K).mp hI
-        refine ⟨J, (mem_avoid K).mpr ?_, rfl⟩
-        refine ⟨?_, fun Q hQ h => hjs Q hQ (dvd_mul_of_dvd_right h P)⟩
-        rw [← hjn, map_mul, Nat.mul_div_cancel_left _ (norm_pos K hP)]
-    have cnt := (avoid K S n).card_filter_add_card_filter_not (fun I => P ∣ I)
-    rw [← bij] at cnt
-    linarith only [show (((avoid K S (n / P.absNorm)).card : ℝ) +
-      (((avoid K S n).filter fun I => ¬P ∣ I).card : ℝ)) = (avoid K S n).card by exact_mod_cast cnt]
-  · simp only [if_neg hd, sub_zero]
-    norm_cast
-    congr 1
-    apply filter_true_of_mem
-    intro I hI h
-    apply hd
-    rw [← ((mem_avoid K).mp hI).1]
-    exact map_dvd Ideal.absNorm h
-
 noncomputable def euler (S : Finset (Ideal (𝓞 K))) : ArithmeticFunction ℝ :=
   ∏ P ∈ S, (1 - atom P.absNorm)
-
-private lemma sieve (S : Finset (Ideal (𝓞 K))) (hs : ∀ P ∈ S, Prime P) :
-    euler K S * a K = countAvoid K S := by
-  induction S using Finset.induction_on with
-  | empty => simp [euler, a]
-  | @insert P S hp ih =>
-    rw [insert_count K (hs P (mem_insert_self ..)) hp (fun Q hQ => hs Q (mem_insert_of_mem hQ))]
-    rw [← ih (fun Q hQ => hs Q (mem_insert_of_mem hQ)), ← mul_assoc]
-    simp [euler, hp]
 
 noncomputable def smallPrimes (n : ℕ) : Finset (Ideal (𝓞 K)) :=
   (Ideal.finite_setOfPred_absNorm_le n).toFinset.filter Prime
@@ -1715,7 +1564,7 @@ noncomputable def smallPrimes (n : ℕ) : Finset (Ideal (𝓞 K)) :=
 lemma mem_small {P : Ideal (𝓞 K)} {n : ℕ} :
     P ∈ smallPrimes K n ↔ P.absNorm ≤ n ∧ Prime P := by simp [smallPrimes]
 
-private lemma no_large_change (S T : Finset (Ideal (𝓞 K))) (hST : S ⊆ T) {n : ℕ} (hn : 0 < n)
+private lemma zz1f (S T : Finset (Ideal (𝓞 K))) (hST : S ⊆ T) {n : ℕ} (hn : 0 < n)
     (exclude : ∀ P ∈ T \ S, Prime P ∧ ¬P.absNorm ∣ n) :
     (euler K T) n = (euler K S) n := by
   have main (U : Finset (Ideal (𝓞 K))) (hU : ∀ P ∈ U, Prime P ∧ ¬P.absNorm ∣ n) :
@@ -1740,47 +1589,14 @@ lemma mu_eq {n N : ℕ} (hn : n ≤ N) :
   rcases Nat.eq_zero_or_pos n with rfl|hn'
   · simp
   symm
-  exact no_large_change K _ _ (fun P hP => (mem_small K).mpr
+  exact zz1f K _ _ (fun P hP => (mem_small K).mpr
     ⟨((mem_small K).mp hP).1.trans hn, ((mem_small K).mp hP).2⟩) hn' (by
       intro P hP
       obtain ⟨hPN,hnP⟩ := mem_sdiff.mp hP
       have hp := ((mem_small K).mp hPN).2
       exact ⟨hp, fun h => hnP ((mem_small K).mpr ⟨Nat.le_of_dvd hn' h, hp⟩)⟩)
 
-lemma inverse : a K * mu K = 1 := by
-  ext n
-  rcases Nat.eq_zero_or_pos n with rfl|hn
-  · simp
-  rw [mul_comm]
-  have h : (mu K * a K) n = (euler K (smallPrimes K n) * a K) n := by
-    simp only [ArithmeticFunction.mul_apply]
-    apply Finset.sum_congr rfl
-    intro x hx
-    rw [mu_eq K (Nat.divisor_le (Nat.fst_mem_divisors_of_mem_antidiagonal hx))]
-  rw [h, sieve K _ (fun P hP => ((mem_small K).mp hP).2), countAvoid_apply, if_neg hn.ne',
-    ArithmeticFunction.one_apply]
-  by_cases h1 : n = 1
-  · subst n
-    have hsingleton : avoid K (smallPrimes K 1) 1 = {1} := by
-      ext I
-      rw [mem_avoid, mem_singleton, Ideal.absNorm_eq_one_iff, Ideal.one_eq_top]
-      refine ⟨fun h => h.1, ?_⟩
-      rintro rfl
-      exact ⟨rfl, fun P hP => Ideal.one_eq_top (R:=𝓞 K) ▸ ((mem_small K).mp hP).2.not_dvd_one⟩
-    simp [hsingleton]
-  · rw [if_neg h1]
-    suffices avoid K (smallPrimes K n) n = ∅ by simp [this]
-    apply eq_empty_iff_forall_notMem.mpr
-    intro I hI
-    obtain ⟨he, hnop⟩ := (mem_avoid K).mp hI
-    have hnunit : ¬IsUnit I := fun h => h1 (he.symm.trans (Ideal.absNorm_eq_one_iff.mpr
-      (Ideal.isUnit_iff.mp h)))
-    have hne : I ≠ 0 := fun e => hn.ne' (by simp [← he,e])
-    obtain ⟨P, irr, dvd⟩ := WfDvdMonoid.exists_irreducible_factor hnunit hne
-    exact hnop P ((mem_small K).mpr ⟨Nat.le_of_dvd hn (he ▸ map_dvd Ideal.absNorm dvd),
-      UniqueFactorizationMonoid.irreducible_iff_prime.mp irr⟩) dvd
-
-private lemma prime_dvd_factor {p n j : ℕ} (hp : p.Prime) (hn : n ≠ 1) (h : n ∣ p^j) : p ∣ n := by
+private lemma zz0s {p n j : ℕ} (hp : p.Prime) (hn : n ≠ 1) (h : n ∣ p^j) : p ∣ n := by
   obtain ⟨k, _, rfl⟩ := (Nat.dvd_prime_pow hp).mp h
   exact dvd_pow_self _ (by intro hk; simp [hk] at hn)
 
@@ -1804,8 +1620,8 @@ private lemma factor_mult {p e : ℕ} (hp : p.Prime) (he : 0 < e) :
   have nc : ¬(p ∣ m ∧ p ∣ n) := fun h => hp.not_dvd_one (hmn ▸ Nat.dvd_gcd h.1 h.2)
   have ne : m*n ≠ t := by
     intro eq
-    exact nc ⟨prime_dvd_factor hp hm (eq ▸ dvd_mul_right m n),
-      prime_dvd_factor hp hn (eq ▸ dvd_mul_left n m)⟩
+    exact nc ⟨zz0s hp hm (eq ▸ dvd_mul_right m n),
+      zz0s hp hn (eq ▸ dvd_mul_left n m)⟩
   have n1 : m*n ≠ 1 := fun h => hm (Nat.dvd_one.mp (h ▸ dvd_mul_right m n))
   change (1 - atom t : ArithmeticFunction ℝ) (m*n) =
     (1 - atom t : ArithmeticFunction ℝ) m * (1 - atom t : ArithmeticFunction ℝ) n
@@ -1847,11 +1663,11 @@ namespace OMA.CoeffBound975
 open Polynomial Finset ArithmeticFunction
 open RootsEuler975
 
-theorem roots_uniform (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0) :
+theorem zz0g (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0) :
     ∃ B : ℝ, 0 ≤ B ∧ ∀ p : ℕ, p.Prime → ∀ j : ℕ, |rho f (p^j)| ≤ B := by
   classical
   let D := (f.resultant f.derivative).natAbs * f.leadingCoeff.natAbs
-  have Dpos : 0 < D := Nat.mul_pos (Int.natAbs_pos.mpr (Local975.resultant_nonzero f hf hd))
+  have Dpos : 0 < D := Nat.mul_pos (Int.natAbs_pos.mpr (Local975.zz0a f hf hd))
     (Int.natAbs_pos.mpr (leadingCoeff_ne_zero.mpr hf.ne_zero))
   let b (p : ℕ) := if h : p.Prime then (Local975.bounded f hf hd p h).choose else 0
   have hb (p : ℕ) (hp : p.Prime) (j : ℕ) : rho f (p^j) ≤ b p := by
@@ -1879,7 +1695,7 @@ theorem roots_uniform (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0)
         simp only [rho_apply]
         rw [Local975.hensel f hd p hp hR _ (by omega)]
       rw [eq]
-      exact (prime_le_degree_of_not_dvd f p hp hL).trans
+      exact (zz0k f p hp hL).trans
         (by exact_mod_cast (show f.natDegree ≤ C by dsimp [C]; omega))
 
 open scoped NumberField
@@ -1944,7 +1760,7 @@ theorem count_mod (f : ℤ[X]) (n q : ℕ) (hq : 0 < q) :
        _ ≤ _ := mul_le_mul_of_nonneg_right (add_le_add_left Nat.cast_div_le _) (Nat.cast_nonneg _)
 
 /-- Total p-adic valuation, summing over positive exponents before summing over k. -/
-theorem prime_weight (f : ℤ[X]) (p n H : ℕ) (hp : p.Prime) (hH : 0 < H)
+theorem zz1b (f : ℤ[X]) (p n H : ℕ) (hp : p.Prime) (hH : 0 < H)
     (hsize : ∀ k ∈ Icc 1 n, 0 < (f.eval (k:ℤ)).natAbs ∧ (f.eval (k:ℤ)).natAbs ≤ H)
     (b : ℝ) (hb : 0 ≤ b) (roots : ∀ j : ℕ, 0 < j → rho f (p^j) ≤ b) :
     (∑ k ∈ Icc 1 n, ((f.eval (k:ℤ)).natAbs.factorization p : ℝ)) * Real.log p ≤
@@ -2013,9 +1829,9 @@ theorem finite (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0) :
       (∑ k ∈ Icc 1 n, Real.log (Split976.small B (f.eval (k:ℤ)).natAbs)) ≤
         n*((∑ p ∈ Nat.primesLE B, rho f p * (Real.log p / ((p:ℝ)-1)))+E) +
           (Nat.primeCounting B:ℝ)*U*Real.log H := by
-  obtain ⟨U,hU,hu⟩ := CoeffBound975.roots_uniform f hf hd
+  obtain ⟨U,hU,hu⟩ := CoeffBound975.zz0g f hf hd
   let D := (f.resultant f.derivative).natAbs
-  have hD : D ≠ 0 := Int.natAbs_ne_zero.mpr (Local975.resultant_nonzero f hf hd)
+  have hD : D ≠ 0 := Int.natAbs_ne_zero.mpr (Local975.zz0a f hf hd)
   let w (p : ℕ) := Real.log p / ((p:ℝ)-1)
   have wpos (p : ℕ) (hp : p.Prime) : 0 ≤ w p :=
     div_nonneg (Real.log_natCast_nonneg _) (sub_nonneg.mpr (by exact_mod_cast hp.one_le))
@@ -2032,7 +1848,7 @@ theorem finite (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0) :
     have wur := wpos p pp
     have wh : (n:ℝ)*Real.log p/((p:ℝ)-1) = n*w p := by dsimp [w]; ring
     by_cases hbad : p ∈ D.primeFactors
-    · have z := prime_weight f p n H pp hH hsize U hU (fun j _ =>
+    · have z := zz1b f p n H pp hH hsize U hU (fun j _ =>
         (le_abs_self _).trans (hu p pp j))
       rw [wh] at z
       simpa only [bad,if_pos hbad] using z.trans (show U*(n*w p+Real.log H) ≤
@@ -2043,7 +1859,7 @@ theorem finite (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0) :
       have heq (j : ℕ) (hj : 0 < j) : rho f (p^j) = rho f p := by
         simp only [rho_apply]
         rw [Local975.hensel f hd p pp good j hj]
-      have z := prime_weight f p n H pp hH hsize (rho f p) hr (fun j hj => (heq j hj).le)
+      have z := zz1b f p n H pp hH hsize (rho f p) hr (fun j hj => (heq j hj).le)
       rw [wh] at z
       have hpU : rho f p ≤ U := (le_abs_self _).trans (by simpa using hu p pp 1)
       simpa only [bad,if_neg hbad,add_zero] using z.trans (show
@@ -2133,7 +1949,7 @@ theorem shift (f : ℤ[X]) (hf : Irreducible f) (hd : f.natDegree ≠ 0) :
     ∃ T : ℝ, ∀ N : ℕ,
       (∑ p ∈ N.primesLE, rho f p * (Real.log p/((p:ℝ)-1))) ≤
         (∑ p ∈ N.primesLE, rho f p * (Real.log p/(p:ℝ))) + T := by
-  obtain ⟨U,hU,hu⟩ := CoeffBound975.roots_uniform f hf hd
+  obtain ⟨U,hU,hu⟩ := CoeffBound975.zz0g f hf hd
   let g (p : ℕ) := 1/(p:ℝ)^(3/2:ℝ)
   have gs : Summable g := Real.summable_one_div_nat_rpow.mpr (by norm_num)
   refine ⟨(4*U)*∑' p : ℕ,g p,fun N => ?_⟩
@@ -2184,75 +2000,6 @@ end OMA.Small976
 namespace OMA.Small976
 open Finset Filter Polynomial RootsEuler975
 
-/-- The portion supported on primes strictly between n and Cn is already O(n),
-without any sharp Mertens hypothesis. -/
-theorem medium (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree) (C : ℕ) (hC : 1 ≤ C) :
-    ∃ K : ℝ, ∀ᶠ n : ℕ in atTop,
-      (∑ k ∈ Icc 1 n, Real.log (Split976.small (C*n) (f.eval (k:ℤ)).natAbs)) ≤
-      (∑ k ∈ Icc 1 n, Real.log (Split976.small n (f.eval (k:ℤ)).natAbs)) + K*n := by
-  obtain ⟨U,hU,hu⟩ := CoeffBound975.roots_uniform f hf (by omega)
-  obtain ⟨S,hS,size⟩ := height f hf hd
-  let D := U*((f.natDegree:ℝ)+2)
-  have hD : 0 ≤ D := mul_nonneg hU (by positivity)
-  refine ⟨(Real.log 4+1)*C*D,?_⟩
-  have top : Tendsto (fun n : ℕ => ((C*n:ℕ):ℝ)) atTop atTop :=
-    tendsto_natCast_atTop_atTop.comp (tendsto_atTop.2 fun z : ℕ =>
-      (eventually_ge_atTop z).mono fun n hn => hn.trans
-        (Nat.le_mul_of_pos_left n (by omega)))
-  filter_upwards [top.eventually (Chebyshev.eventually_primeCounting_le (ε := 1) zero_lt_one),
-    eventually_ge_atTop S,eventually_ge_atTop 2] with n hpi hSn hn
-  let N := C*n
-  have hnN : n ≤ N := Nat.le_mul_of_pos_left n (by omega)
-  have npos : (0:ℝ) < n := by exact_mod_cast (show 0 < n by omega)
-  have spos : (0:ℝ) < S := by exact_mod_cast hS
-  have logN : 0 < Real.log N := Real.log_pos (by exact_mod_cast (show 1 < N by omega))
-  have piN : (N.primeCounting:ℝ)*Real.log N ≤ (Real.log 4+1)*N := by
-    apply (le_div_iff₀ logN).mp
-    change (⌊(N:ℝ)⌋₊.primeCounting:ℝ) ≤ (Real.log 4+1)*N/Real.log N at hpi
-    simpa only [Nat.floor_natCast] using hpi
-  let H := S*n^f.natDegree
-  have heightN : Real.log H ≤ ((f.natDegree:ℝ)+1)*Real.log N := by
-    change Real.log ((S*n^f.natDegree:ℕ):ℝ) ≤ _
-    rw [Nat.cast_mul,Nat.cast_pow,Real.log_mul spos.ne' (pow_ne_zero _ npos.ne'),Real.log_pow]
-    have a := Real.log_le_log spos (by exact_mod_cast (hSn.trans hnN) : (S:ℝ) ≤ N)
-    have b := Real.log_le_log npos (by exact_mod_cast hnN : (n:ℝ) ≤ N)
-    linarith [mul_le_mul_of_nonneg_left b (Nat.cast_nonneg f.natDegree)]
-  let W := fun p : ℕ => ∑ k ∈ Icc 1 n, ((f.eval (k:ℤ)).natAbs.factorization p : ℝ)*Real.log p
-  have localWeight (p : ℕ) (hp : p∈N.primesLE\n.primesLE) : W p ≤ D*Real.log N := by
-    obtain ⟨hpN,hpn⟩ := mem_sdiff.mp hp
-    obtain ⟨hpN,pp⟩ := Nat.mem_primesLE.mp hpN
-    have np : n<p := lt_of_not_ge (fun h => hpn (Nat.mem_primesLE.mpr ⟨h,pp⟩))
-    have one : (1:ℝ) < p := by exact_mod_cast pp.one_lt
-    have num : (n:ℝ) ≤ (p:ℝ)-1 := by
-      have e : (n:ℝ)+1 ≤ p := by exact_mod_cast np
-      linarith
-    have first : n*Real.log p/((p:ℝ)-1) ≤ Real.log N := by
-      refine le_trans (b:=Real.log p) ((div_le_iff₀ (by linarith)).mpr ?_)
-        (Real.log_le_log (by linarith) (by exact_mod_cast hpN))
-      nlinarith only [mul_le_mul_of_nonneg_right num (Real.log_natCast_nonneg p)]
-    have est := prime_weight f p n H pp (Nat.mul_pos hS (pow_pos (by omega) _))
-      (fun k hk => size k n (mem_Icc.mp hk).1 (mem_Icc.mp hk).2) U hU
-      (fun j _ => (le_abs_self _).trans (hu p pp j))
-    dsimp only [W,D]
-    rw [←sum_mul]
-    refine est.trans ((mul_le_mul_of_nonneg_left (add_le_add first heightN) hU).trans ?_)
-    ring_nf
-    exact le_rfl
-  have QP := Nat.primesLE_mono hnN
-  have total (b : ℕ) : (∑ k ∈ Icc 1 n,Real.log (Split976.small b (f.eval (k:ℤ)).natAbs)) =
-      ∑ p ∈ b.primesLE,W p := by simp_rw [log_small]; rw [sum_comm]
-  rw [total,total,←sum_sdiff QP]
-  apply add_le_of_le_sub_left
-  have delta := (sum_le_sum localWeight).trans (sum_le_sum_of_subset_of_nonneg
-    (sdiff_subset (s:=N.primesLE) (t:=n.primesLE)) (fun p _ _ => mul_nonneg hD logN.le))
-  simp only [sum_const,nsmul_eq_mul,Nat.primesLE_card_eq_primeCounting] at delta
-  have pif := mul_le_mul_of_nonneg_right piN hD
-  dsimp [N] at pif
-  push_cast at pif
-  dsimp only [N] at delta ⊢
-  push_cast at delta
-  linarith
-
 end OMA.Small976
 end
 
@@ -2276,7 +2023,7 @@ open Finset Filter Polynomial Real NumberField Ideal
 open scoped NumberField Classical
 
 /-- For any real `r`, at most two integers satisfy `|k - r| < 1`. -/
-lemma card_filter_abs_lt_one_le_two (t : ℕ) (r : ℝ) :
+lemma zz0d (t : ℕ) (r : ℝ) :
     ((Icc 1 (t : ℤ)).filter (fun k : ℤ => |(k : ℝ) - r| < 1)).card ≤ 2 := by
   have hsub : (Icc 1 (t : ℤ)).filter (fun k : ℤ => |(k : ℝ) - r| < 1) ⊆ ({⌊r⌋, ⌊r⌋ + 1} : Finset ℤ) := by
     intro k hk
@@ -2293,7 +2040,7 @@ lemma card_filter_abs_lt_one_le_two (t : ℕ) (r : ℝ) :
   exact (card_le_card hsub).trans (card_le_two)
 
 /-- Lower bound for `∑ k ∈ S, log |k - r|` when `S ⊆ ℤ` has all elements at distance `≥ 1` from `r`. -/
-lemma sum_log_dist_ge_side_right (S : Finset ℤ) (r : ℝ)
+lemma zz06 (S : Finset ℤ) (r : ℝ)
     (hS : ∀ k ∈ S, r + 1 ≤ (k : ℝ)) :
     Real.log (S.card.factorial : ℝ) ≤ ∑ k ∈ S, Real.log |(k : ℝ) - r| := by
   let e := S.orderIsoOfFin rfl
@@ -2339,12 +2086,12 @@ lemma sum_log_dist_ge_side_right (S : Finset ℤ) (r : ℝ)
   rw [abs_of_nonneg (by linarith)]
   exact hdist
 
-lemma sum_log_dist_ge_side_left (S : Finset ℤ) (r : ℝ)
+lemma zz0m (S : Finset ℤ) (r : ℝ)
     (hS : ∀ k ∈ S, (k : ℝ) ≤ r - 1) :
     Real.log (S.card.factorial : ℝ) ≤ ∑ k ∈ S, Real.log |(k : ℝ) - r| := by
   let S' := S.image Neg.neg
   have hcard : S'.card = S.card := card_image_of_injective S neg_injective
-  have h1 := sum_log_dist_ge_side_right S' (-r) (by
+  have h1 := zz06 S' (-r) (by
     intro k hk
     obtain ⟨m, hm, rfl⟩ := mem_image.mp hk
     have := hS m hm
@@ -2357,7 +2104,7 @@ lemma sum_log_dist_ge_side_left (S : Finset ℤ) (r : ℝ)
   congr 1; ring
 
 /-- Convexity inequality `a log a + b log b ≥ (a + b) log ((a + b) / 2)`. -/
-lemma mul_log_add_mul_log_ge (a b : ℕ) :
+lemma zz0v (a b : ℕ) :
     ((a + b : ℕ) : ℝ) * Real.log (((a + b : ℕ) : ℝ) / 2) ≤
       (a : ℝ) * Real.log (a : ℝ) + (b : ℝ) * Real.log (b : ℝ) := by
   by_cases ha : a = 0
@@ -2399,7 +2146,7 @@ lemma mul_log_add_mul_log_ge (a b : ℕ) :
       linarith
 
 /-- Lower bound for `∑ k ∈ S, log |k - r|` for a large subset `S ⊆ [1, t]` avoiding `(r - 1, r + 1)`. -/
-lemma sum_log_dist_ge (t d : ℕ) (hd : 1 ≤ d) (ht : 4 * d + 2 ≤ t) (r : ℝ)
+lemma zz1e (t d : ℕ) (hd : 1 ≤ d) (ht : 4 * d + 2 ≤ t) (r : ℝ)
     (S : Finset ℤ) (hle : S.card ≤ t) (hcard : t ≤ S.card + 2 * d)
     (hS : ∀ k ∈ S, 1 ≤ |(k : ℝ) - r|) :
     (t : ℝ) * Real.log (t : ℝ) - (2 * (d : ℝ) + Real.log 4 + 1) * (t : ℝ) ≤
@@ -2411,20 +2158,20 @@ lemma sum_log_dist_ge (t d : ℕ) (hd : 1 ≤ d) (ht : 4 * d + 2 ≤ t) (r : ℝ
     (Finset.sum_filter_add_sum_filter_not S (fun k : ℤ => (k : ℝ) < r) _).symm
   have hcard_eq : S₁.card + S₂.card = S.card :=
     S.card_filter_add_card_filter_not (fun k : ℤ => (k : ℝ) < r)
-  have hL := sum_log_dist_ge_side_left S₁ r (fun k hk => by
+  have hL := zz0m S₁ r (fun k hk => by
     have hm := mem_filter.mp hk
     have h1 := hS k hm.1
     rw [abs_of_neg (by linarith [hm.2])] at h1
     linarith)
-  have hR := sum_log_dist_ge_side_right S₂ r (fun k hk => by
+  have hR := zz06 S₂ r (fun k hk => by
     have hm := mem_filter.mp hk
     have h1 := hS k hm.1
     have hge : r ≤ (k : ℝ) := not_lt.mp hm.2
     rw [abs_of_nonneg (by linarith)] at h1
     linarith)
-  have hf1 := OMA.Growth976.log_factorial_ge S₁.card
-  have hf2 := OMA.Growth976.log_factorial_ge S₂.card
-  have hconv := mul_log_add_mul_log_ge S₁.card S₂.card
+  have hf1 := OMA.Growth976.zz0t S₁.card
+  have hf2 := OMA.Growth976.zz0t S₂.card
+  have hconv := zz0v S₁.card S₂.card
   rw [hcard_eq] at hconv
   have ht4 : (4 : ℝ) ≤ (t : ℝ) := by exact_mod_cast (show 4 ≤ t by omega)
   have ht_pos : (0 : ℝ) < t := by linarith
@@ -2453,13 +2200,13 @@ lemma sum_log_dist_ge (t d : ℕ) (hd : 1 ≤ d) (ht : 4 * d + 2 ≤ t) (r : ℝ
     mul_nonneg (show (0 : ℝ) ≤ 2 * (d : ℝ) by positivity) hlog4_pos]
 
 /-- Integral normalization of an irreducible integer polynomial is irreducible over `ℤ`. -/
-lemma irreducible_integralNormalization (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree) :
+lemma zz03 (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree) :
     Irreducible f.integralNormalization :=
   (Polynomial.IsPrimitive.Int.irreducible_iff_irreducible_map_cast
     (f.monic_integralNormalization hf.ne_zero).isPrimitive).mpr
-    (OMA.Field975.irreducible_normalization f hf hd)
+    (OMA.Field975.zz00 f hf hd)
 
-lemma natDegree_integralNormalization_eq (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree) :
+lemma zz02 (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree) :
     f.integralNormalization.natDegree = f.natDegree := by
   have hmon := f.monic_integralNormalization hf.ne_zero
   have hdegQ : (f.integralNormalization.map (Int.castRingHom ℚ)).natDegree = f.integralNormalization.natDegree :=
@@ -2498,7 +2245,7 @@ lemma toInt_T {K : Type*} [Field K] [NumberField K] (g : ℤ[X]) (hg : g.Monic) 
   have h := OMA.Companion975.eval_T g θ hθ v
   simpa [toInt, OMA.Companion975.vEval, hg.leadingCoeff] using h
 
-lemma toInt_iterate {K : Type*} [Field K] [NumberField K] (g : ℤ[X]) (hg : g.Monic) (θ : 𝓞 K)
+lemma zz17 {K : Type*} [Field K] [NumberField K] (g : ℤ[X]) (hg : g.Monic) (θ : 𝓞 K)
     (hθ : g.eval₂ (Int.castRingHom (𝓞 K)) θ = 0) (v : Fin g.natDegree → ℤ) (j : ℕ) :
     toInt g.natDegree θ ((OMA.Companion975.T g)^[j] v) = θ ^ j * toInt g.natDegree θ v := by
   induction j with
@@ -2507,7 +2254,7 @@ lemma toInt_iterate {K : Type*} [Field K] [NumberField K] (g : ℤ[X]) (hg : g.M
     rw [Function.iterate_succ_apply', toInt_T g hg θ hθ, ih, pow_succ']
     ring
 
-lemma norm_toInt_eq_det {f : ℤ[X]} (hf : Irreducible f) (hd : 0 < f.natDegree)
+lemma zz18 {f : ℤ[X]} (hf : Irreducible f) (hd : 0 < f.natDegree)
     [Fact (Irreducible (OMA.Field975.definingPolynomial f))]
     (θ : 𝓞 (OMA.Field975.canonicalField f))
     (hθval : (θ : OMA.Field975.canonicalField f) = AdjoinRoot.root (OMA.Field975.definingPolynomial f))
@@ -2519,7 +2266,7 @@ lemma norm_toInt_eq_det {f : ℤ[X]} (hf : Irreducible f) (hd : 0 < f.natDegree)
   let F := OMA.Field975.definingPolynomial f
   let K := OMA.Field975.canonicalField f
   have hg_mon : g.Monic := f.monic_integralNormalization hf.ne_zero
-  have hirr : Irreducible F := OMA.Field975.irreducible_normalization f hf hd
+  have hirr : Irreducible F := OMA.Field975.zz00 f hf hd
   have hdegF : F.natDegree = g.natDegree :=
     Polynomial.natDegree_map_eq_of_injective Int.cast_injective g
   have hθroot : g.eval₂ (Int.castRingHom (𝓞 K)) θ = 0 := by
@@ -2544,7 +2291,7 @@ lemma norm_toInt_eq_det {f : ℤ[X]} (hf : Irreducible f) (hd : 0 < f.natDegree)
     have hmul : ((toInt g.natDegree θ v : 𝓞 K) : K) * b j =
         ∑ k : Fin g.natDegree, ((OMA.Companion975.matrix g v k j : ℤ) : ℚ) • b k := by
       rw [hb_apply j, mul_comm]
-      have hit := congrArg (algebraMap (𝓞 K) K) (toInt_iterate g hg_mon θ hθroot v j.val)
+      have hit := congrArg (algebraMap (𝓞 K) K) (zz17 g hg_mon θ hθroot v j.val)
       simp only [map_mul, map_pow] at hit
       rw [← hit]
       simp only [toInt_apply, map_sum, map_mul, map_intCast, map_pow, OMA.Companion975.matrix]
@@ -2563,7 +2310,7 @@ lemma norm_toInt_eq_det {f : ℤ[X]} (hf : Irreducible f) (hd : 0 < f.natDegree)
   exact_mod_cast hnormQ
 
 /-- Way 1: lower bound on the sum of `log (absNorm (span {toInt θ v}))` over `[1, t]^d`. -/
-lemma box_norm_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
+lemma zz13 (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
     [Fact (Irreducible (OMA.Field975.definingPolynomial f))]
     (θ : 𝓞 (OMA.Field975.canonicalField f))
     (_hθval : (θ : OMA.Field975.canonicalField f) = AdjoinRoot.root (OMA.Field975.definingPolynomial f)) :
@@ -2576,11 +2323,11 @@ lemma box_norm_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
   let g := f.integralNormalization
   let d := g.natDegree
   let K := OMA.Field975.canonicalField f
-  have hd_eq : d = f.natDegree := natDegree_integralNormalization_eq f hf hd
+  have hd_eq : d = f.natDegree := zz02 f hf hd
   have hd_pos : 0 < d := hd_eq ▸ hd
-  have hg_irr : Irreducible g := irreducible_integralNormalization f hf hd
+  have hg_irr : Irreducible g := zz03 f hf hd
   have hfinrank : Module.finrank ℚ K = d := by
-    have hirr := OMA.Field975.irreducible_normalization f hf hd
+    have hirr := OMA.Field975.zz00 f hf hd
     rw [(AdjoinRoot.powerBasis hirr.ne_zero).finrank]
     exact Polynomial.natDegree_map_eq_of_injective Int.cast_injective g
   have hcard_emb : Fintype.card (K →ₐ[ℚ] ℂ) = d := by
@@ -2644,7 +2391,7 @@ lemma box_norm_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
             ((Icc 1 (t : ℤ)).filter (fun v₀ : ℤ => |(v₀ : ℝ) - (-(σ β).re)| < 1)).card :=
             Finset.card_biUnion_le
         _ ≤ ∑ _σ ∈ (univ : Finset (K →ₐ[ℚ] ℂ)), 2 :=
-            Finset.sum_le_sum fun σ _ => card_filter_abs_lt_one_le_two t (-(σ β).re)
+            Finset.sum_le_sum fun σ _ => zz0d t (-(σ β).re)
         _ = 2 * d := by simp [hcard_emb, mul_comm]
     have hgood_le : good.card ≤ t := by
       have : good.card ≤ (Icc 1 (t : ℤ)).card := card_le_card sdiff_subset
@@ -2736,7 +2483,7 @@ lemma box_norm_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
           = ∑ _σ : K →ₐ[ℚ] ℂ, ((t : ℝ) * Real.log (t : ℝ) - (2 * (d : ℝ) + Real.log 4 + 1) * (t : ℝ)) := by
             simp [hcard_emb]; ring
         _ ≤ ∑ σ : K →ₐ[ℚ] ℂ, ∑ v₀ ∈ good, Real.log |(v₀ : ℝ) - (-(σ β).re)| :=
-            Finset.sum_le_sum fun σ _ => sum_log_dist_ge t d hd_pos ht (-(σ β).re) good hgood_le hgood_ge
+            Finset.sum_le_sum fun σ _ => zz1e t d hd_pos ht (-(σ β).re) good hgood_le hgood_ge
               (fun v₀ hv₀ => hgood_mem v₀ hv₀ σ)
     exact hper_emb.trans hsum_ge
   calc (t : ℝ) ^ d * ((d : ℝ) * Real.log (t : ℝ) - (d : ℝ) * (2 * (d : ℝ) + Real.log 4 + 1))
@@ -2747,7 +2494,7 @@ lemma box_norm_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
     _ ≤ _ := Finset.sum_le_sum hper_u
 
 /-- Universal shaved upper bound on ideal occupancy in `[1, t]^d`. -/
-lemma ideal_box_upper (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
+lemma zz10 (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
     [Fact (Irreducible (OMA.Field975.definingPolynomial f))]
     (θ : 𝓞 (OMA.Field975.canonicalField f))
     (hθval : (θ : OMA.Field975.canonicalField f) = AdjoinRoot.root (OMA.Field975.definingPolynomial f)) :
@@ -2766,10 +2513,10 @@ lemma ideal_box_upper (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
   let d := g.natDegree
   let F := OMA.Field975.definingPolynomial f
   let K := OMA.Field975.canonicalField f
-  have hd_eq : d = f.natDegree := natDegree_integralNormalization_eq f hf hd
+  have hd_eq : d = f.natDegree := zz02 f hf hd
   have hd_pos : 0 < d := hd_eq ▸ hd
   have hg_mon : g.Monic := f.monic_integralNormalization hf.ne_zero
-  have hg_irr : Irreducible g := irreducible_integralNormalization f hf hd
+  have hg_irr : Irreducible g := zz03 f hf hd
   have hθroot : g.eval₂ (Int.castRingHom (𝓞 K)) θ = 0 := by
     apply Subtype.ext
     change (algebraMap (𝓞 K) K) (g.eval₂ (Int.castRingHom (𝓞 K)) θ) = 0
@@ -2805,7 +2552,7 @@ lemma ideal_box_upper (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
     let E : (Fin d → Fin (r + 1)) → φ.range := fun u => ⟨φ (fun i => (u i).val), ⟨_, rfl⟩⟩
     have hlt : Fintype.card φ.range < Fintype.card (Fin d → Fin (r + 1)) := by
       rw [← Nat.card_eq_fintype_card, Fintype.card_pi_const, Fintype.card_fin]
-      exact OMA.Box975.lt_succ_radius_pow (q := Q) hd_pos
+      exact OMA.Box975.zz05 (q := Q) hd_pos
     obtain ⟨u, v, huv, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt E hlt
     let b : Fin d → ℤ := fun i => ((u i).val : ℤ) - ((v i).val : ℤ)
     refine ⟨b, ?_, ?_, ?_⟩
@@ -2827,14 +2574,14 @@ lemma ideal_box_upper (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
   let A := OMA.Companion975.matrix g b
   have hA_det : A.det ≠ 0 := OMA.Companion975.det_ne_zero g hg_irr hd_pos.ne' b hb0
   have hA_bnd (i j : Fin d) : (A i j).natAbs ≤ Kstep * r :=
-    (OMA.Companion975.iterate_bound g r b hb_bnd j.val i).trans
+    (OMA.Companion975.zz0r g r b hb_bnd j.val i).trans
       (Nat.mul_le_mul_right _ (Nat.pow_le_pow_right hstep j.isLt.le))
   have hA_col (j : Fin d) : φ (A.col j) = 0 := by
     apply (Ideal.Quotient.eq_zero_iff_mem).mpr
     change toInt d θ ((OMA.Companion975.T g)^[j.val] b) ∈ I
-    rw [toInt_iterate g hg_mon θ hθroot b j.val]
+    rw [zz17 g hg_mon θ hθroot b j.val]
     exact I.mul_mem_left _ hb_memI
-  -- Step 3: short representatives for every u ∈ φ.range
+  -- Step 3: short zz0i for every u ∈ φ.range
   let R := d * Kstep * r
   have hrep : ∀ u : φ.range, ∃ w : Fin d → ℤ, (∀ i, (w i).natAbs ≤ R) ∧ φ w = u.1 := by
     intro u
@@ -2896,7 +2643,7 @@ lemma ideal_box_upper (f : ℤ[X]) (hf : Irreducible f) (hd : 0 < f.natDegree)
   exact hfin
 
 /-- Index comparison between `I.absNorm` and `Q = Nat.card φ.range`. -/
-lemma ideal_index_bounds {K : Type*} [Field K] [NumberField K] (d : ℕ) (θ : 𝓞 K)
+lemma zz08 {K : Type*} [Field K] [NumberField K] (d : ℕ) (θ : 𝓞 K)
     (hgen : (toInt d θ).range = (Algebra.adjoin ℤ ({θ} : Set (𝓞 K))).toSubmodule.toAddSubgroup)
     (hfin : Finite ((𝓞 K) ⧸ (Algebra.adjoin ℤ ({θ} : Set (𝓞 K))).toSubmodule))
     (I : Ideal (𝓞 K)) (hI : I ≠ ⊥) :
@@ -2987,7 +2734,7 @@ lemma ideal_index_bounds {K : Type*} [Field K] [NumberField K] (d : ℕ) (θ : �
 
 /-- Prime ideal classification: every nonzero prime ideal `P` of `𝓞 K` lies over a unique
 rational prime `p`, divides `span {p}`, and has `P.absNorm = p^m` for `1 ≤ m ≤ d`. -/
-lemma prime_ideal_absNorm_prime_pow {K : Type*} [Field K] [NumberField K]
+lemma zz01 {K : Type*} [Field K] [NumberField K]
     (P : Ideal (𝓞 K)) (hP : Prime P) :
     ∃ p : ℕ, p.Prime ∧ (p : 𝓞 K) ∈ P ∧
       P.absNorm ∣ p ^ Module.finrank ℤ (𝓞 K) ∧ p ∣ P.absNorm := by
@@ -3027,7 +2774,7 @@ lemma prime_ideal_absNorm_prime_pow {K : Type*} [Field K] [NumberField K]
   exact ⟨p, hp, hpP, hdvd, hpN⟩
 
 /-- At most `d` prime ideals of `𝓞 K` contain a rational prime `p`. -/
-lemma card_primes_over_le {K : Type*} [Field K] [NumberField K] (p : ℕ) (hp : p.Prime) :
+lemma zz0h {K : Type*} [Field K] [NumberField K] (p : ℕ) (hp : p.Prime) :
     ((UniqueFactorizationMonoid.normalizedFactors (Ideal.span {(p : 𝓞 K)})).toFinset).card ≤
       Module.finrank ℤ (𝓞 K) := by
   classical
@@ -3047,7 +2794,7 @@ lemma card_primes_over_le {K : Type*} [Field K] [NumberField K] (p : ℕ) (hp : 
     have hPprime : Prime P := UniqueFactorizationMonoid.prime_of_normalized_factor P hPmem
     have hPdvd : P ∣ Ideal.span {(p : 𝓞 K)} := UniqueFactorizationMonoid.dvd_of_mem_normalizedFactors hPmem
     have hPle : Ideal.span {(p : 𝓞 K)} ≤ P := Ideal.dvd_iff_le.mp hPdvd
-    obtain ⟨q, hq, hqP, -, hqN⟩ := prime_ideal_absNorm_prime_pow P hPprime
+    obtain ⟨q, hq, hqP, -, hqN⟩ := zz01 P hPprime
     have hqp : q = p := by
       have hpP : (p : 𝓞 K) ∈ P := hPle (Ideal.subset_span rfl)
       by_contra hne
@@ -3086,7 +2833,7 @@ lemma card_primes_over_le {K : Type*} [Field K] [NumberField K] (p : ℕ) (hp : 
   exact (Nat.pow_le_pow_iff_right hp.one_lt).mp hpow_le
 
 /-- Helper: `(1 + u)^d ≤ 1 + (2^d * max 1 M^(d-1)) * u` for `0 ≤ u ≤ M`. -/
-lemma one_add_pow_le_linear (d : ℕ) (M u : ℝ) (hM : 1 ≤ M) (hu0 : 0 ≤ u) (huM : u ≤ M) :
+lemma zz0y (d : ℕ) (M u : ℝ) (hM : 1 ≤ M) (hu0 : 0 ≤ u) (huM : u ≤ M) :
     (1 + u) ^ d ≤ 1 + (d : ℝ) * (2 * M) ^ d * u := by
   have h1 : 1 + u ≤ 2 * M := by linarith
   induction d with
@@ -3108,7 +2855,7 @@ lemma one_add_pow_le_linear (d : ℕ) (M u : ℝ) (hM : 1 ≤ M) (hu0 : 0 ≤ u)
     push_cast
     linarith
 
-lemma multiset_map_sum_eq_sum_count {α : Type*} [DecidableEq α] (s : Multiset α) (f : α → ℝ) :
+lemma zz0c {α : Type*} [DecidableEq α] (s : Multiset α) (f : α → ℝ) :
     (s.map f).sum = ∑ a ∈ s.toFinset, (Multiset.count a s : ℝ) * f a := by
   induction s using Multiset.induction_on with
   | empty => simp
@@ -3136,7 +2883,7 @@ lemma multiset_map_sum_eq_sum_count {α : Type*} [DecidableEq α] (s : Multiset 
         rw [Multiset.count_cons_of_ne hne]
       rw [ha0, hrest]; simp
 
-lemma sum_biUnion_le_of_nonneg {α β : Type*} [DecidableEq β] (s : Finset α) (t : α → Finset β)
+lemma zz0o {α β : Type*} [DecidableEq β] (s : Finset α) (t : α → Finset β)
     (f : β → ℝ) (hf : ∀ b, 0 ≤ f b) :
     ∑ b ∈ s.biUnion t, f b ≤ ∑ a ∈ s, ∑ b ∈ t a, f b := by
   classical
@@ -3150,7 +2897,7 @@ lemma sum_biUnion_le_of_nonneg {α β : Type*} [DecidableEq β] (s : Finset α) 
       linarith
     linarith
 
-lemma toInt_range_eq_adjoin {K : Type*} [Field K] [NumberField K] (d : ℕ) (θ : 𝓞 K)
+lemma zz0x {K : Type*} [Field K] [NumberField K] (d : ℕ) (θ : 𝓞 K)
     (hdeg : (minpoly ℤ θ).natDegree = d) :
     (toInt d θ).range = (Algebra.adjoin ℤ ({θ} : Set (𝓞 K))).toSubmodule.toAddSubgroup := by
   let A : Subalgebra ℤ (𝓞 K) := Algebra.adjoin ℤ ({θ} : Set (𝓞 K))
@@ -3179,7 +2926,7 @@ lemma toInt_range_eq_adjoin {K : Type*} [Field K] [NumberField K] (d : ℕ) (θ 
       map_intCast A.val _, hgen_val]
     rfl
 
-lemma finite_quotient_adjoin {K : Type*} [Field K] [NumberField K] (θ : 𝓞 K)
+lemma zz0w {K : Type*} [Field K] [NumberField K] (θ : 𝓞 K)
     (hdeg : (minpoly ℤ θ).natDegree = Module.finrank ℤ (𝓞 K)) :
     Finite ((𝓞 K) ⧸ (Algebra.adjoin ℤ ({θ} : Set (𝓞 K))).toSubmodule) := by
   apply Submodule.finiteQuotientOfFreeOfRankEq
@@ -3188,21 +2935,21 @@ lemma finite_quotient_adjoin {K : Type*} [Field K] [NumberField K] (θ : 𝓞 K)
 
 set_option maxHeartbeats 1600000 in
 /-- Sharp root-weighted Mertens lower bound: `log N - C ≤ ∑_{p ≤ N} ρ_f(p) log p / p`. -/
-theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDegree) :
+theorem zz0q (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDegree) :
     ∃ C : ℝ, ∀ᶠ N : ℕ in atTop,
       Real.log (N : ℝ) - C ≤
         ∑ p ∈ N.primesLE, OMA.RootsEuler975.rho f p * (Real.log (p : ℝ) / (p : ℝ)) := by
   classical
   let g := f.integralNormalization
   let d := g.natDegree
-  have hd_eq : d = f.natDegree := natDegree_integralNormalization_eq f hf hd
+  have hd_eq : d = f.natDegree := zz02 f hf hd
   have hd_pos : 0 < d := hd_eq ▸ hd
   let : Fact (Irreducible (OMA.Field975.definingPolynomial f)) :=
-    ⟨OMA.Field975.irreducible_normalization f hf hd⟩
+    ⟨OMA.Field975.zz00 f hf hd⟩
   let F := OMA.Field975.definingPolynomial f
   let K := OMA.Field975.canonicalField f
   have hg_mon : g.Monic := f.monic_integralNormalization hf.ne_zero
-  have hg_irr : Irreducible g := irreducible_integralNormalization f hf hd
+  have hg_irr : Irreducible g := zz03 f hf hd
   have hx : Polynomial.aeval (AdjoinRoot.root F) g = 0 := by
     rw [← Polynomial.aeval_map_algebraMap ℚ]
     change Polynomial.aeval (AdjoinRoot.root F) F = 0
@@ -3216,27 +2963,27 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
     change (minpoly ℤ (AdjoinRoot.root F)).map (algebraMap ℤ ℚ) = F
     rw [← minpoly.isIntegrallyClosed_eq_field_fractions' ℚ ⟨g, hg_mon, hx⟩]
     exact AdjoinRoot.minpoly_powerBasis_gen_of_monic (hg_mon.map _)
-      (OMA.Field975.irreducible_normalization f hf hd).ne_zero
+      (OMA.Field975.zz00 f hf hd).ne_zero
   have hfinrankZ : Module.finrank ℤ (𝓞 K) = d := by
     rw [RingOfIntegers.rank, (AdjoinRoot.powerBasis
-      (OMA.Field975.irreducible_normalization f hf hd).ne_zero).finrank]
+      (OMA.Field975.zz00 f hf hd).ne_zero).finrank]
     exact Polynomial.natDegree_map_eq_of_injective Int.cast_injective g
   have hgen : (toInt d θ).range = (Algebra.adjoin ℤ ({θ} : Set (𝓞 K))).toSubmodule.toAddSubgroup :=
-    toInt_range_eq_adjoin d θ (by rw [hmin])
+    zz0x d θ (by rw [hmin])
   have hfin_adjoin : Finite ((𝓞 K) ⧸ (Algebra.adjoin ℤ ({θ} : Set (𝓞 K))).toSubmodule) :=
-    finite_quotient_adjoin θ (by rw [hmin, hfinrankZ])
+    zz0w θ (by rw [hmin, hfinrankZ])
   let E₀ := Nat.card ((𝓞 K) ⧸ (Algebra.adjoin ℤ ({θ} : Set (𝓞 K))).toSubmodule)
   have hE₀_pos : 0 < E₀ := Nat.card_pos
   have hE_pos : 0 < RingOfIntegers.exponent θ :=
-    OMA.Field975.exponent_pos θ (by rw [hmin, ← RingOfIntegers.rank, hfinrankZ])
+    OMA.Field975.zz1c θ (by rw [hmin, ← RingOfIntegers.rank, hfinrankZ])
   -- Get canonical link M
-  obtain ⟨Mlink, hMlink_pos, hlink⟩ := OMA.Field975.canonical_link f hf hd
+  obtain ⟨Mlink, hMlink_pos, hlink⟩ := OMA.Field975.zz1h f hf hd
   let Mbad := Mlink * RingOfIntegers.exponent θ
   have hMbad_pos : 0 < Mbad := Nat.mul_pos hMlink_pos hE_pos
-  -- Get box_norm_lower, ideal_box_upper, determinant_bound, Weighted976.radius
-  obtain ⟨C₁, hlow⟩ := box_norm_lower f hf hd θ hθval
-  obtain ⟨C_rep, hCrep_pos, hbox_up⟩ := ideal_box_upper f hf hd θ hθval
-  obtain ⟨Kdet, hKdet⟩ := OMA.Companion975.determinant_bound g
+  -- Get zz13, zz10, zz0b, Weighted976.radius
+  obtain ⟨C₁, hlow⟩ := zz13 f hf hd θ hθval
+  obtain ⟨C_rep, hCrep_pos, hbox_up⟩ := zz10 f hf hd θ hθval
+  obtain ⟨Kdet, hKdet⟩ := OMA.Companion975.zz0b g
   let K₀ := Kdet + 1
   have hK₀_pos : 0 < K₀ := Nat.succ_pos _
   obtain ⟨A_wt, hA_wt_nn, hwt⟩ := OMA.Weighted976.radius d hd_pos (fun _ => (d : ℝ)) d
@@ -3292,7 +3039,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
         OMA.Companion975.det_ne_zero g hg_irr hd_pos.ne' v hv0
       have heq : Ideal.absNorm (Ideal.span {toInt d θ v}) =
           (OMA.Companion975.matrix g v).det.natAbs := by
-        rw [Ideal.absNorm_span_singleton, norm_toInt_eq_det hf hd θ hθval v]
+        rw [Ideal.absNorm_span_singleton, zz18 hf hd θ hθval v]
       rw [heq]
       refine ⟨Int.natAbs_pos.mpr hdet0, ?_⟩
       have hbnd := hKdet t v (fun i => by
@@ -3327,7 +3074,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
         exact Nat.cast_ne_zero.mpr (mt Ideal.absNorm_eq_zero_iff.mp
           (UniqueFactorizationMonoid.prime_of_normalized_factor P hP).ne_zero))]
       rw [Multiset.map_map, Function.comp_def, Multiset.map_map, Function.comp_def,
-        multiset_map_sum_eq_sum_count]
+        zz0c]
       -- Each factor P of J lies in allP and has multiplicity ≤ L
       have hsub_allP : (UniqueFactorizationMonoid.normalizedFactors J).toFinset ⊆ allP := by
         intro P hP
@@ -3336,7 +3083,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
         have hPdvd : P ∣ J := UniqueFactorizationMonoid.dvd_of_mem_normalizedFactors hPmem
         have hPnorm_le : P.absNorm ≤ N :=
           (Nat.le_of_dvd hpos_v (Ideal.absNorm_dvd_absNorm_of_le (Ideal.dvd_iff_le.mp hPdvd))).trans hle_v
-        obtain ⟨p, hp, hpP, -, hpN⟩ := prime_ideal_absNorm_prime_pow P hPprime
+        obtain ⟨p, hp, hpP, -, hpN⟩ := zz01 P hPprime
         have hp_le : p ≤ N :=
           (Nat.le_of_dvd (Nat.pos_of_ne_zero (mt Ideal.absNorm_eq_zero_iff.mp hPprime.ne_zero)) hpN).trans hPnorm_le
         refine mem_biUnion.mpr ⟨p, Nat.mem_primesLE.mpr ⟨hp_le, hp⟩, Multiset.mem_toFinset.mpr ?_⟩
@@ -3354,7 +3101,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
       have hPprime := hallP_prime P hP
       let m := Multiset.count P (UniqueFactorizationMonoid.normalizedFactors J)
       have hPnorm2 : 2 ≤ P.absNorm := by
-        obtain ⟨p, hp, -, -, hpN⟩ := prime_ideal_absNorm_prime_pow P hPprime
+        obtain ⟨p, hp, -, -, hpN⟩ := zz01 P hPprime
         exact hp.two_le.trans (Nat.le_of_dvd (Nat.pos_of_ne_zero (mt Ideal.absNorm_eq_zero_iff.mp hPprime.ne_zero)) hpN)
       have hpow_iff : ∀ k : ℕ, toInt d θ v ∈ P ^ k ↔ k ≤ m := by
         intro k
@@ -3423,7 +3170,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
       have hPprime := hallP_prime P hP
       have hPk0 : P ^ k ≠ ⊥ := pow_ne_zero k hPprime.ne_zero
       obtain ⟨hQpos, hQle, hup⟩ := hbox_up (P ^ k) hPk0
-      obtain ⟨hEbound, -⟩ := ideal_index_bounds d θ hgen hfin_adjoin (P ^ k) hPk0
+      obtain ⟨hEbound, -⟩ := zz08 d θ hgen hfin_adjoin (P ^ k) hPk0
       let φ := (Ideal.Quotient.mk (P ^ k)).toAddMonoidHom.comp (toInt d θ)
       let Q := Nat.card φ.range
       have hQR : (0 : ℝ) < Q := by exact_mod_cast hQpos
@@ -3474,7 +3221,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
       have hPprime := hallP_prime P hP
       have hP0 : P ≠ ⊥ := hPprime.ne_zero
       obtain ⟨hQpos, hQle, hup⟩ := hbox_up P hP0
-      obtain ⟨-, hcop_eq⟩ := ideal_index_bounds d θ hgen hfin_adjoin P hP0
+      obtain ⟨-, hcop_eq⟩ := zz08 d θ hgen hfin_adjoin P hP0
       have hcop : Nat.Coprime (RingOfIntegers.exponent θ) P.absNorm := by
         rw [hPp]
         exact (hp.coprime_iff_not_dvd.mpr fun hdvd => hpgood (dvd_mul_of_dvd_right hdvd _)).symm
@@ -3499,7 +3246,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
         calc u = 2 * (C_rep : ℝ) * ((OMA.Box975.radius d p : ℝ) / (t : ℝ)) := by dsimp [u]; ring
           _ ≤ 2 * (C_rep : ℝ) * (K₀ : ℝ) ^ (1 / (d : ℝ)) := by gcongr
           _ ≤ Mslope := le_max_right _ _
-      have hlin := one_add_pow_le_linear d Mslope u hMslope1 hu0 huM
+      have hlin := zz0y d Mslope u hMslope1 hu0 huM
       rw [pow_one]
       have hdiv : ((t : ℝ) + 2 * (C_rep : ℝ) * (OMA.Box975.radius d p : ℝ)) ^ d / (t : ℝ) ^ d =
           (1 + u) ^ d := by
@@ -3522,7 +3269,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
       have hPprime := hallP_prime P hP
       have hPk0 : P ^ k ≠ ⊥ := pow_ne_zero k hPprime.ne_zero
       obtain ⟨hQpos, hQle, hup⟩ := hbox_up (P ^ k) hPk0
-      obtain ⟨-, hcop_eq⟩ := ideal_index_bounds d θ hgen hfin_adjoin (P ^ k) hPk0
+      obtain ⟨-, hcop_eq⟩ := zz08 d θ hgen hfin_adjoin (P ^ k) hPk0
       have hPdvd : P.absNorm ∣ p ^ d := by
         have := Ideal.absNorm_dvd_absNorm_of_le ((Ideal.span_singleton_le_iff_mem P).mpr hpP)
         rwa [Ideal.absNorm_span_natCast, hfinrankZ] at this
@@ -3573,7 +3320,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
     have hgroup : ∑ P ∈ allP, term P ≤
         ∑ p ∈ N.primesLE,
           ∑ P ∈ (UniqueFactorizationMonoid.normalizedFactors (Ideal.span {(p : 𝓞 K)})).toFinset, term P :=
-      sum_biUnion_le_of_nonneg _ _ term hterm_nn
+      zz0o _ _ term hterm_nn
     -- Note: if P.absNorm ^ k > N, then filter (toInt v ∈ P^k) is empty!
     have hempty_of_gt : ∀ P ∈ allP, ∀ k : ℕ, N < P.absNorm ^ k →
         ((OMA.Occupancy976.box d t).filter (fun v => toInt d θ v ∈ P ^ k)).card = 0 := by
@@ -3600,7 +3347,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
       have hp_le : p ≤ N := (Nat.mem_primesLE.mp hpN).1
       have hpR : (0 : ℝ) < p := by exact_mod_cast hp.pos
       have hsP_card : (sP.card : ℝ) ≤ d := by
-        have := card_primes_over_le (K := K) p hp
+        have := zz0h (K := K) p hp
         rw [hfinrankZ] at this
         exact_mod_cast this
       have hP_in_allP : ∀ P ∈ sP, P ∈ allP := fun P hP => mem_biUnion.mpr ⟨p, hpN, hP⟩
@@ -3615,7 +3362,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
           have := Ideal.absNorm_dvd_absNorm_of_le ((Ideal.span_singleton_le_iff_mem P).mpr hpP)
           rwa [Ideal.absNorm_span_natCast, hfinrankZ] at this
         have hPpos : 0 < P.absNorm := Nat.pos_of_ne_zero (mt Ideal.absNorm_eq_zero_iff.mp hPp.ne_zero)
-        obtain ⟨q, hq, hqP, -, hqN⟩ := prime_ideal_absNorm_prime_pow P hPp
+        obtain ⟨q, hq, hqP, -, hqN⟩ := zz01 P hPp
         have hqp : q = p := by
           by_contra hne
           have hcop : Nat.Coprime p q := (Nat.coprime_primes hp hq).mpr (Ne.symm hne)
@@ -3920,7 +3667,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
                 Ideal.finite_setOfPred_absNorm_eq p
               let : Fintype {I : Ideal (𝓞 K) // I.absNorm = p} := Fintype.ofFinite _
               rw [Nat.card_eq_fintype_card]
-              have hle_c := card_primes_over_le (K := K) p hpp
+              have hle_c := zz0h (K := K) p hpp
               rw [hfinrankZ] at hle_c
               refine le_trans ?_ hle_c
               rw [← Fintype.card_coe]
@@ -3995,7 +3742,7 @@ theorem mertens_rho_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 1 ≤ f.natDeg
     have h1 := Nat.mul_le_mul_left K₀ this
     exact h1.trans (Nat.mul_div_le N K₀)
   have hlt_succ : N < K₀ * (t + 1) ^ d := by
-    have h1 : N / K₀ < (t + 1) ^ d := OMA.Box975.lt_succ_radius_pow (q := N / K₀) hd_pos
+    have h1 : N / K₀ < (t + 1) ^ d := OMA.Box975.zz05 (q := N / K₀) hd_pos
     have h2 : N / K₀ + 1 ≤ (t + 1) ^ d := h1
     have h3 : N < K₀ * (N / K₀ + 1) := by
       have := Nat.lt_mul_div_succ N hK₀_pos
@@ -4034,7 +3781,7 @@ end
 ## Erdős (1952) Main Proof: Lemmas 1–5 and Contradiction with Lemma 6
 
 We combine the sharp upper and lower root-weighted Mertens bounds (`Sharp976.close` and
-`MertensLower976.mertens_rho_lower`) to obtain the interval prime reciprocal estimates `Σ₁, Σ₂, Σ₃`
+`MertensLower976.zz0q`) to obtain the interval prime reciprocal estimates `Σ₁, Σ₂, Σ₃`
 without invoking the Prime Ideal Theorem, then prove Erdős (1952) Lemmas 1–5 and derive the
 contradiction against Lemma 6 (`Small976.of_mertens`).
 -/
@@ -4103,7 +3850,7 @@ lemma count_mod_ge (f : ℤ[X]) (n q : ℕ) (hq : 0 < q) :
   exact_mod_cast hsub
 
 /-- Multiplicativity of `rho f` over a finset of distinct primes. -/
-lemma rho_prod_of_primes (f : ℤ[X]) (T : Finset ℕ) (hT : ∀ q ∈ T, q.Prime) :
+lemma zz16 (f : ℤ[X]) (T : Finset ℕ) (hT : ∀ q ∈ T, q.Prime) :
     rho f (T.prod id) = ∏ q ∈ T, rho f q := by
   classical
   induction T using Finset.induction_on with
@@ -4121,13 +3868,13 @@ lemma rho_prod_of_primes (f : ℤ[X]) (T : Finset ℕ) (hT : ∀ q ∈ T, q.Prim
     rw [(RootsEuler975.multiplicative f).2 hcop, ih hs_pr]
 
 /-- `rho f n ≥ 1` whenever `0 < rho f n` (since `rho f n` is a natural number cast). -/
-lemma one_le_rho_of_pos (f : ℤ[X]) (n : ℕ) (h : 0 < rho f n) : (1 : ℝ) ≤ rho f n := by
+lemma zz0p (f : ℤ[X]) (n : ℕ) (h : 0 < rho f n) : (1 : ℝ) ≤ rho f n := by
   rw [rho_apply] at h ⊢
   have hnat : 0 < Nat.count (fun r : ℕ => (n : ℤ) ∣ f.eval (r : ℤ)) n := by exact_mod_cast h
   exact_mod_cast hnat
 
 /-- Harmonic sum lower bound: `log (b / a) ≤ ∑_{k ∈ [a, b)} 1 / k` for `1 ≤ a ≤ b`. -/
-lemma harmonic_Ico_ge_log (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ b) :
+lemma zz15 (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ b) :
     Real.log ((b : ℝ) / (a : ℝ)) ≤ ∑ k ∈ Ico a b, (1 : ℝ) / (k : ℝ) := by
   induction b, hab using Nat.le_induction with
   | base =>
@@ -4149,7 +3896,7 @@ lemma harmonic_Ico_ge_log (a b : ℕ) (ha : 1 ≤ a) (hab : a ≤ b) :
     linarith
 
 /-- Interval prime reciprocal lower bound directly from the sharp upper and lower Mertens bounds. -/
-lemma sum_inv_primes_interval_lower (f : ℤ[X]) (A_up A_lo U : ℝ) (N₀ : ℕ)
+lemma zz04 (f : ℤ[X]) (A_up A_lo U : ℝ) (N₀ : ℕ)
     (hU : 1 ≤ U) (_hAup_nn : 0 ≤ A_up) (_hAlo_nn : 0 ≤ A_lo) (hN₀ : 2 ≤ N₀)
     (hm_up : ∀ N : ℕ, N₀ ≤ N → ∑ p ∈ N.primesLE, rho f p * (Real.log (p : ℝ) / (p : ℝ)) ≤ Real.log (N : ℝ) + A_up)
     (hm_lo : ∀ N : ℕ, N₀ ≤ N → Real.log (N : ℝ) - A_lo ≤ ∑ p ∈ N.primesLE, rho f p * (Real.log (p : ℝ) / (p : ℝ)))
@@ -4210,7 +3957,7 @@ lemma sum_inv_primes_interval_lower (f : ℤ[X]) (A_up A_lo U : ℝ) (N₀ : ℕ
         ∑ p ∈ (B.primesLE \ A.primesLE).filter (fun p => 0 < rho f p), (1 : ℝ) / (p : ℝ)) by ring]
 
 /-- Dyadic prime reciprocal upper bound using only `Chebyshev.theta_le_log4_mul_x`. -/
-lemma sum_inv_primes_dyadic_blocks (m k : ℕ) (hm : 1 ≤ m) :
+lemma zz0f (m k : ℕ) (hm : 1 ≤ m) :
     ∑ q ∈ ((2 ^ (m + k) : ℕ).primesLE \ (2 ^ m : ℕ).primesLE), (1 : ℝ) / (q : ℝ) ≤
       (2 * Real.log 4 / Real.log 2) * (k : ℝ) / (m : ℝ) := by
   induction k with
@@ -4283,7 +4030,7 @@ lemma sum_inv_primes_dyadic_blocks (m k : ℕ) (hm : 1 ≤ m) :
       _ = (2 * Real.log 4 / Real.log 2) * ((k + 1 : ℕ) : ℝ) / (m : ℝ) := by push_cast; ring
 
 /-- Sum of `1 / T.prod` over `r`-element subsets of `D` is bounded by `(∑_{q ∈ D} 1 / q)^r`. -/
-lemma sum_powersetCard_inv_prod_le_pow (D : Finset ℕ) (r : ℕ) :
+lemma zz09 (D : Finset ℕ) (r : ℕ) :
     ∑ T ∈ D.powersetCard r, (1 : ℝ) / ((T.prod id : ℕ) : ℝ) ≤ (∑ q ∈ D, (1 : ℝ) / (q : ℝ)) ^ r := by
   classical
   have hpow : (∑ q ∈ D, (1 : ℝ) / (q : ℝ)) ^ r =
@@ -4358,7 +4105,7 @@ noncomputable def dPlus (f : ℤ[X]) (x k : ℕ) : ℕ :=
   ((ASet f x).filter (fun a : ℕ => (a : ℤ) ∣ f.eval (k : ℤ))).card
 
 /-- Unique recovery of `(p, q)` from `a = p * q` when `q < p` are primes. -/
-lemma prime_mul_eq_iff {p₁ q₁ p₂ q₂ : ℕ} (hp₁ : p₁.Prime) (_hq₁ : q₁.Prime)
+lemma zz1d {p₁ q₁ p₂ q₂ : ℕ} (hp₁ : p₁.Prime) (_hq₁ : q₁.Prime)
     (hp₂ : p₂.Prime) (hq₂ : q₂.Prime) (h₁ : q₁ < p₁) (h₂ : q₂ < p₂)
     (heq : p₁ * q₁ = p₂ * q₂) : p₁ = p₂ ∧ q₁ = q₂ := by
   have hdvd : p₁ ∣ p₂ * q₂ := ⟨q₁, heq.symm⟩
@@ -4383,7 +4130,7 @@ lemma tendsto_log_log_log_nat :
   Real.tendsto_log_atTop.comp tendsto_log_log_nat
 
 /-- `Σ₁`: lower bound on `∑_{q ∈ QSet f x} 1 / q`. -/
-lemma sum_inv_primes_QSet_lower (f : ℤ[X]) (A_up A_lo U : ℝ) (N₀ : ℕ)
+lemma zz0n (f : ℤ[X]) (A_up A_lo U : ℝ) (N₀ : ℕ)
     (hU : 1 ≤ U) (hAup_nn : 0 ≤ A_up) (hAlo_nn : 0 ≤ A_lo) (hN₀ : 2 ≤ N₀)
     (hm_up : ∀ N : ℕ, N₀ ≤ N → ∑ p ∈ N.primesLE, rho f p * (Real.log (p : ℝ) / (p : ℝ)) ≤ Real.log (N : ℝ) + A_up)
     (hm_lo : ∀ N : ℕ, N₀ ≤ N → Real.log (N : ℝ) - A_lo ≤ ∑ p ∈ N.primesLE, rho f p * (Real.log (p : ℝ) / (p : ℝ)))
@@ -4513,7 +4260,7 @@ lemma sum_inv_primes_QSet_lower (f : ℤ[X]) (A_up A_lo U : ℝ) (N₀ : ℕ)
       push_cast; rw [pow_succ]; field_simp
     have hgap : 2 * (A_up + A_lo + 1) ≤ Real.log (((M ^ (j + 1) : ℕ) : ℝ) / ((M ^ j : ℕ) : ℝ)) := by
       rw [hrat]; exact hlogM_ge
-    have h := sum_inv_primes_interval_lower f A_up A_lo U N₀ hU hAup_nn hAlo_nn hN₀
+    have h := zz04 f A_up A_lo U N₀ hU hAup_nn hAlo_nn hN₀
       hm_up hm_lo hrho (M ^ j) (M ^ (j + 1)) hA hAB hgap
     refine le_trans (le_of_eq ?_) h
     rw [hrat, Nat.cast_pow, Real.log_pow]
@@ -4534,7 +4281,7 @@ lemma sum_inv_primes_QSet_lower (f : ℤ[X]) (A_up A_lo U : ℝ) (N₀ : ℕ)
       · intro j _; ring
     calc (1 / (2 * U)) * Real.log (((j₂ + 1 : ℕ) : ℝ) / ((j₁ + 1 : ℕ) : ℝ))
         ≤ (1 / (2 * U)) * ∑ k ∈ Ico (j₁ + 1) (j₂ + 1), (1 : ℝ) / (k : ℝ) :=
-          mul_le_mul_of_nonneg_left (harmonic_Ico_ge_log (j₁ + 1) (j₂ + 1) (by omega) (by omega)) (by positivity)
+          mul_le_mul_of_nonneg_left (zz15 (j₁ + 1) (j₂ + 1) (by omega) (by omega)) (by positivity)
       _ = ∑ j ∈ Ico j₁ j₂, (1 : ℝ) / (2 * U * ((j + 1 : ℕ) : ℝ)) := h1.symm
       _ ≤ ∑ j ∈ Ico j₁ j₂, ∑ q ∈ block j, (1 : ℝ) / (q : ℝ) := Finset.sum_le_sum hper_j
   -- Ratio (j₂ + 1) / (j₁ + 1) ≥ (log x)^(2/3) / 1000
@@ -4577,20 +4324,20 @@ lemma sum_inv_primes_QSet_lower (f : ℤ[X]) (A_up A_lo U : ℝ) (N₀ : ℕ)
 
 set_option maxHeartbeats 800000 in
 /-- Erdős (1952) Lemma 1: number of `k ∈ [1, x]` having a divisor in `ASet f x`. -/
-lemma lemma1_hits_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
+lemma zz19 (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
     ∃ c₆ : ℝ, 0 < c₆ ∧ ∀ᶠ x : ℕ in atTop,
       c₆ * (x : ℝ) * Real.log (Real.log (x : ℝ)) * Real.log (Real.log (Real.log (x : ℝ))) / Real.log (x : ℝ) ≤
         (((Icc 1 x).filter (fun k => 0 < dPlus f x k)).card : ℝ) := by
   classical
   let d := f.natDegree
-  obtain ⟨S, hS1, hS⟩ := OMA.Growth976.natAbs_eval_le f
-  obtain ⟨U₀, hU₀_nn, hU₀⟩ := OMA.CoeffBound975.roots_uniform f hf (by omega)
+  obtain ⟨S, hS1, hS⟩ := OMA.Growth976.zz12 f
+  obtain ⟨U₀, hU₀_nn, hU₀⟩ := OMA.CoeffBound975.zz0g f hf (by omega)
   let U : ℝ := max 1 U₀
   have hU1 : 1 ≤ U := le_max_left _ _
   have hrhoU : ∀ p : ℕ, p.Prime → rho f p ≤ U := fun p hp =>
     ((le_abs_self _).trans (by simpa using hU₀ p hp 1)).trans (le_max_right _ _)
   obtain ⟨A_up0, hM_up⟩ := OMA.Sharp976.close f hf (by omega) (OMA.Average976.averaged f hf (by omega))
-  obtain ⟨A_lo0, hM_lo⟩ := OMA.MertensLower976.mertens_rho_lower f hf (by omega)
+  obtain ⟨A_lo0, hM_lo⟩ := OMA.MertensLower976.zz0q f hf (by omega)
   let A_up : ℝ := max 0 A_up0
   let A_lo : ℝ := max 0 A_lo0
   obtain ⟨N₀', hN₀'⟩ := eventually_atTop.mp (hM_up.and hM_lo)
@@ -4603,7 +4350,7 @@ lemma lemma1_hits_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegre
       Real.log (N : ℝ) - A_lo ≤ ∑ p ∈ N.primesLE, rho f p * (Real.log (p : ℝ) / (p : ℝ)) := fun N hN =>
     (by linarith [le_max_right 0 A_lo0] : Real.log (N : ℝ) - A_lo ≤ Real.log (N : ℝ) - A_lo0).trans
       (hN₀' N ((le_max_right _ _).trans hN)).2
-  obtain ⟨c₁, hc₁, hQsum⟩ := sum_inv_primes_QSet_lower f A_up A_lo U N₀ hU1 (le_max_left _ _)
+  obtain ⟨c₁, hc₁, hQsum⟩ := zz0n f A_up A_lo U N₀ hU1 (le_max_left _ _)
     (le_max_left _ _) hN₀ hm_up hm_lo hrhoU
   let c_sum : ℝ := c₁ / (16 * U)
   have hc_sum : 0 < c_sum := by positivity
@@ -4687,7 +4434,7 @@ lemma lemma1_hits_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegre
         (by exact_mod_cast (Nat.mem_primesLE.mp (mem_filter.mp hq₂).1).1 : (q₂ : ℝ) ≤ _).trans (Nat.floor_le (by positivity))
       have h2 : (x : ℝ) ^ (1 / 2 : ℝ) < (p₂ : ℝ) := (mem_filter.mp hp₂).2.2.1
       exact_mod_cast h1.trans_lt (hx100_lt_50.trans h2)
-    exact hne (prime_mul_eq_iff hp₁p hq₁p hp₂p hq₂p hlt1 hlt2 heq.symm).2
+    exact hne (zz1d hp₁p hq₁p hp₂p hq₂p hlt1 hlt2 heq.symm).2
   -- Step 1: Lower bound ∑ k ∈ Icc 1 x, dPlus f x k
   have hsum_dPlus_eq : ∑ k ∈ Icc 1 x, (dPlus f x k : ℝ) =
       ∑ a ∈ ASet f x, (((Icc 1 x).filter (fun k : ℕ => (a : ℤ) ∣ f.eval (k : ℤ))).card : ℝ) := by
@@ -4806,7 +4553,7 @@ lemma lemma1_hits_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegre
     have hgap : 2 * (A_up + A_lo + 1) ≤ Real.log ((Bq : ℝ) / (Aq : ℝ)) := by
       have := (le_max_left _ _).trans hL3
       linarith
-    have hint := sum_inv_primes_interval_lower f A_up A_lo U N₀ hU1 (le_max_left _ _)
+    have hint := zz04 f A_up A_lo U N₀ hU1 (le_max_left _ _)
       (le_max_left _ _) hN₀ hm_up hm_lo hrhoU Aq Bq hAq_ge_N₀ hAq_lt_Bq hgap
     have hsubP : (Bq.primesLE \ Aq.primesLE).filter (fun p => 0 < rho f p) ⊆ PSet f x q := by
       intro p hp
@@ -4871,7 +4618,7 @@ lemma lemma1_hits_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegre
       have hcop : Nat.Coprime p q := (Nat.coprime_primes hpp hqp).mpr hne
       have hrho1 : (1 : ℝ) ≤ rho f (p * q) := by
         rw [(RootsEuler975.multiplicative f).2 hcop]
-        exact one_le_mul_of_one_le_of_one_le (one_le_rho_of_pos f p hprho) (one_le_rho_of_pos f q hqrho)
+        exact one_le_mul_of_one_le_of_one_le (zz0p f p hprho) (zz0p f q hqrho)
       have hdiv_ge : (x : ℝ) / (2 * ((p * q : ℕ) : ℝ)) ≤ ((x / (p * q) : ℕ) : ℝ) := by
         have h1 : x < (p * q) * (x / (p * q) + 1) := Nat.lt_mul_div_succ x hpq_pos
         have h2 : 1 ≤ x / (p * q) := Nat.div_pos hpq_le hpq_pos
@@ -4911,7 +4658,7 @@ lemma lemma1_hits_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegre
     have hk1 := (mem_Icc.mp hk).1
     have hkx := (mem_Icc.mp hk).2
     have hfk_pos : 0 < (f.eval (k : ℤ)).natAbs :=
-      Int.natAbs_pos.mpr (OMA.Growth976.eval_ne_zero hf hd (k : ℤ))
+      Int.natAbs_pos.mpr (OMA.Growth976.zz07 hf hd (k : ℤ))
     have hfk_le : (f.eval (k : ℤ)).natAbs ≤ S * x ^ d :=
       (hS k hk1).trans (Nat.mul_le_mul_left S (Nat.pow_le_pow_left hkx d))
     let pf := (f.eval (k : ℤ)).natAbs.primeFactors
@@ -4995,7 +4742,7 @@ lemma lemma1_hits_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegre
     have hk1 := (mem_Icc.mp hkIcc).1
     have hkx := (mem_Icc.mp hkIcc).2
     have hfk_pos : 0 < (f.eval (k : ℤ)).natAbs :=
-      Int.natAbs_pos.mpr (OMA.Growth976.eval_ne_zero hf hd (k : ℤ))
+      Int.natAbs_pos.mpr (OMA.Growth976.zz07 hf hd (k : ℤ))
     have hfk_le : (f.eval (k : ℤ)).natAbs ≤ S * x ^ d :=
       (hS k hk1).trans (Nat.mul_le_mul_left S (Nat.pow_le_pow_left hkx d))
     let LargeP : Finset ℕ :=
@@ -5269,7 +5016,7 @@ lemma lemma1_hits_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegre
             exact Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast (show 1 ≤ x by omega)) (by norm_num)
           exact h1.trans h2
         have hrhoT : rho f (T.prod id) ≤ U ^ 15 := by
-          rw [rho_prod_of_primes f T hTpr, ← hTc, ← Finset.prod_const]
+          rw [zz16 f T hTpr, ← hTc, ← Finset.prod_const]
           exact Finset.prod_le_prod (fun q _ => by rw [rho_apply]; positivity) fun q hq => hrhoU q (hTpr q hq)
         have hcnt := OMA.Small976.count_mod f x (T.prod id) hTpos
         have h1le : (1 : ℝ) ≤ (x : ℝ) / ((T.prod id : ℕ) : ℝ) :=
@@ -5310,7 +5057,7 @@ lemma lemma1_hits_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegre
             have hle : (q : ℝ) ≤ (2 : ℝ) ^ (s - 1) := by
               exact_mod_cast (Nat.mem_primesLE.mp hmem).1
             linarith
-        have hbl := sum_inv_primes_dyadic_blocks (s - 1) k (by omega)
+        have hbl := zz0f (s - 1) k (by omega)
         have hk_le : (k : ℝ) ≤ 4 * Real.log (Real.log (Real.log (x : ℝ))) / Real.log 2 := by
           have h1 : (k : ℝ) < Real.log (Real.log (Real.log (x : ℝ))) / Real.log 2 + 2 := by
             dsimp [k]; push_cast
@@ -5344,7 +5091,7 @@ lemma lemma1_hits_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegre
         _ = 2 * U ^ 15 * (x : ℝ) * ∑ T ∈ (Dyad s).powersetCard 15, (1 : ℝ) / ((T.prod id : ℕ) : ℝ) := by
             rw [Finset.mul_sum]
         _ ≤ 2 * U ^ 15 * (x : ℝ) * (∑ q ∈ Dyad s, (1 : ℝ) / (q : ℝ)) ^ 15 :=
-            mul_le_mul_of_nonneg_left (sum_powersetCard_inv_prod_le_pow (Dyad s) 15) (by positivity)
+            mul_le_mul_of_nonneg_left (zz09 (Dyad s) 15) (by positivity)
         _ ≤ 2 * U ^ 15 * (x : ℝ) * (C_dy * Real.log (Real.log (Real.log (x : ℝ))) / (s : ℝ)) ^ 15 :=
             mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (Finset.sum_nonneg fun _ _ => by positivity) hDyad_sum 15) (by positivity)
         _ = 2 * U ^ 15 * C_dy ^ 15 * (x : ℝ) * (Real.log (Real.log (Real.log (x : ℝ)))) ^ 15 / (s : ℝ) ^ 15 := by
@@ -5493,13 +5240,13 @@ noncomputable def USet (f : ℤ[X]) (C₁₃ x : ℕ) : Finset ℕ :=
     (fun k => ∀ p ∈ (⌊(C₁₃ : ℝ) * (x : ℝ) * Real.log (Real.log (x : ℝ))⌋₊.primesLE \ x.primesLE),
       ¬ (p : ℤ) ∣ f.eval (k : ℤ))
 
-lemma lemma2_U_card_lower (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree)
+lemma zz14 (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree)
     (C₁₃ : ℕ) (hC₁₃ : 1 ≤ C₁₃) :
     ∃ C₁₄ : ℝ, 0 < C₁₄ ∧ ∀ᶠ x : ℕ in atTop,
       (((Icc 1 x) \ USet f C₁₃ x).card : ℝ) ≤
         C₁₄ * (x : ℝ) * Real.log (Real.log (x : ℝ)) / Real.log (x : ℝ) := by
   classical
-  obtain ⟨U₀, _, hU₀⟩ := OMA.CoeffBound975.roots_uniform f hf (by omega)
+  obtain ⟨U₀, _, hU₀⟩ := OMA.CoeffBound975.zz0g f hf (by omega)
   let U : ℝ := max 1 U₀
   have hrhoU : ∀ p : ℕ, p.Prime → rho f p ≤ U := fun p hp =>
     ((le_abs_self _).trans (by simpa using hU₀ p hp 1)).trans (le_max_right _ _)
@@ -5603,8 +5350,8 @@ theorem erdos_1952 (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
         fun n ↦ (Erdos976.F f n : ℝ) := by
   classical
   let d := f.natDegree
-  obtain ⟨S, hS1, hS⟩ := OMA.Growth976.natAbs_eval_le f
-  obtain ⟨C_g, hCg⟩ := OMA.Growth976.log_abs_eval_ge hf hd
+  obtain ⟨S, hS1, hS⟩ := OMA.Growth976.zz12 f
+  obtain ⟨C_g, hCg⟩ := OMA.Growth976.zz1g hf hd
   let C₁₃ : ℕ := S + 2
   have hC₁₃ : 1 ≤ C₁₃ := by omega
   have hS_lt_C13 : (S : ℝ) < (C₁₃ : ℝ) ^ (d - 1) := by
@@ -5612,8 +5359,8 @@ theorem erdos_1952 (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
       have : C₁₃ ≤ C₁₃ ^ (d - 1) := le_self_pow₀ (by omega) (by omega)
       omega
     exact_mod_cast h1
-  obtain ⟨c₆, hc₆, hLem1⟩ := lemma1_hits_lower f hf hd
-  obtain ⟨C₁₄, hC₁₄, hLem2⟩ := lemma2_U_card_lower f hf hd C₁₃ hC₁₃
+  obtain ⟨c₆, hc₆, hLem1⟩ := zz19 f hf hd
+  obtain ⟨C₁₄, hC₁₄, hLem2⟩ := zz14 f hf hd C₁₃ hC₁₃
   -- Lemma 6 from Small976.of_mertens + Sharp976.close
   have hMertens_up := OMA.Sharp976.close f hf (by omega) (OMA.Average976.averaged f hf (by omega))
   obtain ⟨K₆, hLem6⟩ := OMA.Small976.of_mertens f hf hd hMertens_up 1 le_rfl
@@ -5696,7 +5443,7 @@ theorem erdos_1952 (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
     -- Every prime factor of |f(k)| (k ∈ Icc 1 x) is ≤ F f x
     have hprod_ne : (∏ m ∈ Icc 1 x, f.eval (m : ℤ)).natAbs ≠ 0 := by
       rw [Int.natAbs_ne_zero]
-      exact Finset.prod_ne_zero_iff.mpr fun m _ => OMA.Growth976.eval_ne_zero hf hd (m : ℤ)
+      exact Finset.prod_ne_zero_iff.mpr fun m _ => OMA.Growth976.zz07 hf hd (m : ℤ)
     have hp_le_F : ∀ k ∈ Icc 1 x, ∀ p : ℕ, p.Prime → p ∣ (f.eval (k : ℤ)).natAbs → p ≤ Erdos976.F f x := by
       intro k hk p hp hpk
       have hkdvd : (f.eval (k : ℤ)).natAbs ∣ (∏ m ∈ Icc 1 x, f.eval (m : ℤ)).natAbs :=
@@ -5736,7 +5483,7 @@ theorem erdos_1952 (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
       intro u hu
       by_contra! hgt
       have hge : d ≤ (OMA.Split976.big x (f.eval (u : ℤ)).natAbs).length := by omega
-      have hfk_pos : 0 < (f.eval (u : ℤ)).natAbs := Int.natAbs_pos.mpr (OMA.Growth976.eval_ne_zero hf hd (u : ℤ))
+      have hfk_pos : 0 < (f.eval (u : ℤ)).natAbs := Int.natAbs_pos.mpr (OMA.Growth976.zz07 hf hd (u : ℤ))
       have hfk_le : ((f.eval (u : ℤ)).natAbs : ℝ) ≤ (S : ℝ) * (x : ℝ) ^ d := by
         have := (hS u (mem_Icc.mp (hU_sub hu)).1).trans (Nat.mul_le_mul_left S (Nat.pow_le_pow_left (mem_Icc.mp (hU_sub hu)).2 d))
         exact_mod_cast this
@@ -5784,7 +5531,7 @@ theorem erdos_1952 (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
     have hLem5_len : ∀ u ∈ UHit, (OMA.Split976.big x (f.eval (u : ℤ)).natAbs).length ≤ d - 2 := by
       intro u hu
       obtain ⟨huU, huHit⟩ := mem_filter.mp hu
-      have hfk_pos : 0 < (f.eval (u : ℤ)).natAbs := Int.natAbs_pos.mpr (OMA.Growth976.eval_ne_zero hf hd (u : ℤ))
+      have hfk_pos : 0 < (f.eval (u : ℤ)).natAbs := Int.natAbs_pos.mpr (OMA.Growth976.zz07 hf hd (u : ℤ))
       obtain ⟨a, ha⟩ := Finset.card_pos.mp huHit
       obtain ⟨haA, hadvd⟩ := mem_filter.mp ha
       obtain ⟨q, hqQ, haI⟩ := mem_biUnion.mp haA
@@ -5801,7 +5548,7 @@ theorem erdos_1952 (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
         rw [← Int.natAbs_natCast (p * q)]
         exact Int.natAbs_dvd_natAbs.mpr hadvd
       have hsmall_ge : (x : ℝ) / Real.log (Real.log (x : ℝ)) < (OMA.Split976.small x (f.eval (u : ℤ)).natAbs : ℝ) := by
-        have hdvd_s := OMA.Split976.divisor_small hfk_pos hadvdN hpq_le
+        have hdvd_s := OMA.Split976.zz1i hfk_pos hadvdN hpq_le
         have hle_s : p * q ≤ OMA.Split976.small x (f.eval (u : ℤ)).natAbs :=
           Nat.le_of_dvd (OMA.Split976.small_pos x _ hfk_pos) hdvd_s
         exact hpq_gt.trans_le (by exact_mod_cast hle_s)
@@ -5863,7 +5610,7 @@ theorem erdos_1952 (f : ℤ[X]) (hf : Irreducible f) (hd : 2 ≤ f.natDegree) :
           (d : ℝ) * Real.log (Real.log (x : ℝ)) - C_g ≤
         Real.log (OMA.Split976.small x (f.eval (u : ℤ)).natAbs : ℝ) := by
       intro u hu m hm
-      have hfk_pos : 0 < (f.eval (u : ℤ)).natAbs := Int.natAbs_pos.mpr (OMA.Growth976.eval_ne_zero hf hd (u : ℤ))
+      have hfk_pos : 0 < (f.eval (u : ℤ)).natAbs := Int.natAbs_pos.mpr (OMA.Growth976.zz07 hf hd (u : ℤ))
       have hu_gt : (x : ℝ) / Real.log (x : ℝ) < (u : ℝ) := by
         have h1 : ⌊(x : ℝ) / Real.log (x : ℝ)⌋₊ + 1 ≤ u := (mem_Icc.mp (mem_filter.mp hu).1).1
         exact (Nat.lt_floor_add_one _).trans_le (by exact_mod_cast h1)
