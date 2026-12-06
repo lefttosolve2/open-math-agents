@@ -209,33 +209,6 @@ theorem connected_of_surviving_cross
     obtain ⟨p,_⟩ := same_sheet_after_deletion G D enough b ⟨(z,true),hz⟩ rfl
     exact ⟨.cons edge p⟩
 
-/-- An indexed family of disjoint crossings survives fewer deletions than
-there are crossings. The endpoint injections may differ between the sheets. -/
-theorem connected_of_cross_matching {I : Type*} [Fintype I]
-    (enough : ∀ (a b : U) (s : Bool), D.card < (overlap G (a,s) (b,s)).card)
-    (a b : I ↪ U) (cross : ∀ i, G.Adj (a i,false) (b i,true))
-    (few : D.card < Fintype.card I) : (deleteVertices G D).Connected := by
-  classical
-  by_cases h : ∃ i, (a i,false) ∉ D ∧ (b i,true) ∉ D
-  · obtain ⟨i,hi,hj⟩ := h
-    exact connected_of_surviving_cross G D enough hi hj (cross i)
-  let pick (i : I) := if (a i,false) ∈ D then (a i,false) else (b i,true)
-  have hmem (i : I) : pick i ∈ D := by
-    by_cases ha : (a i,false) ∈ D
-    · simp [pick,ha]
-    · have hb : (b i,true) ∈ D := by
-        by_contra hb
-        exact h ⟨i,ha,hb⟩
-      simpa [pick,ha] using hb
-  have hinj : Function.Injective pick := by
-    intro i j hp
-    by_cases hi : (a i,false) ∈ D <;> by_cases hj : (a j,false) ∈ D <;>
-      simp_all [pick]
-  have hc := Finset.card_le_card_of_injOn pick (s := Finset.univ) (t := D)
-    (fun i _ => hmem i) hinj.injOn
-  rw [Finset.card_univ] at hc
-  omega
-
 end Sheet
 
 end GraphIsoResearch.LiftConnectivity
@@ -257,24 +230,6 @@ theorem delimit_length (bits : List Bool) : (delimit bits).length = 2 * bits.len
   | nil => rfl
   | cons bit bits ih => simp only [delimit, List.length_cons, ih]; omega
 
-private theorem delimit_append_injective {first second rest suffix : List Bool}
-    (h : delimit first ++ rest = delimit second ++ suffix) :
-    first = second ∧ rest = suffix := by
-  induction first generalizing second with
-  | nil =>
-    cases second with
-    | nil => exact ⟨rfl, (List.cons.inj h).2⟩
-    | cons bit bits => simp [delimit] at h
-  | cons bit bits ih =>
-    cases second with
-    | nil => simp [delimit] at h
-    | cons bit' bits' =>
-      have h' : true :: bit :: (delimit bits ++ rest) =
-          true :: bit' :: (delimit bits' ++ suffix) := h
-      obtain ⟨rfl, ht⟩ := List.cons.inj (List.cons.inj h').2
-      obtain ⟨rfl, rfl⟩ := ih ht
-      exact ⟨rfl, rfl⟩
-
 private theorem length_flatMap_of_constant_length {α β : Type}
     (rows : List α) (f : α → List β) (width : ℕ) (hf : ∀ x, (f x).length = width) :
     (rows.flatMap f).length = rows.length * width := by
@@ -288,49 +243,6 @@ theorem adjBits_length (G : FiniteGraph) : (adjBits G).length = G.n ^ 2 := by
   rw [length_flatMap_of_constant_length (width := G.n)]
   · simp [pow_two]
   · simp
-
-theorem encodeGraphPair_length (p : FiniteGraph × FiniteGraph) :
-    (encodeGraphPair p).length =
-      2 * p.1.n ^ 2 + p.2.n ^ 2 +
-        4 * (Computability.encodeNat p.1.n).length +
-        2 * (Computability.encodeNat p.2.n).length + 4 := by
-  simp only [encodeGraphPair, encodeGraph, List.length_append, delimit_length, adjBits_length]
-  omega
-
-private theorem flatMap_eq_rows {α β : Type} {f g : α → List β} {rows : List α}
-    (hl : ∀ x, (f x).length = (g x).length) (h : rows.flatMap f = rows.flatMap g) :
-    ∀ x ∈ rows, f x = g x := by
-  induction rows with
-  | nil => simp
-  | cons row rows ih =>
-    obtain ⟨hrow, hrows⟩ := List.append_inj
-      (by simpa only [List.flatMap_cons] using h) (hl row)
-    intro x hx
-    rcases List.mem_cons.mp hx with rfl | hx
-    · exact hrow
-    · exact ih hrows x hx
-
-theorem encodeGraph_injective : Function.Injective encodeGraph := by
-  classical
-  rintro ⟨n, G⟩ ⟨m, H⟩ h
-  obtain ⟨hc, ha⟩ := delimit_append_injective h
-  have hn : n = m := by
-    simpa only [Computability.decode_encodeNat] using congrArg Computability.decodeNat hc
-  subst m
-  change (List.finRange n).flatMap (fun u => (List.finRange n).map
-    (fun v => decide (G.Adj u v))) = (List.finRange n).flatMap
-    (fun u => (List.finRange n).map (fun v => decide (H.Adj u v))) at ha
-  have hg : G = H := by
-    ext u v
-    have hrow := flatMap_eq_rows (fun _ => by simp) ha u (List.mem_finRange u)
-    have hbit := List.map_inj_left.mp hrow v (List.mem_finRange v)
-    simpa using hbit
-  rw [hg]
-
-theorem encodeGraphPair_injective : Function.Injective encodeGraphPair := by
-  intro p q h
-  obtain ⟨h₁, h₂⟩ := delimit_append_injective h
-  exact Prod.ext (encodeGraph_injective h₁) (encodeGraph_injective h₂)
 
 end OMA.S_wpc_graph_isomorphism_in_p
 
@@ -412,9 +324,6 @@ theorem cone_universal (G : SimpleGraph α) : (cone G).IsUniversal none := by
   cases w with
   | none => exact (h rfl).elim
   | some x => trivial
-
-theorem cone_connected (G : SimpleGraph α) : (cone G).Connected :=
-  SimpleGraph.Connected.of_isUniversal (cone_universal G)
 
 def coneIso {G : SimpleGraph α} {H : SimpleGraph β} (f : G ≃g H) : cone G ≃g cone H where
   toEquiv := f.toEquiv.optionCongr
@@ -739,30 +648,6 @@ theorem lift_walk_length_le_three {d : ℕ} (bound : ∀ u, G.degree u ≤ d)
     ⟨edge.ne, ⟨fun _ => edge, fun _ => hab⟩⟩
   exact ⟨.cons hu' (.cons hxy hv'.toWalk), le_rfl⟩
 
-omit [DecidableRel G.Adj] in
-/-- Opposite copies of the same base vertex have no common neighbor. -/
-theorem mates_no_common_neighbor (u : Fin N) {a b : Bool} (hne : a ≠ b)
-    (w : Fin N × Bool) : ¬ ((lift G).Adj (u, a) w ∧ (lift G).Adj (u, b) w) := by
-  intro h
-  have he : (a ≠ w.2) ↔ (b ≠ w.2) := h.1.2.trans h.2.2.symm
-  exact hne (bool_eq_of_ne_iff (ne_comm.trans (he.trans ne_comm)))
-
-omit [DecidableRel G.Adj] in
-/-- Every walk between opposite copies of a base vertex has at least three edges. -/
-theorem mates_walk_length_ge_three (u : Fin N) {a b : Bool} (hne : a ≠ b)
-    (p : (lift G).Walk (u, a) (u, b)) : 3 ≤ p.length := by
-  by_contra h
-  have hshort : p.length = 0 ∨ p.length = 1 ∨ p.length = 2 := by omega
-  rcases hshort with hzero | hone | htwo
-  · exact hne (congrArg Prod.snd (p.eq_of_length_eq_zero hzero))
-  · exact (p.adj_of_length_eq_one hone).1 rfl
-  · have hfirst := p.adj_getVert_succ (i := 0) (by omega)
-    have hsecond := p.adj_getVert_succ (i := 1) (by omega)
-    change (lift G).Adj (p.getVert 1) (p.getVert 2) at hsecond
-    rw [← htwo, p.getVert_length] at hsecond
-    exact mates_no_common_neighbor G u hne (p.getVert 1)
-      ⟨by simpa only [SimpleGraph.Walk.getVert_zero] using hfirst, hsecond.symm⟩
-
 /-- A sign edge connects the two otherwise internally reachable sheets. -/
 theorem lift_connected {d : ℕ} (bound : ∀ u, G.degree u ≤ d)
     (large : 2 * d + 2 < N) {x y : Fin N} (edge : G.Adj x y) :
@@ -789,67 +674,6 @@ namespace GraphIsoResearch.LiftParity
 
 variable {V W : Type*}
 
-/-- The sign sum of a triangle through the root. For undirected signs the
-last edge is written in the same orientation as the first. -/
-def triangle (sign : V → V → Bool) (root u v : V) : Bool :=
-  (sign root u ^^ sign u v) ^^ sign root v
-
-/-- Difference of two edge signs after applying the proposed quotient alignment. -/
-def difference (s : V → V → Bool) (t : W → W → Bool) (p : V ≃ W) (u v : V) : Bool :=
-  s u v ^^ t (p u) (p v)
-
-private theorem triangle_cancel :
-    ∀ a b c a' b' c' : Bool, ((a ^^ b) ^^ c) = ((a' ^^ b') ^^ c') ↔
-      (b ^^ b') = ((a ^^ a') ^^ (c ^^ c')) := by decide
-
-private theorem flip_cancel :
-    ∀ r u v : Bool, ((r ^^ u) ^^ (r ^^ v)) = (u ^^ v) := by decide
-
-/-- Compare the two signatures on each triangle through the given root.
-Repeated vertices are harmless for graph signs, whose diagonal bits are zero.
-The forward implication constructs the flip at a vertex from the sign difference
-between the root and that vertex. -/
-theorem rooted_parity_iff_flip (s : V → V → Bool) (t : W → W → Bool)
-    (p : V ≃ W) (root : V) :
-    (∀ u v, triangle s root u v = triangle t (p root) (p u) (p v)) ↔
-      ∃ flip : V → Bool, ∀ u v, difference s t p u v = (flip u ^^ flip v) := by
-  have h (u v : V) :
-      triangle s root u v = triangle t (p root) (p u) (p v) ↔
-        difference s t p u v = (difference s t p root u ^^ difference s t p root v) :=
-    triangle_cancel _ _ _ _ _ _
-  constructor
-  · intro ht
-    exact ⟨difference s t p root, fun u v => (h u v).1 (ht u v)⟩
-  · rintro ⟨flip, hf⟩ u v
-    apply (h u v).2
-    rw [hf u v, hf root u, hf root v, flip_cancel]
-
-/-- The list of pairs tested by the rooted triangle check. -/
-def rootPairs (n : ℕ) : List (Fin n × Fin n) :=
-  (List.finRange n).product (List.finRange n)
-
-theorem rootPairs_length (n : ℕ) : (rootPairs n).length = n ^ 2 := by
-  calc
-    (rootPairs n).length = (List.finRange n).length * (List.finRange n).length :=
-      List.length_product _ _
-    _ = n ^ 2 := by simp [Nat.pow_succ]
-
-/-- The checker tests at most one triangle parity comparison for each listed pair. -/
-def check {n : ℕ} (s t : Fin n → Fin n → Bool) (p : Equiv.Perm (Fin n)) (root : Fin n) : Bool :=
-  (rootPairs n).all (fun pair =>
-    triangle s root pair.1 pair.2 == triangle t (p root) (p pair.1) (p pair.2))
-
-theorem check_eq_true_iff {n : ℕ} (s t : Fin n → Fin n → Bool)
-    (p : Equiv.Perm (Fin n)) (root : Fin n) :
-    check s t p root = true ↔ ∃ flip : Fin n → Bool,
-      ∀ u v, difference s t p u v = (flip u ^^ flip v) := by
-  rw [← rooted_parity_iff_flip s t p root, check, List.all_eq_true]
-  constructor
-  · intro h u v
-    simpa using h (u, v) (List.mem_product.mpr ⟨List.mem_finRange u, List.mem_finRange v⟩)
-  · rintro h ⟨u, v⟩ _
-    simpa using h u v
-
 end GraphIsoResearch.LiftParity
 
 
@@ -864,66 +688,6 @@ namespace GraphIsoResearch.LiftParity
 open GraphIsoResearch.LiftOverlap
 
 variable {n : ℕ}
-
-private theorem edge_iff_difference :
-    ∀ a b x y c d : Bool,
-      (((a ^^ x) ≠ (b ^^ y) ↔ d = true) ↔ (a ≠ b ↔ c = true)) ↔
-        (c ^^ d) = (x ^^ y) := by decide
-
-private def alignedEquiv (p : Equiv.Perm (Fin n)) (flip : Fin n → Bool) :
-    (Fin n × Bool) ≃ (Fin n × Bool) where
-  toFun v := (p v.1, v.2 ^^ flip v.1)
-  invFun v := (p.symm v.1, v.2 ^^ flip (p.symm v.1))
-  left_inv := by rintro ⟨v, b⟩; simp
-  right_inv := by rintro ⟨v, b⟩; simp
-
-theorem fiber_xor {G H : SimpleGraph (Fin n)} (p : Equiv.Perm (Fin n))
-    (f : lift G ≃g lift H) (covers : ∀ v, (f v).1 = p v.1) (v : Fin n) (b : Bool) :
-    (f (v, b)).2 = (b ^^ (f (v, false)).2) := by
-  have hne : (f (v, false)).2 ≠ (f (v, true)).2 := by
-    intro h
-    have eq : f (v, false) = f (v, true) :=
-      Prod.ext ((covers (v, false)).trans (covers (v, true)).symm) h
-    exact Bool.false_ne_true (congrArg Prod.snd (f.injective eq))
-  cases b with
-  | false => simp
-  | true => cases h₀ : (f (v, false)).2 <;> cases h₁ : (f (v, true)).2 <;> simp_all
-
-/-- Decide whether a proposed permutation of the complete quotient lifts.
-The isomorphism may swap the two vertices of each fiber independently. -/
-theorem check_eq_true_iff_lift_iso (G H : SimpleGraph (Fin n))
-    [DecidableRel G.Adj] [DecidableRel H.Adj] (p : Equiv.Perm (Fin n)) (root : Fin n) :
-    check (fun u v => decide (G.Adj u v)) (fun u v => decide (H.Adj u v)) p root = true ↔
-      ∃ f : lift G ≃g lift H, ∀ v, (f v).1 = p v.1 := by
-  rw [check_eq_true_iff]
-  constructor
-  · rintro ⟨flip, hf⟩
-    refine ⟨{ toEquiv := alignedEquiv p flip, map_rel_iff' := ?_ }, fun _ => rfl⟩
-    rintro ⟨u, a⟩ ⟨v, b⟩
-    change (p u ≠ p v ∧ ((a ^^ flip u) ≠ (b ^^ flip v) ↔ H.Adj (p u) (p v))) ↔
-      (u ≠ v ∧ (a ≠ b ↔ G.Adj u v))
-    have h := (edge_iff_difference a b (flip u) (flip v)
-      (decide (G.Adj u v)) (decide (H.Adj (p u) (p v)))).2 (hf u v)
-    exact and_congr p.injective.ne_iff (by simpa only [decide_eq_true_eq] using h)
-  · rintro ⟨f, covers⟩
-    let flip v := (f (v, false)).2
-    refine ⟨flip, fun u v => ?_⟩
-    by_cases huv : u = v
-    · subst v
-      simp [difference, SimpleGraph.irrefl]
-    · have hp : p u ≠ p v := p.injective.ne_iff.2 huv
-      have h := f.map_rel_iff (a := (u, false)) (b := (v, false))
-      change ((f (u, false)).1 ≠ (f (v, false)).1 ∧
-        ((f (u, false)).2 ≠ (f (v, false)).2 ↔ H.Adj (f (u, false)).1 (f (v, false)).1)) ↔
-        (u ≠ v ∧ (false ≠ false ↔ G.Adj u v)) at h
-      rw [covers (u, false), covers (v, false), fiber_xor p f covers u false,
-        fiber_xor p f covers v false] at h
-      have hh : (((false ^^ flip u) ≠ (false ^^ flip v) ↔ H.Adj (p u) (p v)) ↔
-          (false ≠ false ↔ G.Adj u v)) :=
-        ⟨fun adj => (h.mp ⟨hp, adj⟩).2, fun adj => (h.mpr ⟨huv, adj⟩).2⟩
-      apply (edge_iff_difference false false (flip u) (flip v)
-        (decide (G.Adj u v)) (decide (H.Adj (p u) (p v)))).1
-      simpa only [decide_eq_true_eq] using hh
 
 end GraphIsoResearch.LiftParity
 
@@ -990,22 +754,6 @@ theorem encode_walk_length {n : ℕ} (G : SimpleGraph (Fin (n+1))) (u v : Fin (4
   classical
   obtain ⟨x, y, edge⟩ := sign_has_edge G
   exact lift_walk_length_le_three _ (signBound G) (by omega) edge u v
-
-/-- A polynomial number of parity checks verifies each proposed permutation.
-Finding a permutation that passes is equivalent to the original graph question. -/
-theorem iso_iff_passing_alignment {n : ℕ} (G H : SimpleGraph (Fin (n+1)))
-    [DecidableRel G.Adj] [DecidableRel H.Adj] (root : Fin (4*(n+1)+3)) :
-    Nonempty (G ≃g H) ↔ ∃ p, LiftParity.check
-      (fun i j => decide ((signGraph G).Adj i j))
-      (fun i j => decide ((signGraph H).Adj i j)) p root = true := by
-  constructor
-  · intro h
-    obtain ⟨e⟩ := (sign_iso_iff G H).2 h
-    refine ⟨e.toEquiv, (LiftParity.check_eq_true_iff_lift_iso _ _ _ _).2 ?_⟩
-    exact ⟨liftIso e, fun _ => rfl⟩
-  · rintro ⟨p, hp⟩
-    obtain ⟨f, _⟩ := (LiftParity.check_eq_true_iff_lift_iso _ _ _ _).1 hp
-    exact (encode_iso_iff G H).1 ⟨f⟩
 
 /-- One extra cone gives a uniform embedding including order zero. -/
 def inputCone {n : ℕ} (G : SimpleGraph (Fin n)) : SimpleGraph (Fin (n+1)) :=
@@ -1833,22 +1581,6 @@ theorem regular_query_delete_lt (g : FiniteGraph)
   omega
 
 
-/-- The official half-regular promise yields an order-relative connectivity
-bound after one further query. -/
-theorem promised_query_delete_lt_order_div_32 (g : FiniteGraph) (connected : g.graph.Connected)
-    (half : ∀ u, 2*(Nat.card (g.graph.neighborSet u)+1) = g.n)
-    (D : Finset (Fin (query g).n)) (small : D.card < (query g).n / 32) :
-    (deleteVertices (query g).graph D).Connected := by
-  obtain ⟨u, _⟩ := (SimpleGraph.connected_iff_exists_forall_reachable g.graph).mp connected
-  let d := Nat.card (g.graph.neighborSet u)
-  have hu : 2*(d+1) = g.n := half u
-  have hg : (query g).n = 8*g.n+14 := (CompleteLift.query_promise g).1
-  refine regular_query_delete_lt g hu.symm ?_ D ?_
-  · intro v
-    have hv := half v
-    omega
-  · omega
-
 /-- The first query is regular, so iterating the same transformation yields
 a linear lower bound on the size of a vertex cut. -/
 theorem delete_lt_first_degree (g : FiniteGraph)
@@ -1865,15 +1597,6 @@ theorem delete_lt_first_degree (g : FiniteGraph)
 /-- A final-order formulation of the verified linear deletion bound. -/
 theorem delete_lt_order_div_32 (g : FiniteGraph)
     (D : Finset (Fin (queryTwice g).n)) (small : D.card < (queryTwice g).n / 32) :
-    (deleteVertices (queryTwice g).graph D).Connected := by
-  apply delete_lt_first_degree g D
-  have h := queryTwice_order g
-  omega
-
-/-- The explicit double-query bound is in fact one below a sixteenth of
-its final order, rounded down. -/
-theorem delete_lt_order_div_16_sub_one (g : FiniteGraph)
-    (D : Finset (Fin (queryTwice g).n)) (small : D.card < (queryTwice g).n / 16 - 1) :
     (deleteVertices (queryTwice g).graph D).Connected := by
   apply delete_lt_first_degree g D
   have h := queryTwice_order g
@@ -1917,18 +1640,6 @@ def query_clique (G : FiniteGraph) :
   exact ⟨⟨fun i => e.symm (f (c i)),
       fun i j h => c.injective (f.injective (e.symm.injective h))⟩,
     fun {i j} => e.symm.map_rel_iff.trans (f.map_rel_iff.trans c.injective.ne_iff)⟩
-
-/-- The official H1 conversion always produces a triangle, even on empty input. -/
-theorem query_triangle (G : FiniteGraph) :
-    ∃ x y z, (query G).graph.Adj x y ∧ (query G).graph.Adj x z ∧ (query G).graph.Adj y z := by
-  let f := query_clique G
-  let i : Fin (3*G.n+5) := ⟨0, by omega⟩
-  let j : Fin (3*G.n+5) := ⟨1, by omega⟩
-  let k : Fin (3*G.n+5) := ⟨2, by omega⟩
-  have hij : i ≠ j := by intro h; have hv := congrArg Fin.val h; simp [i, j] at hv
-  have hik : i ≠ k := by intro h; have hv := congrArg Fin.val h; simp [i, k] at hv
-  have hjk : j ≠ k := by intro h; have hv := congrArg Fin.val h; simp [j, k] at hv
-  exact ⟨f i, f j, f k, f.map_rel_iff.mpr hij, f.map_rel_iff.mpr hik, f.map_rel_iff.mpr hjk⟩
 
 end GraphIsoResearch.LiftTriangle
 
@@ -2264,20 +1975,6 @@ def outputs (xs : List Γ) :
     simpa only [List.append_nil] using run_scanning Γ xs [] none
   steps_le_m := le_rfl
 
-/-- Word reversal with unchanged input and output alphabets is linear-time. -/
-noncomputable def compute :
-    TM2ComputableInPolyTime (id : List Γ → List Γ) id List.reverse where
-  tm := machine Γ
-  inputAlphabet := Equiv.refl Γ
-  outputAlphabet := Equiv.refl Γ
-  time := X + 1
-  outputsFun xs := by
-    change TM2OutputsInTime (machine Γ) (xs.map id)
-      (some (xs.reverse.map id)) ((X + 1 : Polynomial ℕ).eval xs.length)
-    rw (config := { transparency := .default }) [List.map_id, List.map_id]
-    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    exact outputs Γ xs
-
 end GraphIsoResearch.StreamTransferMachine
 
 
@@ -2403,80 +2100,6 @@ def outputs (xs : List Bool) :
       some (haltList machine (increment xs).reverse)
     simpa only [List.append_nil] using run_carry xs [] none
   steps_le_m := le_rfl
-
-noncomputable def carryCompute :
-    TM2ComputableInPolyTime (id : List Bool → List Bool) id (fun xs => (increment xs).reverse) where
-  tm := machine
-  inputAlphabet := Equiv.refl _
-  outputAlphabet := Equiv.refl _
-  time := X + 1
-  outputsFun xs := by
-    change TM2OutputsInTime machine (xs.map id) (some ((increment xs).reverse.map id)) _
-    rw (config := { transparency := .default }) [List.map_id, List.map_id]
-    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    exact outputs xs
-
-noncomputable def compute :
-    TM2ComputableInPolyTime (id : List Bool → List Bool) id increment := by
-  have h := GraphIsoResearch.MachineComposition.compose carryCompute
-    (GraphIsoResearch.StreamTransferMachine.compute Bool)
-  simpa only [Function.comp_def, List.reverse_reverse] using h
-
-/-- The composed machine increments a canonical little-endian natural codeword,
-    including the empty representation of zero. -/
-noncomputable def computeNat :
-    TM2ComputableInPolyTime Computability.encodeNat Computability.encodeNat (fun n : ℕ => n+1) := by
-  refine { compute with outputsFun := ?_ }
-  intro n
-  simpa only [id_eq, increment_encode] using compute.outputsFun (Computability.encodeNat n)
-
-/-- Prepend the three low bits in one TM2 statement. -/
-def prefixMachine : FinTM2 where
-  K := Unit
-  k₀ := ()
-  k₁ := ()
-  Γ := fun _ => Bool
-  Λ := Unit
-  main := ()
-  σ := Unit
-  initialState := ()
-  m := fun _ => .push () (fun _ => true)
-    (.push () (fun _ => true) (.push () (fun _ => false) .halt))
-
-def prefixOutputs (xs : List Bool) :
-    TM2OutputsInTime prefixMachine xs (some ([false,true,true] ++ xs)) 1 where
-  steps := 1
-  evals_in_steps := by
-    change prefixMachine.step (initList prefixMachine xs) =
-      some (haltList prefixMachine ([false,true,true] ++ xs))
-    rfl
-  steps_le_m := le_rfl
-
-noncomputable def prefixCompute :
-    TM2ComputableInPolyTime (id : List Bool → List Bool) id (fun xs => [false,true,true] ++ xs) where
-  tm := prefixMachine
-  inputAlphabet := Equiv.refl _
-  outputAlphabet := Equiv.refl _
-  time := 1
-  outputsFun xs := by
-    change TM2OutputsInTime prefixMachine (xs.map id) (some (([false,true,true] ++ xs).map id)) _
-    rw (config := { transparency := .default }) [List.map_id, List.map_id]
-    simp only [Polynomial.eval_one]
-    exact prefixOutputs xs
-
-noncomputable def streamCompute :
-    TM2ComputableInPolyTime (id : List Bool → List Bool) id
-      (fun xs => [false,true,true] ++ increment xs) := by
-  have h := GraphIsoResearch.MachineComposition.compose compute prefixCompute
-  simpa only [Function.comp_def] using h
-
-/-- The complete machine transforms canonical natural codewords for n into
-    the canonical codeword for 8n+14, within a stated polynomial time. -/
-noncomputable def liftedNatCompute :
-    TM2ComputableInPolyTime Computability.encodeNat Computability.encodeNat (fun n : ℕ => 8*n+14) := by
-  refine { streamCompute with outputsFun := ?_ }
-  intro n
-  simpa only [id_eq, stream_header] using streamCompute.outputsFun (Computability.encodeNat n)
 
 end GraphIsoResearch.LiftHeaderMachine
 
@@ -2611,16 +2234,6 @@ noncomputable def outputs (xs : List Bool) :
     (some ((delimit xs).map (rightAlphabet rawMachine reverseMachine bridge reverseMachine.k₁)))
     (3 * xs.length + 3)
   simpa only [clock] using combined
-
-/-- The executable TM2 computes the official delimiter function in linear time. -/
-noncomputable def compute : TM2ComputableInPolyTime (id : List Bool → List Bool) id delimit where
-  tm := machine
-  inputAlphabet := inputAlphabet
-  outputAlphabet := outputAlphabet
-  time := C 3 * X + C 3
-  outputsFun xs := by
-    simpa only [id, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
-      using outputs xs
 
 end GraphIsoResearch.LiftDelimiterMachine
 
@@ -2777,19 +2390,6 @@ noncomputable def outputs (field : List Bool) :
     (2 * field.length + 2)
   simpa only [clock] using combined
 
-/-- Decode a well-framed word in time linear in its encoded length. -/
-noncomputable def compute :
-    TM2ComputableInPolyTime delimit (id : List Bool → List Bool) id where
-  tm := machine
-  inputAlphabet := inputAlphabet
-  outputAlphabet := outputAlphabet
-  time := X + 1
-  outputsFun field := by
-    simp only [id, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one, delimit_length]
-    have clock : 2 * field.length + 1 + 1 = 2 * field.length + 2 := by omega
-    rw [clock]
-    exact outputs field
-
 end GraphIsoResearch.LiftUnframeMachine
 
 
@@ -2802,30 +2402,6 @@ namespace GraphIsoResearch.LiftFramedHeader
 
 open GraphIsoResearch OMA.S_wpc_graph_isomorphism_in_p
 open Turing
-
-def sizeField (n : ℕ) := delimit (Computability.encodeNat n)
-
-/-- A composite machine on the actual self-delimited order field. -/
-noncomputable def compute :
-    TM2ComputableInPolyTime sizeField sizeField (fun n : ℕ => 8*n+14) := by
-  let unframe : TM2ComputableInPolyTime sizeField id Computability.encodeNat :=
-    { LiftUnframeMachine.compute with outputsFun := fun n =>
-        LiftUnframeMachine.compute.outputsFun (Computability.encodeNat n) }
-  let resize := MachineComposition.compose unframe LiftHeaderMachine.streamCompute
-  let reframe := MachineComposition.compose resize LiftDelimiterMachine.compute
-  refine { reframe with outputsFun := ?_ }
-  intro n
-  simpa only [Function.comp_def, LiftHeader.stream_header, sizeField, id_eq] using reframe.outputsFun n
-
-/-- Within an encoded graph the delimiter parser consumes just the size header,
-leaving the full adjacency matrix followed by any caller-supplied suffix. -/
-theorem scan_graph (g : FiniteGraph) (suffix acc : List Bool) :
-    (flip Option.bind LiftUnframeMachine.rawMachine.step)^[(Computability.encodeNat g.n).length+1]
-      (some (LiftUnframeMachine.scanning (encodeGraph g ++ suffix) acc)) =
-      some (LiftUnframeMachine.stopped (adjBits g ++ suffix)
-        ((Computability.encodeNat g.n).reverse ++ acc)) := by
-  simpa only [encodeGraph, List.append_assoc] using
-    LiftUnframeMachine.run_scanning (Computability.encodeNat g.n) (adjBits g ++ suffix) acc
 
 end GraphIsoResearch.LiftFramedHeader
 
@@ -3626,19 +3202,6 @@ def outputs (xs : List Unit) :
     exact hr
   steps_le_m := le_rfl
 
-noncomputable def compute :
-    TM2ComputableInPolyTime (id : List Unit → List Unit) id (fun xs => vertices xs.length) where
-  tm := machine
-  inputAlphabet := Equiv.refl _
-  outputAlphabet := Equiv.refl _
-  time := Polynomial.C 2 * X + 2
-  outputsFun xs := by
-    change TM2OutputsInTime machine (xs.map id) (some ((vertices xs.length).map id)) _
-    rw (config := {transparency := .default}) [List.map_id, List.map_id]
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-      Polynomial.eval_ofNat]
-    exact outputs xs
-
 end GraphIsoResearch.LiftVertexMachine
 
 
@@ -3746,28 +3309,6 @@ def outputs (phase : Bool) (xs : List (Option Bool)) :
     simpa only [List.append_nil] using run phase xs [] none
   steps_le_m := le_rfl
 
-noncomputable def bufferCompute (phase : Bool) :
-    TM2ComputableInPolyTime (id : List (Option Bool) → List (Option Bool)) id
-      (fun xs => (expand phase xs).reverse) where
-  tm := machine phase
-  inputAlphabet := Equiv.refl _
-  outputAlphabet := Equiv.refl _
-  time := X + 1
-  outputsFun xs := by
-    change TM2OutputsInTime (machine phase) (xs.map id) (some ((expand phase xs).reverse.map id)) _
-    rw (config := { transparency := .default }) [List.map_id, List.map_id]
-    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    exact outputs phase xs
-
-/-- A finite TM2 computes the forward row by composing the buffer machine and reversal. -/
-noncomputable def compute (phase : Bool) :
-    TM2ComputableInPolyTime (id : List (Option Bool) → List (Option Bool)) id (expand phase) := by
-  let h := GraphIsoResearch.MachineComposition.compose (bufferCompute phase)
-    (GraphIsoResearch.StreamTransferMachine.compute Bool)
-  refine { h with outputsFun := ?_ }
-  intro xs
-  simpa only [Function.comp_def, List.reverse_reverse] using h.outputsFun xs
-
 theorem expand_length (phase : Bool) (xs : List (Option Bool)) :
     (expand phase xs).length = 2 * xs.length := by
   induction xs with
@@ -3776,19 +3317,6 @@ theorem expand_length (phase : Bool) (xs : List (Option Bool)) :
     simp only [expand, List.flatMap_cons, List.length_append, bits_eq, List.length_cons,
       List.length_nil] at *
     omega
-
-theorem compute_time_le (phase : Bool) (n : ℕ) :
-    (compute phase).time.eval n ≤ 4*n+4 := by
-  change (((X + 1).comp (X + (X + 1) * Polynomial.C
-    (GraphIsoResearch.MachineGrowth.stepBound (machine phase))) + (X + 1)) : Polynomial ℕ).eval n ≤ 4*n+4
-  have h : GraphIsoResearch.MachineGrowth.stepBound (machine phase) = 2 := by
-    simp [GraphIsoResearch.MachineGrowth.stepBound, machine, stmt,
-      GraphIsoResearch.MachineGrowth.pushes]
-    change (Finset.univ : Finset Unit).sup (fun _ => 2) = 2
-    decide
-  simp only [Polynomial.eval_add, Polynomial.eval_comp, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_C, Polynomial.eval_one, h]
-  omega
 
 end GraphIsoResearch.LiftRowMachine
 
@@ -4133,15 +3661,6 @@ theorem query_bit (g : FiniteGraph) (r c : Fin (query g).n) :
   rw [hne]
   cases b <;> cases e <;> simp
 
-/-- At order zero the only sign edge joins the two cone vertices. -/
-theorem zero_signBit (bits : List Bool) (u v : ℕ) :
-    signBit 0 bits u v = decide (u < 2 ∧ v < 2 ∧ u ≠ v) := by
-  by_cases hu : u < 2 <;> by_cases hv : v < 2 <;>
-    simp [signBit, hu, hv, not_le.mpr, le_of_not_gt]
-
-theorem zero_query_order (g : FiniteGraph) (h : g.n = 0) : (query g).n = 14 := by
-  simp [query, h]
-
 end GraphIsoResearch.LiftBitLayout
 
 
@@ -4173,13 +3692,6 @@ theorem sourceRow_length (n : ℕ) (bits : List Bool) (u : ℕ)
   rw [List.length_drop, hbits]
   have := sourceRow_end_le hu
   omega
-
-theorem original_sourceRow_get (g : FiniteGraph) (i j : Fin g.n) :
-    (sourceRow g.n (adjBits g) (i.val + 2))[j.val]? =
-      some (decide (g.graph.Adj i j)) := by
-  classical
-  rw [sourceRow, List.getElem?_take_of_lt j.isLt, List.getElem?_drop]
-  simpa using source_bit g i j
 
 private def rawRow (n u : ℕ) (row : List Bool) : List Bool :=
   if u < 2 then
@@ -4323,17 +3835,6 @@ theorem markedRow_eq (n u : ℕ) (bits : List Bool) (hbits : bits.length = n*n) 
     rw [List.getElem?_eq_none (by simpa using Nat.le_of_not_gt hv)]
     rfl
 
-theorem graph_markedRow_get (g : FiniteGraph) (u v : ℕ) (hv : v < 4*(g.n+1)+3) :
-    (markedRow g.n u (sourceRow g.n (adjBits g) u))[v]? =
-      some (if u = v then none else some (signBit g.n (adjBits g) u v)) :=
-  markedRow_get g.n u v (adjBits g) (by simpa [pow_two] using adjBits_length g) hv
-
-/-- At order zero no source row is read, even if arbitrary bits are supplied. -/
-theorem markedRow_zero_no_source (u : ℕ) (row : List Bool) :
-    markedRow 0 u row = markedRow 0 u [] := by
-  unfold markedRow rawRow
-  by_cases hu : u < 2 <;> simp [hu]
-
 end GraphIsoResearch.LiftMarkedRow
 
 
@@ -4433,34 +3934,6 @@ theorem rowPlan_length (n u : ℕ) : (rowPlan n u).length = 4*(n+1)+3 := by
   · split
     · simp; omega
     · simp
-
-/-- One entire base row runs in the cell machine with one transition per
-column and a final halt. Both layer outputs and the unread suffix are exact. -/
-theorem machine_row (n u : ℕ) (row rest low high : List Bool)
-    (width : 2 ≤ u → u < n+2 → row.length = n) :
-    (flip Option.bind machine.step)^[4*(n+1)+4]
-      (some (scanning (schedule u (rowPlan n u))
-        (if 2 ≤ u ∧ u < n+2 then row ++ rest else rest) low high)) =
-      some (stopped rest
-        ((LiftRowMachine.expand false (markedRow n u row)).reverse ++ low)
-        ((LiftRowMachine.expand true (markedRow n u row)).reverse ++ high)) := by
-  simpa only [row_run n u row rest width, schedule_length, rowPlan_length,
-    Nat.add_assoc, Nat.reduceAdd] using run_scanning (schedule u (rowPlan n u))
-      (if 2 ≤ u ∧ u < n+2 then row ++ rest else rest) low high
-
-/-- Total transition count of the cell evaluator over every row of both
-graphs. The bound concerns these scans, excluding scheduling and framing. -/
-theorem pair_scan_clock (g h : OMA.S_wpc_graph_isomorphism_in_p.FiniteGraph) :
-    (4*(g.n+1)+3)*(4*(g.n+1)+4) + (4*(h.n+1)+3)*(4*(h.n+1)+4) ≤
-      76 * (OMA.S_wpc_graph_isomorphism_in_p.encodeGraphPair (g,h)).length := by
-  have cost (n : ℕ) : (4*(n+1)+3)*(4*(n+1)+4) ≤ 76*n^2+56 := by
-    cases n with
-    | zero => decide
-    | succ n => ring_nf; omega
-  have := cost g.n
-  have := cost h.n
-  simp only [OMA.S_wpc_graph_isomorphism_in_p.encodeGraphPair_length]
-  omega
 
 end GraphIsoResearch.LiftCellSchedule
 
@@ -4575,40 +4048,6 @@ def outputs (row : VertexType) (xs : List VertexType) :
     simpa only [List.append_nil] using run row xs [] none
   steps_le_m := le_rfl
 
-noncomputable def bufferCompute (row : VertexType) :
-    TM2ComputableInPolyTime (id : List VertexType → List VertexType) id
-      (fun xs => (xs.map (letter row)).reverse) where
-  tm := machine row
-  inputAlphabet := Equiv.refl _
-  outputAlphabet := Equiv.refl _
-  time := X+1
-  outputsFun xs := by
-    change TM2OutputsInTime (machine row) (xs.map id) (some (((xs.map (letter row)).reverse).map id)) _
-    rw (config := { transparency := .default }) [List.map_id, List.map_id]
-    simp only [Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-    exact outputs row xs
-
-noncomputable def compute (row : VertexType) :
-    TM2ComputableInPolyTime (id : List VertexType → List VertexType) id
-      (fun xs => xs.map (letter row)) := by
-  let h := GraphIsoResearch.MachineComposition.compose (bufferCompute row)
-    (GraphIsoResearch.StreamTransferMachine.compute (Option Bool))
-  refine { h with outputsFun := ?_ }
-  intro xs
-  simpa only [Function.comp_def, List.reverse_reverse] using h.outputsFun xs
-
-theorem compute_time_le (row : VertexType) (n : ℕ) :
-    (compute row).time.eval n ≤ 3*n+3 := by
-  change (((X+1).comp (X+(X+1)*Polynomial.C
-    (GraphIsoResearch.MachineGrowth.stepBound (machine row)))+(X+1)) : Polynomial ℕ).eval n ≤ 3*n+3
-  have h : GraphIsoResearch.MachineGrowth.stepBound (machine row) = 1 := by
-    simp [GraphIsoResearch.MachineGrowth.stepBound, machine, stmt, GraphIsoResearch.MachineGrowth.pushes]
-    change (Finset.univ : Finset Unit).sup (fun _ => 1) = 1
-    decide
-  simp only [Polynomial.eval_add, Polynomial.eval_comp, Polynomial.eval_mul, Polynomial.eval_X,
-    Polynomial.eval_C, Polynomial.eval_one, h]
-  omega
-
 end GraphIsoResearch.LiftPlanMachine
 
 
@@ -4621,59 +4060,11 @@ row's source-consumption behavior, including original-graph diagonal bits. -/
 namespace GraphIsoResearch.LiftMatrixDriver
 open LiftVertexMachine LiftPlanMachine LiftCellSchedule LiftCellMachine
 
-/-- Replace exactly the selected vertex token with a diagonal marker. -/
-def markColumns : ℕ → List VertexType → List (Option VertexType)
-  | _, [] => []
-  | 0, _ :: xs => none :: xs.map some
-  | k+1, x :: xs => some x :: markColumns k xs
-
 /-- Convert the next column token into the already verified cell instruction.
     Diagonal markers read the source exactly for an original row. -/
 def instruction (row : VertexType) : Option VertexType → Instruction
   | none => .diagonal (decide (row = .original))
   | some col => ordinary (letter row col)
-
-private lemma letter_self (row : VertexType) :
-    (letter row row).isNone = decide (row = .original) := by
-  cases row <;> rfl
-
-/-- A marked vertex layout generates exactly the diagonal-aware instruction
-    schedule, provided its marked position has the chosen row type. -/
-theorem mark_schedule (row : VertexType) (u : ℕ) (word : List VertexType)
-    (h : word[u]? = some row) :
-    (markColumns u word).map (instruction row) = schedule u (word.map (letter row)) := by
-  induction word generalizing u with
-  | nil => cases u <;> simp at h
-  | cons x xs ih =>
-    cases u with
-    | zero =>
-      simp only [List.getElem?_cons_zero, Option.some.injEq] at h
-      subst x
-      simp [markColumns, instruction, schedule, List.map_map, Function.comp_def, letter_self]
-    | succ u =>
-      simp only [List.getElem?_cons_succ] at h
-      simp [markColumns, instruction, schedule, ih u h]
-
-/-- A row's vertex word, with its current vertex marked, generates exactly the
-    row plan consumed by the concrete cell machine. -/
-theorem layout_schedule (n u : ℕ) (hu : u < 4*(n+1)+3) :
-    (markColumns u (vertices n)).map (instruction (rowType n u)) =
-      schedule u (rowPlan n u) := by
-  rw [mark_schedule (rowType n u) u (vertices n) (rowType_get n u hu), word_plan]
-
-/-- A concrete cell-machine row trace when its schedule is generated from the
-    marked vertex layout. The unread source and both reversed buffers are exact. -/
-theorem row_trace (n u : ℕ) (hu : u < 4*(n+1)+3)
-    (row rest low high : List Bool)
-    (width : 2 ≤ u → u < n+2 → row.length = n) :
-    (flip Option.bind LiftCellMachine.machine.step)^[4*(n+1)+4]
-      (some (LiftCellMachine.scanning ((markColumns u (vertices n)).map (instruction (rowType n u)))
-        (if 2 ≤ u ∧ u < n+2 then row ++ rest else rest) low high)) =
-      some (stopped rest
-        ((LiftRowMachine.expand false (LiftMarkedRow.markedRow n u row)).reverse ++ low)
-        ((LiftRowMachine.expand true (LiftMarkedRow.markedRow n u row)).reverse ++ high)) := by
-  rw [layout_schedule n u hu]
-  exact machine_row n u row rest low high width
 
 namespace InlineColumns
 
@@ -4732,28 +4123,6 @@ private theorem cfg_eq {row : VertexType} {a b : (machine row).Cfg}
     (hl : a.l = b.l) (hv : a.var = b.var) (hs : a.stk = b.stk) : a = b := by
   cases a; cases b; congr
 
-theorem step_column (row : VertexType) (col : Option VertexType) (columns : List (Option VertexType))
-    (source low high : List Bool) :
-    (machine row).step (scanning row (col::columns) source low high) =
-      some (scanning row columns (cell (instruction row col) source).2
-        (LiftRowMachine.second false (cell (instruction row col) source).1 ::
-          LiftRowMachine.first false (cell (instruction row col) source).1 :: low)
-        (LiftRowMachine.second true (cell (instruction row col) source).1 ::
-          LiftRowMachine.first true (cell (instruction row col) source).1 :: high)) := by
-  cases col with
-  | none =>
-    cases row <;> cases source <;> apply congrArg some <;> apply cfg_eq <;> try rfl
-    all_goals
-      funext k
-      obtain ⟨a,b⟩ := k
-      cases a <;> cases b <;> rfl
-  | some c =>
-    cases c <;> cases row <;> cases source <;> apply congrArg some <;> apply cfg_eq <;> try rfl
-    all_goals
-      funext k
-      obtain ⟨a,b⟩ := k
-      cases a <;> cases b <;> rfl
-
 theorem step_done (row : VertexType) (source low high : List Bool) :
     (machine row).step (scanning row [] source low high) = some (stopped row source low high) := by
   apply congrArg some
@@ -4763,30 +4132,6 @@ theorem step_done (row : VertexType) (source low high : List Bool) :
   · funext k
     obtain ⟨a,b⟩ := k
     cases a <;> cases b <;> rfl
-
-theorem run_columns (row : VertexType) (columns : List (Option VertexType))
-    (source low high : List Bool) :
-    (flip Option.bind (machine row).step)^[columns.length+1]
-      (some (scanning row columns source low high)) =
-      some (stopped row (evaluate (columns.map (instruction row)) source).2
-        ((LiftRowMachine.expand false (evaluate (columns.map (instruction row)) source).1).reverse ++ low)
-        ((LiftRowMachine.expand true (evaluate (columns.map (instruction row)) source).1).reverse ++ high)) := by
-  have h : (flip Option.bind (machine row).step)^[columns.length]
-      (some (scanning row columns source low high)) =
-      some (scanning row [] (evaluate (columns.map (instruction row)) source).2
-        ((LiftRowMachine.expand false (evaluate (columns.map (instruction row)) source).1).reverse ++ low)
-        ((LiftRowMachine.expand true (evaluate (columns.map (instruction row)) source).1).reverse ++ high)) := by
-    induction columns generalizing source low high with
-    | nil => rfl
-    | cons col cols ih =>
-      rw [List.length_cons, Function.iterate_succ_apply]
-      change (flip Option.bind (machine row).step)^[cols.length]
-        ((machine row).step (scanning row (col::cols) source low high)) = _
-      rw [step_column, ih]
-      simp only [List.map_cons, evaluate, LiftRowMachine.expand, List.flatMap_cons,
-        LiftRowMachine.bits_eq, List.reverse_cons, List.append_assoc, List.cons_append, List.nil_append]
-  rw [Function.iterate_succ_apply', h]
-  exact step_done _ _ _ _
 
 end InlineColumns
 
@@ -5262,18 +4607,6 @@ theorem full_correct (n : ℕ) (bits suffix : List Bool) (hbits : bits.length = 
   simp only [Nat.zero_sub, Nat.zero_mul, List.drop_zero, Nat.zero_add, hd, List.nil_append] at h
   rw [expected_eq n (4*(n+1)+3) 0 bits hbits] at h
   simpa [List.range'_eq_map_range, expand_all] using h
-
-/-- Each base position contributes two Boolean rows of length twice the
-    padded base order. -/
-theorem expected_length (n count u : ℕ) (bits : List Bool) (hbits : bits.length = n*n) :
-    (expected n bits count u).length = count * (4 * (4*(n+1)+3)) := by
-  induction count generalizing u with
-  | zero => simp [expected]
-  | succ count ih =>
-    simp only [expected, List.length_append, outputRow, expand_length,
-      markedRow_length n u (sourceRow n bits u)
-        (fun _ hu => sourceRow_length n bits u hbits hu), ih, Nat.add_mul, Nat.one_mul]
-    omega
 
 end GraphIsoResearch.LiftStreaming
 
@@ -5987,22 +5320,6 @@ def outputs (word : List VertexType) :
   evals_in_steps := by exact run_full word
   steps_le_m := le_rfl
 
-/-- The table generator is a finite TM2 with an explicit quadratic clock. -/
-noncomputable def compute :
-    TM2ComputableInPolyTime (id : List VertexType → List VertexType) id
-      (fun word => LiftTableEval.encodeSchedules (schedules word)) where
-  tm := machine
-  inputAlphabet := Equiv.refl _
-  outputAlphabet := Equiv.refl _
-  time := Polynomial.C 2 * Polynomial.X^2 + Polynomial.C 5 * Polynomial.X + 3
-  outputsFun word := by
-    change TM2OutputsInTime machine (word.map id)
-      (some ((LiftTableEval.encodeSchedules (schedules word)).map id)) _
-    rw (config := { transparency := .default }) [List.map_id, List.map_id]
-    simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X,
-      Polynomial.eval_pow, Polynomial.eval_ofNat]
-    exact outputs word
-
 end GraphIsoResearch.LiftTableGen
 
 
@@ -6013,40 +5330,6 @@ namespace GraphIsoResearch.LiftSize
 
 open OMA.S_wpc_graph_isomorphism_in_p CompleteLift
 open Computability
-
-private theorem increment_length (xs : List Bool) :
-    (LiftHeader.increment xs).length ≤ xs.length + 1 := by
-  induction xs with
-  | nil => decide
-  | cons b xs ih =>
-    cases b <;> simp [LiftHeader.increment]
-    omega
-
-private theorem header_length (n : ℕ) :
-    (encodeNat (8*n+14)).length ≤ (encodeNat n).length + 4 := by
-  rw [← LiftHeader.stream_header]
-  have := increment_length (encodeNat n)
-  simp only [List.length_append, List.length_cons, List.length_nil]
-  omega
-
-private theorem square_bound (n : ℕ) : (8*n+14)^2 ≤ 484*n^2 + 196 := by
-  cases n with
-  | zero => decide
-  | succ n =>
-    ring_nf
-    omega
-
-/-- The nested framed reduction expands the input by a constant factor in
-encoded bits, uniformly even when one or both graphs have no vertices. -/
-theorem pair_length (g h : FiniteGraph) :
-    (encodeGraphPair (query g, query h)).length ≤
-      484 * (encodeGraphPair (g, h)).length := by
-  simp only [encodeGraphPair_length, (query_promise g).1, (query_promise h).1]
-  have hg := square_bound g.n
-  have hh := square_bound h.n
-  have kg := header_length g.n
-  have kh := header_length h.n
-  omega
 
 end GraphIsoResearch.LiftSize
 
@@ -6227,32 +5510,6 @@ theorem clock_eq (g : FiniteGraph) :
       (4*(g.n+1)+3) * (6*(4*(g.n+1)+3)+4) := by
   simp only [clock, encodeGraph, List.length_append, delimit_length, adjBits_length,
     LiftTableEval.table_clock]
-  omega
-
-private theorem table_clock_le (n : ℕ) :
-    LiftTableEval.clock (tableRows n) ≤ 6 * ((4*(n+1)+3)*(4*(n+1)+4)) + 1 := by
-  rw [LiftTableEval.table_clock]
-  calc
-    _ ≤ 1 + (4*(n+1)+3) * (6*(4*(n+1)+4)) :=
-      Nat.add_le_add_left (Nat.mul_le_mul_left _ (by omega)) _
-    _ = _ := by ring
-
-/-- The table and reversal phase for both graphs is linear in the original
-official input, excluding preparation of its header and schedule tapes. -/
-theorem pair_clock_bound (g h : FiniteGraph) :
-    clock g + clock h ≤ 941 * (encodeGraphPair (g,h)).length := by
-  have hg := table_clock_le g.n
-  have hh := table_clock_le h.n
-  have hScan := LiftCellSchedule.pair_scan_clock g h
-  have hSize := LiftSize.pair_length g h
-  have hWords : (encodeGraph (query g)).length + (encodeGraph (query h)).length ≤
-      (encodeGraphPair (query g, query h)).length := by
-    simp only [encodeGraphPair, List.length_append, delimit_length]
-    omega
-  have hMinimum : 4 ≤ (encodeGraphPair (g,h)).length := by
-    rw [encodeGraphPair_length]
-    omega
-  unfold clock
   omega
 
 /-- Compute the complete encoded graph on the output stack, preserving any
@@ -6640,24 +5897,6 @@ theorem handoff_final (word : List Bool) :
 def generationClock (g : FiniteGraph) : ℕ :=
   2 * (4*(g.n+1)+3)^2 + 5*(4*(g.n+1)+3) + 3
 
-theorem generationClock_le (g : FiniteGraph) : generationClock g ≤ 164*g.n^2+136 := by
-  have hn := Nat.le_self_pow (by decide : (2 : ℕ) ≠ 0) g.n
-  have h : generationClock g = 32*g.n^2 + 132*g.n + 136 := by
-    unfold generationClock
-    ring
-  rw [h]
-  omega
-
-theorem generationClock_pair (g h : FiniteGraph) :
-    generationClock g + generationClock h ≤ 164 * (encodeGraphPair (g,h)).length := by
-  have hg := generationClock_le g
-  have hh := generationClock_le h
-  have hl := encodeGraphPair_length (g,h)
-  change (encodeGraphPair (g,h)).length =
-    2*g.n^2 + h.n^2 + 4*(Computability.encodeNat g.n).length +
-      2*(Computability.encodeNat h.n).length + 4 at hl
-  omega
-
 private theorem c_code (g : FiniteGraph) (l : C.Λ) :
     machine.m ((cc (baseSaved g)).label l) = (cc (baseSaved g)).compile (C.m l) := by
   change (cc empty).compile (C.m l) = (cc (baseSaved g)).compile (C.m l)
@@ -6843,31 +6082,6 @@ theorem compile_independent {K E L R S : Type} [DecidableEq K] [DecidableEq E]
     {A : K → Type} {B : E → Type} (s t : ∀ e, List (B e)) (r : R) (q : Stmt A L S) :
     (frame B s r).compile q = (frame B t r).compile q := by
   induction q <;> simp_all [Context.compile, frame] <;> rfl
-
-/-- Execute the row evaluator inside a larger finite controller. The embedded
-halt jumps to the caller's return label with both layer buffers filled, and
-the saved stacks retain their original contents for the next phase. -/
-theorem call_row {E R : Type} [DecidableEq E] (B : E → Type)
-    (saved : ∀ e, List (B e)) (ret : R)
-    (caller : machine.Λ ⊕ R → Stmt (Alphabet machine.Γ B) (machine.Λ ⊕ R) machine.σ)
-    (code : ∀ l, caller (.inl l) = (frame B (fun _ => []) ret).compile (machine.m l))
-    (n u : ℕ) (row rest low high : List Bool)
-    (width : 2 ≤ u → u < n+2 → row.length = n) :
-    let c : Context machine.Γ (Alphabet machine.Γ B) machine.Λ (machine.Λ ⊕ R)
-        machine.σ machine.σ := frame B saved ret
-    (flip Option.bind (step caller))^[4*(n+1)+4]
-      (some (c.cfg (scanning (schedule u (rowPlan n u))
-        (if 2 ≤ u ∧ u < n+2 then row ++ rest else rest) low high))) =
-      some (c.cfg (stopped rest
-        ((LiftRowMachine.expand false (LiftMarkedRow.markedRow n u row)).reverse ++ low)
-        ((LiftRowMachine.expand true (LiftMarkedRow.markedRow n u row)).reverse ++ high))) := by
-  dsimp only
-  let c : Context machine.Γ (Alphabet machine.Γ B) machine.Λ (machine.Λ ⊕ R)
-        machine.σ machine.σ := frame B saved ret
-  have hc (l) : caller (c.label l) = c.compile (machine.m l) :=
-    (code l).trans (compile_independent _ _ _ _)
-  exact iterate_some c.cfg (fun {_ _} h => c.simulate_step hc h) _
-    (machine_row n u row rest low high width)
 
 end GraphIsoResearch.LiftCellWorkspace
 
