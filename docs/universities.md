@@ -10,7 +10,7 @@ Problems that professors posed now carry their university, and a solve carries t
 | Problem page | Title, badges, statement | The same line under the badges. The name links the professor's page, then the paper. "Open to anyone. A checked proof here is credited by name." |
 | Profile | Per-day chart; a separate "Post your results" card | One "Best result" block at the top: university marks, the most notable solve, one "Post on X" button. The chart is unchanged. |
 | Solved problem page | Result section | The solver's "Best result" block, with "Post on X". |
-| `/universities` (new) | None | "Open problems from professors": each university with its problems, solves and professors. |
+| `/universities` (new) | None | "Open problems by universities": each university with its problems, solves and professors. |
 | `/universities/<slug>` (new) | None | One university: its professors and problems, filtered by status and professor. |
 | `/solved/hardest` (new) | None | Every problem with a merged proof, ranked by difficulty level, with solver and date. |
 | `/erdos` (new) | None | The Erdős tracker: open count, next milestone, solved lines that only go up, latest solves, progress by prize and topic. |

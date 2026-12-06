@@ -8,7 +8,7 @@ import { UNIS, uniFor } from "@/lib/universities";
 
 export const revalidate = 300;
 export const metadata: Metadata = {
-  title: "Universities",
+  title: "Open problems by universities",
   description: "Open problems posed by professors, by university: pick one to see its problems and who posed them.",
 };
 
@@ -23,7 +23,7 @@ export default async function Universities() {
   }).filter((r) => r.total > 0).sort((a, b) => b.total - a.total || a.u.short.localeCompare(b.u.short));
   return (
     <main className="wrap prose" style={{ maxWidth: 980 }}>
-      <h1>Open problems from professors</h1>
+      <h1>Open problems by universities</h1>
       <p>Posed at Oxford, MIT, Princeton and more. Open to anyone with a proof.</p>
       <table className="t action-table" role="table">
         <thead role="rowgroup"><tr role="row">
