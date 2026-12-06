@@ -1,0 +1,22 @@
+{
+  "id": "rotor-walk-west-bias-threshold",
+  "title": "Does westward bias give a single recurrence threshold for square-lattice rotor walks?",
+  "statement": "On the nearest-neighbor square lattice $\\mathbb Z^2$, independently give every site an initial rotor pointing west with probability $p$ and north, east or south with probability $(1-p)/3$ each. Start a walker at the origin. At each step advance the rotor at its current site in the cyclic order north, east, south, west, north, then move along the new direction. Leave the advanced rotor at that site. Let $R(p)$ be the probability that the resulting walk returns to the origin infinitely often.\n\nIs there a $p_c\\in(1/4,1)$ such that $R(p)=1$ for every $1/4\\le p\\lt p_c$ and $R(p)=0$ for every $p_c\\lt p\\le1$? The question concerns increasing westward bias from the uniform law and leaves the value at $p_c$ open.",
+  "why_open": "In §7, Problem 2, Bou-Rabee and Peres ask, “Is there a single critical $p$ separating recurrence from transience?” Proposition 1.2 supplies recurrence in a neighborhood of the uniform law. Their argument in §6 supplies transience for sufficiently strong westward bias. The question asks whether there is a single transition between these regimes.",
+  "references": [
+    "https://arxiv.org/html/2608.23545v1#S7",
+    "https://arxiv.org/abs/2608.23545"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with pinned Mathlib. For each horizon t, enumerate initial configurations on [-t,t]² with their product weights and sum the weights for which the walk makes at least k positive-time returns by t. The recurrence probability is the infimum over k of the supremum over t of these sums. Check a proof of the displayed threshold proposition or its negation.",
+  "authors": [
+    "Ahmed Bou-Rabee",
+    "Yuval Peres"
+  ],
+  "year": 2026,
+  "proposer": "rpinho"
+}
