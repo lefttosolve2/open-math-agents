@@ -1,0 +1,25 @@
+{
+  "id": "square-grid-polygon-scaling-exponent",
+  "title": "Is the confined square-lattice polygon exponent minus one half?",
+  "statement": "For a positive integer $L$, use the grid with vertices $\\{0,1,\\ldots,L\\}^2$ and undirected edges between pairs at Manhattan distance one. A polygon is a nonempty set of grid edges whose incident vertices each have degree two and whose graph on those vertices is connected. Count each edge set once. Moving or reflecting a polygon gives a different polygon whenever the edge set changes. There is no restriction on which sides of the square a polygon meets or on its length. Let $P_L$ be the number of polygons.\n\n**Question.** Do there exist real constants $a>0$, $b$, and $c$ such that\n$$\\lim_{L\\to\\infty}\\left(\\log P_L-aL^2-bL+\\tfrac12\\log L\\right)=c?$$\nHere $\\log$ is the natural logarithm and the limit is over positive integers. Equivalently, does $P_L\\sim K\\lambda^{L^2}\\alpha^L L^{-1/2}$ hold for some $K>0$, $\\lambda>1$, and $\\alpha>0$, with $\\sim$ meaning that the ratio tends to one?",
+  "why_open": "Guttmann, Jensen and Owczarek, *Self-avoiding walks contained within a square* (2022), §3 around Figures 9–11, fit $P_L$ to $\\lambda^{L^2+bL+c}L^g$ and write, “We thus conjecture that $g=-1/2$, exactly.” Their series estimates for the exponent are numerical. Whittington (2023), §4, Theorem 3, proves $P_L=\\lambda^{L^2+O(L)}$ for the same polygon count. That bound leaves the linear, logarithmic and constant terms in the proposed limit undetermined. The finite counts start $P_1=1$, $P_2=13$, $P_3=213$, $P_4=9349$ (OEIS A140517).",
+  "references": [
+    "https://doi.org/10.1088/1751-8121/ac9439",
+    "https://arxiv.org/html/2207.09731v2#S3",
+    "https://arxiv.org/html/2211.16287v5#S4",
+    "https://oeis.org/A140517"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "In Lean 4 and Mathlib, count finite sets of grid edges with the stated degree and connectivity conditions. Over the reviewed formal statement, prove the existence of constants satisfying the real limit or prove its negation. Counting polygons in finitely many squares checks the normalization.",
+  "authors": [
+    "Anthony J. Guttmann",
+    "Iwan Jensen",
+    "Aleksander L. Owczarek"
+  ],
+  "year": 2022,
+  "proposer": "rpinho"
+}
