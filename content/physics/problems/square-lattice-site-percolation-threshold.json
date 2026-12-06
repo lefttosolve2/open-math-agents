@@ -1,0 +1,21 @@
+{
+  "id": "square-lattice-site-percolation-threshold",
+  "title": "Site percolation threshold of the square lattice",
+  "statement": "Consider the square lattice $\\mathbb Z^2$, with an edge between two vertices at Euclidean distance 1 (each vertex has 4 neighbours). Fix $p\\in[0,1]$ and declare each vertex *open* with probability $p$ and *closed* otherwise, independently of all other vertices; write $\\mathbb P_p$ for this product measure. An open path is a nearest-neighbour path all of whose vertices are open. Let $\\theta(p)=\\mathbb P_p(\\text{the origin lies in an infinite open path-connected cluster})$; $\\theta$ is non-decreasing in $p$. The critical probability (site percolation threshold) is\n\n$$p_c^{\\mathrm{site}}(\\mathbb Z^2)=\\sup\\{p\\in[0,1]:\\ \\theta(p)=0\\}.$$\n\nIt is a dimensionless number in $(0,1)$. Unlike bond percolation on $\\mathbb Z^2$, where $p_c=1/2$ exactly (Kesten 1980), no exact value or closed form is known for site percolation. Non-rigorous numerics put it at about $0.5927460$ (Newman and Ziff 2000: $0.59274621(13)$; transfer-matrix estimates agree to more digits), but these are statistical or extrapolated estimates, not proofs.\n\n**Question.** Determine $p_c^{\\mathrm{site}}(\\mathbb Z^2)$. A complete answer would be its exact value with a proof. The checkable form of the question is a rigorous enclosure: a proof that $p_c^{\\mathrm{site}}(\\mathbb Z^2)$ lies in an interval $[a,b]$ with rational endpoints. Progress means $a\\gt 0.556$ (the best published rigorous lower bound, van den Berg and Ermakov 1996) or $b\\lt 0.666894$ (the best published rigorous upper bound, Wierman and Oberly 2024).",
+  "why_open": "Upper side: Wierman and Oberly, A New Upper Bound for the Site Percolation Threshold of the Square Lattice (Combinatorics, Graph Theory and Computing, Springer 2024, doi 10.1007/978-3-031-62166-6_9) prove $p_c^{\\mathrm{site}}(\\mathbb Z^2)\\le 0.666894$ by the substitution method, improving Wierman's bound $0.679492$ (Combin. Probab. Comput. 4 (1995) 181-188); their abstract calls it the first improvement since 1995. Lower side: van den Berg and Ermakov (CWI report R9526, 1995; Random Structures Algorithms 8 (1996) 199-212) prove $p_c^{\\mathrm{site}}(\\mathbb Z^2)\\gt 0.556$, improving $0.541$ (Menshikov and Pelikh 1989), $0.522$ (Zuev 1988) and $0.503$ (Toth 1985). Gomes, Pereira and Sanchis (arXiv 2106.10388) survey rigorous bounds and note that they exist mostly for 2D lattices; we found no published rigorous bound sharper than these two. The gap $[0.556, 0.666894]$ is wide compared with the numerical value $0.5927460$ (Newman and Ziff, Phys. Rev. Lett. 85 (2000) 4104; the table of estimates on Wikipedia's Percolation threshold page). Unreviewed claims: a personal web page (Caleb Ashton, computer-assisted bounds) claims $p_c\\ge 0.5567$, and a later talk abstract by Wierman and Oberly titled Further Improvements to the Upper Bound suggests further work; neither could be checked as a refereed result, so they are not used as thresholds here. Reviewers aware of a refereed sharper bound are asked to say so.",
+  "references": [
+    "https://doi.org/10.1007/978-3-031-62166-6_9",
+    "https://ir.cwi.nl/pub/4915",
+    "https://arxiv.org/abs/2106.10388",
+    "https://arxiv.org/abs/cond-mat/0005264",
+    "https://en.wikipedia.org/wiki/Percolation_threshold"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "certified",
+  "verify_note": "run.py prints an interval proved to contain $p_c^{\\mathrm{site}}(\\mathbb Z^2)$, in exact rational or outward-rounded interval arithmetic, with README.md stating the theorem used (e.g. a substitution-method comparison for the upper end, a block-growth or finite-volume subcriticality criterion for the lower end) and why it applies. The rerun checks only what is printed; a reviewer checks the argument. The exact value stays open.",
+  "quantity": "$p_c^{\\mathrm{site}}(\\mathbb Z^2)$ as defined in the statement: nearest-neighbour site percolation on the square lattice, a dimensionless probability. Output a closed interval with rational endpoints that provably contains it. For a one-sided bound, the other end may be $1/3$ (lower: path counting on a 4-regular graph) or $1$ (upper: trivial).",
+  "proposer": "kyoka20"
+}
