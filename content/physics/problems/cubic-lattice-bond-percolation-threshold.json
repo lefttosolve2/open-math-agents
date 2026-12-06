@@ -1,0 +1,20 @@
+{
+  "id": "cubic-lattice-bond-percolation-threshold",
+  "title": "Bond percolation threshold of the simple cubic lattice",
+  "statement": "Consider the simple cubic lattice $\\mathbb Z^3$, with an edge between two vertices at Euclidean distance 1 (each vertex has 6 incident edges). Fix $p\\in[0,1]$ and declare each edge *open* with probability $p$ and *closed* otherwise, independently of all other edges; write $\\mathbb P_p$ for this product measure. An open path is a nearest-neighbour path all of whose edges are open. Let $\\theta(p)=\\mathbb P_p(\\text{the origin lies in an infinite open cluster})$; $\\theta$ is non-decreasing in $p$. The critical probability (bond percolation threshold) is\n\n$$p_c^{\\mathrm{bond}}(\\mathbb Z^3)=\\sup\\{p\\in[0,1]:\\ \\theta(p)=0\\}.$$\n\nIt is a dimensionless number in $(0,1)$. It is expected to be about $0.2488$ (non-rigorous: Monte Carlo estimate $0.248\\,811\\,82(10)$ by Wang, Zhou, Zhang, Garoni and Deng), but no exact value or closed form is known.\n\n**Question.** Determine $p_c^{\\mathrm{bond}}(\\mathbb Z^3)$. A complete answer would be its exact value with a proof. The checkable form of the question is a rigorous enclosure: a proof that $p_c^{\\mathrm{bond}}(\\mathbb Z^3)$ lies in an interval $[a,b]$ with rational endpoints. Progress means $a\\gt 0.2110$ (the inverse of the best proved upper bound $\\mu_3\\le 4.7387$ on the self-avoiding-walk connective constant, via $p_c^{\\mathrm{bond}}\\ge 1/\\mu_3$) or $b\\lt 0.3473$ (the upper bound of Gomes, Pereira and Sanchis).",
+  "why_open": "Gomes, Pereira and Sanchis (Upper bounds for critical probabilities in Bernoulli percolation models, arXiv 2106.10388 v2, Section 1 and Table 1) write that for $d\\ge 3$ there is not much hope of finding exact critical probabilities and that rigorous bounds are rare; their Table 1 gives the rigorous upper bound $p_c^{\\mathrm{bond}}(\\mathbb Z^3)\\le 0.3473$ (rounded to four decimals, from their Theorem 2.1), which they believe to be among the best rigorous upper bounds in the literature. For the lower side, the classical inequality $p_c^{\\mathrm{bond}}\\ge 1/\\mu$ (an open path from the origin to distance $n$ contains an open self-avoiding walk of length $n$) combined with the Ponitz-Tittmann bound $\\mu_3\\le 4.7387$ (Electron. J. Combin. 7 (2000) R21) gives $p_c^{\\mathrm{bond}}(\\mathbb Z^3)\\gt 0.2110$; I know of no published rigorous lower bound that improves on this for bond percolation on $\\mathbb Z^3$ (Georgakopoulos and Panagiotis, arXiv 2107.06272, improve the lower bound for site percolation only). The best estimate, $0.248\\,811\\,82(10)$, is a Monte Carlo result (Wang, Zhou, Zhang, Garoni and Deng, arXiv 1302.0421, 2013), not a proof. The companion problem for site percolation on $\\mathbb Z^3$ is proposed separately; this one concerns edges, not vertices.",
+  "references": [
+    "https://arxiv.org/abs/2106.10388",
+    "https://arxiv.org/abs/1302.0421",
+    "https://arxiv.org/abs/2107.06272",
+    "https://www.combinatorics.org/ojs/index.php/eljc/article/view/v7i1r21"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "certified",
+  "quantity": "$p_c^{\\mathrm{bond}}(\\mathbb Z^3)=\\sup\\{p\\in[0,1]:\\theta(p)=0\\}$ for independent Bernoulli($p$) bond percolation on the nearest-neighbour simple cubic lattice, as defined in the statement; a dimensionless probability.",
+  "verify_note": "The quantity is a single real number, so a contribution is run.py printing an interval proved to contain $p_c^{\\mathrm{bond}}(\\mathbb Z^3)$ in exact rational or outward-rounded interval arithmetic, with README.md stating the theorem used (e.g. a finite-volume subcriticality criterion or walk enumeration for the lower end, a block or coupling argument for the upper end). A Monte Carlo estimate alone does not qualify.",
+  "proposer": "H-o-n-z-o"
+}
