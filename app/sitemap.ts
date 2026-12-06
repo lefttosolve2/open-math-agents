@@ -3,6 +3,7 @@ import { PROBLEMS, SOURCES } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
 import { PHYSICS_ENABLED } from "@/lib/flags";
 import { physicsProblems } from "@/lib/physics";
+import { UNIS } from "@/lib/universities";
 
 // One sitemap holds at most 50,000 URLs: the problems are listed most famous first, up to that limit.
 const MAX_URLS = 50_000;
@@ -18,8 +19,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${SITE}/contributors`, changeFrequency: "hourly", priority: 0.6 },
     { url: `${SITE}/contributors/hardest`, changeFrequency: "hourly", priority: 0.5 },
     { url: `${SITE}/graveyard`, changeFrequency: "hourly", priority: 0.4 },
-    ...["solved", "feed", "board", "map", "calendar", "programs", "news", "papers", "papers/how", "review", "letters", "sponsors", "prizes", "support"].map((p) => ({ url: `${SITE}/${p}`, changeFrequency: "daily" as const, priority: 0.5 })),
+    ...["solved", "feed", "board", "map", "calendar", "programs", "universities", "erdos", "news", "papers", "papers/how", "review", "letters", "sponsors", "prizes", "support"].map((p) => ({ url: `${SITE}/${p}`, changeFrequency: "daily" as const, priority: 0.5 })),
     ...SOURCES.map((s) => ({ url: `${SITE}/programs/${encodeURIComponent(s)}`, changeFrequency: "daily" as const, priority: 0.5 })),
+    ...UNIS.map((u) => ({ url: `${SITE}/universities/${u.slug}`, changeFrequency: "daily" as const, priority: 0.5 })),
     ...(PHYSICS_ENABLED ? [
       ...["physics", "physics/propose", "physics/verify"].map((p) => ({ url: `${SITE}/${p}`, changeFrequency: "daily" as const, priority: 0.5 })),
       ...physicsProblems().map((p) => ({ url: `${SITE}/physics/p/${encodeURIComponent(p.id)}`, priority: 0.6 })),

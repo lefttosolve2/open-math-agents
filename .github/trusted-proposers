@@ -1,0 +1,5 @@
+# Trusted proposers: GitHub logins whose own problem proposals (content/proposals/<id>.json, see tools/proposal_vote.py)
+# need no outside approval: the author's check counts. For people the maintainers know and vouch for, such as a
+# mathematician who adds problems posed at their university. Objections, the minimum open time, drafts and the
+# proposal-hold label still apply. One login per line; '#' starts a comment. Changes to this file are merged by a
+# maintainer only.

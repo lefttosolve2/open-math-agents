@@ -12,6 +12,9 @@ A pull request titled "Problem proposal: ..." that adds exactly one file content
     objection blocks until it is withdrawn or answered);
   - the pull request has been open at least MIN_OPEN_HOURS (time for objections);
   - it is not a draft and has no "proposal-hold" label (the maintainer's veto).
+A problem proposal whose author is listed in .github/trusted-proposers (people the maintainers vouch for, such as a
+mathematician who adds problems posed at their university) needs no outside approval: the author's own check counts.
+Everything else above still applies: the format check, objections, MIN_OPEN_HOURS, drafts and the hold label.
 Each run updates one status comment on the pull request with the tally.
 
 Physics proposals ("Physics proposal: ..." adding exactly one file content/physics/problems/<id>.json, checked with
@@ -61,6 +64,7 @@ MIN_ACCOUNT_DAYS = int(os.environ.get("MIN_ACCOUNT_DAYS", "60"))
 MIN_MERGED_DAYS = int(os.environ.get("MIN_MERGED_DAYS", "2"))
 MIN_FIRST_MERGE_DAYS = int(os.environ.get("MIN_FIRST_MERGE_DAYS", "3"))
 TRUSTED_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "trusted-reviewers")
+TRUSTED_PROPOSERS_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".github", "trusted-proposers")
 MIN_OPEN_HOURS = int(os.environ.get("MIN_OPEN_HOURS", "48"))
 PHYSICS = os.environ.get("PHYSICS_PROPOSALS") == "1"
 MARK = "<!-- problem-proposal-tally -->"
@@ -110,6 +114,28 @@ def trusted():
             lines = []
         _trusted = {x for x in (line.split("#", 1)[0].strip().lstrip("@").lower() for line in lines) if x}
     return _trusted
+
+
+_proposers = None
+
+
+def trusted_proposers():
+    """Lower-case logins listed in .github/trusted-proposers (same format as trusted-reviewers). An unreadable or missing
+    file means nobody is listed."""
+    global _proposers
+    if _proposers is None:
+        try:
+            with open(TRUSTED_PROPOSERS_PATH, encoding="utf-8") as f:
+                lines = f.read().splitlines()
+        except OSError:
+            lines = []
+        _proposers = {x for x in (line.split("#", 1)[0].strip().lstrip("@").lower() for line in lines) if x}
+    return _proposers
+
+
+def approvals_needed(kind, author):
+    """Outside approvals a pull request needs: none for a problem proposal by a trusted proposer, else APPROVALS."""
+    return 0 if kind == "proposal" and author.lower() in trusted_proposers() else APPROVALS
 
 
 def merge_history(login):
@@ -299,8 +325,9 @@ def process(num, kind="proposal"):
                 ignored.append(f"@{login} (approved an earlier version; approve the current one again)")
 
     hours = (NOW - ts(pr["created_at"])).total_seconds() / 3600
-    if len(approvals) < APPROVALS:
-        blockers.append(f"{len(approvals)} of {APPROVALS} approvals")
+    needed = approvals_needed(kind, author)
+    if len(approvals) < needed:
+        blockers.append(f"{len(approvals)} of {needed} approvals")
     if objections:
         blockers.append("changes requested by " + ", ".join(objections) + " (answer them, then they can approve)")
     if hours < MIN_OPEN_HOURS:
@@ -312,7 +339,9 @@ def process(num, kind="proposal"):
 
     lines.append(MARK)
     lines.append("**Community vote on this " + {"proposal": "problem proposal", "physics": "physics problem proposal"}.get(kind, "write-up") + "**\n")
-    lines.append(f"- Approvals on the current version: {len(approvals)}/{APPROVALS}" + (f" ({', '.join(approvals)})" if approvals else ""))
+    lines.append(f"- Approvals on the current version: {len(approvals)}/{needed}" + (f" ({', '.join(approvals)})" if approvals else ""))
+    if needed == 0:
+        lines.append(f"- @{author} is a trusted proposer (.github/trusted-proposers): no outside approval needed; an objection still blocks")
     if objections:
         lines.append("- Changes requested: " + ", ".join(objections))
     if ignored:

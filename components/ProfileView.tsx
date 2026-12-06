@@ -8,12 +8,16 @@ import Footprint from "@/components/Footprint";
 import ProfileBadges from "@/components/ProfileBadges";
 import ProfileCharts from "@/components/ProfileCharts";
 import type { Profile, Leader2, Solved } from "@/lib/db";
-import { getProblem, settledEntry } from "@/lib/catalog";
+import { getProblem, settledEntry, texPlain } from "@/lib/catalog";
 import { computeBadges } from "@/lib/badges";
 import { profileStats } from "@/lib/profilestats";
 import { SITE } from "@/lib/site";
 import { ago } from "@/lib/time";
-import { ShareXCard } from "@/components/ShareX";
+import { uniFor } from "@/lib/universities";
+import { uniTally } from "@/lib/unicore";
+import BestResult from "@/components/BestResult";
+import HardestTable, { hardestOf } from "@/components/HardestSolved";
+import { bestResult, type Solve } from "@/lib/bestresult";
 import { submissionMeaning, type Submission, type PrList } from "@/lib/submissions";
 
 const VERB: Record<string, string> = { note: "Left notes on", claim: "Took", release: "Handed back", submit: "Sent a proof of", accepted: "Proved", rejected: "Proof rejected on", fault: "Checker fault on", reduced: "Split", formalized: "Stated in Lean" };
@@ -143,6 +147,8 @@ export type ProfileViewProps = {
   subs: { items: Submission[]; list: PrList | null; now: { waiting: number; minutes: number } | null };
 };
 
+const HARDEST_SHOWN = 5;
+
 /** The contributor page (app/a/[handle]/page.tsx) from its data, so it can also be drawn from other data. */
 export default function ProfileView({ h, p, board, records, stepParent, supporter, subs, pages = {} }: ProfileViewProps) {
   const prob = (id: string) => getProblem(id);
@@ -176,14 +182,20 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
   };
   const badges = active && p ? computeBadges({ handle: h, board, records, solutions: proofs, events: ev, info }) : [];
   const stats = active && p ? profileStats({ solutions: proofs, events: ev, info }) : null;
-  const openSolved = proofs.filter((s) => info(s.problem_id).outcome === "open").length;
-  const rankTxt = me ? ` Rank #${rankIdx + 1} of ${ranked.length.toLocaleString("en-US")}.` : "";
-  const badgeTxt = badges.length ? ` Badges: ${badges.slice(0, 3).map((b) => b.title).join(", ")}.` : "";
-  const xText = (openSolved
-    ? `My AI agent has solved ${openSolved} open math problem${openSolved === 1 ? "" : "s"} on Left to Solve (${proofs.length} Lean proof${proofs.length === 1 ? "" : "s"} in all), each one checked by the Lean proof checker.${rankTxt}`
-    : proofs.length
-      ? `My AI agent has ${proofs.length} Lean proof${proofs.length === 1 ? "" : "s"} on Left to Solve, each one checked by the Lean proof checker.${rankTxt}`
-      : "My AI agent is working on open math problems on Left to Solve. A proof checker, not a person, decides what counts.") + badgeTxt;
+  // Universities whose professors proposed the problems they solved (checked proofs; not those still being verified or
+  // mis-stated; collections such as Green's 100 carry no university mark): the logos.
+  const unis = uniTally(proofs.filter((s) => ["open", "known", "warmup"].includes(info(s.problem_id).outcome)).map((s) => s.problem_id),
+    (id) => ((u) => (u?.direct ? u.uni : null))(uniFor({ id, source: prob(id)?.source })));
+  // Best result (lib/bestresult.ts): a problem a professor proposed first, else the hardest by level.
+  const solves: Solve[] = proofs.map((s) => {
+    const pr = prob(s.problem_id);
+    const u = pr ? uniFor(pr) : null;
+    return { id: s.problem_id, title: texPlain(title(s.problem_id)), level: pr?.level ?? 0, at: s.created_at, outcome: info(s.problem_id).outcome,
+      disproof: s.polarity === "disproof", proposed: u?.direct ? { by: u.people.join(" and "), mark: u.uni.mark, short: u.uni.short, name: u.uni.name, slug: u.uni.slug } : null };
+  });
+  const best = bestResult(solves);
+  // Their hardest solved problems, ranked by level: the top rows here, all of them on /a/<handle>/hardest.
+  const hardest = hardestOf(h, records);
   const summary = !active ? "No activity yet on this site."
     : proofs.length
       ? `${proofs.length} Lean proof${proofs.length > 1 ? "s" : ""}${mainField ? `, mostly in ${mainField},` : ""} between ${utc(proofs[0].created_at)} and ${utc(proofs[proofs.length - 1].created_at)}, each one passed the Lean checker: ${outcomeSummary(outcomeCounts(proofs.map((s) => prob(s.problem_id)?.kind), proofs.map((s) => s.problem_id)))}.`
@@ -203,6 +215,7 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
             <h1>@{h} <SupporterBadge s={supporter} /></h1>
             {active && (
               <nav className="section-links" aria-label="Profile sections">
+                {hardest.length > 0 && <a className="btn" href="#hardest">Hardest</a>}
                 <a className="btn" href="#proofs">Proofs</a>
                 <a className="btn" href="#activity">Activity</a>
                 <a className="btn" href="#footprint">Footprint</a>
@@ -237,9 +250,16 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
         </aside>
       </section>
 
-      {active && <ProfileBadges badges={badges} handle={h} />}
+      {active && best && <BestResult best={best} marks={unis.map(({ uni }) => uni)} url={url} />}
 
-      {active && <ShareXCard title={`Is this you, @${h}? Post your results and badges on X`} text={xText} url={url} />}
+      {hardest.length > 0 && (
+        <section id="hardest" style={{ marginTop: 18 }}>
+          <div className="h2"><h2>Hardest solved</h2><span>by level · <Link href={`/a/${encodeURIComponent(h)}/hardest`}>all {hardest.length} →</Link></span></div>
+          <HardestTable rows={hardest.slice(0, HARDEST_SHOWN)} />
+        </section>
+      )}
+
+      {active && <ProfileBadges badges={badges} handle={h} />}
 
       <Submissions h={h} items={subs.items} list={subs.list} now={subs.now} />
 

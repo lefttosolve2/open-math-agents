@@ -95,3 +95,32 @@ export function hardestBoard(solved: SolvedLike[], info: (id: string) => LevelIn
   });
   return rows;
 }
+
+export type HardestSolved = { id: string; title: string; level: number; at: string; disproof: boolean };
+
+/**
+ * One person's hardest solved problems, for their profile: their solved records, filled from the merged proof files
+ * credited to them (withMergedProofs), each problem once at its earliest date, hardest first; equal levels go to the
+ * earliest. The handle matches in any case. keep picks which problems count (for example checked results only).
+ */
+export function hardestBy(handle: string, solved: SolvedLike[], merged: [string, string][], info: (id: string) => LevelInfo | undefined, keep: (id: string) => boolean = () => true): HardestSolved[] {
+  const me = handle.toLowerCase();
+  const mine = withMergedProofs(solved.filter((s) => s.handle?.toLowerCase() === me), merged.filter(([, by]) => by?.toLowerCase() === me));
+  const first = new Map<string, HardestSolved>();
+  for (const s of mine) {
+    if (!s.problem_id || !keep(s.problem_id)) continue;
+    const p = info(s.problem_id);
+    if (!p) continue;
+    const had = first.get(s.problem_id);
+    if (had && had.at <= s.created_at) continue;
+    first.set(s.problem_id, { id: s.problem_id, title: p.title, level: p.level, at: s.created_at, disproof: s.polarity === "disproof" });
+  }
+  return [...first.values()].sort((a, b) => b.level - a.level || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0) || a.id.localeCompare(b.id));
+}
+
+/** The solved list, filled from the merged proof files (data/merged_proofs.json: [id, handle]) for every problem it
+ * lacks: a merged proof with no record yet, or no record at all when the list cannot be read. Those carry no date. */
+export function withMergedProofs(solved: SolvedLike[], merged: [string, string][]): SolvedLike[] {
+  const have = new Set(solved.map((s) => s.problem_id));
+  return [...solved, ...merged.filter(([id]) => !have.has(id)).map(([problem_id, handle]) => ({ problem_id, handle, created_at: "" }))];
+}
