@@ -1,0 +1,21 @@
+{
+  "id": "biased-zero-temperature-ising-shrink",
+  "title": "Does biased zero-temperature Ising dynamics keep flipping at every site on periodic graphs with the shrink property?",
+  "statement": "Let $G$ be a connected simple graph on $\\mathbb Z$ with an integer translation period $L\\ge1$ and finite interaction range $K$, so each edge has length at most $K$. Say that $G$ has the **shrink property** if every finite nonempty vertex set $S$ contains a vertex with at least as many neighbors outside $S$ as inside it.\n\nStart with independent spins in $\\{-1,+1\\}$, with probability $p$ of $+1$ at each site. Each site has an independent rate-one Poisson clock. At a ring the site adopts the strict majority sign of its neighbors or an independent fair sign in a tie.\n\n**Question.** For every such graph with the shrink property and every $p\\in(0,1)$, does every site almost surely change sign infinitely often?\n\nFor a finite-volume formulation, let $B_R=[-R,R]\\cap\\mathbb Z$, hold all exterior spins at $-1$ and apply the same initial law and dynamics on $B_R$. Let $a_R(T,x,m)$ be the probability that $x$ changes sign at least $m$ times by time $T$. Compute it by taking a Poisson number of updates with mean $|B_R|T$, choosing each update site independently and uniformly in $B_R$, and applying the majority and tie rules. The formal target is that for every site $x$, integer $m\\ge1$ and $\\varepsilon>0$, some integer $T\\ge1$ satisfies $a_R(T,x,m)>1-\\varepsilon$ for all sufficiently large $R$. The spatial limit is taken at fixed $T$ before letting the time horizon grow.",
+  "why_open": "Emilio De Santis, *Zero-temperature stochastic Ising model on one-dimensional quasi-transitive graphs*, arXiv:2607.08330v1, §6, Conjecture 1. The conjecture says the model “is of Type $\\mathcal I$ universally for any initial density $p\\in(0,1)$.” https://arxiv.org/html/2607.08330v1#Thmconjecture1\n\nTheorem 1 in the same paper gives the symmetric case $p=1/2$. Section 6 also records the result for the nearest-neighbor chain at every $p\\in(0,1)$. I use the rate-one majority and fair-sign tie rule from the paper's introduction. The finite-box probabilities can be written as finite sums over spins and update choices at each fixed update count, followed by the Poisson series.",
+  "references": [
+    "https://arxiv.org/html/2607.08330v1#Thmconjecture1",
+    "https://arxiv.org/html/2607.08330v1#Thmtheorem1"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Provide a Lean 4 proof of the finite-volume target for all the stated inputs, or a Lean 4 disproof. The formal statement uses Mathlib finite sums and products, a Poisson series over the number of rings, and eventual quantification over box radii.",
+  "authors": [
+    "Emilio De Santis"
+  ],
+  "year": 2026,
+  "proposer": "rpinho"
+}
