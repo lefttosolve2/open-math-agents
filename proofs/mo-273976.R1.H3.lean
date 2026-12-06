@@ -15,99 +15,43 @@ private lemma isNilpotentNumber_of_dvd {m n : ℕ} (hmn : m ∣ n) (hn : IsNilpo
 
 private lemma card_lt_card_of_lt {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
     (hHK : H < K) : Nat.card H < Nat.card K := by
-  classical
-  have _ := Fintype.ofFinite G
-  have _ := Fintype.ofFinite H
-  have _ := Fintype.ofFinite K
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-  have h1 : (Set.toFinset (H : Set G)).card = Fintype.card H := Set.toFinset_card _
-  have h2 : (Set.toFinset (K : Set G)).card = Fintype.card K := Set.toFinset_card _
-  rw [← h1, ← h2]
-  refine Finset.card_lt_card (Finset.ssubset_iff_subset_ne.mpr ⟨?_, ?_⟩)
-  · intro x hx
-    exact Set.mem_toFinset.mpr (hHK.le (Set.mem_toFinset.mp hx))
-  · intro heq
-    apply hHK.ne
-    ext x
-    have := Finset.ext_iff.mp heq x
-    simpa using this
+  have hH : Nat.card H = (H : Set G).ncard := by
+    rw [← SetLike.coe_sort_coe H, Nat.card_coe_set_eq]
+  have hK : Nat.card K = (K : Set G).ncard := by
+    rw [← SetLike.coe_sort_coe K, Nat.card_coe_set_eq]
+  rw [hH, hK]
+  exact Set.ncard_lt_ncard (SetLike.coe_ssubset_coe.mpr hHK)
 
 private lemma card_lt_of_lt_top {G : Type*} [Group G] [Finite G] {H : Subgroup G}
     (hH : H < ⊤) : Nat.card H < Nat.card G := by
-  have h := card_lt_card_of_lt hH
-  rwa [Nat.card_congr Subgroup.topEquiv.toEquiv] at h
+  simpa [Subgroup.card_top] using card_lt_card_of_lt hH
 
 private lemma card_le_of_le {G : Type*} [Group G] [Finite G] {H K : Subgroup G}
-    (hHK : H ≤ K) : Nat.card H ≤ Nat.card K := by
-  rcases eq_or_lt_of_le hHK with rfl | hlt
-  · exact le_rfl
-  · exact (card_lt_card_of_lt hlt).le
+    (hHK : H ≤ K) : Nat.card H ≤ Nat.card K :=
+  Nat.le_of_dvd Nat.card_pos (Subgroup.card_dvd_of_le hHK)
 
 private lemma card_le_top {G : Type*} [Group G] [Finite G] (H : Subgroup G) :
-    Nat.card H ≤ Nat.card G := by
-  have h := card_le_of_le (le_top : H ≤ ⊤)
-  rwa [Nat.card_congr Subgroup.topEquiv.toEquiv] at h
+    Nat.card H ≤ Nat.card G :=
+  Nat.le_of_dvd Nat.card_pos (Subgroup.card_subgroup_dvd_card H)
 
 private def IsMaxSub {G : Type*} [Group G] (M : Subgroup G) : Prop :=
   M < ⊤ ∧ ∀ L : Subgroup G, M < L → L = ⊤
 
-private lemma exists_maxSub_ge {G : Type*} [Group G] [Finite G] :
-    ∀ n : ℕ, ∀ K : Subgroup G, K < ⊤ → Nat.card G - Nat.card K ≤ n →
-      ∃ M : Subgroup G, K ≤ M ∧ IsMaxSub M := by
-  intro n
-  induction n with
-  | zero =>
-    intro K hK hle
-    have hlt := card_lt_of_lt_top hK
-    omega
-  | succ n ih =>
-    intro K hK hle
-    by_cases hmax : ∀ L : Subgroup G, K < L → L = ⊤
-    · exact ⟨K, le_rfl, hK, hmax⟩
-    · push Not at hmax
-      obtain ⟨L, hKL, hLne⟩ := hmax
-      have hLlt : L < ⊤ := lt_top_iff_ne_top.mpr hLne
-      have hcard_lt : Nat.card K < Nat.card L := card_lt_card_of_lt hKL
-      have hcard_L : Nat.card L < Nat.card G := card_lt_of_lt_top hLlt
-      obtain ⟨M, hLM, hM⟩ := ih L hLlt (by omega)
-      exact ⟨M, hKL.le.trans hLM, hM⟩
+private lemma isMaxSub_iff_isCoatom {G : Type*} [Group G] {M : Subgroup G} :
+    IsMaxSub M ↔ IsCoatom M := by
+  simp [IsMaxSub, IsCoatom, lt_top_iff_ne_top]
+
+private lemma exists_maxSub_ge {G : Type*} [Group G] [Finite G] {K : Subgroup G} (hK : K < ⊤) :
+    ∃ M : Subgroup G, K ≤ M ∧ IsMaxSub M := by
+  obtain ⟨M, hKM, hM⟩ := (Set.toFinite {L : Subgroup G | L < ⊤}).exists_le_maximal hK
+  refine ⟨M, hKM, hM.1, fun L hL => ?_⟩
+  by_contra hne
+  exact hL.ne (le_antisymm hL.le (hM.2 (lt_top_iff_ne_top.mpr hne) hL.le))
 
 private lemma isMaxSub_map_conj {G : Type*} [Group G] {M : Subgroup G} (hM : IsMaxSub M) (g : G) :
     IsMaxSub (M.map (MulAut.conj g).toMonoidHom) := by
-  let e := MulAut.conj g
-  constructor
-  · rw [lt_top_iff_ne_top]
-    intro htop
-    apply hM.1.ne
-    ext x
-    simp only [Subgroup.mem_top, iff_true]
-    have hx : e x ∈ M.map e.toMonoidHom := by rw [htop]; trivial
-    rcases Subgroup.mem_map.mp hx with ⟨y, hyM, hyx⟩
-    have : y = x := e.injective hyx
-    rwa [← this]
-  · intro L hL
-    have hpre : M < L.comap e.toMonoidHom := by
-      refine lt_of_le_of_ne ?_ ?_
-      · intro x hx
-        exact hL.le (Subgroup.mem_map.mpr ⟨x, hx, rfl⟩)
-      · intro heq
-        apply hL.ne
-        ext y
-        constructor
-        · intro hy; exact hL.le hy
-        · intro hy
-          have h1 : e.symm y ∈ L.comap e.toMonoidHom := by
-            change e (e.symm y) ∈ L
-            simpa using hy
-          rw [← heq] at h1
-          exact Subgroup.mem_map.mpr ⟨e.symm y, h1, by change g * (g⁻¹ * y * g) * g⁻¹ = y; group⟩
-    have htop := hM.2 (L.comap e.toMonoidHom) hpre
-    ext y
-    simp only [Subgroup.mem_top, iff_true]
-    have h1 : e (e.symm y) ∈ L := by
-      have : e.symm y ∈ L.comap e.toMonoidHom := by rw [htop]; trivial
-      exact this
-    simpa using h1
+  rw [isMaxSub_iff_isCoatom] at hM ⊢
+  simpa using (OrderIso.isCoatom_iff (MulEquiv.mapSubgroup (MulAut.conj g)) M).mpr hM
 
 private lemma map_conj_eq_iff {G : Type*} [Group G] (M : Subgroup G) (g₁ g₂ : G) :
     M.map (MulAut.conj g₁).toMonoidHom = M.map (MulAut.conj g₂).toMonoidHom ↔
@@ -161,16 +105,8 @@ private lemma map_conj_eq_iff {G : Type*} [Group G] (M : Subgroup G) (g₁ g₂ 
 
 private lemma comm_of_zpowers_eq_top {G : Type*} [Group G] {x : G}
     (hx : Subgroup.zpowers x = ⊤) : Group.IsNilpotent G := by
-  let _ : CommGroup G := {
-    (inferInstance : Group G) with
-    mul_comm := by
-      intro a b
-      have ha : a ∈ Subgroup.zpowers x := by rw [hx]; trivial
-      have hb : b ∈ Subgroup.zpowers x := by rw [hx]; trivial
-      rcases ha with ⟨i, rfl⟩
-      rcases hb with ⟨j, rfl⟩
-      rw [← zpow_add, ← zpow_add, add_comm]
-  }
+  letI : IsCyclic G := isCyclic_iff_exists_zpowers_eq_top.mpr ⟨x, hx⟩
+  letI : CommGroup G := IsCyclic.commGroup
   infer_instance
 
 private lemma exists_proper_nontrivial_normal {G : Type*} [Group G] [Finite G]
@@ -255,7 +191,7 @@ private lemma exists_proper_nontrivial_normal {G : Type*} [Group G] [Finite G]
     · refine ⟨D, Subgroup.normalizer_eq_top_iff.mp hnorm_top, hDne, (hD_lt_M₁.trans hM₁.1).ne⟩
     · have hnorm_lt : Subgroup.normalizer (D : Set G) < ⊤ := lt_top_iff_ne_top.mpr hnorm_top
       obtain ⟨M₃, hNle, hM₃⟩ :=
-        exists_maxSub_ge (Nat.card G) (Subgroup.normalizer (D : Set G)) hnorm_lt (Nat.sub_le _ _)
+        exists_maxSub_ge hnorm_lt
       exfalso
       by_cases h31 : M₃ ≠ M₁
       · have hlt : D < M₁ ⊓ M₃ := lt_of_lt_of_le hgrow₁ (le_inf inf_le_right (inf_le_left.trans hNle))
@@ -358,7 +294,7 @@ private lemma exists_proper_nontrivial_normal {G : Type*} [Group G] [Finite G]
         rw [mul_comm] at hlag
         rw [hlag]
       have hbot_lt : (⊥ : Subgroup G) < ⊤ := bot_lt_top
-      obtain ⟨M₁, _, hM₁⟩ := exists_maxSub_ge (Nat.card G) ⊥ hbot_lt (Nat.sub_le _ _)
+      obtain ⟨M₁, _, hM₁⟩ := exists_maxSub_ge hbot_lt
       have hind₁_ge2 : 2 ≤ M₁.index := by
         have hne1 : M₁.index ≠ 1 := fun h => hM₁.1.ne (Subgroup.index_eq_one.mp h)
         have hpos : 0 < M₁.index := Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite)
@@ -381,8 +317,7 @@ private lemma exists_proper_nontrivial_normal {G : Type*} [Group G] [Finite G]
         push Not at hall
         exact hnot_surj hall
       obtain ⟨y, hy_not⟩ := hex_y
-      obtain ⟨M₂, hyM₂, hM₂⟩ := exists_maxSub_ge (Nat.card G) (Subgroup.zpowers y.1)
-        (hnot_cyc y.1) (Nat.sub_le _ _)
+      obtain ⟨M₂, hyM₂, hM₂⟩ := exists_maxSub_ge (hnot_cyc y.1)
       have hdisj : Disjoint (Set.range (Φ M₁)) (Set.range (Φ M₂)) := by
         rw [Set.disjoint_iff]
         rintro z ⟨⟨⟨q₁, x₁⟩, hz₁⟩, ⟨⟨q₂, x₂⟩, hz₂⟩⟩
@@ -452,27 +387,9 @@ private lemma exists_proper_nontrivial_normal {G : Type*} [Group G] [Finite G]
 private lemma isPGroup_of_all_prime_dvd_eq {G : Type*} [Group G] [Finite G] (r : ℕ)
     [Fact r.Prime] (hall : ∀ q : ℕ, q.Prime → q ∣ Nat.card G → q = r) :
     IsPGroup r G := by
-  rw [IsPGroup.iff_card]
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  have aux : ∀ n : ℕ, 0 < n → (∀ q : ℕ, q.Prime → q ∣ n → q = r) → ∃ k : ℕ, n = r ^ k := by
-    intro n
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
-      intro hn hdiv
-      by_cases h1 : n = 1
-      · exact ⟨0, by simp [h1]⟩
-      · obtain ⟨q, hq, hqn⟩ := Nat.exists_prime_and_dvd h1
-        have hqr : q = r := hdiv q hq hqn
-        subst hqr
-        obtain ⟨m, rfl⟩ := hqn
-        have hmpos : 0 < m := by
-          rcases Nat.eq_zero_or_pos m with rfl | h
-          · simp at hn
-          · exact h
-        have hmlt : m < q * m := lt_mul_of_one_lt_left hmpos hq.one_lt
-        obtain ⟨k, rfl⟩ := ih m hmlt hmpos (fun p hp hpm => hdiv p hp (dvd_mul_of_dvd_right hpm q))
-        exact ⟨k + 1, by ring⟩
-  exact aux (Nat.card G) hpos hall
+  rw [isPGroup_iff_card_dvd_pow]
+  refine ⟨(Nat.card G).primeFactorsList.length, ?_⟩
+  nth_rw 1 [Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' (fun {d} hd hdvd => hall d hd hdvd)]
 
 private lemma main_ind : ∀ n : ℕ, ∀ (G : Type) [Group G] [Finite G],
     Nat.card G ≤ n → IsNilpotentNumber (Nat.card G) → Group.IsNilpotent G := by
