@@ -13,6 +13,10 @@ matching size. At the first star point we count exactly how many completions
 are gained by adding one vertex. Only their excess over the star's lead
 requires an additional estimate from the preceding clique deficit.
 
+For matching number five, sampling five full blocks with nested faces
+pays the entire clique deficit in every rank. Two instances at smaller
+matching size supply the required local bounds in the parent induction.
+
 Both counts exclude full rows with a vertex cover of size at most `s+1`.
 When `n ≥ r(s+2)`, the cover board also excludes covers of size `s+2`.
 At the first star point two disjoint punctures are necessary, and three
@@ -4129,9 +4133,831 @@ private theorem propagate_star {r k t n : ℕ} (hr : 3 ≤ r) (hk : 3 ≤ k)
 
 
 
+namespace CompletedResiduals
+
+open Finset
+
+theorem local_bound {N : ℕ} (U : Finset (Fin N)) (H M : Finset (Finset (Fin N)))
+    (r k z : ℕ) (room : U.card + z ≤ N)
+    (sized : ∀ T ∈ H, T.Nonempty ∧ T.card ≤ r)
+    (sub : M ⊆ H) (matching : (↑M : Set (Finset (Fin N))).Pairwise Disjoint)
+    (outside : ∀ T ∈ M, Disjoint T U) (free : ¬ H.HasHypergraphMatching (M.card+k)) :
+    U.card.choose r +
+        ∑ j ∈ range r, ((U.powersetCard j) ∩ H).card * z.choose (r-j) ≤
+      ((U.powersetCard r) \ H).card + Erdos1020.f (U.card+z) r k := by
+  classical
+  let L := H.filter (· ⊆ U)
+  have rank (T) (ht : T ∈ L) : T ⊆ U ∧ T.Nonempty ∧ T.card ≤ r :=
+    ⟨(mem_filter.mp ht).2, sized T (mem_filter.mp ht).1⟩
+  have freeL : ¬ L.HasHypergraphMatching k := by
+    rintro ⟨J, hj, cj, pj⟩
+    have cross {A D} (ha : A ∈ M) (hd : D ∈ J) : Disjoint A D :=
+      (outside A ha).mono_right (rank D (hj hd)).1
+    have apart : Disjoint M J := disjoint_left.mpr fun T ht hu =>
+      (sized T (sub ht)).1.ne_empty (disjoint_self.mp (cross ht hu))
+    apply free
+    refine ⟨M ∪ J, union_subset sub (hj.trans (filter_subset _ _)), ?_, ?_⟩
+    · rw [card_union_of_disjoint apart, cj]
+    · intro A ha D hd ne
+      rcases mem_union.mp ha with ha | ha <;> rcases mem_union.mp hd with hd | hd
+      · exact matching ha hd ne
+      · exact cross ha hd
+      · exact (cross hd ha).symm
+      · exact pj ha hd ne
+  have bound := PrimaryStar.weight_le_extremal U L r k z room rank freeL
+  have split := StarDescent.proper_layers L (r+1) (fun j => z.choose (r-j))
+  have allRows : L.filter (fun T => T.card < r+1) = L :=
+    filter_eq_self.mpr fun T ht => Nat.lt_succ_of_le (rank T ht).2.2
+  have row (j : ℕ) : L.filter (fun T => T.card = j) = U.powersetCard j ∩ H := by
+    ext T
+    simp only [L, mem_filter, mem_inter, mem_powersetCard]
+    tauto
+  simp only [allRows, sum_range_succ, row, Nat.sub_self, Nat.choose_zero_right,
+    Nat.mul_one] at split
+  rw [split] at bound
+  have count := card_sdiff_add_card_inter (U.powersetCard r) H
+  rw [card_powersetCard] at count
+  omega
+
+end CompletedResiduals
+
+namespace CompletedIncidences
+
+open Finset OMA.R_Erdos1020_erdos_1020_R3.Boundary
+
+private theorem perm_within {α : Type*} [Fintype α] [DecidableEq α] (S A B : Finset α)
+    (ha : A ⊆ S) (hb : B ⊆ S) (same : A.card=B.card) :
+    ∃ σ : Equiv.Perm α, A.map σ.toEmbedding=B ∧ ∀ x ∉ S, σ x=x := by
+  classical
+  let A' := A.subtype (· ∈ S)
+  let B' := B.subtype (· ∈ S)
+  have hc : A'.card=B'.card := by
+    simpa [A', B', card_subtype, filter_true_of_mem (fun _ hx => ha hx),
+      filter_true_of_mem (fun _ hx => hb hx)] using same
+  obtain ⟨τ, ht⟩ := D_exists_perm A' B' hc
+  let σ := Equiv.Perm.ofSubtype τ
+  refine ⟨σ, eq_of_subset_of_card_le ?_ (by rw [card_map, same]), ?_⟩
+  · intro x h
+    obtain ⟨a, ain, rfl⟩ := mem_map.mp h
+    let a' : ↥S := ⟨a, ha ain⟩
+    have h' : τ a' ∈ B' := ht ▸ (mem_map.mpr ⟨a', mem_subtype.mpr ain, rfl⟩ :
+      τ a' ∈ A'.map τ.toEmbedding)
+    simpa [σ, Equiv.Perm.ofSubtype_apply_of_mem τ (ha ain), a'] using (mem_subtype.mp h')
+  · exact fun _ hx => Equiv.Perm.ofSubtype_apply_of_not_mem τ hx
+
+/-- Exact conditional-cell identity: summing the number of marked sets in a
+uniform layer over a permutation event equals the layer size times the number
+of permutations marking any one fixed cell. The event need only be invariant
+under permutations supported on the remaining vertices. -/
+theorem marked_cell_identity {α : Type*} [Fintype α] [DecidableEq α]
+    (S E : Finset α) (j : ℕ) (he : E ∈ S.powersetCard j)
+    (F : Finset (Equiv.Perm α)) (marked : Finset α → Prop) [DecidablePred marked]
+    (closed : ∀ π ∈ F, ∀ σ : Equiv.Perm α, (∀ x ∉ S, σ x=x) → σ.trans π ∈ F) :
+    (∑ π ∈ F, ((S.powersetCard j).filter (fun B => marked (B.map π.toEmbedding))).card) =
+      S.card.choose j*(F.filter (fun π => marked (E.map π.toEmbedding))).card := by
+  classical
+  let n (B : Finset α) := (F.filter (fun π => marked (B.map π.toEmbedding))).card
+  have eq (B) (hb : B ∈ S.powersetCard j) : n B=n E := by
+    obtain ⟨σ, moves, fix⟩ := perm_within S E B (mem_powersetCard.mp he).1
+      (mem_powersetCard.mp hb).1 ((mem_powersetCard.mp he).2.trans (mem_powersetCard.mp hb).2.symm)
+    have back : ∀ x ∉ S, σ.symm x=x := by
+      intro x hx
+      apply σ.injective
+      rw [σ.apply_symm_apply,fix x hx]
+    have step (π : Equiv.Perm α) : E.map (σ.trans π).toEmbedding = B.map π.toEmbedding := by
+      rw [← moves,map_map]; rfl
+    apply card_bij (fun π _ => σ.trans π)
+    · intro π h
+      exact mem_filter.mpr ⟨closed π (mem_filter.mp h).1 σ fix, by rw [step]; exact (mem_filter.mp h).2⟩
+    · intro π _ τ _ h
+      ext x
+      have z := congrArg (fun f : Equiv.Perm α => f (σ.symm x)) h
+      simpa using z
+    · intro π h
+      have cancel : σ.trans (σ.symm.trans π)=π := by ext x; simp
+      refine ⟨σ.symm.trans π, mem_filter.mpr ⟨closed π (mem_filter.mp h).1 _ back, ?_⟩, cancel⟩
+      rw [← step,cancel]
+      exact (mem_filter.mp h).2
+  simp_rw [card_filter]
+  rw [sum_comm]
+  calc
+    _ = ∑ B ∈ S.powersetCard j, n B := sum_congr rfl (fun _ _ => (card_filter _ _).symm)
+    _ = ∑ _B ∈ S.powersetCard j, n E := sum_congr rfl eq
+    _ = _ := by simp only [sum_const,card_powersetCard,smul_eq_mul,n,card_filter]
+
+end CompletedIncidences
+
+namespace CompletedIncidences
+
+open Finset
+
+/-- Apply the local theorem after enlarging the label type by z. This removes
+the ambient-room restriction for an auxiliary tail of any requested length. -/
+theorem singleton_local {α : Type*} [Fintype α] [DecidableEq α]
+    (U T : Finset α) (H : Finset (Finset α)) (r k z : ℕ) (hT : T ∈ H)
+    (outside : Disjoint T U) (sized : ∀ E ∈ H, E.Nonempty ∧ E.card ≤ r)
+    (free : ¬ H.HasHypergraphMatching (k+1)) :
+    U.card.choose r+(∑ j ∈ range r, (U.powersetCard j ∩ H).card*z.choose (r-j)) ≤
+      (U.powersetCard r \ H).card + Erdos1020.f (U.card+z) r k := by
+  classical
+  let n := Fintype.card α+z
+  let e : α ↪ Fin n := (Fintype.equivFin α).toEmbedding.trans (Fin.castLEEmb (Nat.le_add_right _ z))
+  let lift : Finset α ↪ Finset (Fin n) := (mapEmbedding e).toEmbedding
+  let V := U.map e
+  let G := H.map lift
+  let M : Finset (Finset (Fin n)) := {lift T}
+  have vh : V.card=U.card := card_map _
+  have room : V.card+z ≤ n := by rw [vh]; exact Nat.add_le_add_right (card_le_univ U) _
+  have rank (E) (he : E ∈ G) : E.Nonempty ∧ E.card ≤ r := by
+    obtain ⟨D,hd,rfl⟩ := mem_map.mp he
+    obtain ⟨non,sz⟩ := sized D hd
+    exact ⟨non.map, (card_map _).trans_le sz⟩
+  have sub : M ⊆ G := singleton_subset_iff.mpr (mem_map.mpr ⟨T,hT,rfl⟩)
+  have pair : (M : Set (Finset (Fin n))).Pairwise Disjoint := by simp [M]
+  have dis (E) (he : E ∈ M) : Disjoint E V := by
+    rw [mem_singleton.mp he]
+    exact (disjoint_map _).mpr outside
+  have nf : ¬ G.HasHypergraphMatching (M.card+k) := by
+    rintro ⟨J,subJ,hc,hd⟩
+    obtain ⟨L,subL,eq⟩ := subset_map_iff.mp subJ
+    rw [eq,card_map] at hc
+    rw [eq] at hd
+    have mk : M.card+k=k+1 := by simp [M,Nat.add_comm]
+    apply free
+    refine ⟨L,subL,hc.trans mk,?_⟩
+    intro a ha b hb hne
+    exact (disjoint_map e).mp (hd (mem_map.mpr ⟨a,ha,rfl⟩) (mem_map.mpr ⟨b,hb,rfl⟩)
+      (lift.injective.ne hne))
+  have row (j : ℕ) : (V.powersetCard j ∩ G).card=(U.powersetCard j ∩ H).card := by
+    change ((U.map e).powersetCard j ∩ H.map lift).card=_
+    rw [powersetCard_map, ← Finset.map_inter, card_map]
+  have holes : (V.powersetCard r \ G).card=(U.powersetCard r \ H).card := by
+    change ((U.map e).powersetCard r \ H.map lift).card=_
+    rw [powersetCard_map, ← Finset.map_sdiff, card_map]
+  simpa only [vh,row,holes] using
+    CompletedResiduals.local_bound V G M r k z room rank sub pair dis nf
+
+end CompletedIncidences
+
+namespace CompletedResiduals.FiveBlocks
+
+open Finset
+open scoped Classical
+universe u
+
+set_option maxHeartbeats 4000000 in
+theorem five_pays {α₀ : Type u} [Fintype α₀] [DecidableEq α₀] (a₀ q₀ : ℕ) (ha₀ : 1 ≤ a₀)
+    (size₀ : Fintype.card α₀ = 6*(a₀+2)-1) (tail₀ : q₀ ≤ 2) (H₀ : Finset (Finset α₀))
+    (sized₀ : ∀ E ∈ H₀, E.Nonempty ∧ E.card ≤ a₀+2)
+    (free₀ : ¬ H₀.HasHypergraphMatching 6)
+    (up₀ : ∀ T ∈ H₀, T.card < a₀+2 → ∀ x : α₀, x ∉ T → insert x T ∈ H₀)
+    (smaller₀ : (∀ n, n = 5*(a₀+2)+1 ∨ n = 5*(a₀+2)+2 → Erdos1020.f n (a₀+2) 5 ≤ max ((5*(a₀+2)-1).choose (a₀+2)) (n.choose (a₀+2) - (n-4).choose (a₀+2)))) :
+    (∑ j ∈ range (a₀+2), (H₀.filter (fun T => T.card=j)).card*q₀.choose (a₀+2-j)) ≤
+      ((univ : Finset α₀).powersetCard (a₀+2) \ H₀).card := by
+  classical
+  let Block (α : Type u) (a : ℕ) :=
+    {b : Finset α × Finset α × Finset α //
+      b.1 ⊆ b.2.1 ∧ b.2.1 ⊆ b.2.2 ∧ b.1.card=a ∧ b.2.1.card=a+1 ∧ b.2.2.card=a+2}
+  let blockDeep {α : Type u} {a : ℕ} (A : Block α a) := A.val.1
+  let blockShort {α : Type u} {a : ℕ} (A : Block α a) := A.val.2.1
+  let blockFull {α : Type u} {a : ℕ} (A : Block α a) := A.val.2.2
+  have deepSub {α : Type u} {a : ℕ} (A : Block α a) : blockDeep A ⊆ blockShort A := A.property.1
+  have shortSub {α : Type u} {a : ℕ} (A : Block α a) : blockShort A ⊆ blockFull A := A.property.2.1
+  have deepCard {α : Type u} {a : ℕ} (A : Block α a) : (blockDeep A).card=a := A.property.2.2.1
+  have shortCard {α : Type u} {a : ℕ} (A : Block α a) : (blockShort A).card=a+1 := A.property.2.2.2.1
+  have fullCard {α : Type u} {a : ℕ} (A : Block α a) : (blockFull A).card=a+2 := A.property.2.2.2.2
+  let event  {α : Type u} [Fintype α] [DecidableEq α]
+      (H : Finset (Finset α)) (A : Finset α) (absent : Finset (Finset α)) :
+      Finset (Equiv.Perm α) :=
+    univ.filter fun π : Equiv.Perm α =>
+      A.map π.toEmbedding ∈ H ∧ ∀ T ∈ absent, T.map π.toEmbedding ∉ H
+  have mem_event  {α : Type u} [Fintype α] [DecidableEq α]
+      (H : Finset (Finset α)) (A : Finset α) (absent : Finset (Finset α)) (π : Equiv.Perm α) :
+      π ∈ event H A absent ↔ A.map π.toEmbedding ∈ H ∧ ∀ T ∈ absent, T.map π.toEmbedding ∉ H := by
+    simp [event]
+  let joint  {α : Type u} [DecidableEq α]
+      (F : Finset (Equiv.Perm α)) (H : Finset (Finset α)) (B : Finset α) : ℕ :=
+    (F.filter fun π => B.map π.toEmbedding ∈ H).card
+  have three_rows  {α : Type u} [Fintype α] [DecidableEq α]
+      (U T : Finset α) (H : Finset (Finset α)) (a k z : ℕ)
+      (hit : T ∈ H) (dis : Disjoint T U) (sized : ∀ E ∈ H, E.Nonempty ∧ E.card ≤ a+2)
+      (free : ¬ H.HasHypergraphMatching (k+1)) :
+      (U.powersetCard (a+2) ∩ H).card +
+        (U.powersetCard (a+1) ∩ H).card*z +
+        (U.powersetCard a ∩ H).card*z.choose 2 ≤ Erdos1020.f (U.card+z) (a+2) k := by
+    have localRow := CompletedIncidences.singleton_local U T H (a+2) k z hit dis sized free
+    rw [sum_range_succ,sum_range_succ] at localRow
+    simp only [show a+2-(a+1)=1 by omega,show a+2-a=2 by omega,Nat.choose_one_right] at localRow
+    have parts := card_sdiff_add_card_inter (U.powersetCard (a+2)) H
+    rw [card_powersetCard] at parts
+    omega
+  have pivot_transfer  {α : Type u} [Fintype α] [DecidableEq α]
+      (H : Finset (Finset α)) (A : Finset α) (absent : Finset (Finset α))
+      (L B C : Finset α) (a k z : ℕ)
+      (inside : ∀ T ∈ absent, T ⊆ A)
+      (hL : L ∈ ((univ : Finset α) \ A).powersetCard (a+2))
+      (hB : B ∈ ((univ : Finset α) \ A).powersetCard (a+1))
+      (hC : C ∈ ((univ : Finset α) \ A).powersetCard a)
+      (sized : ∀ E ∈ H, E.Nonempty ∧ E.card ≤ a+2) (free : ¬ H.HasHypergraphMatching (k+1)) :
+      let F := event H A absent
+      let N := Fintype.card α-A.card
+      N.choose (a+2)*joint F H L + N.choose (a+1)*joint F H B*z +
+        N.choose a*joint F H C*z.choose 2 ≤ F.card*Erdos1020.f (N+z) (a+2) k := by
+    classical
+    let S := (univ : Finset α) \ A
+    let F := event H A absent
+    have closed (π) (hπ : π ∈ F) (σ : Equiv.Perm α) (fix : ∀ x ∉ S, σ x=x) : σ.trans π ∈ F := by
+      have eq (T : Finset α) (sub : T ⊆ A) : T.map (σ.trans π).toEmbedding=T.map π.toEmbedding := by
+        have stable : T.map σ.toEmbedding=T := by
+          apply eq_of_subset_of_card_le _ (by rw [card_map])
+          intro x hx
+          obtain ⟨b,hb,rfl⟩ := mem_map.mp hx
+          have out : b ∉ S := fun h => (mem_sdiff.mp h).2 (sub hb)
+          simpa [fix b out] using hb
+        calc
+          _ = (T.map σ.toEmbedding).map π.toEmbedding := by rw [map_map]; rfl
+          _ = _ := by rw [stable]
+      obtain ⟨yes,no⟩ := (mem_event ..).mp hπ
+      exact (mem_event ..).mpr ⟨(eq A Subset.rfl).symm ▸ yes,
+        fun T ht => (eq T (inside T ht)).symm ▸ no T ht⟩
+    let row (π : Equiv.Perm α) (j : ℕ) :=
+      ((S.powersetCard j).filter fun X => X.map π.toEmbedding ∈ H).card
+    have localRow (π) (hp : π ∈ F) :
+        row π (a+2) + row π (a+1)*z + row π a*z.choose 2 ≤ Erdos1020.f (S.card+z) (a+2) k := by
+      let U := S.map π.toEmbedding
+      have image (j : ℕ) : (U.powersetCard j ∩ H).card=row π j := by
+        rw [← filter_mem_eq_inter]
+        simp only [U,powersetCard_map,filter_map,card_map]
+        rfl
+      have dis : Disjoint (A.map π.toEmbedding) U := (disjoint_map _).mpr
+        (disjoint_left.mpr fun _ ha hs => (mem_sdiff.mp hs).2 ha)
+      simpa only [image,show U.card=S.card from card_map _] using
+        three_rows U (A.map π.toEmbedding) H a k z ((mem_event ..).mp hp).1 dis sized free
+    have total := sum_le_sum (s := F) localRow
+    simp only [sum_add_distrib,← sum_mul,sum_const,smul_eq_mul] at total
+    have count (X : Finset α) (j : ℕ) (hx : X ∈ S.powersetCard j) :
+        (∑ π ∈ F, row π j) = S.card.choose j*joint F H X :=
+      CompletedIncidences.marked_cell_identity S X j hx F (· ∈ H) closed
+    rw [count L _ hL,count B _ hB,count C _ hC] at total
+    simpa only [S,F,card_sdiff_of_subset (subset_univ A),card_univ] using total
+  let layer {α : Type u} [DecidableEq α] {a : ℕ} (A : Block α a) (i : Fin 3) : Finset α :=
+    if i=0 then (blockDeep A) else if i=1 then (blockShort A) else (blockFull A)
+  let previous {α : Type u} [DecidableEq α] {a : ℕ} (A : Block α a) (i : Fin 3) : Finset (Finset α) :=
+    if i=0 then ∅ else if i=1 then {(blockDeep A)} else {(blockShort A)}
+  have layer_sub {α : Type u} [DecidableEq α] {a : ℕ} (A : Block α a) (i : Fin 3) : (layer A) i ⊆ (blockFull A) := by
+    fin_cases i <;> simp [layer,(shortSub A),(deepSub A).trans (shortSub A)]
+  have card_layer {α : Type u} [DecidableEq α] {a : ℕ} (A : Block α a) (i : Fin 3) : ((layer A) i).card=a+i.val := by
+    fin_cases i <;> simp [layer,(deepCard A),(shortCard A),(fullCard A)]
+  have previous_sub {α : Type u} [DecidableEq α] {a : ℕ} (A : Block α a) (i : Fin 3) :
+      ∀ X ∈ (previous A) i, X ⊆ (layer A) i := by
+    fin_cases i <;> simp [previous,layer,(shortSub A),(deepSub A)]
+  let firstPresent {α : Type u} [DecidableEq α] {a : ℕ} [Fintype α] (A : Block α a) (H : Finset (Finset α)) (i : Fin 3) :
+      Finset (Equiv.Perm α) := event H ((layer A) i) ((previous A) i)
+  have mem_firstPresent_zero {α : Type u} [DecidableEq α] {a : ℕ} [Fintype α] (A : Block α a) (H : Finset (Finset α))
+      (π : Equiv.Perm α) : π ∈ (firstPresent A) H 0 ↔ (blockDeep A).map π.toEmbedding ∈ H := by
+    simp [firstPresent,previous,layer,mem_event]
+  have mem_firstPresent_one {α : Type u} [DecidableEq α] {a : ℕ} [Fintype α] (A : Block α a) (H : Finset (Finset α))
+      (π : Equiv.Perm α) : π ∈ (firstPresent A) H 1 ↔
+        (blockShort A).map π.toEmbedding ∈ H ∧ (blockDeep A).map π.toEmbedding ∉ H := by
+    simp [firstPresent,previous,layer,mem_event]
+  have mem_firstPresent_two {α : Type u} [DecidableEq α] {a : ℕ} [Fintype α] (A : Block α a) (H : Finset (Finset α))
+      (π : Equiv.Perm α) : π ∈ (firstPresent A) H 2 ↔
+        (blockFull A).map π.toEmbedding ∈ H ∧ (blockShort A).map π.toEmbedding ∉ H := by
+    simp [firstPresent,previous,layer,mem_event]
+  have block_transfer  {α : Type u} [Fintype α] [DecidableEq α] {a : ℕ}
+      (H : Finset (Finset α)) (A B : Block α a) (dis : Disjoint (blockFull A) (blockFull B))
+      (i : Fin 3) (k z : ℕ) (sized : ∀ E ∈ H, E.Nonempty ∧ E.card ≤ a+2)
+      (free : ¬ H.HasHypergraphMatching (k+1)) :
+      let F := (firstPresent A) H i
+      let N := Fintype.card α-(a+i.val)
+      N.choose (a+2)*joint F H (blockFull B) + N.choose (a+1)*joint F H (blockShort B)*z +
+        N.choose a*joint F H (blockDeep B)*z.choose 2 ≤ F.card*Erdos1020.f (N+z) (a+2) k := by
+    have out : (blockFull B) ⊆ (univ : Finset α) \ (layer A) i := by
+      intro x hx
+      exact mem_sdiff.mpr ⟨mem_univ _,fun ha => disjoint_left.mp dis ((layer_sub A) i ha) hx⟩
+    simpa only [(card_layer A),firstPresent] using
+      pivot_transfer H ((layer A) i) ((previous A) i) (blockFull B) (blockShort B) (blockDeep B) a k z ((previous_sub A) i)
+        (mem_powersetCard.mpr ⟨out,(fullCard B)⟩)
+        (mem_powersetCard.mpr ⟨(shortSub B).trans out,(shortCard B)⟩)
+        (mem_powersetCard.mpr ⟨(deepSub B).trans ((shortSub B).trans out),(deepCard B)⟩) sized free
+  let deepResidual (a b c : ℚ) : ℚ :=
+    a * (4 * (523/700) - (a+b+c-1) - (3/14)*(a+b-1))
+  let shortResidual (a b c : ℚ) : ℚ :=
+    b * (4 * (523/560) - (a+b+c-1) - (6/13)*(a+b-1) - (3/91)*a)
+  let fullResidual (a b c : ℚ) : ℚ :=
+    c * (4 - (a+b+c-1) - (1/2)*(a+b) - (1/26)*a)
+  have board : ∀ a b c d : Fin 6, a.val + b.val + c.val + d.val = 5 →
+      (4/3 : ℚ) * deepResidual a.val b.val c.val +
+        shortResidual a.val b.val c.val + fullResidual a.val b.val c.val ≤
+        4 * (d.val - (2/5 : ℚ)*(a.val+b.val) - (1/25 : ℚ)*a.val) := by
+    decide +kernel
+  let testCost (short deep : ℚ) (t : Fin 4) : ℚ :=
+    (if t < 3 then 1 else 0) + (if t < 2 then short else 0) + (if t = 0 then deep else 0)
+  let pivotCost (h : Fin 4) (upper short deep : ℚ) (u v : Fin 4) : ℚ :=
+    if u = h then upper - testCost short deep v else 0
+  let cliqueCost (t : Fin 4) : ℚ :=
+    (if t = 3 then 1 else 0) - (if t < 2 then 2/5 else 0) - (if t = 0 then 1/25 else 0)
+  let pairCost (u v : Fin 4) : ℚ :=
+    (4/3) * pivotCost 0 (523/700) (3/14) 0 u v +
+      pivotCost 1 (523/560) (6/13) (3/91) u v + pivotCost 2 1 (1/2) (1/26) u v
+  let freq (t : Fin 5 → Fin 4) (h : Fin 4) : ℕ := (univ.filter (t · = h)).card
+  have sum_labels (t : Fin 5 → Fin 4) (f : Fin 4 → ℚ) :
+      ∑ i, f (t i) = ∑ h, (freq t h : ℚ) * f h := by
+    classical
+    conv_rhs =>
+      simp only [freq, card_eq_sum_ones, Nat.cast_sum, Nat.cast_one, sum_mul, one_mul,
+        sum_filter]
+    rw [sum_comm]
+    simp
+  have row_cost (t : Fin 5 → Fin 4) (h : Fin 4) (upper short deep : ℚ) :
+      (∑ u, ∑ v ∈ univ.erase u, pivotCost h upper short deep (t u) (t v)) =
+      (freq t h : ℚ) * (4 * upper - (∑ v, testCost short deep (t v)) + testCost short deep h) := by
+    classical
+    have atOne (u : Fin 5) :
+        (∑ v ∈ univ.erase u, pivotCost h upper short deep (t u) (t v)) =
+          (if t u = h then 4*upper - (∑ v, testCost short deep (t v)) + testCost short deep h else 0) := by
+      by_cases hu : t u = h
+      · simp only [pivotCost,hu,if_pos,sum_sub_distrib,sum_const,card_erase_of_mem (mem_univ _),
+          card_univ,Fintype.card_fin,show 5-1=4 from rfl,nsmul_eq_mul]
+        have er := sum_erase_add (univ : Finset (Fin 5)) (fun v => testCost short deep (t v)) (mem_univ u)
+        rw [hu] at er
+        push_cast
+        linarith
+      · simp [pivotCost,hu]
+    simp_rw [atOne]
+    rw [← sum_filter]
+    simp [freq,mul_add]
+  have pairs_on_board (t : Fin 5 → Fin 4) :
+      (∑ u, ∑ v ∈ univ.erase u, pairCost (t u) (t v)) ≤ 4 * ∑ u, cliqueCost (t u) := by
+    have total : ∑ h, freq t h = 5 := by
+      simp only [freq,card_filter]
+      rw [sum_comm]
+      simp
+    have sz : freq t 0 + freq t 1 + freq t 2 + freq t 3 = 5 := by
+      simpa [Fin.sum_univ_four,add_assoc] using total
+    let x (h : Fin 4) : Fin 6 := ⟨freq t h, by
+      have := card_le_card (filter_subset (fun i => t i = h) univ)
+      simpa only [freq,card_univ,Fintype.card_fin] using Nat.lt_succ_of_le this⟩
+    have proof := board (x 0) (x 1) (x 2) (x 3) sz
+    simp only [x, deepResidual, shortResidual, fullResidual] at proof
+    simp only [pairCost,sum_add_distrib,← mul_sum,row_cost]
+    simp_rw [sum_labels t]
+    simp [Fin.sum_univ_four, testCost, cliqueCost] at proof ⊢
+    linarith
+  have pairs_average {ι : Type u} (S : Finset ι) (t : ι → Fin 5 → Fin 4)
+      (deep : ∀ u v, u ≠ v → 0 ≤ ∑ i ∈ S,
+        pivotCost 0 (523/700) (3/14) 0 (t i u) (t i v))
+      (short : ∀ u v, u ≠ v → 0 ≤ ∑ i ∈ S,
+        pivotCost 1 (523/560) (6/13) (3/91) (t i u) (t i v))
+      (full : ∀ u v, u ≠ v → 0 ≤ ∑ i ∈ S,
+        pivotCost 2 1 (1/2) (1/26) (t i u) (t i v)) :
+      0 ≤ ∑ i ∈ S, ∑ u, cliqueCost (t i u) := by
+    have hpair (u v) (hne : u ≠ v) : 0 ≤ ∑ i ∈ S, pairCost (t i u) (t i v) := by
+      simp only [pairCost,sum_add_distrib,← mul_sum]
+      linarith [deep u v hne,short u v hne,full u v hne]
+    have pos : 0 ≤ ∑ u, ∑ v ∈ univ.erase u, ∑ i ∈ S, pairCost (t i u) (t i v) :=
+      sum_nonneg fun u _ => sum_nonneg fun v hv => hpair u v (ne_of_mem_erase hv).symm
+    have rearr : (∑ i ∈ S, ∑ u, ∑ v ∈ univ.erase u, pairCost (t i u) (t i v)) =
+        ∑ u, ∑ v ∈ univ.erase u, ∑ i ∈ S, pairCost (t i u) (t i v) := by
+      rw [sum_comm]
+      exact sum_congr rfl fun _ _ => sum_comm
+    have upper := sum_le_sum (s := S) (fun i _ => pairs_on_board (t i))
+    rw [rearr,← mul_sum] at upper
+    linarith
+  let label {α : Type u} [DecidableEq α] {a : ℕ} (A : Block α a) (H : Finset (Finset α)) (π : Equiv.Perm α) : Fin 4 :=
+    if (blockDeep A).map π.toEmbedding ∈ H then 0 else if (blockShort A).map π.toEmbedding ∈ H then 1
+    else if (blockFull A).map π.toEmbedding ∈ H then 2 else 3
+  have present_next {α : Type u} [DecidableEq α] {a : ℕ} (H : Finset (Finset α)) (X Y : Finset α)
+      (up : ∀ T ∈ H, T.card < a+2 → ∀ x : α, x ∉ T → insert x T ∈ H)
+      (sub : X ⊆ Y) (one : X.card+1=Y.card) (cap : Y.card ≤ a+2) (hit : X ∈ H) : Y ∈ H := by
+    have wrong : ¬ Y ⊆ X := by
+      intro back
+      have := card_le_card back
+      omega
+    obtain ⟨x,hy,hx⟩ := not_subset.mp wrong
+    have eq : insert x X=Y := eq_of_subset_of_card_le (insert_subset hy sub)
+      (by rw [card_insert_of_notMem hx,one])
+    rw [← eq]
+    exact up X hit (by omega) x hx
+  have monotone {α : Type u} [DecidableEq α] {a : ℕ} (A : Block α a) (H : Finset (Finset α)) (π : Equiv.Perm α)
+      (up : ∀ T ∈ H, T.card < a+2 → ∀ x : α, x ∉ T → insert x T ∈ H) :
+      ((blockDeep A).map π.toEmbedding ∈ H → (blockShort A).map π.toEmbedding ∈ H) ∧
+      ((blockShort A).map π.toEmbedding ∈ H → (blockFull A).map π.toEmbedding ∈ H) := by
+    constructor
+    · apply present_next H _ _ up (map_subset_map.mpr (deepSub A))
+      · simp [(deepCard A),(shortCard A)]
+      · simp [(shortCard A)]
+    · apply present_next H _ _ up (map_subset_map.mpr (shortSub A))
+      · simp [(shortCard A),(fullCard A)]
+      · simp [(fullCard A)]
+  have label_tests {α : Type u} [DecidableEq α] {a : ℕ} (A : Block α a) (H : Finset (Finset α)) (π : Equiv.Perm α)
+      (up : ∀ T ∈ H, T.card < a+2 → ∀ x : α, x ∉ T → insert x T ∈ H) :
+      ((label A) H π < 3 ↔ (blockFull A).map π.toEmbedding ∈ H) ∧
+      ((label A) H π < 2 ↔ (blockShort A).map π.toEmbedding ∈ H) ∧
+      ((label A) H π = 0 ↔ (blockDeep A).map π.toEmbedding ∈ H) := by
+    obtain ⟨ds,sf⟩ := (monotone A) H π up
+    by_cases d : (blockDeep A).map π.toEmbedding ∈ H
+    · simp [label,d,ds d,sf (ds d)]
+    by_cases s : (blockShort A).map π.toEmbedding ∈ H
+    · simp [label,d,s,sf s]
+    by_cases f : (blockFull A).map π.toEmbedding ∈ H <;> simp [label,d,s,f]
+  have label_eq_firstPresent {α : Type u} [DecidableEq α] {a : ℕ} [Fintype α] (A : Block α a) (H : Finset (Finset α))
+      (π : Equiv.Perm α) (i : Fin 3)
+      (up : ∀ T ∈ H, T.card < a+2 → ∀ x : α, x ∉ T → insert x T ∈ H) :
+      (label A) H π = i.castSucc ↔ π ∈ (firstPresent A) H i := by
+    obtain ⟨ds,sf⟩ := (monotone A) H π up
+    by_cases d : (blockDeep A).map π.toEmbedding ∈ H
+    · fin_cases i <;> simp [mem_firstPresent_zero,mem_firstPresent_one,mem_firstPresent_two,label,d,ds d,sf (ds d)]
+    by_cases s : (blockShort A).map π.toEmbedding ∈ H
+    · fin_cases i <;> simp [mem_firstPresent_zero,mem_firstPresent_one,mem_firstPresent_two,label,d,s,sf s]
+    by_cases f : (blockFull A).map π.toEmbedding ∈ H <;> fin_cases i <;> simp [mem_firstPresent_zero,mem_firstPresent_one,mem_firstPresent_two,label,d,s,f]
+  have sum_pivotCost  {α : Type u} [Fintype α] [DecidableEq α] {a : ℕ}
+      (A B : Block α a) (H : Finset (Finset α)) (i : Fin 3) (upper short deep : ℚ)
+      (up : ∀ T ∈ H, T.card < a+2 → ∀ x : α, x ∉ T → insert x T ∈ H) :
+      let F := (firstPresent A) H i
+      (∑ π : Equiv.Perm α, pivotCost i.castSucc upper short deep ((label A) H π) ((label B) H π)) =
+        upper*F.card - (joint F H (blockFull B) + short*joint F H (blockShort B) + deep*joint F H (blockDeep B)) := by
+    classical
+    let F := (firstPresent A) H i
+    have cell (π : Equiv.Perm α) :
+        pivotCost i.castSucc upper short deep ((label A) H π) ((label B) H π) =
+        if π ∈ F then upper - ((if (blockFull B).map π.toEmbedding ∈ H then 1 else 0) +
+          (if (blockShort B).map π.toEmbedding ∈ H then short else 0) +
+          (if (blockDeep B).map π.toEmbedding ∈ H then deep else 0)) else 0 := by
+      obtain ⟨lf,ls,ld⟩ := (label_tests B) H π up
+      simp only [pivotCost,testCost,F,(label_eq_firstPresent A) H π i up,lf,ls,ld]
+    simp_rw [cell]
+    rw [← sum_filter]
+    have reduce : (univ.filter fun π : Equiv.Perm α => π ∈ F)=F := by ext; simp
+    rw [reduce,sum_sub_distrib,sum_add_distrib,sum_add_distrib]
+    have count (X : Finset α) (c : ℚ) :
+        (∑ π ∈ F, if X.map π.toEmbedding ∈ H then c else 0)=(joint F H X : ℚ)*c := by
+      rw [← sum_filter]
+      simp [joint]
+    rw [count,count,count]
+    simp only [sum_const,nsmul_eq_mul,mul_one]
+    ring
+  have pivotCost_of_bounds  {α : Type u} [Fintype α] [DecidableEq α] {a : ℕ}
+      (A B : Block α a) (H : Finset (Finset α)) (dis : Disjoint (blockFull A) (blockFull B))
+      (i : Fin 3) (k z : ℕ) (upper short deep : ℚ)
+      (up : ∀ T ∈ H, T.card < a+2 → ∀ x : α, x ∉ T → insert x T ∈ H)
+      (sized : ∀ E ∈ H, E.Nonempty ∧ E.card ≤ a+2) (free : ¬ H.HasHypergraphMatching (k+1))
+      (bounds : let N := Fintype.card α-(a+i.val)
+        (Erdos1020.f (N+z) (a+2) k : ℚ) ≤ upper*N.choose (a+2) ∧
+        short*N.choose (a+2) ≤ (z : ℚ)*N.choose (a+1) ∧
+        deep*N.choose (a+2) ≤ (z.choose 2 : ℚ)*N.choose a) :
+      0 ≤ ∑ π : Equiv.Perm α, pivotCost i.castSucc upper short deep ((label A) H π) ((label B) H π) := by
+    let F := (firstPresent A) H i
+    let N := Fintype.card α-(a+i.val)
+    let C : ℚ := N.choose (a+2)
+    have out : (blockFull B) ⊆ (univ : Finset α) \ (layer A) i := fun _ hx =>
+      mem_sdiff.mpr ⟨mem_univ _,fun ha => disjoint_left.mp dis ((layer_sub A) i ha) hx⟩
+    have space : a+2 ≤ N := by
+      simpa only [(fullCard B),card_sdiff_of_subset (subset_univ _),card_univ,(card_layer A),N]
+        using card_le_card out
+    have cp : 0 < C := by
+      dsimp only [C]
+      exact_mod_cast Nat.choose_pos space
+    have raw : C*(joint F H (blockFull B)) + (N.choose (a+1) : ℚ)*(joint F H (blockShort B))*z +
+        (N.choose a : ℚ)*(joint F H (blockDeep B))*(z.choose 2) ≤ (F.card : ℚ)*Erdos1020.f (N+z) (a+2) k := by
+      dsimp only [C,N,F]
+      have h := block_transfer H A B dis i k z sized free
+      dsimp only at h
+      exact_mod_cast h
+    obtain ⟨hu,hs,hd⟩ := bounds
+    change (Erdos1020.f (N+z) (a+2) k : ℚ) ≤ upper*C at hu
+    change short*C ≤ (z : ℚ)*N.choose (a+1) at hs
+    change deep*C ≤ (z.choose 2 : ℚ)*N.choose a at hd
+    have paid : (joint F H (blockFull B) : ℚ) + short*joint F H (blockShort B) + deep*joint F H (blockDeep B) ≤
+        upper*F.card := by
+      apply (mul_le_mul_iff_of_pos_left cp).mp
+      nlinarith only [raw,mul_le_mul_of_nonneg_right hu (Nat.cast_nonneg F.card),
+        mul_le_mul_of_nonneg_right hs (Nat.cast_nonneg (joint F H (blockShort B))),
+        mul_le_mul_of_nonneg_right hd (Nat.cast_nonneg (joint F H (blockDeep B)))]
+    rw [sum_pivotCost A B H i upper short deep up]
+    exact sub_nonneg.mpr paid
+  let Bounds (r loss z : ℕ) (upper short deep : ℚ) : Prop :=
+    let u := 5*r+loss-1
+    (↑(max ((5*r-1).choose r) ((u+z).choose r - (u+z-4).choose r)) : ℚ) ≤
+        upper * u.choose r ∧
+      short * u.choose r ≤ (z : ℚ) * u.choose (r-1) ∧
+      deep * u.choose r ≤ (z.choose 2 : ℚ) * u.choose (r-2)
+  have scale {x y a b c d : ℕ} (pos : 0 < c)
+      (equal : x*c = y*d) (ratio : a*c ≤ b*d) : a*y ≤ b*x := by
+    by_contra! h
+    have h₁ := Nat.mul_lt_mul_of_pos_right h pos
+    have h₂ := Nat.mul_le_mul_left y ratio
+    have h₃ := congrArg (b * ·) equal
+    nlinarith only [h₁, h₂, h₃]
+  have removeLower (n r a b : ℕ) (h : a*(n+1) ≤ b*(n+1-r)) :
+      a*(n+1).choose r ≤ b*n.choose r :=
+    scale (by omega) (Nat.choose_mul_succ_eq n r) h
+  have removeUpper (n r a b : ℕ) (hr : r < n+1)
+      (h : a*(n+1-r) ≤ b*(n+1)) :
+      a*n.choose r ≤ b*(n+1).choose r :=
+    scale (by omega) (Nat.choose_mul_succ_eq n r).symm h
+  have lowerLayer (n r a b : ℕ) (hr : 0 < r) (hn : r ≤ n)
+      (h : a*(n-(r-1)) ≤ b*r) : a*n.choose r ≤ b*n.choose (r-1) := by
+    have eqn := (Nat.choose_succ_right_eq n (r-1)).symm
+    rw [show r-1+1 = r by omega] at eqn
+    exact scale (by omega) eqn h
+  have upperRows (n r : ℕ) (hr : 3 ≤ r) (hn : n+3 = 5*r) :
+      700 * max ((n+2).choose r) ((n+5).choose r - (n+1).choose r) ≤
+          523 * (n+4).choose r ∧
+      560 * max ((n+2).choose r) ((n+5).choose r - (n+1).choose r) ≤
+          523 * (n+3).choose r ∧
+      max ((n+2).choose r) ((n+4).choose r - n.choose r) ≤ (n+2).choose r := by
+    have d₁ := removeLower n r 10 13 (by omega)
+    have d₂ := removeLower (n+1) r 11 14 (by omega)
+    have d₃ := removeLower (n+2) r 4 5 (by omega)
+    have d₄ := removeLower (n+3) r 4 5 (by omega)
+    have d₅ := removeLower (n+4) r 4 5 (by omega)
+    have c₃ := removeUpper (n+2) r 5 4 (by omega) (by omega)
+    have c₄ := removeUpper (n+3) r 16 13 (by omega) (by omega)
+    simp only [Nat.add_assoc, Nat.reduceAdd] at d₂ d₃ d₄ d₅ c₃ c₄
+    exact ⟨by omega, by omega, by omega⟩
+  have lowerRows (n r : ℕ) (hr : 3 ≤ r) (hn : n+3 = 5*r) :
+      3*(n+4).choose r ≤ 14*(n+4).choose (r-1) ∧
+      3*(n+3).choose r ≤ 13*(n+3).choose (r-1) ∧
+      3*(n+3).choose r ≤ 91*(n+3).choose (r-2) ∧
+      (n+2).choose r ≤ 4*(n+2).choose (r-1) ∧
+      (n+2).choose r ≤ 26*(n+2).choose (r-2) := by
+    have short₁ := lowerLayer (n+4) r 3 14 (by omega) (by omega) (by omega)
+    have short₂ := lowerLayer (n+3) r 3 13 (by omega) (by omega) (by omega)
+    have short₃ := lowerLayer (n+2) r 1 4 (by omega) (by omega) (by omega)
+    have deep₂ := lowerLayer (n+3) (r-1) 1 7 (by omega) (by omega) (by omega)
+    have deep₃ := lowerLayer (n+2) (r-1) 2 13 (by omega) (by omega) (by omega)
+    rw [show r-1-1 = r-2 by omega] at deep₂ deep₃
+    exact ⟨short₁, short₂, by omega, by omega, by omega⟩
+  have allRows (r : ℕ) (hr : 3 ≤ r) :
+      Bounds r 2 1 (523/700) (3/14) 0 ∧
+      Bounds r 1 2 (523/560) (6/13) (3/91) ∧
+      Bounds r 0 2 1 (1/2) (1/26) := by
+    let n := 5*r-3
+    have hn : n+3 = 5*r := by dsimp [n]; omega
+    obtain ⟨upper₁, upper₂, upper₃⟩ := upperRows n r hr hn
+    obtain ⟨short₁, short₂, deep₂, short₃, deep₃⟩ := lowerRows n r hr hn
+    unfold Bounds
+    simp only [show 5*r+2-1 = n+4 by omega, show 5*r+1-1 = n+3 by omega,
+      Nat.add_zero, show 5*r-1 = n+2 by omega, show n+4+1 = n+5 by omega,
+      show n+2+2 = n+4 by omega,
+      show n+5-4 = n+1 by omega, show n+4-4 = n by omega]
+    simp only [show Nat.choose 1 2 = 0 by decide, show Nat.choose 2 2 = 1 by decide,
+      Nat.cast_zero, Nat.cast_one, Nat.cast_ofNat, one_mul, zero_mul, le_refl, and_true]
+    repeat' apply And.intro
+    all_goals try field_simp
+    all_goals norm_cast <;> omega
+  have row20 (r : ℕ) (hr : 3 ≤ r) : Bounds r 2 1 (523/700) (3/14) 0 :=
+    (allRows r hr).1
+  have row12 (r : ℕ) (hr : 3 ≤ r) : Bounds r 1 2 (523/560) (6/13) (3/91) :=
+    (allRows r hr).2.1
+  have row02 (r : ℕ) (hr : 3 ≤ r) : Bounds r 0 2 1 (1/2) (1/26) :=
+    (allRows r hr).2.2
+  have exists_blocks {α : Type u} [Fintype α] [DecidableEq α] (a : ℕ) (room : 5*(a+2) ≤ Fintype.card α) :
+      ∃ B : Fin 5 → Block α a, ∀ i j, i ≠ j → Disjoint (blockFull (B i)) (blockFull (B j)) := by
+    classical
+    obtain ⟨F,sz,apart⟩ := D_exists_blocks (α := α) 5 (a+2) room
+    have make (i : Fin 5) : ∃ B : Block α a, (blockFull B) = F i := by
+      obtain ⟨P,hp,cp⟩ := exists_subset_card_eq (s := F i) (n := a+1) (by rw [sz i i.isLt]; omega)
+      obtain ⟨T,ht,ct⟩ := exists_subset_card_eq (s := P) (n := a) (by omega)
+      exact ⟨⟨(T,P,F i),ht,hp,ct,cp,sz i i.isLt⟩,rfl⟩
+    choose B hb using make
+    exact ⟨B,fun i j h => by rw [hb i,hb j]; exact apart i i.isLt j j.isLt (Fin.val_ne_of_ne h)⟩
+  let density {α : Type u} [Fintype α] [DecidableEq α] (H : Finset (Finset α)) (j : ℕ) : ℚ :=
+    (((univ : Finset α).powersetCard j ∩ H).card : ℚ) / (Fintype.card α).choose j
+  let observed {α : Type u} [Fintype α] [DecidableEq α] (H : Finset (Finset α)) (B : Finset α) (π : Equiv.Perm α) : ℚ :=
+    if B.map π.toEmbedding ∈ H then 1 else 0
+  have sum_observed {α : Type u} [Fintype α] [DecidableEq α] (H : Finset (Finset α)) (B : Finset α) (j : ℕ) (sz : B.card = j) :
+      ∑ π : Equiv.Perm α, observed H B π = ((Fintype.card α).factorial : ℚ) * density H j := by
+    classical
+    let L := (univ : Finset α).powersetCard j ∩ H
+    let c := (univ.filter (fun π : Equiv.Perm α => B.map π.toEmbedding = B)).card
+    have hc := D_cnt_mul B B j sz sz
+    have count := D_cnt_family B L c fun T hT => D_cnt_eq B T B ((mem_powersetCard.mp (mem_inter.mp hT).1).2.trans sz.symm)
+    have membership (π : Equiv.Perm α) : B.map π.toEmbedding ∈ L ↔ B.map π.toEmbedding ∈ H := by
+      simp [L,sz]
+    simp_rw [membership] at count
+    have pos : 0 < (Fintype.card α).choose j := Nat.choose_pos (sz ▸ card_le_univ B)
+    have hcast : (c : ℚ) * (Fintype.card α).choose j = (Fintype.card α).factorial := by exact_mod_cast hc
+    have num : (∑ π : Equiv.Perm α, observed H B π) = (L.card : ℚ) * c := by
+      have cast := congrArg (fun n : ℕ => (n : ℚ)) count
+      simpa only [observed,card_filter,Nat.cast_sum,Nat.cast_ite,Nat.cast_one,Nat.cast_zero,Nat.cast_mul] using cast
+    rw [num,← hcast]
+    let C : ℚ := (Fintype.card α).choose j
+    have posQ : C ≠ 0 := by dsimp only [C]; exact_mod_cast pos.ne'
+    change (L.card : ℚ)*c = ((c : ℚ)*C)*(L.card/C)
+    calc
+      _ = ((L.card : ℚ)/C*C)*c := by rw [div_mul_cancel₀ _ posQ]
+      _ = _ := by ac_rfl
+  have density_of_score {α : Type u} [Fintype α] [DecidableEq α] {a : ℕ} (H : Finset (Finset α)) (B : Fin 5 → Block α a)
+      (t : Equiv.Perm α → Fin 5 → Fin 4)
+      (score : ∀ π i, cliqueCost (t π i) =
+        1 - observed H (blockFull (B i)) π - (2/5)*observed H (blockShort (B i)) π - (1/25)*observed H (blockDeep (B i)) π)
+      (nonneg : 0 ≤ ∑ π : Equiv.Perm α, ∑ i, cliqueCost (t π i)) :
+      density H (a+2) + (2/5)*density H (a+1) + (1/25)*density H a ≤ 1 := by
+    have per (i : Fin 5) : (∑ π : Equiv.Perm α, cliqueCost (t π i)) =
+        ((Fintype.card α).factorial : ℚ)*(1 - density H (a+2) -
+          (2/5)*density H (a+1) - (1/25)*density H a) := by
+      simp_rw [score]
+      simp only [sum_sub_distrib, sum_const, card_univ, Fintype.card_perm, nsmul_eq_mul,
+        mul_one, ← mul_sum, sum_observed H _ _ (fullCard (B i)), sum_observed H _ _ (shortCard (B i)),
+        sum_observed H _ _ (deepCard (B i))]
+      ring
+    rw [sum_comm] at nonneg
+    simp only [per,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul] at nonneg
+    have hpos : 0 < ((Fintype.card α).factorial : ℚ) := by exact_mod_cast Nat.factorial_pos _
+    have small : 0 ≤ (1 - density H (a+2) - (2/5)*density H (a+1) - (1/25)*density H a) := by
+      by_contra! neg
+      have := mul_neg_of_pos_of_neg hpos neg
+      linarith
+    linarith
+  have pays_of_density {α : Type u} [Fintype α] [DecidableEq α] (a q : ℕ) (size : Fintype.card α = 6*(a+2)-1) (tail : q ≤ 2)
+      (H : Finset (Finset α))
+      (bound : density H (a+2) + (2/5)*density H (a+1) + (1/25)*density H a ≤ 1) :
+      (∑ j ∈ range (a+2), (H.filter (fun T => T.card=j)).card*q.choose (a+2-j)) ≤
+        ((univ : Finset α).powersetCard (a+2) \ H).card := by
+    classical
+    let m := Fintype.card α
+    let b := m.choose
+    let u (j : ℕ) := ((univ : Finset α).powersetCard j ∩ H).card
+    have nz (j : ℕ) (hj : j ≤ a+2) : 0 < b j := Nat.choose_pos (by dsimp [m]; omega)
+    have top : b (a+2) = 5*b (a+1) := by
+      have h := Nat.choose_succ_right_eq m (a+1)
+      rw [show m-(a+1)=5*(a+2) by dsimp [m]; omega] at h
+      apply Nat.eq_of_mul_eq_mul_right (show 0 < a+2 by omega)
+      simpa only [b,mul_left_comm,mul_comm,mul_assoc] using h
+    have deep : 25*b a ≤ b (a+2) := by
+      have h := Nat.choose_succ_right_eq m a
+      rw [show m-a=5*(a+1)+6 by dsimp [m]; omega] at h
+      change b (a+1)*(a+1)=b a*(5*(a+1)+6) at h
+      have small : 5*b a ≤ b (a+1) := by
+        exact Nat.le_of_mul_le_mul_right
+          (show 5*b a*(a+1) ≤ b (a+1)*(a+1) by nlinarith) (by omega)
+      omega
+    have den (j : ℕ) (hj : j ≤ a+2) : density H j*(b j : ℚ) = u j := by
+      have h : (b j : ℚ) ≠ 0 := by exact_mod_cast (nz j hj).ne'
+      change (u j : ℚ)/(b j : ℚ)*b j = _
+      exact div_mul_cancel₀ _ h
+    have den0 : 0 ≤ density H a := by unfold density; positivity
+    have scaled := mul_le_mul_of_nonneg_right bound (show (0 : ℚ) ≤ b (a+2) by positivity)
+    have c₁ : (b (a+2) : ℚ) = 5*b (a+1) := by exact_mod_cast top
+    have c₂ : 25*(b a : ℚ) ≤ b (a+2) := by exact_mod_cast deep
+    have paid : u (a+2)+2*u (a+1)+u a ≤ b (a+2) := by
+      have ds := congrArg (density H (a+1) * ·) c₁
+      have dd := mul_le_mul_of_nonneg_left c₂ den0
+      have rat : (u (a+2) : ℚ)+2*u (a+1)+u a ≤ b (a+2) := by
+        linarith only [show _ from scaled,show _ from ds,show _ from dd,den a (by omega),
+          den (a+1) (by omega),den (a+2) le_rfl]
+      exact_mod_cast rat
+    have row (j) : (H.filter (fun T => T.card=j)).card = u j := by
+      congr 1
+      ext T
+      simp [and_comm]
+    have zeros : (∑ j ∈ range a, u j*q.choose (a+2-j)) = 0 := by
+      apply sum_eq_zero
+      intro j hj
+      have := mem_range.mp hj
+      simp [Nat.choose_eq_zero_of_lt (show q < a+2-j by omega)]
+    have hq₂ : q.choose 2 ≤ 1 := by simpa using Nat.choose_le_choose 2 tail
+    have deepPaid := Nat.mul_le_mul_left (u a) hq₂
+    have shortPaid := Nat.mul_le_mul_left (u (a+1)) tail
+    have split := card_sdiff_add_card_inter ((univ : Finset α).powersetCard (a+2)) H
+    rw [card_powersetCard,card_univ] at split
+    change _ + u (a+2) = b (a+2) at split
+    simp only [row,sum_range_succ,zeros,zero_add,show a+2-a=2 by omega,
+      show a+2-(a+1)=1 by omega,Nat.choose_one_right]
+    omega
+  let Smaller (r : ℕ) : Prop :=
+    ∀ n, n = 5*r+1 ∨ n = 5*r+2 →
+      Erdos1020.f n r 5 ≤ max ((5*r-1).choose r) (n.choose r - (n-4).choose r)
+  have five_pays {α : Type u} [Fintype α] [DecidableEq α] (a q : ℕ) (ha : 1 ≤ a)
+      (size : Fintype.card α = 6*(a+2)-1) (tail : q ≤ 2) (H : Finset (Finset α))
+      (sized : ∀ E ∈ H, E.Nonempty ∧ E.card ≤ a+2)
+      (free : ¬ H.HasHypergraphMatching 6)
+      (up : ∀ T ∈ H, T.card < a+2 → ∀ x : α, x ∉ T → insert x T ∈ H)
+      (smaller : Smaller (a+2)) :
+      (∑ j ∈ range (a+2), (H.filter (fun T => T.card=j)).card*q.choose (a+2-j)) ≤
+        ((univ : Finset α).powersetCard (a+2) \ H).card := by
+    classical
+    obtain ⟨B,dis⟩ := exists_blocks a (α := α) (by omega)
+    let t (π : Equiv.Perm α) (i : Fin 5) := (label (B i)) H π
+    have score (π : Equiv.Perm α) (i : Fin 5) : cliqueCost (t π i) =
+        1 - observed H (blockFull (B i)) π - (2/5)*observed H (blockShort (B i)) π - (1/25)*observed H (blockDeep (B i)) π := by
+      obtain ⟨f,s,d⟩ := (label_tests (B i)) H π up
+      dsimp only [t]
+      simp only [cliqueCost,observed,← f,← s,← d]
+      generalize (label (B i)) H π = l
+      fin_cases l <;> decide +kernel
+    have localPair (i : Fin 3) (z loss : ℕ) (upper short deep : ℚ)
+        (arith : i.val+loss=2) (ground : loss+z=2 ∨ loss+z=3)
+        (bounds : Bounds (a+2) loss z upper short deep)
+        (u v : Fin 5) (ne : u ≠ v) :
+        0 ≤ ∑ π : Equiv.Perm α, pivotCost i.castSucc upper short deep (t π u) (t π v) := by
+      apply pivotCost_of_bounds (B u) (B v) H (dis u v ne) i 5 z upper short deep up sized free
+      let n := 5*(a+2)+loss-1
+      have core : Fintype.card α-(a+i.val)=n := by dsimp [n]; omega
+      have ext := smaller (n+z) (by dsimp [n]; omega)
+      have extQ : (Erdos1020.f (n+z) (a+2) 5 : ℚ) ≤
+          max ((5*(a+2)-1).choose (a+2)) ((n+z).choose (a+2) - (n+z-4).choose (a+2) : ℕ) := by
+        exact_mod_cast ext
+      obtain ⟨hu,hs,hd⟩ := bounds
+      dsimp only
+      rw [core]
+      constructor
+      · exact extQ.trans (by simpa only [Nat.cast_max] using hu)
+      · simpa only [show a+2-1=a+1 by omega,show a+2-2=a by omega] using And.intro hs hd
+    apply pays_of_density a q size tail H
+    apply density_of_score H B t score
+    apply pairs_average (univ : Finset (Equiv.Perm α)) t
+    · exact localPair 0 1 2 _ _ _ (by decide) (by decide) (row20 _ (by omega))
+    · exact localPair 1 2 1 _ _ _ (by decide) (by decide) (row12 _ (by omega))
+    · exact localPair 2 2 0 _ _ _ (by decide) (by decide) (row02 _ (by omega))
+  exact five_pays a₀ q₀ ha₀ size₀ tail₀ H₀ sized₀ free₀ up₀ smaller₀
+
+theorem five_on {α : Type*} [DecidableEq α] (B : Finset α) (a q : ℕ)
+    (ha : 1 ≤ a) (tail : q ≤ 2) (size : B.card=6*(a+2)-1) (H : Finset (Finset α))
+    (sized : ∀ T ∈ H, T ⊆ B ∧ T.Nonempty ∧ T.card ≤ a+2)
+    (free : ¬ H.HasHypergraphMatching 6)
+    (up : ∀ T ∈ H, T.card < a+2 → ∀ x ∈ B, x ∉ T → insert x T ∈ H)
+    (smaller : (∀ n, n = 5*(a+2)+1 ∨ n = 5*(a+2)+2 → Erdos1020.f n (a+2) 5 ≤ max ((5*(a+2)-1).choose (a+2)) (n.choose (a+2) - (n-4).choose (a+2)))) :
+    (∑ j ∈ range (a+2), (H.filter (fun T => T.card=j)).card*q.choose (a+2-j)) ≤
+      (B.powersetCard (a+2) \ H).card := by
+  classical
+  let e : ↥B ↪ α := Function.Embedding.subtype _
+  let lift : Finset ↥B ↪ Finset α := (mapEmbedding e).toEmbedding
+  let G := univ.filter (fun A : Finset ↥B => lift A ∈ H)
+  have eqH : G.map lift = H := by
+    ext A
+    constructor
+    · rintro h
+      obtain ⟨T,hT,rfl⟩ := mem_map.mp h
+      exact (mem_filter.mp hT).2
+    · intro h
+      have eq : lift (A.subtype (· ∈ B)) = A := subtype_map_of_mem (sized A h).1
+      exact mem_map.mpr ⟨_,mem_filter.mpr ⟨mem_univ _,by rwa [eq]⟩,eq⟩
+  have eqL (j : ℕ) : (G.filter (fun T => T.card=j)).map lift = H.filter (fun T => T.card=j) := by
+    rw [← eqH,filter_map]
+    simp [lift]
+  have ground : (univ : Finset ↥B).map e = B := by
+    ext x
+    exact ⟨fun h => by obtain ⟨y,_,rfl⟩ := mem_map.mp h; exact y.property,
+      fun h => mem_map.mpr ⟨⟨x,h⟩,mem_univ _,rfl⟩⟩
+  have holes : (((univ : Finset ↥B).powersetCard (a+2) \ G).map lift) = B.powersetCard (a+2) \ H := by
+    rw [Finset.map_sdiff,eqH]
+    exact congrArg (· \ H) ((powersetCard_map e (a+2) univ).symm.trans (by rw [ground]))
+  have szG (T) (h : T ∈ G) : T.Nonempty ∧ T.card ≤ a+2 := by
+    have hs := (sized _ (mem_filter.mp h).2).2
+    simpa [lift] using hs
+  have freeG : ¬ G.HasHypergraphMatching 6 := by
+    rintro ⟨M,sub,card,dis⟩
+    apply free
+    refine ⟨M.map lift,eqH ▸ map_subset_map.mpr sub,card_map _ |>.trans card,?_⟩
+    intro X hx Y hy ne
+    obtain ⟨T,ht,rfl⟩ := mem_map.mp hx
+    obtain ⟨D,hd,rfl⟩ := mem_map.mp hy
+    exact (disjoint_map e).mpr (dis ht hd (fun h => ne (congrArg lift h)))
+  have grow (T) (ht : T ∈ G) (hc : T.card < a+2) (x : ↥B) (hx : x ∉ T) : insert x T ∈ G := by
+    apply mem_filter.mpr ⟨mem_univ _,?_⟩
+    change (insert x T).map e ∈ H
+    rw [map_insert]
+    exact up (T.map e) (mem_filter.mp ht).2 (by simpa using hc) (e x) x.property
+      (fun h => hx (by simpa using h))
+  have paid := five_pays a q ha (by simpa using size) tail G szG freeG grow smaller
+  have rows (j : ℕ) : (H.filter (fun T => T.card=j)).card = (G.filter (fun T => T.card=j)).card := by
+    rw [← eqL j,card_map]
+  simpa only [rows,← holes,card_map] using paid
+
+theorem ordinary {n r : ℕ} (hr : 3 ≤ r) (lo : 6*r ≤ n) (hi : n ≤ 6*r+1)
+    (smaller : (∀ n, n = 5*r+1 ∨ n = 5*r+2 → Erdos1020.f n r 5 ≤ max ((5*r-1).choose r) (n.choose r - (n-4).choose r))) : Erdos1020.f n r 6 = (6*r-1).choose r := by
+  classical
+  obtain ⟨a,rfl⟩ : ∃ a, r=a+2 := ⟨r-2,by omega⟩
+  apply le_antisymm
+  · apply CrossoverTrace.f_le_of_weighted_trace hr (by decide) (by omega)
+    intro B G size ranks up free
+    let q := n-B.card
+    have size' : B.card = 6*(a+2)-1 := by omega
+    have paid := five_on B a q (by omega) (by dsimp [q]; omega) size' G ranks free up smaller
+    have split := StarDescent.proper_layers G (a+2+1) (fun j => q.choose (a+2-j))
+    have allRows : G.filter (fun T => T.card < a+2+1) = G :=
+      filter_eq_self.mpr fun T ht => Nat.lt_succ_of_le (ranks T ht).2.2
+    have last : G.filter (fun T => T.card=a+2) = B.powersetCard (a+2) ∩ G := by
+      ext T
+      simp only [mem_filter,mem_inter,mem_powersetCard]
+      exact ⟨fun h => ⟨⟨(ranks T h.1).1,h.2⟩,h.1⟩,fun h => ⟨h.2,h.1.2⟩⟩
+    rw [allRows,sum_range_succ,last,Nat.sub_self,Nat.choose_zero_right,Nat.mul_one] at split
+    have both := card_sdiff_add_card_inter (B.powersetCard (a+2)) G
+    rw [card_powersetCard,size'] at both
+    change (∑ T ∈ G, q.choose (a+2-T.card)) ≤ _
+    omega
+  · simpa only [Nat.mul_comm (a+2) 6] using
+      OMA.R_Erdos1020_erdos_1020_R3.Boundary.part1 n (a+2) 6 (by omega) (by decide) (by omega)
+
+end CompletedResiduals.FiveBlocks
+
+
 /-- Only a wide family with three disjoint punctures needs to pay the proper
 completion weight at the final strictly clique-dominated ground size. -/
-def H1 : Prop := ∀ r s n : ℕ, 3 ≤ r → 4 ≤ s → r*(s+1) < n → n < r*(s+1)+s/2 →
+def H1 : Prop := ∀ r s n : ℕ, 3 ≤ r → 4 ≤ s → s ≠ 5 → r*(s+1) < n → n < r*(s+1)+s/2 →
   n.choose r-(n-s).choose r < (r*(s+1)-1).choose r →
   (r*(s+1)-1).choose r ≤ (n+1).choose r-(n+1-s).choose r →
   ∀ (B : Finset (Fin n)) (A P D : Finset (Finset (Fin n))), B.card=r*(s+1)-1 →
@@ -4215,12 +5041,23 @@ theorem main : H1 → H2 → type_of% @Erdos1020.erdos_1020 := by
         have rkm : r*(s+1) < m := by dsimp [m]; omega
         have lim : m<r*(s+1)+s/2 := by dsimp [m]; omega
         have many : 4 ≤ s := by omega
+        by_cases five : s=5
+        · subst s
+          have smallFive : (∀ n, n = 5*r+1 ∨ n = 5*r+2 → Erdos1020.f n r 5 ≤ max ((5*r-1).choose r) (n.choose r - (n-4).choose r)) := by
+            intro w hw
+            have hw' : r*5-1 ≤ w := by rcases hw with h | h <;> omega
+            have h := (smaller 5 (by decide) (by decide) r hr w hw').le
+            have w5 : 5 ≤ w := by rcases hw with h | h <;> omega
+            simpa only [Nat.mul_comm r 5,show w-5+1=w-4 by omega] using h
+          simpa only [Nat.reduceAdd,Nat.mul_comm r 6] using
+            (CompletedResiduals.FiveBlocks.ordinary (n := m) hr (by omega)
+              (by omega) smallFive).le
         apply from_rows hr hs rkm.le before.le
         intro B A P D core hA hP matchA crit extP spec
         dsimp only
         intro ranks up free pen wide
         by_cases triple : P.HasHypergraphMatching 3
-        · have charge := cliqueCount r s m hr many rkm lim before after' B A P D core hA hP
+        · have charge := cliqueCount r s m hr many five rkm lim before after' B A P D core hA hP
             matchA crit extP spec free triple wide
           have split := sum_full_proper B A D hA (fun T h => ((spec T).mp h).2.1) (m-B.card)
           have size := card_sdiff_add_card_eq_card hA
