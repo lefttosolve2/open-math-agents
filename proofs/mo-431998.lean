@@ -4,10 +4,7 @@ open OMA.S_mo_431998
 private def aff (a b : ℝ) (z : P) : P := a • z + ((b,0) : P)
 private lemma good (a b : ℝ) (ha : a ≠ 0) : Sym (aff a b) := by
   refine ⟨by unfold aff; fun_prop, ⟨aff a⁻¹ (-b/a), by unfold aff; fun_prop, ?_, ?_⟩, ?_⟩
-  · intro z
-    ext <;> simp [aff, div_eq_mul_inv, ha] <;> field_simp <;> ring
-  · intro z
-    ext <;> simp [aff, div_eq_mul_inv, ha] <;> field_simp <;> ring
+  iterate 2 · intro z; ext <;> simp [aff, div_eq_mul_inv, ha] <;> field_simp <;> ring
   · intro z p
     refine ⟨a, ha, ?_⟩
     let v : P := (1,p)
