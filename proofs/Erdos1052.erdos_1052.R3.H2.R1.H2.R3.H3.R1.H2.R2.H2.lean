@@ -167,59 +167,11 @@ theorem char (n : ℕ) :
     have := sum_proper_add hn
     omega
 
-
-
-
-
-
-
-
-
-
-
-
-theorem prod_eq : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
-    ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n :=
-  fun n hn => ((char n).mp hn).2
-
 end LB1uni
 
 namespace LB1k2b
 
-theorem dvd_odd : ∀ n : ℕ, 1 ≤ n.factorization 2 →
-    ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n →
-    2 ^ n.factorization 2 + 1 ∣ n / 2 ^ n.factorization 2 := by
-  intro n ha h
-  have hn : n ≠ 0 := by
-    rintro rfl
-    simp at ha
-  have h2 : 2 ∈ n.primeFactors := by
-    rw [Nat.mem_primeFactors]
-    refine ⟨Nat.prime_two, ?_, hn⟩
-    by_contra hd
-    rw [Nat.factorization_eq_zero_of_not_dvd hd] at ha
-    omega
-  have hsplit := Finset.mul_prod_erase n.primeFactors
-    (fun p => 1 + p ^ n.factorization p) h2
-  rw [h] at hsplit
-  set a := n.factorization 2 with ha'
-  have hn2 : 2 ^ a * (n / 2 ^ a) = n := Nat.ordProj_mul_ordCompl_eq_self n 2
-  set m := n / 2 ^ a with hm
-  have hdvd : (2 ^ a + 1) ∣ 2 ^ (a + 1) * m := by
-    refine ⟨∏ x ∈ n.primeFactors.erase 2, (1 + x ^ n.factorization x), ?_⟩
-    have : 2 ^ (a + 1) * m = 2 * n := by
-      rw [← hn2]; ring
-    rw [this, ← hsplit]
-    ring
-  have hodd : Odd (2 ^ a + 1) := by
-    apply Even.add_one
-    exact (Nat.even_pow.mpr ⟨even_two, by omega⟩)
-  have hcop : Nat.Coprime (2 ^ a + 1) (2 ^ (a + 1)) :=
-    Nat.Coprime.pow_right _ hodd.coprime_two_right
-  exact hcop.dvd_of_dvd_mul_left hdvd
-
 end LB1k2b
-
 
 theorem char2 : ∀ n : ℕ, Erdos1052.IsUnitaryPerfect n →
     0 < n ∧ ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n :=
