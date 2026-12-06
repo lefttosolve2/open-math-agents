@@ -1,0 +1,25 @@
+{
+  "id": "haar-basis-entropic-uncertainty-limit",
+  "title": "Does the mean minimum entropy for two Haar-related bases have a limiting deficit?",
+  "statement": "For each integer $N\\ge 1$, draw $U$ from the normalized Haar measure on $\\mathrm U(N)$. For a unit vector $z\\in\\mathbb C^N$, set $p_i(z)=|z_i|^2$ and $q_i(U,z)=|(Uz)_i|^2$. Let $H(a)=-\\sum_{i=1}^N a_i\\log a_i$ use natural logarithms and $0\\log 0=0$. Define $D_N(U)=\\min_{\\|z\\|_2=1}[H(p(z))+H(q(U,z))]$. Does the sequence $\\log N-\\mathbb E_U[D_N(U)]$ converge to a finite real limit as $N\\to\\infty$?",
+  "why_open": "Adamczak, Latała, Puchała and Życzkowski write, “It is natural to conjecture that” the limit in Eq. (84) exists. Their Theorem 15 bounds the deficit between dimension-independent constants with probability tending to one. Tight Entropic Uncertainty Relations (2026) gives bounds for a specified pair of observables and illustrates them numerically for Haar-related bases in Figure 1. I found no result establishing convergence of this Haar-averaged deficit.",
+  "references": [
+    "https://doi.org/10.1063/1.4944425",
+    "https://chaos.if.uj.edu.pl/~karol/pdf/ALPZ16.pdf#page=16",
+    "https://arxiv.org/abs/2605.01832"
+  ],
+  "fields": [
+    "Quantum Information",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib. Define the minimum as the real infimum over the unit sphere, and the expectation as the integral against the Borel probability measure invariant under left multiplication on the unitary group. Check existence of a finite limit (or its negation) for the sequence of real deficits. Compactness of the sphere and continuity of entropy with the zero convention give attainment.",
+  "authors": [
+    "Radosław Adamczak",
+    "Rafał Latała",
+    "Zbigniew Puchała",
+    "Karol Życzkowski"
+  ],
+  "year": 2016,
+  "proposer": "rpinho"
+}
