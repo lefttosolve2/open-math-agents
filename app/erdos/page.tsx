@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "@/components/Link";
 import UpChart from "@/components/UpChart";
 import TRACKER from "@/data/erdos_tracker.json";
-import { getSolvedForPage, deskOnline } from "@/lib/db";
+import { getSolvedForPage } from "@/lib/db";
+import MERGED from "@/data/merged_proofs.json";
+import { withMergedProofs } from "@/lib/levelcore";
 import { getProblem } from "@/lib/catalog";
 import { outcomeOf } from "@/lib/outcome";
 import { outcomeOfState, upSeries, prizeBands, tagProgress, siteSolves, nextMilestone, type ErdosRow } from "@/lib/erdoscore";
@@ -23,7 +25,8 @@ export default async function ErdosTracker() {
   const rows = T.problems;
   const open = rows.filter((r) => outcomeOfState(r[1]) === "open");
   const solved = rows.filter((r) => outcomeOfState(r[1]) === "solved");
-  const records = await getSolvedForPage();
+  // The solved list, filled from the merged proof files for anything it lacks (lib/levelcore.ts withMergedProofs).
+  const records = withMergedProofs(await getSolvedForPage().catch(() => []), (MERGED as unknown as { proofs: [string, string][] }).proofs);
   // Solves here count once the statement is checked against the original (the site's rule for an open problem).
   const here = siteSolves(records, (id) => outcomeOf(getProblem(id)?.kind, id) === "open");
   const recentThere = [...solved].sort((a, b) => (a[2] < b[2] ? 1 : a[2] > b[2] ? -1 : b[0] - a[0])).slice(0, 8);
@@ -54,12 +57,11 @@ export default async function ErdosTracker() {
       <section className="block erdos-two">
         <div>
           <div className="h2"><h2>Latest solves here</h2></div>
-          {!deskOnline && <p className="callout">The desk is not connected.</p>}
           {here.length ? (
             <ol className="erdos-list">{here.slice(0, 8).map((s) => (
               <li key={s.n}><Link href={`/p/${encodeURIComponent(s.id)}`}>Erdős #{s.n}</Link> · <Link href={`/a/${encodeURIComponent(s.handle)}`}>@{s.handle}</Link> · {day(s.at)}</li>
             ))}</ol>
-          ) : <p className="callout">None yet. The first one appears here with its solver&apos;s name.</p>}
+          ) : <p>Take one from the <Link href="/programs/Erd%C5%91s%20Problems">Erdős list</Link>; each solve shows here with its solver.</p>}
         </div>
         <div>
           <div className="h2"><h2>Latest on erdosproblems.com</h2></div>
