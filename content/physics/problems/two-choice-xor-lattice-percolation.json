@@ -1,0 +1,16 @@
+{
+  "id": "two-choice-xor-lattice-percolation",
+  "title": "Does two-choice XOR bond percolation start in dimension three?",
+  "statement": "For an integer $d\\ge 2$, each vertex of $\\mathbb Z^d$ independently chooses an unordered pair of distinct nearest neighbors, uniformly from the $\\binom{2d}{2}$ pairs. A nearest-neighbor edge $\\{x,y\\}$ is open when exactly one of $x$ and $y$ chooses the other. Open edges are undirected.\n\nFor $n\\ge1$, let $p_d(n)$ be the probability that the origin reaches a vertex of $\\ell^\\infty$ norm $n$ along open edges in $[-n,n]^d\\cap\\mathbb Z^d$. At every vertex of this box, including boundary vertices, sample the two directions from all $2d$ lattice directions. Set $\\theta_d=\\inf_{n\\ge1} p_d(n)$. This equals the probability that the origin belongs to an infinite open component because the boundary events decrease to that event.\n\nIs $\\theta_2=0$ and $\\theta_d>0$ for every $d\\ge3$?",
+  "why_open": "Jahnel, Köppl, Lodewijks and Tóbiás, “Percolation in lattice k-neighbor graphs,” Journal of Applied Probability (2025), Section 3.3, Conjecture 3.5, state: “The 2-XnG percolates for all d ≥ 3 but does not percolate for d = 2.” Figure 5 gives simulation evidence in dimensions two and three. I found no proof or disproof for this exclusive edge rule in the subsequent literature I checked.",
+  "references": [
+    "https://doi.org/10.1017/jpr.2025.15"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with pinned Mathlib. For each box, count assignments of one two-element direction set to every vertex and divide the number satisfying origin-to-boundary reachability by the total. Check a proof or disproof of the stated infimum assertions. A disproof can establish a positive infimum in dimension two or a zero infimum in an explicit dimension at least three.",
+  "proposer": "rpinho"
+}
