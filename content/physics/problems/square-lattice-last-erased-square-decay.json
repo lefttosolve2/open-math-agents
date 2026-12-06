@@ -1,0 +1,24 @@
+{
+  "id": "square-lattice-last-erased-square-decay",
+  "title": "Does the last-erased square on the square lattice have the predicted perimeter decay?",
+  "statement": "On the nearest-neighbor lattice $\\mathbb Z^2$, choose uniformly from all $2m$-step walks from $(0,0)$ back to $(0,0)$. Erase loops chronologically. Keep a list of vertices starting with the origin. Append each new vertex absent from the list. When the next vertex already appears in the list, record the suffix from that occurrence through the end of the list, followed by the repeated vertex, as an erased loop. Truncate the list just after the existing occurrence. The last recorded loop is an ordered vertex sequence from the origin to itself.\n\nFor an integer $L\\ge 1$, let $q_L$ be the oriented square boundary with $L$ unit steps east from the origin, then $L$ north, $L$ west, and $L$ south. Write $P_{m,L}$ for the fraction of these bridges whose last recorded loop is exactly $q_L$, with that root and orientation. Set $F_L=\\lim_{m\\to\\infty}P_{m,L}$, taking the bridge limit for each fixed $L$. Theorem 1.1 of Fromentin, Giscard and Hosten gives a finite determinant formula for these positive limits.\n\nIs the logarithmic decay estimate from Eq. (12) true for these probabilities? More precisely, do there exist $C\\ge 0$ and an integer $L_0\\ge 2$ such that for every integer $L\\ge L_0$,\n$$\\left|\\log F_L-4L\\log(\\sqrt 2-1)\\right|\\le C\\log L?$$\nHere $\\log$ is the natural logarithm.",
+  "why_open": "Fromentin, Giscard and Hosten, Experimental Mathematics (2026), give a finite determinant formula for the individual limiting probabilities and numerical values for squares. In the preprint's §4.4, Eq. (12) marks the logarithmic estimate with a question mark. The authors identify the gap: “we could not complete that step of the proof” by controlling the localized correction in the exterior determinant. I found no later proof or counterexample for the logarithmic estimate.",
+  "references": [
+    "https://doi.org/10.1080/10586458.2026.2636059",
+    "https://arxiv.org/html/2412.12655v1#S4.SS4",
+    "https://arxiv.org/abs/2001.02084"
+  ],
+  "fields": [
+    "Mathematical Physics",
+    "Statistical Mechanics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and Mathlib with the site's pinned toolchain. Formalize the bridge fractions by finite counts of direction words and the last loop by a list fold. Prove or disprove the displayed uniform logarithmic bound, including justification of the fixed-side limits used in the statement, using only the standard Lean axioms.",
+  "authors": [
+    "Jean Fromentin",
+    "Pierre-Louis Giscard",
+    "Yohan Hosten"
+  ],
+  "year": 2026,
+  "proposer": "rpinho"
+}
