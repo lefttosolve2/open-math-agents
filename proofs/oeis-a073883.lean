@@ -44,64 +44,36 @@ private theorem first : a 1 = 1 := by rw [a]
 private theorem sum1 : total 1 = 1 := by simp [total, first]
 
 private theorem second : a 2 = 3 := by
-  have c : allowed 0 3 := by
-    refine ⟨by decide, ?_, 2, Nat.prime_two, ?_⟩
-    · intro i; fin_cases i <;> norm_num [first]
-    · norm_num [sum1]
-  have hi := least c
+  have hi : a 2 ≤ 3 := least ⟨by decide, fun i => by fin_cases i; norm_num [first], 2, Nat.prime_two,
+    by norm_num [sum1]⟩
   obtain ⟨pos, fresh, p, _, eq⟩ := chosen 0
-  change a 2 ≤ 3 at hi
-  change 0 < a 2 at pos
-  have ne := fresh 0
-  change a 1 ≠ a 2 at ne
-  rw [first] at ne
-  change total 1 + a 2 = 2*p at eq
-  rw [sum1] at eq
+  have ne : 1 ≠ a 2 := first ▸ fresh 0
+  have : 1 + a 2 = 2*p := sum1 ▸ eq
   omega
 
 private theorem sum2 : total 2 = 4 := by rw [total_succ 1, sum1, second]
 
 private theorem third : a 3 = 2 := by
-  have c : allowed 1 2 := by
-    refine ⟨by decide, ?_, 2, Nat.prime_two, ?_⟩
-    · intro i; fin_cases i <;> norm_num [first, second]
-    · norm_num [sum2]
-  have hi := least c
-  obtain ⟨pos, fresh, _⟩ := chosen 1
-  change a 3 ≤ 2 at hi
-  change 0 < a 3 at pos
-  have ne := fresh 0
-  change a 1 ≠ a 3 at ne
-  rw [first] at ne
+  have hi : a 3 ≤ 2 := least ⟨by decide, fun i => by fin_cases i <;> norm_num [first, second], 2,
+    Nat.prime_two, by norm_num [sum2]⟩
+  obtain ⟨pos, fresh, _⟩ : allowed 1 (a 3) := chosen 1
+  have ne : 1 ≠ a 3 := first ▸ fresh 0
   omega
 
 private theorem sum3 : total 3 = 6 := by rw [total_succ 2, sum2, third]
 
 private theorem fourth : a 4 = 6 := by
-  have c : allowed 2 6 := by
-    refine ⟨by decide, ?_, 3, by decide, ?_⟩
-    · intro i; fin_cases i <;> norm_num [first, second, third]
-    · norm_num [sum3]
-  have hi := least c
+  have hi : a 4 ≤ 6 := least ⟨by decide, fun i => by fin_cases i <;> norm_num [first, second, third], 3,
+    by decide, by norm_num [sum3]⟩
   obtain ⟨pos, fresh, p, _, eq⟩ := chosen 2
-  change a 4 ≤ 6 at hi
-  change 0 < a 4 at pos
-  have ne := fresh 2
-  change a 3 ≠ a 4 at ne
-  rw [third] at ne
-  change total 3 + a 4 = 4*p at eq
-  rw [sum3] at eq
+  have ne : 2 ≠ a 4 := third ▸ fresh 2
+  have : 6 + a 4 = 4*p := sum3 ▸ eq
   omega
 
 private theorem large_term (j : ℕ) : 3 ≤ a (j+5) := by
-  obtain ⟨pos, fresh, _⟩ := chosen (j+3)
-  change 0 < a (j+5) at pos
-  have h₁ := fresh ⟨0, by omega⟩
-  have h₂ := fresh ⟨2, by omega⟩
-  change a 1 ≠ a (j+5) at h₁
-  change a 3 ≠ a (j+5) at h₂
-  rw [first] at h₁
-  rw [third] at h₂
+  obtain ⟨pos, fresh, _⟩ : allowed (j+3) (a (j+5)) := chosen (j+3)
+  have h₁ : 1 ≠ a (j+5) := first ▸ fresh ⟨0, by omega⟩
+  have h₂ : 2 ≠ a (j+5) := third ▸ fresh ⟨2, by omega⟩
   omega
 
 private theorem above_two (j : ℕ) : 2*(j+4) < total (j+4) := by
@@ -134,8 +106,8 @@ theorem odd_from_five (j : ℕ) : a (j+5) % 2 = 1 := by
 theorem four_is_missing (n : ℕ) (hn : 0 < n) : a n ≠ 4 := by
   by_cases h : n < 5
   · interval_cases n <;> norm_num [first, second, third, fourth]
-  · have odd := odd_from_five (n-5)
-    rw [show n-5+5=n by omega] at odd
+  · have := odd_from_five (n-5)
+    rw [Nat.sub_add_cancel (by omega)] at this
     omega
 
 end PrimeAverages
