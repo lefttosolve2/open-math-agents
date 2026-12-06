@@ -1,0 +1,17 @@
+{
+  "id": "dyadic-mandelbrot-percolation-thresholds",
+  "title": "Do the dust and crossing thresholds coincide in three-dimensional dyadic Mandelbrot percolation?",
+  "statement": "Start from the closed unit cube. Divide each retained cube into eight closed dyadic children and retain each child independently with probability $p\\in[0,1]$. Let $F_n$ be the union at depth $n$, with $F_0=[0,1]^3$, and let $F=\\bigcap_{n\\ge0} F_n$. Define $p_d$ as the infimum of the parameters $p$ for which $F$ has a connected component containing two distinct points with positive probability. Define $p_c$ as the infimum of the parameters $p$ for which $F$ has a connected component meeting both faces $x_1=0$ and $x_1=1$ with positive probability. Is $p_d=p_c$?\n\nFor a finite-sum formulation, assign independent Bernoulli($p$) marks to all potential child cubes at depths 1 through $n$. A depth-$n$ cube survives if all marks on its ancestral line are 1. Join surviving depth-$n$ cubes when their closed cubes intersect, including contact at an edge or vertex. Let $q_n(p)$ be the probability that a graph component meets both faces and let $r_{n,m}(p)$ be the probability that a graph component's union has sup-norm diameter at least $1/m$, for a positive integer $m$. The two probabilities are finite sums over subsets $S$ of the $T_n=\\sum_{k=1}^n 8^k$ marks, with weight $p^{|S|}(1-p)^{T_n-|S|}$. A chain joining cube indices $a,b\\in\\{0,\\dots,2^n-1\\}^3$ witnesses the diameter event if $m(b_j+1-a_j)\\ge 2^n$ for some coordinate $j$, where a chain may consist of one cube. Then $p_c=\\inf\\{p\\in[0,1]:\\inf_n q_n(p)>0\\}$ and $p_d=\\inf\\{p\\in[0,1]:\\exists m\\ge1,\\inf_n r_{n,m}(p)>0\\}$. For each fixed event the qualifying components at successive depths form a finitely branching tree under containment. A nested sequence has a compact connected intersection that still meets both faces or still has diameter at least $1/m$, respectively.",
+  "why_open": "Kolossváry and Troscheit, Recent Progress on Fractal Percolation, Conjecture 7.2: “For Mandelbrot percolation with parameters $N\\geq 2$ and $d\\geq 1$, we have $p_d=p_c$.” This proposal fixes $N=2$ and $d=3$. Broman and Camia, Theorem 4.3, prove equality in dimension two and for sufficiently large subdivision sizes in higher dimensions.",
+  "references": [
+    "https://arxiv.org/html/2508.08150v1#S7.SS1",
+    "https://arxiv.org/abs/1012.6002"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Check a Lean 4 and Mathlib proof of equality or strict inequality of the two infima. The finite-sum formulation uses finite sets, graph reachability and real infima.",
+  "proposer": "rpinho"
+}
