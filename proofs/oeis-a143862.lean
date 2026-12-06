@@ -9,10 +9,6 @@ namespace OMA.S_oeis_a143862
 open PowerSeries
 open scoped BigOperators PowerSeries.WithPiTopology
 
-private theorem one_sub_X_pow_const {d : ℕ} (hd : 0 < d) :
-    constantCoeff (1 - X ^ d : PowerSeries ℚ) = 1 := by
-  simp [Nat.ne_of_gt hd]
-
 private theorem summand_expand {d : ℕ} (hd : 0 < d) :
     summand d = expand d hd.ne' (X ^ d * (invOneSubPow ℚ d).val) := by
   have hunit : (1 - X : PowerSeries ℚ) ^ d * (invOneSubPow ℚ d).val = 1 := by
@@ -20,23 +16,14 @@ private theorem summand_expand {d : ℕ} (hd : 0 < d) :
     exact (invOneSubPow ℚ d).inv_val
   have hmap := congrArg (expand d hd.ne') hunit
   simp only [map_mul, map_pow, map_sub, map_one, expand_X] at hmap
-  have hconst : constantCoeff (1 - X ^ d : PowerSeries ℚ) ≠ 0 :=
-    (one_sub_X_pow_const hd).symm ▸ one_ne_zero
-  have hzero : (1 - X ^ d : PowerSeries ℚ) ≠ 0 := by
-    intro h
-    exact hconst (h ▸ map_zero constantCoeff)
   have hinv : ((1 - X ^ d : PowerSeries ℚ)⁻¹) ^ d =
       expand d hd.ne' (invOneSubPow ℚ d).val := by
-    apply mul_left_cancel₀ (a := (1 - X ^ d : PowerSeries ℚ) ^ d) (pow_ne_zero _ hzero)
-    rw [← mul_pow, PowerSeries.mul_inv_cancel _ hconst, one_pow, hmap]
+    apply mul_left_cancel₀ (left_ne_zero_of_mul_eq_one hmap)
+    rw [← mul_pow, PowerSeries.mul_inv_cancel _ (by simp [hd.ne']), one_pow, hmap]
   rw [summand, if_neg hd.ne', mul_pow, map_mul, map_pow, expand_X, hinv]
 
 private theorem coeff_summand_zero (d : ℕ) : coeff 0 (summand d) = 0 := by
-  by_cases hd : d = 0
-  · simp [summand, hd]
-  · have hp : 0 < d := Nat.pos_of_ne_zero hd
-    rw [summand, if_neg hd, mul_pow, ← pow_mul, coeff_X_pow_mul']
-    simp [Nat.ne_of_gt (Nat.mul_pos hp hp)]
+  by_cases hd : d = 0 <;> simp [summand, hd, coeff_zero_eq_constantCoeff_apply]
 
 private theorem coeff_summand_pos {m d : ℕ} (hm : 0 < m) (hd : 0 < d) :
     coeff m (summand d) = if d ∣ m then ((m / d - 1).choose (d - 1) : ℚ) else 0 := by
@@ -78,9 +65,7 @@ private theorem hasSum_coeff_summand (m : ℕ) :
 
 /-- Arndt's conjectured ordinary generating function, with the sum over d ≥ 1. -/
 theorem complete : generatingFunction = 1 + ∑' d : ℕ, summand d := by
-  have hs : HasSum summand (generatingFunction - 1) := by
-    exact (PowerSeries.WithPiTopology.hasSum_iff_hasSum_coeff ℚ).mpr hasSum_coeff_summand
-  rw [hs.tsum_eq]
+  rw [((PowerSeries.WithPiTopology.hasSum_iff_hasSum_coeff ℚ).mpr hasSum_coeff_summand).tsum_eq]
   abel
 
 end OMA.S_oeis_a143862
