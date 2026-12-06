@@ -4,7 +4,7 @@ import Mathlib
 -- Credit: @jaredsaintaubin
 
 /-!
-# Two residual counts for the Erdős matching problem
+# Two residual counts and the matching-number-four clique bound
 
 At the last clique point three disjoint punctures are necessary in a least
 counterexample. Averaging over two punctures pays the full cost of the short
@@ -16,6 +16,9 @@ requires an additional estimate from the preceding clique deficit.
 For matching number five, sampling five full blocks with nested faces
 pays the entire clique deficit in every rank. Two instances at smaller
 matching size supply the required local bounds in the parent induction.
+
+For matching number four, H3 isolates the clique bound on 5r and 5r+1 vertices.
+The parent induction supplies all of its smaller inputs. H1 now starts at matching number six.
 
 Both counts exclude full rows with a vertex cover of size at most `s+1`.
 When `n ≥ r(s+2)`, the cover board also excludes covers of size `s+2`.
@@ -4957,7 +4960,7 @@ end CompletedResiduals.FiveBlocks
 
 /-- Only a wide family with three disjoint punctures needs to pay the proper
 completion weight at the final strictly clique-dominated ground size. -/
-def H1 : Prop := ∀ r s n : ℕ, 3 ≤ r → 4 ≤ s → s ≠ 5 → r*(s+1) < n → n < r*(s+1)+s/2 →
+def H1 : Prop := ∀ r s n : ℕ, 3 ≤ r → 6 ≤ s → r*(s+1) < n → n < r*(s+1)+s/2 →
   n.choose r-(n-s).choose r < (r*(s+1)-1).choose r →
   (r*(s+1)-1).choose r ≤ (n+1).choose r-(n+1-s).choose r →
   ∀ (B : Finset (Fin n)) (A P D : Finset (Finset (Fin n))), B.card=r*(s+1)-1 →
@@ -4990,9 +4993,18 @@ def H2 : Prop := ∀ r s n : ℕ, 3 ≤ r → 2 ≤ s → r*(s+1) < n → n ≤ 
   let lead := n.choose r-(n-s).choose r-B.card.choose r
   old ≤ missing → lead < gain → gain-lead ≤ missing-old
 
-theorem main : H1 → H2 → type_of% @Erdos1020.erdos_1020 := by
+/-- At matching number four the local completion argument uses four smaller
+matching instances and the smaller rank on the core. -/
+def H3 : Prop := ∀ r n : ℕ, 3≤r → 5*r≤n → n≤5*r+1 →
+  ((∀ w, 4*r≤w → w≤4*r+3 →
+      Erdos1020.f w r 4 ≤ max ((4*r-1).choose r) (w.choose r-(w-3).choose r)) ∧
+    (3≤r-1 → Erdos1020.f (5*r-1) (r-1) 5 ≤ max ((5*(r-1)-1).choose (r-1))
+      ((5*r-1).choose (r-1)-(5*r-1-4).choose (r-1)))) →
+  Erdos1020.f n r 5 = (5*r-1).choose r
+
+theorem main : H1 → H2 → H3 → type_of% @Erdos1020.erdos_1020 := by
   classical
-  intro cliqueCount starCount
+  intro cliqueCount starCount fourCount
   suffices claim : ∀ k : ℕ, 0 < k → ∀ r : ℕ, 3 ≤ r → ∀ n : ℕ, r*k-1 ≤ n →
       f n r k = max ((r*k-1).choose r) (n.choose r-(n-k+1).choose r) by
     intro r hr n k hk hn
@@ -5052,12 +5064,28 @@ theorem main : H1 → H2 → type_of% @Erdos1020.erdos_1020 := by
           simpa only [Nat.reduceAdd,Nat.mul_comm r 6] using
             (CompletedResiduals.FiveBlocks.ordinary (n := m) hr (by omega)
               (by omega) smallFive).le
+        by_cases four : s=4
+        · subst s
+          have smallFour : ((∀ w, 4*r≤w → w≤4*r+3 →
+      Erdos1020.f w r 4 ≤ max ((4*r-1).choose r) (w.choose r-(w-3).choose r)) ∧
+    (3≤r-1 → Erdos1020.f (5*r-1) (r-1) 5 ≤ max ((5*(r-1)-1).choose (r-1))
+      ((5*r-1).choose (r-1)-(5*r-1-4).choose (r-1)))) := by
+            constructor
+            · intro w lo hi
+              have h := (smaller 4 (by decide) (by decide) r hr w (by omega)).le
+              simpa only [Nat.mul_comm r 4,show w-4+1=w-3 by omega] using h
+            · refine fun (hp : 3≤r-1) => ?_
+              have h := (lower (r-1) (by omega) hp (5*r-1) (by omega)).le
+              simpa only [Nat.reduceAdd,Nat.mul_comm (r-1) 5,
+                show 5*r-1-5+1=5*r-1-4 by omega] using h
+          simpa only [Nat.reduceAdd,Nat.mul_comm r 5] using
+            (fourCount r m hr (by omega) (by omega) smallFour).le
         apply from_rows hr hs rkm.le before.le
         intro B A P D core hA hP matchA crit extP spec
         dsimp only
         intro ranks up free pen wide
         by_cases triple : P.HasHypergraphMatching 3
-        · have charge := cliqueCount r s m hr many five rkm lim before after' B A P D core hA hP
+        · have charge := cliqueCount r s m hr (by omega) rkm lim before after' B A P D core hA hP
             matchA crit extP spec free triple wide
           have split := sum_full_proper B A D hA (fun T h => ((spec T).mp h).2.1) (m-B.card)
           have size := card_sdiff_add_card_eq_card hA
