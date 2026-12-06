@@ -1,0 +1,21 @@
+{
+  "id": "square-lattice-theta-arm-count-ratios",
+  "title": "Extremal arm-count ratios for square-lattice theta graphs",
+  "statement": "A square-lattice theta graph is an undirected edge set in the nearest-neighbor lattice on $\\mathbb Z^2$ that is the union of three simple paths between the same two distinct vertices. The paths share only their endpoints and share no edges. Count the edge sets up to translation, with no marking of the endpoints or arms.\n\nFor $n$ edges, write $s(T)\\le t(T)\\le u(T)$ for the sorted arm lengths. Let $A_n$ count the size-$n$ theta graphs for which $s(T)$ attains its maximum over all size-$n$ theta graphs. Let $B_n$ count those for which $s(T)+t(T)$ attains its maximum over the same set. Set both counts to zero if the set is empty.\n\nAre the denominators eventually positive on the two indicated subsequences, and do the following limits hold?\n$$\\lim_{m\\to\\infty}\\frac{B_{3m+1}}{A_{3m+1}}=\\frac12,\n\\qquad \\lim_{m\\to\\infty}\\frac{B_{3m+2}}{A_{3m+2}}=2.$$",
+  "why_open": "Beaton and Owczarek state Conjecture 1 in Section 5 for “both the square and cubic lattices” (Eq. 5.6 and Figure 16). I propose the square-lattice case. Their definitions in Eqs. 5.1–5.4 give the two extremal counts. Figure 16 estimates their ratio by Wang–Landau sampling. Equation 5.5 concerns the separate residue class 0 modulo 3.",
+  "references": [
+    "https://doi.org/10.1088/1751-8121/aeb3da",
+    "https://arxiv.org/html/2605.04367v1#S5"
+  ],
+  "fields": [
+    "Statistical Mechanics"
+  ],
+  "verify": "lean",
+  "verify_note": "Submit a Lean 4 and Mathlib proof of the full statement or its negation. Represent each translation class by subtracting the minimum of each coordinate from all vertices, count distinct undirected edge sets in the resulting finite box [0,n]², and use the two stated arm objectives and subsequences.",
+  "authors": [
+    "Nicholas R. Beaton",
+    "Aleksander L. Owczarek"
+  ],
+  "year": 2026,
+  "proposer": "rpinho"
+}
