@@ -1,0 +1,21 @@
+{
+  "id": "radius-two-diamond-bootstrap-percolation-jump",
+  "title": "Does radius-two diamond bootstrap percolation fill the torus in a single jump?",
+  "statement": "Let $n\\ge5$ and let $T_n=(\\mathbb Z/n\\mathbb Z)^2$. The neighbors of $x$ are the 12 sites $x+(a,b)$, with $a,b\\in\\mathbb Z$ and $1\\le |a|+|b|\\le2$. For $A\\subseteq T_n$, let $[A]$ be the closure obtained by repeatedly adding each site with at least five neighbors already in the set. Choose a uniformly random ordering of all $n^2$ sites, let $A_t$ be its first $t$ sites, and define $\\tau=\\min\\{t:[A_t]=T_n\\}$.\n\nIs it true that for every $\\varepsilon>0$, $\\lim_{n\\to\\infty}\\Pr(|[A_{\\tau-1}]|>\\varepsilon n^2)=0$?",
+  "why_open": "Hartarsky and Lichev (2026), Section 1.3, Question 2, pose this limit and conjecture it for “a $\\pi/2$-rotation invariant convex $K$ and any $s\\geq 1$.” The radius-two $\\ell^1$ ball gives the first critical threshold of five by Eq. (3). Their Theorem 1 proves the limit for sufficiently large interaction radii and for the ordinary two-neighbor square and three-neighbor triangular rules.",
+  "references": [
+    "https://doi.org/10.1007/s00493-026-00213-2",
+    "https://arxiv.org/html/2501.18976v2#S1.SS3"
+  ],
+  "fields": [
+    "Statistical Mechanics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and Mathlib to prove the stated limit or its negation. Build the closure by iterating the update n² times. For each permutation, find the last proper closure, at index τ−1, and compute its size. The tail probability is the count of permutations with size greater than εn² divided by the total permutation count.",
+  "proposer": "rpinho",
+  "year": 2026,
+  "authors": [
+    "Ivailo Hartarsky",
+    "Lyuben Lichev"
+  ]
+}
