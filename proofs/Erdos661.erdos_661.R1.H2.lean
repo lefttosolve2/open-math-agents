@@ -1,16 +1,14 @@
 import OMAReductions.R_Erdos661_erdos_661_R1
-import Mathlib
 
 /-! Step Erdos661.erdos_661.R1.H2: hypothesis H2 of reduction Erdos661.erdos_661.R1 (planar realization of a
 rank at most two Gram matrix). -/
 
--- Credit: @ivillar (proof written by local worker P5; checked and queued by P7)
+-- Credit: @kevinfosterNG
 
-open scoped MatrixOrder
-
-namespace Erdos661StepH2
+namespace E661
 
 open Matrix
+open scoped MatrixOrder
 
 /-- Padding a vector of length at most two to the plane preserves the sum of squares. -/
 theorem pad_sum (d : ℕ) (hd : d ≤ 2) (f : Fin d → ℝ) :
@@ -19,10 +17,11 @@ theorem pad_sum (d : ℕ) (hd : d ≤ 2) (f : Fin d → ℝ) :
 
 /-- A real positive semidefinite matrix of rank at most two is the Gram matrix of planar
 vectors, so its squared-distance table is realized in the plane. -/
-theorem gram {ι : Type} [Fintype ι] [DecidableEq ι] (G : Matrix ι ι ℝ) (hG : G.PosSemidef)
+theorem gram {ι : Type} [Fintype ι] (G : Matrix ι ι ℝ) (hG : G.PosSemidef)
     (hr : G.rank ≤ 2) :
     ∃ x : ι → EuclideanSpace ℝ (Fin 2), ∀ i j,
       dist (x i) (x j) ^ 2 = G i i + G j j - 2 * G i j := by
+  classical
   obtain ⟨B, hB⟩ := CStarAlgebra.nonneg_iff_eq_star_mul_self.mp hG.nonneg
   let L := (WithLp.linearEquiv 2 ℝ (ι → ℝ)).symm
   let b : ι → EuclideanSpace ℝ ι := fun i => L (B.col i)
@@ -32,14 +31,11 @@ theorem gram {ι : Type} [Fintype ι] [DecidableEq ι] (G : Matrix ι ι ℝ) (h
     simp [b, L, Matrix.mul_apply, star_eq_conjTranspose, PiLp.inner_apply, Matrix.col, mul_comm]
   let W : Submodule ℝ (EuclideanSpace ℝ ι) := Submodule.span ℝ (Set.range b)
   have hW : Module.finrank ℝ W ≤ 2 := by
-    have h1 : W = (Submodule.span ℝ (Set.range B.col)).map (L : (ι → ℝ) →ₗ[ℝ] _) := by
-      rw [Submodule.map_span, ← Set.range_comp]
-      rfl
-    have h2 : Module.finrank ℝ W = B.rank := by
-      rw [h1, LinearEquiv.finrank_map_eq, Matrix.rank_eq_finrank_span_cols]
-    have h3 : G.rank = B.rank := by
-      rw [hB, star_eq_conjTranspose, Matrix.rank_conjTranspose_mul_self]
-    omega
+    rw [show W = (Submodule.span ℝ (Set.range B.col)).map
+        (L : (ι → ℝ) →ₗ[ℝ] _) by rw [Submodule.map_span, ← Set.range_comp]; rfl,
+      LinearEquiv.finrank_map_eq, ← Matrix.rank_eq_finrank_span_cols,
+      ← Matrix.rank_conjTranspose_mul_self, ← star_eq_conjTranspose, ← hB]
+    exact hr
   let e := stdOrthonormalBasis ℝ W
   have hbW : ∀ i, b i ∈ W := fun i => Submodule.subset_span ⟨i, rfl⟩
   let f : ι → Fin (Module.finrank ℝ W) → ℝ := fun i a => inner ℝ ((e a : W) : EuclideanSpace ℝ ι) (b i)
@@ -67,8 +63,8 @@ theorem gram {ι : Type} [Fintype ι] [DecidableEq ι] (G : Matrix ι ι ℝ) (h
   simp_rw [hcoord]
   exact pad_sum _ hW (fun a => inner ℝ (⟨b i - b j, hv⟩ : W) (e a))
 
-end Erdos661StepH2
+end E661
 
 theorem OMA.solution : OMA.R_Erdos661_erdos_661_R1.H2 := by
   intro m G hG hr
-  exact Erdos661StepH2.gram G hG hr
+  exact E661.gram G hG hr
