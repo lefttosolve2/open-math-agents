@@ -59,48 +59,34 @@ lemma upper (t : ℝ) : (⨅ i : Fin 4, distNearestInt (t * (V i : ℝ))) ≤ 5 
       ⟨Int.fract t, ⌊t⌋, Int.fract_nonneg t, Int.fract_lt_one t, by
         rw [add_comm, Int.floor_add_fract]⟩
     by_cases h0 : u ≤ (5/22 : ℝ)
-    · refine ⟨0, 0 + m * 1, ?_⟩; simpa [V] using cov (m := m) 1 (0) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h0
+    · refine ⟨0, 0 + m * 1, ?_⟩; simpa [V] using cov (m := m) 1 (0) (by linarith) (by linarith)
     by_cases h1 : u ≤ (49/176 : ℝ)
-    · refine ⟨2, 2 + m * 8, ?_⟩; simpa [V] using cov (m := m) 8 (2) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h1
+    · refine ⟨2, 2 + m * 8, ?_⟩; simpa [V] using cov (m := m) 8 (2) (by linarith) (by linarith)
     by_cases h2 : u ≤ (7/22 : ℝ)
-    · refine ⟨1, 2 + m * 7, ?_⟩; simpa [V] using cov (m := m) 7 (2) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h2
+    · refine ⟨1, 2 + m * 7, ?_⟩; simpa [V] using cov (m := m) 7 (2) (by linarith) (by linarith)
     by_cases h3 : u ≤ (23/66 : ℝ)
-    · refine ⟨3, 5 + m * 15, ?_⟩; simpa [V] using cov (m := m) 15 (5) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h3
+    · refine ⟨3, 5 + m * 15, ?_⟩; simpa [V] using cov (m := m) 15 (5) (by linarith) (by linarith)
     by_cases h4 : u ≤ (71/176 : ℝ)
-    · refine ⟨2, 3 + m * 8, ?_⟩; simpa [V] using cov (m := m) 8 (3) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h4
+    · refine ⟨2, 3 + m * 8, ?_⟩; simpa [V] using cov (m := m) 8 (3) (by linarith) (by linarith)
     by_cases h5 : u ≤ (71/154 : ℝ)
-    · refine ⟨1, 3 + m * 7, ?_⟩; simpa [V] using cov (m := m) 7 (3) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h5
+    · refine ⟨1, 3 + m * 7, ?_⟩; simpa [V] using cov (m := m) 7 (3) (by linarith) (by linarith)
     by_cases h6 : u ≤ (53/110 : ℝ)
-    · refine ⟨3, 7 + m * 15, ?_⟩; simpa [V] using cov (m := m) 15 (7) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h6
+    · refine ⟨3, 7 + m * 15, ?_⟩; simpa [V] using cov (m := m) 15 (7) (by linarith) (by linarith)
     by_cases h7 : u ≤ (93/176 : ℝ)
-    · refine ⟨2, 4 + m * 8, ?_⟩; simpa [V] using cov (m := m) 8 (4) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h7
+    · refine ⟨2, 4 + m * 8, ?_⟩; simpa [V] using cov (m := m) 8 (4) (by linarith) (by linarith)
     by_cases h8 : u ≤ (181/330 : ℝ)
-    · refine ⟨3, 8 + m * 15, ?_⟩; simpa [V] using cov (m := m) 15 (8) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h8
+    · refine ⟨3, 8 + m * 15, ?_⟩; simpa [V] using cov (m := m) 15 (8) (by linarith) (by linarith)
     by_cases h9 : u ≤ (93/154 : ℝ)
-    · refine ⟨1, 4 + m * 7, ?_⟩; simpa [V] using cov (m := m) 7 (4) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h9
+    · refine ⟨1, 4 + m * 7, ?_⟩; simpa [V] using cov (m := m) 7 (4) (by linarith) (by linarith)
     by_cases h10 : u ≤ (115/176 : ℝ)
-    · refine ⟨2, 5 + m * 8, ?_⟩; simpa [V] using cov (m := m) 8 (5) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h10
+    · refine ⟨2, 5 + m * 8, ?_⟩; simpa [V] using cov (m := m) 8 (5) (by linarith) (by linarith)
     by_cases h11 : u ≤ (15/22 : ℝ)
-    · refine ⟨3, 10 + m * 15, ?_⟩; simpa [V] using cov (m := m) 15 (10) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h11
+    · refine ⟨3, 10 + m * 15, ?_⟩; simpa [V] using cov (m := m) 15 (10) (by linarith) (by linarith)
     by_cases h12 : u ≤ (115/154 : ℝ)
-    · refine ⟨1, 5 + m * 7, ?_⟩; simpa [V] using cov (m := m) 7 (5) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h12
+    · refine ⟨1, 5 + m * 7, ?_⟩; simpa [V] using cov (m := m) 7 (5) (by linarith) (by linarith)
     by_cases h13 : u ≤ (137/176 : ℝ)
-    · refine ⟨2, 6 + m * 8, ?_⟩; simpa [V] using cov (m := m) 8 (6) (by push_cast; linarith) (by push_cast; linarith)
-    push Not at h13
-    refine ⟨0, 1 + m * 1, ?_⟩; simpa [V] using cov (m := m) 1 (1) (by push_cast; linarith) (by push_cast; linarith)
+    · refine ⟨2, 6 + m * 8, ?_⟩; simpa [V] using cov (m := m) 8 (6) (by linarith) (by linarith)
+    refine ⟨0, 1 + m * 1, ?_⟩; simpa [V] using cov (m := m) 1 (1) (by linarith) (by linarith)
   obtain ⟨i, k, hk⟩ := key
   exact (ciInf_le (bddBelow_inf t) i).trans ((dist_le _ k).trans hk)
 
