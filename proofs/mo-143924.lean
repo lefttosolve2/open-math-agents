@@ -50,19 +50,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_143924.main := by
   refine ⟨?_, ⟨?_, ?_⟩, ?_⟩
   · intro z w
     apply Prod.ext <;> simp only [OMA.S_mo_143924.diagonal, OMA.S_mo_143924.hmul] <;> ring
-  · intro z
-    apply Prod.ext <;> simp only [OMA.S_mo_143924.diagonal, OMA.S_mo_143924.undiagonal] <;> ring
-  · intro z
-    apply Prod.ext <;> simp only [OMA.S_mo_143924.diagonal, OMA.S_mo_143924.undiagonal] <;> ring
+  all_goals try (intro z; apply Prod.ext <;> simp only [OMA.S_mo_143924.diagonal, OMA.S_mo_143924.undiagonal] <;> ring)
   · intro U hU u v Du Dv hu hv
-    constructor
-    · constructor
-      · intro H p hp
-        exact (OMA.S_mo_143924.hyper_equiv u v Du Dv p).mp (H p hp)
-      · intro H p hp
-        exact (OMA.S_mo_143924.hyper_equiv u v Du Dv p).mpr (H p hp)
-    · constructor
-      · intro H p hp
-        exact (OMA.S_mo_143924.dec_equiv u v Du Dv p (hu p hp) (hv p hp)).mp (H p hp)
-      · intro H p hp
-        exact (OMA.S_mo_143924.dec_equiv u v Du Dv p (hu p hp) (hv p hp)).mpr (H p hp)
+    exact ⟨⟨fun H p hp => (OMA.S_mo_143924.hyper_equiv u v Du Dv p).mp (H p hp),
+      fun H p hp => (OMA.S_mo_143924.hyper_equiv u v Du Dv p).mpr (H p hp)⟩,
+      ⟨fun H p hp => (OMA.S_mo_143924.dec_equiv u v Du Dv p (hu p hp) (hv p hp)).mp (H p hp),
+      fun H p hp => (OMA.S_mo_143924.dec_equiv u v Du Dv p (hu p hp) (hv p hp)).mpr (H p hp)⟩⟩
