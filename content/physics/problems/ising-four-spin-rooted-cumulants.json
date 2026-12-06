@@ -1,0 +1,16 @@
+{
+  "id": "ising-four-spin-rooted-cumulants",
+  "title": "Do finite covers increase the rooted four-spin cumulant sum in the ferromagnetic Ising model?",
+  "statement": "Let $G$ be a finite connected loopless multigraph. Assign each edge $e$ endpoints $(a_e,b_e)$ and weight $w_e\\in(0,1)$. For $m\\ge1$ and a permutation $p_e$ of $\\{1,\\ldots,m\\}$ for each edge, let $H$ have vertices $(v,i)$ and one edge of weight $w_e$ from $(a_e,i)$ to $(b_e,p_e(i))$ for each $(e,i)$. This defines an $m$-sheeted cover, which may be disconnected. Parallel edges are counted separately.\n\nOn $X=G$ or $H$, give each spin assignment $\\sigma:V(X)\\to\\{-1,1\\}$ probability proportional to $\\prod_{e:\\sigma_{a_e}\\ne\\sigma_{b_e}}w_e$. Write $M_X(u_1,\\ldots,u_j)=\\mathbb E_X[\\sigma_{u_1}\\cdots\\sigma_{u_j}]$. For distinct $u,v,s,t$ define the negative of their fourth joint cumulant at zero field by\n$$C_X(u,v,s,t)=M_X(u,v)M_X(s,t)+M_X(u,s)M_X(v,t)+M_X(u,t)M_X(v,s)-M_X(u,v,s,t).$$\n\nFor all distinct $a,b,c,d\\in V(G)$ and all $i\\in\\{1,\\ldots,m\\}$, does\n$$\\sum_{j,k,\\ell=1}^{m} C_H((a,i),(b,j),(c,k),(d,\\ell))\\ \\ge\\ C_G(a,b,c,d)$$\nhold for every such weighted cover?",
+  "why_open": "Yusuke Watanabe, A Covering Conjecture for the First Lee–Yang Zero of the Ferromagnetic Ising Model, §12.2, Conjecture 12.5 and Eq. (12.3), propose this comparison for even sets of marked vertices. The section states: “For $|A|\\geq 4$ we know no general case.” Four marks are the first open order. The two-mark comparison is Theorem 6.7.",
+  "references": [
+    "https://arxiv.org/html/2612.02542v1#S12.SS2"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Check a Lean 4 and Mathlib proof or disproof of the four-mark inequality with the marked spin on the cover held fixed in the sum.",
+  "proposer": "rpinho"
+}
