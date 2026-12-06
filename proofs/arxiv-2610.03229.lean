@@ -49,8 +49,9 @@ open Filter Topology
 
 /-! ### Final value, per-step factor, equi-topology distance (Definitions 3.1, 6.1, 4.1) -/
 
+/-! ### The four systems of Hegarty–Ognissanti–Wedin (their §2–§5) -/
 
-
+/-- Their §2, SBC, seven agents: the initial opinions. -/
 noncomputable def sbc7_x0 : Fin 7 → ℝ := ![0, 38, 69, 84, 99, 130, 168]
 /-- Their §2: the confidence bounds. -/
 noncomputable def sbc7_r : Fin 7 → ℝ := ![18, 42, 48, 12, 48, 42, 18]
@@ -90,10 +91,13 @@ noncomputable def sbi7b_r : Fin 7 → ℝ := ![85, 35, 35, 75, 35, 35, 85]
 /-- Their §5: the limit. -/
 noncomputable def sbi7b_lim : Fin 7 → ℝ := ![0, 70, 100, 110, 120, 150, 220]
 
+/-! ### Two smaller constant-digraph systems (this development) -/
 
+/-! ### The two spectator systems (their §4 and §5, against Theorem 6.4(iii)(b)) -/
 
+/-! ### Five SBI agents with complex modes; the near-homogeneous SBC family (this development) -/
 
-
+/-- One step, coordinatewise: the average of the out-neighbours' opinions. -/
 theorem step_apply (m : Model) {n : ℕ} (r y : Fin n → ℝ) (i : Fin n) :
     step m r y i = (∑ j ∈ neighbors m r y i, y j) / (neighbors m r y i).card := by
   simp only [step, adjMatrix, Matrix.mulVec, dotProduct, Matrix.of_apply, ite_mul, zero_mul]
@@ -207,6 +211,7 @@ theorem sbiRate_abs_lt_one : |sbiRate| < 1 := by
   rw [sbiRate_eq, abs_lt]
   constructor <;> linarith [Real.one_lt_goldenRatio, Real.goldenRatio_lt_two]
 
+/-- The SBC-7 table at an even-time offset `0 < u ≤ 1`. -/
 theorem sbc7_table_even (u : ℝ) (h0 : 0 < u) (h1 : u ≤ 1) :
     neighbors .sbc sbc7_r (fun i => sbc7_lim i + u * sbc7_v i) =
       ![{0}, {0, 1, 2}, {1, 2, 3, 4}, {3}, {2, 3, 4, 5}, {4, 5, 6}, {6}] := by
@@ -322,7 +327,7 @@ theorem sbc7_r_pos : ∀ i, 0 < sbc7_r i := by
   intro i
   fin_cases i <;> simp [sbc7_r]
 
-
+/-- The SBI-7 table at an even-time offset `0 < w ≤ 1/2`. -/
 theorem sbi7_table_even (w : ℝ) (hw0 : 0 < w) (hw1 : w ≤ 1 / 2) :
     neighbors .sbi sbi7_r (fun i => sbi7_lim i + w * sbi_v i) =
       ![{0}, {0, 1, 2, 3}, {1, 2, 3, 4}, {1, 2, 3, 4, 5}, {2, 3, 4, 5}, {3, 4, 5, 6}, {6}] := by
@@ -439,7 +444,7 @@ theorem sbi7_r_pos : ∀ i, 0 < sbi7_r i := by
   intro i
   fin_cases i <;> simp [sbi7_r]
 
-
+/-- The SBC-6 table for every offset `-1/6 ≤ u ≤ 1`. -/
 theorem sbc6_table (u : ℝ) (h0 : -1 / 6 ≤ u) (h1 : u ≤ 1) :
     neighbors .sbc sbc6_r (fun i => sbc6_lim i + u * sbc6_v i) =
       ![{0}, {0, 1, 2}, {0, 1, 2, 3}, {2, 3, 4, 5}, {3, 4, 5}, {5}] := by
@@ -486,10 +491,7 @@ theorem sbc6_r_pos : ∀ i, 0 < sbc6_r i := by
   intro i
   fin_cases i <;> simp [sbc6_r]
 
-
-
-
-
+/-- The SBI-7b table for every offset `(1 − φ)/4 ≤ w ≤ 1`. -/
 theorem sbi7b_table (w : ℝ) (hw0 : (1 - Real.goldenRatio) / 4 ≤ w) (hw1 : w ≤ 1) :
     neighbors .sbi sbi7b_r (fun i => sbi7b_lim i + w * sbi_v i) =
       ![{0}, {0, 1, 2, 3}, {1, 2, 3, 4}, {2, 3, 4}, {2, 3, 4, 5}, {3, 4, 5, 6}, {6}] := by
@@ -553,10 +555,7 @@ theorem sbi7b_r_pos : ∀ i, 0 < sbi7b_r i := by
   intro i
   fin_cases i <;> simp [sbi7b_r]
 
-
-
-
-
+/-- Conjecture 2.2 fails for SBC. -/
 theorem not_conjecture22_sbc_internal : ¬ Conjecture22For .sbc := by
   intro h
   obtain ⟨τ, hτ⟩ := h 7 sbc7_r sbc7_x0 sbc7_r_pos
