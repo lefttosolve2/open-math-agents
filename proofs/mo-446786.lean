@@ -35,12 +35,6 @@ end OMA.S_mo_446786
 
 open Set MeasureTheory
 
-theorem OMA.S_mo_446786.locallyBorel_of_measurable
-    {X : Type*} [TopologicalSpace X] (μ : @Measure X (borel X)) {E : Set X}
-    (hE : @MeasurableSet X (borel X) E) : LocallyBorel μ E := by
-  intro A hA hμ
-  exact hE.inter hA
-
 theorem OMA.S_mo_446786.measurable_of_locallyBorel_of_measure_lt_top
     {X : Type*} [TopologicalSpace X] (μ : @Measure X (borel X)) {E : Set X}
     (hE : LocallyBorel μ E) (hμ : μ Set.univ < ⊤) :
@@ -50,13 +44,6 @@ theorem OMA.S_mo_446786.measurable_of_locallyBorel_of_measure_lt_top
 namespace OMA.S_mo_446786
 section
 open Set MeasureTheory
-theorem locallyBorel_inter
-    {X : Type*} [TopologicalSpace X]
-    (μ : @Measure X (borel X)) {E A : Set X}
-    (hE : LocallyBorel μ E)
-    (hA : @MeasurableSet X (borel X) A) (hμ : μ A < ⊤) :
-    @MeasurableSet X (borel X) (E ∩ A) := by
-  exact hE A hA hμ
 end
 end OMA.S_mo_446786
 
@@ -95,21 +82,9 @@ theorem paramFamily_iff {D : Type*} (s : Set (D × Cant)) : ParamFamily s ↔
 end
 end OMA.S_mo_446786
 
-theorem OMA.S_mo_446786.locallyBorel_iff_measurable_of_finite
-    {X : Type*} [TopologicalSpace X] (μ : @Measure X (borel X))
-    (hμ : μ Set.univ < ⊤) {E : Set X} :
-    LocallyBorel μ E ↔ @MeasurableSet X (borel X) E := by
-  constructor
-  · exact fun hE => measurable_of_locallyBorel_of_measure_lt_top μ hE hμ
-  · exact fun hE => locallyBorel_of_measurable μ hE
-
 namespace OMA.S_mo_446786
 section
 open Set MeasureTheory
-theorem paramFamily_refl {D : Type*} (s : Set (D × Cant)) :
-    ParamFamily s → ParamFamily s := by
-  intro h
-  exact h
 end
 end OMA.S_mo_446786
 
@@ -168,12 +143,6 @@ end OMA.S_mo_446786
 
 open Set MeasureTheory
 
-theorem OMA.S_mo_446786.locallyBorel_empty
-    {X : Type*} [TopologicalSpace X] (μ : @Measure X (borel X)) :
-    LocallyBorel μ (∅ : Set X) := by
-  intro A hA hμ
-  simpa using (MeasurableSet.empty : @MeasurableSet X (borel X) (∅ : Set X))
-
 theorem OMA.S_mo_446786.locallyBorel_univ
     {X : Type*} [TopologicalSpace X] (μ : @Measure X (borel X)) :
     LocallyBorel μ (Set.univ : Set X) := by
@@ -209,57 +178,19 @@ end OMA.S_mo_446786
 
 open Set MeasureTheory
 
-theorem OMA.S_mo_446786.no_zero_product {X : Type*} [TopologicalSpace X] (E : Set X)
-    (hne : ¬ @MeasurableSet X (borel X) E) : ¬ LocallyBorel (0 : @Measure (X × Unit) (borel _)) (E ×ˢ (univ : Set Unit)) := by
-  letI : MeasurableSpace X := borel _
-  letI : MeasurableSpace (X × Unit) := borel _
-  letI : BorelSpace X := ⟨rfl⟩
-  letI : BorelSpace (X × Unit) := ⟨rfl⟩
-  intro h
-  have hm := measurable_of_locallyBorel_of_measure_lt_top _ h (by simp)
-  have hf : Continuous (fun x : X => (x, ())) := continuous_id.prodMk continuous_const
-  exact hne (by simpa using hf.measurable hm)
-
-theorem OMA.S_mo_446786.paramFamily_inter_self {D : Type*} {s : Set (D × Cant)}
-    (hs : ParamFamily s) : ParamFamily (s ∩ s) := by
-  simpa using hs
-
-theorem OMA.S_mo_446786.param_meas_open {D : Type*} [TopologicalSpace D] {s : Set (D × Cant)}
-    (hs : IsOpen s) : ParamFamily s := param_open s hs
-
 section
 open Set MeasureTheory
 open MeasureTheory Set
-theorem OMA.S_mo_446786.measurable_of_locallyBorel_of_finite_measure
-    {X : Type*} [TopologicalSpace X] (μ : @Measure X (borel X)) {E : Set X}
-    (hE : LocallyBorel μ E) (hμ : μ Set.univ < ⊤) :
-    @MeasurableSet X (borel X) E := by
-  have h := OMA.S_mo_446786.measurable_of_locallyBorel_of_measure_lt_top μ hE hμ
-  simpa only [Set.inter_univ] using h
 end
 
 section
 open Set MeasureTheory
 open MeasureTheory Set
-theorem OMA.S_mo_446786.locallyBorel_inter_univ
-    {X : Type*} [TopologicalSpace X]
-    (μ : @Measure X (borel X)) {E : Set X}
-    (hE : LocallyBorel μ E) : LocallyBorel μ (E ∩ Set.univ) := by
-  simpa only [Set.inter_univ] using hE
 end
 
 section
 open Set MeasureTheory
 open MeasureTheory Set
-theorem OMA.S_mo_446786.locallyBorel_compl
-    {X : Type*} [TopologicalSpace X] (μ : @Measure X (borel X))
-    {E : Set X} (hE : LocallyBorel μ E) : LocallyBorel μ Eᶜ := by
-  intro A hA hμ
-  have hEA : @MeasurableSet X (borel X) (E ∩ A) := hE A hA hμ
-  have hd : @MeasurableSet X (borel X) (A \ (E ∩ A)) := hA.diff hEA
-  convert hd using 1
-  ext x
-  simp [and_assoc, and_left_comm, and_comm]
 end
 
 section
@@ -290,21 +221,11 @@ end
 section
 open Set MeasureTheory
 open MeasureTheory Set
-theorem OMA.S_mo_446786.paramFamily_section_eq
-    {D : Type*} {s : Set (D × Cant)} (hs : ParamFamily s) (d : D) :
-    ∃ r : Set (Cant × Cant), @MeasurableSet _ (borel _) r ∧ ∃ f : D → Cant,
-      ∀ x, (d,x) ∈ s ↔ (f d,x) ∈ r := by
-  obtain ⟨r, hr, f, hf⟩ := (paramFamily_iff s).mp hs
-  exact ⟨r, hr, f, fun x => hf d x⟩
 end
 
 section
 open Set MeasureTheory
 open MeasureTheory Set
-theorem OMA.S_mo_446786.paramFamily_self_inter
-    {D : Type*} {s : Set (D × Cant)} (hs : ParamFamily s) :
-    ParamFamily (s ∩ s) := by
-  exact OMA.S_mo_446786.paramFamily_inter_self hs
 end
 
 open MeasureTheory Set OMA.S_mo_446786 in
@@ -365,9 +286,6 @@ namespace OMA.S_mo_446786
 
 noncomputable section
 
-theorem zero_regular_unit : (0 : Measure Unit).Regular := by
-  infer_instance
-
 end
 
 end OMA.S_mo_446786
@@ -375,8 +293,6 @@ end OMA.S_mo_446786
 section
 open Set MeasureTheory
 open MeasureTheory Set
-theorem OMA.S_mo_446786.zero_rect_regular : (0 : Measure (Unit × Unit)).Regular := by
-  infer_instance
 end
 
 open OMA.S_mo_446786 Set MeasureTheory in
@@ -405,8 +321,6 @@ theorem lifted_haar_bad.{w} : ∃ (D : Type w) (τ : TopologicalSpace D) (_hd : 
 section
 open Set MeasureTheory
 open MeasureTheory Set
-theorem OMA.S_mo_446786.zero_regular_prod (X Y : Type*) [TopologicalSpace X] [TopologicalSpace Y] [MeasurableSpace X] [MeasurableSpace Y] : (0 : Measure (X × Y)).Regular := by
-  infer_instance
 end
 
 section
@@ -427,16 +341,11 @@ end
 section
 open Set MeasureTheory
 open MeasureTheory Set
-theorem OMA.S_mo_446786.zero_rect_eq {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y] (K : Set X) (L : Set Y) : (0 : Measure (X × Y)) (K ×ˢ L) = 0 := by
-  simp
 end
 
 section
 open Set MeasureTheory
 open MeasureTheory Set
-theorem OMA.S_mo_446786.zero_measure_regular_of_borel {X : Type*} [TopologicalSpace X] : letI : MeasurableSpace X := borel X; (0 : Measure X).Regular := by
-  letI : MeasurableSpace X := borel X
-  infer_instance
 end
 
 open OMA.S_mo_446786 Set MeasureTheory in
