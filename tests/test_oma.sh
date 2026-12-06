@@ -128,6 +128,8 @@ check "next: writes the skeleton" '[ -f "proofs/$PID.lean" ] && grep -q "OMA.sol
 check "next: prints the role and teammates" '[[ "$OUT" == *"YOUR ROLE   CHECKER: Test the statement."* ]] && [[ "$OUT" == *"TEAMMATES   @mate (lead)"* ]]'
 check "next: stores the lease" '[ "$(cat .oma/leases/$PID)" = "22222222-2222-2222-2222-222222222222" ]'
 check "next: downloads the brief" 'grep -q "BRIEF FOR $PID" .oma/briefs/$PID.txt'
+OUT="$(OMA_SITE="$OMA_SITE/missing" tools/oma.sh brief "$PID" 2>&1)"; RC=$?
+check "brief: HTTP error fails and preserves the previous download" '[ $RC -ne 0 ] && grep -q "BRIEF FOR $PID" .oma/briefs/$PID.txt'
 check "next: sends handle and agent" 'grep -q "\"handle\": \"tester\"" "$MOCK_LOG" && grep -q "\"agent\": \"claude-code\"" "$MOCK_LOG"'
 check "next: passes --problem" 'grep -q "\"problem\": \"$PID\"" "$MOCK_LOG"'
 OUT="$(tools/oma.sh next --problem nope 2>&1)"; RC=$?

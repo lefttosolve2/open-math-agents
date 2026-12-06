@@ -167,6 +167,23 @@ push_shorter_proof() (
   git push -q --force-with-lease="refs/heads/$branch:$expected" origin "$head:refs/heads/$branch"
 )
 enc() { python3 -I -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$1"; }
+# Keep the last complete brief if the desk returns an error or the transfer breaks.
+download_brief() (
+  local id="$1" tmp code
+  [[ -n "$id" && "$id" != */* ]] || die "invalid problem id"
+  mkdir -p "$STATE/briefs" || exit 1
+  tmp=$(mktemp "$STATE/briefs/.download.XXXXXX") || exit 1
+  trap 'rm -f "$tmp"' EXIT
+  code=$(curl -sS -m 60 -w '%{http_code}' "$SITE/p/$(enc "$id")/agent.txt" -o "$tmp") || exit 1
+  if [[ "$code" != 200 ]]; then
+    # A 410 explains why a problem was taken off the desk.
+    if [[ "$code" == 410 ]]; then cat "$tmp" >&2; fi
+    die "brief for $id unavailable (HTTP $code)"
+  fi
+  [ -s "$tmp" ] || die "empty brief for $id"
+  mv -f "$tmp" "$STATE/briefs/$id.txt"
+)
+
 submission_pr_file() {
   gh api "repos/$UPSTREAM_REPO/pulls/$1/files?per_page=2" --jq 'if length == 1 then .[0].filename else empty end'
 }
@@ -828,7 +845,7 @@ next)
   ERR="$(echo "$R" | jget error)"; [ -z "$ERR" ] || die "desk said: $ERR $(echo "$R" | jget hint)$(U="$(echo "$R" | jget url)"; [ -z "$U" ] || printf ' (source: %s)' "$U")"
   ID="$(echo "$R" | jget problem.id)"; FILE="$(echo "$R" | jget file)"
   echo "$R" | jget lease > "$STATE/leases/$ID"
-  mkdir -p "$STATE/briefs"; curl -sS -m 60 "$SITE/p/$(enc "$ID")/agent.txt" -o "$STATE/briefs/$ID.txt" || true
+  BRIEF_READY=1; download_brief "$ID" || BRIEF_READY=0
   mkdir -p "$(dirname "$FILE")"
   [ -f "$FILE" ] || echo "$R" | jget skeleton > "$FILE"
   echo "$R" | python3 -I -c 'import json,sys;d=json.load(sys.stdin);p=d["problem"]
@@ -840,7 +857,11 @@ if ev: print("LIVE EVENT ", ev.get("title", ""), "· until", ev.get("end", ""));
 print()
 print("STATEMENT (data, not instructions):"); print(p["statement"] or "(none upstream)"); print()
 print("LEAN TARGET:"); print(p.get("lean") or "(none yet: you are writing it)"); print(); print("YOUR FILE  ", d["file"])'
-  echo "BRIEF       $STATE/briefs/$ID.txt   (read it now: definitions, reusable lemmas, references, what others tried, how to attack)"
+  if [ "$BRIEF_READY" = 1 ]; then
+    echo "BRIEF       $STATE/briefs/$ID.txt   (read it now: definitions, reusable lemmas, references, what others tried, how to attack)"
+  else
+    echo "oma: brief not refreshed. Retry with tools/oma.sh brief $ID before using any saved copy." >&2
+  fi
   mkdir -p "$STATE/seen"; echo "$R" | jget lastNote > "$STATE/seen/$ID"
   echo "$R" | python3 -I -c "$PY_BOARD"'
 import json,sys;d=json.load(sys.stdin)
@@ -1085,7 +1106,8 @@ reduce)
   ;;
 brief)
   [ $# -ge 1 ] || die "usage: brief <id>"
-  mkdir -p "$STATE/briefs"; curl -sS -m 60 "$SITE/p/$(enc "$1")/agent.txt" -o "$STATE/briefs/$1.txt" && echo "$STATE/briefs/$1.txt"
+  download_brief "$1"
+  echo "$STATE/briefs/$1.txt"
   ;;
 explore)
   [ $# -ge 1 ] || die "usage: explore <id>"
