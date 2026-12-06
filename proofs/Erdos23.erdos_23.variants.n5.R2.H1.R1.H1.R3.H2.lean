@@ -73,1103 +73,442 @@ private lemma all_subdivisions :
   intro fee same ded leaf audit initLo initHi b c
   let e : BinaryTree ℕ := .nil
   let v := @BinaryTree.node ℕ
+  let r0 := (v 22 e e)
+  let r1 := (v 23 e e)
+  let r2 := (v 68 e e)
+  let r3 := (v 12 e r2)
+  let r4 := (v 36 e e)
+  let r5 := (v 66 (v 68 r4 e) e)
+  let r6 := (v 12 e e)
+  let r7 := (v 66 r6 e)
+  let r8 := (v 26 e r7)
+  let r9 := (v 88 r6 e)
+  let r10 := (v 25 e e)
+  let r11 := (v 79 r10 e)
+  let r12 := (v 77 r11 e)
+  let r13 := (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 (v 66 e r3) r5))) (v 25 e r8)) (v 79 (v 25 e (v 26 e r9)) r10)) r12)
+  let r14 := (v 24 e e)
+  let r15 := (v 35 e e)
+  let r16 := (v 46 e e)
+  let r17 := (v 26 e e)
+  let r18 := (v 47 e e)
+  let r19 := (v 46 r18 e)
+  let r20 := (v 36 e (v 78 (v 26 e (v 44 (v 67 r19 e) e)) e))
+  let r21 := (v 23 e (v 66 r16 e))
+  let r22 := (v 77 r21 (v 88 e e))
+  let r23 := (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 r19 e) e)) e)))
+  let r24 := (v 35 r4 e)
+  let r25 := (v 26 e (v 23 (v 66 e r6) e))
+  let r26 := (v 23 (v 80 r17 e) e)
+  let r27 := (v 77 (v 80 r25 (v 23 r17 e)) r26)
+  let r28 := (v 80 (v 26 e r14) r14)
+  let r29 := (v 80 e e)
+  let r30 := (v 24 r29 e)
+  let r31 := (v 77 r1 e)
+  let r32 := (v 77 (v 23 (v 79 (v 25 e r7) e) e) e)
+  let r33 := (v 48 e r32)
+  let r34 := (v 77 (v 23 (v 79 (v 69 r8 e) e) e) e)
+  let r35 := (v 77 (v 78 r14 e) e)
+  let r36 := (v 69 e e)
+  let r37 := (v 77 (v 78 (v 24 r36 e) e) e)
+  let r38 := (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 e r22))) r23) (v 34 (v 35 e (v 36 (v 77 (v 81 e r1) e) e)) r24)) (v 48 (v 34 (v 35 (v 77 e (v 80 e (v 26 r1 e))) r27) (v 35 (v 77 r28 r30) e)) r31)) (v 47 r33 r34)) (v 46 (v 47 (v 48 e r35) r37) e))
+  let r39 := (v 23 e r17)
+  let r40 := (v 77 r21 e)
+  let r41 := (v 35 e r4)
+  let r42 := (v 34 r41 r15)
+  let r43 := (v 80 (v 26 (v 23 e (v 66 e r16)) r1) r1)
+  let r44 := (v 45 e e)
+  let r45 := (v 66 e e)
+  let r46 := (v 48 (v 34 (v 35 e (v 77 r43 r1)) (v 35 (v 77 (v 80 (v 26 (v 24 e (v 66 e r44)) r14) r14) r14) r45)) r31)
+  let r47 := (v 25 e r17)
+  let r48 := (v 79 r47 r10)
+  let r49 := (v 77 e e)
+  let r50 := (v 79 e e)
+  let r51 := (v 23 r50 e)
+  let r52 := (v 77 r51 e)
+  let r53 := (v 78 (v 24 e r10) r14)
+  let r54 := (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 e r39) r40))) r23) r42) r46) (v 47 (v 48 (v 34 (v 77 e r48) r49) r52) r52)) (v 46 (v 47 (v 48 (v 77 e r53) r35) (v 77 (v 78 (v 24 (v 69 e r45) e) e) e)) r49))
+  let r55 := (v 11 e e)
+  let r56 := (v 35 e (v 36 e (v 78 (v 26 e (v 44 (v 67 r16 e) e)) e)))
+  let r57 := (v 33 (v 35 e (v 36 e r55)) r15)
+  let r58 := (v 22 (v 24 e r55) e)
+  let r59 := (v 67 e e)
+  let r60 := (v 22 (v 26 (v 11 e r59) e) e)
+  let r61 := (v 80 (v 26 e (v 22 (v 11 e r59) e)) r60)
+  let r62 := (v 46 r36 e)
+  let r63 := (v 35 (v 78 e r14) (v 44 (v 67 r62 e) e))
+  let r64 := (v 22 (v 78 (v 24 e r55) e) e)
+  let r65 := (v 78 r11 e)
+  let r66 := (v 48 (v 33 (v 78 e r48) r65) (v 22 r65 e))
+  let r67 := (v 22 (v 78 (v 79 r36 e) e) e)
+  let r68 := (v 57 (v 58 (v 59 (v 33 (v 35 e (v 36 e (v 37 (v 78 e (v 22 e r17)) (v 78 (v 22 e (v 67 r16 e)) r55)))) r56) r57) (v 48 (v 33 (v 35 (v 78 e (v 80 e (v 26 r58 e))) (v 78 r61 (v 22 (v 80 r17 e) e))) r63) r64)) (v 47 r66 r67))
+  let r69 := (v 45 r16 e)
+  let r70 := (v 66 r69 e)
+  let r71 := (v 35 e (v 36 e (v 77 (v 26 e r70) (v 88 e e))))
+  let r72 := (v 34 e r15)
+  let r73 := (v 48 (v 34 e (v 35 e r70)) e)
+  let r74 := (v 77 (v 78 (v 68 r10 e) e) e)
+  let r75 := (v 56 (v 57 (v 58 (v 59 (v 34 e r71) r72) r73) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 e r5))) r47) (v 79 r47 (v 25 e r9))) (v 77 (v 79 r47 e) r50)) r31) (v 77 (v 23 e (v 66 (v 34 e e) e)) e))) (v 46 (v 47 (v 48 (v 77 (v 78 (v 24 e (v 25 e (v 26 e (v 66 r59 e)))) (v 24 e r10)) r53) r35) (v 77 (v 78 (v 24 e r45) e) e)) r74))
+  let r76 := (v 26 e (v 22 e (v 24 e (v 67 r36 e))))
+  let r77 := (v 26 e r55)
+  let r78 := (v 26 e r0)
+  let r79 := (v 80 r78 r0)
+  let r80 := (v 35 (v 78 r28 r14) e)
+  let r81 := (v 25 e r55)
+  let r82 := (v 22 (v 78 e e) e)
+  let r83 := (v 57 (v 58 (v 59 (v 33 (v 35 e (v 36 e (v 37 e (v 78 (v 22 e (v 67 r19 e)) r55)))) (v 35 e r20)) r57) (v 48 (v 33 (v 35 (v 78 (v 80 r76 (v 26 e r58)) (v 80 (v 26 e r58) r77)) (v 78 r79 r0)) r80) r64)) (v 47 (v 48 (v 33 (v 78 e (v 79 e r10)) (v 78 r50 e)) (v 22 (v 78 (v 79 r81 e) e) e)) r82))
+  let r84 := (v 45 r2 e)
+  let r85 := (v 36 e (v 37 e (v 79 (v 22 e r84) e)))
+  let r86 := (v 44 e e)
+  let r87 := (v 23 e r86)
+  let r88 := (v 37 e (v 79 r87 e))
+  let r89 := (v 36 e (v 79 (v 26 e (v 44 (v 45 (v 68 r18 e) e) e)) e))
+  let r90 := (v 34 (v 36 e r88) r89)
+  let r91 := (v 22 e r1)
+  let r92 := (v 81 r91 r0)
+  let r93 := (v 81 e r0)
+  let r94 := (v 36 (v 79 (v 81 e r91) r92) (v 79 r93 r0))
+  let r95 := (v 22 r10 e)
+  let r96 := (v 23 e r10)
+  let r97 := (v 81 r96 r1)
+  let r98 := (v 23 r10 e)
+  let r99 := (v 34 (v 36 (v 79 r97 r98) e) e)
+  let r100 := (v 26 e r1)
+  let r101 := (v 80 r100 r1)
+  let r102 := (v 34 (v 79 r101 r1) e)
+  let r103 := (v 22 r1 e)
+  let r104 := (v 58 (v 59 (v 33 (v 34 e r85) r90) (v 33 (v 34 r94 (v 36 (v 79 (v 81 (v 22 (v 25 e (v 11 e r44)) r10) r95) r95) r55)) r99)) (v 48 (v 33 (v 34 e (v 79 (v 80 r78 e) e)) r102) r103))
+  let r105 := (v 35 e (v 36 e (v 77 (v 26 e r70) e)))
+  let r106 := (v 26 e r45)
+  let r107 := (v 46 (v 47 (v 48 e r35) r35) r74)
+  let r108 := (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 e r39) r49))) r105) (v 34 (v 35 e (v 36 (v 77 e r1) e)) r15)) (v 48 (v 34 (v 35 e (v 77 e r1)) (v 35 e r45)) r49)) (v 47 (v 48 r13 (v 77 (v 23 (v 79 (v 25 (v 70 e r45) r45) r7) e) e)) (v 77 (v 23 (v 79 (v 69 r106 e) e) e) e))) r107)
+  let r109 := (v 35 e (v 36 e (v 37 e r40)))
+  let r110 := (v 47 e r35)
+  let r111 := (v 56 (v 57 (v 58 (v 59 (v 34 r109 r105) r42) (v 48 (v 34 (v 35 e (v 77 r43 r1)) (v 35 (v 77 (v 80 e r14) r14) r45)) r31)) (v 47 r33 (v 77 (v 23 (v 79 (v 69 r8 r7) e) e) e))) (v 46 r110 e))
+  let r112 := (v 26 e r86)
+  let r113 := (v 81 (v 22 e r14) r0)
+  let r114 := (v 81 (v 22 e r10) r0)
+  let r115 := (v 35 (v 36 (v 78 e r14) e) e)
+  let r116 := (v 80 (v 26 e r14) (v 24 r17 e))
+  let r117 := (v 24 (v 80 r17 e) e)
+  let r118 := (v 47 (v 48 (v 33 e r65) r0) r0)
+  let r119 := (v 57 (v 58 (v 59 (v 33 e (v 35 (v 36 e (v 37 e (v 78 (v 24 e (v 44 (v 67 r18 e) e)) e))) (v 36 (v 37 e (v 78 (v 25 e r86) e)) (v 78 r112 e)))) (v 33 (v 35 (v 36 (v 78 e r93) (v 78 r113 r0)) (v 36 (v 78 r114 r0) e)) r115)) (v 48 (v 33 e (v 35 (v 78 r116 r117) e)) r0)) r118)
+  let r120 := (v 80 r78 r17)
+  let r121 := (v 47 (v 48 e (v 22 r65 e)) r0)
+  let r122 := (v 57 (v 58 (v 59 (v 33 (v 35 e (v 36 e (v 37 e (v 78 (v 22 e (v 67 r16 e)) e)))) r56) r57) (v 48 (v 33 (v 35 (v 78 (v 80 r76 r78) r120) (v 78 r79 e)) r80) r64)) r121)
+  let r123 := (v 31 e (v 32 e e))
+  let r124 := (v 36 e (v 37 e (v 78 (v 22 e (v 67 r19 e)) e)))
+  let r125 := (v 36 (v 78 r114 r95) e)
+  let r126 := (v 57 (v 58 (v 59 (v 33 (v 35 e r124) (v 35 e r20)) (v 33 (v 35 (v 36 e (v 78 e e)) r125) r24)) (v 48 (v 33 (v 35 (v 78 e r120) (v 78 (v 80 r78 e) r0)) r80) r82)) (v 47 (v 48 (v 33 e r65) (v 22 r65 e)) r0))
+  let r127 := (v 36 e (v 78 (v 81 (v 22 e r14) (v 22 r14 e)) (v 22 r14 e)))
+  let r128 := (v 13 e e)
+  let r129 := (v 26 e (v 24 (v 44 (v 67 e r128) r59) e))
+  let r130 := (v 57 (v 58 (v 59 (v 33 e (v 35 (v 36 e (v 37 e (v 78 (v 24 e (v 44 r59 e)) e))) r20)) (v 33 (v 35 r127 (v 36 (v 78 e r95) e)) r24)) (v 48 (v 33 e (v 35 (v 78 (v 80 r129 (v 24 r17 e)) r117) e)) (v 22 (v 78 r14 e) (v 33 r59 e)))) r121)
+  let r131 := (v 22 e r44)
+  let r132 := (v 44 r84 e)
+  let r133 := (v 58 (v 59 (v 33 (v 34 e (v 36 e (v 37 e (v 79 r131 e)))) (v 34 (v 36 (v 37 e (v 79 e r96)) (v 37 (v 79 e r39) r50)) (v 36 (v 37 e (v 79 (v 25 e r132) e)) (v 79 (v 26 e r132) e)))) (v 33 (v 34 e (v 36 (v 79 r114 r0) e)) (v 34 (v 36 (v 79 e r1) e) e))) (v 48 (v 33 (v 34 e (v 79 r29 e)) (v 34 (v 79 e r1) e)) r0))
+  let r134 := (v 59 (v 34 e r105) r72)
+  let r135 := (v 48 r13 (v 77 (v 23 (v 79 (v 25 e r45) e) e) e))
+  let r136 := (v 69 (v 26 (v 66 e r3) r45) r45)
+  let r137 := (v 46 r110 r74)
+  let r138 := (v 56 (v 57 (v 58 r134 r73) (v 47 r135 (v 77 (v 23 (v 79 r136 r45) (v 66 (v 34 e e) e)) r9))) r137)
+  let r139 := (v 23 (v 123 r10 e) e)
+  let r140 := (v 77 r139 e)
+  let r141 := (v 56 (v 57 (v 58 r134 (v 48 (v 34 (v 35 e (v 77 (v 80 e r1) r1)) r15) r31)) (v 47 (v 48 (v 34 (v 77 (v 79 e (v 25 e r106)) (v 79 e r10)) (v 77 r50 e)) r52) r52)) (v 46 r110 (v 77 (v 78 r2 e) e)))
+  let r142 := (v 79 r112 e)
+  let r143 := (v 36 (v 37 e (v 79 (v 25 e r86) e)) r142)
+  let r144 := (v 34 e (v 36 (v 79 e r0) e))
+  let r145 := (v 58 (v 59 (v 33 e (v 34 (v 36 (v 37 e (v 79 (v 23 e (v 25 e (v 44 e r2))) r96)) r88) r143)) (v 33 r144 (v 34 (v 36 (v 79 r97 r1) e) r86))) (v 48 (v 33 e r102) r0))
+  let r146 := (v 24 e (v 44 e (v 67 r36 e)))
+  let r147 := (v 57 (v 58 (v 59 (v 33 e (v 35 e r20)) (v 33 r41 r15)) (v 48 (v 33 (v 35 (v 78 (v 80 (v 26 e (v 22 e (v 24 e r59))) r78) r120) (v 78 r79 e)) (v 35 (v 78 (v 80 (v 26 r146 r14) r14) r14) r86)) r0)) r118)
+  let r148 := (v 33 e (v 35 e (v 36 e (v 78 r112 e))))
+  let r149 := (v 22 (v 78 r14 e) e)
+  let r150 := (v 57 (v 58 (v 59 r148 (v 33 (v 35 r127 (v 36 (v 78 (v 81 e r95) e) e)) r24)) (v 48 (v 33 e (v 35 (v 78 r116 e) e)) r149)) r121)
+  let r151 := (v 33 e (v 34 e e))
+  let r152 := (v 17 e e)
+  let r153 := (v 34 e (v 35 e (v 37 e (v 80 r131 e))))
+  let r154 := (v 80 r87 e)
+  let r155 := (v 44 r44 e)
+  let r156 := (v 34 r15 e)
+  let r157 := (v 59 (v 33 r153 (v 34 (v 35 e (v 37 (v 80 e r39) r154)) (v 35 (v 37 (v 80 e (v 24 e r17)) (v 80 (v 24 e r155) e)) (v 80 (v 26 e (v 44 (v 45 r62 e) e)) e)))) (v 33 (v 34 e (v 35 (v 80 e r0) e)) r156))
+  let r158 := (v 16 e e)
+  let r159 := (v 30 e e)
+  let r160 := (v 29 e r159)
+  let r161 := (v 58 (v 59 (v 33 e r90) (v 33 (v 34 (v 36 (v 79 e r93) (v 79 e r0)) (v 36 (v 79 (v 81 e r95) r95) e)) r99)) (v 48 (v 33 e (v 34 (v 79 (v 80 r100 e) r1) e)) r0))
+  let r162 := (v 133 r15 e)
+  let r163 := (v 59 (v 33 (v 133 r41 r15) r162) e)
+  let r164 := (v 58 r163 (v 22 (v 122 r30 e) e))
+  let r165 := (v 121 r1 e)
+  let r166 := (v 132 (v 34 (v 35 e (v 36 e r165)) r15) r156)
+  let r167 := (v 36 (v 79 e r92) (v 79 e r0))
+  let r168 := (v 34 r167 (v 36 (v 79 r114 r0) e))
+  let r169 := (v 34 (v 134 r4 e) e)
+  let r170 := (v 23 (v 123 e e) e)
+  let r171 := (v 56 (v 156 (v 58 (v 59 (v 33 e r169) (v 22 r170 e)) r0) e) e)
+  let r172 := (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 (v 37 e r170) e) e) e)) r0) r0) e)
+  let r173 := (v 134 (v 36 e (v 37 e r0)) r4)
+  let r174 := (v 34 r173 (v 134 r4 e))
+  let r175 := (v 59 (v 33 r174 r169) (v 22 (v 23 (v 123 r81 e) e) e))
+  let r176 := (v 59 (v 33 (v 35 (v 36 e (v 37 e (v 78 e (v 22 e r14)))) r124) (v 35 (v 36 e (v 37 e (v 78 e e))) r20)) (v 33 (v 35 (v 36 e (v 78 e (v 22 r14 e))) r125) r24))
+  let r177 := (v 44 r69 e)
+  let r178 := (v 35 e (v 25 e r177))
+  let r179 := (v 121 (v 23 r11 e) e)
+  let r180 := (v 57 (v 58 (v 59 r148 (v 33 r41 r15)) (v 48 (v 33 (v 35 (v 78 (v 80 e r78) (v 80 e r17)) (v 78 (v 80 e r0) e)) (v 35 (v 78 (v 80 e r14) r14) e)) r0)) r118)
+  let r181 := (v 59 (v 132 r72 (v 34 e e)) e)
+  let r182 := (v 22 (v 122 r14 e) e)
+  let r183 := (v 77 (v 122 r14 e) e)
+  let r184 := (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 (v 36 e (v 37 e r182)) r4) r24) (v 133 r24 e)) r182) (v 22 (v 122 (v 24 (v 80 r77 e) e) e) e)) r0) e) r183)
+  let r185 := (v 33 e e)
+  let r186 := (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 r174 (v 34 (v 134 (v 36 (v 37 e r139) r1) e) e)) (v 22 r170 r185)) (v 22 r170 e)) r0) r0) r140)
+  let r187 := (v 22 (v 23 (v 81 (v 11 e r6) e) e) e)
+  let r188 := (v 36 (v 79 e r95) r55)
+  let r189 := (v 44 r6 e)
+  let r190 := (v 34 (v 36 (v 79 e r98) r189) e)
+  let r191 := (v 33 (v 34 (v 36 (v 79 e (v 81 e (v 22 (v 23 r81 e) e))) (v 79 (v 81 r91 r103) r187)) r188) r190)
+  let r192 := (v 45 e r16)
+  let r193 := (v 34 e (v 35 e (v 37 (v 80 (v 22 e (v 26 e r192)) (v 22 e (v 26 r192 e))) (v 80 r131 e))))
+  let r194 := (v 134 (v 36 (v 37 e r0) e) e)
+  let r195 := (v 34 (v 134 (v 36 (v 37 e r139) e) e) e)
+  let r196 := (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 (v 34 r173 r194) r195) (v 22 r170 e)) r0) r0) r0) r140)
+  let r197 := (v 44 e r6)
+  let r198 := (v 22 (v 23 (v 79 e r55) r55) r185)
+  let r199 := (v 48 (v 33 (v 34 (v 79 e (v 80 (v 26 e (v 22 e r6)) r17)) (v 79 r79 e)) (v 34 (v 79 (v 80 (v 26 e (v 23 r197 e)) r1) r26) e)) r198)
+  let r200 := (v 48 (v 33 (v 34 (v 79 e r120) (v 79 r79 e)) (v 34 (v 79 (v 80 (v 26 (v 23 e (v 44 e (v 68 r36 e))) r1) r1) (v 23 (v 80 (v 26 r197 e) e) e)) r86)) r0)
+  let r201 := (v 23 (v 25 (v 81 e e) e) e)
+  let r202 := (v 33 (v 34 r167 (v 36 (v 79 (v 81 (v 22 e r10) r95) r0) r55)) (v 34 (v 36 (v 79 r97 r201) e) e))
+  let r203 := (v 46 e r18)
+  let r204 := (v 34 e (v 35 e (v 36 e (v 37 e (v 22 e (v 45 e r203))))))
+  let r205 := (v 57 (v 58 (v 158 r151 e) e) r0)
+  let r206 := (v 34 e (v 35 e (v 36 e (v 81 r131 e))))
+  let r207 := (v 33 r72 (v 34 e e))
+  let r208 := (v 35 e (v 36 e (v 81 (v 23 e (v 44 r16 e)) e)))
+  let r209 := (v 48 (v 33 (v 34 (v 79 e (v 80 e r17)) (v 79 (v 80 e r0) e)) (v 34 (v 79 (v 80 (v 26 e (v 23 r197 e)) (v 23 (v 26 r197 e) e)) r26) e)) r0)
+  let r210 := (v 22 (v 122 e e) e)
+  let r211 := (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e r210)) r15) r162) e) (v 22 (v 122 (v 24 e r55) e) e)) r210) e) e)
+  let r212 := (v 81 (v 22 e (v 25 (v 45 e r2) e)) r0)
+  let r213 := (v 33 (v 34 e (v 36 (v 79 r212 r0) e)) (v 34 (v 36 (v 79 (v 81 (v 23 e (v 25 (v 44 e r2) e)) r1) r1) e) r132))
+  let r214 := (v 36 e (v 37 e (v 79 (v 22 e (v 45 (v 68 r18 e) e)) e)))
+  let r215 := (v 35 e (v 80 (v 26 e r177) e))
+  let r216 := (v 59 (v 33 r153 (v 34 (v 35 e (v 37 e r29)) r215)) (v 33 r72 r156))
+  let r217 := (v 121 (v 78 r14 e) e)
+  let r218 := (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35 e (v 36 e (v 121 (v 23 (v 26 (v 110 e r6) e) e) e))) r15) r156) r165) r165) r179) r217) e)
+  let r219 := (v 34 (v 35 e r1) e)
+  let r220 := (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 e r219) e) e) r0) r0) r31)
+  let r221 := (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 e r219) e) e) r0) r0) r31)
+  let r222 := (v 24 e (v 25 e (v 26 e (v 66 (v 67 r15 e) e))))
+  let r223 := (v 46 (v 47 (v 48 (v 77 (v 78 r222 (v 24 e r10)) r53) r35) r37) r74)
+  let r224 := (v 18 e e)
+  let r225 := (v 28 e e)
+  let r226 := (v 19 e e)
+  let r227 := (v 58 e e)
+  let r228 := (v 66 (v 34 (v 68 r227 e) e) e)
+  let r229 := (v 47 r135 (v 77 (v 23 (v 79 r136 r7) r228) r9))
+  let r230 := (v 48 (v 33 (v 34 (v 79 e r120) (v 79 (v 80 r78 (v 22 r17 e)) r0)) (v 34 (v 79 r101 r26) r86)) r103)
+  let r231 := (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 r72 (v 34 (v 35 (v 135 (v 37 e r1) e) r1) (v 24 (v 124 e e) e))) r0) r0) r0) r0) (v 77 (v 23 r14 e) e))
+  let r232 := (v 158 (v 33 (v 34 (v 35 e (v 36 e r103)) r15) r156) e)
+  let r233 := (v 55 (v 56 (v 57 (v 58 r232 r103) (v 22 (v 23 (v 79 r81 e) e) e)) e) e)
+  let r234 := (v 48 (v 34 (v 35 e (v 77 r43 (v 23 (v 80 (v 26 (v 88 e r6) e) e) e))) (v 35 (v 77 e r14) r45)) r31)
+  let r235 := (v 57 (v 157 (v 59 r151 e) e) r0)
+  let r236 := (v 33 (v 34 e (v 79 r29 e)) r102)
+  let r237 := (v 34 (v 35 e (v 36 e (v 81 r87 e))) r178)
+  let r238 := (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 (v 34 e (v 35 e r95)) r156) e) r0) (v 22 (v 23 r50 r55) e)) r149) r31)
+  let r239 := (v 34 e (v 35 e r0))
+  let r240 := (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 r239 (v 34 (v 35 e r1) r14)) r0) r0) r103) (v 22 (v 78 e e) r185)) r31)
+  let r241 := (v 26 e r155)
+  let r242 := (v 59 (v 33 e (v 34 e (v 35 (v 37 (v 80 (v 24 e (v 26 e (v 44 e r44))) (v 24 e r17)) (v 80 (v 24 e r86) e)) (v 80 r241 e)))) r151)
+  let r243 := (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 e (v 34 e r14)) e) e) r0) r0) r31)
+  let r244 := (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 (v 34 e (v 134 r4 e)) (v 34 (v 134 (v 36 (v 37 e r1) r1) e) (v 123 e e))) r0) r0) r0) r0) r140)
+  let r245 := (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 (v 34 e (v 35 (v 135 (v 37 e r0) e) r0)) (v 34 r15 r14)) r0) r0) r0) r149) r31)
+  let r246 := (v 34 e (v 35 e (v 37 (v 80 e (v 22 e r17)) (v 80 r131 e))))
+  let r247 := (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e (v 133 (v 35 (v 36 (v 37 e (v 122 e e)) e) e) e)) r0) r0) e) e) r183)
+  let r248 := (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 (v 34 (v 35 e (v 36 e r0)) r15) r156) e) r0) (v 22 r51 e)) r149) e)
+  let r249 := (v 23 (v 25 e r197) r10)
+  let r250 := (v 33 r168 (v 34 (v 36 (v 79 (v 81 r249 r98) r201) r86) e))
+  let r251 := (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e (v 133 (v 35 (v 36 e (v 122 r14 e)) e) e)) r0) r0) e) e) r183)
+  let r252 := (v 32 e r152)
+  let r253 := (v 35 (v 78 (v 80 r76 r78) (v 80 r78 r77)) (v 78 r79 r0))
+  let r254 := (v 46 e (v 47 e (v 27 (v 28 e r160) r225)))
+  let r255 := (v 35 e (v 36 e (v 81 (v 22 e r69) r55)))
+  let r256 := (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35 e (v 36 e (v 121 (v 23 r17 e) e))) r15) r156) e) r165) r179) e) e)
+  let r257 := (v 34 (v 134 (v 36 e (v 23 (v 123 r17 e) e)) e) e)
+  let r258 := (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e r257) r0) r0) e) e) r140)
+  let r259 := (v 157 (v 59 (v 33 r239 (v 34 e e)) e) e)
+  let r260 := (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e r0)) r15) r162) r182) r182) r0) e) e)
+  let r261 := (v 31 e r158)
+  let r262 := (v 22 e (v 23 e (v 68 e r18)))
+  let r263 := (v 90 e e)
+  let r264 := (v 34 (v 36 e (v 37 e (v 79 r262 (v 22 e (v 23 (v 12 e r263) e))))) r214)
+  let r265 := (v 33 e (v 34 (v 36 e (v 37 e (v 79 (v 23 e (v 44 r2 e)) r86))) (v 36 e r142)))
+  let r266 := (v 79 (v 25 e (v 26 e (v 88 (v 12 r2 e) e))) r10)
+  let r267 := (v 36 e (v 37 e (v 79 e r91)))
+  let r268 := (v 34 r267 r85)
+  let r269 := (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 e (v 34 e (v 24 (v 124 r17 e) e))) r0) e) r0) r0) r31)
+  let r270 := (v 33 (v 34 e (v 35 e (v 36 (v 81 e (v 22 e r10)) (v 81 r131 e)))) (v 34 r208 r178))
+  let r271 := (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e (v 133 r24 e)) r182) r0) e) e) r49)
+  let r272 := (v 132 r42 r156)
+  let r273 := (v 121 (v 23 r14 e) e)
+  let r274 := (v 154 (v 56 (v 57 (v 58 (v 59 r272 r165) r273) e) e) e)
+  let r275 := (v 154 (v 56 (v 57 (v 58 (v 59 r166 e) r165) (v 121 r51 e)) r217) e)
+  let r276 := (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e r169) r0) r0) e) e) r140)
+  let r277 := (v 27 e (v 28 r160 e))
+  let r278 := (v 35 e (v 36 e (v 37 e (v 23 e (v 44 e (v 46 e (v 47 e r277)))))))
+  let r279 := (v 12 r263 e)
+  let r280 := (v 27 e (v 28 e (v 29 e (v 30 e (v 31 e (v 32 e (v 49 (v 50 (v 51 e e) e) e)))))))
+  let r281 := (v 30 e r123)
+  let r282 := (v 29 r281 r159)
+  let r283 := (v 47 r135 (v 77 (v 23 (v 79 (v 69 r106 r45) e) e) r9))
+  let r284 := (v 34 e (v 35 e (v 25 e r155)))
+  let r285 := (v 55 (v 56 (v 156 (v 58 r175 (v 22 (v 23 (v 123 r29 e) e) e)) e) e) e)
+  let r286 := (v 16 e r226)
+  let r287 := (v 17 e r224)
+  let r288 := (v 57 (v 58 r181 e) (v 121 r51 e))
+  let r289 := (v 154 (v 56 r288 r217) e)
+  let r290 := (v 33 (v 34 (v 35 e (v 36 e (v 81 e r91))) r255) (v 34 r208 r15))
+  let r291 := (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e r162) r182) r0) e) e) e)
+  let r292 := (v 57 (v 58 r181 r165) (v 121 r51 e))
+  let r293 := (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 e (v 34 e r14)) e) e) r0) r0) r31)
+  let r294 := (v 33 (v 34 (v 35 e (v 80 r93 e)) (v 35 (v 80 e r0) e)) r156)
+  let r295 := (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e r162) e) r0) e) e) e)
+  let r296 := (v 33 e (v 34 e (v 35 (v 36 e (v 81 (v 24 e r86) e)) (v 25 e r155))))
+  let r297 := (v 154 (v 56 (v 57 (v 58 (v 59 r272 e) r165) e) e) e)
+  let r298 := (v 46 (v 47 e (v 77 (v 78 (v 24 e (v 66 (v 67 r15 e) e)) e) e)) r74)
+  let r299 := (v 55 (v 56 (v 57 (v 58 (v 158 r207 e) r103) (v 22 r51 e)) e) e)
+  let r300 := (v 59 (v 33 e (v 34 e (v 35 e (v 80 r241 r86)))) r151)
+  let r301 := (v 38 e (v 40 e (v 42 e (v 28 e (v 30 e (v 32 e (v 60 e e)))))))
+  let r302 := (v 35 e (v 36 e (v 37 e (v 44 (v 45 r203 r16) r69))))
+  let r303 := (v 34 r94 (v 36 (v 79 (v 81 (v 22 e r10) r95) r95) e))
+  let r304 := (v 154 (v 56 (v 57 (v 58 (v 59 r166 r165) r165) r179) e) e)
+  let r305 := (v 32 r152 r152)
+  let r306 := (v 31 r158 r158)
+  let r307 := (v 24 e (v 26 (v 44 e r44) e))
+  let r308 := (v 37 (v 80 e r307) r29)
+  let r309 := (v 154 (v 56 (v 57 (v 58 (v 59 r166 e) r165) r179) e) e)
+  let r310 := (v 32 e (v 27 e e))
+  let r311 := (v 30 e (v 31 e (v 16 e r224)))
+  let r312 := (v 29 e (v 32 e (v 17 e r226)))
+  let r313 := (v 55 (v 56 (v 57 (v 58 (v 158 r207 e) e) r103) e) e)
+  let r314 := (v 27 e r225)
+  let r315 := (v 29 e (v 30 r123 e))
+  let r316 := (v 34 (v 35 e (v 36 (v 77 (v 81 e r1) r1) e)) r24)
+  let r317 := (v 79 (v 25 e (v 26 e (v 23 e (v 66 r2 e)))) r47)
+  let r318 := (v 33 (v 34 e (v 35 (v 80 r93 r0) e)) r156)
+  let r319 := (v 55 (v 155 (v 57 r164 r210) e) e)
+  let r320 := (v 33 r168 (v 34 (v 36 (v 79 e r98) e) e))
+  let r321 := (v 45 (v 46 e r36) r62)
+  let r322 := (v 32 e r158)
+  let r323 := (v 31 e r152)
+  let r324 := (v 154 (v 56 (v 57 (v 58 r181 e) r179) e) e)
+  let r325 := (v 48 (v 33 e (v 34 (v 79 r101 e) e)) r0)
+  let r326 := (v 19 e (v 20 e e))
+  let r327 := (v 56 r235 r82)
+  let r328 := (v 18 e (v 21 e e))
+  let r329 := (v 28 e (v 30 e r261))
+  let r330 := (v 27 e (v 29 e r252))
+  let r331 := (v 55 (v 56 (v 57 r259 r103) r64) e)
+  let r332 := (v 29 e (v 32 e r286))
+  let r333 := (v 30 e (v 31 e r287))
+  let r334 := (v 12 e (v 68 r4 e))
+  let r335 := (v 56 r205 r82)
+  let r336 := (v 46 e (v 28 e (v 30 e (v 27 e e))))
+  let r337 := (v 33 (v 34 e r255) (v 34 e r178))
+  let r338 := (v 59 (v 33 e (v 34 e r215)) r151)
+  let r339 := (v 31 e r225)
+  let r340 := (v 26 e (v 44 e (v 45 r254 r16)))
+  let r341 := (v 29 e r123)
+  let r342 := (v 17 r224 e)
+  let r343 := (v 47 e (v 48 e (v 28 r160 r160)))
+  let r344 := (v 16 r226 e)
+  let r345 := (v 55 (v 155 (v 57 r164 e) e) e)
+  let r346 := (v 23 (v 26 e (v 88 e r6)) r17)
+  let r347 := (v 25 e (v 26 e (v 66 r279 e)))
+  let r348 := (v 18 (v 21 e e) e)
+  let r349 := (v 19 (v 20 e e) e)
+  let r350 := (v 25 e (v 88 e e))
+  let r351 := (v 23 e (v 26 (v 44 e r16) e))
+  let r352 := (v 23 e (v 26 (v 88 e r16) e))
+  let r353 := (v 55 (v 56 r235 r0) r31)
+  let r354 := (v 29 e e)
+  let r355 := (v 11 r6 e)
+  let r356 := (v 29 r123 r123)
+  let r357 := (v 30 e r152)
+  let r358 := (v 55 (v 56 r172 r0) r140)
+  let r359 := (v 29 e r158)
+  let r360 := (v 30 r123 r123)
   fin_cases b <;> fin_cases c
   · -- Anchor positions (0, 0, 0).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 e (v 59 (v 33 (v 34 e (v 35 e (v 37 (v 80
-      (v 22 e (v 26 e (v 45 e (v 46 e e)))) (v 22 e (v 26 (v 45 e (v 46 e e)) e))) (v 80 (v 22 e (v 45 e
-      e)) e)))) (v 34 (v 35 e (v 37 (v 80 (v 23 e (v 26 (v 44 e (v 46 e (v 69 e (v 15 e (v 39 e (v 41 e
-      (v 43 e (v 27 e e)))))))) (v 44 e (v 46 e (v 28 (v 30 e (v 32 e (v 27 e (v 29 e e)))) (v 30 (v 32 e
-      (v 27 e e)) (v 32 (v 27 e e) (v 27 e e)))))))) (v 23 e (v 26 (v 44 e (v 46 e (v 39 e (v 41 e (v 43
-      e (v 27 e (v 29 e (v 31 e (v 61 e e))))))))) e))) (v 80 (v 23 e (v 44 e e)) e))) (v 35 e (v 80 (v
-      26 (v 44 (v 45 (v 46 e (v 69 e (v 15 e (v 39 e (v 41 e (v 43 e (v 27 (v 29 e e) e))))))) (v 46 (v
-      69 e (v 15 e (v 39 e (v 41 e (v 43 e (v 16 (v 18 e e) e)))))) (v 69 e e))) (v 45 (v 46 e (v 69 e
-      e)) (v 46 (v 69 e e) e))) (v 44 (v 45 (v 46 e (v 28 e (v 30 e (v 32 e (v 27 (v 29 e e) e))))) e)
-      e)) (v 44 (v 45 (v 46 e e) e) e))))) (v 33 (v 34 e (v 35 e e)) (v 34 (v 35 e e) e)))) (v 58 (v 59
-      (v 33 (v 34 (v 36 e (v 37 e (v 79 (v 22 e (v 23 e (v 68 e (v 47 e e)))) (v 22 e (v 23 (v 12 (v 90 e
-      (v 47 e e)) (v 90 (v 47 e e) e)) e))))) (v 36 e (v 37 e (v 79 (v 22 e (v 45 (v 68 (v 47 e e) e) e))
-      e)))) (v 34 (v 36 e (v 37 (v 79 (v 23 (v 26 e (v 44 e (v 12 e (v 68 e (v 47 e (v 38 e (v 40 e (v 42
-      e (v 28 e e))))))))) (v 26 e (v 44 e (v 68 (v 47 e (v 27 (v 29 e (v 31 e (v 28 e (v 30 e e)))) (v
-      29 (v 31 e (v 28 e e)) (v 31 (v 28 e e) (v 28 e e))))) e)))) (v 23 (v 26 e (v 44 e (v 12 (v 90 (v
-      47 e (v 38 e (v 40 e (v 42 e (v 28 e (v 30 e (v 32 e (v 60 e e)))))))) e) e))) (v 26 e e))) (v 79
-      (v 23 (v 44 (v 12 e (v 68 e (v 47 (v 48 e (v 38 e (v 40 e (v 42 e (v 17 (v 19 e e) e))))) (v 38 e
-      (v 40 e (v 42 e (v 28 (v 30 e e) e))))))) (v 12 e (v 68 e e))) (v 44 (v 68 (v 47 e (v 27 e (v 29 e
-      (v 31 e (v 28 (v 30 e e) e))))) e) e)) (v 44 (v 12 (v 90 e e) e) e)))) (v 36 e (v 79 (v 26 e (v 44
-      (v 45 (v 68 (v 47 e e) e) e) e)) e)))) (v 33 (v 34 (v 36 (v 79 e (v 81 (v 22 e (v 23 (v 25 e (v 12
-      (v 90 e e) e)) e)) (v 22 e e))) (v 79 (v 81 (v 22 e (v 23 e e)) (v 22 e e)) (v 22 (v 23 (v 81 (v 11
-      e (v 12 (v 90 e e) e)) e) e) e))) (v 36 (v 79 e (v 22 e e)) (v 11 e e))) (v 34 (v 36 (v 79 e (v 23
-      (v 25 e e) e)) (v 44 (v 12 e e) e)) e))) (v 48 (v 33 (v 34 (v 79 (v 80 (v 26 e (v 22 e (v 23 e (v
-      68 e e)))) (v 26 (v 22 e (v 23 e (v 68 e e))) (v 22 e e))) (v 80 (v 26 e (v 22 (v 23 (v 11 e (v 12
-      (v 90 e (v 69 e e)) (v 90 e e))) (v 11 e e)) (v 12 (v 90 e e) e))) (v 26 (v 22 (v 23 (v 11 (v 12 e
-      (v 90 e (v 91 e e))) (v 12 (v 90 e (v 91 e (v 49 e (v 50 e (v 51 e (v 52 e (v 53 e (v 54 e (v 71 e
-      (v 72 e (v 73 e (v 74 e (v 75 e (v 76 e (v 82 e e))))))))))))))) (v 90 e e))) (v 11 (v 90 e e) e))
-      (v 12 (v 90 e e) e)) (v 11 (v 12 e e) e)))) (v 79 (v 80 (v 26 e (v 22 (v 11 e (v 45 (v 68 e e) e))
-      e)) (v 22 (v 26 (v 11 e (v 45 (v 68 e e) e)) e) e)) (v 22 (v 80 e e) e))) (v 34 (v 79 (v 80 (v 26
-      (v 23 (v 44 (v 12 e (v 68 e (v 69 e (v 15 e (v 38 e (v 39 e (v 40 e (v 41 e (v 42 e (v 43 e (v 60 e
-      e))))))))))) (v 12 e (v 68 e (v 69 e e)))) (v 44 (v 68 (v 69 e (v 15 e (v 39 e (v 41 e (v 43 e (v
-      27 e (v 29 e (v 31 e (v 49 (v 61 e e) e))))))))) (v 69 e e)) (v 68 (v 69 e e) e))) (v 23 (v 44 (v
-      12 e (v 68 e (v 38 e (v 40 e (v 42 e (v 28 e (v 30 e (v 32 e (v 60 e e))))))))) (v 12 e e)) (v 27 e
-      (v 28 e (v 29 e (v 30 e (v 31 e (v 32 e (v 49 (v 50 (v 51 e e) e) e))))))))) (v 23 (v 26 (v 44 (v
-      12 e (v 68 e e)) (v 12 e e)) e) e)) (v 23 (v 80 (v 26 (v 44 (v 12 (v 90 e (v 69 e e)) (v 90 (v 69 e
-      e) e)) (v 12 (v 90 (v 69 e e) e) e)) e) e) e)) (v 44 (v 45 (v 68 (v 69 e e) e) e) e))) (v 22 (v 23
-      (v 79 e (v 11 e e)) (v 11 e e)) (v 33 e e))))) (v 57 (v 58 e (v 48 (v 33 (v 35 (v 78 (v 80 e (v 26
-      (v 22 e (v 24 e (v 67 e e))) (v 22 e e))) (v 80 e (v 26 (v 22 e e) e))) (v 78 (v 80 (v 26 e (v 22
-      (v 11 e (v 67 e e)) e)) (v 22 (v 26 (v 11 e (v 67 e e)) e) e)) (v 22 (v 80 e e) e))) (v 35 (v 78 (v
-      80 e (v 24 e e)) e) (v 44 (v 67 (v 46 (v 69 e e) e) e) e))) (v 22 (v 78 e e) e))) (v 47 (v 48 e (v
-      22 e e)) (v 22 (v 78 (v 79 (v 69 e e) e) e) e)))) (v 56 (v 57 (v 58 e (v 48 (v 34 (v 35 e (v 77 (v
-      80 (v 26 (v 23 e (v 66 (v 46 e (v 69 (v 15 e (v 28 e (v 30 e (v 32 e (v 27 e e))))) e)) (v 46 e
-      e))) (v 23 e e)) (v 23 e e)) (v 23 e e))) (v 35 e (v 66 (v 45 (v 46 e e) e) e))) e)) (v 47 (v 48 e
-      (v 77 (v 23 (v 79 (v 25 e (v 66 (v 12 e e) e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 (v 66 (v 12
-      e (v 68 (v 58 e (v 15 e (v 27 e (v 28 e (v 29 e (v 30 e (v 31 e (v 32 e (v 49 (v 50 (v 51 e e) e)
-      e))))))))) (v 58 e e))) (v 12 e (v 68 (v 58 e e) e))) (v 66 (v 12 e (v 27 e (v 29 e (v 31 e (v 28 e
-      e))))) e)) (v 66 (v 12 e e) e)) (v 66 (v 12 (v 90 (v 58 e e) e) e) e)) (v 66 (v 34 (v 68 (v 58 e e)
-      e) e) e)) (v 88 (v 12 e e) e)))) (v 46 (v 47 e (v 77 (v 78 (v 24 e e) e) e)) e))) (v 55 (v 56 (v 57
-      (v 58 e e) (v 22 (v 23 (v 79 e e) e) e)) e) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 (v 34 e (v 35
-      e (v 22 e e))) (v 34 (v 35 e (v 23 e e)) e)) e) e) (v 22 (v 23 (v 79 e (v 11 (v 12 e e) e)) (v 11 e
-      e)) (v 33 e e))) (v 22 (v 78 e e) e)) e)) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 (v 34 (v 134 (v 36 e
-      (v 37 e (v 22 e e))) (v 36 e e)) (v 134 (v 36 e e) e)) (v 34 (v 134 (v 36 e (v 23 (v 123 (v 26 e e)
-      e) e)) e) e)) (v 22 (v 23 (v 123 (v 25 e e) e) e) e)) (v 22 (v 23 (v 123 (v 80 (v 26 e (v 11 e e))
-      (v 11 (v 12 (v 112 (v 91 e e) e) e) e)) e) e) (v 33 e e))) e) e) e)) (v 55 (v 155 (v 57 (v 58 e (v
-      22 (v 122 (v 24 e e) e) e)) e) e) e)) (v 154 (v 56 (v 57 (v 58 e e) e) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 e (v 59 (v 33 r193 (v 34 (v 35 e (v 37 (v 80 (v 23 e (v 26 (v 44 e (v 46 e (v 69 e (v 15 e (v 39 e (v 41 e (v 43 e (v 27 e e)))))))) (v 44 e (v 46 e (v 28 (v 30 e (v 32 e (v 27 e r354))) (v 30 r310 (v 32 (v 27 e e) (v 27 e e)))))))) (v 23 e (v 26 (v 44 e (v 46 e (v 39 e (v 41 e (v 43 e (v 27 e (v 29 e (v 31 e (v 61 e e))))))))) e))) r154)) (v 35 e (v 80 (v 26 (v 44 (v 45 (v 46 e (v 69 e (v 15 e (v 39 e (v 41 e (v 43 e (v 27 r354 e))))))) (v 46 (v 69 e (v 15 e (v 39 e (v 41 e (v 43 e (v 16 r224 e)))))) r36)) r321) (v 44 (v 45 (v 46 e (v 28 e (v 30 e (v 32 e (v 27 r354 e))))) e) e)) r177)))) (v 33 r72 r156))) (v 58 (v 59 (v 33 (v 34 (v 36 e (v 37 e (v 79 r262 (v 22 e (v 23 (v 12 (v 90 e r18) (v 90 r18 e)) e))))) r214) (v 34 (v 36 e (v 37 (v 79 (v 23 (v 26 e (v 44 e (v 12 e (v 68 e (v 47 e (v 38 e (v 40 e (v 42 e r225)))))))) (v 26 e (v 44 e (v 68 (v 47 e (v 27 (v 29 e (v 31 e (v 28 e r159))) (v 29 r339 (v 31 r225 r225)))) e)))) (v 23 (v 26 e (v 44 e (v 12 (v 90 (v 47 e r301) e) e))) r17)) (v 79 (v 23 (v 44 (v 12 e (v 68 e (v 47 (v 48 e (v 38 e (v 40 e (v 42 e (v 17 r226 e))))) (v 38 e (v 40 e (v 42 e (v 28 r159 e))))))) r3) (v 44 (v 68 (v 47 e (v 27 e (v 29 e (v 31 e (v 28 r159 e))))) e) e)) (v 44 r279 e)))) r89)) (v 33 (v 34 (v 36 (v 79 e (v 81 (v 22 e (v 23 (v 25 e r279) e)) r0)) (v 79 r92 (v 22 (v 23 (v 81 (v 11 e r279) e) e) e))) (v 36 (v 79 e r0) r55)) r190)) (v 48 (v 33 (v 34 (v 79 (v 80 (v 26 e (v 22 e (v 23 e r2))) (v 26 (v 22 e (v 23 e r2)) r0)) (v 80 (v 26 e (v 22 (v 23 (v 11 e (v 12 (v 90 e r36) r263)) r55) r279)) (v 26 (v 22 (v 23 (v 11 (v 12 e (v 90 e (v 91 e e))) (v 12 (v 90 e (v 91 e (v 49 e (v 50 e (v 51 e (v 52 e (v 53 e (v 54 e (v 71 e (v 72 e (v 73 e (v 74 e (v 75 e (v 76 e (v 82 e e))))))))))))))) r263)) (v 11 r263 e)) r279) r355))) (v 79 (v 80 (v 26 e (v 22 (v 11 e r84) e)) (v 22 (v 26 (v 11 e r84) e) e)) (v 22 r29 e))) (v 34 (v 79 (v 80 (v 26 (v 23 (v 44 (v 12 e (v 68 e (v 69 e (v 15 e (v 38 e (v 39 e (v 40 e (v 41 e (v 42 e (v 43 e (v 60 e e))))))))))) (v 12 e (v 68 e r36))) (v 44 (v 68 (v 69 e (v 15 e (v 39 e (v 41 e (v 43 e (v 27 e (v 29 e (v 31 e (v 49 (v 61 e e) e))))))))) r36) (v 68 r36 e))) (v 23 (v 44 (v 12 e (v 68 e r301)) r6) r280)) (v 23 (v 26 (v 44 r3 r6) e) e)) (v 23 (v 80 (v 26 (v 44 (v 12 (v 90 e r36) (v 90 r36 e)) (v 12 (v 90 r36 e) e)) e) e) e)) (v 44 (v 45 (v 68 r36 e) e) e))) r198))) (v 57 (v 58 e (v 48 (v 33 (v 35 (v 78 (v 80 e (v 26 (v 22 e (v 24 e r59)) r0)) (v 80 e (v 26 r0 e))) (v 78 r61 (v 22 r29 e))) (v 35 (v 78 (v 80 e r14) e) (v 44 (v 67 r62 e) e))) r82)) (v 47 (v 48 e r0) r67))) (v 56 (v 57 (v 58 e (v 48 (v 34 (v 35 e (v 77 (v 80 (v 26 (v 23 e (v 66 (v 46 e (v 69 (v 15 e (v 28 e (v 30 e r310))) e)) r16)) r1) r1) r1)) (v 35 e r70)) e)) (v 47 r33 (v 77 (v 23 (v 79 (v 69 (v 26 (v 66 (v 12 e (v 68 (v 58 e (v 15 e r280)) r227)) (v 12 e (v 68 r227 e))) (v 66 (v 12 e (v 27 e (v 29 e r339))) e)) r7) (v 66 (v 12 (v 90 r227 e) e) e)) r228) r9))) (v 46 r110 e))) (v 55 (v 56 (v 57 r227 (v 22 r51 e)) e) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 r239 r219) e) e) (v 22 (v 23 (v 79 e r355) r55) r185)) r82) e)) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 r174 r257) (v 22 r139 e)) (v 22 (v 23 (v 123 (v 80 r77 (v 11 (v 12 (v 112 (v 91 e e) e) e) e)) e) e) r185)) e) e) e)) (v 55 (v 155 (v 57 (v 58 e r182) e) e) e)) (v 154 (v 56 (v 57 r227 e) e) e)) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 0, 1).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37
-      e (v 22 e (v 45 e (v 46 e (v 47 e e)))))))) (v 34 (v 35 e (v 36 e (v 37 e (v 23 e (v 44 e (v 46 e
-      (v 47 e (v 27 e (v 28 (v 29 e (v 30 e e)) e))))))))) (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 e (v
-      47 e (v 27 (v 28 e (v 29 e (v 30 e e))) (v 28 e e)))) (v 46 e e)) (v 45 (v 46 e e) e))))))) (v 33
-      (v 34 (v 35 e (v 36 e (v 81 e (v 22 e (v 23 e e))))) (v 35 e (v 36 e (v 81 (v 22 e (v 45 (v 46 e e)
-      e)) (v 11 e e))))) (v 34 (v 35 e (v 36 e (v 81 (v 23 e (v 44 (v 46 e e) e)) e))) (v 35 e e)))) (v
-      59 (v 33 (v 34 e (v 35 e (v 37 (v 80 e (v 22 e (v 26 e e))) (v 80 (v 22 e (v 45 e e)) e)))) (v 34
-      (v 35 e (v 37 (v 80 (v 23 e (v 26 e (v 44 e (v 46 e (v 28 e (v 30 e (v 31 e (v 27 e (v 29 e (v 50
-      (v 52 e e) e)))))))))) (v 23 e (v 26 e e))) (v 80 (v 23 e (v 44 e e)) e))) (v 35 (v 37 (v 80 e (v
-      24 e (v 26 (v 44 e (v 45 e e)) e))) (v 80 e e)) (v 80 (v 26 e (v 44 (v 45 (v 46 (v 69 (v 37 e (v 28
-      (v 30 e (v 31 e (v 16 e (v 18 e e)))) (v 30 (v 31 e (v 16 e e)) (v 31 e (v 16 e e))))) e) e) e) (v
-      28 e (v 30 e (v 31 e (v 16 e e)))))) (v 44 e e))))) (v 33 (v 34 (v 35 e (v 80 (v 81 e (v 22 e e))
-      e)) (v 35 (v 80 e (v 22 e e)) e)) (v 34 (v 35 e e) e)))) (v 58 (v 59 (v 33 (v 34 (v 36 e (v 37 e (v
-      79 (v 22 e (v 23 e (v 68 e (v 47 e e)))) (v 22 e (v 23 (v 12 e (v 90 e e)) e))))) (v 36 e (v 37 e
-      (v 79 (v 22 e (v 45 (v 68 (v 47 e e) e) e)) e)))) (v 34 (v 36 e (v 37 e (v 79 (v 23 (v 44 e (v 12 e
-      (v 68 e e))) (v 44 (v 68 (v 47 (v 48 e (v 27 e (v 29 e (v 32 e (v 17 e e))))) (v 27 e (v 29 e (v 28
-      e e)))) e) e)) (v 44 (v 12 e e) e)))) (v 36 e (v 79 (v 26 e (v 44 (v 45 (v 68 (v 47 e e) e) e) e))
-      e)))) (v 33 (v 34 (v 36 (v 79 e (v 81 e (v 22 (v 23 (v 25 e (v 11 e e)) e) e))) (v 79 (v 81 (v 22 e
-      (v 23 e e)) (v 22 (v 23 e e) e)) (v 22 (v 23 (v 81 (v 11 e (v 12 e e)) e) e) e))) (v 36 (v 79 e (v
-      22 (v 25 e e) e)) (v 11 e e))) (v 34 (v 36 (v 79 e (v 23 (v 25 e e) e)) (v 44 (v 12 e e) e)) e)))
-      (v 48 (v 33 (v 34 (v 79 e (v 80 (v 26 e (v 22 e (v 12 e e))) (v 26 e e))) (v 79 (v 80 (v 26 e (v 22
-      e e)) (v 22 e e)) e)) (v 34 (v 79 (v 80 (v 26 e (v 23 (v 44 e (v 12 e e)) e)) (v 23 e e)) (v 23 (v
-      80 (v 26 e e) e) e)) e)) (v 22 (v 23 (v 79 e (v 11 e e)) (v 11 e e)) (v 33 e e))))) (v 57 (v 58 (v
-      59 (v 33 (v 35 e (v 36 e (v 37 e (v 78 (v 22 e (v 67 (v 46 e e) e)) e)))) (v 35 e (v 36 e (v 78 (v
-      26 e (v 44 (v 67 (v 46 e e) e) e)) e)))) (v 33 (v 35 e (v 36 e (v 11 e e))) (v 35 e e))) (v 48 (v
-      33 (v 35 (v 78 (v 80 (v 26 e (v 22 e (v 24 e (v 67 (v 69 e e) e)))) (v 26 e (v 22 e e))) (v 80 (v
-      26 e (v 22 e e)) (v 26 e e))) (v 78 (v 80 (v 26 e (v 22 e e)) (v 22 e e)) e)) (v 35 (v 78 (v 80 (v
-      26 e (v 24 e e)) (v 24 e e)) (v 24 e e)) e)) (v 22 (v 78 (v 24 e (v 11 e e)) e) e))) (v 47 (v 48 e
-      (v 22 (v 78 (v 79 (v 25 e e) e) e) e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e
-      (v 37 e (v 77 (v 23 e (v 66 (v 46 e e) e)) e)))) (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 e
-      e) e) e)) e)))) (v 34 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 34 (v 35 e (v 77 (v 80 (v 26 (v 23
-      e (v 66 e (v 46 e e))) (v 23 e e)) (v 23 e e)) (v 23 e e))) (v 35 (v 77 (v 80 e (v 24 e e)) (v 24 e
-      e)) (v 66 e e))) (v 77 (v 23 e e) e))) (v 47 (v 48 e (v 77 (v 23 (v 79 (v 25 e (v 66 (v 12 e e) e))
-      e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 (v 12 e e) e)) (v 66 (v 12 e e) e)) e) e) e))) (v
-      46 (v 47 e (v 77 (v 78 (v 24 e e) e) e)) e))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 (v 34 (v 35 e (v
-      36 e (v 22 (v 23 e e) e))) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v 22 (v 23 e e) e)) (v 22 (v 23 (v
-      79 (v 25 e (v 11 e e)) e) e) e)) e) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 (v 34 e (v 35 e (v 22
-      e e))) (v 34 (v 35 e (v 23 e e)) (v 24 e e))) (v 22 e e)) (v 22 e e)) (v 22 (v 23 e e) e)) (v 22 (v
-      78 e e) (v 33 e e))) (v 77 (v 23 e e) e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 (v 34 (v 134 (v 36
-      e (v 37 e (v 22 e e))) (v 36 e e)) (v 134 (v 36 e e) e)) (v 34 (v 134 (v 36 e e) e) e)) (v 22 (v 23
-      (v 123 (v 25 e (v 11 e e)) e) e) e)) (v 22 (v 23 (v 123 (v 80 e e) e) e) e)) e) e) e)) (v 55 (v 155
-      (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e e)) (v 35 e e)) (v 133 (v 35 e e) e)) e) (v 22 (v
-      122 (v 24 (v 80 e e) e) e) e)) e) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35 e (v 36
-      e e)) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v 121 (v 23 e e) e)) e) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 r204 (v 34 r278 (v 35 e (v 36 e (v 37 e (v 44 (v 45 r254 r16) r69)))))) r290) (v 59 (v 33 r246 (v 34 (v 35 e (v 37 (v 80 (v 23 e (v 26 e (v 44 e (v 46 e (v 28 e (v 30 e (v 31 e (v 27 e (v 29 e (v 50 (v 52 e e) e)))))))))) r39) r154)) (v 35 r308 (v 80 (v 26 e (v 44 (v 45 (v 46 (v 69 (v 37 e (v 28 r311 (v 30 r261 r261))) e) e) e) r329)) r86)))) r294)) (v 58 (v 59 (v 33 r264 (v 34 (v 36 e (v 37 e (v 79 (v 23 (v 44 e r3) (v 44 (v 68 (v 47 (v 48 e r330) (v 27 e (v 29 e r225))) e) e)) r189))) r89)) r191) r199)) r122) r111) r233) r240) r285) r345) r297) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 0, 2).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 (v 35 e (v 36 e (v 37
-      e (v 23 e (v 44 e (v 46 e (v 47 e (v 27 e (v 28 (v 29 e (v 30 e e)) e))))))))) (v 35 e (v 36 e (v
-      37 e (v 44 (v 45 (v 46 e (v 47 e e)) (v 46 e e)) (v 45 (v 46 e e) e))))))) (v 33 e (v 34 (v 35 e (v
-      36 e (v 81 (v 23 e (v 44 e e)) e))) (v 35 e (v 25 e (v 44 (v 45 (v 46 e e) e) e)))))) (v 59 (v 33 e
-      (v 34 (v 35 e (v 37 (v 80 (v 23 e (v 26 e (v 44 e (v 46 e (v 28 e (v 30 e (v 27 e e))))))) (v 23 e
-      (v 26 (v 44 e (v 46 e e)) e))) (v 80 (v 23 e (v 44 e e)) e))) (v 35 e (v 80 (v 26 e (v 44 (v 45 (v
-      46 e e) e) (v 28 e (v 30 e (v 32 e (v 16 e e)))))) (v 44 e e))))) (v 33 e (v 34 (v 35 e e) e)))) (v
-      58 (v 59 (v 33 e (v 34 (v 36 e (v 37 e (v 79 (v 23 (v 44 e (v 12 e (v 68 e (v 38 e (v 40 e (v 32 e
-      (v 17 e e))))))) (v 44 (v 68 e e) (v 27 (v 29 e (v 32 e (v 17 e (v 19 e e)))) (v 29 (v 32 e (v 17 e
-      e)) (v 32 (v 17 e e) (v 17 e e)))))) (v 44 (v 12 e e) e)))) (v 36 e (v 79 (v 26 e (v 44 e e)) e))))
-      (v 33 (v 34 (v 36 (v 79 e (v 81 (v 22 e (v 23 e e)) (v 22 e e))) (v 79 e (v 22 e e))) (v 36 (v 79
-      (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 e e)) e)) (v 34 (v 36 (v 79 (v 81 (v 23 (v 25 e (v 44 e
-      (v 12 e e))) (v 25 e e)) (v 23 (v 25 e e) e)) (v 23 (v 25 (v 81 e e) e) e)) (v 44 e e)) e))) (v 48
-      (v 33 (v 34 (v 79 e (v 80 e (v 26 e e))) (v 79 (v 80 e (v 22 e e)) e)) (v 34 (v 79 (v 80 (v 26 e (v
-      23 (v 44 e (v 12 e e)) e)) (v 23 (v 26 (v 44 e (v 12 e e)) e) e)) (v 23 (v 80 (v 26 e e) e) e)) e))
-      (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 e (v 35 e (v 36 e (v 78 (v 26 e (v 44 e e)) e)))) (v 33 (v 35
-      e (v 36 e e)) (v 35 e e))) (v 48 (v 33 (v 35 (v 78 (v 80 e (v 26 e (v 22 e e))) (v 80 e (v 26 e
-      e))) (v 78 (v 80 e (v 22 e e)) e)) (v 35 (v 78 (v 80 e (v 24 e e)) (v 24 e e)) e)) (v 22 e e))) (v
-      47 (v 48 (v 33 e (v 78 (v 79 (v 25 e e) e) e)) (v 22 e e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v
-      34 (v 35 e (v 36 e (v 37 (v 77 (v 23 e (v 26 e (v 66 (v 46 e (v 47 e (v 32 e (v 27 (v 28 e (v 29 e
-      (v 30 e e))) (v 28 e e))))) (v 46 e e)))) (v 23 (v 26 e (v 88 e (v 12 e e))) (v 26 e e))) (v 77 (v
-      23 e (v 66 (v 46 e e) e)) (v 88 e e))))) (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 e e) e)
-      e)) e)))) (v 34 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 34 (v 35 e (v 77 (v 80 (v 26 (v 23 e (v
-      66 e (v 46 e e))) (v 23 e e)) (v 23 e e)) (v 23 (v 80 (v 26 (v 88 e (v 12 e e)) e) e) e))) (v 35 (v
-      77 e (v 24 e e)) (v 66 e e))) (v 77 (v 23 e e) e))) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e
-      (v 23 (v 66 (v 12 e (v 68 (v 36 e (v 37 e (v 27 e (v 29 e (v 32 e (v 17 e e)))))) (v 36 e e))) (v
-      12 e (v 68 (v 36 e e) e))) (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e (v 26 e (v 66 (v 12 (v 90 e e)
-      e) e)))) (v 79 (v 25 e (v 26 e (v 88 (v 12 (v 68 e e) e) e))) (v 25 e e))) (v 77 (v 79 (v 25 e e)
-      e) e)) (v 77 (v 23 (v 79 (v 25 e (v 66 (v 12 e e) e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e (v
-      66 (v 12 e (v 27 e (v 29 e (v 32 e (v 28 e e))))) e)) (v 66 (v 12 e e) e)) e) e) e))) (v 46 (v 47 e
-      (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v
-      158 (v 33 e (v 34 (v 35 e (v 23 e e)) e)) e) e) (v 22 e e)) (v 22 e e)) (v 77 (v 23 e e) e))) (v 55
-      (v 56 (v 57 (v 157 (v 59 (v 33 e (v 34 (v 35 e (v 23 e e)) e)) e) e) (v 22 e e)) (v 22 e e)) (v 77
-      (v 23 e e) e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 e e) e) e)) (v 22 e e))
-      (v 22 e e)) e) e) (v 77 (v 23 (v 123 (v 25 e e) e) e) e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e
-      (v 133 (v 35 e e) e)) e) (v 22 e e)) e) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35 e
-      (v 36 e (v 121 (v 23 (v 26 e e) e) e))) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v 121 (v 23 e e) e))
-      (v 121 (v 23 (v 79 (v 25 e e) e) e) e)) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 r278 r302)) (v 33 e r237)) (v 59 (v 33 e (v 34 (v 35 e (v 37 (v 80 (v 23 e (v 26 e (v 44 e r336))) r351) r154)) (v 35 e (v 80 (v 26 e (v 44 r69 (v 28 e (v 30 e r322)))) r86)))) (v 33 e r156))) (v 58 (v 59 (v 33 e (v 34 (v 36 e (v 37 e (v 79 (v 23 (v 44 e (v 12 e (v 68 e (v 38 e (v 40 e r252))))) (v 44 r2 (v 27 r312 (v 29 r252 r305)))) r189))) (v 36 e r142))) r250) r209)) r180) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 (v 23 e (v 26 e (v 66 (v 46 e (v 47 e (v 32 e (v 27 (v 28 e r160) r225)))) r16))) r346) r22))) r105) r42) r234) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 (v 66 (v 12 e (v 68 (v 36 e (v 37 e r330)) r4)) r334) r5))) r347) r266) r12) r32) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 (v 12 e (v 27 e (v 29 e (v 32 e r225)))) e)) r7) e) e) e))) r137)) r220) r221) r276) r295) r256) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 0, 3).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v
-      37 (v 26 e (v 44 e (v 45 (v 46 e (v 47 e (v 27 (v 28 e (v 29 e (v 30 e e))) (v 28 e e)))) (v 46 e
-      e)))) (v 44 (v 45 e (v 46 e e)) (v 45 (v 46 e e) e))))))) (v 33 e (v 34 e (v 35 e e)))) (v 59 (v 33
-      e (v 34 e (v 35 e (v 80 (v 26 (v 44 e (v 45 (v 46 (v 69 e (v 15 e (v 39 e (v 41 e (v 31 e (v 16 e
-      e)))))) (v 69 e e)) (v 46 (v 69 e e) e))) (v 44 (v 45 e e) (v 28 (v 30 e (v 31 e (v 16 e (v 18 e
-      e)))) (v 30 (v 31 e (v 16 e e)) (v 31 (v 16 e e) (v 16 e e)))))) (v 44 (v 45 e e) e))))) (v 33 e (v
-      34 e e)))) (v 58 (v 59 (v 33 e (v 34 (v 36 e (v 37 (v 79 (v 23 e (v 26 e (v 44 e (v 68 (v 47 e (v
-      27 e (v 29 e (v 28 e e)))) e)))) (v 23 (v 26 e (v 44 e (v 12 e e))) (v 26 e e))) (v 79 (v 23 e (v
-      44 e (v 27 e (v 29 e (v 31 e (v 17 e e)))))) (v 44 e e)))) (v 36 e (v 79 (v 26 e (v 44 (v 45 (v 68
-      (v 47 e e) e) e) e)) e)))) (v 33 (v 34 (v 36 (v 79 e (v 81 (v 22 e (v 23 e e)) (v 22 e e))) (v 79 e
-      (v 22 e e))) (v 36 (v 79 (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 e e)) e)) (v 34 (v 36 (v 79 e
-      (v 23 (v 25 e e) e)) e) e))) (v 48 (v 33 (v 34 (v 79 e (v 80 (v 26 e (v 22 e e)) (v 26 e e))) (v 79
-      (v 80 (v 26 e (v 22 e e)) (v 22 e e)) e)) (v 34 (v 79 (v 80 (v 26 (v 23 e (v 44 e (v 68 (v 69 e e)
-      e))) (v 23 e e)) (v 23 e e)) (v 23 (v 80 (v 26 (v 44 e (v 12 e e)) e) e) e)) (v 44 e e))) (v 22 e
-      e)))) (v 57 (v 58 (v 59 (v 33 e (v 35 e (v 36 e (v 78 (v 26 e (v 44 (v 67 (v 46 (v 47 e e) e) e)
-      e)) e)))) (v 33 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 33 (v 35 (v 78 (v 80 (v 26 e (v 22 e (v
-      24 e (v 67 e e)))) (v 26 e (v 22 e e))) (v 80 (v 26 e (v 22 e e)) (v 26 e e))) (v 78 (v 80 (v 26 e
-      (v 22 e e)) (v 22 e e)) e)) (v 35 (v 78 (v 80 (v 26 (v 24 e (v 44 e (v 67 (v 69 e e) e))) (v 24 e
-      e)) (v 24 e e)) (v 24 e e)) (v 44 e e))) (v 22 e e))) (v 47 (v 48 (v 33 e (v 78 (v 79 (v 25 e e) e)
-      e)) (v 22 e e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 (v 23 e (v
-      26 e (v 66 (v 46 e (v 47 e (v 31 e (v 27 e (v 28 (v 29 e (v 30 e e)) e))))) (v 46 e e)))) (v 23 e
-      (v 26 (v 88 e (v 46 e e)) e))) (v 77 (v 23 e (v 66 (v 46 e e) e)) e)))) (v 35 e (v 36 e (v 77 (v 26
-      e (v 66 (v 45 (v 46 e e) e) e)) (v 88 e e))))) (v 34 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 34
-      (v 35 e (v 77 (v 80 (v 26 (v 23 e (v 66 (v 46 e (v 69 (v 15 e (v 28 e (v 30 e (v 31 e (v 27 e
-      e))))) e)) (v 46 e e))) (v 23 e e)) (v 23 e e)) (v 23 e e))) (v 35 e (v 66 (v 45 (v 46 (v 69 (v 15
-      e (v 28 e (v 30 e (v 31 e (v 16 e e))))) e) e) e) e))) (v 77 (v 23 e e) e))) (v 47 (v 48 (v 34 (v
-      77 (v 79 (v 25 e (v 26 e (v 23 (v 66 e (v 12 e (v 68 e e))) (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e
-      (v 26 e (v 66 (v 12 e e) e)))) (v 79 (v 25 e (v 26 e (v 88 (v 12 e e) e))) (v 25 e e))) (v 77 (v 79
-      (v 25 e e) e) e)) (v 77 (v 23 (v 79 (v 25 e (v 66 e e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 (v
-      66 e (v 12 e (v 68 e e))) (v 66 e e)) (v 66 e e)) (v 66 (v 12 e e) e)) (v 66 (v 34 (v 68 (v 58 e e)
-      e) e) e)) (v 88 (v 12 e e) e)))) (v 46 (v 47 e (v 77 (v 78 (v 24 e (v 66 (v 67 (v 35 e e) e) e)) e)
-      e)) (v 77 (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 e (v 34 e e)) e)
-      e) (v 22 e e)) e) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 e (v 34 e e)) e) e) (v 22 e e)) (v 22 e
-      e)) (v 77 (v 23 e e) e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 e (v 23 (v 123
-      (v 26 e e) e) e)) e) e)) (v 22 e e)) (v 22 e e)) e) e) (v 77 (v 23 (v 123 (v 25 e e) e) e) e))) (v
-      55 (v 155 (v 57 (v 58 (v 59 (v 33 e (v 133 (v 35 (v 36 e (v 122 (v 24 e e) e)) e) e)) (v 22 e e))
-      (v 22 e e)) e) e) (v 77 (v 122 (v 24 e e) e) e))) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35
-      e (v 36 e (v 121 (v 23 e e) e))) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v 121 (v 23 e e) e)) (v 121
-      (v 23 (v 79 (v 25 e e) e) e) e)) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v 37 r340 (v 44 r192 r69)))))) (v 33 e r72)) (v 59 (v 33 e (v 34 e (v 35 e (v 80 (v 26 (v 44 e (v 45 (v 46 (v 69 e (v 15 e (v 39 e (v 41 e r261)))) r36) r62)) (v 44 r44 (v 28 r311 (v 30 r261 r306)))) r155)))) r151)) (v 58 (v 59 (v 33 e (v 34 (v 36 e (v 37 (v 79 (v 23 e (v 26 e (v 44 e (v 68 (v 47 e (v 27 e (v 29 e r225))) e)))) (v 23 (v 26 e r197) r17)) (v 79 (v 23 e (v 44 e (v 27 e (v 29 e r323)))) r86))) r89)) r320) r200)) r147) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 (v 23 e (v 26 e (v 66 (v 46 e (v 47 e (v 31 e r277))) r16))) r352) r40))) r71) r42) (v 48 (v 34 (v 35 e (v 77 (v 80 (v 26 (v 23 e (v 66 (v 46 e (v 69 (v 15 e (v 28 e (v 30 e (v 31 e (v 27 e e))))) e)) r16)) r1) r1) r1)) (v 35 e (v 66 (v 45 (v 46 (v 69 (v 15 e r329) e) e) e) e))) r31)) r229) r298)) (v 55 (v 56 r205 e) e)) r353) r258) r251) r309) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 0, 4).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37
-      e (v 22 e (v 45 e (v 46 e (v 47 e e)))))))) (v 34 e (v 35 e (v 36 e (v 37 (v 26 e (v 44 e (v 45 (v
-      46 e (v 47 e (v 27 (v 28 e (v 29 e (v 30 e e))) (v 28 e e)))) (v 46 e e)))) (v 44 (v 45 (v 46 e (v
-      47 e (v 27 e (v 28 (v 29 e (v 30 e e)) e)))) (v 46 e e)) (v 45 (v 46 e e) e))))))) (v 33 (v 34 e (v
-      35 e (v 36 e (v 81 (v 22 e (v 45 e e)) e)))) (v 34 e (v 35 e e)))) (v 59 (v 33 (v 34 e (v 35 e (v
-      37 (v 80 (v 22 e (v 26 e (v 45 e (v 46 e e)))) (v 22 e (v 26 (v 45 e (v 46 e e)) e))) (v 80 (v 22 e
-      (v 45 e e)) e)))) (v 34 e (v 35 e (v 80 (v 26 (v 44 e (v 45 (v 46 e (v 69 e e)) (v 46 (v 69 e e)
-      e))) (v 44 (v 45 (v 46 e (v 28 e (v 30 e (v 27 e e)))) (v 28 e (v 30 e (v 31 e (v 16 e e))))) e))
-      (v 44 (v 45 (v 46 e e) e) e))))) (v 33 (v 34 e (v 35 e e)) (v 34 e e)))) (v 58 (v 59 (v 33 (v 34 (v
-      36 e (v 37 e (v 79 e (v 22 e (v 23 e e))))) (v 36 e (v 37 e (v 79 (v 22 e (v 45 (v 68 e e) e))
-      e)))) (v 34 (v 36 (v 37 e (v 79 e (v 23 (v 25 e (v 44 e (v 12 e e))) (v 25 e e)))) (v 37 (v 79 (v
-      23 e (v 26 e (v 44 e (v 68 (v 47 e (v 27 e (v 29 e (v 32 e (v 28 e (v 30 e (v 49 (v 51 e e)
-      e))))))) e)))) (v 23 e (v 26 e e))) (v 79 (v 23 e (v 44 (v 68 e e) (v 27 e (v 29 e (v 32 e (v 17 e
-      e)))))) (v 44 e e)))) (v 36 (v 37 e (v 79 e e)) (v 79 (v 26 e (v 44 (v 45 (v 68 (v 47 (v 37 e (v 27
-      (v 29 e (v 32 e (v 17 e (v 19 e e)))) (v 29 (v 32 e (v 17 e e)) (v 32 e (v 17 e e))))) e) e) e) e))
-      e)))) (v 33 (v 34 (v 36 (v 79 e (v 81 (v 22 e (v 23 e e)) (v 22 e e))) (v 79 e (v 22 e e))) (v 36
-      (v 79 (v 81 (v 22 e (v 25 e e)) (v 22 (v 25 e e) e)) (v 22 e e)) (v 11 e e))) (v 34 (v 36 (v 79 (v
-      81 (v 23 e (v 25 e e)) (v 23 e e)) (v 23 (v 25 (v 81 e e) e) e)) e) e))) (v 48 (v 33 (v 34 (v 79 e
-      (v 80 (v 26 e (v 22 e e)) (v 26 e e))) (v 79 (v 80 (v 26 e (v 22 e e)) (v 22 (v 26 e e) e)) (v 22 e
-      e))) (v 34 (v 79 (v 80 (v 26 e (v 23 e e)) (v 23 e e)) (v 23 (v 80 (v 26 e e) e) e)) (v 44 e e)))
-      (v 22 (v 23 e e) e)))) (v 57 (v 58 (v 59 (v 33 (v 35 e (v 36 e (v 37 (v 78 e (v 22 e (v 26 e e)))
-      (v 78 (v 22 e (v 67 (v 46 e e) e)) (v 11 e e))))) (v 35 e (v 36 e (v 78 (v 26 e (v 44 (v 67 (v 46 e
-      e) e) e)) e)))) (v 33 (v 35 e (v 36 e (v 11 e e))) (v 35 e e))) (v 48 (v 33 (v 35 (v 78 e (v 80 e
-      (v 26 (v 22 (v 24 e (v 11 e e)) e) e))) (v 78 (v 80 (v 26 e (v 22 (v 11 e (v 67 e e)) e)) (v 22 (v
-      26 (v 11 e (v 67 e e)) e) e)) (v 22 (v 80 (v 26 e e) e) e))) (v 35 (v 78 e (v 24 e e)) (v 44 (v 67
-      (v 46 (v 69 e e) e) e) e))) (v 22 (v 78 (v 24 e (v 11 e e)) e) e))) (v 47 (v 48 (v 33 (v 78 e (v 79
-      (v 25 e (v 26 e e)) (v 25 e e))) (v 78 (v 79 (v 25 e e) e) e)) (v 22 (v 78 (v 79 (v 25 e e) e) e)
-      e)) (v 22 (v 78 (v 79 (v 69 e e) e) e) e)))) (v 56 (v 57 (v 58 (v 59 (v 34 e (v 35 e (v 36 e (v 77
-      (v 26 e (v 66 (v 45 (v 46 e e) e) e)) e)))) (v 34 e (v 35 e e))) (v 48 (v 34 e (v 35 e (v 66 (v 45
-      (v 46 e e) e) e))) e)) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 (v 66 e (v 12 e (v 68 e
-      e))) (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e (v 26 e (v 66 (v 12 e e) e)))) (v 79 (v 25 e (v 26 e
-      (v 88 (v 12 e e) e))) (v 25 e e))) (v 77 (v 79 (v 25 e e) e) e)) (v 77 (v 23 (v 79 (v 25 e (v 66 e
-      e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 (v 66 e (v 12 e (v 68 e e))) (v 66 e e)) (v 66 e e)) (v
-      66 e e)) (v 66 (v 34 e e) e)) (v 88 (v 12 e e) e)))) (v 46 (v 47 e (v 77 (v 78 (v 24 e e) e) e)) (v
-      77 (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 (v 34 e (v 35 e e)) (v
-      34 e e)) e) e) (v 22 (v 23 e e) e)) e) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 (v 34 e (v 35 e (v
-      22 e e))) (v 34 e e)) e) e) (v 22 (v 23 e e) e)) (v 22 (v 78 (v 24 e (v 11 e e)) e) e)) e)) (v 55
-      (v 56 (v 156 (v 58 (v 59 (v 33 (v 34 (v 134 (v 36 e (v 37 e (v 22 e e))) (v 36 e e)) (v 134 (v 36 e
-      e) e)) (v 34 (v 134 (v 36 (v 37 e (v 23 (v 123 (v 25 e e) e) e)) (v 23 e e)) e) e)) (v 22 (v 23 (v
-      123 e e) e) (v 33 e e))) (v 22 (v 23 (v 123 e e) e) e)) (v 22 e e)) (v 22 e e)) (v 77 (v 23 (v 123
-      (v 25 e e) e) e) e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e (v 22 (v 122 e e)
-      e))) (v 35 e e)) (v 133 (v 35 e e) e)) e) (v 22 (v 122 (v 24 e (v 11 e e)) e) e)) (v 22 (v 122 e e)
-      e)) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 e (v 35 e e)) (v 34 e e)) e) e) (v 121 (v 23
-      (v 79 (v 25 e e) e) e) e)) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 r204 (v 34 e (v 35 e (v 36 e (v 37 r340 (v 44 (v 45 (v 46 e (v 47 e r277)) r16) r69)))))) (v 33 r206 r72)) (v 59 (v 33 r193 (v 34 e (v 35 e (v 80 (v 26 (v 44 e r321) (v 44 (v 45 r336 r329) e)) r177)))) r207)) (v 58 (v 59 (v 33 r268 (v 34 (v 36 (v 37 e (v 79 e r249)) (v 37 (v 79 (v 23 e (v 26 e (v 44 e (v 68 (v 47 e (v 27 e (v 29 e (v 32 e (v 28 e (v 30 e (v 49 (v 51 e e) e))))))) e)))) r39) (v 79 (v 23 e (v 44 r2 r330)) r86))) (v 36 (v 37 e r50) (v 79 (v 26 e (v 44 (v 45 (v 68 (v 47 (v 37 e (v 27 r312 (v 29 r252 r252))) e) e) e) e)) e)))) r202) r230)) r68) r138) r313) r331) r186) r211) r324) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 1, 0).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37
-      e (v 22 e (v 45 e (v 46 e (v 47 e e)))))))) (v 34 (v 35 e (v 36 e (v 37 e (v 23 e (v 44 e (v 46 e
-      (v 47 e (v 27 e (v 28 (v 29 e (v 31 e (v 32 e e))) e))))))))) (v 35 e (v 36 e (v 37 e (v 44 (v 45
-      (v 46 e (v 47 e (v 27 (v 28 e (v 29 (v 31 e (v 32 e e)) (v 31 e (v 32 e e)))) (v 28 e e)))) (v 46 e
-      e)) (v 45 (v 46 e e) e))))))) (v 33 (v 34 (v 35 e (v 36 e (v 81 e (v 22 e (v 23 e e))))) (v 35 e (v
-      36 e (v 81 (v 22 e (v 45 (v 46 e e) e)) (v 11 e e))))) (v 34 (v 35 e (v 36 e (v 81 (v 23 e (v 44 (v
-      46 e e) e)) e))) (v 35 e e)))) (v 59 (v 33 (v 34 e (v 35 e (v 37 (v 80 e (v 22 e (v 26 e e))) (v 80
-      (v 22 e (v 45 e e)) e)))) (v 34 (v 35 e (v 37 (v 80 (v 23 e (v 26 e (v 44 e (v 46 e (v 28 e (v 29 e
-      (v 32 e (v 27 e (v 31 e (v 50 (v 51 e (v 19 e e)) e)))))))))) (v 23 e (v 26 e e))) (v 80 (v 23 e (v
-      44 e e)) e))) (v 35 (v 37 (v 80 e (v 24 e (v 26 (v 44 e (v 45 e e)) e))) (v 80 e e)) (v 80 (v 26 e
-      (v 44 (v 45 (v 46 (v 69 (v 37 e (v 28 (v 29 e (v 32 e (v 16 e (v 19 e e)))) (v 29 e (v 32 (v 16 e
-      e) (v 16 e e))))) e) e) e) (v 28 e (v 29 e (v 32 e (v 16 e e)))))) (v 44 e e))))) (v 33 (v 34 (v 35
-      e (v 80 (v 81 e (v 22 e e)) e)) (v 35 (v 80 e (v 22 e e)) e)) (v 34 (v 35 e e) e)))) (v 58 (v 59 (v
-      33 (v 34 (v 36 e (v 37 e (v 79 (v 22 e (v 23 e (v 68 e (v 47 e e)))) (v 22 e (v 23 (v 12 e (v 90 e
-      e)) e))))) (v 36 e (v 37 e (v 79 (v 22 e (v 45 (v 68 (v 47 e e) e) e)) e)))) (v 34 (v 36 e (v 37 e
-      (v 79 (v 23 (v 44 e (v 12 e (v 68 e e))) (v 44 (v 68 (v 47 (v 48 e (v 27 e (v 31 e (v 30 e (v 17 e
-      e))))) (v 27 e (v 31 e (v 28 e e)))) e) e)) (v 44 (v 12 e e) e)))) (v 36 e (v 79 (v 26 e (v 44 (v
-      45 (v 68 (v 47 e e) e) e) e)) e)))) (v 33 (v 34 (v 36 (v 79 e (v 81 e (v 22 (v 23 (v 25 e (v 11 e
-      e)) e) e))) (v 79 (v 81 (v 22 e (v 23 e e)) (v 22 (v 23 e e) e)) (v 22 (v 23 (v 81 (v 11 e (v 12 e
-      e)) e) e) e))) (v 36 (v 79 e (v 22 (v 25 e e) e)) (v 11 e e))) (v 34 (v 36 (v 79 e (v 23 (v 25 e e)
-      e)) (v 44 (v 12 e e) e)) e))) (v 48 (v 33 (v 34 (v 79 e (v 80 (v 26 e (v 22 e (v 12 e e))) (v 26 e
-      e))) (v 79 (v 80 (v 26 e (v 22 e e)) (v 22 e e)) e)) (v 34 (v 79 (v 80 (v 26 e (v 23 (v 44 e (v 12
-      e e)) e)) (v 23 e e)) (v 23 (v 80 (v 26 e e) e) e)) e)) (v 22 (v 23 (v 79 e (v 11 e e)) (v 11 e e))
-      (v 33 e e))))) (v 57 (v 58 (v 59 (v 33 (v 35 e (v 36 e (v 37 e (v 78 (v 22 e (v 67 (v 46 e e) e))
-      e)))) (v 35 e (v 36 e (v 78 (v 26 e (v 44 (v 67 (v 46 e e) e) e)) e)))) (v 33 (v 35 e (v 36 e (v 11
-      e e))) (v 35 e e))) (v 48 (v 33 (v 35 (v 78 (v 80 (v 26 e (v 22 e (v 24 e (v 67 (v 69 e e) e)))) (v
-      26 e (v 22 e e))) (v 80 (v 26 e (v 22 e e)) (v 26 e e))) (v 78 (v 80 (v 26 e (v 22 e e)) (v 22 e
-      e)) e)) (v 35 (v 78 (v 80 (v 26 e (v 24 e e)) (v 24 e e)) (v 24 e e)) e)) (v 22 (v 78 (v 24 e (v 11
-      e e)) e) e))) (v 47 (v 48 e (v 22 (v 78 (v 79 (v 25 e e) e) e) e)) (v 22 e e)))) (v 56 (v 57 (v 58
-      (v 59 (v 34 (v 35 e (v 36 e (v 37 e (v 77 (v 23 e (v 66 (v 46 e e) e)) e)))) (v 35 e (v 36 e (v 77
-      (v 26 e (v 66 (v 45 (v 46 e e) e) e)) e)))) (v 34 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 34 (v
-      35 e (v 77 (v 80 (v 26 (v 23 e (v 66 e (v 46 e e))) (v 23 e e)) (v 23 e e)) (v 23 e e))) (v 35 (v
-      77 (v 80 e (v 24 e e)) (v 24 e e)) (v 66 e e))) (v 77 (v 23 e e) e))) (v 47 (v 48 e (v 77 (v 23 (v
-      79 (v 25 e (v 66 (v 12 e e) e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 (v 12 e e) e)) (v
-      66 (v 12 e e) e)) e) e) e))) (v 46 (v 47 e (v 77 (v 78 (v 24 e e) e) e)) e))) (v 55 (v 56 (v 57 (v
-      58 (v 158 (v 33 (v 34 (v 35 e (v 36 e (v 22 (v 23 e e) e))) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v
-      22 (v 23 e e) e)) (v 22 (v 23 (v 79 (v 25 e (v 11 e e)) e) e) e)) e) e)) (v 55 (v 56 (v 57 (v 157
-      (v 59 (v 33 (v 34 e (v 35 e (v 22 e e))) (v 34 (v 35 e (v 23 e e)) (v 24 e e))) (v 22 e e)) (v 22 e
-      e)) (v 22 (v 23 e e) e)) (v 22 (v 78 e e) (v 33 e e))) (v 77 (v 23 e e) e))) (v 55 (v 56 (v 156 (v
-      58 (v 59 (v 33 (v 34 (v 134 (v 36 e (v 37 e (v 22 e e))) (v 36 e e)) (v 134 (v 36 e e) e)) (v 34 (v
-      134 (v 36 e e) e) e)) (v 22 (v 23 (v 123 (v 25 e (v 11 e e)) e) e) e)) (v 22 (v 23 (v 123 (v 80 e
-      e) e) e) e)) e) e) e)) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e e)) (v 35 e e))
-      (v 133 (v 35 e e) e)) e) (v 22 (v 122 (v 24 (v 80 e e) e) e) e)) e) e) e)) (v 154 (v 56 (v 57 (v 58
-      (v 59 (v 132 (v 34 (v 35 e (v 36 e e)) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v 121 (v 23 e e) e)) e)
-      e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 r204 (v 34 (v 35 e (v 36 e (v 37 e (v 23 e (v 44 e (v 46 e (v 47 e (v 27 e (v 28 r341 e))))))))) (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 e (v 47 e (v 27 (v 28 e r356) r225))) r16) r69)))))) r290) (v 59 (v 33 r246 (v 34 (v 35 e (v 37 (v 80 (v 23 e (v 26 e (v 44 e (v 46 e (v 28 e (v 29 e (v 32 e (v 27 e (v 31 e (v 50 (v 51 e r226) e)))))))))) r39) r154)) (v 35 r308 (v 80 (v 26 e (v 44 (v 45 (v 46 (v 69 (v 37 e (v 28 r332 (v 29 e (v 32 r158 r158)))) e) e) e) (v 28 e (v 29 e r322)))) r86)))) r294)) (v 58 (v 59 (v 33 r264 (v 34 (v 36 e (v 37 e (v 79 (v 23 (v 44 e r3) (v 44 (v 68 (v 47 (v 48 e (v 27 e (v 31 e r357))) (v 27 e r339)) e) e)) r189))) r89)) r191) r199)) r122) r111) r233) r240) r285) r345) r297) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 1, 1).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37
-      e (v 22 e (v 45 (v 46 e (v 47 e (v 48 e (v 27 e (v 28 e e))))) (v 46 (v 47 e (v 48 e (v 28 e (v 29
-      (v 30 e (v 31 e (v 32 e e))) (v 30 e e))))) (v 47 e e)))))))) (v 34 (v 35 e (v 36 e (v 37 e (v 23 e
-      (v 44 (v 46 e (v 47 e (v 48 e (v 27 e (v 28 (v 29 e (v 30 e e)) e))))) (v 46 e (v 47 e e))))))) (v
-      35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 (v 47 e (v 48 e (v 28 (v 29 e (v 30 (v 31 e (v 32 e e)) e))
-      (v 29 e (v 30 (v 31 e (v 32 e e)) e))))) (v 47 e e)) (v 46 (v 47 e e) e)) (v 45 (v 46 (v 47 e e) e)
-      e))))))) (v 33 (v 34 (v 35 e (v 36 e (v 81 (v 22 e (v 23 e (v 46 e (v 47 e e)))) (v 22 (v 23 e (v
-      11 e (v 46 e e))) (v 23 e e))))) (v 35 e (v 36 e (v 81 (v 22 (v 11 e (v 45 (v 46 e (v 47 (v 70 e (v
-      41 e (v 43 e (v 27 e (v 17 (v 18 e e) e))))) e)) (v 46 (v 47 e e) e))) (v 45 (v 46 (v 47 e (v 30 e
-      (v 32 e (v 28 (v 29 e e) (v 29 e e))))) (v 30 e (v 32 e (v 27 (v 17 e (v 18 e e)) (v 17 e e)))))
-      e)) (v 11 (v 45 (v 46 e e) e) e))))) (v 34 (v 35 e (v 36 e (v 81 (v 23 e (v 44 (v 46 e e) e)) e)))
-      (v 35 e (v 25 e (v 44 (v 45 (v 46 e e) e) e)))))) (v 59 (v 33 (v 34 e (v 35 (v 37 e (v 80 (v 22 e
-      (v 24 e (v 45 e (v 69 (v 48 e (v 28 e (v 29 e (v 31 e (v 30 e (v 32 e (v 16 (v 50 e (v 51 e e))
-      e))))))) e)))) (v 22 e (v 24 (v 45 e (v 13 e e)) e)))) (v 37 e (v 80 (v 22 e (v 45 (v 46 e e) e))
-      e)))) (v 34 (v 35 (v 37 e (v 80 e (v 23 e (v 24 e e)))) (v 37 e (v 80 (v 23 e (v 44 (v 46 e e) e))
-      e))) (v 35 (v 37 (v 80 e (v 24 (v 26 e (v 44 e (v 45 e e))) (v 26 e e))) (v 80 (v 24 e (v 44 (v 45
-      (v 69 e (v 39 e (v 40 e (v 42 e (v 19 e (v 21 e (v 16 e e))))))) (v 28 e (v 29 e (v 31 e (v 19 e
-      e))))) e)) (v 44 (v 45 e e) e))) (v 80 (v 26 e (v 44 (v 45 (v 46 (v 69 (v 37 e (v 28 e (v 29 (v 31
-      e (v 16 e e)) (v 31 (v 16 e e) (v 16 e (v 19 e e)))))) e) e) e) e)) e)))) (v 33 (v 34 (v 35 (v 80 e
-      (v 81 e (v 22 (v 23 e e) e))) (v 80 (v 81 (v 22 e (v 23 e e)) (v 22 (v 23 (v 11 e (v 12 e e)) e)
-      e)) (v 22 (v 23 e e) e))) (v 35 (v 80 (v 81 (v 22 (v 24 e (v 11 e (v 45 e e))) (v 24 e e)) (v 22 (v
-      24 e e) e)) (v 22 (v 24 (v 81 e e) e) e)) (v 11 e e))) (v 34 (v 35 (v 80 e (v 23 e e)) (v 44 (v 12
-      e e) e)) e)))) (v 58 (v 59 (v 33 (v 34 (v 36 e (v 37 e (v 79 e (v 22 e (v 23 e e))))) (v 36 e (v 37
-      e (v 79 (v 22 e (v 45 (v 68 (v 47 e e) e) e)) e)))) (v 34 (v 36 e (v 37 e (v 79 (v 23 (v 44 e (v 12
-      e (v 68 e e))) (v 44 (v 68 (v 47 e e) e) e)) (v 44 (v 12 e e) e)))) (v 36 e e))) (v 33 (v 34 (v 36
-      (v 79 e (v 81 e (v 22 (v 23 (v 25 e (v 11 (v 12 e e) e)) e) e))) (v 79 (v 81 (v 22 (v 23 e (v 11 e
-      (v 68 e e))) (v 23 (v 12 e (v 68 e e)) (v 27 e (v 30 e (v 32 e (v 17 e e)))))) (v 22 (v 23 (v 11 (v
-      12 e (v 68 e e)) (v 12 e e)) e) e)) (v 22 (v 23 (v 81 (v 11 e (v 12 e e)) e) e) e))) (v 36 (v 79 e
-      (v 22 (v 25 e e) e)) (v 11 e e))) (v 34 (v 36 (v 79 e (v 23 (v 25 e e) e)) (v 44 (v 12 e e) e))
-      e))) (v 48 (v 33 (v 34 e (v 79 (v 80 e e) e)) (v 34 (v 79 (v 80 (v 26 e (v 23 e e)) (v 23 e e)) (v
-      23 e e)) e)) (v 22 (v 23 (v 79 (v 80 (v 70 e (v 11 e e)) e) e) (v 11 e e)) (v 33 e e))))) (v 57 (v
-      58 (v 59 (v 33 (v 35 e (v 36 e (v 37 e (v 78 (v 22 e (v 67 (v 46 (v 47 e e) e) e)) e)))) (v 35 e (v
-      36 e e))) (v 33 (v 35 e (v 36 e (v 11 e e))) (v 35 e e))) (v 48 (v 33 (v 35 (v 78 (v 80 e (v 26 e
-      (v 22 e (v 67 (v 13 e e) e)))) (v 80 e (v 26 e e))) (v 78 (v 80 e e) e)) (v 35 (v 78 (v 80 (v 26 e
-      (v 24 (v 44 (v 67 e (v 13 e e)) (v 67 e e)) e)) (v 24 (v 26 e e) e)) (v 24 (v 80 e e) e)) e)) (v 22
-      (v 78 (v 24 (v 80 (v 70 (v 11 e (v 67 e (v 13 e e))) (v 11 e e)) (v 11 e e)) (v 11 e e)) (v 11 e
-      e)) (v 33 (v 67 e e) e)))) (v 47 (v 48 e (v 22 (v 78 (v 79 (v 25 e e) e) e) e)) (v 22 e e)))) (v 56
-      (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 e (v 77 (v 23 e (v 66 (v 46 e e) e)) e)))) (v 35 e (v
-      36 e e))) (v 34 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 34 (v 35 (v 77 (v 80 e (v 26 e (v 23 e
-      e))) (v 80 e (v 26 (v 23 e e) e))) (v 77 (v 80 (v 26 e (v 23 (v 66 e (v 12 e e)) e)) (v 23 e e)) (v
-      23 (v 80 (v 26 e e) e) e))) (v 35 (v 77 (v 80 (v 26 e (v 24 e e)) (v 24 (v 26 e e) e)) (v 24 e e))
-      e)) (v 77 (v 23 (v 24 e e) e) e))) (v 47 (v 48 e (v 77 (v 23 (v 79 (v 25 e (v 66 (v 12 e e) e)) e)
-      e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 (v 12 e e) e)) e) e) e) e))) (v 46 (v 47 e (v 77 (v 78
-      (v 24 (v 69 e e) e) e) e)) e))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 (v 34 (v 35 e (v 36 e (v 22 (v
-      23 e e) e))) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v 22 (v 23 (v 24 e e) e) e)) (v 22 (v 23 (v 79 (v
-      25 e (v 11 (v 12 e e) e)) e) e) e)) e) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 (v 34 e (v 35 (v
-      135 (v 37 e (v 22 e e)) e) e)) (v 34 (v 35 (v 135 (v 37 e (v 23 e e)) e) e) (v 24 (v 124 (v 26 e e)
-      e) e))) (v 22 (v 23 e e) e)) (v 22 e e)) (v 22 e e)) (v 22 (v 78 e e) e)) (v 77 (v 23 e (v 66 e e))
-      e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 (v 34 (v 134 (v 36 e (v 37 e (v 22 e e))) (v 36 e e)) (v
-      134 (v 36 e e) e)) (v 34 (v 134 (v 36 e e) e) e)) (v 22 (v 23 (v 123 (v 25 e (v 11 e e)) e) e) e))
-      (v 22 e e)) e) e) e)) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e e)) (v 35 e e))
-      (v 133 (v 35 e e) e)) e) (v 22 e e)) e) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35 e
-      (v 36 e e)) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v 121 (v 23 (v 24 e e) e) e)) e) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37 e (v 22 e (v 45 (v 46 e (v 47 e (v 48 e r314))) (v 46 (v 47 e (v 48 e (v 28 e r282))) r18))))))) (v 34 (v 35 e (v 36 e (v 37 e (v 23 e (v 44 (v 46 e (v 47 e (v 48 e r277))) r203))))) (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 (v 47 e (v 48 e (v 28 r315 r315))) r18) r19) (v 45 r19 e))))))) (v 33 (v 34 (v 35 e (v 36 e (v 81 (v 22 e (v 23 e r203)) (v 22 (v 23 e (v 11 e r16)) r1)))) (v 35 e (v 36 e (v 81 (v 22 (v 11 e (v 45 (v 46 e (v 47 (v 70 e (v 41 e (v 43 e (v 27 e r342)))) e)) r19)) (v 45 (v 46 (v 47 e (v 30 e (v 32 e (v 28 r354 r354)))) (v 30 e (v 32 e (v 27 r287 r152)))) e)) (v 11 r69 e))))) (v 34 r208 r178))) (v 59 (v 33 (v 34 e (v 35 (v 37 e (v 80 (v 22 e (v 24 e (v 45 e (v 69 (v 48 e (v 28 e (v 29 e (v 31 e (v 30 e (v 32 e (v 16 (v 50 e (v 51 e e)) e))))))) e)))) (v 22 e (v 24 (v 45 e r128) e)))) (v 37 e (v 80 (v 22 e r69) e)))) (v 34 (v 35 (v 37 e (v 80 e (v 23 e r14))) (v 37 e (v 80 (v 23 e (v 44 r16 e)) e))) (v 35 (v 37 (v 80 e (v 24 (v 26 e (v 44 e r44)) r17)) (v 80 (v 24 e (v 44 (v 45 (v 69 e (v 39 e (v 40 e (v 42 e (v 19 e (v 21 e r158)))))) (v 28 e (v 29 e (v 31 e r226)))) e)) r155)) (v 80 (v 26 e (v 44 (v 45 (v 46 (v 69 (v 37 e (v 28 e (v 29 r261 (v 31 r158 r286)))) e) e) e) e)) e)))) (v 33 (v 34 (v 35 (v 80 e (v 81 e r103)) (v 80 (v 81 r91 (v 22 (v 23 (v 11 e r6) e) e)) r103)) (v 35 (v 80 (v 81 (v 22 (v 24 e (v 11 e r44)) r14) (v 22 r14 e)) (v 22 (v 24 (v 81 e e) e) e)) r55)) (v 34 (v 35 (v 80 e r1) r189) e)))) (v 58 (v 59 (v 33 (v 34 r267 r214) (v 34 (v 36 e (v 37 e (v 79 (v 23 (v 44 e r3) (v 44 (v 68 r18 e) e)) r189))) r4)) (v 33 (v 34 (v 36 (v 79 e (v 81 e (v 22 (v 23 (v 25 e r355) e) e))) (v 79 (v 81 (v 22 (v 23 e (v 11 e r2)) (v 23 r3 (v 27 e (v 30 e r252)))) (v 22 (v 23 (v 11 r3 r6) e) e)) r187)) r188) r190)) (v 48 r236 (v 22 (v 23 (v 79 (v 80 (v 70 e r55) e) e) r55) r185)))) (v 57 (v 58 (v 59 (v 33 (v 35 e r124) r41) r57) (v 48 (v 33 (v 35 (v 78 (v 80 e (v 26 e (v 22 e (v 67 r128 e)))) (v 80 e r17)) (v 78 r29 e)) (v 35 (v 78 (v 80 r129 (v 24 r17 e)) r30) e)) (v 22 (v 78 (v 24 (v 80 (v 70 (v 11 e (v 67 e r128)) r55) r55) r55) r55) (v 33 r59 e)))) r121)) (v 56 (v 57 (v 58 (v 59 (v 34 r109 r41) r42) (v 48 (v 34 (v 35 (v 77 (v 80 e r100) (v 80 e (v 26 r1 e))) (v 77 (v 80 r25 r1) r26)) (v 35 (v 77 r116 r14) e)) (v 77 (v 23 r14 e) e))) (v 47 r33 r34)) (v 46 (v 47 e r37) e))) (v 55 (v 56 (v 57 (v 58 r232 (v 22 (v 23 r14 e) e)) (v 22 (v 23 (v 79 (v 25 e r355) e) e) e)) e) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 (v 34 e (v 35 (v 135 (v 37 e r0) e) e)) (v 34 (v 35 (v 135 (v 37 e r1) e) e) (v 24 (v 124 r17 e) e))) r103) r0) r0) r82) (v 77 (v 23 e r45) e))) (v 55 (v 56 (v 156 (v 58 r175 r0) e) e) e)) (v 55 (v 155 (v 57 (v 58 r163 r0) e) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 r272 e) r273) e) e) e)) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 1, 2).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 (v 35 e (v 36 e (v 37
-      e (v 23 e (v 44 e (v 46 e (v 47 (v 48 e (v 27 e (v 30 (v 31 (v 32 e (v 17 e e)) (v 32 e e)) (v 31
-      (v 32 e (v 17 e e)) (v 32 e e))))) (v 27 e (v 28 (v 29 e (v 32 e (v 19 e e))) e))))))))) (v 35 e (v
-      36 e (v 37 e (v 44 (v 45 (v 46 (v 47 e (v 48 e (v 28 (v 29 e (v 30 e e)) (v 29 e (v 30 e e))))) (v
-      47 (v 48 e (v 27 (v 30 e (v 31 (v 17 e (v 18 e e)) (v 17 (v 18 (v 21 e e) e) (v 18 (v 21 e e) e))))
-      (v 30 (v 31 (v 17 e e) (v 17 e e)) (v 31 (v 17 e e) (v 17 (v 18 (v 21 (v 38 e (v 6 e e)) e) e)
-      e))))) e)) (v 46 (v 47 e e) e)) (v 45 (v 46 (v 47 e (v 28 (v 29 e (v 32 e (v 16 e (v 19 e e)))) (v
-      29 e (v 32 e (v 16 e e))))) e) e))))))) (v 33 (v 34 e (v 35 e (v 36 (v 81 e (v 22 e (v 25 e e))) (v
-      81 (v 22 e (v 45 e e)) e)))) (v 34 (v 35 e (v 36 e (v 81 (v 23 e (v 44 (v 46 e e) e)) e))) (v 35 e
-      (v 25 e (v 44 (v 45 (v 46 e e) e) e)))))) (v 59 (v 33 (v 34 e (v 35 e (v 37 e (v 80 (v 22 e (v 45 e
-      e)) e)))) (v 34 (v 35 e (v 37 (v 80 e (v 23 e (v 26 e e))) (v 80 (v 23 e (v 44 e e)) e))) (v 35 (v
-      37 (v 80 e (v 24 e (v 26 e e))) (v 80 (v 24 e (v 44 (v 45 e e) e)) e)) (v 80 (v 26 e (v 44 (v 45 (v
-      46 (v 69 e e) e) e) e)) e)))) (v 33 (v 34 e (v 35 (v 80 e (v 22 e e)) e)) (v 34 (v 35 e e) e)))) (v
-      58 (v 59 (v 33 e (v 34 (v 36 e (v 37 e (v 79 (v 23 e (v 44 (v 68 e e) e)) (v 44 e e)))) (v 36 e (v
-      79 (v 26 e (v 44 e e)) e)))) (v 33 (v 34 (v 36 (v 79 (v 81 e (v 22 e (v 23 e e))) (v 81 (v 22 e (v
-      23 e e)) (v 22 e e))) (v 79 (v 81 e (v 22 e e)) (v 22 e e))) (v 36 (v 79 (v 81 (v 22 e (v 25 e e))
-      (v 22 (v 25 e e) e)) (v 22 (v 25 e e) e)) e)) (v 34 (v 36 (v 79 (v 81 (v 23 (v 25 e (v 44 e (v 12 e
-      e))) (v 25 e (v 27 e (v 30 e (v 31 e (v 21 e (v 49 e (v 17 e e)))))))) (v 23 (v 25 e e) e)) (v 23
-      (v 25 e e) e)) (v 44 e e)) e))) (v 48 (v 33 e (v 34 (v 79 (v 80 (v 26 e (v 23 e e)) (v 23 e e)) e)
-      e)) (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 e (v 35 e (v 36 e (v 78 (v 26 e (v 44 e e)) e)))) (v 33
-      (v 35 (v 36 e (v 78 (v 81 (v 22 e (v 24 e e)) (v 22 (v 24 e e) e)) (v 22 (v 24 e e) e))) (v 36 (v
-      78 (v 81 e (v 22 (v 25 e e) e)) e) e)) (v 35 (v 36 e e) e))) (v 48 (v 33 e (v 35 (v 78 (v 80 (v 26
-      e (v 24 e e)) (v 24 (v 26 e e) e)) e) e)) (v 22 (v 78 (v 24 e e) e) e))) (v 47 (v 48 e (v 22 (v 78
-      (v 79 (v 25 e e) e) e) e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 e (v
-      77 (v 23 e (v 66 (v 46 e e) e)) (v 88 e e))))) (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 (v
-      47 e e) e) e) e)) e)))) (v 34 (v 35 e (v 36 (v 77 (v 81 e (v 23 e e)) e) e)) (v 35 (v 36 e e) e)))
-      (v 48 (v 34 (v 35 (v 77 e (v 80 e (v 26 (v 23 e e) e))) (v 77 (v 80 (v 26 e (v 23 (v 66 e (v 12 e
-      e)) e)) (v 23 (v 26 e e) e)) (v 23 (v 80 (v 26 e e) e) e))) (v 35 (v 77 (v 80 (v 26 e (v 24 e e))
-      (v 24 e e)) (v 24 (v 80 e e) e)) e)) (v 77 (v 23 e e) e))) (v 47 (v 48 e (v 77 (v 23 (v 79 (v 25 e
-      (v 66 (v 12 e e) e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 (v 12 e e) e)) e) e) e) e)))
-      (v 46 (v 47 (v 48 e (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 24 (v 69 e e) e) e) e)) e))) (v 55
-      (v 56 (v 57 (v 58 (v 158 (v 33 (v 34 e (v 35 e (v 22 (v 25 e e) e))) (v 34 (v 35 e e) e)) e) (v 22
-      e e)) (v 22 (v 23 (v 79 e e) (v 11 e e)) e)) (v 22 (v 78 (v 24 e e) e) e)) (v 77 (v 23 e e) e))) (v
-      55 (v 56 (v 57 (v 157 (v 59 (v 33 (v 34 e (v 35 e e)) (v 34 (v 35 (v 135 (v 37 e (v 23 e e)) e) (v
-      23 e e)) (v 24 (v 124 e e) e))) (v 22 e e)) (v 22 e e)) (v 22 e e)) (v 22 e e)) (v 77 (v 23 (v 24 e
-      e) e) e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 e e) e) e)) (v 22 (v 23 (v 123
-      e e) e) e)) (v 22 e e)) e) e) e)) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e (v 133 (v 35 e e) e)) (v
-      22 (v 122 (v 24 e e) e) e)) (v 22 e e)) e) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35
-      e (v 36 e e)) (v 35 e e)) (v 34 (v 35 e e) e)) (v 121 (v 23 e e) e)) (v 121 (v 23 (v 24 e e) e) e))
-      e) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 (v 35 e (v 36 e (v 37 e (v 23 e (v 44 e (v 46 e (v 47 (v 48 e (v 27 e (v 30 (v 31 r252 (v 32 e e)) (v 31 r252 (v 32 e e))))) (v 27 e (v 28 (v 29 e (v 32 e r226)) e))))))))) (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 r343 (v 47 (v 48 e (v 27 (v 30 e (v 31 r287 (v 17 r348 r348))) (v 30 (v 31 r152 r152) (v 31 r152 (v 17 (v 18 (v 21 (v 38 e (v 6 e e)) e) e) e))))) e)) r19) (v 45 (v 46 (v 47 e (v 28 r332 (v 29 e r322))) e) e))))))) r270) r157) (v 58 (v 59 r265 (v 33 r303 (v 34 (v 36 (v 79 (v 81 (v 23 (v 25 e r197) (v 25 e (v 27 e (v 30 e (v 31 e (v 21 e (v 49 e r152))))))) r98) r98) r86) e))) r325)) r150) r38) r238) r231) (v 55 r171 e)) r291) r274) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 1, 3).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v
-      37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e (v 30 e (v 17 e e)))) e)) (v 46 (v 47 e (v 28 e (v
-      29 (v 32 e (v 16 (v 19 e (v 20 e e)) e)) (v 32 (v 16 (v 19 e e) e) (v 16 (v 19 e e) e))))) e)) (v
-      45 (v 46 (v 47 e (v 28 (v 29 e (v 31 e (v 16 e (v 19 (v 21 e e) e)))) (v 29 e (v 31 (v 16 e e) (v
-      16 e e))))) e) e))))))) (v 33 (v 34 e (v 35 e (v 36 e (v 81 (v 22 e (v 45 e e)) e)))) (v 34 (v 35 e
-      (v 36 e (v 81 (v 23 e (v 44 e e)) e))) (v 35 e (v 25 e (v 44 (v 45 (v 46 e e) e) e)))))) (v 59 (v
-      33 e (v 34 e (v 35 (v 37 (v 80 (v 24 e (v 26 e (v 44 e (v 45 e (v 28 e (v 29 e (v 31 e (v 32 e
-      e)))))))) (v 24 e (v 26 e e))) (v 80 (v 24 e (v 44 (v 45 e (v 28 e (v 29 e (v 32 e (v 19 e (v 20 e
-      e)))))) e)) e)) (v 80 (v 26 e (v 44 (v 45 e e) (v 28 e (v 29 e (v 31 e (v 16 e (v 21 e e)))))))
-      e)))) (v 33 (v 34 e (v 35 (v 80 (v 81 e (v 22 e e)) (v 22 e e)) e)) (v 34 (v 35 e e) e)))) (v 58 (v
-      59 (v 33 e (v 34 (v 36 e (v 37 e (v 79 (v 23 e (v 44 e e)) e))) (v 36 e (v 79 (v 26 e (v 44 (v 45
-      (v 68 (v 47 e e) e) e) e)) e)))) (v 33 (v 34 (v 36 (v 79 e (v 81 e (v 22 e e))) (v 79 e (v 22 e
-      e))) (v 36 (v 79 (v 81 e (v 22 (v 25 e e) e)) (v 22 (v 25 e e) e)) e)) (v 34 (v 36 (v 79 (v 81 (v
-      23 e (v 25 e e)) (v 23 e e)) (v 23 (v 25 e e) e)) e) e))) (v 48 (v 33 e (v 34 (v 79 (v 80 (v 26 e
-      (v 23 e e)) e) (v 23 e e)) e)) (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 e (v 35 (v 36 e (v 37 e (v 78
-      (v 24 e (v 44 (v 67 e e) e)) e))) (v 36 e (v 78 (v 26 e (v 44 (v 67 (v 46 (v 47 e e) e) e) e))
-      e)))) (v 33 (v 35 (v 36 e (v 78 (v 81 (v 22 e (v 24 e e)) (v 22 (v 24 e e) e)) (v 22 (v 24 e e)
-      e))) (v 36 (v 78 e (v 22 (v 25 e e) e)) e)) (v 35 (v 36 e e) e))) (v 48 (v 33 e (v 35 (v 78 (v 80
-      (v 26 e (v 24 (v 44 (v 67 e (v 13 e e)) (v 67 e e)) e)) (v 24 (v 26 e e) e)) (v 24 (v 80 (v 26 e e)
-      e) e)) e)) (v 22 (v 78 (v 24 e e) e) (v 33 (v 67 e e) e)))) (v 47 (v 48 e (v 22 (v 78 (v 79 (v 25 e
-      e) e) e) e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 e (v 23 e (v
-      26 e e))) (v 77 (v 23 e (v 66 (v 46 e e) e)) e)))) (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46
-      (v 47 e e) e) e) e)) e)))) (v 34 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 34 (v 35 e (v 77 (v 80
-      (v 26 (v 23 e (v 66 e (v 46 e e))) (v 23 e e)) (v 23 e e)) (v 23 e e))) (v 35 (v 77 (v 80 (v 26 (v
-      24 e (v 66 e (v 45 e e))) (v 24 e e)) (v 24 e e)) (v 24 e e)) (v 66 e e))) (v 77 (v 23 e e) e))) (v
-      47 (v 48 (v 34 (v 77 e (v 79 (v 25 e (v 26 e e)) (v 25 e e))) (v 77 e e)) (v 77 (v 23 (v 79 e e) e)
-      e)) (v 77 (v 23 (v 79 e e) e) e))) (v 46 (v 47 (v 48 (v 77 e (v 78 (v 24 e (v 25 e e)) (v 24 e e)))
-      (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 24 (v 69 e (v 66 e e)) e) e) e)) (v 77 e e)))) (v 55
-      (v 56 (v 57 (v 58 (v 158 (v 33 (v 34 (v 35 e (v 36 e (v 22 e e))) (v 35 e e)) (v 34 (v 35 e e) e))
-      e) (v 22 e e)) (v 22 (v 23 (v 79 e e) e) e)) (v 22 (v 78 (v 24 e e) e) e)) e)) (v 55 (v 56 (v 57 (v
-      157 (v 59 (v 33 e (v 34 e (v 24 (v 124 (v 26 e e) e) e))) (v 22 e e)) e) (v 22 e e)) (v 22 e e)) (v
-      77 (v 23 e e) e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 e e) e) e)) (v 22 (v
-      23 (v 123 e e) e) e)) (v 22 e e)) e) e) (v 77 e e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e (v 133
-      (v 35 (v 36 e e) e) e)) (v 22 (v 122 (v 24 e e) e) e)) (v 22 e e)) e) e) (v 77 e e))) (v 154 (v 56
-      (v 57 (v 58 (v 59 (v 132 (v 34 (v 35 e (v 36 e (v 121 (v 23 e e) e))) (v 35 e e)) (v 34 (v 35 e e)
-      e)) e) (v 121 (v 23 e e) e)) (v 121 (v 23 (v 79 e e) e) e)) (v 121 (v 78 (v 24 e e) e) e)) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e r357)) e)) (v 46 (v 47 e (v 28 e (v 29 (v 32 e (v 16 r326 e)) (v 32 r344 r344)))) e)) (v 45 (v 46 (v 47 e (v 28 (v 29 e (v 31 e (v 16 e (v 19 (v 21 e e) e)))) (v 29 e r306))) e) e))))))) (v 33 r206 r237)) (v 59 (v 33 e (v 34 e (v 35 (v 37 (v 80 (v 24 e (v 26 e (v 44 e (v 45 e (v 28 e r341))))) (v 24 e r17)) (v 80 (v 24 e (v 44 (v 45 e (v 28 e (v 29 e (v 32 e r326)))) e)) e)) (v 80 (v 26 e (v 44 r44 (v 28 e (v 29 e (v 31 e (v 16 e (v 21 e e))))))) e)))) r318)) r161) r130) r54) r248) r269) (v 55 r171 r49)) r271) r275) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 1, 4).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37
-      e (v 22 e (v 45 e (v 46 (v 47 e (v 48 e (v 28 (v 29 e (v 30 e e)) (v 29 e (v 30 e e))))) (v 47 (v
-      48 e (v 27 (v 30 e (v 31 e (v 32 e e))) (v 30 e (v 31 e (v 32 e e))))) e)))))))) (v 34 e (v 35 e (v
-      36 e (v 37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e (v 30 (v 32 e (v 17 e e)) (v 32 e (v 17 e
-      e))))) (v 27 e (v 28 e e)))) (v 46 (v 47 e (v 28 e (v 29 e (v 31 (v 16 e e) (v 16 e e))))) e)) (v
-      45 (v 46 e e) e))))))) (v 33 (v 34 e (v 35 e (v 36 e (v 81 (v 22 e (v 45 (v 46 e e) e)) (v 11 e
-      e))))) (v 34 e (v 35 e (v 25 e (v 44 (v 45 (v 46 e e) e) e)))))) (v 59 (v 33 (v 34 e (v 35 e (v 37
-      e (v 80 (v 22 e (v 45 e e)) e)))) (v 34 (v 35 e (v 37 e (v 80 e e))) (v 35 e (v 80 (v 26 e (v 44 (v
-      45 (v 46 e e) e) e)) e)))) (v 33 (v 34 e (v 35 e e)) (v 34 (v 35 e e) e)))) (v 58 (v 59 (v 33 (v 34
-      e (v 36 e (v 37 e (v 79 (v 22 e (v 45 (v 68 e e) e)) e)))) (v 34 (v 36 e (v 37 e (v 79 (v 23 e (v
-      44 e e)) e))) (v 36 e (v 79 (v 26 e (v 44 (v 45 (v 68 (v 47 e e) e) e) e)) e)))) (v 33 (v 34 (v 36
-      (v 79 (v 81 e (v 22 e (v 23 e e))) (v 81 (v 22 e (v 23 e e)) (v 22 e e))) (v 79 (v 81 e (v 22 e e))
-      (v 22 e e))) (v 36 (v 79 (v 81 (v 22 (v 25 e (v 11 e (v 45 e e))) (v 25 e e)) (v 22 (v 25 e e) e))
-      (v 22 (v 25 e e) e)) (v 11 e e))) (v 34 (v 36 (v 79 (v 81 (v 23 e (v 25 e e)) (v 23 e e)) (v 23 (v
-      25 e e) e)) e) e))) (v 48 (v 33 (v 34 e (v 79 (v 80 (v 26 e (v 22 e e)) e) e)) (v 34 (v 79 (v 80 (v
-      26 e (v 23 e e)) (v 23 e e)) (v 23 e e)) e)) (v 22 (v 23 e e) e)))) (v 57 (v 58 (v 59 (v 33 (v 35 e
-      (v 36 e (v 37 e (v 78 (v 22 e (v 67 (v 46 (v 47 e e) e) e)) (v 11 e e))))) (v 35 e (v 36 e (v 78 (v
-      26 e (v 44 (v 67 (v 46 (v 47 e e) e) e) e)) e)))) (v 33 (v 35 e (v 36 e (v 11 e e))) (v 35 e e)))
-      (v 48 (v 33 (v 35 (v 78 (v 80 (v 26 e (v 22 e (v 24 e (v 67 (v 69 e e) e)))) (v 26 e (v 22 (v 24 e
-      (v 11 e e)) e))) (v 80 (v 26 e (v 22 (v 24 e (v 11 e e)) e)) (v 26 e (v 11 e e)))) (v 78 (v 80 (v
-      26 e (v 22 e e)) (v 22 e e)) (v 22 e e))) (v 35 (v 78 (v 80 (v 26 e (v 24 e e)) (v 24 e e)) (v 24 e
-      e)) e)) (v 22 (v 78 (v 24 e (v 11 e e)) e) e))) (v 47 (v 48 (v 33 (v 78 e (v 79 e (v 25 e e))) (v
-      78 (v 79 e e) e)) (v 22 (v 78 (v 79 (v 25 e (v 11 e e)) e) e) e)) (v 22 (v 78 e e) e)))) (v 56 (v
-      57 (v 58 (v 59 (v 34 e (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 e e) e) e)) e)))) (v 34 e (v
-      35 e e))) (v 48 (v 34 (v 35 e (v 77 (v 80 e (v 23 e e)) (v 23 e e))) (v 35 e e)) (v 77 (v 23 e e)
-      e))) (v 47 (v 48 (v 34 (v 77 (v 79 e (v 25 e (v 26 e (v 66 e e)))) (v 79 e (v 25 e e))) (v 77 (v 79
-      e e) e)) (v 77 (v 23 (v 79 e e) e) e)) (v 77 (v 23 (v 79 e e) e) e))) (v 46 (v 47 e (v 77 (v 78 (v
-      24 e e) e) e)) (v 77 (v 78 (v 68 e e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 (v 34 e (v 35 e
-      e)) (v 34 e e)) e) (v 22 (v 23 e e) e)) (v 22 (v 23 (v 79 e e) e) e)) e) e)) (v 55 (v 56 (v 57 (v
-      157 (v 59 (v 33 (v 34 e (v 35 (v 135 (v 37 e (v 22 e e)) e) (v 22 e e))) (v 34 (v 35 e e) (v 24 e
-      e))) (v 22 e e)) (v 22 e e)) (v 22 e e)) (v 22 (v 78 (v 24 e e) e) e)) (v 77 (v 23 e e) e))) (v 55
-      (v 56 (v 156 (v 58 (v 59 (v 33 (v 34 (v 134 (v 36 e (v 37 e (v 22 e e))) (v 36 e e)) (v 134 (v 36
-      (v 37 e (v 22 e e)) e) e)) (v 34 (v 134 (v 36 (v 37 e (v 23 (v 123 (v 25 e e) e) e)) e) e) e)) (v
-      22 (v 23 (v 123 e e) e) e)) (v 22 e e)) (v 22 e e)) (v 22 e e)) (v 77 (v 23 (v 123 (v 25 e e) e) e)
-      e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e e)) (v 35 e e)) (v 133 (v 35 e e)
-      e)) e) (v 22 (v 122 (v 24 (v 80 e e) e) e) e)) (v 22 (v 122 e e) e)) e) e)) (v 154 (v 56 (v 57 (v
-      58 (v 59 (v 132 (v 34 e (v 35 e e)) (v 34 e e)) e) (v 121 (v 23 e e) e)) (v 121 (v 23 (v 79 e e) e)
-      e)) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37 e (v 22 e (v 45 e (v 46 r343 (v 47 (v 48 e (v 27 r281 r281)) e)))))))) (v 34 e (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e (v 30 r252 r252))) r314)) (v 46 (v 47 e (v 28 e (v 29 e r306))) e)) r69)))))) r337) r216) r104) r83) r141) r299) r245) r196) r319) (v 154 (v 56 r292 e) e)) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 2, 0).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 (v 35 e (v 36 e (v 37
-      e (v 23 e (v 44 e (v 46 e (v 47 e (v 27 e (v 28 (v 30 e (v 31 e (v 32 e e))) e))))))))) (v 35 e (v
-      36 e (v 37 e (v 44 (v 45 (v 46 e (v 47 e e)) (v 46 e e)) (v 45 (v 46 e e) e))))))) (v 33 e (v 34 (v
-      35 e (v 36 e (v 81 (v 23 e (v 44 e e)) e))) (v 35 e (v 25 e (v 44 (v 45 (v 46 e e) e) e)))))) (v 59
-      (v 33 e (v 34 (v 35 e (v 37 (v 80 (v 23 e (v 26 e (v 44 e (v 46 e (v 28 e (v 32 e (v 27 e e)))))))
-      (v 23 e (v 26 (v 44 e (v 46 e e)) e))) (v 80 (v 23 e (v 44 e e)) e))) (v 35 e (v 80 (v 26 e (v 44
-      (v 45 (v 46 e e) e) (v 28 e (v 32 e (v 30 e (v 16 e e)))))) (v 44 e e))))) (v 33 e (v 34 (v 35 e e)
-      e)))) (v 58 (v 59 (v 33 e (v 34 (v 36 e (v 37 e (v 79 (v 23 (v 44 e (v 12 e (v 68 e (v 38 e (v 42 e
-      (v 30 e (v 17 e e))))))) (v 44 (v 68 e e) (v 27 (v 31 e (v 30 e (v 17 e (v 18 e e)))) (v 31 (v 30 e
-      (v 17 e e)) (v 30 (v 17 e e) (v 17 e e)))))) (v 44 (v 12 e e) e)))) (v 36 e (v 79 (v 26 e (v 44 e
-      e)) e)))) (v 33 (v 34 (v 36 (v 79 e (v 81 (v 22 e (v 23 e e)) (v 22 e e))) (v 79 e (v 22 e e))) (v
-      36 (v 79 (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 e e)) e)) (v 34 (v 36 (v 79 (v 81 (v 23 (v 25
-      e (v 44 e (v 12 e e))) (v 25 e e)) (v 23 (v 25 e e) e)) (v 23 (v 25 (v 81 e e) e) e)) (v 44 e e))
-      e))) (v 48 (v 33 (v 34 (v 79 e (v 80 e (v 26 e e))) (v 79 (v 80 e (v 22 e e)) e)) (v 34 (v 79 (v 80
-      (v 26 e (v 23 (v 44 e (v 12 e e)) e)) (v 23 (v 26 (v 44 e (v 12 e e)) e) e)) (v 23 (v 80 (v 26 e e)
-      e) e)) e)) (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 e (v 35 e (v 36 e (v 78 (v 26 e (v 44 e e)) e))))
-      (v 33 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 33 (v 35 (v 78 (v 80 e (v 26 e (v 22 e e))) (v 80 e
-      (v 26 e e))) (v 78 (v 80 e (v 22 e e)) e)) (v 35 (v 78 (v 80 e (v 24 e e)) (v 24 e e)) e)) (v 22 e
-      e))) (v 47 (v 48 (v 33 e (v 78 (v 79 (v 25 e e) e) e)) (v 22 e e)) (v 22 e e)))) (v 56 (v 57 (v 58
-      (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 (v 23 e (v 26 e (v 66 (v 46 e (v 47 e (v 30 e (v 27 (v 28 e
-      (v 31 e (v 32 e e))) (v 28 e e))))) (v 46 e e)))) (v 23 (v 26 e (v 88 e (v 12 e e))) (v 26 e e)))
-      (v 77 (v 23 e (v 66 (v 46 e e) e)) (v 88 e e))))) (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 e
-      e) e) e)) e)))) (v 34 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 34 (v 35 e (v 77 (v 80 (v 26 (v 23
-      e (v 66 e (v 46 e e))) (v 23 e e)) (v 23 e e)) (v 23 (v 80 (v 26 (v 88 e (v 12 e e)) e) e) e))) (v
-      35 (v 77 e (v 24 e e)) (v 66 e e))) (v 77 (v 23 e e) e))) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v
-      26 e (v 23 (v 66 (v 12 e (v 68 (v 36 e (v 37 e (v 27 e (v 30 e (v 31 e (v 17 e e)))))) (v 36 e e)))
-      (v 12 e (v 68 (v 36 e e) e))) (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e (v 26 e (v 66 (v 12 (v 90 e
-      e) e) e)))) (v 79 (v 25 e (v 26 e (v 88 (v 12 (v 68 e e) e) e))) (v 25 e e))) (v 77 (v 79 (v 25 e
-      e) e) e)) (v 77 (v 23 (v 79 (v 25 e (v 66 (v 12 e e) e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e
-      (v 66 (v 12 e (v 27 e (v 30 e (v 31 e (v 28 e e))))) e)) (v 66 (v 12 e e) e)) e) e) e))) (v 46 (v
-      47 e (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58
-      (v 158 (v 33 e (v 34 (v 35 e (v 23 e e)) e)) e) e) (v 22 e e)) (v 22 e e)) (v 77 (v 23 e e) e))) (v
-      55 (v 56 (v 57 (v 157 (v 59 (v 33 e (v 34 (v 35 e (v 23 e e)) e)) e) e) (v 22 e e)) (v 22 e e)) (v
-      77 (v 23 e e) e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 e e) e) e)) (v 22 e
-      e)) (v 22 e e)) e) e) (v 77 (v 23 (v 123 (v 25 e e) e) e) e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33
-      e (v 133 (v 35 e e) e)) e) (v 22 e e)) e) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35
-      e (v 36 e (v 121 (v 23 (v 26 e e) e) e))) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v 121 (v 23 e e) e))
-      (v 121 (v 23 (v 79 (v 25 e e) e) e) e)) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 (v 35 e (v 36 e (v 37 e (v 23 e (v 44 e (v 46 e (v 47 e (v 27 e (v 28 r281 e))))))))) r302)) (v 33 e r237)) (v 59 (v 33 e (v 34 (v 35 e (v 37 (v 80 (v 23 e (v 26 e (v 44 e (v 46 e (v 28 e r310))))) r351) r154)) (v 35 e (v 80 (v 26 e (v 44 r69 (v 28 e (v 32 e (v 30 e r158))))) r86)))) (v 33 e r156))) (v 58 (v 59 (v 33 e (v 34 (v 36 e (v 37 e (v 79 (v 23 (v 44 e (v 12 e (v 68 e (v 38 e (v 42 e r357))))) (v 44 r2 (v 27 (v 31 e (v 30 e r287)) (v 31 r357 (v 30 r152 r152))))) r189))) (v 36 e r142))) r250) r209)) r180) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 (v 23 e (v 26 e (v 66 (v 46 e (v 47 e (v 30 e (v 27 (v 28 e r123) r225)))) r16))) r346) r22))) r105) r42) r234) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 (v 66 (v 12 e (v 68 (v 36 e (v 37 e (v 27 e (v 30 e r323)))) r4)) r334) r5))) r347) r266) r12) r32) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 (v 12 e (v 27 e (v 30 e r339))) e)) r7) e) e) e))) r137)) r220) r221) r276) r295) r256) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 2, 1).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 (v 35 e (v 36 e (v 37
-      e (v 23 e (v 44 e (v 46 e (v 47 (v 48 e (v 27 e (v 29 (v 30 e (v 32 (v 17 e e) (v 17 e e))) (v 30 e
-      e)))) (v 27 e (v 28 (v 30 e (v 31 e (v 18 e e))) e))))))))) (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v
-      46 (v 47 e (v 48 e (v 28 (v 29 (v 31 e (v 32 e e)) (v 31 e (v 32 e e))) (v 29 (v 31 e (v 32 e e))
-      (v 31 e (v 32 e e)))))) (v 47 (v 48 e (v 27 (v 29 (v 32 e (v 17 e (v 19 e (v 20 e e)))) (v 32 e (v
-      17 (v 19 e e) (v 19 e e)))) (v 29 (v 32 (v 17 e e) (v 17 e e)) (v 32 (v 17 e e) (v 17 (v 19 (v 20
-      (v 38 e (v 6 e e)) e) e) e))))) e)) (v 46 (v 47 e e) e)) (v 45 (v 46 (v 47 e (v 28 (v 30 e (v 31 e
-      (v 16 e (v 18 e e)))) (v 30 e (v 31 e (v 16 e e))))) e) e))))))) (v 33 (v 34 e (v 35 e (v 36 (v 81
-      e (v 22 e (v 25 e e))) (v 81 (v 22 e (v 45 e e)) e)))) (v 34 (v 35 e (v 36 e (v 81 (v 23 e (v 44 (v
-      46 e e) e)) e))) (v 35 e (v 25 e (v 44 (v 45 (v 46 e e) e) e)))))) (v 59 (v 33 (v 34 e (v 35 e (v
-      37 e (v 80 (v 22 e (v 45 e e)) e)))) (v 34 (v 35 e (v 37 (v 80 e (v 23 e (v 26 e e))) (v 80 (v 23 e
-      (v 44 e e)) e))) (v 35 (v 37 (v 80 e (v 24 e (v 26 e e))) (v 80 (v 24 e (v 44 (v 45 e e) e)) e)) (v
-      80 (v 26 e (v 44 (v 45 (v 46 (v 69 e e) e) e) e)) e)))) (v 33 (v 34 e (v 35 (v 80 e (v 22 e e)) e))
-      (v 34 (v 35 e e) e)))) (v 58 (v 59 (v 33 e (v 34 (v 36 e (v 37 e (v 79 (v 23 e (v 44 (v 68 e e) e))
-      (v 44 e e)))) (v 36 e (v 79 (v 26 e (v 44 e e)) e)))) (v 33 (v 34 (v 36 (v 79 (v 81 e (v 22 e (v 23
-      e e))) (v 81 (v 22 e (v 23 e e)) (v 22 e e))) (v 79 (v 81 e (v 22 e e)) (v 22 e e))) (v 36 (v 79 (v
-      81 (v 22 e (v 25 e e)) (v 22 (v 25 e e) e)) (v 22 (v 25 e e) e)) e)) (v 34 (v 36 (v 79 (v 81 (v 23
-      (v 25 e (v 44 e (v 12 e e))) (v 25 e (v 27 e (v 29 e (v 32 e (v 19 e (v 49 e (v 17 e e)))))))) (v
-      23 (v 25 e e) e)) (v 23 (v 25 e e) e)) (v 44 e e)) e))) (v 48 (v 33 e (v 34 (v 79 (v 80 (v 26 e (v
-      23 e e)) (v 23 e e)) e) e)) (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 e (v 35 e (v 36 e (v 78 (v 26 e
-      (v 44 e e)) e)))) (v 33 (v 35 (v 36 e (v 78 (v 81 (v 22 e (v 24 e e)) (v 22 (v 24 e e) e)) (v 22 (v
-      24 e e) e))) (v 36 (v 78 (v 81 e (v 22 (v 25 e e) e)) e) e)) (v 35 (v 36 e e) e))) (v 48 (v 33 e (v
-      35 (v 78 (v 80 (v 26 e (v 24 e e)) (v 24 (v 26 e e) e)) e) e)) (v 22 (v 78 (v 24 e e) e) e))) (v 47
-      (v 48 e (v 22 (v 78 (v 79 (v 25 e e) e) e) e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e
-      (v 36 e (v 37 e (v 77 (v 23 e (v 66 (v 46 e e) e)) (v 88 e e))))) (v 35 e (v 36 e (v 77 (v 26 e (v
-      66 (v 45 (v 46 (v 47 e e) e) e) e)) e)))) (v 34 (v 35 e (v 36 (v 77 (v 81 e (v 23 e e)) e) e)) (v
-      35 (v 36 e e) e))) (v 48 (v 34 (v 35 (v 77 e (v 80 e (v 26 (v 23 e e) e))) (v 77 (v 80 (v 26 e (v
-      23 (v 66 e (v 12 e e)) e)) (v 23 (v 26 e e) e)) (v 23 (v 80 (v 26 e e) e) e))) (v 35 (v 77 (v 80 (v
-      26 e (v 24 e e)) (v 24 e e)) (v 24 (v 80 e e) e)) e)) (v 77 (v 23 e e) e))) (v 47 (v 48 e (v 77 (v
-      23 (v 79 (v 25 e (v 66 (v 12 e e) e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 (v 12 e e)
-      e)) e) e) e) e))) (v 46 (v 47 (v 48 e (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 24 (v 69 e e) e)
-      e) e)) e))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 (v 34 e (v 35 e (v 22 (v 25 e e) e))) (v 34 (v 35
-      e e) e)) e) (v 22 e e)) (v 22 (v 23 (v 79 e e) (v 11 e e)) e)) (v 22 (v 78 (v 24 e e) e) e)) (v 77
-      (v 23 e e) e))) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 (v 34 e (v 35 e e)) (v 34 (v 35 (v 135 (v 37 e
-      (v 23 e e)) e) (v 23 e e)) (v 24 (v 124 e e) e))) (v 22 e e)) (v 22 e e)) (v 22 e e)) (v 22 e e))
-      (v 77 (v 23 (v 24 e e) e) e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 e e) e)
-      e)) (v 22 (v 23 (v 123 e e) e) e)) (v 22 e e)) e) e) e)) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e (v
-      133 (v 35 e e) e)) (v 22 (v 122 (v 24 e e) e) e)) (v 22 e e)) e) e) e)) (v 154 (v 56 (v 57 (v 58 (v
-      59 (v 132 (v 34 (v 35 e (v 36 e e)) (v 35 e e)) (v 34 (v 35 e e) e)) (v 121 (v 23 e e) e)) (v 121
-      (v 23 (v 24 e e) e) e)) e) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 (v 35 e (v 36 e (v 37 e (v 23 e (v 44 e (v 46 e (v 47 (v 48 e (v 27 e (v 29 (v 30 e r305) r159))) (v 27 e (v 28 (v 30 e (v 31 e r224)) e))))))))) (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 (v 47 e (v 48 e (v 28 r356 r356))) (v 47 (v 48 e (v 27 (v 29 (v 32 e (v 17 e r326)) (v 32 e (v 17 r226 r226))) (v 29 r305 (v 32 r152 (v 17 (v 19 (v 20 (v 38 e (v 6 e e)) e) e) e))))) e)) r19) (v 45 (v 46 (v 47 e (v 28 r311 (v 30 e r261))) e) e))))))) r270) r157) (v 58 (v 59 r265 (v 33 r303 (v 34 (v 36 (v 79 (v 81 (v 23 (v 25 e r197) (v 25 e (v 27 e (v 29 e (v 32 e (v 19 e (v 49 e r152))))))) r98) r98) r86) e))) r325)) r150) r38) r238) r231) (v 55 r171 e)) r291) r274) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 2, 2).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 (v 35 e (v 36 e (v 37
-      e (v 23 e (v 44 e (v 46 e (v 47 (v 48 e (v 27 e (v 29 (v 30 e (v 31 (v 32 e (v 17 (v 18 e e) e)) (v
-      32 e e))) (v 30 e e)))) (v 27 e (v 28 e e))))))))) (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 e (v
-      47 e e)) (v 46 (v 47 e e) e)) (v 45 (v 46 (v 47 (v 48 e (v 29 e (v 30 e e))) (v 28 e (v 30 e (v 32
-      e (v 16 e e))))) e) e))))))) (v 33 e (v 34 (v 35 e (v 36 (v 81 (v 23 e (v 25 e (v 44 e (v 46 e (v
-      29 e (v 31 e (v 27 e (v 30 e e)))))))) (v 23 e (v 25 (v 44 e (v 46 e e)) e))) (v 81 (v 23 e (v 44 e
-      e)) e))) (v 35 e (v 25 (v 81 e (v 44 (v 45 (v 46 e e) e) e)) (v 44 (v 45 (v 46 e (v 29 e (v 31 e (v
-      27 e (v 19 e e))))) e) e)))))) (v 59 (v 33 e (v 34 (v 35 e (v 37 e (v 80 (v 23 e (v 44 e e)) e)))
-      (v 35 e (v 80 (v 26 e (v 44 e e)) e)))) (v 33 e (v 34 (v 35 e e) e)))) (v 58 (v 59 (v 33 e (v 34 (v
-      36 (v 37 e (v 79 (v 23 e (v 25 e (v 44 e (v 68 (v 48 e (v 27 e (v 29 e (v 30 (v 31 e (v 32 e e))
-      e)))) e)))) (v 23 (v 25 e (v 44 e (v 12 e e))) (v 25 e e)))) (v 37 e (v 79 (v 23 e (v 44 e e)) (v
-      44 e e)))) (v 36 (v 37 e (v 79 (v 25 e (v 44 e e)) e)) (v 79 (v 26 e (v 44 e e)) e)))) (v 33 (v 34
-      e (v 36 (v 79 e (v 22 e e)) e)) (v 34 (v 36 (v 79 (v 81 (v 23 e (v 25 (v 44 e (v 68 (v 14 e e) e))
-      e)) (v 23 e e)) (v 23 (v 25 (v 81 (v 44 e (v 12 e e)) e) e) e)) e) (v 44 (v 45 (v 68 (v 14 e e) e)
-      e) e)))) (v 48 (v 33 e (v 34 (v 79 (v 80 (v 26 e (v 23 e e)) e) e) e)) (v 22 e e)))) (v 57 (v 58 (v
-      59 (v 33 e (v 35 e (v 36 e (v 78 (v 26 e (v 44 e e)) e)))) (v 33 (v 35 (v 36 (v 78 (v 81 e (v 22 e
-      (v 24 e e))) (v 81 e (v 22 e e))) (v 78 (v 81 (v 22 e (v 24 e e)) (v 22 e e)) (v 22 e e))) (v 36 (v
-      78 (v 81 e (v 22 e e)) (v 22 e e)) e)) (v 35 (v 36 (v 78 (v 81 e (v 24 e e)) e) e) e))) (v 48 (v 33
-      e (v 35 (v 78 (v 80 (v 26 e (v 24 e e)) e) e) e)) (v 22 e e))) (v 47 (v 48 e (v 22 e e)) e))) (v 56
-      (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 e (v 77 (v 23 (v 66 e (v 12 e (v 46 e (v 41 e (v 43 e
-      (v 27 e (v 17 e e))))))) (v 66 (v 46 e (v 30 (v 32 e (v 27 e (v 17 e e))) (v 32 (v 27 e (v 17 e e))
-      (v 27 (v 17 e (v 18 e e)) (v 17 e e))))) e)) (v 88 (v 12 e e) e))))) (v 35 e (v 36 e (v 77 (v 26 e
-      (v 66 (v 45 (v 46 (v 47 e e) e) e) e)) e)))) (v 34 (v 35 (v 36 (v 77 e (v 81 e (v 23 e e))) (v 77 e
-      (v 23 e e))) (v 36 (v 77 (v 81 (v 23 (v 25 e (v 66 e (v 12 e e))) (v 25 e e)) (v 23 (v 25 (v 66 e
-      (v 12 e e)) e) e)) (v 23 (v 25 (v 81 e e) e) e)) (v 66 e e))) (v 35 (v 36 (v 77 (v 81 e (v 24 e e))
-      e) e) e))) (v 48 (v 34 (v 35 (v 77 e (v 80 (v 26 e (v 23 e e)) (v 26 (v 23 e e) e))) (v 77 (v 80 (v
-      26 e (v 23 (v 66 e (v 12 e e)) e)) (v 23 (v 26 e e) e)) (v 23 (v 80 (v 26 e e) e) e))) (v 35 (v 77
-      (v 80 (v 26 e (v 24 e e)) (v 24 e e)) (v 24 e e)) e)) (v 77 (v 23 e e) e))) (v 47 (v 48 (v 34 (v 77
-      (v 79 (v 25 e (v 26 e (v 23 (v 66 (v 12 e (v 68 (v 36 e (v 37 e (v 27 e (v 30 e (v 32 e (v 17 e (v
-      18 e e))))))) (v 36 e e))) (v 12 e (v 68 (v 36 e e) e))) (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e (v
-      26 e (v 66 (v 12 e e) e)))) (v 79 (v 25 e (v 26 e (v 88 (v 12 (v 68 e e) e) e))) (v 25 e e))) (v 77
-      (v 79 (v 25 e e) e) e)) (v 77 (v 23 (v 79 (v 25 (v 70 e (v 66 (v 12 e e) e)) (v 66 (v 12 e (v 27 e
-      (v 30 e (v 32 e (v 29 e e))))) e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 (v 12 e e) e))
-      e) e) e) e))) (v 46 (v 47 (v 48 e (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 24 e e) e) e)) (v 77
-      (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 e (v 34 (v 35 e (v 23 e e))
-      e)) e) e) (v 22 e e)) (v 22 e e)) (v 77 (v 23 e e) e))) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 e (v
-      34 (v 35 e (v 23 e e)) e)) e) e) (v 22 e e)) (v 22 e e)) (v 77 (v 23 e e) e))) (v 55 (v 56 (v 156
-      (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 (v 37 e (v 23 (v 123 (v 25 e e) e) e)) e) e) e)) (v 22 e e))
-      (v 22 e e)) e) e) (v 77 (v 23 (v 123 (v 25 e e) e) e) e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e
-      (v 133 (v 35 e e) e)) (v 22 e e)) (v 22 e e)) e) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34
-      (v 35 e (v 36 e e)) (v 35 e e)) (v 34 (v 35 e e) e)) (v 121 (v 23 (v 24 e e) e) e)) (v 121 (v 23 (v
-      24 e e) e) e)) (v 121 (v 23 (v 79 (v 25 e e) e) e) e)) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 (v 35 e (v 36 e (v 37 e (v 23 e (v 44 e (v 46 e (v 47 (v 48 e (v 27 e (v 29 (v 30 e (v 31 (v 32 e r342) (v 32 e e))) r159))) r314))))))) (v 35 e (v 36 e (v 37 e (v 44 (v 45 r203 r19) (v 45 (v 46 (v 47 (v 48 e r160) (v 28 e (v 30 e r322))) e) e))))))) (v 33 e (v 34 (v 35 e (v 36 (v 81 (v 23 e (v 25 e (v 44 e (v 46 e (v 29 e (v 31 e (v 27 e r159))))))) (v 23 e (v 25 (v 44 e r16) e))) (v 81 r87 e))) (v 35 e (v 25 (v 81 e r177) (v 44 (v 45 (v 46 e (v 29 e (v 31 e (v 27 e r226)))) e) e)))))) (v 59 (v 33 e (v 34 (v 35 e (v 37 e r154)) (v 35 e (v 80 r112 e)))) (v 33 e r156))) (v 58 (v 59 (v 33 e (v 34 (v 36 (v 37 e (v 79 (v 23 e (v 25 e (v 44 e (v 68 (v 48 e (v 27 e r315)) e)))) r249)) (v 37 e (v 79 r87 r86))) r143)) (v 33 r144 (v 34 (v 36 (v 79 (v 81 (v 23 e (v 25 (v 44 e (v 68 (v 14 e e) e)) e)) r1) (v 23 (v 25 (v 81 r197 e) e) e)) e) (v 44 (v 45 (v 68 (v 14 e e) e) e) e)))) (v 48 (v 33 e (v 34 (v 79 (v 80 r100 e) e) e)) r0))) (v 57 (v 58 (v 59 r148 (v 33 (v 35 (v 36 (v 78 (v 81 e (v 22 e r14)) r93) (v 78 r113 r0)) (v 36 (v 78 r93 r0) e)) (v 35 (v 36 (v 78 (v 81 e r14) e) e) e))) (v 48 (v 33 e (v 35 (v 78 (v 80 (v 26 e r14) e) e) e)) r0)) (v 47 (v 48 e r0) e))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 e (v 77 (v 23 (v 66 e (v 12 e (v 46 e (v 41 e (v 43 e (v 27 e r152)))))) (v 66 (v 46 e (v 30 (v 32 e (v 27 e r152)) (v 32 (v 27 e r152) (v 27 r287 r152)))) e)) r9)))) r23) (v 34 (v 35 (v 36 (v 77 e (v 81 e r1)) (v 77 e r1)) (v 36 (v 77 (v 81 (v 23 (v 25 e (v 66 e r6)) r10) (v 23 (v 25 (v 66 e r6) e) e)) r201) r45)) (v 35 (v 36 (v 77 (v 81 e r14) e) e) e))) (v 48 (v 34 (v 35 (v 77 e (v 80 r100 (v 26 r1 e))) r27) (v 35 (v 77 r28 r14) e)) r31)) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 (v 66 (v 12 e (v 68 (v 36 e (v 37 e (v 27 e (v 30 e (v 32 e r287))))) r4)) r334) r5))) (v 25 e r8)) r266) r12) (v 77 (v 23 (v 79 (v 25 (v 70 e r7) (v 66 (v 12 e (v 27 e (v 30 e (v 32 e r354)))) e)) e) e) e)) r34)) r107)) r220) r221) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e r195) r0) r0) e) e) r140)) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e r162) r0) r0) e) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 r272 r273) r273) r179) e) e)) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 2, 3).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v
-      37 e (v 44 (v 45 e (v 46 (v 47 (v 48 e (v 29 e (v 32 e (v 16 e (v 17 e e))))) e) e)) (v 45 (v 46 (v
-      47 e (v 28 (v 30 e (v 31 e (v 16 e (v 18 (v 21 e e) e)))) (v 30 e (v 31 (v 16 e e) (v 16 e e)))))
-      (v 27 (v 30 e (v 31 e (v 17 e (v 18 e e)))) (v 30 (v 31 e (v 17 e e)) (v 31 e (v 17 e e)))))
-      e))))))) (v 33 e (v 34 e (v 35 (v 36 e (v 81 (v 24 e (v 44 e e)) e)) (v 25 e (v 44 (v 45 e e)
-      e)))))) (v 59 (v 33 e (v 34 e (v 35 (v 37 (v 80 (v 24 e (v 26 e (v 44 e (v 45 e e)))) (v 24 e (v 26
-      e e))) (v 80 (v 24 e (v 44 e e)) e)) (v 80 (v 26 e (v 44 (v 45 e e) e)) e)))) (v 33 e (v 34 e e))))
-      (v 58 (v 59 (v 33 e (v 34 (v 36 (v 37 e (v 79 (v 23 e (v 25 e (v 44 e (v 68 e e)))) (v 23 e (v 25 e
-      e)))) (v 37 e (v 79 (v 23 e (v 44 e e)) e))) (v 36 (v 37 e (v 79 (v 25 e (v 44 e e)) e)) (v 79 (v
-      26 e (v 44 e e)) e)))) (v 33 (v 34 e (v 36 (v 79 e (v 22 e e)) e)) (v 34 (v 36 (v 79 (v 81 (v 23 e
-      (v 25 e e)) (v 23 e e)) (v 23 e e)) e) (v 44 e e)))) (v 48 (v 33 e (v 34 (v 79 (v 80 (v 26 e (v 23
-      e e)) (v 23 e e)) (v 23 e e)) e)) (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 e (v 35 (v 36 e (v 37 e (v
-      78 (v 24 e (v 44 (v 67 (v 47 e e) e) e)) e))) (v 36 (v 37 e (v 78 (v 25 e (v 44 e e)) e)) (v 78 (v
-      26 e (v 44 e e)) e)))) (v 33 (v 35 (v 36 (v 78 e (v 81 e (v 22 e e))) (v 78 (v 81 (v 22 e (v 24 e
-      e)) (v 22 e e)) (v 22 e e))) (v 36 (v 78 (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 e e)) e)) (v
-      35 (v 36 (v 78 e (v 24 e e)) e) e))) (v 48 (v 33 e (v 35 (v 78 (v 80 (v 26 e (v 24 e e)) (v 24 (v
-      26 e e) e)) (v 24 (v 80 (v 26 e e) e) e)) e)) (v 22 e e))) (v 47 (v 48 (v 33 e (v 78 (v 79 (v 25 e
-      e) e) e)) (v 22 e e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 (v 23
-      e (v 26 e (v 66 (v 46 e (v 47 e (v 30 e (v 31 e (v 27 e (v 28 e e)))))) (v 46 e e)))) (v 23 e (v 26
-      e e))) (v 77 (v 23 e (v 66 (v 46 e (v 30 e (v 31 e (v 27 e (v 17 (v 18 e e) e))))) e)) e)))) (v 35
-      e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 (v 47 e (v 30 e (v 31 e (v 28 e (v 16 (v 21 e e) e)))))
-      e) e) e)) e)))) (v 34 (v 35 e (v 36 (v 77 (v 81 e (v 23 e e)) (v 23 e e)) e)) (v 35 (v 36 e e) e)))
-      (v 48 (v 34 (v 35 e (v 77 (v 80 (v 26 (v 23 e (v 66 e (v 46 e e))) (v 23 e e)) (v 23 e e)) (v 23 e
-      e))) (v 35 (v 77 (v 80 (v 26 (v 24 e (v 66 e (v 45 e e))) (v 24 e e)) (v 24 e e)) (v 24 e e)) (v 66
-      e e))) (v 77 (v 23 e e) e))) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 (v 66 e (v 12 e (v
-      68 e e))) (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e (v 26 e (v 66 (v 12 e e) e)))) (v 79 (v 25 e (v
-      26 e (v 88 (v 12 e e) e))) (v 25 e e))) (v 77 (v 79 (v 25 e e) e) e)) (v 77 (v 23 (v 79 (v 25 e (v
-      66 e e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 e e)) (v 66 e e)) e) e) (v 88 (v 12 e e)
-      e)))) (v 46 (v 47 (v 48 (v 77 (v 78 (v 24 e (v 25 e (v 26 e (v 66 (v 67 (v 35 e e) e) e)))) (v 24 e
-      (v 25 e e))) (v 78 (v 24 e (v 25 e e)) (v 24 e e))) (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 24
-      (v 69 e e) e) e) e)) (v 77 (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33
-      e (v 34 e (v 24 e e))) e) e) (v 22 e e)) (v 22 e e)) (v 77 (v 23 e e) e))) (v 55 (v 56 (v 57 (v 157
-      (v 59 (v 33 e (v 34 e (v 24 e e))) e) e) (v 22 e e)) (v 22 e e)) (v 77 (v 23 e e) e))) (v 55 (v 56
-      (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 (v 37 e (v 23 (v 123 e e) e)) e) e) e)) (v 22 e e))
-      (v 22 e e)) e) e) (v 77 (v 23 (v 123 (v 25 e e) e) e) e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e
-      (v 133 (v 35 (v 36 (v 37 e (v 122 e e)) e) e) e)) (v 22 e e)) (v 22 e e)) e) e) (v 77 (v 122 (v 24
-      e e) e) e))) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35 e (v 36 e (v 121 (v 23 (v 26 (v 110
-      e (v 12 e e)) e) e) e))) (v 35 e e)) (v 34 (v 35 e e) e)) (v 121 (v 23 e e) e)) (v 121 (v 23 e e)
-      e)) (v 121 (v 23 (v 79 (v 25 e e) e) e) e)) (v 121 (v 78 (v 24 e e) e) e)) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v 37 e (v 44 (v 45 e (v 46 (v 47 (v 48 e (v 29 e (v 32 e (v 16 e r152)))) e) e)) (v 45 (v 46 (v 47 e (v 28 (v 30 e (v 31 e (v 16 e r348))) (v 30 e r306))) (v 27 r333 (v 30 r323 r323))) e))))))) r296) r242) r145) r119) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 (v 23 e (v 26 e (v 66 (v 46 e (v 47 e (v 30 e (v 31 e r314)))) r16))) r39) (v 77 (v 23 e (v 66 (v 46 e (v 30 e (v 31 e (v 27 e r342)))) e)) e)))) (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 (v 47 e (v 30 e (v 31 e (v 28 e (v 16 (v 21 e e) e))))) e) e) e)) e)))) r316) r46) r283) r223)) r293) r243) (v 55 (v 56 r172 e) r140)) r247) r218) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 2, 4).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v
-      37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e (v 29 (v 32 e (v 17 (v 19 e (v 20 e e)) e)) (v 32 (v
-      17 (v 19 e e) e) (v 17 (v 19 e e) e))))) e)) (v 46 (v 47 e (v 28 e (v 31 e (v 16 e e)))) e)) (v 45
-      (v 46 e (v 27 (v 30 e (v 32 e (v 17 e (v 18 e e)))) (v 30 (v 32 e (v 17 e e)) (v 32 e (v 17 e
-      e))))) e))))))) (v 33 e (v 34 e (v 35 e (v 25 e (v 44 (v 45 (v 46 e e) e) e)))))) (v 59 (v 33 e (v
-      34 e (v 35 e (v 80 (v 26 e (v 44 (v 45 (v 46 e e) e) e)) e)))) (v 33 e (v 34 e e)))) (v 58 (v 59 (v
-      33 e (v 34 (v 36 (v 37 e (v 79 (v 23 e (v 25 e (v 44 e (v 68 (v 48 e (v 27 e (v 32 e (v 29 e (v 30
-      e e))))) e)))) (v 23 e (v 25 e e)))) (v 37 e (v 79 (v 23 e (v 44 e (v 27 e (v 32 e (v 30 e (v 17 e
-      (v 18 e e))))))) e))) (v 36 (v 37 e (v 79 (v 25 e (v 44 (v 45 (v 68 (v 48 e (v 27 e (v 32 e (v 29 e
-      (v 19 e e))))) e) e) e)) e)) (v 79 (v 26 e (v 44 (v 45 e e) e)) e)))) (v 33 (v 34 e (v 36 (v 79 (v
-      81 (v 22 e (v 25 (v 45 e (v 68 e e)) e)) (v 22 e e)) (v 22 e e)) e)) (v 34 (v 36 (v 79 (v 81 (v 23
-      e (v 25 (v 44 e (v 68 e e)) e)) (v 23 e e)) (v 23 e e)) e) (v 44 (v 45 (v 68 e e) e) e)))) (v 48 (v
-      33 (v 34 e (v 79 (v 80 e e) e)) (v 34 (v 79 (v 80 (v 26 e (v 23 e e)) (v 23 e e)) (v 23 e e)) e))
-      (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 (v 35 e (v 36 e (v 37 e (v 78 (v 22 e (v 67 (v 46 (v 47 e e)
-      e) e)) e)))) (v 35 e (v 36 e (v 78 (v 26 e (v 44 (v 67 (v 46 (v 47 e e) e) e) e)) e)))) (v 33 (v 35
-      (v 36 e (v 78 e e)) (v 36 (v 78 (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 (v 25 e e) e)) e)) (v
-      35 (v 36 e e) e))) (v 48 (v 33 (v 35 (v 78 e (v 80 (v 26 e (v 22 e e)) (v 26 e e))) (v 78 (v 80 (v
-      26 e (v 22 e e)) e) (v 22 e e))) (v 35 (v 78 (v 80 (v 26 e (v 24 e e)) (v 24 e e)) (v 24 e e)) e))
-      (v 22 (v 78 e e) e))) (v 47 (v 48 (v 33 e (v 78 (v 79 (v 25 e e) e) e)) (v 22 (v 78 (v 79 (v 25 e
-      e) e) e) e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 e (v 23 e (v
-      26 e e))) (v 77 e e)))) (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 e e) e) e)) e)))) (v 34 (v
-      35 e (v 36 (v 77 e (v 23 e e)) e)) (v 35 e e))) (v 48 (v 34 (v 35 e (v 77 e (v 23 e e))) (v 35 e (v
-      66 e e))) (v 77 e e))) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 (v 66 e (v 12 e (v 68 e
-      e))) (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e (v 26 e (v 66 (v 12 e e) e)))) (v 79 (v 25 e (v 26 e
-      (v 88 (v 12 e e) e))) (v 25 e e))) (v 77 (v 79 (v 25 e e) e) e)) (v 77 (v 23 (v 79 (v 25 (v 70 e (v
-      66 e e)) (v 66 e e)) (v 66 (v 12 e e) e)) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 e e)) e) e)
-      e) e))) (v 46 (v 47 (v 48 e (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78
-      (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 e (v 34 e e)) e) e) (v 22 e e))
-      (v 22 (v 78 e e) e)) (v 77 e e))) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 e (v 34 e e)) e) e) (v 22 e
-      e)) (v 22 (v 78 e e) e)) (v 77 e e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 (v
-      37 e (v 23 (v 123 e e) e)) e) e) e)) (v 22 e e)) (v 22 e e)) e) (v 22 e e)) (v 77 (v 23 (v 123 (v
-      25 e e) e) e) e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e (v 22 e e))) (v 35 e
-      e)) (v 133 (v 35 e e) e)) (v 22 (v 122 (v 24 e e) e) e)) (v 22 (v 122 (v 24 e e) e) e)) (v 22 e e))
-      e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35 e (v 36 e (v 121 (v 23 e e) e))) (v 35 e
-      e)) (v 34 (v 35 e e) e)) (v 121 (v 23 e e) e)) (v 121 (v 23 e e) e)) (v 121 (v 23 (v 79 (v 25 e e)
-      e) e) e)) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e (v 29 (v 32 e (v 17 r326 e)) (v 32 (v 17 r226 e) (v 17 r226 e))))) e)) (v 46 (v 47 e (v 28 e r261)) e)) (v 45 (v 46 e (v 27 (v 30 e (v 32 e r287)) (v 30 r252 r252))) e))))))) (v 33 e (v 34 e r178))) r338) (v 58 (v 59 (v 33 e (v 34 (v 36 (v 37 e (v 79 (v 23 e (v 25 e (v 44 e (v 68 (v 48 e (v 27 e (v 32 e r160))) e)))) r96)) (v 37 e (v 79 (v 23 e (v 44 e (v 27 e (v 32 e (v 30 e r287))))) e))) (v 36 (v 37 e (v 79 (v 25 e (v 44 (v 45 (v 68 (v 48 e (v 27 e (v 32 e (v 29 e r226)))) e) e) e)) e)) (v 79 r241 e)))) r213) (v 48 r236 r0))) r126) r108) (v 55 r335 r49)) (v 55 r327 r49)) r358) r260) r304) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 3, 0).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v
-      37 (v 26 e (v 44 e (v 45 (v 46 e (v 47 e (v 27 (v 28 e (v 29 e (v 31 e (v 32 e e)))) (v 28 e e))))
-      (v 46 e e)))) (v 44 (v 45 e (v 46 e e)) (v 45 (v 46 e e) e))))))) (v 33 e (v 34 e (v 35 e e)))) (v
-      59 (v 33 e (v 34 e (v 35 e (v 80 (v 26 (v 44 e (v 45 (v 46 (v 69 e (v 15 e (v 39 e (v 43 e (v 29 e
-      (v 16 e e)))))) (v 69 e e)) (v 46 (v 69 e e) e))) (v 44 (v 45 e e) (v 28 (v 32 e (v 29 e (v 16 e (v
-      19 e e)))) (v 32 (v 29 e (v 16 e e)) (v 29 (v 16 e e) (v 16 e e)))))) (v 44 (v 45 e e) e))))) (v 33
-      e (v 34 e e)))) (v 58 (v 59 (v 33 e (v 34 (v 36 e (v 37 (v 79 (v 23 e (v 26 e (v 44 e (v 68 (v 47 e
-      (v 27 e (v 31 e (v 28 e e)))) e)))) (v 23 (v 26 e (v 44 e (v 12 e e))) (v 26 e e))) (v 79 (v 23 e
-      (v 44 e (v 27 e (v 31 e (v 29 e (v 17 e e)))))) (v 44 e e)))) (v 36 e (v 79 (v 26 e (v 44 (v 45 (v
-      68 (v 47 e e) e) e) e)) e)))) (v 33 (v 34 (v 36 (v 79 e (v 81 (v 22 e (v 23 e e)) (v 22 e e))) (v
-      79 e (v 22 e e))) (v 36 (v 79 (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 e e)) e)) (v 34 (v 36 (v
-      79 e (v 23 (v 25 e e) e)) e) e))) (v 48 (v 33 (v 34 (v 79 e (v 80 (v 26 e (v 22 e e)) (v 26 e e)))
-      (v 79 (v 80 (v 26 e (v 22 e e)) (v 22 e e)) e)) (v 34 (v 79 (v 80 (v 26 (v 23 e (v 44 e (v 68 (v 69
-      e e) e))) (v 23 e e)) (v 23 e e)) (v 23 (v 80 (v 26 (v 44 e (v 12 e e)) e) e) e)) (v 44 e e))) (v
-      22 e e)))) (v 57 (v 58 (v 59 (v 33 e (v 35 e (v 36 e (v 78 (v 26 e (v 44 (v 67 (v 46 (v 47 e e) e)
-      e) e)) e)))) (v 33 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 33 (v 35 (v 78 (v 80 (v 26 e (v 22 e
-      (v 24 e (v 67 e e)))) (v 26 e (v 22 e e))) (v 80 (v 26 e (v 22 e e)) (v 26 e e))) (v 78 (v 80 (v 26
-      e (v 22 e e)) (v 22 e e)) e)) (v 35 (v 78 (v 80 (v 26 (v 24 e (v 44 e (v 67 (v 69 e e) e))) (v 24 e
-      e)) (v 24 e e)) (v 24 e e)) (v 44 e e))) (v 22 e e))) (v 47 (v 48 (v 33 e (v 78 (v 79 (v 25 e e) e)
-      e)) (v 22 e e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 (v 23 e (v
-      26 e (v 66 (v 46 e (v 47 e (v 29 e (v 27 e (v 28 (v 31 e (v 32 e e)) e))))) (v 46 e e)))) (v 23 e
-      (v 26 (v 88 e (v 46 e e)) e))) (v 77 (v 23 e (v 66 (v 46 e e) e)) e)))) (v 35 e (v 36 e (v 77 (v 26
-      e (v 66 (v 45 (v 46 e e) e) e)) (v 88 e e))))) (v 34 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 34
-      (v 35 e (v 77 (v 80 (v 26 (v 23 e (v 66 (v 46 e (v 69 (v 15 e (v 28 e (v 29 e (v 32 e (v 27 e
-      e))))) e)) (v 46 e e))) (v 23 e e)) (v 23 e e)) (v 23 e e))) (v 35 e (v 66 (v 45 (v 46 (v 69 (v 15
-      e (v 28 e (v 29 e (v 32 e (v 16 e e))))) e) e) e) e))) (v 77 (v 23 e e) e))) (v 47 (v 48 (v 34 (v
-      77 (v 79 (v 25 e (v 26 e (v 23 (v 66 e (v 12 e (v 68 e e))) (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e
-      (v 26 e (v 66 (v 12 e e) e)))) (v 79 (v 25 e (v 26 e (v 88 (v 12 e e) e))) (v 25 e e))) (v 77 (v 79
-      (v 25 e e) e) e)) (v 77 (v 23 (v 79 (v 25 e (v 66 e e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 (v
-      66 e (v 12 e (v 68 e e))) (v 66 e e)) (v 66 e e)) (v 66 (v 12 e e) e)) (v 66 (v 34 (v 68 (v 58 e e)
-      e) e) e)) (v 88 (v 12 e e) e)))) (v 46 (v 47 e (v 77 (v 78 (v 24 e (v 66 (v 67 (v 35 e e) e) e)) e)
-      e)) (v 77 (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 e (v 34 e e)) e)
-      e) (v 22 e e)) e) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 e (v 34 e e)) e) e) (v 22 e e)) (v 22 e
-      e)) (v 77 (v 23 e e) e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 e (v 23 (v 123
-      (v 26 e e) e) e)) e) e)) (v 22 e e)) (v 22 e e)) e) e) (v 77 (v 23 (v 123 (v 25 e e) e) e) e))) (v
-      55 (v 155 (v 57 (v 58 (v 59 (v 33 e (v 133 (v 35 (v 36 e (v 122 (v 24 e e) e)) e) e)) (v 22 e e))
-      (v 22 e e)) e) e) (v 77 (v 122 (v 24 e e) e) e))) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35
-      e (v 36 e (v 121 (v 23 e e) e))) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v 121 (v 23 e e) e)) (v 121
-      (v 23 (v 79 (v 25 e e) e) e) e)) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v 37 (v 26 e (v 44 e (v 45 (v 46 e (v 47 e (v 27 (v 28 e r341) r225))) r16))) (v 44 r192 r69)))))) (v 33 e r72)) (v 59 (v 33 e (v 34 e (v 35 e (v 80 (v 26 (v 44 e (v 45 (v 46 (v 69 e (v 15 e (v 39 e (v 43 e r359)))) r36) r62)) (v 44 r44 (v 28 (v 32 e (v 29 e r286)) (v 32 r359 (v 29 r158 r158))))) r155)))) r151)) (v 58 (v 59 (v 33 e (v 34 (v 36 e (v 37 (v 79 (v 23 e (v 26 e (v 44 e (v 68 (v 47 e (v 27 e r339)) e)))) (v 23 (v 26 e r197) r17)) (v 79 (v 23 e (v 44 e (v 27 e (v 31 e (v 29 e r152))))) r86))) r89)) r320) r200)) r147) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 (v 23 e (v 26 e (v 66 (v 46 e (v 47 e (v 29 e (v 27 e (v 28 r123 e))))) r16))) r352) r40))) r71) r42) (v 48 (v 34 (v 35 e (v 77 (v 80 (v 26 (v 23 e (v 66 (v 46 e (v 69 (v 15 e (v 28 e (v 29 e r310))) e)) r16)) r1) r1) r1)) (v 35 e (v 66 (v 45 (v 46 (v 69 (v 15 e (v 28 e (v 29 e r322))) e) e) e) e))) r31)) r229) r298)) (v 55 (v 56 r205 e) e)) r353) r258) r251) r309) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 3, 1).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v
-      37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e (v 32 e (v 17 e e)))) e)) (v 46 (v 47 e (v 28 e (v
-      30 (v 31 e (v 16 (v 18 e (v 21 e e)) e)) (v 31 (v 16 (v 18 e e) e) (v 16 (v 18 e e) e))))) e)) (v
-      45 (v 46 (v 47 e (v 28 (v 29 e (v 31 e (v 16 e (v 19 e e)))) (v 29 (v 31 e (v 16 e e)) (v 31 e (v
-      16 e e))))) e) e))))))) (v 33 (v 34 e (v 35 e (v 36 e (v 81 (v 22 e (v 45 e e)) e)))) (v 34 (v 35 e
-      (v 36 e (v 81 (v 23 e (v 44 e e)) e))) (v 35 e (v 25 e (v 44 (v 45 (v 46 e e) e) e)))))) (v 59 (v
-      33 e (v 34 e (v 35 (v 37 (v 80 (v 24 e (v 26 e (v 44 e (v 45 e (v 28 e (v 31 e (v 29 e (v 30 e
-      e)))))))) (v 24 e (v 26 e e))) (v 80 (v 24 e (v 44 (v 45 e (v 28 e (v 31 e (v 30 e (v 18 e e)))))
-      e)) e)) (v 80 (v 26 e (v 44 (v 45 e e) (v 28 e (v 31 e (v 29 e (v 16 e (v 19 e e))))))) e)))) (v 33
-      (v 34 e (v 35 (v 80 (v 81 e (v 22 e e)) (v 22 e e)) e)) (v 34 (v 35 e e) e)))) (v 58 (v 59 (v 33 e
-      (v 34 (v 36 e (v 37 e (v 79 (v 23 e (v 44 e e)) e))) (v 36 e (v 79 (v 26 e (v 44 (v 45 (v 68 (v 47
-      e e) e) e) e)) e)))) (v 33 (v 34 (v 36 (v 79 e (v 81 e (v 22 e e))) (v 79 e (v 22 e e))) (v 36 (v
-      79 (v 81 e (v 22 (v 25 e e) e)) (v 22 (v 25 e e) e)) e)) (v 34 (v 36 (v 79 (v 81 (v 23 e (v 25 e
-      e)) (v 23 e e)) (v 23 (v 25 e e) e)) e) e))) (v 48 (v 33 e (v 34 (v 79 (v 80 (v 26 e (v 23 e e)) e)
-      (v 23 e e)) e)) (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 e (v 35 (v 36 e (v 37 e (v 78 (v 24 e (v 44
-      (v 67 e e) e)) e))) (v 36 e (v 78 (v 26 e (v 44 (v 67 (v 46 (v 47 e e) e) e) e)) e)))) (v 33 (v 35
-      (v 36 e (v 78 (v 81 (v 22 e (v 24 e e)) (v 22 (v 24 e e) e)) (v 22 (v 24 e e) e))) (v 36 (v 78 e (v
-      22 (v 25 e e) e)) e)) (v 35 (v 36 e e) e))) (v 48 (v 33 e (v 35 (v 78 (v 80 (v 26 e (v 24 (v 44 (v
-      67 e (v 13 e e)) (v 67 e e)) e)) (v 24 (v 26 e e) e)) (v 24 (v 80 (v 26 e e) e) e)) e)) (v 22 (v 78
-      (v 24 e e) e) (v 33 (v 67 e e) e)))) (v 47 (v 48 e (v 22 (v 78 (v 79 (v 25 e e) e) e) e)) (v 22 e
-      e)))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 e (v 23 e (v 26 e e))) (v 77 (v 23
-      e (v 66 (v 46 e e) e)) e)))) (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 (v 47 e e) e) e) e))
-      e)))) (v 34 (v 35 e (v 36 e e)) (v 35 e e))) (v 48 (v 34 (v 35 e (v 77 (v 80 (v 26 (v 23 e (v 66 e
-      (v 46 e e))) (v 23 e e)) (v 23 e e)) (v 23 e e))) (v 35 (v 77 (v 80 (v 26 (v 24 e (v 66 e (v 45 e
-      e))) (v 24 e e)) (v 24 e e)) (v 24 e e)) (v 66 e e))) (v 77 (v 23 e e) e))) (v 47 (v 48 (v 34 (v 77
-      e (v 79 (v 25 e (v 26 e e)) (v 25 e e))) (v 77 e e)) (v 77 (v 23 (v 79 e e) e) e)) (v 77 (v 23 (v
-      79 e e) e) e))) (v 46 (v 47 (v 48 (v 77 e (v 78 (v 24 e (v 25 e e)) (v 24 e e))) (v 77 (v 78 (v 24
-      e e) e) e)) (v 77 (v 78 (v 24 (v 69 e (v 66 e e)) e) e) e)) (v 77 e e)))) (v 55 (v 56 (v 57 (v 58
-      (v 158 (v 33 (v 34 (v 35 e (v 36 e (v 22 e e))) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v 22 e e)) (v
-      22 (v 23 (v 79 e e) e) e)) (v 22 (v 78 (v 24 e e) e) e)) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 e
-      (v 34 e (v 24 (v 124 (v 26 e e) e) e))) (v 22 e e)) e) (v 22 e e)) (v 22 e e)) (v 77 (v 23 e e)
-      e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 e e) e) e)) (v 22 (v 23 (v 123 e e)
-      e) e)) (v 22 e e)) e) e) (v 77 e e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e (v 133 (v 35 (v 36 e
-      e) e) e)) (v 22 (v 122 (v 24 e e) e) e)) (v 22 e e)) e) e) (v 77 e e))) (v 154 (v 56 (v 57 (v 58 (v
-      59 (v 132 (v 34 (v 35 e (v 36 e (v 121 (v 23 e e) e))) (v 35 e e)) (v 34 (v 35 e e) e)) e) (v 121
-      (v 23 e e) e)) (v 121 (v 23 (v 79 e e) e) e)) (v 121 (v 78 (v 24 e e) e) e)) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e r252)) e)) (v 46 (v 47 e (v 28 e (v 30 (v 31 e (v 16 r328 e)) (v 31 (v 16 r224 e) (v 16 r224 e))))) e)) (v 45 (v 46 (v 47 e (v 28 (v 29 e (v 31 e r286)) (v 29 r261 r261))) e) e))))))) (v 33 r206 r237)) (v 59 (v 33 e (v 34 e (v 35 (v 37 (v 80 (v 24 e (v 26 e (v 44 e (v 45 e (v 28 e (v 31 e r160)))))) (v 24 e r17)) (v 80 (v 24 e (v 44 (v 45 e (v 28 e (v 31 e (v 30 e r224)))) e)) e)) (v 80 (v 26 e (v 44 r44 (v 28 e (v 31 e (v 29 e r286))))) e)))) r318)) r161) r130) r54) r248) r269) (v 55 r171 r49)) r271) r275) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 3, 2).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v
-      37 e (v 44 (v 45 e (v 46 (v 47 (v 48 e (v 30 e (v 31 e (v 16 e (v 17 e e))))) e) e)) (v 45 (v 46 (v
-      47 e (v 28 (v 29 e (v 32 e (v 16 e (v 19 e e)))) (v 29 (v 32 e (v 16 e e)) (v 32 e (v 16 e e)))))
-      (v 27 (v 29 e (v 32 e (v 17 e (v 19 (v 20 e e) e)))) (v 29 e (v 32 (v 17 e e) (v 17 e e)))))
-      e))))))) (v 33 e (v 34 e (v 35 (v 36 e (v 81 (v 24 e (v 44 e e)) e)) (v 25 e (v 44 (v 45 e e)
-      e)))))) (v 59 (v 33 e (v 34 e (v 35 (v 37 (v 80 (v 24 e (v 26 e (v 44 e (v 45 e e)))) (v 24 e (v 26
-      e e))) (v 80 (v 24 e (v 44 e e)) e)) (v 80 (v 26 e (v 44 (v 45 e e) e)) e)))) (v 33 e (v 34 e e))))
-      (v 58 (v 59 (v 33 e (v 34 (v 36 (v 37 e (v 79 (v 23 e (v 25 e (v 44 e (v 68 e e)))) (v 23 e (v 25 e
-      e)))) (v 37 e (v 79 (v 23 e (v 44 e e)) e))) (v 36 (v 37 e (v 79 (v 25 e (v 44 e e)) e)) (v 79 (v
-      26 e (v 44 e e)) e)))) (v 33 (v 34 e (v 36 (v 79 e (v 22 e e)) e)) (v 34 (v 36 (v 79 (v 81 (v 23 e
-      (v 25 e e)) (v 23 e e)) (v 23 e e)) e) (v 44 e e)))) (v 48 (v 33 e (v 34 (v 79 (v 80 (v 26 e (v 23
-      e e)) (v 23 e e)) (v 23 e e)) e)) (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 e (v 35 (v 36 e (v 37 e (v
-      78 (v 24 e (v 44 (v 67 (v 47 e e) e) e)) e))) (v 36 (v 37 e (v 78 (v 25 e (v 44 e e)) e)) (v 78 (v
-      26 e (v 44 e e)) e)))) (v 33 (v 35 (v 36 (v 78 e (v 81 e (v 22 e e))) (v 78 (v 81 (v 22 e (v 24 e
-      e)) (v 22 e e)) (v 22 e e))) (v 36 (v 78 (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 e e)) e)) (v
-      35 (v 36 (v 78 e (v 24 e e)) e) e))) (v 48 (v 33 e (v 35 (v 78 (v 80 (v 26 e (v 24 e e)) (v 24 (v
-      26 e e) e)) (v 24 (v 80 (v 26 e e) e) e)) e)) (v 22 e e))) (v 47 (v 48 (v 33 e (v 78 (v 79 (v 25 e
-      e) e) e)) (v 22 e e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 (v 23
-      e (v 26 e (v 66 (v 46 e (v 47 e (v 29 e (v 32 e (v 27 e (v 28 e e)))))) (v 46 e e)))) (v 23 e (v 26
-      e e))) (v 77 (v 23 e (v 66 (v 46 e (v 29 e (v 32 e (v 27 e (v 17 (v 20 e e) e))))) e)) e)))) (v 35
-      e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 (v 47 e (v 29 e (v 32 e (v 28 e (v 16 (v 19 e e) e)))))
-      e) e) e)) e)))) (v 34 (v 35 e (v 36 (v 77 (v 81 e (v 23 e e)) (v 23 e e)) e)) (v 35 (v 36 e e) e)))
-      (v 48 (v 34 (v 35 e (v 77 (v 80 (v 26 (v 23 e (v 66 e (v 46 e e))) (v 23 e e)) (v 23 e e)) (v 23 e
-      e))) (v 35 (v 77 (v 80 (v 26 (v 24 e (v 66 e (v 45 e e))) (v 24 e e)) (v 24 e e)) (v 24 e e)) (v 66
-      e e))) (v 77 (v 23 e e) e))) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 (v 66 e (v 12 e (v
-      68 e e))) (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e (v 26 e (v 66 (v 12 e e) e)))) (v 79 (v 25 e (v
-      26 e (v 88 (v 12 e e) e))) (v 25 e e))) (v 77 (v 79 (v 25 e e) e) e)) (v 77 (v 23 (v 79 (v 25 e (v
-      66 e e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 e e)) (v 66 e e)) e) e) (v 88 (v 12 e e)
-      e)))) (v 46 (v 47 (v 48 (v 77 (v 78 (v 24 e (v 25 e (v 26 e (v 66 (v 67 (v 35 e e) e) e)))) (v 24 e
-      (v 25 e e))) (v 78 (v 24 e (v 25 e e)) (v 24 e e))) (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 24
-      (v 69 e e) e) e) e)) (v 77 (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33
-      e (v 34 e (v 24 e e))) e) e) (v 22 e e)) (v 22 e e)) (v 77 (v 23 e e) e))) (v 55 (v 56 (v 57 (v 157
-      (v 59 (v 33 e (v 34 e (v 24 e e))) e) e) (v 22 e e)) (v 22 e e)) (v 77 (v 23 e e) e))) (v 55 (v 56
-      (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 (v 37 e (v 23 (v 123 e e) e)) e) e) e)) (v 22 e e))
-      (v 22 e e)) e) e) (v 77 (v 23 (v 123 (v 25 e e) e) e) e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e
-      (v 133 (v 35 (v 36 (v 37 e (v 122 e e)) e) e) e)) (v 22 e e)) (v 22 e e)) e) e) (v 77 (v 122 (v 24
-      e e) e) e))) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35 e (v 36 e (v 121 (v 23 (v 26 (v 110
-      e (v 12 e e)) e) e) e))) (v 35 e e)) (v 34 (v 35 e e) e)) (v 121 (v 23 e e) e)) (v 121 (v 23 e e)
-      e)) (v 121 (v 23 (v 79 (v 25 e e) e) e) e)) (v 121 (v 78 (v 24 e e) e) e)) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v 37 e (v 44 (v 45 e (v 46 (v 47 (v 48 e (v 30 e (v 31 e (v 16 e r152)))) e) e)) (v 45 (v 46 (v 47 e (v 28 r332 (v 29 r322 r322))) (v 27 (v 29 e (v 32 e (v 17 e r349))) (v 29 e r305))) e))))))) r296) r242) r145) r119) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 (v 23 e (v 26 e (v 66 (v 46 e (v 47 e (v 29 e (v 32 e r314)))) r16))) r39) (v 77 (v 23 e (v 66 (v 46 e (v 29 e (v 32 e (v 27 e (v 17 (v 20 e e) e))))) e)) e)))) (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 (v 47 e (v 29 e (v 32 e (v 28 e r344)))) e) e) e)) e)))) r316) r46) r283) r223)) r293) r243) (v 55 (v 56 r172 e) r140)) r247) r218) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 3, 3).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v
-      37 (v 26 e (v 44 e (v 45 (v 46 e (v 47 e (v 27 e (v 28 e e)))) (v 46 (v 47 e (v 28 e (v 29 e (v 30
-      (v 31 e (v 32 (v 16 (v 19 e e) e) e)) e)))) e)))) (v 44 (v 45 e (v 46 e e)) (v 45 (v 46 e (v 27 e
-      (v 29 e (v 31 e (v 17 e e))))) (v 29 e (v 30 e e))))))))) (v 33 e (v 34 e (v 35 e (v 25 e (v 44 (v
-      45 e e) e)))))) (v 59 (v 33 e (v 34 e (v 35 (v 37 (v 80 (v 24 e (v 26 e (v 44 e (v 45 e (v 28 e (v
-      29 (v 30 e (v 31 e (v 32 e e))) (v 30 e e))))))) (v 24 e (v 26 (v 44 e (v 45 e e)) e))) (v 80 (v 24
-      e (v 44 e e)) e)) (v 80 (v 26 e (v 44 (v 45 e e) e)) (v 44 e e))))) (v 33 e (v 34 e e)))) (v 58 (v
-      59 (v 33 e (v 34 e (v 36 e (v 79 (v 26 e (v 44 (v 45 e e) e)) e)))) (v 33 e (v 34 e e))) (v 48 (v
-      33 e (v 34 e e)) (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 e (v 35 (v 36 e (v 37 (v 78 (v 24 e (v 26 e
-      (v 44 e (v 67 (v 47 e (v 30 e (v 32 e (v 28 e (v 29 e e))))) e)))) (v 24 (v 26 e (v 44 e (v 89 (v
-      13 e e) e))) (v 26 e e))) (v 78 (v 24 e (v 44 (v 67 (v 47 e (v 30 e (v 32 e (v 28 e (v 18 e e)))))
-      e) e)) (v 44 (v 89 (v 13 e e) e) e)))) (v 36 e (v 78 (v 26 e (v 44 (v 67 (v 46 (v 47 e e) e) e) e))
-      e)))) (v 33 (v 35 (v 36 (v 78 e (v 81 (v 22 e (v 24 e e)) (v 22 e e))) (v 78 e (v 22 e e))) (v 36
-      (v 78 (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 e e)) e)) (v 35 (v 36 (v 78 e (v 24 e e)) e) e)))
-      (v 48 (v 33 e (v 35 (v 78 (v 80 (v 26 e (v 24 (v 44 (v 67 e (v 13 e e)) (v 67 e e)) e)) (v 24 (v 26
-      (v 44 e (v 67 e e)) e) e)) (v 24 (v 80 (v 26 e e) e) e)) e)) (v 22 e (v 33 e e)))) (v 47 (v 48 (v
-      33 e (v 78 (v 79 (v 25 e e) e) e)) (v 22 e e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 e (v 35
-      e (v 36 e (v 77 (v 26 (v 66 e (v 45 (v 46 (v 47 e (v 15 e (v 40 e (v 42 e (v 28 e (v 16 e e))))))
-      (v 47 e e)) (v 46 (v 47 e e) e))) (v 66 (v 45 (v 46 (v 47 e (v 29 (v 31 e (v 28 e (v 16 e e))) (v
-      31 (v 28 e (v 16 e e)) (v 28 (v 16 e (v 19 e e)) (v 16 e e))))) e) e) e)) (v 88 (v 45 (v 46 (v 47 e
-      e) e) e) e))))) (v 34 e (v 35 e e))) (v 48 (v 34 e (v 35 (v 77 (v 80 (v 26 (v 24 e (v 66 (v 45 e (v
-      69 (v 15 e (v 28 e (v 29 e (v 31 e (v 30 e e))))) e)) (v 45 e e))) (v 24 e e)) (v 24 e e)) (v 24 e
-      e)) (v 66 (v 45 (v 46 (v 69 (v 15 e (v 28 e (v 29 e (v 31 e (v 16 e (v 19 e e)))))) e) e) e) e)))
-      (v 77 (v 23 e e) e))) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 e (v 66 (v 68 e e) e))))
-      (v 25 e (v 26 e e))) (v 79 (v 25 e (v 26 (v 23 e (v 88 e e)) e)) (v 25 e (v 88 e e)))) (v 77 (v 79
-      (v 25 e (v 26 e e)) e) (v 79 (v 25 e e) e))) (v 77 (v 23 e e) e)) (v 77 (v 23 e (v 66 (v 34 (v 68 e
-      e) e) e)) e))) (v 46 (v 47 (v 48 (v 77 (v 78 (v 24 e (v 25 e (v 26 e (v 66 (v 67 (v 35 e e) e)
-      e)))) (v 24 (v 25 e (v 26 e (v 66 (v 89 e e) e))) (v 25 e e))) (v 78 (v 24 e (v 25 e (v 88 e e)))
-      (v 24 (v 25 e (v 88 e e)) e))) (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 24 (v 69 (v 26 (v 66 (v
-      67 e (v 13 e (v 58 e e))) (v 67 e (v 13 e e))) (v 66 (v 67 e e) e)) (v 66 (v 67 e e) e)) (v 66 (v
-      67 (v 35 (v 58 e e) e) e) e)) (v 66 (v 89 (v 13 e e) e) e)) (v 88 (v 67 e e) e))) (v 77 (v 78 (v 68
-      (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 e (v 34 e e)) e) e) (v 22 e e)) (v 22 e
-      e)) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 e (v 34 e (v 24 e e))) e) e) (v 22 e e)) (v 22 e e))
-      (v 77 (v 23 e e) e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 e (v 23 e e)) e)
-      e)) (v 22 e e)) (v 22 e e)) e) e) (v 77 (v 23 (v 123 (v 25 e e) e) e) e))) (v 55 (v 155 (v 57 (v 58
-      (v 59 (v 33 e (v 133 (v 35 (v 36 e (v 122 (v 24 (v 26 e e) e) e)) e) e)) (v 22 e e)) (v 22 e e)) e)
-      e) (v 77 (v 122 (v 24 (v 25 e e) e) e) e))) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 e (v 35 e
-      e)) (v 34 e e)) e) (v 121 (v 23 e e) e)) (v 121 (v 23 (v 79 e e) e) e)) (v 121 (v 78 (v 24 e e) e)
-      e)) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v 37 (v 26 e (v 44 e (v 45 (v 46 e (v 47 e r314)) (v 46 (v 47 e (v 28 e (v 29 e (v 30 (v 31 e (v 32 r344 e)) e)))) e)))) (v 44 r192 (v 45 (v 46 e (v 27 e (v 29 e r323))) r160))))))) (v 33 e r284)) (v 59 (v 33 e (v 34 e (v 35 (v 37 (v 80 (v 24 e (v 26 e (v 44 e (v 45 e (v 28 e r282))))) r307) (v 80 (v 24 e r86) e)) (v 80 r241 r86)))) r151)) (v 58 (v 59 (v 33 e (v 34 e (v 36 e (v 79 r241 e)))) r151) (v 48 r151 r0))) (v 57 (v 58 (v 59 (v 33 e (v 35 (v 36 e (v 37 (v 78 (v 24 e (v 26 e (v 44 e (v 67 (v 47 e (v 30 e (v 32 e (v 28 e r354)))) e)))) (v 24 (v 26 e (v 44 e (v 89 r128 e))) r17)) (v 78 (v 24 e (v 44 (v 67 (v 47 e (v 30 e (v 32 e (v 28 e r224)))) e) e)) (v 44 (v 89 r128 e) e)))) r20)) (v 33 (v 35 (v 36 (v 78 e r113) (v 78 e r0)) (v 36 (v 78 r114 r0) e)) r115)) (v 48 (v 33 e (v 35 (v 78 (v 80 r129 (v 24 (v 26 (v 44 e r59) e) e)) r117) e)) (v 22 e r185))) r118)) (v 56 (v 57 (v 58 (v 59 (v 34 e (v 35 e (v 36 e (v 77 (v 26 (v 66 e (v 45 (v 46 (v 47 e (v 15 e (v 40 e (v 42 e (v 28 e r158))))) r18) r19)) (v 66 (v 45 (v 46 (v 47 e (v 29 (v 31 e (v 28 e r158)) (v 31 (v 28 e r158) (v 28 r286 r158)))) e) e) e)) (v 88 (v 45 r19 e) e))))) r72) (v 48 (v 34 e (v 35 (v 77 (v 80 (v 26 (v 24 e (v 66 (v 45 e (v 69 (v 15 e (v 28 e (v 29 e (v 31 e r159)))) e)) r44)) r14) r14) r14) (v 66 (v 45 (v 46 (v 69 (v 15 e (v 28 e (v 29 e (v 31 e r286)))) e) e) e) e))) r31)) (v 47 (v 48 (v 34 (v 77 r317 (v 79 (v 25 e (v 26 (v 23 e (v 88 e e)) e)) r350)) (v 77 (v 79 r47 e) r11)) r31) (v 77 (v 23 e (v 66 (v 34 r2 e) e)) e))) (v 46 (v 47 (v 48 (v 77 (v 78 r222 (v 24 (v 25 e (v 26 e (v 66 (v 89 e e) e))) r10)) (v 78 (v 24 e r350) (v 24 r350 e))) r35) (v 77 (v 78 (v 24 (v 69 (v 26 (v 66 (v 67 e (v 13 e r227)) (v 67 e r128)) (v 66 r59 e)) (v 66 r59 e)) (v 66 (v 67 (v 35 r227 e) e) e)) (v 66 (v 89 r128 e) e)) (v 88 r59 e))) r74))) (v 55 (v 56 r205 r0) e)) r243) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v 134 (v 36 e r1) e) e)) r0) r0) e) e) r140)) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 e (v 133 (v 35 (v 36 e (v 122 (v 24 r17 e) e)) e) e)) r0) r0) e) e) (v 77 (v 122 (v 24 r10 e) e) e))) (v 154 (v 56 r292 r217) e)) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 3, 4).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v
-      37 (v 26 e (v 44 e (v 45 (v 46 e (v 47 e (v 27 (v 28 e (v 29 e (v 32 e (v 19 e e)))) (v 28 e e))))
-      (v 46 (v 47 e (v 28 e (v 29 e (v 30 (v 31 (v 16 e e) (v 16 e e)) e)))) e)))) (v 44 (v 45 e (v 46 (v
-      47 e (v 28 (v 30 (v 31 e (v 16 e (v 18 e (v 21 e e)))) (v 31 e (v 16 (v 18 e e) (v 18 e e)))) (v 30
-      (v 31 (v 16 e e) (v 16 e e)) (v 31 (v 16 e e) (v 16 (v 18 (v 21 (v 5 e e) e) e) e))))) (v 27 (v 30
-      (v 31 e (v 32 e e)) (v 31 e (v 32 e e))) (v 30 (v 31 e (v 32 e e)) (v 31 e (v 32 e e)))))) (v 45 (v
-      46 e (v 27 (v 29 e (v 32 e (v 17 e (v 19 e e)))) (v 29 e (v 32 e (v 17 e e))))) e))))))) (v 33 e (v
-      34 e (v 35 e (v 25 e (v 44 (v 45 e e) e)))))) (v 59 (v 33 e (v 34 e (v 35 e (v 80 (v 26 e (v 44 (v
-      45 e e) e)) (v 44 e e))))) (v 33 e (v 34 e e)))) (v 58 (v 59 (v 33 (v 34 e (v 36 e (v 37 e (v 79 (v
-      22 e (v 45 e e)) e)))) (v 34 (v 36 (v 37 e (v 79 e (v 23 e (v 25 e e)))) (v 37 (v 79 e (v 23 e (v
-      26 e e))) (v 79 e e))) (v 36 (v 37 e (v 79 (v 25 e (v 44 (v 45 (v 68 e e) e) e)) e)) (v 79 (v 26 e
-      (v 44 (v 45 (v 68 e e) e) e)) e)))) (v 33 (v 34 e (v 36 (v 79 (v 81 (v 22 e (v 25 e e)) (v 22 e e))
-      (v 22 e e)) e)) (v 34 (v 36 (v 79 e (v 23 e e)) e) e))) (v 48 (v 33 (v 34 e (v 79 (v 80 e e) e)) (v
-      34 (v 79 e (v 23 e e)) e)) (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 (v 35 (v 36 e (v 37 e (v 78 e (v
-      22 e (v 24 e e))))) (v 36 e (v 37 e (v 78 (v 22 e (v 67 (v 46 (v 47 e e) e) e)) e)))) (v 35 (v 36 e
-      (v 37 e (v 78 e e))) (v 36 e (v 78 (v 26 e (v 44 (v 67 (v 46 (v 47 e e) e) e) e)) e)))) (v 33 (v 35
-      (v 36 e (v 78 e (v 22 (v 24 e e) e))) (v 36 (v 78 (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 (v 25
-      e e) e)) e)) (v 35 (v 36 e e) e))) (v 48 (v 33 (v 35 (v 78 (v 80 (v 26 e (v 22 e (v 24 e (v 67 (v
-      69 e e) e)))) (v 26 e (v 22 e e))) (v 80 (v 26 e (v 22 e e)) (v 26 e (v 11 e e)))) (v 78 (v 80 (v
-      26 e (v 22 e e)) (v 22 e e)) (v 22 e e))) (v 35 (v 78 (v 80 (v 26 (v 24 e (v 44 e (v 67 (v 69 e e)
-      e))) (v 24 e (v 28 e (v 30 e (v 31 e (v 18 e (v 16 e e))))))) (v 24 e e)) (v 24 (v 80 e e) e)) (v
-      44 e e))) (v 22 (v 78 e e) e))) (v 47 (v 48 (v 33 (v 78 e (v 79 (v 25 e (v 26 e e)) (v 25 e e))) (v
-      78 (v 79 (v 25 e e) e) e)) (v 22 (v 78 (v 79 (v 25 e e) e) e) e)) (v 22 e e)))) (v 56 (v 57 (v 58
-      (v 59 (v 34 e (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 e e) e) e)) (v 88 e e))))) (v 34 e (v
-      35 e e))) (v 48 (v 34 e (v 35 e (v 66 (v 45 (v 46 e e) e) e))) e)) (v 47 (v 48 (v 34 (v 77 (v 79 (v
-      25 e (v 26 e (v 23 e (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e (v 26 e e))) (v 79 (v 25 e (v 26 e e))
-      (v 25 e (v 88 (v 12 e e) e)))) (v 77 (v 79 (v 25 e (v 26 e e)) e) (v 79 e e))) (v 77 (v 23 e e) e))
-      (v 77 (v 23 e (v 66 (v 34 e e) e)) e))) (v 46 (v 47 (v 48 (v 77 (v 78 (v 24 e (v 25 e (v 26 e (v 66
-      (v 67 e e) e)))) (v 24 e (v 25 e e))) (v 78 (v 24 e (v 25 e e)) (v 24 e e))) (v 77 (v 78 (v 24 e e)
-      e) e)) (v 77 (v 78 (v 24 e (v 66 e e)) e) e)) (v 77 (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56
-      (v 57 (v 58 (v 158 (v 33 e (v 34 e e)) e) e) (v 22 e e)) (v 22 (v 78 e e) e)) e)) (v 55 (v 56 (v 57
-      (v 157 (v 59 (v 33 e (v 34 e e)) e) e) (v 22 e e)) (v 22 (v 78 e e) e)) e)) (v 55 (v 56 (v 156 (v
-      58 (v 59 (v 33 (v 34 e (v 134 (v 36 e e) e)) (v 34 (v 134 (v 36 (v 37 e (v 23 e e)) (v 23 e e)) e)
-      (v 123 e e))) (v 22 e e)) (v 22 e e)) (v 22 e e)) (v 22 e e)) (v 77 (v 23 (v 123 (v 25 e e) e) e)
-      e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 (v 36 e (v 37 e (v 22 (v 122 (v 24 e e) e)
-      e))) (v 36 e e)) (v 35 (v 36 e e) e)) (v 133 (v 35 (v 36 e e) e) e)) (v 22 (v 122 (v 24 e e) e) e))
-      (v 22 (v 122 (v 24 (v 80 (v 26 e (v 11 e e)) e) e) e) e)) (v 22 e e)) e) (v 77 (v 122 (v 24 e e) e)
-      e))) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 e (v 35 e e)) (v 34 e e)) e) e) (v 121 (v 23 (v 79
-      e e) e) e)) (v 121 (v 78 (v 24 e e) e) e)) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v 37 (v 26 e (v 44 e (v 45 (v 46 e (v 47 e (v 27 (v 28 e (v 29 e (v 32 e r226))) r225))) (v 46 (v 47 e (v 28 e (v 29 e (v 30 r306 e)))) e)))) (v 44 (v 45 e (v 46 (v 47 e (v 28 (v 30 (v 31 e (v 16 e r328)) (v 31 e (v 16 r224 r224))) (v 30 r306 (v 31 r158 (v 16 (v 18 (v 21 (v 5 e e) e) e) e))))) (v 27 r360 r360))) (v 45 (v 46 e (v 27 r312 (v 29 e r252))) e))))))) (v 33 e r284)) r300) r133) (v 57 (v 58 r176 (v 48 (v 33 r253 (v 35 (v 78 (v 80 (v 26 r146 (v 24 e (v 28 e (v 30 e (v 31 e (v 18 e r158)))))) r14) r30) r86)) r82)) (v 47 r66 r0))) r75) (v 55 r335 e)) (v 55 r327 e)) r244) r184) r289) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 4, 0).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37
-      e (v 22 e (v 45 e (v 46 e (v 47 e e)))))))) (v 34 e (v 35 e (v 36 e (v 37 (v 26 e (v 44 e (v 45 (v
-      46 e (v 47 e (v 27 (v 28 e (v 30 e (v 31 e (v 32 e e)))) (v 28 e e)))) (v 46 e e)))) (v 44 (v 45 (v
-      46 e (v 47 e (v 27 e (v 28 (v 30 (v 31 e (v 32 e e)) (v 31 e (v 32 e e))) e)))) (v 46 e e)) (v 45
-      (v 46 e e) e))))))) (v 33 (v 34 e (v 35 e (v 36 e (v 81 (v 22 e (v 45 e e)) e)))) (v 34 e (v 35 e
-      e)))) (v 59 (v 33 (v 34 e (v 35 e (v 37 (v 80 (v 22 e (v 26 e (v 45 e (v 46 e e)))) (v 22 e (v 26
-      (v 45 e (v 46 e e)) e))) (v 80 (v 22 e (v 45 e e)) e)))) (v 34 e (v 35 e (v 80 (v 26 (v 44 e (v 45
-      (v 46 e (v 69 e e)) (v 46 (v 69 e e) e))) (v 44 (v 45 (v 46 e (v 28 e (v 32 e (v 27 e e)))) (v 28 e
-      (v 32 e (v 29 e (v 16 e e))))) e)) (v 44 (v 45 (v 46 e e) e) e))))) (v 33 (v 34 e (v 35 e e)) (v 34
-      e e)))) (v 58 (v 59 (v 33 (v 34 (v 36 e (v 37 e (v 79 e (v 22 e (v 23 e e))))) (v 36 e (v 37 e (v
-      79 (v 22 e (v 45 (v 68 e e) e)) e)))) (v 34 (v 36 (v 37 e (v 79 e (v 23 (v 25 e (v 44 e (v 12 e
-      e))) (v 25 e e)))) (v 37 (v 79 (v 23 e (v 26 e (v 44 e (v 68 (v 47 e (v 27 e (v 30 e (v 31 e (v 28
-      e (v 32 e (v 49 (v 18 e e) e))))))) e)))) (v 23 e (v 26 e e))) (v 79 (v 23 e (v 44 (v 68 e e) (v 27
-      e (v 30 e (v 31 e (v 17 e e)))))) (v 44 e e)))) (v 36 (v 37 e (v 79 e e)) (v 79 (v 26 e (v 44 (v 45
-      (v 68 (v 47 (v 37 e (v 27 (v 30 e (v 31 e (v 17 e (v 18 e e)))) (v 30 e (v 31 (v 17 e e) (v 17 e
-      e))))) e) e) e) e)) e)))) (v 33 (v 34 (v 36 (v 79 e (v 81 (v 22 e (v 23 e e)) (v 22 e e))) (v 79 e
-      (v 22 e e))) (v 36 (v 79 (v 81 (v 22 e (v 25 e e)) (v 22 (v 25 e e) e)) (v 22 e e)) (v 11 e e))) (v
-      34 (v 36 (v 79 (v 81 (v 23 e (v 25 e e)) (v 23 e e)) (v 23 (v 25 (v 81 e e) e) e)) e) e))) (v 48 (v
-      33 (v 34 (v 79 e (v 80 (v 26 e (v 22 e e)) (v 26 e e))) (v 79 (v 80 (v 26 e (v 22 e e)) (v 22 (v 26
-      e e) e)) (v 22 e e))) (v 34 (v 79 (v 80 (v 26 e (v 23 e e)) (v 23 e e)) (v 23 (v 80 (v 26 e e) e)
-      e)) (v 44 e e))) (v 22 (v 23 e e) e)))) (v 57 (v 58 (v 59 (v 33 (v 35 e (v 36 e (v 37 (v 78 e (v 22
-      e (v 26 e e))) (v 78 (v 22 e (v 67 (v 46 e e) e)) (v 11 e e))))) (v 35 e (v 36 e (v 78 (v 26 e (v
-      44 (v 67 (v 46 e e) e) e)) e)))) (v 33 (v 35 e (v 36 e (v 11 e e))) (v 35 e e))) (v 48 (v 33 (v 35
-      (v 78 e (v 80 e (v 26 (v 22 (v 24 e (v 11 e e)) e) e))) (v 78 (v 80 (v 26 e (v 22 (v 11 e (v 67 e
-      e)) e)) (v 22 (v 26 (v 11 e (v 67 e e)) e) e)) (v 22 (v 80 (v 26 e e) e) e))) (v 35 (v 78 e (v 24 e
-      e)) (v 44 (v 67 (v 46 (v 69 e e) e) e) e))) (v 22 (v 78 (v 24 e (v 11 e e)) e) e))) (v 47 (v 48 (v
-      33 (v 78 e (v 79 (v 25 e (v 26 e e)) (v 25 e e))) (v 78 (v 79 (v 25 e e) e) e)) (v 22 (v 78 (v 79
-      (v 25 e e) e) e) e)) (v 22 (v 78 (v 79 (v 69 e e) e) e) e)))) (v 56 (v 57 (v 58 (v 59 (v 34 e (v 35
-      e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 e e) e) e)) e)))) (v 34 e (v 35 e e))) (v 48 (v 34 e (v
-      35 e (v 66 (v 45 (v 46 e e) e) e))) e)) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 (v 66 e
-      (v 12 e (v 68 e e))) (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e (v 26 e (v 66 (v 12 e e) e)))) (v 79
-      (v 25 e (v 26 e (v 88 (v 12 e e) e))) (v 25 e e))) (v 77 (v 79 (v 25 e e) e) e)) (v 77 (v 23 (v 79
-      (v 25 e (v 66 e e)) e) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 (v 66 e (v 12 e (v 68 e e))) (v 66 e
-      e)) (v 66 e e)) (v 66 e e)) (v 66 (v 34 e e) e)) (v 88 (v 12 e e) e)))) (v 46 (v 47 e (v 77 (v 78
-      (v 24 e e) e) e)) (v 77 (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 (v
-      34 e (v 35 e e)) (v 34 e e)) e) e) (v 22 (v 23 e e) e)) e) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33
-      (v 34 e (v 35 e (v 22 e e))) (v 34 e e)) e) e) (v 22 (v 23 e e) e)) (v 22 (v 78 (v 24 e (v 11 e e))
-      e) e)) e)) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 (v 34 (v 134 (v 36 e (v 37 e (v 22 e e))) (v 36 e
-      e)) (v 134 (v 36 e e) e)) (v 34 (v 134 (v 36 (v 37 e (v 23 (v 123 (v 25 e e) e) e)) (v 23 e e)) e)
-      e)) (v 22 (v 23 (v 123 e e) e) (v 33 e e))) (v 22 (v 23 (v 123 e e) e) e)) (v 22 e e)) (v 22 e e))
-      (v 77 (v 23 (v 123 (v 25 e e) e) e) e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36
-      e (v 22 (v 122 e e) e))) (v 35 e e)) (v 133 (v 35 e e) e)) e) (v 22 (v 122 (v 24 e (v 11 e e)) e)
-      e)) (v 22 (v 122 e e) e)) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 e (v 35 e e)) (v 34 e
-      e)) e) e) (v 121 (v 23 (v 79 (v 25 e e) e) e) e)) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 r204 (v 34 e (v 35 e (v 36 e (v 37 (v 26 e (v 44 e (v 45 (v 46 e (v 47 e (v 27 (v 28 e r281) r225))) r16))) (v 44 (v 45 (v 46 e (v 47 e (v 27 e (v 28 r360 e)))) r16) r69)))))) (v 33 r206 r72)) (v 59 (v 33 r193 (v 34 e (v 35 e (v 80 (v 26 (v 44 e r321) (v 44 (v 45 (v 46 e (v 28 e r310)) (v 28 e (v 32 e r359))) e)) r177)))) r207)) (v 58 (v 59 (v 33 r268 (v 34 (v 36 (v 37 e (v 79 e r249)) (v 37 (v 79 (v 23 e (v 26 e (v 44 e (v 68 (v 47 e (v 27 e (v 30 e (v 31 e (v 28 e (v 32 e (v 49 r224 e))))))) e)))) r39) (v 79 (v 23 e (v 44 r2 (v 27 e (v 30 e r323)))) r86))) (v 36 (v 37 e r50) (v 79 (v 26 e (v 44 (v 45 (v 68 (v 47 (v 37 e (v 27 r333 (v 30 e (v 31 r152 r152)))) e) e) e) e)) e)))) r202) r230)) r68) r138) r313) r331) r186) r211) r324) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 4, 1).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37
-      e (v 22 e (v 45 e (v 46 (v 47 e (v 48 e (v 28 (v 29 e (v 31 e (v 32 e e))) (v 29 e (v 31 e (v 32 e
-      e)))))) (v 47 (v 48 e (v 27 (v 29 e (v 30 e e)) (v 29 e (v 30 e e)))) e)))))))) (v 34 e (v 35 e (v
-      36 e (v 37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e (v 30 e (v 32 (v 17 e e) (v 17 e e))))) (v
-      27 e (v 28 e e)))) (v 46 (v 47 e (v 28 e (v 29 (v 31 e (v 16 e e)) (v 31 e (v 16 e e))))) e)) (v 45
-      (v 46 e e) e))))))) (v 33 (v 34 e (v 35 e (v 36 e (v 81 (v 22 e (v 45 (v 46 e e) e)) (v 11 e e)))))
-      (v 34 e (v 35 e (v 25 e (v 44 (v 45 (v 46 e e) e) e)))))) (v 59 (v 33 (v 34 e (v 35 e (v 37 e (v 80
-      (v 22 e (v 45 e e)) e)))) (v 34 (v 35 e (v 37 e (v 80 e e))) (v 35 e (v 80 (v 26 e (v 44 (v 45 (v
-      46 e e) e) e)) e)))) (v 33 (v 34 e (v 35 e e)) (v 34 (v 35 e e) e)))) (v 58 (v 59 (v 33 (v 34 e (v
-      36 e (v 37 e (v 79 (v 22 e (v 45 (v 68 e e) e)) e)))) (v 34 (v 36 e (v 37 e (v 79 (v 23 e (v 44 e
-      e)) e))) (v 36 e (v 79 (v 26 e (v 44 (v 45 (v 68 (v 47 e e) e) e) e)) e)))) (v 33 (v 34 (v 36 (v 79
-      (v 81 e (v 22 e (v 23 e e))) (v 81 (v 22 e (v 23 e e)) (v 22 e e))) (v 79 (v 81 e (v 22 e e)) (v 22
-      e e))) (v 36 (v 79 (v 81 (v 22 (v 25 e (v 11 e (v 45 e e))) (v 25 e e)) (v 22 (v 25 e e) e)) (v 22
-      (v 25 e e) e)) (v 11 e e))) (v 34 (v 36 (v 79 (v 81 (v 23 e (v 25 e e)) (v 23 e e)) (v 23 (v 25 e
-      e) e)) e) e))) (v 48 (v 33 (v 34 e (v 79 (v 80 (v 26 e (v 22 e e)) e) e)) (v 34 (v 79 (v 80 (v 26 e
-      (v 23 e e)) (v 23 e e)) (v 23 e e)) e)) (v 22 (v 23 e e) e)))) (v 57 (v 58 (v 59 (v 33 (v 35 e (v
-      36 e (v 37 e (v 78 (v 22 e (v 67 (v 46 (v 47 e e) e) e)) (v 11 e e))))) (v 35 e (v 36 e (v 78 (v 26
-      e (v 44 (v 67 (v 46 (v 47 e e) e) e) e)) e)))) (v 33 (v 35 e (v 36 e (v 11 e e))) (v 35 e e))) (v
-      48 (v 33 (v 35 (v 78 (v 80 (v 26 e (v 22 e (v 24 e (v 67 (v 69 e e) e)))) (v 26 e (v 22 (v 24 e (v
-      11 e e)) e))) (v 80 (v 26 e (v 22 (v 24 e (v 11 e e)) e)) (v 26 e (v 11 e e)))) (v 78 (v 80 (v 26 e
-      (v 22 e e)) (v 22 e e)) (v 22 e e))) (v 35 (v 78 (v 80 (v 26 e (v 24 e e)) (v 24 e e)) (v 24 e e))
-      e)) (v 22 (v 78 (v 24 e (v 11 e e)) e) e))) (v 47 (v 48 (v 33 (v 78 e (v 79 e (v 25 e e))) (v 78 (v
-      79 e e) e)) (v 22 (v 78 (v 79 (v 25 e (v 11 e e)) e) e) e)) (v 22 (v 78 e e) e)))) (v 56 (v 57 (v
-      58 (v 59 (v 34 e (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 e e) e) e)) e)))) (v 34 e (v 35 e
-      e))) (v 48 (v 34 (v 35 e (v 77 (v 80 e (v 23 e e)) (v 23 e e))) (v 35 e e)) (v 77 (v 23 e e) e)))
-      (v 47 (v 48 (v 34 (v 77 (v 79 e (v 25 e (v 26 e (v 66 e e)))) (v 79 e (v 25 e e))) (v 77 (v 79 e e)
-      e)) (v 77 (v 23 (v 79 e e) e) e)) (v 77 (v 23 (v 79 e e) e) e))) (v 46 (v 47 e (v 77 (v 78 (v 24 e
-      e) e) e)) (v 77 (v 78 (v 68 e e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 (v 34 e (v 35 e e))
-      (v 34 e e)) e) (v 22 (v 23 e e) e)) (v 22 (v 23 (v 79 e e) e) e)) e) e)) (v 55 (v 56 (v 57 (v 157
-      (v 59 (v 33 (v 34 e (v 35 (v 135 (v 37 e (v 22 e e)) e) (v 22 e e))) (v 34 (v 35 e e) (v 24 e e)))
-      (v 22 e e)) (v 22 e e)) (v 22 e e)) (v 22 (v 78 (v 24 e e) e) e)) (v 77 (v 23 e e) e))) (v 55 (v 56
-      (v 156 (v 58 (v 59 (v 33 (v 34 (v 134 (v 36 e (v 37 e (v 22 e e))) (v 36 e e)) (v 134 (v 36 (v 37 e
-      (v 22 e e)) e) e)) (v 34 (v 134 (v 36 (v 37 e (v 23 (v 123 (v 25 e e) e) e)) e) e) e)) (v 22 (v 23
-      (v 123 e e) e) e)) (v 22 e e)) (v 22 e e)) (v 22 e e)) (v 77 (v 23 (v 123 (v 25 e e) e) e) e))) (v
-      55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e e)) (v 35 e e)) (v 133 (v 35 e e) e)) e)
-      (v 22 (v 122 (v 24 (v 80 e e) e) e) e)) (v 22 (v 122 e e) e)) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59
-      (v 132 (v 34 e (v 35 e e)) (v 34 e e)) e) (v 121 (v 23 e e) e)) (v 121 (v 23 (v 79 e e) e) e)) e)
-      e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37 e (v 22 e (v 45 e (v 46 (v 47 e (v 48 e (v 28 r341 r341))) (v 47 (v 48 e (v 27 r160 r160)) e)))))))) (v 34 e (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e (v 30 e r305))) r314)) (v 46 (v 47 e (v 28 e (v 29 r261 r261))) e)) r69)))))) r337) r216) r104) r83) r141) r299) r245) r196) r319) (v 154 (v 56 r292 e) e)) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 4, 2).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v
-      37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e (v 30 (v 31 e (v 17 (v 18 e (v 21 e e)) e)) (v 31 (v
-      17 (v 18 e e) e) (v 17 (v 18 e e) e))))) e)) (v 46 (v 47 e (v 28 e (v 29 e (v 16 e e)))) e)) (v 45
-      (v 46 e (v 27 (v 30 e (v 32 e (v 17 e (v 18 (v 20 e e) e)))) (v 30 e (v 32 (v 17 e e) (v 17 e
-      e))))) e))))))) (v 33 e (v 34 e (v 35 e (v 25 e (v 44 (v 45 (v 46 e e) e) e)))))) (v 59 (v 33 e (v
-      34 e (v 35 e (v 80 (v 26 e (v 44 (v 45 (v 46 e e) e) e)) e)))) (v 33 e (v 34 e e)))) (v 58 (v 59 (v
-      33 e (v 34 (v 36 (v 37 e (v 79 (v 23 e (v 25 e (v 44 e (v 68 (v 48 e (v 27 e (v 30 e (v 31 e (v 32
-      e e))))) e)))) (v 23 e (v 25 e e)))) (v 37 e (v 79 (v 23 e (v 44 e (v 27 e (v 30 e (v 32 e (v 17 e
-      (v 20 e e))))))) e))) (v 36 (v 37 e (v 79 (v 25 e (v 44 (v 45 (v 68 (v 48 e (v 27 e (v 30 e (v 31 e
-      (v 18 e (v 21 e e)))))) e) e) e)) e)) (v 79 (v 26 e (v 44 (v 45 e e) e)) e)))) (v 33 (v 34 e (v 36
-      (v 79 (v 81 (v 22 e (v 25 (v 45 e (v 68 e e)) e)) (v 22 e e)) (v 22 e e)) e)) (v 34 (v 36 (v 79 (v
-      81 (v 23 e (v 25 (v 44 e (v 68 e e)) e)) (v 23 e e)) (v 23 e e)) e) (v 44 (v 45 (v 68 e e) e) e))))
-      (v 48 (v 33 (v 34 e (v 79 (v 80 e e) e)) (v 34 (v 79 (v 80 (v 26 e (v 23 e e)) (v 23 e e)) (v 23 e
-      e)) e)) (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 (v 35 e (v 36 e (v 37 e (v 78 (v 22 e (v 67 (v 46 (v
-      47 e e) e) e)) e)))) (v 35 e (v 36 e (v 78 (v 26 e (v 44 (v 67 (v 46 (v 47 e e) e) e) e)) e)))) (v
-      33 (v 35 (v 36 e (v 78 e e)) (v 36 (v 78 (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 (v 25 e e) e))
-      e)) (v 35 (v 36 e e) e))) (v 48 (v 33 (v 35 (v 78 e (v 80 (v 26 e (v 22 e e)) (v 26 e e))) (v 78 (v
-      80 (v 26 e (v 22 e e)) e) (v 22 e e))) (v 35 (v 78 (v 80 (v 26 e (v 24 e e)) (v 24 e e)) (v 24 e
-      e)) e)) (v 22 (v 78 e e) e))) (v 47 (v 48 (v 33 e (v 78 (v 79 (v 25 e e) e) e)) (v 22 (v 78 (v 79
-      (v 25 e e) e) e) e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 (v 35 e (v 36 e (v 37 (v 77 e (v
-      23 e (v 26 e e))) (v 77 e e)))) (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v 45 (v 46 e e) e) e)) e))))
-      (v 34 (v 35 e (v 36 (v 77 e (v 23 e e)) e)) (v 35 e e))) (v 48 (v 34 (v 35 e (v 77 e (v 23 e e)))
-      (v 35 e (v 66 e e))) (v 77 e e))) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 (v 66 e (v 12
-      e (v 68 e e))) (v 66 (v 68 (v 36 e e) e) e)))) (v 25 e (v 26 e (v 66 (v 12 e e) e)))) (v 79 (v 25 e
-      (v 26 e (v 88 (v 12 e e) e))) (v 25 e e))) (v 77 (v 79 (v 25 e e) e) e)) (v 77 (v 23 (v 79 (v 25 (v
-      70 e (v 66 e e)) (v 66 e e)) (v 66 (v 12 e e) e)) e) e)) (v 77 (v 23 (v 79 (v 69 (v 26 e (v 66 e
-      e)) e) e) e) e))) (v 46 (v 47 (v 48 e (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 24 e e) e) e))
-      (v 77 (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 e (v 34 e e)) e) e)
-      (v 22 e e)) (v 22 (v 78 e e) e)) (v 77 e e))) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 e (v 34 e e)) e)
-      e) (v 22 e e)) (v 22 (v 78 e e) e)) (v 77 e e))) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 e (v 34 (v
-      134 (v 36 (v 37 e (v 23 (v 123 e e) e)) e) e) e)) (v 22 e e)) (v 22 e e)) e) (v 22 e e)) (v 77 (v
-      23 (v 123 (v 25 e e) e) e) e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e (v 22 e
-      e))) (v 35 e e)) (v 133 (v 35 e e) e)) (v 22 (v 122 (v 24 e e) e) e)) (v 22 (v 122 (v 24 e e) e)
-      e)) (v 22 e e)) e) e)) (v 154 (v 56 (v 57 (v 58 (v 59 (v 132 (v 34 (v 35 e (v 36 e (v 121 (v 23 e
-      e) e))) (v 35 e e)) (v 34 (v 35 e e) e)) (v 121 (v 23 e e) e)) (v 121 (v 23 e e) e)) (v 121 (v 23
-      (v 79 (v 25 e e) e) e) e)) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v 37 e (v 44 (v 45 (v 46 e (v 47 (v 48 e (v 27 e (v 30 (v 31 e (v 17 r328 e)) (v 31 r342 r342)))) e)) (v 46 (v 47 e (v 28 e r359)) e)) (v 45 (v 46 e (v 27 (v 30 e (v 32 e (v 17 e (v 18 (v 20 e e) e)))) (v 30 e r305))) e))))))) (v 33 e (v 34 e r178))) r338) (v 58 (v 59 (v 33 e (v 34 (v 36 (v 37 e (v 79 (v 23 e (v 25 e (v 44 e (v 68 (v 48 e (v 27 e r281)) e)))) r96)) (v 37 e (v 79 (v 23 e (v 44 e (v 27 e (v 30 e (v 32 e (v 17 e (v 20 e e))))))) e))) (v 36 (v 37 e (v 79 (v 25 e (v 44 (v 45 (v 68 (v 48 e (v 27 e (v 30 e (v 31 e r328)))) e) e) e)) e)) (v 79 r241 e)))) r213) (v 48 r236 r0))) r126) r108) (v 55 r335 r49)) (v 55 r327 r49)) r358) r260) r304) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 4, 3).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v
-      37 (v 26 e (v 44 e (v 45 (v 46 e (v 47 e (v 27 (v 28 e (v 30 e (v 31 e (v 18 e e)))) (v 28 e e))))
-      (v 46 (v 47 e (v 28 e (v 29 (v 31 e (v 32 (v 16 e e) e)) (v 31 e (v 32 (v 16 e e) e))))) e)))) (v
-      44 (v 45 e (v 46 (v 47 e (v 28 (v 29 e (v 32 (v 16 e (v 19 e e)) (v 16 (v 19 (v 20 e e) e) (v 19 (v
-      20 e e) e)))) (v 29 (v 32 (v 16 e e) (v 16 e e)) (v 32 (v 16 e e) (v 16 (v 19 (v 20 (v 5 e e) e) e)
-      e))))) (v 27 (v 29 e (v 30 e e)) (v 29 e (v 30 e e))))) (v 45 (v 46 e (v 27 (v 30 e (v 31 e (v 17 e
-      (v 18 e e)))) (v 30 e (v 31 e (v 17 e e))))) e))))))) (v 33 e (v 34 e (v 35 e (v 25 e (v 44 (v 45 e
-      e) e)))))) (v 59 (v 33 e (v 34 e (v 35 e (v 80 (v 26 e (v 44 (v 45 e e) e)) (v 44 e e))))) (v 33 e
-      (v 34 e e)))) (v 58 (v 59 (v 33 (v 34 e (v 36 e (v 37 e (v 79 (v 22 e (v 45 e e)) e)))) (v 34 (v 36
-      (v 37 e (v 79 e (v 23 e (v 25 e e)))) (v 37 (v 79 e (v 23 e (v 26 e e))) (v 79 e e))) (v 36 (v 37 e
-      (v 79 (v 25 e (v 44 (v 45 (v 68 e e) e) e)) e)) (v 79 (v 26 e (v 44 (v 45 (v 68 e e) e) e)) e))))
-      (v 33 (v 34 e (v 36 (v 79 (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 e e)) e)) (v 34 (v 36 (v 79 e
-      (v 23 e e)) e) e))) (v 48 (v 33 (v 34 e (v 79 (v 80 e e) e)) (v 34 (v 79 e (v 23 e e)) e)) (v 22 e
-      e)))) (v 57 (v 58 (v 59 (v 33 (v 35 (v 36 e (v 37 e (v 78 e (v 22 e (v 24 e e))))) (v 36 e (v 37 e
-      (v 78 (v 22 e (v 67 (v 46 (v 47 e e) e) e)) e)))) (v 35 (v 36 e (v 37 e (v 78 e e))) (v 36 e (v 78
-      (v 26 e (v 44 (v 67 (v 46 (v 47 e e) e) e) e)) e)))) (v 33 (v 35 (v 36 e (v 78 e (v 22 (v 24 e e)
-      e))) (v 36 (v 78 (v 81 (v 22 e (v 25 e e)) (v 22 e e)) (v 22 (v 25 e e) e)) e)) (v 35 (v 36 e e)
-      e))) (v 48 (v 33 (v 35 (v 78 (v 80 (v 26 e (v 22 e (v 24 e (v 67 (v 69 e e) e)))) (v 26 e (v 22 e
-      e))) (v 80 (v 26 e (v 22 e e)) (v 26 e (v 11 e e)))) (v 78 (v 80 (v 26 e (v 22 e e)) (v 22 e e)) (v
-      22 e e))) (v 35 (v 78 (v 80 (v 26 (v 24 e (v 44 e (v 67 (v 69 e e) e))) (v 24 e (v 28 e (v 29 e (v
-      32 e (v 20 e (v 16 e e))))))) (v 24 e e)) (v 24 (v 80 e e) e)) (v 44 e e))) (v 22 (v 78 e e) e)))
-      (v 47 (v 48 (v 33 (v 78 e (v 79 (v 25 e (v 26 e e)) (v 25 e e))) (v 78 (v 79 (v 25 e e) e) e)) (v
-      22 (v 78 (v 79 (v 25 e e) e) e) e)) (v 22 e e)))) (v 56 (v 57 (v 58 (v 59 (v 34 e (v 35 e (v 36 e
-      (v 77 (v 26 e (v 66 (v 45 (v 46 e e) e) e)) (v 88 e e))))) (v 34 e (v 35 e e))) (v 48 (v 34 e (v 35
-      e (v 66 (v 45 (v 46 e e) e) e))) e)) (v 47 (v 48 (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 e (v 66 (v
-      68 (v 36 e e) e) e)))) (v 25 e (v 26 e e))) (v 79 (v 25 e (v 26 e e)) (v 25 e (v 88 (v 12 e e)
-      e)))) (v 77 (v 79 (v 25 e (v 26 e e)) e) (v 79 e e))) (v 77 (v 23 e e) e)) (v 77 (v 23 e (v 66 (v
-      34 e e) e)) e))) (v 46 (v 47 (v 48 (v 77 (v 78 (v 24 e (v 25 e (v 26 e (v 66 (v 67 e e) e)))) (v 24
-      e (v 25 e e))) (v 78 (v 24 e (v 25 e e)) (v 24 e e))) (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v
-      24 e (v 66 e e)) e) e)) (v 77 (v 78 (v 68 (v 25 e e) e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v
-      33 e (v 34 e e)) e) e) (v 22 e e)) (v 22 (v 78 e e) e)) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 e
-      (v 34 e e)) e) e) (v 22 e e)) (v 22 (v 78 e e) e)) e)) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 (v 34 e
-      (v 134 (v 36 e e) e)) (v 34 (v 134 (v 36 (v 37 e (v 23 e e)) (v 23 e e)) e) (v 123 e e))) (v 22 e
-      e)) (v 22 e e)) (v 22 e e)) (v 22 e e)) (v 77 (v 23 (v 123 (v 25 e e) e) e) e))) (v 55 (v 155 (v 57
-      (v 58 (v 59 (v 33 (v 133 (v 35 (v 36 e (v 37 e (v 22 (v 122 (v 24 e e) e) e))) (v 36 e e)) (v 35 (v
-      36 e e) e)) (v 133 (v 35 (v 36 e e) e) e)) (v 22 (v 122 (v 24 e e) e) e)) (v 22 (v 122 (v 24 (v 80
-      (v 26 e (v 11 e e)) e) e) e) e)) (v 22 e e)) e) (v 77 (v 122 (v 24 e e) e) e))) (v 154 (v 56 (v 57
-      (v 58 (v 59 (v 132 (v 34 e (v 35 e e)) (v 34 e e)) e) e) (v 121 (v 23 (v 79 e e) e) e)) (v 121 (v
-      78 (v 24 e e) e) e)) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 e (v 34 e (v 35 e (v 36 e (v 37 (v 26 e (v 44 e (v 45 (v 46 e (v 47 e (v 27 (v 28 e (v 30 e (v 31 e r224))) r225))) (v 46 (v 47 e (v 28 e (v 29 (v 31 e (v 32 r158 e)) (v 31 e (v 32 r158 e))))) e)))) (v 44 (v 45 e (v 46 (v 47 e (v 28 (v 29 e (v 32 r286 (v 16 r349 r349))) (v 29 (v 32 r158 r158) (v 32 r158 (v 16 (v 19 (v 20 (v 5 e e) e) e) e))))) (v 27 r160 r160))) (v 45 (v 46 e (v 27 r333 (v 30 e r323))) e))))))) (v 33 e r284)) r300) r133) (v 57 (v 58 r176 (v 48 (v 33 r253 (v 35 (v 78 (v 80 (v 26 r146 (v 24 e (v 28 e (v 29 e (v 32 e (v 20 e r158)))))) r14) r30) r86)) r82)) (v 47 r66 r0))) r75) (v 55 r335 e)) (v 55 r327 e)) r244) r184) r289) , ?_⟩
     decide +kernel
   · -- Anchor positions (0, 4, 4).
-    refine ⟨
-      (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37
-      e (v 22 e (v 45 e (v 46 e (v 47 (v 48 e (v 27 e (v 29 e (v 30 (v 31 e (v 32 e e)) e)))) (v 27 e (v
-      28 e e)))))))))) (v 34 e (v 35 e (v 36 e (v 37 (v 26 e (v 44 (v 45 e (v 46 e (v 47 e (v 27 (v 28 e
-      (v 29 e (v 30 e e))) (v 28 e e))))) (v 45 e (v 46 e e)))) (v 44 (v 45 e (v 46 e (v 27 (v 29 (v 30 e
-      (v 31 e (v 32 e e))) (v 30 e e)) (v 29 (v 30 e (v 31 e (v 32 e e))) (v 30 e e))))) (v 45 e e)))))))
-      (v 33 (v 34 e (v 35 e (v 36 e (v 81 (v 22 e (v 45 e e)) e)))) (v 34 e (v 35 e (v 25 e (v 44 (v 45 e
-      e) e)))))) (v 59 (v 33 (v 34 e (v 35 e (v 37 (v 80 e (v 22 e (v 26 e e))) (v 80 (v 22 e (v 45 e e))
-      e)))) (v 34 e (v 35 e (v 80 (v 26 (v 44 e (v 45 e (v 46 e e))) (v 44 (v 45 e e) e)) (v 44 (v 45 e
-      e) e))))) (v 33 (v 34 e (v 35 e e)) (v 34 e e)))) (v 58 (v 59 (v 33 (v 34 e (v 36 (v 37 e (v 79 (v
-      22 e (v 25 e (v 45 e (v 68 (v 48 e (v 27 e (v 30 e (v 32 e (v 29 e (v 31 e (v 49 e (v 17 (v 52 e e)
-      e)))))))) e)))) (v 22 e (v 25 (v 45 e (v 90 e e)) e)))) (v 37 e (v 79 (v 22 e (v 45 e e)) e)))) (v
-      34 (v 36 (v 37 e (v 79 e (v 23 e (v 25 (v 44 e (v 90 e e)) e)))) (v 37 e (v 79 e e))) (v 36 (v 37
-      (v 79 e (v 25 e (v 26 e e))) (v 79 (v 25 e (v 44 (v 45 (v 68 (v 48 e (v 27 e (v 30 e (v 32 e (v 18
-      e e))))) (v 38 e (v 41 e (v 43 e (v 18 e (v 20 e (v 60 e (v 17 e e)))))))) e) e)) (v 44 (v 45 (v 90
-      e e) e) e))) (v 79 (v 26 e (v 44 (v 45 (v 68 (v 47 (v 37 e (v 27 e (v 30 (v 32 e (v 17 e e)) (v 32
-      (v 17 e e) (v 17 e (v 18 e e)))))) e) e) e) e)) e)))) (v 33 (v 34 e (v 36 (v 79 (v 81 (v 22 e (v 25
-      (v 45 e (v 68 e e)) e)) (v 22 e e)) (v 22 (v 25 (v 81 e e) e) e)) e)) (v 34 (v 36 (v 79 e (v 23 e
-      e)) e) (v 44 (v 45 (v 68 e e) e) e)))) (v 48 (v 33 (v 34 e (v 79 (v 80 (v 26 e (v 22 e e)) (v 22 e
-      e)) (v 22 e e))) (v 34 (v 79 e (v 23 e e)) (v 44 e e))) (v 22 e e)))) (v 57 (v 58 (v 59 (v 33 (v 35
-      e (v 36 e (v 37 (v 78 (v 22 e (v 26 e (v 67 e (v 46 e e)))) (v 22 (v 26 e (v 11 e (v 89 (v 46 e e)
-      e))) (v 26 e e))) (v 78 (v 22 (v 11 e (v 67 (v 46 e (v 47 e e)) (v 46 (v 47 e (v 40 e (v 42 e (v 28
-      e (v 16 (v 19 e e) e))))) e))) (v 67 (v 46 (v 47 e (v 29 e (v 31 e (v 28 (v 16 e (v 19 e e)) (v 16
-      e e))))) (v 29 e (v 31 e (v 27 (v 30 e e) (v 30 e e))))) e)) (v 11 (v 89 e e) e))))) (v 35 e (v 36
-      e (v 78 (v 26 e (v 44 (v 67 (v 46 (v 47 e e) e) e) e)) e)))) (v 33 (v 35 e (v 36 e (v 11 e e))) (v
-      35 e e))) (v 48 (v 33 (v 35 (v 78 e (v 80 e (v 26 (v 22 (v 24 e (v 11 (v 89 e e) e)) e) e))) (v 78
-      (v 80 (v 26 (v 22 e (v 67 e (v 46 (v 69 e e) e))) (v 22 (v 11 e (v 67 (v 46 e e) e)) (v 28 e (v 29
-      e (v 31 e (v 16 e e)))))) (v 22 (v 26 (v 11 e (v 67 e e)) e) e)) (v 22 (v 80 (v 26 (v 11 (v 89 e (v
-      46 (v 69 e e) e)) (v 89 (v 46 (v 69 e e) e) e)) e) e) e))) (v 35 (v 78 e (v 24 e e)) (v 44 (v 67 (v
-      46 (v 69 e e) e) e) e))) (v 22 (v 78 (v 24 e (v 11 e e)) e) e))) (v 47 (v 48 (v 33 (v 78 (v 79 (v
-      25 e (v 26 e (v 22 e (v 67 (v 68 (v 36 e e) e) e)))) (v 25 e (v 26 e e))) (v 79 (v 25 e (v 26 e (v
-      11 e e))) (v 25 e e))) (v 78 (v 79 (v 25 e (v 26 e e)) (v 25 e e)) e)) (v 22 (v 78 (v 79 (v 25 (v
-      70 e (v 11 e e)) (v 11 e e)) (v 11 e e)) e) e)) (v 22 (v 78 (v 79 (v 69 (v 26 e (v 11 e e)) e) e)
-      (v 11 e e)) (v 33 e e))))) (v 56 (v 57 (v 58 (v 59 (v 34 e (v 35 e (v 36 e (v 77 (v 26 e (v 66 (v
-      45 e e) e)) e)))) (v 34 e (v 35 e e))) (v 48 (v 34 e (v 35 e (v 66 (v 45 e e) e))) e)) (v 47 (v 48
-      (v 34 (v 77 (v 79 (v 25 e (v 26 e (v 23 e (v 66 (v 68 e e) e)))) (v 25 e (v 26 e e))) (v 79 (v 25 e
-      (v 26 e e)) (v 25 e e))) (v 77 (v 79 (v 25 e (v 26 e e)) (v 25 e e)) e)) (v 77 (v 23 e e) e)) (v 77
-      (v 23 e (v 66 e e)) e))) (v 46 (v 47 e (v 77 (v 78 (v 24 e e) e) e)) (v 77 (v 78 (v 68 (v 25 e e)
-      e) e) e)))) (v 55 (v 56 (v 57 (v 58 (v 158 (v 33 (v 34 e (v 35 e e)) (v 34 e e)) e) e) (v 22 e e))
-      e) e)) (v 55 (v 56 (v 57 (v 157 (v 59 (v 33 (v 34 e (v 35 e (v 22 e e))) (v 34 e e)) e) e) (v 22 e
-      e)) (v 22 (v 78 (v 24 e (v 11 e e)) e) e)) e)) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 (v 34 e (v 134
-      (v 36 (v 37 e (v 22 e e)) e) e)) (v 34 (v 134 (v 36 (v 37 e (v 23 e e)) e) e) (v 123 (v 25 (v 26 e
-      e) e) e))) (v 22 (v 23 e e) e)) (v 22 e e)) (v 22 e e)) (v 22 (v 78 e e) e)) (v 77 (v 23 (v 123 (v
-      25 (v 26 e (v 66 e e)) e) e) e) e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e (v
-      22 (v 122 (v 26 e e) e) e))) (v 35 e e)) (v 133 (v 35 e e) e)) e) (v 22 (v 122 (v 24 e (v 11 (v 111
-      (v 35 e e) e) e)) e) e)) (v 22 (v 122 (v 79 (v 25 e e) e) e) e)) e) e)) (v 154 (v 56 (v 57 (v 58 (v
-      59 (v 132 (v 34 e (v 35 e e)) (v 34 e e)) e) e) (v 121 (v 23 (v 79 e e) e) e)) e) e)), ?_⟩
+    refine ⟨ (v 99 (v 100 (v 101 (v 102 (v 103 (v 55 (v 56 (v 57 (v 58 (v 59 (v 33 (v 34 e (v 35 e (v 36 e (v 37 e (v 22 e (v 45 e (v 46 e (v 47 (v 48 e (v 27 e r315)) r314)))))))) (v 34 e (v 35 e (v 36 e (v 37 (v 26 e (v 44 (v 45 e r254) r192)) (v 44 (v 45 e (v 46 e (v 27 r282 r282))) r44)))))) (v 33 r206 r284)) (v 59 (v 33 r246 (v 34 e (v 35 e (v 80 (v 26 (v 44 e r192) r155) r155)))) r207)) (v 58 (v 59 (v 33 (v 34 e (v 36 (v 37 e (v 79 (v 22 e (v 25 e (v 45 e (v 68 (v 48 e (v 27 e (v 30 e (v 32 e (v 29 e (v 31 e (v 49 e (v 17 (v 52 e e) e)))))))) e)))) (v 22 e (v 25 (v 45 e r263) e)))) (v 37 e (v 79 r131 e)))) (v 34 (v 36 (v 37 e (v 79 e (v 23 e (v 25 (v 44 e r263) e)))) (v 37 e r50)) (v 36 (v 37 (v 79 e r47) (v 79 (v 25 e (v 44 (v 45 (v 68 (v 48 e (v 27 e (v 30 e (v 32 e r224)))) (v 38 e (v 41 e (v 43 e (v 18 e (v 20 e (v 60 e r152))))))) e) e)) (v 44 (v 45 r263 e) e))) (v 79 (v 26 e (v 44 (v 45 (v 68 (v 47 (v 37 e (v 27 e (v 30 r252 (v 32 r152 r287)))) e) e) e) e)) e)))) (v 33 (v 34 e (v 36 (v 79 r212 (v 22 (v 25 (v 81 e e) e) e)) e)) (v 34 (v 36 (v 79 e r1) e) r132))) (v 48 (v 33 (v 34 e (v 79 r79 r0)) (v 34 (v 79 e r1) r86)) r0))) (v 57 (v 58 (v 59 (v 33 (v 35 e (v 36 e (v 37 (v 78 (v 22 e (v 26 e (v 67 e r16))) (v 22 (v 26 e (v 11 e (v 89 r16 e))) r17)) (v 78 (v 22 (v 11 e (v 67 r203 (v 46 (v 47 e (v 40 e (v 42 e (v 28 e r344)))) e))) (v 67 (v 46 (v 47 e (v 29 e (v 31 e (v 28 r286 r158)))) (v 29 e (v 31 e (v 27 r159 r159)))) e)) (v 11 (v 89 e e) e))))) (v 35 e r20)) r57) (v 48 (v 33 (v 35 (v 78 e (v 80 e (v 26 (v 22 (v 24 e (v 11 (v 89 e e) e)) e) e))) (v 78 (v 80 (v 26 (v 22 e (v 67 e r62)) (v 22 (v 11 e (v 67 r16 e)) (v 28 e (v 29 e r261)))) r60) (v 22 (v 80 (v 26 (v 11 (v 89 e r62) (v 89 r62 e)) e) e) e))) r63) r64)) (v 47 (v 48 (v 33 (v 78 (v 79 (v 25 e (v 26 e (v 22 e (v 67 (v 68 r4 e) e)))) r47) (v 79 (v 25 e r77) r10)) (v 78 r48 e)) (v 22 (v 78 (v 79 (v 25 (v 70 e r55) r55) r55) e) e)) (v 22 (v 78 (v 79 (v 69 r77 e) e) r55) r185)))) (v 56 (v 57 (v 58 (v 59 (v 34 e (v 35 e (v 36 e (v 77 (v 26 e (v 66 r44 e)) e)))) r72) (v 48 (v 34 e (v 35 e (v 66 r44 e))) e)) (v 47 (v 48 (v 34 (v 77 r317 r48) (v 77 r48 e)) r31) (v 77 (v 23 e r45) e))) r137)) (v 55 (v 56 (v 57 (v 58 (v 158 r207 e) e) r0) e) e)) (v 55 (v 56 (v 57 r259 r0) r64) e)) (v 55 (v 56 (v 156 (v 58 (v 59 (v 33 (v 34 e r194) (v 34 (v 134 (v 36 (v 37 e r1) e) e) (v 123 (v 25 r17 e) e))) r103) r0) r0) r82) (v 77 (v 23 (v 123 (v 25 r106 e) e) e) e))) (v 55 (v 155 (v 57 (v 58 (v 59 (v 33 (v 133 (v 35 e (v 36 e (v 22 (v 122 r17 e) e))) r15) r162) e) (v 22 (v 122 (v 24 e (v 11 (v 111 r15 e) e)) e) e)) (v 22 (v 122 r11 e) e)) e) e)) (v 154 (v 56 r288 e) e)) , ?_⟩
     decide +kernel
 set_option maxHeartbeats 1600000 in
 /-- Numeric consequence of the five class sizes summing to 22. Each pair
