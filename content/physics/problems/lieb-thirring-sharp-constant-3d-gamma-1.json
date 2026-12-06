@@ -1,0 +1,25 @@
+{
+  "id": "lieb-thirring-sharp-constant-3d-gamma-1",
+  "title": "Lieb–Thirring conjecture in three dimensions: semiclassical constant for the sum of eigenvalues",
+  "statement": "For real $V\\in L^{5/2}(\\mathbb R^3)$ let $E_1\\le E_2\\le\\dots\\lt0$ be the negative eigenvalues of $-\\Delta+V$ on $L^2(\\mathbb R^3)$ (with multiplicity). The Lieb–Thirring inequality with $\\gamma=1$, $d=3$ states\n\n$$\\sum_{j\\ge1}|E_j|\\le L_{1,3}\\int_{\\mathbb R^3}V_-(x)^{5/2}\\,dx,\\qquad V_-=\\max(-V,0),$$\n\nand $L_{1,3}$ denotes the best constant. Weyl asymptotics give $L_{1,3}\\ge L^{\\rm cl}_{1,3}=\\frac{\\Gamma(2)}{(4\\pi)^{3/2}\\Gamma(7/2)}=\\frac1{15\\pi^2}$. By duality (Schimmer 2022, Theorem 3, eq. (5)), $L_{1,3}=L^{\\rm cl}_{1,3}$ is equivalent to the kinetic energy inequality: for every $N\\ge1$ and all $\\psi_1,\\dots,\\psi_N\\in L^2(\\mathbb R^3;\\mathbb C)$ orthonormal with $\\nabla\\psi_j\\in L^2$,\n\n$$\\sum_{j=1}^N\\int_{\\mathbb R^3}|\\nabla\\psi_j|^2\\,dx\\ \\ge\\ K^{\\rm cl}_3\\int_{\\mathbb R^3}\\Big(\\sum_{j=1}^N|\\psi_j|^2\\Big)^{5/3}dx,\\qquad K^{\\rm cl}_3=\\tfrac35(6\\pi^2)^{2/3}$$\n\n(no spin; $K^{\\rm cl}_3$ is the Thomas–Fermi constant).\n\n**Question (Lieb–Thirring 1976).** Is $L_{1,3}=L^{\\rm cl}_{1,3}$, i.e. does the displayed kinetic inequality hold with $K^{\\rm cl}_3$? A proof, or an orthonormal family violating it, answers the question.",
+  "why_open": "Schimmer (The state of the Lieb–Thirring conjecture, arXiv 2203.06051, Section 4.1) on the dual $\\gamma=1$ conjecture: \"The conjecture is still open in all dimensions. Of particular interest is the case d = 3\". The one-dimensional case was since claimed by Read and Schulz (arXiv 2609.10478, September 2026, preprint, not yet refereed), who prove $L_{1,1}=L^{(1)}_{1,1}$. Their Theorem 2 gives only $L_{1,d}\\le(2/\\sqrt3)L^{\\rm cl}_{1,d}\\approx1.1547\\,L^{\\rm cl}_{1,d}$ in every dimension, so $d=3$ stays open.\n\nBest bounds for $R=L_{1,3}/L^{\\rm cl}_{1,3}$: $1\\le R$ (Weyl); $R\\le1.456$ (Frank, Hundertmark, Jex and Nam, arXiv 1808.09017); $R\\le1.44655$ (Corso and Ried 2025, as reported by Read–Schulz); $R\\le2/\\sqrt3$ (Read–Schulz, unrefereed). Equivalently $K_3\\ge(\\sqrt3/2)^{2/3}K^{\\rm cl}_3\\approx0.909\\,K^{\\rm cl}_3$.\n\nHere $\\gamma=1$ is the borderline: $L_{\\gamma,3}\\gt L^{\\rm cl}_{\\gamma,3}$ for $0\\le\\gamma\\lt1$ (Helffer–Robert), and the general conjecture fails for $1/2\\lt\\gamma\\lt1$ in $d=3$ (Frank, Gontier and Lewin, arXiv 2002.04964). Frank, Gontier and Lewin (arXiv 2010.02981, p. 6) still list the semiclassical constant at $\\gamma_{\\rm sc}(3)=1$ as a conjecture. Truth would make the Thomas–Fermi kinetic energy a lower bound for all fermionic states.",
+  "references": [
+    "https://arxiv.org/abs/2203.06051",
+    "https://arxiv.org/abs/2609.10478",
+    "https://arxiv.org/abs/1808.09017",
+    "https://arxiv.org/abs/2002.04964",
+    "https://arxiv.org/abs/2010.02981"
+  ],
+  "fields": [
+    "Mathematical Physics",
+    "Quantum Mechanics"
+  ],
+  "authors": [
+    "Elliott H. Lieb",
+    "Walter Thirring"
+  ],
+  "year": 1976,
+  "verify": "lean",
+  "verify_note": "First a formal statement is reviewed: for every $N$ and every orthonormal family $\\psi_1,\\dots,\\psi_N$ of smooth compactly supported $\\mathbb C$-valued functions on $\\mathbb R^3$, the kinetic inequality with $K^{\\rm cl}_3=\\frac35(6\\pi^2)^{2/3}$ (density makes this equivalent to the $H^1$ form). A Lean proof or disproof (an explicit violating family) settles that statement. Weaker constants are not answers.",
+  "proposer": "raidwaleed"
+}
