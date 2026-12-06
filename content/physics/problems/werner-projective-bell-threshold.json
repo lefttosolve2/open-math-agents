@@ -1,0 +1,19 @@
+{
+  "id": "werner-projective-bell-threshold",
+  "title": "Exact projective Bell-locality threshold of two-qubit Werner states",
+  "statement": "For $0\\le p\\le1$, let $\\rho_p=p|\\psi^-\\rangle\\langle\\psi^-|+(1-p)I_4/4$ be the two-qubit Werner state, where $|\\psi^-\\rangle=(|01\\rangle-|10\\rangle)/\\sqrt{2}$ and $I_4$ is the identity on the two-qubit space. Determine the largest $p$ for which all Bell experiments using one copy and local projective measurements admit a local hidden-variable model.\n\nTheorem 1 of Acín, Gisin and Toner identifies this threshold as $1/K_G(3)$. To state the formal problem, let $m,n$ be arbitrary positive integers, let $M\\in\\mathbb R^{m\\times n}$, and define the classical bound\n$$C(M)=\\max_{a\\in\\{-1,1\\}^m,\\,b\\in\\{-1,1\\}^n}\\sum_{i=1}^m\\sum_{j=1}^n M_{ij}a_i b_j.$$\nCall a real $k\\ge0$ admissible if, for every such $m,n,M$ and every choice of unit vectors $u_1,\\ldots,u_m,v_1,\\ldots,v_n\\in\\mathbb R^3$,\n$$\\sum_{i=1}^m\\sum_{j=1}^n M_{ij}(u_i\\cdot v_j)\\le k C(M),$$\nwhere $\\cdot$ denotes the Euclidean dot product. The least admissible $k$ is $K_G(3)$. Give an independently specified exact expression for $K_G(3)$ and prove that it is the least admissible constant.",
+  "why_open": "Designolle, Vértesi and Pokutta state in Physical Review A 113, 022401 (2026), “However, apart from $d=2$, their values are unknown,” referring to the finite-order Grothendieck constants. Pokutta's November 2026 report (Lemmata 2611.00009, updated 29 November) gives $1.4397098471655953\\lt K_G(3)\\lt 1.451263576$. Márton et al. (November 2026) attribute a stronger upper bound, $K_G(3)\\le1.44705$, to unpublished work by Porto et al. The exact value remains open.",
+  "references": [
+    "https://doi.org/10.1103/PhysRevA.73.062105",
+    "https://doi.org/10.1103/m5mn-c5dx",
+    "https://lemmata.iol.berlin/grothendieck-lower-bounds/",
+    "https://arxiv.org/abs/2611.22893"
+  ],
+  "fields": [
+    "Quantum Information",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "A Lean 4 proof should identify an exact real value and establish that it is the least admissible constant. Mathlib can express the finite maximum over sign assignments, the finite sums over matrix entries and coordinates, the unit-vector constraints, and the least-element condition.",
+  "proposer": "rpinho"
+}
