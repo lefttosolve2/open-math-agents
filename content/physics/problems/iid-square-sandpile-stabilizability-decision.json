@@ -1,0 +1,23 @@
+{
+  "id": "iid-square-sandpile-stabilizability-decision",
+  "title": "Is almost-sure stabilization of the i.i.d. square-lattice abelian sandpile decidable?",
+  "statement": "The input is a list of five nonnegative integers $w_0,ldots,w_4$ with sum $W>0$. Independently at each vertex of the nearest-neighbor square lattice, give the vertex height $j$ with probability $w_j/W$.\n\nFor each integer $rge0$, keep the initial heights in the box $B_r=[-r,r]^2capmathbb Z^2$. A legal toppling at a site of height at least four removes four grains and sends one to each of its four lattice neighbors. Grains sent outside the box are discarded. Write $U_r$ for the number of topplings at the origin after legal stabilization in $B_r$. Equivalently, $U_r$ is the maximum number of origin topplings over finite legal sequences in that box. For the infinite i.i.d. law, almost-sure stabilization is equivalent to $sup_r U_r$ being finite with probability one, because the same condition at every site follows by translation invariance and countability.\n\nDoes a single total computable function of the five weights return true exactly for the laws with almost-sure stabilization? Equivalently, it must return true exactly when for each positive integer $k$ there exists an integer $mge0$ such that $Pr(U_rle m)ge 1-1/k$ for every $rge0$.",
+  "why_open": "Hough, Jerison and Levine ask in §1.5, “is it algorithmically decidable whether the i.i.d. abelian sandpile on $mathbb Z^2$ with marginal $mu$ stabilizes almost surely?” They explicitly suggest rational probabilities supported on ${0,1,2,3,4}$. A common denominator gives the five-integer input above. Theorem 1 gives a necessary density bound for stabilization. The question asks for one algorithm that decides the whole input class.",
+  "references": [
+    "https://doi.org/10.1007/s00220-019-03408-5",
+    "https://arxiv.org/pdf/1703.00827#page=8"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with pinned Mathlib. For fixed r and m, sum the products of site weights over height assignments whose legal firing sequences never exceed m firings at the center. Divide by W to the power of the box area. Check existence or nonexistence of a Boolean function satisfying Mathlib Computable and the displayed probability criterion for every valid input.",
+  "authors": [
+    "Robert D. Hough",
+    "Daniel C. Jerison",
+    "Lionel Levine"
+  ],
+  "year": 2019,
+  "proposer": "rpinho"
+}
