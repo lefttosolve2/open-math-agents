@@ -1,33 +1,7 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1_H2_R3
-import Mathlib
 
-
-
-open Finset
-
-namespace LB2k1052
-
-theorem fac2 : ∀ p e : ℕ, p.Prime → p ≠ 2 → (Even e ∨ p % 4 = 1) → (1 + p ^ e).factorization 2 = 1 := by
-  intro p e hp hp2 hcase
-  have hodd : Odd p := hp.odd_of_ne_two hp2
-  have hodd' : p % 2 = 1 := Nat.odd_iff.mp hodd
-  have h4 : p ^ e % 4 = 1 := by
-    rcases hcase with ⟨k, hk⟩ | h
-    · have hpk : Odd (p ^ k) := hodd.pow
-      have hpk' : p ^ k % 2 = 1 := Nat.odd_iff.mp hpk
-      have : p ^ e = (p ^ k) ^ 2 := by rw [hk, ← two_mul, pow_mul']
-      rw [this, Nat.pow_mod]
-      have : p ^ k % 4 = 1 ∨ p ^ k % 4 = 3 := by omega
-      rcases this with h' | h' <;> rw [h'] <;> norm_num
-    · rw [Nat.pow_mod, h]
-      simp
-  obtain ⟨m, hm⟩ : ∃ m, 1 + p ^ e = 2 * m := ⟨(1 + p ^ e) / 2, by omega⟩
-  have hmodd : ¬ 2 ∣ m := by omega
-  have hm0 : m ≠ 0 := by omega
-  rw [hm, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd hmodd, Nat.prime_two.factorization_self]
-
-end LB2k1052
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1_H2_R3.H1 :=
-  LB2k1052.fac2
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R3_H2_R2_H2_R1_H3_R1_H2_R3.H1 := fun p e hp h2 h => by
+  have : (1 + p ^ e) % 4 = 2 := by
+    rcases Nat.odd_mod_four_iff.1 (Nat.odd_iff.1 (hp.odd_of_ne_two h2)) with q | q <;> rcases h with ⟨r, rfl⟩ | h <;> simp_all [Nat.add_mod, Nat.pow_mod, ← two_mul, pow_mul]
+  rw [show 1 + p ^ e = 2 * ((1 + p ^ e) / 2) by omega, Nat.factorization_mul (by omega) (by omega)]
+  simp [Nat.factorization_eq_zero_of_not_dvd (by omega : ¬2 ∣ (1 + p ^ e) / 2), Nat.prime_two.factorization_self]
