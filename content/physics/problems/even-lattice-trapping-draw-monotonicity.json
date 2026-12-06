@@ -1,0 +1,14 @@
+{
+  "id": "even-lattice-trapping-draw-monotonicity",
+  "title": "Does draw probability decrease with trap density on the oriented even sublattice?",
+  "statement": "Use sites $(x,y,t)\\in\\mathbb Z^3$ with $x+y+t$ even. From $(x,y,t)$ a token can move to the four sites $(x\\pm1,y,t+1)$ and $(x,y\\pm1,t+1)$. Every site other than the origin is independently a trap with probability $p\\in[0,1]$. Both players know the trap configuration. Starting at the origin, they take turns moving the token to an untrapped successor. A player with no move loses.\n\nFor horizon $n$, declare a draw if $n$ moves are completed. Write $D_n(p)$ for the probability of a draw under optimal play, with each player preferring a win to a draw and a draw to a loss. This is a finite probability: the trap variables needed are exactly the sites with $1\\le t\\le n$, $|x|+|y|\\le t$ and $x+y+t$ even. Put $D(p)=\\inf_{n\\ge0}D_n(p)$. A strategy forcing a win on the infinite lattice forces it within a finite horizon by finite branching, so $D(p)$ is the infinite-game draw probability.\n\nIs $D(q)\\le D(p)$ for every $0\\le p\\le q\\le1$?",
+  "why_open": "Holroyd, Marcovici and Martin, “Percolation games, probabilistic cellular automata, and the hard-core model” (2019), Question 4.3, ask: “Is the probability of a draw starting from the origin non-increasing in the density p of traps?” This proposal takes their even-sublattice example in dimension three, where Theorem 3 already gives positive draw probability at sufficiently small trap density. Holroyd and Martin also list monotonicity as unresolved in the introduction to “Galton–Watson games” (2021). I found no later resolution for this directed model.",
+  "references": [
+    "https://doi.org/10.1007/s00440-018-0881-6",
+    "https://doi.org/10.1002/rsa.21008"
+  ],
+  "fields": ["Statistical Mechanics", "Mathematical Physics"],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with pinned Mathlib. Define the finite outcome by backward induction with draws at the horizon. For each trapped subset T of the finite cone S, give its assignment weight p^|T| (1-p)^(|S|-|T|) and sum over draw outcomes. Check a proof of the quantified inequality for the infima, or its negation.",
+  "proposer": "rpinho"
+}
