@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H3_R2_H3_R1_H2_R1_H1_R41
 
+-- Reused by lts-wiki: OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H2_R1_H2_R1_H3_R2_H3_R1_H2_R1_H1_R41.H1 states the same proposition as OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H1_R1_H1_R1_H1_R2_H2_R1_H1_R41.H1,
+-- solved in proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R2.H2.R1.H1.R41.H1.lean (LTS cecfaa3). Not compiled here: LTS CI decides.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/cecfaa30a3a051bed13c56bb1654a58f893f4778/proofs/Erdos1052.erdos_1052.R1.H2.R1.H1.R1.H1.R1.H1.R1.H1.R2.H2.R1.H1.R41.H1.lean (via LTS Wiki)
+
 -- Copied from the accepted proof of step Erdos1052.erdos_1052.R3.H2.R1.H2.R4.H2.R41.H1.
 
 namespace OMA.Desk6Frei
