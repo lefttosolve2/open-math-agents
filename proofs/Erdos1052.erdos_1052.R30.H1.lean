@@ -65,11 +65,6 @@ lemma pow_prod (f : ℕ → ℕ) : ∀ P : Finset ℕ,
       mul_pow (f a) (∏ x ∈ P, f x), ← ih]
     ring
 
-lemma two_le_of_mem {n p : ℕ} (hp : p ∈ n.primeFactors) : 1 ≤ n.factorization p :=
-  (Nat.prime_of_mem_primeFactors hp).dvd_iff_one_le_factorization
-    (Nat.ne_of_gt (Nat.pos_of_ne_zero (Nat.mem_primeFactors.mp hp).2.2)) |>.mp
-    (Nat.dvd_of_mem_primeFactors hp)
-
 theorem solH1 : OMA.R_Erdos1052_erdos_1052_R30.H1 := by
   intro n hn h2 _ hprod
   set P := n.primeFactors with hP
