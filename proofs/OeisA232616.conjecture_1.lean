@@ -171,6 +171,9 @@ private theorem smallPrimeCheck_correct {q : ℕ} (hq : q < 2928) :
       · omega
 
 
+private def primes : List ℕ := eval%
+  ((List.range 2928).filter fun q => decide (5 < q) && smallPrimeCheck q).reverse
+
 set_option maxHeartbeats 0 in
 private theorem primes_eq : primes ++ small = ((List.range 2928).filter smallPrimeCheck).reverse := by
   decide +kernel
