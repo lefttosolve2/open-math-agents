@@ -1,6 +1,10 @@
 import OMAReductions.R_AgohGiuga_agoh_giuga_R1_H1_R1
 import Mathlib
 
+/-! The Agoh congruence implies the Giuga congruence for every integer at least two. -/
+
+-- Original proof credit: @sebastianbachmaier (upstream PR #30976).
+
 namespace AGH1
 
 /-- Sum of `l`-th powers of the nonzero residues mod a prime `p`. -/
@@ -62,59 +66,29 @@ lemma erase_prod_not_dvd (P : Finset ℕ) (hP : ∀ q ∈ P, q.Prime) (q : ℕ) 
   rw [Finset.mem_erase] at hr
   exact hr.1 (((Nat.prime_dvd_prime_iff_eq (hP q hq) (hP r hr.2)).mp hqr).symm)
 
-lemma mem_of_prime_dvd_prod (P : Finset ℕ) (hP : ∀ q ∈ P, q.Prime) (p : ℕ) (hp : p.Prime)
-    (h : p ∣ ∏ r ∈ P, r) : p ∈ P := by
-  obtain ⟨r, hr, hpr⟩ := (hp.prime.dvd_finsetProd_iff (fun r => r)).mp h
-  have hpr' : p = r := (Nat.prime_dvd_prime_iff_eq hp (hP r hr)).mp hpr
-  rw [hpr']
-  exact hr
-
-lemma prod_not_sq_dvd (P : Finset ℕ) (hP : ∀ q ∈ P, q.Prime) (p : ℕ) (hp : p.Prime) :
-    ¬ p * p ∣ ∏ r ∈ P, r := by
-  intro h
-  have hpP : p ∈ P := mem_of_prime_dvd_prod P hP p hp ((dvd_mul_right p p).trans h)
-  have hpc : p * ∏ s ∈ P.erase p, s = ∏ s ∈ P, s := Finset.mul_prod_erase P (fun s => s) hpP
-  rw [← hpc] at h
-  exact erase_prod_not_dvd P hP p hpP ((Nat.mul_dvd_mul_iff_left hp.pos).mp h)
-
-lemma sqfree_of_dvd_prod (P : Finset ℕ) (hP : ∀ q ∈ P, q.Prime) (n : ℕ)
-    (h : n ∣ ∏ r ∈ P, r) : Squarefree n := by
-  rw [Nat.squarefree_iff_prime_squarefree]
-  intro p hp hpp
-  exact prod_not_sq_dvd P hP p hp (hpp.trans h)
+lemma prod_squarefree (P : Finset ℕ) (hP : ∀ q ∈ P, q.Prime) :
+    Squarefree (∏ q ∈ P, q) := by
+  apply Finset.squarefree_prod_of_pairwise_isCoprime (f := id)
+  · intro p hp q hq hpq
+    exact Nat.coprime_iff_isRelPrime.mp ((Nat.coprime_primes (hP p hp) (hP q hq)).mpr hpq)
+  · exact fun p hp => (hP p hp).squarefree
 
 lemma sum_c_mod (P : Finset ℕ) (q : ℕ) (hq : q ∈ P) :
     (q : ℤ) ∣ (∑ r ∈ P, ((∏ s ∈ P.erase r, s : ℕ) : ℤ)) - ((∏ s ∈ P.erase q, s : ℕ) : ℤ) := by
-  have h2 : (q : ℤ) ∣ ∑ r ∈ P.erase q, ((∏ s ∈ P.erase r, s : ℕ) : ℤ) := by
-    apply Finset.dvd_sum
-    intro r hr
-    rw [Finset.mem_erase] at hr
-    exact Int.natCast_dvd_natCast.mpr
-      (Finset.dvd_prod_of_mem (fun s => s) (Finset.mem_erase.mpr ⟨hr.1.symm, hq⟩))
-  have h3 : ((∏ s ∈ P.erase q, s : ℕ) : ℤ) + ∑ r ∈ P.erase q, ((∏ s ∈ P.erase r, s : ℕ) : ℤ)
-      = ∑ r ∈ P, ((∏ s ∈ P.erase r, s : ℕ) : ℤ) :=
-    Finset.add_sum_erase P (fun r => ((∏ s ∈ P.erase r, s : ℕ) : ℤ)) hq
-  have h4 : (∑ r ∈ P, ((∏ s ∈ P.erase r, s : ℕ) : ℤ)) - ((∏ s ∈ P.erase q, s : ℕ) : ℤ)
-      = ∑ r ∈ P.erase q, ((∏ s ∈ P.erase r, s : ℕ) : ℤ) := by
-    linarith
-  rw [h4]
-  exact h2
+  let E (r : ℕ) : ℤ := ((∏ s ∈ P.erase r, s : ℕ) : ℤ)
+  change (q : ℤ) ∣ (∑ r ∈ P, E r) - E q
+  rw [← Finset.sum_erase_add P E hq, add_sub_cancel_right]
+  exact Finset.dvd_sum fun r hr => Int.natCast_dvd_natCast.mpr
+    (Finset.dvd_prod_of_mem id (Finset.mem_erase.mpr ⟨(Finset.mem_erase.mp hr).1.symm, hq⟩))
 
 lemma key_not_dvd (P : Finset ℕ) (hP : ∀ q ∈ P, q.Prime) (I : ℤ) (q : ℕ) (hq : q ∈ P) :
     ¬ (q : ℤ) ∣ ((∏ r ∈ P, r : ℕ) : ℤ) * I - ∑ r ∈ P, ((∏ s ∈ P.erase r, s : ℕ) : ℤ) := by
   intro hd
   have h1 : (q : ℤ) ∣ ((∏ r ∈ P, r : ℕ) : ℤ) * I :=
-    Dvd.dvd.mul_right (Int.natCast_dvd_natCast.mpr (Finset.dvd_prod_of_mem (fun r => r) hq)) I
-  have h2 := sum_c_mod P q hq
-  have h4 : (q : ℤ) ∣ ((∏ s ∈ P.erase q, s : ℕ) : ℤ) := by
-    have e : ((∏ s ∈ P.erase q, s : ℕ) : ℤ) =
-        ((∏ r ∈ P, r : ℕ) : ℤ) * I
-          - (((∏ r ∈ P, r : ℕ) : ℤ) * I - ∑ r ∈ P, ((∏ s ∈ P.erase r, s : ℕ) : ℤ))
-          - ((∑ r ∈ P, ((∏ s ∈ P.erase r, s : ℕ) : ℤ)) - ((∏ s ∈ P.erase q, s : ℕ) : ℤ)) := by
-      ring
-    rw [e]
-    exact dvd_sub (dvd_sub h1 hd) h2
-  exact erase_prod_not_dvd P hP q hq (Int.natCast_dvd_natCast.mp h4)
+    Dvd.dvd.mul_right (Int.natCast_dvd_natCast.mpr (Finset.dvd_prod_of_mem id hq)) I
+  have hs := (dvd_sub_right h1).mp hd
+  exact erase_prod_not_dvd P hP q hq
+    (Int.natCast_dvd_natCast.mp ((dvd_sub_right hs).mp (sum_c_mod P q hq)))
 
 lemma rat_eq (P : Finset ℕ) (I : ℤ) (B : ℚ) (hB : B + ∑ q ∈ P, (1 : ℚ) / q = I)
     (hP : ∀ q ∈ P, q.Prime) :
@@ -183,7 +157,10 @@ lemma prime_conv (P : Finset ℕ) (hP : ∀ q ∈ P, q.Prime) (I : ℤ) (M' p t 
   have hpM : p ∣ ∏ r ∈ P, r := by
     rw [hM', mul_assoc]
     exact dvd_mul_right p _
-  have hpP : p ∈ P := mem_of_prime_dvd_prod P hP p hp hpM
+  have hsq := prod_squarefree P hP
+  have hpP : p ∈ P := by
+    rw [← Nat.primeFactors_prod hP]
+    exact Nat.mem_primeFactors.mpr ⟨hp, hpM, hsq.ne_zero⟩
   refine ⟨hpP, ?_⟩
   have h1 : (p : ℤ) ∣ ((∏ r ∈ P, r : ℕ) : ℤ) * I :=
     Dvd.dvd.mul_right (Int.natCast_dvd_natCast.mpr hpM) I
@@ -193,7 +170,7 @@ lemma prime_conv (P : Finset ℕ) (hP : ∀ q ∈ P, q.Prime) (I : ℤ) (M' p t 
   have hnM' : ¬ (p : ℤ) ∣ (M' : ℤ) := by
     intro h
     obtain ⟨w, hw⟩ := Int.natCast_dvd_natCast.mp h
-    apply prod_not_sq_dvd P hP p hp
+    apply Nat.squarefree_iff_prime_squarefree.mp hsq p hp
     rw [hM', hw]
     exact ⟨t * w, by ring⟩
   have h4 : (p : ℤ) ∣ (t : ℤ) - 1 :=
@@ -214,7 +191,7 @@ lemma odd_core (n m : ℕ) (hn0 : n ≠ 0) (hm : m ≠ 0) (P : Finset ℕ) (I z 
     apply Int.natCast_dvd_natCast.mp
     exact ⟨z * n - (((∏ r ∈ P, r : ℕ) : ℤ) * I
       - ∑ r ∈ P, ((∏ s ∈ P.erase r, s : ℕ) : ℤ)), by linear_combination hz⟩
-  have hsq : Squarefree n := sqfree_of_dvd_prod P hP n hnM
+  have hsq := (prod_squarefree P hP).squarefree_of_dvd hnM
   obtain ⟨M', hM'⟩ := hnM
   have hMz : ((∏ r ∈ P, r : ℕ) : ℤ) = (n : ℤ) * (M' : ℤ) := by
     exact_mod_cast hM'
