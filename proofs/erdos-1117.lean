@@ -326,22 +326,6 @@ def maxPoints (f : ℂ → ℂ) (r : ℝ) : Set ℂ :=
 def IsMonomial (f : ℂ → ℂ) : Prop :=
   ∃ c : ℂ, ∃ n : ℕ, f = fun z => c * z ^ n
 
-/-- A continuous function attains its maximum modulus on every circle of positive radius. -/
-theorem exists_maximum_on_circle (f : ℂ → ℂ) (hf : Differentiable ℂ f)
-    {r : ℝ} (hr : 0 < r) : ∃ z, z ∈ maxPoints f r := by
-  let s : Set ℂ := Metric.sphere 0 r
-  have hne : s.Nonempty := by
-    refine ⟨(r : ℂ), ?_⟩
-    simp [s, hr.le]
-  obtain ⟨z, hz, hmax⟩ := (isCompact_sphere (0 : ℂ) r).exists_isMaxOn hne
-    (continuous_norm.comp hf.continuous).continuousOn
-  refine ⟨z, ?_⟩
-  refine ⟨?_, ?_⟩
-  · simpa [s] using hz
-  · intro w hw
-    apply hmax
-    simpa [s] using hw
-
 /-- A nonzero entire function factors as a power at the origin times an entire function
 nonvanishing there. -/
 theorem exists_factorization_at_origin (f : ℂ → ℂ) (hf : Differentiable ℂ f)
@@ -396,293 +380,6 @@ theorem exists_factorization_at_origin (f : ℂ → ℂ) (hf : Differentiable �
       simpa [g] using hfactor'.self_of_nhds
     · simp only [g, if_neg hz]
       field_simp [pow_ne_zero m hz]
-
-/-- If an entire function has constant modulus on a positive circle, it is a monomial. -/
-theorem constant_modulus_on_circle_is_monomial (f : ℂ → ℂ) (hf : Differentiable ℂ f)
-    {r : ℝ} (hr : 0 < r)
-    (hmod : ∀ z, ‖z‖ = r → ‖f z‖ = ‖f (r : ℂ)‖) :
-    IsMonomial f := by
-  by_cases hfnz : ∃ z, f z ≠ 0
-  · obtain ⟨m, g, hg, hg0, hfg⟩ := exists_factorization_at_origin f hf hfnz
-    have hrComplex : ‖(r : ℂ)‖ = r := by
-      simp [Real.norm_eq_abs, abs_of_pos hr]
-    have hrank : 1 < Module.rank ℝ ℂ := by
-      rw [Complex.rank_real_complex]
-      norm_num
-    have hSpherePre : IsPreconnected (Metric.sphere (0 : ℂ) r) :=
-      isPreconnected_sphere hrank 0 r
-    have hSphereNontrivial : (Metric.sphere (0 : ℂ) r).Nontrivial := by
-      have hne : (r : ℂ) ≠ -(r : ℂ) := by
-        intro h
-        have h' : r = -r := by exact_mod_cast h
-        linarith
-      refine ⟨(r : ℂ), ?_, -(r : ℂ), ?_, hne⟩ <;>
-        simp [Metric.mem_sphere, dist_eq_norm, hrComplex] <;> positivity
-    have hSphereInf : (Metric.sphere (0 : ℂ) r).Infinite :=
-      hSpherePre.infinite_of_nontrivial hSphereNontrivial
-    obtain ⟨z₀, hz₀, hacc⟩ := hSphereInf.exists_accPt_of_subset_isCompact
-      (isCompact_sphere (0 : ℂ) r) subset_rfl
-    have hz₀norm : ‖z₀‖ = r := by
-      simpa [Metric.mem_sphere, dist_eq_norm] using hz₀
-    have hz₀ne : z₀ ≠ 0 := by
-      intro hz
-      subst z₀
-      have hr0 : r = 0 := by simpa using hz₀norm.symm
-      linarith
-    have hfA : AnalyticOnNhd ℂ f Set.univ := hf.differentiableOn.analyticOnNhd isOpen_univ
-    have hanchor : f (r : ℂ) ≠ 0 := by
-      intro hzero
-      have hfreq : ∃ᶠ z in 𝓝[≠] z₀, f z = 0 := by
-        apply (accPt_iff_frequently_nhdsNE.mp hacc).mono
-        intro z hz
-        have hznorm : ‖z‖ = r := by
-          simpa [Metric.mem_sphere, dist_eq_norm] using hz
-        have hnorm : ‖f z‖ = 0 := by simpa [hzero] using hmod z hznorm
-        exact norm_eq_zero.mp hnorm
-      have hallzero := hfA.eqOn_zero_of_preconnected_of_frequently_eq_zero
-        isPreconnected_univ (Set.mem_univ z₀) hfreq
-      obtain ⟨w, hw⟩ := hfnz
-      exact hw (hallzero (Set.mem_univ w))
-    have hgr : g (r : ℂ) ≠ 0 := by
-      intro hzero
-      apply hanchor
-      rw [hfg]
-      simp [hzero]
-    let C : ℝ := ‖g (r : ℂ)‖
-    have hCpos : 0 < C := by
-      exact norm_pos_iff.mpr hgr
-    have hrpowpos : 0 < r ^ m := pow_pos hr m
-    have hrpowne : r ^ m ≠ 0 := hrpowpos.ne'
-    have hnormfactor (z : ℂ) (hz : ‖z‖ = r) : ‖f z‖ = r ^ m * ‖g z‖ := by
-      calc
-        ‖f z‖ = ‖z ^ m * g z‖ := by rw [hfg z]
-        _ = ‖z ^ m‖ * ‖g z‖ := norm_mul _ _
-        _ = ‖z‖ ^ m * ‖g z‖ := by rw [norm_pow]
-        _ = r ^ m * ‖g z‖ := by rw [hz]
-    have hgnorm (z : ℂ) (hz : ‖z‖ = r) : ‖g z‖ = C := by
-      have hzval := hnormfactor z hz
-      have hrval := hnormfactor (r : ℂ) hrComplex
-      have heq : r ^ m * ‖g z‖ = r ^ m * C :=
-        hzval.symm.trans ((hmod z hz).trans hrval)
-      exact mul_left_cancel₀ hrpowne heq
-    let q : ℂ → ℂ := fun z => g z * conj (g (conj (((r : ℂ) ^ 2) / z)))
-    have hsharp : Differentiable ℂ (fun z : ℂ => conj (g (conj z))) := by
-      intro z
-      have hz : DifferentiableAt ℂ g (conj z) := hg (conj z)
-      simpa [Function.comp_def] using hz.conj_conj
-    have hdiv : DifferentiableOn ℂ (fun z : ℂ => (r : ℂ) ^ 2 / z)
-        ({(0 : ℂ)}ᶜ) := by
-      intro z hz
-      have hz0 : z ≠ 0 := by simpa using hz
-      have hnum : DifferentiableAt ℂ (fun _ : ℂ => (r : ℂ) ^ 2) z := by fun_prop
-      have hden : DifferentiableAt ℂ (fun w : ℂ => w) z := differentiableAt_id
-      exact (hnum.div hden hz0).differentiableWithinAt
-    have hqDiff : DifferentiableOn ℂ q ({(0 : ℂ)}ᶜ) := by
-      dsimp [q]
-      exact hg.differentiableOn.mul
-        (hsharp.differentiableOn.comp hdiv (Set.mapsTo_univ _ _))
-    have hqAnalytic : AnalyticOnNhd ℂ q ({(0 : ℂ)}ᶜ) :=
-      hqDiff.analyticOnNhd isOpen_compl_singleton
-    have hcomplPre : IsPreconnected ({(0 : ℂ)}ᶜ : Set ℂ) :=
-      (isConnected_compl_singleton_of_one_lt_rank hrank (0 : ℂ)).isPreconnected
-    let c : ℂ := (C ^ 2 : ℂ)
-    have hqcircle (z : ℂ) (hz : ‖z‖ = r) : q z = c := by
-      have hzne : z ≠ 0 := by
-        intro h
-        subst z
-        simp at hz
-        linarith
-      have hmul : z * conj z = (r : ℂ) ^ 2 := by
-        rw [Complex.mul_conj', hz]
-      have hinv : (r : ℂ) ^ 2 / z = conj z := by
-        rw [← hmul]
-        field_simp [hzne]
-      dsimp [q, c]
-      rw [hinv]
-      simp only [Complex.conj_conj]
-      rw [Complex.mul_conj', hgnorm z hz]
-    have hcne : c ≠ 0 := by
-      dsimp [c]
-      exact_mod_cast (pow_ne_zero 2 hCpos.ne')
-    have hfreq : ∃ᶠ z in 𝓝[≠] z₀, q z = c := by
-      apply (accPt_iff_frequently_nhdsNE.mp hacc).mono
-      intro z hz
-      have hznorm : ‖z‖ = r := by
-        simpa [Metric.mem_sphere, dist_eq_norm] using hz
-      exact hqcircle z hznorm
-    have hqeq := hqAnalytic.eqOn_of_preconnected_of_frequently_eq
-      analyticOnNhd_const hcomplPre (by simpa using hz₀ne) hfreq
-    have hgNonzero : ∀ z, g z ≠ 0 := by
-      intro z
-      by_cases hz : z = 0
-      · simpa [hz] using hg0
-      · have hqz := hqeq (by simpa using hz)
-        dsimp [q] at hqz
-        intro hzero
-        rw [hzero, zero_mul] at hqz
-        exact hcne hqz.symm
-    have hfront (z : ℂ) (hz : z ∈ frontier (Metric.ball 0 r)) : ‖g z‖ ≤ C := by
-      rw [frontier_ball 0 hr.ne'] at hz
-      have hz' : ‖z‖ = r := by
-        simpa [Metric.mem_sphere, dist_eq_norm] using hz
-      exact (hgnorm z hz').le
-    have hupper (z : ℂ) (hz : z ∈ Metric.ball 0 r) : ‖g z‖ ≤ C :=
-      Complex.norm_le_of_forall_mem_frontier_norm_le Metric.isBounded_ball
-        hg.diffContOnCl hfront (subset_closure hz)
-    have hinvDiff : Differentiable ℂ (fun z : ℂ => (g z)⁻¹) := hg.inv hgNonzero
-    have hinvFront (z : ℂ) (hz : z ∈ frontier (Metric.ball 0 r)) :
-        ‖(g z)⁻¹‖ ≤ C⁻¹ := by
-      rw [frontier_ball 0 hr.ne'] at hz
-      have hz' : ‖z‖ = r := by
-        simpa [Metric.mem_sphere, dist_eq_norm] using hz
-      rw [norm_inv, hgnorm z hz']
-    have hinvUpper (z : ℂ) (hz : z ∈ Metric.ball 0 r) : ‖(g z)⁻¹‖ ≤ C⁻¹ :=
-      Complex.norm_le_of_forall_mem_frontier_norm_le Metric.isBounded_ball
-        hinvDiff.diffContOnCl hinvFront (subset_closure hz)
-    have hcenterUpper : ‖g 0‖ ≤ C := hupper 0 (by simpa [Metric.mem_ball] using hr)
-    have hcenterInv : ‖(g 0)⁻¹‖ ≤ C⁻¹ := hinvUpper 0 (by simpa [Metric.mem_ball] using hr)
-    have hcenterPos : 0 < ‖g 0‖ := norm_pos_iff.mpr (hgNonzero 0)
-    have hcenterLower : C ≤ ‖g 0‖ := by
-      rw [norm_inv] at hcenterInv
-      exact (inv_le_inv₀ hcenterPos hCpos).mp hcenterInv
-    have hcenter : ‖g 0‖ = C := le_antisymm hcenterUpper hcenterLower
-    have hmax : IsMaxOn (norm ∘ g) (Metric.ball 0 r) 0 := by
-      intro z hz
-      change ‖g z‖ ≤ ‖g 0‖
-      exact (hupper z hz).trans_eq hcenter.symm
-    have hgBall : ∀ z ∈ Metric.ball 0 r, g z = g 0 :=
-      Complex.eqOn_of_isPreconnected_of_isMaxOn_norm (convex_ball 0 r).isPreconnected
-        Metric.isOpen_ball hg.differentiableOn (by simpa [Metric.mem_ball] using hr) hmax
-    have hgA : AnalyticOnNhd ℂ g Set.univ := hg.differentiableOn.analyticOnNhd isOpen_univ
-    have hballN : ∀ᶠ z in 𝓝 (0 : ℂ), z ∈ Metric.ball 0 r :=
-      Metric.ball_mem_nhds (0 : ℂ) hr
-    have hball : ∀ᶠ z in 𝓝[≠] (0 : ℂ), z ∈ Metric.ball 0 r :=
-      hballN.filter_mono nhdsWithin_le_nhds
-    have hfreqG : ∃ᶠ z in 𝓝[≠] (0 : ℂ), g z = g 0 :=
-      hball.frequently.mono fun z hz => hgBall z hz
-    have hallG := hgA.eqOn_of_preconnected_of_frequently_eq
-      analyticOnNhd_const isPreconnected_univ (Set.mem_univ (0 : ℂ)) hfreqG
-    refine ⟨g 0, m, ?_⟩
-    funext z
-    rw [hfg z, hallG (Set.mem_univ z)]
-    ring
-  · have hfzero (z : ℂ) : f z = 0 := by
-      by_contra hz
-      exact hfnz ⟨z, hz⟩
-    refine ⟨0, 0, ?_⟩
-    funext w
-    simp [hfzero w]
-
-/-- A non-monomial entire function has only finitely many maximum points on each
-positive circle. -/
-theorem maxPoints_finite (f : ℂ → ℂ) (hf : Differentiable ℂ f)
-    (hnm : ¬ IsMonomial f) {r : ℝ} (hr : 0 < r) : (maxPoints f r).Finite := by
-  by_contra hnotfinite
-  have hinf : (maxPoints f r).Infinite := hnotfinite
-  have hsubset : maxPoints f r ⊆ Metric.sphere (0 : ℂ) r := by
-    intro z hz
-    simpa [Metric.mem_sphere, dist_eq_norm] using hz.1
-  obtain ⟨z₀, hz₀, hacc⟩ := hinf.exists_accPt_of_subset_isCompact
-    (isCompact_sphere (0 : ℂ) r) hsubset
-  have hz₀norm : ‖z₀‖ = r := by
-    simpa [Metric.mem_sphere, dist_eq_norm] using hz₀
-  have hz₀ne : z₀ ≠ 0 := by
-    intro hz
-    subst z₀
-    have hr0 : r = 0 := by simpa using hz₀norm.symm
-    linarith
-  obtain ⟨zM, hzM⟩ := exists_maximum_on_circle f hf hr
-  have hmaxvalue (z : ℂ) (hz : z ∈ maxPoints f r) :
-      ‖f z‖ = ‖f zM‖ := by
-    apply le_antisymm
-    · exact hzM.2 z hz.1
-    · exact hz.2 zM hzM.1
-  let q : ℂ → ℂ := fun z => f z * conj (f (conj (((r : ℂ) ^ 2) / z)))
-  have hsharp : Differentiable ℂ (fun z : ℂ => conj (f (conj z))) := by
-    intro z
-    have hz : DifferentiableAt ℂ f (conj z) := hf (conj z)
-    simpa [Function.comp_def] using hz.conj_conj
-  have hdiv : DifferentiableOn ℂ (fun z : ℂ => (r : ℂ) ^ 2 / z)
-      ({(0 : ℂ)}ᶜ) := by
-    intro z hz
-    have hz0 : z ≠ 0 := by simpa using hz
-    have hnum : DifferentiableAt ℂ (fun _ : ℂ => (r : ℂ) ^ 2) z := by fun_prop
-    have hden : DifferentiableAt ℂ (fun w : ℂ => w) z := differentiableAt_id
-    exact (hnum.div hden hz0).differentiableWithinAt
-  have hqDiff : DifferentiableOn ℂ q ({(0 : ℂ)}ᶜ) := by
-    dsimp [q]
-    exact hf.differentiableOn.mul
-      (hsharp.differentiableOn.comp hdiv (Set.mapsTo_univ _ _))
-  have hqAnalytic : AnalyticOnNhd ℂ q ({(0 : ℂ)}ᶜ) :=
-    hqDiff.analyticOnNhd isOpen_compl_singleton
-  have hrank : 1 < Module.rank ℝ ℂ := by
-    rw [Complex.rank_real_complex]
-    norm_num
-  have hcomplPre : IsPreconnected ({(0 : ℂ)}ᶜ : Set ℂ) :=
-    (isConnected_compl_singleton_of_one_lt_rank hrank (0 : ℂ)).isPreconnected
-  let C : ℝ := ‖f zM‖
-  let c : ℂ := (C ^ 2 : ℂ)
-  have hqcircle (z : ℂ) (hz : ‖z‖ = r) :
-      q z = ((‖f z‖ ^ 2 : ℝ) : ℂ) := by
-    have hzne : z ≠ 0 := by
-      intro h
-      subst z
-      simp at hz
-      linarith
-    have hmul : z * conj z = (r : ℂ) ^ 2 := by
-      rw [Complex.mul_conj', hz]
-    have hinv : (r : ℂ) ^ 2 / z = conj z := by
-      rw [← hmul]
-      field_simp [hzne]
-    dsimp [q]
-    rw [hinv]
-    simp only [Complex.conj_conj]
-    rw [Complex.mul_conj']
-    simp [Complex.normSq_eq_norm_sq]
-  have hfreq : ∃ᶠ z in 𝓝[≠] z₀, q z = c := by
-    apply (accPt_iff_frequently_nhdsNE.mp hacc).mono
-    intro z hz
-    have hzmax : z ∈ maxPoints f r := hz
-    have hznorm : ‖z‖ = r := hzmax.1
-    have hqz := hqcircle z hznorm
-    have hvalue := hmaxvalue z hzmax
-    calc
-      q z = ((‖f z‖ ^ 2 : ℝ) : ℂ) := hqz
-      _ = ((‖f zM‖ ^ 2 : ℝ) : ℂ) := by rw [hvalue]
-      _ = c := by simp [c, C]
-  have hqeq := hqAnalytic.eqOn_of_preconnected_of_frequently_eq
-    analyticOnNhd_const hcomplPre (by simpa using hz₀ne) hfreq
-  have hmod : ∀ z, ‖z‖ = r → ‖f z‖ = ‖f (r : ℂ)‖ := by
-    intro z hz
-    have hqz := hqcircle z hz
-    have hz0 : z ≠ 0 := by
-      intro h
-      have hz0 : z = 0 := by simpa using h
-      subst z
-      simp at hz
-      linarith
-    have hqconst := hqeq (x := z) (by simpa using hz0)
-    have hsquare : ‖f z‖ ^ 2 = ‖f zM‖ ^ 2 := by
-      have hcast : ((‖f z‖ ^ 2 : ℝ) : ℂ) = ((‖f zM‖ ^ 2 : ℝ) : ℂ) := by
-        calc
-          ((‖f z‖ ^ 2 : ℝ) : ℂ) = q z := hqz.symm
-          _ = c := hqconst
-          _ = ((‖f zM‖ ^ 2 : ℝ) : ℂ) := by simp [c, C]
-      exact_mod_cast hcast
-    have hrComplex : ‖(r : ℂ)‖ = r := by
-      simp [Real.norm_eq_abs, abs_of_pos hr]
-    have hqr := hqcircle (r : ℂ) hrComplex
-    have hrne : (r : ℂ) ≠ 0 := by exact_mod_cast hr.ne'
-    have hqcr := hqeq (x := (r : ℂ)) (by simpa using hrne)
-    have hsquareR : ‖f (r : ℂ)‖ ^ 2 = ‖f zM‖ ^ 2 := by
-      have hcast : ((‖f (r : ℂ)‖ ^ 2 : ℝ) : ℂ) = ((‖f zM‖ ^ 2 : ℝ) : ℂ) := by
-        calc
-          ((‖f (r : ℂ)‖ ^ 2 : ℝ) : ℂ) = q (r : ℂ) := hqr.symm
-          _ = c := hqcr
-          _ = ((‖f zM‖ ^ 2 : ℝ) : ℂ) := by simp [c, C]
-      exact_mod_cast hcast
-    nlinarith [norm_nonneg (f z), norm_nonneg (f (r : ℂ)), norm_nonneg (f zM)]
-  exact hnm (constant_modulus_on_circle_is_monomial f hf hr hmod)
 
 end MaxModulusPoints.Liminf
 
@@ -1654,7 +1351,7 @@ private lemma reflectedLogDerivative_deriv_ne_zero_of_not_common_critical
   apply hnot
   exact Or.inr hmem
 
-private lemma logarithmicValue_eq_coe_finiteLogDerivative {f : ℂ → ℂ}
+private lemma zz01 {f : ℂ → ℂ}
     (d : NormalizedFunction f) {z : ℂ} (hgz : d.g z ≠ 0) :
     logarithmicValue d.multiplicity d.g z = (finiteLogDerivative d z : OnePoint ℂ) := by
   simp [logarithmicValue, finiteLogDerivative, hgz]
@@ -1667,7 +1364,7 @@ private noncomputable def finiteLogDerivativeLevelSet {f : ℂ → ℂ}
     (d : NormalizedFunction f) (q : ℂ) : Set ℂ :=
   {z | finiteLogDerivative d z = q ∧ d.g z ≠ 0}
 
-private lemma finiteLogDerivativeLevelNumerator_differentiable {f : ℂ → ℂ}
+private lemma zz03 {f : ℂ → ℂ}
     (d : NormalizedFunction f) (q : ℂ) :
     Differentiable ℂ (finiteLogDerivativeLevelNumerator d q) := by
   have hfirst : Differentiable ℂ (fun z : ℂ => z * deriv d.g z) :=
@@ -1691,7 +1388,7 @@ private lemma finiteLogDerivativeLevelSet_countable {f : ℂ → ℂ}
     (d : NormalizedFunction f) {q : ℂ} (hq : q ≠ (d.multiplicity : ℂ)) :
     (finiteLogDerivativeLevelSet d q).Countable := by
   have hzeros := countable_zeros_of_entire_nonzero
-    (finiteLogDerivativeLevelNumerator_differentiable d q)
+    (zz03 d q)
     (finiteLogDerivativeLevelNumerator_not_zero d hq)
   apply hzeros.mono
   intro z hz
@@ -1704,7 +1401,7 @@ private lemma finiteLogDerivativeLevelSet_countable {f : ℂ → ℂ}
   rw [hmul]
   ring
 
-private lemma logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet
+private lemma zz00
     {f : ℂ → ℂ} (d : NormalizedFunction f) {q z : ℂ} :
     logarithmicValue d.multiplicity d.g z = (q : OnePoint ℂ) ↔
       z ∈ finiteLogDerivativeLevelSet d q := by
@@ -1717,14 +1414,14 @@ private lemma logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet
       exact (OnePoint.infty_ne_coe q) hbad
     change finiteLogDerivative d z = q ∧ d.g z ≠ 0
     refine ⟨?_, hgz⟩
-    have hfinite := logarithmicValue_eq_coe_finiteLogDerivative d hgz
+    have hfinite := zz01 d hgz
     have heq : (finiteLogDerivative d z : OnePoint ℂ) = (q : OnePoint ℂ) := by
       rw [← hfinite]
       exact h
     exact OnePoint.coe_eq_coe.mp heq
   · change finiteLogDerivative d z = q ∧ d.g z ≠ 0 → _
     rintro ⟨hval, hgz⟩
-    rw [logarithmicValue_eq_coe_finiteLogDerivative d hgz, OnePoint.coe_eq_coe]
+    rw [zz01 d hgz, OnePoint.coe_eq_coe]
     exact hval
 
 private lemma exists_ball_avoiding_level_value {f : ℂ → ℂ}
@@ -1907,8 +1604,8 @@ private lemma physicalFiber_locally_in_source {f : ℂ → ℂ}
     intro s' hs' q' hq' v hv
     rcases v with ⟨z, w⟩
     rcases hv with ⟨hprod, hzval, hwval⟩
-    have hzlevel := (logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet d).mp hzval
-    have hwlevel := (logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet e).mp hwval
+    have hzlevel := (zz00 d).mp hzval
+    have hwlevel := (zz00 e).mp hwval
     rcases hzlevel with ⟨hAz, hgz⟩
     rcases hwlevel with ⟨hBw, hgw⟩
     have hsDist : dist s' s < rs := by simpa [U₀] using hs'
@@ -1987,11 +1684,11 @@ private lemma physicalFiber_locally_in_source {f : ℂ → ℂ}
     have hznonzero : d.g v.1 ≠ 0 := hXznonzero v.1 hvD.1
     have hwnonzero : e.g v.2 ≠ 0 := hXwnonzero v.2 hvD.2
     have hzlog : logarithmicValue d.multiplicity d.g v.1 = (q : OnePoint ℂ) := by
-      rw [logarithmicValue_eq_coe_finiteLogDerivative d hznonzero]
+      rw [zz01 d hznonzero]
       exact congrArg (fun x : ℂ => (x : OnePoint ℂ)) hΦeq.2
     have hwlog : logarithmicValue d.multiplicity (reflected d.g) v.2 = (q : OnePoint ℂ) := by
       change logarithmicValue e.multiplicity e.g v.2 = (q : OnePoint ℂ)
-      rw [logarithmicValue_eq_coe_finiteLogDerivative e hwnonzero]
+      rw [zz01 e hwnonzero]
       exact congrArg (fun x : ℂ => (x : OnePoint ℂ)) hBq
     have hvfiber : v ∈ physicalFiber d s (q : OnePoint ℂ) :=
       ⟨hΦeq.1, hzlog, hwlog⟩
@@ -2041,20 +1738,6 @@ private lemma physicalFiber_locally_in_source {f : ℂ → ℂ}
     rcases hv with ⟨hprod, _, _⟩
     exact Prod.ext hprod hcoords.2.1
   exact (hU'W'sub ⟨hs', hq'⟩) ⟨v, hvBad, hΦeq⟩
-
-private lemma physicalFiber_countable_of_value_ne_multiplicity {f : ℂ → ℂ}
-    (d : NormalizedFunction f) (s q : ℂ) (hq : q ≠ (d.multiplicity : ℂ)) :
-    (physicalFiber d s (q : OnePoint ℂ)).Countable := by
-  have hleft := finiteLogDerivativeLevelSet_countable d hq
-  have hright := finiteLogDerivativeLevelSet_countable (reflectedNormalized d) hq
-  have hprod : (finiteLogDerivativeLevelSet d q ×ˢ
-      finiteLogDerivativeLevelSet (reflectedNormalized d) q).Countable := hleft.prod hright
-  apply hprod.mono
-  rintro ⟨z, w⟩ ⟨_, hz, hw⟩
-  change z ∈ finiteLogDerivativeLevelSet d q ∧
-    w ∈ finiteLogDerivativeLevelSet (reflectedNormalized d) q
-  · exact ⟨(logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet d).mp hz,
-      (logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet (reflectedNormalized d)).mp hw⟩
 
 private noncomputable def criticalFiberProductsAt {f : ℂ → ℂ}
     (d : NormalizedFunction f) (q : ℂ) : Set ℂ :=
@@ -2113,7 +1796,7 @@ private lemma physicalFiber_finite_of_value_ne_multiplicity {f : ℂ → ℂ}
   let T : Set ℂ := K ∩ {z | finiteLogDerivativeLevelNumerator d q z = 0}
   have hTdiscrete : IsDiscrete T := by
     have hzeros := zeroSet_isDiscrete_of_entire_nonzero
-      (finiteLogDerivativeLevelNumerator_differentiable d q)
+      (zz03 d q)
       (finiteLogDerivativeLevelNumerator_not_zero d hq)
     rw [isDiscrete_iff_forall_mem_exists_isOpen] at hzeros ⊢
     intro z hz
@@ -2133,7 +1816,7 @@ private lemma physicalFiber_finite_of_value_ne_multiplicity {f : ℂ → ℂ}
       rw [← hUeq] at hzSingle
       exact ⟨hzSingle.1, hz⟩
   have hzerosClosed : IsClosed {z | finiteLogDerivativeLevelNumerator d q z = 0} :=
-    isClosed_eq (finiteLogDerivativeLevelNumerator_differentiable d q).continuous continuous_const
+    isClosed_eq (zz03 d q).continuous continuous_const
   have hTcompact : IsCompact T := by
     exact hKcompact.inter_right hzerosClosed
   have hTfinite : T.Finite := hTcompact.finite hTdiscrete
@@ -2142,9 +1825,9 @@ private lemma physicalFiber_finite_of_value_ne_multiplicity {f : ℂ → ℂ}
     rintro x ⟨⟨z, w⟩, hv, rfl⟩
     rcases hv with ⟨hprod, hzval, hwval⟩
     have hzlevel : z ∈ finiteLogDerivativeLevelSet d q :=
-      (logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet d).mp hzval
+      (zz00 d).mp hzval
     have hwlevel : w ∈ finiteLogDerivativeLevelSet (reflectedNormalized d) q :=
-      (logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet (reflectedNormalized d)).mp hwval
+      (zz00 (reflectedNormalized d)).mp hwval
     have hznot : z ∉ Metric.ball (0 : ℂ) δA := by
       intro hzball
       exact (hAavoid z hzball) hzlevel.1
@@ -2316,8 +1999,8 @@ private lemma exists_selected_product_chart_at_fiber_point {f : ℂ → ℂ}
       v.2 ∈ (reflectedInverseChartAt d i.2).U ∧ q ∈ productChartDomain d i ∧
       productChartValue d i q = s := by
   rcases hv with ⟨hprod, hzval, hwval⟩
-  have hzlevel := (logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet d).mp hzval
-  have hwlevel := (logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet
+  have hzlevel := (zz00 d).mp hzval
+  have hwlevel := (zz00
     (reflectedNormalized d)).mp hwval
   rcases hzlevel with ⟨hAq, hgz⟩
   rcases hwlevel with ⟨hBq, hgw⟩
@@ -2589,10 +2272,10 @@ private lemma regularTarget_of_product_not_exceptional {f : ℂ → ℂ}
       rcases hv with ⟨hprod, hzval, hwval⟩
       have hAz : A v.1 = q' := by
         simpa [A] using
-          ((logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet d).mp hzval).1
+          ((zz00 d).mp hzval).1
       have hBw : B v.2 = q' := by
         simpa [B] using
-          ((logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet e).mp hwval).1
+          ((zz00 e).mp hwval).1
       have hqdom : q' ∈ productChartDomain d i := by
         have hqA : q' ∈ (forwardInverseChartAt d i.1).W := by
           have h := (forwardInverseChartAt d i.1).mapsToFunction hzUi
@@ -2639,11 +2322,11 @@ private lemma regularTarget_of_product_not_exceptional {f : ℂ → ℂ}
           simp [B, finiteLogDerivative, hzero, heMultiplicity]
         exact (hWbaseNeMultiplicity q' hq'.1.1) (hBw.symm.trans hBm)
       have hzlog : logarithmicValue d.multiplicity d.g z = (q' : OnePoint ℂ) := by
-        rw [logarithmicValue_eq_coe_finiteLogDerivative d hznonzero]
+        rw [zz01 d hznonzero]
         exact congrArg (fun x : ℂ => (x : OnePoint ℂ)) hAz
       have hwlog : logarithmicValue d.multiplicity (reflected d.g) w = (q' : OnePoint ℂ) := by
         change logarithmicValue e.multiplicity e.g w = (q' : OnePoint ℂ)
-        rw [logarithmicValue_eq_coe_finiteLogDerivative e hwnonzero]
+        rw [zz01 e hwnonzero]
         exact congrArg (fun x : ℂ => (x : OnePoint ℂ)) hBw
       have hprod : z * w = s' := by
         calc
@@ -2698,9 +2381,9 @@ theorem exceptional_radii_proof {f : ℂ → ℂ} (d : NormalizedFunction f) :
     rcases hfiber with ⟨v, hv⟩
     rcases hv with ⟨hprod, hzval, hwval⟩
     have hzlevel :=
-      (logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet d).mp hzval
+      (zz00 d).mp hzval
     have hwlevel :=
-      (logarithmicValue_eq_coe_iff_finiteLogDerivativeLevelSet (reflectedNormalized d)).mp hwval
+      (zz00 (reflectedNormalized d)).mp hwval
     have hpairs : v ∈
         finiteLogDerivativeLevelSet d (q : ℂ) ×ˢ
           finiteLogDerivativeLevelSet (reflectedNormalized d) (q : ℂ) :=
@@ -4064,15 +3747,6 @@ theorem not_eventually_constant_finiteLogarithmicValue {g : ℂ → ℂ} (hg : E
   filter_upwards [hconstant, (hg a).continuousAt.eventually (isOpen_ne.mem_nhds hga)] with z hz hgz
   exact (logarithmicEquation_eq_zero_iff m _ hgz).mpr hz
 
-/-- Every finite actual value has an analytic power coordinate with inverse. -/
-theorem exists_finite_power_coordinate {f : ℂ → ℂ} (d : NormalizedFunction f)
-    {a : ℂ} (hga : d.g a ≠ 0) :
-    Nonempty (LocalPowerCoordinate (finiteLogarithmicValue d.multiplicity d.g) a) := by
-  exact exists_local_power_coordinate_with_inverse
-    (analyticAt_finiteLogarithmicValue d.entire d.multiplicity hga)
-    (not_eventually_constant_finiteLogarithmicValue d.entire d.at_zero d.nonconstant
-      d.multiplicity hga)
-
 end MaxModulusPoints.FiberContinuation
 
 end
@@ -4385,7 +4059,7 @@ theorem exists_common_power {ι : Type u} [Finite ι] (n : ι → ℕ)
 
 /-- The exact local inverse-root family also enumerates the actual spherical
 values when an injective value chart represents the analytic germ. -/
-theorem exists_exact_spherical_inverse_family {h : ℂ → ℂ} {a : ℂ}
+theorem zz04 {h : ℂ → ℂ} {a : ℂ}
     (c : LocalPowerCoordinate h a) (hzero : h a = 0)
     (A : ℂ → OnePoint ℂ) (p : OnePoint ℂ)
     (hrep : ∀ᶠ z in 𝓝 a, A z = centeredValue p (h z))
@@ -4502,9 +4176,9 @@ theorem exists_common_power_family {f : ℂ → ℂ} (d : NormalizedFunction f)
   choose k hkpos hkN using hcommon
   have hNA (i : I) : N = k (i, true) * (cA i).order := by simpa [orders] using hkN (i, true)
   have hNB (i : I) : N = k (i, false) * (cB i).order := by simpa [orders] using hkN (i, false)
-  have hAfamily (i : I) := exists_exact_spherical_inverse_family (cA i) (hcA0 i)
+  have hAfamily (i : I) := zz04 (cA i) (hcA0 i)
     (logarithmicValue d.multiplicity d.g) p (hcArep i) (hkpos (i, true))
-  have hBfamily (i : I) := exists_exact_spherical_inverse_family (cB i) (hcB0 i)
+  have hBfamily (i : I) := zz04 (cB i) (hcB0 i)
     (logarithmicValue d.multiplicity (reflected d.g)) p (hcBrep i) (hkpos (i, false))
   choose UA δA hUA haA hδA hexactA using hAfamily
   choose UB δB hUB haB hδB hexactB using hBfamily
@@ -4788,7 +4462,7 @@ theorem isOpen_centeredValue_image_ball (p : OnePoint ℂ) {r : ℝ} (hr : 0 < r
     simpa only [image_image, Function.comp_def] using hopen
 
 /-- Every target in the matched value window has a parameter root in the disk. -/
-theorem exists_parameter_in_matched_window (p : OnePoint ℂ) {N : ℕ} (hN : 0 < N)
+theorem zz02 (p : OnePoint ℂ) {N : ℕ} (hN : 0 < N)
     {δ : ℝ} (hδ : 0 < δ) {q : OnePoint ℂ}
     (hq : q ∈ centeredValue p '' ball (0 : ℂ) (δ ^ N)) :
     ∃ t ∈ ball (0 : ℂ) δ, centeredValue p (t ^ N) = q := by
@@ -4913,7 +4587,7 @@ theorem exists_exact_local_image_cover {r : ℝ} (hr : 0 < r) :
     ⟨hsU, 0, mem_ball_self (pow_pos hδ _), centeredValue_zero p⟩
   have hWsub : W ⊆ C.neighborhood := by
     intro y hy
-    obtain ⟨t, ht, htarget⟩ := exists_parameter_in_matched_window p C.exponent_pos hδ hy.2
+    obtain ⟨t, ht, htarget⟩ := zz02 p C.exponent_pos hδ hy.2
     apply hUV
     exact ⟨hy.1, htarget ▸ (hsmall (ball_subset_ball hδη ht)).2⟩
   have hrawW (i : C.index) (t : ℂ) (ht : t ∈ ball 0 δ) : C.rawTarget i t ∈ W := by
@@ -4928,7 +4602,7 @@ theorem exists_exact_local_image_cover {r : ℝ} (hr : 0 < r) :
   · ext y
     constructor
     · rintro ⟨⟨v, hv⟩, hy⟩
-      obtain ⟨t, ht, hvalue⟩ := exists_parameter_in_matched_window p C.exponent_pos hδ hy.2
+      obtain ⟨t, ht, hvalue⟩ := zz02 p C.exponent_pos hδ hy.2
       obtain ⟨i, hi⟩ := C.capture y (hWsub hy) t (ball_subset_ball hδC ht) hvalue v hv
       refine mem_iUnion.mpr ⟨i, t, ht, ?_⟩
       apply Prod.ext
@@ -4997,7 +4671,7 @@ theorem closure_rawBranchUnion_inter_valueCylinder_subset {δ : ℝ} (hδ : 0 < 
         C.rawBranchUnion J δ := by
   letI := C.finite_index
   intro y hy
-  obtain ⟨t₀, ht₀, hvalue⟩ := exists_parameter_in_matched_window p C.exponent_pos hδ hy.2
+  obtain ⟨t₀, ht₀, hvalue⟩ := zz02 p C.exponent_pos hδ hy.2
   have ht₀δ : ‖t₀‖ < δ := by simpa using ht₀
   obtain ⟨τ, hτlo, hτδ⟩ := exists_between ht₀δ
   have hτ : 0 < τ := (norm_nonneg _).trans_lt hτlo
@@ -6117,9 +5791,9 @@ theorem exists_compact_power_family {f : ℂ → ℂ} (d : NormalizedFunction f)
   choose k hkpos hkN using hcommon
   have hNA (i : I) : N = k (i, true) * (cA i).order := by simpa [orders] using hkN (i, true)
   have hNB (i : I) : N = k (i, false) * (cB i).order := by simpa [orders] using hkN (i, false)
-  have hAfamily (i : I) := exists_exact_spherical_inverse_family (cA i) (hcA0 i)
+  have hAfamily (i : I) := zz04 (cA i) (hcA0 i)
     (logarithmicValue d.multiplicity d.g) p (hcArep i) (hkpos (i, true))
-  have hBfamily (i : I) := exists_exact_spherical_inverse_family (cB i) (hcB0 i)
+  have hBfamily (i : I) := zz04 (cB i) (hcB0 i)
     (logarithmicValue d.multiplicity (reflected d.g)) p (hcBrep i) (hkpos (i, false))
   choose UA δA hUA haA hδA hexactA using hAfamily
   choose UB δB hUB haB hδB hexactB using hBfamily
@@ -6254,7 +5928,7 @@ theorem closure_rawBranchUnion_inter_valueCylinder_subset {δ : ℝ} (hδ : 0 < 
         C.rawBranchUnion J δ := by
   letI := C.finite_index
   intro y hy
-  obtain ⟨t₀, ht₀, hvalue⟩ := exists_parameter_in_matched_window p C.exponent_pos hδ hy.2
+  obtain ⟨t₀, ht₀, hvalue⟩ := zz02 p C.exponent_pos hδ hy.2
   have ht₀δ : ‖t₀‖ < δ := by simpa using ht₀
   obtain ⟨τ, hτlo, hτδ⟩ := exists_between ht₀δ
   have hτ : 0 < τ := (norm_nonneg _).trans_lt hτlo
@@ -6355,7 +6029,7 @@ theorem exists_high_closure_cover (L : ℕ) (hs : s ≠ 0)
     ⟨hsU, 0, mem_ball_self (pow_pos hδ _), centeredValue_zero p⟩
   have hWsub : W ⊆ C.neighborhood := by
     intro y hy
-    obtain ⟨t, ht, htarget⟩ := exists_parameter_in_matched_window p C.exponent_pos hδ hy.2
+    obtain ⟨t, ht, htarget⟩ := zz02 p C.exponent_pos hδ hy.2
     exact hUV ⟨hy.1.1, htarget ▸ (hsmall (ball_subset_ball hδη ht)).2⟩
   have hanalytic : ∀ i, AnalyticOnNhd ℂ (C.pair i) (ball 0 δ) :=
     fun i t ht => ((hsmall (ball_subset_ball hδη ht)).1 i).2
@@ -6368,7 +6042,7 @@ theorem exists_high_closure_cover (L : ℕ) (hs : s ≠ 0)
   have hhigh : highRegularTargets d L ∩ W ⊆ C.rawBranchUnion univ δ := by
     rintro y ⟨hyhigh, hyW⟩
     obtain ⟨v, hv⟩ := hsurvive y hyhigh hyW.1.2.1
-    obtain ⟨t, ht, hvalue⟩ := exists_parameter_in_matched_window p C.exponent_pos hδ hyW.2
+    obtain ⟨t, ht, hvalue⟩ := zz02 p C.exponent_pos hδ hyW.2
     obtain ⟨i, hi⟩ := C.capture y (hWsub hyW) t (ball_subset_ball hδC ht) hvalue v hv
     refine mem_iUnion.mpr ⟨⟨i, mem_univ i⟩, t, ht, ?_⟩
     apply Prod.ext
@@ -6653,7 +6327,7 @@ theorem eventually_graph_mem_high {f : ℂ → ℂ} {d : NormalizedFunction f}
     · simpa only [mem_ball, dist_zero_right, dist_eq_norm, sub_zero] using hq'
     · simp [centeredValue]
   obtain ⟨t, ht, htarget⟩ :=
-    exists_parameter_in_matched_window (q : OnePoint ℂ) B.exponent_pos hδ hvalue
+    zz02 (q : OnePoint ℂ) B.exponent_pos hδ hvalue
   have hfinite : q + t ^ B.exponent = q' := by simpa [centeredValue] using htarget
   have hprod : P t = ψ q' := by simpa only [hfinite] using (hsmall ht).2
   have hhigh := B.high t (hsmall ht).1
