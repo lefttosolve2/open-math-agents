@@ -1,25 +1,25 @@
 import OMAStatements.S_mo_282556
 import Mathlib
 open OMA.S_mo_282556
-private abbrev H := Multiplicative (ZMod 2 × ZMod 2)
-private abbrev K := Multiplicative (ZMod 2)
-private abbrev G := Equiv.Perm (ZMod 2 × ZMod 2)
-private def i : H →* G where
+abbrev H := Multiplicative (ZMod 2 × ZMod 2)
+abbrev K := Multiplicative (ZMod 2)
+abbrev G := Equiv.Perm (ZMod 2 × ZMod 2)
+def i : H →* G where
   toFun h := Equiv.addLeft h.toAdd
   map_one' := by decide
   map_mul' := by decide
-private def j : K →* G where
+def j : K →* G where
   toFun k := Equiv.addLeft (0,k.toAdd)
   map_one' := by decide
   map_mul' := by decide
-private def a : Char H where
+def a : Char H where
   toFun h := Multiplicative.ofAdd h.toAdd.1
   map_one' := by decide
   map_mul' := by decide
-private def s : G := Equiv.prodComm _ _
-private def x : H := Multiplicative.ofAdd (1,0)
-private def y : H := Multiplicative.ofAdd (0,1)
-private theorem bad (c : Char G) : a ≠ c.comp i := by
+def s : G := Equiv.prodComm _ _
+def x : H := Multiplicative.ofAdd (1,0)
+def y : H := Multiplicative.ofAdd (0,1)
+theorem bad (c : Char G) : a ≠ c.comp i := by
   intro e
   have h : s * i x = i y * s := by decide
   have f := congrArg c h
@@ -29,7 +29,7 @@ private theorem bad (c : Char G) : a ≠ c.comp i := by
   change (c.comp i) x = (c.comp i) y at eq
   rw [← e] at eq
   exact (by decide : a x ≠ a y) eq
-private theorem inv (u v : Sum (Char H) (Char K)) (e : Relation.EqvGen (Edge i j) u v) : (u = .inl a ↔ v = .inl a) := by
+theorem inv (u v : Sum (Char H) (Char K)) (e : Relation.EqvGen (Edge i j) u v) : (u = .inl a ↔ v = .inl a) := by
   induction e with
   | rel u v h =>
     obtain ⟨c,rfl,rfl⟩ := h
