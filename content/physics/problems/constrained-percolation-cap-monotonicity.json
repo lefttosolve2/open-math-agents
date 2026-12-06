@@ -1,0 +1,24 @@
+{
+  "id": "constrained-percolation-cap-monotonicity",
+  "title": "Does raising the degree cap lower the critical time for constrained percolation?",
+  "statement": "Fix an integer $d\\ge3$. Give each unordered nearest-neighbor edge $e$ of $\\mathbb Z^d$ an independent uniform clock $U_e$ on $[0,1]$. For a fixed integer cap $1\\le k\\le 2d$, start with all edges closed. At its clock time, an edge opens permanently if both endpoints are incident to fewer than $k$ already open edges. A failed edge stays closed.\n\nOn the probability-one event of distinct clocks and no infinite strictly decreasing chain of clocks on consecutive incident edges, determine each edge's status recursively from the earlier incident edges. Let $\\theta_{d,k}(t)$ be the product-law probability that the origin belongs to an infinite component of edges open by time $t$. Set $t_c(d,k)=\\inf\\{t\\in[0,1]:\\theta_{d,k}(t)>0\\}$, with $\\inf\\varnothing=+\\infty$.\n\nIs $t_c(d,\\ell)\\le t_c(d,k)$ for every $d\\ge3$ and every pair of integer caps $1\\le k\\le\\ell\\le 2d$?",
+  "why_open": "Hartarsky and de Lima, *Weakly constrained-degree percolation on the hypercubic lattice* (2022), Conjecture 4.2, ask whether “the function $t_c^\\kappa(d)$ is non-increasing in $\\kappa$” for all $d\\ge3$. Do Amaral, Atman and de Lima give numerical evidence in dimensions three and four. The October 2026 revision of Hartarsky and Silva proves exponential decay below the critical time at a fixed cap. I found no result comparing the critical times for all pairs of caps.",
+  "references": [
+    "https://doi.org/10.1016/j.spa.2022.08.001",
+    "https://arxiv.org/html/2010.08955#S4",
+    "https://arxiv.org/abs/2006.14533",
+    "https://arxiv.org/html/2509.16162v3#S1.SS2"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib. Define the clock law as a countable product of Lebesgue measures restricted to the unit interval. Express the acceptance rule using the strictly earlier accepted edges at each endpoint, and express origin connectivity by finite paths. Use extended nonnegative reals for the threshold so an empty set of percolating times has infimum infinity. Check the inequality for all stated dimensions and caps, or check its negation.",
+  "authors": [
+    "Ivailo Hartarsky",
+    "Bernardo N. B. de Lima"
+  ],
+  "year": 2022,
+  "proposer": "rpinho"
+}
