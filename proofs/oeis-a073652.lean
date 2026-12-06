@@ -178,11 +178,10 @@ lemma powers_in {base m : ℕ} (rs : List ℕ)
     simpa only [Nat.add_succ, pow_succ, Nat.mod_mul_mod] using closed _ ih
 
 lemma separate {A B q m : ℕ} (us vs : List ℕ)
-    (h₁ : 2 ^ 2 % m ∈ us) (h₂ : ∀ r ∈ us, r * 2 % m ∈ us)
-    (h₃ : q ^ 2 % m ∈ vs) (h₄ : ∀ r ∈ vs, r * q % m ∈ vs)
-    (h₅ : ∀ u ∈ us, ∀ v ∈ vs, (u + A) % m ≠ (v + B) % m)
-    (a b : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) : 2 ^ a + A ≠ q ^ b + B := by
-  intro h
+    (a b : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (h : 2 ^ a + A = q ^ b + B)
+    (h₁ : 2 ^ 2 % m ∈ us := by decide) (h₂ : ∀ r ∈ us, r * 2 % m ∈ us := by decide)
+    (h₃ : q ^ 2 % m ∈ vs := by decide) (h₄ : ∀ r ∈ vs, r * q % m ∈ vs := by decide)
+    (h₅ : ∀ u ∈ us, ∀ v ∈ vs, (u + A) % m ≠ (v + B) % m := by decide) : False := by
   apply h₅ _ (powers_in us h₁ h₂ a ha) _ (powers_in vs h₃ h₄ b hb)
   simpa only [Nat.mod_add_mod] using congrArg (fun t => t % m) h
 
@@ -195,10 +194,10 @@ lemma period {q L a : ℕ} (hp : 2^L ≡ 1 [MOD q]) :
     _ = 2^(a%L) := by simp
 
 -- Reduce the exponent modulo L, then use primality to identify the base.
-lemma cover {A B L : ℕ} (qs : List ℕ) (hL : 0 < L)
-    (prime_period : ∀ q ∈ qs, q.Prime ∧ 2^L ≡ 1 [MOD q])
-    (table : ∀ i : Fin L, qs.any (fun q => decide ((2^(i:ℕ)+A) % q = B % q)) = true)
-    {a b q : ℕ} (hq : q.Prime) (eqn : 2^a + A = q^b + B) : q ∈ qs := by
+lemma cover {A B L : ℕ} (qs : List ℕ) {a b q : ℕ} (hq : q.Prime) (eqn : 2^a + A = q^b + B)
+    (hL : 0 < L := by decide) (prime_period : ∀ q ∈ qs, q.Prime ∧ 2^L ≡ 1 [MOD q] := by decide)
+    (table : ∀ i : Fin L, qs.any (fun q => decide ((2^(i:ℕ)+A) % q = B % q)) = true := by decide) :
+    q ∈ qs := by
   obtain ⟨v, hv, h⟩ := List.any_eq_true.mp (table ⟨a%L, Nat.mod_lt _ hL⟩)
   have hm : 2^(a%L)+A ≡ B [MOD v] := of_decide_eq_true h
   have ht : 2^a+A ≡ B [MOD v] := ((period (prime_period v hv).2).add_right A).trans hm
@@ -214,24 +213,12 @@ lemma no_plus (a b q : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hq : q.Prime) :
     2 ^ a + P ≠ q ^ b + 0 := by
   intro h
   have hv := cover (L := 48) (A := P) (B := 0)
-    [3, 5, 17, 257, 13, 97, 241]
-    (by decide) (by decide) (by decide) hq h
+    [3, 5, 17, 257, 13, 97, 241] hq h
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
   rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact separate (m := 24) [4, 8, 16] [3, 9]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 4) [0] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 4) [0] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 4) [0] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 3) [1, 2] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 3) [1, 2] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 3) [1, 2] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
+  · exact separate (m := 24) [4, 8, 16] [3, 9] a b ha hb h
+  iterate 3 exact separate (m := 4) [0] [1] a b ha hb h
+  iterate 3 exact separate (m := 3) [1, 2] [1] a b ha hb h
 
 set_option maxRecDepth 16384 in
 set_option maxHeartbeats 4000000 in
@@ -239,34 +226,18 @@ lemma no_minus (a b q : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) (hq : q.Prime) :
     2 ^ a + 0 ≠ q ^ b + P := by
   intro h
   have hv := cover (L := 180) (A := 0) (B := P)
-    [3, 7, 11, 31, 19, 73, 151, 331, 41, 37, 61, 109]
-    (by decide) (by decide) (by decide) hq h
+    [3, 7, 11, 31, 19, 73, 151, 331, 41, 37, 61, 109] hq h
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
   rcases hv with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact separate (m := 60) [4, 8, 16, 32] [3, 9, 21, 27]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 85) [1, 2, 4, 8, 16, 32, 43, 64] [1, 3, 7, 9, 16, 19, 21, 27, 48, 49, 57, 59, 62, 63, 73, 81]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 5) [1, 2, 3, 4] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 5) [1, 2, 3, 4] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 20) [4, 8, 12, 16] [1, 19]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 63) [1, 2, 4, 8, 16, 32] [1, 10, 19, 37, 46, 55]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 5) [1, 2, 3, 4] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 5) [1, 2, 3, 4] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 5) [1, 2, 3, 4] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 31) [1, 2, 4, 8, 16] [1, 5, 6, 25, 26, 30]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 5) [1, 2, 3, 4] [1]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
-  · exact separate (m := 40) [4, 8, 16, 24, 32] [1, 29]
-      (by decide) (by decide) (by decide) (by decide) (by decide) a b ha hb h
+  · exact separate (m := 60) [4, 8, 16, 32] [3, 9, 21, 27] a b ha hb h
+  · exact separate (m := 85) [1, 2, 4, 8, 16, 32, 43, 64] [1, 3, 7, 9, 16, 19, 21, 27, 48, 49, 57, 59, 62, 63, 73, 81] a b ha hb h
+  iterate 2 exact separate (m := 5) [1, 2, 3, 4] [1] a b ha hb h
+  · exact separate (m := 20) [4, 8, 12, 16] [1, 19] a b ha hb h
+  · exact separate (m := 63) [1, 2, 4, 8, 16, 32] [1, 10, 19, 37, 46, 55] a b ha hb h
+  iterate 3 exact separate (m := 5) [1, 2, 3, 4] [1] a b ha hb h
+  · exact separate (m := 31) [1, 2, 4, 8, 16] [1, 5, 6, 25, 26, 30] a b ha hb h
+  · exact separate (m := 5) [1, 2, 3, 4] [1] a b ha hb h
+  · exact separate (m := 40) [4, 8, 16, 24, 32] [1, 29] a b ha hb h
 
 end OMA.A073652Certificate
 

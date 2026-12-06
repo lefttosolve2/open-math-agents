@@ -54,9 +54,9 @@ private theorem mem_of_prime_dvd_prod {q : ℕ} (hq : q.Prime) :
 /-- Lucas's test with a complete list of the prime factors of p - 1. -/
 private theorem prime_of_lucas_certificate (p b fuel : ℕ) (factors : List ℕ)
     (hprime : ∀ q ∈ factors, Nat.Prime q)
-    (hprod : factors.prod = p - 1) (hfuel : p - 1 < 2 ^ fuel)
-    (hfull : modPow p fuel b (p - 1) 1 % p = 1 % p)
-    (hproper : ∀ q ∈ factors, modPow p fuel b ((p - 1) / q) 1 % p ≠ 1 % p) :
+    (hprod : factors.prod = p - 1 := by decide) (hfuel : p - 1 < 2 ^ fuel := by decide)
+    (hfull : modPow p fuel b (p - 1) 1 % p = 1 % p := by decide)
+    (hproper : ∀ q ∈ factors, modPow p fuel b ((p - 1) / q) 1 % p ≠ 1 % p := by decide) :
     p.Prime := by
   refine lucas_primality p (b : ZMod p) ?_ ?_
   · have heq := modPow_cast p fuel b (p - 1) 1 hfuel
@@ -128,7 +128,7 @@ private theorem emax_mul_of_coprime {x y : ℕ} (hxy : x.Coprime y) :
       omega
 
 private theorem emax_mul_prime_pow {m p k : ℕ} (hp : p.Prime)
-    (hc : (p ^ k).Coprime m) : emax (p ^ k * m) = max k (emax m) := by
+    (hc : (p ^ k).Coprime m := by decide) : emax (p ^ k * m) = max k (emax m) := by
   rw [emax_mul_of_coprime hc, emax_prime_pow hp]
 
 -- The large primes and their recursive Lucas certificates.
@@ -136,198 +136,177 @@ private theorem emax_mul_prime_pow {m p k : ℕ} (hp : p.Prime)
 private theorem prime_10177 : Nat.Prime 10177 :=
   prime_of_lucas_certificate 10177 7 14 [2, 2, 2, 2, 2, 2, 3, 53]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_11437 : Nat.Prime 11437 :=
   prime_of_lucas_certificate 11437 2 14 [2, 2, 3, 953]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_30367 : Nat.Prime 30367 :=
   prime_of_lucas_certificate 30367 5 15 [2, 3, 3, 7, 241]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_39749 : Nat.Prime 39749 :=
   prime_of_lucas_certificate 39749 2 16 [2, 2, 19, 523]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_43051 : Nat.Prime 43051 :=
   prime_of_lucas_certificate 43051 2 16 [2, 3, 5, 5, 7, 41]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_77477 : Nat.Prime 77477 :=
   prime_of_lucas_certificate 77477 2 17 [2, 2, 7, 2767]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_116531 : Nat.Prime 116531 :=
   prime_of_lucas_certificate 116531 2 17 [2, 5, 43, 271]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_130651 : Nat.Prime 130651 :=
   prime_of_lucas_certificate 130651 3 17 [2, 3, 5, 5, 13, 67]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_136399 : Nat.Prime 136399 :=
   prime_of_lucas_certificate 136399 7 18 [2, 3, 127, 179]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_824833 : Nat.Prime 824833 :=
   prime_of_lucas_certificate 824833 5 20 [2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 3, 179]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_1558289 : Nat.Prime 1558289 :=
   prime_of_lucas_certificate 1558289 3 21 [2, 2, 2, 2, 17, 17, 337]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_3092581 : Nat.Prime 3092581 :=
   prime_of_lucas_certificate 3092581 2 22 [2, 2, 3, 3, 3, 3, 5, 23, 83]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_5166121 : Nat.Prime 5166121 :=
   prime_of_lucas_certificate 5166121 23 23 [2, 2, 2, 3, 5, 43051]
     (by intro q hq; fin_cases hq <;> first | exact prime_43051 | norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_62962517 : Nat.Prime 62962517 :=
   prime_of_lucas_certificate 62962517 2 26 [2, 2, 47, 53, 71, 89]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_110637157 : Nat.Prime 110637157 :=
   prime_of_lucas_certificate 110637157 2 27 [2, 2, 3, 7, 17, 77477]
     (by intro q hq; fin_cases hq <;> first | exact prime_77477 | norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_423621923 : Nat.Prime 423621923 :=
   prime_of_lucas_certificate 423621923 2 29 [2, 41, 5166121]
     (by intro q hq; fin_cases hq <;> first | exact prime_5166121 | norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_50666322673 : Nat.Prime 50666322673 :=
   prime_of_lucas_certificate 50666322673 5 36 [2, 2, 2, 2, 3, 3, 7, 211, 211, 1129]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_113203380253 : Nat.Prime 113203380253 :=
   prime_of_lucas_certificate 113203380253 6 37 [2, 2, 3, 11437, 824833]
     (by intro q hq; fin_cases hq <;> first | exact prime_11437 | exact prime_824833 | norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_2537176362601 : Nat.Prime 2537176362601 :=
   prime_of_lucas_certificate 2537176362601 7 42 [2, 2, 2, 3, 5, 5, 11, 47, 2753, 2971]
     (by intro q hq; fin_cases hq <;> norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_22107686235523813 : Nat.Prime 22107686235523813 :=
   prime_of_lucas_certificate 22107686235523813 2 55 [2, 2, 3, 3, 7, 11, 1471, 39749, 136399]
     (by intro q hq; fin_cases hq <;> first | exact prime_39749 | exact prime_136399 | norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 private theorem prime_58953829961396833 : Nat.Prime 58953829961396833 :=
   prime_of_lucas_certificate 58953829961396833 13 56 [2, 2, 2, 2, 2, 3, 7, 11, 1471, 39749, 136399]
     (by intro q hq; fin_cases hq <;> first | exact prime_39749 | exact prime_136399 | norm_num)
-    (by decide) (by decide) (by decide) (by decide)
 
 -- The ten factorizations in order, including both neighbors of the run.
 
 private theorem exponent_left : emax 176861489884190499 = 1 := by
   rw [show (176861489884190499 : ℕ) =
       3 ^ 1 * 58953829961396833 ^ 1 by decide,
-    emax_mul_prime_pow (by norm_num : Nat.Prime 3) (by decide),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 3),
     emax_prime_pow prime_58953829961396833]
   decide
 
 private theorem exponent_0 : emax 176861489884190500 = 3 := by
   rw [show (176861489884190500 : ℕ) =
       2 ^ 2 * (5 ^ 3 * (43 ^ 1 * (130651 ^ 1 * 62962517 ^ 1))) by decide,
-    emax_mul_prime_pow (by norm_num : Nat.Prime 2) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 5) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 43) (by decide),
-    emax_mul_prime_pow prime_130651 (by decide),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 2),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 5),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 43),
+    emax_mul_prime_pow prime_130651,
     emax_prime_pow prime_62962517]
   decide
 
 private theorem exponent_1 : emax 176861489884190501 = 3 := by
   rw [show (176861489884190501 : ℕ) =
       13 ^ 3 * (47 ^ 1 * (71 ^ 1 * (113 ^ 1 * (137 ^ 1 * 1558289 ^ 1)))) by decide,
-    emax_mul_prime_pow (by norm_num : Nat.Prime 13) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 47) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 71) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 113) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 137) (by decide),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 13),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 47),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 71),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 113),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 137),
     emax_prime_pow prime_1558289]
   decide
 
 private theorem exponent_2 : emax 176861489884190502 = 3 := by
   rw [show (176861489884190502 : ℕ) =
       2 ^ 1 * (3 ^ 1 * (17 ^ 3 * (53 ^ 1 * 113203380253 ^ 1))) by decide,
-    emax_mul_prime_pow (by norm_num : Nat.Prime 2) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 3) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 17) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 53) (by decide),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 2),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 3),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 17),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 53),
     emax_prime_pow prime_113203380253]
   decide
 
 private theorem exponent_3 : emax 176861489884190503 = 3 := by
   rw [show (176861489884190503 : ℕ) =
       7 ^ 3 * (10177 ^ 1 * 50666322673 ^ 1) by decide,
-    emax_mul_prime_pow (by norm_num : Nat.Prime 7) (by decide),
-    emax_mul_prime_pow prime_10177 (by decide),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 7),
+    emax_mul_prime_pow prime_10177,
     emax_prime_pow prime_50666322673]
   decide
 
 private theorem exponent_4 : emax 176861489884190504 = 3 := by
   rw [show (176861489884190504 : ℕ) =
       2 ^ 3 * 22107686235523813 ^ 1 by decide,
-    emax_mul_prime_pow (by norm_num : Nat.Prime 2) (by decide),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 2),
     emax_prime_pow prime_22107686235523813]
   decide
 
 private theorem exponent_5 : emax 176861489884190505 = 3 := by
   rw [show (176861489884190505 : ℕ) =
       3 ^ 3 * (5 ^ 1 * (3092581 ^ 1 * 423621923 ^ 1)) by decide,
-    emax_mul_prime_pow (by norm_num : Nat.Prime 3) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 5) (by decide),
-    emax_mul_prime_pow prime_3092581 (by decide),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 3),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 5),
+    emax_mul_prime_pow prime_3092581,
     emax_prime_pow prime_423621923]
   decide
 
 private theorem exponent_6 : emax 176861489884190506 = 3 := by
   rw [show (176861489884190506 : ℕ) =
       2 ^ 1 * (19 ^ 3 * (116531 ^ 1 * 110637157 ^ 1)) by decide,
-    emax_mul_prime_pow (by norm_num : Nat.Prime 2) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 19) (by decide),
-    emax_mul_prime_pow prime_116531 (by decide),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 2),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 19),
+    emax_mul_prime_pow prime_116531,
     emax_prime_pow prime_110637157]
   decide
 
 private theorem exponent_7 : emax 176861489884190507 = 3 := by
   rw [show (176861489884190507 : ℕ) =
       11 ^ 3 * (947 ^ 1 * (1459 ^ 1 * (3167 ^ 1 * 30367 ^ 1))) by decide,
-    emax_mul_prime_pow (by norm_num : Nat.Prime 11) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 947) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 1459) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 3167) (by decide),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 11),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 947),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 1459),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 3167),
     emax_prime_pow prime_30367]
   decide
 
 private theorem exponent_right : emax 176861489884190508 = 2 := by
   rw [show (176861489884190508 : ℕ) =
       2 ^ 2 * (3 ^ 1 * (37 ^ 1 * (157 ^ 1 * 2537176362601 ^ 1))) by decide,
-    emax_mul_prime_pow (by norm_num : Nat.Prime 2) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 3) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 37) (by decide),
-    emax_mul_prime_pow (by norm_num : Nat.Prime 157) (by decide),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 2),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 3),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 37),
+    emax_mul_prime_pow (by norm_num : Nat.Prime 157),
     emax_prime_pow prime_2537176362601]
   decide
 
