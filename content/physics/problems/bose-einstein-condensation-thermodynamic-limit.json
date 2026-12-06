@@ -1,0 +1,18 @@
+{
+  "id": "bose-einstein-condensation-thermodynamic-limit",
+  "title": "Bose–Einstein condensation of the interacting Bose gas in the thermodynamic limit",
+  "statement": "Let $v:\\mathbb R^3\\to[0,\\infty]$ be radial, compactly supported and not identically zero; $v\\in L^1$, or the hard core $v=\\infty$ on $|x|\\lt R$ and $0$ outside. For $L\\gt0$ and $N\\in\\mathbb N$ consider $N$ bosons in the torus $\\Lambda_L=\\mathbb R^3/(L\\mathbb Z)^3$ (periodic box $[0,L]^3$) with\n\n$$H_{N,L}=\\sum_{i=1}^N-\\Delta_{x_i}+\\sum_{1\\le i\\lt j\\le N}v_L(x_i-x_j)$$\n\n($v_L$ the $L$-periodisation of $v$; units $\\hbar=1$, mass $1/2$) on symmetric functions in $L^2(\\Lambda_L^N)$. Let $\\Psi_{N,L}$ be its normalised ground state (unique). With $\\varphi_0=L^{-3/2}$ the zero-momentum mode and $a_0^\\dagger a_0$ its occupation number, the condensate fraction is $n_0(N,L)=N^{-1}\\langle\\Psi_{N,L},a_0^\\dagger a_0\\Psi_{N,L}\\rangle=\\langle\\varphi_0,\\gamma^{(1)}\\varphi_0\\rangle\\in[0,1]$, where $\\gamma^{(1)}$ is the one-particle reduced density matrix of trace 1.\n\n**Question.** Is there such a $v$ and a density $\\rho\\gt0$ with\n\n$$\\liminf_{k\\to\\infty} n_0(N_k,L_k)\\gt0\\quad\\text{for every sequence with }L_k\\to\\infty,\\ N_k/L_k^3\\to\\rho$$\n\n(Bose–Einstein condensation of the ground state in the thermodynamic limit)? Physics expects yes, at least for small $\\rho a^3$ ($a$ the scattering length of $v$). A proof for one explicit admissible $v$ and one $\\rho$ answers it. Results for $v=0$, for lattice models, or for regimes where $v$ is rescaled with $N$ (Gross–Pitaevskii and interpolating regimes) do not.",
+  "why_open": "Solovej (Mathematical physics of dilute Bose gases, arXiv 2504.03314, 2025, Section 5) calls proving BEC for the true ground state \"one of the major open problems in the mathematical analysis of Bose gases\". He defines it with the condition $\\lim L^{-3}\\langle\\Psi_L,a_0^\\dagger a_0\\Psi_L\\rangle=\\rho_0\\ne0$, and says that \"the only known cases in which BEC has been established in the thermodynamic limit\" are hard-core bosons on a lattice at half filling (Kennedy–Lieb–Shastry 1988; Aizenman–Lieb–Seiringer–Solovej–Yngvason 2004). In Section 8 he calls it \"the most challenging mathematical problem for dilute gases\".\n\nBrennecke, Brooks, Caraci and Oldenburg (arXiv 2401.00784, 2024, Section 1) write that \"Proving BEC in the thermodynamic limit is a difficult open problem in mathematical physics\". Their scaling: a potential of scattering length of order $N^{\\kappa-1}$ on the unit torus, with $\\kappa=0$ the Gross–Pitaevskii regime and $\\kappa=2/3$ the thermodynamic limit. Complete BEC is known for $\\kappa\\in[0,1/20)$ (their Theorem 1) and, per that paper, for $\\kappa\\in[0,2/5+\\epsilon)$ (Fournais 2021). It is also known on length scales of order the healing length, enough for the Lee–Huang–Yang energy (Solovej, Section 5), but not in the thermodynamic limit.",
+  "references": [
+    "https://arxiv.org/abs/2504.03314",
+    "https://arxiv.org/abs/2401.00784"
+  ],
+  "fields": [
+    "Mathematical Physics",
+    "Statistical Mechanics",
+    "Condensed Matter"
+  ],
+  "verify": "review",
+  "verify_note": "Submit review.md with a complete proof, for an explicit admissible $v$ and $\\rho\\gt0$, that the lim inf of $n_0$ is positive, with every step and reference. Accepted means reviewed, never solved. Results in scaling regimes ($\\kappa\\lt2/3$), at positive temperature only, or with uncontrolled approximations are out of scope. A Lean statement of the many-body operator is not yet practical.",
+  "proposer": "raidwaleed"
+}
