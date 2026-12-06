@@ -76,18 +76,30 @@ test("a profile counts each solved problem once per university, most first", () 
   assert.deepEqual(uniTally(["c", "a"], (id) => at[id]).map((t) => t.uni.slug), ["mit", "ox"], "a tie goes by name");
 });
 
-test("every problem a professor posed (data/sources/professors.json) is in the catalogue with its university, marked", () => {
-  const list = read("sources/professors.json");
-  const rows = new Map(read("extra2.json").rows.map((r) => [r[0], r]));
+test("every problem a professor posed (data/sources/professors.json, talks.json) is in the catalogue with its university, marked", () => {
+  const papers = read("sources/professors.json");
+  const talks = read("sources/talks.json");
+  const doc = read("extra2.json");
+  const rows = new Map(doc.rows.map((r) => [r[0], r]));
   const slugs = new Set(DATA.universities.map((u) => u.slug));
-  assert.ok(list.length >= 20 && new Set(list.map((p) => p.university)).size >= 10, "a first batch across universities");
-  for (const p of list) {
-    const r = rows.get(p.id);
-    assert.ok(r, `${p.id} is a catalogue row`);
-    assert.equal(r[4], p.statement, `${p.id} keeps the paper's statement`);
-    assert.match(p.ref, /^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{4,5}$/, `${p.id} links its public paper`);
-    const link = DATA.problems[p.id];
-    assert.ok(link && link.direct === true && slugs.has(link.uni) && link.uni === p.university, `${p.id} carries its university's mark`);
-    assert.deepEqual(link.people, [p.professor]);
+  const arxiv = /^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{4,5}$/;
+  assert.ok(papers.length >= 20 && new Set(papers.map((p) => p.university)).size >= 10, "a first batch across universities");
+  for (const [list, source] of [[papers, "Problems posed by professors (not formalized)"], [talks, "Problems from seminar talks (not formalized)"]]) {
+    for (const p of list) {
+      const r = rows.get(p.id);
+      assert.ok(r, `${p.id} is a catalogue row`);
+      assert.equal(doc.sources[r[2]], source, `${p.id} sits under its batch's source`);
+      assert.equal(r[4], p.statement, `${p.id} keeps the quoted statement`);
+      const link = DATA.problems[p.id];
+      assert.ok(link && link.direct === true && slugs.has(link.uni) && link.uni === p.university, `${p.id} carries its university's mark`);
+      assert.deepEqual(link.people, [p.professor]);
+      if (list === papers) assert.match(p.ref, arxiv, `${p.id} links its public paper`);
+      else {
+        assert.match(p.ref, /^https:\/\/(www\.youtube\.com\/watch\?v=|bimsa\.net\/bimsavideo\.html\?id=)/, `${p.id} links its recorded talk`);
+        assert.match(p.talk, /\d{2}:\d{2}:\d{2}$/, `${p.id} names the time in the talk`);
+        assert.match(p.paper, arxiv, `${p.id} names the paper behind the talk`);
+        assert.equal(link.paper, p.paper);
+      }
+    }
   }
 });

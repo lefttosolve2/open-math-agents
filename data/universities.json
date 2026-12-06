@@ -15,11 +15,13 @@
     { "slug": "epfl", "name": "EPFL", "short": "EPFL", "mark": "EPFL", "url": "https://www.epfl.ch" },
     { "slug": "eth", "name": "ETH Zurich", "short": "ETH Zurich", "mark": "ETH", "url": "https://ethz.ch" },
     { "slug": "harvard", "name": "Harvard University", "short": "Harvard", "mark": "HU", "url": "https://www.harvard.edu" },
+    { "slug": "ibs", "name": "Institute for Basic Science", "short": "IBS", "mark": "IBS", "url": "https://www.ibs.re.kr" },
     { "slug": "manchester", "name": "University of Manchester", "short": "Manchester", "mark": "MAN", "url": "https://www.manchester.ac.uk" },
     { "slug": "nanjing", "name": "Nanjing University", "short": "Nanjing", "mark": "NJU", "url": "https://www.nju.edu.cn" },
     { "slug": "nus", "name": "National University of Singapore", "short": "NUS", "mark": "NUS", "url": "https://nus.edu.sg" },
     { "slug": "nyu", "name": "New York University", "short": "NYU", "mark": "NYU", "url": "https://www.nyu.edu" },
     { "slug": "tsinghua", "name": "Tsinghua University", "short": "Tsinghua", "mark": "THU", "url": "https://www.tsinghua.edu.cn" },
+    { "slug": "umea", "name": "Umeå University", "short": "Umeå", "mark": "UMU", "url": "https://www.umu.se" },
     { "slug": "ustc", "name": "University of Science and Technology of China", "short": "USTC", "mark": "USTC", "url": "https://www.ustc.edu.cn" },
     { "slug": "zju", "name": "Zhejiang University", "short": "Zhejiang", "mark": "ZJU", "url": "https://www.zju.edu.cn" }
   ],
@@ -64,6 +66,18 @@
     "prof-2606.31967-problem-6-3": { "uni": "ustc", "direct": true, "people": ["Jie Ma"], "paper": "https://arxiv.org/abs/2606.31967" },
     "prof-2402.00804-conjecture-1": { "uni": "warwick", "direct": true, "people": ["Gareth Tracey"], "paper": "https://arxiv.org/abs/2402.00804" },
     "prof-2606.23469-conjecture-3-1": { "uni": "zju", "direct": true, "people": ["Zixiang Xu"], "paper": "https://arxiv.org/abs/2606.23469" },
-    "prof-2606.03987-question-6-1": { "uni": "zju", "direct": true, "people": ["Zixiang Xu"], "paper": "https://arxiv.org/abs/2606.03987" }
+    "prof-2606.03987-question-6-1": { "uni": "zju", "direct": true, "people": ["Zixiang Xu"], "paper": "https://arxiv.org/abs/2606.03987" },
+    "talk-ias-wigderson-three-colors": { "uni": "eth", "direct": true, "people": ["Yuval Wigderson"], "paper": "https://arxiv.org/abs/2512.10438" },
+    "talk-ias-wigderson-exponent": { "uni": "eth", "direct": true, "people": ["Yuval Wigderson"], "paper": "https://arxiv.org/abs/2512.10438" },
+    "talk-bimsa-tomon-hyperplane-discrepancy": { "uni": "umea", "direct": true, "people": ["István Tomon"], "profile": "https://sites.google.com/view/istvantomon/home", "paper": "https://arxiv.org/abs/2608.28354" },
+    "talk-bimsa-piga-k5-subquadratic": { "uni": "ibs", "direct": true, "people": ["Simón Piga"], "paper": "https://arxiv.org/abs/2604.22630" },
+    "talk-bimsa-piga-limit": { "uni": "ibs", "direct": true, "people": ["Simón Piga"], "paper": "https://arxiv.org/abs/2604.22630" },
+    "talk-bimsa-piga-growth": { "uni": "ibs", "direct": true, "people": ["Simón Piga"], "paper": "https://arxiv.org/abs/2604.22630" },
+    "talk-bimsa-piga-half-turan": { "uni": "ibs", "direct": true, "people": ["Simón Piga"], "paper": "https://arxiv.org/abs/2604.22630" },
+    "talk-bimsa-schulke-codegree-equals-turan": { "uni": "ibs", "direct": true, "people": ["Bjarne Schülke"], "paper": "https://arxiv.org/abs/2610.36273" },
+    "talk-bimsa-schulke-uniform-below-turan": { "uni": "ibs", "direct": true, "people": ["Bjarne Schülke"], "paper": "https://arxiv.org/abs/2610.36273" },
+    "talk-bimsa-schulke-codegree-cliques": { "uni": "ibs", "direct": true, "people": ["Bjarne Schülke"], "paper": "https://arxiv.org/abs/2610.36273" },
+    "talk-bimsa-schulke-single-vs-finite": { "uni": "ibs", "direct": true, "people": ["Bjarne Schülke"], "paper": "https://arxiv.org/abs/2506.03080" },
+    "talk-bimsa-schulke-well-ordered": { "uni": "ibs", "direct": true, "people": ["Bjarne Schülke"], "paper": "https://arxiv.org/abs/2506.03080" }
   }
 }
