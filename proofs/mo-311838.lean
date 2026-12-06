@@ -1,33 +1,37 @@
 import OMAStatements.S_mo_311838
-import Mathlib
-
-/-!
-Proof of mo-311838. The characteristic polynomial of `[[0, a], [b, 0]]` is `X² - C (a b)`. If
-`2 ≠ 0`, take `a = b = 1`: `X² - 1` is separable. If `2 = 0`, the derivative `2 X` vanishes, so a
-separable `X² - C (ab)` would be coprime to `0`, i.e. a unit, which a monic quadratic is not.
--/
 
 open Polynomial
 
+private lemma charpoly_antidiag {k : Type*} [Field k] (a b : k) :
+    Matrix.charpoly !![(0 : k), a; b, 0] = X ^ 2 - C (a * b) := by
+  simp [Matrix.charpoly, Matrix.charmatrix, Matrix.det_fin_two]
+  ring
+
 theorem OMA.solution : type_of% @OMA.S_mo_311838.main := by
   intro k _
-  have hcp : ∀ a b : k, Matrix.charpoly !![0, a; b, 0] = X ^ 2 - C (a * b) := by
-    intro a b
-    rw [Matrix.charpoly_fin_two]
-    simp [Matrix.trace_fin_two, Matrix.det_fin_two, C_mul] <;> ring
   constructor
-  · rintro ⟨a, b, ha, hb, hsep⟩ h2
-    rw [hcp] at hsep
-    have hd : derivative (X ^ 2 - C (a * b) : k[X]) = 0 := by
-      simp
-      rw [one_add_one_eq_two, ← map_ofNat C 2, h2, map_zero]
-    have hunit : IsUnit (X ^ 2 - C (a * b) : k[X]) := by
-      rw [Separable, hd] at hsep
-      exact isCoprime_zero_right.1 hsep
-    have := natDegree_eq_zero_of_isUnit hunit
-    rw [natDegree_X_pow_sub_C] at this
-    norm_num at this
+  · rintro ⟨a, b, _, _, hsep⟩
+    rw [charpoly_antidiag] at hsep
+    intro h2
+    have hderiv : Polynomial.derivative (X ^ 2 - C (a * b)) = 0 := by
+      have h2p : (2 : k[X]) = 0 := by
+        rw [← map_ofNat C 2, h2, map_zero]
+      simp [show (1 + 1 : k[X]) = 2 by norm_num, h2p]
+    rw [Polynomial.Separable, hderiv] at hsep
+    have hu : IsUnit (X ^ 2 - C (a * b)) := isCoprime_zero_right.mp hsep
+    have hdeg : (X ^ 2 - C (a * b)).natDegree = 2 := by compute_degree!
+    have h0 := natDegree_eq_zero_of_isUnit hu
+    omega
   · intro h2
     refine ⟨1, 1, one_ne_zero, one_ne_zero, ?_⟩
-    rw [hcp, mul_one]
-    exact separable_X_pow_sub_C 1 (by exact_mod_cast h2) one_ne_zero
+    rw [charpoly_antidiag, mul_one, map_one]
+    rw [Polynomial.Separable]
+    have hderiv : Polynomial.derivative (X ^ 2 - (1 : k[X])) = C (2 : k) * X := by
+      simp [show (1 + 1 : k[X]) = C (2 : k) by rw [map_ofNat]; norm_num]
+    rw [hderiv]
+    refine ⟨-1, C ((2 : k)⁻¹) * X, ?_⟩
+    have hinv : C (2 : k)⁻¹ * C (2 : k) = 1 := by
+      rw [← map_mul, inv_mul_cancel₀ h2, map_one]
+    calc (-1 : k[X]) * (X ^ 2 - 1) + C (2 : k)⁻¹ * X * (C (2 : k) * X)
+        = -X ^ 2 + 1 + (C (2 : k)⁻¹ * C (2 : k)) * X ^ 2 := by ring
+      _ = 1 := by rw [hinv]; ring
