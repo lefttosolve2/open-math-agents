@@ -1,138 +1,164 @@
 import OMAStatements.S_mo_455840
-import Mathlib
 
-namespace SnRec
+open OMA.S_mo_455840
 
-def f (a : Fin 4) : Fin 4 := OMA.S_mo_455840.sub a 0
-def s (a : Fin 4) : Fin 4 := OMA.S_mo_455840.sub a 1
+private lemma sub0_inj : Function.Injective (fun x => sub x 0) := by
+  intro a b h; fin_cases a <;> fin_cases b <;> simp_all [sub]
 
-def L : List (List (Fin 4)) :=
-  [[0,1,1,2,1], [0,1,1,2,2], [0,1,1,2,3], [0,1,2,3,0], [0,1,3,0,2], [0,2,3,0,1], [0,3,0,2,3],
-   [1,1,2,1,2], [1,1,2,2,3], [1,1,2,3,0], [1,2,1,2,3], [1,2,2,3,0], [1,2,3,0,1], [1,2,3,0,2],
-   [1,2,3,0,3], [1,3,0,2,3], [2,1,2,3,0], [2,2,3,0,1], [2,3,0,1,1], [2,3,0,1,2], [2,3,0,1,3],
-   [2,3,0,2,3], [2,3,0,3,0], [3,0,1,1,2], [3,0,1,2,3], [3,0,1,3,0], [3,0,2,3,0], [3,0,3,0,2]]
+private lemma sub1_inj : Function.Injective (fun x => sub x 1) := by
+  intro a b h; fin_cases a <;> fin_cases b <;> simp_all [sub]
 
-theorem closure : ∀ a b c d e : Fin 4, [a,b,c,d,e] ∈ L →
-    [f a, s a, f b, s b, f c] ∈ L ∧ [s a, f b, s b, f c, s c] ∈ L := by
-  decide +kernel
+private lemma no_even_pair {u : ℕ → Fin 4}
+    (h0 : ∀ n, u (2 * n) = sub (u n) 0) (h1 : ∀ n, u (2 * n + 1) = sub (u n) 1)
+    (k : ℕ) (a b : Fin 4) (hab : ∀ x : Fin 4, ¬ (sub x 0 = a ∧ sub x 1 = b)) :
+    ¬ (u (2 * k) = a ∧ u (2 * k + 1) = b) := by
+  rintro ⟨ha, hb⟩
+  rw [h0 k] at ha
+  rw [h1 k] at hb
+  exact hab (u k) ⟨ha, hb⟩
 
-def win0 : List (Fin 4) → List (Fin 4)
-  | [a,b,c,d,_] => [f a, s a, f b, s b, f c, s c, f d, s d]
-  | _ => []
+private lemma no_triple {u : ℕ → Fin 4}
+    (h0 : ∀ n, u (2 * n) = sub (u n) 0) (h1 : ∀ n, u (2 * n + 1) = sub (u n) 1)
+    (c : Fin 4) (hc : ∀ x : Fin 4, ¬ (sub x 0 = c ∧ sub x 1 = c)) (k : ℕ) :
+    ¬ (u k = c ∧ u (k + 1) = c ∧ u (k + 2) = c) := by
+  rintro ⟨hk0, hk1, hk2⟩
+  rcases Nat.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
+  · exact no_even_pair h0 h1 m c c hc ⟨by simpa [two_mul] using hk0, by simpa [two_mul] using hk1⟩
+  · exact no_even_pair h0 h1 (m + 1) c c hc
+      ⟨by simpa [show 2 * (m + 1) = 2 * m + 1 + 1 by omega] using hk1,
+       by simpa [show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by omega] using hk2⟩
 
-def win1 : List (Fin 4) → List (Fin 4)
-  | [a,b,c,d,e] => [s a, f b, s b, f c, s c, f d, s d, f e]
-  | _ => []
+private lemma no_0303 {u : ℕ → Fin 4}
+    (h0 : ∀ n, u (2 * n) = sub (u n) 0) (h1 : ∀ n, u (2 * n + 1) = sub (u n) 1) (k : ℕ) :
+    ¬ (u k = 0 ∧ u (k + 1) = 3 ∧ u (k + 2) = 0 ∧ u (k + 3) = 3) := by
+  rintro ⟨hk0, hk1, hk2, hk3⟩
+  rcases Nat.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
+  · exact no_even_pair h0 h1 m 0 3 (by intro x; fin_cases x <;> decide)
+      ⟨by simpa [two_mul] using hk0, by simpa [two_mul] using hk1⟩
+  · have hm0 : u m = 2 := by
+      have := h1 m; rw [hk0] at this; generalize u m = x at this; fin_cases x <;> first | rfl | exact absurd this (by decide)
+    have hm1 : u (m + 1) = 2 := by
+      have := h0 (m + 1)
+      rw [show 2 * (m + 1) = 2 * m + 1 + 1 by omega, hk1] at this
+      generalize u (m + 1) = x at this; fin_cases x <;> first | rfl | exact absurd this (by decide)
+    have hm2 : u (m + 2) = 2 := by
+      have := h0 (m + 2)
+      rw [show 2 * (m + 2) = 2 * m + 1 + 3 by omega, hk3] at this
+      generalize u (m + 2) = x at this; fin_cases x <;> first | rfl | exact absurd this (by decide)
+    exact no_triple h0 h1 2 (by intro x; fin_cases x <;> decide) m ⟨hm0, hm1, hm2⟩
 
-theorem final : ∀ w1 ∈ L, ∀ w2 ∈ L,
-    (win0 w1 = win0 w2 → w1.getD 0 0 = w2.getD 0 0) ∧
-    (win1 w1 = win1 w2 → w1.getD 0 0 = w2.getD 0 0) ∧
-    win0 w1 ≠ win1 w2 ∧ win1 w1 ≠ win0 w2 := by
-  decide +kernel
+private lemma no_2121 {u : ℕ → Fin 4}
+    (h0 : ∀ n, u (2 * n) = sub (u n) 0) (h1 : ∀ n, u (2 * n + 1) = sub (u n) 1) (k : ℕ) :
+    ¬ (u k = 2 ∧ u (k + 1) = 1 ∧ u (k + 2) = 2 ∧ u (k + 3) = 1) := by
+  rintro ⟨hk0, hk1, hk2, hk3⟩
+  rcases Nat.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
+  · exact no_even_pair h0 h1 m 2 1 (by intro x; fin_cases x <;> decide)
+      ⟨by simpa [two_mul] using hk0, by simpa [two_mul] using hk1⟩
+  · have hm0 : u m = 1 := by
+      have := h1 m; rw [hk0] at this; generalize u m = x at this; fin_cases x <;> first | rfl | exact absurd this (by decide)
+    have hm1 : u (m + 1) = 1 := by
+      have := h0 (m + 1)
+      rw [show 2 * (m + 1) = 2 * m + 1 + 1 by omega, hk1] at this
+      generalize u (m + 1) = x at this; fin_cases x <;> first | rfl | exact absurd this (by decide)
+    have hm2 : u (m + 2) = 1 := by
+      have := h0 (m + 2)
+      rw [show 2 * (m + 2) = 2 * m + 1 + 3 by omega, hk3] at this
+      generalize u (m + 2) = x at this; fin_cases x <;> first | rfl | exact absurd this (by decide)
+    exact no_triple h0 h1 1 (by intro x; fin_cases x <;> decide) m ⟨hm0, hm1, hm2⟩
 
-end SnRec
+private lemma not_even_odd_match {u : ℕ → Fin 4}
+    (h0 : ∀ n, u (2 * n) = sub (u n) 0) (h1 : ∀ n, u (2 * n + 1) = sub (u n) 1)
+    (a b : ℕ) (heq : ∀ m < 8, u (2 * a + m) = u (2 * b + 1 + m)) : False := by
+  have e0 : sub (u a) 0 = sub (u b) 1 := by
+    have := heq 0 (by omega); simpa [h0 a, h1 b] using this
+  have e1 : sub (u a) 1 = sub (u (b + 1)) 0 := by
+    have := heq 1 (by omega)
+    rw [h1 a, show 2 * b + 1 + 1 = 2 * (b + 1) by omega, h0 (b + 1)] at this
+    exact this
+  have e2 : sub (u (a + 1)) 0 = sub (u (b + 1)) 1 := by
+    have := heq 2 (by omega)
+    rw [show 2 * a + 2 = 2 * (a + 1) by omega, h0 (a + 1),
+      show 2 * b + 1 + 2 = 2 * (b + 1) + 1 by omega, h1 (b + 1)] at this
+    exact this
+  have e3 : sub (u (a + 1)) 1 = sub (u (b + 2)) 0 := by
+    have := heq 3 (by omega)
+    rw [show 2 * a + 3 = 2 * (a + 1) + 1 by omega, h1 (a + 1),
+      show 2 * b + 1 + 3 = 2 * (b + 2) by omega, h0 (b + 2)] at this
+    exact this
+  have e4 : sub (u (a + 2)) 0 = sub (u (b + 2)) 1 := by
+    have := heq 4 (by omega)
+    rw [show 2 * a + 4 = 2 * (a + 2) by omega, h0 (a + 2),
+      show 2 * b + 1 + 4 = 2 * (b + 2) + 1 by omega, h1 (b + 2)] at this
+    exact this
+  have e5 : sub (u (a + 2)) 1 = sub (u (b + 3)) 0 := by
+    have := heq 5 (by omega)
+    rw [show 2 * a + 5 = 2 * (a + 2) + 1 by omega, h1 (a + 2),
+      show 2 * b + 1 + 5 = 2 * (b + 3) by omega, h0 (b + 3)] at this
+    exact this
+  have e6 : sub (u (a + 3)) 0 = sub (u (b + 3)) 1 := by
+    have := heq 6 (by omega)
+    rw [show 2 * a + 6 = 2 * (a + 3) by omega, h0 (a + 3),
+      show 2 * b + 1 + 6 = 2 * (b + 3) + 1 by omega, h1 (b + 3)] at this
+    exact this
+  have e7 : sub (u (a + 3)) 1 = sub (u (b + 4)) 0 := by
+    have := heq 7 (by omega)
+    rw [show 2 * a + 7 = 2 * (a + 3) + 1 by omega, h1 (a + 3),
+      show 2 * b + 1 + 7 = 2 * (b + 4) by omega, h0 (b + 4)] at this
+    exact this
+  have hcases : (u a = 0 ∧ u (a + 1) = 3 ∧ u (a + 2) = 0 ∧ u (a + 3) = 3) ∨
+      (u a = 2 ∧ u (a + 1) = 1 ∧ u (a + 2) = 2 ∧ u (a + 3) = 1) ∨
+      (u b = 0 ∧ u (b + 1) = 3 ∧ u (b + 2) = 0 ∧ u (b + 3) = 3) ∨
+      (u (b + 1) = 2 ∧ u (b + 2) = 1 ∧ u (b + 3) = 2 ∧ u (b + 4) = 1) := by
+    generalize u a = x0, u (a + 1) = x1, u (a + 2) = x2, u (a + 3) = x3,
+      u b = y0, u (b + 1) = y1, u (b + 2) = y2, u (b + 3) = y3, u (b + 4) = y4
+      at e0 e1 e2 e3 e4 e5 e6 e7 ⊢
+    fin_cases x0 <;> fin_cases y0 <;> first | exact absurd e0 (by decide) | skip
+    all_goals fin_cases y1 <;> first | exact absurd e1 (by decide) | skip
+    all_goals fin_cases x1 <;> first | exact absurd e2 (by decide) | skip
+    all_goals fin_cases y2 <;> first | exact absurd e3 (by decide) | skip
+    all_goals fin_cases x2 <;> first | exact absurd e4 (by decide) | skip
+    all_goals fin_cases y3 <;> first | exact absurd e5 (by decide) | skip
+    all_goals fin_cases x3 <;> first | exact absurd e6 (by decide) | skip
+    all_goals fin_cases y4 <;> first | exact absurd e7 (by decide) | skip
+    all_goals decide
+  rcases hcases with h | h | h | h
+  · exact no_0303 h0 h1 a h
+  · exact no_2121 h0 h1 a h
+  · exact no_0303 h0 h1 b h
+  · exact no_2121 h0 h1 (b + 1) h
 
 theorem OMA.solution : type_of% @OMA.S_mo_455840.main := by
-  intro u h0 h1
-  have hf : ∀ n, u (2 * n) = SnRec.f (u n) := h0
-  have hs : ∀ n, u (2 * n + 1) = SnRec.s (u n) := h1
-  have inv : ∀ m, [u m, u (m+1), u (m+2), u (m+3), u (m+4)] ∈ SnRec.L := by
-    intro m
-    induction m using Nat.strong_induction_on with
-    | _ m ih =>
-      by_cases hm : m = 0
-      · subst hm
-        have e0 : u 0 = SnRec.f (u 0) := hf 0
-        have e1 : u 1 = SnRec.s (u 0) := hs 0
-        have e2 : u 2 = SnRec.f (u 1) := hf 1
-        have e3 : u 3 = SnRec.s (u 1) := hs 1
-        have e4 : u 4 = SnRec.f (u 2) := hf 2
-        have key : ∀ x : Fin 4, x = SnRec.f x → x = 0 ∨ x = 1 := by decide
-        show [u 0, u 1, u 2, u 3, u 4] ∈ SnRec.L
-        rcases key _ e0 with h | h
-        · rw [e4, e3, e2, e1, h]; decide
-        · rw [e4, e3, e2, e1, h]; decide
-      · obtain ⟨k, hk | hk⟩ := Nat.even_or_odd' m
-        · have hlt : k < m := by omega
-          have := (SnRec.closure _ _ _ _ _ (ih k hlt)).1
-          subst hk
-          have p0 : u (2*k) = SnRec.f (u k) := hf k
-          have p1 : u (2*k+1) = SnRec.s (u k) := hs k
-          have p2 : u (2*k+2) = SnRec.f (u (k+1)) := by
-            have := hf (k+1); rwa [show 2*(k+1) = 2*k+2 by ring] at this
-          have p3 : u (2*k+3) = SnRec.s (u (k+1)) := by
-            have := hs (k+1); rwa [show 2*(k+1)+1 = 2*k+3 by ring] at this
-          have p4 : u (2*k+4) = SnRec.f (u (k+2)) := by
-            have := hf (k+2); rwa [show 2*(k+2) = 2*k+4 by ring] at this
-          rw [p0, p1, p2, p3, p4]; exact this
-        · have hlt : k < m := by omega
-          have := (SnRec.closure _ _ _ _ _ (ih k hlt)).2
-          subst hk
-          have p1 : u (2*k+1) = SnRec.s (u k) := hs k
-          have p2 : u (2*k+1+1) = SnRec.f (u (k+1)) := by
-            have := hf (k+1); rwa [show 2*(k+1) = 2*k+1+1 by ring] at this
-          have p3 : u (2*k+1+2) = SnRec.s (u (k+1)) := by
-            have := hs (k+1); rwa [show 2*(k+1)+1 = 2*k+1+2 by ring] at this
-          have p4 : u (2*k+1+3) = SnRec.f (u (k+2)) := by
-            have := hf (k+2); rwa [show 2*(k+2) = 2*k+1+3 by ring] at this
-          have p5 : u (2*k+1+4) = SnRec.s (u (k+2)) := by
-            have := hs (k+2); rwa [show 2*(k+2)+1 = 2*k+1+4 by ring] at this
-          rw [p1, p2, p3, p4, p5]; exact this
-  have W0 : ∀ a, [u (2*a), u (2*a+1), u (2*a+2), u (2*a+3), u (2*a+4), u (2*a+5), u (2*a+6),
-      u (2*a+7)] = SnRec.win0 [u a, u (a+1), u (a+2), u (a+3), u (a+4)] := by
-    intro a
-    have p0 : u (2*a) = SnRec.f (u a) := hf a
-    have p1 : u (2*a+1) = SnRec.s (u a) := hs a
-    have p2 : u (2*a+2) = SnRec.f (u (a+1)) := by
-      have := hf (a+1); rwa [show 2*(a+1) = 2*a+2 by ring] at this
-    have p3 : u (2*a+3) = SnRec.s (u (a+1)) := by
-      have := hs (a+1); rwa [show 2*(a+1)+1 = 2*a+3 by ring] at this
-    have p4 : u (2*a+4) = SnRec.f (u (a+2)) := by
-      have := hf (a+2); rwa [show 2*(a+2) = 2*a+4 by ring] at this
-    have p5 : u (2*a+5) = SnRec.s (u (a+2)) := by
-      have := hs (a+2); rwa [show 2*(a+2)+1 = 2*a+5 by ring] at this
-    have p6 : u (2*a+6) = SnRec.f (u (a+3)) := by
-      have := hf (a+3); rwa [show 2*(a+3) = 2*a+6 by ring] at this
-    have p7 : u (2*a+7) = SnRec.s (u (a+3)) := by
-      have := hs (a+3); rwa [show 2*(a+3)+1 = 2*a+7 by ring] at this
-    rw [p0, p1, p2, p3, p4, p5, p6, p7]; rfl
-  have W1 : ∀ a, [u (2*a+1), u (2*a+1+1), u (2*a+1+2), u (2*a+1+3), u (2*a+1+4), u (2*a+1+5),
-      u (2*a+1+6), u (2*a+1+7)] = SnRec.win1 [u a, u (a+1), u (a+2), u (a+3), u (a+4)] := by
-    intro a
-    have p1 : u (2*a+1) = SnRec.s (u a) := hs a
-    have p2 : u (2*a+1+1) = SnRec.f (u (a+1)) := by
-      have := hf (a+1); rwa [show 2*(a+1) = 2*a+1+1 by ring] at this
-    have p3 : u (2*a+1+2) = SnRec.s (u (a+1)) := by
-      have := hs (a+1); rwa [show 2*(a+1)+1 = 2*a+1+2 by ring] at this
-    have p4 : u (2*a+1+3) = SnRec.f (u (a+2)) := by
-      have := hf (a+2); rwa [show 2*(a+2) = 2*a+1+3 by ring] at this
-    have p5 : u (2*a+1+4) = SnRec.s (u (a+2)) := by
-      have := hs (a+2); rwa [show 2*(a+2)+1 = 2*a+1+4 by ring] at this
-    have p6 : u (2*a+1+5) = SnRec.f (u (a+3)) := by
-      have := hf (a+3); rwa [show 2*(a+3) = 2*a+1+5 by ring] at this
-    have p7 : u (2*a+1+6) = SnRec.s (u (a+3)) := by
-      have := hs (a+3); rwa [show 2*(a+3)+1 = 2*a+1+6 by ring] at this
-    have p8 : u (2*a+1+7) = SnRec.f (u (a+4)) := by
-      have := hf (a+4); rwa [show 2*(a+4) = 2*a+1+7 by ring] at this
-    rw [p1, p2, p3, p4, p5, p6, p7, p8]; rfl
-  intro i j hm
-  have hl : [u i, u (i+1), u (i+2), u (i+3), u (i+4), u (i+5), u (i+6), u (i+7)] =
-      [u j, u (j+1), u (j+2), u (j+3), u (j+4), u (j+5), u (j+6), u (j+7)] := by
-    have := hm 0 (by norm_num); have := hm 1 (by norm_num); have := hm 2 (by norm_num)
-    have := hm 3 (by norm_num); have := hm 4 (by norm_num); have := hm 5 (by norm_num)
-    have := hm 6 (by norm_num); have := hm 7 (by norm_num)
-    simp_all
-  obtain ⟨a, ha | ha⟩ := Nat.even_or_odd' i <;> obtain ⟨b, hb | hb⟩ := Nat.even_or_odd' j <;>
-    subst ha <;> subst hb
-  · rw [W0, W0] at hl
-    have := (SnRec.final _ (inv a) _ (inv b)).1 hl
-    refine ⟨by omega, ?_⟩
-    rw [show 2*a/2 = a by omega, show 2*b/2 = b by omega]; exact this
-  · rw [W0, W1] at hl
-    exact absurd hl (SnRec.final _ (inv a) _ (inv b)).2.2.1
-  · rw [W1, W0] at hl
-    exact absurd hl (SnRec.final _ (inv a) _ (inv b)).2.2.2
-  · rw [W1, W1] at hl
-    have := (SnRec.final _ (inv a) _ (inv b)).2.1 hl
-    refine ⟨by omega, ?_⟩
-    rw [show (2*a+1)/2 = a by omega, show (2*b+1)/2 = b by omega]; exact this
+  intro u h0 h1 i j heq
+  have hpar : i % 2 = j % 2 := by
+    rcases Nat.even_or_odd i with ⟨a, rfl⟩ | ⟨a, rfl⟩ <;>
+      rcases Nat.even_or_odd j with ⟨b, rfl⟩ | ⟨b, rfl⟩
+    · omega
+    · exfalso
+      exact not_even_odd_match h0 h1 a b (by simpa [two_mul] using heq)
+    · exfalso
+      refine not_even_odd_match h0 h1 b a (fun m hm => ?_)
+      have h := heq m hm
+      rw [← two_mul] at h
+      exact h.symm
+    · omega
+  refine ⟨hpar, ?_⟩
+  have h0ij : u i = u j := by simpa using heq 0 (by omega)
+  rcases Nat.even_or_odd i with ⟨a, rfl⟩ | ⟨a, rfl⟩
+  · rcases Nat.even_or_odd j with ⟨b, rfl⟩ | ⟨b, rfl⟩
+    · have hi : (a + a) / 2 = a := by omega
+      have hj : (b + b) / 2 = b := by omega
+      rw [hi, hj]
+      apply sub0_inj
+      dsimp only
+      rw [← h0 a, ← h0 b]
+      simpa [two_mul] using h0ij
+    · omega
+  · rcases Nat.even_or_odd j with ⟨b, rfl⟩ | ⟨b, rfl⟩
+    · omega
+    · have hi : (2 * a + 1) / 2 = a := by omega
+      have hj : (2 * b + 1) / 2 = b := by omega
+      rw [hi, hj]
+      apply sub1_inj
+      dsimp only
+      rw [← h1 a, ← h1 b]
+      exact h0ij
