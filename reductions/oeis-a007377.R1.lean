@@ -77,14 +77,191 @@ private lemma per (l idx t : ℕ) (hl : l + 1 ≤ idx) :
   rw [e]
   exact h10
 
+private def prefixModulus : ℕ := 10 ^ 160
+
+private def residueHasZero : ℕ → ℕ → Bool := Nat.rec (fun _ => false)
+  (fun _ next x => decide (x ≠ 0 ∧ x % 10 = 0) || next (x / 10))
+
+private def prefixScan : ℕ → ℕ → ℕ → ℕ → Bool := Nat.rec
+  (fun q v _ => residueHasZero 130 (v / q))
+  (fun _ next q v u =>
+    if (v / q) % 10 = 0 then decide (v / q ≠ 0)
+    else [0, 1, 2, 3, 4].all (fun i =>
+      next (q * 10) ((v * u ^ i) % prefixModulus) (u ^ 5 % prefixModulus)))
+
+private theorem prefixScan_step (dep q v u : ℕ) (h : (v / q) % 10 ≠ 0)
+    (h0 : prefixScan dep (q * 10) ((v * u ^ 0) % prefixModulus) (u ^ 5 % prefixModulus) = true)
+    (h1 : prefixScan dep (q * 10) ((v * u ^ 1) % prefixModulus) (u ^ 5 % prefixModulus) = true)
+    (h2 : prefixScan dep (q * 10) ((v * u ^ 2) % prefixModulus) (u ^ 5 % prefixModulus) = true)
+    (h3 : prefixScan dep (q * 10) ((v * u ^ 3) % prefixModulus) (u ^ 5 % prefixModulus) = true)
+    (h4 : prefixScan dep (q * 10) ((v * u ^ 4) % prefixModulus) (u ^ 5 % prefixModulus) = true) :
+    prefixScan (dep + 1) q v u = true := by
+  change (if (v / q) % 10 = 0 then decide (v / q ≠ 0) else
+    [0, 1, 2, 3, 4].all (fun i =>
+      prefixScan dep (q * 10) ((v * u ^ i) % prefixModulus) (u ^ 5 % prefixModulus))) = true
+  rw [if_neg h]
+  simp only [List.all_cons, List.all_nil, h0, h1, h2, h3, h4, Bool.and_self]
+
+/- Each of the twenty independent subtrees is checked in its own declaration. -/
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix88_0 :
+    prefixScan 5 (1 * 10) ((2 ^ 88 % prefixModulus * 16 ^ 0) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix88_1 :
+    prefixScan 5 (1 * 10) ((2 ^ 88 % prefixModulus * 16 ^ 1) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix88_2 :
+    prefixScan 5 (1 * 10) ((2 ^ 88 % prefixModulus * 16 ^ 2) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix88_3 :
+    prefixScan 5 (1 * 10) ((2 ^ 88 % prefixModulus * 16 ^ 3) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix88_4 :
+    prefixScan 5 (1 * 10) ((2 ^ 88 % prefixModulus * 16 ^ 4) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+private theorem prefix88 : prefixScan 6 1 (2 ^ 88 % prefixModulus) 16 = true :=
+  prefixScan_step 5 1 _ 16 (by decide) prefix88_0 prefix88_1 prefix88_2 prefix88_3 prefix88_4
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix89_0 :
+    prefixScan 5 (1 * 10) ((2 ^ 89 % prefixModulus * 16 ^ 0) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix89_1 :
+    prefixScan 5 (1 * 10) ((2 ^ 89 % prefixModulus * 16 ^ 1) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix89_2 :
+    prefixScan 5 (1 * 10) ((2 ^ 89 % prefixModulus * 16 ^ 2) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix89_3 :
+    prefixScan 5 (1 * 10) ((2 ^ 89 % prefixModulus * 16 ^ 3) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix89_4 :
+    prefixScan 5 (1 * 10) ((2 ^ 89 % prefixModulus * 16 ^ 4) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+private theorem prefix89 : prefixScan 6 1 (2 ^ 89 % prefixModulus) 16 = true :=
+  prefixScan_step 5 1 _ 16 (by decide) prefix89_0 prefix89_1 prefix89_2 prefix89_3 prefix89_4
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix90_0 :
+    prefixScan 5 (1 * 10) ((2 ^ 90 % prefixModulus * 16 ^ 0) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix90_1 :
+    prefixScan 5 (1 * 10) ((2 ^ 90 % prefixModulus * 16 ^ 1) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix90_2 :
+    prefixScan 5 (1 * 10) ((2 ^ 90 % prefixModulus * 16 ^ 2) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix90_3 :
+    prefixScan 5 (1 * 10) ((2 ^ 90 % prefixModulus * 16 ^ 3) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix90_4 :
+    prefixScan 5 (1 * 10) ((2 ^ 90 % prefixModulus * 16 ^ 4) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+private theorem prefix90 : prefixScan 6 1 (2 ^ 90 % prefixModulus) 16 = true :=
+  prefixScan_step 5 1 _ 16 (by decide) prefix90_0 prefix90_1 prefix90_2 prefix90_3 prefix90_4
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix91_0 :
+    prefixScan 5 (1 * 10) ((2 ^ 91 % prefixModulus * 16 ^ 0) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix91_1 :
+    prefixScan 5 (1 * 10) ((2 ^ 91 % prefixModulus * 16 ^ 1) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix91_2 :
+    prefixScan 5 (1 * 10) ((2 ^ 91 % prefixModulus * 16 ^ 2) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix91_3 :
+    prefixScan 5 (1 * 10) ((2 ^ 91 % prefixModulus * 16 ^ 3) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 8000000 in
+private theorem prefix91_4 :
+    prefixScan 5 (1 * 10) ((2 ^ 91 % prefixModulus * 16 ^ 4) % prefixModulus)
+      (16 ^ 5 % prefixModulus) = true := by
+  decide +kernel
+
+private theorem prefix91 : prefixScan 6 1 (2 ^ 91 % prefixModulus) 16 = true :=
+  prefixScan_step 5 1 _ 16 (by decide) prefix91_0 prefix91_1 prefix91_2 prefix91_3 prefix91_4
+
 set_option maxRecDepth 10000 in
 set_option maxHeartbeats 8000000 in
 /-- The verified prefix: every `2 ^ k` with `88 ≤ k < 88 + 4 * 5 ^ 6` has a decimal digit `0`. -/
 private lemma checkedPrefix (k : ℕ) (h88 : 88 ≤ k) (hk : k < 88 + 4 * 5 ^ 6)
     (h : 0 ∉ Nat.digits 10 (2 ^ k)) : False := by
   let M : ℕ := 10 ^ 160
-  let rz : ℕ → ℕ → Bool := Nat.rec (fun _ => false)
-    (fun _ next x => decide (x ≠ 0 ∧ x % 10 = 0) || next (x / 10))
+  let rz := residueHasZero
   have rzs (s x : ℕ) (hr : rz s x = true) :
       ∃ j, j < s ∧ x / 10 ^ j ≠ 0 ∧ x / 10 ^ j % 10 = 0 := by
     induction s generalizing x with
@@ -100,11 +277,7 @@ private lemma checkedPrefix (k : ℕ) (h88 : 88 ≤ k) (hk : k < 88 + 4 * 5 ^ 6)
         refine ⟨j + 1, by omega, ?_, ?_⟩
         · rwa [pow_succ', ← Nat.div_div_eq_div_mul]
         · rwa [pow_succ', ← Nat.div_div_eq_div_mul]
-  let scan : ℕ → ℕ → ℕ → ℕ → Bool := Nat.rec
-    (fun q v _ => rz 130 (v / q))
-    (fun _ next q v u =>
-      if (v / q) % 10 = 0 then decide (v / q ≠ 0)
-      else [0, 1, 2, 3, 4].all (fun i => next (q * 10) ((v * u ^ i) % M) (u ^ 5 % M)))
+  let scan := prefixScan
   have sound (dep lev idx v u t : ℕ) (bound : lev + dep ≤ 30) (hi : 31 ≤ idx)
       (hv : v = 2 ^ idx % M) (hu : u = 2 ^ (4 * 5 ^ lev) % M)
       (ht : t < 5 ^ dep) (good : 0 ∉ Nat.digits 10 (2 ^ (idx + 4 * 5 ^ lev * t)))
@@ -175,8 +348,7 @@ private lemma checkedPrefix (k : ℕ) (h88 : 88 ≤ k) (hk : k < 88 + 4 * 5 ^ 6)
           (by rw [pow_succ 10 lev]; exact next)
   have all : scan 6 1 (2 ^ 88 % M) 16 = true ∧ scan 6 1 (2 ^ 89 % M) 16 = true ∧
       scan 6 1 (2 ^ 90 % M) 16 = true ∧ scan 6 1 (2 ^ 91 % M) 16 = true := by
-    dsimp only [scan, rz, M]
-    decide +kernel
+    exact ⟨prefix88, prefix89, prefix90, prefix91⟩
   have ht : (k - 88) / 4 < 5 ^ 6 := by omega
   have hr : (k - 88) % 4 = 0 ∨ (k - 88) % 4 = 1 ∨ (k - 88) % 4 = 2 ∨ (k - 88) % 4 = 3 := by
     omega
