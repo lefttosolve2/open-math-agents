@@ -1,0 +1,23 @@
+{
+  "id": "critical-binder-ratio-four-dimensional-self-avoiding-walk",
+  "title": "Does the critical Binder ratio of four-dimensional self-avoiding walks converge to π/2?",
+  "statement": "Let $c_n$ count $n$-step nearest-neighbor walks from the origin in $\\mathbb Z^4$ that visit distinct vertices, including the empty walk. Let $z_c$ be the radius of convergence of $\\sum_{n\\ge0}c_n z^n$. For each integer $L\\ge3$, take the nearest-neighbor graph on $(\\mathbb Z/L\\mathbb Z)^4$ with steps changing one coordinate by $\\pm1$. Give each self-avoiding walk $\\omega$ from the origin, including the empty walk, probability proportional to $z_c^{|\\omega|}$. For its length $N=|\\omega|$, write $Q_L=\\mathbb E_L[N^2]/\\mathbb E_L[N]^2$. Does $Q_L$ converge to $\\pi/2$ as $L\\to\\infty$?",
+  "why_open": "Fang, Deng and Zhou define the ratio in Section II B(v) and ask in Section IV “whether $Q_N$ takes the complete-graph value $\\pi/2$ at 4D or less than $\\pi/2$”. Their periodic-box simulations show values below the complete-graph benchmark at the sizes studied, with possible logarithmic corrections leaving the limiting value unresolved. I found no rigorous determination of equality with the complete-graph limit for this nearest-neighbor lattice model.",
+  "references": [
+    "https://doi.org/10.1103/PhysRevE.104.064108",
+    "https://arxiv.org/pdf/2103.04340v2#page=10"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib. Count words of signed coordinate steps whose prefix positions are pairwise distinct, in the integer lattice for $c_n$ and modulo $L$ for the torus count $a_{L,n}$. Use the supremum of nonnegative fugacities where the lattice series is summable for $z_c$. With $S_k=\\sum_{n=0}^{L^4-1}n^k a_{L,n}z_c^n$, check that $S_2S_0/S_1^2$ tends to $\\pi/2$ along $L=m+3$ as $m\\to\\infty$, or check the negation of that convergence statement.",
+  "authors": [
+    "Sheng Fang",
+    "Youjin Deng",
+    "Zongzheng Zhou"
+  ],
+  "year": 2021,
+  "proposer": "rpinho"
+}
