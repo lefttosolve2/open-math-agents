@@ -1,0 +1,25 @@
+{
+  "id": "square-lattice-three-side-strip-percolation",
+  "title": "Does the critical square-lattice three-side crossing probability tend to one half?",
+  "statement": "Consider independent site percolation on the nearest-neighbor square lattice $\\mathbb Z^2$, with each vertex occupied with probability $p$. Let $p_c$ be the infimum of $p\\in[0,1]$ for which the origin has positive probability of belonging to an infinite occupied component. Equivalently, use the infimum of $p$ for which the infimum over integers $n\\ge0$ of the probability of an occupied path from the origin to the boundary of $[-n,n]^2$, staying inside the box, is positive. An occupied path includes only occupied vertices, including its endpoints.\n\nFor positive integers $W,H$, take the induced rectangle $\\{0,\\ldots,W-1\\}\\times\\{0,\\ldots,H-1\\}$ with free boundaries. At $p=p_c$, let $P_{W,H}$ be the probability that one occupied component in the rectangle intersects all three sets $y=0$, $y=H-1$, and $x=0$. A vertex at a corner may count for both incident sides. Define $P_H=\\lim_{W\\to\\infty}P_{W,H}$, which exists by monotonicity in $W$ with $x=0$ fixed. Does $\\lim_{H\\to\\infty}P_H=1/2$?",
+  "why_open": "Koza's Physical Review E paper states the square-lattice prediction in Eq. (6): “Our numerical results (Fig. 2) suggest that for the square lattice Eq. (5) is valid only in the limit of H→∞.” Pruessner and Moloney conjectured the large-aspect-ratio value in §3.1.2, Eq. (2), from simulations. Koza takes the infinite-width limit first. The 2019 paper gives an exact symmetry argument for triangular-lattice site percolation and numerical evidence for the square case. Koza's later study of three-side crossings in triangles uses a different finite geometry. I found no proof or counterexample for the square-lattice strip limit.",
+  "references": [
+    "https://doi.org/10.1103/PhysRevE.100.042115",
+    "https://arxiv.org/html/1906.10543v2",
+    "https://arxiv.org/pdf/cond-mat/0309126#page=6",
+    "https://arxiv.org/abs/2204.06669"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and the pinned Mathlib to formalize finite-box occupied connectivity and its Bernoulli-weighted sum. Define the critical parameter by the infimum of finite-box origin-to-boundary probabilities as in the statement. A checked proof or disproof of the stated ordered strip limit settles the question.",
+  "authors": [
+    "Gunnar Pruessner",
+    "Nicholas R. Moloney",
+    "Zbigniew Koza"
+  ],
+  "year": 2019,
+  "proposer": "rpinho"
+}
