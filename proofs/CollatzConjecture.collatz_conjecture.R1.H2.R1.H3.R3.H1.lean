@@ -6,7 +6,6 @@ import OMAReductions.R_CollatzConjecture_collatz_conjecture_R1_H2_R1_H3_R3
 -- Proof by reflection: a fuelled Boolean search iterates the Collatz map until the value drops
 -- below the start; one soundness lemma, and the kernel checks [1000, 100000) in 198 blocks.
 
-namespace OMA.CollatzR3H1
 
 open CollatzConjecture
 
@@ -49,16 +48,15 @@ theorem allBlocks : ∀ x : Fin 198, blockOK (1000 + 500 * x.val) = true := by
   intro x
   fin_cases x <;> decide +kernel
 
-end OMA.CollatzR3H1
 
 theorem OMA.solution : OMA.R_CollatzConjecture_collatz_conjecture_R1_H2_R1_H3_R3.H1 := by
   intro n h1 h2 hmod
-  have hb := OMA.CollatzR3H1.allBlocks ⟨(n - 1000) / 500, by omega⟩
+  have hb := allBlocks ⟨(n - 1000) / 500, by omega⟩
   have hmem : n ∈ List.range' (1000 + 500 * ((n - 1000) / 500)) 500 := by
     rw [List.mem_range'_1]
     omega
   have hn := List.all_eq_true.mp hb n hmem
-  have hc : OMA.CollatzR3H1.classes.contains (n % 256) = true := by
-    simpa [OMA.CollatzR3H1.classes] using hmod
+  have hc : classes.contains (n % 256) = true := by
+    simpa [classes] using hmod
   rw [hc] at hn
-  exact OMA.CollatzR3H1.runB_sound 1000 n n (by simpa using hn)
+  exact runB_sound 1000 n n (by simpa using hn)

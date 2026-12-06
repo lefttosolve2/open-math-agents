@@ -7,68 +7,66 @@ import OMAReductions.R_FeitThompsonPrimeConjecture_feit_thompson_primes_R1
 -- (i < q) then p^q = 1 mod N, so J(p | N) = 1 as q is odd; reciprocity gives J(p | N) = -J(N | p)
 -- = -J(1 | p) = -1.
 
-namespace OMA.W3FeitThompsonH2
 
 open Finset
 
-theorem key : ∀ (p q : ℕ), p.Prime → q.Prime → p < q → q % p ≠ 1 → p % 4 = 3 → q % 4 = 1 →
+theorem q1 : ∀ (p q : ℕ), p.Prime → q.Prime → p < q → q % p ≠ 1 → p % 4 = 3 → q % 4 = 1 →
     ¬ (q ^ p - 1) / (q - 1) ∣ (p ^ q - 1) / (p - 1) := by
-  intro p q hp hq hpq hqp hp4 hq4 hdvd
+  intro p q hp hq z15 z14 z7 z13 z3
   have := Fact.mk hp
-  rw [← Nat.geomSum_eq hq.two_le p, ← Nat.geomSum_eq hp.two_le q] at hdvd
+  rw [← Nat.geomSum_eq hq.two_le p, ← Nat.geomSum_eq hp.two_le q] at z3
   set N := ∑ i ∈ range p, q ^ i with hN
   set M := ∑ i ∈ range q, p ^ i with hM
   -- N mod 4
-  have hN4 : N % 4 = 3 := by
+  have z11 : N % 4 = 3 := by
     rw [hN, Finset.sum_nat_mod]
     have : ∀ i ∈ range p, q ^ i % 4 = 1 := by
       intro i _
-      simp [Nat.pow_mod, hq4]
+      simp [Nat.pow_mod, z13]
     rw [Finset.sum_congr rfl this]
-    simp [hp4]
+    simp [z7]
   -- N mod p
-  have hNp : N % p = 1 := by
-    have hq1 : (q : ZMod p) ≠ 1 := by
+  have z6 : N % p = 1 := by
+    have z12 : (q : ZMod p) ≠ 1 := by
       intro h
       have := (ZMod.natCast_eq_natCast_iff' q 1 p).1 (by simpa using h)
       rw [Nat.one_mod_eq_one.2 hp.ne_one] at this
-      exact hqp this
-    have hgeom : ((N : ℕ) : ZMod p) * ((q : ZMod p) - 1) = (q : ZMod p) ^ p - 1 := by
+      exact z14 this
+    have z1 : ((N : ℕ) : ZMod p) * ((q : ZMod p) - 1) = (q : ZMod p) ^ p - 1 := by
       rw [hN]; push_cast; exact geom_sum_mul _ _
-    rw [ZMod.pow_card] at hgeom
-    have hsub : (q : ZMod p) - 1 ≠ 0 := sub_ne_zero.2 hq1
+    rw [ZMod.pow_card] at z1
+    have z9 : (q : ZMod p) - 1 ≠ 0 := sub_ne_zero.2 z12
     have h1 : ((N : ℕ) : ZMod p) = 1 := by
-      exact mul_right_cancel₀ hsub (by rw [hgeom, one_mul])
+      exact mul_right_cancel₀ z9 (by rw [z1, one_mul])
     have := (ZMod.natCast_eq_natCast_iff' N 1 p).1 (by simpa using h1)
     rwa [Nat.one_mod_eq_one.2 hp.ne_one] at this
   -- coprimality
-  have hcop : Int.gcd (p : ℤ) (N : ℤ) = 1 := by
+  have z8 : Int.gcd (p : ℤ) (N : ℤ) = 1 := by
     rw [Int.gcd_natCast_natCast]
-    rw [Nat.gcd_rec, hNp, Nat.gcd_one_left]
+    rw [Nat.gcd_rec, z6, Nat.gcd_one_left]
   -- p ^ q = 1 mod N
-  have hMgeom : ((M : ℕ) : ℤ) * ((p : ℤ) - 1) = (p : ℤ) ^ q - 1 := by
+  have z2 : ((M : ℕ) : ℤ) * ((p : ℤ) - 1) = (p : ℤ) ^ q - 1 := by
     rw [hM]; push_cast; exact geom_sum_mul _ _
-  have hdvdZ : (N : ℤ) ∣ (p : ℤ) ^ q - 1 := by
-    rw [← hMgeom]
-    exact Dvd.dvd.mul_right (Int.natCast_dvd_natCast.2 hdvd) _
-  have hJpow : jacobiSym ((p : ℤ) ^ q) N = 1 := by
+  have z5 : (N : ℤ) ∣ (p : ℤ) ^ q - 1 := by
+    rw [← z2]
+    exact Dvd.dvd.mul_right (Int.natCast_dvd_natCast.2 z3) _
+  have z0 : jacobiSym ((p : ℤ) ^ q) N = 1 := by
     rw [jacobiSym.mod_left' (a₂ := 1), jacobiSym.one_left]
-    exact ((Int.modEq_iff_dvd).2 hdvdZ).symm
-  rw [jacobiSym.pow_left] at hJpow
+    exact ((Int.modEq_iff_dvd).2 z5).symm
+  rw [jacobiSym.pow_left] at z0
   have hJ : jacobiSym p N = 1 := by
-    rcases jacobiSym.eq_one_or_neg_one hcop with h | h
+    rcases jacobiSym.eq_one_or_neg_one z8 with h | h
     · exact h
-    · rw [h, (hq.odd_of_ne_two (by omega)).neg_one_pow] at hJpow
-      norm_num at hJpow
-  have hrec := jacobiSym.quadratic_reciprocity_three_mod_four hp4 hN4
-  have hJN : jacobiSym N p = 1 := by
-    rw [jacobiSym.mod_left, ← Int.natCast_mod, hNp]
+    · rw [h, (hq.odd_of_ne_two (by omega)).neg_one_pow] at z0
+      norm_num at z0
+  have z4 := jacobiSym.quadratic_reciprocity_three_mod_four z7 z11
+  have z10 : jacobiSym N p = 1 := by
+    rw [jacobiSym.mod_left, ← Int.natCast_mod, z6]
     exact jacobiSym.one_left p
-  rw [hJ, hJN] at hrec
-  norm_num at hrec
+  rw [hJ, z10] at z4
+  norm_num at z4
 
-end OMA.W3FeitThompsonH2
 
 theorem OMA.solution : OMA.R_FeitThompsonPrimeConjecture_feit_thompson_primes_R1.H2 := by
   unfold OMA.R_FeitThompsonPrimeConjecture_feit_thompson_primes_R1.H2
-  exact OMA.W3FeitThompsonH2.key
+  exact q1

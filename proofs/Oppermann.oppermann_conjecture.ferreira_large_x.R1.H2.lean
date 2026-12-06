@@ -5,9 +5,8 @@ M < q < M + s. Indeed let n + 1 be the number of primes up to M, p the n-th prim
 next one; then n ≥ N, p ≤ M < q, and q - p < sqrt p ≤ sqrt M ≤ s. Apply it with
 M = x (x - 1) and with M = x^2, both with s = x. -/
 
-namespace OMAOppermann
 
-lemma next_prime (N : ℕ)
+lemma q1 (N : ℕ)
     (hN : ∀ n ≥ N, ((n + 1).nth Nat.Prime : ℝ) - (n.nth Nat.Prime : ℝ) <
       Real.sqrt (n.nth Nat.Prime))
     (M s : ℕ) (hM : N.nth Nat.Prime ≤ M) (hs : M ≤ s ^ 2) :
@@ -31,7 +30,6 @@ lemma next_prime (N : ℕ)
   have h2 : (Nat.nth Nat.Prime (n + 1) : ℝ) < (M : ℝ) + (s : ℝ) := by linarith
   exact_mod_cast h2
 
-end OMAOppermann
 
 theorem OMA.solution : OMA.R_Oppermann_oppermann_conjecture_ferreira_large_x_R1.H2 := by
   intro N hN x hx
@@ -45,7 +43,7 @@ theorem OMA.solution : OMA.R_Oppermann_oppermann_conjecture_ferreira_large_x_R1.
     ring
   have hle : x * (x - 1) ≤ x ^ 2 := by omega
   constructor
-  · obtain ⟨q, hq, h1, h2⟩ := OMAOppermann.next_prime N hN (x * (x - 1)) x hx.le hle
+  · obtain ⟨q, hq, h1, h2⟩ := q1 N hN (x * (x - 1)) x hx.le hle
     exact ⟨q, Finset.mem_Ioo.2 ⟨h1, by omega⟩, hq⟩
-  · obtain ⟨q, hq, h1, h2⟩ := OMAOppermann.next_prime N hN (x ^ 2) x (by omega) le_rfl
+  · obtain ⟨q, hq, h1, h2⟩ := q1 N hN (x ^ 2) x (by omega) le_rfl
     exact ⟨q, Finset.mem_Ioo.2 ⟨h1, by rw [Nat.mul_add, mul_one, ← pow_two]; exact h2⟩, hq⟩

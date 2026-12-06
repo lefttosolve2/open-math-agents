@@ -18,22 +18,22 @@ private noncomputable def rowPolynomial (A : Matrix (Fin n) (Fin n) F) (i : Fin 
     MvPolynomial (Fin n) F :=
   ∑ j, C (A i j) * X j
 
-private noncomputable def substitute (B : Matrix (Fin n) (Fin n) F) :
+private noncomputable def q1 (B : Matrix (Fin n) (Fin n) F) :
     MvPolynomial (Fin n) F →+* MvPolynomial (Fin n) F :=
   eval₂Hom C (rowPolynomial B)
 
-private theorem substitute_row (A B : Matrix (Fin n) (Fin n) F) (i : Fin n) :
-    substitute B (rowPolynomial A i) = rowPolynomial (A * B) i := by
+private theorem q2 (A B : Matrix (Fin n) (Fin n) F) (i : Fin n) :
+    q1 B (rowPolynomial A i) = rowPolynomial (A * B) i := by
   classical
   calc
     _ = ∑ j, ∑ k, C (A i j * B j k) * X k := by
-      have hC (a : F) : substitute B (C a) = C a := by simp [substitute]
-      have hX (j : Fin n) : substitute B (X j) = rowPolynomial B j := by simp [substitute]
+      have hC (a : F) : q1 B (C a) = C a := by simp [q1]
+      have hX (j : Fin n) : q1 B (X j) = rowPolynomial B j := by simp [q1]
       simp only [rowPolynomial, map_sum, map_mul, hC, hX, Finset.mul_sum, mul_assoc]
     _ = ∑ k, ∑ j, C (A i j * B j k) * X k := Finset.sum_comm
     _ = _ := by simp only [rowPolynomial, Matrix.mul_apply, map_sum, Finset.sum_mul]
 
-private theorem rowPolynomial_one (i : Fin n) :
+private theorem q3 (i : Fin n) :
     rowPolynomial (1 : Matrix (Fin n) (Fin n) F) i = X i := by
   classical
   unfold rowPolynomial
@@ -47,17 +47,17 @@ private theorem rowPolynomial_one (i : Fin n) :
 private noncomputable def powerIdeal (F : Type) [Field F] (n p : ℕ) : Ideal (MvPolynomial (Fin n) F) :=
   Ideal.span (Set.range fun i : Fin n => (X i : MvPolynomial (Fin n) F) ^ p)
 
-private theorem pow_mem_powerIdeal (i : Fin n) :
+private theorem q4 (i : Fin n) :
     (X i : MvPolynomial (Fin n) F) ^ p ∈ powerIdeal F n p :=
   Ideal.subset_span ⟨i, rfl⟩
 
-private theorem substitute_preserves_powerIdeal [Fact p.Prime] [CharP F p]
+private theorem q5 [Fact p.Prime] [CharP F p]
     (B : Matrix (Fin n) (Fin n) F) :
-    powerIdeal F n p ≤ Ideal.comap (substitute B) (powerIdeal F n p) := by
+    powerIdeal F n p ≤ Ideal.comap (q1 B) (powerIdeal F n p) := by
   apply Ideal.span_le.mpr
   rintro _ ⟨i, rfl⟩
-  change substitute B ((X i : MvPolynomial (Fin n) F) ^ p) ∈ powerIdeal F n p
-  rw [map_pow, show substitute B (X i) = rowPolynomial B i by simp [substitute]]
+  change q1 B ((X i : MvPolynomial (Fin n) F) ^ p) ∈ powerIdeal F n p
+  rw [map_pow, show q1 B (X i) = rowPolynomial B i by simp [q1]]
   have hpow :
       (rowPolynomial B i) ^ p = ∑ j, C (B i j) ^ p * (X j : MvPolynomial (Fin n) F) ^ p := by
     calc
@@ -68,9 +68,9 @@ private theorem substitute_preserves_powerIdeal [Fact p.Prime] [CharP F p]
       _ = _ := by simp_rw [mul_pow]
   rw [hpow]
   exact (powerIdeal F n p).sum_mem fun j _ =>
-    Ideal.mul_mem_left _ _ (pow_mem_powerIdeal j)
+    Ideal.mul_mem_left _ _ (q4 j)
 
-private theorem mem_powerIdeal_of_no_small_monomial (f : MvPolynomial (Fin n) F)
+private theorem q6 (f : MvPolynomial (Fin n) F)
     (h : ∀ t : Fin n →₀ ℕ, (∀ i, t i < p) → f.coeff t = 0) :
     f ∈ powerIdeal F n p := by
   classical
@@ -96,9 +96,9 @@ private theorem mem_powerIdeal_of_no_small_monomial (f : MvPolynomial (Fin n) F)
       X i ^ p * monomial (t - Finsupp.single i p) (f.coeff t) := by
     rw [X_pow_eq_monomial, monomial_mul, he, one_mul]
   rw [hm, mul_comm]
-  exact Ideal.mul_mem_left _ _ (pow_mem_powerIdeal i)
+  exact Ideal.mul_mem_left _ _ (q4 i)
 
-private theorem low_coeff_vanishes_on_powerIdeal {f : MvPolynomial (Fin n) F}
+private theorem q7 {f : MvPolynomial (Fin n) F}
     (hf : f ∈ powerIdeal F n p) {t : Fin n →₀ ℕ} (ht : ∀ i, t i < p) :
     f.coeff t = 0 := by
   classical
@@ -143,19 +143,19 @@ private theorem low_coeff_vanishes_on_powerIdeal {f : MvPolynomial (Fin n) F}
 
 /-- The product of the row forms of an invertible matrix has a nonzero
 monomial with every exponent strictly below the characteristic. -/
-theorem exists_small_monomial [Fact p.Prime] [CharP F p]
+theorem q8 [Fact p.Prime] [CharP F p]
     (A : Matrix (Fin n) (Fin n) F) (hA : IsUnit A.det) :
     ∃ t : Fin n →₀ ℕ, (∀ i, t i < p) ∧ (∏ i, rowPolynomial A i).coeff t ≠ 0 := by
   classical
   by_contra! h
-  have hI := mem_powerIdeal_of_no_small_monomial (p := p) (∏ i, rowPolynomial A i) h
-  have hsub := substitute_preserves_powerIdeal (p := p) A⁻¹ hI
-  change substitute A⁻¹ (∏ i, rowPolynomial A i) ∈ powerIdeal F n p at hsub
-  simp only [map_prod, substitute_row, Matrix.mul_nonsing_inv A hA, rowPolynomial_one] at hsub
+  have hI := q6 (p := p) (∏ i, rowPolynomial A i) h
+  have hsub := q5 (p := p) A⁻¹ hI
+  change q1 A⁻¹ (∏ i, rowPolynomial A i) ∈ powerIdeal F n p at hsub
+  simp only [map_prod, q2, Matrix.mul_nonsing_inv A hA, q3] at hsub
   let t : Fin n →₀ ℕ := ∑ i : Fin n, Finsupp.single i 1
   have ht (i : Fin n) : t i = 1 := by
     simp [t, Finset.sum_apply', Finsupp.single_apply]
-  have hc := low_coeff_vanishes_on_powerIdeal hsub (t := t)
+  have hc := q7 hsub (t := t)
     (fun i => (ht i).symm ▸ (Fact.out : p.Prime).one_lt)
   have hm : (∏ i : Fin n, X i : MvPolynomial (Fin n) F) = monomial t 1 := by
     simpa only [t, X, prod_const_one] using
@@ -181,7 +181,7 @@ theorem nowhere_zero_nonprime [Fintype F] (hq : ¬ (Fintype.card F).Prime)
     rw [hcard]
     exact (show p < p ^ 2 by nlinarith [hp.two_le]).trans_le
       (Nat.pow_le_pow_right hp.pos hk₂)
-  obtain ⟨t, ht, hcoeff⟩ := exists_small_monomial (p := p) A hA
+  obtain ⟨t, ht, hcoeff⟩ := q8 (p := p) A hA
   let P : MvPolynomial (Fin n) F := ∏ i, rowPolynomial A i
   have hrow (i : Fin n) : (rowPolynomial A i).IsHomogeneous 1 := by
     unfold rowPolynomial

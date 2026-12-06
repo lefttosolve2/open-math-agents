@@ -2,9 +2,8 @@ import OMAStatements.S_opg_direct_proof_of_a_theorem_about_compact_funcoids
 
 open OMA.S_opg_direct_proof_of_a_theorem_about_compact_funcoids Set Filter
 
-namespace OMA_opg_compact_funcoids_Proof
 
-private lemma fcd_mono {A B : Type} {δ : Set A → Set B → Prop} (hFcd : IsFuncoid δ)
+private lemma q1 {A B : Type} {δ : Set A → Set B → Prop} (hFcd : IsFuncoid δ)
     {X X' : Set A} {Y Y' : Set B} (hX : X ⊆ X') (hY : Y ⊆ Y') (h : δ X Y) :
     δ X' Y' := by
   have h1 : δ X' Y := by
@@ -13,7 +12,7 @@ private lemma fcd_mono {A B : Type} {δ : Set A → Set B → Prop} (hFcd : IsFu
   rw [← union_eq_right.mpr hY, hFcd.2.2.2]
   exact Or.inl h1
 
-private lemma mem_fcdApp_iff {A B : Type} {δ : Set A → Set B → Prop} (hFcd : IsFuncoid δ)
+private lemma q2 {A B : Type} {δ : Set A → Set B → Prop} (hFcd : IsFuncoid δ)
     {F : Filter A} {T : Set B} :
     T ∈ fcdApp δ F ↔ ∃ X ∈ F, ¬ δ X Tᶜ := by
   constructor
@@ -40,21 +39,21 @@ private lemma mem_fcdApp_iff {A B : Type} {δ : Set A → Set B → Prop} (hFcd 
         refine ⟨X₁ ∩ X₂, Filter.inter_mem hX₁ hX₂, ?_⟩
         rw [sInter_insert, compl_inter, hFcd.2.2.2]
         rintro (h | h)
-        · exact hd₁ (fcd_mono hFcd inter_subset_left Subset.rfl h)
-        · exact hd₂ (fcd_mono hFcd inter_subset_right Subset.rfl h)
+        · exact hd₁ (q1 hFcd inter_subset_left Subset.rfl h)
+        · exact hd₂ (q1 hFcd inter_subset_right Subset.rfl h)
     rcases hkey s ht_sub with ⟨X, hX, hd⟩
-    exact ⟨X, hX, fun h => hd (fcd_mono hFcd Subset.rfl (compl_subset_compl.mpr ht_inter) h)⟩
+    exact ⟨X, hX, fun h => hd (q1 hFcd Subset.rfl (compl_subset_compl.mpr ht_inter) h)⟩
   · intro h
     exact Filter.mem_generate_of_mem h
 
-private lemma ultrafilter_limit_of_directlyCompact {A : Type} {δ : Set A → Set A → Prop}
+private lemma q3 {A : Type} {δ : Set A → Set A → Prop}
     (hFcd : IsFuncoid δ) (hDC : DirectlyCompact δ) (hRefl : FcdReflexive δ)
     (u : Ultrafilter A) :
     ∃ x : A, ∀ X ∈ u, δ X {x} := by
   have hne : fcdApp δ (u : Filter A) ≠ ⊥ := by
     intro hbot
     have hmem : (∅ : Set A) ∈ fcdApp δ (u : Filter A) := by rw [hbot]; trivial
-    rw [mem_fcdApp_iff hFcd] at hmem
+    rw [q2 hFcd] at hmem
     rcases hmem with ⟨X, hX, hd⟩
     have hXne : X.Nonempty := u.nonempty_of_mem hX
     rw [compl_empty] at hd
@@ -65,11 +64,11 @@ private lemma ultrafilter_limit_of_directlyCompact {A : Type} {δ : Set A → Se
   refine ⟨x, fun X hX => ?_⟩
   by_contra hnd
   have hmem : ({x}ᶜ : Set A) ∈ fcdApp δ (u : Filter A) := by
-    rw [mem_fcdApp_iff hFcd]
+    rw [q2 hFcd]
     exact ⟨X, hX, by simpa using hnd⟩
   exact (Filter.mem_ker.mp hx _ hmem) rfl
 
-private lemma mem_rldComp_imp {A : Type} {g h : Filter (A × A)} {V : Set (A × A)}
+private lemma q4 {A : Type} {g h : Filter (A × A)} {V : Set (A × A)}
     (hV : V ∈ rldComp g h) :
     ∃ F ∈ h, ∃ G ∈ g, relComp G F ⊆ V := by
   rw [rldComp, Filter.mem_generate_iff] at hV
@@ -95,7 +94,7 @@ private lemma mem_rldComp_imp {A : Type} {g h : Filter (A × A)} {V : Set (A × 
   rcases hkey s ht_sub with ⟨F, hF, G, hG, hsub⟩
   exact ⟨F, hF, G, hG, hsub.trans ht_inter⟩
 
-private lemma diag_subset_of_mem {A : Type} {δ : Set A → Set A → Prop} {g : Filter (A × A)}
+private lemma q5 {A : Type} {δ : Set A → Set A → Prop} {g : Filter (A × A)}
     (hRefl : FcdReflexive δ) (hEq : fcdOfRld g = δ) {V : Set (A × A)} (hV : V ∈ g) :
     diag A ⊆ V := by
   rintro ⟨x, y⟩ hxy
@@ -109,15 +108,15 @@ private lemma diag_subset_of_mem {A : Type} {δ : Set A → Set A → Prop} {g :
   subst hb
   exact hVab
 
-private lemma rldInv_eq_self {A : Type} {δ : Set A → Set A → Prop} {g : Filter (A × A)}
+private lemma q6 {A : Type} {δ : Set A → Set A → Prop} {g : Filter (A × A)}
     (hRefl : FcdReflexive δ) (hEq : fcdOfRld g = δ) (hGGinv : rldComp g (rldInv g) ≤ g) :
     rldInv g = g := by
   have hle : rldInv g ≤ g := by
     intro V hV
-    rcases mem_rldComp_imp (hGGinv hV) with ⟨F, hF, G, hG, hsub⟩
+    rcases q4 (hGGinv hV) with ⟨F, hF, G, hG, hsub⟩
     refine Filter.mem_of_superset hF ?_
     rintro ⟨a, b⟩ hab
-    exact hsub ⟨b, hab, diag_subset_of_mem hRefl hEq hG rfl⟩
+    exact hsub ⟨b, hab, q5 hRefl hEq hG rfl⟩
   refine le_antisymm hle ?_
   have hmap : Filter.map Prod.swap (rldInv g) ≤ Filter.map Prod.swap g :=
     Filter.map_mono hle
@@ -125,13 +124,13 @@ private lemma rldInv_eq_self {A : Type} {δ : Set A → Set A → Prop} {g : Fil
   have hswap : (Prod.swap ∘ Prod.swap : A × A → A × A) = id := funext fun ⟨_, _⟩ => rfl
   rwa [hswap, Filter.map_id] at hmap
 
-private lemma exists_symm_comp_subset {A : Type} {δ : Set A → Set A → Prop} {g : Filter (A × A)}
+private lemma q7 {A : Type} {δ : Set A → Set A → Prop} {g : Filter (A × A)}
     (hRefl : FcdReflexive δ) (hEq : fcdOfRld g = δ) (hGGinv : rldComp g (rldInv g) ≤ g)
     {V : Set (A × A)} (hV : V ∈ g) :
     ∃ U ∈ g, (∀ a b, (a, b) ∈ U → (b, a) ∈ U) ∧ relComp U U ⊆ V := by
-  have hsym : rldInv g = g := rldInv_eq_self hRefl hEq hGGinv
+  have hsym : rldInv g = g := q6 hRefl hEq hGGinv
   have htrans : rldComp g g ≤ g := by rwa [hsym] at hGGinv
-  rcases mem_rldComp_imp (htrans hV) with ⟨F, hF, G, hG, hsub⟩
+  rcases q4 (htrans hV) with ⟨F, hF, G, hG, hsub⟩
   let S : Set (A × A) := F ∩ G
   have hS : S ∈ g := Filter.inter_mem hF hG
   have hS_inv : Prod.swap ⁻¹' S ∈ g := by
@@ -143,7 +142,7 @@ private lemma exists_symm_comp_subset {A : Type} {δ : Set A → Set A → Prop}
   · rintro p ⟨b, hp1, hp2⟩
     exact hsub ⟨b, hp1.1.1, hp2.1.2⟩
 
-private lemma ball_mem_ultrafilter {A : Type} {δ : Set A → Set A → Prop} {g : Filter (A × A)}
+private lemma q8 {A : Type} {δ : Set A → Set A → Prop} {g : Filter (A × A)}
     (hEq : fcdOfRld g = δ) {u : Ultrafilter A} {x : A}
     (hx : ∀ X ∈ u, δ X {x}) {W : Set (A × A)} (hW : W ∈ g)
     (hW_sym : ∀ a b, (a, b) ∈ W → (b, a) ∈ W) :
@@ -157,7 +156,7 @@ private lemma ball_mem_ultrafilter {A : Type} {δ : Set A → Set A → Prop} {g
   subst hb
   exact ha (hW_sym a b hWab)
 
-private lemma map_fst_eq_map_snd_of_diag {A : Type} {a : Ultrafilter (A × A)}
+private lemma q9 {A : Type} {a : Ultrafilter (A × A)}
     (hdiag : diag A ∈ a) :
     Filter.map Prod.fst (a : Filter (A × A)) = Filter.map Prod.snd (a : Filter (A × A)) := by
   ext S
@@ -174,7 +173,7 @@ private lemma map_fst_eq_map_snd_of_diag {A : Type} {a : Ultrafilter (A × A)}
     simp only [mem_preimage] at hy ⊢
     rwa [hxy]
 
-private lemma conjecture2 {A : Type} {δ : Set A → Set A → Prop} {g : Filter (A × A)}
+private lemma q10 {A : Type} {δ : Set A → Set A → Prop} {g : Filter (A × A)}
     (hFcd : IsFuncoid δ) (hT1 : T1Separable δ) (hComp : Compact δ)
     (hRefl : FcdReflexive δ) (hSym : FcdSymmetric δ)
     (hEq : fcdOfRld g = δ) (hGGinv : rldComp g (rldInv g) ≤ g) :
@@ -195,16 +194,16 @@ private lemma conjecture2 {A : Type} {δ : Set A → Set A → Prop} {g : Filter
     have hTc : Tᶜ ∈ b := (hb.trans inf_le_right) (Filter.mem_principal_self Tᶜ)
     let u₁ : Ultrafilter A := Ultrafilter.map Prod.fst b
     let u₂ : Ultrafilter A := Ultrafilter.map Prod.snd b
-    rcases ultrafilter_limit_of_directlyCompact hFcd hComp.1 hRefl u₁ with ⟨x₁, hx₁⟩
-    rcases ultrafilter_limit_of_directlyCompact hFcd hComp.1 hRefl u₂ with ⟨x₂, hx₂⟩
+    rcases q3 hFcd hComp.1 hRefl u₁ with ⟨x₁, hx₁⟩
+    rcases q3 hFcd hComp.1 hRefl u₂ with ⟨x₂, hx₂⟩
     have hx_eq : x₁ = x₂ := by
       apply hT1
       rw [← hEq]
       intro V hV
-      rcases exists_symm_comp_subset hRefl hEq hGGinv hV with ⟨U, hU, _, hUU⟩
-      rcases exists_symm_comp_subset hRefl hEq hGGinv hU with ⟨W, hW, hW_sym, hWW⟩
-      have hB₁ : {y | (x₁, y) ∈ W} ∈ u₁ := ball_mem_ultrafilter hEq hx₁ hW hW_sym
-      have hB₂ : {y | (x₂, y) ∈ W} ∈ u₂ := ball_mem_ultrafilter hEq hx₂ hW hW_sym
+      rcases q7 hRefl hEq hGGinv hV with ⟨U, hU, _, hUU⟩
+      rcases q7 hRefl hEq hGGinv hU with ⟨W, hW, hW_sym, hWW⟩
+      have hB₁ : {y | (x₁, y) ∈ W} ∈ u₁ := q8 hEq hx₁ hW hW_sym
+      have hB₂ : {y | (x₂, y) ∈ W} ∈ u₂ := q8 hEq hx₂ hW hW_sym
       have hprod : ({y | (x₁, y) ∈ W} ×ˢ {y | (x₂, y) ∈ W}) ∈ b := by
         have h1 : Prod.fst ⁻¹' {y | (x₁, y) ∈ W} ∈ b := hB₁
         have h2 : Prod.snd ⁻¹' {y | (x₂, y) ∈ W} ∈ b := hB₂
@@ -213,7 +212,7 @@ private lemma conjecture2 {A : Type} {δ : Set A → Set A → Prop} {g : Filter
       rcases b.nonempty_of_mem (Filter.inter_mem hprod hWb) with ⟨⟨y₁, y₂⟩, ⟨hy₁, hy₂⟩, hy₁₂⟩
       refine ⟨(x₁, x₂), ⟨rfl, rfl⟩, ?_⟩
       have h12 : (x₁, y₂) ∈ U := hWW ⟨y₁, hy₁, hy₁₂⟩
-      have h2x : (y₂, x₂) ∈ U := hWW ⟨y₂, diag_subset_of_mem hRefl hEq hW rfl, hW_sym x₂ y₂ hy₂⟩
+      have h2x : (y₂, x₂) ∈ U := hWW ⟨y₂, q5 hRefl hEq hW rfl, hW_sym x₂ y₂ hy₂⟩
       exact hUU ⟨y₂, h12, h2x⟩
     subst hx_eq
     apply hT
@@ -221,24 +220,24 @@ private lemma conjecture2 {A : Type} {δ : Set A → Set A → Prop} {g : Filter
     · intro X hX Y hY
       have hY' : δ Y {x₁} := hx₁ Y hY
       rw [hSym] at hY'
-      exact fcd_mono hFcd (singleton_subset_iff.mpr hX) Subset.rfl hY'
+      exact q1 hFcd (singleton_subset_iff.mpr hX) Subset.rfl hY'
     · intro X hX Y hY
       have hY' : δ Y {x₁} := hx₂ Y hY
       rw [hSym] at hY'
-      exact fcd_mono hFcd (singleton_subset_iff.mpr hX) Subset.rfl hY'
+      exact q1 hFcd (singleton_subset_iff.mpr hX) Subset.rfl hY'
   · -- Direction 1: diagImage δ ≤ g
     intro V hV
     refine Filter.mem_generate_of_mem ?_
     rintro ⟨a, b, hdiag, hVc, hrel1, hrel2⟩
-    rcases exists_symm_comp_subset hRefl hEq hGGinv hV with ⟨U, hU, hU_sym, hUU⟩
-    rcases exists_symm_comp_subset hRefl hEq hGGinv hU with ⟨W, hW, hW_sym, hWW⟩
+    rcases q7 hRefl hEq hGGinv hV with ⟨U, hU, hU_sym, hUU⟩
+    rcases q7 hRefl hEq hGGinv hU with ⟨W, hW, hW_sym, hWW⟩
     let u : Ultrafilter A := Ultrafilter.map Prod.fst a
     let u₁ : Ultrafilter A := Ultrafilter.map Prod.fst b
     let u₂ : Ultrafilter A := Ultrafilter.map Prod.snd b
     have hu_snd : Filter.map Prod.snd (a : Filter (A × A)) = (u : Filter A) :=
-      (map_fst_eq_map_snd_of_diag hdiag).symm
-    rcases ultrafilter_limit_of_directlyCompact hFcd hComp.1 hRefl u with ⟨x, hx⟩
-    have hBW : {y | (x, y) ∈ W} ∈ u := ball_mem_ultrafilter hEq hx hW hW_sym
+      (q9 hdiag).symm
+    rcases q3 hFcd hComp.1 hRefl u with ⟨x, hx⟩
+    have hBW : {y | (x, y) ∈ W} ∈ u := q8 hEq hx hW hW_sym
     have hBU₁ : {y | (x, y) ∈ U} ∈ u₁ := by
       by_contra hnot
       have hc : {y | (x, y) ∈ U}ᶜ ∈ u₁ := (Ultrafilter.compl_mem_iff_notMem).mpr hnot
@@ -265,9 +264,8 @@ private lemma conjecture2 {A : Type} {δ : Set A → Set A → Prop} {g : Filter
       simpa using Filter.inter_mem hVb hVc
     exact b.empty_notMem hempty
 
-end OMA_opg_compact_funcoids_Proof
 
-open OMA.S_opg_direct_proof_of_a_theorem_about_compact_funcoids OMA_opg_compact_funcoids_Proof
+open OMA.S_opg_direct_proof_of_a_theorem_about_compact_funcoids
 
 theorem OMA.solution :
     type_of% @OMA.S_opg_direct_proof_of_a_theorem_about_compact_funcoids.main := by
@@ -294,7 +292,7 @@ theorem OMA.solution :
         rcases h (Prod.swap ⁻¹' V) hV' with ⟨⟨a, b⟩, ⟨ha, hb⟩, hab⟩
         exact ⟨(b, a), ⟨hb, ha⟩, hab⟩
     have hGGinv : rldComp g (rldInv g) ≤ g := by rwa [hSymG]
-    exact conjecture2 hFcd hT1 hComp hRefl hSym hEq hGGinv
+    exact q10 hFcd hT1 hComp hRefl hSym hEq hGGinv
   · -- Conjecture 2
     intro A δ g hFcd hT1 hComp hRefl hSym hEq hGGinv
-    exact conjecture2 hFcd hT1 hComp hRefl hSym hEq hGGinv
+    exact q10 hFcd hT1 hComp hRefl hSym hEq hGGinv
