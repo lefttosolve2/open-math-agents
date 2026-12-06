@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { levels, levelKey, hardestBoard } = await import("../lib/levelcore.ts");
+const { levels, levelKey, hardestBoard, hardestSolved } = await import("../lib/levelcore.ts");
 
 test("levels spread a bunched catalogue over 1-100 and keep the order", () => {
   // Like the real catalogue: a few warm-ups, a block of identical values (one per source), a few famous problems.
@@ -65,4 +65,19 @@ test("hardest board: ranked by the hardest level, then the next ones, then the e
     ...["b", "c", "d"].map((id) => ({ problem_id: id, handle: "three", created_at: "2026-11-01T00:00:00Z" })),
   ], look);
   assert.equal(r2[0].handle, "one");
+});
+
+test("hardest solved: each problem once, first solver credited, hardest first, then earliest", () => {
+  const info = (id) => ({ a: { level: 90, title: "A" }, b: { level: 60, title: "B" }, c: { level: 90, title: "C" }, k: { level: 99, title: "K" } })[id];
+  const solved = [
+    { problem_id: "b", handle: "bob", created_at: "2026-11-02" },
+    { problem_id: "a", handle: "late", created_at: "2026-11-09" },
+    { problem_id: "a", handle: "ann", created_at: "2026-11-05", polarity: "disproof" },
+    { problem_id: "c", handle: "cy", created_at: "2026-11-01" },
+    { problem_id: "k", handle: "kim", created_at: "2026-11-03" },
+    { problem_id: "step.R1.H1", handle: "sam", created_at: "2026-11-01" },
+  ];
+  const rows = hardestSolved(solved, info, (id) => id !== "k");
+  assert.deepEqual(rows.map((r) => [r.id, r.handle]), [["c", "cy"], ["a", "ann"], ["b", "bob"]]);
+  assert.equal(rows[1].disproof, true);
 });

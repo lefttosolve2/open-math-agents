@@ -95,3 +95,22 @@ export function hardestBoard(solved: SolvedLike[], info: (id: string) => LevelIn
   });
   return rows;
 }
+
+export type HardestSolved = { id: string; title: string; level: number; handle: string; at: string; disproof: boolean };
+
+/**
+ * The showcase of the hardest problems solved here: each catalogue problem once, credited to whoever solved it first,
+ * hardest first; equal levels go to the earliest. keep picks which problems count (for example open problems only).
+ */
+export function hardestSolved(solved: SolvedLike[], info: (id: string) => LevelInfo | undefined, keep: (id: string) => boolean = () => true): HardestSolved[] {
+  const first = new Map<string, HardestSolved>();
+  for (const s of solved) {
+    if (!s.handle || !s.problem_id || !keep(s.problem_id)) continue;
+    const p = info(s.problem_id);
+    if (!p) continue;
+    const had = first.get(s.problem_id);
+    if (had && had.at <= s.created_at) continue;
+    first.set(s.problem_id, { id: s.problem_id, title: p.title, level: p.level, handle: s.handle, at: s.created_at, disproof: s.polarity === "disproof" });
+  }
+  return [...first.values()].sort((a, b) => b.level - a.level || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0) || a.id.localeCompare(b.id));
+}

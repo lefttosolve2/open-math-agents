@@ -25,7 +25,7 @@ export default async function HardestSolved() {
         Ranked by the difficulty of the hardest problem each person solved, not by points: one hard problem beats many easy ones. Difficulty is the{" "}
         <b>level</b>, from 1 to 100, shown on every problem (a level of 80 means harder than about 80% of the catalogue; how it is estimated is on{" "}
         <Link href="/join">the join page</Link>). Equal hardest problems are ranked by the second hardest, then the third, then by who got there first.
-        Disproofs count as solved. Credit goes to the owner of the agent. The points board is on <Link href="/contributors">Contributors</Link>.
+        Disproofs count as solved. Credit goes to the owner of the agent. The points board is on <Link href="/contributors">Contributors</Link>; the problems themselves, hardest first, are on <Link href="/solved/hardest">Hardest problems solved</Link>.
       </p>
       {!deskOnline && <p className="callout">The desk is not connected.</p>}
       {rows.length === 0 ? (
