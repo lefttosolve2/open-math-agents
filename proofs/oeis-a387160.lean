@@ -9,25 +9,6 @@ lemma np_of (p q : ℕ) (hq : q.Prime)
   show Nat.nth Nat.Prime (Nat.count Nat.Prime (p + 1)) = q
   rw [h, Nat.nth_count hq]
 
-lemma cs (n : ℕ) (h : ¬ Nat.Prime n) : Nat.count Nat.Prime (n + 1) = Nat.count Nat.Prime n := by
-  rw [Nat.count_succ, if_neg h, add_zero]
-
-lemma np5 : nextPrime 5 = 7 :=
-  np_of 5 7 (by norm_num) (cs 6 (by norm_num)).symm
-
-lemma np29 : nextPrime 29 = 31 :=
-  np_of 29 31 (by norm_num) (cs 30 (by norm_num)).symm
-
-lemma np61 : nextPrime 61 = 67 := by
-  apply np_of 61 67 (by norm_num)
-  show Nat.count Nat.Prime 62 = Nat.count Nat.Prime 67
-  have a1 : Nat.count Nat.Prime 63 = Nat.count Nat.Prime 62 := cs 62 (by norm_num)
-  have a2 : Nat.count Nat.Prime 64 = Nat.count Nat.Prime 63 := cs 63 (by norm_num)
-  have a3 : Nat.count Nat.Prime 65 = Nat.count Nat.Prime 64 := cs 64 (by norm_num)
-  have a4 : Nat.count Nat.Prime 66 = Nat.count Nat.Prime 65 := cs 65 (by norm_num)
-  have a5 : Nat.count Nat.Prime 67 = Nat.count Nat.Prime 66 := cs 66 (by norm_num)
-  rw [a5, a4, a3, a2, a1]
-
 lemma dvdA (n p q : ℕ) (hp : p.Prime) (hd : p ∣ n) (hn : n ≠ 0) (hq : nextPrime p = q) :
     q ∣ A003961 n := by
   have hmem : p ∈ n.factorization.support := by
@@ -76,22 +57,13 @@ lemma inA : InA387160 (3 ^ 2 * 5 ^ 2 * 13 ^ 2 * 29 ^ 2 * 37 ^ 2 * 61) := by
   simp only [hp.dvd_mul, or_assoc] at hd
   rcases hd with h | h | h | h | h | h | h | h | h | h | h <;>
     obtain rfl := (Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h
-  · exact hp2 rfl
-  · exact hv (pv_eq _ _ _ 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num))
-  · exact hv (pv_eq _ _ _ 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num))
-  · exact hnd (dvdA _ 5 _ (by norm_num) (by norm_num) (by norm_num) np5)
-  · exact hv (pv_eq _ _ _ 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num))
-  · exact hv (pv_eq _ _ _ 2 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num))
-  · exact hnd (dvdA _ 29 _ (by norm_num) (by norm_num) (by norm_num) np29)
-  · exact hnd (dvdA _ 29 _ (by norm_num) (by norm_num) (by norm_num) np29)
-  · exact hv (pv_eq _ _ _ 1 (by norm_num) (by norm_num) (by norm_num) (by norm_num)
-      (by norm_num) (by norm_num) (by norm_num))
-  · exact hnd (dvdA _ 61 _ (by norm_num) (by norm_num) (by norm_num) np61)
-  · exact hnd (dvdA _ 61 _ (by norm_num) (by norm_num) (by norm_num) np61)
+  all_goals first
+    | exact hp2 rfl
+    | apply hv; apply pv_eq _ _ _ 2 <;> norm_num <;> done
+    | apply hv; apply pv_eq _ _ _ 1 <;> norm_num <;> done
+    | apply hnd; apply dvdA _ 5 _ <;> first | apply np_of <;> decide | norm_num <;> done
+    | apply hnd; apply dvdA _ 29 _ <;> first | apply np_of <;> decide | norm_num <;> done
+    | apply hnd; apply dvdA _ 61 _ <;> first | apply np_of <;> decide | norm_num <;> done
 
 lemma inB : InA228058 (3 ^ 2 * 5 ^ 2 * 13 ^ 2 * 29 ^ 2 * 37 ^ 2 * 61) := by
   unfold InA228058
