@@ -207,7 +207,11 @@ export default async function ProblemPage({ params }: Props) {
       {uni?.direct && (
         <p className="proposed">
           <UniChip mark={uni.uni.mark} title={uni.uni.name} href={`/universities/${uni.uni.slug}`} />
-          <span>Proposed by {uni.people.join(" and ")}, {uni.uni.name}</span>
+          <span>
+            Proposed by <a href={uni.profile} target="_blank" rel="noreferrer">{uni.people.join(" and ")}</a>, {uni.uni.name}
+            {uni.paper ? <> · <a href={uni.paper} target="_blank" rel="noreferrer">paper ↗</a></> : null}
+            {" "}· Solved it? Write to them: their page and the paper give the contact.
+          </span>
         </p>
       )}
 
