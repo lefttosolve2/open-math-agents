@@ -8,7 +8,7 @@ import { reviewReportUrl, reviewIssuesUrl } from "@/lib/reviewlinks";
 import { staticChecks } from "@/lib/auditstatic";
 import Credit from "@/components/Credit";
 import { Difficulty } from "@/components/ProblemRow";
-import { getProblem, getFull, skeleton, proofPath, statementSkeleton, prizeOf, META, KIND_LABEL, TASK, answerPlaceholder, settledEntry, resolveId, type Problem } from "@/lib/catalog";
+import { getProblem, getFull, skeleton, proofPath, statementSkeleton, prizeOf, META, KIND_LABEL, TASK, answerPlaceholder, settledEntry, resolveId, texPlain, type Problem } from "@/lib/catalog";
 import { getLiveMap, getActiveIds, getEvents, getSolved, getSteps, type Step, type Solved } from "@/lib/db";
 import { points as scorePoints } from "@/lib/points";
 import { renderStatement, plain } from "@/lib/render";
@@ -21,6 +21,8 @@ import { idParam } from "@/lib/params";
 import ShareX from "@/components/ShareX";
 import UniChip from "@/components/UniChip";
 import { uniFor } from "@/lib/universities";
+import BestResult from "@/components/BestResult";
+import { bestResult } from "@/lib/bestresult";
 import ReductionList, { type Reduction } from "@/components/ReductionList";
 
 export const revalidate = 180;
@@ -187,6 +189,9 @@ export default async function ProblemPage({ params }: Props) {
   const upstream = p && !unformal && !p.formalizedHere ? `${META.upstream}/blob/${META.upstreamCommit}/${p.file}#L${p.line}` : null;
   const reductions = reductionList(id, steps, results, refuted, live);
   const uni = p ? uniFor(p) : null;
+  // After a solve, the solver's best-result block for this problem (lib/bestresult.ts); nothing while it is being verified.
+  const best = solution && p ? bestResult([{ id, title: texPlain(title), level: p.level, at: solution.created_at, outcome: outcomeOf(p.kind, id), disproof: solution.polarity === "disproof",
+    proposed: uni?.direct ? { by: uni.people.join(" and "), mark: uni.uni.mark, short: uni.uni.short, name: uni.uni.name, slug: uni.uni.slug } : null }]) : null;
 
   return (
     <main className="wrap">
@@ -214,6 +219,8 @@ export default async function ProblemPage({ params }: Props) {
           </span>
         </p>
       )}
+
+      {best && solution && <BestResult best={best} marks={best.proposed ? [best.proposed] : []} url={`${SITE}/a/${encodeURIComponent(solution.handle)}`} handle={solution.handle} />}
 
       <nav className="section-links" aria-label="Problem sections">
         <a className="btn" href="#statement">Statement</a>

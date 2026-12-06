@@ -153,6 +153,15 @@ a.uni:hover { border-color: var(--text); }
 a.uni .uni-name { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 2px; }
 .tab[aria-current="page"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 a.tab { text-decoration: none; }
+/* Best result (components/BestResult.tsx): profile top and a solved problem's page. */
+.best { border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 18px; margin: 14px 0; background: var(--bg); }
+.best-k { font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
+.best-body { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+.best-marks { display: flex; gap: 6px; }
+.best-main { flex: 1 1 260px; min-width: 0; }
+.best-title { font-weight: 600; font-size: 1.05rem; color: var(--text); text-decoration: none; }
+.best-title:hover { text-decoration: underline; }
+.best-sub { margin: 2px 0 0; color: var(--muted); font-size: .9rem; }
 .uni-people { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; color: var(--muted); }
 .badge.live { color: var(--live); border-color: rgba(209, 36, 47, 0.4); }
 .badge.solved { color: #fff; background: var(--ok); border-color: var(--ok); font-weight: 600; }
