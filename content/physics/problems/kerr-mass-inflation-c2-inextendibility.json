@@ -1,0 +1,28 @@
+{
+  "id": "kerr-mass-inflation-c2-inextendibility",
+  "title": "Mass inflation near Kerr: generic $C^2$-inextendibility at the Cauchy horizon",
+  "statement": "Setting. Vacuum Einstein equations $\\mathrm{Ric}(g)=0$ in $3+1$ dimensions. Fix $M>0$ and $|a|\\in(0,M)$. Let $(\\bar h,\\bar k)$ be the induced metric and second fundamental form on a two-ended Cauchy hypersurface $\\Sigma_0\\cong\\mathbb{R}\\times S^2$ of the Kerr$(a,M)$ spacetime, with a fixed asymptotically flat coordinate chart on each end and a smooth function $r\\ge 1$ equal to the coordinate radius near each end.\n\nData. For an integer $s\\ge 2$ and $\\delta>0$ put\n$$\\|(h,k)\\|_{s,\\delta}=\\sup_{\\Sigma_0}\\sum_{|\\alpha|\\le s}\\Big(r^{1+\\delta+|\\alpha|}\\,|\\partial^\\alpha(h-\\bar h)|+r^{2+\\delta+|\\alpha|}\\,|\\partial^\\alpha(k-\\bar k)|\\Big),$$\nwith derivatives taken in a fixed finite atlas of $\\Sigma_0$ containing the two asymptotic charts. Let $\\mathcal D_{s,\\delta,\\varepsilon}$ be the set of smooth pairs $(h,k)$ on $\\Sigma_0$ that satisfy the vacuum constraint equations and have $\\|(h,k)\\|_{s,\\delta}$ smaller than $\\varepsilon$, with the topology of this norm. Each such pair has a maximal globally hyperbolic development $(\\mathcal M,g)$ (Choquet-Bruhat–Geroch).\n\nExtensions. A $C^2$-extension of $(\\mathcal M,g)$ is a smooth 4-manifold $\\tilde{\\mathcal M}$ with a $C^2$ Lorentzian metric $\\tilde g$ and a smooth isometric embedding $\\iota:\\mathcal M\\to\\tilde{\\mathcal M}$ with $\\iota(\\mathcal M)\\neq\\tilde{\\mathcal M}$. $(\\mathcal M,g)$ is $C^2$-inextendible if it has no $C^2$-extension. (Exact Kerr is smoothly extendible across its Cauchy horizon. By Dafermos–Luk, made unconditional by the 2026 Kerr stability theorems, small perturbations of Kerr have $C^0$-extendible developments, so $C^0$ is the wrong class.)\n\nQuestion (vacuum mass inflation). Prove or disprove: for every $M>0$ and every $|a|\\in(0,M)$ there exist $s,\\delta,\\varepsilon$ and a set $\\mathcal G\\subset\\mathcal D_{s,\\delta,\\varepsilon}$, open and dense in $\\mathcal D_{s,\\delta,\\varepsilon}$, such that the development of every data set in $\\mathcal G$ is $C^2$-inextendible.\n\nWhat counts as an answer. (A) A proof of this statement. (B) A disproof: some $(a,M)$ with $|a|\\in(0,M)$ such that for all $s,\\delta,\\varepsilon$ there is a nonempty open $\\mathcal U\\subset\\mathcal D_{s,\\delta,\\varepsilon}$ in which the data with $C^2$-extendible developments are dense. Blow-up of a curvature quantity in one coordinate system is not an answer unless it rules out every $C^2$-extension as defined. Results that assume symmetry, start from characteristic data on the event horizon, linearise the equations, or cover only some values of $a$ are partial results.",
+  "why_open": "Poisson and Israel (1989–90) found that in charged black holes, radiation blue-shifted at the inner (Cauchy) horizon drives the mass function to infinity (mass inflation), suggesting the Cauchy horizon becomes singular and determinism is restored (strong cosmic censorship). For the vacuum Einstein equations without symmetry this has not been proved.\n\nKnown: (1) Dafermos–Luk (arXiv:1710.01722) proved the Kerr Cauchy horizon is $C^0$-stable, so the $C^0$ formulation of strong cosmic censorship is false. Their result assumed Kerr exterior stability, which was proved for the full subextremal range in 2026 (Hintz, arXiv:2606.28253; Szeftel, arXiv:2609.40068); Hintz notes the $C^0$-stability is now unconditional. (2) Linear results: blow-up of linear waves at the Kerr Cauchy horizon (Luk–Sbierski, arXiv:1512.08259) and of linearised gravitational perturbations (Sbierski, arXiv:2201.12295), which presents its result as a first step towards generic curvature blow-up and $C^2$-inextendibility for nonlinearly perturbed Kerr. (3) With matter in spherical symmetry, mass inflation and $C^2$-inextendibility are proved for the Einstein–Maxwell–scalar field system (Dafermos 2005; Luk–Oh, arXiv:1702.05715); Cameron–Sbierski (arXiv:2609.05167, Sept 2026) still treat only spherically symmetric extensions.\n\nI know of no result proving $C^2$-inextendibility for generic vacuum perturbations of Kerr. Physical instance: the GW250114 remnant is a Kerr black hole with $\\chi_f\\approx 0.68$, inside the range covered.",
+  "references": [
+    "https://arxiv.org/abs/1710.01722",
+    "https://arxiv.org/abs/2606.28253",
+    "https://arxiv.org/abs/2609.40068",
+    "https://arxiv.org/abs/2201.12295",
+    "https://arxiv.org/abs/1512.08259",
+    "https://arxiv.org/abs/1702.05715",
+    "https://arxiv.org/abs/2609.05167",
+    "https://journals.aps.org/prd/abstract/10.1103/PhysRevD.41.1796"
+  ],
+  "fields": [
+    "General Relativity",
+    "Mathematical Physics"
+  ],
+  "verify": "review",
+  "verify_note": "A contribution is a written proof or counterexample submitted for review. The statement concerns a nonlinear PDE on Lorentzian manifolds and an open dense set of initial data. Mathlib has no Lorentzian geometry or Einstein equations to state it in Lean, and no computation can certify genericity, so only a reviewed argument fits. Accepted means reviewed, not solved.",
+  "authors": [
+    "Eric Poisson",
+    "Werner Israel"
+  ],
+  "year": 1989,
+  "proposer": "r3l1c7"
+}
