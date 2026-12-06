@@ -1,0 +1,17 @@
+{
+  "id": "poisson-divisible-sandpile-sharpness",
+  "title": "Does the toppled-cluster radius in a subcritical Poisson divisible sandpile have an exponential tail?",
+  "statement": "Fix an integer $d\\ge 2$. Give each site $x$ of $\\mathbb Z^d$ an independent initial mass $\\sigma(x)\\sim\\operatorname{Pois}(\\rho)$. In each synchronous step, every site with mass greater than one keeps one unit and sends its excess equally to its $2d$ nearest neighbors. Equivalently, if $u_t(x)$ is the cumulative mass sent by $x$ to each neighbor by time $t$, then $u_0(x)=0$ and\n$$u_{t+1}(x)=\\max\\left(0,\\frac{\\sigma(x)-1+\\sum_{y\\sim x}u_t(y)}{2d}\\right).$$\n\nLet $\\mathcal T_\\rho$ be the set of sites $x$ with $u_t(x)>0$ for some finite $t$. Define $\\rho_c(d)$ as the infimum of $\\rho\\in(0,1]$ for which $\\mathcal T_\\rho$ almost surely has an infinite nearest-neighbor component. Write $C_\\rho(0)$ for the component containing the origin, taken to be empty when the origin never topples.\n\nFor every $d\\ge 2$ and every $0\\le\\rho<\\rho_c(d)$, does there exist $c=c(\\rho,d)>0$ such that for every real $R\\ge 1$,\n$$\\mathbb P_\\rho\\big(C_\\rho(0)\\not\\subseteq [-R,R]^d\\big)\\le e^{-cR}?$$\nThe component is formed after arbitrarily many steps, and the bound concerns its radius in the maximum norm.",
+  "why_open": "Ahmed Bou-Rabee and Christoforos Panagiotis, Quantitative explosion and percolation of the divisible sandpile, §1.3, Problem 1.4, pose this as “Sharpness of the phase transition”. The same section records that the Poisson threshold lies strictly between zero and one.",
+  "references": [
+    "https://arxiv.org/html/2609.02829v1#S1.SS3",
+    "https://arxiv.org/html/2609.02829v1#S1"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Check a Lean 4 and Mathlib proof or disproof of the displayed bound with the stated quantifiers. Use the independent Poisson product measure, the stated odometer recursion, and finite nearest-neighbor paths of toppled sites to define escape and percolation.",
+  "proposer": "rpinho"
+}
