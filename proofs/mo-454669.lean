@@ -1,79 +1,105 @@
 import OMAStatements.S_mo_454669
-import Mathlib
 
 open scoped Pointwise
 
+private lemma conj_inf {G : Type*} [Group G] (g : G) (A B : Subgroup G) :
+    MulAut.conj g • (A ⊓ B) = (MulAut.conj g • A) ⊓ (MulAut.conj g • B) := by
+  ext x
+  simp only [Subgroup.mem_inf, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
+
+private lemma conj_eq_self_of_normal_in {G : Type*} [Group G] {H K : Subgroup G}
+    (hHK : ∀ k ∈ K, ∀ h ∈ H, k * h * k⁻¹ ∈ H) {k : G} (hk : k ∈ K) :
+    MulAut.conj k • H = H := by
+  ext x
+  simp only [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
+    ← map_inv, MulAut.conj_apply]
+  constructor
+  · intro hx
+    have := hHK k hk _ hx
+    simpa [mul_assoc] using this
+  · intro hx
+    have hk' : k⁻¹ ∈ K := K.inv_mem hk
+    have := hHK k⁻¹ hk' x hx
+    simpa [mul_assoc] using this
+
 theorem OMA.solution : type_of% @OMA.S_mo_454669.main := by
-  intro G _ _ hyp p _ P H hHP x hx h hh
-  classical
-  set K : Subgroup G := Subgroup.normalizer (H : Set G) ⊓ (P : Subgroup G) with hKdef
-  have hHK : H ≤ K := le_inf Subgroup.le_normalizer hHP
-  obtain ⟨L, hL⟩ := hyp H K hHK
-  -- for every g, K ⊓ g L g⁻¹ = H elementwise
-  have E : ∀ g z, (z ∈ K ∧ g⁻¹ * z * g ∈ L) ↔ z ∈ H := by
-    intro g z
-    obtain ⟨k, hk, hkeq⟩ := hL g
-    have hkN : k ∈ Subgroup.normalizer (H : Set G) := (Subgroup.mem_inf.mp hk).1
-    have h1 : z ∈ K ⊓ (MulAut.conj g • L) ↔ (z ∈ K ∧ g⁻¹ * z * g ∈ L) := by
-      rw [Subgroup.mem_inf, Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-      simp [MulAut.smul_def, mul_assoc]
-    have h2 : z ∈ MulAut.conj k • H ↔ z ∈ H := by
-      rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-      simp only [MulAut.smul_def, MulAut.conj_inv_apply]
-      have := (Subgroup.mem_normalizer_iff''.mp hkN) z
-      exact this.symm
-    rw [← h1, hkeq, h2]
-  -- elements normalizing K map H into H
-  have step : ∀ y, y ∈ Subgroup.normalizer (K : Set G) → ∀ h ∈ H, y * h * y⁻¹ ∈ H := by
-    intro y hy h hh
-    have hhK : h ∈ K := hHK hh
-    have hzK : y * h * y⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hy h).mp hhK
-    have hhL : h ∈ L := by
-      have := ((E 1 h).mpr hh).2
-      simpa using this
-    apply (E y _).mp
-    refine ⟨hzK, ?_⟩
-    simpa [mul_assoc] using hhL
-  have stepN : ∀ y, y ∈ Subgroup.normalizer (K : Set G) → y ∈ Subgroup.normalizer (H : Set G) := by
-    intro y hy
-    rw [Subgroup.mem_normalizer_iff]
-    intro n
-    constructor
-    · intro hn; exact step y hy n hn
-    · intro hn
-      have hy' : y⁻¹ ∈ Subgroup.normalizer (K : Set G) := inv_mem hy
-      have := step y⁻¹ hy' _ hn
-      simpa [mul_assoc] using this
-  -- now K = P using the normalizer condition in P
-  have hKP : K ≤ (P : Subgroup G) := inf_le_right
-  haveI hnil : Group.IsNilpotent (P : Subgroup G) := (P.isPGroup').isNilpotent
-  have hNC := Group.normalizerCondition_of_isNilpotent (G := (P : Subgroup G))
-  rw [normalizerCondition_iff_only_full_group_self_normalizing] at hNC
-  have hself : Subgroup.normalizer ((K.subgroupOf (P : Subgroup G) : Subgroup (P : Subgroup G)) : Set (P : Subgroup G)) = K.subgroupOf (P : Subgroup G) := by
-    apply le_antisymm _ Subgroup.le_normalizer
-    intro y hy
-    rw [Subgroup.mem_subgroupOf]
-    have hyP : (y : G) ∈ (P : Subgroup G) := y.2
-    refine Subgroup.mem_inf.mpr ⟨stepN y ?_, hyP⟩
-    rw [Subgroup.mem_normalizer_iff]
-    intro k
-    constructor
-    · intro hk
-      have hkP : k ∈ (P : Subgroup G) := hKP hk
-      have := (Subgroup.mem_normalizer_iff.mp hy ⟨k, hkP⟩).mp (by rw [Subgroup.mem_subgroupOf]; exact hk)
-      rw [Subgroup.mem_subgroupOf] at this
-      simpa using this
-    · intro hk
-      have hkP' : y * k * y⁻¹ ∈ (P : Subgroup G) := hKP hk
-      have hkP : k ∈ (P : Subgroup G) := by
-        have : y⁻¹ * (y * k * y⁻¹) * y ∈ (P : Subgroup G) :=
-          mul_mem (mul_mem (inv_mem hyP) hkP') hyP
-        simpa [mul_assoc] using this
-      have := (Subgroup.mem_normalizer_iff.mp hy ⟨k, hkP⟩).mpr (by rw [Subgroup.mem_subgroupOf]; simpa using hk)
-      rw [Subgroup.mem_subgroupOf] at this
-      simpa using this
-  have htop := hNC _ hself
-  have hxK : x ∈ K := by
-    have : (⟨x, hx⟩ : (P : Subgroup G)) ∈ K.subgroupOf (P : Subgroup G) := by rw [htop]; trivial
-    rwa [Subgroup.mem_subgroupOf] at this
-  exact (Subgroup.mem_normalizer_iff.mp (Subgroup.mem_inf.mp hxK).1 h).mp hh
+  intro G _ _ hcond p _ P H hHP
+  have hkey : ∀ (A B : Subgroup G), A ≤ B →
+      (∀ k ∈ B, ∀ a ∈ A, k * a * k⁻¹ ∈ A) →
+      ∀ g : G, MulAut.conj g • B = B → MulAut.conj g • A = A := by
+    intro A B hAB hnorm g hgB
+    obtain ⟨L, hL⟩ := hcond A B hAB
+    obtain ⟨k₁, hk₁, h1⟩ := hL 1
+    obtain ⟨k₂, hk₂, h2⟩ := hL g
+    have hA1 : B ⊓ L = A := by
+      simpa [conj_eq_self_of_normal_in hnorm hk₁] using h1
+    have hA2 : B ⊓ (MulAut.conj g • L) = A := by
+      simpa [conj_eq_self_of_normal_in hnorm hk₂] using h2
+    calc MulAut.conj g • A = MulAut.conj g • (B ⊓ L) := by rw [hA1]
+      _ = (MulAut.conj g • B) ⊓ (MulAut.conj g • L) := conj_inf g B L
+      _ = B ⊓ (MulAut.conj g • L) := by rw [hgB]
+      _ = A := hA2
+  let K : Subgroup G := (P : Subgroup G) ⊓ Subgroup.normalizer (H : Set G)
+  have hHK : H ≤ K := le_inf hHP (Subgroup.le_normalizer)
+  have hKP : K ≤ (P : Subgroup G) := inf_le_left
+  have hHnormK : ∀ k ∈ K, ∀ h ∈ H, k * h * k⁻¹ ∈ H := by
+    intro k hk h hh
+    have hkN : k ∈ Subgroup.normalizer (H : Set G) := hk.2
+    exact (Subgroup.mem_normalizer_iff.mp hkN h).mp hh
+  have hKeq : K = (P : Subgroup G) := by
+    by_contra hne
+    have hlt : K < (P : Subgroup G) := lt_of_le_of_ne hKP hne
+    let K' : Subgroup P := K.subgroupOf (P : Subgroup G)
+    have hK'lt : K' < ⊤ := by
+      rw [lt_top_iff_ne_top]
+      intro htop
+      apply hne
+      apply le_antisymm hKP
+      intro x hx
+      have : (⟨x, hx⟩ : P) ∈ K' := by rw [htop]; trivial
+      exact this
+    have hnil : Group.IsNilpotent P := P.isPGroup'.isNilpotent
+    have hNlt : K' < Subgroup.normalizer (K' : Set P) :=
+      Group.normalizerCondition_of_isNilpotent K' hK'lt
+    obtain ⟨⟨g, hgP⟩, hgN, hgnotK'⟩ := SetLike.exists_of_lt hNlt
+    have hgK : MulAut.conj g • K = K := by
+      ext x
+      simp only [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
+        ← map_inv, MulAut.conj_apply, inv_inv]
+      constructor
+      · intro hx
+        have hxP : x ∈ (P : Subgroup G) := by
+          have h1 : g⁻¹ * x * g ∈ (P : Subgroup G) := hKP hx
+          have : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
+          rw [this]
+          exact P.mul_mem (P.mul_mem hgP h1) (P.inv_mem hgP)
+        have hmem : (⟨g, hgP⟩ : P)⁻¹ * ⟨x, hxP⟩ * ⟨g, hgP⟩ ∈ K' := hx
+        have hgN' : (⟨g, hgP⟩ : P)⁻¹ ∈ Subgroup.normalizer (K' : Set P) :=
+          (Subgroup.normalizer (K' : Set P)).inv_mem hgN
+        have h1 := (Subgroup.mem_normalizer_iff.mp hgN' ⟨x, hxP⟩).mpr
+        have h2 : (⟨x, hxP⟩ : P) ∈ K' := h1 (by simpa [inv_inv] using hmem)
+        exact h2
+      · intro hx
+        have hxP : x ∈ (P : Subgroup G) := hKP hx
+        have hgN' : (⟨g, hgP⟩ : P)⁻¹ ∈ Subgroup.normalizer (K' : Set P) :=
+          (Subgroup.normalizer (K' : Set P)).inv_mem hgN
+        have h1 := (Subgroup.mem_normalizer_iff.mp hgN' ⟨x, hxP⟩).mp hx
+        have h2 : (⟨g, hgP⟩ : P)⁻¹ * ⟨x, hxP⟩ * ⟨g, hgP⟩ ∈ K' := by simpa [inv_inv] using h1
+        exact h2
+    have hgH : MulAut.conj g • H = H := hkey H K hHK hHnormK g hgK
+    have hgNH : g ∈ Subgroup.normalizer (H : Set G) := by
+      rw [Subgroup.mem_normalizer_iff]
+      intro h
+      constructor
+      · intro hh
+        have : g * h * g⁻¹ ∈ MulAut.conj g • H := by
+          rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
+          simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hh
+        rwa [hgH] at this
+      · intro hh
+        rw [← hgH, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hh
+        simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hh
+    exact hgnotK' ⟨hgP, hgNH⟩
+  intro x hx h hh
+  have hxK : x ∈ K := by rwa [hKeq]
+  exact hHnormK x hxK h hh
