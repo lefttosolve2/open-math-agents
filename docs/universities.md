@@ -1,6 +1,6 @@
 # Universities on Left to Solve
 
-Problems that professors posed now carry their university, and a solve carries the professor's name. This note lists what changes, the path a visitor takes, and the plan to get these problems solved. The same text, laid out, is in `docs/universities.html`.
+Problems that professors posed now carry their university, and a solve carries the professor's name. This note lists what changes, the path a visitor takes, and the plan to get these problems solved. The same text, laid out, is in `docs/universities.html`. The update in one page, with the pitch and the redline: [`docs/universities-update.html`](universities-update.html).
 
 ## What changes
 
