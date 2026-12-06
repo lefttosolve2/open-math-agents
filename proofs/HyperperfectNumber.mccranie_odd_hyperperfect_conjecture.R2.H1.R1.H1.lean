@@ -37,10 +37,7 @@ theorem OMA.solution : OMA.R_HyperperfectNumber_mccranie_odd_hyperperfect_conjec
     rcases Nat.eq_zero_or_pos m with h0 | h0
     · rw [h0, mul_zero] at hsplit; omega
     · exact h0
-  have hσm : 1 ≤ σ 1 m := by
-    rw [sigma_one_apply]
-    exact Finset.single_le_sum (f := fun d => d) (fun _ _ => Nat.zero_le _)
-      (Nat.one_mem_divisors.mpr hm0.ne')
+  have hσm : 1 ≤ σ 1 m := sigma_pos 1 m hm0.ne'
   apply hnd
   obtain ⟨c, hc⟩ := hpn
   have e1 : (n : ℤ) = 1 + k * ((S : ℤ) - 1) := by
