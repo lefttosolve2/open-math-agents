@@ -1,0 +1,24 @@
+{
+  "id": "square-lattice-misere-trapping-draws",
+  "title": "Does misère trapping on the oriented square lattice have zero draw probability?",
+  "statement": "Independently mark each site of the square lattice $\\mathbb Z^2$ with probability $p\\in(0,1)$. Both players know the marks. A token starts at the origin. Players take turns moving it from $(i,j)$ to an unmarked site in $\\{(i+1,j),(i,j+1)\\}$. A player with no legal move wins immediately. The mark at the starting site has no effect. The game is a draw if neither player has a strategy that forces a win. Is the draw probability zero for every $p\\in(0,1)$?",
+  "why_open": "Holroyd, Marcovici and Martin pose this game in Section 4.6 and ask, “Does this game have zero probability of a draw for all $p$?” In their solved target game, a player may choose to move to a marked site for an immediate win. In Section 4.6, a mark rules out a move, and a player wins on being unable to move. The later square-lattice generalization of the trap and target model retains immediate outcomes from entering marked sites. I found no resolution of the no-legal-move version.",
+  "references": [
+    "https://doi.org/10.1007/s00440-018-0881-6",
+    "https://arxiv.org/html/1503.05614#S4.SS6",
+    "https://doi.org/10.1017/apr.2025.10052"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib. Set positions at depth n to unresolved. Earlier positions win with no legal move or a losing legal successor, lose if all legal successors win, and are unresolved otherwise. Sum the Bernoulli weights of configurations with unresolved origin. These events decrease, and finite branching makes a forced win detectable at finite depth. Check that the infimum of these probabilities is zero for each real p strictly between zero and one, or check its negation.",
+  "authors": [
+    "Alexander E. Holroyd",
+    "Irène Marcovici",
+    "James B. Martin"
+  ],
+  "year": 2019,
+  "proposer": "rpinho"
+}
