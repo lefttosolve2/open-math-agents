@@ -9,8 +9,7 @@ theorem OMA.solution : type_of% @Green24.variants.upper_HL := by
   refine limsup_le_of_le (isCoboundedUnder_le_of_le _ (x := 0) fun _ => by positivity) ?_
   filter_upwards [eventually_ge_atTop 2] with n hn
   have hmax : max013AffineTranslates n ≤ 3 * n ^ 2 / 4 := by
-    refine csSup_le ⟨_, (range n).image Int.ofNat,
-      by simp [card_image_of_injective _ Int.ofNat_injective], rfl⟩ ?_
+    refine csSup_le' ?_
     rintro _ ⟨A, ha, rfl⟩
     refine (Nat.le_div_iff_mul_le (by decide)).2 ?_
     let i : Fin n := ⟨n / 2, by omega⟩
@@ -29,9 +28,7 @@ theorem OMA.solution : type_of% @Green24.variants.upper_HL := by
       rintro ⟨x, y⟩ hp
       obtain ⟨hp, hxy, hz⟩ := mem_filter.mp hp
       obtain ⟨hx, hy⟩ := mem_product.mp hp
-      have x_side := sides hx
-      have y_side := sides hy
-      have z_side := sides hz
+      have := sides hx; have := sides hy; have := sides hz
       dsimp only [enc]
       split <;> grind) (by
       rintro ⟨x, y⟩ hx ⟨u, v⟩ hu he
@@ -44,6 +41,6 @@ theorem OMA.solution : type_of% @Green24.variants.upper_HL := by
     show #P * 4 ≤ _
     rw [this.1]
     nlinarith
-  have hr : 4 * (max013AffineTranslates n : ℝ) ≤ 3 * (n : ℝ) ^ 2 := by
-    exact_mod_cast (show 4 * max013AffineTranslates n ≤ 3 * n ^ 2 by omega)
-  rw [div_le_iff₀ (by positivity)]; linarith
+  rw [div_le_iff₀ (by positivity)]
+  have hr : 4 * (max013AffineTranslates n : ℝ) ≤ 3 * (n : ℝ) ^ 2 := by exact_mod_cast (by omega : 4 * max013AffineTranslates n ≤ 3 * n ^ 2)
+  linarith

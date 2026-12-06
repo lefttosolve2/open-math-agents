@@ -2,6 +2,8 @@ import FormalConjectures.Wikipedia.RamseyNumbers
 
 /-! Shorter proof of R(3,5) = 14 via the circulant C(13; 1, 5) and degree bounds. -/
 
+-- First Lean proof by @TheWaler, GuillaumeBAUD-coder/open-math-agents PR #199.
+
 open SimpleGraph Finset RamseyNumbers
 namespace OMA.Ramsey35
 
@@ -32,15 +34,15 @@ private lemma nlt {n k m : ℕ} (hr : IsGraphRamsey m 3 k) (G : SimpleGraph (Fin
   have h' : m ≤ Gᶜ.degree v := by simpa [G.degree_compl] using h
   obtain ⟨f, hf⟩ := Function.Embedding.exists_of_card_le_finset (α := Fin m)
     (s := Gᶜ.neighborFinset v) (by simpa using h')
-  exact hr (G.comap f) ⟨CliqueFree.comap (Embedding.comap f G).isContained hG, fun t ht =>
-    hc (insert v (t.map f)) <| IsNClique.insert (a := v)
-      ⟨fun x hx y hy hxy => by
-        obtain ⟨i, hi, rfl⟩ := mem_map.mp hx; obtain ⟨j, hj, rfl⟩ := mem_map.mp hy
-        exact (Embedding.complEquiv (Embedding.comap f G)).map_adj_iff.mpr
-          (ht.isClique hi hj fun e => hxy (congrArg f e)),
-       (card_map _).trans ht.card_eq⟩
-      fun w hw => by
-        obtain ⟨i, _, rfl⟩ := mem_map.mp hw; exact (Gᶜ.mem_neighborFinset v _).mp (hf ⟨i, rfl⟩)⟩
+  refine hr (G.comap f) ⟨hG.comap (Embedding.comap f G).isContained, ?_⟩
+  intro t ht
+  have he : (G.comap f)ᶜ = Gᶜ.comap f := by
+    ext i j
+    simp [compl_adj, f.injective.eq_iff]
+  rw [he] at ht
+  exact hc _ ((ht.map.mono (map_comap_le f Gᶜ)).insert fun w hw => by
+    obtain ⟨i, _, rfl⟩ := mem_map.mp hw
+    exact (Gᶜ.mem_neighborFinset v _).mp (hf ⟨i, rfl⟩))
 
 private lemma r33 : IsGraphRamsey 6 3 3 := fun G ⟨hG, hc⟩ => by
   classical

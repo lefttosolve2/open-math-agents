@@ -7,6 +7,7 @@ open Polynomial (X eval_add eval_X eval_ofNat)
 open TM2 (stepAux)
 open List (reverse_cons append_assoc append_nil map_reverse reverse_reverse length_reverse)
 
+-- Original Lean proof by @ashnewmanjones (PR #469).
 namespace P
 
 abbrev LB := List Bool
@@ -130,12 +131,13 @@ lemma m_run (a : LB) (o : OB) (S : St M) :
     simpa [update_idem, reverse_cons, append_assoc, Nat.add_comm] using this
 
 lemma hhl (s : List (M.Γ M.k₁)) : lC (e := e) (haltList M s) = haltList (N M e) s := by
-  simp only [lC, haltList]; congr 1; funext k; rcases k with (_ | _) | k <;> [rfl; rfl; skip]
-  by_cases h : k = M.k₁
-  · subst h; simp only [mk]; split <;> [split <;> [rfl; contradiction]; contradiction]
-  · simp only [mk, dif_neg h]; split
-    · rename_i heq; exact absurd (Sum.inr_injective (heq : (Sum.inr k : Bool ⊕ M.K) = .inr M.k₁)) h
-    · rfl
+  simp only [lC, haltList]
+  congr 1
+  funext k
+  rcases k with (_ | _) | k
+  · rfl
+  · rfl
+  · by_cases h : k = M.k₁ <;> subst_vars <;> simp [N, mk, *] <;> rfl
 
 end P
 
@@ -153,31 +155,27 @@ theorem OMA.solution : type_of% @ComplexityTheory.P_subset_BPP := by
   have hi : initList (N M.tm M.inputAlphabet) (delimit s ++ t) =
       cf .p none (delimit s ++ t) [] (fun _ => []) := by
     simp only [initList, cf]; congr 1; funext k; rcases k with (_ | _) | _ <;> rfl
-  have hM : lC (e := M.inputAlphabet) ⟨some M.tm.main, M.tm.initialState,
-      update (fun _ => []) M.tm.k₀ (s.map M.inputAlphabet.symm)⟩ =
-      lC (e := M.inputAlphabet) (initList M.tm (s.map M.inputAlphabet.invFun)) := by
-    simp only [initList]; congr 3; funext k; by_cases h : k = M.tm.k₀ <;> subst_vars <;> simp [update, *]
-  have h4 : RIn (N M.tm M.inputAlphabet).step
-      (lC (initList M.tm (s.map M.inputAlphabet.invFun)))
-      (some (haltList (N M.tm M.inputAlphabet)
-        ((toEncoding (α := Bool)).encode (L p.1) |>.map M.outputAlphabet.invFun)))
-      (M.time.eval s.length) := by
-    obtain ⟨⟨k, hk⟩, hkl⟩ := M.outputsFun p.1
-    refine ⟨k, hkl, ?_⟩
-    have := it_l (M := M.tm) (e := M.inputAlphabet) k (some (initList M.tm (s.map M.inputAlphabet.invFun)))
-    change (flip bind (N M.tm M.inputAlphabet).step)^[k] (Option.map lC (some _)) = _
-    rw [this]; exact (congrArg (Option.map lC) hk).trans (congrArg some (hhl _))
+  have hM : (⟨some M.tm.main, M.tm.initialState,
+      update (fun _ => []) M.tm.k₀ (s.map M.inputAlphabet.symm)⟩ : M.tm.Cfg) =
+      initList M.tm (s.map M.inputAlphabet.invFun) := by
+    simp only [initList]; congr 1
+    funext k; by_cases h : k = M.tm.k₀ <;> subst_vars <;> simp [update, *]
+  obtain ⟨⟨k, hk⟩, hkl⟩ := M.outputsFun p.1
+  have h4 := (it_l (M := M.tm) (e := M.inputAlphabet) k _).trans
+    ((congrArg (Option.map lC) hk).trans (congrArg some (hhl _)))
   have h1 := p_run (M := M.tm) (e := M.inputAlphabet) s t [] none (fun _ => [])
   have h2 := r_run (M := M.tm) (e := M.inputAlphabet) t s.reverse (some false) (fun _ => [])
   have h3 := m_run (M := M.tm) (e := M.inputAlphabet) s.reverse none (fun _ => [])
   simp only [append_nil, map_reverse, reverse_reverse, length_reverse] at h1 h2 h3
   rw [hM] at h3
-  have hrun := hi ▸ ((h1.tr h2).tr h3).tr h4
+  have hrun := hi ▸ ((h1.tr h2).tr h3).tr ⟨k, hkl, h4⟩
   have hn : E.length = 2 * s.length + 1 + t.length := by rw [he]; simp [length_delimit]
-  have hb : (s.length + 1) + (t.length + 1) + (s.length + 1) + M.time.eval s.length ≤
-      (X + 2 + M.time).eval E.length := by
-    rw [hn]; simp only [eval_add, eval_X, eval_ofNat]
-    have := ev_le M.time (show s.length ≤ 2 * s.length + 1 + t.length by omega); omega
   change TM2OutputsInTime (N M.tm M.inputAlphabet) (List.map id E) _ _
   erw [List.map_id, he]
-  exact Classical.choice (let ⟨n, hle, h⟩ := hrun; ⟨⟨⟨n, h⟩, hle.trans hb⟩⟩)
+  apply Classical.choice
+  obtain ⟨n, hle, h⟩ := hrun
+  refine ⟨⟨⟨n, h⟩, hle.trans ?_⟩⟩
+  change s.length + 1 + (t.length + 1) + (s.length + 1) + M.time.eval s.length ≤ (X + 2 + M.time).eval E.length
+  simp only [eval_add, eval_X, eval_ofNat]
+  have := ev_le M.time (show s.length ≤ E.length by omega)
+  omega
