@@ -41,13 +41,13 @@ def Criterion {m n : ℕ} (G : Matrix (Fin m) (Fin n) ℝ[X]) : Prop :=
 
 theorem main :
     (∀ (m n : ℕ) (G : Matrix (Fin m) (Fin n) ℝ[X]), 2 ≤ m → 2 ≤ n →
-      (∀ v : Fin n → ℝ[X], Interlacing v → Interlacing (G.mulVec v)) ↔ Criterion G) ∧
+      ((∀ v : Fin n → ℝ[X], Interlacing v → Interlacing (G.mulVec v)) ↔ Criterion G)) ∧
     (∀ (n : ℕ) (G : Matrix (Fin n) (Fin n) ℝ[X]), 2 ≤ n →
-      (∀ (j : ℕ) (v : Fin n → ℝ[X]), Interlacing v → Interlacing ((G ^ j).mulVec v)) ↔
-        Criterion G) ∧
+      ((∀ (j : ℕ) (v : Fin n → ℝ[X]), Interlacing v → Interlacing ((G ^ j).mulVec v)) ↔
+        Criterion G)) ∧
     (∀ G : Matrix (Fin 1) (Fin 1) ℝ[X],
-      (∀ (j : ℕ) (v : Fin 1 → ℝ[X]), Interlacing v → Interlacing ((G ^ j).mulVec v)) ↔
-        Nonnegative (G 0 0) ∧ RealRooted (G 0 0)) := by
+      ((∀ (j : ℕ) (v : Fin 1 → ℝ[X]), Interlacing v → Interlacing ((G ^ j).mulVec v)) ↔
+        Nonnegative (G 0 0) ∧ RealRooted (G 0 0))) := by
   sorry
 
 end OMA.S_mo_68365
