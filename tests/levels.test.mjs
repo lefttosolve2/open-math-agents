@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { levels, levelKey, hardestBoard, hardestSolved } = await import("../lib/levelcore.ts");
+const { levels, levelKey, hardestBoard, hardestSolved, withMergedProofs } = await import("../lib/levelcore.ts");
 
 test("levels spread a bunched catalogue over 1-100 and keep the order", () => {
   // Like the real catalogue: a few warm-ups, a block of identical values (one per source), a few famous problems.
@@ -80,4 +80,11 @@ test("hardest solved: each problem once, first solver credited, hardest first, t
   const rows = hardestSolved(solved, info, (id) => id !== "k");
   assert.deepEqual(rows.map((r) => [r.id, r.handle]), [["c", "cy"], ["a", "ann"], ["b", "bob"]]);
   assert.equal(rows[1].disproof, true);
+});
+
+test("merged proof files fill only the problems the solved list lacks, without a date", () => {
+  const live = [{ problem_id: "a", handle: "ann", created_at: "2026-12-01" }];
+  const rows = withMergedProofs(live, [["a", "someone-else"], ["b", "bob"]]);
+  assert.deepEqual(rows.map((r) => [r.problem_id, r.handle, r.created_at]), [["a", "ann", "2026-12-01"], ["b", "bob", ""]]);
+  assert.deepEqual(withMergedProofs([], [["b", "bob"]]).map((r) => r.problem_id), ["b"], "no solved list: the merged files alone");
 });

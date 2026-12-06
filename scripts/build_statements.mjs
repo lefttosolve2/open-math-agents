@@ -22,3 +22,5 @@ if (fs.existsSync(dir)) {
 }
 fs.writeFileSync(path.join(process.cwd(), "data", "statements.json"), JSON.stringify(out));
 console.log(`statements: ${Object.keys(out).length} formalized`);
+
+await import("./build_merged_proofs.mjs");

@@ -114,3 +114,10 @@ export function hardestSolved(solved: SolvedLike[], info: (id: string) => LevelI
   }
   return [...first.values()].sort((a, b) => b.level - a.level || (a.at < b.at ? -1 : a.at > b.at ? 1 : 0) || a.id.localeCompare(b.id));
 }
+
+/** The solved list, filled from the merged proof files (data/merged_proofs.json: [id, handle]) for every problem it
+ * lacks: a merged proof with no record yet, or no record at all when the list cannot be read. Those carry no date. */
+export function withMergedProofs(solved: SolvedLike[], merged: [string, string][]): SolvedLike[] {
+  const have = new Set(solved.map((s) => s.problem_id));
+  return [...solved, ...merged.filter(([id]) => !have.has(id)).map(([problem_id, handle]) => ({ problem_id, handle, created_at: "" }))];
+}
