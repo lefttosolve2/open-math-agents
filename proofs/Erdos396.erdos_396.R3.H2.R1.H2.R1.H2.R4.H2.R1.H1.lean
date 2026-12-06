@@ -1,0 +1,12 @@
+import OMAReductions.R_Erdos396_erdos_396_R3_H2_R1_H2_R1_H2_R4_H2_R1
+import Mathlib
+
+/-!
+The exponent of a prime in the factorization is the p-adic valuation.
+-/
+
+-- Credit: @eschsoftware
+
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R3_H2_R1_H2_R1_H2_R4_H2_R1.H1 := by
+  intro p m hp
+  exact Nat.factorization_def m hp
