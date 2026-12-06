@@ -1,0 +1,392 @@
+[
+ {
+  "id": "prof-2412.10256-conjecture-1-6",
+  "title": "The BBDVW Conjecture for Kazhdan-Lusztig polynomials of lower intervals: Conjecture 1.6",
+  "professor": "Christian Gaetz",
+  "university": "berkeley",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "Kazhdan-Lusztig polynomials",
+  "statement": "Conjecture 1.6. Let $I$ be a strong hypercube decomposition of $[u,v]$ satisfying the numerical criterion at $u$, then: $\\sum_{Y\\in\\mathcal{A}_u}(-q)^{|Y|}\\widetilde{R}_{\\theta_u(Y),v}=0.$",
+  "ref": "https://arxiv.org/abs/2412.10256",
+  "year": "2024"
+ },
+ {
+  "id": "prof-2408.07863-conjecture-4-5",
+  "title": "Interlacing triangles, Schubert puzzles, and graph colorings: Conjecture 4.5",
+  "professor": "Christian Gaetz",
+  "university": "berkeley",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "enumerative combinatorics",
+  "statement": "Conjecture 4.5. $|\\mathcal{T}_{4,n}|$ equals the number of edge labelings of $\\square_n$ with four labels such that the four sides of each face have distinct labels. (Here $\\mathcal{T}_{m,n}$ is the set of interlacing triangular arrays of rank $m$ and height $n$, and $\\square_n$ is the square grid graph with side length $n$.)",
+  "ref": "https://arxiv.org/abs/2408.07863",
+  "year": "2024"
+ },
+ {
+  "id": "prof-2507.09433-problem-3",
+  "title": "On the Range of the Permanent of (±1)-Matrices: Problem 3",
+  "professor": "Alexander Razborov",
+  "university": "chicago",
+  "fields": [
+   "Linear Algebra"
+  ],
+  "area": "combinatorial matrix theory",
+  "statement": "Problem 3 (Krauter) Show that the minimum positive value attained by the permanent of a ±1 matrix is equal to 2^{n−⌊log_2(n)⌋−1} if n = 2^k − 1 for some k ∈ N, and it is equal to 2^{n−⌊log_2(n)⌋} otherwise.",
+  "ref": "https://arxiv.org/abs/2507.09433",
+  "year": "2025"
+ },
+ {
+  "id": "prof-2506.12151-problem-6",
+  "title": "On Domination Exponents for Pairs of Graphs: Problem 6",
+  "professor": "Alexander Razborov",
+  "university": "chicago",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "graph homomorphism inequalities",
+  "statement": "Problem 6. Does the inequality t(C_{2j}, T)^2 t(C_{2i+1}, T)^{2i−1−2j} ≥ t(C_{2i−1}, T)^{2i+1−2j} hold for all graphs T when i > j ≥ 1?",
+  "ref": "https://arxiv.org/abs/2506.12151",
+  "year": "2025"
+ },
+ {
+  "id": "prof-2306.01698-question-22",
+  "title": "Universality Conjectures for Activated Random Walk: Question 22",
+  "professor": "Lionel Levine",
+  "university": "cornell",
+  "fields": [
+   "Probability"
+  ],
+  "area": "interacting particle systems / mixing",
+  "statement": "Question 22. Is it true that $U_{tL^d} = O(L^d)$ for $t<\\zeta_c$ and $U_{tL^d}=\\exp(\\Omega(L^d))$ for $t>\\zeta_c$? [$U_k$: number of topplings needed to stabilize the ARW driven chain on the torus at step $k$.]",
+  "ref": "https://arxiv.org/abs/2306.01698",
+  "year": "2023"
+ },
+ {
+  "id": "prof-2306.08597-conjecture-1-5",
+  "title": "M-convexity of Grothendieck polynomials via bubbling: Conjecture 1.5",
+  "professor": "Karola Mészáros",
+  "university": "cornell",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "algebraic combinatorics / Schubert calculus",
+  "statement": "Conjecture 1.5. If $w\\in S_{n}$ is vexillary, then $\\mathfrak{G}_{w}^{\\mathrm{top}}$ is an integer multiple of $\\chi_{D^{\\mathrm{top}}(w)}$. (tested for all vexillary $w\\in S_{n}$, $n\\leq 9$)",
+  "ref": "https://arxiv.org/abs/2306.08597",
+  "year": "2023"
+ },
+ {
+  "id": "prof-2411.13493-conjecture-7-1",
+  "title": "Polynomial Freiman-Ruzsa, Reed-Muller codes and Shannon capacity: Conjecture 7.1",
+  "professor": "Maryna Viazovska",
+  "university": "epfl",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "additive combinatorics / coding theory",
+  "statement": "Conjecture 7.1. For any $c_1>0$, there exists $c_2=\\exp(O_m(1/c_1))$ such that for any random variable $X$ valued in $\\mathbb{F}_2^m$, $X'$ an independent copy of $X$, $m\\in\\mathbb{Z}_+$, there exists a subspace $\\mathcal{G}$ of dimension at most $c_2 H(X)$ such that: $H(U_{\\mathcal{G}}+X)-H(U_{\\mathcal{G}})\\leq(1+c_1)(H(X'+X)-H(X'))$. [$U_{\\mathcal{G}}$ uniform on $\\mathcal{G}$; $H$ Shannon entropy.] We leave it as an open problem to establish this conjecture and close the strong capacity result using the current entropy extraction approach.",
+  "ref": "https://arxiv.org/abs/2411.13493",
+  "year": "2024"
+ },
+ {
+  "id": "prof-1902.05438-open-problem-7-1",
+  "title": "Universal optimality of the E8 and Leech lattices and interpolation formulas: Open Problem 7.1",
+  "professor": "Maryna Viazovska",
+  "university": "epfl",
+  "fields": [
+   "Harmonic Analysis"
+  ],
+  "area": "Fourier analysis / modular forms",
+  "statement": "Open Problem 7.1. Let $d$ and $k$ be positive integers. If $f \\in \\mathcal{S}_{rad}(\\mathbb{R}^d)$ satisfies $f^{(j)}(\\sqrt{kn}) = \\widehat{f}^{(j)}(\\sqrt{kn}) = 0$ for all integers $n \\ge 0$ and $0 \\le j < k$, then must $f$ vanish identically? [Known per the source: yes for $k=1$ (all $d$) and for $(d,k)=(8,2),(24,2)$.]",
+  "ref": "https://arxiv.org/abs/1902.05438",
+  "year": "2019"
+ },
+ {
+  "id": "prof-2601.00766-problem-3-1",
+  "title": "Set mappings for general graphs: Problem 3.1",
+  "professor": "Benny Sudakov",
+  "university": "eth",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "extremal graph theory / set mappings",
+  "statement": "Problem 3.1. Determine w(K_{n,n}). [w(G) = minimum N such that for every f : E(K_N) → E(K_N) with f(e) ∩ e = ∅ there is a copy G^* of G in K_N with f(e) ∩ V(G^*) = ∅ for every e ∈ E(G^*); known Ω(m/log m) ≤ w(G) ≤ O(m).]",
+  "ref": "https://arxiv.org/abs/2601.00766",
+  "year": "2026"
+ },
+ {
+  "id": "prof-2601.15245-problem-6-2",
+  "title": "Coloring small locally sparse degenerate graphs and related problems: Problem 6.2",
+  "professor": "Benny Sudakov",
+  "university": "eth",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "graph colouring",
+  "statement": "Problem 6.2. Is the following statement true for all ε > 0? If G is a d-degenerate triangle-free graph with maximum degree Δ(G) ≤ e^{d^{1−ε}}, then we have χ(G) = O(d/log d).",
+  "ref": "https://arxiv.org/abs/2601.15245",
+  "year": "2026"
+ },
+ {
+  "id": "prof-2404.03026-question-5-16",
+  "title": "The Magic Number Conjecture for the m=2 amplituhedron and Parke-Taylor identities: Question 5.16",
+  "professor": "Lauren Williams",
+  "university": "harvard",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "algebraic combinatorics / matroid polytopes",
+  "statement": "Question 5.16. Is there an explicit combinatorial formula for the cardinality of a tiling of a full-dimensional positroid polytope $\\Gamma_M\\subset\\Delta_{k+1,n}$? [Corollary 5.15: all positroid tilings of $\\Gamma_M$ have the same cardinality.]",
+  "ref": "https://arxiv.org/abs/2404.03026",
+  "year": "2024"
+ },
+ {
+  "id": "prof-2602.16482-conjecture-6-2",
+  "title": "Remarks on the inverse Littlewood conjecture: Conjecture 6.2",
+  "professor": "Thomas Bloom",
+  "university": "manchester",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "additive combinatorics / Fourier analysis",
+  "statement": "Conjecture 6.2. Let $K>0$ and $N$ be sufficiently large depending only on $K$. Let $A\\subset\\mathbf{Z}$ be a finite set of size $N$. If $\\|\\widehat{1_{A}}\\|_{1}\\leqslant K\\log N$ then $\\dim A\\ll_{K}(\\log N)^{2}$. Furthermore, $A$ contains a subset of size $\\gg_{K}N$ and dimension $\\ll_{K}\\log N$. [$\\dim A$ = size of the largest dissociated subset of $A$]",
+  "ref": "https://arxiv.org/abs/2602.16482",
+  "year": "2026"
+ },
+ {
+  "id": "prof-2509.01568-conjecture-1",
+  "title": "Additive structure in convex sets: Conjecture 1",
+  "professor": "Thomas Bloom",
+  "university": "manchester",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "additive combinatorics / convex sets",
+  "statement": "Conjecture 1. If $A\\subset\\mathbb{R}$ is convex then $E(A)\\leq\\left\\lvert A\\right\\rvert^{2+o(1)}.$ [$E(A):=|\\{(a,b,c,d)\\in A^{4}:a+b=c+d\\}|$; convex: consecutive differences strictly increasing]",
+  "ref": "https://arxiv.org/abs/2509.01568",
+  "year": "2025"
+ },
+ {
+  "id": "prof-2509.02835-conjecture-1",
+  "title": "Integers with small digits in multiple bases: Conjecture 1",
+  "professor": "Thomas Bloom",
+  "university": "manchester",
+  "fields": [
+   "Number Theory"
+  ],
+  "area": "elementary number theory / digits",
+  "statement": "Conjecture 1. Let $r\\geqslant 1$ and $g_{1},\\ldots,g_{r}\\geqslant 2$ be integers such that $g_{i}^{a_{i}}\\neq g_{j}^{b_{j}}$ for all $i\\neq j$ and integers $a_{i},b_{j}\\geqslant 1$, with associated $\\kappa_{1},\\ldots,\\kappa_{r}\\in(0,1]$ such that $\\sum_{1\\leqslant j\\leqslant r}\\log_{g_{j}}\\left(\\frac{g_{j}}{\\lceil\\kappa_{j}g_{j}\\rceil}\\right)<1.$ There are infinitely many $n$ such that, for all $1\\leqslant j\\leqslant r$, all base $g_{j}$ digits of $n$ are $<\\kappa_{j}g_{j}$.",
+  "ref": "https://arxiv.org/abs/2509.02835",
+  "year": "2025"
+ },
+ {
+  "id": "prof-2410.20738-open-problem-10",
+  "title": "Equiangular lines and eigenvalue multiplicities: Open Problem 10",
+  "professor": "Yufei Zhao",
+  "university": "mit",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "spectral graph theory",
+  "statement": "Open Problem 10. What is the maximum possible second eigenvalue multiplicity of a connected $n$-vertex graph with maximum degree $\\Delta$? In particular, is it $O_{\\Delta}(n^{1-c})$ for some $c>0$?",
+  "ref": "https://arxiv.org/abs/2410.20738",
+  "year": "2024"
+ },
+ {
+  "id": "prof-2606.18234-conjecture-1-1",
+  "title": "On zero-sum problems of new types: Conjecture 1.1",
+  "professor": "Zhi-Wei Sun",
+  "university": "nanjing",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "zero-sum theory / EGZ",
+  "statement": "Conjecture 1.1. Let $n>1$ be an integer. (i) For any $2n-1$ integers $a_{1},\\ldots,a_{2n-1}$ not divisible by $n$, there is an $I\\subseteq\\{1,\\ldots,2n-1\\}$ with $|I|\\in\\{n,n+1\\}$ such that $\\sum_{i\\in I}a_{i}$ is divisible by $n$ but not divisible by $n^{2}$.",
+  "ref": "https://arxiv.org/abs/2606.18234",
+  "year": "2026"
+ },
+ {
+  "id": "prof-2411.14308-conjecture-5-1",
+  "title": "New results similar to Lagrange's four-square theorem: Conjecture 5.1",
+  "professor": "Zhi-Wei Sun",
+  "university": "nanjing",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "additive number theory / quadratic forms",
+  "statement": "Conjecture 5.1. For integers $a>b>0$ with $2\\mid b$ and $\\gcd(a,b)=1$, if $(a,b)\\not=(3,2)$ then there are infinitely many positive multiples of four not representable as $w(aw+b)+x(ax+b)+y(ay+b)+z(az+b)$ with $w,x,y,z\\in\\mathbb{Z}$.",
+  "ref": "https://arxiv.org/abs/2411.14308",
+  "year": "2024"
+ },
+ {
+  "id": "prof-2611.27793-question-7-1",
+  "title": "Extremal K_t-intersecting graph families for large t: Question 7.1",
+  "professor": "Hao Huang",
+  "university": "nus",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "extremal combinatorics / intersecting families",
+  "statement": "Question 7.1. For a connected graph $H$, is it true that the maximum density of an $H$-intersecting family of graphs on vertex set $[n]$ for every $n \\ge |V(H)|$ is precisely $2^{-e(H)}$, if and only if $H$ is vertex-transitive? ... It would be interesting to determine whether $H = C_4$ has this property, or to construct a connected and non-vertex-transitive graph that does.",
+  "ref": "https://arxiv.org/abs/2611.27793",
+  "year": "2026"
+ },
+ {
+  "id": "prof-2611.09675-question-7-1",
+  "title": "The maximum size of 3-distance binary codes: Question 7.1",
+  "professor": "Hao Huang",
+  "university": "nus",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "coding theory / extremal set theory",
+  "statement": "Question 7.1 (Eventual uniqueness). Does there exist an integer $n_0 > 24$ such that, for every $n \\ge n_0$, every binary three-distance family of size $n + \\binom{n}{3}$ can be obtained from the family of all vectors with exactly one or three 1-coordinates by coordinate permutations and coordinate sign changes? If so, what is the least possible $n_0$?",
+  "ref": "https://arxiv.org/abs/2611.09675",
+  "year": "2026"
+ },
+ {
+  "id": "prof-2610.40486-conjecture-3-1",
+  "title": "Average pairwise Hamming distance of a subset in a hypercube: Conjecture 3.1",
+  "professor": "Hao Huang",
+  "university": "nus",
+  "fields": [
+   "Probability"
+  ],
+  "area": "probability / Boolean hypercube",
+  "statement": "Conjecture 3.1. Let $\\varepsilon_1,\\dots,\\varepsilon_n$ be independent uniform signs from $\\{-1,1\\}$. Suppose $|a_i| \\le 1$, and $\\sum_{i=1}^n a_i^2 = 4$. Then $\\mathbb{E}\\left(\\sum_{i=1}^n \\varepsilon_i a_i - 3\\right)_+ \\le \\frac{1}{8}$. Equality holds if and only if exactly four of the $a_i$'s are $\\pm 1$, and the rest are 0.",
+  "ref": "https://arxiv.org/abs/2610.40486",
+  "year": "2026"
+ },
+ {
+  "id": "prof-2508.21241-conjecture-1-1",
+  "title": "Sylvester–Gallai configurations on algebraic curves in C^2: Conjecture 1.1",
+  "professor": "Alex Cohen",
+  "university": "nyu",
+  "fields": [
+   "Convex & Discrete Geometry"
+  ],
+  "area": "combinatorial geometry",
+  "statement": "Conjecture 1.1. Every large enough Sylvester–Gallai configuration in ℂℙ^2 is projectively equivalent to a Fermat configuration.",
+  "ref": "https://arxiv.org/abs/2508.21241",
+  "year": "2025"
+ },
+ {
+  "id": "prof-2604.09449-conjecture-6-2",
+  "title": "Colour-balanced subgraphs: Conjecture 6.2",
+  "professor": "Alex Scott",
+  "university": "oxford",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "extremal combinatorics / discrepancy",
+  "statement": "Conjecture 6.2. There exists some absolute constant C such that for all positive integers k and t, every colour-balanced k-edge-colouring of K_{2kt} admits a perfect matching M satisfying f_c(M) < C.",
+  "ref": "https://arxiv.org/abs/2604.09449",
+  "year": "2026"
+ },
+ {
+  "id": "prof-2506.08810-problem-21",
+  "title": "Infinite induced-saturated graphs: Problem 21",
+  "professor": "Alex Scott",
+  "university": "oxford",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "extremal graph theory / saturation",
+  "statement": "Problem 21. Is there an infinite family G of finite graphs, not containing cliques or independent sets, such that for all H ∈ G, there is no finite H-induced-saturated graph?",
+  "ref": "https://arxiv.org/abs/2506.08810",
+  "year": "2025"
+ },
+ {
+  "id": "prof-2302.09194-conjecture-4-1",
+  "title": "Realizable Standard Young Tableaux: Conjecture 4.1",
+  "professor": "Yibo Gao",
+  "university": "peking",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "algebraic combinatorics / discrete geometry",
+  "statement": "Conjecture 4.1. An $m\\times n$ tableau $M=[M_{x}]_{x\\in[m]\\times[n]}$ is not realizable if and only if there exist two disjoint sets of equal size $A=\\{a_{1},\\dots,a_{\\ell}\\},B=\\{b_{1},\\dots,b_{\\ell}\\}\\subseteq[m]\\times[n]$ such that (i) $M_{a_{k}}<M_{b_{k}}$ for each $k$, (ii) $|A\\cap(\\{i\\}\\times[n])|=|B\\cap(\\{i\\}\\times[n])|$ for each $i\\in[m]$, and (iii) $|A\\cap([m]\\times\\{j\\})|=|B\\cap([m]\\times\\{j\\})|$ for each $j\\in[n]$. [Realizable = the order of entries is that of an outer sum $x_i+y_j$ with increasing real vectors $x,y$.]",
+  "ref": "https://arxiv.org/abs/2302.09194",
+  "year": "2023"
+ },
+ {
+  "id": "prof-2508.08870-conjecture-1-5",
+  "title": "Distinct Directions and Distinct Distances in R^d: Conjecture 1.5",
+  "professor": "Noga Alon",
+  "university": "princeton",
+  "fields": [
+   "Convex & Discrete Geometry"
+  ],
+  "area": "discrete geometry / normed spaces",
+  "statement": "Conjecture 1.5. For every fixed $d$ the following holds for all $d$-norms $\\|\\cdot\\|$ but a meagre set. For all $n>n_{0}(d)$, any set of $n$ points in $\\mathbb{R}^{d}$ that do not all lie in an affine hyperplane determine at least $(d-o(1))n$ distinct distances with respect to $\\|\\cdot\\|$, where the $o(1)$-term tends to $0$ as $n$ tends to infinity. This is, of course, trivial for $d=1$ but is open already for $d=2$.",
+  "ref": "https://arxiv.org/abs/2508.08870",
+  "year": "2025"
+ },
+ {
+  "id": "prof-2201.00104-conjecture-7-2",
+  "title": "On product sets of arithmetic progressions: Conjecture 7.2",
+  "professor": "Max Wenqiang Xu",
+  "university": "tsinghua",
+  "fields": [
+   "Number Theory"
+  ],
+  "area": "multiplicative number theory / sum-product",
+  "statement": "Conjecture 7.2. Let $\\mathcal{A}$ be a finite arithmetic progression in integers. Then for $|\\mathcal{A}|$ sufficiently large, $|\\mathcal{A}\\cdot\\mathcal{A}|\\gg\\frac{|\\mathcal{A}|^{2}}{(\\log|\\mathcal{A}|)^{2\\theta}(\\log\\log|\\mathcal{A}|)^{3/2}}.$ [$\\theta=1-\\frac{1+\\log\\log 4}{\\log 4}$]",
+  "ref": "https://arxiv.org/abs/2201.00104",
+  "year": "2022"
+ },
+ {
+  "id": "prof-2606.31967-problem-6-3",
+  "title": "On clique-to-clique densities: Problem 6.3",
+  "professor": "Jie Ma",
+  "university": "ustc",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "extremal graph theory / graph densities",
+  "statement": "Problem 6.3. Determine all pairs $(F,H)$ of graphs for which the function $\\varphi_{F,H}$ is piecewise concave. A natural first step is to consider the case $F=K_{2}$, and to determine for which graphs $H$ the [edge-to-$H$ function $\\varphi_{K_2,H}$ is piecewise concave].",
+  "ref": "https://arxiv.org/abs/2606.31967",
+  "year": "2026"
+ },
+ {
+  "id": "prof-2402.00804-conjecture-1",
+  "title": "Weakly subnormal subgroups and variations of the Baer-Suzuki theorem: Conjecture 1",
+  "professor": "Gareth Tracey",
+  "university": "warwick",
+  "fields": [
+   "Group Theory"
+  ],
+  "area": "finite groups",
+  "statement": "Conjecture 1. Let $G$ be a finite group and let $p$ be a prime divisor of $|G|$. Let $x \\in G$ be a $p$-element, and suppose that for some integer $k \\geqslant 1$, $ab$ is a $p$-element for all $a, b \\in \\Gamma_k(x)$. Then $x \\in O_p(G)$. (Here $\\Gamma_k(x) = \\{[g,{}_k x] := [g,x,x,\\dots,x] : g \\in G\\}$.)",
+  "ref": "https://arxiv.org/abs/2402.00804",
+  "year": "2024"
+ },
+ {
+  "id": "prof-2606.23469-conjecture-3-1",
+  "title": "Beating the Ahlswede--Khachatrian bound for the Erdos--Frankl--Pach problem: Conjecture 3.1",
+  "professor": "Zixiang Xu",
+  "university": "zju",
+  "fields": [
+   "Combinatorics"
+  ],
+  "area": "extremal set theory / VC-dimension",
+  "statement": "Conjecture 3.1. For all sufficiently large $n$, $M_{3}(n)=\\binom{n-1}{3}+n-3.$ [$M_d(n)$: maximum size of $\\mathcal{F}\\subseteq\\binom{[n]}{d+1}$ with $\\operatorname{VC}(\\mathcal{F})\\leq d$; the paper proves $M_3(n)\\geq\\binom{n-1}{3}+n-3$ for $n\\geq 6$, and $M_3(8)\\geq 45$.]",
+  "ref": "https://arxiv.org/abs/2606.23469",
+  "year": "2026"
+ },
+ {
+  "id": "prof-2606.03987-question-6-1",
+  "title": "Kusner's conjecture: Exact values and linear bounds: Question 6.1",
+  "professor": "Zixiang Xu",
+  "university": "zju",
+  "fields": [
+   "Convex & Discrete Geometry"
+  ],
+  "area": "discrete geometry / normed spaces",
+  "statement": "Question 6.1. Let $p\\in(4k,4k+2)$ and $p\\geq 1$. Is it true that $e(\\ell_{p}^{n})\\leq C_{p}n$ for all $n\\geq 1$? [$e(\\ell_p^n)$: maximum size of an equilateral set in $\\ell_p^n$.]",
+  "ref": "https://arxiv.org/abs/2606.03987",
+  "year": "2026"
+ }
+]

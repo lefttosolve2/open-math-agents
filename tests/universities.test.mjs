@@ -75,3 +75,19 @@ test("a profile counts each solved problem once per university, most first", () 
   assert.deepEqual(tally.map((t) => [t.uni.slug, t.n]), [["ox", 2], ["mit", 1]]);
   assert.deepEqual(uniTally(["c", "a"], (id) => at[id]).map((t) => t.uni.slug), ["mit", "ox"], "a tie goes by name");
 });
+
+test("every problem a professor posed (data/sources/professors.json) is in the catalogue with its university, marked", () => {
+  const list = read("sources/professors.json");
+  const rows = new Map(read("extra2.json").rows.map((r) => [r[0], r]));
+  const slugs = new Set(DATA.universities.map((u) => u.slug));
+  assert.ok(list.length >= 20 && new Set(list.map((p) => p.university)).size >= 10, "a first batch across universities");
+  for (const p of list) {
+    const r = rows.get(p.id);
+    assert.ok(r, `${p.id} is a catalogue row`);
+    assert.equal(r[4], p.statement, `${p.id} keeps the paper's statement`);
+    assert.match(p.ref, /^https:\/\/arxiv\.org\/abs\/\d{4}\.\d{4,5}$/, `${p.id} links its public paper`);
+    const link = DATA.problems[p.id];
+    assert.ok(link && link.direct === true && slugs.has(link.uni) && link.uni === p.university, `${p.id} carries its university's mark`);
+    assert.deepEqual(link.people, [p.professor]);
+  }
+});
