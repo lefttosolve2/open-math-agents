@@ -1,0 +1,14 @@
+{
+  "id": "square-lattice-walk-consecutive-ratio",
+  "title": "Does the consecutive-length ratio of square-lattice self-avoiding walk counts converge?",
+  "statement": "Let $c_n$ be the number of walks $(v_0,\\ldots,v_n)$ in $\\mathbb Z^2$ with $v_0=(0,0)$, consecutive vertices differing by one of $(1,0),(-1,0),(0,1),(0,-1)$, and all vertices distinct. Count all ordered walks, including rotations and reflections as distinct whenever their vertex sequences differ. The connective constant $\\mu=\\lim_{n\\to\\infty}c_n^{1/n}$ exists by submultiplicativity. Does $\\lim_{n\\to\\infty} c_{n+1}/c_n=\\mu$?",
+  "why_open": "Grimmett's review “Harry Kesten’s work in probability theory” (2021), Section 5, states that “it remains an open problem to prove that” this one-step ratio tends to the connective constant. Rechnitzer and Janse van Rensburg (2002), Eq. (3), state the question for the square lattice. Kesten proved convergence of the two-step ratio $c_{n+2}/c_n$ to $\\mu^2$. I found no later result that settles the one-step ratio on the square lattice.",
+  "references": [
+    "https://doi.org/10.1007/s00440-021-01046-4",
+    "https://www.math.ubc.ca/~andrewr/pubs/saw_atm.pdf#page=2"
+  ],
+  "fields": ["Statistical Mechanics", "Mathematical Physics"],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib. Count length-n words in the four unit steps whose n+1 prefix sums are pairwise distinct. Use real division for the successive-count ratio. Check that the ratio and the nth roots converge to a common real limit, or check the negation.",
+  "proposer": "rpinho"
+}
