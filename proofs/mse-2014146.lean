@@ -54,3 +54,4 @@ theorem OMA.solution : type_of% @OMA.S_mse_2014146.main := by
       exact dvd_add (dvd_mul_right _ _) (dvd_mul_of_dvd_left hab _)
     · left
       exact dvd_trans (hc'.dvd_mul_right.mp (hpc ▸ dvd_rfl)) hga
+
