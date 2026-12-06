@@ -1,0 +1,24 @@
+{
+  "id": "cubic-polymer-adsorption-contact-exponent",
+  "title": "Do cubic-lattice self-avoiding walks and trails share an adsorption contact exponent?",
+  "statement": "For each length $n$, start a nearest-neighbor path at the origin in $\\mathbb Z^3$ and keep all its vertices in the half-space $x_3\\ge 0$. In the walk model, all vertices must be distinct. In the trail model, all undirected bonds must be distinct. Write $M$ for either model and $m(\\omega)$ for the number of times $i\\in\\{1,\\ldots,n\\}$ at which $\\omega_i$ lies on $x_3=0$. A later return to the origin counts for a trail. Give $\\omega$ weight $a^{m(\\omega)}$ at surface fugacity $a\\ge1$, with no other interaction weight.\n\nLet $Z_n^M(a)=\\sum_\\omega a^{m(\\omega)}$ and $E_n^M(a)=\\sum_\\omega m(\\omega)a^{m(\\omega)}/Z_n^M(a)$, summing over that model's paths. Define $g_M(a)=\\limsup_{n\\to\\infty} n^{-1}\\log Z_n^M(a)$ and $a_M=\\inf\\{a\\ge1:g_M(a)>g_M(1)\\}$. Does there exist a real $\\phi$ such that, for both models at their own critical fugacities, $\\lim_{n\\to\\infty}\\log E_n^M(a_M)/\\log n=\\phi$?",
+  "why_open": "Bradly, Owczarek and Prellberg write that “SAWs and SATs are believed to be in the same universality class” in the absence of explicit monomer-monomer interactions. Sections II and IV.3 define the contact observable and compare numerical estimates on the simple cubic lattice. The paper reports a combined estimate of 0.484(4). I ask for equality of the two limiting contact exponents without specifying their common numerical value.",
+  "references": [
+    "https://doi.org/10.1103/PhysRevE.97.022503",
+    "https://arxiv.org/html/1712.06256v1#S2",
+    "https://arxiv.org/html/1712.06256v1#S4.SS3"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Soft Matter & Biophysics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and pinned Mathlib. Enumerate paths with length-n words over six signed coordinate steps. Filter by the half-space and injectivity of vertices or undirected bonds, and count plane contacts by time index. A kernel-checked proof or disproof of existence of the common limit settles the question.",
+  "authors": [
+    "C. J. Bradly",
+    "A. L. Owczarek",
+    "T. Prellberg"
+  ],
+  "year": 2018,
+  "proposer": "rpinho"
+}
