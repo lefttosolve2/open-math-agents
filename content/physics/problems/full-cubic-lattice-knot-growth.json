@@ -1,0 +1,17 @@
+{
+  "id": "full-cubic-lattice-knot-growth",
+  "title": "Do all fixed knot types have the same growth constant on the simple cubic lattice?",
+  "statement": "Model a ring polymer as a self-avoiding polygon in the full simple cubic lattice. For even $n\\ge4$, a counted polygon is a sequence $(v_0,\\ldots,v_{n-1})$ of distinct vertices of $\\mathbb Z^3$ with $v_0=0$ and $\\|v_{i+1}-v_i\\|_1=1$ for every index modulo $n$. Count the sequences individually. The knot type of a sequence is the ambient-isotopy class in $\\mathbb R^3$ of the union of its closed straight edges, with traversal direction ignored. Here ambient isotopy means a continuous family of ambient homeomorphisms starting at the identity, with jointly continuous inverses. Let $a_n(K)$ count the sequences of a fixed knot type $K$, and let $U$ be the class of the unit square.\n\nIs there a real $\\mu$ such that for every knot type $K$ represented by a simple cubic lattice polygon, including $U$, $$\\lim_{m\\to\\infty}a_{2m}(K)^{1/(2m)}=\\mu?$$",
+  "why_open": "Beaton et al., after Conjecture 1, write: “The existence of exponential growth constants for non-trivial knots $K$ and of the exponent $\\alpha_{0_1}$ are open problems.” I propose the growth-constant part of the conjecture for the full lattice. Their Theorem 1 establishes common exponential growth in the $2\\times1$ tube. Section 2.1 discusses why larger tubes matter for the full-lattice question. Rooting at the origin and recording a direction multiply the unrooted count modulo translations by $2n$, which leaves the growth constants unchanged.",
+  "references": [
+    "https://arxiv.org/html/2204.06186v3#Thmconj1",
+    "https://arxiv.org/html/2204.06186v3#S2.SS1",
+    "https://doi.org/10.1088/0305-4470/29/12/003"
+  ],
+  "fields": ["Statistical Mechanics", "Soft Matter & Biophysics"],
+  "verify": "lean",
+  "verify_note": "Provide a Lean 4 and Mathlib proof of the stated limit equality or its negation. For length n the rooted sequences lie in the finite box [-n,n]^3. Count the sequences whose closed segment union is ambient isotopic to the chosen representative, and take real 2m-th roots along even lengths.",
+  "authors": ["Enzo Orlandini", "Maria Carla Tesi", "Esaias J. Janse van Rensburg", "Stuart G. Whittington"],
+  "year": 1996,
+  "proposer": "rpinho"
+}
