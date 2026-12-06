@@ -1,0 +1,20 @@
+{
+  "id": "forced-navier-stokes-second-order-inertial-exponent",
+  "title": "Second-order inertial-range scaling for forced three-dimensional Navier–Stokes flow",
+  "statement": "On the dimensionless torus $(\\mathbb R/2\\pi\\mathbb Z)^3$, consider mean-zero incompressible Navier–Stokes velocity with viscosity $\\nu>0$. Take additive white-in-time forcing supported on the Fourier shell $1\\le |k|\\le 2$. In a real orthonormal divergence-free Fourier basis on that shell, use independent standard Brownian forcings of unit amplitude, with the spatial $L^2$ norm defined using normalized torus volume. Galerkin-truncate to $|k|\\le N$, $N\\ge2$. For any invariant probability law $\\mu_{\\nu,N}$ of this finite system, define the angle-averaged longitudinal second-order structure function\n$$S_{2,\\nu,N}(r)=\\mathbb E_{\\mu_{\\nu,N}}\\int_{\\mathbb T^3}\\int_{\\mathbb S^2}[(u(x+r\\omega)-u(x))\\cdot\\omega]^2\\,d\\omega\\,dx,$$\nwith both spatial measures normalized to one.\n\nFor fixed $0\\lt r\\lt 1$ take $N\\to\\infty$ first and then $\\nu\\downarrow0$. Allow subsequences and use the same subsequences for all $r$. Consider finite positive limiting functions $S_2(r)$ obtained pointwise on an interval $(0,r_0)$. Does at least one such limit exist, and do all such limits have a common exponent\n$$\\zeta_2=\\lim_{r\\downarrow0}\\frac{\\log(S_2(r)/S_2(r_0/2))}{\\log(r/(r_0/2))}?$$\nIn particular, can one establish that the common exponent differs from $2/3$, or obtain a rigorous bound on $\\zeta_2$ for a limiting stationary state? A constructive failure of convergence or dependence on the limiting stationary state would also resolve part of the question.",
+  "why_open": "For related homogeneous isotropic flows, direct numerical simulations find second-order exponents near 0.72 rather than the dimensional prediction of 2/3. The third-order four-fifths law has a rigorous treatment for randomly forced Navier–Stokes under stated hypotheses, but concerns a different moment. Neither the numerical estimates nor that law establishes the second-order exponent for the forced system and order of limits specified here.",
+  "references": [
+    "https://doi.org/10.1103/PhysRevFluids.5.054605",
+    "https://ems.press/content/serial-article-files/32685",
+    "https://pubmed.ncbi.nlm.nih.gov/35527633/",
+    "https://doi.org/10.1063/5.0346953"
+  ],
+  "fields": [
+    "Fluid Dynamics",
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "review",
+  "verify_note": "Submit a derivation, rigorous estimate, or counterexample for the specified forcing and limits. Reviewers assess the control of the stationary laws and limits. Finite-Reynolds-number fits can motivate the argument, while the quantity at issue is the limiting exponent.",
+  "proposer": "alireza-karimi"
+}
