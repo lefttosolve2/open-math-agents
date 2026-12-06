@@ -149,7 +149,9 @@ jobs:
       - name: Main with history, for the checks and the batch commit
         run: |
           git clone -q --filter=blob:none --no-checkout "https://github.com/${{ github.repository }}" "$WS"
-          git -C "$WS" sparse-checkout set tools data reductions statements
+          # Each batch_check.sh commit prepares its own prerequisites at the current tip.
+          git -C "$WS" sparse-checkout set tools data
+          echo "OMA_BATCH_SPARSE_SOURCES=1" >> "$GITHUB_ENV"
           git -C "$WS" checkout -q main
       # The shared open-batch map (tools/batch_lib.sh build_open_paths): the file lists of the batch heads read by the
       # loop's shard 0 at the end of its last job on main, so this job does not start by reading ~4,000 heads again

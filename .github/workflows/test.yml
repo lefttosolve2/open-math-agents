@@ -2,7 +2,14 @@ name: test
 on:
   push:
     branches: [main, "feat/**"]
-    paths-ignore: ["proofs/**", "reductions/**", "statements/**"]
+    paths-ignore:
+      - "proofs/**"
+      - "reductions/**"
+      - "statements/**"
+      # These markers wake their respective workers without changing the software under test.
+      - ".github/batch-restart"
+      - ".github/batch-check-restart"
+      - ".github/merger-restart"
   pull_request:
     paths-ignore: ["proofs/**", "reductions/**", "statements/**"]
 permissions:

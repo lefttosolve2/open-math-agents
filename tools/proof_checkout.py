@@ -46,6 +46,9 @@ if __name__ == "__main__":
     if sys.argv[1] == "--prerequisites":
         _, submission = sys.argv[1:]
         print("\n".join(lint_prerequisites(submission)))
+    elif sys.argv[1] == "--batch-prerequisites":
+        _, revision, submission = sys.argv[1:]
+        restore(lint_prerequisites(submission), revision)
     elif sys.argv[1] == "--full":
         _, submission = sys.argv[1:]
         # The caller may be in the Formal Conjectures project.

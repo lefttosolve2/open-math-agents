@@ -1279,20 +1279,36 @@ jq -e 'select(.receipt == 8 and .status == "modified")' "$MOCK_SITE/verdicts.log
 # so another job does not take the files back and check them again; the renewal ends with the run (review of landing, 2).
 # (`command sleep`: section 6 made `sleep` a no-op function for this file)
 setup
-cat > "$fx/check-slow.sh" <<EOF
+# Release exactly one 60-second timer after the checker has started. A wrong
+# clamp leaves the FIFO without a reader, and a missing renewal times out.
+mkdir -p "$fx/renew-clock"
+mkfifo "$MOCK_SITE/tick"
+cat > "$fx/renew-clock/sleep" <<'EOF'
 #!/usr/bin/env bash
-command sleep 65; echo '{"check": "done"}' >> "$MOCK_SITE/requests.log"
-exec bash "$fx/check.sh" "\$@"
+if [[ $1 == 60 ]]; then IFS= read -r tick < "$MOCK_SITE/tick"; else exec /bin/sleep "$@"; fi
+EOF
+chmod +x "$fx/renew-clock/sleep"
+cat > "$fx/check-slow.sh" <<'EOF'
+#!/usr/bin/env bash
+export renew_event='"action": "renew"'
+before=$(grep -c "$renew_event" "$MOCK_SITE/requests.log")
+export before
+timeout 15 bash -c '
+  echo tick > "$MOCK_SITE/tick"
+  until (( $(grep -c "$renew_event" "$MOCK_SITE/requests.log") > before )); do /bin/sleep 0.05; done
+' || exit 1
+echo '{"check": "done"}' >> "$MOCK_SITE/requests.log"
+exec bash "$REAL_CHECK" "$@"
 EOF
 echo "101 statements/slow.lean alice slow" | claim
-CHECK="$fx/check-slow.sh" SITE_RENEW_SECONDS=1 run || fail "slow checks: $(tail -5 "$fx/err")"   # (clamped to 60 s)
+PATH="$fx/renew-clock:$PATH" REAL_CHECK="$fx/check.sh" CHECK="$fx/check-slow.sh" SITE_RENEW_SECONDS=1 run || fail "slow checks: $(tail -5 "$fx/err")"   # (clamped to 60 s)
 [[ ! -e $fx/bc/renewal.pid ]] || fail "the renewal was not stopped and waited for at the run's end"
 awk '/"action": "claim"/ { c = 1 } c && /"action": "renew"/ { r = 1 } /"check": "done"/ { exit } END { exit !r }' "$MOCK_SITE/requests.log" ||
   fail "no renewal while the checks ran: $(grep -o '"action": "[a-z]*"\|"check": "done"' "$MOCK_SITE/requests.log" | tr '\n' ' ')"
 [[ $(reported 101) == landed* ]] || fail "slow checks: $(reported 101)"
 command sleep 2; n=$(grep -c '"action": "renew"' "$MOCK_SITE/requests.log"); command sleep 2
 [[ $(grep -c '"action": "renew"' "$MOCK_SITE/requests.log") == "$n" ]] || fail "the renewal outlived the run"
-(( n <= 4 )) || fail "renewed $n times in a 65 s check: SITE_RENEW_SECONDS=1 was not clamped to 60"
+(( n <= 4 )) || fail "renewed $n times after a single timer tick"
 # a value that is not a whole number of seconds is not taken (else a renewal loop with no pause)
 echo "102 statements/slow2.lean alice slow2" | claim
 SITE_RENEW_SECONDS=0.0 run || fail "bad SITE_RENEW_SECONDS: $(tail -5 "$fx/err")"

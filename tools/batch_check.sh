@@ -45,8 +45,25 @@ stage_submission() {
     ln "$W/submission.lean" "$W/root/$F"
 }
 
+# The batch queue can move HEAD between groups. All Git reads for one private
+# source view use the same tree. Concurrent lanes have independent indexes.
+snapshot_cmd() (
+  local W="$1" git_dir
+  shift
+  git_dir=$(git -C "$WS" rev-parse --absolute-git-dir) || exit 1
+  cd "$W/root" || exit 1
+  export GIT_DIR="$git_dir" GIT_WORK_TREE="$PWD" GIT_INDEX_FILE="$PWD/../source.index"
+  "$@"
+)
+
 stage_lint_inputs() {
   local W="$1" F="$2" paths path
+  if [[ -n ${snapshot:-} ]]; then
+    mkdir -p "$W/root/reductions" "$W/root/statements" &&
+      snapshot_cmd "$W" python3 -I tools/proof_checkout.py --batch-prerequisites "$snapshot" "$F" &&
+      stage_submission "$W" "$F"
+    return
+  fi
   paths=$(python3 -I "$W/root/tools/proof_checkout.py" --prerequisites "$F") || return 1
   mkdir -p "$W/root/reductions" "$W/root/statements" || return 1
   while IFS= read -r path; do
@@ -75,7 +92,7 @@ lint_in_sandbox() {
 }
 
 prepare() {  # $1 work dir, $2 PR, $3 merge commit
-  local W="$1" PR="$2" M="$3" ST F module
+  local W="$1" PR="$2" M="$3" ST F module snapshot="" tree=HEAD
   rm -rf "$W"; mkdir -p "$W/root" "$W/out"
   # A merge commit described from its head (describe_merge_heads) is read through that head: its parent P is an
   # ancestor of M^1, M^1 is on main, M's tree is not M^1's, and P..head is one added file not on main, so the head
@@ -96,11 +113,16 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
   # read as "not on main" skipped the shortest-proof rule. Present, absent or unknown: main's tree, or the proof on main,
   # that cannot be read is "defer", tried again later and never the author's fault; record() publishes it as a fault)
   local ON
-  ON=$(git -C "$WS" ls-tree HEAD -- "$F" 2>/dev/null) ||
+  if [[ $CMD == commit && ${OMA_BATCH_SPARSE_SOURCES:-0} == 1 ]]; then
+    snapshot=$(git -C "$WS" rev-parse --verify 'HEAD^{commit}') ||
+      { echo '{"verdict":"defer","reason":"could not resolve main"}' > "$W/verdict.json"; return 0; }
+    tree=$snapshot
+  fi
+  ON=$(git -C "$WS" ls-tree "$tree" -- "$F" 2>/dev/null) ||
     { echo '{"verdict":"defer","reason":"could not read main'"'"'s tree (whether the file is on main): tried again"}' > "$W/verdict.json"; return 0; }
   if [ -n "$ON" ]; then
     if printf '%s' "$F" | grep -q '^proofs/'; then
-      git -C "$WS" show "HEAD:$F" > "$W/old.lean" 2>/dev/null ||
+      git -C "$WS" show "$tree:$F" > "$W/old.lean" 2>/dev/null ||
         { echo '{"verdict":"defer","reason":"could not read the proof on main (shortest-proof rule): tried again"}' > "$W/verdict.json"; return 0; }
       local RES NEW OLD; read -r RES NEW OLD < <(python3 -I "$WS/tools/prooflen.py" "$W/old.lean" "$W/submission.lean")
       if [ "$RES" != shorter ]; then
@@ -113,7 +135,8 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
     fi
   fi
   printf '%s' "$F" > "$W/file"
-  if cp -al "$WS/tools" "$WS/data" "$W/root/"; then
+  if { [[ -n $snapshot ]] && snapshot_cmd "$W" git restore --ignore-skip-worktree-bits --source="$snapshot" --worktree -- tools data; } ||
+     { [[ -z $snapshot ]] && cp -al "$WS/tools" "$WS/data" "$W/root/"; }; then
     # prepare runs synchronously. Main cannot refresh between the minimal lint
     # view and an expansion. The sandbox sees only private hard-linked paths.
     if [[ -n ${OMA_FC:-} ]] && grep -Fq -- --batch-lint-only "$W/root/tools/check.sh" 2>/dev/null &&
@@ -124,6 +147,14 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
       if module=$(jq -er 'select(.ok == true).imports' "$W/out/lint.json") &&
          mv "$W/out/lint.json" "$W/lint.json"; then
         if [[ $module == Mathlib || $module == FormalConjectures.* ]]; then return 1; fi
+        if [[ -n $snapshot && ( $module == OMAReductions.R_* || $module == OMAStatements.S_* ) ]]; then
+          # Only merged source enters the host import parser. Restore the
+          # submission overlay after resolving the trusted transitive closure.
+          if rm -f -- "$W/root/$F" &&
+             snapshot_cmd "$W" env ELAN_TOOLCHAIN="$(cat "$OMA_FC/lean-toolchain")" \
+               timeout 60 "$ELAN_HOME/bin/lean" --run tools/oma_stage.lean . "$module" --batch-sources "$snapshot" > "$W/source.log" 2>&1 &&
+             stage_submission "$W" "$F"; then return 1; fi
+        fi
       else
         rm -f "$W/lint.json"
       fi
@@ -131,7 +162,11 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
     # Merged modules retain the complete fallback tree, from the same main.
     # The same path also handles lint setup failures and older checker scripts.
     if rm -rf "$W/root/reductions" "$W/root/statements" &&
-       cp -al "$WS/reductions" "$WS/statements" "$W/root/" &&
+       { if [[ -n $snapshot ]]; then
+           snapshot_cmd "$W" git restore --ignore-skip-worktree-bits --source="$snapshot" --worktree -- reductions statements
+         else
+           cp -al "$WS/reductions" "$WS/statements" "$W/root/"
+         fi; } &&
        stage_submission "$W" "$F"; then return 1; fi
   fi
   rm -f "$W/file"
