@@ -1,0 +1,24 @@
+{
+  "id": "square-lattice-last-erased-loop-maximizer",
+  "title": "Does the square maximize the last-erased-loop probability at fixed perimeter?",
+  "statement": "On the nearest-neighbor square lattice $\\mathbb Z^2$, take a walk uniformly from all walks of length $2n$ that start and end at the origin. Erase loops in chronological order. Keep a list of vertices, initially containing the origin. Append each new vertex if it is absent from the list. If it occurs in the list, record the segment from its previous occurrence through the end of the list, closed by the return to that vertex, and truncate the list just after its previous occurrence.\n\nFor a rooted, oriented self-avoiding polygon $p$ through the origin, let $F(p)$ be the limit as $n\\to\\infty$ of the probability that $p$ is the last recorded loop. Keep the starting vertex and the order of traversal when comparing loops. Fromentin, Giscard and Hosten state existence of this limit in Theorem 1.1.\n\nLet $s_L$ be the boundary walk of $[0,L]^2$ that starts at $(0,0)$ and takes $L$ steps east, then $L$ north, $L$ west and $L$ south. Is $F(p)\\le F(s_L)$ for every integer $L\\ge1$ and every rooted, oriented self-avoiding polygon $p$ of perimeter $4L$ through the origin?",
+  "why_open": "Jean Fromentin, Pierre-Louis Giscard and Yohan Hosten, *Fast Construction of Self-Avoiding Polygons and Efficient Evaluation of Closed Walk Fractions on the Square Lattice*, Introduction and §4.3. The introduction conjectures that “the polygon of length $4L$ with the largest $F_p$ value among all polygons of the same length is the $L\\times L$ square.” https://arxiv.org/html/2412.12655v1#S1\n\nTheorem 1.1 gives a finite-matrix formula for the fraction associated with each specified polygon. Section 4.3 reports the square's extremality as an empirical observation. I am proposing the inequality for all side lengths.",
+  "references": [
+    "https://arxiv.org/html/2412.12655v1#S1",
+    "https://arxiv.org/html/2412.12655v1#Thmthm1",
+    "https://doi.org/10.1080/10586458.2026.2636059"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Provide a Lean 4 proof that the two bridge fractions converge and that the limiting fraction for any admissible polygon is bounded above by the square's, or a Lean 4 disproof. Each finite fraction is a ratio of counts over words in the four lattice directions. The denominator counts return walks and the numerator counts those whose final erased loop is the specified rooted, oriented polygon.",
+  "authors": [
+    "Jean Fromentin",
+    "Pierre-Louis Giscard",
+    "Yohan Hosten"
+  ],
+  "year": 2024,
+  "proposer": "rpinho"
+}
