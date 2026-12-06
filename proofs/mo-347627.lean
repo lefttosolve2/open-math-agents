@@ -3,8 +3,7 @@ import Mathlib
 
 namespace OMA.S_mo_347627
 
-private theorem cartan_zero (x : Lattice) (h : ∀ i, cartan x i ≤ 0) :
-    ∀ i, cartan x i = 0 := by
+private theorem kernel (x : Lattice) (h : ∀ i, cartan x i ≤ 0) : x = mult (x 7) := by
   have h0 := h 0; have h1 := h 1; have h2 := h 2
   have h3 := h 3; have h4 := h 4; have h5 := h 5
   have h6 := h 6; have h7 := h 7; have h8 := h 8
@@ -17,22 +16,6 @@ private theorem cartan_zero (x : Lattice) (h : ∀ i, cartan x i ≤ 0) :
   change 2*x 6-x 5-x 7 ≤ 0 at h6
   change 2*x 7-x 6 ≤ 0 at h7
   change 2*x 8-x 2 ≤ 0 at h8
-  intro i
-  fin_cases i <;> dsimp [cartan] <;> omega
-
-private theorem kernel (x : Lattice) (h : ∀ i, cartan x i = 0) : x = mult (x 7) := by
-  have h0 := h 0; have h1 := h 1; have h2 := h 2
-  have h3 := h 3; have h4 := h 4; have h5 := h 5
-  have h6 := h 6; have h7 := h 7; have h8 := h 8
-  change 2*x 0-x 1 = 0 at h0
-  change 2*x 1-x 0-x 2 = 0 at h1
-  change 2*x 2-x 1-x 3-x 8 = 0 at h2
-  change 2*x 3-x 2-x 4 = 0 at h3
-  change 2*x 4-x 3-x 5 = 0 at h4
-  change 2*x 5-x 4-x 6 = 0 at h5
-  change 2*x 6-x 5-x 7 = 0 at h6
-  change 2*x 7-x 6 = 0 at h7
-  change 2*x 8-x 2 = 0 at h8
   funext i
   fin_cases i <;> dsimp [mult, gamma] <;> omega
 
@@ -75,7 +58,7 @@ private theorem pos_class (x : Lattice) : PositiveImaginary x ↔ ∃ k : ℤ, 0
     induction h with
     | @base x h =>
       obtain ⟨hn, hp, _, hc⟩ := h
-      have he := kernel x (cartan_zero x hc)
+      have he := kernel x hc
       refine ⟨x 7, lt_of_le_of_ne (hp 7) ?_, he⟩
       intro hz
       apply hn
