@@ -14,13 +14,13 @@ D. Roberson; the 50-vertex Hoffman-Singleton example beats the 1024-vertex
 Cayley example also given there).
 -/
 
-set_option maxHeartbeats 2000000 in
 namespace OMA.S_mo_240116
 
 open Matrix
 open Matrix
 open scoped BigOperators
 
+set_option maxHeartbeats 2000000
 
 /-! ### The Hoffman-Singleton graph on `Fin 50`
 
@@ -104,11 +104,256 @@ theorem hsAdj_iff (u v : Fin 50) :
 
 /-- Adjacent vertices share NO common neighbor (SRG parameter lambda = 0),
 so no three distinct vertices are pairwise adjacent. -/
-theorem hs_common_count_row (u : Fin 50) : forall v : Fin 50, v.val != u.val ->
-    (Finset.univ.filter (fun w => hsAdjB u w && hsAdjB w v)).card
-      = if hsAdjB u v then 0 else 1 := by
+theorem hs_common_count_row0 : ∀ v : Fin 50, v.val ≠ 0 →
+    (Finset.univ.filter (fun w => hsAdjB 0 w ∧ hsAdjB w v)).card
+      = if hsAdjB 0 v then 0 else 1 := by
   intro v
-  fin_cases u <;> fin_cases v <;> decide
+  fin_cases v <;> decide
+theorem hs_common_count_row1 : ∀ v : Fin 50, v.val ≠ 1 →
+    (Finset.univ.filter (fun w => hsAdjB 1 w ∧ hsAdjB w v)).card
+      = if hsAdjB 1 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row2 : ∀ v : Fin 50, v.val ≠ 2 →
+    (Finset.univ.filter (fun w => hsAdjB 2 w ∧ hsAdjB w v)).card
+      = if hsAdjB 2 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row3 : ∀ v : Fin 50, v.val ≠ 3 →
+    (Finset.univ.filter (fun w => hsAdjB 3 w ∧ hsAdjB w v)).card
+      = if hsAdjB 3 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row4 : ∀ v : Fin 50, v.val ≠ 4 →
+    (Finset.univ.filter (fun w => hsAdjB 4 w ∧ hsAdjB w v)).card
+      = if hsAdjB 4 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row5 : ∀ v : Fin 50, v.val ≠ 5 →
+    (Finset.univ.filter (fun w => hsAdjB 5 w ∧ hsAdjB w v)).card
+      = if hsAdjB 5 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row6 : ∀ v : Fin 50, v.val ≠ 6 →
+    (Finset.univ.filter (fun w => hsAdjB 6 w ∧ hsAdjB w v)).card
+      = if hsAdjB 6 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row7 : ∀ v : Fin 50, v.val ≠ 7 →
+    (Finset.univ.filter (fun w => hsAdjB 7 w ∧ hsAdjB w v)).card
+      = if hsAdjB 7 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row8 : ∀ v : Fin 50, v.val ≠ 8 →
+    (Finset.univ.filter (fun w => hsAdjB 8 w ∧ hsAdjB w v)).card
+      = if hsAdjB 8 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row9 : ∀ v : Fin 50, v.val ≠ 9 →
+    (Finset.univ.filter (fun w => hsAdjB 9 w ∧ hsAdjB w v)).card
+      = if hsAdjB 9 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row10 : ∀ v : Fin 50, v.val ≠ 10 →
+    (Finset.univ.filter (fun w => hsAdjB 10 w ∧ hsAdjB w v)).card
+      = if hsAdjB 10 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row11 : ∀ v : Fin 50, v.val ≠ 11 →
+    (Finset.univ.filter (fun w => hsAdjB 11 w ∧ hsAdjB w v)).card
+      = if hsAdjB 11 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row12 : ∀ v : Fin 50, v.val ≠ 12 →
+    (Finset.univ.filter (fun w => hsAdjB 12 w ∧ hsAdjB w v)).card
+      = if hsAdjB 12 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row13 : ∀ v : Fin 50, v.val ≠ 13 →
+    (Finset.univ.filter (fun w => hsAdjB 13 w ∧ hsAdjB w v)).card
+      = if hsAdjB 13 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row14 : ∀ v : Fin 50, v.val ≠ 14 →
+    (Finset.univ.filter (fun w => hsAdjB 14 w ∧ hsAdjB w v)).card
+      = if hsAdjB 14 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row15 : ∀ v : Fin 50, v.val ≠ 15 →
+    (Finset.univ.filter (fun w => hsAdjB 15 w ∧ hsAdjB w v)).card
+      = if hsAdjB 15 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row16 : ∀ v : Fin 50, v.val ≠ 16 →
+    (Finset.univ.filter (fun w => hsAdjB 16 w ∧ hsAdjB w v)).card
+      = if hsAdjB 16 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row17 : ∀ v : Fin 50, v.val ≠ 17 →
+    (Finset.univ.filter (fun w => hsAdjB 17 w ∧ hsAdjB w v)).card
+      = if hsAdjB 17 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row18 : ∀ v : Fin 50, v.val ≠ 18 →
+    (Finset.univ.filter (fun w => hsAdjB 18 w ∧ hsAdjB w v)).card
+      = if hsAdjB 18 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row19 : ∀ v : Fin 50, v.val ≠ 19 →
+    (Finset.univ.filter (fun w => hsAdjB 19 w ∧ hsAdjB w v)).card
+      = if hsAdjB 19 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row20 : ∀ v : Fin 50, v.val ≠ 20 →
+    (Finset.univ.filter (fun w => hsAdjB 20 w ∧ hsAdjB w v)).card
+      = if hsAdjB 20 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row21 : ∀ v : Fin 50, v.val ≠ 21 →
+    (Finset.univ.filter (fun w => hsAdjB 21 w ∧ hsAdjB w v)).card
+      = if hsAdjB 21 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row22 : ∀ v : Fin 50, v.val ≠ 22 →
+    (Finset.univ.filter (fun w => hsAdjB 22 w ∧ hsAdjB w v)).card
+      = if hsAdjB 22 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row23 : ∀ v : Fin 50, v.val ≠ 23 →
+    (Finset.univ.filter (fun w => hsAdjB 23 w ∧ hsAdjB w v)).card
+      = if hsAdjB 23 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row24 : ∀ v : Fin 50, v.val ≠ 24 →
+    (Finset.univ.filter (fun w => hsAdjB 24 w ∧ hsAdjB w v)).card
+      = if hsAdjB 24 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row25 : ∀ v : Fin 50, v.val ≠ 25 →
+    (Finset.univ.filter (fun w => hsAdjB 25 w ∧ hsAdjB w v)).card
+      = if hsAdjB 25 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row26 : ∀ v : Fin 50, v.val ≠ 26 →
+    (Finset.univ.filter (fun w => hsAdjB 26 w ∧ hsAdjB w v)).card
+      = if hsAdjB 26 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row27 : ∀ v : Fin 50, v.val ≠ 27 →
+    (Finset.univ.filter (fun w => hsAdjB 27 w ∧ hsAdjB w v)).card
+      = if hsAdjB 27 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row28 : ∀ v : Fin 50, v.val ≠ 28 →
+    (Finset.univ.filter (fun w => hsAdjB 28 w ∧ hsAdjB w v)).card
+      = if hsAdjB 28 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row29 : ∀ v : Fin 50, v.val ≠ 29 →
+    (Finset.univ.filter (fun w => hsAdjB 29 w ∧ hsAdjB w v)).card
+      = if hsAdjB 29 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row30 : ∀ v : Fin 50, v.val ≠ 30 →
+    (Finset.univ.filter (fun w => hsAdjB 30 w ∧ hsAdjB w v)).card
+      = if hsAdjB 30 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row31 : ∀ v : Fin 50, v.val ≠ 31 →
+    (Finset.univ.filter (fun w => hsAdjB 31 w ∧ hsAdjB w v)).card
+      = if hsAdjB 31 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row32 : ∀ v : Fin 50, v.val ≠ 32 →
+    (Finset.univ.filter (fun w => hsAdjB 32 w ∧ hsAdjB w v)).card
+      = if hsAdjB 32 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row33 : ∀ v : Fin 50, v.val ≠ 33 →
+    (Finset.univ.filter (fun w => hsAdjB 33 w ∧ hsAdjB w v)).card
+      = if hsAdjB 33 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row34 : ∀ v : Fin 50, v.val ≠ 34 →
+    (Finset.univ.filter (fun w => hsAdjB 34 w ∧ hsAdjB w v)).card
+      = if hsAdjB 34 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row35 : ∀ v : Fin 50, v.val ≠ 35 →
+    (Finset.univ.filter (fun w => hsAdjB 35 w ∧ hsAdjB w v)).card
+      = if hsAdjB 35 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row36 : ∀ v : Fin 50, v.val ≠ 36 →
+    (Finset.univ.filter (fun w => hsAdjB 36 w ∧ hsAdjB w v)).card
+      = if hsAdjB 36 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row37 : ∀ v : Fin 50, v.val ≠ 37 →
+    (Finset.univ.filter (fun w => hsAdjB 37 w ∧ hsAdjB w v)).card
+      = if hsAdjB 37 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row38 : ∀ v : Fin 50, v.val ≠ 38 →
+    (Finset.univ.filter (fun w => hsAdjB 38 w ∧ hsAdjB w v)).card
+      = if hsAdjB 38 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row39 : ∀ v : Fin 50, v.val ≠ 39 →
+    (Finset.univ.filter (fun w => hsAdjB 39 w ∧ hsAdjB w v)).card
+      = if hsAdjB 39 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row40 : ∀ v : Fin 50, v.val ≠ 40 →
+    (Finset.univ.filter (fun w => hsAdjB 40 w ∧ hsAdjB w v)).card
+      = if hsAdjB 40 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row41 : ∀ v : Fin 50, v.val ≠ 41 →
+    (Finset.univ.filter (fun w => hsAdjB 41 w ∧ hsAdjB w v)).card
+      = if hsAdjB 41 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row42 : ∀ v : Fin 50, v.val ≠ 42 →
+    (Finset.univ.filter (fun w => hsAdjB 42 w ∧ hsAdjB w v)).card
+      = if hsAdjB 42 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row43 : ∀ v : Fin 50, v.val ≠ 43 →
+    (Finset.univ.filter (fun w => hsAdjB 43 w ∧ hsAdjB w v)).card
+      = if hsAdjB 43 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row44 : ∀ v : Fin 50, v.val ≠ 44 →
+    (Finset.univ.filter (fun w => hsAdjB 44 w ∧ hsAdjB w v)).card
+      = if hsAdjB 44 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row45 : ∀ v : Fin 50, v.val ≠ 45 →
+    (Finset.univ.filter (fun w => hsAdjB 45 w ∧ hsAdjB w v)).card
+      = if hsAdjB 45 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row46 : ∀ v : Fin 50, v.val ≠ 46 →
+    (Finset.univ.filter (fun w => hsAdjB 46 w ∧ hsAdjB w v)).card
+      = if hsAdjB 46 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row47 : ∀ v : Fin 50, v.val ≠ 47 →
+    (Finset.univ.filter (fun w => hsAdjB 47 w ∧ hsAdjB w v)).card
+      = if hsAdjB 47 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row48 : ∀ v : Fin 50, v.val ≠ 48 →
+    (Finset.univ.filter (fun w => hsAdjB 48 w ∧ hsAdjB w v)).card
+      = if hsAdjB 48 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
+theorem hs_common_count_row49 : ∀ v : Fin 50, v.val ≠ 49 →
+    (Finset.univ.filter (fun w => hsAdjB 49 w ∧ hsAdjB w v)).card
+      = if hsAdjB 49 v then 0 else 1 := by
+  intro v
+  fin_cases v <;> decide
 
 /-- The common-neighbor counts: 7 on the diagonal, 0 for adjacent, 1 for
 non-adjacent distinct pairs (SRG parameters (50, 7, 0, 1)). -/
@@ -132,8 +377,57 @@ theorem hs_common_count (u v : Fin 50) :
     norm_num
   · -- u ≠ v: dispatch on the row theorem for u.val
     have huv' : u.val ≠ v.val := fun h => huv (Fin.val_inj.mp h)
-    have hrow := hs_common_count_row u v (fun h => huv' (by omega))
-    simp only [hrow, if_neg huv]
+    match u.val with
+    | 0 => simp only [hs_common_count_row0 v (fun h => huv' (by omega)), if_neg huv]
+    | 1 => simp only [hs_common_count_row1 v (fun h => huv' (by omega)), if_neg huv]
+    | 2 => simp only [hs_common_count_row2 v (fun h => huv' (by omega)), if_neg huv]
+    | 3 => simp only [hs_common_count_row3 v (fun h => huv' (by omega)), if_neg huv]
+    | 4 => simp only [hs_common_count_row4 v (fun h => huv' (by omega)), if_neg huv]
+    | 5 => simp only [hs_common_count_row5 v (fun h => huv' (by omega)), if_neg huv]
+    | 6 => simp only [hs_common_count_row6 v (fun h => huv' (by omega)), if_neg huv]
+    | 7 => simp only [hs_common_count_row7 v (fun h => huv' (by omega)), if_neg huv]
+    | 8 => simp only [hs_common_count_row8 v (fun h => huv' (by omega)), if_neg huv]
+    | 9 => simp only [hs_common_count_row9 v (fun h => huv' (by omega)), if_neg huv]
+    | 10 => simp only [hs_common_count_row10 v (fun h => huv' (by omega)), if_neg huv]
+    | 11 => simp only [hs_common_count_row11 v (fun h => huv' (by omega)), if_neg huv]
+    | 12 => simp only [hs_common_count_row12 v (fun h => huv' (by omega)), if_neg huv]
+    | 13 => simp only [hs_common_count_row13 v (fun h => huv' (by omega)), if_neg huv]
+    | 14 => simp only [hs_common_count_row14 v (fun h => huv' (by omega)), if_neg huv]
+    | 15 => simp only [hs_common_count_row15 v (fun h => huv' (by omega)), if_neg huv]
+    | 16 => simp only [hs_common_count_row16 v (fun h => huv' (by omega)), if_neg huv]
+    | 17 => simp only [hs_common_count_row17 v (fun h => huv' (by omega)), if_neg huv]
+    | 18 => simp only [hs_common_count_row18 v (fun h => huv' (by omega)), if_neg huv]
+    | 19 => simp only [hs_common_count_row19 v (fun h => huv' (by omega)), if_neg huv]
+    | 20 => simp only [hs_common_count_row20 v (fun h => huv' (by omega)), if_neg huv]
+    | 21 => simp only [hs_common_count_row21 v (fun h => huv' (by omega)), if_neg huv]
+    | 22 => simp only [hs_common_count_row22 v (fun h => huv' (by omega)), if_neg huv]
+    | 23 => simp only [hs_common_count_row23 v (fun h => huv' (by omega)), if_neg huv]
+    | 24 => simp only [hs_common_count_row24 v (fun h => huv' (by omega)), if_neg huv]
+    | 25 => simp only [hs_common_count_row25 v (fun h => huv' (by omega)), if_neg huv]
+    | 26 => simp only [hs_common_count_row26 v (fun h => huv' (by omega)), if_neg huv]
+    | 27 => simp only [hs_common_count_row27 v (fun h => huv' (by omega)), if_neg huv]
+    | 28 => simp only [hs_common_count_row28 v (fun h => huv' (by omega)), if_neg huv]
+    | 29 => simp only [hs_common_count_row29 v (fun h => huv' (by omega)), if_neg huv]
+    | 30 => simp only [hs_common_count_row30 v (fun h => huv' (by omega)), if_neg huv]
+    | 31 => simp only [hs_common_count_row31 v (fun h => huv' (by omega)), if_neg huv]
+    | 32 => simp only [hs_common_count_row32 v (fun h => huv' (by omega)), if_neg huv]
+    | 33 => simp only [hs_common_count_row33 v (fun h => huv' (by omega)), if_neg huv]
+    | 34 => simp only [hs_common_count_row34 v (fun h => huv' (by omega)), if_neg huv]
+    | 35 => simp only [hs_common_count_row35 v (fun h => huv' (by omega)), if_neg huv]
+    | 36 => simp only [hs_common_count_row36 v (fun h => huv' (by omega)), if_neg huv]
+    | 37 => simp only [hs_common_count_row37 v (fun h => huv' (by omega)), if_neg huv]
+    | 38 => simp only [hs_common_count_row38 v (fun h => huv' (by omega)), if_neg huv]
+    | 39 => simp only [hs_common_count_row39 v (fun h => huv' (by omega)), if_neg huv]
+    | 40 => simp only [hs_common_count_row40 v (fun h => huv' (by omega)), if_neg huv]
+    | 41 => simp only [hs_common_count_row41 v (fun h => huv' (by omega)), if_neg huv]
+    | 42 => simp only [hs_common_count_row42 v (fun h => huv' (by omega)), if_neg huv]
+    | 43 => simp only [hs_common_count_row43 v (fun h => huv' (by omega)), if_neg huv]
+    | 44 => simp only [hs_common_count_row44 v (fun h => huv' (by omega)), if_neg huv]
+    | 45 => simp only [hs_common_count_row45 v (fun h => huv' (by omega)), if_neg huv]
+    | 46 => simp only [hs_common_count_row46 v (fun h => huv' (by omega)), if_neg huv]
+    | 47 => simp only [hs_common_count_row47 v (fun h => huv' (by omega)), if_neg huv]
+    | 48 => simp only [hs_common_count_row48 v (fun h => huv' (by omega)), if_neg huv]
+    | 49 => simp only [hs_common_count_row49 v (fun h => huv' (by omega)), if_neg huv]
     | n => exact absurd n (by omega)
     by_cases hadj : hsAdjB u v = true
     · simp [hadj]
@@ -338,8 +632,57 @@ theorem hs_triangle_free : hsGraph.CliqueFree 3 := by
   -- count identity for the pair (a, b): a ≠ b, hsAdjB a b = true → 0 common neighbors
   have hcount : (Finset.univ.filter (fun w => hsAdjB a w ∧ hsAdjB w b)).card = 0 := by
     have habne' : a.val ≠ b.val := fun h => habne (Fin.val_inj.mp h)
-    have hrow := hs_common_count_row a b (fun h => habne' (by omega))
-    simp only [hrow, if_pos hadj]
+    match a.val with
+    | 0 => simp only [hs_common_count_row0 b (fun h => habne' (by omega)), if_pos hadj]
+    | 1 => simp only [hs_common_count_row1 b (fun h => habne' (by omega)), if_pos hadj]
+    | 2 => simp only [hs_common_count_row2 b (fun h => habne' (by omega)), if_pos hadj]
+    | 3 => simp only [hs_common_count_row3 b (fun h => habne' (by omega)), if_pos hadj]
+    | 4 => simp only [hs_common_count_row4 b (fun h => habne' (by omega)), if_pos hadj]
+    | 5 => simp only [hs_common_count_row5 b (fun h => habne' (by omega)), if_pos hadj]
+    | 6 => simp only [hs_common_count_row6 b (fun h => habne' (by omega)), if_pos hadj]
+    | 7 => simp only [hs_common_count_row7 b (fun h => habne' (by omega)), if_pos hadj]
+    | 8 => simp only [hs_common_count_row8 b (fun h => habne' (by omega)), if_pos hadj]
+    | 9 => simp only [hs_common_count_row9 b (fun h => habne' (by omega)), if_pos hadj]
+    | 10 => simp only [hs_common_count_row10 b (fun h => habne' (by omega)), if_pos hadj]
+    | 11 => simp only [hs_common_count_row11 b (fun h => habne' (by omega)), if_pos hadj]
+    | 12 => simp only [hs_common_count_row12 b (fun h => habne' (by omega)), if_pos hadj]
+    | 13 => simp only [hs_common_count_row13 b (fun h => habne' (by omega)), if_pos hadj]
+    | 14 => simp only [hs_common_count_row14 b (fun h => habne' (by omega)), if_pos hadj]
+    | 15 => simp only [hs_common_count_row15 b (fun h => habne' (by omega)), if_pos hadj]
+    | 16 => simp only [hs_common_count_row16 b (fun h => habne' (by omega)), if_pos hadj]
+    | 17 => simp only [hs_common_count_row17 b (fun h => habne' (by omega)), if_pos hadj]
+    | 18 => simp only [hs_common_count_row18 b (fun h => habne' (by omega)), if_pos hadj]
+    | 19 => simp only [hs_common_count_row19 b (fun h => habne' (by omega)), if_pos hadj]
+    | 20 => simp only [hs_common_count_row20 b (fun h => habne' (by omega)), if_pos hadj]
+    | 21 => simp only [hs_common_count_row21 b (fun h => habne' (by omega)), if_pos hadj]
+    | 22 => simp only [hs_common_count_row22 b (fun h => habne' (by omega)), if_pos hadj]
+    | 23 => simp only [hs_common_count_row23 b (fun h => habne' (by omega)), if_pos hadj]
+    | 24 => simp only [hs_common_count_row24 b (fun h => habne' (by omega)), if_pos hadj]
+    | 25 => simp only [hs_common_count_row25 b (fun h => habne' (by omega)), if_pos hadj]
+    | 26 => simp only [hs_common_count_row26 b (fun h => habne' (by omega)), if_pos hadj]
+    | 27 => simp only [hs_common_count_row27 b (fun h => habne' (by omega)), if_pos hadj]
+    | 28 => simp only [hs_common_count_row28 b (fun h => habne' (by omega)), if_pos hadj]
+    | 29 => simp only [hs_common_count_row29 b (fun h => habne' (by omega)), if_pos hadj]
+    | 30 => simp only [hs_common_count_row30 b (fun h => habne' (by omega)), if_pos hadj]
+    | 31 => simp only [hs_common_count_row31 b (fun h => habne' (by omega)), if_pos hadj]
+    | 32 => simp only [hs_common_count_row32 b (fun h => habne' (by omega)), if_pos hadj]
+    | 33 => simp only [hs_common_count_row33 b (fun h => habne' (by omega)), if_pos hadj]
+    | 34 => simp only [hs_common_count_row34 b (fun h => habne' (by omega)), if_pos hadj]
+    | 35 => simp only [hs_common_count_row35 b (fun h => habne' (by omega)), if_pos hadj]
+    | 36 => simp only [hs_common_count_row36 b (fun h => habne' (by omega)), if_pos hadj]
+    | 37 => simp only [hs_common_count_row37 b (fun h => habne' (by omega)), if_pos hadj]
+    | 38 => simp only [hs_common_count_row38 b (fun h => habne' (by omega)), if_pos hadj]
+    | 39 => simp only [hs_common_count_row39 b (fun h => habne' (by omega)), if_pos hadj]
+    | 40 => simp only [hs_common_count_row40 b (fun h => habne' (by omega)), if_pos hadj]
+    | 41 => simp only [hs_common_count_row41 b (fun h => habne' (by omega)), if_pos hadj]
+    | 42 => simp only [hs_common_count_row42 b (fun h => habne' (by omega)), if_pos hadj]
+    | 43 => simp only [hs_common_count_row43 b (fun h => habne' (by omega)), if_pos hadj]
+    | 44 => simp only [hs_common_count_row44 b (fun h => habne' (by omega)), if_pos hadj]
+    | 45 => simp only [hs_common_count_row45 b (fun h => habne' (by omega)), if_pos hadj]
+    | 46 => simp only [hs_common_count_row46 b (fun h => habne' (by omega)), if_pos hadj]
+    | 47 => simp only [hs_common_count_row47 b (fun h => habne' (by omega)), if_pos hadj]
+    | 48 => simp only [hs_common_count_row48 b (fun h => habne' (by omega)), if_pos hadj]
+    | 49 => simp only [hs_common_count_row49 b (fun h => habne' (by omega)), if_pos hadj]
   -- c is a common neighbor of a and b (flip direction via symm)
   have hcav' : hsAdjB a c = true := (hsAdjB_symm c a).symm.trans hcav
   have hcbv' : hsAdjB c b = true := (hsAdjB_symm b c).symm.trans hcbv
