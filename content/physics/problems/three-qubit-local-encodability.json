@@ -1,0 +1,18 @@
+{
+  "id": "three-qubit-local-encodability",
+  "title": "Universal local encodability of three qubits",
+  "statement": "Let $H=(\\mathbb C^2)^{\\otimes 3}$ with its standard Hermitian inner product. For $a=1,\\ldots,8$ and $j=1,2,3$, let $U_{a,j}$ be a complex $2\\times 2$ unitary matrix. Given a unit vector $\\psi\\in H$, set $\\psi_a=(U_{a,1}\\otimes U_{a,2}\\otimes U_{a,3})\\psi$. Can the matrices be chosen for every $\\psi$ so that $\\langle\\psi_a,\\psi_b\\rangle=\\delta_{ab}$ for all $a,b$? The matrices may depend on $\\psi$. Since $\\dim H=8$, the eight vectors would form an orthonormal basis.",
+  "why_open": "The three-qubit case is part of Conjecture 1 of Pimpel, Renner and Tavakoli (2023). They prove the real-amplitude case and report numerical evidence for complex amplitudes. Eisfeld, Kampermann and Wyderka prove the two-qutrit part of the same conjecture. Section VII identifies the remaining conjecture as the claim “that all three qubit states are locally encodable.” Pauwels and Gühne give further numerical evidence and conjecture in Section VI that commuting product reflections suffice.",
+  "references": [
+    "https://doi.org/10.1103/PhysRevA.108.022220",
+    "https://arxiv.org/html/2301.13285v2#S2",
+    "https://arxiv.org/html/2611.16921v1#S7",
+    "https://arxiv.org/html/2608.21185v2#S6"
+  ],
+  "fields": [
+    "Quantum Information"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and Mathlib to prove that every normalized complex eight-component vector admits eight local unitary triples with identity Gram matrix, or exhibit a normalized vector and prove that no such triples exist. The tensor action, unitarity and Gram entries can all be expressed with finite sums and complex matrices.",
+  "proposer": "rpinho"
+}
