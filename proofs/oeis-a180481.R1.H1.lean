@@ -1,1222 +1,971 @@
 import OMAReductions.R_oeis_a180481_R1
 
--- Step oeis-a180481.R1.H1: hypothesis H1 of reduction oeis-a180481.R1
--- Credit: @magnusbjorklof
--- H1 := ∀ n : ℕ, 1 ≤ n → n ≤ 500 → a180481 n ≠ 0
+/-!
+# Finite range verification for OEIS A180481 (1 <= n <= 500)
 
+For each `1 <= n <= 500`, we certify the `n`-th prime `p = nthPrime n` via prime
+counting up to `3571` and exhibit an explicit prime `q > p` whose four companion
+values `p*(q-p)+q`, `p*(q-p)-q`, `q*(q-p)+p`, and `q*(q-p)-p` are simultaneously
+prime. Values below `4 * 10^6` are certified by coprimality with a `2000`-smooth
+prime wheel, and larger values (up to `9.49 * 10^11`) are certified by Pocklington
+certificates verified in the kernel.
+-/
 
-namespace PrimeWitnessCertificate
-
-def quickPrime (n : ℕ) : Bool :=
-  decide (2 ≤ n) && (List.range' 2 (n.sqrt - 1)).all (fun d => decide (¬ d ∣ n))
-
-theorem quickPrime_iff (n : ℕ) : quickPrime n = true ↔ n.Prime := by
-  simp only [quickPrime, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Nat.prime_def_le_sqrt]
-  constructor
-  · intro ⟨hn, h⟩
-    refine ⟨hn, fun d hd hlt => h d (List.mem_range'.2 ⟨d-2, by omega, by simp; omega⟩)⟩
-  · intro ⟨hn, h⟩
-    refine ⟨hn, fun d hd => ?_⟩
-    obtain ⟨i, hi, rfl⟩ := List.mem_range'.1 hd
-    apply h <;> simp only [Nat.one_mul] <;> omega
-
-theorem quickPrime_eq (n : ℕ) : quickPrime n = decide n.Prime :=
-  Bool.eq_iff_iff.mpr (by simp only [quickPrime_iff, decide_eq_true_eq])
-
-def powRem (m b e : ℕ) : ℕ → ℕ
-  | 0 => b ^ e % m
-  | d + 1 =>
-    if e = 0 then 1 % m else
-      let r := powRem m b (e / 2) d
-      (if e % 2 = 0 then r*r else r*r*b) % m
-
-theorem powRem_spec (m b e d : ℕ) : powRem m b e d = b ^ e % m := by
-  induction d generalizing e with
-  | zero => rfl
-  | succ d ih =>
-    rw [powRem]
-    split
-    · simp [*]
-    · rw [ih]
-      split
-      · next h =>
-          rw [← Nat.mul_mod, ← pow_add]
-          congr 2
-          omega
-      · next h =>
-          have hm := Nat.mod_modEq (b ^ (e/2)) m
-          calc
-            _ = (b ^ (e/2) * b ^ (e/2) * b) % m := (hm.mul hm).mul_right b
-            _ = _ := by rw [← pow_add, ← pow_succ, show e/2+e/2+1=e by omega]
-
-def lucasCheck (p a : ℕ) (factors : List ℕ) : Bool :=
-  decide (1 < p) && decide (p-1 ∣ factors.prod ^ 40) &&
-  (powRem p a (p-1) 40 == 1) &&
-  factors.all (fun r => powRem p a ((p-1)/r) 40 != 1)
-
-theorem lucasCheck_sound (p a : ℕ) (factors : List ℕ)
-    (primeFactors : ∀ r ∈ factors, Nat.Prime r)
-    (cert : lucasCheck p a factors = true) : p.Prime := by
-  simp only [lucasCheck, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, List.all_eq_true,
-    bne_iff_ne] at cert
-  obtain ⟨⟨⟨hp, hdiv⟩, hpow⟩, hrest⟩ := cert
-  have eqone (k : ℕ) : (a : ZMod p)^k = 1 ↔ powRem p a k 40 = 1 := by
-    rw [powRem_spec, ← Nat.cast_pow, ← Nat.cast_one (R := ZMod p),
-      ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hp]
-  apply lucas_primality p (a : ZMod p) ((eqone _).2 hpow)
-  intro q hq hqd he
-  have hd : q ∣ factors.prod := hq.dvd_of_dvd_pow (hqd.trans hdiv)
-  obtain ⟨r, hr, hqr⟩ := (Nat.prime_iff.mp hq).dvd_prod_iff.mp hd
-  have heq : q = r := (Nat.prime_dvd_prime_iff_eq hq (primeFactors r hr)).mp hqr
-  exact hrest r hr (heq ▸ (eqone _).1 he)
-
-inductive Certificate where
-  | small (p : ℕ)
-  | lucas (p generator : ℕ) (factors : List Certificate)
-
-def Certificate.number : Certificate → ℕ
-  | .small p => p
-  | .lucas p _ _ => p
-
-def verifies : ℕ → Certificate → Bool
-  | 0, _ => false
-  | _ + 1, .small p => quickPrime p
-  | d + 1, .lucas p a cs =>
-    cs.all (verifies d) && lucasCheck p a (cs.map Certificate.number)
-
-theorem verifies_sound (d : ℕ) (c : Certificate) (hc : verifies d c = true) : c.number.Prime := by
-  induction d generalizing c with
-  | zero => simp [verifies] at hc
-  | succ d ih =>
-    cases c with
-    | small p => exact (quickPrime_iff p).mp hc
-    | lucas p a cs =>
-      simp only [verifies, Bool.and_eq_true] at hc
-      obtain ⟨hcs, hcheck⟩ := hc
-      apply lucasCheck_sound p a _ _ hcheck
-      intro r hr
-      obtain ⟨c, hmem, rfl⟩ := List.mem_map.mp hr
-      exact ih c (List.all_eq_true.mp hcs c hmem)
-
-structure Row where
-  p : ℕ
-  q : ℕ
-  certs : List Certificate
-
-def Row.values (r : Row) : List ℕ :=
-  [r.q, r.p*(r.q-r.p)+r.q, r.p*(r.q-r.p)-r.q, r.q*(r.q-r.p)+r.p, r.q*(r.q-r.p)-r.p]
-
-def Row.check (r : Row) : Bool :=
-  decide (r.p < r.q) && (r.certs.map Certificate.number == r.values) && r.certs.all (verifies 6)
-
-theorem Row.primes (r : Row) (h : r.check = true) : r.p < r.q ∧ ∀ v ∈ r.values, v.Prime := by
-  simp only [Row.check, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-  refine ⟨h.1.1, ?_⟩
-  intro v hv
-  rw [← h.1.2] at hv
-  obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hv
-  exact verifies_sound 6 c (List.all_eq_true.mp h.2 c hc)
-
+namespace OMA.ProofA180481H1
 
 open OMA.S_oeis_a180481
 
-theorem conclusion (rows : List Row) (checked : rows.all Row.check = true)
-    (cover : (List.range 3572).filter (fun x => decide x.Prime) = rows.map Row.p)
-    (size : rows.length = 500) : OMA.R_oeis_a180481_R1.H1 := by
-  intro n hn hmax
-  let p := nthPrime n
-  have hp : p.Prime := Nat.prime_nth_prime _
-  have count : Nat.count Nat.Prime 3572 = 500 := by
-    rw [Nat.count, List.countP_eq_length_filter, cover, List.length_map, size]
-  have lt : p < 3572 := (Nat.lt_nth_iff_count_lt Nat.infinite_setOfPred_prime).1
-    (by rw [count]; omega : n-1 < Nat.count Nat.Prime 3572)
-  have mem : p ∈ (List.range 3572).filter (fun x => decide x.Prime) := by simp [hp,lt]
-  rw [cover] at mem
-  obtain ⟨r, hr, hpr⟩ := List.mem_map.mp mem
-  obtain ⟨hle, hvals⟩ := r.primes (List.all_eq_true.mp checked r hr)
-  have hg : goodQ p r.q := by
-    rw [← hpr]
-    exact ⟨hvals _ (by simp [Row.values]), hle, hvals _ (by simp [Row.values]),
-      hvals _ (by simp [Row.values]), hvals _ (by simp [Row.values]), hvals _ (by simp [Row.values])⟩
-  have ex : ∃ q, goodQ (nthPrime n) q := ⟨r.q, hg⟩
+private def wheel : ℕ := 0x60c38376397599395ea32af36cd6de39fee5b5a27f46514d5c4f5f08562b66e8fdf5c2299b5bb6d7e5b82a2f01f3a76880d66bc450832f1020f8604a7416dbee83e5bee248d5c6009114a7e78384e809118a1af9bd82012fc44e0a39f326d66c2516e0f6b8927028db6417f37a34fd9dd7541ee3e6bc147b92d9b50eb882de04f48c83259c8cdaaf6652b604c472ec8869a00f91e448773f822375b703790a8d389885fddd840a6397a003b4ba0aac3d3b94e73cf4d2f2b23e0f30dd22af600a58e2f7406e2b63ef94cdb4f3a7ea312d073ea21accaf53545a71f3694984d2fd8fc5e6e58e51fa57e142f0a56e8c2e0f5998ae44d5f8cc4f958330bc6e3541549198a13f7234b0b73956e42283eeee4037b74c28713c5e11603d027e52046b80a9dac46564accbba7b36ef006002bc4c5527a994fba2b0d5e17f62ad9149b50e0cd7e96058f19c2fc377d1ac6fece3bf1a2ea3e8b244b728edc5255c866e
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem wheel_small : wheel ∣ Nat.factorial 2000 := by decide +kernel
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private theorem small_power : Nat.factorial 2000 ∣ wheel ^ 2000 := by decide +kernel
+
+private theorem wheel_dvd_iff {p : ℕ} (hp : p.Prime) : p ∣ wheel ↔ p ≤ 2000 :=
+  ⟨fun h => hp.dvd_factorial.mp (h.trans wheel_small),
+    fun h => hp.dvd_of_dvd_pow ((Nat.dvd_factorial hp.pos h).trans small_power)⟩
+
+private lemma gcd_test {x cut product : ℕ} (hx : cut < x) (h2 : 1 < x)
+    (cap : x < (cut + 1) ^ 2)
+    (wheel_spec : ∀ p : ℕ, p.Prime → (p ∣ product ↔ p ≤ cut)) :
+    Nat.gcd x product = 1 ↔ x.Prime := by
+  constructor
+  · intro hg
+    by_contra hn
+    have hp := Nat.minFac_prime (show x ≠ 1 by omega)
+    have hs := Nat.minFac_sq_le_self (show 0 < x by omega) hn
+    have bound : x.minFac ≤ cut := by nlinarith
+    have hd := Nat.dvd_gcd (Nat.minFac_dvd x) ((wheel_spec _ hp).mpr bound)
+    rw [hg] at hd
+    have := Nat.le_of_dvd (by decide : 0 < 1) hd
+    have := hp.two_le
+    omega
+  · intro hp
+    exact Nat.coprime_iff_gcd_eq_one.mp
+      (hp.coprime_iff_not_dvd.mpr (fun hd => (not_le_of_gt hx) ((wheel_spec _ hp).mp hd)))
+
+private def smallWheel : ℕ := 0x293378a11ee64822167f7417fdd3a50ec0ee4f740000000000
+
+private def primeTest (cut product x : ℕ) : Bool :=
+  if x ≤ cut then decide x.Prime else decide (Nat.gcd x product = 1)
+
+private def primeB (x : ℕ) : Bool :=
+  if x ≤ 2000 then primeTest 47 smallWheel x else decide (x < 4000000 ∧ Nat.gcd x wheel = 1)
+
+set_option maxRecDepth 16000 in
+set_option maxHeartbeats 4000000 in
+private lemma primeB_eq {x : ℕ} (h : x < 4000000) : primeB x = true ↔ x.Prime := by
+  have hf : smallWheel = Nat.factorial 47 := by decide +kernel
+  unfold primeB
+  split_ifs with hs
+  · unfold primeTest
+    split_ifs with hsm
+    · simp
+    · simp only [decide_eq_true_eq, hf]
+      exact gcd_test (by omega) (by omega) (by omega) (fun _ hp => hp.dvd_factorial)
+  · simp only [decide_eq_true_eq, h, true_and]
+    exact gcd_test (by omega) (by omega) (by omega) (fun _ hp => wheel_dvd_iff hp)
+
+private lemma primeB_sound {x : ℕ} (h : primeB x = true) : x.Prime := by
+  by_cases hb : x < 4000000
+  · exact (primeB_eq hb).mp h
+  · simp [primeB, show ¬ x ≤ 2000 by omega, hb] at h
+
+private def powModAux (a n : ℕ) : ℕ → ℕ → ℕ
+  | 0, _ => 1 % n
+  | _ + 1, 0 => 1 % n
+  | fuel + 1, e + 1 =>
+    let half := powModAux a n fuel ((e + 1) / 2)
+    let sq := (half * half) % n
+    if (e + 1) % 2 = 1 then (sq * (a % n)) % n else sq
+
+private lemma powModAux_eq (a n : ℕ) :
+    ∀ fuel e, e < 2 ^ fuel → powModAux a n fuel e = (a ^ e) % n
+  | 0, e, he => by
+    have : e = 0 := by omega
+    subst this; simp [powModAux]
+  | _ + 1, 0, _ => by simp [powModAux]
+  | fuel + 1, e + 1, he => by
+    have hlt : (e + 1) / 2 < 2 ^ fuel := by rw [pow_succ] at he; omega
+    have ih := powModAux_eq a n fuel ((e + 1) / 2) hlt
+    simp only [powModAux, ih]
+    have split_e : e + 1 = ((e + 1) / 2) * 2 + (e + 1) % 2 := by omega
+    by_cases hodd : (e + 1) % 2 = 1
+    · rw [if_pos hodd]
+      conv_rhs => rw [split_e, hodd, pow_add, pow_mul, pow_two, pow_one]
+      simp [Nat.mul_mod]
+    · rw [if_neg hodd]
+      have heven : (e + 1) % 2 = 0 := by omega
+      conv_rhs => rw [split_e, heven, add_zero, pow_mul, pow_two]
+      simp [Nat.mul_mod]
+
+private def powMod (a e n : ℕ) : ℕ := powModAux a n 64 e
+
+private lemma powMod_eq (a e n : ℕ) (he : e < 2 ^ 64) : powMod a e n = (a ^ e) % n :=
+  powModAux_eq a n 64 e he
+
+private lemma prime_pow_dvd_of_dvd_mul {r d : ℕ} (hr : r.Prime) :
+    ∀ k m : ℕ, d ∣ r ^ (k + 1) * m → ¬ (d ∣ r ^ k * m) → r ^ (k + 1) ∣ d
+  | 0, m, hd, hnd => by
+    by_cases hrd : r ∣ d
+    · simpa using hrd
+    · have hcop : Nat.Coprime d r := (hr.coprime_iff_not_dvd.mpr hrd).symm
+      rw [pow_one, mul_comm] at hd
+      rw [pow_zero, one_mul] at hnd
+      exact (hnd (hcop.dvd_of_dvd_mul_right hd)).elim
+  | k + 1, m, hd, hnd => by
+    by_cases hrd : r ∣ d
+    · obtain ⟨d', rfl⟩ := hrd
+      have hd' : d' ∣ r ^ (k + 1) * m := by
+        have hmul : r * d' ∣ r * (r ^ (k + 1) * m) := by
+          simpa [pow_succ', mul_assoc] using hd
+        exact Nat.dvd_of_mul_dvd_mul_left hr.pos hmul
+      have hnd' : ¬ (d' ∣ r ^ k * m) := by
+        intro h
+        apply hnd
+        have := Nat.mul_dvd_mul_left r h
+        simpa [pow_succ', mul_assoc] using this
+      have ih := prime_pow_dvd_of_dvd_mul hr k m hd' hnd'
+      have := Nat.mul_dvd_mul_left r ih
+      simpa [pow_succ', mul_assoc] using this
+    · have hcop : Nat.Coprime d (r ^ (k + 2)) :=
+        ((hr.coprime_iff_not_dvd.mpr hrd).symm).pow_right (k + 2)
+      rw [mul_comm] at hd
+      have hdm : d ∣ m := hcop.dvd_of_dvd_mul_right hd
+      exact (hnd (dvd_mul_of_dvd_right hdm _)).elim
+
+private lemma pock_step {N p r k a : ℕ} (hp : p.Prime) (hpN : p ∣ N) (hr : r.Prime)
+    (hk : 0 < k) (hNpos : 0 < N) (hN : N < 2 ^ 64) (hrk : (N - 1) % (r ^ k) = 0)
+    (ha1 : powMod a (N - 1) N = 1)
+    (hax : 2 ≤ powMod a ((N - 1) / r) N ∧ Nat.gcd (powMod a ((N - 1) / r) N - 1) N = 1) :
+    r ^ k ∣ p - 1 := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hN2 : 2 ≤ N := le_trans hp.two_le (Nat.le_of_dvd hNpos hpN)
+  have he1 : N - 1 < 2 ^ 64 := by omega
+  have he2 : (N - 1) / r < 2 ^ 64 := lt_of_le_of_lt (Nat.div_le_self _ _) he1
+  rw [powMod_eq _ _ _ he1] at ha1
+  rw [powMod_eq _ _ _ he2] at hax
+  have hpZ : (N : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff N p).mpr hpN
+  have hpow1 : (a : ZMod p) ^ (N - 1) = 1 := by
+    have hdiv := (Nat.div_add_mod (a ^ (N - 1)) N).symm
+    rw [ha1] at hdiv
+    have hcast := congrArg (Nat.cast : ℕ → ZMod p) hdiv
+    push_cast [hpZ] at hcast
+    simpa using hcast
+  have ha0 : (a : ZMod p) ≠ 0 := by
+    intro h0
+    rw [h0, zero_pow (by omega)] at hpow1
+    exact zero_ne_one hpow1
+  have hflt : (a : ZMod p) ^ (p - 1) = 1 := ZMod.pow_card_sub_one_eq_one ha0
+  have hd_p : orderOf (a : ZMod p) ∣ p - 1 := orderOf_dvd_of_pow_eq_one hflt
+  have hd_N : orderOf (a : ZMod p) ∣ N - 1 := orderOf_dvd_of_pow_eq_one hpow1
+  have hnd : ¬ (orderOf (a : ZMod p) ∣ (N - 1) / r) := by
+    intro hd_div
+    have hpow_r : (a : ZMod p) ^ ((N - 1) / r) = 1 := orderOf_dvd_iff_pow_eq_one.mp hd_div
+    let rem := a ^ ((N - 1) / r) % N
+    have hremZ : (rem : ZMod p) = 1 := by
+      have hdiv := (Nat.div_add_mod (a ^ ((N - 1) / r)) N).symm
+      have hcast := congrArg (Nat.cast : ℕ → ZMod p) hdiv
+      push_cast [hpZ] at hcast
+      simpa [rem] using hcast.symm.trans hpow_r
+    have hsubZ : ((rem - 1 : ℕ) : ZMod p) = 0 := by
+      have hge : 1 ≤ rem := by dsimp [rem]; omega
+      rw [Nat.cast_sub hge, hremZ, Nat.cast_one, sub_self]
+    have hp_sub : p ∣ rem - 1 := (ZMod.natCast_eq_zero_iff (rem - 1) p).mp hsubZ
+    have hpg : p ∣ Nat.gcd (rem - 1) N := Nat.dvd_gcd hp_sub hpN
+    change p ∣ Nat.gcd (a ^ ((N - 1) / r) % N - 1) N at hpg
+    rw [hax.2] at hpg
+    exact hp.ne_one (Nat.dvd_one.mp hpg)
+  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+  have hdvd_rk : r ^ (k' + 1) ∣ N - 1 := Nat.dvd_of_mod_eq_zero hrk
+  obtain ⟨m, hm⟩ := hdvd_rk
+  have hdiv_eq : (N - 1) / r = r ^ k' * m := by
+    have : N - 1 = r * (r ^ k' * m) := by rw [hm, pow_succ', mul_assoc]
+    rw [this, Nat.mul_div_right _ hr.pos]
+  rw [hm] at hd_N
+  rw [hdiv_eq] at hnd
+  exact dvd_trans (prime_pow_dvd_of_dvd_mul hr k' m hd_N hnd) hd_p
+
+private def pockFactor {α : Type} (isPrimeR : α → ℕ → Bool) :
+    List (ℕ × ℕ × ℕ × α) → ℕ → ℕ
+  | [], _ => 1
+  | (r, k, a, pr) :: rest, N =>
+    let F := pockFactor isPrimeR rest N
+    if 0 < F && isPrimeR pr r && decide (0 < k) && decide ((N - 1) % (r ^ k) = 0) &&
+       decide (powMod a (N - 1) N = 1) && decide (2 ≤ powMod a ((N - 1) / r) N) &&
+       decide (Nat.gcd (powMod a ((N - 1) / r) N - 1) N = 1) &&
+       decide (Nat.gcd (r ^ k) F = 1)
+    then r ^ k * F else 0
+
+private lemma pockFactor_dvd {α : Type} {isPrimeR : α → ℕ → Bool}
+    (hR : ∀ pr r, isPrimeR pr r = true → r.Prime)
+    {N p : ℕ} (hp : p.Prime) (hpN : p ∣ N) (hNpos : 0 < N) (hN : N < 2 ^ 64) :
+    ∀ steps, 0 < pockFactor isPrimeR steps N → pockFactor isPrimeR steps N ∣ p - 1
+  | [], _ => one_dvd _
+  | (r, k, a, pr) :: rest, hpos => by
+    unfold pockFactor at hpos ⊢
+    dsimp only at hpos ⊢
+    split_ifs at hpos ⊢ with hcond
+    · simp only [Bool.and_eq_true, decide_eq_true_eq] at hcond
+      rcases hcond with ⟨⟨⟨⟨⟨⟨⟨hF, hrP⟩, hk⟩, hrk⟩, ha1⟩, hax1⟩, hax2⟩, hcop⟩
+      have hd1 : r ^ k ∣ p - 1 :=
+        pock_step hp hpN (hR pr r hrP) hk hNpos hN hrk ha1 ⟨hax1, hax2⟩
+      have hd2 : pockFactor isPrimeR rest N ∣ p - 1 :=
+        pockFactor_dvd hR hp hpN hNpos hN rest hF
+      exact (Nat.coprime_iff_gcd_eq_one.mpr hcop).mul_dvd_of_dvd_of_dvd hd1 hd2
+    · omega
+
+private def checkPockWith {α : Type} (isPrimeR : α → ℕ → Bool)
+    (steps : List (ℕ × ℕ × ℕ × α)) (N : ℕ) : Bool :=
+  let F := pockFactor isPrimeR steps N
+  decide (3 ≤ N ∧ N < 2 ^ 64 ∧ 0 < F ∧ N < (F + 1) ^ 2)
+
+private lemma checkPockWith_sound {α : Type} {isPrimeR : α → ℕ → Bool}
+    (hR : ∀ pr r, isPrimeR pr r = true → r.Prime)
+    {steps : List (ℕ × ℕ × ℕ × α)} {N : ℕ}
+    (h : checkPockWith isPrimeR steps N = true) : N.Prime := by
+  unfold checkPockWith at h
+  dsimp only at h
+  rw [decide_eq_true_eq] at h
+  rcases h with ⟨hN3, hN64, hFpos, hFsq⟩
+  by_contra hnp
+  have hp : N.minFac.Prime := Nat.minFac_prime (by omega)
+  have hpN : N.minFac ∣ N := Nat.minFac_dvd N
+  have hpsq : N.minFac ^ 2 ≤ N := Nat.minFac_sq_le_self (by omega) hnp
+  have hF_dvd : pockFactor isPrimeR steps N ∣ N.minFac - 1 :=
+    pockFactor_dvd hR hp hpN (by omega) hN64 steps hFpos
+  have hp2 : 2 ≤ N.minFac := hp.two_le
+  have hFle : pockFactor isPrimeR steps N ≤ N.minFac - 1 :=
+    Nat.le_of_dvd (by omega) hF_dvd
+  have hFle1 : pockFactor isPrimeR steps N + 1 ≤ N.minFac := by omega
+  nlinarith
+
+private abbrev Step0 := ℕ × ℕ × ℕ × Unit
+private abbrev Step1 := ℕ × ℕ × ℕ × List Step0
+private abbrev Step2 := ℕ × ℕ × ℕ × List Step1
+
+private def isPrime1 (sub : List Step0) (r : ℕ) : Bool :=
+  if sub.isEmpty then primeB r else checkPockWith (fun _ x => primeB x) sub r
+
+private lemma isPrime1_sound (sub : List Step0) (r : ℕ) (h : isPrime1 sub r = true) : r.Prime := by
+  unfold isPrime1 at h
+  split_ifs at h
+  · exact primeB_sound h
+  · exact checkPockWith_sound (fun _ _ hx => primeB_sound hx) h
+
+private def isPrime2 (sub : List Step1) (r : ℕ) : Bool :=
+  if sub.isEmpty then primeB r else checkPockWith isPrime1 sub r
+
+private lemma isPrime2_sound (sub : List Step1) (r : ℕ) (h : isPrime2 sub r = true) : r.Prime := by
+  unfold isPrime2 at h
+  split_ifs at h
+  · exact primeB_sound h
+  · exact checkPockWith_sound isPrime1_sound h
+
+private def certPrime (steps : List Step2) (N : ℕ) : Bool :=
+  if steps.isEmpty then primeB N else checkPockWith isPrime2 steps N
+
+private lemma certPrime_sound {steps : List Step2} {N : ℕ} (h : certPrime steps N = true) : N.Prime := by
+  unfold certPrime at h
+  split_ifs at h
+  · exact primeB_sound h
+  · exact checkPockWith_sound isPrime2_sound h
+
+private abbrev Entry := ℕ × ℕ × List Step2 × List Step2 × List Step2 × List Step2 × List Step2
+
+private def checkEntry : Entry → Bool
+  | (p, q, cq, c1, c2, c3, c4) =>
+    decide (p < q) &&
+    certPrime cq q &&
+    certPrime c1 (p * (q - p) + q) &&
+    certPrime c2 (p * (q - p) - q) &&
+    certPrime c3 (q * (q - p) + p) &&
+    certPrime c4 (q * (q - p) - p)
+
+private lemma checkEntry_sound {e : Entry} (h : checkEntry e = true) : goodQ e.1 e.2.1 := by
+  rcases e with ⟨p, q, cq, c1, c2, c3, c4⟩
+  unfold checkEntry at h
+  simp only [Bool.and_eq_true, decide_eq_true_eq] at h
+  rcases h with ⟨⟨⟨⟨⟨hpq, hq⟩, hc1⟩, hc2⟩, hc3⟩, hc4⟩
+  exact ⟨certPrime_sound hq, hpq, certPrime_sound hc1, certPrime_sound hc2,
+    certPrime_sound hc3, certPrime_sound hc4⟩
+
+private lemma a180481_ne_zero_of_goodQ {n q : ℕ} (hg : goodQ (nthPrime n) q) : a180481 n ≠ 0 := by
   classical
   unfold a180481
-  rw [dif_pos ex]
-  exact (Nat.find_spec ex).1.ne_zero
-
-structure Evidence (start width count : ℕ) (rows : List Row) : Prop where
-  checked : rows.all Row.check = true
-  cover : (List.range' start width).filter (fun x => decide x.Prime) = rows.map Row.p
-  size : rows.length = count
-
-theorem Evidence.append {s a b i j : ℕ} {xs ys : List Row}
-    (left : Evidence s a i xs) (right : Evidence (s+a) b j ys) :
-    Evidence s (a+b) (i+j) (xs ++ ys) := by
-  constructor
-  · rw [List.all_append, left.checked, right.checked]
-    rfl
-  · rw [← List.range'_append_1, List.filter_append, left.cover, right.cover, List.map_append]
-  · rw [List.length_append, left.size, right.size]
-
-def group0 : List Row := [
-  ⟨2, 11, [.small 11, .small 29, .small 7, .small 101, .small 97]⟩,
-  ⟨3, 23, [.small 23, .small 83, .small 37, .small 463, .small 457]⟩,
-  ⟨5, 11, [.small 11, .small 41, .small 19, .small 71, .small 61]⟩,
-  ⟨7, 67, [.small 67, .small 487, .small 353, .lucas 4027 3 [.small 2, .small 3, .small 11, .small 61], .lucas 4013 2 [.small 2, .small 17, .small 59]]⟩,
-  ⟨11, 3119, [.lucas 3119 7 [.small 2, .lucas 1559 19 [.small 2, .small 19, .small 41]], .lucas 37307 2 [.small 2, .small 23, .small 811], .lucas 31069 2 [.small 2, .small 3, .small 863], .lucas 9693863 5 [.small 2, .lucas 1559 19 [.small 2, .small 19, .small 41], .lucas 3109 6 [.small 2, .small 3, .small 7, .small 37]], .lucas 9693841 7 [.small 2, .small 3, .small 5, .small 13, .small 239]]⟩,
-  ⟨13, 19, [.small 19, .small 97, .small 59, .small 127, .small 101]⟩,
-  ⟨17, 941, [.small 941, .lucas 16649 3 [.small 2, .lucas 2081 3 [.small 2, .small 5, .small 13]], .lucas 14767 3 [.small 2, .small 3, .small 23, .small 107], .lucas 869501 10 [.small 2, .small 5, .small 37, .small 47], .lucas 869467 3 [.small 2, .small 3, .small 13, .small 71, .small 157]]⟩,
-  ⟨19, 739, [.small 739, .lucas 14419 2 [.small 2, .small 3, .small 89], .lucas 12941 2 [.small 2, .small 5, .small 647], .lucas 532099 3 [.small 2, .small 3, .small 7, .small 41, .small 103], .lucas 532061 2 [.small 2, .small 5, .small 37, .small 719]]⟩,
-  ⟨23, 29, [.small 29, .small 167, .small 109, .small 197, .small 151]⟩,
-  ⟨29, 41, [.small 41, .small 389, .small 307, .small 521, .small 463]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence0 : Evidence 0 31 10 group0 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group1 : List Row := [
-  ⟨31, 79, [.small 79, .lucas 1567 3 [.small 2, .small 3, .small 29], .lucas 1409 3 [.small 2, .small 11], .lucas 3823 3 [.small 2, .small 3, .small 7, .small 13], .lucas 3761 3 [.small 2, .small 5, .small 47]]⟩,
-  ⟨37, 127, [.small 127, .lucas 3457 7 [.small 2, .small 3], .lucas 3203 2 [.small 2, .lucas 1601 3 [.small 2, .small 5]], .lucas 11467 5 [.small 2, .small 3, .small 7, .small 13], .lucas 11393 3 [.small 2, .small 89]]⟩,
-  ⟨41, 5507, [.lucas 5507 2 [.small 2, .lucas 2753 3 [.small 2, .small 43]], .lucas 229613 2 [.small 2, .small 137, .small 419], .lucas 218599 15 [.small 2, .small 3, .lucas 36433 5 [.small 2, .small 3, .small 11, .small 23]], .lucas 30101303 5 [.small 2, .small 7, .small 11, .small 71, .lucas 2753 3 [.small 2, .small 43]], .lucas 30101221 2 [.small 2, .small 3, .small 5, .small 17, .lucas 1093 5 [.small 2, .small 3, .small 7, .small 13]]]⟩,
-  ⟨43, 1399, [.lucas 1399 13 [.small 2, .small 3, .small 233], .lucas 59707 3 [.small 2, .small 3, .small 31, .small 107], .lucas 56909 2 [.small 2, .small 41, .small 347], .lucas 1897087 6 [.small 2, .small 3, .small 23, .small 59, .small 233], .lucas 1897001 6 [.small 2, .small 5, .small 7, .small 271]]⟩,
-  ⟨47, 191, [.small 191, .lucas 6959 7 [.small 2, .small 7, .small 71], .lucas 6577 5 [.small 2, .small 3, .small 137], .lucas 27551 17 [.small 2, .small 5, .small 19, .small 29], .lucas 27457 7 [.small 2, .small 3, .small 11, .small 13]]⟩,
-  ⟨53, 56873, [.lucas 56873 3 [.small 2, .lucas 7109 2 [.small 2, .lucas 1777 5 [.small 2, .small 3, .small 37]]], .lucas 3068333 2 [.small 2, .small 67, .small 107], .lucas 2954587 2 [.small 2, .small 3, .lucas 492431 7 [.small 2, .small 5, .small 23, .lucas 2141 2 [.small 2, .small 5, .small 107]]], .lucas 3231523913 3 [.small 2, .lucas 7109 2 [.small 2, .lucas 1777 5 [.small 2, .small 3, .small 37]], .lucas 56821 6 [.small 2, .small 3, .small 5, .small 947]], .lucas 3231523807 13 [.small 2, .small 3, .small 7, .lucas 8117 2 [.small 2, .lucas 2029 2 [.small 2, .small 3, .small 13]], .lucas 9479 7 [.small 2, .small 7, .small 677]]]⟩,
-  ⟨59, 1193, [.lucas 1193 3 [.small 2, .small 149], .lucas 68099 2 [.small 2, .small 79, .small 431], .lucas 65713 10 [.small 2, .small 3, .small 37], .lucas 1352921 3 [.small 2, .small 5, .small 149, .small 227], .lucas 1352803 2 [.small 2, .small 3, .small 11, .small 103, .small 199]]⟩,
-  ⟨61, 16657, [.lucas 16657 5 [.small 2, .small 3, .small 347], .lucas 1029013 6 [.small 2, .small 3, .lucas 85751 14 [.small 2, .small 5, .small 7]], .lucas 995699 2 [.small 2, .small 11, .lucas 45259 3 [.small 2, .small 3, .small 19, .small 397]], .lucas 276439633 10 [.small 2, .small 3, .small 7, .small 347, .lucas 2371 2 [.small 2, .small 3, .small 5, .small 79]], .lucas 276439511 17 [.small 2, .small 5, .lucas 3319 6 [.small 2, .small 3, .small 7, .small 79], .lucas 8329 7 [.small 2, .small 3, .small 347]]]⟩,
-  ⟨67, 49411, [.lucas 49411 2 [.small 2, .small 3, .small 5, .small 61], .lucas 3355459 2 [.small 2, .small 3, .lucas 559243 5 [.small 2, .small 3, .lucas 31069 2 [.small 2, .small 3, .small 863]]], .lucas 3256637 2 [.small 2, .small 431, .lucas 1889 3 [.small 2, .small 59]], .lucas 2438136451 2 [.small 2, .small 3, .small 5, .small 61, .small 71, .small 139], .lucas 2438136317 3 [.small 2, .small 7, .small 11, .small 19, .small 53, .lucas 1123 2 [.small 2, .small 3, .small 11, .small 17]]]⟩,
-  ⟨71, 30059, [.lucas 30059 2 [.small 2, .small 7, .small 19, .small 113], .lucas 2159207 5 [.small 2, .small 7, .lucas 154229 2 [.small 2, .lucas 38557 2 [.small 2, .small 3, .small 7, .small 17]]], .lucas 2099089 7 [.small 2, .small 3, .small 43, .small 113], .lucas 901409363 6 [.small 2, .small 7, .small 19, .small 113, .lucas 29989 2 [.small 2, .small 3, .small 7, .small 17]], .lucas 901409221 18 [.small 2, .small 3, .small 5, .small 157, .small 167, .small 191]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence1 : Evidence 31 42 10 group1 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group2 : List Row := [
-  ⟨73, 10453, [.lucas 10453 5 [.small 2, .small 3, .small 13, .small 67], .lucas 768193 5 [.small 2, .small 3, .lucas 4001 3 [.small 2, .small 5]], .lucas 747287 5 [.small 2, .small 17, .small 31, .small 709], .lucas 108502213 11 [.small 2, .small 3, .small 7, .small 13, .small 67, .lucas 1483 2 [.small 2, .small 3, .small 13, .small 19]], .lucas 108502067 2 [.small 2, .small 97, .small 107, .lucas 5227 2 [.small 2, .small 3, .small 13, .small 67]]]⟩,
-  ⟨79, 373, [.small 373, .lucas 23599 3 [.small 2, .small 3, .small 19, .small 23], .lucas 22853 2 [.small 2, .small 29, .small 197], .lucas 109741 2 [.small 2, .small 3, .small 5, .small 31, .small 59], .lucas 109583 5 [.small 2, .small 11, .small 17, .small 293]]⟩,
-  ⟨83, 719, [.small 719, .lucas 53507 2 [.small 2, .small 31, .small 863], .lucas 52069 2 [.small 2, .small 3, .lucas 4339 10 [.small 2, .small 3, .small 241]], .lucas 457367 5 [.small 2, .small 7, .small 13, .small 359], .lucas 457201 11 [.small 2, .small 3, .small 5, .small 127]]⟩,
-  ⟨89, 18773, [.lucas 18773 2 [.small 2, .small 13, .small 19], .lucas 1681649 3 [.small 2, .small 61, .lucas 1723 3 [.small 2, .small 3, .small 7, .small 41]], .lucas 1644103 5 [.small 2, .small 3, .small 241, .small 379], .lucas 350754821 10 [.small 2, .small 5, .small 13, .small 19, .small 37, .small 101], .lucas 350754643 2 [.small 2, .small 3, .small 7, .small 17, .small 149, .small 157]]⟩,
-  ⟨97, 12277, [.lucas 12277 2 [.small 2, .small 3, .small 11, .small 31], .lucas 1193737 7 [.small 2, .small 3, .lucas 49739 2 [.small 2, .small 13, .lucas 1913 3 [.small 2, .small 239]]], .lucas 1169183 5 [.small 2, .small 7, .small 23, .lucas 3631 15 [.small 2, .small 3, .small 5, .small 11]], .lucas 149533957 2 [.small 2, .small 3, .small 11, .small 13, .small 31, .small 937], .lucas 149533763 2 [.small 2, .small 7, .small 19, .small 641, .small 877]]⟩,
-  ⟨101, 1031, [.lucas 1031 14 [.small 2, .small 5, .small 103], .lucas 94961 3 [.small 2, .small 5, .lucas 1187 2 [.small 2, .small 593]], .lucas 92899 7 [.small 2, .small 3, .small 13, .small 397], .lucas 958931 2 [.small 2, .small 5, .small 7, .small 19, .small 103], .lucas 958729 13 [.small 2, .small 3, .small 43, .small 929]]⟩,
-  ⟨103, 1489, [.lucas 1489 14 [.small 2, .small 3, .small 31], .lucas 144247 3 [.small 2, .small 3, .small 29, .small 829], .lucas 141269 2 [.small 2, .lucas 35317 5 [.small 2, .small 3, .small 109]], .lucas 2063857 5 [.small 2, .small 3, .small 19, .small 31, .small 73], .lucas 2063651 6 [.small 2, .small 5, .small 149, .small 277]]⟩,
-  ⟨107, 131, [.small 131, .lucas 2699 2 [.small 2, .small 19, .small 71], .lucas 2437 2 [.small 2, .small 3, .small 7, .small 29], .lucas 3251 6 [.small 2, .small 5, .small 13], .lucas 3037 2 [.small 2, .small 3, .small 11, .small 23]]⟩,
-  ⟨109, 823, [.small 823, .lucas 78649 11 [.small 2, .small 3, .small 29, .small 113], .lucas 77003 2 [.small 2, .lucas 38501 2 [.small 2, .small 5, .small 7, .small 11]], .lucas 587731 2 [.small 2, .small 3, .small 5, .small 11, .small 13, .small 137], .lucas 587513 3 [.small 2, .small 23, .small 31, .small 103]]⟩,
-  ⟨113, 1283, [.lucas 1283 2 [.small 2, .small 641], .lucas 133493 3 [.small 2, .small 23, .lucas 1451 2 [.small 2, .small 5, .small 29]], .lucas 130927 5 [.small 2, .small 3, .lucas 21821 2 [.small 2, .small 5, .lucas 1091 2 [.small 2, .small 5, .small 109]]], .lucas 1501223 5 [.small 2, .small 641, .lucas 1171 2 [.small 2, .small 3, .small 5, .small 13]], .lucas 1500997 2 [.small 2, .small 3, .small 7, .small 107, .small 167]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence2 : Evidence 73 54 10 group2 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group3 : List Row := [
-  ⟨127, 14251, [.lucas 14251 3 [.small 2, .small 3, .small 5, .small 19], .lucas 1807999 3 [.small 2, .small 3, .lucas 301333 6 [.small 2, .small 3, .lucas 25111 3 [.small 2, .small 3, .small 5, .small 31]]], .lucas 1779497 3 [.small 2, .lucas 222437 2 [.small 2, .lucas 55609 13 [.small 2, .small 3, .small 7, .small 331]]], .lucas 201281251 3 [.small 2, .small 3, .small 5, .small 19, .small 113], .lucas 201280997 2 [.small 2, .small 7, .small 29, .small 487, .small 509]]⟩,
-  ⟨131, 317, [.small 317, .lucas 24683 2 [.small 2, .small 7, .small 41, .small 43], .lucas 24049 19 [.small 2, .small 3, .small 167], .lucas 59093 3 [.small 2, .small 11, .small 17, .small 79], .lucas 58831 11 [.small 2, .small 3, .small 5, .small 37, .small 53]]⟩,
-  ⟨137, 10631, [.lucas 10631 11 [.small 2, .small 5, .lucas 1063 3 [.small 2, .small 3, .small 59]], .lucas 1448309 2 [.small 2, .small 127, .lucas 2851 2 [.small 2, .small 3, .small 5, .small 19]], .lucas 1427047 3 [.small 2, .small 3, .small 41, .lucas 5801 3 [.small 2, .small 5, .small 29]], .lucas 111561851 2 [.small 2, .small 5, .lucas 1063 3 [.small 2, .small 3, .small 59], .lucas 2099 2 [.small 2, .lucas 1049 3 [.small 2, .small 131]]], .lucas 111561577 5 [.small 2, .small 3, .small 7, .small 443, .lucas 1499 2 [.small 2, .small 7, .small 107]]]⟩,
-  ⟨139, 313, [.small 313, .lucas 24499 2 [.small 2, .small 3, .lucas 1361 3 [.small 2, .small 5, .small 17]], .lucas 23873 3 [.small 2, .small 373], .lucas 54601 22 [.small 2, .small 3, .small 5, .small 7, .small 13], .lucas 54323 2 [.small 2, .small 157, .small 173]]⟩,
-  ⟨149, 191, [.small 191, .lucas 6449 3 [.small 2, .small 13, .small 31], .lucas 6067 2 [.small 2, .small 3, .small 337], .lucas 8171 2 [.small 2, .small 5, .small 19, .small 43], .lucas 7873 5 [.small 2, .small 3, .small 41]]⟩,
-  ⟨151, 16987, [.lucas 16987 3 [.small 2, .small 3, .small 19, .small 149], .lucas 2559223 5 [.small 2, .small 3, .small 83, .small 571], .lucas 2525249 3 [.small 2, .small 11, .small 17, .small 211], .lucas 285993283 2 [.small 2, .small 3, .small 19, .small 113, .small 149], .lucas 285992981 10 [.small 2, .small 5, .small 7, .small 13, .small 31, .small 37, .small 137]]⟩,
-  ⟨157, 70381, [.lucas 70381 10 [.small 2, .small 3, .small 5, .small 17, .small 23], .lucas 11095549 2 [.small 2, .small 3, .small 43, .lucas 21503 5 [.small 2, .small 13, .small 827]], .lucas 10954787 2 [.small 2, .lucas 1087 3 [.small 2, .small 3, .small 181], .lucas 5039 11 [.small 2, .small 11, .small 229]], .lucas 4942435501 2 [.small 2, .small 3, .small 5, .small 17, .small 23, .small 53], .lucas 4942435187 2 [.small 2, .small 13, .lucas 2707 2 [.small 2, .small 3, .small 11, .small 41], .lucas 70223 5 [.small 2, .lucas 35111 13 [.small 2, .small 5, .lucas 3511 7 [.small 2, .small 3, .small 5, .small 13]]]]]⟩,
-  ⟨163, 229, [.small 229, .lucas 10987 2 [.small 2, .small 3, .lucas 1831 3 [.small 2, .small 3, .small 5, .small 61]], .lucas 10529 3 [.small 2, .small 7, .small 47], .lucas 15277 6 [.small 2, .small 3, .small 19, .small 67], .lucas 14951 19 [.small 2, .small 5, .small 13, .small 23]]⟩,
-  ⟨167, 8447, [.lucas 8447 5 [.small 2, .small 41, .small 103], .lucas 1391207 5 [.small 2, .lucas 695603 2 [.small 2, .lucas 347801 3 [.small 2, .small 5, .small 37, .small 47]]], .lucas 1374313 7 [.small 2, .small 3, .small 173, .small 331], .lucas 69941327 5 [.small 2, .small 7, .small 13, .small 41, .small 103], .lucas 69940993 7 [.small 2, .small 3, .small 11, .small 17, .small 487]]⟩,
-  ⟨173, 3539, [.lucas 3539 2 [.small 2, .small 29, .small 61], .lucas 585857 3 [.small 2, .small 23, .small 199], .lucas 578779 2 [.small 2, .small 3, .small 19, .lucas 5077 2 [.small 2, .small 3, .small 47]], .lucas 11912447 5 [.small 2, .small 7, .small 13, .small 29, .small 37, .small 61], .lucas 11912101 13 [.small 2, .small 3, .small 5, .small 59, .small 673]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence3 : Evidence 127 52 10 group3 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group4 : List Row := [
-  ⟨179, 1019, [.small 1019, .lucas 151379 2 [.small 2, .lucas 75689 3 [.small 2, .lucas 9461 3 [.small 2, .small 5, .small 11, .small 43]]], .lucas 149341 2 [.small 2, .small 3, .small 5, .small 19, .small 131], .lucas 856139 2 [.small 2, .small 29, .small 509], .lucas 855781 6 [.small 2, .small 3, .small 5, .small 17, .small 839]]⟩,
-  ⟨181, 3499, [.lucas 3499 2 [.small 2, .small 3, .small 11, .small 53], .lucas 604057 5 [.small 2, .small 3, .lucas 25169 3 [.small 2, .small 11, .small 13]], .lucas 597059 2 [.small 2, .small 7, .small 11, .lucas 3877 2 [.small 2, .small 3, .small 17, .small 19]], .lucas 11609863 3 [.small 2, .small 3, .small 11, .small 53, .lucas 3319 6 [.small 2, .small 3, .small 7, .small 79]], .lucas 11609501 2 [.small 2, .small 5, .small 7, .small 31, .small 107]]⟩,
-  ⟨191, 2777, [.lucas 2777 3 [.small 2, .small 347], .lucas 496703 5 [.small 2, .lucas 248351 11 [.small 2, .small 5, .lucas 4967 5 [.small 2, .small 13, .small 191]]], .lucas 491149 2 [.small 2, .small 3, .small 7, .lucas 1949 2 [.small 2, .small 487]], .lucas 7181513 3 [.small 2, .small 13, .small 199, .small 347], .lucas 7181131 2 [.small 2, .small 3, .small 5, .small 11, .small 47, .small 463]]⟩,
-  ⟨193, 301579, [.lucas 301579 3 [.small 2, .small 3, .lucas 50263 3 [.small 2, .small 3, .lucas 8377 5 [.small 2, .small 3, .small 349]]], .lucas 58469077 5 [.small 2, .small 3, .lucas 1624141 6 [.small 2, .small 3, .small 5, .small 7, .lucas 1289 6 [.small 2, .small 7, .small 23]]], .lucas 57865919 11 [.small 2, .small 11, .small 151, .lucas 17419 3 [.small 2, .small 3, .lucas 2903 5 [.small 2, .lucas 1451 2 [.small 2, .small 5, .small 29]]]], .lucas 90891688687 3 [.small 2, .small 3, .small 43, .small 163, .lucas 50263 3 [.small 2, .small 3, .lucas 8377 5 [.small 2, .small 3, .small 349]]], .lucas 90891688301 2 [.small 2, .small 5, .small 7, .small 17, .small 79, .small 109, .small 887]]⟩,
-  ⟨197, 587, [.small 587, .lucas 77417 3 [.small 2, .lucas 9677 2 [.small 2, .small 41, .small 59]], .lucas 76243 3 [.small 2, .small 3, .small 97, .small 131], .lucas 229127 5 [.small 2, .small 17, .small 23, .small 293], .lucas 228733 2 [.small 2, .small 3, .small 7, .small 389]]⟩,
-  ⟨199, 241, [.small 241, .lucas 8599 3 [.small 2, .small 3, .lucas 1433 3 [.small 2, .small 179]], .lucas 8117 2 [.small 2, .lucas 2029 2 [.small 2, .small 3, .small 13]], .lucas 10321 7 [.small 2, .small 3, .small 5, .small 43], .lucas 9923 2 [.small 2, .small 11, .small 41]]⟩,
-  ⟨211, 6229, [.lucas 6229 2 [.small 2, .small 3, .small 173], .lucas 1276027 3 [.small 2, .small 3, .lucas 212671 3 [.small 2, .small 3, .small 5, .small 17, .small 139]], .lucas 1263569 3 [.small 2, .small 151, .small 523], .lucas 37486333 2 [.small 2, .small 3, .small 13, .small 173, .small 463], .lucas 37485911 7 [.small 2, .small 5, .small 7, .small 11, .small 89, .small 547]]⟩,
-  ⟨223, 229, [.small 229, .lucas 1567 3 [.small 2, .small 3, .small 29], .lucas 1109 2 [.small 2, .small 277], .lucas 1597 11 [.small 2, .small 3, .small 7, .small 19], .lucas 1151 17 [.small 2, .small 5, .small 23]]⟩,
-  ⟨227, 11657, [.lucas 11657 3 [.small 2, .small 31, .small 47], .lucas 2606267 2 [.small 2, .small 13, .small 59, .lucas 1699 3 [.small 2, .small 3, .small 283]], .lucas 2582953 5 [.small 2, .small 3, .small 281, .small 383], .lucas 133239737 3 [.small 2, .small 7, .small 23, .small 31, .small 47, .small 71], .lucas 133239283 5 [.small 2, .small 3, .small 11, .small 29, .small 67, .lucas 1039 3 [.small 2, .small 3, .small 173]]]⟩,
-  ⟨229, 571, [.small 571, .lucas 78889 11 [.small 2, .small 3, .small 19, .small 173], .lucas 77747 2 [.small 2, .lucas 38873 3 [.small 2, .small 43, .small 113]], .lucas 195511 3 [.small 2, .small 3, .small 5, .small 7, .small 19], .lucas 195053 2 [.small 2, .small 11, .small 13, .small 31]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence4 : Evidence 179 54 10 group4 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group5 : List Row := [
-  ⟨233, 2969, [.lucas 2969 3 [.small 2, .small 7, .small 53], .lucas 640457 3 [.small 2, .small 223, .small 359], .lucas 634519 13 [.small 2, .small 3, .lucas 35251 3 [.small 2, .small 3, .small 5, .small 47]], .lucas 8123417 5 [.small 2, .small 7, .small 17, .small 23, .small 53], .lucas 8122951 3 [.small 2, .small 3, .small 5, .small 11, .small 547]]⟩,
-  ⟨239, 701, [.small 701, .lucas 111119 7 [.small 2, .small 7, .lucas 7937 3 [.small 2, .small 31]], .lucas 109717 5 [.small 2, .small 3, .small 41, .small 223], .lucas 324101 2 [.small 2, .small 5, .small 7, .small 463], .lucas 323623 3 [.small 2, .small 3, .small 13, .small 461]]⟩,
-  ⟨241, 1627, [.lucas 1627 3 [.small 2, .small 3, .small 271], .lucas 335653 2 [.small 2, .small 3, .small 83, .small 337], .lucas 332399 7 [.small 2, .small 11, .small 29, .small 521], .lucas 2255263 3 [.small 2, .small 3, .small 19, .small 73, .small 271], .lucas 2254781 2 [.small 2, .small 5, .small 11, .small 37, .small 277]]⟩,
-  ⟨251, 20327, [.lucas 20327 5 [.small 2, .lucas 10163 2 [.small 2, .lucas 5081 3 [.small 2, .small 5, .small 127]]], .lucas 5059403 2 [.small 2, .small 23, .lucas 109987 3 [.small 2, .small 3, .small 23, .small 797]], .lucas 5018749 2 [.small 2, .small 3, .small 7, .lucas 59747 2 [.small 2, .lucas 29873 3 [.small 2, .lucas 1867 2 [.small 2, .small 3, .small 311]]]], .lucas 408085103 5 [.small 2, .small 17, .lucas 1181 7 [.small 2, .small 5, .small 59], .lucas 10163 2 [.small 2, .lucas 5081 3 [.small 2, .small 5, .small 127]]], .lucas 408084601 23 [.small 2, .small 3, .small 5, .small 7, .small 11, .small 73]]⟩,
-  ⟨257, 467, [.small 467, .lucas 54437 2 [.small 2, .small 31, .small 439], .lucas 53503 3 [.small 2, .small 3, .small 37, .small 241], .lucas 98327 5 [.small 2, .small 211, .small 233], .lucas 97813 2 [.small 2, .small 3, .small 11, .small 13, .small 19]]⟩,
-  ⟨263, 2069, [.lucas 2069 2 [.small 2, .small 11, .small 47], .lucas 477047 5 [.small 2, .small 97, .lucas 2459 2 [.small 2, .lucas 1229 2 [.small 2, .small 307]]], .lucas 472909 2 [.small 2, .small 3, .lucas 39409 7 [.small 2, .small 3, .small 821]], .lucas 3736877 3 [.small 2, .small 11, .small 13, .small 47, .small 139], .lucas 3736351 3 [.small 2, .small 3, .small 5, .small 19, .small 23]]⟩,
-  ⟨269, 863, [.small 863, .lucas 160649 3 [.small 2, .small 43, .small 467], .lucas 158923 2 [.small 2, .small 3, .small 109], .lucas 512891 6 [.small 2, .small 5, .small 7, .small 17, .small 431], .lucas 512353 5 [.small 2, .small 3, .small 593]]⟩,
-  ⟨271, 907, [.small 907, .lucas 173263 5 [.small 2, .small 3, .small 67, .small 431], .lucas 171449 3 [.small 2, .small 29, .small 739], .lucas 577123 2 [.small 2, .small 3, .small 7, .small 13, .small 151], .lucas 576581 3 [.small 2, .small 5, .small 127, .small 227]]⟩,
-  ⟨277, 397, [.small 397, .lucas 33637 2 [.small 2, .small 3, .lucas 2803 2 [.small 2, .small 3, .small 467]], .lucas 32843 2 [.small 2, .lucas 16421 2 [.small 2, .small 5, .small 821]], .lucas 47917 5 [.small 2, .small 3, .small 11], .lucas 47363 2 [.small 2, .small 7, .small 17, .small 199]]⟩,
-  ⟨281, 6551, [.lucas 6551 17 [.small 2, .small 5, .small 131], .lucas 1768421 2 [.small 2, .small 5, .small 29, .lucas 3049 11 [.small 2, .small 3, .small 127]], .lucas 1755319 3 [.small 2, .small 3, .small 17, .lucas 17209 14 [.small 2, .small 3, .small 239]], .lucas 41075051 10 [.small 2, .small 5, .small 131, .lucas 6271 11 [.small 2, .small 3, .small 5, .small 11, .small 19]], .lucas 41074489 34 [.small 2, .small 3, .small 7, .small 13, .lucas 6269 2 [.small 2, .lucas 1567 3 [.small 2, .small 3, .small 29]]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence5 : Evidence 233 50 10 group5 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group6 : List Row := [
-  ⟨283, 709, [.small 709, .lucas 121267 3 [.small 2, .small 3, .lucas 6737 3 [.small 2, .small 421]], .lucas 119849 3 [.small 2, .small 71, .small 211], .lucas 302317 15 [.small 2, .small 3, .small 7, .small 59, .small 61], .lucas 301751 13 [.small 2, .small 5, .small 17, .small 71]]⟩,
-  ⟨293, 1973, [.lucas 1973 2 [.small 2, .small 17, .small 29], .lucas 494213 2 [.small 2, .lucas 123553 5 [.small 2, .small 3, .small 11, .small 13]], .lucas 490267 2 [.small 2, .small 3, .small 7, .lucas 1297 10 [.small 2, .small 3]], .lucas 3314933 3 [.small 2, .small 17, .small 29, .small 41], .lucas 3314347 2 [.small 2, .small 3, .small 7, .small 23, .small 47, .small 73]]⟩,
-  ⟨307, 7321, [.lucas 7321 7 [.small 2, .small 3, .small 5, .small 61], .lucas 2160619 3 [.small 2, .small 3, .small 41, .lucas 8783 5 [.small 2, .lucas 4391 14 [.small 2, .small 5, .small 439]]], .lucas 2145977 3 [.small 2, .small 7, .lucas 38321 3 [.small 2, .small 5, .small 479]], .lucas 51349801 21 [.small 2, .small 3, .small 5, .small 23, .small 61], .lucas 51349187 2 [.small 2, .small 7, .small 523, .lucas 7013 2 [.small 2, .lucas 1753 7 [.small 2, .small 3, .small 73]]]]⟩,
-  ⟨311, 1697, [.lucas 1697 3 [.small 2, .small 53], .lucas 432743 5 [.small 2, .lucas 216371 2 [.small 2, .small 5, .small 7, .small 11, .small 281]], .lucas 429349 2 [.small 2, .small 3, .small 37, .small 967], .lucas 2352353 3 [.small 2, .small 19, .small 53, .small 73], .lucas 2351731 10 [.small 2, .small 3, .small 5, .small 277, .small 283]]⟩,
-  ⟨313, 4423, [.lucas 4423 3 [.small 2, .small 3, .small 11, .small 67], .lucas 1290853 19 [.small 2, .small 3, .small 23, .lucas 1559 19 [.small 2, .small 19, .small 41]], .lucas 1282007 5 [.small 2, .small 11, .small 19, .lucas 3067 2 [.small 2, .small 3, .small 7, .small 73]], .lucas 18178843 2 [.small 2, .small 3, .small 11, .small 67, .lucas 4111 12 [.small 2, .small 3, .small 5, .small 137]], .lucas 18178217 3 [.small 2, .small 7, .small 79, .small 587]]⟩,
-  ⟨317, 2957, [.lucas 2957 2 [.small 2, .small 739], .lucas 839837 2 [.small 2, .lucas 209959 3 [.small 2, .small 3, .small 7, .lucas 4999 3 [.small 2, .small 3, .small 7, .small 17]]], .lucas 833923 2 [.small 2, .small 3, .lucas 15443 2 [.small 2, .small 7, .lucas 1103 5 [.small 2, .small 19, .small 29]]], .lucas 7806797 2 [.small 2, .small 19, .small 139, .small 739], .lucas 7806163 2 [.small 2, .small 3, .small 7, .small 13, .small 17, .small 29]]⟩,
-  ⟨331, 3727, [.lucas 3727 3 [.small 2, .small 3, .small 23], .lucas 1127803 3 [.small 2, .small 3, .small 13, .small 19, .small 761], .lucas 1120349 2 [.small 2, .small 173, .lucas 1619 2 [.small 2, .small 809]], .lucas 12657223 3 [.small 2, .small 3, .small 23, .small 43, .small 79], .lucas 12656561 3 [.small 2, .small 5, .small 7, .small 97, .small 233]]⟩,
-  ⟨337, 2647, [.lucas 2647 3 [.small 2, .small 3, .small 7], .lucas 781117 5 [.small 2, .small 3, .small 7, .small 17, .small 547], .lucas 775823 5 [.small 2, .lucas 387911 17 [.small 2, .small 5, .lucas 38791 6 [.small 2, .small 3, .small 5, .small 431]]], .lucas 6114907 2 [.small 2, .small 3, .small 7, .lucas 2311 3 [.small 2, .small 3, .small 5, .small 7, .small 11]], .lucas 6114233 3 [.small 2, .small 331, .lucas 2309 2 [.small 2, .small 577]]]⟩,
-  ⟨347, 48311, [.lucas 48311 7 [.small 2, .small 5, .lucas 4831 3 [.small 2, .small 3, .small 5, .small 7, .small 23]], .lucas 16691819 7 [.small 2, .small 11, .small 13, .lucas 58363 2 [.small 2, .small 3, .small 71, .small 137]], .lucas 16595197 6 [.small 2, .small 3, .small 17, .lucas 81349 2 [.small 2, .small 3, .lucas 6779 2 [.small 2, .lucas 3389 3 [.small 2, .small 7, .small 11]]]], .lucas 2317189151 14 [.small 2, .small 5, .small 53, .small 181, .lucas 4831 3 [.small 2, .small 3, .small 5, .small 7, .small 23]], .lucas 2317188457 10 [.small 2, .small 3, .small 11, .small 61, .lucas 47963 2 [.small 2, .lucas 23981 3 [.small 2, .small 5, .small 11, .small 109]]]]⟩,
-  ⟨349, 24919, [.lucas 24919 3 [.small 2, .small 3, .lucas 4153 5 [.small 2, .small 3, .small 173]], .lucas 8599849 7 [.small 2, .small 3, .lucas 358327 3 [.small 2, .small 3, .small 17, .lucas 1171 2 [.small 2, .small 3, .small 5, .small 13]]], .lucas 8550011 2 [.small 2, .small 5, .small 7, .lucas 17449 14 [.small 2, .small 3, .small 727]], .lucas 612260179 2 [.small 2, .small 3, .lucas 4153 5 [.small 2, .small 3, .small 173], .lucas 24571 7 [.small 2, .small 3, .small 5, .small 7, .small 13]], .lucas 612259481 3 [.small 2, .small 5, .small 7, .small 79, .small 89, .small 311]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence6 : Evidence 283 70 10 group6 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group7 : List Row := [
-  ⟨353, 14639, [.lucas 14639 11 [.small 2, .small 13, .small 563], .lucas 5057597 2 [.small 2, .small 41, .lucas 30839 7 [.small 2, .small 17, .small 907]], .lucas 5028319 6 [.small 2, .small 3, .lucas 31039 7 [.small 2, .small 3, .small 7, .small 739]], .lucas 209133107 2 [.small 2, .small 7, .small 13, .small 157, .small 563], .lucas 209132401 31 [.small 2, .small 3, .small 5, .small 61, .lucas 2857 11 [.small 2, .small 3, .small 7, .small 17]]]⟩,
-  ⟨359, 4229, [.lucas 4229 2 [.small 2, .small 7, .small 151], .lucas 1393559 13 [.small 2, .small 17, .lucas 2411 6 [.small 2, .small 5, .small 241]], .lucas 1385101 6 [.small 2, .small 3, .small 5, .small 19], .lucas 16366589 2 [.small 2, .small 7, .small 79, .small 151], .lucas 16365871 3 [.small 2, .small 3, .small 5, .small 47, .small 53, .small 73]]⟩,
-  ⟨367, 69337, [.lucas 69337 5 [.small 2, .small 3, .small 107], .lucas 25381327 6 [.small 2, .small 3, .lucas 4230221 2 [.small 2, .small 5, .small 257, .small 823]], .lucas 25242653 2 [.small 2, .small 67, .small 131, .small 719], .lucas 4782173257 45 [.small 2, .small 3, .small 7, .small 59, .small 107, .small 167], .lucas 4782172523 2 [.small 2, .small 17, .small 37, .small 937, .lucas 4057 5 [.small 2, .small 3, .small 13]]]⟩,
-  ⟨373, 499, [.small 499, .lucas 47497 5 [.small 2, .small 3, .lucas 1979 2 [.small 2, .small 23, .small 43]], .lucas 46499 2 [.small 2, .small 67, .small 347], .lucas 63247 5 [.small 2, .small 3, .small 83, .small 127], .lucas 62501 2 [.small 2, .small 5]]⟩,
-  ⟨379, 4423, [.lucas 4423 3 [.small 2, .small 3, .small 11, .small 67], .lucas 1537099 2 [.small 2, .small 3, .small 241, .lucas 1063 3 [.small 2, .small 3, .small 59]], .lucas 1528253 2 [.small 2, .small 11, .small 47, .small 739], .lucas 17886991 3 [.small 2, .small 3, .small 5, .small 11, .small 67, .small 809], .lucas 17886233 3 [.small 2, .small 7, .small 13, .small 79, .small 311]]⟩,
-  ⟨383, 16433, [.lucas 16433 3 [.small 2, .small 13, .small 79], .lucas 6163583 5 [.small 2, .small 53, .lucas 58147 3 [.small 2, .small 3, .small 11, .small 881]], .lucas 6130717 2 [.small 2, .small 3, .small 29, .small 79, .small 223], .lucas 263750033 5 [.small 2, .small 7, .small 13, .small 79, .lucas 2293 2 [.small 2, .small 3, .small 191]], .lucas 263749267 2 [.small 2, .small 3, .small 11, .small 83, .lucas 1459 3 [.small 2, .small 3]]]⟩,
-  ⟨389, 9203, [.lucas 9203 2 [.small 2, .small 43, .small 107], .lucas 3437849 3 [.small 2, .lucas 429731 2 [.small 2, .small 5, .small 7, .small 877]], .lucas 3419443 3 [.small 2, .small 3, .small 13, .lucas 4871 11 [.small 2, .small 5, .small 487]], .lucas 81115631 7 [.small 2, .small 5, .small 41, .small 43, .small 107], .lucas 81114853 5 [.small 2, .small 3, .small 7, .small 13, .small 59, .lucas 1259 2 [.small 2, .small 17, .small 37]]]⟩,
-  ⟨397, 11317, [.lucas 11317 2 [.small 2, .small 3, .small 23, .small 41], .lucas 4346557 2 [.small 2, .small 3, .lucas 362213 2 [.small 2, .small 83, .lucas 1091 2 [.small 2, .small 5, .small 109]]], .lucas 4323923 2 [.small 2, .lucas 1277 2 [.small 2, .small 11, .small 29], .lucas 1693 2 [.small 2, .small 3, .small 47]], .lucas 123582037 6 [.small 2, .small 3, .small 23, .small 41, .small 67, .small 163], .lucas 123581243 2 [.small 2, .small 61, .small 179, .lucas 5659 2 [.small 2, .small 3, .small 23, .small 41]]]⟩,
-  ⟨401, 32369, [.lucas 32369 6 [.small 2, .small 7, .small 17], .lucas 12851537 3 [.small 2, .small 109, .lucas 7369 7 [.small 2, .small 3, .small 307]], .lucas 12786799 6 [.small 2, .small 3, .lucas 2131133 2 [.small 2, .lucas 532783 3 [.small 2, .small 3, .lucas 29599 13 [.small 2, .small 3, .lucas 4933 2 [.small 2, .small 3, .small 137]]]]], .lucas 1034772593 3 [.small 2, .small 7, .small 17, .lucas 4567 3 [.small 2, .small 3, .small 761]], .lucas 1034771791 6 [.small 2, .small 3, .small 5, .small 13, .small 83, .lucas 2459 2 [.small 2, .lucas 1229 2 [.small 2, .small 307]]]]⟩,
-  ⟨409, 2551, [.lucas 2551 6 [.small 2, .small 3, .small 5, .small 17], .lucas 878629 6 [.small 2, .small 3, .small 17, .small 59, .small 73], .lucas 873527 5 [.small 2, .small 109, .lucas 4007 5 [.small 2, .lucas 2003 5 [.small 2, .small 7, .small 11, .small 13]]], .lucas 5464651 2 [.small 2, .small 3, .small 5, .small 17, .lucas 2143 3 [.small 2, .small 3, .small 7, .small 17]], .lucas 5463833 3 [.small 2, .small 11, .small 29, .lucas 2141 2 [.small 2, .small 5, .small 107]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence7 : Evidence 353 66 10 group7 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group8 : List Row := [
-  ⟨419, 24683, [.lucas 24683 2 [.small 2, .small 7, .small 41, .small 43], .lucas 10191299 2 [.small 2, .small 13, .small 593, .small 661], .lucas 10141933 2 [.small 2, .small 3, .small 97, .lucas 8713 5 [.small 2, .small 3, .small 11]], .lucas 598908731 2 [.small 2, .small 5, .small 7, .small 23, .small 41, .small 43, .small 211], .lucas 598907893 2 [.small 2, .small 3, .small 11, .small 17, .small 19, .lucas 1277 2 [.small 2, .small 11, .small 29]]]⟩,
-  ⟨421, 727, [.small 727, .lucas 129553 5 [.small 2, .small 3, .lucas 2699 2 [.small 2, .small 19, .small 71]], .lucas 128099 2 [.small 2, .small 19, .lucas 3371 2 [.small 2, .small 5, .small 337]], .lucas 222883 2 [.small 2, .small 3, .small 11, .small 307], .lucas 222041 3 [.small 2, .small 5, .small 7, .small 13, .small 61]]⟩,
-  ⟨431, 59981, [.lucas 59981 2 [.small 2, .small 5, .lucas 2999 17 [.small 2, .lucas 1499 2 [.small 2, .small 7, .small 107]]], .lucas 25726031 7 [.small 2, .small 5, .small 11, .small 271, .small 863], .lucas 25606069 6 [.small 2, .small 3, .lucas 2133839 7 [.small 2, .small 7, .lucas 152417 3 [.small 2, .small 11, .small 433]]], .lucas 3571868981 2 [.small 2, .small 5, .small 17, .small 31, .small 113, .lucas 2999 17 [.small 2, .lucas 1499 2 [.small 2, .small 7, .small 107]]], .lucas 3571868119 7 [.small 2, .small 3, .small 7, .small 13, .small 47, .small 181, .small 769]]⟩,
-  ⟨433, 9679, [.lucas 9679 3 [.small 2, .small 3, .lucas 1613 3 [.small 2, .small 13, .small 31]], .lucas 4013197 5 [.small 2, .small 3, .small 11, .lucas 30403 5 [.small 2, .small 3, .small 563]], .lucas 3993839 11 [.small 2, .small 19, .small 227, .small 463], .lucas 89492467 2 [.small 2, .small 3, .small 7, .lucas 1321 13 [.small 2, .small 3, .small 5, .small 11], .lucas 1613 3 [.small 2, .small 13, .small 31]], .lucas 89491601 3 [.small 2, .small 5, .small 11, .small 43]]⟩,
-  ⟨439, 1033, [.lucas 1033 5 [.small 2, .small 3, .small 43], .lucas 261799 3 [.small 2, .small 3, .lucas 43633 5 [.small 2, .small 3, .small 101]], .lucas 259733 2 [.small 2, .small 11, .lucas 5903 5 [.small 2, .small 13, .small 227]], .lucas 614041 11 [.small 2, .small 3, .small 5, .small 7, .small 17, .small 43], .lucas 613163 2 [.small 2, .small 11, .small 47, .small 593]]⟩,
-  ⟨443, 3719, [.lucas 3719 7 [.small 2, .small 11, .small 13], .lucas 1454987 2 [.small 2, .small 13, .small 107, .small 523], .lucas 1447549 7 [.small 2, .small 3, .small 71, .lucas 1699 3 [.small 2, .small 3, .small 283]], .lucas 12183887 5 [.small 2, .small 11, .small 13, .small 29, .small 113], .lucas 12183001 21 [.small 2, .small 3, .small 5, .small 31, .small 131]]⟩,
-  ⟨449, 503, [.small 503, .lucas 24749 2 [.small 2, .small 23, .small 269], .lucas 23743 3 [.small 2, .small 3, .lucas 1319 13 [.small 2, .small 659]], .lucas 27611 2 [.small 2, .small 5, .small 11, .small 251], .lucas 26713 10 [.small 2, .small 3, .small 7, .small 53]]⟩,
-  ⟨457, 4861, [.lucas 4861 11 [.small 2, .small 3, .small 5], .lucas 2017489 13 [.small 2, .small 3, .small 11, .lucas 3821 3 [.small 2, .small 5, .small 191]], .lucas 2007767 5 [.small 2, .small 991, .small 1013], .lucas 21408301 6 [.small 2, .small 3, .small 5, .small 881], .lucas 21407387 2 [.small 2, .small 7, .small 11, .small 13, .small 17, .small 37]]⟩,
-  ⟨461, 827, [.small 827, .lucas 169553 3 [.small 2, .lucas 10597 5 [.small 2, .small 3, .small 883]], .lucas 167899 3 [.small 2, .small 3, .lucas 27983 5 [.small 2, .small 17, .small 823]], .lucas 303143 5 [.small 2, .small 7, .small 59, .small 367], .lucas 302221 7 [.small 2, .small 3, .small 5, .small 23, .small 73]]⟩,
-  ⟨463, 3739, [.lucas 3739 7 [.small 2, .small 3, .small 7, .small 89], .lucas 1520527 3 [.small 2, .small 3, .small 7, .small 41, .small 883], .lucas 1513049 3 [.small 2, .small 31, .lucas 6101 2 [.small 2, .small 5, .small 61]], .lucas 12249427 2 [.small 2, .small 3, .small 7, .small 29, .small 89, .small 113], .lucas 12248501 2 [.small 2, .small 5, .small 11, .small 17, .small 131]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence8 : Evidence 419 48 10 group8 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group9 : List Row := [
-  ⟨467, 1061, [.lucas 1061 2 [.small 2, .small 5, .small 53], .lucas 278459 2 [.small 2, .small 29, .lucas 4801 7 [.small 2, .small 3, .small 5]], .lucas 276337 5 [.small 2, .small 3, .small 19, .small 101], .lucas 630701 2 [.small 2, .small 5, .small 7, .small 17, .small 53], .lucas 629767 3 [.small 2, .small 3, .small 59, .small 593]]⟩,
-  ⟨479, 186581, [.lucas 186581 2 [.small 2, .small 5, .small 19, .small 491], .lucas 89329439 11 [.small 2, .small 11, .small 113, .lucas 35933 2 [.small 2, .small 13, .small 691]], .lucas 88956277 2 [.small 2, .small 3, .lucas 7413023 5 [.small 2, .small 967, .lucas 3833 3 [.small 2, .small 479]]], .lucas 34723097741 2 [.small 2, .small 5, .small 19, .small 491, .lucas 186103 3 [.small 2, .small 3, .small 7, .small 211]], .lucas 34723096783 3 [.small 2, .small 3, .small 11, .small 149, .small 257, .lucas 1249 7 [.small 2, .small 3, .small 13]]]⟩,
-  ⟨487, 2671, [.lucas 2671 7 [.small 2, .small 3, .small 5, .small 89], .lucas 1066279 3 [.small 2, .small 3, .small 71, .lucas 2503 3 [.small 2, .small 3, .small 139]], .lucas 1060937 3 [.small 2, .small 17, .small 29, .small 269], .lucas 5833951 3 [.small 2, .small 3, .small 5, .small 19, .small 23, .small 89], .lucas 5832977 3 [.small 2, .small 37, .small 59, .small 167]]⟩,
-  ⟨491, 3851, [.lucas 3851 2 [.small 2, .small 5, .small 7, .small 11], .lucas 1653611 7 [.small 2, .small 5, .small 7, .lucas 23623 6 [.small 2, .small 3, .small 31, .small 127]], .lucas 1645909 2 [.small 2, .small 3, .small 11, .small 37, .small 337], .lucas 12939851 2 [.small 2, .small 5, .small 7, .small 11, .lucas 3361 22 [.small 2, .small 3, .small 5, .small 7]], .lucas 12938869 2 [.small 2, .small 3, .small 107, .lucas 3359 11 [.small 2, .small 23, .small 73]]]⟩,
-  ⟨499, 8821, [.lucas 8821 2 [.small 2, .small 3, .small 5, .small 7], .lucas 4161499 2 [.small 2, .small 3, .small 11, .small 17, .lucas 3709 2 [.small 2, .small 3, .small 103]], .lucas 4143857 3 [.small 2, .lucas 258991 3 [.small 2, .small 3, .small 5, .small 89, .small 97]], .lucas 73408861 2 [.small 2, .small 3, .small 5, .small 7, .small 29, .small 41], .lucas 73407863 5 [.small 2, .small 11, .small 53, .small 157, .small 401]]⟩,
-  ⟨503, 17333, [.lucas 17333 2 [.small 2, .small 7, .small 619], .lucas 8482823 5 [.small 2, .lucas 4241411 2 [.small 2, .small 5, .small 197, .lucas 2153 3 [.small 2, .small 269]]], .lucas 8448157 5 [.small 2, .small 3, .small 47, .lucas 4993 5 [.small 2, .small 3, .small 13]], .lucas 291714893 2 [.small 2, .small 7, .small 619, .lucas 16831 6 [.small 2, .small 3, .small 5, .small 11, .small 17]], .lucas 291713887 5 [.small 2, .small 3, .small 107, .lucas 16829 2 [.small 2, .small 7, .small 601]]]⟩,
-  ⟨509, 3023, [.lucas 3023 5 [.small 2, .lucas 1511 11 [.small 2, .small 5, .small 151]], .lucas 1282649 3 [.small 2, .small 67, .lucas 2393 3 [.small 2, .small 13, .small 23]], .lucas 1276603 2 [.small 2, .small 3, .small 263, .small 809], .lucas 7600331 2 [.small 2, .small 5, .small 503, .lucas 1511 11 [.small 2, .small 5, .small 151]], .lucas 7599313 5 [.small 2, .small 3, .small 7, .small 359]]⟩,
-  ⟨521, 5231, [.lucas 5231 7 [.small 2, .small 5, .small 523], .lucas 2459141 2 [.small 2, .small 5, .lucas 122957 2 [.small 2, .small 59, .small 521]], .lucas 2448679 3 [.small 2, .small 3, .small 43, .lucas 9491 2 [.small 2, .small 5, .small 13, .small 73]], .lucas 24638531 2 [.small 2, .small 5, .small 7, .small 523, .small 673], .lucas 24637489 13 [.small 2, .small 3, .small 17, .small 109, .small 277]]⟩,
-  ⟨523, 2749, [.lucas 2749 6 [.small 2, .small 3, .small 229], .lucas 1166947 3 [.small 2, .small 3, .small 11, .lucas 17681 3 [.small 2, .small 5, .small 13, .small 17]], .lucas 1161449 3 [.small 2, .small 41, .lucas 3541 7 [.small 2, .small 3, .small 5, .small 59]], .lucas 6119797 2 [.small 2, .small 3, .small 17, .small 131, .small 229], .lucas 6118751 11 [.small 2, .small 5, .small 11, .small 89]]⟩,
-  ⟨541, 547, [.small 547, .lucas 3793 5 [.small 2, .small 3, .small 79], .lucas 2699 2 [.small 2, .small 19, .small 71], .lucas 3823 3 [.small 2, .small 3, .small 7, .small 13], .lucas 2741 2 [.small 2, .small 5, .small 137]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence9 : Evidence 467 80 10 group9 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group10 : List Row := [
-  ⟨547, 11257, [.lucas 11257 10 [.small 2, .small 3, .small 7, .small 67], .lucas 5869627 2 [.small 2, .small 3, .small 7, .lucas 139753 5 [.small 2, .small 3, .small 647]], .lucas 5847113 3 [.small 2, .lucas 730889 3 [.small 2, .small 103, .small 887]], .lucas 120563017 5 [.small 2, .small 3, .small 7, .small 67, .lucas 10711 3 [.small 2, .small 3, .small 5, .small 7, .small 17]], .lucas 120561923 2 [.small 2, .small 13, .small 433, .lucas 10709 2 [.small 2, .lucas 2677 2 [.small 2, .small 3, .small 223]]]]⟩,
-  ⟨557, 19541, [.lucas 19541 2 [.small 2, .small 5, .small 977], .lucas 10593629 2 [.small 2, .lucas 1117 2 [.small 2, .small 3, .small 31], .lucas 2371 2 [.small 2, .small 3, .small 5, .small 79]], .lucas 10554547 2 [.small 2, .small 3, .small 37, .lucas 47543 5 [.small 2, .small 11, .lucas 2161 23 [.small 2, .small 3, .small 5]]], .lucas 370966901 2 [.small 2, .small 5, .small 977, .lucas 3797 2 [.small 2, .small 13, .small 73]], .lucas 370965787 5 [.small 2, .small 3, .small 41, .small 463, .lucas 3257 3 [.small 2, .small 11, .small 37]]]⟩,
-  ⟨563, 89939, [.lucas 89939 2 [.small 2, .small 193, .small 233], .lucas 50408627 2 [.small 2, .small 359, .lucas 70207 5 [.small 2, .small 3, .lucas 11701 6 [.small 2, .small 3, .small 5, .small 13]]], .lucas 50228749 2 [.small 2, .small 3, .lucas 155027 2 [.small 2, .lucas 77513 3 [.small 2, .lucas 9689 3 [.small 2, .small 7, .small 173]]]], .lucas 8038388627 2 [.small 2, .small 139, .small 193, .small 233, .small 643], .lucas 8038387501 10 [.small 2, .small 3, .small 5, .small 11, .small 13, .lucas 1499 2 [.small 2, .small 7, .small 107]]]⟩,
-  ⟨569, 659, [.small 659, .lucas 51869 2 [.small 2, .lucas 12967 3 [.small 2, .small 3, .lucas 2161 23 [.small 2, .small 3, .small 5]]], .lucas 50551 3 [.small 2, .small 3, .small 5, .small 337], .lucas 59879 14 [.small 2, .small 7, .small 13, .small 47], .lucas 58741 2 [.small 2, .small 3, .small 5, .small 11, .small 89]]⟩,
-  ⟨571, 19507, [.lucas 19507 2 [.small 2, .small 3, .lucas 3251 6 [.small 2, .small 5, .small 13]], .lucas 10831963 7 [.small 2, .small 3, .lucas 1805327 5 [.small 2, .small 409, .lucas 2207 5 [.small 2, .lucas 1103 5 [.small 2, .small 19, .small 29]]]], .lucas 10792949 2 [.small 2, .small 293, .lucas 9209 3 [.small 2, .lucas 1151 17 [.small 2, .small 5, .small 23]]], .lucas 369385123 2 [.small 2, .small 3, .small 29, .small 653, .lucas 3251 6 [.small 2, .small 5, .small 13]], .lucas 369383981 2 [.small 2, .small 5, .small 7, .small 541, .lucas 4877 2 [.small 2, .small 23, .small 53]]]⟩,
-  ⟨577, 12841, [.lucas 12841 21 [.small 2, .small 3, .small 5, .small 107], .lucas 7089169 11 [.small 2, .small 3, .small 113, .lucas 1307 2 [.small 2, .small 653]], .lucas 7063487 5 [.small 2, .small 127, .lucas 27809 3 [.small 2, .small 11, .small 79]], .lucas 157482601 17 [.small 2, .small 3, .small 5, .small 11, .small 107, .small 223], .lucas 157481447 5 [.small 2, .lucas 6421 6 [.small 2, .small 3, .small 5, .small 107], .lucas 12263 5 [.small 2, .lucas 6131 2 [.small 2, .small 5, .small 613]]]]⟩,
-  ⟨587, 2087, [.lucas 2087 5 [.small 2, .small 7, .small 149], .lucas 882587 2 [.small 2, .small 29, .lucas 15217 10 [.small 2, .small 3, .small 317]], .lucas 878413 2 [.small 2, .small 3, .small 71, .lucas 1031 14 [.small 2, .small 5, .small 103]], .lucas 3131087 5 [.small 2, .small 7, .small 19, .small 79, .small 149], .lucas 3129913 7 [.small 2, .small 3, .small 29, .lucas 1499 2 [.small 2, .small 7, .small 107]]]⟩,
-  ⟨593, 1889, [.lucas 1889 3 [.small 2, .small 59], .lucas 770417 3 [.small 2, .small 179, .small 269], .lucas 766639 3 [.small 2, .small 3, .lucas 14197 11 [.small 2, .small 3, .small 7, .small 13]], .lucas 2448737 3 [.small 2, .small 59, .lucas 1297 10 [.small 2, .small 3]], .lucas 2447551 6 [.small 2, .small 3, .small 5, .small 7, .small 37]]⟩,
-  ⟨599, 26759, [.lucas 26759 13 [.small 2, .small 17, .small 787], .lucas 15696599 7 [.small 2, .small 29, .lucas 270631 6 [.small 2, .small 3, .small 5, .small 31, .small 97]], .lucas 15643081 7 [.small 2, .small 3, .small 5, .small 19, .lucas 2287 19 [.small 2, .small 3, .small 127]], .lucas 700016039 7 [.small 2, .small 17, .small 787, .lucas 26161 13 [.small 2, .small 3, .small 5, .small 109]], .lucas 700014841 17 [.small 2, .small 3, .small 5, .small 7, .small 37, .small 101, .small 223]]⟩,
-  ⟨601, 1009, [.small 1009, .lucas 246217 5 [.small 2, .small 3, .lucas 10259 2 [.small 2, .small 23, .small 223]], .lucas 244199 7 [.small 2, .lucas 122099 2 [.small 2, .small 41, .lucas 1489 14 [.small 2, .small 3, .small 31]]], .lucas 412273 5 [.small 2, .small 3, .small 7, .small 409], .lucas 411071 11 [.small 2, .small 5, .small 11, .small 37, .small 101]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence10 : Evidence 547 60 10 group10 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group11 : List Row := [
-  ⟨607, 1231, [.lucas 1231 3 [.small 2, .small 3, .small 5, .small 41], .lucas 379999 3 [.small 2, .small 3, .small 31, .small 227], .lucas 377537 3 [.small 2, .small 17, .small 347], .lucas 768751 7 [.small 2, .small 3, .small 5, .small 41], .lucas 767537 3 [.small 2, .small 7, .small 11, .small 89]]⟩,
-  ⟨613, 13879, [.lucas 13879 6 [.small 2, .small 3, .small 257], .lucas 8145937 10 [.small 2, .small 3, .lucas 56569 11 [.small 2, .small 3, .lucas 2357 2 [.small 2, .small 19, .small 31]]], .lucas 8118179 2 [.small 2, .small 101, .lucas 40189 2 [.small 2, .small 3, .small 17, .small 197]], .lucas 184119427 3 [.small 2, .small 3, .small 257, .lucas 13267 3 [.small 2, .small 3, .small 11, .small 67]], .lucas 184118201 6 [.small 2, .small 5, .small 7, .small 347, .small 379]]⟩,
-  ⟨617, 15227, [.lucas 15227 2 [.small 2, .small 23, .small 331], .lucas 9029597 2 [.small 2, .small 59, .lucas 38261 2 [.small 2, .small 5, .lucas 1913 3 [.small 2, .small 239]]], .lucas 8999143 5 [.small 2, .small 3, .lucas 1499857 5 [.small 2, .small 3, .lucas 31247 5 [.small 2, .small 17, .small 919]]], .lucas 222467087 5 [.small 2, .small 19, .small 23, .small 331, .small 769], .lucas 222465853 5 [.small 2, .small 3, .small 7, .small 47, .lucas 2087 5 [.small 2, .small 7, .small 149]]]⟩,
-  ⟨619, 2179, [.lucas 2179 7 [.small 2, .small 3, .small 11], .lucas 967819 2 [.small 2, .small 3, .lucas 161303 5 [.small 2, .lucas 80651 2 [.small 2, .small 5, .lucas 1613 3 [.small 2, .small 13, .small 31]]]], .lucas 963461 3 [.small 2, .small 5, .small 67, .small 719], .lucas 3399859 2 [.small 2, .small 3, .small 7, .small 11, .small 223], .lucas 3398621 2 [.small 2, .small 5, .small 109, .lucas 1559 19 [.small 2, .small 19, .small 41]]]⟩,
-  ⟨631, 49891, [.lucas 49891 2 [.small 2, .small 3, .small 5, .lucas 1663 3 [.small 2, .small 3, .small 277]], .lucas 31132951 6 [.small 2, .small 3, .small 5, .small 17, .small 29, .small 421], .lucas 31033169 3 [.small 2, .lucas 1939573 2 [.small 2, .small 3, .lucas 17959 6 [.small 2, .small 3, .small 41, .small 73]]], .lucas 2457631291 3 [.small 2, .small 3, .small 5, .lucas 1663 3 [.small 2, .small 3, .small 277], .lucas 49261 2 [.small 2, .small 3, .small 5, .small 821]], .lucas 2457630029 3 [.small 2, .small 7, .small 31, .small 227, .lucas 12473 3 [.small 2, .lucas 1559 19 [.small 2, .small 19, .small 41]]]]⟩,
-  ⟨641, 761, [.small 761, .lucas 77681 3 [.small 2, .small 5, .small 971], .lucas 76159 3 [.small 2, .small 3, .lucas 4231 3 [.small 2, .small 3, .small 5, .small 47]], .lucas 91961 15 [.small 2, .small 5, .small 11, .small 19], .lucas 90679 3 [.small 2, .small 3, .small 7, .small 17, .small 127]]⟩,
-  ⟨643, 39619, [.lucas 39619 2 [.small 2, .small 3, .small 31, .small 71], .lucas 25101187 2 [.small 2, .small 3, .small 11, .small 277, .lucas 1373 2 [.small 2, .small 7]], .lucas 25021949 2 [.small 2, .small 7, .lucas 127663 3 [.small 2, .small 3, .lucas 21277 6 [.small 2, .small 3, .small 197]]], .lucas 1544190787 2 [.small 2, .small 3, .small 31, .small 71, .lucas 38977 5 [.small 2, .small 3, .small 7, .small 29]], .lucas 1544189501 2 [.small 2, .small 5, .small 7, .small 283, .lucas 1559 19 [.small 2, .small 19, .small 41]]]⟩,
-  ⟨647, 26777, [.lucas 26777 3 [.small 2, .lucas 3347 2 [.small 2, .small 7, .small 239]], .lucas 16932887 5 [.small 2, .lucas 8466443 2 [.small 2, .small 17, .small 43, .lucas 5791 6 [.small 2, .small 3, .small 5, .small 193]]], .lucas 16879333 2 [.small 2, .small 3, .small 23, .lucas 2659 2 [.small 2, .small 3, .small 443]], .lucas 699683657 3 [.small 2, .small 7, .lucas 3347 2 [.small 2, .small 7, .small 239], .lucas 3733 2 [.small 2, .small 3, .small 311]], .lucas 699682363 2 [.small 2, .small 3, .small 17, .small 29, .small 53, .lucas 4463 5 [.small 2, .small 23, .small 97]]]⟩,
-  ⟨653, 51539, [.lucas 51539 2 [.small 2, .small 73, .small 353], .lucas 33280097 3 [.small 2, .small 19, .small 127, .small 431], .lucas 33177019 2 [.small 2, .small 3, .small 7, .small 47], .lucas 2622614207 5 [.small 2, .small 73, .small 151, .small 337, .small 353], .lucas 2622612901 2 [.small 2, .small 3, .small 5, .small 859, .lucas 10177 7 [.small 2, .small 3, .small 53]]]⟩,
-  ⟨659, 20183, [.lucas 20183 5 [.small 2, .lucas 10091 2 [.small 2, .small 5, .small 1009]], .lucas 12886499 2 [.small 2, .small 29, .small 43, .lucas 5167 6 [.small 2, .small 3, .small 7, .small 41]], .lucas 12846133 2 [.small 2, .small 3, .small 13, .lucas 27449 3 [.small 2, .small 47, .small 73]], .lucas 394053551 13 [.small 2, .small 5, .small 11, .small 71, .lucas 10091 2 [.small 2, .small 5, .small 1009]], .lucas 394052233 5 [.small 2, .small 3, .small 7, .small 29, .lucas 2789 2 [.small 2, .small 17, .small 41]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence11 : Evidence 607 54 10 group11 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group12 : List Row := [
-  ⟨661, 10957, [.lucas 10957 5 [.small 2, .small 3, .small 11, .small 83], .lucas 6816613 2 [.small 2, .small 3, .small 11, .small 113, .small 457], .lucas 6794699 2 [.small 2, .small 149, .small 151], .lucas 112813933 5 [.small 2, .small 3, .small 7, .small 11, .small 83, .lucas 1471 6 [.small 2, .small 3, .small 5, .small 7]], .lucas 112812611 2 [.small 2, .small 5, .small 29, .small 71, .lucas 5479 3 [.small 2, .small 3, .small 11, .small 83]]]⟩,
-  ⟨673, 6733, [.lucas 6733 2 [.small 2, .small 3, .small 11, .small 17], .lucas 4085113 5 [.small 2, .small 3, .lucas 170213 2 [.small 2, .small 7, .lucas 6079 17 [.small 2, .small 3, .small 1013]]], .lucas 4071647 5 [.small 2, .lucas 2035823 5 [.small 2, .small 23, .lucas 44257 5 [.small 2, .small 3, .small 461]]], .lucas 40802653 2 [.small 2, .small 3, .small 11, .small 17, .small 19, .small 29], .lucas 40801307 2 [.small 2, .small 7, .small 13, .small 37, .small 73, .small 83]]⟩,
-  ⟨677, 1301, [.lucas 1301 2 [.small 2, .small 5, .small 13], .lucas 423749 2 [.small 2, .small 13, .small 29, .small 281], .lucas 421147 2 [.small 2, .small 3, .small 11, .small 709], .lucas 812501 2 [.small 2, .small 5, .small 13], .lucas 811147 3 [.small 2, .small 3, .small 7, .small 31, .small 89]]⟩,
-  ⟨683, 1433, [.lucas 1433 3 [.small 2, .small 179], .lucas 513683 5 [.small 2, .small 13, .small 23, .small 859], .lucas 510817 5 [.small 2, .small 3, .small 17, .small 313], .lucas 1075433 3 [.small 2, .small 179, .small 751], .lucas 1074067 3 [.small 2, .small 3, .small 7, .small 107, .small 239]]⟩,
-  ⟨691, 7669, [.lucas 7669 2 [.small 2, .small 3, .small 71], .lucas 4829467 5 [.small 2, .small 3, .small 53, .lucas 15187 2 [.small 2, .small 3, .lucas 2531 2 [.small 2, .small 5, .small 11, .small 23]]], .lucas 4814129 3 [.small 2, .small 11, .small 17, .lucas 1609 7 [.small 2, .small 3, .small 67]], .lucas 53514973 2 [.small 2, .small 3, .small 7, .small 71, .small 997], .lucas 53513591 34 [.small 2, .small 5, .small 13, .small 59, .lucas 6977 3 [.small 2, .small 109]]]⟩,
-  ⟨701, 2351, [.lucas 2351 13 [.small 2, .small 5, .small 47], .lucas 1159001 3 [.small 2, .small 5, .small 19, .small 61], .lucas 1154299 3 [.small 2, .small 3, .lucas 192383 5 [.small 2, .small 43, .lucas 2237 2 [.small 2, .small 13, .small 43]]], .lucas 3879851 2 [.small 2, .small 5, .small 13, .small 47, .small 127], .lucas 3878449 29 [.small 2, .small 3, .small 7, .small 17, .small 97]]⟩,
-  ⟨709, 8389, [.lucas 8389 6 [.small 2, .small 3, .small 233], .lucas 5453509 2 [.small 2, .small 3, .small 29, .lucas 15671 13 [.small 2, .small 5, .lucas 1567 3 [.small 2, .small 3, .small 29]]], .lucas 5436731 6 [.small 2, .small 5, .small 13, .lucas 3217 5 [.small 2, .small 3, .small 67]], .lucas 64428229 2 [.small 2, .small 3, .small 233, .lucas 7681 17 [.small 2, .small 3, .small 5]], .lucas 64426811 2 [.small 2, .small 5, .small 7, .small 839, .lucas 1097 3 [.small 2, .small 137]]]⟩,
-  ⟨719, 809, [.small 809, .lucas 65519 11 [.small 2, .small 17, .small 41, .small 47], .lucas 63901 7 [.small 2, .small 3, .small 5, .small 71], .lucas 73529 3 [.small 2, .small 7, .small 13, .small 101], .lucas 72091 2 [.small 2, .small 3, .small 5, .small 89]]⟩,
-  ⟨727, 34327, [.lucas 34327 5 [.small 2, .small 3, .lucas 1907 2 [.small 2, .small 953]], .lucas 24461527 3 [.small 2, .small 3, .small 47, .lucas 86743 3 [.small 2, .small 3, .small 61, .small 79]], .lucas 24392873 6 [.small 2, .small 7, .small 103, .lucas 4229 2 [.small 2, .small 7, .small 151]], .lucas 1153387927 3 [.small 2, .small 3, .lucas 1907 2 [.small 2, .small 953], .lucas 33601 29 [.small 2, .small 3, .small 5, .small 7]], .lucas 1153386473 3 [.small 2, .small 7, .small 613, .lucas 33599 11 [.small 2, .small 107, .small 157]]]⟩,
-  ⟨733, 853, [.small 853, .lucas 88813 5 [.small 2, .small 3, .lucas 2467 2 [.small 2, .small 3, .small 137]], .lucas 87107 2 [.small 2, .small 97, .small 449], .lucas 103093 2 [.small 2, .small 3, .small 11, .small 71], .lucas 101627 2 [.small 2, .small 7, .small 17, .small 61]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence12 : Evidence 661 78 10 group12 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group13 : List Row := [
-  ⟨739, 2671, [.lucas 2671 7 [.small 2, .small 3, .small 5, .small 89], .lucas 1430419 2 [.small 2, .small 3, .small 11, .lucas 21673 10 [.small 2, .small 3, .small 7, .small 43]], .lucas 1425077 2 [.small 2, .small 17, .small 19, .lucas 1103 5 [.small 2, .small 19, .small 29]], .lucas 5161111 3 [.small 2, .small 3, .small 5, .small 89, .lucas 1933 5 [.small 2, .small 3, .small 7, .small 23]], .lucas 5159633 3 [.small 2, .small 167, .lucas 1931 2 [.small 2, .small 5, .small 193]]]⟩,
-  ⟨743, 371513, [.lucas 371513 3 [.small 2, .lucas 46439 7 [.small 2, .small 7, .small 31, .small 107]], .lucas 275853623 5 [.small 2, .small 11, .small 47, .small 79, .small 307], .lucas 275110597 5 [.small 2, .small 3, .lucas 7641961 7 [.small 2, .small 3, .small 5, .small 43, .lucas 1481 3 [.small 2, .small 5, .small 37]]], .lucas 137745875753 3 [.small 2, .small 101, .lucas 3671 13 [.small 2, .small 5, .small 367], .lucas 46439 7 [.small 2, .small 7, .small 31, .small 107]], .lucas 137745874267 11 [.small 2, .small 3, .small 7, .small 11, .small 13, .small 433, .lucas 52967 5 [.small 2, .small 71, .small 373]]]⟩,
-  ⟨751, 2269, [.lucas 2269 2 [.small 2, .small 3, .small 7], .lucas 1142287 5 [.small 2, .small 3, .small 61, .lucas 3121 7 [.small 2, .small 3, .small 5, .small 13]], .lucas 1137749 2 [.small 2, .small 461, .small 617], .lucas 3445093 5 [.small 2, .small 3, .small 7, .small 31], .lucas 3443591 17 [.small 2, .small 5, .small 37, .small 41, .small 227]]⟩,
-  ⟨757, 8647, [.lucas 8647 3 [.small 2, .small 3, .small 11, .small 131], .lucas 5981377 5 [.small 2, .small 3, .lucas 31153 10 [.small 2, .small 3, .small 11, .small 59]], .lucas 5964083 2 [.small 2, .small 29, .lucas 102829 2 [.small 2, .small 3, .small 11, .small 19, .small 41]], .lucas 68225587 26 [.small 2, .small 3, .small 11, .small 13, .small 131, .small 607], .lucas 68224073 3 [.small 2, .small 7, .small 23, .small 47]]⟩,
-  ⟨761, 33311, [.lucas 33311 11 [.small 2, .small 5, .lucas 3331 3 [.small 2, .small 3, .small 5, .small 37]], .lucas 24803861 2 [.small 2, .small 5, .lucas 1240193 3 [.small 2, .lucas 9689 3 [.small 2, .small 7, .small 173]]], .lucas 24737239 13 [.small 2, .small 3, .small 37, .lucas 4127 5 [.small 2, .lucas 2063 5 [.small 2, .lucas 1031 14 [.small 2, .small 5, .small 103]]]], .lucas 1084273811 6 [.small 2, .small 5, .small 43, .small 757, .lucas 3331 3 [.small 2, .small 3, .small 5, .small 37]], .lucas 1084272289 58 [.small 2, .small 3, .small 11, .small 269, .small 347]]⟩,
-  ⟨769, 24109, [.lucas 24109 2 [.small 2, .small 3, .small 7, .small 41], .lucas 17972569 11 [.small 2, .small 3, .small 23, .lucas 10853 2 [.small 2, .lucas 2713 5 [.small 2, .small 3, .small 113]]], .lucas 17924351 7 [.small 2, .small 5, .lucas 358487 5 [.small 2, .lucas 179243 2 [.small 2, .small 7, .small 31, .small 59]]], .lucas 562704829 6 [.small 2, .small 3, .small 7, .small 17, .small 41, .lucas 1373 2 [.small 2, .small 7]], .lucas 562703291 10 [.small 2, .small 5, .lucas 2411 6 [.small 2, .small 5, .small 241], .lucas 23339 2 [.small 2, .small 7, .lucas 1667 2 [.small 2, .small 7, .small 17]]]]⟩,
-  ⟨773, 8039, [.lucas 8039 11 [.small 2, .lucas 4019 2 [.small 2, .small 7, .small 41]], .lucas 5624657 3 [.small 2, .small 419, .small 839], .lucas 5608579 2 [.small 2, .small 3, .lucas 934763 6 [.small 2, .small 17, .small 19, .lucas 1447 3 [.small 2, .small 3, .small 241]]], .lucas 58412147 2 [.small 2, .small 13, .small 43, .lucas 4019 2 [.small 2, .small 7, .small 41]], .lucas 58410601 19 [.small 2, .small 3, .small 5, .small 67, .lucas 1453 2 [.small 2, .small 3, .small 11]]]⟩,
-  ⟨787, 15451, [.lucas 15451 3 [.small 2, .small 3, .small 5, .small 103], .lucas 11556019 2 [.small 2, .small 3, .small 401, .lucas 1601 3 [.small 2, .small 5]], .lucas 11525117 2 [.small 2, .small 17, .small 23, .lucas 7369 7 [.small 2, .small 3, .small 307]], .lucas 226574251 2 [.small 2, .small 3, .small 5, .small 7, .small 103, .small 419], .lucas 226572677 2 [.small 2, .small 11, .small 31, .small 43, .lucas 3863 5 [.small 2, .lucas 1931 2 [.small 2, .small 5, .small 193]]]]⟩,
-  ⟨797, 37847, [.lucas 37847 5 [.small 2, .small 127, .small 149], .lucas 29566697 3 [.small 2, .small 461, .lucas 8017 5 [.small 2, .small 3, .small 167]], .lucas 29491003 3 [.small 2, .small 3, .small 19, .small 53, .lucas 1627 3 [.small 2, .small 3, .small 271]], .lucas 1402232147 2 [.small 2, .small 7, .small 67, .small 79, .small 127, .small 149], .lucas 1402230553 5 [.small 2, .small 3, .small 19, .small 83, .lucas 37049 6 [.small 2, .small 11, .small 421]]]⟩,
-  ⟨809, 617873, [.lucas 617873 3 [.small 2, .small 23, .small 73], .lucas 499822649 3 [.small 2, .small 13, .small 53, .lucas 90679 3 [.small 2, .small 3, .small 7, .small 17, .small 127]], .lucas 498586903 3 [.small 2, .small 3, .small 11, .small 251, .lucas 30097 10 [.small 2, .small 3, .small 11, .small 19]], .lucas 381267185681 3 [.small 2, .small 5, .small 23, .small 73, .small 167, .small 739], .lucas 381267184063 3 [.small 2, .small 3, .small 19, .small 29, .small 47, .small 53, .small 67, .small 691]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence13 : Evidence 739 72 10 group13 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group14 : List Row := [
-  ⟨811, 1231, [.lucas 1231 3 [.small 2, .small 3, .small 5, .small 41], .lucas 341851 2 [.small 2, .small 3, .small 5, .small 43, .small 53], .lucas 339389 10 [.small 2, .small 7, .small 17, .small 23, .small 31], .lucas 517831 12 [.small 2, .small 3, .small 5, .small 41, .small 421], .lucas 516209 3 [.small 2, .small 7, .small 11, .small 419]]⟩,
-  ⟨821, 8627, [.lucas 8627 2 [.small 2, .small 19, .small 227], .lucas 6417353 3 [.small 2, .small 29, .small 139, .small 199], .lucas 6400099 2 [.small 2, .small 3, .small 107, .lucas 3323 2 [.small 2, .small 11, .small 151]], .lucas 67343183 5 [.small 2, .small 19, .small 37, .small 211, .small 227], .lucas 67341541 6 [.small 2, .small 3, .small 5, .small 7, .small 223, .small 719]]⟩,
-  ⟨823, 53149, [.lucas 53149 6 [.small 2, .small 3, .small 43, .small 103], .lucas 43117447 3 [.small 2, .small 3, .small 151, .lucas 47591 11 [.small 2, .small 5, .lucas 4759 3 [.small 2, .small 3, .small 13, .small 61]]], .lucas 43011149 2 [.small 2, .lucas 10752787 3 [.small 2, .small 3, .small 11, .lucas 4937 3 [.small 2, .small 617]]], .lucas 2781075397 2 [.small 2, .small 3, .small 11, .small 43, .small 67, .small 71, .small 103], .lucas 2781073751 11 [.small 2, .small 5, .small 7, .small 13, .small 23, .lucas 1063 3 [.small 2, .small 3, .small 59]]]⟩,
-  ⟨827, 59387, [.lucas 59387 2 [.small 2, .small 23, .lucas 1291 2 [.small 2, .small 3, .small 5, .small 43]], .lucas 48488507 2 [.small 2, .small 11, .lucas 2204023 3 [.small 2, .small 3, .small 101, .lucas 3637 2 [.small 2, .small 3, .small 101]]], .lucas 48369733 2 [.small 2, .small 3, .lucas 1499 2 [.small 2, .small 7, .small 107], .lucas 2689 19 [.small 2, .small 3, .small 7]], .lucas 3477703547 2 [.small 2, .small 23, .small 157, .small 373, .lucas 1291 2 [.small 2, .small 3, .small 5, .small 43]], .lucas 3477701893 2 [.small 2, .small 3, .small 7, .small 31, .small 101, .lucas 1889 3 [.small 2, .small 59]]]⟩,
-  ⟨829, 1291, [.lucas 1291 2 [.small 2, .small 3, .small 5, .small 43], .lucas 384289 14 [.small 2, .small 3, .lucas 4003 2 [.small 2, .small 3, .small 23, .small 29]], .lucas 381707 2 [.small 2, .small 13, .small 53, .small 277], .lucas 597271 3 [.small 2, .small 3, .small 5, .small 43, .small 463], .lucas 595613 2 [.small 2, .small 17, .small 19, .small 461]]⟩,
-  ⟨839, 1601, [.lucas 1601 3 [.small 2, .small 5], .lucas 640919 11 [.small 2, .small 23, .lucas 13933 2 [.small 2, .small 3, .small 43]], .lucas 637717 2 [.small 2, .small 3, .small 19, .lucas 2797 2 [.small 2, .small 3, .small 233]], .lucas 1220801 3 [.small 2, .small 5, .small 7, .small 109], .lucas 1219123 2 [.small 2, .small 3, .small 89, .small 761]]⟩,
-  ⟨853, 9343, [.lucas 9343 5 [.small 2, .small 3, .small 173], .lucas 7251313 10 [.small 2, .small 3, .small 19, .lucas 7951 6 [.small 2, .small 3, .small 5, .small 53]], .lucas 7232627 2 [.small 2, .small 23, .lucas 157231 3 [.small 2, .small 3, .small 5, .lucas 1747 2 [.small 2, .small 3, .small 97]]], .lucas 79322923 2 [.small 2, .small 3, .small 7, .small 173, .lucas 1213 2 [.small 2, .small 3, .small 101]], .lucas 79321217 5 [.small 2, .small 13, .small 73, .small 653]]⟩,
-  ⟨857, 1571, [.lucas 1571 2 [.small 2, .small 5, .small 157], .lucas 613469 2 [.small 2, .small 103, .lucas 1489 14 [.small 2, .small 3, .small 31]], .lucas 610327 6 [.small 2, .small 3, .small 41, .small 827], .lucas 1122551 17 [.small 2, .small 5, .small 11, .small 13, .small 157], .lucas 1120837 6 [.small 2, .small 3, .small 23, .small 31, .small 131]]⟩,
-  ⟨859, 4363, [.lucas 4363 2 [.small 2, .small 3, .small 727], .lucas 3014299 2 [.small 2, .small 3, .small 7, .small 47, .small 509], .lucas 3005573 2 [.small 2, .small 19, .small 71, .small 557], .lucas 15288811 2 [.small 2, .small 3, .small 5, .small 701, .small 727], .lucas 15287093 2 [.small 2, .small 31, .small 113, .lucas 1091 2 [.small 2, .small 5, .small 109]]]⟩,
-  ⟨863, 4229, [.lucas 4229 2 [.small 2, .small 7, .small 151], .lucas 2909087 5 [.small 2, .small 23, .lucas 63241 7 [.small 2, .small 3, .small 5, .small 17, .small 31]], .lucas 2900629 6 [.small 2, .small 3, .small 197, .small 409], .lucas 14235677 2 [.small 2, .small 7, .small 13, .small 37, .small 151], .lucas 14233951 6 [.small 2, .small 3, .small 5, .small 47, .small 673]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence14 : Evidence 811 66 10 group14 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group15 : List Row := [
-  ⟨877, 1597, [.lucas 1597 11 [.small 2, .small 3, .small 7, .small 19], .lucas 633037 6 [.small 2, .small 3, .small 71, .small 743], .lucas 629843 5 [.small 2, .small 41, .lucas 7681 17 [.small 2, .small 3, .small 5]], .lucas 1150717 2 [.small 2, .small 3, .small 7, .small 19, .small 103], .lucas 1148963 2 [.small 2, .small 17, .small 47, .small 719]]⟩,
-  ⟨881, 2819, [.lucas 2819 2 [.small 2, .lucas 1409 3 [.small 2, .small 11]], .lucas 1710197 2 [.small 2, .small 43, .small 61, .small 163], .lucas 1704559 6 [.small 2, .small 3, .lucas 284093 2 [.small 2, .lucas 71023 6 [.small 2, .small 3, .small 7, .small 19, .small 89]]], .lucas 5464103 5 [.small 2, .small 7, .small 277, .lucas 1409 3 [.small 2, .small 11]], .lucas 5462341 2 [.small 2, .small 3, .small 5, .small 13, .small 47, .small 149]]⟩,
-  ⟨883, 4363, [.lucas 4363 2 [.small 2, .small 3, .small 727], .lucas 3077203 2 [.small 2, .small 3, .small 19, .lucas 26993 3 [.small 2, .small 7, .small 241]], .lucas 3068477 2 [.small 2, .small 23, .lucas 33353 3 [.small 2, .small 11, .small 379]], .lucas 15184123 2 [.small 2, .small 3, .small 59, .small 727], .lucas 15182357 2 [.small 2, .small 7, .small 71, .lucas 1091 2 [.small 2, .small 5, .small 109]]]⟩,
-  ⟨887, 1997, [.lucas 1997 2 [.small 2, .small 499], .lucas 986567 7 [.small 2, .small 7, .lucas 10067 2 [.small 2, .small 7, .small 719]], .lucas 982573 6 [.small 2, .small 3, .small 37, .lucas 2213 2 [.small 2, .small 7, .small 79]], .lucas 2217557 2 [.small 2, .small 11, .small 101, .small 499], .lucas 2215783 3 [.small 2, .small 3, .small 37, .lucas 1109 2 [.small 2, .small 277]]]⟩,
-  ⟨907, 20641, [.lucas 20641 7 [.small 2, .small 3, .small 5, .small 43], .lucas 17919379 2 [.small 2, .small 3, .small 41, .lucas 24281 3 [.small 2, .small 5, .small 607]], .lucas 17878097 3 [.small 2, .small 821, .lucas 1361 3 [.small 2, .small 5, .small 17]], .lucas 407330401 17 [.small 2, .small 3, .small 5, .small 43, .lucas 3947 2 [.small 2, .lucas 1973 2 [.small 2, .small 17, .small 29]]], .lucas 407328587 2 [.small 2, .small 7, .lucas 2819 2 [.small 2, .lucas 1409 3 [.small 2, .small 11]], .lucas 10321 7 [.small 2, .small 3, .small 5, .small 43]]]⟩,
-  ⟨911, 4397, [.lucas 4397 2 [.small 2, .small 7, .small 157], .lucas 3180143 5 [.small 2, .small 7, .lucas 227153 3 [.small 2, .lucas 14197 11 [.small 2, .small 3, .small 7, .small 13]]], .lucas 3171349 6 [.small 2, .small 3, .lucas 88093 2 [.small 2, .small 3, .lucas 2447 5 [.small 2, .lucas 1223 5 [.small 2, .small 13, .small 47]]]], .lucas 15328853 2 [.small 2, .small 7, .small 11, .small 157, .small 317], .lucas 15327031 3 [.small 2, .small 3, .small 5, .small 17, .small 41, .small 733]]⟩,
-  ⟨919, 32839, [.lucas 32839 6 [.small 2, .small 3, .small 13, .small 421], .lucas 29367319 3 [.small 2, .small 3, .small 131, .lucas 37363 3 [.small 2, .small 3, .small 13, .small 479]], .lucas 29301641 6 [.small 2, .small 5, .lucas 732541 10 [.small 2, .small 3, .small 5, .small 29, .small 421]], .lucas 1048221799 6 [.small 2, .small 3, .small 13, .small 137, .small 233, .small 421], .lucas 1048219961 3 [.small 2, .small 5, .small 59, .small 541, .small 821]]⟩,
-  ⟨929, 21341, [.lucas 21341 2 [.small 2, .small 5, .small 11, .small 97], .lucas 18984089 3 [.small 2, .small 73, .lucas 32507 2 [.small 2, .lucas 16253 2 [.small 2, .small 17, .small 239]]], .lucas 18941407 5 [.small 2, .small 3, .small 11, .small 193, .lucas 1487 5 [.small 2, .small 743]], .lucas 435613421 2 [.small 2, .small 5, .small 11, .small 97, .small 137, .small 149], .lucas 435611563 2 [.small 2, .small 3, .lucas 3557 2 [.small 2, .small 7, .small 127], .lucas 20411 6 [.small 2, .small 5, .small 13, .small 157]]]⟩,
-  ⟨937, 3331, [.lucas 3331 3 [.small 2, .small 3, .small 5, .small 37], .lucas 2246509 2 [.small 2, .small 3, .small 11, .small 31, .small 61], .lucas 2239847 5 [.small 2, .small 7, .small 139, .lucas 1151 17 [.small 2, .small 5, .small 23]], .lucas 7975351 13 [.small 2, .small 3, .small 5, .small 37, .small 479], .lucas 7973477 2 [.small 2, .small 7, .small 17, .lucas 2393 3 [.small 2, .small 13, .small 23]]]⟩,
-  ⟨941, 83471, [.lucas 83471 11 [.small 2, .small 5, .small 17, .small 491], .lucas 77744201 3 [.small 2, .small 5, .small 19, .small 41, .small 499], .lucas 77577259 3 [.small 2, .small 3, .small 11, .lucas 1175413 2 [.small 2, .small 3, .small 7, .lucas 1999 3 [.small 2, .small 3, .small 37]]], .lucas 6888862571 2 [.small 2, .small 5, .small 17, .small 491, .lucas 82531 3 [.small 2, .small 3, .small 5, .small 7, .small 131]], .lucas 6888860689 11 [.small 2, .small 3, .small 37, .small 47, .lucas 82529 3 [.small 2, .lucas 2579 2 [.small 2, .lucas 1289 6 [.small 2, .small 7, .small 23]]]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence15 : Evidence 877 70 10 group15 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group16 : List Row := [
-  ⟨947, 1877, [.lucas 1877 2 [.small 2, .small 7, .small 67], .lucas 882587 2 [.small 2, .small 29, .lucas 15217 10 [.small 2, .small 3, .small 317]], .lucas 878833 11 [.small 2, .small 3, .small 17, .small 359], .lucas 1746557 2 [.small 2, .small 7, .small 19, .small 67], .lucas 1744663 5 [.small 2, .small 3, .small 313, .small 929]]⟩,
-  ⟨953, 124433, [.lucas 124433 6 [.small 2, .small 7, .small 11, .small 101], .lucas 117800873 5 [.small 2, .small 7, .small 41, .lucas 51307 5 [.small 2, .small 3, .small 17, .small 503]], .lucas 117552007 5 [.small 2, .small 3, .small 11, .small 13, .lucas 1171 2 [.small 2, .small 3, .small 5, .small 13]], .lucas 15364987793 6 [.small 2, .small 7, .small 11, .small 19, .small 67, .small 97, .small 101], .lucas 15364985887 3 [.small 2, .small 3, .small 31, .small 223, .lucas 123479 11 [.small 2, .small 107, .small 577]]]⟩,
-  ⟨967, 1021, [.small 1021, .lucas 53239 3 [.small 2, .small 3, .small 19, .small 467], .lucas 51197 2 [.small 2, .lucas 12799 13 [.small 2, .small 3, .small 79]], .lucas 56101 7 [.small 2, .small 3, .small 5, .small 11, .small 17], .lucas 54167 5 [.small 2, .small 7, .small 53, .small 73]]⟩,
-  ⟨971, 2939, [.lucas 2939 2 [.small 2, .small 13, .small 113], .lucas 1913867 2 [.small 2, .small 421, .lucas 2273 3 [.small 2, .small 71]], .lucas 1907989 2 [.small 2, .small 3, .small 23, .small 31, .small 223], .lucas 5784923 2 [.small 2, .small 11, .small 13, .small 113, .small 179], .lucas 5782981 2 [.small 2, .small 3, .small 5, .small 7, .small 281]]⟩,
-  ⟨977, 5051, [.lucas 5051 2 [.small 2, .small 5, .small 101], .lucas 3985349 2 [.small 2, .small 23, .lucas 43319 11 [.small 2, .small 11, .small 179]], .lucas 3975247 3 [.small 2, .small 3, .small 11, .small 17, .lucas 1181 7 [.small 2, .small 5, .small 59]], .lucas 20578751 7 [.small 2, .small 5, .small 101, .small 163], .lucas 20576797 2 [.small 2, .small 3, .small 421, .lucas 4073 3 [.small 2, .small 509]]]⟩,
-  ⟨983, 9173, [.lucas 9173 2 [.small 2, .lucas 2293 2 [.small 2, .small 3, .small 191]], .lucas 8059943 5 [.small 2, .small 11, .small 443, .small 827], .lucas 8041597 6 [.small 2, .small 3, .small 313, .lucas 2141 2 [.small 2, .small 5, .small 107]], .lucas 75127853 2 [.small 2, .lucas 2293 2 [.small 2, .small 3, .small 191], .lucas 8191 17 [.small 2, .small 3, .small 5, .small 7, .small 13]], .lucas 75125887 3 [.small 2, .small 3, .small 11, .small 19, .small 139, .small 431]]⟩,
-  ⟨991, 3967, [.lucas 3967 6 [.small 2, .small 3, .small 661], .lucas 2953183 17 [.small 2, .small 3, .small 331, .lucas 1487 5 [.small 2, .small 743]], .lucas 2945249 3 [.small 2, .small 31, .lucas 2969 3 [.small 2, .small 7, .small 53]], .lucas 11806783 3 [.small 2, .small 3, .small 13, .small 229, .small 661], .lucas 11804801 3 [.small 2, .small 5, .small 7, .small 17, .small 31]]⟩,
-  ⟨997, 1171, [.lucas 1171 2 [.small 2, .small 3, .small 5, .small 13], .lucas 174649 7 [.small 2, .small 3, .small 19, .small 383], .lucas 172307 2 [.small 2, .small 101, .small 853], .lucas 204751 3 [.small 2, .small 3, .small 5, .small 7, .small 13], .lucas 202757 2 [.small 2, .small 173, .small 293]]⟩,
-  ⟨1009, 1471, [.lucas 1471 6 [.small 2, .small 3, .small 5, .small 7], .lucas 467629 2 [.small 2, .small 3, .small 7, .small 19, .small 293], .lucas 464687 5 [.small 2, .small 283, .small 821], .lucas 680611 3 [.small 2, .small 3, .small 5, .small 7, .small 463], .lucas 678593 3 [.small 2, .small 23, .small 461]]⟩,
-  ⟨1013, 2729, [.lucas 2729 3 [.small 2, .small 11, .small 31], .lucas 1741037 2 [.small 2, .small 11, .lucas 39569 3 [.small 2, .lucas 2473 5 [.small 2, .small 3, .small 103]]], .lucas 1735579 2 [.small 2, .small 3, .small 13, .lucas 7417 5 [.small 2, .small 3, .small 103]], .lucas 4683977 3 [.small 2, .small 11, .small 17, .small 31, .small 101], .lucas 4681951 12 [.small 2, .small 3, .small 5, .small 7, .small 13]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence16 : Evidence 947 72 10 group16 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group17 : List Row := [
-  ⟨1019, 2063, [.lucas 2063 5 [.small 2, .lucas 1031 14 [.small 2, .small 5, .small 103]], .lucas 1065899 2 [.small 2, .lucas 532949 2 [.small 2, .small 13, .small 37, .small 277]], .lucas 1061773 2 [.small 2, .small 3, .small 23, .lucas 3847 5 [.small 2, .small 3, .small 641]], .lucas 2154791 7 [.small 2, .small 5, .small 11, .small 19, .lucas 1031 14 [.small 2, .small 5, .small 103]], .lucas 2152753 15 [.small 2, .small 3, .small 7, .small 43, .small 149]]⟩,
-  ⟨1021, 2521, [.lucas 2521 17 [.small 2, .small 3, .small 5, .small 7], .lucas 1534021 6 [.small 2, .small 3, .small 5, .small 37, .small 691], .lucas 1528979 2 [.small 2, .small 11, .lucas 69499 3 [.small 2, .small 3, .small 11, .small 13]], .lucas 3782521 44 [.small 2, .small 3, .small 5, .small 7, .small 19, .small 79], .lucas 3780479 29 [.small 2, .small 13, .small 97, .lucas 1499 2 [.small 2, .small 7, .small 107]]]⟩,
-  ⟨1031, 7001, [.lucas 7001 3 [.small 2, .small 5, .small 7], .lucas 6162071 11 [.small 2, .small 5, .lucas 616207 3 [.small 2, .small 3, .lucas 102701 2 [.small 2, .small 5, .small 13, .small 79]]], .lucas 6148069 10 [.small 2, .small 3, .small 37, .small 61, .small 227], .lucas 41797001 3 [.small 2, .small 5, .small 7, .small 853], .lucas 41794939 2 [.small 2, .small 3, .small 47, .small 127, .small 389]]⟩,
-  ⟨1033, 125269, [.lucas 125269 2 [.small 2, .small 3, .small 11, .small 13, .small 73], .lucas 128461057 5 [.small 2, .small 3, .lucas 167267 2 [.small 2, .small 11, .lucas 7603 2 [.small 2, .small 3, .small 7, .small 181]]], .lucas 128210519 13 [.small 2, .small 19, .lucas 3373961 6 [.small 2, .small 5, .lucas 84349 2 [.small 2, .small 3, .small 11, .small 71]]], .lucas 15562920517 6 [.small 2, .small 3, .small 11, .small 13, .small 73, .small 283, .small 439], .lucas 15562918451 2 [.small 2, .small 5, .lucas 12527 5 [.small 2, .lucas 6263 5 [.small 2, .small 31, .small 101]], .lucas 24847 3 [.small 2, .small 3, .small 41, .small 101]]]⟩,
-  ⟨1039, 12511, [.lucas 12511 3 [.small 2, .small 3, .small 5, .small 139], .lucas 11931919 15 [.small 2, .small 3, .lucas 1988653 5 [.small 2, .small 3, .lucas 165721 14 [.small 2, .small 3, .small 5, .lucas 1381 2 [.small 2, .small 3, .small 5, .small 23]]]], .lucas 11906897 3 [.small 2, .small 37, .lucas 20113 10 [.small 2, .small 3, .small 419]], .lucas 143527231 7 [.small 2, .small 3, .small 5, .small 7, .small 11, .small 139, .small 149], .lucas 143525153 3 [.small 2, .small 17, .small 23, .lucas 11471 11 [.small 2, .small 5, .small 31, .small 37]]]⟩,
-  ⟨1049, 24989, [.lucas 24989 2 [.small 2, .lucas 6247 5 [.small 2, .small 3, .small 347]], .lucas 25138049 7 [.small 2, .small 13, .lucas 15107 2 [.small 2, .small 7, .small 13, .small 83]], .lucas 25088071 3 [.small 2, .small 3, .small 5, .small 7, .small 193, .small 619], .lucas 598237709 2 [.small 2, .small 89, .small 269, .lucas 6247 5 [.small 2, .small 3, .small 347]], .lucas 598235611 2 [.small 2, .small 3, .small 5, .small 7, .small 17, .small 37, .small 647]]⟩,
-  ⟨1051, 42169, [.lucas 42169 11 [.small 2, .small 3, .small 7, .small 251], .lucas 43257187 3 [.small 2, .small 3, .small 7, .small 19, .small 317], .lucas 43172849 3 [.small 2, .lucas 2698303 3 [.small 2, .small 3, .small 31, .small 89, .small 163]], .lucas 1733905993 5 [.small 2, .small 3, .small 7, .small 13, .small 251, .lucas 3163 3 [.small 2, .small 3, .small 17, .small 31]], .lucas 1733903891 2 [.small 2, .small 5, .lucas 4217 3 [.small 2, .small 17, .small 31], .lucas 41117 2 [.small 2, .small 19, .small 541]]]⟩,
-  ⟨1061, 77291, [.lucas 77291 2 [.small 2, .small 5, .small 59, .small 131], .lucas 80957321 3 [.small 2, .small 5, .small 569, .lucas 3557 2 [.small 2, .small 7, .small 127]], .lucas 80802739 2 [.small 2, .small 3, .small 1009, .lucas 1483 2 [.small 2, .small 3, .small 13, .small 19]], .lucas 5891893991 7 [.small 2, .small 5, .small 59, .small 131, .lucas 76231 6 [.small 2, .small 3, .small 5, .small 7, .small 11]], .lucas 5891891869 2 [.small 2, .small 3, .small 19, .small 31, .small 113, .lucas 2459 2 [.small 2, .lucas 1229 2 [.small 2, .small 307]]]]⟩,
-  ⟨1063, 4549, [.lucas 4549 6 [.small 2, .small 3, .small 379], .lucas 3710167 3 [.small 2, .small 3, .lucas 618361 11 [.small 2, .small 3, .small 5, .lucas 5153 5 [.small 2, .small 7, .small 23]]], .lucas 3701069 2 [.small 2, .small 7, .small 23, .small 821], .lucas 15858877 5 [.small 2, .small 3, .small 11, .small 317, .small 379], .lucas 15856751 7 [.small 2, .small 5, .small 7, .small 13, .small 17, .small 41]]⟩,
-  ⟨1069, 10513, [.lucas 10513 7 [.small 2, .small 3, .small 73], .lucas 10106149 10 [.small 2, .small 3, .small 13, .lucas 64783 5 [.small 2, .small 3, .small 59, .small 61]], .lucas 10085123 2 [.small 2, .small 409, .lucas 12329 3 [.small 2, .small 23, .small 67]], .lucas 99285841 13 [.small 2, .small 3, .small 5, .small 73, .lucas 1889 3 [.small 2, .small 59]], .lucas 99283703 7 [.small 2, .small 7, .small 19, .small 71, .small 751]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence17 : Evidence 1019 68 10 group17 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group18 : List Row := [
-  ⟨1087, 16987, [.lucas 16987 3 [.small 2, .small 3, .small 19, .small 149], .lucas 17300287 7 [.small 2, .small 3, .small 71, .lucas 13537 7 [.small 2, .small 3, .small 47]], .lucas 17266313 3 [.small 2, .small 7, .lucas 308327 5 [.small 2, .small 31, .lucas 4973 2 [.small 2, .small 11, .small 113]]], .lucas 270094387 5 [.small 2, .small 3, .small 19, .small 149, .lucas 15901 10 [.small 2, .small 3, .small 5, .small 53]], .lucas 270092213 2 [.small 2, .small 13, .small 31, .small 137, .lucas 1223 5 [.small 2, .small 13, .small 47]]]⟩,
-  ⟨1091, 17477, [.lucas 17477 2 [.small 2, .small 17, .small 257], .lucas 17894603 2 [.small 2, .small 11, .small 53, .small 103, .small 149], .lucas 17859649 7 [.small 2, .small 3, .small 167, .small 557], .lucas 286379213 3 [.small 2, .small 7, .small 17, .small 257, .lucas 2341 7 [.small 2, .small 3, .small 5, .small 13]], .lucas 286377031 12 [.small 2, .small 3, .small 5, .small 29, .small 113, .small 971]]⟩,
-  ⟨1093, 18859, [.lucas 18859 2 [.small 2, .small 3, .small 7, .small 449], .lucas 19437097 5 [.small 2, .small 3, .small 7, .small 127, .small 911], .lucas 19399379 2 [.small 2, .small 53, .small 197, .small 929], .lucas 335050087 6 [.small 2, .small 3, .small 7, .small 109, .small 163, .small 449], .lucas 335047901 2 [.small 2, .small 5, .small 11, .small 17, .small 19, .small 23, .small 41]]⟩,
-  ⟨1097, 4517, [.lucas 4517 2 [.small 2, .lucas 1129 11 [.small 2, .small 3, .small 47]], .lucas 3756257 3 [.small 2, .small 7, .small 41, .small 409], .lucas 3747223 5 [.small 2, .small 3, .lucas 23131 3 [.small 2, .small 3, .small 5, .small 257]], .lucas 15449237 3 [.small 2, .small 11, .small 311, .lucas 1129 11 [.small 2, .small 3, .small 47]], .lucas 15447043 2 [.small 2, .small 3, .small 13, .small 251, .small 263]]⟩,
-  ⟨1103, 40289, [.lucas 40289 3 [.small 2, .lucas 1259 2 [.small 2, .small 17, .small 37]], .lucas 43262447 5 [.small 2, .small 223, .lucas 97001 3 [.small 2, .small 5, .small 97]], .lucas 43181869 2 [.small 2, .small 3, .small 443, .lucas 8123 2 [.small 2, .small 31, .small 131]], .lucas 1578765857 3 [.small 2, .small 149, .small 263, .lucas 1259 2 [.small 2, .small 17, .small 37]], .lucas 1578763651 2 [.small 2, .small 3, .small 5, .small 17, .small 79, .small 461]]⟩,
-  ⟨1109, 1451, [.lucas 1451 2 [.small 2, .small 5, .small 29], .lucas 380729 3 [.small 2, .lucas 47591 11 [.small 2, .small 5, .lucas 4759 3 [.small 2, .small 3, .small 13, .small 61]]], .lucas 377827 3 [.small 2, .small 3, .lucas 62971 10 [.small 2, .small 3, .small 5, .lucas 2099 2 [.small 2, .lucas 1049 3 [.small 2, .small 131]]]], .lucas 497351 38 [.small 2, .small 5, .small 7, .small 29], .lucas 495133 2 [.small 2, .small 3, .small 11, .small 31]]⟩,
-  ⟨1117, 2287, [.lucas 2287 19 [.small 2, .small 3, .small 127], .lucas 1309177 5 [.small 2, .small 3, .small 11, .small 19, .small 29], .lucas 1304603 2 [.small 2, .small 13, .lucas 50177 3 [.small 2, .small 7]], .lucas 2676907 2 [.small 2, .small 3, .small 127, .lucas 1171 2 [.small 2, .small 3, .small 5, .small 13]], .lucas 2674673 3 [.small 2, .small 7, .small 11, .small 13, .small 167]]⟩,
-  ⟨1123, 3853, [.lucas 3853 2 [.small 2, .small 3, .small 107], .lucas 3069643 2 [.small 2, .small 3, .small 61, .lucas 8387 2 [.small 2, .small 7, .small 599]], .lucas 3061937 3 [.small 2, .small 29, .lucas 6599 13 [.small 2, .lucas 3299 2 [.small 2, .small 17, .small 97]]], .lucas 10519813 2 [.small 2, .small 3, .small 107, .lucas 2731 3 [.small 2, .small 3, .small 5, .small 7, .small 13]], .lucas 10517567 5 [.small 2, .small 41, .small 47, .lucas 2729 3 [.small 2, .small 11, .small 31]]]⟩,
-  ⟨1129, 26161, [.lucas 26161 13 [.small 2, .small 3, .small 5, .small 109], .lucas 28287289 11 [.small 2, .small 3, .lucas 392879 7 [.small 2, .lucas 196439 11 [.small 2, .small 11, .lucas 8929 11 [.small 2, .small 3, .small 31]]]], .lucas 28234967 5 [.small 2, .lucas 1031 14 [.small 2, .small 5, .small 103], .lucas 13693 6 [.small 2, .small 3, .small 7, .small 163]], .lucas 654863281 11 [.small 2, .small 3, .small 5, .small 109, .lucas 25033 5 [.small 2, .small 3, .small 7, .small 149]], .lucas 654861023 5 [.small 2, .small 103, .small 127, .lucas 25031 13 [.small 2, .small 5, .lucas 2503 3 [.small 2, .small 3, .small 139]]]]⟩,
-  ⟨1151, 16481, [.lucas 16481 6 [.small 2, .small 5, .small 103], .lucas 17661311 13 [.small 2, .small 5, .small 563, .lucas 3137 3 [.small 2, .small 7]], .lucas 17628349 2 [.small 2, .small 3, .small 197, .lucas 7457 3 [.small 2, .small 233]], .lucas 252654881 3 [.small 2, .small 5, .small 103, .lucas 15331 2 [.small 2, .small 3, .small 5, .small 7, .small 73]], .lucas 252652579 2 [.small 2, .small 3, .small 41, .small 67, .lucas 15329 3 [.small 2, .small 479]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence18 : Evidence 1087 66 10 group18 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group19 : List Row := [
-  ⟨1153, 4993, [.lucas 4993 5 [.small 2, .small 3, .small 13], .lucas 4432513 11 [.small 2, .small 3, .small 7, .small 17, .small 97], .lucas 4422527 5 [.small 2, .lucas 2211263 5 [.small 2, .small 107, .lucas 10333 5 [.small 2, .small 3, .small 7, .small 41]]], .lucas 19174273 10 [.small 2, .small 3, .small 13, .small 23, .small 167], .lucas 19171967 5 [.small 2, .small 11, .small 227, .small 349]]⟩,
-  ⟨1163, 4649, [.lucas 4649 3 [.small 2, .small 7, .small 83], .lucas 4058867 2 [.small 2, .small 7, .small 83, .small 499], .lucas 4049569 7 [.small 2, .small 3, .small 43, .small 109], .lucas 16207577 3 [.small 2, .small 7, .small 11, .small 83, .small 317], .lucas 16205251 2 [.small 2, .small 3, .small 5, .small 17, .small 31, .small 41]]⟩,
-  ⟨1171, 1699, [.lucas 1699 3 [.small 2, .small 3, .small 283], .lucas 619987 2 [.small 2, .small 3, .small 191, .small 541], .lucas 616589 2 [.small 2, .small 7, .small 19, .small 61], .lucas 898243 5 [.small 2, .small 3, .small 23, .small 283], .lucas 895901 2 [.small 2, .small 5, .small 17, .small 31]]⟩,
-  ⟨1181, 2111, [.lucas 2111 7 [.small 2, .small 5, .small 211], .lucas 1100441 3 [.small 2, .small 5, .small 11, .small 41, .small 61], .lucas 1096219 2 [.small 2, .small 3, .lucas 60901 2 [.small 2, .small 3, .small 5, .small 7, .small 29]], .lucas 1964411 2 [.small 2, .small 5, .small 7, .small 19, .small 211], .lucas 1962049 7 [.small 2, .small 3, .small 11, .small 929]]⟩,
-  ⟨1187, 36887, [.lucas 36887 5 [.small 2, .lucas 18443 2 [.small 2, .lucas 9221 2 [.small 2, .small 5, .small 461]]], .lucas 42412787 2 [.small 2, .small 13, .lucas 1631261 2 [.small 2, .small 5, .lucas 81563 2 [.small 2, .small 13, .lucas 3137 3 [.small 2, .small 7]]]], .lucas 42339013 2 [.small 2, .small 3, .lucas 3528251 2 [.small 2, .small 5, .small 11, .lucas 1283 2 [.small 2, .small 641]]], .lucas 1316867087 5 [.small 2, .small 19, .lucas 1879 6 [.small 2, .small 3, .small 313], .lucas 18443 2 [.small 2, .lucas 9221 2 [.small 2, .small 5, .small 461]]], .lucas 1316864713 5 [.small 2, .small 3, .small 29, .small 53, .lucas 1231 3 [.small 2, .small 3, .small 5, .small 41]]]⟩,
-  ⟨1193, 3593, [.lucas 3593 3 [.small 2, .small 449], .lucas 2866793 3 [.small 2, .lucas 358349 2 [.small 2, .small 101, .small 887]], .lucas 2859607 5 [.small 2, .small 3, .lucas 158867 2 [.small 2, .lucas 79433 3 [.small 2, .lucas 9929 3 [.small 2, .small 17, .small 73]]]], .lucas 8624393 3 [.small 2, .small 7, .small 449], .lucas 8622007 3 [.small 2, .small 3, .small 599, .lucas 2399 11 [.small 2, .small 11, .small 109]]]⟩,
-  ⟨1201, 12619, [.lucas 12619 2 [.small 2, .small 3, .small 701], .lucas 13725637 2 [.small 2, .small 3, .lucas 1143803 2 [.small 2, .small 11, .lucas 51991 7 [.small 2, .small 3, .small 5, .lucas 1733 2 [.small 2, .small 433]]]], .lucas 13700399 11 [.small 2, .small 337, .lucas 20327 5 [.small 2, .lucas 10163 2 [.small 2, .lucas 5081 3 [.small 2, .small 5, .small 127]]]], .lucas 144084943 3 [.small 2, .small 3, .small 19, .small 601, .small 701], .lucas 144082541 3 [.small 2, .small 5, .small 7, .small 233, .small 631]]⟩,
-  ⟨1213, 3169, [.lucas 3169 7 [.small 2, .small 3, .small 11], .lucas 2375797 11 [.small 2, .small 3, .small 29, .lucas 6827 2 [.small 2, .lucas 3413 2 [.small 2, .small 853]]], .lucas 2369459 6 [.small 2, .small 7, .small 13, .small 47, .small 277], .lucas 6199777 20 [.small 2, .small 3, .small 11, .small 19, .small 103], .lucas 6197351 38 [.small 2, .small 5, .small 17, .small 23, .small 317]]⟩,
-  ⟨1217, 11927, [.lucas 11927 5 [.small 2, .small 67, .small 89], .lucas 13045997 2 [.small 2, .small 887, .lucas 3677 2 [.small 2, .small 919]], .lucas 13022143 3 [.small 2, .small 3, .small 7, .lucas 44293 2 [.small 2, .small 3, .lucas 3691 2 [.small 2, .small 3, .small 5, .small 41]]], .lucas 127739387 2 [.small 2, .small 67, .small 89, .lucas 10711 3 [.small 2, .small 3, .small 5, .small 7, .small 17]], .lucas 127736953 5 [.small 2, .small 3, .small 7, .small 71, .lucas 10709 2 [.small 2, .lucas 2677 2 [.small 2, .small 3, .small 223]]]]⟩,
-  ⟨1223, 21713, [.lucas 21713 3 [.small 2, .small 23, .small 59], .lucas 25080983 5 [.small 2, .lucas 12540491 2 [.small 2, .small 5, .lucas 1254049 14 [.small 2, .small 3, .lucas 13063 5 [.small 2, .small 3, .small 7, .small 311]]]], .lucas 25037557 2 [.small 2, .small 3, .small 29, .lucas 71947 2 [.small 2, .small 3, .small 7, .small 571]], .lucas 444900593 3 [.small 2, .small 23, .small 31, .small 59, .small 661], .lucas 444898147 2 [.small 2, .small 3, .small 7, .small 11, .small 47, .lucas 2927 5 [.small 2, .small 7, .small 11, .small 19]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence19 : Evidence 1153 76 10 group19 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group20 : List Row := [
-  ⟨1229, 4919, [.lucas 4919 13 [.small 2, .lucas 2459 2 [.small 2, .lucas 1229 2 [.small 2, .small 307]]], .lucas 4539929 3 [.small 2, .small 461, .lucas 1231 3 [.small 2, .small 3, .small 5, .small 41]], .lucas 4530091 3 [.small 2, .small 3, .small 5, .small 29, .small 41, .small 127], .lucas 18152339 2 [.small 2, .lucas 2459 2 [.small 2, .lucas 1229 2 [.small 2, .small 307]], .lucas 3691 2 [.small 2, .small 3, .small 5, .small 41]], .lucas 18149881 11 [.small 2, .small 3, .small 5, .small 7, .small 17, .small 31, .small 41]]⟩,
-  ⟨1231, 1321, [.lucas 1321 13 [.small 2, .small 3, .small 5, .small 11], .lucas 112111 3 [.small 2, .small 3, .small 5, .small 37, .small 101], .lucas 109469 2 [.small 2, .lucas 27367 3 [.small 2, .small 3, .lucas 4561 11 [.small 2, .small 3, .small 5, .small 19]]], .lucas 120121 29 [.small 2, .small 3, .small 5, .small 7, .small 11, .small 13], .lucas 117659 2 [.small 2, .small 89, .small 661]]⟩,
-  ⟨1237, 2347, [.lucas 2347 3 [.small 2, .small 3, .small 17, .small 23], .lucas 1375417 10 [.small 2, .small 3, .small 7, .lucas 2729 3 [.small 2, .small 11, .small 31]], .lucas 1370723 2 [.small 2, .lucas 685361 3 [.small 2, .small 5, .small 13, .small 659]], .lucas 2606407 5 [.small 2, .small 3, .small 11, .small 17, .small 23, .small 101], .lucas 2603933 2 [.small 2, .small 587, .lucas 1109 2 [.small 2, .small 277]]]⟩,
-  ⟨1249, 2053, [.lucas 2053 2 [.small 2, .small 3, .small 19], .lucas 1006249 7 [.small 2, .small 3, .lucas 41927 5 [.small 2, .lucas 20963 2 [.small 2, .small 47, .small 223]]], .lucas 1002143 5 [.small 2, .small 83, .lucas 6037 5 [.small 2, .small 3, .small 503]], .lucas 1651861 10 [.small 2, .small 3, .small 5, .small 7, .small 19, .small 23], .lucas 1649363 2 [.small 2, .small 11, .small 13, .small 73, .small 79]]⟩,
-  ⟨1259, 2273, [.lucas 2273 3 [.small 2, .small 71], .lucas 1278899 2 [.small 2, .small 163, .lucas 3923 2 [.small 2, .small 37, .small 53]], .lucas 1274353 5 [.small 2, .small 3, .small 139, .small 191], .lucas 2306081 3 [.small 2, .small 5, .small 7, .small 29, .small 71], .lucas 2303563 2 [.small 2, .small 3, .small 379, .small 1013]]⟩,
-  ⟨1277, 1787, [.lucas 1787 2 [.small 2, .small 19, .small 47], .lucas 653057 3 [.small 2, .lucas 2551 6 [.small 2, .small 3, .small 5, .small 17]], .lucas 649483 3 [.small 2, .small 3, .lucas 108247 3 [.small 2, .small 3, .lucas 18041 3 [.small 2, .small 5, .small 11, .small 41]]], .lucas 912647 5 [.small 2, .small 7, .small 19, .small 47, .small 73], .lucas 910093 2 [.small 2, .small 3, .small 149, .small 509]]⟩,
-  ⟨1279, 25801, [.lucas 25801 7 [.small 2, .small 3, .small 5, .small 43], .lucas 31389439 3 [.small 2, .small 3, .small 83, .lucas 63031 3 [.small 2, .small 3, .small 5, .small 11, .small 191]], .lucas 31337837 2 [.small 2, .lucas 7834459 2 [.small 2, .small 3, .lucas 1305743 5 [.small 2, .lucas 652871 13 [.small 2, .small 5, .lucas 65287 3 [.small 2, .small 3, .small 13, .small 31]]]]], .lucas 632693401 19 [.small 2, .small 3, .small 5, .small 43, .small 137, .small 179], .lucas 632690843 2 [.small 2, .small 7, .small 19, .small 31, .small 97, .small 113]]⟩,
-  ⟨1283, 19973, [.lucas 19973 2 [.small 2, .lucas 4993 5 [.small 2, .small 3, .small 13]], .lucas 23999243 2 [.small 2, .small 19, .lucas 631559 11 [.small 2, .lucas 315779 2 [.small 2, .lucas 157889 3 [.small 2, .lucas 2467 2 [.small 2, .small 3, .small 137]]]]], .lucas 23959297 5 [.small 2, .small 3, .lucas 10399 6 [.small 2, .small 3, .lucas 1733 2 [.small 2, .small 433]]], .lucas 373296653 2 [.small 2, .lucas 4993 5 [.small 2, .small 3, .small 13], .lucas 18691 3 [.small 2, .small 3, .small 5, .small 7, .small 89]], .lucas 373294087 3 [.small 2, .small 3, .small 11, .lucas 1699 3 [.small 2, .small 3, .small 283], .lucas 3329 3 [.small 2, .small 13]]]⟩,
-  ⟨1289, 12923, [.lucas 12923 2 [.small 2, .small 7, .small 13, .small 71], .lucas 15009149 2 [.small 2, .small 7, .small 11, .lucas 48731 6 [.small 2, .small 5, .small 11, .small 443]], .lucas 14983303 3 [.small 2, .small 3, .lucas 2497217 3 [.small 2, .lucas 39019 2 [.small 2, .small 3, .small 7, .small 929]]], .lucas 150347471 7 [.small 2, .small 5, .small 7, .small 13, .small 71, .small 179], .lucas 150344893 2 [.small 2, .small 3, .small 359, .lucas 11633 3 [.small 2, .small 727]]]⟩,
-  ⟨1291, 7717, [.lucas 7717 2 [.small 2, .small 3, .small 643], .lucas 8303683 2 [.small 2, .small 3, .lucas 1383947 2 [.small 2, .lucas 691973 2 [.small 2, .lucas 172993 5 [.small 2, .small 3, .small 17, .small 53]]]], .lucas 8288249 3 [.small 2, .small 17, .lucas 60943 5 [.small 2, .small 3, .small 7, .lucas 1451 2 [.small 2, .small 5, .small 29]]], .lucas 49590733 6 [.small 2, .small 3, .small 643, .lucas 6427 3 [.small 2, .small 3, .small 7, .small 17]], .lucas 49588151 7 [.small 2, .small 5, .small 17, .small 227, .small 257]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence20 : Evidence 1229 68 10 group20 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group21 : List Row := [
-  ⟨1297, 47287, [.lucas 47287 5 [.small 2, .small 3, .small 37, .small 71], .lucas 59696317 5 [.small 2, .small 3, .small 17, .small 23, .lucas 4241 3 [.small 2, .small 5, .small 53]], .lucas 59601743 5 [.small 2, .lucas 29800871 7 [.small 2, .small 5, .small 11, .small 23, .lucas 11779 2 [.small 2, .small 3, .small 13, .small 151]]], .lucas 2174730427 2 [.small 2, .small 3, .small 11, .small 37, .small 71, .small 113], .lucas 2174727833 3 [.small 2, .small 23, .small 257, .lucas 45989 2 [.small 2, .lucas 11497 7 [.small 2, .small 3, .small 479]]]]⟩,
-  ⟨1301, 28229, [.lucas 28229 2 [.small 2, .lucas 7057 5 [.small 2, .small 3, .small 7]], .lucas 35061557 2 [.small 2, .lucas 1409 3 [.small 2, .small 11], .lucas 6221 3 [.small 2, .small 5, .small 311]], .lucas 35005099 3 [.small 2, .small 3, .lucas 5834183 5 [.small 2, .lucas 2917091 2 [.small 2, .small 5, .small 11, .small 23, .lucas 1153 5 [.small 2, .small 3]]]], .lucas 760151813 2 [.small 2, .small 7, .lucas 3847 5 [.small 2, .small 3, .small 641], .lucas 7057 5 [.small 2, .small 3, .small 7]], .lucas 760149211 3 [.small 2, .small 3, .small 5, .small 941, .lucas 26927 5 [.small 2, .lucas 13463 5 [.small 2, .small 53, .small 127]]]]⟩,
-  ⟨1303, 4969, [.lucas 4969 11 [.small 2, .small 3, .small 23], .lucas 4781767 7 [.small 2, .small 3, .small 11, .small 53, .lucas 1367 5 [.small 2, .small 683]], .lucas 4771829 2 [.small 2, .small 359, .lucas 3323 2 [.small 2, .small 11, .small 151]], .lucas 18217657 5 [.small 2, .small 3, .small 19, .small 23, .small 193], .lucas 18215051 6 [.small 2, .small 5, .small 7, .small 71, .small 733]]⟩,
-  ⟨1307, 11261, [.lucas 11261 2 [.small 2, .small 5, .small 563], .lucas 13021139 2 [.small 2, .small 13, .small 131, .lucas 3823 3 [.small 2, .small 3, .small 7, .small 13]], .lucas 12998617 5 [.small 2, .small 3, .small 113, .lucas 4793 3 [.small 2, .small 599]], .lucas 112093301 2 [.small 2, .small 5, .small 11, .small 181, .small 563], .lucas 112090687 6 [.small 2, .small 3, .small 37, .small 269, .lucas 1877 2 [.small 2, .small 7, .small 67]]]⟩,
-  ⟨1319, 65789, [.lucas 65789 2 [.small 2, .lucas 16447 3 [.small 2, .small 3, .lucas 2741 2 [.small 2, .small 5, .small 137]]], .lucas 85101719 19 [.small 2, .small 13, .small 29, .small 59, .lucas 1913 3 [.small 2, .small 239]], .lucas 84970141 6 [.small 2, .small 3, .small 5, .small 137, .lucas 10337 3 [.small 2, .small 17, .small 19]], .lucas 4241418149 2 [.small 2, .small 11, .lucas 5861 3 [.small 2, .small 5, .small 293], .lucas 16447 3 [.small 2, .small 3, .lucas 2741 2 [.small 2, .small 5, .small 137]]], .lucas 4241415511 3 [.small 2, .small 3, .small 5, .small 17, .small 23, .small 43, .lucas 2803 2 [.small 2, .small 3, .small 467]]]⟩,
-  ⟨1321, 2539, [.lucas 2539 2 [.small 2, .small 3, .small 47], .lucas 1611517 5 [.small 2, .small 3, .lucas 134293 7 [.small 2, .small 3, .small 19, .small 31]], .lucas 1606439 7 [.small 2, .small 73, .lucas 11003 2 [.small 2, .lucas 5501 2 [.small 2, .small 5, .small 11]]], .lucas 3093823 3 [.small 2, .small 3, .small 23, .small 47, .small 53], .lucas 3091181 2 [.small 2, .small 5, .small 127, .lucas 1217 3 [.small 2, .small 19]]]⟩,
-  ⟨1327, 2791, [.lucas 2791 6 [.small 2, .small 3, .small 5, .small 31], .lucas 1945519 3 [.small 2, .small 3, .small 47, .lucas 6899 2 [.small 2, .lucas 3449 3 [.small 2, .small 431]]], .lucas 1939937 3 [.small 2, .lucas 60623 5 [.small 2, .small 17, .lucas 1783 10 [.small 2, .small 3, .small 11]]], .lucas 4087351 7 [.small 2, .small 3, .small 5, .small 31, .small 293], .lucas 4084697 3 [.small 2, .small 7, .small 11, .small 19, .small 349]]⟩,
-  ⟨1361, 6701, [.lucas 6701 2 [.small 2, .small 5, .small 67], .lucas 7274441 7 [.small 2, .small 5, .small 23, .lucas 7907 2 [.small 2, .small 59, .small 67]], .lucas 7261039 3 [.small 2, .small 3, .lucas 403391 7 [.small 2, .small 5, .small 13, .small 29, .small 107]], .lucas 35784701 2 [.small 2, .small 5, .small 7, .small 67, .small 109], .lucas 35781979 2 [.small 2, .small 3, .small 19, .small 281, .lucas 1117 2 [.small 2, .small 3, .small 31]]]⟩,
-  ⟨1367, 5237, [.lucas 5237 3 [.small 2, .small 7, .small 11, .small 17], .lucas 5295527 5 [.small 2, .lucas 2647763 2 [.small 2, .small 13, .lucas 101837 5 [.small 2, .small 7, .lucas 3637 2 [.small 2, .small 3, .small 101]]]], .lucas 5285053 2 [.small 2, .small 3, .lucas 146807 5 [.small 2, .small 11, .lucas 6673 5 [.small 2, .small 3, .small 139]]], .lucas 20268557 2 [.small 2, .small 7, .small 11, .small 17, .small 79], .lucas 20265823 3 [.small 2, .small 3, .small 53, .small 73, .small 97]]⟩,
-  ⟨1373, 7349, [.lucas 7349 2 [.small 2, .small 11, .small 167], .lucas 8212397 2 [.small 2, .small 31, .small 103, .small 643], .lucas 8197699 3 [.small 2, .small 3, .small 107, .small 113], .lucas 43918997 2 [.small 2, .small 11, .small 43, .small 139, .small 167], .lucas 43916251 2 [.small 2, .small 3, .small 5, .small 7, .small 239]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence21 : Evidence 1297 84 10 group21 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group22 : List Row := [
-  ⟨1381, 9739, [.lucas 9739 3 [.small 2, .small 3, .small 541], .lucas 11552137 10 [.small 2, .small 3, .small 163, .lucas 2953 13 [.small 2, .small 3, .small 41]], .lucas 11532659 2 [.small 2, .small 19, .lucas 303491 11 [.small 2, .small 5, .small 11, .small 31, .small 89]], .lucas 81399943 3 [.small 2, .small 3, .small 13, .small 541, .small 643], .lucas 81397181 3 [.small 2, .small 5, .small 61, .small 137, .small 487]]⟩,
-  ⟨1399, 11779, [.lucas 11779 2 [.small 2, .small 3, .small 13, .small 151], .lucas 14533399 6 [.small 2, .small 3, .small 11, .small 43, .small 569], .lucas 14509841 3 [.small 2, .small 5, .small 17, .small 47, .small 227], .lucas 122267419 2 [.small 2, .small 3, .small 7, .small 13, .small 151, .lucas 1483 2 [.small 2, .small 3, .small 13, .small 19]], .lucas 122264621 3 [.small 2, .small 5, .small 19, .small 31, .small 97, .small 107]]⟩,
-  ⟨1409, 26321, [.lucas 26321 3 [.small 2, .small 5, .small 7, .small 47], .lucas 35127329 3 [.small 2, .lucas 1097729 3 [.small 2, .small 67]], .lucas 35074687 3 [.small 2, .small 3, .lucas 5845781 2 [.small 2, .small 5, .small 41, .lucas 7129 7 [.small 2, .small 3, .small 11]]], .lucas 655710161 3 [.small 2, .small 5, .small 7, .small 47, .lucas 3559 3 [.small 2, .small 3, .small 593]], .lucas 655707343 11 [.small 2, .small 3, .small 29, .small 41, .small 107, .small 859]]⟩,
-  ⟨1423, 4273, [.lucas 4273 5 [.small 2, .small 3, .small 89], .lucas 4059823 3 [.small 2, .small 3, .small 13, .small 23, .small 31, .small 73], .lucas 4051277 2 [.small 2, .small 113, .lucas 8963 2 [.small 2, .lucas 4481 3 [.small 2, .small 5, .small 7]]], .lucas 12179473 5 [.small 2, .small 3, .small 89, .lucas 2851 2 [.small 2, .small 3, .small 5, .small 19]], .lucas 12176627 2 [.small 2, .small 7, .small 11, .small 37, .lucas 2137 10 [.small 2, .small 3, .small 89]]]⟩,
-  ⟨1427, 5081, [.lucas 5081 3 [.small 2, .small 5, .small 127], .lucas 5219339 2 [.small 2, .small 19, .lucas 7229 2 [.small 2, .small 13, .small 139]], .lucas 5209177 10 [.small 2, .small 3, .small 7, .small 101, .small 307], .lucas 18567401 3 [.small 2, .small 5, .small 17, .small 43, .small 127], .lucas 18564547 2 [.small 2, .small 3, .small 7, .small 11, .small 13, .small 281]]⟩,
-  ⟨1429, 13411, [.lucas 13411 2 [.small 2, .small 3, .small 5, .small 149], .lucas 17135689 11 [.small 2, .small 3, .lucas 713987 2 [.small 2, .small 7, .small 13, .lucas 3923 2 [.small 2, .small 37, .small 53]]], .lucas 17108867 2 [.small 2, .lucas 1129 11 [.small 2, .small 3, .small 47], .lucas 7577 3 [.small 2, .small 947]], .lucas 160692031 3 [.small 2, .small 3, .small 5, .small 23, .small 149, .small 521], .lucas 160689173 2 [.small 2, .small 7, .small 479, .lucas 11981 2 [.small 2, .small 5, .small 599]]]⟩,
-  ⟨1433, 2069, [.lucas 2069 2 [.small 2, .small 11, .small 47], .lucas 913457 3 [.small 2, .small 37, .lucas 1543 5 [.small 2, .small 3, .small 257]], .lucas 909319 3 [.small 2, .small 3, .lucas 151553 3 [.small 2, .small 37]], .lucas 1317317 3 [.small 2, .small 7, .small 11, .small 13, .small 47], .lucas 1314451 3 [.small 2, .small 3, .small 5, .small 23, .small 127]]⟩,
-  ⟨1439, 4463, [.lucas 4463 5 [.small 2, .small 23, .small 97], .lucas 4355999 7 [.small 2, .lucas 2177999 17 [.small 2, .small 31, .lucas 35129 3 [.small 2, .lucas 4391 14 [.small 2, .small 5, .small 439]]]], .lucas 4347073 10 [.small 2, .small 3, .lucas 7547 2 [.small 2, .small 7, .small 11]], .lucas 13497551 7 [.small 2, .small 5, .small 11, .small 23, .small 97], .lucas 13494673 5 [.small 2, .small 3, .small 31, .lucas 3023 5 [.small 2, .lucas 1511 11 [.small 2, .small 5, .small 151]]]]⟩,
-  ⟨1447, 3691, [.lucas 3691 2 [.small 2, .small 3, .small 5, .small 41], .lucas 3250759 3 [.small 2, .small 3, .small 7, .lucas 11057 3 [.small 2, .small 691]], .lucas 3243377 3 [.small 2, .small 19, .small 47, .small 227], .lucas 8284051 2 [.small 2, .small 3, .small 5, .small 41, .small 449], .lucas 8281157 2 [.small 2, .small 13, .small 71, .lucas 2243 2 [.small 2, .small 19, .small 59]]]⟩,
-  ⟨1451, 5231, [.lucas 5231 7 [.small 2, .small 5, .small 523], .lucas 5490011 2 [.small 2, .small 5, .lucas 549001 7 [.small 2, .small 3, .small 5, .small 61]], .lucas 5479549 2 [.small 2, .small 3, .small 179, .lucas 2551 6 [.small 2, .small 3, .small 5, .small 17]], .lucas 19774631 7 [.small 2, .small 5, .small 19, .small 199, .small 523], .lucas 19771729 7 [.small 2, .small 3, .small 109, .lucas 3779 2 [.small 2, .lucas 1889 3 [.small 2, .small 59]]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence22 : Evidence 1381 72 10 group22 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group23 : List Row := [
-  ⟨1453, 194269, [.lucas 194269 2 [.small 2, .small 3, .lucas 16189 2 [.small 2, .small 3, .small 19, .small 71]], .lucas 280355917 2 [.small 2, .small 3, .small 73, .lucas 320041 13 [.small 2, .small 3, .small 5, .small 7, .small 127]], .lucas 279967379 2 [.small 2, .lucas 139983689 3 [.small 2, .small 13, .lucas 1345997 2 [.small 2, .lucas 336499 3 [.small 2, .small 3, .small 17, .lucas 3299 2 [.small 2, .small 17, .small 97]]]]], .lucas 37458172957 2 [.small 2, .small 3, .lucas 16189 2 [.small 2, .small 3, .small 19, .small 71], .lucas 192817 5 [.small 2, .small 3, .small 13, .small 103]], .lucas 37458170051 2 [.small 2, .small 5, .small 7, .small 787, .lucas 19427 2 [.small 2, .small 11, .small 883]]]⟩,
-  ⟨1459, 4111, [.lucas 4111 12 [.small 2, .small 3, .small 5, .small 137], .lucas 3873379 2 [.small 2, .small 3, .small 19, .small 61, .small 557], .lucas 3865157 2 [.small 2, .small 983], .lucas 10903831 6 [.small 2, .small 3, .small 5, .small 7, .small 137, .small 379], .lucas 10900913 3 [.small 2, .small 11, .small 241, .small 257]]⟩,
-  ⟨1471, 6481, [.lucas 6481 7 [.small 2, .small 3, .small 5], .lucas 7376191 3 [.small 2, .small 3, .small 5, .small 71, .lucas 3463 3 [.small 2, .small 3, .small 577]], .lucas 7363229 2 [.small 2, .small 653, .lucas 2819 2 [.small 2, .lucas 1409 3 [.small 2, .small 11]]], .lucas 32471281 7 [.small 2, .small 3, .small 5, .lucas 5011 2 [.small 2, .small 3, .small 5, .small 167]], .lucas 32468339 2 [.small 2, .small 7, .small 463, .lucas 5009 3 [.small 2, .small 313]]]⟩,
-  ⟨1481, 2777, [.lucas 2777 3 [.small 2, .small 347], .lucas 1922153 3 [.small 2, .small 97, .lucas 2477 2 [.small 2, .small 619]], .lucas 1916599 3 [.small 2, .small 3, .lucas 319433 3 [.small 2, .lucas 39929 3 [.small 2, .small 7, .small 23, .small 31]]], .lucas 3600473 3 [.small 2, .small 347, .lucas 1297 10 [.small 2, .small 3]], .lucas 3597511 3 [.small 2, .small 3, .small 5, .small 7, .small 37, .small 463]]⟩,
-  ⟨1483, 974443, [.lucas 974443 3 [.small 2, .small 3, .small 7, .lucas 23201 3 [.small 2, .small 5, .small 29]], .lucas 1443874123 3 [.small 2, .small 3, .small 41, .small 47, .lucas 41627 2 [.small 2, .small 13, .lucas 1601 3 [.small 2, .small 5]]], .lucas 1441925237 2 [.small 2, .lucas 360481309 2 [.small 2, .small 3, .small 11, .lucas 2730919 3 [.small 2, .small 3, .small 191, .lucas 2383 5 [.small 2, .small 3, .small 397]]]], .lucas 948094062763 3 [.small 2, .small 3, .small 7, .small 11, .small 17, .small 43, .lucas 23201 3 [.small 2, .small 5, .small 29]], .lucas 948094059797 2 [.small 2, .small 13, .small 59, .lucas 4129 13 [.small 2, .small 3, .small 43], .lucas 74843 2 [.small 2, .small 23, .lucas 1627 3 [.small 2, .small 3, .small 271]]]]⟩,
-  ⟨1487, 284777, [.lucas 284777 3 [.small 2, .lucas 35597 2 [.small 2, .small 11, .small 809]], .lucas 421537007 5 [.small 2, .small 11, .lucas 1193 3 [.small 2, .small 149], .lucas 16061 12 [.small 2, .small 5, .small 11, .small 73]], .lucas 420967453 5 [.small 2, .small 3, .small 131, .lucas 267791 23 [.small 2, .small 5, .small 61, .small 439]], .lucas 80674477817 3 [.small 2, .small 23, .small 109, .small 113, .lucas 35597 2 [.small 2, .small 11, .small 809]], .lucas 80674474843 2 [.small 2, .small 3, .small 13, .lucas 1217 3 [.small 2, .small 19], .lucas 283289 3 [.small 2, .small 17, .lucas 2083 2 [.small 2, .small 3, .small 347]]]]⟩,
-  ⟨1489, 1741, [.lucas 1741 2 [.small 2, .small 3, .small 5, .small 29], .lucas 376969 13 [.small 2, .small 3, .small 113, .small 139], .lucas 373487 5 [.small 2, .lucas 186743 5 [.small 2, .lucas 93371 2 [.small 2, .small 5, .lucas 9337 5 [.small 2, .small 3, .small 389]]]], .lucas 440221 6 [.small 2, .small 3, .small 5, .small 11, .small 23, .small 29], .lucas 437243 2 [.small 2, .small 13, .small 67, .small 251]]⟩,
-  ⟨1493, 7589, [.lucas 7589 2 [.small 2, .small 7, .small 271], .lucas 9108917 2 [.small 2, .small 31, .lucas 73459 2 [.small 2, .small 3, .small 7, .small 11, .small 53]], .lucas 9093739 3 [.small 2, .small 3, .lucas 1515623 5 [.small 2, .lucas 757811 6 [.small 2, .small 5, .lucas 75781 6 [.small 2, .small 3, .small 5, .small 421]]]], .lucas 46264037 2 [.small 2, .small 7, .small 13, .small 67, .small 271], .lucas 46261051 2 [.small 2, .small 3, .small 5, .small 11, .small 23, .small 53]]⟩,
-  ⟨1499, 7583, [.lucas 7583 5 [.small 2, .small 17, .small 223], .lucas 9127499 2 [.small 2, .lucas 4563749 2 [.small 2, .small 7, .small 389, .small 419]], .lucas 9112333 2 [.small 2, .small 3, .small 41, .lucas 18521 3 [.small 2, .small 5, .small 463]], .lucas 46136471 31 [.small 2, .small 5, .small 17, .small 223, .lucas 1217 3 [.small 2, .small 19]], .lucas 46133473 15 [.small 2, .small 3, .small 7, .small 11, .small 79]]⟩,
-  ⟨1511, 4157, [.lucas 4157 2 [.small 2, .lucas 1039 3 [.small 2, .small 3, .small 173]], .lucas 4002263 5 [.small 2, .small 11, .small 109, .lucas 1669 2 [.small 2, .small 3, .small 139]], .lucas 3993949 13 [.small 2, .small 3, .small 7, .small 587], .lucas 11000933 2 [.small 2, .lucas 1039 3 [.small 2, .small 3, .small 173], .lucas 2647 3 [.small 2, .small 3, .small 7]], .lucas 10997911 7 [.small 2, .small 3, .small 5, .small 7, .small 11, .small 23]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence23 : Evidence 1453 70 10 group23 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group24 : List Row := [
-  ⟨1523, 338573, [.lucas 338573 2 [.small 2, .small 13, .small 17, .small 383], .lucas 513665723 5 [.small 2, .small 19, .small 31, .small 269, .lucas 1621 2 [.small 2, .small 3, .small 5]], .lucas 512988577 5 [.small 2, .small 3, .lucas 5343631 6 [.small 2, .small 3, .small 5, .small 59, .lucas 3019 2 [.small 2, .small 3, .small 503]]], .lucas 114116031173 2 [.small 2, .small 11, .small 13, .small 17, .small 383, .lucas 2357 2 [.small 2, .small 19, .small 31]], .lucas 114116028127 5 [.small 2, .small 3, .small 73, .small 773, .lucas 337049 3 [.small 2, .lucas 42131 2 [.small 2, .small 5, .small 11, .small 383]]]]⟩,
-  ⟨1531, 3049, [.lucas 3049 11 [.small 2, .small 3, .small 127], .lucas 2327107 14 [.small 2, .small 3, .small 199, .lucas 1949 2 [.small 2, .small 487]], .lucas 2321009 3 [.small 2, .lucas 145063 3 [.small 2, .small 3, .lucas 8059 3 [.small 2, .small 3, .small 17, .small 79]]], .lucas 4629913 5 [.small 2, .small 3, .small 7, .small 31, .small 127], .lucas 4626851 2 [.small 2, .small 5, .small 37, .small 41, .small 61]]⟩,
-  ⟨1543, 76519, [.lucas 76519 3 [.small 2, .small 3, .small 13, .small 109], .lucas 115764487 3 [.small 2, .small 3, .lucas 19294081 31 [.small 2, .small 3, .small 5, .small 13, .small 773]], .lucas 115611449 3 [.small 2, .small 67, .lucas 215693 2 [.small 2, .lucas 53923 5 [.small 2, .small 3, .small 11, .small 19, .small 43]]], .lucas 5737090087 3 [.small 2, .small 3, .small 7, .small 13, .small 109, .lucas 10711 3 [.small 2, .small 3, .small 5, .small 7, .small 17]], .lucas 5737087001 3 [.small 2, .small 5, .lucas 1913 3 [.small 2, .small 239], .lucas 2999 17 [.small 2, .lucas 1499 2 [.small 2, .small 7, .small 107]]]]⟩,
-  ⟨1549, 17929, [.lucas 17929 11 [.small 2, .small 3, .small 83], .lucas 25390549 2 [.small 2, .small 3, .lucas 705293 2 [.small 2, .small 7, .lucas 25189 2 [.small 2, .small 3, .lucas 2099 2 [.small 2, .lucas 1049 3 [.small 2, .small 131]]]]], .lucas 25354691 2 [.small 2, .small 5, .lucas 2535469 2 [.small 2, .small 3, .small 13, .lucas 16253 2 [.small 2, .small 17, .small 239]]], .lucas 293678569 11 [.small 2, .small 3, .small 83, .lucas 16381 2 [.small 2, .small 3, .small 5, .small 7, .small 13]], .lucas 293675471 11 [.small 2, .small 5, .small 11, .small 163, .lucas 1489 14 [.small 2, .small 3, .small 31]]]⟩,
-  ⟨1553, 34739, [.lucas 34739 6 [.small 2, .small 11, .lucas 1579 3 [.small 2, .small 3, .small 263]], .lucas 51572597 2 [.small 2, .lucas 12893149 2 [.small 2, .small 3, .small 31, .lucas 3851 2 [.small 2, .small 5, .small 7, .small 11]]], .lucas 51503119 3 [.small 2, .small 3, .small 23, .lucas 373211 2 [.small 2, .small 5, .lucas 37321 23 [.small 2, .small 3, .small 5, .small 311]]], .lucas 1152850007 7 [.small 2, .small 7, .small 11, .small 431, .lucas 1579 3 [.small 2, .small 3, .small 263]], .lucas 1152846901 2 [.small 2, .small 3, .small 5, .small 193, .lucas 6637 2 [.small 2, .small 3, .small 7, .small 79]]]⟩,
-  ⟨1559, 4139, [.lucas 4139 2 [.small 2, .lucas 2069 2 [.small 2, .small 11, .small 47]], .lucas 4026359 7 [.small 2, .small 7, .lucas 287597 2 [.small 2, .lucas 71899 2 [.small 2, .small 3, .small 23, .small 521]]], .lucas 4018081 13 [.small 2, .small 3, .small 5, .small 11, .small 761], .lucas 10680179 2 [.small 2, .small 29, .small 89, .lucas 2069 2 [.small 2, .small 11, .small 47]], .lucas 10677061 2 [.small 2, .small 3, .small 5, .small 23, .lucas 2579 2 [.small 2, .lucas 1289 6 [.small 2, .small 7, .small 23]]]]⟩,
-  ⟨1567, 4591, [.lucas 4591 11 [.small 2, .small 3, .small 5, .small 17], .lucas 4743199 3 [.small 2, .small 3, .small 19, .small 23, .small 67], .lucas 4734017 3 [.small 2, .small 7, .lucas 10567 6 [.small 2, .small 3, .small 587]], .lucas 13884751 11 [.small 2, .small 3, .small 5, .small 11, .small 17], .lucas 13881617 3 [.small 2, .small 7, .small 41, .lucas 3023 5 [.small 2, .lucas 1511 11 [.small 2, .small 5, .small 151]]]]⟩,
-  ⟨1571, 55001, [.lucas 55001 3 [.small 2, .small 5, .small 11], .lucas 83993531 6 [.small 2, .small 5, .small 139, .lucas 60427 3 [.small 2, .small 3, .small 373]], .lucas 83883529 13 [.small 2, .small 3, .lucas 1165049 3 [.small 2, .small 137, .lucas 1063 3 [.small 2, .small 3, .small 59]]], .lucas 2938705001 3 [.small 2, .small 5, .small 7, .small 11, .small 17, .small 449], .lucas 2938701859 2 [.small 2, .small 3, .small 23, .small 89, .small 101, .small 103]]⟩,
-  ⟨1579, 34213, [.lucas 34213 2 [.small 2, .small 3, .lucas 2851 2 [.small 2, .small 3, .small 5, .small 19]], .lucas 51563299 7 [.small 2, .small 3, .lucas 8593883 2 [.small 2, .small 11, .small 31, .lucas 12601 11 [.small 2, .small 3, .small 5, .small 7]]], .lucas 51494873 3 [.small 2, .small 11, .small 13, .lucas 45013 2 [.small 2, .small 3, .small 11, .small 31]], .lucas 1116508621 2 [.small 2, .small 3, .small 5, .small 61, .small 107, .lucas 2851 2 [.small 2, .small 3, .small 5, .small 19]], .lucas 1116505463 5 [.small 2, .lucas 17107 3 [.small 2, .small 3, .lucas 2851 2 [.small 2, .small 3, .small 5, .small 19]], .lucas 32633 3 [.small 2, .lucas 4079 11 [.small 2, .lucas 2039 7 [.small 2, .small 1019]]]]]⟩,
-  ⟨1583, 6659, [.lucas 6659 2 [.small 2, .lucas 3329 3 [.small 2, .small 13]], .lucas 8041967 5 [.small 2, .small 557, .lucas 7219 2 [.small 2, .small 3, .small 401]], .lucas 8028649 13 [.small 2, .small 3, .lucas 111509 2 [.small 2, .small 61, .small 457]], .lucas 33802667 2 [.small 2, .lucas 3329 3 [.small 2, .small 13], .lucas 5077 2 [.small 2, .small 3, .small 47]], .lucas 33799501 11 [.small 2, .small 3, .small 5, .small 7, .small 29, .small 37]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence24 : Evidence 1523 74 10 group24 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group25 : List Row := [
-  ⟨1597, 3061, [.lucas 3061 6 [.small 2, .small 3, .small 5, .small 17], .lucas 2341069 2 [.small 2, .small 3, .lucas 195089 3 [.small 2, .small 89, .small 137]], .lucas 2334947 2 [.small 2, .lucas 1167473 3 [.small 2, .small 131, .small 557]], .lucas 4482901 2 [.small 2, .small 3, .small 5, .small 17, .small 293], .lucas 4479707 6 [.small 2, .small 7, .small 11, .small 19, .lucas 1531 2 [.small 2, .small 3, .small 5, .small 17]]]⟩,
-  ⟨1601, 2027, [.lucas 2027 2 [.small 2, .small 1013], .lucas 684053 2 [.small 2, .small 29, .lucas 5897 3 [.small 2, .small 11, .small 67]], .lucas 679999 3 [.small 2, .small 3, .small 11, .lucas 10303 3 [.small 2, .small 3, .small 17, .small 101]], .lucas 865103 5 [.small 2, .small 7, .small 61, .small 1013], .lucas 861901 2 [.small 2, .small 3, .small 5, .small 13, .small 17]]⟩,
-  ⟨1607, 3371, [.lucas 3371 2 [.small 2, .small 5, .small 337], .lucas 2838119 7 [.small 2, .lucas 1419059 2 [.small 2, .small 17, .lucas 41737 5 [.small 2, .small 3, .small 37, .small 47]]], .lucas 2831377 7 [.small 2, .small 3, .small 61, .small 967], .lucas 5948051 2 [.small 2, .small 5, .small 337, .small 353], .lucas 5944837 2 [.small 2, .small 3, .small 41, .small 43, .small 281]]⟩,
-  ⟨1609, 14461, [.lucas 14461 2 [.small 2, .small 3, .small 5, .small 241], .lucas 20693329 7 [.small 2, .small 3, .small 593, .small 727], .lucas 20664407 5 [.small 2, .small 7, .lucas 1201 11 [.small 2, .small 3, .small 5], .lucas 1229 2 [.small 2, .small 307]], .lucas 185854381 2 [.small 2, .small 3, .small 5, .small 241, .lucas 12853 5 [.small 2, .small 3, .small 7, .small 17]], .lucas 185851163 5 [.small 2, .small 7, .small 71, .small 181, .lucas 1033 5 [.small 2, .small 3, .small 43]]]⟩,
-  ⟨1613, 2879, [.lucas 2879 7 [.small 2, .lucas 1439 7 [.small 2, .small 719]], .lucas 2044937 3 [.small 2, .lucas 255617 3 [.small 2, .lucas 1997 2 [.small 2, .small 499]]], .lucas 2039179 10 [.small 2, .small 3, .lucas 339863 5 [.small 2, .small 109, .lucas 1559 19 [.small 2, .small 19, .small 41]]], .lucas 3646427 2 [.small 2, .small 7, .small 181, .lucas 1439 7 [.small 2, .small 719]], .lucas 3643201 43 [.small 2, .small 3, .small 5, .small 11, .small 23]]⟩,
-  ⟨1619, 1913, [.lucas 1913 3 [.small 2, .small 239], .lucas 477899 2 [.small 2, .lucas 238949 2 [.small 2, .small 31, .small 41, .small 47]], .lucas 474073 10 [.small 2, .small 3, .lucas 19753 5 [.small 2, .small 3, .small 823]], .lucas 564041 3 [.small 2, .small 5, .small 59, .small 239], .lucas 560803 2 [.small 2, .small 3, .small 11, .small 29, .small 293]]⟩,
-  ⟨1621, 6451, [.lucas 6451 3 [.small 2, .small 3, .small 5, .small 43], .lucas 7835881 17 [.small 2, .small 3, .small 5, .small 13, .lucas 5023 3 [.small 2, .small 3, .small 31]], .lucas 7822979 2 [.small 2, .small 191, .lucas 20479 3 [.small 2, .small 3, .lucas 3413 2 [.small 2, .small 853]]], .lucas 31159951 6 [.small 2, .small 3, .small 5, .small 43, .lucas 4831 3 [.small 2, .small 3, .small 5, .small 7, .small 23]], .lucas 31156709 2 [.small 2, .small 11, .small 439, .lucas 1613 3 [.small 2, .small 13, .small 31]]]⟩,
-  ⟨1627, 2131, [.lucas 2131 2 [.small 2, .small 3, .small 5, .small 71], .lucas 822139 10 [.small 2, .small 3, .small 263, .small 521], .lucas 817877 2 [.small 2, .small 139, .lucas 1471 6 [.small 2, .small 3, .small 5, .small 7]], .lucas 1075651 2 [.small 2, .small 3, .small 5, .small 71, .small 101], .lucas 1072397 2 [.small 2, .small 13, .small 41, .small 503]]⟩,
-  ⟨1637, 119237, [.lucas 119237 2 [.small 2, .small 13, .lucas 2293 2 [.small 2, .small 3, .small 191]], .lucas 192630437 2 [.small 2, .small 19, .small 37, .small 61, .lucas 1123 2 [.small 2, .small 3, .small 11, .small 17]], .lucas 192391963 2 [.small 2, .small 3, .small 7, .small 47, .lucas 97463 5 [.small 2, .lucas 48731 6 [.small 2, .small 5, .small 11, .small 443]]], .lucas 14022272837 2 [.small 2, .small 11, .small 13, .lucas 2293 2 [.small 2, .small 3, .small 191], .lucas 10691 2 [.small 2, .small 5, .lucas 1069 6 [.small 2, .small 3, .small 89]]], .lucas 14022269563 2 [.small 2, .small 3, .small 7, .small 17, .small 23, .small 167, .lucas 5113 19 [.small 2, .small 3, .small 71]]]⟩,
-  ⟨1657, 2371, [.lucas 2371 2 [.small 2, .small 3, .small 5, .small 79], .lucas 1185469 2 [.small 2, .small 3, .small 223, .small 443], .lucas 1180727 5 [.small 2, .lucas 590363 2 [.small 2, .small 229, .lucas 1289 6 [.small 2, .small 7, .small 23]]], .lucas 1694551 3 [.small 2, .small 3, .small 5, .small 11, .small 13, .small 79], .lucas 1691237 2 [.small 2, .small 23, .small 31, .small 593]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence25 : Evidence 1597 66 10 group25 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group26 : List Row := [
-  ⟨1663, 1999, [.lucas 1999 3 [.small 2, .small 3, .small 37], .lucas 560767 3 [.small 2, .small 3, .small 19, .lucas 4919 13 [.small 2, .lucas 2459 2 [.small 2, .lucas 1229 2 [.small 2, .small 307]]]], .lucas 556769 3 [.small 2, .small 127, .small 137], .lucas 673327 3 [.small 2, .small 3, .small 37, .small 337], .lucas 670001 3 [.small 2, .small 5, .small 67]]⟩,
-  ⟨1667, 1847, [.lucas 1847 5 [.small 2, .small 13, .small 71], .lucas 301907 2 [.small 2, .small 11, .lucas 13723 2 [.small 2, .small 3, .lucas 2287 19 [.small 2, .small 3, .small 127]]], .lucas 298213 5 [.small 2, .small 3, .lucas 24851 2 [.small 2, .small 5, .small 7, .small 71]], .lucas 334127 5 [.small 2, .small 13, .small 71, .small 181], .lucas 330793 5 [.small 2, .small 3, .small 7, .small 11, .small 179]]⟩,
-  ⟨1669, 8221, [.lucas 8221 2 [.small 2, .small 3, .small 5, .small 137], .lucas 10943509 6 [.small 2, .small 3, .lucas 911959 6 [.small 2, .small 3, .small 31, .lucas 4903 3 [.small 2, .small 3, .small 19, .small 43]]], .lucas 10927067 2 [.small 2, .small 31, .lucas 176243 2 [.small 2, .small 11, .lucas 8011 14 [.small 2, .small 3, .small 5, .small 89]]], .lucas 53865661 2 [.small 2, .small 3, .small 5, .small 137, .lucas 6553 10 [.small 2, .small 3, .small 7, .small 13]], .lucas 53862323 2 [.small 2, .lucas 4111 12 [.small 2, .small 3, .small 5, .small 137], .lucas 6551 17 [.small 2, .small 5, .small 131]]]⟩,
-  ⟨1693, 37813, [.lucas 37813 2 [.small 2, .small 3, .small 23, .small 137], .lucas 61188973 2 [.small 2, .small 3, .small 13, .small 37, .lucas 10601 3 [.small 2, .small 5, .small 53]], .lucas 61113347 6 [.small 2, .small 7, .small 23, .small 53, .lucas 3581 2 [.small 2, .small 5, .small 179]], .lucas 1365807253 2 [.small 2, .small 3, .small 23, .small 41, .small 137, .small 881], .lucas 1365803867 2 [.small 2, .small 7, .small 19, .small 37, .small 73, .lucas 1901 2 [.small 2, .small 5, .small 19]]]⟩,
-  ⟨1697, 3257, [.lucas 3257 3 [.small 2, .small 11, .small 37], .lucas 2650577 3 [.small 2, .small 19, .lucas 8719 3 [.small 2, .small 3, .lucas 1453 2 [.small 2, .small 3, .small 11]]], .lucas 2644063 3 [.small 2, .small 3, .lucas 440677 5 [.small 2, .small 3, .lucas 12241 7 [.small 2, .small 3, .small 5, .small 17]]], .lucas 5082617 10 [.small 2, .small 7, .small 11, .small 37, .small 223], .lucas 5079223 3 [.small 2, .small 3, .small 181, .lucas 1559 19 [.small 2, .small 19, .small 41]]]⟩,
-  ⟨1699, 1789, [.lucas 1789 6 [.small 2, .small 3, .small 149], .lucas 154699 3 [.small 2, .small 3, .small 19, .small 23, .small 59], .lucas 151121 3 [.small 2, .small 5, .lucas 1889 3 [.small 2, .small 59]], .lucas 162709 2 [.small 2, .small 3, .small 7, .small 13, .small 149], .lucas 159311 11 [.small 2, .small 5, .small 89, .small 179]]⟩,
-  ⟨1709, 2843, [.lucas 2843 2 [.small 2, .small 7, .small 29], .lucas 1940849 3 [.small 2, .small 7, .small 13, .small 31, .small 43], .lucas 1935163 3 [.small 2, .small 3, .lucas 107509 6 [.small 2, .small 3, .small 17, .small 31]], .lucas 3225671 11 [.small 2, .small 5, .small 7, .small 29, .small 227], .lucas 3222253 5 [.small 2, .small 3, .small 11, .small 79, .small 103]]⟩,
-  ⟨1721, 2777, [.lucas 2777 3 [.small 2, .small 347], .lucas 1820153 3 [.small 2, .lucas 227519 13 [.small 2, .lucas 113759 7 [.small 2, .small 23, .lucas 2473 5 [.small 2, .small 3, .small 103]]]], .lucas 1814599 6 [.small 2, .small 3, .lucas 100811 2 [.small 2, .small 5, .small 17, .small 593]], .lucas 2934233 3 [.small 2, .small 7, .small 151, .small 347], .lucas 2930791 3 [.small 2, .small 3, .small 5, .small 211, .small 463]]⟩,
-  ⟨1723, 12613, [.lucas 12613 2 [.small 2, .small 3, .lucas 1051 7 [.small 2, .small 3, .small 5, .small 7]], .lucas 18776083 2 [.small 2, .small 3, .small 13, .lucas 240719 13 [.small 2, .small 23, .lucas 5233 10 [.small 2, .small 3, .small 109]]], .lucas 18750857 3 [.small 2, .lucas 2343857 3 [.small 2, .small 263, .small 557]], .lucas 137357293 2 [.small 2, .small 3, .lucas 1051 7 [.small 2, .small 3, .small 5, .small 7], .lucas 10891 2 [.small 2, .small 3, .small 5, .small 11]], .lucas 137353847 5 [.small 2, .small 7, .small 17, .small 53, .lucas 10889 3 [.small 2, .lucas 1361 3 [.small 2, .small 5, .small 17]]]]⟩,
-  ⟨1733, 1979, [.lucas 1979 2 [.small 2, .small 23, .small 43], .lucas 428297 5 [.small 2, .small 11, .small 31, .small 157], .lucas 424339 11 [.small 2, .small 3, .small 197, .small 359], .lucas 488567 5 [.small 2, .small 13, .small 19, .small 23, .small 43], .lucas 485101 6 [.small 2, .small 3, .small 5, .small 7, .small 11]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence26 : Evidence 1663 78 10 group26 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group27 : List Row := [
-  ⟨1741, 2137, [.lucas 2137 10 [.small 2, .small 3, .small 89], .lucas 691573 6 [.small 2, .small 3, .small 7, .lucas 8233 10 [.small 2, .small 3, .small 7]], .lucas 687299 2 [.small 2, .lucas 343649 3 [.small 2, .lucas 10739 6 [.small 2, .small 7, .small 13, .small 59]]], .lucas 847993 5 [.small 2, .small 3, .small 89, .small 397], .lucas 844511 26 [.small 2, .small 5, .small 79, .lucas 1069 6 [.small 2, .small 3, .small 89]]]⟩,
-  ⟨1747, 71167, [.lucas 71167 3 [.small 2, .small 3, .small 29, .small 409], .lucas 121347907 2 [.small 2, .small 3, .lucas 20224651 2 [.small 2, .small 3, .small 5, .small 73, .lucas 1847 5 [.small 2, .small 13, .small 71]]], .lucas 121205573 2 [.small 2, .small 811, .lucas 37363 3 [.small 2, .small 3, .small 13, .small 479]], .lucas 4940414887 3 [.small 2, .small 3, .small 11, .small 29, .small 409, .lucas 6311 7 [.small 2, .small 5, .small 631]], .lucas 4940411393 3 [.small 2, .small 7, .small 47, .small 139, .small 211]]⟩,
-  ⟨1753, 745873, [.lucas 745873 5 [.small 2, .small 3, .small 41, .small 379], .lucas 1305188233 5 [.small 2, .small 3, .lucas 54382843 3 [.small 2, .small 3, .small 61, .lucas 49529 3 [.small 2, .small 41, .small 151]]], .lucas 1303696487 5 [.small 2, .small 101, .lucas 6453943 5 [.small 2, .small 3, .small 11, .lucas 97787 2 [.small 2, .small 13, .lucas 3761 3 [.small 2, .small 5, .small 47]]]], .lucas 555019018513 5 [.small 2, .small 3, .small 7, .small 41, .small 379, .lucas 106303 3 [.small 2, .small 3, .small 7, .lucas 2531 2 [.small 2, .small 5, .small 11, .small 23]]], .lucas 555019015007 5 [.small 2, .small 23, .small 139, .lucas 2683 2 [.small 2, .small 3, .small 149], .lucas 32353 15 [.small 2, .small 3, .small 337]]]⟩,
-  ⟨1759, 21943, [.lucas 21943 5 [.small 2, .small 3, .small 23, .small 53], .lucas 35525599 3 [.small 2, .small 3, .small 41, .lucas 144413 2 [.small 2, .small 79, .small 457]], .lucas 35481713 3 [.small 2, .small 7, .lucas 316801 31 [.small 2, .small 3, .small 5, .small 11]], .lucas 442899271 11 [.small 2, .small 3, .small 5, .small 11, .small 23, .small 53, .small 367], .lucas 442895753 5 [.small 2, .small 13, .small 211, .lucas 20183 5 [.small 2, .lucas 10091 2 [.small 2, .small 5, .small 1009]]]]⟩,
-  ⟨1777, 41077, [.lucas 41077 2 [.small 2, .small 3, .small 7, .small 163], .lucas 69877177 13 [.small 2, .small 3, .lucas 2911549 2 [.small 2, .small 3, .lucas 242629 2 [.small 2, .small 3, .lucas 20219 2 [.small 2, .small 11, .small 919]]]], .lucas 69795023 5 [.small 2, .small 11, .lucas 3172501 2 [.small 2, .small 3, .small 5, .small 47]], .lucas 1614327877 2 [.small 2, .small 3, .small 7, .small 163, .lucas 39301 7 [.small 2, .small 3, .small 5, .small 131]], .lucas 1614324323 2 [.small 2, .small 13, .small 19, .small 23, .small 47, .lucas 3023 5 [.small 2, .lucas 1511 11 [.small 2, .small 5, .small 151]]]]⟩,
-  ⟨1783, 6733, [.lucas 6733 2 [.small 2, .small 3, .small 11, .small 17], .lucas 8832583 3 [.small 2, .small 3, .small 11, .small 31, .lucas 1439 7 [.small 2, .small 719]], .lucas 8819117 2 [.small 2, .small 19, .lucas 116041 11 [.small 2, .small 3, .small 5, .small 967]], .lucas 33330133 2 [.small 2, .small 3, .small 11, .small 17, .lucas 4951 6 [.small 2, .small 3, .small 5, .small 11]], .lucas 33326567 10 [.small 2, .small 7, .small 13, .small 37, .small 101]]⟩,
-  ⟨1787, 3011, [.lucas 3011 2 [.small 2, .small 5, .small 7, .small 43], .lucas 2190299 6 [.small 2, .small 11, .lucas 99559 3 [.small 2, .small 3, .lucas 5531 10 [.small 2, .small 5, .small 7, .small 79]]], .lucas 2184277 11 [.small 2, .small 3, .small 191, .small 953], .lucas 3687251 2 [.small 2, .small 5, .small 7, .small 43], .lucas 3683677 2 [.small 2, .small 3, .small 251, .lucas 1223 5 [.small 2, .small 13, .small 47]]]⟩,
-  ⟨1789, 67933, [.lucas 67933 2 [.small 2, .small 3, .small 17, .small 37], .lucas 118399549 2 [.small 2, .small 3, .small 59, .small 89, .lucas 1879 6 [.small 2, .small 3, .small 313]], .lucas 118263683 2 [.small 2, .small 29, .small 541, .lucas 3769 7 [.small 2, .small 3, .small 157]], .lucas 4493362141 6 [.small 2, .small 3, .small 5, .small 17, .small 37, .lucas 13229 2 [.small 2, .lucas 3307 2 [.small 2, .small 3, .small 19, .small 29]]], .lucas 4493358563 2 [.small 2, .small 7, .small 11, .small 859, .lucas 33967 3 [.small 2, .small 3, .small 17, .small 37]]]⟩,
-  ⟨1801, 3517, [.lucas 3517 2 [.small 2, .small 3, .small 293], .lucas 3094033 5 [.small 2, .small 3, .small 73, .small 883], .lucas 3086999 11 [.small 2, .small 59, .lucas 26161 13 [.small 2, .small 3, .small 5, .small 109]], .lucas 6036973 5 [.small 2, .small 3, .small 17, .small 101, .small 293], .lucas 6033371 2 [.small 2, .small 5, .small 7, .lucas 1759 6 [.small 2, .small 3, .small 293]]]⟩,
-  ⟨1811, 6911, [.lucas 6911 7 [.small 2, .small 5, .small 691], .lucas 9243011 2 [.small 2, .small 5, .small 7, .small 23, .lucas 5741 2 [.small 2, .small 5, .small 7, .small 41]], .lucas 9229189 2 [.small 2, .small 3, .small 509, .lucas 1511 11 [.small 2, .small 5, .small 151]], .lucas 35247911 19 [.small 2, .small 5, .small 691, .lucas 5101 6 [.small 2, .small 3, .small 5, .small 17]], .lucas 35244289 7 [.small 2, .small 3, .lucas 5099 2 [.small 2, .lucas 2549 2 [.small 2, .small 7, .small 13]]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence27 : Evidence 1741 82 10 group27 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group28 : List Row := [
-  ⟨1823, 48023, [.lucas 48023 5 [.small 2, .small 13, .lucas 1847 5 [.small 2, .small 13, .small 71]], .lucas 84270623 5 [.small 2, .lucas 42135311 7 [.small 2, .small 5, .small 7, .small 23, .lucas 26171 2 [.small 2, .small 5, .lucas 2617 5 [.small 2, .small 3, .small 109]]]], .lucas 84174577 5 [.small 2, .small 3, .lucas 1753637 2 [.small 2, .lucas 438409 7 [.small 2, .small 3, .lucas 6089 3 [.small 2, .small 761]]]], .lucas 2218664423 5 [.small 2, .small 13, .small 47, .small 983, .lucas 1847 5 [.small 2, .small 13, .small 71]], .lucas 2218660777 5 [.small 2, .small 3, .small 23, .small 29, .lucas 46199 17 [.small 2, .lucas 23099 2 [.small 2, .lucas 11549 2 [.small 2, .lucas 2887 5 [.small 2, .small 3, .small 13, .small 37]]]]]]⟩,
-  ⟨1831, 3637, [.lucas 3637 2 [.small 2, .small 3, .small 101], .lucas 3310423 7 [.small 2, .small 3, .small 41, .lucas 13457 3 [.small 2, .small 29]], .lucas 3303149 2 [.small 2, .small 79, .lucas 10453 5 [.small 2, .small 3, .small 13, .small 67]], .lucas 6570253 2 [.small 2, .small 3, .small 13, .small 101, .small 139], .lucas 6566591 11 [.small 2, .small 5, .small 17, .small 19, .small 107]]⟩,
-  ⟨1847, 27851, [.lucas 27851 2 [.small 2, .small 5, .small 557], .lucas 48057239 17 [.small 2, .lucas 24028619 2 [.small 2, .lucas 12014309 3 [.small 2, .small 17, .small 19, .small 547]]], .lucas 48001537 5 [.small 2, .small 3, .small 11, .small 947], .lucas 724239251 2 [.small 2, .small 5, .small 7, .small 557, .small 743], .lucas 724235557 2 [.small 2, .small 3, .small 11, .small 211, .lucas 26003 2 [.small 2, .lucas 13001 3 [.small 2, .small 5, .small 13]]]]⟩,
-  ⟨1861, 13441, [.lucas 13441 11 [.small 2, .small 3, .small 5, .small 7], .lucas 21563821 2 [.small 2, .small 3, .small 5, .small 17, .small 29], .lucas 21536939 2 [.small 2, .small 139, .lucas 77471 7 [.small 2, .small 5, .small 61, .small 127]], .lucas 155648641 26 [.small 2, .small 3, .small 5, .small 7, .small 37, .small 313], .lucas 155644919 11 [.small 2, .small 11, .small 13, .small 47, .lucas 11579 2 [.small 2, .small 7, .small 827]]]⟩,
-  ⟨1867, 7177, [.lucas 7177 10 [.small 2, .small 3, .small 13, .small 23], .lucas 9920947 2 [.small 2, .small 3, .small 7, .small 199, .lucas 1187 2 [.small 2, .small 593]], .lucas 9906593 3 [.small 2, .small 353, .small 877], .lucas 38111737 10 [.small 2, .small 3, .small 13, .small 23, .small 47, .small 113], .lucas 38108003 2 [.small 2, .small 37, .small 97, .lucas 5309 2 [.small 2, .lucas 1327 3 [.small 2, .small 3, .small 13, .small 17]]]]⟩,
-  ⟨1871, 4229, [.lucas 4229 2 [.small 2, .small 7, .small 151], .lucas 4416047 5 [.small 2, .small 23, .lucas 96001 7 [.small 2, .small 3, .small 5]], .lucas 4407589 2 [.small 2, .small 3, .small 37, .lucas 1103 5 [.small 2, .small 19, .small 29]], .lucas 9973853 3 [.small 2, .small 7, .small 151, .small 337], .lucas 9970111 3 [.small 2, .small 3, .small 5, .small 47, .lucas 2357 2 [.small 2, .small 19, .small 31]]]⟩,
-  ⟨1873, 55249, [.lucas 55249 11 [.small 2, .small 3, .lucas 1151 17 [.small 2, .small 5, .small 23]], .lucas 100028497 15 [.small 2, .small 3, .small 241, .lucas 8647 3 [.small 2, .small 3, .small 11, .small 131]], .lucas 99917999 11 [.small 2, .small 19, .lucas 2629421 2 [.small 2, .small 5, .small 31, .lucas 4241 3 [.small 2, .small 5, .small 53]]], .lucas 2948972497 10 [.small 2, .small 3, .lucas 1151 17 [.small 2, .small 5, .small 23], .lucas 53377 5 [.small 2, .small 3, .small 139]], .lucas 2948968751 7 [.small 2, .small 5, .small 7, .small 13, .small 17, .small 61]]⟩,
-  ⟨1877, 2711, [.lucas 2711 7 [.small 2, .small 5, .small 271], .lucas 1568129 3 [.small 2, .lucas 12251 2 [.small 2, .small 5, .small 7]], .lucas 1562707 2 [.small 2, .small 3, .small 43, .small 673], .lucas 2262851 2 [.small 2, .small 5, .small 167, .small 271], .lucas 2259097 10 [.small 2, .small 3, .small 7, .small 17, .small 113]]⟩,
-  ⟨1879, 35401, [.lucas 35401 13 [.small 2, .small 3, .small 5, .small 59], .lucas 63023239 3 [.small 2, .small 3, .small 233, .lucas 5009 3 [.small 2, .small 313]], .lucas 62952437 2 [.small 2, .lucas 1787 2 [.small 2, .small 19, .small 47], .lucas 8807 5 [.small 2, .small 7, .small 17, .small 37]], .lucas 1186714201 19 [.small 2, .small 3, .small 5, .small 7, .small 59, .lucas 4789 2 [.small 2, .small 3, .small 7, .small 19]], .lucas 1186710443 2 [.small 2, .small 31, .small 571, .lucas 33521 6 [.small 2, .small 5, .small 419]]]⟩,
-  ⟨1889, 3821, [.lucas 3821 3 [.small 2, .small 5, .small 191], .lucas 3653369 3 [.small 2, .small 17, .lucas 26863 5 [.small 2, .small 3, .small 11, .small 37]], .lucas 3645727 7 [.small 2, .small 3, .small 7, .small 61, .lucas 1423 3 [.small 2, .small 3, .small 79]], .lucas 7384061 3 [.small 2, .small 5, .small 191, .lucas 1933 5 [.small 2, .small 3, .small 7, .small 23]], .lucas 7380283 2 [.small 2, .small 3, .small 7, .small 13, .lucas 1931 2 [.small 2, .small 5, .small 193]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence28 : Evidence 1823 78 10 group28 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group29 : List Row := [
-  ⟨1901, 41801, [.lucas 41801 3 [.small 2, .small 5, .small 11, .small 19], .lucas 75891701 2 [.small 2, .small 5, .small 19, .small 59, .small 677], .lucas 75808099 2 [.small 2, .small 3, .small 41, .small 139, .small 739], .lucas 1667861801 3 [.small 2, .small 5, .small 11, .small 19, .lucas 39901 2 [.small 2, .small 3, .small 5, .small 7, .small 19]], .lucas 1667857999 3 [.small 2, .small 3, .small 17, .lucas 2347 3 [.small 2, .small 3, .small 17, .small 23], .lucas 6967 5 [.small 2, .small 3, .small 43]]]⟩,
-  ⟨1907, 2711, [.lucas 2711 7 [.small 2, .small 5, .small 271], .lucas 1535939 2 [.small 2, .small 127, .lucas 6047 5 [.small 2, .lucas 3023 5 [.small 2, .lucas 1511 11 [.small 2, .small 5, .small 151]]]], .lucas 1530517 6 [.small 2, .small 3, .small 13, .lucas 9811 3 [.small 2, .small 3, .small 5, .small 109]], .lucas 2181551 7 [.small 2, .small 5, .small 7, .small 23, .small 271], .lucas 2177737 15 [.small 2, .small 3, .small 11, .small 73, .small 113]]⟩,
-  ⟨1913, 12119, [.lucas 12119 7 [.small 2, .small 73, .small 83], .lucas 19536197 2 [.small 2, .small 17, .lucas 287297 3 [.small 2, .small 67]], .lucas 19511959 3 [.small 2, .small 3, .small 23, .small 31, .lucas 4561 11 [.small 2, .small 3, .small 5, .small 19]], .lucas 123688427 2 [.small 2, .small 59, .small 73, .small 83, .small 173], .lucas 123684601 7 [.small 2, .small 3, .small 5, .small 13, .small 101, .small 157]]⟩,
-  ⟨1931, 9749, [.lucas 9749 2 [.small 2, .lucas 2437 2 [.small 2, .small 3, .small 7, .small 29]], .lucas 15106307 2 [.small 2, .lucas 1307 2 [.small 2, .small 653], .lucas 5779 2 [.small 2, .small 3, .small 107]], .lucas 15086809 14 [.small 2, .small 3, .small 11, .small 43, .small 443], .lucas 76219613 2 [.small 2, .small 7, .lucas 1117 2 [.small 2, .small 3, .small 31], .lucas 2437 2 [.small 2, .small 3, .small 7, .small 29]], .lucas 76215751 3 [.small 2, .small 3, .small 5, .small 13, .lucas 7817 3 [.small 2, .small 977]]]⟩,
-  ⟨1933, 2683, [.lucas 2683 2 [.small 2, .small 3, .small 149], .lucas 1452433 5 [.small 2, .small 3, .lucas 30259 3 [.small 2, .small 3, .small 41]], .lucas 1447067 2 [.small 2, .small 67, .lucas 10799 19 [.small 2, .lucas 5399 7 [.small 2, .lucas 2699 2 [.small 2, .small 19, .small 71]]]], .lucas 2014183 5 [.small 2, .small 3, .small 149, .small 751], .lucas 2010317 2 [.small 2, .small 7, .small 11, .small 61, .small 107]]⟩,
-  ⟨1949, 26729, [.lucas 26729 3 [.small 2, .small 13, .small 257], .lucas 48322949 2 [.small 2, .lucas 12080737 5 [.small 2, .small 3, .lucas 41947 5 [.small 2, .small 3, .lucas 6991 6 [.small 2, .small 3, .small 5, .small 233]]]], .lucas 48269491 2 [.small 2, .small 3, .small 5, .small 383, .lucas 4201 11 [.small 2, .small 3, .small 5, .small 7]], .lucas 662346569 3 [.small 2, .small 13, .small 257, .lucas 24781 2 [.small 2, .small 3, .small 5, .small 7, .small 59]], .lucas 662342671 19 [.small 2, .small 3, .small 5, .small 11, .small 71, .small 349]]⟩,
-  ⟨1951, 3061, [.lucas 3061 6 [.small 2, .small 3, .small 5, .small 17], .lucas 2168671 3 [.small 2, .small 3, .small 5, .small 7, .small 23, .small 449], .lucas 2162549 2 [.small 2, .small 131, .lucas 4127 5 [.small 2, .lucas 2063 5 [.small 2, .lucas 1031 14 [.small 2, .small 5, .small 103]]]], .lucas 3399661 7 [.small 2, .small 3, .small 5, .small 11, .small 17, .small 101], .lucas 3395759 11 [.small 2, .lucas 1109 2 [.small 2, .small 277], .lucas 1531 2 [.small 2, .small 3, .small 5, .small 17]]]⟩,
-  ⟨1973, 12269, [.lucas 12269 2 [.small 2, .lucas 3067 2 [.small 2, .small 3, .small 7, .small 73]], .lucas 20326277 3 [.small 2, .small 19, .lucas 267451 2 [.small 2, .small 3, .small 5, .lucas 1783 10 [.small 2, .small 3, .small 11]]], .lucas 20301739 10 [.small 2, .small 3, .small 73, .lucas 46351 3 [.small 2, .small 3, .small 5, .small 103]], .lucas 126323597 2 [.small 2, .small 7, .lucas 1471 6 [.small 2, .small 3, .small 5, .small 7], .lucas 3067 2 [.small 2, .small 3, .small 7, .small 73]], .lucas 126319651 3 [.small 2, .small 3, .small 5, .small 29, .small 71, .small 409]]⟩,
-  ⟨1979, 2069, [.lucas 2069 2 [.small 2, .small 11, .small 47], .lucas 180179 2 [.small 2, .lucas 90089 3 [.small 2, .lucas 11261 2 [.small 2, .small 5, .small 563]]], .lucas 176041 14 [.small 2, .small 3, .small 5, .small 163], .lucas 188189 10 [.small 2, .small 7, .small 11, .small 13, .small 47], .lucas 184231 12 [.small 2, .small 3, .small 5, .small 23, .small 89]]⟩,
-  ⟨1987, 21061, [.lucas 21061 7 [.small 2, .small 3, .small 5, .small 13], .lucas 37921099 3 [.small 2, .small 3, .small 43, .small 103, .lucas 1427 2 [.small 2, .small 23, .small 31]], .lucas 37878977 3 [.small 2, .small 23, .lucas 25733 2 [.small 2, .small 7, .small 919]], .lucas 401719501 2 [.small 2, .small 3, .small 5, .small 7, .small 13, .small 109], .lucas 401715527 5 [.small 2, .lucas 10531 3 [.small 2, .small 3, .small 5, .small 13], .lucas 19073 3 [.small 2, .small 149]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence29 : Evidence 1901 92 10 group29 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group30 : List Row := [
-  ⟨1993, 4969, [.lucas 4969 11 [.small 2, .small 3, .small 23], .lucas 5936137 15 [.small 2, .small 3, .lucas 247339 3 [.small 2, .small 3, .small 7, .small 13, .small 151]], .lucas 5926199 11 [.small 2, .small 547, .lucas 5417 3 [.small 2, .small 677]], .lucas 14789737 11 [.small 2, .small 3, .small 13, .small 23, .small 229], .lucas 14785751 13 [.small 2, .small 5, .small 7, .small 17, .small 71]]⟩,
-  ⟨1997, 19301, [.lucas 19301 2 [.small 2, .small 5, .small 193], .lucas 34575389 2 [.small 2, .lucas 1901 2 [.small 2, .small 5, .small 19], .lucas 4547 2 [.small 2, .lucas 2273 3 [.small 2, .small 71]]], .lucas 34536787 3 [.small 2, .small 3, .lucas 5756131 2 [.small 2, .small 3, .small 5, .lucas 21319 14 [.small 2, .small 3, .small 11, .small 17, .small 19]]], .lucas 333986501 2 [.small 2, .small 5, .small 193, .lucas 3461 2 [.small 2, .small 5, .small 173]], .lucas 333982507 2 [.small 2, .small 3, .small 11, .small 13, .lucas 3217 5 [.small 2, .small 3, .small 67]]]⟩,
-  ⟨1999, 11443, [.lucas 11443 2 [.small 2, .small 3, .lucas 1907 2 [.small 2, .small 953]], .lucas 18889999 6 [.small 2, .small 3, .lucas 3148333 6 [.small 2, .small 3, .small 11, .small 17, .small 23, .small 61]], .lucas 18867113 3 [.small 2, .small 11, .lucas 214399 3 [.small 2, .small 3, .small 43, .small 277]], .lucas 108069691 2 [.small 2, .small 3, .small 5, .lucas 1889 3 [.small 2, .small 59], .lucas 1907 2 [.small 2, .small 953]], .lucas 108065693 2 [.small 2, .small 7, .small 19, .small 71, .lucas 2861 2 [.small 2, .small 5, .small 11, .small 13]]]⟩,
-  ⟨2003, 47699, [.lucas 47699 2 [.small 2, .small 7, .lucas 3407 5 [.small 2, .small 13, .small 131]], .lucas 91576787 2 [.small 2, .small 7, .small 109, .lucas 8573 2 [.small 2, .lucas 2143 3 [.small 2, .small 3, .small 7, .small 17]]], .lucas 91481389 6 [.small 2, .small 3, .small 59, .small 157, .small 823], .lucas 2179655507 2 [.small 2, .small 7, .lucas 3407 5 [.small 2, .small 13, .small 131], .lucas 45697 10 [.small 2, .small 3, .small 7, .small 17]], .lucas 2179651501 6 [.small 2, .small 3, .small 5, .small 13, .small 19, .small 37, .small 53]]⟩,
-  ⟨2011, 14869, [.lucas 14869 2 [.small 2, .small 3, .small 7, .small 59], .lucas 25872307 2 [.small 2, .small 3, .lucas 4312051 3 [.small 2, .small 3, .small 5, .small 17, .small 19, .small 89]], .lucas 25842569 3 [.small 2, .lucas 3230321 3 [.small 2, .small 5, .small 149, .small 271]], .lucas 191187613 2 [.small 2, .small 3, .small 7, .small 11, .small 59, .small 167], .lucas 191183591 11 [.small 2, .small 5, .small 13, .small 23, .small 43, .lucas 1487 5 [.small 2, .small 743]]]⟩,
-  ⟨2017, 37507, [.lucas 37507 17 [.small 2, .small 3, .small 7, .small 19, .small 47], .lucas 71620837 2 [.small 2, .small 3, .small 7, .small 29, .lucas 29401 13 [.small 2, .small 3, .small 5, .small 7]], .lucas 71545823 5 [.small 2, .lucas 35772911 11 [.small 2, .small 5, .small 41, .lucas 87251 2 [.small 2, .small 5, .small 349]]], .lucas 1331125447 3 [.small 2, .small 3, .small 7, .small 19, .small 47, .lucas 35491 7 [.small 2, .small 3, .small 5, .small 7, .small 13]], .lucas 1331121413 3 [.small 2, .small 23, .lucas 1543 5 [.small 2, .small 3, .small 257], .lucas 9377 3 [.small 2, .small 293]]]⟩,
-  ⟨2027, 5387, [.lucas 5387 2 [.small 2, .lucas 2693 2 [.small 2, .small 673]], .lucas 6816107 2 [.small 2, .small 11, .lucas 309823 5 [.small 2, .small 3, .lucas 51637 5 [.small 2, .small 3, .small 13, .small 331]]], .lucas 6805333 11 [.small 2, .small 3, .small 23, .lucas 8219 2 [.small 2, .small 7, .small 587]], .lucas 18102347 2 [.small 2, .lucas 2693 2 [.small 2, .small 673], .lucas 3361 22 [.small 2, .small 3, .small 5, .small 7]], .lucas 18098293 6 [.small 2, .small 3, .small 449, .lucas 3359 11 [.small 2, .small 23, .small 73]]]⟩,
-  ⟨2029, 4759, [.lucas 4759 3 [.small 2, .small 3, .small 13, .small 61], .lucas 5543929 7 [.small 2, .small 3, .small 13, .lucas 5923 2 [.small 2, .small 3, .small 7, .small 47]], .lucas 5534411 2 [.small 2, .small 5, .small 7, .lucas 79063 5 [.small 2, .small 3, .lucas 13177 5 [.small 2, .small 3, .small 61]]], .lucas 12994099 14 [.small 2, .small 3, .small 13, .small 61, .lucas 2731 3 [.small 2, .small 3, .small 5, .small 7, .small 13]], .lucas 12990041 3 [.small 2, .small 5, .small 7, .small 17, .lucas 2729 3 [.small 2, .small 11, .small 31]]]⟩,
-  ⟨2039, 2579, [.lucas 2579 2 [.small 2, .lucas 1289 6 [.small 2, .small 7, .small 23]], .lucas 1103639 19 [.small 2, .small 41, .small 43, .small 313], .lucas 1098481 13 [.small 2, .small 3, .small 5, .small 23, .small 199], .lucas 1394699 2 [.small 2, .small 541, .lucas 1289 6 [.small 2, .small 7, .small 23]], .lucas 1390621 6 [.small 2, .small 3, .small 5, .small 7, .small 11, .small 43]]⟩,
-  ⟨2053, 14149, [.lucas 14149 6 [.small 2, .small 3, .small 131], .lucas 24847237 2 [.small 2, .small 3, .lucas 8521 13 [.small 2, .small 3, .small 5, .small 71]], .lucas 24818939 2 [.small 2, .small 409, .lucas 30341 2 [.small 2, .small 5, .small 37, .small 41]], .lucas 171148357 5 [.small 2, .small 3, .small 131, .lucas 12097 5 [.small 2, .small 3, .small 7]], .lucas 171144251 2 [.small 2, .small 5, .small 41, .small 59, .small 283]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence30 : Evidence 1993 70 10 group30 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group31 : List Row := [
-  ⟨2063, 5903, [.lucas 5903 5 [.small 2, .small 13, .small 227], .lucas 7927823 5 [.small 2, .small 7, .lucas 566273 3 [.small 2, .small 7, .small 79]], .lucas 7916017 10 [.small 2, .small 3, .small 17, .small 89, .small 109], .lucas 22669583 5 [.small 2, .small 13, .small 23, .small 167, .small 227], .lucas 22665457 7 [.small 2, .small 3, .small 11, .small 41, .small 349]]⟩,
-  ⟨2069, 41381, [.lucas 41381 3 [.small 2, .small 5, .lucas 2069 2 [.small 2, .small 11, .small 47]], .lucas 81377909 2 [.small 2, .lucas 2069 2 [.small 2, .small 11, .small 47], .lucas 9833 3 [.small 2, .lucas 1229 2 [.small 2, .small 307]]], .lucas 81295147 3 [.small 2, .small 3, .small 283, .lucas 15959 11 [.small 2, .small 79, .small 101]], .lucas 1626771941 2 [.small 2, .small 5, .lucas 2069 2 [.small 2, .small 11, .small 47], .lucas 39313 10 [.small 2, .small 3, .small 7, .small 13]], .lucas 1626767803 2 [.small 2, .small 3, .small 11, .small 19, .lucas 2069 2 [.small 2, .small 11, .small 47]]]⟩,
-  ⟨2081, 2837, [.lucas 2837 2 [.small 2, .small 709], .lucas 1576073 3 [.small 2, .lucas 197009 3 [.small 2, .small 7, .lucas 1759 6 [.small 2, .small 3, .small 293]]], .lucas 1570399 3 [.small 2, .small 3, .small 31, .lucas 8443 2 [.small 2, .small 3, .small 7, .small 67]], .lucas 2146853 2 [.small 2, .small 709, .small 757], .lucas 2142691 11 [.small 2, .small 3, .small 5, .small 11, .small 43, .small 151]]⟩,
-  ⟨2083, 34213, [.lucas 34213 2 [.small 2, .small 3, .lucas 2851 2 [.small 2, .small 3, .small 5, .small 19]], .lucas 66961003 3 [.small 2, .small 3, .small 73, .lucas 152879 11 [.small 2, .small 11, .lucas 6949 2 [.small 2, .small 3, .small 193]]], .lucas 66892577 3 [.small 2, .small 643, .lucas 3251 6 [.small 2, .small 5, .small 13]], .lucas 1099265773 5 [.small 2, .small 3, .small 11, .small 23, .small 127, .lucas 2851 2 [.small 2, .small 3, .small 5, .small 19]], .lucas 1099261607 5 [.small 2, .small 19, .small 89, .lucas 17107 3 [.small 2, .small 3, .lucas 2851 2 [.small 2, .small 3, .small 5, .small 19]]]]⟩,
-  ⟨2087, 7127, [.lucas 7127 5 [.small 2, .small 7, .small 509], .lucas 10525607 5 [.small 2, .small 7, .small 13, .small 151, .small 383], .lucas 10511353 5 [.small 2, .small 3, .lucas 145991 17 [.small 2, .small 5, .small 13, .lucas 1123 2 [.small 2, .small 3, .small 11, .small 17]]], .lucas 35922167 5 [.small 2, .small 7, .small 71, .small 509], .lucas 35917993 5 [.small 2, .small 3, .small 11, .lucas 5039 11 [.small 2, .small 11, .small 229]]]⟩,
-  ⟨2089, 16033, [.lucas 16033 5 [.small 2, .small 3, .small 167], .lucas 29145049 7 [.small 2, .small 3, .small 23, .small 37, .lucas 1427 2 [.small 2, .small 23, .small 31]], .lucas 29112983 5 [.small 2, .small 61, .small 71, .lucas 3361 22 [.small 2, .small 3, .small 5, .small 7]], .lucas 223566241 7 [.small 2, .small 3, .small 5, .small 167, .lucas 2789 2 [.small 2, .small 17, .small 41]], .lucas 223562063 5 [.small 2, .small 73, .small 191, .lucas 8017 5 [.small 2, .small 3, .small 167]]]⟩,
-  ⟨2099, 2939, [.lucas 2939 2 [.small 2, .small 13, .small 113], .lucas 1766099 2 [.small 2, .lucas 883049 3 [.small 2, .small 17, .small 43, .small 151]], .lucas 1760221 10 [.small 2, .small 3, .small 5, .small 7, .small 11, .small 127], .lucas 2470859 2 [.small 2, .small 13, .small 29, .small 113], .lucas 2466661 6 [.small 2, .small 3, .small 5, .small 7, .small 839]]⟩,
-  ⟨2111, 4079, [.lucas 4079 11 [.small 2, .lucas 2039 7 [.small 2, .small 1019]], .lucas 4158527 5 [.small 2, .small 31, .lucas 67073 3 [.small 2, .small 131]], .lucas 4150369 13 [.small 2, .small 3, .lucas 14411 2 [.small 2, .small 5, .small 11, .small 131]], .lucas 8029583 5 [.small 2, .small 11, .small 179, .lucas 2039 7 [.small 2, .small 1019]], .lucas 8025361 13 [.small 2, .small 3, .small 5, .small 7, .small 17, .small 281]]⟩,
-  ⟨2113, 7243, [.lucas 7243 2 [.small 2, .small 3, .small 17, .small 71], .lucas 10846933 5 [.small 2, .small 3, .small 827, .lucas 1093 5 [.small 2, .small 3, .small 7, .small 13]], .lucas 10832447 5 [.small 2, .small 41, .lucas 132103 3 [.small 2, .small 3, .small 41, .small 179]], .lucas 37158703 3 [.small 2, .small 3, .small 7, .small 17, .small 71, .small 733], .lucas 37154477 2 [.small 2, .small 23, .small 223, .lucas 1811 6 [.small 2, .small 5, .small 181]]]⟩,
-  ⟨2129, 24551, [.lucas 24551 7 [.small 2, .small 5, .small 491], .lucas 47760989 2 [.small 2, .small 11, .small 337, .lucas 3221 10 [.small 2, .small 5, .small 7, .small 23]], .lucas 47711887 6 [.small 2, .small 3, .small 83, .small 149, .small 643], .lucas 550484651 6 [.small 2, .small 5, .small 17, .small 491, .lucas 1319 13 [.small 2, .small 659]], .lucas 550480393 5 [.small 2, .small 3, .small 7, .small 11, .small 31, .lucas 3203 2 [.small 2, .lucas 1601 3 [.small 2, .small 5]]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence31 : Evidence 2063 68 10 group31 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group32 : List Row := [
-  ⟨2131, 57991, [.lucas 57991 6 [.small 2, .small 3, .small 5, .lucas 1933 5 [.small 2, .small 3, .small 7, .small 23]], .lucas 119095651 2 [.small 2, .small 3, .small 5, .small 47, .lucas 1877 2 [.small 2, .small 7, .small 67]], .lucas 118979669 2 [.small 2, .small 17, .lucas 1749701 2 [.small 2, .small 5, .lucas 17497 5 [.small 2, .small 3]]], .lucas 3239379391 15 [.small 2, .small 3, .small 5, .small 13, .lucas 1933 5 [.small 2, .small 3, .small 7, .small 23], .lucas 4297 5 [.small 2, .small 3, .small 179]], .lucas 3239375129 3 [.small 2, .small 11, .small 83, .small 659, .small 673]]⟩,
-  ⟨2137, 15877, [.lucas 15877 5 [.small 2, .small 3, .small 7], .lucas 29378257 5 [.small 2, .small 3, .small 19, .lucas 32213 2 [.small 2, .lucas 8053 2 [.small 2, .small 3, .small 11, .small 61]]], .lucas 29346503 5 [.small 2, .lucas 1373 2 [.small 2, .small 7], .lucas 10687 5 [.small 2, .small 3, .small 13, .small 137]], .lucas 218152117 2 [.small 2, .small 3, .small 7, .small 13, .small 151], .lucas 218147843 2 [.small 2, .small 11, .small 17, .small 467, .lucas 1249 7 [.small 2, .small 3, .small 13]]]⟩,
-  ⟨2141, 10709, [.lucas 10709 2 [.small 2, .lucas 2677 2 [.small 2, .small 3, .small 223]], .lucas 18354797 2 [.small 2, .small 29, .lucas 158231 13 [.small 2, .small 5, .lucas 15823 3 [.small 2, .small 3, .small 293]]], .lucas 18333379 2 [.small 2, .small 3, .small 7, .small 17, .small 317], .lucas 91756853 2 [.small 2, .small 11, .small 19, .small 41, .lucas 2677 2 [.small 2, .small 3, .small 223]], .lucas 91752571 26 [.small 2, .small 3, .small 5, .small 7, .small 13, .small 17, .small 659]]⟩,
-  ⟨2143, 16249, [.lucas 16249 17 [.small 2, .small 3, .small 677], .lucas 30245407 3 [.small 2, .small 3, .small 59, .lucas 85439 7 [.small 2, .lucas 42719 19 [.small 2, .small 13, .small 31, .small 53]]], .lucas 30212909 2 [.small 2, .small 11, .small 367, .lucas 1871 14 [.small 2, .small 5, .small 11, .small 17]], .lucas 229210537 7 [.small 2, .small 3, .small 677, .lucas 14107 2 [.small 2, .small 3, .lucas 2351 13 [.small 2, .small 5, .small 47]]], .lucas 229206251 7 [.small 2, .small 5, .small 7, .small 13, .small 31]]⟩,
-  ⟨2153, 6269, [.lucas 6269 2 [.small 2, .lucas 1567 3 [.small 2, .small 3, .small 29]], .lucas 8868017 3 [.small 2, .small 17, .lucas 32603 2 [.small 2, .lucas 16301 2 [.small 2, .small 5, .small 163]]], .lucas 8855479 19 [.small 2, .small 3, .small 101, .lucas 4871 11 [.small 2, .small 5, .small 487]], .lucas 25805357 2 [.small 2, .small 23, .small 179, .lucas 1567 3 [.small 2, .small 3, .small 29]], .lucas 25801051 2 [.small 2, .small 3, .small 5, .small 11, .small 19, .small 823]]⟩,
-  ⟨2161, 5431, [.lucas 5431 3 [.small 2, .small 3, .small 5, .small 181], .lucas 7071901 2 [.small 2, .small 3, .small 5, .small 11, .lucas 2143 3 [.small 2, .small 3, .small 7, .small 17]], .lucas 7061039 13 [.small 2, .lucas 3530519 11 [.small 2, .small 29, .lucas 2099 2 [.small 2, .lucas 1049 3 [.small 2, .small 131]]]], .lucas 17761531 2 [.small 2, .small 3, .small 5, .small 181, .lucas 3271 3 [.small 2, .small 3, .small 5, .small 109]], .lucas 17757209 3 [.small 2, .small 7, .small 97, .small 467]]⟩,
-  ⟨2179, 4783, [.lucas 4783 6 [.small 2, .small 3, .small 797], .lucas 5678899 34 [.small 2, .small 3, .small 173, .lucas 5471 7 [.small 2, .small 5, .small 547]], .lucas 5669333 2 [.small 2, .small 101, .lucas 14033 3 [.small 2, .small 877]], .lucas 12457111 23 [.small 2, .small 3, .small 5, .small 521, .small 797], .lucas 12452753 3 [.small 2, .small 13, .small 19, .small 23, .small 137]]⟩,
-  ⟨2203, 3919, [.lucas 3919 3 [.small 2, .small 3, .small 653], .lucas 3784267 2 [.small 2, .small 3, .lucas 70079 7 [.small 2, .small 37, .small 947]], .lucas 3776429 2 [.small 2, .small 41, .lucas 23027 2 [.small 2, .small 29, .small 397]], .lucas 6727207 3 [.small 2, .small 3, .small 17, .small 101, .small 653], .lucas 6722801 6 [.small 2, .small 5, .small 7]]⟩,
-  ⟨2207, 4481, [.lucas 4481 3 [.small 2, .small 5, .small 7], .lucas 5023199 11 [.small 2, .small 827, .lucas 3037 2 [.small 2, .small 3, .small 11, .small 23]], .lucas 5014237 6 [.small 2, .small 3, .small 383, .lucas 1091 2 [.small 2, .small 5, .small 109]], .lucas 10192001 3 [.small 2, .small 5, .small 7, .small 13], .lucas 10187587 5 [.small 2, .small 3, .small 83, .lucas 2273 3 [.small 2, .small 71]]]⟩,
-  ⟨2213, 5039, [.lucas 5039 11 [.small 2, .small 11, .small 229], .lucas 6258977 3 [.small 2, .lucas 195593 3 [.small 2, .small 23, .lucas 1063 3 [.small 2, .small 3, .small 59]]], .lucas 6248899 3 [.small 2, .small 3, .lucas 347161 7 [.small 2, .small 3, .small 5, .small 11, .small 263]], .lucas 14242427 2 [.small 2, .small 11, .small 229, .small 257], .lucas 14238001 13 [.small 2, .small 3, .small 5, .small 7, .small 113]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence32 : Evidence 2131 90 10 group32 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group33 : List Row := [
-  ⟨2221, 11779, [.lucas 11779 2 [.small 2, .small 3, .small 13, .small 151], .lucas 21240097 10 [.small 2, .small 3, .lucas 221251 2 [.small 2, .small 3, .small 5, .small 59]], .lucas 21216539 2 [.small 2, .small 7, .small 277, .lucas 5471 7 [.small 2, .small 5, .small 547]], .lucas 112585903 6 [.small 2, .small 3, .small 11, .small 13, .small 79, .small 151], .lucas 112581461 2 [.small 2, .small 5, .small 19, .small 31, .small 503]]⟩,
-  ⟨2237, 73091, [.lucas 73091 2 [.small 2, .small 5, .lucas 7309 6 [.small 2, .small 3, .small 7, .small 29]], .lucas 158573489 3 [.small 2, .small 47, .lucas 210869 2 [.small 2, .small 7, .small 17, .small 443]], .lucas 158427307 5 [.small 2, .small 3, .small 379, .lucas 7741 7 [.small 2, .small 3, .small 5, .small 43]], .lucas 5178791951 7 [.small 2, .small 5, .small 37, .small 383, .lucas 7309 6 [.small 2, .small 3, .small 7, .small 29]], .lucas 5178787477 6 [.small 2, .small 3, .lucas 6091 7 [.small 2, .small 3, .small 5, .small 7, .small 29], .lucas 70853 2 [.small 2, .lucas 17713 7 [.small 2, .small 3, .small 41]]]]⟩,
-  ⟨2239, 2269, [.lucas 2269 2 [.small 2, .small 3, .small 7], .lucas 69439 3 [.small 2, .small 3, .small 71, .small 163], .lucas 64901 2 [.small 2, .small 5, .small 11, .small 59], .lucas 70309 6 [.small 2, .small 3, .small 7, .small 31], .lucas 65831 31 [.small 2, .small 5, .small 29, .small 227]]⟩,
-  ⟨2243, 36389, [.lucas 36389 3 [.small 2, .small 11, .small 827], .lucas 76625867 2 [.small 2, .lucas 38312933 2 [.small 2, .small 7, .lucas 1368319 7 [.small 2, .small 3, .small 7, .lucas 32579 6 [.small 2, .small 7, .small 13, .small 179]]]], .lucas 76553089 11 [.small 2, .small 3, .lucas 199357 2 [.small 2, .small 3, .small 37, .small 449]], .lucas 1242541037 2 [.small 2, .small 11, .small 827, .lucas 34147 3 [.small 2, .small 3, .small 7, .small 271]], .lucas 1242536551 15 [.small 2, .small 3, .small 5, .lucas 1213 2 [.small 2, .small 3, .small 101], .lucas 6829 2 [.small 2, .small 3, .small 569]]]⟩,
-  ⟨2251, 13249, [.lucas 13249 7 [.small 2, .small 3, .small 23], .lucas 24769747 2 [.small 2, .small 3, .small 317, .lucas 1447 3 [.small 2, .small 3, .small 241]], .lucas 24743249 3 [.small 2, .lucas 1546453 2 [.small 2, .small 3, .small 37, .small 43]], .lucas 145714753 5 [.small 2, .small 3, .small 17, .small 23, .small 647], .lucas 145710251 2 [.small 2, .small 5, .small 7, .small 53, .lucas 1571 2 [.small 2, .small 5, .small 157]]]⟩,
-  ⟨2267, 34487, [.lucas 34487 5 [.small 2, .small 43, .small 401], .lucas 73077227 2 [.small 2, .lucas 36538613 2 [.small 2, .small 11, .lucas 6863 5 [.small 2, .small 47, .small 73]]], .lucas 73008253 2 [.small 2, .small 3, .small 37, .small 59, .small 929], .lucas 1111173407 5 [.small 2, .small 7, .small 43, .small 401, .lucas 4603 2 [.small 2, .small 3, .small 13, .small 59]], .lucas 1111168873 5 [.small 2, .small 3, .small 11, .small 29, .small 101, .small 479]]⟩,
-  ⟨2269, 3733, [.lucas 3733 2 [.small 2, .small 3, .small 311], .lucas 3325549 6 [.small 2, .small 3, .small 97, .lucas 2857 11 [.small 2, .small 3, .small 7, .small 17]], .lucas 3318083 2 [.small 2, .lucas 1659041 3 [.small 2, .small 5, .lucas 10369 13 [.small 2, .small 3]]], .lucas 5467381 7 [.small 2, .small 3, .small 5, .small 293, .small 311], .lucas 5462843 5 [.small 2, .small 7, .small 11, .small 19, .lucas 1867 2 [.small 2, .small 3, .small 311]]]⟩,
-  ⟨2273, 2879, [.lucas 2879 7 [.small 2, .lucas 1439 7 [.small 2, .small 719]], .lucas 1380317 3 [.small 2, .small 7, .lucas 49297 5 [.small 2, .small 3, .small 13, .small 79]], .lucas 1374559 3 [.small 2, .small 3, .lucas 229093 2 [.small 2, .small 3, .small 17, .lucas 1123 2 [.small 2, .small 3, .small 11, .small 17]]], .lucas 1746947 2 [.small 2, .small 607, .lucas 1439 7 [.small 2, .small 719]], .lucas 1742401 7 [.small 2, .small 3, .small 5, .small 11]]⟩,
-  ⟨2281, 6991, [.lucas 6991 6 [.small 2, .small 3, .small 5, .small 233], .lucas 10750501 7 [.small 2, .small 3, .small 5, .lucas 2389 2 [.small 2, .small 3, .small 199]], .lucas 10736519 23 [.small 2, .small 13, .lucas 412943 5 [.small 2, .small 23, .small 47, .small 191]], .lucas 32929891 10 [.small 2, .small 3, .small 5, .small 7, .small 233, .small 673], .lucas 32925329 3 [.small 2, .small 17, .small 19, .small 23, .small 277]]⟩,
-  ⟨2287, 12907, [.lucas 12907 2 [.small 2, .small 3, .small 239], .lucas 24300847 3 [.small 2, .small 3, .lucas 1350047 5 [.small 2, .small 97, .lucas 6959 7 [.small 2, .small 7, .small 71]]], .lucas 24275033 3 [.small 2, .lucas 3034379 2 [.small 2, .lucas 1517189 2 [.small 2, .small 19, .lucas 19963 2 [.small 2, .small 3, .lucas 1109 2 [.small 2, .small 277]]]]], .lucas 137074627 2 [.small 2, .small 3, .small 13, .small 19, .small 43, .small 239], .lucas 137070053 2 [.small 2, .small 7, .small 37, .small 41, .small 461]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence33 : Evidence 2221 72 10 group33 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group34 : List Row := [
-  ⟨2293, 18289, [.lucas 18289 13 [.small 2, .small 3, .small 127], .lucas 36697117 2 [.small 2, .small 3, .small 409, .lucas 7477 2 [.small 2, .small 3, .small 7, .small 89]], .lucas 36660539 2 [.small 2, .small 19, .small 31, .lucas 31121 3 [.small 2, .small 5, .small 389]], .lucas 292553137 5 [.small 2, .small 3, .small 17, .small 127, .small 941], .lucas 292548551 11 [.small 2, .small 5, .small 7, .small 31, .small 59, .small 457]]⟩,
-  ⟨2297, 2477, [.lucas 2477 2 [.small 2, .small 619], .lucas 415937 3 [.small 2, .small 67, .small 97], .lucas 410983 11 [.small 2, .small 3, .small 11, .small 13, .small 479], .lucas 448157 2 [.small 2, .small 181, .small 619], .lucas 443563 22 [.small 2, .small 3, .small 7, .small 59, .small 179]]⟩,
-  ⟨2309, 4793, [.lucas 4793 3 [.small 2, .small 599], .lucas 5740349 2 [.small 2, .small 563, .lucas 2549 2 [.small 2, .small 7, .small 13]], .lucas 5730763 2 [.small 2, .small 3, .lucas 955127 5 [.small 2, .small 479, .small 997]], .lucas 11908121 3 [.small 2, .small 5, .small 7, .small 71, .small 599], .lucas 11903503 6 [.small 2, .small 3, .small 13, .small 17, .small 47, .small 191]]⟩,
-  ⟨2311, 4801, [.lucas 4801 7 [.small 2, .small 3, .small 5], .lucas 5759191 6 [.small 2, .small 3, .small 5, .small 89, .small 719], .lucas 5749589 2 [.small 2, .small 13, .lucas 110569 29 [.small 2, .small 3, .small 17, .small 271]], .lucas 11956801 14 [.small 2, .small 3, .small 5, .small 47, .small 53], .lucas 11952179 7 [.small 2, .small 7, .small 19, .small 131]]⟩,
-  ⟨2333, 46103, [.lucas 46103 10 [.small 2, .small 7, .small 37, .small 89], .lucas 102161513 3 [.small 2, .lucas 12770189 2 [.small 2, .small 41, .lucas 77867 2 [.small 2, .lucas 38933 2 [.small 2, .lucas 9733 2 [.small 2, .small 3, .small 811]]]]], .lucas 102069307 2 [.small 2, .small 3, .small 367, .lucas 15451 3 [.small 2, .small 3, .small 5, .small 103]], .lucas 2017930643 2 [.small 2, .small 7, .small 13, .small 37, .small 89], .lucas 2017925977 10 [.small 2, .small 3, .small 11, .small 17, .small 23, .small 113, .small 173]]⟩,
-  ⟨2339, 18773, [.lucas 18773 2 [.small 2, .small 13, .small 19], .lucas 38457899 2 [.small 2, .lucas 19228949 2 [.small 2, .small 761, .lucas 6317 2 [.small 2, .lucas 1579 3 [.small 2, .small 3, .small 263]]]], .lucas 38420353 7 [.small 2, .small 3, .lucas 11117 3 [.small 2, .small 7, .small 397]], .lucas 308517821 2 [.small 2, .small 5, .small 13, .small 19, .small 173], .lucas 308513143 3 [.small 2, .small 3, .small 7, .small 149, .lucas 16433 3 [.small 2, .small 13, .small 79]]]⟩,
-  ⟨2341, 4357, [.lucas 4357 2 [.small 2, .small 3, .small 11], .lucas 4723813 2 [.small 2, .small 3, .small 191, .small 229], .lucas 4715099 2 [.small 2, .lucas 2357549 2 [.small 2, .lucas 589387 2 [.small 2, .small 3, .small 7, .lucas 14033 3 [.small 2, .small 877]]]], .lucas 8786053 2 [.small 2, .small 3, .small 11, .lucas 2017 5 [.small 2, .small 3, .small 7]], .lucas 8781371 2 [.small 2, .small 5, .small 13, .small 31, .lucas 2179 7 [.small 2, .small 3, .small 11]]]⟩,
-  ⟨2347, 26251, [.lucas 26251 2 [.small 2, .small 3, .small 5, .small 7], .lucas 56128939 2 [.small 2, .small 3, .lucas 9354823 3 [.small 2, .small 3, .small 43, .small 101, .small 359]], .lucas 56076437 3 [.small 2, .small 13, .lucas 1078393 5 [.small 2, .small 3, .small 7, .small 131]], .lucas 627506251 2 [.small 2, .small 3, .small 5, .small 7, .small 683], .lucas 627501557 2 [.small 2, .small 11, .small 41, .small 53, .lucas 6563 5 [.small 2, .small 17, .small 193]]]⟩,
-  ⟨2351, 5657, [.lucas 5657 3 [.small 2, .small 7, .small 101], .lucas 7778063 5 [.small 2, .lucas 3889031 11 [.small 2, .small 5, .lucas 388903 5 [.small 2, .small 3, .lucas 64817 3 [.small 2, .lucas 4051 10 [.small 2, .small 3, .small 5]]]]], .lucas 7766749 2 [.small 2, .small 3, .small 11, .lucas 1783 10 [.small 2, .small 3, .small 11]], .lucas 18704393 3 [.small 2, .small 7, .small 101, .lucas 3307 2 [.small 2, .small 3, .small 19, .small 29]], .lucas 18699691 2 [.small 2, .small 3, .small 5, .small 23, .small 41, .small 661]]⟩,
-  ⟨2357, 4517, [.lucas 4517 2 [.small 2, .lucas 1129 11 [.small 2, .small 3, .small 47]], .lucas 5095637 2 [.small 2, .small 7, .small 13, .lucas 13999 3 [.small 2, .small 3, .lucas 2333 2 [.small 2, .small 11, .small 53]]], .lucas 5086603 2 [.small 2, .small 3, .lucas 282589 7 [.small 2, .small 3, .lucas 23549 2 [.small 2, .small 7, .small 29]]], .lucas 9759077 2 [.small 2, .lucas 1129 11 [.small 2, .small 3, .small 47], .lucas 2161 23 [.small 2, .small 3, .small 5]], .lucas 9754363 3 [.small 2, .small 3, .small 17, .small 127, .small 251]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence34 : Evidence 2293 78 10 group34 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group35 : List Row := [
-  ⟨2371, 4261, [.lucas 4261 2 [.small 2, .small 3, .small 5, .small 71], .lucas 4485451 3 [.small 2, .small 3, .small 5, .small 17, .lucas 1759 6 [.small 2, .small 3, .small 293]], .lucas 4476929 3 [.small 2, .lucas 1093 5 [.small 2, .small 3, .small 7, .small 13]], .lucas 8055661 2 [.small 2, .small 3, .small 5, .small 31, .small 61, .small 71], .lucas 8050919 7 [.small 2, .lucas 1889 3 [.small 2, .small 59], .lucas 2131 2 [.small 2, .small 3, .small 5, .small 71]]]⟩,
-  ⟨2377, 38791, [.lucas 38791 6 [.small 2, .small 3, .small 5, .small 431], .lucas 86594869 2 [.small 2, .small 3, .small 47, .small 61, .small 839], .lucas 86517287 5 [.small 2, .lucas 43258643 2 [.small 2, .small 7, .small 17, .lucas 181759 6 [.small 2, .small 3, .lucas 30293 2 [.small 2, .lucas 7573 2 [.small 2, .small 3, .small 631]]]]], .lucas 1412537851 2 [.small 2, .small 3, .small 5, .small 431, .lucas 7283 2 [.small 2, .small 11, .small 331]], .lucas 1412533097 3 [.small 2, .small 13, .small 373, .lucas 2801 3 [.small 2, .small 5, .small 7]]]⟩,
-  ⟨2381, 27299, [.lucas 27299 2 [.small 2, .lucas 13649 3 [.small 2, .small 853]], .lucas 59357057 3 [.small 2, .small 11, .lucas 42157 2 [.small 2, .small 3, .lucas 1171 2 [.small 2, .small 3, .small 5, .small 13]]], .lucas 59302459 3 [.small 2, .small 3, .small 19, .small 317, .small 547], .lucas 680238863 5 [.small 2, .lucas 13649 3 [.small 2, .small 853], .lucas 24919 3 [.small 2, .small 3, .lucas 4153 5 [.small 2, .small 3, .small 173]]], .lucas 680234101 10 [.small 2, .small 3, .small 5, .small 7, .small 13, .lucas 24917 2 [.small 2, .lucas 6229 2 [.small 2, .small 3, .small 173]]]]⟩,
-  ⟨2383, 20323, [.lucas 20323 2 [.small 2, .small 3, .lucas 1129 11 [.small 2, .small 3, .small 47]], .lucas 42771343 3 [.small 2, .small 3, .small 59, .lucas 120823 6 [.small 2, .small 3, .small 13, .lucas 1549 2 [.small 2, .small 3, .small 43]]], .lucas 42730697 3 [.small 2, .small 19, .small 73, .lucas 3851 2 [.small 2, .small 5, .small 7, .small 11]], .lucas 364597003 5 [.small 2, .small 3, .small 7, .small 11, .small 233, .lucas 1129 11 [.small 2, .small 3, .small 47]], .lucas 364592237 2 [.small 2, .lucas 5081 3 [.small 2, .small 5, .small 127], .lucas 17939 2 [.small 2, .lucas 8969 3 [.small 2, .small 19, .small 59]]]]⟩,
-  ⟨2389, 16189, [.lucas 16189 2 [.small 2, .small 3, .small 19, .small 71], .lucas 32984389 2 [.small 2, .small 3, .lucas 305411 6 [.small 2, .small 5, .small 7, .lucas 4363 2 [.small 2, .small 3, .small 727]]], .lucas 32952011 2 [.small 2, .small 5, .small 7, .small 13, .small 739], .lucas 223410589 2 [.small 2, .small 3, .small 19, .small 37, .small 71, .small 373], .lucas 223405811 2 [.small 2, .small 5, .lucas 1619 2 [.small 2, .small 809], .lucas 13799 7 [.small 2, .lucas 6899 2 [.small 2, .lucas 3449 3 [.small 2, .small 431]]]]]⟩,
-  ⟨2393, 18143, [.lucas 18143 5 [.small 2, .small 47, .small 193], .lucas 37707893 2 [.small 2, .small 827, .lucas 11399 11 [.small 2, .small 41, .small 139]], .lucas 37671607 3 [.small 2, .small 3, .small 7, .small 71, .lucas 4211 6 [.small 2, .small 5, .small 421]], .lucas 285754643 2 [.small 2, .small 19, .small 47, .small 193, .small 829], .lucas 285749857 10 [.small 2, .small 3, .small 7, .lucas 15749 2 [.small 2, .small 31, .small 127]]]⟩,
-  ⟨2399, 9161, [.lucas 9161 3 [.small 2, .small 5, .small 229], .lucas 16231199 17 [.small 2, .lucas 1399 13 [.small 2, .small 3, .small 233], .lucas 5801 3 [.small 2, .small 5, .small 29]], .lucas 16212877 6 [.small 2, .small 3, .small 31, .small 41, .lucas 1063 3 [.small 2, .small 3, .small 59]], .lucas 61949081 3 [.small 2, .small 5, .small 229, .lucas 6763 2 [.small 2, .small 3, .small 7, .small 23]], .lucas 61944283 2 [.small 2, .small 3, .small 509, .lucas 6761 3 [.small 2, .small 5, .small 13]]]⟩,
-  ⟨2411, 8297, [.lucas 8297 3 [.small 2, .small 17, .small 61], .lucas 14199443 2 [.small 2, .small 53, .small 97, .lucas 1381 2 [.small 2, .small 3, .small 5, .small 23]], .lucas 14182849 11 [.small 2, .small 3, .lucas 24623 5 [.small 2, .small 13, .small 947]], .lucas 48838553 5 [.small 2, .small 7, .small 17, .small 29, .small 61], .lucas 48833731 2 [.small 2, .small 3, .small 5, .small 11, .small 107, .small 461]]⟩,
-  ⟨2417, 25601, [.lucas 25601 3 [.small 2, .small 5], .lucas 56061329 3 [.small 2, .small 59, .lucas 59387 2 [.small 2, .small 23, .lucas 1291 2 [.small 2, .small 3, .small 5, .small 43]]], .lucas 56010127 3 [.small 2, .small 3, .small 73, .lucas 127877 2 [.small 2, .small 7, .lucas 4567 3 [.small 2, .small 3, .small 761]]], .lucas 593536001 13 [.small 2, .small 5, .lucas 4637 2 [.small 2, .small 19, .small 61]], .lucas 593531167 5 [.small 2, .small 3, .small 17, .small 97, .small 239, .small 251]]⟩,
-  ⟨2423, 9059, [.lucas 9059 2 [.small 2, .small 7, .small 647], .lucas 16088087 5 [.small 2, .small 7, .small 17, .small 23, .lucas 2939 2 [.small 2, .small 13, .small 113]], .lucas 16069969 13 [.small 2, .small 3, .lucas 37199 7 [.small 2, .small 7, .lucas 2657 3 [.small 2, .small 83]]], .lucas 60117947 2 [.small 2, .small 7, .small 647, .lucas 6637 2 [.small 2, .small 3, .small 7, .small 79]], .lucas 60113101 2 [.small 2, .small 3, .small 5, .small 151, .lucas 1327 3 [.small 2, .small 3, .small 13, .small 17]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence35 : Evidence 2371 66 10 group35 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group36 : List Row := [
-  ⟨2437, 2647, [.lucas 2647 3 [.small 2, .small 3, .small 7], .lucas 514417 5 [.small 2, .small 3, .small 7, .lucas 1531 2 [.small 2, .small 3, .small 5, .small 17]], .lucas 509123 2 [.small 2, .small 83, .lucas 3067 2 [.small 2, .small 3, .small 7, .small 73]], .lucas 558307 2 [.small 2, .small 3, .small 7, .small 211], .lucas 553433 3 [.small 2, .small 11, .small 19, .small 331]]⟩,
-  ⟨2441, 4391, [.lucas 4391 14 [.small 2, .small 5, .small 439], .lucas 4764341 3 [.small 2, .small 5, .small 7, .lucas 34031 7 [.small 2, .small 5, .small 41, .small 83]], .lucas 4755559 6 [.small 2, .small 3, .lucas 792593 3 [.small 2, .lucas 49537 10 [.small 2, .small 3, .small 43]]], .lucas 8564891 2 [.small 2, .small 5, .small 439, .lucas 1951 3 [.small 2, .small 3, .small 5, .small 13]], .lucas 8560009 7 [.small 2, .small 3, .small 61, .lucas 1949 2 [.small 2, .small 487]]]⟩,
-  ⟨2447, 6311, [.lucas 6311 7 [.small 2, .small 5, .small 631], .lucas 9461519 7 [.small 2, .small 11, .small 373, .lucas 1153 5 [.small 2, .small 3]], .lucas 9448897 7 [.small 2, .small 3, .small 29, .lucas 1697 3 [.small 2, .small 53]], .lucas 24388151 13 [.small 2, .small 5, .small 631, .small 773], .lucas 24383257 7 [.small 2, .small 3, .small 263, .lucas 3863 5 [.small 2, .lucas 1931 2 [.small 2, .small 5, .small 193]]]]⟩,
-  ⟨2459, 8081, [.lucas 8081 3 [.small 2, .small 5, .small 101], .lucas 13832579 2 [.small 2, .lucas 6916289 3 [.small 2, .small 53, .lucas 2039 7 [.small 2, .small 1019]]], .lucas 13816417 5 [.small 2, .small 3, .small 43, .lucas 3347 2 [.small 2, .small 7, .small 239]], .lucas 45433841 3 [.small 2, .small 5, .small 101, .lucas 5623 5 [.small 2, .small 3, .small 937]], .lucas 45428923 11 [.small 2, .small 3, .small 7, .small 11, .small 73, .small 449]]⟩,
-  ⟨2467, 88321, [.lucas 88321 34 [.small 2, .small 3, .small 5, .small 23], .lucas 211890139 2 [.small 2, .small 3, .lucas 35315023 3 [.small 2, .small 3, .small 41, .small 89, .lucas 1613 3 [.small 2, .small 13, .small 31]]], .lucas 211713497 3 [.small 2, .lucas 2393 3 [.small 2, .small 13, .small 23], .lucas 11059 10 [.small 2, .small 3, .small 19, .small 97]], .lucas 7582713601 31 [.small 2, .small 3, .small 5, .small 7, .small 11, .small 23, .small 223], .lucas 7582708667 2 [.small 2, .small 13, .small 43, .small 79, .lucas 85853 2 [.small 2, .small 13, .small 127]]]⟩,
-  ⟨2473, 43933, [.lucas 43933 2 [.small 2, .small 3, .small 7, .small 523], .lucas 102574513 5 [.small 2, .small 3, .lucas 79147 2 [.small 2, .small 3, .lucas 4397 2 [.small 2, .small 7, .small 157]]], .lucas 102486647 5 [.small 2, .small 19, .small 139, .lucas 19403 2 [.small 2, .small 89, .small 109]], .lucas 1821464653 2 [.small 2, .small 3, .small 7, .small 523, .lucas 5923 2 [.small 2, .small 3, .small 7, .small 47]], .lucas 1821459707 2 [.small 2, .small 11, .lucas 1997 2 [.small 2, .small 499], .lucas 3769 7 [.small 2, .small 3, .small 157]]]⟩,
-  ⟨2477, 251501, [.lucas 251501 3 [.small 2, .small 5, .small 503], .lucas 617083949 3 [.small 2, .small 13, .small 41, .lucas 289439 13 [.small 2, .lucas 144719 11 [.small 2, .small 7, .lucas 10337 3 [.small 2, .small 17, .small 19]]]], .lucas 616580947 2 [.small 2, .small 3, .small 541, .lucas 63317 2 [.small 2, .small 11, .lucas 1439 7 [.small 2, .small 719]]], .lucas 62629787501 10 [.small 2, .small 5, .small 7, .small 503, .lucas 1423 3 [.small 2, .small 3, .small 79]], .lucas 62629782547 2 [.small 2, .small 3, .small 29, .small 31, .small 167, .small 251, .small 277]]⟩,
-  ⟨2503, 8719, [.lucas 8719 3 [.small 2, .small 3, .lucas 1453 2 [.small 2, .small 3, .small 11]], .lucas 15567367 3 [.small 2, .small 3, .small 23, .lucas 112807 3 [.small 2, .small 3, .lucas 2089 7 [.small 2, .small 3, .small 29]]], .lucas 15549929 3 [.small 2, .small 419, .lucas 4639 3 [.small 2, .small 3, .small 773]], .lucas 54199807 3 [.small 2, .small 3, .lucas 1453 2 [.small 2, .small 3, .small 11], .lucas 6217 5 [.small 2, .small 3, .small 7, .small 37]], .lucas 54194801 3 [.small 2, .small 5, .small 11, .small 109, .small 113]]⟩,
-  ⟨2521, 5179, [.lucas 5179 2 [.small 2, .small 3, .small 863], .lucas 6705997 5 [.small 2, .small 3, .small 11, .small 101, .small 503], .lucas 6695639 11 [.small 2, .small 19, .lucas 176201 6 [.small 2, .small 5, .small 881]], .lucas 13768303 6 [.small 2, .small 3, .small 863, .lucas 2659 2 [.small 2, .small 3, .small 443]], .lucas 13763261 2 [.small 2, .small 5, .small 7, .small 37, .lucas 2657 3 [.small 2, .small 83]]]⟩,
-  ⟨2531, 2861, [.lucas 2861 2 [.small 2, .small 5, .small 11, .small 13], .lucas 838091 2 [.small 2, .small 5, .small 11, .small 19, .small 401], .lucas 832369 7 [.small 2, .small 3, .lucas 17341 6 [.small 2, .small 3, .small 5, .small 17]], .lucas 946661 3 [.small 2, .small 5, .small 11, .small 13, .small 331], .lucas 941599 3 [.small 2, .small 3, .small 7, .small 47, .small 53]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence36 : Evidence 2437 102 10 group36 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group37 : List Row := [
-  ⟨2539, 7951, [.lucas 7951 6 [.small 2, .small 3, .small 5, .small 53], .lucas 13749019 7 [.small 2, .small 3, .small 421, .lucas 5443 2 [.small 2, .small 3, .small 907]], .lucas 13733117 2 [.small 2, .small 23, .small 113, .lucas 1321 13 [.small 2, .small 3, .small 5, .small 11]], .lucas 43033351 3 [.small 2, .small 3, .small 5, .small 53, .lucas 5413 5 [.small 2, .small 3, .small 11, .small 41]], .lucas 43028273 3 [.small 2, .small 7, .small 71, .small 773]]⟩,
-  ⟨2543, 17579, [.lucas 17579 2 [.small 2, .small 11, .small 17, .small 47], .lucas 38254127 5 [.small 2, .small 397, .lucas 48179 6 [.small 2, .small 13, .small 17, .small 109]], .lucas 38218969 7 [.small 2, .small 3, .small 239, .lucas 2221 2 [.small 2, .small 3, .small 5, .small 37]], .lucas 264320387 2 [.small 2, .small 11, .small 17, .small 47, .lucas 1367 5 [.small 2, .small 683]], .lucas 264315301 10 [.small 2, .small 3, .small 5, .small 31, .small 97, .small 293]]⟩,
-  ⟨2549, 9473, [.lucas 9473 3 [.small 2, .small 37], .lucas 17658749 2 [.small 2, .small 83, .lucas 53189 2 [.small 2, .lucas 13297 5 [.small 2, .small 3, .small 277]]], .lucas 17639803 2 [.small 2, .small 3, .lucas 326663 5 [.small 2, .small 7, .lucas 23333 2 [.small 2, .small 19, .small 307]]], .lucas 65593601 3 [.small 2, .small 5, .small 37, .small 277], .lucas 65588503 14 [.small 2, .small 3, .small 7, .small 23, .small 43, .lucas 1579 3 [.small 2, .small 3, .small 263]]]⟩,
-  ⟨2551, 3559, [.lucas 3559 3 [.small 2, .small 3, .small 593], .lucas 2574967 5 [.small 2, .small 3, .lucas 429161 3 [.small 2, .small 5, .lucas 10729 7 [.small 2, .small 3, .small 149]]], .lucas 2567849 3 [.small 2, .small 73, .lucas 4397 2 [.small 2, .small 7, .small 157]], .lucas 3590023 5 [.small 2, .small 3, .small 593, .small 1009], .lucas 3584921 3 [.small 2, .small 5, .small 19, .small 53, .small 89]]⟩,
-  ⟨2557, 27277, [.lucas 27277 6 [.small 2, .small 3, .lucas 2273 3 [.small 2, .small 71]], .lucas 63236317 2 [.small 2, .small 3, .small 11, .small 13, .small 43, .small 857], .lucas 63181763 5 [.small 2, .small 7, .small 101, .lucas 44683 2 [.small 2, .small 3, .small 11, .small 677]], .lucas 674289997 5 [.small 2, .small 3, .small 59, .small 419, .lucas 2273 3 [.small 2, .small 71]], .lucas 674284883 2 [.small 2, .small 19, .small 23, .small 593, .lucas 1301 2 [.small 2, .small 5, .small 13]]]⟩,
-  ⟨2579, 13163, [.lucas 13163 2 [.small 2, .lucas 6581 14 [.small 2, .small 5, .small 7, .small 47]], .lucas 27309299 2 [.small 2, .small 71, .lucas 192319 3 [.small 2, .small 3, .small 7, .small 19, .small 241]], .lucas 27282973 2 [.small 2, .small 3, .small 439, .lucas 5179 2 [.small 2, .small 3, .small 863]], .lucas 139319771 2 [.small 2, .small 5, .small 29, .small 73, .lucas 6581 14 [.small 2, .small 5, .small 7, .small 47]], .lucas 139314613 2 [.small 2, .small 3, .small 19, .small 557, .lucas 1097 3 [.small 2, .small 137]]]⟩,
-  ⟨2591, 4157, [.lucas 4157 2 [.small 2, .lucas 1039 3 [.small 2, .small 3, .small 173]], .lucas 4061663 5 [.small 2, .small 11, .small 23, .small 349], .lucas 4053349 2 [.small 2, .small 3, .small 13, .lucas 2887 5 [.small 2, .small 3, .small 13, .small 37]], .lucas 6512453 2 [.small 2, .lucas 1039 3 [.small 2, .small 3, .small 173], .lucas 1567 3 [.small 2, .small 3, .small 29]], .lucas 6507271 3 [.small 2, .small 3, .small 5, .small 7, .small 11, .small 313]]⟩,
-  ⟨2593, 52153, [.lucas 52153 5 [.small 2, .small 3, .small 41, .small 53], .lucas 128561233 5 [.small 2, .small 3, .lucas 2678359 3 [.small 2, .small 3, .small 509, .small 877]], .lucas 128456927 5 [.small 2, .small 13, .lucas 4940651 10 [.small 2, .small 5, .small 11, .small 13, .small 691]], .lucas 2584705273 5 [.small 2, .small 3, .small 29, .small 41, .small 53, .lucas 1709 3 [.small 2, .small 7, .small 61]], .lucas 2584700087 5 [.small 2, .small 89, .small 293, .lucas 49559 11 [.small 2, .small 71, .small 349]]]⟩,
-  ⟨2609, 9491, [.lucas 9491 2 [.small 2, .small 5, .small 13, .small 73], .lucas 17964629 2 [.small 2, .small 11, .lucas 37117 2 [.small 2, .small 3, .lucas 1031 14 [.small 2, .small 5, .small 103]]], .lucas 17945647 3 [.small 2, .small 3, .lucas 2990941 2 [.small 2, .small 3, .small 5, .small 79, .small 631]], .lucas 65319671 14 [.small 2, .small 5, .small 13, .small 73, .lucas 6883 2 [.small 2, .small 3, .small 31, .small 37]], .lucas 65314453 2 [.small 2, .small 3, .small 7, .small 113, .small 983]]⟩,
-  ⟨2617, 2707, [.lucas 2707 2 [.small 2, .small 3, .small 11, .small 41], .lucas 238237 6 [.small 2, .small 3, .lucas 19853 2 [.small 2, .small 7, .small 709]], .lucas 232823 5 [.small 2, .lucas 116411 2 [.small 2, .small 5, .small 7, .lucas 1663 3 [.small 2, .small 3, .small 277]]], .lucas 246247 3 [.small 2, .small 3, .small 7, .small 11, .small 13, .small 41], .lucas 241013 2 [.small 2, .small 89, .small 677]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence37 : Evidence 2539 82 10 group37 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group38 : List Row := [
-  ⟨2621, 2789, [.lucas 2789 2 [.small 2, .small 17, .small 41], .lucas 443117 2 [.small 2, .small 47, .lucas 2357 2 [.small 2, .small 19, .small 31]], .lucas 437539 2 [.small 2, .small 3, .lucas 72923 2 [.small 2, .small 19, .small 101]], .lucas 471173 3 [.small 2, .small 13, .small 17, .small 41], .lucas 465931 3 [.small 2, .small 3, .small 5, .small 31, .small 167]]⟩,
-  ⟨2633, 4649, [.lucas 4649 3 [.small 2, .small 7, .small 83], .lucas 5312777 3 [.small 2, .small 7, .lucas 13553 3 [.small 2, .small 7, .small 11]], .lucas 5303479 11 [.small 2, .small 3, .small 23, .lucas 38431 6 [.small 2, .small 3, .small 5, .small 7, .small 61]], .lucas 9375017 3 [.small 2, .small 7, .small 83, .lucas 2017 5 [.small 2, .small 3, .small 7]], .lucas 9369751 3 [.small 2, .small 3, .small 5, .small 13, .small 31]]⟩,
-  ⟨2647, 23977, [.lucas 23977 5 [.small 2, .small 3, .small 37], .lucas 56484487 6 [.small 2, .small 3, .small 461, .lucas 2269 2 [.small 2, .small 3, .small 7]], .lucas 56436533 2 [.small 2, .small 17, .lucas 829949 2 [.small 2, .small 7, .lucas 29641 7 [.small 2, .small 3, .small 5, .small 13, .small 19]]], .lucas 511432057 5 [.small 2, .small 3, .small 37, .small 83, .small 257], .lucas 511426763 2 [.small 2, .small 7, .small 11, .small 19, .small 277, .small 631]]⟩,
-  ⟨2657, 44531, [.lucas 44531 2 [.small 2, .small 5, .small 61, .small 73], .lucas 111303749 2 [.small 2, .small 19, .small 977, .lucas 1499 2 [.small 2, .small 7, .small 107]], .lucas 111214687 3 [.small 2, .small 3, .small 11, .lucas 1685071 6 [.small 2, .small 3, .small 5, .small 79]], .lucas 1864693751 7 [.small 2, .small 5, .small 61, .small 67, .small 73], .lucas 1864688437 5 [.small 2, .small 3, .small 13, .lucas 1237 2 [.small 2, .small 3, .small 103], .lucas 3221 10 [.small 2, .small 5, .small 7, .small 23]]]⟩,
-  ⟨2659, 4831, [.lucas 4831 3 [.small 2, .small 3, .small 5, .small 7, .small 23], .lucas 5780179 3 [.small 2, .small 3, .small 317, .small 1013], .lucas 5770517 2 [.small 2, .small 23, .lucas 62723 2 [.small 2, .small 11, .lucas 2851 2 [.small 2, .small 3, .small 5, .small 19]]], .lucas 10495591 6 [.small 2, .small 3, .small 5, .small 7, .small 23, .small 41, .small 53], .lucas 10490273 3 [.small 2, .small 13, .small 151, .small 167]]⟩,
-  ⟨2663, 9929, [.lucas 9929 3 [.small 2, .small 17, .small 73], .lucas 19359287 5 [.small 2, .small 71, .lucas 136333 2 [.small 2, .small 3, .small 7, .small 541]], .lucas 19339429 2 [.small 2, .small 3, .small 401, .lucas 4019 2 [.small 2, .small 7, .small 41]], .lucas 72146777 3 [.small 2, .small 13, .small 17, .small 43, .small 73], .lucas 72141451 2 [.small 2, .small 3, .small 5, .small 331, .lucas 1453 2 [.small 2, .small 3, .small 11]]]⟩,
-  ⟨2671, 2917, [.lucas 2917 5 [.small 2, .small 3], .lucas 659983 5 [.small 2, .small 3, .small 29, .lucas 3793 5 [.small 2, .small 3, .small 79]], .lucas 654149 2 [.small 2, .small 11, .lucas 14867 2 [.small 2, .lucas 7433 3 [.small 2, .small 929]]], .lucas 720253 6 [.small 2, .small 3, .small 13, .small 19], .lucas 714911 13 [.small 2, .small 5, .small 7, .lucas 1459 3 [.small 2, .small 3]]]⟩,
-  ⟨2677, 8731, [.lucas 8731 2 [.small 2, .small 3, .small 5, .small 97], .lucas 16215289 7 [.small 2, .small 3, .small 587, .lucas 1151 17 [.small 2, .small 5, .small 23]], .lucas 16197827 2 [.small 2, .lucas 8098913 3 [.small 2, .small 73, .lucas 3467 2 [.small 2, .lucas 1733 2 [.small 2, .small 433]]]], .lucas 52860151 6 [.small 2, .small 3, .small 5, .small 7, .small 97, .small 173], .lucas 52854797 2 [.small 2, .small 37, .small 59, .lucas 6053 2 [.small 2, .small 17, .small 89]]]⟩,
-  ⟨2683, 14449, [.lucas 14449 22 [.small 2, .small 3, .small 7, .small 43], .lucas 31582627 2 [.small 2, .small 3, .lucas 5263771 7 [.small 2, .small 3, .small 5, .small 79, .lucas 2221 2 [.small 2, .small 3, .small 5, .small 37]]], .lucas 31553729 3 [.small 2, .lucas 493027 5 [.small 2, .small 3, .lucas 82171 2 [.small 2, .small 3, .small 5, .small 11, .small 83]]], .lucas 170009617 10 [.small 2, .small 3, .small 7, .small 41, .small 43], .lucas 170004251 6 [.small 2, .small 5, .small 13, .small 17, .small 181]]⟩,
-  ⟨2687, 6971, [.lucas 6971 2 [.small 2, .small 5, .small 17, .small 41], .lucas 11518079 11 [.small 2, .small 11, .small 13, .small 17, .small 23, .small 103], .lucas 11504137 10 [.small 2, .small 3, .small 7, .lucas 68477 2 [.small 2, .small 17, .small 19, .small 53]], .lucas 29866451 2 [.small 2, .small 5, .small 17, .small 41, .small 857], .lucas 29861077 5 [.small 2, .small 3, .small 7, .small 83, .lucas 4283 2 [.small 2, .lucas 2141 2 [.small 2, .small 5, .small 107]]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence38 : Evidence 2621 68 10 group38 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group39 : List Row := [
-  ⟨2689, 43759, [.lucas 43759 3 [.small 2, .small 3, .small 11, .small 13, .small 17], .lucas 110480989 2 [.small 2, .small 3, .lucas 9206749 2 [.small 2, .small 3, .lucas 255743 5 [.small 2, .small 71, .lucas 1801 11 [.small 2, .small 3, .small 5]]]], .lucas 110393471 13 [.small 2, .small 5, .small 11, .small 43, .lucas 23339 2 [.small 2, .small 7, .lucas 1667 2 [.small 2, .small 7, .small 17]]], .lucas 1797184819 10 [.small 2, .small 3, .small 11, .small 13, .small 17, .small 67, .small 613], .lucas 1797179441 6 [.small 2, .small 5, .small 7, .small 547, .lucas 5867 5 [.small 2, .small 7, .small 419]]]⟩,
-  ⟨2693, 25169, [.lucas 25169 3 [.small 2, .small 11, .small 13], .lucas 60553037 2 [.small 2, .lucas 15138259 3 [.small 2, .small 3, .lucas 2523043 3 [.small 2, .small 3, .lucas 46723 2 [.small 2, .small 3, .small 13, .small 599]]]], .lucas 60502699 2 [.small 2, .small 3, .lucas 1523 2 [.small 2, .small 761], .lucas 2207 5 [.small 2, .lucas 1103 5 [.small 2, .small 19, .small 29]]], .lucas 565701137 6 [.small 2, .small 7, .small 11, .small 13, .small 19], .lucas 565695751 12 [.small 2, .small 3, .small 5, .small 29, .small 31, .small 839]]⟩,
-  ⟨2699, 112361, [.lucas 112361 3 [.small 2, .small 5, .small 53], .lucas 296090099 2 [.small 2, .lucas 148045049 3 [.small 2, .small 61, .lucas 303371 2 [.small 2, .small 5, .small 23, .lucas 1319 13 [.small 2, .small 659]]]], .lucas 295865377 5 [.small 2, .small 3, .small 23, .small 47, .lucas 2851 2 [.small 2, .small 3, .small 5, .small 19]], .lucas 12321734681 3 [.small 2, .small 5, .small 53, .lucas 109663 11 [.small 2, .small 3, .small 7, .small 373]], .lucas 12321729283 5 [.small 2, .small 3, .small 61, .small 307, .lucas 109661 3 [.small 2, .small 5, .lucas 5483 2 [.small 2, .lucas 2741 2 [.small 2, .small 5, .small 137]]]]]⟩,
-  ⟨2707, 3331, [.lucas 3331 3 [.small 2, .small 3, .small 5, .small 37], .lucas 1692499 3 [.small 2, .small 3, .small 29, .small 71, .small 137], .lucas 1685837 2 [.small 2, .lucas 421459 2 [.small 2, .small 3, .small 19, .lucas 3697 5 [.small 2, .small 3, .small 7, .small 11]]], .lucas 2081251 2 [.small 2, .small 3, .small 5, .small 37], .lucas 2075837 2 [.small 2, .small 7, .small 17, .small 89]]⟩,
-  ⟨2711, 4877, [.lucas 4877 2 [.small 2, .small 23, .small 53], .lucas 5876903 5 [.small 2, .lucas 2938451 6 [.small 2, .small 5, .small 17, .lucas 3457 7 [.small 2, .small 3]]], .lucas 5867149 2 [.small 2, .small 3, .small 7, .lucas 69847 10 [.small 2, .small 3, .small 7, .lucas 1663 3 [.small 2, .small 3, .small 277]]], .lucas 10566293 2 [.small 2, .small 11, .small 23, .small 53, .small 197], .lucas 10560871 3 [.small 2, .small 3, .small 5, .small 271, .small 433]]⟩,
-  ⟨2713, 10939, [.lucas 10939 3 [.small 2, .small 3, .lucas 1823 5 [.small 2, .small 911]], .lucas 22328077 6 [.small 2, .small 3, .small 269, .lucas 6917 2 [.small 2, .small 7, .small 13, .small 19]], .lucas 22306199 11 [.small 2, .lucas 11153099 2 [.small 2, .small 11, .small 109, .lucas 4651 3 [.small 2, .small 3, .small 5, .small 31]]], .lucas 89986927 3 [.small 2, .small 3, .small 19, .small 433, .lucas 1823 5 [.small 2, .small 911]], .lucas 89981501 2 [.small 2, .small 5, .small 7, .small 47, .small 547]]⟩,
-  ⟨2719, 3313, [.lucas 3313 10 [.small 2, .small 3, .small 23], .lucas 1618399 3 [.small 2, .small 3, .small 47, .lucas 1913 3 [.small 2, .small 239]], .lucas 1611773 2 [.small 2, .lucas 402943 3 [.small 2, .small 3, .lucas 67157 2 [.small 2, .small 103, .small 163]]], .lucas 1970641 19 [.small 2, .small 3, .small 5, .small 7, .small 17, .small 23], .lucas 1965203 2 [.small 2, .small 593, .lucas 1657 11 [.small 2, .small 3, .small 23]]]⟩,
-  ⟨2729, 5591, [.lucas 5591 11 [.small 2, .small 5, .small 13, .small 43], .lucas 7815989 2 [.small 2, .small 17, .lucas 114941 2 [.small 2, .small 5, .small 7, .small 821]], .lucas 7804807 3 [.small 2, .small 3, .small 607, .lucas 2143 3 [.small 2, .small 3, .small 7, .small 17]], .lucas 16004171 6 [.small 2, .small 5, .small 7, .small 13, .small 43, .small 409], .lucas 15998713 10 [.small 2, .small 3, .small 233, .lucas 2861 2 [.small 2, .small 5, .small 11, .small 13]]]⟩,
-  ⟨2731, 10597, [.lucas 10597 5 [.small 2, .small 3, .small 883], .lucas 21492643 2 [.small 2, .small 3, .lucas 3582107 2 [.small 2, .small 11, .lucas 162823 3 [.small 2, .small 3, .small 11, .lucas 2467 2 [.small 2, .small 3, .small 137]]]], .lucas 21471449 3 [.small 2, .small 43, .lucas 62417 3 [.small 2, .small 47, .small 83]], .lucas 83358733 5 [.small 2, .small 3, .small 883, .lucas 7867 3 [.small 2, .small 3, .small 19, .small 23]], .lucas 83353271 7 [.small 2, .small 5, .small 7, .small 11, .small 13, .small 757]]⟩,
-  ⟨2741, 4127, [.lucas 4127 5 [.small 2, .lucas 2063 5 [.small 2, .lucas 1031 14 [.small 2, .small 5, .small 103]]], .lucas 3803153 3 [.small 2, .small 251, .small 947], .lucas 3794899 3 [.small 2, .small 3, .lucas 632483 2 [.small 2, .lucas 316241 3 [.small 2, .small 5, .small 59, .small 67]]], .lucas 5722763 2 [.small 2, .small 19, .small 73, .lucas 2063 5 [.small 2, .lucas 1031 14 [.small 2, .small 5, .small 103]]], .lucas 5717281 7 [.small 2, .small 3, .small 5, .small 43, .small 277]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence39 : Evidence 2689 60 10 group39 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group40 : List Row := [
-  ⟨2749, 3511, [.lucas 3511 7 [.small 2, .small 3, .small 5, .small 13], .lucas 2098249 7 [.small 2, .small 3, .lucas 87427 2 [.small 2, .small 3, .lucas 1619 2 [.small 2, .small 809]]], .lucas 2091227 2 [.small 2, .small 467, .lucas 2239 3 [.small 2, .small 3, .small 373]], .lucas 2678131 2 [.small 2, .small 3, .small 5, .small 7, .small 13, .small 109], .lucas 2672633 3 [.small 2, .small 439, .small 761]]⟩,
-  ⟨2753, 5399, [.lucas 5399 7 [.small 2, .lucas 2699 2 [.small 2, .small 19, .small 71]], .lucas 7289837 2 [.small 2, .small 31, .lucas 58789 2 [.small 2, .small 3, .small 23, .small 71]], .lucas 7279039 3 [.small 2, .small 3, .small 13, .lucas 10369 13 [.small 2, .small 3]], .lucas 14288507 2 [.small 2, .lucas 2647 3 [.small 2, .small 3, .small 7], .lucas 2699 2 [.small 2, .small 19, .small 71]], .lucas 14283001 14 [.small 2, .small 3, .small 5, .small 23]]⟩,
-  ⟨2767, 113647, [.lucas 113647 5 [.small 2, .small 3, .small 13, .small 31, .small 47], .lucas 306918607 3 [.small 2, .small 3, .small 43, .lucas 1189607 5 [.small 2, .small 11, .small 23, .lucas 2351 13 [.small 2, .small 5, .small 47]]], .lucas 306691313 3 [.small 2, .small 19, .lucas 1008853 5 [.small 2, .small 3, .small 13, .small 29, .small 223]], .lucas 12601182127 3 [.small 2, .small 3, .small 13, .small 31, .small 47, .lucas 110881 69 [.small 2, .small 3, .small 5, .small 7, .small 11]], .lucas 12601176593 3 [.small 2, .lucas 7103 5 [.small 2, .small 53, .small 67], .lucas 110879 13 [.small 2, .lucas 55439 13 [.small 2, .small 53, .small 523]]]]⟩,
-  ⟨2777, 66821, [.lucas 66821 2 [.small 2, .small 5, .small 13, .small 257], .lucas 177917009 3 [.small 2, .small 563, .lucas 19751 7 [.small 2, .small 5, .small 79]], .lucas 177783367 5 [.small 2, .small 3, .lucas 29630561 3 [.small 2, .small 5, .small 109, .lucas 1699 3 [.small 2, .small 3, .small 283]]], .lucas 4279486901 3 [.small 2, .small 5, .small 13, .small 257, .lucas 12809 3 [.small 2, .lucas 1601 3 [.small 2, .small 5]]], .lucas 4279481347 3 [.small 2, .small 3, .small 7, .small 37, .small 43, .lucas 1307 2 [.small 2, .small 653]]]⟩,
-  ⟨2789, 7451, [.lucas 7451 2 [.small 2, .small 5, .small 149], .lucas 13009769 3 [.small 2, .small 73, .lucas 22277 2 [.small 2, .lucas 5569 13 [.small 2, .small 3, .small 29]]], .lucas 12994867 7 [.small 2, .small 3, .small 419, .lucas 1723 3 [.small 2, .small 3, .small 7, .small 41]], .lucas 34739351 11 [.small 2, .small 5, .small 149, .lucas 4663 3 [.small 2, .small 3, .small 7, .small 37]], .lucas 34733773 2 [.small 2, .small 3, .small 23, .small 59, .small 79]]⟩,
-  ⟨2791, 4339, [.lucas 4339 10 [.small 2, .small 3, .small 241], .lucas 4324807 5 [.small 2, .small 3, .small 283], .lucas 4316129 3 [.small 2, .small 29, .lucas 4651 3 [.small 2, .small 3, .small 5, .small 31]], .lucas 6719563 5 [.small 2, .small 3, .small 241, .lucas 1549 2 [.small 2, .small 3, .small 43]], .lucas 6713981 11 [.small 2, .small 5, .small 7, .small 13, .small 17, .small 31]]⟩,
-  ⟨2797, 124087, [.lucas 124087 3 [.small 2, .small 3, .lucas 20681 3 [.small 2, .small 5, .small 11, .small 47]], .lucas 339372217 5 [.small 2, .small 3, .small 271, .lucas 17393 3 [.small 2, .lucas 1087 3 [.small 2, .small 3, .small 181]]], .lucas 339124043 2 [.small 2, .lucas 169562021 2 [.small 2, .small 5, .lucas 8478101 10 [.small 2, .small 5, .small 149, .small 569]]], .lucas 15050515027 2 [.small 2, .small 3, .lucas 20681 3 [.small 2, .small 5, .small 11, .small 47], .lucas 121291 11 [.small 2, .small 3, .small 5, .small 13, .small 311]], .lucas 15050509433 3 [.small 2, .small 7, .lucas 15511 3 [.small 2, .small 3, .small 5, .small 11, .small 47], .lucas 17327 5 [.small 2, .lucas 8663 5 [.small 2, .small 61, .small 71]]]]⟩,
-  ⟨2801, 6491, [.lucas 6491 2 [.small 2, .small 5, .small 11, .small 59], .lucas 10342181 2 [.small 2, .small 5, .small 23, .lucas 22483 2 [.small 2, .small 3, .lucas 1249 7 [.small 2, .small 3, .small 13]]], .lucas 10329199 6 [.small 2, .small 3, .small 11, .small 19, .lucas 8237 2 [.small 2, .small 29, .small 71]], .lucas 23954591 13 [.small 2, .small 5, .small 11, .small 59, .lucas 3691 2 [.small 2, .small 3, .small 5, .small 41]], .lucas 23948989 2 [.small 2, .small 3, .small 7, .small 17, .small 31, .small 541]]⟩,
-  ⟨2803, 14149, [.lucas 14149 6 [.small 2, .small 3, .small 131], .lucas 31816987 2 [.small 2, .small 3, .lucas 5302831 3 [.small 2, .small 3, .small 5, .small 13, .lucas 13597 5 [.small 2, .small 3, .small 11, .small 103]]], .lucas 31788689 3 [.small 2, .small 71, .lucas 27983 5 [.small 2, .small 17, .small 823]], .lucas 160537357 13 [.small 2, .small 3, .small 7, .small 131, .lucas 1621 2 [.small 2, .small 3, .small 5]], .lucas 160531751 7 [.small 2, .small 5, .small 283, .lucas 2269 2 [.small 2, .small 3, .small 7]]]⟩,
-  ⟨2819, 15131, [.lucas 15131 2 [.small 2, .small 5, .small 17, .small 89], .lucas 34722659 2 [.small 2, .small 991, .lucas 17519 13 [.small 2, .small 19, .small 461]], .lucas 34692397 2 [.small 2, .small 3, .small 41, .small 107, .small 659], .lucas 186295691 2 [.small 2, .small 5, .small 7, .small 17, .small 89, .lucas 1759 6 [.small 2, .small 3, .small 293]], .lucas 186290053 2 [.small 2, .small 3, .small 13, .small 97, .small 947]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence40 : Evidence 2749 84 10 group40 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group41 : List Row := [
-  ⟨2833, 24133, [.lucas 24133 6 [.small 2, .small 3, .lucas 2011 3 [.small 2, .small 3, .small 5, .small 67]], .lucas 60367033 5 [.small 2, .small 3, .small 11, .small 941], .lucas 60318767 5 [.small 2, .small 43, .small 47, .lucas 14923 2 [.small 2, .small 3, .small 829]], .lucas 514035733 2 [.small 2, .small 3, .small 7, .small 17, .small 179, .lucas 2011 3 [.small 2, .small 3, .small 5, .small 67]], .lucas 514030067 5 [.small 2, .small 11, .small 19, .small 59, .lucas 1097 3 [.small 2, .small 137]]]⟩,
-  ⟨2837, 106961, [.lucas 106961 3 [.small 2, .small 5, .small 7, .small 191], .lucas 295506749 2 [.small 2, .lucas 73876687 3 [.small 2, .small 3, .small 13, .lucas 947137 5 [.small 2, .small 3, .lucas 4933 2 [.small 2, .small 3, .small 137]]]], .lucas 295292827 2 [.small 2, .small 3, .small 61, .lucas 268937 3 [.small 2, .lucas 33617 3 [.small 2, .small 11, .small 191]]], .lucas 11137210001 12 [.small 2, .small 5, .small 7, .small 17, .small 191], .lucas 11137204327 3 [.small 2, .small 3, .lucas 17827 2 [.small 2, .small 3, .lucas 2971 10 [.small 2, .small 3, .small 5, .small 11]], .lucas 104123 2 [.small 2, .small 79, .small 659]]]⟩,
-  ⟨2843, 2879, [.lucas 2879 7 [.small 2, .lucas 1439 7 [.small 2, .small 719]], .lucas 105227 5 [.small 2, .small 11, .lucas 4783 6 [.small 2, .small 3, .small 797]], .lucas 99469 2 [.small 2, .small 3, .small 307], .lucas 106487 5 [.small 2, .small 37, .lucas 1439 7 [.small 2, .small 719]], .lucas 100801 11 [.small 2, .small 3, .small 5, .small 7]]⟩,
-  ⟨2851, 13681, [.lucas 13681 22 [.small 2, .small 3, .small 5, .small 19], .lucas 30890011 10 [.small 2, .small 3, .small 5, .small 19, .lucas 54193 10 [.small 2, .small 3, .lucas 1129 11 [.small 2, .small 3, .small 47]]], .lucas 30862649 3 [.small 2, .small 43, .small 73, .lucas 1229 2 [.small 2, .small 307]], .lucas 148168081 14 [.small 2, .small 3, .small 5, .small 19, .lucas 10831 7 [.small 2, .small 3, .small 5, .small 19]], .lucas 148162379 2 [.small 2, .small 7, .small 13, .small 17, .lucas 6841 22 [.small 2, .small 3, .small 5, .small 19]]]⟩,
-  ⟨2857, 17761, [.lucas 17761 19 [.small 2, .small 3, .small 5, .small 37], .lucas 42598489 11 [.small 2, .small 3, .lucas 1774937 3 [.small 2, .small 17, .small 31, .small 421]], .lucas 42562967 5 [.small 2, .lucas 1433 3 [.small 2, .small 179], .lucas 14851 2 [.small 2, .small 3, .small 5, .small 11]], .lucas 264712801 7 [.small 2, .small 3, .small 5, .small 11, .small 37, .small 271], .lucas 264707087 5 [.small 2, .small 7, .small 83, .small 107, .lucas 2129 3 [.small 2, .small 7, .small 19]]]⟩,
-  ⟨2861, 3617, [.lucas 3617 3 [.small 2, .small 113], .lucas 2166533 2 [.small 2, .small 19, .small 29, .small 983], .lucas 2159299 3 [.small 2, .small 3, .lucas 1481 3 [.small 2, .small 5, .small 37]], .lucas 2737313 3 [.small 2, .small 113, .small 757], .lucas 2731591 6 [.small 2, .small 3, .small 5, .small 67, .small 151]]⟩,
-  ⟨2879, 18593, [.lucas 18593 3 [.small 2, .small 7, .small 83], .lucas 45259199 13 [.small 2, .small 29, .small 109, .lucas 7159 3 [.small 2, .small 3, .lucas 1193 3 [.small 2, .small 149]]], .lucas 45222013 2 [.small 2, .small 3, .small 11, .lucas 114197 2 [.small 2, .lucas 28549 2 [.small 2, .small 3, .small 13, .small 61]]], .lucas 292173281 6 [.small 2, .small 5, .small 7, .small 83, .small 449], .lucas 292167523 7 [.small 2, .small 3, .small 19, .small 827, .lucas 1033 5 [.small 2, .small 3, .small 43]]]⟩,
-  ⟨2887, 213397, [.lucas 213397 2 [.small 2, .small 3, .lucas 17783 5 [.small 2, .small 17, .small 523]], .lucas 607955767 3 [.small 2, .small 3, .small 11, .lucas 9211451 2 [.small 2, .small 5, .small 17, .lucas 10837 2 [.small 2, .small 3, .small 7, .small 43]]], .lucas 607528973 2 [.small 2, .small 373, .lucas 407191 3 [.small 2, .small 3, .small 5, .small 7, .small 277]], .lucas 44922205357 2 [.small 2, .small 3, .small 7, .small 17, .small 29, .small 61, .lucas 17783 5 [.small 2, .small 17, .small 523]], .lucas 44922199583 5 [.small 2, .small 13, .lucas 16193 5 [.small 2, .small 11, .small 23], .lucas 106699 3 [.small 2, .small 3, .lucas 17783 5 [.small 2, .small 17, .small 523]]]]⟩,
-  ⟨2897, 27767, [.lucas 27767 5 [.small 2, .lucas 13883 2 [.small 2, .small 11, .small 631]], .lucas 72076157 2 [.small 2, .small 251, .lucas 71789 2 [.small 2, .small 131, .small 137]], .lucas 72020623 6 [.small 2, .small 3, .lucas 12003437 2 [.small 2, .lucas 3000859 2 [.small 2, .small 3, .small 7, .small 59, .small 173]]], .lucas 690568187 2 [.small 2, .small 7, .small 11, .small 17, .small 19, .lucas 13883 2 [.small 2, .small 11, .small 631]], .lucas 690562393 7 [.small 2, .small 3, .small 13, .small 89, .lucas 1913 3 [.small 2, .small 239]]]⟩,
-  ⟨2903, 36209, [.lucas 36209 3 [.small 2, .small 31, .small 73], .lucas 96723527 5 [.small 2, .small 29, .lucas 1667647 5 [.small 2, .small 3, .lucas 92647 3 [.small 2, .small 3, .lucas 5147 2 [.small 2, .small 31, .small 83]]]], .lucas 96651109 6 [.small 2, .small 3, .lucas 2684753 3 [.small 2, .small 7, .lucas 23971 10 [.small 2, .small 3, .small 5, .small 17, .small 47]]], .lucas 1205979857 3 [.small 2, .small 19, .small 31, .small 73, .lucas 1753 7 [.small 2, .small 3, .small 73]], .lucas 1205974051 7 [.small 2, .small 3, .small 5, .small 17, .small 71, .lucas 6661 6 [.small 2, .small 3, .small 5, .small 37]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence41 : Evidence 2833 76 10 group41 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group42 : List Row := [
-  ⟨2909, 6011, [.lucas 6011 2 [.small 2, .small 5, .small 601], .lucas 9029729 3 [.small 2, .small 181, .lucas 1559 19 [.small 2, .small 19, .small 41]], .lucas 9017707 5 [.small 2, .small 3, .small 491, .lucas 3061 6 [.small 2, .small 3, .small 5, .small 17]], .lucas 18649031 7 [.small 2, .small 5, .small 29, .small 107, .small 601], .lucas 18643213 2 [.small 2, .small 3, .small 7, .small 167, .small 443]]⟩,
-  ⟨2917, 39841, [.lucas 39841 31 [.small 2, .small 3, .small 5, .small 83], .lucas 107747149 2 [.small 2, .small 3, .lucas 1871 14 [.small 2, .small 5, .small 11, .small 17], .lucas 4799 7 [.small 2, .lucas 2399 11 [.small 2, .small 11, .small 109]]], .lucas 107667467 2 [.small 2, .small 107, .small 263, .lucas 1913 3 [.small 2, .small 239]], .lucas 1471092001 17 [.small 2, .small 3, .small 5, .small 7, .small 83, .small 211], .lucas 1471086167 5 [.small 2, .small 11, .lucas 1811 6 [.small 2, .small 5, .small 181], .lucas 36923 2 [.small 2, .lucas 18461 2 [.small 2, .small 5, .small 13, .small 71]]]]⟩,
-  ⟨2927, 4787, [.lucas 4787 2 [.small 2, .lucas 2393 3 [.small 2, .small 13, .small 23]], .lucas 5449007 5 [.small 2, .lucas 2724503 10 [.small 2, .small 11, .small 59, .lucas 2099 2 [.small 2, .lucas 1049 3 [.small 2, .small 131]]]], .lucas 5439433 5 [.small 2, .small 3, .lucas 226643 2 [.small 2, .small 13, .small 23, .small 379]], .lucas 8906747 2 [.small 2, .lucas 1861 2 [.small 2, .small 3, .small 5, .small 31], .lucas 2393 3 [.small 2, .small 13, .small 23]], .lucas 8900893 5 [.small 2, .small 3, .small 7, .small 11, .small 13, .small 19]]⟩,
-  ⟨2939, 2969, [.lucas 2969 3 [.small 2, .small 7, .small 53], .lucas 91139 2 [.small 2, .lucas 45569 3 [.small 2, .small 89]], .lucas 85201 22 [.small 2, .small 3, .small 5, .small 71], .lucas 92009 3 [.small 2, .small 7, .small 31, .small 53], .lucas 86131 2 [.small 2, .small 3, .small 5, .small 11, .small 29]]⟩,
-  ⟨2953, 3499, [.lucas 3499 2 [.small 2, .small 3, .small 11, .small 53], .lucas 1615837 6 [.small 2, .small 3, .small 19, .small 373], .lucas 1608839 11 [.small 2, .small 7, .small 11, .small 31, .small 337], .lucas 1913407 17 [.small 2, .small 3, .small 11, .small 53, .small 547], .lucas 1907501 2 [.small 2, .small 5, .small 7, .small 109]]⟩,
-  ⟨2957, 151637, [.lucas 151637 2 [.small 2, .small 167, .small 227], .lucas 439798397 2 [.small 2, .small 19, .small 509, .lucas 11369 3 [.small 2, .small 7, .small 29]], .lucas 439495123 2 [.small 2, .small 3, .small 11, .small 31, .lucas 214807 3 [.small 2, .small 3, .lucas 35801 3 [.small 2, .small 5, .small 179]]], .lucas 22545392117 2 [.small 2, .small 13, .small 167, .small 227, .lucas 11437 2 [.small 2, .small 3, .small 953]], .lucas 22545386203 13 [.small 2, .small 3, .small 127, .small 157, .small 199, .small 947]]⟩,
-  ⟨2963, 7043, [.lucas 7043 2 [.small 2, .small 7, .small 503], .lucas 12096083 2 [.small 2, .small 193, .lucas 31337 3 [.small 2, .lucas 3917 2 [.small 2, .small 11, .small 89]]], .lucas 12081997 2 [.small 2, .small 3, .small 109, .lucas 3079 6 [.small 2, .small 3, .small 19]], .lucas 28738403 2 [.small 2, .small 7, .small 11, .small 53, .small 503], .lucas 28732477 2 [.small 2, .small 3, .small 587, .lucas 4079 11 [.small 2, .lucas 2039 7 [.small 2, .small 1019]]]]⟩,
-  ⟨2969, 3719, [.lucas 3719 7 [.small 2, .small 11, .small 13], .lucas 2230469 2 [.small 2, .small 17, .lucas 32801 3 [.small 2, .small 5, .small 41]], .lucas 2223031 3 [.small 2, .small 3, .small 5, .lucas 74101 2 [.small 2, .small 3, .small 5, .small 13, .small 19]], .lucas 2792219 2 [.small 2, .small 11, .small 13, .small 751], .lucas 2786281 23 [.small 2, .small 3, .small 5, .small 7, .small 31, .small 107]]⟩,
-  ⟨2971, 17467, [.lucas 17467 3 [.small 2, .small 3, .small 41, .small 71], .lucas 43085083 2 [.small 2, .small 3, .small 197, .lucas 36451 7 [.small 2, .small 3, .small 5]], .lucas 43050149 2 [.small 2, .lucas 10762537 5 [.small 2, .small 3, .small 73, .lucas 6143 5 [.small 2, .small 37, .small 83]]], .lucas 253204603 2 [.small 2, .small 3, .small 7, .small 19, .small 41, .small 71, .small 109], .lucas 253198661 2 [.small 2, .small 5, .small 11, .small 13, .small 223, .small 397]]⟩,
-  ⟨2999, 101999, [.lucas 101999 7 [.small 2, .small 13, .lucas 3923 2 [.small 2, .small 37, .small 53]], .lucas 297002999 13 [.small 2, .lucas 8861 2 [.small 2, .small 5, .small 443], .lucas 16759 3 [.small 2, .small 3, .small 7, .small 19]], .lucas 296799001 37 [.small 2, .small 3, .small 5, .small 19, .small 41, .small 127], .lucas 10097903999 7 [.small 2, .small 7, .small 13, .lucas 3923 2 [.small 2, .small 37, .small 53], .lucas 14143 3 [.small 2, .small 3, .lucas 2357 2 [.small 2, .small 19, .small 31]]], .lucas 10097898001 41 [.small 2, .small 3, .small 5, .small 17, .lucas 98999 19 [.small 2, .lucas 49499 2 [.small 2, .lucas 24749 2 [.small 2, .small 23, .small 269]]]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence42 : Evidence 2909 92 10 group42 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group43 : List Row := [
-  ⟨3001, 58237, [.lucas 58237 15 [.small 2, .small 3, .small 23, .small 211], .lucas 165821473 7 [.small 2, .small 3, .small 281, .small 683], .lucas 165704999 11 [.small 2, .lucas 82852499 2 [.small 2, .lucas 1669 2 [.small 2, .small 3, .small 139], .lucas 24821 2 [.small 2, .small 5, .small 17, .small 73]]], .lucas 3216781933 5 [.small 2, .small 3, .small 7, .small 13, .small 23, .small 211, .small 607], .lucas 3216775931 2 [.small 2, .small 5, .small 37, .small 787, .lucas 11047 3 [.small 2, .small 3, .small 7, .small 263]]]⟩,
-  ⟨3011, 4871, [.lucas 4871 11 [.small 2, .small 5, .small 487], .lucas 5605331 2 [.small 2, .small 5, .small 23, .lucas 24371 2 [.small 2, .small 5, .lucas 2437 2 [.small 2, .small 3, .small 7, .small 29]]], .lucas 5595589 6 [.small 2, .small 3, .small 197, .small 263], .lucas 9063071 17 [.small 2, .small 5, .small 487, .lucas 1861 2 [.small 2, .small 3, .small 5, .small 31]], .lucas 9057049 17 [.small 2, .small 3, .small 7, .small 11, .small 13, .small 29]]⟩,
-  ⟨3019, 4111, [.lucas 4111 12 [.small 2, .small 3, .small 5, .small 137], .lucas 3300859 2 [.small 2, .small 3, .small 11, .lucas 5557 2 [.small 2, .small 3, .small 463]], .lucas 3292637 2 [.small 2, .small 733, .lucas 1123 2 [.small 2, .small 3, .small 11, .small 17]], .lucas 4492231 3 [.small 2, .small 3, .small 5, .small 137, .lucas 1093 5 [.small 2, .small 3, .small 7, .small 13]], .lucas 4486193 3 [.small 2, .small 257, .lucas 1091 2 [.small 2, .small 5, .small 109]]]⟩,
-  ⟨3023, 13649, [.lucas 13649 3 [.small 2, .small 853], .lucas 32136047 5 [.small 2, .small 41, .lucas 391903 3 [.small 2, .small 3, .small 7, .small 31, .small 43]], .lucas 32108749 2 [.small 2, .small 3, .small 7, .small 37, .lucas 10331 2 [.small 2, .small 5, .lucas 1033 5 [.small 2, .small 3, .small 43]]], .lucas 145037297 3 [.small 2, .small 853, .lucas 10627 5 [.small 2, .small 3, .small 7, .small 11, .small 23]], .lucas 145031251 3 [.small 2, .small 3, .small 5, .small 7, .small 13, .small 17]]⟩,
-  ⟨3037, 3571, [.lucas 3571 2 [.small 2, .small 3, .small 5, .small 7, .small 17], .lucas 1625329 11 [.small 2, .small 3, .lucas 11287 3 [.small 2, .small 3, .small 11, .small 19]], .lucas 1618187 2 [.small 2, .lucas 809093 2 [.small 2, .small 67, .lucas 3019 2 [.small 2, .small 3, .small 503]]], .lucas 1909951 3 [.small 2, .small 3, .small 5, .small 7, .small 17, .small 107], .lucas 1903877 2 [.small 2, .small 13, .small 19, .small 41, .small 47]]⟩,
-  ⟨3041, 20681, [.lucas 20681 3 [.small 2, .small 5, .small 11, .small 47], .lucas 53663921 6 [.small 2, .small 5, .small 29, .lucas 23131 3 [.small 2, .small 3, .small 5, .small 257]], .lucas 53622559 6 [.small 2, .small 3, .small 11, .lucas 270821 2 [.small 2, .small 5, .small 11, .lucas 1231 3 [.small 2, .small 3, .small 5, .small 41]]], .lucas 364815881 3 [.small 2, .small 5, .small 11, .small 13, .small 23, .small 47, .small 59], .lucas 364809799 3 [.small 2, .small 3, .small 31, .small 383, .small 569]]⟩,
-  ⟨3049, 5443, [.lucas 5443 2 [.small 2, .small 3, .small 907], .lucas 7304749 2 [.small 2, .small 3, .small 11, .lucas 55339 2 [.small 2, .small 3, .small 23, .small 401]], .lucas 7293863 5 [.small 2, .lucas 3646931 6 [.small 2, .small 5, .small 7, .small 53, .small 983]], .lucas 13033591 6 [.small 2, .small 3, .small 5, .small 479, .small 907], .lucas 13027493 2 [.small 2, .lucas 1361 3 [.small 2, .small 5, .small 17], .lucas 2393 3 [.small 2, .small 13, .small 23]]]⟩,
-  ⟨3061, 4567, [.lucas 4567 3 [.small 2, .small 3, .small 761], .lucas 4614433 5 [.small 2, .small 3, .small 71, .small 677], .lucas 4605299 2 [.small 2, .small 31, .lucas 74279 7 [.small 2, .lucas 37139 2 [.small 2, .small 31, .small 599]]], .lucas 6880963 2 [.small 2, .small 3, .small 11, .small 137, .small 761], .lucas 6874841 6 [.small 2, .small 5, .small 7, .small 43, .small 571]]⟩,
-  ⟨3067, 12487, [.lucas 12487 3 [.small 2, .small 3, .lucas 2081 3 [.small 2, .small 5, .small 13]], .lucas 28903627 3 [.small 2, .small 3, .lucas 1605757 6 [.small 2, .small 3, .lucas 133813 2 [.small 2, .small 3, .small 7, .small 59]]], .lucas 28878653 2 [.small 2, .small 11, .lucas 656333 2 [.small 2, .small 31, .small 67, .small 79]], .lucas 117630607 5 [.small 2, .small 3, .lucas 2081 3 [.small 2, .small 5, .small 13], .lucas 9421 2 [.small 2, .small 3, .small 5, .small 157]], .lucas 117624473 5 [.small 2, .small 7, .small 223, .lucas 9419 2 [.small 2, .small 17, .small 277]]]⟩,
-  ⟨3079, 20161, [.lucas 20161 13 [.small 2, .small 3, .small 5, .small 7], .lucas 52615639 3 [.small 2, .small 3, .lucas 2923091 2 [.small 2, .small 5, .lucas 292309 2 [.small 2, .small 3, .lucas 24359 11 [.small 2, .small 19, .small 641]]]], .lucas 52575317 2 [.small 2, .lucas 1483 2 [.small 2, .small 3, .small 13, .small 19], .lucas 8863 3 [.small 2, .small 3, .small 7, .small 211]], .lucas 344393281 13 [.small 2, .small 3, .small 5, .small 7, .small 11, .lucas 1553 3 [.small 2, .small 97]], .lucas 344387123 2 [.small 2, .small 17, .small 19, .small 29, .small 31, .small 593]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence43 : Evidence 3001 82 10 group43 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group44 : List Row := [
-  ⟨3083, 129209, [.lucas 129209 3 [.small 2, .small 31, .small 521], .lucas 388975667 5 [.small 2, .small 29, .small 47, .small 293, .small 487], .lucas 388717249 23 [.small 2, .small 3, .small 43, .small 197, .small 239], .lucas 16296617417 3 [.small 2, .small 31, .small 521, .lucas 126127 5 [.small 2, .small 3, .small 7, .small 11, .small 13]], .lucas 16296611251 2 [.small 2, .small 3, .small 5, .small 59, .small 73, .small 1009]]⟩,
-  ⟨3089, 3671, [.lucas 3671 13 [.small 2, .small 5, .small 367], .lucas 1801469 2 [.small 2, .lucas 450367 3 [.small 2, .small 3, .small 7, .lucas 10723 2 [.small 2, .small 3, .lucas 1787 2 [.small 2, .small 19, .small 47]]]], .lucas 1794127 5 [.small 2, .small 3, .small 67, .lucas 4463 5 [.small 2, .small 23, .small 97]], .lucas 2139611 2 [.small 2, .small 5, .small 11, .small 53, .small 367], .lucas 2133433 19 [.small 2, .small 3, .small 7, .small 17, .small 83]]⟩,
-  ⟨3109, 107641, [.lucas 107641 11 [.small 2, .small 3, .small 5, .small 13, .small 23], .lucas 325097629 2 [.small 2, .small 3, .lucas 27091469 2 [.small 2, .small 73, .lucas 92779 2 [.small 2, .small 3, .small 7, .small 47]]], .lucas 324882347 2 [.small 2, .small 367, .lucas 442619 6 [.small 2, .small 11, .small 31, .small 59]], .lucas 11251932121 14 [.small 2, .small 3, .small 5, .small 11, .small 13, .small 17, .small 23, .small 43], .lucas 11251925903 5 [.small 2, .small 7, .small 107, .small 109, .small 137, .small 503]]⟩,
-  ⟨3119, 16301, [.lucas 16301 2 [.small 2, .small 5, .small 163], .lucas 41130959 7 [.small 2, .small 11, .small 61, .lucas 30649 7 [.small 2, .small 3, .lucas 1277 2 [.small 2, .small 11, .small 29]]], .lucas 41098357 5 [.small 2, .small 3, .small 13, .small 137, .small 641], .lucas 214882901 2 [.small 2, .small 5, .small 163, .lucas 13183 3 [.small 2, .small 3, .small 13]], .lucas 214876663 14 [.small 2, .small 3, .small 7, .small 11, .small 13, .small 19, .small 269]]⟩,
-  ⟨3121, 13879, [.lucas 13879 6 [.small 2, .small 3, .small 257], .lucas 33589597 2 [.small 2, .small 3, .lucas 2799133 2 [.small 2, .small 3, .small 7, .small 47, .small 709]], .lucas 33561839 11 [.small 2, .lucas 16780919 7 [.small 2, .small 7, .small 11, .lucas 108967 3 [.small 2, .small 3, .small 11, .small 13, .small 127]]], .lucas 149313403 2 [.small 2, .small 3, .small 7, .small 29, .small 53, .small 257], .lucas 149307161 3 [.small 2, .small 5, .small 31, .small 347]]⟩,
-  ⟨3137, 44087, [.lucas 44087 5 [.small 2, .small 7, .small 47, .small 67], .lucas 128504237 2 [.small 2, .small 7, .small 73, .lucas 62869 2 [.small 2, .small 3, .small 13, .small 31]], .lucas 128416063 5 [.small 2, .small 3, .small 17, .small 263, .lucas 4787 2 [.small 2, .lucas 2393 3 [.small 2, .small 13, .small 23]]], .lucas 1805365787 2 [.small 2, .small 7, .small 31, .small 47, .small 67, .lucas 1321 13 [.small 2, .small 3, .small 5, .small 11]], .lucas 1805359513 7 [.small 2, .small 3, .small 11, .small 167, .lucas 40949 2 [.small 2, .small 29, .small 353]]]⟩,
-  ⟨3163, 177379, [.lucas 177379 2 [.small 2, .small 3, .small 17, .small 37, .small 47], .lucas 551222587 2 [.small 2, .small 3, .small 17, .small 131, .lucas 13751 11 [.small 2, .small 5, .small 11]], .lucas 550867829 2 [.small 2, .small 7, .small 211, .lucas 93241 13 [.small 2, .small 3, .small 5, .small 7, .small 37]], .lucas 30902263027 2 [.small 2, .small 3, .small 17, .small 37, .small 47, .small 83, .lucas 2099 2 [.small 2, .lucas 1049 3 [.small 2, .small 131]]], .lucas 30902256701 2 [.small 2, .small 5, .small 7, .small 181, .lucas 34843 2 [.small 2, .small 3, .lucas 5807 5 [.small 2, .lucas 2903 5 [.small 2, .lucas 1451 2 [.small 2, .small 5, .small 29]]]]]]⟩,
-  ⟨3167, 77591, [.lucas 77591 13 [.small 2, .small 5, .lucas 7759 3 [.small 2, .small 3, .small 431]], .lucas 235778399 17 [.small 2, .lucas 117889199 7 [.small 2, .small 7, .small 59, .lucas 20389 6 [.small 2, .small 3, .lucas 1699 3 [.small 2, .small 3, .small 283]]]], .lucas 235623217 5 [.small 2, .small 3, .lucas 4908817 10 [.small 2, .small 3, .small 11, .lucas 1033 5 [.small 2, .small 3, .small 43]]], .lucas 5774635751 11 [.small 2, .small 5, .small 13, .small 229, .lucas 7759 3 [.small 2, .small 3, .small 431]], .lucas 5774629417 13 [.small 2, .small 3, .small 19, .small 53, .small 61, .lucas 3917 2 [.small 2, .small 11, .small 89]]]⟩,
-  ⟨3169, 3331, [.lucas 3331 3 [.small 2, .small 3, .small 5, .small 37], .lucas 516709 2 [.small 2, .small 3, .small 31, .small 463], .lucas 510047 5 [.small 2, .lucas 255023 5 [.small 2, .small 47, .lucas 2713 5 [.small 2, .small 3, .small 113]]], .lucas 542791 3 [.small 2, .small 3, .small 5, .small 37, .small 163], .lucas 536453 2 [.small 2, .small 7, .small 17, .small 23]]⟩,
-  ⟨3181, 15907, [.lucas 15907 2 [.small 2, .small 3, .small 11, .small 241], .lucas 40497313 5 [.small 2, .small 3, .lucas 421847 5 [.small 2, .lucas 210923 2 [.small 2, .small 163, .small 647]]], .lucas 40465499 2 [.small 2, .small 29, .lucas 697681 14 [.small 2, .small 3, .small 5, .small 17, .small 19]], .lucas 202435663 6 [.small 2, .small 3, .small 11, .small 13, .small 89, .small 241], .lucas 202429301 2 [.small 2, .small 5, .small 41, .small 97, .small 509]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence44 : Evidence 3083 104 10 group44 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group45 : List Row := [
-  ⟨3187, 17011, [.lucas 17011 2 [.small 2, .small 3, .small 5, .small 7], .lucas 44074099 3 [.small 2, .small 3, .small 17, .small 41, .lucas 1171 2 [.small 2, .small 3, .small 5, .small 13]], .lucas 44040077 2 [.small 2, .lucas 11010019 10 [.small 2, .small 3, .lucas 1835003 2 [.small 2, .small 13, .small 61, .small 89]]], .lucas 235163251 3 [.small 2, .small 3, .small 5, .small 7, .small 79], .lucas 235156877 2 [.small 2, .small 23, .small 601, .lucas 4253 2 [.small 2, .lucas 1063 3 [.small 2, .small 3, .small 59]]]]⟩,
-  ⟨3191, 5417, [.lucas 5417 3 [.small 2, .small 677], .lucas 7108583 10 [.small 2, .small 13, .small 101, .lucas 2707 2 [.small 2, .small 3, .small 11, .small 41]], .lucas 7097749 6 [.small 2, .small 3, .small 7, .lucas 12071 11 [.small 2, .small 5, .small 17, .small 71]], .lucas 12061433 5 [.small 2, .small 17, .small 131, .small 677], .lucas 12055051 12 [.small 2, .small 3, .small 5, .small 7, .small 43, .small 89]]⟩,
-  ⟨3203, 109793, [.lucas 109793 3 [.small 2, .small 47, .small 73], .lucas 341517563 2 [.small 2, .small 101, .lucas 1690681 17 [.small 2, .small 3, .small 5, .small 73, .small 193]], .lucas 341297977 5 [.small 2, .small 3, .lucas 14220749 2 [.small 2, .small 53, .lucas 67079 11 [.small 2, .small 11, .lucas 3049 11 [.small 2, .small 3, .small 127]]]], .lucas 11702839073 3 [.small 2, .small 47, .small 73, .lucas 106591 3 [.small 2, .small 3, .small 5, .small 11, .small 17, .small 19]], .lucas 11702832667 2 [.small 2, .small 3, .small 7, .small 29, .small 631, .lucas 15227 2 [.small 2, .small 23, .small 331]]]⟩,
-  ⟨3209, 12113, [.lucas 12113 3 [.small 2, .small 757], .lucas 28585049 3 [.small 2, .small 73, .lucas 48947 2 [.small 2, .lucas 24473 3 [.small 2, .small 7, .small 19, .small 23]]], .lucas 28560823 3 [.small 2, .small 3, .lucas 4760137 5 [.small 2, .small 3, .small 17, .lucas 3889 11 [.small 2, .small 3]]], .lucas 107857361 6 [.small 2, .small 5, .small 13, .small 137, .small 757], .lucas 107850943 3 [.small 2, .small 3, .small 29, .small 307, .small 673]]⟩,
-  ⟨3217, 22741, [.lucas 22741 7 [.small 2, .small 3, .small 5, .small 379], .lucas 62831449 13 [.small 2, .small 3, .lucas 872659 2 [.small 2, .small 3, .lucas 48481 17 [.small 2, .small 3, .small 5, .small 101]]], .lucas 62785967 5 [.small 2, .small 37, .small 97, .lucas 8747 2 [.small 2, .lucas 4373 2 [.small 2, .lucas 1093 5 [.small 2, .small 3, .small 7, .small 13]]]], .lucas 443998501 2 [.small 2, .small 3, .small 5, .small 11, .small 71, .small 379], .lucas 443992067 2 [.small 2, .small 7, .small 83, .small 137, .lucas 2789 2 [.small 2, .small 17, .small 41]]]⟩,
-  ⟨3221, 3389, [.lucas 3389 3 [.small 2, .small 7, .small 11], .lucas 544517 2 [.small 2, .small 7, .lucas 19447 3 [.small 2, .small 3, .small 7, .small 463]], .lucas 537739 3 [.small 2, .small 3, .small 19, .small 53, .small 89], .lucas 572573 2 [.small 2, .small 7, .small 11, .small 13], .lucas 566131 2 [.small 2, .small 3, .small 5, .small 113, .small 167]]⟩,
-  ⟨3229, 3271, [.lucas 3271 3 [.small 2, .small 3, .small 5, .small 109], .lucas 138889 38 [.small 2, .small 3, .small 643], .lucas 132347 2 [.small 2, .lucas 66173 2 [.small 2, .small 71, .small 233]], .lucas 140611 2 [.small 2, .small 3, .small 5, .small 43, .small 109], .lucas 134153 3 [.small 2, .small 41, .small 409]]⟩,
-  ⟨3251, 17159, [.lucas 17159 7 [.small 2, .small 23, .small 373], .lucas 45232067 2 [.small 2, .small 11, .small 127, .lucas 16189 2 [.small 2, .small 3, .small 19, .small 71]], .lucas 45197749 6 [.small 2, .small 3, .small 71, .lucas 17683 5 [.small 2, .small 3, .small 7, .small 421]], .lucas 238650623 5 [.small 2, .small 7, .small 23, .small 373, .lucas 1987 2 [.small 2, .small 3, .small 331]], .lucas 238644121 41 [.small 2, .small 3, .small 5, .small 11, .small 13, .lucas 13907 2 [.small 2, .small 17, .small 409]]]⟩,
-  ⟨3253, 13099, [.lucas 13099 3 [.small 2, .small 3, .small 37, .small 59], .lucas 32042137 10 [.small 2, .small 3, .small 7, .small 89, .lucas 2143 3 [.small 2, .small 3, .small 7, .small 17]], .lucas 32015939 2 [.small 2, .small 127, .lucas 126047 5 [.small 2, .small 19, .small 31, .small 107]], .lucas 128976007 5 [.small 2, .small 3, .small 37, .small 43, .small 59, .small 229], .lucas 128969501 2 [.small 2, .small 5, .small 11, .small 131, .small 179]]⟩,
-  ⟨3257, 3467, [.lucas 3467 2 [.small 2, .lucas 1733 2 [.small 2, .small 433]], .lucas 687437 2 [.small 2, .small 89, .lucas 1931 2 [.small 2, .small 5, .small 193]], .lucas 680503 3 [.small 2, .small 3, .lucas 113417 3 [.small 2, .lucas 14177 3 [.small 2, .small 443]]], .lucas 731327 5 [.small 2, .small 211, .lucas 1733 2 [.small 2, .small 433]], .lucas 724813 5 [.small 2, .small 3, .small 11, .small 17, .small 19]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence45 : Evidence 3187 72 10 group45 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group46 : List Row := [
-  ⟨3259, 28123, [.lucas 28123 2 [.small 2, .small 3, .small 43, .small 109], .lucas 81059899 10 [.small 2, .small 3, .lucas 13509983 5 [.small 2, .lucas 6754991 11 [.small 2, .small 5, .small 11, .lucas 61409 3 [.small 2, .small 19, .small 101]]]], .lucas 81003653 2 [.small 2, .small 587, .lucas 34499 2 [.small 2, .small 47, .small 367]], .lucas 699253531 3 [.small 2, .small 3, .small 5, .small 43, .small 109, .lucas 4973 2 [.small 2, .small 11, .small 113]], .lucas 699247013 2 [.small 2, .small 23, .small 47, .small 79, .small 89]]⟩,
-  ⟨3271, 5059, [.lucas 5059 2 [.small 2, .small 3, .small 281], .lucas 5853607 3 [.small 2, .small 3, .small 11, .small 31, .lucas 2861 2 [.small 2, .small 5, .small 11, .small 13]], .lucas 5843489 3 [.small 2, .small 7, .small 19, .lucas 1373 2 [.small 2, .small 7]], .lucas 9048763 2 [.small 2, .small 3, .small 281, .lucas 1789 6 [.small 2, .small 3, .small 149]], .lucas 9042221 2 [.small 2, .small 5, .small 11, .small 23, .lucas 1787 2 [.small 2, .small 19, .small 47]]]⟩,
-  ⟨3299, 6491, [.lucas 6491 2 [.small 2, .small 5, .small 11, .small 59], .lucas 10536899 2 [.small 2, .small 23, .small 157, .lucas 1459 3 [.small 2, .small 3]], .lucas 10523917 2 [.small 2, .small 3, .small 13, .small 113, .small 199], .lucas 20722571 2 [.small 2, .small 5, .small 11, .small 31, .small 59, .small 103], .lucas 20715973 5 [.small 2, .small 3, .small 541, .lucas 3191 11 [.small 2, .small 5, .small 11, .small 29]]]⟩,
-  ⟨3301, 12037, [.lucas 12037 5 [.small 2, .small 3, .small 17, .small 59], .lucas 28849573 2 [.small 2, .small 3, .small 71, .lucas 11287 3 [.small 2, .small 3, .small 11, .small 19]], .lucas 28825499 2 [.small 2, .small 13, .small 89, .lucas 12457 10 [.small 2, .small 3, .small 173]], .lucas 105158533 2 [.small 2, .small 3, .small 17, .small 59, .lucas 8737 5 [.small 2, .small 3, .small 7, .small 13]], .lucas 105151931 6 [.small 2, .small 5, .small 13, .small 463, .lucas 1747 2 [.small 2, .small 3, .small 97]]]⟩,
-  ⟨3307, 9397, [.lucas 9397 2 [.small 2, .small 3, .small 29], .lucas 20149027 3 [.small 2, .small 3, .small 29, .small 43, .lucas 2693 2 [.small 2, .small 673]], .lucas 20130233 3 [.small 2, .small 137, .lucas 18367 3 [.small 2, .small 3, .lucas 3061 6 [.small 2, .small 3, .small 5, .small 17]]], .lucas 57231037 5 [.small 2, .small 3, .small 29, .lucas 6091 7 [.small 2, .small 3, .small 5, .small 7, .small 29]], .lucas 57224423 5 [.small 2, .small 37, .small 127, .lucas 6089 3 [.small 2, .small 761]]]⟩,
-  ⟨3313, 10099, [.lucas 10099 2 [.small 2, .small 3, .small 11, .small 17], .lucas 22492117 5 [.small 2, .small 3, .small 761, .small 821], .lucas 22471919 7 [.small 2, .small 7, .small 83, .small 233], .lucas 68535127 6 [.small 2, .small 3, .small 11, .small 17, .small 617], .lucas 68528501 3 [.small 2, .small 5, .small 23, .small 59, .small 101]]⟩,
-  ⟨3319, 3331, [.lucas 3331 3 [.small 2, .small 3, .small 5, .small 37], .lucas 43159 3 [.small 2, .small 3, .lucas 7193 3 [.small 2, .small 29, .small 31]], .lucas 36497 3 [.small 2, .lucas 2281 7 [.small 2, .small 3, .small 5, .small 19]], .lucas 43291 3 [.small 2, .small 3, .small 5, .small 13, .small 37], .lucas 36653 2 [.small 2, .small 7, .small 11, .small 17]]⟩,
-  ⟨3323, 11069, [.lucas 11069 2 [.small 2, .lucas 2767 3 [.small 2, .small 3, .small 461]], .lucas 25751027 2 [.small 2, .small 7, .lucas 1839359 7 [.small 2, .lucas 919679 23 [.small 2, .small 23, .lucas 19993 10 [.small 2, .small 3, .small 7, .small 17]]]], .lucas 25728889 11 [.small 2, .small 3, .small 17, .small 19, .lucas 3319 6 [.small 2, .small 3, .small 7, .small 79]], .lucas 85743797 2 [.small 2, .small 61, .small 127, .lucas 2767 3 [.small 2, .small 3, .small 461]], .lucas 85737151 3 [.small 2, .small 3, .small 5, .small 41, .lucas 1549 2 [.small 2, .small 3, .small 43]]]⟩,
-  ⟨3329, 16979, [.lucas 16979 2 [.small 2, .small 13, .small 653], .lucas 45457829 2 [.small 2, .small 13, .small 929, .small 941], .lucas 45423871 6 [.small 2, .small 3, .small 5, .small 19, .lucas 79691 10 [.small 2, .small 5, .small 13, .small 613]], .lucas 231766679 7 [.small 2, .small 11, .small 13, .small 17, .small 73, .small 653], .lucas 231760021 6 [.small 2, .small 3, .small 5, .small 283, .lucas 13649 3 [.small 2, .small 853]]]⟩,
-  ⟨3331, 12619, [.lucas 12619 2 [.small 2, .small 3, .small 701], .lucas 30950947 3 [.small 2, .small 3, .small 13, .small 29, .lucas 4561 11 [.small 2, .small 3, .small 5, .small 19]], .lucas 30925709 2 [.small 2, .small 11, .small 23, .lucas 30559 7 [.small 2, .small 3, .small 11, .small 463]], .lucas 117208603 2 [.small 2, .small 3, .small 7, .small 701, .lucas 1327 3 [.small 2, .small 3, .small 13, .small 17]], .lucas 117201941 3 [.small 2, .small 5, .small 37, .small 251, .small 631]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence46 : Evidence 3259 84 10 group46 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group47 : List Row := [
-  ⟨3343, 6529, [.lucas 6529 7 [.small 2, .small 3, .small 17], .lucas 10657327 5 [.small 2, .small 3, .small 23, .small 29, .lucas 2663 5 [.small 2, .small 11]], .lucas 10644269 2 [.small 2, .lucas 2661067 2 [.small 2, .small 3, .lucas 49279 3 [.small 2, .small 3, .small 43, .small 191]]], .lucas 20804737 5 [.small 2, .small 3, .small 17, .lucas 3187 2 [.small 2, .small 3, .small 59]], .lucas 20798051 7 [.small 2, .small 5, .small 7, .small 13, .small 653]]⟩,
-  ⟨3347, 52361, [.lucas 52361 6 [.small 2, .small 5, .small 7, .small 11, .small 17], .lucas 164102219 2 [.small 2, .small 7, .lucas 11721587 2 [.small 2, .small 53, .lucas 110581 2 [.small 2, .small 3, .small 5, .small 19, .small 97]]], .lucas 163997497 14 [.small 2, .small 3, .small 13, .lucas 175211 7 [.small 2, .small 5, .small 7, .lucas 2503 3 [.small 2, .small 3, .small 139]]], .lucas 2566425401 3 [.small 2, .small 5, .small 7, .small 11, .small 17, .lucas 9803 2 [.small 2, .small 13, .small 29]], .lucas 2566418707 2 [.small 2, .small 3, .small 23, .lucas 2131 2 [.small 2, .small 3, .small 5, .small 71], .lucas 2909 2 [.small 2, .small 727]]]⟩,
-  ⟨3359, 4493, [.lucas 4493 2 [.small 2, .lucas 1123 2 [.small 2, .small 3, .small 11, .small 17]], .lucas 3813599 11 [.small 2, .small 61, .lucas 31259 2 [.small 2, .lucas 15629 2 [.small 2, .lucas 3907 2 [.small 2, .small 3, .small 7, .small 31]]]], .lucas 3804613 2 [.small 2, .small 3, .small 7, .lucas 45293 2 [.small 2, .small 13, .small 67]], .lucas 5098421 2 [.small 2, .small 5, .small 227, .lucas 1123 2 [.small 2, .small 3, .small 11, .small 17]], .lucas 5091703 5 [.small 2, .small 3, .small 7, .small 11, .small 103, .small 107]]⟩,
-  ⟨3361, 37591, [.lucas 37591 6 [.small 2, .small 3, .small 5, .small 7, .small 179], .lucas 115084621 13 [.small 2, .small 3, .small 5, .small 7, .small 149, .small 613], .lucas 115009439 19 [.small 2, .lucas 57504719 23 [.small 2, .lucas 1601 3 [.small 2, .small 5], .lucas 17959 6 [.small 2, .small 3, .small 41, .small 73]]], .lucas 1286743291 7 [.small 2, .small 3, .small 5, .small 7, .small 179, .lucas 34231 6 [.small 2, .small 3, .small 5, .small 7, .small 163]], .lucas 1286736569 6 [.small 2, .small 13, .small 37, .small 127, .lucas 2633 3 [.small 2, .small 7, .small 47]]]⟩,
-  ⟨3371, 19079, [.lucas 19079 7 [.small 2, .lucas 9539 2 [.small 2, .small 19, .small 251]], .lucas 52970747 2 [.small 2, .small 19, .lucas 1393967 5 [.small 2, .small 7, .small 17, .lucas 5857 7 [.small 2, .small 3, .small 61]]], .lucas 52932589 2 [.small 2, .small 3, .lucas 4411049 3 [.small 2, .lucas 551381 3 [.small 2, .small 5, .small 19, .lucas 1451 2 [.small 2, .small 5, .small 29]]]], .lucas 299696303 5 [.small 2, .small 23, .small 683, .lucas 9539 2 [.small 2, .small 19, .small 251]], .lucas 299689561 7 [.small 2, .small 3, .small 5, .small 53, .small 113, .small 139]]⟩,
-  ⟨3373, 80239, [.lucas 80239 3 [.small 2, .small 3, .small 43, .small 311], .lucas 259349257 7 [.small 2, .small 3, .lucas 1200691 3 [.small 2, .small 3, .small 5, .lucas 4447 3 [.small 2, .small 3, .small 13, .small 19]]], .lucas 259188779 2 [.small 2, .small 43, .small 113, .small 149, .small 179], .lucas 6167654347 2 [.small 2, .small 3, .small 7, .small 43, .small 79, .small 139, .small 311], .lucas 6167647601 3 [.small 2, .small 5, .small 17, .small 59, .lucas 15373 2 [.small 2, .small 3, .small 7, .small 61]]]⟩,
-  ⟨3389, 16883, [.lucas 16883 2 [.small 2, .small 23, .small 367], .lucas 45748049 6 [.small 2, .small 19, .small 61, .lucas 2467 2 [.small 2, .small 3, .small 137]], .lucas 45714283 3 [.small 2, .small 3, .lucas 7619047 3 [.small 2, .small 3, .small 313, .lucas 4057 5 [.small 2, .small 3, .small 13]]], .lucas 227822591 23 [.small 2, .small 5, .small 23, .small 367, .lucas 2699 2 [.small 2, .small 19, .small 71]], .lucas 227815813 6 [.small 2, .small 3, .small 7, .small 67, .small 103, .small 131]]⟩,
-  ⟨3391, 29599, [.lucas 29599 13 [.small 2, .small 3, .lucas 4933 2 [.small 2, .small 3, .small 137]], .lucas 88900927 3 [.small 2, .small 3, .small 257, .lucas 57653 2 [.small 2, .small 7, .small 29, .small 71]], .lucas 88841729 3 [.small 2, .small 17, .small 59, .small 173], .lucas 775733983 3 [.small 2, .small 3, .lucas 4933 2 [.small 2, .small 3, .small 137], .lucas 26209 11 [.small 2, .small 3, .small 7, .small 13]], .lucas 775727201 3 [.small 2, .small 5, .small 37, .small 73, .small 359]]⟩,
-  ⟨3407, 6197, [.lucas 6197 2 [.small 2, .lucas 1549 2 [.small 2, .small 3, .small 43]], .lucas 9511727 5 [.small 2, .small 7, .lucas 679409 3 [.small 2, .lucas 42463 3 [.small 2, .small 3, .small 7, .small 337]]], .lucas 9499333 2 [.small 2, .small 3, .small 617, .lucas 1283 2 [.small 2, .small 641]], .lucas 17293037 2 [.small 2, .lucas 1549 2 [.small 2, .small 3, .small 43], .lucas 2791 6 [.small 2, .small 3, .small 5, .small 31]], .lucas 17286223 3 [.small 2, .small 3, .lucas 1033 5 [.small 2, .small 3, .small 43], .lucas 2789 2 [.small 2, .small 17, .small 41]]]⟩,
-  ⟨3413, 58049, [.lucas 58049 3 [.small 2, .small 907], .lucas 186530717 2 [.small 2, .small 149, .lucas 312971 2 [.small 2, .small 5, .small 7, .small 17, .small 263]], .lucas 186414619 3 [.small 2, .small 3, .small 13, .small 41, .small 71, .small 821], .lucas 3171568577 3 [.small 2, .small 11, .small 907, .lucas 4967 5 [.small 2, .small 13, .small 191]], .lucas 3171561751 7 [.small 2, .small 3, .small 5, .small 7, .small 43, .small 223]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence47 : Evidence 3343 90 10 group47 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group48 : List Row := [
-  ⟨3433, 15073, [.lucas 15073 5 [.small 2, .small 3, .small 157], .lucas 39975193 5 [.small 2, .small 3, .small 47, .lucas 11813 2 [.small 2, .lucas 2953 13 [.small 2, .small 3, .small 41]]], .lucas 39945047 5 [.small 2, .lucas 19972523 2 [.small 2, .small 131, .lucas 76231 6 [.small 2, .small 3, .small 5, .small 7, .small 11]]], .lucas 175453153 10 [.small 2, .small 3, .small 7, .small 157, .lucas 1663 3 [.small 2, .small 3, .small 277]], .lucas 175446287 5 [.small 2, .small 103, .small 113, .lucas 7537 7 [.small 2, .small 3, .small 157]]]⟩,
-  ⟨3449, 7193, [.lucas 7193 3 [.small 2, .small 29, .small 31], .lucas 12920249 3 [.small 2, .small 11, .small 41, .lucas 3581 2 [.small 2, .small 5, .small 179]], .lucas 12905863 3 [.small 2, .small 3, .lucas 2150977 5 [.small 2, .small 3, .small 17, .small 659]], .lucas 26934041 11 [.small 2, .small 5, .small 7, .small 29, .small 31, .small 107], .lucas 26927143 3 [.small 2, .small 3, .small 11, .small 19, .small 109, .small 197]]⟩,
-  ⟨3457, 3967, [.lucas 3967 6 [.small 2, .small 3, .small 661], .lucas 1767037 2 [.small 2, .small 3, .lucas 147253 2 [.small 2, .small 3, .small 7, .lucas 1753 7 [.small 2, .small 3, .small 73]]], .lucas 1759103 5 [.small 2, .small 83, .lucas 10597 5 [.small 2, .small 3, .small 883]], .lucas 2026627 2 [.small 2, .small 3, .small 7, .small 73, .small 661], .lucas 2019713 3 [.small 2, .small 31, .small 509]]⟩,
-  ⟨3461, 65579, [.lucas 65579 2 [.small 2, .lucas 32789 2 [.small 2, .small 7, .lucas 1171 2 [.small 2, .small 3, .small 5, .small 13]]], .lucas 215055977 3 [.small 2, .lucas 26881997 2 [.small 2, .lucas 6720499 2 [.small 2, .small 3, .lucas 373361 3 [.small 2, .small 5, .small 13, .small 359]]]], .lucas 214924819 7 [.small 2, .small 3, .lucas 1091 2 [.small 2, .small 5, .small 109], .lucas 32833 5 [.small 2, .small 3, .small 19]], .lucas 4073639783 5 [.small 2, .lucas 32789 2 [.small 2, .small 7, .lucas 1171 2 [.small 2, .small 3, .small 5, .small 13]], .lucas 62119 7 [.small 2, .small 3, .small 7, .small 17, .small 29]], .lucas 4073632861 6 [.small 2, .small 3, .small 5, .small 11, .lucas 1093 5 [.small 2, .small 3, .small 7, .small 13], .lucas 5647 3 [.small 2, .small 3, .small 941]]]⟩,
-  ⟨3463, 7159, [.lucas 7159 3 [.small 2, .small 3, .lucas 1193 3 [.small 2, .small 149]], .lucas 12806407 5 [.small 2, .small 3, .small 17, .lucas 41851 15 [.small 2, .small 3, .small 5, .small 31]], .lucas 12792089 3 [.small 2, .small 31, .lucas 51581 2 [.small 2, .small 5, .lucas 2579 2 [.small 2, .lucas 1289 6 [.small 2, .small 7, .small 23]]]], .lucas 26463127 5 [.small 2, .small 3, .lucas 1193 3 [.small 2, .small 149], .lucas 3697 5 [.small 2, .small 3, .small 7, .small 11]], .lucas 26456201 11 [.small 2, .small 5, .small 179, .small 739]]⟩,
-  ⟨3467, 13697, [.lucas 13697 3 [.small 2, .small 107], .lucas 35481107 2 [.small 2, .small 43, .lucas 412571 2 [.small 2, .small 5, .lucas 41257 5 [.small 2, .small 3, .small 191]]], .lucas 35453713 5 [.small 2, .small 3, .small 7, .lucas 105517 2 [.small 2, .small 3, .small 977]], .lucas 140123777 3 [.small 2, .small 13, .small 107, .small 787], .lucas 140116843 3 [.small 2, .small 3, .small 53, .small 193, .small 761]]⟩,
-  ⟨3469, 37021, [.lucas 37021 6 [.small 2, .small 3, .small 5, .small 617], .lucas 116428909 2 [.small 2, .small 3, .lucas 2477 2 [.small 2, .small 619], .lucas 3917 2 [.small 2, .small 11, .small 89]], .lucas 116354867 2 [.small 2, .lucas 58177433 3 [.small 2, .lucas 7272179 2 [.small 2, .small 479, .lucas 7591 6 [.small 2, .small 3, .small 5, .small 11, .small 23]]]], .lucas 1242132061 6 [.small 2, .small 3, .small 5, .small 13, .small 29, .small 89, .small 617], .lucas 1242125123 2 [.small 2, .small 7, .small 107, .small 173, .lucas 4793 3 [.small 2, .small 599]]]⟩,
-  ⟨3491, 6977, [.lucas 6977 3 [.small 2, .small 109], .lucas 12176603 2 [.small 2, .lucas 6088301 3 [.small 2, .small 5, .small 107, .small 569]], .lucas 12162649 19 [.small 2, .small 3, .small 229, .lucas 2213 2 [.small 2, .small 7, .small 79]], .lucas 24325313 5 [.small 2, .small 11, .small 109, .small 317], .lucas 24318331 2 [.small 2, .small 3, .small 5, .small 17, .small 41, .lucas 1163 5 [.small 2, .small 7, .small 83]]]⟩,
-  ⟨3499, 90271, [.lucas 90271 3 [.small 2, .small 3, .small 5, .small 17, .small 59], .lucas 303705499 2 [.small 2, .small 3, .small 541, .lucas 93563 5 [.small 2, .small 7, .small 41, .small 163]], .lucas 303524957 3 [.small 2, .small 7, .lucas 2837 2 [.small 2, .small 709], .lucas 3821 3 [.small 2, .small 5, .small 191]], .lucas 7832998711 6 [.small 2, .small 3, .small 5, .small 17, .small 19, .small 59, .lucas 4567 3 [.small 2, .small 3, .small 761]], .lucas 7832991713 3 [.small 2, .small 7, .small 13, .small 31, .lucas 86771 6 [.small 2, .small 5, .lucas 8677 2 [.small 2, .small 3, .small 241]]]]⟩,
-  ⟨3511, 11617, [.lucas 11617 10 [.small 2, .small 3, .small 11], .lucas 28471783 3 [.small 2, .small 3, .small 337, .lucas 14081 3 [.small 2, .small 5, .small 11]], .lucas 28448549 2 [.small 2, .small 17, .small 19, .small 97, .small 227], .lucas 94170913 10 [.small 2, .small 3, .small 11, .small 67], .lucas 94163891 2 [.small 2, .small 5, .small 37, .small 157, .lucas 1621 2 [.small 2, .small 3, .small 5]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence48 : Evidence 3433 84 10 group48 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def group49 : List Row := [
-  ⟨3517, 25111, [.lucas 25111 3 [.small 2, .small 3, .small 5, .small 31], .lucas 75971209 11 [.small 2, .small 3, .small 23, .small 229, .small 601], .lucas 75920987 2 [.small 2, .lucas 37960493 2 [.small 2, .small 31, .lucas 306133 5 [.small 2, .small 3, .small 97, .small 263]]], .lucas 542250451 2 [.small 2, .small 3, .small 5, .small 7, .small 31, .small 617], .lucas 542243417 3 [.small 2, .small 11, .small 13, .small 43, .small 73, .small 151]]⟩,
-  ⟨3527, 3557, [.lucas 3557 2 [.small 2, .small 7, .small 127], .lucas 109367 5 [.small 2, .small 149, .small 367], .lucas 102253 2 [.small 2, .small 3, .lucas 8521 13 [.small 2, .small 3, .small 5, .small 71]], .lucas 110237 2 [.small 2, .small 7, .small 31, .small 127], .lucas 103183 3 [.small 2, .small 3, .small 29, .small 593]]⟩,
-  ⟨3529, 3739, [.lucas 3739 7 [.small 2, .small 3, .small 7, .small 89], .lucas 744829 6 [.small 2, .small 3, .small 7, .lucas 8867 2 [.small 2, .small 11, .small 13, .small 31]], .lucas 737351 17 [.small 2, .small 5, .lucas 14747 2 [.small 2, .small 73, .small 101]], .lucas 788719 6 [.small 2, .small 3, .small 7, .small 89, .small 211], .lucas 781661 2 [.small 2, .small 5, .small 11, .small 17, .small 19]]⟩,
-  ⟨3533, 192149, [.lucas 192149 2 [.small 2, .small 11, .small 397], .lucas 666572477 2 [.small 2, .small 23, .lucas 7245353 3 [.small 2, .small 317, .lucas 2857 11 [.small 2, .small 3, .small 7, .small 17]]], .lucas 666188179 10 [.small 2, .small 3, .lucas 111031363 2 [.small 2, .small 3, .small 13, .small 41, .small 71, .small 163]], .lucas 36242379317 12 [.small 2, .small 11, .small 13, .small 397, .lucas 1319 13 [.small 2, .small 659]], .lucas 36242372251 2 [.small 2, .small 3, .small 5, .small 7, .small 17, .small 61, .small 317]]⟩,
-  ⟨3539, 101939, [.lucas 101939 2 [.small 2, .lucas 50969 3 [.small 2, .small 23, .small 277]], .lucas 348339539 2 [.small 2, .lucas 3307 2 [.small 2, .small 3, .small 19, .small 29], .lucas 52667 2 [.small 2, .small 17, .lucas 1549 2 [.small 2, .small 3, .small 43]]], .lucas 348135661 2 [.small 2, .small 3, .small 5, .small 353, .lucas 5479 3 [.small 2, .small 3, .small 11, .small 83]], .lucas 10030801139 2 [.small 2, .small 19, .lucas 5179 2 [.small 2, .small 3, .small 863], .lucas 50969 3 [.small 2, .small 23, .small 277]], .lucas 10030794061 6 [.small 2, .small 3, .small 5, .small 7, .lucas 1699 3 [.small 2, .small 3, .small 283], .lucas 14057 3 [.small 2, .small 7, .small 251]]]⟩,
-  ⟨3541, 12739, [.lucas 12739 2 [.small 2, .small 3, .small 11, .small 193], .lucas 32582857 11 [.small 2, .small 3, .lucas 1357619 2 [.small 2, .lucas 678809 3 [.small 2, .small 13, .small 61, .small 107]]], .lucas 32557379 2 [.small 2, .small 7, .small 31, .lucas 75017 3 [.small 2, .lucas 9377 3 [.small 2, .small 293]]], .lucas 117176863 5 [.small 2, .small 3, .small 11, .small 193, .lucas 9199 3 [.small 2, .small 3, .small 7, .small 73]], .lucas 117169781 2 [.small 2, .small 5, .small 7, .small 13, .small 17, .small 541]]⟩,
-  ⟨3547, 226777, [.lucas 226777 5 [.small 2, .small 3, .small 11, .small 859], .lucas 792023587 2 [.small 2, .small 3, .lucas 132003931 3 [.small 2, .small 3, .small 5, .lucas 4400131 2 [.small 2, .small 3, .small 5, .small 7, .small 23, .small 911]]], .lucas 791570033 3 [.small 2, .small 11, .lucas 1301 2 [.small 2, .small 5, .small 13], .lucas 3457 7 [.small 2, .small 3]], .lucas 50623433257 7 [.small 2, .small 3, .small 11, .small 19, .small 31, .small 379, .small 859], .lucas 50623426163 2 [.small 2, .small 149, .small 761, .lucas 223229 2 [.small 2, .lucas 55807 3 [.small 2, .small 3, .small 71, .small 131]]]]⟩,
-  ⟨3557, 60521, [.lucas 60521 3 [.small 2, .small 5, .small 17, .small 89], .lucas 202681469 2 [.small 2, .small 11, .lucas 4606397 2 [.small 2, .lucas 1151599 3 [.small 2, .small 3, .small 7, .lucas 3917 2 [.small 2, .small 11, .small 89]]]], .lucas 202560427 2 [.small 2, .small 3, .small 163, .lucas 2557 2 [.small 2, .small 3, .small 71]], .lucas 3447521801 3 [.small 2, .small 5, .small 17, .small 89, .lucas 11393 3 [.small 2, .small 89]], .lucas 3447514687 5 [.small 2, .small 3, .small 7, .small 11, .small 131, .lucas 56963 2 [.small 2, .small 19, .lucas 1499 2 [.small 2, .small 7, .small 107]]]]⟩,
-  ⟨3559, 114901, [.lucas 114901 11 [.small 2, .small 3, .small 5, .small 383], .lucas 396381079 6 [.small 2, .small 3, .small 17, .small 19, .small 79, .small 863], .lucas 396151277 2 [.small 2, .lucas 99037819 3 [.small 2, .small 3, .small 11, .small 17, .lucas 29423 5 [.small 2, .small 47, .small 313]]], .lucas 12793310701 2 [.small 2, .small 3, .small 5, .small 23, .small 47, .small 103, .small 383], .lucas 12793303583 5 [.small 2, .small 73, .small 787, .lucas 111341 3 [.small 2, .small 5, .small 19, .small 293]]]⟩,
-  ⟨3571, 23059, [.lucas 23059 3 [.small 2, .small 3, .small 7, .small 61], .lucas 69614707 2 [.small 2, .small 3, .small 7, .small 307, .lucas 5399 7 [.small 2, .lucas 2699 2 [.small 2, .small 19, .small 71]]], .lucas 69568589 2 [.small 2, .small 31, .small 461, .lucas 1217 3 [.small 2, .small 19]], .lucas 449377363 3 [.small 2, .small 3, .small 7, .small 61, .lucas 19489 19 [.small 2, .small 3, .small 7, .small 29]], .lucas 449370221 3 [.small 2, .small 5, .small 13, .lucas 1153 5 [.small 2, .small 3], .lucas 1499 2 [.small 2, .small 7, .small 107]]]⟩
-]
-
-set_option maxRecDepth 8192 in
-theorem evidence49 : Evidence 3517 55 10 group49 := by
-  constructor
-  · decide +kernel
-  · simp only [← quickPrime_eq]
-    decide +kernel
-  · rfl
-
-def witnesses : List Row :=
-  (((((group0 ++ (group1 ++ group2)) ++ (group3 ++ (group4 ++ group5))) ++ ((group6 ++ (group7 ++ group8)) ++ (group9 ++ (group10 ++ group11)))) ++ (((group12 ++ (group13 ++ group14)) ++ (group15 ++ (group16 ++ group17))) ++ ((group18 ++ (group19 ++ group20)) ++ ((group21 ++ group22) ++ (group23 ++ group24))))) ++ ((((group25 ++ (group26 ++ group27)) ++ (group28 ++ (group29 ++ group30))) ++ ((group31 ++ (group32 ++ group33)) ++ (group34 ++ (group35 ++ group36)))) ++ (((group37 ++ (group38 ++ group39)) ++ (group40 ++ (group41 ++ group42))) ++ ((group43 ++ (group44 ++ group45)) ++ ((group46 ++ group47) ++ (group48 ++ group49))))))
-
-theorem allEvidence : Evidence 0 3572 500 witnesses :=
-  (Evidence.append (Evidence.append (Evidence.append (Evidence.append (Evidence.append evidence0 (Evidence.append evidence1 evidence2)) (Evidence.append evidence3 (Evidence.append evidence4 evidence5))) (Evidence.append (Evidence.append evidence6 (Evidence.append evidence7 evidence8)) (Evidence.append evidence9 (Evidence.append evidence10 evidence11)))) (Evidence.append (Evidence.append (Evidence.append evidence12 (Evidence.append evidence13 evidence14)) (Evidence.append evidence15 (Evidence.append evidence16 evidence17))) (Evidence.append (Evidence.append evidence18 (Evidence.append evidence19 evidence20)) (Evidence.append (Evidence.append evidence21 evidence22) (Evidence.append evidence23 evidence24))))) (Evidence.append (Evidence.append (Evidence.append (Evidence.append evidence25 (Evidence.append evidence26 evidence27)) (Evidence.append evidence28 (Evidence.append evidence29 evidence30))) (Evidence.append (Evidence.append evidence31 (Evidence.append evidence32 evidence33)) (Evidence.append evidence34 (Evidence.append evidence35 evidence36)))) (Evidence.append (Evidence.append (Evidence.append evidence37 (Evidence.append evidence38 evidence39)) (Evidence.append evidence40 (Evidence.append evidence41 evidence42))) (Evidence.append (Evidence.append evidence43 (Evidence.append evidence44 evidence45)) (Evidence.append (Evidence.append evidence46 evidence47) (Evidence.append evidence48 evidence49))))))
-
-end PrimeWitnessCertificate
-
-theorem OMA.solution : OMA.R_oeis_a180481_R1.H1 := by
-  have h := PrimeWitnessCertificate.allEvidence
-  exact PrimeWitnessCertificate.conclusion _ h.checked
-    (by simpa only [List.range_eq_range'] using h.cover) h.size
+  have hex : ∃ q, goodQ (nthPrime n) q := ⟨q, hg⟩
+  rw [dif_pos hex]
+  exact (Nat.find_spec hex).1.ne_zero
+
+private def scanBlock : ℕ → ℕ → ℕ → List Entry → Bool
+  | 0, _, _, rest => rest.isEmpty
+  | fuel + 1, x, idx, rest =>
+    if primeB x then
+      match rest with
+      | [] => false
+      | e :: tl => decide (e.1 = x) && checkEntry e && scanBlock fuel (x + 1) (idx + 1) tl
+    else
+      scanBlock fuel (x + 1) idx rest
+
+private lemma scanBlock_sound :
+    ∀ fuel x idx rest, x + fuel ≤ 4000000 → Nat.count Nat.Prime x = idx →
+      scanBlock fuel x idx rest = true →
+      Nat.count Nat.Prime (x + fuel) = idx + rest.length ∧
+      ∀ n, idx < n → n ≤ idx + rest.length → a180481 n ≠ 0
+  | 0, x, idx, rest, _, hcnt, hscan => by
+    simp only [scanBlock, List.isEmpty_iff] at hscan
+    subst hscan
+    refine ⟨by simp [hcnt], fun n h1 h2 => by simp at h2; omega⟩
+  | fuel + 1, x, idx, rest, hcap, hcnt, hscan => by
+    unfold scanBlock at hscan
+    have hxlt : x < 4000000 := by omega
+    by_cases hpb : primeB x = true
+    · rw [if_pos hpb] at hscan
+      have hxp : x.Prime := (primeB_eq hxlt).mp hpb
+      cases rest with
+      | nil => simp at hscan
+      | cons e tl =>
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at hscan
+        rcases hscan with ⟨⟨hep, hentry⟩, htail⟩
+        have hcnt_next : Nat.count Nat.Prime (x + 1) = idx + 1 := by
+          rw [Nat.count_succ, hcnt, if_pos hxp]
+        have ih := scanBlock_sound fuel (x + 1) (idx + 1) tl (by omega) hcnt_next htail
+        refine ⟨by rw [show x + (fuel + 1) = x + 1 + fuel by omega, ih.1]; simp; omega, ?_⟩
+        intro n hnlo hnhi
+        by_cases hneq : n = idx + 1
+        · subst hneq
+          have hnth : nthPrime (idx + 1) = x := by
+            unfold nthPrime
+            rw [Nat.add_sub_cancel, ← hcnt]
+            exact Nat.nth_count hxp
+          have hgood : goodQ x e.2.1 := hep ▸ checkEntry_sound hentry
+          exact a180481_ne_zero_of_goodQ (hnth ▸ hgood)
+        · exact ih.2 n (by omega) (by simp at hnhi; omega)
+    · rw [if_neg hpb] at hscan
+      have hxnp : ¬ x.Prime := fun hp => hpb ((primeB_eq hxlt).mpr hp)
+      have hcnt_eq : Nat.count Nat.Prime (x + 1) = idx := by
+        rw [Nat.count_succ, hcnt, if_neg hxnp, add_zero]
+      have ih := scanBlock_sound fuel (x + 1) idx rest (by omega) hcnt_eq hscan
+      exact ⟨by rw [show x + (fuel + 1) = x + 1 + fuel by omega]; exact ih.1, ih.2⟩
+
+private def entries0 : List Entry :=
+  [
+    (2,11,[],[],[],[],[]),
+    (3,23,[],[],[],[],[]),
+    (5,11,[],[],[],[],[]),
+    (7,67,[],[],[],[],[]),
+    (11,3119,[],[],[],[(3109,1,2,[]), (1559,1,2,[])],[(239,1,2,[]), (13,2,2,[])]),
+    (13,19,[],[],[],[],[]),
+    (17,941,[],[],[],[],[]),
+    (19,739,[],[],[],[],[]),
+    (23,29,[],[],[],[],[]),
+    (29,41,[],[],[],[],[]),
+    (31,79,[],[],[],[],[]),
+    (37,127,[],[],[],[],[]),
+    (41,5507,[],[],[],[(2753,1,2,[]), (71,1,2,[])],[(1093,1,2,[]), (3,4,2,[])]),
+    (43,1399,[],[],[],[],[]),
+    (47,191,[],[],[],[],[]),
+    (53,56873,[],[],[],[(56821,1,2,[]), (7109,1,2,[])],[(9479,1,2,[]), (8117,1,2,[])]),
+    (59,1193,[],[],[],[],[]),
+    (61,16657,[],[],[],[(2371,1,2,[]), (347,1,2,[])],[(8329,1,2,[]), (3319,1,2,[])]),
+    (67,49411,[],[],[],[(139,1,2,[]), (3,4,2,[]), (71,1,2,[])],[(1123,1,2,[]), (53,1,2,[])]),
+    (71,30059,[],[],[],[(29989,1,2,[]), (113,1,2,[])],[(191,1,2,[]), (167,1,2,[])]),
+    (73,10453,[],[],[],[(1483,1,2,[]), (67,1,2,[])],[(5227,1,2,[]), (107,1,2,[])]),
+    (79,373,[],[],[],[],[]),
+    (83,719,[],[],[],[],[]),
+    (89,18773,[],[],[],[(19,2,2,[]), (101,1,2,[])],[(157,1,2,[]), (149,1,2,[])]),
+    (97,12277,[],[],[],[(937,1,2,[]), (31,1,2,[])],[(877,1,2,[]), (641,1,2,[])]),
+    (101,1031,[],[],[],[],[]),
+    (103,1489,[],[],[],[],[]),
+    (107,131,[],[],[],[],[]),
+    (109,823,[],[],[],[],[]),
+    (113,1283,[],[],[],[],[]),
+    (127,14251,[],[],[],[(5,6,3,[])],[(509,1,2,[]), (487,1,2,[])]),
+    (131,317,[],[],[],[],[]),
+    (137,10631,[],[],[],[(2099,1,2,[]), (1063,1,2,[])],[(1499,1,2,[]), (443,1,2,[])]),
+    (139,313,[],[],[],[],[]),
+    (149,191,[],[],[],[],[]),
+    (151,16987,[],[],[],[(149,2,2,[])],[(137,1,2,[]), (37,1,2,[]), (31,1,2,[])]),
+    (157,70381,[],[(21503,1,2,[])],[(5039,1,2,[])],[(53,2,2,[]), (5,3,2,[])],[(70223,1,2,[]), (2707,1,2,[])]),
+    (163,229,[],[],[],[],[]),
+    (167,8447,[],[],[],[(13,2,2,[]), (103,1,2,[])],[(487,1,2,[]), (2,8,5,[])]),
+    (173,3539,[],[],[],[(61,1,2,[]), (37,1,2,[]), (29,1,2,[])],[(673,1,2,[]), (59,1,2,[])]),
+    (179,1019,[],[],[],[],[]),
+    (181,3499,[],[],[],[(3319,1,2,[]), (53,1,3,[])],[(5,3,2,[]), (107,1,2,[])]),
+    (191,2777,[],[],[],[(347,1,2,[]), (199,1,2,[])],[(463,1,2,[]), (47,1,2,[])]),
+    (193,301579,[],[(1624141,1,2,[])],[(17419,1,2,[])],[(50263,1,2,[]), (43,2,2,[])],[(887,1,2,[]), (109,1,2,[]), (79,1,2,[])]),
+    (197,587,[],[],[],[],[]),
+    (199,241,[],[],[],[],[]),
+    (211,6229,[],[],[],[(463,1,2,[]), (173,1,2,[])],[(547,1,2,[]), (89,1,2,[])]),
+    (223,229,[],[],[],[],[]),
+    (227,11657,[],[],[],[(71,1,2,[]), (47,1,2,[]), (31,1,2,[])],[(1039,1,2,[]), (67,1,2,[])]),
+    (229,571,[],[],[],[],[])
+  ]
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private def block0Checked : PLift (scanBlock 230 0 0 entries0 = true) := ⟨by decide +kernel⟩
+
+private def entries1 : List Entry :=
+  [
+    (233,2969,[],[],[],[(53,1,2,[]), (7,2,2,[]), (23,1,2,[])],[(547,1,2,[]), (3,3,2,[])]),
+    (239,701,[],[],[],[],[]),
+    (241,1627,[],[],[],[],[]),
+    (251,20327,[],[(109987,1,2,[])],[(59747,1,2,[])],[(10163,1,2,[]), (1181,1,2,[])],[(11,3,2,[]), (73,1,2,[])]),
+    (257,467,[],[],[],[],[]),
+    (263,2069,[],[],[],[],[]),
+    (269,863,[],[],[],[],[]),
+    (271,907,[],[],[],[],[]),
+    (277,397,[],[],[],[],[]),
+    (281,6551,[],[],[],[(6271,1,2,[]), (131,1,2,[])],[(6269,1,2,[]), (13,1,2,[])]),
+    (283,709,[],[],[],[],[]),
+    (293,1973,[],[],[],[],[]),
+    (307,7321,[],[],[],[(61,2,2,[]), (5,2,5,[])],[(7013,1,2,[]), (523,1,2,[])]),
+    (311,1697,[],[],[],[],[]),
+    (313,4423,[],[],[],[(4111,1,2,[]), (67,1,2,[])],[(587,1,2,[]), (79,1,2,[])]),
+    (317,2957,[],[],[],[(739,1,2,[]), (139,1,2,[])],[(29,2,2,[]), (17,1,2,[])]),
+    (331,3727,[],[],[],[(3,4,2,[]), (79,1,3,[])],[(233,1,2,[]), (97,1,2,[])]),
+    (337,2647,[],[],[],[(2311,1,2,[]), (7,2,2,[])],[(2309,1,2,[]), (331,1,2,[])]),
+    (347,48311,[],[(58363,1,2,[])],[(81349,1,2,[])],[(4831,1,2,[]), (181,1,2,[])],[(47963,1,2,[]), (61,1,2,[])]),
+    (349,24919,[],[(358327,1,2,[])],[(17449,1,2,[])],[(24571,1,2,[]), (4153,1,2,[])],[(311,1,2,[]), (89,1,2,[])]),
+    (353,14639,[],[(30839,1,2,[])],[(31039,1,2,[])],[(563,1,2,[]), (13,2,2,[])],[(2857,1,2,[]), (61,1,2,[])]),
+    (359,4229,[],[],[],[(7,3,2,[]), (151,1,2,[])],[(73,1,2,[]), (53,1,2,[]), (47,1,2,[])]),
+    (367,69337,[],[(4230221,1,2,[(823,1,2,[]), (257,1,2,[])])],[(719,1,2,[]), (131,1,2,[])],[(167,1,2,[]), (107,1,2,[]), (3,4,3,[])],[(4057,1,2,[]), (937,1,2,[])]),
+    (373,499,[],[],[],[],[]),
+    (379,4423,[],[],[],[(809,1,2,[]), (67,1,2,[])],[(311,1,2,[]), (79,1,2,[])]),
+    (383,16433,[],[(58147,1,2,[])],[(223,1,2,[]), (79,1,2,[])],[(2293,1,2,[]), (79,1,2,[])],[(1459,1,2,[]), (11,2,2,[])]),
+    (389,9203,[],[],[],[(43,2,2,[]), (107,1,2,[])],[(1259,1,2,[]), (59,1,2,[])]),
+    (397,11317,[],[(362213,1,2,[])],[(1693,1,2,[]), (1277,1,2,[])],[(163,1,2,[]), (67,1,2,[]), (41,1,2,[])],[(5659,1,2,[]), (179,1,2,[])]),
+    (401,32369,[],[(7369,1,2,[])],[(2131133,1,2,[])],[(4567,1,2,[]), (17,2,2,[])],[(2459,1,2,[]), (13,2,2,[])]),
+    (409,2551,[],[],[],[(2143,1,2,[]), (5,2,2,[])],[(2141,1,2,[]), (29,1,2,[])]),
+    (419,24683,[],[(661,1,2,[]), (593,1,2,[])],[(8713,1,2,[])],[(211,1,2,[]), (43,1,2,[]), (41,1,2,[])],[(1277,1,2,[]), (11,2,2,[])]),
+    (421,727,[],[],[],[],[]),
+    (431,59981,[],[(863,1,2,[]), (271,1,2,[])],[(2133839,1,2,[])],[(2999,1,2,[]), (113,1,2,[])],[(769,1,2,[]), (181,1,2,[])]),
+    (433,9679,[],[(30403,1,2,[])],[],[(1613,1,2,[]), (1321,1,2,[])],[(43,2,2,[]), (11,2,2,[])]),
+    (439,1033,[],[],[],[],[]),
+    (443,3719,[],[],[],[(13,2,2,[]), (113,1,2,[])],[(131,1,2,[]), (5,3,2,[])]),
+    (449,503,[],[],[],[],[]),
+    (457,4861,[],[],[],[(881,1,2,[]), (3,5,2,[])],[(17,2,2,[]), (37,1,2,[])]),
+    (461,827,[],[],[],[],[]),
+    (463,3739,[],[],[],[(113,1,2,[]), (89,1,2,[])],[(131,1,2,[]), (5,3,2,[])]),
+    (467,1061,[],[],[],[],[]),
+    (479,186581,[],[(35933,1,2,[])],[(7413023,1,2,[(3833,1,2,[])])],[(186103,1,2,[]), (491,1,2,[])],[(1249,1,2,[]), (257,1,2,[])]),
+    (487,2671,[],[],[],[(89,1,2,[]), (5,2,2,[]), (23,1,2,[])],[(167,1,2,[]), (59,1,2,[])]),
+    (491,3851,[],[],[],[(3361,1,2,[]), (5,2,2,[])],[(3359,1,2,[]), (107,1,2,[])]),
+    (499,8821,[],[(3709,1,2,[])],[(258991,1,2,[])],[(7,3,2,[]), (41,1,2,[])],[(401,1,2,[]), (157,1,2,[])]),
+    (503,17333,[],[(4241411,1,2,[(2153,1,2,[])])],[(4993,1,2,[])],[(16831,1,2,[]), (619,1,2,[])],[(16829,1,2,[]), (107,1,2,[])]),
+    (509,3023,[],[],[],[(1511,1,2,[]), (503,1,2,[])],[(359,1,2,[]), (7,2,2,[])]),
+    (521,5231,[],[],[],[(673,1,2,[]), (523,1,2,[])],[(277,1,2,[]), (109,1,2,[])]),
+    (523,2749,[],[],[],[(229,1,2,[]), (131,1,2,[])],[(5,5,2,[])]),
+    (541,547,[],[],[],[],[])
+  ]
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private def block1Checked : PLift (scanBlock 312 230 50 entries1 = true) := ⟨by decide +kernel⟩
+
+private def entries2 : List Entry :=
+  [
+    (547,11257,[],[(139753,1,2,[])],[(730889,1,2,[])],[(10711,1,2,[]), (67,1,2,[])],[(10709,1,2,[]), (433,1,2,[])]),
+    (557,19541,[],[(2371,1,2,[]), (1117,1,2,[])],[(47543,1,2,[])],[(3797,1,2,[]), (977,1,2,[])],[(3257,1,2,[]), (463,1,2,[])]),
+    (563,89939,[],[(70207,1,2,[])],[(155027,1,2,[])],[(643,1,2,[]), (233,1,2,[])],[(5,5,2,[]), (1499,1,2,[])]),
+    (569,659,[],[],[],[],[]),
+    (571,19507,[],[(1805327,1,2,[])],[(9209,1,2,[])],[(3251,1,2,[]), (653,1,2,[])],[(4877,1,2,[]), (541,1,2,[])]),
+    (577,12841,[],[(1307,1,2,[]), (113,1,2,[])],[(27809,1,2,[])],[(223,1,2,[]), (107,1,2,[])],[(12263,1,2,[]), (6421,1,2,[])]),
+    (587,2087,[],[],[],[],[]),
+    (593,1889,[],[],[],[],[]),
+    (599,26759,[],[(270631,1,2,[])],[(2287,1,2,[]), (19,1,2,[])],[(26161,1,2,[]), (787,1,2,[])],[(223,1,2,[]), (101,1,2,[]), (37,1,2,[])]),
+    (601,1009,[],[],[],[],[]),
+    (607,1231,[],[],[],[],[]),
+    (613,13879,[],[(56569,1,2,[])],[(40189,1,2,[])],[(13267,1,2,[]), (257,1,2,[])],[(379,1,2,[]), (347,1,2,[])]),
+    (617,15227,[],[(38261,1,2,[])],[(1499857,1,2,[])],[(769,1,2,[]), (331,1,2,[])],[(2087,1,2,[]), (3,4,3,[])]),
+    (619,2179,[],[],[],[],[]),
+    (631,49891,[],[(421,1,2,[]), (29,1,2,[])],[(1939573,1,2,[])],[(49261,1,2,[]), (1663,1,2,[])],[(12473,1,2,[]), (227,1,2,[])]),
+    (641,761,[],[],[],[],[]),
+    (643,39619,[],[(1373,1,2,[]), (277,1,2,[])],[(127663,1,2,[])],[(38977,1,2,[]), (71,1,2,[])],[(1559,1,2,[]), (283,1,2,[])]),
+    (647,26777,[],[(8466443,1,2,[(5791,1,2,[])])],[(2659,1,2,[]), (23,2,2,[])],[(3733,1,2,[]), (3347,1,2,[])],[(4463,1,2,[]), (53,1,2,[])]),
+    (653,51539,[],[(431,1,2,[]), (127,1,2,[])],[(7,6,2,[])],[(353,1,2,[]), (337,1,2,[])],[(10177,1,2,[]), (859,1,2,[])]),
+    (659,20183,[],[(5167,1,2,[])],[(27449,1,2,[])],[(10091,1,2,[]), (71,1,2,[])],[(2789,1,2,[]), (29,2,2,[])]),
+    (661,10957,[],[(457,1,2,[]), (113,1,2,[])],[(151,2,2,[])],[(1471,1,2,[]), (83,1,2,[])],[(5479,1,2,[]), (71,1,2,[])]),
+    (673,6733,[],[(170213,1,2,[])],[(2035823,1,2,[])],[(11,2,2,[]), (29,1,2,[]), (19,1,2,[])],[(83,1,2,[]), (73,1,2,[]), (37,1,2,[])]),
+    (677,1301,[],[],[],[],[]),
+    (683,1433,[],[],[],[],[]),
+    (691,7669,[],[(15187,1,2,[])],[(1609,1,2,[]), (17,1,2,[])],[(997,1,2,[]), (71,1,2,[])],[(6977,1,2,[]), (59,1,2,[])]),
+    (701,2351,[],[],[],[],[]),
+    (709,8389,[],[(15671,1,2,[])],[(3217,1,2,[])],[(7681,1,2,[]), (233,1,2,[])],[(1097,1,2,[]), (839,1,2,[])]),
+    (719,809,[],[],[],[],[]),
+    (727,34327,[],[(86743,1,2,[])],[(4229,1,2,[]), (103,1,2,[])],[(33601,1,2,[]), (1907,1,2,[])],[(33599,1,2,[]), (613,1,2,[])]),
+    (733,853,[],[],[],[],[]),
+    (739,2671,[],[],[],[(1933,1,2,[]), (89,1,2,[])],[(1931,1,2,[]), (167,1,2,[])]),
+    (743,371513,[],[(307,1,2,[]), (11,2,2,[])],[(7641961,1,2,[(1481,1,2,[]), (43,1,2,[])])],[(46439,1,2,[]), (3671,1,2,[])],[(52967,1,2,[]), (433,1,2,[])]),
+    (751,2269,[],[],[],[],[]),
+    (757,8647,[],[(31153,1,2,[])],[(102829,1,2,[])],[(607,1,2,[]), (131,1,2,[])],[(23,2,2,[]), (7,3,2,[])]),
+    (761,33311,[],[(1240193,1,2,[])],[(4127,1,2,[]), (3,4,5,[])],[(3331,1,2,[]), (757,1,2,[])],[(347,1,2,[]), (269,1,2,[])]),
+    (769,24109,[],[(10853,1,2,[])],[(358487,1,2,[])],[(1373,1,2,[]), (7,2,2,[])],[(23339,1,2,[]), (2411,1,2,[])]),
+    (773,8039,[],[(839,1,2,[]), (419,1,2,[])],[(934763,1,2,[])],[(4019,1,2,[]), (13,2,2,[])],[(1453,1,2,[]), (67,1,2,[])]),
+    (787,15451,[],[(1601,1,2,[]), (401,1,2,[])],[(7369,1,2,[])],[(419,1,2,[]), (5,3,2,[])],[(3863,1,2,[]), (43,1,2,[])]),
+    (797,37847,[],[(8017,1,2,[])],[(1627,1,2,[]), (53,1,2,[])],[(149,1,2,[]), (127,1,2,[]), (79,1,2,[])],[(37049,1,2,[]), (83,1,2,[])]),
+    (809,617873,[],[(90679,1,2,[])],[(30097,1,2,[])],[(739,1,2,[]), (23,2,2,[]), (167,1,2,[])],[(691,1,2,[]), (67,1,2,[]), (53,1,2,[])]),
+    (811,1231,[],[],[],[],[]),
+    (821,8627,[],[(199,1,2,[]), (139,1,2,[])],[(3323,1,2,[])],[(227,1,2,[]), (211,1,2,[])],[(719,1,2,[]), (223,1,2,[])]),
+    (823,53149,[],[(47591,1,2,[])],[(10752787,1,2,[(4937,1,2,[])])],[(103,1,2,[]), (71,1,2,[]), (67,1,2,[])],[(1063,1,2,[]), (5,4,2,[])]),
+    (827,59387,[],[(2204023,1,2,[])],[(2689,1,2,[]), (1499,1,2,[])],[(1291,1,2,[]), (373,1,2,[])],[(1889,1,2,[]), (101,1,2,[])]),
+    (829,1291,[],[],[],[],[]),
+    (839,1601,[],[],[],[],[]),
+    (853,9343,[],[(7951,1,2,[])],[(157231,1,2,[])],[(1213,1,2,[]), (173,1,2,[])],[(653,1,2,[]), (2,7,3,[])]),
+    (857,1571,[],[],[],[],[]),
+    (859,4363,[],[],[],[(727,1,2,[]), (701,1,2,[])],[(1091,1,2,[]), (113,1,2,[])]),
+    (863,4229,[],[],[],[(151,1,2,[]), (7,2,2,[])],[(673,1,2,[]), (47,1,2,[])])
+  ]
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private def block2Checked : PLift (scanBlock 322 542 100 entries2 = true) := ⟨by decide +kernel⟩
+
+private def entries3 : List Entry :=
+  [
+    (877,1597,[],[],[],[],[]),
+    (881,2819,[],[],[],[(1409,1,2,[]), (277,1,2,[])],[(149,1,2,[]), (47,1,2,[])]),
+    (883,4363,[],[],[],[(59,2,2,[]), (727,1,2,[])],[(1091,1,2,[]), (71,1,2,[])]),
+    (887,1997,[],[],[],[],[]),
+    (907,20641,[],[(24281,1,2,[])],[(1361,1,2,[]), (821,1,2,[])],[(3947,1,2,[]), (43,1,3,[])],[(10321,1,2,[]), (2819,1,2,[])]),
+    (911,4397,[],[],[],[(317,1,2,[]), (157,1,2,[])],[(733,1,2,[]), (41,1,2,[])]),
+    (919,32839,[],[(37363,1,2,[])],[(732541,1,2,[])],[(421,1,2,[]), (233,1,2,[])],[(821,1,2,[]), (541,1,2,[])]),
+    (929,21341,[],[(32507,1,2,[])],[(1487,1,2,[]), (193,1,2,[])],[(149,1,2,[]), (137,1,2,[]), (97,1,2,[])],[(20411,1,2,[]), (3557,1,2,[])]),
+    (937,3331,[],[],[],[(479,1,2,[]), (37,1,2,[])],[(2393,1,2,[]), (7,2,2,[])]),
+    (941,83471,[],[(499,1,2,[]), (41,1,2,[])],[(1175413,1,2,[])],[(82531,1,2,[]), (491,1,2,[])],[(82529,1,2,[]), (47,1,2,[])]),
+    (947,1877,[],[],[],[],[]),
+    (953,124433,[],[(51307,1,2,[])],[(1171,1,2,[]), (13,2,2,[])],[(101,1,2,[]), (97,1,2,[]), (67,1,2,[])],[(123479,1,2,[]), (223,1,2,[])]),
+    (967,1021,[],[],[],[],[]),
+    (971,2939,[],[],[],[(179,1,2,[]), (113,1,2,[])],[(7,3,2,[]), (281,1,2,[])]),
+    (977,5051,[],[],[],[(5,4,2,[]), (163,1,2,[])],[(4073,1,2,[]), (421,1,2,[])]),
+    (983,9173,[],[(827,1,2,[]), (443,1,2,[])],[(2141,1,2,[]), (313,1,2,[])],[(8191,1,2,[]), (2293,1,2,[])],[(431,1,2,[]), (139,1,2,[])]),
+    (991,3967,[],[],[],[(661,1,2,[]), (229,1,2,[])],[(2,7,3,[]), (31,1,2,[])]),
+    (997,1171,[],[],[],[],[]),
+    (1009,1471,[],[],[],[],[]),
+    (1013,2729,[],[],[],[(101,1,2,[]), (31,1,2,[])],[(7,4,2,[])]),
+    (1019,2063,[],[],[],[],[]),
+    (1021,2521,[],[],[],[],[]),
+    (1031,7001,[],[(616207,1,2,[])],[(227,1,3,[]), (61,1,2,[])],[(853,1,2,[]), (5,3,2,[])],[(389,1,2,[]), (127,1,2,[])]),
+    (1033,125269,[],[(167267,1,2,[])],[(3373961,1,2,[])],[(439,1,2,[]), (283,1,2,[]), (73,1,2,[])],[(24847,1,2,[]), (12527,1,2,[])]),
+    (1039,12511,[],[(1988653,1,2,[])],[(20113,1,2,[])],[(149,1,2,[]), (139,1,2,[])],[(11471,1,2,[]), (2,5,3,[])]),
+    (1049,24989,[],[(15107,1,2,[])],[(619,1,2,[]), (193,1,2,[])],[(6247,1,2,[]), (269,1,2,[])],[(647,1,2,[]), (7,2,2,[])]),
+    (1051,42169,[],[(19,2,2,[]), (317,1,2,[])],[(2698303,1,2,[])],[(3163,1,2,[]), (251,1,2,[])],[(41117,1,2,[]), (4217,1,2,[])]),
+    (1061,77291,[],[(3557,1,2,[]), (569,1,2,[])],[(1483,1,2,[]), (1009,1,2,[])],[(76231,1,2,[]), (131,1,2,[])],[(2459,1,2,[]), (113,1,2,[])]),
+    (1063,4549,[],[],[],[(379,1,2,[]), (317,1,2,[])],[(5,3,2,[]), (41,1,2,[])]),
+    (1069,10513,[],[(64783,1,2,[])],[(12329,1,2,[])],[(1889,1,2,[]), (73,1,2,[])],[(751,1,2,[]), (71,1,2,[])]),
+    (1087,16987,[],[(13537,1,2,[])],[(308327,1,2,[])],[(15901,1,2,[]), (149,1,2,[])],[(1223,1,2,[]), (137,1,2,[])]),
+    (1091,17477,[],[(149,1,2,[]), (103,1,2,[])],[(557,1,2,[]), (167,1,2,[])],[(2341,1,2,[]), (257,1,2,[])],[(971,1,2,[]), (113,1,2,[])]),
+    (1093,18859,[],[(911,1,2,[]), (127,1,2,[])],[(929,1,2,[]), (197,1,2,[])],[(449,1,2,[]), (163,1,2,[])],[(41,1,2,[]), (5,2,2,[]), (23,1,2,[])]),
+    (1097,4517,[],[],[],[(1129,1,2,[]), (311,1,2,[])],[(263,1,2,[]), (251,1,2,[])]),
+    (1103,40289,[],[(97001,1,2,[])],[(8123,1,2,[])],[(1259,1,2,[]), (263,1,2,[])],[(461,1,2,[]), (17,2,2,[])]),
+    (1109,1451,[],[],[],[],[]),
+    (1117,2287,[],[],[],[],[]),
+    (1123,3853,[],[],[],[(2731,1,2,[]), (107,1,2,[])],[(2729,1,2,[]), (47,1,2,[])]),
+    (1129,26161,[],[(392879,1,2,[])],[(13693,1,2,[])],[(25033,1,2,[]), (109,1,2,[])],[(25031,1,2,[]), (127,1,2,[])]),
+    (1151,16481,[],[(3137,1,2,[]), (563,1,2,[])],[(7457,1,2,[])],[(15331,1,2,[]), (103,1,2,[])],[(15329,1,2,[]), (67,1,2,[])]),
+    (1153,4993,[],[(2,7,5,[]), (97,1,2,[])],[(2211263,1,2,[])],[(167,1,2,[]), (2,7,5,[])],[(349,1,2,[]), (227,1,2,[])]),
+    (1163,4649,[],[(499,1,2,[]), (83,1,2,[])],[(109,1,2,[]), (43,1,2,[])],[(317,1,2,[]), (83,1,2,[])],[(5,3,2,[]), (41,1,2,[])]),
+    (1171,1699,[],[],[],[],[]),
+    (1181,2111,[],[],[],[],[]),
+    (1187,36887,[],[(1631261,1,2,[])],[(3528251,1,2,[])],[(18443,1,2,[]), (1879,1,2,[])],[(1231,1,2,[]), (29,2,2,[])]),
+    (1193,3593,[],[],[],[(7,4,2,[]), (449,1,2,[])],[(2399,1,2,[]), (599,1,2,[])]),
+    (1201,12619,[],[(1143803,1,2,[])],[(20327,1,2,[])],[(701,1,2,[]), (601,1,2,[])],[(631,1,2,[]), (233,1,2,[])]),
+    (1213,3169,[],[],[],[(103,1,2,[]), (2,5,5,[])],[(317,1,2,[]), (5,2,2,[])]),
+    (1217,11927,[],[(3677,1,2,[])],[(44293,1,2,[])],[(10711,1,2,[]), (89,1,2,[])],[(10709,1,2,[]), (71,1,2,[])]),
+    (1223,21713,[],[(12540491,1,2,[(1254049,1,2,[])])],[(71947,1,2,[])],[(661,1,2,[]), (59,1,2,[])],[(2927,1,2,[]), (7,2,2,[])])
+  ]
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private def block3Checked : PLift (scanBlock 360 864 150 entries3 = true) := ⟨by decide +kernel⟩
+
+private def entries4 : List Entry :=
+  [
+    (1229,4919,[],[(1231,1,2,[]), (461,1,2,[])],[(127,1,2,[]), (41,1,2,[])],[(3691,1,2,[]), (2459,1,2,[])],[(41,1,2,[]), (31,1,2,[]), (17,1,2,[])]),
+    (1231,1321,[],[],[],[],[]),
+    (1237,2347,[],[],[],[],[]),
+    (1249,2053,[],[],[],[],[]),
+    (1259,2273,[],[],[],[],[]),
+    (1277,1787,[],[],[],[],[]),
+    (1279,25801,[],[(63031,1,2,[])],[(7834459,1,2,[(1305743,1,2,[])])],[(179,1,2,[]), (137,1,2,[]), (43,1,2,[])],[(113,1,2,[]), (97,1,2,[]), (7,2,2,[])]),
+    (1283,19973,[],[(631559,1,2,[])],[(10399,1,2,[])],[(18691,1,2,[]), (4993,1,2,[])],[(3329,1,2,[]), (1699,1,2,[])]),
+    (1289,12923,[],[(48731,1,2,[])],[(2497217,1,2,[])],[(179,1,2,[]), (13,2,3,[])],[(11633,1,2,[]), (359,1,2,[])]),
+    (1291,7717,[],[(1383947,1,2,[])],[(60943,1,2,[])],[(6427,1,2,[]), (643,1,3,[])],[(257,1,2,[]), (227,1,2,[])]),
+    (1297,47287,[],[(4241,1,2,[]), (23,1,2,[])],[(29800871,1,2,[(11779,1,2,[])])],[(37,2,2,[]), (113,1,2,[])],[(45989,1,2,[]), (257,1,2,[])]),
+    (1301,28229,[],[(6221,1,2,[])],[(5834183,1,2,[(2917091,1,2,[])])],[(7057,1,2,[]), (3847,1,2,[])],[(26927,1,2,[]), (941,1,2,[])]),
+    (1303,4969,[],[(1367,1,2,[]), (53,1,2,[])],[(3323,1,2,[])],[(193,1,2,[]), (3,3,2,[])],[(733,1,2,[]), (71,1,2,[])]),
+    (1307,11261,[],[(3823,1,2,[])],[(4793,1,2,[])],[(563,1,2,[]), (181,1,2,[])],[(1877,1,2,[]), (269,1,2,[])]),
+    (1319,65789,[],[(1913,1,2,[]), (59,1,2,[])],[(10337,1,2,[])],[(16447,1,2,[]), (5861,1,2,[])],[(2803,1,2,[]), (43,1,2,[])]),
+    (1321,2539,[],[],[],[],[]),
+    (1327,2791,[],[],[],[(293,1,2,[]), (31,1,2,[])],[(349,1,2,[]), (19,1,2,[])]),
+    (1361,6701,[],[(7907,1,2,[])],[(403391,1,2,[])],[(109,1,2,[]), (67,1,2,[])],[(1117,1,2,[]), (281,1,2,[])]),
+    (1367,5237,[],[(2647763,1,2,[])],[(146807,1,2,[])],[(7,3,2,[]), (79,1,2,[])],[(97,1,2,[]), (73,1,2,[])]),
+    (1373,7349,[],[(643,1,2,[]), (103,1,2,[])],[(113,2,2,[])],[(167,1,2,[]), (139,1,2,[])],[(5,4,2,[]), (239,1,2,[])]),
+    (1381,9739,[],[(2953,1,2,[]), (163,1,2,[])],[(303491,1,2,[])],[(643,1,2,[]), (541,1,2,[])],[(487,1,2,[]), (137,1,2,[])]),
+    (1399,11779,[],[(569,1,2,[]), (43,1,2,[])],[(227,1,2,[]), (47,1,2,[])],[(1483,1,2,[]), (151,1,2,[])],[(107,1,2,[]), (97,1,2,[]), (31,1,2,[])]),
+    (1409,26321,[],[(1097729,1,2,[])],[(5845781,1,2,[(7129,1,2,[])])],[(3559,1,2,[]), (7,2,2,[])],[(859,1,2,[]), (107,1,2,[])]),
+    (1423,4273,[],[(73,1,2,[]), (31,1,2,[])],[(8963,1,2,[])],[(2851,1,2,[]), (89,1,2,[])],[(2137,1,2,[]), (37,1,2,[])]),
+    (1427,5081,[],[(7229,1,2,[])],[(307,1,2,[]), (101,1,2,[])],[(127,1,2,[]), (43,1,2,[])],[(281,1,2,[]), (11,2,2,[])]),
+    (1429,13411,[],[(713987,1,2,[])],[(7577,1,2,[])],[(521,1,2,[]), (149,1,2,[])],[(11981,1,2,[]), (479,1,2,[])]),
+    (1433,2069,[],[],[],[],[]),
+    (1439,4463,[],[(2177999,1,2,[])],[(7547,1,2,[])],[(11,2,2,[]), (97,1,2,[])],[(3023,1,2,[]), (31,1,2,[])]),
+    (1447,3691,[],[],[],[(449,1,2,[]), (41,1,2,[])],[(2243,1,2,[]), (71,1,2,[])]),
+    (1451,5231,[],[(549001,1,2,[])],[(2551,1,2,[])],[(523,1,2,[]), (199,1,2,[])],[(3779,1,2,[]), (109,1,2,[])]),
+    (1453,194269,[],[(320041,1,2,[])],[(139983689,1,2,[(1345997,1,2,[])])],[(192817,1,2,[]), (16189,1,2,[])],[(19427,1,2,[]), (787,1,2,[])]),
+    (1459,4111,[],[],[],[(379,1,2,[]), (137,1,2,[])],[(257,1,2,[]), (241,1,2,[])]),
+    (1471,6481,[],[(3463,1,2,[])],[(2819,1,2,[])],[(5011,1,2,[]), (3,4,3,[])],[(5009,1,2,[]), (463,1,2,[])]),
+    (1481,2777,[],[],[],[],[]),
+    (1483,974443,[],[(41627,1,2,[])],[(360481309,1,2,[(2730919,1,2,[])])],[(23201,1,2,[]), (11,3,2,[])],[(74843,1,2,[]), (4129,1,2,[])]),
+    (1487,284777,[],[(16061,1,2,[]), (1193,1,2,[])],[(267791,1,2,[])],[(35597,1,2,[]), (113,1,2,[])],[(283289,1,2,[]), (1217,1,2,[])]),
+    (1489,1741,[],[],[],[],[]),
+    (1493,7589,[],[(73459,1,2,[])],[(1515623,1,2,[])],[(271,1,2,[]), (67,1,2,[])],[(23,2,2,[]), (53,1,2,[])]),
+    (1499,7583,[],[(4563749,1,2,[(419,1,2,[]), (389,1,2,[])])],[(18521,1,2,[])],[(1217,1,2,[]), (223,1,2,[])],[(79,2,2,[]), (2,5,5,[])]),
+    (1511,4157,[],[(1669,1,2,[]), (109,1,2,[])],[],[(2647,1,2,[]), (1039,1,2,[])],[(23,2,2,[]), (3,3,2,[])]),
+    (1523,338573,[],[(1621,1,2,[]), (269,1,2,[])],[(5343631,1,2,[(3019,1,2,[])])],[(2357,1,2,[]), (383,1,2,[])],[(337049,1,2,[]), (773,1,2,[])]),
+    (1531,3049,[],[],[],[(127,1,2,[]), (7,2,2,[])],[(61,1,2,[]), (41,1,2,[])]),
+    (1543,76519,[],[(19294081,1,2,[(773,1,2,[]), (2,7,19,[])])],[(215693,1,2,[])],[(10711,1,2,[]), (109,1,2,[])],[(2999,1,2,[]), (1913,1,2,[])]),
+    (1549,17929,[],[(705293,1,2,[])],[(2535469,1,2,[])],[(16381,1,2,[]), (83,1,2,[])],[(1489,1,2,[]), (163,1,2,[])]),
+    (1553,34739,[],[(12893149,1,2,[(3851,1,2,[])])],[(373211,1,2,[])],[(1579,1,2,[]), (431,1,2,[])],[(6637,1,2,[]), (193,1,2,[])]),
+    (1559,4139,[],[(287597,1,2,[])],[(761,1,2,[]), (2,5,13,[])],[(2069,1,2,[]), (89,1,2,[])],[(2579,1,2,[]), (23,1,2,[])]),
+    (1567,4591,[],[(3,4,2,[]), (67,1,2,[])],[(10567,1,2,[])],[(5,3,2,[]), (11,2,2,[])],[(3023,1,2,[]), (41,1,2,[])]),
+    (1571,55001,[],[(60427,1,2,[])],[(1165049,1,2,[])],[(5,4,2,[]), (449,1,2,[])],[(23,2,2,[]), (103,1,2,[])]),
+    (1579,34213,[],[(8593883,1,2,[(12601,1,2,[])])],[(45013,1,2,[])],[(2851,1,2,[]), (107,1,2,[])],[(32633,1,2,[]), (17107,1,2,[])]),
+    (1583,6659,[],[(7219,1,2,[])],[(111509,1,2,[])],[(5077,1,2,[]), (3329,1,2,[])],[(5,3,3,[]), (37,1,2,[]), (29,1,3,[])])
+  ]
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private def block4Checked : PLift (scanBlock 360 1224 200 entries4 = true) := ⟨by decide +kernel⟩
+
+private def entries5 : List Entry :=
+  [
+    (1597,3061,[],[],[],[(293,1,2,[]), (5,2,2,[])],[(1531,1,2,[]), (19,1,2,[])]),
+    (1601,2027,[],[],[],[],[]),
+    (1607,3371,[],[],[],[(353,1,2,[]), (337,1,2,[])],[(281,1,2,[]), (43,1,2,[])]),
+    (1609,14461,[],[(727,1,2,[]), (593,1,2,[])],[(1229,1,2,[]), (1201,1,2,[])],[(12853,1,2,[]), (241,1,2,[])],[(1033,1,2,[]), (181,1,2,[])]),
+    (1613,2879,[],[],[],[],[]),
+    (1619,1913,[],[],[],[],[]),
+    (1621,6451,[],[(5023,1,2,[])],[(20479,1,2,[])],[(4831,1,2,[]), (43,1,2,[])],[(1613,1,2,[]), (439,1,2,[])]),
+    (1627,2131,[],[],[],[],[]),
+    (1637,119237,[],[(1123,1,2,[]), (61,1,2,[])],[(97463,1,2,[])],[(10691,1,2,[]), (2293,1,2,[])],[(5113,1,2,[]), (167,1,2,[])]),
+    (1657,2371,[],[],[],[],[]),
+    (1663,1999,[],[],[],[],[]),
+    (1667,1847,[],[],[],[],[]),
+    (1669,8221,[],[(911959,1,2,[])],[(176243,1,2,[])],[(6553,1,2,[]), (137,1,2,[])],[(6551,1,2,[]), (4111,1,2,[])]),
+    (1693,37813,[],[(10601,1,2,[])],[(3581,1,2,[]), (53,1,2,[])],[(881,1,2,[]), (137,1,2,[])],[(1901,1,2,[]), (73,1,2,[])]),
+    (1697,3257,[],[],[],[(223,1,3,[]), (37,1,2,[])],[(1559,1,2,[]), (181,1,2,[])]),
+    (1699,1789,[],[],[],[],[]),
+    (1709,2843,[],[],[],[],[]),
+    (1721,2777,[],[],[],[],[]),
+    (1723,12613,[],[(240719,1,2,[])],[(2343857,1,2,[])],[(10891,1,2,[]), (1051,1,2,[])],[(10889,1,2,[]), (53,1,2,[])]),
+    (1733,1979,[],[],[],[],[]),
+    (1741,2137,[],[],[],[],[]),
+    (1747,71167,[],[(20224651,1,2,[(1847,1,2,[]), (73,1,2,[])])],[(37363,1,2,[])],[(6311,1,2,[]), (409,1,2,[])],[(2,9,3,[]), (211,1,2,[])]),
+    (1753,745873,[],[(54382843,1,2,[(49529,1,2,[])])],[(6453943,1,2,[(97787,1,2,[])])],[(106303,1,2,[]), (379,1,2,[])],[(32353,1,2,[]), (2683,1,2,[])]),
+    (1759,21943,[],[(144413,1,2,[])],[(316801,1,2,[])],[(367,1,2,[]), (53,1,2,[]), (23,1,2,[])],[(20183,1,2,[]), (211,1,2,[])]),
+    (1777,41077,[],[(2911549,1,2,[])],[(3172501,1,2,[])],[(39301,1,2,[]), (163,1,2,[])],[(3023,1,2,[]), (47,1,2,[])]),
+    (1783,6733,[],[(1439,1,2,[]), (31,1,2,[])],[(116041,1,2,[])],[(4951,1,2,[]), (17,1,2,[])],[(7,3,2,[]), (101,1,2,[])]),
+    (1787,3011,[],[],[],[],[]),
+    (1789,67933,[],[(1879,1,2,[]), (89,1,2,[])],[(3769,1,2,[]), (541,1,2,[])],[(13229,1,2,[]), (37,1,2,[])],[(33967,1,2,[]), (859,1,2,[])]),
+    (1801,3517,[],[],[],[(293,1,2,[]), (101,1,2,[])],[(1759,1,2,[]), (7,3,2,[])]),
+    (1811,6911,[],[(5741,1,2,[])],[(1511,1,2,[]), (509,1,2,[])],[(5101,1,2,[]), (691,1,2,[])],[(5099,1,2,[]), (2,8,7,[])]),
+    (1823,48023,[],[(42135311,1,2,[(26171,1,2,[])])],[(1753637,1,2,[])],[(1847,1,2,[]), (983,1,2,[])],[(46199,1,2,[]), (29,1,2,[])]),
+    (1831,3637,[],[],[],[(139,1,2,[]), (101,1,2,[])],[(19,2,2,[]), (107,1,2,[])]),
+    (1847,27851,[],[(24028619,1,2,[(12014309,1,2,[(547,1,2,()), (17,2,3,())])])],[(947,1,2,[]), (2,9,5,[])],[(743,1,2,[]), (557,1,2,[])],[(26003,1,2,[]), (211,1,2,[])]),
+    (1861,13441,[],[(3,7,2,[]), (29,1,2,[])],[(77471,1,2,[])],[(313,1,2,[]), (2,7,13,[])],[(11579,1,2,[]), (47,1,2,[])]),
+    (1867,7177,[],[(1187,1,2,[]), (199,1,2,[])],[(877,1,2,[]), (353,1,2,[])],[(113,1,2,[]), (47,1,2,[]), (23,1,2,[])],[(5309,1,2,[]), (97,1,2,[])]),
+    (1871,4229,[],[(96001,1,2,[])],[(1103,1,2,[]), (37,1,2,[])],[(337,1,2,[]), (151,1,2,[])],[(2357,1,2,[]), (47,1,2,[])]),
+    (1873,55249,[],[(8647,1,2,[]), (241,1,2,[])],[(2629421,1,2,[])],[(53377,1,2,[]), (1151,1,2,[])],[(5,6,2,[]), (61,1,2,[])]),
+    (1877,2711,[],[],[],[],[]),
+    (1879,35401,[],[(5009,1,2,[]), (233,1,2,[])],[(8807,1,2,[])],[(4789,1,2,[]), (59,1,2,[])],[(33521,1,2,[]), (571,1,2,[])]),
+    (1889,3821,[],[],[],[(1933,1,2,[]), (191,1,2,[])],[(1931,1,2,[]), (7,2,2,[])]),
+    (1901,41801,[],[(677,1,2,[]), (59,1,2,[])],[(739,1,2,[]), (139,1,2,[])],[(39901,1,2,[]), (5,2,2,[])],[(6967,1,2,[]), (2347,1,2,[])]),
+    (1907,2711,[],[],[],[],[]),
+    (1913,12119,[],[(287297,1,2,[])],[(4561,1,2,[])],[(173,1,2,[]), (83,1,2,[])],[(157,1,2,[]), (101,1,2,[])]),
+    (1931,9749,[],[(5779,1,2,[])],[(443,1,2,[]), (43,1,2,[])],[(2437,1,2,[]), (1117,1,2,[])],[(7817,1,2,[]), (5,3,3,[])]),
+    (1933,2683,[],[],[],[],[]),
+    (1949,26729,[],[(12080737,1,2,[(41947,1,2,[])])],[(4201,1,2,[]), (383,1,2,[])],[(24781,1,2,[]), (257,1,2,[])],[(349,1,2,[]), (3,5,11,[])]),
+    (1951,3061,[],[],[],[],[]),
+    (1973,12269,[],[(267451,1,2,[])],[(46351,1,2,[])],[(3067,1,2,[]), (1471,1,2,[])],[(409,1,2,[]), (71,1,2,[])]),
+    (1979,2069,[],[],[],[],[]),
+    (1987,21061,[],[(1427,1,3,[]), (103,1,2,[])],[(25733,1,2,[])],[(5,3,2,[]), (109,1,2,[]), (3,4,2,[])],[(19073,1,2,[]), (10531,1,2,[])])
+  ]
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private def block5Checked : PLift (scanBlock 404 1584 250 entries5 = true) := ⟨by decide +kernel⟩
+
+private def entries6 : List Entry :=
+  [
+    (1993,4969,[],[(247339,1,2,[])],[(5417,1,2,[])],[(229,1,2,[]), (3,3,3,[])],[(5,3,3,[]), (71,1,2,[])]),
+    (1997,19301,[],[(4547,1,2,[]), (1901,1,2,[])],[(5756131,1,2,[(21319,1,2,[])])],[(3461,1,2,[]), (193,1,2,[])],[(3217,1,2,[]), (11,3,2,[])]),
+    (1999,11443,[],[(3148333,1,2,[])],[(214399,1,2,[])],[(1907,1,2,[]), (1889,1,2,[])],[(2861,1,2,[]), (71,1,2,[])]),
+    (2003,47699,[],[(8573,1,2,[]), (109,1,2,[])],[(823,1,2,[]), (157,1,2,[])],[(45697,1,2,[]), (3407,1,2,[])],[(5,3,3,[]), (53,1,2,[]), (37,1,2,[])]),
+    (2011,14869,[],[(4312051,1,2,[(89,1,2,[]), (5,2,3,[])])],[(3230321,1,2,[])],[(167,1,2,[]), (59,1,2,[]), (7,2,2,[])],[(1487,1,2,[]), (43,1,2,[])]),
+    (2017,37507,[],[(29401,1,2,[])],[(35772911,1,2,[(87251,1,2,[])])],[(35491,1,2,[]), (47,1,2,[])],[(9377,1,2,[]), (1543,1,3,[])]),
+    (2027,5387,[],[(309823,1,2,[])],[(8219,1,2,[])],[(3361,1,2,[]), (2693,1,2,[])],[(3359,1,2,[]), (449,1,2,[])]),
+    (2029,4759,[],[(5923,1,2,[])],[(79063,1,2,[])],[(2731,1,2,[]), (61,1,2,[])],[(2729,1,2,[]), (17,1,2,[])]),
+    (2039,2579,[],[],[],[],[]),
+    (2053,14149,[],[(8521,1,2,[])],[(30341,1,2,[])],[(12097,1,2,[]), (131,1,2,[])],[(283,1,2,[]), (5,3,2,[])]),
+    (2063,5903,[],[(566273,1,2,[])],[(109,1,2,[]), (89,1,2,[])],[(227,1,2,[]), (167,1,2,[])],[(349,1,2,[]), (41,1,3,[])]),
+    (2069,41381,[],[(9833,1,2,[])],[(15959,1,2,[])],[(39313,1,2,[]), (2069,1,2,[])],[(2069,1,2,[]), (19,2,2,[])]),
+    (2081,2837,[],[],[],[],[]),
+    (2083,34213,[],[(152879,1,2,[])],[(3251,1,2,[]), (643,1,2,[])],[(2851,1,2,[]), (127,1,2,[])],[(17107,1,2,[]), (19,2,2,[])]),
+    (2087,7127,[],[(383,1,2,[]), (151,1,2,[])],[(145991,1,2,[])],[(71,2,2,[]), (509,1,2,[])],[(5039,1,2,[]), (3,4,3,[])]),
+    (2089,16033,[],[(1427,1,2,[]), (37,1,2,[])],[(3361,1,2,[]), (71,1,2,[])],[(2789,1,2,[]), (167,1,2,[])],[(8017,1,2,[]), (191,1,2,[])]),
+    (2099,2939,[],[],[],[],[]),
+    (2111,4079,[],[(67073,1,2,[])],[(14411,1,2,[])],[(2039,1,2,[]), (179,1,2,[])],[(281,1,2,[]), (17,1,2,[])]),
+    (2113,7243,[],[(1093,1,2,[]), (827,1,2,[])],[(132103,1,2,[])],[(733,1,2,[]), (71,1,2,[])],[(1811,1,2,[]), (223,1,2,[])]),
+    (2129,24551,[],[(3221,1,2,[]), (337,1,2,[])],[(643,1,2,[]), (149,1,2,[])],[(1319,1,2,[]), (491,1,2,[])],[(3203,1,2,[]), (31,1,2,[])]),
+    (2131,57991,[],[(1877,1,2,[]), (47,1,2,[])],[(1749701,1,2,[])],[(4297,1,2,[]), (1933,1,2,[])],[(673,1,2,[]), (659,1,2,[])]),
+    (2137,15877,[],[(32213,1,2,[])],[(10687,1,2,[])],[(7,3,2,[]), (151,1,2,[])],[(1249,1,2,[]), (467,1,2,[])]),
+    (2141,10709,[],[(158231,1,2,[])],[(317,1,2,[]), (3,5,2,[])],[(2677,1,2,[]), (41,1,2,[])],[(659,1,2,[]), (17,1,2,[])]),
+    (2143,16249,[],[(85439,1,2,[])],[(1871,1,2,[]), (367,1,2,[])],[(14107,1,2,[]), (677,1,2,[])],[(5,5,2,[]), (13,2,2,[])]),
+    (2153,6269,[],[(32603,1,2,[])],[(4871,1,2,[])],[(1567,1,2,[]), (179,1,2,[])],[(823,1,2,[]), (5,2,2,[])]),
+    (2161,5431,[],[(2143,1,2,[]), (5,2,2,[])],[(3530519,1,2,[])],[(3271,1,2,[]), (181,1,2,[])],[(467,1,2,[]), (97,1,2,[])]),
+    (2179,4783,[],[(5471,1,2,[])],[(14033,1,2,[])],[(797,1,2,[]), (521,1,2,[])],[(137,1,2,[]), (23,1,2,[]), (19,1,2,[])]),
+    (2203,3919,[],[],[],[(653,1,2,[]), (101,1,2,[])],[(7,5,2,[])]),
+    (2207,4481,[],[(3037,1,2,[])],[(1091,1,2,[]), (383,1,2,[])],[(2,7,3,[]), (5,3,2,[])],[(2273,1,2,[]), (83,1,2,[])]),
+    (2213,5039,[],[(195593,1,2,[])],[(347161,1,2,[])],[(257,1,2,[]), (229,1,2,[])],[(5,3,2,[]), (113,1,2,[])]),
+    (2221,11779,[],[(221251,1,2,[])],[(5471,1,2,[])],[(151,1,2,[]), (11,2,2,[])],[(503,1,2,[]), (19,2,2,[])]),
+    (2237,73091,[],[(210869,1,2,[])],[(7741,1,2,[]), (379,1,2,[])],[(7309,1,2,[]), (383,1,2,[])],[(70853,1,2,[]), (6091,1,2,[])]),
+    (2239,2269,[],[],[],[],[]),
+    (2243,36389,[],[(38312933,1,2,[(1368319,1,2,[])])],[(199357,1,2,[])],[(34147,1,2,[]), (827,1,2,[])],[(6829,1,2,[]), (1213,1,2,[])]),
+    (2251,13249,[],[(1447,1,2,[]), (317,1,2,[])],[(1546453,1,2,[])],[(647,1,2,[]), (2,6,5,[])],[(1571,1,2,[]), (5,3,2,[])]),
+    (2267,34487,[],[(36538613,1,2,[(6863,1,2,[])])],[(929,1,2,[]), (59,1,2,[])],[(4603,1,2,[]), (401,1,2,[])],[(479,1,2,[]), (101,1,2,[])]),
+    (2269,3733,[],[],[],[(311,1,2,[]), (293,1,2,[])],[(1867,1,2,[]), (19,1,3,[])]),
+    (2273,2879,[],[],[],[],[]),
+    (2281,6991,[],[(2389,1,2,[]), (5,3,5,[])],[(412943,1,2,[])],[(673,1,2,[]), (233,1,2,[])],[(277,1,2,[]), (23,1,2,[])]),
+    (2287,12907,[],[(1350047,1,2,[])],[(3034379,1,2,[])],[(239,1,2,[]), (43,1,2,[]), (3,3,2,[])],[(461,1,2,[]), (7,2,2,[])]),
+    (2293,18289,[],[(7477,1,2,[])],[(31121,1,2,[])],[(941,1,2,[]), (127,1,2,[])],[(457,1,2,[]), (59,1,2,[])]),
+    (2297,2477,[],[],[],[],[]),
+    (2309,4793,[],[(2549,1,2,[])],[(955127,1,2,[])],[(599,1,2,[]), (71,1,2,[])],[(191,1,2,[]), (47,1,2,[])]),
+    (2311,4801,[],[(719,1,2,[]), (89,1,2,[])],[(110569,1,2,[])],[(2,6,7,[]), (53,1,2,[]), (47,1,2,[])],[(7,4,2,[]), (131,1,2,[])]),
+    (2333,46103,[],[(12770189,1,2,[(77867,1,2,[])])],[(15451,1,2,[])],[(37,2,2,[]), (13,2,2,[])],[(173,1,2,[]), (113,1,2,[]), (23,1,2,[])]),
+    (2339,18773,[],[(19228949,1,2,[(6317,1,2,[])])],[(11117,1,2,[])],[(19,3,2,[]), (173,1,2,[])],[(16433,1,2,[]), (149,1,2,[])]),
+    (2341,4357,[],[(229,1,2,[]), (191,1,2,[])],[(2357549,1,2,[])],[(2017,1,2,[]), (11,2,2,[])],[(2179,1,2,[]), (31,1,2,[])]),
+    (2347,26251,[],[(9354823,1,2,[(359,1,2,[]), (101,1,2,[])])],[(1078393,1,2,[])],[(5,5,2,[]), (683,1,2,[])],[(6563,1,2,[]), (53,1,2,[])]),
+    (2351,5657,[],[(3889031,1,2,[])],[(1783,1,2,[]), (11,2,2,[])],[(3307,1,2,[]), (101,1,2,[])],[(661,1,2,[]), (41,1,2,[])]),
+    (2357,4517,[],[(13999,1,2,[])],[(282589,1,2,[])],[(2161,1,2,[]), (1129,1,2,[])],[(251,1,2,[]), (127,1,2,[])])
+  ]
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private def block6Checked : PLift (scanBlock 370 1988 300 entries6 = true) := ⟨by decide +kernel⟩
+
+private def entries7 : List Entry :=
+  [
+    (2371,4261,[],[(1759,1,2,[]), (5,2,2,[])],[(2,12,3,[])],[(71,1,2,[]), (61,1,2,[])],[(2131,1,2,[]), (1889,1,2,[])]),
+    (2377,38791,[],[(839,1,2,[]), (61,1,2,[])],[(43258643,1,2,[(181759,1,2,[])])],[(7283,1,2,[]), (431,1,2,[])],[(2801,1,2,[]), (373,1,2,[])]),
+    (2381,27299,[],[(42157,1,2,[])],[(547,1,2,[]), (317,1,2,[])],[(24919,1,2,[]), (13649,1,2,[])],[(24917,1,2,[]), (5,2,2,[])]),
+    (2383,20323,[],[(120823,1,2,[])],[(3851,1,2,[]), (73,1,2,[])],[(1129,1,2,[]), (233,1,2,[])],[(17939,1,2,[]), (5081,1,2,[])]),
+    (2389,16189,[],[(305411,1,2,[])],[(739,1,2,[]), (7,3,2,[])],[(373,1,2,[]), (71,1,2,[])],[(13799,1,2,[]), (1619,1,2,[])]),
+    (2393,18143,[],[(11399,1,2,[])],[(4211,1,2,[]), (71,1,2,[])],[(829,1,2,[]), (193,1,2,[])],[(15749,1,2,[]), (3,4,2,[])]),
+    (2399,9161,[],[(5801,1,2,[])],[(1063,1,2,[]), (41,1,2,[])],[(6763,1,2,[]), (229,1,2,[])],[(6761,1,2,[]), (509,1,2,[])]),
+    (2411,8297,[],[(1381,1,2,[]), (97,1,2,[])],[(24623,1,2,[])],[(29,2,2,[]), (61,1,2,[])],[(461,1,2,[]), (107,1,2,[])]),
+    (2417,25601,[],[(59387,1,2,[])],[(127877,1,2,[])],[(4637,1,2,[]), (2,10,3,[])],[(251,1,2,[]), (239,1,2,[])]),
+    (2423,9059,[],[(2939,1,2,[]), (23,1,2,[])],[(37199,1,2,[])],[(6637,1,2,[]), (647,1,2,[])],[(1327,1,2,[]), (151,1,2,[])]),
+    (2437,2647,[],[],[],[],[]),
+    (2441,4391,[],[(34031,1,2,[])],[(792593,1,2,[])],[(1951,1,2,[]), (439,1,2,[])],[(1949,1,2,[]), (61,1,2,[])]),
+    (2447,6311,[],[(1153,1,2,[]), (373,1,2,[])],[(1697,1,2,[]), (2,6,5,[])],[(773,1,2,[]), (631,1,2,[])],[(3863,1,2,[]), (263,1,2,[])]),
+    (2459,8081,[],[(6916289,1,2,[(2039,1,2,[]), (2,6,3,[])])],[(3347,1,2,[]), (43,1,2,[])],[(5623,1,2,[]), (101,1,2,[])],[(449,1,2,[]), (73,1,2,[])]),
+    (2467,88321,[],[(35315023,1,2,[(1613,1,2,[]), (89,1,2,[])])],[(11059,1,2,[]), (2393,1,2,[])],[(2,8,13,[]), (223,1,2,[]), (5,2,2,[])],[(85853,1,2,[]), (79,1,2,[])]),
+    (2473,43933,[],[(79147,1,2,[])],[(19403,1,2,[])],[(5923,1,2,[]), (523,1,2,[])],[(3769,1,2,[]), (1997,1,2,[])]),
+    (2477,251501,[],[(289439,1,2,[])],[(63317,1,2,[])],[(5,5,3,[]), (1423,1,2,[])],[(277,1,2,[]), (251,1,2,[]), (167,1,2,[])]),
+    (2503,8719,[],[(112807,1,2,[])],[(4639,1,2,[])],[(6217,1,2,[]), (1453,1,2,[])],[(113,1,2,[]), (109,1,2,[])]),
+    (2521,5179,[],[(503,1,2,[]), (101,1,2,[])],[(176201,1,2,[])],[(2659,1,2,[]), (863,1,2,[])],[(2657,1,2,[]), (37,1,2,[])]),
+    (2531,2861,[],[],[],[],[]),
+    (2539,7951,[],[(5443,1,2,[])],[(1321,1,2,[]), (113,1,2,[])],[(5413,1,2,[]), (53,1,2,[])],[(773,1,2,[]), (71,1,2,[])]),
+    (2543,17579,[],[(48179,1,2,[])],[(2221,1,2,[]), (239,1,2,[])],[(1367,1,2,[]), (11,2,2,[])],[(293,1,2,[]), (97,1,2,[])]),
+    (2549,9473,[],[(53189,1,2,[])],[(326663,1,2,[])],[(277,1,2,[]), (2,8,3,[])],[(1579,1,2,[]), (43,1,2,[])]),
+    (2551,3559,[],[],[],[],[]),
+    (2557,27277,[],[(857,1,2,[]), (43,1,2,[])],[(44683,1,2,[])],[(2273,1,2,[]), (419,1,2,[])],[(1301,1,2,[]), (593,1,2,[])]),
+    (2579,13163,[],[(192319,1,2,[])],[(5179,1,2,[]), (439,1,2,[])],[(6581,1,2,[]), (73,1,2,[])],[(1097,1,2,[]), (557,1,2,[])]),
+    (2591,4157,[],[(23,2,2,[]), (349,1,2,[])],[(2887,1,2,[])],[(1567,1,2,[]), (1039,1,2,[])],[(313,1,2,[]), (3,3,2,[])]),
+    (2593,52153,[],[(2678359,1,2,[])],[(4940651,1,2,[(691,1,2,[]), (5,2,3,[])])],[(1709,1,2,[]), (53,1,2,[])],[(49559,1,2,[]), (293,1,2,[])]),
+    (2609,9491,[],[(37117,1,2,[])],[(2990941,1,2,[])],[(6883,1,2,[]), (73,1,2,[])],[(983,1,2,[]), (113,1,2,[])]),
+    (2617,2707,[],[],[],[],[]),
+    (2621,2789,[],[],[],[],[]),
+    (2633,4649,[],[(13553,1,2,[])],[(38431,1,2,[])],[(2017,1,2,[]), (83,1,2,[])],[(31,2,2,[]), (5,3,2,[])]),
+    (2647,23977,[],[(2269,1,2,[]), (461,1,2,[])],[(829949,1,2,[])],[(257,1,2,[]), (83,1,2,[]), (3,4,2,[])],[(631,1,2,[]), (277,1,2,[])]),
+    (2657,44531,[],[(1499,1,2,[]), (977,1,2,[])],[(1685071,1,2,[])],[(5,5,2,[]), (73,1,2,[])],[(3221,1,2,[]), (1237,1,2,[])]),
+    (2659,4831,[],[(1013,1,2,[]), (317,1,2,[])],[(62723,1,2,[])],[(53,1,2,[]), (41,1,2,[]), (23,1,2,[])],[(167,1,2,[]), (151,1,2,[])]),
+    (2663,9929,[],[(136333,1,2,[])],[(4019,1,2,[]), (401,1,2,[])],[(13,2,3,[]), (73,1,2,[])],[(1453,1,2,[]), (331,1,2,[])]),
+    (2671,2917,[],[],[],[],[]),
+    (2677,8731,[],[(1151,1,2,[]), (587,1,2,[])],[(8098913,1,2,[(3467,1,2,[])])],[(173,1,2,[]), (97,1,2,[])],[(6053,1,2,[]), (59,1,2,[])]),
+    (2683,14449,[],[(5263771,1,2,[(2221,1,2,[]), (79,1,2,[])])],[(493027,1,2,[])],[(41,2,2,[]), (7,2,2,[])],[(17,2,2,[]), (181,1,2,[])]),
+    (2687,6971,[],[(103,1,2,[]), (23,1,2,[]), (17,1,3,[])],[(68477,1,2,[])],[(857,1,2,[]), (41,1,2,[])],[(4283,1,2,[]), (83,1,2,[])]),
+    (2689,43759,[],[(9206749,1,2,[(255743,1,2,[])])],[(23339,1,2,[])],[(613,1,2,[]), (67,1,2,[]), (17,1,2,[])],[(5867,1,2,[]), (547,1,2,[])]),
+    (2693,25169,[],[(15138259,1,2,[(2523043,1,2,[])])],[(2207,1,2,[]), (1523,1,2,[])],[(13,3,2,[]), (11,2,2,[])],[(839,1,2,[]), (5,3,2,[])]),
+    (2699,112361,[],[(148045049,1,2,[(303371,1,2,[])])],[(2851,1,2,[]), (47,1,2,[])],[(109663,1,2,[]), (53,2,2,[])],[(109661,1,2,[]), (307,1,2,[])]),
+    (2707,3331,[],[],[],[],[]),
+    (2711,4877,[],[(2938451,1,2,[])],[(69847,1,2,[])],[(197,1,2,[]), (53,1,2,[])],[(433,1,2,[]), (271,1,2,[])]),
+    (2713,10939,[],[(6917,1,2,[])],[(11153099,1,2,[(4651,1,2,[])])],[(1823,1,2,[]), (433,1,2,[])],[(547,1,2,[]), (5,3,2,[])]),
+    (2719,3313,[],[],[],[],[]),
+    (2729,5591,[],[(114941,1,2,[])],[(2143,1,2,[]), (607,1,2,[])],[(409,1,2,[]), (43,1,2,[])],[(2861,1,2,[]), (233,1,2,[])]),
+    (2731,10597,[],[(3582107,1,2,[])],[(62417,1,2,[])],[(7867,1,2,[]), (883,1,2,[])],[(757,1,2,[]), (11,2,2,[])]),
+    (2741,4127,[],[],[],[(2063,1,2,[]), (73,1,2,[])],[(277,1,2,[]), (43,1,2,[])])
+  ]
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private def block7Checked : PLift (scanBlock 384 2358 350 entries7 = true) := ⟨by decide +kernel⟩
+
+private def entries8 : List Entry :=
+  [
+    (2749,3511,[],[],[],[],[]),
+    (2753,5399,[],[(58789,1,2,[])],[(10369,1,2,[])],[(2699,1,2,[]), (2647,1,2,[])],[(23,2,2,[]), (5,3,3,[])]),
+    (2767,113647,[],[(1189607,1,2,[])],[(1008853,1,2,[])],[(110881,1,2,[]), (47,1,2,[])],[(110879,1,2,[]), (7103,1,2,[])]),
+    (2777,66821,[],[(19751,1,2,[])],[(29630561,1,2,[(1699,1,2,[]), (109,1,2,[])])],[(12809,1,2,[]), (257,1,2,[])],[(1307,1,2,[]), (7,3,2,[])]),
+    (2789,7451,[],[(22277,1,2,[])],[(1723,1,2,[]), (419,1,2,[])],[(4663,1,2,[]), (149,1,2,[])],[(3,4,2,[]), (79,1,2,[])]),
+    (2791,4339,[],[(283,2,2,[])],[(4651,1,2,[])],[(1549,1,2,[]), (241,1,2,[])],[(7,2,2,[]), (31,1,2,[]), (17,1,3,[])]),
+    (2797,124087,[],[(17393,1,2,[]), (271,1,2,[])],[(169562021,1,2,[(8478101,1,2,[(569,1,2,()), (149,1,2,())])])],[(121291,1,2,[]), (20681,1,2,[])],[(17327,1,2,[]), (15511,1,2,[])]),
+    (2801,6491,[],[(22483,1,2,[])],[(8237,1,2,[])],[(3691,1,2,[]), (59,1,2,[])],[(541,1,2,[]), (31,1,2,[])]),
+    (2803,14149,[],[(5302831,1,2,[(13597,1,2,[])])],[(27983,1,2,[])],[(1621,1,2,[]), (131,1,2,[])],[(2269,1,2,[]), (283,1,2,[])]),
+    (2819,15131,[],[(17519,1,2,[])],[(659,1,2,[]), (107,1,2,[])],[(1759,1,2,[]), (89,1,2,[])],[(947,1,2,[]), (13,2,2,[])]),
+    (2833,24133,[],[(941,1,2,[]), (3,6,2,[])],[(14923,1,2,[])],[(2011,1,2,[]), (179,1,2,[])],[(1097,1,2,[]), (19,2,2,[])]),
+    (2837,106961,[],[(73876687,1,2,[(947137,1,2,[])])],[(268937,1,2,[])],[(5,4,2,[]), (7,3,2,[])],[(104123,1,2,[]), (17827,1,2,[])]),
+    (2843,2879,[],[],[],[],[]),
+    (2851,13681,[],[(54193,1,2,[])],[(1229,1,2,[]), (73,1,2,[])],[(10831,1,2,[]), (19,1,2,[])],[(6841,1,2,[]), (7,2,2,[])]),
+    (2857,17761,[],[(1774937,1,2,[])],[(14851,1,2,[])],[(271,1,2,[]), (37,1,2,[]), (2,5,7,[])],[(2129,1,2,[]), (107,1,2,[])]),
+    (2861,3617,[],[],[],[],[]),
+    (2879,18593,[],[(7159,1,2,[])],[(114197,1,2,[])],[(449,1,2,[]), (83,1,2,[])],[(1033,1,2,[]), (827,1,2,[])]),
+    (2887,213397,[],[(9211451,1,2,[(10837,1,2,[])])],[(407191,1,2,[])],[(17783,1,2,[]), (61,1,2,[])],[(106699,1,2,[]), (16193,1,2,[])]),
+    (2897,27767,[],[(71789,1,2,[])],[(12003437,1,2,[(3000859,1,2,[])])],[(13883,1,2,[]), (19,1,2,[])],[(1913,1,2,[]), (13,2,2,[])]),
+    (2903,36209,[],[(1667647,1,2,[])],[(2684753,1,2,[])],[(1753,1,2,[]), (73,1,2,[])],[(6661,1,2,[]), (71,1,2,[])]),
+    (2909,6011,[],[(1559,1,2,[]), (181,1,2,[])],[(3061,1,2,[])],[(601,1,2,[]), (107,1,2,[])],[(443,1,2,[]), (167,1,2,[])]),
+    (2917,39841,[],[(4799,1,2,[]), (1871,1,2,[])],[(1913,1,2,[]), (263,1,2,[])],[(211,1,2,[]), (5,3,2,[]), (83,1,2,[])],[(36923,1,2,[]), (1811,1,2,[])]),
+    (2927,4787,[],[(2724503,1,2,[])],[(226643,1,2,[])],[(2393,1,2,[]), (1861,1,2,[])],[(13,2,2,[]), (19,1,2,[])]),
+    (2939,2969,[],[],[],[],[]),
+    (2953,3499,[],[],[],[],[]),
+    (2957,151637,[],[(11369,1,2,[]), (509,1,2,[])],[(214807,1,2,[])],[(11437,1,2,[]), (227,1,2,[])],[(947,1,2,[]), (199,1,2,[])]),
+    (2963,7043,[],[(31337,1,2,[])],[(3079,1,2,[]), (109,1,2,[])],[(503,1,2,[]), (53,1,2,[])],[(4079,1,2,[]), (587,1,2,[])]),
+    (2969,3719,[],[],[],[],[]),
+    (2971,17467,[],[(36451,1,2,[])],[(10762537,1,2,[(6143,1,2,[])])],[(109,1,2,[]), (71,1,2,[]), (41,1,2,[])],[(397,1,2,[]), (223,1,2,[])]),
+    (2999,101999,[],[(16759,1,2,[]), (8861,1,2,[])],[(127,1,2,[]), (5,3,2,[]), (41,1,2,[])],[(14143,1,2,[]), (3923,1,2,[])],[(98999,1,2,[]), (5,3,2,[])]),
+    (3001,58237,[],[(683,1,2,[]), (281,1,2,[])],[(82852499,1,2,[(24821,1,2,[])])],[(607,1,2,[]), (211,1,2,[])],[(11047,1,2,[]), (787,1,2,[])]),
+    (3011,4871,[],[(24371,1,2,[])],[(263,1,2,[]), (197,1,2,[])],[(1861,1,2,[]), (487,1,2,[])],[(13,2,2,[]), (29,1,2,[])]),
+    (3019,4111,[],[],[],[(1093,1,2,[]), (137,1,2,[])],[(1091,1,2,[]), (257,1,2,[])]),
+    (3023,13649,[],[(391903,1,2,[])],[(10331,1,2,[])],[(10627,1,2,[]), (853,1,2,[])],[(5,6,2,[])]),
+    (3037,3571,[],[],[],[],[]),
+    (3041,20681,[],[(23131,1,2,[])],[(270821,1,2,[])],[(59,1,2,[]), (47,1,2,[]), (23,1,2,[])],[(569,1,2,[]), (383,1,2,[])]),
+    (3049,5443,[],[(55339,1,2,[])],[(3646931,1,2,[])],[(907,1,2,[]), (479,1,2,[])],[(2393,1,2,[]), (1361,1,2,[])]),
+    (3061,4567,[],[(677,1,2,[]), (71,1,2,[])],[(74279,1,2,[])],[(761,1,2,[]), (137,1,2,[])],[(571,1,2,[]), (43,1,2,[])]),
+    (3067,12487,[],[(1605757,1,2,[])],[(656333,1,2,[])],[(9421,1,2,[]), (2081,1,2,[])],[(9419,1,2,[]), (223,1,2,[])]),
+    (3079,20161,[],[(2923091,1,2,[])],[(8863,1,2,[])],[(1553,1,2,[]), (2,6,13,[])],[(593,1,2,[]), (31,1,2,[]), (29,1,2,[])]),
+    (3083,129209,[],[(487,1,2,[]), (293,1,2,[])],[(239,1,2,[]), (197,1,2,[])],[(126127,1,2,[]), (521,1,2,[])],[(1009,1,2,[]), (5,4,2,[])]),
+    (3089,3671,[],[],[],[],[]),
+    (3109,107641,[],[(27091469,1,2,[(92779,1,2,[])])],[(442619,1,2,[])],[(13,2,2,[]), (43,1,2,[]), (23,1,2,[])],[(503,1,2,[]), (137,1,2,[]), (109,1,2,[])]),
+    (3119,16301,[],[(30649,1,2,[])],[(641,1,2,[]), (137,1,2,[])],[(13183,1,2,[]), (163,1,2,[])],[(269,1,2,[]), (7,2,2,[]), (19,1,2,[])]),
+    (3121,13879,[],[(2799133,1,2,[])],[(16780919,1,2,[(108967,1,2,[])])],[(257,1,2,[]), (53,1,2,[])],[(347,2,2,[])]),
+    (3137,44087,[],[(62869,1,2,[])],[(4787,1,2,[]), (263,1,2,[])],[(1321,1,2,[]), (67,1,2,[])],[(40949,1,2,[]), (167,1,2,[])]),
+    (3163,177379,[],[(13751,1,2,[]), (131,1,2,[])],[(93241,1,2,[])],[(2099,1,2,[]), (83,1,2,[]), (47,1,2,[])],[(34843,1,2,[]), (181,1,2,[])]),
+    (3167,77591,[],[(117889199,1,2,[(20389,1,2,[])])],[(4908817,1,2,[(1033,1,2,[]), (3,3,2,[])])],[(7759,1,2,[]), (229,1,2,[])],[(3917,1,2,[]), (61,1,2,[])]),
+    (3169,3331,[],[],[],[],[]),
+    (3181,15907,[],[(421847,1,2,[])],[(697681,1,2,[])],[(241,1,2,[]), (11,2,2,[])],[(509,1,2,[]), (97,1,2,[])])
+  ]
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private def block8Checked : PLift (scanBlock 440 2742 400 entries8 = true) := ⟨by decide +kernel⟩
+
+private def entries9 : List Entry :=
+  [
+    (3187,17011,[],[(1171,1,2,[]), (41,1,2,[])],[(11010019,1,2,[(1835003,1,2,[])])],[(3,5,3,[]), (5,3,2,[])],[(4253,1,2,[]), (601,1,2,[])]),
+    (3191,5417,[],[(2707,1,2,[])],[(12071,1,2,[])],[(677,1,2,[]), (131,1,2,[])],[(89,1,2,[]), (43,1,2,[])]),
+    (3203,109793,[],[(1690681,1,2,[])],[(14220749,1,2,[(67079,1,2,[])])],[(106591,1,2,[]), (73,1,2,[])],[(15227,1,2,[]), (631,1,2,[])]),
+    (3209,12113,[],[(48947,1,2,[])],[(4760137,1,2,[(3889,1,2,[])])],[(757,1,2,[]), (137,1,2,[])],[(673,1,2,[]), (307,1,2,[])]),
+    (3217,22741,[],[(872659,1,2,[])],[(8747,1,2,[])],[(379,1,2,[]), (5,3,2,[])],[(2789,1,2,[]), (137,1,2,[])]),
+    (3221,3389,[],[],[],[],[]),
+    (3229,3271,[],[],[],[],[]),
+    (3251,17159,[],[(16189,1,2,[])],[(17683,1,2,[])],[(1987,1,2,[]), (373,1,2,[])],[(13907,1,2,[]), (13,1,2,[])]),
+    (3253,13099,[],[(2143,1,2,[]), (89,1,2,[])],[(126047,1,2,[])],[(229,1,2,[]), (59,1,2,[])],[(179,1,2,[]), (131,1,2,[])]),
+    (3257,3467,[],[],[],[],[]),
+    (3259,28123,[],[(13509983,1,2,[(6754991,1,2,[(61409,1,2,())])])],[(34499,1,2,[])],[(4973,1,2,[]), (109,1,2,[])],[(23,2,2,[]), (89,1,2,[])]),
+    (3271,5059,[],[(2861,1,2,[])],[(1373,1,2,[]), (2,5,3,[])],[(1789,1,2,[]), (281,1,2,[])],[(1787,1,2,[]), (23,1,2,[])]),
+    (3299,6491,[],[(1459,1,2,[]), (157,1,2,[])],[(199,1,2,[]), (113,1,2,[])],[(103,1,2,[]), (59,1,2,[])],[(3191,1,2,[]), (541,1,2,[])]),
+    (3301,12037,[],[(11287,1,2,[])],[(12457,1,2,[])],[(8737,1,2,[]), (59,1,2,[])],[(1747,1,2,[]), (463,1,2,[])]),
+    (3307,9397,[],[(2693,1,2,[]), (43,1,2,[])],[(18367,1,2,[])],[(6091,1,2,[]), (3,4,2,[])],[(6089,1,2,[]), (127,1,2,[])]),
+    (3313,10099,[],[(821,1,2,[]), (761,1,2,[])],[(83,2,2,[])],[(617,1,2,[]), (11,2,2,[])],[(5,3,3,[]), (101,1,2,[])]),
+    (3319,3331,[],[],[],[],[]),
+    (3323,11069,[],[(1839359,1,2,[])],[(3319,1,2,[]), (19,1,2,[])],[(2767,1,2,[]), (127,1,2,[])],[(1549,1,2,[]), (41,1,2,[])]),
+    (3329,16979,[],[(941,1,2,[]), (929,1,2,[])],[(79691,1,2,[])],[(653,1,2,[]), (73,1,2,[])],[(13649,1,2,[]), (283,1,2,[])]),
+    (3331,12619,[],[(4561,1,2,[]), (29,1,2,[])],[(30559,1,2,[])],[(1327,1,2,[]), (701,1,2,[])],[(631,1,2,[]), (251,1,2,[])]),
+    (3343,6529,[],[(2663,1,2,[]), (29,1,2,[])],[(2661067,1,2,[])],[(3187,1,2,[]), (2,7,5,[])],[(653,1,2,[]), (7,2,3,[])]),
+    (3347,52361,[],[(11721587,1,2,[(110581,1,2,[])])],[(175211,1,2,[])],[(9803,1,2,[]), (5,2,3,[])],[(2909,1,2,[]), (2131,1,2,[])]),
+    (3359,4493,[],[],[],[(1123,1,2,[]), (227,1,2,[])],[(107,1,2,[]), (103,1,2,[])]),
+    (3361,37591,[],[(613,1,2,[]), (149,1,2,[])],[(57504719,1,2,[(17959,1,2,[])])],[(34231,1,2,[]), (179,1,2,[])],[(2633,1,2,[]), (127,1,2,[])]),
+    (3371,19079,[],[(1393967,1,2,[])],[(4411049,1,2,[(551381,1,2,[])])],[(9539,1,2,[]), (683,1,2,[])],[(139,1,2,[]), (113,1,2,[]), (53,1,2,[])]),
+    (3373,80239,[],[(1200691,1,2,[])],[(179,1,2,[]), (149,1,2,[])],[(311,1,2,[]), (139,1,2,[]), (79,1,2,[])],[(15373,1,2,[]), (59,1,2,[])]),
+    (3389,16883,[],[(2467,1,2,[]), (61,1,2,[])],[(7619047,1,2,[(4057,1,2,[])])],[(2699,1,2,[]), (367,1,2,[])],[(131,1,2,[]), (103,1,2,[]), (67,1,2,[])]),
+    (3391,29599,[],[(57653,1,2,[])],[(2,9,3,[]), (173,1,2,[])],[(26209,1,2,[]), (4933,1,2,[])],[(359,1,2,[]), (73,1,3,[]), (37,1,2,[])]),
+    (3407,6197,[],[(679409,1,2,[])],[(1283,1,2,[]), (617,1,2,[])],[(2791,1,2,[]), (1549,1,2,[])],[(2789,1,2,[]), (1033,1,2,[])]),
+    (3413,58049,[],[(312971,1,2,[])],[(821,1,2,[]), (71,1,2,[])],[(4967,1,2,[]), (907,1,2,[])],[(223,1,2,[]), (5,3,2,[]), (7,2,2,[])]),
+    (3433,15073,[],[(11813,1,2,[])],[(19972523,1,2,[(76231,1,2,[])])],[(1663,1,2,[]), (157,1,2,[])],[(7537,1,2,[]), (113,1,2,[])]),
+    (3449,7193,[],[(3581,1,2,[]), (41,1,2,[])],[(2150977,1,2,[])],[(107,1,2,[]), (31,1,2,[]), (29,1,2,[])],[(197,1,2,[]), (109,1,2,[])]),
+    (3457,3967,[],[],[],[],[]),
+    (3461,65579,[],[(26881997,1,2,[(6720499,1,2,[(373361,1,2,())])])],[(32833,1,2,[])],[(62119,1,2,[]), (32789,1,2,[])],[(5647,1,2,[]), (1093,1,2,[])]),
+    (3463,7159,[],[(41851,1,2,[])],[(51581,1,2,[])],[(3697,1,2,[]), (1193,1,2,[])],[(739,1,2,[]), (179,1,2,[])]),
+    (3467,13697,[],[(412571,1,2,[])],[(105517,1,2,[])],[(787,1,2,[]), (2,7,3,[])],[(761,1,2,[]), (193,1,2,[])]),
+    (3469,37021,[],[(3917,1,2,[]), (2477,1,2,[])],[(58177433,1,2,[(7272179,1,2,[(7591,1,2,())])])],[(617,1,2,[]), (89,1,2,[])],[(4793,1,2,[]), (173,1,2,[])]),
+    (3491,6977,[],[(6088301,1,2,[(569,1,2,[]), (107,1,2,[])])],[(2213,1,2,[]), (229,1,2,[])],[(317,1,2,[]), (109,1,2,[])],[(1163,1,2,[]), (41,1,2,[])]),
+    (3499,90271,[],[(93563,1,2,[])],[(3821,1,2,[]), (2837,1,2,[])],[(4567,1,2,[]), (59,1,2,[])],[(86771,1,2,[]), (2,5,3,[])]),
+    (3511,11617,[],[(14081,1,2,[])],[(227,1,2,[]), (97,1,2,[])],[(11,4,2,[])],[(1621,1,2,[]), (157,1,2,[])]),
+    (3517,25111,[],[(601,1,2,[]), (229,1,2,[])],[(37960493,1,2,[(306133,1,2,[])])],[(617,1,2,[]), (3,4,2,[])],[(151,1,2,[]), (73,1,2,[]), (43,1,2,[])]),
+    (3527,3557,[],[],[],[],[]),
+    (3529,3739,[],[],[],[],[]),
+    (3533,192149,[],[(7245353,1,2,[(2857,1,2,[])])],[(111031363,1,2,[(163,1,2,[]), (71,1,2,[])])],[(11,3,3,[]), (1319,1,2,[])],[(317,1,2,[]), (5,3,2,[]), (61,1,2,[])]),
+    (3539,101939,[],[(52667,1,2,[])],[(5479,1,2,[]), (353,1,2,[])],[(50969,1,2,[]), (5179,1,2,[])],[(14057,1,2,[]), (1699,1,2,[])]),
+    (3541,12739,[],[(1357619,1,2,[])],[(75017,1,2,[])],[(9199,1,2,[]), (193,1,2,[])],[(541,1,2,[]), (7,2,2,[])]),
+    (3547,226777,[],[(132003931,1,2,[(4400131,1,2,[(911,1,2,()), (23,1,2,())])])],[(3457,1,2,[]), (1301,1,2,[])],[(859,1,2,[]), (379,1,2,[])],[(223229,1,2,[]), (761,1,2,[])]),
+    (3557,60521,[],[(4606397,1,2,[(1151599,1,2,[])])],[(2557,1,2,[]), (3,5,2,[])],[(11393,1,2,[]), (89,1,2,[])],[(56963,1,2,[]), (131,1,2,[])]),
+    (3559,114901,[],[(863,1,2,[]), (79,1,2,[])],[(99037819,1,2,[(29423,1,2,[])])],[(383,1,2,[]), (103,1,2,[]), (47,1,2,[])],[(111341,1,2,[]), (787,1,2,[])]),
+    (3571,23059,[],[(5399,1,2,[]), (307,1,2,[])],[(1217,1,2,[]), (461,1,2,[])],[(19489,1,2,[]), (61,1,2,[])],[(1499,1,2,[]), (1153,1,2,[])])
+  ]
+
+set_option maxRecDepth 20000 in
+set_option maxHeartbeats 4000000 in
+private def block9Checked : PLift (scanBlock 390 3182 450 entries9 = true) := ⟨by decide +kernel⟩
+
+
+theorem all_500 : ∀ n : ℕ, 1 ≤ n → n ≤ 500 → a180481 n ≠ 0 := by
+  have h0 := scanBlock_sound 230 0 0 entries0 (by decide) (by decide) block0Checked.down
+  have h1 := scanBlock_sound 312 230 50 entries1 (by decide) h0.1 block1Checked.down
+  have h2 := scanBlock_sound 322 542 100 entries2 (by decide) h1.1 block2Checked.down
+  have h3 := scanBlock_sound 360 864 150 entries3 (by decide) h2.1 block3Checked.down
+  have h4 := scanBlock_sound 360 1224 200 entries4 (by decide) h3.1 block4Checked.down
+  have h5 := scanBlock_sound 404 1584 250 entries5 (by decide) h4.1 block5Checked.down
+  have h6 := scanBlock_sound 370 1988 300 entries6 (by decide) h5.1 block6Checked.down
+  have h7 := scanBlock_sound 384 2358 350 entries7 (by decide) h6.1 block7Checked.down
+  have h8 := scanBlock_sound 440 2742 400 entries8 (by decide) h7.1 block8Checked.down
+  have h9 := scanBlock_sound 390 3182 450 entries9 (by decide) h8.1 block9Checked.down
+  intro n hn1 hn500
+  by_cases c0 : n ≤ 50
+  · exact h0.2 n (by omega) (by change n ≤ 0 + 50; omega)
+  by_cases c1 : n ≤ 100
+  · exact h1.2 n (by omega) (by change n ≤ 50 + 50; omega)
+  by_cases c2 : n ≤ 150
+  · exact h2.2 n (by omega) (by change n ≤ 100 + 50; omega)
+  by_cases c3 : n ≤ 200
+  · exact h3.2 n (by omega) (by change n ≤ 150 + 50; omega)
+  by_cases c4 : n ≤ 250
+  · exact h4.2 n (by omega) (by change n ≤ 200 + 50; omega)
+  by_cases c5 : n ≤ 300
+  · exact h5.2 n (by omega) (by change n ≤ 250 + 50; omega)
+  by_cases c6 : n ≤ 350
+  · exact h6.2 n (by omega) (by change n ≤ 300 + 50; omega)
+  by_cases c7 : n ≤ 400
+  · exact h7.2 n (by omega) (by change n ≤ 350 + 50; omega)
+  by_cases c8 : n ≤ 450
+  · exact h8.2 n (by omega) (by change n ≤ 400 + 50; omega)
+  exact h9.2 n (by omega) (by change n ≤ 450 + 50; omega)
+
+end OMA.ProofA180481H1
+
+theorem OMA.solution : OMA.R_oeis_a180481_R1.H1 :=
+  OMA.ProofA180481H1.all_500
