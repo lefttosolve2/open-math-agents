@@ -1,0 +1,25 @@
+{
+  "id": "minimum-kochen-specker-set-r3",
+  "title": "Minimum number of vectors in a three-dimensional real Kochen–Specker set",
+  "statement": "Let $V \\subset \\mathbb R^3 \\setminus \\{0\\}$ be a finite set of nonzero vectors that are pairwise linearly independent ($u \\neq \\lambda v$ for all distinct $u, v \\in V$ and all $\\lambda \\in \\mathbb R$), equipped with the standard Euclidean inner product $\\langle u, v \\rangle = u_1 v_1 + u_2 v_2 + u_3 v_3$. A Kochen–Specker $\\{0,1\\}$-colouring (noncontextual valuation) of $V$ is a map $f : V \\to \\{0, 1\\}$ such that:\n\n1. for all $u, v \\in V$ with $\\langle u, v \\rangle = 0$, $f(u) + f(v) \\le 1$;\n2. for every mutually orthogonal triple $\\{u, v, w\\} \\subseteq V$ ($\\langle u, v \\rangle = \\langle v, w \\rangle = \\langle u, w \\rangle = 0$), $f(u) + f(v) + f(w) = 1$.\n\nFor a spin-$1$ quantum system, the squared spin-projection observables $S_u^2, S_v^2, S_w^2$ along three mutually orthogonal axes $u, v, w \\in \\mathbb R^3$ pairwise commute and satisfy $S_u^2 + S_v^2 + S_w^2 = 2I$, so any noncontextual hidden-variable assignment of pre-existing eigenvalues in $\\{0, 1\\}$ to $I - S_u^2$ defines a Kochen–Specker $\\{0,1\\}$-colouring. A finite pairwise linearly independent set $V \\subset \\mathbb R^3 \\setminus \\{0\\}$ is a Kochen–Specker (KS) set in $\\mathbb R^3$ if no such map $f$ exists.\n\nLet $n_{\\mathrm{KS}}(\\mathbb R^3)$ be the minimum cardinality $|V|$ over all Kochen–Specker sets $V \\subset \\mathbb R^3 \\setminus \\{0\\}$. Determine the exact integer $n_{\\mathrm{KS}}(\\mathbb R^3)$.\n\nCurrently $25 \\le n_{\\mathrm{KS}}(\\mathbb R^3) \\le 31$: Conway and Kochen's explicit $31$-vector construction in $\\{-2, -1, 0, 1, 2\\}^3$ (with $71$ orthogonal pairs and $17$ orthogonal triples) establishes $n_{\\mathrm{KS}}(\\mathbb R^3) \\le 31$, and Li and Ganesh (November 2026) established $n_{\\mathrm{KS}}(\\mathbb R^3) \\ge 25$. Settling the problem requires exhibiting $n^* \\in \\{25, 26, 27, 28, 29, 30, 31\\}$ together with a proof both that a Kochen–Specker set of size $n^*$ exists in $\\mathbb R^3$ and that no Kochen–Specker set in $\\mathbb R^3$ has size strictly less than $n^*$.",
+  "why_open": "Kochen and Specker (1967) proved the impossibility of noncontextual hidden-variable models by constructing a $117$-vector KS set in $\\mathbb R^3$. Peres (1991) gave a $33$-vector set in $\\mathbb R^3$, and Conway and Kochen (ca. 1990, published in Peres 1993, p. 198) constructed a $31$-vector set in $\\{-2, -1, 0, 1, 2\\}^3$; Uijlen and Westerbaan (2014/2016) note that \"In public lectures, Conway encouraged the search for small KS systems.\"\n\nExhaustive computer-assisted searches raised the lower bound on $n_{\\mathrm{KS}}(\\mathbb R^3)$ from $18$ (Arends, Ouaknine and Wampler 2011) to $22$ (Uijlen and Westerbaan 2016) and then $24$, proved independently via SAT Modulo Symmetries (Kirchweger, Peitl and Szeider, IJCAI 2023) and SAT plus computer algebra (Li, Bright and Ganesh, IJCAI 2024). Li, Bright and Ganesh (2024) state: \"While many KS vector systems are known, the problem of finding the minimum KS vector system in three dimensions (3D) has remained stubbornly open for over 55 years.\" Siddique and Mian (arXiv:2607.26413, July 2026) kernel-checked in Lean 4 the real non-embeddability certificates for the order-$10$ to order-$13$ obstruction list of the $24$-vector bound. On 26 November 2026, Li and Ganesh (arXiv:2611.35799) reported in a preprint that \"every KS set in $\\mathbb R^3$ has at least 25 vectors,\" using certificate checkers proved sound in Lean 4 across all $1{,}748{,}733$ order-$24$ basis structures (assembled from per-process verification logs rather than one closed kernel term). Cabello (Phys. Rev. Lett. 135, 190203, 2025) reduced the minimum number of complete orthogonal bases in $\\mathbb C^3$ to $14$ using $33$ vectors, which does not lower the $31$-vector bound. I checked the literature and public repositories through 1 December 2026 and found no construction below $31$ vectors and no lower bound above $25$.",
+  "references": [
+    "https://doi.org/10.1512/iumj.1968.17.17004",
+    "https://doi.org/10.1088/0305-4470/24/4/003",
+    "https://doi.org/10.1007/978-3-642-25870-1_4",
+    "https://arxiv.org/abs/1412.8544",
+    "https://arxiv.org/abs/2306.10427",
+    "https://doi.org/10.24963/ijcai.2024/210",
+    "https://arxiv.org/abs/2508.07335",
+    "https://arxiv.org/abs/2607.26413",
+    "https://arxiv.org/abs/2611.35799"
+  ],
+  "fields": [
+    "Quantum Mechanics",
+    "Quantum Information",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "The statement is finite-dimensional over EuclideanSpace ℝ (Fin 3) using only Mathlib's Finset, LinearIndependent and real inner product: exhibit n* in {25, ..., 31}, prove existence of an n*-element Kochen–Specker set in ℝ³, and prove that every Kochen–Specker set in ℝ³ has cardinality at least n*, compiled against Mathlib with no sorry, no extra axioms and no native_decide.",
+  "proposer": "rpinho"
+}
