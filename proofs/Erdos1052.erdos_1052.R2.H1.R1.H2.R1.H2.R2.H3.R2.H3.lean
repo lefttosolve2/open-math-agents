@@ -8,7 +8,6 @@ open Finset
 
 namespace T3
 
-
 lemma mod3 (p e : ℕ) : (p % 3 = 2 ∧ Odd e → 3 ∣ 1 + p ^ e) ∧
     ((p % 3 = 1 ∨ (p % 3 = 2 ∧ Even e)) → ¬ 3 ∣ 1 + p ^ e) := by
   have key : ∀ k, (1 + p ^ k) % 3 = (1 + (p % 3) ^ k % 3) % 3 := by
@@ -24,7 +23,6 @@ lemma mod3 (p e : ℕ) : (p % 3 = 2 ∧ Odd e → 3 ∣ 1 + p ^ e) ∧
   · rintro (hp | ⟨hp, k, rfl⟩) <;> rw [Nat.dvd_iff_mod_eq_zero, key, hp]
     · simp
     · rw [← two_mul, pow_mul]; norm_num [h4]
-
 lemma pow_mod4 (p e : ℕ) (hp : Odd p) (h : Even e ∨ p % 4 = 1) : p ^ e % 4 = 1 := by
   rcases h with ⟨k, rfl⟩ | h
   · rw [← two_mul, pow_mul, Nat.pow_mod]
@@ -41,7 +39,6 @@ lemma v2_one (p e : ℕ) (hp : p.Prime) (h2 : p ≠ 2) (h : Even e ∨ p % 4 = 1
   have a := (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_two (by omega)).1 h1
   have b := mt (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by omega)).2 h2'
   omega
-
 lemma two_pow_odd (a : ℕ) (ha : 1 ≤ a) : (1 + 2 ^ a).factorization 2 = 0 ∧ Odd (2 ^ a + 1) := by
   have ho : Odd (2 ^ a + 1) := Even.add_one (Nat.even_pow.2 ⟨even_two, by omega⟩)
   refine ⟨Nat.factorization_eq_zero_of_not_dvd ?_, ho⟩
@@ -49,7 +46,6 @@ lemma two_pow_odd (a : ℕ) (ha : 1 ≤ a) : (1 + 2 ^ a).factorization 2 = 0 ∧
 
 lemma cop (p e : ℕ) : Nat.Coprime (1 + p ^ e) (p ^ e) := by
   rw [Nat.coprime_add_self_left]; exact Nat.coprime_one_left _
-
 lemma prod_pf_pow (n : ℕ) (hn : n ≠ 0) : ∏ p ∈ n.primeFactors, p ^ n.factorization p = n := by
   have := Nat.prod_factorization_pow_eq_self hn
   rwa [Finsupp.prod, Nat.support_factorization] at this
@@ -229,7 +225,6 @@ lemma dvd_m (n : ℕ) (hn : 0 < n) (h : ∏ p ∈ n.primeFactors, (1 + p ^ n.fac
   rw [Nat.coprime_comm, Nat.Prime.coprime_iff_not_dvd Nat.prime_two, ← even_iff_two_dvd,
     Nat.not_even_iff_odd]
   exact Even.add_one (Nat.even_pow.2 ⟨even_two, by omega⟩)
-
 lemma v2_two' (p : ℕ) (hp : p.Prime) (h2 : p ≠ 2) (h3 : p % 4 = 3) :
     2 ≤ (1 + p).factorization 2 :=
   (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by omega)).1 (by norm_num; omega)
@@ -292,7 +287,6 @@ lemma csa_card (c a : ℕ) (S : Finset ℕ) (hc : Odd c) (ha : 1 ≤ a)
     · have := v2_two' p hp' (hne p hp) h3; omega
     · omega
   omega
-
 lemma closure_aux (n : ℕ) (hn : 0 < n) (hq : ∏ p ∈ n.primeFactors, (1 + p ^ n.factorization p) = 2 * n)
     (q : ℕ) (hqm : q ∈ n.primeFactors) (r : ℕ) (hr : r.Prime) (hr2 : r ≠ 2)
     (hd : r ∣ 1 + q ^ n.factorization q) : r ∈ n.primeFactors.erase 2 := by
@@ -356,9 +350,7 @@ lemma ord_q (a q : ℕ) (ha : 1 ≤ a) (hq : q.Prime) (hd : q ∣ 2 ^ a + 1) :
   refine ⟨hdd, ?_⟩
   have := Nat.le_of_dvd (by have := hq.two_le; omega) hdd
   omega
-
 open Finset
-
 theorem mers_eq (q : ℕ) (h : ordCompl[2] (1 + q) = 1) :
     2 ^ ((1 + q).factorization 2) = 1 + q := by
   have := Nat.ordProj_mul_ordCompl_eq_self (1 + q) 2
@@ -387,7 +379,6 @@ theorem mod12 (j : ℕ) (hj : 1 ≤ j) : 4 ^ j % 12 = 4 := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · norm_num
     · rw [pow_succ, Nat.mul_mod, ih hn]
-
 lemma PQ_P (n : ℕ) : n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1) =
     (n.primeFactors.erase 2).filter (fun p => n.factorization p = 1) := by
   ext p; simp only [mem_filter, mem_erase]; tauto
@@ -442,7 +433,6 @@ lemma sq_b1 (n : ℕ) (h : Erdos1052.IsUnitaryPerfect n) (hs : ¬ Squarefree (n 
   congr 1
   refine sum_congr rfl fun p hp => ?_
   rw [(mem_filter.1 hp).2, pow_one, add_comm]
-
 lemma v2_P (p : ℕ) (hp : Odd p) :
     1 + (if p % 4 = 3 then 1 else 0) + (if p % 8 = 7 then 1 else 0) ≤ (p + 1).factorization 2 := by
   have hpos : p + 1 ≠ 0 := by omega
@@ -472,7 +462,6 @@ lemma prodP_eq (n : ℕ) (g : ℕ → ℕ) :
     ∏ p ∈ n.primeFactors.filter (fun p => p ≠ 2 ∧ n.factorization p = 1), g p := by
   refine prod_congr rfl fun p hp => ?_
   rw [(mem_filter.1 hp).2.2, pow_one]
-
 end T3
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H1_R1_H2_R1_H2_R2_H3_R2.H3 := by
