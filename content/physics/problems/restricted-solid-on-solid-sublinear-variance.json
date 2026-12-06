@@ -1,0 +1,14 @@
+{
+  "id": "restricted-solid-on-solid-sublinear-variance",
+  "title": "Is height variance sublinear in one-dimensional restricted solid-on-solid growth?",
+  "statement": "Start with height zero at every site of the integer line. Each site has an independent rate-one Poisson clock. At a ring at site $x$, raise its height by one if its current height is at most the heights at both $x-1$ and $x+1$. Otherwise leave the profile alone. The rule is equivalent to accepting a proposed unit increase if the two adjacent height differences after the increase are at most one in absolute value. Let $H(t)$ be the height at the origin at time $t$. Does $\\operatorname{Var}(H(t))/t$ tend to zero as $t\\to\\infty$?",
+  "why_open": "Sudijono, Fluctuation Bounds for the Restricted Solid-On-Solid Model of Surface Growth (Random Structures & Algorithms 66, 2025), Section 4, asks to “prove a sublinear variance bound for RSOS.” The paper proves an order-$t$ upper bound and an order-$\\log t$ lower bound in one dimension. Its introduction records the stronger expected $t^{2/3}$ growth. I found no proof of sublinearity for this update rule in the later literature I checked.",
+  "references": [
+    "https://doi.org/10.1002/rsa.70004",
+    "https://arxiv.org/html/2304.07160#S4"
+  ],
+  "fields": ["Statistical Mechanics", "Mathematical Physics"],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and pinned Mathlib. Freeze heights outside [-r,r] at zero. For each k, sum the first and second powers of the final origin height over length-k site words, weighted by exp(-(2r+1)t) t^k/k! per word. Take the supremum over r separately for each moment. The growing boxes are monotone under common clocks, and the origin height is bounded by its own ring count. Use the resulting variance to check a proof or disproof of the stated limit.",
+  "proposer": "rpinho"
+}
