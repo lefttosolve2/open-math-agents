@@ -62,27 +62,6 @@ theorem hasDerivAt_poly_kernel {n : ℕ} (m : ℕ) (t : ℝ) (z : Point n) (h : 
   simp only [kernel_eq_exp_polyEval, polyEval, map_add, map_mul] at hp hk ⊢
   convert hp.mul hk using 1 <;> first | rfl | ring
 
-/-- Iterating the one-coordinate identity in exactly the order of the given list. -/
-theorem partials_kernel {n : ℕ} (m : ℕ) (t : ℝ) (dirs : List (Fin n)) (z : Point n) :
-    partials (kernel m t) dirs z = polyEval t z (derivativePoly m dirs) * kernel m t z := by
-  induction dirs generalizing z with
-  | nil => simp [partials, derivativePoly, polyEval]
-  | cons h dirs ih =>
-    simp only [partials, ih]
-    simpa [derivativePoly] using (hasDerivAt_poly_kernel m t z h (derivativePoly m dirs) 0).deriv
-
-/-- Derivative of the actual integrand, leaving the integration variable fixed. -/
-theorem hasDerivAt_shifted_integrand {n : ℕ} (m : ℕ) (t : ℝ)
-    (x y : Point n) (h : Fin n) (dirs : List (Fin n)) (u : ℝ) :
-    HasDerivAt (fun v : ℝ =>
-      polyEval t ((x + v • Pi.single h 1) - y) (derivativePoly m dirs) *
-        kernel m t ((x + v • Pi.single h 1) - y) * kernel m (1-t) y)
-      (polyEval t ((x + u • Pi.single h 1) - y) (derivativePoly m (h :: dirs)) *
-        kernel m t ((x + u • Pi.single h 1) - y) * kernel m (1-t) y) u := by
-  have shift (v : ℝ) : (x + v • Pi.single h 1) - y = (x - y) + v • Pi.single h 1 := by abel
-  simpa only [shift, derivativePoly] using
-    (hasDerivAt_poly_kernel m t (x-y) h (derivativePoly m dirs) u).mul_const (kernel m (1-t) y)
-
 end MO252651
 
 /- Module Beta -/
@@ -184,20 +163,6 @@ theorem gaussian_line_moment (k : ℕ) :
     have e (x : ℝ) : f (-x) = - f x := by simp [f, ho.neg_pow]
     simp_rw [e]
     rw [integral_neg, add_neg_cancel]
-
-/-- The Cartesian Gaussian gives the angular normalisation in arbitrary dimension. -/
-theorem gaussian_monomial_integrable {n : ℕ} (a : Fin n → ℕ) {b : ℝ} (hb : 0 < b) :
-    Integrable (fun x : Fin n → ℝ => (∏ i, x i ^ a i) * Real.exp (-b * ∑ i, x i ^ 2)) := by
-  have hline (i : Fin n) : Integrable (fun x : ℝ => x ^ a i * Real.exp (-b * x ^ 2)) := by
-    simpa only [Real.rpow_natCast] using
-      (integrable_rpow_mul_exp_neg_mul_sq hb (s := (a i : ℝ)) (neg_one_lt_cast (a i)))
-  have hp : Integrable (fun x : Fin n → ℝ => ∏ i, (x i ^ a i * Real.exp (-b*x i^2))) :=
-    Integrable.fintype_prod hline
-  apply hp.congr (Filter.Eventually.of_forall ?_)
-  intro x
-  change (∏ i, (x i ^ a i * Real.exp (-b * x i ^ 2))) =
-    (∏ i, x i ^ a i) * Real.exp (-b * ∑ i, x i ^ 2)
-  rw [Finset.prod_mul_distrib, Finset.mul_sum, Real.exp_sum]
 
 /-- The explicit Cartesian integral separates into line moments. -/
 theorem gaussian_monomial_integral {n : ℕ} (a : Fin n → ℕ) :
