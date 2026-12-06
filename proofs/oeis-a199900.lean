@@ -4,8 +4,6 @@ namespace OMA.S_oeis_a199900
 
 open PowerSeries
 
-
-
 section ZeroSum
 
 open PowerSeries
