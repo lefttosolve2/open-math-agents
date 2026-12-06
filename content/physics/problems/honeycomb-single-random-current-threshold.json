@@ -1,0 +1,23 @@
+{
+  "id": "honeycomb-single-random-current-threshold",
+  "title": "Is the single-current percolation threshold the Ising critical point on the honeycomb lattice?",
+  "statement": "Use the honeycomb graph with vertices $A_{i,j},B_{i,j}$ for $(i,j)\\in\\mathbb Z^2$ and edges from each $A_{i,j}$ to $B_{i,j},B_{i-1,j},B_{i,j-1}$. Let $G_N$ be the induced graph on cells with $\\max(|i|,|j|)\\le N$. At inverse temperature $\\beta\\ge 0$ with unit coupling and free boundary, a sourceless current assigns $n_e\\in\\mathbb N_0$ to every edge of $G_N$, with even $\\sum_{e\\ni v}n_e$ at every vertex and probability proportional to $\\prod_e\\beta^{n_e}/n_e!$. Its trace retains the edges with $n_e>0$.\n\nFor $1\\le r\\le N$, let $P_{N,\\beta}(r)$ be the probability of a trace path in $G_r$ from $A_{0,0}$ to a vertex in a cell with $\\max(|i|,|j|)=r$. Define $\\theta(\\beta)=\\lim_{r\\to\\infty}\\lim_{N\\to\\infty}P_{N,\\beta}(r)$, taking the free-volume limit first. Does the percolation threshold $\\inf\\{\\beta\\ge 0:\\theta(\\beta)>0\\}$ equal the honeycomb Ising critical inverse temperature $\\tfrac12\\log(2+\\sqrt3)$?",
+  "why_open": "Hansen, Kjær and Klausen, Conjecture 5.7, state that “All phase transitions of the random current and random-cluster model on the hexagonal lattice coincide,” and give the equality between the traced single-current percolation threshold and the random-cluster critical inverse temperature. Remark 5.6 gives the latter exactly. Section 2.1.5 defines the free traced current and Theorem 2.5 gives its finite-volume coupling to the loop O(1) model.",
+  "references": [
+    "https://doi.org/10.1007/s00220-025-05297-3",
+    "https://arxiv.org/abs/2306.05130"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Provide a Lean 4 proof or disproof of the threshold equality. Encode each trace as a finite edge set $S$. Sum over even-degree subsets $O\\subseteq S$ of odd-current edges, with weight $(\\sinh\\beta)^{|O|}(\\cosh\\beta-1)^{|S\\setminus O|}$, and normalize over traces. This sums the odd-positive, even-positive and zero multiplicities exactly. Use finite graph reachability, Mathlib's Tendsto for the ordered limits, and the infimum of the positive-percolation set.",
+  "authors": [
+    "Ulrik Thinggaard Hansen",
+    "Boris Kjær",
+    "Frederik Ravn Klausen"
+  ],
+  "year": 2025,
+  "proposer": "rpinho"
+}
