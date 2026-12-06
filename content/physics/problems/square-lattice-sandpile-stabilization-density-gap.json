@@ -1,0 +1,23 @@
+{
+  "id": "square-lattice-sandpile-stabilization-density-gap",
+  "title": "Is there a uniform density gap for initially unstable i.i.d. square-lattice sandpiles?",
+  "statement": "Let $p$ be a probability law on the nonnegative integers, and let the heights $h(x)$, $x\\in\\mathbb Z^2$, be independent with law $p$. A legal toppling at height at least four sends one grain to each of the four nearest neighbors. Stabilizability means that, at each fixed site, the number of topplings in legal stabilization of $[-r,r]^2$ with an absorbing exterior stays bounded as $r\\to\\infty$.\n\nIs there a universal $0<\\epsilon<3$ such that, for every $p$ with $\\sum_{n\\ge0}n p(n)>3-\\epsilon$, almost-sure stabilizability implies $p(\\{4,5,\\ldots\\})=0$? The mean is taken in the extended nonnegative reals.",
+  "why_open": "Hough, Jerison and Levine, *Sandpiles on the Square Lattice*, §1.1, ask whether “the only i.i.d. stabilizing sandpiles” above $3-\\epsilon$ “are those which are already stable.” Their Theorem 1 bounds the probability of initially unstable or low heights near mean three under almost-sure stabilization. The question asks for zero probability of initially unstable heights throughout a uniform interval below three.",
+  "references": [
+    "https://doi.org/10.1007/s00220-019-03408-5",
+    "https://arxiv.org/pdf/1703.00827#page=2"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Check a Lean 4 proof of the proposition or its negation against a reviewed statement. Use Mathlib PMF, Measure.infinitePi, and ENNReal. Encode stabilizability by $u:\\mathbb Z^2\\to\\mathbb N$ with $h(x)+\\sum_{y\\sim x}u(y)\\le 3+4u(x)$ everywhere. Least action bounds each wired-box odometer by any such $u$. Conversely, pointwise bounded wired-box odometers have finite monotone limits satisfying the inequality. The almost-sure premise uses the product law.",
+  "authors": [
+    "Robert D. Hough",
+    "Daniel C. Jerison",
+    "Lionel Levine"
+  ],
+  "year": 2019,
+  "proposer": "rpinho"
+}
