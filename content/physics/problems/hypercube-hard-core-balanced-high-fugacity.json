@@ -1,0 +1,17 @@
+{
+  "id": "hypercube-hard-core-balanced-high-fugacity",
+  "title": "High-fugacity suppression of balanced hard-core configurations on the hypercube",
+  "statement": "Let $Q_d$ be the graph on $\\{0,1\\}^d$ with adjacency at Hamming distance one, and let $E_d$ and $O_d$ be its even and odd Hamming-weight classes. At fugacity $\\lambda>0$, give each independent set $I$ probability $\\lambda^{|I|}/Z_d(\\lambda)$, where $Z_d(\\lambda)$ sums these weights over all independent sets. Write $P_d(\\lambda)$ for the probability of the event $$\\min(|I\\cap E_d|,|I\\cap O_d|)>\\frac{2^d\\lambda}{10(1+\\lambda)}.$$\n\nDo there exist a universal real $c>0$ and an integer $d_0\\ge1$ such that for every integer $d\\ge d_0$ and every real $\\lambda\\ge1/\\sqrt d$, $$P_d(\\lambda)\\le\\exp\\!\\left(-c\\,\\frac{2^d}{\\sqrt d}\\log(1+\\lambda)\\right)?$$",
+  "why_open": "Hadas and Peled conjecture that their constructions “capture the leading behavior of the (log of the) probability of the balanced event.” I propose the upper-bound direction of the high-fugacity branch of Conjecture 14.5, Eq. (82), using the event from Eq. (78). Their Eq. (80) gives a lower bound on this scale. Corollary 1.3 gives an upper bound with a weaker exponent. Unsolved Science #4347 concerns the upper bound in the low-fugacity branch.",
+  "references": [
+    "https://arxiv.org/html/2603.27144v1#S14.SS2",
+    "https://arxiv.org/html/2603.27144v1#S14.SS3",
+    "https://github.com/Okidoki9903/unsolved-science/issues/4347"
+  ],
+  "fields": ["Statistical Mechanics"],
+  "verify": "lean",
+  "verify_note": "Provide a Lean 4 and Mathlib proof of the stated bound or its negation. Model vertices as Boolean vectors, enumerate independent subsets, and form the ratio of the balanced and total finite weight sums. Use the strict occupancy threshold, real fugacities and constants independent of both dimension and fugacity.",
+  "authors": ["Daniel Hadas", "Ron Peled"],
+  "year": 2026,
+  "proposer": "rpinho"
+}
