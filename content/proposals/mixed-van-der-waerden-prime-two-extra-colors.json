@@ -1,0 +1,25 @@
+{
+  "id": "mixed-van-der-waerden-prime-two-extra-colors",
+  "title": "Mixed van der Waerden numbers at prime length with two extra colors",
+  "statement": "For integers $k,c\\ge2$, let $w_2(k;c)$ be the least $n$ such that every coloring of $[n]=\\{1,\\ldots,n\\}$ with $c$ colors has two distinct points of the same color among the first $c-1$ colors, or a monochromatic $k$-term arithmetic progression with positive common difference in the last color. Is $w_2(p;p+2)=p(p-1)+3$ for every prime $p>3$? Equivalently, must every subset of $[p(p-1)+3]$ of size $(p-1)^2+1$ contain a $p$-term arithmetic progression?",
+  "why_open": "Maran, Reddy, Sharma and Tripathi asked this in Conjecture 4.2 (2018). They bounded the number between p(p−1)+3 and p(p−1)+5. On 30 November 2026, the Erdős #142 follow-up produced a Lean 4.33.1 proof for every prime p>3. The theorem maran_all_primes takes only primality and p>3 as hypotheses. Its finite cases and uniform argument have been replayed by the kernel. The draft proposal is held for independent review and a catalogue decision.",
+  "references": [
+    "https://web.iitd.ac.in/~atripath/publications/mixed_van_der_Waerden.pdf#page=16",
+    "https://github.com/igor9silva/open-math-agents/blob/c52463464a5ed25c8c7877ba0007849eff0a6739/research/erdos142/prime-row-rigidity/all-primes.md",
+    "https://github.com/igor9silva/open-math-agents/blob/c52463464a5ed25c8c7877ba0007849eff0a6739/research/erdos142/prime-row-rigidity/lean/ConjecturaDeMaran.lean",
+    "https://github.com/igor9silva/open-math-agents/blob/c52463464a5ed25c8c7877ba0007849eff0a6739/research/erdos142/prime-row-rigidity/lean/MaranDesdeVinteNove.lean",
+    "https://github.com/555tery/quandle-orbit-series/issues/84#issuecomment-7263293415"
+  ],
+  "fields": [
+    "Combinatorics",
+    "Number Theory"
+  ],
+  "authors": [
+    "Kaushik Maran",
+    "Sai Praneeth Reddy",
+    "Dravyansh Sharma",
+    "Amitabha Tripathi"
+  ],
+  "year": 2018,
+  "proposer": "igor9silva"
+}
