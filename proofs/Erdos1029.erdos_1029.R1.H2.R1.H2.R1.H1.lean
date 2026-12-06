@@ -16,16 +16,8 @@ namespace OMAProof.Erdos1029LLL
 theorem pow_ge_inv_exp (D : ℕ) (hD : 1 ≤ D) :
     (Real.exp 1)⁻¹ ≤ ((D : ℝ) / ((D : ℝ) + 1)) ^ D := by
   have hD' : (0 : ℝ) < D := by exact_mod_cast hD
-  have h1 : 1 + 1 / (D : ℝ) ≤ Real.exp (1 / (D : ℝ)) := by
-    have := Real.add_one_le_exp (1 / (D : ℝ))
-    linarith
   have h2 : (1 + 1 / (D : ℝ)) ^ D ≤ Real.exp 1 := by
-    calc (1 + 1 / (D : ℝ)) ^ D ≤ (Real.exp (1 / (D : ℝ))) ^ D :=
-          pow_le_pow_left₀ (by positivity) h1 D
-      _ = Real.exp 1 := by
-          rw [← Real.exp_nat_mul]
-          congr 1
-          field_simp
+    simpa only [one_div] using (Real.one_add_inv_pow_le_exp (n := D))
   have h3 : (D : ℝ) / ((D : ℝ) + 1) = (1 + 1 / (D : ℝ))⁻¹ := by
     field_simp
   rw [h3, inv_pow]
