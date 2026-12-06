@@ -4,8 +4,6 @@ namespace OMA.S_oeis_a206263
 
 open PowerSeries Finset
 
-
-
 /-! ## Rows, the conditions on pairs and triples of rows -/
 
 /-- A row. -/
