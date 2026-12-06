@@ -1,0 +1,22 @@
+{
+  "id": "cubic-percolation-quenched-saw-gap",
+  "title": "Is the quenched self-avoiding walk growth rate strictly below the annealed rate in three dimensions?",
+  "statement": "On the nearest-neighbor cubic lattice $\\mathbb Z^3$, open each undirected bond independently with probability $p\\in[0,1]$. For a bond configuration $\\omega$, let $Z_n(\\omega)$ count the $n$-step walks from the origin that traverse only open bonds and visit each vertex at most once, including the starting vertex. Let $c_n$ be the corresponding count with all bonds open, and set $\\mu_3=\\lim_{n\\to\\infty}c_n^{1/n}$, which exists by submultiplicativity. Each self-avoiding walk uses $n$ distinct bonds, so $\\mathbb E_p[Z_n]=p^n c_n$.\n\nLet $p_c=\\inf\\{p\\in[0,1]:\\mathbb P_p(Z_n>0\\text{ for every }n) >0\\}$. The event in this definition is that the origin lies in an infinite open cluster.\n\nFor every $p_c\\lt p\\lt 1$, does\n$$\\limsup_{n\\to\\infty} Z_n(\\omega)^{1/n} \\lt p\\mu_3$$\nhold almost surely conditional on the origin lying in an infinite open cluster?",
+  "why_open": "Hubert Lacoin, *Existence of a Non-Averaging Regime for the Self-Avoiding Walk on a High-Dimensional Infinite Percolation Cluster* (2014), Section 1 after Eq. (1.6), attributes the dimension-three prediction to Le Doussal and Machta and writes, “we agree with this conjecture.” I propose the strict inequality throughout the supercritical interval in dimension three. https://arxiv.org/pdf/1212.4641v2#page=3\n\nLacoin's earlier Theorem 1.4 proves the strict gap for the square lattice. The high-dimensional paper proves a strict gap near the percolation threshold for sufficiently large dimensions. https://arxiv.org/abs/1203.6051",
+  "references": [
+    "https://arxiv.org/pdf/1212.4641v2#page=3",
+    "https://doi.org/10.1007/s10955-014-0926-x",
+    "https://arxiv.org/abs/1203.6051"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Provide a Lean 4 proof or disproof of the quantified strict inequality. Index each undirected bond by the endpoint with smaller coordinate in its axis direction and by that axis. Use the Mathlib product of Bernoulli measures, count vertex-injective signed-direction words whose bonds are open, and express the conditional claim as an almost-everywhere implication from the event that every length has a positive count. The full-lattice growth rate can also be written as a limsup.",
+  "authors": [
+    "Hubert Lacoin"
+  ],
+  "year": 2014,
+  "proposer": "rpinho"
+}
