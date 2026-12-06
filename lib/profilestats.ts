@@ -45,12 +45,6 @@ export function topBars(counts: Map<string, number>, top = 7, other = "Other"): 
   return head;
 }
 
-/** Charts on this site only go up: a count per day (or week) shown as its running total, which never falls. */
-export function runningTotal(s: { start: string; value: number }[]): { start: string; value: number }[] {
-  let t = 0;
-  return s.map((b) => ({ start: b.start, value: (t += Math.max(0, b.value)) }));
-}
-
 export function profileStats(inp: StatsInput): ProfileStats {
   const sol = [...inp.solutions].sort((a, b) => a.created_at.localeCompare(b.created_at));
   let total = 0;
