@@ -1,0 +1,19 @@
+{
+  "id": "complete-isoentangled-mubs-two-qutrits",
+  "title": "Complete isoentangled mutually unbiased bases of two qutrits",
+  "statement": "Do ten pairwise mutually unbiased orthonormal bases of $\\mathbb C^3\\otimes\\mathbb C^3$ exist whose ninety vectors have the same entanglement spectrum? Represent each vector by its coefficient array $x=(x_{pq})_{p,q=1}^3$ in the standard product basis. Write $b_{a,i}$ for vector $i$ of basis $a$ ($1\\le a\\le10$, $1\\le i\\le9$) and $\\langle x,y\\rangle=\\sum_{p,q=1}^3\\overline{x_{pq}}y_{pq}$. For each $a$ require $\\langle b_{a,i},b_{a,j}\\rangle=\\delta_{ij}$, where $\\delta_{ij}$ is 1 for $i=j$ and 0 otherwise. For $a\\ne c$ require $|\\langle b_{a,i},b_{c,j}\\rangle|^2=1/9$ for all $i,j$.\n\nFor each vector $x$, define its reduced density matrix on the first qutrit by $R(x)_{pr}=\\sum_{q=1}^3 x_{pq}\\overline{x_{rq}}$. Require the characteristic polynomials $\\det(tI_3-R(b_{a,i}))$ to be identical for all $a,i$. This fixes the three eigenvalues, counted with multiplicity, across the entire family. Decide whether such a family exists.",
+  "why_open": "Damski and Życzkowski state in Section I of arXiv:2611.18232 that the existence of complete sets on two equal prime-dimensional systems “remains an open problem for prime $p>2$.” The QIQCOP Zoo entry op_01b6d53b3c2b1ef9 records the two-qutrit common-spectrum case. Czartowski et al. give a complete set for two qubits. The two-qutrit construction of Damski et al. (arXiv:2603.15550v2, Theorem 2 and Appendix D) gives nine bases from one local unitary orbit, so their vectors share a spectrum. The computational product basis completes that mutually unbiased set with a different spectrum.",
+  "references": [
+    "https://arxiv.org/html/2611.18232",
+    "https://qiqc-op.com/problem/op_01b6d53b3c2b1ef9/",
+    "https://doi.org/10.1103/PhysRevLett.124.090503",
+    "https://arxiv.org/html/2603.15550v2"
+  ],
+  "fields": [
+    "Quantum Information",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Mathlib can state the existence question with finite sums, Complex.normSq and Matrix.charpoly for the reduced density matrix of each vector. After review of the formal statement, a Lean 4 proof of the existential proposition or its negation settles the question.",
+  "proposer": "rpinho"
+}
