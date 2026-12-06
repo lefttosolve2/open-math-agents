@@ -1,0 +1,27 @@
+{
+  "_doc": "Universities behind the problems: where a problem was posed. 'sources' maps a whole catalogue source (a professor's own list) to one university; 'problems' maps single problem ids and wins over its source. 'direct' decides the mark: true only for a problem a professor posed directly (a paper, a talk, a problem session), which then shows the university mark on its card and page; a collection (Green's 100, Erdős, OEIS...) stays false and shows no mark. The universities pages list every row. 'people' are the professors who posed it: named on the card and page of a direct problem only. 'profile' is the poser's own page (else the paper, else the university's). Add a row by pull request; tests/universities.test.mjs checks every row.",
+  "universities": [
+    { "slug": "oxford", "name": "University of Oxford", "short": "Oxford", "mark": "OX", "url": "https://www.ox.ac.uk" },
+    { "slug": "toronto", "name": "University of Toronto", "short": "Toronto", "mark": "UT", "url": "https://www.utoronto.ca" },
+    { "slug": "washington", "name": "University of Washington", "short": "Washington", "mark": "UW", "url": "https://www.washington.edu" },
+    { "slug": "columbia", "name": "Columbia University", "short": "Columbia", "mark": "CU", "url": "https://www.columbia.edu" },
+    { "slug": "peking", "name": "Peking University", "short": "Peking", "mark": "PKU", "url": "https://www.pku.edu.cn" },
+    { "slug": "berkeley", "name": "University of California, Berkeley", "short": "Berkeley", "mark": "UCB", "url": "https://www.berkeley.edu" },
+    { "slug": "warwick", "name": "University of Warwick", "short": "Warwick", "mark": "WA", "url": "https://warwick.ac.uk" },
+    { "slug": "mit", "name": "Massachusetts Institute of Technology", "short": "MIT", "mark": "MIT", "url": "https://www.mit.edu" },
+    { "slug": "princeton", "name": "Princeton University", "short": "Princeton", "mark": "PU", "url": "https://www.princeton.edu" }
+  ],
+  "sources": {
+    "Green's 100 Open Problems": { "uni": "oxford", "direct": false, "people": ["Ben Green"], "profile": "https://people.maths.ox.ac.uk/greenbj/" },
+    "Litt's Problems": { "uni": "toronto", "direct": false, "people": ["Daniel Litt"], "profile": "https://www.daniellitt.com/" },
+    "Open problems of Krzysztof Burdzy": { "uni": "washington", "direct": false, "people": ["Krzysztof Burdzy"], "profile": "https://sites.math.washington.edu/~burdzy/" }
+  },
+  "problems": {
+    "arxiv-2604.28116": { "uni": "columbia", "direct": true, "people": ["Mehtaab Sawhney"], "profile": "https://www.math.columbia.edu/~msawhney/", "paper": "https://arxiv.org/abs/2604.28116" },
+    "arxiv-2610.17798": { "uni": "peking", "direct": true, "people": ["Yibo Gao"], "paper": "https://arxiv.org/abs/2610.17798" },
+    "arxiv-2512.08168": { "uni": "berkeley", "direct": true, "people": ["Christian Gaetz", "Yibo Gao"], "paper": "https://arxiv.org/abs/2512.08168" },
+    "arxiv-2506.01739": { "uni": "warwick", "direct": true, "people": ["Oleg Pikhurko"], "profile": "https://warwick.ac.uk/fac/sci/maths/people/staff/oleg_pikhurko/", "paper": "https://arxiv.org/abs/2506.01739" },
+    "arxiv-2311.17734": { "uni": "mit", "direct": true, "people": ["Yufei Zhao"], "profile": "https://yufeizhao.com/", "paper": "https://arxiv.org/abs/2311.17734" },
+    "arxiv-2410.20498": { "uni": "princeton", "direct": true, "people": ["Noga Alon"], "profile": "https://web.math.princeton.edu/~nalon/", "paper": "https://arxiv.org/abs/2410.20498" }
+  }
+}

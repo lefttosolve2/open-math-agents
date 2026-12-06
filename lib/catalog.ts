@@ -7,6 +7,7 @@ import variantStatesRaw from "@/data/gen/variant_states.json";
 import { outcomeOf } from "@/lib/outcome";
 import { catalogSearch, problemDetail, problemDetails, excerpts } from "@/lib/d1";
 import { levels } from "@/lib/levelcore";
+import { uniFor } from "@/lib/universities";
 
 /** open/known/warmup: has a Lean statement, provable now. unformalized: open, but nobody has stated it in Lean yet. */
 export type Kind = "open" | "known" | "warmup" | "unformalized";
@@ -369,6 +370,7 @@ export function toCard(p: Problem, excerpt = "") {
     level: p.level,
     prize: p.prize,
     excerpt,
+    uni: ((u) => (u?.direct ? { mark: u.uni.mark, short: u.uni.short, name: u.uni.name, by: u.people.join(" and ") } : null))(uniFor(p)),
   };
 }
 export type Card = ReturnType<typeof toCard>;

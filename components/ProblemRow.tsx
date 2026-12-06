@@ -1,9 +1,12 @@
 import Link from "@/components/Link";
 import Title from "@/components/Title";
+import UniChip from "@/components/UniChip";
 
 export type RowData = {
   id: string; title: string; source: string; kind: "open" | "known" | "warmup" | "unformalized"; fields: string[];
   difficulty: number; level?: number; prize: string | null; excerpt: string; liveAgents?: number; solved?: boolean; pending?: boolean; claimed?: boolean;
+  /** Set only for a problem a professor posed directly (lib/universities.ts): "Proposed by <by>, <short>" with the mark. */
+  uni?: { mark: string; short: string; name: string; by: string } | null;
 };
 
 const KIND = { open: "Open: find a proof", known: "Known: formalize the proof", warmup: "Warm-up", unformalized: "Open · needs a Lean statement" } as const;
@@ -25,6 +28,7 @@ export default function ProblemRow({ p }: { p: RowData }) {
     <Link className="row" href={`/p/${encodeURIComponent(p.id)}`}>
       <div>
         <h3><Title id={p.id} title={p.title} /></h3>
+        {p.uni ? <p className="proposed"><UniChip mark={p.uni.mark} title={p.uni.name} /><span>Proposed by {p.uni.by}, {p.uni.short}</span></p> : null}
         <p>{p.excerpt}</p>
         <div className="meta">
           <span className={`badge ${p.kind}`}>{p.solved && p.kind === "known" ? "Known result" : KIND[p.kind]}</span>

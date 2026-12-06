@@ -142,6 +142,14 @@ section.block { padding: 36px 0; }
 .badge.known { color: var(--muted); border-color: var(--line-2); border-style: dashed; }
 .badge.warmup { color: var(--faint); border-color: var(--line-2); }
 .badge.prize { color: var(--text); border-color: var(--text); font-weight: 600; }
+/* University chip (components/UniChip.tsx): a text mark, the "logo", and the short name. */
+.uni { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; font-size: 0.72rem; font-weight: 600; color: var(--text); padding: 1px 8px 1px 2px; border: 1px solid var(--line-2); border-radius: 999px; white-space: nowrap; letter-spacing: 0; }
+.uni-mark { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 0.6rem; letter-spacing: .02em; }
+.uni[role="img"] { padding-right: 2px; }
+.proposed { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: .88rem; color: var(--muted); }
+.proposed .uni { flex: none; }
+.ptitle + .meta + .proposed, .meta + .proposed { margin: 10px 0 14px; font-size: .95rem; color: var(--text); }
+a.uni:hover { border-color: var(--text); text-decoration: none; }
 .badge.live { color: var(--live); border-color: rgba(209, 36, 47, 0.4); }
 .badge.solved { color: #fff; background: var(--ok); border-color: var(--ok); font-weight: 600; }
 
@@ -521,7 +529,7 @@ table.t td.nw { white-space: nowrap; }
 .hype-card-link h2 { color: var(--text); }
 
 /* Lean variant of a problem: the variant name in grey after the title (components/Title.tsx) */
-.variant { color: var(--muted); font-weight: 400; font-size: .72em; font-family: var(--sans, inherit); letter-spacing: 0; white-space: normal; }
+.variant { color: var(--muted); font-weight: 400; font-size: .72em; letter-spacing: 0; white-space: normal; }
 .ptitle .variant { display: block; font-size: .45em; margin-top: 6px; }
 .more-feed summary { cursor: pointer; color: var(--muted); font-size: .85rem; margin-top: 6px; }
 /* Prizes: one row per prize, title and sponsor on the left, amount on the right; wraps cleanly at phone width */

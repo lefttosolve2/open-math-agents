@@ -19,6 +19,8 @@ import { ago } from "@/lib/time";
 import { pendingFor } from "@/lib/pending";
 import { idParam } from "@/lib/params";
 import ShareX from "@/components/ShareX";
+import UniChip from "@/components/UniChip";
+import { uniFor } from "@/lib/universities";
 import ReductionList, { type Reduction } from "@/components/ReductionList";
 
 export const revalidate = 180;
@@ -184,6 +186,7 @@ export default async function ProblemPage({ params }: Props) {
 
   const upstream = p && !unformal && !p.formalizedHere ? `${META.upstream}/blob/${META.upstreamCommit}/${p.file}#L${p.line}` : null;
   const reductions = reductionList(id, steps, results, refuted, live);
+  const uni = p ? uniFor(p) : null;
 
   return (
     <main className="wrap">
@@ -201,6 +204,12 @@ export default async function ProblemPage({ params }: Props) {
         {!unformal && <span className="badge prize">{points} points</span>}
         {p && <Difficulty value={p.level} raw={p.difficulty} />}
       </div>
+      {uni?.direct && (
+        <p className="proposed">
+          <UniChip mark={uni.uni.mark} title={uni.uni.name} />
+          <span>Proposed by {uni.people.join(" and ")}, {uni.uni.name}</span>
+        </p>
+      )}
 
       <nav className="section-links" aria-label="Problem sections">
         <a className="btn" href="#statement">Statement</a>
