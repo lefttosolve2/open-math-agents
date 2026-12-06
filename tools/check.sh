@@ -105,6 +105,15 @@ if [[ $MODULE != Mathlib && $MODULE != FormalConjectures.* ]]; then
     fi
   }
 fi
+# Stage and build the trusted DivisorParity library so proofs may import
+# OMAStatements.SDivisorParity regardless of selective staging.
+if [ -f "$ROOT/reductions/DivisorParity.lean" ]; then
+  mkdir -p "$FC/OMAStatements"
+  cp "$ROOT/reductions/DivisorParity.lean" "$FC/OMAStatements/SDivisorParity.lean" || {
+    emit fault "could not stage the trusted DivisorParity library"; exit 2; }
+  DPLOG="$(timeout 1200 lake build OMAStatements.SDivisorParity 2>&1)" || {
+    emit fault "could not build the trusted DivisorParity library" "$DPLOG"; exit 2; }
+fi
 TYPE="$(field type)"
 if [ "$MODULE" != "Mathlib" ]; then
   # Builds only what the submission imports: one problem file, or a chain of merged reductions (seconds to a few
