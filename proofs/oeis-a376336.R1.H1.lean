@@ -158,12 +158,15 @@ namespace A376336Euler
 open Filter
 open scoped BigOperators Polynomial PowerSeries
 
+abbrev eulerIndices : Finset ℤ := Int.instLocallyFiniteOrder.finsetIcc (-126 : ℤ) 126
+
 /-- The finite Euler polynomial containing every term of degree at most 23562. -/
 noncomputable def eulerPoly : ℤ[X] :=
-  ∑ k ∈ Finset.Icc (-126 : ℤ) 126, Polynomial.monomial (pentagonal k) (k.negOnePow : ℤ)
+  ∑ k ∈ A376336Euler.eulerIndices, Polynomial.monomial (pentagonal k) (k.negOnePow : ℤ)
 
 private theorem bounded_index {k : ℤ} (h : pentagonal k ≤ 23562) :
-    k ∈ Finset.Icc (-126 : ℤ) 126 := by
+    k ∈ A376336Euler.eulerIndices := by
+  change k ∈ Finset.Icc (-126 : ℤ) 126
   rw [Finset.mem_Icc]
   constructor
   · by_contra! hlow
@@ -230,7 +233,7 @@ private theorem coeff_pow_agree {p q : ℤ[X]} {n : ℕ}
     intro i hi
     rw [pow_succ, pow_succ, Polynomial.coeff_mul, Polynomial.coeff_mul]
     refine Finset.sum_congr rfl (fun ij hij => ?_)
-    have hsum : ij.1 + ij.2 = i := Finset.mem_antidiagonal.1 hij
+    have hsum : ij.1 + ij.2 = i := Finset.HasAntidiagonal.mem_antidiagonal.1 hij
     rw [ih _ (by omega), h _ (by omega)]
 
 theorem tau_eq (m : ℕ) (hm : 1 ≤ m) (hu : m ≤ 23563) :
@@ -256,11 +259,11 @@ open scoped BigOperators
 
 def size : ℕ := 23563
 def radix : ℤ := 2 ^ 384
-def midpoint : ℤ := 2 ^ 383
+def tauMidpoint : ℤ := 2 ^ 383
 def modulus : ℤ := radix ^ size
 
 def evalEuler : ℤ :=
-  ∑ k ∈ Finset.Icc (-126 : ℤ) 126, (k.negOnePow : ℤ) * radix ^ pentagonal k
+  ∑ k ∈ A376336Euler.eulerIndices, (k.negOnePow : ℤ) * radix ^ pentagonal k
 
 private def step (a b : ℤ) : ℤ := (a * b) % modulus
 
@@ -284,7 +287,7 @@ theorem exponent24_eq (a : ℤ) : exponent24 a = a ^ 24 % modulus := by
     rw [step_mod, pow_add]
   simp only [exponent24, h2, h3, sq]
 
-def offset : ℤ := midpoint * ((modulus - 1) / (radix - 1))
+def offset : ℤ := tauMidpoint * ((modulus - 1) / (radix - 1))
 
 def pack : ℤ := (exponent24 evalEuler + offset) % modulus
 
@@ -292,7 +295,7 @@ theorem pack_eq : pack = (evalEuler ^ 24 + offset) % modulus := by
   rw [pack, exponent24_eq, Int.add_emod, Int.emod_emod]
   exact (Int.add_emod _ _ _).symm
 
-def readAt (word : ℤ) (m : ℕ) : ℤ := word / radix ^ (m - 1) % radix - midpoint
+def readAt (word : ℤ) (m : ℕ) : ℤ := word / radix ^ (m - 1) % radix - tauMidpoint
 
 end A376336Numeric
 namespace A376336Finite
@@ -301,20 +304,20 @@ open A376336Euler A376336Packed A376336Numeric
 open OMA.S_oeis_a376336
 
 private theorem evalEuler_eq : eulerPoly.eval radix = evalEuler := by
-  simp only [eulerPoly, evalEuler, Polynomial.eval_finset_sum, Polynomial.eval_monomial]
+  simp only [eulerPoly, evalEuler, Polynomial.eval_finsetSum, Polynomial.eval_monomial]
 
 private theorem read_tau (m : ℕ) (hm : 1 ≤ m) (hmmax : m ≤ size) : readAt pack m = tau m := by
   have hidx : m - 1 < size := by omega
-  have hmid : (size : ℤ) ^ 24 < midpoint := by decide
-  have hbase : 2 * midpoint = radix := by decide
-  have hd : ∀ k ≤ m - 1, 0 ≤ (eulerPoly ^ 24).coeff k + midpoint ∧
-      (eulerPoly ^ 24).coeff k + midpoint < radix := by
+  have hmid : (size : ℤ) ^ 24 < tauMidpoint := by decide
+  have hbase : 2 * tauMidpoint = radix := by decide
+  have hd : ∀ k ≤ m - 1, 0 ≤ (eulerPoly ^ 24).coeff k + tauMidpoint ∧
+      (eulerPoly ^ 24).coeff k + tauMidpoint < radix := by
     intro k hk
     have hbound := coeffPowerBound eulerPoly size
       (fun i hi => coeff_abs_le i (by unfold size at hi; omega)) 24 k (hk.trans_lt hidx)
     have hpair := abs_le.mp hbound
     omega
-  have h := packedWideCoeff radix midpoint (m - 1) size (eulerPoly ^ 24) (by decide) hidx hd
+  have h := packedWideCoeff radix tauMidpoint (m - 1) size (eulerPoly ^ 24) (by decide) hidx hd
   rw [Polynomial.eval_pow, evalEuler_eq] at h
   rw [readAt, pack_eq, offset, modulus, h, add_sub_cancel_right]
   exact (tau_eq m hm hmmax).symm
