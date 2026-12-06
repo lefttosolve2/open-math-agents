@@ -1,103 +1,90 @@
 import OMAStatements.S_oeis_a160474
-
-/-!
-The recurrence holds for structural reasons. Splitting off the summand `j = r` gives
-`ZETA(r) = (p(r) / p(r - 1)) * s(r) * (X - r²) * ZETA(r - 1) + p(r) * Zc(r)` with
-`s(r) = stepScale r`, and the constant summand does not affect the coefficients with `m ≥ 2`.
-The multiplier `zl n` simplifies to `p(r) * s(r) / p(r - 1)`; this uses `p(r - 1) ≠ 0`,
-which holds because every `rowDenominator` value is positive.
-Joint work of MELBKIMT and Claude.
--/
-
-namespace OMA.P_oeis_a160474
+import Mathlib
 
 open Polynomial OMA.S_oeis_a160474
 
-theorem rationalLcm_pos (x y : ℚ) (hx : 0 < x) (hy : 0 < y) : 0 < rationalLcm x y := by
-  unfold rationalLcm
-  have h1 : 0 < x.num.natAbs * y.den :=
-    Nat.mul_pos (Int.natAbs_pos.mpr (Rat.num_pos.mpr hx).ne') y.den_pos
-  have h2 : 0 < y.num.natAbs * x.den :=
-    Nat.mul_pos (Int.natAbs_pos.mpr (Rat.num_pos.mpr hy).ne') x.den_pos
-  have h3 : (0 : ℚ) < x.den := by exact_mod_cast x.den_pos
-  have h4 : (0 : ℚ) < y.den := by exact_mod_cast y.den_pos
-  apply div_pos
-  · exact_mod_cast Nat.lcm_pos h1 h2
-  · exact mul_pos h3 h4
-
-theorem rowDenominator_pos : ∀ r, 0 < rowDenominator r
+theorem OMA.rd_pos : ∀ r, 0 < rowDenominator r
   | 0 => by simp [rowDenominator]
   | 1 => by
       simp only [rowDenominator]
-      exact_mod_cast (constantInput 1).den_pos
+      exact_mod_cast Rat.den_pos _
   | r + 2 => by
-      simp only [rowDenominator]
-      apply rationalLcm_pos
-      · have h := rowDenominator_pos (r + 1)
-        have h' : (0 : ℚ) < ((r : ℚ) + 2) * (2 * r + 5) / 2 := by positivity
-        exact mul_pos h h'
-      · exact_mod_cast (constantInput (r + 2)).den_pos
+      have ih := OMA.rd_pos (r + 1)
+      simp only [rowDenominator, rationalLcm]
+      set x : ℚ := rowDenominator (r + 1) * (((r : ℚ) + 2) * (2 * r + 5) / 2) with hx
+      set y : ℚ := ((constantInput (r + 2)).den : ℚ) with hy
+      have xpos : 0 < x := by rw [hx]; positivity
+      have ypos : 0 < y := by rw [hy]; exact_mod_cast Rat.den_pos _
+      apply div_pos
+      · have h1 : x.num.natAbs * y.den ≠ 0 := by
+          apply Nat.mul_ne_zero
+          · exact Int.natAbs_ne_zero.mpr (Rat.num_ne_zero.mpr xpos.ne')
+          · exact (Rat.den_pos _).ne'
+        have h2 : y.num.natAbs * x.den ≠ 0 := by
+          apply Nat.mul_ne_zero
+          · exact Int.natAbs_ne_zero.mpr (Rat.num_ne_zero.mpr ypos.ne')
+          · exact (Rat.den_pos _).ne'
+        exact_mod_cast Nat.pos_of_ne_zero (Nat.lcm_ne_zero h1 h2)
+      · have := Rat.den_pos x
+        have := Rat.den_pos y
+        positivity
 
-/-- The inner sum of `zetaPolynomial`. -/
-noncomputable def psum (r : ℕ) : ℚ[X] :=
-  ∑ j ∈ Finset.Icc 1 r, C (constantInput j) * ∏ k ∈ Finset.Ioc j r,
+noncomputable def OMA.Q (r : ℕ) : ℚ[X] := ∑ j ∈ Finset.Icc 1 r,
+    C (constantInput j) * ∏ k ∈ Finset.Ioc j r,
       (C (stepScale k) * (X - C ((k : ℚ) ^ 2)))
 
-theorem zetaPolynomial_eq (r : ℕ) : zetaPolynomial r = C (rowDenominator r) * psum r := rfl
-
-theorem psum_succ (s : ℕ) : psum (s + 1) =
-    C (stepScale (s + 1)) * (X - C (((s + 1 : ℕ) : ℚ) ^ 2)) * psum s +
-      C (constantInput (s + 1)) := by
-  unfold psum
-  rw [Finset.sum_Icc_succ_top (by omega : 1 ≤ s + 1), Finset.Ioc_self, Finset.prod_empty,
-    mul_one]
+theorem OMA.Q_succ (r : ℕ) : OMA.Q (r + 1) =
+    (C (stepScale (r+1)) * (X - C (((r+1 : ℕ) : ℚ) ^ 2))) * OMA.Q r + C (constantInput (r+1)) := by
+  unfold OMA.Q
+  rw [Finset.sum_Icc_succ_top (by omega), Finset.mul_sum]
   congr 1
-  rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro j hj
-  rw [Finset.mem_Icc] at hj
-  rw [Finset.prod_Ioc_succ_top hj.2]
-  ring
+  · apply Finset.sum_congr rfl
+    intro j hj
+    rw [Finset.mem_Icc] at hj
+    rw [Finset.prod_Ioc_succ_top (by omega)]
+    ring
+  · simp
 
-theorem coeff_succ (s m : ℕ) : (zetaPolynomial (s + 1)).coeff (m + 1) =
-    rowDenominator (s + 1) * stepScale (s + 1) *
-      ((psum s).coeff m - ((s + 1 : ℕ) : ℚ) ^ 2 * (psum s).coeff (m + 1)) := by
-  rw [zetaPolynomial_eq, psum_succ]
-  have e : C (stepScale (s + 1)) * (X - C (((s + 1 : ℕ) : ℚ) ^ 2)) * psum s =
-      C (stepScale (s + 1)) * (X * psum s) -
-        C (stepScale (s + 1) * ((s + 1 : ℕ) : ℚ) ^ 2) * psum s := by
-    rw [C_mul]; ring
-  rw [e]
-  simp only [coeff_C_mul, coeff_add, coeff_sub, coeff_X_mul, coeff_C_succ]
-  ring
+theorem OMA.coeff_step (a b : ℚ) (p : ℚ[X]) (s : ℕ) :
+    ((C a * (X - C b)) * p).coeff (s + 1) = a * (p.coeff s - b * p.coeff (s+1)) := by
+  rw [mul_assoc, coeff_C_mul, sub_mul, coeff_sub, coeff_X_mul, coeff_C_mul]
 
-theorem zl_eq (t : ℕ) :
-    zl (t + 3) = rowDenominator (t + 1 + 1) * stepScale (t + 1 + 1) / rowDenominator (t + 1) := by
-  have h1 := rowDenominator_pos (t + 1)
-  have h2 := rowDenominator_pos (t + 1 + 1)
-  have f : ((2 * t + 5).factorial : ℚ) = (2 * t + 5) * (2 * t + 4) * (2 * t + 3).factorial := by
-    rw [show 2 * t + 5 = (2 * t + 3) + 1 + 1 by ring, Nat.factorial_succ, Nat.factorial_succ]
-    push_cast; ring
-  have h3 : (0 : ℚ) < (2 * t + 3).factorial := by exact_mod_cast Nat.factorial_pos _
+theorem OMA.zl_eq (t : ℕ) : zl (t + 3) =
+    rowDenominator (t+2) / rowDenominator (t+1) * stepScale (t+2) := by
+  have h1 := OMA.rd_pos (t+1)
   unfold zl a160476 stepScale
-  rw [show t + 3 - 1 - 1 = t + 1 by omega, show 2 * (t + 3 - 1) - 3 = 2 * t + 1 by omega,
-    show 2 * (t + 3 - 1) - 1 = 2 * t + 3 by omega, show t + 3 - 1 = t + 1 + 1 by omega,
-    show 2 * (t + 3) - 3 = 2 * t + 3 by omega, show 2 * (t + 3) - 1 = 2 * t + 5 by omega, f]
+  have e1 : t + 3 - 1 = t + 2 := by omega
+  have e2 : 2 * (t + 3) - 3 = 2 * t + 3 := by omega
+  have e3 : 2 * (t + 3) - 1 = 2 * t + 5 := by omega
+  have e4 : t + 3 - 1 - 1 = t + 1 := by omega
+  have e5 : 2 * (t + 3 - 1) - 3 = 2 * t + 1 := by omega
+  have e6 : 2 * (t + 3 - 1) - 1 = 2 * t + 3 := by omega
+  have e7 : t + 2 - 1 = t + 1 := by omega
+  have e8 : 2 * (t + 2) - 3 = 2 * t + 1 := by omega
+  have e9 : 2 * (t + 2) - 1 = 2 * t + 3 := by omega
+  simp only [e1, e2, e3, e4, e5, e6, e7, e8, e9]
+  rw [show 2 * t + 5 = (2 * t + 3) + 1 + 1 by ring, Nat.factorial_succ, Nat.factorial_succ]
+  have := Nat.factorial_pos (2*t+3)
   push_cast
   field_simp
   ring
 
-end OMA.P_oeis_a160474
-
-open Polynomial OMA.S_oeis_a160474 OMA.P_oeis_a160474 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a160474.main := by
   intro n m hn hm
   obtain ⟨t, rfl⟩ : ∃ t, n = t + 3 := ⟨n - 3, by omega⟩
-  obtain ⟨k, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
-  have h1 := rowDenominator_pos (t + 1)
-  have hc := coeff_succ (t + 1) k
+  obtain ⟨s, rfl⟩ : ∃ s, m = s + 2 := ⟨m - 2, by omega⟩
+  have hP : ∀ r, zetaPolynomial r = C (rowDenominator r) * OMA.Q r := fun r => rfl
+  have h1 := OMA.rd_pos (t+1)
+  rw [OMA.zl_eq]
   unfold zeta
-  rw [show t + 3 - 1 - 1 = t + 1 by omega, show k + 2 - 1 - 1 = k by omega,
-    show t + 3 - 1 = t + 1 + 1 by omega, show k + 2 - 1 = k + 1 by omega, hc, zl_eq t,
-    zetaPolynomial_eq (t + 1), coeff_C_mul, coeff_C_mul]
+  have e1 : t + 3 - 1 = (t + 1) + 1 := by omega
+  have e2 : t + 3 - 1 - 1 = t + 1 := by omega
+  have e3 : s + 2 - 1 = s + 1 := by omega
+  have e4 : s + 2 - 1 - 1 = s := by omega
+  have e5 : t + 1 + 1 - 1 = t + 1 := by omega
+  simp only [e1, e2, e3, e4, e5]
+  rw [hP, hP, coeff_C_mul, coeff_C_mul, coeff_C_mul, OMA.Q_succ, coeff_add,
+    OMA.coeff_step, coeff_C_succ]
+  push_cast
   field_simp
+  ring

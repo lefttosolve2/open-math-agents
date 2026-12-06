@@ -1,118 +1,174 @@
 import OMAStatements.S_mo_136038
-import Mathlib
 
 /-!
-Counterexample (purely inseparable, characteristic 2): `K = 𝔽₂(s)`, `L = K[x]/(x² - s)` and
-`f = Spec L → Spec K` (finite flat of rank 2 between spectra of fields). Every endomorphism of
-`Spec L` over `Spec K` comes from a `K`-algebra map `L → L`, which fixes `x` since
-`(ψ x - x)² = ψ x² - x² = 0`; so the only such `σ` is the identity. Joint work of MELBKIMT and Claude.
+# Disproof of OMA.S_mo_136038.main
+
+In characteristic two, a purely inseparable degree-two extension of integral
+Noetherian schemes has no nontrivial automorphism over the base. We take
+`K = RatFunc (ZMod 2)` and `L = AdjoinRoot (X^2 - C RatFunc.X)`. The polynomial
+`X^2 - C RatFunc.X` is irreducible over `K` by polynomial degree parity on
+`u.num^2 = X * u.denom^2`, so `L / K` is a finite field extension of degree two.
+
+Thus `Spec (CommRingCat.of L) ⟶ Spec (CommRingCat.of K)` is a finite flat
+degree-two morphism of integral Noetherian schemes. Every endomorphism `σ` of
+`Spec (CommRingCat.of L)` over `Spec (CommRingCat.of K)` corresponds via
+`Spec.homEquiv` to a `K`-algebra endomorphism `ψ` of `L`. In characteristic two,
+`(ψ α)^2 = α^2` implies `(ψ α - α)^2 = 0`, so `ψ α = α`, forcing `ψ = id` and
+`σ = 𝟙 _`, contradicting nontriviality at the generic point.
 -/
 
-namespace OMA.P_mo_136038
+namespace MO136038Disproof
 
 open AlgebraicGeometry CategoryTheory Polynomial
 
 abbrev K : Type := RatFunc (ZMod 2)
 
-noncomputable abbrev q : K[X] := X ^ 2 - C (RatFunc.X : K)
+noncomputable def minP : K[X] := X ^ 2 - C RatFunc.X
 
-lemma not_sq (r : K) : r ^ 2 ≠ RatFunc.X := by
-  intro h
-  have hr : r ≠ 0 := by
-    rintro rfl
-    have hX : (RatFunc.X : K) ≠ 0 := RatFunc.X_ne_zero
-    exact hX (by rw [← h]; ring)
-  have h1 := congrArg RatFunc.intDegree h
-  rw [pow_two, RatFunc.intDegree_mul hr hr, RatFunc.intDegree_X] at h1
-  omega
-
-lemma q_natDegree : q.natDegree = 2 := by
-  unfold q
+private lemma minP_natDegree : minP.natDegree = 2 := by
+  dsimp [minP]
   compute_degree!
 
-lemma q_ne_zero : q ≠ 0 := by
-  intro h
-  have := q_natDegree
-  rw [h, natDegree_zero] at this
-  exact absurd this (by norm_num)
+private lemma minP_monic : minP.Monic := by
+  dsimp [minP]
+  exact monic_X_pow_sub_C RatFunc.X (by decide)
 
-lemma q_irred : Irreducible q := by
-  apply irreducible_of_degree_le_three_of_not_isRoot
-  · rw [q_natDegree]; decide
-  · intro x hx
-    rw [IsRoot, eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hx
-    exact not_sq x hx
+private lemma minP_ne_zero : minP ≠ 0 := minP_monic.ne_zero
 
-instance : Fact (Irreducible q) := ⟨q_irred⟩
+private lemma no_root_minP (u : K) : minP.eval u ≠ 0 := by
+  intro hev
+  dsimp [minP] at hev
+  simp only [eval_sub, eval_pow, eval_X, eval_C, sub_eq_zero] at hev
+  have hfrac := RatFunc.num_div_denom u
+  have hden : u.denom ≠ 0 := RatFunc.denom_ne_zero u
+  have halg_den : algebraMap (ZMod 2)[X] K u.denom ≠ 0 :=
+    (map_ne_zero_iff (algebraMap (ZMod 2)[X] K)
+      (FaithfulSMul.algebraMap_injective (ZMod 2)[X] K)).mpr hden
+  have heq : (algebraMap (ZMod 2)[X] K u.num) ^ 2 =
+      algebraMap (ZMod 2)[X] K X * (algebraMap (ZMod 2)[X] K u.denom) ^ 2 := by
+    rw [← hfrac, div_pow, div_eq_iff (pow_ne_zero 2 halg_den)] at hev
+    rw [hev, RatFunc.algebraMap_X]
+  rw [← map_pow, ← map_pow, ← map_mul] at heq
+  have hpoly : u.num ^ 2 = X * u.denom ^ 2 :=
+    FaithfulSMul.algebraMap_injective (ZMod 2)[X] K heq
+  have hnum_ne : u.num ≠ 0 := by
+    intro h0
+    rw [h0, zero_pow (by decide)] at hpoly
+    have hmul0 := mul_eq_zero.mp hpoly.symm
+    rcases hmul0 with hX | hd2
+    · exact X_ne_zero hX
+    · rw [sq, mul_self_eq_zero] at hd2
+      exact hden hd2
+  have hdeg := congrArg natDegree hpoly
+  rw [natDegree_pow, natDegree_mul X_ne_zero (pow_ne_zero 2 hden),
+    natDegree_X, natDegree_pow] at hdeg
+  omega
 
-abbrev L : Type := AdjoinRoot q
+private lemma minP_irreducible : Irreducible minP := by
+  refine irreducible_iff.mpr ⟨fun hunit => ?_, fun a b hab => ?_⟩
+  · have h0 := natDegree_eq_zero_of_isUnit hunit
+    rw [minP_natDegree] at h0
+    omega
+  · have ha0 : a ≠ 0 := fun h => by rw [h, zero_mul] at hab; exact minP_ne_zero hab
+    have hb0 : b ≠ 0 := fun h => by rw [h, mul_zero] at hab; exact minP_ne_zero hab
+    have hdeg := congrArg natDegree hab
+    rw [minP_natDegree, natDegree_mul ha0 hb0] at hdeg
+    have hcases : a.natDegree = 0 ∨ b.natDegree = 0 ∨ (a.natDegree = 1 ∧ b.natDegree = 1) := by
+      omega
+    rcases hcases with ha | hb | ⟨ha1, _⟩
+    · exact Or.inl (isUnit_iff_degree_eq_zero.mpr
+        (le_antisymm (natDegree_eq_zero_iff_degree_le_zero.mp ha) (zero_le_degree_iff.mpr ha0)))
+    · exact Or.inr (isUnit_iff_degree_eq_zero.mpr
+        (le_antisymm (natDegree_eq_zero_iff_degree_le_zero.mp hb) (zero_le_degree_iff.mpr hb0)))
+    · exfalso
+      have hlc : a.coeff 1 ≠ 0 := by
+        rw [← ha1]
+        exact leadingCoeff_ne_zero.mpr ha0
+      let u : K := -(a.coeff 0) / a.coeff 1
+      have ha_eq : a = C (a.coeff 1) * X + C (a.coeff 0) :=
+        eq_X_add_C_of_natDegree_le_one ha1.le
+      have hu : a.eval u = 0 := by
+        rw [ha_eq, eval_add, eval_mul, eval_C, eval_X, eval_C]
+        dsimp [u]
+        field_simp [hlc]
+        ring
+      apply no_root_minP u
+      rw [hab, eval_mul, hu, zero_mul]
 
-lemma two_eq_zero : (2 : L) = 0 := by
-  have h : algebraMap (ZMod 2) L 2 = 2 := map_ofNat _ 2
-  rw [← h, show (2 : ZMod 2) = 0 from rfl, map_zero]
+private instance : Fact (Irreducible minP) := ⟨minP_irreducible⟩
 
-lemma root_sq : (AdjoinRoot.root q) ^ 2 = algebraMap K L RatFunc.X := by
-  have h := AdjoinRoot.eval₂_root q
-  simp only [q, eval₂_sub, eval₂_pow, eval₂_X, eval₂_C] at h
-  rw [AdjoinRoot.algebraMap_eq]
-  linear_combination h
+abbrev L : Type := AdjoinRoot minP
 
-lemma algHom_eq_id (ψ : L →ₐ[K] L) : ψ = AlgHom.id K L := by
-  apply AdjoinRoot.algHom_ext
-  have h1 : (ψ (AdjoinRoot.root q)) ^ 2 = (AdjoinRoot.root q) ^ 2 := by
-    rw [← map_pow, root_sq, AlgHom.commutes]
-  have h2 : (ψ (AdjoinRoot.root q) - AdjoinRoot.root q) ^ 2 = 0 := by
-    linear_combination h1 - (AdjoinRoot.root q * (ψ (AdjoinRoot.root q) - AdjoinRoot.root q)) *
-      two_eq_zero
-  have h3 := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp h2
-  rw [AlgHom.id_apply]
-  exact sub_eq_zero.mp h3
+private lemma finrank_K_L : Module.finrank K L = 2 := by
+  rw [(AdjoinRoot.powerBasis minP_ne_zero).finrank, AdjoinRoot.powerBasis_dim, minP_natDegree]
 
-noncomputable abbrev φ : CommRingCat.of K ⟶ CommRingCat.of L := CommRingCat.ofHom (algebraMap K L)
+private lemma two_eq_zero_L : (2 : L) = 0 := by
+  have h11 : (1 + 1 : ZMod 2) = 0 := by decide
+  have hK : (1 + 1 : K) = 0 := by
+    have h := congrArg (algebraMap (ZMod 2) K) h11
+    simpa [map_add, map_one, map_zero] using h
+  have hL : (1 + 1 : L) = 0 := by
+    have h := congrArg (algebraMap K L) hK
+    simpa [map_add, map_one, map_zero] using h
+  rwa [one_add_one_eq_two] at hL
 
-instance : Module.Finite K L := (AdjoinRoot.powerBasis q_ne_zero).finite
+theorem disproof_main : ¬ (type_of% @OMA.S_mo_136038.main) := by
+  intro hmain
+  have : Module.Free K L := Module.Free.of_basis (AdjoinRoot.powerBasis minP_ne_zero).basis
+  have : Module.Finite K L := (AdjoinRoot.powerBasis minP_ne_zero).finite
+  have : Module.Flat K L := inferInstance
+  let X : Scheme.{0} := Spec (CommRingCat.of L)
+  let Y : Scheme.{0} := Spec (CommRingCat.of K)
+  let φ : CommRingCat.of K ⟶ CommRingCat.of L := CommRingCat.ofHom (algebraMap K L)
+  let f : X ⟶ Y := Spec.map φ
+  have hfin : IsFinite f :=
+    (IsFinite.SpecMap_iff φ).mpr (RingHom.finite_algebraMap.mpr inferInstance)
+  have hflat : Flat f :=
+    (@Flat.SpecMap_iff _ _ φ).mpr (RingHom.flat_algebraMap_iff.mpr inferInstance)
+  have hrank : ∀ y : Y, f.finrank y = 2 := by
+    intro y
+    change Scheme.Hom.finrank (Spec.map (CommRingCat.ofHom (algebraMap K L))) y = 2
+    rw [Scheme.Hom.finrank_SpecMap_algebraMap K L y,
+      Module.rankAtStalk_eq_finrank_of_free (R := K) (M := L)]
+    exact finrank_K_L
+  obtain ⟨σ, hσf, _, hgen⟩ := hmain X Y f hrank
+  have hcomp : Spec.homEquiv (σ ≫ f) = Spec.homEquiv f := congrArg Spec.homEquiv hσf
+  rw [Spec.homEquiv_apply, Spec.homEquiv_apply, Spec.preimage_comp] at hcomp
+  have hφ_map : Spec.preimage f = φ := Spec.homEquiv.right_inv φ
+  rw [hφ_map] at hcomp
+  let ψhom := Spec.preimage σ
+  let ψ : L →ₐ[K] L :=
+    { toRingHom := ψhom.hom
+      commutes' := fun c => by
+        have hc := congrArg (fun g : CommRingCat.of K ⟶ CommRingCat.of L => g.hom c) hcomp
+        exact hc }
+  let α : L := AdjoinRoot.root minP
+  have hα2 : α ^ 2 = algebraMap K L RatFunc.X := by
+    have haev := AdjoinRoot.eval₂_root minP
+    unfold minP at haev
+    rw [eval₂_sub, eval₂_pow, eval₂_X, eval₂_C, sub_eq_zero] at haev
+    exact haev
+  have hψα2 : (ψ α) ^ 2 = α ^ 2 := by
+    rw [← map_pow, hα2, ψ.commutes, ← hα2]
+  have hsq : (ψ α - α) ^ 2 = 0 := by
+    calc
+      (ψ α - α) ^ 2 = (ψ α) ^ 2 - 2 * (ψ α) * α + α ^ 2 := by ring
+      _ = α ^ 2 - 0 * (ψ α) * α + α ^ 2 := by rw [hψα2, two_eq_zero_L]
+      _ = 2 * α ^ 2 := by ring
+      _ = 0 := by rw [two_eq_zero_L, zero_mul]
+  have hψα : ψ α = α := sub_eq_zero.mp (by rwa [sq, mul_self_eq_zero] at hsq)
+  have hψid : ψ = AlgHom.id K L := by
+    apply AdjoinRoot.algHom_ext
+    exact hψα
+  have hψhom_id : ψhom = 𝟙 (CommRingCat.of L) :=
+    CommRingCat.hom_ext (congrArg AlgHom.toRingHom hψid)
+  have hσid : σ = 𝟙 X := by
+    apply Spec.homEquiv.injective
+    rw [Spec.homEquiv_apply, Spec.homEquiv_apply, Spec.preimage_id]
+    exact hψhom_id
+  apply hgen
+  rw [hσid, Category.comp_id]
 
-lemma finrank_L : Module.finrank K L = 2 := by
-  rw [(AdjoinRoot.powerBasis q_ne_zero).finrank, AdjoinRoot.powerBasis_dim, q_natDegree]
+end MO136038Disproof
 
-instance : IsFinite (Spec.map φ) := by
-  rw [IsFinite.SpecMap_iff, CommRingCat.hom_ofHom, RingHom.finite_algebraMap]
-  infer_instance
-
-instance : Flat (Spec.map φ) := by
-  rw [Flat.SpecMap_iff, CommRingCat.hom_ofHom, RingHom.flat_algebraMap_iff]
-  infer_instance
-
-lemma rank_two (y : Spec (CommRingCat.of K)) : (Spec.map φ).finrank y = 2 := by
-  rw [Scheme.Hom.finrank_SpecMap_algebraMap K L y, Module.rankAtStalk_eq_finrank_of_free,
-    finrank_L]
-  rfl
-
-lemma only_id (σ : Spec (CommRingCat.of L) ⟶ Spec (CommRingCat.of L))
-    (hσ : σ ≫ Spec.map φ = Spec.map φ) : σ = 𝟙 _ := by
-  obtain ⟨ψ, rfl⟩ : ∃ ψ, Spec.map ψ = σ := ⟨Spec.preimage σ, Spec.map_preimage σ⟩
-  rw [← Spec.map_comp] at hσ
-  have hψ : φ ≫ ψ = φ := Spec.map_injective hσ
-  have hcomm : ∀ r : K, ψ.hom (algebraMap K L r) = algebraMap K L r := by
-    intro r
-    have := congrArg (fun g : CommRingCat.of K ⟶ CommRingCat.of L => g.hom r) hψ
-    simpa using this
-  let ψa : L →ₐ[K] L := { ψ.hom with commutes' := hcomm }
-  have hid := algHom_eq_id ψa
-  have hψ1 : ψ = 𝟙 _ := by
-    apply CommRingCat.hom_ext
-    apply RingHom.ext
-    intro x
-    have := congrArg (fun g : L →ₐ[K] L => g x) hid
-    simpa [ψa] using this
-  rw [hψ1, Spec.map_id]
-
-end OMA.P_mo_136038
-
-open AlgebraicGeometry CategoryTheory OMA.P_mo_136038 in
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_136038.main) := by
-  intro h
-  obtain ⟨σ, hσf, -, hne⟩ :=
-    h (Spec (CommRingCat.of L)) (Spec (CommRingCat.of K)) (Spec.map φ) rank_two
-  rw [only_id σ hσf, Category.comp_id] at hne
-  exact hne rfl
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_136038.main) := MO136038Disproof.disproof_main
