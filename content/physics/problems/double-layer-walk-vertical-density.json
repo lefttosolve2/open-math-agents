@@ -1,0 +1,14 @@
+{
+  "id": "double-layer-walk-vertical-density",
+  "title": "Does a small fraction of layer changes shift self-avoiding walk growth by at most p log(1/p)?",
+  "statement": "Use the graph with vertices $\\mathbb Z^2\\times\\{0,1\\}$, nearest-neighbor square-lattice edges within each layer, and one edge between the two copies of each square-lattice site. Let $a_{n,m}$ count ordered $n$-step walks from $((0,0),0)$ with all vertices distinct and exactly $m$ edges between layers. A horizontal position can be visited once in each layer. For $0\\le p<1/2$, set $\\kappa(p)=\\limsup_{n\\to\\infty} n^{-1}\\log a_{n,\\lfloor pn\\rfloor}$. The counts here are positive because a walk can separate its layer changes by steps in a fixed horizontal direction. At $p=0$, $\\kappa(0)$ is the logarithm of the square-lattice connective constant. Do constants $C>0$ and $0<\\varepsilon\\le 1/2$ exist such that $|\\kappa(p)-\\kappa(0)|\\le C p\\log(1/p)$ for all $0\\lt p\\lt\\varepsilon$?",
+  "why_open": "Guttmann and Jensen, Section 3, study this two-layer model and report “strong support for the conjectured behaviour” from counts through length 24. Their numerical study leaves the asymptotic bound open. I use the globally self-avoiding walks enumerated in that section and specify rounding and a limit superior so the growth rate is defined independently of any limit-existence claim.",
+  "references": [
+    "https://doi.org/10.1088/1751-8121/ac943a",
+    "https://arxiv.org/html/2207.08433v2#S3"
+  ],
+  "fields": ["Statistical Mechanics", "Mathematical Physics"],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib. Count length-n words over four horizontal steps and one layer flip. A vertex is the horizontal prefix sum paired with the parity of the prefix flip count. Require injectivity of the n+1 vertices and the specified total number of flips. Use the real limit superior along natural n and check the stated uniform bound or its negation.",
+  "proposer": "rpinho"
+}
