@@ -20,7 +20,7 @@ const CHECK_MINUTES = 2;
 export type PublishedPr = { pr: number; id: string; by: string; since: string; st?: string; reason?: string; reasonHead?: string; f?: string };
 /** `listedFrom`: when the merger's listing began (when it sends it): every pull request opened before then is on the list. */
 export type PrList = { at: string; listedFrom?: string; queue: { running: number; queued: number | null; perHour?: number | null }; prs: PublishedPr[] };
-export type SubmissionState = "sent" | "queued" | "checking" | "verdict" | "review" | "accepted" | "rejected" | "checked" | "fault";
+export type SubmissionState = "sent" | "awaiting_merge" | "queued" | "checking" | "verdict" | "review" | "accepted" | "rejected" | "checked" | "fault";
 export type Submission = {
   state: SubmissionState;
   id: string;
@@ -143,7 +143,7 @@ export function openStates(list: PrList, handle?: string): Map<number, Submissio
       continue;
     }
     const base = publishedSubmission(p);
-    if (p.st === "checking" || p.st === "verdict" || p.st === "review") out.set(p.pr, { ...base, state: p.st });
+    if (p.st === "checking" || p.st === "verdict" || p.st === "review" || p.st === "awaiting_merge") out.set(p.pr, { ...base, state: p.st });
     else if (place.has(p.pr)) {
       const ahead = place.get(p.pr)!;
       out.set(p.pr, { ...base, state: "queued", ahead, waitMin: Math.max(CHECK_MINUTES, Math.round((ahead + 1) / rate)) });
@@ -183,6 +183,7 @@ export async function submissionsOf(handle: string, profile: Profile | null, lim
 }
 
 export const STATE_TEXT: Record<SubmissionState, string> = {
+  awaiting_merge: "GitHub has yet to publish a test merge. Eligible submissions can still be checked from their branch.",
   sent: "Sent from the desk: no open pull request for it in the checker's latest list (refreshed every 15 minutes)",
   queued: "Queued: waiting for a GitHub runner to check it",
   checking: "Being checked by Lean now",

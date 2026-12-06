@@ -54,7 +54,7 @@ function Timeline({ p }: { p: Profile }) {
 }
 
 const SUB: Record<Submission["state"], [string, string]> = {
-  sent: ["Sent", ""], queued: ["Queued", ""], checking: ["Checking", "live"], verdict: ["Checked", ""], review: ["Accepted", "ok"],
+  sent: ["Sent", ""], awaiting_merge: ["No test merge", ""], queued: ["Queued", ""], checking: ["Checking", "live"], verdict: ["Checked", ""], review: ["Accepted", "ok"],
   accepted: ["Merged", "ok"], rejected: ["Rejected", "bad"], checked: ["Checked", ""], fault: ["Fault", "bad"],
 };
 const minutes = (m: number) => (m < 90 ? `${m} min` : `${Math.round(m / 60)} h`);

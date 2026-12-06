@@ -3,6 +3,7 @@ import json
 import os
 import re
 import sys
+import time
 from pathlib import Path
 
 
@@ -20,6 +21,28 @@ def matching_checks(path, heads):
         if title and title[1] in heads and (not heads[title[1]] or fields[1] == heads[title[1]]):
             matched.add(title[1])
     return matched
+
+
+def heads_without_merge_ref(path, heads):
+    # The batch verdict poller already reads these refs from GitHub. Reuse
+    # a fresh listing and require positive evidence for the exact head.
+    matching_heads = set()
+    with_merge_ref = set()
+    try:
+        with path.open() as listing:
+            if time.time() - os.fstat(listing.fileno()).st_mtime > 600:
+                return set()
+            for line in listing:
+                ref = re.fullmatch(r"([0-9a-f]{40})\trefs/pull/([0-9]+)/(head|merge)\n?", line)
+                if not ref or ref[2] not in heads:
+                    continue
+                if ref[3] == "merge":
+                    with_merge_ref.add(ref[2])
+                elif ref[1] == heads[ref[2]]:
+                    matching_heads.add(ref[2])
+    except OSError:
+        return set()
+    return matching_heads - with_merge_ref
 
 
 def write_reasons(root, heads, current):
@@ -76,6 +99,7 @@ def publish_flags(root, listing):
     write_reasons(root, heads, current)
     write_flags("st_checking.json", matching_checks(root / "prev_inprog.tsv", heads))
     write_flags("st_verdict.json", matching_checks(root / "queue.tsv", heads))
+    write_flags("st_awaiting_merge.json", heads_without_merge_ref(root / "batchv/refs.txt", heads))
 
 
 if __name__ == "__main__":
