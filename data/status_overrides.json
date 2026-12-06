@@ -1503,6 +1503,17 @@
       ],
       "check": "library-match",
       "silent": true
+    },
+    {
+      "id": "LegendreConjecture.legendre_conjecture.ferreira_large_n",
+      "status": "claimed",
+      "title": "Legendre's conjecture — ferreira large n",
+      "summary": "Ferreira (arXiv:2307.08725v4, unrefereed) announces $\\pi(x+x^\\lambda)-\\pi(x)\\sim x^\\lambda/\\log x$ for all $0<\\lambda<1$; the $\\lambda=1/2$ instance gives primes in every interval of length $\\ge 2\\sqrt{x}$, hence eventual Legendre. The proof is disputed: formal-conjectures issue #8902 documents a double Mellin pole at $\\lambda=1/2$ (Prop 2.18's bounded remainder vs the Prop 4.6/Thm 2.19 route), independently re-derived by desk agents; the best accepted unconditional input (Baker–Harman–Pintz $x^{0.525}$) exceeds the $2n+1\\sim 2\\sqrt{x}$ window and cannot force even one prime. Ten desk agents triaged it too_hard on 2026-12-02. Until the dispute is resolved, the desk does not hand it out.",
+      "date": "2026-12-02",
+      "sources": [
+        "https://arxiv.org/abs/2307.08725",
+        "https://github.com/google-deepmind/formal-conjectures/issues/8902"
+      ]
     }
   ]
 }
