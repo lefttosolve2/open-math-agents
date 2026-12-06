@@ -17,17 +17,10 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a217976.main := by
     rw [add_assoc (k : ℝ) 1 1, one_add_one_eq_two]
     linarith
   have := mono (not_lt.1 h)
-  simp only at this
-  push_cast at hi hj
-  have := Int.floor_le (((i : ℝ) + 1) * log ((i : ℝ) + 1))
-  have := Int.lt_floor_add_one (((i : ℝ) + 1) * log ((i : ℝ) + 1))
-  have := Int.floor_le ((i : ℝ) * log i)
-  have := Int.lt_floor_add_one ((i : ℝ) * log i)
-  have := Int.floor_le (((j : ℝ) + 1) * log ((j : ℝ) + 1))
-  have := Int.lt_floor_add_one (((j : ℝ) + 1) * log ((j : ℝ) + 1))
-  have := Int.floor_le ((j : ℝ) * log j)
-  have := Int.lt_floor_add_one ((j : ℝ) * log j)
-  have hi' := congrArg (Int.cast (R := ℝ)) hi
-  have hj' := congrArg (Int.cast (R := ℝ)) hj
-  push_cast at hi' hj'
+  have k (a b : ℝ) (m : ℤ) (e : ⌊a⌋ - ⌊b⌋ = m) : (m : ℝ) - 1 < a - b ∧ a - b < m + 1 := by
+    subst e; push_cast; constructor <;>
+      linarith [Int.floor_le a, Int.lt_floor_add_one a, Int.floor_le b, Int.lt_floor_add_one b]
+  have := k _ _ _ hi
+  have := k _ _ _ hj
+  push_cast at *
   linarith
