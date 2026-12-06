@@ -10,3 +10,5 @@ theorem OMA.solution : OMA.R_Erdos396_erdos_396_R2_H2_R1_H2_R1_H2_R1_H2_R3.H1 :=
     _ ≤ 2 * n := Nat.mul_le_mul_left 2 h
 
 -- retrigger check post-merge
+
+-- retrigger check 2026-12-06
