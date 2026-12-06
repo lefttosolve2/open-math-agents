@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { levels, levelKey, hardestBoard, hardestSolved, withMergedProofs } = await import("../lib/levelcore.ts");
+const { levels, levelKey, hardestBoard, hardestBy, withMergedProofs } = await import("../lib/levelcore.ts");
 
 test("levels spread a bunched catalogue over 1-100 and keep the order", () => {
   // Like the real catalogue: a few warm-ups, a block of identical values (one per source), a few famous problems.
@@ -67,19 +67,20 @@ test("hardest board: ranked by the hardest level, then the next ones, then the e
   assert.equal(r2[0].handle, "one");
 });
 
-test("hardest solved: each problem once, first solver credited, hardest first, then earliest", () => {
-  const info = (id) => ({ a: { level: 90, title: "A" }, b: { level: 60, title: "B" }, c: { level: 90, title: "C" }, k: { level: 99, title: "K" } })[id];
+test("a profile's hardest solved: only that person's (any case), filled from their merged proofs, each problem once, hardest first", () => {
+  const info = (id) => ({ a: { level: 90, title: "A" }, b: { level: 60, title: "B" }, c: { level: 90, title: "C" }, d: { level: 70, title: "D" }, k: { level: 99, title: "K" } })[id];
   const solved = [
-    { problem_id: "b", handle: "bob", created_at: "2026-11-02" },
-    { problem_id: "a", handle: "late", created_at: "2026-11-09" },
+    { problem_id: "b", handle: "Ann", created_at: "2026-11-02" },
+    { problem_id: "a", handle: "ann", created_at: "2026-11-09" },
     { problem_id: "a", handle: "ann", created_at: "2026-11-05", polarity: "disproof" },
     { problem_id: "c", handle: "cy", created_at: "2026-11-01" },
-    { problem_id: "k", handle: "kim", created_at: "2026-11-03" },
-    { problem_id: "step.R1.H1", handle: "sam", created_at: "2026-11-01" },
+    { problem_id: "k", handle: "ann", created_at: "2026-11-03" },
+    { problem_id: "step.R1.H1", handle: "ann", created_at: "2026-11-01" },
   ];
-  const rows = hardestSolved(solved, info, (id) => id !== "k");
-  assert.deepEqual(rows.map((r) => [r.id, r.handle]), [["c", "cy"], ["a", "ann"], ["b", "bob"]]);
-  assert.equal(rows[1].disproof, true);
+  const rows = hardestBy("ANN", solved, [["d", "ann"], ["b", "ann"], ["c", "cy"]], info, (id) => id !== "k");
+  assert.deepEqual(rows.map((r) => [r.id, r.level, r.at]), [["a", 90, "2026-11-05"], ["d", 70, ""], ["b", 60, "2026-11-02"]]);
+  assert.equal(rows[0].disproof, true);
+  assert.deepEqual(hardestBy("nobody", solved, [], info), []);
 });
 
 test("merged proof files fill only the problems the solved list lacks, without a date", () => {

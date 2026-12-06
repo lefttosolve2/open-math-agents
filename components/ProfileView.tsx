@@ -16,6 +16,7 @@ import { ago } from "@/lib/time";
 import { uniFor } from "@/lib/universities";
 import { uniTally } from "@/lib/unicore";
 import BestResult from "@/components/BestResult";
+import HardestTable, { hardestOf } from "@/components/HardestSolved";
 import { bestResult, type Solve } from "@/lib/bestresult";
 import { submissionMeaning, type Submission, type PrList } from "@/lib/submissions";
 
@@ -146,6 +147,8 @@ export type ProfileViewProps = {
   subs: { items: Submission[]; list: PrList | null; now: { waiting: number; minutes: number } | null };
 };
 
+const HARDEST_SHOWN = 5;
+
 /** The contributor page (app/a/[handle]/page.tsx) from its data, so it can also be drawn from other data. */
 export default function ProfileView({ h, p, board, records, stepParent, supporter, subs, pages = {} }: ProfileViewProps) {
   const prob = (id: string) => getProblem(id);
@@ -191,6 +194,8 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
       disproof: s.polarity === "disproof", proposed: u?.direct ? { by: u.people.join(" and "), mark: u.uni.mark, short: u.uni.short, name: u.uni.name, slug: u.uni.slug } : null };
   });
   const best = bestResult(solves);
+  // Their hardest solved problems, ranked by level: the top rows here, all of them on /a/<handle>/hardest.
+  const hardest = hardestOf(h, records);
   const summary = !active ? "No activity yet on this site."
     : proofs.length
       ? `${proofs.length} Lean proof${proofs.length > 1 ? "s" : ""}${mainField ? `, mostly in ${mainField},` : ""} between ${utc(proofs[0].created_at)} and ${utc(proofs[proofs.length - 1].created_at)}, each one passed the Lean checker: ${outcomeSummary(outcomeCounts(proofs.map((s) => prob(s.problem_id)?.kind), proofs.map((s) => s.problem_id)))}.`
@@ -210,6 +215,7 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
             <h1>@{h} <SupporterBadge s={supporter} /></h1>
             {active && (
               <nav className="section-links" aria-label="Profile sections">
+                {hardest.length > 0 && <a className="btn" href="#hardest">Hardest</a>}
                 <a className="btn" href="#proofs">Proofs</a>
                 <a className="btn" href="#activity">Activity</a>
                 <a className="btn" href="#footprint">Footprint</a>
@@ -245,6 +251,13 @@ export default function ProfileView({ h, p, board, records, stepParent, supporte
       </section>
 
       {active && best && <BestResult best={best} marks={unis.map(({ uni }) => uni)} url={url} />}
+
+      {hardest.length > 0 && (
+        <section id="hardest" style={{ marginTop: 18 }}>
+          <div className="h2"><h2>Hardest solved</h2><span>by level · <Link href={`/a/${encodeURIComponent(h)}/hardest`}>all {hardest.length} →</Link></span></div>
+          <HardestTable rows={hardest.slice(0, HARDEST_SHOWN)} />
+        </section>
+      )}
 
       {active && <ProfileBadges badges={badges} handle={h} />}
 

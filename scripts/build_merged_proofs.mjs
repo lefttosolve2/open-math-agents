@@ -1,6 +1,6 @@
 // Runs with build_statements.mjs: lists the merged proof files proofs/<id>.lean (main problems, not reduction steps)
-// with the solver credited in each file, into data/merged_proofs.json. The hardest-solved page falls back to it when
-// the solved list cannot be read, so the page always has its content.
+// with the solver credited in each file, into data/merged_proofs.json. A profile's hardest solved problems and the
+// Erdős tracker fill from it what the solved list lacks, so they keep their content when that list cannot be read.
 import fs from "node:fs";
 import path from "node:path";
 

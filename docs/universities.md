@@ -8,11 +8,11 @@ Problems that professors posed now carry their university, and a solve carries t
 |---|---|---|
 | Problem card | Title, tags, difficulty | A professor's problem adds the university mark and "Proposed by <professor>, <university>". Collections stay as they are. |
 | Problem page | Title, badges, statement | The same line under the badges. The name links the professor's page, then the paper. "Open to anyone. A checked proof here is credited by name." |
-| Profile | Per-day chart; a separate "Post your results" card | One "Best result" block at the top: university marks, the most notable solve, one "Post on X" button. The chart is unchanged. |
+| Profile | Per-day chart; a separate "Post your results" card | One "Best result" block at the top: university marks, the most notable solve, one "Post on X" button. Under it, "Hardest solved": their top 5 by level. The chart is unchanged. |
 | Solved problem page | Result section | The solver's "Best result" block, with "Post on X". |
 | `/universities` (new) | None | "Open problems by universities": each university with its problems, solves and professors. |
 | `/universities/<slug>` (new) | None | One university: its professors and problems, filtered by status and professor. |
-| `/solved/hardest` (new) | None | Every problem with a merged proof, ranked by difficulty level, with solver and date. |
+| `/a/<handle>/hardest` (new) | None | One person's solved problems, ranked by level: result, problem, level, date. |
 | `/erdos` (new) | None | The Erdős tracker: open count, next milestone, solved lines that only go up, latest solves, progress by prize and topic. |
 | Catalogue | None | 30 problems that professors stated in public arXiv papers, from 18 universities. |
 | Problem proposals | Three outside approvals | A login in `.github/trusted-proposers` approves its own problem proposals. Objections still block. |
