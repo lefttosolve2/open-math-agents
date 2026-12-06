@@ -1,56 +1,62 @@
 import OMAStatements.S_mo_123348
 import Mathlib
 
-namespace OMA.Aux_mo_123348
-open Polynomial
+/-!
+Counterexample: `R = ℂ[X]`, `I = (X)`, `0 → R --(X·)--> R → R/I → 0`. After `⊗ R/I` the map `X·`
+becomes zero on `R ⊗ R/I ≅ R/I ≠ 0`, so it is not injective. Joint work of MELBKIMT and Claude.
+-/
 
-noncomputable abbrev K := AlgebraicClosure ℚ
+namespace OMA.P_mo_123348
 
-theorem key : ¬ (∀ (k : Type) [Field k] [IsAlgClosed k]
-    (R : Type) [CommRing R] [IsDomain R] [Algebra k R] [Algebra.FiniteType k R]
-    (I : Ideal R) [I.IsPrime]
-    (A B C : Type)
-    [AddCommGroup A] [Module R A] [Module.Finite R A]
-    [AddCommGroup B] [Module R B] [Module.Finite R B]
-    [AddCommGroup C] [Module R C] [Module (R ⧸ I) C] [IsScalarTower R (R ⧸ I) C]
-    [Module.Finite (R ⧸ I) C] [Module.Projective (R ⧸ I) C]
-    (f : A →ₗ[R] B) (g : B →ₗ[R] C),
-    Function.Injective f → Function.Exact f g → Function.Surjective g →
-    Function.Injective (f.rTensor (R ⧸ I))) := by
+open Polynomial TensorProduct
+
+noncomputable abbrev R : Type := ℂ[X]
+
+noncomputable abbrev I : Ideal R := Ideal.span {(X : ℂ[X])}
+
+instance instPrimeI : I.IsPrime := (Ideal.span_singleton_prime X_ne_zero).mpr prime_X
+
+noncomputable def f : R →ₗ[R] R := LinearMap.mulLeft R (X : ℂ[X])
+
+noncomputable def g : R →ₗ[R] R ⧸ I := Submodule.mkQ I
+
+lemma f_apply (a : R) : f a = X * a := rfl
+
+lemma f_inj : Function.Injective f := by
+  intro a b h
+  rw [f_apply, f_apply] at h
+  exact mul_left_cancel₀ X_ne_zero h
+
+lemma g_surj : Function.Surjective g := Submodule.mkQ_surjective I
+
+lemma fg_exact : Function.Exact f g := by
+  intro y
+  constructor
+  · intro hy
+    have hy' : y ∈ I := (Submodule.Quotient.mk_eq_zero I).1 hy
+    obtain ⟨a, ha⟩ := Ideal.mem_span_singleton'.1 hy'
+    exact ⟨a, by rw [f_apply, mul_comm, ha]⟩
+  · rintro ⟨a, rfl⟩
+    show Submodule.Quotient.mk (f a) = 0
+    rw [Submodule.Quotient.mk_eq_zero, f_apply]
+    exact Ideal.mul_mem_right a I (Ideal.mem_span_singleton_self X)
+
+lemma not_inj : ¬ Function.Injective (f.rTensor (R ⧸ I)) := by
   intro h
-  let R := K[X]
-  let I : Ideal R := Ideal.span {(X : K[X])}
-  haveI : I.IsPrime := (Ideal.span_singleton_prime (Polynomial.X_ne_zero)).2 Polynomial.prime_X
-  let f : R →ₗ[R] R := LinearMap.mulLeft R (X : K[X])
-  let g : R →ₗ[R] (R ⧸ I) := (Ideal.Quotient.mkₐ R I).toLinearMap
-  have hf : Function.Injective f := by
-    intro a b hab
-    exact mul_left_cancel₀ Polynomial.X_ne_zero hab
-  have hex : Function.Exact f g := by
-    intro y
-    simp only [g, f, AlgHom.toLinearMap_apply, Ideal.Quotient.mkₐ_eq_mk, Ideal.Quotient.eq_zero_iff_mem, LinearMap.mulLeft_apply, LinearMap.mem_range]
-    rw [Ideal.mem_span_singleton']
-    constructor
-    · rintro ⟨a, ha⟩
-      exact ⟨a, by simpa [f, mul_comm] using ha⟩
-    · rintro ⟨a, ha⟩
-      exact ⟨a, by simpa [f, mul_comm] using ha⟩
-  have hg : Function.Surjective g := Ideal.Quotient.mk_surjective
-  have := h K R I R R (R ⧸ I) f g hf hex hg
-  have h1 : f.rTensor (R ⧸ I) (1 ⊗ₜ[R] 1) = 0 := by
-    simp only [LinearMap.rTensor_tmul, f, LinearMap.mulLeft_apply, mul_one]
-    rw [← mul_one (X : K[X]), ← smul_eq_mul, TensorProduct.smul_tmul]
-    have : (X : K[X]) • (1 : R ⧸ I) = 0 := by
-      have hm : (Ideal.Quotient.mk I (X : K[X])) = 0 :=
-        (Ideal.Quotient.eq_zero_iff_mem).2 (Ideal.subset_span rfl)
-      first
-        | (rw [← mul_one ((X : K[X]) • (1 : R ⧸ I)), smul_mul_assoc, one_mul]; exact hm)
-        | (show Ideal.Quotient.mk I (X : K[X]) * 1 = 0; rw [hm, zero_mul])
-        | simpa [Algebra.smul_def] using hm
-    rw [this]; simp
-  have h2 := this (h1.trans (map_zero _).symm)
+  have h1 : f.rTensor (R ⧸ I) ((1 : R) ⊗ₜ[R] (Submodule.Quotient.mk (1 : R) : R ⧸ I)) = 0 := by
+    rw [LinearMap.rTensor_tmul, f_apply, ← smul_eq_mul, TensorProduct.smul_tmul,
+      ← Submodule.Quotient.mk_smul, smul_eq_mul, mul_one,
+      (Submodule.Quotient.mk_eq_zero I).2 (Ideal.mem_span_singleton_self X),
+      TensorProduct.tmul_zero]
+  have h2 : ((1 : R) ⊗ₜ[R] (Submodule.Quotient.mk (1 : R) : R ⧸ I)) = 0 :=
+    h (by rw [h1, map_zero])
   have h3 := congrArg (TensorProduct.lid R (R ⧸ I)) h2
-  simp at h3
-end OMA.Aux_mo_123348
+  rw [TensorProduct.lid_tmul, map_zero, one_smul, Submodule.Quotient.mk_eq_zero] at h3
+  exact (Ideal.ne_top_iff_one I).1 instPrimeI.ne_top h3
 
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_123348.main) := OMA.Aux_mo_123348.key
+end OMA.P_mo_123348
+
+open OMA.P_mo_123348 in
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_123348.main) := by
+  intro h
+  exact not_inj (h ℂ R I R R (R ⧸ I) f g f_inj fg_exact g_surj)
