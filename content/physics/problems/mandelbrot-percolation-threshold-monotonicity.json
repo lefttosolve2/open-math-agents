@@ -1,0 +1,18 @@
+{
+  "id": "mandelbrot-percolation-threshold-monotonicity",
+  "title": "Is the critical probability of planar Mandelbrot percolation nonincreasing in the subdivision size?",
+  "statement": "Start with the closed unit square. For an integer $N\\ge 2$, divide every retained square into an $N\\times N$ grid of closed child squares. At each level retain each child of a retained parent independently with probability $p\\in[0,1]$. Write $F_n$ for the union of squares retained at level $n$, with $F_0=[0,1]^2$, and $F=\\bigcap_{n\\ge 0}F_n$. A left-to-right crossing means a connected subset of $F$ meeting both vertical sides of the unit square. Let $p_c(N)$ be the infimum of the $p\\in[0,1]$ for which this event has positive probability.\n\nIs $p_c(M)\\le p_c(N)$ for every pair of integers $2\\le N\\le M$?\n\nEquivalently, use the following finite probabilities to define the same threshold. Assign independent Bernoulli($p$) marks to every potential child through depth $n$. A level-$n$ square is present if every mark on its line of descent is 1. Let $q_n(N,p)$ be the probability that a chain of present level-$n$ squares joins the left and right sides, with consecutive closed squares allowed to meet along an edge or at a corner. This is a finite sum over subsets $S$ of the $T=\\sum_{k=1}^n N^{2k}$ marked squares, using weight $p^{|S|}(1-p)^{T-|S|}$ when the induced configuration crosses. Then $p_c(N)=\\inf\\{p\\in[0,1]:\\inf_{n\\ge 0}q_n(N,p)>0\\}$. The crossing events decrease with $n$. If every level crosses, the finite collections of crossing components form a finitely branching tree under containment. A nested sequence of crossing components has a connected intersection meeting both sides.",
+  "why_open": "In Section 2 of Recent Progress on Fractal Percolation, Kolossváry and Troscheit write that “there is no formal proof of the widely believed monotonicity property” except in special cases. Orzechowski gives the case $p_c(N^2)\\le p_c(N)$ in Chapter 5 of his thesis. Don gives rigorous numerical bounds for $N=2,3,4$.",
+  "references": [
+    "https://arxiv.org/html/2508.08150v1#S2",
+    "https://research-repository.st-andrews.ac.uk/bitstream/handle/10023/13907/MarkOrzechowskiPhDThesis.pdf#page=122",
+    "https://doi.org/10.1002/rsa.20566"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Check a Lean 4 and Mathlib proof of the inequality for all integers 2 ≤ N ≤ M or a proof of the strict reverse inequality for a specific pair. The reviewed statement can use finite sums over marked squares, reachability in the graph of intersecting closed squares, and real infima for the limiting probability and threshold.",
+  "proposer": "rpinho"
+}
