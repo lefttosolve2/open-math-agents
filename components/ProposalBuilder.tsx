@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { checkProposal, PHYSICS_FIELDS, VERIFY, VERIFY_KINDS, LIMITS, MAX_BYTES, PROPOSAL_PR_PREFIX, type Verify } from "@/lib/physics-core";
 import { newProposalUrl, PHYSICS_DIR } from "@/lib/physics-links";
 
@@ -97,20 +97,51 @@ function Counter({ value, k }: { value: string; k: keyof typeof LIMITS }) {
 export default function ProposalBuilder({ knownIds = [], knownTitles = [] }: { knownIds?: string[]; knownTitles?: string[] }) {
   const [d, setD] = useState<Draft>(EMPTY);
   const [loaded, setLoaded] = useState(false);
+  const previousDraft = useRef(EMPTY);
   const [copied, setCopied] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
   const [preview, setPreview] = useState(false);
 
+  const saved = useRef<string | null>(null);
+  const [saveError, setSaveError] = useState<"conflict" | "storage" | null>(null);
+
   useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setD(restore(JSON.parse(raw)));
-    } catch { /* private window or blocked storage: start empty */ }
+      if (raw) {
+        previousDraft.current = restore(JSON.parse(raw));
+        setD(previousDraft.current);
+      }
+      saved.current = raw;
+    } catch { setSaveError("storage"); }
+
     setLoaded(true);
+    const changed = (e: StorageEvent) => {
+      if ((e.key === KEY || e.key === null) && e.storageArea === localStorage &&
+          localStorage.getItem(KEY) !== saved.current) setSaveError("conflict");
+    };
+    window.addEventListener("storage", changed);
+    return () => window.removeEventListener("storage", changed);
   }, []);
+
+  function saveDraft(draft: Draft, replace = false) {
+    try {
+      // The storage event may arrive after this edit. Check again before writing.
+      if (!replace && localStorage.getItem(KEY) !== saved.current) {
+        setSaveError("conflict");
+        return;
+      }
+      const raw = JSON.stringify(draft);
+      localStorage.setItem(KEY, raw);
+      saved.current = raw;
+      setSaveError(null);
+    } catch { setSaveError("storage"); }
+  }
+
   useEffect(() => {
-    if (!loaded) return;
-    try { localStorage.setItem(KEY, JSON.stringify(d)); } catch { /* not saved: fine */ }
+    if (!loaded || d === previousDraft.current) return;
+    previousDraft.current = d;
+    saveDraft(d);
   }, [d, loaded]);
 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setD((x) => {
@@ -140,6 +171,16 @@ export default function ProposalBuilder({ knownIds = [], knownTitles = [] }: { k
   return (
     <form className="pb" onSubmit={(e) => e.preventDefault()} aria-describedby="pb-help">
       <p id="pb-help" className="pb-help">Everything stays in this browser until you press &quot;Open on GitHub&quot;. Math: <code>$…$</code> inline, <code>$$…$$</code> displayed.</p>
+
+      {saveError === "conflict" && (
+        <div role="alert">
+          <p>The saved draft changed outside this tab. Autosave paused. Copy any edits you want to keep before reloading the saved draft.</p>
+          <button type="button" className="btn" onClick={() => {
+            if (confirm("Replace the saved draft with this tab’s version?")) saveDraft(d, true);
+          }}>Replace saved draft</button>
+        </div>
+      )}
+      {saveError === "storage" && <p role="alert">Couldn’t save this draft in your browser. Copy your edits before leaving.</p>}
 
       <label className="pb-l">Title <Counter value={d.title} k="title" />
         <input className="input" value={d.title} onChange={(e) => set("title", e.target.value)} placeholder="Short and precise; no claims of difficulty" />
