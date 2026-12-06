@@ -14,11 +14,7 @@ private lemma rf_succ (a : ℝ) (k : ℕ) : rf a (k + 1) = rf a k * (a + (k : �
   simp [rf, Finset.prod_range_succ]
 
 private lemma rf_pos {a : ℝ} (ha : 0 < a) (k : ℕ) : 0 < rf a k := by
-  induction k with
-  | zero => simp [rf_zero]
-  | succ k ih =>
-    rw [rf_succ]
-    exact mul_pos ih (by linarith [Nat.cast_nonneg (α := ℝ) k])
+  exact Finset.prod_pos fun i _ => add_pos_of_pos_of_nonneg ha (Nat.cast_nonneg i)
 
 private noncomputable def termT (a c μ : ℝ) (m k : ℕ) : ℝ :=
   rf a k * rf (a + μ) (m - k) / (rf c k * rf (c + μ) (m - k)) * (m.choose k : ℝ)
@@ -35,10 +31,6 @@ private lemma termT_nonneg {a c μ : ℝ} (ha : 0 < a) (hc : 0 < c) (hμ : 0 ≤
   have h4 : 0 < rf (c + μ) (m - k) := rf_pos (by linarith) (m - k)
   positivity
 
-private lemma succ_mul_choose (m k : ℕ) (hk : k ≤ m) :
-    (m + 1) * m.choose k = (m + 1).choose (k + 1) * (k + 1) := by
-  exact Nat.add_one_mul_choose_eq m k
-
 private lemma shift_right {a c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ) (m k : ℕ) (hk : k ≤ m) :
     termT a c μ (m + 1) k * (((m + 1 : ℕ) : ℝ) - (k : ℝ)) * (c + μ + ((m - k : ℕ) : ℝ)) =
       ((m + 1 : ℕ) : ℝ) * (a + μ + ((m - k : ℕ) : ℝ)) * termT a c μ m k := by
@@ -47,11 +39,7 @@ private lemma shift_right {a c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ) (m k : �
   have hcho : ((m + 1).choose k : ℝ) * (((m + 1 : ℕ) : ℝ) - (k : ℝ)) =
       ((m + 1 : ℕ) : ℝ) * (m.choose k : ℝ) := by
     have hnat : (m + 1).choose k * (m + 1 - k) = (m + 1) * m.choose k := by
-      have hsym1 : m.choose k = m.choose (m - k) := (Nat.choose_symm hk).symm
-      have hsym2 : (m + 1).choose k = (m + 1).choose (m + 1 - k) :=
-        (Nat.choose_symm (by omega)).symm
-      rw [hsym1, hsym2, hsub]
-      exact (succ_mul_choose m (m - k) (Nat.sub_le m k)).symm
+      simpa [Nat.mul_comm] using (Nat.choose_mul_succ_eq m k).symm
     have hcast : ((m + 1).choose k : ℝ) * ((m + 1 - k : ℕ) : ℝ) =
         ((m + 1 : ℕ) : ℝ) * (m.choose k : ℝ) := by exact_mod_cast hnat
     rw [Nat.cast_sub (by omega)] at hcast
@@ -61,10 +49,8 @@ private lemma shift_right {a c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ) (m k : �
   have hne2 : rf (c + μ) (m - k) ≠ 0 := ne_of_gt (rf_pos (by linarith) (m - k))
   have hne3 : c + μ + ((m - k : ℕ) : ℝ) ≠ 0 := by linarith [Nat.cast_nonneg (α := ℝ) (m - k)]
   field_simp [hne1, hne2, hne3]
-  have hmul : (((m + 1).choose k : ℝ) * (((m + 1 : ℕ) : ℝ) - (k : ℝ))) =
-      ((m + 1 : ℕ) : ℝ) * (m.choose k : ℝ) := hcho
   linear_combination
-    (rf a k * rf (a + μ) (m - k) * (a + μ + ((m - k : ℕ) : ℝ))) * hmul
+    (rf a k * rf (a + μ) (m - k) * (a + μ + ((m - k : ℕ) : ℝ))) * hcho
 
 private lemma shift_left {a c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ) (m k : ℕ) (hk : k ≤ m) :
     termT a c μ (m + 1) (k + 1) * ((k + 1 : ℕ) : ℝ) * (c + (k : ℝ)) =
@@ -73,8 +59,7 @@ private lemma shift_left {a c μ : ℝ} (hc : 0 < c) (hμ : 0 ≤ μ) (m k : ℕ
   have hsub : m + 1 - (k + 1) = m - k := by omega
   have hcho : ((m + 1).choose (k + 1) : ℝ) * ((k + 1 : ℕ) : ℝ) =
       ((m + 1 : ℕ) : ℝ) * (m.choose k : ℝ) := by
-    have hnat := succ_mul_choose m k hk
-    exact_mod_cast hnat.symm
+    exact_mod_cast (Nat.add_one_mul_choose_eq m k).symm
   rw [hsub, rf_succ a k, rf_succ c k]
   have hne1 : rf c k ≠ 0 := ne_of_gt (rf_pos hc k)
   have hne2 : rf (c + μ) (m - k) ≠ 0 := ne_of_gt (rf_pos (by linarith) (m - k))
