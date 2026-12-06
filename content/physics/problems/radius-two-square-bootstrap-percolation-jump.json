@@ -1,0 +1,14 @@
+{
+  "id": "radius-two-square-bootstrap-percolation-jump",
+  "title": "Does radius-two square bootstrap percolation fill the torus in a single jump?",
+  "statement": "Let $n \\ge 5$ and let $T_n=(\\mathbb Z/n\\mathbb Z)^2$. The neighbors of a site are its translates by the 24 nonzero offsets in $\\{-2,-1,0,1,2\\}^2$. The closure $[A]$ of a seed set $A$ is obtained by repeatedly adjoining all sites with at least 11 infected neighbors, leaving infected sites infected, until no further additions are possible.\n\nChoose a uniformly random ordering of the $n^2$ sites, let $A_t$ contain the first $t$ sites in that ordering, and let $\\tau$ be the smallest $t$ for which $[A_t]=T_n$. Does the closure immediately before this hitting time occupy a vanishing fraction of the torus in probability? That is, for every real $\\varepsilon>0$, is\n\n$$\\lim_{n\\to\\infty}\\Pr\\bigl(|[A_{\\tau-1}]|>\\varepsilon n^2\\bigr)=0?$$",
+  "why_open": "Hartarsky and Lichev, Section 1.4, ask in Question 2 which critical rules have vanishing closure density immediately before the hitting time. They conjecture this for a square-symmetric convex neighborhood at ‘any $s\\ge 1$ (as opposed to $s$ large enough)’. I propose the radius-two square case, with $K=[-1/\\sqrt 2,1/\\sqrt 2]^2$ and $s=2\\sqrt 2$. Equation (3) gives threshold 11: an open half-plane through the origin contains at least 10 of the offsets, with equality when its boundary is a coordinate axis. Theorem 1 treats sufficiently large scales. The paper's discussion of the eight-neighbor square rule uses radius one.",
+  "references": [
+    "https://doi.org/10.1007/s00493-026-00213-2",
+    "https://arxiv.org/html/2501.18976v2#Thmtheorem2.2"
+  ],
+  "fields": ["Statistical Mechanics"],
+  "verify": "lean",
+  "verify_note": "In Lean 4 with Mathlib, express the closure by iterating the finite monotone update n² times, average the indicated event over all site orderings, and prove the displayed convergence for every positive real ε or prove its negation.",
+  "proposer": "rpinho"
+}
