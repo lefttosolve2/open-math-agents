@@ -17,7 +17,6 @@ import Mathlib.Data.List.Perm.Basic
 
 section P62_Part_GallaiStructure
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -82,7 +81,6 @@ end P62_Part_GallaiStructure
 
 section P62_Part_ListColoring
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -98,19 +96,6 @@ def HasListColoringOn (S : Finset V) (L : V → Finset (Fin 5)) : Prop :=
 lemma hasListColoringOn_empty (L : V → Finset (Fin 5)) :
     HasListColoringOn G ∅ L := by
   refine ⟨fun _ => 0, ?_, ?_⟩ <;> simp
-
-lemma HasListColoringOn.mono_lists {S : Finset V}
-    {L M : V → Finset (Fin 5)} (h : HasListColoringOn G S L)
-    (hLM : ∀ v ∈ S, L v ⊆ M v) : HasListColoringOn G S M := by
-  obtain ⟨f, hf, hvalid⟩ := h
-  exact ⟨f, fun v hv => hLM v hv (hf v hv), hvalid⟩
-
-lemma HasListColoringOn.restrict {S T : Finset V}
-    {L : V → Finset (Fin 5)} (h : HasListColoringOn G S L)
-    (hTS : T ⊆ S) : HasListColoringOn G T L := by
-  obtain ⟨f, hf, hvalid⟩ := h
-  exact ⟨f, fun v hv => hf v (hTS hv),
-    fun v hv w hw => hvalid v (hTS hv) w (hTS hw)⟩
 
 lemma greedy_order (S : Finset V) (L : V → Finset (Fin 5)) (rank : V → ℕ)
     (hbound : ∀ v ∈ S,
@@ -241,13 +226,6 @@ lemma HasListColoringOn.of_induce (S : Finset V) (L : V → Finset (Fin 5))
     simpa only [dif_pos hv, dif_pos hw] using
       hvalid ⟨v, hv⟩ (Finset.mem_univ _) ⟨w, hw⟩ (Finset.mem_univ _) hadj
 
-lemma HasListColoringOn.to_induce {S : Finset V} {L : V → Finset (Fin 5)}
-    (h : HasListColoringOn G S L) :
-    HasListColoringOn (G.induce (S : Set V)) Finset.univ (fun v => L v.val) := by
-  obtain ⟨f, hf, hvalid⟩ := h
-  exact ⟨fun v => f v.val, fun v _ => hf v.val v.property,
-    fun v _ w _ => hvalid v.val v.property w.val w.property⟩
-
 lemma connected_strict (S : Finset V) (hconn : (G.induce (S : Set V)).Connected)
     (L : V → Finset (Fin 5)) {r : V} (hr : r ∈ S)
     (hbound : ∀ v ∈ S, localDegree G S v ≤ (L v).card)
@@ -337,8 +315,6 @@ end P62
 end P62_Part_ListColoring
 
 section P62_Part_RootBadColors
-
-
 
 namespace P62
 
@@ -556,7 +532,6 @@ end P62_Part_RootBadColors
 
 section P62_Part_CutVertex
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -706,8 +681,6 @@ end P62_Part_CutVertex
 
 section P62_Part_Brooks
 
-
-
 /-
 Copyright (c) 2026 Brian Rabern. All rights reserved.
 Released under Apache 2.0 license as described in the source repository LICENSE.
@@ -767,13 +740,6 @@ variable {V : Type u} {G : SimpleGraph V}
 def HasOddCycle (G : SimpleGraph V) : Prop :=
   ∃ (v : V) (c : G.Walk v v), c.IsCycle ∧ Odd c.length
 
-/-- An odd cycle is in particular an odd closed walk. -/
-theorem exists_odd_length_of_hasOddCycle (h : G.HasOddCycle) :
-    ∃ (u : V) (w : G.Walk u u), Odd w.length := by
-  obtain ⟨v, c, _, hodd⟩ := h
-  exact ⟨v, c, hodd⟩
-
-/-- Induction for `hasOddCycle_of_odd_length`, on an upper bound for the length of the walk. -/
 private theorem hasOddCycle_aux :
     ∀ (n : ℕ) {u : V} (w : G.Walk u u), w.length ≤ n → Odd w.length → G.HasOddCycle := by
   intro n
@@ -864,10 +830,6 @@ theorem colorable_two_iff_not_hasOddCycle : G.Colorable 2 ↔ ¬G.HasOddCycle :=
   · intro h u w
     rw [← Nat.not_odd_iff_even]
     exact fun hodd => h (hasOddCycle_of_odd_length w hodd)
-
-/-- **A graph is bipartite iff it contains no odd cycle.** -/
-theorem isBipartite_iff_not_hasOddCycle : G.IsBipartite ↔ ¬G.HasOddCycle :=
-  colorable_two_iff_not_hasOddCycle
 
 end SimpleGraph
 
@@ -1001,13 +963,6 @@ theorem colorable_maxDegree_succ [Fintype V] [DecidableRel G.Adj] :
   rw [Finset.coe_univ] at h
   exact (colorable_congr G.induceUnivIso).1 h
 
-variable (G) in
-/-- **Greedy coloring bound**, stated for the chromatic number. -/
-theorem chromaticNumber_le_maxDegree_succ [Fintype V] [DecidableRel G.Adj] :
-    G.chromaticNumber ≤ G.maxDegree + 1 := by
-  simpa using G.colorable_maxDegree_succ.chromaticNumber_le
-
-
 end SimpleGraph
 
 end
@@ -1017,7 +972,6 @@ Copyright (c) 2026 Brian Rabern. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Brian Rabern and Opus 5
 -/
-
 
 /-!
 # Brooks' theorem
@@ -1049,7 +1003,6 @@ The inductive argument is complete: STEPs 1–11, low-degree deletion, the indep
 clique surgery (including the odd-cycle triangle `C_3`), longer-odd-cycle surgery (`C_5`, `C_7`, …)
 via `Colorable.of_rabern_path_extension`, and the main theorem `brooks` are fully proved.
 -/
-
 
 section
 
@@ -1248,47 +1201,6 @@ theorem Connected.exists_adj_ne_of_ne {β : Type*} (hG : G.Connected) (f : V →
     · exact ih (hf ▸ hab)
     · exact ⟨u, v, h, hf⟩
 
-/-- STEP 8a: a complete graph has a Hamiltonian path between any two distinct vertices. -/
-theorem exists_isHamiltonian_walk_top [Finite V] [DecidableEq V] {y z : V} (hyz : y ≠ z) :
-    ∃ p : (⊤ : SimpleGraph V).Walk y z, p.IsHamiltonian := by
-  classical
-  let := Fintype.ofFinite V
-  have key : ∀ (s : Finset V) (a b : V), a ≠ b → a ∉ s → b ∉ s →
-      ∃ p : (⊤ : SimpleGraph V).Walk a b,
-        p.IsPath ∧ p.support.toFinset = insert a (insert b s) := by
-    intro s
-    induction s using Finset.induction_on with
-    | empty =>
-      intro a b hab _ _
-      refine ⟨Walk.cons ((top_adj a b).2 hab) Walk.nil, ?_, ?_⟩
-      · exact (Walk.cons_isPath_iff _ _).2 ⟨Walk.IsPath.nil, by simp [hab]⟩
-      · simp
-    | insert x s hx ih =>
-      intro a b hab ha hb
-      have hxa : x ≠ a := fun h => ha (h ▸ Finset.mem_insert_self _ _)
-      have hxb : x ≠ b := fun h => hb (h ▸ Finset.mem_insert_self _ _)
-      have has : a ∉ s := fun h => ha (Finset.mem_insert_of_mem h)
-      have hbs : b ∉ s := fun h => hb (Finset.mem_insert_of_mem h)
-      obtain ⟨p, hp, hsup⟩ := ih x b hxb (by simp [hx]) hbs
-      have hadj : (⊤ : SimpleGraph V).Adj a x := (top_adj a x).2 hxa.symm
-      refine ⟨Walk.cons hadj p, (Walk.cons_isPath_iff _ _).2 ⟨hp, ?_⟩, ?_⟩
-      · intro hmem
-        have : a ∈ p.support.toFinset := List.mem_toFinset.2 hmem
-        rw [hsup] at this
-        simp only [Finset.mem_insert] at this
-        rcases this with rfl | h
-        · exact hxa rfl
-        · rcases h with rfl | hin
-          · exact hab rfl
-          · exact has hin
-      · simp only [Walk.support_cons, List.toFinset_cons, hsup]
-        ext; simp; tauto
-  obtain ⟨p, hp, hsup⟩ := key ((Finset.univ.erase y).erase z) y z hyz (by simp) (by simp)
-  refine ⟨p, hp.isHamiltonian_of_mem fun w => List.mem_toFinset.1 ?_⟩
-  rw [hsup]
-  simp only [Finset.mem_insert, Finset.mem_erase, Finset.mem_univ]
-  tauto
-
 theorem exists_isHamiltonian_walk_of_isCycle_snd [DecidableEq V] {y : V} {c : G.Walk y y}
     (hc : c.IsCycle) (hspan : ∀ t, t ∈ c.support) :
     ∃ p : G.Walk y c.snd, p.IsHamiltonian := by
@@ -1306,40 +1218,6 @@ theorem exists_isHamiltonian_walk_of_isCycle_snd [DecidableEq V] {y : V} {c : G.
   simp only [Walk.support_reverse, List.mem_reverse]
   exact ht.elim (fun h => h ▸ c.tail.end_mem_support) id
 
-/-- STEP 8b: a spanning cycle yields a Hamiltonian path between the endpoints of any cycle edge. -/
-theorem exists_isHamiltonian_walk_of_isCycle [DecidableEq V] {y : V} {c : G.Walk y y}
-    (hc : c.IsCycle) (hspan : ∀ t, t ∈ c.support) {z : V}
-    (hz_edge : s(y, z) ∈ c.edges) :
-    ∃ p : G.Walk y z, p.IsHamiltonian := by
-  have hnil : ¬c.Nil := hc.not_nil
-  have hadj := c.adj_snd hnil
-  have hedges : c.edges = s(y, c.snd) :: c.tail.edges := by
-    conv_lhs => rw [← c.cons_tail_eq hnil]
-    simp [Walk.edges_cons]
-  by_cases hz : z = c.snd
-  · exact hz ▸ exists_isHamiltonian_walk_of_isCycle_snd hc hspan
-  · have hmem : s(y, z) ∈ c.tail.edges := by
-      rw [hedges, List.mem_cons] at hz_edge
-      exact hz_edge.resolve_left fun hEq => by
-        cases Sym2.eq_iff.mp hEq with
-        | inl h => exact hz h.2
-        | inr h => exact hadj.ne h.1
-    have hc' : (Walk.cons hadj c.tail).IsCycle := by rwa [c.cons_tail_eq hnil]
-    have hp : c.tail.IsPath := ((Walk.cons_isCycle_iff c.tail hadj).1 hc').1
-    have hzpen : z = c.penultimate := by
-      have h := hp.eq_penultimate_of_mem_edges hmem
-      cases c with
-      | nil => exact (hnil Walk.nil_nil).elim
-      | cons hadj' p =>
-        have hc'' : (Walk.cons hadj' p).IsCycle := hc
-        have hpnnil : ¬p.Nil := Walk.not_nil_of_isCycle_cons hc''
-        have h' : z = p.penultimate := by simpa using h
-        exact h'.trans (Walk.penultimate_cons_of_not_nil hadj' p hpnnil).symm
-    have hzR : z = c.reverse.snd := hzpen.trans (Walk.snd_reverse c).symm
-    have hspanR : ∀ t, t ∈ c.reverse.support := fun t => by simp [hspan t]
-    exact hzR ▸ exists_isHamiltonian_walk_of_isCycle_snd hc.reverse hspanR
-
-/-- STEP 9: adding one edge raises the maximum degree by at most one. -/
 theorem degree_sup_edge_le [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (u w v : V) :
     (G ⊔ edge u w).degree v ≤ G.degree v + 1 := by
   classical
@@ -1351,14 +1229,6 @@ theorem degree_sup_edge_le [Fintype V] [DecidableEq V] [DecidableRel G.Adj] (u w
   simp only [edge_adj] at ha' hb'
   aesop
 
-theorem maxDegree_sup_edge_le [Fintype V] [DecidableEq V] (G : SimpleGraph V)
-    [DecidableRel G.Adj] (u w : V) :
-    (G ⊔ edge u w).maxDegree ≤ G.maxDegree + 1 := by
-  classical
-  exact maxDegree_le_of_forall_degree_le _ _ fun v =>
-    (degree_sup_edge_le (G := G) u w v).trans (Nat.succ_le_succ (G.degree_le_maxDegree v))
-
-/-- STEP 10: if `G` has no `K⁻_{k+2}`, then adding one edge cannot create a `K_{k+2}`. -/
 theorem cliqueFree_sup_edge_of_cliqueMinusEdge_free {k : ℕ} (u w : V)
     (h : ¬ cliqueMinusEdge k ⊑ G) :
     (G ⊔ edge u w).CliqueFree (k + 2) := by
@@ -1408,68 +1278,6 @@ theorem cliqueFree_sup_edge_of_cliqueMinusEdge_free {k : ℕ} (u w : V)
       exact absurd (hinj2 hmap) hxy'.2
   exact absurd ⟨Hom.toCopy ⟨f, fun {_ _} => hhom⟩ hinj⟩ h
 
-private theorem neighborFinset_inter_subset_inter_union
-    [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
-    (v : V) (s t : Finset V) :
-    G.neighborFinset v ∩ s ⊆ G.neighborFinset v ∩ (s ∪ t) := by
-  intro x hx
-  exact Finset.mem_inter.2 ⟨(Finset.mem_inter.1 hx).1,
-    Finset.mem_union_left _ (Finset.mem_inter.1 hx).2⟩
-
-/-- STEP 11: extend a coloring greedily along a path. -/
-theorem Colorable.of_induce_union_support [Fintype V] [DecidableEq V] [DecidableRel G.Adj]
-    {s : Finset V} {y z : V} (p : G.Walk y z) (hp : p.IsPath)
-    (hcol : (G.induce (↑s : Set V)).Colorable n)
-    (hfree : ∀ v ∈ p.support, (G.neighborFinset v ∩ (s ∪ p.support.toFinset)).card < n) :
-    (G.induce (↑(s ∪ p.support.toFinset) : Set V)).Colorable n := by
-  classical
-  induction p generalizing s with
-  | @nil u =>
-    have hsets : s ∪ (Walk.nil : G.Walk u u).support.toFinset = insert u s := by
-      ext x; simp [Walk.support_nil]
-    have hgoal : (G.induce (↑(insert u s) : Set V)).Colorable n := by
-      by_cases hu : u ∈ s
-      · have : insert u s = s := Finset.insert_eq_of_mem hu
-        rwa [this]
-      · refine Colorable.of_induce_insert hcol ?_
-        have hfu : (G.neighborFinset u ∩ (s ∪ {u})).card < n := by
-          simpa [Walk.support_nil] using hfree u (by simp [Walk.support_nil])
-        exact lt_of_le_of_lt
-          (Finset.card_le_card (neighborFinset_inter_subset_inter_union u s {u})) hfu
-    exact hsets ▸ hgoal
-  | @cons u v w h q ih =>
-    have hpq : q.IsPath := ((Walk.cons_isPath_iff h q).1 hp).1
-    have hcol_u : (G.induce (↑(insert u s) : Set V)).Colorable n := by
-      by_cases hu : u ∈ s
-      · have : insert u s = s := Finset.insert_eq_of_mem hu
-        rwa [this]
-      · refine Colorable.of_induce_insert hcol ?_
-        have hfu := hfree u (by simp [Walk.support_cons])
-        exact lt_of_le_of_lt
-          (Finset.card_le_card
-            (neighborFinset_inter_subset_inter_union u s (Walk.cons h q).support.toFinset)) hfu
-    have hfree_q : ∀ x ∈ q.support,
-        (G.neighborFinset x ∩ (insert u s ∪ q.support.toFinset)).card < n := by
-      intro x hx
-      have hx' : x ∈ (Walk.cons h q).support := by simp [Walk.support_cons, hx]
-      have := hfree x hx'
-      refine lt_of_le_of_lt (Finset.card_le_card ?_) this
-      intro y hy
-      have hy1 := (Finset.mem_inter.1 hy).1
-      have hy2 := (Finset.mem_inter.1 hy).2
-      refine Finset.mem_inter.2 ⟨hy1, ?_⟩
-      simp only [Finset.mem_union, Finset.mem_insert, List.mem_toFinset, Walk.support_cons,
-        List.mem_cons] at hy2 ⊢
-      tauto
-    have hsets : s ∪ (Walk.cons h q).support.toFinset = insert u s ∪ q.support.toFinset := by
-      ext x
-      simp only [Walk.support_cons, List.toFinset_cons, Finset.mem_union, Finset.mem_insert,
-        List.mem_toFinset]
-      tauto
-    exact hsets ▸ ih (s := insert u s) hpq hcol_u hfree_q
-
-/-- Same as `of_induce_insert_color`, but returns the colouring and records that old colours on
-`s` are preserved and the new vertex gets colour `a`. Assumes `v ∉ s`. -/
 theorem exists_coloring_induce_insert_color [DecidableEq V] {s : Finset V} {v : V} {a : Fin n}
     (hv : v ∉ s)
     (C : (G.induce (↑s : Set V)).Coloring (Fin n))
@@ -2879,8 +2687,6 @@ private theorem brooksSurgery
     · -- Longer odd cycle: Rabern path endgame.
       exact brooksSurgery_longOddCycle (G := G) hΔeq hΔ3 hcf hH hreg' hI hcardV ih hΔ2 hc hlen htri
 
-
-
 private theorem brooksAux :
     ∀ (m : ℕ) {V : Type u} (G : SimpleGraph V) [Fintype V] [DecidableRel G.Adj],
       Fintype.card V ≤ m → G.CliqueFree (G.maxDegree + 1) →
@@ -3048,111 +2854,6 @@ private theorem complete_of_connected_maximum_clique {V : Type*} [Fintype V]
   change G.Adj x y ↔ x ≠ y
   exact ⟨fun h => h.ne, hC.isClique (hall x) (hall y)⟩
 
-
-/-- A cycle in a connected graph of maximum degree at most two is the whole graph. -/
-private theorem eq_cycle_spanningCoe_of_connected_degree_le_two {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (hc : G.Connected)
-    (hd : G.maxDegree ≤ 2) {u : V} (p : G.Walk u u) (hp : p.IsCycle) :
-    G = p.toSubgraph.spanningCoe ∧ ∀ x : V, x ∈ p.support := by
-  classical
-  have hdeg (x : V) : (G.neighborSet x).ncard ≤ 2 := by
-    rw [Set.ncard_eq_toFinset_card', ← G.neighborFinset_def,
-      G.card_neighborFinset_eq_degree]
-    exact (G.degree_le_maxDegree x).trans hd
-  have hneighbor (x : V) (hx : x ∈ p.toSubgraph.verts) :
-      p.toSubgraph.neighborSet x = G.neighborSet x := by
-    apply Set.eq_of_subset_of_ncard_le (p.toSubgraph.neighborSet_subset x)
-    rw [hp.ncard_neighborSet_toSubgraph_eq_two (p.mem_verts_toSubgraph.mp hx)]
-    exact hdeg x
-  have hclosed (x : V) (hx : x ∈ p.toSubgraph.verts) (y : V)
-      (hxy : G.Adj x y) : y ∈ p.toSubgraph.verts := by
-    apply p.toSubgraph.neighborSet_subset_verts x
-    rw [hneighbor x hx]
-    exact hxy
-  have hall (x : V) : x ∈ p.toSubgraph.verts := by
-    by_contra hx
-    obtain ⟨q⟩ := hc u x
-    obtain ⟨d, _, hd, hnd⟩ := q.exists_boundary_dart p.toSubgraph.verts
-      p.start_mem_verts_toSubgraph hx
-    exact hnd (hclosed d.fst hd d.snd d.adj)
-  refine ⟨?_, fun x => p.mem_verts_toSubgraph.mp (hall x)⟩
-  ext x y
-  change G.Adj x y ↔ p.toSubgraph.Adj x y
-  constructor
-  · intro h
-    change y ∈ p.toSubgraph.neighborSet x
-    rw [hneighbor x (hall x)]
-    exact h
-  · exact p.toSubgraph.adj_sub
-
-
-/-- A cycle in a finite connected graph of maximum degree at most two gives an actual
-isomorphism with the cycle graph of its length. -/
-theorem cycle_iso_of_connected_degree_le_two {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (hc : G.Connected)
-    (hd : G.maxDegree ≤ 2) {u : V} (p : G.Walk u u) (hp : p.IsCycle) :
-    Nonempty (cycleGraph p.length ≃g G) := by
-  classical
-  obtain ⟨heq, hspan⟩ := eq_cycle_spanningCoe_of_connected_degree_le_two G hc hd p hp
-  have hcard : p.length = Fintype.card V := by
-    have hs : p.support.toFinset = (univ : Finset V) := by
-      ext x
-      simp [hspan x]
-    rw [← hp.support_toFinset_card, hs, card_univ]
-  obtain ⟨f⟩ := (cycleGraph_isContained_iff hp.three_le_length).2 ⟨u, p, hp, rfl⟩
-  have hbij : Function.Bijective f :=
-    (Fintype.bijective_iff_injective_and_card f).2
-      ⟨f.injective, by simpa using hcard⟩
-  let e : Fin p.length ≃ V := Equiv.ofBijective f hbij
-  have hdeg (x : Fin p.length) : (cycleGraph p.length).degree x = 2 := by
-    have hn : p.length = (p.length - 3) + 3 := by have := hp.three_le_length; omega
-    generalize p.length = n at x hn ⊢
-    match n with
-    | 0 | 1 | 2 => omega
-    | k + 3 => exact cycleGraph_degree_three_le
-  have hneigh (x : Fin p.length) :
-      ((cycleGraph p.length).neighborFinset x).image f = G.neighborFinset (f x) := by
-    apply Finset.eq_of_subset_of_card_le
-    · intro y hy
-      obtain ⟨z, hz, rfl⟩ := mem_image.mp hy
-      exact (G.mem_neighborFinset _ _).2 (f.toHom.map_rel ((mem_neighborFinset _ _ _).1 hz))
-    · rw [card_image_of_injective (f := (f : Fin p.length → V)) _ f.injective,
-        G.card_neighborFinset_eq_degree,
-        (cycleGraph p.length).card_neighborFinset_eq_degree, hdeg]
-      exact (G.degree_le_maxDegree _).trans hd
-  refine ⟨{ toEquiv := e, map_rel_iff' := ?_ }⟩
-  intro x y
-  change G.Adj (f x) (f y) ↔ (cycleGraph p.length).Adj x y
-  refine ⟨?_, f.toHom.map_rel⟩
-  intro h
-  have hy : f y ∈ G.neighborFinset (f x) := (G.mem_neighborFinset _ _).2 h
-  rw [← hneigh x] at hy
-  obtain ⟨z, hz, hzy⟩ := mem_image.mp hy
-  obtain rfl := f.injective hzy
-  exact (mem_neighborFinset _ _ _).1 hz
-
-/-- The complete connected Brooks alternative, with every noncomplete odd-cycle exception
-represented by an actual cycle-graph isomorphism and length at least five. -/
-theorem brooks_connected {V : Type*} [Fintype V]
-    (G : SimpleGraph V) [DecidableRel G.Adj] (hc : G.Connected) :
-    G.Colorable G.maxDegree ∨ G = ⊤ ∨
-      ∃ n : ℕ, Odd n ∧ 5 ≤ n ∧ Nonempty (cycleGraph n ≃g G) := by
-  classical
-  by_cases hcol : G.Colorable G.maxDegree
-  · exact Or.inl hcol
-  rcases G.brooks hcol with hclique | ⟨hd, u, p, hp, hodd⟩
-  · obtain ⟨C, hC⟩ := not_forall.mp hclique
-    have hC' : G.IsNClique (G.maxDegree + 1) C := by simpa using hC
-    exact Or.inr (Or.inl (complete_of_connected_maximum_clique G hc C hC'))
-  · by_cases hthree : p.length = 3
-    · obtain ⟨C, hC⟩ := is3Clique_iff_exists_cycle_length_three.2 ⟨u, p, hp, hthree⟩
-      exact Or.inr (Or.inl (complete_of_connected_maximum_clique G hc C (by simpa [hd] using hC)))
-    · refine Or.inr (Or.inr ⟨p.length, hodd, ?_, ?_⟩)
-      · have := hp.three_le_length
-        obtain ⟨k, hk⟩ := hodd
-        omega
-      · exact cycle_iso_of_connected_degree_le_two G hc (by omega) p hp
-
 theorem brooks_connected_degree_exception {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hc : G.Connected)
     (hnocolor : ¬ G.Colorable G.maxDegree) : G = ⊤ ∨ G.maxDegree = 2 := by
@@ -3167,7 +2868,6 @@ end SimpleGraph
 end P62_Part_Brooks
 
 section P62_Part_GallaiList
-
 
 namespace P62
 
@@ -3309,7 +3009,6 @@ end P62_Part_GallaiList
 
 section P62_Part_CriticalGallai
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -3438,7 +3137,6 @@ end P62_Part_CriticalGallai
 
 section P62_Part_Forest
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -3506,7 +3204,6 @@ end P62_Part_Forest
 
 section P62_Part_Structural
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -3533,13 +3230,6 @@ lemma sum_degree_excess_eq_three (G : SimpleGraph V) [DecidableRel G.Adj]
         intro v hv
         exact Nat.sub_add_cancel (hmin v)
   rw [hcard] at hsplit
-  omega
-
-lemma degree_le_eight_of_excess (G : SimpleGraph V) [DecidableRel G.Adj]
-    (hexcess : ∑ v, (G.degree v - 5) = 3) (v : V) : G.degree v ≤ 8 := by
-  have hle : G.degree v - 5 ≤ ∑ w, (G.degree w - 5) :=
-    single_le_sum (f := fun w => G.degree w - 5) (fun w _ => Nat.zero_le _) (mem_univ v)
-  rw [hexcess] at hle
   omega
 
 lemma highVertices_card_le_three (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -3593,7 +3283,6 @@ end P62
 end P62_Part_Structural
 
 section P62_Part_AtomCover
-
 
 namespace P62
 
@@ -3897,7 +3586,6 @@ end P62_Part_AtomCover
 
 section P62_Part_Bookkeeping
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -4028,7 +3716,6 @@ end P62_Part_Bookkeeping
 
 section P62_Part_CriticalSetup
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -4124,7 +3811,6 @@ end P62_Part_CriticalSetup
 
 section P62_Part_ShapeDefs
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -4146,8 +3832,6 @@ end P62_Part_ShapeDefs
 
 section P62_Part_NumericAtoms
 
-
-
 namespace P62
 
 abbrev AtomCode := Fin 11
@@ -4159,8 +3843,6 @@ def atomWeight (a : AtomCode) : ℕ :=
   if a.val < 4 then (a.val + 1) * (a.val + 2) else 2 * a.val
 
 lemma atomCost_pos : ∀ a : AtomCode, 0 < atomCost a := by decide
-
-lemma atomCost_le_nine : ∀ a : AtomCode, atomCost a ≤ 9 := by decide
 
 lemma atomWeight_le_five_mul_cost :
     ∀ a : AtomCode, atomWeight a ≤ 5 * atomCost a := by decide
@@ -4252,17 +3934,6 @@ lemma packs_cost4_large :
     ∀ weight : Fin 51, 16 ≤ weight.val →
       ∀ xs ∈ packs 4 4 weight.val, xs = [3] := by decide
 
-lemma packs_cost3_weight_bound :
-    ∀ weight : Fin 51, ∀ xs ∈ packs 3 3 weight.val, weight.val ≤ 12 := by decide
-
-lemma atomWeight_sum_le_twelve_of_cost3 {xs : List AtomCode}
-    (hcost : (xs.map atomCost).sum = 3) : (xs.map atomWeight).sum ≤ 12 := by
-  have hwle := atomWeight_sum_le_five_mul_cost_sum xs
-  have hwlt : (xs.map atomWeight).sum < 51 := by omega
-  have hm := atom_list_mem_packs xs
-  rw [hcost] at hm
-  exact packs_cost3_weight_bound ⟨(xs.map atomWeight).sum, hwlt⟩ xs hm
-
 lemma atom_profile_cost3 {xs : List AtomCode}
     (hcost : (xs.map atomCost).sum = 3) (hweight : 10 ≤ (xs.map atomWeight).sum) :
     xs = [2] := by
@@ -4285,7 +3956,6 @@ end P62
 end P62_Part_NumericAtoms
 
 section P62_Part_GraphAtoms
-
 
 namespace P62
 
@@ -4384,7 +4054,6 @@ end P62
 end P62_Part_GraphAtoms
 
 section P62_Part_ForestAtoms
-
 
 namespace P62
 
@@ -4557,7 +4226,6 @@ end P62
 end P62_Part_ForestAtoms
 
 section P62_Part_Shapes
-
 
 namespace P62
 
@@ -4932,7 +4600,6 @@ end P62_Part_Shapes
 
 section P62_Part_ForestShapes
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -5179,8 +4846,6 @@ end P62
 end P62_Part_ForestShapes
 
 section P62_Part_OreConstructions
-
-
 
 namespace P62
 
@@ -5480,7 +5145,6 @@ end P62_Part_OreConstructions
 
 section P62_Part_CliqueLists
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -5646,7 +5310,6 @@ end P62_Part_CliqueLists
 
 section P62_Part_BridgeExclusion
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -5799,7 +5462,6 @@ end P62_Part_BridgeExclusion
 
 section P62_Part_ThreeHigh
 
-
 namespace P62
 
 open Finset SimpleGraph
@@ -5900,8 +5562,6 @@ end P62_Part_ThreeHigh
 
 section P62_Part_SmallHigh
 
-
-
 namespace P62
 
 open Finset SimpleGraph
@@ -5931,18 +5591,10 @@ lemma localDegree_le_one_of_degreeSum_eq_two (S : Finset V)
   rw [degree_induce_finset, hedge] at h
   exact h
 
-lemma degreeSum_of_separate_cliques {S : Finset V} {p q : ℕ}
-    (hshape : SeparateCliquesOn G S p q) :
-    degreeSum G S = p * (p - 1) + q * (q - 1) := by
-  obtain ⟨A, B, hd, hAB, hAc, hBc, hAcl, hBcl, hcross⟩ := hshape
-  rw [← hAB, degreeSum_disjoint_union hd hcross, degreeSum_clique hAcl,
-    degreeSum_clique hBcl, hAc, hBc]
-
 end P62
 end P62_Part_SmallHigh
 
 section P62_Part_SeparateExclusion
-
 
 namespace P62
 
@@ -6192,7 +5844,6 @@ end P62
 end P62_Part_SeparateExclusion
 
 section P62_Part_Main
-
 
 namespace P62
 

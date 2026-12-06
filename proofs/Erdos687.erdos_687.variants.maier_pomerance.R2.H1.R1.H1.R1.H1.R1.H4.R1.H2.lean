@@ -1,7 +1,6 @@
 import OMAReductions.R_Erdos687_erdos_687_variants_maier_pomerance_R2_H1_R1_H1_R1_H1_R1_H4_R1
 import Mathlib
 
-
 -- Step Erdos687.erdos_687.variants.maier_pomerance.R2.H1.R1.H1.R1.H1.R1.H4.R1.H2: hypothesis H2 of reduction Erdos687.erdos_687.variants.maier_pomerance.R2.H1.R1.H1.R1.H1.R1.H4.R1
 -- Credit: @carterleffen
 
@@ -14,19 +13,6 @@ Copyright (c) 2026 Benny Avelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 /-
 # A renewal mini-library
@@ -132,34 +118,6 @@ instance instIsProbabilityMeasureConvPow [MeasurableAdd₂ M] (μ : Measure M)
 lemma convPow_one [MeasurableAdd₂ M] (μ : Measure M) [SFinite μ] : convPow μ 1 = μ := by
   rw [convPow_succ, convPow_zero, Measure.dirac_zero_conv]
 
-/-- Peeling the first increment instead of the last one. -/
-lemma convPow_succ' [MeasurableAdd₂ M] (μ : Measure M) [SFinite μ] (n : ℕ) :
-    convPow μ (n + 1) = μ ∗ convPow μ n := by
-  induction n with
-  | zero => rw [convPow_succ, convPow_zero, Measure.dirac_zero_conv, Measure.conv_dirac_zero]
-  | succ n ih =>
-      calc convPow μ (n + 1 + 1) = convPow μ (n + 1) ∗ μ := convPow_succ _ _
-        _ = (μ ∗ convPow μ n) ∗ μ := by rw [ih]
-        _ = μ ∗ (convPow μ n ∗ μ) := Measure.conv_assoc _ _ _
-        _ = μ ∗ convPow μ (n + 1) := by rw [← convPow_succ]
-
-/-- The convolution powers form a monoid homomorphism `(ℕ, +) → (Measure M, ∗)`:
-this is the independent-increments property of the underlying random walk. -/
-lemma convPow_add [MeasurableAdd₂ M] (μ : Measure M) [SFinite μ] (m n : ℕ) :
-    convPow μ (m + n) = convPow μ m ∗ convPow μ n := by
-  induction n with
-  | zero => rw [Nat.add_zero, convPow_zero, Measure.conv_dirac_zero]
-  | succ n ih =>
-      calc convPow μ (m + (n + 1)) = convPow μ (m + n) ∗ μ := by
-            rw [← Nat.add_assoc]; exact convPow_succ _ _
-        _ = (convPow μ m ∗ convPow μ n) ∗ μ := by rw [ih]
-        _ = convPow μ m ∗ (convPow μ n ∗ μ) := Measure.conv_assoc _ _ _
-        _ = convPow μ m ∗ convPow μ (n + 1) := by rw [← convPow_succ]
-
-/-- The **renewal measure** `U = ∑_{n ≥ 0} μ^{*n}` of the increment law `μ`
-(paper: `U := ∑_{k ≥ 0} 𝓛(S_k)`, in the proof of `lem:nd-gaussian-renewal`).
-It is the occupation measure of the random walk: `U s` is the expected number of
-indices `n ≥ 0` with `S_n ∈ s`. -/
 noncomputable def renewalMeasure (μ : Measure M) : Measure M := Measure.sum (convPow μ)
 
 lemma renewalMeasure_apply (μ : Measure M) {s : Set M} (hs : MeasurableSet s) :
@@ -173,54 +131,6 @@ lemma lintegral_renewalMeasure (μ : Measure M) (f : M → ℝ≥0∞) :
     ∫⁻ x, f x ∂(renewalMeasure μ) = ∑' n, ∫⁻ x, f x ∂(convPow μ n) :=
   lintegral_sum_measure _ _
 
-/-- Convolution distributes over a countable sum of measures in its left
-argument. Only `SFinite μ` is needed, because `Measure.lintegral_conv` integrates
-the *right* factor first. -/
-lemma sum_conv [MeasurableAdd₂ M] {ι : Type*} (f : ι → Measure M) (μ : Measure M) [SFinite μ] :
-    Measure.sum f ∗ μ = Measure.sum (fun i => f i ∗ μ) := by
-  refine Measure.ext_of_lintegral _ fun g hg => ?_
-  rw [Measure.lintegral_conv hg, lintegral_sum_measure, lintegral_sum_measure]
-  exact tsum_congr fun i => (Measure.lintegral_conv hg).symm
-
-/-- The **renewal equation** in measure form: `U = δ₀ + U ∗ μ`.
-
-Splitting off the `n = 0` term of `U = ∑_{n ≥ 0} μ^{*n}` and peeling the last
-increment from each of the others. Tested against a function `h` this is the
-paper's scalar renewal equation
-`h_y = ∫ h_{y-z} \hat μ_{A,N}(dz) + Ψ_y(𝟏)` (proof of `lem:nd-gaussian-renewal`)
-with `Ψ` the `δ₀` term, and it is the identity that makes every vague/Fourier
-limit argument for Blackwell's theorem go through: as `y → ∞` the `δ₀` term
-disappears and the limit of `U(· + y)` is left invariant under convolution
-by `μ`. -/
-lemma renewalMeasure_eq_dirac_add_conv [MeasurableAdd₂ M] (μ : Measure M) [SFinite μ] :
-    renewalMeasure μ = Measure.dirac 0 + renewalMeasure μ ∗ μ := by
-  rw [renewalMeasure, sum_conv]
-  refine Measure.ext fun s hs => ?_
-  rw [Measure.add_apply, Measure.sum_apply _ hs, Measure.sum_apply _ hs,
-    tsum_eq_zero_add' ENNReal.summable]
-  simp [convPow_succ, convPow_zero]
-
-/-
-### The Abel-discounted renewal measure
-
-Identifying Blackwell's constant `1/m̂` is done by *Abel regularization*: the
-undiscounted resolvent `(1 - χ(-2πt))⁻¹` has a genuine pole at the origin, and a
-symmetric principal-value treatment of it sees only half the boundary mass,
-producing `1/(2m̂)`. Discounting by `rⁿ` for `0 < r < 1` moves the pole off the
-real axis — `1 - rχ(-2πt)` is bounded away from zero — and the model denominator
-`(1-r) + 2π i r m̂ t` has a *one-sided* exponential inverse transform, which is
-what supplies the missing half. The limits are then taken in the order `r ↑ 1` at
-fixed `y`, and only afterwards `y → ∞`; see `A4G4_BLACKWELL_PROOF_NOTE.tex` §3.
-
-The discounted measure is scaled in `ℝ≥0∞`, so it stays a genuine (nonnegative)
-measure and `abelRenewalMeasure_mono` holds. That monotonicity in `r` is not
-cosmetic: it is what licenses monotone convergence from the discounted series
-back to the actual renewal series at `r = 1`.
--/
-
-/-- The **Abel-discounted renewal measure** `U_r = ∑_{n ≥ 0} rⁿ μ^{*n}`
-(`eq:abel-renewal` of the proof note). At `r = 1` this is `renewalMeasure μ`; for
-`r < 1` and `μ` a probability measure it is *finite*, of total mass `(1-r)⁻¹`. -/
 noncomputable def abelRenewalMeasure (r : ℝ≥0∞) (μ : Measure M) : Measure M :=
   Measure.sum fun n => r ^ n • convPow μ n
 
@@ -234,84 +144,12 @@ lemma abelRenewalMeasure_apply (r : ℝ≥0∞) (μ : Measure M) {s : Set M} (hs
 lemma abelRenewalMeasure_one (μ : Measure M) : abelRenewalMeasure 1 μ = renewalMeasure μ := by
   simp [abelRenewalMeasure, renewalMeasure]
 
-/-- Integration against `U_r`, in the `ℝ≥0∞` form that needs no integrability
-side condition. -/
-lemma lintegral_abelRenewalMeasure (r : ℝ≥0∞) (μ : Measure M) (f : M → ℝ≥0∞) :
-    ∫⁻ z, f z ∂abelRenewalMeasure r μ = ∑' n, r ^ n * ∫⁻ z, f z ∂convPow μ n := by
-  rw [abelRenewalMeasure, lintegral_sum_measure]
-  exact tsum_congr fun n => by rw [lintegral_smul_measure, smul_eq_mul]
-
-/-- `U_r` is monotone in the discount factor. This is the hypothesis of the
-monotone-convergence step that recovers `U` from `U_r` as `r ↑ 1`. -/
-lemma abelRenewalMeasure_mono {r r' : ℝ≥0∞} (h : r ≤ r') (μ : Measure M) :
-    abelRenewalMeasure r μ ≤ abelRenewalMeasure r' μ := by
-  refine Measure.le_iff.2 fun s hs => ?_
-  rw [abelRenewalMeasure_apply _ _ hs, abelRenewalMeasure_apply _ _ hs]
-  exact ENNReal.tsum_le_tsum fun n => by gcongr
-
-lemma abelRenewalMeasure_le_renewalMeasure {r : ℝ≥0∞} (hr : r ≤ 1) (μ : Measure M) :
-    abelRenewalMeasure r μ ≤ renewalMeasure μ := by
-  rw [← abelRenewalMeasure_one]
-  exact abelRenewalMeasure_mono hr μ
-
-/-- The total mass of the discounted renewal measure is the geometric sum
-`(1-r)⁻¹`: each convolution power of a probability measure has mass one. -/
 @[simp]
 lemma abelRenewalMeasure_univ [MeasurableAdd₂ M] (r : ℝ≥0∞) (μ : Measure M)
     [IsProbabilityMeasure μ] : abelRenewalMeasure r μ Set.univ = (1 - r)⁻¹ := by
   rw [abelRenewalMeasure_apply _ _ MeasurableSet.univ]
   simp [ENNReal.tsum_geometric]
 
-/-- Strict discounting makes the renewal measure *finite*. This is the whole point
-of the regularization: `U` itself is only locally finite, and `U_r` is a finite
-measure whose Fourier transform `(1 - rχ)⁻¹` has no pole. -/
-lemma isFiniteMeasure_abelRenewalMeasure [MeasurableAdd₂ M] {r : ℝ≥0∞} (hr : r < 1)
-    (μ : Measure M) [IsProbabilityMeasure μ] : IsFiniteMeasure (abelRenewalMeasure r μ) := by
-  refine ⟨?_⟩
-  rw [abelRenewalMeasure_univ]
-  exact ENNReal.inv_lt_top.2 (tsub_pos_of_lt hr)
-
-/-- The **discounted renewal equation** `U_r = δ₀ + r (U_r ∗ μ)`, the resolvent
-identity behind the Fourier denominator `1 - r χ`. Compare
-`renewalMeasure_eq_dirac_add_conv`, which is the case `r = 1`. -/
-lemma abelRenewalMeasure_eq_dirac_add_smul_conv [MeasurableAdd₂ M] (r : ℝ≥0∞) (μ : Measure M)
-    [SFinite μ] : abelRenewalMeasure r μ = Measure.dirac 0 + r • (abelRenewalMeasure r μ ∗ μ) := by
-  rw [abelRenewalMeasure, sum_conv]
-  refine Measure.ext fun s hs => ?_
-  rw [Measure.add_apply, Measure.smul_apply, Measure.sum_apply _ hs, Measure.sum_apply _ hs,
-    tsum_eq_zero_add' ENNReal.summable]
-  simp only [pow_zero, one_smul, convPow, Measure.smul_apply, smul_eq_mul, pow_succ]
-  rw [← ENNReal.tsum_mul_left]
-  congr 1
-  refine tsum_congr fun n => ?_
-  rw [Measure.conv_smul_left, Measure.smul_apply, smul_eq_mul]
-  ring
-
-/-
-### Local finiteness of the renewal measure
-
-For a general random walk drifting to `+∞`, local finiteness of `U` is proved by
-a ladder-height decomposition. Here we do not need that generality: the increment
-law the chapter supplies is the *Cramér tilt* `μ̂_{A,N}`, and the tilt comes with
-a whole interval of finite exponential moments. Concretely, for
-`0 < θ < β_{A,N}`,
-
-  `∫ e^{-θ z} μ̂_{A,N}(dz) = ℳ_{A,N}(β_{A,N} - θ) < 1`,
-
-the strict inequality being `gaussianTransferMoment_lt_one_of_lt_cramerExponent`
-in `AbsorptionCutoff.Supercritical.StationaryEquation`. A Chernoff bound then makes the
-convolution powers decay *geometrically* on every half-line `(-∞, b]`, so `U` is
-finite there — much stronger than local finiteness, and enough for everything
-downstream.
-
-The transform is taken with values in `ℝ≥0∞` so that no integrability side
-conditions are needed; the real-valued identification against `ℳ_{A,N}` is done
-where the transform is applied.
--/
-
-/-- The two-sided exponential transform `∫ e^{-θ z} μ(dz)`, valued in `ℝ≥0∞`.
-For `θ = β_{A,N} - α` and `μ = μ̂_{A,N}` this is the transfer moment
-`ℳ_{A,N}(α)`. -/
 noncomputable def expTransform (θ : ℝ) (μ : Measure ℝ) : ℝ≥0∞ :=
   ∫⁻ z, ENNReal.ofReal (Real.exp (-(θ * z))) ∂μ
 
@@ -390,33 +228,6 @@ theorem renewalMeasure_le_of_expTransform {μ : Measure ℝ} [SFinite μ] {θ : 
   refine le_trans (ENNReal.tsum_le_tsum hbound) ?_
   rw [ENNReal.tsum_mul_left, ENNReal.tsum_geometric]
 
-/-- **The renewal measure is finite on every half-line `(-∞, b]`** as soon as the
-increment law has an exponential transform `< 1` at some `θ > 0`. The bound is
-geometric: `μ^{*n}(s) ≤ e^{θb} · (∫ e^{-θz} dμ)^n`. -/
-theorem renewalMeasure_lt_top_of_expTransform_lt_one {μ : Measure ℝ} [SFinite μ] {θ : ℝ}
-    (hθ : 0 < θ) (hμ : expTransform θ μ < 1) {s : Set ℝ} (hs : MeasurableSet s) {b : ℝ}
-    (hsb : s ⊆ Set.Iic b) : renewalMeasure μ s < ∞ :=
-  lt_of_le_of_lt (renewalMeasure_le_of_expTransform hθ hs hsb)
-    (ENNReal.mul_lt_top ENNReal.ofReal_lt_top (ENNReal.inv_lt_top.2 (tsub_pos_of_lt hμ)))
-
-/-- Local finiteness of the renewal measure, the form used by Blackwell's theorem
-and the key renewal theorem: `U(I) < ∞` for every bounded interval `I`. -/
-theorem renewalMeasure_Icc_lt_top {μ : Measure ℝ} [SFinite μ] {θ : ℝ}
-    (hθ : 0 < θ) (hμ : expTransform θ μ < 1) (a b : ℝ) :
-    renewalMeasure μ (Set.Icc a b) < ∞ :=
-  renewalMeasure_lt_top_of_expTransform_lt_one hθ hμ measurableSet_Icc Set.Icc_subset_Iic_self
-
-/-- **The renewal measure of a set is dominated by any kernel bounded below on it.**
-
-If `v(y − ·) ≥ c > 0` on `I`, then `U(I) ≤ (∑ₙ ∫v(y−z)dμ^{*n})/c`.
-
-This is the bridge from the *smoothed* renewal series — which the Abel argument
-evaluates — back to the renewal measure of an actual interval, and hence the first
-half of the uniform local bound. The comparison is done for each convolution power
-separately: `c·μ^{*n}(I) ≤ ∫_I v(y−z)dμ^{*n} ≤ ∫ v(y−z)dμ^{*n}`, the second step
-using `v ≥ 0`. Summing needs `ENNReal.ofReal_tsum_of_nonneg` to move the whole
-real series into `ℝ≥0∞` at once, since the individual measures are `ℝ≥0∞`-valued
-while the integrals are real. -/
 theorem renewalMeasure_le_ofReal_tsum_integral {μ : Measure ℝ} [IsProbabilityMeasure μ]
     {v : ℝ → ℝ} (hv0 : ∀ x, 0 ≤ v x) (hvc : Continuous v) {B : ℝ} (hB : ∀ x, v x ≤ B)
     {I : Set ℝ} (hI : MeasurableSet I) {y c : ℝ} (hc : 0 < c)
@@ -453,87 +264,6 @@ theorem renewalMeasure_le_ofReal_tsum_integral {μ : Measure ℝ} [IsProbability
     _ = ENNReal.ofReal ((∑' n, ∫ z, v (y - z) ∂(convPow μ n)) / c) := by
         rw [← ENNReal.ofReal_tsum_of_nonneg hnn (hsum.div_const c), tsum_div_const]
 
-/-- **The companion comparison, in the other direction**: a kernel dominated by an
-indicator has smoothed renewal series below the renewal measure,
-
-`∑ₙ ∫w(y−z)dμ^{*n} ≤ U({z : y−z ∈ I})`  whenever `w ≤ 1_I` pointwise.
-
-Together with `renewalMeasure_le_ofReal_tsum_integral` these are the two halves of
-the sandwich that turns Blackwell's theorem for smooth kernels into Blackwell's
-theorem for intervals: a lower kernel `w⁻ ≤ 1_I` bounds `U` from below and an
-upper kernel `w⁺ ≥ 1_I` bounds it from above.
-
-Stated in `ℝ` under a finiteness hypothesis on `U` (available eventually from
-A-4e) rather than in `ℝ≥0∞`. That is deliberate: `w` here is *signed* — a
-bandlimited kernel below an indicator must go negative outside `I` — so the terms
-`∫w(y−z)dμ^{*n}` need not be nonnegative and `ENNReal.ofReal` would not commute
-with the sum. Comparing partial sums in `ℝ` and passing to the limit avoids the
-issue entirely. -/
-theorem tsum_integral_comp_sub_le_toReal_renewalMeasure {μ : Measure ℝ}
-    [IsProbabilityMeasure μ] {w : ℝ → ℝ} {B : ℝ} (hwc : Continuous w) (hB : ∀ x, ‖w x‖ ≤ B)
-    {I : Set ℝ} (hI : MeasurableSet I) {y : ℝ}
-    (hwI : ∀ x, w x ≤ Set.indicator I (1 : ℝ → ℝ) x)
-    (hsum : Summable fun n => ∫ z, w (y - z) ∂(convPow μ n))
-    (hfin : renewalMeasure μ {z : ℝ | y - z ∈ I} ≠ ⊤) :
-    (∑' n, ∫ z, w (y - z) ∂(convPow μ n))
-      ≤ (renewalMeasure μ {z : ℝ | y - z ∈ I}).toReal := by
-  set J : Set ℝ := {z : ℝ | y - z ∈ I} with hJdef
-  have hJ : MeasurableSet J := hI.preimage (by fun_prop)
-  have hterm : ∀ n : ℕ, ∫ z, w (y - z) ∂(convPow μ n) ≤ ((convPow μ n) J).toReal := by
-    intro n
-    have hint : Integrable (fun z : ℝ => w (y - z)) (convPow μ n) := by
-      refine (integrable_const B).mono' ?_ (Filter.Eventually.of_forall fun z => ?_)
-      · exact (hwc.comp (continuous_const.sub continuous_id)).aestronglyMeasurable
-      · exact hB _
-    have hind : Integrable (Set.indicator J (1 : ℝ → ℝ)) (convPow μ n) :=
-      (integrable_indicator_iff hJ).2 (integrableOn_const (by finiteness))
-    have hle : ∀ z : ℝ, w (y - z) ≤ Set.indicator J (1 : ℝ → ℝ) z := by
-      intro z
-      have h := hwI (y - z)
-      by_cases hz : z ∈ J
-      · rw [Set.indicator_of_mem hz]
-        rwa [Set.indicator_of_mem (show y - z ∈ I from hz)] at h
-      · rw [Set.indicator_of_notMem hz]
-        rwa [Set.indicator_of_notMem (show y - z ∉ I from hz)] at h
-    calc ∫ z, w (y - z) ∂(convPow μ n) ≤ ∫ z, Set.indicator J (1 : ℝ → ℝ) z ∂(convPow μ n) :=
-          integral_mono hint hind hle
-      _ = ((convPow μ n) J).toReal := by rw [integral_indicator_one hJ]; rfl
-  have hpart : ∀ N : ℕ, ∑ n ∈ Finset.range N, ∫ z, w (y - z) ∂(convPow μ n)
-      ≤ (renewalMeasure μ J).toReal := by
-    intro N
-    have h1 : ∑ n ∈ Finset.range N, ∫ z, w (y - z) ∂(convPow μ n)
-        ≤ ∑ n ∈ Finset.range N, ((convPow μ n) J).toReal :=
-      Finset.sum_le_sum fun n _ => hterm n
-    have h2 : ∑ n ∈ Finset.range N, ((convPow μ n) J).toReal
-        = (∑ n ∈ Finset.range N, (convPow μ n) J).toReal := by
-      rw [ENNReal.toReal_sum (fun n _ => measure_ne_top _ _)]
-    have h3 : (∑ n ∈ Finset.range N, (convPow μ n) J) ≤ renewalMeasure μ J := by
-      rw [renewalMeasure_apply _ hJ]
-      exact ENNReal.sum_le_tsum _
-    have h4 : (∑ n ∈ Finset.range N, (convPow μ n) J).toReal ≤ (renewalMeasure μ J).toReal :=
-      ENNReal.toReal_mono hfin h3
-    linarith [h1, h2 ▸ h4]
-  exact le_of_tendsto hsum.hasSum.tendsto_sum_nat (Filter.Eventually.of_forall hpart)
-
-/-
-### Nonlatticeness and the characteristic function
-
-The chosen proof route for Blackwell's theorem is Fourier inversion against
-smoothing kernels with compactly supported Fourier transform (see
-`A4G4_BLACKWELL_PROOF_NOTE.tex`). Nonlatticeness enters that argument
-at exactly one point, and in exactly one form: the characteristic function
-`χ(t) = ∫ e^{itz} dμ` must avoid the value `1` off the origin, so that
-`1 - χ` is bounded away from `0` on the compact set where the transform of the
-smoothing kernel lives.
--/
-
-/-- A probability measure on `ℝ` is **nonlattice** when it is not concentrated on
-any arithmetic progression `a + rℤ`.
-
-This is stated in exactly the form the chapter supplies it: the tilted increment
-law `μ̂_{A,N}` satisfies it by
-`tiltedIncrementLaw_not_concentrated_on_lattice`. Note the degenerate case
-`r = 0` is included, and forces `μ` to be atomless at every point. -/
 def Nonlattice (μ : Measure ℝ) : Prop :=
   ∀ a r : ℝ, μ {x : ℝ | ∃ k : ℤ, x = a + k * r} ≠ 1
 
@@ -717,69 +447,6 @@ theorem exists_le_norm_one_sub_charFun {μ : Measure ℝ} [IsProbabilityMeasure 
       _ ≤ (m / 2) * |t| := mul_le_mul_of_nonneg_right hmul (abs_nonneg t)
   linarith
 
-/-- **The pole subtraction is bounded.** Near the origin the difference between
-the resolvent `(1 - χ(t))⁻¹` and the explicit simple pole `(-i m t)⁻¹` stays
-bounded, because the numerator of the difference is `O(t²)` while the denominator
-is `≳ t²`. This is what makes the corrected integrand integrable on `[-T,T]`, so
-that Riemann–Lebesgue applies to it; the subtracted pole term is the one that
-produces `1/m̂` in Blackwell's limit. -/
-theorem exists_bound_pole_correction {μ : Measure ℝ} [IsProbabilityMeasure μ]
-    (hint : MemLp id 2 μ) (hm : 0 < ∫ x, x ∂μ) :
-    ∃ δ > 0, ∃ C : ℝ, ∀ t : ℝ, t ≠ 0 → |t| ≤ δ →
-      ‖(1 - charFun μ t)⁻¹ - (-(((∫ x, x ∂μ : ℝ) : ℂ) * t * Complex.I))⁻¹‖ ≤ C := by
-  set m : ℝ := ∫ x, x ∂μ with hmdef
-  obtain ⟨δ₁, hδ₁, K, hK, hbound⟩ := exists_norm_one_sub_charFun_add_le hint
-  obtain ⟨δ₂, hδ₂, hlow⟩ := exists_le_norm_one_sub_charFun hint hm
-  refine ⟨min δ₁ δ₂, lt_min hδ₁ hδ₂, 2 * K / m ^ 2, fun t ht0 ht => ?_⟩
-  have ht1 : |t| ≤ δ₁ := le_trans ht (min_le_left _ _)
-  have ht2 : |t| ≤ δ₂ := le_trans ht (min_le_right _ _)
-  have habs : 0 < |t| := abs_pos.mpr ht0
-  set a : ℂ := 1 - charFun μ t with ha_def
-  set b : ℂ := -((m : ℂ) * t * Complex.I) with hb_def
-  have hna : m / 2 * |t| ≤ ‖a‖ := hlow t ht2
-  have hnb : ‖b‖ = m * |t| := by
-    rw [hb_def, norm_neg]
-    simp [abs_of_pos hm]
-  have ha : a ≠ 0 := by
-    intro h
-    rw [h, norm_zero] at hna
-    nlinarith
-  have hb : b ≠ 0 := by
-    intro h
-    rw [h, norm_zero] at hnb
-    nlinarith
-  have hba : ‖b - a‖ ≤ K * t ^ 2 := by
-    have hrw : b - a = -(1 - charFun μ t + (m : ℂ) * t * Complex.I) := by
-      rw [ha_def, hb_def]; ring
-    rw [hrw, norm_neg]
-    exact hbound t ht1
-  have hab : m ^ 2 / 2 * t ^ 2 ≤ ‖a * b‖ := by
-    rw [norm_mul, hnb]
-    have hsq : t ^ 2 = |t| * |t| := by rw [← sq_abs t, sq]
-    calc m ^ 2 / 2 * t ^ 2 = (m / 2 * |t|) * (m * |t|) := by rw [hsq]; ring
-      _ ≤ ‖a‖ * (m * |t|) := by
-          refine mul_le_mul_of_nonneg_right hna ?_
-          positivity
-  have habpos : 0 < ‖a * b‖ := by
-    have hpos : 0 < m ^ 2 / 2 * t ^ 2 := by positivity
-    linarith
-  rw [inv_sub_inv ha hb, norm_div, div_le_iff₀ habpos]
-  calc ‖b - a‖ ≤ K * t ^ 2 := hba
-    _ = 2 * K / m ^ 2 * (m ^ 2 / 2 * t ^ 2) := by field_simp
-    _ ≤ 2 * K / m ^ 2 * ‖a * b‖ := by
-        refine mul_le_mul_of_nonneg_left hab ?_
-        positivity
-
-/-- **A nonlattice probability measure has `‖charFun μ t‖ < 1` for every `t ≠ 0`**
-— strictly stronger than `charFun_ne_one_of_nonlattice`, and what the `N → ∞`
-passage in Blackwell's proof needs: it is what makes `χ(t)^N → 0` pointwise off
-the origin.
-
-`‖χ(t)‖ = 1` forces `χ(t) = e^{iθ}` for `θ = arg χ(t)`; rotating by `e^{-iθ}` and
-taking real parts gives `∫(1 - cos(tz - θ))dμ = 0`, so `μ` is carried by the
-*coset* `θ/t + (2π/t)ℤ`. This is exactly why `Nonlattice` quantifies over the
-shift `a` as well as the span `r`: without the shift, this argument would not
-close. -/
 theorem norm_charFun_lt_one_of_nonlattice {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hμ : Nonlattice μ) {t : ℝ} (ht : t ≠ 0) : ‖charFun μ t‖ < 1 := by
   rcases lt_or_eq_of_le (norm_charFun_le_one (μ := μ) t) with h | h
@@ -836,25 +503,6 @@ theorem norm_charFun_lt_one_of_nonlattice {μ : Measure ℝ} [IsProbabilityMeasu
   exact hμ (θ / t) (2 * Real.pi / t)
     ((prob_compl_eq_zero_iff hcount.measurableSet).mp (ae_iff.mp hsub))
 
-/-- The pointwise input to the `N → ∞` passage: off the origin the geometric
-factor dies. -/
-lemma tendsto_charFun_pow_of_nonlattice {μ : Measure ℝ} [IsProbabilityMeasure μ]
-    (hμ : Nonlattice μ) {t : ℝ} (ht : t ≠ 0) :
-    Filter.Tendsto (fun n : ℕ => (charFun μ t) ^ n) Filter.atTop (nhds 0) :=
-  tendsto_pow_atTop_nhds_zero_of_norm_lt_one (norm_charFun_lt_one_of_nonlattice hμ ht)
-
-/-- **The resolvent is uniformly controlled by the kernel's transform.**
-
-If `𝓕 w` vanishes off `[-T,T]` and satisfies `‖𝓕w(t)‖ ≤ L|t|` — the two
-properties a *difference* kernel with `∫w = 0` has — then
-
-`‖𝓕w(t)‖ ≤ C ‖1 - charFun μ (-2πt)‖`  for every `t`.
-
-This is the inequality that makes the geometric series `∑ₙ χ^n = (1 - χ)⁻¹`
-integrable against `𝓕 w` despite the pole: the first-order vanishing of `𝓕 w` at
-the origin exactly cancels the simple zero of `1 - χ`. Three regimes: the simple
-zero near `0` (`exists_le_norm_one_sub_charFun`), the compact annulus
-(`exists_pos_le_norm_one_sub_charFun`), and `𝓕 w = 0` beyond `T`. -/
 theorem exists_norm_fourier_le_norm_one_sub_charFun {μ : Measure ℝ} [IsProbabilityMeasure μ]
     (hμ : Nonlattice μ) (hint : MemLp id 2 μ) (hm : 0 < ∫ x, x ∂μ) {w : ℝ → ℂ} {T L : ℝ}
     (hL0 : 0 ≤ L) (hT : ∀ t : ℝ, T < |t| → 𝓕 w t = 0) (hL : ∀ t : ℝ, ‖𝓕 w t‖ ≤ L * |t|) :
@@ -1609,7 +1257,6 @@ Copyright (c) 2026 Benny Avelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
-
 
 /-
 # Blackwell's theorem by Abel-regularized Fourier inversion
@@ -3183,10 +2830,6 @@ Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
 
-
-
-
-
 /-
 # The smoothing kernel of the renewal mini-library
 
@@ -3388,17 +3031,6 @@ lemma support_triangle_subset : Function.support triangle ⊆ Set.Icc (-2 : ℝ)
   rw [support_unitBox, Set.Icc_add_Icc (by norm_num) (by norm_num)]
   norm_num
 
-/-- The triangle has compact support — this is what makes the Fourier transform
-of the kernel compactly supported, and hence the Riemann–Lebesgue step in
-Blackwell's theorem legitimate without any decay of `charFun μ` at infinity. -/
-lemma hasCompactSupport_triangle : HasCompactSupport triangle := by
-  refine HasCompactSupport.intro (isCompact_Icc (a := (-2 : ℝ)) (b := 2)) fun x hx => ?_
-  by_contra hne
-  exact hx (support_triangle_subset hne)
-
-/-- The kernel is dominated by a multiple of the Cauchy density: `|sin| ≤ |·|`
-near the origin gives the bound `4`, and `|sin| ≤ 1` gives `(πt)^{-2}` away from
-it. This is what makes it integrable. -/
 lemma sincSq_le (t : ℝ) : sincSq t ≤ 8 * (1 + t ^ 2)⁻¹ := by
   have hpi : (0 : ℝ) < Real.pi := Real.pi_pos
   have hpi2 : (2 : ℝ) ≤ Real.pi := Real.two_le_pi
@@ -3455,18 +3087,6 @@ lemma integrable_fourier_triangle : Integrable (𝓕 triangle) := by
   rw [h]
   exact integrable_sincSq.ofReal
 
-lemma integrable_ofReal_sincSq : Integrable (fun t : ℝ => ((sincSq t : ℝ) : ℂ)) :=
-  integrable_sincSq.ofReal
-
-/-- **The triangle in closed form**: `(1_{[-1,1]} ⋆ 1_{[-1,1]})(x) = (2 - |x|)⁺`.
-
-Needed because Fourier inversion is applied *at* the triangle, and its hypothesis
-is continuity there. Mathlib's continuity lemmas for convolutions
-(`HasCompactSupport.continuous_convolution_left/right`,
-`BddAbove.continuous_convolution_right_of_integrable`) all require one factor to
-be *continuous*, which the box is not — so the closed form is computed instead.
-The integrand is the indicator of `[-1,1] ∩ [x-1,x+1] = [max(-1,x-1), min(1,x+1)]`,
-whose length is `2 - |x|` when positive. -/
 theorem triangle_eq (x : ℝ) : triangle x = ((max (2 - |x|) 0 : ℝ) : ℂ) := by
   have hpt : ∀ t : ℝ, (ContinuousLinearMap.mul ℂ ℂ) (unitBox t) (unitBox (x - t))
       = Set.indicator (Set.Icc (max (-1) (x - 1)) (min 1 (x + 1))) (fun _ => (1 : ℂ)) t := by
@@ -3548,8 +3168,6 @@ Copyright (c) 2026 Benny Avelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
-
-
 
 /-
 # The renewal limit at the sinc-squared kernel
@@ -3872,7 +3490,6 @@ Copyright (c) 2026 Benny Avelin. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 Authors: Benny Avelin
 -/
-
 
 /-
 # Bandlimited approximation in the directly-Riemann-integrable norm
