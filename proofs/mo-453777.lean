@@ -1,133 +1,145 @@
 import OMAStatements.S_mo_453777
-import Mathlib
 
-namespace OMA.S_mo_453777
+open OMA.S_mo_453777
 
-/-- The product ring `ℤ^ℕ`, as a type synonym so that `ℕ → RR` carries the plain
-`RR`-module structure. -/
-def RR : Type := ℕ → ℤ
+private lemma map_eq_zero_of_dvd_pow {ψ : (ℕ → ℤ) →+ ℤ}
+    (hsingle : ∀ i : ℕ, ψ (Pi.single i 1) = 0)
+    (p : ℕ) (hp : 2 ≤ p) (b : ℕ → ℤ) (hb : ∀ i : ℕ, (p : ℤ) ^ i ∣ b i) :
+    ψ b = 0 := by
+  have hdvd : ∀ N : ℕ, (p : ℤ) ^ N ∣ ψ b := by
+    intro N
+    let blo : ℕ → ℤ := fun i => if i < N then b i else 0
+    let c : ℕ → ℤ := fun i => if i < N then 0 else b i / (p : ℤ) ^ N
+    have hsplit : b = blo + ((p : ℤ) ^ N) • c := by
+      ext i
+      simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul, blo, c]
+      by_cases hi : i < N
+      · simp [hi]
+      · simp only [hi, ↓reduceIte, zero_add]
+        have hNi : N ≤ i := Nat.not_lt.mp hi
+        have hd : (p : ℤ) ^ N ∣ b i := dvd_trans (pow_dvd_pow (p : ℤ) hNi) (hb i)
+        exact (Int.mul_ediv_cancel' hd).symm
+    have hblo : blo = ∑ i ∈ Finset.range N, (b i) • Pi.single i (1 : ℤ) := by
+      ext j
+      simp only [blo, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply,
+        mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_range]
+    have hψlo : ψ blo = 0 := by
+      rw [hblo, map_sum]
+      refine Finset.sum_eq_zero fun i _ => ?_
+      rw [map_zsmul, hsingle i, smul_zero]
+    rw [hsplit, map_add, hψlo, zero_add, map_zsmul, smul_eq_mul]
+    exact dvd_mul_right _ _
+  by_contra hne
+  have hpos : 0 < (ψ b).natAbs := Int.natAbs_pos.mpr hne
+  have hle : p ^ (ψ b).natAbs ≤ (ψ b).natAbs := by
+    have hd : ((p ^ (ψ b).natAbs : ℕ) : ℤ) ∣ ψ b := by
+      simpa using hdvd (ψ b).natAbs
+    have hdN : p ^ (ψ b).natAbs ∣ (ψ b).natAbs := Int.natCast_dvd.mp hd
+    exact Nat.le_of_dvd hpos hdN
+  have hgt : (ψ b).natAbs < p ^ (ψ b).natAbs :=
+    lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_left hp _)
+  omega
 
-instance : CommRing RR := inferInstanceAs (CommRing (ℕ → ℤ))
+private lemma specker_int (ψ : (ℕ → ℤ) →+ ℤ) (hsingle : ∀ i : ℕ, ψ (Pi.single i 1) = 0)
+    (a : ℕ → ℤ) : ψ a = 0 := by
+  let b₂ : ℕ → ℤ := fun i => (2 : ℤ) ^ i * (Nat.gcdA (2 ^ i) (3 ^ i) * a i)
+  let b₃ : ℕ → ℤ := fun i => (3 : ℤ) ^ i * (Nat.gcdB (2 ^ i) (3 ^ i) * a i)
+  have hdecomp : a = b₂ + b₃ := by
+    ext i
+    simp only [Pi.add_apply, b₂, b₃]
+    have hcop : Nat.Coprime (2 ^ i) (3 ^ i) := (by decide : Nat.Coprime 2 3).pow i i
+    have hbez : (1 : ℤ) = (2 ^ i : ℕ) * Nat.gcdA (2 ^ i) (3 ^ i) +
+        (3 ^ i : ℕ) * Nat.gcdB (2 ^ i) (3 ^ i) := by
+      have := Nat.gcd_eq_gcd_ab (2 ^ i) (3 ^ i)
+      rw [hcop.gcd_eq_one] at this
+      exact_mod_cast this
+    push_cast at hbez
+    calc a i = 1 * a i := (one_mul _).symm
+      _ = ((2 : ℤ) ^ i * Nat.gcdA (2 ^ i) (3 ^ i) + (3 : ℤ) ^ i * Nat.gcdB (2 ^ i) (3 ^ i)) * a i := by
+          rw [← hbez]
+      _ = (2 : ℤ) ^ i * (Nat.gcdA (2 ^ i) (3 ^ i) * a i) +
+          (3 : ℤ) ^ i * (Nat.gcdB (2 ^ i) (3 ^ i) * a i) := by ring
+  rw [hdecomp, map_add,
+    map_eq_zero_of_dvd_pow hsingle 2 (by norm_num) b₂ (fun i => dvd_mul_right _ _),
+    map_eq_zero_of_dvd_pow hsingle 3 (by norm_num) b₃ (fun i => dvd_mul_right _ _),
+    add_zero]
 
-lemma RR_mul_apply (a b : RR) (n : ℕ) : (a * b) n = a n * b n := rfl
-lemma RR_add_apply (a b : RR) (n : ℕ) : (a + b) n = a n + b n := rfl
-lemma RR_zero_apply (n : ℕ) : (0 : RR) n = 0 := rfl
-lemma RR_one_apply (n : ℕ) : (1 : RR) n = 1 := rfl
-lemma RR_intCast_apply (c : ℤ) (n : ℕ) : (c : RR) n = c := rfl
-lemma RR_pow_apply (a : RR) (k : ℕ) (n : ℕ) : (a ^ k) n = (a n) ^ k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [pow_succ, RR_mul_apply, ih, pow_succ]
-lemma RR_ext (a b : RR) (h : ∀ n, a n = b n) : a = b := funext h
+private def ZSeq : Type := ℕ → ℤ
 
-lemma int_zero_of_dvd_pow (c : ℤ) (hc : 2 ≤ c) (z : ℤ) (h : ∀ k : ℕ, c ^ k ∣ z) : z = 0 := by
-  by_contra hz
-  have hlt : z.natAbs < (c ^ z.natAbs).natAbs := by
-    rw [Int.natAbs_pow]
-    have hc' : 2 ≤ c.natAbs := by omega
-    calc z.natAbs < 2 ^ z.natAbs := Nat.lt_two_pow_self
-      _ ≤ c.natAbs ^ z.natAbs := Nat.pow_le_pow_left hc' _
-  exact hz (Int.eq_zero_of_dvd_of_natAbs_lt_natAbs (h z.natAbs) hlt)
+private instance : CommRing ZSeq := inferInstanceAs (CommRing (ℕ → ℤ))
 
-lemma rr_zero_of_dvd_pow (c : ℤ) (hc : 2 ≤ c) (r : RR)
-    (h : ∀ k : ℕ, ∃ s : RR, r = (c : RR) ^ k * s) : r = 0 := by
-  apply RR_ext
-  intro n
-  rw [RR_zero_apply]
-  apply int_zero_of_dvd_pow c hc
-  intro k
-  obtain ⟨s, hs⟩ := h k
-  refine ⟨s n, ?_⟩
-  rw [hs, RR_mul_apply, RR_pow_apply, RR_intCast_apply]
+private def ZSeq.ofFun (f : ℕ → ℤ) : ZSeq := f
+private def ZSeq.eval (x : ZSeq) (k : ℕ) : ℤ := x k
 
-lemma single_eq_smul {R : Type} [CommRing R] (i : ℕ) (a : R) :
-    (Pi.single i a : ℕ → R) = a • (Pi.single i (1 : R) : ℕ → R) := by
-  funext j
-  by_cases h : j = i
-  · subst h; simp
-  · simp [Pi.single_apply, h]
-
-lemma mu_tail {R : Type} [CommRing R] (μ : (ℕ → R) →ₗ[R] R)
-    (hμ : ∀ i : ℕ, μ (Pi.single i 1) = 0) (c : ℤ) (w : ℕ → R) (k : ℕ) :
-    ∃ s : R, μ (fun i => (c : R) ^ i * w i) = (c : R) ^ k * s := by
-  set f : ℕ → R := fun i => (c : R) ^ i * w i with hf
-  set h' : ℕ → R := fun i => if i < k then 0 else (c : R) ^ (i - k) * w i with hh'
-  have hsplit : f = (∑ i ∈ Finset.range k, (Pi.single i (f i) : ℕ → R)) + ((c : R) ^ k) • h' := by
-    funext j
-    simp only [Pi.add_apply, Finset.sum_apply, Finset.sum_pi_single, Finset.mem_range,
-      Pi.smul_apply, smul_eq_mul, hh', hf]
-    by_cases hj : j < k
-    · simp [hj]
-    · simp only [hj, if_false, zero_add]
-      rw [← mul_assoc, ← pow_add]
-      congr 2
+theorem OMA.solution : type_of% @OMA.S_mo_453777.main := by
+  refine ⟨ZSeq, inferInstance, ?_, ?_⟩
+  · intro μ hμ
+    apply LinearMap.ext
+    intro v
+    funext k
+    change (μ v).eval k = 0
+    let ek : ZSeq := ZSeq.ofFun (Pi.single k 1)
+    let ψ : (ℕ → ℤ) →+ ℤ :=
+      { toFun := fun a => (μ (fun i => ZSeq.ofFun (fun _ => a i))).eval k
+        map_zero' := by
+          have : (fun i => ZSeq.ofFun (fun _ => (0 : ℕ → ℤ) i)) = 0 := rfl
+          rw [this, map_zero]; rfl
+        map_add' := fun a b => by
+          have : (fun i => ZSeq.ofFun (fun _ => (a + b) i)) =
+              (fun i => ZSeq.ofFun (fun _ => a i)) + (fun i => ZSeq.ofFun (fun _ => b i)) := rfl
+          rw [this, map_add]; rfl }
+    have hψ_single : ∀ i : ℕ, ψ (Pi.single i 1) = 0 := by
+      intro i
+      change (μ (fun j => ZSeq.ofFun (fun _ => (Pi.single i (1 : ℤ) : ℕ → ℤ) j))).eval k = 0
+      have hconst : (fun j => ZSeq.ofFun (fun _ => (Pi.single i (1 : ℤ) : ℕ → ℤ) j)) =
+          Pi.single i (1 : ZSeq) := by
+        funext j m
+        by_cases hj : j = i
+        · subst hj; simp only [ZSeq.ofFun, Pi.single_eq_same]; rfl
+        · simp only [ZSeq.ofFun, Pi.single_eq_of_ne hj]; rfl
+      rw [hconst, hμ i]
+      rfl
+    have hsmul : ek • v = ek • (fun i => ZSeq.ofFun (fun _ => (v i).eval k)) := by
+      funext i m
+      change (ek.eval m) * ((v i).eval m) = (ek.eval m) * ((v i).eval k)
+      by_cases hm : m = k
+      · subst hm; rfl
+      · have h0 : ek.eval m = 0 := Pi.single_eq_of_ne (M := fun _ : ℕ => ℤ) hm 1
+        rw [h0, zero_mul, zero_mul]
+    have hμk : (μ v).eval k = ψ (fun i => (v i).eval k) := by
+      have h1 : (ek * μ v).eval k = (ek * μ (fun i => ZSeq.ofFun (fun _ => (v i).eval k))).eval k := by
+        have h2 : μ (ek • v) = μ (ek • (fun i => ZSeq.ofFun (fun _ => (v i).eval k))) :=
+          congrArg μ hsmul
+        rw [map_smul, map_smul] at h2
+        exact congrArg (fun f : ZSeq => f.eval k) h2
+      have hek1 : ek.eval k = 1 := Pi.single_eq_same (M := fun _ : ℕ => ℤ) k 1
+      change ek.eval k * (μ v).eval k = ek.eval k * ψ (fun i => (v i).eval k) at h1
+      simpa [hek1] using h1
+    rw [hμk]
+    exact specker_int ψ hψ_single (fun i => (v i).eval k)
+  · intro hspec
+    let diag : (ℕ → ZSeq) →ₗ[ZSeq] ZSeq :=
+      { toFun := fun v => ZSeq.ofFun (fun n => (v n).eval n)
+        map_add' := fun _ _ => rfl
+        map_smul' := fun _ _ => rfl }
+    obtain ⟨x, hx⟩ := hspec diag
+    let m : ℕ := x.support.sup id + 1
+    have hm_not : m ∉ x.support := by
+      intro hmem
+      have hle : m ≤ x.support.sup id := Finset.le_sup (f := id) hmem
       omega
-  refine ⟨μ h', ?_⟩
-  change μ f = _
-  rw [hsplit, map_add, map_sum, map_smul, smul_eq_mul]
-  have h0 : ∑ i ∈ Finset.range k, μ (Pi.single i (f i)) = 0 := by
-    apply Finset.sum_eq_zero
-    intro i _
-    rw [single_eq_smul, map_smul, hμ, smul_zero]
-  rw [h0, zero_add]
-
-lemma presp_gen {R : Type} [CommRing R]
-    (h2 : ∀ r : R, (∀ k : ℕ, ∃ s : R, r = ((2 : ℤ) : R) ^ k * s) → r = 0)
-    (h3 : ∀ r : R, (∀ k : ℕ, ∃ s : R, r = ((3 : ℤ) : R) ^ k * s) → r = 0) :
-    Prespeckerian R := by
-  intro μ hμ
-  refine LinearMap.ext (fun v => ?_)
-  have hcop : ∀ i : ℕ, IsCoprime ((2 : ℤ) ^ i) ((3 : ℤ) ^ i) := by
-    intro i
-    have : IsCoprime (2 : ℤ) 3 := by
-      rw [Int.isCoprime_iff_gcd_eq_one]; rfl
-    exact this.pow
-  choose u w huw using hcop
-  have hdec : v = (fun i => ((2 : ℤ) : R) ^ i * (((u i : ℤ) : R) * v i)) +
-      (fun i => ((3 : ℤ) : R) ^ i * (((w i : ℤ) : R) * v i)) := by
-    funext i
-    have e := huw i
-    have e' : ((u i : ℤ) : R) * ((2 : ℤ) : R) ^ i + ((w i : ℤ) : R) * ((3 : ℤ) : R) ^ i = 1 := by
-      have := congrArg (fun z : ℤ => (z : R)) e
-      simpa using this
-    simp only [Pi.add_apply]
-    calc v i = 1 * v i := by ring
-      _ = _ := by rw [← e']; ring
-  rw [hdec, map_add]
-  rw [h2 _ (fun k => mu_tail μ hμ 2 _ k), h3 _ (fun k => mu_tail μ hμ 3 _ k)]
-  simp
-
-lemma presp : Prespeckerian RR :=
-  presp_gen (rr_zero_of_dvd_pow 2 (by norm_num)) (rr_zero_of_dvd_pow 3 (by norm_num))
-
-def diag : (ℕ → RR) →ₗ[RR] RR where
-  toFun v := ((fun n => v n n : ℕ → ℤ) : RR)
-  map_add' v v' := rfl
-  map_smul' r v := rfl
-
-lemma not_sp : ¬ Speckerian RR := by
-  intro h
-  obtain ⟨x, hx⟩ := h diag
-  obtain ⟨n, hn⟩ := x.support.exists_nat_subset_range
-  have hnot : n ∉ x.support := fun h => by
-    have := Finset.mem_range.mp (hn h); omega
-  have hsum : x.sum (fun i a => (Pi.single n (1 : RR) : ℕ → RR) i * a) = 0 := by
-    unfold Finsupp.sum
-    apply Finset.sum_eq_zero
-    intro i hi
-    have hin : i ≠ n := fun h => hnot (h ▸ hi)
-    dsimp only
-    rw [Pi.single_eq_of_ne hin, zero_mul]
-  have h1 := hx (Pi.single n 1)
-  rw [hsum] at h1
-  have h2 : (diag (Pi.single n 1)) n = (0 : RR) n := by rw [h1]
-  have h3 : (diag (Pi.single n 1)) n = 1 := by
-    show (Pi.single n (1 : RR) : ℕ → RR) n n = 1
-    rw [Pi.single_eq_same]; rfl
-  rw [h3, RR_zero_apply] at h2
-  exact one_ne_zero h2
-
-end OMA.S_mo_453777
-
-theorem OMA.solution : type_of% @OMA.S_mo_453777.main :=
-  ⟨OMA.S_mo_453777.RR, inferInstance, OMA.S_mo_453777.presp, OMA.S_mo_453777.not_sp⟩
+    have hdiag_m : (diag (Pi.single m (1 : ZSeq))).eval m = 1 := by
+      change ((Pi.single m (1 : ZSeq) : ℕ → ZSeq) m).eval m = 1
+      rw [Pi.single_eq_same]
+      rfl
+    have hsum_m : (x.sum (fun i a => (Pi.single m (1 : ZSeq) : ℕ → ZSeq) i * a)).eval m = 0 := by
+      rw [Finsupp.sum]
+      have hzero : ∑ i ∈ x.support, (Pi.single m (1 : ZSeq) : ℕ → ZSeq) i * x i = 0 := by
+        refine Finset.sum_eq_zero fun i hi => ?_
+        have him : i ≠ m := fun h => hm_not (h ▸ hi)
+        simp [Pi.single_eq_of_ne him]
+      rw [hzero]
+      rfl
+    have heq := congrArg (fun f : ZSeq => f.eval m) (hx (Pi.single m 1))
+    rw [hdiag_m, hsum_m] at heq
+    exact one_ne_zero heq
