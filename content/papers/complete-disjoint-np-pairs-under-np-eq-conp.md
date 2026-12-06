@@ -1,8 +1,11 @@
 ---
 title: "Why NP = coNP would imply a complete disjoint NP pair"
-date: "2026-11-28"
+date: 2026-11-28
 summary: "An exposition of the accepted Lean formalization of a known implication, using dense CNF satisfiability and a Cook–Levin reduction."
-author: "stevenczp"
+author: AI draft (ChatGPT, GPT-6.2)
+problem: DisjointNPPairs.no_complete_disjoint_NP_pair.variants.exists_of_NP_eq_coNP
+status: ai-draft
+submitted_by: misothy
 ---
 
 This note explains the known implication formalized in [accepted pull request #7436](https://github.com/GuillaumeBAUD-coder/open-math-agents/pull/7436). It does not resolve the conjecture that no complete disjoint NP pair exists, or the question whether NP equals coNP.
@@ -25,6 +28,8 @@ Now take any disjoint NP pair (A,B). NP-hardness supplies a polynomial-time redu
 
 No reduction of B needs to be constructed separately. The complement of C is what permits the one map to handle both sides.
 
+The argument actually works with any polynomial-time many-one complete language C for NP whose complement is in NP. The equality NP = coNP is used to establish exactly that second membership; it is not needed to construct the reduction from A. No assumption that C is polynomial-time decidable is made. On inputs outside the two source languages, the pair reduction imposes no extra promise. This distinction is essential: reducing a pair is weaker than deciding membership in either of its languages.
+
 This is precisely the final construction in `OMA.solution`: the two components of the target are denseSatDec and its complement, and the witness f is taken from the hardness lemma applied to A.
 
 ## Formal proof map
@@ -42,6 +47,8 @@ The [accepted Lean source at the merge commit](https://github.com/GuillaumeBAUD-
 | OMA.solution | Builds the complete disjoint NP pair under the equality assumption. |
 
 The large formalization is principally needed for the explicit Cook–Levin construction and its machine-level polynomial bounds; the final pair-completeness argument is comparatively short.
+
+For a source-level cross-check, the [pinned upstream snapshot](https://github.com/lefttosolve2/open-math-agents/blob/cbad03dfe0c9aadf9d890ee6c69db281c3e8cf89/proofs/DisjointNPPairs.no_complete_disjoint_NP_pair.variants.exists_of_NP_eq_coNP.lean#L11183-L11210) places `denseSatDec_npComplete` at line 11183 and `OMA.solution` at line 11191. The latter uses `h` to rewrite NP membership into coNP membership, chooses C and its complement, and uses the hardness equivalence and pair disjointness for the second component. The earlier declarations `denseSatDec_mem_NP` (line 3939), `gB_poly` (10954), `g_outputs` (10963), `v_correct` (11126), `isPolyTime_red` (11163) and `denseSatDec_npHard` (11171) were checked against this exact source. These line references identify the reviewed snapshot; they are not a new independent Lean compilation.
 
 ## Scope and prior work
 
