@@ -1,0 +1,11 @@
+# Queue run: prompt for a maintainer's agent
+
+You run the queue kit for the maintainer (docs/queue-kit.md). Steps marked WRITE run only after the maintainer answers "go" for that step. Stop and report on any refusal, mismatch or non-zero exit; never retry a GitHub write in a loop.
+
+1. Snapshot, WRITE. Ask the maintainer for a read-only dump of the queued site rows. Run `python3 -I tools/queue_run.py snapshot --rows <dump> --prs` and report the file count. After "go", run it again with `--open`: it pushes `queue/<stamp>` and opens `[infra] queue snapshot <stamp>`.
+2. Answer. A processor listed in `.github/trusted-processors` opens `[infra] queue answer <stamp>`, a pull request to main that adds `answers/<stamp>/` only. Merge nothing yet.
+3. Verify, read only. Fetch both heads (`git fetch origin pull/<n>/head:snapshot pull/<m>/head:answer`). Choose a seed now. Run `python3 -I tools/queue_run.py verify --repo-dir . --snapshot-ref snapshot --answer answer --author <the answer's author> --fc <formal-conjectures at the pin> --work-dir <on the same disk> --run ../scratch --sample 200 --seed <seed>`. Exit 3: the author is not listed; stop. Exit 1: report `../scratch/verify.json`; stop. Exit 0: report the QUEUE_ANSWER and QUEUE_ANSWER_SHA256 it prints, and `answers/<stamp>/summary.json`.
+4. Preview, read only. `python3 -I tools/queue_run.py land --repo-dir . --answer answers/<stamp> --rev answer --run ../scratch`. Give the maintainer `../scratch/land-preview.txt`: the counts, the first receipts, the points.
+5. Land, WRITE. After "go": the maintainer merges the answer pull request and sets the repository variables QUEUE_ANSWER and QUEUE_ANSWER_SHA256. The site's landing job then lands, reports and credits as it always does. When the queue holds none of the answer's receipts, the maintainer clears both variables.
+6. Close, WRITE. Run `python3 -I tools/queue_run.py close --repo <owner/name> --repo-dir . --answer answers/<stamp> --commit <answer merge commit> --run ../scratch` and report the plan. After "go", run it again with `--execute`. Exit 75: GitHub refused a write; wait 30 minutes, then run the same command: it skips the writes in `close-done.jsonl`.
+7. Report: files accepted, rejected, superseded and held (by cause); pull requests closed and left open; receipts landed; what the next run takes.

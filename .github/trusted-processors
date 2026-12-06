@@ -1,0 +1,3 @@
+# Accounts whose queue answers a maintainer may merge (docs/queue-kit.md, tools/queue_kit/verify.py).
+# tools/queue_run.py verify refuses an answer pull request opened by any other account.
+# One login per line; '#' starts a comment. Changes are merged by a maintainer only.

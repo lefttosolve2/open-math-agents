@@ -54,6 +54,11 @@ jobs:
       # blocked receipts are the queue's oldest, so at 2 hours they came back faster than the claims could take them and
       # filled every claim (4 Dec: about a third of the queue, most claims landing 1-2 files)
       SITE_ORDER_RETRY_SECONDS: "21600"
+      # A verified queue answer (docs/queue-kit.md): with both repository variables set, a site receipt the answer
+      # covers takes its verdict (tools/answer_check.sh); every other file is checked as before. Unset: nothing changes.
+      CHECK: ${{ vars.QUEUE_ANSWER_SHA256 && format('{0}/tools/answer_check.sh', github.workspace) || '' }}
+      QUEUE_ANSWER: ${{ vars.QUEUE_ANSWER }}
+      QUEUE_ANSWER_SHA256: ${{ vars.QUEUE_ANSWER_SHA256 }}
     steps:
       - uses: actions/checkout@v4
         with:
