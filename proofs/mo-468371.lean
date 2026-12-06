@@ -1,30 +1,17 @@
 import OMAStatements.S_mo_468371
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
-import Mathlib.Analysis.Calculus.Deriv.Mul
-import Mathlib.Tactic.NormNum
 
--- Credit: @nithinlw
--- Refutes OMA.S_mo_468371.main: for f(x, y) = x (entire on C^2),
--- U (V f) (0, 0) = 1 while V (U f) (0, 0) = -1, so U and V do not commute.
+open OMA.S_mo_468371
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_468371.main) := by
-  rintro ⟨hcomm, _⟩
-  let f : ℂ × ℂ → ℂ := Prod.fst
-  have hf : Differentiable ℂ f := differentiable_fst
-  have hEq : OMA.S_mo_468371.U (OMA.S_mo_468371.V f) (0, 0) =
-      OMA.S_mo_468371.V (OMA.S_mo_468371.U f) (0, 0) :=
-    congrFun (hcomm f hf) (0, 0)
-  have hU_f : OMA.S_mo_468371.U f = fun p : ℂ × ℂ => Complex.exp p.2 := by
-    ext p
-    simp [OMA.S_mo_468371.U, OMA.S_mo_468371.dx, f]
-  have hV_f : OMA.S_mo_468371.V f = fun p : ℂ × ℂ => p.1 * Complex.exp p.2 := by
-    ext p
-    simp [OMA.S_mo_468371.V, OMA.S_mo_468371.dx, OMA.S_mo_468371.dy, f]
-  have hUV : OMA.S_mo_468371.U (OMA.S_mo_468371.V f) (0, 0) = 1 := by
-    rw [hV_f]
-    simp [OMA.S_mo_468371.U, OMA.S_mo_468371.dx]
-  have hVU : OMA.S_mo_468371.V (OMA.S_mo_468371.U f) (0, 0) = -1 := by
-    rw [hU_f]
-    simp [OMA.S_mo_468371.V, OMA.S_mo_468371.dx, OMA.S_mo_468371.dy, Complex.deriv_exp]
-  rw [hUV, hVU] at hEq
-  norm_num at hEq
+  intro ⟨hcomm, _⟩
+  have heq := congrFun (hcomm Prod.fst differentiable_fst) (0, 0)
+  have hV : V Prod.fst = fun p : ℂ × ℂ => p.1 * Complex.exp p.2 := by
+    funext p
+    simp [V, dx, dy]
+  have hU : U Prod.fst = fun p : ℂ × ℂ => Complex.exp p.2 := by
+    funext p
+    simp [U, dx]
+  rw [hV, hU] at heq
+  simp [U, V, dx, dy, Complex.deriv_exp] at heq
+  norm_num at heq
