@@ -1,27 +1,16 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R2_H1_R2_H3_R3
 
+-- Shorter proof. Credit: @mhismail3, following @SulkBash's proof of the same dichotomy (Erdos1052.erdos_1052.R2.H1.R1.H2.R1.H1.R2.H1).
+
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H1_R2_H1_R2_H3_R3.H1 := by
   intro p e
-  have h4 : ∀ k : ℕ, 4 ^ k % 3 = 1 := by
-    intro k
-    induction k with
-    | zero => norm_num
-    | succ n ih => rw [pow_succ]; omega
-  have hmod : p ^ e % 3 = (p % 3) ^ e % 3 := Nat.pow_mod p e 3
   constructor
-  · rintro ⟨hp, k, rfl⟩
-    rw [hp] at hmod
-    have h2 : (2 : ℕ) ^ (2 * k + 1) = 4 ^ k * 2 := by
-      rw [pow_succ, pow_mul] <;> norm_num
-    rw [h2] at hmod
-    have h3 := h4 k
-    omega
-  · rintro (hp | ⟨hp, k, rfl⟩)
-    · rw [hp, one_pow] at hmod
-      omega
-    · rw [hp] at hmod
-      have h2 : (2 : ℕ) ^ (k + k) = 4 ^ k := by
-        rw [← two_mul, pow_mul] <;> norm_num
-      rw [h2] at hmod
-      have h3 := h4 k
-      omega
+  · rintro ⟨hp, ⟨k, rfl⟩⟩
+    rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.pow_mod, hp,
+      pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
+    norm_num
+  · rintro (hp | ⟨hp, ⟨k, rfl⟩⟩)
+    · simp [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.pow_mod, hp]
+    · rw [Nat.dvd_iff_mod_eq_zero, Nat.add_mod, Nat.pow_mod, hp,
+        ← two_mul, pow_mul, Nat.pow_mod]
+      norm_num
