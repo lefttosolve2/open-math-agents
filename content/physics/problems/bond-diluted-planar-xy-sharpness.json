@@ -1,0 +1,17 @@
+{
+  "id": "bond-diluted-planar-xy-sharpness",
+  "title": "Do the three critical thresholds of the bond-diluted planar XY model coincide?",
+  "statement": "On the nearest-neighbor square lattice, retain each bond independently with probability $p\\in(1/2,1)$. In $[-n,n]^2\\cap\\mathbb{Z}^2$ with free boundary, assign each vertex an angle in $[0,2\\pi)$ and give the angle configuration density proportional to $\\exp(\\beta\\sum_{\\{u,v\\}\\ \\mathrm{retained}}\\cos(\\theta_u-\\theta_v))$ relative to independent uniform angles. For $x\\in\\mathbb{Z}^2$ let $F(p,\\beta;x)$ be the limit along these boxes of the bond-disorder average of the Gibbs expectation of $\\cos(\\theta_0-\\theta_x)$. Normalize the Gibbs expectation separately for each bond configuration before averaging.\n\nDefine $\\beta_{\\exp}(p)$ as the supremum of $\\beta\\geq 0$ for which there are $A,a>0$ with $F(p,\\beta;x)\\leq A e^{-a\\|x\\|_\\infty}$ for all $x\\neq 0$. Define $\\beta_\\chi(p)$ as the infimum of $\\beta\\geq 0$ for which $\\sum_{x\\in\\mathbb{Z}^2} F(p,\\beta;x)=\\infty$. Define $\\beta_c(p)$ as the infimum of $\\beta\\geq 0$ for which there are $c>0$ and $s\\geq 0$ with $F(p,\\beta;x)\\geq c(1+\\|x\\|_\\infty)^{-s}$ for all $x\\neq 0$. Take these extrema in $[0,\\infty]$.\n\nDoes $\\beta_{\\exp}(p)=\\beta_\\chi(p)=\\beta_c(p)$ hold for every $p\\in(1/2,1)$?",
+  "why_open": "Pei, Section 7, writes that equality of these thresholds “would establish a diluted sharpness statement.” Equations (1)–(3), (19) and the final display of Section 7 specify the three quantities. Theorem 1.1 and Corollary 4.2 give regularity and finiteness of the algebraic and susceptibility thresholds separately. The question takes the bond-dilution case at strictly supercritical densities below the clean value $p=1$.",
+  "references": [
+    "https://arxiv.org/html/2609.14201v1#S7",
+    "https://doi.org/10.1007/s00220-025-05269-7"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Condensed Matter"
+  ],
+  "verify": "lean",
+  "verify_note": "Formalize the free-box Gibbs ratios with finite products of Lebesgue measure restricted to $[0,2\\pi]$, where the uniform density factors cancel. Sum the ratios over retained-bond sets with their Bernoulli weights. Use the supremum over boxes for the infinite-volume correlation by Ginibre monotonicity, and use extended nonnegative reals for the temperature extrema. A Lean 4 proof of both equalities, or a Lean 4 disproof at some density in the stated range, decides the question.",
+  "proposer": "rpinho"
+}
