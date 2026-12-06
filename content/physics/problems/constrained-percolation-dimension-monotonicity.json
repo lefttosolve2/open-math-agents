@@ -1,0 +1,23 @@
+{
+  "id": "constrained-percolation-dimension-monotonicity",
+  "title": "Does raising the lattice dimension lower the critical time for constrained percolation?",
+  "statement": "Fix integers $d\\ge 2$ and $k\\ge 1$. Assign each unordered nearest-neighbor edge $e$ of $\\mathbb Z^d$ an independent uniform clock $U_e$ on $[0,1]$. Initially all edges are closed. At time $U_e$, the edge opens permanently if each endpoint is incident to fewer than $k$ already open edges. Each edge tries once. Almost surely the clocks are distinct and no infinite chain of consecutively incident edges has strictly decreasing clock times, so the rule determines edge status recursively from earlier incident edges.\n\nLet $\\theta_{d,k}(t)$ be the probability that the origin belongs to an infinite component of edges open by time $t$. Define $t_c(d,k)=\\inf\\{t\\in[0,1]:\\theta_{d,k}(t)>0\\}$, with $\\inf\\varnothing=+\\infty$.\n\nIs $t_c(d+1,k)\\le t_c(d,k)$ for every $d\\ge 2$ and $k\\ge 1$, using the same degree cap in the two dimensions?",
+  "why_open": "Hartarsky and de Lima ask in Question 4.1, “For $\\kappa$ fixed, is the function $t_{\\mathrm{c}}^{\\kappa}(d)$ non-increasing in $d$?” They point out that the lattice embedding used to compare Bernoulli bond thresholds does not give the corresponding comparison for constrained-degree percolation. Hartarsky and Silva establish exponential decay below the critical time for a given dimension and cap. I found no general comparison between adjacent dimensions at a fixed cap.",
+  "references": [
+    "https://doi.org/10.1016/j.spa.2022.08.001",
+    "https://arxiv.org/html/2010.08955#S4",
+    "https://arxiv.org/html/2509.16162v3#S1.SS2"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib. Define the clocks by a countable product of Lebesgue probability measures on the unit interval. Characterize accepted edges by their strictly earlier accepted neighbors at each endpoint, and express origin connectivity by finite paths. Use extended nonnegative reals for the infimum. Check the adjacent-dimension inequality for all dimensions and caps in the statement, or check its negation.",
+  "authors": [
+    "Ivailo Hartarsky",
+    "Bernardo N. B. de Lima"
+  ],
+  "year": 2022,
+  "proposer": "rpinho"
+}
