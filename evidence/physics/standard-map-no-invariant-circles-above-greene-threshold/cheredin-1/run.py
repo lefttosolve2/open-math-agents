@@ -7,14 +7,12 @@ from math import factorial
 
 # All arithmetic in the verifier is integer arithmetic. Fixed-point values
 # carry an implicit factor 2**-80.
-BITS = 80
-S = 1 << BITS
-S2 = S * S
+S = 1 << 80
 PI = S * 314159265358979323846264338327950288419716939937510 // 10**50
 UPPER = "63/64"
 TOP = 63 * S // 64
 PUBLISHED_LOWER = "0.9716"
-CANDIDATE = "0.978"
+CANDIDATE = "0.975"
 TAU = 2 * PI
 HALF_PI = PI // 2
 
@@ -72,12 +70,10 @@ def sincos(x):
     node = (x + GRID // 2) // GRID
     t = x - node * GRID
     s0, c0 = TRIG[node]
-    # Shifting right by BITS is division by S rounded toward minus infinity.
-    t2 = (t*t) >> BITS
-    sn = t + (((t*t2) >> BITS) * (SIN[0] + ((t2*SIN[1]) >> BITS)) >> BITS)
-    cos_poly = COS[1] + ((t2*COS[2]) >> BITS)
-    cs = S + ((t2 * (COS[0] + ((t2*cos_poly) >> BITS))) >> BITS)
-    return sign*((s0*cs + c0*sn) >> BITS), (c0*cs - s0*sn) >> BITS
+    t2 = t*t // S
+    sn = t + (t*t2 // S)*(SIN[0] + t2*SIN[1]//S)//S
+    cs = S + t2*(COS[0] + t2*(COS[1] + t2*COS[2]//S)//S)//S
+    return sign*((s0*cs + c0*sn)//S), (c0*cs - s0*sn)//S
 
 
 def excludes(box, limit, cutoff):
@@ -92,7 +88,7 @@ def excludes(box, limit, cutoff):
     previous = 0
 
     # Linear coefficients in the two independent normalized coordinates
-    # (sheared momentum and parameter), followed by an error parallelogram.
+    # (initial momentum and parameter), followed by an error parallelogram.
     xp, xk = pb - r, dk//8
     pp, pk = 0, 0
     ex, ey = 2 + 2*abs(winding), 0
@@ -103,31 +99,30 @@ def excludes(box, limit, cutoff):
     qp, qk, qerror = 0, -(dk//2), 2
 
     for n in range(1, limit + 1):
-        angle_error = ex if horizontal else ((ex*abs(slope)) >> BITS) + ey + 1
-        radius = abs(xp) + abs(xk) + angle_error
+        radius = abs(xp) + abs(xk) + (ex if horizontal else ex*abs(slope)//S + ey + 1)
         if radius > cutoff or ex > S or ey > S:
             break
 
         sn, cs = sincos(x)
-        second_order = (radius*radius + 1) // 2
-        delta_cos = (((abs(sn) + EPS)*radius + second_order) >> BITS) + EPS + 2
+        delta_cos = ((abs(sn) + EPS)*radius + (radius*radius + 1)//2) // S + EPS + 2
         lower_cos = cs - delta_cos
-        lower_product = ((ka if lower_cos >= 0 else kb) * lower_cos) >> BITS
-        ratio = 2*S - lower_product - S2 // ratio
+        lower_product = (ka if lower_cos >= 0 else kb) * lower_cos // S
+        ratio = 2*S - lower_product - S*S // ratio
         if ratio < 3*S//8:
             return n
 
         # Alternative enclosure that retains signed correlations in the ratio.
         # The tangent to -1/q at positive qcenter bounds it from above.
-        aa = 2*S - ((k*cs) >> BITS)
-        deriv = (k*sn) >> BITS
-        nonlinear = dk*radius + second_order
+        aa = 2*S - k*cs // S
+        deriv = k*sn // S
         denom = qcenter*qcenter
-        qcenter = aa - S2 // qcenter
-        qerror = (qerror*S2)//denom + ((abs(deriv)*angle_error + nonlinear) >> BITS)
-        qerror += 2*EPS + 20
-        qp = ((deriv*xp) >> BITS) + qp*S2//denom
-        qk = ((deriv*xk - cs*dk) >> BITS) + qk*S2//denom
+        qcenter = aa - S*S // qcenter
+        qerror = (qerror*S*S)//denom + (
+            (abs(deriv)* (ex if horizontal else ex*abs(slope)//S + ey + 1)
+             + dk*radius + (radius*radius + 1)//2)//S
+        ) + 2*EPS + 20
+        qp = deriv*xp//S + qp*S*S//denom
+        qk = (deriv*xk - cs*dk)//S + qk*S*S//denom
         affine_bound = qcenter + abs(qp) + abs(qk) + qerror
         if affine_bound < 3*S//8:
             return n
@@ -140,23 +135,23 @@ def excludes(box, limit, cutoff):
 
         # Lift the centered update, then reduce by an integral multiple
         # of the approximated period. The small error is included below.
-        center = 2*x - previous - deriv
+        center = 2*x - previous - k*sn // S
         winding = (center + PI) // TAU
         previous, x = x, center - winding*TAU
 
         a = aa
-        xp, pp = ((a*xp) >> BITS) - pp, xp
-        xk, pk = ((a*xk - sn*dk) >> BITS) - pk, xk
+        xp, pp = a*xp // S - pp, xp
+        xk, pk = (a*xk - sn*dk) // S - pk, xk
 
         # The linearization errors in the new angle have this common bound.
         # Uniformly |K| <= 1, |sin| <= 1 and |cos| <= 1.
-        residual = (nonlinear >> BITS) + 2*EPS + 2*abs(winding) + 10
+        residual = (dk*radius + (radius*radius + 1)//2)//S + 2*EPS + 2*abs(winding) + 10
 
         if horizontal:
             bx, by = a - slope, S
             cx, cy = -S, 0
         else:
-            bx, by = ((a*slope) >> BITS) - S, slope
+            bx, by = a*slope // S - S, slope
             cx, cy = a, S
 
         # Reorient the parallelogram along the first propagated axis.
@@ -164,13 +159,13 @@ def excludes(box, limit, cutoff):
         horizontal = abs(bx) >= abs(by)
         if horizontal:
             slope = by*S // bx
-            new_ex = ((abs(bx)*ex + abs(cx)*ey) >> BITS) + residual + 3
-            new_ey = (abs(cy*S - slope*cx)*ey) >> (2*BITS)
-            new_ey += ((abs(slope)*residual) >> BITS) + 12
+            new_ex = (abs(bx)*ex + abs(cx)*ey) // S + residual + 3
+            new_ey = (abs(cy*S - slope*cx)*ey) // (S*S)
+            new_ey += abs(slope)*residual // S + 12
         else:
             slope = bx*S // by
-            new_ex = ((abs(by)*ex + abs(cy)*ey) >> BITS) + 3
-            new_ey = ((abs(cx*S - slope*cy)*ey) >> (2*BITS)) + residual + 12
+            new_ex = (abs(by)*ex + abs(cy)*ey) // S + 3
+            new_ey = (abs(cx*S - slope*cy)*ey) // (S*S) + residual + 12
         ex, ey = new_ex, new_ey
     return 0
 
@@ -206,7 +201,7 @@ def cover(lower, upper, limit=120):
                 stack.append((ka,kb,pa,m))
                 stack.append((ka,kb,m,pb))
             depth = max(depth, len(stack))
-        if count % 25000 == 0:
+        if count % 50000 == 0:
             print(f"Checked {count} boxes in {time.monotonic()-start:.1f} s", file=sys.stderr)
         if count >= 2_500_000:
             raise RuntimeError("cover exceeded its box budget")
@@ -216,5 +211,5 @@ def cover(lower, upper, limit=120):
 
 if __name__ == "__main__":
     check_constants()
-    cover(CANDIDATE, UPPER, limit=185)
+    cover(CANDIDATE, UPPER, limit=350)
     print(json.dumps({"interval": [PUBLISHED_LOWER, CANDIDATE]}))
