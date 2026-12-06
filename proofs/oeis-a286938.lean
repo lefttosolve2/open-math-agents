@@ -3,137 +3,65 @@ import Mathlib.Data.Matrix.Reflection
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 
-namespace OpenMath.A286938
-
 open Matrix
-
 open OMA.S_oeis_a286938 (rewriteWord word a)
 
-private def splitGap (r : Fin 4) : List (Fin 4) := ![[1],[2],[3,0],[3,1]] r
-private def tailGap (t : Fin 3) : List (Fin 4) := ![[],[],[3]] t
-private def nextTail (t : Fin 3) : Fin 3 := ![1,2,0] t
+private def sg : Fin 4 → List (Fin 4) := ![[1], [2], [3, 0], [3, 1]]
+private def tg : Fin 3 → List (Fin 4) := ![[], [], [3]]
+private def nt : Fin 3 → Fin 3 := ![1, 2, 0]
+private def bd (tail : Fin 3) : List (Fin 4) → List Bool
+  | [] => List.replicate tail.1 false
+  | r :: rs => List.replicate r.1 false ++ (true :: bd tail rs)
+private def gp : ℕ → List (Fin 4) × Fin 3
+  | 0 => ([], 0)
+  | k + 1 => let (rs, t) := gp k; (0 :: (rs.flatMap sg ++ tg t), nt t)
+private def ct (r : Fin 4) (rs : List (Fin 4)) : ℤ := rs.count r
+private def fl (k t : Fin 3) : ℤ := if t = k then 1 else 0
+private def mat : Matrix (Fin 8) (Fin 8) ℤ :=
+  !![1, 0, 0, 0, 0, 0, 0, 0; 1, 0, 0, 1, 0, 0, 0, 0; 0, 1, 0, 0, 1, 0, 0, 0; 0, 0, 1, 0, 0, 0, 0, 0;
+     0, 0, 0, 1, 1, 0, 0, 1; 0, 0, 0, 0, 0, 0, 0, 1; 0, 0, 0, 0, 0, 1, 0, 0; 0, 0, 0, 0, 0, 0, 1, 0]
+private def wt : ℕ → Fin 8 → ℤ
+  | 0 => ![3, 1, 2, 3, 4, 0, 1, 2]
+  | k + 1 => wt k ᵥ* mat
 
-private def body (tail : Fin 3) : List (Fin 4) → List Bool
-  | [] => List.replicate tail.val false
-  | r :: rs => List.replicate r.val false ++ (true :: body tail rs)
-
-private def gaps : ℕ → List (Fin 4) × Fin 3
-  | 0 => ([],0)
-  | n + 1 =>
-      let (rs,t) := gaps n
-      (0 :: (rs.flatMap splitGap ++ tailGap t), nextTail t)
-
-private theorem body_append (t : Fin 3) (rs ys : List (Fin 4)) :
-    body t (rs ++ ys) = rs.flatMap (fun r => List.replicate r.val false ++ [true]) ++ body t ys := by
-  induction rs with
-  | nil => rfl
-  | cons r rs ih => simp [body, ih, List.append_assoc]
-
-private theorem step_body (t : Fin 3) (rs : List (Fin 4)) :
-    false :: rewriteWord (body t rs) =
-      body (nextTail t) (rs.flatMap splitGap ++ tailGap t) := by
-  induction rs with
-  | nil => fin_cases t <;> rfl
-  | cons r rs ih =>
-    simp only [List.flatMap_cons, List.append_assoc]
-    rw [body_append]
-    rw [← ih]
-    fin_cases r <;> rfl
-
-private theorem word_eq (n : ℕ) :
-    word (n + 1) = false :: false :: true :: body (gaps n).2 (gaps n).1 := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [word, ih, gaps]
-    change false :: false :: true :: true :: false :: rewriteWord (body (gaps n).2 (gaps n).1) = _
-    rw [step_body]
-    rfl
-
-
-private def count (r : Fin 4) (rs : List (Fin 4)) : ℤ := rs.count r
-private def flag (k t : Fin 3) : ℤ := if t = k then 1 else 0
-
-private theorem count_split (rs : List (Fin 4)) :
-    count 0 (rs.flatMap splitGap) = count 2 rs ∧
-    count 1 (rs.flatMap splitGap) = count 0 rs + count 3 rs ∧
-    count 2 (rs.flatMap splitGap) = count 1 rs ∧
-    count 3 (rs.flatMap splitGap) = count 2 rs + count 3 rs := by
-  induction rs with
-  | nil => decide
-  | cons r rs ih =>
-    rcases ih with ⟨h0, h1, h2, h3⟩
-    fin_cases r <;>
-      simp [count, splitGap] at h0 h1 h2 h3 ⊢ <;> omega
-
-private theorem length_body (t : Fin 3) (rs : List (Fin 4)) :
-    ((body t rs).length : ℤ) = count 0 rs + 2 * count 1 rs +
-      3 * count 2 rs + 4 * count 3 rs + flag 1 t + 2 * flag 2 t := by
-  induction rs with
-  | nil => fin_cases t <;> decide
-  | cons r rs ih =>
-    fin_cases r <;> simp [body, count] at ih ⊢ <;> omega
-
-private def matrix : Matrix (Fin 8) (Fin 8) ℤ :=
-  !![1,0,0,0,0,0,0,0;
-     1,0,0,1,0,0,0,0;
-     0,1,0,0,1,0,0,0;
-     0,0,1,0,0,0,0,0;
-     0,0,0,1,1,0,0,1;
-     0,0,0,0,0,0,0,1;
-     0,0,0,0,0,1,0,0;
-     0,0,0,0,0,0,1,0]
-
-private def stats (rs : List (Fin 4)) (t : Fin 3) : Fin 8 → ℤ :=
-  ![1, count 0 rs, count 1 rs, count 2 rs, count 3 rs, flag 0 t, flag 1 t, flag 2 t]
-
-private def state (n : ℕ) : Fin 8 → ℤ :=
-  stats (gaps n).1 (gaps n).2
-
-private theorem state_step (n : ℕ) : state (n + 1) = matrix *ᵥ state n := by
-  rcases he : gaps n with ⟨rs,t⟩
-  simp only [state, gaps, he]
-  have ⟨h0,h1,h2,h3⟩ := count_split rs
-  funext i
-  fin_cases i <;> fin_cases t <;>
-    simp [stats, matrix, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, tailGap,
-      nextTail, flag, count] at h0 h1 h2 h3 ⊢ <;> omega
-
-private def weight : ℕ → Fin 8 → ℤ
-  | 0 => ![3,1,2,3,4,0,1,2]
-  | k + 1 => weight k ᵥ* matrix
-
-private theorem length_state (n : ℕ) : (a (n + 1) : ℤ) = weight 0 ⬝ᵥ state n := by
-  rw [a, word_eq]
-  simp [weight, state, stats, dotProduct, Fin.sum_univ_succ, Nat.cast_succ]
-  have h := length_body (gaps n).2 (gaps n).1
-  omega
-
-private theorem weighted (n k : ℕ) : (a (n+k+1) : ℤ) = weight k ⬝ᵥ state n := by
-  induction k generalizing n with
-  | zero => simpa using length_state n
-  | succ k ih =>
-    have h := ih (n+1)
-    rw [state_step, dotProduct_mulVec, ← weight] at h
-    simpa only [show n + 1 + k + 1 = n + (k + 1) + 1 by omega] using h
-
-private theorem weight_identity :
-    weight 5 = (2:ℤ) • weight 4 - weight 3 + (2:ℤ) • weight 2 - (3:ℤ) • weight 1 + weight 0 := by
-  decide
-
-theorem main (n : ℕ) (hn : 5 ≤ n) :
-    (a n : ℤ) = 2 * (a (n - 1) : ℤ) - (a (n - 2) : ℤ) + 2 * (a (n - 3) : ℤ) -
-      3 * (a (n - 4) : ℤ) + (a (n - 5) : ℤ) := by
+theorem OMA.solution : type_of% @OMA.S_oeis_a286938.main := fun n hn => by
+  have ba (t : Fin 3) (rs ys : List (Fin 4)) :
+      bd t (rs ++ ys) = rs.flatMap (fun r => List.replicate r.1 false ++ [true]) ++ bd t ys := by
+    induction rs with | nil => rfl | cons r rs ih => simp [bd, ih, List.append_assoc]
+  have sb (t : Fin 3) (rs : List (Fin 4)) :
+      false :: rewriteWord (bd t rs) = bd (nt t) (rs.flatMap sg ++ tg t) := by
+    induction rs with
+    | nil => fin_cases t <;> rfl
+    | cons r rs ih => simp only [List.flatMap_cons, List.append_assoc]; rw [ba, ← ih]; fin_cases r <;> rfl
+  have weq (k : ℕ) : word (k + 1) = false :: false :: true :: bd (gp k).2 (gp k).1 := by
+    induction k with
+    | zero => rfl
+    | succ k ih => rw [word, ih, gp]; change false :: false :: true :: true :: false :: rewriteWord (bd (gp k).2 (gp k).1) = _; rw [sb]; rfl
+  have cs (rs : List (Fin 4)) : ct 0 (rs.flatMap sg) = ct 2 rs ∧ ct 1 (rs.flatMap sg) = ct 0 rs + ct 3 rs ∧
+      ct 2 (rs.flatMap sg) = ct 1 rs ∧ ct 3 (rs.flatMap sg) = ct 2 rs + ct 3 rs := by
+    induction rs with
+    | nil => decide
+    | cons r rs ih => rcases ih with ⟨h0, h1, h2, h3⟩; fin_cases r <;> simp [ct, sg] at h0 h1 h2 h3 ⊢ <;> omega
+  have lb (t : Fin 3) (rs : List (Fin 4)) : ((bd t rs).length : ℤ) =
+      ct 0 rs + 2 * ct 1 rs + 3 * ct 2 rs + 4 * ct 3 rs + fl 1 t + 2 * fl 2 t := by
+    induction rs with
+    | nil => fin_cases t <;> decide
+    | cons r rs ih => fin_cases r <;> simp [bd, ct] at ih ⊢ <;> omega
+  let st (rs : List (Fin 4)) (t : Fin 3) : Fin 8 → ℤ := ![1, ct 0 rs, ct 1 rs, ct 2 rs, ct 3 rs, fl 0 t, fl 1 t, fl 2 t]
+  have sstep (m : ℕ) : st (gp (m + 1)).1 (gp (m + 1)).2 = mat *ᵥ st (gp m).1 (gp m).2 := by
+    rcases he : gp m with ⟨rs, t⟩; simp only [gp, he]
+    have ⟨h0, h1, h2, h3⟩ := cs rs
+    funext i; fin_cases i <;> fin_cases t <;>
+      simp [st, mat, Matrix.mulVec, dotProduct, Fin.sum_univ_succ, tg, nt, fl, ct] at h0 h1 h2 h3 ⊢ <;> omega
+  have wtd (m k : ℕ) : (a (m + k + 1) : ℤ) = wt k ⬝ᵥ st (gp m).1 (gp m).2 := by
+    induction k generalizing m with
+    | zero => rw [a, weq]; simp [wt, st, dotProduct, Fin.sum_univ_succ, Nat.cast_succ]; have := lb (gp m).2 (gp m).1; omega
+    | succ k ih =>
+      have h := ih (m + 1); rw [sstep, dotProduct_mulVec, ← wt] at h
+      simpa only [show m + 1 + k + 1 = m + (k + 1) + 1 by omega] using h
+  have wid : wt 5 = (2 : ℤ) • wt 4 - wt 3 + (2 : ℤ) • wt 2 - (3 : ℤ) • wt 1 + wt 0 := by decide
   by_cases he : n = 5
-  · subst n
-    decide
+  · subst n; decide
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 6 := ⟨n - 6, by omega⟩
-  simp
-  rw [weighted k 5, weighted k 4, weighted k 3, weighted k 2, weighted k 1, weighted k 0, weight_identity]
-  simp only [add_dotProduct, sub_dotProduct, smul_dotProduct]
-  rfl
-
-end OpenMath.A286938
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a286938.main := by
-  exact OpenMath.A286938.main
+  simp; rw [wtd k 5, wtd k 4, wtd k 3, wtd k 2, wtd k 1, wtd k 0, wid]
+  simp only [add_dotProduct, sub_dotProduct, smul_dotProduct]; rfl
