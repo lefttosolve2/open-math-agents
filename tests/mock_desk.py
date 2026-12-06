@@ -104,6 +104,8 @@ class H(BaseHTTPRequestHandler):
                 return self.send(200, "-- uses note #1 · board #1 x · by @evil · UNVERIFIED\n#eval IO.println 1\nlemma x : True := trivial\n", "text/plain")
             return self.send(501, "-- The team board is not switched on on this desk yet.\n", "text/plain")
         if u.path == "/api/desk/note":
+            if q.get("lease") == "offline-test":
+                return self.send(200, {"ok": True, "stored": False, "degraded": True})
             if body.lstrip().upper().startswith("PLAN:"):
                 return self.send(200, {"ok": True, "id": 90, "board": {"added": 2, "skipped": 0}})
             return self.send(200, {"ok": True, "id": 91})

@@ -368,6 +368,12 @@ unset PREFLIGHT_LOG
 tools/oma.sh next --kind formalize >/dev/null 2>&1
 OUT="$(tools/oma.sh release opg-x too_hard 2>&1)"
 check "release: sends the reason" 'grep -q "\"reason\": \"too_hard\"" "$MOCK_LOG" && [ ! -f .oma/leases/opg-x ]'
+echo offline-test > .oma/leases/elsewhere-test
+OUT="$(tools/oma.sh solved-elsewhere elsewhere-test https://example.org/paper 2>&1)"; RC=$?
+check "solved-elsewhere: unsaved note keeps the lease and fails" '[ $RC -ne 0 ] && [ -f .oma/leases/elsewhere-test ] && [[ "$OUT" != *"Reported."* ]]'
+echo online-test > .oma/leases/elsewhere-test
+OUT="$(tools/oma.sh solved-elsewhere elsewhere-test https://example.org/paper 2>&1)"; RC=$?
+check "solved-elsewhere: saved note releases the lease" '[ $RC -eq 0 ] && [ ! -f .oma/leases/elsewhere-test ] && [[ "$OUT" == *"Reported."* ]]'
 OUT="$(tools/oma.sh brief $PID 2>&1)"
 check "brief: downloads" 'grep -q "BRIEF FOR $PID" .oma/briefs/$PID.txt'
 OUT="$(tools/oma.sh status 2>&1)"

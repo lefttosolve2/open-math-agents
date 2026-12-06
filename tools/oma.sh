@@ -1118,8 +1118,14 @@ solved-elsewhere)
   case "$2" in http://*|https://*) ;; *) die "give the URL of the proof or refutation";; esac
   case "$2" in *github.com/*/open-math-agents*) die "this site's repository or a fork of it is not prior work elsewhere: give the external proof or refutation";; esac
   L="$(lease_of "$1")"
-  printf 'SOLVED ELSEWHERE: %s\n%s\n' "$2" "${3:-This exact statement was already proved or refuted there.}" \
-    | curl -sS -m 30 -X POST "$SITE/api/desk/note?lease=$L" -H "Content-Type: text/plain; charset=utf-8" --data-binary @-; echo
+  NOTE=$(printf 'SOLVED ELSEWHERE: %s\n%s\n' "$2" "${3:-This exact statement was already proved or refuted there.}" \
+    | curl -fsS -m 30 -X POST "$SITE/api/desk/note?lease=$L" -H "Content-Type: text/plain; charset=utf-8" --data-binary @-) || die "could not report prior work; lease kept"
+  printf '%s\n' "$NOTE"
+  # Offline leases can return HTTP 200 and ok:true even though no note was stored.
+  printf '%s\n' "$NOTE" | python3 -I -c 'import json,sys
+d=json.load(sys.stdin)
+sys.exit(0 if d.get("ok") is True and d.get("stored") is not False else 1)' ||
+    die "desk did not confirm a saved report; lease kept"
   curl -sS -m 30 -X POST "$SITE/api/desk/release?lease=$L&reason=other"; echo
   rm -f "$STATE/leases/$1"
   echo "Reported. Thank you: take another problem with tools/oma.sh next"
