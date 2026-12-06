@@ -525,33 +525,230 @@ private theorem rankCheck_sound {A R : Finset ℕ} (hd : DistinctSums A) (xs hs 
 
 
 private def thirdFloor (b : ℕ) : ℕ := if b = 148 then 135 else 133
-private def thirdCut (b : ℕ) : ℕ := if b = 148 then 200 else 198
-
-/-- Each two-byte entry stores the target rank and the resulting fourth-element
-lower bound, in order of increasing third element. -/
+private def thirdCut (b : ℕ) : ℕ := if b = 148 then 185 else 172
+private def thirdWindows : ℕ → List ℕ
+  | 148 => [148, 134, 159]
+  | 149 => [132, 159, 149]
+  | _ => []
 private def fourthData (b c : ℕ) : ℕ :=
-  (if b = 148 then 0x83b583b686c286c086c187ba87b687bb87bb88b989ba88ba87b9 else 0x82b682b781b986c186c186c186bb86b686be85bf86bc86bc86bc87bc86b985ba) >>> (16*(c-thirdFloor b))
-
+  (if b = 148 then 0x83b583b686c186bf86c187ba87b887ba87ba88b989bd88bd87b9 else 0x82b682b781b486c186c186c286bb86b686be85bf86bc86bc86bc87bd86bd85c2) >>> (16*(c-thirdFloor b))
 private def fourthFloor (b c : ℕ) : ℕ := (fourthData b c >>> 8) % 256
 private def fourthCut (b c : ℕ) : ℕ := fourthData b c % 256
-
-private def thirdWindows (b : ℕ) : List ℕ := [thirdFloor b-1,159,b,159-b]
-
-private def fourthWindows (b c : ℕ) : List ℕ :=
-  [fourthFloor b c-1,159,b,c,159-b,159-c,b-c]
-
+private def fourthWindows : ℕ → ℕ → List ℕ
+  | 148, 135 => [148, 159, 135]
+  | 148, 136 => [148, 159, 136]
+  | 148, 137 => [148, 159, 137]
+  | 148, 138 => [148, 159, 138, 135]
+  | 148, 139 => [148, 159, 134]
+  | 148, 140 => [148, 159, 140, 134]
+  | 148, 141 => [148, 159, 141, 134]
+  | 148, 142 => [148, 159, 142, 134]
+  | 148, 143 => [148, 159, 143, 133]
+  | 148, 144 => [148, 159, 144, 133]
+  | 148, 145 => [148, 159, 133, 145]
+  | 148, 146 => [148, 159, 130]
+  | 148, 147 => [148, 159, 130]
+  | 149, 133 => [159, 149, 133]
+  | 149, 134 => [149, 159, 134]
+  | 149, 135 => [149, 159, 135]
+  | 149, 136 => [149, 159, 136, 133]
+  | 149, 137 => [149, 159, 133]
+  | 149, 138 => [149, 159, 138, 133]
+  | 149, 139 => [149, 159, 139, 132]
+  | 149, 140 => [149, 159, 140, 133]
+  | 149, 141 => [151, 141, 159, 133, 149]
+  | 149, 142 => [149, 142, 159, 133]
+  | 149, 143 => [149, 159, 143, 133]
+  | 149, 144 => [149, 159, 144, 133]
+  | 149, 145 => [149, 159, 133, 145]
+  | 149, 146 => [149, 159, 128]
+  | 149, 147 => [149, 159, 129]
+  | 149, 148 => [149, 129, 159]
+  | _, _ => []
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_135 :
+    rankCheck 6 (fourthCut 148 135) (fourthFloor 148 135-1) [159,148,135]
+      (fourthWindows 148 135) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_136 :
+    rankCheck 6 (fourthCut 148 136) (fourthFloor 148 136-1) [159,148,136]
+      (fourthWindows 148 136) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_137 :
+    rankCheck 6 (fourthCut 148 137) (fourthFloor 148 137-1) [159,148,137]
+      (fourthWindows 148 137) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_138 :
+    rankCheck 6 (fourthCut 148 138) (fourthFloor 148 138-1) [159,148,138]
+      (fourthWindows 148 138) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_139 :
+    rankCheck 6 (fourthCut 148 139) (fourthFloor 148 139-1) [159,148,139]
+      (fourthWindows 148 139) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_140 :
+    rankCheck 6 (fourthCut 148 140) (fourthFloor 148 140-1) [159,148,140]
+      (fourthWindows 148 140) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_141 :
+    rankCheck 6 (fourthCut 148 141) (fourthFloor 148 141-1) [159,148,141]
+      (fourthWindows 148 141) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_142 :
+    rankCheck 6 (fourthCut 148 142) (fourthFloor 148 142-1) [159,148,142]
+      (fourthWindows 148 142) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_143 :
+    rankCheck 6 (fourthCut 148 143) (fourthFloor 148 143-1) [159,148,143]
+      (fourthWindows 148 143) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_144 :
+    rankCheck 6 (fourthCut 148 144) (fourthFloor 148 144-1) [159,148,144]
+      (fourthWindows 148 144) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_145 :
+    rankCheck 6 (fourthCut 148 145) (fourthFloor 148 145-1) [159,148,145]
+      (fourthWindows 148 145) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_146 :
+    rankCheck 6 (fourthCut 148 146) (fourthFloor 148 146-1) [159,148,146]
+      (fourthWindows 148 146) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_148_147 :
+    rankCheck 6 (fourthCut 148 147) (fourthFloor 148 147-1) [159,148,147]
+      (fourthWindows 148 147) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_133 :
+    rankCheck 6 (fourthCut 149 133) (fourthFloor 149 133-1) [159,149,133]
+      (fourthWindows 149 133) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_134 :
+    rankCheck 6 (fourthCut 149 134) (fourthFloor 149 134-1) [159,149,134]
+      (fourthWindows 149 134) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_135 :
+    rankCheck 6 (fourthCut 149 135) (fourthFloor 149 135-1) [159,149,135]
+      (fourthWindows 149 135) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_136 :
+    rankCheck 6 (fourthCut 149 136) (fourthFloor 149 136-1) [159,149,136]
+      (fourthWindows 149 136) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_137 :
+    rankCheck 6 (fourthCut 149 137) (fourthFloor 149 137-1) [159,149,137]
+      (fourthWindows 149 137) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_138 :
+    rankCheck 6 (fourthCut 149 138) (fourthFloor 149 138-1) [159,149,138]
+      (fourthWindows 149 138) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_139 :
+    rankCheck 6 (fourthCut 149 139) (fourthFloor 149 139-1) [159,149,139]
+      (fourthWindows 149 139) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_140 :
+    rankCheck 6 (fourthCut 149 140) (fourthFloor 149 140-1) [159,149,140]
+      (fourthWindows 149 140) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_141 :
+    rankCheck 6 (fourthCut 149 141) (fourthFloor 149 141-1) [159,149,141]
+      (fourthWindows 149 141) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_142 :
+    rankCheck 6 (fourthCut 149 142) (fourthFloor 149 142-1) [159,149,142]
+      (fourthWindows 149 142) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_143 :
+    rankCheck 6 (fourthCut 149 143) (fourthFloor 149 143-1) [159,149,143]
+      (fourthWindows 149 143) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_144 :
+    rankCheck 6 (fourthCut 149 144) (fourthFloor 149 144-1) [159,149,144]
+      (fourthWindows 149 144) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_145 :
+    rankCheck 6 (fourthCut 149 145) (fourthFloor 149 145-1) [159,149,145]
+      (fourthWindows 149 145) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_146 :
+    rankCheck 6 (fourthCut 149 146) (fourthFloor 149 146-1) [159,149,146]
+      (fourthWindows 149 146) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_147 :
+    rankCheck 6 (fourthCut 149 147) (fourthFloor 149 147-1) [159,149,147]
+      (fourthWindows 149 147) = true := by decide +kernel
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 0 in
+private theorem checkedFourth_149_148 :
+    rankCheck 6 (fourthCut 149 148) (fourthFloor 149 148-1) [159,149,148]
+      (fourthWindows 149 148) = true := by decide +kernel
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 0 in
 private theorem checkedThird (b : ℕ) (hb : 148 ≤ b) (hB : b ≤ 149) :
     rankCheck 7 (thirdCut b) (thirdFloor b-1) [159,b] (thirdWindows b) = true := by
   interval_cases b <;> decide +kernel
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 0 in
 private theorem checkedFourth (b c : ℕ) (hb : 148 ≤ b) (hB : b ≤ 149)
     (hc : thirdFloor b ≤ c) (hC : c < b) :
     rankCheck 6 (fourthCut b c) (fourthFloor b c-1) [159,b,c] (fourthWindows b c) = true := by
-  interval_cases b <;> norm_num [thirdFloor] at hc <;> interval_cases c <;> decide +kernel
+  interval_cases b <;> norm_num [thirdFloor] at hc <;> interval_cases c
+  · exact checkedFourth_148_135
+  · exact checkedFourth_148_136
+  · exact checkedFourth_148_137
+  · exact checkedFourth_148_138
+  · exact checkedFourth_148_139
+  · exact checkedFourth_148_140
+  · exact checkedFourth_148_141
+  · exact checkedFourth_148_142
+  · exact checkedFourth_148_143
+  · exact checkedFourth_148_144
+  · exact checkedFourth_148_145
+  · exact checkedFourth_148_146
+  · exact checkedFourth_148_147
+  · exact checkedFourth_149_133
+  · exact checkedFourth_149_134
+  · exact checkedFourth_149_135
+  · exact checkedFourth_149_136
+  · exact checkedFourth_149_137
+  · exact checkedFourth_149_138
+  · exact checkedFourth_149_139
+  · exact checkedFourth_149_140
+  · exact checkedFourth_149_141
+  · exact checkedFourth_149_142
+  · exact checkedFourth_149_143
+  · exact checkedFourth_149_144
+  · exact checkedFourth_149_145
+  · exact checkedFourth_149_146
+  · exact checkedFourth_149_147
+  · exact checkedFourth_149_148
 
 private theorem thirdCut_le (b : ℕ) : thirdCut b ≤ 512 := by
   unfold thirdCut
@@ -1106,7 +1303,7 @@ private def remainingSquares (b c x : ℕ) : ℕ := (packingTable b c x).2.2
 
 private def packingCase (b c x : ℕ) : Bool :=
   let cert := packingTable b c x
-  packingCheck [159,b,c,x] 5 300 cert.1 cert.2.1 cert.2.2
+  (cert.2.2 == 0) || packingCheck [159,b,c,x] 5 300 cert.1 cert.2.1 cert.2.2
 
 set_option maxRecDepth 14000 in
 set_option maxHeartbeats 0 in
@@ -1290,10 +1487,16 @@ private theorem packingChecked (b c x : ℕ) (hb : 148 ≤ b) (hB : b ≤ 149)
 private theorem packingNeed_sound (b c x : ℕ) {R A : Finset ℕ} (hd : DistinctSums A)
     (hnd : [159,b,c,x].Nodup) (hdis : Disjoint [159,b,c,x].toFinset R)
     (hA : [159,b,c,x].toFinset ∪ R = A) (hR : R.card = 5)
-    (hcert : packingCase b c x = true) : remainingSquares b c x ≤ sqSum R :=
-  packing_sound (xs := [159,b,c,x]) (A := A) (R := R) (k := 5) (L := 300)
-    (level := (packingTable b c x).1) (table := (packingTable b c x).2.1)
-    (need := remainingSquares b c x) hnd hdis hA hd hR hcert
+    (hcert : packingCase b c x = true) : remainingSquares b c x ≤ sqSum R := by
+  change ((remainingSquares b c x == 0) ||
+    packingCheck [159,b,c,x] 5 300 (packingTable b c x).1
+      (packingTable b c x).2.1 (remainingSquares b c x)) = true at hcert
+  rcases Bool.or_eq_true_iff.mp hcert with hz | h
+  · have hzero : remainingSquares b c x = 0 := by simpa using hz
+    simpa only [hzero] using (Nat.zero_le (sqSum R))
+  · exact packing_sound (xs := [159,b,c,x]) (A := A) (R := R) (k := 5) (L := 300)
+      (level := (packingTable b c x).1) (table := (packingTable b c x).2.1)
+      (need := remainingSquares b c x) hnd hdis hA hd hR h
 
 
 
@@ -1467,27 +1670,27 @@ private theorem lowBit_pow (b : ℕ) : ∃ i, b+1-((b+1) &&& b) = 2^i := by
 
 /-- Traverse options from largest element to smallest. Since the square
 bound is monotone in that element, we can stop when the bound fails. -/
-private def scan (hi need k : ℕ) (next : ℕ → Bool) (fuel : ℕ) : ℕ → Bool :=
+private def scan (hi need : ℕ) (cap : ℕ → ℕ) (next : ℕ → Bool) (fuel : ℕ) : ℕ → Bool :=
   Nat.rec (motive := fun _ => ℕ → Bool)
     (fun bits => !(bits == 0))
     (fun _ recur bits =>
       bif bits == 0 then false else
         let rest := bits &&& (bits-1)
         let x := hi - 1 - decode (bits-rest)
-        bif Nat.ble need (k*x*x) then next x || recur rest else false)
+        bif Nat.ble need (cap x) then next x || recur rest else false)
     fuel
 
 
-private theorem scan_succ (hi need k : ℕ) (next : ℕ → Bool) (fuel bits : ℕ) :
-    scan hi need k next (fuel+1) bits =
+private theorem scan_succ (hi need : ℕ) (cap : ℕ → ℕ) (next : ℕ → Bool) (fuel bits : ℕ) :
+    scan hi need cap next (fuel+1) bits =
       (bif bits == 0 then false else
         let rest := bits &&& (bits-1)
         let x := hi-1-decode (bits-rest)
-        bif Nat.ble need (k*x*x) then next x || scan hi need k next fuel rest else false) := rfl
+        bif Nat.ble need (cap x) then next x || scan hi need cap next fuel rest else false) := rfl
 
-private theorem scan_complete {hi need k : ℕ} {next : ℕ → Bool} {i x : ℕ}
-    (hi160 : hi ≤ 160) (hix : i+x = hi-1) (hneed : need ≤ k*x*x) (hx : next x = true)
-    (fuel bits : ℕ) (hb : bits.testBit i = true) : scan hi need k next fuel bits = true := by
+private theorem scan_complete {hi need : ℕ} {cap : ℕ → ℕ} {next : ℕ → Bool} {i x : ℕ}
+    (mono : Monotone cap) (hi160 : hi ≤ 160) (hix : i+x = hi-1) (hneed : need ≤ cap x) (hx : next x = true)
+    (fuel bits : ℕ) (hb : bits.testBit i = true) : scan hi need cap next fuel bits = true := by
   induction fuel generalizing bits with
   | zero =>
     cases bits with
@@ -1509,8 +1712,8 @@ private theorem scan_complete {hi need k : ℕ} {next : ℕ → Bool} {i x : ℕ
         rw [hj]
         exact decode_pow ⟨j,hj160⟩
       have hbig : x ≤ hi-1-j := by omega
-      have hcap : Nat.ble need (k*(hi-1-j)*(hi-1-j)) = true :=
-        Nat.ble_eq_true_of_le (hneed.trans (Nat.mul_le_mul (Nat.mul_le_mul_left _ hbig) hbig))
+      have hcap : Nat.ble need (cap (hi-1-j)) = true :=
+        Nat.ble_eq_true_of_le (hneed.trans (mono hbig))
       have hzero : (b+1 == 0) = false := by simp
       simp only [scan_succ, hzero, Bool.cond_false, Nat.add_sub_cancel, hdecode, hcap, Bool.cond_true]
       rcases hbit with h | h
@@ -1523,19 +1726,178 @@ private theorem scan_complete {hi need k : ℕ} {next : ℕ → Bool} {i x : ℕ
 
 
 
-private def atLeastTwo (bits : ℕ) : Bool := !((bits &&& (bits-1)) == 0)
+private def positiveOptions (F c hi : ℕ) : ℕ :=
+  (F >>> (c+1)) &&& lowMask (hi-1)
 
-private theorem atLeastTwo_of_bits {bits i j : ℕ} (hi : bits.testBit i = true)
-    (hj : bits.testBit j = true) (hne : i ≠ j) : atLeastTwo bits = true := by
+private def minimumGap (F c hi : ℕ) : ℕ :=
+  let bits := positiveOptions F c hi
+  bif bits == 0 then hi else 1 + decode (bits-(bits &&& (bits-1)))
+
+/-- If two prospective elements differ by a realized difference of the
+prefix, their singleton translates of the prefix subset sums intersect. -/
+private theorem mask_separation {A P : Finset ℕ} {c F x y : ℕ} (hd : DistinctSums A)
+    (hyx : y < x) (hcap : x-y ≤ c) (hP : P ⊆ A) (hF : FreeMask P c F)
+    (hxP : x ∉ P) (hyP : y ∉ P) (hxA : x ∈ A) (hyA : y ∈ A) :
+    F.testBit (c+(x-y)) = true := by
+  by_contra hb
+  obtain ⟨S,hS,T,hT,he⟩ := hF (c+(x-y)) (by omega) (by simpa using hb)
+  have hsum : (insert x T).sum id = (insert y S).sum id := by
+    rw [sum_insert (fun h => hxP (hT h)), sum_insert (fun h => hyP (hS h)), id_eq, id_eq]
+    change x+T.sum id = y+S.sum id
+    omega
+  have heq := hd _ (insert_subset_iff.mpr ⟨hxA,hT.trans hP⟩)
+    _ (insert_subset_iff.mpr ⟨hyA,hS.trans hP⟩) hsum
+  have hmem : x ∈ insert y S := heq ▸ mem_insert_self x T
+  exact (mem_insert.mp hmem).elim (fun h => (ne_of_gt hyx) h) (fun h => hxP (hS h))
+
+private theorem minimumGap_le {F c hi d : ℕ} (hhi : hi ≤ 160)
+    (hd : 0 < d) (hD : d < hi) (h : F.testBit (c+d) = true) :
+    minimumGap F c hi ≤ d := by
+  have he : c+1+(d-1) = c+d := by omega
+  have hb : (positiveOptions F c hi).testBit (d-1) = true := by
+    simp [positiveOptions, lowMask, Nat.testBit_shiftRight, he, h, show d-1 < hi-1 by omega]
+  unfold minimumGap
+  generalize hbits : positiveOptions F c hi = bits at hb ⊢
   cases bits with
-  | zero => simp at hi
+  | zero => simp at hb
   | succ b =>
-    have h : (b+1) &&& b ≠ 0 := by
-      intro hz
-      have hI := (lowBit b i hi).resolve_left (by simp [hz])
-      have hJ := (lowBit b j hj).resolve_left (by simp [hz])
-      exact hne ((pow_right_injective₀ (by decide : 0 < (2:ℕ)) (by decide : (2:ℕ) ≠ 1)) (hI.symm.trans hJ))
-    simpa [atLeastTwo] using h
+    change (bif b+1 == 0 then hi else 1+decode (b+1-((b+1) &&& b))) ≤ d
+    obtain ⟨j,hj⟩ := lowBit_pow b
+    have hpow : (2:ℕ)^j ≤ 2^(d-1) := by
+      rcases lowBit b (d-1) hb with h | h <;> omega
+    have hle := (pow_le_pow_iff_right₀ (by decide : 1 < (2:ℕ))).mp hpow
+    have hbound : j < 160 := by omega
+    have ht := decode_pow ⟨j,hbound⟩
+    have hz : (b+1 == 0) = false := by simp
+    rw [hz, Bool.cond_false, hj]
+    change 1+decode (2^j) ≤ d
+    change decode (2^j) = j at ht
+    omega
+
+private def spacedSquares : ℕ → ℕ → ℕ → ℕ
+  | 0, _, _ => 0
+  | k+1, x, g => x*x + spacedSquares k (x-g) g
+
+private theorem spacedSquares_mono (k g : ℕ) : Monotone (fun hi => spacedSquares k hi g) := by
+  intro x y h
+  induction k generalizing x y with
+  | zero => exact le_refl _
+  | succ k ih =>
+    apply Nat.add_le_add (Nat.mul_le_mul h h)
+    apply ih
+    exact Nat.sub_le_sub_right h _
+
+private theorem sqSum_le_spaced (k hi g : ℕ) (R : Finset ℕ) (hcard : R.card = k)
+    (hle : ∀ x ∈ R, x ≤ hi) (hgap : ∀ x ∈ R, ∀ y ∈ R, y < x → g ≤ x-y) :
+    sqSum R ≤ spacedSquares k hi g := by
+  induction k generalizing hi R with
+  | zero => simp [card_eq_zero.mp hcard, sqSum, spacedSquares]
+  | succ k ih =>
+    have hn : R.Nonempty := card_pos.mp (by omega)
+    let x := R.max' hn
+    have hx : x ∈ R := max'_mem _ _
+    have hxi := hle x hx
+    have hg (y : ℕ) (hy : y ∈ R.erase x) : y ≤ hi-g := by
+      have hyR := mem_of_mem_erase hy
+      have hyx : y < x := lt_of_le_of_ne (le_max' R y hyR) (mem_erase.mp hy).1
+      have := hgap x hx y hyR hyx
+      omega
+    have hR : (R.erase x).card = k := by rw [card_erase_of_mem hx,hcard]; omega
+    have hc := ih (hi-g) (R.erase x) hR hg
+      (fun y hy z hz => hgap y (mem_of_mem_erase hy) z (mem_of_mem_erase hz))
+    have hs : sqSum (R.erase x) + x*x = sqSum R := by
+      simpa only [sqSum,pow_two] using sum_erase_add R (fun z => z*z) hx
+    rw [← hs, spacedSquares, Nat.add_comm (hi*hi)]
+    exact Nat.add_le_add hc (Nat.mul_le_mul hxi hxi)
+
+
+/-- The first set bit is the largest permitted element in these coordinates. -/
+private def largestOption (hi bits : ℕ) : ℕ :=
+  hi-1-decode (bits-(bits &&& (bits-1)))
+
+private theorem le_largestOption {hi bits x : ℕ} (hhi : hi ≤ 160)
+    (hx : x < hi) (hb : bits.testBit (hi-1-x) = true) :
+    x ≤ largestOption hi bits := by
+  cases bits with
+  | zero => simp at hb
+  | succ b =>
+    obtain ⟨j, hj⟩ := lowBit_pow b
+    have hp : (2:ℕ)^j ≤ 2^(hi-1-x) := by
+      rcases lowBit b (hi-1-x) hb with h | h <;> omega
+    have hjx := (pow_le_pow_iff_right₀ (by decide : 1 < (2:ℕ))).mp hp
+    have hj160 : j < 160 := by omega
+    have hdecode := decode_pow ⟨j, hj160⟩
+    change decode (2^j) = j at hdecode
+    change x ≤ hi-1-decode (b+1-((b+1) &&& b))
+    rw [hj, hdecode]
+    omega
+
+/-- The score is one plus a square-sum upper bound for spaced choices.
+Zero records that the options run out before all choices are made. -/
+private def greedyScore : ℕ → ℕ → ℕ → ℕ → ℕ
+  | 0, _, _, _ => 1
+  | k+1, hi, bits, g =>
+    bif bits == 0 then 0 else
+      let x := largestOption hi bits
+      let nextHi := x+1-g
+      let rest := greedyScore k nextHi (bits >>> (hi-nextHi)) g
+      bif rest == 0 then 0 else rest+x*x
+
+private theorem greedyScore_bound (k hi bits g : ℕ) (R : Finset ℕ)
+    (hhi : hi ≤ 160) (hcard : R.card = k)
+    (hlt : ∀ z ∈ R, z < hi) (hbits : ∀ z ∈ R, bits.testBit (hi-1-z) = true)
+    (hgap : ∀ y ∈ R, ∀ z ∈ R, z < y → g ≤ y-z) :
+    sqSum R + 1 ≤ greedyScore k hi bits g := by
+  induction k generalizing hi bits R with
+  | zero => simp [card_eq_zero.mp hcard, sqSum, greedyScore]
+  | succ k ih =>
+    have hn : R.Nonempty := card_pos.mp (by omega)
+    let y := R.max' hn
+    have hy : y ∈ R := max'_mem _ _
+    let x := largestOption hi bits
+    let nextHi := x+1-g
+    have hxy : y ≤ x := le_largestOption hhi (hlt y hy) (hbits y hy)
+    have hxhi : x < hi := by
+      have hh := hlt y hy
+      dsimp [x, largestOption]
+      omega
+    have hnextHi : nextHi ≤ hi := by dsimp [nextHi]; omega
+    have hb : (bits == 0) = false := by
+      have hz : bits ≠ 0 := by
+        intro he
+        have ht := hbits y hy
+        simp [he] at ht
+      simpa using hz
+    have hlt' (z : ℕ) (hz : z ∈ R.erase y) : z < nextHi := by
+      have hzR := mem_of_mem_erase hz
+      have hzy : z < y := lt_of_le_of_ne (le_max' R z hzR) (mem_erase.mp hz).1
+      have hg := hgap y hy z hzR hzy
+      dsimp [nextHi]
+      omega
+    have hbits' (z : ℕ) (hz : z ∈ R.erase y) :
+        (bits >>> (hi-nextHi)).testBit (nextHi-1-z) = true := by
+      rw [Nat.testBit_shiftRight, show hi-nextHi+(nextHi-1-z) = hi-1-z by
+        have := hlt' z hz; omega]
+      exact hbits z (mem_of_mem_erase hz)
+    have hrestCard : (R.erase y).card = k := by
+      rw [card_erase_of_mem hy, hcard]
+      omega
+    let rest := greedyScore k nextHi (bits >>> (hi-nextHi)) g
+    have hr : sqSum (R.erase y) + 1 ≤ rest :=
+      ih nextHi (bits >>> (hi-nextHi)) (R.erase y) (hnextHi.trans hhi)
+        hrestCard hlt' hbits'
+        (fun a ha b hb h => hgap a (mem_of_mem_erase ha) b (mem_of_mem_erase hb) h)
+    have hr0 : (rest == 0) = false := by
+      have h : rest ≠ 0 := by omega
+      simpa using h
+    have hs : sqSum (R.erase y) + y*y = sqSum R := by
+      simpa only [sqSum, pow_two] using sum_erase_add R (fun z => z*z) hy
+    rw [greedyScore, hb, Bool.cond_false]
+    change sqSum R + 1 ≤ (bif rest == 0 then 0 else rest+x*x)
+    rw [hr0, Bool.cond_false]
+    have hsq : y*y ≤ x*x := Nat.mul_le_mul hxy hxy
+    omega
+
 
 /-- The projection needed immediately after choosing `x`. Each possible
 second element must avoid a difference of the old prefix at its own value
@@ -1577,11 +1939,15 @@ private def tailRun : ℕ → ℕ → ℕ → ℕ → ℕ → Bool
   | 0, _, _, need, _ => need == 0
   | k+1, hi, F, need, bits =>
     let c := (k+1)*(hi-1)
-    bif (k == 1) && !(atLeastTwo bits) then false else
-      scan hi need (k+1) (fun x =>
+    let g := minimumGap F c hi
+    Nat.ble (need+1) (greedyScore (k+1) hi bits g) &&
+      scan hi need (fun x => spacedSquares (k+1) x g) (fun x =>
         bif k == 0 then true else
-          tailRun k x (extend F c (k*(x-1)) x) (need-x*x)
-            (nextOptionsFrom F c hi bits x)) 160 bits
+          let options := nextOptionsFrom F c hi bits x
+          let leftover := need-x*x
+          Nat.ble (leftover+1) (greedyScore k x options g) &&
+            (bif k == 1 then true else tailRun k x (extend F c (k*(x-1)) x) leftover options))
+        160 bits
 
 private theorem tailRun_complete {A : Finset ℕ} (hd : DistinctSums A)
     (hpositive : ∀ x ∈ A, 0 < x) (k hi F need : ℕ) (P R : Finset ℕ)
@@ -1608,27 +1974,23 @@ private theorem tailRun_complete {A : Finset ℕ} (hd : DistinctSums A)
       opts_bit (hpositive z (hR hz)) (hle z hz) hcenter
         (mask_allows hd (by have := hle z hz; omega) hP hF
           (fun h => disjoint_left.mp hdis h hz) (hR hz))
-    have htwo : ((k == 1) && !(atLeastTwo (opts F ((k+1)*(hi-1)) hi))) = false := by
-      by_cases hk : k = 1
-      · have hr : (R.erase x).card = 1 := by rw [card_erase_of_mem hx,hcard,hk]
-        obtain ⟨z,hz⟩ := card_pos.mp (show 0 < (R.erase x).card by omega)
-        have hzR := mem_of_mem_erase hz
-        have hz' := (mem_erase.mp hz).1
-        rw [atLeastTwo_of_bits (hbits x hx) (hbits z hzR)
-          (by have := hle z hzR; omega : hi-1-x ≠ hi-1-z)]
-        simp
-      · simp [hk]
-    have hc : sqSum R ≤ (k+1)*x*x := by
-      calc
-        sqSum R ≤ ∑ _z ∈ R, x*x := by
-          apply sum_le_sum
-          intro z hz
-          rw [pow_two]
-          exact Nat.mul_le_mul (le_max' R z hz) (le_max' R z hz)
-        _ = _ := by simp [hcard, Nat.mul_assoc]
+    let g := minimumGap F ((k+1)*(hi-1)) hi
+    have hgap (y : ℕ) (hy : y ∈ R) (z : ℕ) (hz : z ∈ R) (hzy : z < y) : g ≤ y-z := by
+      have hyi := hle y hy
+      have hzpos := hpositive z (hR hz)
+      have hdy : y-z ≤ hi-1 := by omega
+      exact minimumGap_le hhi (by omega) (by omega)
+        (mask_separation hd hzy (hdy.trans hcenter) hP hF
+          (fun h => disjoint_left.mp hdis h hy) (fun h => disjoint_left.mp hdis h hz)
+          (hR hy) (hR hz))
+    have hc : sqSum R ≤ spacedSquares (k+1) x g :=
+      sqSum_le_spaced (k+1) x g R hcard (fun y hy => le_max' R y hy) hgap
+    have hgreedy : Nat.ble (need+1) (greedyScore (k+1) hi (opts F ((k+1)*(hi-1)) hi) g) = true :=
+      Nat.ble_eq_true_of_le ((Nat.add_le_add_right hq 1).trans
+        (greedyScore_bound (k+1) hi (opts F ((k+1)*(hi-1)) hi) g R hhi hcard hle hbits hgap))
     rw [tailRun]
-    simp only [htwo, Bool.cond_false]
-    apply scan_complete (i := hi-1-x) (x := x) hhi (by omega) (hq.trans hc) _
+    simp only [show minimumGap F ((k+1)*(hi-1)) hi = g from rfl, hgreedy, Bool.true_and]
+    apply scan_complete (i := hi-1-x) (x := x) (spacedSquares_mono (k+1) g) hhi (by omega) (hq.trans hc) _
       160 _ (hbits x hx)
     by_cases hk : k = 0
     · simp [hk]
@@ -1647,15 +2009,36 @@ private theorem tailRun_complete {A : Finset ℕ} (hd : DistinctSums A)
         calc
           _ ≤ k*(hi-1)+(hi-1) := Nat.add_le_add (Nat.mul_le_mul_left k (by omega)) hxx
           _ = _ := by rw [Nat.succ_mul]
-      have hnext := ih x (extend F ((k+1)*(hi-1)) (k*(x-1)) x) (need-x*x)
-        (insert x P) (R.erase x) hd' hu (extend_sound hF hcap hxP)
-        hrest hlt (hxi.le.trans hhi) (by omega)
       have hspan : x-1 ≤ k*(x-1) := by
         have hk' : 1 ≤ k := by omega
         simpa using Nat.mul_le_mul_right (x-1) hk'
       have hopt := (nextOptionsFrom_eq F ((k+1)*(hi-1)) hi x hxi.le hcenter hp).trans
         (nextOptions_eq F ((k+1)*(hi-1)) (k*(x-1)) x hp hspan hcap)
-      simpa [hk, hopt] using hnext
+      have hnewF := extend_sound hF hcap hxP
+      have hnewBits (z : ℕ) (hz : z ∈ R.erase x) :
+          (nextOptionsFrom F ((k+1)*(hi-1)) hi (opts F ((k+1)*(hi-1)) hi) x).testBit (x-1-z) = true := by
+        have hzR := mem_of_mem_erase hz
+        have hzA := hR hzR
+        rw [hopt]
+        exact opts_bit (hpositive z hzA) (hlt z hz) hspan
+          (mask_allows hd (by have := hlt z hz; omega)
+            (insert_subset_iff.mpr ⟨hR hx,hP⟩) hnewF
+            (fun h => disjoint_left.mp hd' h hz) hzA)
+      have hneed : need-x*x ≤ sqSum (R.erase x) := by omega
+      have hgreedy' :
+          Nat.ble (need-x*x+1) (greedyScore k x
+            (nextOptionsFrom F ((k+1)*(hi-1)) hi (opts F ((k+1)*(hi-1)) hi) x) g) = true :=
+        Nat.ble_eq_true_of_le ((Nat.add_le_add_right hneed 1).trans
+          (greedyScore_bound k x _ g (R.erase x) (hxi.le.trans hhi) hrest hlt hnewBits
+            (fun y hy z hz => hgap y (mem_of_mem_erase hy) z (mem_of_mem_erase hz))))
+      have hk0b : (k == 0) = false := by simpa using hk
+      simp only [hk0b, Bool.cond_false, hgreedy', Bool.true_and]
+      by_cases hk1 : k = 1
+      · simp [hk1]
+      · have hk1b : (k == 1) = false := by simpa using hk1
+        rw [hk1b, Bool.cond_false, hopt]
+        exact ih x (extend F ((k+1)*(hi-1)) (k*(x-1)) x) (need-x*x)
+          (insert x P) (R.erase x) hd' hu hnewF hrest hlt (hxi.le.trans hhi) hneed
 
 private def tailSearch (k hi F need : ℕ) : Bool :=
   tailRun k hi F need (opts F (k*(hi-1)) hi)
