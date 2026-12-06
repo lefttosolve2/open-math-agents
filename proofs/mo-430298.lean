@@ -1,41 +1,35 @@
 import OMAStatements.S_mo_430298
-import Mathlib
 
-namespace X430298
-open OMA.S_mo_430298
-
-variable {V : Type} [AddCommMonoid V] [Module ℂ V] [TopologicalSpace V]
-  {K : ∀ n : ℕ+, Set (Matrix (Fin (n : ℕ)) (Fin (n : ℕ)) V)} {hK : MatrixConvexFamily K} {r : ℕ+}
-
-noncomputable def toE (F : Matrix (Fin (r : ℕ)) (Fin (r : ℕ)) (MatrixAffineMaps K hK ℂ)) :
-    MatrixAffineMaps K hK (Matrix (Fin (r : ℕ)) (Fin (r : ℕ)) ℂ) :=
-  ⟨fun n x i j p q => (F p q).val n x i j, by
-    refine continuous_pi fun i => continuous_pi fun j => continuous_pi fun p =>
-      continuous_pi fun q => ?_
-    exact (continuous_apply j).comp ((continuous_apply i).comp (F p q).2.1), by
-    intro k m n a ha x
-    funext s t p q
-    simp only
-    rw [(F p q).2.2 k m n a ha x]
-    simp only [BlockCombine, Matrix.sum_apply]
-    exact Finset.sum_congr rfl fun _ _ => Finset.sum_congr rfl fun _ _ =>
-      Finset.sum_congr rfl fun _ _ => rfl⟩
-
-noncomputable def fromE (G : MatrixAffineMaps K hK (Matrix (Fin (r : ℕ)) (Fin (r : ℕ)) ℂ)) :
-    Matrix (Fin (r : ℕ)) (Fin (r : ℕ)) (MatrixAffineMaps K hK ℂ) := fun p q =>
-  ⟨fun n x i j => G.val n x i j p q, by
-    refine continuous_pi fun i => continuous_pi fun j => ?_
-    exact (continuous_apply q).comp ((continuous_apply p).comp ((continuous_apply j).comp
-      ((continuous_apply i).comp G.2.1))), by
-    intro k m n a ha x
-    funext s t
-    simp only
-    rw [G.2.2 k m n a ha x]
-    simp [BlockCombine, Matrix.sum_apply, Pi.smul_apply, Matrix.smul_apply, smul_eq_mul]⟩
-
-end X430298
+open OMA.S_mo_430298 Matrix
 
 theorem OMA.solution : type_of% @OMA.S_mo_430298.main := by
   intro V _ _ _ K hK r _
-  exact ⟨{ toFun := X430298.toE, invFun := X430298.fromE,
-            left_inv := fun F => rfl, right_inv := fun G => rfl }, fun F n x i j a b => rfl⟩
+  let S := MatrixAffineMaps K hK ℂ
+  let T := MatrixAffineMaps K hK (Matrix (Fin (r:ℕ)) (Fin (r:ℕ)) ℂ)
+  let into (F : Matrix (Fin (r:ℕ)) (Fin (r:ℕ)) S) : T :=
+    ⟨fun n x i j => Matrix.of fun a b => (F a b).val n x i j,by
+      constructor
+      · exact continuous_matrix fun i j => continuous_matrix fun a b =>
+          ((F a b).property.1).matrix_elem i j
+      · intro k m n A ha x
+        funext i j a b
+        have h := congrFun (congrFun ((F a b).property.2 k m n A ha x) i) j
+        simpa only [BlockCombine,Matrix.sum_apply,Matrix.smul_apply,Matrix.of_apply,Pi.smul_apply] using h⟩
+  let out (F : T) : Matrix (Fin (r:ℕ)) (Fin (r:ℕ)) S :=
+    fun a b => ⟨fun n x i j => F.val n x i j a b,by
+      constructor
+      · exact continuous_matrix fun i j => (F.property.1.matrix_elem i j).matrix_elem a b
+      · intro k m n A ha x
+        funext i j
+        have h := congrFun (congrFun (congrFun (congrFun (F.property.2 k m n A ha x) i) j) a) b
+        simpa only [BlockCombine,Matrix.sum_apply,Matrix.smul_apply,Matrix.of_apply,Pi.smul_apply] using h⟩
+  refine ⟨⟨into,out,?_,?_⟩,?_⟩
+  · intro F
+    funext a b
+    apply Subtype.ext
+    rfl
+  · intro F
+    apply Subtype.ext
+    rfl
+  · intros
+    rfl

@@ -1,53 +1,32 @@
 import OMAStatements.S_mo_263337
-import Mathlib
 
 open scoped ComplexOrder InnerProductSpace
 
 theorem OMA.solution : type_of% @OMA.S_mo_263337.main := by
   intro X _ _ _ H K _ _ _ _ _ _ _ _ _ _ T _ _ _ _ _
-  let e : (H ⧸ LinearMap.ker T) ≃ₗ[C(X, ℂ)] LinearMap.range T := LinearMap.quotKerEquivRange T
-  let n : NormedAddCommGroup (H ⧸ LinearMap.ker T) :=
-    NormedAddCommGroup.induced (H ⧸ LinearMap.ker T) (LinearMap.range T)
-      e.toLinearMap.toAddMonoidHom e.injective
-  refine ⟨e, n, ?_⟩
-  let := n
-  let : Module ℂ (H ⧸ LinearMap.ker T) := Module.compHom _ (algebraMap ℂ C(X, ℂ))
-  have hnorm : ∀ q : H ⧸ LinearMap.ker T, ‖q‖ = ‖e q‖ := fun q => rfl
-  have hsmulc : ∀ (z : ℂ) (q : H ⧸ LinearMap.ker T), e (z • q) = z • e q := by
-    intro z q
-    show e ((algebraMap ℂ C(X, ℂ) z) • q) = z • e q
-    rw [map_smul, algebraMap_smul]
-  let I : CStarModule C(X, ℂ) (H ⧸ LinearMap.ker T) :=
-    { inner := fun q q' => ⟪e q, e q'⟫_C(X, ℂ)
-      inner_add_right := by
-        intro x y z
-        simp only [map_add, CStarModule.inner_add_right]
-      inner_self_nonneg := by
-        intro x
-        exact CStarModule.inner_self_nonneg
-      inner_self := by
-        intro x
-        rw [CStarModule.inner_self]
-        exact e.map_eq_zero_iff
-      inner_op_smul_right := by
-        intro a x y
-        simp only [map_smul, CStarModule.inner_op_smul_right]
-      inner_smul_right_complex := by
-        intro z x y
-        simp only [hsmulc, CStarModule.inner_smul_right_complex]
-      star_inner := by
-        intro x y
-        exact CStarModule.star_inner _ _
-      norm_eq_sqrt_norm_inner_self := by
-        intro x
-        rw [hnorm]
-        exact CStarModule.norm_eq_sqrt_norm_inner_self _ }
-  have hiso : @Isometry _ _ n.toPseudoMetricSpace.toPseudoEMetricSpace _ e := by
-    refine @Isometry.of_dist_eq _ _ n.toPseudoMetricSpace _ _ (fun x y => ?_)
-    rw [dist_eq_norm, ← map_sub, @dist_eq_norm _ n.toSeminormedAddCommGroup x y]
-    rfl
-  refine ⟨I, fun x => ?_, fun x y => rfl, hiso, ?_⟩
-  · simp [e, LinearMap.quotKerEquivRange_apply_mk]
-  · let ei : (H ⧸ LinearMap.ker T) ≃ᵢ LinearMap.range T :=
-      { toEquiv := e.toEquiv, isometry_toFun := hiso }
-    exact ei.completeSpace_iff.2 inferInstance
+  let A := C(X, ℂ)
+  let Q := H ⧸ LinearMap.ker T
+  let e : Q ≃ₗ[A] LinearMap.range T := T.quotKerEquivRange
+  let n : NormedAddCommGroup Q := NormedAddCommGroup.induced _ _
+    e.toAddEquiv.toAddMonoidHom e.injective
+  letI : NormedAddCommGroup Q := n
+  letI : Module ℂ Q := Module.compHom Q (algebraMap ℂ A)
+  have hz (z : ℂ) (x : Q) : e (z • x) = z • e x := by
+    change e ((algebraMap ℂ A z) • x) = _
+    rw [map_smul, IsScalarTower.algebraMap_smul]
+  let cstar : CStarModule A Q := {
+    inner x y := inner A (e x) (e y)
+    inner_add_right := by intros; rw [map_add, CStarModule.inner_add_right]
+    inner_self_nonneg := CStarModule.inner_self_nonneg
+    inner_self := by
+      intro x
+      simp only [CStarModule.inner_self, map_eq_zero_iff e e.injective]
+    inner_op_smul_right := by intros; rw [map_smul, CStarModule.inner_op_smul_right]
+    inner_smul_right_complex := by intros; rw [hz, CStarModule.inner_smul_right_complex]
+    star_inner x y := CStarModule.star_inner (e x) (e y)
+    norm_eq_sqrt_norm_inner_self x := CStarModule.norm_eq_sqrt_norm_inner_self (e x) }
+  have hIso : Isometry e := fun _ _ => rfl
+  let iso : Q ≃ᵢ LinearMap.range T := ⟨e.toEquiv, hIso⟩
+  refine ⟨e, n, cstar, ?_, fun _ _ => rfl, hIso, iso.completeSpace_iff.mpr inferInstance⟩
+  intro x
+  exact T.quotKerEquivRange_apply_mk x

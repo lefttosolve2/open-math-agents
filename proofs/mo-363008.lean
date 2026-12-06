@@ -1,236 +1,168 @@
 import OMAStatements.S_mo_363008
-import Mathlib
--- Credit: @LordMike
 
-namespace MO363
+namespace OMA.X_mo_363008
 
-theorem c_fact (u v a : ℝ) : (u ^ 2 - v ^ 2) ^ 2 - 8 * a ^ 2 * (u ^ 2 + v ^ 2) + 16 * a ^ 4 =
-    (u + v - 2 * a) * (u + v + 2 * a) * ((u - v) ^ 2 - 4 * a ^ 2) := by ring
+abbrev E2 := EuclideanSpace ℝ (Fin 2)
 
-theorem c_disc (α β γ t0 : ℝ) (hα : α ≠ 0) (h0 : α * t0 ^ 2 + β * t0 + γ = 0)
-    (hu : ∀ t, α * t ^ 2 + β * t + γ = 0 → t = t0) : β ^ 2 = 4 * α * γ := by
-  have h1 : -β / α - t0 = t0 := by
-    apply hu
+theorem inner_e2 (u v : E2) : inner ℝ u v = u 0 * v 0 + u 1 * v 1 := by
+  simp [PiLp.inner_apply, Fin.sum_univ_two]; ring
+
+theorem two_d (u v d : E2) (hu : u ≠ 0) (hv : inner ℝ v u = 0) (hd : inner ℝ d u = 0)
+    (hd0 : d ≠ 0) : ∃ t : ℝ, v = t • d := by
+  rw [inner_e2] at hv hd
+  have hu' : u 0 ≠ 0 ∨ u 1 ≠ 0 := by
+    by_contra h; push_neg at h; apply hu; ext i; fin_cases i <;> simp [h.1, h.2]
+  have hd' : d 0 ^ 2 + d 1 ^ 2 ≠ 0 := by
+    intro h
+    have h0 : d 0 = 0 := by nlinarith [sq_nonneg (d 0), sq_nonneg (d 1)]
+    have h1 : d 1 = 0 := by nlinarith [sq_nonneg (d 0), sq_nonneg (d 1)]
+    apply hd0; ext i; fin_cases i <;> simp [h0, h1]
+  have hcross : v 0 * d 1 - v 1 * d 0 = 0 := by
+    rcases hu' with h | h
+    · have : (v 0 * d 1 - v 1 * d 0) * u 0 = 0 := by linear_combination d 1 * hv - v 1 * hd
+      exact (mul_eq_zero.mp this).resolve_right h
+    · have : (v 0 * d 1 - v 1 * d 0) * u 1 = 0 := by linear_combination (-d 0) * hv + v 0 * hd
+      exact (mul_eq_zero.mp this).resolve_right h
+  refine ⟨(v 0 * d 0 + v 1 * d 1) / (d 0 ^ 2 + d 1 ^ 2), ?_⟩
+  ext i; fin_cases i
+  · simp only [Fin.zero_eta, Fin.isValue, PiLp.smul_apply, smul_eq_mul]
     field_simp
-    linear_combination α * h0
-  have h2 : β = -2 * α * t0 := by
-    field_simp at h1
+    linear_combination d 1 * hcross
+  · simp only [Fin.mk_one, Fin.isValue, PiLp.smul_apply, smul_eq_mul]
+    field_simp
+    linear_combination (-d 0) * hcross
+
+theorem lower (O₁ O₂ : E2) (a : ℝ) (L : AffineSubspace ℝ E2)
+    (huniq : ∃! p, p ∈ L ∧ dist p O₁ + dist p O₂ = 2 * a) :
+    ∀ Q ∈ L, 2 * a ≤ dist Q O₁ + dist Q O₂ := by
+  obtain ⟨P, ⟨hPL, hPs⟩, hPu⟩ := huniq
+  intro Q hQ
+  by_contra hlt
+  push_neg at hlt
+  have hPQ : P ≠ Q := by rintro rfl; linarith
+  have hd : 0 < dist P Q := dist_pos.mpr hPQ
+  let g : ℝ → ℝ := fun t => dist (AffineMap.lineMap P Q t) O₁ + dist (AffineMap.lineMap P Q t) O₂
+  have hg : Continuous g :=
+    ((AffineMap.lineMap_continuous).dist continuous_const).add
+      ((AffineMap.lineMap_continuous).dist continuous_const)
+  let T : ℝ := max 2 ((2 * a + dist P O₁) / dist P Q)
+  have hT1 : (1 : ℝ) ≤ T := le_trans (by norm_num) (le_max_left _ _)
+  have hgT : 2 * a ≤ g T := by
+    have h1 : dist (AffineMap.lineMap P Q T) P = T * dist P Q := by
+      rw [dist_lineMap_left, Real.norm_of_nonneg (by linarith)]
+    have h2 : dist (AffineMap.lineMap P Q T) P ≤
+        dist (AffineMap.lineMap P Q T) O₁ + dist O₁ P := dist_triangle _ _ _
+    have h3 : 2 * a + dist P O₁ ≤ T * dist P Q := by
+      have := le_max_right 2 ((2 * a + dist P O₁) / dist P Q)
+      rw [div_le_iff₀ hd] at this
+      exact this
+    have h4 : 0 ≤ dist (AffineMap.lineMap P Q T) O₂ := dist_nonneg
+    rw [dist_comm O₁ P] at h2
+    show 2 * a ≤ dist (AffineMap.lineMap P Q T) O₁ + dist (AffineMap.lineMap P Q T) O₂
     linarith
-  subst h2
-  linear_combination (-4 * α) * h0
-
-theorem c_iff (px py dx dy wx wy a t : ℝ) (ha : 0 < a) (hD : dx ^ 2 + dy ^ 2 < 4 * a ^ 2) :
-    Real.sqrt ((px + t * wx) ^ 2 + (py + t * wy) ^ 2) +
-      Real.sqrt ((px + t * wx - dx) ^ 2 + (py + t * wy - dy) ^ 2) = 2 * a ↔
-    ((2 * (dx * wx + dy * wy)) ^ 2 - 16 * a ^ 2 * (wx ^ 2 + wy ^ 2)) * t ^ 2 +
-      (2 * (2 * (dx * wx + dy * wy)) * (2 * (px * dx + py * dy) - (dx ^ 2 + dy ^ 2)) -
-        8 * a ^ 2 * (2 * ((2 * px - dx) * wx + (2 * py - dy) * wy))) * t +
-      ((2 * (px * dx + py * dy) - (dx ^ 2 + dy ^ 2)) ^ 2 -
-        8 * a ^ 2 * (px ^ 2 + py ^ 2 + (px - dx) ^ 2 + (py - dy) ^ 2) + 16 * a ^ 4) = 0 := by
-  set x := px + t * wx with hx
-  set y := py + t * wy with hy
-  have hP1 : 0 ≤ x ^ 2 + y ^ 2 := by positivity
-  have hP2 : 0 ≤ (x - dx) ^ 2 + (y - dy) ^ 2 := by positivity
-  set u := Real.sqrt (x ^ 2 + y ^ 2) with hu
-  set v := Real.sqrt ((x - dx) ^ 2 + (y - dy) ^ 2) with hv
-  have hu0 : 0 ≤ u := Real.sqrt_nonneg _
-  have hv0 : 0 ≤ v := Real.sqrt_nonneg _
-  have hu2 : u ^ 2 = x ^ 2 + y ^ 2 := Real.sq_sqrt hP1
-  have hv2 : v ^ 2 = (x - dx) ^ 2 + (y - dy) ^ 2 := Real.sq_sqrt hP2
-  have hcs : (x * (x - dx) + y * (y - dy)) ^ 2 ≤ (u * v) ^ 2 := by
-    rw [mul_pow, hu2, hv2]
-    linarith [sq_nonneg (x * (y - dy) - y * (x - dx))]
-  have huv0 : 0 ≤ u * v := mul_nonneg hu0 hv0
-  have hcs2 : x * (x - dx) + y * (y - dy) ≤ u * v :=
-    (le_abs_self _).trans (abs_le_of_sq_le_sq hcs huv0)
-  have htri : (u - v) ^ 2 < 4 * a ^ 2 := by
-    rw [show (u - v) ^ 2 = u ^ 2 + v ^ 2 - 2 * (u * v) by ring, hu2, hv2]
-    linarith
-  have hE : ((2 * (dx * wx + dy * wy)) ^ 2 - 16 * a ^ 2 * (wx ^ 2 + wy ^ 2)) * t ^ 2 +
-      (2 * (2 * (dx * wx + dy * wy)) * (2 * (px * dx + py * dy) - (dx ^ 2 + dy ^ 2)) -
-        8 * a ^ 2 * (2 * ((2 * px - dx) * wx + (2 * py - dy) * wy))) * t +
-      ((2 * (px * dx + py * dy) - (dx ^ 2 + dy ^ 2)) ^ 2 -
-        8 * a ^ 2 * (px ^ 2 + py ^ 2 + (px - dx) ^ 2 + (py - dy) ^ 2) + 16 * a ^ 4) =
-      (u + v - 2 * a) * (u + v + 2 * a) * ((u - v) ^ 2 - 4 * a ^ 2) := by
-    rw [← c_fact, hu2, hv2, hx, hy]
-    ring
-  rw [hE]
-  constructor
-  · intro h
-    rw [h]
-    ring
-  · intro h
-    have h3 : (u - v) ^ 2 - 4 * a ^ 2 ≠ 0 := by linarith
-    have h4 : u + v + 2 * a ≠ 0 := by linarith
-    rcases mul_eq_zero.1 h with h5 | h5
-    · rcases mul_eq_zero.1 h5 with h6 | h6
-      · linarith
-      · exact absurd h6 h4
-    · exact absurd h5 h3
-
-theorem c_id (px py dx dy wx wy a : ℝ) :
-    (2 * (2 * (dx * wx + dy * wy)) * (2 * (px * dx + py * dy) - (dx ^ 2 + dy ^ 2)) -
-        8 * a ^ 2 * (2 * ((2 * px - dx) * wx + (2 * py - dy) * wy))) ^ 2 -
-      4 * ((2 * (dx * wx + dy * wy)) ^ 2 - 16 * a ^ 2 * (wx ^ 2 + wy ^ 2)) *
-      ((2 * (px * dx + py * dy) - (dx ^ 2 + dy ^ 2)) ^ 2 -
-        8 * a ^ 2 * (px ^ 2 + py ^ 2 + (px - dx) ^ 2 + (py - dy) ^ 2) + 16 * a ^ 4) =
-    64 * a ^ 2 * (dx ^ 2 + dy ^ 2 - 4 * a ^ 2) *
-      (4 * (py * wx - px * wy) ^ 2 + 4 * (py * wx - px * wy) * (wy * dx - wx * dy) +
-        (wx ^ 2 + wy ^ 2) * (dx ^ 2 + dy ^ 2 - 4 * a ^ 2)) := by ring
-
-theorem core (f1x f1y f2x f2y a cx cy wx wy ax ay : ℝ) (ha : 0 < a)
-    (hF : (f1x - f2x) ^ 2 + (f1y - f2y) ^ 2 < 4 * a ^ 2)
-    (hw : wx ≠ 0 ∨ wy ≠ 0)
-    (huniq : ∃! t : ℝ, Real.sqrt ((cx + t * wx - f1x) ^ 2 + (cy + t * wy - f1y) ^ 2) +
-      Real.sqrt ((cx + t * wx - f2x) ^ 2 + (cy + t * wy - f2y) ^ 2) = 2 * a)
-    (hA : ax ≠ f1x ∨ ay ≠ f1y)
-    (h1 : (cx - ax) ^ 2 + (cy - ay) ^ 2 = (cx - f1x) ^ 2 + (cy - f1y) ^ 2)
-    (h2 : (cx + wx - ax) ^ 2 + (cy + wy - ay) ^ 2 = (cx + wx - f1x) ^ 2 + (cy + wy - f1y) ^ 2) :
-    (ax - f2x) ^ 2 + (ay - f2y) ^ 2 = 4 * a ^ 2 := by
-  have hD : (f2x - f1x) ^ 2 + (f2y - f1y) ^ 2 < 4 * a ^ 2 := by
-    rw [show (f2x - f1x) ^ 2 + (f2y - f1y) ^ 2 = (f1x - f2x) ^ 2 + (f1y - f2y) ^ 2 by ring]
-    exact hF
-  have hN : 0 < wx ^ 2 + wy ^ 2 := by
-    rcases hw with h | h
-    · have := pow_pos (abs_pos.2 h) 2
-      rw [sq_abs] at this
-      positivity
-    · have := pow_pos (abs_pos.2 h) 2
-      rw [sq_abs] at this
-      positivity
-  have key : ∀ t : ℝ, (Real.sqrt ((cx + t * wx - f1x) ^ 2 + (cy + t * wy - f1y) ^ 2) +
-      Real.sqrt ((cx + t * wx - f2x) ^ 2 + (cy + t * wy - f2y) ^ 2) = 2 * a) ↔
-      ((2 * ((f2x - f1x) * wx + (f2y - f1y) * wy)) ^ 2 - 16 * a ^ 2 * (wx ^ 2 + wy ^ 2)) * t ^ 2 +
-      (2 * (2 * ((f2x - f1x) * wx + (f2y - f1y) * wy)) * (2 * ((cx - f1x) * (f2x - f1x) +
-        (cy - f1y) * (f2y - f1y)) - ((f2x - f1x) ^ 2 + (f2y - f1y) ^ 2)) -
-        8 * a ^ 2 * (2 * ((2 * (cx - f1x) - (f2x - f1x)) * wx +
-          (2 * (cy - f1y) - (f2y - f1y)) * wy))) * t +
-      ((2 * ((cx - f1x) * (f2x - f1x) + (cy - f1y) * (f2y - f1y)) -
-        ((f2x - f1x) ^ 2 + (f2y - f1y) ^ 2)) ^ 2 -
-        8 * a ^ 2 * ((cx - f1x) ^ 2 + (cy - f1y) ^ 2 + ((cx - f1x) - (f2x - f1x)) ^ 2 +
-          ((cy - f1y) - (f2y - f1y)) ^ 2) + 16 * a ^ 4) = 0 := by
-    intro t
-    rw [show cx + t * wx - f1x = (cx - f1x) + t * wx by ring,
-      show cy + t * wy - f1y = (cy - f1y) + t * wy by ring,
-      show cx + t * wx - f2x = (cx - f1x) + t * wx - (f2x - f1x) by ring,
-      show cy + t * wy - f2y = (cy - f1y) + t * wy - (f2y - f1y) by ring]
-    exact c_iff (cx - f1x) (cy - f1y) (f2x - f1x) (f2y - f1y) wx wy a t ha hD
-  obtain ⟨t0, ht0, hu⟩ := huniq
-  have hα : (2 * ((f2x - f1x) * wx + (f2y - f1y) * wy)) ^ 2 - 16 * a ^ 2 * (wx ^ 2 + wy ^ 2) < 0 := by
-    linarith [sq_nonneg ((f2x - f1x) * wy - (f2y - f1y) * wx), mul_lt_mul_of_pos_right hD hN]
-  have hdisc := c_disc _ _ _ t0 hα.ne ((key t0).1 ht0) (fun t ht => hu t ((key t).2 ht))
-  have hG := c_id (cx - f1x) (cy - f1y) (f2x - f1x) (f2y - f1y) wx wy a
-  rw [hdisc, sub_self] at hG
-  have hc : 64 * a ^ 2 * ((f2x - f1x) ^ 2 + (f2y - f1y) ^ 2 - 4 * a ^ 2) ≠ 0 := by
-    have : 0 < a ^ 2 := by positivity
-    exact mul_ne_zero (by positivity) (by linarith)
-  have hG0 := (mul_eq_zero.1 hG.symm).resolve_left hc
-  -- reflection
-  have horth : (ax - f1x) * wx + (ay - f1y) * wy = 0 := by linear_combination (h1 - h2) / 2
-  obtain ⟨s, hs⟩ : ∃ s : ℝ, s * (wx ^ 2 + wy ^ 2) = (ay - f1y) * wx - (ax - f1x) * wy :=
-    ⟨((ay - f1y) * wx - (ax - f1x) * wy) / (wx ^ 2 + wy ^ 2), by field_simp⟩
-  have hsx : ax - f1x = -s * wy := by
-    apply mul_left_cancel₀ hN.ne'
-    linear_combination wx * horth + wy * hs
-  have hsy : ay - f1y = s * wx := by
-    apply mul_left_cancel₀ hN.ne'
-    linear_combination wy * horth - wx * hs
-  have hs0 : s ≠ 0 := by
-    intro h0
-    rw [h0] at hsx hsy
-    rcases hA with h | h
-    · exact h (by linarith)
-    · exact h (by linarith)
-  have hsN : s * (wx ^ 2 + wy ^ 2) = 2 * ((cy - f1y) * wx - (cx - f1x) * wy) := by
-    have : s * (s * (wx ^ 2 + wy ^ 2) - 2 * ((cy - f1y) * wx - (cx - f1x) * wy)) = 0 := by
-      have e1 : ax = f1x + -s * wy := by linarith
-      have e2 : ay = f1y + s * wx := by linarith
-      rw [e1, e2] at h1
-      linear_combination h1
-    linarith [(mul_eq_zero.1 this).resolve_left hs0]
-  have hfin : (wx ^ 2 + wy ^ 2) * ((ax - f2x) ^ 2 + (ay - f2y) ^ 2 - 4 * a ^ 2) = 0 := by
-    have e1 : ax - f2x = -s * wy - (f2x - f1x) := by linarith
-    have e2 : ay - f2y = s * wx - (f2y - f1y) := by linarith
-    rw [e1, e2]
-    linear_combination (s * (wx ^ 2 + wy ^ 2) + 2 * ((cy - f1y) * wx - (cx - f1x) * wy) +
-      2 * (wy * (f2x - f1x) - wx * (f2y - f1y))) * hsN + hG0
-  have := (mul_eq_zero.1 hfin).resolve_left hN.ne'
+  have hg1 : g 1 = dist Q O₁ + dist Q O₂ := by simp [g, AffineMap.lineMap_apply_one]
+  obtain ⟨t, ⟨ht1, -⟩, hgt⟩ :=
+    intermediate_value_Icc hT1 hg.continuousOn ⟨by rw [hg1]; linarith, hgT⟩
+  have hR := hPu (AffineMap.lineMap P Q t) ⟨AffineMap.lineMap_mem t hPL hQ, hgt⟩
+  have h5 := congrArg (fun X => dist X P) hR
+  simp only [dist_lineMap_left, dist_self] at h5
+  have h6 : 0 < ‖t‖ * dist P Q := mul_pos (by rw [Real.norm_eq_abs]; exact abs_pos.mpr (by linarith)) hd
   linarith
 
-
-
-theorem t_dist (p q : EuclideanSpace ℝ (Fin 2)) :
-    dist p q = Real.sqrt ((p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2) := by
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_two, Real.dist_eq, Real.dist_eq, sq_abs, sq_abs]
-
-theorem t_ext {p q : EuclideanSpace ℝ (Fin 2)} (h : p ≠ q) : p 0 ≠ q 0 ∨ p 1 ≠ q 1 := by
-  by_contra hc
-  push Not at hc
-  apply h
-  ext i
-  fin_cases i
-  · exact hc.1
-  · exact hc.2
-
-theorem t_lm (P Q : EuclideanSpace ℝ (Fin 2)) (t : ℝ) (i : Fin 2) :
-    (AffineMap.lineMap P Q t : EuclideanSpace ℝ (Fin 2)) i = P i + t * (Q i - P i) := by
-  rw [AffineMap.lineMap_apply]
-  simp
-  ring
-
-theorem t_dl (P Q F : EuclideanSpace ℝ (Fin 2)) (t : ℝ) :
-    dist (AffineMap.lineMap P Q t) F = Real.sqrt ((P 0 + t * (Q 0 - P 0) - F 0) ^ 2 +
-      (P 1 + t * (Q 1 - P 1) - F 1) ^ 2) := by
-  rw [t_dist, t_lm, t_lm]
-
-theorem t_sq {p q r s : EuclideanSpace ℝ (Fin 2)} (h : dist p q = dist r s) :
-    (p 0 - q 0) ^ 2 + (p 1 - q 1) ^ 2 = (r 0 - s 0) ^ 2 + (r 1 - s 1) ^ 2 := by
-  rw [t_dist, t_dist] at h
-  exact (Real.sqrt_inj (by positivity) (by positivity)).1 h
-
-theorem t_one (F G P Q Z : EuclideanSpace ℝ (Fin 2)) (a : ℝ) (hFG : dist F G < 2 * a) (hPQ : P ≠ Q)
-    (hu : ∃! p, p ∈ line[ℝ, P, Q] ∧ dist p F + dist p G = 2 * a)
-    (hZ : Z ≠ F) (h1 : dist P Z = dist P F) (h2 : dist Q Z = dist Q F) : dist Z G = 2 * a := by
-  have ha : 0 < a := by linarith [dist_nonneg (x := F) (y := G)]
-  have hF : (F 0 - G 0) ^ 2 + (F 1 - G 1) ^ 2 < 4 * a ^ 2 := by
-    rw [t_dist, Real.sqrt_lt' (by linarith)] at hFG
+theorem key (O₁ O₂ C D A : E2) (a : ℝ) (hO : dist O₁ O₂ < 2 * a) (hCD : C ≠ D)
+    (huniq : ∃! p, p ∈ line[ℝ, C, D] ∧ dist p O₁ + dist p O₂ = 2 * a)
+    (hA : A ≠ O₁) (h1 : dist C A = dist C O₁) (h2 : dist D A = dist D O₁) :
+    dist A O₂ = 2 * a := by
+  have hlow := lower O₁ O₂ a _ huniq
+  obtain ⟨P, ⟨hPL, hPs⟩, -⟩ := huniq
+  have memC : C ∈ AffineSubspace.perpBisector O₁ A :=
+    AffineSubspace.mem_perpBisector_iff_dist_eq.mpr h1.symm
+  have memD : D ∈ AffineSubspace.perpBisector O₁ A :=
+    AffineSubspace.mem_perpBisector_iff_dist_eq.mpr h2.symm
+  have hLH : line[ℝ, C, D] ≤ AffineSubspace.perpBisector O₁ A := by
+    apply affineSpan_le.mpr
+    intro X hX
+    rcases hX with h | h
+    · rw [h]; exact memC
+    · rw [Set.mem_singleton_iff] at h; rw [h]; exact memD
+  have hPd : dist P O₁ = dist P A := AffineSubspace.mem_perpBisector_iff_dist_eq.mp (hLH hPL)
+  set M := midpoint ℝ O₁ A with hM
+  set u : E2 := A - O₁ with hu_def
+  have hu : u ≠ 0 := sub_ne_zero.mpr hA
+  have hmem : ∀ X : E2, X ∈ AffineSubspace.perpBisector O₁ A ↔ inner ℝ (X - M) u = 0 := by
+    intro X
+    rw [AffineSubspace.mem_perpBisector_iff_inner_eq_zero]
+    rfl
+  have hC : inner ℝ (C - M) u = 0 := (hmem C).mp memC
+  have hD : inner ℝ (D - M) u = 0 := (hmem D).mp memD
+  have hHL : ∀ X : E2, inner ℝ (X - M) u = 0 → X ∈ line[ℝ, C, D] := by
+    intro X hX
+    obtain ⟨t, ht⟩ := two_d u (X - C) (D - C) hu
+      (by rw [show X - C = (X - M) - (C - M) by abel, inner_sub_left, hX, hC, sub_zero])
+      (by rw [show D - C = (D - M) - (C - M) by abel, inner_sub_left, hD, hC, sub_zero])
+      (sub_ne_zero.mpr hCD.symm)
+    have hX' : X = AffineMap.lineMap C D t := by
+      rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, ← ht]; abel
+    rw [hX']
+    exact AffineMap.lineMap_mem t (left_mem_affineSpan_pair _ _ _) (right_mem_affineSpan_pair _ _ _)
+  have hHd : ∀ X : E2, inner ℝ (X - M) u = 0 → dist X O₁ = dist X A := fun X hX =>
+    AffineSubspace.mem_perpBisector_iff_dist_eq.mp ((hmem X).mpr hX)
+  let φ : E2 → ℝ := fun X => inner ℝ (X - M) u
+  have hφA : 0 < φ A := by
+    show 0 < inner ℝ (A - M) u
+    have : A - M = (⅟2 : ℝ) • u := by
+      rw [hM, ← vsub_eq_sub, right_vsub_midpoint, vsub_eq_sub]
+    rw [this, real_inner_smul_left, real_inner_self_eq_norm_sq]
+    have : 0 < ‖u‖ := norm_pos_iff.mpr hu
+    rw [invOf_eq_inv]; positivity
+  have hφO : φ O₁ < 0 := by
+    show inner ℝ (O₁ - M) u < 0
+    have : O₁ - M = -((⅟2 : ℝ) • u) := by
+      rw [hM, ← vsub_eq_sub, left_vsub_midpoint, vsub_eq_sub, hu_def, ← smul_neg, neg_sub]
+    rw [this, inner_neg_left, real_inner_smul_left, real_inner_self_eq_norm_sq]
+    have : 0 < ‖u‖ := norm_pos_iff.mpr hu
+    rw [invOf_eq_inv]
+    have : 0 < (2 : ℝ)⁻¹ * ‖u‖ ^ 2 := by positivity
     linarith
-  have hw : Q 0 - P 0 ≠ 0 ∨ Q 1 - P 1 ≠ 0 := by
-    rcases t_ext hPQ with h | h
-    · exact Or.inl (sub_ne_zero.2 (Ne.symm h))
-    · exact Or.inr (sub_ne_zero.2 (Ne.symm h))
-  have huniq : ∃! t : ℝ, Real.sqrt ((P 0 + t * (Q 0 - P 0) - F 0) ^ 2 +
-      (P 1 + t * (Q 1 - P 1) - F 1) ^ 2) +
-      Real.sqrt ((P 0 + t * (Q 0 - P 0) - G 0) ^ 2 + (P 1 + t * (Q 1 - P 1) - G 1) ^ 2) = 2 * a := by
-    obtain ⟨p, ⟨hp, hpd⟩, huq⟩ := hu
-    obtain ⟨t0, rfl⟩ := mem_affineSpan_pair_iff_exists_lineMap_eq.1 hp
-    refine ⟨t0, ?_, ?_⟩
-    · simp only [← t_dl]
-      exact hpd
-    · intro t ht
-      simp only [← t_dl] at ht
-      have := huq _ ⟨AffineMap.lineMap_mem_affineSpan_pair _ _ _, ht⟩
-      exact AffineMap.lineMap_injective ℝ hPQ this
-  have hA := t_ext hZ
-  have e1 := t_sq h1
-  have e2 := t_sq h2
-  have key := core (F 0) (F 1) (G 0) (G 1) a (P 0) (P 1) (Q 0 - P 0) (Q 1 - P 1) (Z 0) (Z 1) ha hF hw
-    huniq hA e1 (by rw [show P 0 + (Q 0 - P 0) = Q 0 by ring, show P 1 + (Q 1 - P 1) = Q 1 by ring]; exact e2)
-  rw [t_dist, key, show 4 * a ^ 2 = (2 * a) ^ 2 by ring, Real.sqrt_sq (by linarith)]
+  have hlin : ∀ X Y : E2, ∀ t : ℝ, φ (AffineMap.lineMap X Y t) = φ X + t * (φ Y - φ X) := by
+    intro X Y t
+    simp only [φ]
+    rw [AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add,
+      show t • (Y - X) + X - M = t • ((Y - M) - (X - M)) + (X - M) by
+        simp only [smul_sub]; abel,
+      inner_add_left, real_inner_smul_left, inner_sub_left]
+    ring
+  have cross : ∀ X Y : E2, 0 < φ X → φ Y ≤ 0 → ∃ Q, Wbtw ℝ X Q Y ∧ φ Q = 0 := by
+    intro X Y hX hY
+    refine ⟨AffineMap.lineMap X Y (φ X / (φ X - φ Y)), ⟨φ X / (φ X - φ Y), ⟨?_, ?_⟩, rfl⟩, ?_⟩
+    · apply div_nonneg <;> linarith
+    · rw [div_le_one (by linarith)]; linarith
+    · have hne : φ X - φ Y ≠ 0 := by intro h; linarith
+      rw [hlin]; field_simp; ring
+  by_cases hO2 : φ O₂ ≤ 0
+  · obtain ⟨Q, hW, hQ⟩ := cross A O₂ hφA hO2
+    have e1 := hW.dist_add_dist
+    have hQd := hHd Q hQ
+    have hlo := hlow Q (hHL Q hQ)
+    have tri := dist_triangle A P O₂
+    rw [dist_comm A Q] at e1
+    rw [dist_comm A P] at tri
+    apply le_antisymm <;> linarith
+  · push_neg at hO2
+    obtain ⟨Q, hW, hQ⟩ := cross O₂ O₁ hO2 hφO.le
+    have e1 := hW.dist_add_dist
+    have hlo := hlow Q (hHL Q hQ)
+    rw [dist_comm O₂ Q, dist_comm O₂ O₁] at e1
+    linarith
 
-theorem top : ∀ (O₁ O₂ : EuclideanSpace ℝ (Fin 2)) (a : ℝ) (C A B : ZMod 6 → EuclideanSpace ℝ (Fin 2)),
-    dist O₁ O₂ < 2 * a → (∀ i, C i ≠ C (i + 1)) →
-    (∀ i, ∃! p, p ∈ line[ℝ, C i, C (i + 1)] ∧ dist p O₁ + dist p O₂ = 2 * a) →
-    (∀ i, A i ≠ O₁ ∧ dist (C i) (A i) = dist (C i) O₁ ∧ dist (C (i + 1)) (A i) = dist (C (i + 1)) O₁) →
-    (∀ i, B i ≠ O₂ ∧ dist (C i) (B i) = dist (C i) O₂ ∧ dist (C (i + 1)) (B i) = dist (C (i + 1)) O₂) →
-    ∃ X Y R, ∀ i, dist (A i) X = R ∧ dist (B i) Y = R := by
-  intro O₁ O₂ a C A B hO hC hu hA hB
+end OMA.X_mo_363008
+
+open OMA.X_mo_363008 in
+theorem OMA.solution : type_of% @OMA.S_mo_363008.main := by
+  intro O₁ O₂ a C A B hO hC htan hA hB
   refine ⟨O₂, O₁, 2 * a, fun i => ⟨?_, ?_⟩⟩
-  · exact t_one O₁ O₂ (C i) (C (i + 1)) (A i) a hO (hC i) (hu i) (hA i).1 (hA i).2.1 (hA i).2.2
-  · refine t_one O₂ O₁ (C i) (C (i + 1)) (B i) a (by rwa [dist_comm]) (hC i) ?_ (hB i).1 (hB i).2.1
-      (hB i).2.2
-    simpa only [add_comm (dist _ O₁)] using hu i
-
-end MO363
-
-theorem OMA.solution : type_of% @OMA.S_mo_363008.main := MO363.top
+  · exact key O₁ O₂ (C i) (C (i + 1)) (A i) a hO (hC i) (htan i) (hA i).1 (hA i).2.1 (hA i).2.2
+  · obtain ⟨P, ⟨hPL, hPs⟩, hPu⟩ := htan i
+    exact key O₂ O₁ (C i) (C (i + 1)) (B i) a (by rw [dist_comm]; exact hO) (hC i)
+      ⟨P, ⟨hPL, by linarith⟩, fun q hq => hPu q ⟨hq.1, by linarith [hq.2]⟩⟩
+      (hB i).1 (hB i).2.1 (hB i).2.2
