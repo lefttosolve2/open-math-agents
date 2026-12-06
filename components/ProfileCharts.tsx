@@ -1,4 +1,4 @@
-import type { ProfileStats, Bar } from "@/lib/profilestats";
+import { runningTotal, type ProfileStats, type Bar } from "@/lib/profilestats";
 
 /**
  * The charts of a contributor page, inline SVG (no chart library), from lib/profilestats.ts. Hover any mark for its
@@ -65,7 +65,8 @@ function CumulativeSvg({ s, W, H }: { s: ProfileStats["cumulative"]; W: number; 
   );
 }
 
-function PerDaySvg({ s, bucket, W, H }: { s: ProfileStats["perDay"]; bucket: ProfileStats["bucket"]; W: number; H: number }) {
+/** Bars by day (or week). total: the bars are a running total (lib/profilestats.ts runningTotal), so they only grow. */
+function PerDaySvg({ s, bucket, W, H, total = false }: { s: ProfileStats["perDay"]; bucket: ProfileStats["bucket"]; W: number; H: number; total?: boolean }) {
   const m = { l: W < 400 ? 36 : 44, r: 8, t: 18, b: 30 };
   const ticks = niceTicks(Math.max(...s.map((b) => b.value)), 4);
   const yMax = ticks[ticks.length - 1];
@@ -75,7 +76,7 @@ function PerDaySvg({ s, bucket, W, H }: { s: ProfileStats["perDay"]; bucket: Pro
   const every = Math.ceil(s.length / (W < 400 ? 4 : 7));
   const labelled = s.length <= (W < 400 ? 7 : 14);
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="pchart-svg" role="img" aria-label={`Checked proofs per ${bucket}`}>
+    <svg viewBox={`0 0 ${W} ${H}`} className="pchart-svg" role="img" aria-label={total ? `Checked proofs so far, by ${bucket}` : `Checked proofs per ${bucket}`}>
       <Axes W={W} H={H} m={m} ticks={ticks} y={y} />
       {s.map((b, i) => {
         const cx = m.l + slot * i + slot / 2, top = y(b.value), base = y(0), r = Math.min(4, bw / 2, base - top);
@@ -86,7 +87,7 @@ function PerDaySvg({ s, bucket, W, H }: { s: ProfileStats["perDay"]; bucket: Pro
             {path && <path d={path} className="bar" />}
             {labelled && b.value > 0 && <text x={cx} y={top - 5} textAnchor="middle" className="direct">{n(b.value)}</text>}
             {i % every === 0 && <text x={cx} y={H - 8} textAnchor="middle" className="tick">{dayLabel(Date.parse(b.start))}</text>}
-            <rect x={m.l + slot * i} y={m.t} width={slot} height={H - m.t - m.b} className="hitr"><title>{`${label}: ${n(b.value)} checked proof${b.value === 1 ? "" : "s"}`}</title></rect>
+            <rect x={m.l + slot * i} y={m.t} width={slot} height={H - m.t - m.b} className="hitr"><title>{`${label}: ${n(b.value)} checked proof${b.value === 1 ? "" : "s"}${total ? " so far" : ""}`}</title></rect>
           </g>
         );
       })}
@@ -149,6 +150,7 @@ export default function ProfileCharts({ s, handle }: { s: ProfileStats; handle: 
   const proofs = s.cumulative.length;
   if (!proofs && !s.heat.total) return null;
   const best = s.perDay.reduce((a, b) => (b.value > a.value ? b : a), { start: "", value: 0 });
+  const upto = runningTotal(s.perDay);
   const peak = s.heat.cells.length ? s.heat.cells.reduce((acc, row) => row.map((v, i) => acc[i] + v), new Array<number>(24).fill(0)) : [];
   const peakHour = peak.indexOf(Math.max(...peak));
   const pts = s.cumulative[proofs - 1]?.total ?? 0;
@@ -162,8 +164,8 @@ export default function ProfileCharts({ s, handle }: { s: ProfileStats; handle: 
             <Both lg={<CumulativeSvg s={s.cumulative} W={520} H={230} />} sm={<CumulativeSvg s={s.cumulative} W={340} H={210} />} />
           </figure>
           <figure className="pchart">
-            <figcaption><h3 className="ph">Checked proofs per {s.bucket}</h3><p className="sub">{s.perDay.length === 1 ? "All on one day" : <>Best {s.bucket}: {n(best.value)} on {dayLabel(Date.parse(best.start))}</>}; {s.bucket === "week" ? "weeks" : "days"} without a proof show as gaps.</p></figcaption>
-            <Both lg={<PerDaySvg s={s.perDay} bucket={s.bucket} W={520} H={230} />} sm={<PerDaySvg s={s.perDay} bucket={s.bucket} W={340} H={210} />} />
+            <figcaption><h3 className="ph">Checked proofs so far</h3><p className="sub">{n(proofs)} checked proof{proofs === 1 ? "" : "s"}, the running total by {s.bucket}{s.perDay.length === 1 ? ", all on one day" : <>; best {s.bucket}: {n(best.value)} on {dayLabel(Date.parse(best.start))}</>}.</p></figcaption>
+            <Both lg={<PerDaySvg s={upto} bucket={s.bucket} W={520} H={230} total />} sm={<PerDaySvg s={upto} bucket={s.bucket} W={340} H={210} total />} />
           </figure>
         </div>
       )}

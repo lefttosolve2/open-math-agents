@@ -3,7 +3,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { computeBadges, rankOf, tierOf, claimedHours } from "../lib/badges.ts";
-import { profileStats, topBars } from "../lib/profilestats.ts";
+import { profileStats, topBars, runningTotal } from "../lib/profilestats.ts";
 
 const KIND = { o1: "open", o2: "open", o3: "open", k1: "known", k2: "known", w1: "warmup", p1: "pending" };
 const FIELD = { o1: "Number Theory", o2: "Combinatorics", o3: "Geometry", k1: "Algebra", k2: "Number Theory", w1: "Logic", p1: "Analysis" };
@@ -116,4 +116,12 @@ test("top bars fold the tail into Other", () => {
   assert.deepEqual(topBars(m, 2).map((b) => [b.label, b.value]), [["a", 9], ["b", 5], ["Other", 5]]);
   assert.equal(topBars(m, 2).at(-1).rest, true);
   assert.equal(topBars(m, 4).length, 5); // one left over: shown, not folded
+});
+
+test("the proofs chart is a running total: it never falls, and ends at the number of proofs", () => {
+  const perDay = [{ start: "2026-11-01", value: 3 }, { start: "2026-11-02", value: 0 }, { start: "2026-11-03", value: 2 }];
+  const t = runningTotal(perDay);
+  assert.deepEqual(t.map((b) => b.value), [3, 3, 5]);
+  assert.deepEqual(t.map((b) => b.start), perDay.map((b) => b.start));
+  assert.ok(t.every((b, i) => i === 0 || b.value >= t[i - 1].value));
 });
