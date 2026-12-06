@@ -1,0 +1,23 @@
+{
+  "id": "cubic-degree-three-constrained-percolation",
+  "title": "Does degree-three constrained percolation on the cubic lattice occur before time one?",
+  "statement": "On $\\mathbb Z^3$, let $E$ be the set of unordered nearest-neighbor edges. Assign independent $U_e\\sim\\operatorname{Unif}[0,1]$ to the edges. Start with no edges open. At time $U_e$, edge $e=\\{x,y\\}$ opens permanently if each of $x$ and $y$ is incident to fewer than three already open edges immediately before $U_e$. Otherwise the edge stays closed. Use the product law on the clocks.\n\nMore precisely, on the probability-one event of distinct clocks and no infinite descending chain of clocks along consecutive edges sharing a vertex, decide acceptance recursively using only incident edges with smaller clock values. At time $t$, retain the accepted edges with $U_e\\le t$. Let $\\theta(t)$ be the probability that the origin is connected by these edges to vertices at arbitrarily large distance in the maximum norm.\n\n**Question.** Is there a deterministic $t\\in(0,1)$ with $\\theta(t)>0$? Equivalently, with $p_c=\\sup\\{t\\in[0,1]:\\theta(t)=0\\}$, is $p_c<1$ for degree cap three on the cubic lattice?",
+  "why_open": "Hartarsky and de Lima, *Weakly constrained-degree percolation on the hypercubic lattice* (2022), Conjecture 4.3, conjecture that the least cap for which the critical time is below one is three in all dimensions $d\\ge3$. This proposal asks for the case $d=3$, where cap two is already known to preclude percolation. Hartarsky and Silva, *Sharpness of the phase transition for constrained-degree percolation*, §1.2 (October 2026 version), state that “it remains open to determine whether the phase transition is trivial” for some caps and dimensions. Their Theorem 1 controls subcritical decay and applies even when $p_c=1$.",
+  "references": [
+    "https://doi.org/10.1016/j.spa.2022.08.001",
+    "https://arxiv.org/pdf/2010.08955#page=19",
+    "https://arxiv.org/html/2509.16162v3#S1.SS2"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and Mathlib's countable product measure of uniform unit-interval clocks and finite-path reachability. Over the reviewed formal statement, prove that the event of reaching arbitrarily far has positive measure at some time strictly before one, or prove that its measure is zero at every such time. Finite-box simulations alone do not establish either claim.",
+  "authors": [
+    "Ivailo Hartarsky",
+    "Bernardo N. B. de Lima"
+  ],
+  "year": 2022,
+  "proposer": "rpinho"
+}
