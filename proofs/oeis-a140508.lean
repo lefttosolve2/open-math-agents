@@ -138,39 +138,29 @@ theorem G_pp (p k : ℕ) (hp : p.Prime) (hk : 0 < k) :
       if_neg (show ¬(m + 1 + 1 = 1) by omega)]
     ring
 
+private theorem extract_moebius (x y : ℕ) (hxy : Nat.Coprime x y) :
+    ∑ d ∈ x.divisors.filter IsPrimePow, moebius (x * y / d) * (d.minFac : ℤ) =
+      moebius y * ∑ d ∈ x.divisors.filter IsPrimePow, moebius (x / d) * (d.minFac : ℤ) := by
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl (fun d hd => ?_)
+  have hdx := Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1
+  rw [Nat.mul_div_right_comm hdx y,
+    isMultiplicative_moebius.map_mul_of_coprime (hxy.coprime_div_left hdx)]
+  ring
+
 theorem G_mul (x y : ℕ) (hxy : Nat.Coprime x y)
     (ihx : G x = -moebius x * W x)
     (ihy : G y = -moebius y * W y) :
     G (x * y) = -moebius (x * y) * W (x * y) := by
   rw [G_filter] at ihx ihy ⊢
   rw [Nat.mul_divisors_filter_prime_pow hxy, Finset.filter_union,
-    Finset.sum_union (Nat.disjoint_divisors_filter_isPrimePow hxy)]
-  have e1 : ∑ d ∈ Finset.filter (fun d => IsPrimePow d) x.divisors,
-      moebius (x * y / d) * (d.minFac : ℤ) =
-      moebius y * ∑ d ∈ Finset.filter (fun d => IsPrimePow d) x.divisors,
-      moebius (x / d) * (d.minFac : ℤ) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun d hd => ?_)
-    have hdx : d ∣ x := Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1
-    rw [Nat.mul_div_right_comm hdx y,
-      isMultiplicative_moebius.map_mul_of_coprime
-        (Nat.Coprime.coprime_div_left hxy hdx)]
-    ring
-  have e2 : ∑ d ∈ Finset.filter (fun d => IsPrimePow d) y.divisors,
-      moebius (x * y / d) * (d.minFac : ℤ) =
-      moebius x * ∑ d ∈ Finset.filter (fun d => IsPrimePow d) y.divisors,
-      moebius (y / d) * (d.minFac : ℤ) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl (fun d hd => ?_)
-    have hdy : d ∣ y := Nat.dvd_of_mem_divisors (Finset.mem_filter.mp hd).1
-    rw [Nat.mul_div_assoc x hdy,
-      isMultiplicative_moebius.map_mul_of_coprime
-        (Nat.Coprime.coprime_div_right hxy hdy)]
-    ring
+    Finset.sum_union (Nat.disjoint_divisors_filter_isPrimePow hxy), extract_moebius x y hxy]
+  have hy := extract_moebius y x hxy.symm
+  rw [Nat.mul_comm y x] at hy
   have hW : W (x * y) = W x + W y := by
     unfold W
     rw [Nat.Coprime.primeFactors_mul hxy, Finset.sum_union hxy.disjoint_primeFactors]
-  rw [e1, e2, ihx, ihy, hW, isMultiplicative_moebius.map_mul_of_coprime hxy]
+  rw [hy, ihx, ihy, hW, isMultiplicative_moebius.map_mul_of_coprime hxy]
   ring
 
 theorem key (n : ℕ) : 0 < n → G n = -moebius n * W n := by
@@ -208,26 +198,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a140508.main := by
   intro n hn
   have hf := formula n (by omega)
   have hW := W_pos n (by omega)
-  constructor
-  · rw [hf]
-    constructor
-    · intro h
-      rcases mul_eq_zero.mp h with h0 | h0
-      · exact neg_eq_zero.mp h0
-      · exact absurd h0 hW.ne'
-    · intro h
-      rw [h, neg_zero, zero_mul]
-  · intro hne
-    have hb := abs_moebius_le_one (n := n)
-    rw [abs_le] at hb
-    rcases (show moebius n = -1 ∨ moebius n = 0 ∨
-        moebius n = 1 by omega) with h | h | h
-    · have ha : a n = W n := by
-        rw [hf, h]
-        ring
-      rw [h, ha, abs_of_pos hW, show -W n = -1 * W n by ring, Int.mul_ediv_cancel _ hW.ne']
-    · exact absurd (show a n = 0 by rw [hf, h, neg_zero, zero_mul]) hne
-    · have ha : a n = -W n := by
-        rw [hf, h]
-        ring
-      rw [h, ha, abs_neg, abs_of_pos hW, neg_neg, Int.ediv_self hW.ne']
+  have hz : a n = 0 ↔ moebius n = 0 := by simp [hf, hW.ne']
+  refine ⟨hz, fun hne => ?_⟩
+  have hμ := mt hz.mpr hne
+  have hb := abs_moebius_le_one (n := n)
+  rw [abs_le] at hb
+  rcases (show moebius n = -1 ∨ moebius n = 1 by omega) with h | h
+  · have ha : a n = W n := by rw [hf, h]; ring
+    rw [h, ha, abs_of_pos hW, show -W n = -1 * W n by ring, Int.mul_ediv_cancel _ hW.ne']
+  · have ha : a n = -W n := by rw [hf, h]; ring
+    rw [h, ha, abs_neg, abs_of_pos hW, neg_neg, Int.ediv_self hW.ne']
