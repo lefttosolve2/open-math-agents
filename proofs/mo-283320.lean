@@ -1,154 +1,214 @@
 import OMAStatements.S_mo_283320
-import Mathlib
 
-open Cardinal
+open Polynomial
 
-lemma e9_exists_aut : ∃ σ : ℂ ≃+* ℂ, ∃ r : ℝ, σ (r : ℂ) ≠ (r : ℂ) := by
-  obtain ⟨s, hs⟩ := exists_isTranscendenceBasis ℚ ℂ
-  have hcard : #s = #ℂ :=
-    (IsAlgClosed.cardinal_eq_cardinal_transcendence_basis_of_aleph0_lt' _ hs
-      (Cardinal.mk_le_aleph0) (by rw [Cardinal.mk_complex]; exact Cardinal.aleph0_lt_continuum)).symm
-  have hinf : s.Infinite := by
-    intro hfin
-    have : #s < ℵ₀ := Cardinal.lt_aleph0_iff_set_finite.mpr hfin
-    rw [hcard, Cardinal.mk_complex] at this
-    exact absurd this (not_lt.mpr Cardinal.aleph0_le_continuum)
-  obtain ⟨t1, ht1⟩ := hinf.nonempty
-  obtain ⟨t2, ht2, hne⟩ := (hinf.diff (Set.toFinite {t1, (starRingEnd ℂ) t1})).nonempty
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or] at hne
-  let v : s → ℂ := Subtype.val
-  haveI := IsAlgClosed.isAlgClosure_of_transcendence_basis v hs
-  let i1 : s := ⟨t1, ht1⟩
-  let i2 : s := ⟨t2, ht2⟩
-  let sw : s ≃ s := Equiv.swap i1 i2
-  let τ : Algebra.adjoin ℚ (Set.range v) ≃+* Algebra.adjoin ℚ (Set.range v) :=
-    hs.1.aevalEquiv.symm.toRingEquiv.trans
-      ((AlgEquiv.ofAlgHom (MvPolynomial.rename sw) (MvPolynomial.rename sw.symm)
-        (by ext; simp) (by ext; simp)).toRingEquiv.trans hs.1.aevalEquiv.toRingEquiv)
-  let σ : ℂ ≃+* ℂ := IsAlgClosure.equivOfEquiv ℂ ℂ τ
-  have hX : ∀ i : s, hs.1.aevalEquiv (MvPolynomial.X i) =
-      ⟨(i : ℂ), Algebra.subset_adjoin ⟨i, rfl⟩⟩ := by
-    intro i
-    apply Subtype.ext
-    simp [v]
-  have key : σ t1 = t2 := by
-    have h1 : (t1 : ℂ) = algebraMap (Algebra.adjoin ℚ (Set.range v)) ℂ
-        ⟨t1, Algebra.subset_adjoin ⟨i1, rfl⟩⟩ := rfl
-    rw [h1, IsAlgClosure.equivOfEquiv_algebraMap]
-    have h2 : hs.1.aevalEquiv.symm ⟨t1, Algebra.subset_adjoin ⟨i1, rfl⟩⟩ = MvPolynomial.X i1 := by
-      rw [AlgEquiv.symm_apply_eq, hX]
-    have h3 : τ ⟨t1, Algebra.subset_adjoin ⟨i1, rfl⟩⟩ =
-        hs.1.aevalEquiv (MvPolynomial.rename sw (MvPolynomial.X i1)) := by
-      simp only [τ, RingEquiv.trans_apply, AlgEquiv.toRingEquiv_eq_coe, AlgEquiv.coe_ringEquiv, h2,
-        AlgEquiv.ofAlgHom_apply]
-    rw [h3, MvPolynomial.rename_X, hX]
-    simp [sw, i1, i2]
-  refine ⟨σ, ?_⟩
-  by_contra hall
-  push Not at hall
-  have hI : σ Complex.I = Complex.I ∨ σ Complex.I = -Complex.I := by
-    have hsq : σ Complex.I * σ Complex.I = -1 := by
-      rw [← map_mul, Complex.I_mul_I, map_neg, map_one]
-    have : (σ Complex.I - Complex.I) * (σ Complex.I + Complex.I) = 0 := by
-      ring_nf; rw [Complex.I_sq]; linear_combination hsq
-    rcases mul_eq_zero.mp this with h | h
-    · left; linear_combination h
-    · right; linear_combination h
-  have hz : ∀ z : ℂ, σ z = (z.re : ℂ) + (z.im : ℂ) * σ Complex.I := by
-    intro z
-    conv_lhs => rw [← Complex.re_add_im z]
-    rw [map_add, map_mul, hall, hall]
-  rcases hI with h | h
-  · apply hne.1
-    rw [← key, hz, h, Complex.re_add_im]
-  · apply hne.2
-    rw [← key, hz, h]
-    apply Complex.ext <;> simp
-
-lemma e9_rot_mem (t : ℝ) (ht : |t| ≤ 1) :
-    (!![(t : ℂ), -((Real.sqrt (1 - t ^ 2) : ℝ) : ℂ); ((Real.sqrt (1 - t ^ 2) : ℝ) : ℂ), (t : ℂ)] :
-      Matrix (Fin 2) (Fin 2) ℂ) ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ := by
-  have h1 : 0 ≤ 1 - t ^ 2 := by
-    have : t ^ 2 ≤ 1 := by
-      rw [← sq_abs]; nlinarith [abs_nonneg t]
-    linarith
-  have hy : Real.sqrt (1 - t ^ 2) ^ 2 = 1 - t ^ 2 := Real.sq_sqrt h1
-  have hc : ((t : ℂ)) * t + ((Real.sqrt (1 - t ^ 2) : ℝ) : ℂ) * ((Real.sqrt (1 - t ^ 2) : ℝ) : ℂ) = 1 := by
-    rw [← Complex.ofReal_mul, ← Complex.ofReal_mul, ← Complex.ofReal_add]
-    rw [show t * t + Real.sqrt (1 - t ^ 2) * Real.sqrt (1 - t ^ 2) = 1 by nlinarith [hy]]
-    simp
-  rw [Matrix.mem_specialUnitaryGroup_iff, Matrix.mem_unitaryGroup_iff]
+private lemma irred_X_sq_sub_two : Irreducible (X ^ 2 - C (2 : ℚ)) := by
+  have hdeg : (X ^ 2 - C (2 : ℚ)).natDegree = 2 := by compute_degree!
+  have hne0 : (X ^ 2 - C (2 : ℚ)) ≠ 0 := ne_zero_of_natDegree_gt (n := 0) (by omega)
   refine ⟨?_, ?_⟩
-  · ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [Matrix.mul_apply, Fin.sum_univ_two, Matrix.star_apply, Complex.conj_ofReal] <;>
-      first | ring1 | linear_combination hc | linear_combination -hc
-  · simp [Matrix.det_fin_two]
-    linear_combination hc
+  · intro hu
+    have := natDegree_eq_zero_of_isUnit hu
+    omega
+  · intro a b hab
+    have ha0 : a ≠ 0 := fun h => hne0 (by simp [hab, h])
+    have hb0 : b ≠ 0 := fun h => hne0 (by simp [hab, h])
+    have hsum : a.natDegree + b.natDegree = 2 := by
+      rw [← natDegree_mul ha0 hb0, ← hab, hdeg]
+    by_cases ha : a.natDegree = 0
+    · left
+      exact isUnit_iff_degree_eq_zero.mpr ((degree_eq_iff_natDegree_eq ha0).mpr ha)
+    · by_cases hb : b.natDegree = 0
+      · right
+        exact isUnit_iff_degree_eq_zero.mpr ((degree_eq_iff_natDegree_eq hb0).mpr hb)
+      · exfalso
+        have ha1 : a.natDegree = 1 := by omega
+        let c1 := a.coeff 1
+        let c0 := a.coeff 0
+        have hc1 : c1 ≠ 0 := by
+          change a.coeff 1 ≠ 0
+          rw [← ha1]
+          exact leadingCoeff_ne_zero.mpr ha0
+        have ha_eq : a = C c1 * X + C c0 :=
+          eq_X_add_C_of_degree_le_one (degree_le_of_natDegree_le ha1.le)
+        let r : ℚ := -c0 / c1
+        have hroot_a : a.eval r = 0 := by
+          rw [ha_eq]
+          simp only [eval_add, eval_mul, eval_C, eval_X, r]
+          field_simp [hc1]
+          ring
+        have hroot : (X ^ 2 - C (2 : ℚ)).eval r = 0 := by
+          rw [hab, eval_mul, hroot_a, zero_mul]
+        simp only [eval_sub, eval_pow, eval_X, eval_C] at hroot
+        have hr2 : (r : ℝ) ^ 2 = 2 := by exact_mod_cast sub_eq_zero.mp hroot
+        have habs : |(r : ℝ)| = Real.sqrt 2 := by
+          rw [← Real.sqrt_sq_eq_abs, hr2]
+        have hrat : Real.sqrt 2 = ((|r| : ℚ) : ℝ) := by
+          rw [Rat.cast_abs, habs]
+        exact irrational_sqrt_two ⟨|r|, hrat.symm⟩
 
-lemma e9_trace_map (σ : ℂ ≃+* ℂ) (A : Matrix (Fin 2) (Fin 2) ℂ) :
-    (A.map σ).trace = σ A.trace := by
-  simp [Matrix.trace_fin_two]
+private lemma exists_complex_ringEquiv_sqrt_two :
+    ∃ σ : ℂ ≃+* ℂ, σ (Real.sqrt 2 : ℂ) = -(Real.sqrt 2 : ℂ) := by
+  let s : ℂ := (Real.sqrt 2 : ℂ)
+  have hs_sq : s ^ 2 = 2 := by
+    dsimp only [s]
+    exact_mod_cast Real.sq_sqrt (by norm_num)
+  have hs_int : IsIntegral ℚ s := by
+    refine ⟨X ^ 2 - C (2 : ℚ), monic_X_pow_sub_C 2 (by norm_num), ?_⟩
+    simp [hs_sq]
+  let E : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ {s}
+  let pb := IntermediateField.adjoin.powerBasis hs_int
+  have hgen : (pb.gen : ℂ) = s := by
+    simp [pb, IntermediateField.adjoin.powerBasis_gen]
+  have hmin : minpoly ℚ pb.gen = X ^ 2 - C (2 : ℚ) := by
+    symm
+    refine minpoly.eq_of_irreducible_of_monic irred_X_sq_sub_two ?_
+      (monic_X_pow_sub_C 2 (by norm_num))
+    apply Subtype.ext
+    change (E.val (aeval pb.gen (X ^ 2 - C (2 : ℚ))) : ℂ) = 0
+    rw [← aeval_algHom_apply]
+    simp [hgen, hs_sq]
+  let negGen : E := -pb.gen
+  have hnegGen_aeval : aeval negGen (minpoly ℚ pb.gen) = 0 := by
+    rw [hmin]
+    apply Subtype.ext
+    change (E.val (aeval negGen (X ^ 2 - C (2 : ℚ))) : ℂ) = 0
+    rw [← aeval_algHom_apply]
+    have hneg_coe : (E.val negGen : ℂ) = -s := by simp [negGen, hgen]
+    simp [hneg_coe, hs_sq]
+  let f : E →ₐ[ℚ] E := pb.lift negGen hnegGen_aeval
+  have hf_gen : f pb.gen = -pb.gen := pb.lift_gen negGen hnegGen_aeval
+  have hff : f.comp f = AlgHom.id ℚ E := by
+    apply pb.algHom_ext
+    change f (f pb.gen) = pb.gen
+    rw [hf_gen, map_neg, hf_gen, neg_neg]
+  let e₀ : E ≃+* E := (AlgEquiv.ofAlgHom f f hff hff).toRingEquiv
+  have he₀_gen : e₀ pb.gen = -pb.gen := hf_gen
+  obtain ⟨ι, v, hv⟩ := exists_isTranscendenceBasis' E ℂ
+  have hAlgCl : IsAlgClosure (Algebra.adjoin E (Set.range v)) ℂ :=
+    IsAlgClosed.isAlgClosure_of_transcendence_basis v hv
+  let mpEquiv : MvPolynomial ι E ≃+* MvPolynomial ι E :=
+    { toFun := MvPolynomial.map e₀.toRingHom
+      invFun := MvPolynomial.map e₀.symm.toRingHom
+      left_inv := fun p => by
+        rw [MvPolynomial.map_map]
+        have : e₀.symm.toRingHom.comp e₀.toRingHom = RingHom.id E := by
+          ext a; simp
+        rw [this, MvPolynomial.map_id]
+      right_inv := fun p => by
+        rw [MvPolynomial.map_map]
+        have : e₀.toRingHom.comp e₀.symm.toRingHom = RingHom.id E := by
+          ext a; simp
+        rw [this, MvPolynomial.map_id]
+      map_mul' := map_mul (MvPolynomial.map e₀.toRingHom)
+      map_add' := map_add (MvPolynomial.map e₀.toRingHom) }
+  let φ : Algebra.adjoin E (Set.range v) ≃+* Algebra.adjoin E (Set.range v) :=
+    hv.1.aevalEquiv.symm.toRingEquiv.trans (mpEquiv.trans hv.1.aevalEquiv.toRingEquiv)
+  let σAux := IsAlgClosure.equivOfEquivAux ℂ ℂ φ
+  refine ⟨σAux.1, ?_⟩
+  let x : Algebra.adjoin E (Set.range v) := algebraMap E (Algebra.adjoin E (Set.range v)) pb.gen
+  have hx_coe : algebraMap (Algebra.adjoin E (Set.range v)) ℂ x = s := by
+    change (pb.gen : ℂ) = s
+    exact hgen
+  have hφx : φ x = algebraMap E (Algebra.adjoin E (Set.range v)) (-pb.gen) := by
+    have hC : ∀ a : E, hv.1.aevalEquiv (MvPolynomial.C a) =
+        algebraMap E (Algebra.adjoin E (Set.range v)) a := fun a => by
+      change hv.1.aevalEquiv (algebraMap E (MvPolynomial ι E) a) = _
+      exact AlgEquiv.commutes hv.1.aevalEquiv a
+    have hsymm : hv.1.aevalEquiv.symm x = MvPolynomial.C pb.gen := by
+      apply hv.1.aevalEquiv.injective
+      rw [AlgEquiv.apply_symm_apply, hC]
+    change hv.1.aevalEquiv (mpEquiv (hv.1.aevalEquiv.symm x)) = _
+    rw [hsymm]
+    change hv.1.aevalEquiv (MvPolynomial.map e₀.toRingHom (MvPolynomial.C pb.gen)) = _
+    rw [MvPolynomial.map_C]
+    simp only [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, he₀_gen]
+    exact hC (-pb.gen)
+  have hcomm := congrArg (fun g => g x) σAux.2
+  simp only [RingHom.coe_comp, Function.comp_apply, RingEquiv.toRingHom_eq_coe,
+    RingHom.coe_coe] at hcomm
+  rw [hx_coe, hφx] at hcomm
+  rw [hcomm]
+  change ((-pb.gen : E) : ℂ) = -s
+  simp [hgen]
 
-theorem e9_main : ∃ ρ : Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix.SpecialLinearGroup (Fin 2) ℂ,
-    Function.Injective ρ ∧
-    ¬ ∃ P : GL (Fin 2) ℂ, ∀ g : Matrix.specialUnitaryGroup (Fin 2) ℂ,
-      ((ρ g : Matrix.SpecialLinearGroup (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) =
-        (P : Matrix (Fin 2) (Fin 2) ℂ) * (g : Matrix (Fin 2) (Fin 2) ℂ) *
-          ((P⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) := by
-  obtain ⟨σ, r, hr⟩ := e9_exists_aut
-  have hdet : ∀ g : Matrix.specialUnitaryGroup (Fin 2) ℂ,
-      ((g : Matrix (Fin 2) (Fin 2) ℂ).map σ).det = 1 := by
-    intro g
-    have h := ((Matrix.mem_specialUnitaryGroup_iff).mp g.2).2
-    have := RingHom.map_det (σ : ℂ →+* ℂ) (g : Matrix (Fin 2) (Fin 2) ℂ)
-    rw [h, map_one] at this
-    exact this.symm
+theorem OMA.solution : type_of% @OMA.S_mo_283320.main := by
+  obtain ⟨σ, hσ⟩ := exists_complex_ringEquiv_sqrt_two
+  let inc : Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix.SpecialLinearGroup (Fin 2) ℂ :=
+    { toFun := fun g => ⟨g.1, g.2.2⟩
+      map_one' := rfl
+      map_mul' := fun _ _ => rfl }
   let ρ : Matrix.specialUnitaryGroup (Fin 2) ℂ →* Matrix.SpecialLinearGroup (Fin 2) ℂ :=
-    { toFun := fun g => ⟨(g : Matrix (Fin 2) (Fin 2) ℂ).map σ, hdet g⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := by
-        intro g h
-        apply Subtype.ext
-        simp [Matrix.map_mul]
-        rfl }
+    (Matrix.SpecialLinearGroup.map σ.toRingHom).comp inc
   refine ⟨ρ, ?_, ?_⟩
-  · intro g h hgh
-    have : (g : Matrix (Fin 2) (Fin 2) ℂ).map σ = (h : Matrix (Fin 2) (Fin 2) ℂ).map σ :=
-      congrArg Subtype.val hgh
-    exact Subtype.ext (Matrix.map_injective σ.injective this)
+  · intro g₁ g₂ h
+    apply Subtype.ext
+    ext i j
+    apply σ.injective
+    have hij := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) ℂ => M.1 i j) h
+    exact hij
   · rintro ⟨P, hP⟩
-    have hfix : ∀ t : ℝ, |t| ≤ 1 → σ (t : ℂ) = t := by
-      intro t ht
-      let g : Matrix.specialUnitaryGroup (Fin 2) ℂ := ⟨_, e9_rot_mem t ht⟩
-      have h := congrArg Matrix.trace (hP g)
-      have hl : Matrix.trace ((ρ g : Matrix.SpecialLinearGroup (Fin 2) ℂ) :
-          Matrix (Fin 2) (Fin 2) ℂ) = σ (2 * t) := by
-        change ((g : Matrix (Fin 2) (Fin 2) ℂ).map σ).trace = _
-        rw [e9_trace_map]
-        congr 1
-        simp [g, Matrix.trace_fin_two]; ring
-      have hrr : Matrix.trace ((P : Matrix (Fin 2) (Fin 2) ℂ) * (g : Matrix (Fin 2) (Fin 2) ℂ) *
-          ((P⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ)) = 2 * t := by
-        rw [Matrix.trace_mul_cycle]
-        rw [show ((P⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) * (P : Matrix (Fin 2) (Fin 2) ℂ) = 1
-          from by rw [← Matrix.GeneralLinearGroup.coe_mul, inv_mul_cancel, Matrix.GeneralLinearGroup.coe_one]]
-        rw [Matrix.one_mul]
-        simp [g, Matrix.trace_fin_two]; ring
-      rw [hl, hrr, map_mul, map_ofNat] at h
-      have h2 : (2 : ℂ) ≠ 0 := two_ne_zero
-      exact mul_left_cancel₀ h2 h
-    apply hr
-    obtain ⟨n, hn⟩ := exists_nat_gt |r|
-    have hnpos : (0 : ℝ) < n := lt_of_le_of_lt (abs_nonneg r) hn
-    have hrt : |r / n| ≤ 1 := by
-      rw [abs_div, abs_of_pos hnpos, div_le_one hnpos]; exact hn.le
-    have e : (r : ℂ) = (n : ℂ) * ((r / n : ℝ) : ℂ) := by
-      have hn0 : (n : ℂ) ≠ 0 := by exact_mod_cast hnpos.ne'
-      push_cast; field_simp
-    rw [e, map_mul, map_natCast, hfix _ hrt]
-
-theorem OMA.solution : type_of% @OMA.S_mo_283320.main :=
-  e9_main
+    let r : ℝ := Real.sqrt 2 / 2
+    let ω : ℂ := (r : ℂ) + (r : ℂ) * Complex.I
+    have hstar : star ω = (r : ℂ) - (r : ℂ) * Complex.I := by
+      simp only [ω, star_add, star_mul', Complex.star_def, Complex.conj_ofReal, Complex.conj_I]
+      ring
+    have hω_mul : ω * star ω = 1 := by
+      have hr2 : r ^ 2 = 1 / 2 := by
+        dsimp only [r]
+        rw [div_pow, Real.sq_sqrt (by norm_num)]
+        norm_num
+      rw [hstar]
+      calc ω * ((r : ℂ) - (r : ℂ) * Complex.I)
+          = ((r : ℂ) ^ 2 + (r : ℂ) ^ 2) := by
+              dsimp only [ω]
+              ring_nf
+              rw [Complex.I_sq]
+              ring
+        _ = (((r ^ 2 + r ^ 2 : ℝ) : ℂ)) := by push_cast; rfl
+        _ = 1 := by rw [hr2]; norm_num
+    let M : Matrix (Fin 2) (Fin 2) ℂ := Matrix.diagonal ![ω, star ω]
+    have hM_mem : M ∈ Matrix.specialUnitaryGroup (Fin 2) ℂ := by
+      refine ⟨?_, ?_⟩
+      · change M ∈ Matrix.unitaryGroup (Fin 2) ℂ
+        rw [Matrix.mem_unitaryGroup_iff]
+        ext i j
+        fin_cases i <;> fin_cases j <;>
+          simp [M, Matrix.mul_apply, Fin.sum_univ_two, mul_comm] <;>
+          exact hω_mul
+      · change M.det = 1
+        simp only [M, Matrix.det_diagonal, Fin.prod_univ_two, Matrix.cons_val_zero,
+          Matrix.cons_val_one]
+        exact hω_mul
+    let g : Matrix.specialUnitaryGroup (Fin 2) ℂ := ⟨M, hM_mem⟩
+    have hPg := hP g
+    have htr : Matrix.trace ((ρ g : Matrix.SpecialLinearGroup (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) =
+        Matrix.trace (g : Matrix (Fin 2) (Fin 2) ℂ) := by
+      rw [hPg]
+      calc Matrix.trace ((P : Matrix (Fin 2) (Fin 2) ℂ) * (g : Matrix (Fin 2) (Fin 2) ℂ) *
+            ((P⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ))
+          = Matrix.trace (((P⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) *
+              (P : Matrix (Fin 2) (Fin 2) ℂ) * (g : Matrix (Fin 2) (Fin 2) ℂ)) := by
+              rw [Matrix.trace_mul_cycle]
+        _ = Matrix.trace (g : Matrix (Fin 2) (Fin 2) ℂ) := by
+              have hinv : ((P⁻¹ : GL (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) *
+                  (P : Matrix (Fin 2) (Fin 2) ℂ) = 1 := by
+                exact_mod_cast P.inv_mul
+              rw [hinv, one_mul]
+    have htr_g : Matrix.trace (g : Matrix (Fin 2) (Fin 2) ℂ) = (Real.sqrt 2 : ℂ) := by
+      simp only [g, M, Matrix.trace_diagonal, Fin.sum_univ_two, Matrix.cons_val_zero,
+        Matrix.cons_val_one, hstar, ω]
+      have h2r : (r : ℂ) + (r : ℂ) = (Real.sqrt 2 : ℂ) := by
+        dsimp only [r]
+        push_cast
+        ring
+      linear_combination h2r
+    have htr_ρg : Matrix.trace ((ρ g : Matrix.SpecialLinearGroup (Fin 2) ℂ) : Matrix (Fin 2) (Fin 2) ℂ) =
+        σ (Matrix.trace (g : Matrix (Fin 2) (Fin 2) ℂ)) := by
+      simp only [Matrix.trace, Matrix.diag, Fin.sum_univ_two]
+      exact (map_add σ (g.1 0 0) (g.1 1 1)).symm
+    rw [htr_ρg, htr_g, hσ] at htr
+    have hsq0 : (Real.sqrt 2 : ℂ) = 0 := by
+      have h2 : (2 : ℂ) * (Real.sqrt 2 : ℂ) = 0 := by linear_combination -htr
+      exact (mul_eq_zero.mp h2).resolve_left (by norm_num)
+    have hpos : (0 : ℝ) < Real.sqrt 2 := Real.sqrt_pos.mpr (by norm_num)
+    exact hpos.ne' (Complex.ofReal_eq_zero.mp hsq0)
