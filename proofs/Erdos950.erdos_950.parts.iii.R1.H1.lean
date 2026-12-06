@@ -17,7 +17,7 @@ We show that the rational prime-shift bound of `H2` implies the little-o stateme
   so `f n ≤ c log log n`, with both sides nonnegative.
 -/
 
-open Filter Asymptotics
+open Filter Asymptotics Finset Real
 
 namespace OMAProof.E950iii
 

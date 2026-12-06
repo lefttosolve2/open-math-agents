@@ -3,24 +3,24 @@ import OMAStatements.S_arxiv_2601_16944
 open MvPolynomial
 open OMA.S_arxiv_2601_16944
 
-private def swapParams : Equiv.Perm (Fin 3) := Equiv.swap 1 2
+def swapParams : Equiv.Perm (Fin 3) := Equiv.swap 1 2
 
-private theorem swap_zero : swapParams 0 = 0 := by decide
-private theorem swap_one : swapParams 1 = 2 := by decide
-private theorem swap_two : swapParams 2 = 1 := by decide
+theorem sw0 : swapParams 0 = 0 := by decide
+theorem sw1 : swapParams 1 = 2 := by decide
+theorem sw2 : swapParams 2 = 1 := by decide
 
-private theorem familySymmetry {K : Type} [Field K] (α : K) :
+theorem familySymmetry {K : Type} [Field K] (α : K) :
     rename swapParams (homogeneousQuintic α) = homogeneousQuintic α := by
-  simp [homogeneousQuintic, swap_zero, swap_one, swap_two]
+  simp [homogeneousQuintic, sw0, sw1, sw2]
   ring
 
-private theorem coefficientSymmetry {K : Type} [Field K] (α : K) (m r s t : ℕ) :
+theorem coefficientSymmetry {K : Type} [Field K] (α : K) (m r s t : ℕ) :
     ((homogeneousQuintic α) ^ m).coeff (monomialExponents r s t) =
       ((homogeneousQuintic α) ^ m).coeff (monomialExponents r t s) := by
   have hSwap : (monomialExponents r s t).mapDomain swapParams =
       monomialExponents r t s := by
     simp only [monomialExponents, Finsupp.mapDomain_add, Finsupp.mapDomain_single,
-      swap_zero, swap_one, swap_two]
+      sw0, sw1, sw2]
     ac_rfl
   calc
     _ = (rename swapParams ((homogeneousQuintic α) ^ m)).coeff
@@ -28,12 +28,11 @@ private theorem coefficientSymmetry {K : Type} [Field K] (α : K) (m r s t : ℕ
       (coeff_rename_mapDomain swapParams swapParams.injective _ _).symm
     _ = _ := by rw [map_pow, familySymmetry, hSwap]
 
-private theorem hasseCoeff {K : Type} [Field K] (p : ℕ) (α : K) (j : Fin 2) (i : ℕ) :
+theorem hasseCoeff {K : Type} [Field K] (p : ℕ) (α : K) (j : Fin 2) (i : ℕ) :
     (partialHasse p α j).coeff i =
       if i ≤ hasseDegree p j then
         entryCoeff p α j i / entryCoeff p α j (hasseDegree p j)
       else 0 := by
-  classical
   simp [partialHasse, Polynomial.coeff_monomial, eq_comm]
 
 theorem OMA.solution : type_of% @OMA.S_arxiv_2601_16944.main := by

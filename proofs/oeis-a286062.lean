@@ -4,26 +4,26 @@ import Mathlib
 open OMA.S_oeis_a286062
 
 /-- The scan consumes one of these three input blocks. -/
-private inductive Block where
+inductive Block where
   | zeroZero
   | zeroOne
   | one
   deriving DecidableEq
 
-private def letters : Block → List Bool
+def letters : Block → List Bool
   | .zeroZero => [false,false]
   | .zeroOne => [false,true]
   | .one => [true]
 
-private def replaceBlock : Block → List Block
+def replaceBlock : Block → List Block
   | .zeroZero => [.zeroZero,.one]
   | .zeroOne => [.zeroZero,.one,.one]
   | .one => [.zeroOne,.one]
 
-private def encode (bs : List Block) : List Bool := bs.flatMap letters
-private def advance (bs : List Block) : List Block := bs.flatMap replaceBlock
+def encode (bs : List Block) := bs.flatMap letters
+def advance (bs : List Block) := bs.flatMap replaceBlock
 
-private theorem rewrite_blocks (bs : List Block) :
+theorem rewrite_blocks (bs : List Block) :
     rewrite (encode bs) = encode (advance bs) := by
   induction bs with
   | nil => rfl
@@ -33,27 +33,27 @@ private theorem rewrite_blocks (bs : List Block) :
         List.nil_append,rewrite] at ih ⊢ <;>
       rw [ih]
 
-private def blocks : ℕ → List Block
+def blocks : ℕ → List Block
   | 0 => [.zeroZero]
   | n+1 => advance (blocks n)
 
-private theorem word_blocks (n : ℕ) : word n = encode (blocks n) := by
+theorem word_blocks (n : ℕ) : word n = encode (blocks n) := by
   induction n with
   | zero => rfl
   | succ n ih => rw [word,blocks,ih,rewrite_blocks]
 
-private def tally (target : Block) : List Block → ℤ
+def tally (target : Block) : List Block → ℤ
   | [] => 0
   | b::bs => (if b=target then 1 else 0) + tally target bs
 
-private def c0 (bs : List Block) : ℤ := tally .zeroZero bs
-private def c1 (bs : List Block) : ℤ := tally .zeroOne bs
-private def c2 (bs : List Block) : ℤ := tally .one bs
+def c0 (bs : List Block) : ℤ := tally .zeroZero bs
+def c1 (bs : List Block) : ℤ := tally .zeroOne bs
+def c2 (bs : List Block) : ℤ := tally .one bs
 
-private theorem advance_cons (b : Block) (bs : List Block) :
+theorem advance_cons (b : Block) (bs : List Block) :
     advance (b::bs) = replaceBlock b ++ advance bs := rfl
 
-private theorem counts (bs : List Block) :
+theorem counts (bs : List Block) :
     c0 (advance bs) = c0 bs+c1 bs ∧
     c1 (advance bs) = c2 bs ∧
     c2 (advance bs) = c0 bs+2*c1 bs+c2 bs := by
@@ -63,7 +63,7 @@ private theorem counts (bs : List Block) :
     simp only [c0,c1,c2] at ih
     cases b <;> simp [c0,c1,c2,advance_cons,replaceBlock,tally] <;> omega
 
-private theorem enc_length (bs : List Block) :
+theorem enc_length (bs : List Block) :
     ((encode bs).length : ℤ) = 2*c0 bs + 2*c1 bs + c2 bs := by
   induction bs with
   | nil => decide +kernel
@@ -74,7 +74,7 @@ private theorem enc_length (bs : List Block) :
     rw [hsplit,Nat.cast_add,ih]
     cases b <;> simp [letters,c0,c1,c2,tally] <;> omega
 
-private theorem length_recurrence (n : ℕ) :
+theorem length_recurrence (n : ℕ) :
     ((word (n+3)).length : ℤ) =
       2*((word (n+2)).length : ℤ) + 1*((word (n+1)).length : ℤ) - 1*((word n).length : ℤ) := by
   have h0 := counts (blocks n)
