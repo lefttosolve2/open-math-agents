@@ -1,0 +1,23 @@
+{
+  "id": "fixed-area-square-lattice-polygon-perimeter",
+  "title": "Does the mean perimeter of fixed-area square-lattice polygons have the predicted small-fugacity correction?",
+  "statement": "For each positive integer $A$, let $\\mathcal P_A$ be the set of simple closed polygons made of unit edges of the square lattice $\\mathbb Z^2$ and enclosing area $A$. Count polygons up to translation, with rotations and reflections allowed to give distinct polygons when they are not translates. The same boundary counted from different starting vertices or in opposite directions is one polygon. For $P\\in\\mathcal P_A$, write $t(P)$ for its number of edges.\n\nFor perimeter fugacity $\\mu>0$ and zero bending energy, define\n$$M_A(\\mu)=\\frac{\\sum_{P\\in\\mathcal P_A}t(P)\\mu^{t(P)}}{4\\sqrt A\\sum_{P\\in\\mathcal P_A}\\mu^{t(P)}}.$$\nDoes there exist $\\mu_0\\in(0,1)$ such that $F(\\mu)=\\lim_{A\\to\\infty} M_A(\\mu)$ exists as a finite real number for every $0<\\mu<\\mu_0$ and\n$$\\lim_{\\mu\\downarrow0}(\\log\\mu)^2\\big(F(\\mu)-1\\big)=\\frac{\\pi^2}{12}?$$\nHere $A$ tends to infinity through the positive integers before $\\mu$ tends to zero, and $\\log$ denotes the natural logarithm.",
+  "why_open": "Mitra, Menon and Rajesh (2010), Sections 4–5, conjecture that “the mean perimeter of self-avoiding polygons should also be described by the expression given in Eq. (49), for small $\\mu$.” At zero bending energy the integral in that equation is $-\\pi^2/6$, giving a positive coefficient $\\pi^2/12$ for the normalized perimeter excess. Figure 3 compares the prediction against finite-area enumeration up to $A=49$. The authors could not extrapolate it to infinite area. This question concerns the leading correction with area fixed and perimeter weighted.",
+  "references": [
+    "https://arxiv.org/html/1003.2908#S4",
+    "https://doi.org/10.1088/1742-5468/2010/07/P07029"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Soft Matter & Biophysics"
+  ],
+  "verify": "lean",
+  "verify_note": "Formalize the finite polygon sums using cyclic sequences of distinct integer lattice vertices, with translation, starting vertex and orientation fixed canonically and area computed by the shoelace sum. Check a Lean 4 proof of the stated iterated limit or a proof of its negation.",
+  "authors": [
+    "Mithun K. Mitra",
+    "Gautam I. Menon",
+    "R. Rajesh"
+  ],
+  "year": 2010,
+  "proposer": "rpinho"
+}
