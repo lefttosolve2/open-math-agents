@@ -9,8 +9,9 @@ theorem OMA.solution : Erdos422.erdos_422.variants.growth_rate.answer = OMA.answ
   intro hh f hf
   rw [hh]
   refine Asymptotics.IsBigO.of_bound 1 ?_
-  filter_upwards [eventually_gt_atTop (1 : ℕ+)] with n hn
+  filter_upwards [eventually_gt_atTop 1] with n hn
   have h := (hf.2.2 (n + 1) (PNat.lt_add_one_iff.2 hn)).1
   rw [PNat.add_sub] at h
-  simpa [OMA.answer] using (show (f n : ℝ) ≤ n by
-    exact_mod_cast PNat.lt_add_one_iff.1 h)
+  simp [OMA.answer]
+  exact_mod_cast PNat.lt_add_one_iff.1 h
+
