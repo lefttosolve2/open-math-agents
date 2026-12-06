@@ -1,7 +1,7 @@
 import Link from "@/components/Link";
 import ShareX from "@/components/ShareX";
 import UniChip from "@/components/UniChip";
-import { postText, type Solve } from "@/lib/bestresult";
+import { bestLine, postText, type Solve } from "@/lib/bestresult";
 
 /** "Best result": the university marks of what this person solved, their most notable solve (lib/bestresult.ts) and
  * one "Post on X" button with the words prefilled and the profile card link. The button only opens X. */
@@ -18,8 +18,7 @@ export default function BestResult({ best, marks, url, handle }: {
         <div className="best-main">
           <Link className="best-title" href={`/p/${encodeURIComponent(best.id)}`}>{best.title}</Link>
           <p className="best-sub">
-            {best.proposed ? <>Proposed by {best.proposed.by}, {best.proposed.name}</> : <>Difficulty {best.level}/100</>}
-            {best.disproof ? " · disproved" : ""} · {best.at.slice(0, 10)}
+            {bestLine(best)}{best.disproof ? " · disproved" : ""}{best.at ? ` · ${best.at.slice(0, 10)}` : ""}
           </p>
         </div>
         <ShareX text={postText(best)} url={url} />

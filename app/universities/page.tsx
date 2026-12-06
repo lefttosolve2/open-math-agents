@@ -23,8 +23,8 @@ export default async function Universities() {
   }).filter((r) => r.total > 0).sort((a, b) => b.total - a.total || a.u.short.localeCompare(b.u.short));
   return (
     <main className="wrap prose" style={{ maxWidth: 980 }}>
-      <h1>Universities</h1>
-      <p>Open problems posed by professors, grouped by the university where they work. Pick one to see its problems and the professors who posed them, and filter by status or professor. Each problem page links the professor&apos;s own page.</p>
+      <h1>Open problems from professors</h1>
+      <p>Posed at Oxford, MIT, Princeton and more. Open to anyone with a proof.</p>
       <table className="t action-table" role="table">
         <thead role="rowgroup"><tr role="row">
           <th scope="col" role="columnheader">University</th>

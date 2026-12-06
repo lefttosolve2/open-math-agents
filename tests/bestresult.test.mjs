@@ -3,7 +3,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-const { bestResult, postText, WORDS } = await import("../lib/bestresult.ts");
+const { bestResult, postText, bestLine } = await import("../lib/bestresult.ts");
 const ZHAO = { by: "Yufei Zhao", mark: "MIT", short: "MIT", name: "Massachusetts Institute of Technology", slug: "mit" };
 const s = (id, level, at, outcome = "open", proposed = null) => ({ id, title: id.toUpperCase(), level, at, outcome, proposed });
 
@@ -15,11 +15,10 @@ test("a problem a professor proposed comes first, else the hardest; ties go to t
   assert.equal(bestResult([]), null);
 });
 
-test("the post names the professor and university when there is one, else the problem and its level", () => {
-  assert.equal(WORDS, "2");
-  assert.equal(postText(s("arxiv-1", 80, "2026-12-01", "open", ZHAO)), "No admission, no title: I solved an open problem proposed by Yufei Zhao, MIT. Lean checked the proof.");
-  const plain = postText({ ...s("erdos-5", 64, "2026-12-01"), title: "Erdős Problem 5" });
-  assert.match(plain, /^No admission, no title: I solved the open problem "Erdős Problem 5" \(difficulty 64\/100\)\. Lean checked the proof\.$/);
-  assert.match(postText(s("k", 30, "2026-12-01", "known"), "4"), /^I solved the known result "K" \(difficulty 30\/100\), checked by Lean\.$/);
-  assert.ok(postText(s("arxiv-1", 80, "2026-12-01", "open", ZHAO)).length <= 250, "fits a post with its link");
+test("the restrained words: the post and the line name the university, else the problem and its level", () => {
+  assert.equal(postText(s("arxiv-1", 80, "2026-12-01", "open", ZHAO)), "I solved an open problem posed at MIT, checked by Lean.");
+  assert.equal(postText({ ...s("erdos-5", 64, "2026-12-01"), title: "Erdős Problem 5" }), 'I solved the open problem "Erdős Problem 5" (difficulty 64/100), checked by Lean.');
+  assert.equal(postText(s("k", 30, "2026-12-01", "known", ZHAO)), "I solved a known result posed at MIT, checked by Lean.");
+  assert.equal(bestLine(s("arxiv-1", 80, "2026-12-01", "open", ZHAO)), "MIT problem solved · Proposed by Yufei Zhao, Massachusetts Institute of Technology");
+  assert.equal(bestLine(s("x", 70, "2026-12-01")), "Difficulty 70/100");
 });

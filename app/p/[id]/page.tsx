@@ -215,7 +215,7 @@ export default async function ProblemPage({ params }: Props) {
           <span>
             Proposed by <a href={uni.profile} target="_blank" rel="noreferrer">{uni.people.join(" and ")}</a>, {uni.uni.name}
             {uni.paper ? <> · <a href={uni.paper} target="_blank" rel="noreferrer">paper ↗</a></> : null}
-            {" "}· Solved it? Write to them: their page and the paper give the contact.
+            {" "}· Open to anyone. A checked proof here is credited by name.
           </span>
         </p>
       )}
