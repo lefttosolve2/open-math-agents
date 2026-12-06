@@ -1,0 +1,22 @@
+{
+  "id": "square-lattice-endless-walk-growth",
+  "title": "Do endless self-avoiding walks on the square lattice grow purely exponentially?",
+  "statement": "For each integer $n\\ge1$, start at the origin and take a word of $n$ nearest-neighbor steps on the square lattice $\\mathbb Z^2$. Repeat that same word forever, translating each copy to start at the previous copy's endpoint. Count the word if the resulting infinite walk visits each vertex at most once, with the shared endpoint of adjacent copies counted as one visit. Let $e_n$ be the number of such words. Rotations and reversals are counted separately whenever they give different words.\n\nDo there exist real constants $\\mu>1$ and $A>0$ such that $\\lim_{n\\to\\infty}e_n/\\mu^n=A$?",
+  "why_open": "Clisby gives a heuristic argument for the exponent $\\gamma_{\\rm e}=1$ in §2.2 of Endless self-avoiding walks. Section 6 states, “It would be desirable to improve the rigor of our heuristic arguments”. The asymptotic form in Eq. (2.1) gives the proposed limit when $\\gamma_{\\rm e}=1$. Section 2.1 establishes the exponential growth rate, and §§4.3 and 4.5 give numerical evidence for the prefactor.",
+  "references": [
+    "https://doi.org/10.1088/1751-8113/46/23/235001",
+    "https://arxiv.org/html/1302.2796v2#S2.SS2",
+    "https://arxiv.org/html/1302.2796v2#S6"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and pinned Mathlib. Define each repeated walk by its prefix positions and the displacement of one copy, then count step words whose position map from the natural numbers into the square lattice is injective. A checked proof or disproof of the positive finite limit settles the question.",
+  "authors": [
+    "Nathan Clisby"
+  ],
+  "year": 2013,
+  "proposer": "rpinho"
+}
