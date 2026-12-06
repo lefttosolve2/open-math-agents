@@ -1,0 +1,26 @@
+{
+  "id": "long-range-chain-percolation-threshold-three-halves",
+  "title": "Exact bond-percolation threshold for the inverse-three-halves chain",
+  "statement": "On the integer lattice $\\mathbb Z$, for each $C\\in[0,1]$ independently open each unordered pair $\\{i,j\\}$ of distinct sites with probability $p_{ij}=C/|i-j|^{3/2}$. Use the open bonds as undirected edges. Let $\\theta(C)$ be the probability that the component of $0$, including $0$ itself, is infinite.\n\nEquivalently, on $B_m=[-m,m]\\cap\\mathbb Z$ use all pairs with both endpoints in $B_m$. Let $F_{m,n}(C)$ be the probability that the open component of $0$ in this finite graph contains at least $n$ sites. Then $\\theta(C)=\\inf_{n\\ge1}\\sup_{m\\ge0} F_{m,n}(C)$, since a finite collection of paths fits into one finite interval.\n\nDetermine the exact value of $C_c=\\inf\\{C\\in[0,1]:\\theta(C)>0\\}$.",
+  "why_open": "Guy Amit states in the abstract of arXiv:2610.11872v2 that the critical value for the power-law family “is not known exactly.” I ask for the case $\\sigma=1/2$ in equation (1). Table 1 gives the lower bound $0.1913$, the upper bound $0.5501$, and the Monte Carlo estimate $0.2548$ for this case. The estimate comes from Gori, Michelangeli, Defenu and Trombettoni, Table I.",
+  "references": [
+    "https://arxiv.org/html/2610.11872v2",
+    "https://arxiv.org/html/2610.11872v2#S2.T1",
+    "https://doi.org/10.1103/PhysRevE.96.012108"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib. In finite intervals sum the independent bond weights over configurations in which the component of zero has at least the specified size. Define the critical amplitude by the displayed nested extrema. Supply an explicit exact value and prove equality to the critical amplitude, for example by proving that each admissible smaller amplitude has zero infinite-cluster probability and each larger one has positive probability.",
+  "authors": [
+    "Guy Amit",
+    "G. Gori",
+    "M. Michelangeli",
+    "N. Defenu",
+    "A. Trombettoni"
+  ],
+  "year": 2026,
+  "proposer": "rpinho"
+}
