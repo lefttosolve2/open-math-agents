@@ -3,6 +3,7 @@ import Mathlib.Tactic
 
 open OMA.S_oeis_a028495 Filter Topology
 
+-- Interpolation-proof simplification: @macneil78.
 namespace HeptagonGrowth
 
 private def P (x : ℝ) := x^3-x^2-2*x+1
@@ -46,14 +47,8 @@ private lemma interpolation (r s t : ℝ) (h₁ : t<s) (h₂ : s<r) :
     weight r s t + weight s t r + weight t r s = 1 ∧
     weight r s t*r + weight s t r*s + weight t r s*t = 1 ∧
     weight r s t*r^2 + weight s t r*s^2 + weight t r s*t^2 = 2 := by
-  have h₃ := lt_trans h₁ h₂
   unfold weight
-  constructor
-  · field_simp [sub_ne_zero.mpr h₁.ne,sub_ne_zero.mpr h₂.ne,sub_ne_zero.mpr h₃.ne,
-      sub_ne_zero.mpr h₁.ne',sub_ne_zero.mpr h₂.ne',sub_ne_zero.mpr h₃.ne']
-    ring
-  constructor <;> field_simp [sub_ne_zero.mpr h₁.ne,sub_ne_zero.mpr h₂.ne,sub_ne_zero.mpr h₃.ne,
-      sub_ne_zero.mpr h₁.ne',sub_ne_zero.mpr h₂.ne',sub_ne_zero.mpr h₃.ne'] <;> ring
+  refine ⟨?_, ?_, ?_⟩ <;> field_simp (disch := linarith) <;> ring
 
 private lemma powerRec (z : ℝ) (hz : P z=0) (n : ℕ) :
     z^(n+3)=z^(n+2)+2*z^(n+1)-z^n := by
