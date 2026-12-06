@@ -9,7 +9,7 @@ A wheel argument. The value (n^2-n+4)/2 is divisible by 2, 3, 5 or 17 exactly on
 gives no prime (`not_prime_of_bad`). Hence the number of prime values in a window is at most the number `cnt a L` of
 indices that are not bad (`count_le`), and `cnt` depends only on a mod 1020 (`cnt_mod`). The 22 indices n <= 83 with
 a prime value are listed in `PIL` (`PIL_prime`), which bounds C 1 L from below (`cL_le`). The kernel compares the two
-counts for the 1020 residues and the 23 widths (`chk`).
+counts for the 1020 residues and the 23 widths in 20 blocks of 51 residues (`c0` to `c19`, joined by `chk_all`).
 -/
 
 namespace MO388795W
@@ -36,9 +36,9 @@ def inS (L : ℕ) : Bool :=
 
 def chkR (r : ℕ) : Bool := (List.range 84).all (fun L => !(inS L) || Nat.ble (cnt r L) (cL L))
 
-def chkAll : ℕ → Bool
+def chkB (a : ℕ) : ℕ → Bool
   | 0 => true
-  | n + 1 => chkR n && chkAll n
+  | n + 1 => chkR (a + n) && chkB a n
 
 theorem key (n p m : ℕ) (hp : 2 ≤ p) (hp17 : p ≤ 17) (hd : p ∣ m) (h50 : 50 ≤ n)
     (h1 : n ^ 2 + 4 = 2 * m + n) : ¬ ((n ^ 2 - n + 4) / 2).Prime := by
@@ -136,17 +136,60 @@ theorem cL_le (L : ℕ) : cL L ≤ C 1 L := by
   rw [Finset.mem_filter, Finset.mem_Icc]
   exact ⟨⟨h1, h3⟩, h2⟩
 
-theorem chkAll_spec (n : ℕ) (h : chkAll n = true) (r : ℕ) (hr : r < n) : chkR r = true := by
+theorem chkB_spec (a n : ℕ) (h : chkB a n = true) (r : ℕ) (ha : a ≤ r) (hr : r < a + n) : chkR r = true := by
   induction n with
   | zero => omega
   | succ n ih =>
-    rw [show chkAll (n + 1) = (chkR n && chkAll n) from rfl, Bool.and_eq_true] at h
-    by_cases e : r = n
+    rw [show chkB a (n + 1) = (chkR (a + n) && chkB a n) from rfl, Bool.and_eq_true] at h
+    by_cases e : r = a + n
     · rw [e]
       exact h.1
     · exact ih h.2 (by omega)
 
-def chk : PLift (chkAll 1020 = true) := ⟨by decide +kernel⟩
+def c0 : PLift (chkB 0 51 = true) := ⟨by decide +kernel⟩
+def c1 : PLift (chkB 51 51 = true) := ⟨by decide +kernel⟩
+def c2 : PLift (chkB 102 51 = true) := ⟨by decide +kernel⟩
+def c3 : PLift (chkB 153 51 = true) := ⟨by decide +kernel⟩
+def c4 : PLift (chkB 204 51 = true) := ⟨by decide +kernel⟩
+def c5 : PLift (chkB 255 51 = true) := ⟨by decide +kernel⟩
+def c6 : PLift (chkB 306 51 = true) := ⟨by decide +kernel⟩
+def c7 : PLift (chkB 357 51 = true) := ⟨by decide +kernel⟩
+def c8 : PLift (chkB 408 51 = true) := ⟨by decide +kernel⟩
+def c9 : PLift (chkB 459 51 = true) := ⟨by decide +kernel⟩
+def c10 : PLift (chkB 510 51 = true) := ⟨by decide +kernel⟩
+def c11 : PLift (chkB 561 51 = true) := ⟨by decide +kernel⟩
+def c12 : PLift (chkB 612 51 = true) := ⟨by decide +kernel⟩
+def c13 : PLift (chkB 663 51 = true) := ⟨by decide +kernel⟩
+def c14 : PLift (chkB 714 51 = true) := ⟨by decide +kernel⟩
+def c15 : PLift (chkB 765 51 = true) := ⟨by decide +kernel⟩
+def c16 : PLift (chkB 816 51 = true) := ⟨by decide +kernel⟩
+def c17 : PLift (chkB 867 51 = true) := ⟨by decide +kernel⟩
+def c18 : PLift (chkB 918 51 = true) := ⟨by decide +kernel⟩
+def c19 : PLift (chkB 969 51 = true) := ⟨by decide +kernel⟩
+
+theorem chk_all (r : ℕ) (hr : r < 1020) : chkR r = true := by
+  have h : (0 ≤ r ∧ r < 51) ∨ (51 ≤ r ∧ r < 102) ∨ (102 ≤ r ∧ r < 153) ∨ (153 ≤ r ∧ r < 204) ∨ (204 ≤ r ∧ r < 255) ∨ (255 ≤ r ∧ r < 306) ∨ (306 ≤ r ∧ r < 357) ∨ (357 ≤ r ∧ r < 408) ∨ (408 ≤ r ∧ r < 459) ∨ (459 ≤ r ∧ r < 510) ∨ (510 ≤ r ∧ r < 561) ∨ (561 ≤ r ∧ r < 612) ∨ (612 ≤ r ∧ r < 663) ∨ (663 ≤ r ∧ r < 714) ∨ (714 ≤ r ∧ r < 765) ∨ (765 ≤ r ∧ r < 816) ∨ (816 ≤ r ∧ r < 867) ∨ (867 ≤ r ∧ r < 918) ∨ (918 ≤ r ∧ r < 969) ∨ (969 ≤ r ∧ r < 1020) := by omega
+  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
+  · exact chkB_spec 0 51 c0.down r h.1 (by omega)
+  · exact chkB_spec 51 51 c1.down r h.1 (by omega)
+  · exact chkB_spec 102 51 c2.down r h.1 (by omega)
+  · exact chkB_spec 153 51 c3.down r h.1 (by omega)
+  · exact chkB_spec 204 51 c4.down r h.1 (by omega)
+  · exact chkB_spec 255 51 c5.down r h.1 (by omega)
+  · exact chkB_spec 306 51 c6.down r h.1 (by omega)
+  · exact chkB_spec 357 51 c7.down r h.1 (by omega)
+  · exact chkB_spec 408 51 c8.down r h.1 (by omega)
+  · exact chkB_spec 459 51 c9.down r h.1 (by omega)
+  · exact chkB_spec 510 51 c10.down r h.1 (by omega)
+  · exact chkB_spec 561 51 c11.down r h.1 (by omega)
+  · exact chkB_spec 612 51 c12.down r h.1 (by omega)
+  · exact chkB_spec 663 51 c13.down r h.1 (by omega)
+  · exact chkB_spec 714 51 c14.down r h.1 (by omega)
+  · exact chkB_spec 765 51 c15.down r h.1 (by omega)
+  · exact chkB_spec 816 51 c16.down r h.1 (by omega)
+  · exact chkB_spec 867 51 c17.down r h.1 (by omega)
+  · exact chkB_spec 918 51 c18.down r h.1 (by omega)
+  · exact chkB_spec 969 51 c19.down r h.1 (by omega)
 
 theorem main : ∀ a L : ℕ, 50 ≤ a →
     L ∈ (({49, 67, 75, 79, 82, 83} : Finset ℕ) ∪ Finset.Icc 51 64 ∪ Finset.Icc 70 72) →
@@ -157,7 +200,7 @@ theorem main : ∀ a L : ℕ, 50 ≤ a →
     unfold inS
     exact decide_eq_true (by omega)
   have hL84 : L < 84 := by omega
-  have hr := chkAll_spec 1020 chk.down (a % 1020) (Nat.mod_lt _ (by norm_num))
+  have hr := chk_all (a % 1020) (Nat.mod_lt _ (by norm_num))
   have h1 := List.all_eq_true.mp hr L (List.mem_range.mpr hL84)
   rw [hin, Bool.not_true, Bool.false_or] at h1
   have h2 : cnt (a % 1020) L ≤ cL L := Nat.le_of_ble_eq_true h1
