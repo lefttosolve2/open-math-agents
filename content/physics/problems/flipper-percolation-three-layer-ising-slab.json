@@ -1,0 +1,26 @@
+{
+  "id": "flipper-percolation-three-layer-ising-slab",
+  "title": "Do infinitely flipping spins percolate in the three-layer Ising slab?",
+  "statement": "On $S=\\mathbb Z^2\\times\\{0,1,2\\}$, join vertices at Manhattan distance one. Use free boundaries in the layer coordinate, so there is no edge from layer 0 directly to layer 2. Start with independent spins uniform on $\\{-1,+1\\}$. Each site has an independent rate-one Poisson clock. At a ring, set that site's spin to the strict majority of its current neighbors, or to an independent fair sign if the numbers of plus and minus neighbors are equal.\n\nCall a site a flipper if its spin changes sign infinitely often. Is the probability positive that $(0,0,1)$ belongs to an infinite nearest-neighbor component of flippers in the middle layer $\\mathbb Z^2\\times\\{1\\}$?",
+  "why_open": "Damron, Eckner, Kogan, Newman and Sidoravicius, Section 2.2 of Coarsening Dynamics on Z^d with Frozen Vertices, ask “whether the set of flippers percolates (contains an infinite component).” The same section explains that the two outer layers of the free three-layer slab fixate almost surely. I propose the three-layer case. The fixation results establish that some sites flip infinitely often, and the geometry of their connected components remains open.",
+  "references": [
+    "https://arxiv.org/pdf/1410.0619#page=3",
+    "https://doi.org/10.1007/s10955-015-1247-4",
+    "https://doi.org/10.1214/EJP.v18-3059"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and Mathlib. Let P(R,L,m,T) be the chance of a middle-layer path in the sup-norm square of radius L from the origin to its boundary, all of whose sites flip at least m times by time T. Run the dynamics in the box of horizontal radius R with spins fixed at minus outside horizontally. The finite law averages uniform marked one-site updates over a Poisson number of rings with mean T times the box size. Check whether the iterated limit in R, T, m, L, in that order through natural numbers, is positive. Require a proof or disproof without added axioms.",
+  "authors": [
+    "Michael Damron",
+    "Sinziana M. Eckner",
+    "Hana Kogan",
+    "Charles M. Newman",
+    "Vladas Sidoravicius"
+  ],
+  "year": 2014,
+  "proposer": "rpinho"
+}
