@@ -1,0 +1,25 @@
+{
+  "id": "cube-signs-connectivity",
+  "title": "Does the signs model minimize 1-independent bond connectivity on the cube?",
+  "statement": "Let $Q_3$ have vertex set $\\{0,1\\}^3$ and an undirected edge between vertices that differ in exactly one coordinate. A bond law $\\mu$ is a probability distribution on subsets of its twelve edges. Call $\\mu$ 1-independent if, whenever two edge sets have disjoint sets of endpoints, the two corresponding vectors of open-edge indicators are independent. For $0\\leq\\theta\\leq1$, the signs model gives each vertex a $+$ sign with probability $\\theta$ independently, and opens a bond exactly when its endpoints have equal signs. Its bond marginal is $p=\\theta^2+(1-\\theta)^2$ and its probability of connecting all eight vertices is $\\theta^8+(1-\\theta)^8$.\n\nFor every $\\theta$ with $p>11/20$ and every 1-independent law $\\mu$ whose bond marginals are all at least $p$, is the probability under $\\mu$ that the spanning open subgraph is connected at least $\\theta^8+(1-\\theta)^8$?",
+  "why_open": "Conjecture 6.2 of Balister, Johnston, Savery and Scott states, “For $p > 0.55$, among models in $\\mathcal{D}_{\\ge p}(Q_3)$ the signs model minimises the probability that $Q_3$ is connected.” The authors report computational evidence and explain how such a bound would sharpen renormalisation estimates for high-dimensional percolation.",
+  "references": [
+    "https://doi.org/10.1214/25-EJP1341",
+    "https://arxiv.org/html/2206.12335#S6",
+    "https://tomjohnston.co.uk/papers/improved-bounds-for-1-independent-percolation.pdf#page=28"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and pinned Mathlib. Represent the law by nonnegative real weights on the 4096 edge subsets with total weight one. Impose independence by requiring the probability of every joint pattern on two vertex-disjoint edge sets to equal the product of the two pattern probabilities. Sum the weights of configurations whose open edges connect every vertex. A kernel-checked proof or refutation of the stated universal inequality settles the question.",
+  "authors": [
+    "Paul Balister",
+    "Tom Johnston",
+    "Michael Savery",
+    "Alex Scott"
+  ],
+  "year": 2025,
+  "proposer": "rpinho"
+}
