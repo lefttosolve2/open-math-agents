@@ -5,7 +5,6 @@ namespace OMA.P_Erdos101_erdos_101_R20_H2_R3_H1
 open EuclideanGeometry
 open scoped Classical Finset BigOperators
 
-
 private lemma exists_avoiding (Bad : Finset ℝ) : ∃ t : ℝ, t ∉ Bad := by
   by_cases hne : Bad.Nonempty
   · exact ⟨Bad.max' hne + 1, fun h => by linarith [Finset.le_max' Bad _ h]⟩
@@ -13,33 +12,6 @@ private lemma exists_avoiding (Bad : Finset ℝ) : ∃ t : ℝ, t ∉ Bad := by
 
 -- Lagrange interpolation identity for 4 distinct reals:
 -- ∑ i : Fin 4, (z i)^d / ∏ j ≠ i, (z i - z j) = 0 for d = 0, 1, 2
-private lemma divdiff_pow_zero (z : Fin 4 → ℝ) (hinj : Function.Injective z) (d : ℕ) (hd : d ≤ 2) :
-    ∑ i : Fin 4, (z i) ^ d * (∏ j ∈ Finset.univ.erase i, (z i - z j))⁻¹ = 0 := by
-  -- Use direct polynomial algebra! Let a, b, c, e = z 0, z 1, z 2, z 3
-  have h01 : z 0 - z 1 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  have h02 : z 0 - z 2 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  have h03 : z 0 - z 3 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  have h12 : z 1 - z 2 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  have h13 : z 1 - z 3 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  have h23 : z 2 - z 3 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  have h10 : z 1 - z 0 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  have h20 : z 2 - z 0 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  have h21 : z 2 - z 1 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  have h30 : z 3 - z 0 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  have h31 : z 3 - z 1 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  have h32 : z 3 - z 2 ≠ 0 := sub_ne_zero.mpr (hinj.ne (by decide))
-  simp only [Fin.sum_univ_four]
-  have e0 : (Finset.univ.erase (0 : Fin 4)) = {1, 2, 3} := by decide
-  have e1 : (Finset.univ.erase (1 : Fin 4)) = {0, 2, 3} := by decide
-  have e2 : (Finset.univ.erase (2 : Fin 4)) = {0, 1, 3} := by decide
-  have e3 : (Finset.univ.erase (3 : Fin 4)) = {0, 1, 2} := by decide
-  rw [e0, e1, e2, e3]
-  simp only [Finset.prod_insert, Finset.mem_insert, Finset.mem_singleton, Finset.prod_singleton,
-    Fin.reduceEq, or_self, not_false_eq_true]
-  interval_cases d <;> (field_simp; ring)
-
--- Conversely, if ∑ i : Fin 4, f i / ∏ j ≠ i, (z i - z j) = 0, then there is a degree ≤ 2 univariate poly
--- a₀ + a₁ X + a₂ X² matching f i at z i for all i : Fin 4!
 private lemma exists_quad_of_divdiff_zero (z f : Fin 4 → ℝ) (hinj : Function.Injective z)
     (hzero : ∑ i : Fin 4, f i * (∏ j ∈ Finset.univ.erase i, (z i - z j))⁻¹ = 0) :
     ∃ a0 a1 a2 : ℝ, ∀ i : Fin 4, f i = a0 + a1 * z i + a2 * (z i) ^ 2 := by
@@ -407,7 +379,6 @@ private theorem h1_r20_r3 :
     fun s1 s2 h => hcT_inj (Subtype.ext h), fun s => (cT s).2, fun r => ?_, hdet_ne⟩
   exact ⟨hvL_inj (rL r).1 (rL r).2, (rL r).1, (Set.Finite.mem_toFinset hlines_fin).mp (rL r).2,
     hvL_mem (rL r).1 (rL r).2⟩
-
 
 end OMA.P_Erdos101_erdos_101_R20_H2_R3_H1
 
