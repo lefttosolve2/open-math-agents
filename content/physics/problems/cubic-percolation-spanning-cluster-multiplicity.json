@@ -1,0 +1,22 @@
+{
+  "id": "cubic-percolation-spanning-cluster-multiplicity",
+  "title": "Does the critical cubic site-percolation spanning-cluster tail have exponent 3/2?",
+  "statement": "For an integer $L\\ge2$, take the nearest-neighbor graph on $\\{0,\\ldots,L\\}\\times(\\mathbb Z/(L+1)\\mathbb Z)^2$. The first coordinate is open at the two ends, and the other two coordinates are periodic. Occupy each vertex independently with probability $p_c$, the critical probability for nearest-neighbor Bernoulli site percolation on $\\mathbb Z^3$, defined as the infimum of $p$ for which the origin has positive probability of lying in an infinite occupied component. Let $P_L(k)$ be the probability that at least $k$ distinct connected components of occupied vertices each meet both end faces, with first coordinates $0$ and $L$. Do there exist real constants $c,C>0$ and an integer $k_0\\ge1$ such that for every integer $k\\ge k_0$ there is an $L_0(k)\\ge2$ for which every $L\\ge L_0(k)$ satisfies $\\exp(-C k^{3/2})\\le P_L(k)\\le\\exp(-c k^{3/2})$?",
+  "why_open": "Shchur and Rostunov introduce Aizenman's prediction for boxes “being spanned by at least k clusters” in Eq. (1), with exponent $d/(d-1)$. Their numerical study uses site percolation and periodic transverse boundaries. Grassberger, Section 3, gives numerical evidence in three dimensions. I ask for two-sided bounds at unit aspect ratio in dimension three, without assuming the finite-box probabilities converge at fixed $k$.",
+  "references": [
+    "https://arxiv.org/pdf/cond-mat/0207605v2#page=1",
+    "https://arxiv.org/pdf/cond-mat/0201313v1#page=3",
+    "https://arxiv.org/pdf/cond-mat/9609240v4#page=3"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib. Sum the Bernoulli weights p^|S|(1-p)^(|V|-|S|) over occupied sets S with at least k spanning components. Use k paths joining the end faces whose starting vertices are in pairwise distinct occupied components. Define p_c by the infimum of p for which the origin-to-boundary probabilities in the free boxes [-n,n]^3 have a common positive lower bound for all n at least one. Check the quantified pair of bounds or its negation.",
+  "authors": [
+    "Michael Aizenman"
+  ],
+  "year": 1996,
+  "proposer": "rpinho"
+}
