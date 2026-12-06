@@ -50,7 +50,6 @@ lemma pred_exists : ∀ {l : List ℕ}, l.Pairwise (· < ·) → l.IsChain (fun 
           pred_exists (List.Pairwise.of_cons hp) hc.2 (List.cons_ne_nil _ _) ha' (by simpa using hay)
         exact ⟨b, List.mem_cons_of_mem _ hb, h1, h2⟩
 
-
 section blocks
 variable {l : List ℕ} (hl : l.Pairwise (· < ·)) {P T : List (List ℕ)} {K : List ℕ}
   (hb : l.splitBy r = P ++ K :: T)
@@ -103,7 +102,6 @@ lemma gap_before (hP : P ≠ []) {x : ℕ} (hx : x ∈ l) (hlt : x < K.head (K_n
   omega
 
 end blocks
-
 
 open OMA.S_oeis_a174905
 
