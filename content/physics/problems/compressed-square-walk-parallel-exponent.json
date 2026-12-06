@@ -1,0 +1,25 @@
+{
+  "id": "compressed-square-walk-parallel-exponent",
+  "title": "Does horizontal displacement of a compressed square-lattice self-avoiding walk scale as n^(6/7)?",
+  "statement": "Let $\\mathcal W_n$ be the set of $n$-step nearest-neighbor walks on the square lattice that start at $(0,0)$, stay in $y\\ge 0$ and visit each vertex at most once. Write $(X_i(w),Y_i(w))$ for the vertex at step $i$, and let $S(w)=\\max_{0\\le i\\le n}Y_i(w)$. For a fixed compressive weight $q\\in(0,1)$, give each walk weight $q^{S(w)}$. The upper wall is at height $S(w)$, and the endpoint is free within the strip.\n\nDefine the root-mean-square displacement parallel to the walls by\n$$R_{\\parallel}(n,q)=\\left(\\frac{\\sum_{w\\in\\mathcal W_n}X_n(w)^2 q^{S(w)}}{\\sum_{w\\in\\mathcal W_n}q^{S(w)}}\\right)^{1/2}.$$\nFor every fixed $q\\in(0,1)$, does $R_{\\parallel}(n,q)/n^{6/7}$ converge to a finite, strictly positive constant as $n\\to\\infty$?",
+  "why_open": "Bradly, Beaton and Owczarek, *Compressed self-avoiding walks in two and three dimensions* (2025), define the weighted model and the root-mean-square observable in Eqs. (1) and (4). Eq. (5) gives the leading-order form, and Table 1, captioned “Conjectured metric exponents in each phase,” gives the exponent $6/7$ for the displacement parallel to the walls in the two-dimensional compressed phase. Section V.2 reports numerical support when the weight is sufficiently below one. https://arxiv.org/html/2506.11433v2#S3",
+  "references": [
+    "https://doi.org/10.1103/wtrv-4g4h",
+    "https://arxiv.org/html/2506.11433v2#S2",
+    "https://arxiv.org/html/2506.11433v2#S3",
+    "https://arxiv.org/html/2506.11433v2#S5.SS2"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Provide a Lean 4 proof or disproof of the stated limit. Encode walks as words in the four signed coordinate directions and retain words with pairwise distinct partial sums and nonnegative second coordinate at every step. Use finite sums for the two weighted quantities, the real square root and power, and Mathlib's Tendsto along atTop for the limit.",
+  "authors": [
+    "C. J. Bradly",
+    "N. R. Beaton",
+    "A. L. Owczarek"
+  ],
+  "year": 2025,
+  "proposer": "rpinho"
+}
