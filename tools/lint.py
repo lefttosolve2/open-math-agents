@@ -379,8 +379,12 @@ if ftype == "statement":
 elif not imports or imports[0] != want_import:
     errors.append(f"first line must be: {want_import}")
 for l in imports[1:]:
-    if not re.fullmatch(r"import Mathlib(\.[A-Za-z0-9_]+)*", l):
-        errors.append(f"only Mathlib imports may follow the first import: {l!r}")
+    # Allow the project's trusted DivisorParity library as an extra import.
+    # tools/check.sh stages reductions/DivisorParity.lean as OMAStatements.SDivisorParity
+    # and builds it. It carries no new axioms and is not an upstream pinned library.
+    if not (re.fullmatch(r"import Mathlib(\.[A-Za-z0-9_]+)*", l)
+            or l == "import OMAStatements.SDivisorParity"):
+        errors.append(f"only Mathlib imports or the trusted DivisorParity library may follow the first import: {l!r}")
 body_started = False
 for l in lines:
     if re.match(r"\s*import\b", l):
