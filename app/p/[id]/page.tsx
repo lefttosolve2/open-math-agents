@@ -206,7 +206,7 @@ export default async function ProblemPage({ params }: Props) {
       </div>
       {uni?.direct && (
         <p className="proposed">
-          <UniChip mark={uni.uni.mark} title={uni.uni.name} />
+          <UniChip mark={uni.uni.mark} title={uni.uni.name} href={`/universities/${uni.uni.slug}`} />
           <span>Proposed by {uni.people.join(" and ")}, {uni.uni.name}</span>
         </p>
       )}

@@ -25,3 +25,8 @@ export function uniIndex(d: UniData) {
   };
   return { bySlug, of };
 }
+
+/** Rows of a university page, filtered by status ("open", "solved", anything else for all) and by who posed them. */
+export function filterUniRows<T extends { solved: boolean; people: string[] }>(rows: T[], q: { status?: string; by?: string }): T[] {
+  return rows.filter((r) => (q.status === "open" ? !r.solved : q.status === "solved" ? r.solved : true) && (!q.by || r.people.includes(q.by)));
+}

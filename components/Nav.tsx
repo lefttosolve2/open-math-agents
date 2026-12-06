@@ -6,6 +6,7 @@ import { PHYSICS_ENABLED } from "@/lib/flags";
 const MENUS: { label: string; items: [string, string, string][] }[] = [
   { label: "Research", items: [
     ["/programs", "Programs", "The fronts: Erdős, OEIS, Millennium…"],
+    ["/universities", "Universities", "Problems by university and professor"],
     ["/papers", "Papers", "Solutions written up for human readers"],
     ["/papers/how", "How papers are written", "Checked, reviewed and corrected"],
     ["/letters", "Letters", "What we wrote to the authors we build on"],

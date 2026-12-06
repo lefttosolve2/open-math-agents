@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
 
-const { uniIndex } = await import("../lib/unicore.ts");
+const { uniIndex, filterUniRows } = await import("../lib/unicore.ts");
 const read = (f) => JSON.parse(readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8"));
 const DATA = read("universities.json");
 
@@ -52,4 +52,19 @@ test("every row names a listed university and a problem or source of the catalog
     assert.equal(typeof link.direct, "boolean", `${key} says whether it carries the mark`);
     for (const u of [link.profile, link.paper].filter(Boolean)) assert.match(u, /^https:\/\//, key);
   }
+});
+
+test("a university page filters by status and by professor", () => {
+  const rows = [
+    { id: "a", solved: false, people: ["Ben Green"] },
+    { id: "b", solved: true, people: ["Ben Green", "Other"] },
+    { id: "c", solved: false, people: ["Other"] },
+  ];
+  const ids = (q) => filterUniRows(rows, q).map((r) => r.id).join("");
+  assert.equal(ids({}), "abc");
+  assert.equal(ids({ status: "open" }), "ac");
+  assert.equal(ids({ status: "solved" }), "b");
+  assert.equal(ids({ by: "Other" }), "bc");
+  assert.equal(ids({ status: "open", by: "Ben Green" }), "a");
+  assert.equal(ids({ status: "anything" }), "abc", "an unknown status shows everything");
 });

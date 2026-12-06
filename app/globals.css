@@ -143,13 +143,17 @@ section.block { padding: 36px 0; }
 .badge.warmup { color: var(--faint); border-color: var(--line-2); }
 .badge.prize { color: var(--text); border-color: var(--text); font-weight: 600; }
 /* University chip (components/UniChip.tsx): a text mark, the "logo", and the short name. */
-.uni { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; font-size: 0.72rem; font-weight: 600; color: var(--text); padding: 1px 8px 1px 2px; border: 1px solid var(--line-2); border-radius: 999px; white-space: nowrap; letter-spacing: 0; }
+.uni { display: inline-flex; align-items: center; gap: 5px; vertical-align: middle; font-family: var(--sans); text-decoration: none; font-size: 0.72rem; font-weight: 600; color: var(--text); padding: 1px 8px 1px 2px; border: 1px solid var(--line-2); border-radius: 999px; white-space: nowrap; letter-spacing: 0; }
 .uni-mark { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 4px; border-radius: 999px; background: var(--text); color: var(--bg); font-size: 0.6rem; letter-spacing: .02em; }
 .uni[role="img"] { padding-right: 2px; }
 .proposed { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-size: .88rem; color: var(--muted); }
 .proposed .uni { flex: none; }
 .ptitle + .meta + .proposed, .meta + .proposed { margin: 10px 0 14px; font-size: .95rem; color: var(--text); }
-a.uni:hover { border-color: var(--text); text-decoration: none; }
+a.uni:hover { border-color: var(--text); }
+a.uni .uni-name { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 2px; }
+.tab[aria-current="page"] { background: var(--text); color: var(--bg); border-color: var(--text); }
+a.tab { text-decoration: none; }
+.uni-people { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 6px 18px; color: var(--muted); }
 .badge.live { color: var(--live); border-color: rgba(209, 36, 47, 0.4); }
 .badge.solved { color: #fff; background: var(--ok); border-color: var(--ok); font-weight: 600; }
 
