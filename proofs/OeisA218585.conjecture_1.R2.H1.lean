@@ -1,0 +1,109 @@
+import OMAReductions.R_OeisA218585_conjecture_1_R2
+
+-- Step OeisA218585.conjecture_1.R2.H1
+/-! For each `2 ≤ n ≤ 100`, `n ≠ 8`, an explicit `x ≤ n / 2` with `x² + x(n - x) + (n - x)²` prime
+(primality checked by `norm_num`) makes the sum defining `a n` positive. -/
+
+theorem OMA.solution : OMA.R_OeisA218585_conjecture_1_R2.H1 := by
+  intro n h2 h100 h8
+  unfold OeisA218585.a
+  interval_cases n
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact absurd rfl h8
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨11, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨6, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨7, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨12, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨9, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨2, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨5, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨3, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨4, by simp, by norm_num⟩
+  · exact Finset.sum_pos' (fun _ _ => Nat.zero_le _) ⟨1, by simp, by norm_num⟩
