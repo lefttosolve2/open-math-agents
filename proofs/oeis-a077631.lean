@@ -20,7 +20,7 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a077631.main) := by
   have val : cfPeriodSum 242 = 56 := by
     rw [cfPeriodSum, OMA.A077631.period_242]
     decide +kernel
-  norm_num only [Nat.reduceAdd, Nat.reduceMul, Nat.reducePow, Nat.reduceSub, Nat.cast_ofNat, Nat.cast_one, Nat.cast_add, Nat.cast_mul, Nat.cast_pow, OfNat.ofNat] at bound
+  norm_num at bound
   rw [val] at bound
   have square := Real.sq_sqrt (show (0:ℝ) ≤ 1215 by norm_num)
   norm_num [val] at bound
