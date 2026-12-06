@@ -1,0 +1,17 @@
+{
+  "id": "ballistic-deposition-gap-normal-rate",
+  "title": "Uniform normal approximation rate for ballistic deposition gap counts",
+  "statement": "For an integer $Kge 3$, use the cycle $mathbb Z/Kmathbb Z$ with neighbors $xpm1$. Start with all heights zero. At each step choose one site $x$ independently and uniformly, and replace its height by $1+max{H(x-1),H(x),H(x+1)}$. Call a site a root if it receives a particle at height one. For $ige 1$ and $Kge 2i+7$, let $D_{i,K}$ count clockwise gaps of length $i+1$ between consecutive roots, including the gap across the cyclic boundary.\n\nEquivalently, put a uniformly random permutation $r$ of $0,ldots,K-1$ on the labeled sites and call $x$ a valley if $r(x)$ is smaller than the ranks of both neighbors. Count the sites $x$ for which $x$ and $x+i+1$ are valleys and none of $x+1,ldots,x+i$ is a valley, with indices taken modulo $K$. This gives the same law as the deposition model because the roots are strict local minima of the first-visit ranks.\n\nWrite $mu_{i,K}=mathbb E D_{i,K}$, $sigma_{i,K}=sqrt{operatorname{Var}D_{i,K}}$, and $W_{i,K}=(D_{i,K}-mu_{i,K})/sigma_{i,K}$. The mean and variance are positive in the specified range. Let $Phi$ be the standard normal cumulative distribution function. Does there exist a finite constant $Cgt0$ such that for every integer $ige1$, every integer $Kge2i+7$, and every real $t$,\n$$\nleft|mathbb P(W_{i,K}le t)-Phi(t)\night|le \frac{C}{sqrt{mu_{i,K}}},?\n$$",
+  "why_open": "Matijasevick (2026), Theorem 5.2, obtains the uniform order $mu_{i,K}^{-1/2}$ in Wasserstein distance and an order $mu_{i,K}^{-1/4}$ Kolmogorov bound. Remark 5.5 states that “A Kolmogorov bound of order $(a_i K)^{-1/2}$ uniform in $i$” remains open. Here $a_i K=mu_{i,K}$ by Theorem A. I propose the Kolmogorov bound from that remark.",
+  "references": [
+    "https://arxiv.org/html/2610.21094v2#S5.5",
+    "https://arxiv.org/html/2610.21094v2#S2",
+    "https://arxiv.org/abs/1903.12548"
+  ],
+  "fields": [
+    "Statistical Mechanics"
+  ],
+  "verify": "lean",
+  "verify_note": "In Lean 4 with Mathlib, define the gap-count distribution by finite sums over permutations of Fin K and use the CDF of the real Gaussian with mean zero and variance one. Check a proof of the displayed inequality with a single constant for all gap lengths and circumferences, or a proof that no such constant exists.",
+  "proposer": "rpinho"
+}
