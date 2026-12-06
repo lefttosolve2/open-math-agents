@@ -1,0 +1,22 @@
+{
+  "id": "finite-attainment-polygon-relaxation",
+  "title": "Can a finite reversible chain attain the relaxation capacity of every convex polygon?",
+  "statement": "Let $P$ be a convex polygon in $\\mathbb R^2$ containing the origin in its interior, and let $\\rho>1$. Choose finitely many distinct sites $x_i=(u_i,v_i)\\in P$, positive masses $p_i$ summing to one, and symmetric nonnegative conductances $J_{ij}=J_{ji}$ between distinct sites. At every site require\n$$\\sum_{j\\ne i}J_{ij}(u_i-u_j)=p_i u_i,\\qquad\n\\sum_{j\\ne i}J_{ij}(v_i-v_j)=\\rho p_i v_i.$$\nThese equations prescribe coordinate relaxation rates $1$ and $\\rho$ for the continuous-time reversible generator with off-diagonal rates $J_{ij}/p_i$ and zero row sums. Reducible chains are allowed. The equations imply that both coordinates have zero stationary mean.\n\nThe score of a design is $\\min(\\sum_i p_i u_i^2,\\sum_i p_i v_i^2)$. Define the relaxation capacity to be the supremum of these scores over all finite designs in $P$ at the given $\\rho$.\n\nFor every such $P$ and $\\rho$, does a finite design attain this capacity? Equivalently, is there always a finite design whose score is at least that of every other finite design at the same $P$ and $\\rho$?",
+  "why_open": "Aznagulov poses finite realizability in Sections 1.3 and 8, using the design in Definition 2.1. Definition 8.2 says: \"The FRR problem asks whether FRR holds for every convex polygon\". Theorem 6.2 gives attainment with a fixed cap on the number of states. Theorem 8.3 gives the full capacity and a finite optimizer for one asymmetric quadrilateral at every rate ratio. These results leave attainment without a state cap open for general polygons.",
+  "references": [
+    "https://arxiv.org/html/2611.27406v1#S8",
+    "https://arxiv.org/html/2611.27406v1#S2",
+    "https://arxiv.org/html/2611.27406v1#S6"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and Mathlib to represent the polygon as the convex hull of a finite set in the real plane and each design by finite sums over its sites. The target is existence of a feasible design whose score dominates all finite feasible designs, for every polygon and rate ratio in the stated domain. A contribution must prove that statement or its negation with no sorry or added axioms.",
+  "authors": [
+    "Murad Aznagulov"
+  ],
+  "year": 2026,
+  "proposer": "rpinho"
+}
