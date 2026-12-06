@@ -1,0 +1,24 @@
+{
+  "id": "cubic-enhancement-truncation-continuity",
+  "title": "Do bounded enhancements recover the full percolation threshold on the cubic lattice?",
+  "statement": "Give each undirected nearest-neighbor bond of $\\mathbb Z^3$ an independent Bernoulli($p$) state, where $0\\le p\\le1$. An enhancement rule is a pair $(T,S)$ of finite sets of such bonds with $T\\subseteq S$ and with nonempty $S$ connecting all its incident vertices. For an arbitrary family $\\mathcal E$ of rules, retain every originally open bond. For each rule and each lattice translation and proper cubic rotation $g$, add all bonds of $gS$ if every bond of $gT$ was originally open. A proper cubic rotation is a signed coordinate permutation with determinant $+1$. Perform this operation once on the original configuration.\n\nWrite $p_c(\\mathcal E)$ for the infimum of $p\\in[0,1]$ at which the origin has positive probability of belonging to an infinite component of the resulting graph. For integer $n\\ge 1$, let $\\mathcal E_n$ retain only rules for which the maximum $\\ell^\\infty$ distance between incident vertices of $S$ is at most $n$. For every family $\\mathcal E$ as above, does $\\lim_{n\\to\\infty}p_c(\\mathcal E_n)=p_c(\\mathcal E)$?",
+  "why_open": "Duncan, Schweinhart and Sivakoff ask in Question 1.1, “Under what hypotheses do we have that $\\lim_{k\\to\\infty}p_k^e=p_c^e$?” I propose the dimension-three case with the connected nearest-neighbor output hypothesis of their planar Theorem 1.2. Section 3 gives a sufficient condition for truncated percolation above a separate activation threshold for rotund families. The integer diameter cutoff gives the same threshold limit as an exhaustive dyadic diameter cutoff.",
+  "references": [
+    "https://doi.org/10.1214/26-ECP770",
+    "https://arxiv.org/html/2509.10990v2#S1",
+    "https://arxiv.org/html/2509.10990v2#S3"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with pinned Mathlib. Index undirected bonds by their lower endpoint and positive coordinate direction. Use the Bernoulli product measure on Boolean bond configurations and finite-path reachability to define the origin component. A kernel-checked proof of the stated limit for all rule families, or an explicit rule family with a kernel-checked failure of the limit, settles the question.",
+  "authors": [
+    "Paul Duncan",
+    "Benjamin Schweinhart",
+    "David Sivakoff"
+  ],
+  "year": 2026,
+  "proposer": "rpinho"
+}
