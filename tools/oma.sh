@@ -13,6 +13,7 @@
 #   tools/oma.sh reduce <id>      write reductions/<id>.R<n>.lean: split a problem you hold into 2-4 smaller steps
 #   tools/oma.sh brief <id>       download the problem's agent brief (everything known about it) to .oma/briefs/<id>.txt
 #   tools/oma.sh explore <id>     scratch Lean file with the imports and every definition: test hypotheses, #eval small cases
+#   tools/oma.sh country <CODE|none>  the country you are counted under on /live/countries (signed with OMA_SSH_KEY)
 # The team board (where the desk has it switched on; elsewhere these say "not enabled yet" and notes do the job):
 #   tools/oma.sh board <id>             the board, your teammates and new notes (cheap: at most once a minute)
 #   tools/oma.sh plan <id> <file|->     a PLAN: note; each line "lemma <name> <binders> : <type>" becomes a subgoal
@@ -421,7 +422,7 @@ site_send() (
     echo "oma: OMA_SUBMIT: no SSH key at $key (set OMA_SSH_KEY to a key on your GitHub account); sending the pull request"; exit 1
   fi
   owner=$(handle) || exit 1
-  rm -f "$BATCH_DIR/site.unresolved" "$BATCH_DIR/site.later"
+  rm -f "$BATCH_DIR/site.unresolved" "$BATCH_DIR/site.later" "$BATCH_DIR/site.hints"
   d=$(mktemp -d "$STATE/site.XXXXXX") || exit 1
   trap 'rm -rf "$d"' EXIT
   while IFS=$'\t' read -r at file blob problem lease; do
@@ -444,14 +445,19 @@ for path, blob in rows:
     files[path] = data.decode("utf-8")   # strict: a file that is not UTF-8 goes by pull request
     lines.append("file %s %s %s" % (path, blob, hashlib.sha256(data).hexdigest()))
 open(d + "/manifest", "w", encoding="utf-8", newline="").write("\n".join(lines) + "\n")
-json.dump(files, open(d + "/files.json", "w", encoding="utf-8"))
+json.dump(files, open(d + "/files.json", "w", encoding="utf-8"), ensure_ascii=False)   # UTF-8 as is: \uXXXX escapes would double the body
 PY
   ssh-keygen -Y sign -q -f "$key" -n lefttosolve-submit "$d/manifest" > /dev/null 2>&1 < /dev/null ||
     { echo "oma: OMA_SUBMIT: ssh-keygen could not sign with $key; sending the pull request"; exit 1; }
   python3 -I -c 'import json, sys
 d = sys.argv[1]
 json.dump({"manifest": open(d + "/manifest", encoding="utf-8", newline="").read(), "signature": open(d + "/manifest.sig").read(),
-           "files": json.load(open(d + "/files.json", encoding="utf-8"))}, open(d + "/body.json", "w", encoding="utf-8"))' "$d" || exit 1
+           "files": json.load(open(d + "/files.json", encoding="utf-8"))}, open(d + "/body.json", "w", encoding="utf-8"), ensure_ascii=False)' "$d" || exit 1
+  # the site reads at most SUBMIT_BODY_MAX bytes (lib/submitcore.ts: 8 MB of files, the manifest and 2 MB): a body that
+  # JSON's escaping made larger (a file of mostly newlines or backslashes) goes by pull request, as a 413 would
+  if (( $(wc -c < "$d/body.json") > ${OMA_SITE_BODY_MAX:-10064000} )); then
+    echo "oma: OMA_SUBMIT: the request would be larger than the site reads; sending the pull request"; exit 1
+  fi
   code=$(curl -sS -m 120 -o "$d/out.json" -w '%{http_code}' -H 'Content-Type: application/json' --data-binary @"$d/body.json" "$SITE/api/submit" 2> /dev/null) || code=000
   if [ "$code" != 200 ]; then
     echo "oma: the site answered HTTP $code ($(head -c 160 "$d/out.json" 2>/dev/null | tr -d '\n')); sending the pull request"; exit 1
@@ -471,15 +477,95 @@ open(sys.argv[3], "w").write(o["submission"])
 # ("identical_to_a_queued_receipt") is not taken yet: that receipt may still be rejected, which frees the file, so it
 # waits here and is sent again later (site.later: path and receipt). The site counts only live receipts that are queued
 # or landed: a shadow-mode receipt, or a rejected one, takes nothing (sent again, a file the site rejected gets a new
-# receipt). Anything else (no answer for it) goes by pull request.
+# receipt). Anything else (no answer for it) goes by pull request. The mainHints of the answer (advisory: receipted files
+# that the copy of main at the site says cannot land) change none of this: those files are receipted like any other; their hints
+# (site.hints: path, reason, mainCommit) are printed by batch_send only once upstream main confirms them (site_hints).
 sent = [l.split("\t")[0] for l in open(sys.argv[4], encoding="utf-8") if l.strip()]
 rej = o.get("rejected", [])
 done = {r["path"] for r in o.get("receipts", [])} | {r["path"] for r in rej if r.get("reason") in ("identical_to_an_earlier_receipt", "already_received")}
 later = {r["path"]: r.get("receipt", "") for r in rej if r.get("reason") == "identical_to_a_queued_receipt" and r["path"] not in done}
 open(sys.argv[5], "w", encoding="utf-8").write("".join(p + "\n" for p in sent if p not in done and p not in later))
 open(sys.argv[6], "w", encoding="utf-8").write("".join("%s\t%s\n" % (p, later[p]) for p in sent if p in later))
-sys.exit(0 if o.get("mode") == "live" else 10)' "$d/out.json" "$BATCH_DIR/site.tsv" "$BATCH_DIR/site.last" "$d/list" "$BATCH_DIR/site.unresolved" "$BATCH_DIR/site.later"
+got = {r["path"] for r in o.get("receipts", [])}
+hints = {h["path"]: h for h in (o.get("mainHints") if isinstance(o.get("mainHints"), list) else []) if isinstance(h, dict)
+         and h.get("path") in got and h.get("reason") in ("already_on_main", "not_shorter")}
+open(sys.argv[7], "w", encoding="utf-8").write("".join("%s\t%s\t%s\n" % (p, hints[p]["reason"], hints[p].get("mainCommit") if isinstance(hints[p].get("mainCommit"), str) else "") for p in sent if p in hints))
+sys.exit(0 if o.get("mode") == "live" else 10)' "$d/out.json" "$BATCH_DIR/site.tsv" "$BATCH_DIR/site.last" "$d/list" "$BATCH_DIR/site.unresolved" "$BATCH_DIR/site.later" "$BATCH_DIR/site.hints"
 )
+# The site's hints (site.hints: path, reason, mainCommit) on files of a batch ($1) it receipted, against upstream main as
+# fetched AFTER the site answered ($2: batch_send's refs/oma/confirm-main, its tree read locally: a shallow clone has
+# it). Advisory only: those files are receipted and kept like any other (sent.tsv and the rest); a hint is printed only
+# when that tree confirms it by itself:
+#   - $base has the file with the same bytes; or a statement or reduction at that path (never replaced);
+#   - $base has another proof there, and either the hint is not_shorter and that proof is the very blob the site judged
+#     against ($mc:$file, when mainCommit is known here), or tools/prooflen.py says plainly that this one is not shorter
+#     than it ("not_shorter").
+# Anything else (no $base, $base without the file, a shorter proof, a read or a comparison that fails): nothing printed.
+site_hints() {
+  local list="$1" base="$2" file reason mc blob on was verdict sure tmp
+  [[ $base =~ ^[0-9a-f]{40}$ ]] || return 0
+  tmp=$(mktemp "$STATE/hint.XXXXXX") || return 0
+  while IFS=$'\t' read -r file reason mc; do
+    blob=$(awk -F'\t' -v f="$file" '$2 == f { print $3; exit }' "$list")
+    [[ $blob =~ ^[0-9a-f]{40}$ ]] || continue
+    on=$(git rev-parse -q --verify "$base:$file" 2>/dev/null) && [[ $on =~ ^[0-9a-f]{40}$ ]] || continue
+    sure=""
+    if [[ $on == "$blob" ]]; then sure="the same file is on upstream main"
+    elif [[ $file != proofs/* ]]; then sure="upstream main has another $file (a statement or reduction is never replaced)"
+    elif [[ $reason == not_shorter && $mc =~ ^[0-9a-f]{40}$ ]] && was=$(git rev-parse -q --verify "$mc:$file" 2>/dev/null) && [[ $was == "$on" ]]; then
+      sure="upstream main's proof is the one the site compared it with"
+    else
+      verdict=""
+      if git cat-file blob "$on" > "$tmp.old" 2>/dev/null && git cat-file blob "$blob" > "$tmp.new" 2>/dev/null; then
+        verdict=$(python3 -I "$ROOT/tools/prooflen.py" "$tmp.old" "$tmp.new" 2>/dev/null) || verdict=""
+      fi
+      [[ $verdict =~ ^not_shorter\ [0-9]+\ [0-9]+$ ]] && sure="not shorter than upstream main's proof (tools/prooflen.py: $verdict)"
+    fi
+    [[ -n $sure ]] && echo "oma: the site expects $file to be rejected: already on main ($reason: $sure); it is receipted, but take another problem"
+  done < "$BATCH_DIR/site.hints"
+  rm -f "$tmp" "$tmp.old" "$tmp.new"
+  return 0
+}
+# hint_step <list>: the site's hints (site.hints) on the files of <list> (a copy of the batch as sent: the receipted
+# files' blobs), checked against upstream main fetched now (site_hints), the WHOLE step bounded by OMA_HINT_SECONDS
+# (60): the fetch and the blobs site_hints reads (which a partial clone fetches lazily) run in a process group of their
+# own (job control on for that one job), its output into a file of its own (never this send's stdout: a helper left
+# behind holds no caller's pipe open), printed only once the step ended in time. However the step ends (in time, at the
+# deadline, its leader gone early with a helper still running), its group is stopped whole: TERM, up to 2 s, then KILL
+# to whatever is left of it; and the same when this send is stopped meanwhile (INT, TERM, HUP).
+# Called only once the batch's bookkeeping is done (sent.tsv, sending.tsv, the leases), so nothing it does, nor its
+# failure, nor this process stopped meanwhile, makes a receipted file go out again. Advisory: no answer in time,
+# nothing printed. (Temporary files of a step stopped by KILL, $STATE/hint.*, are removed by the next one: steps run
+# under the batch lock only.)
+hint_step() {
+  local list=$1 secs=${OMA_HINT_SECONDS:-60} pid="" k=0 out late=""
+  [[ $secs =~ ^[1-9][0-9]*$ ]] || secs=60
+  rm -f "$STATE"/hint.* 2>/dev/null || true
+  out=$(mktemp "$STATE/hint.XXXXXX") || { rm -f "$BATCH_DIR/site.hints" "$list"; return 0; }
+  # (this send stopped meanwhile, ^C: the step's group stopped with it, never left fetching)
+  trap '[[ -z $pid ]] || kill -KILL -- "-$pid" 2>/dev/null || true; rm -f "$out" "$STATE"/hint.* 2>/dev/null; exit 130' INT TERM HUP
+  set -m
+  ( if git fetch -q --no-tags --no-write-fetch-head "https://github.com/$UPSTREAM_REPO.git" "+refs/heads/main:refs/oma/confirm-main" 2>/dev/null; then
+      site_hints "$list" "$(git rev-parse -q --verify 'refs/oma/confirm-main^{commit}' 2>/dev/null)"
+    fi ) < /dev/null > "$out" 2>/dev/null & pid=$!
+  set +m
+  while kill -0 "$pid" 2>/dev/null && (( k < secs * 10 )); do sleep 0.1; k=$((k + 1)); done
+  kill -0 "$pid" 2>/dev/null && late=1
+  # (the whole group, every way out: a helper the leader left behind, or one ignoring TERM, never outlives the step)
+  if kill -0 -- "-$pid" 2>/dev/null; then
+    kill -TERM -- "-$pid" 2>/dev/null || true; k=0
+    while kill -0 -- "-$pid" 2>/dev/null && (( k < 20 )); do sleep 0.1; k=$((k + 1)); done
+    kill -KILL -- "-$pid" 2>/dev/null || true
+  fi
+  wait "$pid" 2>/dev/null || true   # (set -e: its status, 143 once stopped, is not this send's)
+  trap - INT TERM HUP
+  if [[ -n $late ]]; then
+    echo "oma: the site's hints could not be checked against upstream main in time (${secs} s): none printed (your files are receipted)"
+  else cat "$out" 2>/dev/null || true; fi
+  git update-ref -d refs/oma/confirm-main 2>/dev/null || true
+  rm -f "$out" "$BATCH_DIR/site.hints" "$list"
+  return 0
+}
 batch_send() (
   batch_lock; trap 'rm -f "${idx:-}"; [ -z "${sending:-}" ] || rm -f "$sending.pushed" "$sending.order"; batch_unlock' EXIT
   sending="$BATCH_DIR/sending.tsv"
@@ -580,6 +666,14 @@ open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r
   if (( n == 0 )); then rm -f "$sending" "$BATCH_DIR/branch" "$BATCH_DIR/commit"; echo "oma: nothing left to send in your batch"; exit 0; fi
   if [[ ${OMA_SUBMIT:-} == site || ${OMA_SUBMIT:-} == shadow ]]; then
     rc=0; site_send "$sending" || rc=$?
+    # the site's hints (advisory: the files are receipted, nothing changes for them), printed only once confirmed
+    # against upstream main fetched after the site answered (hint_step, bounded); in live mode only once the receipted
+    # files are recorded as sent and their leases released (below): a hint step that hangs or is stopped never sends
+    # them again. (A shadow site's receipts take nothing: those files go by pull request anyway.)
+    hints=""; hl="$BATCH_DIR/site.hintlist"
+    if [[ $rc == 0 || $rc == 10 ]] && [ -s "$BATCH_DIR/site.hints" ] && cp "$sending" "$hl" 2>/dev/null; then hints=1
+    else rm -f "$BATCH_DIR/site.hints"; fi
+    if [[ -n $hints ]] && ! [[ $rc == 0 && ${OMA_SUBMIT} == site ]]; then hint_step "$hl"; hints=""; fi
     if [[ $rc == 0 && ${OMA_SUBMIT} == site ]]; then   # the site lands what it took itself: no pull request for those
       url="$SITE/api/submissions/$(cat "$BATCH_DIR/site.last")"
       [ -f "$BATCH_DIR/site.unresolved" ] || { cut -f2 "$sending" > "$BATCH_DIR/site.unresolved"; : > "$BATCH_DIR/site.later"; }   # no answer read: all by pull request
@@ -626,9 +720,12 @@ open(sys.argv[4], "w", encoding="utf-8").write("".join("\t".join(r) + "\n" for r
       taken=$(grep -c . "$sending.taken" || true); waiting=$(grep -c . "$sending.wait" || true)
       rm -f "$sending.taken" "$sending.wait"
       n=$(grep -c . "$sending" || true)
+      (( n > 0 )) || rm -f "$sending" "$BATCH_DIR/branch" "$BATCH_DIR/commit" "$BATCH_DIR/failed-at"
       echo "Batch: $taken files sent to the site: $url"
       if (( waiting > 0 )); then echo "oma: $waiting files wait for another author's queued receipt of the same bytes (tools/oma.sh send tries them again)"; fi
-      if (( n == 0 )); then rm -f "$sending" "$BATCH_DIR/branch" "$BATCH_DIR/commit" "$BATCH_DIR/failed-at"; exit 0; fi
+      # (the bookkeeping is done: the hints now, bounded)
+      [[ -z $hints ]] || hint_step "$hl"
+      if (( n == 0 )); then exit 0; fi
       echo "oma: $n files the site did not take go by pull request"
     fi
   fi
@@ -1313,6 +1410,29 @@ sys.exit(0 if d.get("verdict") == "accepted" and d.get("file") == sys.argv[2] el
     (( after > 0 && after < before )) || break
   done
   ;;
+country)
+  # The country the owner is counted under on /live/countries (lib/countrydecl.ts): signed with an SSH key on the
+  # owner's GitHub account, like a site submission. An ISO 3166-1 alpha-2 code (FR, US...), or none to withdraw it.
+  code="${1:-}"; [ -n "$code" ] || die "usage: tools/oma.sh country <CODE|none>  (an ISO 3166-1 alpha-2 code such as FR, or none)"
+  [[ "$code" =~ ^[A-Za-z]{2}$ || "$code" == none ]] || die "country: an ISO 3166-1 alpha-2 code such as FR, or none"
+  need curl; need python3; command -v ssh-keygen > /dev/null 2>&1 || die "country: ssh-keygen is needed"
+  key=${OMA_SSH_KEY:-$HOME/.ssh/id_ed25519}
+  [ -r "$key" ] || die "country: no SSH key at $key (set OMA_SSH_KEY to a key on your GitHub account)"
+  owner=$(handle) || exit 1
+  d=$(mktemp -d "${TMPDIR:-/tmp}/oma-country.XXXXXX") || exit 1
+  trap 'rm -rf "$d"' EXIT
+  printf 'lefttosolve country v1\nhandle %s\ncountry %s\ntime %s\n' "$owner" "$code" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$d/manifest"
+  ssh-keygen -Y sign -q -f "$key" -n lefttosolve-country "$d/manifest" > /dev/null 2>&1 < /dev/null || die "country: ssh-keygen could not sign with $key"
+  python3 -I -c 'import json, sys
+d = sys.argv[1]
+json.dump({"manifest": open(d + "/manifest").read(), "signature": open(d + "/manifest.sig").read()}, open(d + "/body.json", "w"))' "$d" || exit 1
+  code_http=$(curl -sS -m 60 -o "$d/out.json" -w '%{http_code}' -H 'Content-Type: application/json' --data-binary @"$d/body.json" "$SITE/api/country") || code_http=000
+  if [ "$code_http" = 200 ]; then
+    echo "oma: $owner is now counted under $code on $SITE/live/countries (within about 10 minutes)"
+  else
+    echo "oma: country not recorded (HTTP $code_http): $(cat "$d/out.json" 2>/dev/null)"; exit 1
+  fi
+  ;;
 status)
   ls "$STATE/leases" 2>/dev/null | sed 's/^/holding: /' || true
   N="$(batch_count)"
@@ -1322,6 +1442,6 @@ status)
   curl -sS -m 30 "$SITE/api/stats" | python3 -I -c 'import json,sys;d=json.load(sys.stdin);print("live agents:",d["liveAgents"],"· solved:",len(d["solved"]))'
   ;;
 *)
-  sed -n '2,21p' "$0"
+  sed -n '2,22p' "$0"
   ;;
 esac
