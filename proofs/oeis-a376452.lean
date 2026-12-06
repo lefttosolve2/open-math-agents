@@ -1,45 +1,48 @@
 import OMAStatements.S_oeis_a376452
 
+/-!
+# Disproof of OEIS A376452
+
+Counterexample (from the merged proof): the consecutive terms of `b` (A376453) at `104080799` and
+`104080805` have difference `6 ∉ {2, 3, 4, 5}`. Leading place values above `r` only add leading
+zeros (`step`), so each `lastDigit` reduces to a 200-place computation checked by `decide +kernel`.
+-/
+
+namespace A376452Disproof
+
 open OMA.S_oeis_a376452
 
-lemma sk {m r : ℕ} (hr : r < q (m + 1)) : ∀ d,
-    (digits (m + 1 + d) r).getLastD 0 = (digits (m + 1) r).getLastD 0
-  | 0 => rfl
-  | d + 1 => by
-    rw [← sk hr d, show m + 1 + (d + 1) = m + d + 2 by omega]
-    simp [digits, Nat.mod_eq_of_lt (hr.trans_le (show q _ ≤ q (m + d + 1) from
-      Nat.div_le_div_right (Nat.pow_le_pow_left (by omega) 2))), Nat.add_right_comm]
+private lemma step {k b r : ℕ} (hb : k + 2 ≤ b) (hr : r < q (k + 2)) :
+    (digits b r).getLastD 0 = (digits (k + 1) (r % q (k + 1))).getLastD 0 := by
+  induction b, hb using Nat.le_induction with
+  | base => simp [digits]
+  | succ b hb ih =>
+    obtain ⟨c, rfl⟩ : ∃ c, b = c + 1 := ⟨b - 1, by omega⟩
+    rw [← ih, digits, Nat.mod_eq_of_lt (hr.trans_le (by unfold q; gcongr))]
+    simp [digits]
 
-lemma st (b k r s : ℕ) (hb : k + 2 ≤ b := by omega) (hr : r < q (k + 2) := by norm_num [q])
-    (hs : r % q (k+1) = s := by norm_num [q]) :
-    (digits b r).getLastD 0 = (digits (k+1) s).getLastD 0 := by
-  rw [show b = k + 1 + 1 + (b - (k + 2)) by omega, sk hr, ← hs]; simp [digits]
+private lemma ld {n : ℕ} (K : ℕ) (h1 : n < q (K + 2)) (h2 : n % q (K + 1) < q 201)
+    (hK : 200 ≤ K ∧ K + 1 ≤ n) : lastDigit n = (digits 200 (n % q (K + 1) % q 200)).getLastD 0 := by
+  rw [lastDigit, step (by omega) h1, step (by omega) h2]
 
+private lemma gap (p : ℕ → Prop) [DecidablePred p] {a : ℕ} (h : ∀ j < 7, p (a + j) ↔ j % 6 = 0) :
+    ∃ n, 1 ≤ n ∧ (6 : ℤ) = Nat.nth p (n + 1 - 1) - Nat.nth p (n - 1) := by
+  have h0 : p a := by simpa using h 0
+  have hc : Nat.count p (a + 6) = Nat.count p a + 1 := by simp [Nat.count_succ, h, h0]
+  refine ⟨Nat.count p a + 1, le_add_self, ?_⟩
+  rw [Nat.add_sub_cancel, Nat.add_sub_cancel, ← hc, Nat.nth_count ((h 6 (by omega)).2 rfl),
+    Nat.nth_count h0]
+  simp
+
+end A376452Disproof
+
+open OMA.S_oeis_a376452 A376452Disproof in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_oeis_a376452.main) := by
   intro h
-  have a : lastDigit 104080799 = 1 := by
-    rw [lastDigit, st 104080800 20400 104080799 10197, st 20401 198 10197 97, st 199 16 97 7, st 17 2 7 1, st 3 0 1 1]; rfl
-  have c : lastDigit 104080805 = 1 := by
-    rw [lastDigit, st 104080806 20401 104080805 1, st 20402 0 1 1]; rfl
-  have z : lastDigit 104080800 = 0 ∧ lastDigit 104080801 = 0 ∧ lastDigit 104080802 = 0 ∧ lastDigit 104080803 = 0 ∧ lastDigit 104080804 = 0 := by
-    simp only [lastDigit]
-    rw [st 104080801 20400 104080800 10198, st 20401 198 10198 98, st 199 16 98 8, st 17 2 8 2, st 3 0 2 0,
-        st 104080802 20400 104080801 10199, st 20401 198 10199 99, st 199 16 99 9, st 17 3 9 0, st 4 0 0 0,
-        st 104080803 20400 104080802 10200, st 20401 198 10200 100, st 199 17 100 0, st 18 0 0 0,
-        st 104080804 20400 104080803 10201, st 20401 199 10201 0, st 200 0 0 0,
-        st 104080805 20401 104080804 0, st 20402 0 0 0]
-    decide
-  let p : ℕ → Prop := fun m => lastDigit m ≠ 0
-  let k : ℕ := Nat.count p 104080799
-  have e : Nat.count p 104080805 = k + 1 := by
-    change Nat.count p (104080799 + 1 + 1 + 1 + 1 + 1 + 1) = k + 1
-    rw [Nat.count_succ, Nat.count_succ, Nat.count_succ, Nat.count_succ, Nat.count_succ, Nat.count_succ,
-      if_pos (show p 104080799 by simp [p, a]), if_neg (show ¬p 104080800 by simp [p, z]),
-      if_neg (show ¬p 104080801 by simp [p, z]), if_neg (show ¬p 104080802 by simp [p, z]),
-      if_neg (show ¬p 104080803 by simp [p, z]), if_neg (show ¬p 104080804 by simp [p, z])]
-  have : (6 : ℤ) ∈ ({2, 3, 4, 5} : Set ℤ) := by
-    rw [← h]
-    refine ⟨k + 1, by omega, ?_⟩
-    rw [b, b, Nat.add_sub_cancel, Nat.add_sub_cancel, ← e, Nat.nth_count (p := p) (by simp [p, c]), Nat.nth_count (p := p) (by simp [p, a])]
-    norm_num
-  simp at this
+  have hd : ∀ j < 7, lastDigit (104080799 + j) ≠ 0 ↔ j % 6 = 0 := by
+    intro j hj
+    interval_cases j <;>
+      first | (rw [ld 20400] <;> decide +kernel) | (rw [ld 20401] <;> decide +kernel)
+  have h6 : (6 : ℤ) ∈ ({2, 3, 4, 5} : Set ℤ) :=
+    h ▸ gap _ hd
+  simp at h6

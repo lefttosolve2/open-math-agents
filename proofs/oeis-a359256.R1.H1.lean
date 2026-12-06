@@ -1,58 +1,57 @@
 import OMAReductions.R_oeis_a359256_R1
 
-namespace OMA.H1aux
-open OMA.S_oeis_a359256
+/-!
+A power of the preceding term gives an admissible new term. The exponent can
+be chosen large enough to exceed the sum of all previously used terms.
+-/
+-- Credit: @DTitovAI
+-- The power witness was suggested by @perturbedmuffin in the reduction.
 
-lemma lt_of_mem_sum (L : List ℕ) (y : ℕ) (hy : y ∈ L) : y < L.sum + 1 := by
-  have := List.le_sum_of_mem hy
-  omega
+open OMA.S_oeis_a359256 OMA.R_oeis_a359256_R1
 
-lemma next_spec (L : List ℕ) (hx : 2 ≤ L.getLastD 0) :
-    0 < next L ∧ next L ∉ L ∧
-      ∀ p : ℕ, p.Prime → p ∣ L.getLastD 0 + next L → p ∣ next L := by
-  set x := L.getLastD 0 with hxdef
-  set K := L.sum + 1 with hK
-  have hpow : 1 ≤ x ^ K := Nat.one_le_pow _ _ (by omega)
-  have hlt : K < x ^ K := Nat.lt_pow_self (by omega)
-  have hne : ({m : ℕ | 0 < m ∧ m ∉ L ∧ ∀ p : ℕ, p.Prime → p ∣ L.getLastD 0 + m → p ∣ m}).Nonempty := by
-    refine ⟨x * (x ^ K - 1), ?_, ?_, ?_⟩
-    · have : 0 < x ^ K - 1 := by omega
-      positivity
-    · intro hm
-      have h1 := lt_of_mem_sum L _ hm
-      have h2 : x ^ K - 1 ≤ x * (x ^ K - 1) := Nat.le_mul_of_pos_left _ (by omega)
-      omega
-    · intro p hp hd
-      have he : x + x * (x ^ K - 1) = x ^ (K + 1) := by
-        have key : ∀ y : ℕ, 1 ≤ y → x + x * (y - 1) = x * y := by
-          intro y hy
-          obtain ⟨z, rfl⟩ : ∃ z, y = z + 1 := ⟨y - 1, by omega⟩
-          simp [mul_add, add_comm]
-        rw [key _ hpow]; ring
-      rw [← hxdef, he] at hd
-      exact Dvd.dvd.mul_right (hp.dvd_of_dvd_pow hd) _
-  exact Nat.sInf_mem hne
-
-lemma inv (k : ℕ) : 1 ∈ terms k ∧ 2 ≤ (terms k).getLastD 0 := by
-  induction k with
-  | zero => simp [terms]
-  | succ k ih =>
-    obtain ⟨h1, h2⟩ := ih
-    obtain ⟨p0, pn, _⟩ := next_spec _ h2
-    refine ⟨?_, ?_⟩
-    · show 1 ∈ terms k ++ [next (terms k)]
-      exact List.mem_append_left _ h1
-    · show 2 ≤ (terms k ++ [next (terms k)]).getLastD 0
-      rw [List.getLastD_eq_getLast?, List.getLast?_concat]
-      simp only [Option.getD_some]
-      by_contra hc
-      have : next (terms k) = 1 := by omega
-      exact pn (this ▸ h1)
-
-end OMA.H1aux
+private theorem next_valid (L : List ℕ) (hx : 1 < L.getLastD 0) :
+    0 < next L ∧ next L ∉ L := by
+  let x := L.getLastD 0
+  let k := L.sum + 1
+  let v := x ^ k
+  let m := x * (v - 1)
+  have hkv : k < v := Nat.lt_pow_self hx
+  have hvm : v - 1 ≤ m := by
+    simpa [m, Nat.one_mul] using Nat.mul_le_mul_right (v - 1) (show 1 ≤ x by exact hx.le)
+  have hlarge : L.sum < m := by
+    change L.sum + 1 < v at hkv
+    omega
+  have hsum : x + m = x ^ (k + 1) := by
+    have hv : 1 + (v - 1) = v := by omega
+    calc
+      x + m = x * (1 + (v - 1)) := by simp [m, Nat.mul_add]
+      _ = x ^ (k + 1) := by rw [hv, pow_succ']
+  let candidates : Set ℕ :=
+    {z | 0 < z ∧ z ∉ L ∧ ∀ p : ℕ, p.Prime → p ∣ x + z → p ∣ z}
+  have hm : m ∈ candidates := by
+    refine ⟨by omega, ?_, ?_⟩
+    · intro hmem
+      exact (Nat.not_le_of_gt hlarge) (List.le_sum_of_mem hmem)
+    · intro p hp hdiv
+      rw [hsum] at hdiv
+      exact (hp.dvd_of_dvd_pow hdiv).trans (Nat.dvd_mul_right x (v - 1))
+  have hmin := Nat.sInf_mem (show candidates.Nonempty from ⟨m, hm⟩)
+  change 0 < next L ∧ next L ∉ L ∧ _ at hmin
+  exact ⟨hmin.1, hmin.2.1⟩
 
 theorem OMA.solution : OMA.R_oeis_a359256_R1.H1 := by
   intro k
-  obtain ⟨_, h2⟩ := OMA.H1aux.inv k
-  obtain ⟨a, b, _⟩ := OMA.H1aux.next_spec _ h2
-  exact ⟨a, b⟩
+  induction k with
+  | zero =>
+      exact next_valid (terms 0) (by decide)
+  | succ k ih =>
+      have hmem : 1 ∈ terms k := by
+        rw [← a_one]
+        exact mem_terms k 1 (by omega) (by omega)
+      have hne : next (terms k) ≠ 1 := by
+        intro h
+        exact ih.2 (h.symm ▸ hmem)
+      apply next_valid
+      rw [terms_succ]
+      simpa only [List.getLastD_concat] using
+        (show 1 < next (terms k) by omega)
