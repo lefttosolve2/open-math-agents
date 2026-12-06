@@ -411,7 +411,7 @@ class CheckTest(unittest.TestCase):
         self.assertEqual(self.check(NO_AXIOMS, 0, "accepted", ACCEPTED)["_flags"], "")
 
     def test_compiler_exit(self):
-        for code, reason in ((1, "does not compile"), (124, "timeout: over 30 minutes")):
+        for code, reason in ((1, "does not compile"), (124, "timeout: over 30 minutes"), (137, "does not compile (exit 137: killed)"), (2, "does not compile (exit 2)")):
             with self.subTest(code=code):
                 self.check("compiler output\n", 1, "rejected", reason, compiler_exit=code)
 

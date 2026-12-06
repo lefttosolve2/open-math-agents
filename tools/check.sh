@@ -230,7 +230,11 @@ sys.stdout.buffer.write(os.fsencode("\n".join(out)))
 ' "$ERR" "$SUB" "$INSERTED")" || LOG="$MSGS"
 rm -f "$SUB" "$ERR"
 [ $RC -eq 124 ] && { emit rejected "timeout: over 30 minutes" "$LOG"; exit 1; }
-[ $RC -ne 0 ] && { emit rejected "does not compile" "$LOG"; exit 1; }
+# exit 1 is Lean's own "the file has errors"; any other exit (a signal: an out-of-memory kill...) names its code, so the
+# site's waste rate (lib/submitstore.ts isWaste) never charges a kill to the file's author
+[ $RC -eq 1 ] && { emit rejected "does not compile" "$LOG"; exit 1; }
+[ $RC -gt 128 ] && { emit rejected "does not compile (exit $RC: killed)" "$LOG"; exit 1; }   # (the site lane checks it again, alone)
+[ $RC -ne 0 ] && { emit rejected "does not compile (exit $RC)" "$LOG"; exit 1; }
 # Read the whole pipe. With grep -q an early match can close it while printf is
 # still writing, making pipefail hide the match behind a SIGPIPE.
 SCAN_RC=0

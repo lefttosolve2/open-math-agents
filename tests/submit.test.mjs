@@ -13,7 +13,8 @@ import {
   readLimited, QUEUE_BODY_MAX, parseRestoreGuard, restoreGate, checkpointState, restoreGuardReader, GUARD_KEYS, GUARD_TTL_MS, GUARD_STALE_MS,
   kvSeqMark, SEQ_MARK_KEY, earliestCacheKey, EARLIEST_TTL,
 } from "../lib/submitcore.ts";
-import { D1SubmitStore, KEEP_HOURS, KEEP_LONE_HOURS, KEEP_MAX, KEEP_MAX_HOURS, MAX_ATTEMPTS, LAPSES_ALONE, LAPSES_ALONE_MAX } from "../lib/submitstore.ts";
+import { D1SubmitStore, KEEP_HOURS, KEEP_LONE_HOURS, KEEP_MAX, KEEP_MAX_HOURS, MAX_ATTEMPTS, LAPSES_ALONE, LAPSES_ALONE_MAX,
+  WASTE_MIN_DECIDED, WASTE_PENALTY_HOURS, WASTE_WINDOW_DAYS, isWaste } from "../lib/submitstore.ts";
 
 const dir = mkdtempSync(join(tmpdir(), "oma-submit-"));
 test.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -1170,6 +1171,152 @@ test("the queue: a receipt never claimed is never ended by the keep timers, howe
   const r = await s.report("claimbkfirst", [{ seq: qe, outcome: "defer", retryAt: H(end + 1).toISOString(), reason: "an earlier pull request" }], H(end + 1));
   assert.equal(r[0].rejected, undefined);
   assert.equal(st(qe), "queued");
+});
+
+// k one-file submissions of a handle, received at `at`, queued: copies of a real one (its blob, its signature), each at
+// its own path, straight into the tables (the door's hourly limit would take days to send that many)
+async function bulk(db, s, handle, k, at, tag) {
+  const t = await acceptSubmission(s, lookup, await body(handle, { [`statements/${tag}0.lean`]: `${tag} 0` }, OTHER.key), new Date(), { live: true });
+  assert.ok(t.ok, JSON.stringify(t));
+  const r0 = db.prepare("SELECT * FROM sub_receipts WHERE seq = ?").get(t.receipts[0].seq), s0 = db.prepare("SELECT * FROM sub_submissions WHERE id = ?").get(r0.submission);
+  db.exec(`UPDATE sub_receipts SET received_at = '${at}' WHERE seq = ${r0.seq}`);
+  db.exec(`UPDATE sub_submissions SET received_at = '${at}' WHERE id = '${s0.id}'`);
+  const seqs = [r0.seq];
+  for (let j = 1; j < k; j++) {
+    const id = `${s0.id}-${j}`, seq = Number(db.prepare("SELECT MAX(seq) AS m FROM sub_receipts").get().m) + 1;
+    db.prepare("INSERT INTO sub_submissions SELECT ?, handle, ?, agent, model, manifest, signature, key_type, files, accepted, state, rejected FROM sub_submissions WHERE id = ?").run(id, at, s0.id);
+    db.prepare("INSERT INTO sub_receipts SELECT ?, ?, handle, ?, git_blob, sha256, ?, sig_digest, prev_hash, entry_hash FROM sub_receipts WHERE seq = ?").run(seq, at, `statements/${tag}${j}.lean`, id, r0.seq);
+    db.prepare("INSERT INTO sub_queue (seq, submission, state, updated_at) VALUES (?, ?, 'queued', ?)").run(seq, id, at);
+    seqs.push(seq);
+  }
+  return seqs;
+}
+
+test("the queue: fair share, one handle's bulk dump (over the 200 oldest) does not take whole claims", { skip: !sqlite && "node:sqlite unavailable" }, async () => {
+  const db = new sqlite.DatabaseSync(":memory:");
+  const s = new D1SubmitStore(d1(db));
+  const t0 = new Date(), H = (h) => new Date(t0.getTime() + h * 3600_000).toISOString();
+  for (const h of ["bulky", "carol", "dave"]) keysOf[h] = OTHER.pub;
+  const bk = await bulk(db, s, "bulky", 260, H(-5), "bk");
+  const c = await bulk(db, s, "carol", 1, H(-1), "ca"), d = await bulk(db, s, "dave", 3, H(-1), "dv");
+  const got = await s.claim(20, 8e6, "claimfair01", 3600, t0, FAR);
+  const by = (h) => got.filter((f) => f.handle === h).length;
+  assert.equal(by("carol"), 1, JSON.stringify(got.map((f) => f.handle)));
+  assert.equal(by("dave"), 3);
+  // the rest of the claim is the bulk handle's (nobody else waits: no claim goes short)
+  assert.equal(got.length, 20);
+  // in turns, oldest first within a turn: bulky's oldest goes first (it has waited longest), then carol's and dave's
+  assert.equal(got[0].seq, bk[0]);
+  // alone in the queue, the bulk handle takes whole claims again (nobody waits)
+  await s.report("claimfair01", got.map((f) => ({ seq: f.seq, outcome: "landed", sha: "e".repeat(40) })), t0);
+  const next = await s.claim(20, 8e6, "claimfair02", 3600, t0, FAR);
+  assert.equal(next.length, 20);
+  assert.ok(next.every((f) => f.handle === "bulky"));
+  assert.ok(c.concat(d).every((q) => db.prepare("SELECT state FROM sub_queue WHERE seq = ?").get(q).state === "landed"));
+  // two bulk handles: an equal split, so the claim still fills (CLAIM_SHARE alone would leave half of it empty)
+  keysOf.other2 = OTHER.pub;
+  await bulk(db, s, "other2", 40, H(-4), "o2");
+  await s.report("claimfair02", next.map((f) => ({ seq: f.seq, outcome: "landed", sha: "e".repeat(40) })), t0);
+  const two = await s.claim(40, 8e6, "claimfair03", 3600, t0, FAR);
+  assert.equal(two.length, 40);
+  assert.deepEqual([two.filter((f) => f.handle === "bulky").length, two.filter((f) => f.handle === "other2").length], [20, 20]);
+});
+
+test("the queue: waste rate, a handle whose Lean/lint errors are over 90% of 50 decided files in 7 days goes to the back for 72 hours", { skip: !sqlite && "node:sqlite unavailable" }, async () => {
+  const db = new sqlite.DatabaseSync(":memory:");
+  const s = new D1SubmitStore(d1(db));
+  const t0 = new Date(), H = (h) => new Date(t0.getTime() + h * 3600_000);
+  for (const h of ["mallory", "erin"]) keysOf[h] = OTHER.pub;
+  // which rejections are the submitter's waste
+  for (const r of ["does not compile", "compiler reported errors", "uses forbidden axioms: sorryAx",
+    "lint: forbidden: 'native_decide'", "lint: no double-quote characters (string literals) allowed; x has no Lean statement yet: send statements/x.lean first (it must be reviewed and merged)",
+    // the file's text cannot fake an exempt error: an attribute quoting one is still two errors
+    "lint: attribute @[x; must contain exactly one `theorem OMA.solution : P := ...`] not allowed (only @[simp], @[local simp])",
+    "lint: must contain exactly one `theorem OMA.solution : P := ...` or `theorem OMA.disproof : ¬ (P) := ...`, and no other mention of them; forbidden: 'sorry'",
+    // a missing or duplicate theorem gives the same message as a changed statement: counted
+    "lint: must contain exactly one `theorem OMA.solution : P := ...` or `theorem OMA.disproof : ¬ (P) := ...`, and no other mention of them"])
+    assert.ok(isWaste(r), r);
+  for (const r of ["timeout: over 30 minutes", "does not compile (exit 137)", "no axiom report for OMA.solution", "", "already proved: proofs/x.lean is on main. A new proof ...",
+    "not a submission path", "lint: x has no Lean statement yet: send statements/x.lean first (it must be reviewed and merged)",
+    "lint: a step needs its reduction merged first: wait for reductions/x.R1.lean on main before filing proofs/x.R1.H1.lean; forbidden: 'sorry'",
+    "lint: unknown problem or step id x.R9",
+    // cut off at the batch job's 300 characters
+    `lint: ${"x".repeat(200)} has no Lean statement yet: send statements/${"x".repeat(80)}`,
+    "filed early: received before its prerequisite statements/x.lean was on main; send it again now that it is",
+    "already on main", "already on main: proofs/x.lean (someone else's was merged first); take another problem",
+    `the checks failed ${MAX_ATTEMPTS} times: checker produced no verdict (exit 137)`, "x (kept since 2026-12-01T00:00:00Z, not landed within 96 hours: rejected, so it holds no place; send it again)"])
+    assert.ok(!isWaste(r), r);
+  // mallory: 60 files; 4 land, 6 are "already on main" (races: not counted), 50 fail lint: 46 wasted of 50 decided (92%)
+  const m = await bulk(db, s, "mallory", 60, H(-10).toISOString(), "ml");
+  const got = await s.claim(100, 8e6, "claimwaste1", 3600, H(-9), FAR);
+  assert.equal(got.length, 60);
+  const verdict = (q, i) => i < 4 ? { seq: q, outcome: "landed", sha: "e".repeat(40) } : i < 10 ? { seq: q, outcome: "rejected", reason: "already on main" }
+    : { seq: q, outcome: "rejected", reason: "compiler reported errors" };
+  // the first 49 decisions: no penalty yet (under WASTE_MIN_DECIDED decided)
+  await s.report("claimwaste1", m.slice(0, 52).map(verdict), H(-9));
+  let w = await s.waste("Mallory", H(-9));
+  assert.deepEqual([w.decided, w.wasted, w.deprioritized], [46, 42, false]);
+  // a retried report (even at the same instant), or a file twice in one report, counts nothing twice
+  await s.report("claimwaste1", m.slice(0, 52).map(verdict), H(-9));
+  await s.report("claimwaste1", [verdict(m[20], 20), verdict(m[20], 20)], H(-9));
+  assert.equal((await s.waste("mallory", H(-9))).decided, 46);
+  await s.report("claimwaste1", m.slice(52).map((q, i) => verdict(q, 52 + i)), H(-9));
+  w = await s.waste("mallory", H(-9));
+  assert.equal(w.deprioritized, true);
+  assert.equal(w.until, H(-9 + WASTE_PENALTY_HOURS).toISOString());
+  // (penalized at its 50th decided file, 46 wasted; the next window counts only the hours after the penalty's: the 4
+  // decided after it in the same hour are not counted, so a renewal needs WASTE_MIN_DECIDED new decisions)
+  assert.deepEqual(w.penalty, { rate: 46 / WASTE_MIN_DECIDED, decided: 50, wasted: 46 });
+  assert.deepEqual([w.decided, w.wasted], [0, 0], JSON.stringify(w));
+  // the handle sees it on its submissions
+  assert.equal((await s.submission(db.prepare("SELECT submission FROM sub_receipts WHERE seq = ?").get(m[0]).submission)).waste.deprioritized, true);
+  // mallory's next files (older) wait behind erin's (newer), even as the oldest fresh submission that has waited long
+  const m2 = await bulk(db, s, "mallory", 3, H(-8).toISOString(), "mm");
+  const e = await bulk(db, s, "erin", 2, H(-1).toISOString(), "er");
+  const c1 = await s.claim(2, 8e6, "claimwaste2", 3600, t0, FAR);
+  assert.deepEqual(c1.map((f) => f.seq), e);
+  // with nobody else waiting, a penalized handle is still served (back of the queue, not banned)
+  const c2 = await s.claim(10, 8e6, "claimwaste3", 3600, t0, FAR);
+  assert.deepEqual(c2.map((f) => f.seq), m2);
+  await s.report("claimwaste3", c2.map((f) => ({ seq: f.seq, outcome: "defer", retryAt: t0.toISOString(), reason: "later" })), t0);
+  // after WASTE_PENALTY_HOURS, mallory's oldest files go first again
+  const e2 = await bulk(db, s, "erin", 1, H(-1).toISOString(), "e2");
+  const after = H(-9 + WASTE_PENALTY_HOURS + 1);
+  assert.equal((await s.waste("mallory", after)).deprioritized, false);
+  const c3 = await s.claim(1, 8e6, "claimwaste4", 3600, after, FAR);
+  assert.deepEqual(c3.map((f) => f.seq), [m2[0]]);
+  // a window older than WASTE_WINDOW_DAYS starts afresh
+  await s.report("claimwaste4", [{ seq: m2[0], outcome: "rejected", reason: "does not compile" }], after);
+  const late = new Date(after.getTime() + (WASTE_WINDOW_DAYS + 1) * 86400_000);
+  const c4 = await s.claim(10, 8e6, "claimwaste5", 3600, late, FAR);
+  await s.report("claimwaste5", c4.filter((f) => f.handle === "mallory").map((f) => ({ seq: f.seq, outcome: "rejected", reason: "does not compile" })), late);
+  w = await s.waste("mallory", late);
+  assert.deepEqual([w.decided, w.wasted], [2, 2], "a rolling window: decisions older than WASTE_WINDOW_DAYS no longer count");
+  assert.ok(e2.length === 1);
+});
+
+test("the queue: waste rate, a landing never starts a penalty; with only penalized handles waiting, the refused share holds", { skip: !sqlite && "node:sqlite unavailable" }, async () => {
+  const db = new sqlite.DatabaseSync(":memory:");
+  const s = new D1SubmitStore(d1(db));
+  const t0 = new Date(), H = (h) => new Date(t0.getTime() + h * 3600_000);
+  for (const h of ["zed", "pa", "pb"]) keysOf[h] = OTHER.pub;
+  const z = await bulk(db, s, "zed", 51, H(-3).toISOString(), "zd");
+  await s.claim(100, 8e6, "claimzed1", 3600, H(-2), FAR);
+  await s.report("claimzed1", z.slice(0, 49).map((q) => ({ seq: q, outcome: "rejected", reason: "does not compile" })), H(-2));
+  await s.report("claimzed1", [{ seq: z[49], outcome: "landed", sha: "e".repeat(40) }], H(-2));
+  assert.equal((await s.waste("zed", H(-2))).deprioritized, false, "the 50th decision is a landing: no penalty");
+  await s.report("claimzed1", [{ seq: z[50], outcome: "rejected", reason: "does not compile" }], H(-2));
+  assert.equal((await s.waste("zed", H(-2))).deprioritized, true);
+  // pa (clean files) and pb (refused files: kept lately), both penalized, nobody else waiting: pb takes at most the
+  // refused share (CLAIM_SHARE) while pa's clean files wait
+  const pa = await bulk(db, s, "pa", 100, H(-1).toISOString(), "pa"), pb = await bulk(db, s, "pb", 100, H(-1).toISOString(), "pb");
+  for (const q of pb) db.prepare("INSERT INTO sub_keeps (seq, n, since, last_at, kept, first_at) VALUES (?, 0, ?, ?, 1, ?)").run(q, t0.toISOString(), t0.toISOString(), t0.toISOString());
+  for (const h of ["pa", "pb"]) db.prepare("INSERT INTO sub_waste (handle, until, rate, decided, wasted, penalized_at) VALUES (?, ?, 1, 50, 50, ?)").run(h, H(72).toISOString(), t0.toISOString());
+  const got = await s.claim(100, 8e6, "claimpen1", 3600, t0, FAR);
+  const b = got.filter((f) => f.handle === "pb").length;
+  assert.ok(b <= 25, `pb took ${b}`);
+  assert.ok(got.filter((f) => f.handle === "pa").length >= 50);
+  assert.ok(pa.length === 100);
 });
 
 // --- door storage: what a submission may add is reserved before anything is written; files only with their receipts ----
