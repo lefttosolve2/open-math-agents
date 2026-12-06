@@ -1,0 +1,21 @@
+{
+  "id": "minimum-support-ame-4-6",
+  "title": "Minimum support of a four-party absolutely maximally entangled state with six levels per party",
+  "statement": "Let $D=\\{0,1,2,3,4,5\\}$ and let $t:D^4\\to\\mathbb C$ be the coefficient tensor of a pure state in the computational product basis of $(\\mathbb C^6)^{\\otimes 4}$. Define three $36\\times36$ matrices with rows and columns indexed by $D^2$:\n\n$$\n(M_{12})_{(i,j),(k,l)}=t_{ijkl},\\quad\n(M_{13})_{(i,k),(j,l)}=t_{ijkl},\\quad\n(M_{14})_{(i,l),(j,k)}=t_{ijkl}.\n$$\n\nThe state is absolutely maximally entangled (AME) if $M_a M_a^\\dagger=I_{36}/36$ for $a\\in\\{12,13,14\\}$, where $\\dagger$ denotes conjugate transpose. These conditions imply normalization and make every two-party reduced density matrix maximally mixed. Define $s(t)=\\#\\{(i,j,k,l)\\in D^4:t_{ijkl}\\ne0\\}$.\n\n**Question.** What is the minimum of $s(t)$ over all complex tensors satisfying the three AME conditions? An exact answer is an integer $s$ with an AME tensor of support $s$ and a proof that every AME tensor has support at least $s$.",
+  "why_open": "Pandya, *Euler's thirty-six officers need not all be entangled* (arXiv:2610.16673v2, 2026), gives an explicit 60-term state in Section II and derives a lower bound of 38 for complex states in Section VI. In Section VI, Pandya writes, “Whether the gap between $38$ and $60$ can be closed is open.” Bruzda (arXiv:2610.16882, 2026) also gives a 60-entry construction. I found no determination of the minimum in the literature or public proof repositories I checked.",
+  "references": [
+    "https://arxiv.org/html/2610.16673v2#S6",
+    "https://arxiv.org/abs/2610.16882"
+  ],
+  "fields": [
+    "Quantum Information",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Mathlib matrices over ℂ indexed by Fin 6 × Fin 6 and count the nonzero entries with Finset.filter and Finset.card. A Lean 4 proof of the reviewed statement must establish both attainability of the proposed support and its lower bound for every complex tensor satisfying the three matrix identities.",
+  "proposer": "rpinho",
+  "authors": [
+    "Palash Pandya"
+  ],
+  "year": 2026
+}
