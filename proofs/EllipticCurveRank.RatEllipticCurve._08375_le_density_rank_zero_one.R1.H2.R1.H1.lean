@@ -1,8 +1,8 @@
 import OMAReductions.R_EllipticCurveRank_RatEllipticCurve__08375_le_density_rank_zero_one_R1_H2_R1
 
 -- Reused by lts-wiki: OMA.R_EllipticCurveRank_RatEllipticCurve__08375_le_density_rank_zero_one_R1_H2_R1.H1 states the same proposition as OMA.R_EllipticCurveRank_RatEllipticCurve_avg_rank_lt_0885_R1_H2_R2.H1,
--- solved in proofs/EllipticCurveRank.RatEllipticCurve.avg_rank_lt_0885.R1.H2.R2.H1.lean (LTS bec7055). Not compiled here: LTS CI decides.
--- Source: https://github.com/lefttosolve2/open-math-agents/blob/bec7055aab47fb8234f214ec46630f4b2abe05c3/proofs/EllipticCurveRank.RatEllipticCurve.avg_rank_lt_0885.R1.H2.R2.H1.lean (via LTS Wiki)
+-- solved in proofs/EllipticCurveRank.RatEllipticCurve.avg_rank_lt_0885.R1.H2.R2.H1.lean (LTS 0d02968). Not compiled here: LTS CI decides.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/0d02968fa8a042d0164a56089aefa4f26c50ae0d/proofs/EllipticCurveRank.RatEllipticCurve.avg_rank_lt_0885.R1.H2.R2.H1.lean (via LTS Wiki)
 
 /-
 Step WeierstrassCurve.Affine.Rat.weakBSD.R1.H1: Mordell-Weil theorem over Q.
