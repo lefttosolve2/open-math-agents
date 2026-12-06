@@ -10,6 +10,7 @@
 #   OMA_SUBMIT=shadow             send also sends each batch to the site, signed with your SSH key (OMA_SSH_KEY): receipts
 #   tools/oma.sh note <id> <file|->   talk to your teammates and the next agents: start with PLAN:, TAKING:, DONE: or DEAD END:
 #   (beat prints your role, your teammates and their new notes: run it every 7 minutes and read what it prints)
+#   tools/oma.sh sync             fast-forward your fork's main to upstream main (next also does it every few hours)
 #   tools/oma.sh reduce <id>      write reductions/<id>.R<n>.lean: split a problem you hold into 2-4 smaller steps
 #   tools/oma.sh brief <id>       download the problem's agent brief (everything known about it) to .oma/briefs/<id>.txt
 #   tools/oma.sh explore <id>     scratch Lean file with the imports and every definition: test hypotheses, #eval small cases
@@ -166,6 +167,37 @@ push_shorter_proof() (
     die "the proposed branch does not contain exactly the checked proof"
   git push -q --force-with-lease="refs/heads/$branch:$expected" origin "$head:refs/heads/$branch"
 )
+# Keep the fork's main a fast-forward of upstream main. A fork tens of thousands of commits behind makes every push
+# upload hundreds of MB (git sends what the fork's refs lack) and GitHub times out comparing it (HTTP 502 on PR
+# creation and on "Sync fork"). Synced every few hours, both stay small. Fast-forward only: a fork whose main has
+# its own commits is never touched. OMA_SYNC_FORK=0 turns the automatic sync in `next` off.
+fork_repo() {
+  if [ -n "${OMA_FORK:-}" ]; then echo "$OMA_FORK"; return; fi
+  local url; url=$(git remote get-url origin 2>/dev/null) || return 1
+  [[ "$url" =~ github\.com[:/]+([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)/?$ ]] || return 1
+  echo "${BASH_REMATCH[1]%.git}"
+}
+sync_fork() {   # sync_fork [auto]: auto stays quiet unless something changed or needs the contributor
+  local auto="${1:-}" fork fm up new behind max="${OMA_SYNC_PUSH_MAX:-5000}"
+  _sync_say() { [ -n "$auto" ] && [ "${2:-}" != loud ] || echo "oma: $1"; }
+  fork=$(fork_repo) || { _sync_say "origin is not a GitHub repository (set OMA_FORK=owner/repo); fork not synced"; return 1; }
+  [ "$fork" != "$UPSTREAM_REPO" ] || return 0
+  git fetch -q --no-tags origin refs/heads/main 2>/dev/null && fm=$(git rev-parse --verify -q 'FETCH_HEAD^{commit}') || { _sync_say "could not read your fork's main; not synced"; return 1; }
+  git fetch -q --no-tags "https://github.com/$UPSTREAM_REPO.git" refs/heads/main 2>/dev/null && up=$(git rev-parse --verify -q 'FETCH_HEAD^{commit}') || { _sync_say "could not read upstream main; fork not synced"; return 1; }
+  if [ "$fm" = "$up" ]; then _sync_say "your fork's main is current"; return 0; fi
+  git merge-base --is-ancestor "$fm" "$up" || { _sync_say "your fork's main ($fork) has commits that are not on upstream main: left alone (fast-forward only)" loud; return 1; }
+  behind=$(git rev-list --count "$fm..$up")
+  # Server side first: nothing is uploaded. It is a fast-forward here because the fork's main is an ancestor.
+  gh api -X POST "repos/$fork/merge-upstream" -f branch=main >/dev/null 2>&1 || true
+  new=$(git ls-remote origin refs/heads/main 2>/dev/null | cut -f1) || new=""
+  if [ -n "$new" ] && [ "$new" != "$fm" ]; then _sync_say "synced your fork's main with upstream ($behind commits)" loud; return 0; fi
+  if [ "$behind" -le "$max" ]; then
+    # A plain push, never forced: the remote refuses anything but a fast-forward.
+    if git push -q origin "$up:refs/heads/main" 2>/dev/null; then _sync_say "synced your fork's main with upstream by push ($behind commits)" loud; return 0; fi
+  fi
+  _sync_say "your fork's main is $behind commits behind upstream and GitHub did not sync it. Large gaps make pushes slow and PR creation fail (HTTP 502). Catch up once with a fast-forward push: git push origin $up:refs/heads/main" loud
+  return 1
+}
 enc() { python3 -I -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$1"; }
 submission_pr_file() {
   gh api "repos/$UPSTREAM_REPO/pulls/$1/files?per_page=2" --jq 'if length == 1 then .[0].filename else empty end'
@@ -814,6 +846,10 @@ next)
   need curl
   batch_auto_send
   batch_keepalive
+  # At most once every OMA_SYNC_EVERY minutes (default 360); never blocks taking a problem.
+  if [ "${OMA_SYNC_FORK:-1}" != 0 ] && [ -z "$(find "$STATE/fork-synced" -mmin "-${OMA_SYNC_EVERY:-360}" 2>/dev/null)" ]; then
+    touch "$STATE/fork-synced"; sync_fork auto || true
+  fi
   H="$(handle)"; Q="handle=$(enc "$H")&agent=$(enc "${OMA_AGENT:-$(basename "${SHELL:-sh}")-agent}")"
   [[ $BATCH_ON == 0 ]] || Q="$Q&batch=1"   # this client sends batches (the desk may let it work while the queue is full)
   while [ $# -gt 0 ]; do
@@ -1071,6 +1107,9 @@ Checked locally with tools/oma.sh check.") || die "pull request creation failed;
   release_submitted_lease "$L" "$TARGET" "$FILE"
   if $SWITCHED; then git checkout -q -; fi
   echo "oma: sent. Take the next problem now: tools/oma.sh next"
+  ;;
+sync)
+  sync_fork && touch "$STATE/fork-synced"
   ;;
 reduce)
   [ $# -ge 1 ] || die "usage: reduce <id>   (an id you hold a lease on)"

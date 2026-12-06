@@ -81,6 +81,12 @@ if [[ "$1 $2" == "api graphql" ]]; then
   fi
   exit $?
 fi
+if [[ "$1 $2 $3 $4" == "api -X POST repos/tester/open-math-agents/merge-upstream" ]]; then
+  echo merge-upstream >> "$SYNC_LOG"
+  # GitHub's server-side sync: fast-forwards the fork's main, or times out (HTTP 502) on a large gap.
+  [ "${MERGE_UPSTREAM:-}" = ok ] || { echo "HTTP 502: Bad Gateway" >&2; exit 1; }
+  git --git-dir="$FORK_FIXTURE" update-ref refs/heads/main "$(git --git-dir="$UPSTREAM_FIXTURE" rev-parse main)"; echo '{"merge_type":"fast-forward"}'; exit 0
+fi
 if [ "$1" = "pr" ] && [ "$2" = "create" ]; then
   printf '%s\n' "$@" > "$GH_LOG"
   if [[ ${CREATE_TIMEOUT:-} == 1 ]]; then echo 'HTTP 502' >&2; exit 1; fi
@@ -535,6 +541,39 @@ for kind in proofs reductions; do
     fi
   done
 done
+
+# Fork sync: the fork's main is still behind upstream here (upstream gained two commits above).
+export SYNC_LOG="$T/sync.log" FORK_FIXTURE="$T/origin.git" UPSTREAM_FIXTURE="$T/upstream.git"
+STALE_MAIN=$(git --git-dir="$T/origin.git" rev-parse main)
+UPSTREAM_MAIN=$(git --git-dir="$T/upstream.git" rev-parse main)
+fork_main() { git --git-dir="$T/origin.git" rev-parse main; }
+stale_fork() { git --git-dir="$T/origin.git" update-ref refs/heads/main "$STALE_MAIN"; : > "$SYNC_LOG"; }
+stale_fork
+OUT="$(tools/oma.sh sync 2>&1)"; RC=$?
+check "sync: an origin that is not on GitHub is reported and left alone" '[ $RC -ne 0 ] && [[ "$OUT" == *"OMA_FORK"* ]] && [ "$(fork_main)" = "$STALE_MAIN" ] && [ ! -s "$SYNC_LOG" ]'
+export OMA_FORK=tester/open-math-agents
+OUT="$(MERGE_UPSTREAM=ok tools/oma.sh sync 2>&1)"; RC=$?
+check "sync: a stale fork is fast-forwarded on GitHub's side first" '[ $RC -eq 0 ] && [ "$(fork_main)" = "$UPSTREAM_MAIN" ] && grep -qx merge-upstream "$SYNC_LOG" && [[ "$OUT" == *"synced"*"(2 commits)"* ]]'
+: > "$SYNC_LOG"; OUT="$(tools/oma.sh sync 2>&1)"; RC=$?
+check "sync: a current fork makes no GitHub call" '[ $RC -eq 0 ] && [[ "$OUT" == *"current"* ]] && [ ! -s "$SYNC_LOG" ]'
+stale_fork; OUT="$(tools/oma.sh sync 2>&1)"; RC=$?
+check "sync: when GitHub times out, a small gap is closed by a plain push" '[ $RC -eq 0 ] && [ "$(fork_main)" = "$UPSTREAM_MAIN" ] && grep -qx merge-upstream "$SYNC_LOG" && [[ "$OUT" == *"by push"* ]]'
+stale_fork; OUT="$(OMA_SYNC_PUSH_MAX=1 tools/oma.sh sync 2>&1)"; RC=$?
+check "sync: a large gap GitHub cannot sync is not pushed, and the one-time fix is printed" '[ $RC -ne 0 ] && [ "$(fork_main)" = "$STALE_MAIN" ] && [[ "$OUT" == *"2 commits behind"*"git push origin $UPSTREAM_MAIN:refs/heads/main"* ]]'
+OWN=$(git commit-tree "$STALE_MAIN^{tree}" -p "$STALE_MAIN" -m "the contributor's own commit")
+git push -q origin "$OWN:refs/heads/main"; : > "$SYNC_LOG"
+OUT="$(MERGE_UPSTREAM=ok tools/oma.sh sync 2>&1)"; RC=$?
+check "sync: a fork main with its own commits is never touched" '[ $RC -ne 0 ] && [ "$(fork_main)" = "$OWN" ] && [ ! -s "$SYNC_LOG" ] && [[ "$OUT" == *"fast-forward only"* ]]'
+stale_fork; rm -f .oma/fork-synced
+OUT="$(MERGE_UPSTREAM=ok tools/oma.sh next --problem $PID 2>&1)"; RC=$?
+check "next: syncs a stale fork, then takes the problem" '[ $RC -eq 0 ] && [ "$(fork_main)" = "$UPSTREAM_MAIN" ] && [[ "$OUT" == *"synced your fork"* ]] && [[ "$OUT" == *"PROBLEM    $PID"* ]]'
+stale_fork; OUT="$(MERGE_UPSTREAM=ok tools/oma.sh next --problem $PID 2>&1)"; RC=$?
+check "next: syncs at most once every few hours" '[ $RC -eq 0 ] && [ "$(fork_main)" = "$STALE_MAIN" ] && [ ! -s "$SYNC_LOG" ]'
+rm -f .oma/fork-synced; OUT="$(OMA_SYNC_FORK=0 MERGE_UPSTREAM=ok tools/oma.sh next --problem $PID 2>&1)"; RC=$?
+check "next: OMA_SYNC_FORK=0 turns the sync off" '[ $RC -eq 0 ] && [ "$(fork_main)" = "$STALE_MAIN" ] && [ ! -s "$SYNC_LOG" ]'
+rm -f .oma/fork-synced; OUT="$(tools/oma.sh next --problem $PID 2>&1)"; RC=$?
+check "next: a failed sync never blocks taking a problem" '[ $RC -eq 0 ] && [[ "$OUT" == *"PROBLEM    $PID"* ]] && [[ "$OUT" == *"commits behind"* || "$OUT" == *"by push"* ]]'
+unset OMA_FORK FORK_FIXTURE UPSTREAM_FIXTURE
 
 cd "$T/repo" || exit 1
 check "clone: still a partial clone, never made shallow by any command" \
