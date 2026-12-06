@@ -119,10 +119,7 @@ theorem exists_fixed (γ : List Bool → List Bool) (hinv : ∀ w, γ (γ w) = w
   let f : List Bool × Bool → List Bool := fun p => p.1 ++ [p.2]
   have hf : Function.Injective f := by
     rintro ⟨a, b⟩ ⟨a', b'⟩ h
-    have h1 : a ++ [b] = a' ++ [b'] := h
-    have h2 := List.append_inj' h1 rfl
-    have h3 : b = b' := by simpa using h2.2
-    rw [h2.1, h3]
+    simpa [f] using h
   let N : Finset (List Bool) := insert [] ((S ×ˢ (Finset.univ : Finset Bool)).image f)
   have hNmem : ∀ w, w ∈ N ↔ w = [] ∨ ∃ y b, ¬ (n ≤ y.length ∧ n ≤ (γ y).length) ∧ w = y ++ [b] := by
     intro w
@@ -184,53 +181,31 @@ theorem exists_fixed (γ : List Bool → List Bool) (hinv : ∀ w, γ (γ w) = w
       exact ⟨h.2, h.1⟩
   -- an involution of a finite set with an odd number of elements has a fixed point
   by_contra hno
-  have hno' : ∀ w, γ w ≠ w := fun w hw => hno ⟨w, hw⟩
   have hsum : (∑ x ∈ N, (1 : ZMod 2)) = 0 :=
-    Finset.sum_involution (fun a _ => γ a) (fun a _ => by decide) (fun a _ _ => hno' a)
+    Finset.sum_involution (fun a _ => γ a) (fun a _ => by decide) (fun a _ _ h => hno ⟨a, h⟩)
       (fun a ha => hNinv a ha) (fun a _ => hinv a)
   rw [Finset.sum_const, hcard] at hsum
-  simp at hsum
-  have h2 : ((S.card : ZMod 2) * 2) = 0 := by
-    have : (2 : ZMod 2) = 0 := by decide
-    rw [this, mul_zero]
-  rw [h2] at hsum
-  exact absurd hsum (by decide)
+  simp [show (2 : ZMod 2) = 0 from rfl] at hsum
 
 end OMA.P_mo_361649
 
+open OMA.P_mo_361649 OMA.S_mo_361649 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_361649.main) := by
   rintro ⟨φ, hφ⟩
-  obtain ⟨n, hn⟩ := hφ OMA.P_mo_361649.flipPerm OMA.P_mo_361649.flipPerm_mem
+  obtain ⟨n, hn⟩ := hφ flipPerm flipPerm_mem
   -- the conjugate of the flip, as a map on finite words
   let γ : List Bool → List Bool := fun w =>
-    φ ⟨OMA.P_mo_361649.flipFun (φ.symm w : ℕ → Bool),
-      OMA.P_mo_361649.flipFun_mem (φ.symm w).2⟩
-  have hinv : ∀ w, γ (γ w) = w := by
-    intro w
-    show φ ⟨OMA.P_mo_361649.flipFun (φ.symm (φ ⟨OMA.P_mo_361649.flipFun (φ.symm w : ℕ → Bool),
-      OMA.P_mo_361649.flipFun_mem (φ.symm w).2⟩) : ℕ → Bool), _⟩ = w
-    have h1 : (⟨OMA.P_mo_361649.flipFun (φ.symm (φ ⟨OMA.P_mo_361649.flipFun
-        (φ.symm w : ℕ → Bool), OMA.P_mo_361649.flipFun_mem (φ.symm w).2⟩) : ℕ → Bool),
-        OMA.P_mo_361649.flipFun_mem (φ.symm (φ ⟨OMA.P_mo_361649.flipFun
-        (φ.symm w : ℕ → Bool), OMA.P_mo_361649.flipFun_mem (φ.symm w).2⟩)).2⟩ :
-        OMA.S_mo_361649.eventuallyZero) = φ.symm w := by
-      apply Subtype.ext
-      simp [OMA.P_mo_361649.flipFun_flipFun]
-    rw [h1, Equiv.apply_symm_apply]
+    φ ⟨flipFun (φ.symm w : ℕ → Bool),
+      flipFun_mem (φ.symm w).2⟩
+  have hinv : ∀ w, γ (γ w) = w := fun w => by simp [γ, flipFun_flipFun]
   have hvee : ∀ u : List Bool, u.length = n → ∃ u' : List Bool, ∀ v : List Bool,
       γ (u ++ v) = u' ++ v := by
     intro u hu
     obtain ⟨u', hu'⟩ := hn u hu
     refine ⟨u', fun v => ?_⟩
     obtain ⟨y, hy1, hy2⟩ := hu' v
-    have h1 : y = ⟨OMA.P_mo_361649.flipFun (φ.symm (u ++ v) : ℕ → Bool),
-        OMA.P_mo_361649.flipFun_mem (φ.symm (u ++ v)).2⟩ := Subtype.ext hy1
+    have h1 : y = ⟨flipFun (φ.symm (u ++ v) : ℕ → Bool),
+        flipFun_mem (φ.symm (u ++ v)).2⟩ := Subtype.ext hy1
     rw [← hy2, h1]
-  obtain ⟨w, hw⟩ := OMA.P_mo_361649.exists_fixed γ hinv n hvee
-  -- a fixed word of `γ` gives a fixed point of the flip, which has none
-  have h2 : (⟨OMA.P_mo_361649.flipFun (φ.symm w : ℕ → Bool),
-      OMA.P_mo_361649.flipFun_mem (φ.symm w).2⟩ : OMA.S_mo_361649.eventuallyZero) = φ.symm w := by
-    apply φ.injective
-    rw [Equiv.apply_symm_apply]
-    exact hw
-  exact OMA.P_mo_361649.flipFun_ne _ (congrArg Subtype.val h2)
+  obtain ⟨w, hw⟩ := exists_fixed γ hinv n hvee
+  exact flipFun_ne _ (congrArg Subtype.val (φ.injective (hw.trans (φ.apply_symm_apply w).symm)))

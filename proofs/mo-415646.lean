@@ -13,11 +13,7 @@ lemma mk_Gr {L Γ : Type} [Infinite L] (f : L → Γ) : #(Gr f) = #L := by
   classical
   have e : Gr f ≃ Finset L :=
     { toFun := fun s => s.1.image Prod.fst
-      invFun := fun t => ⟨t.image (fun a => (a, f a)), by
-        intro p hp
-        simp only [Finset.mem_image] at hp
-        obtain ⟨a, _, rfl⟩ := hp
-        rfl⟩
+      invFun := fun t => ⟨t.image (fun a => (a, f a)), by simp [Gr]⟩
       left_inv := by
         rintro ⟨s, hs⟩
         apply Subtype.ext
@@ -25,10 +21,7 @@ lemma mk_Gr {L Γ : Type} [Infinite L] (f : L → Γ) : #(Gr f) = #L := by
         simp only [Finset.mem_image]
         constructor
         · rintro ⟨a, ⟨q, hq, rfl⟩, rfl⟩
-          have h := hs q hq
-          have : q = (q.1, f q.1) := Prod.ext rfl h
-          rw [← this]
-          exact hq
+          rwa [← hs q hq]
         · intro hp
           exact ⟨p.1, ⟨p, hp, rfl⟩, Prod.ext rfl (hs p hp).symm⟩
       right_inv := by
@@ -44,26 +37,20 @@ open HV9_415646
 theorem OMA.solution : type_of% @OMA.S_mo_415646.main := by
   intro Γ lam h0 h1
   classical
-  set L : Type := lam.out with hLdef
+  set L : Type := lam.out
   have hL : #L = lam := Cardinal.mk_out lam
   have : Infinite L := Cardinal.infinite_iff.mpr (hL ▸ h0)
   have : Infinite Γ := Cardinal.infinite_iff.mpr (h0.trans h1)
   have hcard : #(Finset (L × Γ)) = #Γ := by
     rw [Cardinal.mk_finset_of_infinite, Cardinal.mk_prod, Cardinal.lift_id, Cardinal.lift_id, hL,
       mul_comm]
-    exact Cardinal.mul_eq_left (h0.trans h1) h1 (by
-      intro h
-      rw [h] at h0
-      exact absurd h0 (not_le.mpr Cardinal.aleph0_pos))
+    exact Cardinal.mul_eq_left (h0.trans h1) h1 (Cardinal.aleph0_pos.trans_le h0).ne'
   obtain ⟨e⟩ := Cardinal.eq.mp hcard
   have inj : Function.Injective (fun f : L → Γ => e '' Gr f) := by
     intro f g hfg
     have h2 : Gr f = Gr g := (Set.image_injective.mpr e.injective) hfg
     funext a
-    have hm : ({(a, f a)} : Finset (L × Γ)) ∈ Gr f := by
-      intro p hp
-      rw [Finset.mem_singleton] at hp
-      rw [hp]
+    have hm : ({(a, f a)} : Finset (L × Γ)) ∈ Gr f := by simp [Gr]
     rw [h2] at hm
     exact hm (a, f a) (Finset.mem_singleton_self _)
   refine ⟨Set.range (fun f : L → Γ => e '' Gr f), ?_, ?_, ?_⟩
@@ -103,8 +90,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_415646.main := by
         apply Finset.mem_insert_of_mem
         exact Finset.mem_image_of_mem _ (Finset.mem_attach _ ⟨B, hB⟩)
     apply le_antisymm
-    · calc #↥(e '' Gr f \ ⋃ A ∈ F, A) ≤ #↥(e '' Gr f) := Cardinal.mk_le_mk_of_subset Set.sdiff_subset
-        _ = lam := by rw [Cardinal.mk_image_eq e.injective, mk_Gr, hL]
+    · exact (Cardinal.mk_le_mk_of_subset Set.sdiff_subset).trans_eq
+        (by rw [Cardinal.mk_image_eq e.injective, mk_Gr, hL])
     · have hc : #((↑D : Set L)ᶜ : Set L) = lam := by
         rw [Cardinal.mk_compl_of_infinite, hL]
         exact (D.finite_toSet).lt_aleph0.trans_le (Cardinal.infinite_iff.mp inferInstance)

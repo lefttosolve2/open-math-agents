@@ -83,22 +83,13 @@ theorem decomp {d k : ℕ} (_hk : 1 ≤ k) (R : (Fin d → ℝ) → ℝ) (hR : C
   · intro x
     simp_rw [key]
     rw [Finset.sum_comm]
-    simp_rw [Finset.sum_ite_eq' _ _ _]
-    have : ∑ i : Fin d, (if e i ∈ (Fintype.piFinset fun _ : Fin d => Finset.range (k + 1)).filter
-        (fun α => ∑ j, α j = k) then g i.val x else 0) = ∑ i : Fin d, g i.val x := by
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [if_pos (emem i)]
-    rw [this, Fin.sum_univ_eq_sum_range (fun n => g n x) d]
+    simp_rw [Finset.sum_ite_eq' _ _ _, if_pos (emem _)]
+    rw [Fin.sum_univ_eq_sum_range (fun n => g n x) d]
     simp only [g]
     rw [Finset.sum_range_sub (fun n => R (cut n x)), cut_d, cut_zero, h0, sub_zero]
   · intro α _
-    have : (fun x => h α x * ∏ i, x i ^ α i) =
-        fun x => ∑ i : Fin d, if α = e i then g i.val x else 0 := by
-      funext x; exact key α x
-    rw [this]
-    apply ContDiff.sum
-    intro i _
+    rw [show (fun x => h α x * ∏ i, x i ^ α i) = _ from funext (key α)]
+    refine ContDiff.sum fun i _ => ?_
     split_ifs
     · exact gcd i.val
     · exact contDiff_const
@@ -110,26 +101,15 @@ theorem OMA.solution : type_of% @OMA.S_mo_250949.main := by
   let R : (Fin d → ℝ) → ℝ := fun x => f x - ∑ α ∈ (Fintype.piFinset fun _ : Fin d =>
       Finset.range k).filter (fun α => ∑ i, α i ≤ k - 1), c α * ∏ i, x i ^ α i
   have hR : ContDiff ℝ k R := by
-    apply hf.sub
-    apply ContDiff.sum
-    intro α _
-    apply contDiff_const.mul
-    apply contDiff_prod
-    intro i _
-    exact (contDiff_apply ℝ ℝ i).pow _
+    exact hf.sub (ContDiff.sum fun α _ => contDiff_const.mul
+      (contDiff_prod fun i _ => (contDiff_apply ℝ ℝ i).pow _))
   have hlim : Filter.Tendsto R (nhds 0) (nhds 0) := by
     rcases Nat.lt_or_ge k 2 with hk2 | hk2
-    · have hk1 : k - 1 = 0 := by omega
-      have h1 : R =o[nhds 0] (fun _ => (1 : ℝ)) := by
-        have h2 : R =o[nhds 0] (fun x => ‖x‖ ^ (k - 1)) := hlo
-        rw [hk1] at h2
-        simpa only [pow_zero] using h2
-      exact (Asymptotics.isLittleO_one_iff ℝ).1 h1
+    · have h2 : R =o[nhds 0] (fun x => ‖x‖ ^ (k - 1)) := hlo
+      rw [show k - 1 = 0 by omega] at h2
+      exact (Asymptotics.isLittleO_one_iff ℝ).1 (by simpa only [pow_zero] using h2)
     · apply hlo.isBigO.trans_tendsto
-      have hc : Continuous (fun x : Fin d → ℝ => ‖x‖ ^ (k - 1)) := by fun_prop
-      have := hc.tendsto 0
-      simp only [norm_zero] at this
-      rw [zero_pow (by omega)] at this
-      exact this
+      simpa [zero_pow (show k - 1 ≠ 0 by omega)] using
+        (show Continuous fun x : Fin d → ℝ => ‖x‖ ^ (k - 1) by fun_prop).tendsto 0
   have h0 : R 0 = 0 := tendsto_nhds_unique (hR.continuous.tendsto 0) hlim
   exact OMA.P250949.decomp hk R hR h0

@@ -45,11 +45,7 @@ theorem fact_two (a b : ℕ) (ha : 2 ≤ a) (hb : 2 ≤ b) :
     rw [Nat.factorial_succ]
     have h1 : a + 1 + b - 2 = (a + b - 2) + 1 := by omega
     rw [h1, Nat.factorial_succ]
-    calc (a + 1) * a.factorial * b.factorial = (a + 1) * (a.factorial * b.factorial) := by ring
-      _ ≤ (a + 1) * (2 * (a + b - 2).factorial) := Nat.mul_le_mul_left _ ih
-      _ ≤ (a + b - 2 + 1) * (2 * (a + b - 2).factorial) :=
-          Nat.mul_le_mul_right _ (by omega)
-      _ = 2 * ((a + b - 2 + 1) * (a + b - 2).factorial) := by ring
+    linarith [Nat.mul_le_mul (show a + 1 ≤ a + b - 2 + 1 by omega) ih]
 
 theorem mid_sum (j : ℕ) (hj : 1 ≤ j) :
     ∑ a ∈ Finset.Ico 1 j, a.factorial * (j - a).factorial ≤ 4 * (j - 1).factorial := by
@@ -66,14 +62,10 @@ theorem mid_sum (j : ℕ) (hj : 1 ≤ j) :
           intro a ha
           simp only [Finset.mem_Ico] at ha
           have := fact_two a (k + 3 - a) ha.1 (by omega)
-          have h2 : a + (k + 3 - a) - 2 = k + 1 := by omega
-          rw [h2] at this
-          exact this)
+          rwa [show a + (k + 3 - a) - 2 = k + 1 by omega] at this)
       simpa using this
-    have e1 : k + 3 - 1 = k + 2 := by omega
-    have e2 : k + 3 - (k + 2) = 1 := by omega
-    rw [e1, e2]
-    simp only [Nat.factorial_one, mul_one, one_mul]
+    simp only [show k + 3 - 1 = k + 2 by omega, show k + 3 - (k + 2) = 1 by omega,
+      Nat.factorial_one, mul_one, one_mul]
     have h3 : k * (2 * (k + 1).factorial) = 2 * (k * (k + 1).factorial) := by ring
     have hk : k * (k + 1).factorial ≤ (k + 2).factorial := by
       rw [Nat.factorial_succ (k + 1)]
@@ -106,12 +98,8 @@ theorem bounds (d : ℕ) (hd : 1 ≤ d) : ∃ B : ℕ, ∀ j, 1 ≤ j →
         ≤ (d + B) * (4 * (j - 1).factorial) := by
       calc ∑ a ∈ Finset.Ico 1 j, a.factorial * S d (j - a)
           ≤ ∑ a ∈ Finset.Ico 1 j, (d + B) * (a.factorial * (j - a).factorial) := by
-            apply Finset.sum_le_sum
-            intro a _
-            have := hK (j - a)
-            calc a.factorial * S d (j - a) ≤ a.factorial * ((d + B) * (j - a).factorial) :=
-                  Nat.mul_le_mul_left _ this
-              _ = (d + B) * (a.factorial * (j - a).factorial) := by ring
+            refine Finset.sum_le_sum fun a _ => ?_
+            linarith [Nat.mul_le_mul_left a.factorial (hK (j - a))]
         _ = (d + B) * ∑ a ∈ Finset.Ico 1 j, a.factorial * (j - a).factorial := by
             rw [Finset.mul_sum]
         _ ≤ (d + B) * (4 * (j - 1).factorial) := Nat.mul_le_mul_left _ (mid_sum j hj)
@@ -119,9 +107,7 @@ theorem bounds (d : ℕ) (hd : 1 ≤ d) : ∃ B : ℕ, ∀ j, 1 ≤ j →
     have e2 : (B + 4 * (d + B)) * (j - 1).factorial
         = B * (j - 1).factorial + (d + B) * (4 * (j - 1).factorial) := by ring
     rw [e1, e2]
-    constructor
-    · omega
-    · omega
+    constructor <;> omega
 
 end OMA.P351148
 
