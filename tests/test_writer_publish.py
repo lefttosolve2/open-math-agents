@@ -13,6 +13,7 @@ from unittest.mock import patch
 TOOLS = Path(__file__).resolve().parents[1] / 'tools'
 sys.path.insert(0, str(TOOLS))
 import writer_publish as writer
+from merger_turn import WriterTurn
 
 
 class PublisherTest(unittest.TestCase):
@@ -195,12 +196,146 @@ class PublisherTest(unittest.TestCase):
             self.assertEqual(self.git('rev-parse', f"{member['merge']}:{row['path']}"), row['blob'])
             before = member['merge']
 
+    def test_growing_group_reuses_only_positive_checks_for_identical_inputs(self):
+        validated = set()
+
+        def selected(rows, missing=None):
+            with TemporaryDirectory(dir=self.root) as directory:
+                result = writer.prepare(self.repo, self.github, self.tips, rows,
+                                        lambda members: self.read(members, missing), lambda _: True,
+                                        {}, Path(directory), validated_inputs=validated)
+            return [row['pr'] for row in result[1]] if result else []
+
+        with patch.object(writer, 'inputs_match', wraps=writer.inputs_match) as checks:
+            self.assertEqual(selected(self.rows[:1]), [1])
+            self.assertEqual(selected(self.rows), [1, 2, 3])
+            self.assertEqual(checks.call_count, 3)
+            self.assertEqual(selected(self.rows, missing=2), [1, 3])
+            self.assertEqual(checks.call_count, 3)
+            changed = dict(self.rows[0], blob='a' * 40)
+            self.assertEqual(selected([changed, self.rows[2]]), [3])
+            self.assertEqual(selected([changed, self.rows[2]]), [3])
+            self.assertEqual(checks.call_count, 5)
+            self.git('commit', '--allow-empty', '-qm', 'move main')
+            self.tips[writer.MAIN] = self.main = self.git('rev-parse', 'HEAD')
+            self.assertEqual(selected(self.rows), [1, 2, 3])
+            self.assertEqual(checks.call_count, 8)
+
+    def test_fetches_only_missing_commits_and_keeps_exact_heads(self):
+        self.setup_handoff()
+        cold = self.root / 'cold'
+        writer.git(self.root, 'clone', '-q', '--depth=1', '--single-branch', self.remote.as_uri(), cold)
+        with patch.object(writer, 'fetch_refs', wraps=writer.fetch_refs) as fetch:
+            self.assertEqual(writer.checkout_inputs(cold, self.tips, self.rows[:2]), self.rows[:2])
+            self.assertEqual(fetch.call_count, 1)
+            self.assertEqual(writer.checkout_inputs(cold, self.tips, self.rows[:2]), self.rows[:2])
+            self.assertEqual(fetch.call_count, 1)
+            # The remaining advertised PR branch moved since the review.
+            self.git('push', '-q', '--force', 'origin', f"{self.rows[0]['head']}:refs/pull/3/head")
+            self.assertEqual(writer.checkout_inputs(cold, self.tips, self.rows), self.rows[:2])
+            self.assertEqual(fetch.call_count, 2)
+
+    def test_interrupted_shallow_fetch_can_retry(self):
+        cold = self.root / 'cold'
+        writer.git(self.root, 'clone', '-q', '--depth=1', self.remote.as_uri(), cold)
+        self.git('commit', '--allow-empty', '-qm', 'advance main')
+        self.git('push', '-q', 'origin', 'HEAD:refs/heads/main')
+        # Stall the real server during pack transfer, after the client locks
+        # its shallow file. Bound the fixture even if a broken client orphans it.
+        hook = self.root / 'wait-test-pack'
+        hook.write_text("""#!/bin/sh
+count=0
+while test ! -e "$FETCH_RESUME" && test "$count" -lt 100; do
+    if test -f "$FETCH_LOCK"; then touch "$FETCH_OBSERVED"; fi
+    count=$((count + 1))
+    sleep 0.1
+done
+exec "$@"
+""")
+        hook.chmod(0o755)
+        writer.git(cold, 'config', 'remote.origin.uploadpack',
+                   'git -c uploadpack.packObjectsHook=wait-test-pack upload-pack')
+        lock = cold / '.git/shallow.lock'
+        observed, resume = self.root / 'observed', self.root / 'resume'
+        with patch.dict(os.environ, PATH=str(self.root) + os.pathsep + os.environ['PATH'],
+                        FETCH_LOCK=str(lock), FETCH_OBSERVED=str(observed), FETCH_RESUME=str(resume)):
+            try:
+                with self.assertRaises(subprocess.TimeoutExpired):
+                    writer.fetch_refs(cold, [writer.MAIN], timeout=3)
+            finally:
+                resume.touch()
+            self.assertTrue(observed.exists())
+            self.assertFalse(lock.exists())
+            writer.fetch_refs(cold, [writer.MAIN])
+            self.assertEqual(writer.git(cold, 'cat-file', '-t', self.git('rev-parse', 'HEAD')), 'commit')
+
+    def test_locked_checkout_stops_admission_and_returns_unstaged_reviews(self):
+        private, order, deadline = self.setup_handoff()
+        lock = private / '.git/shallow.lock'
+        lock.write_text('owned by previous fetch\n')
+        with self.assertRaises(subprocess.CalledProcessError):
+            writer.fetch_refs(private, [writer.MAIN])
+        grant = self.root / 'writer-publisher-ready'
+        grant.write_text(str(deadline))
+        publisher = writer.Publisher(self.root, order, private, self.github, deadline,
+                                     self.root / 'main.lock', self.read, lambda: True, None)
+        with (patch.object(writer, 'store', return_value='t'),
+              patch.object(writer, 'current_plan', return_value=None),
+              patch.object(writer, 'waiting', return_value=self.rows),
+              patch.object(writer, 'return_to_review') as returned):
+            self.assertTrue(writer.replace_locked_checkout(self.root, private, deadline))
+            self.assertFalse(grant.exists())
+            self.assertFalse(writer.replace_locked_checkout(self.root, private, deadline))
+            publisher.tick()
+            returned.assert_called_once_with(self.root, self.rows)
+        self.assertEqual(lock.read_text(), 'owned by previous fetch\n')
+        self.assertEqual(writer.remote_tips(private), self.tips)
+
+    def test_locked_checkout_keeps_a_staged_push_fenced_after_expiry(self):
+        private, _, _ = self.setup_handoff()
+        (private / '.git/shallow.lock').touch()
+        with (patch.object(writer, 'store', return_value='t'),
+              patch.object(writer, 'current_plan', return_value={'main_after': self.main})):
+            self.assertTrue(writer.replace_locked_checkout(self.root, private, 0))
+        self.assertTrue((self.root / 'writer-block-main').exists())
+
+    def test_index_lock_before_the_first_push_closes_admission(self):
+        private, _, deadline = self.setup_handoff()
+        grant = self.root / 'writer-publisher-ready'
+        grant.write_text(str(deadline))
+        lock = private / '.git/index.lock'
+        lock.touch()
+        with (patch.object(writer, 'store', return_value='t'),
+              patch.object(writer, 'current_plan', return_value=None)):
+            self.assertTrue(writer.replace_locked_checkout(self.root, private, deadline))
+            self.assertFalse(writer.replace_locked_checkout(self.root, private, deadline))
+        self.assertFalse(grant.exists())
+        self.assertTrue(lock.exists())
+        self.assertEqual(writer.remote_tips(private), self.tips)
+
     def test_unknown_older_turn_and_diff_cannot_authorize_a_plan(self):
         self.assertIsNone(writer.prepare(self.repo, self.github, self.tips, self.rows, self.read,
                                          lambda row: False, {}, self.root))
         (self.repo / 'data/catalog.json').write_text('{}')
         with self.assertRaisesRegex(ValueError, 'clean checkout'):
             self.prepare()
+
+    def test_one_hour_control_obeys_merge_expiry_order_and_runner_deadline(self):
+        _, _, deadline = self.setup_handoff()
+        shared = self.root / 'base/.github'
+        flag = shared / 'merger-dedicated-writer'
+        flag.write_text('use 16 pr-37 32\n')
+        cache = self.root / 'writer-pr-37.until'
+        self.assertIsNone(writer.control(self.root, deadline))
+        cache.write_text(f'{deadline + 60}\n')
+        self.assertEqual(writer.control(self.root, deadline - 10), (32, deadline - 10))
+        self.assertEqual(writer.control(self.root, deadline + 90), (32, deadline))
+        cache.write_text(f'{deadline - 30}\n')
+        self.assertEqual(writer.control(self.root, deadline), (32, deadline - 30))
+        with patch.object(writer.time, 'time', return_value=deadline - 30):
+            self.assertIsNone(writer.control(self.root, deadline))
+        flag.unlink()
+        self.assertIsNone(writer.control(self.root, deadline))
 
     def test_disabling_git_writer_stops_durable_admission_and_publication(self):
         _, _, deadline = self.setup_handoff()
@@ -238,7 +373,7 @@ class PublisherTest(unittest.TestCase):
 
     def test_scan_fills_past_blocked_files_and_preserves_first_sibling(self):
         rows = [dict(pr=n, head=f'{n:040x}', path=f'proofs/{n}.lean') for n in range(1, 66)]
-        blocked = [(0, row['path']) for row in rows[:31]]
+        blocked = [WriterTurn(0, row['path']) for row in rows[:31]]
         deferred = {writer.Revision(rows[31]['pr'], rows[31]['head'])}
         rows.insert(32, dict(pr=100, head='a' * 40, path=rows[31]['path']))
         self.assertEqual(writer.scan_candidates(rows, 32, blocked, deferred),
@@ -248,6 +383,51 @@ class PublisherTest(unittest.TestCase):
         with patch.object(writer, 'SCAN_LIMIT', 35):
             self.assertEqual(writer.scan_candidates(rows, 32, blocked, deferred),
                              (rows[33:35], 35, 32, 'scan-limit'))
+
+    def test_unknown_older_reviews_only_reserve_files_their_exact_heads_can_contain(self):
+        _, order, _ = self.setup_handoff()
+        prior = self.rows[0]
+        journal = self.root / 'review-rows'
+        row = f"51\t{prior['head']}\t1\turl\ttime\tsuccess\tlegacy"
+        (journal / '51.1').write_text(row + '\n')
+        lease = order / '0001.lock'
+        lease.touch()
+        Path(str(lease) + '.row').write_text('51.1\n')
+        lookup = {}
+        def read(repo, pairs):
+            self.assertEqual(repo, self.github)
+            return {(head, path): bool(self.git('ls-tree', head, '--', path)) for head, path in pairs}
+        for source in ('live', 'saved'):
+            turns = writer.writer_blockers(self.root, order, [])
+            self.assertEqual(turns, [WriterTurn(0, '', '51.1', prior['head'], source)])
+            self.assertFalse(writer.writer_turn_clear(turns, 12, self.rows[1]['path']))
+            writer.writer_paths.refresh(self.github, turns, self.rows, lookup, read)
+            trace = []
+            selected, _, blocked, _ = writer.scan_candidates(self.rows, 32, turns, set(), lookup, trace)
+            self.assertEqual(selected, self.rows[1:])
+            self.assertEqual(blocked, 1)
+            self.assertTrue(all(r['before']['key'] == '51.1' for r in trace))
+            self.assertEqual([r['result'] for r in trace], ['order', 'selected', 'selected'])
+            self.assertFalse(writer.writer_turn_clear(turns, 12, prior['path'], lookup))
+            lease.unlink(missing_ok=True)
+        pending = [dict(queue_row=row)]
+        self.assertEqual(writer.writer_blockers(self.root, order, pending), [])
+        # A new predecessor appearing at the final locked check cannot reuse evidence for an older head.
+        self.assertFalse(writer.writer_turn_clear([WriterTurn(0, '', '52.1', self.rows[2]['head'])],
+                                                  12, self.rows[1]['path'], lookup))
+
+    def test_absence_needs_the_requested_repository_commit_and_an_explicit_path_response(self):
+        head, path = self.rows[0]['head'], self.rows[1]['path']
+        head_data = {'__typename': 'Commit', 'oid': head}
+        data = dict(nameWithOwner=self.github, h0=head_data, f0=None)
+        parse = lambda response: writer.writer_paths.parse_files(self.github, [(head, path)], {head:'h0'}, response)
+        self.assertEqual(parse({'data': {'repository': data}}), {(head,path):False})
+        for invalid in (dict(data,nameWithOwner='other/repo'), dict(data,h0=None),
+                        dict(data,h0={'__typename':'Commit','oid':'0'*40}), dict(data,f0={}),
+                        {k:v for k,v in data.items() if k!='f0'}):
+            self.assertEqual(parse({'data':{'repository':invalid}}), {})
+        self.assertEqual(parse({'data':{'repository':data},'errors':[{'type':'RATE_LIMITED'}]}), {})
+        self.assertEqual(parse({'data':{'repository':dict(data,f0={'oid':'a'*40})}}), {(head,path):True})
 
     def test_failed_final_members_leave_other_files_publishable(self):
         private, order, deadline = self.setup_handoff()
@@ -290,8 +470,8 @@ class PublisherTest(unittest.TestCase):
             writer.git(private, *args)
             raise subprocess.TimeoutExpired('git push', 35)
 
-        def publisher(send):
-            return writer.Publisher(self.root, order, private, self.github, deadline, self.root / 'main.lock',
+        def publisher(send, checkout=private):
+            return writer.Publisher(self.root, order, checkout, self.github, deadline, self.root / 'main.lock',
                                     self.read, lambda: True, send)
 
         original = publisher(transport)
@@ -316,7 +496,15 @@ class PublisherTest(unittest.TestCase):
 
         # The successor inspects the actual Git receipts before permitting a
         # second attempt or any ordinary writer to reuse the cooldown.
-        successor = publisher(lambda *_: self.fail('recovery opened transport'))
+        lock = private / '.git/index.lock'
+        lock.touch()
+        with self.assertRaises(subprocess.CalledProcessError):
+            writer.git(private, 'switch', '--quiet', '--detach', self.main)
+        self.assertTrue(writer.replace_locked_checkout(self.root, private, deadline))
+        self.assertTrue(lock.exists())
+        replacement = self.root / 'replacement/base'
+        shutil.copytree(self.repo, replacement)
+        successor = publisher(lambda *_: self.fail('recovery opened transport'), replacement)
         successor.tick()
         self.assertIsNone(writer.current_plan())
         self.assertEqual(real_store('SELECT merger_handoff.cooled_down();'), 'f')

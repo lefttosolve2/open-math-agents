@@ -59,7 +59,6 @@ theorem ruler_upper {k : ℕ} (hk : 0 < k) (p t : ℕ) :
       (j : ℝ) * ((t : ℝ) / p) := by push_cast; ring
   simpa only [gap, he] using hd
 
-/-- Circular distance in integer residue units. -/
 theorem disproof : ¬ PolynomialSeparationEstimate := by
   intro h
   obtain ⟨N, hN⟩ := h 1 (by decide)
@@ -96,4 +95,3 @@ end MO377052
 
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_377052.main) :=
   MO377052.disproof
-
