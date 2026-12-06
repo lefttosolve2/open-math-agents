@@ -1,0 +1,23 @@
+{
+  "id": "universal-saw-torus-susceptibility-profile",
+  "title": "Does self-avoiding walk on a high-dimensional torus have the conjectured susceptibility profile?",
+  "statement": "Fix an integer $d>4$ and $0<\\beta\\leq1$. On $\\mathbb Z^d$ or the discrete torus $T_r=(\\mathbb Z/r\\mathbb Z)^d$, $r\\geq3$, take nearest-neighbor walks starting at $0$ with steps in $\\{\\pm e_i:1\\leq i\\leq d\\}$. Give a walk $\\omega=(\\omega_0,\\ldots,\\omega_n)$ weight $(1-\\beta)^{J(\\omega)}$, where $J(\\omega)=\\#\\{(i,j):0\\leq i\\lt j\\leq n,\\ \\omega_i=\\omega_j\\}$. At $\\beta=1$, interpret $0^0=1$. Let $c_n$ and $c_{n,r}$ be the sums of the weights of all $n$-step walks on the lattice and torus respectively, over all endpoints.\n\nSet $z_c=1/\\mu$, where $\\mu=\\lim_{n\\to\\infty}c_n^{1/n}$, and define the torus susceptibility $\\chi_r(z)=\\sum_{n\\geq0}c_{n,r}z^n$. Write $V=r^d$. For $s\\in\\mathbb R$ define\n$$I_1(s)=\\int_0^\\infty t\\exp(-t^4/4-st^2/2)\\,dt.$$\n\nFor each $d$ and $\\beta$ in the stated range, do there exist constants $a,b>0$ that are independent of $s$ and $r$ such that for every $s\\in\\mathbb R$,\n$$\\lim_{r\\to\\infty} V^{-1/2}\\chi_r\\!\\left(z_c(1-a s V^{-1/2})\\right)=b I_1(s)?$$",
+  "why_open": "Emmanuel Michta and Gordon Slade, *Weakly self-avoiding walk on a high-dimensional torus*, Conjecture 1.6, gives “the universal profile for the susceptibility in the scaling window” in Eq. (1.36). I propose the susceptibility equation in that conjecture, using $\\lambda_1=-a$ so that positive $s$ shifts the fugacity below $z_c$. https://arxiv.org/html/2107.14170v2#S1.Thmtheorem6\n\nTheorem 1.4 gives bounds on the dilute side for weak repulsion. Liu and Slade's *Critical scaling profile for trees and connected subgraphs on the complete graph*, the discussion following Eqs. (1.25)–(1.26), still describes the torus susceptibility profile as conjectural. https://doi.org/10.4153/S0008439525100763",
+  "references": [
+    "https://arxiv.org/html/2107.14170v2#S1.Thmtheorem6",
+    "https://doi.org/10.2140/pmp.2023.4.331",
+    "https://doi.org/10.4153/S0008439525100763"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Provide a Lean 4 proof or disproof of the stated limit for the indicated range of dimensions and repulsion strengths. The partition functions are finite sums over words of signed coordinate directions. The target uses the positive infinite-lattice growth limit, real power series on each torus, the real integral defining the profile, and convergence along integer side lengths.",
+  "authors": [
+    "Emmanuel Michta",
+    "Gordon Slade"
+  ],
+  "year": 2023,
+  "proposer": "rpinho"
+}
