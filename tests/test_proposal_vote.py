@@ -258,5 +258,22 @@ class Qualifies(unittest.TestCase):
             self.assertFalse(self.check(FakeVoter(merges=[day(2), day(1)]))[0])
 
 
+class TrustedProposers(unittest.TestCase):
+    """A listed proposer adds and verifies their own problem proposal; nothing else changes."""
+
+    def test_listed_author_needs_no_outside_approval_for_a_problem_proposal_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "trusted-proposers")
+            with mock.patch.object(pv, "TRUSTED_PROPOSERS_PATH", path), mock.patch.object(pv, "_proposers", None):
+                self.assertEqual(pv.approvals_needed("proposal", "Prof-Example"), pv.APPROVALS, "missing file: nobody listed")
+            with open(path, "w", encoding="utf-8") as f:
+                f.write("# vouched for by the maintainers\n@Prof-Example  # Warwick\n")
+            with mock.patch.object(pv, "TRUSTED_PROPOSERS_PATH", path), mock.patch.object(pv, "_proposers", None):
+                self.assertEqual(pv.approvals_needed("proposal", "prof-example"), 0)
+                self.assertEqual(pv.approvals_needed("proposal", "someone-else"), pv.APPROVALS)
+                self.assertEqual(pv.approvals_needed("physics", "prof-example"), pv.APPROVALS)
+                self.assertEqual(pv.approvals_needed("writeup", "prof-example"), pv.APPROVALS)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
