@@ -134,53 +134,29 @@ theorem card_R (N : ℕ) (hN : 0 < N) : (R N).card = ((Nat.divisors N).filter Od
     obtain ⟨⟨⟨q, hq⟩, -⟩, hodd⟩ := ho
     exact (psi_spec N o q hq (Nat.odd_iff.mp hodd) hN).2.2
 
-/-- parity of a finite set under an involution -/
-theorem card_mod_two_invol {α : Type*} [DecidableEq α] (f : α → α) :
-    ∀ n (s : Finset α), s.card = n → (∀ x ∈ s, f x ∈ s) → (∀ x ∈ s, f (f x) = x) →
-      s.card % 2 = (s.filter (fun x => f x = x)).card % 2 := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro s hs hmap hinv
-    by_cases hex : ∃ x ∈ s, f x ≠ x
-    · obtain ⟨x, hx, hfx⟩ := hex
-      have hfxs : f x ∈ s.erase x := mem_erase.mpr ⟨hfx, hmap x hx⟩
-      set s' := (s.erase x).erase (f x) with hs'
-      have hc : s'.card + 2 = s.card := by
-        rw [hs', card_erase_of_mem hfxs, card_erase_of_mem hx]
-        have : 2 ≤ s.card := by
-          have h1 : 0 < (s.erase x).card := card_pos.mpr ⟨_, hfxs⟩
-          rw [card_erase_of_mem hx] at h1; omega
-        omega
-      have hmem : ∀ y, y ∈ s' ↔ y ∈ s ∧ y ≠ x ∧ y ≠ f x := by
-        intro y; rw [hs', mem_erase, mem_erase]; tauto
-      have hmap' : ∀ y ∈ s', f y ∈ s' := by
-        intro y hy
-        rw [hmem] at hy ⊢
-        obtain ⟨hy1, hy2, hy3⟩ := hy
-        refine ⟨hmap y hy1, ?_, ?_⟩
-        · intro h; apply hy3; rw [← h, hinv y hy1]
-        · intro h; apply hy2; rw [← hinv y hy1, h, hinv x hx]
-      have hinv' : ∀ y ∈ s', f (f y) = y := fun y hy => hinv y ((hmem y).mp hy).1
-      have ih' := ih s'.card (by omega) s' rfl hmap' hinv'
-      have hfilt : s.filter (fun y => f y = y) = s'.filter (fun y => f y = y) := by
-        ext y
-        simp only [mem_filter]
-        rw [hmem]
-        constructor
-        · rintro ⟨hy, hfy⟩
-          refine ⟨⟨hy, ?_, ?_⟩, hfy⟩
-          · intro h; rw [h] at hfy; exact hfx hfy
-          · intro h; rw [h, hinv x hx] at hfy; exact hfx hfy.symm
-        · rintro ⟨⟨hy, -, -⟩, hfy⟩; exact ⟨hy, hfy⟩
-      rw [hfilt, ← ih', ← hc]
-      omega
-    · push Not at hex
-      rw [filter_true_of_mem hex]
+theorem card_mod_two_invol {α : Type*} [DecidableEq α] (f : α → α)
+    (s : Finset α) (hmap : ∀ x ∈ s, f x ∈ s) (hinv : ∀ x ∈ s, f (f x) = x) :
+    s.card % 2 = (s.filter (fun x => f x = x)).card % 2 := by
+  classical
+  let g : Function.End ↥s := fun x => ⟨f x, hmap x x.2⟩
+  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hg : g ^ 2 ^ 1 = 1 := by
+    simp only [pow_one, pow_two]
+    exact funext fun x => Subtype.ext (hinv x x.2)
+  have h := Equiv.Perm.card_fixedPoints_modEq hg
+  rw [Fintype.card_coe] at h
+  have hc : Fintype.card g.fixedPoints = (s.filter (fun x => f x = x)).card := by
+    rw [← Fintype.card_coe]
+    exact Fintype.card_congr
+      { toFun := fun x => ⟨x.1, mem_filter.mpr ⟨x.1.2, congrArg Subtype.val x.2⟩⟩
+        invFun := fun x => ⟨⟨x, (mem_filter.mp x.2).1⟩, Subtype.ext (mem_filter.mp x.2).2⟩
+        left_inv := fun _ => rfl
+        right_inv := fun _ => rfl }
+  simpa only [hc, Nat.ModEq] using h
 
 theorem card_divisors_mod_two (m : ℕ) (hm : 0 < m) :
     (Nat.divisors m).card % 2 = if IsSquare m then 1 else 0 := by
-  rw [card_mod_two_invol (fun d => m / d) _ (Nat.divisors m) rfl]
+  rw [card_mod_two_invol (fun d => m / d) (Nat.divisors m)]
   · split_ifs with hsq
     · obtain ⟨t, rfl⟩ := hsq
       have ht : 0 < t := by
@@ -278,15 +254,9 @@ theorem not_twice_sq_and_tri (N : ℕ) (hN : 0 < N) (s k : ℕ) (hs : N = 2 * s 
   have hs0 : s = 0 := by nlinarith
   subst hs0; simp at hs; omega
 
-theorem T_inj {a k : ℕ} (h : a * (a + 1) = k * (k + 1)) : a = k := by
-  rcases Nat.lt_trichotomy a k with hl | hl | hl
-  · exfalso
-    have : a * (a + 1) < k * (k + 1) := Nat.mul_lt_mul'' hl (by omega)
-    omega
-  · exact hl
-  · exfalso
-    have : k * (k + 1) < a * (a + 1) := Nat.mul_lt_mul'' hl (by omega)
-    omega
+theorem T_inj {a k : ℕ} (h : a * (a + 1) = k * (k + 1)) : a = k :=
+  (show StrictMono (fun n : ℕ => n * (n + 1)) from
+    fun _ _ hlt => Nat.mul_lt_mul'' hlt (by omega)).injective h
 
 open Classical in
 theorem ways_eq (N : ℕ) (hN : 0 < N) :
