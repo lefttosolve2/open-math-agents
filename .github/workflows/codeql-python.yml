@@ -23,12 +23,32 @@ permissions:
   contents: read
   security-events: write
 
+concurrency:
+  group: codeql-python-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze:
     name: Analyze (python)
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
+        with:
+          # proofs/, statements/ and reductions/ hold 110k of the repository's
+          # 111k files and no Python; checking them out only slows the scan.
+          sparse-checkout: |
+            .github
+            app
+            components
+            lib
+            public
+            scripts
+            supabase
+            tests
+            tools
+            types
+            worker
       - uses: github/codeql-action/init@v4
         with:
           languages: python

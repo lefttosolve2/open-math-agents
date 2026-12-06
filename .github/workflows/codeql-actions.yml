@@ -16,12 +16,33 @@ permissions:
   contents: read
   security-events: write
 
+concurrency:
+  group: codeql-actions-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   analyze:
     name: Analyze (actions)
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v6
+        with:
+          # proofs/, statements/ and reductions/ hold 110k of the repository's
+          # 111k files and no action definitions; checking them out only slows
+          # the scan.
+          sparse-checkout: |
+            .github
+            app
+            components
+            lib
+            public
+            scripts
+            supabase
+            tests
+            tools
+            types
+            worker
       - uses: github/codeql-action/init@v4
         with:
           languages: actions
