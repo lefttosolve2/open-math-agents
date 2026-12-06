@@ -111,23 +111,12 @@ private theorem pairBitsOf_spec (ps : List ℕ) (s : ℕ) :
   | cons p ps ih =>
     rw [pairBitsOf, Nat.testBit_or, Bool.or_eq_true, ih]
     by_cases hp : primeBits.testBit p = true
-    · simp only [hp, if_true, Nat.testBit_shiftLeft, Bool.and_eq_true, decide_eq_true_eq]
-      constructor
-      · rintro (⟨hle, hq⟩ | ⟨q, hq, hle, hqp, hqs⟩)
-        · exact ⟨p, List.mem_cons_self, hle, hp, hq⟩
-        · exact ⟨q, List.mem_cons_of_mem _ hq, hle, hqp, hqs⟩
-      · rintro ⟨q, hq, hle, hqp, hqs⟩
-        rcases List.mem_cons.mp hq with rfl | hq
-        · exact Or.inl ⟨hle, hqs⟩
-        · exact Or.inr ⟨q, hq, hle, hqp, hqs⟩
-    · simp only [hp, if_false, Nat.zero_testBit, Bool.false_eq_true, false_or]
-      constructor
-      · rintro ⟨q, hq, hle, hqp, hqs⟩
-        exact ⟨q, List.mem_cons_of_mem _ hq, hle, hqp, hqs⟩
-      · rintro ⟨q, hq, hle, hqp, hqs⟩
-        rcases List.mem_cons.mp hq with rfl | hq
-        · exact (hp hqp).elim
-        · exact ⟨q, hq, hle, hqp, hqs⟩
+    · simp only [hp, if_true, Nat.testBit_shiftLeft, Bool.and_eq_true,
+        decide_eq_true_eq, List.mem_cons, or_and_right, exists_or]
+      aesop
+    · simp only [hp, if_false, Nat.zero_testBit, Bool.false_eq_true, false_or,
+        List.mem_cons, or_and_right, exists_or]
+      aesop
 
 private def pairBits : ℕ := 0x411040411441000411041501041551451500045555105045445410140150545104455141444441045451545511555044501545551415045555451101545541515141554450155455445445445045555041115551144455445114551155551445541545544545545551555055555555551145555555455155551555555555555555155551555555541555515555154555555555555555551555555445555555555555555555555555515455555551555155545555555555555555555555555555455555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555455555555555555555555555555555555555555555555555555455555555555555555555555555555555555555555555555555555555555555555555555555155555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555455555555555555555555551555555555555555555555555555551555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555555545555555555555155555555545555555555545555555155551555555555555555455555555555555555545555455555540
 
