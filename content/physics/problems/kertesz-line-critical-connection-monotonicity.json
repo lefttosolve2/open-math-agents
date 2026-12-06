@@ -1,0 +1,21 @@
+{
+  "id": "kertesz-line-critical-connection-monotonicity",
+  "title": "Does the critical connection probability decrease along the Kertész line?",
+  "statement": "Fix an integer $d\\ge2$ and real $q>1$. For $p\\in[0,1]$ and $t\\in[0,1)$, use the Fortuin–Kasteleyn random-cluster model on the axial nearest-neighbor lattice $\\mathbb Z^d$, with bond parameters $p$ on lattice edges and $t$ on edges from each lattice site to one ghost vertex $g$. On $B_m=[-m,m]^d\\cap\\mathbb Z^d$ together with $g$, retain all induced edges. Wire the sites of the outer boundary of $B_m$ and $g$ into one vertex for counting components. The probability of an edge set $A$ is proportional to $q^{k_m(A)}\\prod_{e\\in A}p_e\\prod_{e\\notin A}(1-p_e)$, where $k_m(A)$ counts all components of the open graph after wiring, including isolated vertices, and $p_e=p$ or $t$ according to the edge type.\n\nFor $m\\ge r\\ge1$, let $F_{m,r}(p,q,t)$ be the probability that $0$ reaches a site of $\\partial B_r$ along open lattice edges, using the original endpoints of each edge. Define $\\theta_d(p,q,t)=\\inf_{r\\ge1}\\inf_{m\\ge r}F_{m,r}(p,q,t)$ and $p_c(d,q,t)=\\inf\\{p\\in[0,1]:\\theta_d(p,q,t)>0\\}$. Is $t\\mapsto\\theta_d(p_c(d,q,t),q,t)$ nonincreasing on $[0,1)$ for every such $d,q$?",
+  "why_open": "Hansen and Klausen's Conjecture 6.2 asks whether the wired connection probability evaluated at the critical bond parameter “is decreasing” as the external field increases. Theorem 1.1 proves monotonicity of the location of the line. The conjecture concerns the connection probability on that line. I use the ghost-edge parameter $t=1-\\exp[-qh/(q-1)]$, which is a strictly increasing reparametrization of the field for fixed $q>1$. At $q=1$ the inner edges are independent of $t$.",
+  "references": [
+    "https://arxiv.org/html/2206.07033#S6.Thmtheorem2.2"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 with Mathlib. Represent configurations by finite edge sets, count components using the equivalence classes of wired reachability, and sum normalized weights over the origin-to-shell event defined on the original lattice edges. Use real infima for the two indexed infima and the critical parameter. Check the stated inequality for every pair of ordered ghost parameters or a proof of its negation.",
+  "authors": [
+    "Ulrik Thinggaard Hansen",
+    "Frederik Ravn Klausen"
+  ],
+  "year": 2023,
+  "proposer": "rpinho"
+}
