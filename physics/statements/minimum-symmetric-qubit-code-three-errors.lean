@@ -7,6 +7,7 @@ import Mathlib.Order.Bounds.Defs
 The three-error case of the minimum block length conjecture for permutation-invariant
 qubit codes (Bond, Minář, Ozols, Safavi-Naini and Visnevskyi, Conjecture 3.1).
 The computational basis is indexed by bit strings, with false denoting zero.
+The phase in a Pauli matrix element is evaluated on the input basis ket.
 -/
 
 namespace OMA.Physics.minimum_symmetric_qubit_code_three_errors
