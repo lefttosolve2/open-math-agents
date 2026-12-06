@@ -1,0 +1,34 @@
+02:50:56 base gc: 537 MB, 85610 MB free
+02:51:10 budget (App token, limit 15000): core 14334, graphql 9835, queue 68, busy ?/47
+02:51:10 review disk: 84654 MB free, checkout budget 47
+dedicated writer credits: 0/0 acknowledged
+02:51:22 restart: draining 0 slots (0 reviews, 0 checkout copies), at most 1200 s
+02:51:36 restart: exec new version
+02:51:41 pending: incomplete GitHub listing, retaining published snapshot
+02:51:42 budget (App token, limit 15000): core 14274, graphql 9827, queue 68, busy ?/45
+02:51:42 review disk: 82319 MB free, checkout budget 45
+dedicated writer credits: 0/0 acknowledged
+02:51:47 merger: prepared sparse checkout for slot 1
+02:51:52 merger: prepared sparse checkout for slot 2
+02:51:56 budget (App token, limit 15000): core 14237, graphql 9824, queue 18, busy 2/45
+02:51:56 review disk: 78767 MB free, checkout budget 45
+02:51:56 budget pace: 158 calls/min, 27 min to reset, slots allowed 16
+02:51:57 merger: prepared sparse checkout for slot 3
+dedicated writer credits: 0/0 acknowledged
+02:52:03 merger: prepared sparse checkout for slot 4
+02:52:09 merger: prepared sparse checkout for slot 5
+02:52:11 budget (App token, limit 15000): core 14208, graphql 9820, queue 16, busy 5/45
+02:52:11 review disk: 75450 MB free, checkout budget 45
+02:52:11 budget pace: 144 calls/min, 26 min to reset, slots allowed 16
+02:52:14 merger: prepared sparse checkout for slot 6
+02:52:19 merger: prepared sparse checkout for slot 7
+dedicated writer credits: 0/0 acknowledged
+02:52:25 merger: prepared sparse checkout for slot 8
+02:52:27 budget (App token, limit 15000): core 14190, graphql 9813, queue 16, busy 8/45
+02:52:27 review disk: 72063 MB free, checkout budget 45
+02:52:27 budget pace: 118 calls/min, 26 min to reset, slots allowed 16
+02:52:39 merger: prepared sparse checkout for slot 9
+02:52:42 budget (App token, limit 15000): core 14182, graphql 9808, queue 16, busy 9/45
+02:52:42 review disk: 70734 MB free, checkout budget 45
+02:52:42 budget pace: 89 calls/min, 26 min to reset, slots allowed 16
+dedicated writer credits: 0/0 acknowledged

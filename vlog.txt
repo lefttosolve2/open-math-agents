@@ -1,0 +1,6 @@
+02:51:43 queue: 61 runs still held for a flagged statement (nothing changed on main since their hold), not dispatched
+02:51:47 queue: 5 runs still held for a flagged statement (nothing changed on main since their hold), not dispatched
+02:51:48 row b99430-e7cc7fbd0e4e.3: batch verdict not on this runner yet, kept for a retry
+02:51:49 row b108425-bf2ef179cd6d.3: batch verdict not on this runner yet, kept for a retry
+02:51:50 row b163297-839e39a5b2c0.3: batch verdict not on this runner yet, kept for a retry
+02:52:39 #161637 run b161637-5c5f15f37bb4.3: held (tools/merger_hold.txt), review slot left available
