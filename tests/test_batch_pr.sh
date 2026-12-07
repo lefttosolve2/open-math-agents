@@ -87,6 +87,17 @@ EOF
   if [[ -n ${FRESH:-} ]]; then echo "proof of fresh" > "$fx/seed/proofs/fresh.lean"; fi
   if [[ -n ${WITH_ODD:-} ]]; then echo "odd" > "$fx/seed/notes@x|y.md"; fi
   if [[ -n ${WITH_REDUCTION:-} ]]; then echo "r" > "$fx/seed/reductions/s2.R1.lean"; echo "step" > "$fx/seed/proofs/s2.R1.H1.lean"; fi
+  if [[ -n ${WITH_NESTED_REDUCTION:-} ]]; then
+    echo "r1" > "$fx/seed/reductions/s2.R1.lean"
+    echo "r2" > "$fx/seed/reductions/s2.R1.H2.R1.lean"
+    echo "r3" > "$fx/seed/reductions/s2.R1.H2.R1.H2.R1.lean"
+    echo "p1" > "$fx/seed/proofs/s2.R1.H1.lean"
+    echo "p2" > "$fx/seed/proofs/s2.R1.H2.R1.H1.lean"
+    echo "p3" > "$fx/seed/proofs/s2.R1.H2.R1.H2.R1.H1.lean"
+    echo "sorry" > "$fx/seed/reductions/s2.R1.H1.R1.lean"
+    echo "r3-orphan" > "$fx/seed/reductions/s2.R1.H1.R1.H1.R1.lean"
+    echo "p2-orphan" > "$fx/seed/proofs/s2.R1.H1.R1.H1.lean"
+  fi
   git -C "$fx/seed" add -A && git -C "$fx/seed" commit -qm batch
   git -C "$fx/seed" push -q "file://$fx/origin.git" "HEAD:refs/pull/7/head"
   head=$(git -C "$fx/seed" rev-parse HEAD)
@@ -590,5 +601,40 @@ d=$(cat "$fx/site-main-deadline" 2>/dev/null)
 # (the site claim's map of the open batches: a short budget, the pass's own map having just read what it could)
 [[ $(cat "$fx/site-map-budget" 2>/dev/null) == "60 60" ]] || fail "site_batch.sh's map budget in the loop: $(cat "$fx/site-map-budget" 2>/dev/null)"
 rm -f "$fx/repo/tools/site_batch.sh"
+
+# 18. Nested reductions in one batch: reductions are checked and planned by depth (depth 1 -> 2 -> 3) so a chain of
+# reductions and all of their step proofs land in one commit even when child paths sort alphabetically before parents;
+# a rejected intermediate reduction still keeps its descendants out.
+WITH_NESTED_REDUCTION=1 setup
+run || fail "nested reductions: $(tail -5 "$fx/err")"
+tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+landed=$(git --git-dir="$fx/origin.git" diff --name-only "$tip^1" "$tip")
+for p in reductions/s2.R1.lean reductions/s2.R1.H2.R1.lean reductions/s2.R1.H2.R1.H2.R1.lean \
+         proofs/s2.R1.H1.lean proofs/s2.R1.H2.R1.H1.lean proofs/s2.R1.H2.R1.H2.R1.H1.lean; do
+  grep -qx "$p" <<< "$landed" || fail "nested reduction file did not land: $p (landed: $landed)"
+done
+for p in reductions/s2.R1.H1.R1.lean reductions/s2.R1.H1.R1.H1.R1.lean proofs/s2.R1.H1.R1.H1.lean; do
+  ! grep -qx "$p" <<< "$landed" || fail "broken nested reduction descendant landed: $p"
+done
+# 18b. If a nested reduction's root statement moves on main during checks, plan_landing drops the whole nested chain
+# in depth order (even though s2.R1.H2.R1.lean sorts alphabetically before s2.R1.lean).
+WITH_NESTED_REDUCTION=1 setup
+cat > "$fx/move_nested.sh" <<EOF
+#!/usr/bin/env bash
+d=\$(mktemp -d); git clone -q "file://$fx/origin.git" "\$d/c"
+echo "changed" > "\$d/c/statements/s2.lean"
+git -C "\$d/c" add -A && git -C "\$d/c" commit -qm "s2 changes" && git -C "\$d/c" push -q origin main
+rm -rf "\$d"
+EOF
+MOVE_MAIN_ON=reductions/s2.R1.lean MOVE_MAIN_SCRIPT="$fx/move_nested.sh" run || fail "nested move: $(tail -5 "$fx/err")"
+tip=$(git --git-dir="$fx/origin.git" rev-parse main)
+landed=$(git --git-dir="$fx/origin.git" diff --name-only "$tip^1" "$tip")
+for p in reductions/s2.R1.lean reductions/s2.R1.H2.R1.lean reductions/s2.R1.H2.R1.H2.R1.lean \
+         proofs/s2.R1.H1.lean proofs/s2.R1.H2.R1.H1.lean proofs/s2.R1.H2.R1.H2.R1.H1.lean; do
+  ! grep -qx "$p" <<< "$landed" || fail "moved-statement nested descendant landed: $p"
+done
+body=$(jq -r .body "$fx/comment.json")
+grep -qF '`reductions/s2.R1.H2.R1.lean` | rejected | its prerequisite reductions/s2.R1.lean in this batch was not merged' <<< "$body" || fail "nested depth-2 rejection reason missing"
+grep -qF '`reductions/s2.R1.H2.R1.H2.R1.lean` | rejected | its prerequisite reductions/s2.R1.H2.R1.lean in this batch was not merged' <<< "$body" || fail "nested depth-3 rejection reason missing"
 
 echo "batch pull requests: all checks passed"
