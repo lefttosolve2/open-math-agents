@@ -1,5 +1,8 @@
 import OMAStatements.S_oeis_a047877
 import Mathlib
+set_option maxHeartbeats 2000000 in
+section
+open Finset
 
 /-!
 # A047877: Wu's recurrence and generating function for half the antidiagonal sums of the
@@ -28,7 +31,6 @@ def f (i j : ℕ) : ℕ :=
   else if j ≤ i then (if i ≤ j ∧ i ≤ 2 then 4 else (i - j) + 2 * ((2 * j - i + 2) / 3))
   else (j - i) + 2 * ((2 * i - j + 2) / 3)
 
-set_option maxHeartbeats 2000000 in
 lemma f_symm (i j : ℕ) : f i j = f j i := by
   unfold f; split_ifs <;> omega
 
@@ -49,19 +51,15 @@ lemma km_mk {i j i' j' : ℕ}
   · left; constructor <;> omega
   · right; constructor <;> omega
 
-set_option maxHeartbeats 2000000 in
 lemma lip1 (i j : ℕ) : f (i + 1) (j + 2) ≤ f i j + 1 := by
   unfold f; split_ifs <;> omega
 
-set_option maxHeartbeats 2000000 in
 lemma lip2 (i j : ℕ) : f i j ≤ f (i + 1) (j + 2) + 1 := by
   unfold f; split_ifs <;> omega
 
-set_option maxHeartbeats 2000000 in
 lemma lip3 (i j : ℕ) : f (i + 1) j ≤ f i (j + 2) + 1 := by
   unfold f; split_ifs <;> omega
 
-set_option maxHeartbeats 2000000 in
 lemma lip4 (i j : ℕ) : f i (j + 2) ≤ f (i + 1) j + 1 := by
   unfold f; split_ifs <;> omega
 
@@ -101,11 +99,9 @@ lemma lower : ∀ (k : ℕ) (p : ℕ × ℕ), Reachable k p → f p.1 p.2 ≤ k
     have h2 := f_lip (i := q.1) (j := q.2) (i' := p.1) (j' := p.2) hm
     omega
 
-set_option maxHeartbeats 2000000 in
 lemma descentA (i j : ℕ) (h : 2 * j + 2 ≤ i) : f i (j + 1) + 1 = f (i + 2) j := by
   unfold f; split_ifs <;> omega
 
-set_option maxHeartbeats 2000000 in
 lemma descentB (i j : ℕ) (h : j ≤ i + 1) (h' : i < 2 * j + 4) (e1 : ¬(i = 1 ∧ j = 0))
     (e2 : ¬(i = 1 ∧ j = 1)) (e3 : ¬(i = 2 ∧ j = 2)) : f i j + 1 = f (i + 2) (j + 1) := by
   unfold f; split_ifs <;> omega
@@ -168,14 +164,8 @@ lemma T_eq (i j : ℕ) : T i j = f i j := by
   · exact Nat.sInf_le hmem
   · exact lower _ (i, j) (Nat.sInf_mem ⟨_, hmem⟩)
 
-/-- Controls: entries of A049604 (its rows 0, 3, 2, 3, 2, ... and 3, 4, 1, 2, 3, ...). -/
-lemma T_controls : T 0 0 = 0 ∧ T 0 1 = 3 ∧ T 0 2 = 2 ∧ T 0 3 = 3 ∧ T 0 4 = 2 ∧ T 1 0 = 3 ∧
-    T 1 1 = 4 ∧ T 1 2 = 1 ∧ T 1 3 = 2 ∧ T 2 2 = 4 ∧ T 3 3 = 2 ∧ T 4 4 = 4 := by
-  simp only [T_eq]
-  decide
-
 /-- The antidiagonal sums of `f`. -/
-def F (n : ℕ) : ℕ := ∑ i ∈ Finset.range (n + 1), f i (n - i)
+def F (n : ℕ) : ℕ := ∑ i ∈ range (n + 1), f i (n - i)
 
 lemma a_eq_F (n : ℕ) : a n = (1 / 2) * (F n : ℚ) := by
   simp only [a, F, T_eq, Nat.cast_sum]
@@ -184,43 +174,42 @@ lemma a_eq_F (n : ℕ) : a n = (1 / 2) * (F n : ℚ) := by
 def G (n i : ℕ) : ℕ := (n - 2 * i) - 2 * ((n - 3 * i) / 4)
 
 /-- The outer part of the antidiagonal sum. -/
-def L (n : ℕ) : ℕ := ∑ i ∈ Finset.range (n / 3 + 1), G n i
+def L (n : ℕ) : ℕ := ∑ i ∈ range (n / 3 + 1), G n i
 
 lemma split3 (h : ℕ → ℕ) (n m : ℕ) (hm : 2 * m + 1 ≤ n) :
-    ∑ i ∈ Finset.range (n + 1), h i =
-      ∑ i ∈ Finset.range (m + 1), h i + ∑ i ∈ Finset.Ico (m + 1) (n - m), h i +
-        ∑ i ∈ Finset.range (m + 1), h (n - i) := by
-  have h1 := Finset.sum_Ico_consecutive h (Nat.zero_le (m + 1)) (show m + 1 ≤ n - m by omega)
-  have h2 := Finset.sum_Ico_consecutive h (Nat.zero_le (n - m)) (show n - m ≤ n + 1 by omega)
-  have h3 := Finset.sum_Ico_reflect h 0 (show m + 1 ≤ n + 1 by omega)
+    ∑ i ∈ range (n + 1), h i =
+      ∑ i ∈ range (m + 1), h i + ∑ i ∈ Finset.Ico (m + 1) (n - m), h i +
+        ∑ i ∈ range (m + 1), h (n - i) := by
+  have h1 := sum_Ico_consecutive h (Nat.zero_le (m + 1)) (show m + 1 ≤ n - m by omega)
+  have h2 := sum_Ico_consecutive h (Nat.zero_le (n - m)) (show n - m ≤ n + 1 by omega)
+  have h3 := sum_Ico_reflect h 0 (show m + 1 ≤ n + 1 by omega)
   have e : n + 1 - (m + 1) = n - m := by omega
   rw [e, Nat.sub_zero] at h3
-  rw [Finset.range_eq_Ico, Finset.range_eq_Ico, ← h2, ← h1, h3]
+  rw [range_eq_Ico, range_eq_Ico, ← h2, ← h1, h3]
 
-set_option maxHeartbeats 2000000 in
 lemma F_eq (n : ℕ) (hn : 5 ≤ n) :
     F n = 2 * L n + (n - 2 * (n / 3) - 1) * (n - 2 * (n / 3)) := by
   have hs := split3 (fun i => f i (n - i)) n (n / 3) (by omega)
   beta_reduce at hs
-  have hL : ∑ i ∈ Finset.range (n / 3 + 1), f i (n - i) =
-      ∑ i ∈ Finset.range (n / 3 + 1), G n i := by
-    apply Finset.sum_congr rfl
+  have hL : ∑ i ∈ range (n / 3 + 1), f i (n - i) =
+      ∑ i ∈ range (n / 3 + 1), G n i := by
+    apply sum_congr rfl
     intro i hi
-    have hi' : i < n / 3 + 1 := Finset.mem_range.mp hi
+    have hi' : i < n / 3 + 1 := mem_range.mp hi
     unfold f G; split_ifs <;> omega
-  have hR : ∑ i ∈ Finset.range (n / 3 + 1), f (n - i) (n - (n - i)) =
-      ∑ i ∈ Finset.range (n / 3 + 1), G n i := by
-    apply Finset.sum_congr rfl
+  have hR : ∑ i ∈ range (n / 3 + 1), f (n - i) (n - (n - i)) =
+      ∑ i ∈ range (n / 3 + 1), G n i := by
+    apply sum_congr rfl
     intro i hi
-    have hi' : i < n / 3 + 1 := Finset.mem_range.mp hi
+    have hi' : i < n / 3 + 1 := mem_range.mp hi
     unfold f G; split_ifs <;> omega
   have hc : ∀ i ∈ Finset.Ico (n / 3 + 1) (n - n / 3), f i (n - i) = n - 2 * (n / 3) := by
     intro i hi
-    obtain ⟨hi1, hi2⟩ := Finset.mem_Ico.mp hi
+    obtain ⟨hi1, hi2⟩ := mem_Ico.mp hi
     unfold f; split_ifs <;> omega
   have hM : ∑ i ∈ Finset.Ico (n / 3 + 1) (n - n / 3), f i (n - i) =
       (n - 2 * (n / 3) - 1) * (n - 2 * (n / 3)) := by
-    rw [Finset.sum_congr rfl hc, Finset.sum_const, Nat.card_Ico, smul_eq_mul]
+    rw [sum_congr rfl hc, sum_const, Nat.card_Ico, smul_eq_mul]
     congr 1
     omega
   unfold F L
@@ -230,13 +219,13 @@ lemma F_eq (n : ℕ) (hn : 5 ≤ n) :
 lemma L_step (n : ℕ) : L (n + 3) = L n + (n / 3 + 1) + (n + 3 - 2 * ((n + 3) / 4)) := by
   unfold L
   have e : (n + 3) / 3 + 1 = (n / 3 + 1) + 1 := by omega
-  have hc : ∀ i ∈ Finset.range (n / 3 + 1), G (n + 3) (i + 1) = G n i + 1 := by
+  have hc : ∀ i ∈ range (n / 3 + 1), G (n + 3) (i + 1) = G n i + 1 := by
     intro i hi
-    have hi' : i < n / 3 + 1 := Finset.mem_range.mp hi
+    have hi' : i < n / 3 + 1 := mem_range.mp hi
     unfold G; omega
   have g0 : G (n + 3) 0 = n + 3 - 2 * ((n + 3) / 4) := by unfold G; omega
-  rw [e, Finset.sum_range_succ', Finset.sum_congr rfl hc, Finset.sum_add_distrib,
-    Finset.sum_const, Finset.card_range, smul_eq_mul, mul_one, g0]
+  rw [e, sum_range_succ', sum_congr rfl hc, sum_add_distrib,
+    sum_const, card_range, smul_eq_mul, mul_one, g0]
 
 lemma F_step (n : ℕ) (hn : 5 ≤ n) :
     F (n + 3) = F n + (4 * n + 8 - 2 * (n / 3) - 4 * ((n + 3) / 4)) := by
@@ -274,8 +263,8 @@ lemma F_rec (n : ℕ) (hn : 14 < n) :
 lemma recurrence (n : ℕ) (hn : 14 < n) :
     a n = 2 * a (n - 3) + a (n - 4) - a (n - 6) - 2 * a (n - 7) + a (n - 10) := by
   have h := F_rec n hn
-  have hq : (F n : ℚ) = 2 * F (n - 3) + F (n - 4) - F (n - 6) - 2 * F (n - 7) + F (n - 10) := by
-    exact_mod_cast h
+  have hq : (F n : ℚ) = 2 * F (n - 3) + F (n - 4) - F (n - 6) - 2 * F (n - 7) + F (n - 10) :=
+    mod_cast h
   rw [a_eq_F, a_eq_F, a_eq_F, a_eq_F, a_eq_F, a_eq_F, hq]
   ring
 
@@ -296,8 +285,6 @@ lemma F_11 : F 11 = 64 := by decide +kernel
 lemma F_12 : F 12 = 68 := by decide +kernel
 lemma F_13 : F 13 = 82 := by decide +kernel
 lemma F_14 : F 14 = 98 := by decide +kernel
-lemma F_15 : F 15 = 104 := by decide +kernel
-
 lemma a_0 : a 0 = 0 := by rw [a_eq_F, F_0]; norm_num
 lemma a_1 : a 1 = 3 := by rw [a_eq_F, F_1]; norm_num
 lemma a_2 : a 2 = 4 := by rw [a_eq_F, F_2]; norm_num
@@ -313,8 +300,6 @@ lemma a_11 : a 11 = 32 := by rw [a_eq_F, F_11]; norm_num
 lemma a_12 : a 12 = 34 := by rw [a_eq_F, F_12]; norm_num
 lemma a_13 : a 13 = 41 := by rw [a_eq_F, F_13]; norm_num
 lemma a_14 : a 14 = 49 := by rw [a_eq_F, F_14]; norm_num
-lemma a_15 : a 15 = 52 := by rw [a_eq_F, F_15]; norm_num
-
 open PowerSeries in
 lemma gf :
     PowerSeries.mk a * (X ^ 10 - 2 * X ^ 7 - X ^ 6 + X ^ 4 + 2 * X ^ 3 - 1) =
