@@ -1,11 +1,14 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R3_H2_R1_H2_R1_H2_R2_H2_R1_H2_R1_H2_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 The ten distinct prime-power components of a unitary perfect number would
 have to pass the exhaustive search below. The unitary-divisor product
 lemmas are reproduced from the merged Erdős 1052 R2 proof by
-@adammcarter and @ubuwaits, since the present problem is on the R3 branch.
 The search sorts the components by value, carries the reduced residual
 ratio through each choice, and bounds the smallest remaining component
 using the forced prime powers.
@@ -13,7 +16,6 @@ using the forced prime powers.
 
 namespace TenPrimeEulerProduct
 -- The following unitary-divisor product formula and prime-power factorization
--- lemmas are from @adammcarter's accepted reduction R1 for this problem.
 -- Membership in the set of all unitary divisors of n (n itself included).
 theorem mem_udiv {n d : ℕ} :
     d ∈ Finset.filter (fun d => Nat.Coprime d (n / d)) n.divisors ↔ d ∣ n ∧ n ≠ 0 ∧ d.Coprime (n / d) := by
@@ -1588,43 +1590,27 @@ section
 namespace TenSearch
 namespace SplitCertificate
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch1 : Numerics.run fast 3 ⟨6341525504, 6341526215, 11384, 1731236656695⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch2 : Numerics.run fast 3 ⟨6374948864, 6374952515, 11444, 1740362036595⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch3 : Numerics.run fast 3 ⟨6408372224, 6408378815, 11504, 1749487416495⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch4 : Numerics.run fast 3 ⟨6435110912, 6435119855, 11552, 1756787720415⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch5 : Numerics.run fast 3 ⟨6405029888, 6405036185, 11498, 1748574878505⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch6 : Numerics.run fast 3 ⟨6455164928, 6455175635, 11588, 1762262948355⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch7 : Numerics.run fast 3 ⟨1305739264, 1305742699, 11720, 1782338784135⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch8 : Numerics.run fast 4 ⟨557056, 557105, 1664, 152089665⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(11383,11383), (11443,11443), (11503,11503), (11551,11551), (11497,11497), (11587,11587), (11719,11719)])
   · decide +kernel
@@ -1646,33 +1632,21 @@ theorem branch8 : Numerics.run fast 4 ⟨557056, 557105, 1664, 152089665⟩ = tr
     · subst py
       exact branch7
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch9 : Numerics.run fast 3 ⟨75846656, 75846665, 8714, 1387311349515⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch10 : Numerics.run fast 3 ⟨15179776, 15179779, 8720, 1388266688445⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch11 : Numerics.run fast 3 ⟨76055552, 76055585, 8738, 1391132705235⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch12 : Numerics.run fast 3 ⟨15284224, 15284239, 8780, 1397820077745⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch13 : Numerics.run fast 3 ⟨77152256, 77152415, 8864, 1411194822765⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch14 : Numerics.run fast 4 ⟨8704, 8705, 1742, 159223155⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(8713,8713), (8719,8719), (8737,8737), (8779,8779), (8863,8863)])
   · decide +kernel
@@ -1690,33 +1664,21 @@ theorem branch14 : Numerics.run fast 4 ⟨8704, 8705, 1742, 159223155⟩ = true 
     · subst py
       exact branch13
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch15 : Numerics.run fast 3 ⟨125894656, 125894821, 4520, 885670065735⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch16 : Numerics.run fast 3 ⟨142606336, 142610221, 5120, 1003262904735⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch17 : Numerics.run fast 3 ⟨636157952, 636160265, 4568, 895077492855⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch18 : Numerics.run fast 3 ⟨635322368, 635324495, 4562, 893901564465⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch19 : Numerics.run fast 3 ⟨648691712, 648696815, 4658, 912716418705⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch20 : Numerics.run fast 4 ⟨139264, 139295, 2144, 195988065⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(4519,4519), (5119,5119), (4567,4567), (4561,4561), (4657,4657)])
   · decide +kernel
@@ -1734,33 +1696,21 @@ theorem branch20 : Numerics.run fast 4 ⟨139264, 139295, 2144, 195988065⟩ = t
     · subst py
       exact branch19
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch21 : Numerics.run fast 3 ⟨626200576, 626200693, 4232, 18186466935⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch22 : Numerics.run fast 3 ⟨627976192, 627976729, 4244, 18238047555⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch23 : Numerics.run fast 3 ⟨630639616, 630640783, 4262, 18315418485⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch24 : Numerics.run fast 3 ⟨632415232, 632416819, 4274, 18366999105⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch25 : Numerics.run fast 3 ⟨640405504, 640408981, 4328, 18599111895⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch26 : Numerics.run fast 4 ⟨147968, 148003, 2210, 4298385⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(4231,4231), (4243,4243), (4261,4261), (4273,4273), (4327,4327)])
   · decide +kernel
@@ -1778,53 +1728,33 @@ theorem branch26 : Numerics.run fast 4 ⟨147968, 148003, 2210, 4298385⟩ = tru
     · subst py
       exact branch25
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch27 : Numerics.run fast 3 ⟨20123648, 20124455, 4622, 976659925605⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch28 : Numerics.run fast 3 ⟨643956736, 643967083, 4160, 879015068295⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch29 : Numerics.run fast 3 ⟨39321608192, 39321630335, 3908, 825754237035⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch30 : Numerics.run fast 3 ⟨39683833856, 39683948915, 3944, 833362927215⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch31 : Numerics.run fast 3 ⟨39563091968, 39563176055, 3932, 830826697155⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch32 : Numerics.run fast 3 ⟨10303307776, 10303937839, 5120, 1081913473095⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch33 : Numerics.run fast 3 ⟨39925317632, 39925494635, 3968, 838435387335⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch34 : Numerics.run fast 3 ⟨40468656128, 40468972505, 4022, 849848422605⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch35 : Numerics.run fast 3 ⟨80494592, 80503685, 6968, 1472492902335⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch36 : Numerics.run fast 4 ⟨10061824, 10064405, 2312, 211352505⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(4621,4621), (4159,4159), (3907,3907), (3943,3943), (3931,3931), (5119,5119), (3967,3967), (4021,4021), (6967,6967)])
   · decide +kernel
@@ -1850,18 +1780,12 @@ theorem branch36 : Numerics.run fast 4 ⟨10061824, 10064405, 2312, 211352505⟩
     · subst py
       exact branch35
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch37 : Numerics.run fast 3 ⟨7547551744, 7547609563, 3188, 792499004115⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch38 : Numerics.run fast 3 ⟨601341952, 601353073, 3302, 820846944645⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch39 : Numerics.run fast 4 ⟨2367488, 2368249, 2720, 248666145⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(3187,3187), (3301,3301)])
   · decide +kernel
@@ -1873,303 +1797,183 @@ theorem branch39 : Numerics.run fast 4 ⟨2367488, 2368249, 2720, 248666145⟩ =
     · subst py
       exact branch38
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch40 : Numerics.run fast 4 ⟨278528, 278653, 4160, 380361345⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch41 : Numerics.run fast 4 ⟨69649, 69680, 4097, 182910⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch42 : Numerics.run fast 4 ⟨6327808, 6327815, 1454, 132884115⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch43 : Numerics.run fast 4 ⟨6406144, 6406205, 1472, 134530305⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch44 : Numerics.run fast 4 ⟨7320064, 7320755, 1682, 3749655⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch45 : Numerics.run fast 4 ⟨6954496, 6954935, 1598, 146053635⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch46 : Numerics.run fast 4 ⟨1270784, 1270789, 1460, 133432845⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch47 : Numerics.run fast 4 ⟨6667264, 6667505, 1532, 140017605⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch48 : Numerics.run fast 4 ⟨6719488, 6719765, 1544, 141115065⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch49 : Numerics.run fast 4 ⟨7058944, 7059455, 1622, 148248555⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch50 : Numerics.run fast 4 ⟨7842304, 7843355, 1802, 164710455⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch51 : Numerics.run fast 4 ⟨7215616, 7216235, 1658, 151540935⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch52 : Numerics.run fast 4 ⟨7763968, 7764965, 1784, 163064265⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch53 : Numerics.run fast 4 ⟨1375232, 1375309, 1580, 144407445⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch54 : Numerics.run fast 4 ⟨7972864, 7974005, 1832, 167454105⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch55 : Numerics.run fast 4 ⟨8495104, 8496605, 1952, 178428705⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch56 : Numerics.run fast 4 ⟨1296896, 1296919, 1490, 136176495⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch57 : Numerics.run fast 4 ⟨7633408, 7634315, 1754, 160320615⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch58 : Numerics.run fast 4 ⟨9069568, 9071465, 2084, 190500765⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch59 : Numerics.run fast 4 ⟨7502848, 7503665, 1724, 157576965⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch60 : Numerics.run fast 4 ⟨1531904, 1532089, 1760, 160869345⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch61 : Numerics.run fast 4 ⟨8129536, 8130785, 1868, 170746485⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch62 : Numerics.run fast 4 ⟨1897472, 1897909, 2180, 199280445⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch63 : Numerics.run fast 4 ⟨8155648, 8156915, 1874, 171295215⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch64 : Numerics.run fast 4 ⟨687616, 687755, 2054, 187757115⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch65 : Numerics.run fast 4 ⟨1453568, 1453699, 1670, 152638395⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch66 : Numerics.run fast 4 ⟨9800704, 9803105, 2252, 205865205⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch67 : Numerics.run fast 4 ⟨765952, 766145, 2288, 209157585⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch68 : Numerics.run fast 4 ⟨12568576, 12572885, 2888, 264030585⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch69 : Numerics.run fast 4 ⟨8677888, 8679515, 1994, 182269815⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch70 : Numerics.run fast 4 ⟨8756224, 8757905, 2012, 183916005⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch71 : Numerics.run fast 4 ⟨8782336, 8784035, 2018, 184464735⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch72 : Numerics.run fast 4 ⟨8416768, 8418215, 1934, 176782515⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch73 : Numerics.run fast 4 ⟨713728, 713885, 2132, 194890605⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch74 : Numerics.run fast 4 ⟨1558016, 1558219, 1790, 163612995⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch75 : Numerics.run fast 4 ⟨844288, 844535, 2522, 230558055⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch76 : Numerics.run fast 4 ⟨2080256, 2080819, 2390, 218485995⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch77 : Numerics.run fast 4 ⟨9304576, 9306635, 2138, 195439335⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch78 : Numerics.run fast 4 ⟨10192384, 10195055, 2342, 214096155⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch79 : Numerics.run fast 4 ⟨10218496, 10221185, 2348, 214644885⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch80 : Numerics.run fast 4 ⟨1636352, 1636609, 1880, 171843945⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch81 : Numerics.run fast 4 ⟨10375168, 10377965, 2384, 217937265⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch82 : Numerics.run fast 4 ⟨10322944, 10325705, 2372, 216839805⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch83 : Numerics.run fast 4 ⟨1975808, 1976299, 2270, 207511395⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch84 : Numerics.run fast 4 ⟨11132416, 11135735, 2558, 233850435⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch85 : Numerics.run fast 4 ⟨948736, 949055, 2834, 259092015⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch86 : Numerics.run fast 4 ⟨10740736, 10743785, 2468, 225619485⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch87 : Numerics.run fast 4 ⟨896512, 896795, 2678, 244825035⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch88 : Numerics.run fast 4 ⟨10766848, 10769915, 2474, 226168215⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch89 : Numerics.run fast 4 ⟨2210816, 2211469, 2540, 232204245⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch90 : Numerics.run fast 4 ⟨11289088, 11292515, 2594, 237142815⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch91 : Numerics.run fast 4 ⟨10897408, 10900565, 2504, 228911865⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch92 : Numerics.run fast 4 ⟨11524096, 11527685, 2648, 242081385⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch93 : Numerics.run fast 4 ⟨11628544, 11632205, 2672, 244276305⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch94 : Numerics.run fast 4 ⟨11785216, 11788985, 2708, 247568685⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch95 : Numerics.run fast 4 ⟨12046336, 12050285, 2768, 253055985⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch96 : Numerics.run fast 4 ⟨2445824, 2446639, 2810, 4847115⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch97 : Numerics.run fast 4 ⟨14944768, 14950715, 3434, 313965015⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch98 : Numerics.run fast 4 ⟨2811392, 2812459, 3230, 295308195⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch99 : Numerics.run fast 5 ⟨4352, 4355, 68, 91455⟩ = true := by
   apply Numerics.run_split fast (k := 4) (heavy := [(1663,1663), (1741,1741), (2143,2143), (47,2209), (2311,2311), (2719,2719), (4159,4159), (2,4096), (1453,1453), (1471,1471), (41,1681), (1597,1597), (1459,1459), (1531,1531), (1543,1543), (1621,1621), (1801,1801), (1657,1657), (1783,1783), (1579,1579), (1831,1831), (1951,1951), (1489,1489), (1753,1753), (2083,2083), (1723,1723), (1759,1759), (1867,1867), (2179,2179), (1873,1873), (2053,2053), (1669,1669), (2251,2251), (2287,2287), (2887,2887), (1993,1993), (2011,2011), (2017,2017), (1933,1933), (2131,2131), (1789,1789), (2521,2521), (2389,2389), (2137,2137), (2341,2341), (2347,2347), (1879,1879), (2383,2383), (2371,2371), (2269,2269), (2557,2557), (2833,2833), (2467,2467), (2677,2677), (2473,2473), (2539,2539), (2593,2593), (2503,2503), (2647,2647), (2671,2671), (2707,2707), (2767,2767), (53,2809), (3433,3433), (3229,3229)])
   · decide +kernel
@@ -2307,33 +2111,21 @@ theorem branch99 : Numerics.run fast 5 ⟨4352, 4355, 68, 91455⟩ = true := by
     · subst py
       exact branch98
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch100 : Numerics.run fast 3 ⟨3036676096, 3036788677, 8192, 16782253215⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch101 : Numerics.run fast 3 ⟨180895744, 180896017, 6344, 12995950695⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch102 : Numerics.run fast 3 ⟨2360541184, 2360546149, 6368, 13045123455⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch103 : Numerics.run fast 3 ⟨2349420544, 2349423739, 6338, 12983657505⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch104 : Numerics.run fast 3 ⟨2358317056, 2358321667, 6362, 13032830265⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch105 : Numerics.run fast 4 ⟨370688, 370747, 362, 2048865⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(8191,8191), (6343,6343), (6367,6367), (6337,6337), (6361,6361)])
   · decide +kernel
@@ -2351,28 +2143,18 @@ theorem branch105 : Numerics.run fast 4 ⟨370688, 370747, 362, 2048865⟩ = tru
     · subst py
       exact branch104
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch106 : Numerics.run fast 3 ⟨1847984128, 1847984827, 4904, 194038406835⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch107 : Numerics.run fast 3 ⟨1859289088, 1859292097, 4934, 195225670185⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch108 : Numerics.run fast 3 ⟨1866072064, 1866076459, 4952, 195938028195⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch109 : Numerics.run fast 3 ⟨1893203968, 1893213907, 5024, 198787460235⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch110 : Numerics.run fast 4 ⟨376832, 376909, 368, 39575445⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(4903,4903), (4933,4933), (4951,4951), (5023,5023)])
   · decide +kernel
@@ -2388,13 +2170,9 @@ theorem branch110 : Numerics.run fast 4 ⟨376832, 376909, 368, 39575445⟩ = tr
     · subst py
       exact branch109
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch111 : Numerics.run fast 3 ⟨1005838336, 1005842773, 2468, 105613491165⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch112 : Numerics.run fast 4 ⟨407552, 407719, 398, 42810495⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(2467,2467)])
   · decide +kernel
@@ -2403,13 +2181,9 @@ theorem branch112 : Numerics.run fast 4 ⟨407552, 407719, 398, 42810495⟩ = tr
     subst py
     exact branch111
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch113 : Numerics.run fast 3 ⟨791658496, 791663977, 1832, 83124717585⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch114 : Numerics.run fast 4 ⟨432128, 432367, 422, 45398535⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(1831,1831)])
   · decide +kernel
@@ -2418,18 +2192,12 @@ theorem branch114 : Numerics.run fast 4 ⟨432128, 432367, 422, 45398535⟩ = tr
     subst py
     exact branch113
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch115 : Numerics.run fast 3 ⟨859193344, 859359709, 1832, 90232769445⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch116 : Numerics.run fast 3 ⟨60030976, 60039289, 1664, 81953629485⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch117 : Numerics.run fast 4 ⟨468992, 469339, 458, 49280595⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(1831,1831), (1663,1663)])
   · decide +kernel
@@ -2441,18 +2209,12 @@ theorem branch117 : Numerics.run fast 4 ⟨468992, 469339, 458, 49280595⟩ = tr
     · subst py
       exact branch116
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch118 : Numerics.run fast 3 ⟨576667648, 576671797, 1154, 60550538685⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch119 : Numerics.run fast 3 ⟨585662464, 585674479, 1172, 61495820295⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch120 : Numerics.run fast 4 ⟨499712, 500149, 488, 52515645⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(1153,1153), (1171,1171)])
   · decide +kernel
@@ -2464,13 +2226,9 @@ theorem branch120 : Numerics.run fast 4 ⟨499712, 500149, 488, 52515645⟩ = tr
     · subst py
       exact branch119
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch121 : Numerics.run fast 3 ⟨1048576, 1049353, 1664, 113156980755⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch122 : Numerics.run fast 4 ⟨8192, 8203, 632, 68043885⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(1663,1663)])
   · decide +kernel
@@ -2479,23 +2237,15 @@ theorem branch122 : Numerics.run fast 4 ⟨8192, 8203, 632, 68043885⟩ = true :
     subst py
     exact branch121
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch123 : Numerics.run fast 3 ⟨619577344, 619577803, 1304, 65055669315⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch124 : Numerics.run fast 3 ⟨799178752, 799317181, 1682, 2047031805⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch125 : Numerics.run fast 3 ⟨628129792, 628136821, 1322, 65954366205⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch126 : Numerics.run fast 4 ⟨475136, 475501, 464, 49927605⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(1303,1303), (41,1681), (1321,1321)])
   · decide +kernel
@@ -2509,123 +2259,75 @@ theorem branch126 : Numerics.run fast 4 ⟨475136, 475501, 464, 49927605⟩ = tr
     · subst py
       exact branch125
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch127 : Numerics.run fast 4 ⟨591872, 592579, 578, 62220795⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch128 : Numerics.run fast 4 ⟨536576, 537121, 524, 56397705⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch129 : Numerics.run fast 4 ⟨561152, 561769, 548, 58985745⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch130 : Numerics.run fast 4 ⟨555008, 555607, 542, 58338735⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch131 : Numerics.run fast 4 ⟨45056, 45109, 572, 61573785⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch132 : Numerics.run fast 4 ⟨628736, 629551, 614, 66102855⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch133 : Numerics.run fast 4 ⟨677888, 678847, 662, 71278935⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch134 : Numerics.run fast 4 ⟨690176, 691171, 674, 72572955⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch135 : Numerics.run fast 4 ⟨622592, 623389, 608, 65455845⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch136 : Numerics.run fast 4 ⟨751616, 752791, 734, 79043055⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch137 : Numerics.run fast 4 ⟨770048, 771277, 752, 80984085⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch138 : Numerics.run fast 4 ⟨776192, 777439, 758, 81631095⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch139 : Numerics.run fast 4 ⟨708608, 709657, 692, 74513985⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch140 : Numerics.run fast 4 ⟨862208, 863707, 842, 3127215⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch141 : Numerics.run fast 4 ⟨88064, 88243, 1118, 120451695⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch142 : Numerics.run fast 4 ⟨899072, 900679, 878, 94571295⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch143 : Numerics.run fast 4 ⟨806912, 808249, 788, 84866145⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch144 : Numerics.run fast 4 ⟨69632, 69757, 884, 95218305⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch145 : Numerics.run fast 4 ⟨843776, 845221, 824, 88748205⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch146 : Numerics.run fast 4 ⟨75776, 75919, 962, 3342885⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch147 : Numerics.run fast 4 ⟨1021952, 1023919, 998, 107511495⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch148 : Numerics.run fast 4 ⟨929792, 931489, 908, 97806345⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch149 : Numerics.run fast 4 ⟨991232, 993109, 968, 104276445⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch150 : Numerics.run fast 5 ⟨1024, 1027, 80, 107835⟩ = true := by
   apply Numerics.run_split fast (k := 4) (heavy := [(19,361), (367,367), (397,397), (421,421), (457,457), (487,487), (631,631), (463,463), (577,577), (523,523), (547,547), (541,541), (571,571), (613,613), (661,661), (673,673), (607,607), (733,733), (751,751), (757,757), (691,691), (29,841), (1117,1117), (877,877), (787,787), (883,883), (823,823), (31,961), (997,997), (907,907), (967,967)])
   · decide +kernel
@@ -2695,18 +2397,12 @@ theorem branch150 : Numerics.run fast 5 ⟨1024, 1027, 80, 107835⟩ = true := b
     · subst py
       exact branch149
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch151 : Numerics.run fast 3 ⟨794624, 794645, 1544, 41869050405⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch152 : Numerics.run fast 3 ⟨29599744, 29599831, 1490, 40403769315⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch153 : Numerics.run fast 4 ⟨99328, 99395, 194, 27134835⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(1543,1543), (1489,1489)])
   · decide +kernel
@@ -2718,18 +2414,12 @@ theorem branch153 : Numerics.run fast 4 ⟨99328, 99395, 194, 27134835⟩ = true
     · subst py
       exact branch152
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch154 : Numerics.run fast 3 ⟨98557952, 98559155, 908, 26906649315⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch155 : Numerics.run fast 3 ⟨19972096, 19972627, 920, 27262635855⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch156 : Numerics.run fast 4 ⟨108544, 108665, 212, 29665545⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(907,907), (919,919)])
   · decide +kernel
@@ -2741,83 +2431,51 @@ theorem branch156 : Numerics.run fast 4 ⟨108544, 108665, 212, 29665545⟩ = tr
     · subst py
       exact branch155
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch157 : Numerics.run fast 4 ⟨23552, 23587, 230, 32196255⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch158 : Numerics.run fast 4 ⟨123904, 124115, 242, 33883395⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch159 : Numerics.run fast 4 ⟨145408, 145745, 284, 39788385⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch160 : Numerics.run fast 4 ⟨139264, 139565, 272, 38101245⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch161 : Numerics.run fast 4 ⟨142336, 142655, 278, 38944815⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch162 : Numerics.run fast 4 ⟨29696, 29767, 290, 2390115⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch163 : Numerics.run fast 4 ⟨160768, 161195, 314, 44006235⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch164 : Numerics.run fast 4 ⟨169984, 170465, 332, 46536945⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch165 : Numerics.run fast 4 ⟨185344, 185915, 362, 2671305⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch166 : Numerics.run fast 4 ⟨41984, 42127, 410, 57503355⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch167 : Numerics.run fast 4 ⟨203776, 204455, 398, 55816215⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch168 : Numerics.run fast 4 ⟨188416, 189005, 368, 51598365⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch169 : Numerics.run fast 4 ⟨38912, 39037, 380, 53285505⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch170 : Numerics.run fast 4 ⟨216064, 216815, 422, 59190495⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch171 : Numerics.run fast 4 ⟨237568, 238445, 464, 65095485⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch172 : Numerics.run fast 5 ⟨512, 515, 104, 140595⟩ = true := by
   apply Numerics.run_split fast (k := 4) (heavy := [(193,193), (211,211), (229,229), (241,241), (283,283), (271,271), (277,277), (17,289), (313,313), (331,331), (19,361), (409,409), (397,397), (367,367), (379,379), (421,421), (463,463)])
   · decide +kernel
@@ -2859,18 +2517,12 @@ theorem branch172 : Numerics.run fast 5 ⟨512, 515, 104, 140595⟩ = true := by
     · subst py
       exact branch171
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch173 : Numerics.run fast 3 ⟨1284100096, 1284100441, 1832, 134830546305⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch174 : Numerics.run fast 3 ⟨1309333504, 1309347637, 1868, 137481501885⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch175 : Numerics.run fast 4 ⟨700928, 701311, 740, 73637655⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(1831,1831), (1867,1867)])
   · decide +kernel
@@ -2882,28 +2534,18 @@ theorem branch175 : Numerics.run fast 4 ⟨700928, 701311, 740, 73637655⟩ = tr
     · subst py
       exact branch174
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch176 : Numerics.run fast 3 ⟨70144, 70153, 1370, 114292815⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch177 : Numerics.run fast 3 ⟨89718784, 89725687, 1280, 3950824605⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch178 : Numerics.run fast 3 ⟨1401856, 1402099, 1460, 4506843705⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch179 : Numerics.run fast 3 ⟨410743808, 410745815, 1172, 3617213145⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch180 : Numerics.run fast 4 ⟨350464, 350765, 962, 3088995⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(37,1369), (1279,1279), (1459,1459), (1171,1171)])
   · decide +kernel
@@ -2919,158 +2561,96 @@ theorem branch180 : Numerics.run fast 4 ⟨350464, 350765, 962, 3088995⟩ = tru
     · subst py
       exact branch179
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch181 : Numerics.run fast 4 ⟨75776, 75847, 1040, 103531155⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch182 : Numerics.run fast 4 ⟨35072, 35113, 1370, 3686865⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch183 : Numerics.run fast 4 ⟨18944, 18967, 1460, 145382055⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch184 : Numerics.run fast 4 ⟨1212416, 1213771, 1280, 127445955⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch185 : Numerics.run fast 4 ⟨2595328, 2595515, 548, 54505815⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch186 : Numerics.run fast 4 ⟨2566912, 2567045, 542, 53907945⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch187 : Numerics.run fast 4 ⟨2737408, 2737865, 578, 57495165⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch188 : Numerics.run fast 4 ⟨208384, 208415, 572, 56897295⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch189 : Numerics.run fast 4 ⟨502016, 502021, 530, 2291835⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch190 : Numerics.run fast 4 ⟨2879488, 2880215, 608, 60484515⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch191 : Numerics.run fast 4 ⟨2907904, 2908685, 614, 61082385⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch192 : Numerics.run fast 4 ⟨587264, 587431, 620, 61680255⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch193 : Numerics.run fast 4 ⟨4584448, 4588415, 968, 96356715⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch194 : Numerics.run fast 4 ⟨2993152, 2994095, 632, 62875995⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch195 : Numerics.run fast 4 ⟨4300288, 4303715, 908, 90378015⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch196 : Numerics.run fast 4 ⟨3135232, 3136445, 662, 65865345⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch197 : Numerics.run fast 4 ⟨322048, 322295, 884, 87986535⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch198 : Numerics.run fast 4 ⟨4158208, 4161365, 878, 87388665⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch199 : Numerics.run fast 4 ⟨3561472, 3563495, 752, 74833395⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch200 : Numerics.run fast 4 ⟨3987712, 3990545, 842, 2889705⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch201 : Numerics.run fast 4 ⟨3277312, 3278795, 692, 68854695⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch202 : Numerics.run fast 4 ⟨3731968, 3734315, 788, 78420615⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch203 : Numerics.run fast 4 ⟨4726528, 4730765, 998, 99346065⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch204 : Numerics.run fast 4 ⟨3902464, 3905135, 824, 82007835⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch205 : Numerics.run fast 4 ⟨3192064, 3193385, 674, 67061085⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch206 : Numerics.run fast 4 ⟨407296, 407705, 1118, 111303465⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch207 : Numerics.run fast 4 ⟨786176, 786721, 830, 82605705⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch208 : Numerics.run fast 4 ⟨672512, 672841, 710, 70648305⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch209 : Numerics.run fast 4 ⟨4982272, 4986995, 1052, 104726895⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch210 : Numerics.run fast 4 ⟨3476224, 3478085, 734, 73039785⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch211 : Numerics.run fast 5 ⟨4736, 4745, 74, 99645⟩ = true := by
   apply Numerics.run_split fast (k := 4) (heavy := [(739,739), (31,961), (1039,1039), (37,1369), (1459,1459), (1279,1279), (547,547), (541,541), (577,577), (571,571), (23,529), (607,607), (613,613), (619,619), (967,967), (631,631), (907,907), (661,661), (883,883), (877,877), (751,751), (29,841), (691,691), (787,787), (997,997), (823,823), (673,673), (1117,1117), (829,829), (709,709), (1051,1051), (733,733)])
   · decide +kernel
@@ -3142,43 +2722,27 @@ theorem branch211 : Numerics.run fast 5 ⟨4736, 4745, 74, 99645⟩ = true := by
     · subst py
       exact branch210
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch212 : Numerics.run fast 4 ⟨1245184, 1246505, 152, 26176605⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch213 : Numerics.run fast 4 ⟨1294336, 1296035, 158, 27216735⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch214 : Numerics.run fast 4 ⟨1343488, 1345565, 164, 28256865⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch215 : Numerics.run fast 4 ⟨1589248, 1593215, 194, 33457515⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch216 : Numerics.run fast 4 ⟨1736704, 1741805, 212, 36577905⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch217 : Numerics.run fast 4 ⟨1982464, 1989455, 242, 41778555⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch218 : Numerics.run fast 4 ⟨376832, 378079, 230, 39698295⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch219 : Numerics.run fast 5 ⟨8192, 8255, 128, 173355⟩ = true := by
   apply Numerics.run_split fast (k := 4) (heavy := [(151,151), (157,157), (163,163), (193,193), (211,211), (241,241), (229,229)])
   · decide +kernel
@@ -3200,13 +2764,9 @@ theorem branch219 : Numerics.run fast 5 ⟨8192, 8255, 128, 173355⟩ = true := 
     · subst py
       exact branch218
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch220 : Numerics.run fast 4 ⟨340736, 341497, 242, 35857185⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch221 : Numerics.run fast 5 ⟨1408, 1417, 110, 148785⟩ = true := by
   apply Numerics.run_split fast (k := 4) (heavy := [(241,241)])
   · decide +kernel
@@ -3215,13 +2775,9 @@ theorem branch221 : Numerics.run fast 5 ⟨1408, 1417, 110, 148785⟩ = true := 
     subst py
     exact branch220
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch222 : Numerics.run fast 4 ⟨15616, 15665, 242, 3618615⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch223 : Numerics.run fast 5 ⟨7808, 7865, 122, 15015⟩ = true := by
   apply Numerics.run_split fast (k := 4) (heavy := [(241,241)])
   · decide +kernel
@@ -3230,13 +2786,9 @@ theorem branch223 : Numerics.run fast 5 ⟨7808, 7865, 122, 15015⟩ = true := b
     subst py
     exact branch222
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch224 : Numerics.run fast 5 ⟨10112, 10205, 158, 214305⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch225 : Numerics.run fast 6 ⟨64, 65, 14, 1365⟩ = true := by
   apply Numerics.run_split fast (k := 5) (heavy := [(67,67), (79,79), (103,103), (73,73), (127,127), (109,109), (11,121), (157,157)])
   · decide +kernel
@@ -3260,43 +2812,27 @@ theorem branch225 : Numerics.run fast 6 ⟨64, 65, 14, 1365⟩ = true := by
     · subst py
       exact branch224
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch226 : Numerics.run fast 3 ⟨20709376, 20709829, 5024, 48771647295⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch227 : Numerics.run fast 3 ⟨51134464, 51137569, 6242, 767063535⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch228 : Numerics.run fast 3 ⟨156614656, 156615193, 4598, 44635330005⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch229 : Numerics.run fast 3 ⟨2952380416, 2952385471, 4562, 44285782065⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch230 : Numerics.run fast 3 ⟨2956263424, 2956269337, 4568, 44344040055⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch231 : Numerics.run fast 3 ⟨424542208, 424543543, 4592, 44577072015⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch232 : Numerics.run fast 3 ⟨2979561472, 2979572533, 4604, 44693587995⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch233 : Numerics.run fast 4 ⟨647168, 647311, 158, 9709665⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(5023,5023), (79,6241), (4597,4597), (4561,4561), (4567,4567), (4591,4591), (4603,4603)])
   · decide +kernel
@@ -3318,18 +2854,12 @@ theorem branch233 : Numerics.run fast 4 ⟨647168, 647311, 158, 9709665⟩ = tru
     · subst py
       exact branch232
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch234 : Numerics.run fast 3 ⟨4194304, 4196191, 608, 8371401045⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch235 : Numerics.run fast 3 ⟨4194304, 4198867, 992, 13667312085⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch236 : Numerics.run fast 4 ⟨131072, 131347, 224, 13791435⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(607,607), (991,991)])
   · decide +kernel
@@ -3341,23 +2871,15 @@ theorem branch236 : Numerics.run fast 4 ⟨131072, 131347, 224, 13791435⟩ = tr
     · subst py
       exact branch235
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch237 : Numerics.run fast 3 ⟨1343488, 1343509, 2282, 22994156535⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch238 : Numerics.run fast 3 ⟨77922304, 77922313, 2204, 22207859205⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch239 : Numerics.run fast 3 ⟨2258403328, 2258756689, 3362, 33881350335⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch240 : Numerics.run fast 4 ⟨671744, 672049, 164, 10080735⟩ = true := by
   apply Numerics.run_split fast (k := 3) (heavy := [(2281,2281), (2203,2203), (3361,3361)])
   · decide +kernel
@@ -3371,53 +2893,33 @@ theorem branch240 : Numerics.run fast 4 ⟨671744, 672049, 164, 10080735⟩ = tr
     · subst py
       exact branch239
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch241 : Numerics.run fast 4 ⟨106496, 106609, 182, 11193945⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch242 : Numerics.run fast 4 ⟨794624, 795739, 194, 11936085⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch243 : Numerics.run fast 4 ⟨868352, 869953, 212, 13049295⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch244 : Numerics.run fast 4 ⟨991232, 993643, 242, 14904645⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch245 : Numerics.run fast 4 ⟨180224, 180823, 308, 18986415⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch246 : Numerics.run fast 4 ⟨1114112, 1117333, 272, 16759995⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch247 : Numerics.run fast 4 ⟨1138688, 1142071, 278, 17131065⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch248 : Numerics.run fast 4 ⟨1163264, 1166809, 284, 17502135⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch249 : Numerics.run fast 4 ⟨8192, 8227, 434, 26778885⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch250 : Numerics.run fast 5 ⟨4096, 4123, 32, 61845⟩ = true := by
   apply Numerics.run_split fast (k := 4) (heavy := [(157,157), (223,223), (163,163), (181,181), (193,193), (211,211), (241,241), (307,307), (271,271), (277,277), (283,283), (433,433)])
   · decide +kernel
@@ -3449,28 +2951,18 @@ theorem branch250 : Numerics.run fast 5 ⟨4096, 4123, 32, 61845⟩ = true := by
     · subst py
       exact branch249
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch251 : Numerics.run fast 4 ⟨26624, 26677, 104, 7602945⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch252 : Numerics.run fast 4 ⟨32768, 32893, 128, 9374505⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch253 : Numerics.run fast 4 ⟨31232, 31339, 122, 811965⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch254 : Numerics.run fast 4 ⟨41984, 42217, 164, 12031845⟩ = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch255 : Numerics.run fast 5 ⟨256, 259, 38, 73815⟩ = true := by
   apply Numerics.run_split fast (k := 4) (heavy := [(103,103), (127,127), (11,121), (163,163)])
   · decide +kernel
@@ -3486,8 +2978,6 @@ theorem branch255 : Numerics.run fast 5 ⟨256, 259, 38, 73815⟩ = true := by
     · subst py
       exact branch254
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch256 : Numerics.run fast 6 ⟨128, 133, 20, 1995⟩ = true := by
   apply Numerics.run_split fast (k := 5) (heavy := [(31,31), (37,37)])
   · decide +kernel
@@ -3499,8 +2989,6 @@ theorem branch256 : Numerics.run fast 6 ⟨128, 133, 20, 1995⟩ = true := by
     · subst py
       exact branch255
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch257 : Numerics.run fast 7 ⟨32, 35, 8, 105⟩ = true := by
   apply Numerics.run_split fast (k := 6) (heavy := [(13,13), (19,19)])
   · decide +kernel
@@ -3512,8 +3000,6 @@ theorem branch257 : Numerics.run fast 7 ⟨32, 35, 8, 105⟩ = true := by
     · subst py
       exact branch256
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch258 : Numerics.run fast 8 ⟨4, 5, 6, 15⟩ = true := by
   apply Numerics.run_split fast (k := 7) (heavy := [(7,7)])
   · decide +kernel
@@ -3522,8 +3008,6 @@ theorem branch258 : Numerics.run fast 8 ⟨4, 5, 6, 15⟩ = true := by
     subst py
     exact branch257
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch259 : Numerics.run fast 9 ⟨2, 3, 4, 3⟩ = true := by
   apply Numerics.run_split fast (k := 8) (heavy := [(5,5)])
   · decide +kernel
@@ -3532,8 +3016,6 @@ theorem branch259 : Numerics.run fast 9 ⟨2, 3, 4, 3⟩ = true := by
     subst py
     exact branch258
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 0 in
 theorem branch260 : Numerics.run fast 10 ⟨1, 2, 2, 1⟩ = true := by
   apply Numerics.run_split fast (k := 9) (heavy := [(3,3)])
   · decide +kernel

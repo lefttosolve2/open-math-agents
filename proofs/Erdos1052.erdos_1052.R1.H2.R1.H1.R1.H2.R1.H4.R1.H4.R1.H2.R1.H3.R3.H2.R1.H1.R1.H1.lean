@@ -1,5 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H3_R3_H2_R1_H1_R1
 import Mathlib
+set_option maxHeartbeats 8000000 in
+section
+set_option maxRecDepth 100000 in
+section
 
 /-!
 # Binary-exponent bound in the 1783-present repeated-257 support
@@ -9,9 +13,6 @@ keeps the two seed components separate, classifies all possible ordinary primes 
 to 100000000 and bounds every larger path by its terminal. Seven ternary splits
 rule out the remaining three allocations with exact rational arithmetic.
 
-The source-valuation calculation adapts @jakearlen879 (#52736), building on
-@lewiszou. The ordinary forest and path bounds are from @adammcarter (#1834). The registered fixed support is from @albertmorenos (#47647). The seven-prime support
-cutoff was also obtained by @Draconna (#53038). @tctx recorded the two-source
 ratio and finite forest approach in the neighboring reduced-support branch.
 -/
 
@@ -107,27 +108,13 @@ end Allocation177
 
 namespace Allocation177
 open Finset
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def possible : List ℕ := [3, 5, 7, 19, 31, 223, 991, 1783, 3967, 4111, 7927, 7933, 8191, 8221, 16381, 16447, 19531, 32887, 37657, 61441, 63463, 63487, 75391, 126943, 131071, 156217, 228223, 253951, 262111, 263071, 263167, 312397, 491527, 507901, 524221, 524287, 528391, 602983, 622477, 1015423, 1019713, 1048447, 1048573, 1052287, 1210921, 1244953, 2029567, 2031103, 2096893, 2104567, 2113567, 2411593, 2421841, 2499943, 2499967, 2509861, 2968711, 3809341, 4074991, 4095037, 4194271, 4209151, 4226107, 4843681, 4843687, 4980127, 4998823, 4998943, 4999933, 7074943, 7864447, 8123383, 8126401, 8126431, 8418271, 8451187, 9345073, 9640447, 9648997, 9650023, 9687361, 9687367, 9960217, 9996703, 9997951, 11459431, 11874847, 15729151, 15744961, 16248703, 16248823, 16249951, 16252801, 16252861, 16294021, 16310401, 16315423, 16316353, 16777183, 16842751, 16904431, 17345023, 18678367, 19278463, 19296817, 19374727, 19999543, 22913353, 29212543, 29326783, 30474673, 32505727, 32505793, 32620801, 33548287, 33554167, 33673207, 37355743, 38593573, 38737351, 39845887, 56599303, 64946143, 65003713, 65011447, 65176087, 65241601, 65241607, 67108351, 67346143, 67593061, 72377497, 74760583, 74787871, 77181823, 77181913, 77483443, 77498887, 77499007, 79682047, 80311471, 88810597, 92029957]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def free : List ℕ := [19, 31, 991, 1783, 3967, 4111, 7927, 7933, 8191, 8221, 16381, 16447, 19531, 32887, 37657, 61441, 63463, 63487, 75391, 126943, 131071, 156217, 228223, 253951, 262111, 263071, 263167, 312397, 491527, 507901, 524221, 524287, 528391, 602983, 622477, 1015423, 1019713, 1048447, 1048573, 1052287, 1210921, 1244953, 2029567, 2031103, 2096893, 2104567, 2113567, 2411593, 2421841, 2499943, 2499967, 2509861, 2968711, 3809341, 4074991, 4095037, 4194271, 4209151, 4226107, 4843681, 4843687, 4980127, 4998823, 4998943, 4999933, 7074943, 7864447, 8123383, 8126401, 8126431, 8418271, 8451187, 9345073, 9640447, 9648997, 9650023, 9687361, 9687367, 9960217, 9996703, 9997951, 11459431, 11874847, 15729151, 15744961, 16248703, 16248823, 16249951, 16252801, 16252861, 16294021, 16310401, 16315423, 16316353, 16777183, 16842751, 16904431, 17345023, 18678367, 19278463, 19296817, 19374727, 19999543, 22913353, 29212543, 29326783, 30474673, 32505727, 32505793, 32620801, 33548287, 33554167, 33673207, 37355743, 38593573, 38737351, 39845887, 56599303, 64946143, 65003713, 65011447, 65176087, 65241601, 65241607, 67108351, 67346143, 67593061, 72377497, 74760583, 74787871, 77181823, 77181913, 77483443, 77498887, 77499007, 79682047, 80311471, 88810597, 92029957]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def core : List ℕ := [3, 5, 7, 19, 31, 223, 1783]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def claimed : List ℕ := [3, 5, 7, 223]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def excluded : List ℕ := [13, 37, 61, 127, 151, 607]
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def divisors : List ℕ := [3, 5, 7, 11, 13, 17, 29, 19, 23, 37, 47, 41, 83, 43, 31, 89, 67, 397, 53, 727, 103, 223, 61, 193, 283, 227, 107, 137, 71, 59, 181, 191, 179, 1747, 6287, 109, 1831, 659, 139, 1117, 449, 443, 967, 463, 1447, 761, 587, 211, 131, 3769, 1051, 3947, 3593, 4783, 769, 233, 1231, 1531, 1367, 829, 149, 241, 1709, 1483, 2677, 541, 467, 1607, 1777, 1567, 313, 1543, 643, 683, 4027, 1237, 1321, 509, 419, 163, 167, 317, 1031, 1699, 113, 3407, 4591, 73, 5179, 353, 487, 1733, 127, 421, 461, 263, 607, 547, 79, 2909]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def cutoff : ℕ := 100000000
 
 
@@ -136,31 +123,21 @@ end Allocation177
 namespace Allocation177
 open Finset
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def starts : List ℕ := (List.range 26).flatMap (fun i =>
   ((List.range 4).map (fun j => 2^(i+1) * 257^j)).filter (fun t => t ≤ cutoff+1))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def universeCheck (m : ℕ) : Bool :=
   let q := m-1
   q < 651 || possible.contains q || excluded.contains q ||
     divisors.any (fun d => 1<d && d<q && q%d==0)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem checked_universe : (bounded (cutoff+1) free starts).all universeCheck = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem free_of_possible {r : ℕ} (hr : r ∈ possible) (hn : r ∉ claimed) : r ∈ free := by
   have finite : possible.all (fun q => claimed.contains q || free.contains q) := by decide +kernel
   simpa [hn] using List.all_eq_true.mp finite r hr
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem large_cover {P : Finset ℕ}
     (hP : ∀ q ∈ P, q.Prime ∧ q ≠ 2)
     (hSmall : ∀ q ∈ P, q ∈ core ∨ 651 ≤ q)
@@ -395,59 +372,33 @@ end Allocation177
 namespace Allocation177
 open Finset
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def edges (q : ℕ) : List ℕ := (([(5, [3]),(19, [5]),(223, [7]),(991, [31]),(1783, [223]),(3967, [31]),(7927, [991]),(7933, [3967]),(8221, [4111]),(16381, [8191]),(19531, [19]),(32887, [4111]),(37657, [19, 991]),(61441, [31, 991]),(63463, [7933]),(63487, [31]),(75391, [19, 31]),(126943, [3967]),(156217, [19, 4111]),(228223, [1783]),(253951, [31]),(262111, [8191]),(263071, [8221]),(312397, [19, 8221]),(491527, [61441]),(507901, [253951]),(524221, [262111]),(602983, [19, 3967]),(622477, [19, 16381]),(1015423, [7933]),(1019713, [31, 16447]),(1048447, [8191]),(1048573, [524287]),(1052287, [8221]),(1210921, [31, 19531]),(1244953, [622477]),(2029567, [991]),(2031103, [3967]),(2096893, [1048447]),(2104567, [263071]),(2411593, [19, 63463]),(2421841, [1210921]),(2499943, [19, 16447]),(2499967, [19531]),(2509861, [19]),(2968711, [19, 19531]),(3809341, [31, 61441]),(4074991, [991]),(4095037, [31]),(4194271, [131071]),(4209151, [8221]),(4226107, [4111]),(4843681, [2421841]),(4843687, [31, 19531]),(4980127, [19, 8191]),(4998823, [19, 32887]),(4998943, [156217]),(4999933, [2499967]),(7074943, [31, 1783]),(7864447, [61441]),(8123383, [1015423]),(8126401, [31, 131071]),(8126431, [253951]),(8418271, [263071]),(8451187, [8221]),(9345073, [19, 31, 7933]),(9640447, [19, 991]),(9648997, [19, 31, 8191]),(9650023, [19, 63487]),(9687361, [4843681]),(9687367, [1210921]),(9960217, [19, 262111]),(9996703, [312397]),(9997951, [19, 4111]),(11459431, [19, 75391]),(11874847, [19, 19531]),(15729151, [31, 991]),(15744961, [31, 253951]),(16248703, [126943]),(16248823, [2031103]),(16249951, [31, 16381]),(16252801, [8126401]),(16252861, [8126431]),(16294021, [991, 8221]),(16310401, [31, 263071]),(16315423, [31, 16447]),(16316353, [31, 263167]),(16777183, [524287]),(16904431, [4111]),(17345023, [19, 1783]),(18678367, [19, 31, 991]),(19278463, [19, 7927]),(19296817, [19, 31, 16381]),(19374727, [2421841]),(19999543, [2499943]),(22913353, [19, 602983]),(29212543, [228223]),(29326783, [1783]),(30474673, [31, 491527]),(32505727, [253951]),(32505793, [31, 524287]),(32620801, [16310401]),(33548287, [16381]),(33554167, [4194271]),(33673207, [4209151]),(37355743, [31, 37657]),(38593573, [31, 622477]),(38737351, [19, 31, 8221]),(39845887, [19]),(56599303, [31, 228223]),(64946143, [2029567]),(65003713, [31, 1048447]),(65011447, [8126431]),(65176087, [991, 8221]),(65241601, [32620801]),(65241607, [31, 263071]),(67108351, [131071]),(67346143, [2104567]),(67593061, [4111, 8221]),(72377497, [19, 31, 61441]),(74760583, [9345073]),(74787871, [31, 75391]),(77181823, [602983]),(77181913, [19, 2031103]),(77483443, [19, 3967]),(77498887, [9687361]),(77499007, [31, 19531]),(79682047, [19, 8191]),(80311471, [19531]),(88810597, [19, 31, 75391]),(92029957, [19, 2421841])] : List (ℕ × List ℕ)).lookup q).getD []
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def desc (q : ℕ) : List ℕ := (([(3, [3]),(5, [3, 5]),(7, [7]),(19, [3, 5, 19]),(31, [31]),(223, [7, 223]),(991, [31, 991]),(1783, [7, 223, 1783]),(3967, [31, 3967]),(4111, [4111]),(7927, [31, 991, 7927]),(7933, [31, 3967, 7933]),(8191, [8191]),(8221, [4111, 8221]),(16381, [8191, 16381]),(16447, [16447]),(19531, [3, 5, 19, 19531]),(32887, [4111, 32887]),(37657, [3, 5, 19, 31, 991, 37657]),(61441, [31, 991, 61441]),(63463, [31, 3967, 7933, 63463]),(63487, [31, 63487]),(75391, [3, 5, 19, 31, 75391]),(126943, [31, 3967, 126943]),(131071, [131071]),(156217, [3, 5, 19, 4111, 156217]),(228223, [7, 223, 1783, 228223]),(253951, [31, 253951]),(262111, [8191, 262111]),(263071, [4111, 8221, 263071]),(263167, [263167]),(312397, [3, 5, 19, 4111, 8221, 312397]),(491527, [31, 991, 61441, 491527]),(507901, [31, 253951, 507901]),(524221, [8191, 262111, 524221]),(524287, [524287]),(528391, [528391]),(602983, [3, 5, 19, 31, 3967, 602983]),(622477, [3, 5, 19, 8191, 16381, 622477]),(1015423, [31, 3967, 7933, 1015423]),(1019713, [31, 16447, 1019713]),(1048447, [8191, 1048447]),(1048573, [524287, 1048573]),(1052287, [4111, 8221, 1052287]),(1210921, [3, 5, 19, 31, 19531, 1210921]),(1244953, [3, 5, 19, 8191, 16381, 622477, 1244953]),(2029567, [31, 991, 2029567]),(2031103, [31, 3967, 2031103]),(2096893, [8191, 1048447, 2096893]),(2104567, [4111, 8221, 263071, 2104567]),(2113567, [2113567]),(2411593, [3, 5, 19, 31, 3967, 7933, 63463, 2411593]),(2421841, [3, 5, 19, 31, 19531, 1210921, 2421841]),(2499943, [3, 5, 19, 16447, 2499943]),(2499967, [3, 5, 19, 19531, 2499967]),(2509861, [3, 5, 19, 2509861]),(2968711, [3, 5, 19, 19531, 2968711]),(3809341, [31, 991, 61441, 3809341]),(4074991, [31, 991, 4074991]),(4095037, [31, 4095037]),(4194271, [131071, 4194271]),(4209151, [4111, 8221, 4209151]),(4226107, [4111, 4226107]),(4843681, [3, 5, 19, 31, 19531, 1210921, 2421841, 4843681]),(4843687, [3, 5, 19, 31, 19531, 4843687]),(4980127, [3, 5, 19, 8191, 4980127]),(4998823, [3, 5, 19, 4111, 32887, 4998823]),(4998943, [3, 5, 19, 4111, 156217, 4998943]),(4999933, [3, 5, 19, 19531, 2499967, 4999933]),(7074943, [7, 31, 223, 1783, 7074943]),(7864447, [31, 991, 61441, 7864447]),(8123383, [31, 3967, 7933, 1015423, 8123383]),(8126401, [31, 131071, 8126401]),(8126431, [31, 253951, 8126431]),(8418271, [4111, 8221, 263071, 8418271]),(8451187, [4111, 8221, 8451187]),(9345073, [3, 5, 19, 31, 3967, 7933, 9345073]),(9640447, [3, 5, 19, 31, 991, 9640447]),(9648997, [3, 5, 19, 31, 8191, 9648997]),(9650023, [3, 5, 19, 31, 63487, 9650023]),(9687361, [3, 5, 19, 31, 19531, 1210921, 2421841, 4843681, 9687361]),(9687367, [3, 5, 19, 31, 19531, 1210921, 9687367]),(9960217, [3, 5, 19, 8191, 262111, 9960217]),(9996703, [3, 5, 19, 4111, 8221, 312397, 9996703]),(9997951, [3, 5, 19, 4111, 9997951]),(11459431, [3, 5, 19, 31, 75391, 11459431]),(11874847, [3, 5, 19, 19531, 11874847]),(15729151, [31, 991, 15729151]),(15744961, [31, 253951, 15744961]),(16248703, [31, 3967, 126943, 16248703]),(16248823, [31, 3967, 2031103, 16248823]),(16249951, [31, 8191, 16381, 16249951]),(16252801, [31, 131071, 8126401, 16252801]),(16252861, [31, 253951, 8126431, 16252861]),(16294021, [31, 991, 4111, 8221, 16294021]),(16310401, [31, 4111, 8221, 263071, 16310401]),(16315423, [31, 16447, 16315423]),(16316353, [31, 263167, 16316353]),(16777183, [524287, 16777183]),(16842751, [16842751]),(16904431, [4111, 16904431]),(17345023, [3, 5, 7, 19, 223, 1783, 17345023]),(18678367, [3, 5, 19, 31, 991, 18678367]),(19278463, [3, 5, 19, 31, 991, 7927, 19278463]),(19296817, [3, 5, 19, 31, 8191, 16381, 19296817]),(19374727, [3, 5, 19, 31, 19531, 1210921, 2421841, 19374727]),(19999543, [3, 5, 19, 16447, 2499943, 19999543]),(22913353, [3, 5, 19, 31, 3967, 602983, 22913353]),(29212543, [7, 223, 1783, 228223, 29212543]),(29326783, [7, 223, 1783, 29326783]),(30474673, [31, 991, 61441, 491527, 30474673]),(32505727, [31, 253951, 32505727]),(32505793, [31, 524287, 32505793]),(32620801, [31, 4111, 8221, 263071, 16310401, 32620801]),(33548287, [8191, 16381, 33548287]),(33554167, [131071, 4194271, 33554167]),(33673207, [4111, 8221, 4209151, 33673207]),(37355743, [3, 5, 19, 31, 991, 37657, 37355743]),(38593573, [3, 5, 19, 31, 8191, 16381, 622477, 38593573]),(38737351, [3, 5, 19, 31, 4111, 8221, 38737351]),(39845887, [3, 5, 19, 39845887]),(56599303, [7, 31, 223, 1783, 228223, 56599303]),(64946143, [31, 991, 2029567, 64946143]),(65003713, [31, 8191, 1048447, 65003713]),(65011447, [31, 253951, 8126431, 65011447]),(65176087, [31, 991, 4111, 8221, 65176087]),(65241601, [31, 4111, 8221, 263071, 16310401, 32620801, 65241601]),(65241607, [31, 4111, 8221, 263071, 65241607]),(67108351, [131071, 67108351]),(67346143, [4111, 8221, 263071, 2104567, 67346143]),(67593061, [4111, 8221, 67593061]),(72377497, [3, 5, 19, 31, 991, 61441, 72377497]),(74760583, [3, 5, 19, 31, 3967, 7933, 9345073, 74760583]),(74787871, [3, 5, 19, 31, 75391, 74787871]),(77181823, [3, 5, 19, 31, 3967, 602983, 77181823]),(77181913, [3, 5, 19, 31, 3967, 2031103, 77181913]),(77483443, [3, 5, 19, 31, 3967, 77483443]),(77498887, [3, 5, 19, 31, 19531, 1210921, 2421841, 4843681, 9687361, 77498887]),(77499007, [3, 5, 19, 31, 19531, 77499007]),(79682047, [3, 5, 19, 8191, 79682047]),(80311471, [3, 5, 19, 19531, 80311471]),(88810597, [3, 5, 19, 31, 75391, 88810597]),(92029957, [3, 5, 19, 31, 19531, 1210921, 2421841, 92029957])] : List (ℕ × List ℕ)).lookup q).getD []
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def labels : List ℕ := [3, 5, 7, 19, 31, 223, 991, 1783, 3967, 4111, 7927, 7933, 8191, 8221, 16381, 16447, 19531, 32887, 37657, 61441, 63463, 63487, 75391, 126943, 131071, 156217, 228223, 253951, 262111, 263071, 263167, 312397, 491527, 524287, 602983, 622477, 1015423, 1048447, 1210921, 2029567, 2031103, 2104567, 2421841, 2499943, 2499967, 4194271, 4209151, 4843681, 8126401, 8126431, 9345073, 9687361, 16310401, 32620801]
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def weightProd (S : Finset ℕ) : ℚ := ∏q∈S, (1+1/(q:ℚ))
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def seedError : ℚ := 1000000000001/1000000000000
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def largeError : ℚ := 250001/250000
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def witness (p q r : ℕ) : Bool := r != 2 && r != 257 && (p+1)%r==0 &&
   (q+1)%r==0 && labels.contains r
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def conflict (S : Finset ℕ) : Bool := decide (∃p∈S,∃q∈S,p≠q ∧
   (edges p).any (witness p q) = true)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def compatible (S O N : Finset ℕ) (aim : ℚ) (q : ℕ) : Bool :=
   let D := (desc q).toFinset
   decide (Disjoint D O ∧ Disjoint D N ∧ conflict (S∪O∪D) = false ∧ weightProd (S∪D) < aim)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def upperCheck (S O N : Finset ℕ) (aim : ℚ) (pool : List ℕ) : Bool :=
   possible.all (fun q => pool.contains q || !(compatible S O N aim q)) &&
     decide (seedError * (weightProd pool.toFinset * largeError) < aim)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 abbrev Closed (X : Finset ℕ) := ∀q∈X,∀r:ℕ,r.Prime → r≠2 → r≠257 → r∣q+1 → r∈X
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 abbrev Unique (P : Finset ℕ) := ∀r:ℕ,r.Prime → r≠2 → r≠257 → ∀p∈P,∀q∈P,r∣p+1 → r∣q+1 → p=q
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 inductive Policy where
   | clash
   | lowLeft
@@ -456,8 +407,6 @@ inductive Policy where
   | upRight (pool : List ℕ)
   | split (q : ℕ) (left right absent : Policy)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def checked (x y : ℚ) (A B N : Finset ℕ) : Policy → Bool
   | .clash => decide (¬Disjoint A B ∨ ¬Disjoint (A∪B) N ∨ conflict (A∪B) = true)
   | .lowLeft => decide (x ≤ weightProd A)
@@ -475,13 +424,9 @@ namespace Allocation177
 open Finset
 
 /- Trial division needs only potential divisors through the square root. -/
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def trial (q : ℕ) : Bool := 1<q && (List.range (q.sqrt+1)).all
   (fun m => m≤1 || q%m != 0)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem prime_of_trial {q : ℕ} (ok : trial q=true) : q.Prime := by
   have parts := Bool.and_eq_true_iff.mp ok
   have lo : 1<q := of_decide_eq_true parts.1
@@ -492,25 +437,17 @@ private theorem prime_of_trial {q : ℕ} (ok : trial q=true) : q.Prime := by
   have dv := Nat.mod_eq_zero_of_dvd (Nat.minFac_dvd q)
   simpa [show ¬ q.minFac ≤ 1 by omega,dv] using m
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem label_prime {q : ℕ} (hm : q∈labels) : q.Prime := by
   have checked : labels.all trial = true := by decide +kernel
   exact prime_of_trial (List.all_eq_true.mp checked q hm)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def pathCheck (q r : ℕ) : Bool := r == q || (edges q).any (fun s =>
   s < q && possible.contains s && s != 2 && s != 257 && (q+1)%s==0 &&
     (desc s).contains r && labels.contains s)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem paths_checked : possible.all (fun q => (desc q).all (pathCheck q)) = true := by
   decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem descendants_closed {X : Finset ℕ}
     (h : ∀ q ∈ X, ∀ r : ℕ, r.Prime → r≠2 → r≠257 → r∣q+1 → r∈X) :
     ∀ q ∈ possible, q∈X → ∀r∈desc q, r∈X := by
@@ -524,21 +461,15 @@ theorem descendants_closed {X : Finset ℕ}
     rcases v with eq | ⟨s,_,⟨⟨⟨⟨⟨hs,sw⟩,sn⟩,sz⟩,sd⟩,sr⟩,sp⟩
     · simpa [eq] using hq
     · exact ih s hs sw (h q hq s (label_prime sp) sn sz (Nat.dvd_of_mod_eq_zero sd)) r sr
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem weight_mono {S T : Finset ℕ} (h : S⊆T) : weightProd S ≤ weightProd T := by
   apply Finset.prod_le_prod_of_subset_of_one_le h (fun q _ => by positivity)
   intro q _ _
   have : (0:ℚ) ≤ 1/(q:ℚ) := by positivity
   linarith
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem weight_pos (S : Finset ℕ) : 0 < weightProd S :=
   Finset.prod_pos fun _ _ => by positivity
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem conflict_false {P V : Finset ℕ} (h : V⊆P) (uniq : Unique P) : conflict V = false := by
   apply Bool.eq_false_iff.mpr
   intro yes
@@ -548,8 +479,6 @@ private theorem conflict_false {P V : Finset ℕ} (h : V⊆P) (uniq : Unique P) 
   obtain ⟨⟨⟨⟨n2,nz⟩,dp⟩,dq⟩,pr⟩ := bad
   exact ne (uniq r (label_prime pr) n2 nz p (h hp) q (h hq) (Nat.dvd_of_mod_eq_zero dp) (Nat.dvd_of_mod_eq_zero dq))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem upper_impossible {P X Y S O N : Finset ℕ} {aim : ℚ} {pool : List ℕ}
     (subX : X⊆P) (subY : Y⊆P) (dis : Disjoint X Y)
     (hs : S⊆X) (ho : O⊆Y) (hn : Disjoint P N)
@@ -584,8 +513,6 @@ private theorem upper_impossible {P X Y S O N : Finset ℕ} {aim : ℚ} {pool : 
   have le := hi.trans (mul_le_mul_of_nonneg_left upper (by norm_num [seedError]))
   exact (not_lt_of_ge le) (of_decide_eq_true chk.2)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem checked_impossible {P X Y : Finset ℕ} {x y : ℚ} (plan : Policy)
     (part : X∪Y=P) (dis : Disjoint X Y) (cx : Closed X) (cy : Closed Y) (uniq : Unique P)
     (hw : ∀q∈P,q≤cutoff → q∈possible)
@@ -643,7 +570,6 @@ def permits (d i : ℕ) : Bool :=
 def selected (d i : ℕ) : Bool :=
   (d == 44 && i == 4) || (d == 134 && i == 3) || (d == 142 && i == 2)
 
-set_option maxRecDepth 2048 in
 theorem census : (List.range 178).all (fun d => d == 0 ||
     (List.range 8).all (fun i => !(permits d i) || selected d i)) := by decide +kernel
 
@@ -683,35 +609,19 @@ end Allocation177
 namespace Allocation177
 open Finset
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def groupLeft : Finset ℕ := {3,5,19}
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def groupRight : Finset ℕ := {7,223,1783}
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def groupSingle : Finset ℕ := {31}
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def initial (i : ℕ) : Finset ℕ := ((if 4 ≤ i then groupLeft else ∅) ∪
   (if i / 2 % 2 = 1 then groupRight else ∅)) ∪ (if i % 2 = 1 then groupSingle else ∅)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def aim (d : ℕ) : ℚ := (2:ℚ)^(8*d+1)/257^d
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def otherAim (d : ℕ) : ℚ := (2*(257:ℚ)^d)/2^(8*d+1)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 private theorem small_products : ∀i∈List.range 8,
     weightProd (initial i) = (picked i 32 2048 32 : ℚ)/(picked i 19 1783 31 : ℕ) ∧
     0<picked i 19 1783 31 := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem permit_of_initial {d i : ℕ} (hi : i<8)
     (hl : weightProd (initial i) < aim d)
     (hr : weightProd (initial (7-i)) < otherAim d) : permits d i := by
@@ -729,36 +639,22 @@ theorem permit_of_initial {d i : ℕ} (hi : i<8)
         2*((picked (7-i) 19 1783 31:ℕ):ℚ)*257^d := by linarith only [rt]
     exact_mod_cast castR
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def policy44 : Policy := (.split 991 .clash (.split 4111 (.split 7927 .clash (.upRight [7, 31, 223, 991, 1783, 7927, 16447, 131071, 228223, 263167, 524287, 528391, 1048573, 2113567, 4194271, 16777183, 16842751, 29212543, 29326783, 33554167, 67108351]) (.split 8191 .lowLeft (.split 16381 .clash (.upRight [7, 31, 223, 991, 1783, 8191, 16381, 131071, 228223, 263167, 524287, 528391, 1048573, 2029567, 2113567, 4074991, 4194271, 16777183, 16842751, 29212543, 29326783, 33548287, 33554167, 64946143, 67108351]) (.upRight [7, 31, 223, 991, 1783, 8191, 16447, 131071, 228223, 262111, 263167, 524221, 524287, 528391, 1048447, 1048573, 2029567, 2096893, 2113567, 4074991, 4194271, 16777183, 16842751, 29212543, 29326783, 33554167, 64946143, 67108351])) (.upRight [7, 31, 223, 991, 1783, 16447, 131071, 228223, 263167, 524287, 528391, 1048573, 2029567, 2113567, 4074991, 4194271, 16777183, 16842751, 29212543, 29326783, 33554167, 64946143, 67108351]))) .lowRight (.split 7927 .clash (.upRight [7, 31, 223, 991, 1783, 7927, 16447, 131071, 228223, 263167, 524287, 528391, 1048573, 2113567, 4194271, 16777183, 16842751, 29212543, 29326783, 33554167, 67108351]) (.split 8191 (.upRight [7, 31, 223, 991, 1783, 16447, 131071, 228223, 263167, 524287, 528391, 1048573, 2029567, 2113567, 4074991, 4194271, 16777183, 16842751, 29212543, 29326783, 33554167, 64946143, 67108351]) (.upLeft [3, 5, 19, 16447, 19531, 131071, 263167, 524287, 528391, 1048573, 2113567, 2499943, 2499967, 2509861, 4194271, 4999933, 16777183, 16842751, 19999543, 33554167, 39845887, 67108351, 80311471]) (.upLeft [3, 5, 19, 16447, 19531, 131071, 263167, 524287, 528391, 1048573, 2113567, 2499943, 2499967, 2509861, 4194271, 4999933, 16777183, 16842751, 19999543, 33554167, 39845887, 67108351, 80311471])))) (.upRight [7, 31, 223, 1783, 3967, 4111, 7933, 8191, 8221, 16381, 16447, 32887, 63463, 63487, 126943, 131071, 228223, 253951, 262111, 263071, 263167, 507901, 524221, 524287, 528391, 1015423, 1019713, 1048447, 1048573, 1052287, 2031103, 2096893, 2104567, 2113567, 4095037, 4194271, 4209151, 4226107, 7074943, 8123383, 8126401, 8126431, 8418271, 8451187, 16248703, 16248823, 16249951, 16252801, 16252861, 16310401, 16315423, 16316353, 16777183, 16842751, 16904431, 29212543, 29326783, 32505727, 32505793, 32620801, 33548287, 33554167, 33673207, 56599303, 65003713, 65011447, 65241601, 65241607, 67108351, 67346143]))
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem verified44 : checked (aim 44) (otherAim 44) (initial 4) (initial 3) ∅ policy44 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def policy134 : Policy := (.upRight [3, 5, 19, 4111, 8191, 8221, 16381, 16447, 19531, 32887, 131071, 156217, 262111, 263071, 263167, 312397, 524221, 524287, 528391, 622477, 1048447, 1048573, 1052287, 1244953, 2096893, 2104567, 2113567, 2499943, 2499967, 2509861, 4194271, 4209151, 4226107, 4980127, 4998823, 4998943, 4999933, 8418271, 8451187, 9960217, 9996703, 9997951, 16777183, 16842751, 16904431, 19999543, 33548287, 33554167, 33673207, 39845887, 67108351, 67346143, 79682047, 80311471])
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem verified134 : checked (aim 134) (otherAim 134) (initial 3) (initial 4) ∅ policy134 = true := by decide +kernel
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 def policy142 : Policy := (.upLeft [7, 223, 1783, 4111, 8191, 8221, 16381, 16447, 32887, 131071, 228223, 262111, 263071, 263167, 524221, 524287, 528391, 1048447, 1048573, 1052287, 2096893, 2104567, 2113567, 4194271, 4209151, 4226107, 8418271, 8451187, 16777183, 16842751, 16904431, 29212543, 29326783, 33548287, 33554167, 33673207, 67108351, 67346143])
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 8000000 in
 theorem verified142 : checked (aim 142) (otherAim 142) (initial 2) (initial 5) ∅ policy142 = true := by decide +kernel
 
 end Allocation177
 
 /-!
 The source-component construction and its valuation identity below are adapted from
-@jakearlen879's parent PR #52736, which credits the earlier binary-component construction
-and @lewiszou's seed valuation. We retain both sides of the identity and prove that
 every ordinary edge preserves its component in both directions.
 -/
 open Finset
@@ -870,7 +766,6 @@ noncomputable def repeatedDescendants (P : Finset ℕ) (e : ℕ) : Finset ℕ :=
   exact P.filter (fromRepeatedSeed P e)
 
 
-set_option maxRecDepth 1024 in
 theorem source_sides {a e : ℕ} {P : Finset ℕ}
     (hP : ∀p∈P,p.Prime ∧ p≠2 ∧ p≠257)
     (E : (2^a+1)*(1+257^e)*(∏p∈P,(p+1)) = 2^(a+1)*257^e*(∏p∈P,p))
@@ -1044,7 +939,6 @@ private theorem seed_check_prime : Nat.Prime 346637541139803649 := by
 
 /-
 The fact that the binary seed has exactly one factor of 257 in this
-residue class is already used by @lewiszou's registered reduction.
 This shorter verification uses a single successor-square obstruction.
 https://github.com/lefttosolve2/open-math-agents/commit/bc11e83b9796f4ba127a6cc5d1d0c01032cf87cb
 -/
@@ -1090,8 +984,6 @@ open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (facts)
 
 /- The fixed ordinary primes form three inseparable blocks. -/
-set_option maxRecDepth 1200 in
-set_option maxHeartbeats 2000000 in
 theorem choose_initial {P X Y : Finset ℕ} (part : X∪Y=P) (dis : Disjoint X Y)
     (forced : ∀q∈core, q∈P)
     (edge : ∀p∈P,∀q∈P,q∣p+1 → (p∈X ↔ q∈X)) :
@@ -1129,9 +1021,7 @@ theorem choose_initial {P X Y : Finset ℕ} (part : X∪Y=P) (dis : Disjoint X Y
   · refine ⟨0,by decide,?_,?_⟩ <;>
       simp [initial,groupLeft,groupRight,groupSingle,union_subset_iff,insert_subset_iff,singleton_subset_iff,x5,x19,x223,x1783,y3,y5,y19,y7,y223,y1783,y31,aa,bb,cc]
 
-/- The fixed seven-prime minimum is the support cutoff identified by @Draconna. -/
-set_option maxRecDepth 1200 in
-set_option maxHeartbeats 2000000 in
+/- The fixed seven-prime minimum is the support cutoff identified. -/
 private theorem core_floor {P : Finset ℕ} (hP : ∀q∈P,q.Prime) (fixed : ∀q∈core,q∈P)
     (total : weightProd P< 2) : ∀q∈P,q∈core ∨ 651≤ q := by
   intro q hq
@@ -1151,8 +1041,6 @@ private theorem core_floor {P : Finset ℕ} (hP : ∀q∈P,q.Prime) (fixed : ∀
   have inv := one_div_le_one_div_of_le positive small
   linarith
 
-set_option maxRecDepth 1200 in
-set_option maxHeartbeats 2000000 in
 private theorem seed_bounds {b k : ℕ} (pos : 0< b) (big : 1000000000000 ≤ b^k) :
     1< (1+1/(b:ℚ)^k) ∧ (1+1/(b:ℚ)^k)≤ seedError := by
   have bound : (1000000000000:ℚ)≤ (b:ℚ)^k := by exact_mod_cast big
@@ -1163,9 +1051,6 @@ private theorem seed_bounds {b k : ℕ} (pos : 0< b) (big : 1000000000000 ≤ b^
   unfold seedError
   linarith
 
-set_option maxRecDepth 4096 in
-set_option maxRecDepth 1200 in
-set_option maxHeartbeats 2000000 in
 theorem exclude_large {P : Finset ℕ} {a e : ℕ}
     (prs : ∀p∈P,p.Prime ∧ p≠2 ∧ p≠257)
     (E : (2^a+1)*(1+257^e)*(∏p∈P,(p+1))=2^(a+1)*257^e*(∏p∈P,p))
@@ -1264,7 +1149,6 @@ open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1 (kernel_balance_one)
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1 (simple_of_unique_repeated)
 open Allocation177
 
-set_option maxRecDepth 2400 in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R1_H4_R1_H2_R1_H3_R3_H2_R1_H1_R1.H1 := by
   classical
   intro e

@@ -20,7 +20,6 @@ prime supplies an additional even shift in both cases.
 
 The Graham path theorem, Mersenne gap bound, small-prime uniqueness and
 the 7/13 restrictions are from the merged ancestors. The leaf estimate and
-low-prime configurations are due to @adammcarter in H4.R2, and @ibrahimshahid1
 isolated these twenty primes for a = 2 mod 4 in #39846. This proof uses the
 kernel for each finite inequality and factor witness.
 -/
@@ -62,36 +61,11 @@ def rowCheck (c : ℕ) : Prop := 103≤c ∧ c%3=1 ∧
 
 instance (c : ℕ) : Decidable (rowCheck c) := by unfold rowCheck; infer_instance
 
-private theorem row_103 : rowCheck 103 := by decide +kernel
-private theorem row_127 : rowCheck 127 := by decide +kernel
-private theorem row_277 : rowCheck 277 := by decide +kernel
-private theorem row_313 : rowCheck 313 := by decide +kernel
-private theorem row_397 : rowCheck 397 := by decide +kernel
-private theorem row_421 : rowCheck 421 := by decide +kernel
-private theorem row_457 : rowCheck 457 := by decide +kernel
-private theorem row_823 : rowCheck 823 := by decide +kernel
-private theorem row_2503 : rowCheck 2503 := by decide +kernel
-private theorem row_4447 : rowCheck 4447 := by decide +kernel
-private theorem row_8863 : rowCheck 8863 := by decide +kernel
-private theorem row_8893 : rowCheck 8893 := by decide +kernel
-
+set_option maxHeartbeats 0 in
 theorem table_arithmetic (c : ℕ) (hc : c∈weightKeys) : rowCheck c := by
   have hl : c ∈ weights.map Prod.fst := List.mem_toFinset.mp hc
   simp only [weights,List.map_cons,List.map_nil,List.mem_cons,List.not_mem_nil,or_false] at hl
-  rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact row_103
-  · exact row_127
-  · exact row_277
-  · exact row_313
-  · exact row_397
-  · exact row_421
-  · exact row_457
-  · exact row_823
-  · exact row_2503
-  · exact row_4447
-  · exact row_8863
-  · exact row_8893
-
+  rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 theorem small_cofactors (t : ℕ) (ht : t∈Finset.range 100) (_ : 2∣t) (tm : t%3=2)
     (hh : ∀ r∈Finset.range 100, r.Prime → r≠2 → ¬r∣t) : t∈({2,8,32} : Finset ℕ) := by
@@ -352,49 +326,10 @@ def leafRow (z : ℕ) : Prop := 131≤z ∧ (∀ q∈leafSet z, 131≤q) ∧
 
 instance (z : ℕ) : Decidable (leafRow z) := by unfold leafRow;infer_instance
 
-private theorem good_131 : leafRow 131 := by decide +kernel
-private theorem good_137 : leafRow 137 := by decide +kernel
-private theorem good_139 : leafRow 139 := by decide +kernel
-private theorem good_157 : leafRow 157 := by decide +kernel
-private theorem good_173 : leafRow 173 := by decide +kernel
-private theorem good_197 : leafRow 197 := by decide +kernel
-private theorem good_199 : leafRow 199 := by decide +kernel
-private theorem good_211 : leafRow 211 := by decide +kernel
-private theorem good_227 : leafRow 227 := by decide +kernel
-private theorem good_229 : leafRow 229 := by decide +kernel
-private theorem good_263 : leafRow 263 := by decide +kernel
-private theorem good_271 : leafRow 271 := by decide +kernel
-private theorem good_307 : leafRow 307 := by decide +kernel
-private theorem good_331 : leafRow 331 := by decide +kernel
-private theorem good_337 : leafRow 337 := by decide +kernel
-private theorem good_367 : leafRow 367 := by decide +kernel
-private theorem good_379 : leafRow 379 := by decide +kernel
-private theorem good_439 : leafRow 439 := by decide +kernel
-private theorem good_499 : leafRow 499 := by decide +kernel
-private theorem good_619 : leafRow 619 := by decide +kernel
+set_option maxHeartbeats 0 in
 theorem leaf_table {z : ℕ} (hz : z∈allowed) : leafRow z := by
   simp only [allowed,Finset.mem_insert,Finset.mem_singleton] at hz
-  rcases hz with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact good_131
-  · exact good_137
-  · exact good_139
-  · exact good_157
-  · exact good_173
-  · exact good_197
-  · exact good_199
-  · exact good_211
-  · exact good_227
-  · exact good_229
-  · exact good_263
-  · exact good_271
-  · exact good_307
-  · exact good_331
-  · exact good_337
-  · exact good_367
-  · exact good_379
-  · exact good_439
-  · exact good_499
-  · exact good_619
+  rcases hz with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 private theorem mass_131 : (1+1/(131:ℚ)^2)*(∏ q∈leafSet 131,high q)*leafTail 131≤budget := by
   rw [show leafSet 131=({523} : Finset ℕ) by decide]
