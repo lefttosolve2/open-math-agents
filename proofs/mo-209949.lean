@@ -1,7 +1,6 @@
 import OMAStatements.S_mo_209949
 
 /-!
-Credited port of @connoranderson's complete public proof, linked from merged statement
 PR #21291, pinned at:
 https://github.com/connoranderson/open-math-agents/blob/bc13fddc9f1ad8880eef559c20b33cd94762a192/proofs/mo-209949.lean
 All mathematical code is retained unchanged. This integrates prior proof work,
@@ -23,38 +22,6 @@ the limit is continuous and when it can be differentiable at the midpoint.
 Michael Renardy observed the discontinuous step limit when the given slopes
 are zero in https://mathoverflow.net/a/209992 .
 -/
-
-namespace OMA.S_mo_209949
-open Polynomial
-/-- The endpoint conditions used in the convergence statement always admit a polynomial. -/
-lemma endpoint_conditions_exist (n : ℕ) (a b A B c d : ℝ) (hab : a < b) :
-    ∃ p : ℝ[X], EndpointConditions n a b A B c d p := by
-  let l : ℝ[X] := (X-C a)^(n/2+1)
-  let r : ℝ[X] := (X-C b)^(n-n/2)
-  let L := tangentLine a A c
-  let R := tangentLine b B d
-  have cop : IsCoprime l r := (isCoprime_X_sub_C_of_isUnit_sub (sub_ne_zero.mpr hab.ne).isUnit).pow
-  obtain ⟨u,v,huv⟩ := cop
-  let y := L+u*l*(R-L)
-  have ml : l.Monic := (monic_X_sub_C a).pow _
-  have mr : r.Monic := (monic_X_sub_C b).pow _
-  have deg : (l*r).natDegree = n+1 := by
-    rw [natDegree_mul ml.ne_zero mr.ne_zero]
-    simp only [l,r,natDegree_pow,natDegree_X_sub_C,mul_one]
-    omega
-  have ne : l*r ≠ 1 := by intro h; simp [h] at deg
-  refine ⟨y %ₘ (l*r), ?_, ?_, ?_⟩
-  · have hh := natDegree_modByMonic_lt y (ml.mul mr) ne
-    omega
-  · refine ⟨u*(R-L) - r*(y /ₘ (l*r)),?_⟩
-    rw [modByMonic_eq_sub_mul_div]
-    change (L+u*l*(R-L))-l*r*(y /ₘ (l*r))-L = _
-    ring
-  · refine ⟨-v*(R-L)-l*(y /ₘ (l*r)),?_⟩
-    rw [modByMonic_eq_sub_mul_div]
-    change (L+u*l*(R-L))-l*r*(y /ₘ (l*r))-R = _
-    linear_combination (R-L)*huv
-end OMA.S_mo_209949
 
 namespace OMA.S_mo_209949
 open Polynomial Finset
