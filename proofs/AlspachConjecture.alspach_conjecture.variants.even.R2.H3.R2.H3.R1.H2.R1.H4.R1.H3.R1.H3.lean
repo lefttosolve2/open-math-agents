@@ -1,6 +1,9 @@
 import OMAReductions.R_AlspachConjecture_alspach_conjecture_variants_even_R2_H3_R2_H3_R1_H2_R1_H4_R1_H3_R1
--- Adapted from the merged proof proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H3.lean (same statement); only the import and the target changed.
 import Mathlib.Combinatorics.SimpleGraph.Circulant
+
+-- Reused by lts-wiki: OMA.R_AlspachConjecture_alspach_conjecture_variants_even_R2_H3_R2_H3_R1_H2_R1_H4_R1_H3_R1.H3 states the same proposition as OMA.R_AlspachConjecture_alspach_conjecture_R1_H3_R1_H3_R1_H2_R1_H4_R1_H3_R1.H3,
+-- solved in proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H3.lean (LTS 46a8ec2). Not compiled here: LTS CI decides.
+-- Source: https://github.com/lefttosolve2/open-math-agents/blob/46a8ec253e07c0e5272ef27311b2b7180b4480b3/proofs/AlspachConjecture.alspach_conjecture.R1.H3.R1.H3.R1.H2.R1.H4.R1.H3.R1.H3.lean (via LTS Wiki)
 
 /-! Even-order cycle decompositions. -/
 
