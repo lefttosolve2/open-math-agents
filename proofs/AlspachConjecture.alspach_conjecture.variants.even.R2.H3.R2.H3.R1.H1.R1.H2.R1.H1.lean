@@ -60,7 +60,6 @@ theorem join [Fintype V] [DecidableEq V] {m r : Multiset ℕ} (hg : G ≤ K) (hh
     split_ifs <;> tauto
   · simp [lengths, Multiset.map_map]
 
-
 end TwoHams
 end
 
@@ -440,7 +439,6 @@ theorem complement_interval (w : ℕ) (_hw : w ≤ n/2) :
     have : v.val < u.val := h
     omega
 
-
 def ConsecutivePairs (n : ℕ) [NeZero n] := ∀ d : ℕ, 0 < d → 2*(d+1) < n →
   Realizes (Circulant n {d,d+1}) (Multiset.replicate 2 n)
 
@@ -487,9 +485,6 @@ theorem hamTail_of_pairs (odd : Odd n) (pairs : ConsecutivePairs n) {w h : ℕ}
     have both := join_jumps short disj pair rest
     rw [union, ← Multiset.replicate_add, show 2+(h-2) = h by omega] at both
     exact both
-
-
-
 
 end TwoHams
 end
@@ -543,12 +538,6 @@ open SimpleGraph Fin.NatCast
 
 namespace TwoHams
 
-
-
-
-
-
-
 end TwoHams
 end
 
@@ -557,9 +546,6 @@ section
 open SimpleGraph
 
 namespace TwoHams
-
-
-
 
 end TwoHams
 end
@@ -572,15 +558,8 @@ abbrev rep (k d : ℕ) := Multiset.replicate k d
 
 def parts (x y z : ℕ) := rep x 3 + rep y 4 + rep z 5
 
-def middle (n : ℕ) (a : Multiset ℕ) := a.filter fun x => 6 ≤ x ∧ x < n
-
-
-
-
-
 @[simp] theorem sum_parts (x y z : ℕ) : (parts x y z).sum = 3*x + 4*y + 5*z := by
   simp [parts, rep, Nat.mul_comm]
-
 
 end TwoHams
 end
@@ -589,30 +568,6 @@ end
 section
 namespace TwoHams
 
-structure Selection (w p q r d : ℕ) (few other : Prop) where
-  i : ℕ
-  j : ℕ
-  k : ℕ
-  l : ℕ
-  t : ℕ
-  u : ℕ
-  v : ℕ
-  h : ℕ
-  p_eq : p = i+t
-  q_eq : q = j+u
-  r_eq : r = k+v
-  d_eq : d = l+h
-  size : ℕ
-  width : size = w + 3*i + 4*j + 5*k + l
-  range : 2 ≤ size ∧ size ≤ 8
-  low : few → size ≤ 7
-  tiny : size ≤ 3 → t = 0 ∧ u = 0 ∧ v = 0 ∧ 1 ≤ h ∧ l ≤ 1
-  two : size = 2 → l = 1
-  large : 4 ≤ size → 2 ≤ h ∧ l = 0
-  types : (few → v = 0) ∧ (¬ few → t = 0 ∧ u = 0)
-  exception : size = 5 → 0 < j ∨ 0 < k ∨ other
-
-
 end TwoHams
 end
 
@@ -620,33 +575,7 @@ end
 section
 namespace TwoHams
 
-def smallList (n x y z l : ℕ) (E : Multiset ℕ) := parts x y z + E + rep l n
-
 def bulk (n t q r h : ℕ) := parts (t*n) (q*n) (r*n) + rep h n
-
-structure Partition (n : ℕ) (a : Multiset ℕ) where
-  x : ℕ
-  y : ℕ
-  z : ℕ
-  l : ℕ
-  t : ℕ
-  q : ℕ
-  r : ℕ
-  h : ℕ
-  w : ℕ
-  split : a = smallList n x y z l (middle n a) + bulk n t q r h
-  sum_small : (smallList n x y z l (middle n a)).sum = w*n
-  widths : 2 ≤ w ∧ w ≤ 8
-  few_width : a.count 5 ≤ 2 → w ≤ 7
-  tiny : w ≤ 3 → t = 0 ∧ q = 0 ∧ r = 0 ∧ 1 ≤ h ∧ l ≤ 1
-  two : w = 2 → l = 1
-  large : 4 ≤ w → 2 ≤ h ∧ l = 0
-  types : (a.count 5 ≤ 2 → r = 0) ∧ (¬ a.count 5 ≤ 2 → t = 0 ∧ q = 0)
-  exception : w = 5 → 0 < y + z + (middle n a).sum
-
-
-
-
 
 end TwoHams
 end
@@ -657,7 +586,6 @@ namespace TwoHams
 
 def jumps (w : ℕ) : Finset ℕ :=
   if w = 5 ∨ w = 6 then insert (w+1) (Finset.Icc 1 (w-1)) else Finset.Icc 1 w
-
 
 end TwoHams
 end
@@ -725,7 +653,6 @@ theorem available_graph {n : ℕ} [NeZero n] (odd : Odd n) (S : Finset ℕ)
     obtain ⟨d,hd,p,eq⟩ := (circulant_edge_iff short s(u,v)).mp ha
     exact ⟨d,Finset.mem_sdiff.mpr ⟨hd,fun ds => hn ⟨d,ds,p,eq⟩⟩,p,eq⟩
 
-
 end TwoHams
 end
 
@@ -734,7 +661,6 @@ section
 open SimpleGraph Fin.NatCast
 
 namespace TwoHams
-
 
 private theorem pair_adj {n a b : ℕ} [NeZero n] (ha : 0 < a ∧ a < n) (hb : 0 < b ∧ b < n)
     (x y : Fin n) : (Circulant n {a,b}).Adj x y ↔
@@ -817,7 +743,6 @@ theorem squares_then_hams (odd : Odd n) (pairs : ConsecutivePairs n)
     have := Finset.mem_Icc.mp hj'
     omega
   exact union ▸ join_jumps (union.symm ▸ short) disj sq tail
-
 
 end TwoHams
 end
@@ -1211,10 +1136,6 @@ end
 section
 namespace TwoHams
 
-def PentagonBlock (d m : ℕ) : Prop := ∃ L : List PentagonRow,
-  L.length = m ∧ (∀ P ∈ L, P.balanced) ∧ (L.flatMap PentagonRow.labels).Nodup ∧
-    (L.flatMap PentagonRow.labels).toFinset = Finset.Icc (d+1) (d+5*m)
-
 structure PairBand where
   count : ℕ
   left : ℕ
@@ -1232,55 +1153,6 @@ structure LangfordBands (d m : ℕ) (b : Fin 10 → PairBand) : Prop where
     g ≠ g' ∨ i ≠ j →
     (b g).lo i ≠ (b g').lo j ∧ (b g).hi i ≠ (b g').hi j ∧
     (b g).lo i ≠ (b g').hi j ∧ (b g).hi i ≠ (b g').lo j ∧ (b g).diff i ≠ (b g').diff j
-
-theorem LangfordBands.pentagons {d m : ℕ} {b : Fin 10 → PairBand} (ok : LangfordBands d m b) :
-    PentagonBlock d m := by
-  classical
-  let I := Finset.univ.sigma (fun g : Fin 10 => Finset.range (b g).count)
-  let row (i : (_ : Fin 10) × ℕ) : PentagonRow :=
-    let z := (b i.1).diff i.2
-    let c := d+3*m+1+2*(z-d)
-    ⟨z+1,d+m+(b i.1).lo i.2,c,d+m+(b i.1).hi i.2,c+1⟩
-  have member (i) : i ∈ I.toList ↔ i.2 < (b i.1).count := by simp [I]
-  have fits (i) (hi : i ∈ I.toList) := ok.range i.1 i.2 ((member i).mp hi)
-  let L := I.toList.map row
-  have len : L.length = m := by simpa [L,I,Finset.card_sigma] using ok.count
-  have balanced (P) (hp : P ∈ L) : P.balanced := by
-    obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hp
-    have := fits i hi
-    dsimp [PentagonRow.balanced,row,PairBand.diff] at *
-    omega
-  have nd : (L.flatMap PentagonRow.labels).Nodup := by
-    unfold L
-    rw [List.flatMap_map,List.nodup_flatMap]
-    constructor
-    · intro i hi
-      have := fits i hi
-      simp only [PentagonRow.labels,row,List.nodup_cons,List.mem_cons,
-        List.not_mem_nil,or_false,List.nodup_nil]
-      simp only [not_false_eq_true,and_true]
-      omega
-    · apply I.nodup_toList.imp_of_mem
-      intro i j hi hj ne x xi xj
-      have a := fits i hi
-      have c := fits j hj
-      have sep := ok.separate i.1 j.1 i.2 j.2 ((member _).mp hi) ((member _).mp hj)
-        (by by_contra! both; exact ne (Sigma.ext both.1 (heq_of_eq both.2)))
-      simp only [PentagonRow.labels,row,List.mem_cons,List.not_mem_nil,or_false] at xi xj
-      omega
-  refine ⟨L,len,balanced,nd,Finset.eq_of_subset_of_card_le ?_ ?_⟩
-  · intro x hx
-    obtain ⟨P,hP,xP⟩ := List.mem_flatMap.mp (List.mem_toFinset.mp hx)
-    obtain ⟨i,hi,rfl⟩ := List.mem_map.mp hP
-    have := fits i hi
-    simp only [PentagonRow.labels,row,List.mem_cons,List.not_mem_nil,or_false] at xP
-    apply Finset.mem_Icc.mpr; omega
-  · rw [List.toFinset_card_of_nodup nd]
-    have length_labels (A : List PentagonRow) : (A.flatMap PentagonRow.labels).length = 5*A.length := by
-      induction A with
-      | nil => rfl
-      | cons P A ih => simp [PentagonRow.labels] at ih ⊢; omega
-    simp only [Nat.card_Icc,length_labels,len]; omega
 
 end TwoHams
 end
@@ -1344,7 +1216,6 @@ theorem odd_langford_bands {d m : ℕ} (hd : 4 ≤ d) (room : 2*d-1 ≤ m)
   · have b := odd_bands (u:=(d+1)/2) (t:=m/4) (by omega) (by omega)
     refine ⟨oddDefect (m/4) ((d+1)/2),?_⟩
     convert b using 1 <;> omega
-
 
 end TwoHams
 end
