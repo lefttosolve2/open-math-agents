@@ -1,0 +1,25 @@
+{
+  "id": "zagreb-inequality-smallest-counterexample-delta2-delta5",
+  "title": "Smallest counterexample to M1/n ≤ M2/m with minimum degree 2 and maximum degree 5",
+  "statement": "Let M1(G) = sum over vertices of d_v^2 and M2(G) = sum over edges uv of d_u d_v for a graph with n vertices and m edges. Ghalavand proved M1/n <= M2/m for every graph with Delta − delta <= 3 except when delta = 2 and Delta = 5, where connected counterexamples exist, the smallest known having 218 vertices. Determine the minimum order of a connected graph with delta = 2, Delta = 5 and M1/n > M2/m.",
+  "field": "Degree-based indices",
+  "tags": [
+    "zagreb-index",
+    "zagreb-inequality",
+    "counterexample"
+  ],
+  "why_open": "Posed Sept 2025, published 2026; the Ghalavand–Klavžar preprint (Sept 2026) still lists it as open. No later paper found.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Ghalavand, MATCH 96 (2026), Question I (arXiv 2509.07434)",
+    "url": "https://arxiv.org/abs/2509.07434"
+  },
+  "references": [
+    {
+      "title": "A. Ghalavand, On a conjecture about comparing the first and second Zagreb indices of graphs, MATCH 96 (2026) 441-452",
+      "url": "https://match.pmf.kg.ac.rs/electronic_versions/Match96/n2/match96n2_441-452.pdf"
+    }
+  ],
+  "year": 2025
+}

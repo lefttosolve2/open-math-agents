@@ -1,0 +1,30 @@
+{
+  "id": "distance-unbalancedness-max-tree-subdivided-star",
+  "title": "Are maximally distance-unbalanced trees always subdivided stars?",
+  "statement": "Let uB(G) = sum over unordered vertex pairs {u,v} of |n(u,v) - n(v,u)|, where n(u,v) is the number of vertices strictly closer to u than to v. A subdivided star (spider) is a tree with at most one vertex of degree at least 3. Question: is it true that for every n >= 5, every tree on n vertices that maximizes uB among all n-vertex trees is a subdivided star? (It is known that the maximum is n^3/2 + o(n^3).)",
+  "field": "Distance-based indices",
+  "tags": [
+    "distance-unbalancedness",
+    "trees",
+    "spiders",
+    "extremal"
+  ],
+  "why_open": "Computer data for n <= 15 (Miklavic-Sparl) show that every maximizer is a subdivided star. Kramer-Rautenbach (2021) found the leading term n^3/2 but say the structure of the maximizers 'remained unclear'. The question is the open structural part of Problem 4.1. A Dec 2026 search found no later resolution.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Miklavic-Sparl 2021 (Problem 4.1); Kramer-Rautenbach 2021",
+    "url": "https://arxiv.org/abs/2103.04684"
+  },
+  "references": [
+    {
+      "title": "S. Miklavic, P. Sparl, Distance-unbalancedness of graphs (2021)",
+      "url": "https://arxiv.org/abs/2011.01635"
+    },
+    {
+      "title": "M. Kramer, D. Rautenbach, Maximally distance-unbalanced trees, J. Math. Chem. (2021)",
+      "url": "https://arxiv.org/abs/2103.04684"
+    }
+  ],
+  "year": 2021
+}

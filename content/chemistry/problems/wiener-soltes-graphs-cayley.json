@@ -1,0 +1,25 @@
+{
+  "id": "wiener-soltes-graphs-cayley",
+  "title": "Every Šoltés graph is a Cayley graph",
+  "statement": "A vertex v of a connected graph G is a Šoltés vertex if G-v is connected and W(G-v)=W(G), where W is the Wiener index (sum of distances over unordered vertex pairs); G is a Šoltés graph if every vertex is a Šoltés vertex (the 11-cycle is the only known example). Conjecture: every Šoltés graph is a Cayley graph.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "Šoltés problem",
+    "Cayley graphs"
+  ],
+  "why_open": "Conjecture 49 (2023). Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches; no resolution found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Basić–Knor–Škrekovski; survey 2023, Conjecture 49",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    }
+  ],
+  "year": 2023
+}

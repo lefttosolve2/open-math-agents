@@ -1,0 +1,33 @@
+{
+  "id": "wiener-iterated-line-ratio-maximum-complete",
+  "title": "Complete graph maximizes the Wiener ratio of iterated line graphs",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. L^k(G) denotes the k-th iterated line graph and R_k(G) = W(L^k(G))/W(G). Conjecture: for every k ≥ 2 and all sufficiently large n, among all connected graphs G on n vertices R_k(G) is maximized by the complete graph K_n.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "line graphs",
+    "iterated line graphs"
+  ],
+  "why_open": "The k=1 case was proved (max at K_n, ref [72] of the survey). The minimum half of Conjecture 75 is false for k=2 (Ghebleh–Kanso 2024, trees of order n > 21); their paper does not touch the maximum half. Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — no result on the maximum for k ≥ 2.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Dobrynin–Mel'nikov problem; Knor–Škrekovski–Tepeh 2016 Conj. 7.13 / 2023 Conj. 75",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Mathematical aspects of Wiener index, Ars Math. Contemp. 11 (2016); arXiv:1510.00800",
+      "url": "https://arxiv.org/abs/1510.00800"
+    },
+    {
+      "title": "M. Ghebleh, A. Kanso, On the second-order Wiener ratios of iterated line graphs, arXiv:2401.12370 (2024)",
+      "url": "https://arxiv.org/abs/2401.12370"
+    }
+  ],
+  "year": 2024
+}

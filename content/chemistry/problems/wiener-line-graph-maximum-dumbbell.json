@@ -1,0 +1,30 @@
+{
+  "id": "wiener-line-graph-maximum-dumbbell",
+  "title": "The Wiener index of line graphs is maximized by dumbbell graphs",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. The line graph L(G) has the edges of G as vertices, two adjacent when they share an endpoint. A dumbbell graph consists of two vertex-disjoint complete graphs joined by a path from a vertex of one to a vertex of the other. Conjecture: for every n, the maximum of W(L(G)) over connected graphs G on n vertices is attained by some dumbbell graph on n vertices.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "line graphs",
+    "edge-Wiener index",
+    "extremal graph theory"
+  ],
+  "why_open": "Gutman asked for the maximizer; conjectured 2016 and restated 2023 as open. Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — no proof or counterexample found.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Gutman's problem; Knor–Škrekovski–Tepeh 2016 Conj. 7.9 / 2023 Conj. 69",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Mathematical aspects of Wiener index, Ars Math. Contemp. 11 (2016); arXiv:1510.00800",
+      "url": "https://arxiv.org/abs/1510.00800"
+    }
+  ],
+  "year": 2016
+}

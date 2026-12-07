@@ -1,0 +1,30 @@
+{
+  "id": "wiener-regular-max-attained-at-max-diameter",
+  "title": "Maximum Wiener index of r-regular graphs is attained at maximum diameter (r ≥ 4)",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. Conjecture: for every r ≥ 4 and every n for which r-regular connected graphs on n vertices exist, the maximum of W over connected r-regular graphs on n vertices is attained by some graph whose diameter is the largest possible among connected r-regular graphs on n vertices.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "regular graphs",
+    "diameter",
+    "extremal graph theory"
+  ],
+  "why_open": "Conjectured 2016 (Conj. 4.4), restated 2023 (Conj. 8). The cubic case r=3 was proved by Chen, Lin, Zhang (The extremal average distance of cubic graphs, 2023). The companion minimum-diameter conjecture was disproved for cubic graphs in arXiv:2612.04745 (Dec 2026), but that paper does not touch the maximum version. Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — no result for r ≥ 4 found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Knor–Škrekovski–Tepeh 2016 Conj. 4.4 / 2023 Conj. 8",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Mathematical aspects of Wiener index, Ars Math. Contemp. 11 (2016); arXiv:1510.00800",
+      "url": "https://arxiv.org/abs/1510.00800"
+    }
+  ],
+  "year": 2016
+}

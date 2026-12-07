@@ -1,0 +1,30 @@
+{
+  "id": "randic-over-algebraic-connectivity-path-max",
+  "title": "R/a is maximized by the path (AutoGraphiX), remaining cases",
+  "statement": "Let R(G) be the Randić index and a(G) the algebraic connectivity (second-smallest Laplacian eigenvalue) of a connected graph G on n >= 3 vertices. Conjecture (Aouchiche–Hansen–Zheng): R(G)/a(G) <= ((n−3+2·sqrt2)/2) / (2(1 − cos(pi/n))), with equality only for the path P_n (the right side equals R(P_n)/a(P_n)). It is proved for trees, for graphs with edge connectivity at least 2, for minimum degree at least n/2 and for small diameter; the still-open part is non-tree graphs having a bridge (edge connectivity 1), with large diameter and minimum degree below n/2.",
+  "field": "Degree-based indices",
+  "tags": [
+    "randic-index",
+    "algebraic-connectivity",
+    "spectral",
+    "autographix"
+  ],
+  "why_open": "Li–Shi–Wang (2012) proved the listed cases; their bound for edge connectivity 1 gives only (n/2)/(2(1−cos(pi/n))), weaker than the conjectured value, so the bridge case remains open. Searches through Dec 2026 found no later work closing it.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Aouchiche–Hansen–Zheng, AGX 19 (MATCH 2007)",
+    "url": "https://arxiv.org/abs/1012.4856"
+  },
+  "references": [
+    {
+      "title": "M. Aouchiche, P. Hansen, M. Zheng, Variable neighborhood search for extremal graphs 19, MATCH 58 (2007) 83-102",
+      "url": "https://match.pmf.kg.ac.rs/electronic_versions/Match58/n1/match58n1_83-102.pdf"
+    },
+    {
+      "title": "X. Li, Y. Shi, L. Wang, On a relation between Randić index and algebraic connectivity, MATCH 68 (2012) 843-849",
+      "url": "https://arxiv.org/abs/1012.4856"
+    }
+  ],
+  "year": 2012
+}

@@ -1,0 +1,29 @@
+{
+  "id": "resistance-linear-2-tree-diameter-unbounded",
+  "title": "Resistance diameter of linear 2-trees with growing diameter",
+  "statement": "A 2-tree is built from a triangle by repeatedly adding a vertex adjacent to both ends of an existing edge. A linear 2-tree is a 2-tree with exactly two vertices of degree 2. With unit resistance on every edge, let R(G) be the largest resistance distance between two vertices of G. Conjecture: for every sequence of linear 2-trees whose (graph) diameters tend to infinity, R tends to infinity.",
+  "field": "Distance-based indices",
+  "tags": [
+    "resistance distance",
+    "2-trees",
+    "resistance diameter"
+  ],
+  "why_open": "Conjectured in 2017. Explicit formulas exist for straight linear 2-trees and linear 2-trees with one bend, but not in general. Dec 2026 searches found no proof for arbitrary linear 2-trees. Later work (2024-2025) treats linear 3-trees and block towers, not this statement.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Barrett-Evans-Francis 2017/2019 (Conjecture 49)",
+    "url": "https://arxiv.org/abs/1712.05883"
+  },
+  "references": [
+    {
+      "title": "W. Barrett, E. J. Evans, A. E. Francis, Resistance distance in straight linear 2-trees, Discrete Appl. Math. 258 (2019)",
+      "url": "https://arxiv.org/abs/1712.05883"
+    },
+    {
+      "title": "W. Barrett, E. J. Evans, A. E. Francis, Resistance distance in bent linear 2-trees (2017)",
+      "url": "https://arxiv.org/abs/1712.05859"
+    }
+  ],
+  "year": 2017
+}

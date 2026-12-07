@@ -1,0 +1,33 @@
+{
+  "id": "inverse-degree-diameter-optimal-constant",
+  "title": "Optimal constant in the diameter versus inverse degree bound",
+  "statement": "The inverse degree of a graph without isolated vertices is ID(G) = sum over vertices v of 1/d_v. Erdős–Pach–Spencer showed that the maximum diameter of a connected n-vertex graph with ID(G) <= r is Theta(r·log n/log log n), and Dankelmann–Swart–van den Berg proved diam(G) <= (3r + 2 + o(1))·log n/log log n. Determine the best possible leading constant c(r) (at least asymptotically in r) such that this maximum diameter is (c(r) + o(1))·log n/log log n.",
+  "field": "Degree-based indices",
+  "tags": [
+    "inverse-degree",
+    "diameter",
+    "graffiti"
+  ],
+  "why_open": "Only special classes are settled (trees/unicyclic by Li–Shi, planar 5/2 by Fulek–Morić–Pritchard 2010, chemical 12/5 by Chen–Fujita 2013); the general 3r constant is still cited as best (Das–Balachandran–Gutman 2017). Searches 2010-2026 found no improvement.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Erdős–Pach–Spencer (1988); Dankelmann–Swart–van den Berg (2008)",
+    "url": "https://static.renyi.hu/~p_erdos/1988-23.pdf"
+  },
+  "references": [
+    {
+      "title": "P. Erdős, J. Pach, J. Spencer, On the mean distance between points of a graph, Congr. Numer. 64 (1988)",
+      "url": "https://static.renyi.hu/~p_erdos/1988-23.pdf"
+    },
+    {
+      "title": "P. Dankelmann, H.C. Swart, P. van den Berg, Diameter and inverse degree, Discrete Math. 308 (2008) 670-673",
+      "url": "https://pure.uj.ac.za/en/publications/diameter-and-inverse-degree/"
+    },
+    {
+      "title": "R. Fulek, F. Morić, D. Pritchard, Diameter bounds for planar graphs (arXiv 1006.2493)",
+      "url": "https://arxiv.org/abs/1006.2493"
+    }
+  ],
+  "year": 2010
+}

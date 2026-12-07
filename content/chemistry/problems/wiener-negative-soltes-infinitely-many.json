@@ -1,0 +1,29 @@
+{
+  "id": "wiener-negative-soltes-infinitely-many",
+  "title": "Infinitely many non-cycle graphs with constant non-positive Wiener drop",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. Call G negative-Šoltés if G−v is connected for every vertex v and there is an integer z ≤ 0 such that W(G) − W(G−v) = z for every vertex v. All sufficiently long cycles are negative-Šoltés. Question (Cambie): are there infinitely many negative-Šoltés graphs that are not cycles?",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "Šoltés problem",
+    "vertex deletion"
+  ],
+  "why_open": "Posed 2024 as the 'key question' of arXiv:2406.03451; census of cubic vertex-transitive graphs up to 1280 vertices finds only a few dozen non-cycle examples. Searched citing works and 2026 Šoltés papers (arXiv:2611.01808, 2611.09416, 2612.02655) — none address it.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Cambie 2024, Question 13",
+    "url": "https://arxiv.org/abs/2406.03451"
+  },
+  "references": [
+    {
+      "title": "S. Cambie, Towards the essence of Šoltés' problem, arXiv:2406.03451 (2024)",
+      "url": "https://arxiv.org/abs/2406.03451"
+    },
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    }
+  ],
+  "year": 2024
+}

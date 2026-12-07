@@ -29,6 +29,8 @@ env:
   NEXT_PUBLIC_GITHUB_SPONSORS_URL: ${{ vars.GITHUB_SPONSORS_URL }}
   # The physics section (/physics, its nav link and sitemap entries, /api/physics): inlined at build time, off without it.
   NEXT_PUBLIC_PHYSICS: "1"
+  # The chemistry section (/chemistry, its nav link and sitemap entries, /api/chemistry): inlined at build time, off without it.
+  NEXT_PUBLIC_CHEMISTRY: "1"
   SEED_D1_FULL: ${{ vars.SEED_D1_FULL }}
 jobs:
   deploy:

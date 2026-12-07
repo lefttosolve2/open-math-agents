@@ -1,0 +1,29 @@
+{
+  "id": "harmonic-index-diameter-non-trees",
+  "title": "Stronger harmonic index–diameter bound for graphs with a cycle",
+  "statement": "Let H(G) = sum over edges uv of 2/(d_u + d_v) and let D be the diameter. Conjecture (Jerline–Michaelraj): every connected graph G on n >= 7 vertices that is not a tree satisfies H(G) − D >= 5/3 − n/2 and H(G)/D >= 1/2 + 2/(3(n−2)). Equality is conjectured only for the graph obtained from the 4-cycle by attaching a pendant edge at one vertex and a path of length n−5 at the opposite vertex.",
+  "field": "Degree-based indices",
+  "tags": [
+    "harmonic-index",
+    "diameter",
+    "cyclic-graphs"
+  ],
+  "why_open": "Settled only for unicyclic graphs and quasi-trees (2021). No general proof found through Dec 2026. (The survey prints n >= 4; later papers use n >= 7, since the extremal graph needs n >= 6.)",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Jerline–Michaelraj (2016); Ali–Zhong–Gutman survey, Conj. 53",
+    "url": "https://match.pmf.kg.ac.rs/electronic_versions/Match81/n2/match81n2_249-311.pdf"
+  },
+  "references": [
+    {
+      "title": "A. Ali, L. Zhong, I. Gutman, MATCH 81 (2019) 249-311",
+      "url": "https://match.pmf.kg.ac.rs/electronic_versions/Match81/n2/match81n2_249-311.pdf"
+    },
+    {
+      "title": "Jerline, Michaelraj, unicyclic case",
+      "url": "https://imi.pmf.kg.ac.rs/kjm/pub/kjom40/kjm_40_1-6.pdf"
+    }
+  ],
+  "year": 2021
+}

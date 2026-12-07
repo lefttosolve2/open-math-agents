@@ -1,0 +1,35 @@
+{
+  "id": "transmission-irregular-regular-graphs-higher-degree",
+  "title": "Regular transmission irregular graphs of degree at least 5",
+  "statement": "The transmission Tr(x) of a vertex x of a connected graph is the sum of the distances from x to all other vertices. A graph is transmission irregular (TI) if no two vertices have the same transmission. Infinite families of TI cubic graphs and TI 4-regular graphs are known. Question: for every r >= 5, are there infinitely many connected r-regular transmission irregular graphs?",
+  "field": "Distance-based indices",
+  "tags": [
+    "transmission",
+    "status",
+    "transmission irregular",
+    "regular graphs",
+    "Wiener complexity"
+  ],
+  "why_open": "Alizadeh-Klavzar (2018) asked whether infinite families of regular TI graphs exist. That was answered for degree 3 (Dobrynin 2019; Bezhaev-Dobrynin 2022: every even order >= 22) and degree 4 (infinite family, Appl. Math. Comput. 399 (2021)). Dec 2026 searches found no construction for any degree r >= 5.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Alizadeh-Klavzar 2018 (question for regular graphs)",
+    "url": "https://arxiv.org/abs/2211.04836"
+  },
+  "references": [
+    {
+      "title": "Y. Alizadeh, S. Klavzar, Appl. Math. Comput. 328 (2018) 113-118 (question restated in A. A. Dobrynin, Constructing new families of transmission irregular graphs, 2020)",
+      "url": "https://arxiv.org/abs/2004.08093"
+    },
+    {
+      "title": "A. Y. Bezhaev, A. A. Dobrynin, On transmission irregular cubic graphs of an arbitrary order, Mathematics 10 (2022) 2741",
+      "url": "https://www.mdpi.com/2227-7390/10/15/2741"
+    },
+    {
+      "title": "K. Xu, J. Tian, S. Klavzar, New transmission irregular chemical graphs (2022)",
+      "url": "https://arxiv.org/abs/2211.04836"
+    }
+  ],
+  "year": 2018
+}

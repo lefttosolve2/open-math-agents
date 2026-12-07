@@ -1,0 +1,29 @@
+{
+  "id": "wiener-variable-szeged-crossings-bounded",
+  "title": "Is the number of crossings of variable Szeged and Wiener indices bounded?",
+  "statement": "For a connected graph G and real α, the variable Wiener index is W^α(G) = sum of d(u,v)^α over unordered vertex pairs, and the variable Szeged index is Sz^α(G) = sum over edges uv of (n_u(v)·n_v(u))^α, where n_u(v) is the number of vertices strictly closer to v than to u. Question: over all connected graphs G having at least one non-complete block, is the number of real α with Sz^α(G) = W^α(G) bounded? If so, what is the maximum? (Examples with 3 such α are known; none with more.)",
+  "field": "Distance-based indices",
+  "tags": [
+    "Szeged index",
+    "Wiener index",
+    "variable index"
+  ],
+  "why_open": "Problem 63 (2023). Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — no follow-up resolving it.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Cambie–Haslegrave; survey 2023, Problem 63",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "S. Cambie, J. Haslegrave, On the relationship between variable Wiener index and variable Szeged index, Appl. Math. Comput. 431 (2022); arXiv:2108.04157",
+      "url": "https://arxiv.org/abs/2108.04157"
+    }
+  ],
+  "year": 2023
+}

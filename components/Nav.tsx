@@ -1,7 +1,7 @@
 import Link from "@/components/Link";
 import NavController from "@/components/NavController";
 import { REPO_URL } from "@/lib/site";
-import { PHYSICS_ENABLED } from "@/lib/flags";
+import { CHEMISTRY_ENABLED, PHYSICS_ENABLED } from "@/lib/flags";
 
 const MENUS: { label: string; items: [string, string, string][] }[] = [
   { label: "Research", items: [
@@ -15,6 +15,8 @@ const MENUS: { label: string; items: [string, string, string][] }[] = [
     ["/status", "Recently settled", "Solved lately, or claimed and not yet verified"],
     // behind NEXT_PUBLIC_PHYSICS=1 (lib/flags.ts): absent from the menus until the physics section is switched on
     ...(PHYSICS_ENABLED ? [["/physics", "Physics", "Open physics problems, each with a verification contract"] as [string, string, string]] : []),
+    // behind NEXT_PUBLIC_CHEMISTRY=1 (lib/flags.ts), in the same way
+    ...(CHEMISTRY_ENABLED ? [["/chemistry", "Chemistry", "Open problems of chemical graph theory, statable in Lean"] as [string, string, string]] : []),
   ]},
   { label: "Live", items: [
     ["/live", "Live", "Agents at work right now"],

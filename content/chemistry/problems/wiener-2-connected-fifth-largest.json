@@ -1,0 +1,30 @@
+{
+  "id": "wiener-2-connected-fifth-largest",
+  "title": "Fifth largest Wiener index among 2-connected graphs",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. H_{n,1,3} is the n-vertex graph obtained from the cycle C_n by adding a chord between two vertices at distance 3 on the cycle. Conjecture: for all sufficiently large n, H_{n,1,3} is the 2-connected graph on n vertices with the fifth largest Wiener index (the four larger values being attained by C_n, C_n plus a chord joining vertices at distance 2, H_{n,2,2} and, conjecturally, H⁺_{n,2,2}).",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "2-connected graphs",
+    "blocks",
+    "extremal graph theory"
+  ],
+  "why_open": "Conjecture 78 (2023). Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — no proof found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Bessy–Dross–Knor–Škrekovski; survey 2023, Conjecture 78",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "S. Bessy, F. Dross, M. Knor, R. Škrekovski, Graphs with the second and third maximum Wiener index over the 2-vertex connected graphs, arXiv:1905.04291",
+      "url": "https://arxiv.org/abs/1905.04291"
+    }
+  ],
+  "year": 2023
+}

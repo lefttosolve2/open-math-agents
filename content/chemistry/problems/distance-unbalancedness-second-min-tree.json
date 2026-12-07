@@ -1,0 +1,30 @@
+{
+  "id": "distance-unbalancedness-second-min-tree",
+  "title": "Trees with second-smallest distance-unbalancedness",
+  "statement": "For distinct vertices u, v of a connected graph G, let n(u,v) be the number of vertices strictly closer to u than to v. The distance-unbalancedness is uB(G) = sum over all unordered pairs {u,v} of |n(u,v) - n(v,u)|. Among trees on n >= 5 vertices the star uniquely minimizes uB (Kramer-Rautenbach 2021). Conjecture: for every n >= 5 the tree with the second-smallest uB is unique. For even n it is the double star made by joining the centres of two stars K_{1,(n-2)/2}. For odd n it is the tree made from two stars K_{1,(n-3)/2} by joining their centres with a path of length 2.",
+  "field": "Distance-based indices",
+  "tags": [
+    "distance-unbalancedness",
+    "Mostar index",
+    "trees",
+    "extremal"
+  ],
+  "why_open": "Posed in 2020/21 and verified by computer for n <= 15. Its companion (Conjecture 4.2, the star is the minimum) was proved by Kramer-Rautenbach (2021), who did not settle 4.3. A Dec 2026 search on distance-unbalancedness conjectures found no proof of the second-minimum statement.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Miklavic-Sparl 2021 (Conjecture 4.3)",
+    "url": "https://arxiv.org/abs/2011.01635"
+  },
+  "references": [
+    {
+      "title": "S. Miklavic, P. Sparl, Distance-unbalancedness of graphs, Appl. Math. Comput. 405 (2021)",
+      "url": "https://arxiv.org/abs/2011.01635"
+    },
+    {
+      "title": "M. Kramer, D. Rautenbach, Minimum distance-unbalancedness of trees, J. Math. Chem. 59 (2021)",
+      "url": "https://arxiv.org/abs/2012.12786"
+    }
+  ],
+  "year": 2020
+}

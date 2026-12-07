@@ -1,0 +1,38 @@
+{
+  "id": "randic-index-at-least-average-distance",
+  "title": "Randić index is at least the average distance (Graffiti)",
+  "statement": "For a graph G with vertex degrees d_u, the Randić index is R(G) = sum over edges uv of (d_u d_v)^(-1/2). The average distance mu(G) of a connected graph on n >= 2 vertices is the mean of dist(u,v) over all unordered pairs of distinct vertices. Conjecture (Fajtlowicz, Graffiti): every connected graph G satisfies R(G) >= mu(G).",
+  "field": "Degree-based indices",
+  "tags": [
+    "randic-index",
+    "average-distance",
+    "graffiti",
+    "inequality"
+  ],
+  "why_open": "Proved only for trees (Cygan–Pilipczuk–Škrekovski), unicyclic graphs (You–Liu, Filomat 2014), some bicyclic/low-cyclomatic classes, almost all graphs, and graphs with delta large relative to Delta^(1/3) (Dalfó 2018/19, who still calls it a conjecture). Searches (Dec 2026) for proofs or counterexamples from 2020-2026 found none.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Graffiti (Fajtlowicz 1988); Li–Shi–Wang survey, Conj. 6.5",
+    "url": "https://cfc.nankai.edu.cn/_upload/article/files/df/71/c19cfafd423ba2120480295ecad0/7a344de7-ba9e-46db-8544-7c709ffb844c.pdf"
+  },
+  "references": [
+    {
+      "title": "S. Fajtlowicz, On conjectures of Graffiti, Discrete Math. 72 (1988) 113-118",
+      "url": "https://www.sciencedirect.com/science/article/pii/0012365X88901999"
+    },
+    {
+      "title": "X. Li, Y. Shi, Randić index, diameter and the average distance, MATCH 64 (2010) 425-431",
+      "url": "https://arxiv.org/abs/0906.5230"
+    },
+    {
+      "title": "M. Cygan, M. Pilipczuk, R. Škrekovski, Relation between Randić index and average distance of trees",
+      "url": "https://users.fmf.uni-lj.si/skreko/Old/MyPapers/01130.pdf"
+    },
+    {
+      "title": "C. Dalfó, On the Randić index of graphs, Discrete Math. (2019)",
+      "url": "https://par.nsf.gov/servlets/purl/10093888"
+    }
+  ],
+  "year": 2014
+}

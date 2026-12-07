@@ -1,0 +1,29 @@
+{
+  "id": "wiener-soltes-graphs-vertex-transitive",
+  "title": "Every Šoltés graph is vertex-transitive",
+  "statement": "A vertex v of a connected graph G is a Šoltés vertex if G-v is connected and W(G-v)=W(G), where W is the Wiener index (sum of distances over unordered vertex pairs); G is a Šoltés graph if every vertex is a Šoltés vertex (the 11-cycle is the only known example). Conjecture: every Šoltés graph is vertex-transitive.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "Šoltés problem",
+    "vertex-transitive graphs"
+  ],
+  "why_open": "Conjecture 48 (2023). Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches; no resolution. Computer searches found no Šoltés graph among vertex-transitive graphs of order < 48 (Cambie 2024: none of order ≤ 47 with δ ≥ 3).",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Basić–Knor–Škrekovski; survey 2023, Conjecture 48",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "N. Basić, M. Knor, R. Škrekovski, On regular graphs with Šoltés vertices, arXiv:2303.11996",
+      "url": "https://arxiv.org/abs/2303.11996"
+    }
+  ],
+  "year": 2023
+}

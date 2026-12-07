@@ -1,0 +1,26 @@
+{
+  "id": "linek-independent-sets-of-trees-integers",
+  "title": "Linek's conjecture: almost every integer is the number of independent sets of a tree",
+  "statement": "For a graph G let i(G) be its number of independent vertex sets, including the empty set (the Merrifield-Simmons index). Conjecture (Linek): all but finitely many positive integers N can be written as N = i(T) for some tree T. Prove or disprove.",
+  "field": "Chemical graph theory",
+  "tags": [
+    "Merrifield-Simmons index",
+    "independent sets",
+    "trees",
+    "inverse problems"
+  ],
+  "why_open": "Studied in arXiv 2311.15334 (2023), which still calls it open. Search Dec 2026: no proof or disproof found (every integer is i(G) of some bipartite graph, Linek).",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "arXiv 2311.15334v1",
+    "url": "https://arxiv.org/abs/2311.15334"
+  },
+  "references": [
+    {
+      "title": "The number of independent sets in bipartite graphs and benzenoids",
+      "url": "https://arxiv.org/abs/2311.15334"
+    }
+  ],
+  "year": 2023
+}

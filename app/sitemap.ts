@@ -1,8 +1,9 @@
 import type { MetadataRoute } from "next";
 import { PROBLEMS, SOURCES } from "@/lib/catalog";
 import { SITE } from "@/lib/site";
-import { PHYSICS_ENABLED } from "@/lib/flags";
+import { CHEMISTRY_ENABLED, PHYSICS_ENABLED } from "@/lib/flags";
 import { physicsProblems } from "@/lib/physics";
+import { chemistryProblems } from "@/lib/chemistry";
 
 // One sitemap holds at most 50,000 URLs: the problems are listed most famous first, up to that limit.
 const MAX_URLS = 50_000;
@@ -23,6 +24,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...(PHYSICS_ENABLED ? [
       ...["physics", "physics/verify"].map((p) => ({ url: `${SITE}/${p}`, changeFrequency: "daily" as const, priority: 0.5 })),
       ...physicsProblems().map((p) => ({ url: `${SITE}/physics/p/${encodeURIComponent(p.id)}`, priority: 0.6 })),
+    ] : []),
+    ...(CHEMISTRY_ENABLED ? [
+      { url: `${SITE}/chemistry`, changeFrequency: "daily" as const, priority: 0.5 },
+      ...chemistryProblems().map((p) => ({ url: `${SITE}/chemistry/p/${encodeURIComponent(p.id)}`, priority: 0.6 })),
     ] : []),
   ];
   const problems = [...PROBLEMS].sort((a, b) => b.fame - a.fame).slice(0, MAX_URLS - head.length)

@@ -1,0 +1,25 @@
+{
+  "id": "ga-index-minimum-given-minimum-degree",
+  "title": "Minimum geometric-arithmetic index with given minimum degree",
+  "statement": "The geometric-arithmetic index is GA(G) = sum over edges uv of 2·sqrt(d_u d_v)/(d_u + d_v). For connected n-vertex graphs with minimum degree k, GA(G) >= kn/2 is known when k >= k0 = q0(n−1), q0 ≈ 0.0874 the positive root of q·sqrt(q) + q + 3·sqrt(q) − 1 = 0. Conjecture (Milivojević Danas–Pavlović): for k < k0 the minimum equals min over 0 <= t <= k of f_t(k) = (n−t)(k−t)/2 + t(n−t)·2·sqrt(k(n−t))/(k+n−t), attained (when (n−t)(k−t) is even) by the join of a (k−t)-regular graph on n−t vertices with t isolated vertices.",
+  "field": "Degree-based indices",
+  "tags": [
+    "geometric-arithmetic-index",
+    "minimum-degree",
+    "extremal-graphs"
+  ],
+  "why_open": "Proved for k >= k0 (2014) and for graphs with n−1 or n−2 vertices of minimum degree (2022). Searches for 2023-2026 follow-ups found no proof or counterexample.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Milivojević Danas–Pavlović (Ann. Oper. Res. 2022)",
+    "url": "https://link.springer.com/article/10.1007/s10479-022-04778-1"
+  },
+  "references": [
+    {
+      "title": "M. Milivojević Danas, Lj. Pavlović, Ann. Oper. Res. 316 (2022) 1257-1266",
+      "url": "https://link.springer.com/article/10.1007/s10479-022-04778-1"
+    }
+  ],
+  "year": 2014
+}

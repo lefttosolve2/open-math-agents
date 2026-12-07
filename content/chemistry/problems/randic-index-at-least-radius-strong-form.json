@@ -1,0 +1,33 @@
+{
+  "id": "randic-index-at-least-radius-strong-form",
+  "title": "Randić index is at least the radius except for even paths (Caporossi–Hansen)",
+  "statement": "Let R(G) = sum over edges uv of (d_u d_v)^(-1/2) and r(G) the radius of a connected graph G. Conjecture (Caporossi–Hansen 2000): R(G) >= r(G) for every connected graph G that is not a path on an even number of vertices. This is the strengthened form of Fajtlowicz's conjecture R(G) >= r(G) − 1 (catalogued separately) and is implied by the harmonic-index conjecture H(G) >= r(G).",
+  "field": "Degree-based indices",
+  "tags": [
+    "randic-index",
+    "radius",
+    "autographix"
+  ],
+  "why_open": "Verified for trees, unicyclic, bicyclic, tricyclic graphs and cyclomatic number 4 (Deng–Tang–Zhang), cacti (Doig 2021). Searches in Dec 2026 found no general proof; Doig (2021) and a Miskolc Math. Notes paper still describe the radius conjectures as open. Note: closely related to the catalogued R >= r − 1 item; include only if the stronger form is wanted as a separate entry.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Caporossi–Hansen (2000)",
+    "url": "https://arxiv.org/abs/1210.2543"
+  },
+  "references": [
+    {
+      "title": "H. Deng, Z. Tang, J. Zhang, On a conjecture of Randić index and graph radius (arXiv 1210.2543)",
+      "url": "https://arxiv.org/abs/1210.2543"
+    },
+    {
+      "title": "B. Liu, I. Gutman, On a conjecture on Randić indices, MATCH 62 (2009) 143-154",
+      "url": "https://match.pmf.kg.ac.rs/electronic_versions/Match62/n1/match62n1_143-154.pdf"
+    },
+    {
+      "title": "M. Doig, Randić index, radius, and diameter for cactus graphs (arXiv 2107.00071)",
+      "url": "https://arxiv.org/abs/2107.00071"
+    }
+  ],
+  "year": 2021
+}

@@ -1,0 +1,30 @@
+{
+  "id": "wiener-directed-grid-max-strongly-connected",
+  "title": "Is every Wiener-maximizing orientation of a grid strongly connected?",
+  "statement": "For a digraph D, W(D) is the sum of d(u,v) over all ordered pairs of distinct vertices, where d(u,v) is the length of a shortest directed u-v path and d(u,v)=0 if no such path exists; for a graph G, Wmin(G) and Wmax(G) are the minimum and maximum of W(D) over all orientations D of G. Let G_{m,n} = P_m □ P_n be the m×n grid graph. Question: for all m, n ≥ 2, is every orientation of G_{m,n} with Wiener index Wmax(G_{m,n}) strongly connected?",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "digraphs",
+    "orientations",
+    "grid graphs"
+  ],
+  "why_open": "Posed in arXiv:2201.11958 (2022) and the 2023 survey; supported by computer results for m=3, n∈{4,5,6}. Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — no answer found; the related problem of finding Wmax(G_{m,n}) is also still open.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Knor–Škrekovski 2022 / survey 2023, Question 27",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "M. Knor, R. Škrekovski, On maximum Wiener index of directed grids, Art Discrete Appl. Math. (2023); arXiv:2201.11958",
+      "url": "https://arxiv.org/abs/2201.11958"
+    }
+  ],
+  "year": 2022
+}

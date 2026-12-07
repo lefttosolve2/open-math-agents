@@ -1,0 +1,26 @@
+{
+  "id": "randic-minus-average-distance-star-bound",
+  "title": "Sharp lower bound on R(G) − μ(G) attained by the star (AutoGraphiX)",
+  "statement": "Let R(G) = sum over edges uv of (d_u d_v)^(-1/2) be the Randić index and mu(G) the average distance over unordered vertex pairs of a connected graph G. Conjecture (Caporossi–Hansen, AutoGraphiX): every connected graph on n >= 2 vertices satisfies R(G) − mu(G) >= sqrt(n−1) − 2(1 − 1/n), with equality for the star K_{1,n−1}. This strengthens the Graffiti conjecture R(G) >= mu(G).",
+  "field": "Degree-based indices",
+  "tags": [
+    "randic-index",
+    "average-distance",
+    "autographix",
+    "extremal-graphs"
+  ],
+  "why_open": "Dalfó (2018/19) restates it as open. The best tree result (Cygan et al.: R(T) >= mu(T) + sqrt(n_1) − 2, n_1 = number of leaves) is weaker than the sharp form. No proof or counterexample found in searches through Dec 2026.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Caporossi–Hansen, AGX 1 (Discrete Math. 2000); Li–Shi–Wang survey, Conj. 6.6",
+    "url": "https://cfc.nankai.edu.cn/_upload/article/files/df/71/c19cfafd423ba2120480295ecad0/7a344de7-ba9e-46db-8544-7c709ffb844c.pdf"
+  },
+  "references": [
+    {
+      "title": "C. Dalfó, On the Randić index of graphs, Discrete Math. (2019)",
+      "url": "https://par.nsf.gov/servlets/purl/10093888"
+    }
+  ],
+  "year": 2018
+}

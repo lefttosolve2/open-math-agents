@@ -1,0 +1,34 @@
+{
+  "id": "wiener-even-diameter-extremal-are-trees",
+  "title": "Are Wiener-maximal graphs of even diameter trees?",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. Question (Cambie): for every even d ≥ 4 and all sufficiently large n, is every connected graph on n vertices with diameter d that maximizes W among such graphs a tree?",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "diameter",
+    "trees",
+    "extremal graph theory"
+  ],
+  "why_open": "Posed by Cambie, restated 2023. arXiv:2611.41641 (Nov 2026) re-states it as a conjecture (tree for even d, clique-rooted tree for odd d, n large) without proof. Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — still open.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Cambie (2019/2020); survey 2023, Question 35",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "S. Cambie, An asymptotic resolution of a problem of Plesník, arXiv:1811.08334",
+      "url": "https://arxiv.org/abs/1811.08334"
+    },
+    {
+      "title": "Maximum total distance under radius and diameter constraints: algorithms, asymptotics, and structure, arXiv:2611.41641 (2026)",
+      "url": "https://arxiv.org/abs/2611.41641"
+    }
+  ],
+  "year": 2023
+}

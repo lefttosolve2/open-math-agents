@@ -1,0 +1,30 @@
+{
+  "id": "wiener-iterated-line-graph-cyclic-graphs",
+  "title": "Cyclic graphs whose iterated line graph has the same Wiener index",
+  "statement": "For a graph G let L(G) be its line graph, and let L^i(G) be the i-th iterated line graph (L^0(G) = G, L^i(G) = L(L^{i-1}(G))). Let W denote the Wiener index, the sum of the distances over all unordered vertex pairs. Cycles satisfy W(L^i(C_n)) = W(C_n) for every i. For trees and i >= 3 the equation is completely solved: solutions exist only for i = 3, in an explicit family of trees with two branching vertices. Conjecture: for i >= 3 no connected graph G that contains a cycle and is not itself a cycle satisfies W(L^i(G)) = W(G).",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "line graph",
+    "iterated line graph",
+    "graph equations"
+  ],
+  "why_open": "Stated as a conjecture in the 2016 survey, credited there to two independent sources (Dobrynin-Mel'nikov and Knor-Skrekovski). Searched Dec 2026 for 'iterated line graph Wiener index cyclic graphs', 'W(L^i(G)) = W(G)' with unicyclic/bicyclic, and Knor/Skrekovski/Dobrynin follow-ups. Found only results for trees (the series of papers by Knor, Potocnik and Skrekovski that solves the tree case) and the convexity of i -> W(L^i(G)). No proof or counterexample for graphs with cycles found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Dobrynin & Mel'nikov; Knor & Skrekovski; 2016 survey Conjecture 7.25",
+    "url": "https://arxiv.org/abs/1510.00800"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Skrekovski, A. Tepeh, Mathematical aspects of Wiener index, Ars Math. Contemp. 11 (2016), Problem 7.24 and Conjecture 7.25",
+      "url": "https://arxiv.org/abs/1510.00800"
+    },
+    {
+      "title": "M. Knor, P. Potocnik, R. Skrekovski, Wiener index of iterated line graphs of trees homeomorphic to H, Discrete Math. 2013 (tree case, i>=4)",
+      "url": "https://www.math.sk/knor/PREP/p068.pdf"
+    }
+  ],
+  "year": 2016
+}

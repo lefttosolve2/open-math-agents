@@ -1,0 +1,30 @@
+{
+  "id": "wiener-delavina-waller-cycle",
+  "title": "DeLaViña–Waller conjecture: odd cycle maximizes Wiener index for order 2d+1",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. Conjecture (DeLaViña–Waller): if G is a connected graph of diameter d ≥ 3 on exactly 2d+1 vertices, then W(G) ≤ W(C_{2d+1}), where C_{2d+1} is the cycle on 2d+1 vertices.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "diameter",
+    "cycles",
+    "extremal graph theory"
+  ],
+  "why_open": "Posed ~2008, restated 2023. arXiv:2605.24855 (May 2026) proves it only for graphs with 0, 1, 2, 3 or n−4 cut vertices and calls the general conjecture open. Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — no full proof found.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "DeLaViña–Waller (2008); survey 2023, Conjecture 29",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "On a conjecture of DeLaViña and Waller, arXiv:2605.24855 (2026)",
+      "url": "https://arxiv.org/abs/2605.24855"
+    }
+  ],
+  "year": 2008
+}

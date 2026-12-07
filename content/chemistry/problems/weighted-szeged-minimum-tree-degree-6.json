@@ -1,0 +1,30 @@
+{
+  "id": "weighted-szeged-minimum-tree-degree-6",
+  "title": "Maximum degree of minimum weighted Szeged index trees",
+  "statement": "The weighted Szeged index of a connected graph G is wSz(G) = sum over edges uv of (deg u + deg v) n_u n_v, where n_u (n_v) counts the vertices strictly closer to u than to v (to v than to u). Conjecture: for every n, every tree that minimizes wSz among trees on n vertices has maximum degree at most 6. The best proven bound is a maximum degree of at most 16.",
+  "field": "Distance-based indices",
+  "tags": [
+    "weighted Szeged index",
+    "trees",
+    "maximum degree",
+    "extremal"
+  ],
+  "why_open": "Conjectured in 2020 from optimal trees computed up to 81 vertices. The best published bound is degree <= 16 (Atanasov-Furtula-Skrekovski 2020). A Dec 2026 search found no improvement on the bound of 16.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Hell-Hernandez-Cruz-Hosseini 2020 (Conjecture 9)",
+    "url": "https://arxiv.org/abs/2007.10510"
+  },
+  "references": [
+    {
+      "title": "P. Hell, C. Hernandez-Cruz, S. A. Hosseini, Minimum weighted Szeged index trees (2020)",
+      "url": "https://arxiv.org/abs/2007.10510"
+    },
+    {
+      "title": "R. Atanasov, B. Furtula, R. Skrekovski, Further results on the weighted Szeged index, Symmetry 12 (2020) 793 (degree <= 16)",
+      "url": "https://www.mdpi.com/2073-8994/12/5/793"
+    }
+  ],
+  "year": 2020
+}

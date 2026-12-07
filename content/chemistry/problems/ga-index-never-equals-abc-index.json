@@ -1,0 +1,25 @@
+{
+  "id": "ga-index-never-equals-abc-index",
+  "title": "GA and ABC indices never coincide",
+  "statement": "Let GA(G) = sum over edges uv of 2·sqrt(d_u d_v)/(d_u + d_v) and ABC(G) = sum over edges uv of sqrt((d_u + d_v − 2)/(d_u d_v)). Both GA > ABC and ABC > GA occur. Conjecture (Raza–Bhatti–Ali): GA(G) ≠ ABC(G) for every connected graph G with at least one edge.",
+  "field": "Degree-based indices",
+  "tags": [
+    "geometric-arithmetic-index",
+    "abc-index",
+    "comparison"
+  ],
+  "why_open": "No resolution found in searches (Dec 2026). Exhaustive check of connected graphs with n <= 7 found min |GA − ABC| ≈ 0.149, so no small counterexample.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Raza–Bhatti–Ali (arXiv 2014; Miskolc Math. Notes 2016)",
+    "url": "https://arxiv.org/abs/1401.7514"
+  },
+  "references": [
+    {
+      "title": "Z. Raza, A.A. Bhatti, A. Ali, More on comparison between first geometric-arithmetic index and atom-bond connectivity index, Miskolc Math. Notes 17 (2016) 561-570",
+      "url": "https://arxiv.org/abs/1401.7514"
+    }
+  ],
+  "year": 2026
+}

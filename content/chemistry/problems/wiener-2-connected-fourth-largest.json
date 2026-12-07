@@ -1,0 +1,30 @@
+{
+  "id": "wiener-2-connected-fourth-largest",
+  "title": "Fourth largest Wiener index among 2-connected graphs",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. For n vertices, H_{n,2,2} is the graph formed by two vertices u, v joined by two paths of length 2 (through a and b) and one path of length n−3, and H⁺_{n,2,2} = H_{n,2,2} + ab (so W(H⁺_{n,2,2}) = W(H_{n,2,2}) − 1). Among 2-connected graphs on n vertices, C_n, H_{n,1,2} (C_n plus a chord joining vertices at distance 2) and H_{n,2,2} are known to have the three largest Wiener indices for large n. Conjecture: for all sufficiently large n, H⁺_{n,2,2} is the unique 2-connected graph on n vertices with the fourth largest Wiener index.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "2-connected graphs",
+    "blocks",
+    "extremal graph theory"
+  ],
+  "why_open": "Conjecture 77 (2023). Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — no proof found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Bessy–Dross–Knor–Škrekovski; survey 2023, Conjecture 77",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "S. Bessy, F. Dross, M. Knor, R. Škrekovski, Graphs with the second and third maximum Wiener index over the 2-vertex connected graphs, arXiv:1905.04291",
+      "url": "https://arxiv.org/abs/1905.04291"
+    }
+  ],
+  "year": 2023
+}

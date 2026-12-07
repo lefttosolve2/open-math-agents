@@ -1,0 +1,25 @@
+{
+  "id": "wiener-nonincreasing-deletion-min-degree-7",
+  "title": "Minimum degree of graphs whose Wiener index never drops on vertex deletion",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. Question (Cambie): if G is a connected graph such that G−v is connected and W(G) ≤ W(G−v) for every vertex v, must G have minimum degree at most 7?",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "Šoltés problem",
+    "minimum degree"
+  ],
+  "why_open": "Posed 2024 in arXiv:2406.03451. Searched papers citing the Šoltés literature through Dec 2026 — no answer found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Cambie 2024, Question 14",
+    "url": "https://arxiv.org/abs/2406.03451"
+  },
+  "references": [
+    {
+      "title": "S. Cambie, Towards the essence of Šoltés' problem, arXiv:2406.03451 (2024)",
+      "url": "https://arxiv.org/abs/2406.03451"
+    }
+  ],
+  "year": 2024
+}

@@ -1,0 +1,26 @@
+{
+  "id": "wiener-max-degree-k-minimizer-regular-even-case",
+  "title": "Even case conjecture: Wiener minimizers with bounded maximum degree are regular",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. Let k ≥ 3 and let G minimize W among all connected graphs on n vertices with maximum degree at most k. Conjecture: there is n_k (possibly n_k = k+1) such that for all n ≥ n_k with kn even, G is k-regular.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "maximum degree",
+    "regular graphs",
+    "extremal graph theory"
+  ],
+  "why_open": "Posed in Knor–Škrekovski–Tepeh, MATCH 81 (2019), and restated as Conjecture 12 (2023). Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches ('even case conjecture' Wiener index maximum degree); found only restatements (e.g., Škrekovski CALDAM 2024 slides), no proof or counterexample. The k=4 case contains Conjecture 2 on chemical graphs, verified for n ≤ 41 by arXiv:2612.04745.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Knor–Škrekovski–Tepeh survey 2023, Conjecture 12",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    }
+  ],
+  "year": 2019
+}

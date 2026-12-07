@@ -1,0 +1,34 @@
+{
+  "id": "wiener-inverse-interval-all-graphs",
+  "title": "How many integers are Wiener indices of connected graphs on n vertices?",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. Let WG(n) be the set of values W(G) as G ranges over all connected graphs on n vertices. Every value lies in the interval [W(K_n), W(P_n)] = [n(n-1)/2, (n^3-n)/6], which contains n^3/6 - n^2/2 + n/3 + 1 integers, so |WG(n)| <= n^3/6 - n^2/2 + O(n). Krnc and Skrekovski conjectured that |WG(n)| = n^3/6 - n^2/2 + Theta(n). Prove this, or at least the weaker form: there is a constant C such that, for every n, at most C*n integers in this interval are not the Wiener index of any connected n-vertex graph.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "inverse problem",
+    "graph invariants",
+    "extremal graph theory"
+  ],
+  "why_open": "Posed 2016 (Krnc-Skrekovski), repeated as Conjecture 3.4 in the 2016 survey. Searched Dec 2026 for 'Wiener inverse interval problem', Krnc Skrekovski conjecture, 'number of Wiener indices of graphs on n vertices'. Only the companion tree conjectures (3.5, 3.6) were settled, by Sedlar (2018), and her result differs by parity of n. Krnc-Skrekovski proved only that |WG(n)| = n^3/6 + O(n^2). No proof or counterexample for the all-graphs O(n)-error version found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Krnc & Skrekovski (MATCH 2016); Knor-Skrekovski-Tepeh survey 2016, Conjecture 3.4",
+    "url": "https://arxiv.org/abs/1510.00800"
+  },
+  "references": [
+    {
+      "title": "M. Krnc, R. Skrekovski, On Wiener inverse interval problem, MATCH Commun. Math. Comput. Chem. 75 (2016) 71-80",
+      "url": "https://match.pmf.kg.ac.rs/electronic_versions/Match75/n1/match75n1_71-80.pdf"
+    },
+    {
+      "title": "M. Knor, R. Skrekovski, A. Tepeh, Mathematical aspects of Wiener index, Ars Math. Contemp. 11 (2016), Conjecture 3.4",
+      "url": "https://arxiv.org/abs/1510.00800"
+    },
+    {
+      "title": "J. Sedlar, On Wiener inverse interval problem of trees, Ars Math. Contemp. 15 (2018) 19-37 (settles the tree versions only)",
+      "url": "https://arxiv.org/abs/1704.00964"
+    }
+  ],
+  "year": 2016
+}

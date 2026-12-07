@@ -1,0 +1,34 @@
+{
+  "id": "wiener-chemical-graph-minimum-is-4-regular",
+  "title": "Chemical graphs with minimum Wiener index are 4-regular",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. A chemical graph is a connected graph with maximum degree at most 4. Conjecture: for every n ≥ 5, every chemical graph on n vertices that has the smallest Wiener index among all chemical graphs on n vertices is 4-regular.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "chemical graphs",
+    "regular graphs",
+    "extremal graph theory"
+  ],
+  "why_open": "Posed as Conjecture 2 (survey, 2023). Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches for 'minimum Wiener index chemical graphs 4-regular'. No proof or counterexample; arXiv:2612.04745 (Dec 2026) verifies it computationally for 5 ≤ n ≤ 41 only. Known partial result: a minimizer has at most 3 vertices of degree below 4.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Knor–Škrekovski–Tepeh survey 2023, Conjecture 2",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Chemical graphs with the minimum value of Wiener index, MATCH Commun. Math. Comput. Chem. 81 (2019) 119-132",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "A cubic counterexample to the minimum-diameter conjecture for the Wiener index of regular graphs, arXiv:2612.04745 (2026), verifies this conjecture for 5 ≤ n ≤ 41",
+      "url": "https://arxiv.org/abs/2612.04745"
+    }
+  ],
+  "year": 2023
+}

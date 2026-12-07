@@ -1,0 +1,30 @@
+{
+  "id": "wiener-orientation-minimum-acyclic",
+  "title": "Minimum Wiener index orientation can be chosen acyclic",
+  "statement": "For a digraph D, W(D) is the sum of d(u,v) over all ordered pairs of distinct vertices, where d(u,v) is the length of a shortest directed u-v path and d(u,v)=0 if no such path exists; for a graph G, Wmin(G) and Wmax(G) are the minimum and maximum of W(D) over all orientations D of G. Conjecture: for every graph G, some acyclic orientation D of G satisfies W(D) = Wmin(G).",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "digraphs",
+    "orientations",
+    "acyclic orientations"
+  ],
+  "why_open": "Conjectured 2016, restated 2023 as open; known for bipartite graphs, unicyclic graphs, prisms and the Petersen graph. The stronger chromatic-number-coloring version was disproved by Fang and Gao (2017), but this weaker form was still open in 2023. Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — no proof or counterexample found.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Knor–Škrekovski–Tepeh 2016 Conj. 8.7 / 2023 Conj. 16",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Mathematical aspects of Wiener index, Ars Math. Contemp. 11 (2016); arXiv:1510.00800",
+      "url": "https://arxiv.org/abs/1510.00800"
+    }
+  ],
+  "year": 2016
+}

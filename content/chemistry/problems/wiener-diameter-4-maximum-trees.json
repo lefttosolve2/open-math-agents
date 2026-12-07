@@ -1,0 +1,26 @@
+{
+  "id": "wiener-diameter-4-maximum-trees",
+  "title": "Maximum Wiener index of graphs with diameter 4 is attained by trees",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. Let k = ⌊√(n−1)⌋. T_n is the rooted tree on n vertices whose root has degree k, n−k²−1 of whose neighbours have degree k+1 and the rest degree k (defined when k²+k ≥ n−1); T'_n is the rooted tree whose root has degree k+1, n−k²−k−1 of whose neighbours have degree k+1 and the rest degree k (defined when k²+k ≤ n−1). Wang and Guo proved these are the diameter-4 trees of maximum W. Conjecture (Sun et al.): among all connected n-vertex graphs of diameter 4, the maximum of W is attained exactly by these trees (T_n if k²+k > n−1, T'_n if k²+k < n−1, both if equal), except that for n = 9 the cycle C_9 is also optimal.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "diameter",
+    "trees",
+    "extremal graph theory"
+  ],
+  "why_open": "Restated as open in 2023 (Conj. 32). Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches; no proof found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Sun et al.; survey 2023, Conjecture 32",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    }
+  ],
+  "year": 2023
+}

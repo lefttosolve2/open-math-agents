@@ -1,0 +1,30 @@
+{
+  "id": "wiener-line-graph-bipartite-maximum-barbell",
+  "title": "The Wiener index of line graphs of bipartite graphs is maximized by barbells",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. The line graph L(G) has the edges of G as vertices, two adjacent when they share an endpoint. A barbell graph here consists of two vertex-disjoint complete bipartite graphs joined by a path from a vertex of one to a vertex of the other. Conjecture: for all sufficiently large n, the maximum of W(L(G)) over connected bipartite graphs G on n vertices is attained by some barbell graph on n vertices.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "line graphs",
+    "bipartite graphs",
+    "extremal graph theory"
+  ],
+  "why_open": "Conjectured 2016, restated as open 2023. Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — no resolution found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Knor–Škrekovski–Tepeh 2016 Conj. 7.10 / 2023 Conj. 70",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Mathematical aspects of Wiener index, Ars Math. Contemp. 11 (2016); arXiv:1510.00800",
+      "url": "https://arxiv.org/abs/1510.00800"
+    }
+  ],
+  "year": 2016
+}

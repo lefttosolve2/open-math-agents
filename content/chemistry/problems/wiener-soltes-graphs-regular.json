@@ -1,0 +1,34 @@
+{
+  "id": "wiener-soltes-graphs-regular",
+  "title": "Every Šoltés graph is regular",
+  "statement": "A vertex v of a connected graph G is a Šoltés vertex if G-v is connected and W(G-v)=W(G), where W is the Wiener index (sum of distances over unordered vertex pairs); G is a Šoltés graph if every vertex is a Šoltés vertex (the 11-cycle is the only known example). Conjecture: every Šoltés graph is regular.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "Šoltés problem",
+    "vertex deletion",
+    "regular graphs"
+  ],
+  "why_open": "Conjecture 47 (2023). Weaker than the 'C11 is the only Šoltés graph' conjecture. Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches incl. Cambie 2024 (arXiv:2406.03451, proves δ ≥ 3 for Šoltés graphs other than C11; non-regular examples only for nonzero constant differences) and 2026 Šoltés papers — no proof or counterexample.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Basić–Knor–Škrekovski; survey 2023, Conjecture 47",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "N. Basić, M. Knor, R. Škrekovski, On regular graphs with Šoltés vertices, arXiv:2303.11996",
+      "url": "https://arxiv.org/abs/2303.11996"
+    },
+    {
+      "title": "S. Cambie, Towards the essence of Šoltés' problem, arXiv:2406.03451",
+      "url": "https://arxiv.org/abs/2406.03451"
+    }
+  ],
+  "year": 2023
+}

@@ -1,0 +1,25 @@
+{
+  "id": "distance-unbalancedness-min-nonzero-bounded",
+  "title": "Is the smallest nonzero distance-unbalancedness bounded?",
+  "statement": "Let uB(G) = sum over unordered vertex pairs {u,v} of |n(u,v) - n(v,u)|, where n(u,v) is the number of vertices strictly closer to u than to v. Let m(n) be the smallest nonzero value of uB(G) over connected graphs G on n vertices. Computations give m(3..10) = 2, 4, 4, 8, 6, 8, 6, 8. Question: is m(n) bounded by an absolute constant, for example m(n) <= 8 for all n >= 6 (with m(n) = 6 for odd n and 8 for even n, as the data suggest)?",
+  "field": "Distance-based indices",
+  "tags": [
+    "distance-unbalancedness",
+    "highly distance-balanced graphs",
+    "Mostar index"
+  ],
+  "why_open": "Posed in 2020/21. The authors speculate that m(n) is 6 or 8 for n >= 6 but have data only up to n = 10. A Dec 2026 search on distance-unbalancedness found follow-ups only on trees (Kramer-Rautenbach), with nothing on this question.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Miklavic-Sparl 2021 (Problem 5.1)",
+    "url": "https://arxiv.org/abs/2011.01635"
+  },
+  "references": [
+    {
+      "title": "S. Miklavic, P. Sparl, Distance-unbalancedness of graphs, Appl. Math. Comput. 405 (2021), Section 5",
+      "url": "https://arxiv.org/abs/2011.01635"
+    }
+  ],
+  "year": 2020
+}

@@ -1,0 +1,30 @@
+{
+  "id": "no-type-2-cubic-graph-girth-5",
+  "title": "Brinkmann-Preissmann-Sasaki conjecture: cubic graphs of girth >= 5 are Type 1",
+  "statement": "A total colouring colours vertices and edges so that adjacent vertices, adjacent edges and incident vertex-edge pairs get different colours. A cubic graph is Type 1 if it has a total colouring with 4 colours. Conjecture: every cubic graph of girth at least 5 is Type 1 (equivalently, no cubic graph of girth >= 5 has total chromatic number 5). Prove or disprove.",
+  "field": "Benzenoids and fullerenes",
+  "tags": [
+    "total colouring",
+    "cubic graphs",
+    "snarks",
+    "fullerenes"
+  ],
+  "why_open": "Conjectured 2015 (DMTCS), cited in arXiv 2403.16310. Search Dec 2026: 2025 papers still list the girth-5 question as open; a counterexample would need >= 34 vertices.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "arXiv 2403.16310v1",
+    "url": "https://arxiv.org/abs/2403.16310"
+  },
+  "references": [
+    {
+      "title": "Snarks with total chromatic number 5 (Brinkmann, Preissmann, Sasaki)",
+      "url": "https://dmtcs.episciences.org/2111"
+    },
+    {
+      "title": "An infinite family of Type 1 fullerene nanodiscs",
+      "url": "https://arxiv.org/abs/2403.16310"
+    }
+  ],
+  "year": 2015
+}

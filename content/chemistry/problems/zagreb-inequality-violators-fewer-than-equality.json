@@ -1,0 +1,25 @@
+{
+  "id": "zagreb-inequality-violators-fewer-than-equality",
+  "title": "Fewer graphs violate the Zagreb inequality than attain equality (Horoldagva–Das)",
+  "statement": "For a graph G with n vertices and m >= 1 edges let M1(G) = sum of squared degrees and M2(G) = sum over edges of d_u d_v. Among all non-isomorphic graphs of order n with at least one edge, let A be those with M1/n > M2/m and B those with M1/n = M2/m. Horoldagva–Das proved that |A| + |B| is less than the number with strict M1/n < M2/m; they conjectured |A| < |B| for all n > 3.",
+  "field": "Degree-based indices",
+  "tags": [
+    "zagreb-index",
+    "zagreb-inequality",
+    "enumeration"
+  ],
+  "why_open": "No proof, disproof or counterexample found in searches (Dec 2026); recent Ghalavand papers on the Zagreb inequality do not address it.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Horoldagva–Das, MATCH 85 (2021), Conj. 2.6",
+    "url": "https://match.pmf.kg.ac.rs/electronic_versions/Match85/n2/match85n2_295-301.pdf"
+  },
+  "references": [
+    {
+      "title": "B. Horoldagva, K.C. Das, On Zagreb indices of graphs, MATCH 85 (2021) 295-301",
+      "url": "https://match.pmf.kg.ac.rs/electronic_versions/Match85/n2/match85n2_295-301.pdf"
+    }
+  ],
+  "year": 2026
+}

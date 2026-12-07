@@ -1,0 +1,34 @@
+{
+  "id": "weighted-szeged-minimum-is-tree",
+  "title": "The minimum weighted Szeged index is attained by a tree",
+  "statement": "For an edge e = uv of a connected graph G, let n_u(e) (n_v(e)) be the number of vertices strictly closer to u than to v (to v than to u). The weighted Szeged index is wSz(G) = sum over edges uv of (deg u + deg v) n_u(e) n_v(e). Conjecture: for every n, the minimum of wSz(G) over all connected graphs G on n vertices is attained by a tree.",
+  "field": "Distance-based indices",
+  "tags": [
+    "weighted Szeged index",
+    "Szeged index",
+    "extremal",
+    "trees"
+  ],
+  "why_open": "Posed in 2019. The companion maximum conjecture (balanced complete bipartite graph) was proved by Cambie (arXiv 2005.03864), but the minimum conjecture was not. Hell et al. (2020) and Atanasov et al. (2020) describe it as open. Two Dec 2026 searches found no proof or counterexample.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Bok-Furtula-Jedlickova-Skrekovski 2019 (Conjecture 2)",
+    "url": "https://arxiv.org/abs/1901.04764"
+  },
+  "references": [
+    {
+      "title": "J. Bok, B. Furtula, N. Jedlickova, R. Skrekovski, On extremal graphs of weighted Szeged index, MATCH Commun. Math. Comput. Chem. 82 (2019) 93-109",
+      "url": "https://arxiv.org/abs/1901.04764"
+    },
+    {
+      "title": "P. Hell, C. Hernandez-Cruz, S. A. Hosseini, Minimum weighted Szeged index trees (2020)",
+      "url": "https://arxiv.org/abs/2007.10510"
+    },
+    {
+      "title": "R. Atanasov, B. Furtula, R. Skrekovski, Further results on the weighted Szeged index, Symmetry 12 (2020) 793",
+      "url": "https://www.mdpi.com/2073-8994/12/5/793"
+    }
+  ],
+  "year": 2019
+}

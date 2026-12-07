@@ -1,0 +1,33 @@
+{
+  "id": "wiener-soltes-fraction-arbitrarily-close-to-one",
+  "title": "Infinite families with Šoltés fraction arbitrarily close to 1",
+  "statement": "A vertex v of a connected graph G is a Šoltés vertex if G−v is connected and W(G−v)=W(G), where W is the Wiener index (sum of distances over unordered pairs). Question: for every ε > 0, do there exist infinitely many connected graphs G in which at least (1−ε)|V(G)| vertices are Šoltés vertices?",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "Šoltés problem",
+    "vertex deletion"
+  ],
+  "why_open": "Problem 43 (2023) asks, for each α ∈ (0,1], for an infinite family with Šoltés fraction ≥ α. Best known as of Dec 2026: an infinite family with fraction > (√21−3)/3 ≈ 0.5275 (arXiv:2611.01808) and a single 4-regular graph with fraction 4/5 (arXiv:2611.09416); Cambie 2024 has only conditional constructions for larger fractions. The case α arbitrarily close to 1 remains open.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Akhmejanova et al. (2023); survey 2023, Problem 43",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "An infinite family of graphs with Šoltés fraction uniformly above one half, arXiv:2611.01808 (2026)",
+      "url": "https://arxiv.org/abs/2611.01808"
+    },
+    {
+      "title": "A 4-regular graph with 4/5 of its vertices satisfying the Šoltés property, arXiv:2611.09416 (2026)",
+      "url": "https://arxiv.org/abs/2611.09416"
+    }
+  ],
+  "year": 2023
+}

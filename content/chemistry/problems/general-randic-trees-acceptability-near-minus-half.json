@@ -1,0 +1,25 @@
+{
+  "id": "general-randic-trees-acceptability-near-minus-half",
+  "title": "Path maximizes the general Randić index of trees for α slightly below −1/2",
+  "statement": "For real alpha the general Randić index is R_alpha(G) = sum over edges uv of (d_u d_v)^alpha. Among n-vertex trees the path maximizes R_alpha for alpha in [−1/2, 0), and Clark–Gutman showed it is not the maximizer for alpha in (−2, alpha*) with alpha* ≈ −0.8173. Conjecture (Clark–Gutman): for every alpha in (alpha*, −1/2) and every n, the path P_n is the unique n-vertex tree maximizing R_alpha (so the star and path are the two extremes, as they are for alpha in [−1/2, 0)).",
+  "field": "Degree-based indices",
+  "tags": [
+    "general-randic-index",
+    "trees",
+    "extremal-graphs"
+  ],
+  "why_open": "Listed as open in the Randić surveys; a 2017 Appl. Math. Comput. abstract still describes the maximum for alpha in (−2, −1/2) as undetermined. No resolution found (searches through Dec 2026, limited by search budget).",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Clark–Gutman (J. Math. Chem. 2008); Li–Shi–Wang survey, Conj. 3.14",
+    "url": "https://cfc.nankai.edu.cn/_upload/article/files/df/71/c19cfafd423ba2120480295ecad0/7a344de7-ba9e-46db-8544-7c709ffb844c.pdf"
+  },
+  "references": [
+    {
+      "title": "X. Li, Y. Shi, A survey on the Randić index, MATCH 59 (2008) 127-156",
+      "url": "https://cfc.nankai.edu.cn/_upload/article/files/df/71/c19cfafd423ba2120480295ecad0/7a344de7-ba9e-46db-8544-7c709ffb844c.pdf"
+    }
+  ],
+  "year": 2017
+}

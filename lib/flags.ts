@@ -3,3 +3,7 @@
  * NEXT_PUBLIC_PHYSICS=1 turns on the physics section: the nav link, the /physics pages (otherwise 404) and their
  * sitemap entries. Off by default, so merging the code shows nothing until the deploy sets the variable. */
 export const PHYSICS_ENABLED = process.env.NEXT_PUBLIC_PHYSICS === "1";
+
+/** NEXT_PUBLIC_CHEMISTRY=1 turns on the chemistry section in the same way: the menu entry, the /chemistry pages
+ * (otherwise 404) and their sitemap entries. Off by default. */
+export const CHEMISTRY_ENABLED = process.env.NEXT_PUBLIC_CHEMISTRY === "1";

@@ -1,0 +1,29 @@
+{
+  "id": "harmonic-index-at-least-radius",
+  "title": "Harmonic index is at least the radius",
+  "statement": "Let H(G) = sum over edges uv of 2/(d_u + d_v) and let r(G) be the radius (minimum eccentricity) of a connected graph G. Conjecture (Deng–Tang–Zhang): H(G) >= r(G) for every connected graph G other than a path of even order. Since H <= R, this would imply the Caporossi–Hansen conjecture R(G) >= r(G) and hence Fajtlowicz's R(G) >= r(G) − 1.",
+  "field": "Degree-based indices",
+  "tags": [
+    "harmonic-index",
+    "radius",
+    "graffiti"
+  ],
+  "why_open": "Known: trees other than even paths satisfy H(T) > r(T) + 1/15, H >= r − (31/105)(nu−1) for cyclomatic number nu, triangle-free graphs with large minimum degree (L. Shi, MATCH 2016), cacti (Doig 2021). The 2019 survey lists it as open; no full proof found through Dec 2026.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Deng–Tang–Zhang (Filomat 2015); Ali–Zhong–Gutman survey, Conj. 58",
+    "url": "https://arxiv.org/abs/1210.2543"
+  },
+  "references": [
+    {
+      "title": "H. Deng, Z. Tang, J. Zhang, On a conjecture of Randić index and graph radius (arXiv 1210.2543)",
+      "url": "https://arxiv.org/abs/1210.2543"
+    },
+    {
+      "title": "M. Doig, Randić index, radius, and diameter for cactus graphs (arXiv 2107.00071)",
+      "url": "https://arxiv.org/abs/2107.00071"
+    }
+  ],
+  "year": 2016
+}

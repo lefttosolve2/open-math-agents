@@ -1,0 +1,26 @@
+{
+  "id": "altan-convex-benzenoid-no-excess-nullity-2",
+  "title": "No altan of a convex benzenoid has excess nullity 2",
+  "statement": "For a graph G and a cyclic tuple H = (h_1,...,h_k) of its vertices, the altan a(G,H) adds new vertices u_1,...,u_k and v_1,...,v_k, edges h_i u_i, and the 2k-cycle u_1 v_1 u_2 v_2 ... u_k v_k u_1. For a benzenoid take H to be its degree-2 vertices in cyclic boundary order. The nullity eta is the multiplicity of eigenvalue 0 of the adjacency matrix; for even k, eta(a(G,H)) - eta(G) is in {0,1,2}. Conjecture (Basic-Fowler): for every convex benzenoid G this excess is 0 or 1, never 2.",
+  "field": "Spectral graph theory",
+  "tags": [
+    "benzenoids",
+    "altans",
+    "nullity",
+    "coronenes"
+  ],
+  "why_open": "Conjectured from computation in arXiv 2203.10071 (MATCH 88, 2022). Search Dec 2026 found no proof or counterexample.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "arXiv 2203.10071v1",
+    "url": "https://arxiv.org/abs/2203.10071"
+  },
+  "references": [
+    {
+      "title": "On the nullity of altans and iterated altans",
+      "url": "https://arxiv.org/abs/2203.10071"
+    }
+  ],
+  "year": 2022
+}

@@ -1,0 +1,33 @@
+{
+  "id": "haemers-almost-all-graphs-determined-by-spectrum",
+  "title": "Haemers' conjecture: almost all graphs are determined by their adjacency spectrum",
+  "statement": "A graph G is determined by its spectrum (DS) if every graph with the same adjacency eigenvalues (with multiplicities) is isomorphic to G. Haemers conjectured that the fraction of isomorphism classes of graphs on n vertices that are DS tends to 1 as n -> infinity. Prove or disprove.",
+  "field": "Spectral graph theory",
+  "tags": [
+    "spectral graph theory",
+    "cospectral graphs",
+    "isospectral molecules"
+  ],
+  "why_open": "Used as an assumption in arXiv 2409.03690. Search Dec 2026: only the generalized-spectrum version is claimed (arXiv 2610.11047, 2026); MathWorld and recent papers say the adjacency-spectrum version remains open; best lower bounds on DS counts are exponential (Koval-Kwan 2023).",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "arXiv 2409.03690v2",
+    "url": "https://arxiv.org/abs/2409.03690"
+  },
+  "references": [
+    {
+      "title": "Gathering information about a graph by counting walks from a single vertex",
+      "url": "https://arxiv.org/abs/2409.03690"
+    },
+    {
+      "title": "Exponentially many graphs are determined by their spectrum (Koval, Kwan)",
+      "url": "https://arxiv.org/abs/2309.09788"
+    },
+    {
+      "title": "Almost all graphs are determined by their generalized spectrum",
+      "url": "https://arxiv.org/abs/2610.11047"
+    }
+  ],
+  "year": 2026
+}

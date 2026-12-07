@@ -1,0 +1,29 @@
+{
+  "id": "randic-index-matching-number-two-thirds-power",
+  "title": "Randić index bounded below by (matching number)^(2/3)",
+  "statement": "Let R(G) be the Randić index and alpha'(G) the matching number (maximum number of pairwise disjoint edges) of a graph G without isolated vertices. Conjecture (Akbari et al.): there is an absolute constant c > 0 such that R(G) >= c·alpha'(G)^(2/3) for every such graph; the authors suggest c = 1. The exponent 2/3 cannot be improved (generalized windmill graphs), and the bound is known when G has a perfect or near-perfect matching.",
+  "field": "Degree-based indices",
+  "tags": [
+    "randic-index",
+    "matching-number",
+    "extremal-graphs"
+  ],
+  "why_open": "Stated as a conjecture in v3 of arXiv 2402.12884 (Nov 2026) and cited as open by arXiv 2607.23918 (2026). No proof found.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Akbari–Ghasemi Nezhad–Ghazizadeh–Haslegrave–Tohidi, arXiv 2402.12884",
+    "url": "https://arxiv.org/abs/2402.12884"
+  },
+  "references": [
+    {
+      "title": "S. Akbari et al., arXiv 2402.12884 (Conjecture 9)",
+      "url": "https://arxiv.org/abs/2402.12884"
+    },
+    {
+      "title": "Liu, Nan, O, Zheng, arXiv 2607.23918 (2026)",
+      "url": "https://arxiv.org/abs/2607.23918"
+    }
+  ],
+  "year": 2026
+}

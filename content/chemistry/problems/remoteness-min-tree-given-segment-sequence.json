@@ -1,0 +1,27 @@
+{
+  "id": "remoteness-min-tree-given-segment-sequence",
+  "title": "Remoteness-minimizing trees with a given segment sequence have at most two branch vertices",
+  "statement": "The remoteness of a connected graph on n vertices is the maximum over its vertices v of (1/(n-1)) times the sum of the distances from v to all other vertices. A segment of a tree is a maximal path whose internal vertices have degree 2 and whose ends are leaves or branch vertices (degree >= 3). The segment sequence is the non-increasing list of segment lengths. Conjecture: for every segment sequence D, every tree that minimizes remoteness among trees with segment sequence D has at most two branch vertices, so it is either starlike or has exactly two branch vertices.",
+  "field": "Distance-based indices",
+  "tags": [
+    "remoteness",
+    "transmission",
+    "trees",
+    "segment sequence",
+    "extremal"
+  ],
+  "why_open": "Posed on 20 Nov 2026 with computer support. The paper proves sufficient conditions for a starlike or two-branch-vertex minimizer and lists the conjecture as open. Given how recent it is, no later work is expected; none was found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Allie-du Preez-Hefty-Mafunda et al. 2026 (Conjecture 4.4)",
+    "url": "https://arxiv.org/abs/2611.27685"
+  },
+  "references": [
+    {
+      "title": "I. Allie, B. du Preez, Z. Hefty, S. Mafunda et al., Proximity and remoteness in trees with given segment sequence, arXiv:2611.27685 (Nov 2026)",
+      "url": "https://arxiv.org/abs/2611.27685"
+    }
+  ],
+  "year": 2026
+}

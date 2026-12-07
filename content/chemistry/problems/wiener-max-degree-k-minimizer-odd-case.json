@@ -1,0 +1,25 @@
+{
+  "id": "wiener-max-degree-k-minimizer-odd-case",
+  "title": "Odd case conjecture: Wiener minimizers with bounded maximum degree have one deficient vertex",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. Let k ≥ 3 and let G minimize W among all connected graphs on n vertices with maximum degree at most k. Conjecture: there is n_k such that for all n ≥ n_k with kn odd, G has exactly one vertex of degree less than k, and that vertex has degree k−1.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "maximum degree",
+    "extremal graph theory"
+  ],
+  "why_open": "Posed as Conjecture 13 (2023). Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches; no proof or counterexample found. Known: a minimizer has at most k−1 vertices of degree <k and they induce a clique (Observation 3 of the survey).",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Knor–Škrekovski–Tepeh survey 2023, Conjecture 13",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    }
+  ],
+  "year": 2023
+}

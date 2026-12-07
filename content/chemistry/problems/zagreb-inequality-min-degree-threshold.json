@@ -1,0 +1,25 @@
+{
+  "id": "zagreb-inequality-min-degree-threshold",
+  "title": "Minimum-degree threshold forcing the Zagreb inequality",
+  "statement": "Let M1(G) = sum of squared degrees and M2(G) = sum over edges of d_u d_v for a graph with n vertices and m edges. Ghalavand–Klavžar (2026) proved that minimum degree delta(G) >= n/2 implies M1/n <= M2/m. Determine the infimum c* of constants c such that delta(G) >= c·n implies M1/n <= M2/m for all graphs; in particular, decide whether c* < 1/2.",
+  "field": "Degree-based indices",
+  "tags": [
+    "zagreb-index",
+    "zagreb-inequality",
+    "minimum-degree"
+  ],
+  "why_open": "Posed in the concluding remarks of a Sept 2026 preprint; nothing later found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Ghalavand–Klavžar preprint (Sept 2026)",
+    "url": "https://users.fmf.uni-lj.si/klavzar/preprints/M1M2.pdf"
+  },
+  "references": [
+    {
+      "title": "A. Ghalavand, S. Klavžar, On the classical Zagreb indices conjecture of graphs (preprint 2026)",
+      "url": "https://users.fmf.uni-lj.si/klavzar/preprints/M1M2.pdf"
+    }
+  ],
+  "year": 2026
+}

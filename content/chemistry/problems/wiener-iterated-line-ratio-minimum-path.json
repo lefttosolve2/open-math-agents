@@ -1,0 +1,29 @@
+{
+  "id": "wiener-iterated-line-ratio-minimum-path",
+  "title": "Path minimizes the Wiener ratio of iterated line graphs for k ≥ 3",
+  "statement": "The Wiener index W(G) of a connected graph G is the sum of the distances d(u,v) over all unordered pairs of vertices. L^k(G) denotes the k-th iterated line graph and R_k(G) = W(L^k(G))/W(G). Conjecture: for every k ≥ 3 and all sufficiently large n, among all connected graphs G on n vertices R_k(G) is minimized by the path P_n (for which L^k(P_n) = P_{n−k}).",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "line graphs",
+    "iterated line graphs"
+  ],
+  "why_open": "Hriňáková, Knor and Škrekovski (2018) proved it for trees when k ≥ 3; the k=2 case fails (Ghebleh–Kanso 2024), so only k ≥ 3 over all graphs is kept. Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches — no proof for general graphs found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Hriňáková–Knor–Škrekovski 2018; survey 2023, Conjecture 75 (minimum part, k ≥ 3)",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "M. Ghebleh, A. Kanso, On the second-order Wiener ratios of iterated line graphs, arXiv:2401.12370 (2024)",
+      "url": "https://arxiv.org/abs/2401.12370"
+    }
+  ],
+  "year": 2018
+}

@@ -1,0 +1,25 @@
+{
+  "id": "abc-maximum-given-cyclomatic-number",
+  "title": "Maximum ABC index for given cyclomatic number",
+  "statement": "The atom-bond connectivity index is ABC(G) = sum over edges uv of sqrt((d_u + d_v − 2)/(d_u d_v)). Let H be the n-vertex star with nu extra edges joining one fixed leaf to nu other leaves. Conjecture (Ali–Das–Dimitrov–Furtula): for 5 <= nu <= n−3, H is the unique graph with maximum ABC among connected n-vertex graphs with cyclomatic number nu. The case nu <= 4 is known, and nu = n−2 must be excluded because K_{2,n−2} plus an edge beats H for n >= 75.",
+  "field": "Degree-based indices",
+  "tags": [
+    "abc-index",
+    "cyclomatic-number",
+    "extremal-graphs"
+  ],
+  "why_open": "Searches for 2022-2026 found only ABS- and Sombor-index analogues (Lecomte 2026 covers weights of the form (x+y)^a (x^2+y^2)^b, which excludes ABC). No proof found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "ABC survey, Discrete Math. Lett. 5 (2021), Conj. 4.1",
+    "url": "https://www.dmlett.com/archive/v5/DML21_v5_pp68-93.pdf"
+  },
+  "references": [
+    {
+      "title": "A. Ali, K.C. Das, D. Dimitrov, B. Furtula, Atom-bond connectivity index of graphs: a review over extremal results and bounds, Discrete Math. Lett. 5 (2021) 68-93",
+      "url": "https://www.dmlett.com/archive/v5/DML21_v5_pp68-93.pdf"
+    }
+  ],
+  "year": 2022
+}

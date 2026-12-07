@@ -1,0 +1,33 @@
+{
+  "id": "mostar-max-general-asymptotic",
+  "title": "Asymptotic maximum of the Mostar index is 4n^3/27",
+  "statement": "For a connected graph G, Mo(G) = sum over edges uv of |n_u - n_v|, where n_u (n_v) counts the vertices strictly closer to u than to v (to v than to u). Let M(n) be the maximum of Mo(G) over connected graphs on n vertices. A complete split graph with a clique of n/3 vertices shows M(n) >= (4/27 - o(1)) n^3. Is it true that M(n) <= (4/27 + o(1)) n^3? The best known upper bound is about (2/sqrt(3) - 1) n^3, roughly 0.1547 n^3, compared with 4/27, roughly 0.1481.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Mostar index",
+    "extremal",
+    "asymptotics"
+  ],
+  "why_open": "Geneson-Tsai (2021) proved an upper bound of 5n^3/24. Miklavic et al. (2022) proved Mo*(G) <= (2/sqrt3 - 1)n^3, which is tight for the relaxed parameter Mo* but not for Mo. The asymptotic question for Mo is a weaker form of the open split-graph conjecture (2026 RLGT paper). Dec 2026 searches found no improvement down to 4/27.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Geneson-Tsai 2021; Miklavic-Pardey-Rautenbach-Werner 2022",
+    "url": "https://arxiv.org/abs/2211.06682"
+  },
+  "references": [
+    {
+      "title": "J. Geneson, S.-F. Tsai, Peripherality in networks: theory and applications (2021)",
+      "url": "https://arxiv.org/abs/2110.04464"
+    },
+    {
+      "title": "S. Miklavic, J. Pardey, D. Rautenbach, F. Werner, Bounding the Mostar index (2022)",
+      "url": "https://arxiv.org/abs/2211.06682"
+    },
+    {
+      "title": "S. Miklavic, J. Pardey, D. Rautenbach, F. Werner, Maximizing the Mostar index for bipartite graphs and split graphs (2022)",
+      "url": "https://arxiv.org/abs/2210.03399"
+    }
+  ],
+  "year": 2021
+}

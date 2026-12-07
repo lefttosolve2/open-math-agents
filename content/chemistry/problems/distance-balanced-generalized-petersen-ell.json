@@ -1,0 +1,34 @@
+{
+  "id": "distance-balanced-generalized-petersen-ell",
+  "title": "Non-l-distance-balancedness of generalized Petersen graphs GP(n,k) for k >= 5",
+  "statement": "For vertices x, y of a connected graph, let W_xy be the set of vertices strictly closer to x than to y. The graph is l-distance-balanced if |W_xy| = |W_yx| for every pair x, y at distance l. (For l = 1 this is the same as having Mostar index 0.) For the generalized Petersen graph GP(n,k), set n_k = 11 if k = 2, n_k = (k+1)^2 if k is odd, and n_k = k(k+2) if k >= 4 is even. Conjecture: for every k >= 2 and every n > n_k, GP(n,k) is not l-distance-balanced for any 1 <= l < diam(GP(n,k)), and n_k is the least integer with this property. It is proved for k <= 4 and for l = 1 (all k), so the open part is k >= 5 with l >= 2.",
+  "field": "Distance-based indices",
+  "tags": [
+    "distance-balanced graphs",
+    "Mostar index",
+    "Szeged index",
+    "generalized Petersen graphs"
+  ],
+  "why_open": "Proved for k=2 (Miklavic-Sparl 2018) and k in {3,4} (Ma-Wang-Klavzar 2023; published 2025). The 2024 preprint proves the l=1 case for all k >= 3 and l=2 only for n beyond about 5k^2/4 or 7k^2/4, calling this a partial resolution. Dec 2026 searches found nothing settling k >= 5.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Miklavic-Sparl 2018",
+    "url": "https://arxiv.org/abs/2407.02635"
+  },
+  "references": [
+    {
+      "title": "S. Miklavic, P. Sparl, l-distance-balanced graphs, Discrete Appl. Math. 244 (2018) 143-154",
+      "url": "https://arxiv.org/abs/1702.05257"
+    },
+    {
+      "title": "G. Ma, J. Wang, S. Klavzar, Non-l-distance-balanced generalized Petersen graphs GP(n,3) and GP(n,4) (2023)",
+      "url": "https://arxiv.org/abs/2309.01900"
+    },
+    {
+      "title": "G. Ma, J. Wang, S. Klavzar, On {1,2}-distance-balancedness of generalized Petersen graphs (2024)",
+      "url": "https://arxiv.org/abs/2407.02635"
+    }
+  ],
+  "year": 2018
+}

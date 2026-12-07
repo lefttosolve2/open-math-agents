@@ -1,0 +1,25 @@
+{
+  "id": "reduced-sombor-max-nu-cyclic",
+  "title": "Maximum reduced Sombor index of ν-cyclic graphs for ν ≥ 7",
+  "statement": "The reduced Sombor index is SO_red(G) = sum over edges uv of sqrt((d_u − 1)^2 + (d_v − 1)^2). Let H_{n,nu} be the n-vertex star plus nu edges joining one fixed leaf to nu other leaves. Conjecture (Das–Ghalavand–Ashrafi): for 7 <= nu <= n−2, H_{n,nu} uniquely maximizes SO_red among connected n-vertex graphs with cyclomatic number nu; this is proved for nu <= 6.",
+  "field": "Degree-based indices",
+  "tags": [
+    "sombor-index",
+    "reduced-sombor-index",
+    "cyclomatic-number"
+  ],
+  "why_open": "Proved for nu <= 6 (2021). Lecomte (AIMS Math 2026) claims the plain-Sombor version but not SO_red. No SO_red follow-up found (search limited).",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Das–Ghalavand–Ashrafi, Symmetry 13 (2021) 1830, Conj. 2",
+    "url": "https://arxiv.org/abs/2103.17147"
+  },
+  "references": [
+    {
+      "title": "K.C. Das, A. Ghalavand, A.R. Ashrafi, On a conjecture about the Sombor index of graphs, Symmetry 13 (2021) 1830",
+      "url": "https://arxiv.org/abs/2103.17147"
+    }
+  ],
+  "year": 2021
+}

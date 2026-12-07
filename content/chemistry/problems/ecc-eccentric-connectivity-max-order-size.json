@@ -1,0 +1,34 @@
+{
+  "id": "ecc-eccentric-connectivity-max-order-size",
+  "title": "Maximum eccentric connectivity index for given order and size",
+  "statement": "The eccentric connectivity index of a connected graph G is xi(G) = sum over vertices v of deg(v) ecc(v), where ecc(v) is the largest distance from v. For n, D, k let E(n,D,k) be the graph built from a path u_0 u_1 ... u_D and a clique on n-D-1 vertices: join every clique vertex to u_0 and u_1, and join k of the clique vertices to u_2. Conjecture: let n >= 4 and n-1 <= m <= C(n-1,2). Put D = floor((2n+1-sqrt(17+8(m-n)))/2) and k = m - C(n-D+1,2) - D + 1. Then every connected graph with n vertices and m edges has xi(G) <= xi(E(n,D,k)). Equality holds only for G = E(n,D,k), except when D = 3 and k = n-4. In that case the other extremal graphs come from a path u_0u_1u_2u_3: i vertices of a clique K_{n-4} (1 <= i <= n-3) are joined to u_0, u_1, u_2 and the rest to u_1, u_2, u_3.",
+  "field": "Distance-based indices",
+  "tags": [
+    "eccentric connectivity index",
+    "eccentricity",
+    "extremal",
+    "order and size"
+  ],
+  "why_open": "The original 2014 Zhang-Liu-Zhou conjecture fails as stated: it is not unique at n=7, m=15 (PHOEG 2026). The refined 2018 version above already accounts for that case and was still called 'an open question' in 2018/2019. Dec 2026 searches found no proof of the given order and size case.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Hauweele-Hertz-Melot-Ries-Devillez 2018 (refining Zhang-Liu-Zhou 2014)",
+    "url": "https://arxiv.org/abs/1808.10203"
+  },
+  "references": [
+    {
+      "title": "P. Hauweele, A. Hertz, H. Melot, B. Ries, G. Devillez, Maximum eccentric connectivity index for graphs with given diameter, Discrete Appl. Math. 268 (2019)",
+      "url": "https://arxiv.org/abs/1808.10203"
+    },
+    {
+      "title": "P. Hauweele, A. Hertz, H. Melot, B. Ries, Minimum eccentric connectivity index for graphs (2018), Conjecture 7",
+      "url": "https://arxiv.org/abs/1809.03158"
+    },
+    {
+      "title": "S. Bonte, G. Devillez, V. Dusollier, H. Melot, PHOEG (2026) - counterexample to the uniqueness claim of the original Zhang-Liu-Zhou conjecture",
+      "url": "https://arxiv.org/abs/2603.27242"
+    }
+  ],
+  "year": 2014
+}

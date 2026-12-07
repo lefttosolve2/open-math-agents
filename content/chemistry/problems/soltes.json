@@ -1,0 +1,33 @@
+{
+  "id": "soltes",
+  "title": "Šoltés' problem: is C₁₁ the only Šoltés graph?",
+  "statement": "The Wiener index W(G) of a connected graph is the sum of the distances between all unordered pairs of vertices; it was introduced in 1947 to model boiling points of paraffins. A connected graph G is a Šoltés graph if deleting any single vertex leaves a connected graph with the same Wiener index: W(G − v) = W(G) for every vertex v. Šoltés (1991) observed that the cycle C₁₁ has this property and asked for all such graphs. Is C₁₁ the only Šoltés graph?",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "chemical graph theory"
+  ],
+  "why_open": "Posed by Šoltés (1991). Still listed as open in the 2023 survey of Knor, Škrekovski and Tepeh (arXiv 2303.11405). Related work in 2017-2026 (Šoltés hypergraphs, graphs in which most vertices are Šoltés vertices; Cambie, arXiv 2406.03451) does not settle it, and no Šoltés graph other than C11 is known. Checked December 2026.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Knor, Škrekovski, Tepeh, Selected topics on Wiener index (survey)",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "Knor, Škrekovski, Tepeh, Selected topics on Wiener index (arXiv 2303.11405)",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "Šoltés, Transmission in graphs: a bound and vertex removing, Math. Slovaca 41 (1991)",
+      "url": "https://dml.cz/handle/10338.dmlcz/136517"
+    },
+    {
+      "title": "Cambie (2024), arXiv 2406.03451",
+      "url": "https://arxiv.org/abs/2406.03451"
+    }
+  ],
+  "year": 1991,
+  "lean_sketch": "import Mathlib\nopen SimpleGraph\n\n/-- Wiener index: the sum of distances over unordered pairs. -/\nnoncomputable def wiener {V : Type*} [Fintype V] (G : SimpleGraph V) : ℕ :=\n  (∑ u, ∑ v, G.dist u v) / 2\n\n/-- `G` is a Šoltés graph: connected, and deleting any vertex keeps it connected\n    with the same Wiener index. -/\ndef IsSoltes {V : Type*} [Fintype V] (G : SimpleGraph V) : Prop :=\n  G.Connected ∧ ∀ v : V,\n    (G.induce {v}ᶜ).Connected ∧ wiener (G.induce {v}ᶜ) = wiener G\n\ntheorem soltes_problem {V : Type*} [Fintype V] (G : SimpleGraph V) (h : IsSoltes G) :\n    Nonempty (G ≃g cycleGraph 11) := by\n  sorry"
+}

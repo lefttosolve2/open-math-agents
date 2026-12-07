@@ -1,0 +1,34 @@
+{
+  "id": "resistance-straight-linear-k-tree-growth",
+  "title": "Growth of end-to-end resistance in straight linear k-trees",
+  "statement": "Give every edge of a graph unit resistance, and let r(u,v) be the effective resistance (resistance distance) between u and v. The straight linear k-tree G_n has vertices 1..n, with i and j adjacent exactly when 0 < |i-j| <= k. Conjecture: for every k >= 1, r_{G_{n+1}}(1, n+1) - r_{G_n}(1, n) tends to 6/(k(k+1)(2k+1)) as n tends to infinity. The cases k = 1, 2, 3 are proved, and the open part is k >= 4.",
+  "field": "Distance-based indices",
+  "tags": [
+    "resistance distance",
+    "Kirchhoff index",
+    "k-trees",
+    "asymptotics"
+  ],
+  "why_open": "Conjectured in 2017. k=2 (limit 1/5) follows from the paper's explicit formula, and k=3 (limit 1/14) was proved by Evans-Hendel in May 2025. Dec 2026 searches found no proof for general k or any k >= 4.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Barrett-Evans-Francis 2017/2020 (Conjecture 44)",
+    "url": "https://arxiv.org/abs/1712.05883"
+  },
+  "references": [
+    {
+      "title": "W. Barrett, E. J. Evans, A. E. Francis, Resistance distance in straight linear 2-trees, Discrete Appl. Math. 258 (2019)",
+      "url": "https://arxiv.org/abs/1712.05883"
+    },
+    {
+      "title": "E. J. Evans, R. Hendel, Proof of a conjecture on the growth of the maximal resistance distance in a linear 3-tree (2025)",
+      "url": "https://arxiv.org/abs/2505.20539"
+    },
+    {
+      "title": "An introductory survey of recursions in the computation of resistance distance (2025)",
+      "url": "https://arxiv.org/abs/2506.12048"
+    }
+  ],
+  "year": 2017
+}

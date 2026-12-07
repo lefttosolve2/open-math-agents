@@ -1,0 +1,30 @@
+{
+  "id": "wiener-orientation-chordal-strongly-connected-max",
+  "title": "2-connected chordal graphs have a strongly connected Wiener-maximizing orientation",
+  "statement": "For a digraph D, W(D) is the sum of d(u,v) over all ordered pairs of distinct vertices, where d(u,v) is the length of a shortest directed u-v path and d(u,v)=0 if no such path exists; for a graph G, Wmin(G) and Wmax(G) are the minimum and maximum of W(D) over all orientations D of G. A graph is chordal if every cycle of length at least 4 has a chord. Conjecture: for every 2-connected chordal graph G, Wmax(G) is attained by a strongly connected orientation of G.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "digraphs",
+    "orientations",
+    "chordal graphs"
+  ],
+  "why_open": "Conjectured 2016, restated as open 2023. Counterexamples to the analogous claim for general 2-connected graphs come from theta graphs (which have long induced cycles). Checked Semantic Scholar list of papers citing arXiv:2303.11405 and arXiv:1510.00800 (Dec 2026) and ran web/arXiv searches (incl. Li–Wu JGT 2024 'Orientations of graphs with maximum Wiener index') — no resolution found.",
+  "confidence": "high",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Knor–Škrekovski–Tepeh 2016 Conj. 8.5 / 2023 Conj. 18",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Mathematical aspects of Wiener index, Ars Math. Contemp. 11 (2016); arXiv:1510.00800",
+      "url": "https://arxiv.org/abs/1510.00800"
+    }
+  ],
+  "year": 2016
+}

@@ -1,0 +1,33 @@
+{
+  "id": "wiener-signed-trees-double-star-upper-bound",
+  "title": "Upper bound for the minimum signed Wiener index of trees by double stars",
+  "statement": "A signature of a graph G assigns +1 or −1 to each edge; the signed distance between u and v is the minimum of |sum of signs along P| over all u-v paths P, and the signed Wiener index is the sum of signed distances over unordered vertex pairs. Let W_*(G) be the minimum signed Wiener index over all signatures of G. A double star is a tree in which every edge meets one of two fixed vertices. Conjecture (Spiro): for every tree T on n vertices, W_*(T) ≤ max W_*(D), the maximum taken over all double stars D on n vertices.",
+  "field": "Distance-based indices",
+  "tags": [
+    "Wiener index",
+    "signed graphs",
+    "trees"
+  ],
+  "why_open": "Spiro's Conjecture 56 has a lower bound (the path is minimal), disproved for n ≥ 30 by Guo–Wang–Wang (2023); only the double-star upper bound is kept here. Verified for n ≤ 9 by Spiro; MathWorld (2026) lists the upper bound as open with checks only to small n. No proof or counterexample found.",
+  "confidence": "medium",
+  "checked": "2026-12-07",
+  "source": {
+    "title": "Spiro 2022; survey 2023, Conjecture 56 (upper bound)",
+    "url": "https://arxiv.org/abs/2303.11405"
+  },
+  "references": [
+    {
+      "title": "M. Knor, R. Škrekovski, A. Tepeh, Selected topics on Wiener index, Ars Math. Contemp. 24 (2024); arXiv:2303.11405",
+      "url": "https://arxiv.org/abs/2303.11405"
+    },
+    {
+      "title": "S. Spiro, The Wiener index of signed graphs, Appl. Math. Comput. 416 (2022); arXiv:2106.11869",
+      "url": "https://arxiv.org/abs/2106.11869"
+    },
+    {
+      "title": "S. Guo, W. Wang, C. Wang, Disproof of a conjecture on the minimum Wiener index of signed trees, Appl. Math. Comput. 439 (2023); arXiv:2208.01984",
+      "url": "https://arxiv.org/abs/2208.01984"
+    }
+  ],
+  "year": 2023
+}
