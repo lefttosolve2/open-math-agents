@@ -6,7 +6,9 @@ import OMAReductions.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2_H2_R1
 Extend the short-height check for the (3,5) twice-square branch by taking
 the natural cube root after subtracting the fifth power. At larger heights,
 the cube residues modulo nine exclude a fifth-power base divisible by three.
-Four further small prime tests restrict the support of the two bases.
+Prime divisors of the fifth-power base that are one modulo three must
+admit 2 as a cube. Prime divisors of the cubic base that are one modulo five
+must admit 2 as a fifth power.
 -/
 
 namespace OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2_H2_R1_H3_R1
@@ -78,36 +80,48 @@ private theorem modular_three {a b m : ℕ} (h3 : ¬ 3 ∣ 2 * m + 1)
   simpa only [i, k, ZMod.val_natCast, Nat.mod_mod_of_dvd _ (by decide : 3 ∣ 9),
     Nat.dvd_iff_mod_eq_zero] using h
 
-private theorem cube_seven :
-    ∀ (a : ZMod 7) (i : Fin 3), a ^ 3 = (2 : ZMod 7) ^ i.val → 3 ∣ i.val := by decide
-private theorem cube_seventythree :
-    ∀ (a : ZMod 73) (i : Fin 9), a ^ 3 = (2 : ZMod 73) ^ i.val → 3 ∣ i.val := by decide
-private theorem fifth_eleven :
-    ∀ (b : ZMod 11) (i : Fin 10), b ^ 5 = (2 : ZMod 11) ^ i.val → 5 ∣ i.val := by decide
-private theorem fifth_thirtyone :
-    ∀ (b : ZMod 31) (i : Fin 5), b ^ 5 = (2 : ZMod 31) ^ i.val → 5 ∣ i.val := by decide
-
-private theorem support_test {n d l e f k x y : ℕ}
-    (hperiod : (2 : ZMod n) ^ d = 1) (hd : l ∣ d) (hd0 : 0 < d)
-    (hres : ∀ (z : ZMod n) (i : Fin d), z ^ e = (2 : ZMod n) ^ i.val → l ∣ i.val)
-    (hneq : ¬ l ∣ k) (hf : 0 < f) (he : x ^ e + y ^ f = 2 ^ k) : ¬ n ∣ y := by
-  intro h
-  have hz : (y : ZMod n) = 0 := (ZMod.natCast_eq_zero_iff y n).mpr h
-  have hcast : (x : ZMod n) ^ e + (y : ZMod n) ^ f = (2 : ZMod n) ^ k := by
-    simpa only [Nat.cast_add, Nat.cast_pow, Nat.cast_ofNat] using
-      congrArg (fun a : ℕ => (a : ZMod n)) he
-  rw [hz, zero_pow hf.ne', add_zero, reduce_power hperiod] at hcast
-  have hrem := hres x ⟨k % d, Nat.mod_lt _ hd0⟩ hcast
-  apply hneq
-  rw [← Nat.mod_add_div k d]
-  exact dvd_add hrem (dvd_mul_of_dvd_left hd _)
+/-- If 2 is not an `r`th power modulo a prime dividing `b`, the dyadic output is an `r`th power. -/
+private theorem prime_dvd_dyadic_height_of_nonpower {r a b q k ℓ : ℕ}
+    (hr : r.Prime) (hℓ : ℓ.Prime) (hdiv : r ∣ ℓ - 1)
+    (h2 : (2 : ZMod ℓ) ^ ((ℓ - 1) / r) ≠ 1)
+    (hq : 0 < q) (hb : ℓ ∣ b) (he : a ^ r + b ^ q = 2 ^ k) : r ∣ k := by
+  have : Fact ℓ.Prime := ⟨hℓ⟩
+  have : Fact r.Prime := ⟨hr⟩
+  have hdegree : r * ((ℓ - 1) / r) = ℓ - 1 := by
+    rw [Nat.mul_comm, Nat.div_mul_cancel hdiv]
+  have htwo : (2 : ZMod ℓ) ≠ 0 := by
+    change ((2 : ℕ) : ZMod ℓ) ≠ 0
+    intro h
+    have hdvd := (ZMod.natCast_eq_zero_iff 2 ℓ).mp h
+    have := Nat.le_of_dvd (by decide : 0 < (2 : ℕ)) hdvd
+    have hℓ2 := hℓ.two_le
+    have hr2 := hr.two_le
+    have := Nat.le_of_dvd (by omega : 0 < ℓ - 1) hdiv
+    omega
+  have hb0 : (b : ZMod ℓ) = 0 := (ZMod.natCast_eq_zero_iff b ℓ).mpr hb
+  have hc := congrArg (fun n : ℕ => (n : ZMod ℓ)) he
+  push_cast at hc
+  rw [hb0, zero_pow hq.ne', add_zero] at hc
+  have ha0 : (a : ZMod ℓ) ≠ 0 := by
+    intro ha
+    rw [ha, zero_pow hr.ne_zero] at hc
+    exact pow_ne_zero k htwo hc.symm
+  have horder : orderOf ((2 : ZMod ℓ) ^ ((ℓ - 1) / r)) = r := by
+    apply orderOf_eq_prime _ h2
+    rw [← pow_mul, mul_comm, hdegree]
+    exact ZMod.pow_card_sub_one_eq_one htwo
+  have hpower : ((2 : ZMod ℓ) ^ ((ℓ - 1) / r)) ^ k = 1 := by
+    rw [pow_right_comm, ← hc, ← pow_mul, hdegree]
+    exact ZMod.pow_card_sub_one_eq_one ha0
+  exact horder ▸ orderOf_dvd_of_pow_eq_one hpower
 
 /-- The cubic base is divisible by three and the fifth-power base has the corresponding residue. -/
 def H1 : Prop :=
   ∀ a b m : ℕ, 1 < a → 1 < b → a % 2 = 1 → b % 2 = 1 → Nat.gcd a b = 1 →
     20 ≤ m → ¬ 3 ∣ 2 * m + 1 → ¬ 5 ∣ 2 * m + 1 →
     a % 8 + b % 8 = 8 → (a ^ 3 + b ^ 5) % 512 = 0 →
-    ¬ 7 ∣ b → ¬ 73 ∣ b → ¬ 11 ∣ a → ¬ 31 ∣ a →
+    (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ b → 3 ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / 3) = 1) →
+    (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ a → 5 ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / 5) = 1) →
     3 ∣ a →
     ((2 * m + 1) % 6 = 1 ∧ b % 9 = 5) ∨ ((2 * m + 1) % 6 = 5 ∧ b % 9 = 2) →
     a ^ 3 + b ^ 5 ≠ 2 * (2 ^ m) ^ 2
@@ -117,7 +131,8 @@ def H2 : Prop :=
   ∀ a b m : ℕ, 1 < a → 1 < b → a % 2 = 1 → b % 2 = 1 → Nat.gcd a b = 1 →
     20 ≤ m → ¬ 3 ∣ 2 * m + 1 → ¬ 5 ∣ 2 * m + 1 →
     a % 8 + b % 8 = 8 → (a ^ 3 + b ^ 5) % 512 = 0 →
-    ¬ 7 ∣ b → ¬ 73 ∣ b → ¬ 11 ∣ a → ¬ 31 ∣ a →
+    (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ b → 3 ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / 3) = 1) →
+    (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ a → 5 ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / 5) = 1) →
     a % 3 = 1 →
     ((2 * m + 1) % 6 = 1 ∧ b % 9 = 1) ∨ ((2 * m + 1) % 6 = 5 ∧ b % 9 = 7) →
     a ^ 3 + b ^ 5 ≠ 2 * (2 ^ m) ^ 2
@@ -127,13 +142,19 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2
   have hp := (rhs m) ▸ he
   by_cases hm' : m < 20
   · exact no_short ha hb hbo hm hm' h3 h5 hp
-  have h7 := support_test (by decide) (by decide) (by decide) cube_seven h3 (by decide) hp
-  have h73 := support_test (by decide) (by decide) (by decide) cube_seventythree h3 (by decide) hp
-  have hp' := (Nat.add_comm (a ^ 3) (b ^ 5)) ▸ hp
-  have h11 := support_test (by decide) (by decide) (by decide) fifth_eleven h5 (by decide) hp'
-  have h31 := support_test (by decide) (by decide) (by decide) fifth_thirtyone h5 (by decide) hp'
+  have hcube (ℓ : ℕ) (hℓ : ℓ.Prime) (hbℓ : ℓ ∣ b) (hdegree : 3 ∣ ℓ - 1) :
+      (2 : ZMod ℓ) ^ ((ℓ - 1) / 3) = 1 := by
+    by_contra h
+    exact h3 (prime_dvd_dyadic_height_of_nonpower
+      (by decide : Nat.Prime 3) hℓ hdegree h (by decide) hbℓ hp)
+  have hfifth (ℓ : ℕ) (hℓ : ℓ.Prime) (haℓ : ℓ ∣ a) (hdegree : 5 ∣ ℓ - 1) :
+      (2 : ZMod ℓ) ^ ((ℓ - 1) / 5) = 1 := by
+    by_contra h
+    have hp' : b ^ 5 + a ^ 3 = 2 ^ (2 * m + 1) := by simpa only [Nat.add_comm] using hp
+    exact h5 (prime_dvd_dyadic_height_of_nonpower
+      (by decide : Nat.Prime 5) hℓ hdegree h (by decide) haℓ hp')
   rcases modular_three h3 hsum hp with ⟨hdiv, hres⟩ | ⟨ha1, hres⟩
-  · exact h1 a b m ha hb hao hbo hcop (by omega) h3 h5 h8 h512 h7 h73 h11 h31 hdiv hres he
-  · exact h2 a b m ha hb hao hbo hcop (by omega) h3 h5 h8 h512 h7 h73 h11 h31 ha1 hres he
+  · exact h1 a b m ha hb hao hbo hcop (by omega) h3 h5 h8 h512 hcube hfifth hdiv hres he
+  · exact h2 a b m ha hb hao hbo hcop (by omega) h3 h5 h8 h512 hcube hfifth ha1 hres he
 
 end OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2_H2_R1_H3_R1
