@@ -421,16 +421,38 @@ time_left() { (( deadline == 0 || $(date +%s) + $1 <= deadline )); }   # $1 seco
 # verdict (not merged: it may be sent again, alone or in a smaller batch).
 alone_budget=${BATCH_ALONE_SECONDS:-1800}; [[ $alone_budget =~ ^[0-9]{1,6}$ ]] || alone_budget=1800
 alone_budget=$(( 10#$alone_budget ))
+reduction_depth() {  # hops above statements/ (1 for P.R1, 2 for P.R1.H1.R1, ...)
+  local p=$1 d=1
+  while p=$(prerequisite_of "$p") && [[ $p == reductions/* ]]; do d=$(( d + 1 )); done
+  printf '%d\n' "$d"
+}
 alone_used=0; LATE=0; TOO_SLOW=0; started_any=0; declare -A NOT_STARTED=(); check_t0=$(date +%s)
 TIP=$START
 if (( ! TOO_MANY && ! CREDIT_ONLY && ! SAVED )); then
-  for kind in statements reductions proofs; do
+  declare -a RDEPTH=()
+  max_rdepth=0
+  for (( i = 0; i < N; i++ )); do
+    if [[ ${KIND[$i]} == reductions ]]; then
+      RDEPTH[$i]=$(reduction_depth "${PATHS[$i]}")
+      (( RDEPTH[$i] > max_rdepth )) && max_rdepth=${RDEPTH[$i]}
+    fi
+  done
+  waves=(statements)
+  for (( d = 1; d <= max_rdepth; d++ )); do waves+=("reductions:$d"); done
+  waves+=(proofs)
+  for wave in "${waves[@]}"; do
+    kind=${wave%%:*}; rdepth=${wave#*:}
     todo=()
-    for (( i = 0; i < N; i++ )); do [[ ${KIND[$i]} == "$kind" && -z ${VERDICT[$i]} ]] && todo+=("$i"); done
+    for (( i = 0; i < N; i++ )); do
+      [[ ${KIND[$i]} == "$kind" && -z ${VERDICT[$i]} ]] || continue
+      [[ $kind != reductions || ${RDEPTH[$i]:-0} == "$rdepth" ]] || continue
+      todo+=("$i")
+    done
     (( ${#todo[@]} )) || continue
+    phase_label=$kind; [[ $kind == reductions && $max_rdepth -gt 1 ]] && phase_label="reductions (depth $rdepth)"
     # The checker reads main from $WS (its HEAD and its tools, data, reductions, statements): main plus this batch so far.
     "${G[@]}" checkout -q -f --detach "$TIP" || die "cannot check out $TIP in $WS"
-    log "$kind: ${#todo[@]} files on $TIP"
+    log "$phase_label: ${#todo[@]} files on $TIP"
     running=0
     for i in "${todo[@]}"; do
       if (( LATE )) || ! time_left "$check_max"; then   # it could not end before the deadline: not started
@@ -472,8 +494,8 @@ if (( ! TOO_MANY && ! CREDIT_ONLY && ! SAVED )); then
     done
     if (( ${#accepted[@]} )); then
       tree=$(with_files "$TIP" "${accepted[@]}") &&
-        TIP=$("${G[@]}" -c user.name=batch -c user.email=batch@localhost commit-tree "$tree" -p "$TIP" -m "batch #$PR: $kind") ||
-        die "cannot build the $kind phase"
+        TIP=$("${G[@]}" -c user.name=batch -c user.email=batch@localhost commit-tree "$tree" -p "$TIP" -m "batch #$PR: $phase_label") ||
+        die "cannot build the $phase_label phase"
     fi
   done
 fi
@@ -520,12 +542,23 @@ fi
 # of its steps too); with $2, a file listing what earlier batches of the same push land, those paths are left out.
 declare -A LAND=(); FLAGS_UNKNOWN=0
 plan_landing() {
-  local live=$1 chain=${2:-/dev/null} changed kind i p pre j
+  local live=$1 chain=${2:-/dev/null} changed kind i p pre j d max_d=0 phase
+  local -a rdepth=() phases=(statements)
   changed=$("${G[@]}" diff --name-only "$START" "$live")
   LANDED=(); NEWPRE=(); LAND=()
-  for kind in statements reductions proofs; do
+  for (( i = 0; i < N; i++ )); do
+    if [[ ${KIND[$i]} == reductions && ${VERDICT[$i]} == accepted ]]; then
+      d=$(reduction_depth "${PATHS[$i]}")
+      rdepth[$i]=$d; (( d > max_d )) && max_d=$d
+    fi
+  done
+  for (( d = 1; d <= max_d; d++ )); do phases+=("reductions:$d"); done
+  phases+=(proofs)
+  for phase in "${phases[@]}"; do
+    kind=${phase%%:*}; d=${phase#*:}
     for (( i = 0; i < N; i++ )); do
       [[ ${KIND[$i]} == "$kind" && ${VERDICT[$i]} == accepted ]] || continue
+      [[ $kind != reductions || ${rdepth[$i]:-0} == "$d" ]] || continue
       p=${PATHS[$i]}
       if grep -qxF -- "$p" <<< "$changed"; then
         VERDICT[$i]=rejected; REASON[$i]="landed on main from another pull request while this batch was checked"; continue
