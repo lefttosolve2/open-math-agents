@@ -7,23 +7,11 @@ variable {C : Type*} [Category C] [Fintype C] [DecidableEq C]
 
 theorem memWitnessSources (G : C) (p : ParallelPair C) :
     G ∈ witnessSources p ↔ ∃ h : G ⟶ p.1, h ≫ p.2.2.1 ≠ h ≫ p.2.2.2 := by
-  unfold witnessSources
-  constructor
-  · intro h
-    obtain ⟨⟨A, f⟩, hf, rfl⟩ := Finset.mem_image.mp h
-    exact ⟨f, (Finset.mem_filter.mp hf).2⟩
-  · rintro ⟨f, hf⟩
-    exact Finset.mem_image.mpr ⟨⟨G, f⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩, rfl⟩
+  simp [witnessSources]
 
 theorem memWitnessTargets (G : C) (p : ParallelPair C) :
     G ∈ witnessTargets p ↔ ∃ h : p.2.1 ⟶ G, p.2.2.1 ≫ h ≠ p.2.2.2 ≫ h := by
-  unfold witnessTargets
-  constructor
-  · intro h
-    obtain ⟨⟨A, f⟩, hf, rfl⟩ := Finset.mem_image.mp h
-    exact ⟨f, (Finset.mem_filter.mp hf).2⟩
-  · rintro ⟨f, hf⟩
-    exact Finset.mem_image.mpr ⟨⟨G, f⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hf⟩, rfl⟩
+  simp [witnessTargets]
 
 theorem OMA.solution : type_of% @OMA.S_mo_510714.main := by
   intro C _ _ _ _ _ G
