@@ -19,11 +19,7 @@ lemma series_a : series a 0 = 2 := by
 lemma fracLap_a (s : ℝ) (hs : 0 < s) : fracLap s a 0 = 1 := by
   unfold fracLap
   rw [tsum_eq_sum (s := ({0, 1} : Finset ℤ)) (fun n hn => by rw [a_zero_of n hn, mul_zero, zero_mul])]
-  have h0 : (|((0 : ℤ) : ℝ)| ^ (2 * s) : ℝ) = 0 := by
-    simp [Real.zero_rpow (by positivity : (2 * s) ≠ 0)]
-  have h1 : (|((1 : ℤ) : ℝ)| ^ (2 * s) : ℝ) = 1 := by simp
-  rw [Finset.sum_pair (by norm_num), h0, h1]
-  simp [a]
+  simp [a, Real.zero_rpow (by positivity : (2 * s) ≠ 0)]
 
 theorem disproof : ¬ (type_of% @OMA.S_mo_393417.main) := by
   intro h

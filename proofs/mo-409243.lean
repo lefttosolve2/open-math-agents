@@ -162,15 +162,15 @@ open MeasureTheory Set
 private lemma int₁ : (∫ x in (0:ℝ)..1,x*(1-(1-x)^2)^(2+1))=93/280 := by
   have h (x : ℝ) : x*(1-(1-x)^2)^(2+1)=8*x^4-12*x^5+6*x^6-x^7 := by ring
   simp_rw [h]
-  rw [intervalIntegral.integral_sub (by apply Continuous.intervalIntegrable; fun_prop) (by apply Continuous.intervalIntegrable; fun_prop),intervalIntegral.integral_add (by apply Continuous.intervalIntegrable; fun_prop) (by apply Continuous.intervalIntegrable; fun_prop),
-    intervalIntegral.integral_sub (by apply Continuous.intervalIntegrable; fun_prop) (by apply Continuous.intervalIntegrable; fun_prop)]
-  norm_num [intervalIntegral.integral_const_mul,integral_pow]
+  simp (disch := (apply Continuous.intervalIntegrable; fun_prop)) only [intervalIntegral.integral_sub,
+    intervalIntegral.integral_add, intervalIntegral.integral_const_mul, integral_pow]
+  norm_num
 private lemma int₂ : 2*(∫ x in (0:ℝ)..1,(1-x)*x^2*(1-(1-x)^2)^2)=47/420 := by
   have h (x : ℝ) : (1-x)*x^2*(1-(1-x)^2)^2=4*x^4-8*x^5+5*x^6-x^7 := by ring
   simp_rw [h]
-  rw [intervalIntegral.integral_sub (by apply Continuous.intervalIntegrable; fun_prop) (by apply Continuous.intervalIntegrable; fun_prop),intervalIntegral.integral_add (by apply Continuous.intervalIntegrable; fun_prop) (by apply Continuous.intervalIntegrable; fun_prop),
-    intervalIntegral.integral_sub (by apply Continuous.intervalIntegrable; fun_prop) (by apply Continuous.intervalIntegrable; fun_prop)]
-  norm_num [intervalIntegral.integral_const_mul,integral_pow]
+  simp (disch := (apply Continuous.intervalIntegrable; fun_prop)) only [intervalIntegral.integral_sub,
+    intervalIntegral.integral_add, intervalIntegral.integral_const_mul, integral_pow]
+  norm_num
 end OMA.S_mo_409243
 open OMA.S_mo_409243 MeasureTheory Set in
 theorem OMA.solution : type_of% @OMA.S_mo_409243.main := by
