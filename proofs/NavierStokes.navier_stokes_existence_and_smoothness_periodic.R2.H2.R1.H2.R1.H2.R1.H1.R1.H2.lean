@@ -14,6 +14,8 @@ with explicit uniform bound `E₁ = Z₀ * Real.exp M_K` by extending `Z` and `K
 and applying mean-value monotonicity to the integrating-factor product.
 -/
 
+noncomputable section
+
 open Set MeasureTheory intervalIntegral Real
 
 namespace NSGronwallClosure
@@ -21,32 +23,39 @@ namespace NSGronwallClosure
 def extLeft (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   if t < 0 then f 0 else f t
 
-lemma continuousOn_extLeft {f : ℝ → ℝ} {T : ℝ} (hf : ContinuousOn f (Ico 0 T)) :
+lemma continuousOn_extLeft {f : ℝ → ℝ} {T : ℝ} (hT : 0 < T) (hf : ContinuousOn f (Ico 0 T)) :
     ContinuousOn (extLeft f) (Iio T) := by
-  have heq : Iio T = Iic 0 ∪ Ico 0 T := by
-    ext x
-    simp only [mem_Iio, mem_union, mem_Iic, mem_Ico]
-    constructor
-    · intro hx
-      by_cases h0 : x ≤ 0
-      · exact Or.inl h0
-      · exact Or.inr ⟨le_of_not_ge h0, hx⟩
-    · rintro (h0 | ⟨_, hx⟩)
-      · linarith
-      · exact hx
-  rw [heq]
-  refine ContinuousOn.union_of_isClosed ?_ ?_ isClosed_Iic isClosed_Ico_self ?_
-  · refine continuousOn_const.congr fun x hx => ?_
-    unfold extLeft
-    rcases lt_or_eq_of_le hx with hlt | rfl <;> simp [hlt]
-  · refine hf.congr fun x hx => ?_
-    unfold extLeft
-    simp [not_lt.mpr hx.1]
-  · intro x hx
-    simp only [mem_inter_iff, mem_Iic, mem_Ico] at hx
-    have hx0 : x = 0 := le_antisymm hx.1 hx.2.1
-    subst hx0
-    simp [extLeft]
+  intro x hx
+  rcases lt_trichotomy x 0 with hlt | rfl | hgt
+  · have hev : extLeft f =ᶠ[nhds x] fun _ => f 0 := by
+      filter_upwards [Iio_mem_nhds hlt] with y hy
+      unfold extLeft
+      simp [hy]
+    exact (continuousAt_const.congr hev.symm).continuousWithinAt
+  · rw [Metric.continuousWithinAt_iff]
+    intro ε hε
+    have h0_mem : (0 : ℝ) ∈ Ico 0 T := ⟨le_rfl, hT⟩
+    rcases Metric.continuousWithinAt_iff.mp (hf 0 h0_mem) ε hε with ⟨δ, hδ, hdist⟩
+    refine ⟨δ, hδ, fun y hy hlt_d => ?_⟩
+    by_cases hy0 : y < 0
+    · have hy_eq : extLeft f y = f 0 := by unfold extLeft; simp [hy0]
+      have h0_eq : extLeft f 0 = f 0 := by unfold extLeft; simp
+      rw [hy_eq, h0_eq, dist_self]
+      exact hε
+    · have hy_ge : 0 ≤ y := le_of_not_gt hy0
+      have hy_Ico : y ∈ Ico 0 T := ⟨hy_ge, hy⟩
+      have hy_eq : extLeft f y = f y := by unfold extLeft; simp [not_lt.mpr hy_ge]
+      have h0_eq : extLeft f 0 = f 0 := by unfold extLeft; simp
+      rw [hy_eq, h0_eq]
+      exact hdist hy_Ico hlt_d
+  · have hsub : Ioo 0 T ∈ nhds x := Ioo_mem_nhds hgt hx
+    have hev : extLeft f =ᶠ[nhds x] f := by
+      filter_upwards [hsub] with y hy
+      unfold extLeft
+      simp [not_lt.mpr hy.1.le]
+    have hcont_f : ContinuousAt f x :=
+      (hf x ⟨hgt.le, hx⟩).continuousAt (Ico_mem_nhds hgt hx)
+    exact (hcont_f.congr hev.symm).continuousWithinAt
 
 lemma extLeft_eq_of_nonneg {f : ℝ → ℝ} {t : ℝ} (ht : 0 ≤ t) : extLeft f t = f t := by
   unfold extLeft
@@ -74,7 +83,7 @@ lemma hasDerivAt_integral_on_Iio {f : ℝ → ℝ} {T u : ℝ} (hT : 0 < T)
   have hcontAt : ContinuousAt f u := hf.continuousAt (isOpen_Iio.mem_nhds hu)
   exact integral_hasDerivAt_right
     (intervalIntegrable_on_Iio hT hf hu)
-    hcontAt.stronglyMeasurableAtFilter
+    (hf.stronglyMeasurableAtFilter isOpen_Iio.measurableSet (isOpen_Iio.mem_nhds hu))
     hcontAt
 
 end NSGronwallClosure
@@ -85,8 +94,8 @@ theorem OMA.solution :
     OMA.R_NavierStokes_navier_stokes_existence_and_smoothness_periodic_R2_H2_R1_H2_R1_H2_R1_H1_R1.H2 := by
   intro T hT Z K Z₀ M_K hZ_cont hK_cont _hZ_nn hK_nn hZ₀ _hMK hK_int hZ_ineq
   refine ⟨Z₀ * Real.exp M_K, by positivity, fun t ht => ?_⟩
-  have hZ'_cont : ContinuousOn (extLeft Z) (Iio T) := continuousOn_extLeft hZ_cont
-  have hK'_cont : ContinuousOn (extLeft K) (Iio T) := continuousOn_extLeft hK_cont
+  have hZ'_cont : ContinuousOn (extLeft Z) (Iio T) := continuousOn_extLeft hT hZ_cont
+  have hK'_cont : ContinuousOn (extLeft K) (Iio T) := continuousOn_extLeft hT hK_cont
   have hKZ'_cont : ContinuousOn (fun s => extLeft K s * extLeft Z s) (Iio T) :=
     hK'_cont.mul hZ'_cont
   let I_K : ℝ → ℝ := fun u => ∫ s in (0 : ℝ)..u, extLeft K s
@@ -105,9 +114,6 @@ theorem OMA.solution :
     have hexp_d : HasDerivAt (fun x => Real.exp (-I_K x)) (Real.exp (-I_K u) * (-K u)) u :=
       (hIK_d.neg).exp
     convert hg_d.mul hexp_d using 1
-    ext
-    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_right_apply,
-      ContinuousLinearMap.id_apply, smul_eq_mul]
     ring
   have h_cont : ContinuousOn h (Ico 0 T) := fun u hu =>
     (h_hasDeriv u hu).continuousAt.continuousWithinAt
@@ -157,3 +163,5 @@ theorem OMA.solution :
     rw [hg_t]
     exact hZ_ineq t ht
   exact le_trans hZt_le_gt hgt_le
+
+end
