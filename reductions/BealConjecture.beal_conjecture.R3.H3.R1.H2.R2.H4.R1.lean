@@ -1,4 +1,5 @@
 import OMAReductions.R_BealConjecture_beal_conjecture_R3_H3_R1_H2_R2
+import Mathlib
 
 -- Credit: @Cylonyx
 
@@ -6,6 +7,7 @@ import OMAReductions.R_BealConjecture_beal_conjecture_R3_H3_R1_H2_R2
 The exact septic cofactor polynomial gives the congruence modulo the square
 of the linear factor. Its cubic term yields an explicit cube witness in
 each of the two possible residue classes of the output prime modulo three.
+The general unramified congruence also gives a square witness modulo the linear factor.
 -/
 
 namespace OMA.R_BealConjecture_beal_conjecture_R3_H3_R1_H2_R2_H4_R1
@@ -83,6 +85,73 @@ private theorem cube_witness {m a b t r e : ℕ} (ha : a.Coprime m) (hb : b.Copr
       ring
     _ = 7 * T ^ (3 - e) := by rw [ZMod.mul_inv_of_unit U hU, one_pow, mul_one]
 
+private theorem first_order (x d : ℤ) (n : ℕ) :
+    ∃ R : ℤ, (x + d) ^ (n + 1) = x ^ (n + 1) + (n + 1 : ℕ) * x ^ n * d + d ^ 2 * R := by
+  induction n with
+  | zero => exact ⟨0, by simp⟩
+  | succ n ih =>
+      obtain ⟨R, hR⟩ := ih
+      refine ⟨(n + 1 : ℕ) * x ^ n + (x + d) * R, ?_⟩
+      rw [pow_succ (x + d) (n + 1), hR, pow_succ x (n + 1), pow_succ x n]
+      push_cast
+      ring
+
+private theorem cofactor_mod_sum {u v p Q : ℕ} (hp : Odd p) (hd : 0 < u + v)
+    (he : (u ^ p + v ^ p) / (u + v) = Q) : Q ≡ p * v ^ (p - 1) [MOD u + v] := by
+  have hdiv : ((u + v : ℕ) : ℤ) ∣ (u : ℤ) ^ p - (-(v : ℤ)) ^ p := by
+    simpa [Int.natCast_add, sub_neg_eq_add] using
+      sub_dvd_pow_sub_pow (u : ℤ) (-(v : ℤ)) p
+  rw [hp.neg_pow, sub_neg_eq_add] at hdiv
+  have hdvd : u + v ∣ u ^ p + v ^ p := by exact_mod_cast hdiv
+  have hm : (u + v) * Q = u ^ p + v ^ p := by
+    simpa only [he] using (Nat.mul_div_cancel' hdvd)
+  let d : ℤ := (u : ℤ) + v
+  have hd0 : d ≠ 0 := by dsimp [d]; exact_mod_cast hd.ne'
+  have hprod : d * (Q : ℤ) = (u : ℤ) ^ p + (v : ℤ) ^ p := by
+    dsimp [d]
+    exact_mod_cast hm
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hp.pos.ne'
+  have hnEven : Even n := by
+    obtain ⟨k, hk⟩ := hp
+    exact ⟨k, by omega⟩
+  obtain ⟨R, hR⟩ := first_order (-(v : ℤ)) d n
+  have hu : -(v : ℤ) + d = u := by dsimp [d]; ring
+  rw [hu, hp.neg_pow, hnEven.neg_pow] at hR
+  change (u : ℤ) ^ (n + 1) = -(v : ℤ) ^ (n + 1) +
+    (n + 1 : ℕ) * (v : ℤ) ^ n * d + d ^ 2 * R at hR
+  change d * (Q : ℤ) = (u : ℤ) ^ (n + 1) + (v : ℤ) ^ (n + 1) at hprod
+  have hcoef : (Q : ℤ) = (n + 1 : ℕ) * (v : ℤ) ^ n + d * R := by
+    apply mul_left_cancel₀ hd0
+    linear_combination hprod + hR
+  apply Nat.modEq_iff_dvd.mpr
+  refine ⟨-R, ?_⟩
+  push_cast
+  change (n + 1 : ℕ) * (v : ℤ) ^ n - (Q : ℤ) = d * -R
+  linear_combination -hcoef
+
+private theorem square_from_cofactor {m v p r t : ℕ} (hp : Odd p) (hr : Odd r)
+    (ht : t.Coprime m) (hmod : t ^ r ≡ p * v ^ (p - 1) [MOD m]) :
+    ∃ z : ZMod m, z ^ 2 = (p : ZMod m) * (t : ZMod m) := by
+  let V : ZMod m := v
+  let P : ZMod m := p
+  let T : ZMod m := t
+  obtain ⟨i, hi⟩ := hp
+  obtain ⟨j, hj⟩ := hr
+  have hi' : p - 1 = i * 2 := by omega
+  have hj' : r = j * 2 + 1 := by omega
+  have hcast : T ^ r = P * V ^ (p - 1) := by
+    simpa only [V, P, T, Nat.cast_mul, Nat.cast_pow] using
+      (ZMod.natCast_eq_natCast_iff _ _ _).mpr hmod
+  let D := T ^ j
+  have hD : IsUnit D := ((ZMod.isUnit_iff_coprime t m).mpr ht).pow _
+  have hrel : P * (V ^ i) ^ 2 = T * D ^ 2 := by
+    rw [← pow_mul V i 2, ← hi', ← hcast, hj', pow_succ, pow_mul T j 2, mul_comm]
+  refine ⟨P * V ^ i * D⁻¹, ?_⟩
+  calc
+    (P * V ^ i * D⁻¹) ^ 2 = P * (P * (V ^ i) ^ 2) * (D⁻¹) ^ 2 := by ring
+    _ = P * T * (D * D⁻¹) ^ 2 := by rw [hrel, mul_pow]; ring
+    _ = P * T := by rw [ZMod.mul_inv_of_unit D hD, one_pow, mul_one]
+
 /-- The output prime is 1 modulo three. -/
 def H1 : Prop :=
   ∀ a b r s j : ℕ, 0 < b → b < a → a.Coprime b → r.Prime → Odd r → 11 ≤ r →
@@ -98,6 +167,8 @@ def H1 : Prop :=
       r ∣ l - 1 ∧ r ∣ m - 1 ∧ 6 * r ∣ q - 1) →
     r % 3 = 1 →
     (a * b * (s * t)) ^ 2 < (s * t) ^ r →
+    t ^ r ≡ 7 * b ^ 6 [MOD s ^ r] →
+    (∃ z : ZMod (s ^ r), z ^ 2 = 7 * (t : ZMod (s ^ r))) →
     (t : ZMod ((s ^ r) ^ 2)) ^ r = -7 * ((a * b : ℕ) : ZMod ((s ^ r) ^ 2)) ^ 3 →
     (∃ z : ZMod ((s ^ r) ^ 2), z ^ 3 = 7 * (t : ZMod ((s ^ r) ^ 2)) ^ 2) →
     (a ^ 7 + b ^ 7) / (a + b) ≠ t ^ r
@@ -117,6 +188,8 @@ def H2 : Prop :=
       r ∣ l - 1 ∧ r ∣ m - 1 ∧ 6 * r ∣ q - 1) →
     r % 3 = 2 →
     (a * b * (s * t)) ^ 2 < (s * t) ^ r →
+    t ^ r ≡ 7 * b ^ 6 [MOD s ^ r] →
+    (∃ z : ZMod (s ^ r), z ^ 2 = 7 * (t : ZMod (s ^ r))) →
     (t : ZMod ((s ^ r) ^ 2)) ^ r = -7 * ((a * b : ℕ) : ZMod ((s ^ r) ^ 2)) ^ 3 →
     (∃ z : ZMod ((s ^ r) ^ 2), z ^ 3 = 7 * (t : ZMod ((s ^ r) ^ 2)) ^ 1) →
     (a ^ 7 + b ^ 7) / (a + b) ≠ t ^ r
@@ -131,6 +204,12 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R3_H3_R1_H2_R2
     have h := septic_cofactor_residue (show 0 < a + b by omega) hQ
     rw [hs] at h
     simpa only [Nat.cast_pow] using h
+  have hOddSeven : Odd (7 : ℕ) := by decide
+  have hmod : t ^ r ≡ 7 * b ^ 6 [MOD s ^ r] := by
+    have h := cofactor_mod_sum hOddSeven (show 0 < a + b by omega) hQ
+    simpa only [hs, show (7 : ℕ) - 1 = 6 by decide] using h
+  have hsq : ∃ z : ZMod (s ^ r), z ^ 2 = 7 * (t : ZMod (s ^ r)) := by
+    exact square_from_cofactor hOddSeven hrOdd (hst.symm.pow_right r) hmod
   have hC : 0 < s * t := Nat.mul_pos (by omega) (by omega)
   have hsum : a ^ 7 + b ^ 7 = (s * t) ^ r := by
     calc
@@ -154,11 +233,11 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R3_H3_R1_H2_R2
   · have hw := cube_witness ((has.pow_right r).pow_right 2) ((hbs.pow_right r).pow_right 2)
       he hc
     exact h1 a b r s j hb hba hab hr hrOdd hr11 hk hs hs3 hj has hbs hs7 ht ht42 hst ht7
-      hpar hprime hjt hrjt hjb hsupport he hbound hc hw hQ
+      hpar hprime hjt hrjt hjb hsupport he hbound hmod hsq hc hw hQ
   · have he2 : r % 3 = 2 := by omega
     have hw := cube_witness ((has.pow_right r).pow_right 2) ((hbs.pow_right r).pow_right 2)
       he2 hc
     exact h2 a b r s j hb hba hab hr hrOdd hr11 hk hs hs3 hj has hbs hs7 ht ht42 hst ht7
-      hpar hprime hjt hrjt hjb hsupport he2 hbound hc hw hQ
+      hpar hprime hjt hrjt hjb hsupport he2 hbound hmod hsq hc hw hQ
 
 end OMA.R_BealConjecture_beal_conjecture_R3_H3_R1_H2_R2_H4_R1
