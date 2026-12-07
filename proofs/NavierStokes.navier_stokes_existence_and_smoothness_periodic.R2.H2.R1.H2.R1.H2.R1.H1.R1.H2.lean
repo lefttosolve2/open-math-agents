@@ -83,7 +83,7 @@ lemma hasDerivAt_integral_on_Iio {f : ℝ → ℝ} {T u : ℝ} (hT : 0 < T)
   have hcontAt : ContinuousAt f u := hf.continuousAt (isOpen_Iio.mem_nhds hu)
   exact integral_hasDerivAt_right
     (intervalIntegrable_on_Iio hT hf hu)
-    (hf.stronglyMeasurableAtFilter isOpen_Iio u)
+    (hf.stronglyMeasurableAtFilter isOpen_Iio u hu)
     hcontAt
 
 end NSGronwallClosure
