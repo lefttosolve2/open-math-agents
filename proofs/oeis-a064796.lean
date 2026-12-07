@@ -2,42 +2,27 @@ import OMAStatements.S_oeis_a064796
 
 open OMA.S_oeis_a064796 (f)
 
+-- The upper bound uses the alternating arrangement from the original proof (PR #32471).
+
 private theorem closedForm (n : ℕ) :
     f n = ((n + 1) / 2) * (n + 2 - (n + 1) / 2) := by
-  let k := n / 2
-  by_cases hp : n % 2 = 1
-  · have hn : n = 2 * k + 1 := by omega
-    have h : (n + 1) * (n + 3) = ((k + 1) * (k + 2)) * 4 := by
-      rw [hn]
-      ring
-    rw [f, if_pos hp, h, show (n + 1) / 2 = k + 1 by omega,
-      show n + 2 - (k + 1) = k + 2 by omega]
-    omega
-  · have hn : n = 2 * k := by omega
-    have h : n * (n + 4) = (k * (k + 2)) * 4 := by
-      rw [hn]
-      ring
-    rw [f, if_neg hp, h, show (n + 1) / 2 = k by omega,
-      show n + 2 - k = k + 2 by omega]
-    omega
+  obtain ⟨k, rfl | rfl⟩ := Nat.even_or_odd' n
+  · rw [f, if_neg (by omega), show (2*k+1)/2 = k by omega,
+      show 2*k+2-k = k+2 by omega, show 2*k*(2*k+4) = k*(k+2)*4 by ring]
+    simp
+  · rw [f, if_pos (by omega), show (2*k+1+1)/2 = k+1 by omega,
+      show 2*k+1+2-(k+1) = k+2 by omega,
+      show (2*k+1+1)*(2*k+1+3) = (k+1)*(k+2)*4 by ring]
+    simp
 
 private theorem rotateVal {n : ℕ} (i : Fin n) :
     (finRotate n i).val = if i.val + 1 < n then i.val + 1 else 0 := by
-  haveI := i.neZero
+  have := i.neZero
   rw [finRotate_apply, Fin.val_add, Fin.val_one', Nat.add_mod_mod]
   split
   · exact Nat.mod_eq_of_lt ‹_›
   · have := i.isLt
     rw [show i.val + 1 = n by omega, Nat.mod_self]
-
-private theorem rotateTwiceNe {n : ℕ} (hn : 3 ≤ n) (i : Fin n) :
-    finRotate n (finRotate n i) ≠ i := by
-  intro h
-  have h₁ := rotateVal i
-  have h₂ := rotateVal (finRotate n i)
-  have he := congrArg Fin.val h
-  have hi := i.isLt
-  split at h₁ <;> split at h₂ <;> omega
 
 private def zigzag {n : ℕ} (i : Fin n) : Fin n :=
   ⟨if i.val % 2 = 0 then i.val / 2 else n - 1 - i.val / 2, by
@@ -71,16 +56,15 @@ private theorem productBound (n u v : ℕ) (hu : u ≤ (n + 1) / 2)
     (hv : u + v ≤ n + 2) : u * v ≤ f n := by
   let m := (n + 1) / 2
   let w := n + 2 - m
-  change u ≤ m at hu
   rw [closedForm]
   change u * v ≤ m * w
-  calc
-    u * v ≤ u * (n + 2 - u) := Nat.mul_le_mul_left _ (by omega)
-    _ = u * w + u * (m - u) := by
-      rw [show n + 2 - u = w + (m - u) by omega, Nat.mul_add]
-    _ ≤ u * w + w * (m - u) :=
-      Nat.add_le_add_left (Nat.mul_le_mul_right _ (by omega : u ≤ w)) _
-    _ = m * w := by rw [Nat.mul_comm w (m - u), ← Nat.add_mul, Nat.add_sub_of_le hu]
+  have hsum : u + v ≤ m + w := by omega
+  have huw : u ≤ w := by omega
+  obtain ⟨a, ha⟩ := Nat.exists_eq_add_of_le hu
+  obtain ⟨b, hb⟩ := Nat.exists_eq_add_of_le huw
+  change m = u + a at ha
+  rw [ha, hb] at hsum ⊢
+  nlinarith only [Nat.mul_le_mul_left u hsum, Nat.zero_le (a * b)]
 
 -- Alternate the smallest and largest remaining values around the circle.
 private theorem zigzagBound (n : ℕ) (hn : 3 ≤ n) (i : Fin n) :
@@ -105,78 +89,61 @@ private theorem zigzagBound (n : ℕ) (hn : 3 ≤ n) (i : Fin n) :
     rw [zigzagVal j, if_pos hq, hr, Nat.mul_comm]
     exact productBound n _ _ (by omega) (by omega)
 
+-- A nonempty set of positions closed under cyclic succession is the entire circle.
+private lemma orbit {n : ℕ} (s : Set (Fin n)) (hs : Set.MapsTo (finRotate n) s s)
+    {i : Fin n} (hi : i ∈ s) (j : Fin n) : j ∈ s := by
+  have := i.neZero
+  have h := hs.iterate (j - i).val hi
+  rw [← finCycle_eq_finRotate_iterate, finCycle_apply] at h
+  simpa using h
+
 private theorem arrangementLowerBound (n : ℕ) (hn : 3 ≤ n) (σ : Equiv.Perm (Fin n)) :
     ∃ i : Fin n, f n ≤ ((σ i : ℕ) + 1) * ((σ (finRotate n i) : ℕ) + 1) := by
-  let m := n / 2
-  let t (a : Fin n) := σ (finRotate n (σ.symm a))
-  have htinj : Function.Injective t :=
-    σ.injective.comp ((finRotate n).injective.comp σ.symm.injective)
-  have ht₂ (a : Fin n) : t (t a) ≠ a := by
-    intro h
-    apply rotateTwiceNe hn (σ.symm a)
-    simpa [t] using congrArg σ.symm h
-  suffices ∃ a : Fin n, f n ≤ (a.val + 1) * ((t a).val + 1) by
-    obtain ⟨a, ha⟩ := this
-    exact ⟨σ.symm a, by simpa only [t, σ.apply_symm_apply] using ha⟩
-  by_cases hhigh : ∃ a : Fin n, m ≤ a.val ∧ m ≤ (t a).val
-  · obtain ⟨a, ha, hb⟩ := hhigh
-    have hne : (t a).val ≠ a.val := by
-      intro h
-      have e : t a = a := Fin.ext h
-      exact ht₂ a (by rw [e, e])
-    have hf : f n ≤ (m + 1) * (m + 2) := by
-      rw [closedForm]
-      exact Nat.mul_le_mul (by omega) (by omega)
-    refine ⟨a, hf.trans ?_⟩
-    by_cases h : m + 1 ≤ (t a).val
-    · exact Nat.mul_le_mul (by omega) (by omega)
-    · rw [Nat.mul_comm (a.val + 1)]
-      exact Nat.mul_le_mul (by omega) (by omega)
-  · -- If no two large values are adjacent, their successors inject into the small values.
-    have hsep (a : Fin n) (ha : m ≤ a.val) : (t a).val < m := by
-      by_contra! hb
-      exact hhigh ⟨a, ha, hb⟩
-    let high (j : Fin (n - m)) : Fin n := ⟨m + j.val, by have := j.isLt; omega⟩
-    let down (j : Fin (n - m)) : Fin m :=
-      ⟨(t (high j)).val, hsep _ (Nat.le_add_right _ _)⟩
-    have hdown : Function.Injective down := by
-      intro i j h
-      have e : t (high i) = t (high j) := Fin.ext (congrArg (fun z : Fin m => z.val) h)
-      have he := congrArg Fin.val (htinj e)
-      apply Fin.ext
-      change m + i.val = m + j.val at he
-      omega
-    have hc : n - m ≤ m := by simpa using Fintype.card_le_of_injective down hdown
-    have heven : n = 2 * m := by omega
-    have hsize : n - m = m := by omega
-    have hsurj := ((Fintype.bijective_iff_injective_and_card down).2
-      ⟨hdown, by simpa using hsize⟩).2
-    -- Equality of the two counts makes the largest small value sit between two large values.
-    let x : Fin n := ⟨m - 1, by omega⟩
-    have hx : x.val + 1 = m := by change m - 1 + 1 = m; omega
-    have hpred (y : Fin n) (hy : y.val < m) : ∃ j, t (high j) = y := by
-      obtain ⟨j, hj⟩ := hsurj ⟨y.val, hy⟩
-      exact ⟨j, Fin.ext (congrArg (fun z : Fin m => z.val) hj)⟩
-    obtain ⟨j, hj⟩ := hpred x (by omega)
-    have htx : m ≤ (t x).val := by
-      by_contra! hlow
-      obtain ⟨k, hk⟩ := hpred (t x) hlow
-      have he := congrArg Fin.val (htinj hk)
-      change m + k.val = x.val at he
-      omega
-    have hne : (t x).val ≠ (high j).val := by
-      intro he
-      exact ht₂ (high j) (hj ▸ Fin.ext he)
-    have hval : (high j).val = m + j.val := rfl
-    have hf : f n = m * (m + 2) := by
-      rw [closedForm, show (n + 1) / 2 = m by omega, show n + 2 - m = m + 2 by omega]
-    by_cases h : m + 1 ≤ (t x).val
-    · refine ⟨x, ?_⟩
-      rw [hf, hx]
-      exact Nat.mul_le_mul_left _ (by omega)
-    · refine ⟨high j, ?_⟩
-      rw [hj, hf, hx, Nat.mul_comm m (m + 2)]
-      exact Nat.mul_le_mul_right _ (by omega)
+  classical
+  let m := (n + 1) / 2
+  let cut : Fin n := ⟨m - 1, by omega⟩
+  -- In one-based labels, small entries are below m and large entries are at least n+2-m.
+  -- Reflection pairs the two sets, and the label m belongs to neither.
+  let labels := Finset.Iio cut
+  let small := labels.map σ.symm.toEmbedding
+  let large := labels.map (Fin.revPerm.trans σ.symm).toEmbedding
+  have sm (i) : i ∈ small ↔ (σ i).val < m - 1 := by
+    simp [small, labels, Finset.mem_map_equiv, Fin.lt_def, cut]
+  have lg (i) : i ∈ large ↔ n + 2 - m ≤ (σ i).val + 1 := by
+    rw [Finset.mem_map_equiv, Finset.mem_Iio]
+    change n - ((σ i).val + 1) < m - 1 ↔ _
+    omega
+  by_contra! fail
+  let r := finRotate n
+  have neighbors (i) : (i ∈ large → r i ∈ small) ∧ (r i ∈ large → i ∈ small) := by
+    rw [lg, sm, lg, sm]
+    have h := fail i
+    rw [closedForm] at h
+    change (σ i).val.succ * (σ (r i)).val.succ < m * (n + 2 - m) at h
+    constructor <;> intro big <;> by_contra! outside
+    · exact h.not_ge ((Nat.mul_comm m _).trans_le (Nat.mul_le_mul big (by omega)))
+    · exact h.not_ge (Nat.mul_le_mul (by omega) big)
+  -- Each large entry has a small predecessor. Equal sizes use up all small entries.
+  have backward : large.map r.symm.toEmbedding = small := by
+    apply Finset.eq_of_subset_of_card_le
+    · intro j hj
+      obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hj
+      exact (neighbors (r.symm i)).2 (by simpa using hi)
+    · simp [large, small]
+  let s : Set (Fin n) := {i | i ∈ small ∨ i ∈ large}
+  have closed : Set.MapsTo r s s := by
+    intro i hi
+    rcases hi with hi | hi
+    · right
+      simpa [← backward, Finset.mem_map_equiv] using hi
+    · exact Or.inl ((neighbors i).1 hi)
+  let first : Fin n := ⟨0, by omega⟩
+  have start : σ.symm first ∈ s := Or.inl ((sm _).2 (by simp [first]; omega))
+  obtain lo | hi := orbit s closed start (σ.symm cut)
+  · simp [sm, cut] at lo
+  · have h := (lg _).1 hi
+    simp [cut] at h
+    omega
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a064796.main := by
   intro n hn
