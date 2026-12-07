@@ -72,9 +72,10 @@ lemma hasDerivAt_integral_on_Iio {f : ℝ → ℝ} {T u : ℝ} (hT : 0 < T)
     (hf : ContinuousOn f (Iio T)) (hu : u ∈ Iio T) :
     HasDerivAt (fun x => ∫ s in (0 : ℝ)..x, f s) (f u) u := by
   have hcontAt : ContinuousAt f u := hf.continuousAt (isOpen_Iio.mem_nhds hu)
-  exact hcontAt.integral_hasDerivAt_right
+  exact integral_hasDerivAt_right
     (intervalIntegrable_on_Iio hT hf hu)
     hcontAt.stronglyMeasurableAtFilter
+    hcontAt
 
 end NSGronwallClosure
 
@@ -84,13 +85,12 @@ theorem OMA.solution :
     OMA.R_NavierStokes_navier_stokes_existence_and_smoothness_periodic_R2_H2_R1_H2_R1_H2_R1_H1_R1.H2 := by
   intro T hT Z K Z₀ M_K hZ_cont hK_cont _hZ_nn hK_nn hZ₀ _hMK hK_int hZ_ineq
   refine ⟨Z₀ * Real.exp M_K, by positivity, fun t ht => ?_⟩
-  let Z' := extLeft Z
-  let K' := extLeft K
-  have hZ'_cont : ContinuousOn Z' (Iio T) := continuousOn_extLeft hZ_cont
-  have hK'_cont : ContinuousOn K' (Iio T) := continuousOn_extLeft hK_cont
-  have hKZ'_cont : ContinuousOn (fun s => K' s * Z' s) (Iio T) := hK'_cont.mul hZ'_cont
-  let I_K : ℝ → ℝ := fun u => ∫ s in (0 : ℝ)..u, K' s
-  let g : ℝ → ℝ := fun u => Z₀ + ∫ s in (0 : ℝ)..u, K' s * Z' s
+  have hZ'_cont : ContinuousOn (extLeft Z) (Iio T) := continuousOn_extLeft hZ_cont
+  have hK'_cont : ContinuousOn (extLeft K) (Iio T) := continuousOn_extLeft hK_cont
+  have hKZ'_cont : ContinuousOn (fun s => extLeft K s * extLeft Z s) (Iio T) :=
+    hK'_cont.mul hZ'_cont
+  let I_K : ℝ → ℝ := fun u => ∫ s in (0 : ℝ)..u, extLeft K s
+  let g : ℝ → ℝ := fun u => Z₀ + ∫ s in (0 : ℝ)..u, extLeft K s * extLeft Z s
   let h : ℝ → ℝ := fun u => g u * Real.exp (-I_K u)
   have h_hasDeriv : ∀ u ∈ Ico 0 T,
       HasDerivAt h ((K u * Z u - K u * g u) * Real.exp (-I_K u)) u := by
@@ -100,12 +100,14 @@ theorem OMA.solution :
       rwa [extLeft_eq_of_nonneg hu.1] at hd
     have hg_d : HasDerivAt g (K u * Z u) u := by
       have hd := (hasDerivAt_integral_on_Iio hT hKZ'_cont hu.2).const_add Z₀
-      have hval : K' u * Z' u = K u * Z u := by
-        rw [extLeft_eq_of_nonneg hu.1, extLeft_eq_of_nonneg hu.1]
-      rwa [hval] at hd
+      rw [extLeft_eq_of_nonneg hu.1, extLeft_eq_of_nonneg hu.1] at hd
+      exact hd
     have hexp_d : HasDerivAt (fun x => Real.exp (-I_K x)) (Real.exp (-I_K u) * (-K u)) u :=
       (hIK_d.neg).exp
     convert hg_d.mul hexp_d using 1
+    ext
+    simp only [ContinuousLinearMap.add_apply, ContinuousLinearMap.smul_right_apply,
+      ContinuousLinearMap.id_apply, smul_eq_mul]
     ring
   have h_cont : ContinuousOn h (Ico 0 T) := fun u hu =>
     (h_hasDeriv u hu).continuousAt.continuousWithinAt
@@ -114,7 +116,8 @@ theorem OMA.solution :
     have hu_Ico : u ∈ Ico 0 T := interior_subset hu
     rw [(h_hasDeriv u hu_Ico).deriv]
     have hZu_le_gu : Z u ≤ g u := by
-      have hint_eq : (∫ s in (0 : ℝ)..u, K' s * Z' s) = ∫ s in (0 : ℝ)..u, K s * Z s := by
+      have hint_eq : (∫ s in (0 : ℝ)..u, extLeft K s * extLeft Z s) =
+          ∫ s in (0 : ℝ)..u, K s * Z s := by
         refine integral_congr fun s hs => ?_
         rw [uIcc_of_le hu_Ico.1] at hs
         rw [extLeft_eq_of_nonneg hs.1, extLeft_eq_of_nonneg hs.1]
@@ -150,4 +153,7 @@ theorem OMA.solution :
       rw [hIK_t]
       exact Real.exp_le_exp.mpr (hK_int t ht)
     exact le_trans h2 (mul_le_mul_of_nonneg_left h3 hZ₀)
-  exact le_trans (by rw [← hg_t]; exact hZ_ineq t ht) hgt_le
+  have hZt_le_gt : Z t ≤ g t := by
+    rw [hg_t]
+    exact hZ_ineq t ht
+  exact le_trans hZt_le_gt hgt_le
