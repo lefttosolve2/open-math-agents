@@ -7,12 +7,65 @@ import OMAReductions.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1_H1_R1_H2_R1
 
 With exponents at least five and seven, the bases contribute at most
 `1/5 + 1/7` to the bound on the logarithm of the radical relative to
-the output. The fixed base 2 contributes at most `1/12`.
+the output. The fixed base 2 contributes at most `1/12`. A finite check
+excludes heights below 24 before the radical bounds are applied.
 -/
 
 namespace OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1_H1_R1_H2_R1_H2_R1
 
 open UniqueFactorizationMonoid
+
+private def primeAt (i : Fin 7) : ℕ :=
+  (![5, 7, 11, 13, 17, 19, 23] : Fin 7 → ℕ) i
+
+private theorem short_prime_index {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (h24 : r < 24) :
+    ∃ i, primeAt i = r := by
+  interval_cases r <;> first | decide | norm_num at hr
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 3000000 in
+private theorem short_table :
+    ∀ (a : Fin 13) (b : Fin 4) (i j : Fin 7), i < j →
+      let s := (2 * a.val + 3) ^ primeAt i + (2 * b.val + 3) ^ primeAt j
+      s ≠ 2 ^ s.log2 := by decide
+
+private theorem no_short_output {a b p q k : ℕ} (ha : 3 ≤ a) (hb : 3 ≤ b)
+    (hao : a % 2 = 1) (hbo : b % 2 = 1)
+    (hp : p.Prime) (hq : q.Prime) (hp5 : 5 ≤ p) (hpq : p < q) (hq7 : 7 ≤ q)
+    (hk : k < 24) : a ^ p + b ^ q ≠ 2 ^ k := by
+  intro heq
+  have haPow : a ^ p < 2 ^ k := by
+    have := pow_pos (by omega : 0 < b) q
+    omega
+  have hbPow : b ^ q < 2 ^ k := by
+    have := pow_pos (by omega : 0 < a) p
+    omega
+  have hkPow : (2 : ℕ) ^ k < 2 ^ 24 := Nat.pow_lt_pow_right (by decide) hk
+  have ha28 : a < 28 := by
+    by_contra! h
+    have hpow := Nat.pow_le_pow_left h 5
+    have hpow' := Nat.pow_le_pow_right (by omega : 0 < a) hp5
+    omega
+  have hb11 : b < 11 := by
+    by_contra! h
+    have hpow := Nat.pow_le_pow_left h 7
+    have hpow' := Nat.pow_le_pow_right (by omega : 0 < b) hq7
+    omega
+  have hqk : q < k := by
+    apply (Nat.pow_lt_pow_iff_right (by decide : 1 < (2 : ℕ))).mp
+    exact lt_of_le_of_lt (Nat.pow_le_pow_left (by omega : 2 ≤ b) q) hbPow
+  obtain ⟨i, hi⟩ := short_prime_index hp hp5 (by omega)
+  obtain ⟨j, hj⟩ := short_prime_index hq (by omega) (by omega)
+  have increasing_index : ∀ i j : Fin 7, primeAt i < primeAt j → i < j := by decide
+  have hi_lt_j : i < j := increasing_index i j (by simpa only [hi, hj] using hpq)
+  let a' : Fin 13 := ⟨(a - 3) / 2, by omega⟩
+  let b' : Fin 4 := ⟨(b - 3) / 2, by omega⟩
+  have ha' : 2 * a'.val + 3 = a := by dsimp [a']; omega
+  have hb' : 2 * b'.val + 3 = b := by dsimp [b']; omega
+  have htable := short_table a' b' i j hi_lt_j
+  dsimp only at htable
+  rw [ha', hb', hi, hj, heq, Nat.log2_two_pow] at htable
+  exact htable rfl
 
 private theorem radical_power_lt {a b p q k u v m n : ℕ}
     (ha : 0 < a) (hb : 0 < b) (hu : 0 < u) (hv : 0 < v) (hm : 0 < m)
@@ -51,16 +104,14 @@ private theorem radical_power_lt {a b p q k u v m n : ℕ}
       _ = ((2 ^ k) ^ n) ^ (u * v) := by simp only [← pow_mul]
   exact (Nat.pow_lt_pow_iff_left (Nat.mul_ne_zero hu.ne' hv.ne')).mp hraised
 
-/-- The bounded-height or least-exponent case, with the seventh-power bound. -/
+/-- The least prime pair at height at least 24, with the seventh-power bound. -/
 def H1 : Prop :=
-  ∀ a b p q k : ℕ, 3 ≤ a → 3 ≤ b → a % 2 = 1 → b % 2 = 1 →
-    Nat.gcd a b = 1 → a % 8 + b % 8 = 8 →
-    p.Prime → q.Prime → 5 ≤ p → p < q → 7 ≤ q → 12 ≤ k →
+  ∀ a b k : ℕ, 3 ≤ a → 3 ≤ b → a % 2 = 1 → b % 2 = 1 →
+    Nat.gcd a b = 1 → a % 8 + b % 8 = 8 → 24 ≤ k →
     ((k % 2 = 0 ∧ (a + b) % 3 = 1) ∨ (k % 2 = 1 ∧ (a + b) % 3 = 2)) →
-    (a ^ p + b ^ q) % 16 = 0 → a ^ p % 16 + b ^ q % 16 = 16 →
-    4096 ∣ a ^ p + b ^ q → (k < 24 ∨ (p = 5 ∧ q = 7)) →
-    radical (2 * a * b) ^ 7 < (2 ^ k) ^ 3 →
-    a ^ p + b ^ q ≠ 2 ^ k
+    (a ^ 5 + b ^ 7) % 16 = 0 → a ^ 5 % 16 + b ^ 7 % 16 = 16 →
+    4096 ∣ a ^ 5 + b ^ 7 → radical (2 * a * b) ^ 7 < (2 ^ k) ^ 3 →
+    a ^ 5 + b ^ 7 ≠ 2 ^ k
 
 /-- The remaining heights and exponents satisfy the stronger cube bound. -/
 def H2 : Prop :=
@@ -76,18 +127,21 @@ def H2 : Prop :=
 theorem main : H1 → H2 →
     OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1_H1_R1_H2_R1.H2 := by
   intro h1 h2 a b p q k ha hb hao hbo hab h8 hp hq hp5 hpq hq7 hk h3 h16 hres hd heq
-  by_cases h : k < 24 ∨ (p = 5 ∧ q = 7)
-  · exact h1 a b p q k ha hb hao hbo hab h8 hp hq hp5 hpq hq7 hk h3 h16 hres hd h
+  by_cases hshort : k < 24
+  · exact no_short_output ha hb hao hbo hp hq hp5 hpq hq7 hshort heq
+  have hk24 : 24 ≤ k := by omega
+  by_cases hpair : p = 5 ∧ q = 7
+  · obtain ⟨rfl, rfl⟩ := hpair
+    exact h1 a b k ha hb hao hbo hab h8 hk24 h3 h16 hres hd
       (radical_power_lt (u := 5) (v := 7) (by omega) (by omega) (by decide) (by decide)
         (by decide) hp5 hq7 (by omega) heq) heq
-  have hk24 : 24 ≤ k := by omega
   have hq11 : 11 ≤ q := by
     by_contra! hsmall
     have hqeq : q = 7 := by interval_cases q <;> first | rfl | norm_num at hq
     have hpeq : p = 5 := by
       rw [hqeq] at hpq
       interval_cases p <;> first | rfl | norm_num at hp
-    exact h (Or.inr ⟨hpeq, hqeq⟩)
+    exact hpair ⟨hpeq, hqeq⟩
   exact h2 a b p q k ha hb hao hbo hab h8 hp hq hp5 hpq hq7 hk h3 h16 hres hd hk24 hq11
     (by
       simpa using radical_power_lt (u := 5) (v := 11) (m := 3) (n := 1)
