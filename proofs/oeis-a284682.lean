@@ -3,347 +3,200 @@ import Mathlib
 
 namespace OMA.S_oeis_a284682
 
-section Generic
+private def Phi (c : ℕ → ℝ) (w : List ℕ) : ℝ := (w.map c).sum
 
-def Phi (c : ℕ → ℝ) (w : List ℕ) : ℝ := (w.map c).sum
-
-lemma Phi_cons (c : ℕ → ℝ) (a : ℕ) (w : List ℕ) : Phi c (a :: w) = c a + Phi c w := by
-  simp [Phi]
-lemma Phi_append (c : ℕ → ℝ) (u v : List ℕ) : Phi c (u ++ v) = Phi c u + Phi c v := by
-  simp [Phi]
-
-lemma Phi_flatMap (τ : ℕ → List ℕ) (c : ℕ → ℝ) (κ : ℝ) (h : ∀ x, x ≤ 1 → Phi c (τ x) = κ * c x)
-    (w : List ℕ) (hw : ∀ x ∈ w, x ≤ 1) : Phi c (w.flatMap τ) = κ * Phi c w := by
+private lemma Phi_flatMap (c : ℕ → ℝ) (κ : ℝ) (h : ∀ x ≤ 1, Phi c (sigma x) = κ * c x)
+    (w : List ℕ) (hw : ∀ x ∈ w, x ≤ 1) : Phi c (w.flatMap sigma) = κ * Phi c w := by
   induction w with
   | nil => simp [Phi]
   | cons a w ih =>
     simp only [List.forall_mem_cons] at hw
-    rw [List.flatMap_cons, Phi_append, h a hw.1, ih hw.2, Phi_cons, mul_add]
+    simp only [List.flatMap_cons, Phi, List.map_append, List.sum_append, List.map_cons, List.sum_cons]
+    rw [show (List.map c (sigma a)).sum = κ * c a from h a hw.1, show (List.map c (w.flatMap sigma)).sum = κ * (List.map c w).sum from ih hw.2]; ring
 
-def cE (t : ℕ) (β : ℝ) (x : ℕ) : ℝ := (if x = t then 1 else 0) - β
+private def cE (β : ℝ) (x : ℕ) : ℝ := (if x = 1 then 1 else 0) - β
 
-lemma Phi_cE (t : ℕ) (β : ℝ) (w : List ℕ) :
-    Phi (cE t β) w = (w.count t : ℝ) - β * (w.length : ℝ) := by
+private lemma Phi_cE (β : ℝ) (w : List ℕ) : Phi (cE β) w = (w.count 1 : ℝ) - β * w.length := by
   induction w with
   | nil => simp [Phi]
   | cons a w ih =>
-    rw [Phi_cons, ih, List.count_cons, List.length_cons, cE]
-    by_cases h : a = t <;> simp [h] <;> ring
+    simp only [Phi, List.map_cons, List.sum_cons, List.count_cons, List.length_cons, cE] at ih ⊢
+    rw [ih]; by_cases h : a = 1 <;> simp [h] <;> ring
 
-lemma abs_cE_le (t : ℕ) (β : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (w : List ℕ) :
-    |Phi (cE t β) w| ≤ (w.length : ℝ) := by
-  have : (w.count t : ℝ) ≤ w.length := by exact_mod_cast List.count_le_length
-  rw [Phi_cE, abs_le]
-  constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) (w.count t)]
+private lemma abs_cE_le {β : ℝ} (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (w : List ℕ) :
+    |Phi (cE β) w| ≤ w.length := by
+  have : (w.count 1 : ℝ) ≤ w.length := by exact_mod_cast List.count_le_length
+  rw [Phi_cE, abs_le]; constructor <;> nlinarith [Nat.cast_nonneg (α := ℝ) (w.count 1)]
 
-variable (τ : ℕ → List ℕ)
+private lemma iter_succ (k : ℕ) : iter (k + 1) = (iter k).flatMap sigma := by
+  simp only [iter, Function.iterate_succ_apply']
 
-def gIter (s k : ℕ) : List ℕ := (fun w : List ℕ => w.flatMap τ)^[k] [s]
-
-def gW (s i : ℕ) : ℕ := (gIter τ s i).getD (i - 1) 0
-
-lemma gIter_zero (s : ℕ) : gIter τ s 0 = [s] := rfl
-
-lemma gIter_succ (s k : ℕ) : gIter τ s (k + 1) = (gIter τ s k).flatMap τ := by
-  simp only [gIter, Function.iterate_succ_apply']
-
-lemma gIter_le (hτle : ∀ x, x ≤ 1 → ∀ y ∈ τ x, y ≤ 1) (s : ℕ) (hs : s ≤ 1) (k : ℕ) :
-    ∀ y ∈ gIter τ s k, y ≤ 1 := by
+private lemma iter_le (k : ℕ) : ∀ y ∈ iter k, y ≤ 1 := by
   induction k with
-  | zero => simp [gIter_zero, hs]
+  | zero => simp [iter]
   | succ k ih =>
-    simp only [gIter_succ, List.mem_flatMap]
-    rintro y ⟨x, hx, hy⟩
-    exact hτle x (ih x hx) y hy
+    simp only [iter_succ, List.mem_flatMap]; rintro y ⟨x, hx, hy⟩
+    have := ih x hx; interval_cases x <;> simp [sigma] at hy <;> omega
 
-lemma gIter_prefix_succ (s : ℕ) (rest : List ℕ) (h : τ s = s :: rest) (k : ℕ) :
-    gIter τ s k <+: gIter τ s (k + 1) := by
-  induction k with
-  | zero => simp [gIter_succ, gIter_zero, h]
-  | succ k ih =>
-    obtain ⟨t, ht⟩ := ih
-    simp only [gIter_succ] at ht ⊢
-    exact ⟨t.flatMap τ, by simp [← ht]⟩
-
-lemma gIter_prefix_le (s : ℕ) (rest : List ℕ) (h : τ s = s :: rest) {k K : ℕ} (hk : k ≤ K) :
-    gIter τ s k <+: gIter τ s K := by
+private lemma iter_prefix {k K : ℕ} (hk : k ≤ K) : iter k <+: iter K := by
+  have hstep : ∀ n, iter n <+: iter (n + 1) := fun n => by
+    induction n with
+    | zero => simp [iter_succ, iter, sigma]
+    | succ n ih =>
+      obtain ⟨t, ht⟩ := ih; simp only [iter_succ] at ht ⊢
+      exact ⟨t.flatMap sigma, by simp [← ht]⟩
   induction K, hk using Nat.le_induction with
   | base => exact List.prefix_refl _
-  | succ K hk ih => exact ih.trans (gIter_prefix_succ τ s rest h K)
+  | succ K _ ih => exact ih.trans (hstep K)
 
-lemma gIter_len (hτle : ∀ x, x ≤ 1 → ∀ y ∈ τ x, y ≤ 1) (hpos : ∀ x, x ≤ 1 → 1 ≤ (τ x).length)
-    (s : ℕ) (hs : s ≤ 1) (rest : List ℕ) (h : τ s = s :: rest) (h2 : 2 ≤ (τ s).length)
-    (k : ℕ) : k + 1 ≤ (gIter τ s k).length := by
+private lemma iter_len (k : ℕ) : k + 1 ≤ (iter k).length := by
   induction k with
-  | zero => simp [gIter_zero]
+  | zero => simp [iter]
   | succ k ih =>
-    obtain ⟨u, hu⟩ := gIter_prefix_le τ s rest h k.zero_le
-    have hal := gIter_le τ hτle s hs k
-    rw [gIter_succ, ← hu, gIter_zero, List.singleton_append, List.flatMap_cons, List.length_append,
-      List.length_flatMap]
-    rw [← hu, gIter_zero, List.singleton_append, List.length_cons] at ih
-    have := List.length_le_sum_of_one_le (u.map fun x => (τ x).length)
-      (by simpa using fun x hx => hpos x (hal x (by rw [← hu]; simp [hx])))
+    obtain ⟨u, hu⟩ := iter_prefix k.zero_le
+    have h1 : (iter 0) = [1] := rfl
+    rw [iter_succ, ← hu, h1, List.singleton_append, List.flatMap_cons, List.length_append, List.length_flatMap]
+    rw [← hu, h1, List.singleton_append, List.length_cons] at ih
+    have := List.length_le_sum_of_one_le (u.map fun x => (sigma x).length) (by
+      simp only [List.mem_map, forall_exists_index, and_imp, forall_apply_eq_imp_iff₂]
+      intro x hx; have := iter_le k x (by rw [← hu]; simp [hx])
+      interval_cases x <;> simp [sigma])
     simp only [List.length_map] at this
+    have : (sigma 1).length = 4 := by simp [sigma]
     omega
 
-lemma getD_prefix {u v : List ℕ} (h : u <+: v) (n : ℕ) (hn : n < u.length) :
-    v.getD n 0 = u.getD n 0 := by
-  obtain ⟨t, rfl⟩ := h
-  simp [List.getD_eq_getElem?_getD, List.getElem?_append_left hn]
-
-lemma gW_agree (hτle : ∀ x, x ≤ 1 → ∀ y ∈ τ x, y ≤ 1) (hpos : ∀ x, x ≤ 1 → 1 ≤ (τ x).length)
-    (s : ℕ) (hs : s ≤ 1) (rest : List ℕ) (h : τ s = s :: rest) (h2 : 2 ≤ (τ s).length)
-    (i K : ℕ) (hiK : i ≤ (gIter τ s K).length) :
-    gW τ s i = (gIter τ s K).getD (i - 1) 0 := by
-  have hl := gIter_len τ hτle hpos s hs rest h h2
-  rcases le_total i K with hik | hki
-  · exact (getD_prefix (gIter_prefix_le τ s rest h hik) _ (by have := hl i; omega)).symm
-  · exact getD_prefix (gIter_prefix_le τ s rest h hki) _ (by have := hl K; omega)
-
-lemma count_eq (hτle : ∀ x, x ≤ 1 → ∀ y ∈ τ x, y ≤ 1) (hpos : ∀ x, x ≤ 1 → 1 ≤ (τ x).length)
-    (s : ℕ) (hs : s ≤ 1) (rest : List ℕ) (h : τ s = s :: rest) (h2 : 2 ≤ (τ s).length)
-    (t K : ℕ) :
-    ∀ m, m ≤ (gIter τ s K).length →
-      Nat.count (fun i => 1 ≤ i ∧ gW τ s i = t) (m + 1) = ((gIter τ s K).take m).count t := by
-  intro m
+private lemma count_eq (K m : ℕ) (hm : m ≤ (iter K).length) :
+    Nat.count (fun i => 1 ≤ i ∧ A284680 i = 1) (m + 1) = ((iter K).take m).count 1 := by
   induction m with
-  | zero => intro _; simp [Nat.count_succ]
+  | zero => simp [Nat.count_succ]
   | succ m ih =>
-    intro hm
     rw [Nat.count_succ, ih (by omega)]
-    have hag := gW_agree τ hτle hpos s hs rest h h2 (m + 1) K hm
-    have hlt : m < (gIter τ s K).length := by omega
+    have hget : ∀ {u v : List ℕ}, u <+: v → ∀ n < u.length, v.getD n 0 = u.getD n 0 := fun ⟨_, h⟩ n hn => by
+      subst h; simp [List.getD_eq_getElem?_getD, List.getElem?_append_left hn]
+    have hag : A284680 (m + 1) = (iter K).getD m 0 := by
+      unfold A284680; simp only [Nat.add_sub_cancel]
+      rcases le_total (m + 1) K with h | h
+      · exact (hget (iter_prefix h) m (by have := iter_len (m + 1); omega)).symm
+      · exact hget (iter_prefix h) m (by have := iter_len K; omega)
+    have hlt : m < (iter K).length := by omega
     rw [List.take_succ, List.getElem?_eq_getElem hlt, List.count_append]
-    simp only [Nat.add_sub_cancel, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt,
-      Option.getD_some] at hag
-    by_cases hx : (gIter τ s K)[m] = t <;> simp [hag, hx]
+    simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt, Option.getD_some] at hag
+    by_cases hx : (iter K)[m] = 1 <;> simp [hag, hx]
 
-lemma take_flatMap :
-    ∀ (w : List ℕ) (m : ℕ), m ≤ (w.flatMap τ).length →
-      ∃ j x r, j ≤ w.length ∧ r ≤ (τ x).length ∧ (x ∈ w ∨ r = 0) ∧
-        (w.flatMap τ).take m = (w.take j).flatMap τ ++ (τ x).take r := by
-  intro w
-  induction w with
-  | nil => intro m hm; simp at hm; exact ⟨0, 0, 0, by simp, by simp, Or.inr rfl, by simp [hm]⟩
+private lemma take_flatMap (w : List ℕ) (m : ℕ) (hm : m ≤ (w.flatMap sigma).length) :
+    ∃ j x r, j ≤ w.length ∧ (w.flatMap sigma).take m = (w.take j).flatMap sigma ++ (sigma x).take r := by
+  induction w generalizing m with
+  | nil => simp at hm; exact ⟨0, 0, 0, by simp, by simp [hm]⟩
   | cons a w ih =>
-    intro m hm
     rw [List.flatMap_cons] at hm ⊢
-    by_cases hma : m ≤ (τ a).length
-    · exact ⟨0, a, m, by simp, hma, Or.inl (by simp), by simp [List.take_append_of_le_length hma]⟩
-    · push_neg at hma
-      obtain ⟨j, x, r, hj, hr, hx, he⟩ := ih (m - (τ a).length) (by rw [List.length_append] at hm; omega)
-      refine ⟨j + 1, x, r, by simp; omega, hr, hx.imp_left (by simp +contextual), ?_⟩
-      rw [List.take_append, List.take_of_length_le hma.le, he]
-      simp
+    by_cases hma : m ≤ (sigma a).length
+    · exact ⟨0, a, m, by simp, by simp [List.take_append_of_le_length hma]⟩
+    · obtain ⟨j, x, r, hj, he⟩ := ih (m - (sigma a).length) (by rw [List.length_append] at hm; omega)
+      exact ⟨j + 1, x, r, by simp; omega, by rw [List.take_append, List.take_of_length_le (by omega), he]; simp⟩
 
-lemma bound_gen (hτle : ∀ x, x ≤ 1 → ∀ y ∈ τ x, y ≤ 1) (s : ℕ) (hs : s ≤ 1)
-    (t : ℕ) (β μ M L : ℝ) (hβ0 : 0 ≤ β) (hβ1 : β ≤ 1) (hM1 : 1 ≤ M) (hμM : |μ| ≤ M)
-    (hL : ∀ x, ((τ x).length : ℝ) ≤ L)
-    (hE : ∀ x, x ≤ 1 → Phi (cE t β) (τ x) = μ * cE t β x) :
-    ∀ k m, m ≤ (gIter τ s k).length →
-      |((((gIter τ s k).take m).count t : ℕ) : ℝ) - β * m| ≤ (L + 1) * (k + 1) * M ^ k := by
-  have hL0 : 0 ≤ L := le_trans (Nat.cast_nonneg _) (hL 0)
-  intro k
-  induction k with
-  | zero =>
-    intro m hm
-    simp only [gIter_zero, List.length_singleton] at hm ⊢
-    have h := abs_cE_le t β hβ0 hβ1 ([s].take m)
-    rw [Phi_cE, show ([s].take m).length = m by simp; omega] at h
-    simp only [CharP.cast_eq_zero, zero_add, mul_one, pow_zero]
-    linarith [show (m : ℝ) ≤ 1 by exact_mod_cast hm]
-  | succ k ih =>
-    intro m hm
-    rw [gIter_succ] at hm ⊢
-    obtain ⟨j, x, r, hj, hr, hx, he⟩ := take_flatMap τ _ m hm
-    have hP := Phi_cE t β (((gIter τ s k).flatMap τ).take m)
-    rw [List.length_take_of_le hm] at hP
-    rw [← hP, he, Phi_append, Phi_flatMap τ (cE t β) μ hE _
-      fun y hy => gIter_le τ hτle s hs k y (List.mem_of_mem_take hy)]
-    have h1 : |Phi (cE t β) ((gIter τ s k).take j)| ≤ (L + 1) * (k + 1) * M ^ k := by
-      rw [Phi_cE, List.length_take_of_le hj]; exact ih j hj
-    have h2 : |Phi (cE t β) ((τ x).take r)| ≤ L :=
-      (abs_cE_le t β hβ0 hβ1 _).trans (le_trans (by simp) (hL x))
-    have h0 : 0 ≤ (L + 1) * (k + 1) * M ^ k := by positivity
-    calc _ ≤ |μ| * ((L + 1) * (k + 1) * M ^ k) + L := by
-          exact (abs_add_le _ _).trans (by rw [abs_mul]; gcongr)
-      _ ≤ (L + 1) * ((k + 1 : ℕ) + 1) * M ^ (k + 1) := by
-        have h5 : 1 ≤ M ^ (k + 1) := one_le_pow₀ hM1
-        push_cast
-        rw [pow_succ] at h5 ⊢
-        nlinarith [mul_le_mul_of_nonneg_right hμM h0, mul_le_mul_of_nonneg_left h5 (by linarith : (0:ℝ) ≤ L + 1)]
-
-end Generic
-
-section Generic2
-variable (τ : ℕ → List ℕ)
-
-theorem generic_E (hτle : ∀ x, x ≤ 1 → ∀ y ∈ τ x, y ≤ 1) (hpos : ∀ x, x ≤ 1 → 1 ≤ (τ x).length)
-    (s : ℕ) (hs : s ≤ 1) (rest : List ℕ) (h : τ s = s :: rest) (h2 : 2 ≤ (τ s).length)
-    (t : ℕ) (β μ M L lam ψ0 ψ1 : ℝ)
-    (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hM1 : 1 ≤ M) (hμM : |μ| ≤ M) (hMl : M < lam)
-    (hψ0 : 0 < ψ0) (hψ1 : 0 < ψ1)
-    (hL : ∀ x, ((τ x).length : ℝ) ≤ L)
-    (hE : ∀ x, x ≤ 1 → Phi (cE t β) (τ x) = μ * cE t β x)
-    (hψ : ∀ x, x ≤ 1 → Phi (fun y => if y = 0 then ψ0 else ψ1) (τ x) =
-      lam * (if x = 0 then ψ0 else ψ1)) :
-    ∀ ε : ℝ, 0 < ε → ∃ M0 : ℕ, ∀ m : ℕ, M0 ≤ m →
-      |((Nat.count (fun i => 1 ≤ i ∧ gW τ s i = t) (m + 1) : ℕ) : ℝ) - β * m| ≤ ε * m := by
+private theorem inst_tendsto :
+    Filter.Tendsto (fun n : ℕ => ((a n : ℕ) : ℝ) / n) Filter.atTop (nhds ((1 + Real.sqrt 13) / 2)) := by
   classical
-  have hlen := gIter_len τ hτle hpos s hs rest h h2
-  set cψ : ℕ → ℝ := fun y => if y = 0 then ψ0 else ψ1 with hcψ
-  have hlam0 : 0 < lam := by linarith
-  have hPsi : ∀ k, Phi cψ (gIter τ s k) = lam ^ k * cψ s := by
-    intro k
-    induction k with
-    | zero => simp [gIter_zero, Phi]
+  set s13 := Real.sqrt 13
+  have hr2 : s13 ^ 2 = 13 := Real.sq_sqrt (by norm_num)
+  have hs0 : 0 ≤ s13 := Real.sqrt_nonneg 13
+  have hrl : (36 / 10 : ℝ) < s13 := by nlinarith
+  have hrh : s13 < (37 / 10 : ℝ) := by nlinarith
+  set β : ℝ := (-1 + s13) / 6
+  set μ : ℝ := (1 - s13) / 2
+  set lam : ℝ := (1 + s13) / 2
+  have hβ0 : 0 < β := by dsimp [β]; linarith
+  have hβ1 : β ≤ 1 := by dsimp [β]; linarith
+  have hμ2 : |μ| ≤ 2 := by rw [abs_le]; dsimp [μ]; constructor <;> linarith
+  have h2l : (2 : ℝ) < lam := by dsimp [lam]; linarith
+  have hL : ∀ x, ((sigma x).length : ℝ) ≤ 4 := fun x => by cases x <;> simp [sigma] <;> norm_num
+  have hE : ∀ x ≤ 1, Phi (cE β) (sigma x) = μ * cE β x := fun x hx => by
+    interval_cases x <;> simp [Phi, cE, sigma, β, μ] <;> nlinarith
+  have hbound : ∀ k m, m ≤ (iter k).length → |(((iter k).take m).count 1 : ℝ) - β * m| ≤ 5 * (k + 1) * (2 : ℝ) ^ k := by
+    intro k; induction k with
+    | zero =>
+      intro m hm; have h0 : iter 0 = [1] := rfl; rw [h0] at hm ⊢; simp only [List.length_singleton] at hm
+      have h := abs_cE_le hβ0.le hβ1 ([1].take m)
+      rw [Phi_cE, show ([1].take m).length = m by simp; omega] at h
+      simp only [CharP.cast_eq_zero, zero_add, mul_one, pow_zero]
+      linarith [show (m : ℝ) ≤ 1 by exact_mod_cast hm]
     | succ k ih =>
-      rw [gIter_succ, Phi_flatMap τ cψ lam hψ _ (gIter_le τ hτle s hs k), ih]; ring
-  set pm := max ψ0 ψ1
-  set pn := min ψ0 ψ1
-  have hpn : 0 < pn := lt_min hψ0 hψ1
-  have hpm : 0 < pm := hpn.trans_le min_le_max
-  have hlenlow : ∀ k, lam ^ k * pn ≤ pm * ((gIter τ s k).length : ℝ) := by
-    intro k
-    have h1 : Phi cψ (gIter τ s k) ≤ pm * (gIter τ s k).length := by
-      simpa [Phi, mul_comm] using List.sum_le_card_nsmul ((gIter τ s k).map cψ) pm
-        (by simp only [List.forall_mem_map, hcψ]; intros; split_ifs; exacts [le_max_left _ _, le_max_right _ _])
-    have h3 : pn ≤ cψ s := by simp only [hcψ]; split_ifs; exacts [min_le_left _ _, min_le_right _ _]
-    rw [hPsi] at h1
-    nlinarith [pow_pos hlam0 k]
-  have hKex : ∀ m : ℕ, ∃ K, m ≤ (gIter τ s K).length := fun m => ⟨m, by have := hlen m; omega⟩
-  let Kf : ℕ → ℕ := fun m => Nat.find (hKex m)
-  have hKf : ∀ m, m ≤ (gIter τ s (Kf m)).length := fun m => Nat.find_spec (hKex m)
-  have hq0 : 0 < M / lam := by positivity
-  have hq1 : M / lam < 1 := by rw [div_lt_one hlam0]; exact hMl
-  have hg : Filter.Tendsto (fun K : ℕ => ((K : ℝ) + 1) * M ^ K / lam ^ K) Filter.atTop (nhds 0) := by
-    have h3 := (tendsto_self_mul_const_pow_of_lt_one hq0.le hq1).add
-      (tendsto_pow_atTop_nhds_zero_of_lt_one hq0.le hq1)
-    rw [add_zero] at h3
-    exact h3.congr fun K => by rw [div_pow]; ring
-  intro ε hε
-  set ε' := ε * pn / ((L + 1) * pm * lam) with hε'
-  have hL0 : 0 ≤ L := le_trans (Nat.cast_nonneg _) (hL 0)
-  obtain ⟨K0, hK0⟩ := Filter.eventually_atTop.1 (hg.eventually (gt_mem_nhds (by positivity : 0 < ε')))
-  refine ⟨(gIter τ s K0).length + 1, fun m hm => ?_⟩
-  have hKgt : K0 < Kf m := by
-    by_contra hcon
-    have := (gIter_prefix_le τ s rest h (not_lt.1 hcon)).length_le
-    have := hKf m
-    omega
-  obtain ⟨K', hK'⟩ : ∃ K', Kf m = K' + 1 := ⟨Kf m - 1, by omega⟩
-  have hmK := Nat.find_min (hKex m) (show K' < Kf m by omega)
-  push_neg at hmK
-  have hA : lam ^ K' * pn ≤ pm * (m : ℝ) := by
-    have h2 : ((gIter τ s K').length : ℝ) ≤ m := by exact_mod_cast hmK.le
-    nlinarith [hlenlow K']
-  have hgK := hK0 (K' + 1) (by omega)
-  rw [div_lt_iff₀ (by positivity)] at hgK
-  have h3 := count_eq τ hτle hpos s hs rest h h2 t (Kf m) m (hKf m) ▸
-    bound_gen τ hτle s hs t β μ M L hβ0.le hβ1 hM1 hμM hL hE (Kf m) m (hKf m)
-  rw [hK'] at h3
-  push_cast at h3 hgK
-  calc _ ≤ (L + 1) * (((K' : ℝ) + 1 + 1) * M ^ (K' + 1)) := by linarith
-    _ ≤ (L + 1) * (ε' * lam ^ (K' + 1)) := by gcongr
-    _ = ε * pn * lam ^ K' / pm := by rw [hε', pow_succ]; field_simp
-    _ ≤ ε * m := by rw [div_le_iff₀ hpm]; nlinarith
-
-end Generic2
-
-theorem generic_tendsto (τ : ℕ → List ℕ) (hτle : ∀ x, x ≤ 1 → ∀ y ∈ τ x, y ≤ 1)
-    (hpos : ∀ x, x ≤ 1 → 1 ≤ (τ x).length)
-    (s : ℕ) (hs : s ≤ 1) (rest : List ℕ) (h : τ s = s :: rest) (h2 : 2 ≤ (τ s).length)
-    (t : ℕ) (β μ M L lam ψ0 ψ1 : ℝ)
-    (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hM1 : 1 ≤ M) (hμM : |μ| ≤ M) (hMl : M < lam)
-    (hψ0 : 0 < ψ0) (hψ1 : 0 < ψ1)
-    (hL : ∀ x, ((τ x).length : ℝ) ≤ L)
-    (hE : ∀ x, x ≤ 1 → Phi (cE t β) (τ x) = μ * cE t β x)
-    (hψ : ∀ x, x ≤ 1 → Phi (fun y => if y = 0 then ψ0 else ψ1) (τ x) =
-      lam * (if x = 0 then ψ0 else ψ1)) :
-    Filter.Tendsto
-      (fun n : ℕ => ((Nat.nth (fun i => 1 ≤ i ∧ gW τ s i = t) (n - 1) : ℕ) : ℝ) / n)
-      Filter.atTop (nhds (1 / β)) := by
-  classical
-  have hE' := generic_E τ hτle hpos s hs rest h h2 t β μ M L lam ψ0 ψ1 hβ0 hβ1 hM1 hμM hMl hψ0 hψ1 hL hE hψ
-  set P : ℕ → Prop := fun i => 1 ≤ i ∧ gW τ s i = t with hP
-  have hinf : (setOf P).Infinite := by
-    intro hfin
+      intro m hm; rw [iter_succ] at hm ⊢
+      obtain ⟨j, x, r, hj, he⟩ := take_flatMap _ m hm
+      have hP := Phi_cE β (((iter k).flatMap sigma).take m)
+      rw [List.length_take_of_le hm] at hP
+      rw [← hP, he, show Phi (cE β) _ = Phi (cE β) ((iter k).take j |>.flatMap sigma) + Phi (cE β) ((sigma x).take r) by simp [Phi],
+        Phi_flatMap (cE β) μ hE _ fun y hy => iter_le k y (List.mem_of_mem_take hy)]
+      have h1 : |Phi (cE β) ((iter k).take j)| ≤ 5 * (k + 1) * 2 ^ k := by
+        rw [Phi_cE, List.length_take_of_le hj]; exact ih j hj
+      have h2 : |Phi (cE β) ((sigma x).take r)| ≤ 4 := (abs_cE_le hβ0.le hβ1 _).trans (le_trans (by simp) (hL x))
+      have h0 : 0 ≤ 5 * ((k : ℝ) + 1) * 2 ^ k := by positivity
+      calc _ ≤ |μ| * (5 * (k + 1) * 2 ^ k) + 4 := (abs_add_le _ _).trans (by rw [abs_mul]; gcongr)
+        _ ≤ 5 * ((k + 1 : ℕ) + 1) * 2 ^ (k + 1) := by
+          have h5 : (1 : ℝ) ≤ 2 ^ (k + 1) := one_le_pow₀ (by norm_num)
+          push_cast; rw [pow_succ] at h5 ⊢
+          nlinarith [mul_le_mul_of_nonneg_right hμ2 h0]
+  set cψ : ℕ → ℝ := fun y => if y = 0 then 1 else lam
+  have hPsi : ∀ k, Phi cψ (iter k) = lam ^ (k + 1) := by
+    intro k; induction k with
+    | zero => simp [iter, Phi, cψ]
+    | succ k ih =>
+      rw [iter_succ, Phi_flatMap cψ lam (fun x hx => by interval_cases x <;> simp [Phi, cψ, sigma, lam] <;> nlinarith) _ (iter_le k), ih, ← pow_succ']
+  have hlenlow : ∀ k, lam ^ k ≤ (iter k).length := fun k => by
+    have h1 : Phi cψ (iter k) ≤ lam * (iter k).length := by
+      simpa [Phi, mul_comm] using List.sum_le_card_nsmul ((iter k).map cψ) lam (by
+        simp only [List.forall_mem_map, cψ]; intros; split_ifs <;> linarith)
+    rw [hPsi, pow_succ'] at h1; nlinarith
+  have hKex : ∀ m : ℕ, ∃ K, m ≤ (iter K).length := fun m => ⟨m, by have := iter_len m; omega⟩
+  have hE' : ∀ ε : ℝ, 0 < ε → ∃ M0 : ℕ, ∀ m : ℕ, M0 ≤ m →
+      |((Nat.count (fun i => 1 ≤ i ∧ A284680 i = 1) (m + 1) : ℕ) : ℝ) - β * m| ≤ ε * m := by
+    have hq0 : 0 ≤ (2 : ℝ) / lam := by positivity
+    have hq1 : (2 : ℝ) / lam < 1 := by rw [div_lt_one (by linarith)]; exact h2l
+    have hg : Filter.Tendsto (fun K : ℕ => ((K : ℝ) + 1) * 2 ^ K / lam ^ K) Filter.atTop (nhds 0) := by
+      have h3 := (tendsto_self_mul_const_pow_of_lt_one hq0 hq1).add (tendsto_pow_atTop_nhds_zero_of_lt_one hq0 hq1)
+      rw [add_zero] at h3; exact h3.congr fun K => by rw [div_pow]; ring
+    intro ε hε
+    obtain ⟨K0, hK0⟩ := Filter.eventually_atTop.1 (hg.eventually (gt_mem_nhds (by positivity : 0 < ε / (5 * lam))))
+    refine ⟨(iter K0).length + 1, fun m hm => ?_⟩
+    set K := Nat.find (hKex m)
+    have hKf : m ≤ (iter K).length := Nat.find_spec (hKex m)
+    have hKgt : K0 < K := by
+      by_contra hcon; have := (iter_prefix (not_lt.1 hcon)).length_le; omega
+    obtain ⟨K', hK'⟩ : ∃ K', K = K' + 1 := ⟨K - 1, by omega⟩
+    have hmK : (iter K').length < m := not_le.1 (Nat.find_min (hKex m) (by omega))
+    have hA : lam ^ K' ≤ m := (hlenlow K').trans (by exact_mod_cast hmK.le)
+    have hgK := hK0 (K' + 1) (by omega)
+    rw [div_lt_iff₀ (by positivity)] at hgK
+    have h3 := count_eq K m hKf ▸ hbound K m hKf
+    rw [hK'] at h3; push_cast at h3 hgK
+    calc _ ≤ 5 * (((K' : ℝ) + 1 + 1) * 2 ^ (K' + 1)) := by linarith
+      _ ≤ 5 * (ε / (5 * lam) * lam ^ (K' + 1)) := by gcongr
+      _ = ε * lam ^ K' := by rw [pow_succ]; field_simp
+      _ ≤ ε * m := by nlinarith
+  set P : ℕ → Prop := fun i => 1 ≤ i ∧ A284680 i = 1
+  have hinf : (setOf P).Infinite := fun hfin => by
     obtain ⟨M0, hM0⟩ := hE' (β / 2) (by positivity)
     obtain ⟨m, hm⟩ := exists_nat_gt (max (M0 : ℝ) (2 * ((hfin.toFinset.card : ℝ) + 1) / β))
     have h1 := abs_le.1 (hM0 m (by exact_mod_cast (le_max_left _ _).trans hm.le))
-    have h3 : ((Nat.count P (m + 1) : ℕ) : ℝ) ≤ hfin.toFinset.card := by
-      exact_mod_cast Nat.count_le_card hfin _
-    have hm2 := (le_max_right _ _).trans_lt hm
-    rw [div_lt_iff₀ hβ0] at hm2
-    nlinarith [h1.1]
+    have h3 : ((Nat.count P (m + 1) : ℕ) : ℝ) ≤ hfin.toFinset.card := by exact_mod_cast Nat.count_le_card hfin _
+    have hm2 := (le_max_right _ _).trans_lt hm; rw [div_lt_iff₀ hβ0] at hm2; nlinarith [h1.1]
   have hmem := Nat.nth_mem_of_infinite hinf
-  have hN : ∀ n : ℕ, 1 ≤ n → Nat.count P (Nat.nth P (n - 1) + 1) = n := by
-    intro n hn
-    rw [Nat.count_succ, Nat.count_nth_of_infinite hinf, if_pos (hmem (n - 1))]
-    omega
   have htop : Filter.Tendsto (fun n : ℕ => Nat.nth P (n - 1)) Filter.atTop Filter.atTop :=
     (Nat.nth_strictMono hinf).tendsto_atTop.comp (Filter.tendsto_sub_atTop_nat 1)
   have h1 : Filter.Tendsto (fun n : ℕ => (n : ℝ) / (Nat.nth P (n - 1) : ℝ)) Filter.atTop (nhds β) := by
-    rw [Metric.tendsto_atTop]
-    intro ε hε
+    rw [Metric.tendsto_atTop]; intro ε hε
     obtain ⟨M0, hM0⟩ := hE' (ε / 2) (by positivity)
     obtain ⟨N1, hN1⟩ := Filter.eventually_atTop.1 (htop.eventually_ge_atTop M0)
     refine ⟨max N1 1, fun n hn => ?_⟩
     have hn1 : 1 ≤ n := (le_max_right _ _).trans hn
     have hb := hM0 _ (hN1 n ((le_max_left _ _).trans hn))
-    rw [hN n hn1] at hb
+    rw [Nat.count_succ, Nat.count_nth_of_infinite hinf, if_pos (hmem (n - 1)), show n - 1 + 1 = n by omega] at hb
     have hapos : (0 : ℝ) < (Nat.nth P (n - 1) : ℝ) := by exact_mod_cast (hmem (n - 1)).1
-    have hdiv : (n : ℝ) / (Nat.nth P (n - 1) : ℝ) - β =
-        ((n : ℝ) - β * (Nat.nth P (n - 1) : ℝ)) / (Nat.nth P (n - 1) : ℝ) := by field_simp
-    rw [Real.dist_eq, hdiv, abs_div, abs_of_pos hapos, div_lt_iff₀ hapos]
-    nlinarith [hb]
-  simpa [one_div, inv_div] using h1.inv₀ hβ0.ne'
-
-
-def tau (x : ℕ) : List ℕ := sigma x
-
-lemma iter_eq (k : ℕ) : iter k = gIter tau 1 k := by
-  unfold iter gIter
-  have : (fun w : List ℕ => w.flatMap sigma) = fun w : List ℕ => w.flatMap tau := by
-    funext w; rfl
-  rw [this]
-
-lemma inst_tendsto : Filter.Tendsto (fun n : ℕ => ((a n : ℕ) : ℝ) / n) Filter.atTop (nhds ((1 + Real.sqrt 13) / 2)) := by
-  have hr2 : Real.sqrt 13 ^ 2 = 13 := Real.sq_sqrt (by norm_num)
-  have hrl : (3605/1000:ℝ) < Real.sqrt 13 := by nlinarith [Real.sqrt_nonneg (13:ℝ)]
-  have hrh : Real.sqrt 13 < (3606/1000:ℝ) := by nlinarith [Real.sqrt_nonneg (13:ℝ)]
-  have hτle : ∀ x, x ≤ 1 → ∀ y ∈ tau x, y ≤ 1 := by
-    intro x hx y hy
-    interval_cases x <;> simp [tau, sigma] at hy <;> omega
-  have hpos : ∀ x, x ≤ 1 → 1 ≤ (tau x).length := by
-    intro x hx; interval_cases x <;> simp [tau, sigma]
-  have hs : tau 1 = 1 :: [0, 0, 0] := by simp [tau, sigma]
-  have h2 : 2 ≤ (tau 1).length := by simp [tau, sigma]
-  have hL : ∀ x, ((tau x).length : ℝ) ≤ 4 := by
-    intro x; cases x with
-    | zero => simp [tau, sigma] <;> norm_num
-    | succ k => simp [tau, sigma] <;> norm_num
-  have hE : ∀ x, x ≤ 1 → Phi (cE 1 ((-1/6:ℝ) + (1/6:ℝ) * Real.sqrt 13)) (tau x) = ((1/2:ℝ) + (-1/2:ℝ) * Real.sqrt 13) * cE 1 ((-1/6:ℝ) + (1/6:ℝ) * Real.sqrt 13) x := by
-    intro x hx; interval_cases x <;> simp [Phi, cE, tau, sigma] <;> nlinarith [hr2]
-  have hψ : ∀ x, x ≤ 1 → Phi (fun y => if y = 0 then (1:ℝ) else ((1/2:ℝ) + (1/2:ℝ) * Real.sqrt 13)) (tau x) =
-      ((1/2:ℝ) + (1/2:ℝ) * Real.sqrt 13) * (if x = 0 then (1:ℝ) else ((1/2:ℝ) + (1/2:ℝ) * Real.sqrt 13)) := by
-    intro x hx; interval_cases x <;> simp [Phi, tau, sigma] <;> nlinarith [hr2]
-  have key := generic_tendsto tau hτle hpos 1 (by norm_num) [0, 0, 0] hs h2 1 ((-1/6:ℝ) + (1/6:ℝ) * Real.sqrt 13) ((1/2:ℝ) + (-1/2:ℝ) * Real.sqrt 13) (2:ℝ) (4:ℝ) ((1/2:ℝ) + (1/2:ℝ) * Real.sqrt 13) 1 ((1/2:ℝ) + (1/2:ℝ) * Real.sqrt 13)
-    (by nlinarith [hr2]) (by nlinarith [hr2]) (by norm_num) (by rw [abs_le]; constructor <;> nlinarith [hr2]) (by nlinarith [hr2])
-    (by norm_num) (by nlinarith [hr2]) hL hE hψ
-  have hfun : (fun i => 1 ≤ i ∧ A284680 i = 1) = (fun i => 1 ≤ i ∧ gW tau 1 i = 1) := by
-    funext i; simp [A284680, gW, iter_eq]
-  have hlim : ((1 + Real.sqrt 13) / 2) = 1 / ((-1/6:ℝ) + (1/6:ℝ) * Real.sqrt 13) := by
-    have hbpos : (0:ℝ) < ((-1/6:ℝ) + (1/6:ℝ) * Real.sqrt 13) := by nlinarith [hr2]
-    rw [eq_div_iff hbpos.ne']
-    nlinarith [hr2]
-  simp only [a, hfun]
-  rw [hlim]
-  exact key
-
+    have hdiv : (n : ℝ) / (Nat.nth P (n - 1) : ℝ) - β = ((n : ℝ) - β * (Nat.nth P (n - 1) : ℝ)) / (Nat.nth P (n - 1) : ℝ) := by field_simp
+    rw [Real.dist_eq, hdiv, abs_div, abs_of_pos hapos, div_lt_iff₀ hapos]; nlinarith [hb]
+  have hlim : lam = 1 / β := by rw [eq_div_iff hβ0.ne']; dsimp [β, lam]; nlinarith
+  rw [hlim]; simpa [a, P, one_div, inv_div] using h1.inv₀ hβ0.ne'
 
 end OMA.S_oeis_a284682
 
-theorem OMA.solution : type_of% @OMA.S_oeis_a284682.main :=
-  OMA.S_oeis_a284682.inst_tendsto
+theorem OMA.solution : type_of% @OMA.S_oeis_a284682.main := OMA.S_oeis_a284682.inst_tendsto
