@@ -11,14 +11,9 @@ lemma outside_one (x y : ℤ)
   decide
 
 lemma full_two (x y : ℤ) : state 2 x y = true := by
-  by_cases hx : -2 ≤ x ∧ x ≤ 2
-  · by_cases hy : -2 ≤ y ∧ y ≤ 2
-    · obtain ⟨h₁,h₂⟩ := hx
-      obtain ⟨h₃,h₄⟩ := hy
-      interval_cases x <;> interval_cases y <;> decide
-    · rw [state]
-      simp (disch := omega) only [outside_one, Bool.toNat_true]
-      decide
+  by_cases h : -2 ≤ x ∧ x ≤ 2 ∧ -2 ≤ y ∧ y ≤ 2
+  · obtain ⟨hx, hx', hy, hy'⟩ := h
+    interval_cases x <;> interval_cases y <;> decide
   · rw [state]
     simp (disch := omega) only [outside_one, Bool.toNat_true]
     decide
@@ -94,37 +89,22 @@ lemma exponential :
     ring
 
 
-lemma series_of_recurrence (a : ℕ → ℤ)
-    (hr : ∀ n : ℕ, 4 < n → a n = 4 * a (n - 1) - 6 * a (n - 2) + 4 * a (n - 3) - a (n - 4))
-    (v0 : a 0 = 1) (v1 : a 1 = 6) (v2 : a 2 = 31) (v3 : a 3 = 80) (v4 : a 4 = 161) :
-    PowerSeries.mk a * ((1 - X) ^ 4) =
-      (1 + 2 * X + 13 * X ^ 2 - 12 * X ^ 3 + 4 * X ^ 4 : PowerSeries ℤ) := by
-  have e : (1 - X : PowerSeries ℤ) ^ 4 = 1 - C 4 * X ^ 1 + C 6 * X ^ 2 - C 4 * X ^ 3 + X ^ 4 := by
-    simp only [map_ofNat]
-    ring
-  have f : (1 + 2 * X + 13 * X ^ 2 - 12 * X ^ 3 + 4 * X ^ 4 : PowerSeries ℤ) =
-      1 + C 2 * X ^ 1 + C 13 * X ^ 2 - C 12 * X ^ 3 + C 4 * X ^ 4 := by
-    simp only [map_ofNat]
-    ring
-  ext n
-  simp only [e, f, mul_add, mul_sub, mul_one, mul_left_comm _ (C _), map_add, map_sub, coeff_C_mul,
-    coeff_mul_X_pow', coeff_mk, coeff_X_pow, coeff_one, coeff_C]
-  by_cases hn : 4 < n
-  · simp (disch := omega) only [if_pos, if_neg, Nat.sub_eq_zero_iff_le, hr n hn]
-    omega
-  · interval_cases n <;> norm_num [v0, v1, v2, v3, v4]
-
 theorem OMA.solution : type_of% @OMA.S_oeis_a273790.main := by
-  refine ⟨closed_form, recurrence, series_of_recurrence a recurrence (by decide) ?_ ?_ ?_ ?_, exponential⟩
-  · have h := closed_int 0
-    norm_num at h
+  refine ⟨closed_form, recurrence, ?_, exponential⟩
+  have expansion (g : ℤ⟦X⟧) : g * (1 - X) ^ 4 =
+      g - C 4 * (g * X ^ 1) + C 6 * (g * X ^ 2) - C 4 * (g * X ^ 3) + g * X ^ 4 := by
+    simp only [map_ofNat]
+    ring
+  rw [expansion]
+  ext n
+  simp only [map_add, map_sub, ← map_ofNat (C : ℤ →+* ℤ⟦X⟧), coeff_C_mul,
+    coeff_mul_X_pow', coeff_X, coeff_one, coeff_C, coeff_mk]
+  by_cases hn : 4 < n
+  · simp (disch := omega) only [if_pos, if_neg, Nat.sub_eq_zero_iff_le, recurrence n hn]
     omega
-  · have h := closed_int 1
-    norm_num at h
-    omega
-  · have h := closed_int 2
-    norm_num at h
-    omega
-  · have h := closed_int 3
-    norm_num at h
-    omega
+  · have a0 : a 0 = 1 := by decide
+    have a1 := closed_int 0
+    have a2 := closed_int 1
+    have a3 := closed_int 2
+    have a4 := closed_int 3
+    interval_cases n <;> norm_num [a0] at a1 a2 a3 a4 ⊢ <;> omega
