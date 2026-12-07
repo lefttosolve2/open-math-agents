@@ -1,13 +1,14 @@
 import OMAStatements.S_mo_180148
 import Mathlib
+open Finset
 open CategoryTheory CategoryTheory.Limits OMA.S_mo_180148
 
-private def vertex {n : ℕ} (hn : 0 < n) (i : Fin (n+1)) : Face n := ⟨{i}, Finset.singleton_nonempty _, by intro e; have h := congrArg Finset.card e; simp at h; omega⟩
-private def tip {n : ℕ} (hn : 0 < n) (i : Fin (n+1)) : ↥(vertex hn i).val := ⟨i, Finset.mem_singleton_self _⟩
-private theorem impossibleFace (s : Face 0) : False := by
-  obtain ⟨i, hi⟩ := s.property.1
-  apply s.property.2
-  apply Finset.eq_univ_of_forall
+def vertex {n : ℕ} (hn : 0 < n) (i : Fin (n+1)) : Face n := ⟨{i}, singleton_nonempty _, by intro e; have h := congrArg card e; simp at h; omega⟩
+def tip {n : ℕ} (hn : 0 < n) (i : Fin (n+1)) : ↥(vertex hn i).1 := ⟨i, mem_singleton_self _⟩
+lemma impossibleFace (s : Face 0) : False := by
+  obtain ⟨i, hi⟩ := s.2.1
+  apply s.2.2
+  apply eq_univ_of_forall
   intro j
   have e : j = i := Fin.ext (by omega)
   rwa [e]
@@ -35,7 +36,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_180148.main := by
       refine ⟨Limits.Sigma.desc a, ?_, ?_⟩
       · intro s i
         rw [Limits.Sigma.ι_desc]
-        exact compat (vertex hn i.val) s (Finset.singleton_subset_iff.mpr i.property) (tip hn i.val)
+        exact compat (vertex hn i.1) s (singleton_subset_iff.2 i.2) (tip hn i.1)
       · intro m hm
         apply Limits.Sigma.hom_ext; intro i
         rw [Limits.Sigma.ι_desc]
