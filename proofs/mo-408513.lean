@@ -1,4 +1,6 @@
 import OMAStatements.S_mo_408513
+open Function
+open Finset
 
 open OMA.S_mo_408513
 
@@ -9,37 +11,37 @@ private lemma upper_bound :
       ∀ F : Finset (Finset (Fin n)), IsLinearUniformFamily n m F →
         F.card * (m * (m - 1)) ≤ n * (n - 1) := by
   intro m n _ _ F ⟨hcard, hinter⟩
-  have hdisj : Set.PairwiseDisjoint (F : Set (Finset (Fin n))) Finset.offDiag := by
+  have hdisj : Set.PairwiseDisjoint (F : Set (Finset (Fin n))) offDiag := by
     intro A hA B hB hAB
-    rw [Function.onFun, Finset.disjoint_left]
+    rw [onFun, disjoint_left]
     intro ⟨x, y⟩ hx hy
-    rw [Finset.mem_offDiag] at hx hy
+    rw [mem_offDiag] at hx hy
     have hsub : ({x, y} : Finset (Fin n)) ⊆ A ∩ B := by
       intro z hz
-      simp only [Finset.mem_insert, Finset.mem_singleton] at hz
-      rcases hz with rfl | rfl <;> exact Finset.mem_inter.mpr ⟨by tauto, by tauto⟩
-    have h2 : ({x, y} : Finset (Fin n)).card = 2 := Finset.card_pair hx.2.2
-    have hle := Finset.card_le_card hsub
+      simp only [mem_insert, mem_singleton] at hz
+      rcases hz with rfl | rfl <;> exact mem_inter.2 ⟨by tauto, by tauto⟩
+    have h2 : ({x, y} : Finset (Fin n)).card = 2 := card_pair hx.2.2
+    have hle := card_le_card hsub
     have h1 := hinter A hA B hB hAB
     omega
-  have hsub_univ : F.biUnion Finset.offDiag ⊆ (Finset.univ : Finset (Fin n)).offDiag := by
+  have hsub_univ : F.biUnion offDiag ⊆ (univ : Finset (Fin n)).offDiag := by
     intro ⟨x, y⟩ hxy
-    rw [Finset.mem_biUnion] at hxy
+    rw [mem_biUnion] at hxy
     rcases hxy with ⟨A, _, hA⟩
-    rw [Finset.mem_offDiag] at hA ⊢
-    exact ⟨Finset.mem_univ x, Finset.mem_univ y, hA.2.2⟩
+    rw [mem_offDiag] at hA ⊢
+    exact ⟨mem_univ x, mem_univ y, hA.2.2⟩
   have hcard_eq : ∀ s : Finset (Fin n), s.offDiag.card = s.card * (s.card - 1) := by
     intro s
-    rw [Finset.offDiag_card, Nat.mul_sub_left_distrib, mul_one]
-  have hsum : (F.biUnion Finset.offDiag).card = F.card * (m * (m - 1)) := by
-    rw [Finset.card_biUnion (fun A hA B hB hAB => hdisj hA hB hAB)]
+    rw [offDiag_card, Nat.mul_sub_left_distrib, mul_one]
+  have hsum : (F.biUnion offDiag).card = F.card * (m * (m - 1)) := by
+    rw [card_biUnion (fun A hA B hB hAB => hdisj hA hB hAB)]
     calc ∑ A ∈ F, A.offDiag.card
         = ∑ _A ∈ F, m * (m - 1) := by
-          refine Finset.sum_congr rfl fun A hA => ?_
+          refine sum_congr rfl fun A hA => ?_
           rw [hcard_eq, hcard A hA]
       _ = F.card * (m * (m - 1)) := by simp
-  have hle := Finset.card_le_card hsub_univ
-  rw [hsum, hcard_eq, Finset.card_univ, Fintype.card_fin] at hle
+  have hle := card_le_card hsub_univ
+  rw [hsum, hcard_eq, card_univ, Fintype.card_fin] at hle
   exact hle
 
 private def embed {m n q : ℕ} (hq : 0 < q) (hmqn : m * q ≤ n) (p : Fin m × ZMod q) : Fin n :=
@@ -77,15 +79,15 @@ private lemma affine_lower_bound :
   let emb := embed hq0 hmqn
   have hembed : Function.Injective emb := embed_inj hq0 hmqn
   let line : ZMod q × ZMod q → Finset (Fin n) := fun ⟨a, b⟩ =>
-    Finset.univ.image (fun i : Fin m => emb (i, a * (i.val : ZMod q) + b))
+    univ.image (fun i : Fin m => emb (i, a * (i.val : ZMod q) + b))
   have hline_inj : Function.Injective line := by
     intro ⟨a₁, b₁⟩ ⟨a₂, b₂⟩ h
     have hpt : ∀ i : Fin m, a₁ * (i.val : ZMod q) + b₁ = a₂ * (i.val : ZMod q) + b₂ := by
       intro i
       have hi : emb (i, a₁ * (i.val : ZMod q) + b₁) ∈ line (a₂, b₂) := by
         rw [← h]
-        exact Finset.mem_image_of_mem _ (Finset.mem_univ i)
-      rcases Finset.mem_image.mp hi with ⟨j, _, hj⟩
+        exact mem_image_of_mem _ (mem_univ i)
+      rcases mem_image.1 hi with ⟨j, _, hj⟩
       have heq := hembed hj
       have hij : j = i := congrArg Prod.fst heq
       subst hij
@@ -98,25 +100,25 @@ private lemma affine_lower_bound :
       simp only [Nat.cast_one, mul_one, hb] at h1
       exact add_right_cancel h1
     exact Prod.ext ha hb
-  refine ⟨Finset.univ.image line, ⟨?_, ?_⟩, ?_⟩
+  refine ⟨univ.image line, ⟨?_, ?_⟩, ?_⟩
   · intro A hA
-    rcases Finset.mem_image.mp hA with ⟨⟨a, b⟩, _, rfl⟩
-    rw [Finset.card_image_of_injective]
+    rcases mem_image.1 hA with ⟨⟨a, b⟩, _, rfl⟩
+    rw [card_image_of_injective]
     · simp
     · intro i₁ i₂ h
       dsimp only at h
       exact congrArg Prod.fst (hembed h)
   · intro A hA B hB hAB
-    rcases Finset.mem_image.mp hA with ⟨⟨a₁, b₁⟩, _, rfl⟩
-    rcases Finset.mem_image.mp hB with ⟨⟨a₂, b₂⟩, _, rfl⟩
-    rw [Finset.card_le_one]
+    rcases mem_image.1 hA with ⟨⟨a₁, b₁⟩, _, rfl⟩
+    rcases mem_image.1 hB with ⟨⟨a₂, b₂⟩, _, rfl⟩
+    rw [card_le_one]
     intro x hx y hy
-    rcases Finset.mem_inter.mp hx with ⟨hx₁, hx₂⟩
-    rcases Finset.mem_inter.mp hy with ⟨hy₁, hy₂⟩
-    rcases Finset.mem_image.mp hx₁ with ⟨i₁, _, rfl⟩
-    rcases Finset.mem_image.mp hx₂ with ⟨i₁', _, hx'⟩
-    rcases Finset.mem_image.mp hy₁ with ⟨i₂, _, rfl⟩
-    rcases Finset.mem_image.mp hy₂ with ⟨i₂', _, hy'⟩
+    rcases mem_inter.1 hx with ⟨hx₁, hx₂⟩
+    rcases mem_inter.1 hy with ⟨hy₁, hy₂⟩
+    rcases mem_image.1 hx₁ with ⟨i₁, _, rfl⟩
+    rcases mem_image.1 hx₂ with ⟨i₁', _, hx'⟩
+    rcases mem_image.1 hy₁ with ⟨i₂, _, rfl⟩
+    rcases mem_image.1 hy₂ with ⟨i₂', _, hy'⟩
     have e₁ := hembed hx'
     have e₂ := hembed hy'
     have hi₁ : i₁' = i₁ := congrArg Prod.fst e₁
@@ -129,13 +131,13 @@ private lemma affine_lower_bound :
       rwa [hi₂] at this
     have hdiff : (a₁ - a₂) * ((i₁.val : ZMod q) - (i₂.val : ZMod q)) = 0 := by
       linear_combination hv₁ - hv₂
-    rcases mul_eq_zero.mp hdiff with ha | hi
-    · have ha' : a₁ = a₂ := sub_eq_zero.mp ha
+    rcases mul_eq_zero.1 hdiff with ha | hi
+    · have ha' : a₁ = a₂ := sub_eq_zero.1 ha
       have hb' : b₁ = b₂ := by
         rw [ha'] at hv₁
         exact add_left_cancel hv₁
       exact absurd (by rw [ha', hb']) hAB
-    · have hi' : (i₁.val : ZMod q) = (i₂.val : ZMod q) := sub_eq_zero.mp hi
+    · have hi' : (i₁.val : ZMod q) = (i₂.val : ZMod q) := sub_eq_zero.1 hi
       have hval : i₁.val = i₂.val := by
         have h1 := congrArg ZMod.val hi'
         rw [ZMod.val_natCast, ZMod.val_natCast,
@@ -145,7 +147,7 @@ private lemma affine_lower_bound :
       have : i₁ = i₂ := Fin.ext hval
       subst this
       rfl
-  · rw [Finset.card_image_of_injective _ hline_inj, Finset.card_univ, Fintype.card_prod,
+  · rw [card_image_of_injective _ hline_inj, card_univ, Fintype.card_prod,
       ZMod.card, sq]
 
 private lemma bertrand_lower_bound :
@@ -154,7 +156,7 @@ private lemma bertrand_lower_bound :
   intro m n hm hn
   have hm0 : 0 < m := by omega
   set k := n / m
-  have hk_ge : 2 * m ≤ k := (Nat.le_div_iff_mul_le hm0).mpr (by nlinarith)
+  have hk_ge : 2 * m ≤ k := (Nat.le_div_iff_mul_le hm0).2 (by nlinarith)
   have hk2_ge : m ≤ k / 2 := by omega
   have hk2_ne : k / 2 ≠ 0 := by omega
   rcases Nat.exists_prime_lt_and_le_two_mul (k / 2) hk2_ne with ⟨q, hq, hq_gt, hq_le⟩
