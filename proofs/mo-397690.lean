@@ -4,11 +4,6 @@ namespace OMA.P_mo_397690
 
 open MvPolynomial OMA.S_mo_397690
 
-theorem eval_f (c : ℂ) (p : Fin 4 → ℂ) :
-    eval p (f c) =
-      p 2 * p 0 ^ 6 - p 2 * p 1 ^ 5 + p 1 * p 2 ^ 4 + p 3 ^ 2 + c * p 0 ^ 4 * p 1 ^ 3 := by
-  simp [f]
-
 theorem eval_d0 (c : ℂ) (p : Fin 4 → ℂ) :
     eval p (pderiv 0 (f c)) = 6 * p 2 * p 0 ^ 5 + 4 * c * p 0 ^ 3 * p 1 ^ 3 := by
   simp [f]; ring
@@ -110,6 +105,7 @@ theorem qs_one : QuasiSmooth (f 1) := by
   · exact hy
   · exact hz
   · exact hw
+
 end OMA.P_mo_397690
 
 theorem OMA.solution : type_of% @OMA.S_mo_397690.main := by
