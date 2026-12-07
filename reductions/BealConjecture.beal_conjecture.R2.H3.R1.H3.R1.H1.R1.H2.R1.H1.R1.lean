@@ -121,19 +121,22 @@ private theorem three_dvd_dyadic_cube_height {a b q k : ℕ} (hq : 2 ≤ q) (hb 
   change k % 6 % 3 = 0 at hmod
   omega
 
-/-- A prime divisor of the noncubic base at which 2 is a noncube forces a cubic output. -/
-private theorem three_dvd_dyadic_height_of_noncube {a b q k ℓ : ℕ}
-    (hℓ : ℓ.Prime) (hdiv : 3 ∣ ℓ - 1) (h2 : (2 : ZMod ℓ) ^ ((ℓ - 1) / 3) ≠ 1)
-    (hq : 0 < q) (hb : ℓ ∣ b) (he : a ^ 3 + b ^ q = 2 ^ k) : 3 ∣ k := by
+private theorem prime_dvd_dyadic_height_of_nonpower {r a b q k ℓ : ℕ}
+    (hr : r.Prime) (hℓ : ℓ.Prime) (hdiv : r ∣ ℓ - 1)
+    (h2 : (2 : ZMod ℓ) ^ ((ℓ - 1) / r) ≠ 1)
+    (hq : 0 < q) (hb : ℓ ∣ b) (he : a ^ r + b ^ q = 2 ^ k) : r ∣ k := by
   have : Fact ℓ.Prime := ⟨hℓ⟩
-  have : Fact (Nat.Prime 3) := ⟨by decide⟩
-  have hdegree : 3 * ((ℓ - 1) / 3) = ℓ - 1 := by omega
+  have : Fact r.Prime := ⟨hr⟩
+  have hdegree : r * ((ℓ - 1) / r) = ℓ - 1 := by
+    rw [Nat.mul_comm, Nat.div_mul_cancel hdiv]
   have htwo : (2 : ZMod ℓ) ≠ 0 := by
     change ((2 : ℕ) : ZMod ℓ) ≠ 0
     intro h
     have hdvd := (ZMod.natCast_eq_zero_iff 2 ℓ).mp h
     have := Nat.le_of_dvd (by decide : 0 < (2 : ℕ)) hdvd
-    have := hℓ.two_le
+    have hℓ2 := hℓ.two_le
+    have hr2 := hr.two_le
+    have := Nat.le_of_dvd (by omega : 0 < ℓ - 1) hdiv
     omega
   have hb0 : (b : ZMod ℓ) = 0 := (ZMod.natCast_eq_zero_iff b ℓ).mpr hb
   have hc := congrArg (fun n : ℕ => (n : ZMod ℓ)) he
@@ -141,13 +144,13 @@ private theorem three_dvd_dyadic_height_of_noncube {a b q k ℓ : ℕ}
   rw [hb0, zero_pow hq.ne', add_zero] at hc
   have ha0 : (a : ZMod ℓ) ≠ 0 := by
     intro ha
-    rw [ha, zero_pow (by decide : 3 ≠ 0)] at hc
+    rw [ha, zero_pow hr.ne_zero] at hc
     exact pow_ne_zero k htwo hc.symm
-  have horder : orderOf ((2 : ZMod ℓ) ^ ((ℓ - 1) / 3)) = 3 := by
+  have horder : orderOf ((2 : ZMod ℓ) ^ ((ℓ - 1) / r)) = r := by
     apply orderOf_eq_prime _ h2
     rw [← pow_mul, mul_comm, hdegree]
     exact ZMod.pow_card_sub_one_eq_one htwo
-  have hpower : ((2 : ZMod ℓ) ^ ((ℓ - 1) / 3)) ^ k = 1 := by
+  have hpower : ((2 : ZMod ℓ) ^ ((ℓ - 1) / r)) ^ k = 1 := by
     rw [pow_right_comm, ← hc, ← pow_mul, hdegree]
     exact ZMod.pow_card_sub_one_eq_one ha0
   exact horder ▸ orderOf_dvd_of_pow_eq_one hpower
@@ -161,6 +164,8 @@ def H1 : Prop :=
       ℓ ∣ b → 3 ∣ m) →
     (a ^ 3 + b ^ q) % 16 = 0 → a ^ 3 % 16 + b ^ q % 16 = 16 →
     262144 ∣ a ^ 3 + b ^ q → radical (2 * a * b) ^ 2 < (2 ^ m) ^ 2 →
+    (¬ q ∣ (2 * m) → ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ a →
+      q ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / q) = 1) →
     a ^ 3 + b ^ q ≠ (2 ^ m) ^ 2
 
 /-- The remaining odd exponent makes the output twice a square. -/
@@ -172,6 +177,8 @@ def H2 : Prop :=
       ℓ ∣ b → m % 3 = 1) →
     (a ^ 3 + b ^ q) % 16 = 0 → a ^ 3 % 16 + b ^ q % 16 = 16 →
     262144 ∣ a ^ 3 + b ^ q → radical (2 * a * b) ^ 2 < 2 * (2 ^ m) ^ 2 →
+    (¬ q ∣ (2 * m + 1) → ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ a →
+      q ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / q) = 1) →
     a ^ 3 + b ^ q ≠ 2 * (2 ^ m) ^ 2
 
 theorem main : H1 → H2 →
@@ -183,7 +190,12 @@ theorem main : H1 → H2 →
     three_dvd_dyadic_cube_height (by omega) hb3 heq
   have hnoncube (ℓ : ℕ) (hℓ : ℓ.Prime) (hdiv : 3 ∣ ℓ - 1)
       (hℓtwo : (2 : ZMod ℓ) ^ ((ℓ - 1) / 3) ≠ 1) (hbℓ : ℓ ∣ b) : 3 ∣ k :=
-    three_dvd_dyadic_height_of_noncube hℓ hdiv hℓtwo (by omega) hbℓ heq
+    prime_dvd_dyadic_height_of_nonpower (by decide : Nat.Prime 3) hℓ hdiv hℓtwo hq.pos hbℓ heq
+  have residue_a (hqk : ¬ q ∣ k) (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓa : ℓ ∣ a)
+      (hℓq : q ∣ ℓ - 1) : (2 : ZMod ℓ) ^ ((ℓ - 1) / q) = 1 := by
+    by_contra hn
+    exact hqk (prime_dvd_dyadic_height_of_nonpower hq hℓ hℓq hn (by decide : 0 < 3) hℓa
+      ((Nat.add_comm _ _).trans heq))
   have hrad : radical (2 * a * b) ^ 2 < 2 ^ k := by
     simpa using radical_power_lt (u := 3) (v := 11) (m := 2) (n := 1)
       (by omega) (by omega) (by decide) (by decide) (by decide) (by decide)
@@ -197,7 +209,7 @@ theorem main : H1 → H2 →
     exact h1 a b q (k / 2) ha hb hao hbo hab h8 hq hq11 (by omega)
       hmod (fun hb3 => by have hk3 := hthree hb3; omega)
       (fun ℓ hℓ hdiv hn hbℓ => by have hk3 := hnoncube ℓ hℓ hdiv hn hbℓ; omega)
-      h16 hres hd hrad heq
+      h16 hres hd hrad (fun hnd => residue_a (by rwa [show k = 2 * (k / 2) by omega])) heq
   · have hpow : (2 : ℕ) ^ k = 2 * (2 ^ (k / 2)) ^ 2 := by
       rw [← pow_mul, ← pow_succ']
       congr 1
@@ -206,6 +218,6 @@ theorem main : H1 → H2 →
     exact h2 a b q (k / 2) ha hb hao hbo hab h8 hq hq11 (by omega)
       hmod (fun hb3 => by have hk3 := hthree hb3; omega)
       (fun ℓ hℓ hdiv hn hbℓ => by have hk3 := hnoncube ℓ hℓ hdiv hn hbℓ; omega)
-      h16 hres hd hrad heq
+      h16 hres hd hrad (fun hnd => residue_a (by rwa [show k = 2 * (k / 2) + 1 by omega])) heq
 
 end OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1_H1_R1_H2_R1_H1_R1
