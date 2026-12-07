@@ -1,4 +1,6 @@
 import OMAReductions.R_Erdos91_erdos_91_test_wheelSeven_optimal_R1
+open Real
+open Finset
 
 /-! A planar set with at most two pairwise distances has at most six points. -/
 
@@ -26,7 +28,7 @@ private lemma expand_kernel (a b : ℝ) (p q : ℝ²) :
     (dist p q ^ 2 - a) * (dist p q ^ 2 - b) =
     halfKernel a b p q + halfKernel a b q p := by
   rw [EuclideanSpace.dist_sq_eq, Fin.sum_univ_two]
-  simp [halfKernel, feature, coeff, Fin.sum_univ_succ, Real.dist_eq, sq_abs]
+  simp [halfKernel, feature, coeff, Fin.sum_univ_succ, dist_eq, sq_abs]
   ring
 
 private lemma two_radii (S : Finset ℝ²) (h : distinctDistances S < 3) :
@@ -34,47 +36,47 @@ private lemma two_radii (S : Finset ℝ²) (h : distinctDistances S < 3) :
   classical
   have pos : ∀ d ∈ distanceSet S, 0 < d := by
     intro d hd
-    obtain ⟨⟨p, q⟩, hpq, rfl⟩ := Finset.mem_image.mp hd
-    exact dist_pos.mpr (Finset.mem_offDiag.mp hpq).2.2
+    obtain ⟨⟨p, q⟩, hpq, rfl⟩ := mem_image.1 hd
+    exact dist_pos.2 (mem_offDiag.1 hpq).2.2
   change (distanceSet S).card < 3 at h
   have cases' : (distanceSet S).card = 0 ∨ (distanceSet S).card = 1 ∨
       (distanceSet S).card = 2 := by omega
   rcases cases' with h0 | h1 | h2
-  · exact ⟨1, 1, by norm_num, by norm_num, by simp [Finset.card_eq_zero.mp h0]⟩
-  · obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h1
+  · exact ⟨1, 1, by norm_num, by norm_num, by simp [card_eq_zero.1 h0]⟩
+  · obtain ⟨a, ha⟩ := card_eq_one.1 h1
     have hp := pos a (by simp [ha])
     exact ⟨a, a, hp, hp, by simp [ha]⟩
-  · obtain ⟨a, b, _, hab⟩ := Finset.card_eq_two.mp h2
+  · obtain ⟨a, b, _, hab⟩ := card_eq_two.1 h2
     exact ⟨a, b, pos a (by simp [hab]), pos b (by simp [hab]), by simp [hab]⟩
 
 -- A weighted relation among the six monomials annihilates each half of the
 -- quartic after summing over both points. On the diagonal the quartic is positive.
 private lemma bound (S : Finset ℝ²) (a b : ℝ) (ha : 0 < a) (hb : 0 < b)
     (roots : ∀ i j : S, i ≠ j →
-      (dist i.val j.val ^ 2 - a) * (dist i.val j.val ^ 2 - b) = 0) :
+      (dist i.1 j.1 ^ 2 - a) * (dist i.1 j.1 ^ 2 - b) = 0) :
     S.card ≤ 6 := by
   classical
-  have independent : LinearIndependent ℝ (fun i : S => feature i.val) := by
-    refine Fintype.linearIndependent_iff.mpr ?_
+  have independent : LinearIndependent ℝ (fun i : S => feature i.1) := by
+    refine Fintype.linearIndependent_iff.2 ?_
     intro c hc t
-    have moment (k : Fin 6) : ∑ i, c i * feature i.val k = 0 := by
+    have moment (k : Fin 6) : ∑ i, c i * feature i.1 k = 0 := by
       simpa [Finset.sum_apply] using congrFun hc k
-    have vanish (j : S) : ∑ i : S, c i * halfKernel a b i.val j.val = 0 := by
-      simp only [halfKernel, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      apply Finset.sum_eq_zero
+    have vanish (j : S) : ∑ i : S, c i * halfKernel a b i.1 j.1 = 0 := by
+      simp only [halfKernel, mul_sum]
+      rw [sum_comm]
+      apply sum_eq_zero
       intro k _
-      simp_rw [← mul_assoc, ← Finset.sum_mul, moment, zero_mul]
-    let term := fun i j : S => c j * (c i * halfKernel a b i.val j.val)
+      simp_rw [← mul_assoc, ← sum_mul, moment, zero_mul]
+    let term := fun i j : S => c j * (c i * halfKernel a b i.1 j.1)
     have half_zero : ∑ j : S, ∑ i : S, term i j = 0 := by
-      simp only [term, ← Finset.mul_sum, vanish, mul_zero, Finset.sum_const_zero]
+      simp only [term, ← mul_sum, vanish, mul_zero, sum_const_zero]
     have other_zero : ∑ j : S, ∑ i : S, term j i = 0 := by
-      rw [Finset.sum_comm]
+      rw [sum_comm]
       exact half_zero
     have entry (i j : S) : term i j + term j i =
         if i = j then c j ^ 2 * (a * b) else 0 := by
       calc
-        _ = c i * c j * ((dist i.val j.val ^ 2 - a) * (dist i.val j.val ^ 2 - b)) := by
+        _ = c i * c j * ((dist i.1 j.1 ^ 2 - a) * (dist i.1 j.1 ^ 2 - b)) := by
           rw [expand_kernel]
           dsimp [term]
           ring
@@ -85,12 +87,12 @@ private lemma bound (S : Finset ℝ²) (a b : ℝ) (ha : 0 < a) (hb : 0 < b)
           · rw [roots i j e, mul_zero]
     have total : ∑ j : S, c j ^ 2 * (a * b) = 0 := by
       have hz : ∑ j : S, ∑ i : S, (term i j + term j i) = 0 := by
-        simp_rw [Finset.sum_add_distrib]
+        simp_rw [sum_add_distrib]
         rw [half_zero, other_zero, add_zero]
-      simpa only [entry, Finset.sum_ite_eq', Finset.mem_univ, if_true] using hz
-    have ht := (Finset.sum_eq_zero_iff_of_nonneg
-      (fun j _ => mul_nonneg (sq_nonneg (c j)) (mul_pos ha hb).le)).mp total t (Finset.mem_univ _)
-    rcases mul_eq_zero.mp ht with ht | ht
+      simpa only [entry, sum_ite_eq', mem_univ, if_true] using hz
+    have ht := (sum_eq_zero_iff_of_nonneg
+      (fun j _ => mul_nonneg (sq_nonneg (c j)) (mul_pos ha hb).le)).1 total t (mem_univ _)
+    rcases mul_eq_zero.1 ht with ht | ht
     · exact eq_zero_of_pow_eq_zero ht
     · exact ((mul_pos ha hb).ne' ht).elim
   simpa [Module.finrank_fintype_fun_eq_card] using independent.fintype_card_le_finrank
@@ -104,7 +106,7 @@ theorem OMA.solution : OMA.R_Erdos91_erdos_91_test_wheelSeven_optimal_R1.H2 := b
   obtain ⟨a, b, ha, hb, hr⟩ := two_radii S h
   apply bound S (a ^ 2) (b ^ 2) (by positivity) (by positivity)
   intro i j hij
-  have hm : dist i.val j.val ∈ distanceSet S := Finset.mem_image.mpr
-    ⟨(i.val, j.val), Finset.mem_offDiag.mpr ⟨i.property, j.property, fun e => hij (Subtype.ext e)⟩,
+  have hm : dist i.1 j.1 ∈ distanceSet S := mem_image.2
+    ⟨(i.1, j.1), mem_offDiag.2 ⟨i.2, j.2, fun e => hij (Subtype.ext e)⟩,
      rfl⟩
   rcases hr _ hm with he | he <;> simp [he]

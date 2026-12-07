@@ -27,10 +27,10 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R11_H2_R2_H2_R2.H1 := by
   refine ⟨min (τ / K) (τ / 2), lt_min (by positivity) (by positivity), K, ?_⟩
   intro Z Z_h Q hKZ _ hZh_card hdeg
   have hn_pos_nat : 0 < Z.card := lt_of_lt_of_le hKpos hKZ
-  have hn_pos : (0 : ℝ) < (Z.card : ℝ) := by exact_mod_cast hn_pos_nat
+  have hn_pos : (0 : ℝ) < (Z.card : ℝ) := mod_cast hn_pos_nat
   have h2lt : (2 : ℝ) < τ * (Z.card : ℝ) := by
     have h1 : (2 : ℝ) / τ < (Z.card : ℝ) := lt_of_lt_of_le hK (by exact_mod_cast hKZ)
-    have h2 := (div_lt_iff₀ hτ).mp h1
+    have h2 := (div_lt_iff₀ hτ).1 h1
     linarith
   set D₀ := ⌊τ * (Z.card : ℝ)⌋₊
   have hD₀_lb : (τ / 2) * (Z.card : ℝ) < (D₀ : ℝ) := by
@@ -42,31 +42,31 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R11_H2_R2_H2_R2.H1 := by
     have hmul := mul_lt_mul h1 hD₀_lb.le (by positivity) (by positivity)
     have heq : (2 / τ) * ((τ / 2) * (Z.card : ℝ)) = (Z.card : ℝ) := by field_simp [hτ.ne']
     linarith
-  have h2pow_nat : Z.card < 2 ^ K * D₀ := by exact_mod_cast h2pow_gt
+  have h2pow_nat : Z.card < 2 ^ K * D₀ := mod_cast h2pow_gt
   let B : ℕ → Finset ℂ := fun j =>
     Z_h.filter (fun z => 2 ^ j * D₀ ≤ (Q.filter (fun F => z ∈ F)).card ∧
       (Q.filter (fun F => z ∈ F)).card < 2 ^ (j + 1) * D₀)
-  have hcov : Z_h ⊆ (Finset.range K).biUnion B := by
+  have hcov : Z_h ⊆ (range K).biUnion B := by
     intro z hz
     have hlo : D₀ ≤ (Q.filter (fun F => z ∈ F)).card := Nat.floor_le_of_le (hdeg z hz).1
     have hhi : (Q.filter (fun F => z ∈ F)).card < 2 ^ K * D₀ := by
       have h3 := (hdeg z hz).2
       omega
     obtain ⟨j, hj, hjlo, hjhi⟩ := dyadic_bucket_exists K hlo hhi
-    exact Finset.mem_biUnion.mpr ⟨j, Finset.mem_range.mpr hj,
-      Finset.mem_filter.mpr ⟨hz, hjlo, hjhi⟩⟩
-  have hsum : Z_h.card ≤ ∑ j ∈ Finset.range K, (B j).card :=
-    (Finset.card_le_card hcov).trans Finset.card_biUnion_le
-  have hKne : (Finset.range K).Nonempty := Finset.nonempty_range_iff.mpr hKpos.ne'
-  obtain ⟨j, _, hjmax⟩ := Finset.exists_max_image (Finset.range K) (fun i => (B i).card) hKne
+    exact mem_biUnion.2 ⟨j, mem_range.2 hj,
+      mem_filter.2 ⟨hz, hjlo, hjhi⟩⟩
+  have hsum : Z_h.card ≤ ∑ j ∈ range K, (B j).card :=
+    (card_le_card hcov).trans card_biUnion_le
+  have hKne : (range K).Nonempty := nonempty_range_iff.2 hKpos.ne'
+  obtain ⟨j, _, hjmax⟩ := exists_max_image (range K) (fun i => (B i).card) hKne
   have hle_mul : Z_h.card ≤ K * (B j).card := by
     calc
-      Z_h.card ≤ ∑ i ∈ Finset.range K, (B i).card := hsum
-      _ ≤ ∑ _i ∈ Finset.range K, (B j).card := Finset.sum_le_sum fun i hi => hjmax i hi
+      Z_h.card ≤ ∑ i ∈ range K, (B i).card := hsum
+      _ ≤ ∑ _i ∈ range K, (B j).card := sum_le_sum fun i hi => hjmax i hi
       _ = K * (B j).card := by simp
-  refine ⟨B j, Finset.filter_subset _ _, 2 ^ j * D₀, ?_, ?_, ?_, ?_⟩
-  · have hKreal : (0 : ℝ) < (K : ℝ) := by exact_mod_cast hKpos
-    have hcast : (Z_h.card : ℝ) ≤ (K : ℝ) * ((B j).card : ℝ) := by exact_mod_cast hle_mul
+  refine ⟨B j, filter_subset _ _, 2 ^ j * D₀, ?_, ?_, ?_, ?_⟩
+  · have hKreal : (0 : ℝ) < (K : ℝ) := mod_cast hKpos
+    have hcast : (Z_h.card : ℝ) ≤ (K : ℝ) * ((B j).card : ℝ) := mod_cast hle_mul
     have hdiv : (τ / K) * (Z.card : ℝ) ≤ ((B j).card : ℝ) := by
       rw [div_mul_eq_mul_div, div_le_iff₀ hKreal]
       linarith
@@ -79,17 +79,17 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R11_H2_R2_H2_R2.H1 := by
     linarith
   · have hBpos : 0 < (B j).card := by
       have hpos : (0 : ℝ) < (Z_h.card : ℝ) := lt_of_lt_of_le (by positivity) hZh_card
-      have hZpos : 0 < Z_h.card := by exact_mod_cast hpos
+      have hZpos : 0 < Z_h.card := mod_cast hpos
       by_contra h0
       have hEq0 : (B j).card = 0 := by omega
       rw [hEq0, mul_zero] at hle_mul
       omega
-    obtain ⟨z₀, hz₀⟩ := Finset.card_pos.mp hBpos
-    have h1 := (Finset.mem_filter.mp hz₀).2.1
-    have h3 := (hdeg z₀ (Finset.mem_filter.mp hz₀).1).2
+    obtain ⟨z₀, hz₀⟩ := card_pos.1 hBpos
+    have h1 := (mem_filter.1 hz₀).2.1
+    have h3 := (hdeg z₀ (mem_filter.1 hz₀).1).2
     omega
   · intro z hz
-    obtain ⟨_, hlo, hhi⟩ := Finset.mem_filter.mp hz
+    obtain ⟨_, hlo, hhi⟩ := mem_filter.1 hz
     refine ⟨hlo, ?_⟩
     rw [pow_succ', mul_assoc] at hhi
     exact hhi

@@ -1,6 +1,6 @@
 import OMAReductions.R_RiemannZetaValues_irrational_odd_R1_H3_R1
+open Complex
 
--- Credit: @Oceanswave
 
 /-!
 # Proof of `RiemannZetaValues.irrational_odd.R1.H3.R1.H1`
@@ -20,21 +20,21 @@ theorem OMA.solution : OMA.R_RiemannZetaValues_irrational_odd_R1_H3_R1.H1 := by
   refine ⟨?_, ?_⟩
   · intro n hn
     have hre : 1 < (2 * (n : ℂ) + 1).re := by
-      simp only [Complex.add_re, Complex.mul_re, Complex.re_ofNat, Complex.im_ofNat,
-        Complex.natCast_re, Complex.natCast_im, Complex.one_re]
-      have hn1 : (1 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+      simp only [add_re, mul_re, re_ofNat, im_ofNat,
+        natCast_re, natCast_im, one_re]
+      have hn1 : (1 : ℝ) ≤ (n : ℝ) := mod_cast hn
       linarith
     rw [zeta_eq_tsum_one_div_nat_add_one_cpow hre]
     refine tsum_congr fun k => ?_
     have hexp : 2 * (n : ℂ) + 1 = ((2 * n + 1 : ℕ) : ℂ) := by push_cast; rfl
-    rw [hexp, Complex.cpow_natCast]
+    rw [hexp, cpow_natCast]
     push_cast
     rfl
   · intro α happrox
     rw [irrational_iff_ne_rational]
     intro a b hb hrat
-    have hb_ne : (b : ℝ) ≠ 0 := by exact_mod_cast hb
-    have hb_pos : (0 : ℝ) < |(b : ℝ)| := abs_pos.mpr hb_ne
+    have hb_ne : (b : ℝ) ≠ 0 := mod_cast hb
+    have hb_pos : (0 : ℝ) < |(b : ℝ)| := abs_pos.2 hb_ne
     obtain ⟨p, q, hpos, hlt⟩ := happrox (1 / |(b : ℝ)|) (by positivity)
     have hmul_eq : |(b : ℝ)| * |(q : ℝ) * α - (p : ℝ)| = |((q * a - p * b : ℤ) : ℝ)| := by
       rw [← abs_mul, hrat]
