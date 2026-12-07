@@ -41,34 +41,33 @@ theorem mg488_coeff {α : Type} [DecidableEq α] (b : Finset α) (γ : α → α
   induction ts with
   | nil =>
     intro w g
-    simp only [transfer, configurations, score, coeff_X_pow]
+    simp only [transfer, configurations, coeff_X_pow]
     by_cases h : g = boundaryCount b γ w
     · subst h; simp [score]
     · rw [if_neg h]; simp [score, Ne.symm h]
   | cons t ts ih =>
     intro w g
-    simp only [transfer, configurations, score]
+    simp only [transfer, configurations]
     rw [← lcoeff_apply, map_list_sum, List.map_map, List.filter_flatMap, List.length_flatMap]
     congr 1
     apply List.map_congr_left
     intro p _
     simp only [Function.comp_apply, lcoeff_apply, coeff_X_pow_mul', List.filter_map,
       List.length_map]
+    have hsc : ∀ ps, score b γ w (p :: ps) = (install w p).1 + score b γ (install w p).2 ps :=
+      fun _ => rfl
     split_ifs with hle
     · rw [ih]
       congr 1
       apply List.filter_congr
       intro ps _
-      have hsc : score b γ w (p :: ps) = (install w p).1 + score b γ (install w p).2 ps := rfl
       simp only [Function.comp_apply]
       rw [Bool.eq_iff_iff, decide_eq_true_eq, decide_eq_true_eq, hsc]
       constructor <;> intro hh <;> omega
     · symm
       rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
       intro ps _
-      have hsc : score b γ w (p :: ps) = (install w p).1 + score b γ (install w p).2 ps := rfl
-      simp only [Function.comp_apply, decide_eq_true_eq]
-      rw [hsc]
+      simp only [Function.comp_apply, decide_eq_true_eq, hsc]
       omega
 
 open Polynomial OMA.S_mo_488172.CelticTransfer in
@@ -96,78 +95,7 @@ theorem mg488_tiles (n : ℕ) :
     simp [CelticSquare.tile, CelticTransfer.matchingCount]
   rw [List.map_congr_left h1, List.map_const', List.prod_replicate]
   congr 1
-  simp [CelticSquare.tiles, Function.comp_def, List.sum_ofFn]
-
-open scoped Classical in
-open OMA.S_mo_488172.CelticTransfer OMA.S_mo_488172.CelticColors in
-theorem mg488_resp {V E Q : Type} {P : V → Type} (edge : (v : V) → P v → E) (χ : E → Q)
-    (s : Routing P) (hloc : ∀ v, localOK edge χ v (s v)) (a b : E)
-    (hab : Relation.EqvGen (adjacent edge s) a b) : χ a = χ b := by
-  induction hab with
-  | rel x y hxy =>
-    obtain ⟨v, i, rfl, rfl⟩ := hxy
-    exact hloc v i
-  | refl => rfl
-  | symm x y _ ih => exact ih.symm
-  | trans x y z _ _ ih1 ih2 => exact ih1.trans ih2
-
-open scoped Classical in
-open OMA.S_mo_488172.CelticTransfer OMA.S_mo_488172.CelticColors in
-theorem mg488_lift {V E B Q : Type} {P : V → Type} [Fintype V] [∀ v, Fintype (P v)]
-    [Fintype E] [Fintype Q] (edge : (v : V) → P v → E) (bd : B → E) (c : B → Q)
-    (s : Routing P) :
-    Fintype.card {χ : FixedColor bd c // ∀ v, localOK edge χ.val v (s v)} =
-    Fintype.card {h : Component edge s → Q // ∀ b, h (component edge s (bd b)) = c b} := by
-  apply Fintype.card_congr
-  exact
-  { toFun := fun χ => ⟨Quotient.lift χ.1.1
-        (fun a b hab => mg488_resp edge χ.1.1 s χ.2 a b hab), fun b => χ.1.2 b⟩
-    invFun := fun h => ⟨⟨fun e => h.1 (component edge s e), fun b => h.2 b⟩, fun v i => by
-        show h.1 (component edge s (edge v i)) = h.1 (component edge s (edge v ((s v).val i)))
-        exact congrArg h.val (Quotient.sound (s := Relation.EqvGen.setoid (adjacent edge s))
-          (Relation.EqvGen.rel _ _
-          (show adjacent edge s (edge v i) (edge v ((s v).val i)) from ⟨v, i, rfl, rfl⟩)))⟩
-    left_inv := fun χ => rfl
-    right_inv := fun h => by
-      apply Subtype.ext; funext z
-      induction z using Quotient.ind
-      rfl }
-
-open scoped Classical in
-open OMA.S_mo_488172.CelticTransfer OMA.S_mo_488172.CelticColors in
-theorem mg488_count {V E B Q : Type} {P : V → Type} [Fintype V] [∀ v, Fintype (P v)]
-    [Fintype E] [Fintype Q] (edge : (v : V) → P v → E) (bd : B → E) (c : B → Q)
-    (s : Routing P) :
-    Fintype.card {h : Component edge s → Q // ∀ b, h (component edge s (bd b)) = c b} =
-      if agrees (component edge s ∘ bd) c then (Nat.card Q)^closedCount edge bd s else 0 := by
-  split_ifs with hag
-  · let R := Set.range (component edge s ∘ bd)
-    have e : {h : Component edge s → Q // ∀ b, h (component edge s (bd b)) = c b} ≃
-        ({z // z ∉ R} → Q) :=
-      { toFun := fun h z => h.val z.val
-        invFun := fun g => ⟨fun z => if hz : z ∈ R then c hz.choose else g ⟨z, hz⟩, fun b => by
-          have hz : component edge s (bd b) ∈ R := ⟨b, rfl⟩
-          dsimp only
-          rw [dif_pos hz]
-          exact hag _ _ hz.choose_spec⟩
-        left_inv := fun h => by
-          apply Subtype.ext; funext z
-          by_cases hz : z ∈ R
-          · simp only [dif_pos hz]
-            rw [← h.2 hz.choose]; exact congrArg h.val hz.choose_spec
-          · simp only [dif_neg hz]
-        right_inv := fun g => by
-          funext z; simp only [dif_neg z.2] }
-    rw [Fintype.card_congr e, Fintype.card_fun]
-    simp only [closedCount, Nat.card_eq_fintype_card]
-    rfl
-  · rw [Fintype.card_eq_zero_iff]
-    constructor
-    rintro ⟨h, hh⟩
-    apply hag
-    intro i j hij
-    rw [← hh i, ← hh j]
-    exact congrArg h hij
+  simp [CelticSquare.tiles, Function.comp_def]
 
 open scoped Classical in
 open OMA.S_mo_488172.CelticTransfer OMA.S_mo_488172.CelticColors in
@@ -177,6 +105,58 @@ theorem mg488_p4 : ∀ {V E B Q : Type} {P : V → Type} [Fintype V] [∀ v, Fin
       ∑ s : Routing P, if agrees (component edge s ∘ bd) c then
         (Nat.card Q)^closedCount edge bd s else 0 := by
   intro V E B Q P _ _ _ _ edge bd c
+  have lift : ∀ s : Routing P,
+      Fintype.card {χ : FixedColor bd c // ∀ v, localOK edge χ.val v (s v)} =
+      Fintype.card {h : Component edge s → Q // ∀ b, h (component edge s (bd b)) = c b} := fun s => by
+    apply Fintype.card_congr
+    exact
+    { toFun := fun χ => ⟨Quotient.lift χ.1.1 (fun a b (hab : Relation.EqvGen (adjacent edge s) a b) => by
+            induction hab with
+            | rel x y hxy => obtain ⟨v, i, rfl, rfl⟩ := hxy; exact χ.2 v i
+            | refl => rfl
+            | symm _ _ _ ih => exact ih.symm
+            | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2), fun b => χ.1.2 b⟩
+      invFun := fun h => ⟨⟨fun e => h.1 (component edge s e), fun b => h.2 b⟩, fun v i => by
+          show h.1 (component edge s (edge v i)) = h.1 (component edge s (edge v ((s v).val i)))
+          exact congrArg h.val (Quotient.sound (s := Relation.EqvGen.setoid (adjacent edge s))
+            (Relation.EqvGen.rel _ _
+            (show adjacent edge s (edge v i) (edge v ((s v).val i)) from ⟨v, i, rfl, rfl⟩)))⟩
+      left_inv := fun χ => rfl
+      right_inv := fun h => by
+        apply Subtype.ext; funext z
+        induction z using Quotient.ind
+        rfl }
+  have count : ∀ s : Routing P,
+      Fintype.card {h : Component edge s → Q // ∀ b, h (component edge s (bd b)) = c b} =
+      if agrees (component edge s ∘ bd) c then (Nat.card Q)^closedCount edge bd s else 0 := fun s => by
+    split_ifs with hag
+    · let R := Set.range (component edge s ∘ bd)
+      have e : {h : Component edge s → Q // ∀ b, h (component edge s (bd b)) = c b} ≃
+          ({z // z ∉ R} → Q) :=
+        { toFun := fun h z => h.val z.val
+          invFun := fun g => ⟨fun z => if hz : z ∈ R then c hz.choose else g ⟨z, hz⟩, fun b => by
+            have hz : component edge s (bd b) ∈ R := ⟨b, rfl⟩
+            dsimp only
+            rw [dif_pos hz]
+            exact hag _ _ hz.choose_spec⟩
+          left_inv := fun h => by
+            apply Subtype.ext; funext z
+            by_cases hz : z ∈ R
+            · simp only [dif_pos hz]
+              rw [← h.2 hz.choose]; exact congrArg h.val hz.choose_spec
+            · simp only [dif_neg hz]
+          right_inv := fun g => by
+            funext z; simp only [dif_neg z.2] }
+      rw [Fintype.card_congr e, Fintype.card_fun]
+      simp only [closedCount, Nat.card_eq_fintype_card]
+      rfl
+    · rw [Fintype.card_eq_zero_iff]
+      constructor
+      rintro ⟨h, hh⟩
+      apply hag
+      intro i j hij
+      rw [← hh i, ← hh j]
+      exact congrArg h hij
   have hA : ∀ χ : FixedColor bd c, ∏ v, Nat.card (LocalMatch edge χ.val v) =
       ∑ s : Routing P, if (∀ v, localOK edge χ.val v (s v)) then 1 else 0 := by
     intro χ
@@ -187,7 +167,7 @@ theorem mg488_p4 : ∀ {V E B Q : Type} {P : V → Type} [Fintype V] [∀ v, Fin
   rw [Finset.sum_congr rfl (fun χ _ => hA χ), Finset.sum_comm]
   apply Finset.sum_congr rfl
   intro s _
-  rw [← mg488_count edge bd c s, ← mg488_lift edge bd c s, Fintype.card_subtype,
+  rw [← count s, ← lift s, Fintype.card_subtype,
     Finset.sum_boole]
   simp
 
