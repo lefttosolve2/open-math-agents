@@ -1,13 +1,21 @@
 name: leanfast-shadow-live
 # Live shadow of the leanfast checking server against our official verdicts (tools/leanfast_shadow_live.py).
-# Every 30 minutes: .lean files new or changed on main since the previous run (officially accepted) are sent to leanfast
+# About every 30 minutes: .lean files new or changed on main since the previous run (officially accepted) are sent to leanfast
 # and its answers added to live/ on the leanfast-results branch; a leanfast rejection of one of them is a false reject.
 # Touches no lane and no verdict; runs no submitted code (files are sent as data). Backs off when the server has a queue.
 # Off switch: repository variable LEANFAST_SHADOW=off. Needs secrets LEANFAST_SHADOW_KEY_ID and LEANFAST_SHADOW_SECRET
 # (the server's SHADOW key, not the site's: only it may skip the on-main check, and its batches stay apart).
+# GitHub thins cron events on this repository (most crons fire a few times a day), so the run is also started when one
+# of the frequently dispatched main workflows finishes; such a run (or a cron run) that starts less than MIN_GAP_MIN
+# after the start of the last published run ends at once. A manual dispatch bypasses that cooldown (a later trigger can
+# still replace it while it is pending behind a running run: dispatch when no run is active).
 on:
   schedule:
     - cron: "7,37 * * * *"
+  workflow_run:
+    workflows: [deploy-cloudflare, batch-check]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       start_at:
@@ -16,15 +24,19 @@ on:
         default: ""
 permissions:
   contents: write
-concurrency:
-  group: leanfast-shadow-live
-  cancel-in-progress: false
 defaults:
   run:
     shell: bash   # bash -eo pipefail: a failing collector fails the step (and nothing is published)
 jobs:
   shadow:
-    if: github.repository == 'lefttosolve2/open-math-agents' && vars.LEANFAST_SHADOW != 'off'
+    if: >-
+      github.repository == 'lefttosolve2/open-math-agents' && vars.LEANFAST_SHADOW != 'off' &&
+      (github.event_name != 'workflow_run' || (github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        !startsWith(github.event.workflow_run.event, 'pull_request')))
+    concurrency:   # on the job, after the `if`: a trigger that does not qualify never queues (or replaces) a run
+      group: leanfast-shadow-live
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     timeout-minutes: 90   # checkout 5 + state 9 + Run 55 + publish 20 + slack
     steps:
@@ -37,9 +49,12 @@ jobs:
             tools/leanfast_shadow_live.py
           sparse-checkout-cone-mode: false
       - name: Previous live state (leanfast-results)
+        id: state
         timeout-minutes: 9
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          MIN_GAP_MIN: "25"
         run: |
           mkdir -p "$RUNNER_TEMP/state" "$RUNNER_TEMP/out"
           cd "$RUNNER_TEMP/state" && git init -q
@@ -56,8 +71,23 @@ jobs:
             timeout -k 10 90 git fetch -q --depth 1 "$url" leanfast-results && break
             [ "$i" = 3 ] && exit 1; rm -f .git/*.lock; sleep $((i * 10))
           done
-          if git cat-file -e FETCH_HEAD:live/state.json 2>/dev/null; then git checkout -q FETCH_HEAD -- live; else echo "no live/ yet: first run"; fi
+          if git cat-file -e FETCH_HEAD:live/state.json 2>/dev/null; then git checkout -q FETCH_HEAD -- live; else echo "no live/ yet: first run"; exit 0; fi
+          # too soon after the last published run (a trigger, not a manual dispatch): nothing to do this time
+          if [ "$EVENT" != workflow_dispatch ]; then
+            age=$(python3 -I -c 'import json, sys, datetime as d
+          try:  # any unreadable state: an age that never skips (the run itself then reports the state)
+              u = json.load(open(sys.argv[1]))["updated"]
+              t = d.datetime.strptime(u, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=d.timezone.utc)
+              print(int((d.datetime.now(d.timezone.utc) - t).total_seconds()))
+          except (OSError, ValueError, TypeError, KeyError):
+              print(10 ** 9)' live/state.json)
+            # skip only inside the window (a start time in the future, clock skew, never holds runs off)
+            if [ "$age" -ge -60 ] && [ "$age" -lt $((MIN_GAP_MIN * 60)) ]; then
+              echo "last published run started ${age} s ago (< ${MIN_GAP_MIN} min): nothing to do"; echo "skip=true" >> "$GITHUB_OUTPUT"
+            fi
+          fi
       - name: Run
+        if: steps.state.outputs.skip != 'true'
         timeout-minutes: 55   # backstop: the script ends itself within RUN_BUDGET_S (50 min)
         env:
           LEANFAST_URL: ${{ vars.LEANFAST_URL || 'https://34-125-25-42.sslip.io' }}
@@ -76,6 +106,7 @@ jobs:
           if [ -z "$LEANFAST_KEY_ID" ] || [ -z "$LEANFAST_SECRET" ]; then echo "LEANFAST_SHADOW_KEY_ID / LEANFAST_SHADOW_SECRET not set: nothing to do"; exit 0; fi
           python3 -I -u tools/leanfast_shadow_live.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Publish live/ on the leanfast-results branch
+        if: steps.state.outputs.skip != 'true'
         timeout-minutes: 20   # 4 tries x (30 + 90 + 90 s, + 10 s kill grace each) + sleeps: under 16 min
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
