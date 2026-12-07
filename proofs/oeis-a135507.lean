@@ -5,16 +5,16 @@ open OMA.S_oeis_a135507 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a135507.main := by
   have h2 : InSieve 2 := (by decide : 2 ∈ below 3)
   classical
-  have L : ∀ m k, k ∈ below m ↔ k < m ∧ InSieve k := by
-    intro m; induction m with
+  have L (m k : ℕ) : k ∈ below m ↔ k < m ∧ InSieve k := by
+    induction m with
     | zero => simp [below]
     | succ m ih =>
-      intro k; rcases lt_trichotomy k m with h|rfl|h
-      · simp only [below]; split_ifs <;> simp [ih, h, h.ne, Nat.lt_succ_of_lt h]
-      · simp [InSieve]
-      · simp only [below]; split_ifs <;> simp [ih] <;> omega
+      by_cases h : k = m
+      · subst k; simp [InSieve]
+      · simp only [below]
+        split_ifs <;> simp [h, ih] <;> omega
   have I : ∀ k, InSieve k ↔ 2 ≤ k ∧ (∀ d < k, InSieve d → ¬ d ∣ k) ∧ ∀ i < k, InSieve i → ∀ j < k, InSieve j → i < j → i + j ≠ k := by
-    intro k; rw [InSieve, below]; split_ifs with h <;> simp [L] at h ⊢ <;> exact h
+    intro k; rw [InSieve, below]; split_ifs with h <;> simpa [L] using h
   intro n _ p _ hp
   have E : ∀ e, InSieve e → 2 ∣ e → e = 2 := fun e he h => by
     have := (I e).1 he; by_contra c; exact this.2.1 2 (by omega) h2 h
