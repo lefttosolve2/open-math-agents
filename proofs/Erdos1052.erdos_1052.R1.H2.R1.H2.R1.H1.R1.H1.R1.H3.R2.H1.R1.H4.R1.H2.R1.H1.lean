@@ -13,10 +13,14 @@ import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Algebra.Order.BigOperators.Ring.Finset
 import Mathlib.Data.Nat.Squarefree
 import Mathlib.Data.Nat.Prime.Factorial
+set_option maxHeartbeats 16000000 in
+section
+set_option maxRecDepth 1000000 in
+section
 
 /-! Uniform bound for the six direct half-orders in Erdős 1052. -/
 
-/-! The factors of the direct seed were identified using FactorDB. The Lucas criterion is as in @Denyven’s merged FermatNineData certificate (#51048). -/
+/-! The factors of the direct seed were identified using FactorDB. The Lucas criterion is as in ’s merged FermatNineData certificate (#51048). -/
 namespace Prime2304
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 (facts)
@@ -302,7 +306,7 @@ theorem extra {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
 
 end D2304
 
-/-! The factors of the direct seed were identified using FactorDB. The Lucas criterion is as in @Denyven’s merged FermatNineData certificate (#51048). -/
+/-! The factors of the direct seed were identified using FactorDB. The Lucas criterion is as in ’s merged FermatNineData certificate (#51048). -/
 namespace Shared76854310H1
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 (facts)
@@ -776,7 +780,7 @@ theorem support {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
 
 end Shared76854310H1
 
-/-! The factors of the direct seed were identified using FactorDB. The Lucas criterion is as in @Denyven’s merged FermatNineData certificate (#51048). -/
+/-! The factors of the direct seed were identified using FactorDB. The Lucas criterion is as in ’s merged FermatNineData certificate (#51048). -/
 namespace D23808
 open Finset
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1 (facts)
@@ -928,7 +932,6 @@ theorem support {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
 end D23808
 
 /-! FactorDB identifies the three factors of the tenth Fermat number.
-The modular powering and Lucas certificate checker follow @Draconna's #60860.
 The third factor supplies 2887 if simple, where 19² divides 2888. -/
 namespace Common3072
 open Finset
@@ -1131,7 +1134,6 @@ private theorem prime_4659775785220018543264560743076778192897 : Nat.Prime 46597
   · exact prime_433639
   · exact prime_18840862799165386003967
 
-
 private theorem too_small {S : Finset ℕ}
     (thin : (∑ z∈S, 1/(z:ℚ)) ≤ 4/(2097*((S.card:ℚ)+3)))
     (hc : 3 ≤ S.card) : 2887 ∉ S := by
@@ -1240,7 +1242,6 @@ theorem core_dvd {n : ℕ} (h3 : 3 ∣ n) (h5 : 5 ∣ n) (h7 : 7 ∣ n)
   simp only [core, Finset.mem_insert, Finset.mem_singleton] at hq
   rcases hq with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl <;> assumption
 
-set_option maxRecDepth 12000 in
 theorem setup_forest {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p^2 ∣ n)
     (ha : 1 ≤ padicValNat 2 n)
@@ -1355,8 +1356,6 @@ def compatible (X : Finset ℕ) : Prop :=
 instance (X : Finset ℕ) : Decidable (compatible X) := by unfold compatible; infer_instance
 
 /- Check the remaining terminal budgets, charging each simple denominator only once. -/
-set_option maxRecDepth 800000 in
-set_option maxHeartbeats 1600000 in
 theorem base_budget {X : Finset ℕ} (hX : X ⊆ optional) (hc : compatible X) :
     (∑ p ∈ X, 1/(p:ℚ)) + (∑ q ∈ free X, 2/((threshold q:ℚ)-1)) +
       2/(2^19-2:ℚ) + 2001/(1000*2^23:ℚ) ≤ 343/1000000 := by
@@ -1366,8 +1365,6 @@ theorem base_budget {X : Finset ℕ} (hX : X ⊆ optional) (hc : compatible X) :
   exact verify X (mem_powerset.mpr hX) hc
 
 /- A head with only simple odd divisors has a squarefree odd part in the terminal set. -/
-set_option maxRecDepth 1000000 in
-set_option maxHeartbeats 3600000 in
 theorem terminal_sieve : ∀ d ∈ terminals.powerset, ∀ u ∈ range 24,
     let p := 2^u * (∏ q ∈ d, q) - 1
     1 ≤ u → 1899 ≤ p → p%3=1 → p ∉ optional →
@@ -1492,20 +1489,6 @@ theorem successor_root_sum (P : Finset ℕ) (U : ℕ → ℚ)
   · intro p hp r hr hg he
     have hgr : g r ∈ P := he ▸ hg
     exact unique (g p) hg p hp r hr (dvd hg) (by simpa only [he] using dvd hgr)
-
-/-- If a path at least doubles after subtracting one from each consecutive prime,
-its reciprocal sum is absorbed by the indicated rational budget. -/
-theorem doubling_step (q p : ℕ) (hq : 2 ≤ q) (hp : 2*q ≤ p+1) :
-    1/(q:ℚ) + 2/((p:ℚ)-1) ≤ 2/((q:ℚ)-1) := by
-  have hq' : (2:ℚ) ≤ q := by exact_mod_cast hq
-  have hp' : 2*(q:ℚ) ≤ p+1 := by exact_mod_cast hp
-  have h₁ : (0:ℚ) < q-1 := by linarith
-  have h₂ : (0:ℚ) < p-1 := by linarith
-  have left : 1/(q:ℚ) ≤ 1/((q:ℚ)-1) :=
-    (div_le_div_iff₀ (by linarith) h₁).mpr (by linarith)
-  have right : 2/((p:ℚ)-1) ≤ 1/((q:ℚ)-1) :=
-    (div_le_div_iff₀ h₂ h₁).mpr (by linarith)
-  linarith [show 2/((q:ℚ)-1) = 1/((q:ℚ)-1)+1/((q:ℚ)-1) by ring]
 
 /-- A rational alternative to exponentiating a bound on the sum of the reciprocals. -/
 theorem product_times_one_sub_sum (P : Finset ℕ) (w : ℕ → ℚ)
@@ -1692,7 +1675,6 @@ def up (n d : ℕ) : ℕ := (n*unit+d-1)/d
 -- Numerical value of 300!, used to avoid recomputing the factorial at every node.
 def wheel : ℕ := 306057512216440636035370461297268629388588804173576999416776741259476533176716867465515291422477573349939147888701726368864263907759003154226842927906974559841225476930271954604008012215776252176854255965356903506788725264321896264299365204576448830388909753943489625436053225980776521270822437639449120128678675368305712293681943649956460498166450227716500185176546469340112226034729724066333258583506870150169794168850353752137554910289126407157154830282284937952636580145235233156936482233436799254594095276820608062232812387383880817049600000000000000000000000000000000000000000000000000000000000000000000000000
 
-set_option maxRecDepth 50000 in
 theorem wheel_eq : wheel = Nat.factorial 300 := by decide
 
 def eligible (p : ℕ) : Bool := Nat.gcd p wheel == 1
@@ -1733,207 +1715,74 @@ private theorem allTree_point (d a z : ℕ) (lo : a ≤ z) (hi : z < a+2^d)
     · exact ih a lo small h.1
     · exact ih (a+2^d) (by omega) (by omega) h.2
 
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block0 : allTree 10 0 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block1 : allTree 10 1024 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block2 : allTree 10 2048 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block3 : allTree 10 3072 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block4 : allTree 10 4096 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block5 : allTree 10 5120 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block6 : allTree 10 6144 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block7 : allTree 10 7168 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block8 : allTree 10 8192 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block9 : allTree 10 9216 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block10 : allTree 10 10240 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block11 : allTree 10 11264 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block12 : allTree 10 12288 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block13 : allTree 10 13312 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block14 : allTree 10 14336 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block15 : allTree 10 15360 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block16 : allTree 10 16384 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block17 : allTree 10 17408 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block18 : allTree 10 18432 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block19 : allTree 10 19456 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block20 : allTree 10 20480 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block21 : allTree 10 21504 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block22 : allTree 10 22528 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block23 : allTree 10 23552 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block24 : allTree 10 24576 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block25 : allTree 10 25600 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block26 : allTree 10 26624 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block27 : allTree 10 27648 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block28 : allTree 10 28672 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block29 : allTree 10 29696 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block30 : allTree 10 30720 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block31 : allTree 10 31744 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block32 : allTree 10 32768 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block33 : allTree 10 33792 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block34 : allTree 10 34816 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block35 : allTree 10 35840 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block36 : allTree 10 36864 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block37 : allTree 10 37888 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block38 : allTree 10 38912 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block39 : allTree 10 39936 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block40 : allTree 10 40960 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block41 : allTree 10 41984 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block42 : allTree 10 43008 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block43 : allTree 10 44032 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block44 : allTree 10 45056 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block45 : allTree 10 46080 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block46 : allTree 10 47104 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block47 : allTree 10 48128 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block48 : allTree 10 49152 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block49 : allTree 10 50176 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block50 : allTree 10 51200 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block51 : allTree 10 52224 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block52 : allTree 10 53248 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block53 : allTree 10 54272 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block54 : allTree 10 55296 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block55 : allTree 10 56320 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block56 : allTree 10 57344 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block57 : allTree 10 58368 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block58 : allTree 10 59392 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block59 : allTree 10 60416 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block60 : allTree 10 61440 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block61 : allTree 10 62464 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block62 : allTree 10 63488 = true := by decide
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem block63 : allTree 10 64512 = true := by decide
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 private theorem verify : allTree 16 0 = true :=
   Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block0,block1⟩,Bool.and_eq_true_iff.mpr ⟨block2,block3⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block4,block5⟩,Bool.and_eq_true_iff.mpr ⟨block6,block7⟩⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block8,block9⟩,Bool.and_eq_true_iff.mpr ⟨block10,block11⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block12,block13⟩,Bool.and_eq_true_iff.mpr ⟨block14,block15⟩⟩⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block16,block17⟩,Bool.and_eq_true_iff.mpr ⟨block18,block19⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block20,block21⟩,Bool.and_eq_true_iff.mpr ⟨block22,block23⟩⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block24,block25⟩,Bool.and_eq_true_iff.mpr ⟨block26,block27⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block28,block29⟩,Bool.and_eq_true_iff.mpr ⟨block30,block31⟩⟩⟩⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block32,block33⟩,Bool.and_eq_true_iff.mpr ⟨block34,block35⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block36,block37⟩,Bool.and_eq_true_iff.mpr ⟨block38,block39⟩⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block40,block41⟩,Bool.and_eq_true_iff.mpr ⟨block42,block43⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block44,block45⟩,Bool.and_eq_true_iff.mpr ⟨block46,block47⟩⟩⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block48,block49⟩,Bool.and_eq_true_iff.mpr ⟨block50,block51⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block52,block53⟩,Bool.and_eq_true_iff.mpr ⟨block54,block55⟩⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block56,block57⟩,Bool.and_eq_true_iff.mpr ⟨block58,block59⟩⟩,Bool.and_eq_true_iff.mpr ⟨Bool.and_eq_true_iff.mpr ⟨block60,block61⟩,Bool.and_eq_true_iff.mpr ⟨block62,block63⟩⟩⟩⟩⟩⟩
 
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
 /-- All wheel survivors in the indicated interval obey both integer envelopes. -/
 theorem table {z : ℕ} (lo : 5700 ≤ z) (hi : z ≤ 60000) (valid : eligible z = true) :
     singleN z ≤ 168000000 ∧ (8*z)*singleN z ≤ 9*unit + (8*z)*3500000 := by
@@ -1942,10 +1791,6 @@ theorem table {z : ℕ} (lo : 5700 ≤ z) (hi : z ≤ 60000) (valid : eligible z
   have h₁ : ¬z < 5700 := by omega
   have h₂ : ¬60000 < z := by omega
   simpa [point,h₁,h₂,valid] using h
-
-set_option maxRecDepth 50000 in
-set_option maxHeartbeats 16000000 in
-theorem known : singleN 114689 ≤ 17030 := by decide
 
 end SingleHeads49169
 
@@ -2215,7 +2060,6 @@ theorem group_by_base (H S : Finset ℕ)
     rw [sum_image (f:=fun u => bound eligible 4 (2^u*z-1)) inject]
     exact sum_congr rfl (fun p hp => (congrArg (bound eligible 4) (original hp)).symm)
 
-
 end SingleFiber49169
 
 namespace SingleFiber54310H1
@@ -2245,25 +2089,21 @@ private instance (s k : ℕ) (c d : ℚ) : Decidable (enough s k c d) := by unfo
 
 private theorem rowsA : ∀ s ∈ range 21, 4 ≤ s → enough s 4 (2836/1000000000+3*(134/1000000000)) (81373/1000000000) := by decide +kernel
 
-set_option maxRecDepth 50000 in
 private theorem markedA : (∑ z∈A, (singleN z:ℚ)/(unit:ℚ)) ≤ 2836/1000000000 ∧
     81373/1000000000 ≤ ∑ z∈A, 1/(z:ℚ) := by decide +kernel
 
 private theorem rowsB : ∀ s ∈ range 21, 7 ≤ s → enough s 7 (28/1000000000+5*(134/1000000000)) (13612/1000000000) := by decide +kernel
 
-set_option maxRecDepth 50000 in
 private theorem markedB : (∑ z∈B, (singleN z:ℚ)/(unit:ℚ)) ≤ 28/1000000000 ∧
     13612/1000000000 ≤ ∑ z∈B, 1/(z:ℚ) := by decide +kernel
 
 private theorem rowsC : ∀ s ∈ range 21, 7 ≤ s → enough s 7 (1606/1000000000+6*(134/1000000000)) (10500/1000000000) := by decide +kernel
 
-set_option maxRecDepth 50000 in
 private theorem markedC : (∑ z∈C, (singleN z:ℚ)/(unit:ℚ)) ≤ 1606/1000000000 ∧
     10500/1000000000 ≤ ∑ z∈C, 1/(z:ℚ) := by decide +kernel
 
 private theorem rowsD : ∀ s ∈ range 21, 8 ≤ s → enough s 8 (5232/1000000000+7*(134/1000000000)) (9864/1000000000) := by decide +kernel
 
-set_option maxRecDepth 50000 in
 private theorem markedD : (∑ z∈D, (singleN z:ℚ)/(unit:ℚ)) ≤ 5232/1000000000 ∧
     9864/1000000000 ≤ ∑ z∈D, 1/(z:ℚ) := by decide +kernel
 
@@ -2567,7 +2407,6 @@ theorem binary_budget (a : ℕ) (ha : 32 ≤ a) : 1/(2:ℚ)^a ≤ 1/1000000000 :
   norm_num at h
   linarith
 
-
 /-- Products of words, allowing repeated use of the same prime. -/
 def wordProducts (S : Finset ℕ) : ℕ → Finset ℕ
   | 0 => {1}
@@ -2667,7 +2506,6 @@ theorem single_fibre (S B : Finset ℕ) (u j : ℕ) (m : ℕ → ℕ)
       dsimp [D]
       rw [one_div_pow, ← word_budget k hk (j+2)]
       ring
-
 
 /-- Complete mixed-head charge, with the factorization of each head supplied as a word
 in S. The exponents passed to this lemma have been shifted by 1 and 2, respectively. -/
@@ -2777,46 +2615,10 @@ theorem reciprocal_sum (S : Finset ℕ) (hsize : ∀ z ∈ S, S.card + 3 ≤ z)
   apply (le_div_iff₀ (show 0 < 2097 * (k+3) by linarith)).mpr
   linarith
 
-theorem floor5700 (S : Finset ℕ) (hk : 8 ≤ S.card) (hsize : ∀ z ∈ S, S.card + 3 ≤ z)
-    (hthin : ∏ z ∈ S, (((z:ℚ)+1)/(z-2-(S.card:ℚ))) ≤ 2101/2097) :
-    ∀ z ∈ S, 5700 ≤ z := by
-  have hk' : (8:ℚ) ≤ S.card := by exact_mod_cast hk
-  have hsum := reciprocal_sum S hsize hthin
-  intro z hz
-  have zl : (0:ℚ) < z := by
-    have h : (S.card:ℚ)+3 ≤ z := by exact_mod_cast hsize z hz
-    linarith
-  have hterm : 1/(z:ℚ) ≤ ∑ i ∈ S, 1/(i:ℚ) :=
-    single_le_sum (f := fun i : ℕ => 1/(i:ℚ)) (fun i _ => by positivity) hz
-  have hcap : 1/(z:ℚ) ≤ 4/(2097*((S.card:ℚ)+3)) := hterm.trans hsum
-  rw [div_le_div_iff₀ zl (by positivity)] at hcap
-  have hf : (5700:ℚ) ≤ z := by linarith
-  exact_mod_cast hf
-
 end Thin49169
 
 namespace SmallSupport54310H3
 open Finset
-
-theorem floor_of_markers (S K : Finset ℕ) (hK : K ⊆ S) (hk : 4 ≤ S.card)
-    (hpos : ∀ z∈S, 0<z) (floorK : ∀ z∈K, 5700 ≤ z)
-    (known : (117/1000000 : ℚ) ≤ ∑ z∈K, 1/(z:ℚ))
-    (thin : (∑ z∈S, 1/(z:ℚ)) ≤ 4/(2097*((S.card:ℚ)+3))) :
-    ∀ z∈S, 5700 ≤ z := by
-  intro z hz
-  by_cases member : z ∈ K
-  · exact floorK z member
-  · have hm : z∈S\K := mem_sdiff.mpr ⟨hz,member⟩
-    have H : 1/(z:ℚ) ≤ ∑ p∈S\K, 1/(p:ℚ) :=
-      single_le_sum (f:=fun p : ℕ => 1/(p:ℚ)) (fun p _ => by positivity) hm
-    have partition := sum_sdiff (f:=fun p : ℕ => 1/(p:ℚ)) hK
-    have hs : (4:ℚ) ≤ S.card := by exact_mod_cast hk
-    have budget : (4:ℚ)/(2097*((S.card:ℚ)+3)) ≤ 4/(2097*7) :=
-      div_le_div_of_nonneg_left (by norm_num) (by norm_num) (by linarith)
-    have inv : 1/(z:ℚ) ≤ 1/5700 := by linarith only [H,partition,known,thin,budget]
-    have pos : 0 < (z:ℚ) := by exact_mod_cast hpos z hz
-    rw [div_le_div_iff₀ pos (by norm_num)] at inv
-    exact_mod_cast (show (5700:ℚ) ≤ z by linarith)
 
 theorem small_repeated (S : Finset ℕ) (floor : ∀ z∈S, 5700≤z)
     (large : ∀ z∈S, 600*S.card ≤ z) :

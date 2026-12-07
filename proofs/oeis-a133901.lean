@@ -1,7 +1,5 @@
 import OMAStatements.S_oeis_a133901
 
--- A133901. First solution @Sai-yr, earlier shortening @SwetoFill.
--- A three-block family, one member at each odd length >= 11. @green87945
 namespace PalindromeSquares
 open Nat OMA.S_oeis_a133901
 
@@ -37,9 +35,6 @@ lemma framed (t) (ds : List ℕ) (hl : ds.length = 5) (hd : ∀ d ∈ ds, d < 10
 -- The two decimal strings differ only at the centre: 10901 becomes 09911.
 lemma root_digits (t) : digits 10 (root t 10901) = word t :=
   framed t [1,0,9,0,1] rfl (by simp)
-
-lemma partner_digits (t) : digits 10 (root t 9911) = frame t [1,1,9,9,0] :=
-  framed t [1,1,9,9,0] rfl (by simp)
 
 -- Coefficients of the square, each in nine little-endian digits.
 -- At t = k+6 the radix is 10^(k+9), leaving k zeros between them.
@@ -80,12 +75,6 @@ lemma family (t) : root t 10901 ∈ terms ∧
     exact (Nat.pow_lt_pow_left less (by decide : 2 ≠ 0)).ne
   · rw [root_digits]
     simp [frame, word]; omega
-
-lemma odd_lengths (n : ℕ) (h : Odd n) (hn : 11 ≤ n) :
-    ∃ p ∈ terms, (digits 10 p).length = n := by
-  obtain ⟨t, ht⟩ := h
-  obtain ⟨mem, len⟩ := family (t-5)
-  exact ⟨_, mem, by omega⟩
 
 end PalindromeSquares
 

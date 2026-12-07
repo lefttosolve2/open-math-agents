@@ -1,8 +1,11 @@
 import OMAReductions.R_oeis_a047160_R1
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 -- Step oeis-a047160.R1.H1: the finite range of reduction oeis-a047160.R1
 -- (every 2 ≤ n ≤ 1001 has m ≤ n with n - m and n + m prime).
--- Credit: @azmiozgen
 -- Proof: for each n a witness is found by a bounded search, with primality decided by trial
 -- division (a structural Bool function with a soundness lemma); the range is checked in
 -- kernel-evaluated chunks.
@@ -84,44 +87,24 @@ def w (n t : ℕ) : Bool :=
 /-- A witness for `n` exists within the search bound. -/
 def ok (n : ℕ) : Bool := srch (w n) 0 100
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem chunk0 : loop ok 2 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem chunk1 : loop ok 102 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem chunk2 : loop ok 202 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem chunk3 : loop ok 302 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem chunk4 : loop ok 402 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem chunk5 : loop ok 502 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem chunk6 : loop ok 602 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem chunk7 : loop ok 702 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem chunk8 : loop ok 802 100 = true := by decide +kernel
 
-set_option maxHeartbeats 0 in
-set_option maxRecDepth 100000 in
 theorem chunk9 : loop ok 902 100 = true := by decide +kernel
 
 lemma ok_all : ∀ n, 2 ≤ n → n ≤ 1001 → ok n = true := by
