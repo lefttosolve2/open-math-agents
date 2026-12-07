@@ -1,4 +1,5 @@
 import OMAReductions.R_oeis_a395008_R1
+open Nat
 
 /-!
 Step H1 of reduction oeis-a395008.R1 (OEIS A395008, records for the minimum spread of
@@ -25,7 +26,7 @@ def stp (st : ℕ × Array ℕ) (k : ℕ) : ℕ × Array ℕ :=
 /-- The loop state after processing `1, ..., b`. -/
 def F (b : ℕ) : ℕ × Array ℕ := (List.range' 1 b).foldl stp (0, #[])
 
-theorem records_eq (b : ℕ) : recordsThrough b = (F b).2 := by
+lemma records_eq (b : ℕ) : recordsThrough b = (F b).2 := by
   unfold recordsThrough
   simp
   show _ = (List.foldl stp (0, #[]) (List.range' 1 b)).2
@@ -42,12 +43,12 @@ theorem records_eq (b : ℕ) : recordsThrough b = (F b).2 := by
       · simpa [stp, hs, hlt] using ih (s, init.2.push a)
       · simpa [stp, hs, hlt] using ih init
 
-theorem F_succ (b : ℕ) : F (b + 1) = stp (F b) (b + 1) := by
+lemma F_succ (b : ℕ) : F (b + 1) = stp (F b) (b + 1) := by
   unfold F
   rw [List.range'_1_concat, List.foldl_append]
   simp [Nat.add_comm]
 
-theorem mem_stp {st : ℕ × Array ℕ} {k x : ℕ} (h : x ∈ (stp st k).2) : x ∈ st.2 ∨ x = k := by
+lemma mem_stp {st : ℕ × Array ℕ} {k x : ℕ} (h : x ∈ (stp st k).2) : x ∈ st.2 ∨ x = k := by
   unfold stp at h
   split at h
   · split at h
@@ -55,7 +56,7 @@ theorem mem_stp {st : ℕ × Array ℕ} {k x : ℕ} (h : x ∈ (stp st k).2) : x
     · exact Or.inl h
   · exact Or.inl h
 
-theorem mem_stp_of_mem {st : ℕ × Array ℕ} {k x : ℕ} (h : x ∈ st.2) : x ∈ (stp st k).2 := by
+lemma mem_stp_of_mem {st : ℕ × Array ℕ} {k x : ℕ} (h : x ∈ st.2) : x ∈ (stp st k).2 := by
   unfold stp
   split
   · split
@@ -63,17 +64,7 @@ theorem mem_stp_of_mem {st : ℕ × Array ℕ} {k x : ℕ} (h : x ∈ st.2) : x 
     · exact h
   · exact h
 
-theorem le_of_mem_F (b : ℕ) : ∀ x ∈ (F b).2, x ≤ b := by
-  induction b with
-  | zero => intro x hx; simp [F] at hx
-  | succ b ih =>
-    intro x hx
-    rw [F_succ] at hx
-    rcases mem_stp hx with h | h
-    · exact Nat.le_succ_of_le (ih x h)
-    · omega
-
-theorem mem_F_iff {k b : ℕ} (hkb : k ≤ b) : k ∈ (F b).2 ↔ k ∈ (F k).2 := by
+lemma mem_F_iff {k b : ℕ} (hkb : k ≤ b) : k ∈ (F b).2 ↔ k ∈ (F k).2 := by
   induction b, hkb using Nat.le_induction with
   | base => rfl
   | succ b hkb ih =>
@@ -85,72 +76,72 @@ theorem mem_F_iff {k b : ℕ} (hkb : k ≤ b) : k ∈ (F b).2 ↔ k ∈ (F k).2 
       · omega
     · exact mem_stp_of_mem
 
-theorem chunk1 :
+lemma chunk1 :
     (List.range' 1 80).foldl stp (0, #[]) =
     (8, #[1, 4, 10, 16, 37, 58, 64]) := by
   decide +kernel
 
-theorem chunk2 :
+lemma chunk2 :
     (List.range' 81 60).foldl stp (8, #[1, 4, 10, 16, 37, 58, 64]) =
     (9, #[1, 4, 10, 16, 37, 58, 64, 130]) := by
   decide +kernel
 
-theorem chunk3 :
+lemma chunk3 :
     (List.range' 141 50).foldl stp (9, #[1, 4, 10, 16, 37, 58, 64, 130]) =
     (12, #[1, 4, 10, 16, 37, 58, 64, 130, 148]) := by
   decide +kernel
 
-theorem chunk4 :
+lemma chunk4 :
     (List.range' 191 40).foldl stp (12, #[1, 4, 10, 16, 37, 58, 64, 130, 148]) =
     (12, #[1, 4, 10, 16, 37, 58, 64, 130, 148]) := by
   decide +kernel
 
-theorem chunk5 :
+lemma chunk5 :
     (List.range' 231 35).foldl stp (12, #[1, 4, 10, 16, 37, 58, 64, 130, 148]) =
     (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) := by
   decide +kernel
 
-theorem chunk6 :
+lemma chunk6 :
     (List.range' 266 30).foldl stp (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) =
     (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) := by
   decide +kernel
 
-theorem chunk7 :
+lemma chunk7 :
     (List.range' 296 30).foldl stp (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) =
     (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) := by
   decide +kernel
 
-theorem chunk8 :
+lemma chunk8 :
     (List.range' 326 25).foldl stp (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) =
     (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) := by
   decide +kernel
 
-theorem chunk9 :
+lemma chunk9 :
     (List.range' 351 25).foldl stp (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) =
     (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) := by
   decide +kernel
 
-theorem chunk10 :
+lemma chunk10 :
     (List.range' 376 20).foldl stp (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) =
     (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) := by
   decide +kernel
 
-theorem chunk11 :
+lemma chunk11 :
     (List.range' 396 20).foldl stp (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) =
     (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) := by
   decide +kernel
 
-theorem chunk12 :
+lemma chunk12 :
     (List.range' 416 15).foldl stp (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) =
     (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) := by
   decide +kernel
 
-theorem chunk13 :
+lemma chunk13 :
     (List.range' 431 15).foldl stp (16, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256]) =
     (17, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256, 445]) := by
   decide +kernel
 
-theorem range_split : List.range' 1 445 = List.range' 1 80 ++
+lemma range_split : List.range' 1 445 = List.range' 1 80 ++
     (List.range' 81 60 ++
     (List.range' 141 50 ++
     (List.range' 191 40 ++
@@ -165,7 +156,7 @@ theorem range_split : List.range' 1 445 = List.range' 1 80 ++
     (List.range' 431 15)))))))))))) := by
   decide +kernel
 
-theorem F_445 : F 445 = (17, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256, 445]) := by
+lemma F_445 : F 445 = (17, #[1, 4, 10, 16, 37, 58, 64, 130, 148, 232, 256, 445]) := by
   unfold F
   rw [range_split]
   simp only [List.foldl_append]
