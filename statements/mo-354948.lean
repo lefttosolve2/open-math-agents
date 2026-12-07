@@ -17,7 +17,7 @@ theorem main :
 MeasureTheory.MemLp forcing 2 μ ∧ HasCompactSupport forcing ∧
 ¬ ∃ ut ux : Plane → ℝ,
   MeasureTheory.MemLp ut 2 μ ∧ MeasureTheory.MemLp ux 2 μ ∧
-  ∀ φ : Plane → ℝ, ContDiff ℝ ⊤ φ → HasCompactSupport φ →
+  ∀ φ : Plane → ℝ, ContDiff ℝ (↑(⊤ : ℕ∞)) φ → HasCompactSupport φ →
     tsupport φ ⊆ Domain →
     (∫ z, coeff z * (-ut z * (fderiv ℝ φ z) (1,0) +
                                   ux z * (fderiv ℝ φ z) (0,1)) + forcing z * φ z ∂μ) = 0 := by
