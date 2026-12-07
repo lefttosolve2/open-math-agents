@@ -26,16 +26,14 @@ private noncomputable def spike (r : ℝ) (hr : 0 < r) (y : ℝ) : ℂ :=
 
 private theorem spike_smooth (r : ℝ) (hr : 0 < r) :
     ContDiff ℝ (⊤ : ℕ∞) (spike r hr) := by
-  simpa [spike, Function.comp_def] using
+  change ContDiff ℝ (⊤ : ℕ∞) (Complex.ofRealCLM ∘ fun y => bump r hr y / r)
+  exact
     Complex.ofRealCLM.contDiff.comp ((bump r hr).contDiff.div_const r)
 
 private theorem spike_compact (r : ℝ) (hr : 0 < r) :
     HasCompactSupport (spike r hr) := by
-  have hsub : Function.support (spike r hr) ⊆ Function.support (bump r hr) := by
-    intro y hy hz
-    exact hy (by simp [spike, hz])
-  exact (bump r hr).hasCompactSupport.of_isClosed_subset isClosed_closure
-    (closure_mono hsub)
+  exact (bump r hr).hasCompactSupport.comp_left (g := fun x : ℝ => ((x / r : ℝ) : ℂ))
+    (by simp)
 
 private theorem bump_eq_zero {r y : ℝ} (hr : 0 < r) (hy : y ∉ Icc (-r) r) :
     bump r hr y = 0 := by
@@ -59,21 +57,22 @@ private theorem hilbert_eq_integral {r x : ℝ} (hr : 0 < r) (hr' : r < 1)
   apply tendsto_const_nhds.congr'
   filter_upwards [show ∀ᶠ ε : ℝ in 𝓝[>] (0 : ℝ), ε < 1 from
     nhdsWithin_le_nhds (gt_mem_nhds (by norm_num : (0 : ℝ) < 1))] with ε hε
-  rw [← integral_indicator (measurableSet_lt measurable_const (by fun_prop))]
-  apply integral_congr_ae
-  filter_upwards with y
-  by_cases hy : y ∈ Icc (-r) r
-  · have hxy : ε < |x - y| := by
-      rw [abs_of_pos (by linarith [hx.1, hy.2])]
-      linarith [hx.1, hy.2]
-    simp [hxy]
-  · simp [spike, bump_eq_zero hr hy]
+  symm
+  apply setIntegral_eq_integral_of_forall_compl_eq_zero
+  intro y hy
+  have hy' : y ∉ Icc (-r) r := by
+    intro h
+    apply hy
+    change ε < |x - y|
+    rw [abs_of_pos (by linarith [hx.1, h.2])]
+    linarith [hx.1, h.2]
+  simp [spike, bump_eq_zero hr hy']
 
 private theorem output_pointwise {r x : ℝ} (hr : 0 < r) (hr' : r < 1)
     (hx : x ∈ Icc (2 : ℝ) 3) :
     1 / (4 * Real.pi) ≤ ‖S_mo_262378.hilbertTransform (spike r hr) x‖ := by
   let μ := volume.restrict (Icc (-r) r)
-  letI : IsFiniteMeasure μ := ⟨by simp [μ, Real.volume_Icc]⟩
+  let : IsFiniteMeasure μ := ⟨by simp [μ, Real.volume_Icc]⟩
   let g : ℝ → ℂ := fun y => spike r hr y / (Complex.I * Real.pi * (x - y))
   have hcont : ContinuousOn g (Icc (-r) r) := by
     refine (spike_smooth r hr).continuous.continuousOn.div (by fun_prop) ?_
@@ -83,12 +82,10 @@ private theorem output_pointwise {r x : ℝ} (hr : 0 < r) (hr' : r < 1)
       (by exact_mod_cast hxy.ne')
   have hg : Integrable g μ := hcont.integrableOn_compact isCompact_Icc
   have hrestrict : (∫ y, g y) = ∫ y, g y ∂μ := by
-    rw [← integral_indicator measurableSet_Icc]
-    apply integral_congr_ae
-    filter_upwards with y
-    by_cases hy : y ∈ Icc (-r) r
-    · simp [hy]
-    · simp [hy, g, spike, bump_eq_zero hr hy]
+    symm
+    apply setIntegral_eq_integral_of_forall_compl_eq_zero
+    intro y hy
+    simp [g, spike, bump_eq_zero hr hy]
   let k : ℝ := 1 / (4 * Real.pi * r)
   let f : ℝ → ℝ := (Icc (-(r/2)) (r/2)).indicator (fun _ => k)
   have hf : Integrable f μ := by
@@ -101,7 +98,6 @@ private theorem output_pointwise {r x : ℝ} (hr : 0 < r) (hr' : r < 1)
         Complex.I * ((Real.pi * (x - y) : ℝ) : ℂ) by push_cast; ring]
     simp [Complex.div_im, Complex.normSq_apply]
     field_simp [Real.pi_ne_zero, hxy.ne']
-    <;> ring
   have hmono : ∀ᵐ y ∂μ, f y ≤ -(g y).im := by
     filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Icc] with y hy
     rw [him y hy]
@@ -126,22 +122,25 @@ private theorem output_pointwise {r x : ℝ} (hr : 0 < r) (hr' : r < 1)
     rw [setIntegral_const]
     simp only [measureReal_def, Real.volume_Icc, smul_eq_mul]
     rw [show r / 2 - -(r / 2) = r by ring, ENNReal.toReal_ofReal hr.le]
+    dsimp [k]
     field_simp
   rw [hilbert_eq_integral hr hr' hx, hrestrict, ← hmass]
   have hb := integral_mono_ae hf (Complex.imCLM.integrable_comp hg).neg hmono
-  rw [integral_neg, integral_im hg] at hb
+  change (∫ y, f y ∂μ) ≤ (∫ y, -(g y).im ∂μ) at hb
+  have hIm : (∫ y, (g y).im ∂μ) = (∫ y, g y ∂μ).im :=
+    Complex.imCLM.integral_comp_comm hg
+  rw [integral_neg, hIm] at hb
   exact hb.trans ((neg_le_abs _).trans (Complex.abs_im_le_norm _))
 
 private theorem input_bound {r : ℝ} (hr : 0 < r) {p : ℝ≥0∞}
     (hp : 0 < p) (hp₁ : p < 1) :
     eLpNorm (spike r hr) p volume ≤
       ENNReal.ofReal ((2 : ℝ) ^ (1 / p.toReal) * r ^ (1 / p.toReal - 1)) := by
-  have hp∞ : p ≠ ⊤ := ne_of_lt (hp₁.trans (by simp))
-  have hpR : 0 < p.toReal := ENNReal.toReal_pos hp.ne' hp∞
+  have hpR : 0 < p.toReal := ENNReal.toReal_pos hp.ne' hp₁.ne_top
   let s := Icc (-r) r
   let b : ℝ → ℂ := s.indicator (fun _ => ((1 / r : ℝ) : ℂ))
   have hm : eLpNorm (spike r hr) p volume ≤ eLpNorm b p volume := by
-    apply eLpNorm_mono
+    apply eLpNorm_mono <;> try exact (spike_smooth r hr).continuous.aestronglyMeasurable
     intro y
     by_cases hy : y ∈ s
     · simp only [spike, b, indicator_of_mem hy, Complex.norm_real, Real.norm_eq_abs]
@@ -151,7 +150,7 @@ private theorem input_bound {r : ℝ} (hr : 0 < r) {p : ℝ≥0∞}
     · simp [b, s, hy, spike, bump_eq_zero hr hy]
   refine hm.trans_eq ?_
   rw [show b = s.indicator (fun _ : ℝ => ((1 / r : ℝ) : ℂ)) by rfl,
-    eLpNorm_indicator_const measurableSet_Icc hp.ne' hp∞]
+    eLpNorm_indicator_const (s := s) (by first | exact measurableSet_Icc | exact measurableSet_Icc.nullMeasurableSet) hp.ne' hp₁.ne_top]
   simp only [s, Real.volume_Icc, sub_neg_eq_add, ← ofReal_norm, Complex.norm_real, Real.norm_eq_abs,
     abs_of_nonneg (by positivity : 0 ≤ 1 / r)]
   rw [ENNReal.ofReal_rpow_of_nonneg (by positivity : 0 ≤ r+r) (by positivity),
@@ -169,12 +168,14 @@ private theorem output_bound {r : ℝ} (hr : 0 < r) (hr' : r < 1) {q : ℝ≥0�
   calc
     _ = eLpNorm b q volume := by
       dsimp [b]
-      rw [eLpNorm_indicator_const measurableSet_Icc hq.ne'
-        (ne_of_lt (hq₁.trans (by simp)))]
+      rw [eLpNorm_indicator_const (s := Icc (2 : ℝ) 3)
+        (by first | exact measurableSet_Icc | exact measurableSet_Icc.nullMeasurableSet) hq.ne'
+        hq₁.ne_top]
       norm_num [Real.volume_Icc, ← ofReal_norm,
         abs_of_nonneg (by positivity : 0 ≤ 1 / (4 * Real.pi))]
     _ ≤ _ := by
-      apply eLpNorm_mono
+      apply eLpNorm_mono <;> try exact (show Measurable b from
+        measurable_const.indicator measurableSet_Icc).aestronglyMeasurable
       intro x
       by_cases hx : x ∈ Icc (2 : ℝ) 3
       · simpa [b, hx, abs_of_nonneg (by positivity : 0 ≤ 1 / (4 * Real.pi))]
@@ -185,7 +186,7 @@ end HilbertSpike
 
 theorem solution : type_of% @OMA.S_mo_262378.main := by
   rintro ⟨p, q, C, hp, hp₁, hq, hq₁, hC, hbound⟩
-  have hpR : 0 < p.toReal := ENNReal.toReal_pos hp.ne' (ne_of_lt (hp₁.trans (by simp)))
+  have hpR : 0 < p.toReal := ENNReal.toReal_pos hp.ne' hp₁.ne_top
   have hpR₁ : p.toReal < 1 := by
     simpa using ENNReal.toReal_strict_mono (by simp : (1 : ℝ≥0∞) ≠ ⊤) hp₁
   have hexp : 0 < 1 / p.toReal - 1 := sub_pos.mpr ((lt_div_iff₀ hpR).mpr (by simpa))
@@ -195,7 +196,8 @@ theorem solution : type_of% @OMA.S_mo_262378.main := by
   have hlim : Tendsto (fun r : ℝ => A * r ^ (1 / p.toReal - 1)) (𝓝[>] 0) (𝓝 0) := by
     have hc : ContinuousAt (fun r : ℝ => r ^ (1 / p.toReal - 1)) 0 := by
       exact Real.continuousAt_rpow_const _ _ (Or.inr hexp.le)
-    simpa [Real.zero_rpow hexp.ne'] using
+    have hzero : (0 : ℝ) ^ (1 / p.toReal - 1) = 0 := Real.zero_rpow hexp.ne'
+    simpa only [hzero, mul_zero] using
       (tendsto_const_nhds.mul (hc.tendsto.mono_left nhdsWithin_le_nhds) :
         Tendsto (fun r : ℝ => A * r ^ (1 / p.toReal - 1)) (𝓝[>] 0)
           (𝓝 (A * (0 : ℝ) ^ (1 / p.toReal - 1))))
@@ -207,7 +209,7 @@ theorem solution : type_of% @OMA.S_mo_262378.main := by
   obtain ⟨r, hr, hr', hsmall⟩ := hevent.exists
   have h := (HilbertSpike.output_bound hr hr' hq hq₁).trans
     ((hbound _ (HilbertSpike.spike_smooth r hr) (HilbertSpike.spike_compact r hr)).trans
-      (mul_le_mul_left' (HilbertSpike.input_bound hr hp hp₁) C))
+      (mul_le_mul' (le_refl C) (HilbertSpike.input_bound hr hp hp₁)))
   change ENNReal.ofReal d ≤ C * _ at h
   rw [← ENNReal.ofReal_toReal hC.ne, ← ENNReal.ofReal_mul ENNReal.toReal_nonneg] at h
   have hpos : 0 ≤ A * r ^ (1 / p.toReal - 1) := by dsimp [A]; positivity
@@ -215,4 +217,5 @@ theorem solution : type_of% @OMA.S_mo_262378.main := by
     (by simpa [A, mul_assoc] using h))
 
 end OMA
+
 
