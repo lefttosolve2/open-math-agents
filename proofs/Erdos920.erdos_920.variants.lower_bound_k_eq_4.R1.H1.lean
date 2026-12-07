@@ -1,15 +1,6 @@
 import OMAReductions.R_Erdos920_erdos_920_variants_lower_bound_k_eq_4_R1
 import Mathlib
 
-
-
-
-
-
-
-
-
-
 open Finset
 
 noncomputable section
@@ -23,37 +14,9 @@ theorem IndepSetFree.comap {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph
   exact CliqueFree.comap
     (((Embedding.complEquiv (G := H) (H := G)).toFun f).isContained) h
 
-def Iso.compl {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β}
-    (e : G ≃g H) : Gᶜ ≃g Hᶜ where
-  toEquiv := e.toEquiv
-  map_rel_iff' := by
-    intro v w
-    by_cases hvw : v = w
-    · subst hvw
-      simp
-    · simpa [compl_adj, hvw, e.injective.ne_iff] using
-        not_congr (e.map_adj_iff (v := v) (w := w))
-
-theorem Iso.cliqueFree_iff {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β} {n : ℕ}
-    (e : G ≃g H) : G.CliqueFree n ↔ H.CliqueFree n := by
-  constructor
-  · intro h
-    exact CliqueFree.comap e.symm.toEmbedding.isContained h
-  · intro h
-    exact CliqueFree.comap e.toEmbedding.isContained h
-
-theorem Iso.indepSetFree_iff {α β : Type*} {G : SimpleGraph α} {H : SimpleGraph β} {n : ℕ}
-    (e : G ≃g H) : G.IndepSetFree n ↔ H.IndepSetFree n := by
-  simpa [indepSetFree_compl] using
-    (Iso.cliqueFree_iff (n := n) (e := Iso.compl e))
-
 end SimpleGraph
 
 namespace Ramsey
-
-
-
-
 
 def RamseyProperty (k l n : ℕ) : Prop :=
   ∀ G : SimpleGraph (Fin n), ¬ (G.CliqueFree k ∧ G.IndepSetFree l)
@@ -83,7 +46,6 @@ lemma ramseyProperty_mono {k l n m : ℕ} (hnm : n ≤ m) :
   have hif : (G.comap f).IndepSetFree l :=
     SimpleGraph.IndepSetFree.comap (SimpleGraph.Embedding.comap f G) hbad.2
   exact h (G.comap f) ⟨hcf, hif⟩
-
 
 theorem ramseyProperty_exists (k l : ℕ) : ∃ n, RamseyProperty k l n := by
   revert l
@@ -164,7 +126,6 @@ theorem ramseyProperty_exists (k l : ℕ) : ∃ n, RamseyProperty k l n := by
               exact hbad.2 _ ht''
             exact ramseyProperty_of_card (Gᶜ.card_neighborSet_eq_degree v) hprop H ⟨hcf, hif⟩
 
-
 def ramseyNumber (k l : ℕ) : ℕ :=
   by
     classical
@@ -174,10 +135,6 @@ lemma ramseyNumber_spec (k l : ℕ) : RamseyProperty k l (ramseyNumber k l) :=
   by
     classical
     exact Nat.find_spec (ramseyProperty_exists k l)
-
-lemma ramseyProperty_one_left (l : ℕ) : RamseyProperty 1 l 1 := by
-  intro G hbad
-  simpa [SimpleGraph.cliqueFree_one] using hbad.1
 
 lemma ramseyProperty_mono_vertices {k l n m : ℕ} (hnm : n ≤ m) :
     RamseyProperty k l n → RamseyProperty k l m := by
@@ -189,155 +146,9 @@ lemma ramseyProperty_mono_vertices {k l n m : ℕ} (hnm : n ≤ m) :
     SimpleGraph.IndepSetFree.comap (SimpleGraph.Embedding.comap f G) hbad.2
   exact h (G.comap f) ⟨hcf, hif⟩
 
-lemma ramseyNumber_le_of_property {k l n : ℕ} (hn : RamseyProperty k l n) :
-    ramseyNumber k l ≤ n := by
-  classical
-  exact Nat.find_min' (ramseyProperty_exists k l) hn
-
 lemma ramseyProperty_of_ramseyNumber_le {k l n : ℕ} (hn : ramseyNumber k l ≤ n) :
     RamseyProperty k l n :=
   ramseyProperty_mono_vertices hn (ramseyNumber_spec k l)
-
-lemma ramseyProperty_zero_right (k : ℕ) : RamseyProperty k 0 0 := by
-  intro G hbad
-  have hnil : G.IsNIndepSet 0 (∅ : Finset (Fin 0)) := by
-    simp [SimpleGraph.isNIndepSet_iff]
-  exact hbad.2 _ hnil
-
-lemma ramseyNumber_zero_right (k : ℕ) : ramseyNumber k 0 = 0 := by
-  exact le_antisymm (ramseyNumber_le_of_property (ramseyProperty_zero_right k)) (Nat.zero_le _)
-
-lemma ramseyNumber_pos {u m : ℕ} (hu : 1 ≤ u) (hm : 1 ≤ m) : 0 < ramseyNumber u m := by
-  by_contra hpos
-  have hz : ramseyNumber u m = 0 := Nat.eq_zero_of_not_pos hpos
-  have hprop : RamseyProperty u m 0 := by
-    simpa [hz] using ramseyNumber_spec u m
-  let G : SimpleGraph (Fin 0) := ⊥
-  have hcf : G.CliqueFree u := by
-    have hcard : Fintype.card (Fin 0) < u := by
-      simpa [Fintype.card_fin] using (Nat.succ_le_iff.mp hu)
-    exact SimpleGraph.cliqueFree_of_card_lt (G := G) hcard
-  have hif : G.IndepSetFree m := by
-    rw [← SimpleGraph.cliqueFree_compl]
-    have hcard : Fintype.card (Fin 0) < m := by
-      simpa [Fintype.card_fin] using (Nat.succ_le_iff.mp hm)
-    exact SimpleGraph.cliqueFree_of_card_lt (G := Gᶜ) hcard
-  exact hprop G ⟨hcf, hif⟩
-
-lemma ramseyProperty_one_right (k : ℕ) : RamseyProperty k 1 1 := by
-  intro G hbad
-  have hs : G.IsNIndepSet 1 (Finset.univ : Finset (Fin 1)) := by
-    refine ⟨?_, by simp⟩
-    simp [SimpleGraph.isIndepSet_iff]
-  exact hbad.2 _ hs
-
-lemma ramseyProperty_succ_succ_of_sum {k l m n : ℕ}
-    (hm : RamseyProperty k (l + 1) m)
-    (hn : RamseyProperty (k + 1) l n)
-    (hpos : 0 < m + n) :
-    RamseyProperty (k + 1) (l + 1) (m + n) := by
-  intro G hbad
-  classical
-  let v : Fin (m + n) := ⟨0, hpos⟩
-  by_cases hdeg : m ≤ G.degree v
-  · let H : SimpleGraph (G.neighborSet v) := G.induce (G.neighborSet v)
-    have hprop : RamseyProperty k (l + 1) (G.degree v) := ramseyProperty_mono hdeg hm
-    have hcf : H.CliqueFree k := by
-      intro t ht
-      let t' : Finset (Fin (m + n)) := Finset.map ⟨Subtype.val, Subtype.val_injective⟩ t
-      have htInd :
-          (((⊤ : SimpleGraph.Subgraph G).induce (G.neighborSet v)).coe).IsNClique k t := by
-        rw [← SimpleGraph.induce_eq_coe_induce_top]
-        exact ht
-      have ht' : G.IsNClique k t' := by
-        simpa [H, t'] using
-          (SimpleGraph.IsNClique.of_induce
-            (S := (⊤ : SimpleGraph.Subgraph G)) (F := G.neighborSet v) (cc := htInd))
-      have hvt : ∀ b ∈ t', G.Adj v b := by
-        intro b hb
-        rcases Finset.mem_map.mp hb with ⟨x, hx, rfl⟩
-        exact x.property
-      exact hbad.1 _ (ht'.insert hvt)
-    have hif : H.IndepSetFree (l + 1) := by
-      exact SimpleGraph.IndepSetFree.comap
-        (SimpleGraph.Embedding.induce (G := G) (s := G.neighborSet v)) hbad.2
-    exact ramseyProperty_of_card (G.card_neighborSet_eq_degree v) hprop H ⟨hcf, hif⟩
-  · let H : SimpleGraph (Gᶜ.neighborSet v) := G.induce (Gᶜ.neighborSet v)
-    have hcompdeg : n ≤ Gᶜ.degree v := by
-      rw [G.degree_compl (v := v), Fintype.card_fin]
-      omega
-    have hprop : RamseyProperty (k + 1) l (Gᶜ.degree v) := ramseyProperty_mono hcompdeg hn
-    have hcf : H.CliqueFree (k + 1) := by
-      exact hbad.1.comap
-        (SimpleGraph.Embedding.induce (G := G) (s := Gᶜ.neighborSet v)).isContained
-    have hif : H.IndepSetFree l := by
-      intro t ht
-      let t' : Finset (Fin (m + n)) := Finset.map ⟨Subtype.val, Subtype.val_injective⟩ t
-      have htInd :
-          (((⊤ : SimpleGraph.Subgraph G).induce
-            (Gᶜ.neighborSet v)).coe).IsNIndepSet l t := by
-        rw [← SimpleGraph.induce_eq_coe_induce_top]
-        exact ht
-      have ht' : G.IsNIndepSet l t' := by
-        simpa [H, t'] using
-          (SimpleGraph.isNIndepSet_induce
-            (G := G) (F := Gᶜ.neighborSet v) (s := t) (n := l)).1 htInd
-      have ht'compl : Gᶜ.IsNClique l t' := by
-        simpa using ht'
-      have hvt : ∀ b ∈ t', Gᶜ.Adj v b := by
-        intro b hb
-        rcases Finset.mem_map.mp hb with ⟨x, hx, rfl⟩
-        exact x.property
-      have ht'' : G.IsNIndepSet (l + 1) (insert v t') := by
-        simpa using ht'compl.insert hvt
-      exact hbad.2 _ ht''
-    exact ramseyProperty_of_card (Gᶜ.card_neighborSet_eq_degree v) hprop H ⟨hcf, hif⟩
-
-lemma ramseyNumber_recurrence (u m : ℕ) (hu : 1 ≤ u) :
-    ramseyNumber (u + 1) (m + 1) ≤ ramseyNumber u (m + 1) + ramseyNumber (u + 1) m := by
-  apply ramseyNumber_le_of_property
-  have hpos : 0 < ramseyNumber u (m + 1) + ramseyNumber (u + 1) m := by
-    exact Nat.add_pos_left (ramseyNumber_pos hu (by omega)) _
-  exact ramseyProperty_succ_succ_of_sum
-    (ramseyNumber_spec u (m + 1))
-    (ramseyNumber_spec (u + 1) m)
-    hpos
-
-lemma ramseyNumber_le_choose (u : ℕ) :
-    ∀ m, ramseyNumber (u + 1) m ≤ Nat.choose (u + m - 1) u := by
-  induction u with
-  | zero =>
-      intro m
-      cases m with
-      | zero =>
-          simp [ramseyNumber_zero_right]
-      | succ m =>
-          have hle : ramseyNumber 1 (m + 1) ≤ 1 := by
-            exact ramseyNumber_le_of_property (ramseyProperty_one_left (m + 1))
-          simpa using hle
-  | succ u ihu =>
-      intro m
-      induction m with
-      | zero =>
-          rw [ramseyNumber_zero_right]
-          simp
-      | succ m ihm =>
-          have hrec : ramseyNumber (u + 2) (m + 1) ≤
-              ramseyNumber (u + 1) (m + 1) + ramseyNumber (u + 2) m := by
-            exact ramseyNumber_recurrence (u + 1) m (by omega)
-          have hleft : ramseyNumber (u + 1) (m + 1) ≤ Nat.choose (u + m) u := by
-            simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using ihu (m + 1)
-          have hright : ramseyNumber (u + 2) m ≤ Nat.choose (u + m) (u + 1) := by
-            simpa [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm] using ihm
-          calc
-            ramseyNumber (u + 2) (m + 1)
-                ≤ ramseyNumber (u + 1) (m + 1) + ramseyNumber (u + 2) m := hrec
-            _ ≤ Nat.choose (u + m) u + Nat.choose (u + m) (u + 1) := by
-              exact Nat.add_le_add hleft hright
-            _ = Nat.choose (u + m + 1) (u + 1) := by
-              rw [Nat.choose_succ_succ' (u + m) u]
-            _ = Nat.choose (u + 1 + (m + 1) - 1) (u + 1) := by
-              simp [Nat.add_assoc, Nat.add_left_comm, Nat.add_comm]
 
 end Ramsey
 
@@ -360,7 +171,6 @@ lemma mem_upClosureIn {X : Finset α} {A : Finset (Finset α)} {T : Finset α} :
 noncomputable def bernoulliMass (X S : Finset α) (p : ℝ) : ℝ :=
   p ^ S.card * (1 - p) ^ (X.card - S.card)
 
-
 noncomputable def muP (X : Finset α) (U : Finset (Finset α)) (p : ℝ) : ℝ :=
   ∑ S ∈ X.powerset.filter (· ∈ U), bernoulliMass X S p
 
@@ -371,24 +181,7 @@ lemma bernoulliMass_nonneg {X S : Finset α} {p : ℝ}
   have : 0 ≤ 1 - p := by linarith
   positivity
 
-
-lemma muP_nonneg {X : Finset α} {U : Finset (Finset α)} {p : ℝ}
-    (h0 : 0 ≤ p) (h1 : p ≤ 1) : 0 ≤ muP X U p := by
-  refine Finset.sum_nonneg fun S _ => bernoulliMass_nonneg h0 h1
-
-
-lemma muP_mono_family {X : Finset α} {U V : Finset (Finset α)} {p : ℝ}
-    (h0 : 0 ≤ p) (h1 : p ≤ 1) (hUV : U ⊆ V) : muP X U p ≤ muP X V p := by
-  refine Finset.sum_le_sum_of_subset_of_nonneg ?_ ?_
-  · intro S hS
-    rcases Finset.mem_filter.mp hS with ⟨hSX, hSU⟩
-    exact Finset.mem_filter.mpr ⟨hSX, hUV hSU⟩
-  · intros
-    exact bernoulliMass_nonneg h0 h1
-
-
 omit [DecidableEq α] in
-
 
 lemma sum_bernoulliMass_eq_one (X : Finset α) {p : ℝ}
     (h : p + (1 - p) = 1) :
@@ -424,9 +217,6 @@ lemma sum_bernoulliMass_eq_one (X : Finset α) {p : ℝ}
     ring
   rw [hreshape, ← hbinom]
 
-
-
-
 lemma upClosureIn_singleton (X T₀ : Finset α) (hT₀ : T₀ ⊆ X) :
     upClosureIn X {T₀} =
       X.powerset.filter (fun T => T₀ ⊆ T) := by
@@ -441,8 +231,6 @@ lemma upClosureIn_singleton (X T₀ : Finset α) (hT₀ : T₀ ⊆ X) :
     rcases Finset.mem_filter.mp hT with ⟨hTX, hT₀T⟩
     exact mem_upClosureIn.mpr ⟨Finset.mem_powerset.mp hTX, T₀,
       Finset.mem_singleton.mpr rfl, hT₀T⟩
-
-
 
 theorem muP_upClosure_single (X T₀ : Finset α) (hT₀ : T₀ ⊆ X) {p : ℝ}
     (_h0 : 0 ≤ p) (_h1 : p ≤ 1) :
@@ -550,24 +338,10 @@ theorem muP_upClosure_single (X T₀ : Finset α) (hT₀ : T₀ ⊆ X) {p : ℝ}
     sum_bernoulliMass_eq_one (α := α) Y (p := p) (by ring)
   rw [this, mul_one]
 
-
 end
 
 end ParkPham
 end Erdos202
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 namespace Erdos920.Mixing
 
@@ -577,12 +351,9 @@ noncomputable section
 
 variable {V : Type*} [Fintype V]
 
-
 def restrictedDegree (R : V → V → Prop) [DecidableRel R]
     (B : Finset V) (x : V) : ℕ :=
   (B.filter (R x)).card
-
-
 
 def orderedEdges (R : V → V → Prop) [DecidableRel R]
     (A B : Finset V) : ℕ :=
@@ -610,14 +381,6 @@ lemma sum_restrictedDegree_univ
         exact ⟨(fun h ↦ hsymm h), (fun h ↦ hsymm h)⟩
       rw [heq, hdegree]
     _ = d * B.card := by simp [mul_comm]
-
-lemma orderedEdges_univ_left
-    (R : V → V → Prop) [DecidableRel R] (d : ℕ)
-    (hsymm : ∀ ⦃x y⦄, R x y → R y x)
-    (hdegree : ∀ x, (Finset.univ.filter (R x)).card = d)
-    (B : Finset V) :
-    orderedEdges R Finset.univ B = d * B.card := by
-  simpa [orderedEdges] using sum_restrictedDegree_univ R d hsymm hdegree B
 
 omit [Fintype V] in
 lemma restrictedDegree_sq
@@ -666,7 +429,6 @@ lemma sum_diagonal_offDiagonal [DecidableEq V] (B : Finset V) (d a : ℕ) :
       simp
       ring
 
-
 lemma sum_restrictedDegree_sq
     (R : V → V → Prop) [DecidableRel R] (d a : ℕ)
     (hsymm : ∀ ⦃x y⦄, R x y → R y x)
@@ -708,15 +470,10 @@ lemma sum_restrictedDegree_sq
     _ = d * B.card + a * B.card * (B.card - 1) :=
       sum_diagonal_offDiagonal B d a
 
-
-
-
 def scaledCenteredDegree (R : V → V → Prop) [DecidableRel R]
     (d : ℕ) (B : Finset V) (x : V) : ℝ :=
   (Fintype.card V : ℝ) * restrictedDegree R B x -
     (d : ℝ) * B.card
-
-
 
 lemma sum_scaledCenteredDegree
     (R : V → V → Prop) [DecidableRel R] (d : ℕ) (A B : Finset V) :
@@ -728,8 +485,6 @@ lemma sum_scaledCenteredDegree
     Finset.sum_sub_distrib, Finset.mul_sum]
   simp
   ring
-
-
 
 lemma orderedEdges_deviation_sq_le_card_mul_sum
     (R : V → V → Prop) [DecidableRel R] (d : ℕ) (A B : Finset V) :
@@ -746,9 +501,6 @@ lemma orderedEdges_deviation_sq_le_card_mul_sum
       (fun _ _ _ ↦ sq_nonneg _)
   rw [sum_scaledCenteredDegree] at hc
   exact hc.trans (mul_le_mul_of_nonneg_left hsub (Nat.cast_nonneg A.card))
-
-
-
 
 lemma sum_scaledCenteredDegree_sq
     (R : V → V → Prop) [DecidableRel R] (d a : ℕ)
@@ -795,26 +547,6 @@ lemma sum_scaledCenteredDegree_sq
       push_cast
       ring
 
-
-
-theorem orderedEdges_deviation_sq_le
-    (R : V → V → Prop) [DecidableRel R] (d a : ℕ)
-    (hsymm : ∀ ⦃x y⦄, R x y → R y x)
-    (hdegree : ∀ x, (Finset.univ.filter (R x)).card = d)
-    (hcommon : ∀ x y, x ≠ y →
-      (Finset.univ.filter fun z ↦ R x z ∧ R y z).card = a)
-    (A B : Finset V) :
-    ((Fintype.card V : ℝ) * orderedEdges R A B -
-        (d : ℝ) * A.card * B.card) ^ 2 ≤
-      (A.card : ℝ) *
-        ((Fintype.card V : ℝ) ^ 2 *
-            (d * B.card + a * B.card * (B.card - 1) : ℕ) -
-          (Fintype.card V : ℝ) * (d * B.card : ℕ) ^ 2) := by
-  rw [← sum_scaledCenteredDegree_sq R d a hsymm hdegree hcommon B]
-  exact orderedEdges_deviation_sq_le_card_mul_sum R d A B
-
-
-
 lemma parameter_identity [Nonempty V]
     (R : V → V → Prop) [DecidableRel R] (d a : ℕ)
     (hsymm : ∀ ⦃x y⦄, R x y → R y x)
@@ -833,8 +565,6 @@ lemma parameter_identity [Nonempty V]
       Fintype.card V * (d + a * (Fintype.card V - 1)) := by
     nlinarith
   exact Nat.eq_of_mul_eq_mul_left Fintype.card_pos hmul
-
-
 
 lemma sum_scaledCenteredDegree_sq_design [Nonempty V]
     (R : V → V → Prop) [DecidableRel R] (d a : ℕ)
@@ -856,8 +586,6 @@ lemma sum_scaledCenteredDegree_sq_design [Nonempty V]
         ((d + a * (Fintype.card V - 1) : ℕ) : ℝ) := congrArg _ hp
     push_cast [Nat.cast_sub hN, Nat.cast_sub hb] at hpR ⊢
     linear_combination -(Fintype.card V : ℝ) * (B.card : ℝ) ^ 2 * hpR
-
-
 
 theorem scaled_orderedEdges_deviation_sq_le [Nonempty V]
     (R : V → V → Prop) [DecidableRel R] (d a : ℕ)
@@ -885,7 +613,6 @@ theorem scaled_orderedEdges_deviation_sq_le [Nonempty V]
     _ ≤ (Fintype.card V : ℝ) ^ 2 * ((d : ℝ) - a) * A.card * B.card := by
       have := mul_le_mul_of_nonneg_left hgap hcoef
       nlinarith
-
 
 theorem orderedEdges_normalized_deviation_sq_le [Nonempty V]
     (R : V → V → Prop) [DecidableRel R] (d a : ℕ)
@@ -918,8 +645,6 @@ theorem orderedEdges_normalized_deviation_sq_le [Nonempty V]
   have hz := le_of_mul_le_mul_left hscaled (sq_pos_of_pos hN)
   simpa [z, C] using hz
 
-
-
 theorem abs_orderedEdges_sub_expected_le [Nonempty V]
     (R : V → V → Prop) [DecidableRel R] (d a : ℕ)
     (hsymm : ∀ ⦃x y⦄, R x y → R y x)
@@ -947,10 +672,6 @@ lemma mul_orderedEdges_le_card_mul_of_pointwise
         ∑ _x ∈ A, B.card := by
       exact Finset.sum_le_sum fun x hx ↦ h x hx
     _ = A.card * B.card := by simp
-
-
-
-
 
 theorem card_mul_le_of_sparse_orderedEdges [Nonempty V]
     (R : V → V → Prop) [DecidableRel R] (d a : ℕ)
@@ -1032,24 +753,11 @@ end
 
 end Erdos920.Mixing
 
-
-
-
-
-
-
-
-
-
-
-
-
 namespace Erdos920.Projective
 
 open scoped BigOperators LinearAlgebra.Projectivization
 
 noncomputable section
-
 
 theorem pow_pred_le_geomSum (q d : ℕ) (hd : 1 ≤ d) :
     q ^ (d - 1) ≤ ∑ i ∈ Finset.range d, q ^ i := by
@@ -1058,8 +766,6 @@ theorem pow_pred_le_geomSum (q d : ℕ) (hd : 1 ≤ d) :
     exact Nat.zero_le _
   · simp only [Finset.mem_range]
     omega
-
-
 
 theorem geomSum_le_two_mul_pow_pred (q d : ℕ) (hq : 2 ≤ q) :
     (∑ i ∈ Finset.range d, q ^ i) ≤ 2 * q ^ (d - 1) := by
@@ -1081,14 +787,7 @@ theorem geomSum_le_two_mul_pow_pred (q d : ℕ) (hq : 2 ≤ q) :
           simp only [Nat.add_sub_cancel]
           omega
 
-
-theorem geomSum_mono (q : ℕ) {a b : ℕ} (hab : a ≤ b) :
-    (∑ i ∈ Finset.range a, q ^ i) ≤ ∑ i ∈ Finset.range b, q ^ i :=
-  Finset.sum_le_sum_of_subset (Finset.range_mono hab)
-
-
 abbrev Point (F : Type*) [Field F] (d : ℕ) := ℙ F (Fin d → F)
-
 
 abbrev Orthogonal {F : Type*} [Field F] {d : ℕ} :
     Point F d → Point F d → Prop :=
@@ -1098,22 +797,17 @@ lemma orthogonal_comm {F : Type*} [Field F] {d : ℕ} (x y : Point F d) :
     Orthogonal x y ↔ Orthogonal y x :=
   Projectivization.orthogonal_comm
 
-
 instance pointFinite (F : Type*) [Field F] [Finite F] (d : ℕ) :
     Finite (Point F d) := inferInstance
-
-
 
 theorem natCard_point (F : Type*) [Field F] [Finite F] (d : ℕ) :
     Nat.card (Point F d) = ∑ i ∈ Finset.range d, Nat.card F ^ i := by
   apply Projectivization.card_of_finrank
   exact Module.finrank_fin_fun F
 
-
 theorem natCard_point_zmod (q d : ℕ) [Fact q.Prime] :
     Nat.card (Point (ZMod q) d) = ∑ i ∈ Finset.range d, q ^ i := by
   simpa [Nat.card_zmod] using natCard_point (ZMod q) d
-
 
 theorem pow_pred_le_natCard_point_zmod (q d : ℕ) [Fact q.Prime]
     (hd : 1 ≤ d) :
@@ -1121,13 +815,10 @@ theorem pow_pred_le_natCard_point_zmod (q d : ℕ) [Fact q.Prime]
   rw [natCard_point_zmod]
   exact pow_pred_le_geomSum q d hd
 
-
 theorem natCard_point_zmod_le_two_mul_pow_pred (q d : ℕ) [Fact q.Prime] :
     Nat.card (Point (ZMod q) d) ≤ 2 * q ^ (d - 1) := by
   rw [natCard_point_zmod]
   exact geomSum_le_two_mul_pow_pred q d (Fact.out : q.Prime).two_le
-
-
 
 theorem point_zmod_bounds (q t : ℕ) [Fact q.Prime] :
     q ^ t ≤ Nat.card (Point (ZMod q) (t + 1)) ∧
@@ -1136,8 +827,6 @@ theorem point_zmod_bounds (q t : ℕ) [Fact q.Prime] :
   · simpa using pow_pred_le_natCard_point_zmod q (t + 1) (by omega)
   · simpa using natCard_point_zmod_le_two_mul_pow_pred q (t + 1)
 
-
-
 def dotFunctional {F : Type*} [Field F] {d : ℕ} (x : Point F d) :
     (Fin d → F) →ₗ[F] F :=
   (dotProductBilin F F) x.rep
@@ -1145,7 +834,6 @@ def dotFunctional {F : Type*} [Field F] {d : ℕ} (x : Point F d) :
 @[simp] lemma dotFunctional_apply {F : Type*} [Field F] {d : ℕ}
     (x : Point F d) (v : Fin d → F) :
     dotFunctional x v = x.rep ⬝ᵥ v := rfl
-
 
 def orthSpace {F : Type*} [Field F] {d : ℕ} (x : Point F d) :
     Submodule F (Fin d → F) :=
@@ -1156,7 +844,6 @@ def orthSpace {F : Type*} [Field F] {d : ℕ} (x : Point F d) :
     v ∈ orthSpace x ↔ x.rep ⬝ᵥ v = 0 := by
   rfl
 
-
 theorem dotFunctional_ne_zero {F : Type*} [Field F] {d : ℕ} (x : Point F d) :
     dotFunctional x ≠ 0 := by
   intro h
@@ -1166,8 +853,6 @@ theorem dotFunctional_ne_zero {F : Type*} [Field F] {d : ℕ} (x : Point F d) :
     simpa using this
   exact x.rep_nonzero (dotProduct_eq_zero x.rep hz)
 
-
-
 theorem finrank_orthSpace_add_one {F : Type*} [Field F] {d : ℕ}
     (x : Point F d) :
     Module.finrank F (orthSpace x) + 1 = d := by
@@ -1176,14 +861,11 @@ theorem finrank_orthSpace_add_one {F : Type*} [Field F] {d : ℕ}
       Module.Dual.finrank_ker_add_one_of_ne_zero (dotFunctional_ne_zero x)
     _ = d := Module.finrank_fin_fun F
 
-
 theorem finrank_orthSpace {F : Type*} [Field F] {d : ℕ}
     (x : Point F d) :
     Module.finrank F (orthSpace x) = d - 1 := by
   have h := finrank_orthSpace_add_one x
   omega
-
-
 
 theorem orthSpace_injective {F : Type*} [Field F] {d : ℕ} :
     Function.Injective (orthSpace : Point F d → Submodule F (Fin d → F)) := by
@@ -1222,8 +904,6 @@ theorem orthSpace_injective {F : Type*} [Field F] {d : ℕ} :
   rw [← x.mk_rep, ← y.mk_rep, Projectivization.mk_eq_mk_iff']
   exact ⟨c, hrep.symm⟩
 
-
-
 theorem orthogonal_iff_submodule_le {F : Type*} [Field F] {d : ℕ}
     (x y : Point F d) :
     Orthogonal x y ↔ y.submodule ≤ orthSpace x := by
@@ -1237,16 +917,12 @@ section ProjectivizeSubmodule
 
 variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
 
-
-
 def projectivizeInclusion (S : Submodule F V) : ℙ F S → ℙ F V :=
   Projectivization.map S.subtype S.injective_subtype
 
 theorem projectivizeInclusion_injective (S : Submodule F V) :
     Function.Injective (projectivizeInclusion S) :=
   Projectivization.map_injective S.subtype S.injective_subtype
-
-
 
 theorem mem_range_projectivizeInclusion_iff (S : Submodule F V) (p : ℙ F V) :
     p ∈ Set.range (projectivizeInclusion S) ↔ p.submodule ≤ S := by
@@ -1270,15 +946,11 @@ theorem mem_range_projectivizeInclusion_iff (S : Submodule F V) (p : ℙ F V) :
     rw [projectivizeInclusion, Projectivization.map_mk]
     exact p.mk_rep
 
-
-
 def pointsInEquiv (S : Submodule F V) :
     ℙ F S ≃ {p : ℙ F V // p.submodule ≤ S} :=
   (Equiv.ofInjective (projectivizeInclusion S)
       (projectivizeInclusion_injective S)).trans
     (Equiv.setCongr (Set.ext fun p ↦ mem_range_projectivizeInclusion_iff S p))
-
-
 
 theorem natCard_pointsIn [Finite F] [Finite V] (S : Submodule F V) :
     Nat.card {p : ℙ F V // p.submodule ≤ S} =
@@ -1289,58 +961,15 @@ theorem natCard_pointsIn [Finite F] [Finite V] (S : Submodule F V) :
     _ = ∑ i ∈ Finset.range (Module.finrank F S), Nat.card F ^ i :=
       Projectivization.card_of_finrank F S rfl
 
-
-
-theorem pow_pred_le_natCard_pointsIn_zmod
-    {q : ℕ} [Fact q.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod q) V]
-    [Finite V] (S : Submodule (ZMod q) V) (hS : 1 ≤ Module.finrank (ZMod q) S) :
-    q ^ (Module.finrank (ZMod q) S - 1) ≤
-      Nat.card {p : ℙ (ZMod q) V // p.submodule ≤ S} := by
-  rw [natCard_pointsIn]
-  simpa [Nat.card_zmod] using
-    pow_pred_le_geomSum q (Module.finrank (ZMod q) S) hS
-
-
-
-theorem natCard_pointsIn_zmod_le_two_mul_pow_pred
-    {q : ℕ} [Fact q.Prime] {V : Type*} [AddCommGroup V] [Module (ZMod q) V]
-    [Finite V] (S : Submodule (ZMod q) V) :
-    Nat.card {p : ℙ (ZMod q) V // p.submodule ≤ S} ≤
-      2 * q ^ (Module.finrank (ZMod q) S - 1) := by
-  rw [natCard_pointsIn]
-  simpa [Nat.card_zmod] using geomSum_le_two_mul_pow_pred q
-    (Module.finrank (ZMod q) S) (Fact.out : q.Prime).two_le
-
-
-theorem natCard_pointsIn_eq_zero_of_finrank_eq_zero
-    {F V : Type*} [Field F] [Finite F] [AddCommGroup V] [Module F V] [Finite V]
-    (S : Submodule F V) (hS : Module.finrank F S = 0) :
-    Nat.card {p : ℙ F V // p.submodule ≤ S} = 0 := by
-  rw [natCard_pointsIn, hS]
-  simp
-
-
-theorem natCard_pointsIn_eq_one_of_finrank_eq_one
-    {F V : Type*} [Field F] [Finite F] [AddCommGroup V] [Module F V] [Finite V]
-    (S : Submodule F V) (hS : Module.finrank F S = 1) :
-    Nat.card {p : ℙ F V // p.submodule ≤ S} = 1 := by
-  rw [natCard_pointsIn, hS]
-  simp
-
 end ProjectivizeSubmodule
-
-
-
 
 abbrev Neighbors {F : Type*} [Field F] {d : ℕ} (x : Point F d) :=
   {y : Point F d // Orthogonal x y}
-
 
 def neighborsEquiv {F : Type*} [Field F] {d : ℕ} (x : Point F d) :
     ℙ F (orthSpace x) ≃ Neighbors x :=
   (pointsInEquiv (orthSpace x)).trans
     (Equiv.setCongr (Set.ext fun y ↦ (orthogonal_iff_submodule_le x y).symm))
-
 
 theorem natCard_neighbors {F : Type*} [Field F] [Finite F] {d : ℕ}
     (x : Point F d) :
@@ -1353,33 +982,17 @@ theorem natCard_neighbors {F : Type*} [Field F] [Finite F] {d : ℕ}
       apply Projectivization.card_of_finrank
       exact finrank_orthSpace x
 
-
 theorem natCard_neighbors_zmod (q : ℕ) [Fact q.Prime] {d : ℕ}
     (x : Point (ZMod q) d) :
     Nat.card (Neighbors x) = ∑ i ∈ Finset.range (d - 1), q ^ i := by
   simpa [Nat.card_zmod] using natCard_neighbors x
 
-
-theorem neighbor_zmod_bounds (q : ℕ) [Fact q.Prime] {t : ℕ} (ht : 1 ≤ t)
-    (x : Point (ZMod q) (t + 1)) :
-    q ^ (t - 1) ≤ Nat.card (Neighbors x) ∧
-      Nat.card (Neighbors x) ≤ 2 * q ^ (t - 1) := by
-  rw [natCard_neighbors_zmod]
-  have hdim : t + 1 - 1 = t := by omega
-  rw [hdim]
-  exact ⟨pow_pred_le_geomSum q t ht,
-    geomSum_le_two_mul_pow_pred q t (Fact.out : q.Prime).two_le⟩
-
-
 def commonOrthSpace {F : Type*} [Field F] {d : ℕ} (x y : Point F d) :
     Submodule F (Fin d → F) :=
   orthSpace x ⊓ orthSpace y
 
-
 abbrev CommonNeighbors {F : Type*} [Field F] {d : ℕ} (x y : Point F d) :=
   {z : Point F d // Orthogonal x z ∧ Orthogonal y z}
-
-
 
 def commonNeighborsEquiv {F : Type*} [Field F] {d : ℕ} (x y : Point F d) :
     ℙ F (commonOrthSpace x y) ≃ CommonNeighbors x y :=
@@ -1389,7 +1002,6 @@ def commonNeighborsEquiv {F : Type*} [Field F] {d : ℕ} (x y : Point F d) :
         Orthogonal x z ∧ Orthogonal y z
       rw [le_inf_iff, ← orthogonal_iff_submodule_le x z,
         ← orthogonal_iff_submodule_le y z]))
-
 
 theorem sup_orthSpace_eq_top {F : Type*} [Field F] {d : ℕ}
     {x y : Point F d} (hxy : x ≠ y) :
@@ -1418,7 +1030,6 @@ theorem sup_orthSpace_eq_top {F : Type*} [Field F] {d : ℕ}
   apply Submodule.eq_top_of_finrank_eq
   simpa [Module.finrank_fin_fun] using hrank_eq
 
-
 theorem finrank_commonOrthSpace {F : Type*} [Field F] {d : ℕ}
     {x y : Point F d} (hxy : x ≠ y) :
     Module.finrank F (commonOrthSpace x y) = d - 2 := by
@@ -1431,8 +1042,6 @@ theorem finrank_commonOrthSpace {F : Type*} [Field F] {d : ℕ}
   change Module.finrank F ↑(orthSpace x ⊓ orthSpace y) = d - 2
   omega
 
-
-
 theorem natCard_commonNeighbors {F : Type*} [Field F] [Finite F] {d : ℕ}
     {x y : Point F d} (hxy : x ≠ y) :
     Nat.card (CommonNeighbors x y) =
@@ -1444,49 +1053,13 @@ theorem natCard_commonNeighbors {F : Type*} [Field F] [Finite F] {d : ℕ}
       apply Projectivization.card_of_finrank
       exact finrank_commonOrthSpace hxy
 
-
-theorem natCard_commonNeighbors_zmod (q : ℕ) [Fact q.Prime] {d : ℕ}
-    {x y : Point (ZMod q) d} (hxy : x ≠ y) :
-    Nat.card (CommonNeighbors x y) =
-      ∑ i ∈ Finset.range (d - 2), q ^ i := by
-  simpa [Nat.card_zmod] using natCard_commonNeighbors hxy
-
-
-theorem commonNeighbor_zmod_bounds (q : ℕ) [Fact q.Prime] {t : ℕ}
-    (ht : 2 ≤ t) {x y : Point (ZMod q) (t + 1)} (hxy : x ≠ y) :
-    q ^ (t - 2) ≤ Nat.card (CommonNeighbors x y) ∧
-      Nat.card (CommonNeighbors x y) ≤ 2 * q ^ (t - 2) := by
-  rw [natCard_commonNeighbors_zmod q hxy]
-  have hdim : t + 1 - 2 = t - 1 := by omega
-  have hpred : t - 1 - 1 = t - 2 := by omega
-  rw [hdim]
-  constructor
-  · simpa [hpred] using pow_pred_le_geomSum q (t - 1) (by omega)
-  · simpa [hpred] using geomSum_le_two_mul_pow_pred q (t - 1)
-      (Fact.out : q.Prime).two_le
-
-
-theorem natCard_commonNeighbors_zmod_le (q : ℕ) [Fact q.Prime] {t : ℕ}
-    {x y : Point (ZMod q) (t + 1)} (hxy : x ≠ y) :
-    Nat.card (CommonNeighbors x y) ≤ 2 * q ^ (t - 2) := by
-  rw [natCard_commonNeighbors_zmod q hxy]
-  have hdim : t + 1 - 2 = t - 1 := by omega
-  have hpred : t - 1 - 1 = t - 2 := by omega
-  rw [hdim]
-  simpa [hpred] using geomSum_le_two_mul_pow_pred q (t - 1)
-    (Fact.out : q.Prime).two_le
-
 section Mixing
-
-
-
 
 theorem card_filter_univ_eq_natCard_subtype
     {X : Type*} [Fintype X] (p : X → Prop) [DecidablePred p] :
     (Finset.univ.filter p).card = Nat.card {x : X // p x} := by
   rw [Nat.card_eq_fintype_card]
   simp [Fintype.card_subtype]
-
 
 theorem card_filter_orthogonal
     {F : Type*} [Field F] [Finite F] {d : ℕ}
@@ -1497,7 +1070,6 @@ theorem card_filter_orthogonal
   rw [card_filter_univ_eq_natCard_subtype]
   exact natCard_neighbors x
 
-
 theorem card_filter_commonOrthogonal
     {F : Type*} [Field F] [Finite F] {d : ℕ}
     [Fintype (Point F d)] [DecidableRel (@Orthogonal F _ d)]
@@ -1507,112 +1079,18 @@ theorem card_filter_commonOrthogonal
   rw [card_filter_univ_eq_natCard_subtype]
   exact natCard_commonNeighbors hxy
 
-
-
-
-
-theorem orthogonal_orderedEdges_deviation_sq_le
-    {F : Type*} [Field F] [Finite F] {d : ℕ}
-    [Fintype (Point F d)] [DecidableRel (@Orthogonal F _ d)]
-    (A B : Finset (Point F d)) :
-    let D := ∑ i ∈ Finset.range (d - 1), Nat.card F ^ i
-    let C := ∑ i ∈ Finset.range (d - 2), Nat.card F ^ i
-    (((Fintype.card (Point F d) : ℝ) *
-          Mixing.orderedEdges Orthogonal A B -
-        (D : ℝ) * A.card * B.card) ^ 2 ≤
-      (A.card : ℝ) *
-        ((Fintype.card (Point F d) : ℝ) ^ 2 *
-            (D * B.card + C * B.card * (B.card - 1) : ℕ) -
-          (Fintype.card (Point F d) : ℝ) * (D * B.card : ℕ) ^ 2)) := by
-  dsimp only
-  apply Mixing.orderedEdges_deviation_sq_le Orthogonal
-  · intro x y hxy
-    exact (orthogonal_comm x y).mp hxy
-  · exact card_filter_orthogonal
-  · intro x y hxy
-    exact card_filter_commonOrthogonal hxy
-
-
-
-
-theorem orthogonal_scaled_mixing_sq_le
-    {F : Type*} [Field F] [Finite F] {d : ℕ}
-    [Fintype (Point F d)] [Nonempty (Point F d)]
-    [DecidableRel (@Orthogonal F _ d)]
-    (A B : Finset (Point F d)) :
-    let D := ∑ i ∈ Finset.range (d - 1), Nat.card F ^ i
-    let C := ∑ i ∈ Finset.range (d - 2), Nat.card F ^ i
-    (((Fintype.card (Point F d) : ℝ) *
-          Mixing.orderedEdges Orthogonal A B -
-        (D : ℝ) * A.card * B.card) ^ 2 ≤
-      (Fintype.card (Point F d) : ℝ) ^ 2 * ((D : ℝ) - C) *
-        A.card * B.card) := by
-  dsimp only
-  apply Mixing.scaled_orderedEdges_deviation_sq_le Orthogonal
-  · intro x y hxy
-    exact (orthogonal_comm x y).mp hxy
-  · exact card_filter_orthogonal
-  · intro x y hxy
-    exact card_filter_commonOrthogonal hxy
-  · exact geomSum_mono (Nat.card F) (by omega)
-
-
-
-theorem orthogonal_abs_orderedEdges_sub_expected_le
-    {F : Type*} [Field F] [Finite F] {d : ℕ}
-    [Fintype (Point F d)] [Nonempty (Point F d)]
-    [DecidableRel (@Orthogonal F _ d)]
-    (A B : Finset (Point F d)) :
-    let D := ∑ i ∈ Finset.range (d - 1), Nat.card F ^ i
-    let C := ∑ i ∈ Finset.range (d - 2), Nat.card F ^ i
-    |(Mixing.orderedEdges Orthogonal A B : ℝ) -
-        (D : ℝ) / Fintype.card (Point F d) * A.card * B.card| ≤
-      Real.sqrt (((D : ℝ) - C) * A.card * B.card) := by
-  dsimp only
-  apply Mixing.abs_orderedEdges_sub_expected_le Orthogonal
-  · intro x y hxy
-    exact (orthogonal_comm x y).mp hxy
-  · exact card_filter_orthogonal
-  · intro x y hxy
-    exact card_filter_commonOrthogonal hxy
-  · exact geomSum_mono (Nat.card F) (by omega)
-
 end Mixing
 
 end
 
 end Erdos920.Projective
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 open Matrix
 
 namespace Erdos920
 namespace DStar
 
-
 abbrev Vec (K : Type*) (t : ℕ) := Fin (t + 1) → K
-
 
 structure Vertex (K : Type*) (t : ℕ) [Field K] where
   left : Vec K t
@@ -1621,16 +1099,12 @@ structure Vertex (K : Type*) (t : ℕ) [Field K] where
   right_ne_zero : right ≠ 0
   orthogonal : left ⬝ᵥ right = 0
 
-
 def Arc {K : Type*} {t : ℕ} [Field K] (u v : Vertex K t) : Prop :=
   u.left ⬝ᵥ v.right = 0 ∧ v.left ⬝ᵥ u.right ≠ 0
-
 
 def HasTransitiveTournament (K : Type*) (t r : ℕ) [Field K] : Prop :=
   ∃ v : Fin r → Vertex K t, Function.Injective v ∧
     ∀ ⦃i j : Fin r⦄, i < j → Arc (v i) (v j)
-
-
 
 theorem linearIndependent_of_upperTriangular_pairing
     {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {n : ℕ}
@@ -1668,7 +1142,6 @@ theorem linearIndependent_of_upperTriangular_pairing
   intro i
   exact hcoeff i.val i.isLt
 
-
 def dotLeft {K : Type*} [Field K] {t : ℕ} (x : Vec K t) : Vec K t →ₗ[K] K where
   toFun y := x ⬝ᵥ y
   map_add' y z := dotProduct_add x y z
@@ -1677,8 +1150,6 @@ def dotLeft {K : Type*} [Field K] {t : ℕ} (x : Vec K t) : Vec K t →ₗ[K] K 
 @[simp]
 theorem dotLeft_apply {K : Type*} [Field K] {t : ℕ} (x y : Vec K t) :
     dotLeft x y = x ⬝ᵥ y := rfl
-
-
 
 theorem transitiveTournament_impossible
     {K : Type*} [Field K] {t : ℕ}
@@ -1738,7 +1209,6 @@ theorem transitiveTournament_impossible
   have hx0 : x 0 = 0 := dotProduct_eq_zero _ hx_zero_on_all
   exact (v 0).left_ne_zero hx0
 
-
 theorem no_transitiveTournament {K : Type*} [Field K] (t : ℕ) :
     ¬ HasTransitiveTournament K t (t + 1) := by
   rintro ⟨v, hinjective, harc⟩
@@ -1746,21 +1216,6 @@ theorem no_transitiveTournament {K : Type*} [Field K] (t : ℕ) :
 
 end DStar
 end Erdos920
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 namespace Erdos920.PrimeScale
 
@@ -1787,15 +1242,6 @@ private lemma eventually_log_large (C : ℝ) (_hC : 0 < C) :
       max 1 (1 / (2 * C)) ≤ Real.log (m : ℝ) := by
   exact (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).eventually
     (eventually_ge_atTop (max 1 (1 / (2 * C))))
-
-
-
-
-
-
-
-
-
 
 theorem eventually_exists_prime_scale (C : ℝ) (hC : 0 < C) :
     ∀ᶠ m : ℕ in atTop, ∃ q : ℕ,
@@ -1886,37 +1332,7 @@ theorem eventually_exists_prime_scale (C : ℝ) (hC : 0 < C) :
       _ = (m : ℝ) / 2 := by field_simp
       _ ≤ (m : ℝ) := div_le_self (Nat.cast_nonneg m) (by norm_num)
 
-
-theorem eventually_exists_prime_scale_nat (C : ℕ) (hC : 0 < C) :
-    ∀ᶠ m : ℕ in atTop, ∃ q : ℕ,
-      q.Prime ∧
-      2 ≤ q ∧
-      q ≤ m ∧
-      (m : ℝ) / (8 * (C : ℝ) * Real.log (m : ℝ) ^ 2) ≤ (q : ℝ) ∧
-      (C : ℝ) * (q : ℝ) * Real.log (q : ℝ) ^ 2 ≤ (m : ℝ) := by
-  exact eventually_exists_prime_scale (C : ℝ) (by exact_mod_cast hC)
-
 end Erdos920.PrimeScale
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 open Filter
 open scoped BigOperators
@@ -1925,33 +1341,22 @@ namespace Erdos920.RamseyPackaging
 
 noncomputable section
 
-
-
-
-
 structure Digraph (V : Type*) where
   arc : V → V → Prop
-
 
 def Digraph.HasTransitiveTournament {V : Type*} (D : Digraph V) (r : ℕ) : Prop :=
   ∃ v : Fin r → V, Function.Injective v ∧
     ∀ i j : Fin r, i < j → D.arc (v i) (v j)
 
-
-
 def Digraph.IsForwardIndependent {V : Type*} (D : Digraph V) {m : ℕ}
     (v : Fin m → V) : Prop :=
   ∀ i j : Fin m, i < j → ¬ D.arc (v i) (v j)
-
 
 def Digraph.forwardIndependentTupleCount {V : Type*} [Fintype V]
     (D : Digraph V) (m : ℕ) : ℕ := by
   classical
   exact ((Finset.univ : Finset (Fin m → V)).filter
     (fun v => D.IsForwardIndependent v)).card
-
-
-
 
 structure DStarWitness (t m q : ℕ) (C : ℝ) where
   V : Type
@@ -1967,37 +1372,17 @@ namespace DStarWitness
 
 variable {t m q : ℕ} {C : ℝ}
 
-
 def samplingDensity (_W : DStarWitness t m q C) : ℝ :=
   (m : ℝ) / (Real.exp 1 * C * (q : ℝ) ^ t)
-
-
-
-
-
-
-
-
-
-
-
 
 def HasAveragingSamplingConclusion (W : DStarWitness t m q C) : Prop :=
   W.samplingDensity * (@Fintype.card W.V W.fintypeV : ℝ) - 1 <
     (Ramsey.ramseyNumber (t + 1) m : ℝ)
 
-
 def SamplingSideConditions (W : DStarWitness t m q C) : Prop :=
   0 < W.samplingDensity ∧ W.samplingDensity ≤ 1
 
 end DStarWitness
-
-
-
-
-
-
-
 
 theorem ramsey_lower_of_dStarWitness {t m q : ℕ} {C : ℝ}
     (W : DStarWitness t m q C) (ht : 1 ≤ t) (hq : 1 ≤ q)
@@ -2052,16 +1437,11 @@ theorem ramsey_lower_of_dStarWitness {t m q : ℕ} {C : ℝ}
     linarith
   exact hminus_one.trans haverage.le
 
-
-
-
-
 def HasDStarAtScale (u m : ℕ) (C κ : ℝ) : Prop :=
   ∃ q : ℕ, q.Prime ∧
     κ * ((m : ℝ) / Real.log (m : ℝ) ^ 2) ≤ (q : ℝ) ∧
     ∃ W : DStarWitness (u + 1) m q C,
       W.SamplingSideConditions ∧ W.HasAveragingSamplingConclusion
-
 
 lemma target_scale_eq (u m : ℕ) (κ C : ℝ) (hlog : Real.log (m : ℝ) ≠ 0)
     (hC : C ≠ 0) :
@@ -2071,8 +1451,6 @@ lemma target_scale_eq (u m : ℕ) (κ C : ℝ) (hlog : Real.log (m : ℝ) ≠ 0)
         (8 * Real.exp 1 * C) := by
   rw [pow_succ, mul_pow, div_pow, pow_mul]
   field_simp [hlog, hC]
-
-
 
 theorem ramsey_lower_of_hasDStarAtScale {u m : ℕ} {C κ : ℝ}
     (hC : 0 < C) (hκ : 0 ≤ κ) (hm2 : 2 ≤ m)
@@ -2098,20 +1476,12 @@ theorem ramsey_lower_of_hasDStarAtScale {u m : ℕ} {C κ : ℝ}
   exact hmul_scale.trans
     (ramsey_lower_of_dStarWitness W (by omega) hq1 hC hlarge haverage)
 
-
-
-
-
-
 structure DStarFamily (u : ℕ) where
   C : ℝ
   κ : ℝ
   C_pos : 0 < C
   κ_pos : 0 < κ
   exists_eventually : ∀ᶠ m : ℕ in atTop, HasDStarAtScale u m C κ
-
-
-
 
 structure DStarConstruction (u : ℕ) where
   C : ℝ
@@ -2122,7 +1492,6 @@ structure DStarConstruction (u : ℕ) where
     C * (q : ℝ) * Real.log (q : ℝ) ^ 2 ≤ (m : ℝ) →
       ∃ W : DStarWitness (u + 1) m q C,
         W.SamplingSideConditions ∧ W.HasAveragingSamplingConclusion
-
 
 private lemma eventually_mul_log_sq_le (K : ℝ) (hK : 0 < K) :
     ∀ᶠ m : ℕ in atTop, K * Real.log (m : ℝ) ^ 2 ≤ (m : ℝ) := by
@@ -2136,8 +1505,6 @@ private lemma eventually_mul_log_sq_le (K : ℝ) (hK : 0 < K) :
     K * Real.log (m : ℝ) ^ 2 ≤ K * (K⁻¹ * (m : ℝ)) :=
       mul_le_mul_of_nonneg_left hm hK.le
     _ = (m : ℝ) := by field_simp
-
-
 
 private lemma eventually_qThreshold_le_scale (C : ℝ) (hC : 0 < C) (Q : ℕ) :
     ∀ᶠ m : ℕ in atTop,
@@ -2153,9 +1520,6 @@ private lemma eventually_qThreshold_le_scale (C : ℝ) (hC : 0 < C) (Q : ℕ) :
         (8 * C * ((Q : ℝ) + 1)) * Real.log (m : ℝ) ^ 2 := by
       nlinarith [sq_nonneg (Real.log (m : ℝ))]
     _ ≤ (m : ℝ) := hm
-
-
-
 
 def DStarConstruction.toFamily {u : ℕ} (B : DStarConstruction u) :
     DStarFamily u where
@@ -2181,8 +1545,6 @@ def DStarConstruction.toFamily {u : ℕ} (B : DStarConstruction u) :
             field_simp [B.C_pos.ne', hlog]
       _ ≤ (q : ℝ) := hqscale
 
-
-
 theorem bradac_ramsey_lower_bound_eventually_of_dStarFamily (u : ℕ)
     (F : DStarFamily u) :
     ∃ A : ℝ, 0 < A ∧
@@ -2199,48 +1561,9 @@ theorem bradac_ramsey_lower_bound_eventually_of_dStarFamily (u : ℕ)
         (eventually_ge_atTop (8 * Real.exp 1 * F.C)))] with m hstar hm2 hlarge
   exact ramsey_lower_of_hasDStarAtScale F.C_pos F.κ_pos.le hm2 hlarge hstar
 
-
-
-theorem bradac_ramsey_lower_bound_eventually_of_package (s : ℕ) (hs : 3 ≤ s)
-    (F : DStarFamily (s - 2)) :
-    ∃ A : ℝ, 0 < A ∧
-      ∀ᶠ m : ℕ in atTop,
-        A * (m : ℝ) ^ (s - 1) / Real.log (m : ℝ) ^ (2 * s - 4) ≤
-          (Ramsey.ramseyNumber s m : ℝ) := by
-  obtain ⟨A, hA, hbound⟩ :=
-    bradac_ramsey_lower_bound_eventually_of_dStarFamily (s - 2) F
-  refine ⟨A, hA, ?_⟩
-  have hsu : s - 2 + 2 = s := by omega
-  have hspow : s - 2 + 1 = s - 1 := by omega
-  have hslog : 2 * (s - 2) = 2 * s - 4 := by omega
-  simpa [hsu, hspow, hslog] using hbound
-
-
-
-
-theorem bradac_ramsey_lower_bound_eventually_of_construction (s : ℕ)
-    (hs : 3 ≤ s) (B : DStarConstruction (s - 2)) :
-    ∃ A : ℝ, 0 < A ∧
-      ∀ᶠ m : ℕ in atTop,
-        A * (m : ℝ) ^ (s - 1) / Real.log (m : ℝ) ^ (2 * s - 4) ≤
-          (Ramsey.ramseyNumber s m : ℝ) :=
-  bradac_ramsey_lower_bound_eventually_of_package s hs B.toFamily
-
 end
 
 end Erdos920.RamseyPackaging
-
-
-
-
-
-
-
-
-
-
-
-
 
 open scoped BigOperators LinearAlgebra.Projectivization
 
@@ -2250,8 +1573,6 @@ noncomputable section
 
 open Erdos920.Projective
 
-
-
 abbrev Vertex (q t : ℕ) [Fact q.Prime] :=
   {p : Point (ZMod q) (t + 1) × Point (ZMod q) (t + 1) //
     Orthogonal p.1 p.2}
@@ -2259,18 +1580,14 @@ abbrev Vertex (q t : ℕ) [Fact q.Prime] :=
 instance vertexFintype (q t : ℕ) [Fact q.Prime] : Fintype (Vertex q t) :=
   Fintype.ofFinite (Vertex q t)
 
-
 def leftPoint {q t : ℕ} [Fact q.Prime] (u : Vertex q t) :
     Point (ZMod q) (t + 1) := u.1.1
-
 
 def rightPoint {q t : ℕ} [Fact q.Prime] (u : Vertex q t) :
     Point (ZMod q) (t + 1) := u.1.2
 
 @[simp] theorem incident {q t : ℕ} [Fact q.Prime] (u : Vertex q t) :
     Orthogonal (leftPoint u) (rightPoint u) := u.2
-
-
 
 def vertexEquivSigma (q t : ℕ) [Fact q.Prime] :
     Vertex q t ≃ (Σ x : Point (ZMod q) (t + 1), Neighbors x) where
@@ -2279,15 +1596,12 @@ def vertexEquivSigma (q t : ℕ) [Fact q.Prime] :
   left_inv u := by cases u; rfl
   right_inv u := by cases u with | mk x y => cases y; rfl
 
-
 def Arc {q t : ℕ} [Fact q.Prime] (u v : Vertex q t) : Prop :=
   Orthogonal (leftPoint u) (rightPoint v) ∧
     ¬ Orthogonal (leftPoint v) (rightPoint u)
 
 instance arcDecidable {q t : ℕ} [Fact q.Prime] : DecidableRel (@Arc q t _) :=
   Classical.decRel _
-
-
 
 def toVectorVertex {q t : ℕ} [Fact q.Prime] (u : Vertex q t) :
     DStar.Vertex (ZMod q) t where
@@ -2300,7 +1614,6 @@ def toVectorVertex {q t : ℕ} [Fact q.Prime] (u : Vertex q t) :
     rw [← (leftPoint u).mk_rep, ← (rightPoint u).mk_rep] at h
     exact (Projectivization.orthogonal_mk
       (leftPoint u).rep_nonzero (rightPoint u).rep_nonzero).mp h
-
 
 theorem arc_iff_vectorArc {q t : ℕ} [Fact q.Prime] (u v : Vertex q t) :
     Arc u v ↔ DStar.Arc (toVectorVertex u) (toVectorVertex v) := by
@@ -2326,8 +1639,6 @@ theorem arc_iff_vectorArc {q t : ℕ} [Fact q.Prime] (u v : Vertex q t) :
       exact (Projectivization.orthogonal_mk
         (leftPoint v).rep_nonzero (rightPoint u).rep_nonzero).mp horth
 
-
-
 theorem no_transitiveTournament (q t : ℕ) [Fact q.Prime] :
     ¬ ∃ v : Fin (t + 1) → Vertex q t, Function.Injective v ∧
       ∀ {i j : Fin (t + 1)}, i < j → Arc (v i) (v j) := by
@@ -2350,7 +1661,6 @@ theorem no_transitiveTournament (q t : ℕ) [Fact q.Prime] :
   · intro i j hij
     exact (arc_iff_vectorArc (v i) (v j)).mp (harc hij)
 
-
 def digraph (q t : ℕ) [Fact q.Prime] :
     RamseyPackaging.Digraph (Vertex q t) where
   arc := Arc
@@ -2359,7 +1669,6 @@ theorem digraph_transitiveTournamentFree (q t : ℕ) [Fact q.Prime] :
     ¬ (digraph q t).HasTransitiveTournament (t + 1) := by
   rintro ⟨v, hv, harc⟩
   exact no_transitiveTournament q t ⟨v, hv, fun {_ _} h ↦ harc _ _ h⟩
-
 
 theorem card_vertex (q t : ℕ) [Fact q.Prime] :
     Fintype.card (Vertex q t) =
@@ -2381,12 +1690,9 @@ theorem card_vertex (q t : ℕ) [Fact q.Prime] :
   rw [Finset.sum_const, Finset.card_univ, hpoint, nsmul_eq_mul]
   norm_num
 
-
 lemma pow_le_geometricSum (q d i : ℕ) (hi : i < d) :
     q ^ i ≤ ∑ j ∈ Finset.range d, q ^ j := by
   exact Finset.single_le_sum (fun _ _ ↦ Nat.zero_le _) (by simp [hi])
-
-
 
 theorem pow_two_mul_sub_one_le_card_vertex (q t : ℕ) [Fact q.Prime]
     (ht : 1 ≤ t) :
@@ -2402,8 +1708,6 @@ theorem pow_two_mul_sub_one_le_card_vertex (q t : ℕ) [Fact q.Prime]
     _ ≤ (∑ i ∈ Finset.range (t + 1), q ^ i) *
         (∑ i ∈ Finset.range t, q ^ i) := Nat.mul_le_mul h1 h2
 
-
-
 lemma geometricSum_le_two_mul_pow (q d : ℕ) (hq : 2 ≤ q) (hd : 1 ≤ d) :
     ∑ i ∈ Finset.range d, q ^ i ≤ 2 * q ^ (d - 1) := by
   rw [Nat.geomSum_eq hq]
@@ -2417,7 +1721,6 @@ lemma geometricSum_le_two_mul_pow (q d : ℕ) (hq : 2 ≤ q) (hd : 1 ≤ d) :
     _ ≤ q ^ (d - 1) * (2 * (q - 1)) :=
       Nat.mul_le_mul_left _ hqfactor
     _ = (q - 1) * (2 * q ^ (d - 1)) := by ring
-
 
 theorem card_vertex_le_four_mul_pow (q t : ℕ) [Fact q.Prime]
     (ht : 1 ≤ t) :
@@ -2435,7 +1738,6 @@ theorem card_vertex_le_four_mul_pow (q t : ℕ) [Fact q.Prime]
       congr 2
       omega
 
-
 theorem vertex_lower_real (q t : ℕ) [Fact q.Prime] (ht : 1 ≤ t) :
     (q : ℝ) ^ (2 * t - 1) / 4 ≤ (Fintype.card (Vertex q t) : ℝ) := by
   have h := pow_two_mul_sub_one_le_card_vertex q t ht
@@ -2452,29 +1754,12 @@ end
 
 end Erdos920.ProjectiveDStar
 
-
-
-
-
-
-
-
-
-
-
-
-
 namespace Erdos920.ConcreteWitness
 
 open Erdos920.ProjectiveDStar
 open Erdos920.RamseyPackaging
 
 noncomputable section
-
-
-
-
-
 
 def ofForwardBound (q t m : ℕ) [Fact q.Prime] (C : ℝ) (ht : 1 ≤ t)
     (hforward :
@@ -2492,8 +1777,6 @@ def ofForwardBound (q t m : ℕ) [Fact q.Prime] (C : ℝ) (ht : 1 ≤ t)
   vertex_lower := ProjectiveDStar.vertex_lower_real q t ht
   forward_bound := hforward
 
-
-
 @[simp] theorem ofForwardBound_vertexType (q t m : ℕ) [Fact q.Prime]
     (C : ℝ) (ht : 1 ≤ t) (hforward :
       ((@Digraph.forwardIndependentTupleCount
@@ -2503,7 +1786,6 @@ def ofForwardBound (q t m : ℕ) [Fact q.Prime] (C : ℝ) (ht : 1 ≤ t)
         (C * (q : ℝ) ^ t) ^ m) :
     (ofForwardBound q t m C ht hforward).V =
       ProjectiveDStar.Vertex q t := rfl
-
 
 @[simp] theorem ofForwardBound_digraph (q t m : ℕ) [Fact q.Prime]
     (C : ℝ) (ht : 1 ≤ t) (hforward :
@@ -2518,20 +1800,6 @@ def ofForwardBound (q t m : ℕ) [Fact q.Prime] (C : ℝ) (ht : 1 ≤ t)
 end
 
 end Erdos920.ConcreteWitness
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 namespace Erdos920.DensitySide
 
@@ -2562,14 +1830,6 @@ private lemma eventually_log_four_growth (C : ℝ) (hC : 0 < C) :
           Real.log (m : ℝ) ^ 4) := by field_simp
     _ ≤ Real.exp 1 * (m : ℝ) :=
       mul_le_mul_of_nonneg_left hscaled hexp.le
-
-
-
-
-
-
-
-
 
 theorem exists_threshold_sampling_density
     (C : ℝ) (hC : 0 < C) (u : ℕ) (hu : 1 ≤ u) :
@@ -2630,24 +1890,6 @@ theorem exists_threshold_sampling_density
 
 end Erdos920.DensitySide
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace Erdos920.MarkedTree
 
 open Finset
@@ -2656,16 +1898,9 @@ section Definitions
 
 variable {alpha : Type*} [DecidableEq alpha]
 
-
 noncomputable def signatures : Nat -> Finset (List Bool)
   | 0 => {[]}
   | m + 1 => (signatures m).biUnion fun s => {false :: s, true :: s}
-
-
-
-
-
-
 
 noncomputable def pathsOfSignature
     (children : List alpha -> Finset alpha)
@@ -2675,20 +1910,13 @@ noncomputable def pathsOfSignature
       (pathsOfSignature children marked bs).biUnion fun xs =>
         ((children xs).filter fun x => marked xs x = b).image fun x => x :: xs
 
-
 def IsPath (children : List alpha -> Finset alpha) : List alpha -> Prop
   | [] => True
   | x :: xs => IsPath children xs /\ x ∈ children xs
 
-
 def pathSignature (marked : List alpha -> alpha -> Bool) : List alpha -> List Bool
   | [] => []
   | x :: xs => marked xs x :: pathSignature marked xs
-
-
-
-
-
 
 noncomputable def boundedPaths
     (children : List alpha -> Finset alpha)
@@ -2786,8 +2014,6 @@ section Counting
 
 variable {alpha : Type*} [DecidableEq alpha]
 
-
-
 private theorem pow_mul_pow_le_pow_mul_pow
     {h Delta j w m : Nat} (hhDelta : h <= Delta) (hjw : j <= w) (hwm : w <= m) :
     Delta ^ j * h ^ (m - j) <= Delta ^ w * h ^ (m - w) := by
@@ -2804,7 +2030,6 @@ private theorem pow_mul_pow_le_pow_mul_pow
       ac_rfl
     _ = Delta ^ w * h ^ (m - w) := by
       rw [Nat.add_sub_of_le hjw]
-
 
 theorem card_pathsOfSignature_le
     (children : List alpha -> Finset alpha)
@@ -2847,12 +2072,6 @@ theorem card_pathsOfSignature_le
           Nat.mul_le_mul_right stepBound ih
         _ = Delta ^ (b :: bs).count false * h ^ (b :: bs).count true := by
           cases b <;> simp [stepBound, pow_succ] <;> ac_rfl
-
-
-
-
-
-
 
 theorem card_boundedPaths_le
     (children : List alpha -> Finset alpha)
@@ -2900,29 +2119,11 @@ end Counting
 
 end Erdos920.MarkedTree
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace Erdos920.Container
 
 open scoped BigOperators
 
 variable {P : Type*} [DecidableEq P]
-
-
-
 
 structure RankClosure (P : Type*) [DecidableEq P] where
   rank : Finset P → ℕ
@@ -2935,8 +2136,6 @@ structure RankClosure (P : Type*) [DecidableEq P] where
 instance instRankClosureDecidableCl {P : Type*} [DecidableEq P] (C : RankClosure P)
     (x : P) (S : Finset P) : Decidable (C.Cl x S) :=
   C.decidable_cl x S
-
-
 
 def generators (R : P → P → Prop) [DecidableRel R]
     (σ : List (P × P)) (y : P) : Finset P :=
@@ -2956,16 +2155,13 @@ def generators (R : P → P → Prop) [DecidableRel R]
   · rw [Finset.image_insert]
   · rfl
 
-
 def prefixRank (C : RankClosure P) (R : P → P → Prop) [DecidableRel R]
     (σ : List (P × P)) (y : P) : ℕ :=
   C.rank (generators R σ y)
 
-
 def U (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
     [DecidableRel R] (σ : List (P × P)) (j : ℕ) : Finset P :=
   points.filter fun y => prefixRank C R σ y ≤ j
-
 
 def Z (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
     [DecidableRel R] (σ : List (P × P)) (j : ℕ) : Finset P :=
@@ -2990,16 +2186,12 @@ lemma U_mono_cons (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
   · exact (C.rank_mono_insert _ _).trans hrank
   · exact hrank
 
-
-
 def CanExtend (R : P → P → Prop) (p : P × P) (σ : List (P × P)) : Prop :=
   R p.1 p.2 ∧ ∀ old ∈ σ, R old.1 p.2 → R p.1 old.2
 
 noncomputable instance instDecidableCanExtend (R : P → P → Prop)
     (p : P × P) (σ : List (P × P)) : Decidable (CanExtend R p σ) :=
   Classical.propDecidable _
-
-
 
 def Consistent (R : P → P → Prop) : List (P × P) → Prop
   | [] => True
@@ -3012,8 +2204,6 @@ omit [DecidableEq P] in
 @[simp] lemma consistent_cons_iff (R : P → P → Prop) (p : P × P)
     (σ : List (P × P)) :
     Consistent R (p :: σ) ↔ Consistent R σ ∧ CanExtend R p σ := Iff.rfl
-
-
 
 noncomputable def relationPairs (points : Finset P) (R : P → P → Prop)
     [DecidableRel R] : Finset (P × P) :=
@@ -3036,8 +2226,6 @@ noncomputable def relationPairs (points : Finset P) (R : P → P → Prop)
     apply Finset.mem_image.mpr
     exact ⟨p.2, Finset.mem_filter.mpr ⟨hb, hR⟩, Prod.ext rfl rfl⟩
 
-
-
 noncomputable def extensionChildren (points : Finset P) (R : P → P → Prop)
     [DecidableRel R] (σ : List (P × P)) : Finset (P × P) :=
   (relationPairs points R).filter fun p => CanExtend R p σ
@@ -3049,57 +2237,15 @@ lemma extensionChildren_subset_relationPairs
     classical
     simp [extensionChildren]
 
-
-
-theorem relationPairs_card_le (points : Finset P) (R : P → P → Prop)
-    [DecidableRel R] (d : ℕ)
-    (hdegree : ∀ a ∈ points, (points.filter fun b => R a b).card ≤ d) :
-    (relationPairs points R).card ≤ points.card * d := by
-  classical
-  calc
-    (relationPairs points R).card ≤
-        ∑ a ∈ points, ((points.filter fun b => R a b).image fun b => (a, b)).card := by
-      exact Finset.card_biUnion_le
-    _ ≤ ∑ _a ∈ points, d := by
-      exact Finset.sum_le_sum fun a ha => Finset.card_image_le.trans (hdegree a ha)
-    _ = points.card * d := by simp
-
-theorem extensionChildren_card_le (points : Finset P) (R : P → P → Prop)
-    [DecidableRel R] (d : ℕ)
-    (hdegree : ∀ a ∈ points, (points.filter fun b => R a b).card ≤ d)
-    (σ : List (P × P)) :
-    (extensionChildren points R σ).card ≤ points.card * d :=
-  (Finset.card_le_card (extensionChildren_subset_relationPairs points R σ)).trans
-    (relationPairs_card_le points R d hdegree)
-
-theorem isPath_extensionChildren_consistent
-    (points : Finset P) (R : P → P → Prop) [DecidableRel R]
-    {xs : List (P × P)}
-    (hpath : Erdos920.MarkedTree.IsPath (extensionChildren points R) xs) :
-    Consistent R xs := by
-  induction xs with
-  | nil => trivial
-  | cons x xs ih =>
-      rcases hpath with ⟨hpath, hx⟩
-      have hx' : x ∈ (relationPairs points R).filter fun p => CanExtend R p xs := by
-        simpa [extensionChildren] using hx
-      exact ⟨ih hpath, (Finset.mem_filter.mp hx').2⟩
-
-
-
-
 def neighborsInStratum (points : Finset P) (C : RankClosure P)
     (R : P → P → Prop) [DecidableRel R] (σ : List (P × P)) (ℓ : ℕ) (a : P) :
     Finset P :=
   (Z points C R σ ℓ).filter fun y => R a y
 
-
 def closureInStratum (points : Finset P) (C : RankClosure P)
     (R : P → P → Prop) [DecidableRel R] (σ : List (P × P)) (ℓ : ℕ) (b : P) :
     Finset P :=
   (Z points C R σ ℓ).filter fun y => C.Cl b (generators R σ y)
-
-
 
 def Poor (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
     [DecidableRel R] (σ : List (P × P)) (ℓ cut : ℕ) (a : P) : Prop :=
@@ -3111,8 +2257,6 @@ instance instDecidablePoor (points : Finset P) (C : RankClosure P)
   unfold Poor
   exact Nat.decLt _ _
 
-
-
 def Popular (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
     [DecidableRel R] (σ : List (P × P)) (ℓ cut : ℕ) (b : P) : Prop :=
   cut ≤ (closureInStratum points C R σ ℓ b).card
@@ -3123,14 +2267,10 @@ instance instDecidablePopular (points : Finset P) (C : RankClosure P)
   unfold Popular
   exact Nat.decLe _ _
 
-
-
 def rankRaisingSet (points : Finset P) (C : RankClosure P)
     (R : P → P → Prop) [DecidableRel R] (σ : List (P × P)) (ℓ : ℕ)
     (a b : P) : Finset P :=
   (Z points C R σ ℓ).filter fun y => R a y ∧ ¬ C.Cl b (generators R σ y)
-
-
 
 noncomputable def markedByPoorOrPopular {L : Type*}
     (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
@@ -3139,18 +2279,6 @@ noncomputable def markedByPoorOrPopular {L : Type*}
     (σ : List (P × P)) (p : P × P) : Bool :=
   decide (Poor points C R σ (levelNat (level σ p)) (cut σ p) p.1 ∨
     Popular points C R σ (levelNat (level σ p)) (cut σ p) p.2)
-
-theorem markedByPoorOrPopular_eq_false_iff {L : Type*}
-    (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
-    [DecidableRel R] (level : List (P × P) → (P × P) → L)
-    (levelNat : L → ℕ) (cut : List (P × P) → (P × P) → ℕ)
-    (σ : List (P × P)) (p : P × P) :
-    markedByPoorOrPopular points C R level levelNat cut σ p = false ↔
-      ¬ Poor points C R σ (levelNat (level σ p)) (cut σ p) p.1 ∧
-      ¬ Popular points C R σ (levelNat (level σ p)) (cut σ p) p.2 := by
-  classical
-  simp [markedByPoorOrPopular]
-
 
 theorem markedChildren_card_le {L : Type*}
     (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
@@ -3188,35 +2316,6 @@ theorem markedChildren_card_le {L : Type*}
       Finset.card_union_le poorChildren popularChildren
     _ ≤ hp + hq := Nat.add_le_add hpoor hpopular
 
-omit [DecidableEq P] in
-
-lemma card_filter_and_not_ge {s : Finset P} {A B : P → Prop}
-    [DecidablePred A] [DecidablePred B] {cut : ℕ}
-    (hA : 2 * cut ≤ (s.filter A).card) (hB : (s.filter B).card ≤ cut) :
-    cut ≤ (s.filter fun x => A x ∧ ¬ B x).card := by
-  classical
-  let a := s.filter A
-  let b := s.filter B
-  have hdiff : a \ b = s.filter fun x => A x ∧ ¬ B x := by
-    ext x
-    by_cases hx : x ∈ s <;> simp [a, b, hx]
-  have hinter : (a ∩ b).card ≤ b.card :=
-    Finset.card_le_card (by intro x hx; exact Finset.mem_of_mem_inter_right hx)
-  have hsplit := Finset.card_sdiff_add_card_inter a b
-  rw [hdiff] at hsplit
-  dsimp [a, b] at hinter hsplit
-  omega
-
-lemma rankRaisingSet_card_ge_of_not_poor_not_popular
-    (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
-    [DecidableRel R] (σ : List (P × P)) (ℓ cut : ℕ) (a b : P)
-    (ha : ¬ Poor points C R σ ℓ cut a)
-    (hb : ¬ Popular points C R σ ℓ cut b) :
-    cut ≤ (rankRaisingSet points C R σ ℓ a b).card := by
-  apply card_filter_and_not_ge
-  · simpa [Poor, neighborsInStratum] using (Nat.le_of_not_gt ha)
-  · simpa [Popular, closureInStratum] using (Nat.le_of_lt (Nat.lt_of_not_ge hb))
-
 lemma rankRaisingSet_subset_U_diff
     (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
     [DecidableRel R] (σ : List (P × P)) (ℓ : ℕ) (a b : P) :
@@ -3237,58 +2336,6 @@ lemma rankRaisingSet_subset_U_diff
     rw [hyNew] at hle
     omega
 
-
-
-
-theorem U_card_add_cut_le_of_not_poor_not_popular
-    (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
-    [DecidableRel R] (σ : List (P × P)) (ℓ cut : ℕ) (a b : P)
-    (ha : ¬ Poor points C R σ ℓ cut a)
-    (hb : ¬ Popular points C R σ ℓ cut b) :
-    (U points C R ((a, b) :: σ) ℓ).card + cut ≤
-      (U points C R σ ℓ).card := by
-  have hmono := U_mono_cons points C R (a, b) σ ℓ
-  have hraise := rankRaisingSet_subset_U_diff points C R σ ℓ a b
-  have hcard := rankRaisingSet_card_ge_of_not_poor_not_popular
-    points C R σ ℓ cut a b ha hb
-  have hdisj : Disjoint (U points C R ((a, b) :: σ) ℓ)
-      (rankRaisingSet points C R σ ℓ a b) := by
-    apply Finset.disjoint_left.mpr
-    intro y hyNew hyRaise
-    exact (Finset.mem_sdiff.mp (hraise hyRaise)).2 hyNew
-  have hunion :
-      U points C R ((a, b) :: σ) ℓ ∪ rankRaisingSet points C R σ ℓ a b ⊆
-        U points C R σ ℓ := by
-    intro y hy
-    rcases Finset.mem_union.mp hy with hy | hy
-    · exact hmono hy
-    · exact (Finset.mem_sdiff.mp (hraise hy)).1
-  have hsum :
-      (U points C R ((a, b) :: σ) ℓ).card +
-          (rankRaisingSet points C R σ ℓ a b).card ≤
-        (U points C R σ ℓ).card := by
-    rw [← Finset.card_union_of_disjoint hdisj]
-    exact Finset.card_le_card hunion
-  omega
-
-
-
-
-theorem U_card_multiplicative_shrink
-    (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
-    [DecidableRel R] (σ : List (P × P)) (ℓ cut K : ℕ) (a b : P)
-    (hK : 1 ≤ K) (hcut : (U points C R σ ℓ).card ≤ K * cut)
-    (ha : ¬ Poor points C R σ ℓ cut a)
-    (hb : ¬ Popular points C R σ ℓ cut b) :
-    K * (U points C R ((a, b) :: σ) ℓ).card ≤
-      (K - 1) * (U points C R σ ℓ).card := by
-  have hshrink := U_card_add_cut_le_of_not_poor_not_popular
-    points C R σ ℓ cut a b ha hb
-  have hKm : K - 1 + 1 = K := Nat.sub_add_cancel hK
-  nlinarith
-
-
-
 omit [DecidableEq P] in
 
 lemma sum_card_filter_eq_sum_card_filter (s t : Finset P) (I : P → P → Prop)
@@ -3305,101 +2352,6 @@ lemma sum_card_filter_eq_sum_card_filter (s t : Finset P) (I : P → P → Prop)
           congr 1 with y
           exact (Finset.card_filter _ _).symm
 
-omit [DecidableEq P] in
-
-
-
-theorem popular_card_mul_cut_le (s t : Finset P) (I : P → P → Prop)
-    [DecidableRel I] (cut cap : ℕ)
-    (hfibre : ∀ y ∈ t, (s.filter fun x => I x y).card ≤ cap) :
-    ((s.filter fun x => cut ≤ (t.filter fun y => I x y).card).card) * cut ≤
-      t.card * cap := by
-  let pop := s.filter fun x => cut ≤ (t.filter fun y => I x y).card
-  have hleft : pop.card * cut ≤ ∑ x ∈ pop, (t.filter fun y => I x y).card := by
-    rw [Finset.card_eq_sum_ones, Finset.sum_mul]
-    exact Finset.sum_le_sum fun x hx => by
-      simpa [pop] using (Finset.mem_filter.mp hx).2
-  have hsub :
-      ∑ x ∈ pop, (t.filter fun y => I x y).card ≤
-        ∑ x ∈ s, (t.filter fun y => I x y).card := by
-    apply Finset.sum_le_sum_of_subset_of_nonneg
-    · intro x hx
-      exact (Finset.mem_filter.mp hx).1
-    · intro i hi _
-      exact Nat.zero_le _
-  have hright : ∑ y ∈ t, (s.filter fun x => I x y).card ≤ t.card * cap := by
-    rw [Finset.card_eq_sum_ones, Finset.sum_mul]
-    exact Finset.sum_le_sum fun y hy => by simpa using hfibre y hy
-  dsimp [pop] at hleft ⊢
-  exact hleft.trans (hsub.trans ((sum_card_filter_eq_sum_card_filter s t I).le.trans hright))
-
-theorem popularInStratum_card_mul_cut_le
-    (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
-    [DecidableRel R] (σ : List (P × P)) (ℓ cut cap : ℕ)
-    (hfibre : ∀ y ∈ Z points C R σ ℓ,
-      (points.filter fun b => C.Cl b (generators R σ y)).card ≤ cap) :
-    ((points.filter fun b => Popular points C R σ ℓ cut b).card) * cut ≤
-      (Z points C R σ ℓ).card * cap := by
-  classical
-  change
-    ((points.filter fun b => cut ≤
-      ((Z points C R σ ℓ).filter fun y => C.Cl b (generators R σ y)).card).card) * cut ≤
-        (Z points C R σ ℓ).card * cap
-  exact popular_card_mul_cut_le points (Z points C R σ ℓ)
-    (fun b y => C.Cl b (generators R σ y)) cut cap hfibre
-
-
-
-
-
-theorem pow_count_mul_last_le
-    {m K : ℕ} (V : Fin (m + 1) → ℕ) (contract : Fin m → Bool)
-    (hmono : ∀ i : Fin m, V i.succ ≤ V i.castSucc)
-    (hcontract : ∀ i : Fin m, contract i = true →
-      K * V i.succ ≤ (K - 1) * V i.castSucc) :
-    K ^ (List.ofFn contract).count true * V (Fin.last m) ≤
-      (K - 1) ^ (List.ofFn contract).count true * V 0 := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-      let V' : Fin (m + 1) → ℕ := fun i => V i.succ
-      let contract' : Fin m → Bool := fun i => contract i.succ
-      have hmono' : ∀ i : Fin m, V' i.succ ≤ V' i.castSucc := by
-        intro i
-        exact hmono i.succ
-      have hcontract' : ∀ i : Fin m, contract' i = true →
-          K * V' i.succ ≤ (K - 1) * V' i.castSucc := by
-        intro i hi
-        exact hcontract i.succ hi
-      have hi := ih V' contract' hmono' hcontract'
-      rw [List.ofFn_succ]
-      change
-        K ^ ((contract 0 :: List.ofFn contract').count true) * V (Fin.last (m + 1)) ≤
-          (K - 1) ^ ((contract 0 :: List.ofFn contract').count true) * V 0
-      have hlast : V' (Fin.last m) = V (Fin.last (m + 1)) := rfl
-      rw [← hlast]
-      cases h0 : contract 0 with
-      | false =>
-          simp only [List.count_cons]
-          exact hi.trans (Nat.mul_le_mul_left _ (hmono 0))
-      | true =>
-          simp only [List.count_cons, beq_self_eq_true, if_true, pow_succ]
-          calc
-            (K ^ (List.ofFn contract').count true * K) * V' (Fin.last m) =
-                K * (K ^ (List.ofFn contract').count true * V' (Fin.last m)) := by
-                  ac_rfl
-            _ ≤ K * ((K - 1) ^ (List.ofFn contract').count true * V' 0) :=
-              Nat.mul_le_mul_left K hi
-            _ = (K - 1) ^ (List.ofFn contract').count true * (K * V' 0) := by
-              ac_rfl
-            _ ≤ (K - 1) ^ (List.ofFn contract').count true * ((K - 1) * V 0) :=
-              Nat.mul_le_mul_left _ (hcontract 0 h0)
-            _ = ((K - 1) ^ (List.ofFn contract').count true * (K - 1)) * V 0 := by
-              ac_rfl
-
-
-
-
 lemma shifted_contraction {K A B : ℕ} (hK : 1 ≤ K) (hB : 1 ≤ B)
     (h : K * A ≤ (K - 1) * B) :
     (2 * K) * (A + 1) ≤ (2 * K - 1) * (B + 1) := by
@@ -3407,92 +2359,9 @@ lemma shifted_contraction {K A B : ℕ} (hK : 1 ≤ K) (hB : 1 ≤ B)
   have htwok : 2 * K - 1 + 1 = 2 * K := Nat.sub_add_cancel (by omega : 1 ≤ 2 * K)
   nlinarith
 
-
-
-theorem power_stopping_of_at_succ {K N w : ℕ} (hK : 1 ≤ K)
-    (hstop : (2 * K - 1) ^ (w + 1) * (N + 1) < (2 * K) ^ (w + 1)) :
-    ∀ c : ℕ, w < c → (2 * K - 1) ^ c * (N + 1) < (2 * K) ^ c := by
-  intro c hc
-  obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le (show w + 1 ≤ c by omega)
-  rw [hr, pow_add (2 * K - 1) (w + 1) r, pow_add (2 * K) (w + 1) r]
-  have hbase : 0 < 2 * K - 1 := by omega
-  calc
-    ((2 * K - 1) ^ (w + 1) * (2 * K - 1) ^ r) * (N + 1) =
-        (2 * K - 1) ^ r * ((2 * K - 1) ^ (w + 1) * (N + 1)) := by ac_rfl
-    _ < (2 * K - 1) ^ r * (2 * K) ^ (w + 1) :=
-      Nat.mul_lt_mul_of_pos_left hstop (Nat.pow_pos hbase)
-    _ ≤ (2 * K) ^ r * (2 * K) ^ (w + 1) :=
-      Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by omega : 2 * K - 1 ≤ 2 * K) r)
-    _ = (2 * K) ^ (w + 1) * (2 * K) ^ r := by ac_rfl
-
-
-
-
-theorem count_contract_le_of_potential
-    {m K N w : ℕ} (V : Fin (m + 1) → ℕ) (contract : Fin m → Bool)
-    (hK : 1 ≤ K) (hV0 : V 0 ≤ N)
-    (hmono : ∀ i : Fin m, V i.succ ≤ V i.castSucc)
-    (hpositive : ∀ i : Fin m, contract i = true → 1 ≤ V i.castSucc)
-    (hcontract : ∀ i : Fin m, contract i = true →
-      K * V i.succ ≤ (K - 1) * V i.castSucc)
-    (hpow : ∀ c : ℕ, w < c →
-      (2 * K - 1) ^ c * (N + 1) < (2 * K) ^ c) :
-    (List.ofFn contract).count true ≤ w := by
-  let V' : Fin (m + 1) → ℕ := fun i => V i + 1
-  have hmono' : ∀ i : Fin m, V' i.succ ≤ V' i.castSucc := by
-    intro i
-    exact Nat.add_le_add_right (hmono i) 1
-  have hcontract' : ∀ i : Fin m, contract i = true →
-      (2 * K) * V' i.succ ≤ (2 * K - 1) * V' i.castSucc := by
-    intro i hi
-    exact shifted_contraction hK (hpositive i hi) (hcontract i hi)
-  have hprod := pow_count_mul_last_le V' contract hmono' hcontract'
-  by_contra hc
-  have hwc : w < (List.ofFn contract).count true := Nat.lt_of_not_ge hc
-  have hstrict := hpow _ hwc
-  have hfinal : 1 ≤ V' (Fin.last m) := by simp [V']
-  have hstart : V' 0 ≤ N + 1 := Nat.add_le_add_right hV0 1
-  have hbad :
-      (2 * K) ^ (List.ofFn contract).count true ≤
-        (2 * K - 1) ^ (List.ofFn contract).count true * (N + 1) := by
-    have hbad' := (Nat.mul_le_mul_left _ hfinal).trans
-      (hprod.trans (Nat.mul_le_mul_left _ hstart))
-    simpa only [Nat.mul_one] using hbad'
-  omega
-
-
-lemma card_eq_sum_card_fibers {I L : Type*} [Fintype L]
-    [DecidableEq L] (s : Finset I) (label : I → L) :
-    s.card = ∑ ℓ : L, (s.filter fun i => label i = ℓ).card := by
-  classical
-  rw [Finset.card_eq_sum_ones]
-  calc
-    ∑ _i ∈ s, 1 = ∑ i ∈ s, ∑ ℓ : L, if label i = ℓ then 1 else 0 := by simp
-    _ = ∑ ℓ : L, ∑ i ∈ s, if label i = ℓ then 1 else 0 := Finset.sum_comm
-    _ = ∑ ℓ : L, (s.filter fun i => label i = ℓ).card := by
-      apply Finset.sum_congr rfl
-      intro ℓ _
-      exact (Finset.card_filter _ _).symm
-
-
-
-theorem card_le_levels_mul_of_fibers_le {I L : Type*}
-    [Fintype L] [DecidableEq L] (s : Finset I) (label : I → L) (r : ℕ)
-    (hfibre : ∀ ℓ : L, (s.filter fun i => label i = ℓ).card ≤ r) :
-    s.card ≤ Fintype.card L * r := by
-  rw [card_eq_sum_card_fibers s label]
-  calc
-    ∑ ℓ : L, (s.filter fun i => label i = ℓ).card ≤ ∑ _ℓ : L, r :=
-      Finset.sum_le_sum fun ℓ _ => hfibre ℓ
-    _ = Fintype.card L * r := by simp
-
-
-
-
 def unmarkedCount {A : Type*} (marked : List A → A → Bool) : List A → ℕ
   | [] => 0
   | x :: xs => unmarkedCount marked xs + if marked xs x = false then 1 else 0
-
 
 def selectedCount {A L : Type*} [DecidableEq L]
     (marked : List A → A → Bool) (level : List A → A → L) (ℓ : L) : List A → ℕ
@@ -3521,8 +2390,6 @@ lemma unmarkedCount_eq_sum_selectedCount {A L : Type*} [Fintype L] [DecidableEq 
       simp only [selectedCount, Finset.sum_add_distrib]
       by_cases hm : marked xs x = false <;> simp [hm]
 
-
-
 structure PathShrinkCertificate {A L : Type*} [DecidableEq A] [Fintype L]
     (children : List A → Finset A) (marked : List A → A → Bool)
     (K N : ℕ) where
@@ -3535,36 +2402,6 @@ structure PathShrinkCertificate {A L : Type*} [DecidableEq A] [Fintype L]
   contract : ∀ σ x, x ∈ children σ → marked σ x = false →
     K * potential (level σ x) (x :: σ) ≤
       (K - 1) * potential (level σ x) σ
-
-
-
-
-
-noncomputable def rankPathShrinkCertificate {L : Type*} [Fintype L] [DecidableEq L]
-    (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
-    [DecidableRel R] (level : List (P × P) → (P × P) → L)
-    (levelNat : L → ℕ) (cut : List (P × P) → (P × P) → ℕ)
-    (K : ℕ) (hK : 1 ≤ K)
-    (hpivot : ∀ σ p, p ∈ extensionChildren points R σ →
-      (Z points C R σ (levelNat (level σ p))).Nonempty)
-    (hcut : ∀ σ p, p ∈ extensionChildren points R σ →
-      (U points C R σ (levelNat (level σ p))).card ≤ K * cut σ p) :
-    PathShrinkCertificate (L := L) (extensionChildren points R)
-      (markedByPoorOrPopular points C R level levelNat cut) K points.card where
-  potential ℓ σ := (U points C R σ (levelNat ℓ)).card
-  level := level
-  initial_le ℓ := Finset.card_filter_le _ _
-  mono ℓ σ p _ := Finset.card_le_card (U_mono_cons points C R p σ (levelNat ℓ))
-  positive σ p hp _ := by
-    obtain ⟨y, hy⟩ := hpivot σ p hp
-    exact (Finset.card_pos.mpr ⟨y, Z_subset_U points C R σ _ hy⟩)
-  contract σ p hp hmark := by
-    have hn := (markedByPoorOrPopular_eq_false_iff
-      points C R level levelNat cut σ p).mp hmark
-    exact U_card_multiplicative_shrink points C R σ
-      (levelNat (level σ p)) (cut σ p) K p.1 p.2 hK (hcut σ p hp) hn.1 hn.2
-
-
 
 theorem pow_selectedCount_mul_potential_le
     {A L : Type*} [DecidableEq A] [Fintype L] [DecidableEq L]
@@ -3606,8 +2443,6 @@ theorem pow_selectedCount_mul_potential_le
       · simp only [selectedCount, hs, if_false]
         exact (Nat.mul_le_mul_left _ (Nat.add_le_add_right hmono 1)).trans ih'
 
-
-
 theorem selectedCount_le_of_certificate
     {A L : Type*} [DecidableEq A] [Fintype L] [DecidableEq L]
     {children : List A → Finset A} {marked : List A → A → Bool}
@@ -3629,8 +2464,6 @@ theorem selectedCount_le_of_certificate
     simpa only [Nat.mul_one] using hbad'
   exact (Nat.not_lt_of_ge hbad) (hpow _ hwc)
 
-
-
 theorem unmarkedCount_le_of_certificate
     {A L : Type*} [DecidableEq A] [Fintype L]
     {children : List A → Finset A} {marked : List A → A → Bool}
@@ -3647,11 +2480,6 @@ theorem unmarkedCount_le_of_certificate
       Finset.sum_le_sum fun ℓ _ =>
         selectedCount_le_of_certificate (L := L) cert hK hpow xs hpath ℓ
     _ = Fintype.card L * w := by simp
-
-
-
-
-
 
 noncomputable def allPaths {A : Type*} [DecidableEq A]
     (children : List A → Finset A) (marked : List A → A → Bool) (m : ℕ) :
@@ -3670,9 +2498,6 @@ noncomputable def allPaths {A : Type*} [DecidableEq A]
     refine ⟨hpath, hlen, ?_⟩
     rw [← hlen, ← Erdos920.MarkedTree.pathSignature_length marked xs]
     exact List.count_le_length
-
-
-
 
 theorem card_allPaths_le {A : Type*} [DecidableEq A]
     (children : List A → Finset A) (marked : List A → A → Bool)
@@ -3694,76 +2519,13 @@ theorem card_allPaths_le {A : Type*} [DecidableEq A]
     (Erdos920.MarkedTree.card_boundedPaths_le children marked
       hchildren hmarked hhDelta hwm)
 
-
-
-
-
-
-theorem rankContainer_count {L : Type*} [Fintype L]
-    (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
-    [DecidableRel R] (level : List (P × P) → (P × P) → L)
-    (levelNat : L → ℕ) (cut : List (P × P) → (P × P) → ℕ)
-    {d hp hq K w m : ℕ}
-    (hdegree : ∀ a ∈ points, (points.filter fun b => R a b).card ≤ d)
-    (hpoor : ∀ σ, ((extensionChildren points R σ).filter fun p =>
-      Poor points C R σ (levelNat (level σ p)) (cut σ p) p.1).card ≤ hp)
-    (hpopular : ∀ σ, ((extensionChildren points R σ).filter fun p =>
-      Popular points C R σ (levelNat (level σ p)) (cut σ p) p.2).card ≤ hq)
-    (hK : 1 ≤ K)
-    (hpivot : ∀ σ p, p ∈ extensionChildren points R σ →
-      (Z points C R σ (levelNat (level σ p))).Nonempty)
-    (hcut : ∀ σ p, p ∈ extensionChildren points R σ →
-      (U points C R σ (levelNat (level σ p))).card ≤ K * cut σ p)
-    (hpow : ∀ c : ℕ, w < c →
-      (2 * K - 1) ^ c * (points.card + 1) < (2 * K) ^ c)
-    (hmarkedTotal : hp + hq ≤ points.card * d)
-    (hunmarkedLength : Fintype.card L * w ≤ m) :
-    (allPaths (extensionChildren points R)
-      (markedByPoorOrPopular points C R level levelNat cut) m).card ≤
-      2 ^ m * (points.card * d) ^ (Fintype.card L * w) *
-        (hp + hq) ^ (m - Fintype.card L * w) := by
-  classical
-  let marked := markedByPoorOrPopular points C R level levelNat cut
-  let cert := rankPathShrinkCertificate points C R level levelNat cut K hK hpivot hcut
-  apply card_allPaths_le (extensionChildren points R) marked
-  · exact fun σ => extensionChildren_card_le points R d hdegree σ
-  · intro σ
-    exact markedChildren_card_le points C R level levelNat cut σ hp hq
-      (hpoor σ) (hpopular σ)
-  · intro xs hpath _
-    exact unmarkedCount_le_of_certificate (L := L) cert hK hpow xs hpath
-  · exact hmarkedTotal
-  · exact hunmarkedLength
-
 end Erdos920.Container
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 namespace Erdos920.TupleBound
 
 open Erdos920
 
 noncomputable section
-
-
-
-
 
 def tupleHistory {alpha : Type*} {m : ℕ} (x : Fin m → alpha) : List alpha :=
   (List.ofFn x).reverse
@@ -3772,7 +2534,6 @@ def tupleHistory {alpha : Type*} {m : ℕ} (x : Fin m → alpha) : List alpha :=
     (x : Fin m → alpha) : (tupleHistory x).length = m := by
   simp [tupleHistory]
 
-
 theorem tupleHistory_injective {alpha : Type*} {m : ℕ} :
     Function.Injective (tupleHistory : (Fin m → alpha) → List alpha) := by
   intro x y hxy
@@ -3780,57 +2541,9 @@ theorem tupleHistory_injective {alpha : Type*} {m : ℕ} :
   have := congrArg List.reverse hxy
   simpa [tupleHistory] using this
 
-
-
 variable {alpha : Type*}
 
-
-
-theorem card_tuples_le_boundedPaths [DecidableEq alpha]
-    {m w : ℕ}
-    (tuples : Finset (Fin m → alpha))
-    (children : List alpha → Finset alpha)
-    (marked : List alpha → alpha → Bool)
-    (hpath : ∀ x ∈ tuples,
-      MarkedTree.IsPath children (tupleHistory x))
-    (hunmarked : ∀ x ∈ tuples,
-      (MarkedTree.pathSignature marked (tupleHistory x)).count false ≤ w) :
-    tuples.card ≤ (MarkedTree.boundedPaths children marked m w).card := by
-  classical
-  refine Finset.card_le_card_of_injOn tupleHistory ?_ ?_
-  · intro x hx
-    exact (MarkedTree.mem_boundedPaths_iff children marked (tupleHistory x) m w).2
-      ⟨hpath x hx, length_tupleHistory x, hunmarked x hx⟩
-  · intro x _ y _ hxy
-    exact tupleHistory_injective hxy
-
-
-
-theorem card_tuples_le_of_markedTree
-    {Delta h m w : ℕ}
-    (tuples : Finset (Fin m → alpha))
-    (children : List alpha → Finset alpha)
-    (marked : List alpha → alpha → Bool)
-    (hpath : ∀ x ∈ tuples,
-      MarkedTree.IsPath children (tupleHistory x))
-    (hunmarked : ∀ x ∈ tuples,
-      (MarkedTree.pathSignature marked (tupleHistory x)).count false ≤ w)
-    (hchildren : ∀ σ, (children σ).card ≤ Delta)
-    (hmarked : ∀ σ,
-      ((children σ).filter fun x ↦ marked σ x = true).card ≤ h)
-    (hhDelta : h ≤ Delta) (hwm : w ≤ m) :
-    tuples.card ≤ 2 ^ m * Delta ^ w * h ^ (m - w) := by
-  classical
-  exact (card_tuples_le_boundedPaths tuples children marked hpath hunmarked).trans
-    (MarkedTree.card_boundedPaths_le children marked hchildren hmarked hhDelta hwm)
-
-
-
 variable {P : Type*}
-
-
-
-
 
 def consistentChildren (vertices : Finset (P × P))
     (R : P → P → Prop) [DecidableRel R]
@@ -3846,9 +2559,6 @@ def consistentChildren (vertices : Finset (P × P))
   classical
   simp [consistentChildren]
 
-
-
-
 theorem isPath_consistentChildren_iff
     (vertices : Finset (P × P)) (R : P → P → Prop)
     [DecidableRel R] (σ : List (P × P)) :
@@ -3861,55 +2571,9 @@ theorem isPath_consistentChildren_iff
         mem_consistentChildren_iff, ih, List.mem_cons]
       aesop
 
-
-
-theorem card_consistent_tuples_le_of_markedTree
-    {Delta h m w : ℕ}
-    (vertices : Finset (P × P)) (R : P → P → Prop)
-    [DecidableRel R]
-    (tuples : Finset (Fin m → (P × P)))
-    (marked : List (P × P) → (P × P) → Bool)
-    (hconsistent : ∀ x ∈ tuples, Container.Consistent R (tupleHistory x))
-    (hmem : ∀ x ∈ tuples, ∀ i, x i ∈ vertices)
-    (hunmarked : ∀ x ∈ tuples,
-      (MarkedTree.pathSignature marked (tupleHistory x)).count false ≤ w)
-    (hchildren : ∀ σ, (consistentChildren vertices R σ).card ≤ Delta)
-    (hmarked : ∀ σ,
-      ((consistentChildren vertices R σ).filter
-        fun x ↦ marked σ x = true).card ≤ h)
-    (hhDelta : h ≤ Delta) (hwm : w ≤ m) :
-    tuples.card ≤ 2 ^ m * Delta ^ w * h ^ (m - w) := by
-  apply card_tuples_le_of_markedTree tuples
-    (consistentChildren vertices R) marked
-  · intro x hx
-    rw [isPath_consistentChildren_iff]
-    refine ⟨hconsistent x hx, ?_⟩
-    intro p hp
-    have hp' : p ∈ List.ofFn x := by
-      simpa [tupleHistory] using hp
-    rcases List.mem_ofFn.mp hp' with ⟨i, rfl⟩
-    exact hmem x hx i
-  · exact hunmarked
-  · exact hchildren
-  · exact hmarked
-  · exact hhDelta
-  · exact hwm
-
 end
 
 end Erdos920.TupleBound
-
-
-
-
-
-
-
-
-
-
-
-
 
 open scoped LinearAlgebra.Projectivization
 
@@ -3937,7 +2601,6 @@ noncomputable local instance pointFintype : Fintype (P q t) :=
 local instance pointDecidableEq : DecidableEq (P q t) :=
   Classical.decEq _
 
-
 def incidentPairs : Finset (P q t × P q t) :=
   Finset.univ.filter fun p ↦ Projective.Orthogonal p.1 p.2
 
@@ -3945,7 +2608,6 @@ def incidentPairs : Finset (P q t × P q t) :=
     p ∈ (incidentPairs : Finset (P q t × P q t)) ↔
       Projective.Orthogonal p.1 p.2 := by
   simp [incidentPairs]
-
 
 def vertexPair (u : V q t) : P q t × P q t :=
   (ProjectiveDStar.leftPoint u, ProjectiveDStar.rightPoint u)
@@ -3956,10 +2618,8 @@ def vertexPair (u : V q t) : P q t × P q t :=
 @[simp] theorem vertexPair_snd (u : V q t) :
     (vertexPair u).2 = ProjectiveDStar.rightPoint u := rfl
 
-
 def pairTuple (x : Fin m → V q t) : Fin m → P q t × P q t :=
   fun i ↦ vertexPair (x i)
-
 
 def pairHistory (x : Fin m → V q t) : List (P q t × P q t) :=
   TupleBound.tupleHistory (pairTuple x)
@@ -3993,10 +2653,6 @@ private theorem ofFn_get_cast {alpha : Type*} (xs : List alpha) {n : ℕ}
   subst n
   simp
 
-
-
-
-
 theorem canExtend_vertexPair_iff (new : V q t) (old : List (V q t)) :
     Container.CanExtend Projective.Orthogonal
         (vertexPair new)
@@ -4017,8 +2673,6 @@ theorem canExtend_vertexPair_iff (new : V q t) (old : List (V q t)) :
     by_contra hnewold
     exact h u hu ⟨holdnew, hnewold⟩
 
-
-
 theorem consistent_map_iff_pairwise_reverse (xs : List (V q t)) :
     Container.Consistent Projective.Orthogonal
         (xs.map vertexPair) ↔
@@ -4031,8 +2685,6 @@ theorem consistent_map_iff_pairwise_reverse (xs : List (V q t)) :
       simp only [List.reverse_cons]
       rw [List.pairwise_append]
       simp
-
-
 
 theorem isForwardIndependent_iff_consistent (x : Fin m → V q t) :
     (ProjectiveDStar.digraph q t).IsForwardIndependent x ↔
@@ -4047,7 +2699,6 @@ theorem isForwardIndependent_iff_consistent (x : Fin m → V q t) :
   rw [List.pairwise_ofFn]
   rfl
 
-
 theorem pairHistory_mem_incidentPairs (x : Fin m → V q t) :
     ∀ p ∈ pairHistory x,
       p ∈ (incidentPairs : Finset (P q t × P q t)) := by
@@ -4056,19 +2707,6 @@ theorem pairHistory_mem_incidentPairs (x : Fin m → V q t) :
     simpa [pairHistory, TupleBound.tupleHistory] using hp
   rcases List.mem_ofFn.mp hp' with ⟨i, rfl⟩
   exact (mem_incidentPairs_iff _).2 (ProjectiveDStar.incident (x i))
-
-
-theorem isPath_pairHistory_iff (x : Fin m → V q t) :
-    MarkedTree.IsPath
-        (TupleBound.consistentChildren incidentPairs Projective.Orthogonal)
-        (pairHistory x) ↔
-      (ProjectiveDStar.digraph q t).IsForwardIndependent x := by
-  rw [TupleBound.isPath_consistentChildren_iff,
-    ← isForwardIndependent_iff_consistent]
-  exact and_iff_left (pairHistory_mem_incidentPairs x)
-
-
-
 
 def forwardIndependentTuples : Finset (Fin m → V q t) :=
   by
@@ -4087,8 +2725,6 @@ theorem card_forwardIndependentTuples :
         (ProjectiveDStar.vertexFintype q t) (ProjectiveDStar.digraph q t) m := by
   simp [forwardIndependentTuples, Digraph.forwardIndependentTupleCount]
 
-
-
 def forwardHistories : Finset (List (P q t × P q t)) :=
   by
     classical
@@ -4101,7 +2737,6 @@ theorem card_forwardHistories :
   rw [forwardHistories, Finset.card_image_iff.mpr]
   · exact card_forwardIndependentTuples
   · exact pairHistory_injective.injOn
-
 
 theorem mem_forwardHistories_iff (xs : List (P q t × P q t)) :
     xs ∈ (forwardHistories (q := q) (t := t) (m := m) :
@@ -4138,9 +2773,6 @@ theorem mem_forwardHistories_iff (xs : List (P q t × P q t)) :
       isForwardIndependent_iff_consistent, hhistory]
     exact hconsistent
 
-
-
-
 theorem forwardHistories_eq_allPaths
     (marked : List (P q t × P q t) → (P q t × P q t) → Bool) :
     forwardHistories (q := q) (t := t) (m := m) = Container.allPaths
@@ -4151,8 +2783,6 @@ theorem forwardHistories_eq_allPaths
   rw [mem_forwardHistories_iff, Container.mem_allPaths_iff,
     TupleBound.isPath_consistentChildren_iff]
   aesop
-
-
 
 theorem forwardIndependentTupleCount_eq_card_allPaths
     (marked : List (P q t × P q t) → (P q t × P q t) → Bool) :
@@ -4168,17 +2798,6 @@ end
 
 end Erdos920.TupleHistory
 
-
-
-
-
-
-
-
-
-
-
-
 open scoped BigOperators LinearAlgebra.Projectivization
 
 namespace Erdos920.DesignAdapter
@@ -4188,16 +2807,12 @@ noncomputable section
 open Erdos920.Projective
 open Erdos920.Mixing
 
-
 abbrev P (q t : ℕ) [Fact q.Prime] := Point (ZMod q) (t + 1)
-
 
 abbrev Incidence (q t : ℕ) [Fact q.Prime] : P q t → P q t → Prop :=
   Orthogonal
 
-
 def degree (q t : ℕ) : ℕ := ∑ i ∈ Finset.range t, q ^ i
-
 
 def codegree (q t : ℕ) : ℕ := ∑ i ∈ Finset.range (t - 1), q ^ i
 
@@ -4207,19 +2822,11 @@ noncomputable local instance pointFintype (q t : ℕ) [Fact q.Prime] :
 local instance incidenceDecidable (q t : ℕ) [Fact q.Prime] :
     DecidableRel (Incidence q t) := Classical.decRel _
 
-
-theorem card_points (q t : ℕ) [Fact q.Prime] :
-    Fintype.card (P q t) = ∑ i ∈ Finset.range (t + 1), q ^ i := by
-  rw [← Nat.card_eq_fintype_card]
-  exact natCard_point_zmod q (t + 1)
-
-
 theorem card_filter_orthogonal_zmod (q t : ℕ) [Fact q.Prime]
     (x : P q t) :
     (Finset.univ.filter (Incidence q t x)).card = degree q t := by
   classical
   simpa [degree] using (card_filter_orthogonal (x := x))
-
 
 theorem card_filter_commonOrthogonal_zmod (q t : ℕ) [Fact q.Prime]
     {x y : P q t} (hxy : x ≠ y) :
@@ -4228,11 +2835,9 @@ theorem card_filter_commonOrthogonal_zmod (q t : ℕ) [Fact q.Prime]
   classical
   simpa [codegree] using (card_filter_commonOrthogonal (x := x) (y := y) hxy)
 
-
 theorem orthogonal_symm_zmod (q t : ℕ) [Fact q.Prime]
     {x y : P q t} (hxy : Incidence q t x y) : Incidence q t y x :=
   (orthogonal_comm x y).mp hxy
-
 
 theorem design_parameter_bounds (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t) :
     q ^ t ≤ Fintype.card (P q t) ∧
@@ -4254,8 +2859,6 @@ theorem design_parameter_bounds (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t) :
     simpa only [Nat.card_eq_fintype_card] using hpoint
   exact ⟨hpoint'.1, hpoint'.2, hdegree.1, hdegree.2, hcode⟩
 
-
-
 theorem card_points_le_two_mul_q_mul_degree
     (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t) :
     Fintype.card (P q t) ≤ 2 * q * degree q t := by
@@ -4269,49 +2872,6 @@ theorem card_points_le_two_mul_q_mul_degree
       rw [hpow]
       ring
     _ ≤ 2 * q * degree q t := Nat.mul_le_mul_left (2 * q) h.2.2.1
-
-
-
-theorem orthogonal_normalized_deviation_sq_le
-    (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t)
-    (A B : Finset (P q t)) :
-    (((orderedEdges (Incidence q t) A B : ℝ) -
-        (degree q t : ℝ) / Fintype.card (P q t) * A.card * B.card) ^ 2 ≤
-      2 * (q : ℝ) ^ (t - 1) * A.card * B.card) := by
-  classical
-  have hpar := design_parameter_bounds q t ht
-  have hmix := orderedEdges_normalized_deviation_sq_le
-    (Incidence q t) (degree q t) (codegree q t)
-    (fun {_ _} h ↦ orthogonal_symm_zmod q t h)
-    (card_filter_orthogonal_zmod q t)
-    (fun _ _ hxy ↦ card_filter_commonOrthogonal_zmod q t hxy)
-    hpar.2.2.2.2 A B
-  have hgap : (degree q t : ℝ) - codegree q t ≤
-      2 * (q : ℝ) ^ (t - 1) := by
-    have hd : (degree q t : ℝ) ≤ 2 * (q : ℝ) ^ (t - 1) := by
-      exact_mod_cast hpar.2.2.2.1
-    have hc : (0 : ℝ) ≤ codegree q t := Nat.cast_nonneg _
-    linarith
-  calc
-    (((orderedEdges (Incidence q t) A B : ℝ) -
-        (degree q t : ℝ) / Fintype.card (P q t) * A.card * B.card) ^ 2) ≤
-      ((degree q t : ℝ) - codegree q t) * A.card * B.card := hmix
-    _ ≤ 2 * (q : ℝ) ^ (t - 1) * A.card * B.card := by
-      have hAB : (0 : ℝ) ≤ (A.card : ℝ) * B.card := by positivity
-      nlinarith
-
-
-theorem abs_orthogonal_sub_expected_le
-    (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t)
-    (A B : Finset (P q t)) :
-    |(orderedEdges (Incidence q t) A B : ℝ) -
-        (degree q t : ℝ) / Fintype.card (P q t) * A.card * B.card| ≤
-      Real.sqrt (2 * (q : ℝ) ^ (t - 1) * A.card * B.card) := by
-  apply Real.abs_le_sqrt
-  exact orthogonal_normalized_deviation_sq_le q t ht A B
-
-
-
 
 theorem poor_product_le_real
     (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t)
@@ -4354,16 +2914,6 @@ theorem poor_product_le_real
       rw [show t + 1 = 2 + (t - 1) by omega, pow_add]
       ring
 
-
-theorem poor_product_le
-    (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t)
-    (A Z : Finset (P q t))
-    (hpoor : ∀ a ∈ A,
-      8 * q * (Z.filter (Incidence q t a)).card ≤ Z.card) :
-    A.card * Z.card ≤ 512 * q ^ (t + 1) := by
-  exact_mod_cast poor_product_le_real q t ht A Z hpoor
-
-
 def poorSet (q t : ℕ) [Fact q.Prime] (Z : Finset (P q t)) : Finset (P q t) :=
   Finset.univ.filter fun a ↦
     8 * q * (Z.filter (Incidence q t a)).card ≤ Z.card
@@ -4373,17 +2923,6 @@ def poorSet (q t : ℕ) [Fact q.Prime] (Z : Finset (P q t)) : Finset (P q t) :=
     a ∈ poorSet q t Z ↔
       8 * q * (Z.filter (Incidence q t a)).card ≤ Z.card := by
   simp [poorSet]
-
-
-theorem poorSet_product_le
-    (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t) (Z : Finset (P q t)) :
-    (poorSet q t Z).card * Z.card ≤ 512 * q ^ (t + 1) := by
-  apply poor_product_le q t ht
-  intro a ha
-  exact (mem_poorSet_iff q t Z a).mp ha
-
-
-
 
 theorem poor_edges_le_real
     (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t)
@@ -4502,7 +3041,6 @@ theorem poor_edges_le_real
       add_le_add hexpected hsqrt
     _ = 2048 * (q : ℝ) ^ t := by ring
 
-
 theorem poor_edges_le
     (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t)
     (A Z B : Finset (P q t))
@@ -4511,7 +3049,6 @@ theorem poor_edges_le
     (hBZ : B.card ≤ Z.card) :
     orderedEdges (Incidence q t) A B ≤ 2048 * q ^ t := by
   exact_mod_cast poor_edges_le_real q t ht A Z B hpoor hBZ
-
 
 theorem poorSet_edges_le
     (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t)
@@ -4526,22 +3063,6 @@ end
 
 end Erdos920.DesignAdapter
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 open scoped LinearAlgebra.Projectivization
 
 namespace Erdos920.ProjectiveContainer
@@ -4551,7 +3072,6 @@ noncomputable section
 open Erdos920.Projective
 
 variable {F : Type*} [Field F] {d : ℕ}
-
 
 def pointSpan (S : Finset (Point F d)) : Submodule F (Fin d → F) :=
   S.sup Projectivization.submodule
@@ -4571,7 +3091,6 @@ theorem submodule_le_pointSpan_of_mem
   unfold pointSpan
   exact Finset.le_sup hx
 
-
 def InClosure (x : Point F d) (S : Finset (Point F d)) : Prop :=
   x.submodule ≤ pointSpan S
 
@@ -4580,19 +3099,11 @@ theorem inClosure_iff_rep_mem (x : Point F d) (S : Finset (Point F d)) :
   rw [InClosure, Projectivization.submodule_eq,
     Submodule.span_singleton_le_iff_mem]
 
-theorem pointSpan_insert_eq_of_inClosure [DecidableEq (Point F d)]
-    {x : Point F d} {S : Finset (Point F d)} (hx : InClosure x S) :
-    pointSpan (insert x S) = pointSpan S := by
-  rw [pointSpan_insert, sup_eq_right]
-  exact hx
-
 theorem pointSpan_le_insert [DecidableEq (Point F d)]
     (x : Point F d) (S : Finset (Point F d)) :
     pointSpan S ≤ pointSpan (insert x S) := by
   rw [pointSpan_insert]
   exact le_sup_right
-
-
 
 theorem finrank_pointSpan_insert_le [DecidableEq (Point F d)]
     (x : Point F d) (S : Finset (Point F d)) :
@@ -4604,8 +3115,6 @@ theorem finrank_pointSpan_insert_le [DecidableEq (Point F d)]
   rw [Projectivization.finrank_submodule] at h
   omega
 
-
-
 theorem finrank_pointSpan_insert_of_not_inClosure
     [DecidableEq (Point F d)] (x : Point F d) (S : Finset (Point F d))
     (hx : ¬ InClosure x S) :
@@ -4614,8 +3123,6 @@ theorem finrank_pointSpan_insert_of_not_inClosure
   rw [pointSpan_insert, sup_comm, Projectivization.submodule_eq]
   apply Submodule.finrank_sup_span_singleton
   simpa [inClosure_iff_rep_mem] using hx
-
-
 
 def rankClosure [DecidableEq (Point F d)] :
     Container.RankClosure (Point F d) where
@@ -4636,8 +3143,6 @@ def rankClosure [DecidableEq (Point F d)] :
     (x : Point F d) (S : Finset (Point F d)) :
     (rankClosure (F := F) (d := d)).Cl x S ↔ InClosure x S := Iff.rfl
 
-
-
 section DStarHistory
 
 variable {q t : ℕ} [Fact q.Prime]
@@ -4648,8 +3153,6 @@ local instance : Fintype (P q t) := Fintype.ofFinite _
 local instance : DecidableEq (P q t) := Classical.decEq _
 local instance : DecidableRel (Orthogonal : P q t → P q t → Prop) :=
   Classical.decRel _
-
-
 
 def projectiveRankClosure (q t : ℕ) [Fact q.Prime] :
     Container.RankClosure (P q t) :=
@@ -4672,18 +3175,6 @@ theorem projectiveRankClosure_rank_le_dim (S : Finset (P q t)) :
   have h := Submodule.finrank_le (pointSpan S)
   simpa [Module.finrank_fin_fun] using h
 
-
-
-theorem card_filter_projectiveRankClosure_cl_le (S : Finset (P q t)) :
-    (Finset.univ.filter fun x ↦
-      (projectiveRankClosure q t).Cl x S).card ≤
-      2 * q ^ ((projectiveRankClosure q t).rank S - 1) := by
-  rw [Projective.card_filter_univ_eq_natCard_subtype]
-  simpa [projectiveRankClosure, rankClosure, InClosure] using
-    (Projective.natCard_pointsIn_zmod_le_two_mul_pow_pred (pointSpan S))
-
-
-
 def vertexPair (u : ProjectiveDStar.Vertex q t) : P q t × P q t :=
   (ProjectiveDStar.leftPoint u, ProjectiveDStar.rightPoint u)
 
@@ -4696,71 +3187,6 @@ def vertexPair (u : ProjectiveDStar.Vertex q t) : P q t × P q t :=
 @[simp] theorem vertexPair_incident (u : ProjectiveDStar.Vertex q t) :
     Orthogonal (vertexPair u).1 (vertexPair u).2 :=
   ProjectiveDStar.incident u
-
-
-
-
-theorem compatible_vertexPair_of_not_arc
-    (new : ProjectiveDStar.Vertex q t)
-    (old : ProjectiveDStar.Vertex q t)
-    (h : ¬ ProjectiveDStar.Arc old new) :
-    Orthogonal (vertexPair old).1 (vertexPair new).2 →
-      Orthogonal (vertexPair new).1 (vertexPair old).2 := by
-  intro holdnew
-  by_contra hnewold
-  exact h ⟨holdnew, hnewold⟩
-
-
-
-theorem canExtend_vertexPair_of_not_arc
-    (new : ProjectiveDStar.Vertex q t)
-    (old : List (ProjectiveDStar.Vertex q t))
-    (h : ∀ u ∈ old, ¬ ProjectiveDStar.Arc u new) :
-    Container.CanExtend Orthogonal (vertexPair new) (old.map vertexPair) := by
-  refine ⟨vertexPair_incident new, ?_⟩
-  intro p hp holdnew
-  rcases List.mem_map.mp hp with ⟨u, hu, rfl⟩
-  exact compatible_vertexPair_of_not_arc new u (h u hu) holdnew
-
-
-
-theorem consistent_of_pairwise
-    {Q : Type*}
-    {R : Q → Q → Prop} (l : List (Q × Q))
-    (hinc : ∀ p ∈ l, R p.1 p.2)
-    (hpair : l.Pairwise fun new old ↦
-      R old.1 new.2 → R new.1 old.2) :
-    Container.Consistent R l := by
-  induction l with
-  | nil => exact Container.consistent_nil R
-  | cons p l ih =>
-      rw [Container.consistent_cons_iff]
-      have hp := List.pairwise_cons.mp hpair
-      refine ⟨ih (fun x hx ↦ hinc x (List.mem_cons_of_mem p hx)) hp.2, ?_⟩
-      refine ⟨hinc p (by simp), ?_⟩
-      intro old hold
-      exact hp.1 old hold
-
-
-
-theorem consistent_tupleHistory_of_forwardIndependent {m : ℕ}
-    (v : Fin m → ProjectiveDStar.Vertex q t)
-    (hforward : (ProjectiveDStar.digraph q t).IsForwardIndependent v) :
-    Container.Consistent Orthogonal
-      (TupleBound.tupleHistory (fun i ↦ vertexPair (v i))) := by
-  classical
-  apply consistent_of_pairwise
-  · intro p hp
-    rw [TupleBound.tupleHistory, List.mem_reverse] at hp
-    rcases List.mem_ofFn.mp hp with ⟨i, rfl⟩
-    exact vertexPair_incident (v i)
-  · rw [TupleBound.tupleHistory, List.pairwise_reverse,
-      List.pairwise_ofFn]
-    intro i j hij
-    exact compatible_vertexPair_of_not_arc (v j) (v i)
-      (hforward i j hij)
-
-
 
 def incidentPairs (q t : ℕ) [Fact q.Prime] :
     Finset (P q t × P q t) := by
@@ -4777,43 +3203,11 @@ def incidentPairs (q t : ℕ) [Fact q.Prime] :
     vertexPair u ∈ incidentPairs q t := by
   simp
 
-
-
-theorem tupleHistory_isPath_consistentChildren {m : ℕ}
-    (v : Fin m → ProjectiveDStar.Vertex q t)
-    (hforward : (ProjectiveDStar.digraph q t).IsForwardIndependent v) :
-    MarkedTree.IsPath
-      (TupleBound.consistentChildren (incidentPairs q t) Orthogonal)
-      (TupleBound.tupleHistory (fun i ↦ vertexPair (v i))) := by
-  classical
-  rw [TupleBound.isPath_consistentChildren_iff]
-  refine ⟨consistent_tupleHistory_of_forwardIndependent v hforward, ?_⟩
-  intro p hp
-  rw [TupleBound.tupleHistory, List.mem_reverse] at hp
-  rcases List.mem_ofFn.mp hp with ⟨i, rfl⟩
-  exact vertexPair_mem_incidentPairs (v i)
-
 end DStarHistory
 
 end
 
 end Erdos920.ProjectiveContainer
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 namespace Erdos920.Pivot
 
@@ -4827,9 +3221,6 @@ section Strata
 
 variable (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
   [DecidableRel R] (σ : List (P × P))
-
-
-
 
 def pivotLevel : ℕ → ℕ
   | 0 => 0
@@ -4849,7 +3240,6 @@ theorem pivotLevel_mem_range (j : ℕ) :
 theorem pivotLevel_le (j : ℕ) :
     pivotLevel points C R σ j ≤ j :=
   Nat.le_of_lt_succ (pivotLevel_mem_range points C R σ j)
-
 
 theorem Z_card_le_pivot {r j : ℕ} (hr : r ≤ j) :
     (Z points C R σ r).card ≤
@@ -4871,7 +3261,6 @@ theorem Z_card_le_pivot {r j : ℕ} (hr : r ≤ j) :
           exact Nat.le_of_not_gt hnew
         · exact ih (Nat.le_of_lt_succ (lt_of_le_of_ne hr hrnew))
 
-
 def pivotIndex (j : ℕ) : Fin (j + 1) :=
   ⟨pivotLevel points C R σ j, pivotLevel_mem_range points C R σ j⟩
 
@@ -4882,13 +3271,10 @@ def pivotIndex (j : ℕ) : Fin (j + 1) :=
     (pivotIndex points C R σ j : ℕ) ≤ j :=
   pivotLevel_le points C R σ j
 
-
 theorem card_Z_le_card_Z_pivot (j r : ℕ) (hr : r ≤ j) :
     (Z points C R σ r).card ≤
       (Z points C R σ (pivotIndex points C R σ j : ℕ)).card := by
   exact Z_card_le_pivot points C R σ hr
-
-
 
 theorem mem_U_iff_exists_mem_Z (j : ℕ) (y : P) :
     y ∈ U points C R σ j ↔
@@ -4904,15 +3290,12 @@ theorem mem_U_iff_exists_mem_Z (j : ℕ) (y : P) :
     rw [hyr'.2]
     exact Nat.le_of_lt_succ (Finset.mem_range.mp hr)
 
-
 theorem U_eq_biUnion_Z (j : ℕ) :
     U points C R σ j =
       (Finset.range (j + 1)).biUnion fun r ↦ Z points C R σ r := by
   ext y
   rw [mem_U_iff_exists_mem_Z points C R σ]
   simp only [Finset.mem_biUnion]
-
-
 
 theorem card_U_le_mul_card_Z_pivot (j : ℕ) :
     (U points C R σ j).card ≤
@@ -4931,88 +3314,20 @@ theorem card_U_le_mul_card_Z_pivot (j : ℕ) :
         (Z points C R σ (pivotIndex points C R σ j : ℕ)).card := by
       simp
 
-
 theorem U_card_le_succ_mul_Z_pivot (j : ℕ) :
     (U points C R σ j).card ≤
       (j + 1) * (Z points C R σ (pivotLevel points C R σ j)).card := by
   exact card_U_le_mul_card_Z_pivot points C R σ j
 
-
-
-
-theorem card_U_le_two_mul_card_Z_pivot (j : ℕ) (hj : 0 < j) :
-    (U points C R σ j).card ≤
-      2 * j * (Z points C R σ (pivotIndex points C R σ j : ℕ)).card := by
-  refine (card_U_le_mul_card_Z_pivot points C R σ j).trans ?_
-  apply Nat.mul_le_mul_right
-  omega
-
 end Strata
 
 section IntegerCut
-
-
-
 
 def pivotCut (q z : ℕ) : ℕ :=
   max 1 (z ⌈/⌉ (32 * q))
 
 @[simp] theorem pivotCut_pos (q z : ℕ) : 0 < pivotCut q z := by
   simp [pivotCut]
-
-theorem ceilDiv_le_pivotCut (q z : ℕ) :
-    z ⌈/⌉ (32 * q) ≤ pivotCut q z := by
-  exact Nat.le_max_right _ _
-
-
-
-theorem card_le_mul_pivotCut {q z : ℕ} (hq : 0 < q) :
-    z ≤ (32 * q) * pivotCut q z := by
-  exact (le_smul_ceilDiv (by positivity : 0 < 32 * q)).trans
-    (Nat.mul_le_mul_left (32 * q) (ceilDiv_le_pivotCut q z))
-
-
-
-theorem pivotCut_le_card {q z : ℕ} (hq : 0 < q) (hz : 0 < z) :
-    pivotCut q z ≤ z := by
-  rw [pivotCut, max_le_iff]
-  refine ⟨hz, ?_⟩
-  rw [ceilDiv_le_iff_le_mul (by positivity : 0 < 32 * q)]
-  have hden : 1 ≤ 32 * q := by omega
-  simpa using Nat.mul_le_mul_right z hden
-
-
-
-
-theorem popular_count_le {q z cut pop cap : ℕ}
-    (hcutpos : 0 < cut) (hzcut : z ≤ (32 * q) * cut)
-    (hinc : pop * cut ≤ z * cap) :
-    pop ≤ (32 * q) * cap := by
-  apply Nat.le_of_mul_le_mul_right ?_ hcutpos
-  calc
-    pop * cut ≤ z * cap := hinc
-    _ ≤ ((32 * q) * cut) * cap := Nat.mul_le_mul_right cap hzcut
-    _ = ((32 * q) * cap) * cut := by ring
-
-
-theorem popular_count_le_of_pivotCut {q z pop cap : ℕ} (hq : 0 < q)
-    (hinc : pop * pivotCut q z ≤ z * cap) :
-    pop ≤ (32 * q) * cap := by
-  exact popular_count_le (pivotCut_pos q z) (card_le_mul_pivotCut hq) hinc
-
-
-
-
-
-theorem pivotCut_le_filter_and_not_of_not_poor_not_popular
-    {q z : ℕ} {S : Type*}
-    (s : Finset S) (A B : S → Prop) [DecidablePred A] [DecidablePred B]
-    (hnotPoor : ¬ (s.filter A).card < 2 * pivotCut q z)
-    (hnotPopular : ¬ pivotCut q z ≤ (s.filter B).card) :
-    pivotCut q z ≤ (s.filter fun x ↦ A x ∧ ¬ B x).card := by
-  apply Container.card_filter_and_not_ge
-  · exact Nat.le_of_not_gt hnotPoor
-  · exact Nat.le_of_lt (Nat.lt_of_not_ge hnotPopular)
 
 end IntegerCut
 
@@ -5021,49 +3336,11 @@ section ContainerCut
 variable (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
   [DecidableRel R] (σ : List (P × P))
 
-
-
-theorem pivotCut_le_rankRaisingSet_of_not_poor_not_popular
-    (q ℓ : ℕ) (a b : P)
-    (ha : ¬ Poor points C R σ ℓ
-      (pivotCut q (Z points C R σ ℓ).card) a)
-    (hb : ¬ Popular points C R σ ℓ
-      (pivotCut q (Z points C R σ ℓ).card) b) :
-    pivotCut q (Z points C R σ ℓ).card ≤
-      (rankRaisingSet points C R σ ℓ a b).card := by
-  exact rankRaisingSet_card_ge_of_not_poor_not_popular
-    points C R σ ℓ (pivotCut q (Z points C R σ ℓ).card) a b ha hb
-
-
-
-
-theorem popularInStratum_card_le_of_pivotCut
-    (q ℓ cap : ℕ) (hq : 0 < q)
-    (hfibre : ∀ y ∈ Z points C R σ ℓ,
-      (points.filter fun b ↦ C.Cl b (generators R σ y)).card ≤ cap) :
-    (points.filter fun b ↦ Popular points C R σ ℓ
-      (pivotCut q (Z points C R σ ℓ).card) b).card ≤
-        (32 * q) * cap := by
-  apply popular_count_le_of_pivotCut hq
-  exact popularInStratum_card_mul_cut_le points C R σ ℓ
-    (pivotCut q (Z points C R σ ℓ).card) cap hfibre
-
 end ContainerCut
 
 end
 
 end Erdos920.Pivot
-
-
-
-
-
-
-
-
-
-
-
 
 open scoped BigOperators LinearAlgebra.Projectivization
 
@@ -5102,19 +3379,15 @@ section ClearedThresholds
 
 variable {P : Type*} [DecidableEq P]
 
-
 def PoorQ (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
     [DecidableRel R] (q : ℕ) (sigma : List (P × P)) (l : ℕ) (a : P) : Prop :=
   8 * q * (neighborsInStratum points C R sigma l a).card ≤
     (Z points C R sigma l).card
 
-
 def PopularQ (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
     [DecidableRel R] (q : ℕ) (sigma : List (P × P)) (l : ℕ) (b : P) : Prop :=
   (Z points C R sigma l).card ≤
     16 * q * (closureInStratum points C R sigma l b).card
-
-
 
 theorem pivot_card_lt_mul_rankRaising_of_not_poorQ_not_popularQ
     (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
@@ -5153,7 +3426,6 @@ theorem pivot_card_lt_mul_rankRaising_of_not_poorQ_not_popularQ
     omega
   have hz : Z0.card < 16 * q * E.card := by omega
   simpa [Z0, E, rankRaisingSet] using hz
-
 
 theorem U_card_shrink_of_not_poorQ_not_popularQ
     (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
@@ -5225,22 +3497,10 @@ section Marking
 
 variable {P : Type*} [DecidableEq P]
 
-
 def chosenPivot (points : Finset P) (C : RankClosure P)
     (R : P → P → Prop) [DecidableRel R]
     (sigma : List (P × P)) (p : P × P) : ℕ :=
   pivotLevel points C R sigma (prefixRank C R sigma p.2)
-
-
-
-def SmallPivotQ (points : Finset P) (C : RankClosure P)
-    (R : P → P → Prop) [DecidableRel R] (q : ℕ)
-    (sigma : List (P × P)) (p : P × P) : Prop :=
-  (Z points C R sigma (chosenPivot points C R sigma p)).card < 16 * q
-
-
-
-
 
 def marked (points : Finset P) (C : RankClosure P)
     (R : P → P → Prop) [DecidableRel R] (q : ℕ)
@@ -5260,9 +3520,6 @@ theorem marked_eq_false_iff (points : Finset P) (C : RankClosure P)
   classical
   simp [marked]
 
-
-
-
 def levelIndex (T : ℕ) (points : Finset P) (C : RankClosure P)
     (R : P → P → Prop) [DecidableRel R]
     (sigma : List (P × P)) (p : P × P) : Fin (T + 1) :=
@@ -5277,8 +3534,6 @@ theorem levelIndex_val_of_rank_le (T : ℕ) (points : Finset P)
   change min (chosenPivot points C R sigma p) T =
     chosenPivot points C R sigma p
   exact Nat.min_eq_left ((pivotLevel_le points C R sigma _).trans hrank)
-
-
 
 theorem chosen_U_card_le
     (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
@@ -5303,8 +3558,6 @@ theorem chosen_U_card_le
     _ ≤ T * (Z points C R sigma (chosenPivot points C R sigma p)).card :=
       Nat.mul_le_mul_right _ hrank
 
-
-
 theorem chosen_U_shrink_of_not_poorQ_not_popularQ
     (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
     [DecidableRel R] (q t : ℕ) (sigma : List (P × P)) (p : P × P)
@@ -5321,8 +3574,6 @@ theorem chosen_U_shrink_of_not_poorQ_not_popularQ
     (chosenPivot points C R sigma p) p.1 p.2
     (chosen_U_card_le points C R (2 * t) sigma p hrank) hpoor hpopular
 
-
-
 theorem chosen_U_shrink_of_unmarked
     (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
     [DecidableRel R] (q t : ℕ) (sigma : List (P × P)) (p : P × P)
@@ -5335,8 +3586,6 @@ theorem chosen_U_shrink_of_unmarked
   have hfalse := (marked_eq_false_iff points C R q sigma p).mp hunmarked
   exact chosen_U_shrink_of_not_poorQ_not_popularQ points C R q t sigma p
     hrank hfalse.1 hfalse.2
-
-
 
 theorem chosen_U_positive_of_second_mem
     (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
@@ -5358,7 +3607,6 @@ open Erdos920.TupleBound
 noncomputable local instance classicalDecidableProp (p : Prop) : Decidable p := Classical.propDecidable p
 noncomputable local instance classicalDecidableEq (α : Type*) : DecidableEq α := Classical.decEq α
 
-
 variable {q t : ℕ} [Fact q.Prime]
 
 abbrev PointT (q t : ℕ) [Fact q.Prime] :=
@@ -5371,10 +3619,8 @@ local instance orthogonalDecidable (q t : ℕ) [Fact q.Prime] :
     DecidableRel
       (@Projective.Orthogonal (ZMod q) _ (t + 1)) := Classical.decRel _
 
-
 def projectiveVertices (q t : ℕ) [Fact q.Prime] : Finset (PointT q t × PointT q t) :=
   ProjectiveContainer.incidentPairs q t
-
 
 def projectiveChildren (q t : ℕ) [Fact q.Prime]
     (sigma : List (PointT q t × PointT q t)) : Finset (PointT q t × PointT q t) :=
@@ -5389,21 +3635,16 @@ theorem projectiveChildren_eq_extensionChildren (q t : ℕ) [Fact q.Prime]
   simp [projectiveChildren, projectiveVertices, consistentChildren,
     extensionChildren]
 
-
 def projectiveMarked (q t : ℕ) [Fact q.Prime]
     (sigma : List (PointT q t × PointT q t)) (p : PointT q t × PointT q t) : Bool :=
   marked (Finset.univ : Finset (PointT q t))
     (projectiveRankClosure q t) Projective.Orthogonal q sigma p
-
-
 
 def projectiveLevel (q t : ℕ) [Fact q.Prime]
     (sigma : List (PointT q t × PointT q t))
     (p : PointT q t × PointT q t) : Fin (t + 2) :=
   levelIndex (t + 1) (Finset.univ : Finset (PointT q t))
     (projectiveRankClosure q t) Projective.Orthogonal sigma p
-
-
 
 theorem projective_prefixRank_le (sigma : List (PointT q t × PointT q t))
     (b : PointT q t) :
@@ -5419,8 +3660,6 @@ theorem projectiveLevel_val (sigma : List (PointT q t × PointT q t))
   exact levelIndex_val_of_rank_le (t + 1)
     (Finset.univ : Finset (PointT q t)) (projectiveRankClosure q t)
     Projective.Orthogonal sigma p (projective_prefixRank_le sigma p.2)
-
-
 
 def projectiveShrinkCertificate (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t) :
     PathShrinkCertificate (L := Fin (t + 2))
@@ -5457,19 +3696,6 @@ end
 
 end Erdos920.MarkedChildren
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 open scoped BigOperators LinearAlgebra.Projectivization
 
 namespace Erdos920.PoorChildren
@@ -5487,11 +3713,7 @@ open Erdos920.ProjectiveContainer
 noncomputable local instance classicalDecidableProp (p : Prop) : Decidable p := Classical.propDecidable p
 noncomputable local instance classicalDecidableEq (α : Type*) : DecidableEq α := Classical.decEq α
 
-
 variable {X : Type*} [DecidableEq X]
-
-
-
 
 def edgePairs (R : X -> X -> Prop) [DecidableRel R]
     (A B : Finset X) : Finset (X × X) :=
@@ -5514,9 +3736,6 @@ def edgePairs (R : X -> X -> Prop) [DecidableRel R]
     apply Finset.mem_image.mpr
     exact ⟨p.2, Finset.mem_filter.mpr ⟨hb, hp⟩, Prod.ext rfl rfl⟩
 
-
-
-
 theorem card_edgePairs_le_orderedEdges
     (R : X -> X -> Prop) [DecidableRel R] (A B : Finset X) :
     (edgePairs R A B).card ≤ orderedEdges R A B := by
@@ -5536,8 +3755,6 @@ theorem card_le_orderedEdges_of_subset_edgePairs
     S.card ≤ orderedEdges R A B :=
   (Finset.card_le_card hS).trans (card_edgePairs_le_orderedEdges R A B)
 
-
-
 abbrev PointT (q t : ℕ) [Fact q.Prime] :=
   Point (ZMod q) (t + 1)
 
@@ -5546,8 +3763,6 @@ local instance pointFintype (q t : ℕ) [Fact q.Prime] :
 
 local instance orthogonalDecidable (q t : ℕ) [Fact q.Prime] :
     DecidableRel (@Orthogonal (ZMod q) _ (t + 1)) := Classical.decRel _
-
-
 
 def poorChildrenAtRank (q t : ℕ) [Fact q.Prime]
     (sigma : List (PointT q t × PointT q t)) (j : ℕ) :
@@ -5573,8 +3788,6 @@ def poorChildrenAtRank (q t : ℕ) [Fact q.Prime]
           (projectiveRankClosure q t) Orthogonal sigma j) p.1 := by
   rw [poorChildrenAtRank, Finset.mem_filter]
 
-
-
 theorem poorChildrenAtRank_subset_edgePairs
     (q t : ℕ) [Fact q.Prime]
     (sigma : List (PointT q t × PointT q t)) (j : ℕ) :
@@ -5599,8 +3812,6 @@ theorem poorChildrenAtRank_subset_edgePairs
     simpa [PoorQ, neighborsInStratum] using hp'.2.2
   · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hp'.2.1⟩
 
-
-
 theorem card_rankStratum_le_card_pivotStratum
     (q t : ℕ) [Fact q.Prime]
     (sigma : List (PointT q t × PointT q t)) (j : ℕ) :
@@ -5612,9 +3823,6 @@ theorem card_rankStratum_le_card_pivotStratum
   dsimp only
   exact Z_card_le_pivot (Finset.univ : Finset (PointT q t))
     (projectiveRankClosure q t) Orthogonal sigma (le_refl j)
-
-
-
 
 theorem card_poorChildrenAtRank_le
     (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t)
@@ -5636,10 +3844,6 @@ theorem card_poorChildrenAtRank_le
       simpa [points, C, l, B] using
         card_rankStratum_le_card_pivotStratum q t sigma j
 
-
-
-
-
 theorem orthogonal_generators_of_canExtend
     (q t : ℕ) [Fact q.Prime]
     (sigma : List (PointT q t × PointT q t))
@@ -5651,40 +3855,6 @@ theorem orthogonal_generators_of_canExtend
   obtain ⟨old, hold, rfl⟩ := Finset.mem_image.mp hz
   have hold' := Finset.mem_filter.mp hold
   exact hp.2 old (by simpa using hold'.1) hold'.2
-
-
-
-theorem prefixRank_second_le_of_canExtend
-    (q t : ℕ) [Fact q.Prime]
-    (sigma : List (PointT q t × PointT q t))
-    (p : PointT q t × PointT q t)
-    (hp : CanExtend Orthogonal p sigma) :
-    prefixRank (projectiveRankClosure q t) Orthogonal sigma p.2 ≤ t := by
-  let S := generators Orthogonal sigma p.2
-  have hspan : pointSpan S ≤ orthSpace p.1 := by
-    unfold pointSpan
-    exact Finset.sup_le fun z hz =>
-      (orthogonal_iff_submodule_le p.1 z).mp
-        (orthogonal_generators_of_canExtend q t sigma p hp z hz)
-  change Module.finrank (ZMod q) (pointSpan S) ≤ t
-  calc
-    Module.finrank (ZMod q) (pointSpan S) ≤
-        Module.finrank (ZMod q) (orthSpace p.1) :=
-      Submodule.finrank_mono hspan
-    _ = t := by simpa using finrank_orthSpace p.1
-
-
-theorem prefixRank_second_le_of_mem_extensionChildren
-    (q t : ℕ) [Fact q.Prime]
-    (sigma : List (PointT q t × PointT q t))
-    (p : PointT q t × PointT q t)
-    (hp : p ∈ extensionChildren
-      (Finset.univ : Finset (PointT q t)) Orthogonal sigma) :
-    prefixRank (projectiveRankClosure q t) Orthogonal sigma p.2 ≤ t := by
-  have hp' := Finset.mem_filter.mp hp
-  exact prefixRank_second_le_of_canExtend q t sigma p hp'.2
-
-
 
 def poorChildren (q t : ℕ) [Fact q.Prime]
     (sigma : List (PointT q t × PointT q t)) :
@@ -5710,63 +3880,9 @@ def poorChildren (q t : ℕ) [Fact q.Prime]
           (prefixRank (projectiveRankClosure q t) Orthogonal sigma p.2)) p.1 := by
   rw [poorChildren, Finset.mem_filter]
 
-
-theorem poorChildren_subset_biUnion_rank
-    (q t : ℕ) [Fact q.Prime]
-    (sigma : List (PointT q t × PointT q t)) :
-    poorChildren q t sigma ⊆
-      (Finset.range (t + 1)).biUnion fun j =>
-        poorChildrenAtRank q t sigma j := by
-  intro p hp
-  have hp' := (mem_poorChildren_iff q t sigma p).mp hp
-  let j := prefixRank (projectiveRankClosure q t) Orthogonal sigma p.2
-  apply Finset.mem_biUnion.mpr
-  refine ⟨j, Finset.mem_range.mpr (Nat.lt_succ_iff.mpr ?_), ?_⟩
-  · exact prefixRank_second_le_of_mem_extensionChildren q t sigma p hp'.1
-  · apply (mem_poorChildrenAtRank_iff q t sigma j p).mpr
-    exact ⟨hp'.1, rfl, hp'.2⟩
-
-
-
-theorem card_poorChildren_le
-    (q t : ℕ) [Fact q.Prime] (ht : 2 ≤ t)
-    (sigma : List (PointT q t × PointT q t)) :
-    (poorChildren q t sigma).card ≤
-      2048 * (t + 1) * q ^ t := by
-  calc
-    (poorChildren q t sigma).card ≤
-        ((Finset.range (t + 1)).biUnion fun j =>
-          poorChildrenAtRank q t sigma j).card :=
-      Finset.card_le_card (poorChildren_subset_biUnion_rank q t sigma)
-    _ ≤ ∑ j ∈ Finset.range (t + 1),
-        (poorChildrenAtRank q t sigma j).card :=
-      Finset.card_biUnion_le
-    _ ≤ ∑ _j ∈ Finset.range (t + 1), 2048 * q ^ t := by
-      exact Finset.sum_le_sum fun j _ =>
-        card_poorChildrenAtRank_le q t ht sigma j
-    _ = 2048 * (t + 1) * q ^ t := by
-      simp
-      ring
-
 end
 
 end Erdos920.PoorChildren
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 open scoped BigOperators LinearAlgebra.Projectivization
 
@@ -5780,14 +3896,10 @@ open Erdos920.ProjectiveContainer
 noncomputable local instance classicalDecidableProp (p : Prop) : Decidable p := Classical.propDecidable p
 noncomputable local instance classicalDecidableEq (α : Type*) : DecidableEq α := Classical.decEq α
 
-
 local instance pointFintype (q d : ℕ) [Fact q.Prime] :
     Fintype (Point (ZMod q) d) := Fintype.ofFinite _
 
 variable {q d t r : ℕ} [Fact q.Prime]
-
-
-
 
 theorem card_filter_inClosure_eq_geomSum
     (S : Finset (Point (ZMod q) d)) :
@@ -5797,8 +3909,6 @@ theorem card_filter_inClosure_eq_geomSum
   rw [card_filter_univ_eq_natCard_subtype]
   simpa [InClosure, Nat.card_zmod] using
     (natCard_pointsIn (pointSpan S))
-
-
 
 theorem card_filter_inClosure_le_two_mul_pow_pred
     (S : Finset (Point (ZMod q) d))
@@ -5811,7 +3921,6 @@ theorem card_filter_inClosure_le_two_mul_pow_pred
     _ ≤ 2 * q ^ (r - 1) :=
       geomSum_le_two_mul_pow_pred q r (Fact.out : q.Prime).two_le
 
-
 theorem card_filter_inClosure_eq_zero_of_rank_eq_zero
     (S : Finset (Point (ZMod q) d))
     (hr : Module.finrank (ZMod q) (pointSpan S) = 0) :
@@ -5822,7 +3931,6 @@ theorem card_filter_inClosure_eq_zero_of_rank_eq_zero
       simpa only [hr] using card_filter_inClosure_eq_geomSum S
     _ = 0 := by simp
 
-
 theorem card_filter_rankClosure_cl_le_two_mul_pow_pred
     (S : Finset (Point (ZMod q) d))
     (hr : (rankClosure (F := ZMod q) (d := d)).rank S = r) :
@@ -5831,7 +3939,6 @@ theorem card_filter_rankClosure_cl_le_two_mul_pow_pred
       2 * q ^ (r - 1) := by
   exact card_filter_inClosure_le_two_mul_pow_pred S hr
 
-
 theorem card_filter_rankClosure_cl_eq_zero_of_rank_eq_zero
     (S : Finset (Point (ZMod q) d))
     (hr : (rankClosure (F := ZMod q) (d := d)).rank S = 0) :
@@ -5839,39 +3946,12 @@ theorem card_filter_rankClosure_cl_eq_zero_of_rank_eq_zero
         (rankClosure (F := ZMod q) (d := d)).Cl p S).card = 0 := by
   exact card_filter_inClosure_eq_zero_of_rank_eq_zero S hr
 
-
-theorem card_filter_rankClosure_cl_le_if
-    (S : Finset (Point (ZMod q) d))
-    (hr : (rankClosure (F := ZMod q) (d := d)).rank S = r) :
-    (Finset.univ.filter fun p ↦
-        (rankClosure (F := ZMod q) (d := d)).Cl p S).card ≤
-      if r = 0 then 0 else 2 * q ^ (r - 1) := by
-  split_ifs with hzero
-  · exact (card_filter_rankClosure_cl_eq_zero_of_rank_eq_zero S
-      (hr.trans hzero)).le
-  · exact card_filter_rankClosure_cl_le_two_mul_pow_pred S hr
-
-
-
-theorem finrank_pointSpan_le_ambient
-    (S : Finset (Point (ZMod q) d)) :
-    Module.finrank (ZMod q) (pointSpan S) ≤ d := by
-  calc
-    Module.finrank (ZMod q) (pointSpan S) ≤
-        Module.finrank (ZMod q) (Fin d → ZMod q) := Submodule.finrank_le _
-    _ = d := Module.finrank_fin_fun (ZMod q)
-
-
-
-
-
 def spanOrthSpace (S : Finset (Point (ZMod q) d)) :
     Submodule (ZMod q) (Fin d → ZMod q) :=
   LinearMap.BilinForm.orthogonal
     (dotProductBilin (ZMod q) (ZMod q) :
       LinearMap.BilinForm (ZMod q) (Fin d → ZMod q))
     (pointSpan S)
-
 
 theorem dotProductBilin_nondegenerate :
     (dotProductBilin (ZMod q) (ZMod q) :
@@ -5886,16 +3966,12 @@ theorem dotProductBilin_nondegenerate :
     rw [dotProduct_comm]
     exact hy x
 
-
-
 theorem finrank_spanOrthSpace (S : Finset (Point (ZMod q) d)) :
     Module.finrank (ZMod q) (spanOrthSpace S) =
       d - Module.finrank (ZMod q) (pointSpan S) := by
   rw [spanOrthSpace,
     LinearMap.BilinForm.finrank_orthogonal dotProductBilin_nondegenerate,
     Module.finrank_fin_fun]
-
-
 
 theorem submodule_le_spanOrthSpace_iff
     (a : Point (ZMod q) d) (S : Finset (Point (ZMod q) d)) :
@@ -5927,7 +4003,6 @@ theorem submodule_le_spanOrthSpace_iff
         exact Submodule.mem_span_singleton_self a.rep)
     exact hspan hv
 
-
 theorem card_filter_orthogonal_to_span_eq_geomSum
     (S : Finset (Point (ZMod q) d)) :
     (Finset.univ.filter fun a ↦ ∀ p ∈ S, Orthogonal p a).card =
@@ -5949,25 +4024,6 @@ theorem card_filter_orthogonal_to_span_eq_geomSum
         (d - Module.finrank (ZMod q) (pointSpan S)), q ^ i := by
       rw [finrank_spanOrthSpace]
 
-
-theorem card_filter_left_orthogonal_to_span_eq_geomSum
-    (S : Finset (Point (ZMod q) d)) :
-    (Finset.univ.filter fun a ↦ ∀ p ∈ S, Orthogonal a p).card =
-      ∑ i ∈ Finset.range
-        (d - Module.finrank (ZMod q) (pointSpan S)), q ^ i := by
-  have heq :
-      (Finset.univ.filter fun a : Point (ZMod q) d ↦
-          ∀ p ∈ S, Orthogonal a p) =
-        Finset.univ.filter fun a ↦ ∀ p ∈ S, Orthogonal p a := by
-    ext a
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor <;> intro h p hp
-    · exact (orthogonal_comm p a).mpr (h p hp)
-    · exact (orthogonal_comm a p).mpr (h p hp)
-  rw [heq, card_filter_orthogonal_to_span_eq_geomSum]
-
-
-
 theorem card_filter_orthogonal_to_span_le_two_mul_pow
     (S : Finset (Point (ZMod q) (t + 1)))
     (hr : Module.finrank (ZMod q) (pointSpan S) = r) :
@@ -5982,7 +4038,6 @@ theorem card_filter_orthogonal_to_span_le_two_mul_pow
       simpa only [hpred] using geomSum_le_two_mul_pow_pred q (t + 1 - r)
         (Fact.out : q.Prime).two_le
 
-
 theorem card_filter_orthogonal_to_rankClosure_le_two_mul_pow
     (S : Finset (Point (ZMod q) (t + 1)))
     (hr : (rankClosure (F := ZMod q) (d := t + 1)).rank S = r) :
@@ -5990,116 +4045,9 @@ theorem card_filter_orthogonal_to_rankClosure_le_two_mul_pow
       2 * q ^ (t - r) := by
   exact card_filter_orthogonal_to_span_le_two_mul_pow S hr
 
-
-theorem card_filter_left_orthogonal_to_span_le_two_mul_pow
-    (S : Finset (Point (ZMod q) (t + 1)))
-    (hr : Module.finrank (ZMod q) (pointSpan S) = r) :
-    (Finset.univ.filter fun a ↦ ∀ p ∈ S, Orthogonal a p).card ≤
-      2 * q ^ (t - r) := by
-  rw [card_filter_left_orthogonal_to_span_eq_geomSum, hr]
-  have hpred : t + 1 - r - 1 = t - r := by omega
-  simpa only [hpred] using geomSum_le_two_mul_pow_pred q (t + 1 - r)
-    (Fact.out : q.Prime).two_le
-
-
-
-theorem card_filter_left_orthogonal_to_span_eq_zero_of_full_rank
-    (S : Finset (Point (ZMod q) (t + 1)))
-    (hr : Module.finrank (ZMod q) (pointSpan S) = t + 1) :
-    (Finset.univ.filter fun a ↦ ∀ p ∈ S, Orthogonal a p).card = 0 := by
-  rw [card_filter_left_orthogonal_to_span_eq_geomSum, hr]
-  simp
-
-
-theorem card_filter_left_orthogonal_to_span_le_if
-    (S : Finset (Point (ZMod q) (t + 1)))
-    (hr : Module.finrank (ZMod q) (pointSpan S) = r) :
-    (Finset.univ.filter fun a ↦ ∀ p ∈ S, Orthogonal a p).card ≤
-      if r = t + 1 then 0 else 2 * q ^ (t - r) := by
-  split_ifs with hfull
-  · exact (card_filter_left_orthogonal_to_span_eq_zero_of_full_rank S
-      (hr.trans hfull)).le
-  · exact card_filter_left_orthogonal_to_span_le_two_mul_pow S hr
-
-
-
-
-
-theorem canExtend_orthogonal_generators
-    (a b : Point (ZMod q) d)
-    (sigma : List (Point (ZMod q) d × Point (ZMod q) d))
-    (h : Container.CanExtend Orthogonal (a, b) sigma) :
-    ∀ g ∈ Container.generators Orthogonal sigma b, Orthogonal a g := by
-  intro g hg
-  rw [Container.generators] at hg
-  rcases Finset.mem_image.mp hg with ⟨old, hold, rfl⟩
-  have hold' := Finset.mem_filter.mp hold
-  exact h.2 old (by simpa using hold'.1) hold'.2
-
-
-
-theorem card_filter_canExtend_le_if
-    (b : Point (ZMod q) (t + 1))
-    (sigma : List
-      (Point (ZMod q) (t + 1) × Point (ZMod q) (t + 1)))
-    (hr : (rankClosure (F := ZMod q) (d := t + 1)).rank
-      (Container.generators Orthogonal sigma b) = r) :
-    (Finset.univ.filter fun a ↦
-        Container.CanExtend Orthogonal (a, b) sigma).card ≤
-      if r = t + 1 then 0 else 2 * q ^ (t - r) := by
-  let S := Container.generators Orthogonal sigma b
-  have hsubset :
-      (Finset.univ.filter fun a : Point (ZMod q) (t + 1) ↦
-          Container.CanExtend Orthogonal (a, b) sigma) ⊆
-        Finset.univ.filter fun a ↦ ∀ p ∈ S, Orthogonal a p := by
-    intro a ha
-    have ha' := (Finset.mem_filter.mp ha).2
-    apply Finset.mem_filter.mpr
-    exact ⟨Finset.mem_univ _, canExtend_orthogonal_generators a b sigma ha'⟩
-  exact (Finset.card_le_card hsubset).trans
-    (card_filter_left_orthogonal_to_span_le_if S hr)
-
-
-
-theorem card_filter_cl_generators_le_if
-    (b : Point (ZMod q) d)
-    (sigma : List (Point (ZMod q) d × Point (ZMod q) d))
-    (ell : ℕ)
-    (hr : Container.prefixRank
-      (rankClosure (F := ZMod q) (d := d)) Orthogonal sigma b = ell) :
-    (Finset.univ.filter fun x ↦
-        (rankClosure (F := ZMod q) (d := d)).Cl x
-          (Container.generators Orthogonal sigma b)).card ≤
-      if ell = 0 then 0 else 2 * q ^ (ell - 1) := by
-  apply card_filter_rankClosure_cl_le_if
-  exact hr
-
-
-theorem card_filter_canExtend_le_if_of_prefixRank
-    (b : Point (ZMod q) (t + 1))
-    (sigma : List
-      (Point (ZMod q) (t + 1) × Point (ZMod q) (t + 1)))
-    (hr : Container.prefixRank
-      (rankClosure (F := ZMod q) (d := t + 1)) Orthogonal sigma b = r) :
-    (Finset.univ.filter fun a ↦
-        Container.CanExtend Orthogonal (a, b) sigma).card ≤
-      if r = t + 1 then 0 else 2 * q ^ (t - r) := by
-  apply card_filter_canExtend_le_if
-  exact hr
-
 end
 
 end Erdos920.SpanCounts
-
-
-
-
-
-
-
-
-
-
 
 open scoped BigOperators LinearAlgebra.Projectivization
 
@@ -6116,13 +4064,9 @@ open Erdos920.Pivot
 noncomputable local instance classicalDecidableProp (p : Prop) : Decidable p := Classical.propDecidable p
 noncomputable local instance classicalDecidableEq (α : Type*) : DecidableEq α := Classical.decEq α
 
-
 section ClearedDoubleCount
 
 variable {P : Type*} [DecidableEq P]
-
-
-
 
 theorem popularQ_card_le_of_fibre
     (points : Finset P) (C : RankClosure P) (R : P → P → Prop)
@@ -6199,16 +4143,12 @@ local instance pointFintype : Fintype (P q t) := Fintype.ofFinite _
 local instance orthogonalDecidable :
     DecidableRel (@Orthogonal (ZMod q) _ (t + 1)) := Classical.decRel _
 
-
-
 def childRank (sigma : List (P q t × P q t)) (p : P q t × P q t) : ℕ :=
   prefixRank (projectiveRankClosure q t) Orthogonal sigma p.2
-
 
 def pivotForRank (sigma : List (P q t × P q t)) (j : ℕ) : ℕ :=
   pivotLevel (Finset.univ : Finset (P q t))
     (projectiveRankClosure q t) Orthogonal sigma j
-
 
 def popularSecondsAtRank (sigma : List (P q t × P q t)) (j : ℕ) :
     Finset (P q t) :=
@@ -6217,8 +4157,6 @@ def popularSecondsAtRank (sigma : List (P q t × P q t)) (j : ℕ) :
       PopularQ (Finset.univ : Finset (P q t)) (projectiveRankClosure q t)
         Orthogonal q sigma (pivotForRank q t sigma j) b
 
-
-
 def popularChildrenAtRank (sigma : List (P q t × P q t)) (j : ℕ) :
     Finset (P q t × P q t) :=
   (TupleBound.consistentChildren (incidentPairs q t) Orthogonal sigma).filter fun p ↦
@@ -6226,15 +4164,10 @@ def popularChildrenAtRank (sigma : List (P q t × P q t)) (j : ℕ) :
       PopularQ (Finset.univ : Finset (P q t)) (projectiveRankClosure q t)
         Orthogonal q sigma (pivotForRank q t sigma j) p.2
 
-
-
-
 def compatibleFirsts (sigma : List (P q t × P q t)) (b : P q t) :
     Finset (P q t) :=
   Finset.univ.filter fun a ↦
     ∀ y ∈ generators Orthogonal sigma b, Orthogonal y a
-
-
 
 theorem orthogonal_generators_of_canExtend
     (sigma : List (P q t × P q t)) (a b : P q t)
@@ -6247,8 +4180,6 @@ theorem orthogonal_generators_of_canExtend
     h.2 old (List.mem_toFinset.mp hold'.1) hold'.2
   exact (orthogonal_comm a old.2).mp hoa
 
-
-
 theorem compatibleFirsts_card_le
     (sigma : List (P q t × P q t)) (b : P q t) (j : ℕ)
     (hrank : prefixRank (projectiveRankClosure q t) Orthogonal sigma b = j) :
@@ -6260,9 +4191,6 @@ theorem compatibleFirsts_card_le
   simpa [compatibleFirsts] using
     (Erdos920.SpanCounts.card_filter_orthogonal_to_rankClosure_le_two_mul_pow
       (S := generators Orthogonal sigma b) hrank')
-
-
-
 
 theorem childRank_le_t_of_mem_children
     (sigma : List (P q t × P q t)) (p : P q t × P q t)
@@ -6295,8 +4223,6 @@ theorem childRank_le_t_of_mem_children
     Finset.card_pos.mpr ⟨p.1, hpfirst⟩
   omega
 
-
-
 theorem pivot_nonempty_of_popularChildrenAtRank_nonempty
     (sigma : List (P q t × P q t)) (j : ℕ)
     (hne : (popularChildrenAtRank q t sigma j).Nonempty) :
@@ -6316,8 +4242,6 @@ theorem pivot_nonempty_of_popularChildrenAtRank_nonempty
     (Finset.univ : Finset (P q t)) (projectiveRankClosure q t)
       Orthogonal sigma (r := j) (le_refl j)
   exact Finset.card_pos.mp (lt_of_lt_of_le (by omega) (hone.trans hpivot))
-
-
 
 theorem popularSecondsAtRank_card_le_of_pivot_pos
     (sigma : List (P q t × P q t)) (j : ℕ)
@@ -6363,8 +4287,6 @@ theorem popularSecondsAtRank_card_le_of_pivot_pos
         16 * q * (2 * q ^ (l - 1)) = 32 * (q ^ (l - 1) * q) := by ring
         _ = 32 * q ^ l := by rw [hpow]
 
-
-
 theorem popularSecondsAtRank_card_eq_zero_of_pivot_zero
     (sigma : List (P q t × P q t)) (j : ℕ)
     (hz : 0 < (Z (Finset.univ : Finset (P q t))
@@ -6407,7 +4329,6 @@ theorem popularSecondsAtRank_card_eq_zero_of_pivot_zero
     (Finset.card_le_card hsub).trans (by simpa using hall)
   omega
 
-
 theorem popularSecondsAtRank_card_le
     (sigma : List (P q t × P q t)) (j : ℕ)
     (hz : 0 < (Z (Finset.univ : Finset (P q t))
@@ -6420,8 +4341,6 @@ theorem popularSecondsAtRank_card_le
     exact Nat.zero_le _
   · exact popularSecondsAtRank_card_le_of_pivot_pos q t sigma j hz
       (Nat.pos_of_ne_zero hl)
-
-
 
 theorem popularChildrenAtRank_card_le_mul
     (sigma : List (P q t × P q t)) (j : ℕ) :
@@ -6455,8 +4374,6 @@ theorem popularChildrenAtRank_card_le_mul
         (compatibleFirsts_card_le q t sigma b j (Finset.mem_filter.mp hb).2.1)
     _ = B.card * (2 * q ^ (t - j)) := by simp
 
-
-
 theorem popularChildrenAtRank_card_le
     (sigma : List (P q t × P q t)) (j : ℕ) (hj : j ≤ t) :
     (popularChildrenAtRank q t sigma j).card ≤ 64 * q ^ t := by
@@ -6483,17 +4400,12 @@ theorem popularChildrenAtRank_card_le
   · simp only [Finset.not_nonempty_iff_eq_empty] at hne
     simp [hne]
 
-
-
 def popularChildren (sigma : List (P q t × P q t)) :
     Finset (P q t × P q t) :=
   (TupleBound.consistentChildren (incidentPairs q t) Orthogonal sigma).filter fun p ↦
     PopularQ (Finset.univ : Finset (P q t)) (projectiveRankClosure q t)
       Orthogonal q sigma
         (pivotForRank q t sigma (childRank q t sigma p)) p.2
-
-
-
 
 theorem popularChildren_eq_markedPopular
     (sigma : List (P q t × P q t)) :
@@ -6504,8 +4416,6 @@ theorem popularChildren_eq_markedPopular
             (chosenPivot (Finset.univ : Finset (P q t))
               (projectiveRankClosure q t) Orthogonal sigma p) p.2 := by
   rfl
-
-
 
 theorem popularChildren_card_le (sigma : List (P q t × P q t)) :
     (popularChildren q t sigma).card ≤ 64 * (t + 1) * q ^ t := by
@@ -6537,16 +4447,6 @@ end
 
 end Erdos920.PopularChildren
 
-
-
-
-
-
-
-
-
-
-
 open scoped LinearAlgebra.Projectivization
 
 namespace Erdos920.MarkedChildrenBound
@@ -6563,7 +4463,6 @@ open Erdos920.ProjectiveContainer
 noncomputable local instance classicalDecidableProp (p : Prop) : Decidable p := Classical.propDecidable p
 noncomputable local instance classicalDecidableEq (α : Type*) : DecidableEq α := Classical.decEq α
 
-
 variable {q t : ℕ} [Fact q.Prime]
 
 abbrev PT (q t : ℕ) [Fact q.Prime] := MarkedChildren.PointT q t
@@ -6571,8 +4470,6 @@ abbrev PT (q t : ℕ) [Fact q.Prime] := MarkedChildren.PointT q t
 local instance pointFintype : Fintype (PT q t) := Fintype.ofFinite _
 local instance orthogonalDecidable :
     DecidableRel (@Orthogonal (ZMod q) _ (t + 1)) := Classical.decRel _
-
-
 
 def poorChildren (q t : ℕ) [Fact q.Prime]
     (sigma : List (PT q t × PT q t)) :
@@ -6582,7 +4479,6 @@ def poorChildren (q t : ℕ) [Fact q.Prime]
       Orthogonal q sigma
         (chosenPivot (Finset.univ : Finset (PT q t))
           (projectiveRankClosure q t) Orthogonal sigma p) p.1
-
 
 theorem poorChildren_card_le (ht : 2 ≤ t)
     (sigma : List (PT q t × PT q t)) :
@@ -6612,13 +4508,11 @@ theorem poorChildren_card_le (ht : 2 ≤ t)
         PoorChildren.card_poorChildrenAtRank_le q t ht sigma j
     _ = 2048 * (t + 1) * q ^ t := by simp; ring
 
-
 def markedChildren (q t : ℕ) [Fact q.Prime]
     (sigma : List (PT q t × PT q t)) :
     Finset (PT q t × PT q t) :=
   (projectiveChildren q t sigma).filter fun p =>
     projectiveMarked q t sigma p = true
-
 
 theorem markedChildren_card_le (ht : 2 ≤ t)
     (sigma : List (PT q t × PT q t)) :
@@ -6658,37 +4552,15 @@ end
 
 end Erdos920.MarkedChildrenBound
 
-
-
-
-
-
-
-
-
-
-
-
 namespace Erdos920.ContainerNumeric
 
 open Finset
 
-
-
 def stoppingBlocks (t q : ℕ) : ℕ :=
   t * (Nat.log 2 q + 1) + 2
 
-
-
 def contractionBudget (K t q : ℕ) : ℕ :=
   2 * K * stoppingBlocks t q
-
-
-
-def projectiveBudgetConstant (t : ℕ) : ℕ :=
-  320 * t * t * (t + 1)
-
-
 
 theorem two_mul_pow_succ_le_succ_pow (a : ℕ) :
     2 * a ^ (a + 1) ≤ (a + 1) ^ (a + 1) := by
@@ -6712,7 +4584,6 @@ theorem two_mul_pow_succ_le_succ_pow (a : ℕ) :
           a ^ m * 1 ^ (a + 1 - m) * (a + 1).choose m := by
       exact Finset.sum_le_sum_of_subset_of_nonneg hs (fun _ _ _ ↦ Nat.zero_le _)
 
-
 theorem pow_two_mul_pow_pred_le_pow {B r : ℕ} (hB : 1 ≤ B) :
     2 ^ r * (B - 1) ^ (B * r) ≤ B ^ (B * r) := by
   have hblock : 2 * (B - 1) ^ B ≤ B ^ B := by
@@ -6723,8 +4594,6 @@ theorem pow_two_mul_pow_pred_le_pow {B r : ℕ} (hB : 1 ≤ B) :
         (2 * (B - 1) ^ B) ^ r := by rw [mul_pow, pow_mul]
     _ ≤ (B ^ B) ^ r := Nat.pow_le_pow_left hblock r
     _ = B ^ (B * r) := by rw [pow_mul]
-
-
 
 theorem initial_lt_two_pow_stoppingBlocks {t q N : ℕ}
     (ht : 1 ≤ t) (_hq : 1 ≤ q) (hN : N ≤ 2 * q ^ t) :
@@ -6748,8 +4617,6 @@ theorem initial_lt_two_pow_stoppingBlocks {t q N : ℕ}
     _ < 2 ^ stoppingBlocks t q := by
       unfold stoppingBlocks
       exact Nat.pow_lt_pow_right (by omega) (by omega)
-
-
 
 theorem contraction_stopping {K t q N : ℕ}
     (hK : 1 ≤ K) (ht : 1 ≤ t) (hq : 1 ≤ q) (hN : N ≤ 2 * q ^ t) :
@@ -6786,8 +4653,6 @@ theorem contraction_stopping {K t q N : ℕ}
     _ = (2 * K) ^ (B * r + d) := by
       simp only [B, ← pow_add]
 
-
-
 theorem projective_contraction_stopping {t q N : ℕ}
     (ht : 1 ≤ t) (hq : 1 ≤ q) (hN : N ≤ 2 * q ^ t) :
     ∀ c : ℕ, contractionBudget (32 * t * q) t q < c →
@@ -6802,38 +4667,15 @@ theorem projective_contraction_stopping {t q N : ℕ}
 
 end Erdos920.ContainerNumeric
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace Erdos920.NumericAbsorption
 
 noncomputable section
 
-
 def unmarkedBudget (A q : ℕ) : ℕ :=
   A * q * Nat.ceil (Real.log (q : ℝ))
 
-
-
 def absorptionConstant (t A : ℕ) : ℕ :=
   8 * t * A
-
-
-def absorptionThreshold : ℕ := 4
 
 theorem absorptionConstant_pos {t A : ℕ} (ht : 1 ≤ t) (hA : 1 ≤ A) :
     0 < absorptionConstant t A := by
@@ -6866,7 +4708,6 @@ private theorem one_le_log_of_four_le {q : ℕ} (hq : 4 ≤ q) :
   rw [hlog_four] at hlog_mono
   linarith
 
-
 theorem unmarkedBudget_cast_le {A q : ℕ} (hq : 4 ≤ q) :
     (unmarkedBudget A q : ℝ) ≤
       2 * (A : ℝ) * (q : ℝ) * Real.log (q : ℝ) := by
@@ -6881,8 +4722,6 @@ theorem unmarkedBudget_cast_le {A q : ℕ} (hq : 4 ≤ q) :
     (A : ℝ) * q * Nat.ceil (Real.log (q : ℝ)) ≤
         (A : ℝ) * q * (2 * Real.log (q : ℝ)) := by gcongr
     _ = 2 * (A : ℝ) * q * Real.log (q : ℝ) := by ring
-
-
 
 theorem unmarkedBudget_le {t A q m : ℕ}
     (ht : 1 ≤ t) (hA : 1 ≤ A) (hq : 4 ≤ q)
@@ -6906,8 +4745,6 @@ theorem unmarkedBudget_le {t A q m : ℕ}
         gcongr
       _ ≤ (m : ℝ) := hm
   exact_mod_cast hreal
-
-
 
 theorem q_pow_unmarked_loss_le {t A q m : ℕ}
     (ht : 1 ≤ t) (hA : 1 ≤ A) (hq : 4 ≤ q)
@@ -6948,11 +4785,6 @@ theorem q_pow_unmarked_loss_le {t A q m : ℕ}
   rw [← Real.log_le_log_iff (pow_pos hqpos _) (by positivity),
     Real.log_pow, Real.log_pow]
   simpa [mul_comm] using hexponent
-
-
-
-
-
 
 theorem markedTree_numeric_absorption {t A q m : ℕ}
     (ht : 1 ≤ t) (hA : 1 ≤ A) (hq : 4 ≤ q)
@@ -7017,39 +4849,21 @@ end
 
 end Erdos920.NumericAbsorption
 
-
-
-
-
-
-
-
-
-
-
-
 namespace Erdos920.StoppingPower
 
 open Erdos920.ContainerNumeric
 
 noncomputable section
 
-
 def stoppingCoefficient (t : ℕ) : ℕ :=
   320 * t * t * (t + 1)
-
 
 def stoppingDepth (t q : ℕ) : ℕ :=
   stoppingCoefficient t * q * ⌈Real.log (q : ℝ)⌉₊
 
-
 def branchFactor (t q : ℕ) : ℕ := 32 * t * q
 
-
 def terminalBound (t q : ℕ) : ℕ := 2 * q ^ t
-
-
-
 
 theorem le_four_pow_ceil_log {q : ℕ} (hq : 2 ≤ q) :
     q ≤ 4 ^ ⌈Real.log (q : ℝ)⌉₊ := by
@@ -7068,8 +4882,6 @@ theorem le_four_pow_ceil_log {q : ℕ} (hq : 2 ≤ q) :
     simp
   rw [hexp'] at hexp
   exact_mod_cast hexp.trans hpow
-
-
 
 theorem natLogTwo_add_one_le_three_ceil_log {q : ℕ} (hq : 4 ≤ q) :
     Nat.log 2 q + 1 ≤ 3 * ⌈Real.log (q : ℝ)⌉₊ := by
@@ -7094,7 +4906,6 @@ theorem natLogTwo_add_one_le_three_ceil_log {q : ℕ} (hq : 4 ≤ q) :
     Nat.log 2 q + 1 = L + 1 := by rfl
     _ ≤ 2 * z + z := Nat.add_le_add hLz hz
     _ = 3 * ⌈Real.log (q : ℝ)⌉₊ := by simp [z]; ring
-
 
 theorem contractionBudget_le_stoppingDepth {t q : ℕ}
     (ht : 1 ≤ t) (hq : 4 ≤ q) :
@@ -7129,18 +4940,6 @@ theorem contractionBudget_le_stoppingDepth {t q : ℕ}
     _ = 320 * t * t * (t + 1) * q * z := by ring
     _ = stoppingDepth t q := by simp [stoppingDepth, stoppingCoefficient, z]
 
-
-
-theorem stoppingCoefficient_pos {t : ℕ} (ht : 1 ≤ t) :
-    1 ≤ stoppingCoefficient t := by
-  have : 0 < stoppingCoefficient t := by
-    simp only [stoppingCoefficient]
-    positivity
-  omega
-
-
-
-
 theorem projective_stopping_power {t q c : ℕ}
     (ht : 2 ≤ t) (hq : 4 ≤ q) (hc : stoppingDepth t q < c) :
     (2 * branchFactor t q - 1) ^ c * (terminalBound t q + 1) <
@@ -7150,41 +4949,9 @@ theorem projective_stopping_power {t q c : ℕ}
       (by omega) (by omega) (by simp [terminalBound]) c
   exact (contractionBudget_le_stoppingDepth (by omega) hq).trans_lt hc
 
-
-theorem projective_stopping_power_expanded {t q c : ℕ}
-    (ht : 2 ≤ t) (hq : 4 ≤ q)
-    (hc : stoppingCoefficient t * q * ⌈Real.log (q : ℝ)⌉₊ < c) :
-    (2 * (32 * t * q) - 1) ^ c * (2 * q ^ t + 1) <
-      (2 * (32 * t * q)) ^ c := by
-  exact projective_stopping_power ht hq hc
-
-
-
-theorem exists_stopping_parameters (t : ℕ) (ht : 2 ≤ t) :
-    ∃ Astop Q : ℕ, 1 ≤ Astop ∧ 2 ≤ Q ∧
-      ∀ q c : ℕ, Q ≤ q →
-        Astop * q * ⌈Real.log (q : ℝ)⌉₊ < c →
-          (2 * (32 * t * q) - 1) ^ c * (2 * q ^ t + 1) <
-            (2 * (32 * t * q)) ^ c := by
-  refine ⟨stoppingCoefficient t, 4, stoppingCoefficient_pos (by omega),
-    by omega, ?_⟩
-  intro q c hq hc
-  exact projective_stopping_power_expanded ht hq hc
-
 end
 
 end Erdos920.StoppingPower
-
-
-
-
-
-
-
-
-
-
-
 
 open scoped LinearAlgebra.Projectivization
 
@@ -7196,22 +4963,16 @@ open Erdos920.Projective
 open Erdos920.ProjectiveDStar
 open Erdos920.RamseyPackaging
 
-
 def markedCoefficient (t : ℕ) : ℕ := 2112 * (t + 1)
-
 
 def totalStoppingCoefficient (t : ℕ) : ℕ :=
   (t + 2) * StoppingPower.stoppingCoefficient t
 
-
 def treeCoefficient (t : ℕ) : ℕ :=
   max (markedCoefficient t) (totalStoppingCoefficient t)
 
-
-
 def forwardConstantNat (t : ℕ) : ℕ :=
   NumericAbsorption.absorptionConstant t (treeCoefficient t)
-
 
 def forwardThreshold (t : ℕ) : ℕ := max 4 (treeCoefficient t)
 
@@ -7235,8 +4996,6 @@ local instance orthogonalDecidable :
     DecidableRel (@Projective.Orthogonal (ZMod q) _ (t + 1)) :=
   Classical.decRel _
 
-
-
 theorem tupleChildren_eq_projectiveChildren :
     TupleBound.consistentChildren
         (TupleHistory.incidentPairs (q := q) (t := t))
@@ -7247,8 +5006,6 @@ theorem tupleChildren_eq_projectiveChildren :
   simp [TupleBound.consistentChildren, TupleHistory.incidentPairs,
     MarkedChildren.projectiveChildren, MarkedChildren.projectiveVertices,
     ProjectiveContainer.incidentPairs]
-
-
 
 theorem projectiveChildren_card_le (ht : 1 ≤ t)
     (sigma : List (PointT q t × PointT q t)) :
@@ -7273,8 +5030,6 @@ theorem projectiveChildren_card_le (ht : 1 ≤ t)
     _ = Fintype.card (ProjectiveDStar.Vertex q t) := hcard
     _ ≤ 4 * q ^ (2 * t - 1) :=
       ProjectiveDStar.card_vertex_le_four_mul_pow q t ht
-
-
 
 theorem projective_unmarkedCount_le (ht : 2 ≤ t) (hq : 4 ≤ q)
     (xs : List (PointT q t × PointT q t))
@@ -7317,7 +5072,6 @@ theorem projective_unmarkedCount_le (ht : 2 ≤ t) (hq : 4 ≤ q)
           (q * ⌈Real.log (q : ℝ)⌉₊)
           (Nat.le_max_right (markedCoefficient t)
             (totalStoppingCoefficient t))
-
 
 theorem forwardIndependentTupleCount_le_tree
     (ht : 2 ≤ t) (hq : 4 ≤ q)
@@ -7375,7 +5129,6 @@ theorem forwardIndependentTupleCount_le_tree
     tupleChildren_eq_projectiveChildren] 
   simpa [children, marked, Delta, h, w] using htree
 
-
 theorem forwardIndependentTupleCount_le
     (ht : 2 ≤ t) (hq : 4 ≤ q)
     (hAq : treeCoefficient t ≤ q)
@@ -7403,11 +5156,6 @@ theorem forwardIndependentTupleCount_le
     (NumericAbsorption.markedTree_numeric_absorption
       (by omega) (treeCoefficient_pos t) hq hm)
 
-
-
-
-
-
 theorem exists_forwardConstant (t : ℕ) (ht : 2 ≤ t) :
     ∃ C : ℝ, 0 < C ∧ ∃ Q : ℕ,
       ∀ (q m : ℕ), (hq : q.Prime) → Q ≤ q →
@@ -7432,27 +5180,6 @@ end
 
 end Erdos920.ForwardBound
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 open scoped BigOperators
 
 namespace Erdos920
@@ -7461,11 +5188,8 @@ section OrderedDigraph
 
 variable {V : Type*}
 
-
-
 def ForwardIndependent (D : V → V → Prop) {k : ℕ} (x : Fin k → V) : Prop :=
   ∀ ⦃i j : Fin k⦄, i < j → ¬ D (x i) (x j)
-
 
 noncomputable def forwardIndependentFinset [Fintype V] (D : V → V → Prop) (k : ℕ) :
     Finset (Fin k → V) := by
@@ -7478,20 +5202,15 @@ lemma mem_forwardIndependentFinset [Fintype V] {D : V → V → Prop} {k : ℕ} 
   classical
   simp [forwardIndependentFinset]
 
-
 def TransitiveTournamentFree (D : V → V → Prop) (s : ℕ) : Prop :=
   ∀ x : Fin s → V, Function.Injective x →
     ¬ ∀ ⦃i j : Fin s⦄, i < j → D (x i) (x j)
 
 variable [LinearOrder V]
 
-
-
 def forwardGraph (D : V → V → Prop) (π : Equiv.Perm V) :
     SimpleGraph V :=
   SimpleGraph.fromRel fun u v => π u < π v ∧ D u v
-
-
 
 noncomputable instance instDecidableRelForwardGraph (D : V → V → Prop)
     (π : Equiv.Perm V) : DecidableRel (forwardGraph D π).Adj :=
@@ -7501,8 +5220,6 @@ lemma forwardGraph_adj_iff {D : V → V → Prop} {π : Equiv.Perm V} {u v : V} 
     (forwardGraph D π).Adj u v ↔
       u ≠ v ∧ ((π u < π v ∧ D u v) ∨ (π v < π u ∧ D v u)) :=
   Iff.rfl
-
-
 
 noncomputable def orderedTuple (π : Equiv.Perm V) (S : Finset V) {k : ℕ}
     (hS : S.card = k) : Fin k → V :=
@@ -7539,8 +5256,6 @@ lemma orderedTuple_strictMono_after (π : Equiv.Perm V) (S : Finset V) {k : ℕ}
   simpa [orderedTuple] using
     (S.map π.toEmbedding).orderEmbOfFin (by simpa using hS) |>.strictMono
 
-
-
 lemma forwardGraph_cliqueFree {D : V → V → Prop} {s : ℕ}
     (hD : TransitiveTournamentFree D s) (π : Equiv.Perm V) :
     (forwardGraph D π).CliqueFree s := by
@@ -7571,39 +5286,11 @@ lemma orderedTuple_forwardIndependent {D : V → V → Prop} (π : Equiv.Perm V)
   exact hI (orderedTuple_mem π S hS i) (orderedTuple_mem π S hS j)
     hn ((forwardGraph_adj_iff).2 ⟨hn, Or.inl ⟨hlt, hDij⟩⟩)
 
-
-
-
-lemma indepSetFinset_card_forwardGraph_le [Fintype V] {D : V → V → Prop}
-    (π : Equiv.Perm V)
-    (k : ℕ) :
-    ((forwardGraph D π).indepSetFinset k).card ≤
-      (forwardIndependentFinset D k).card := by
-  classical
-  let A := (forwardGraph D π).indepSetFinset k
-  let f : {S // S ∈ A} → (Fin k → V) := fun S =>
-    orderedTuple π S.1 <| (SimpleGraph.mem_indepSetFinset_iff.mp S.2).card_eq
-  rw [← Finset.card_attach (s := A)]
-  refine Finset.card_le_card_of_injOn f ?_ ?_
-  · intro S hS
-    have hNS := SimpleGraph.mem_indepSetFinset_iff.mp S.2
-    exact mem_forwardIndependentFinset.mpr
-      (orderedTuple_forwardIndependent π S.1 hNS.card_eq hNS.isIndepSet)
-  · intro S hS T hT hST
-    apply Subtype.ext
-    apply Finset.coe_injective
-    rw [← range_orderedTuple π S.1
-          (SimpleGraph.mem_indepSetFinset_iff.mp S.2).card_eq,
-      ← range_orderedTuple π T.1
-          (SimpleGraph.mem_indepSetFinset_iff.mp T.2).card_eq]
-    exact congrArg Set.range hST
-
 end OrderedDigraph
 
 section Deletion
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
-
 
 def survivingIndepSetFinset (G : SimpleGraph V) [DecidableRel G.Adj]
     (k : ℕ) (A : Finset V) : Finset (Finset V) :=
@@ -7614,73 +5301,6 @@ lemma mem_survivingIndepSetFinset {G : SimpleGraph V} [DecidableRel G.Adj]
     {k : ℕ} {A T : Finset V} :
     T ∈ survivingIndepSetFinset G k A ↔ G.IsNIndepSet k T ∧ T ⊆ A := by
   simp [survivingIndepSetFinset, SimpleGraph.mem_indepSetFinset_iff]
-
-
-
-lemma exists_induced_indepSetFree_subgraph_subset
-    (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V)
-    {k : ℕ} (hk : 1 ≤ k) :
-    ∃ U : Finset V, U ⊆ A ∧
-      A.card - (survivingIndepSetFinset G k A).card ≤ U.card ∧
-        (G.induce (U : Set V)).IndepSetFree k := by
-  classical
-  let B : Finset (Finset V) := survivingIndepSetFinset G k A
-  let pick : {T // T ∈ B} → V := fun T =>
-    Classical.choose <| by
-      have hT : G.IsNIndepSet k T.1 :=
-        (mem_survivingIndepSetFinset.mp (show T.1 ∈ B from T.2)).1
-      exact Finset.card_pos.mp (hT.card_eq ▸ hk)
-  have hpick_mem : ∀ T : {T // T ∈ B}, pick T ∈ T.1 := by
-    intro T
-    exact Classical.choose_spec <| by
-      have hT : G.IsNIndepSet k T.1 :=
-        (mem_survivingIndepSetFinset.mp (show T.1 ∈ B from T.2)).1
-      exact Finset.card_pos.mp (hT.card_eq ▸ hk)
-  let deleted : Finset V := B.attach.image pick
-  let U : Finset V := A \ deleted
-  have hdeletedA : deleted ⊆ A := by
-    intro v hv
-    rcases Finset.mem_image.mp hv with ⟨T, hT, rfl⟩
-    have hTA : T.1 ⊆ A :=
-      (mem_survivingIndepSetFinset.mp (show T.1 ∈ B from T.2)).2
-    exact hTA (hpick_mem T)
-  have hUsub : U ⊆ A := Finset.sdiff_subset
-  have hUcard : A.card - B.card ≤ U.card := by
-    have hd : deleted.card ≤ B.card := by
-      simpa [deleted] using Finset.card_image_le (s := B.attach) (f := pick)
-    calc
-      A.card - B.card ≤ A.card - deleted.card := Nat.sub_le_sub_left hd _
-      _ = U.card := by
-        symm
-        simpa [U] using Finset.card_sdiff_of_subset hdeletedA
-  have hhit : ∀ {T : Finset V}, T ∈ B → T ⊆ U → False := by
-    intro T hT hTU
-    let TT : {T // T ∈ B} := ⟨T, hT⟩
-    have hpdel : pick TT ∈ deleted :=
-      Finset.mem_image.mpr ⟨TT, by simp, rfl⟩
-    have hpU : pick TT ∈ U := hTU (hpick_mem TT)
-    exact (Finset.mem_sdiff.mp hpU).2 hpdel
-  have hfree : (G.induce (U : Set V)).IndepSetFree k := by
-    intro T hT
-    let T' : Finset V := T.map ⟨Subtype.val, Subtype.val_injective⟩
-    have hT' : G.IsNIndepSet k T' := by
-      have hTi :
-          (((⊤ : SimpleGraph.Subgraph G).induce (U : Set V)).coe).IsNIndepSet k T := by
-        rw [← SimpleGraph.induce_eq_coe_induce_top]
-        exact hT
-      simpa [T'] using
-        (SimpleGraph.isNIndepSet_induce (G := G) (F := (U : Set V))
-          (s := T) (n := k)).mp hTi
-    have hT'U : T' ⊆ U := by
-      intro v hv
-      rcases Finset.mem_map.mp hv with ⟨x, hx, rfl⟩
-      exact x.property
-    have hT'A : T' ⊆ A := hT'U.trans hUsub
-    exact hhit (by exact mem_survivingIndepSetFinset.mpr ⟨hT', hT'A⟩) hT'U
-  exact ⟨U, hUsub, by simpa [B] using hUcard, hfree⟩
-
-
-
 
 lemma exists_induced_indepSetFree_subgraph (G : SimpleGraph V) [DecidableRel G.Adj]
     {k : ℕ} (hk : 1 ≤ k) :
@@ -7738,27 +5358,6 @@ lemma exists_induced_indepSetFree_subgraph (G : SimpleGraph V) [DecidableRel G.A
     exact hhit (by simpa [B] using hT') hT'U
   exact ⟨U, by simpa [B] using hUcard, hfree⟩
 
-
-
-lemma exists_ramsey_graph_of_indepSet_count
-    (G : SimpleGraph V) [DecidableRel G.Adj] {s k : ℕ} (hk : 1 ≤ k)
-    (hcf : G.CliqueFree s) :
-    ∃ n : ℕ,
-      Fintype.card V - (G.indepSetFinset k).card ≤ n ∧
-        ∃ H : SimpleGraph (Fin n), H.CliqueFree s ∧ H.IndepSetFree k := by
-  classical
-  obtain ⟨U, hUcard, hUfree⟩ := exists_induced_indepSetFree_subgraph G hk
-  let G' : SimpleGraph {x // x ∈ (U : Set V)} := G.induce (U : Set V)
-  have hG'cf : G'.CliqueFree s :=
-    hcf.comap (SimpleGraph.Embedding.induce (G := G) (s := (U : Set V))).isContained
-  let n := U.card
-  have hcard : Fintype.card {x // x ∈ (U : Set V)} = n := by simp [n]
-  let H : SimpleGraph (Fin n) := G'.overFin hcard
-  have hi : G' ≃g H := SimpleGraph.overFinIso (G := G') hcard
-  refine ⟨n, hUcard, H, ?_, ?_⟩
-  · exact (SimpleGraph.Iso.cliqueFree_iff (n := s) (e := hi)).mp hG'cf
-  · exact (SimpleGraph.Iso.indepSetFree_iff (n := k) (e := hi)).mp hUfree
-
 end Deletion
 
 section Sampling
@@ -7766,8 +5365,6 @@ section Sampling
 variable {V : Type*}
 
 open Erdos202.ParkPham
-
-
 
 lemma sum_bernoulliMass_indicator_superset [DecidableEq V] (X T : Finset V) (hTX : T ⊆ X)
     {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -7784,9 +5381,6 @@ lemma sum_bernoulliMass_indicator_superset [DecidableEq V] (X T : Finset V) (hTX
           intro W hW
           simp [Finset.mem_powerset.mp hW]
     _ = p ^ T.card := muP_upClosure_single X T hTX hp0 hp1
-
-
-
 
 lemma sum_bernoulliMass_contained_count [DecidableEq V] (X : Finset V) (A : Finset (Finset V))
     {k : ℕ} (hAX : ∀ T ∈ A, T ⊆ X) (hcard : ∀ T ∈ A, T.card = k)
@@ -7813,7 +5407,6 @@ lemma sum_bernoulliMass_contained_count [DecidableEq V] (X : Finset V) (A : Fins
     _ = p ^ k * A.card := by
           rw [Finset.sum_congr rfl (fun T hT => by rw [hcard T hT])]
           simp [mul_comm]
-
 
 lemma sum_bernoulliMass_card (X : Finset V) {p : ℝ}
     (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -7859,19 +5452,6 @@ end Sampling
 
 end Erdos920
 
-
-
-
-
-
-
-
-
-
-
-
-
-
 open scoped BigOperators
 
 namespace Erdos920
@@ -7879,9 +5459,6 @@ namespace Erdos920
 section
 
 variable {V : Type*} [LinearOrder V]
-
-
-
 
 noncomputable def increasingForwardFinset [Fintype V] (D : V → V → Prop)
     (π : Equiv.Perm V) (k : ℕ) : Finset (Fin k → V) := by
@@ -7963,8 +5540,6 @@ private lemma increasing_tuple_eq_of_image_eq {k : ℕ} {π : Equiv.Perm V}
 
 variable [Fintype V]
 
-
-
 lemma indepSetFinset_card_forwardGraph_eq_increasing
     (D : V → V → Prop) (π : Equiv.Perm V) (k : ℕ) :
     ((forwardGraph D π).indepSetFinset k).card =
@@ -8004,7 +5579,6 @@ lemma indepSetFinset_card_forwardGraph_eq_increasing
         (mem_increasingForwardFinset.mp x.2).2
         (mem_increasingForwardFinset.mp y.2).2 hxy)
 
-
 noncomputable def increasingPermFinset {k : ℕ} (x : Fin k → V) :
     Finset (Equiv.Perm V) := by
   classical
@@ -8016,10 +5590,6 @@ lemma mem_increasingPermFinset {k : ℕ} {x : Fin k → V}
     π ∈ increasingPermFinset x ↔ StrictMono (fun i ↦ π (x i)) := by
   classical
   simp [increasingPermFinset]
-
-
-
-
 
 lemma increasingPermFinset_card_mul_factorial_le {k : ℕ}
     (x : Fin k → V) (hx : Function.Injective x) :
@@ -8095,16 +5665,12 @@ lemma increasingPermFinset_card_mul_factorial_le {k : ℕ}
       Finset.card_le_card_of_injOn F (by simp) hF
     _ = Fintype.card (Equiv.Perm V) := Finset.card_univ
 
-
-
 lemma sum_increasingForwardFinset_card (D : V → V → Prop) (k : ℕ) :
     (∑ π : Equiv.Perm V, (increasingForwardFinset D π k).card) =
       ∑ x ∈ forwardIndependentFinset D k, (increasingPermFinset x).card := by
   classical
   simp only [increasingForwardFinset, increasingPermFinset, Finset.card_filter]
   rw [Finset.sum_comm]
-
-
 
 lemma sum_indepSetFinset_card_forwardGraph_mul_factorial_le
     (D : V → V → Prop) (k : ℕ) :
@@ -8136,10 +5702,6 @@ lemma sum_indepSetFinset_card_forwardGraph_mul_factorial_le
     _ = (forwardIndependentFinset D k).card *
           Fintype.card (Equiv.Perm V) := by simp
 
-
-
-
-
 theorem exists_forwardGraph_factorial_bound
     (D : V → V → Prop) (k : ℕ) :
     ∃ π : Equiv.Perm V,
@@ -8163,8 +5725,6 @@ theorem exists_forwardGraph_factorial_bound
     simpa [Nat.mul_comm] using htotal
   exact (not_lt_of_ge this) hstrict
 
-
-
 theorem exists_cliqueFree_forwardGraph_factorial_bound
     {D : V → V → Prop} {s : ℕ} (hD : TransitiveTournamentFree D s)
     (k : ℕ) :
@@ -8178,21 +5738,6 @@ end
 
 end Erdos920
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 open scoped BigOperators
 
 namespace Erdos920
@@ -8202,8 +5747,6 @@ open Erdos202.ParkPham
 noncomputable section
 
 variable {V : Type*}
-
-
 
 lemma exists_ge_of_bernoulli_average_ge (X : Finset V) {p a : ℝ}
     (hp0 : 0 ≤ p) (hp1 : p ≤ 1) (F : Finset V → ℝ)
@@ -8245,8 +5788,6 @@ lemma exists_ge_of_bernoulli_average_ge (X : Finset V) {p a : ℝ}
 
 variable [Fintype V] [DecidableEq V]
 
-
-
 lemma card_indepSetFinset_induce_le_surviving
     (G : SimpleGraph V) [DecidableRel G.Adj] (W : Finset V) (m : ℕ) :
     ((G.induce (W : Set V)).indepSetFinset m).card ≤
@@ -8274,8 +5815,6 @@ lemma card_indepSetFinset_induce_le_surviving
       ⟨SimpleGraph.mem_indepSetFinset_iff.mpr hmap, hsub⟩
   · exact (Finset.mapEmbedding e).injective.injOn
 
-
-
 lemma card_lt_ramseyNumber_of_cliqueFree_indepSetFree
     {U : Type*} [Fintype U] (G : SimpleGraph U) {s m : ℕ}
     (hcf : G.CliqueFree s) (hif : G.IndepSetFree m) :
@@ -8285,11 +5824,6 @@ lemma card_lt_ramseyNumber_of_cliqueFree_indepSetFree
   have hprop : Ramsey.RamseyProperty s m (Fintype.card U) :=
     Ramsey.ramseyProperty_of_ramseyNumber_le hR
   exact Ramsey.ramseyProperty_of_card rfl hprop G ⟨hcf, hif⟩
-
-
-
-
-
 
 theorem sampling_deletion_ramsey_lt
     (G : SimpleGraph V) [DecidableRel G.Adj] {s m : ℕ}
@@ -8366,26 +5900,6 @@ end
 
 end Erdos920
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 open scoped BigOperators
 
 namespace Erdos920
@@ -8393,7 +5907,6 @@ namespace Erdos920
 noncomputable section
 
 open RamseyPackaging
-
 
 lemma factorial_lower_bound (m : ℕ) :
     ((m : ℝ) / Real.exp 1) ^ m ≤ (m.factorial : ℝ) := by
@@ -8406,9 +5919,6 @@ lemma factorial_lower_bound (m : ℕ) :
     (Summable.le_tsum
       (show Summable _ from Real.summable_pow_div_factorial _)
       m (fun _ _ ↦ by positivity)).trans (by norm_num)
-
-
-
 
 lemma sampling_count_le_one_of_factorial_bound
     {m I F : ℕ} {B : ℝ} (hB : 0 < B)
@@ -8434,14 +5944,6 @@ lemma sampling_count_le_one_of_factorial_bound
     _ = 1 := div_self hBpow.ne'
 
 namespace RamseyPackaging.DStarWitness
-
-
-
-
-
-
-
-
 
 theorem hasAveragingSamplingConclusion_of_sideConditions
     {t m q : ℕ} {C : ℝ} (W : DStarWitness t m q C)
@@ -8490,37 +5992,12 @@ end
 
 end Erdos920
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 namespace Erdos920.Construction
 
 open Erdos920.ProjectiveDStar
 open Erdos920.RamseyPackaging
 
 noncomputable section
-
-
-
-
-
-
 
 def HasConcreteBuild (u m q : ℕ) (C : ℝ) (hq : q.Prime) : Prop :=
   letI : Fact q.Prime := ⟨hq⟩
@@ -8533,13 +6010,6 @@ def HasConcreteBuild (u m q : ℕ) (C : ℝ) (hq : q.Prime) : Prop :=
     let W := ConcreteWitness.ofForwardBound q (u + 1) m C (by omega) hforward
     W.SamplingSideConditions ∧ W.HasAveragingSamplingConclusion
 
-
-
-
-
-
-
-
 structure ProjectiveBuildTheorem (u : ℕ) where
   C : ℝ
   C_pos : 0 < C
@@ -8549,13 +6019,6 @@ structure ProjectiveBuildTheorem (u : ℕ) where
     (m : ℝ) / (8 * C * Real.log (m : ℝ) ^ 2) ≤ (q : ℝ) →
     C * (q : ℝ) * Real.log (q : ℝ) ^ 2 ≤ (m : ℝ) →
       HasConcreteBuild u m q C hq
-
-
-
-
-
-
-
 
 def projectiveBuildTheoremOfForwardBound (u : ℕ) (hu : 1 ≤ u)
     (C : ℝ) (hC : 0 < C) (Qforward : ℕ)
@@ -8592,8 +6055,6 @@ def projectiveBuildTheoremOfForwardBound (u : ℕ) (hu : 1 ≤ u)
   exact W.hasAveragingSamplingConclusion_of_sideConditions
     (by omega) (by omega) hC hside
 
-
-
 def projectiveBuildTheorem (u : ℕ) (hu : 1 ≤ u) :
     ProjectiveBuildTheorem u := by
   let E := ForwardBound.exists_forwardConstant (u + 1) (by omega)
@@ -8602,8 +6063,6 @@ def projectiveBuildTheorem (u : ℕ) (hu : 1 ≤ u) :
   let Q := Classical.choose hC_and.2
   have hforward := Classical.choose_spec hC_and.2
   exact projectiveBuildTheoremOfForwardBound u hu C hC_and.1 Q hforward
-
-
 
 def projectiveDStarConstruction (u : ℕ) (_hu : 1 ≤ u)
     (B : ProjectiveBuildTheorem u) : DStarConstruction u where
@@ -8618,19 +6077,9 @@ def projectiveDStarConstruction (u : ℕ) (_hu : 1 ≤ u)
     exact ⟨ConcreteWitness.ofForwardBound q (u + 1) m B.C (by omega) hforward,
       hside, haverage⟩
 
-
-
-
-
-
 def dStarFamilyOfBuild (u : ℕ) (hu : 1 ≤ u) (B : ProjectiveBuildTheorem u) :
     DStarFamily u :=
   (projectiveDStarConstruction u hu B).toFamily
-
-
-
-def dStarFamily (u : ℕ) (hu : 1 ≤ u) : DStarFamily u :=
-  dStarFamilyOfBuild u hu (projectiveBuildTheorem u hu)
 
 @[simp] theorem dStarFamilyOfBuild_C (u : ℕ) (hu : 1 ≤ u)
     (B : ProjectiveBuildTheorem u) :
@@ -8639,7 +6088,6 @@ def dStarFamily (u : ℕ) (hu : 1 ≤ u) : DStarFamily u :=
 @[simp] theorem dStarFamilyOfBuild_κ (u : ℕ) (hu : 1 ≤ u)
     (B : ProjectiveBuildTheorem u) :
     (dStarFamilyOfBuild u hu B).κ = 1 / (8 * B.C) := rfl
-
 
 theorem bradacRamseyLowerBoundOfBuild (u : ℕ) (hu : 1 ≤ u)
     (B : ProjectiveBuildTheorem u) :
@@ -8653,7 +6101,6 @@ theorem bradacRamseyLowerBoundOfBuild (u : ℕ) (hu : 1 ≤ u)
 end
 
 end Erdos920.Construction
-
 
 namespace Erdos920OMATransport
 
