@@ -6,6 +6,8 @@ import OMAReductions.R_BealConjecture_beal_conjecture_R3_H3_R2_H4_R1
 The first-order cofactor term gives a congruence modulo the full linear
 factor. Since the cofactor base is a unit, it also gives a square root
 of the product of that base and the repeated prime in the residue ring.
+When the output exponent divides the repeated prime minus one, the
+repeated prime itself is a power of that exponent in the same ring.
 The reverse prime order also makes each summand base smaller than the
 output base, yielding a bound on the square of the product of the bases.
 -/
@@ -104,6 +106,21 @@ private theorem square_from_cofactor {m v p r t : ℕ} (hp : Odd p) (hr : Odd r)
     _ = P * T * (D * D⁻¹) ^ 2 := by rw [hrel, mul_pow]; ring
     _ = P * T := by rw [ZMod.mul_inv_of_unit D hD, one_pow, mul_one]
 
+private theorem prime_power_residue {m b k r t : ℕ} (hb : b.Coprime m)
+    (hc : t ^ r ≡ k * b ^ (k - 1) [MOD m]) (hd : r ∣ k - 1) :
+    ∃ z : ZMod m, z ^ r = (k : ZMod m) := by
+  obtain ⟨j, hj⟩ := hd
+  let B : ZMod m := (b : ZMod m) ^ j
+  have hB : IsUnit B := ((ZMod.isUnit_iff_coprime b m).mpr hb).pow j
+  have hcast : (t : ZMod m) ^ r = (k : ZMod m) * B ^ r := by
+    have h := (ZMod.natCast_eq_natCast_iff _ _ _).mpr hc
+    simpa only [Nat.cast_mul, Nat.cast_pow, hj, Nat.mul_comm r j, pow_mul, B] using h
+  refine ⟨(t : ZMod m) * B⁻¹, ?_⟩
+  calc
+    ((t : ZMod m) * B⁻¹) ^ r = (k : ZMod m) * (B * B⁻¹) ^ r := by
+      rw [mul_pow (t : ZMod m), hcast, mul_pow, mul_assoc]
+    _ = (k : ZMod m) := by rw [ZMod.mul_inv_of_unit B hB, one_pow, mul_one]
+
 private theorem odd_square_mod_eight :
     ∀ z : ZMod 8, z.val % 2 = 1 → z ^ 2 = 1 := by decide
 
@@ -136,6 +153,7 @@ def H1 : Prop :=
     (u * v * (s * t)) ^ 2 < (s * t) ^ r →
     t ^ r ≡ p * v ^ (p - 1) [MOD s ^ r] →
     (∃ z : ZMod (s ^ r), z ^ 2 = (p : ZMod (s ^ r)) * (t : ZMod (s ^ r))) →
+    (r ∣ p - 1 → ∃ z : ZMod (s ^ r), z ^ r = (p : ZMod (s ^ r))) →
     u % 2 = 1 → v % 2 = 1 → 2 ∣ s → 2 ^ r ∣ u + v → 32 ∣ u + v → t % 8 = p % 8 →
     (u ^ p + v ^ p) / (u + v) ≠ t ^ r
 
@@ -151,6 +169,7 @@ def H2 : Prop :=
     (u * v * (s * t)) ^ 2 < (s * t) ^ r →
     t ^ r ≡ p * v ^ (p - 1) [MOD s ^ r] →
     (∃ z : ZMod (s ^ r), z ^ 2 = (p : ZMod (s ^ r)) * (t : ZMod (s ^ r))) →
+    (r ∣ p - 1 → ∃ z : ZMod (s ^ r), z ^ r = (p : ZMod (s ^ r))) →
     u % 2 ≠ v % 2 → s % 2 = 1 →
     (u ^ p + v ^ p) / (u + v) ≠ t ^ r
 
@@ -161,6 +180,7 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R3_H3_R2_H4_R1
   have hrOdd := hr.odd_of_ne_two (by omega)
   have hc := cofactor_mod_sum hpOdd (by omega) hQ
   have hc' : t ^ r ≡ p * v ^ (p - 1) [MOD s ^ r] := heq ▸ hc
+  have hroot := prime_power_residue (hvs.pow_right _) hc'
   have hsquare := square_from_cofactor hpOdd hrOdd (hst.symm.pow_right _) hc'
   have hsum : u ^ p + v ^ p = (s * t) ^ r := by
     calc
@@ -174,8 +194,8 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R3_H3_R2_H4_R1
   · have h8 : 8 ∣ u + v := (by decide : 8 ∣ 32).trans h32
     have hmod8 := cofactor_mod_eight hpOdd hrOdd hvOdd htOdd (hc.of_dvd h8)
     exact h1 u v p r s t hu hv huv hp hr hr7 hrp hpL hps hpt heq hs ht htmod htOdd
-      hus hvs hst hts hlt hle hbound hc' hsquare huOdd hvOdd hs2 h2r h32 hmod8 hQ
+      hus hvs hst hts hlt hle hbound hc' hsquare hroot huOdd hvOdd hs2 h2r h32 hmod8 hQ
   · exact h2 u v p r s t hu hv huv hp hr hr7 hrp hpL hps hpt heq hs ht htmod htOdd
-      hus hvs hst hts hlt hle hbound hc' hsquare huv2 hsOdd hQ
+      hus hvs hst hts hlt hle hbound hc' hsquare hroot huv2 hsOdd hQ
 
 end OMA.R_BealConjecture_beal_conjecture_R3_H3_R2_H4_R1_H3_R1
