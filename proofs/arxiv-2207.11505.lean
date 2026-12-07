@@ -1,4 +1,5 @@
 import OMAStatements.S_arxiv_2207_11505
+open Finset
 
 open OMA.S_arxiv_2207_11505
 
@@ -9,15 +10,15 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2207_11505.main := by
   intro P k hgeneral
   constructor
   · rintro ⟨color, hcolor⟩ S hSP hinc
-    let embed (p : S) := color ⟨p.val, hSP p.property⟩
+    let embed (p : S) := color ⟨p.1, hSP p.2⟩
     have hinj : Function.Injective embed := by
       intro p q he
       by_contra hne
-      have hne' : p.val ≠ q.val := fun h => hne (Subtype.ext h)
-      have hx := (hgeneral p (hSP p.property) q (hSP q.property) hne').1
+      have hne' : p.1 ≠ q.1 := fun h => hne (Subtype.ext h)
+      have hx := (hgeneral p (hSP p.2) q (hSP q.2) hne').1
       rcases lt_or_gt_of_ne hx with h | h
-      · exact (hinc p p.property q q.property h).not_gt (hcolor _ _ he h)
-      · exact (hinc q q.property p p.property h).not_gt (hcolor _ _ he.symm h)
+      · exact (hinc p p.2 q q.2 h).not_gt (hcolor _ _ he h)
+      · exact (hinc q q.2 p p.2 h).not_gt (hcolor _ _ he.symm h)
     simpa using Fintype.card_le_of_injective embed hinj
   · intro hlimit
     let Sizes (p : ℝ × ℝ) : Set ℕ :=
@@ -26,7 +27,7 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2207_11505.main := by
     have hbounded (p : ℝ × ℝ) : BddAbove (Sizes p) := by
       refine ⟨P.card, ?_⟩
       rintro s ⟨S, hSP, _, _, rfl⟩
-      exact Finset.card_le_card hSP
+      exact card_le_card hSP
     have hmem (p : ℝ × ℝ) : rank p ∈ Sizes p := by
       exact Nat.sSup_mem ⟨0, ∅, by simp, by simp [Increasing], by simp, rfl⟩ (hbounded p)
     have extend (p : ℝ × ℝ) (hp : p ∈ P) :
@@ -34,39 +35,39 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2207_11505.main := by
           (∀ q ∈ S, q = p ∨ Below q p) ∧ S.card = rank p + 1 := by
       obtain ⟨S, hSP, hinc, hbelow, hcard⟩ := hmem p
       have hnot : p ∉ S := fun h => (hbelow p h).1.false
-      refine ⟨insert p S, Finset.insert_subset hp hSP, ?_, ?_, ?_⟩
+      refine ⟨insert p S, insert_subset hp hSP, ?_, ?_, ?_⟩
       · intro a ha b hb hab
-        obtain ha | ha := Finset.mem_insert.mp ha
+        obtain ha | ha := mem_insert.1 ha
         · subst a
-          obtain hb | hb := Finset.mem_insert.mp hb
+          obtain hb | hb := mem_insert.1 hb
           · subst b
             exact (lt_irrefl _ hab).elim
           · exact ((hbelow b hb).1.asymm hab).elim
-        · obtain hb | hb := Finset.mem_insert.mp hb
+        · obtain hb | hb := mem_insert.1 hb
           · subst b
             exact (hbelow a ha).2
           · exact hinc a ha b hb hab
       · intro q hq
-        exact (Finset.mem_insert.mp hq).imp id (hbelow q)
-      · rw [Finset.card_insert_of_notMem hnot, hcard]
-    have rank_lt (p : P) : rank p.val < k := by
-      obtain ⟨S, hSP, hinc, _, hcard⟩ := extend p.val p.property
+        exact (mem_insert.1 hq).imp id (hbelow q)
+      · rw [card_insert_of_notMem hnot, hcard]
+    have rank_lt (p : P) : rank p.1 < k := by
+      obtain ⟨S, hSP, hinc, _, hcard⟩ := extend p.1 p.2
       have h := hlimit S hSP hinc
       omega
-    have step (p q : P) (h : Below p.val q.val) : rank p.val < rank q.val := by
-      obtain ⟨S, hSP, hinc, hs, hcard⟩ := extend p.val p.property
-      have hsz : rank p.val + 1 ∈ Sizes q.val := by
+    have step (p q : P) (h : Below p.1 q.1) : rank p.1 < rank q.1 := by
+      obtain ⟨S, hSP, hinc, hs, hcard⟩ := extend p.1 p.2
+      have hsz : rank p.1 + 1 ∈ Sizes q.1 := by
         refine ⟨S, hSP, hinc, ?_, hcard⟩
         intro a ha
         rcases hs a ha with rfl | ha
         · exact h
         · exact ⟨ha.1.trans h.1, ha.2.trans h.2⟩
-      have hle := le_csSup (hbounded q.val) hsz
+      have hle := le_csSup (hbounded q.1) hsz
       exact hle
-    refine ⟨fun p => ⟨rank p.val, rank_lt p⟩, ?_⟩
+    refine ⟨fun p => ⟨rank p.1, rank_lt p⟩, ?_⟩
     intro p q he hx
-    have hn : p.val ≠ q.val := fun h => (lt_irrefl _ (h ▸ hx))
-    have hy := (hgeneral _ p.property _ q.property hn).2
+    have hn : p.1 ≠ q.1 := fun h => (lt_irrefl _ (h ▸ hx))
+    have hy := (hgeneral _ p.2 _ q.2 hn).2
     rcases lt_or_gt_of_ne hy with h | h
     · exact ((step p q ⟨hx, h⟩).ne (congrArg Fin.val he)).elim
     · exact h
