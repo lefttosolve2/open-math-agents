@@ -5,6 +5,12 @@ Full zero-pair and exactly-one-pair classifications for both breadth-first
 orders, proved by trogus with Codex. The word model and witness induction
 are from the original submission in PR 220993. The final theorem specializes
 that result to the catalogue's Calkin-Wilf statement by Volkopat (PR 161954).
+
+In Manfred Weis's original question, two earlier pairs may lie on the same
+line. We count the pairs separately. Applying a common shear to a target and
+its witnesses preserves collinearity and keeps strictly shallower witnesses
+in earlier levels of either enumeration.
+Source: https://mathoverflow.net/questions/288210/
 -/
 
 namespace RationalTreeClassification
