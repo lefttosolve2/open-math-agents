@@ -41,23 +41,37 @@ def unitaryConjSetoid (n k : ℕ) : Setoid (A_nk n k) where
         ⟨star u, by
           intro i
           have h₁ := hu i
-          have h₂ : (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.1
-          have h₃ : (u : Matrix (Fin n) (Fin n) ℂ) * (star u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.2
+          have h₂ : (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) = 1 := by
+            exact u.2.1
+          have h₃ : (u : Matrix (Fin n) (Fin n) ℂ) * (star u : Matrix (Fin n) (Fin n) ℂ) = 1 := by
+            exact u.2.2
           calc
             x.1 i = 1 * x.1 i * 1 := by simp
             _ = ((star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ)) * x.1 i *
                   ((star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ)) := by
               rw [h₂]
               <;> simp [mul_assoc]
+            _ = (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) * x.1 i *
+                  (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) := by
+              simp [mul_assoc]
+            _ = (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) *
+                  x.1 i * (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) := by
+              simp [mul_assoc]
+            _ = (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) *
+                  x.1 i * star u * (u : Matrix (Fin n) (Fin n) ℂ) := by
+              simp [mul_assoc]
             _ = (star u : Matrix (Fin n) (Fin n) ℂ) *
                   ((u : Matrix (Fin n) (Fin n) ℂ) * x.1 i * star (u : Matrix (Fin n) (Fin n) ℂ)) *
                   (u : Matrix (Fin n) (Fin n) ℂ) := by
-              simp [mul_assoc, Matrix.mul_assoc]
+              simp [mul_assoc]
               <;>
-              (try simp_all [Matrix.mul_assoc]) <;>
-              (try ring_nf) <;>
-              (try simp_all [Matrix.mul_assoc]) <;>
-              (try aesop)
+              simp_all [Matrix.mul_assoc]
+              <;>
+              try ring_nf at *
+              <;>
+              simp_all [Matrix.mul_assoc]
+              <;>
+              aesop
         trans := fun {x y z} ⟨u, hu⟩ ⟨v, hv⟩ =>
           ⟨v * u, by
             intro i
