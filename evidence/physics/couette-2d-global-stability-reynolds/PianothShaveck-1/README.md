@@ -1,81 +1,52 @@
-# Global $L^2$ Stability of 2D Plane Couette Flow for $0 < Re \le 328$ ($L = 1659/1000$)
+# Global $L^2$ stability of 2D plane Couette flow through $Re=328$
 
-## Claim
+The verifier certifies $\kappa(1659/1000)=1/Re_G(1659/1000)\in[0,1/328]$. Every finite-energy solenoidal disturbance of the Couette profile $(y,0)$, with streamwise period $L=1659/1000$ and homogeneous disturbance boundary conditions at $y=\pm1/2$, decays exponentially in $L^2$ for $0<Re\le328$.
 
-We certify the global stability Reynolds number inverse bound
+This construction extends the shifted-energy and Legendre-tail certificate through Reynolds number 269.64 in [PR 222195](https://github.com/lefttosolve2/open-math-agents/pull/222195) by introducing corrections for the mean and second Fourier harmonic.
 
-$$\kappa(1659/1000) = \frac{1}{Re_G(1659/1000)} \in \left[0,\, \frac{1}{328}\right],$$
+## Domain, time, and kinetic energy
 
-i.e., **every finite-energy, divergence-free $L$-periodic disturbance around the laminar 2D plane Couette flow $(u_0, v_0) = (y, 0)$ decays exponentially in $L^2$ to zero as $t \to \infty$ for all $0 < Re \le 328$** (at streamwise period $L = 1659/1000$ and spanwise/cross-channel walls $y \in [-1/2, 1/2]$).
+Write the disturbance as $\mathbf u=(u,v)$. With $\tau=t/Re$, it satisfies
+$$
+\partial_\tau\mathbf u=\Delta\mathbf u-Re\bigl(y\partial_x\mathbf u+(v,0)+(\mathbf u\cdot\nabla)\mathbf u+\nabla p\bigr),
+\qquad \nabla\cdot\mathbf u=0.
+$$
+Use the measure $dx\,dy/L$ on the periodic strip and $dy$ on the wall-normal interval. Set $z=2y$, $\alpha=2\pi/L$, and write $\mathbf u_k=(\partial_y\psi_k,-ik\alpha\psi_k)$ for $k>0$. Reality determines the negative modes. The zero mode is $(U,0)$. With $G_k=\|\nabla_k\psi_k\|_2^2=\|\partial_y\psi_k\|_2^2+(k\alpha)^2\|\psi_k\|_2^2$, the kinetic energy is
+$$
+E(U,\psi)=\tfrac12\|U\|_2^2+\sum_{k\ge1}G_k.
+$$
+The stage radii $b$ bound the velocity norm, so the shifted ball is $2E(U+W,\psi)\le b^2$.
 
-This improves on the previous best certified bound (`25/6741`, corresponding to $Re \le 269.64$) by $+58.36$ in Reynolds number ($+21.6\%$).
+The Legendre polynomials are evaluated at $z=2y$, so $\int_{-1/2}^{1/2}P_n(2y)^2\,dy=1/(2n+1)$. The primitive $I$ integrates in $y$. Mean flow basis functions use $IP_n$ for $n\ge1$ and streamfunction basis functions use $I^2P_n$ for $n\ge2$. These satisfy the mean Dirichlet and streamfunction clamped boundary conditions, respectively. The matrix coordinates use phases $i^{n-2}$, including for the mean block, with the corresponding reality constraints on the coefficients. Smooth positive-time solutions of the 2D equations justify the energy identities and extend the result to finite-energy initial disturbances.
 
----
+## Quadratic functionals and parameter bounds
 
-## 1. PDE Normalization, Galerkin Basis, and Regularity
+Each stage uses an odd wall profile $W(z)=z(1-z^2)\sum_{j=0}^5 w_jz^{2j}$. Define the real, even mean test function $\chi=IP_1+c_3IP_3$ and $a_0=\langle\chi,U\rangle_{L^2(dy)}$. Its physical derivative is $P_1+c_3P_3$. For $k=1,2$, let $\phi_k$ be the profile specified by the stage coefficients in the phased basis, $a_k=\langle\phi_k,\psi_k\rangle_{\nabla_k}$, and $M_k=\|\nabla_k\phi_k\|_2^2$. The inner product is conjugate linear in the first entry. The functional is
+$$
+Q=E(U+W,\psi)+h_0a_0^2-h_1|a_1|^2-h_2|a_2|^2.
+$$
+The verifier checks $h_k M_k<1$ for each active $k\ge1$. With $\gamma$ an upper bound on $\max(h_1M_1,h_2M_2)$, this gives $Q\ge(1-\gamma)E(U+W,\psi)$.
 
-In the benchmark normalization on $\Omega = (\mathbb{R}/L\mathbb{Z}) \times [-1/2, 1/2]$, writing total velocity as $(y + u, v)$ with disturbance $(u, v) = 0$ on $y = \pm 1/2$ and divergence-free condition $\partial_x u + \partial_y v = 0$, the disturbance satisfies
+On the incoming ball of radius $b$ centered at $-W_{\mathrm{prev}}$, evenness of $\chi$ and oddness of $W_{\mathrm{prev}}$ give $|a_0|\le b\|\chi\|_2$. Cauchy–Schwarz gives $|a_k|\le b\sqrt{M_k/2}$ for $k=1,2$. Thus the nonlinear parameters $\theta_j=h_j a_j$ are bounded by the radii $m_j$ used in the code.
 
-$$\partial_t \mathbf{u} + y \partial_x \mathbf{u} + (v, 0) + (\mathbf{u} \cdot \nabla)\mathbf{u} + \nabla p = \frac{1}{Re} \Delta \mathbf{u}.$$
+The matrix form is affine in $Re$ for fixed $\theta$, and affine in $\theta$ at fixed $Re$. The nonlinear coefficients contain products $Re\,\theta_j$, which vanish at $Re=0$. The verifier checks the zero-Reynolds endpoint and the relevant parameter vertices at $Re=328$, then interpolation in $Re$ covers every intermediate value. Translation makes $\theta_1$ real. A half-period translation flips its sign while fixing $\theta_0,\theta_2$, so checking $+m_1$ covers both endpoints and the intervening segment. The symmetry $(x,y,\mathbf u)\mapsto(-x,-y,-\mathbf u)$ sends $(\theta_0,\theta_1,\theta_2)$ to $(-\theta_0,\overline{\theta_1},\overline{\theta_2})$, so checks with both signs of $\theta_0$ and $\operatorname{Im}\theta_2\ge0$ suffice. The five vertices in `HALF_OCTAGON` enclose the upper half-disk after rescaling by $m_2$. The verifier tests the exact rational inequality placing each sloping edge outside the unit circle.
 
-Rescaling the wall-normal coordinate to $z = 2y \in [-1, 1]$ and setting fundamental streamwise wavenumber $\alpha = 2\pi / L = 2000\pi / 1659$:
-- The $k = 0$ horizontal mean flow $U(z, t) = \frac{1}{L}\int_0^L u(x, y, t)\,dx$ vanishes at $z = \pm 1$ and is expanded in integrated Legendre modes $e_{0,n}(z) = I_1 P_n(z)$ ($n \ge 1$).
-- Each Fourier mode $k \ge 1$ is represented by its streamfunction $\psi_k(z, t)$ satisfying $\psi_k(\pm 1) = \psi_k'(\pm 1) = 0$ via $e_{k,n}(z) = e^{i k \alpha x} i^{n-2} I_2 P_n(z)$ ($n \ge 2$), with $(u_k, v_k) = (2 \psi_k', -i k \alpha \psi_k)$.
+## Infinite-dimensional bounds and arithmetic
 
-For any $L^2$ initial datum $\mathbf{u}_0$, classical global well-posedness and parabolic smoothing of the 2D periodic Navier–Stokes equations imply instantaneous entry into $C^\infty((0, \infty) \times \Omega)$ with energy equality on every $[t_0, \infty)$ ($t_0 > 0$). Wait-time-invariant bounds on any ball $\{E \le b^2\}$ therefore extend globally to all $L^2$ initial data once finite-time absorption is established on a descending invariant chain ending in unconditional decay.
+The head cutoffs are $|k|<K=10$ and $n<N=48$, with a vertical buffer of 16 indices. The polynomial products have finite Legendre bandwidth. The low-mode rank corrections and mean forcing have support below the buffer. Thus the vertical tail only couples to the outer head shell through the lower-order terms. The dissipation blocks retain projected derivative contributions whose head and vertical-tail supports are disjoint, together with the diagonal highest-derivative dissipation.
 
----
+For the horizontal tail, dissipation dominates $(K\alpha)^2$ times the velocity norm squared. The verifier bounds shear and strain by interval arithmetic and requires their total quadratic-form bound, including the energy term, to be strictly smaller than $(K\alpha)^2$. Crossings between the horizontal head and tail are paid for by diagonal deductions on the head bands. For the vertical tail inside $|k|<K$, the primitive bounds give $\|\mathbf u_{\mathrm{tail}}\|_2\le\varepsilon(j)\|q_{\mathrm{tail}}\|_2$ for Legendre indices $n\ge j$, where $q$ is the highest wall-normal derivative represented in each block and
+$$
+\varepsilon(j)=\frac{1+4(K-1)/(2j-3)}{2j-1}.
+$$
+The code checks $\mathrm{norm}\,\varepsilon(N)^2<1/2$ and subtracts the Schur-complement bound $2(\mathrm{norm}\,\varepsilon(N)\varepsilon(N-16))^2/(2i+1)$ on the outer head shell.
 
-## 2. Three-Mechanism Multi-Mode Lyapunov Functional
+The computations use rational numbers and outward-rounded integer intervals on a grid of spacing $2^{-96}$. The symmetric and Hermitian eliminations charge the entrywise rounding error to the diagonal and require strictly positive pivots.
 
-Prior one-mode shifted quadratic certificates ($Q = E(U+W, \psi) - \frac{h_1}{2}|a_1(\psi)|^2$) hit two structural barriers above $Re \approx 269.65$:
-1. The $k = 2$ plain-energy Orr threshold at $L = 1659/1000$ is $Re_{E,2} \approx 269.648$, so any unshifted $k=2$ mode goes linearly unstable above $269.65$.
-2. Even with $k=2$ shifted, intermediate absorbing stages suffer a saddle-node bottleneck around $Re \approx 276\text{--}280$ driven by strong $k=0 \leftrightarrow k=1$ Reynolds-stress exchange against the low $\pi^2 \approx 9.87$ dissipation rate of the lowest even mean-flow mode.
+## Absorption and decay
 
-We resolve both obstacles simultaneously using a generalized quadratic Lyapunov functional centered at an odd polynomial wall profile $W(z) = z(1-z^2)\sum_{j=0}^5 w_j z^{2j}$:
+The verifier separately checks plain kinetic energy dissipation through $Re=177.2$. The Orr threshold near $Re=269.648$ for $k=2$ marks the loss of plain kinetic energy dissipativity in that block. Above it some disturbances can have positive instantaneous energy growth.
 
-$$Q(U, \psi) = E(U + W, \psi) + \frac{h_0}{2} a_0(U)^2 - \frac{h_1}{2} |a_1(\psi)|^2 - \frac{h_2}{2} |a_2(\psi)|^2,$$
+For stages 1–10, put $q_*=(1-\gamma)(b_{\rm out}-10^{-6})^2/2$. In the equation for $Q$, the linear forcing comes from $W_{yy}+sW$, and $sQ$ contributes the constant $s\|W\|_2^2/2$. The augmented positive matrix bounds the forcing and gives $dQ/d\tau+sQ\le s q_*$ on the stage's incoming set. Since $q_*<(1-\gamma)b_{\rm out}^2/2$, every trajectory in that set enters the sublevel $Q\le(1-\gamma)b_{\rm out}^2/2$ in finite time. Intersecting the sublevel with the preceding invariant set gives the next invariant set. The coercivity estimate puts this intersection inside the shifted ball of radius $b_{\rm out}$, which supplies the parameter bounds for the next stage. The first stage needs no incoming radius since its rank corrections vanish.
 
-where:
-- $E(U, \psi) = \frac{1}{2}\|U\|_{L^2}^2 + \sum_{k=1}^\infty \|\nabla_k \psi_k\|_{L^2}^2$,
-- **$k=0$ positive even boost ($+h_0 a_0^2$, $h_0 \ge 0$)**: $a_0(U) = \langle \psi_0, U \rangle_{L^2}$ with $\psi_0(z) = I_1 P_1(z) - c_3 I_1 P_3(z)$ (even, $\psi_0(\pm 1) = 0$). Because $+ \frac{h_0}{2} a_0^2 \ge 0$, coercivity requires no upper bound on $h_0$. Moreover, because every background profile $W_{\text{prev}}$ is odd and $\psi_0$ is even, $\langle \psi_0, W_{\text{prev}} \rangle_{L^2} \equiv 0$, so $|a_0(U)| \le \|\psi_0\|_{L^2}\, b_{\text{in}}$ holds with zero shift bias at entry into any stage. Adding $h_0 a_0 \dot{a}_0$ directly raises the effective $k=0$ dissipation eigenvalue while feeding nonlinear parameter $\theta_0 = h_0 a_0(U) \in [-m_0, m_0]$ into the shear term $-2\,Re\,\theta_0\,\text{shear}(\psi_0')$.
-- **$k=1, 2$ negative mode shifts ($-h_k |a_k|^2$)**: $a_k(\psi) = \langle \phi_k, \psi_k \rangle_{H^1}$ where $\phi_k$ is a degree-up-to-9 polynomial combination of $I_2 P_2, \dots, I_2 P_7$. Coercivity $1 - h_k \|\phi_k\|_{H^1}^2 > 0$ ($k=1, 2$) is explicitly certified in outward-rounded integer arithmetic (`profile_constants`), yielding $Q \ge (1 - \max_k h_k M_k) E$ and $|a_k| \le \sqrt{M_k / 2}\, b_{\text{in}}$.
-
----
-
-## 3. Symmetries, Polytopic $\theta$ Enclosure, and Monotonicity in $Re$
-
-Define the nonlinear shift parameters $\theta_0 = h_0 a_0 \in \mathbb{R}$, $\theta_1 = h_1 a_1 \in \mathbb{C}$, $\theta_2 = h_2 a_2 \in \mathbb{C}$, with verified upper bounds $|\theta_0| \le m_0$, $|\theta_1| \le m_1$, $|\theta_2| \le m_2$.
-The operator $H(r; \theta_0, \theta_1, \theta_2)$ entering the dissipation-forcing inequality $\dot{Q} + s Q \le C_0 - \langle v, H v \rangle$ is affine in $(r, \theta_0, \theta_1, \operatorname{Re}\theta_2, \operatorname{Im}\theta_2)$ (where $r \in [0, R]$ is the Reynolds number):
-
-1. **Symmetry reduction**:
-   - Half-period translation $x \mapsto x + L/2$ sends $(u_k, v_k) \mapsto (-1)^k (u_k, v_k)$, fixing $\theta_0, \theta_2$ while flipping $\theta_1 \mapsto -\theta_1$ (and rotating phase reduces $\theta_1$ to $\mathbb{R}_{\ge 0}$); together with radial convexity of $H$ in $\theta_1$, fixing $\theta_1 = +m_1$ at $r = R$ (and $0$ at $r=0$) suffices.
-   - Reflection $(x, y, u, v) \mapsto (-x, -y, -u, -v)$ conjugates odd/even parity so $(\theta_0, \theta_2) \mapsto (-\theta_0, \overline{\theta_2})$ while fixing $\theta_1$; thus restricting $\operatorname{Im} \theta_2 \ge 0$ (while testing both $\theta_0 \in \{-m_0, +m_0\}$) is without loss of generality.
-2. **Exact rational octagon enclosure of $\theta_2$**:
-   With `OCT_A = 1083/1000` and `OCT_B = 766/1000`, `run.py` explicitly verifies the circumscribing inequality `(OCT_A * OCT_B)^2 > OCT_B^2 + (OCT_A - OCT_B)^2`, proving that every edge of the 5-vertex upper half-octagon `m2 * HALF_OCTAGON` lies strictly outside the unit disk.
-   Because $H$ is jointly affine in $(r, \theta_0, \operatorname{Re}\theta_2, \operatorname{Im}\theta_2)$, positive definiteness at $r = 0$ ($\theta = 0$) and at all $2 \times 5$ extreme corners $(r=R, \theta_0 = \pm m_0, \theta_2 \in m_2 \cdot \text{HALF\_OCTAGON})$ certifies $H \succ 0$ simultaneously across the entire convex parameter hull for all $0 \le r \le R$.
-
----
-
-## 4. Rigorous Finite Truncation & Infinite Tail Bounds
-
-At cutoff `K = 10`, `N = 48`, `BUFFER = 16`:
-- Because $\deg(W) \le 13$, $\deg(\psi_0) \le 5$, $\deg(\phi_1'), \deg(\phi_2') \le 12$, multiplication by any shear/advection coefficient shifts Legendre index by at most $16 = \text{BUFFER}$. Hence the Galerkin matrix has exact zero coupling between the head (`|k| < K`, `n < N - BUFFER`) and vertical tail (`n >= N`).
-- **Horizontal tail (`|k| >= K`)**: `edge1`, `edge2`, and the exact interval Horner maximum `max_abs_on_unit_interval` bounds give a certified threshold `base_val + 2*(edge1 + edge2) < (K * ALPHA)^2`, proving coercivity across all Fourier modes $|k| \ge K$ uniformly.
-- **Vertical & mixed tail (`n >= N` and cross-buffer block)**: Using the sharp Legendre derivative/bilinear bound $\varepsilon(j) = (1 + \frac{4(K-1)}{2j-3}) / (2j-1)$, `head_checks` verifies `norm * eps(N)^2 < 1/2` and folds the exact Schur-complement tail penalty `2 * (norm * eps(N) * eps(N - BUFFER))^2 / (2*i + 1)` into the diagonal of the outer head shell `i >= N - BUFFER`.
-- **Stage chaining & final decay**:
-  - `run.py` first certifies plain energy dissipation ($W=0, h=0$) cleanly for all $0 \le Re \le 886/5 = 177.2$.
-  - Stages 1–10 construct nested invariant balls `E(U + W_m, psi) <= out_m^2` descending from `out_1 = 0.13433` down to `out_10 = 0.017841`, verifying `constant > 0` (`Q <= (1 - gamma) * out_m^2` minus `s/2 ||W_m||^2`).
-  - Stage 11 (`out = 0`, `W = 0`, `s = 0`, `h0 = 0`, `DELTA = 1/10000`) proves unconditional exponential decay $\dot{Q} \le -2\,\delta\,Q$ inside the `out_10 = 0.017841` ball all the way through $Re = 328$.
-
----
-
-## 5. Exact Arithmetic and Verification Summary
-
-All calculations inside `run.py` use Python's `fractions.Fraction` combined with outward-rounded fixed-grid integer intervals `Box` at resolution `SCALE = 1 << 96` ($\approx 7.92 \times 10^{28}$ grid points per unit) and exact floor-rounded integer $LDL^*$ factorization (`LowerMatrix` for real corners, `ComplexLowerMatrix` for Hermitian half-octagon corners). Rounding errors are rigorously subtracted from the diagonal (`loss`) at every matrix entry and elimination step (`dv2 + (aj^2 + bj^2) // pivot`), guaranteeing $H \succ 0$ with zero floating-point operations anywhere in `run.py`.
-
-Observed independent check output (`R = 328`, 11 stages, 89 total matrix certifications):
-- Plain energy ($0 \le Re \le 177.2$): minimum integer pivot `592938128411977515630047913`
-- Stages 1–11: every endpoint matrix certified strictly positive definite (minimum integer pivot across all stages: `876089638512928464740934` at Stage 10; final Stage 11 decay min pivot: `816766972015789975079022601`).
-- Fault-injection sanity check: perturbing `R` from `328` to `332` raises `ArithmeticError: nonpositive pivot`.
-- Final stdout output: `{"interval": ["0", "1/328"]}`.
+Stage 10 gives $b_{\rm out}=0.017841$. On its invariant set, stage 11 uses $W=0$, $h_0=s=0$ and $\delta=10^{-4}$ to verify $dQ/d\tau\le-2\delta E\le-2\delta Q$. Coercivity then gives exponential velocity-norm decay. The final stdout is `{"interval": ["0", "1/328"]}`.
