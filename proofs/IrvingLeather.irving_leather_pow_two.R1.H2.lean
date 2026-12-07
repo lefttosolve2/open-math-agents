@@ -2,7 +2,6 @@ import OMAReductions.R_IrvingLeather_irving_leather_pow_two_R1
 import Mathlib.Tactic
 
 -- Step IrvingLeather.irving_leather_pow_two.R1.H2: hypothesis H2 of reduction IrvingLeather.irving_leather_pow_two.R1
--- Credit: @tatashbar
 
 /-! No profile of size 4 has more than 10 stable matchings (Eilers 1999, by computer search).
 
@@ -513,84 +512,13 @@ theorem t0_1 : chk0a w0x1 = true := by decide +kernel
 
 theorem t0_2 : chk0a w0x2 = true := by decide +kernel
 
-theorem t3_0 : chk1b u0 m1x0 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_1 : chk1b u0 m1x1 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_2 : chk1b u0 m1x2 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_3 : chk1b u0 m1x3 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_4 : chk1b u0 m1x4 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_5 : chk1b u0 m1x5 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_6 : chk1b u0 m1x6 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_7 : chk1b u0 m1x7 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_8 : chk1b u0 m1x8 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_9 : chk1b u0 m1x9 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_10 : chk1b u0 m1x10 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_11 : chk1b u0 m1x11 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_12 : chk1b u0 m1x12 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_13 : chk1b u0 m1x13 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_14 : chk1b u0 m1x14 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_15 : chk1b u0 m1x15 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_16 : chk1b u0 m1x16 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_17 : chk1b u0 m1x17 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_18 : chk1b u0 m1x18 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_19 : chk1b u0 m1x19 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_20 : chk1b u0 m1x20 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_21 : chk1b u0 m1x21 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_22 : chk1b u0 m1x22 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
-theorem t3_23 : chk1b u0 m1x23 w0x3 (Nat.land u0.1 w0x3.1) = true := by decide +kernel
-
+set_option maxHeartbeats 0 in
 theorem t0_3 : chk0a w0x3 = true := by
   unfold chk0a chk1
   refine List.all_eq_true.mpr ?_
   intro u1 hu1
   simp only [M1, List.mem_cons, List.mem_nil_iff, or_false] at hu1
-  rcases hu1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
-  · exact t3_0
-  · exact t3_1
-  · exact t3_2
-  · exact t3_3
-  · exact t3_4
-  · exact t3_5
-  · exact t3_6
-  · exact t3_7
-  · exact t3_8
-  · exact t3_9
-  · exact t3_10
-  · exact t3_11
-  · exact t3_12
-  · exact t3_13
-  · exact t3_14
-  · exact t3_15
-  · exact t3_16
-  · exact t3_17
-  · exact t3_18
-  · exact t3_19
-  · exact t3_20
-  · exact t3_21
-  · exact t3_22
-  · exact t3_23
+  rcases hu1 with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> decide +kernel
 
 theorem chk0_true : chk0 = true := by
   unfold chk0

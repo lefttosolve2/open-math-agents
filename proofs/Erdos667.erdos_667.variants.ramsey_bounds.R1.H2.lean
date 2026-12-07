@@ -6,9 +6,7 @@ import OMAReductions.R_Erdos667_erdos_667_variants_ramsey_bounds_R1
 Proves `1 / (p - 1) ≤ c(p, 1) ≤ 2 / (p + 1)` for `p ≥ 3`.
 
 Credits:
-- Reduction to finite graph estimates and `liminf` bounds: @DarkWingMcQuack
 - Off-diagonal Ramsey lower bound: OMA contributors
-- Sparse random-graph coloring (Lovász Local Lemma) and parameter choice: @steveDOTdigital
 -/
 
 namespace OMA.Erdos667RamseyBounds
@@ -33,41 +31,6 @@ end R1
 
 section RamseyLower
 open Combinatorics.Diagonal Finset SimpleGraph Filter Real
-
-private lemma binomial (s t : ℕ) : HasRamseyProperty ((s+t).choose s) (s+1) (t+1) := by
-  induction s generalizing t with
-  | zero => rw [Nat.choose_zero_right]; exact hasRamseyProperty_one_left (t+1)
-  | succ s ih =>
-    induction t with
-    | zero => rw [Nat.add_zero, Nat.choose_self]; exact hasRamseyProperty_one_right (s+2)
-    | succ t iht =>
-      have h : HasRamseyProperty (((s+(t+1)).choose s) + ((s+1+t).choose (s+1))) (s+2) (t+2) :=
-        HasRamseyProperty.step (ih (t+1)) iht (Nat.choose_pos (by omega))
-      rw [show s+1+(t+1) = (s+(t+1))+1 by omega, Nat.choose_succ_succ]
-      rw [show s+1+t = s+(t+1) by omega] at h
-      intro m c V hV
-      exact h c V hV
-
-private lemma clique {s t n : ℕ} (h : (s+t).choose s ≤ n) (G : SimpleGraph (Fin n))
-    (hd : Erdos667.LocallyDense (s+1) 1 G) : ¬ G.CliqueFree (t+1) := by
-  classical
-  let c (e : Finset (Fin n)) := decide (G.IsClique (e : Set (Fin n)))
-  have cp (x y : Fin n) (hne : x ≠ y) : c {x,y} = true ↔ G.Adj x y := by
-    simp [c, hne]
-  rcases binomial s t c univ (by simpa using h) with ⟨S,_,hS,hcol⟩ | ⟨S,_,hS,hcol⟩
-  · have hempty : G.induce (S : Set (Fin n)) = ⊥ := by
-      apply le_bot_iff.mp
-      intro x y hxy
-      have ha : G.Adj x.val y.val := hxy
-      have hh := (cp _ _ ha.ne).mpr ha
-      have hfalse := hcol {x.val,y.val} (Finset.insert_subset x.property (Finset.singleton_subset_iff.mpr y.property)) (by simp [ha.ne])
-      simp [hh] at hfalse
-    have hb := hd S hS
-    simp [hempty] at hb
-  · apply IsNClique.not_cliqueFree (s := S)
-    refine ⟨?_,hS⟩
-    intro x hx y hy hne
-    exact (cp _ _ hne).mp (hcol {x,y} (Finset.insert_subset hx (Finset.singleton_subset_iff.mpr hy)) (by simp [hne]))
 
 end RamseyLower
 
