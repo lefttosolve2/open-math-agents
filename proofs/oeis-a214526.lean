@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a214526
-import Mathlib
 
 open OMA.S_oeis_a214526
 
@@ -11,12 +10,8 @@ lemma S_succ (j : ℕ) : S (j + 1) = S j ++ List.replicate (j / 2 + 1) (dir j) :
   simp [S, steps, List.range_succ, List.flatMap_append]
 
 lemma S_ext (j k : ℕ) : ∃ X, S (j + 1 + k) = S (j + 1) ++ X := by
-  induction k with
-  | zero => exact ⟨[], by simp⟩
-  | succ k ih =>
-    obtain ⟨X, hX⟩ := ih
-    refine ⟨X ++ List.replicate ((j + 1 + k) / 2 + 1) (dir (j + 1 + k)), ?_⟩
-    rw [show j + 1 + (k + 1) = (j + 1 + k) + 1 by omega, S_succ, hX, List.append_assoc]
+  simp only [S, steps, List.range_add (n := j + 1), List.flatMap_append]
+  exact ⟨_, rfl⟩
 
 lemma S_len_ge (j : ℕ) : j ≤ (S j).length := by
   induction j with
@@ -44,51 +39,38 @@ lemma len_even (t : ℕ) : (S (2 * t)).length = t * (t + 1) := by
   | succ t ih =>
     rw [show 2 * (t + 1) = (2 * t + 1) + 1 by omega, S_succ, S_succ, List.length_append,
       List.length_append, List.length_replicate, List.length_replicate, ih]
-    have h1 : (2 * t + 1) / 2 = t := by omega
-    have h2 : (2 * t) / 2 = t := by omega
-    rw [h1, h2]; ring
+    rw [show (2 * t + 1) / 2 = t by omega, show 2 * t / 2 = t by omega]; ring
 
 lemma len_odd (t : ℕ) : (S (2 * t + 1)).length = (t + 1) * (t + 1) := by
   rw [S_succ, List.length_append, List.length_replicate, len_even]
   have h2 : (2 * t) / 2 = t := by omega
   rw [h2]; ring
 
-lemma dirs (L : ℕ) : dir (4 * L + 1) = (1, 0) ∧ dir (4 * L + 2) = (0, -1) ∧ dir (4 * L + 3) = (-1, 0) ∧
-    dir (4 * L + 4) = (0, 1) := by
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> unfold dir <;> split_ifs <;> first | rfl | omega
+lemma sum_step (j : ℕ) : (S (j + 1)).sum = (S j).sum + (j / 2 + 1) • dir j := by
+  simp [S_succ, List.sum_replicate]
 
 lemma sum1 (L : ℕ) : (S (4 * L + 1)).sum = (-(L : ℤ), (L : ℤ) + 1) := by
   induction L with
   | zero => decide
   | succ L ih =>
-    rw [show 4 * (L + 1) + 1 = 4 * L + 4 + 1 by omega, S_succ,
-      show 4 * L + 4 = 4 * L + 3 + 1 by omega, S_succ,
-      show 4 * L + 3 = 4 * L + 2 + 1 by omega, S_succ,
-      show 4 * L + 2 = 4 * L + 1 + 1 by omega, S_succ]
-    simp only [List.sum_append, List.sum_replicate, ih]
-    rw [show 4 * L + 1 + 1 + 1 + 1 = 4 * L + 4 by omega, show 4 * L + 1 + 1 + 1 = 4 * L + 3 by omega,
-      show 4 * L + 1 + 1 = 4 * L + 2 by omega, (dirs L).1, (dirs L).2.1, (dirs L).2.2.1, (dirs L).2.2.2]
-    have e1 : (4 * L + 1) / 2 + 1 = 2 * L + 1 := by omega
-    have e2 : (4 * L + 2) / 2 + 1 = 2 * L + 2 := by omega
-    have e3 : (4 * L + 3) / 2 + 1 = 2 * L + 2 := by omega
-    have e4 : (4 * L + 4) / 2 + 1 = 2 * L + 3 := by omega
-    rw [e1, e2, e3, e4]
-    ext <;> simp <;> push_cast <;> ring
+    rw [show 4 * (L + 1) + 1 = 4 * L + 1 + 1 + 1 + 1 + 1 by omega,
+      sum_step, sum_step, sum_step, sum_step, ih]
+    ext <;> simp (disch := omega) [dir] <;> omega
 
 lemma sum2 (L : ℕ) : (S (4 * L + 2)).sum = ((L : ℤ) + 1, (L : ℤ) + 1) := by
-  rw [show 4 * L + 2 = 4 * L + 1 + 1 by omega, S_succ, List.sum_append, List.sum_replicate, sum1,
-    (dirs L).1, show (4 * L + 1) / 2 + 1 = 2 * L + 1 by omega]
-  ext <;> simp <;> push_cast <;> ring
+  rw [show 4 * L + 2 = 4 * L + 1 + 1 by omega, sum_step, sum1]
+  ext <;> simp (disch := omega) [dir]
+  omega
 
 lemma sum3 (L : ℕ) : (S (4 * L + 3)).sum = ((L : ℤ) + 1, -((L : ℤ) + 1)) := by
-  rw [show 4 * L + 3 = 4 * L + 2 + 1 by omega, S_succ, List.sum_append, List.sum_replicate, sum2,
-    (dirs L).2.1, show (4 * L + 2) / 2 + 1 = 2 * L + 2 by omega]
-  ext <;> simp <;> push_cast <;> ring
+  rw [show 4 * L + 3 = 4 * L + 2 + 1 by omega, sum_step, sum2]
+  ext <;> simp (disch := omega) [dir]
+  omega
 
 lemma sum4 (L : ℕ) : (S (4 * L + 4)).sum = (-((L : ℤ) + 1), -((L : ℤ) + 1)) := by
-  rw [show 4 * L + 4 = 4 * L + 3 + 1 by omega, S_succ, List.sum_append, List.sum_replicate, sum3,
-    (dirs L).2.2.1, show (4 * L + 3) / 2 + 1 = 2 * L + 2 by omega]
-  ext <;> simp <;> push_cast <;> ring
+  rw [show 4 * L + 4 = 4 * L + 3 + 1 by omega, sum_step, sum3]
+  ext <;> simp (disch := omega) [dir]
+  omega
 
 lemma lenA (L : ℕ) : (S (4 * L + 1)).length = (2 * L + 1) ^ 2 := by
   rw [show 4 * L + 1 = 2 * (2 * L) + 1 by omega, len_odd]; ring
@@ -103,16 +85,13 @@ lemma layer_eq (n L : ℕ) (h1 : (2 * L + 1) ^ 2 < n) (h2 : n ≤ (2 * L + 3) ^ 
     layer n = (L : ℤ) + 1 := by
   unfold layer
   rw [Int.ceil_eq_iff]
-  have hn : (0 : ℝ) ≤ n := by positivity
   constructor
   · have : (2 * (L : ℝ) + 1) < Real.sqrt n := by
       rw [Real.lt_sqrt (by positivity)]
       exact_mod_cast h1
     push_cast; linarith
   · have : Real.sqrt n ≤ 2 * (L : ℝ) + 3 := by
-      rw [show (2 * (L : ℝ) + 3) = Real.sqrt ((2 * (L : ℝ) + 3) ^ 2) by
-        rw [Real.sqrt_sq (by positivity)]]
-      exact Real.sqrt_le_sqrt (by exact_mod_cast h2)
+      exact (Real.sqrt_le_iff.mpr ⟨by positivity, by exact_mod_cast h2⟩)
     push_cast; linarith
 
 lemma emod_of (x d q r : ℤ) (h : x = r + d * q) (h0 : 0 ≤ r) (h1 : r < d) : x % d = r := by
@@ -150,19 +129,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a214526.main := by
   have hm' : n - 1 = (2 * L + 1) ^ 2 + t := by omega
   push_cast
   rcases (show t ≤ 2 * L ∨ (2 * L + 1 ≤ t ∧ t ≤ 4 * L + 2) ∨ (4 * L + 3 ≤ t ∧ t ≤ 6 * L + 4) ∨
-      (6 * L + 5 ≤ t ∧ t ≤ 8 * L + 6) ∨ t = 8 * L + 7 by omega) with h | h | h | h | h <;>
-    [rw [pos_eq n (4 * L + 1) t (by omega) (by omega) (by rw [lenA]; omega), sum1, (dirs L).1,
-        emod_of _ _ (2 * L) (1 + (t : ℤ)) (by push_cast; ring) (by positivity) (by push_cast; omega)];
-    rw [pos_eq n (4 * L + 2) (t - (2 * L + 1)) (by omega) (by omega) (by rw [lenB]; omega), sum2, (dirs L).2.1,
-        emod_of _ _ (2 * L + 1) ((t : ℤ) - (2 * L + 1)) (by push_cast; ring) (by omega) (by push_cast; omega)];
-    rw [pos_eq n (4 * L + 3) (t - (4 * L + 3)) (by omega) (by omega) (by rw [lenC]; omega), sum3, (dirs L).2.2.1,
-        emod_of _ _ (2 * L + 2) ((t : ℤ) - (4 * L + 3)) (by push_cast; ring) (by omega) (by push_cast; omega)];
-    rw [pos_eq n (4 * L + 4) (t - (6 * L + 5)) (by omega) (by omega) (by rw [lenD]; omega), sum4, (dirs L).2.2.2,
-        emod_of _ _ (2 * L + 3) ((t : ℤ) - (6 * L + 5)) (by push_cast; ring) (by omega) (by push_cast; omega)];
-    rw [pos_eq n (4 * L + 4) (t - (6 * L + 5)) (by omega) (by omega) (by rw [lenD]; omega), sum4, (dirs L).2.2.2,
-        emod_of _ _ (2 * L + 4) 0 (by push_cast; rw [h]; push_cast; ring) (le_refl _) (by push_cast; omega)]]
+      (6 * L + 5 ≤ t ∧ t ≤ 8 * L + 6) ∨ t = 8 * L + 7 by omega) with h | h | h | h | h
+  on_goal 1 => rw [pos_eq n (4 * L + 1) t (by omega) (by omega) (by rw [lenA]; omega), sum1,
+      emod_of _ _ (2 * L) (1 + (t : ℤ)) (by ring) (by positivity) (by omega)]
+  on_goal 2 => rw [pos_eq n (4 * L + 2) (t - (2 * L + 1)) (by omega) (by omega) (by rw [lenB]; omega), sum2,
+      emod_of _ _ (2 * L + 1) ((t : ℤ) - (2 * L + 1)) (by ring) (by omega) (by omega)]
+  on_goal 3 => rw [pos_eq n (4 * L + 3) (t - (4 * L + 3)) (by omega) (by omega) (by rw [lenC]; omega), sum3,
+      emod_of _ _ (2 * L + 2) ((t : ℤ) - (4 * L + 3)) (by ring) (by omega) (by omega)]
+  on_goal 4 => rw [pos_eq n (4 * L + 4) (t - (6 * L + 5)) (by omega) (by omega) (by rw [lenD]; omega), sum4,
+      emod_of _ _ (2 * L + 3) ((t : ℤ) - (6 * L + 5)) (by ring) (by omega) (by omega)]
+  on_goal 5 => rw [pos_eq n (4 * L + 4) (t - (6 * L + 5)) (by omega) (by omega) (by rw [lenD]; omega), sum4,
+      emod_of _ _ (2 * L + 4) 0 (by rw [h]; push_cast; ring) (le_refl _) (by omega)]
   all_goals
-    simp only [Prod.fst_add, Prod.snd_add, Prod.smul_mk, nsmul_eq_mul, mul_one, mul_zero, add_zero,
-      zero_add, mul_neg, Int.natCast_natAbs]
-    simp only [abs_eq_max_neg]
+    simp (disch := omega) [dir, abs_eq_max_neg]
     omega
