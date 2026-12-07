@@ -1,5 +1,6 @@
 import OMAStatements.S_mo_345230
 import Mathlib
+open Finset
 open OMA.S_mo_345230
 
 theorem OMA.solution : type_of% @OMA.S_mo_345230.main := by
@@ -11,8 +12,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_345230.main := by
   let P := X.filter normalized
   have hterm (a : Kˣ) (x : A) : f ((a : K) • x) = c a * f x := by
     unfold f c
-    rw [← Finset.prod_mul_distrib]
-    apply Finset.prod_congr rfl
+    rw [← prod_mul_distrib]
+    apply prod_congr rfl
     intro i _
     change extendedChar (χ i) (ε i) ((a : K) * x i) = _
     by_cases hi : x i = 0
@@ -21,7 +22,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_345230.main := by
       · simp [extendedChar, hi, hε i hc]
     · simp [extendedChar, hi, mul_ne_zero a.ne_zero hi, map_mul]
   have hmul (a b : Kˣ) : c (a * b) = c a * c b := by
-    simp [c, map_mul, Finset.prod_mul_distrib]
+    simp [c, map_mul, prod_mul_distrib]
   have horth : (∑ a : Kˣ, c a) =
       if ∀ a : Kˣ, c a = 1 then ((Fintype.card K - 1 : ℕ) : R) else 0 := by
     split_ifs with h
@@ -32,10 +33,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_345230.main := by
       have hs : c b * S = S := by
         calc
           c b * S = ∑ a : Kˣ, c (b * a) := by
-            simp [S, Finset.mul_sum, hmul]
+            simp [S, mul_sum, hmul]
           _ = S := Equiv.sum_comp (Equiv.mulLeft b) c
       have hz : (c b - 1) * S = 0 := by rw [sub_mul, hs, one_mul, sub_self]
-      exact (mul_eq_zero.mp hz).resolve_left (sub_ne_zero.mpr hb)
+      exact (mul_eq_zero.1 hz).resolve_left (sub_ne_zero.2 hb)
   have hnorm (a : Kˣ) (p q : A) (hp : normalized p) (hq : normalized q)
       (h : (a : K) • p = q) : a = 1 ∧ p = q := by
     obtain ⟨i, hi, hpi⟩ := hp
@@ -57,14 +58,14 @@ theorem OMA.solution : type_of% @OMA.S_mo_345230.main := by
     exact ⟨ha, by simpa [ha] using h⟩
   let C := X.erase 0
   let t : {p // p ∈ P} × Kˣ → {x // x ∈ C} := fun z =>
-    ⟨(z.2 : K) • z.1.1, Finset.mem_erase.mpr ⟨by
-      obtain ⟨j, hj, _⟩ := (Finset.mem_filter.mp z.1.2).2
+    ⟨(z.2 : K) • z.1.1, mem_erase.2 ⟨by
+      obtain ⟨j, hj, _⟩ := (mem_filter.1 z.1.2).2
       intro hz
       have hh := congrFun hz j
       change (z.2 : K) * z.1.1 j = 0 at hh
       rw [hj, mul_one] at hh
       exact z.2.ne_zero hh,
-      hX _ _ (Finset.mem_filter.mp z.1.2).1⟩⟩
+      hX _ _ (mem_filter.1 z.1.2).1⟩⟩
   have ht : Function.Bijective t := by
     constructor
     · intro z w he
@@ -72,20 +73,20 @@ theorem OMA.solution : type_of% @OMA.S_mo_345230.main := by
         congrArg (fun x : {x // x ∈ C} => x.1) he
       have hs : (↑(w.2⁻¹ * z.2) : K) • z.1.1 = w.1.1 := by
         simpa [smul_smul] using congrArg (fun x : A => (↑(w.2⁻¹) : K) • x) he'
-      obtain ⟨ha, hp⟩ := hnorm _ _ _ (Finset.mem_filter.mp z.1.2).2
-        (Finset.mem_filter.mp w.1.2).2 hs
-      exact Prod.ext (Subtype.ext hp) (inv_mul_eq_one.mp ha).symm
+      obtain ⟨ha, hp⟩ := hnorm _ _ _ (mem_filter.1 z.1.2).2
+        (mem_filter.1 w.1.2).2 hs
+      exact Prod.ext (Subtype.ext hp) (inv_mul_eq_one.1 ha).symm
     · intro x
-      have hx := Finset.mem_erase.mp x.2
-      let I : Finset (Fin (n+1)) := Finset.univ.filter (fun i => x.1 i ≠ 0)
+      have hx := mem_erase.1 x.2
+      let I : Finset (Fin (n+1)) := univ.filter (fun i => x.1 i ≠ 0)
       have hI : I.Nonempty := by
         by_contra he
         apply hx.1
         funext i
         by_contra hi
-        exact he ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩⟩
+        exact he ⟨i, mem_filter.2 ⟨mem_univ _, hi⟩⟩
       let j := I.min' hI
-      have hj : x.1 j ≠ 0 := (Finset.mem_filter.mp (I.min'_mem hI)).2
+      have hj : x.1 j ≠ 0 := (mem_filter.1 (I.min'_mem hI)).2
       let a := Units.mk0 (x.1 j) hj
       let p : A := (↑(a⁻¹) : K) • x.1
       have hp : normalized p := by
@@ -95,10 +96,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_345230.main := by
         · intro i hi
           have hz : x.1 i = 0 := by
             by_contra hh
-            exact (not_le_of_gt hi) (I.min'_le i (Finset.mem_filter.mpr ⟨Finset.mem_univ _, hh⟩))
+            exact (not_le_of_gt hi) (I.min'_le i (mem_filter.2 ⟨mem_univ _, hh⟩))
           change (↑(a⁻¹) : K) * x.1 i = 0
           rw [hz, mul_zero]
-      refine ⟨(⟨p, Finset.mem_filter.mpr ⟨hX _ _ hx.2, hp⟩⟩, a), ?_⟩
+      refine ⟨(⟨p, mem_filter.2 ⟨hX _ _ hx.2, hp⟩⟩, a), ?_⟩
       apply Subtype.ext
       change (a : K) • ((↑(a⁻¹) : K) • x.1) = x.1
       simp [smul_smul]
@@ -107,18 +108,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_345230.main := by
     simp [extendedChar]
   have hsplit : ∑ x ∈ X, f x = (if 0 ∈ X then f 0 else 0) + ∑ x ∈ C, f x := by
     by_cases hz : 0 ∈ X
-    · simpa only [if_pos hz, add_comm] using (Finset.sum_erase_add X f hz).symm
-    · simp [hz, C, Finset.erase_eq_of_notMem]
+    · simpa only [if_pos hz, add_comm] using (sum_erase_add X f hz).symm
+    · simp [hz, C, erase_eq_of_notMem]
   have hreindex : ∑ x ∈ C, f x = (∑ a : Kˣ, c a) * (∑ p ∈ P, f p) := by
-    rw [Finset.sum_subtype C (F := inferInstance) (fun _ => Iff.rfl),
-      Finset.sum_subtype P (F := inferInstance) (fun _ => Iff.rfl)]
+    rw [sum_subtype C (F := inferInstance) (fun _ => Iff.rfl),
+      sum_subtype P (F := inferInstance) (fun _ => Iff.rfl)]
     calc
       (∑ x : {x // x ∈ C}, f x.1) = ∑ z : {p // p ∈ P} × Kˣ, f (t z).1 :=
         (Equiv.sum_comp (Equiv.ofBijective t ht) (fun x => f x.1)).symm
       _ = ∑ p : {p // p ∈ P}, ∑ a : Kˣ, c a * f p.1 := by
         rw [Fintype.sum_prod_type]
-        exact Finset.sum_congr rfl (fun p _ => Finset.sum_congr rfl (fun a _ => hterm a p.1))
-      _ = _ := by simp [Finset.sum_mul, Finset.mul_sum]
+        exact sum_congr rfl (fun p _ => sum_congr rfl (fun a _ => hterm a p.1))
+      _ = _ := by simp [sum_mul, mul_sum]
   change ∑ x ∈ X, f x = _
   rw [hsplit, hv, hreindex, horth]
   split_ifs <;> simp_all [c, P, f]
