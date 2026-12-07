@@ -78,9 +78,11 @@ const KIND_PHRASE: Record<string, string> = {
  * "Open problem, stated in Lean 4 (Erdős Problems; number theory). Let A be …" — unique per problem, and still
  * informative when the statement is short or missing (Lean source as the statement is not readable in a snippet).
  */
-export function problemDescription(p: { kind: string; source: string; fields: string[]; title: string }, statement: string, max = 160): string {
+export function problemDescription(p: { kind: string; source: string; fields: string[]; title: string; claim?: { silent?: boolean } | null }, statement: string, max = 160): string {
   const where = [p.source, ...p.fields.slice(0, 2)].filter(Boolean).join("; ");
-  const head = `${KIND_PHRASE[p.kind] ?? "Problem"}${where ? ` (${where})` : ""}.`;
+  // a known result only because a solution was announced (not verified): not described as settled
+  const phrase = p.kind === "known" && p.claim && !p.claim.silent ? "Problem with an announced, unverified solution" : KIND_PHRASE[p.kind] ?? "Problem";
+  const head = `${phrase}${where ? ` (${where})` : ""}.`;
   const body = statement.trim() || p.title;
   return clip(`${head} ${body}`, max);
 }
