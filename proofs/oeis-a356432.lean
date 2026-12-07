@@ -26,15 +26,13 @@ noncomputable def term (n : ℕ) := (terms n).headD 0
 private def eligible (l : List ℕ) : Set ℕ :=
   {k | 0 < k ∧ k ∉ l ∧ 1 < Nat.gcd k (control (l.headD 0))}
 
-private theorem control_ge_two {x : ℕ} (hx : 0 < x) : 2 ≤ control x := by
-  have h : 0 < x.divisors.card :=
-    Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr hx.ne'⟩
-  unfold control
-  omega
-
 private theorem eligible_exists (l : List ℕ) (h : 0 < l.headD 0) : (eligible l).Nonempty := by
   let v := control (l.headD 0)
-  have hv : 2 ≤ v := control_ge_two h
+  have hv : 2 ≤ v := by
+    have : 0 < (l.headD 0).divisors.card :=
+      Finset.card_pos.mpr ⟨1, Nat.one_mem_divisors.mpr h.ne'⟩
+    unfold v control
+    omega
   have hz : v ≤ (l.sum+1)*v := by
     simpa using Nat.mul_le_mul_right v (show 1 ≤ l.sum+1 by omega)
   refine ⟨(l.sum+1)*v, ?_⟩
@@ -123,16 +121,9 @@ theorem saturate (p : ℕ) (hp : 1 < p) (h : ∀ N, ∃ n ≥ N, p ∣ control (
     (fun hh => let ⟨i,_,hi⟩ := (mem_terms_iff n m).mp hh; hmiss i hi) hg
   exact (not_lt_of_ge hle) (hN _ (by omega))
 
-end OMA.S_oeis_a356432
-
-namespace OMA.S_oeis_a356432
-
-open ArithmeticFunction
-
 theorem card_divisors_pow_of_prime {q : ℕ} (hq : q.Prime) (e : ℕ) :
     (q ^ e).divisors.card = e + 1 := by
-  rw [← sigma_zero_apply]
-  exact sigma_zero_apply_prime_pow hq
+  rw [Nat.divisors_prime_pow hq, Finset.card_map, Finset.card_range]
 
 theorem control_prime {q : ℕ} (hq : q.Prime) : control q = q+2 := by
   unfold control
@@ -141,10 +132,7 @@ theorem control_prime {q : ℕ} (hq : q.Prime) : control q = q+2 := by
 
 theorem even_control_pow_two_mul {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (e : ℕ) (he : 0 < e) : 2 ∣ control (2^e*q) := by
-  have hcop : Nat.Coprime 2 q := Nat.prime_two.coprime_iff_not_dvd.mpr
-    (fun hd => hq2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hq).mp hd).symm)
-  have hcop' : Nat.Coprime (2^e) q := hcop.pow_left e
-  have hcard := hcop'.card_divisors_mul
+  have hcard := (((Nat.coprime_primes Nat.prime_two hq).2 (Ne.symm hq2)).pow_left e).card_divisors_mul
   have hqcard : q.divisors.card = 2 := by
     simpa using card_divisors_pow_of_prime hq 1
   rw [card_divisors_pow_of_prime Nat.prime_two, hqcard] at hcard
@@ -239,10 +227,6 @@ theorem eventually_prime_of_no_even
   rw [hk,hk1,Nat.mul_one]
   exact hq
 
-end OMA.S_oeis_a356432
-
-namespace TauPrimeDescent
-
 private lemma proper_dvd_two_mul_le {d n : ℕ} (hn : 0 < n) (hh : d ∣ n) (hne : d ≠ n) :
     2*d ≤ n := by
   obtain ⟨c,hc⟩ := hh
@@ -292,17 +276,6 @@ lemma not_eventually_prime (a : ℕ → ℕ)
   have hh : sInf T ≤ a (n+2) := Nat.sInf_le (show a (n+2) ∈ T from ⟨n+2,by omega,rfl⟩)
   exact not_lt_of_ge (he.trans_le hh) hdrop
 
-lemma exists_nonprime_ge (a : ℕ → ℕ)
-    (hlarge : ∃ N : ℕ, ∀ n ≥ N, 6 < a n)
-    (hdiv : ∀ n, (a n).Prime → (a (n+1)).Prime → a (n+1) ∣ a n+2)
-    (N : ℕ) : ∃ n ≥ N, ¬ (a n).Prime := by
-  by_contra! h
-  exact not_eventually_prime a hlarge hdiv ⟨N,h⟩
-
-end TauPrimeDescent
-
-namespace OMA.S_oeis_a356432
-
 theorem term_prime_divides_control {n : ℕ} (hp : (term (n+1)).Prime) :
     term (n+1) ∣ control (term n) := by
   have hg := term_coprime n
@@ -313,17 +286,9 @@ theorem term_prime_divides_control {n : ℕ} (hp : (term (n+1)).Prime) :
     exact Nat.gcd_dvd_right _ _
 
 theorem term_not_eventually_prime : ¬ ∃ N : ℕ, ∀ n ≥ N, (term n).Prime :=
-  TauPrimeDescent.not_eventually_prime term (term_eventually_gt 6) (by
+  not_eventually_prime term (term_eventually_gt 6) (by
     intro n hp hq
     simpa only [control_prime hp] using term_prime_divides_control hq)
-
-theorem term_exists_nonprime_ge (N : ℕ) : ∃ n ≥ N, ¬ (term n).Prime := by
-  by_contra! h
-  exact term_not_eventually_prime ⟨N,h⟩
-
-end OMA.S_oeis_a356432
-
-namespace OMA.S_oeis_a356432
 
 /-- For each odd prime, arbitrarily large powers of two make that prime
 divide the next-step control value. -/
@@ -336,72 +301,37 @@ theorem even_controls_prime_above {p : ℕ} (hp : p.Prime) (hp₂ : 2 < p) (B : 
     have h₂ : 2+p*B ≤ e := by
       simpa only [Nat.one_mul] using Nat.mul_le_mul_right (2+p*B) (show 1≤p-1 by omega)
     omega
-  have hc : Nat.Coprime 2 p := by
-    apply Nat.Coprime.symm
-    apply hp.coprime_iff_not_dvd.mpr
-    intro hd
-    exact (Nat.le_of_dvd (by decide : 0<2) hd).not_gt hp₂
-  have : NeZero p := ⟨hp.ne_zero⟩
-  let u := ZMod.unitOfCoprime 2 hc
-  have hcard : Fintype.card (ZMod p)ˣ = p-1 :=
-    (ZMod.card_units_eq_totient p).trans (Nat.totient_prime hp)
-  have hu := pow_card_eq_one (x := u)
-  rw [hcard] at hu
-  have hU := congrArg (fun v : (ZMod p)ˣ ↦ (v : ZMod p)) hu
-  have hflt : (2:ℕ)^(p-1) ≡ 1 [MOD p] := by
-    apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
-    simpa [u] using hU
+  have hflt : 2^(p-1) ≡ 1 [MOD p] := by
+    rw [← Nat.totient_prime hp]
+    exact Nat.ModEq.pow_totient ((Nat.coprime_primes Nat.prime_two hp).2 (by omega))
   have hm : 2^e ≡ 1 [MOD p] := by
     unfold e
     rw [pow_mul]
     simpa using hflt.pow (2+p*B)
-  have he₂ : p ∣ e+2 := by
-    refine ⟨2+(p-1)*B,?_⟩
+  have he₂ : p ∣ e+2 := ⟨2+(p-1)*B, by
+    have h : (p-1)*2+2 = p*2 := by omega
     unfold e
-    have h' : (p - 1) * (2 + p * B) + 2 =
-        (p - 1) * 2 + p * ((p-1)*B) + 2 := by ring
-    rw [h']
-    have h'' : (p-1)*2+2=p*2 := by omega
-    calc
-      _ = (p-1)*2+2 + p*((p-1)*B) := by ring
-      _ = _ := by rw [h'']; ring
+    calc _ = (p-1)*2+2 + p*((p-1)*B) := by ring
+      _ = _ := by rw [h]; ring⟩
   have hg : p ∣ control (2^e) := by
     unfold control
-    rw [Nat.divisors_prime_pow Nat.prime_two, Finset.card_map, Finset.card_range]
+    rw [card_divisors_pow_of_prime Nat.prime_two]
     have h := hm.add_right (e+1)
     have h' : 1+(e+1)=e+2 := by omega
     rw [h'] at h
     exact Nat.modEq_zero_iff_dvd.mp (h.trans (Nat.modEq_zero_iff_dvd.mpr he₂))
-  have hbig : e < 2^e := Nat.lt_two_pow_self
-  have hEven : Even (2^e) := by
-    rw [even_iff_two_dvd]
-    obtain ⟨n, hn⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : e ≠ 0)
-    rw [hn,pow_succ]
-    exact dvd_mul_left _ _
-  exact ⟨2^e,he.trans hbig,hEven,hg⟩
+  exact ⟨2^e,he.trans Nat.lt_two_pow_self,Nat.even_pow.2 ⟨even_two, by omega⟩,hg⟩
 
-theorem prime_eligible_of_even_coverage
-    (hE : ∀ m : ℕ, 0 < m → Even m → ∃ n, term n=m)
-    {p : ℕ} (hp : p.Prime) (hp₂ : 2 < p) :
-    ∀ N, ∃ n ≥ N, p ∣ control (term n) := by
-  intro N
-  obtain ⟨x,hx,hxe,hxc⟩ := even_controls_prime_above hp hp₂ (terms N).sum
-  obtain ⟨n,hn⟩ := hE x (by omega) hxe
-  have hN : N ≤ n := by
-    by_contra! hn'
-    have hmem := terms_contains N n hn'.le
-    rw [hn] at hmem
-    exact hx.not_ge (List.le_sum_of_mem hmem)
-  exact ⟨n,hN,by simpa only [hn] using hxc⟩
+theorem all_even_terms (m : ℕ) (hm : 0 < m) (he : Even m) : ∃ n, term n = m :=
+  saturate 2 (by decide) (fun N => by
+    by_contra! h
+    exact term_not_eventually_prime (eventually_prime_of_no_even ⟨N,h⟩)) m hm (even_iff_two_dvd.mp he)
 
-theorem all_of_even_coverage
-    (hE : ∀ m : ℕ, 0 < m → Even m → ∃ n, term n=m) :
-    ∀ m : ℕ, 0 < m → ∃ n, term n=m := by
-  intro m hm
+theorem all_terms (m : ℕ) (hm : 0 < m) : ∃ n, term n = m := by
   by_cases hm₁ : m=1
   · exact ⟨0,by simpa [hm₁] using term_zero⟩
   by_cases hm₂ : Even m
-  · exact hE m hm hm₂
+  · exact all_even_terms m hm hm₂
   let p := m.minFac
   have hP : p.Prime := Nat.minFac_prime hm₁
   have hD : p ∣ m := Nat.minFac_dvd _
@@ -411,15 +341,20 @@ theorem all_of_even_coverage
     have h₂' : p=2 := by omega
     rw [h₂'] at hD
     exact hm₂ (even_iff_two_dvd.mpr hD)
-  exact saturate p (by omega) (prime_eligible_of_even_coverage hE hP hp₀) m hm hD
-
+  refine saturate p (by omega) (fun N => ?_) m hm hD
+  obtain ⟨x,hx,hxe,hxc⟩ := even_controls_prime_above hP hp₀ (terms N).sum
+  obtain ⟨n,hn⟩ := all_even_terms x (by omega) hxe
+  have hN : N ≤ n := by
+    by_contra! hn'
+    have hmem := terms_contains N n hn'.le
+    rw [hn] at hmem
+    exact hx.not_ge (List.le_sum_of_mem hmem)
+  exact ⟨n,hN,by simpa only [hn] using hxc⟩
 
 end OMA.S_oeis_a356432
 
-namespace OMA.S_oeis_a356432
-
-theorem exact_of_surjective (hs : ∀ m : ℕ, Nat.lt 0 m → ∃ n : ℕ, term n = m) :
-    Set.BijOn a {n : ℕ | 1 ≤ n} {m : ℕ | 1 ≤ m} := by
+open OMA.S_oeis_a356432 in
+theorem OMA.solution : type_of% @OMA.S_oeis_a356432.main := by
   refine ⟨?_, ?_, ?_⟩
   · intro n hn
     change 1 ≤ n at hn
@@ -436,24 +371,5 @@ theorem exact_of_surjective (hs : ∀ m : ℕ, Nat.lt 0 m → ∃ n : ℕ, term 
     rw [term_injective hxy]
   · intro m hm
     change 1 ≤ m at hm
-    obtain ⟨n,hn⟩ := hs m hm
+    obtain ⟨n,hn⟩ := all_terms m hm
     exact ⟨n+1,by simp,by simpa [one_based] using hn⟩
-
-end OMA.S_oeis_a356432
-
-namespace OMA.S_oeis_a356432
-
-theorem even_control_recurs : ∀ N, ∃ n ≥ N, 2 ∣ control (term n) := by
-  intro N
-  by_contra! h
-  exact term_not_eventually_prime (eventually_prime_of_no_even ⟨N,h⟩)
-
-theorem all_even_terms (m : ℕ) (hm : 0 < m) (he : Even m) :
-    ∃ n, term n = m :=
-  saturate 2 (by decide) even_control_recurs m hm (even_iff_two_dvd.mp he)
-
-end OMA.S_oeis_a356432
-
-open OMA.S_oeis_a356432 in
-theorem OMA.solution : type_of% @OMA.S_oeis_a356432.main := by
-  exact exact_of_surjective (all_of_even_coverage all_even_terms)
