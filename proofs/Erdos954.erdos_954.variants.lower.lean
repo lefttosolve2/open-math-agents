@@ -9,9 +9,10 @@ theorem OMA.solution : type_of% @Erdos954.erdos_954.variants.lower := by
     induction k generalizing i with
     | zero => interval_cases i <;> rfl
     | succ k ih =>
-      by_cases e : i = k + 2
-      · subst e; simp [rosen, rosenAux]
-      · simp [rosenAux, e, ih i (by omega)]
+      simp only [rosenAux]
+      split
+      · subst i; simp [rosen, rosenAux]
+      · exact ih i (by omega)
   intro x
   by_contra! hx
   refine hx.not_ge (le_trans (by simp)
@@ -21,11 +22,10 @@ theorem OMA.solution : type_of% @Erdos954.erdos_954.variants.lower := by
   refine ⟨by omega, hj.1, ?_⟩
   rcases j with _ | _ | k
   · omega
-  · rw [rosen_one]; omega
-  rw [← st (k + 1) (k + 2) (by omega)]
+  · simpa [rosen_one] using hj.2
+  rw [← st (k + 1) (k + 2) le_rfl]
   simp only [rosenAux, if_pos]
   apply Nat.sInf_le
   refine lt_of_le_of_lt (card_le_card fun p hp => ?_) hx
   simp at hp ⊢
-  rw [st k _ (by omega), st k _ (by omega)] at hp
-  omega
+  grind
