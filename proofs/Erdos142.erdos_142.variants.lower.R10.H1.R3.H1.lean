@@ -51,61 +51,6 @@ private lemma od_r_le {k N : ℕ} {S : Finset ℕ} (hS : S ⊆ Finset.Icc 1 N)
     simpa using Finset.card_le_card hT
   · exact ⟨S, hS, hf, rfl⟩
 
-private lemma od_r_leN (k N : ℕ) : Erdos142.r k N ≤ N := by
-  show Set.IsAPOfLengthFree.maxCard k N ≤ _
-  unfold Set.IsAPOfLengthFree.maxCard
-  apply csSup_le
-  · exact ⟨0, ∅, Finset.empty_subset _, od_free_empty k, rfl⟩
-  · rintro x ⟨S, hS, -, rfl⟩
-    simpa using Finset.card_le_card hS
-private lemma od_r_add (k n m : ℕ) : Erdos142.r k (n + m) ≤ Erdos142.r k n + Erdos142.r k m := by
-  show Set.IsAPOfLengthFree.maxCard k (n + m) ≤ _
-  conv_lhs => unfold Set.IsAPOfLengthFree.maxCard
-  apply csSup_le
-  · exact ⟨0, ∅, Finset.empty_subset _, od_free_empty k, rfl⟩
-  · rintro x ⟨S, hS, hf, rfl⟩
-    have hsplit : (S.filter (fun x => x ≤ n)).card + (S.filter (fun x => ¬ x ≤ n)).card = S.card := by
-      first
-      | exact Finset.card_filter_add_card_filter_not (s := S) (fun x => x ≤ n)
-      | exact Finset.filter_card_add_filter_neg_card_eq_card (fun x => x ≤ n)
-      | exact Finset.card_filter_add_card_filter_compl (s := S) (fun x => x ≤ n)
-    have h1 : (S.filter (fun x => x ≤ n)).card ≤ Erdos142.r k n := by
-      apply od_r_le
-      · intro x hx
-        obtain ⟨hxS, hxn⟩ := Finset.mem_filter.mp hx
-        have := Finset.mem_Icc.mp (hS hxS)
-        exact Finset.mem_Icc.mpr ⟨this.1, hxn⟩
-      · refine od_free_mono ?_ hf
-        intro x hx
-        exact Finset.mem_coe.mpr (Finset.mem_filter.mp (Finset.mem_coe.mp hx)).1
-    have h2 : (S.filter (fun x => ¬ x ≤ n)).card ≤ Erdos142.r k m := by
-      have hinj : Set.InjOn (fun x => x - n) ((S.filter (fun x => ¬ x ≤ n) : Finset ℕ) : Set ℕ) := by
-        intro a ha b hb hab
-        have h1 := (Finset.mem_filter.mp (Finset.mem_coe.mp ha)).2
-        have h2 := (Finset.mem_filter.mp (Finset.mem_coe.mp hb)).2
-        simp only at hab
-        omega
-      rw [← Finset.card_image_of_injOn hinj]
-      apply od_r_le
-      · intro y hy
-        obtain ⟨x, hx, rfl⟩ := Finset.mem_image.mp hy
-        have h := Finset.mem_filter.mp hx
-        have := Finset.mem_Icc.mp (hS h.1)
-        rw [Finset.mem_Icc]
-        omega
-      · intro t ht hap
-        apply hf ((· + n) '' t)
-        · rintro _ ⟨y, hy, rfl⟩
-          have hy' := ht hy
-          rw [Finset.coe_image] at hy'
-          obtain ⟨x, hx, rfl⟩ := hy'
-          have h := Finset.mem_filter.mp (Finset.mem_coe.mp hx)
-          have hx' : x - n + n = x := by omega
-          show x - n + n ∈ (S : Set ℕ)
-          rw [hx']
-          exact Finset.mem_coe.mpr h.1
-        · exact od_ap_shift n hap
-    omega
 private lemma od_free_shift {S : Set ℕ} {l : ℕ∞} (c : ℕ) (hS : S.IsAPOfLengthFree l) :
     ((· + c) '' S).IsAPOfLengthFree l := by
   intro u hu hap
@@ -166,6 +111,9 @@ private lemma od_r_mem (k N : ℕ) : ∃ S : Finset ℕ, S ⊆ Finset.Icc 1 N �
 private lemma od_free_of_shift {A : Set ℕ} {l : ℕ∞} (c : ℕ) (h : ((· + c) '' A).IsAPOfLengthFree l) :
     A.IsAPOfLengthFree l :=
   fun u hu hap => h _ (by rintro _ ⟨x, hx, rfl⟩; exact ⟨x, hu hx, rfl⟩) (od_ap_shift c hap)
+
+/-! Opus-D (@dogaozden): greedy covering of `[1, N]` by translates of `A`. -/
+
 private lemma od_cover_avg (N : ℕ) (A U : Finset ℕ) (hA : A ⊆ Finset.Icc 1 N) (hU : U ⊆ Finset.Icc 1 N) :
     ∑ t ∈ Finset.range (2 * N), (U.filter (fun x => ∃ y ∈ A, x + N = y + t)).card = U.card * A.card := by
   classical
@@ -391,17 +339,6 @@ private lemma od_color (k N : ℕ) (hk : 2 ≤ k) (hN : 2 ≤ N) :
     rw [← hgj]
     omega
 
-private lemma od_ap_set (a d k : ℕ) (hd : 0 < d) :
-    ({x | ∃ n : ℕ, ∃ (_ : (n : ℕ∞) < (k : ℕ∞)), a + n • d = x} : Set ℕ).IsAPOfLength (k : ℕ∞) := by
-  refine ⟨a, d, ?_, rfl⟩
-  have e : ({x | ∃ n : ℕ, ∃ (_ : (n : ℕ∞) < (k : ℕ∞)), a + n • d = x} : Set ℕ) =
-      (((Finset.range k).image (fun n => a + n * d) : Finset ℕ) : Set ℕ) := by
-    ext x
-    simp only [Set.mem_setOf_eq, Finset.coe_image, Finset.coe_range, Set.mem_image, Set.mem_Iio,
-      smul_eq_mul, Nat.cast_lt, exists_prop]
-  change Set.encard _ = _
-  rw [e, Set.encard_coe_eq_coe_finsetCard, Finset.card_image_of_injective _
-    (fun x y h => Nat.eq_of_mul_eq_mul_right hd (Nat.add_left_cancel h)), Finset.card_range]
 theorem leaf : OMA.R_Erdos142_erdos_142_variants_lower_R10_H1_R3.H1 := by
   unfold OMA.R_Erdos142_erdos_142_variants_lower_R10_H1_R3.H1
   intro k hk hk2
