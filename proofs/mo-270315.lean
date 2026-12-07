@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_270315
-import Mathlib
 
 open OMA.S_mo_270315
 
@@ -8,11 +7,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_270315.main := by
   have gen (i : I) : r i ∈ C ∧ push i (r i) = 0 :=
     (hcone i _).2 ⟨1, zero_le_one, (one_smul ℝ _).symm⟩
   have hp := hflip _ (gen flipped).1 (gen flipped).2 (hne flipped)
-  have hnot : ¬ RelPos C (push flipped) (-d) := by
-    intro h
-    have hn := h _ (gen flipped).1 (gen flipped).2 (hne flipped)
-    change 0 < -d (r flipped) at hn
-    linarith
+  have hnot : ¬ RelPos C (push flipped) (-d) := fun h => lt_asymm hp (neg_pos.1 (h _ (gen flipped).1 (gen flipped).2 (hne flipped)))
   refine ⟨hnot, fun i => ⟨?_, ?_⟩⟩
   · intro hi
     have hrel : RelPos C (push i) (-d) := by
@@ -29,11 +24,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_270315.main := by
       exact hnot hrel
     · intro x hx hk hk'
       by_contra hn
-      have h₁ := hrel x hx hk hn
-      have h₂ := hflip x hx hk' hn
-      change 0 < -d x at h₁
-      linarith
-  · rintro ⟨h, _, _⟩
-    have hn := h _ (gen i).1 (gen i).2 (hne i)
-    change 0 < -d (r i) at hn
-    linarith
+      exact lt_asymm (hflip x hx hk' hn) (neg_pos.1 (hrel x hx hk hn))
+  · exact fun ⟨h, _, _⟩ => neg_pos.1 (h _ (gen i).1 (gen i).2 (hne i))
