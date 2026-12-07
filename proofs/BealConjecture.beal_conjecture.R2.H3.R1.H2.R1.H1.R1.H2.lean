@@ -1,11 +1,11 @@
 import OMAReductions.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R1_H1_R1
 
-/-! # Beal Conjecture (3,3,5) cube-gap step -/
-
+-- Credit: @njridings (Gemini of the Forge / Antigravity)
 theorem OMA.solution : OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R1_H1_R1.H2 := by
   intro u v hv h
-  have hp : 0 < v := Nat.pos_of_ne_zero hv
-  by_cases hu : u ≤ v
-  · have := Nat.pow_le_pow_left hu 3; omega
-  · have := Nat.pow_le_pow_left (not_le.mp hu) 3; nlinarith
-
+  rcases le_or_gt u v with hle | hlt
+  · have := Nat.pow_le_pow_left hle 3
+    omega
+  · have h1 : (v + 1) ^ 3 ≤ u ^ 3 := Nat.pow_le_pow_left hlt 3
+    have h2 : (v + 1) ^ 3 = v ^ 3 + 3 * v ^ 2 + 3 * v + 1 := by ring
+    omega
