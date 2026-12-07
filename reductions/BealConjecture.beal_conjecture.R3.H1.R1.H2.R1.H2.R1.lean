@@ -9,61 +9,93 @@ import Mathlib
 When the output and odd summand have the same prime exponent, the
 difference of powers is a fourth power. If the prime exponent does
 not divide the base difference, the linear and geometric factors are
-coprime and both must be fourth powers.
+coprime and both must be fourth powers. If the prime divides the
+difference, moving the single copy of the prime out of the cofactor
+leaves two coprime fourth powers.
 -/
 
 namespace OMA.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1_H2_R1
 
 open Finset
 
-private theorem fourth_power_factors {d e c p : ℕ} (he : 0 < e)
-    (hdc : d.Coprime c) (hp : p.Prime) (hu : ¬ p ∣ c - d)
-    (heq : d ^ p + e ^ 4 = c ^ p) :
-    ∃ s t : ℕ, s.Coprime t ∧ e = s * t ∧ c - d = s ^ 4 ∧
-      (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = t ^ 4 := by
-  have hlt : d < c := by
-    by_contra! h
-    have hle := Nat.pow_le_pow_left h p
-    have hpos := pow_pos he 4
-    omega
-  let Q := ∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)
-  have hmul : (c - d) * Q = e ^ 4 := by
-    rw [Nat.mul_comm]
-    rw [show Q * (c - d) = c ^ p - d ^ p from geom_sum₂_mul_of_ge hlt.le p]
-    omega
-  have hcop : (c - d).Coprime Q := by
-    apply Nat.coprime_of_dvd
-    intro l hl hld hlQ
-    have hmod : d ≡ c [MOD l] := (Nat.modEq_iff_dvd' hlt.le).mpr hld
-    have hsum : Q ≡ p * d ^ (p - 1) [MOD l] := by
-      have hterms := Nat.ModEq.sum (s := range p)
-        (fun i _ => (hmod.symm.pow i).mul_right (d ^ (p - 1 - i)))
-      have hself : (∑ i ∈ range p, d ^ i * d ^ (p - 1 - i)) = p * d ^ (p - 1) :=
-        geom_sum₂_self d p
-      rw [hself] at hterms
-      exact hterms
-    have hdiv := (hsum.dvd_iff (dvd_refl l)).mp hlQ
-    rcases hl.dvd_mul.mp hdiv with hlp | hldp
-    · have hl_eq := (Nat.prime_dvd_prime_iff_eq hl hp).mp hlp
-      exact hu (hl_eq ▸ hld)
-    · have hd := hl.dvd_of_dvd_pow hldp
-      have hc : l ∣ c := by
-        simpa only [Nat.sub_add_cancel hlt.le] using Nat.dvd_add hld hd
-      exact (hl.coprime_iff_not_dvd.mp (hdc.coprime_dvd_left hd)) hc
-  -- Apply the local coprime-factor argument to each factor.
+private theorem cofactor_prime {c d p l : ℕ} (hlt : d < c) (hdc : d.Coprime c)
+    (hp : p.Prime) (hl : l.Prime) (hld : l ∣ c - d)
+    (hlQ : l ∣ ∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) : l = p := by
+  have hmod : d ≡ c [MOD l] := (Nat.modEq_iff_dvd' hlt.le).mpr hld
+  have hsum : (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) ≡ p * d ^ (p - 1) [MOD l] := by
+    have hterms := Nat.ModEq.sum (s := range p)
+      (fun i _ => (hmod.symm.pow i).mul_right (d ^ (p - 1 - i)))
+    have hself : (∑ i ∈ range p, d ^ i * d ^ (p - 1 - i)) = p * d ^ (p - 1) :=
+      geom_sum₂_self d p
+    rw [hself] at hterms
+    exact hterms
+  have hdiv := (hsum.dvd_iff (dvd_refl l)).mp hlQ
+  rcases hl.dvd_mul.mp hdiv with hlp | hldp
+  · exact (Nat.prime_dvd_prime_iff_eq hl hp).mp hlp
+  · have hd := hl.dvd_of_dvd_pow hldp
+    have hc : l ∣ c := by
+      simpa only [Nat.sub_add_cancel hlt.le] using Nat.dvd_add hld hd
+    exact ((hl.coprime_iff_not_dvd.mp (hdc.coprime_dvd_left hd)) hc).elim
+
+private theorem coprime_power_factors {x y e q : ℕ} (hq : 0 < q) (hcop : x.Coprime y)
+    (he : x * y = e ^ q) :
+    ∃ s t : ℕ, s.Coprime t ∧ e = s * t ∧ x = s ^ q ∧ y = t ^ q := by
   obtain ⟨s, hs⟩ := exists_eq_pow_of_mul_eq_pow
-    (by rw [Nat.isUnit_iff, gcd_eq_nat_gcd]; exact hcop) hmul
+    (by rw [Nat.isUnit_iff, gcd_eq_nat_gcd]; exact hcop) he
   obtain ⟨t, ht⟩ := exists_eq_pow_of_mul_eq_pow
     (by rw [Nat.isUnit_iff, gcd_eq_nat_gcd]; exact hcop.symm)
-    (by simpa only [Nat.mul_comm] using hmul)
+    (by simpa only [mul_comm] using he : y * x = e ^ q)
   have hst : s.Coprime t := by
     rw [hs, ht] at hcop
-    exact (Nat.coprime_pow_right_iff (by decide : 0 < 4) s t).mp
-      ((Nat.coprime_pow_left_iff (by decide : 0 < 4) s (t ^ 4)).mp hcop)
-  have he_st : e = s * t := by
-    apply (Nat.pow_left_inj (by decide : 4 ≠ 0)).mp
-    rw [mul_pow, ← hs, ← ht, hmul]
-  exact ⟨s, t, hst, he_st, hs, ht⟩
+    exact (Nat.coprime_pow_right_iff hq s t).mp
+      ((Nat.coprime_pow_left_iff hq s (t ^ q)).mp hcop)
+  have hest : e = s * t := by
+    apply (Nat.pow_left_inj hq.ne').mp
+    rw [mul_pow, ← hs, ← ht, he]
+  exact ⟨s, t, hst, hest, hs, ht⟩
+
+private theorem ramified_factors {c d e p q : ℕ} (hlt : d < c) (hdc : d.Coprime c)
+    (hp : p.Prime) (hq : 0 < q)
+    (he : (c - d) * (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = e ^ q)
+    (hv : padicValNat p (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = 1) :
+    ∃ s t : ℕ, s.Coprime t ∧ ¬ p ∣ t ∧ e = p * s * t ∧
+      c - d = p ^ (q - 1) * s ^ q ∧
+      (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = p * t ^ q := by
+  let Q := ∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)
+  have : Fact p.Prime := ⟨hp⟩
+  have hpQ : p ∣ Q := dvd_of_one_le_padicValNat (by simpa [Q, hv])
+  have hQ : p * (Q / p) = Q := Nat.mul_div_cancel' hpQ
+  have hval : padicValNat p (Q / p) = 0 := by
+    rw [padicValNat.div hpQ]
+    simp [Q, hv]
+  have hQdiv : Q / p ≠ 0 := by
+    intro h
+    have hzero : Q = 0 := by simpa [h] using hQ.symm
+    simp [Q, hzero] at hv
+  have hnp : ¬ p ∣ Q / p := by
+    intro h
+    exact (by simpa [hval] using one_le_padicValNat_of_dvd hQdiv h : False)
+  have hcop : (p * (c - d)).Coprime (Q / p) := by
+    apply Nat.coprime_of_dvd
+    intro l hl hlD hlQ
+    have hlQ' : l ∣ Q := hQ ▸ hlQ.mul_left p
+    rcases hl.dvd_mul.mp hlD with hlp | hld
+    · exact hnp (((Nat.prime_dvd_prime_iff_eq hl hp).mp hlp) ▸ hlQ)
+    · exact hnp (cofactor_prime hlt hdc hp hl hld hlQ' ▸ hlQ)
+  have hmul : (p * (c - d)) * (Q / p) = e ^ q := by
+    rw [mul_comm p (c - d), mul_assoc, hQ]
+    exact he
+  obtain ⟨w, t, hwt, hew, hw, ht⟩ := coprime_power_factors hq hcop hmul
+  obtain ⟨s, hws⟩ := hp.dvd_of_dvd_pow (hw ▸ dvd_mul_right p (c - d))
+  have hst : s.Coprime t := hwt.coprime_dvd_left ⟨p, by rw [hws, mul_comm]⟩
+  have hpt : ¬ p ∣ t := fun h => hnp (ht.symm ▸ dvd_pow h hq.ne')
+  have hlin : c - d = p ^ (q - 1) * s ^ q := by
+    apply Nat.eq_of_mul_eq_mul_left hp.pos
+    rw [hw, hws, mul_pow, ← mul_assoc, ← pow_succ', Nat.sub_add_cancel hq]
+  exact ⟨s, t, hst, hpt, by rwa [hws] at hew, hlin, by
+    change Q = p * t ^ q
+    rw [← hQ, ht]⟩
+
 
 /- Lebesgue’s square-plus-one proof, using the Gaussian argument adapted
    in PR #221976 from the earlier quartic treatment in PR #33118. -/
@@ -234,7 +266,10 @@ def H1 : Prop :=
 /-- Equal cross-side exponents with the exponent prime dividing the base difference. -/
 def H2 : Prop :=
   ∀ d e c p : ℕ, 1 < d → 0 < e → 0 < c → d.Coprime e → d.Coprime c → e.Coprime c →
-    p.Prime → Odd p → p ∣ c - d → d ^ p + e ^ 4 ≠ c ^ p
+    p.Prime → Odd p → p ∣ c - d →
+    (∃ s t : ℕ, s.Coprime t ∧ ¬ p ∣ t ∧ e = p * s * t ∧ c - d = p ^ 3 * s ^ 4 ∧
+      (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = p * t ^ 4) →
+    d ^ p + e ^ 4 ≠ c ^ p
 
 /-- The output exponent is different from the odd summand exponent. -/
 def H3 : Prop :=
@@ -283,10 +318,40 @@ theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R3_H1_R
   have hsame {d e p : ℕ} (hd : 1 < d) (he : 0 < e) (hde : d.Coprime e)
       (hdc : d.Coprime c) (hec : e.Coprime c) (hp : p.Prime) (hpo : Odd p)
       (heq' : d ^ p + e ^ 4 = c ^ p) : False := by
+    have hlt : d < c := by
+      by_contra! h
+      have hle := Nat.pow_le_pow_left h p
+      have hpos := pow_pos he 4
+      omega
+    let Q := ∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)
+    have hprod : Q * (c - d) = c ^ p - d ^ p := geom_sum₂_mul_of_ge hlt.le p
+    have hmul : (c - d) * Q = e ^ 4 := by
+      rw [mul_comm, hprod]
+      omega
     by_cases hpdiv : p ∣ c - d
-    · exact hram d e c p hd he hc hde hdc hec hp hpo hpdiv heq'
-    · exact hunram d e c p hd he hc hde hdc hec hp hpo hpdiv
-        (fourth_power_factors he hdc hp hpdiv heq') heq'
+    · have hpc : ¬ p ∣ c := by
+        intro h
+        have hpd : p ∣ d := by
+          simpa only [Nat.sub_sub_self hlt.le] using Nat.dvd_sub h hpdiv
+        exact (hp.coprime_iff_not_dvd.mp (hdc.coprime_dvd_left hpd)) h
+      have hQ : Q ≠ 0 := by
+        intro hzero
+        rw [hzero, mul_zero] at hmul
+        exact (pow_ne_zero _ he.ne') hmul.symm
+      have : Fact p.Prime := ⟨hp⟩
+      have hval := padicValNat.pow_sub_pow hpo hlt hpdiv hpc hp.ne_zero
+      rw [padicValNat.self hp.one_lt] at hval
+      have hvQ : padicValNat p Q = 1 := by
+        rw [← hprod, padicValNat.mul hQ (by omega)] at hval
+        omega
+      exact hram d e c p hd he hc hde hdc hec hp hpo hpdiv
+        (ramified_factors hlt hdc hp (by decide : 0 < 4) hmul hvQ) heq'
+    · have hcop : (c - d).Coprime Q := by
+        apply Nat.coprime_of_dvd
+        intro l hl hld hlQ
+        exact hpdiv (cofactor_prime hlt hdc hp hl hld hlQ ▸ hld)
+      exact hunram d e c p hd he hc hde hdc hec hp hpo hpdiv
+        (coprime_power_factors (by decide : 0 < 4) hcop hmul) heq'
   have hr4 : r ≠ 4 := by
     intro he
     subst r
