@@ -10,7 +10,7 @@ S-unit database D1 to two proper powers with a power-of-two sum.
 Theorem B of arXiv:1605.06079 gives completeness of D1. The filter to
 this specialization leaves the single row (169, 343, 512).
 The argument excludes that row because 13 divides 169 but 13³ does not.
-The existing short-height certificates also bound the nonsmooth case below.
+The existing short-height and prime-residue certificates constrain the nonsmooth case.
 -/
 
 namespace OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1_H1_R1_H2_R2
@@ -112,6 +112,64 @@ private theorem no_short_cubic_output {a b q k : ℕ} (ha : 0 < a) (hb : 3 ≤ b
   exact htable ha3 rfl
 
 
+private theorem three_dvd_dyadic_cube_height {a b q k : ℕ} (hq : 2 ≤ q) (hb : 3 ∣ b)
+    (he : a ^ 3 + b ^ q = 2 ^ k) : 3 ∣ k := by
+  have hb2 : 9 ∣ b ^ 2 := by
+    obtain ⟨t, rfl⟩ := hb
+    rw [mul_pow]
+    exact dvd_mul_of_dvd_left (by decide : 9 ∣ (3 : ℕ) ^ 2) _
+  have hbq : 9 ∣ b ^ q := by
+    rw [show q = 2 + (q - 2) by omega, pow_add]
+    exact dvd_mul_of_dvd_left hb2 _
+  have hc := congrArg (fun n : ℕ => (n : ZMod 9)) he
+  push_cast at hc
+  have hb0 : (b : ZMod 9) ^ q = 0 := by
+    rw [← Nat.cast_pow, ZMod.natCast_eq_zero_iff]
+    exact hbq
+  have hperiod : (2 : ZMod 9) ^ k = (2 : ZMod 9) ^ (k % 6) := by
+    conv_lhs => rw [← Nat.mod_add_div k 6, pow_add, pow_mul,
+      show (2 : ZMod 9) ^ 6 = 1 by decide, one_pow, mul_one]
+  rw [hb0, add_zero, hperiod] at hc
+  have table : ∀ (x : ZMod 9) (i : Fin 6), x ^ 3 = (2 : ZMod 9) ^ i.val →
+      i.val % 3 = 0 := by decide
+  have hmod := table (a : ZMod 9) ⟨k % 6, Nat.mod_lt _ (by decide)⟩ hc
+  change k % 6 % 3 = 0 at hmod
+  omega
+
+private theorem prime_dvd_dyadic_height_of_nonpower {r a b q k ℓ : ℕ}
+    (hr : r.Prime) (hℓ : ℓ.Prime) (hdiv : r ∣ ℓ - 1)
+    (h2 : (2 : ZMod ℓ) ^ ((ℓ - 1) / r) ≠ 1)
+    (hq : 0 < q) (hb : ℓ ∣ b) (he : a ^ r + b ^ q = 2 ^ k) : r ∣ k := by
+  have : Fact ℓ.Prime := ⟨hℓ⟩
+  have : Fact r.Prime := ⟨hr⟩
+  have hdegree : r * ((ℓ - 1) / r) = ℓ - 1 := by
+    rw [Nat.mul_comm, Nat.div_mul_cancel hdiv]
+  have htwo : (2 : ZMod ℓ) ≠ 0 := by
+    change ((2 : ℕ) : ZMod ℓ) ≠ 0
+    intro h
+    have hdvd := (ZMod.natCast_eq_zero_iff 2 ℓ).mp h
+    have := Nat.le_of_dvd (by decide : 0 < (2 : ℕ)) hdvd
+    have hℓ2 := hℓ.two_le
+    have hr2 := hr.two_le
+    have := Nat.le_of_dvd (by omega : 0 < ℓ - 1) hdiv
+    omega
+  have hb0 : (b : ZMod ℓ) = 0 := (ZMod.natCast_eq_zero_iff b ℓ).mpr hb
+  have hc := congrArg (fun n : ℕ => (n : ZMod ℓ)) he
+  push_cast at hc
+  rw [hb0, zero_pow hq.ne', add_zero] at hc
+  have ha0 : (a : ZMod ℓ) ≠ 0 := by
+    intro ha
+    rw [ha, zero_pow hr.ne_zero] at hc
+    exact pow_ne_zero k htwo hc.symm
+  have horder : orderOf ((2 : ZMod ℓ) ^ ((ℓ - 1) / r)) = r := by
+    apply orderOf_eq_prime _ h2
+    rw [← pow_mul, mul_comm, hdegree]
+    exact ZMod.pow_card_sub_one_eq_one htwo
+  have hpower : ((2 : ZMod ℓ) ^ ((ℓ - 1) / r)) ^ k = 1 := by
+    rw [pow_right_comm, ← hc, ← pow_mul, hdegree]
+    exact ZMod.pow_card_sub_one_eq_one ha0
+  exact horder ▸ orderOf_dvd_of_pow_eq_one hpower
+
 /-- The 53-smooth database classification for this power-of-two slice. -/
 def H1 : Prop :=
   ∀ u v k : ℕ, 8 ≤ u → u ≤ v → 3 < k → u.Coprime v → u + v = 2 ^ k →
@@ -127,6 +185,9 @@ def H2 : Prop :=
     2 < p → p < q → Nat.Prime p → Nat.Prime q → 3 < k → (p ≠ 3 ∨ q ≠ 5) →
     (p ≠ 3 ∨ q ≠ 7) → 24 ≤ k → (p = 3 → 48 ≤ k) →
     (∃ r : ℕ, r.Prime ∧ r ∣ a * b ∧ 53 < r) →
+    (p = 3 → 3 ∣ b → 3 ∣ k) →
+    (¬ p ∣ k → ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ b → p ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / p) = 1) →
+    (¬ q ∣ k → ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ a → q ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / q) = 1) →
     a ^ p + b ^ q ≠ 2 ^ k
 
 private theorem pow_at_least_eight {a n : ℕ} (ha : 2 ≤ a) (hn : 3 ≤ n) :
@@ -187,7 +248,19 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1
           interval_cases q <;> norm_num at hqp
         by_contra! hshort
         exact no_short_output ha3 hb3 hoa hob hpp hqp hp5 hpq hq7 hshort heq
-    exact hlarge ha hb hoa hob hco hres hp hpq hpp hqp hk h35 h37 height cubic_height hs heq
+    have cubic_mod_nine (hp3 : p = 3) (hb3 : 3 ∣ b) : 3 ∣ k :=
+      three_dvd_dyadic_cube_height hqp.two_le hb3 (by simpa only [hp3] using heq)
+    have residue_b (hpk : ¬ p ∣ k) (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓb : ℓ ∣ b)
+        (hℓp : p ∣ ℓ - 1) : (2 : ZMod ℓ) ^ ((ℓ - 1) / p) = 1 := by
+      by_contra hn
+      exact hpk (prime_dvd_dyadic_height_of_nonpower hpp hℓ hℓp hn hqp.pos hℓb heq)
+    have residue_a (hqk : ¬ q ∣ k) (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓa : ℓ ∣ a)
+        (hℓq : q ∣ ℓ - 1) : (2 : ZMod ℓ) ^ ((ℓ - 1) / q) = 1 := by
+      by_contra hn
+      exact hqk (prime_dvd_dyadic_height_of_nonpower hqp hℓ hℓq hn hpp.pos hℓa
+        ((Nat.add_comm _ _).trans heq))
+    exact hlarge ha hb hoa hob hco hres hp hpq hpp hqp hk h35 h37 height cubic_height hs
+      cubic_mod_nine residue_b residue_a heq
   have hbases : a.Coprime b := hco
   have hpa : ∃ m e : ℕ, 2 ≤ m ∧ 2 ≤ e ∧ a ^ p = m ^ e :=
     ⟨a, p, ha, by omega, rfl⟩
