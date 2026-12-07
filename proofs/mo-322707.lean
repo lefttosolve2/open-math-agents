@@ -12,8 +12,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_322707.main := by
       have h : F.val.comp (aeval a') = aeval a := by
         ext i
         simp [a']
-      rw [← h]
-      exact (aeval a' Q).property
+      exact h ▸ (aeval a' Q).property
     apply le_antisymm
     · apply IntermediateField.adjoin_le_iff.mpr
       intro w hw
@@ -39,19 +38,19 @@ theorem OMA.solution : type_of% @OMA.S_mo_322707.main := by
       have he : w = z := (eq_div_iff hd).2 hw
       simpa [he] using hp⟩
   · let X₁ : MvPolynomial (Fin 2) ℚ := X 0
-    let X₂ : MvPolynomial (Fin 2) ℚ := X 1
-    let P := Polynomial.C X₁ * Polynomial.X + Polynomial.C (-1 : MvPolynomial (Fin 2) ℚ)
-    refine ⟨X₁, X₁ * X₂, P, fun _ => 0, fun _ => 1, X₁ * X₂ - 1, ?_, ?_, ?_, ?_⟩
-    · refine ⟨1, ?_, ?_, ?_⟩ <;> simp [X₁, X₂, P]
+    let P := Polynomial.C X₁ * Polynomial.X + Polynomial.C (-1)
+    refine ⟨X₁, X₁ * X 1, P, fun _ => 0, fun _ => 1, X₁ * X 1 - 1, ?_, ?_, ?_, ?_⟩
+    · refine ⟨1, ?_, ?_, ?_⟩ <;> simp [X₁, P]
     · unfold cleared
       rw [map_sum]
       apply Finset.sum_eq_zero
       intro i hi
       by_cases h : i = 0
-      · have hd : P.natDegree = 1 := Polynomial.natDegree_linear (a := X₁) (b := -1) (X_ne_zero (0 : Fin 2))
-        simp [h, hd, X₁, X₂]
-      · simp [X₁, X₂, zero_pow h]
-    · simp [X₁, X₂]
+      · have hd : P.natDegree = 1 := Polynomial.natDegree_linear (X_ne_zero 0)
+        simp [h, hd, X₁]
+      · simp [X₁, zero_pow h]
+    · simp [X₁]
     · intro c z hz hp
-      simp [X₁, X₂, P] at hz hp ⊢
+      simp [X₁, P] at hz hp ⊢
       linear_combination -hz + hp
+

@@ -9,17 +9,17 @@ theorem OMA.solution : type_of% @OMA.S_arxiv_2112_00357.main := by
     obtain ⟨a, ha⟩ := h
     refine ⟨a, fun b hab => ha b ?_⟩
     intro c
-    apply cut {fusion a b} {a, b} _ c (hab c)
+    apply cut _ _ _ c (hab c)
     intro x hx
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+    simp at hx
     rcases hx with rfl | rfl
-    · exact (elim _ _).1
-    · exact (elim _ _).2
+    · exact (elim ..).1
+    · exact (elim ..).2
   refine ⟨fun introFusion elim => ⟨?_, toNF elim⟩, ?_⟩
   · rintro ⟨a, ha⟩
     refine ⟨a, fun b hab => ha b ?_⟩
     intro c
-    apply cut {a, b} {fusion a b} _ c (hab c)
+    apply cut _ _ _ c (hab c)
     intro x hx
     rw [Set.mem_singleton_iff.mp hx]
     exact introFusion a b
