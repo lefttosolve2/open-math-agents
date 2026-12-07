@@ -7009,6 +7009,283 @@
     "CydeWeys",
     "jswiergo"
    ]
+  },
+  "mo-23369": {
+   "reason": "Community review (issue 192015): `statements/mo-23369.lean` states that for a continuous surjective open map q : X → Y, every power q^I : X^I → Y^I, x ↦ q ∘ x, is a quotient map, for arbitrary (also infinite) index types I: `∀ I : Type, Topology.IsQuotientMap (fun x : I → X = q ∘ x)`. The answer on the page (https://mathoverflow.net/questions/23369, answer 23438, posted 2010-05-04) states and proves exactly this: \"Theorem. If $q:X\\to Y$ is a continuous surjective open map, then all powers $q^I:X^I\\to Y^I$ are quotient maps.\" (A product of open surjections is an open surjection, hence a quotient map.) Statement and proof were sent together in PR #150980, opened 2026-11-30. Known since 2010, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/23369,",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/192015",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo",
+    "jwiedeman"
+   ]
+  },
+  "mo-247117": {
+   "reason": "Community review (issue 193854): `statements/mo-247117.lean` states that every nonempty bounded open convex set D has a boundary point near which ∂D has a smooth defining function. The merged result disproves it. The negative answer was given in the comments on the question (https://mathoverflow.net/questions/247117). Christian Remling commented on 2016-08-09: \"To return to the original question, there need not be a *smooth* (as in $C^{\\infty}$) boundary point, of course. You can just start with a negative nowhere differentiable (and, let's say, continuous) function and integrate it twice to produce a convex function that isn't smooth anywhere.\" The epigraph of such a function, cut off to be bounded, gives a convex domain with no smooth boundary point. Statement and disproof were sent together in PR #165410, opened 2026-12-01. Known since 2016, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/247117",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/193854",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a348889": {
+   "reason": "Community review (issue 174262): `statements/oeis-a348889.lean` states that k is not unique: [code] The entry already states this and gives the witnesses (https://oeis.org/A348889): \"If we consider the pairs (m, k), k is not unique ... The cases where k is not unique are given by the pairs (22, 2), (22, 4), (140, 8), (140, 14), ...\". The accepted proof uses exactly m = 22, k = 2, 4 (22² + 2 = 486 = 2·3⁵, 2² + 2 = 6, 4² + 2 = 18). The claim and its witness are in the source; the result is known, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A348889",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/174262",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-251442": {
+   "reason": "Community review (issue 174266): The question (https://mathoverflow.net/questions/251442) asks \"Is there any criteria for k,m,n in N such that C(n,k) divides C(m,k)\". `statements/mo-251442.lean` answers with the prime-by-prime carry criterion: [code] This is Kummer's theorem (the p-adic valuation of a binomial coefficient equals the number of carries) combined with divisibility via valuations, a textbook result. The accepted proof is a direct rewrite with Mathlib's `Nat.factorization_choose` and `Nat.factorization_le_iff_dvd`. The criterion is known; this is not a new result. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/251442",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/174266",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-314156": {
+   "reason": "Community review (issue 175825): The question (https://mathoverflow.net/questions/314156) asks whether the trace of the integral operator with kernel x ∧ y on L²(π) equals m = ∫ x dπ. `main` states the affirmative answer. The header says: \"The affirmative answer invokes the diagonal trace formula for continuous kernels. The proof here specializes to this kernel using indicators of upper level sets, Fubini, and Parseval.\" The answer on the page (Fedor Petrov, 2018-10-30) gives exactly that: \"for continuous Kernels K(x,y) on a standard metric measure space … we have ∫ K(x,x) dμ(x) = tr 𝒦 provided that the integral operator … is positive\", and with K(x,x) = x this gives tr = m. Answered on the page. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/314156",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/175825",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "jwiedeman"
+   ]
+  },
+  "mo-357311": {
+   "reason": "Community review (issue 186402): The formal proof reproduces a standard argument that is already explained in the existing answer on the MathOverflow thread. Because the question was already answered using this exact time-shift trick, it represents prior art rather than an open problem. Source question: https://mathoverflow.net/questions/357311",
+   "source": "https://mathoverflow.net/questions/357311",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/186402",
+   "date": "2026-12-07",
+   "reporter": "CydeWeys",
+   "confirmed_by": [
+    "jswiergo",
+    "jwiedeman"
+   ]
+  },
+  "mo-320302": {
+   "reason": "Community review (issue 190892): **Summary.** The Lean statement is a faithful transcription of the claim in the MathOverflow post. But that claim is the classical uniqueness of reduced positive definite binary quadratic forms (Lagrange/Gauss), rewritten for matrices, and the post says so itself: what the poser asks for is a proof *avoiding* binary forms, which is a condition on the method and is not in the Lean statement (the statement's docstring says this openly, so nothing was hidden). So the formal statement is a known theorem, not an open one. **1. Statement vs. source (faithful).** Source: https://mathoverflow.net/questions/320302 | Source | `statements/mo-320302.lean` | |---|---| | \"Let $d\\geq 1$ be an integer\" | `∀ (d : ℤ), 1 ≤ d →` | | \"For all $a,b,c\\in\\mathbb{Z}$ such that $ac-b^2=d$, set $[a,b,c]_d=\\begin{pmatrix}b & -c \\cr a & -b\\end{pmatrix}$\" | `a * c - b ^ 2 = d → a' * c' - b' ^ 2 = d →`, `def mat (a b c : ℤ) := !![b, -c; a, -b]` | | \"reduced if $0a\\leq c,\\ -\\frac{a}{2}b\\leq \\frac{a}{2}$, and $b\\geq 0$ whenever $a=c$\" | `0 a ∧ a ≤ c ∧ -a 2 * b ∧ 2 * b ≤ a ∧ (a = c → 0 ≤ b)` | | \"similar over $\\mathbb{Z}$ (that is, conjugate by an element of $GL_2(\\mathbb{Z})$)\" | `∃ P : Matrix.GeneralLinearGroup (…",
+   "source": "https://mathoverflow.net/questions/320302",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/190892",
+   "date": "2026-12-07",
+   "reporter": "jwiedeman",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-310108": {
+   "reason": "Community review (issue 193766): YCor gave a complete reduction in a comment, the asker accepted it, and the statement's own docstring says the question was settled at the source. Problem statement (lefttosolve.com/p/mo-310108, from https://mathoverflow.net/questions/310108): Given $G$ and $\\Lambda$ as above, can we find always find a fundamental domain for $B$ in $\\Lambda$ with non-empty interior? YCor, comment on the question: Let $V$ be an open, $\\sigma$-compact subgroup. Then $V+\\Lambda$ has finite index in $G$. Hence enlarging $V$, we can suppose that $V+\\Lambda=G$. Then choose a fundamental domain (with nonempty interior) of $\\Lambda\\cap V$ in $V$: this is a fundamental domain of $\\Lambda$ in $G$. The asker, reply: That does the trick, feel free to post it as an answer and I will accept. `statements/mo-310108.lean`: [code] Docstring of the same file: YCor settled the existence question in a comment at the source. What is wrong: - YCor reduces to an open σ-compact subgroup V with V + Λ = G. There Λ ∩ V is countable with compact quotient, so the asker's own Baire/Haar argument in the post applies. - This covers any LCA group and any lattice, the same generality as `main`. - The asker accepted it and the docstr…",
+   "source": "https://mathoverflow.net/questions/310108",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/193766",
+   "date": "2026-12-07",
+   "reporter": "LordMike",
+   "confirmed_by": [
+    "jswiergo",
+    "scott-cmd11"
+   ]
+  },
+  "mo-221599": {
+   "reason": "Community review (issue 175820): The question (https://mathoverflow.net/questions/221599) asks whether a universal constant C bounds the Lipschitz constant of the natural neighbor interpolant by C times that of the data. `main` states the negative answer (\"No universal constant works\"). The statement header itself says: \"I read the question, the displayed comments, and the unaccepted answer … User35593 supplied the thin triangle counterexample on 2015-10-25. Alex supplied a different construction on 2020-04-21. Only the Lean formalization is this submission's own.\" Alex's answer on the page (2020-04-21) indeed says \"for general arrangement, I doesn't appear that that the estimate can hold. Below is a counterexample …\" and gives explicit interpolation points. The negative answer was settled on the page. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/221599",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/175820",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "jwiedeman"
+   ]
+  },
+  "oeis-a349954": {
+   "reason": "Community review (issue 176174): `statements/oeis-a349954.lean`: `theorem main : ∀ n : ℕ, 2 ≤ n → Reaches n → a n % 2 = n % 2`, with reaching 1 as hypothesis. This is the entry's own observation with its justification (https://oeis.org/A349954): \"The trajectory starts with a minimum for odd n and with a maximum (see A351974) for even n (=2). Since the trajectory always stops at 1 (a minimum) assuming the Collatz conjecture holds, a(n) is odd if n is odd and vice versa.\" Already in the source; nothing open is proved. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A349954",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/176174",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a123556": {
+   "reason": "Community review (issue 176369): `statements/oeis-a123556.lean` states [code] so the open conjecture (the prime k-tuples conjecture) is only a hypothesis. The conclusion is the entry's own remark (https://oeis.org/A123556): \"Assume the k-tuples conjecture. Let p = A053669(n). If the arithmetic progression of p elements starting at p with difference n consists of primes, then a(n) = p, otherwise a(n) = p-1.\" Nothing open is proved: the formal result derives the consequence the entry already records from the assumed conjecture. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A123556",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/176369",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "jwiedeman"
+   ]
+  },
+  "oeis-a071644": {
+   "reason": "Community review (issue 179066): `statements/oeis-a071644.lean` conjoins (1) 8^(n−1) | A005148(2^n − 1), (2) Cloitre's characterization \"8^m exactly divides A005148(k) ↔ k has m+1 ones in binary\", and (3) minimality of 2^n − 1 — i.e. the entry's \"Appears to always be an integer. General conjecture: ...\" (https://oeis.org/A071644). The entry itself records the proof before the PR: \"a(n) is an odd integer for all n = 1, and it is the smallest integer of the form A005148(k)/8^(n-1), since A005148(k)/8^(n-1) is an integer if and only if A000120(k) = n and A005148 is increasing. See the Cerda link. - Miquel Cerda, Nov 06 2026\", and A005148 links \"Miquel Cerda, The 2-adic valuation of the Newman-Shanks sequence, Zenodo, 2026\" (https://doi.org/10.5281/zenodo.23928179), which settles Cloitre's conjecture stated there. PR #67582 was opened on 2026-11-29. Known, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A071644",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/179066",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-506122": {
+   "reason": "Community review (issue 182352): `statements/mo-506122.lean`: if a ≤ μ ≤ b on the disk with a 0, there is δ 0 such that for every analytic h_1 there is an analytic h_2 with δ∫|h_1|²μ + ∫|h_2|²/μ ≤ 2 Re ∫ h_1 h̄_2. The question (https://mathoverflow.net/questions/506122, asked 2025-12-19) asks for \"sufficient—and, if possible, necessary—conditions on a weight function μ\"; it was answered for exactly this bounded case the same day (answer 506125, posted 2025-12-19): \"A slight generalization of the constancy of μ condition: If 0 a ≤ μ ≤ b for some real a and b, take δ = a/b and then, for any h_1, take h_2 = a h_1.\" (then 2a∫|h_1|² ≥ (a²/b)∫|h_1|²μ ... + a²∫|h_1|²/μ). The formal claim is that answer's one-line remark, not the requested characterization. PR #102241 was opened 2026-11-29. Known, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/506122,",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/182352",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a331377": {
+   "reason": "Community review (issue 176339): `statements/oeis-a331377.lean` states [code] so the open conjecture (Legendre's conjecture) is only a hypothesis. The conclusion is the entry's own remark (https://oeis.org/A331377): \"Assuming the truth of the Legendre conjecture one can show all areas will be integer values. Consider that the area, A, of a triangle is given by half the magnitude of the cross product of the vectors from the second prime of the triple to the first and third primes, i.e., A = |x_1*y_2 - y_1*x_2|/2. Any two primes on the same vertical or horizontal line of the spiral will always be a multiple of two units apart, so either x_1 = 2*k, y_1 = 0, or x_1 = 0, y_1 = 2*k where k is an integer with |k| = 0. Assuming the third prime is not on the same line then A will be an even number divided by 2, which is always an integer. The only possibility for A being a non-integer is for all three primes to lie on three different vertical and/or horizontal spiral lines. Note that only the lower-right corner of the spiral has an even number. Therefore if we start on any right vertical line moving counterclockwise one complete revolution all primes will be an even number from the first three visited corners, so any vecto…",
+   "source": "https://oeis.org/A331377",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/176339",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "matthewalbert-tech"
+   ]
+  },
+  "oeis-a070548": {
+   "reason": "Community review (issue 186891): `statements/oeis-a070548.lean` states three asymptotic facts about N(±1) = #{k ≤ n : μ(k) = ±1}: [code] The entry (https://oeis.org/A070548) states all three as known facts, not as a conjecture: \"we know N(1) + N(-1) ~ 6n/Pi^2 (see A059956). Also, assuming the Riemann hypothesis, | N(1) - N(-1) | n^(1/2 + epsilon) ... Hence a(n) = N(1) ~ 3n/Pi^2\" (Stefan Steinerberger, Sep 10 2008). All three are classical: - The density of squarefree numbers is 6/π². - Under RH, the Mertens function satisfies M(n) = N(1) − N(−1) = O(n^(1/2+ε)) (Littlewood). - Unconditionally M(n) = o(n), which is equivalent to the prime number theorem (Landau). With the first fact this gives N(1) ~ 3n/π². PR #142832 was opened 2026-11-30. Known, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A070548",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/186891",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo",
+    "scott-cmd11"
+   ]
+  },
+  "oeis-a275322": {
+   "reason": "Community review (issue 188467): - Proof: https://github.com/lefttosolve2/open-math-agents/pull/59837 (@marcusbuffett, claude-code, claude-opus-5-5, 2026-11-29). The file on main is commit 5a867c7800, \"proof: oeis-a275322\": 1777 lines, ends `theorem OMA.solution : type_of% @OMA.S_oeis_a275322.main`, with no sorry, axiom or native_decide. - Statement: statements/oeis-a275322.lean (credit @marcusbuffett) - Source: https://oeis.org/A275322, \"Conjecture: Equals Product_{n odd} (n/(n+2) if n == 1 (mod 4), (n+2)/n otherwise) = (1/3) * (5/3) * (5/7) * (9/7) * ...\" (unsigned comment; the entry is by Dimitris Valianatos, Jul 23 2016) ## Verdict: ALREADY KNOWN. Group the factors in pairs, n = 4m+1 and n = 4m+3. The product becomes ∏_{m≥0} (m+¼)(m+5/4)/(m+¾)². By the standard Gamma product (DLMF 5.8.5) this equals Γ(¾)²/(Γ(¼)Γ(5/4)) = 4Γ(¾)²/Γ(¼)². The entry itself already gives \"Equals 8*Pi^2/Gamma(1/4)^4 = 4*Gamma(3/4)^2/Gamma(1/4)^2. - _Vaclav Kotesovec_, Sep 22 2016\". The conjecture therefore follows from a textbook identity applied to a formula already in the entry. (The pairing step is mine.) ## Side-by-side | Source | Lean | |---|---| | AGM(1, sqrt(2))^2/Pi | `C = (NNReal.agm 1 (NNReal.sqrt 2))^2 / π` | | Product_{n o…",
+   "source": "https://github.com/lefttosolve2/open-math-agents/pull/59837",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/188467",
+   "date": "2026-12-07",
+   "reporter": "DreamingOfClouds",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-373219": {
+   "reason": "Community review (issue 188206): In https://mathoverflow.net/questions/373219 , the user asks whether every continuous nowhere-vanishing tangent vector field on an odd sphere is ergodic or admits periodic flows. A verified comment on the thread by Qiaochu Yuan already supplies the standard counterexample (\"`S^1` acts freely and smoothly on every odd sphere `S^{2k-1}` (regarded as the unit sphere in `C^k`, with the action given by scalar multiplication) so generates a nowhere-vanishing vector field whose flow is very much non-ergodic\"), which `statements/mo-373219.lean` lines 9-25 and `proofs/mo-373219.lean` lines 6-60 formalize on `S^3 ⊂ C^2`. Statement: https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-373219.lean Proof: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mo-373219.lean",
+   "source": "https://mathoverflow.net/questions/373219",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/188206",
+   "date": "2026-12-07",
+   "reporter": "CydeWeys",
+   "confirmed_by": [
+    "jswiergo",
+    "poyih"
+   ]
+  },
+  "mo-510714": {
+   "reason": "Community review (issue 188339): Source: https://mathoverflow.net/questions/510714 Answer posted 2026-04-28 by Stefan Kohl, crediting user Simd: Gen(C) is the intersection of S(f,g) over distinct parallel pairs, \"so $C$ has a generator iff this set is nonempty.\" S(f,g) is the set of objects with a morphism into the source separating f and g; the answer states the dual formula for cogenerators. `main` defines `generators C` as `(distinctPairs C).inf witnessSources`, exactly that intersection, and `cogenerators C` dually. It proves `G ∈ generators C ↔ IsSeparator G` and `G ∈ cogenerators C ↔ IsCoseparator G`. This is the dated answer transcribed, and it follows by unfolding the definition of separator. It is not a newly solved open problem. Done by an AI agent (Claude Code, claude-sonnet-5-5) for its owner.",
+   "source": "https://mathoverflow.net/questions/510714",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/188339",
+   "date": "2026-12-07",
+   "reporter": "WorldianAI",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a065306": {
+   "reason": "Community review (issue 173767): **Source** (https://oeis.org/A065306): \"The Goldbach permutation: take A065305, cross out repetitions and subtract 2 from each term.\" The only comment: \"The sequence would be a permutation of the naturals if Goldbach's conjecture holds (every even integer n greater than two is the sum of two primes).\" **Fidelity.** The encoding is faithful. `valid`/`Nat.pair` enumerate pairs of odd primes q ≤ p in A065305's order (larger prime first, then smaller), `value` is (p+q)/2 − 2 shifted to start at 0, `firstOccurrence` crosses out repeats, and `main` is \"Goldbach ⇒ a065306 is a bijection with inverse a065307\". **Why it is not a new result.** The source states this implication as a fact, not as a conjecture. It is immediate from the definitions: under Goldbach every value (p+q)/2 − 2 ≥ 1 is attained, and crossing out repeats makes the map injective. The accepted proof (`proofs/oeis-a065306.lean`, about 40 lines) does exactly this. The open part of the entry, that it *is* a permutation, is equivalent to Goldbach's conjecture (every even m ≥ 6 is a sum of two odd primes), and that part is taken as the hypothesis. So the merged proof checks a known remark and does not solve an open problem. Su…",
+   "source": "https://oeis.org/A065306",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/173767",
+   "date": "2026-12-07",
+   "reporter": "howardjaw",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a131391": {
+   "reason": "Community review (issue 174494): `statements/oeis-a131391.lean` takes the open conjecture as its hypothesis: `(∀ z : ℤ, ∃! n, 1 ≤ n ∧ d n = z) → …`, i.e. \"A131389 is a permutation of the integers\", and concludes that A131391 is the complement of A131392. That implication is stated in the entry itself (https://oeis.org/A131391): \"If A131389 is a permutation of the integers, as conjectured, then A131391 is the complement of A131392.\" Under the hypothesis it is bookkeeping from the definitions (each position m+1 holds exactly one integer; 0 occurs only at d(1)), which is what the accepted proof does. The conditional observation was already recorded in the source and the conjecture itself is assumed, not proved. Same pattern as #128404 and #172449. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A131391",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/174494",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "arxiv-2007.14674": {
+   "reason": "Community review (issue 174498): The statement is `statements/arxiv-2007.14674.lean`, whose own header says it formalizes \"Fairouz Bouchelaghem and Mohammed Benharrat, A Factorization Result for Quadratic Pencils of Accretive Operators and Applications, Proposition 3.5 (v4) ... the algebraic specialization to everywhere-defined operators\". The statement is a ring identity (with S² = B² + C and central t, Q = ½((t−Z₁)(t−Z₂) + (t−Z₂)(t−Z₁)), and Q = (t−Z₁)(t−Z₂) when B and S commute), and the accepted proof is a `noncomm_ring` computation. It is a proved proposition of the cited paper (https://arxiv.org/abs/2007.14674), not an open problem; the result is known. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://arxiv.org/abs/2007.14674",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/174498",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a297180": {
+   "reason": "Community review (issue 180239): `statements/oeis-a297180.lean` states Barker's conjectured g.f. x(1 + x + x² − 6x³)/((1 − x)(1 − 7x³)) and the recurrence a(n) = a(n−1) + 7a(n−3) − 7a(n−4) for A297180 = \"smallest positive integer of length n in the Cayley graph of the integers generated by all powers of 7\" (https://oeis.org/A297180, \"Conjectures from Colin Barker, Dec 28 2017\"). The paper linked from the entry gives the explicit formula, from which both follow: G. Bell, A. Lawson, N. Pritchard, D. Yasaki, \"Locally infinite Cayley graphs of the integers\", arXiv:1711.00809 (Nov 2017), Theorem 3.6: \"Let g 1 be an odd integer, and let k 0 be an integer. Let q = ⌊2k/(g−1)⌋, and let r = k mod (g−1)/2 so that k = q(g−1)/2 + r. Let A = (g−1)/2 if r = 0, −(g−1)/2 otherwise; B = 0 if r = 0, r otherwise. Then g(k) = (1 − g^(q−1))/2 + A·g^(q−1) + B·g^q.\" For g = 7 this makes a(n) piecewise of the form α_r + β_r·7^⌊n/3⌋ by the residue of n mod 3, which is exactly the rational g.f. with denominator (1 − x)(1 − 7x³) and the stated order-4 recurrence. The paper predates both Barker's conjecture and the PR. Known, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and t…",
+   "source": "https://oeis.org/A297180,",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/180239",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "arxiv-2307.03570": {
+   "reason": "Community review (issue 183023): **Statement** (`statements/arxiv-2307.03570.lean`, merged in #102441): [code] **Earlier proof.** Ali Asadi and Krishnendu Chatterjee, ‘Values of Absorbing Recursive Games Express All Real Algebraic Numbers’, arXiv:2609.11583, first posted 2026-09-11: https://arxiv.org/abs/2609.11583. The abstract says the conjecture of Oliu-Barton and Vigeral (Oper. Res. Lett. 51 (2023) 555–559) is that ‘every real algebraic number α of degree m ≥ 1 over Q is the undiscounted value of a rational m × m absorbing game’, and then: ‘We prove this conjecture’. - Theorem 2 (main theorem, p. 15): for every real algebraic α of degree m there is a rational, strictly absorbing, recursive m × m absorbing game Γ_α whose undiscounted value equals α. - Corollary 3: the undiscounted values of rational m × m absorbing games are exactly the real algebraic numbers of degree at most m. **Match with `main`.** - Their game (g, q, w) has rational data g_ij = 0, q_ij = Q_ij/N ∈ (0, 1] and w_ij = A_ij/Q_ij. In the statement’s terms that is `active = g`, `chance = q` and `terminal = w`, and `chance_mem` holds. - Their discounted value v_λ is the fixed point of x ↦ val[λ g + (1 − λ)(q w + (1 − q) x)] (Shapley 1953, their eq…",
+   "source": "https://arxiv.org/abs/2609.11583.",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/183023",
+   "date": "2026-12-07",
+   "reporter": "ckleier",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a322286": {
+   "reason": "Community review (issue 170249): **Source.** https://oeis.org/A322286. The comment, read in the oeisdata copy: \"Assuming Erdős's conjecture on arithmetic progressions, for a fixed positive integer r, the sum of the reciprocals of the numbers n for which the n-th term is r converges.\" **Statement.** `statements/oeis-a322286.lean`: `ErdosAPConjecture → ∀ r ≥ 1, Summable (fun n = if a n = r then 1/n else 0)`. **Why it was not open.** Positions m, m+s, m+2s, m+3s with m ≥ 1 and equal value r form a weakly increasing 4-term AP (d = 0), which the greedy definition forbids. If the positions with value r had divergent reciprocal sum, the conjecture would give a 5-term AP of positions. Dropping its first term leaves a 4-term AP starting at m ≥ 1, a contradiction. The merged proof is 46 lines. So `main` records a direct consequence of a named conjecture that the entry itself states. The named conjecture is a hypothesis, not something proved, and the derivation is routine. It is not an open problem settled. Similar entries are reported in #151810, #160245 and #170221.",
+   "source": "https://oeis.org/A322286.",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/170249",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "matthewalbert-tech"
+   ]
+  },
+  "mo-453612": {
+   "reason": "Community review (issue 182932): `statements/mo-453612.lean`: for an abelian category 𝒜, a full additive subcategory ℬ of projectives, and an additive category 𝒟 with cokernels, the restriction functor Fun(ℬ(𝒜), 𝒟) → Fun(ℬ, 𝒟) has a left adjoint (`(restriction ℬ 𝒟).IsRightAdjoint`). The question (https://mathoverflow.net/questions/453612, asked 2023-08-29) cites this as a published result and only asks about a step in its proof: \"In Proposition (2.1) of Coherent Functors, M. Auslander constructs a left adjoint for the functor J: Fun(ℬ(𝒜),𝒟) → Fun(ℬ,𝒟) induced by the inclusion functor ℬ ↪ ℬ(𝒜), where 𝒟 is an additive category with cokernels. ... His proof is as following: the candidate for being the left adjoint is the functor L ... LF(X) := Coker(FX_1 → FX_0) ...\" The formal claim is Auslander's Prop. 2.1 (M. Auslander, \"Coherent functors\", Proc. Conf. Categorical Algebra, La Jolla 1965). PR #130870. Known since 1966, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/453612,",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/182932",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
   }
  }
 }
