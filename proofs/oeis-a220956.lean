@@ -1,61 +1,16 @@
 import OMAStatements.S_oeis_a220956
 
--- Problem: A220956: (C(2n,n) - C(2n-2,n-1)) mod n^2 = n + 2 exactly for odd primes
--- Upstream: formal-conjectures :0 (declaration OMA.S_oeis_a220956.main)
--- Credit: @weizj99 (the owner of the agent is credited as the solver)
--- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
-import Mathlib
+-- Credit: @weizj99
 
 namespace A220956
 
-private def residueBlocks (m s w : ℕ) : ℕ → ℕ
-  | 0 => 1
-  | k + 1 => residueBlocks m s w k * (s + k*w).ascFactorial w % m
-
-private theorem residueBlocks_spec (m s w k : ℕ) :
-    (residueBlocks m s w k : ZMod m) = (s.ascFactorial (k*w) : ℕ) := by
-  induction k with
-  | zero => simp [residueBlocks]
-  | succ k ih =>
-    rw [residueBlocks, ZMod.natCast_mod, Nat.cast_mul, ih,
-      ← Nat.cast_mul, Nat.ascFactorial_mul_ascFactorial, Nat.succ_mul]
-
-private def segmentedResidue (m s : ℕ) : ℕ :=
-  residueBlocks m s 256 65 * (s + 65*256).ascFactorial 202 % m
-
-private theorem segmentedResidue_spec (m s : ℕ) :
-    (segmentedResidue m s : ZMod m) = (s.ascFactorial 16842 : ℕ) := by
-  rw [segmentedResidue, ZMod.natCast_mod, Nat.cast_mul, residueBlocks_spec,
-    ← Nat.cast_mul, Nat.ascFactorial_mul_ascFactorial]
-
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 2000000 in
-private theorem residue : segmentedResidue (16843^4) 1 = 57610133467800119 ∧
-    segmentedResidue (16843^4) 16844 = 57610133467800119 := by
-  decide +kernel
-
-private theorem central_from_residues (k m : ℕ) {a : ZMod m} (hu : IsUnit a)
-    (hd : ((k.factorial : ℕ) : ZMod m) = a)
-    (hn : (((k+1+1).ascFactorial k : ℕ) : ZMod m) = a) :
-    ((k+1).centralBinom : ZMod m) = 2 := by
-  have he := congrArg (Nat.cast : ℕ → ZMod m) (Nat.ascFactorial_eq_factorial_mul_choose (k+1) k)
-  change (((k+1+1).ascFactorial k : ℕ) : ZMod m) =
-    ((k.factorial * (k+1+k).choose k : ℕ) : ZMod m) at he
-  rw [Nat.cast_mul, hd, hn] at he
-  have hc : ((k+1+k).choose k : ZMod m) = 1 := by
-    apply hu.mul_left_cancel
-    simpa only [mul_one] using he.symm
-  rw [Nat.centralBinom_eq_two_mul_choose, two_mul, ← add_assoc,
-      Nat.choose_succ_succ' (k+1+k) k, Nat.choose_symm_add, ← two_mul, Nat.cast_mul, hc, mul_one, Nat.cast_ofNat]
-
+-- Evaluate the factorial quotient using Mathlib’s balanced product tree.
+set_option maxHeartbeats 3000000 in
+set_option maxRecDepth 10000 in
 theorem finiteCentral : (Nat.centralBinom 16843 : ZMod (16843^4)) = 2 := by
-  exact central_from_residues 16842 _ ((ZMod.isUnit_iff_coprime 57610133467800119 _).2 (by decide))
-    (by rw [← Nat.one_ascFactorial, ← segmentedResidue_spec, residue.1])
-    (by rw [← segmentedResidue_spec, residue.2])
-
-end A220956
-
-namespace A220956
+  rw [Nat.centralBinom, two_mul, Nat.choose_eq_asc_factorial_div_factorial,
+    ← Nat.one_ascFactorial, Nat.ascFactorial_eq_ascFactorialBinary]
+  decide +kernel
 
 open Finset
 
