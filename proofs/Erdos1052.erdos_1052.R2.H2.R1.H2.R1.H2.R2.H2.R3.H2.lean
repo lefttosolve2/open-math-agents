@@ -32,7 +32,9 @@ lemma card_mod3 (P : Finset ℕ) (e : ℕ → ℕ) :
   split_ifs with h
   · exact (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_three (by omega)).1 ((mod3 p (e p)).1 h)
   · exact Nat.zero_le _
+
 open Finset
+
 end T3
 
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R1_H2_R1_H2_R2_H2_R3.H2 := by
