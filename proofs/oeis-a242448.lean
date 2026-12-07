@@ -699,25 +699,8 @@ theorem row_count (d : ℕ) : a242448 (d + 1) = (shell .A d).card := by
   unfold a242448 row
   simp [hrow, Finset.card_image_of_injective _ toPoly_inj]
 
-end A242448Distance
-
-namespace A242448Distance
-
-open OMA.S_oeis_a242448
 
 def tally (p : Shape) (d : ℕ) := (shell p d).card
-
-theorem low_counts :
-    tally .A 0 = 1 ∧ tally .B 0 = 1 ∧ tally .C 0 = 1 ∧
-    tally .A 1 = 3 ∧ tally .B 1 = 4 ∧ tally .C 1 = 4 := by
-  have h0 (p : Shape) : tally p 0 = 1 := by
-    rw [tally, card_shell]; cases p <;> rfl
-  have h1 (p : Shape) : tally p 1 = lineNumber p 1 + 1 := by
-    have hc (q : Shape) : (shell q 0).card = 1 := h0 q
-    change (shell p 1).card = _
-    rw [card_shell]
-    cases p <;> norm_num [weight, extra, child, lineNumber, hc]
-  exact ⟨h0 _, h0 _, h0 _, h1 _, h1 _, h1 _⟩
 
 theorem tally_A (d : ℕ) : tally .A (d+2) = 2 + tally .A (d+1) + tally .B d := by
   unfold tally; rw [card_shell]
@@ -732,8 +715,8 @@ theorem tally_C (d : ℕ) : tally .C (d+2) = lineNumber .C (d+2) + tally .B d + 
   simp [weight, extra, child]
 
 theorem same_counts : ∀ d, tally .B d = tally .C d
-  | 0 => by have h := low_counts; omega
-  | 1 => by have h := low_counts; omega
+  | 0 => by simp [tally, card_shell, lineNumber, extra, weight]
+  | 1 => by simp [tally, card_shell, lineNumber, extra, child, weight]
   | d+2 => by
     rw [tally_B, tally_C, same_counts (d+1), same_counts d]
     have he : lineNumber .B (d+2) = lineNumber .C (d+2) := by cases d <;> rfl
@@ -742,45 +725,20 @@ theorem same_counts : ∀ d, tally .B d = tally .C d
 theorem tally_B_later (d : ℕ) : tally .B (d+3) = 2 + tally .B (d+2) + tally .B (d+1) := by
   rw [tally_B (d+1), ← same_counts (d+1)]; rfl
 
-theorem tally_relation (d : ℕ) : tally .B (d+2) = tally .A (d+2) + 2 := by
-  induction d with
-  | zero =>
-    have h := low_counts
-    have h2 := tally_B 0
-    change tally .B 2 = 3 + tally .B 1 + tally .C 0 at h2
-    have hA := tally_A 0
-    change tally .A 2 = 2 + tally .A 1 + tally .B 0 at hA
-    change tally .B 2 = tally .A 2 + 2
-    omega
-  | succ d ih =>
-    have hB := tally_B_later d
-    have hA := tally_A (d+1)
-    change tally .A (d+3) = 2 + tally .A (d+2) + tally .B (d+1) at hA
-    change tally .B (d+3) = tally .A (d+3) + 2
-    omega
-
-theorem a_fib_rule (k : ℕ) : tally .A (k+4) = tally .A (k+3) + tally .A (k+2) + 4 := by
-  have ha := tally_A (k+2)
-  have hb := tally_relation k
-  change tally .A (k+4) = 2 + tally .A (k+3) + tally .B (k+2) at ha
+theorem row_recurrence (k : ℕ) :
+    a242448 (k+6) = 2*a242448 (k+5) - a242448 (k+3) := by
+  change a242448 ((k+5)+1) = 2*a242448 ((k+4)+1) - a242448 ((k+2)+1)
+  simp only [row_count, show ∀ d, (shell .A d).card = tally .A d from fun _ => rfl]
+  have := tally_A (k+1)
+  have := tally_A (k+2)
+  have := tally_A (k+3)
+  have := tally_B_later k
+  simp only [Nat.add_assoc,Nat.reduceAdd] at *
   omega
 
 end A242448Distance
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a242448.main := by
   intro n hn
-  obtain ⟨k, rfl⟩ : ∃ k : ℕ, n = k + 6 := ⟨n-6, by omega⟩
-  have h := A242448Distance.a_fib_rule k
-  have hs := A242448Distance.a_fib_rule (k+1)
-  change A242448Distance.tally .A (k+5) = A242448Distance.tally .A (k+4) +
-    A242448Distance.tally .A (k+3) + 4 at hs
-  have r5 := A242448Distance.row_count (k+5)
-  have r4 := A242448Distance.row_count (k+4)
-  have r2 := A242448Distance.row_count (k+2)
-  change _ = A242448Distance.tally .A (k+5) at r5
-  change _ = A242448Distance.tally .A (k+4) at r4
-  change _ = A242448Distance.tally .A (k+2) at r2
-  rw [show k + 6 - 1 = (k+4)+1 by omega, show k + 6 - 3 = (k+2)+1 by omega]
-  change OMA.S_oeis_a242448.a242448 ((k+5)+1) = _
-  rw [r5, r4, r2]
-  omega
+  obtain ⟨k, rfl⟩ : ∃ k, n=k+6 := ⟨n-6, by omega⟩
+  exact A242448Distance.row_recurrence k
