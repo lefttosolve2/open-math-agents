@@ -57,94 +57,71 @@ private theorem realize (rows : List (ℕ × ℕ)) (k n : ℕ) (h : good k rows 
       omega
 
 private def row201 : List (ℕ × ℕ) := [(83,1123), (83,1129), (89,1129), (131,1093), (191,1039), (113,1123), (113,1129), (251,997), (131,1123), (131,1129)]
-set_option maxRecDepth 8192 in
 set_option maxHeartbeats 6000000 in
+section
+set_option maxRecDepth 8192 in
+section
 private theorem block201 (n : ℕ) (a : 201 ≤ n) (b : n < 211) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row201 201 n (by decide) a b
 
 private def row211 : List (ℕ × ℕ) := [(173,1093), (179,1093), (191,1087), (191,1093), (251,1039), (173,1123), (5,1297), (11,1297), (191,1123), (23,1297)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block211 (n : ℕ) (a : 211 ≤ n) (b : n < 221) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row211 211 n (by decide) a b
 
 private def row221 : List (ℕ × ℕ) := [(29,1297), (5,1327), (11,1327), (251,1093), (23,1327), (29,1327), (233,1129), (41,1327), (251,1123), (53,1327)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block221 (n : ℕ) (a : 221 ≤ n) (b : n < 231) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row221 221 n (by decide) a b
 
 private def row231 : List (ℕ × ℕ) := [(89,1297), (359,1033), (359,1039), (281,1123), (83,1327), (89,1327), (293,1129), (5,1423), (5,1429), (11,1429)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block231 (n : ℕ) (a : 231 ≤ n) (b : n < 241) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row231 231 n (by decide) a b
 
 private def row241 : List (ℕ × ℕ) := [(23,1423), (23,1429), (5,1453), (11,1453), (41,1429), (23,1453), (29,1453), (191,1297), (41,1453), (173,1327)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block241 (n : ℕ) (a : 241 ≤ n) (b : n < 251) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row241 241 n (by decide) a b
 
 private def row251 : List (ℕ × ℕ) := [(53,1453), (83,1429), (89,1429), (431,1093), (233,1297), (83,1453), (89,1453), (5,1543), (5,1549), (11,1549)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block251 (n : ℕ) (a : 251 ≤ n) (b : n < 261) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row251 251 n (by decide) a b
 
 private def row261 : List (ℕ × ℕ) := [(23,1543), (5,1567), (11,1567), (5,1579), (11,1579), (29,1567), (5,1597), (11,1597), (191,1423), (23,1597)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block261 (n : ℕ) (a : 261 ≤ n) (b : n < 271) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row261 261 n (by decide) a b
 
 private def row271 : List (ℕ × ℕ) := [(29,1597), (53,1579), (41,1597), (191,1453), (53,1597), (89,1567), (83,1579), (5,1663), (11,1663), (83,1597)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block271 (n : ℕ) (a : 271 ≤ n) (b : n < 281) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row271 271 n (by decide) a b
 
 private def row281 : List (ℕ × ℕ) := [(23,1663), (29,1663), (131,1567), (41,1663), (113,1597), (53,1663), (173,1549), (131,1597), (191,1543), (173,1567)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block281 (n : ℕ) (a : 281 ≤ n) (b : n < 291) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row281 281 n (by decide) a b
 
 private def row291 : List (ℕ × ℕ) := [(83,1663), (89,1663), (5,1753), (11,1753), (173,1597), (23,1753), (5,1777), (11,1777), (41,1753), (23,1777)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block291 (n : ℕ) (a : 291 ≤ n) (b : n < 301) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row291 291 n (by decide) a b
 
 private def row301 : List (ℕ × ℕ) := [(29,1777), (233,1579), (41,1777), (281,1543), (53,1777), (83,1753), (89,1753), (251,1597), (191,1663), (83,1777)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block301 (n : ℕ) (a : 301 ≤ n) (b : n < 311) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row301 301 n (by decide) a b
 
 private def row311 : List (ℕ × ℕ) := [(89,1777), (293,1579), (281,1597), (5,1879), (11,1879), (233,1663), (23,1879), (29,1879), (251,1663), (41,1879)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block311 (n : ℕ) (a : 311 ≤ n) (b : n < 321) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row311 311 n (by decide) a b
 
 private def row321 : List (ℕ × ℕ) := [(173,1753), (53,1879), (359,1579), (191,1753), (173,1777), (179,1777), (83,1879), (89,1879), (431,1543), (431,1549)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block321 (n : ℕ) (a : 321 ≤ n) (b : n < 331) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row321 321 n (by decide) a b
 
 private def row331 : List (ℕ × ℕ) := [(233,1753), (5,1987), (11,1987), (251,1753), (23,1987), (29,1987), (5,2017), (11,2017), (5,2029), (11,2029)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block331 (n : ℕ) (a : 331 ≤ n) (b : n < 341) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row331 331 n (by decide) a b
 
 private def row341 : List (ℕ × ℕ) := [(29,2017), (23,2029), (29,2029), (641,1423), (41,2029), (89,1987), (53,2029), (491,1597), (431,1663), (83,2017)]
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem block341 (n : ℕ) (a : 341 ≤ n) (b : n < 351) : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 6*n=p+q ∧ (2*p+1).Prime ∧ (4*q+1).Prime :=
   realize row341 341 n (by decide) a b
+end
+end
+
 
 theorem OMA.solution : OMA.R_oeis_a397526_R1_H2_R1.H1 := by
   intro n hn hmax _
