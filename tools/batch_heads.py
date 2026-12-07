@@ -30,6 +30,7 @@ import os
 import re
 import subprocess
 import sys
+import time
 
 OID = re.compile(r"[0-9a-f]{40}")
 FILE = re.compile(r"(?:proofs|reductions|statements)/[A-Za-z0-9_.'-]+\.lean")
@@ -178,7 +179,9 @@ def list_open(refs_path, repo, pages=int(os.environ.get("HEAD_LIST_PAGES", "80")
     owner, name = repo.split("/", 1)
     query = ("query($owner: String!, $name: String!, $cursor: String) { repository(owner: $owner, name: $name) {"
              " pullRequests(states: OPEN, first: 100, after: $cursor, orderBy: {field: CREATED_AT, direction: DESC}) {"
-             " pageInfo { hasNextPage endCursor } nodes { number headRefOid baseRefName } } } }")
+             " pageInfo { hasNextPage endCursor } nodes { number headRefOid baseRefName title } } } }")
+    skip_out = os.environ.get("BATCH_SKIP_OUT")
+    skip = open(skip_out, "w", encoding="utf-8") if skip_out else None
     cursor, quiet = None, 0
     for _ in range(pages):
         args = ["gh", "api", "graphql", "-f", f"query={query}", "-f", f"owner={owner}", "-f", f"name={name}"]
@@ -201,6 +204,11 @@ def list_open(refs_path, repo, pages=int(os.environ.get("HEAD_LIST_PAGES", "80")
                 continue
             pr = str(node.get("number"))
             head = node.get("headRefOid")
+            # batch-pr owns "[batch]" pull requests; batch-check must not answer them too.
+            if (node.get("title") or "").lstrip().lower().startswith("[batch]"):
+                if skip and head and node.get("baseRefName") == "main":
+                    print(f"{pr}\t{head}\t{int(time.time())}", file=skip)
+                continue
             # the listing and the refs must name the same head; a merge ref (even a stale one) leaves today's path
             if node.get("baseRefName") == "main" and pr not in merges and head and heads.get(pr) == head:
                 print(pr, head)
@@ -209,6 +217,8 @@ def list_open(refs_path, repo, pages=int(os.environ.get("HEAD_LIST_PAGES", "80")
         if quiet >= 3 or not page["pageInfo"]["hasNextPage"]:
             break
         cursor = page["pageInfo"]["endCursor"]
+    if skip:
+        skip.close()
 
 
 def blob_at(repo, commit, path):
