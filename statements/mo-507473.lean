@@ -39,8 +39,7 @@ def unitaryConjSetoid (n k : ℕ) : Setoid (A_nk n k) where
     { refl := fun x => ⟨1, fun i => by simp⟩
       symm := fun {x y} ⟨u, hu⟩ =>
         ⟨star u, fun i => by
-          have h1 : (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) = 1 := by
-            exact u.2.1
+          have h1 : (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.1
           calc
             x.1 i = 1 * x.1 i * 1 := by simp
             _ = ((star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ)) * x.1 i *
@@ -66,7 +65,7 @@ def unitaryConjSetoid (n k : ℕ) : Setoid (A_nk n k) where
           simp [mul_assoc]⟩ }
 
 /-- The quotient space `A(n, k) / U(n)` equipped with the quotient topology. -/
-abbrev QuotientSpace (n k : ℕ) : Type :=
+noncomputable abbrev QuotientSpace (n k : ℕ) : Type :=
   Quotient (unitaryConjSetoid n k)
 
 instance instTopologicalSpaceQuotientSpace (n k : ℕ) : TopologicalSpace (QuotientSpace n k) :=
