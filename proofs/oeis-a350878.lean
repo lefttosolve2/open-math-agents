@@ -1,8 +1,8 @@
 import OMAStatements.S_oeis_a350878
+open Finset
 
 -- Problem: A350878: Integers m that divide the sum of values d*p < m, where d is a divisor of m, p is a prime, and d*p does not divide m.
 -- Upstream: formal-conjectures statements/oeis-a350878.lean:0 (declaration OMA.S_oeis_a350878.main)
--- Credit: @agchua (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 -- Proof idea: m = 1..5 by computation (only m = 5 gives the sum m). For m ≥ 6 the sum exceeds m.
 -- Bertrand gives a prime q with m/2 < q < m (q < m when m is not prime); q does not divide m, so
@@ -23,23 +23,23 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a350878.main := by
       omega
     interval_cases j <;> omega
   have inner_ge : ∀ m d p : ℕ, 1 ≤ d → p.Prime → d * p < m → ¬ d * p ∣ m →
-      d * p ≤ ∑ q ∈ (Finset.range m).filter (fun q => q.Prime ∧ d * q < m ∧ ¬ d * q ∣ m),
+      d * p ≤ ∑ q ∈ (range m).filter (fun q => q.Prime ∧ d * q < m ∧ ¬ d * q ∣ m),
         d * q := by
     intro m d p hd hp hlt hnd
     have hpd : p ≤ d * p := Nat.le_mul_of_pos_left p (by omega)
     have hpm : p < m := lt_of_le_of_lt hpd hlt
-    exact Finset.single_le_sum (f := fun q => d * q) (fun _ _ => Nat.zero_le _)
-      (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hpm, hp, hlt, hnd⟩)
+    exact single_le_sum (f := fun q => d * q) (fun _ _ => Nat.zero_le _)
+      (mem_filter.2 ⟨mem_range.2 hpm, hp, hlt, hnd⟩)
   have two_terms : ∀ m s : ℕ, m ≠ 0 → s ∣ m → s ≠ 1 →
-      (∑ q ∈ (Finset.range m).filter (fun q => q.Prime ∧ 1 * q < m ∧ ¬ 1 * q ∣ m), 1 * q) +
-      (∑ q ∈ (Finset.range m).filter (fun q => q.Prime ∧ s * q < m ∧ ¬ s * q ∣ m), s * q)
+      (∑ q ∈ (range m).filter (fun q => q.Prime ∧ 1 * q < m ∧ ¬ 1 * q ∣ m), 1 * q) +
+      (∑ q ∈ (range m).filter (fun q => q.Prime ∧ s * q < m ∧ ¬ s * q ∣ m), s * q)
         ≤ sumDP m := by
     intro m s hm hs hs1
-    have hsub : ({1, s} : Finset ℕ) ⊆ m.divisors := by simp [Finset.insert_subset_iff, Nat.mem_divisors, hm, hs]
-    have h1 := Finset.sum_le_sum_of_subset (f := fun d =>
-      ∑ q ∈ (Finset.range m).filter (fun q => q.Prime ∧ d * q < m ∧ ¬ d * q ∣ m), d * q) hsub
-    rwa [Finset.sum_pair (Ne.symm hs1)] at h1
-  have Pge : ∀ x : ℕ, 5 ≤ x → x + 2 ≤ ∑ q ∈ (Finset.range (x + 1)).filter Nat.Prime, q := by
+    have hsub : ({1, s} : Finset ℕ) ⊆ m.divisors := by simp [insert_subset_iff, Nat.mem_divisors, hm, hs]
+    have h1 := sum_le_sum_of_subset (f := fun d =>
+      ∑ q ∈ (range m).filter (fun q => q.Prime ∧ d * q < m ∧ ¬ d * q ∣ m), d * q) hsub
+    rwa [sum_pair (Ne.symm hs1)] at h1
+  have Pge : ∀ x : ℕ, 5 ≤ x → x + 2 ≤ ∑ q ∈ (range (x + 1)).filter Nat.Prime, q := by
     intro x
     induction x using Nat.strong_induction_on with
     | h x ih =>
@@ -48,17 +48,17 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a350878.main := by
       · interval_cases x <;> decide
       · obtain ⟨q, hq, hq1, hq2⟩ := Nat.exists_prime_lt_and_le_two_mul (x / 2) (by omega)
         have ih' := ih (x / 2) (by omega) (by omega)
-        have hnot : q ∉ (Finset.range (x / 2 + 1)).filter Nat.Prime := by
+        have hnot : q ∉ (range (x / 2 + 1)).filter Nat.Prime := by
           intro h
-          rw [Finset.mem_filter, Finset.mem_range] at h
+          rw [mem_filter, mem_range] at h
           exact absurd h.1 (by omega)
-        have hsub : insert q ((Finset.range (x / 2 + 1)).filter Nat.Prime) ⊆
-            (Finset.range (x + 1)).filter Nat.Prime := by
+        have hsub : insert q ((range (x / 2 + 1)).filter Nat.Prime) ⊆
+            (range (x + 1)).filter Nat.Prime := by
           intro y hy
-          simp only [Finset.mem_insert, Finset.mem_filter, Finset.mem_range] at hy ⊢
+          simp only [mem_insert, mem_filter, mem_range] at hy ⊢
           rcases hy with rfl | ⟨a, b⟩ <;> exact ⟨by omega, by assumption⟩
-        have h := Finset.sum_le_sum_of_subset (f := fun y => y) hsub
-        rw [Finset.sum_insert hnot] at h
+        have h := sum_le_sum_of_subset (f := fun y => y) hsub
+        rw [sum_insert hnot] at h
         omega
   intro m hm
   by_cases h6 : m ≤ 5
@@ -74,16 +74,16 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a350878.main := by
         have hP := Pge (m - 1) (by omega)
         have hrange : m - 1 + 1 = m := by omega
         rw [hrange] at hP
-        have hle : ∑ r ∈ (Finset.range m).filter (fun q => q.Prime ∧ 1 * q < m ∧ ¬ 1 * q ∣ m),
-            1 * r ≤ sumDP m := Finset.single_le_sum (f := fun d => ∑ p ∈ (Finset.range m).filter
+        have hle : ∑ r ∈ (range m).filter (fun q => q.Prime ∧ 1 * q < m ∧ ¬ 1 * q ∣ m),
+            1 * r ≤ sumDP m := single_le_sum (f := fun d => ∑ p ∈ (range m).filter
             (fun p => p.Prime ∧ d * p < m ∧ ¬ d * p ∣ m), d * p) (fun _ _ => Nat.zero_le _)
-            (Nat.mem_divisors.mpr ⟨one_dvd m, by omega⟩ : 1 ∈ m.divisors)
-        have hin : ∑ r ∈ (Finset.range m).filter Nat.Prime, r =
-            ∑ r ∈ (Finset.range m).filter (fun q => q.Prime ∧ 1 * q < m ∧ ¬ 1 * q ∣ m), 1 * r := by
-          refine Finset.sum_congr (Finset.filter_congr fun r hr => ?_) fun _ _ => by simp
-          rw [Finset.mem_range] at hr
+            (Nat.mem_divisors.2 ⟨one_dvd m, by omega⟩ : 1 ∈ m.divisors)
+        have hin : ∑ r ∈ (range m).filter Nat.Prime, r =
+            ∑ r ∈ (range m).filter (fun q => q.Prime ∧ 1 * q < m ∧ ¬ 1 * q ∣ m), 1 * r := by
+          refine sum_congr (filter_congr fun r hr => ?_) fun _ _ => by simp
+          rw [mem_range] at hr
           exact ⟨fun h => ⟨h, by omega, fun d => by
-            have := (Nat.prime_dvd_prime_iff_eq h hpr).mp (by simpa using d)
+            have := (Nat.prime_dvd_prime_iff_eq h hpr).1 (by simpa using d)
             omega⟩, fun h => h.1⟩
         omega
       · have hqm : q < m := by

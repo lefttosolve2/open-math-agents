@@ -1,6 +1,6 @@
 import OMAReductions.R_CollatzConjecture_collatz_conjecture_R3_H1_R3_H1_R1
+open Finset
 
--- Credit: @Oceanswave
 
 /-!
 # Proof of `CollatzConjecture.collatz_conjecture.R3.H1.R3.H1.R1.H1`
@@ -39,7 +39,7 @@ theorem OMA.solution : OMA.R_CollatzConjecture_collatz_conjecture_R3_H1_R3_H1_R1
   obtain ⟨r, hr⟩ : ∃ r : ℕ, m = r + 2 := ⟨m - 2, by omega⟩
   have hr_ge : k₀ ≤ r := by omega
   have hr1_ge : k₀ ≤ r + 1 := by omega
-  let S : Finset ℕ := (Finset.range X).filter
+  let S : Finset ℕ := (range X).filter
     (fun n => ∃ t : ℕ, CollatzConjecture.collatzStep^[t] n = 1)
   let A : Finset ℕ := (Finset.Ico (2 ^ (r + 1)) (2 ^ (r + 2))).filter
     (fun n => Odd n ∧ ∃ t : ℕ, CollatzConjecture.collatzStep^[t] n = 1)
@@ -51,21 +51,21 @@ theorem OMA.solution : OMA.R_CollatzConjecture_collatz_conjecture_R3_H1_R3_H1_R1
     rw [← Set.ncard_coe_finset]
     congr 1
     ext n
-    simp only [A, Finset.mem_coe, Finset.mem_filter, Finset.mem_Ico]
+    simp only [A, mem_coe, mem_filter, mem_Ico]
     exact ⟨fun ⟨h1, h2, h3, h4⟩ => ⟨⟨h1, h2⟩, h3, h4⟩, fun ⟨⟨h1, h2⟩, h3, h4⟩ => ⟨h1, h2, h3, h4⟩⟩
   have hB_card : ({n : ℕ | 2 ^ r ≤ n ∧ n < 2 ^ (r + 1) ∧ Odd n ∧
       ∃ t : ℕ, CollatzConjecture.collatzStep^[t] n = 1} : Set ℕ).ncard = B.card := by
     rw [← Set.ncard_coe_finset]
     congr 1
     ext n
-    simp only [B, Finset.mem_coe, Finset.mem_filter, Finset.mem_Ico]
+    simp only [B, mem_coe, mem_filter, mem_Ico]
     exact ⟨fun ⟨h1, h2, h3, h4⟩ => ⟨⟨h1, h2⟩, h3, h4⟩, fun ⟨⟨h1, h2⟩, h3, h4⟩ => ⟨h1, h2, h3, h4⟩⟩
   have hS_card : ({n : ℕ | n < X ∧
       ∃ t : ℕ, CollatzConjecture.collatzStep^[t] n = 1} : Set ℕ).ncard = S.card := by
     rw [← Set.ncard_coe_finset]
     congr 1
     ext n
-    simp only [S, Finset.mem_coe, Finset.mem_filter, Finset.mem_range]
+    simp only [S, mem_coe, mem_filter, mem_range]
     exact Iff.rfl
   have hA_bound : 2 ^ (r + 1) ≤ c * A.card := by
     rw [← hA_card]
@@ -74,55 +74,55 @@ theorem OMA.solution : OMA.R_CollatzConjecture_collatz_conjecture_R3_H1_R3_H1_R1
     rw [← hB_card]
     exact hdyad r hr_ge
   have hC_card : C.card = B.card :=
-    Finset.card_image_of_injective B (fun a b hab => by omega)
+    card_image_of_injective B (fun a b hab => by omega)
   have hA_sub : A ⊆ S := by
     intro n hn
-    simp only [A, Finset.mem_filter, Finset.mem_Ico] at hn
-    simp only [S, Finset.mem_filter, Finset.mem_range]
+    simp only [A, mem_filter, mem_Ico] at hn
+    simp only [S, mem_filter, mem_range]
     exact ⟨lt_of_lt_of_le hn.1.2 (hr ▸ hlo), hn.2.2⟩
   have hB_sub : B ⊆ S := by
     intro n hn
-    simp only [B, Finset.mem_filter, Finset.mem_Ico] at hn
-    simp only [S, Finset.mem_filter, Finset.mem_range]
+    simp only [B, mem_filter, mem_Ico] at hn
+    simp only [S, mem_filter, mem_range]
     have hpow : 2 ^ (r + 1) ≤ 2 ^ (r + 2) := Nat.pow_le_pow_right (by omega) (by omega)
     exact ⟨lt_of_lt_of_le hn.1.2 (hpow.trans (hr ▸ hlo)), hn.2.2⟩
   have hC_sub : C ⊆ S := by
     intro n hn
-    simp only [C, Finset.mem_image] at hn
+    simp only [C, mem_image] at hn
     obtain ⟨b, hbB, rfl⟩ := hn
-    simp only [B, Finset.mem_filter, Finset.mem_Ico] at hbB
-    simp only [S, Finset.mem_filter, Finset.mem_range]
+    simp only [B, mem_filter, mem_Ico] at hbB
+    simp only [S, mem_filter, mem_range]
     have hlt : 2 * b < 2 ^ (r + 2) := by
       have : 2 ^ (r + 2) = 2 * 2 ^ (r + 1) := by ring
       omega
     exact ⟨lt_of_lt_of_le hlt (hr ▸ hlo), reaches_one_two_mul hbB.2.2⟩
   have hAB : Disjoint A B := by
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro n hnA hnB
-    simp only [A, B, Finset.mem_filter, Finset.mem_Ico] at hnA hnB
+    simp only [A, B, mem_filter, mem_Ico] at hnA hnB
     omega
   have hAC : Disjoint A C := by
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro n hnA hnC
-    simp only [A, Finset.mem_filter] at hnA
-    simp only [C, Finset.mem_image] at hnC
+    simp only [A, mem_filter] at hnA
+    simp only [C, mem_image] at hnC
     obtain ⟨b, _, rfl⟩ := hnC
-    exact (Nat.not_odd_iff_even.mpr (even_two_mul b)) hnA.2.1
+    exact (Nat.not_odd_iff_even.2 (even_two_mul b)) hnA.2.1
   have hBC : Disjoint B C := by
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro n hnB hnC
-    simp only [B, Finset.mem_filter] at hnB
-    simp only [C, Finset.mem_image] at hnC
+    simp only [B, mem_filter] at hnB
+    simp only [C, mem_image] at hnC
     obtain ⟨b, _, rfl⟩ := hnC
-    exact (Nat.not_odd_iff_even.mpr (even_two_mul b)) hnB.2.1
+    exact (Nat.not_odd_iff_even.2 (even_two_mul b)) hnB.2.1
   have hsub : A ∪ B ∪ C ⊆ S :=
-    Finset.union_subset (Finset.union_subset hA_sub hB_sub) hC_sub
-  have hdisj_AB_C : Disjoint (A ∪ B) C := Finset.disjoint_union_left.mpr ⟨hAC, hBC⟩
+    union_subset (union_subset hA_sub hB_sub) hC_sub
+  have hdisj_AB_C : Disjoint (A ∪ B) C := disjoint_union_left.2 ⟨hAC, hBC⟩
   have hcard_sum : A.card + B.card + C.card ≤ S.card := by
     calc A.card + B.card + C.card
-        = (A ∪ B).card + C.card := by rw [Finset.card_union_of_disjoint hAB]
-      _ = (A ∪ B ∪ C).card := (Finset.card_union_of_disjoint hdisj_AB_C).symm
-      _ ≤ S.card := Finset.card_le_card hsub
+        = (A ∪ B).card + C.card := by rw [card_union_of_disjoint hAB]
+      _ = (A ∪ B ∪ C).card := (card_union_of_disjoint hdisj_AB_C).symm
+      _ ≤ S.card := card_le_card hsub
   have h2m : 2 ^ (r + 2) ≤ c * S.card := by
     have hpow_eq : 2 ^ (r + 2) = 2 ^ (r + 1) + 2 ^ r + 2 ^ r := by ring
     calc 2 ^ (r + 2) = 2 ^ (r + 1) + 2 ^ r + 2 ^ r := hpow_eq
