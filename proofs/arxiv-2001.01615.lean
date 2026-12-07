@@ -8,10 +8,7 @@ open scoped Topology
 open OMA.S_arxiv_2001_01615
 
 lemma g_tendsto : Tendsto (fun θ : ℝ => Real.sinc (θ / 2)) (𝓝[≠] 0) (𝓝 1) := by
-  have h : Tendsto (fun θ : ℝ => Real.sinc (θ / 2)) (𝓝 0) (𝓝 (Real.sinc (0 / 2))) :=
-    ((Real.continuous_sinc.comp (continuous_id.div_const 2)).tendsto 0)
-  simp only [zero_div, Real.sinc_zero] at h
-  exact h.mono_left nhdsWithin_le_nhds
+  exact ((Real.continuous_sinc.comp (continuous_id.div_const 2)).tendsto' 0 1 (by simp)).mono_left nhdsWithin_le_nhds
 
 lemma g_ne : ∀ᶠ θ : ℝ in 𝓝[≠] 0, Real.sinc (θ / 2) ≠ 0 :=
   g_tendsto.eventually_ne one_ne_zero
@@ -19,44 +16,26 @@ lemma g_ne : ∀ᶠ θ : ℝ in 𝓝[≠] 0, Real.sinc (θ / 2) ≠ 0 :=
 lemma ne0 : ∀ᶠ θ : ℝ in 𝓝[≠] 0, θ ≠ 0 := self_mem_nhdsWithin
 
 lemma sin_half (θ : ℝ) (hθ : θ ≠ 0) : Real.sin (θ / 2) = θ / 2 * Real.sinc (θ / 2) := by
-  have h2 : θ / 2 ≠ 0 := by positivity
-  rw [Real.sinc_of_ne_zero h2]
+  rw [Real.sinc_of_ne_zero (by positivity)]
   field_simp
 
 lemma cube_bound (θ : ℝ) (hθ : θ ≠ 0) (h1 : |θ| ≤ 1) :
     |(θ - Real.sin θ) / θ ^ 2| ≤ |θ| := by
-  have hb := Real.sin_bound h1
-  have ha : 0 < |θ| := abs_pos.mpr hθ
-  have key : |θ - Real.sin θ| ≤ |θ| ^ 3 := by
-    have e : θ - Real.sin θ = -(Real.sin θ - (θ - θ ^ 3 / 6)) + θ ^ 3 / 6 := by ring
-    rw [e]
-    calc |-(Real.sin θ - (θ - θ ^ 3 / 6)) + θ ^ 3 / 6|
-        ≤ |-(Real.sin θ - (θ - θ ^ 3 / 6))| + |θ ^ 3 / 6| := abs_add_le _ _
-      _ = |Real.sin θ - (θ - θ ^ 3 / 6)| + |θ| ^ 3 / 6 := by
-          rw [abs_neg, abs_div, abs_pow]; norm_num
-      _ ≤ |θ| ^ 5 / 100 + |θ| ^ 3 / 6 := by linarith
-      _ ≤ |θ| ^ 3 := by
-          have : |θ| ^ 5 ≤ |θ| ^ 3 := pow_le_pow_of_le_one ha.le h1 (by norm_num)
-          have : 0 ≤ |θ| ^ 3 := by positivity
-          linarith
-  rw [abs_div, abs_pow, div_le_iff₀ (by positivity)]
-  calc |θ - Real.sin θ| ≤ |θ| ^ 3 := key
-    _ = |θ| * |θ| ^ 2 := by ring
+  have hb := abs_le.1 (Real.sin_bound h1)
+  have ha : 0 < |θ| := abs_pos.2 hθ
+  obtain ⟨h3, h3'⟩ := abs_le.1 (abs_pow θ 3).le
+  have h4 : |θ| ^ 4 ≤ |θ| ^ 3 := pow_le_pow_of_le_one ha.le h1 (by norm_num)
+  rw [abs_div, abs_pow, div_le_iff₀ (by positivity), abs_le]
+  constructor <;> nlinarith
 
 lemma h_tendsto : Tendsto (fun θ : ℝ => (θ - Real.sin θ) / θ ^ 2) (𝓝[≠] 0) (𝓝 0) := by
   have habs : Tendsto (fun θ : ℝ => |θ|) (𝓝[≠] 0) (𝓝 0) := by
-    have : Tendsto (fun θ : ℝ => |θ|) (𝓝 0) (𝓝 |(0:ℝ)|) := continuous_abs.tendsto 0
-    rw [abs_zero] at this
-    exact this.mono_left nhdsWithin_le_nhds
+    simpa using (continuous_abs.tendsto (0:ℝ)).mono_left nhdsWithin_le_nhds
   apply squeeze_zero_norm' _ habs
-  have h1 : ∀ᶠ θ : ℝ in 𝓝[≠] 0, |θ| ≤ 1 := by
-    apply eventually_nhdsWithin_of_eventually_nhds
-    have : ∀ᶠ θ : ℝ in 𝓝 0, |θ| < 1 := by
-      have := (continuous_abs.tendsto (0:ℝ)).eventually (eventually_lt_nhds (show |(0:ℝ)| < 1 by simp))
-      exact this
-    exact this.mono fun x hx => hx.le
-  filter_upwards [h1, ne0] with θ h1 hθ
-  rw [Real.norm_eq_abs]
+  have h1 : ∀ᶠ θ : ℝ in 𝓝[≠] 0, |θ| ≤ 1 :=
+    eventually_nhdsWithin_of_eventually_nhds <|
+      ((continuous_abs.tendsto (0:ℝ)).eventually (eventually_lt_nhds (show |(0:ℝ)| < 1 by simp))).mono fun x hx => hx.le
+  filter_upwards [h1, self_mem_nhdsWithin] with θ h1 hθ
   exact cube_bound θ hθ h1
 
 theorem solution_main : type_of% @OMA.S_arxiv_2001_01615.main := by
