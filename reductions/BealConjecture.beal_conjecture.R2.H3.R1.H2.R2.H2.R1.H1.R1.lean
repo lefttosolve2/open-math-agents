@@ -20,7 +20,7 @@ private theorem fifth_factor {x y b : ℕ} (hc : x.Coprime y) (he : x * y = b ^ 
 
 private theorem fifth_factors {x y b : ℕ} (hb : 0 < b) (hc : x.Coprime y)
     (he : x * y = b ^ 5) :
-    ∃ s t : ℕ, 0 < s ∧ 0 < t ∧ x = s ^ 5 ∧ y = t ^ 5 ∧ b = s * t := by
+    ∃ s t : ℕ, 0 < s ∧ 0 < t ∧ x = s ^ 5 ∧ y = t ^ 5 ∧ b = s * t ∧ s.Coprime t := by
   obtain ⟨s, hs⟩ := fifth_factor hc he
   obtain ⟨t, ht⟩ := fifth_factor hc.symm (by rwa [mul_comm])
   have hb' : b = s * t := by
@@ -28,13 +28,17 @@ private theorem fifth_factors {x y b : ℕ} (hb : 0 < b) (hc : x.Coprime y)
     change b ^ 5 = (s * t) ^ 5
     rw [mul_pow, ← hs, ← ht, he]
   have hpos : 0 < s * t := hb' ▸ hb
-  exact ⟨s, t, Nat.pos_of_mul_pos_right hpos, Nat.pos_of_mul_pos_left hpos, hs, ht, hb'⟩
+  have hst : s.Coprime t := by
+    rw [hs, ht] at hc
+    exact (hc.coprime_dvd_left (dvd_pow_self _ (by decide))).coprime_dvd_right
+      (dvd_pow_self _ (by decide))
+  exact ⟨s, t, Nat.pos_of_mul_pos_right hpos, Nat.pos_of_mul_pos_left hpos, hs, ht, hb', hst⟩
 
 private theorem difference_descent {a b x : ℕ} (hb : 0 < b) (hle : a < x)
     (hxa : x.Coprime a) (he : a ^ 3 + b ^ 5 = x ^ 3) :
-    (∃ s t : ℕ, 0 < s ∧ 0 < t ∧ ¬ 3 ∣ s ∧ x = a + s ^ 5 ∧ b = s * t ∧
+    (∃ s t : ℕ, 0 < s ∧ 0 < t ∧ s.Coprime t ∧ ¬ 3 ∣ s ∧ x = a + s ^ 5 ∧ b = s * t ∧
       4 * t ^ 5 = s ^ 10 + 3 * (2 * a + s ^ 5) ^ 2) ∨
-    (∃ s t : ℕ, 0 < s ∧ 0 < t ∧ ¬ 3 ∣ t ∧ x = a + 81 * s ^ 5 ∧ b = 3 * s * t ∧
+    (∃ s t : ℕ, 0 < s ∧ 0 < t ∧ s.Coprime t ∧ ¬ 3 ∣ t ∧ x = a + 81 * s ^ 5 ∧ b = 3 * s * t ∧
       4 * t ^ 5 = 2187 * s ^ 10 + (2 * a + 81 * s ^ 5) ^ 2) := by
   let d := x - a
   let Q := 3 * a ^ 2 + 3 * a * d + d ^ 2
@@ -68,7 +72,7 @@ private theorem difference_descent {a b x : ℕ} (hb : 0 < b) (hle : a < x)
       calc
         (3 * d) * T = d * (3 * T) := by ring
         _ = b ^ 5 := by rwa [← hQ]
-    obtain ⟨n, t, hn, ht, hnc, htc, hbt⟩ := fifth_factors hb (h3T.mul_left hdT) hprod'
+    obtain ⟨n, t, hn, ht, hnc, htc, hbt, hnt⟩ := fifth_factors hb (h3T.mul_left hdT) hprod'
     have h3n : 3 ∣ n := (by decide : Nat.Prime 3).dvd_of_dvd_pow ⟨d, hnc.symm⟩
     obtain ⟨s, hns⟩ := h3n
     have hd : d = 81 * s ^ 5 := by rw [hns, mul_pow] at hnc; omega
@@ -77,7 +81,8 @@ private theorem difference_descent {a b x : ℕ} (hb : 0 < b) (hle : a < x)
       have hT : 3 ∣ T := by rw [htc]; exact dvd_pow h (by decide : 5 ≠ 0)
       exact (by decide : ¬ Nat.Coprime 3 3) (h3T.coprime_dvd_right hT)
     right
-    refine ⟨s, t, by omega, ht, h3t, by rwa [hd] at hx, by rwa [hns] at hbt, ?_⟩
+    have hst : s.Coprime t := hnt.coprime_dvd_left ⟨3, by rw [hns, mul_comm]⟩
+    refine ⟨s, t, by omega, ht, hst, h3t, by rwa [hd] at hx, by rwa [hns] at hbt, ?_⟩
     apply Nat.eq_of_mul_eq_mul_left (by decide : 0 < 3)
     rw [hQ, hd, htc] at hnorm
     linear_combination hnorm
@@ -88,14 +93,14 @@ private theorem difference_descent {a b x : ℕ} (hb : 0 < b) (hle : a < x)
       have hQ : Q = 3 * a ^ 2 + d * (3 * a + d) := by dsimp only [Q]; ring
       rw [hQ, Nat.coprime_add_mul_left_right]
       exact hd3.mul_right (hda.pow_right 2)
-    obtain ⟨s, t, hs, ht, hsd, htQ, hbt⟩ := fifth_factors hb hdQ hprod
+    obtain ⟨s, t, hs, ht, hsd, htQ, hbt, hst⟩ := fifth_factors hb hdQ hprod
     have h3s : ¬ 3 ∣ s := by
       intro h
       apply h3
       rw [hsd]
       exact dvd_pow h (by decide : 5 ≠ 0)
     left
-    refine ⟨s, t, hs, ht, h3s, by rwa [hsd] at hx, hbt, ?_⟩
+    refine ⟨s, t, hs, ht, hst, h3s, by rwa [hsd] at hx, hbt, ?_⟩
     rw [hsd, htQ] at hnorm
     linear_combination hnorm
 
@@ -164,7 +169,7 @@ private theorem prime_dvd_dyadic_height_of_nonpower {r a b q k ℓ : ℕ}
 
 /-- The cubic difference is prime to three, with a fifth-power norm equation. -/
 def H1 : Prop :=
-  ∀ a k s t : ℕ, 1 < a → a % 2 = 1 → 0 < s → 0 < t → ¬ 3 ∣ s →
+  ∀ a k s t : ℕ, 1 < a → a % 2 = 1 → 0 < s → 0 < t → s.Coprime t → ¬ 3 ∣ s →
     9 ≤ k → k % 2 = 1 → 2 ^ k = a + s ^ 5 →
     1 < s * t → (s * t) % 2 = 1 → a.Coprime (s * t) →
     (a + s * t) % 3 = 2 → a % 8 + (s * t) % 8 = 8 →
@@ -175,7 +180,7 @@ def H1 : Prop :=
 
 /-- The cubic difference is divisible by three, with the divided norm equation. -/
 def H2 : Prop :=
-  ∀ a k s t : ℕ, 1 < a → a % 2 = 1 → 0 < s → 0 < t → ¬ 3 ∣ t →
+  ∀ a k s t : ℕ, 1 < a → a % 2 = 1 → 0 < s → 0 < t → s.Coprime t → ¬ 3 ∣ t →
     9 ≤ k → k % 2 = 1 → 2 ^ k = a + 81 * s ^ 5 →
     1 < 3 * s * t → (3 * s * t) % 2 = 1 → a.Coprime (3 * s * t) →
     (a + 3 * s * t) % 3 = 2 → a % 8 + (3 * s * t) % 8 = 8 →
@@ -202,7 +207,7 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2
   have hco : (2 ^ k).Coprime a := (Nat.coprime_two_left.mpr (Nat.odd_iff.mpr hao)).pow_left k
   have hmod := modulo_nine hko hsum he
   rcases difference_descent (by omega) hlt hco he with
-    ⟨s,t,hs,ht,h3,hk',hb',hN⟩ | ⟨s,t,hs,ht,h3,hk',hb',hN⟩
+    ⟨s,t,hs,ht,hst,h3,hk',hb',hN⟩ | ⟨s,t,hs,ht,hst,h3,hk',hb',hN⟩
   · have hndvd : ¬ 3 ∣ b := by
       intro hdvd
       have hx3 := twice_power_mod_three hko
@@ -217,12 +222,12 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2
       · exact Or.inr h
       · exact (hndvd h.2).elim
     subst b
-    exact h1 a k s t ha hao hs ht h3 hk hko hk' hb hbo hab hsum h8 h512 hres hr hN
+    exact h1 a k s t ha hao hs ht hst h3 hk hko hk' hb hbo hab hsum h8 h512 hres hr hN
   · subst b
     have hr : a % 3 = 2 := by
       have hdvd : 3 ∣ 3 * s * t := dvd_mul_of_dvd_left (dvd_mul_right _ _) _
       rw [Nat.add_mod, Nat.mod_eq_zero_of_dvd hdvd] at hsum
       omega
-    exact h2 a k s t ha hao hs ht h3 hk hko hk' hb hbo hab hsum h8 h512 hres hr hN
+    exact h2 a k s t ha hao hs ht hst h3 hk hko hk' hb hbo hab hsum h8 h512 hres hr hN
 
 end OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2_H2_R1_H1_R1
