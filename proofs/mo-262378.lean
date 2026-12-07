@@ -183,8 +183,9 @@ private theorem output_bound {r : ℝ} (hr : 0 < r) (hr' : r < 1) {q : ℝ≥0�
       · simp [b, hx]
 
 end HilbertSpike
+end OMA
 
-theorem solution : type_of% @OMA.S_mo_262378.main := by
+theorem OMA.solution : type_of% @OMA.S_mo_262378.main := by
   rintro ⟨p, q, C, hp, hp₁, hq, hq₁, hC, hbound⟩
   have hpR : 0 < p.toReal := ENNReal.toReal_pos hp.ne' hp₁.ne_top
   have hpR₁ : p.toReal < 1 := by
@@ -207,15 +208,11 @@ theorem solution : type_of% @OMA.S_mo_262378.main := by
       hlim.eventually (gt_mem_nhds hd)] with r h₀ h₁ h₂
     exact ⟨h₀, h₁, h₂⟩
   obtain ⟨r, hr, hr', hsmall⟩ := hevent.exists
-  have h := (HilbertSpike.output_bound hr hr' hq hq₁).trans
-    ((hbound _ (HilbertSpike.spike_smooth r hr) (HilbertSpike.spike_compact r hr)).trans
-      (mul_le_mul' (le_refl C) (HilbertSpike.input_bound hr hp hp₁)))
+  have h := (OMA.HilbertSpike.output_bound hr hr' hq hq₁).trans
+    ((hbound _ (OMA.HilbertSpike.spike_smooth r hr) (OMA.HilbertSpike.spike_compact r hr)).trans
+      (mul_le_mul' (le_refl C) (OMA.HilbertSpike.input_bound hr hp hp₁)))
   change ENNReal.ofReal d ≤ C * _ at h
   rw [← ENNReal.ofReal_toReal hC.ne, ← ENNReal.ofReal_mul ENNReal.toReal_nonneg] at h
   have hpos : 0 ≤ A * r ^ (1 / p.toReal - 1) := by dsimp [A]; positivity
   exact (not_le_of_gt hsmall) ((ENNReal.ofReal_le_ofReal_iff hpos).mp
     (by simpa [A, mul_assoc] using h))
-
-end OMA
-
-
