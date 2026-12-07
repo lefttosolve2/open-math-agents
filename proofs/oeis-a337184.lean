@@ -1,4 +1,9 @@
 import OMAStatements.S_oeis_a337184
+set_option maxHeartbeats 12000000 in
+section
+set_option maxRecDepth 40000 in
+section
+open Finset
 
 /-!
 # Bounds on the numbers divisible by their first and last digits
@@ -15,13 +20,12 @@ namespace Digit337184
 def good (d m : ℕ) : Bool := decide (m % 10 ≠ 0 ∧ m % 10 ∣ m ∧ d ∣ m)
 
 /-- Number of qualifying residues in a full period for leading digit d. -/
-def weight (d : ℕ) : ℕ := ((Finset.range 2520).filter fun i => good d i).card
+def weight (d : ℕ) : ℕ := ((range 2520).filter fun i => good d i).card
 
 def weightValue : ℕ → ℕ
   | 1 => 1177 | 2 => 525 | 3 => 523 | 4 => 357 | 5 => 252
   | 6 => 231 | 7 => 199 | 8 => 210 | 9 => 193 | _ => 0
 
-set_option maxRecDepth 20000 in
 theorem weight_eq (d : ℕ) (hd : d ≤ 9) : weight d = weightValue d := by
   have table : ∀ j : Fin 10, weight j.val = weightValue j.val := by decide +kernel
   exact table ⟨d,by omega⟩
@@ -64,8 +68,6 @@ private theorem check_sound (d : ℕ) (fuel pos i : ℕ) (hi : i ≤ fuel)
     | succ i =>
       simpa [Nat.add_assoc, Nat.add_comm, Nat.add_left_comm] using ih (pos+1) i (by omega) h.2
 
-set_option maxRecDepth 40000 in
-set_option maxHeartbeats 3000000 in
 private theorem discrepancy_bounds (d : ℕ) (hd : 1 ≤ d) (hd' : d ≤ 9) (m : ℕ) :
     -8118 ≤ discrepancy d m ∧ discrepancy d m ≤ 12419 := by
   have periodic : Function.Periodic (discrepancy d) 2520 := by
@@ -100,11 +102,6 @@ theorem block_bound (d L t : ℕ) (hd : 1 ≤ d) (hd' : d ≤ 9) :
   have h₁ := discrepancy_bounds d hd hd' (L+t)
   have h₂ := discrepancy_bounds d hd hd' L
   omega
-
-theorem block_bound_card (d L t : ℕ) (hd : 1 ≤ d) (hd' : d ≤ 9) :
-    |2520 * ((((Finset.range t).filter (fun i => good d (L+i))).card : ℕ) : ℤ)
-      - (t : ℤ) * (weight d : ℤ)| ≤ 21000 := by
-  simpa only [Nat.count_eq_card_filter_range] using block_bound d L t hd hd'
 
 end Digit337184
 
@@ -146,15 +143,10 @@ theorem termCount_block_add (d k t : ℕ) (hd : 1 ≤ d) (hd9 : d ≤ 9) (ht : t
   congr 1
   rw [Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range]
   congr 1
-  apply Finset.filter_congr
+  apply filter_congr
   intro j hj
-  have hj' := Finset.mem_range.mp hj
+  have hj' := mem_range.mp hj
   exact isTerm_iff_good (k := k) hd hd9 (by omega) (by rw [Nat.add_mul, Nat.one_mul]; omega)
-
-theorem termCount_block_sub (d k t : ℕ) (hd : 1 ≤ d) (hd9 : d ≤ 9) (ht : t ≤ 10 ^ k) :
-    termCount (d * 10 ^ k + t) - termCount (d * 10 ^ k) =
-      Nat.count (fun j => good d (d * 10 ^ k + j)) t := by
-  rw [termCount_block_add d k t hd hd9 ht, Nat.add_sub_cancel_left]
 
 theorem bounds_of_counts (n : ℕ) (hn : 0 < n)
     (hlo : termCount (3*n+1) < n) (hhi : n ≤ termCount (7*n)) :
@@ -211,7 +203,7 @@ private lemma next_base {F B} (hb : 1000 ≤ B) (base : BaseBounds F B)
   obtain ⟨hl,hu⟩ := base
   have hh := abs_le.mp (complete_prefix h 9 (by decide))
   norm_num [weightSum, rowWeight] at hh
-  have hB : (1000:ℤ) ≤ B := by exact_mod_cast hb
+  have hB : (1000:ℤ) ≤ B := mod_cast hb
   unfold BaseBounds
   push_cast
   constructor <;> linarith [hh.1,hh.2]
@@ -223,8 +215,8 @@ private lemma between {F B} (hb : 1000 ≤ B) (base : BaseBounds F B)
   obtain ⟨hl,hu⟩ := base
   obtain ⟨pl,pu⟩ := abs_le.mp (complete_prefix h j (by omega))
   obtain ⟨rl,ru⟩ := abs_le.mp (h (j+1) (by omega) (by omega) t ht)
-  have hB : (1000:ℤ) ≤ B := by exact_mod_cast hb
-  have htB : (t:ℤ) ≤ B := by exact_mod_cast ht
+  have hB : (1000:ℤ) ≤ B := mod_cast hb
+  have htB : (t:ℤ) ≤ B := mod_cast ht
   have htz : (0:ℤ) ≤ t := by positivity
   interval_cases j <;> norm_num [weightSum,rowWeight] at pl pu rl ru ⊢ <;>
     constructor <;> linarith
@@ -301,8 +293,6 @@ private lemma prefixScan_spec (t : ℕ) :
     · exact ih.2 hh.1 x (by omega)
     · simpa only [hc] using hh.2
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 12000000 in
 private lemma prefix_certificate : (prefixScan 2331).2 = true := by decide +kernel
 
 theorem count_1000 : termCount 1000 = 168 := by

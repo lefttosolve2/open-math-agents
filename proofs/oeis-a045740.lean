@@ -1,7 +1,7 @@
 import OMAStatements.S_oeis_a045740
+open Finset
 
 namespace OMA.S_oeis_a045740
-
 
 /-! ### The formula, reindexed by the number of edges -/
 
@@ -33,28 +33,28 @@ lemma term_eq (i j : ℕ) :
   linear_combination ((i + 1 : ℕ) : ℚ) * ((i + 1 + j).choose (j + 1) : ℚ) * hc
 
 /-- The entry's formula as a sum over the number of edges. -/
-theorem a_eq_sum (n : ℕ) : a n = ∑ j ∈ Finset.range n, U n j := by
+theorem a_eq_sum (n : ℕ) : a n = ∑ j ∈ range n, U n j := by
   rw [a]
-  refine Finset.sum_nbij' (fun k => n - k) (fun j => n - j) (fun k hk => ?_) (fun j hj => ?_) (fun k hk => ?_)
+  refine sum_nbij' (fun k => n - k) (fun j => n - j) (fun k hk => ?_) (fun j hj => ?_) (fun k hk => ?_)
     (fun j hj => ?_) (fun k hk => ?_)
-  · rw [Finset.mem_Icc] at hk
-    rw [Finset.mem_range]
+  · rw [mem_Icc] at hk
+    rw [mem_range]
     omega
-  · rw [Finset.mem_range] at hj
-    rw [Finset.mem_Icc]
+  · rw [mem_range] at hj
+    rw [mem_Icc]
     omega
   · grind
   · grind
-  · rw [Finset.mem_Icc] at hk
+  · rw [mem_Icc] at hk
     obtain ⟨i, rfl⟩ : ∃ i, k = i + 1 := ⟨k - 1, by omega⟩
     obtain ⟨j, rfl⟩ : ∃ j, n = i + 1 + j := ⟨n - (i + 1), by omega⟩
     rw [show i + 1 + j - (i + 1) = j by omega]
     exact term_eq i j
 
-lemma a_ext (n L : ℕ) (hL : n ≤ L) : a n = ∑ j ∈ Finset.range L, U n j := by
+lemma a_ext (n L : ℕ) (hL : n ≤ L) : a n = ∑ j ∈ range L, U n j := by
   rw [a_eq_sum]
-  refine Finset.sum_subset (Finset.range_subset_range.2 hL) (fun j _ hj => ?_)
-  rw [Finset.mem_range, not_lt] at hj
+  refine sum_subset (range_subset_range.2 hL) (fun j _ hj => ?_)
+  rw [mem_range, not_lt] at hj
   exact U_eq_zero (by omega)
 
 /-! ### Shift relations -/
@@ -242,21 +242,11 @@ theorem e_eq_zero (n : ℕ) (hn : 1 ≤ n) : e n = 0 := by
     rw [G, W, Nat.choose_eq_zero_of_lt (by omega)]
     simp
   rw [e, a_ext n (n + 3) (by omega), a_ext (n + 1) (n + 3) (by omega), a_ext (n + 2) (n + 3) (by omega),
-    a_ext (n + 3) (n + 3) le_rfl, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, Finset.mul_sum,
-    ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib,
-    Finset.sum_congr rfl (fun j _ => cert n j hn), Finset.sum_range_sub (G n), g0, g1, sub_zero]
+    a_ext (n + 3) (n + 3) le_rfl, mul_sum, mul_sum, mul_sum, mul_sum,
+    ← sum_add_distrib, ← sum_add_distrib, ← sum_add_distrib,
+    sum_congr rfl (fun j _ => cert n j hn), sum_range_sub (G n), g0, g1, sub_zero]
 
 /-! ### The recurrence -/
-
-/-- Controls: the entry's data a(1..21). -/
-theorem controls :
-    a 1 = 1 ∧ a 2 = 3 ∧ a 3 = 12 ∧ a 4 = 62 ∧ a 5 = 370 ∧ a 6 = 2397 ∧ a 7 = 16345 ∧ a 8 = 115376 ∧
-    a 9 = 834786 ∧ a 10 = 6152285 ∧ a 11 = 45990120 ∧ a 12 = 347673108 ∧ a 13 = 2652283517 ∧ a 14 =
-    20385035972 ∧ a 15 = 157656007680 ∧ a 16 = 1225743120520 ∧ a 17 = 9572972899946 ∧ a 18 =
-    75056029550721 ∧ a 19 = 590469939950716 ∧ a 20 = 4659115833115680 ∧ a 21 = 36859770507695688 :=
-    by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals decide +kernel
 
 end OMA.S_oeis_a045740
 
