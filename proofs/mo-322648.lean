@@ -16,19 +16,18 @@ theorem OMA.solution : type_of% @OMA.S_mo_322648.main := by
     have h₁ := chain u (hu.differentiable (by simp))
     have h₂ := chain (deriv u) hd
     have h₃ : D (fun _ => 1) u = deriv u := by
-      funext x
+      ext x
       simp [D]
     have h₄ : D (fun _ => 1) (D (fun _ => 1) u) = deriv (deriv u) := by
       rw [h₃]
-      funext x
+      ext x
       simp [D]
     funext x
-    simp only [P, Function.comp_apply]
-    rw [h₁, h₂, h₄]
-    rfl
-  · intro x; dsimp; ring
-  · intro x; dsimp; ring
-  · intro x; dsimp; ring
-  · intro x; dsimp; ring
+    simp [P, h₁, h₂, h₄]
+  · intro x; ring
+  · intro x; ring
+  · intro x; ring
+  · intro x; ring
   · refine ⟨0, ?_⟩
     norm_num
+
