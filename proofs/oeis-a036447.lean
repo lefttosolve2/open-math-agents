@@ -35,8 +35,8 @@ lemma rev_list (l : List ℕ) (h : ∀ d ∈ l, d < 10) :
     ring
 
 lemma flip_eq (x : ℕ) : flip x = rev (Nat.digits 10 x).length x := by
-  have h := rev_list (Nat.digits 10 x) (fun _ hd => Nat.digits_lt_base (by decide) hd)
-  simpa only [Nat.ofDigits_digits, flip] using h.symm
+  simpa only [Nat.ofDigits_digits, flip] using
+    (rev_list (Nat.digits 10 x) (fun _ hd => Nat.digits_lt_base (by decide) hd)).symm
 
 lemma rev_split (k m x : ℕ) :
     rev (k+m) x = rev k (x/10^m) + 10^k * rev m x := by
@@ -92,14 +92,10 @@ lemma advance (x k : ℕ) (high low : Bool) (h : shape x k high low) :
   have twice := twice_prefix x (10^k) (by positivity)
   have hlead : if high then (q=16 ∨ q=17) else (40 ≤ q ∧ q<50) := by
     have hr := h.1
-    cases high
-    · simp [q, j] at hr ⊢
-      omega
-    · simp [q, j, pow_succ, ← Nat.div_div_eq_div_mul] at hr ⊢
-      omega
-  have hlo : 10 ≤ q := by cases high <;> simp_all <;> omega
-  have hhi : q < 100 := by cases high <;> simp_all <;> omega
-  have ⟨top, bottom⟩ := edges (2*x) j hlo hhi
+    cases high <;>
+      simp [q, j, pow_succ, ← Nat.div_div_eq_div_mul] at hr ⊢ <;> omega
+  have hq : 10 ≤ q ∧ q < 100 := by cases high <;> simp_all <;> omega
+  have ⟨top, bottom⟩ := edges (2*x) j hq.1 hq.2
   rw [rev_two] at top bottom
   change shape (flip (2*x)) j low (!high)
   constructor
@@ -118,17 +114,11 @@ lemma advance (x k : ℕ) (high low : Bool) (h : shape x k high low) :
       change flip (2*x) % 100 = 61 ∨ flip (2*x) % 100 = 71
       rcases hlead with he | he <;> rw [he] at bottom <;> norm_num at bottom <;> omega
 
-lemma next_shape (n k : ℕ) (h l : Bool) (hs : shape (a n) k h l) :
-    shape (a (n+1)) (k+if h then 1 else 0) l (!h) := advance _ _ _ _ hs
-
 lemma cycles (j : ℕ) : shape (a (4*j+6)) (2*j+1) false true := by
   induction j with
   | zero => unfold shape; decide
   | succ j ih =>
-    have s1 := next_shape _ _ _ _ ih
-    have s2 := next_shape _ _ _ _ s1
-    have s3 := next_shape _ _ _ _ s2
-    have s4 := next_shape _ _ _ _ s3
+    have s4 := advance _ _ _ _ (advance _ _ _ _ (advance _ _ _ _ (advance _ _ _ _ ih)))
     simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, if_false,
       if_true, Nat.add_zero] at s4
     rw [show 4*j.succ+6 = 4*j+6+1+1+1+1 by omega,
@@ -152,9 +142,9 @@ lemma square_bounds (n : ℕ) (hn : 6 ≤ n) :
   obtain ⟨j, hj⟩ : ∃ j, n = 4*j+6 ∨ n = 4*j+7 ∨ n = 4*j+8 ∨ n = 4*j+9 :=
     ⟨(n-6)/4, by omega⟩
   have s0 := cycles j
-  have s1 := next_shape _ _ _ _ s0
-  have s2 := next_shape _ _ _ _ s1
-  have s3 := next_shape _ _ _ _ s2
+  have s1 := advance _ _ _ _ s0
+  have s2 := advance _ _ _ _ s1
+  have s3 := advance _ _ _ _ s2
   have helper : ∀ m k h l, shape (a m) k h l →
       m ≤ (k+1)*2+6 → (k+2)*2 ≤ m+6 →
       10^m ≤ 10^6*(a m)^2 ∧ (a m)^2 ≤ 10^6*10^m := by
@@ -201,17 +191,13 @@ lemma root_limit : Tendsto (fun n : ℕ => (a n : ℝ) ^ (1 / (n : ℝ)))
       field_simp [hnr.ne']
       nlinarith only [t₂]
   have e : Tendsto err atTop (nhds 0) := tendsto_const_div_atTop_nhds_zero_nat _
-  have lower : Tendsto (fun n => c - err n) atTop (nhds c) := by
-    simpa using (tendsto_const_nhds (x := c)).sub e
-  have upper : Tendsto (fun n => c + err n) atTop (nhds c) := by
-    simpa using (tendsto_const_nhds (x := c)).add e
-  have logs := tendsto_of_tendsto_of_tendsto_of_le_of_le' lower upper
+  have logs := tendsto_of_tendsto_of_tendsto_of_le_of_le'
+    (by simpa using (tendsto_const_nhds (x := c)).sub e)
+    (by simpa using (tendsto_const_nhds (x := c)).add e)
     (bounds.mono fun _ h => h.2.1) (bounds.mono fun _ h => h.2.2)
   have he : Real.exp c = Real.sqrt 10 := by
-    rw [Real.sqrt_eq_rpow, Real.rpow_def_of_pos (by norm_num : (0:ℝ)<10)]
-    congr 1
     dsimp [c]
-    ring
+    rw [Real.exp_half, Real.exp_log (by norm_num)]
   rw [← he]
   apply ((Real.continuous_exp.tendsto c).comp logs).congr'
   filter_upwards [bounds] with n h
