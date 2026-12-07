@@ -19,6 +19,7 @@ splits off the last square and transfers the exact tower to A333592.
 -/
 namespace B02R2Ballot
 open Finset
+
 end B02R2Ballot
 
 section
@@ -31,6 +32,7 @@ Lean development: Wentao Li, with AI assistance.
 -/
 
 namespace B02R2A003161
+
 end B02R2A003161
 end
 
@@ -544,57 +546,6 @@ lemma prod_const_add_expand (s:Finset ℕ)(y:ℤ):
   intro t ht
   rw [Finset.prod_const, (Finset.mem_powersetCard.mp ht).2]
 
-lemma dvd_Delta (p L B : ℕ) (hp:p.Prime)(hp5:5≤p) :
-    (p:ℤ)^(3 + 3*min (padicValNat p B) (padicValNat p L)) ∣
-      (∏ a ∈ (Finset.range (L*p)).filter (fun a => ¬ p ∣ a), ((B*p:ℤ) + (a:ℤ))
-       - ∏ a ∈ (Finset.range (L*p)).filter (fun a => ¬ p ∣ a), (a:ℤ)) := by
-  have : Fact p.Prime := ⟨hp⟩
-  rcases Nat.eq_zero_or_pos B with hB0 | hBpos
-  · subst hB0; simp
-  set 𝒜 := (Finset.range (L*p)).filter (fun a => ¬ p ∣ a) with h𝒜
-  set vB := padicValNat p B with hvB
-  set vL := padicValNat p L with hvL
-  set w := min vB vL with hw
-  set s := vL + 1 with hs
-  have : NeZero (p^s) := ⟨pow_ne_zero s hp.pos.ne'⟩
-  have hdvdLp : p^s ∣ L*p := by
-    rcases Nat.eq_zero_or_pos L with hL0|hLpos
-    · subst hL0; simp
-    · have hval : padicValNat p (L*p) = s := by
-        rw [padicValNat.mul (by omega) (by omega), hs, hvL, padicValNat.self hp.one_lt]
-      rw [← hval]; exact pow_padicValNat_dvd
-  have hpB : (p:ℤ)^vB ∣ (B:ℤ) := by rw [hvB]; exact_mod_cast pow_padicValNat_dvd
-  have hpBP : (p:ℤ)^(vB+1) ∣ (B*p:ℤ) := by
-    rw [pow_succ]; exact mul_dvd_mul hpB (dvd_refl _)
-  have hpBP3 : (p:ℤ)^(3*(vB+1)) ∣ (B*p:ℤ)^3 := by
-    rw [mul_comm 3 (vB+1), pow_mul]; exact pow_dvd_pow_of_dvd hpBP 3
-  have hpc1eq : (∑ t ∈ 𝒜.powersetCard 1, ∏ a ∈ 𝒜\t, (a:ℤ))
-      = ∑ c ∈ 𝒜, ∏ a ∈ 𝒜.erase c, (a:ℤ) := by
-    rw [Finset.powersetCard_one, Finset.sum_map]
-    apply Finset.sum_congr rfl; intro c _; rw [Finset.erase_eq]; rfl
-  have hpF1 : (p:ℤ)^(2*s) ∣ (∑ t ∈ 𝒜.powersetCard 1, ∏ a ∈ 𝒜\t, (a:ℤ)) := by
-    rw [hpc1eq]; exact dvd_T1 p s L hp hp5 (by omega) hdvdLp
-  have hpF2 : (p:ℤ)^s ∣ (∑ t ∈ 𝒜.powersetCard 2, ∏ a ∈ 𝒜\t, (a:ℤ)) :=
-    dvd_e2 p s L hp hp5 (by omega) hdvdLp
-  rw [prod_const_add_expand 𝒜 (B*p:ℤ), Finset.sum_range_succ']
-  have hF0 : (B*p:ℤ)^0 * (∑ t ∈ 𝒜.powersetCard 0, ∏ a ∈ 𝒜\t, (a:ℤ)) = ∏ a ∈ 𝒜, (a:ℤ) := by
-    rw [pow_zero, one_mul]; simp [Finset.powersetCard_zero]
-  rw [hF0, add_sub_cancel_right]
-  apply Finset.dvd_sum
-  intro k _
-  have hmul : ∀ (A C : ℕ) (x y : ℤ), (p:ℤ)^A ∣ x → (p:ℤ)^C ∣ y →
-      (3+3*w) ≤ A + C → (p:ℤ)^(3+3*w) ∣ x * y := by
-    intro A C x y hx hy hle
-    have h1 : (p:ℤ)^(A+C) ∣ x*y := by rw [pow_add]; exact mul_dvd_mul hx hy
-    exact dvd_trans (pow_dvd_pow (p:ℤ) hle) h1
-  obtain _ | _ | k := k
-  · rw [show (0:ℕ)+1 = 1 by rfl, pow_one]
-    exact hmul (vB+1) (2*s) _ _ hpBP hpF1 (by omega)
-  · rw [show (1:ℕ)+1 = 2 by rfl]
-    refine hmul (2*(vB+1)) s _ _ ?_ hpF2 (by omega)
-    rw [mul_comm 2 (vB+1), pow_mul]; exact pow_dvd_pow_of_dvd hpBP 2
-  · refine hmul (3*(vB+1)) 0 _ _ ?_ (one_dvd _) (by omega)
-    exact dvd_trans hpBP3 (pow_dvd_pow _ (by omega))
 end B02R2EpochKazan
 end
 
@@ -865,21 +816,7 @@ theorem prefix_step (N j : ℕ) (hj : 0 < j) :
 /-- Squared prefix products are the integer weights for inverse-square cancellation. -/
 def squareWeight (N j : ℕ) : ℤ := (prefixBinomial N (j - 1) : ℤ) ^ 2
 
-/-- A weight jump retains the needed prime-power divisibility. -/
-theorem squareWeight_step_dvd (p r N j : ℕ) (hp : p.Prime) (hN : 0 < N)
-    (hNr : p ^ r ∣ N) :
-    (p : ℤ) ^ (r - padicValNat p j) ∣ squareWeight N (j + 1) - squareWeight N j := by
-  rcases Nat.eq_zero_or_pos j with rfl | hj
-  · simp [squareWeight]
-  have hh : (p : ℤ) ^ (r - padicValNat p j) ∣ (shiftedBinomial N j : ℤ) := by
-    exact_mod_cast shifted_dvd p r N j hp hN hj hNr
-  have heq : squareWeight N (j + 1) - squareWeight N j =
-      (shiftedBinomial N j : ℤ) *
-        ((prefixBinomial N j : ℤ) + (prefixBinomial N (j - 1) : ℤ)) := by
-    simp only [squareWeight, Nat.add_sub_cancel, prefix_step N j hj, Nat.cast_add]
-    ring
-  rw [heq]
-  exact dvd_mul_of_dvd_left hh _
+/-- At unit indices the square is the product of its integer weight and inverse square. -/
 theorem shifted_unit_cast (p R N j : ℕ) (hp : p.Prime) (hj : ¬p ∣ j) :
     (shiftedBinomial N j : ZMod (p ^ R)) ^ 2 =
       (N : ZMod (p ^ R)) ^ 2 * (squareWeight N j : ZMod (p ^ R)) *

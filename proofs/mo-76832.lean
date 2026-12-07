@@ -46,21 +46,7 @@ lemma exists_not_mem_of_countable {s : Set ℝ} (hs : s.Countable) : ∃ x, x �
   simp only [not_exists, not_not] at hc
   exact Cardinal.not_countable_real (hs.mono fun x _ => hc x)
 
-/-- The values of a new coordinate `x` (speed `vx`) that cross an integer at the same time as a
-coordinate with base value `a` and speed `va`. -/
-def badSet (a va vx : ℝ) : Set ℝ := range (fun p : ℤ × ℤ => (p.2 : ℝ) - vx * ((p.1 - a) / va))
-
-lemma badSet_countable (a va vx : ℝ) : (badSet a va vx).Countable := countable_range _
-
-lemma ne_of_not_mem_badSet {a x va vx : ℝ} (hx : x ∉ badSet a va vx) (hvx : 0 < vx)
-    (m k : ℤ) : (m - a) / va ≠ (k - x) / vx := by
-  intro h
-  apply hx
-  refine ⟨(m, k), ?_⟩
-  simp only
-  rw [h]
-  field_simp
-  ring
+/-- Some time at which the point of the line has no integer coordinate. -/
 lemma trav_nonempty {n : ℕ} {b v : Fin n → ℝ} (h : Generic b v) : (trav b v).Nonempty := by
   have hS : (⋃ i, range (fun m : ℤ => ((m : ℝ) - b i) / v i)).Countable :=
     countable_iUnion fun i => countable_range _
@@ -79,6 +65,9 @@ lemma trav_nonempty {n : ℕ} {b v : Fin n → ℝ} (h : Generic b v) : (trav b 
   refine ⟨fun i => ⌊b i + t * v i⌋, t, fun i => ⟨?_, ?_⟩⟩
   · exact lt_of_le_of_ne (Int.floor_le _) (hni i _).symm
   · exact Int.lt_floor_add_one _
+
+/-! ### Easy properties -/
+
 lemma convex_trav {n : ℕ} (b v : Fin n → ℝ) :
     trav b v = {z | toReal z ∈ convexHull ℝ (toReal '' trav b v)} := by
   ext z
@@ -308,6 +297,10 @@ lemma onePerLayer_trav {n : ℕ} {b v : Fin n → ℝ} (hv : ∀ i, 0 ≤ v i) (
       exact ⟨z, hz, by rw [hzs]; omega⟩
   obtain ⟨z, hz, hzs⟩ := hex
   exact ⟨z, ⟨hz, hzs⟩, fun w hw => layer_unique hv hw.1 hz (by rw [hw.2, hzs])⟩
+
+/-! ### Projections -/
+
+/-- Projecting the traversal of a generic line gives the traversal of the projected line. -/
 lemma drop_trav {b v : Fin 3 → ℝ} (hg : Generic b v) (k : Fin 3) :
     drop k '' trav b v = trav (drop k b) (drop k v) := by
   ext p
@@ -356,10 +349,12 @@ lemma drop_trav {b v : Fin 3 → ℝ} (hg : Generic b v) (k : Fin 3) :
         exact hsU i
     · funext i
       simp [drop, Fin.insertNth_apply_succAbove]
+
 lemma pos_of_ne_zero {n : ℕ} {w : Fin n → ℝ} (hw : ∀ i, 0 ≤ w i) (h : w ≠ 0) : ∃ i, 0 < w i := by
   by_contra hc
   push Not at hc
   exact h (funext fun i => le_antisymm (hc i) (hw i))
+
 
 /-! ### Arbitrary lines: the limit of slightly shifted generic lines -/
 
