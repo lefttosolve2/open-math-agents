@@ -2726,7 +2726,7 @@ private theorem kernel_growth (F : ℝ → ℂ) (hb : ∀ u > 0, ‖F u‖ ≤ 1
   rw [one_mul,norm_smul,Real.norm_eq_abs,abs_of_nonneg (pow_nonneg hu.le _)]
   apply (mul_le_of_le_one_right (pow_nonneg hu.le _) (hb u hu)).trans
   simpa only [mul_comm] using
-    (div_le_iff₀ (by positivity : (0:ℝ)<m.factorial)).mp (Real.pow_div_factorial_le_exp u hu.le m)
+    (div_le_iff₀ (by positivity : (0 : ℝ) < m.factorial)).mp (Real.pow_div_factorial_le_exp u hu.le m)
 
 theorem deriv_moment {F : ℝ → ℂ} (hc : ContinuousOn F (Ioi 0)) (hb : ∀ u > 0, ‖F u‖ ≤ 1)
     (m : ℕ) {x : ℝ} (hx : 2<x) : HasDerivAt (moment F m) (-moment F (m+1) x) x := by
@@ -5193,10 +5193,10 @@ theorem physical_series (q : ℂ) : value H q = ∑' n : ℕ, q^(n^3) := by
   simpa [value,term,H,f] using eqn.symm
 
 private theorem conv_term (S T : PowerSeries ℂ) (q : ℂ) (n : ℕ) :
-    term (S*T) q n = ∑ kl ∈ Finset.antidiagonal n, term S q kl.1 * term T q kl.2 := by
+    term (S*T) q n = ∑ kl ∈ Finset.HasAntidiagonal.antidiagonal n, term S q kl.1 * term T q kl.2 := by
   rw [term,PowerSeries.coeff_mul,Finset.sum_mul]
   apply Finset.sum_congr rfl; intro kl h
-  rw [← Finset.mem_antidiagonal.mp h,pow_add]; unfold term; ring
+  rw [← Finset.HasAntidiagonal.mem_antidiagonal.mp h,pow_add]; unfold term; ring
 
 private theorem eval_add {S T : PowerSeries ℂ} {q : ℂ} (h : AbsAt S q) (k : AbsAt T q) :
     AbsAt (S+T) q ∧ value (S+T) q = value S q+value T q := by
@@ -5589,7 +5589,7 @@ section Helminen_PakStokes_PakTransfer
 /-! Transfer an equation in the literal formal cube power series, with
 polynomial coefficients in the nome, to the autonomous physical theorem. -/
 namespace CubicTheta.Nome
-open Filter Set Flow MvPolynomial
+open Filter Set _root_.CubicTheta.Flow MvPolynomial
 open scoped Topology
 noncomputable section
 
@@ -5897,12 +5897,12 @@ theorem marked_add (a b : JetExpression) : (a.add b).marked = a.marked+b.marked 
   rfl
 
 private def splitProduct (a b : JetExpression) (k : Key) [DecidableEq Mark] :
-    Fiber (.mul a b) k ≃ (Σ d : ↥(Finset.antidiagonal k), Fiber a d.val.1 × Fiber b d.val.2) where
-  toFun i := ⟨⟨(a.key i.val.1,b.key i.val.2),Finset.mem_antidiagonal.mpr i.property⟩,
+    Fiber (.mul a b) k ≃ (Σ d : ↥(Finset.HasAntidiagonal.antidiagonal k), Fiber a d.val.1 × Fiber b d.val.2) where
+  toFun i := ⟨⟨(a.key i.val.1,b.key i.val.2),Finset.HasAntidiagonal.mem_antidiagonal.mpr i.property⟩,
     ⟨i.val.1,rfl⟩,⟨i.val.2,rfl⟩⟩
   invFun := fun ⟨d,i,j⟩ ↦ ⟨(i.val,j.val),by
     change a.key i.val+b.key j.val=k
-    rw [i.property,j.property]; exact Finset.mem_antidiagonal.mp d.property⟩
+    rw [i.property,j.property]; exact Finset.HasAntidiagonal.mem_antidiagonal.mp d.property⟩
   left_inv := fun _ ↦ rfl
   right_inv := by
     rintro ⟨⟨⟨s,t⟩,hd⟩,⟨i,hi⟩,⟨j,hj⟩⟩
@@ -5912,7 +5912,7 @@ theorem marked_mul (a b : JetExpression) : (a.mul b).marked = a.marked*b.marked 
   classical
   apply MvPowerSeries.ext; intro k
   rw [MvPowerSeries.coeff_mul,← Finset.sum_coe_sort]
-  let f (i : Σ d : ↥(Finset.antidiagonal k), Fiber a d.val.1 × Fiber b d.val.2) :=
+  let f (i : Σ d : ↥(Finset.HasAntidiagonal.antidiagonal k), Fiber a d.val.1 × Fiber b d.val.2) :=
     (Germ.ofFun (a.expansion.amplitude i.2.1) : RayGerm) * Germ.ofFun (b.expansion.amplitude i.2.2)
   change (∑ i : Fiber (.mul a b) k, _) = _
   rw [Fintype.sum_equiv (splitProduct a b k) _ f (by intro i; rfl),Fintype.sum_sigma]
@@ -6271,7 +6271,7 @@ theorem add {s f g} (h : PowerClass s f) (j : PowerClass s g) : PowerClass s (fu
   obtain ⟨k,h⟩ := h
   obtain ⟨l,j⟩ := j
   let m := max k l
-  have lift' {a : ℤ} {f} (ha : a≤m) (h : AtPower (s+a) f) : AtPower (s+m) f := by
+  have lift' {a : ℤ} {f} (ha : a ≤ m) (h : AtPower (s+a) f) : AtPower (s+m) f := by
     have eqn : a + ((m-a).toNat:ℤ) = m := by omega
     have eqr : (s+(a:ℝ))+((m-a).toNat:ℝ) = s+(m:ℝ) := by
       rw [add_assoc]; congr 1; exact_mod_cast eqn
@@ -6845,5 +6845,5 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_252570.main) := by
   change MvPolynomial.eval₂ (algebraMap ℂ (PowerSeries ℂ)) CubicTheta.Nome.coordinates
     (MvPolynomial.rename e P) = 0
   have hC : algebraMap ℂ (PowerSeries ℂ) = PowerSeries.C :=
-    RingHom.ext fun a ↦ by simp [PowerSeries.algebraMap_apply]
+    RingHom.ext fun a ↦ by simp
   rwa [MvPolynomial.eval₂_rename, hcomp, hC]
