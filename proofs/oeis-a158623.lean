@@ -12,21 +12,21 @@ lemma F (m : ℕ) (hm : 2 ≤ m) : fraction m = 2 * ((m : ℚ) ^ 2 + m + 1) / (3
     ring
 
 lemma L (m : ℕ) (hm : 2 ≤ m) : 2 * term m = (if m % 3 = 1 then 1 else 3) * (m * (m + 1)) := by
-  obtain ⟨T, hT⟩ := Nat.even_mul_succ_self m
-  have D : ∀ A B : ℤ, IsCoprime A B → 0 < B → A * (3 * T) = (2 * T + 1) * B → (term m : ℤ) = B := fun A B hc hB h => by
-    rw [term, ← Rat.den_div_eq_of_coprime hB (Int.isCoprime_iff_gcd_eq_one.1 hc), F m hm]
-    congr 2
-    rw [div_eq_div_iff (by positivity) (by positivity)]
-    qify at h hT
-    linear_combination -2 * h + (2 * B - 3 * A) * hT
-  have e := Nat.mul_mod m (m + 1) 3
-  split_ifs with h
-  · obtain ⟨j, rfl⟩ : ∃ j, T = 3 * j + 1 := ⟨T / 3, by rw [h] at e; omega⟩
-    have := D (2 * j + 1) (3 * j + 1) ⟨3, -2, by ring⟩ (by omega) (by push_cast; ring)
-    omega
-  · obtain ⟨j, rfl⟩ : ∃ j, T = 3 * j := ⟨T / 3, by rcases (by omega : m % 3 = 0 ∨ m % 3 = 2) with h | h <;> rw [h] at e <;> omega⟩
-    have := D (6 * j + 1) (9 * j) ⟨1 - 6 * j, 4 * j, by ring⟩ (by nlinarith) (by push_cast; ring)
-    omega
+  obtain ⟨t, ht⟩ := Nat.even_mul_succ_self m
+  have P : 0<t := by nlinarith
+  have h : fraction m = mkRat ((2*t+1 : ℕ):ℤ) (3*t) := by
+    rw [←Rat.divInt_ofNat, Rat.divInt_eq_div, F m hm]
+    push_cast
+    qify at ht
+    field_simp
+    linear_combination -ht
+  have C : (2*t+1).Coprime t := by simp [Nat.coprime_mul_right_add_left]
+  rw [term,h,Rat.den_mkRat,Int.natAbs_natCast,if_neg (by omega),C.symm.gcd_mul_right_cancel 3,Nat.gcd_rec]
+  have E := Nat.mul_mod m (m+1) 3
+  have H : (2*t+1)%3 = if m%3=1 then 0 else 1 := by
+    rcases (by omega : m%3=0 ∨ m%3=1 ∨ m%3=2) with e|e|e <;> rw [e] at E ⊢ <;> norm_num at E ⊢ <;> omega
+  rw [H]
+  split_ifs <;> simp [ht,two_mul,mul_add]
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a158623.main := by
   intro n hn

@@ -205,23 +205,12 @@ theorem expPS_zero : expPS 0 = 1 := by
   | succ m => simp [coeff_expPS]
 
 theorem expPS_mul (r s : ℚ) : expPS r * expPS s = expPS (r + s) := by
-  ext n
-  rw [coeff_mul_eq_sum_range, coeff_expPS]
-  simp_rw [coeff_expPS]
-  have hbin : (r + s) ^ n = ∑ i ∈ Finset.range (n + 1), r ^ i * s ^ (n - i) * (Nat.choose n i : ℚ) :=
-    add_pow r s n
-  rw [hbin, Finset.sum_div]
-  refine Finset.sum_congr rfl (fun i hi => ?_)
-  have hile : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-  have hch : (Nat.choose n i : ℚ) * (i.factorial : ℚ) * ((n - i).factorial : ℚ) = (n.factorial : ℚ) := by
-    exact_mod_cast Nat.choose_mul_factorial_mul_factorial hile
-  have hne1 : (i.factorial : ℚ) ≠ 0 := by positivity
-  have hne2 : ((n - i).factorial : ℚ) ≠ 0 := by positivity
-  have hne3 : (n.factorial : ℚ) ≠ 0 := by positivity
-  field_simp [hne1, hne2, hne3]
-  rw [← hch]; ring
+  have eq (x : ℚ) : expPS x = PowerSeries.rescale x (PowerSeries.exp ℚ) := by
+    ext n
+    simp [coeff_expPS,PowerSeries.coeff_rescale,div_eq_mul_inv]
+  simpa only [eq] using (PowerSeries.exp_mul_exp_eq_exp_add r s)
 
-/-- Formal derivative on `PowerSeries ℚ`. -/
+/-- Formal PowerSeries.derivative on `PowerSeries ℚ`. -/
 noncomputable def derivPS (f : PowerSeries ℚ) : PowerSeries ℚ :=
   PowerSeries.mk (fun n => ((n + 1 : ℕ) : ℚ) * PowerSeries.coeff (n + 1) f)
 
@@ -237,55 +226,17 @@ theorem derivPS_C_mul (a : ℚ) (f : PowerSeries ℚ) :
     derivPS (PowerSeries.C a * f) = PowerSeries.C a * derivPS f := by
   ext n; simp [derivPS]; ring
 
+theorem derivPS_eq (f : PowerSeries ℚ) : derivPS f = PowerSeries.derivative ℚ f := by
+  ext n
+  simp [derivPS,PowerSeries.coeff_derivative,mul_comm]
+
 theorem derivPS_mul (f g : PowerSeries ℚ) :
     derivPS (f * g) = derivPS f * g + f * derivPS g := by
-  ext n
-  simp only [derivPS, PowerSeries.coeff_mk, map_add]
-  rw [coeff_mul_eq_sum_range, coeff_mul_eq_sum_range, coeff_mul_eq_sum_range]
-  simp only [PowerSeries.coeff_mk]
-  have hsum : ((n + 1 : ℕ) : ℚ) *
-        ∑ i ∈ Finset.range (n + 2), PowerSeries.coeff i f * PowerSeries.coeff (n + 1 - i) g =
-      (∑ i ∈ Finset.range (n + 2),
-        ((i : ℚ) * PowerSeries.coeff i f) * PowerSeries.coeff (n + 1 - i) g) +
-      (∑ i ∈ Finset.range (n + 2),
-        PowerSeries.coeff i f * (((n + 1 - i : ℕ) : ℚ) * PowerSeries.coeff (n + 1 - i) g)) := by
-    rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun i hi => ?_)
-    have hile : i ≤ n + 1 := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-    have hadd : (i : ℚ) + ((n + 1 - i : ℕ) : ℚ) = ((n + 1 : ℕ) : ℚ) := by
-      exact_mod_cast (by omega : i + (n + 1 - i) = n + 1)
-    linear_combination -(PowerSeries.coeff i f * PowerSeries.coeff (n + 1 - i) g) * hadd
-  rw [hsum]
-  congr 1
-  · rw [Finset.sum_range_succ']
-    simp only [Nat.cast_zero, zero_mul, add_zero]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    have hidx : n + 1 - (i + 1) = n - i := by omega
-    rw [hidx]
-  · rw [Finset.sum_range_succ]
-    simp only [Nat.sub_self, Nat.cast_zero, zero_mul, mul_zero, add_zero]
-    refine Finset.sum_congr rfl (fun i hi => ?_)
-    have hile : i ≤ n := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-    have hidx : n + 1 - i = (n - i) + 1 := by omega
-    rw [hidx]
+  simp [derivPS_eq,smul_eq_mul,add_comm,mul_comm]
 
 theorem derivPS_pow (f : PowerSeries ℚ) (k : ℕ) :
     derivPS (f ^ k) = PowerSeries.C (k : ℚ) * f ^ (k - 1) * derivPS f := by
-  induction k with
-  | zero =>
-    ext n; simp [derivPS, PowerSeries.coeff_one]
-  | succ k ih =>
-    cases k with
-    | zero => simp
-    | succ k' =>
-      rw [pow_succ, derivPS_mul, ih]
-      simp only [Nat.add_sub_cancel]
-      have hpow : f ^ k' * f = f ^ (k' + 1) := (pow_succ f k').symm
-      have hcast : PowerSeries.C ((k' + 2 : ℕ) : ℚ) =
-          PowerSeries.C ((k' + 1 : ℕ) : ℚ) + 1 := by
-        simp only [Nat.cast_add, Nat.cast_one, Nat.cast_ofNat, map_add, map_one, map_ofNat]; ring
-      rw [hcast]
-      linear_combination PowerSeries.C ((k' + 1 : ℕ) : ℚ) * derivPS f * hpow
+  simpa [derivPS_eq] using PowerSeries.derivative_pow f k
 
 theorem derivPS_expPS (r : ℚ) : derivPS (expPS r) = PowerSeries.C r * expPS r := by
   ext n
@@ -342,19 +293,10 @@ theorem derivPS_sinhM : derivPS sinhM = PowerSeries.C (3 : ℚ) * coshM := by
   ring
 
 theorem derivPS_sechM : derivPS sechM = -PowerSeries.C (3 : ℚ) * sinhM * sechM ^ 2 := by
-  have h0 : derivPS (coshM * sechM) = 0 := by
-    rw [coshM_mul_sechM]
-    ext n; simp [derivPS, PowerSeries.coeff_one]
-  rw [derivPS_mul, derivPS_coshM] at h0
-  calc
-    derivPS sechM = 1 * derivPS sechM := (one_mul _).symm
-    _ = (coshM * sechM) * derivPS sechM := by rw [coshM_mul_sechM]
-    _ = sechM * (coshM * derivPS sechM) := by ring
-    _ = sechM * (-(PowerSeries.C (3 : ℚ) * sinhM * sechM)) := by
-        have : coshM * derivPS sechM = -(PowerSeries.C (3 : ℚ) * sinhM * sechM) := by
-          linear_combination h0
-        rw [this]
-    _ = -PowerSeries.C (3 : ℚ) * sinhM * sechM ^ 2 := by ring
+  have h := (PowerSeries.derivative ℚ).leibniz_of_mul_eq_one
+    (show sechM*coshM = 1 by rw [mul_comm,coshM_mul_sechM])
+  simp only [← derivPS_eq,derivPS_coshM,smul_eq_mul] at h
+  linear_combination h
 
 /-- Auxiliary E.G.F. `uPS k = exp(-2 * t) * sinh(3 * t)^k * sech(3 * t)^(k + 1)`. -/
 noncomputable def uPS (k : ℕ) : PowerSeries ℚ :=
