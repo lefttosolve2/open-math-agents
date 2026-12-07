@@ -1,4 +1,10 @@
 import OMAStatements.S_mo_68530
+set_option maxHeartbeats 4000000 in
+section
+set_option maxRecDepth 4096 in
+section
+open Real
+open Finset
 
 open scoped BigOperators
 open OMA.S_mo_68530
@@ -16,15 +22,15 @@ private theorem symmetricDistance : ∀ i j : Vertex, graphDist i j = graphDist 
 
 private theorem offDiagonalBounds {i j : Vertex} (h : i ≠ j) :
     1 ≤ graphDist i j ∧ graphDist i j ≤ 2 := by
-  have hs1 : 1 ≤ Real.sqrt 2 := by
-    rw [← Real.sqrt_one]
-    exact Real.sqrt_le_sqrt (by norm_num)
-  have hs2 : Real.sqrt 2 ≤ 2 := by
+  have hs1 : 1 ≤ sqrt 2 := by
+    rw [← sqrt_one]
+    exact sqrt_le_sqrt (by norm_num)
+  have hs2 : sqrt 2 ≤ 2 := by
     calc
-      Real.sqrt 2 ≤ Real.sqrt 4 := Real.sqrt_le_sqrt (by norm_num)
-      _ = 2 := by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
-  have hs4 : Real.sqrt 4 = 2 := by
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num)]
+      sqrt 2 ≤ sqrt 4 := sqrt_le_sqrt (by norm_num)
+      _ = 2 := by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]
+  have hs4 : sqrt 4 = 2 := by
+    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq (by norm_num)]
   by_cases hi : apex i <;> by_cases hj : apex j <;>
     simp [graphDist, squaredInput, pairType, inputSquare, h, hi, hj, hs1, hs2, hs4]
 
@@ -66,24 +72,19 @@ private theorem graphCertificate : GraphDistanceCertificate := by
     refine Or.inr (Or.inr ⟨0, ⟨hi, Or.inr h0⟩, ⟨hj, Or.inl h0⟩, ?_⟩)
     rw [crossDistance hi (Or.inr ⟨ha.1, h0⟩), crossDistance hj (Or.inl ⟨h0, ha.2⟩)]
     simp only [graphDist, squaredInput, pairType, h, ha.1, ha.2, if_false]
-    norm_num [inputSquare, Fin.ext_iff, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq]
+    norm_num [inputSquare, Fin.ext_iff, show (4 : ℝ) = 2 ^ 2 by norm_num, sqrt_sq]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4000000 in
 private theorem orthogonalProjections :
     ∀ a b : Fin 4, ∀ i j : Fin 10, (projection a * projection b) i j =
       if a = b then projection a i j else 0 := by
   decide +kernel
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 4000000 in
 private theorem gramDecomposition :
     ∀ i j : Fin 10, centeredGram i j =
       ∑ a : Fin 4, eigenvalue a * projection a i j := by
   intro i j
   fin_cases i <;> fin_cases j <;> decide +kernel
 
-set_option maxRecDepth 4096 in
 private theorem spectralCertificate : SpectralCertificate :=
   ⟨by
       intro a i j
@@ -100,7 +101,6 @@ private def fitSquare (b : Bool) (k : Fin 4) : ℚ :=
   if k = 1 then (if b then 2 else 0) else
   if k = 2 then (if b then 9/4 else 7/4) else 4
 
-set_option maxRecDepth 4096 in
 private theorem fitDistances : ∀ b : Bool, ∀ i j : Vertex,
     squaredGramDist (classicalGram b) i j = fitSquare b (pairType i j) := by
   decide +kernel
@@ -108,7 +108,6 @@ private theorem fitDistances : ∀ b : Bool, ∀ i j : Vertex,
 private def pairCount (k : Fin 4) : ℕ :=
   ∑ i : Vertex, ∑ j : Vertex, if pairType i j = k then 1 else 0
 
-set_option maxRecDepth 4096 in
 private theorem pairCounts :
     pairCount 0 = 10 ∧ pairCount 1 = 2 ∧ pairCount 2 = 32 ∧ pairCount 3 = 56 := by
   decide +kernel
@@ -119,22 +118,22 @@ private theorem sumPairTypes (r : Fin 4 → ℝ) :
   calc
     _ = ∑ i : Vertex, ∑ j : Vertex, ∑ k : Fin 4,
           (if pairType i j = k then (1 : ℝ) else 0) * r k := by
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro i _
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro j _
         simp [ite_mul]
     _ = ∑ i : Vertex, ∑ k : Fin 4, ∑ j : Vertex,
           (if pairType i j = k then (1 : ℝ) else 0) * r k := by
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro i _
-        rw [Finset.sum_comm]
+        rw [sum_comm]
     _ = ∑ k : Fin 4, ∑ i : Vertex, ∑ j : Vertex,
-          (if pairType i j = k then (1 : ℝ) else 0) * r k := Finset.sum_comm
+          (if pairType i j = k then (1 : ℝ) else 0) * r k := sum_comm
     _ = ∑ k : Fin 4, (pairCount k : ℝ) * r k := by
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro k _
-        simp only [← Finset.sum_mul, pairCount, Nat.cast_sum, Nat.cast_ite,
+        simp only [← sum_mul, pairCount, Nat.cast_sum, Nat.cast_ite,
           Nat.cast_one, Nat.cast_zero]
     _ = _ := by
         rw [Fin.sum_univ_four, pairCounts.1, pairCounts.2.1,
@@ -144,27 +143,27 @@ private theorem sumPairTypes (r : Fin 4 → ℝ) :
 
 private theorem stressFormula (b : Bool) :
     classicalStress b =
-      if b then 32 * (Real.sqrt (9/4) - 1)^2
-      else 4 + 32 * (Real.sqrt (7/4) - 1)^2 := by
+      if b then 32 * (sqrt (9/4) - 1)^2
+      else 4 + 32 * (sqrt (7/4) - 1)^2 := by
   simp only [classicalStress, rawStress, fitDistances, graphDist, squaredInput]
-  rw [sumPairTypes (fun k => (Real.sqrt (fitSquare b k : ℝ) - Real.sqrt (inputSquare k : ℝ)) ^ 2)]
+  rw [sumPairTypes (fun k => (sqrt (fitSquare b k : ℝ) - sqrt (inputSquare k : ℝ)) ^ 2)]
   cases b <;>
-    norm_num [fitSquare, inputSquare, Fin.ext_iff, neg_sq, Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
+    norm_num [fitSquare, inputSquare, Fin.ext_iff, neg_sq, sq_sqrt (by norm_num : (0 : ℝ) ≤ 2)]
 
 private theorem stressIncreases : classicalStress false < classicalStress true := by
   rw [stressFormula false, stressFormula true]
-  have hfirst : 1 ≤ Real.sqrt (7/4) := by
+  have hfirst : 1 ≤ sqrt (7/4) := by
     simpa using Real.sqrt_le_sqrt (by norm_num : (1 : ℝ) ≤ 7/4)
-  have hsq : (Real.sqrt (7/4)) ^ 2 = (7/4 : ℝ) := Real.sq_sqrt (by norm_num)
-  have hupper : Real.sqrt (7/4) < 4/3 := by
+  have hsq : (sqrt (7/4)) ^ 2 = (7/4 : ℝ) := sq_sqrt (by norm_num)
+  have hupper : sqrt (7/4) < 4/3 := by
     by_contra! h
     nlinarith [mul_nonneg (sub_nonneg.mpr h)
-      (show 0 ≤ Real.sqrt (7/4) + 4/3 by linarith)]
-  have hdiff : (Real.sqrt (7/4) - 1)^2 < (1/3 : ℝ)^2 := by
-    nlinarith [mul_pos (show 0 < 4/3 - Real.sqrt (7/4) by linarith)
-      (show 0 < Real.sqrt (7/4) - 1 + 1/3 by linarith)]
-  have hexact : Real.sqrt (9/4) = (3/2 : ℝ) := by
-    rw [show (9/4 : ℝ) = (3/2)^2 by norm_num, Real.sqrt_sq (by norm_num)]
+      (show 0 ≤ sqrt (7/4) + 4/3 by linarith)]
+  have hdiff : (sqrt (7/4) - 1)^2 < (1/3 : ℝ)^2 := by
+    nlinarith [mul_pos (show 0 < 4/3 - sqrt (7/4) by linarith)
+      (show 0 < sqrt (7/4) - 1 + 1/3 by linarith)]
+  have hexact : sqrt (9/4) = (3/2 : ℝ) := by
+    rw [show (9/4 : ℝ) = (3/2)^2 by norm_num, sqrt_sq (by norm_num)]
   simp only [Bool.false_eq_true, ↓reduceIte, hexact]
   norm_num at hdiff ⊢
   linarith
@@ -172,7 +171,6 @@ private theorem stressIncreases : classicalStress false < classicalStress true :
 private def coordinate (i : Vertex) (k : Fin 8) : ℚ :=
   if apex i then 0 else (if i.val = k.val + 2 then 1 else 0) - 1/8
 
-set_option maxRecDepth 4096 in
 private theorem coordinateDistances : ∀ i j : Vertex,
     2 * (∑ k : Fin 8, (coordinate i k - coordinate j k)^2) =
       squaredGramDist (classicalGram false) i j := by
@@ -180,17 +178,17 @@ private theorem coordinateDistances : ∀ i j : Vertex,
 
 private theorem alternativeBeatsTruncation :
     ∃ x : Vertex → Fin 8 → ℝ, metricStress x < classicalStress true := by
-  let x : Vertex → Fin 8 → ℝ := fun i k => Real.sqrt 2 * (coordinate i k : ℝ)
+  let x : Vertex → Fin 8 → ℝ := fun i k => sqrt 2 * (coordinate i k : ℝ)
   have hdist (i j : Vertex) : configurationSqDist x i j =
       (squaredGramDist (classicalGram false) i j : ℝ) := by
     calc
       _ = ∑ k : Fin 8, 2 * ((coordinate i k : ℝ) - (coordinate j k : ℝ))^2 := by
-        apply Finset.sum_congr rfl
+        apply sum_congr rfl
         intro k _
-        change (Real.sqrt 2 * (coordinate i k : ℝ) - Real.sqrt 2 * (coordinate j k : ℝ))^2 = _
-        rw [← mul_sub, mul_pow, Real.sq_sqrt (by norm_num)]
+        change (sqrt 2 * (coordinate i k : ℝ) - sqrt 2 * (coordinate j k : ℝ))^2 = _
+        rw [← mul_sub, mul_pow, sq_sqrt (by norm_num)]
       _ = _ := by
-        rw [← Finset.mul_sum]
+        rw [← mul_sum]
         exact_mod_cast coordinateDistances i j
   refine ⟨x, ?_⟩
   simpa only [metricStress, classicalStress, hdist] using stressIncreases
@@ -203,7 +201,7 @@ private theorem monotoneOptimum (n : ℕ) : bestStress (n + 1) ≤ bestStress n 
     rintro _ ⟨x, rfl⟩
     change 0 ≤ metricStress x
     unfold metricStress rawStress
-    exact Finset.sum_nonneg (fun _ _ => Finset.sum_nonneg (fun _ _ => sq_nonneg _))
+    exact sum_nonneg (fun _ _ => sum_nonneg (fun _ _ => sq_nonneg _))
   have hn : (Set.range (fun x : Vertex → Fin n → ℝ => metricStress x)).Nonempty :=
     ⟨_, ⟨fun _ _ => 0, rfl⟩⟩
   apply le_csInf hn

@@ -1,5 +1,7 @@
 import OMAStatements.S_mo_365830
 import Mathlib
+open Function
+open ZMod
 
 namespace MO365830
 open Polynomial
@@ -26,25 +28,25 @@ noncomputable def phi : ℤ[X] →+* ℤ[X] := eval₂RingHom C (X ^ p + (p : �
 
 lemma phi_X : phi p X = X ^ p + (p : ℤ[X]) * X := by simp [phi]
 
-lemma map_phi : (Polynomial.mapRingHom (Int.castRingHom (ZMod p))).comp (phi p) =
+lemma map_phi : (mapRingHom (Int.castRingHom (ZMod p))).comp (phi p) =
     (expand (ZMod p) p : (ZMod p)[X] →+* (ZMod p)[X]).comp
-      (Polynomial.mapRingHom (Int.castRingHom (ZMod p))) := by
-  apply Polynomial.ringHom_ext
+      (mapRingHom (Int.castRingHom (ZMod p))) := by
+  apply ringHom_ext
   · intro a; simp [phi]
   · simp [phi_X]
 
 lemma dvd_phi (f : ℤ[X]) : (p : ℤ[X]) ∣ phi p f - f ^ p := by
   rw [← map_natCast C, C_dvd_iff_dvd_coeff]
   intro i
-  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd]
+  rw [← intCast_zmod_eq_zero_iff_dvd]
   have h : (Polynomial.map (Int.castRingHom (ZMod p)) (phi p f - f ^ p)) = 0 := by
     rw [Polynomial.map_sub, Polynomial.map_pow]
     have := congrArg (fun g => g f) (map_phi p)
-    simp only [RingHom.coe_comp, Function.comp_apply, coe_mapRingHom] at this
+    simp only [RingHom.coe_comp, comp_apply, coe_mapRingHom] at this
     rw [this]
-    simp [ZMod.expand_card]
+    simp [expand_card]
   have := congrArg (fun g => g.coeff i) h
-  simp only [Polynomial.coeff_map, Polynomial.coeff_zero] at this
+  simp only [coeff_map, Polynomial.coeff_zero] at this
   simpa using this
 
 noncomputable def dA (f : ℤ[X]) : ℤ[X] := Classical.choose (dvd_phi p f)
@@ -82,7 +84,6 @@ lemma dA_add (a b : ℤ[X]) : dA p (a + b) = dA p a + dA p b -
   have hbin := binom p hp.out a b
   linear_combination (-1 : ℤ[X]) * hab + ha + hb + hbin
 
-
 open OMA.S_mo_365830
 
 lemma Xp_mem : (X ^ p : ℤ[X]) ∈ I p := Ideal.subset_span (by simp)
@@ -98,15 +99,6 @@ lemma sum_mem_of_right (a i : ℤ[X]) (hi : i ∈ I p) :
   rw [Finset.mem_Ioo] at hj
   apply Ideal.mul_mem_left
   exact Ideal.pow_mem_of_mem _ hi _ (by omega)
-
-lemma sum_mem_of_left (i b : ℤ[X]) (hi : i ∈ I p) :
-    ∑ j ∈ Finset.Ioo 0 p, ((p.choose j / p : ℕ) : ℤ[X]) * i ^ j * b ^ (p - j) ∈ I p := by
-  apply Ideal.sum_mem
-  intro j hj
-  rw [Finset.mem_Ioo] at hj
-  apply Ideal.mul_mem_right
-  apply Ideal.mul_mem_left
-  exact Ideal.pow_mem_of_mem _ hi _ hj.1
 
 lemma dA_Xpow (k : ℕ) (hk : 1 ≤ k) : dA p (X ^ (k + 1)) ∈ I p := by
   rw [pow_succ, dA_mul, dA_X]
@@ -164,14 +156,14 @@ lemma dA_congr (a b : ℤ[X]) (h : a - b ∈ I p) : dA p a - dA p b ∈ I p := b
   exact Ideal.sub_mem _ h1 h2
 
 noncomputable def dR (r : Rp p) : Rp p :=
-  Ideal.Quotient.mk (I p) (dA p (Function.surjInv Ideal.Quotient.mk_surjective r))
+  Ideal.Quotient.mk (I p) (dA p (surjInv Ideal.Quotient.mk_surjective r))
 
 lemma dR_mk (a : ℤ[X]) : dR p (Ideal.Quotient.mk (I p) a) = Ideal.Quotient.mk (I p) (dA p a) := by
   unfold dR
   apply Ideal.Quotient.eq.mpr
   apply dA_congr
   apply Ideal.Quotient.eq.mp
-  exact Function.surjInv_eq Ideal.Quotient.mk_surjective _
+  exact surjInv_eq Ideal.Quotient.mk_surjective _
 
 end MO365830
 
