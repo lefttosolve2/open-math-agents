@@ -1,5 +1,7 @@
 import OMAReductions.R_oeis_a357271_R1_H2_R1
 import Mathlib
+set_option maxRecDepth 100000 in
+section
 
 -- Step oeis-a357271.R1.H2.R1.H2: instances of orders 10, 12 and 16 with exactly 1000, 6472 and
 -- 195472 stable matchings.
@@ -407,8 +409,9 @@ theorem cnt_msOf (hA : TA n MR WR A) : ∀ (d : ℕ) (p : List ℕ), n - p.lengt
       rw [getD_append_last, getD_append_lt p w hj]
       exact hc
 
-lemma leaf (hA : TA n MR WR A) (p : List ℕ) (c : ℕ) (hlen : p.length ≤ n) (hpc : PCL MR WR p)
-    (hb : Bd n p) (h : cnt (A.drop p.length) (msOf n A p) = c) : (S n MR WR p).card = c := by
+lemma leaf (hA : TA n MR WR A) (p : List ℕ) (c : ℕ) (hlen : p.length ≤ n := by decide +kernel)
+    (hpc : PCL MR WR p := by decide +kernel) (hb : Bd n p := by decide +kernel)
+    (h : cnt (A.drop p.length) (msOf n A p) = c := by decide +kernel) : (S n MR WR p).card = c := by
   rw [← cnt_msOf hA _ p rfl hlen hpc hb, h]
 
 /-! Combining the leaves of a split search tree. -/
@@ -638,27 +641,21 @@ def A : List (List (List ℕ)) := [[[222, 158, 990, 222, 1022, 1022, 478, 990, 1
 
 theorem hn : 0 < 10 := by norm_num
 
-set_option maxRecDepth 100000 in
 def hA : TA 10 MR WR A := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def l0 : (S 10 MR WR []).card = 1000 :=
-  leaf hA [] 1000 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [] 1000
 
 def L : List (List ℕ × ℕ) := [([], 1000)]
 
-set_option maxRecDepth 100000 in
 theorem hL : Good 10 MR WR L := by
   unfold L
   exact List.forall_mem_cons.2 ⟨l0, (by simp)⟩
 
-set_option maxRecDepth 100000 in
 theorem hM : ∀ i : Fin 10, Function.Bijective (fn 10 hn MR i) := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem hW : ∀ i : Fin 10, Function.Bijective (fn 10 hn WR i) := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem attained : ∃ I : Instance 10, numStable I = 1000 := by
   refine ⟨mkInst 10 MR WR hn hM hW, ?_⟩
   rw [numStable_eq hn hM hW (by decide +kernel) (by decide +kernel),
@@ -677,71 +674,54 @@ def A : List (List (List ℕ)) := [[[1362, 2052, 3822, 1522, 4094, 64, 4030, 145
 
 theorem hn : 0 < 12 := by norm_num
 
-set_option maxRecDepth 100000 in
 def hA : TA 12 MR WR A := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def l0 : (S 12 MR WR [0]).card = 248 :=
-  leaf hA [0] 248 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [0] 248
 
-set_option maxRecDepth 100000 in
 def l1 : (S 12 MR WR [1]).card = 636 :=
-  leaf hA [1] 636 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1] 636
 
-set_option maxRecDepth 100000 in
 def l2 : (S 12 MR WR [2]).card = 612 :=
-  leaf hA [2] 612 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2] 612
 
-set_option maxRecDepth 100000 in
 def l3 : (S 12 MR WR [3]).card = 684 :=
-  leaf hA [3] 684 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3] 684
 
-set_option maxRecDepth 100000 in
 def l4 : (S 12 MR WR [4]).card = 684 :=
-  leaf hA [4] 684 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4] 684
 
-set_option maxRecDepth 100000 in
 def l5 : (S 12 MR WR [5]).card = 248 :=
-  leaf hA [5] 248 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5] 248
 
-set_option maxRecDepth 100000 in
 def l6 : (S 12 MR WR [6]).card = 372 :=
-  leaf hA [6] 372 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6] 372
 
-set_option maxRecDepth 100000 in
 def l7 : (S 12 MR WR [7]).card = 372 :=
-  leaf hA [7] 372 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7] 372
 
-set_option maxRecDepth 100000 in
 def l8 : (S 12 MR WR [8]).card = 684 :=
-  leaf hA [8] 684 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8] 684
 
-set_option maxRecDepth 100000 in
 def l9 : (S 12 MR WR [9]).card = 684 :=
-  leaf hA [9] 684 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9] 684
 
-set_option maxRecDepth 100000 in
 def l10 : (S 12 MR WR [10]).card = 612 :=
-  leaf hA [10] 612 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10] 612
 
-set_option maxRecDepth 100000 in
 def l11 : (S 12 MR WR [11]).card = 636 :=
-  leaf hA [11] 636 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11] 636
 
 def L : List (List ℕ × ℕ) := [([0], 248), ([1], 636), ([2], 612), ([3], 684), ([4], 684), ([5], 248), ([6], 372), ([7], 372), ([8], 684), ([9], 684), ([10], 612), ([11], 636)]
 
-set_option maxRecDepth 100000 in
 theorem hL : Good 12 MR WR L := by
   unfold L
   exact List.forall_mem_cons.2 ⟨l0, List.forall_mem_cons.2 ⟨l1, List.forall_mem_cons.2 ⟨l2, List.forall_mem_cons.2 ⟨l3, List.forall_mem_cons.2 ⟨l4, List.forall_mem_cons.2 ⟨l5, List.forall_mem_cons.2 ⟨l6, List.forall_mem_cons.2 ⟨l7, List.forall_mem_cons.2 ⟨l8, List.forall_mem_cons.2 ⟨l9, List.forall_mem_cons.2 ⟨l10, List.forall_mem_cons.2 ⟨l11, (by simp)⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
 
-set_option maxRecDepth 100000 in
 theorem hM : ∀ i : Fin 12, Function.Bijective (fn 12 hn MR i) := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem hW : ∀ i : Fin 12, Function.Bijective (fn 12 hn WR i) := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem attained : ∃ I : Instance 12, numStable I = 6472 := by
   refine ⟨mkInst 12 MR WR hn hM hW, ?_⟩
   rw [numStable_eq hn hM hW (by decide +kernel) (by decide +kernel),
@@ -760,2019 +740,1515 @@ def A : List (List (List ℕ)) := [[[2, 12, 14, 240, 242, 252, 254, 65280, 65282
 
 theorem hn : 0 < 16 := by norm_num
 
-set_option maxRecDepth 100000 in
 def hA : TA 16 MR WR A := by decide +kernel
 
-set_option maxRecDepth 100000 in
 def l0 : (S 16 MR WR [0, 1, 2]).card = 2680 :=
-  leaf hA [0, 1, 2] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [0, 1, 2] 2680
 
-set_option maxRecDepth 100000 in
 def l1 : (S 16 MR WR [0, 1, 3]).card = 2680 :=
-  leaf hA [0, 1, 3] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [0, 1, 3] 2680
 
-set_option maxRecDepth 100000 in
 def l2 : (S 16 MR WR [1, 0, 2]).card = 2680 :=
-  leaf hA [1, 0, 2] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 0, 2] 2680
 
-set_option maxRecDepth 100000 in
 def l3 : (S 16 MR WR [1, 0, 3]).card = 2680 :=
-  leaf hA [1, 0, 3] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 0, 3] 2680
 
-set_option maxRecDepth 100000 in
 def l4 : (S 16 MR WR [1, 2]).card = 0 :=
-  leaf hA [1, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 2] 0
 
-set_option maxRecDepth 100000 in
 def l5 : (S 16 MR WR [1, 3]).card = 2680 :=
-  leaf hA [1, 3] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 3] 2680
 
-set_option maxRecDepth 100000 in
 def l6 : (S 16 MR WR [1, 4]).card = 0 :=
-  leaf hA [1, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 4] 0
 
-set_option maxRecDepth 100000 in
 def l7 : (S 16 MR WR [1, 5]).card = 0 :=
-  leaf hA [1, 5] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 5] 0
 
-set_option maxRecDepth 100000 in
 def l8 : (S 16 MR WR [1, 6]).card = 0 :=
-  leaf hA [1, 6] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 6] 0
 
-set_option maxRecDepth 100000 in
 def l9 : (S 16 MR WR [1, 7]).card = 0 :=
-  leaf hA [1, 7] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 7] 0
 
-set_option maxRecDepth 100000 in
 def l10 : (S 16 MR WR [1, 8]).card = 0 :=
-  leaf hA [1, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 8] 0
 
-set_option maxRecDepth 100000 in
 def l11 : (S 16 MR WR [1, 9]).card = 0 :=
-  leaf hA [1, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 9] 0
 
-set_option maxRecDepth 100000 in
 def l12 : (S 16 MR WR [1, 10]).card = 0 :=
-  leaf hA [1, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 10] 0
 
-set_option maxRecDepth 100000 in
 def l13 : (S 16 MR WR [1, 11]).card = 0 :=
-  leaf hA [1, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 11] 0
 
-set_option maxRecDepth 100000 in
 def l14 : (S 16 MR WR [1, 12]).card = 0 :=
-  leaf hA [1, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 12] 0
 
-set_option maxRecDepth 100000 in
 def l15 : (S 16 MR WR [1, 13]).card = 0 :=
-  leaf hA [1, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 13] 0
 
-set_option maxRecDepth 100000 in
 def l16 : (S 16 MR WR [1, 14]).card = 0 :=
-  leaf hA [1, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 14] 0
 
-set_option maxRecDepth 100000 in
 def l17 : (S 16 MR WR [1, 15]).card = 0 :=
-  leaf hA [1, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [1, 15] 0
 
-set_option maxRecDepth 100000 in
 def l18 : (S 16 MR WR [2, 0]).card = 2680 :=
-  leaf hA [2, 0] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 0] 2680
 
-set_option maxRecDepth 100000 in
 def l19 : (S 16 MR WR [2, 3, 0]).card = 2680 :=
-  leaf hA [2, 3, 0] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 0] 2680
 
-set_option maxRecDepth 100000 in
 def l20 : (S 16 MR WR [2, 3, 1]).card = 3216 :=
-  leaf hA [2, 3, 1] 3216 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 1] 3216
 
-set_option maxRecDepth 100000 in
 def l21 : (S 16 MR WR [2, 3, 4]).card = 0 :=
-  leaf hA [2, 3, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 4] 0
 
-set_option maxRecDepth 100000 in
 def l22 : (S 16 MR WR [2, 3, 5]).card = 0 :=
-  leaf hA [2, 3, 5] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 5] 0
 
-set_option maxRecDepth 100000 in
 def l23 : (S 16 MR WR [2, 3, 6]).card = 1608 :=
-  leaf hA [2, 3, 6] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 6] 1608
 
-set_option maxRecDepth 100000 in
 def l24 : (S 16 MR WR [2, 3, 7]).card = 1072 :=
-  leaf hA [2, 3, 7] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 7] 1072
 
-set_option maxRecDepth 100000 in
 def l25 : (S 16 MR WR [2, 3, 8]).card = 0 :=
-  leaf hA [2, 3, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 8] 0
 
-set_option maxRecDepth 100000 in
 def l26 : (S 16 MR WR [2, 3, 9]).card = 0 :=
-  leaf hA [2, 3, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 9] 0
 
-set_option maxRecDepth 100000 in
 def l27 : (S 16 MR WR [2, 3, 10]).card = 0 :=
-  leaf hA [2, 3, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 10] 0
 
-set_option maxRecDepth 100000 in
 def l28 : (S 16 MR WR [2, 3, 11]).card = 0 :=
-  leaf hA [2, 3, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 11] 0
 
-set_option maxRecDepth 100000 in
 def l29 : (S 16 MR WR [2, 3, 12]).card = 0 :=
-  leaf hA [2, 3, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 12] 0
 
-set_option maxRecDepth 100000 in
 def l30 : (S 16 MR WR [2, 3, 13]).card = 0 :=
-  leaf hA [2, 3, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 13] 0
 
-set_option maxRecDepth 100000 in
 def l31 : (S 16 MR WR [2, 3, 14]).card = 0 :=
-  leaf hA [2, 3, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 14] 0
 
-set_option maxRecDepth 100000 in
 def l32 : (S 16 MR WR [2, 3, 15]).card = 0 :=
-  leaf hA [2, 3, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [2, 3, 15] 0
 
-set_option maxRecDepth 100000 in
 def l33 : (S 16 MR WR [3, 0]).card = 0 :=
-  leaf hA [3, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 0] 0
 
-set_option maxRecDepth 100000 in
 def l34 : (S 16 MR WR [3, 2, 0]).card = 2680 :=
-  leaf hA [3, 2, 0] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 0] 2680
 
-set_option maxRecDepth 100000 in
 def l35 : (S 16 MR WR [3, 2, 1]).card = 3216 :=
-  leaf hA [3, 2, 1] 3216 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 1] 3216
 
-set_option maxRecDepth 100000 in
 def l36 : (S 16 MR WR [3, 2, 4]).card = 0 :=
-  leaf hA [3, 2, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 4] 0
 
-set_option maxRecDepth 100000 in
 def l37 : (S 16 MR WR [3, 2, 5]).card = 0 :=
-  leaf hA [3, 2, 5] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 5] 0
 
-set_option maxRecDepth 100000 in
 def l38 : (S 16 MR WR [3, 2, 6]).card = 1608 :=
-  leaf hA [3, 2, 6] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 6] 1608
 
-set_option maxRecDepth 100000 in
 def l39 : (S 16 MR WR [3, 2, 7]).card = 1072 :=
-  leaf hA [3, 2, 7] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 7] 1072
 
-set_option maxRecDepth 100000 in
 def l40 : (S 16 MR WR [3, 2, 8]).card = 0 :=
-  leaf hA [3, 2, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 8] 0
 
-set_option maxRecDepth 100000 in
 def l41 : (S 16 MR WR [3, 2, 9]).card = 0 :=
-  leaf hA [3, 2, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 9] 0
 
-set_option maxRecDepth 100000 in
 def l42 : (S 16 MR WR [3, 2, 10]).card = 0 :=
-  leaf hA [3, 2, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 10] 0
 
-set_option maxRecDepth 100000 in
 def l43 : (S 16 MR WR [3, 2, 11]).card = 0 :=
-  leaf hA [3, 2, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 11] 0
 
-set_option maxRecDepth 100000 in
 def l44 : (S 16 MR WR [3, 2, 12]).card = 0 :=
-  leaf hA [3, 2, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 12] 0
 
-set_option maxRecDepth 100000 in
 def l45 : (S 16 MR WR [3, 2, 13]).card = 0 :=
-  leaf hA [3, 2, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 13] 0
 
-set_option maxRecDepth 100000 in
 def l46 : (S 16 MR WR [3, 2, 14]).card = 0 :=
-  leaf hA [3, 2, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 14] 0
 
-set_option maxRecDepth 100000 in
 def l47 : (S 16 MR WR [3, 2, 15]).card = 0 :=
-  leaf hA [3, 2, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 2, 15] 0
 
-set_option maxRecDepth 100000 in
 def l48 : (S 16 MR WR [3, 4]).card = 0 :=
-  leaf hA [3, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 4] 0
 
-set_option maxRecDepth 100000 in
 def l49 : (S 16 MR WR [3, 5]).card = 2680 :=
-  leaf hA [3, 5] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 5] 2680
 
-set_option maxRecDepth 100000 in
 def l50 : (S 16 MR WR [3, 6]).card = 0 :=
-  leaf hA [3, 6] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 6] 0
 
-set_option maxRecDepth 100000 in
 def l51 : (S 16 MR WR [3, 7]).card = 0 :=
-  leaf hA [3, 7] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 7] 0
 
-set_option maxRecDepth 100000 in
 def l52 : (S 16 MR WR [3, 8]).card = 0 :=
-  leaf hA [3, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 8] 0
 
-set_option maxRecDepth 100000 in
 def l53 : (S 16 MR WR [3, 9]).card = 0 :=
-  leaf hA [3, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 9] 0
 
-set_option maxRecDepth 100000 in
 def l54 : (S 16 MR WR [3, 10]).card = 0 :=
-  leaf hA [3, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 10] 0
 
-set_option maxRecDepth 100000 in
 def l55 : (S 16 MR WR [3, 11]).card = 0 :=
-  leaf hA [3, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 11] 0
 
-set_option maxRecDepth 100000 in
 def l56 : (S 16 MR WR [3, 12]).card = 0 :=
-  leaf hA [3, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 12] 0
 
-set_option maxRecDepth 100000 in
 def l57 : (S 16 MR WR [3, 13]).card = 0 :=
-  leaf hA [3, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 13] 0
 
-set_option maxRecDepth 100000 in
 def l58 : (S 16 MR WR [3, 14]).card = 0 :=
-  leaf hA [3, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 14] 0
 
-set_option maxRecDepth 100000 in
 def l59 : (S 16 MR WR [3, 15]).card = 0 :=
-  leaf hA [3, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [3, 15] 0
 
-set_option maxRecDepth 100000 in
 def l60 : (S 16 MR WR [4, 0]).card = 0 :=
-  leaf hA [4, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 0] 0
 
-set_option maxRecDepth 100000 in
 def l61 : (S 16 MR WR [4, 2]).card = 2680 :=
-  leaf hA [4, 2] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 2] 2680
 
-set_option maxRecDepth 100000 in
 def l62 : (S 16 MR WR [4, 5, 0]).card = 1072 :=
-  leaf hA [4, 5, 0] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 0] 1072
 
-set_option maxRecDepth 100000 in
 def l63 : (S 16 MR WR [4, 5, 1]).card = 1608 :=
-  leaf hA [4, 5, 1] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 1] 1608
 
-set_option maxRecDepth 100000 in
 def l64 : (S 16 MR WR [4, 5, 6, 0]).card = 536 :=
-  leaf hA [4, 5, 6, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 0] 536
 
-set_option maxRecDepth 100000 in
 def l65 : (S 16 MR WR [4, 5, 6, 7, 0]).card = 536 :=
-  leaf hA [4, 5, 6, 7, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 0] 536
 
-set_option maxRecDepth 100000 in
 def l66 : (S 16 MR WR [4, 5, 6, 7, 1]).card = 804 :=
-  leaf hA [4, 5, 6, 7, 1] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 1] 804
 
-set_option maxRecDepth 100000 in
 def l67 : (S 16 MR WR [4, 5, 6, 7, 2]).card = 924 :=
-  leaf hA [4, 5, 6, 7, 2] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 2] 924
 
-set_option maxRecDepth 100000 in
 def l68 : (S 16 MR WR [4, 5, 6, 7, 3]).card = 756 :=
-  leaf hA [4, 5, 6, 7, 3] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 3] 756
 
-set_option maxRecDepth 100000 in
 def l69 : (S 16 MR WR [4, 5, 6, 7, 8]).card = 0 :=
-  leaf hA [4, 5, 6, 7, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 8] 0
 
-set_option maxRecDepth 100000 in
 def l70 : (S 16 MR WR [4, 5, 6, 7, 9]).card = 0 :=
-  leaf hA [4, 5, 6, 7, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 9] 0
 
-set_option maxRecDepth 100000 in
 def l71 : (S 16 MR WR [4, 5, 6, 7, 10]).card = 0 :=
-  leaf hA [4, 5, 6, 7, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 10] 0
 
-set_option maxRecDepth 100000 in
 def l72 : (S 16 MR WR [4, 5, 6, 7, 11]).card = 0 :=
-  leaf hA [4, 5, 6, 7, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 11] 0
 
-set_option maxRecDepth 100000 in
 def l73 : (S 16 MR WR [4, 5, 6, 7, 12]).card = 420 :=
-  leaf hA [4, 5, 6, 7, 12] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 12] 420
 
-set_option maxRecDepth 100000 in
 def l74 : (S 16 MR WR [4, 5, 6, 7, 13]).card = 420 :=
-  leaf hA [4, 5, 6, 7, 13] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 13] 420
 
-set_option maxRecDepth 100000 in
 def l75 : (S 16 MR WR [4, 5, 6, 7, 14]).card = 300 :=
-  leaf hA [4, 5, 6, 7, 14] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 14] 300
 
-set_option maxRecDepth 100000 in
 def l76 : (S 16 MR WR [4, 5, 6, 7, 15]).card = 200 :=
-  leaf hA [4, 5, 6, 7, 15] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 6, 7, 15] 200
 
-set_option maxRecDepth 100000 in
 def l77 : (S 16 MR WR [4, 5, 7, 0]).card = 0 :=
-  leaf hA [4, 5, 7, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 0] 0
 
-set_option maxRecDepth 100000 in
 def l78 : (S 16 MR WR [4, 5, 7, 6, 0]).card = 536 :=
-  leaf hA [4, 5, 7, 6, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 0] 536
 
-set_option maxRecDepth 100000 in
 def l79 : (S 16 MR WR [4, 5, 7, 6, 1]).card = 804 :=
-  leaf hA [4, 5, 7, 6, 1] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 1] 804
 
-set_option maxRecDepth 100000 in
 def l80 : (S 16 MR WR [4, 5, 7, 6, 2]).card = 924 :=
-  leaf hA [4, 5, 7, 6, 2] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 2] 924
 
-set_option maxRecDepth 100000 in
 def l81 : (S 16 MR WR [4, 5, 7, 6, 3]).card = 756 :=
-  leaf hA [4, 5, 7, 6, 3] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 3] 756
 
-set_option maxRecDepth 100000 in
 def l82 : (S 16 MR WR [4, 5, 7, 6, 8]).card = 0 :=
-  leaf hA [4, 5, 7, 6, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 8] 0
 
-set_option maxRecDepth 100000 in
 def l83 : (S 16 MR WR [4, 5, 7, 6, 9]).card = 0 :=
-  leaf hA [4, 5, 7, 6, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 9] 0
 
-set_option maxRecDepth 100000 in
 def l84 : (S 16 MR WR [4, 5, 7, 6, 10]).card = 0 :=
-  leaf hA [4, 5, 7, 6, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 10] 0
 
-set_option maxRecDepth 100000 in
 def l85 : (S 16 MR WR [4, 5, 7, 6, 11]).card = 0 :=
-  leaf hA [4, 5, 7, 6, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 11] 0
 
-set_option maxRecDepth 100000 in
 def l86 : (S 16 MR WR [4, 5, 7, 6, 12]).card = 420 :=
-  leaf hA [4, 5, 7, 6, 12] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 12] 420
 
-set_option maxRecDepth 100000 in
 def l87 : (S 16 MR WR [4, 5, 7, 6, 13]).card = 420 :=
-  leaf hA [4, 5, 7, 6, 13] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 13] 420
 
-set_option maxRecDepth 100000 in
 def l88 : (S 16 MR WR [4, 5, 7, 6, 14]).card = 300 :=
-  leaf hA [4, 5, 7, 6, 14] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 14] 300
 
-set_option maxRecDepth 100000 in
 def l89 : (S 16 MR WR [4, 5, 7, 6, 15]).card = 200 :=
-  leaf hA [4, 5, 7, 6, 15] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [4, 5, 7, 6, 15] 200
 
-set_option maxRecDepth 100000 in
 def l90 : (S 16 MR WR [5, 0]).card = 0 :=
-  leaf hA [5, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 0] 0
 
-set_option maxRecDepth 100000 in
 def l91 : (S 16 MR WR [5, 2]).card = 0 :=
-  leaf hA [5, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 2] 0
 
-set_option maxRecDepth 100000 in
 def l92 : (S 16 MR WR [5, 4, 0]).card = 1072 :=
-  leaf hA [5, 4, 0] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 0] 1072
 
-set_option maxRecDepth 100000 in
 def l93 : (S 16 MR WR [5, 4, 1]).card = 1608 :=
-  leaf hA [5, 4, 1] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 1] 1608
 
-set_option maxRecDepth 100000 in
 def l94 : (S 16 MR WR [5, 4, 6, 0]).card = 536 :=
-  leaf hA [5, 4, 6, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 0] 536
 
-set_option maxRecDepth 100000 in
 def l95 : (S 16 MR WR [5, 4, 6, 7, 0]).card = 536 :=
-  leaf hA [5, 4, 6, 7, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 0] 536
 
-set_option maxRecDepth 100000 in
 def l96 : (S 16 MR WR [5, 4, 6, 7, 1]).card = 804 :=
-  leaf hA [5, 4, 6, 7, 1] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 1] 804
 
-set_option maxRecDepth 100000 in
 def l97 : (S 16 MR WR [5, 4, 6, 7, 2]).card = 924 :=
-  leaf hA [5, 4, 6, 7, 2] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 2] 924
 
-set_option maxRecDepth 100000 in
 def l98 : (S 16 MR WR [5, 4, 6, 7, 3]).card = 756 :=
-  leaf hA [5, 4, 6, 7, 3] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 3] 756
 
-set_option maxRecDepth 100000 in
 def l99 : (S 16 MR WR [5, 4, 6, 7, 8]).card = 0 :=
-  leaf hA [5, 4, 6, 7, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 8] 0
 
-set_option maxRecDepth 100000 in
 def l100 : (S 16 MR WR [5, 4, 6, 7, 9]).card = 0 :=
-  leaf hA [5, 4, 6, 7, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 9] 0
 
-set_option maxRecDepth 100000 in
 def l101 : (S 16 MR WR [5, 4, 6, 7, 10]).card = 0 :=
-  leaf hA [5, 4, 6, 7, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 10] 0
 
-set_option maxRecDepth 100000 in
 def l102 : (S 16 MR WR [5, 4, 6, 7, 11]).card = 0 :=
-  leaf hA [5, 4, 6, 7, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 11] 0
 
-set_option maxRecDepth 100000 in
 def l103 : (S 16 MR WR [5, 4, 6, 7, 12]).card = 420 :=
-  leaf hA [5, 4, 6, 7, 12] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 12] 420
 
-set_option maxRecDepth 100000 in
 def l104 : (S 16 MR WR [5, 4, 6, 7, 13]).card = 420 :=
-  leaf hA [5, 4, 6, 7, 13] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 13] 420
 
-set_option maxRecDepth 100000 in
 def l105 : (S 16 MR WR [5, 4, 6, 7, 14]).card = 300 :=
-  leaf hA [5, 4, 6, 7, 14] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 14] 300
 
-set_option maxRecDepth 100000 in
 def l106 : (S 16 MR WR [5, 4, 6, 7, 15]).card = 200 :=
-  leaf hA [5, 4, 6, 7, 15] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 6, 7, 15] 200
 
-set_option maxRecDepth 100000 in
 def l107 : (S 16 MR WR [5, 4, 7, 0]).card = 0 :=
-  leaf hA [5, 4, 7, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 0] 0
 
-set_option maxRecDepth 100000 in
 def l108 : (S 16 MR WR [5, 4, 7, 6, 0]).card = 536 :=
-  leaf hA [5, 4, 7, 6, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 0] 536
 
-set_option maxRecDepth 100000 in
 def l109 : (S 16 MR WR [5, 4, 7, 6, 1]).card = 804 :=
-  leaf hA [5, 4, 7, 6, 1] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 1] 804
 
-set_option maxRecDepth 100000 in
 def l110 : (S 16 MR WR [5, 4, 7, 6, 2]).card = 924 :=
-  leaf hA [5, 4, 7, 6, 2] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 2] 924
 
-set_option maxRecDepth 100000 in
 def l111 : (S 16 MR WR [5, 4, 7, 6, 3]).card = 756 :=
-  leaf hA [5, 4, 7, 6, 3] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 3] 756
 
-set_option maxRecDepth 100000 in
 def l112 : (S 16 MR WR [5, 4, 7, 6, 8]).card = 0 :=
-  leaf hA [5, 4, 7, 6, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 8] 0
 
-set_option maxRecDepth 100000 in
 def l113 : (S 16 MR WR [5, 4, 7, 6, 9]).card = 0 :=
-  leaf hA [5, 4, 7, 6, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 9] 0
 
-set_option maxRecDepth 100000 in
 def l114 : (S 16 MR WR [5, 4, 7, 6, 10]).card = 0 :=
-  leaf hA [5, 4, 7, 6, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 10] 0
 
-set_option maxRecDepth 100000 in
 def l115 : (S 16 MR WR [5, 4, 7, 6, 11]).card = 0 :=
-  leaf hA [5, 4, 7, 6, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 11] 0
 
-set_option maxRecDepth 100000 in
 def l116 : (S 16 MR WR [5, 4, 7, 6, 12]).card = 420 :=
-  leaf hA [5, 4, 7, 6, 12] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 12] 420
 
-set_option maxRecDepth 100000 in
 def l117 : (S 16 MR WR [5, 4, 7, 6, 13]).card = 420 :=
-  leaf hA [5, 4, 7, 6, 13] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 13] 420
 
-set_option maxRecDepth 100000 in
 def l118 : (S 16 MR WR [5, 4, 7, 6, 14]).card = 300 :=
-  leaf hA [5, 4, 7, 6, 14] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 14] 300
 
-set_option maxRecDepth 100000 in
 def l119 : (S 16 MR WR [5, 4, 7, 6, 15]).card = 200 :=
-  leaf hA [5, 4, 7, 6, 15] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 4, 7, 6, 15] 200
 
-set_option maxRecDepth 100000 in
 def l120 : (S 16 MR WR [5, 6]).card = 0 :=
-  leaf hA [5, 6] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 6] 0
 
-set_option maxRecDepth 100000 in
 def l121 : (S 16 MR WR [5, 7, 0]).card = 0 :=
-  leaf hA [5, 7, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 0] 0
 
-set_option maxRecDepth 100000 in
 def l122 : (S 16 MR WR [5, 7, 1]).card = 0 :=
-  leaf hA [5, 7, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 1] 0
 
-set_option maxRecDepth 100000 in
 def l123 : (S 16 MR WR [5, 7, 4, 0]).card = 0 :=
-  leaf hA [5, 7, 4, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 0] 0
 
-set_option maxRecDepth 100000 in
 def l124 : (S 16 MR WR [5, 7, 4, 6, 0]).card = 536 :=
-  leaf hA [5, 7, 4, 6, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 0] 536
 
-set_option maxRecDepth 100000 in
 def l125 : (S 16 MR WR [5, 7, 4, 6, 1]).card = 804 :=
-  leaf hA [5, 7, 4, 6, 1] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 1] 804
 
-set_option maxRecDepth 100000 in
 def l126 : (S 16 MR WR [5, 7, 4, 6, 2]).card = 924 :=
-  leaf hA [5, 7, 4, 6, 2] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 2] 924
 
-set_option maxRecDepth 100000 in
 def l127 : (S 16 MR WR [5, 7, 4, 6, 3]).card = 756 :=
-  leaf hA [5, 7, 4, 6, 3] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 3] 756
 
-set_option maxRecDepth 100000 in
 def l128 : (S 16 MR WR [5, 7, 4, 6, 8]).card = 0 :=
-  leaf hA [5, 7, 4, 6, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 8] 0
 
-set_option maxRecDepth 100000 in
 def l129 : (S 16 MR WR [5, 7, 4, 6, 9]).card = 0 :=
-  leaf hA [5, 7, 4, 6, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 9] 0
 
-set_option maxRecDepth 100000 in
 def l130 : (S 16 MR WR [5, 7, 4, 6, 10]).card = 0 :=
-  leaf hA [5, 7, 4, 6, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 10] 0
 
-set_option maxRecDepth 100000 in
 def l131 : (S 16 MR WR [5, 7, 4, 6, 11]).card = 0 :=
-  leaf hA [5, 7, 4, 6, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 11] 0
 
-set_option maxRecDepth 100000 in
 def l132 : (S 16 MR WR [5, 7, 4, 6, 12]).card = 420 :=
-  leaf hA [5, 7, 4, 6, 12] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 12] 420
 
-set_option maxRecDepth 100000 in
 def l133 : (S 16 MR WR [5, 7, 4, 6, 13]).card = 420 :=
-  leaf hA [5, 7, 4, 6, 13] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 13] 420
 
-set_option maxRecDepth 100000 in
 def l134 : (S 16 MR WR [5, 7, 4, 6, 14]).card = 300 :=
-  leaf hA [5, 7, 4, 6, 14] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 14] 300
 
-set_option maxRecDepth 100000 in
 def l135 : (S 16 MR WR [5, 7, 4, 6, 15]).card = 200 :=
-  leaf hA [5, 7, 4, 6, 15] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 4, 6, 15] 200
 
-set_option maxRecDepth 100000 in
 def l136 : (S 16 MR WR [5, 7, 6]).card = 0 :=
-  leaf hA [5, 7, 6] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 7, 6] 0
 
-set_option maxRecDepth 100000 in
 def l137 : (S 16 MR WR [5, 8]).card = 0 :=
-  leaf hA [5, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 8] 0
 
-set_option maxRecDepth 100000 in
 def l138 : (S 16 MR WR [5, 9]).card = 0 :=
-  leaf hA [5, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 9] 0
 
-set_option maxRecDepth 100000 in
 def l139 : (S 16 MR WR [5, 10]).card = 0 :=
-  leaf hA [5, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 10] 0
 
-set_option maxRecDepth 100000 in
 def l140 : (S 16 MR WR [5, 11]).card = 0 :=
-  leaf hA [5, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 11] 0
 
-set_option maxRecDepth 100000 in
 def l141 : (S 16 MR WR [5, 12]).card = 0 :=
-  leaf hA [5, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 12] 0
 
-set_option maxRecDepth 100000 in
 def l142 : (S 16 MR WR [5, 13]).card = 0 :=
-  leaf hA [5, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 13] 0
 
-set_option maxRecDepth 100000 in
 def l143 : (S 16 MR WR [5, 14]).card = 0 :=
-  leaf hA [5, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 14] 0
 
-set_option maxRecDepth 100000 in
 def l144 : (S 16 MR WR [5, 15]).card = 0 :=
-  leaf hA [5, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [5, 15] 0
 
-set_option maxRecDepth 100000 in
 def l145 : (S 16 MR WR [6, 0]).card = 0 :=
-  leaf hA [6, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 0] 0
 
-set_option maxRecDepth 100000 in
 def l146 : (S 16 MR WR [6, 2]).card = 0 :=
-  leaf hA [6, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 2] 0
 
-set_option maxRecDepth 100000 in
 def l147 : (S 16 MR WR [6, 4, 0]).card = 0 :=
-  leaf hA [6, 4, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 0] 0
 
-set_option maxRecDepth 100000 in
 def l148 : (S 16 MR WR [6, 4, 1]).card = 0 :=
-  leaf hA [6, 4, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 1] 0
 
-set_option maxRecDepth 100000 in
 def l149 : (S 16 MR WR [6, 4, 7, 0]).card = 0 :=
-  leaf hA [6, 4, 7, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 0] 0
 
-set_option maxRecDepth 100000 in
 def l150 : (S 16 MR WR [6, 4, 7, 5, 0]).card = 536 :=
-  leaf hA [6, 4, 7, 5, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 0] 536
 
-set_option maxRecDepth 100000 in
 def l151 : (S 16 MR WR [6, 4, 7, 5, 1]).card = 804 :=
-  leaf hA [6, 4, 7, 5, 1] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 1] 804
 
-set_option maxRecDepth 100000 in
 def l152 : (S 16 MR WR [6, 4, 7, 5, 2]).card = 924 :=
-  leaf hA [6, 4, 7, 5, 2] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 2] 924
 
-set_option maxRecDepth 100000 in
 def l153 : (S 16 MR WR [6, 4, 7, 5, 3]).card = 756 :=
-  leaf hA [6, 4, 7, 5, 3] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 3] 756
 
-set_option maxRecDepth 100000 in
 def l154 : (S 16 MR WR [6, 4, 7, 5, 8]).card = 0 :=
-  leaf hA [6, 4, 7, 5, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 8] 0
 
-set_option maxRecDepth 100000 in
 def l155 : (S 16 MR WR [6, 4, 7, 5, 9]).card = 0 :=
-  leaf hA [6, 4, 7, 5, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 9] 0
 
-set_option maxRecDepth 100000 in
 def l156 : (S 16 MR WR [6, 4, 7, 5, 10]).card = 0 :=
-  leaf hA [6, 4, 7, 5, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 10] 0
 
-set_option maxRecDepth 100000 in
 def l157 : (S 16 MR WR [6, 4, 7, 5, 11]).card = 0 :=
-  leaf hA [6, 4, 7, 5, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 11] 0
 
-set_option maxRecDepth 100000 in
 def l158 : (S 16 MR WR [6, 4, 7, 5, 12]).card = 420 :=
-  leaf hA [6, 4, 7, 5, 12] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 12] 420
 
-set_option maxRecDepth 100000 in
 def l159 : (S 16 MR WR [6, 4, 7, 5, 13]).card = 420 :=
-  leaf hA [6, 4, 7, 5, 13] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 13] 420
 
-set_option maxRecDepth 100000 in
 def l160 : (S 16 MR WR [6, 4, 7, 5, 14]).card = 300 :=
-  leaf hA [6, 4, 7, 5, 14] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 14] 300
 
-set_option maxRecDepth 100000 in
 def l161 : (S 16 MR WR [6, 4, 7, 5, 15]).card = 200 :=
-  leaf hA [6, 4, 7, 5, 15] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 4, 7, 5, 15] 200
 
-set_option maxRecDepth 100000 in
 def l162 : (S 16 MR WR [6, 7, 0]).card = 0 :=
-  leaf hA [6, 7, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 0] 0
 
-set_option maxRecDepth 100000 in
 def l163 : (S 16 MR WR [6, 7, 1]).card = 0 :=
-  leaf hA [6, 7, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 1] 0
 
-set_option maxRecDepth 100000 in
 def l164 : (S 16 MR WR [6, 7, 4, 0]).card = 0 :=
-  leaf hA [6, 7, 4, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 0] 0
 
-set_option maxRecDepth 100000 in
 def l165 : (S 16 MR WR [6, 7, 4, 5, 0]).card = 536 :=
-  leaf hA [6, 7, 4, 5, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 0] 536
 
-set_option maxRecDepth 100000 in
 def l166 : (S 16 MR WR [6, 7, 4, 5, 1]).card = 804 :=
-  leaf hA [6, 7, 4, 5, 1] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 1] 804
 
-set_option maxRecDepth 100000 in
 def l167 : (S 16 MR WR [6, 7, 4, 5, 2]).card = 924 :=
-  leaf hA [6, 7, 4, 5, 2] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 2] 924
 
-set_option maxRecDepth 100000 in
 def l168 : (S 16 MR WR [6, 7, 4, 5, 3]).card = 756 :=
-  leaf hA [6, 7, 4, 5, 3] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 3] 756
 
-set_option maxRecDepth 100000 in
 def l169 : (S 16 MR WR [6, 7, 4, 5, 8]).card = 0 :=
-  leaf hA [6, 7, 4, 5, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 8] 0
 
-set_option maxRecDepth 100000 in
 def l170 : (S 16 MR WR [6, 7, 4, 5, 9]).card = 0 :=
-  leaf hA [6, 7, 4, 5, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 9] 0
 
-set_option maxRecDepth 100000 in
 def l171 : (S 16 MR WR [6, 7, 4, 5, 10]).card = 0 :=
-  leaf hA [6, 7, 4, 5, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 10] 0
 
-set_option maxRecDepth 100000 in
 def l172 : (S 16 MR WR [6, 7, 4, 5, 11]).card = 0 :=
-  leaf hA [6, 7, 4, 5, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 11] 0
 
-set_option maxRecDepth 100000 in
 def l173 : (S 16 MR WR [6, 7, 4, 5, 12]).card = 420 :=
-  leaf hA [6, 7, 4, 5, 12] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 12] 420
 
-set_option maxRecDepth 100000 in
 def l174 : (S 16 MR WR [6, 7, 4, 5, 13]).card = 420 :=
-  leaf hA [6, 7, 4, 5, 13] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 13] 420
 
-set_option maxRecDepth 100000 in
 def l175 : (S 16 MR WR [6, 7, 4, 5, 14]).card = 300 :=
-  leaf hA [6, 7, 4, 5, 14] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 14] 300
 
-set_option maxRecDepth 100000 in
 def l176 : (S 16 MR WR [6, 7, 4, 5, 15]).card = 200 :=
-  leaf hA [6, 7, 4, 5, 15] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 4, 5, 15] 200
 
-set_option maxRecDepth 100000 in
 def l177 : (S 16 MR WR [6, 7, 5, 0]).card = 0 :=
-  leaf hA [6, 7, 5, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 0] 0
 
-set_option maxRecDepth 100000 in
 def l178 : (S 16 MR WR [6, 7, 5, 4, 0]).card = 536 :=
-  leaf hA [6, 7, 5, 4, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 0] 536
 
-set_option maxRecDepth 100000 in
 def l179 : (S 16 MR WR [6, 7, 5, 4, 1]).card = 804 :=
-  leaf hA [6, 7, 5, 4, 1] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 1] 804
 
-set_option maxRecDepth 100000 in
 def l180 : (S 16 MR WR [6, 7, 5, 4, 2]).card = 924 :=
-  leaf hA [6, 7, 5, 4, 2] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 2] 924
 
-set_option maxRecDepth 100000 in
 def l181 : (S 16 MR WR [6, 7, 5, 4, 3]).card = 756 :=
-  leaf hA [6, 7, 5, 4, 3] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 3] 756
 
-set_option maxRecDepth 100000 in
 def l182 : (S 16 MR WR [6, 7, 5, 4, 8]).card = 0 :=
-  leaf hA [6, 7, 5, 4, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 8] 0
 
-set_option maxRecDepth 100000 in
 def l183 : (S 16 MR WR [6, 7, 5, 4, 9]).card = 0 :=
-  leaf hA [6, 7, 5, 4, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 9] 0
 
-set_option maxRecDepth 100000 in
 def l184 : (S 16 MR WR [6, 7, 5, 4, 10]).card = 0 :=
-  leaf hA [6, 7, 5, 4, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 10] 0
 
-set_option maxRecDepth 100000 in
 def l185 : (S 16 MR WR [6, 7, 5, 4, 11]).card = 0 :=
-  leaf hA [6, 7, 5, 4, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 11] 0
 
-set_option maxRecDepth 100000 in
 def l186 : (S 16 MR WR [6, 7, 5, 4, 12]).card = 420 :=
-  leaf hA [6, 7, 5, 4, 12] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 12] 420
 
-set_option maxRecDepth 100000 in
 def l187 : (S 16 MR WR [6, 7, 5, 4, 13]).card = 420 :=
-  leaf hA [6, 7, 5, 4, 13] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 13] 420
 
-set_option maxRecDepth 100000 in
 def l188 : (S 16 MR WR [6, 7, 5, 4, 14]).card = 300 :=
-  leaf hA [6, 7, 5, 4, 14] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 14] 300
 
-set_option maxRecDepth 100000 in
 def l189 : (S 16 MR WR [6, 7, 5, 4, 15]).card = 200 :=
-  leaf hA [6, 7, 5, 4, 15] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 4, 15] 200
 
-set_option maxRecDepth 100000 in
 def l190 : (S 16 MR WR [6, 7, 5, 8]).card = 0 :=
-  leaf hA [6, 7, 5, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 8] 0
 
-set_option maxRecDepth 100000 in
 def l191 : (S 16 MR WR [6, 7, 5, 9]).card = 0 :=
-  leaf hA [6, 7, 5, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 9] 0
 
-set_option maxRecDepth 100000 in
 def l192 : (S 16 MR WR [6, 7, 5, 10]).card = 0 :=
-  leaf hA [6, 7, 5, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 10] 0
 
-set_option maxRecDepth 100000 in
 def l193 : (S 16 MR WR [6, 7, 5, 11]).card = 536 :=
-  leaf hA [6, 7, 5, 11] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 11] 536
 
-set_option maxRecDepth 100000 in
 def l194 : (S 16 MR WR [6, 7, 5, 12]).card = 0 :=
-  leaf hA [6, 7, 5, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 12] 0
 
-set_option maxRecDepth 100000 in
 def l195 : (S 16 MR WR [6, 7, 5, 13]).card = 0 :=
-  leaf hA [6, 7, 5, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 13] 0
 
-set_option maxRecDepth 100000 in
 def l196 : (S 16 MR WR [6, 7, 5, 14]).card = 0 :=
-  leaf hA [6, 7, 5, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 14] 0
 
-set_option maxRecDepth 100000 in
 def l197 : (S 16 MR WR [6, 7, 5, 15]).card = 0 :=
-  leaf hA [6, 7, 5, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 5, 15] 0
 
-set_option maxRecDepth 100000 in
 def l198 : (S 16 MR WR [6, 7, 8]).card = 0 :=
-  leaf hA [6, 7, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 8] 0
 
-set_option maxRecDepth 100000 in
 def l199 : (S 16 MR WR [6, 7, 9]).card = 0 :=
-  leaf hA [6, 7, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 9] 0
 
-set_option maxRecDepth 100000 in
 def l200 : (S 16 MR WR [6, 7, 10]).card = 1608 :=
-  leaf hA [6, 7, 10] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 10] 1608
 
-set_option maxRecDepth 100000 in
 def l201 : (S 16 MR WR [6, 7, 11]).card = 1072 :=
-  leaf hA [6, 7, 11] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 11] 1072
 
-set_option maxRecDepth 100000 in
 def l202 : (S 16 MR WR [6, 7, 12]).card = 0 :=
-  leaf hA [6, 7, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 12] 0
 
-set_option maxRecDepth 100000 in
 def l203 : (S 16 MR WR [6, 7, 13]).card = 0 :=
-  leaf hA [6, 7, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 13] 0
 
-set_option maxRecDepth 100000 in
 def l204 : (S 16 MR WR [6, 7, 14]).card = 0 :=
-  leaf hA [6, 7, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 14] 0
 
-set_option maxRecDepth 100000 in
 def l205 : (S 16 MR WR [6, 7, 15]).card = 0 :=
-  leaf hA [6, 7, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [6, 7, 15] 0
 
-set_option maxRecDepth 100000 in
 def l206 : (S 16 MR WR [7, 0]).card = 0 :=
-  leaf hA [7, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 0] 0
 
-set_option maxRecDepth 100000 in
 def l207 : (S 16 MR WR [7, 2]).card = 0 :=
-  leaf hA [7, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 2] 0
 
-set_option maxRecDepth 100000 in
 def l208 : (S 16 MR WR [7, 4]).card = 0 :=
-  leaf hA [7, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 4] 0
 
-set_option maxRecDepth 100000 in
 def l209 : (S 16 MR WR [7, 6, 0]).card = 0 :=
-  leaf hA [7, 6, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 0] 0
 
-set_option maxRecDepth 100000 in
 def l210 : (S 16 MR WR [7, 6, 1]).card = 0 :=
-  leaf hA [7, 6, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 1] 0
 
-set_option maxRecDepth 100000 in
 def l211 : (S 16 MR WR [7, 6, 4, 0]).card = 0 :=
-  leaf hA [7, 6, 4, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 0] 0
 
-set_option maxRecDepth 100000 in
 def l212 : (S 16 MR WR [7, 6, 4, 5, 0]).card = 536 :=
-  leaf hA [7, 6, 4, 5, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 0] 536
 
-set_option maxRecDepth 100000 in
 def l213 : (S 16 MR WR [7, 6, 4, 5, 1]).card = 804 :=
-  leaf hA [7, 6, 4, 5, 1] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 1] 804
 
-set_option maxRecDepth 100000 in
 def l214 : (S 16 MR WR [7, 6, 4, 5, 2]).card = 924 :=
-  leaf hA [7, 6, 4, 5, 2] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 2] 924
 
-set_option maxRecDepth 100000 in
 def l215 : (S 16 MR WR [7, 6, 4, 5, 3]).card = 756 :=
-  leaf hA [7, 6, 4, 5, 3] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 3] 756
 
-set_option maxRecDepth 100000 in
 def l216 : (S 16 MR WR [7, 6, 4, 5, 8]).card = 0 :=
-  leaf hA [7, 6, 4, 5, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 8] 0
 
-set_option maxRecDepth 100000 in
 def l217 : (S 16 MR WR [7, 6, 4, 5, 9]).card = 0 :=
-  leaf hA [7, 6, 4, 5, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 9] 0
 
-set_option maxRecDepth 100000 in
 def l218 : (S 16 MR WR [7, 6, 4, 5, 10]).card = 0 :=
-  leaf hA [7, 6, 4, 5, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 10] 0
 
-set_option maxRecDepth 100000 in
 def l219 : (S 16 MR WR [7, 6, 4, 5, 11]).card = 0 :=
-  leaf hA [7, 6, 4, 5, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 11] 0
 
-set_option maxRecDepth 100000 in
 def l220 : (S 16 MR WR [7, 6, 4, 5, 12]).card = 420 :=
-  leaf hA [7, 6, 4, 5, 12] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 12] 420
 
-set_option maxRecDepth 100000 in
 def l221 : (S 16 MR WR [7, 6, 4, 5, 13]).card = 420 :=
-  leaf hA [7, 6, 4, 5, 13] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 13] 420
 
-set_option maxRecDepth 100000 in
 def l222 : (S 16 MR WR [7, 6, 4, 5, 14]).card = 300 :=
-  leaf hA [7, 6, 4, 5, 14] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 14] 300
 
-set_option maxRecDepth 100000 in
 def l223 : (S 16 MR WR [7, 6, 4, 5, 15]).card = 200 :=
-  leaf hA [7, 6, 4, 5, 15] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 4, 5, 15] 200
 
-set_option maxRecDepth 100000 in
 def l224 : (S 16 MR WR [7, 6, 5, 0]).card = 0 :=
-  leaf hA [7, 6, 5, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 0] 0
 
-set_option maxRecDepth 100000 in
 def l225 : (S 16 MR WR [7, 6, 5, 4, 0]).card = 536 :=
-  leaf hA [7, 6, 5, 4, 0] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 0] 536
 
-set_option maxRecDepth 100000 in
 def l226 : (S 16 MR WR [7, 6, 5, 4, 1]).card = 804 :=
-  leaf hA [7, 6, 5, 4, 1] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 1] 804
 
-set_option maxRecDepth 100000 in
 def l227 : (S 16 MR WR [7, 6, 5, 4, 2]).card = 924 :=
-  leaf hA [7, 6, 5, 4, 2] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 2] 924
 
-set_option maxRecDepth 100000 in
 def l228 : (S 16 MR WR [7, 6, 5, 4, 3]).card = 756 :=
-  leaf hA [7, 6, 5, 4, 3] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 3] 756
 
-set_option maxRecDepth 100000 in
 def l229 : (S 16 MR WR [7, 6, 5, 4, 8]).card = 0 :=
-  leaf hA [7, 6, 5, 4, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 8] 0
 
-set_option maxRecDepth 100000 in
 def l230 : (S 16 MR WR [7, 6, 5, 4, 9]).card = 0 :=
-  leaf hA [7, 6, 5, 4, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 9] 0
 
-set_option maxRecDepth 100000 in
 def l231 : (S 16 MR WR [7, 6, 5, 4, 10]).card = 0 :=
-  leaf hA [7, 6, 5, 4, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 10] 0
 
-set_option maxRecDepth 100000 in
 def l232 : (S 16 MR WR [7, 6, 5, 4, 11]).card = 0 :=
-  leaf hA [7, 6, 5, 4, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 11] 0
 
-set_option maxRecDepth 100000 in
 def l233 : (S 16 MR WR [7, 6, 5, 4, 12]).card = 420 :=
-  leaf hA [7, 6, 5, 4, 12] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 12] 420
 
-set_option maxRecDepth 100000 in
 def l234 : (S 16 MR WR [7, 6, 5, 4, 13]).card = 420 :=
-  leaf hA [7, 6, 5, 4, 13] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 13] 420
 
-set_option maxRecDepth 100000 in
 def l235 : (S 16 MR WR [7, 6, 5, 4, 14]).card = 300 :=
-  leaf hA [7, 6, 5, 4, 14] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 14] 300
 
-set_option maxRecDepth 100000 in
 def l236 : (S 16 MR WR [7, 6, 5, 4, 15]).card = 200 :=
-  leaf hA [7, 6, 5, 4, 15] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 4, 15] 200
 
-set_option maxRecDepth 100000 in
 def l237 : (S 16 MR WR [7, 6, 5, 8]).card = 0 :=
-  leaf hA [7, 6, 5, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 8] 0
 
-set_option maxRecDepth 100000 in
 def l238 : (S 16 MR WR [7, 6, 5, 9]).card = 0 :=
-  leaf hA [7, 6, 5, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 9] 0
 
-set_option maxRecDepth 100000 in
 def l239 : (S 16 MR WR [7, 6, 5, 10]).card = 0 :=
-  leaf hA [7, 6, 5, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 10] 0
 
-set_option maxRecDepth 100000 in
 def l240 : (S 16 MR WR [7, 6, 5, 11]).card = 536 :=
-  leaf hA [7, 6, 5, 11] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 11] 536
 
-set_option maxRecDepth 100000 in
 def l241 : (S 16 MR WR [7, 6, 5, 12]).card = 0 :=
-  leaf hA [7, 6, 5, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 12] 0
 
-set_option maxRecDepth 100000 in
 def l242 : (S 16 MR WR [7, 6, 5, 13]).card = 0 :=
-  leaf hA [7, 6, 5, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 13] 0
 
-set_option maxRecDepth 100000 in
 def l243 : (S 16 MR WR [7, 6, 5, 14]).card = 0 :=
-  leaf hA [7, 6, 5, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 14] 0
 
-set_option maxRecDepth 100000 in
 def l244 : (S 16 MR WR [7, 6, 5, 15]).card = 0 :=
-  leaf hA [7, 6, 5, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 5, 15] 0
 
-set_option maxRecDepth 100000 in
 def l245 : (S 16 MR WR [7, 6, 8]).card = 0 :=
-  leaf hA [7, 6, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 8] 0
 
-set_option maxRecDepth 100000 in
 def l246 : (S 16 MR WR [7, 6, 9]).card = 0 :=
-  leaf hA [7, 6, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 9] 0
 
-set_option maxRecDepth 100000 in
 def l247 : (S 16 MR WR [7, 6, 10]).card = 1608 :=
-  leaf hA [7, 6, 10] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 10] 1608
 
-set_option maxRecDepth 100000 in
 def l248 : (S 16 MR WR [7, 6, 11]).card = 1072 :=
-  leaf hA [7, 6, 11] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 11] 1072
 
-set_option maxRecDepth 100000 in
 def l249 : (S 16 MR WR [7, 6, 12]).card = 0 :=
-  leaf hA [7, 6, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 12] 0
 
-set_option maxRecDepth 100000 in
 def l250 : (S 16 MR WR [7, 6, 13]).card = 0 :=
-  leaf hA [7, 6, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 13] 0
 
-set_option maxRecDepth 100000 in
 def l251 : (S 16 MR WR [7, 6, 14]).card = 0 :=
-  leaf hA [7, 6, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 14] 0
 
-set_option maxRecDepth 100000 in
 def l252 : (S 16 MR WR [7, 6, 15]).card = 0 :=
-  leaf hA [7, 6, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 6, 15] 0
 
-set_option maxRecDepth 100000 in
 def l253 : (S 16 MR WR [7, 8]).card = 0 :=
-  leaf hA [7, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 8] 0
 
-set_option maxRecDepth 100000 in
 def l254 : (S 16 MR WR [7, 9, 0]).card = 0 :=
-  leaf hA [7, 9, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 9, 0] 0
 
-set_option maxRecDepth 100000 in
 def l255 : (S 16 MR WR [7, 9, 1]).card = 0 :=
-  leaf hA [7, 9, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 9, 1] 0
 
-set_option maxRecDepth 100000 in
 def l256 : (S 16 MR WR [7, 9, 4]).card = 536 :=
-  leaf hA [7, 9, 4] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 9, 4] 536
 
-set_option maxRecDepth 100000 in
 def l257 : (S 16 MR WR [7, 9, 5]).card = 804 :=
-  leaf hA [7, 9, 5] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 9, 5] 804
 
-set_option maxRecDepth 100000 in
 def l258 : (S 16 MR WR [7, 9, 8]).card = 0 :=
-  leaf hA [7, 9, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 9, 8] 0
 
-set_option maxRecDepth 100000 in
 def l259 : (S 16 MR WR [7, 9, 10]).card = 804 :=
-  leaf hA [7, 9, 10] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 9, 10] 804
 
-set_option maxRecDepth 100000 in
 def l260 : (S 16 MR WR [7, 9, 11]).card = 536 :=
-  leaf hA [7, 9, 11] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 9, 11] 536
 
-set_option maxRecDepth 100000 in
 def l261 : (S 16 MR WR [7, 10]).card = 0 :=
-  leaf hA [7, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 10] 0
 
-set_option maxRecDepth 100000 in
 def l262 : (S 16 MR WR [7, 11]).card = 0 :=
-  leaf hA [7, 11] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 11] 0
 
-set_option maxRecDepth 100000 in
 def l263 : (S 16 MR WR [7, 12]).card = 0 :=
-  leaf hA [7, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 12] 0
 
-set_option maxRecDepth 100000 in
 def l264 : (S 16 MR WR [7, 13]).card = 0 :=
-  leaf hA [7, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 13] 0
 
-set_option maxRecDepth 100000 in
 def l265 : (S 16 MR WR [7, 14]).card = 0 :=
-  leaf hA [7, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 14] 0
 
-set_option maxRecDepth 100000 in
 def l266 : (S 16 MR WR [7, 15]).card = 0 :=
-  leaf hA [7, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [7, 15] 0
 
-set_option maxRecDepth 100000 in
 def l267 : (S 16 MR WR [8, 0]).card = 0 :=
-  leaf hA [8, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 0] 0
 
-set_option maxRecDepth 100000 in
 def l268 : (S 16 MR WR [8, 2]).card = 0 :=
-  leaf hA [8, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 2] 0
 
-set_option maxRecDepth 100000 in
 def l269 : (S 16 MR WR [8, 4]).card = 0 :=
-  leaf hA [8, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 4] 0
 
-set_option maxRecDepth 100000 in
 def l270 : (S 16 MR WR [8, 6, 0]).card = 0 :=
-  leaf hA [8, 6, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 6, 0] 0
 
-set_option maxRecDepth 100000 in
 def l271 : (S 16 MR WR [8, 6, 1]).card = 0 :=
-  leaf hA [8, 6, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 6, 1] 0
 
-set_option maxRecDepth 100000 in
 def l272 : (S 16 MR WR [8, 6, 4]).card = 536 :=
-  leaf hA [8, 6, 4] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 6, 4] 536
 
-set_option maxRecDepth 100000 in
 def l273 : (S 16 MR WR [8, 6, 5]).card = 804 :=
-  leaf hA [8, 6, 5] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 6, 5] 804
 
-set_option maxRecDepth 100000 in
 def l274 : (S 16 MR WR [8, 6, 10]).card = 804 :=
-  leaf hA [8, 6, 10] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 6, 10] 804
 
-set_option maxRecDepth 100000 in
 def l275 : (S 16 MR WR [8, 6, 11]).card = 536 :=
-  leaf hA [8, 6, 11] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 6, 11] 536
 
-set_option maxRecDepth 100000 in
 def l276 : (S 16 MR WR [8, 9, 0]).card = 0 :=
-  leaf hA [8, 9, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 0] 0
 
-set_option maxRecDepth 100000 in
 def l277 : (S 16 MR WR [8, 9, 1]).card = 0 :=
-  leaf hA [8, 9, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 1] 0
 
-set_option maxRecDepth 100000 in
 def l278 : (S 16 MR WR [8, 9, 4]).card = 1072 :=
-  leaf hA [8, 9, 4] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 4] 1072
 
-set_option maxRecDepth 100000 in
 def l279 : (S 16 MR WR [8, 9, 5]).card = 1608 :=
-  leaf hA [8, 9, 5] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 5] 1608
 
-set_option maxRecDepth 100000 in
 def l280 : (S 16 MR WR [8, 9, 10, 0]).card = 0 :=
-  leaf hA [8, 9, 10, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 10, 0] 0
 
-set_option maxRecDepth 100000 in
 def l281 : (S 16 MR WR [8, 9, 10, 4]).card = 536 :=
-  leaf hA [8, 9, 10, 4] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 10, 4] 536
 
-set_option maxRecDepth 100000 in
 def l282 : (S 16 MR WR [8, 9, 10, 11, 0]).card = 200 :=
-  leaf hA [8, 9, 10, 11, 0] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 10, 11, 0] 200
 
-set_option maxRecDepth 100000 in
 def l283 : (S 16 MR WR [8, 9, 10, 11, 1]).card = 300 :=
-  leaf hA [8, 9, 10, 11, 1] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 10, 11, 1] 300
 
-set_option maxRecDepth 100000 in
 def l284 : (S 16 MR WR [8, 9, 10, 11, 2]).card = 420 :=
-  leaf hA [8, 9, 10, 11, 2] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 10, 11, 2] 420
 
-set_option maxRecDepth 100000 in
 def l285 : (S 16 MR WR [8, 9, 10, 11, 3]).card = 420 :=
-  leaf hA [8, 9, 10, 11, 3] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 10, 11, 3] 420
 
-set_option maxRecDepth 100000 in
 def l286 : (S 16 MR WR [8, 9, 10, 11, 12]).card = 756 :=
-  leaf hA [8, 9, 10, 11, 12] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 10, 11, 12] 756
 
-set_option maxRecDepth 100000 in
 def l287 : (S 16 MR WR [8, 9, 10, 11, 13]).card = 924 :=
-  leaf hA [8, 9, 10, 11, 13] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 10, 11, 13] 924
 
-set_option maxRecDepth 100000 in
 def l288 : (S 16 MR WR [8, 9, 10, 11, 14]).card = 804 :=
-  leaf hA [8, 9, 10, 11, 14] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 10, 11, 14] 804
 
-set_option maxRecDepth 100000 in
 def l289 : (S 16 MR WR [8, 9, 10, 11, 15]).card = 536 :=
-  leaf hA [8, 9, 10, 11, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 10, 11, 15] 536
 
-set_option maxRecDepth 100000 in
 def l290 : (S 16 MR WR [8, 9, 11, 0]).card = 0 :=
-  leaf hA [8, 9, 11, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 11, 0] 0
 
-set_option maxRecDepth 100000 in
 def l291 : (S 16 MR WR [8, 9, 11, 4]).card = 0 :=
-  leaf hA [8, 9, 11, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 11, 4] 0
 
-set_option maxRecDepth 100000 in
 def l292 : (S 16 MR WR [8, 9, 11, 10, 0]).card = 200 :=
-  leaf hA [8, 9, 11, 10, 0] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 11, 10, 0] 200
 
-set_option maxRecDepth 100000 in
 def l293 : (S 16 MR WR [8, 9, 11, 10, 1]).card = 300 :=
-  leaf hA [8, 9, 11, 10, 1] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 11, 10, 1] 300
 
-set_option maxRecDepth 100000 in
 def l294 : (S 16 MR WR [8, 9, 11, 10, 2]).card = 420 :=
-  leaf hA [8, 9, 11, 10, 2] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 11, 10, 2] 420
 
-set_option maxRecDepth 100000 in
 def l295 : (S 16 MR WR [8, 9, 11, 10, 3]).card = 420 :=
-  leaf hA [8, 9, 11, 10, 3] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 11, 10, 3] 420
 
-set_option maxRecDepth 100000 in
 def l296 : (S 16 MR WR [8, 9, 11, 10, 12]).card = 756 :=
-  leaf hA [8, 9, 11, 10, 12] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 11, 10, 12] 756
 
-set_option maxRecDepth 100000 in
 def l297 : (S 16 MR WR [8, 9, 11, 10, 13]).card = 924 :=
-  leaf hA [8, 9, 11, 10, 13] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 11, 10, 13] 924
 
-set_option maxRecDepth 100000 in
 def l298 : (S 16 MR WR [8, 9, 11, 10, 14]).card = 804 :=
-  leaf hA [8, 9, 11, 10, 14] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 11, 10, 14] 804
 
-set_option maxRecDepth 100000 in
 def l299 : (S 16 MR WR [8, 9, 11, 10, 15]).card = 536 :=
-  leaf hA [8, 9, 11, 10, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [8, 9, 11, 10, 15] 536
 
-set_option maxRecDepth 100000 in
 def l300 : (S 16 MR WR [9, 0]).card = 0 :=
-  leaf hA [9, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 0] 0
 
-set_option maxRecDepth 100000 in
 def l301 : (S 16 MR WR [9, 2]).card = 0 :=
-  leaf hA [9, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 2] 0
 
-set_option maxRecDepth 100000 in
 def l302 : (S 16 MR WR [9, 4]).card = 0 :=
-  leaf hA [9, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 4] 0
 
-set_option maxRecDepth 100000 in
 def l303 : (S 16 MR WR [9, 6]).card = 0 :=
-  leaf hA [9, 6] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 6] 0
 
-set_option maxRecDepth 100000 in
 def l304 : (S 16 MR WR [9, 8, 0]).card = 0 :=
-  leaf hA [9, 8, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 0] 0
 
-set_option maxRecDepth 100000 in
 def l305 : (S 16 MR WR [9, 8, 1]).card = 0 :=
-  leaf hA [9, 8, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 1] 0
 
-set_option maxRecDepth 100000 in
 def l306 : (S 16 MR WR [9, 8, 4]).card = 1072 :=
-  leaf hA [9, 8, 4] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 4] 1072
 
-set_option maxRecDepth 100000 in
 def l307 : (S 16 MR WR [9, 8, 5]).card = 1608 :=
-  leaf hA [9, 8, 5] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 5] 1608
 
-set_option maxRecDepth 100000 in
 def l308 : (S 16 MR WR [9, 8, 10, 0]).card = 0 :=
-  leaf hA [9, 8, 10, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 10, 0] 0
 
-set_option maxRecDepth 100000 in
 def l309 : (S 16 MR WR [9, 8, 10, 4]).card = 536 :=
-  leaf hA [9, 8, 10, 4] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 10, 4] 536
 
-set_option maxRecDepth 100000 in
 def l310 : (S 16 MR WR [9, 8, 10, 11, 0]).card = 200 :=
-  leaf hA [9, 8, 10, 11, 0] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 10, 11, 0] 200
 
-set_option maxRecDepth 100000 in
 def l311 : (S 16 MR WR [9, 8, 10, 11, 1]).card = 300 :=
-  leaf hA [9, 8, 10, 11, 1] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 10, 11, 1] 300
 
-set_option maxRecDepth 100000 in
 def l312 : (S 16 MR WR [9, 8, 10, 11, 2]).card = 420 :=
-  leaf hA [9, 8, 10, 11, 2] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 10, 11, 2] 420
 
-set_option maxRecDepth 100000 in
 def l313 : (S 16 MR WR [9, 8, 10, 11, 3]).card = 420 :=
-  leaf hA [9, 8, 10, 11, 3] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 10, 11, 3] 420
 
-set_option maxRecDepth 100000 in
 def l314 : (S 16 MR WR [9, 8, 10, 11, 12]).card = 756 :=
-  leaf hA [9, 8, 10, 11, 12] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 10, 11, 12] 756
 
-set_option maxRecDepth 100000 in
 def l315 : (S 16 MR WR [9, 8, 10, 11, 13]).card = 924 :=
-  leaf hA [9, 8, 10, 11, 13] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 10, 11, 13] 924
 
-set_option maxRecDepth 100000 in
 def l316 : (S 16 MR WR [9, 8, 10, 11, 14]).card = 804 :=
-  leaf hA [9, 8, 10, 11, 14] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 10, 11, 14] 804
 
-set_option maxRecDepth 100000 in
 def l317 : (S 16 MR WR [9, 8, 10, 11, 15]).card = 536 :=
-  leaf hA [9, 8, 10, 11, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 10, 11, 15] 536
 
-set_option maxRecDepth 100000 in
 def l318 : (S 16 MR WR [9, 8, 11, 0]).card = 0 :=
-  leaf hA [9, 8, 11, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 11, 0] 0
 
-set_option maxRecDepth 100000 in
 def l319 : (S 16 MR WR [9, 8, 11, 4]).card = 0 :=
-  leaf hA [9, 8, 11, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 11, 4] 0
 
-set_option maxRecDepth 100000 in
 def l320 : (S 16 MR WR [9, 8, 11, 10, 0]).card = 200 :=
-  leaf hA [9, 8, 11, 10, 0] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 11, 10, 0] 200
 
-set_option maxRecDepth 100000 in
 def l321 : (S 16 MR WR [9, 8, 11, 10, 1]).card = 300 :=
-  leaf hA [9, 8, 11, 10, 1] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 11, 10, 1] 300
 
-set_option maxRecDepth 100000 in
 def l322 : (S 16 MR WR [9, 8, 11, 10, 2]).card = 420 :=
-  leaf hA [9, 8, 11, 10, 2] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 11, 10, 2] 420
 
-set_option maxRecDepth 100000 in
 def l323 : (S 16 MR WR [9, 8, 11, 10, 3]).card = 420 :=
-  leaf hA [9, 8, 11, 10, 3] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 11, 10, 3] 420
 
-set_option maxRecDepth 100000 in
 def l324 : (S 16 MR WR [9, 8, 11, 10, 12]).card = 756 :=
-  leaf hA [9, 8, 11, 10, 12] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 11, 10, 12] 756
 
-set_option maxRecDepth 100000 in
 def l325 : (S 16 MR WR [9, 8, 11, 10, 13]).card = 924 :=
-  leaf hA [9, 8, 11, 10, 13] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 11, 10, 13] 924
 
-set_option maxRecDepth 100000 in
 def l326 : (S 16 MR WR [9, 8, 11, 10, 14]).card = 804 :=
-  leaf hA [9, 8, 11, 10, 14] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 11, 10, 14] 804
 
-set_option maxRecDepth 100000 in
 def l327 : (S 16 MR WR [9, 8, 11, 10, 15]).card = 536 :=
-  leaf hA [9, 8, 11, 10, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 8, 11, 10, 15] 536
 
-set_option maxRecDepth 100000 in
 def l328 : (S 16 MR WR [9, 10]).card = 0 :=
-  leaf hA [9, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 10] 0
 
-set_option maxRecDepth 100000 in
 def l329 : (S 16 MR WR [9, 11, 0]).card = 0 :=
-  leaf hA [9, 11, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 0] 0
 
-set_option maxRecDepth 100000 in
 def l330 : (S 16 MR WR [9, 11, 1]).card = 0 :=
-  leaf hA [9, 11, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 1] 0
 
-set_option maxRecDepth 100000 in
 def l331 : (S 16 MR WR [9, 11, 4]).card = 0 :=
-  leaf hA [9, 11, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 4] 0
 
-set_option maxRecDepth 100000 in
 def l332 : (S 16 MR WR [9, 11, 5]).card = 0 :=
-  leaf hA [9, 11, 5] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 5] 0
 
-set_option maxRecDepth 100000 in
 def l333 : (S 16 MR WR [9, 11, 8, 0]).card = 0 :=
-  leaf hA [9, 11, 8, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 8, 0] 0
 
-set_option maxRecDepth 100000 in
 def l334 : (S 16 MR WR [9, 11, 8, 4]).card = 0 :=
-  leaf hA [9, 11, 8, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 8, 4] 0
 
-set_option maxRecDepth 100000 in
 def l335 : (S 16 MR WR [9, 11, 8, 10, 0]).card = 200 :=
-  leaf hA [9, 11, 8, 10, 0] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 8, 10, 0] 200
 
-set_option maxRecDepth 100000 in
 def l336 : (S 16 MR WR [9, 11, 8, 10, 1]).card = 300 :=
-  leaf hA [9, 11, 8, 10, 1] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 8, 10, 1] 300
 
-set_option maxRecDepth 100000 in
 def l337 : (S 16 MR WR [9, 11, 8, 10, 2]).card = 420 :=
-  leaf hA [9, 11, 8, 10, 2] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 8, 10, 2] 420
 
-set_option maxRecDepth 100000 in
 def l338 : (S 16 MR WR [9, 11, 8, 10, 3]).card = 420 :=
-  leaf hA [9, 11, 8, 10, 3] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 8, 10, 3] 420
 
-set_option maxRecDepth 100000 in
 def l339 : (S 16 MR WR [9, 11, 8, 10, 12]).card = 756 :=
-  leaf hA [9, 11, 8, 10, 12] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 8, 10, 12] 756
 
-set_option maxRecDepth 100000 in
 def l340 : (S 16 MR WR [9, 11, 8, 10, 13]).card = 924 :=
-  leaf hA [9, 11, 8, 10, 13] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 8, 10, 13] 924
 
-set_option maxRecDepth 100000 in
 def l341 : (S 16 MR WR [9, 11, 8, 10, 14]).card = 804 :=
-  leaf hA [9, 11, 8, 10, 14] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 8, 10, 14] 804
 
-set_option maxRecDepth 100000 in
 def l342 : (S 16 MR WR [9, 11, 8, 10, 15]).card = 536 :=
-  leaf hA [9, 11, 8, 10, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 8, 10, 15] 536
 
-set_option maxRecDepth 100000 in
 def l343 : (S 16 MR WR [9, 11, 10]).card = 0 :=
-  leaf hA [9, 11, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 11, 10] 0
 
-set_option maxRecDepth 100000 in
 def l344 : (S 16 MR WR [9, 12]).card = 0 :=
-  leaf hA [9, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 12] 0
 
-set_option maxRecDepth 100000 in
 def l345 : (S 16 MR WR [9, 13]).card = 0 :=
-  leaf hA [9, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 13] 0
 
-set_option maxRecDepth 100000 in
 def l346 : (S 16 MR WR [9, 14]).card = 0 :=
-  leaf hA [9, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 14] 0
 
-set_option maxRecDepth 100000 in
 def l347 : (S 16 MR WR [9, 15]).card = 0 :=
-  leaf hA [9, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [9, 15] 0
 
-set_option maxRecDepth 100000 in
 def l348 : (S 16 MR WR [10, 0]).card = 0 :=
-  leaf hA [10, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 0] 0
 
-set_option maxRecDepth 100000 in
 def l349 : (S 16 MR WR [10, 2]).card = 0 :=
-  leaf hA [10, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 2] 0
 
-set_option maxRecDepth 100000 in
 def l350 : (S 16 MR WR [10, 4]).card = 0 :=
-  leaf hA [10, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 4] 0
 
-set_option maxRecDepth 100000 in
 def l351 : (S 16 MR WR [10, 6]).card = 0 :=
-  leaf hA [10, 6] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 6] 0
 
-set_option maxRecDepth 100000 in
 def l352 : (S 16 MR WR [10, 8, 0]).card = 0 :=
-  leaf hA [10, 8, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 0] 0
 
-set_option maxRecDepth 100000 in
 def l353 : (S 16 MR WR [10, 8, 1]).card = 0 :=
-  leaf hA [10, 8, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 1] 0
 
-set_option maxRecDepth 100000 in
 def l354 : (S 16 MR WR [10, 8, 4]).card = 0 :=
-  leaf hA [10, 8, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 4] 0
 
-set_option maxRecDepth 100000 in
 def l355 : (S 16 MR WR [10, 8, 5]).card = 0 :=
-  leaf hA [10, 8, 5] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 5] 0
 
-set_option maxRecDepth 100000 in
 def l356 : (S 16 MR WR [10, 8, 11, 0]).card = 0 :=
-  leaf hA [10, 8, 11, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 11, 0] 0
 
-set_option maxRecDepth 100000 in
 def l357 : (S 16 MR WR [10, 8, 11, 4]).card = 0 :=
-  leaf hA [10, 8, 11, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 11, 4] 0
 
-set_option maxRecDepth 100000 in
 def l358 : (S 16 MR WR [10, 8, 11, 9, 0]).card = 200 :=
-  leaf hA [10, 8, 11, 9, 0] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 11, 9, 0] 200
 
-set_option maxRecDepth 100000 in
 def l359 : (S 16 MR WR [10, 8, 11, 9, 1]).card = 300 :=
-  leaf hA [10, 8, 11, 9, 1] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 11, 9, 1] 300
 
-set_option maxRecDepth 100000 in
 def l360 : (S 16 MR WR [10, 8, 11, 9, 2]).card = 420 :=
-  leaf hA [10, 8, 11, 9, 2] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 11, 9, 2] 420
 
-set_option maxRecDepth 100000 in
 def l361 : (S 16 MR WR [10, 8, 11, 9, 3]).card = 420 :=
-  leaf hA [10, 8, 11, 9, 3] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 11, 9, 3] 420
 
-set_option maxRecDepth 100000 in
 def l362 : (S 16 MR WR [10, 8, 11, 9, 12]).card = 756 :=
-  leaf hA [10, 8, 11, 9, 12] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 11, 9, 12] 756
 
-set_option maxRecDepth 100000 in
 def l363 : (S 16 MR WR [10, 8, 11, 9, 13]).card = 924 :=
-  leaf hA [10, 8, 11, 9, 13] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 11, 9, 13] 924
 
-set_option maxRecDepth 100000 in
 def l364 : (S 16 MR WR [10, 8, 11, 9, 14]).card = 804 :=
-  leaf hA [10, 8, 11, 9, 14] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 11, 9, 14] 804
 
-set_option maxRecDepth 100000 in
 def l365 : (S 16 MR WR [10, 8, 11, 9, 15]).card = 536 :=
-  leaf hA [10, 8, 11, 9, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 8, 11, 9, 15] 536
 
-set_option maxRecDepth 100000 in
 def l366 : (S 16 MR WR [10, 11, 0]).card = 0 :=
-  leaf hA [10, 11, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 0] 0
 
-set_option maxRecDepth 100000 in
 def l367 : (S 16 MR WR [10, 11, 1]).card = 0 :=
-  leaf hA [10, 11, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 1] 0
 
-set_option maxRecDepth 100000 in
 def l368 : (S 16 MR WR [10, 11, 4]).card = 0 :=
-  leaf hA [10, 11, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 4] 0
 
-set_option maxRecDepth 100000 in
 def l369 : (S 16 MR WR [10, 11, 5]).card = 0 :=
-  leaf hA [10, 11, 5] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 5] 0
 
-set_option maxRecDepth 100000 in
 def l370 : (S 16 MR WR [10, 11, 8, 0]).card = 0 :=
-  leaf hA [10, 11, 8, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 8, 0] 0
 
-set_option maxRecDepth 100000 in
 def l371 : (S 16 MR WR [10, 11, 8, 4]).card = 0 :=
-  leaf hA [10, 11, 8, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 8, 4] 0
 
-set_option maxRecDepth 100000 in
 def l372 : (S 16 MR WR [10, 11, 8, 9, 0]).card = 200 :=
-  leaf hA [10, 11, 8, 9, 0] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 8, 9, 0] 200
 
-set_option maxRecDepth 100000 in
 def l373 : (S 16 MR WR [10, 11, 8, 9, 1]).card = 300 :=
-  leaf hA [10, 11, 8, 9, 1] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 8, 9, 1] 300
 
-set_option maxRecDepth 100000 in
 def l374 : (S 16 MR WR [10, 11, 8, 9, 2]).card = 420 :=
-  leaf hA [10, 11, 8, 9, 2] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 8, 9, 2] 420
 
-set_option maxRecDepth 100000 in
 def l375 : (S 16 MR WR [10, 11, 8, 9, 3]).card = 420 :=
-  leaf hA [10, 11, 8, 9, 3] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 8, 9, 3] 420
 
-set_option maxRecDepth 100000 in
 def l376 : (S 16 MR WR [10, 11, 8, 9, 12]).card = 756 :=
-  leaf hA [10, 11, 8, 9, 12] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 8, 9, 12] 756
 
-set_option maxRecDepth 100000 in
 def l377 : (S 16 MR WR [10, 11, 8, 9, 13]).card = 924 :=
-  leaf hA [10, 11, 8, 9, 13] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 8, 9, 13] 924
 
-set_option maxRecDepth 100000 in
 def l378 : (S 16 MR WR [10, 11, 8, 9, 14]).card = 804 :=
-  leaf hA [10, 11, 8, 9, 14] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 8, 9, 14] 804
 
-set_option maxRecDepth 100000 in
 def l379 : (S 16 MR WR [10, 11, 8, 9, 15]).card = 536 :=
-  leaf hA [10, 11, 8, 9, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 8, 9, 15] 536
 
-set_option maxRecDepth 100000 in
 def l380 : (S 16 MR WR [10, 11, 9, 0]).card = 0 :=
-  leaf hA [10, 11, 9, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 0] 0
 
-set_option maxRecDepth 100000 in
 def l381 : (S 16 MR WR [10, 11, 9, 4]).card = 0 :=
-  leaf hA [10, 11, 9, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 4] 0
 
-set_option maxRecDepth 100000 in
 def l382 : (S 16 MR WR [10, 11, 9, 8, 0]).card = 200 :=
-  leaf hA [10, 11, 9, 8, 0] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 8, 0] 200
 
-set_option maxRecDepth 100000 in
 def l383 : (S 16 MR WR [10, 11, 9, 8, 1]).card = 300 :=
-  leaf hA [10, 11, 9, 8, 1] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 8, 1] 300
 
-set_option maxRecDepth 100000 in
 def l384 : (S 16 MR WR [10, 11, 9, 8, 2]).card = 420 :=
-  leaf hA [10, 11, 9, 8, 2] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 8, 2] 420
 
-set_option maxRecDepth 100000 in
 def l385 : (S 16 MR WR [10, 11, 9, 8, 3]).card = 420 :=
-  leaf hA [10, 11, 9, 8, 3] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 8, 3] 420
 
-set_option maxRecDepth 100000 in
 def l386 : (S 16 MR WR [10, 11, 9, 8, 12]).card = 756 :=
-  leaf hA [10, 11, 9, 8, 12] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 8, 12] 756
 
-set_option maxRecDepth 100000 in
 def l387 : (S 16 MR WR [10, 11, 9, 8, 13]).card = 924 :=
-  leaf hA [10, 11, 9, 8, 13] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 8, 13] 924
 
-set_option maxRecDepth 100000 in
 def l388 : (S 16 MR WR [10, 11, 9, 8, 14]).card = 804 :=
-  leaf hA [10, 11, 9, 8, 14] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 8, 14] 804
 
-set_option maxRecDepth 100000 in
 def l389 : (S 16 MR WR [10, 11, 9, 8, 15]).card = 536 :=
-  leaf hA [10, 11, 9, 8, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 8, 15] 536
 
-set_option maxRecDepth 100000 in
 def l390 : (S 16 MR WR [10, 11, 9, 12]).card = 0 :=
-  leaf hA [10, 11, 9, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 12] 0
 
-set_option maxRecDepth 100000 in
 def l391 : (S 16 MR WR [10, 11, 9, 13]).card = 0 :=
-  leaf hA [10, 11, 9, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 13] 0
 
-set_option maxRecDepth 100000 in
 def l392 : (S 16 MR WR [10, 11, 9, 14]).card = 0 :=
-  leaf hA [10, 11, 9, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 14] 0
 
-set_option maxRecDepth 100000 in
 def l393 : (S 16 MR WR [10, 11, 9, 15]).card = 536 :=
-  leaf hA [10, 11, 9, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 9, 15] 536
 
-set_option maxRecDepth 100000 in
 def l394 : (S 16 MR WR [10, 11, 12]).card = 0 :=
-  leaf hA [10, 11, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 12] 0
 
-set_option maxRecDepth 100000 in
 def l395 : (S 16 MR WR [10, 11, 13]).card = 0 :=
-  leaf hA [10, 11, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 13] 0
 
-set_option maxRecDepth 100000 in
 def l396 : (S 16 MR WR [10, 11, 14]).card = 1608 :=
-  leaf hA [10, 11, 14] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 14] 1608
 
-set_option maxRecDepth 100000 in
 def l397 : (S 16 MR WR [10, 11, 15]).card = 1072 :=
-  leaf hA [10, 11, 15] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [10, 11, 15] 1072
 
-set_option maxRecDepth 100000 in
 def l398 : (S 16 MR WR [11, 0]).card = 0 :=
-  leaf hA [11, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 0] 0
 
-set_option maxRecDepth 100000 in
 def l399 : (S 16 MR WR [11, 2]).card = 0 :=
-  leaf hA [11, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 2] 0
 
-set_option maxRecDepth 100000 in
 def l400 : (S 16 MR WR [11, 4]).card = 0 :=
-  leaf hA [11, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 4] 0
 
-set_option maxRecDepth 100000 in
 def l401 : (S 16 MR WR [11, 6]).card = 0 :=
-  leaf hA [11, 6] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 6] 0
 
-set_option maxRecDepth 100000 in
 def l402 : (S 16 MR WR [11, 8]).card = 0 :=
-  leaf hA [11, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 8] 0
 
-set_option maxRecDepth 100000 in
 def l403 : (S 16 MR WR [11, 10, 0]).card = 0 :=
-  leaf hA [11, 10, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 0] 0
 
-set_option maxRecDepth 100000 in
 def l404 : (S 16 MR WR [11, 10, 1]).card = 0 :=
-  leaf hA [11, 10, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 1] 0
 
-set_option maxRecDepth 100000 in
 def l405 : (S 16 MR WR [11, 10, 4]).card = 0 :=
-  leaf hA [11, 10, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 4] 0
 
-set_option maxRecDepth 100000 in
 def l406 : (S 16 MR WR [11, 10, 5]).card = 0 :=
-  leaf hA [11, 10, 5] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 5] 0
 
-set_option maxRecDepth 100000 in
 def l407 : (S 16 MR WR [11, 10, 8, 0]).card = 0 :=
-  leaf hA [11, 10, 8, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 8, 0] 0
 
-set_option maxRecDepth 100000 in
 def l408 : (S 16 MR WR [11, 10, 8, 4]).card = 0 :=
-  leaf hA [11, 10, 8, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 8, 4] 0
 
-set_option maxRecDepth 100000 in
 def l409 : (S 16 MR WR [11, 10, 8, 9, 0]).card = 200 :=
-  leaf hA [11, 10, 8, 9, 0] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 8, 9, 0] 200
 
-set_option maxRecDepth 100000 in
 def l410 : (S 16 MR WR [11, 10, 8, 9, 1]).card = 300 :=
-  leaf hA [11, 10, 8, 9, 1] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 8, 9, 1] 300
 
-set_option maxRecDepth 100000 in
 def l411 : (S 16 MR WR [11, 10, 8, 9, 2]).card = 420 :=
-  leaf hA [11, 10, 8, 9, 2] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 8, 9, 2] 420
 
-set_option maxRecDepth 100000 in
 def l412 : (S 16 MR WR [11, 10, 8, 9, 3]).card = 420 :=
-  leaf hA [11, 10, 8, 9, 3] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 8, 9, 3] 420
 
-set_option maxRecDepth 100000 in
 def l413 : (S 16 MR WR [11, 10, 8, 9, 12]).card = 756 :=
-  leaf hA [11, 10, 8, 9, 12] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 8, 9, 12] 756
 
-set_option maxRecDepth 100000 in
 def l414 : (S 16 MR WR [11, 10, 8, 9, 13]).card = 924 :=
-  leaf hA [11, 10, 8, 9, 13] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 8, 9, 13] 924
 
-set_option maxRecDepth 100000 in
 def l415 : (S 16 MR WR [11, 10, 8, 9, 14]).card = 804 :=
-  leaf hA [11, 10, 8, 9, 14] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 8, 9, 14] 804
 
-set_option maxRecDepth 100000 in
 def l416 : (S 16 MR WR [11, 10, 8, 9, 15]).card = 536 :=
-  leaf hA [11, 10, 8, 9, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 8, 9, 15] 536
 
-set_option maxRecDepth 100000 in
 def l417 : (S 16 MR WR [11, 10, 9, 0]).card = 0 :=
-  leaf hA [11, 10, 9, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 0] 0
 
-set_option maxRecDepth 100000 in
 def l418 : (S 16 MR WR [11, 10, 9, 4]).card = 0 :=
-  leaf hA [11, 10, 9, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 4] 0
 
-set_option maxRecDepth 100000 in
 def l419 : (S 16 MR WR [11, 10, 9, 8, 0]).card = 200 :=
-  leaf hA [11, 10, 9, 8, 0] 200 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 8, 0] 200
 
-set_option maxRecDepth 100000 in
 def l420 : (S 16 MR WR [11, 10, 9, 8, 1]).card = 300 :=
-  leaf hA [11, 10, 9, 8, 1] 300 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 8, 1] 300
 
-set_option maxRecDepth 100000 in
 def l421 : (S 16 MR WR [11, 10, 9, 8, 2]).card = 420 :=
-  leaf hA [11, 10, 9, 8, 2] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 8, 2] 420
 
-set_option maxRecDepth 100000 in
 def l422 : (S 16 MR WR [11, 10, 9, 8, 3]).card = 420 :=
-  leaf hA [11, 10, 9, 8, 3] 420 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 8, 3] 420
 
-set_option maxRecDepth 100000 in
 def l423 : (S 16 MR WR [11, 10, 9, 8, 12]).card = 756 :=
-  leaf hA [11, 10, 9, 8, 12] 756 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 8, 12] 756
 
-set_option maxRecDepth 100000 in
 def l424 : (S 16 MR WR [11, 10, 9, 8, 13]).card = 924 :=
-  leaf hA [11, 10, 9, 8, 13] 924 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 8, 13] 924
 
-set_option maxRecDepth 100000 in
 def l425 : (S 16 MR WR [11, 10, 9, 8, 14]).card = 804 :=
-  leaf hA [11, 10, 9, 8, 14] 804 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 8, 14] 804
 
-set_option maxRecDepth 100000 in
 def l426 : (S 16 MR WR [11, 10, 9, 8, 15]).card = 536 :=
-  leaf hA [11, 10, 9, 8, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 8, 15] 536
 
-set_option maxRecDepth 100000 in
 def l427 : (S 16 MR WR [11, 10, 9, 12]).card = 0 :=
-  leaf hA [11, 10, 9, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 12] 0
 
-set_option maxRecDepth 100000 in
 def l428 : (S 16 MR WR [11, 10, 9, 13]).card = 0 :=
-  leaf hA [11, 10, 9, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 13] 0
 
-set_option maxRecDepth 100000 in
 def l429 : (S 16 MR WR [11, 10, 9, 14]).card = 0 :=
-  leaf hA [11, 10, 9, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 14] 0
 
-set_option maxRecDepth 100000 in
 def l430 : (S 16 MR WR [11, 10, 9, 15]).card = 536 :=
-  leaf hA [11, 10, 9, 15] 536 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 9, 15] 536
 
-set_option maxRecDepth 100000 in
 def l431 : (S 16 MR WR [11, 10, 12]).card = 0 :=
-  leaf hA [11, 10, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 12] 0
 
-set_option maxRecDepth 100000 in
 def l432 : (S 16 MR WR [11, 10, 13]).card = 0 :=
-  leaf hA [11, 10, 13] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 13] 0
 
-set_option maxRecDepth 100000 in
 def l433 : (S 16 MR WR [11, 10, 14]).card = 1608 :=
-  leaf hA [11, 10, 14] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 14] 1608
 
-set_option maxRecDepth 100000 in
 def l434 : (S 16 MR WR [11, 10, 15]).card = 1072 :=
-  leaf hA [11, 10, 15] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 10, 15] 1072
 
-set_option maxRecDepth 100000 in
 def l435 : (S 16 MR WR [11, 12]).card = 0 :=
-  leaf hA [11, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 12] 0
 
-set_option maxRecDepth 100000 in
 def l436 : (S 16 MR WR [11, 13]).card = 2680 :=
-  leaf hA [11, 13] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 13] 2680
 
-set_option maxRecDepth 100000 in
 def l437 : (S 16 MR WR [11, 14]).card = 0 :=
-  leaf hA [11, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 14] 0
 
-set_option maxRecDepth 100000 in
 def l438 : (S 16 MR WR [11, 15]).card = 0 :=
-  leaf hA [11, 15] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [11, 15] 0
 
-set_option maxRecDepth 100000 in
 def l439 : (S 16 MR WR [12, 0]).card = 0 :=
-  leaf hA [12, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 0] 0
 
-set_option maxRecDepth 100000 in
 def l440 : (S 16 MR WR [12, 2]).card = 0 :=
-  leaf hA [12, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 2] 0
 
-set_option maxRecDepth 100000 in
 def l441 : (S 16 MR WR [12, 4]).card = 0 :=
-  leaf hA [12, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 4] 0
 
-set_option maxRecDepth 100000 in
 def l442 : (S 16 MR WR [12, 6]).card = 0 :=
-  leaf hA [12, 6] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 6] 0
 
-set_option maxRecDepth 100000 in
 def l443 : (S 16 MR WR [12, 8]).card = 0 :=
-  leaf hA [12, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 8] 0
 
-set_option maxRecDepth 100000 in
 def l444 : (S 16 MR WR [12, 10]).card = 2680 :=
-  leaf hA [12, 10] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 10] 2680
 
-set_option maxRecDepth 100000 in
 def l445 : (S 16 MR WR [12, 13, 0]).card = 0 :=
-  leaf hA [12, 13, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 13, 0] 0
 
-set_option maxRecDepth 100000 in
 def l446 : (S 16 MR WR [12, 13, 1]).card = 0 :=
-  leaf hA [12, 13, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 13, 1] 0
 
-set_option maxRecDepth 100000 in
 def l447 : (S 16 MR WR [12, 13, 4]).card = 0 :=
-  leaf hA [12, 13, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 13, 4] 0
 
-set_option maxRecDepth 100000 in
 def l448 : (S 16 MR WR [12, 13, 5]).card = 0 :=
-  leaf hA [12, 13, 5] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 13, 5] 0
 
-set_option maxRecDepth 100000 in
 def l449 : (S 16 MR WR [12, 13, 8]).card = 1072 :=
-  leaf hA [12, 13, 8] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 13, 8] 1072
 
-set_option maxRecDepth 100000 in
 def l450 : (S 16 MR WR [12, 13, 9]).card = 1608 :=
-  leaf hA [12, 13, 9] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 13, 9] 1608
 
-set_option maxRecDepth 100000 in
 def l451 : (S 16 MR WR [12, 13, 14]).card = 3216 :=
-  leaf hA [12, 13, 14] 3216 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 13, 14] 3216
 
-set_option maxRecDepth 100000 in
 def l452 : (S 16 MR WR [12, 13, 15]).card = 2680 :=
-  leaf hA [12, 13, 15] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [12, 13, 15] 2680
 
-set_option maxRecDepth 100000 in
 def l453 : (S 16 MR WR [13, 0]).card = 0 :=
-  leaf hA [13, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 0] 0
 
-set_option maxRecDepth 100000 in
 def l454 : (S 16 MR WR [13, 2]).card = 0 :=
-  leaf hA [13, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 2] 0
 
-set_option maxRecDepth 100000 in
 def l455 : (S 16 MR WR [13, 4]).card = 0 :=
-  leaf hA [13, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 4] 0
 
-set_option maxRecDepth 100000 in
 def l456 : (S 16 MR WR [13, 6]).card = 0 :=
-  leaf hA [13, 6] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 6] 0
 
-set_option maxRecDepth 100000 in
 def l457 : (S 16 MR WR [13, 8]).card = 0 :=
-  leaf hA [13, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 8] 0
 
-set_option maxRecDepth 100000 in
 def l458 : (S 16 MR WR [13, 10]).card = 0 :=
-  leaf hA [13, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 10] 0
 
-set_option maxRecDepth 100000 in
 def l459 : (S 16 MR WR [13, 12, 0]).card = 0 :=
-  leaf hA [13, 12, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 12, 0] 0
 
-set_option maxRecDepth 100000 in
 def l460 : (S 16 MR WR [13, 12, 1]).card = 0 :=
-  leaf hA [13, 12, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 12, 1] 0
 
-set_option maxRecDepth 100000 in
 def l461 : (S 16 MR WR [13, 12, 4]).card = 0 :=
-  leaf hA [13, 12, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 12, 4] 0
 
-set_option maxRecDepth 100000 in
 def l462 : (S 16 MR WR [13, 12, 5]).card = 0 :=
-  leaf hA [13, 12, 5] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 12, 5] 0
 
-set_option maxRecDepth 100000 in
 def l463 : (S 16 MR WR [13, 12, 8]).card = 1072 :=
-  leaf hA [13, 12, 8] 1072 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 12, 8] 1072
 
-set_option maxRecDepth 100000 in
 def l464 : (S 16 MR WR [13, 12, 9]).card = 1608 :=
-  leaf hA [13, 12, 9] 1608 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 12, 9] 1608
 
-set_option maxRecDepth 100000 in
 def l465 : (S 16 MR WR [13, 12, 14]).card = 3216 :=
-  leaf hA [13, 12, 14] 3216 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 12, 14] 3216
 
-set_option maxRecDepth 100000 in
 def l466 : (S 16 MR WR [13, 12, 15]).card = 2680 :=
-  leaf hA [13, 12, 15] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 12, 15] 2680
 
-set_option maxRecDepth 100000 in
 def l467 : (S 16 MR WR [13, 14]).card = 0 :=
-  leaf hA [13, 14] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 14] 0
 
-set_option maxRecDepth 100000 in
 def l468 : (S 16 MR WR [13, 15]).card = 2680 :=
-  leaf hA [13, 15] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [13, 15] 2680
 
-set_option maxRecDepth 100000 in
 def l469 : (S 16 MR WR [14, 0]).card = 0 :=
-  leaf hA [14, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 0] 0
 
-set_option maxRecDepth 100000 in
 def l470 : (S 16 MR WR [14, 2]).card = 0 :=
-  leaf hA [14, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 2] 0
 
-set_option maxRecDepth 100000 in
 def l471 : (S 16 MR WR [14, 4]).card = 0 :=
-  leaf hA [14, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 4] 0
 
-set_option maxRecDepth 100000 in
 def l472 : (S 16 MR WR [14, 6]).card = 0 :=
-  leaf hA [14, 6] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 6] 0
 
-set_option maxRecDepth 100000 in
 def l473 : (S 16 MR WR [14, 8]).card = 0 :=
-  leaf hA [14, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 8] 0
 
-set_option maxRecDepth 100000 in
 def l474 : (S 16 MR WR [14, 10]).card = 0 :=
-  leaf hA [14, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 10] 0
 
-set_option maxRecDepth 100000 in
 def l475 : (S 16 MR WR [14, 12]).card = 2680 :=
-  leaf hA [14, 12] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 12] 2680
 
-set_option maxRecDepth 100000 in
 def l476 : (S 16 MR WR [14, 15, 0]).card = 0 :=
-  leaf hA [14, 15, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 15, 0] 0
 
-set_option maxRecDepth 100000 in
 def l477 : (S 16 MR WR [14, 15, 1]).card = 0 :=
-  leaf hA [14, 15, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 15, 1] 0
 
-set_option maxRecDepth 100000 in
 def l478 : (S 16 MR WR [14, 15, 4]).card = 0 :=
-  leaf hA [14, 15, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 15, 4] 0
 
-set_option maxRecDepth 100000 in
 def l479 : (S 16 MR WR [14, 15, 5]).card = 0 :=
-  leaf hA [14, 15, 5] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 15, 5] 0
 
-set_option maxRecDepth 100000 in
 def l480 : (S 16 MR WR [14, 15, 8]).card = 0 :=
-  leaf hA [14, 15, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 15, 8] 0
 
-set_option maxRecDepth 100000 in
 def l481 : (S 16 MR WR [14, 15, 9]).card = 0 :=
-  leaf hA [14, 15, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 15, 9] 0
 
-set_option maxRecDepth 100000 in
 def l482 : (S 16 MR WR [14, 15, 12]).card = 2680 :=
-  leaf hA [14, 15, 12] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 15, 12] 2680
 
-set_option maxRecDepth 100000 in
 def l483 : (S 16 MR WR [14, 15, 13]).card = 2680 :=
-  leaf hA [14, 15, 13] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [14, 15, 13] 2680
 
-set_option maxRecDepth 100000 in
 def l484 : (S 16 MR WR [15, 0]).card = 0 :=
-  leaf hA [15, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 0] 0
 
-set_option maxRecDepth 100000 in
 def l485 : (S 16 MR WR [15, 2]).card = 0 :=
-  leaf hA [15, 2] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 2] 0
 
-set_option maxRecDepth 100000 in
 def l486 : (S 16 MR WR [15, 4]).card = 0 :=
-  leaf hA [15, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 4] 0
 
-set_option maxRecDepth 100000 in
 def l487 : (S 16 MR WR [15, 6]).card = 0 :=
-  leaf hA [15, 6] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 6] 0
 
-set_option maxRecDepth 100000 in
 def l488 : (S 16 MR WR [15, 8]).card = 0 :=
-  leaf hA [15, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 8] 0
 
-set_option maxRecDepth 100000 in
 def l489 : (S 16 MR WR [15, 10]).card = 0 :=
-  leaf hA [15, 10] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 10] 0
 
-set_option maxRecDepth 100000 in
 def l490 : (S 16 MR WR [15, 12]).card = 0 :=
-  leaf hA [15, 12] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 12] 0
 
-set_option maxRecDepth 100000 in
 def l491 : (S 16 MR WR [15, 14, 0]).card = 0 :=
-  leaf hA [15, 14, 0] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 14, 0] 0
 
-set_option maxRecDepth 100000 in
 def l492 : (S 16 MR WR [15, 14, 1]).card = 0 :=
-  leaf hA [15, 14, 1] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 14, 1] 0
 
-set_option maxRecDepth 100000 in
 def l493 : (S 16 MR WR [15, 14, 4]).card = 0 :=
-  leaf hA [15, 14, 4] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 14, 4] 0
 
-set_option maxRecDepth 100000 in
 def l494 : (S 16 MR WR [15, 14, 5]).card = 0 :=
-  leaf hA [15, 14, 5] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 14, 5] 0
 
-set_option maxRecDepth 100000 in
 def l495 : (S 16 MR WR [15, 14, 8]).card = 0 :=
-  leaf hA [15, 14, 8] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 14, 8] 0
 
-set_option maxRecDepth 100000 in
 def l496 : (S 16 MR WR [15, 14, 9]).card = 0 :=
-  leaf hA [15, 14, 9] 0 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 14, 9] 0
 
-set_option maxRecDepth 100000 in
 def l497 : (S 16 MR WR [15, 14, 12]).card = 2680 :=
-  leaf hA [15, 14, 12] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 14, 12] 2680
 
-set_option maxRecDepth 100000 in
 def l498 : (S 16 MR WR [15, 14, 13]).card = 2680 :=
-  leaf hA [15, 14, 13] 2680 (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
+  leaf hA [15, 14, 13] 2680
 
 def L : List (List ℕ × ℕ) := [([0, 1, 2], 2680), ([0, 1, 3], 2680), ([1, 0, 2], 2680), ([1, 0, 3], 2680), ([1, 2], 0), ([1, 3], 2680), ([1, 4], 0), ([1, 5], 0), ([1, 6], 0), ([1, 7], 0), ([1, 8], 0), ([1, 9], 0), ([1, 10], 0), ([1, 11], 0), ([1, 12], 0), ([1, 13], 0), ([1, 14], 0), ([1, 15], 0), ([2, 0], 2680), ([2, 3, 0], 2680), ([2, 3, 1], 3216), ([2, 3, 4], 0), ([2, 3, 5], 0), ([2, 3, 6], 1608), ([2, 3, 7], 1072), ([2, 3, 8], 0), ([2, 3, 9], 0), ([2, 3, 10], 0), ([2, 3, 11], 0), ([2, 3, 12], 0), ([2, 3, 13], 0), ([2, 3, 14], 0), ([2, 3, 15], 0), ([3, 0], 0), ([3, 2, 0], 2680), ([3, 2, 1], 3216), ([3, 2, 4], 0), ([3, 2, 5], 0), ([3, 2, 6], 1608), ([3, 2, 7], 1072), ([3, 2, 8], 0), ([3, 2, 9], 0), ([3, 2, 10], 0), ([3, 2, 11], 0), ([3, 2, 12], 0), ([3, 2, 13], 0), ([3, 2, 14], 0), ([3, 2, 15], 0), ([3, 4], 0), ([3, 5], 2680), ([3, 6], 0), ([3, 7], 0), ([3, 8], 0), ([3, 9], 0), ([3, 10], 0), ([3, 11], 0), ([3, 12], 0), ([3, 13], 0), ([3, 14], 0), ([3, 15], 0), ([4, 0], 0), ([4, 2], 2680), ([4, 5, 0], 1072), ([4, 5, 1], 1608), ([4, 5, 6, 0], 536), ([4, 5, 6, 7, 0], 536), ([4, 5, 6, 7, 1], 804), ([4, 5, 6, 7, 2], 924), ([4, 5, 6, 7, 3], 756), ([4, 5, 6, 7, 8], 0), ([4, 5, 6, 7, 9], 0), ([4, 5, 6, 7, 10], 0), ([4, 5, 6, 7, 11], 0), ([4, 5, 6, 7, 12], 420), ([4, 5, 6, 7, 13], 420), ([4, 5, 6, 7, 14], 300), ([4, 5, 6, 7, 15], 200), ([4, 5, 7, 0], 0), ([4, 5, 7, 6, 0], 536), ([4, 5, 7, 6, 1], 804), ([4, 5, 7, 6, 2], 924), ([4, 5, 7, 6, 3], 756), ([4, 5, 7, 6, 8], 0), ([4, 5, 7, 6, 9], 0), ([4, 5, 7, 6, 10], 0), ([4, 5, 7, 6, 11], 0), ([4, 5, 7, 6, 12], 420), ([4, 5, 7, 6, 13], 420), ([4, 5, 7, 6, 14], 300), ([4, 5, 7, 6, 15], 200), ([5, 0], 0), ([5, 2], 0), ([5, 4, 0], 1072), ([5, 4, 1], 1608), ([5, 4, 6, 0], 536), ([5, 4, 6, 7, 0], 536), ([5, 4, 6, 7, 1], 804), ([5, 4, 6, 7, 2], 924), ([5, 4, 6, 7, 3], 756), ([5, 4, 6, 7, 8], 0), ([5, 4, 6, 7, 9], 0), ([5, 4, 6, 7, 10], 0), ([5, 4, 6, 7, 11], 0), ([5, 4, 6, 7, 12], 420), ([5, 4, 6, 7, 13], 420), ([5, 4, 6, 7, 14], 300), ([5, 4, 6, 7, 15], 200), ([5, 4, 7, 0], 0), ([5, 4, 7, 6, 0], 536), ([5, 4, 7, 6, 1], 804), ([5, 4, 7, 6, 2], 924), ([5, 4, 7, 6, 3], 756), ([5, 4, 7, 6, 8], 0), ([5, 4, 7, 6, 9], 0), ([5, 4, 7, 6, 10], 0), ([5, 4, 7, 6, 11], 0), ([5, 4, 7, 6, 12], 420), ([5, 4, 7, 6, 13], 420), ([5, 4, 7, 6, 14], 300), ([5, 4, 7, 6, 15], 200), ([5, 6], 0), ([5, 7, 0], 0), ([5, 7, 1], 0), ([5, 7, 4, 0], 0), ([5, 7, 4, 6, 0], 536), ([5, 7, 4, 6, 1], 804), ([5, 7, 4, 6, 2], 924), ([5, 7, 4, 6, 3], 756), ([5, 7, 4, 6, 8], 0), ([5, 7, 4, 6, 9], 0), ([5, 7, 4, 6, 10], 0), ([5, 7, 4, 6, 11], 0), ([5, 7, 4, 6, 12], 420), ([5, 7, 4, 6, 13], 420), ([5, 7, 4, 6, 14], 300), ([5, 7, 4, 6, 15], 200), ([5, 7, 6], 0), ([5, 8], 0), ([5, 9], 0), ([5, 10], 0), ([5, 11], 0), ([5, 12], 0), ([5, 13], 0), ([5, 14], 0), ([5, 15], 0), ([6, 0], 0), ([6, 2], 0), ([6, 4, 0], 0), ([6, 4, 1], 0), ([6, 4, 7, 0], 0), ([6, 4, 7, 5, 0], 536), ([6, 4, 7, 5, 1], 804), ([6, 4, 7, 5, 2], 924), ([6, 4, 7, 5, 3], 756), ([6, 4, 7, 5, 8], 0), ([6, 4, 7, 5, 9], 0), ([6, 4, 7, 5, 10], 0), ([6, 4, 7, 5, 11], 0), ([6, 4, 7, 5, 12], 420), ([6, 4, 7, 5, 13], 420), ([6, 4, 7, 5, 14], 300), ([6, 4, 7, 5, 15], 200), ([6, 7, 0], 0), ([6, 7, 1], 0), ([6, 7, 4, 0], 0), ([6, 7, 4, 5, 0], 536), ([6, 7, 4, 5, 1], 804), ([6, 7, 4, 5, 2], 924), ([6, 7, 4, 5, 3], 756), ([6, 7, 4, 5, 8], 0), ([6, 7, 4, 5, 9], 0), ([6, 7, 4, 5, 10], 0), ([6, 7, 4, 5, 11], 0), ([6, 7, 4, 5, 12], 420), ([6, 7, 4, 5, 13], 420), ([6, 7, 4, 5, 14], 300), ([6, 7, 4, 5, 15], 200), ([6, 7, 5, 0], 0), ([6, 7, 5, 4, 0], 536), ([6, 7, 5, 4, 1], 804), ([6, 7, 5, 4, 2], 924), ([6, 7, 5, 4, 3], 756), ([6, 7, 5, 4, 8], 0), ([6, 7, 5, 4, 9], 0), ([6, 7, 5, 4, 10], 0), ([6, 7, 5, 4, 11], 0), ([6, 7, 5, 4, 12], 420), ([6, 7, 5, 4, 13], 420), ([6, 7, 5, 4, 14], 300), ([6, 7, 5, 4, 15], 200), ([6, 7, 5, 8], 0), ([6, 7, 5, 9], 0), ([6, 7, 5, 10], 0), ([6, 7, 5, 11], 536), ([6, 7, 5, 12], 0), ([6, 7, 5, 13], 0), ([6, 7, 5, 14], 0), ([6, 7, 5, 15], 0), ([6, 7, 8], 0), ([6, 7, 9], 0), ([6, 7, 10], 1608), ([6, 7, 11], 1072), ([6, 7, 12], 0), ([6, 7, 13], 0), ([6, 7, 14], 0), ([6, 7, 15], 0), ([7, 0], 0), ([7, 2], 0), ([7, 4], 0), ([7, 6, 0], 0), ([7, 6, 1], 0), ([7, 6, 4, 0], 0), ([7, 6, 4, 5, 0], 536), ([7, 6, 4, 5, 1], 804), ([7, 6, 4, 5, 2], 924), ([7, 6, 4, 5, 3], 756), ([7, 6, 4, 5, 8], 0), ([7, 6, 4, 5, 9], 0), ([7, 6, 4, 5, 10], 0), ([7, 6, 4, 5, 11], 0), ([7, 6, 4, 5, 12], 420), ([7, 6, 4, 5, 13], 420), ([7, 6, 4, 5, 14], 300), ([7, 6, 4, 5, 15], 200), ([7, 6, 5, 0], 0), ([7, 6, 5, 4, 0], 536), ([7, 6, 5, 4, 1], 804), ([7, 6, 5, 4, 2], 924), ([7, 6, 5, 4, 3], 756), ([7, 6, 5, 4, 8], 0), ([7, 6, 5, 4, 9], 0), ([7, 6, 5, 4, 10], 0), ([7, 6, 5, 4, 11], 0), ([7, 6, 5, 4, 12], 420), ([7, 6, 5, 4, 13], 420), ([7, 6, 5, 4, 14], 300), ([7, 6, 5, 4, 15], 200), ([7, 6, 5, 8], 0), ([7, 6, 5, 9], 0), ([7, 6, 5, 10], 0), ([7, 6, 5, 11], 536), ([7, 6, 5, 12], 0), ([7, 6, 5, 13], 0), ([7, 6, 5, 14], 0), ([7, 6, 5, 15], 0), ([7, 6, 8], 0), ([7, 6, 9], 0), ([7, 6, 10], 1608), ([7, 6, 11], 1072), ([7, 6, 12], 0), ([7, 6, 13], 0), ([7, 6, 14], 0), ([7, 6, 15], 0), ([7, 8], 0), ([7, 9, 0], 0), ([7, 9, 1], 0), ([7, 9, 4], 536), ([7, 9, 5], 804), ([7, 9, 8], 0), ([7, 9, 10], 804), ([7, 9, 11], 536), ([7, 10], 0), ([7, 11], 0), ([7, 12], 0), ([7, 13], 0), ([7, 14], 0), ([7, 15], 0), ([8, 0], 0), ([8, 2], 0), ([8, 4], 0), ([8, 6, 0], 0), ([8, 6, 1], 0), ([8, 6, 4], 536), ([8, 6, 5], 804), ([8, 6, 10], 804), ([8, 6, 11], 536), ([8, 9, 0], 0), ([8, 9, 1], 0), ([8, 9, 4], 1072), ([8, 9, 5], 1608), ([8, 9, 10, 0], 0), ([8, 9, 10, 4], 536), ([8, 9, 10, 11, 0], 200), ([8, 9, 10, 11, 1], 300), ([8, 9, 10, 11, 2], 420), ([8, 9, 10, 11, 3], 420), ([8, 9, 10, 11, 12], 756), ([8, 9, 10, 11, 13], 924), ([8, 9, 10, 11, 14], 804), ([8, 9, 10, 11, 15], 536), ([8, 9, 11, 0], 0), ([8, 9, 11, 4], 0), ([8, 9, 11, 10, 0], 200), ([8, 9, 11, 10, 1], 300), ([8, 9, 11, 10, 2], 420), ([8, 9, 11, 10, 3], 420), ([8, 9, 11, 10, 12], 756), ([8, 9, 11, 10, 13], 924), ([8, 9, 11, 10, 14], 804), ([8, 9, 11, 10, 15], 536), ([9, 0], 0), ([9, 2], 0), ([9, 4], 0), ([9, 6], 0), ([9, 8, 0], 0), ([9, 8, 1], 0), ([9, 8, 4], 1072), ([9, 8, 5], 1608), ([9, 8, 10, 0], 0), ([9, 8, 10, 4], 536), ([9, 8, 10, 11, 0], 200), ([9, 8, 10, 11, 1], 300), ([9, 8, 10, 11, 2], 420), ([9, 8, 10, 11, 3], 420), ([9, 8, 10, 11, 12], 756), ([9, 8, 10, 11, 13], 924), ([9, 8, 10, 11, 14], 804), ([9, 8, 10, 11, 15], 536), ([9, 8, 11, 0], 0), ([9, 8, 11, 4], 0), ([9, 8, 11, 10, 0], 200), ([9, 8, 11, 10, 1], 300), ([9, 8, 11, 10, 2], 420), ([9, 8, 11, 10, 3], 420), ([9, 8, 11, 10, 12], 756), ([9, 8, 11, 10, 13], 924), ([9, 8, 11, 10, 14], 804), ([9, 8, 11, 10, 15], 536), ([9, 10], 0), ([9, 11, 0], 0), ([9, 11, 1], 0), ([9, 11, 4], 0), ([9, 11, 5], 0), ([9, 11, 8, 0], 0), ([9, 11, 8, 4], 0), ([9, 11, 8, 10, 0], 200), ([9, 11, 8, 10, 1], 300), ([9, 11, 8, 10, 2], 420), ([9, 11, 8, 10, 3], 420), ([9, 11, 8, 10, 12], 756), ([9, 11, 8, 10, 13], 924), ([9, 11, 8, 10, 14], 804), ([9, 11, 8, 10, 15], 536), ([9, 11, 10], 0), ([9, 12], 0), ([9, 13], 0), ([9, 14], 0), ([9, 15], 0), ([10, 0], 0), ([10, 2], 0), ([10, 4], 0), ([10, 6], 0), ([10, 8, 0], 0), ([10, 8, 1], 0), ([10, 8, 4], 0), ([10, 8, 5], 0), ([10, 8, 11, 0], 0), ([10, 8, 11, 4], 0), ([10, 8, 11, 9, 0], 200), ([10, 8, 11, 9, 1], 300), ([10, 8, 11, 9, 2], 420), ([10, 8, 11, 9, 3], 420), ([10, 8, 11, 9, 12], 756), ([10, 8, 11, 9, 13], 924), ([10, 8, 11, 9, 14], 804), ([10, 8, 11, 9, 15], 536), ([10, 11, 0], 0), ([10, 11, 1], 0), ([10, 11, 4], 0), ([10, 11, 5], 0), ([10, 11, 8, 0], 0), ([10, 11, 8, 4], 0), ([10, 11, 8, 9, 0], 200), ([10, 11, 8, 9, 1], 300), ([10, 11, 8, 9, 2], 420), ([10, 11, 8, 9, 3], 420), ([10, 11, 8, 9, 12], 756), ([10, 11, 8, 9, 13], 924), ([10, 11, 8, 9, 14], 804), ([10, 11, 8, 9, 15], 536), ([10, 11, 9, 0], 0), ([10, 11, 9, 4], 0), ([10, 11, 9, 8, 0], 200), ([10, 11, 9, 8, 1], 300), ([10, 11, 9, 8, 2], 420), ([10, 11, 9, 8, 3], 420), ([10, 11, 9, 8, 12], 756), ([10, 11, 9, 8, 13], 924), ([10, 11, 9, 8, 14], 804), ([10, 11, 9, 8, 15], 536), ([10, 11, 9, 12], 0), ([10, 11, 9, 13], 0), ([10, 11, 9, 14], 0), ([10, 11, 9, 15], 536), ([10, 11, 12], 0), ([10, 11, 13], 0), ([10, 11, 14], 1608), ([10, 11, 15], 1072), ([11, 0], 0), ([11, 2], 0), ([11, 4], 0), ([11, 6], 0), ([11, 8], 0), ([11, 10, 0], 0), ([11, 10, 1], 0), ([11, 10, 4], 0), ([11, 10, 5], 0), ([11, 10, 8, 0], 0), ([11, 10, 8, 4], 0), ([11, 10, 8, 9, 0], 200), ([11, 10, 8, 9, 1], 300), ([11, 10, 8, 9, 2], 420), ([11, 10, 8, 9, 3], 420), ([11, 10, 8, 9, 12], 756), ([11, 10, 8, 9, 13], 924), ([11, 10, 8, 9, 14], 804), ([11, 10, 8, 9, 15], 536), ([11, 10, 9, 0], 0), ([11, 10, 9, 4], 0), ([11, 10, 9, 8, 0], 200), ([11, 10, 9, 8, 1], 300), ([11, 10, 9, 8, 2], 420), ([11, 10, 9, 8, 3], 420), ([11, 10, 9, 8, 12], 756), ([11, 10, 9, 8, 13], 924), ([11, 10, 9, 8, 14], 804), ([11, 10, 9, 8, 15], 536), ([11, 10, 9, 12], 0), ([11, 10, 9, 13], 0), ([11, 10, 9, 14], 0), ([11, 10, 9, 15], 536), ([11, 10, 12], 0), ([11, 10, 13], 0), ([11, 10, 14], 1608), ([11, 10, 15], 1072), ([11, 12], 0), ([11, 13], 2680), ([11, 14], 0), ([11, 15], 0), ([12, 0], 0), ([12, 2], 0), ([12, 4], 0), ([12, 6], 0), ([12, 8], 0), ([12, 10], 2680), ([12, 13, 0], 0), ([12, 13, 1], 0), ([12, 13, 4], 0), ([12, 13, 5], 0), ([12, 13, 8], 1072), ([12, 13, 9], 1608), ([12, 13, 14], 3216), ([12, 13, 15], 2680), ([13, 0], 0), ([13, 2], 0), ([13, 4], 0), ([13, 6], 0), ([13, 8], 0), ([13, 10], 0), ([13, 12, 0], 0), ([13, 12, 1], 0), ([13, 12, 4], 0), ([13, 12, 5], 0), ([13, 12, 8], 1072), ([13, 12, 9], 1608), ([13, 12, 14], 3216), ([13, 12, 15], 2680), ([13, 14], 0), ([13, 15], 2680), ([14, 0], 0), ([14, 2], 0), ([14, 4], 0), ([14, 6], 0), ([14, 8], 0), ([14, 10], 0), ([14, 12], 2680), ([14, 15, 0], 0), ([14, 15, 1], 0), ([14, 15, 4], 0), ([14, 15, 5], 0), ([14, 15, 8], 0), ([14, 15, 9], 0), ([14, 15, 12], 2680), ([14, 15, 13], 2680), ([15, 0], 0), ([15, 2], 0), ([15, 4], 0), ([15, 6], 0), ([15, 8], 0), ([15, 10], 0), ([15, 12], 0), ([15, 14, 0], 0), ([15, 14, 1], 0), ([15, 14, 4], 0), ([15, 14, 5], 0), ([15, 14, 8], 0), ([15, 14, 9], 0), ([15, 14, 12], 2680), ([15, 14, 13], 2680)]
 
-set_option maxRecDepth 100000 in
 theorem hL : Good 16 MR WR L := by
   unfold L
   exact List.forall_mem_cons.2 ⟨l0, List.forall_mem_cons.2 ⟨l1, List.forall_mem_cons.2 ⟨l2, List.forall_mem_cons.2 ⟨l3, List.forall_mem_cons.2 ⟨l4, List.forall_mem_cons.2 ⟨l5, List.forall_mem_cons.2 ⟨l6, List.forall_mem_cons.2 ⟨l7, List.forall_mem_cons.2 ⟨l8, List.forall_mem_cons.2 ⟨l9, List.forall_mem_cons.2 ⟨l10, List.forall_mem_cons.2 ⟨l11, List.forall_mem_cons.2 ⟨l12, List.forall_mem_cons.2 ⟨l13, List.forall_mem_cons.2 ⟨l14, List.forall_mem_cons.2 ⟨l15, List.forall_mem_cons.2 ⟨l16, List.forall_mem_cons.2 ⟨l17, List.forall_mem_cons.2 ⟨l18, List.forall_mem_cons.2 ⟨l19, List.forall_mem_cons.2 ⟨l20, List.forall_mem_cons.2 ⟨l21, List.forall_mem_cons.2 ⟨l22, List.forall_mem_cons.2 ⟨l23, List.forall_mem_cons.2 ⟨l24, List.forall_mem_cons.2 ⟨l25, List.forall_mem_cons.2 ⟨l26, List.forall_mem_cons.2 ⟨l27, List.forall_mem_cons.2 ⟨l28, List.forall_mem_cons.2 ⟨l29, List.forall_mem_cons.2 ⟨l30, List.forall_mem_cons.2 ⟨l31, List.forall_mem_cons.2 ⟨l32, List.forall_mem_cons.2 ⟨l33, List.forall_mem_cons.2 ⟨l34, List.forall_mem_cons.2 ⟨l35, List.forall_mem_cons.2 ⟨l36, List.forall_mem_cons.2 ⟨l37, List.forall_mem_cons.2 ⟨l38, List.forall_mem_cons.2 ⟨l39, List.forall_mem_cons.2 ⟨l40, List.forall_mem_cons.2 ⟨l41, List.forall_mem_cons.2 ⟨l42, List.forall_mem_cons.2 ⟨l43, List.forall_mem_cons.2 ⟨l44, List.forall_mem_cons.2 ⟨l45, List.forall_mem_cons.2 ⟨l46, List.forall_mem_cons.2 ⟨l47, List.forall_mem_cons.2 ⟨l48, List.forall_mem_cons.2 ⟨l49, List.forall_mem_cons.2 ⟨l50, List.forall_mem_cons.2 ⟨l51, List.forall_mem_cons.2 ⟨l52, List.forall_mem_cons.2 ⟨l53, List.forall_mem_cons.2 ⟨l54, List.forall_mem_cons.2 ⟨l55, List.forall_mem_cons.2 ⟨l56, List.forall_mem_cons.2 ⟨l57, List.forall_mem_cons.2 ⟨l58, List.forall_mem_cons.2 ⟨l59, List.forall_mem_cons.2 ⟨l60, List.forall_mem_cons.2 ⟨l61, List.forall_mem_cons.2 ⟨l62, List.forall_mem_cons.2 ⟨l63, List.forall_mem_cons.2 ⟨l64, List.forall_mem_cons.2 ⟨l65, List.forall_mem_cons.2 ⟨l66, List.forall_mem_cons.2 ⟨l67, List.forall_mem_cons.2 ⟨l68, List.forall_mem_cons.2 ⟨l69, List.forall_mem_cons.2 ⟨l70, List.forall_mem_cons.2 ⟨l71, List.forall_mem_cons.2 ⟨l72, List.forall_mem_cons.2 ⟨l73, List.forall_mem_cons.2 ⟨l74, List.forall_mem_cons.2 ⟨l75, List.forall_mem_cons.2 ⟨l76, List.forall_mem_cons.2 ⟨l77, List.forall_mem_cons.2 ⟨l78, List.forall_mem_cons.2 ⟨l79, List.forall_mem_cons.2 ⟨l80, List.forall_mem_cons.2 ⟨l81, List.forall_mem_cons.2 ⟨l82, List.forall_mem_cons.2 ⟨l83, List.forall_mem_cons.2 ⟨l84, List.forall_mem_cons.2 ⟨l85, List.forall_mem_cons.2 ⟨l86, List.forall_mem_cons.2 ⟨l87, List.forall_mem_cons.2 ⟨l88, List.forall_mem_cons.2 ⟨l89, List.forall_mem_cons.2 ⟨l90, List.forall_mem_cons.2 ⟨l91, List.forall_mem_cons.2 ⟨l92, List.forall_mem_cons.2 ⟨l93, List.forall_mem_cons.2 ⟨l94, List.forall_mem_cons.2 ⟨l95, List.forall_mem_cons.2 ⟨l96, List.forall_mem_cons.2 ⟨l97, List.forall_mem_cons.2 ⟨l98, List.forall_mem_cons.2 ⟨l99, List.forall_mem_cons.2 ⟨l100, List.forall_mem_cons.2 ⟨l101, List.forall_mem_cons.2 ⟨l102, List.forall_mem_cons.2 ⟨l103, List.forall_mem_cons.2 ⟨l104, List.forall_mem_cons.2 ⟨l105, List.forall_mem_cons.2 ⟨l106, List.forall_mem_cons.2 ⟨l107, List.forall_mem_cons.2 ⟨l108, List.forall_mem_cons.2 ⟨l109, List.forall_mem_cons.2 ⟨l110, List.forall_mem_cons.2 ⟨l111, List.forall_mem_cons.2 ⟨l112, List.forall_mem_cons.2 ⟨l113, List.forall_mem_cons.2 ⟨l114, List.forall_mem_cons.2 ⟨l115, List.forall_mem_cons.2 ⟨l116, List.forall_mem_cons.2 ⟨l117, List.forall_mem_cons.2 ⟨l118, List.forall_mem_cons.2 ⟨l119, List.forall_mem_cons.2 ⟨l120, List.forall_mem_cons.2 ⟨l121, List.forall_mem_cons.2 ⟨l122, List.forall_mem_cons.2 ⟨l123, List.forall_mem_cons.2 ⟨l124, List.forall_mem_cons.2 ⟨l125, List.forall_mem_cons.2 ⟨l126, List.forall_mem_cons.2 ⟨l127, List.forall_mem_cons.2 ⟨l128, List.forall_mem_cons.2 ⟨l129, List.forall_mem_cons.2 ⟨l130, List.forall_mem_cons.2 ⟨l131, List.forall_mem_cons.2 ⟨l132, List.forall_mem_cons.2 ⟨l133, List.forall_mem_cons.2 ⟨l134, List.forall_mem_cons.2 ⟨l135, List.forall_mem_cons.2 ⟨l136, List.forall_mem_cons.2 ⟨l137, List.forall_mem_cons.2 ⟨l138, List.forall_mem_cons.2 ⟨l139, List.forall_mem_cons.2 ⟨l140, List.forall_mem_cons.2 ⟨l141, List.forall_mem_cons.2 ⟨l142, List.forall_mem_cons.2 ⟨l143, List.forall_mem_cons.2 ⟨l144, List.forall_mem_cons.2 ⟨l145, List.forall_mem_cons.2 ⟨l146, List.forall_mem_cons.2 ⟨l147, List.forall_mem_cons.2 ⟨l148, List.forall_mem_cons.2 ⟨l149, List.forall_mem_cons.2 ⟨l150, List.forall_mem_cons.2 ⟨l151, List.forall_mem_cons.2 ⟨l152, List.forall_mem_cons.2 ⟨l153, List.forall_mem_cons.2 ⟨l154, List.forall_mem_cons.2 ⟨l155, List.forall_mem_cons.2 ⟨l156, List.forall_mem_cons.2 ⟨l157, List.forall_mem_cons.2 ⟨l158, List.forall_mem_cons.2 ⟨l159, List.forall_mem_cons.2 ⟨l160, List.forall_mem_cons.2 ⟨l161, List.forall_mem_cons.2 ⟨l162, List.forall_mem_cons.2 ⟨l163, List.forall_mem_cons.2 ⟨l164, List.forall_mem_cons.2 ⟨l165, List.forall_mem_cons.2 ⟨l166, List.forall_mem_cons.2 ⟨l167, List.forall_mem_cons.2 ⟨l168, List.forall_mem_cons.2 ⟨l169, List.forall_mem_cons.2 ⟨l170, List.forall_mem_cons.2 ⟨l171, List.forall_mem_cons.2 ⟨l172, List.forall_mem_cons.2 ⟨l173, List.forall_mem_cons.2 ⟨l174, List.forall_mem_cons.2 ⟨l175, List.forall_mem_cons.2 ⟨l176, List.forall_mem_cons.2 ⟨l177, List.forall_mem_cons.2 ⟨l178, List.forall_mem_cons.2 ⟨l179, List.forall_mem_cons.2 ⟨l180, List.forall_mem_cons.2 ⟨l181, List.forall_mem_cons.2 ⟨l182, List.forall_mem_cons.2 ⟨l183, List.forall_mem_cons.2 ⟨l184, List.forall_mem_cons.2 ⟨l185, List.forall_mem_cons.2 ⟨l186, List.forall_mem_cons.2 ⟨l187, List.forall_mem_cons.2 ⟨l188, List.forall_mem_cons.2 ⟨l189, List.forall_mem_cons.2 ⟨l190, List.forall_mem_cons.2 ⟨l191, List.forall_mem_cons.2 ⟨l192, List.forall_mem_cons.2 ⟨l193, List.forall_mem_cons.2 ⟨l194, List.forall_mem_cons.2 ⟨l195, List.forall_mem_cons.2 ⟨l196, List.forall_mem_cons.2 ⟨l197, List.forall_mem_cons.2 ⟨l198, List.forall_mem_cons.2 ⟨l199, List.forall_mem_cons.2 ⟨l200, List.forall_mem_cons.2 ⟨l201, List.forall_mem_cons.2 ⟨l202, List.forall_mem_cons.2 ⟨l203, List.forall_mem_cons.2 ⟨l204, List.forall_mem_cons.2 ⟨l205, List.forall_mem_cons.2 ⟨l206, List.forall_mem_cons.2 ⟨l207, List.forall_mem_cons.2 ⟨l208, List.forall_mem_cons.2 ⟨l209, List.forall_mem_cons.2 ⟨l210, List.forall_mem_cons.2 ⟨l211, List.forall_mem_cons.2 ⟨l212, List.forall_mem_cons.2 ⟨l213, List.forall_mem_cons.2 ⟨l214, List.forall_mem_cons.2 ⟨l215, List.forall_mem_cons.2 ⟨l216, List.forall_mem_cons.2 ⟨l217, List.forall_mem_cons.2 ⟨l218, List.forall_mem_cons.2 ⟨l219, List.forall_mem_cons.2 ⟨l220, List.forall_mem_cons.2 ⟨l221, List.forall_mem_cons.2 ⟨l222, List.forall_mem_cons.2 ⟨l223, List.forall_mem_cons.2 ⟨l224, List.forall_mem_cons.2 ⟨l225, List.forall_mem_cons.2 ⟨l226, List.forall_mem_cons.2 ⟨l227, List.forall_mem_cons.2 ⟨l228, List.forall_mem_cons.2 ⟨l229, List.forall_mem_cons.2 ⟨l230, List.forall_mem_cons.2 ⟨l231, List.forall_mem_cons.2 ⟨l232, List.forall_mem_cons.2 ⟨l233, List.forall_mem_cons.2 ⟨l234, List.forall_mem_cons.2 ⟨l235, List.forall_mem_cons.2 ⟨l236, List.forall_mem_cons.2 ⟨l237, List.forall_mem_cons.2 ⟨l238, List.forall_mem_cons.2 ⟨l239, List.forall_mem_cons.2 ⟨l240, List.forall_mem_cons.2 ⟨l241, List.forall_mem_cons.2 ⟨l242, List.forall_mem_cons.2 ⟨l243, List.forall_mem_cons.2 ⟨l244, List.forall_mem_cons.2 ⟨l245, List.forall_mem_cons.2 ⟨l246, List.forall_mem_cons.2 ⟨l247, List.forall_mem_cons.2 ⟨l248, List.forall_mem_cons.2 ⟨l249, List.forall_mem_cons.2 ⟨l250, List.forall_mem_cons.2 ⟨l251, List.forall_mem_cons.2 ⟨l252, List.forall_mem_cons.2 ⟨l253, List.forall_mem_cons.2 ⟨l254, List.forall_mem_cons.2 ⟨l255, List.forall_mem_cons.2 ⟨l256, List.forall_mem_cons.2 ⟨l257, List.forall_mem_cons.2 ⟨l258, List.forall_mem_cons.2 ⟨l259, List.forall_mem_cons.2 ⟨l260, List.forall_mem_cons.2 ⟨l261, List.forall_mem_cons.2 ⟨l262, List.forall_mem_cons.2 ⟨l263, List.forall_mem_cons.2 ⟨l264, List.forall_mem_cons.2 ⟨l265, List.forall_mem_cons.2 ⟨l266, List.forall_mem_cons.2 ⟨l267, List.forall_mem_cons.2 ⟨l268, List.forall_mem_cons.2 ⟨l269, List.forall_mem_cons.2 ⟨l270, List.forall_mem_cons.2 ⟨l271, List.forall_mem_cons.2 ⟨l272, List.forall_mem_cons.2 ⟨l273, List.forall_mem_cons.2 ⟨l274, List.forall_mem_cons.2 ⟨l275, List.forall_mem_cons.2 ⟨l276, List.forall_mem_cons.2 ⟨l277, List.forall_mem_cons.2 ⟨l278, List.forall_mem_cons.2 ⟨l279, List.forall_mem_cons.2 ⟨l280, List.forall_mem_cons.2 ⟨l281, List.forall_mem_cons.2 ⟨l282, List.forall_mem_cons.2 ⟨l283, List.forall_mem_cons.2 ⟨l284, List.forall_mem_cons.2 ⟨l285, List.forall_mem_cons.2 ⟨l286, List.forall_mem_cons.2 ⟨l287, List.forall_mem_cons.2 ⟨l288, List.forall_mem_cons.2 ⟨l289, List.forall_mem_cons.2 ⟨l290, List.forall_mem_cons.2 ⟨l291, List.forall_mem_cons.2 ⟨l292, List.forall_mem_cons.2 ⟨l293, List.forall_mem_cons.2 ⟨l294, List.forall_mem_cons.2 ⟨l295, List.forall_mem_cons.2 ⟨l296, List.forall_mem_cons.2 ⟨l297, List.forall_mem_cons.2 ⟨l298, List.forall_mem_cons.2 ⟨l299, List.forall_mem_cons.2 ⟨l300, List.forall_mem_cons.2 ⟨l301, List.forall_mem_cons.2 ⟨l302, List.forall_mem_cons.2 ⟨l303, List.forall_mem_cons.2 ⟨l304, List.forall_mem_cons.2 ⟨l305, List.forall_mem_cons.2 ⟨l306, List.forall_mem_cons.2 ⟨l307, List.forall_mem_cons.2 ⟨l308, List.forall_mem_cons.2 ⟨l309, List.forall_mem_cons.2 ⟨l310, List.forall_mem_cons.2 ⟨l311, List.forall_mem_cons.2 ⟨l312, List.forall_mem_cons.2 ⟨l313, List.forall_mem_cons.2 ⟨l314, List.forall_mem_cons.2 ⟨l315, List.forall_mem_cons.2 ⟨l316, List.forall_mem_cons.2 ⟨l317, List.forall_mem_cons.2 ⟨l318, List.forall_mem_cons.2 ⟨l319, List.forall_mem_cons.2 ⟨l320, List.forall_mem_cons.2 ⟨l321, List.forall_mem_cons.2 ⟨l322, List.forall_mem_cons.2 ⟨l323, List.forall_mem_cons.2 ⟨l324, List.forall_mem_cons.2 ⟨l325, List.forall_mem_cons.2 ⟨l326, List.forall_mem_cons.2 ⟨l327, List.forall_mem_cons.2 ⟨l328, List.forall_mem_cons.2 ⟨l329, List.forall_mem_cons.2 ⟨l330, List.forall_mem_cons.2 ⟨l331, List.forall_mem_cons.2 ⟨l332, List.forall_mem_cons.2 ⟨l333, List.forall_mem_cons.2 ⟨l334, List.forall_mem_cons.2 ⟨l335, List.forall_mem_cons.2 ⟨l336, List.forall_mem_cons.2 ⟨l337, List.forall_mem_cons.2 ⟨l338, List.forall_mem_cons.2 ⟨l339, List.forall_mem_cons.2 ⟨l340, List.forall_mem_cons.2 ⟨l341, List.forall_mem_cons.2 ⟨l342, List.forall_mem_cons.2 ⟨l343, List.forall_mem_cons.2 ⟨l344, List.forall_mem_cons.2 ⟨l345, List.forall_mem_cons.2 ⟨l346, List.forall_mem_cons.2 ⟨l347, List.forall_mem_cons.2 ⟨l348, List.forall_mem_cons.2 ⟨l349, List.forall_mem_cons.2 ⟨l350, List.forall_mem_cons.2 ⟨l351, List.forall_mem_cons.2 ⟨l352, List.forall_mem_cons.2 ⟨l353, List.forall_mem_cons.2 ⟨l354, List.forall_mem_cons.2 ⟨l355, List.forall_mem_cons.2 ⟨l356, List.forall_mem_cons.2 ⟨l357, List.forall_mem_cons.2 ⟨l358, List.forall_mem_cons.2 ⟨l359, List.forall_mem_cons.2 ⟨l360, List.forall_mem_cons.2 ⟨l361, List.forall_mem_cons.2 ⟨l362, List.forall_mem_cons.2 ⟨l363, List.forall_mem_cons.2 ⟨l364, List.forall_mem_cons.2 ⟨l365, List.forall_mem_cons.2 ⟨l366, List.forall_mem_cons.2 ⟨l367, List.forall_mem_cons.2 ⟨l368, List.forall_mem_cons.2 ⟨l369, List.forall_mem_cons.2 ⟨l370, List.forall_mem_cons.2 ⟨l371, List.forall_mem_cons.2 ⟨l372, List.forall_mem_cons.2 ⟨l373, List.forall_mem_cons.2 ⟨l374, List.forall_mem_cons.2 ⟨l375, List.forall_mem_cons.2 ⟨l376, List.forall_mem_cons.2 ⟨l377, List.forall_mem_cons.2 ⟨l378, List.forall_mem_cons.2 ⟨l379, List.forall_mem_cons.2 ⟨l380, List.forall_mem_cons.2 ⟨l381, List.forall_mem_cons.2 ⟨l382, List.forall_mem_cons.2 ⟨l383, List.forall_mem_cons.2 ⟨l384, List.forall_mem_cons.2 ⟨l385, List.forall_mem_cons.2 ⟨l386, List.forall_mem_cons.2 ⟨l387, List.forall_mem_cons.2 ⟨l388, List.forall_mem_cons.2 ⟨l389, List.forall_mem_cons.2 ⟨l390, List.forall_mem_cons.2 ⟨l391, List.forall_mem_cons.2 ⟨l392, List.forall_mem_cons.2 ⟨l393, List.forall_mem_cons.2 ⟨l394, List.forall_mem_cons.2 ⟨l395, List.forall_mem_cons.2 ⟨l396, List.forall_mem_cons.2 ⟨l397, List.forall_mem_cons.2 ⟨l398, List.forall_mem_cons.2 ⟨l399, List.forall_mem_cons.2 ⟨l400, List.forall_mem_cons.2 ⟨l401, List.forall_mem_cons.2 ⟨l402, List.forall_mem_cons.2 ⟨l403, List.forall_mem_cons.2 ⟨l404, List.forall_mem_cons.2 ⟨l405, List.forall_mem_cons.2 ⟨l406, List.forall_mem_cons.2 ⟨l407, List.forall_mem_cons.2 ⟨l408, List.forall_mem_cons.2 ⟨l409, List.forall_mem_cons.2 ⟨l410, List.forall_mem_cons.2 ⟨l411, List.forall_mem_cons.2 ⟨l412, List.forall_mem_cons.2 ⟨l413, List.forall_mem_cons.2 ⟨l414, List.forall_mem_cons.2 ⟨l415, List.forall_mem_cons.2 ⟨l416, List.forall_mem_cons.2 ⟨l417, List.forall_mem_cons.2 ⟨l418, List.forall_mem_cons.2 ⟨l419, List.forall_mem_cons.2 ⟨l420, List.forall_mem_cons.2 ⟨l421, List.forall_mem_cons.2 ⟨l422, List.forall_mem_cons.2 ⟨l423, List.forall_mem_cons.2 ⟨l424, List.forall_mem_cons.2 ⟨l425, List.forall_mem_cons.2 ⟨l426, List.forall_mem_cons.2 ⟨l427, List.forall_mem_cons.2 ⟨l428, List.forall_mem_cons.2 ⟨l429, List.forall_mem_cons.2 ⟨l430, List.forall_mem_cons.2 ⟨l431, List.forall_mem_cons.2 ⟨l432, List.forall_mem_cons.2 ⟨l433, List.forall_mem_cons.2 ⟨l434, List.forall_mem_cons.2 ⟨l435, List.forall_mem_cons.2 ⟨l436, List.forall_mem_cons.2 ⟨l437, List.forall_mem_cons.2 ⟨l438, List.forall_mem_cons.2 ⟨l439, List.forall_mem_cons.2 ⟨l440, List.forall_mem_cons.2 ⟨l441, List.forall_mem_cons.2 ⟨l442, List.forall_mem_cons.2 ⟨l443, List.forall_mem_cons.2 ⟨l444, List.forall_mem_cons.2 ⟨l445, List.forall_mem_cons.2 ⟨l446, List.forall_mem_cons.2 ⟨l447, List.forall_mem_cons.2 ⟨l448, List.forall_mem_cons.2 ⟨l449, List.forall_mem_cons.2 ⟨l450, List.forall_mem_cons.2 ⟨l451, List.forall_mem_cons.2 ⟨l452, List.forall_mem_cons.2 ⟨l453, List.forall_mem_cons.2 ⟨l454, List.forall_mem_cons.2 ⟨l455, List.forall_mem_cons.2 ⟨l456, List.forall_mem_cons.2 ⟨l457, List.forall_mem_cons.2 ⟨l458, List.forall_mem_cons.2 ⟨l459, List.forall_mem_cons.2 ⟨l460, List.forall_mem_cons.2 ⟨l461, List.forall_mem_cons.2 ⟨l462, List.forall_mem_cons.2 ⟨l463, List.forall_mem_cons.2 ⟨l464, List.forall_mem_cons.2 ⟨l465, List.forall_mem_cons.2 ⟨l466, List.forall_mem_cons.2 ⟨l467, List.forall_mem_cons.2 ⟨l468, List.forall_mem_cons.2 ⟨l469, List.forall_mem_cons.2 ⟨l470, List.forall_mem_cons.2 ⟨l471, List.forall_mem_cons.2 ⟨l472, List.forall_mem_cons.2 ⟨l473, List.forall_mem_cons.2 ⟨l474, List.forall_mem_cons.2 ⟨l475, List.forall_mem_cons.2 ⟨l476, List.forall_mem_cons.2 ⟨l477, List.forall_mem_cons.2 ⟨l478, List.forall_mem_cons.2 ⟨l479, List.forall_mem_cons.2 ⟨l480, List.forall_mem_cons.2 ⟨l481, List.forall_mem_cons.2 ⟨l482, List.forall_mem_cons.2 ⟨l483, List.forall_mem_cons.2 ⟨l484, List.forall_mem_cons.2 ⟨l485, List.forall_mem_cons.2 ⟨l486, List.forall_mem_cons.2 ⟨l487, List.forall_mem_cons.2 ⟨l488, List.forall_mem_cons.2 ⟨l489, List.forall_mem_cons.2 ⟨l490, List.forall_mem_cons.2 ⟨l491, List.forall_mem_cons.2 ⟨l492, List.forall_mem_cons.2 ⟨l493, List.forall_mem_cons.2 ⟨l494, List.forall_mem_cons.2 ⟨l495, List.forall_mem_cons.2 ⟨l496, List.forall_mem_cons.2 ⟨l497, List.forall_mem_cons.2 ⟨l498, (by simp)⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩⟩
 
-set_option maxRecDepth 100000 in
 theorem hM : ∀ i : Fin 16, Function.Bijective (fn 16 hn MR i) := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem hW : ∀ i : Fin 16, Function.Bijective (fn 16 hn WR i) := by decide +kernel
 
-set_option maxRecDepth 100000 in
 theorem attained : ∃ I : Instance 16, numStable I = 195472 := by
   refine ⟨mkInst 16 MR WR hn hM hW, ?_⟩
   rw [numStable_eq hn hM hW (by decide +kernel) (by decide +kernel),

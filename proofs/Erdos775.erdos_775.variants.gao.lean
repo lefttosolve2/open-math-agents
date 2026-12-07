@@ -1,4 +1,6 @@
 import FormalConjectures.ErdosProblems.«775»
+set_option maxHeartbeats 12800000 in
+section
 
 /-
 The core of this file (namespace E775P) is adapted from the formalization of Erdős Problem 775
@@ -10,7 +12,6 @@ tending to infinity) is new.
 -/
 
 namespace E775P
-
 
 /-!
 # On Cliques in Hypergraphs
@@ -72,12 +73,10 @@ namespace KUniformHypergraph
 
 variable {α : Type*} [DecidableEq α] {k : ℕ}
 
-set_option maxHeartbeats 12800000 in
 /-- A set S forms a complete subgraph if every k-element subset of S is an edge. -/
 def IsComplete (H : KUniformHypergraph α k) (S : Finset α) : Prop :=
   ∀ e : Finset α, e ⊆ S → e.card = k → e ∈ H.edges
 
-set_option maxHeartbeats 12800000 in
 /-- A clique is a maximal complete subgraph: S is complete and not properly contained
     in any other complete set. -/
 def IsClique (H : KUniformHypergraph α k) (S : Finset α) : Prop :=
@@ -96,7 +95,6 @@ structure OrderedRootedTree (t : ℕ) where
 
 namespace OrderedRootedTree
 
-set_option maxHeartbeats 12800000 in
 /-- The depth of a vertex (distance from the root) in the tree. -/
 def depth {t : ℕ} (T : OrderedRootedTree t) (i : Fin (t + 1)) : ℕ :=
   if h : i.val = 0 then 0
@@ -105,12 +103,10 @@ def depth {t : ℕ} (T : OrderedRootedTree t) (i : Fin (t + 1)) : ℕ :=
     T.depth (T.parent i) + 1
 termination_by i.val
 
-set_option maxHeartbeats 12800000 in
 /-- The number of children of vertex i in the tree. -/
 def numChildren {t : ℕ} (T : OrderedRootedTree t) (i : Fin (t + 1)) : ℕ :=
   (Finset.univ.filter (fun j : Fin (t + 1) => T.parent j = i ∧ j ≠ i)).card
 
-set_option maxHeartbeats 12800000 in
 /-- The degree of vertex i in the tree (children + parent edge if nonroot). -/
 def degree {t : ℕ} (T : OrderedRootedTree t) (i : Fin (t + 1)) : ℕ :=
   T.numChildren i + if 0 < i.val then 1 else 0
@@ -119,7 +115,6 @@ end OrderedRootedTree
 
 /-! ## (k,C)-Layered Trees (Definition 2.1) -/
 
-set_option maxHeartbeats 12800000 in
 /-- **Definition 2.1**: A tree T with vertex ordering v₀, v₁, ..., vₜ is a (k,C)-layered
     tree if:
     (1) Each vᵢ is adjacent to some vⱼ with j < i (automatic from parent function)
@@ -145,20 +140,17 @@ namespace OrderedRootedTree
 
 /-! ## Basic properties of depth -/
 
-set_option maxHeartbeats 12800000 in
 /-- The root has depth 0. -/
 lemma depth_root {t : ℕ} (T : OrderedRootedTree t) :
     T.depth ⟨0, Nat.zero_lt_succ t⟩ = 0 := by
   rw [depth]; simp
 
-set_option maxHeartbeats 12800000 in
 /-- A nonroot vertex has depth = depth(parent) + 1. -/
 lemma depth_pos {t : ℕ} (T : OrderedRootedTree t) (i : Fin (t + 1)) (h : 0 < i.val) :
     T.depth i = T.depth (T.parent i) + 1 := by
   conv_lhs => rw [depth]
   simp only [show ¬(i.val = 0) from by omega, ↓reduceDIte]
 
-set_option maxHeartbeats 12800000 in
 /-- A vertex with depth 0 must be the root. -/
 lemma depth_zero_is_root {t : ℕ} (T : OrderedRootedTree t) (i : Fin (t + 1))
     (h : T.depth i = 0) : i = ⟨0, Nat.zero_lt_succ t⟩ := by
@@ -168,7 +160,6 @@ lemma depth_zero_is_root {t : ℕ} (T : OrderedRootedTree t) (i : Fin (t + 1))
   rw [T.depth_pos i hpos] at h
   omega
 
-set_option maxHeartbeats 12800000 in
 /-- If depth ≤ 0 for all vertices, the tree has only one vertex. -/
 lemma all_depth_zero_implies_singleton {t : ℕ} (T : OrderedRootedTree t)
     (h : ∀ i : Fin (t + 1), T.depth i ≤ 0) : t = 0 := by
@@ -182,7 +173,6 @@ end OrderedRootedTree
 
 /-! ## Layered tree bounds -/
 
-set_option maxHeartbeats 12800000 in
 /-- **Base case k=0**: A (0,C)-layered tree has at most 1 vertex. -/
 theorem layered_tree_bounded_zero (C : ℕ) :
     ∀ t : ℕ, ∀ T : OrderedRootedTree t,
@@ -218,13 +208,11 @@ noncomputable section
 
 variable {t : ℕ} (T : OrderedRootedTree t)
 
-set_option maxHeartbeats 12800000 in
 /-- The set of "kept" vertices: those that are root (val = 0) or non-root-children
 (parent ≠ root). These are the vertices that survive the contraction. -/
 def keptVertices : Finset (Fin (t + 1)) :=
   Finset.univ.filter (fun j => j.val = 0 ∨ (T.parent j).val ≠ 0)
 
-set_option maxHeartbeats 12800000 in
 lemma keptVertices_card :
     (keptVertices T).card = t + 1 - T.numChildren ⟨0, Nat.zero_lt_succ t⟩ := by
   have h_complement : keptVertices T = Finset.univ \
@@ -249,12 +237,10 @@ lemma keptVertices_card :
         exact hj_root (congrArg Fin.val hj_eq)
   rw [h_complement, Finset.card_sdiff]; norm_num; congr; grind
 
-set_option maxHeartbeats 12800000 in
 lemma root_mem_keptVertices :
     (⟨0, Nat.zero_lt_succ t⟩ : Fin (t + 1)) ∈ keptVertices T := by
   simp [keptVertices]
 
-set_option maxHeartbeats 12800000 in
 /-- The contraction parent function. For kept vertex i:
     - Look up original vertex v = φ(i)
     - Get p = T.parent v
@@ -278,7 +264,6 @@ def contractionParentFn
 /-
 φ(0) = root.
 -/
-set_option maxHeartbeats 12800000 in
 lemma phi_zero_eq_root (hm : T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ t) :
     let m := T.numChildren ⟨0, Nat.zero_lt_succ t⟩
     let hcard' : (keptVertices T).card = t - m + 1 := by
@@ -305,7 +290,6 @@ lemma phi_zero_eq_root (hm : T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ t) :
 /-
 parent(0) = 0 for the contraction parent function.
 -/
-set_option maxHeartbeats 12800000 in
 lemma contractionParentFn_root_self
     (hm : T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ t) :
     contractionParentFn T hm ⟨0, by omega⟩ = ⟨0, by omega⟩ := by
@@ -338,7 +322,6 @@ lemma contractionParentFn_root_self
 /-
 parent(i) < i for i > 0 in the contraction.
 -/
-set_option maxHeartbeats 12800000 in
 lemma contractionParentFn_parent_lt
     (hm : T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ t) :
     ∀ i : Fin (t - T.numChildren ⟨0, Nat.zero_lt_succ t⟩ + 1),
@@ -368,7 +351,6 @@ lemma contractionParentFn_parent_lt
   · rw [dif_neg hp]
     exact hi
 
-set_option maxHeartbeats 12800000 in
 /-- The contraction of T as an OrderedRootedTree. -/
 def contractionTree (hm : T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ t) :
     OrderedRootedTree (t - T.numChildren ⟨0, Nat.zero_lt_succ t⟩) :=
@@ -379,7 +361,6 @@ def contractionTree (hm : T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ t) :
 /-
 The contraction depth bound.
 -/
-set_option maxHeartbeats 12800000 in
 lemma contractionTree_depth_le (k C : ℕ) (hT : IsKCLayeredTree (k + 1) C T)
     (hm : T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ t) :
     ∀ i : Fin (t - T.numChildren ⟨0, Nat.zero_lt_succ t⟩ + 1),
@@ -518,7 +499,6 @@ lemma contractionTree_depth_le (k C : ℕ) (hT : IsKCLayeredTree (k + 1) C T)
 /-
 For non-root vertices, degree in contraction ≤ 2^(C + 2^C + i).
 -/
-set_option maxHeartbeats 12800000 in
 lemma contractionTree_degree_nonroot (k C : ℕ) (hT : IsKCLayeredTree (k + 1) C T)
     (hm : T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ t) :
     ∀ i : Fin (t - T.numChildren ⟨0, Nat.zero_lt_succ t⟩ + 1),
@@ -747,7 +727,6 @@ variable {t : ℕ}
 
 /-! ## Auxiliary arithmetic -/
 
-set_option maxHeartbeats 12800000 in
 lemma Nat.le_two_pow_self (n : ℕ) : n ≤ 2 ^ n := by
   induction n with
   | zero => simp
@@ -758,7 +737,6 @@ lemma Nat.le_two_pow_self (n : ℕ) : n ≤ 2 ^ n := by
 
 /-! ## Prefix Subtree -/
 
-set_option maxHeartbeats 12800000 in
 /-- Restrict T to vertices {0, ..., s}. -/
 def prefixSubtree (T : OrderedRootedTree t) (s : ℕ) (hs : s ≤ t) :
     OrderedRootedTree s where
@@ -777,7 +755,6 @@ def prefixSubtree (T : OrderedRootedTree t) (s : ℕ) (hs : s ≤ t) :
     change (T.parent ⟨i.val, by omega⟩).val < i.val
     exact T.parent_lt ⟨i.val, by omega⟩ hi
 
-set_option maxHeartbeats 12800000 in
 /-- Parent in prefix = parent in full tree (at the value level). -/
 @[simp]
 lemma prefixSubtree_parent_val (T : OrderedRootedTree t) (s : ℕ) (hs : s ≤ t)
@@ -787,7 +764,6 @@ lemma prefixSubtree_parent_val (T : OrderedRootedTree t) (s : ℕ) (hs : s ≤ t
 /-
 Depth in prefix equals depth in full tree.
 -/
-set_option maxHeartbeats 12800000 in
 lemma prefixSubtree_depth (T : OrderedRootedTree t) (s : ℕ) (hs : s ≤ t)
     (i : Fin (s + 1)) :
     (prefixSubtree T s hs).depth i = T.depth ⟨i.val, by omega⟩ := by
@@ -810,7 +786,6 @@ lemma prefixSubtree_depth (T : OrderedRootedTree t) (s : ℕ) (hs : s ≤ t)
 /-
 The prefix subtree inherits the layered property.
 -/
-set_option maxHeartbeats 12800000 in
 lemma prefixSubtree_layered (T : OrderedRootedTree t) {k C : ℕ}
     (hT : IsKCLayeredTree k C T) (s : ℕ) (hs : s ≤ t) :
     IsKCLayeredTree k C (prefixSubtree T s hs) := by
@@ -833,18 +808,15 @@ lemma prefixSubtree_layered (T : OrderedRootedTree t) {k C : ℕ}
 
 /-! ## Root Children -/
 
-set_option maxHeartbeats 12800000 in
 /-- The finset of root children of T. -/
 def rootChildrenFinset (T : OrderedRootedTree t) : Finset (Fin (t + 1)) :=
   Finset.univ.filter (fun j =>
     T.parent j = ⟨0, Nat.zero_lt_succ t⟩ ∧ j ≠ ⟨0, Nat.zero_lt_succ t⟩)
 
-set_option maxHeartbeats 12800000 in
 lemma rootChildrenFinset_card (T : OrderedRootedTree t) :
     (rootChildrenFinset T).card = T.numChildren ⟨0, Nat.zero_lt_succ t⟩ := by
   simp [rootChildrenFinset, OrderedRootedTree.numChildren]
 
-set_option maxHeartbeats 12800000 in
 /-- The root has at most 2^C children in a (k, C)-layered tree. -/
 lemma root_children_le' {k C : ℕ} (T : OrderedRootedTree t)
     (hT : IsKCLayeredTree k C T) :
@@ -858,7 +830,6 @@ lemma root_children_le' {k C : ℕ} (T : OrderedRootedTree t)
 The set of vertices whose parent is a root child, counted via biUnion,
     has cardinality equal to the sum of numChildren.
 -/
-set_option maxHeartbeats 12800000 in
 lemma card_children_of_rootChildren (T : OrderedRootedTree t) :
     (Finset.univ.filter (fun v : Fin (t + 1) =>
       (T.parent v) ∈ rootChildrenFinset T ∧ v ≠ T.parent v)).card =
@@ -875,7 +846,6 @@ lemma card_children_of_rootChildren (T : OrderedRootedTree t) :
 Each child of root 0 in the contraction has image under φ
     in the set of children of root children.
 -/
-set_option maxHeartbeats 12800000 in
 lemma contraction_children_zero_inject (T : OrderedRootedTree t)
     (hm : T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ t) :
     let m := T.numChildren ⟨0, Nat.zero_lt_succ t⟩
@@ -965,7 +935,6 @@ lemma contraction_children_zero_inject (T : OrderedRootedTree t)
         simpa [ Fin.ext_iff ] using φ.injective <| Subtype.ext hxy ]
   · grind
 
-set_option maxHeartbeats 12800000 in
 /-- Key combinatorial lemma: numChildren of root in contraction ≤
     sum of numChildren of root children in T. -/
 lemma contraction_root_numChildren_le (T : OrderedRootedTree t)
@@ -982,7 +951,6 @@ lemma contraction_root_numChildren_le (T : OrderedRootedTree t)
 /-
 Each root child x has numChildren ≤ 2^(C + x.val).
 -/
-set_option maxHeartbeats 12800000 in
 lemma rootChild_numChildren_le {k C : ℕ} (T : OrderedRootedTree t)
     (hT : IsKCLayeredTree (k + 1) C T) (x : Fin (t + 1))
     (_hx : x ∈ rootChildrenFinset T) :
@@ -995,7 +963,6 @@ lemma rootChild_numChildren_le {k C : ℕ} (T : OrderedRootedTree t)
 /-
 Contraction root degree ≤ sum of 2^(C + x.val) over root children.
 -/
-set_option maxHeartbeats 12800000 in
 lemma contraction_root_degree_le_sum {k C : ℕ} (T : OrderedRootedTree t)
     (hT : IsKCLayeredTree (k + 1) C T)
     (hm : T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ t) :
@@ -1009,12 +976,10 @@ lemma contraction_root_degree_le_sum {k C : ℕ} (T : OrderedRootedTree t)
 
 /-! ## Iterative position bound -/
 
-set_option maxHeartbeats 12800000 in
 /-- Helper: the iterative bound function. -/
 def iterBoundFn (C : ℕ) (boundK : ℕ → ℕ) (j : ℕ) : ℕ :=
   Nat.rec (0 : ℕ) (fun j prev => prev + 2 ^ (C + (boundK (2 ^ C + C + prev) + j))) j
 
-set_option maxHeartbeats 12800000 in
 lemma iterBoundFn_succ (C : ℕ) (boundK : ℕ → ℕ) (j : ℕ) :
     iterBoundFn C boundK (j + 1) =
     iterBoundFn C boundK j + 2 ^ (C + (boundK (2 ^ C + C + iterBoundFn C boundK j) + j)) := rfl
@@ -1023,7 +988,6 @@ lemma iterBoundFn_succ (C : ℕ) (boundK : ℕ → ℕ) (j : ℕ) :
 The contraction of a prefix subtree is (k, 2^C + C + S)-layered
     when S bounds the sum of 2^(C + x.val) over root children of the prefix.
 -/
-set_option maxHeartbeats 12800000 in
 lemma prefix_contraction_layered {k C : ℕ}
     (T : OrderedRootedTree t)
     (hT : IsKCLayeredTree (k + 1) C T)
@@ -1067,7 +1031,6 @@ lemma prefix_contraction_layered {k C : ℕ}
 Root children of the prefix tree correspond to root children of T
     with index ≤ s (at the Fin.val level).
 -/
-set_option maxHeartbeats 12800000 in
 lemma prefix_rootChildren_sum_eq (T : OrderedRootedTree t) (s : ℕ) (hs : s ≤ t) (f : ℕ → ℕ) :
     ∑ x ∈ rootChildrenFinset (prefixSubtree T s hs), f x.val =
     ∑ x ∈ (rootChildrenFinset T).filter (fun x => x.val ≤ s), f x.val := by
@@ -1113,7 +1076,6 @@ lemma prefix_rootChildren_sum_eq (T : OrderedRootedTree t) (s : ℕ) (hs : s ≤
 /-
 Root children of the prefix have count = root children of T with index ≤ s.
 -/
-set_option maxHeartbeats 12800000 in
 lemma prefix_numChildren_root_eq (T : OrderedRootedTree t) (s : ℕ) (hs : s ≤ t) :
     (prefixSubtree T s hs).numChildren ⟨0, Nat.zero_lt_succ s⟩ =
     ((rootChildrenFinset T).filter (fun x => x.val ≤ s)).card := by
@@ -1123,7 +1085,6 @@ lemma prefix_numChildren_root_eq (T : OrderedRootedTree t) (s : ℕ) (hs : s ≤
 /-
 Root children have positive val.
 -/
-set_option maxHeartbeats 12800000 in
 lemma rootChild_val_pos (T : OrderedRootedTree t) (x : Fin (t + 1))
     (hx : x ∈ rootChildrenFinset T) : 0 < x.val := by
   simp only [rootChildrenFinset, Finset.mem_filter, Finset.mem_univ, true_and] at hx
@@ -1132,7 +1093,6 @@ lemma rootChild_val_pos (T : OrderedRootedTree t) (x : Fin (t + 1))
 /-
 m distinct positive integers ≤ n implies m ≤ n.
 -/
-set_option maxHeartbeats 12800000 in
 lemma rootChildren_card_le_max (T : OrderedRootedTree t)
     (x_max : Fin (t + 1)) (_hx_max : x_max ∈ rootChildrenFinset T)
     (hmax : ∀ x ∈ rootChildrenFinset T, x ≤ x_max) :
@@ -1156,7 +1116,6 @@ lemma rootChildren_card_le_max (T : OrderedRootedTree t)
               ( hmax x hx ) ⟩ )
       <| by simp )
 
-set_option maxHeartbeats 12800000 in
 theorem sum_rootChildren_le_iterBound {k C : ℕ}
     (boundK : ℕ → ℕ)
     (hBoundK : ∀ (C' : ℕ) (t' : ℕ) (T' : OrderedRootedTree t'),
@@ -1275,14 +1234,12 @@ theorem sum_rootChildren_le_iterBound {k C : ℕ}
 /-
 Monotonicity of iterBoundFn.
 -/
-set_option maxHeartbeats 12800000 in
 lemma iterBoundFn_mono (C : ℕ) (boundK : ℕ → ℕ) : Monotone (iterBoundFn C boundK) := by
   refine monotone_nat_of_le_succ ?_
   exact fun n => Nat.le_add_right _ _
 
 /-! ## Final bound -/
 
-set_option maxHeartbeats 12800000 in
 /-- **Super-root degree bound**: The degree of vertex 0 in the contraction tree
     is at most 2^C' where C' = 2^C + C + iterBoundFn(2^C). -/
 theorem contractionTree_root_degree_bound {k C : ℕ}
@@ -1318,14 +1275,12 @@ For any k and C, there exists N₀ such that every (k,C)-layered tree has at mos
 
 noncomputable section
 
-set_option maxHeartbeats 12800000 in
 /-- The root has at most 2^C children in a (k, C)-layered tree. -/
 lemma root_children_le {k C t : ℕ} (T : OrderedRootedTree t)
     (hT : IsKCLayeredTree k C T) :
     T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ 2 ^ C :=
   root_children_le' T hT
 
-set_option maxHeartbeats 12800000 in
 /-- The number of root children is at most t. -/
 lemma root_children_le_t {t : ℕ} (T : OrderedRootedTree t) :
     T.numChildren ⟨0, Nat.zero_lt_succ t⟩ ≤ t := by
@@ -1339,7 +1294,6 @@ lemma root_children_le_t {t : ℕ} (T : OrderedRootedTree t) :
     simpa only [Finset.mem_erase, Finset.mem_univ, and_true] using hx.2
   · simp
 
-set_option maxHeartbeats 12800000 in
 /-- **Full contraction lemma**: Given a (k+1, C)-layered tree T on t+1
     vertices, there exists a (k, C')-layered tree on t - m + 1 vertices
     (m = numChildren of root), where C' depends only on k, C, and boundK. -/
@@ -1370,7 +1324,6 @@ theorem full_contraction {k C : ℕ}
       rw [hC']
       exact contractionTree_root_degree_bound boundK hBoundK T hT hm_le_t
 
-set_option maxHeartbeats 12800000 in
 /-- **Lemma 2.2 (General)**: For any k and C, there exists N₀ such that every
     (k,C)-layered tree has at most N₀ vertices. -/
 theorem layered_tree_bounded (k C : ℕ) :
@@ -1415,34 +1368,8 @@ noncomputable section
 
 variable {α : Type*} [DecidableEq α]
 
-set_option maxHeartbeats 12800000 in
-/-- **Fact 2.3**: Helly-type property for complete subgraphs of k-uniform hypergraphs. -/
-theorem helly_complete {k : ℕ} (H : KUniformHypergraph α k)
-    (S : Fin (k + 1) → Finset α)
-    (h : ∀ i : Fin (k + 1),
-      H.IsComplete (Finset.biUnion Finset.univ (fun j => if j = i then ∅ else S j))) :
-    H.IsComplete (Finset.biUnion Finset.univ S) := by
-  intro e he hek
-  by_contra h_contra
-  have h_exists_x : ∀ i : Fin (k + 1), ∃ x ∈ e, x ∉ Finset.biUnion (Finset.univ.erase i) S := by
-    intro i
-    by_contra h_contra_i
-    push Not at h_contra_i
-    refine h_contra ( h i e ?_ ?_ )
-    · intro x hx; specialize h_contra_i x hx; aesop
-    · exact hek
-  choose f hf using h_exists_x
-  have h_distinct : ∀ i j : Fin (k + 1), i ≠ j → f i ≠ f j := by
-    grind
-  exact absurd ( Finset.card_le_card ( show Finset.image f Finset.univ ⊆ e from
-    Finset.image_subset_iff.2 fun i _ => hf i |>.1 ) ) ( by
-    rw [ Finset.card_image_of_injective _ fun i j hij =>
-      not_imp_not.1 ( h_distinct i j ) hij, Finset.card_fin ]
-    simp +decide [ hek ] )
-
 /-! ## Tree construction infrastructure (Section 3) -/
 
-set_option maxHeartbeats 12800000 in
 /-- Walk-down helper for finding the parent of a new vertex. -/
 def walkDownAux {n : ℕ} (X : ℕ → Finset (Fin n))
     {bound : ℕ}
@@ -1456,7 +1383,6 @@ def walkDownAux {n : ℕ} (X : ℕ → Finset (Fin n))
     then walkDownAux X prevState h.choose h.choose_spec.choose fuel
     else ⟨u, hu⟩
 
-set_option maxHeartbeats 12800000 in
 /-- Full tree state (parent, A-set, B-set) defined by well-founded recursion. -/
 def clTreeState {n : ℕ} (X : ℕ → Finset (Fin n)) :
     ℕ → ℕ × Finset (Fin n) × Finset (Fin n) :=
@@ -1467,20 +1393,15 @@ def clTreeState {n : ℕ} (X : ℕ → Finset (Fin n)) :
       let Ap := (rec p.val p.prop).2.1
       (p.val, Ap ∩ X i, Ap \ (Ap ∩ X i))
 
-set_option maxHeartbeats 12800000 in
 def clParent {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) : ℕ := (clTreeState X i).1
-set_option maxHeartbeats 12800000 in
 def clSetA {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) : Finset (Fin n) := (clTreeState X i).2.1
-set_option maxHeartbeats 12800000 in
 def clSetB {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) : Finset (Fin n) := (clTreeState X i).2.2
 
 /-! ### Basic properties of the tree construction -/
 
-set_option maxHeartbeats 12800000 in
 lemma clParent_zero {n : ℕ} (X : ℕ → Finset (Fin n)) : clParent X 0 = 0 := by
   unfold clParent clTreeState; rw [WellFounded.fix_eq]; simp
 
-set_option maxHeartbeats 12800000 in
 lemma clParent_lt {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) (hi : 0 < i) :
     clParent X i < i := by
   unfold clParent clTreeState; rw [WellFounded.fix_eq]
@@ -1488,7 +1409,6 @@ lemma clParent_lt {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) (hi : 0 < i) 
   · omega
   · exact (walkDownAux X _ 0 _ i).prop
 
-set_option maxHeartbeats 12800000 in
 lemma clSetB_sub_compl {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) :
     clSetB X i ⊆ (Finset.univ : Finset (Fin n)) \ X i := by
   unfold clSetB clTreeState; rw [WellFounded.fix_eq]
@@ -1500,7 +1420,6 @@ lemma clSetB_sub_compl {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) :
     simp only [Finset.mem_sdiff, Finset.mem_inter] at hx
     exact fun hxi => hx.2 ⟨hx.1, hxi⟩
 
-set_option maxHeartbeats 12800000 in
 lemma clSetB_card_le {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) :
     (clSetB X i).card ≤ n - (X i).card := by
   calc (clSetB X i).card
@@ -1510,7 +1429,6 @@ lemma clSetB_card_le {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) :
 
 /-! ### Helper: lower bound for order isomorphism values -/
 
-set_option maxHeartbeats 12800000 in
 /-- Strictly increasing f : Fin m → ℕ satisfies f(i) ≥ i. -/
 lemma orderIso_val_ge (s : Finset ℕ) (m : ℕ) (hs : s.card = m) (i : Fin m) :
     (Finset.orderIsoOfFin s hs i : ℕ) ≥ i.val := by
@@ -1529,7 +1447,6 @@ lemma orderIso_val_ge (s : Finset ℕ) (m : ℕ) (hs : s.card = m) (i : Fin m) :
 
 /-! ### Construction of the OrderedRootedTree from cliques -/
 
-set_option maxHeartbeats 12800000 in
 /-- Build an OrderedRootedTree on t+1 vertices from the walk-down parent function. -/
 def clTree {n : ℕ} (X : ℕ → Finset (Fin n)) (t : ℕ) : OrderedRootedTree t where
   parent := fun i =>
@@ -1546,7 +1463,6 @@ def clTree {n : ℕ} (X : ℕ → Finset (Fin n)) (t : ℕ) : OrderedRootedTree 
 
 /-! ### Walk-down stopping condition -/
 
-set_option maxHeartbeats 12800000 in
 /-- walkDownAux visits strictly increasing vertices: result ≥ start. -/
 lemma walkDownAux_ge {n bound : ℕ} (X : ℕ → Finset (Fin n))
     (rec : (j : ℕ) → j < bound → ℕ × Finset (Fin n) × Finset (Fin n))
@@ -1571,7 +1487,6 @@ lemma walkDownAux_ge {n bound : ℕ} (X : ℕ → Finset (Fin n))
       exact le_trans (lt_of_le_of_ne hu_le_v hu_ne_v).le (ih v hv)
     · exact le_rfl
 
-set_option maxHeartbeats 12800000 in
 /-- With sufficient fuel (≥ bound − u), walkDownAux terminates at p where
     no child of p has matching B-encoding. -/
 lemma walkDownAux_stopping {n bound : ℕ} (X : ℕ → Finset (Fin n))
@@ -1590,7 +1505,6 @@ lemma walkDownAux_stopping {n bound : ℕ} (X : ℕ → Finset (Fin n))
     · grind
     · grind
 
-set_option maxHeartbeats 12800000 in
 /-- The walk-down stopping condition for clParent: when clParent X i = p,
     no existing child of p has the same B-encoding as vertex i. -/
 lemma clParent_stopping {n : ℕ} (X : ℕ → Finset (Fin n))
@@ -1615,7 +1529,6 @@ lemma clParent_stopping {n : ℕ} (X : ℕ → Finset (Fin n))
 
 /-! ### Key structural lemmas for the walk-down tree -/
 
-set_option maxHeartbeats 12800000 in
 /-- Children of vertex i in the walk-down tree have distinct B-encodings. -/
 lemma walkdown_children_distinct_encoding {n : ℕ} (X : ℕ → Finset (Fin n))
     (t : ℕ) (i j₁ j₂ : Fin (t + 1))
@@ -1633,7 +1546,6 @@ lemma walkdown_children_distinct_encoding {n : ℕ} (X : ℕ → Finset (Fin n))
       (by linarith [show (j₂ : ℕ) < j₁ from by assumption])
     aesop
 
-set_option maxHeartbeats 12800000 in
 /-- The number of children of vertex i is at most 2^|B(i)| − 1. -/
 lemma walkdown_numChildren_le {n : ℕ} (X : ℕ → Finset (Fin n))
     (t : ℕ) (i : Fin (t + 1))
@@ -1663,16 +1575,13 @@ lemma walkdown_numChildren_le {n : ℕ} (X : ℕ → Finset (Fin n))
 
 /-! ### Basic A-set / B-set identities -/
 
-set_option maxHeartbeats 12800000 in
 lemma clSetA_zero {n : ℕ} (X : ℕ → Finset (Fin n)) : clSetA X 0 = X 0 := by
   unfold clSetA clTreeState; rw [WellFounded.fix_eq]; simp
 
-set_option maxHeartbeats 12800000 in
 lemma clSetB_zero {n : ℕ} (X : ℕ → Finset (Fin n)) :
     clSetB X 0 = Finset.univ \ X 0 := by
   unfold clSetB clTreeState; rw [WellFounded.fix_eq]; simp
 
-set_option maxHeartbeats 12800000 in
 lemma clSetA_pos {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) (hi : 0 < i) :
     clSetA X i = clSetA X (clParent X i) ∩ X i := by
   rw [ clSetA, clParent ]
@@ -1682,21 +1591,18 @@ lemma clSetA_pos {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) (hi : 0 < i) :
   · simp_all +decide
   · rfl
 
-set_option maxHeartbeats 12800000 in
 lemma clSetB_pos {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) (hi : 0 < i) :
     clSetB X i = clSetA X (clParent X i) \ (clSetA X (clParent X i) ∩ X i) := by
   rw [ clSetB, clSetA, clParent ]
   rw [ clTreeState ]
   grind +suggestions
 
-set_option maxHeartbeats 12800000 in
 lemma clSetA_sub_X {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) :
     clSetA X i ⊆ X i := by
   rcases Nat.eq_zero_or_pos i with rfl | hi
   · rw [clSetA_zero]
   · rw [clSetA_pos X i hi]; exact Finset.inter_subset_right
 
-set_option maxHeartbeats 12800000 in
 lemma clSetA_union_clSetB {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) (hi : 0 < i) :
     clSetA X i ∪ clSetB X i = clSetA X (clParent X i) := by
   rw [clSetA_pos X i hi, clSetB_pos X i hi]
@@ -1710,7 +1616,6 @@ lemma clSetA_union_clSetB {n : ℕ} (X : ℕ → Finset (Fin n)) (i : ℕ) (hi :
     X(i) ∩ B(parent(i)) = X(bound) ∩ B(parent(i)).
     This is because the last step of the walk was from parent(i) to i.
 -/
-set_option maxHeartbeats 12800000 in
 lemma walkDownAux_matching_at_result_parent {n bound : ℕ} (X : ℕ → Finset (Fin n))
     (rec : (j : ℕ) → j < bound → ℕ × Finset (Fin n) × Finset (Fin n))
     (h_parent_le : ∀ (v : ℕ) (hv : v < bound), (rec v hv).1 ≤ v)
@@ -1737,7 +1642,6 @@ lemma walkDownAux_matching_at_result_parent {n bound : ℕ} (X : ℕ → Finset 
     X(j) ∩ B(parent(i)) = X(i) ∩ B(parent(i)).
     Follows from the walk-down for j passing through parent(i) on the way to i.
 -/
-set_option maxHeartbeats 12800000 in
 lemma walkdown_B_matching_at_parent {n : ℕ} (X : ℕ → Finset (Fin n))
     (i j : ℕ) (hj : 0 < j) (hi : 0 < i) (hi_lt_j : i < j)
     (hpar_j : clParent X j = i) :
@@ -1766,13 +1670,11 @@ lemma walkdown_B_matching_at_parent {n : ℕ} (X : ℕ → Finset (Fin n))
 
 /-! ### Ancestor chain monotonicity -/
 
-set_option maxHeartbeats 12800000 in
 lemma clParent_le {n : ℕ} (X : ℕ → Finset (Fin n)) (v : ℕ) : clParent X v ≤ v := by
   rcases Nat.eq_zero_or_pos v with rfl | hv
   · simp [clParent_zero]
   · exact Nat.le_of_lt (clParent_lt X v hv)
 
-set_option maxHeartbeats 12800000 in
 lemma clParent_iterate_le {n : ℕ} (X : ℕ → Finset (Fin n)) (r d : ℕ) :
     (clParent X)^[d] r ≤ r := by
   induction d with
@@ -1783,7 +1685,6 @@ lemma clParent_iterate_le {n : ℕ} (X : ℕ → Finset (Fin n)) (r d : ℕ) :
       _ ≤ (clParent X)^[d] r := clParent_le X _
       _ ≤ r := ih
 
-set_option maxHeartbeats 12800000 in
 lemma clParent_iterate_lt' {n : ℕ} (X : ℕ → Finset (Fin n)) (r d : ℕ)
     (hd : 0 < (clParent X)^[d] r) :
     (clParent X)^[d + 1] r < (clParent X)^[d] r := by
@@ -1797,7 +1698,6 @@ lemma clParent_iterate_lt' {n : ℕ} (X : ℕ → Finset (Fin n)) (r d : ℕ)
 walkDownAux from u returns a descendant of u: u appears as an iterated parent
     of the result. Proof by induction on fuel.
 -/
-set_option maxHeartbeats 12800000 in
 lemma walkDownAux_result_descendant {n : ℕ} (X : ℕ → Finset (Fin n))
     (b : ℕ) (u : ℕ) (hu : u < b) (fuel : ℕ) :
     ∃ d : ℕ, (clParent X)^[d]
@@ -1828,7 +1728,6 @@ lemma walkDownAux_result_descendant {n : ℕ} (X : ℕ → Finset (Fin n))
 Ancestor chain squeeze: if position d₀+1 has value u, and position d+1 has value
     strictly between u and position d₀, then d = d₀.
 -/
-set_option maxHeartbeats 12800000 in
 lemma ancestor_chain_squeeze {n : ℕ} (X : ℕ → Finset (Fin n))
     (r u : ℕ) {d d₀ : ℕ}
     (hd₀ : (clParent X)^[d₀ + 1] r = u)
@@ -1862,7 +1761,6 @@ lemma ancestor_chain_squeeze {n : ℕ} (X : ℕ → Finset (Fin n))
     within the walk's range, the intermediate matching holds.
     Proof by induction on fuel.
 -/
-set_option maxHeartbeats 12800000 in
 lemma walkDownAux_ancestors_matching {n : ℕ} (X : ℕ → Finset (Fin n))
     (b : ℕ) (u : ℕ) (hu : u < b) (fuel : ℕ)
     (h_gt : u < (walkDownAux X (fun j hj => clTreeState X j) u hu fuel).val)
@@ -1959,7 +1857,6 @@ lemma walkDownAux_ancestors_matching {n : ℕ} (X : ℕ → Finset (Fin n))
 Intermediate matching: for b > 0 with r = clParent X b > 0, at each ancestor of r,
     the matching holds. This connects walkDownAux_ancestors_matching to clParent.
 -/
-set_option maxHeartbeats 12800000 in
 lemma walkdown_intermediate_matching {n : ℕ} (X : ℕ → Finset (Fin n))
     (b : ℕ) (hb : 0 < b) (d : ℕ)
     (hd : 0 < (clParent X)^[d] (clParent X b)) :
@@ -1994,7 +1891,6 @@ lemma walkdown_intermediate_matching {n : ℕ} (X : ℕ → Finset (Fin n))
     Both walks (for j and i) share the intermediate vertex (clParent X)^[d-1] i
     at level (clParent X)^[d] i, by `walkdown_intermediate_matching`.
 -/
-set_option maxHeartbeats 12800000 in
 lemma walkdown_ancestor_matching {n : ℕ} (X : ℕ → Finset (Fin n))
     (i j : ℕ) (hj : 0 < j) (hi : 0 < i) (hi_lt_j : i < j)
     (hpar_j : clParent X j = i)
@@ -2018,7 +1914,6 @@ lemma walkdown_ancestor_matching {n : ℕ} (X : ℕ → Finset (Fin n))
     then X(j) ⊆ X(i). Uses matching at all ancestors + the partition of univ
     into A(i) and B-sets along the ancestor chain.
 -/
-set_option maxHeartbeats 12800000 in
 lemma walkdown_empty_encoding_subset {n : ℕ} (X : ℕ → Finset (Fin n))
     (i j : ℕ) (hj : 0 < j) (hi_lt_j : i < j)
     (hpar : clParent X j = i) (hempty : X j ∩ clSetB X i = ∅) :
@@ -2060,7 +1955,6 @@ lemma walkdown_empty_encoding_subset {n : ℕ} (X : ℕ → Finset (Fin n))
 
 /-! ### Helper lemmas for the depth-bound pigeonhole argument -/
 
-set_option maxHeartbeats 12800000 in
 /-- A-set monotonicity along the parent chain: A(v) ⊆ A(parent(v)) for v > 0. -/
 lemma clSetA_mono_parent {n : ℕ} (X : ℕ → Finset (Fin n)) (v : ℕ) (hv : 0 < v) :
     clSetA X v ⊆ clSetA X (clParent X v) := by
@@ -2069,7 +1963,6 @@ lemma clSetA_mono_parent {n : ℕ} (X : ℕ → Finset (Fin n)) (v : ℕ) (hv : 
 /-
 A-set monotonicity along iterated parents: A(y_m) ⊆ A(y_{m+d}).
 -/
-set_option maxHeartbeats 12800000 in
 lemma clSetA_iterate_mono {n : ℕ} (X : ℕ → Finset (Fin n)) (v : ℕ)
     (m₁ m₂ : ℕ) (h : m₁ ≤ m₂)
     (h_pos : ∀ m, m₁ ≤ m → m < m₂ → 0 < (clParent X)^[m] v) :
@@ -2086,7 +1979,6 @@ lemma clSetA_iterate_mono {n : ℕ} (X : ℕ → Finset (Fin n)) (v : ℕ)
 /-
 Depth implies path positivity: if depth ≥ m+1, then the m-th ancestor is positive.
 -/
-set_option maxHeartbeats 12800000 in
 lemma path_iterate_pos_of_depth {n t : ℕ} (X : ℕ → Finset (Fin n))
     (i : Fin (t + 1)) (m : ℕ) (hm : m + 1 ≤ (clTree X t).depth i) :
     0 < (clParent X)^[m] i.val := by
@@ -2110,7 +2002,6 @@ lemma path_iterate_pos_of_depth {n t : ℕ} (X : ℕ → Finset (Fin n))
 /-
 Element a is in X of all path cliques except X(parent(i)).
 -/
-set_option maxHeartbeats 12800000 in
 lemma a_in_ancestor_clique {n : ℕ} (X : ℕ → Finset (Fin n))
     (v : ℕ) (_hv : 0 < v) (h_parent_pos : 0 < clParent X v)
     (a : Fin n) (ha_Xi : a ∈ X v) (ha_B : a ∈ clSetB X (clParent X v))
@@ -2145,7 +2036,6 @@ lemma a_in_ancestor_clique {n : ℕ} (X : ℕ → Finset (Fin n))
 Partition contradiction: if x ∉ A(v) and x ∉ B(y_s) for every s, then False.
     Uses the telescoping partition univ = A(v) ∪ ⋃ B(y_s).
 -/
-set_option maxHeartbeats 12800000 in
 lemma partition_contradiction {n : ℕ} (X : ℕ → Finset (Fin n)) (v : ℕ)
     (x : Fin n)
     (hA : x ∉ clSetA X v)
@@ -2184,7 +2074,6 @@ lemma partition_contradiction {n : ℕ} (X : ℕ → Finset (Fin n)) (v : ℕ)
 Weak chain matching: if x ∈ X(parent(v)) ∩ B(y_s), x ∈ X(y_r) for r ≤ s-1,
     only requiring positivity up to r (not s-1).
 -/
-set_option maxHeartbeats 12800000 in
 lemma matching_chain_weak {n : ℕ} (X : ℕ → Finset (Fin n))
     (v : ℕ) (hv : 0 < v) (h_parent_pos : 0 < clParent X v)
     (s : ℕ) (hs : 2 ≤ s)
@@ -2261,7 +2150,6 @@ lemma matching_chain_weak {n : ℕ} (X : ℕ → Finset (Fin n))
 If x ∈ B(y_s) and y_s > 0, then x ∈ X(y_r) for r ≥ s+1
     (via A-set nesting: B(y_s) ⊆ A(y_{s+1}) ⊆ A(y_r) ⊆ X(y_r)).
 -/
-set_option maxHeartbeats 12800000 in
 lemma B_set_to_X_via_A {n : ℕ} (X : ℕ → Finset (Fin n))
     (v : ℕ) (s r : ℕ) (hs_pos : 0 < (clParent X)^[s] v) (hr : s + 1 ≤ r)
     (h_pos : ∀ m, s ≤ m → m < r → 0 < (clParent X)^[m] v)
@@ -2288,7 +2176,6 @@ lemma B_set_to_X_via_A {n : ℕ} (X : ℕ → Finset (Fin n))
 Two misses on the path lead to contradiction: if x ∈ X(parent(v)) misses
     X(y_p) and X(y_q) for distinct p, q ≠ 1, then False.
 -/
-set_option maxHeartbeats 12800000 in
 lemma not_miss_two_path_cliques {n : ℕ} (X : ℕ → Finset (Fin n))
     (v : ℕ) (hv : 0 < v) (h_parent_pos : 0 < clParent X v)
     (p q : ℕ) (hp : p ≠ 1) (hq : q ≠ 1) (hpq : p ≠ q)
@@ -2375,7 +2262,6 @@ lemma not_miss_two_path_cliques {n : ℕ} (X : ℕ → Finset (Fin n))
 /-
 Two colliding misses give False, handling the depth=k edge case.
 -/
-set_option maxHeartbeats 12800000 in
 lemma two_misses_false {k n t : ℕ} (hk : k ≥ 3)
     (X : ℕ → Finset (Fin n))
     (i : Fin (t + 1)) (hi_pos : 0 < i.val)
@@ -2435,7 +2321,6 @@ lemma two_misses_false {k n t : ℕ} (hk : k ≥ 3)
 /-
 Main pigeonhole case: when depth ≥ k and a ∈ e, show e ∈ H.edges.
 -/
-set_option maxHeartbeats 12800000 in
 lemma depth_bound_pigeonhole {k n t : ℕ} (hk : k ≥ 3)
     (H : KUniformHypergraph (Fin n) k) (X : ℕ → Finset (Fin n))
     (hX_clique : ∀ v : Fin (t + 1), H.IsClique (X v.val))
@@ -2518,7 +2403,6 @@ lemma depth_bound_pigeonhole {k n t : ℕ} (hk : k ≥ 3)
     But X(i) is complete (it's a clique), so X(j) is contained in a strictly
     larger complete set, contradicting X(j) being maximal.
 -/
-set_option maxHeartbeats 12800000 in
 lemma walkdown_nonempty_encoding {k n : ℕ} (_hk : k ≥ 3)
     (H : KUniformHypergraph (Fin n) k) (X : ℕ → Finset (Fin n)) (t : ℕ)
     (hX_clique : ∀ v : Fin (t + 1), H.IsClique (X v.val))
@@ -2551,7 +2435,6 @@ lemma walkdown_nonempty_encoding {k n : ℕ} (_hk : k ≥ 3)
         aesop ⟩ )
     h_compatible
 
-set_option maxHeartbeats 12800000 in
 /-- **Core walk-down properties** (Section 3 of the paper):
     (1) **Depth bound**: every vertex has depth ≤ k−1.
         Uses the matching-along-paths property and a pigeonhole argument:
@@ -2626,7 +2509,6 @@ lemma walkdown_core_properties {k n : ℕ} (hk : k ≥ 3)
 
 /-! ## Tree construction from clique sizes (Section 3 of the paper) -/
 
-set_option maxHeartbeats 12800000 in
 /-- **Tree construction (Section 3)**: If a k-uniform hypergraph (k ≥ 3) on n vertices
     has more than n − C distinct clique sizes, then there exists a (k−1, C)-layered tree
     with at least n − C vertices. -/
@@ -2696,7 +2578,6 @@ theorem tree_from_many_clique_sizes (k : ℕ) (hk : k ≥ 3) (C n : ℕ)
 
 /-! ## Theorem 1.1: Main Theorem -/
 
-set_option maxHeartbeats 12800000 in
 theorem main_theorem (k : ℕ) (hk : k ≥ 3) (C : ℕ) :
     ∃ N : ℕ, ∀ n : ℕ, n ≥ N →
       ∀ H : KUniformHypergraph (Fin n) k,
@@ -2715,7 +2596,6 @@ theorem main_theorem (k : ℕ) (hk : k ≥ 3) (C : ℕ) :
 
 /-! ## k = 3 Corollary: Erdős Problem #775 -/
 
-set_option maxHeartbeats 12800000 in
 theorem erdos_775 (C : ℕ) :
     ∃ N : ℕ, ∀ n : ℕ, n ≥ N →
       ∀ H : KUniformHypergraph (Fin n) 3,
@@ -2723,7 +2603,6 @@ theorem erdos_775 (C : ℕ) :
           (∀ s ∈ sizes, ∃ S : Finset (Fin n), H.IsClique S ∧ S.card = s) →
           sizes.card ≤ n - C :=
   main_theorem 3 (by omega) C
-
 
 end
 
