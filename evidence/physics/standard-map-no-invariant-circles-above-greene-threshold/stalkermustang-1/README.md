@@ -1,9 +1,9 @@
 # A uniform upper bound on the last rotational invariant circle
 
-For every $K$ from **65209683/67108864 = 0.97169999778270721435546875** through $63/64$, the Chirikov standard map has no rotational invariant circle. The checker covers this entire interval and all momenta on a symmetry section. With the published bounds this gives
+For every $K$ from **65209481/67108864 = 0.97169698774814605712890625** through $63/64$, the Chirikov standard map has no rotational invariant circle. The checker covers this entire interval and all momenta on a symmetry section. With the published bounds this gives
 
 $$
-  0.9716\le K^*\le \text{65209683/67108864}.
+  0.9716\le K^*\le \text{65209481/67108864}.
 $$
 
 The conjectured last golden circle breaks near 0.971635406. The lower endpoint in this claim comes from the computer-assisted existence theorem of Figueras, Haro and Luque. MacKay and Percival exclude every parameter above the right edge of our computation. The proof uses no monotonicity in $K$. [Problem](https://lefttosolve.com/physics/p/standard-map-no-invariant-circles-above-greene-threshold) · [Figueras, Haro and Luque](https://arxiv.org/abs/1601.00084) · [MacKay and Percival](https://doi.org/10.1007/BF01209326)
@@ -30,9 +30,9 @@ Thus a strict negative upper enclosure of any $U_j$ removes the whole associated
 
 ## Coverage
 
-Put $\lambda=247/2048$, $r=p_0-\lambda(K-1)$. All physical section momenta are in $0\le r<22/7+\lambda/32<3.147$. Start with $31/32\le K\le63/64, 0\le r\le4$. The columns covering $[\text{65209683/67108864},63/64]$ are the dyadic decomposition obtained by clipping at the exact rational left edge, with a minimum initial depth of four. The program checks their exact total length. The second direction starts with 4096 equal intervals.
+Put $\lambda=247/2048$, $r=p_0-\lambda(K-1)$. All physical section momenta are in $0\le r<22/7+\lambda/32<3.147$. Start with $31/32\le K\le63/64, 0\le r\le4$. The columns covering $[\text{65209347/67108864},63/64]$ are the dyadic decomposition obtained by clipping at the exact rational left edge, with a minimum initial depth of four. The program checks their exact total length. The second direction starts with 4096 equal intervals.
 
-Each two-bit label either declares a numerical test, bisects the $K$ interval, or bisects the $r$ interval. Every split produces both closed children by doubling integer indices. Only cells with lower $r$ edge above 3.15 are discarded. The decoder checks lengths, tags, padding, depth, and tree exhaustion. It independently verifies every declared terminal rectangle. Reordering the tests by a floating-point estimate of the conjugate time merely permutes the list. Any false hint must still pass the same strict, outward-bounded inequality.
+Each two-bit label either declares a numerical test, bisects the $K$ interval, or bisects the $r$ interval. Every split produces both closed children by doubling integer indices. Only cells with lower $r$ edge above 3.15 are discarded. The decoder checks lengths, tags, padding, depth, and tree exhaustion. The decoder obtains 759,600 terminal cells in the covering tree. For the claimed range it discards a cell only if its right $K$ endpoint is strictly less than the claimed lower edge. At depth $d$ and index $i$ this endpoint is $31/32+(i+1)2^{-6-d}$, so the decision is an integer comparison. Exactly 586,717 cells meet the retained range. Time buckets reorder these cells for the numerical replay. Each retained cell must pass the same strict, outward-bounded inequality.
 
 For each rectangle $K=k+d t, p_0=p_c+w s+\lambda d t+\epsilon$, where $|s|,|t|\le1$. The mesh depths guarantee that $k,d,r_c,w,\lambda d$ are exactly representable binary dyadics. To obtain $p_c$, an error-free product computes $\lambda(k-1)$ in two words, followed by two error-free sums. Only the addition of low words rounds, with absolute error below $2^{-100}$. The initial angle-error budget is $2^{-93}$. The positive mesh width and fixed endpoints ensure $1/2<k-d\le k+d<1$.
 
@@ -97,4 +97,6 @@ Positive upper bounds are inflated by $1+2^{-40}$, exceeding the rounding loss a
 
 Run `python -I run.py` with Python 3.12 and NumPy 2.2.6. No input files or network are needed. The output records the number of terminal rectangles, the number of box-iterations and the latest obstruction time, followed by the exact rational interval. The full calculation must pass before the program outputs that interval.
 
-The discovery run visited 829,726 rectangles, then the final replay verified all 451,962 terminal rectangles. The project Docker check passed in 415 seconds on one core, including the exact rational comparison of the output. An independent recurrence at 85 decimal digits agreed at all 165 tested corners and centres, through as many as 8,616 iterations. A separate rational check verified 17 section slices including both ends of the parameter range.
+A separate calculation checked full physical momentum coverage at 17 exact parameter slices. An 85-decimal recurrence tested 165 corners and centres, including a witness at 9,697 iterations. All 165 Jacobi values were strictly negative. The previous revision certified the uniform upper endpoint 65209683/67108864. [Previous signed revision](https://github.com/stalkermustang/open-math-agents/commit/0294e15a06d8f7309a7b26e12166d5bbd8596ab1)
+
+The project’s one-CPU Docker sandbox reproduced the exact interval in 568 seconds under its default 600-second limit.
