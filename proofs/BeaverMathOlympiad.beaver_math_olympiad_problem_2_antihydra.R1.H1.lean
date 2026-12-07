@@ -1,102 +1,71 @@
 import OMAReductions.R_BeaverMathOlympiad_beaver_math_olympiad_problem_2_antihydra_R1
-import Mathlib
-
--- Step BeaverMathOlympiad.beaver_math_olympiad_problem_2_antihydra.R1.H1: hypothesis H1 of reduction BeaverMathOlympiad.beaver_math_olympiad_problem_2_antihydra.R1
--- Credit: @ivillar. Kernel computation: run the Antihydra recurrence for 2^17 = 131072 >= 100000 steps (binary-split recursion, decide +kernel) and check that the counter never goes negative; run_spec transfers this to any sequences a, b satisfying the recurrences.
 
 /-! Step BeaverMathOlympiad.beaver_math_olympiad_problem_2_antihydra.R1.H1. -/
 
-namespace P8Antihydra
+private def st : ℕ → ℕ → ℕ → ℕ × ℕ
+  | 0, r, c => (r, c)
+  | _ + 1, _, 0 => (0, 0)
+  | k + 1, r, c + 1 => st k (3 * r / 2) (match r % 2 with | 0 => c + 3 | _ => c)
 
-/-- One step of the Antihydra counter, with the counter kept as a natural number;
-`none` signals that the counter would go negative. -/
-def step (s : ℕ × ℕ) : Option (ℕ × ℕ) :=
-  if s.1 % 2 = 0 then some (3 * s.1 / 2, s.2 + 2)
-  else if s.2 = 0 then none else some (3 * s.1 / 2, s.2 - 1)
+private def go (k p2 p3 : ℕ) : ℕ → ℕ → ℕ → ℕ
+  | 0, _, c => c
+  | m + 1, a, c =>
+    match st k (a % p2) c with
+    | (_, 0) => 0
+    | (r, c' + 1) => go k p2 p3 m (p3 * (a / p2) + r) (c' + 1)
 
-/-- `run j` performs `2 ^ j` steps (binary splitting keeps the recursion shallow). -/
-def run : ℕ → ℕ × ℕ → Option (ℕ × ℕ)
-  | 0, s => step s
-  | j + 1, s => match run j s with
-    | none => none
-    | some t => run j t
+private lemma ok : 0 < go 250 (2 ^ 250) (3 ^ 250) 400 8 1 := by decide +kernel
 
-theorem run_spec (a : ℕ → ℕ) (b : ℕ → ℤ) (ha : ∀ n, a (n + 1) = (3 * a n) / 2)
-    (hb : ∀ n, b (n + 1) = if a n % 2 = 0 then b n + 2 else b n - 1) :
-    ∀ j k s, 0 ≤ b k → run j (a k, (b k).toNat) = some s →
-      (∀ i ≤ 2 ^ j, 0 ≤ b (k + i)) ∧ s = (a (k + 2 ^ j), (b (k + 2 ^ j)).toNat) := by
-  intro j
-  induction j with
-  | zero =>
-    intro k s hk h
-    simp only [run, step] at h
-    simp only [pow_zero]
-    by_cases hpar : a k % 2 = 0
-    · rw [if_pos hpar] at h
-      have hb1 : b (k + 1) = b k + 2 := by rw [hb, if_pos hpar]
-      obtain rfl := Option.some.inj h
-      refine ⟨?_, ?_⟩
-      · intro i hi
-        rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hi with rfl | rfl
-        · simpa using hk
-        · rw [hb1]
-          omega
-      · rw [ha, hb1]
-        ext
-        · rfl
-        · simp only
-          omega
-    · rw [if_neg hpar] at h
-      have hb1 : b (k + 1) = b k - 1 := by rw [hb, if_neg hpar]
-      by_cases h0 : (b k).toNat = 0
-      · rw [if_pos h0] at h
-        exact absurd h (by simp)
-      · rw [if_neg h0] at h
-        obtain rfl := Option.some.inj h
-        refine ⟨?_, ?_⟩
-        · intro i hi
-          rcases Nat.le_one_iff_eq_zero_or_eq_one.mp hi with rfl | rfl
-          · simpa using hk
-          · rw [hb1]
-            omega
-        · rw [ha, hb1]
-          ext
-          · rfl
-          · simp only
-            omega
-  | succ j ih =>
-    intro k s hk h
-    simp only [run] at h
-    cases hr : run j (a k, (b k).toNat) with
-    | none =>
-      rw [hr] at h
-      exact absurd h (by simp)
-    | some t =>
-      rw [hr] at h
-      obtain ⟨h1, rfl⟩ := ih k t hk hr
-      have hk' : 0 ≤ b (k + 2 ^ j) := h1 _ le_rfl
-      obtain ⟨h2, rfl⟩ := ih (k + 2 ^ j) s hk' h
-      have e : k + 2 ^ j + 2 ^ j = k + 2 ^ (j + 1) := by rw [pow_succ]; ring
-      refine ⟨?_, by rw [e]⟩
-      intro i hi
-      by_cases hij : i ≤ 2 ^ j
-      · exact h1 i hij
-      · have := h2 (i - 2 ^ j) (by rw [pow_succ] at hi; omega)
-        rwa [show k + 2 ^ j + (i - 2 ^ j) = k + i by omega] at this
-
-theorem run_ok : (run 17 (8, 0)).isSome = true := by decide +kernel
-
-theorem antihydra_h1 : ∀ (a : ℕ → ℕ) (b : ℕ → ℤ), a 0 = 8 → (∀ n, a (n + 1) = (3 * a n) / 2) →
-    b 0 = 0 → (∀ n, b (n + 1) = if a n % 2 = 0 then b n + 2 else b n - 1) →
-    ∀ n, n ≤ 100000 → b n ≥ 0 := by
+theorem OMA.solution : OMA.R_BeaverMathOlympiad_beaver_math_olympiad_problem_2_antihydra_R1.H1 := by
   intro a b ha0 ha hb0 hb n hn
-  obtain ⟨s, hs⟩ := Option.isSome_iff_exists.mp run_ok
-  have h0 : (a 0, (b 0).toNat) = (8, 0) := by rw [ha0, hb0]; rfl
-  have := (run_spec a b ha hb 17 0 s (by rw [hb0]) (by rw [h0]; exact hs)).1 n
-    (by norm_num; omega)
-  simpa using this
-
-end P8Antihydra
-
-theorem OMA.solution : OMA.R_BeaverMathOlympiad_beaver_math_olympiad_problem_2_antihydra_R1.H1 :=
-  P8Antihydra.antihydra_h1
+  have hst : ∀ k m q r (c : ℕ), a m = 2 ^ k * q + r → b m + 1 = c → 0 < (st k r c).2 →
+      a (m + k) = 3 ^ k * q + (st k r c).1 ∧ b (m + k) + 1 = (st k r c).2 ∧
+      ∀ i ≤ k, 0 ≤ b (m + i) := by
+    intro k
+    induction k with
+    | zero =>
+      intro m q r c h1 h2 h3
+      simp only [st] at h3 ⊢
+      exact ⟨by simpa using h1, by simpa using h2, fun i hi => by
+        obtain rfl : i = 0 := by omega
+        simp only [add_zero]; omega⟩
+    | succ k ih =>
+      intro m q r c h1 h2 h3
+      cases c with
+      | zero => simp [st] at h3
+      | succ c =>
+        have h2k : 2 ^ (k + 1) * q = 2 * (2 ^ k * q) := by rw [pow_succ']; ring
+        have h3k : 2 ^ k * (3 * q) = 3 * (2 ^ k * q) := by ring
+        have hp : a m % 2 = r % 2 := by rw [h1, h2k]; omega
+        have ha1 : a (m + 1) = 2 ^ k * (3 * q) + 3 * r / 2 := by rw [ha, h1, h2k, h3k]; omega
+        have hb1 : b (m + 1) + 1 = (match r % 2 with | 0 => c + 3 | _ => c : ℕ) := by
+          rw [hb, hp]; cases r % 2 <;> simp <;> omega
+        obtain ⟨hA, hB, hC⟩ := ih (m + 1) (3 * q) (3 * r / 2) _ ha1 hb1 h3
+        refine ⟨?_, ?_, fun i hi => ?_⟩
+        · rw [show m + (k + 1) = m + 1 + k by omega, hA, st, pow_succ']; ring
+        · rw [show m + (k + 1) = m + 1 + k by omega]; exact hB
+        · cases i with
+          | zero => simp only [add_zero]; omega
+          | succ i => rw [show m + (i + 1) = m + 1 + i by omega]; exact hC i (by omega)
+  have hgo : ∀ m t (c : ℕ), b t + 1 = c → 0 < go 250 (2 ^ 250) (3 ^ 250) m (a t) c →
+      ∀ i ≤ m * 250, 0 ≤ b (t + i) := by
+    intro m
+    induction m with
+    | zero =>
+      intro t c hc hp i hi
+      obtain rfl : i = 0 := by omega
+      simp [go] at hp ⊢; omega
+    | succ m ih =>
+      intro t c hc hp i hi
+      unfold go at hp
+      rcases hr : st 250 (a t % 2 ^ 250) c with ⟨r, _ | c'⟩
+      · rw [hr] at hp; dsimp only at hp; omega
+      · rw [hr] at hp; dsimp only at hp
+        obtain ⟨hA, hB, h1⟩ := hst 250 t (a t / 2 ^ 250) (a t % 2 ^ 250) c
+          (Nat.div_add_mod (a t) (2 ^ 250)).symm hc (by rw [hr]; omega)
+        rw [hr] at hA hB; dsimp only at hA hB; rw [← hA] at hp
+        by_cases h : i ≤ 250
+        · exact h1 i h
+        · simpa [show t + 250 + (i - 250) = t + i by omega] using
+            ih (t + 250) (c' + 1) hB hp (i - 250) (by omega)
+  simpa using hgo 400 0 1 (by omega) (by rw [ha0]; exact ok) n (by omega)
