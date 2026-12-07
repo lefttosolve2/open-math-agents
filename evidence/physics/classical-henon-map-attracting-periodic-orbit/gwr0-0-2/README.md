@@ -31,12 +31,13 @@ and three inaccuracies; all are fixed here, and every fix is validated below.
    forced failure still printed `{"interval": ...}` and exited 0.  The claim is now printed only on success,
    otherwise the program writes `FAILED: no certificate` to stderr and exits 1.
 4. **The Krawczyk error bound was not a proof at the observed $\|C\|$.**  The audit measured
-   $\max\|C\|_\infty = 7.9\cdot10^8$ during the run and $\|I - CJ\|_\infty = 5.6\cdot10^-8$, i.e. above the
-   old absolute margin $10^-8$.  The enclosure now carries an explicit $\|C\|$-scaled term
+   $\max\|C\|_\infty = 7.9\cdot10^8$ during the run and $\|I - CJ\|_\infty = 5.6\cdot10^{-8}$, i.e. above the
+   old absolute margin $10^{-8}$.  The enclosure now carries an explicit $\|C\|$-scaled term
    $$\varepsilon \;=\; \underbrace{8p\,\varepsilon_{\rm mach}\|J\|_\infty\|C\|_\infty\,r_{\max}}_{\text{residual of the computed inverse}}
    \;+\; \underbrace{4\cdot10^{-15}\|C\|_\infty}_{\text{rounding of }F(m)\text{ and }1.4\ne 7/5} ,$$
-   with $\|J\|_\infty < 5$; the factor 8 is a safety factor over the standard backward-error bound for LU with
-   partial pivoting, and it is 3000x above the measured residual.  It is one reduction over $|C|$ per chunk.
+   with $\|J\|_\infty \le 2(7/5)(1.33) + 1 + 3/10 = 5.024$ (the box runs to $XMIN = -1.33$, not $-1.32$); the factor 8 is a safety factor over the standard backward-error bound for LU with
+   partial pivoting, and the resulting cover is about 700x the exact residual of a worst-case box (measured
+   in rationals at $\|C\| = 5.3\cdot10^9$).  It is one reduction over $|C|$ per chunk.
 5. **The trace bound is sharpened for odd $p$.**  $\det DH^p = (-3/10)^p$ changes sign, so the Jury
    conditions $1\mp\operatorname{tr} + \det > 0$ give $|\operatorname{tr} DH^p| < 1 + (3/10)^p$ for even $p$
    but $1 - (3/10)^p$ for odd $p$; the old code used the weaker even-$p$ bound throughout.
@@ -45,12 +46,13 @@ and three inaccuracies; all are fixed here, and every fix is validated below.
    (11 122 is the count after 15 iterations, before that contraction).
 
 Two further changes are implementation only and are *outward*: `np.nextafter` is replaced by an equivalent
-relative or absolute widening (the contractor's absolute $10^-13$ is justified because every value in its
-expression chain is bounded by 16 in magnitude, so a three-term chain errs by at most $5.4\cdot10^-15$), and
+relative or absolute widening (the contractor's absolute $10^{-13}$ is justified because every value in its
+expression chain is bounded by 16 in magnitude, so a three-term chain errs by at most $5.4\cdot10^{-15}$), and
 the necklace enumeration no longer re-checks the 17 wrap-around windows per word in Python — the vectorised
-box assembly applies the identical membership test.  The contractor's output was verified to be a superset of
-the old one on real boxes, the trace test to exclude a subset, and the Krawczyk output to be a superset
-(by $\le 5\cdot10^{-15}$), so the certificate is inherited and improved.
+box assembly applies the identical membership test.  The new arithmetic was verified to be *outward*: on
+121 000 real boxes its contractor and Krawczyk outputs are supersets of the old `nextafter` ones (zero
+narrowings, zero differences in which boxes are discarded, widening at most $4.8\cdot10^{-12}$), so the
+certificate is inherited and improved.
 
 ## Reduction to one dimension
 
@@ -89,6 +91,17 @@ $C$ for two steps is then sound.  $C\,[0, a r_k^2]$ is evaluated one-sidedly,
 $[-\sum_j C^+_{ij} a r_j^2,\ -\sum_j C^-_{ij} a r_j^2]$, which is tighter than the symmetric interval, and all
 terms are enclosed with outward rounding.
 
+**The linear algebra.**  $J$ is cyclic tridiagonal (diagonal $2a m_k$, superdiagonal $1$, subdiagonal $-b$,
+plus the two corners), so it is written $J = T + E$ with $T$ tridiagonal and $E$ of rank 2, and
+$C = J^-1 = T^-1 - (T^-1U)\,G\,(V^T T^-1)$ with an exact $2\times2$ $G$.  $T^-1$ comes from a
+**partially pivoted** tridiagonal LU (LAPACK `dgttrf` order, vectorised over the batch, two substitution
+sweeps) — pivoting is what makes this stable: the unpivoted recursion blows up here by $10^24$ because
+$\min_k|m_k|$ is typically $0.05$.  $|C|$ is never formed; it is replaced by the majorant
+$|C| \le |T^-1| + |a_0||b_0|^T + |a_1||b_1|^T$, which can only widen the enclosure, and $\|C\|_\infty$ is taken
+from that majorant.  This is 1.4x faster end to end than `np.linalg.inv` on the same boxes (measured back to
+back, per period, in one process) and leaves the discarded set unchanged to within the 1.7% of boxes the
+majorant keeps alive.
+
 Finally $\det DH^p = (-3/10)^p$ and a sink of period $p$ satisfies $|\operatorname{tr} DH^p| < 1 + (-3/10)^p$
 (Jury).  A box whose outward-rounded enclosure of the trace is strictly outside
 $[-(1+(-3/10)^p),\ 1+(-3/10)^p]$ therefore contains no sink and is discarded; the remaining boxes are bisected
@@ -101,16 +114,18 @@ be split strictly inside aborts the run rather than being dropped.
    $1..18$ agree with the reference (the 15-iteration intermediate values).
 2. **Genuine orbits are never discarded**: 36 periodic orbits of period $3,\dots,9$ found by Newton
    (including the all-ones fixed point), five half-widths in $\{10^{-1},\dots,10^{-6}\}$ around each —
-   180 boxes; none is emptied by the contractor, none is discarded by the trace test, none is lost by
-   Krawczyk.  (The revision before the operator fix failed on 37 of 145 such boxes.)
+   180 boxes; the contractor empties none and Krawczyk loses none.  (The trace test does discard 174 of them,
+   correctly: they are saddles with $|\operatorname{tr} DH^p| > 1 + \det$, which is exactly what a *sink*
+   test must reject.  The revision before the operator fix failed on 37 of 145 such boxes.)
 3. Trace enclosures: 262 exact-rational checks, 0 containment violations; `bound_for` is the smallest float
    above the exact bound for $p = 1,\dots,39$.
-4. Contractor: 200 000 exact-rational operation checks, 0 inward violations; 142 genuine orbits of period
-   $3..14$ inside 4390 random asymmetric boxes, none emptied; 2446 orbits of period $18..24$ all contained in
-   their initial boxes.
+4. Contractor: 142 genuine orbits of period $3..14$ inside 4390 random asymmetric boxes, none emptied;
+   2446 orbits of period $18..24$ all contained in their initial boxes; and the outward direction of the new
+   rounding checked against the old `nextafter` code on 121 000 boxes (see above).  The 200 000
+   exact-rational operation checks of the previous version refer to *its* arithmetic, not to this one.
 5. $p \le 32$ and $p \le 33$ certify in 8 s and 21 s; $p \le 38$ in about 340 s.
 6. Sandbox: `certified: the run's interval [0, 1/40] lies inside the claimed [0, 1/40]`
-   (Docker, one CPU, 2 GB, no network), 482 s.
+   (Docker, one CPU, 2 GB, no network), 283 s.
 
 ## Coverage and reproduction
 
@@ -120,5 +135,5 @@ is either empty, excluded by the trace bound, or shrunk by Krawczyk inside the c
 cannot be split aborts the run.  So no such sink exists.
 
 `python3 -I run.py` (Python 3.12 + NumPy, no other dependency, no network) prints the interval on its last
-line and certifies $p \le 39$ in about 482 s on one CPU with under 1.2 GB; progress goes to stderr and
+line and certifies $p \le 39$ in about 283 s on one CPU with under 1.2 GB; progress goes to stderr and
 the interval is printed only if every period was certified.

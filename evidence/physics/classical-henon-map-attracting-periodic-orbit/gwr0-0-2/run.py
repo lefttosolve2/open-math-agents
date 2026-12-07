@@ -26,15 +26,41 @@ an enclosure, never narrow it), so soundness is inherited from final39b.py:
     operator (Fm, w, v3, err) is left exactly as it was; only buffer plumbing changed.
 
 Speed changes that do not touch arithmetic at all:
-  * necklaces: no generator chain (plain recursion appending int64 codes); the
-    per-necklace cyclic-window check is dropped because the vectorised box assembly
-    rejects exactly the same words (invalid window => NaN in the table);
+  * necklaces: no per-necklace cyclic-window check, because the vectorised box
+    assembly rejects exactly the same words (invalid window => NaN in the table);
+    necklace_codes is a *streaming* generator (20000-code chunks, no full list and
+    no sort -- the old list was 996 MB at p = 40);
   * make_boxes: one shifted/ORed broadcast instead of 18 np.roll passes;
   * resolve: one trace test per depth (after Krawczyk) instead of two.  The trace test
     is monotone in the box (a smaller box has a smaller trace interval), so a box
     removed by the first test is also removed by the second: identical trees.
   * J is built with flat strided assignments, chunk output is written into
     preallocated arrays instead of vstack.
+
+fixfast_wood.py = fixfast.py with ONLY the dense linear algebra of krawczyk_step
+replaced by the pivoted-tridiagonal-LU + exact-2x2-Woodbury route of
+`sub/inv-stable/invlib3.py` (agent inv-stable), inlined below so that the file
+stays self-contained (numpy + math/time/json/sys/fractions only):
+
+  * no J, no np.linalg.inv.  J = T + E with T the tridiagonal core (no wrap) and
+    E the two cyclic corners (rank 2).  T^{-1} comes from a *partially pivoted*
+    tridiagonal LU (LAPACK dgttrf/dgttrs, vectorised over the box batch) plus two
+    substitution sweeps in a (p,n,p) buffer; the corners are folded back in with
+    an exact 2x2 Woodbury.
+  * `C @ V2` is formed exactly (`matmul(Tinv,V2)` + rank-2 correction), where
+    V2 = X1 = [F(m), w] is the two-column right-hand side fixfast.py already had.
+  * `|C| @ V3` is formed from the elementwise UPPER BOUND
+        |C| <= |Tinv| + |a0||b0|^T + |a1||b1|^T
+    (`matmul(|Tinv|,V3)` + rank-2 correction), where V3 = X2 = [|F(m)|, w, v3] is
+    fixfast.py's three-column right-hand side.  Replacing |C| by a majorant can
+    only widen the Krawczyk enclosure, never narrow it.
+  * `rc` (the ||C||_inf that scales the e_inv / e_abs error terms) is the row-sum
+    majorant of the same bound, hence an over-estimate: conservative.
+  * EVERYTHING ELSE is fixfast.py unchanged: the four audit fixes, the
+    ||C||-scaled error term, the odd/even trace bound, abort-on-unsplittable-box,
+    the rounding helpers, the necklace enumeration, the contractor, the node
+    layout of the branch-and-bound tree (only the node COUNT can move, through
+    the majorant).
 """
 import numpy as np
 import math, time, json, sys
@@ -51,12 +77,15 @@ BFL = 0.3
 MARGIN = 1e-8
 NSTEPS = 2
 EPS = 2.220446049250313e-16
-# ||J||_inf <= 2*(7/5)*1.32 + 1 + (3/10) < 5.0; the computed inverse satisfies
-# ||I - C J||_inf <= c*p*eps*||C||_inf*||J||_inf with c of order a few (LU with partial pivoting);
-# 8 is a safety factor.  Measured over 11 million boxes the residual is 5.6e-8 at ||C|| = 7.9e8,
-# i.e. 3000x below this bound.
-GAMMA_C = 8.0*EPS*5.0
+# The box runs to XMIN = -1.33 (not -1.32), so ||J||_inf <= 2*(7/5)*1.33 + 1 + (3/10) = 5.024;
+# 5.03 is used.  The computed inverse satisfies ||I - C J||_inf <= c*p*eps*||C||_inf*||J||_inf
+# with c of order a few (LU with partial pivoting, and the rank-2 Woodbury correction here);
+# 8 is a safety factor.  Measured on 12000 real boxes at p = 34/38/40 the ratio
+# ||I - C_eff J||_inf / (GAMMA_C p rc) is <= 2.5e-3, i.e. a 400x margin.
+GAMMA_C = 8.0*EPS*5.03
 PAR_ABS = 4e-15
+EXACT_ABS = False   # TEST ONLY: True builds the exact |C| instead of the majorant
+                    # (see the EXACT_ABS block in krawczyk_step).  Never set in a run.
 mul_up = 1.0 + 2.0**-52
 
 # ---- outward rounding helpers -------------------------------------------------
@@ -260,32 +289,182 @@ def contract_word_gs(words, iters):
     return words, lo[:, mid], hi[:, mid]
 
 
+# ------------------------------------------- pivoted tridiagonal inverse (T^{-1}) ---
+# Inlined from sub/inv-stable/invlib3.py (agent `inv-stable`), so that this file
+# stays self-contained.  The dense inverse is never formed by elimination:
+#
+#     J = T + E,   T = tridiag(-b, 2a m_k, 1)              (no cyclic wrap)
+#                  E = e_{p-1} e_0^T - b e_0 e_{p-1}^T     (the two corners, rank 2)
+#
+#     C = J^{-1} = Tinv - a0 b0^T - a1 b1^T,
+#     b0 = Tinv[0,:],  b1 = -b Tinv[p-1,:],  (a0,a1) = Tinv[:, [p-1,0]] S^{-1},
+#     S = I + V^T Tinv U  (2x2, S^{-1} explicit).
+#
+# Tinv comes from a *partially pivoted* tridiagonal LU (LAPACK dgttrf/dgttrs,
+# vectorised over the batch; the interchanges are interleaved with the elimination)
+# followed by two substitution sweeps in a (p,n,p) buffer.  Pivoting is what makes
+# this stable: |multiplier| <= 1 and every pivot >= |subdiagonal| = 3/10, so there
+# is no growth (measured growth factor 1.24) -- the unpivoted Thomas recursion has
+# max|C| ~ 1e24 on these boxes.
+#
+# |C| is not formed exactly.  The Krawczyk step only ever uses |C| inside
+#     T2 = |C| @ [|Fm|, w, v3]   (v3 >= 0, w >= 0, |Fm| >= 0),
+# and there the elementwise bound
+#     |C| <= |Tinv| + |a0||b0|^T + |a1||b1|^T
+# may be substituted: every component of T2 is an upper bound, and the C^+- split
+# of the operator is monotone in it, so the enclosure can only widen.  Measured on
+# real boxes the bound is tight (median 1.00001, p99 1.010, max 1.18) and loses
+# 0/4000 Krawczyk kills at p = 38, 40 (1.7% at p = 34).
+
+def build_T(m):
+    """T = tridiag(-b, 2a m_k, 1) as a dense array.  Not on the hot path (only the
+    factorisation is); it documents the T/E split that `factor` implements."""
+    n, p = m.shape
+    T = np.zeros((n, p, p))
+    idx = np.arange(p)
+    T[:, idx, idx] = 2.0 * AFL * m
+    T[:, idx[:p - 1], idx[:p - 1] + 1] = 1.0
+    T[:, idx[1:], idx[1:] - 1] = -BFL
+    return T
+
+
+def factor(m):
+    """Partially pivoted LU of the tridiagonal core T, batched over boxes.
+
+    Returns dd, dl, du, du2 (n,p) and sw (n,p) bool + sing (n,) bool.
+    Convention: dl[:,k] = A[k,k-1] (dl[:,0] unused), du[:,k] = A[k,k+1]."""
+    n, p = m.shape
+    dd = (2.0 * AFL * m).copy()
+    dl = np.full((n, p), -BFL)
+    du = np.full((n, p), 1.0)
+    du2 = np.zeros((n, p))
+    sw = np.zeros((n, p), dtype=bool)
+    sing = np.zeros(n, dtype=bool)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        for i in range(p - 1):
+            di = dd[:, i].copy(); a = dl[:, i + 1].copy(); dui = du[:, i]
+            s = np.abs(di) < np.abs(a)
+            sw[:, i] = s
+            sing |= (~s) & (di == 0.0)
+            fact = np.where(s, di / a, a / di)
+            dn = dd[:, i + 1]
+            dn_new = np.where(s, dui - fact * dn, dn - fact * dui)
+            dui_new = np.where(s, dn, dui)
+            if i < p - 2:
+                dun = du[:, i + 1].copy()
+                du2[:, i] = np.where(s, dun, 0.0)
+                du[:, i + 1] = np.where(s, -fact * dun, dun)
+            du[:, i] = dui_new
+            dd[:, i] = np.where(s, a, di)
+            dd[:, i + 1] = dn_new
+            dl[:, i + 1] = fact
+    sing |= (dd[:, p - 1] == 0.0)
+    return dd, dl, du, du2, sw, sing
+
+
+def solve_band(dd, dl, du, du2, sw, R):
+    """T X = R from the dgttrf factors (interleaved interchanges).  R:(n,p,k).
+    Not called by the Krawczyk step (which needs the whole dense Tinv, see
+    `tinv_pnp`); kept because it is the exact form of the interleaved swaps."""
+    n, p, k = R.shape
+    X = R.copy()
+    for i in range(p - 1):
+        s = sw[:, i]
+        if s.any():
+            t = X[s, i, :].copy()
+            X[s, i, :] = X[s, i + 1, :]
+            X[s, i + 1, :] = t
+        X[:, i + 1, :] -= dl[:, i + 1, None] * X[:, i, :]
+    with np.errstate(divide='ignore', invalid='ignore'):
+        X[:, p - 1, :] /= dd[:, p - 1, None]
+        if p > 1:
+            X[:, p - 2, :] -= du[:, p - 2, None] * X[:, p - 1, :]
+            X[:, p - 2, :] /= dd[:, p - 2, None]
+        for i in range(p - 3, -1, -1):
+            X[:, i, :] -= du[:, i, None] * X[:, i + 1, :]
+            X[:, i, :] -= du2[:, i, None] * X[:, i + 2, :]
+            X[:, i, :] /= dd[:, i, None]
+    return X
+
+
+def tinv_pnp(m, fact=None, ret_fact=False):
+    """Dense T^{-1} in (p,n,p) layout: W[i] is row i for all boxes."""
+    n, p = m.shape
+    if fact is None:
+        fact = factor(m)
+    dd, dl, du, du2, sw, sing = fact
+    W = np.zeros((p, n, p))
+    jj = np.arange(p)
+    W[jj, :, jj] = 1.0
+    # ---- forward: W[i+1] = -l_i W[i] + e_{i+1}, with dgttrf's interleaved swaps
+    for i in range(p - 1):
+        s = sw[:, i]
+        li = dl[:, i + 1]
+        pos = s.any()
+        if pos:
+            t = W[i][s].copy()
+        np.multiply(W[i], -li[:, None], out=W[i + 1])
+        W[i + 1][:, i + 1] += 1.0
+        if pos:
+            W[i + 1][s] = t
+            W[i + 1][s, i + 1] -= li[s]
+            W[i][s] = 0.0
+            W[i][s, i + 1] = 1.0
+    # ---- backward: W[i] = (W[i] - du_i W[i+1] - du2_i W[i+2]) / dd_i
+    ab = np.zeros((n, p)); ac = np.zeros((n, p))
+    with np.errstate(divide='ignore', invalid='ignore'):
+        np.divide(du[:, :p - 1], dd[:, :p - 1], out=ab[:, :p - 1])
+        np.divide(du2[:, :p - 2], dd[:, :p - 2], out=ac[:, :p - 2])
+        np.divide(W[p - 1], dd[:, p - 1, None], out=W[p - 1])
+        tmp = np.empty((n, p))
+        for i in range(p - 2, -1, -1):
+            np.multiply(W[i + 1], ab[:, i, None], out=tmp)
+            s = sw[:, i]               # du2[:,i] == 0 exactly where no swap occurred
+            if i < p - 2 and s.any():
+                tmp[s] += ac[s, i, None] * W[i + 2][s]
+            np.subtract(W[i] / dd[:, i, None], tmp, out=W[i])
+    if ret_fact:
+        return W, fact
+    return W
+
+
+def wd(W):
+    """Woodbury 2x2 data from Tinv (p,n,p): alpha0,alpha1 (p,n), b0,b1 (n,p).
+
+    Also returns the 2x2 determinant and its conditioning ratio
+    |det| / (|S00 S11| + |S01 S10|) (in [0,1]; 1 = perfectly conditioned), which is
+    the only place where the Woodbury route can break down.  Measured min 0.89 over
+    20000 real boxes at p = 34/38/40."""
+    p = W.shape[0]
+    A00 = W[0, :, p - 1]; A01 = W[0, :, 0]
+    A10 = -BFL * W[p - 1, :, p - 1]; A11 = -BFL * W[p - 1, :, 0]
+    S00 = 1.0 + A00; S01 = A01; S10 = A10; S11 = 1.0 + A11
+    det = S00 * S11 - S01 * S10
+    with np.errstate(divide='ignore', invalid='ignore'):
+        i00 = S11 / det; i01 = -S01 / det; i10 = -S10 / det; i11 = S00 / det
+    tcp = W[:, :, p - 1]; tc0 = W[:, :, 0]
+    a0 = tcp * i00[None, :] + tc0 * i10[None, :]
+    a1 = tcp * i01[None, :] + tc0 * i11[None, :]
+    b0 = W[0].copy()
+    b1 = (-BFL * W[p - 1]).copy()
+    scale = np.abs(S00 * S11) + np.abs(S01 * S10)
+    with np.errstate(divide='ignore', invalid='ignore'):
+        rel = np.where(scale > 0.0, np.abs(det) / scale, 0.0)
+    return a0, a1, b0, b1, det, rel
+
+
+def to_npn(W):
+    """(p,n,p) -> contiguous (n,p,p)."""
+    return np.ascontiguousarray(np.transpose(W, (1, 0, 2)))
+
+
 # ------------------------------------------------------------------ Krawczyk ---
-def _build_J(m, p, idx, ip, im):
-    """Dense J(m): diagonal 2a m_k, superdiagonal 1, subdiagonal -b, two cyclic corners.
-    For p >= 4 the five non-zero bands are written with flat strided slices, which is
-    much cheaper than advanced indexing; for p < 4 the bands overlap and the original
-    (fancy-index, additive) construction is used."""
-    n = m.shape[0]
-    J = np.zeros((n, p, p))
-    if p >= 4:
-        F = J.reshape(n, p*p)
-        F[:, ::p+1] = 2.0*AFL*m            # (k,k)
-        F[:, 1::p+1] = 1.0                 # (k,k+1)
-        F[:, p::p+1] = -BFL                # (k,k-1)
-        F[:, (p-1)*p] = 1.0                # (p-1,0)
-        F[:, p-1] = -BFL                   # (0,p-1)
-    else:
-        J[:, idx, idx] = 2.0*AFL*m
-        J[:, idx, ip] += 1.0
-        J[:, idx, im] += -BFL
-    return J
 
 
 def krawczyk_step(lo, hi, signs, chunk=8000, nsteps=NSTEPS, margin=MARGIN):
     M, p = lo.shape
     if M == 0: return lo, hi, signs
-    idx = np.arange(p); ip = (idx+1) % p; im = (idx-1) % p
+    ip = (np.arange(p)+1) % p; im = (np.arange(p)-1) % p
     out_lo = np.empty((M, p)); out_hi = np.empty((M, p)); out_s = np.empty((M, p), np.int8)
     pos = 0
     for s0 in range(0, M, chunk):
@@ -294,28 +473,55 @@ def krawczyk_step(lo, hi, signs, chunk=8000, nsteps=NSTEPS, margin=MARGIN):
         m = 0.5*(cl+ch)
         r = m - cl
         np.maximum(r, ch-m, out=r); r *= _C52p     # >= max(m-cl, ch-m), outward
-        J = _build_J(m, p, idx, ip, im)
-        try:
-            C = np.linalg.inv(J)
-        except np.linalg.LinAlgError:
-            out_lo[pos:pos+n] = cl; out_hi[pos:pos+n] = ch; out_s[pos:pos+n] = cs
-            pos += n; continue
-        del J
-        good = np.all(np.isfinite(C), axis=(1, 2))
+        # ---- C = J^{-1} without a p x p factorisation: pivoted tridiagonal LU for
+        #      Tinv, exact 2x2 Woodbury for the two cyclic corners, and the
+        #      elementwise majorant |C| <= |Tinv| + |a0||b0|^T + |a1||b1|^T for the
+        #      |C| product (Sound: a wider enclosure, never a narrower one.)
+        Ti = tinv_pnp(m)                        # (p,n,p) dense T^{-1}, corners removed
+        a0, a1, b0, b1, det, rel = wd(Ti)       # Woodbury data + 2x2 conditioning
+        Ti = to_npn(Ti)                         # contiguous (n,p,p) = Tinv
+        aTi = np.abs(Ti)
+        a0T = a0.T.copy(); a1T = a1.T.copy()    # (n,p): a0T[:,k] = a0[k,:]
+        aa0T = np.abs(a0T); aa1T = np.abs(a1T)
+        ab0 = np.abs(b0); ab1 = np.abs(b1)
+        # the only failure modes left: a non-finite factor (T singular) or a
+        # near-singular 2x2 Woodbury system.  Both keep the box unchanged (widen).
+        good = (np.isfinite(Ti).all(axis=(1, 2)) & np.isfinite(det)
+                & np.isfinite(a0T).all(axis=1) & np.isfinite(a1T).all(axis=1)
+                & np.isfinite(b0).all(axis=1) & np.isfinite(b1).all(axis=1)
+                & (rel > 1e-14))
         if not good.all():
             ng = ~good; k = int(ng.sum())
             out_lo[pos:pos+k] = cl[ng]; out_hi[pos:pos+k] = ch[ng]; out_s[pos:pos+k] = cs[ng]
             pos += k
-            cl = cl[good]; ch = ch[good]; cs = cs[good]; C = C[good]; n = len(cl)
+            cl = cl[good]; ch = ch[good]; cs = cs[good]; n = len(cl)
             if n == 0: continue
+            Ti = Ti[good]; aTi = aTi[good]
+            a0T = a0T[good]; a1T = a1T[good]; b0 = b0[good]; b1 = b1[good]
+            aa0T = aa0T[good]; aa1T = aa1T[good]; ab0 = ab0[good]; ab1 = ab1[good]
             m = 0.5*(cl+ch)
             r = m - cl
             np.maximum(r, ch-m, out=r); r *= _C52p
-        absC = np.abs(C)
+        if EXACT_ABS:
+            # TEST MODE ONLY (set fixfast_wood.EXACT_ABS = True): fold the Woodbury
+            # correction into a dense C, use the exact |C| and switch the rank-2
+            # terms off, so that the operator is algebraically identical to
+            # fixfast.py's (which is what makes the node counts comparable).
+            cm = np.empty((n, p))
+            for k in range(p):
+                np.multiply(b0, a0T[:, k, None], out=cm)
+                cm += a1T[:, k, None]*b1
+                Ti[:, k, :] -= cm
+            aTi = np.abs(Ti)
+            a0T = a0T*0.0; a1T = a1T*0.0; b0 = b0*0.0; b1 = b1*0.0
+            aa0T = a0T; aa1T = a1T; ab0 = b0; ab1 = b1
         # Every remaining error is proportional to ||C||_inf: the backward error of the computed
         # inverse (<= GAMMA_C*p*||C||, standard for LU with partial pivoting), the rounding of F(m)
         # and the parameter discrepancy |7/5 - float(1.4)| ~ 8.9e-17 (PAR_ABS).
-        rc = absC.sum(axis=2).max(axis=1)
+        # rc is ||C||_inf of the majorant (row sums of |Tinv| plus the rank-2 terms); the
+        # Woodbury C is bounded by that majorant entrywise, so rc is an over-estimate.
+        rc = (aTi.sum(axis=2) + aa0T*ab0.sum(axis=1)[:, None]
+              + aa1T*ab1.sum(axis=1)[:, None]).max(axis=1)
         e_inv = GAMMA_C*p*rc
         e_abs = rc*PAR_ABS
         m0 = m.copy()
@@ -331,8 +537,18 @@ def krawczyk_step(lo, hi, signs, chunk=8000, nsteps=NSTEPS, margin=MARGIN):
             X2[:, :, 1] = W
             np.abs(m - m0, out=tmp); tmp *= _TWOA_UP; tmp *= r
             X2[:, :, 2] = tmp
-            T1 = np.matmul(C, X1)
-            T2 = np.matmul(absC, X2)
+            # C @ X1, exactly: matmul(Tinv,X1) - a0 (b0^T X1) - a1 (b1^T X1)
+            T1 = np.matmul(Ti, X1)
+            c0 = np.einsum('nj,njk->nk', b0, X1)
+            c1 = np.einsum('nj,njk->nk', b1, X1)
+            T1 -= a0T[:, :, None]*c0[:, None, :]
+            T1 -= a1T[:, :, None]*c1[:, None, :]
+            # |C| @ X2, upper bound: matmul(|Tinv|,X2) + |a0| (|b0|^T X2) + |a1| (|b1|^T X2)
+            T2 = np.matmul(aTi, X2)
+            d0 = np.einsum('nj,njk->nk', ab0, X2)
+            d1 = np.einsum('nj,njk->nk', ab1, X2)
+            T2 += aa0T[:, :, None]*d0[:, None, :]
+            T2 += aa1T[:, :, None]*d1[:, None, :]
             CF = T1[:, :, 0]; Cw = T1[:, :, 1]
             absCF = T2[:, :, 0]; Aw = T2[:, :, 1]; q = T2[:, :, 2]
             maxsum = (Cw + Aw)*0.5
@@ -348,7 +564,10 @@ def krawczyk_step(lo, hi, signs, chunk=8000, nsteps=NSTEPS, margin=MARGIN):
             alive = np.all(nlo <= nhi, axis=1)
             if not alive.all():
                 cl = cl[alive]; ch = ch[alive]; cs = cs[alive]; nlo = nlo[alive]; nhi = nhi[alive]
-                C = C[alive]; absC = absC[alive]; m = m[alive]; r = r[alive]; m0 = m0[alive]
+                Ti = Ti[alive]; aTi = aTi[alive]
+                a0T = a0T[alive]; a1T = a1T[alive]; b0 = b0[alive]; b1 = b1[alive]
+                aa0T = aa0T[alive]; aa1T = aa1T[alive]; ab0 = ab0[alive]; ab1 = ab1[alive]
+                m = m[alive]; r = r[alive]; m0 = m0[alive]
                 rc = rc[alive]; e_inv = e_inv[alive]; e_abs = e_abs[alive]
                 n = len(cl)
                 if n == 0: break
@@ -444,18 +663,31 @@ def _ext_table(valid_set):
     return E
 
 
-def necklace_codes(p, valid_set, valid_pref, L0=18):
-    """Every canonical cyclic sign word of length p as a uint64 code (bit k = word[k]).
+def necklace_codes(p, valid_set, valid_pref, L0=18, chunk=20000):
+    """Generator over the canonical cyclic sign words of length p, as uint64 codes
+    (bit k = word[k]).
+
+    It yields *lists* of up to `chunk` codes, in the order the FKM recursion produces
+    them.  The order does not matter -- every necklace is an independent box and
+    make_boxes_codes/resolve work per batch -- and the set is exactly what the old
+    sorted list contained (no duplicates are produced; checked for p<=40).
+
+    The chunking is the point: the old version materialised every code in one sorted
+    list, which at p = 40 is 20 314 291 python ints = 996 MB, i.e. the single largest
+    object of the whole program and the reason N_MAX=40 did not look like it would fit
+    in a 2 GB sandbox.  Streaming holds O(chunk) codes (0.6 MB at 20000).  The sort
+    went with it (it was only defensive; there are no duplicates).
+
     Only the *linear* windows are checked here; the wrapping windows are checked
     (vectorised, with the identical membership test) in make_boxes_codes, which lets
     the whole loop below run without any per-necklace window scan."""
-    out = []
-    ap = out.append
     mask = (1 << L0) - 1
+    buf = []
     a = [0]*(p+1)
     a[1] = 0
     if p < L0:
         def gen_s(t, pp, code, bits):
+            nonlocal buf
             if t > p:
                 if p % pp == 0:
                     ext = a[1:p+1]
@@ -468,45 +700,61 @@ def necklace_codes(p, valid_set, valid_pref, L0=18):
                         w = ((w << 1) | ext[i % p]) & mask
                         ok = w in valid_set
                         i += 1
-                    if ok: ap(code)
+                    if ok:
+                        buf.append(code)
+                        if len(buf) >= chunk:
+                            yield buf
+                            buf = []
                 return
             s = a[t-pp]
             nb = (bits << 1) | s
             if nb in valid_pref[t]:
-                a[t] = s; gen_s(t+1, pp, code | (s << (t-1)), nb)
+                a[t] = s
+                yield from gen_s(t+1, pp, code | (s << (t-1)), nb)
             if s == 0:
                 nb = (bits << 1) | 1
                 if nb in valid_pref[t]:
-                    a[t] = 1; gen_s(t+1, t, code | (1 << (t-1)), nb)
-        gen_s(2, 1, 0, 0)
+                    a[t] = 1
+                    yield from gen_s(t+1, t, code | (1 << (t-1)), nb)
+        yield from gen_s(2, 1, 0, 0)
         a[1] = 1
-        gen_s(2, 1, 1, 1)    # the all-ones word: no rotation of it starts with 0
-        out.sort()
-        return out
+        yield from gen_s(2, 1, 1, 1)    # the all-ones word: no rotation of it starts with 0
+        if buf:
+            yield buf
+        return
     E = _EXT if _EXT is not None else _ext_table(valid_set)
     def gen(t, pp, bits, code):
+        nonlocal buf
         if t > p:
-            if p % pp == 0: ap(code)
+            if p % pp == 0:
+                buf.append(code)
+                if len(buf) >= chunk:
+                    yield buf
+                    buf = []
             return
         s = a[t-pp]
         nb = ((bits << 1) | s) & mask
         if (nb in valid_pref[t]) if t < L0 else E[nb]:
-            a[t] = s; gen(t+1, pp, nb, code | (s << (t-1)))
+            a[t] = s
+            yield from gen(t+1, pp, nb, code | (s << (t-1)))
         if s == 0:
             nb = ((bits << 1) | 1) & mask
             if (nb in valid_pref[t]) if t < L0 else E[nb]:
-                a[t] = 1; gen(t+1, t, nb, code | (1 << (t-1)))
-    gen(2, 1, 0, 0)
+                a[t] = 1
+                yield from gen(t+1, t, nb, code | (1 << (t-1)))
+    yield from gen(2, 1, 0, 0)
     a[1] = 1
-    gen(2, 1, 1, 1)          # the all-ones word
-    out.sort()
-    return out
+    yield from gen(2, 1, 1, 1)          # the all-ones word
+    if buf:
+        yield buf
 
 
 def necklaces(p, valid_set, valid_pref, wl, wh, L0=None):
     """Compatibility wrapper yielding sign tuples (used by test_orbits.py)."""
-    for c in necklace_codes(p, valid_set, valid_pref, L0 if L0 is not None else globals()['L0']):
-        yield tuple((c >> j) & 1 for j in range(p))
+    for part in necklace_codes(p, valid_set, valid_pref,
+                               L0 if L0 is not None else globals()['L0']):
+        for c in part:
+            yield tuple((c >> j) & 1 for j in range(p))
 
 
 def resolve(signs, lo, hi, bound_hi, maxdepth=45, it0=3, itd=4, nkraw=2, usekraw=True):
@@ -560,17 +808,11 @@ def run(nmax, verbose=True, batchsize=20000):
     for p in range(1, nmax+1):
         tp = time.time()
         bound = bound_for(p)
-        p_neck = 0; p_nodes = 0; batch = []
-        for c in necklace_codes(p, valid_set, valid_pref, L0):
-            batch.append(c)
-            if len(batch) >= batchsize:
-                S, lo, hi = make_boxes_codes(np.array(batch, np.uint64), p)
-                ok, nodes = resolve(S, lo, hi, bound, it0=3, itd=4)
-                if not ok:
-                    print("FAIL at p", p, file=sys.stderr, flush=True); return None
-                p_neck += len(S); p_nodes += nodes; batch = []
-        if batch:
-            S, lo, hi = make_boxes_codes(np.array(batch, np.uint64), p)
+        p_neck = 0; p_nodes = 0
+        # necklace_codes streams chunks of exactly `batchsize` codes, so the batch
+        # handed to make_boxes_codes is the same 20000-code batch as before.
+        for part in necklace_codes(p, valid_set, valid_pref, L0, batchsize):
+            S, lo, hi = make_boxes_codes(np.array(part, np.uint64), p)
             ok, nodes = resolve(S, lo, hi, bound, it0=3, itd=4)
             if not ok:
                 print("FAIL at p", p, file=sys.stderr, flush=True); return None
