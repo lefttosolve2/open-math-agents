@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_441336
-import Mathlib
 
 open OMA.S_mo_441336
 
@@ -21,24 +20,6 @@ private lemma hasDerivAt_toLp_prod {E F : Type*}
     ContinuousLinearMap.hasFDerivAt _
   simpa [Function.comp_def, WithLp.prodContinuousLinearEquiv_symm_apply] using
     hL.comp_hasDerivAt t (hg.prodMk hh)
-
-private lemma norm_toLp_prod_zero_right {E F : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-    [NormedAddCommGroup F] [InnerProductSpace ℝ F] (x : E) :
-    ‖(WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F))‖ = ‖x‖ := by
-  have hsq : ‖(WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F))‖ ^ 2 = ‖x‖ ^ 2 := by
-    rw [WithLp.prod_norm_sq_eq_of_L2]
-    simp
-  nlinarith [norm_nonneg (WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F)), norm_nonneg x]
-
-private lemma norm_toLp_prod_zero_right_complex {E F : Type*}
-    [NormedAddCommGroup E] [InnerProductSpace ℂ E]
-    [NormedAddCommGroup F] [InnerProductSpace ℂ F] (x : E) :
-    ‖(WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F))‖ = ‖x‖ := by
-  have hsq : ‖(WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F))‖ ^ 2 = ‖x‖ ^ 2 := by
-    rw [WithLp.prod_norm_sq_eq_of_L2]
-    simp
-  nlinarith [norm_nonneg (WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F)), norm_nonneg x]
 
 private lemma realNormalSection_derivs {d : ℕ}
     {f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin d)}
@@ -255,7 +236,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_441336.main := by
       rw [hd1, hd2]
       have hnv : ‖(WithLp.toLp 2 (unitDir θ, (0 : EuclideanSpace ℝ (Fin d))) :
           WithLp 2 (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin d)))‖ = 1 := by
-        rw [norm_toLp_prod_zero_right, norm_unitDir]
+        simp [WithLp.prod_norm_eq_of_L2, norm_unitDir]
       have hinner : inner ℝ
           (WithLp.toLp 2 ((0 : EuclideanSpace ℝ (Fin 2)), B (unitDir θ) (unitDir θ)) :
             WithLp 2 (EuclideanSpace ℝ (Fin 2) × EuclideanSpace ℝ (Fin d)))
@@ -299,7 +280,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_441336.main := by
     have hnw : ‖w‖ = 1 := Complex.norm_exp_ofReal_mul_I θ
     have hnv : ‖(WithLp.toLp 2 (w, (0 : EuclideanSpace ℂ (Fin d))) :
         WithLp 2 (ℂ × EuclideanSpace ℂ (Fin d)))‖ = 1 := by
-      rw [norm_toLp_prod_zero_right_complex, hnw]
+      simp [WithLp.prod_norm_eq_of_L2, hnw]
     have hinner : inner ℂ
         (WithLp.toLp 2 ((0 : ℂ), (w * w) • iteratedDeriv 2 f 0) :
           WithLp 2 (ℂ × EuclideanSpace ℂ (Fin d)))
