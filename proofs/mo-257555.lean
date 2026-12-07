@@ -1,937 +1,368 @@
 import OMAStatements.S_mo_257555
 
-namespace OMA_mo_257555
-
-open Finset Polynomial
+section
+open Finset Polynomial OMA.S_mo_257555
 open scoped BigOperators
-open OMA.S_mo_257555
 
--- ============================================================================
--- Step 1: Minimal-period decomposition: ∑_{d | m} primitiveWords k (d - 1) = (k * k) ^ m
--- ============================================================================
-
-private def isPeriod {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) (d : ℕ) : Prop :=
+private def isP {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) (d : ℕ) : Prop :=
   ∀ i : Fin m, w ⟨(i.val + d) % m, Nat.mod_lt _ hm⟩ = w i
 
-private lemma isPeriod_self {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) :
-    isPeriod hm w m := by
-  intro i
-  have h : (i.val + m) % m = i.val := by
-    rw [Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
-  congr 1
-  exact Fin.ext h
+private lemma isP_self {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) : isP hm w m := fun i =>
+  congrArg w (Fin.ext (by dsimp only; rw [Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]))
 
-private lemma isPeriod_mul {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A)
-    {d : ℕ} (hd : isPeriod hm w d) (q : ℕ) :
-    isPeriod hm w (q * d) := by
+private lemma isP_mul {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) {d : ℕ} (hd : isP hm w d) (q : ℕ) :
+    isP hm w (q * d) := by
   induction q with
-  | zero =>
-    intro i
-    simp only [zero_mul, add_zero]
-    congr 1
-    exact Fin.ext (Nat.mod_eq_of_lt i.isLt)
+  | zero => intro i; exact congrArg w (Fin.ext (by simp [Nat.mod_eq_of_lt i.isLt]))
   | succ q ih =>
     intro i
-    have h1 : (i.val + (q + 1) * d) % m = ((i.val + q * d) % m + d) % m := by
-      rw [Nat.add_mul, one_mul, ← add_assoc, Nat.mod_add_mod]
-    have hstep := hd ⟨(i.val + q * d) % m, Nat.mod_lt _ hm⟩
-    have hih := ih i
-    calc w ⟨(i.val + (q + 1) * d) % m, Nat.mod_lt _ hm⟩
-        = w ⟨((i.val + q * d) % m + d) % m, Nat.mod_lt _ hm⟩ := by congr 1; exact Fin.ext h1
-      _ = w ⟨(i.val + q * d) % m, Nat.mod_lt _ hm⟩ := hstep
-      _ = w i := hih
+    have h1 : (i.val + (q + 1) * d) % m = ((i.val + q * d) % m + d) % m := by rw [Nat.add_mul, one_mul, ← add_assoc, Nat.mod_add_mod]
+    exact (congrArg w (Fin.ext h1)).trans ((hd ⟨(i.val + q * d) % m, Nat.mod_lt _ hm⟩).trans (ih i))
 
-private lemma isPeriod_mod {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A)
-    {d : ℕ} (hd : isPeriod hm w d) :
-    isPeriod hm w (m % d) := by
-  intro i
-  have hdiv : m = d * (m / d) + m % d := (Nat.div_add_mod m d).symm
-  have hq := isPeriod_mul hm w hd (m / d)
-  have h1 : (i.val + m % d + (m / d) * d) % m = i.val := by
-    have heq : i.val + m % d + (m / d) * d = i.val + m := by
-      rw [add_assoc, add_comm (m % d), mul_comm (m / d) d, ← hdiv]
-    rw [heq, Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
-  have hstep := hq ⟨(i.val + m % d) % m, Nat.mod_lt _ hm⟩
-  have h2 : ((i.val + m % d) % m + (m / d) * d) % m = (i.val + m % d + (m / d) * d) % m := by
-    rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
-  calc w ⟨(i.val + m % d) % m, Nat.mod_lt _ hm⟩
-      = w ⟨((i.val + m % d) % m + (m / d) * d) % m, Nat.mod_lt _ hm⟩ := hstep.symm
-    _ = w ⟨(i.val + m % d + (m / d) * d) % m, Nat.mod_lt _ hm⟩ := by congr 1; exact Fin.ext h2
-    _ = w i := by congr 1; exact Fin.ext h1
+private lemma isP_mod_eq {A : Type*} {m d : ℕ} (hm : 0 < m) (hd : 0 < d) (hdvd : d ∣ m) (w : Fin m → A)
+    (hper : isP hm w d) (i : Fin m) : w ⟨i.val % d, lt_of_lt_of_le (Nat.mod_lt _ hd) (Nat.le_of_dvd hm hdvd)⟩ = w i := by
+  have h := isP_mul hm w hper (i.val / d) ⟨i.val % d, lt_of_lt_of_le (Nat.mod_lt _ hd) (Nat.le_of_dvd hm hdvd)⟩
+  have heq : (i.val % d + i.val / d * d) % m = i.val := by rw [add_comm, mul_comm, Nat.div_add_mod, Nat.mod_eq_of_lt i.isLt]
+  have h' : (⟨(i.val % d + i.val / d * d) % m, Nat.mod_lt _ hm⟩ : Fin m) = i := Fin.ext heq
+  rw [h'] at h; exact h.symm
 
-private noncomputable def minPeriod {A : Type*} {m : ℕ} (hm : 0 < m)
-    (w : Fin m → A) : ℕ := by
+private noncomputable def minP {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) : ℕ := by
+  classical exact Nat.find (⟨m, hm, isP_self hm w⟩ : ∃ d, 0 < d ∧ isP hm w d)
+
+private lemma minP_pos {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) : 0 < minP hm w := by
+  classical exact (Nat.find_spec (⟨m, hm, isP_self hm w⟩ : ∃ d, 0 < d ∧ isP hm w d)).1
+
+private lemma minP_isP {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) : isP hm w (minP hm w) := by
+  classical exact (Nat.find_spec (⟨m, hm, isP_self hm w⟩ : ∃ d, 0 < d ∧ isP hm w d)).2
+
+private lemma minP_le {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) {d : ℕ} (hd0 : 0 < d) (hd : isP hm w d) : minP hm w ≤ d := by
+  classical exact Nat.find_min' (⟨m, hm, isP_self hm w⟩ : ∃ d, 0 < d ∧ isP hm w d) ⟨hd0, hd⟩
+
+private lemma minP_dvd {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) : minP hm w ∣ m := by
+  rw [Nat.dvd_iff_mod_eq_zero]; by_contra hne
+  have hper : isP hm w (m % minP hm w) := fun i => by
+    have hq := isP_mul hm w (minP_isP hm w) (m / minP hm w) ⟨(i.val + m % minP hm w) % m, Nat.mod_lt _ hm⟩
+    have h1 : (i.val + m % minP hm w + m / minP hm w * minP hm w) % m = i.val := by
+      rw [show i.val + m % minP hm w + m / minP hm w * minP hm w = i.val + m by
+        rw [add_assoc, add_comm (m % _), mul_comm (m / _), Nat.div_add_mod], Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
+    have h2 : ((i.val + m % minP hm w) % m + m / minP hm w * minP hm w) % m = (i.val + m % minP hm w + m / minP hm w * minP hm w) % m := by
+      rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
+    have h1' : (⟨((i.val + m % minP hm w) % m + m / minP hm w * minP hm w) % m, Nat.mod_lt _ hm⟩ : Fin m) = i := Fin.ext (h2.trans h1)
+    exact hq.symm.trans (congrArg w h1')
+  have := minP_le hm w (Nat.pos_of_ne_zero hne) hper; have := Nat.mod_lt m (minP_pos hm w); omega
+
+private lemma sum_div_prim (k m : ℕ) (hm : 0 < m) : ∑ d ∈ m.divisors, primitiveWords k (d - 1) = (k * k) ^ m := by
   classical
-  exact Nat.find (⟨m, hm, isPeriod_self hm w⟩ : ∃ d, 0 < d ∧ isPeriod hm w d)
-
-private lemma minPeriod_pos {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) :
-    0 < minPeriod hm w := by
-  classical
-  exact (Nat.find_spec (⟨m, hm, isPeriod_self hm w⟩ : ∃ d, 0 < d ∧ isPeriod hm w d)).1
-
-private lemma minPeriod_isPeriod {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) :
-    isPeriod hm w (minPeriod hm w) := by
-  classical
-  exact (Nat.find_spec (⟨m, hm, isPeriod_self hm w⟩ : ∃ d, 0 < d ∧ isPeriod hm w d)).2
-
-private lemma minPeriod_le {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A)
-    {d : ℕ} (hd0 : 0 < d) (hd : isPeriod hm w d) :
-    minPeriod hm w ≤ d := by
-  classical
-  exact Nat.find_min' (⟨m, hm, isPeriod_self hm w⟩ : ∃ d, 0 < d ∧ isPeriod hm w d) ⟨hd0, hd⟩
-
-private lemma minPeriod_dvd {A : Type*} {m : ℕ} (hm : 0 < m) (w : Fin m → A) :
-    minPeriod hm w ∣ m := by
-  rw [Nat.dvd_iff_mod_eq_zero]
-  by_contra hne
-  have hpos : 0 < m % minPeriod hm w := Nat.pos_of_ne_zero hne
-  have hper : isPeriod hm w (m % minPeriod hm w) := isPeriod_mod hm w (minPeriod_isPeriod hm w)
-  have hle := minPeriod_le hm w hpos hper
-  have hlt := Nat.mod_lt m (minPeriod_pos hm w)
-  omega
-
-private lemma isPeriod_mod_eq {A : Type*} {m d : ℕ} (hm : 0 < m) (hd : 0 < d) (hdvd : d ∣ m)
-    (w : Fin m → A) (hper : isPeriod hm w d) (i : Fin m) :
-    w ⟨i.val % d, lt_of_lt_of_le (Nat.mod_lt _ hd) (Nat.le_of_dvd hm hdvd)⟩ = w i := by
-  have hq := isPeriod_mul hm w hper (i.val / d)
-  have h := hq ⟨i.val % d, lt_of_lt_of_le (Nat.mod_lt _ hd) (Nat.le_of_dvd hm hdvd)⟩
-  have heq : (i.val % d + i.val / d * d) % m = i.val := by
-    have hdiv : i.val % d + i.val / d * d = i.val := by
-      rw [add_comm, mul_comm]; exact Nat.div_add_mod i.val d
-    rw [hdiv, Nat.mod_eq_of_lt i.isLt]
-  have hfin : (⟨(i.val % d + i.val / d * d) % m, Nat.mod_lt _ hm⟩ : Fin m) = i := Fin.ext heq
-  rw [hfin] at h
-  exact h.symm
-
-private lemma card_minPeriod_eq (k m d : ℕ) (hm : 0 < m) (hd : 0 < d) (hdvd : d ∣ m) :
-    (Finset.univ.filter fun w : Fin m → Fin k × Fin k => minPeriod hm w = d).card =
-      primitiveWords k (d - 1) := by
+  have hcard : (univ : Finset (Fin m → Fin k × Fin k)).card = (k * k) ^ m := by simp [Fintype.card_prod, Fintype.card_fin]
+  rw [← hcard, show (univ : Finset (Fin m → Fin k × Fin k)).card =
+      ∑ d ∈ m.divisors, (univ.filter fun w : Fin m → Fin k × Fin k => minP hm w = d).card by
+    rw [← card_biUnion fun d1 _ d2 _ hne => disjoint_left.2 fun w h1 h2 => by simp at h1 h2; exact hne (h1.symm.trans h2)]
+    congr 1; ext w; simp only [mem_univ, mem_biUnion, mem_filter, true_and, true_iff]
+    exact ⟨minP hm w, Nat.mem_divisors.2 ⟨minP_dvd hm w, hm.ne'⟩, rfl⟩]
+  refine sum_congr rfl fun d hd => ?_
+  have hdvd := (Nat.mem_divisors.1 hd).1
+  have hd0 := Nat.pos_of_dvd_of_pos hdvd hm
   cases d with
   | zero => omega
   | succ d' =>
-  simp only [Nat.add_sub_cancel]
-  unfold primitiveWords
-  refine Finset.card_bij
-    (fun (w : Fin m → Fin k × Fin k) _ => fun i : Fin (d' + 1) =>
-      w ⟨i.val, lt_of_lt_of_le i.isLt (Nat.le_of_dvd hm hdvd)⟩)
-    ?_ ?_ ?_
-  · intro w hw
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-    intro s hs0
-    by_contra hall
-    push Not at hall
-    have hspos : 0 < s.val := by
-      rcases Nat.eq_zero_or_pos s.val with h0 | hp
-      · exfalso; exact hs0 (Fin.ext h0)
-      · exact hp
-    have hper_d : isPeriod hm w (d' + 1) := by rw [← hw]; exact minPeriod_isPeriod hm w
-    have hper_s : isPeriod hm w s.val := by
-      intro i
-      let r : Fin (d' + 1) := ⟨i.val % (d' + 1), Nat.mod_lt _ (Nat.succ_pos d')⟩
-      have h1 := isPeriod_mod_eq hm (Nat.succ_pos d') hdvd w hper_d i
-      have h2 := isPeriod_mod_eq hm (Nat.succ_pos d') hdvd w hper_d
-        ⟨(i.val + s.val) % m, Nat.mod_lt _ hm⟩
-      have hmod : ((i.val + s.val) % m) % (d' + 1) = (i.val % (d' + 1) + s.val) % (d' + 1) := by
-        rw [Nat.mod_mod_of_dvd _ hdvd, ← Nat.mod_add_mod]
-      have hrs : (r + s).val = (i.val % (d' + 1) + s.val) % (d' + 1) := rfl
-      have h3 := hall r
-      have hfin : (⟨((i.val + s.val) % m) % (d' + 1),
-          lt_of_lt_of_le (Nat.mod_lt _ (Nat.succ_pos d')) (Nat.le_of_dvd hm hdvd)⟩ : Fin m) =
-          ⟨(r + s).val, lt_of_lt_of_le (r + s).isLt (Nat.le_of_dvd hm hdvd)⟩ := by
-        exact Fin.ext (hmod.trans hrs.symm)
-      rw [← h2, hfin, h3, h1]
-    have hle := minPeriod_le hm w hspos hper_s
-    have hlt := s.isLt
-    omega
-  · intro w1 hw1 w2 hw2 heq
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw1 hw2
-    have hp1 : isPeriod hm w1 (d' + 1) := by rw [← hw1]; exact minPeriod_isPeriod hm w1
-    have hp2 : isPeriod hm w2 (d' + 1) := by rw [← hw2]; exact minPeriod_isPeriod hm w2
-    funext i
-    have h1 := isPeriod_mod_eq hm (Nat.succ_pos d') hdvd w1 hp1 i
-    have h2 := isPeriod_mod_eq hm (Nat.succ_pos d') hdvd w2 hp2 i
-    have h3 := congrFun heq ⟨i.val % (d' + 1), Nat.mod_lt _ (Nat.succ_pos d')⟩
-    rw [← h1, ← h2]
-    exact h3
-  · intro u hu
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu
-    let w : Fin m → Fin k × Fin k := fun i => u ⟨i.val % (d' + 1), Nat.mod_lt _ (Nat.succ_pos d')⟩
-    refine ⟨w, ?_, ?_⟩
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      have hper_d : isPeriod hm w (d' + 1) := by
-        intro i
-        dsimp only [w]
-        congr 1
-        refine Fin.ext ?_
-        dsimp only
-        rw [Nat.mod_mod_of_dvd _ hdvd, Nat.add_mod_right]
-      have hle : minPeriod hm w ≤ d' + 1 := minPeriod_le hm w (Nat.succ_pos d') hper_d
+    simp only [Nat.add_sub_cancel]; unfold primitiveWords
+    symm
+    refine card_bij (fun (w : Fin m → Fin k × Fin k) _ => fun i : Fin (d' + 1) => w ⟨i.val, lt_of_lt_of_le i.isLt (Nat.le_of_dvd hm hdvd)⟩) ?_ ?_ ?_
+    · intro w hw; simp only [mem_filter, mem_univ, true_and] at hw ⊢
+      intro s hs0; by_contra hall; push Not at hall
+      have hspos : 0 < s.val := Nat.pos_of_ne_zero fun h0 => hs0 (Fin.ext h0)
+      have hpd : isP hm w (d' + 1) := hw ▸ minP_isP hm w
+      have hps : isP hm w s.val := fun i => by
+        let r : Fin (d' + 1) := ⟨i.val % (d' + 1), Nat.mod_lt _ (Nat.succ_pos d')⟩
+        have h1 := isP_mod_eq hm (Nat.succ_pos d') hdvd w hpd i
+        have h2 := isP_mod_eq hm (Nat.succ_pos d') hdvd w hpd ⟨(i.val + s.val) % m, Nat.mod_lt _ hm⟩
+        have hf : (⟨((i.val + s.val) % m) % (d' + 1), lt_of_lt_of_le (Nat.mod_lt _ (Nat.succ_pos d')) (Nat.le_of_dvd hm hdvd)⟩ : Fin m) =
+            ⟨(r + s).val, lt_of_lt_of_le (r + s).isLt (Nat.le_of_dvd hm hdvd)⟩ :=
+          Fin.ext (by dsimp only; rw [Nat.mod_mod_of_dvd _ hdvd, ← Nat.mod_add_mod]; rfl)
+        rw [← h2, hf, hall r, h1]
+      have := minP_le hm w hspos hps; have := s.isLt; omega
+    · intro w1 hw1 w2 hw2 heq; simp only [mem_filter, mem_univ, true_and] at hw1 hw2; funext i
+      rw [← isP_mod_eq hm (by omega : 0 < d' + 1) hdvd w1 (hw1 ▸ minP_isP hm w1) i,
+        ← isP_mod_eq hm (by omega : 0 < d' + 1) hdvd w2 (hw2 ▸ minP_isP hm w2) i]
+      exact congrFun heq ⟨i.val % (d' + 1), Nat.mod_lt _ (Nat.succ_pos d')⟩
+    · intro u hu; simp only [mem_filter, mem_univ, true_and] at hu
+      let w : Fin m → Fin k × Fin k := fun i => u ⟨i.val % (d' + 1), Nat.mod_lt _ (Nat.succ_pos d')⟩
+      refine ⟨w, mem_filter.2 ⟨mem_univ _, ?_⟩, funext fun i => congrArg u (Fin.ext (Nat.mod_eq_of_lt i.isLt))⟩
+      have hpd : isP hm w (d' + 1) := fun i => congrArg u (Fin.ext (by dsimp only; rw [Nat.mod_mod_of_dvd _ hdvd, Nat.add_mod_right]))
+      have hle := minP_le hm w (Nat.succ_pos d') hpd
       by_contra hne
-      have hlt : minPeriod hm w < d' + 1 := lt_of_le_of_ne hle hne
-      let s : Fin (d' + 1) := ⟨minPeriod hm w, hlt⟩
-      have hs0 : s ≠ 0 := by
-        intro hs
-        have hv : minPeriod hm w = 0 := congrArg Fin.val hs
-        have hp := minPeriod_pos hm w
-        omega
-      obtain ⟨i, hi⟩ := hu s hs0
-      have hper := minPeriod_isPeriod hm w
-        ⟨i.val, lt_of_lt_of_le i.isLt (Nat.le_of_dvd hm hdvd)⟩
+      let s : Fin (d' + 1) := ⟨minP hm w, lt_of_le_of_ne hle hne⟩
+      obtain ⟨i, hi⟩ := hu s fun hs => by have h0 : minP hm w = 0 := (by simpa [s] using congrArg Fin.val hs); have := minP_pos hm w; omega
+      have hper := minP_isP hm w ⟨i.val, lt_of_lt_of_le i.isLt (Nat.le_of_dvd hm hdvd)⟩
       dsimp only [w] at hper
-      have h1 : (i.val + minPeriod hm w) % m % (d' + 1) = (i + s).val := by
-        rw [Nat.mod_mod_of_dvd _ hdvd]; rfl
-      have h2 : i.val % (d' + 1) = i.val := Nat.mod_eq_of_lt i.isLt
-      have hf1 : (⟨(i.val + minPeriod hm w) % m % (d' + 1), Nat.mod_lt _ (Nat.succ_pos d')⟩ : Fin (d' + 1)) = i + s :=
-        Fin.ext h1
-      have hf2 : (⟨i.val % (d' + 1), Nat.mod_lt _ (Nat.succ_pos d')⟩ : Fin (d' + 1)) = i :=
-        Fin.ext h2
-      rw [hf1, hf2] at hper
+      rw [show (⟨(i.val + minP hm w) % m % (d' + 1), Nat.mod_lt _ (Nat.succ_pos d')⟩ : Fin (d' + 1)) = i + s from
+        Fin.ext (by dsimp only; rw [Nat.mod_mod_of_dvd _ hdvd]; rfl),
+        show (⟨i.val % (d' + 1), Nat.mod_lt _ (Nat.succ_pos d')⟩ : Fin (d' + 1)) = i from Fin.ext (Nat.mod_eq_of_lt i.isLt)] at hper
       exact hi hper
-    · funext i
-      dsimp only [w]
-      congr 1
-      exact Fin.ext (Nat.mod_eq_of_lt i.isLt)
 
-private lemma sum_divisors_primitiveWords (k m : ℕ) (hm : 0 < m) :
-    ∑ d ∈ m.divisors, primitiveWords k (d - 1) = (k * k) ^ m := by
-  have hcard :
-      (Finset.univ : Finset (Fin m → Fin k × Fin k)).card = (k * k) ^ m := by
-    simp [Fintype.card_prod, Fintype.card_fin]
-  rw [← hcard]
-  have hpart :
-      (Finset.univ : Finset (Fin m → Fin k × Fin k)).card =
-      ∑ d ∈ m.divisors, (Finset.univ.filter fun w : Fin m → Fin k × Fin k => minPeriod hm w = d).card := by
-    rw [← Finset.card_biUnion]
-    · congr 1
-      ext w
-      simp only [Finset.mem_univ, Finset.mem_biUnion, Finset.mem_filter, true_and, true_iff]
-      exact ⟨minPeriod hm w, Nat.mem_divisors.mpr ⟨minPeriod_dvd hm w, Nat.ne_of_gt hm⟩, rfl⟩
-    · intro d1 _ d2 _ hne
-      change Disjoint _ _
-      rw [Finset.disjoint_left]
-      intro w hw1 hw2
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw1 hw2
-      exact hne (hw1.symm.trans hw2)
-  rw [hpart]
-  refine Finset.sum_congr rfl fun d hd => ?_
-  have hdvd : d ∣ m := (Nat.mem_divisors.mp hd).1
-  have hdpos : 0 < d := Nat.pos_of_dvd_of_pos hdvd hm
-  exact (card_minPeriod_eq k m d hm hdpos hdvd).symm
-
--- ============================================================================
--- Step 2: Exact divisibility ((j + 1) * k) ∣ primitiveWords k j
--- ============================================================================
-
-private lemma length_dvd_primitiveWords (k j : ℕ) :
-    (j + 1) ∣ primitiveWords k j := by
+private lemma len_dvd_prim (k j : ℕ) : (j + 1) ∣ primitiveWords k j := by
   classical
   let W := Fin (j + 1) → Fin k × Fin k
-  let S : Finset W := Finset.univ.filter fun w : W =>
-    ∀ s : Fin (j + 1), s ≠ 0 → ∃ i : Fin (j + 1), w (i + s) ≠ w i
+  let S : Finset W := univ.filter fun w : W => ∀ s : Fin (j + 1), s ≠ 0 → ∃ i, w (i + s) ≠ w i
   let rot (s : Fin (j + 1)) (w : W) : W := fun i => w (i + s)
-  let orb (w : W) : Finset W := Finset.univ.image (fun s => rot s w)
-  have hrot_mem : ∀ w ∈ S, ∀ s : Fin (j + 1), rot s w ∈ S := by
-    intro w hw s
-    simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-    intro t ht
-    obtain ⟨i, hi⟩ := hw t ht
-    refine ⟨i - s, ?_⟩
-    dsimp only [rot]
-    have h1 : i - s + t + s = i + t := by abel
-    have h2 : i - s + s = i := by abel
-    rw [h1, h2]
-    exact hi
-  have horb_card : ∀ w ∈ S, (orb w).card = j + 1 := by
-    intro w hw
-    simp only [S, Finset.mem_filter, Finset.mem_univ, true_and] at hw
-    dsimp only [orb]
-    rw [Finset.card_image_of_injective]
-    · simp
-    · intro s1 s2 heq
-      by_contra hne
-      have hdiff : s1 - s2 ≠ 0 := sub_ne_zero.mpr hne
-      obtain ⟨i, hi⟩ := hw (s1 - s2) hdiff
-      have hfun := congrFun heq (i - s2)
-      dsimp only [rot] at hfun
-      have h1 : i - s2 + s1 = i + (s1 - s2) := by abel
-      have h2 : i - s2 + s2 = i := by abel
-      rw [h1, h2] at hfun
-      exact hi hfun
-  have horb_eq_or_disj : ∀ w1 w2 : W, orb w1 = orb w2 ∨ Disjoint (orb w1) (orb w2) := by
-    intro w1 w2
+  let orb (w : W) : Finset W := univ.image (fun s => rot s w)
+  have hrm : ∀ w ∈ S, ∀ s, rot s w ∈ S := fun w hw s => by
+    simp only [S, mem_filter, mem_univ, true_and] at hw ⊢; intro t ht; obtain ⟨i, hi⟩ := hw t ht
+    refine ⟨i - s, ?_⟩; dsimp only [rot]; rwa [show i - s + t + s = i + t by abel, show i - s + s = i by abel]
+  have hoc : ∀ w ∈ S, (orb w).card = j + 1 := fun w hw => by
+    simp only [S, mem_filter, mem_univ, true_and] at hw
+    rw [card_image_of_injective _ fun s1 s2 heq => by
+      by_contra hne; obtain ⟨i, hi⟩ := hw (s1 - s2) (sub_ne_zero.2 hne)
+      have hf := congrFun heq (i - s2); dsimp only [rot] at hf
+      rw [show i - s2 + s1 = i + (s1 - s2) by abel, show i - s2 + s2 = i by abel] at hf; exact hi hf]; simp
+  have hod : ∀ w1 w2 : W, orb w1 = orb w2 ∨ Disjoint (orb w1) (orb w2) := fun w1 w2 => by
     by_cases h : (orb w1 ∩ orb w2).Nonempty
-    · left
-      obtain ⟨u, hu⟩ := h
-      rw [Finset.mem_inter] at hu
-      obtain ⟨s1, _, rfl⟩ := Finset.mem_image.mp hu.1
-      obtain ⟨s2, _, hs2⟩ := Finset.mem_image.mp hu.2
-      ext v
-      simp only [orb, Finset.mem_image, Finset.mem_univ, true_and]
-      constructor
-      · rintro ⟨t, rfl⟩
-        refine ⟨t - s1 + s2, ?_⟩
-        funext i
-        have hfun := congrFun hs2 (i + (t - s1))
-        dsimp only [rot] at hfun ⊢
-        have h1 : i + (t - s1) + s2 = i + (t - s1 + s2) := by abel
-        have h2 : i + (t - s1) + s1 = i + t := by abel
-        rw [h1, h2] at hfun
-        exact hfun
-      · rintro ⟨t, rfl⟩
-        refine ⟨t - s2 + s1, ?_⟩
-        funext i
-        have hfun := congrFun hs2 (i + (t - s2))
-        dsimp only [rot] at hfun ⊢
-        have h1 : i + (t - s2) + s2 = i + t := by abel
-        have h2 : i + (t - s2) + s1 = i + (t - s2 + s1) := by abel
-        rw [h1, h2] at hfun
-        exact hfun.symm
-    · right
-      rw [Finset.disjoint_iff_inter_eq_empty]
-      exact Finset.not_nonempty_iff_eq_empty.mp h
-  have hS_eq : S = (S.image orb).biUnion id := by
-    ext w
-    simp only [Finset.mem_biUnion, Finset.mem_image, id_eq]
-    constructor
-    · intro hw
-      refine ⟨orb w, ⟨w, hw, rfl⟩, ?_⟩
-      simp only [orb, Finset.mem_image, Finset.mem_univ, true_and]
-      exact ⟨0, by funext i; simp [rot]⟩
-    · rintro ⟨O, ⟨u, hu, rfl⟩, hwu⟩
-      obtain ⟨s, _, rfl⟩ := Finset.mem_image.mp hwu
-      exact hrot_mem u hu s
-  have hS_card : S.card = (S.image orb).card * (j + 1) := by
-    conv_lhs => rw [hS_eq]
-    rw [Finset.card_biUnion]
-    · have hconst : ∀ O ∈ S.image orb, (id O).card = j + 1 := by
-        intro O hO
-        obtain ⟨w, hw, rfl⟩ := Finset.mem_image.mp hO
-        exact horb_card w hw
-      rw [Finset.sum_congr rfl hconst, Finset.sum_const, smul_eq_mul]
-    · intro O1 hO1 O2 hO2 hne
-      obtain ⟨w1, _, rfl⟩ := Finset.mem_image.mp hO1
-      obtain ⟨w2, _, rfl⟩ := Finset.mem_image.mp hO2
-      exact (horb_eq_or_disj w1 w2).resolve_left hne
-  change (j + 1) ∣ S.card
-  exact ⟨(S.image orb).card, by rw [hS_card, mul_comm]⟩
+    · left; obtain ⟨u, hu⟩ := h; rw [mem_inter] at hu
+      obtain ⟨s1, _, rfl⟩ := mem_image.1 hu.1; obtain ⟨s2, _, hs2⟩ := mem_image.1 hu.2
+      ext v; simp only [orb, mem_image, mem_univ, true_and]
+      refine ⟨fun ⟨t, ht⟩ => ⟨t - s1 + s2, ht ▸ funext fun i => by
+        have hf := congrFun hs2 (i + (t - s1)); dsimp only [rot] at hf ⊢
+        rwa [show i + (t - s1) + s2 = i + (t - s1 + s2) by abel, show i + (t - s1) + s1 = i + t by abel] at hf⟩,
+      fun ⟨t, ht⟩ => ⟨t - s2 + s1, ht ▸ funext fun i => by
+        have hf := congrFun hs2 (i + (t - s2)); dsimp only [rot] at hf ⊢
+        rw [show i + (t - s2) + s2 = i + t by abel, show i + (t - s2) + s1 = i + (t - s2 + s1) by abel] at hf; exact hf.symm⟩⟩
+    · right; exact disjoint_iff_inter_eq_empty.2 (not_nonempty_iff_eq_empty.1 h)
+  have hS : S = (S.image orb).biUnion id := by
+    ext w; simp only [mem_biUnion, mem_image, id_eq]
+    exact ⟨fun hw => ⟨orb w, ⟨w, hw, rfl⟩, mem_image.2 ⟨0, mem_univ _, funext fun i => by simp [rot]⟩⟩,
+      fun ⟨_, ⟨u, hu, rfl⟩, hwu⟩ => by obtain ⟨s, _, rfl⟩ := mem_image.1 hwu; exact hrm u hu s⟩
+  have hcard : S.card = (S.image orb).card * (j + 1) := by
+    conv_lhs => rw [hS]
+    rw [card_biUnion fun O1 h1 O2 h2 hne => by
+      obtain ⟨w1, _, rfl⟩ := mem_image.1 h1; obtain ⟨w2, _, rfl⟩ := mem_image.1 h2; exact (hod w1 w2).resolve_left hne,
+      sum_congr rfl (g := fun _ => j + 1) fun O hO => by obtain ⟨w, hw, rfl⟩ := mem_image.1 hO; exact hoc w hw, sum_const, smul_eq_mul]
+  exact ⟨(S.image orb).card, by change S.card = _; rw [hcard, mul_comm]⟩
 
-private lemma prime_pow_dvd_primitiveWords (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hpk : p ∣ k) :
-    ∀ m : ℕ, 0 < m → p ^ (m.factorization p + k.factorization p) ∣ primitiveWords k (m - 1) := by
-  intro m
+private lemma ppow_dvd_prim (k p : ℕ) (hk : 0 < k) (hp : p.Prime) (hpk : p ∣ k) :
+    ∀ m, 0 < m → p ^ (m.factorization p + k.factorization p) ∣ primitiveWords k (m - 1) := fun m => by
   induction m using Nat.strong_induction_on with
   | _ m ih =>
     intro hm
     by_cases hpm : p ∣ m
-    · let m' := m / p
-      have hm_eq : m = p * m' := (Nat.mul_div_cancel' hpm).symm
-      have hm'pos : 0 < m' := by
-        rcases Nat.eq_zero_or_pos m' with h0 | hpos
-        · rw [h0, mul_zero] at hm_eq; omega
-        · exact hpos
-      have hm'lt : m' < m := by
-        have hp2 : 2 ≤ p := hp.two_le
-        nlinarith
-      have hsub : m'.divisors ⊆ m.divisors :=
-        Nat.divisors_subset_of_dvd (Nat.ne_of_gt hm) ⟨p, by rw [hm_eq, mul_comm]⟩
-      have hsum_m := sum_divisors_primitiveWords k m hm
-      have hsum_m' := sum_divisors_primitiveWords k m' hm'pos
-      have hsplit :
-          (∑ d ∈ m'.divisors, primitiveWords k (d - 1)) +
-          (∑ d ∈ m.divisors \ m'.divisors, primitiveWords k (d - 1)) = (k * k) ^ m := by
-        rw [add_comm, Finset.sum_sdiff hsub, hsum_m]
-      rw [hsum_m'] at hsplit
-      have hm_mem : m ∈ m.divisors \ m'.divisors := by
-        rw [Finset.mem_sdiff, Nat.mem_divisors, Nat.mem_divisors]
-        refine ⟨⟨dvd_refl m, Nat.ne_of_gt hm⟩, ?_⟩
-        intro ⟨hdvd, _⟩
-        have := Nat.le_of_dvd hm'pos hdvd
-        omega
-      rw [← Finset.add_sum_erase _ _ hm_mem] at hsplit
-      -- Let E = m.factorization p + k.factorization p
-      let a := m.factorization p
-      let b := k.factorization p
-      have ha1 : 1 ≤ a := by
-        have := hp.dvd_iff_one_le_factorization (Nat.ne_of_gt hm)
-        exact this.mp hpm
-      have hb1 : 1 ≤ b := by
-        have := hp.dvd_iff_one_le_factorization (Nat.ne_of_gt hk)
-        exact this.mp hpk
-      have hdvd_pow_m' : p ^ (a + b) ∣ (k * k) ^ m' := by
-        have hpkb : p ^ b ∣ k := Nat.ordProj_dvd k p
-        have hkk : p ^ (2 * b) ∣ k * k := by
-          rw [two_mul, pow_add]; exact mul_dvd_mul hpkb hpkb
-        have hkk_m' : p ^ (2 * b * m') ∣ (k * k) ^ m' := by
-          rw [pow_mul]; exact pow_dvd_pow_of_dvd hkk m'
-        have hexp : a + b ≤ 2 * b * m' := by
-          have hpa : p ^ a ∣ m := Nat.ordProj_dvd m p
-          have hpa1 : p ^ (a - 1) ∣ m' := by
-            have h1 : p * p ^ (a - 1) = p ^ a := by
-              rw [← pow_succ', show a - 1 + 1 = a by omega]
-            rw [hm_eq, ← h1] at hpa
-            exact (mul_dvd_mul_iff_left hp.ne_zero).mp hpa
-          have hle1 : p ^ (a - 1) ≤ m' := Nat.le_of_dvd hm'pos hpa1
-          have hle2 : 2 ^ (a - 1) ≤ p ^ (a - 1) := Nat.pow_le_pow_left hp.two_le (a - 1)
-          have h2a : a + 1 ≤ 2 ^ a := by
-            have := Nat.lt_two_pow_self (n := a)
-            omega
-          have h2a' : 2 ^ a = 2 * 2 ^ (a - 1) := by
-            rw [← pow_succ', show a - 1 + 1 = a by omega]
-          have h2m' : a + 1 ≤ 2 * m' := by omega
-          nlinarith
-        exact dvd_trans (Nat.pow_dvd_pow p hexp) hkk_m'
-      have hdvd_pow_m : p ^ (a + b) ∣ (k * k) ^ m :=
-        dvd_trans hdvd_pow_m' (Nat.pow_dvd_pow (k * k) (le_of_lt hm'lt))
-      have hdvd_rest : p ^ (a + b) ∣
-          ∑ d ∈ (m.divisors \ m'.divisors).erase m, primitiveWords k (d - 1) := by
-        refine Finset.dvd_sum fun d hd => ?_
-        have hd_ne : d ≠ m := (Finset.mem_erase.mp hd).1
-        have hd_sdiff := (Finset.mem_erase.mp hd).2
-        have hd_m := (Finset.mem_sdiff.mp hd_sdiff).1
-        have hd_not_m' := (Finset.mem_sdiff.mp hd_sdiff).2
-        have hdvd_m : d ∣ m := (Nat.mem_divisors.mp hd_m).1
-        have hdpos : 0 < d := Nat.pos_of_dvd_of_pos hdvd_m hm
-        have hdlt : d < m := lt_of_le_of_ne (Nat.le_of_dvd hm hdvd_m) hd_ne
-        have hdfac : d.factorization p = a := by
-          have hle : d.factorization p ≤ a :=
-            (Nat.factorization_le_iff_dvd (Nat.ne_of_gt hdpos) (Nat.ne_of_gt hm)).mpr hdvd_m p
-          by_contra hne
-          have hlt_fac : d.factorization p < a := lt_of_le_of_ne hle hne
-          have hdvd_m' : d ∣ m' := by
-            rw [← Nat.factorization_le_iff_dvd (Nat.ne_of_gt hdpos) (Nat.ne_of_gt hm'pos)]
-            intro q
-            have hmf : m.factorization q = p.factorization q + m'.factorization q := by
-              rw [hm_eq, Nat.factorization_mul hp.ne_zero (Nat.ne_of_gt hm'pos)]
-              rfl
-            have hdm : d.factorization q ≤ m.factorization q :=
-              (Nat.factorization_le_iff_dvd (Nat.ne_of_gt hdpos) (Nat.ne_of_gt hm)).mpr hdvd_m q
-            by_cases hqp : q = p
-            · subst hqp
-              rw [hp.factorization_self] at hmf
-              change d.factorization q ≤ m'.factorization q
-              dsimp only [a] at hlt_fac
-              omega
-            · have hpq : p.factorization q = 0 := by
-                rw [hp.factorization, Finsupp.single_eq_of_ne hqp]
-              rw [hpq, zero_add] at hmf
-              omega
-          exact hd_not_m' (Nat.mem_divisors.mpr ⟨hdvd_m', Nat.ne_of_gt hm'pos⟩)
-        have hih := ih d hdlt hdpos
-        rwa [hdfac] at hih
-      have hsum_eq :
-          ((k * k) ^ m' + ∑ d ∈ (m.divisors \ m'.divisors).erase m, primitiveWords k (d - 1)) +
-            primitiveWords k (m - 1) = (k * k) ^ m := by linarith
-      exact (Nat.dvd_add_right (dvd_add hdvd_pow_m' hdvd_rest)).mp (hsum_eq.symm ▸ hdvd_pow_m)
-    · have ha0 : m.factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd hpm
-      rw [ha0, zero_add]
-      have hsum_m := sum_divisors_primitiveWords k m hm
-      have hm_mem : m ∈ m.divisors := Nat.mem_divisors.mpr ⟨dvd_refl m, Nat.ne_of_gt hm⟩
-      rw [← Finset.add_sum_erase _ _ hm_mem] at hsum_m
-      have hpkb : p ^ (k.factorization p) ∣ k := Nat.ordProj_dvd k p
-      have hdvd_rhs : p ^ (k.factorization p) ∣ (k * k) ^ m := by
-        have h1 : k ∣ k * k := dvd_mul_right k k
-        have h2 : k * k ∣ (k * k) ^ m := dvd_pow_self (k * k) (Nat.ne_of_gt hm)
-        exact dvd_trans hpkb (dvd_trans h1 h2)
-      have hdvd_rest : p ^ (k.factorization p) ∣
-          ∑ d ∈ m.divisors.erase m, primitiveWords k (d - 1) := by
-        refine Finset.dvd_sum fun d hd => ?_
-        have hd_ne : d ≠ m := (Finset.mem_erase.mp hd).1
-        have hdvd_m : d ∣ m := (Nat.mem_divisors.mp (Finset.mem_erase.mp hd).2).1
-        have hdpos : 0 < d := Nat.pos_of_dvd_of_pos hdvd_m hm
-        have hdlt : d < m := lt_of_le_of_ne (Nat.le_of_dvd hm hdvd_m) hd_ne
-        have hih := ih d hdlt hdpos
-        exact dvd_trans (Nat.pow_dvd_pow p (Nat.le_add_left _ _)) hih
-      exact (Nat.dvd_add_left hdvd_rest).mp (hsum_m.symm ▸ hdvd_rhs)
+    · let m' := m / p; have hmeq : m = p * m' := (Nat.mul_div_cancel' hpm).symm
+      have hm'0 : 0 < m' := Nat.pos_of_ne_zero fun h0 => by rw [h0, mul_zero] at hmeq; omega
+      have hm'lt : m' < m := by have := hp.two_le; nlinarith
+      have hsub : m'.divisors ⊆ m.divisors := Nat.divisors_subset_of_dvd hm.ne' ⟨p, by rw [hmeq, mul_comm]⟩
+      have hsp : (k * k) ^ m' + ∑ d ∈ m.divisors \ m'.divisors, primitiveWords k (d - 1) = (k * k) ^ m := by
+        rw [← sum_div_prim k m' hm'0, add_comm, sum_sdiff hsub, sum_div_prim k m hm]
+      have hmm : m ∈ m.divisors \ m'.divisors := mem_sdiff.2 ⟨Nat.mem_divisors.2 ⟨dvd_rfl, hm.ne'⟩,
+        fun h => by have := Nat.le_of_dvd hm'0 (Nat.mem_divisors.1 h).1; omega⟩
+      rw [← add_sum_erase _ _ hmm] at hsp
+      let a := m.factorization p; let b := k.factorization p
+      have ha1 : 1 ≤ a := (hp.dvd_iff_one_le_factorization hm.ne').1 hpm
+      have hb1 : 1 ≤ b := (hp.dvd_iff_one_le_factorization hk.ne').1 hpk
+      have hdm' : p ^ (a + b) ∣ (k * k) ^ m' := by
+        have hkk : p ^ (2 * b * m') ∣ (k * k) ^ m' := by
+          rw [pow_mul]; exact pow_dvd_pow_of_dvd (by rw [two_mul, pow_add]; exact mul_dvd_mul (Nat.ordProj_dvd k p) (Nat.ordProj_dvd k p)) m'
+        have hpa1 : p ^ (a - 1) ∣ m' := (mul_dvd_mul_iff_left hp.ne_zero).1
+          (by rw [← hmeq, ← pow_succ', show a - 1 + 1 = a by omega]; exact Nat.ordProj_dvd m p)
+        have h1 := Nat.le_of_dvd hm'0 hpa1; have h2 := Nat.pow_le_pow_left hp.two_le (a - 1)
+        have h3 := Nat.lt_two_pow_self (n := a)
+        have h4 : 2 ^ a = 2 * 2 ^ (a - 1) := by rw [← pow_succ', show a - 1 + 1 = a by omega]
+        exact dvd_trans (Nat.pow_dvd_pow p (by nlinarith : a + b ≤ 2 * b * m')) hkk
+      have hdr : p ^ (a + b) ∣ ∑ d ∈ (m.divisors \ m'.divisors).erase m, primitiveWords k (d - 1) :=
+        dvd_sum fun d hd => by
+          have hdne := (mem_erase.1 hd).1; have hds := (mem_erase.1 hd).2
+          have hdm := (Nat.mem_divisors.1 (mem_sdiff.1 hds).1).1; have hd0 := Nat.pos_of_dvd_of_pos hdm hm
+          have hdf : d.factorization p = a := by
+            have hle := (Nat.factorization_le_iff_dvd hd0.ne' hm.ne').2 hdm p
+            by_contra hne; apply (mem_sdiff.1 hds).2; refine Nat.mem_divisors.2 ⟨?_, hm'0.ne'⟩
+            rw [← Nat.factorization_le_iff_dvd hd0.ne' hm'0.ne']; intro q
+            have hmf : m.factorization q = p.factorization q + m'.factorization q := by rw [hmeq, Nat.factorization_mul hp.ne_zero hm'0.ne']; rfl
+            have hdq := (Nat.factorization_le_iff_dvd hd0.ne' hm.ne').2 hdm q
+            by_cases hq : q = p
+            · subst hq; rw [hp.factorization_self] at hmf; change d.factorization q ≤ m'.factorization q; dsimp only [a] at *; omega
+            · rw [hp.factorization, Finsupp.single_eq_of_ne hq, zero_add] at hmf; omega
+          have := ih d (lt_of_le_of_ne (Nat.le_of_dvd hm hdm) hdne) hd0; rwa [hdf] at this
+      exact (Nat.dvd_add_right (dvd_add hdm' hdr)).1 (by rw [show (k * k) ^ m' + (∑ d ∈ (m.divisors \ m'.divisors).erase m, primitiveWords k (d - 1)) +
+        primitiveWords k (m - 1) = (k * k) ^ m by linarith]; exact dvd_trans hdm' (Nat.pow_dvd_pow _ hm'lt.le))
+    · rw [Nat.factorization_eq_zero_of_not_dvd hpm, zero_add]
+      have hsm := sum_div_prim k m hm
+      rw [← add_sum_erase _ _ (Nat.mem_divisors.2 ⟨dvd_rfl, hm.ne'⟩)] at hsm
+      have hdr : p ^ k.factorization p ∣ ∑ d ∈ m.divisors.erase m, primitiveWords k (d - 1) :=
+        dvd_sum fun d hd => by
+          have hdm := (Nat.mem_divisors.1 (mem_erase.1 hd).2).1; have hd0 := Nat.pos_of_dvd_of_pos hdm hm
+          exact dvd_trans (Nat.pow_dvd_pow p (Nat.le_add_left _ _)) (ih d (lt_of_le_of_ne (Nat.le_of_dvd hm hdm) (mem_erase.1 hd).1) hd0)
+      exact (Nat.dvd_add_left hdr).1 (hsm.symm ▸ dvd_trans (Nat.ordProj_dvd k p) (dvd_trans (dvd_mul_right k k) (dvd_pow_self _ hm.ne')))
 
-private lemma mul_dvd_primitiveWords (k j : ℕ) (hk : 0 < k) :
-    ((j + 1) * k) ∣ primitiveWords k j := by
+private lemma colors_mul (k j : ℕ) (hk : 0 < k) : colors k j * (j + 1) * k = primitiveWords k j := by
+  unfold colors; rw [mul_assoc]; refine Nat.div_mul_cancel ?_
   by_cases h0 : primitiveWords k j = 0
   · rw [h0]; exact dvd_zero _
-  · have hmk : (j + 1) * k ≠ 0 := Nat.mul_ne_zero (Nat.succ_ne_zero j) (Nat.ne_of_gt hk)
-    rw [← Nat.factorization_le_iff_dvd hmk h0]
-    intro p
+  · rw [← Nat.factorization_le_iff_dvd (Nat.mul_ne_zero (Nat.succ_ne_zero j) hk.ne') h0]; intro p
     by_cases hp : p.Prime
-    · rw [Nat.factorization_mul (Nat.succ_ne_zero j) (Nat.ne_of_gt hk)]
+    · rw [Nat.factorization_mul (Nat.succ_ne_zero j) hk.ne']
       change (j + 1).factorization p + k.factorization p ≤ (primitiveWords k j).factorization p
       by_cases hpk : p ∣ k
-      · have hdvd := prime_pow_dvd_primitiveWords k p hk hp hpk (j + 1) (Nat.succ_pos j)
-        rw [Nat.add_sub_cancel] at hdvd
-        exact (hp.pow_dvd_iff_le_factorization h0).mp hdvd
-      · have hkf : k.factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd hpk
-        rw [hkf, add_zero]
-        have hlen := length_dvd_primitiveWords k j
-        exact (Nat.factorization_le_iff_dvd (Nat.succ_ne_zero j) h0).mpr hlen p
-    · rw [Nat.factorization_eq_zero_of_not_prime _ hp]
-      exact Nat.zero_le _
+      · have h := ppow_dvd_prim k p hk hp hpk (j + 1) (Nat.succ_pos j); rw [Nat.add_sub_cancel] at h; exact (hp.pow_dvd_iff_le_factorization h0).1 h
+      · rw [Nat.factorization_eq_zero_of_not_dvd hpk, add_zero]; exact (Nat.factorization_le_iff_dvd (Nat.succ_ne_zero j) h0).2 (len_dvd_prim k j) p
+    · rw [Nat.factorization_eq_zero_of_not_prime _ hp]; exact Nat.zero_le _
 
-private lemma colors_mul_eq (k j : ℕ) (hk : 0 < k) :
-    colors k j * (j + 1) * k = primitiveWords k j := by
-  unfold colors
-  rw [mul_assoc]
-  exact Nat.div_mul_cancel (mul_dvd_primitiveWords k j hk)
+private noncomputable def gP (N m : ℕ) : ℚ[X] := ∑ r ∈ range (N + 1), (X : ℚ[X]) ^ (m * r)
+private noncomputable def eP (k N : ℕ) : ℚ[X] := ∏ j ∈ range N, (gP N (j + 1)) ^ colors k j
 
--- ============================================================================
--- Step 3: Finite Euler product polynomial F_N in ℚ[X] and ColoredPartition count
--- ============================================================================
-
-private noncomputable def geomPoly (N m : ℕ) : ℚ[X] :=
-  ∑ r ∈ Finset.range (N + 1), (X : ℚ[X]) ^ (m * r)
-
-private noncomputable def eulerPoly (k N : ℕ) : ℚ[X] :=
-  ∏ j ∈ Finset.range N, (geomPoly N (j + 1)) ^ (colors k j)
-
-private lemma eulerPoly_coeff_eq_card (k N n : ℕ) (hn : n ≤ N) :
-    (eulerPoly k N).coeff n = (Nat.card (ColoredPartition k n) : ℚ) := by
+private lemma eP_coeff (k N n : ℕ) (hn : n ≤ N) : (eP k N).coeff n = (Nat.card (ColoredPartition k n) : ℚ) := by
   classical
-  -- Rewrite eulerPoly k N as a product over (j : Fin N) × (c : Fin (colors k j.val))
-  have hprod1 : eulerPoly k N =
-      ∏ j : Fin N, ∏ _c : Fin (colors k j.val), ∑ r : Fin (N + 1), (X : ℚ[X]) ^ ((j.val + 1) * r.val) := by
-    unfold eulerPoly geomPoly
-    rw [← Fin.prod_univ_eq_prod_range]
-    refine Finset.prod_congr rfl fun j _ => ?_
-    rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin]
-    congr 1
-    rw [← Fin.sum_univ_eq_sum_range]
-  -- Expand nested Fintype.prod_sum!
-  have hprod2 : eulerPoly k N =
-      ∑ a : (j : Fin N) → Fin (colors k j.val) → Fin (N + 1),
-        (X : ℚ[X]) ^ (∑ j : Fin N, (j.val + 1) * ∑ c : Fin (colors k j.val), (a j c).val) := by
-    rw [hprod1]
-    have hinner : ∀ j : Fin N,
-        (∏ _c : Fin (colors k j.val), ∑ r : Fin (N + 1), (X : ℚ[X]) ^ ((j.val + 1) * r.val)) =
-        ∑ f : Fin (colors k j.val) → Fin (N + 1),
-          (X : ℚ[X]) ^ ((j.val + 1) * ∑ c : Fin (colors k j.val), (f c).val) := by
-      intro j
-      rw [Fintype.prod_sum]
-      refine Finset.sum_congr rfl fun f _ => ?_
-      rw [Finset.prod_pow_eq_pow_sum, Finset.mul_sum]
-    simp_rw [hinner]
-    rw [Fintype.prod_sum]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    rw [Finset.prod_pow_eq_pow_sum]
-  rw [hprod2, Polynomial.finsetSum_coeff]
-  simp only [Polynomial.coeff_X_pow]
-  have hsum_card :
-      (∑ a : (j : Fin N) → Fin (colors k j.val) → Fin (N + 1),
-        if n = ∑ j : Fin N, (j.val + 1) * ∑ c : Fin (colors k j.val), (a j c).val then (1 : ℚ) else 0) =
-      ((Finset.univ.filter fun a : (j : Fin N) → Fin (colors k j.val) → Fin (N + 1) =>
+  have hp1 : eP k N = ∑ a : (j : Fin N) → Fin (colors k j.val) → Fin (N + 1),
+      (X : ℚ[X]) ^ (∑ j : Fin N, (j.val + 1) * ∑ c : Fin (colors k j.val), (a j c).val) := by
+    have h1 : eP k N = ∏ j : Fin N, ∏ _c : Fin (colors k j.val), ∑ r : Fin (N + 1), (X : ℚ[X]) ^ ((j.val + 1) * r.val) := by
+      unfold eP gP; rw [← Fin.prod_univ_eq_prod_range]
+      exact prod_congr rfl fun j _ => by rw [prod_const, card_univ, Fintype.card_fin, ← Fin.sum_univ_eq_sum_range]
+    rw [h1]; simp_rw [Fintype.prod_sum, prod_pow_eq_pow_sum, mul_sum]
+  rw [hp1, finsetSum_coeff]; simp only [coeff_X_pow]
+  have hsc : (∑ a : (j : Fin N) → Fin (colors k j.val) → Fin (N + 1),
+      if n = ∑ j : Fin N, (j.val + 1) * ∑ c : Fin (colors k j.val), (a j c).val then (1 : ℚ) else 0) =
+      ((univ.filter fun a : (j : Fin N) → Fin (colors k j.val) → Fin (N + 1) =>
         ∑ j : Fin N, (j.val + 1) * ∑ c : Fin (colors k j.val), (a j c).val = n).card : ℚ) := by
-    rw [Finset.card_filter, Nat.cast_sum]
-    refine Finset.sum_congr rfl fun a _ => ?_
-    by_cases h : ∑ j : Fin N, (j.val + 1) * ∑ c : Fin (colors k j.val), (a j c).val = n
-    · rw [if_pos h.symm, if_pos h, Nat.cast_one]
-    · rw [if_neg (fun h' => h h'.symm), if_neg h, Nat.cast_zero]
-  rw [hsum_card]
-  congr 1
-  -- Show the filtered finset has cardinality equal to Nat.card (ColoredPartition k n)
-  rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
-  refine Nat.card_congr ?_
-  -- Build an explicit Equiv between the subtype over Fin N and ColoredPartition k n!
-  refine
-    { toFun := fun ⟨a, ha⟩ =>
-        ⟨fun j c => ⟨(a ⟨j.val, lt_of_lt_of_le j.isLt hn⟩ c).val, ?_⟩, ?_⟩
-      invFun := fun ⟨b, hb⟩ =>
-        ⟨fun j c => if hj : j.val < n then ⟨(b ⟨j.val, hj⟩ c).val, by omega⟩ else ⟨0, Nat.succ_pos N⟩, ?_⟩
-      left_inv := ?_
-      right_inv := ?_ }
-  · -- bound (a j c).val < n + 1
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha
-    have h1 : (a ⟨j.val, lt_of_lt_of_le j.isLt hn⟩ c).val ≤
-        ∑ c' : Fin (colors k j.val), (a ⟨j.val, lt_of_lt_of_le j.isLt hn⟩ c').val :=
-      Finset.single_le_sum (f := fun c' : Fin (colors k j.val) => (a ⟨j.val, lt_of_lt_of_le j.isLt hn⟩ c').val)
-        (fun _ _ => Nat.zero_le _) (Finset.mem_univ c)
-    have h2 : ∑ c' : Fin (colors k j.val), (a ⟨j.val, lt_of_lt_of_le j.isLt hn⟩ c').val ≤
-        (j.val + 1) * ∑ c' : Fin (colors k j.val), (a ⟨j.val, lt_of_lt_of_le j.isLt hn⟩ c').val :=
-      Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
-    have h3 : (j.val + 1) * ∑ c' : Fin (colors k j.val), (a ⟨j.val, lt_of_lt_of_le j.isLt hn⟩ c').val ≤
-        ∑ j' : Fin N, (j'.val + 1) * ∑ c' : Fin (colors k j'.val), (a j' c').val :=
-      Finset.single_le_sum (f := fun j' : Fin N => (j'.val + 1) * ∑ c' : Fin (colors k j'.val), (a j' c').val)
-        (fun _ _ => Nat.zero_le _) (Finset.mem_univ (⟨j.val, lt_of_lt_of_le j.isLt hn⟩ : Fin N))
-    omega
-  · -- sum equals n
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha
-    refine Eq.trans ?_ ha
-    have hhigh : ∀ j : Fin N, ¬ (j.val < n) →
-        (j.val + 1) * ∑ c : Fin (colors k j.val), (a j c).val = 0 := by
-      intro j hj
-      have hle : (j.val + 1) * ∑ c : Fin (colors k j.val), (a j c).val ≤ n := by
-        rw [← ha]
-        exact Finset.single_le_sum (f := fun j' : Fin N => (j'.val + 1) * ∑ c' : Fin (colors k j'.val), (a j' c').val)
-          (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
-      rcases Nat.eq_zero_or_pos (∑ c : Fin (colors k j.val), (a j c).val) with h0 | hpos
-      · rw [h0, mul_zero]
-      · nlinarith
-    refine Eq.trans ?_ (Finset.sum_subset
-      (Finset.subset_univ (Finset.univ.filter fun j : Fin N => j.val < n)) ?_)
-    · refine Finset.sum_bij (fun (j : Fin n) _ => (⟨j.val, lt_of_lt_of_le j.isLt hn⟩ : Fin N)) ?_ ?_ ?_ ?_
-      · intro j _; exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, j.isLt⟩
-      · intro j1 _ j2 _ h; exact Fin.ext (congrArg (Fin.val (n := N)) h)
-      · intro j hj
-        have hjn : j.val < n := (Finset.mem_filter.mp hj).2
-        exact ⟨⟨j.val, hjn⟩, Finset.mem_univ _, Fin.ext rfl⟩
-      · intro j _; rfl
-    · intro j _ hj
-      rw [Finset.mem_filter] at hj
-      exact hhigh j (fun hlt => hj ⟨Finset.mem_univ _, hlt⟩)
-  · -- invFun mem filter
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    refine Eq.trans ?_ hb
-    have hzero : ∀ j : Fin N, ¬ (j.val < n) →
-        (j.val + 1) * ∑ c : Fin (colors k j.val),
-          (if hj : j.val < n then (⟨(b ⟨j.val, hj⟩ c).val, by omega⟩ : Fin (N + 1)) else ⟨0, Nat.succ_pos N⟩).val = 0 := by
-      intro j hj
-      simp [hj]
-    rw [← Finset.sum_subset (Finset.subset_univ (Finset.univ.filter fun j : Fin N => j.val < n))]
-    · symm
-      refine Finset.sum_bij (fun (j : Fin n) _ => (⟨j.val, lt_of_lt_of_le j.isLt hn⟩ : Fin N)) ?_ ?_ ?_ ?_
-      · intro j _; exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, j.isLt⟩
-      · intro j1 _ j2 _ h; exact Fin.ext (congrArg (Fin.val (n := N)) h)
-      · intro j hj
-        have hjn : j.val < n := (Finset.mem_filter.mp hj).2
-        exact ⟨⟨j.val, hjn⟩, Finset.mem_univ _, Fin.ext rfl⟩
-      · intro j _
-        congr 1
-        refine Finset.sum_congr rfl fun c _ => ?_
-        simp [j.isLt]
-    · intro j _ hj
-      rw [Finset.mem_filter] at hj
-      exact hzero j (fun hlt => hj ⟨Finset.mem_univ _, hlt⟩)
-  · intro ⟨a, ha⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at ha
-    apply Subtype.ext
-    funext j c
-    by_cases hj : j.val < n
-    · simp only [dif_pos hj]
-    · simp only [dif_neg hj]
-      have hle : (j.val + 1) * ∑ c' : Fin (colors k j.val), (a j c').val ≤ n := by
-        rw [← ha]
-        exact Finset.single_le_sum (f := fun j' : Fin N => (j'.val + 1) * ∑ c' : Fin (colors k j'.val), (a j' c').val)
-          (fun _ _ => Nat.zero_le _) (Finset.mem_univ j)
-      have hsum0 : ∑ c' : Fin (colors k j.val), (a j c').val = 0 := by
-        rcases Nat.eq_zero_or_pos (∑ c' : Fin (colors k j.val), (a j c').val) with h0 | hpos
-        · exact h0
-        · nlinarith
-      have hc0 : (a j c).val = 0 := by
-        have := Finset.single_le_sum (f := fun c' : Fin (colors k j.val) => (a j c').val)
-          (fun _ _ => Nat.zero_le _) (Finset.mem_univ c)
-        omega
-      exact Fin.ext hc0.symm
-  · intro ⟨b, hb⟩
-    apply Subtype.ext
-    funext j c
-    simp only [dif_pos j.isLt]
+    rw [card_filter, Nat.cast_sum]; exact sum_congr rfl fun a _ => by
+      by_cases h : ∑ j : Fin N, (j.val + 1) * ∑ c : Fin (colors k j.val), (a j c).val = n
+      · simp [h]
+      · simp [h, Ne.symm h]
+  rw [hsc]; congr 1; rw [← Fintype.card_coe, ← Nat.card_eq_fintype_card]
+  have hbij (F : Fin N → ℕ) (h0 : ∀ j : Fin N, ¬j.val < n → F j = 0) :
+      ∑ j : Fin n, F ⟨j.val, lt_of_lt_of_le j.isLt hn⟩ = ∑ j : Fin N, F j :=
+    (sum_bij (fun (j : Fin n) _ => (⟨j.val, lt_of_lt_of_le j.isLt hn⟩ : Fin N))
+      (fun j _ => mem_filter.2 ⟨mem_univ _, j.isLt⟩) (fun _ _ _ _ h => Fin.ext (congrArg (Fin.val : Fin N → ℕ) h))
+      (fun j hj => ⟨⟨j.val, (mem_filter.1 hj).2⟩, mem_univ _, Fin.ext rfl⟩) (fun _ _ => rfl)).trans
+      (sum_subset (subset_univ _) fun j _ hj => h0 j fun hlt => hj (mem_filter.2 ⟨mem_univ _, hlt⟩))
+  refine Nat.card_congr
+    { toFun := fun ⟨a, ha⟩ => ⟨fun j c => ⟨(a ⟨j.val, lt_of_lt_of_le j.isLt hn⟩ c).val, by
+        simp only [mem_filter, mem_univ, true_and] at ha
+        have h1 := single_le_sum (f := fun c' : Fin (colors k j.val) => (a ⟨j.val, lt_of_lt_of_le j.isLt hn⟩ c').val) (fun _ _ => Nat.zero_le _) (mem_univ c)
+        have h2 := Nat.le_mul_of_pos_left (∑ c' : Fin (colors k j.val), (a ⟨j.val, lt_of_lt_of_le j.isLt hn⟩ c').val) (Nat.succ_pos j.val)
+        have h3 := single_le_sum (f := fun j' : Fin N => (j'.val + 1) * ∑ c' : Fin (colors k j'.val), (a j' c').val) (fun _ _ => Nat.zero_le _) (mem_univ (⟨j.val, lt_of_lt_of_le j.isLt hn⟩ : Fin N))
+        exact Nat.lt_succ_of_le (h1.trans (h2.trans (h3.trans ha.le)))⟩, by
+        simp only [mem_filter, mem_univ, true_and] at ha
+        exact (hbij (fun j => (j.val + 1) * ∑ c, (a j c).val) fun j hj => by
+          have hle : (j.val + 1) * ∑ c, (a j c).val ≤ n := ha ▸ single_le_sum (f := fun j' : Fin N => (j'.val + 1) * ∑ c', (a j' c').val) (fun _ _ => Nat.zero_le _) (mem_univ j)
+          rcases Nat.eq_zero_or_pos (∑ c, (a j c).val) with h0 | hp
+          · rw [h0, mul_zero]
+          · nlinarith).trans ha⟩
+      invFun := fun ⟨b, hb⟩ => ⟨fun j c => if hj : j.val < n then ⟨(b ⟨j.val, hj⟩ c).val, by omega⟩ else ⟨0, Nat.succ_pos N⟩, by
+        simp only [mem_filter, mem_univ, true_and]
+        rw [← hbij _ fun j hj => by simp [hj]]
+        exact (sum_congr rfl fun j _ => congrArg _ (sum_congr rfl fun _ _ => by simp [j.isLt])).trans hb⟩
+      left_inv := fun ⟨a, ha⟩ => Subtype.ext <| funext fun j => funext fun c => by
+        simp only [mem_filter, mem_univ, true_and] at ha
+        by_cases hj : j.val < n
+        · simp [hj]
+        · simp only [dif_neg hj]
+          have hle : (j.val + 1) * ∑ c', (a j c').val ≤ n := ha ▸ single_le_sum (f := fun j' : Fin N => (j'.val + 1) * ∑ c', (a j' c').val) (fun _ _ => Nat.zero_le _) (mem_univ j)
+          have hs0 : ∑ c', (a j c').val = 0 := by rcases Nat.eq_zero_or_pos (∑ c', (a j c').val) with h0 | hp; exact h0; nlinarith
+          have := single_le_sum (f := fun c' : Fin (colors k j.val) => (a j c').val) (fun _ _ => Nat.zero_le _) (mem_univ c)
+          exact Fin.ext (by dsimp; omega)
+      right_inv := fun ⟨b, _⟩ => Subtype.ext <| funext fun j => funext fun c => by simp [j.isLt] }
 
--- ============================================================================
--- Step 4: Mod-X^N logarithmic derivative identity in ℚ[X]
--- ============================================================================
+private def PMod (N : ℕ) (p q : ℚ[X]) : Prop := ∀ i < N, p.coeff i = q.coeff i
+private lemma pm_add {N p1 q1 p2 q2} (h1 : PMod N p1 q1) (h2 : PMod N p2 q2) : PMod N (p1 + p2) (q1 + q2) :=
+  fun i hi => by rw [coeff_add, coeff_add, h1 i hi, h2 i hi]
+private lemma pm_mul {N p1 q1 p2 q2} (h1 : PMod N p1 q1) (h2 : PMod N p2 q2) : PMod N (p1 * p2) (q1 * q2) :=
+  fun i hi => by rw [coeff_mul, coeff_mul]; exact sum_congr rfl fun x hx => by have : x.1 + x.2 = i := (by simpa using hx); rw [h1 x.1 (by omega), h2 x.2 (by omega)]
 
-private def PolyEqMod (N : ℕ) (p q : ℚ[X]) : Prop :=
-  ∀ i < N, p.coeff i = q.coeff i
+private lemma ode_eP (k N : ℕ) (hk : 0 < k) :
+    PMod N ((1 - C ((k : ℚ) ^ 2) * X) * derivative (eP k N)) (C (k : ℚ) * eP k N) := by
+  have hg1 (m : ℕ) (hm : 0 < m) : PMod (N + 1) ((1 - (X : ℚ[X]) ^ m) * gP N m) 1 := by
+    have ht : ∀ K, (1 - (X : ℚ[X]) ^ m) * ∑ r ∈ range K, (X : ℚ[X]) ^ (m * r) = 1 - (X : ℚ[X]) ^ (m * K) := fun K => by
+      induction K with | zero => simp | succ K ih => rw [sum_range_succ, mul_add, ih, Nat.mul_succ, pow_add]; ring
+    intro i hi; rw [gP, ht (N + 1), coeff_sub, coeff_X_pow, if_neg (by nlinarith), sub_zero]
+  have hdg (m : ℕ) (hm : 0 < m) : PMod N (derivative (gP N m)) (gP N m * (C (m : ℚ) * X ^ (m - 1) * gP N m)) := by
+    have h1 : PMod N (derivative ((1 - (X : ℚ[X]) ^ m) * gP N m)) 0 := fun i hi => by
+      rw [coeff_derivative, hg1 m hm (i + 1) (by omega), coeff_one, if_neg (Nat.succ_ne_zero i), zero_mul, coeff_zero]
+    rw [show derivative ((1 - (X : ℚ[X]) ^ m) * gP N m) = (1 - X ^ m) * derivative (gP N m) - C (m : ℚ) * X ^ (m - 1) * gP N m by
+      rw [derivative_mul, derivative_sub, derivative_one, derivative_X_pow]; ring] at h1
+    have h2 : PMod N ((1 - (X : ℚ[X]) ^ m) * derivative (gP N m)) (C (m : ℚ) * X ^ (m - 1) * gP N m) :=
+      fun i hi => sub_eq_zero.1 (by simpa [coeff_sub] using h1 i hi)
+    have h3 := pm_mul (fun _ _ => rfl : PMod N (gP N m) _) h2
+    have hl : PMod N (gP N m * ((1 - (X : ℚ[X]) ^ m) * derivative (gP N m))) (derivative (gP N m)) := by
+      rw [show gP N m * ((1 - (X : ℚ[X]) ^ m) * derivative (gP N m)) = ((1 - X ^ m) * gP N m) * derivative (gP N m) by ring]
+      simpa [one_mul] using pm_mul (fun i hi => hg1 m hm i (by omega)) (fun _ _ => rfl : PMod N (derivative (gP N m)) _)
+    exact fun i hi => (hl i hi).symm.trans (h3 i hi)
+  have hpow {p L : ℚ[X]} (h : PMod N (derivative p) (p * L)) (c : ℕ) : PMod N (derivative (p ^ c)) (p ^ c * (C (c : ℚ) * L)) := by
+    induction c with
+    | zero => simp [PMod]
+    | succ c ih =>
+      rw [pow_succ, derivative_mul]
+      have hs := pm_add (pm_mul ih (fun _ _ => rfl : PMod N p p)) (pm_mul (fun _ _ => rfl : PMod N (p ^ c) (p ^ c)) h)
+      rwa [show p ^ c * (C (c : ℚ) * L) * p + p ^ c * (p * L) = p ^ c * p * (C ((c + 1 : ℕ) : ℚ) * L) by push_cast; rw [map_add, map_one]; ring] at hs
+  have hprod (s : Finset ℕ) (p L : ℕ → ℚ[X]) (h : ∀ x ∈ s, PMod N (derivative (p x)) (p x * L x)) :
+      PMod N (derivative (∏ x ∈ s, p x)) ((∏ x ∈ s, p x) * ∑ x ∈ s, L x) := by
+    classical
+    induction s using Finset.induction with
+    | empty => simp [PMod]
+    | @insert a s ha ih =>
+      rw [prod_insert ha, sum_insert ha, derivative_mul]
+      have hs := pm_add (pm_mul (h a (mem_insert_self a s)) (fun _ _ => rfl : PMod N (∏ x ∈ s, p x) _)) (pm_mul (fun _ _ => rfl : PMod N (p a) _) (ih fun x hx => h x (mem_insert_of_mem hx)))
+      rwa [show p a * L a * (∏ x ∈ s, p x) + p a * ((∏ x ∈ s, p x) * ∑ x ∈ s, L x) = p a * (∏ x ∈ s, p x) * (L a + ∑ x ∈ s, L x) by ring] at hs
+  let L (j : ℕ) : ℚ[X] := C (colors k j : ℚ) * (C ((j + 1 : ℕ) : ℚ) * X ^ j * gP N (j + 1))
+  have hld : PMod N (derivative (eP k N)) (eP k N * (C (k : ℚ) * ∑ t ∈ range N, C ((k : ℚ) ^ 2) ^ t * X ^ t)) := by
+    have hp := hprod (range N) (fun j => (gP N (j + 1)) ^ colors k j) L fun j _ => hpow (hdg (j + 1) (Nat.succ_pos j)) (colors k j)
+    refine fun t ht => (hp t ht).trans (pm_mul (fun _ _ => rfl : PMod N (eP k N) _) (fun t ht => ?_) t ht)
+    rw [finsetSum_coeff]
+    have hLc (j : ℕ) : (L j).coeff t = if (j + 1) ∣ (t + 1) then (colors k j : ℚ) * ((j + 1 : ℕ) : ℚ) else 0 := by
+      dsimp only [L, gP]; rw [← mul_assoc, ← mul_assoc, ← C_mul, mul_assoc, coeff_C_mul, mul_sum, finsetSum_coeff]
+      have ht' : ∑ r ∈ range (N + 1), ((X : ℚ[X]) ^ j * (X : ℚ[X]) ^ ((j + 1) * r)).coeff t =
+          ∑ r ∈ range (N + 1), if j + (j + 1) * r = t then (1 : ℚ) else 0 :=
+        sum_congr rfl fun r _ => by rw [← pow_add, coeff_X_pow]; split_ifs with h1 h2 <;> first | rfl | omega
+      rw [ht']; by_cases hdiv : (j + 1) ∣ (t + 1)
+      · rw [if_pos hdiv]; obtain ⟨q, hq⟩ := hdiv
+        have hq1 : 1 ≤ q := Nat.pos_of_ne_zero fun h0 => by simp [h0] at hq
+        rw [sum_eq_single (q - 1) (fun r _ hr => if_neg fun heq => by
+          have := Nat.eq_of_mul_eq_mul_left (Nat.succ_pos j) (by linarith : (j + 1) * (r + 1) = (j + 1) * q); omega)
+          (fun h => absurd (mem_range.2 (by have : q ≤ (j + 1) * q := Nat.le_mul_of_pos_left q (Nat.succ_pos j); omega)) h),
+          if_pos (by
+            have hqeq : (j + 1) * (q - 1) + (j + 1) = (j + 1) * q := by rw [← Nat.mul_succ, show (q - 1).succ = q by omega]
+            omega), mul_one]
+      · rw [if_neg hdiv, sum_eq_zero fun r _ => if_neg fun heq => hdiv ⟨r + 1, by linarith⟩, mul_zero]
+    rw [sum_congr rfl fun j _ => hLc j, ← sum_filter]
+    have hsd : (∑ j ∈ (range N).filter (fun j => (j + 1) ∣ (t + 1)), (colors k j : ℚ) * ((j + 1 : ℕ) : ℚ)) =
+        ∑ d ∈ (t + 1).divisors, (colors k (d - 1) : ℚ) * (d : ℚ) :=
+      sum_bij (fun j _ => j + 1) (fun j hj => Nat.mem_divisors.2 ⟨(mem_filter.1 hj).2, Nat.succ_ne_zero t⟩)
+        (fun _ _ _ _ h => by omega) (fun d hd => by
+          have hdvd := (Nat.mem_divisors.1 hd).1; have hd0 := Nat.pos_of_dvd_of_pos hdvd (Nat.succ_pos t); have hdl := Nat.le_of_dvd (Nat.succ_pos t) hdvd
+          exact ⟨d - 1, mem_filter.2 ⟨mem_range.2 (by omega), by rwa [show d - 1 + 1 = d by omega]⟩, by omega⟩) (fun _ _ => by simp)
+    rw [hsd, coeff_C_mul, finsetSum_coeff, sum_eq_single t (fun r _ hrt => by rw [← map_pow, coeff_C_mul, coeff_X_pow, if_neg hrt.symm, mul_zero])
+      (fun h => absurd (mem_range.2 ht) h), ← map_pow, coeff_C_mul, coeff_X_pow, if_pos rfl, mul_one]
+    apply mul_right_cancel₀ (Nat.cast_ne_zero.2 hk.ne')
+    have hstep : (∑ d ∈ (t + 1).divisors, (colors k (d - 1) : ℚ) * (d : ℚ) * (k : ℚ)) =
+        ∑ d ∈ (t + 1).divisors, (primitiveWords k (d - 1) : ℚ) := sum_congr rfl fun d hd => by
+      have hd0 := Nat.pos_of_dvd_of_pos (Nat.mem_divisors.1 hd).1 (Nat.succ_pos t)
+      have hm := colors_mul k (d - 1) hk; rw [show d - 1 + 1 = d by omega] at hm
+      exact_mod_cast hm
+    have hnat : (∑ d ∈ (t + 1).divisors, (primitiveWords k (d - 1) : ℚ)) = ((k * k) ^ (t + 1) : ℚ) := by exact_mod_cast sum_div_prim k (t + 1) (Nat.succ_pos t)
+    rw [sum_mul, hstep, hnat]; ring
+  have h1 := pm_mul (fun _ _ => rfl : PMod N (1 - C ((k : ℚ) ^ 2) * X) _) hld
+  have hgeom : PMod N ((1 - C ((k : ℚ) ^ 2) * X) * ∑ t ∈ range N, C ((k : ℚ) ^ 2) ^ t * X ^ t) 1 := by
+    have ht : ∀ K, (1 - C ((k : ℚ) ^ 2) * X) * ∑ t ∈ range K, C ((k : ℚ) ^ 2) ^ t * X ^ t = 1 - (C ((k : ℚ) ^ 2) * X) ^ K := fun K => by
+      induction K with | zero => simp | succ K ih => rw [sum_range_succ, mul_add, ih, mul_pow, pow_succ, pow_succ]; ring
+    intro i hi; rw [ht N, coeff_sub, mul_pow, ← map_pow, coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero, sub_zero]
+  refine fun i hi => (h1 i hi).trans ?_
+  rw [show (1 - C ((k : ℚ) ^ 2) * X) * (eP k N * (C (k : ℚ) * ∑ t ∈ range N, C ((k : ℚ) ^ 2) ^ t * X ^ t)) =
+      (C (k : ℚ) * eP k N) * ((1 - C ((k : ℚ) ^ 2) * X) * ∑ t ∈ range N, C ((k : ℚ) ^ 2) ^ t * X ^ t) by ring]
+  simpa [mul_one] using pm_mul (fun _ _ => rfl : PMod N (C (k : ℚ) * eP k N) _) hgeom i hi
 
-private lemma PolyEqMod.refl (N : ℕ) (p : ℚ[X]) : PolyEqMod N p p := fun _ _ => rfl
+end
 
-private lemma PolyEqMod.symm {N : ℕ} {p q : ℚ[X]} (h : PolyEqMod N p q) : PolyEqMod N q p :=
-  fun i hi => (h i hi).symm
-
-private lemma PolyEqMod.trans {N : ℕ} {p q r : ℚ[X]}
-    (h1 : PolyEqMod N p q) (h2 : PolyEqMod N q r) : PolyEqMod N p r :=
-  fun i hi => (h1 i hi).trans (h2 i hi)
-
-private lemma PolyEqMod.mono {M N : ℕ} (hMN : M ≤ N) {p q : ℚ[X]} (h : PolyEqMod N p q) :
-    PolyEqMod M p q := fun i hi => h i (lt_of_lt_of_le hi hMN)
-
-private lemma PolyEqMod.add {N : ℕ} {p1 q1 p2 q2 : ℚ[X]}
-    (h1 : PolyEqMod N p1 q1) (h2 : PolyEqMod N p2 q2) : PolyEqMod N (p1 + p2) (q1 + q2) := by
-  intro i hi
-  rw [Polynomial.coeff_add, Polynomial.coeff_add, h1 i hi, h2 i hi]
-
-private lemma PolyEqMod.mul {N : ℕ} {p1 q1 p2 q2 : ℚ[X]}
-    (h1 : PolyEqMod N p1 q1) (h2 : PolyEqMod N p2 q2) : PolyEqMod N (p1 * p2) (q1 * q2) := by
-  intro i hi
-  rw [Polynomial.coeff_mul, Polynomial.coeff_mul]
-  refine Finset.sum_congr rfl fun x hx => ?_
-  have hxsum : x.1 + x.2 = i := by simpa using hx
-  rw [h1 x.1 (by omega), h2 x.2 (by omega)]
-
-private lemma PolyEqMod.deriv {N : ℕ} {p q : ℚ[X]} (h : PolyEqMod (N + 1) p q) :
-    PolyEqMod N (derivative p) (derivative q) := by
-  intro i hi
-  rw [Polynomial.coeff_derivative, Polynomial.coeff_derivative, h (i + 1) (by omega)]
-
-private lemma one_sub_X_pow_mul_geomPoly (N m : ℕ) (hm : 0 < m) :
-    PolyEqMod (N + 1) ((1 - (X : ℚ[X]) ^ m) * geomPoly N m) 1 := by
-  have htele : (1 - (X : ℚ[X]) ^ m) * geomPoly N m = 1 - (X : ℚ[X]) ^ (m * (N + 1)) := by
-    unfold geomPoly
-    have h : ∀ K : ℕ, (1 - (X : ℚ[X]) ^ m) * ∑ r ∈ Finset.range K, (X : ℚ[X]) ^ (m * r) =
-        1 - (X : ℚ[X]) ^ (m * K) := by
-      intro K
-      induction K with
-      | zero => simp
-      | succ K ih =>
-        rw [Finset.sum_range_succ, mul_add, ih, Nat.mul_succ, pow_add]
-        ring
-    exact h (N + 1)
-  intro i hi
-  rw [htele, Polynomial.coeff_sub, Polynomial.coeff_X_pow]
-  have hne : i ≠ m * (N + 1) := by nlinarith
-  rw [if_neg hne, sub_zero]
-
-private lemma deriv_geomPoly (N m : ℕ) (hm : 0 < m) :
-    PolyEqMod N (derivative (geomPoly N m))
-      (geomPoly N m * (C (m : ℚ) * X ^ (m - 1) * geomPoly N m)) := by
-  have h1 := (one_sub_X_pow_mul_geomPoly N m hm).deriv
-  have hder : derivative ((1 - (X : ℚ[X]) ^ m) * geomPoly N m) =
-      (1 - X ^ m) * derivative (geomPoly N m) - C (m : ℚ) * X ^ (m - 1) * geomPoly N m := by
-    rw [derivative_mul, derivative_sub, derivative_one, derivative_X_pow]
-    ring
-  rw [hder, derivative_one] at h1
-  -- h1 says: (1 - X^m) * G' - C m * X^(m-1) * G ≡ 0 (mod X^N)
-  -- So (1 - X^m) * G' ≡ C m * X^(m-1) * G (mod X^N)
-  have h2 : PolyEqMod N ((1 - (X : ℚ[X]) ^ m) * derivative (geomPoly N m))
-      (C (m : ℚ) * X ^ (m - 1) * geomPoly N m) := by
-    intro i hi
-    have hi' := h1 i hi
-    rw [Polynomial.coeff_sub, Polynomial.coeff_zero] at hi'
-    exact sub_eq_zero.mp hi'
-  -- Multiply both sides by geomPoly N m!
-  have h3 := (PolyEqMod.refl N (geomPoly N m)).mul h2
-  have hunit := (one_sub_X_pow_mul_geomPoly N m hm).mono (Nat.le_succ N)
-  have hleft : PolyEqMod N (geomPoly N m * ((1 - (X : ℚ[X]) ^ m) * derivative (geomPoly N m)))
-      (derivative (geomPoly N m)) := by
-    have hrw : geomPoly N m * ((1 - (X : ℚ[X]) ^ m) * derivative (geomPoly N m)) =
-        ((1 - X ^ m) * geomPoly N m) * derivative (geomPoly N m) := by ring
-    rw [hrw]
-    simpa [one_mul] using hunit.mul (PolyEqMod.refl N (derivative (geomPoly N m)))
-  exact hleft.symm.trans h3
-
-private lemma deriv_pow_mod {N : ℕ} {p L : ℚ[X]} (h : PolyEqMod N (derivative p) (p * L)) (c : ℕ) :
-    PolyEqMod N (derivative (p ^ c)) (p ^ c * (C (c : ℚ) * L)) := by
-  induction c with
-  | zero => simp [PolyEqMod]
-  | succ c ih =>
-    rw [pow_succ, derivative_mul]
-    have h1 := ih.mul (PolyEqMod.refl N p)
-    have h2 := (PolyEqMod.refl N (p ^ c)).mul h
-    have hsum := h1.add h2
-    refine hsum.trans ?_
-    have heq : p ^ c * (C (c : ℚ) * L) * p + p ^ c * (p * L) =
-        p ^ c * p * (C ((c + 1 : ℕ) : ℚ) * L) := by
-      push_cast
-      rw [map_add, map_one]
-      ring
-    rw [heq]
-    exact PolyEqMod.refl N _
-
-private lemma deriv_prod_mod {ι : Type*} {N : ℕ} (s : Finset ι) (p L : ι → ℚ[X])
-    (h : ∀ x ∈ s, PolyEqMod N (derivative (p x)) (p x * L x)) :
-    PolyEqMod N (derivative (∏ x ∈ s, p x)) ((∏ x ∈ s, p x) * ∑ x ∈ s, L x) := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp [PolyEqMod]
-  | @insert a s ha ih =>
-    rw [Finset.prod_insert ha, Finset.sum_insert ha, derivative_mul]
-    have ha' := h a (Finset.mem_insert_self a s)
-    have ih' := ih (fun x hx => h x (Finset.mem_insert_of_mem hx))
-    have hsum := (ha'.mul (PolyEqMod.refl N (∏ x ∈ s, p x))).add
-      ((PolyEqMod.refl N (p a)).mul ih')
-    refine hsum.trans ?_
-    have heq : p a * L a * ∏ x ∈ s, p x + p a * ((∏ x ∈ s, p x) * ∑ x ∈ s, L x) =
-        p a * (∏ x ∈ s, p x) * (L a + ∑ x ∈ s, L x) := by ring
-    rw [heq]
-    exact PolyEqMod.refl N _
-
-private lemma logDeriv_eulerPoly (k N : ℕ) (hk : 0 < k) :
-    PolyEqMod N (derivative (eulerPoly k N))
-      (eulerPoly k N * (C (k : ℚ) * ∑ t ∈ Finset.range N, C ((k : ℚ) ^ 2) ^ t * X ^ t)) := by
-  let L (j : ℕ) : ℚ[X] :=
-    C (colors k j : ℚ) * (C ((j + 1 : ℕ) : ℚ) * X ^ j * geomPoly N (j + 1))
-  have hprod : PolyEqMod N (derivative (eulerPoly k N))
-      (eulerPoly k N * ∑ j ∈ Finset.range N, L j) := by
-    unfold eulerPoly
-    refine deriv_prod_mod (Finset.range N)
-      (fun j => (geomPoly N (j + 1)) ^ (colors k j)) L ?_
-    intro j _
-    exact deriv_pow_mod (deriv_geomPoly N (j + 1) (Nat.succ_pos j)) (colors k j)
-  refine hprod.trans ((PolyEqMod.refl N (eulerPoly k N)).mul ?_)
-  intro t ht
-  -- Compute coeff t of ∑ j ∈ range N, L j and show it equals k * (k^2)^t!
-  rw [Polynomial.finsetSum_coeff]
-  have hLcoeff : ∀ j ∈ Finset.range N,
-      (L j).coeff t = if (j + 1) ∣ (t + 1) then (colors k j : ℚ) * ((j + 1 : ℕ) : ℚ) else 0 := by
-    intro j _
-    dsimp only [L, geomPoly]
-    rw [← mul_assoc, ← mul_assoc, ← C_mul, mul_assoc, Polynomial.coeff_C_mul]
-    rw [Finset.mul_sum, Polynomial.finsetSum_coeff]
-    have hterm : ∀ r ∈ Finset.range (N + 1),
-        ((X : ℚ[X]) ^ j * (X : ℚ[X]) ^ ((j + 1) * r)).coeff t =
-        if j + (j + 1) * r = t then 1 else 0 := by
-      intro r _
-      rw [← pow_add, Polynomial.coeff_X_pow]
-      by_cases h : j + (j + 1) * r = t
-      · rw [if_pos h.symm, if_pos h]
-      · rw [if_neg (fun h' => h h'.symm), if_neg h]
-    rw [Finset.sum_congr rfl hterm]
-    by_cases hdiv : (j + 1) ∣ (t + 1)
-    · rw [if_pos hdiv]
-      obtain ⟨q, hq⟩ := hdiv
-      have hq1 : 1 ≤ q := by
-        rcases Nat.eq_zero_or_pos q with rfl | hpos
-        · simp at hq
-        · exact hpos
-      have hq_le : q ≤ t + 1 := by nlinarith
-      have hqN : q - 1 < N + 1 := by omega
-      rw [Finset.sum_eq_single (q - 1)]
-      · rw [if_pos, mul_one]
-        have : (j + 1) * (q - 1) + (j + 1) = (j + 1) * q := by
-          rw [← Nat.mul_succ, show (q - 1).succ = q by omega]
-        omega
-      · intro r _ hr
-        rw [if_neg]
-        intro heq
-        have : (j + 1) * (r + 1) = (j + 1) * q := by linarith
-        have := Nat.eq_of_mul_eq_mul_left (Nat.succ_pos j) this
-        omega
-      · intro h; exfalso; exact h (Finset.mem_range.mpr hqN)
-    · rw [if_neg hdiv]
-      have h0 : ∑ r ∈ Finset.range (N + 1), (if j + (j + 1) * r = t then (1 : ℚ) else 0) = 0 := by
-        refine Finset.sum_eq_zero fun r _ => ?_
-        rw [if_neg]
-        intro heq
-        apply hdiv
-        exact ⟨r + 1, by linarith⟩
-      rw [h0, mul_zero]
-  rw [Finset.sum_congr rfl hLcoeff]
-  -- Reindex sum over j ∈ range N with (j + 1) ∣ (t + 1) to sum over d ∈ (t + 1).divisors!
-  have hsum_div :
-      (∑ j ∈ Finset.range N, if (j + 1) ∣ (t + 1) then (colors k j : ℚ) * ((j + 1 : ℕ) : ℚ) else 0) =
-      ∑ d ∈ (t + 1).divisors, (colors k (d - 1) : ℚ) * (d : ℚ) := by
-    rw [← Finset.sum_filter]
-    refine Finset.sum_bij (fun j _ => j + 1) ?_ ?_ ?_ ?_
-    · intro j hj
-      rw [Finset.mem_filter] at hj
-      exact Nat.mem_divisors.mpr ⟨hj.2, Nat.succ_ne_zero t⟩
-    · intro a _ b _ h; omega
-    · intro d hd
-      have hdvd : d ∣ (t + 1) := (Nat.mem_divisors.mp hd).1
-      have hdpos : 0 < d := Nat.pos_of_dvd_of_pos hdvd (Nat.succ_pos t)
-      have hdle : d ≤ t + 1 := Nat.le_of_dvd (Nat.succ_pos t) hdvd
-      refine ⟨d - 1, ?_, by omega⟩
-      rw [Finset.mem_filter, Finset.mem_range]
-      exact ⟨by omega, by rwa [show d - 1 + 1 = d by omega]⟩
-    · intro j _
-      simp
-  rw [hsum_div]
-  have hk_ne : (k : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hk)
-  have hdiv_sum :
-      (∑ d ∈ (t + 1).divisors, (colors k (d - 1) : ℚ) * (d : ℚ)) * (k : ℚ) =
-      ((k * k) ^ (t + 1) : ℚ) := by
-    rw [Finset.sum_mul]
-    have hterm : ∀ d ∈ (t + 1).divisors,
-        (colors k (d - 1) : ℚ) * (d : ℚ) * (k : ℚ) = (primitiveWords k (d - 1) : ℚ) := by
-      intro d hd
-      have hdpos : 0 < d := Nat.pos_of_dvd_of_pos (Nat.mem_divisors.mp hd).1 (Nat.succ_pos t)
-      have hmul := colors_mul_eq k (d - 1) hk
-      have hd1 : d - 1 + 1 = d := by omega
-      rw [hd1] at hmul
-      exact_mod_cast hmul
-    rw [Finset.sum_congr rfl hterm]
-    have hnat := sum_divisors_primitiveWords k (t + 1) (Nat.succ_pos t)
-    exact_mod_cast hnat
-  have hrhs :
-      (C (k : ℚ) * ∑ r ∈ Finset.range N, C ((k : ℚ) ^ 2) ^ r * X ^ r).coeff t =
-      (k : ℚ) * ((k : ℚ) ^ 2) ^ t := by
-    rw [Polynomial.coeff_C_mul, Polynomial.finsetSum_coeff]
-    congr 1
-    rw [Finset.sum_eq_single t]
-    · rw [← map_pow, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_pos rfl, mul_one]
-    · intro r _ hrt
-      rw [← map_pow, Polynomial.coeff_C_mul, Polynomial.coeff_X_pow, if_neg (Ne.symm hrt), mul_zero]
-    · intro h; exfalso; exact h (Finset.mem_range.mpr ht)
-  rw [hrhs]
-  apply mul_right_cancel₀ hk_ne
-  rw [hdiv_sum]
-  ring
-
-private lemma ode_eulerPoly (k N : ℕ) (hk : 0 < k) :
-    PolyEqMod N ((1 - C ((k : ℚ) ^ 2) * X) * derivative (eulerPoly k N))
-      (C (k : ℚ) * eulerPoly k N) := by
-  have h1 := (PolyEqMod.refl N (1 - C ((k : ℚ) ^ 2) * X)).mul (logDeriv_eulerPoly k N hk)
-  have hgeom : PolyEqMod N
-      ((1 - C ((k : ℚ) ^ 2) * X) * ∑ t ∈ Finset.range N, C ((k : ℚ) ^ 2) ^ t * X ^ t) 1 := by
-    have htele :
-        (1 - C ((k : ℚ) ^ 2) * X) * ∑ t ∈ Finset.range N, C ((k : ℚ) ^ 2) ^ t * X ^ t =
-        1 - (C ((k : ℚ) ^ 2) * X) ^ N := by
-      have h : ∀ K : ℕ,
-          (1 - C ((k : ℚ) ^ 2) * X) * ∑ t ∈ Finset.range K, C ((k : ℚ) ^ 2) ^ t * X ^ t =
-          1 - (C ((k : ℚ) ^ 2) * X) ^ K := by
-        intro K
-        induction K with
-        | zero => simp
-        | succ K ih =>
-          rw [Finset.sum_range_succ, mul_add, ih, mul_pow, pow_succ, pow_succ]
-          ring
-      exact h N
-    intro i hi
-    rw [htele, Polynomial.coeff_sub, mul_pow, ← map_pow, Polynomial.coeff_C_mul,
-      Polynomial.coeff_X_pow, if_neg (by omega), mul_zero, sub_zero]
-  refine h1.trans ?_
-  have hrw :
-      (1 - C ((k : ℚ) ^ 2) * X) *
-        (eulerPoly k N * (C (k : ℚ) * ∑ t ∈ Finset.range N, C ((k : ℚ) ^ 2) ^ t * X ^ t)) =
-      (C (k : ℚ) * eulerPoly k N) *
-        ((1 - C ((k : ℚ) ^ 2) * X) * ∑ t ∈ Finset.range N, C ((k : ℚ) ^ 2) ^ t * X ^ t) := by
-    ring
-  rw [hrw]
-  simpa [mul_one] using (PolyEqMod.refl N (C (k : ℚ) * eulerPoly k N)).mul hgeom
-
-private lemma card_coloredPartition_zero (k : ℕ) : Nat.card (ColoredPartition k 0) = 1 := by
-  have : Unique (ColoredPartition k 0) :=
-    { default := ⟨fun j => Fin.elim0 j, by simp⟩
-      uniq := fun ⟨a, _⟩ => by
-        apply Subtype.ext
-        funext j
-        exact Fin.elim0 j }
-  exact Nat.card_unique
-
-private lemma card_coloredPartition_recurrence (k m : ℕ) (hk : 0 < k) :
-    (m + 1) * Nat.card (ColoredPartition k (m + 1)) =
-      k * (1 + k * m) * Nat.card (ColoredPartition k m) := by
-  have hode := ode_eulerPoly k (m + 1) hk m (Nat.lt_succ_self m)
-  rw [sub_mul, one_mul, Polynomial.coeff_sub, mul_assoc, Polynomial.coeff_C_mul,
-    Polynomial.coeff_C_mul] at hode
-  have hX : (X * derivative (eulerPoly k (m + 1))).coeff m =
-      (m : ℚ) * (eulerPoly k (m + 1)).coeff m := by
-    cases m with
-    | zero => simp
-    | succ m' =>
-      rw [Polynomial.coeff_X_mul, Polynomial.coeff_derivative]
-      push_cast
-      ring
-  rw [Polynomial.coeff_derivative, hX,
-    eulerPoly_coeff_eq_card k (m + 1) (m + 1) le_rfl,
-    eulerPoly_coeff_eq_card k (m + 1) m (Nat.le_succ m)] at hode
-  have hq : ((m + 1 : ℕ) : ℚ) * (Nat.card (ColoredPartition k (m + 1)) : ℚ) =
-      (k : ℚ) * (1 + (k : ℚ) * (m : ℚ)) * (Nat.card (ColoredPartition k m) : ℚ) := by
-    push_cast at hode ⊢
-    linarith
-  exact_mod_cast hq
-
-theorem main_proof : ∀ k n : ℕ, 0 < k →
-    n.factorial * Nat.card (ColoredPartition k n) =
-      k ^ n * ∏ m ∈ Finset.range n, (1 + k * m) := by
-  intro k n hk
+theorem OMA.solution : type_of% @OMA.S_mo_257555.main := fun k n hk => by
   induction n with
   | zero =>
-    simp [card_coloredPartition_zero]
-  | succ n ih =>
+    have : Unique (OMA.S_mo_257555.ColoredPartition k 0) := ⟨⟨fun j => Fin.elim0 j, by simp⟩, fun ⟨_, _⟩ => Subtype.ext (funext fun j => Fin.elim0 j)⟩
+    simp [Nat.card_unique]
+  | succ m ih =>
+    have hode := ode_eP k (m + 1) hk m (Nat.lt_succ_self m)
+    rw [sub_mul, one_mul, Polynomial.coeff_sub, mul_assoc, Polynomial.coeff_C_mul, Polynomial.coeff_C_mul] at hode
+    have hX : (Polynomial.X * Polynomial.derivative (eP k (m + 1))).coeff m = (m : ℚ) * (eP k (m + 1)).coeff m := by
+      cases m with | zero => simp | succ m' => rw [Polynomial.coeff_X_mul, Polynomial.coeff_derivative]; push_cast; ring
+    rw [Polynomial.coeff_derivative, hX, eP_coeff k (m + 1) (m + 1) le_rfl, eP_coeff k (m + 1) m (Nat.le_succ m)] at hode
+    have hrec : (m + 1) * Nat.card (OMA.S_mo_257555.ColoredPartition k (m + 1)) = k * (1 + k * m) * Nat.card (OMA.S_mo_257555.ColoredPartition k m) := by
+      exact_mod_cast (show ((m + 1 : ℕ) : ℚ) * (Nat.card (OMA.S_mo_257555.ColoredPartition k (m + 1)) : ℚ) =
+        (k : ℚ) * (1 + (k : ℚ) * (m : ℚ)) * (Nat.card (OMA.S_mo_257555.ColoredPartition k m) : ℚ) by push_cast at hode ⊢; linarith)
     rw [Nat.factorial_succ, Finset.prod_range_succ, pow_succ]
-    have hrec := card_coloredPartition_recurrence k n hk
-    calc (n + 1) * n.factorial * Nat.card (ColoredPartition k (n + 1))
-        = n.factorial * ((n + 1) * Nat.card (ColoredPartition k (n + 1))) := by ring
-      _ = n.factorial * (k * (1 + k * n) * Nat.card (ColoredPartition k n)) := by rw [hrec]
-      _ = (n.factorial * Nat.card (ColoredPartition k n)) * (k * (1 + k * n)) := by ring
-      _ = (k ^ n * ∏ m ∈ Finset.range n, (1 + k * m)) * (k * (1 + k * n)) := by rw [ih]
-      _ = k ^ n * k * ((∏ m ∈ Finset.range n, (1 + k * m)) * (1 + k * n)) := by ring
-
-end OMA_mo_257555
-
-theorem OMA.solution : type_of% @OMA.S_mo_257555.main := OMA_mo_257555.main_proof
+    calc (m + 1) * m.factorial * Nat.card (OMA.S_mo_257555.ColoredPartition k (m + 1))
+        = m.factorial * ((m + 1) * Nat.card (OMA.S_mo_257555.ColoredPartition k (m + 1))) := by ring
+      _ = (m.factorial * Nat.card (OMA.S_mo_257555.ColoredPartition k m)) * (k * (1 + k * m)) := by rw [hrec]; ring
+      _ = k ^ m * k * ((∏ x ∈ Finset.range m, (1 + k * x)) * (1 + k * m)) := by rw [ih]; ring
