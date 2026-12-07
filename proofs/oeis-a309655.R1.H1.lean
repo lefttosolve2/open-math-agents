@@ -122,131 +122,12 @@ private theorem gap_count {q r : ℕ} (hqr : q < r) (hb : r ≤ 32768)
 
 private def gapBlock (j : ℕ) := (List.range 50).all (fun i => checkGap (50*j+i))
 
-private theorem gap_0 : gapBlock 0 = true := by decide +kernel
-private theorem gap_1 : gapBlock 1 = true := by decide +kernel
-private theorem gap_2 : gapBlock 2 = true := by decide +kernel
-private theorem gap_3 : gapBlock 3 = true := by decide +kernel
-private theorem gap_4 : gapBlock 4 = true := by decide +kernel
-private theorem gap_5 : gapBlock 5 = true := by decide +kernel
-private theorem gap_6 : gapBlock 6 = true := by decide +kernel
-private theorem gap_7 : gapBlock 7 = true := by decide +kernel
-private theorem gap_8 : gapBlock 8 = true := by decide +kernel
-private theorem gap_9 : gapBlock 9 = true := by decide +kernel
-private theorem gap_10 : gapBlock 10 = true := by decide +kernel
-private theorem gap_11 : gapBlock 11 = true := by decide +kernel
-private theorem gap_12 : gapBlock 12 = true := by decide +kernel
-private theorem gap_13 : gapBlock 13 = true := by decide +kernel
-private theorem gap_14 : gapBlock 14 = true := by decide +kernel
-private theorem gap_15 : gapBlock 15 = true := by decide +kernel
-private theorem gap_16 : gapBlock 16 = true := by decide +kernel
-private theorem gap_17 : gapBlock 17 = true := by decide +kernel
-private theorem gap_18 : gapBlock 18 = true := by decide +kernel
-private theorem gap_19 : gapBlock 19 = true := by decide +kernel
-private theorem gap_20 : gapBlock 20 = true := by decide +kernel
-private theorem gap_21 : gapBlock 21 = true := by decide +kernel
-private theorem gap_22 : gapBlock 22 = true := by decide +kernel
-private theorem gap_23 : gapBlock 23 = true := by decide +kernel
-private theorem gap_24 : gapBlock 24 = true := by decide +kernel
-private theorem gap_25 : gapBlock 25 = true := by decide +kernel
-private theorem gap_26 : gapBlock 26 = true := by decide +kernel
-private theorem gap_27 : gapBlock 27 = true := by decide +kernel
-private theorem gap_28 : gapBlock 28 = true := by decide +kernel
-private theorem gap_29 : gapBlock 29 = true := by decide +kernel
-private theorem gap_30 : gapBlock 30 = true := by decide +kernel
-private theorem gap_31 : gapBlock 31 = true := by decide +kernel
-private theorem gap_32 : gapBlock 32 = true := by decide +kernel
-private theorem gap_33 : gapBlock 33 = true := by decide +kernel
-private theorem gap_34 : gapBlock 34 = true := by decide +kernel
-private theorem gap_35 : gapBlock 35 = true := by decide +kernel
-private theorem gap_36 : gapBlock 36 = true := by decide +kernel
-private theorem gap_37 : gapBlock 37 = true := by decide +kernel
-private theorem gap_38 : gapBlock 38 = true := by decide +kernel
-private theorem gap_39 : gapBlock 39 = true := by decide +kernel
-private theorem gap_40 : gapBlock 40 = true := by decide +kernel
-private theorem gap_41 : gapBlock 41 = true := by decide +kernel
-private theorem gap_42 : gapBlock 42 = true := by decide +kernel
-private theorem gap_43 : gapBlock 43 = true := by decide +kernel
-private theorem gap_44 : gapBlock 44 = true := by decide +kernel
-private theorem gap_45 : gapBlock 45 = true := by decide +kernel
-private theorem gap_46 : gapBlock 46 = true := by decide +kernel
-private theorem gap_47 : gapBlock 47 = true := by decide +kernel
-private theorem gap_48 : gapBlock 48 = true := by decide +kernel
-private theorem gap_49 : gapBlock 49 = true := by decide +kernel
-private theorem gap_50 : gapBlock 50 = true := by decide +kernel
-private theorem gap_51 : gapBlock 51 = true := by decide +kernel
-private theorem gap_52 : gapBlock 52 = true := by decide +kernel
-private theorem gap_53 : gapBlock 53 = true := by decide +kernel
-private theorem gap_54 : gapBlock 54 = true := by decide +kernel
-private theorem gap_55 : gapBlock 55 = true := by decide +kernel
-private theorem gap_56 : gapBlock 56 = true := by decide +kernel
-private theorem gap_57 : gapBlock 57 = true := by decide +kernel
-private theorem gap_58 : gapBlock 58 = true := by decide +kernel
-private theorem gap_59 : gapBlock 59 = true := by decide +kernel
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1800000 in
+set_option maxHeartbeats 400000000 in
 private theorem gapBlocks (j : Fin 60) : gapBlock j.val = true := by
-  fin_cases j
-  · exact gap_0
-  · exact gap_1
-  · exact gap_2
-  · exact gap_3
-  · exact gap_4
-  · exact gap_5
-  · exact gap_6
-  · exact gap_7
-  · exact gap_8
-  · exact gap_9
-  · exact gap_10
-  · exact gap_11
-  · exact gap_12
-  · exact gap_13
-  · exact gap_14
-  · exact gap_15
-  · exact gap_16
-  · exact gap_17
-  · exact gap_18
-  · exact gap_19
-  · exact gap_20
-  · exact gap_21
-  · exact gap_22
-  · exact gap_23
-  · exact gap_24
-  · exact gap_25
-  · exact gap_26
-  · exact gap_27
-  · exact gap_28
-  · exact gap_29
-  · exact gap_30
-  · exact gap_31
-  · exact gap_32
-  · exact gap_33
-  · exact gap_34
-  · exact gap_35
-  · exact gap_36
-  · exact gap_37
-  · exact gap_38
-  · exact gap_39
-  · exact gap_40
-  · exact gap_41
-  · exact gap_42
-  · exact gap_43
-  · exact gap_44
-  · exact gap_45
-  · exact gap_46
-  · exact gap_47
-  · exact gap_48
-  · exact gap_49
-  · exact gap_50
-  · exact gap_51
-  · exact gap_52
-  · exact gap_53
-  · exact gap_54
-  · exact gap_55
-  · exact gap_56
-  · exact gap_57
-  · exact gap_58
-  · exact gap_59
+  fin_cases j <;> decide +kernel
 
 private theorem gapAt (i : ℕ) (hi : i < 3000) : checkGap i = true := by
   have h := List.all_eq_true.mp (gapBlocks ⟨i/50, by omega⟩) (i%50) (List.mem_range.mpr (Nat.mod_lt _ (by decide)))
@@ -282,89 +163,10 @@ private def checkSum (i : ℕ) := decide (total (i+1) = total i + value i)
 
 private def sumStepBlock (j : ℕ) := (List.range 50).all (fun i => checkSum (50*j+i))
 
-private theorem sumStep_0 : sumStepBlock 0 = true := by decide +kernel
-private theorem sumStep_1 : sumStepBlock 1 = true := by decide +kernel
-private theorem sumStep_2 : sumStepBlock 2 = true := by decide +kernel
-private theorem sumStep_3 : sumStepBlock 3 = true := by decide +kernel
-private theorem sumStep_4 : sumStepBlock 4 = true := by decide +kernel
-private theorem sumStep_5 : sumStepBlock 5 = true := by decide +kernel
-private theorem sumStep_6 : sumStepBlock 6 = true := by decide +kernel
-private theorem sumStep_7 : sumStepBlock 7 = true := by decide +kernel
-private theorem sumStep_8 : sumStepBlock 8 = true := by decide +kernel
-private theorem sumStep_9 : sumStepBlock 9 = true := by decide +kernel
-private theorem sumStep_10 : sumStepBlock 10 = true := by decide +kernel
-private theorem sumStep_11 : sumStepBlock 11 = true := by decide +kernel
-private theorem sumStep_12 : sumStepBlock 12 = true := by decide +kernel
-private theorem sumStep_13 : sumStepBlock 13 = true := by decide +kernel
-private theorem sumStep_14 : sumStepBlock 14 = true := by decide +kernel
-private theorem sumStep_15 : sumStepBlock 15 = true := by decide +kernel
-private theorem sumStep_16 : sumStepBlock 16 = true := by decide +kernel
-private theorem sumStep_17 : sumStepBlock 17 = true := by decide +kernel
-private theorem sumStep_18 : sumStepBlock 18 = true := by decide +kernel
-private theorem sumStep_19 : sumStepBlock 19 = true := by decide +kernel
-private theorem sumStep_20 : sumStepBlock 20 = true := by decide +kernel
-private theorem sumStep_21 : sumStepBlock 21 = true := by decide +kernel
-private theorem sumStep_22 : sumStepBlock 22 = true := by decide +kernel
-private theorem sumStep_23 : sumStepBlock 23 = true := by decide +kernel
-private theorem sumStep_24 : sumStepBlock 24 = true := by decide +kernel
-private theorem sumStep_25 : sumStepBlock 25 = true := by decide +kernel
-private theorem sumStep_26 : sumStepBlock 26 = true := by decide +kernel
-private theorem sumStep_27 : sumStepBlock 27 = true := by decide +kernel
-private theorem sumStep_28 : sumStepBlock 28 = true := by decide +kernel
-private theorem sumStep_29 : sumStepBlock 29 = true := by decide +kernel
-private theorem sumStep_30 : sumStepBlock 30 = true := by decide +kernel
-private theorem sumStep_31 : sumStepBlock 31 = true := by decide +kernel
-private theorem sumStep_32 : sumStepBlock 32 = true := by decide +kernel
-private theorem sumStep_33 : sumStepBlock 33 = true := by decide +kernel
-private theorem sumStep_34 : sumStepBlock 34 = true := by decide +kernel
-private theorem sumStep_35 : sumStepBlock 35 = true := by decide +kernel
-private theorem sumStep_36 : sumStepBlock 36 = true := by decide +kernel
-private theorem sumStep_37 : sumStepBlock 37 = true := by decide +kernel
-private theorem sumStep_38 : sumStepBlock 38 = true := by decide +kernel
-private theorem sumStep_39 : sumStepBlock 39 = true := by decide +kernel
 
+set_option maxHeartbeats 400000000 in
 private theorem sumStepBlocks (j : Fin 40) : sumStepBlock j.val = true := by
-  fin_cases j
-  · exact sumStep_0
-  · exact sumStep_1
-  · exact sumStep_2
-  · exact sumStep_3
-  · exact sumStep_4
-  · exact sumStep_5
-  · exact sumStep_6
-  · exact sumStep_7
-  · exact sumStep_8
-  · exact sumStep_9
-  · exact sumStep_10
-  · exact sumStep_11
-  · exact sumStep_12
-  · exact sumStep_13
-  · exact sumStep_14
-  · exact sumStep_15
-  · exact sumStep_16
-  · exact sumStep_17
-  · exact sumStep_18
-  · exact sumStep_19
-  · exact sumStep_20
-  · exact sumStep_21
-  · exact sumStep_22
-  · exact sumStep_23
-  · exact sumStep_24
-  · exact sumStep_25
-  · exact sumStep_26
-  · exact sumStep_27
-  · exact sumStep_28
-  · exact sumStep_29
-  · exact sumStep_30
-  · exact sumStep_31
-  · exact sumStep_32
-  · exact sumStep_33
-  · exact sumStep_34
-  · exact sumStep_35
-  · exact sumStep_36
-  · exact sumStep_37
-  · exact sumStep_38
-  · exact sumStep_39
+  fin_cases j <;> decide +kernel
 
 private theorem sumStepAt (i : ℕ) (hi : i < 2000) : checkSum i = true := by
   have h := List.all_eq_true.mp (sumStepBlocks ⟨i/50, by omega⟩) (i%50) (List.mem_range.mpr (Nat.mod_lt _ (by decide)))
