@@ -53,10 +53,7 @@ theorem OMA.solution : OMA.R_RiemannZetaValues_irrational_odd_R1_H3_R1.H1 := by
       intro h0
       rw [h0, Int.cast_zero, abs_zero] at hmul_pos
       linarith
-    have hz_abs : (1 : ℤ) ≤ |q * a - p * b| := by
-      rcases lt_or_gt_of_ne hz_ne with hneg | hpos'
-      · rw [abs_of_neg hneg]; omega
-      · rw [abs_of_pos hpos']; omega
+    have hz_abs : (1 : ℤ) ≤ |q * a - p * b| := Int.one_le_abs hz_ne
     have hz_absR : (1 : ℝ) ≤ |((q * a - p * b : ℤ) : ℝ)| := by
       rw [← Int.cast_abs]
       exact_mod_cast hz_abs
