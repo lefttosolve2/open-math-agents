@@ -1,8 +1,10 @@
 import OMAStatements.S_oeis_a080277
+open Filter
+open Real
+open Finset
 
 -- Problem: A080277: Partial sums of A038712.
 -- Upstream: formal-conjectures statements/oeis-a080277.lean:0 (declaration OMA.S_oeis_a080277.main)
--- Credit: @agchua (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 -- Idea: A038712(2k+1) = 1 and A038712(2k) = 2 A038712(k) + 1, so a(2m) = 2a(m) + 2m and
 -- a(n) = n + 2a(n/2). With L = Nat.log 2 n, strong induction gives L + 1 - n <= a(n) - nL <= n.
@@ -29,7 +31,7 @@ theorem f_even (k : ℕ) (hk : 1 ≤ k) : A038712 (2 * k) = 2 * A038712 k + 1 :=
 
 theorem a_succ (n : ℕ) : a (n + 1) = a n + A038712 (n + 1) := by
   unfold a
-  rw [Finset.sum_Icc_succ_top (by omega)]
+  rw [sum_Icc_succ_top (by omega)]
 
 theorem a_two (m : ℕ) : a (2 * m) = 2 * a m + 2 * m := by
   induction m with
@@ -73,46 +75,46 @@ theorem bounds : ∀ n : ℕ, 1 ≤ n →
       rw [← hm]
       exact a_rec n
     have hd : n = 2 * m + e := by omega
-    have h1 : (a n : ℝ) = n + 2 * a m := by exact_mod_cast hr
-    have h2 : (n : ℝ) = 2 * m + e := by exact_mod_cast hd
-    have h3 : (Nat.log 2 n : ℝ) = Nat.log 2 m + 1 := by exact_mod_cast hL
+    have h1 : (a n : ℝ) = n + 2 * a m := mod_cast hr
+    have h2 : (n : ℝ) = 2 * m + e := mod_cast hd
+    have h3 : (Nat.log 2 n : ℝ) = Nat.log 2 m + 1 := mod_cast hL
     have hg : (a n : ℝ) - n * Nat.log 2 n =
         2 * ((a m : ℝ) - m * Nat.log 2 m) - e * Nat.log 2 m := by
       linear_combination h1 - (n : ℝ) * h3 - (Nat.log 2 m : ℝ) * h2
     have hL0 : (0 : ℝ) ≤ Nat.log 2 m := Nat.cast_nonneg _
     rcases (show e = 0 ∨ e = 1 by omega) with h0 | h0
-    · have h0' : (e : ℝ) = 0 := by exact_mod_cast h0
+    · have h0' : (e : ℝ) = 0 := mod_cast h0
       rw [h0'] at hg h2
       constructor
       · linarith
       · linarith
-    · have h0' : (e : ℝ) = 1 := by exact_mod_cast h0
+    · have h0' : (e : ℝ) = 1 := mod_cast h0
       rw [h0'] at hg h2
       constructor
       · linarith
       · linarith
 
 theorem pointwise (n : ℕ) (hn : 2 ≤ n) :
-    1 - 2 * (Real.log n / Real.log 2)⁻¹ ≤ (a n : ℝ) / (n * Real.log n / Real.log 2) ∧
-    (a n : ℝ) / (n * Real.log n / Real.log 2) ≤ 1 + (Real.log n / Real.log 2)⁻¹ := by
+    1 - 2 * (log n / log 2)⁻¹ ≤ (a n : ℝ) / (n * log n / log 2) ∧
+    (a n : ℝ) / (n * log n / log 2) ≤ 1 + (log n / log 2)⁻¹ := by
   obtain ⟨hl, hu⟩ := bounds n (by omega)
-  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog2 : 0 < log 2 := log_pos (by norm_num)
   have hpowle : 2 ^ Nat.log 2 n ≤ n := Nat.pow_log_le_self 2 (by omega)
   have hltpow : n < 2 ^ (Nat.log 2 n + 1) := Nat.lt_pow_succ_log_self (by norm_num) n
   have hL1 : 0 < Nat.log 2 n := Nat.log_pos (by norm_num) hn
   have hnR : (0 : ℝ) < n := by exact_mod_cast (show 0 < n by omega)
-  have hA : (Nat.log 2 n : ℝ) * Real.log 2 ≤ Real.log n := by
-    have hx : (2 : ℝ) ^ Nat.log 2 n ≤ n := by exact_mod_cast hpowle
-    have h := Real.log_le_log (by positivity) hx
-    rw [Real.log_pow] at h
+  have hA : (Nat.log 2 n : ℝ) * log 2 ≤ log n := by
+    have hx : (2 : ℝ) ^ Nat.log 2 n ≤ n := mod_cast hpowle
+    have h := log_le_log (by positivity) hx
+    rw [log_pow] at h
     exact h
-  have hB : Real.log n < ((Nat.log 2 n : ℝ) + 1) * Real.log 2 := by
-    have hx : (n : ℝ) < (2 : ℝ) ^ (Nat.log 2 n + 1) := by exact_mod_cast hltpow
-    have h := Real.log_lt_log hnR hx
-    rw [Real.log_pow] at h
+  have hB : log n < ((Nat.log 2 n : ℝ) + 1) * log 2 := by
+    have hx : (n : ℝ) < (2 : ℝ) ^ (Nat.log 2 n + 1) := mod_cast hltpow
+    have h := log_lt_log hnR hx
+    rw [log_pow] at h
     push_cast at h
     exact h
-  obtain ⟨l, hl'⟩ : ∃ l : ℝ, l = Real.log n / Real.log 2 := ⟨_, rfl⟩
+  obtain ⟨l, hl'⟩ : ∃ l : ℝ, l = log n / log 2 := ⟨_, rfl⟩
   have hlL : (Nat.log 2 n : ℝ) ≤ l := by
     rw [hl']
     exact (le_div_iff₀ hlog2).mpr hA
@@ -120,7 +122,7 @@ theorem pointwise (n : ℕ) (hn : 2 ≤ n) :
     rw [hl']
     exact (div_lt_iff₀ hlog2).mpr hB
   have hL1' : 1 ≤ Nat.log 2 n := hL1
-  have hL1R : (1 : ℝ) ≤ Nat.log 2 n := by exact_mod_cast hL1'
+  have hL1R : (1 : ℝ) ≤ Nat.log 2 n := mod_cast hL1'
   have hlpos : 0 < l := by linarith
   have hk : (n : ℝ) * (l⁻¹ * l) = n := by
     rw [inv_mul_cancel₀ (ne_of_gt hlpos), mul_one]
@@ -139,23 +141,23 @@ end H13A080277
 
 open OMA.S_oeis_a080277 H13A080277 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a080277.main := by
-  have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hl : Filter.Tendsto (fun n : ℕ => Real.log n / Real.log 2) Filter.atTop Filter.atTop :=
-    (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).atTop_div_const hlog2
-  have hinv : Filter.Tendsto (fun n : ℕ => (Real.log n / Real.log 2)⁻¹) Filter.atTop (nhds 0) :=
+  have hlog2 : 0 < log 2 := log_pos (by norm_num)
+  have hl : Filter.Tendsto (fun n : ℕ => log n / log 2) atTop atTop :=
+    (tendsto_log_atTop.comp tendsto_natCast_atTop_atTop).atTop_div_const hlog2
+  have hinv : Filter.Tendsto (fun n : ℕ => (log n / log 2)⁻¹) atTop (nhds 0) :=
     tendsto_inv_atTop_zero.comp hl
-  have hup : Filter.Tendsto (fun n : ℕ => 1 + (Real.log n / Real.log 2)⁻¹) Filter.atTop
+  have hup : Filter.Tendsto (fun n : ℕ => 1 + (log n / log 2)⁻¹) atTop
       (nhds 1) := by
-    have h := (tendsto_const_nhds : Filter.Tendsto (fun _ : ℕ => (1 : ℝ)) Filter.atTop
+    have h := (tendsto_const_nhds : Filter.Tendsto (fun _ : ℕ => (1 : ℝ)) atTop
       (nhds 1)).add hinv
     rwa [add_zero] at h
-  have hlow : Filter.Tendsto (fun n : ℕ => 1 - 2 * (Real.log n / Real.log 2)⁻¹) Filter.atTop
+  have hlow : Filter.Tendsto (fun n : ℕ => 1 - 2 * (log n / log 2)⁻¹) atTop
       (nhds 1) := by
-    have h := (tendsto_const_nhds : Filter.Tendsto (fun _ : ℕ => (1 : ℝ)) Filter.atTop
+    have h := (tendsto_const_nhds : Filter.Tendsto (fun _ : ℕ => (1 : ℝ)) atTop
       (nhds 1)).sub (hinv.const_mul 2)
     rwa [mul_zero, sub_zero] at h
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' hlow hup ?_ ?_
-  · filter_upwards [Filter.eventually_ge_atTop 2] with n hn
+  · filter_upwards [eventually_ge_atTop 2] with n hn
     exact (pointwise n hn).1
-  · filter_upwards [Filter.eventually_ge_atTop 2] with n hn
+  · filter_upwards [eventually_ge_atTop 2] with n hn
     exact (pointwise n hn).2

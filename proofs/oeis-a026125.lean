@@ -1,7 +1,6 @@
 import OMAStatements.S_oeis_a026125
 import Mathlib
 
--- Credit: @hermitokatt (Lean proof with Claude Code)
 
 /-!
 Proof of R. J. Mathar's recurrence for A026125 (walks from 1 to 4, first step ±1).
@@ -331,7 +330,8 @@ theorem TU (l : ℕ) : T (l + 1) 0 = T l 0 + 2 * T l 1 := by
 theorem TV (l : ℕ) : T (l + 1) 1 = T l 0 + T l 1 + T l 2 :=
   T_succ' l 1 0 2 (by norm_num) (by norm_num)
 
-theorem T_relZ (l : ℕ) (L : ℤ) (hL : L = l) (c d e : ℤ) (hd : d = c + 1) (he : e = c - 1) :
+theorem T_relZ (l : ℕ) (L : ℤ) (c d e : ℤ) (hL : L = l := by omega) (hd : d = c + 1 := by norm_num)
+    (he : e = c - 1 := by norm_num) :
     (L + c + 1) * T l d + c * T l c - (L - c + 1) * T l e = 0 := by
   subst hL; exact T_rel' l c d e hd he
 
@@ -369,49 +369,49 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a026125.main := by
   have h4 : a (m + 5 - 4) = T m 4 - T m 6 + T m 2 - T m 8 := by
     rw [show m + 5 - 4 = m + 1 by omega]; exact a_closed (m)
   rw [h0, h1, h2, h3, h4]
-  have r0_2 := T_relZ (m) (m : ℤ) (by omega) 1 2 0 (by norm_num) (by norm_num)
-  have r0_3 := T_relZ (m) (m : ℤ) (by omega) 2 3 1 (by norm_num) (by norm_num)
-  have r0_4 := T_relZ (m) (m : ℤ) (by omega) 3 4 2 (by norm_num) (by norm_num)
-  have r0_5 := T_relZ (m) (m : ℤ) (by omega) 4 5 3 (by norm_num) (by norm_num)
-  have r0_6 := T_relZ (m) (m : ℤ) (by omega) 5 6 4 (by norm_num) (by norm_num)
-  have r0_7 := T_relZ (m) (m : ℤ) (by omega) 6 7 5 (by norm_num) (by norm_num)
-  have r0_8 := T_relZ (m) (m : ℤ) (by omega) 7 8 6 (by norm_num) (by norm_num)
+  have r0_2 := T_relZ (m) (m : ℤ) 1 2 0
+  have r0_3 := T_relZ (m) (m : ℤ) 2 3 1
+  have r0_4 := T_relZ (m) (m : ℤ) 3 4 2
+  have r0_5 := T_relZ (m) (m : ℤ) 4 5 3
+  have r0_6 := T_relZ (m) (m : ℤ) 5 6 4
+  have r0_7 := T_relZ (m) (m : ℤ) 6 7 5
+  have r0_8 := T_relZ (m) (m : ℤ) 7 8 6
   have u1 : T (m + 1) 0 = T m 0 + 2 * T m 1 := TU (m)
   have v1 : T (m + 1) 1 = T m 0 + T m 1 + T m 2 := TV (m)
-  have r1_2 := T_relZ (m + 1) ((m : ℤ) + 1) (by omega) 1 2 0 (by norm_num) (by norm_num)
-  have r1_3 := T_relZ (m + 1) ((m : ℤ) + 1) (by omega) 2 3 1 (by norm_num) (by norm_num)
-  have r1_4 := T_relZ (m + 1) ((m : ℤ) + 1) (by omega) 3 4 2 (by norm_num) (by norm_num)
-  have r1_5 := T_relZ (m + 1) ((m : ℤ) + 1) (by omega) 4 5 3 (by norm_num) (by norm_num)
-  have r1_6 := T_relZ (m + 1) ((m : ℤ) + 1) (by omega) 5 6 4 (by norm_num) (by norm_num)
-  have r1_7 := T_relZ (m + 1) ((m : ℤ) + 1) (by omega) 6 7 5 (by norm_num) (by norm_num)
-  have r1_8 := T_relZ (m + 1) ((m : ℤ) + 1) (by omega) 7 8 6 (by norm_num) (by norm_num)
+  have r1_2 := T_relZ (m + 1) ((m : ℤ) + 1) 1 2 0
+  have r1_3 := T_relZ (m + 1) ((m : ℤ) + 1) 2 3 1
+  have r1_4 := T_relZ (m + 1) ((m : ℤ) + 1) 3 4 2
+  have r1_5 := T_relZ (m + 1) ((m : ℤ) + 1) 4 5 3
+  have r1_6 := T_relZ (m + 1) ((m : ℤ) + 1) 5 6 4
+  have r1_7 := T_relZ (m + 1) ((m : ℤ) + 1) 6 7 5
+  have r1_8 := T_relZ (m + 1) ((m : ℤ) + 1) 7 8 6
   have u2 : T (m + 2) 0 = T (m + 1) 0 + 2 * T (m + 1) 1 := TU (m + 1)
   have v2 : T (m + 2) 1 = T (m + 1) 0 + T (m + 1) 1 + T (m + 1) 2 := TV (m + 1)
-  have r2_2 := T_relZ (m + 2) ((m : ℤ) + 2) (by omega) 1 2 0 (by norm_num) (by norm_num)
-  have r2_3 := T_relZ (m + 2) ((m : ℤ) + 2) (by omega) 2 3 1 (by norm_num) (by norm_num)
-  have r2_4 := T_relZ (m + 2) ((m : ℤ) + 2) (by omega) 3 4 2 (by norm_num) (by norm_num)
-  have r2_5 := T_relZ (m + 2) ((m : ℤ) + 2) (by omega) 4 5 3 (by norm_num) (by norm_num)
-  have r2_6 := T_relZ (m + 2) ((m : ℤ) + 2) (by omega) 5 6 4 (by norm_num) (by norm_num)
-  have r2_7 := T_relZ (m + 2) ((m : ℤ) + 2) (by omega) 6 7 5 (by norm_num) (by norm_num)
-  have r2_8 := T_relZ (m + 2) ((m : ℤ) + 2) (by omega) 7 8 6 (by norm_num) (by norm_num)
+  have r2_2 := T_relZ (m + 2) ((m : ℤ) + 2) 1 2 0
+  have r2_3 := T_relZ (m + 2) ((m : ℤ) + 2) 2 3 1
+  have r2_4 := T_relZ (m + 2) ((m : ℤ) + 2) 3 4 2
+  have r2_5 := T_relZ (m + 2) ((m : ℤ) + 2) 4 5 3
+  have r2_6 := T_relZ (m + 2) ((m : ℤ) + 2) 5 6 4
+  have r2_7 := T_relZ (m + 2) ((m : ℤ) + 2) 6 7 5
+  have r2_8 := T_relZ (m + 2) ((m : ℤ) + 2) 7 8 6
   have u3 : T (m + 3) 0 = T (m + 2) 0 + 2 * T (m + 2) 1 := TU (m + 2)
   have v3 : T (m + 3) 1 = T (m + 2) 0 + T (m + 2) 1 + T (m + 2) 2 := TV (m + 2)
-  have r3_2 := T_relZ (m + 3) ((m : ℤ) + 3) (by omega) 1 2 0 (by norm_num) (by norm_num)
-  have r3_3 := T_relZ (m + 3) ((m : ℤ) + 3) (by omega) 2 3 1 (by norm_num) (by norm_num)
-  have r3_4 := T_relZ (m + 3) ((m : ℤ) + 3) (by omega) 3 4 2 (by norm_num) (by norm_num)
-  have r3_5 := T_relZ (m + 3) ((m : ℤ) + 3) (by omega) 4 5 3 (by norm_num) (by norm_num)
-  have r3_6 := T_relZ (m + 3) ((m : ℤ) + 3) (by omega) 5 6 4 (by norm_num) (by norm_num)
-  have r3_7 := T_relZ (m + 3) ((m : ℤ) + 3) (by omega) 6 7 5 (by norm_num) (by norm_num)
-  have r3_8 := T_relZ (m + 3) ((m : ℤ) + 3) (by omega) 7 8 6 (by norm_num) (by norm_num)
+  have r3_2 := T_relZ (m + 3) ((m : ℤ) + 3) 1 2 0
+  have r3_3 := T_relZ (m + 3) ((m : ℤ) + 3) 2 3 1
+  have r3_4 := T_relZ (m + 3) ((m : ℤ) + 3) 3 4 2
+  have r3_5 := T_relZ (m + 3) ((m : ℤ) + 3) 4 5 3
+  have r3_6 := T_relZ (m + 3) ((m : ℤ) + 3) 5 6 4
+  have r3_7 := T_relZ (m + 3) ((m : ℤ) + 3) 6 7 5
+  have r3_8 := T_relZ (m + 3) ((m : ℤ) + 3) 7 8 6
   have u4 : T (m + 4) 0 = T (m + 3) 0 + 2 * T (m + 3) 1 := TU (m + 3)
   have v4 : T (m + 4) 1 = T (m + 3) 0 + T (m + 3) 1 + T (m + 3) 2 := TV (m + 3)
-  have r4_2 := T_relZ (m + 4) ((m : ℤ) + 4) (by omega) 1 2 0 (by norm_num) (by norm_num)
-  have r4_3 := T_relZ (m + 4) ((m : ℤ) + 4) (by omega) 2 3 1 (by norm_num) (by norm_num)
-  have r4_4 := T_relZ (m + 4) ((m : ℤ) + 4) (by omega) 3 4 2 (by norm_num) (by norm_num)
-  have r4_5 := T_relZ (m + 4) ((m : ℤ) + 4) (by omega) 4 5 3 (by norm_num) (by norm_num)
-  have r4_6 := T_relZ (m + 4) ((m : ℤ) + 4) (by omega) 5 6 4 (by norm_num) (by norm_num)
-  have r4_7 := T_relZ (m + 4) ((m : ℤ) + 4) (by omega) 6 7 5 (by norm_num) (by norm_num)
-  have r4_8 := T_relZ (m + 4) ((m : ℤ) + 4) (by omega) 7 8 6 (by norm_num) (by norm_num)
+  have r4_2 := T_relZ (m + 4) ((m : ℤ) + 4) 1 2 0
+  have r4_3 := T_relZ (m + 4) ((m : ℤ) + 4) 2 3 1
+  have r4_4 := T_relZ (m + 4) ((m : ℤ) + 4) 3 4 2
+  have r4_5 := T_relZ (m + 4) ((m : ℤ) + 4) 4 5 3
+  have r4_6 := T_relZ (m + 4) ((m : ℤ) + 4) 5 6 4
+  have r4_7 := T_relZ (m + 4) ((m : ℤ) + 4) 6 7 5
+  have r4_8 := T_relZ (m + 4) ((m : ℤ) + 4) 7 8 6
   push_cast
   have hD : (1 * ((m : ℤ) + 3) * ((m : ℤ) + 4) * ((m : ℤ) + 5) * ((m : ℤ) + 6) * ((m : ℤ) + 7) * ((m : ℤ) + 8) * ((m : ℤ) + 9) * ((m : ℤ) + 10) * ((m : ℤ) + 11) : ℤ) ≠ 0 := by positivity
   refine (mul_eq_zero.mp ?_).resolve_left hD
