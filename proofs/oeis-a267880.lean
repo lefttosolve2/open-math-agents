@@ -11,22 +11,19 @@ namespace OMA.S_oeis_a267880
 
 open PowerSeries
 
-lemma eca_iff (l c r : Bool) : eca 233 l c r = true ↔ (l = true ∧ c = true) ∨
-    (l = true ∧ r = true) ∨ (c = true ∧ r = true) ∨ ¬(l = true ∨ c = true ∨ r = true) := by
-  cases l <;> cases c <;> cases r <;> decide
+private theorem eca_iff : ∀ l c r : Bool, eca 233 l c r = true ↔ (l = true ∧ c = true) ∨
+    (l = true ∧ r = true) ∨ (c = true ∧ r = true) ∨ ¬(l = true ∨ c = true ∨ r = true) := by decide
 
-lemma state_on (t : ℕ) : ∀ i : ℤ, state (t + 4) i = true := by
-  have r1 : ∀ i : ℤ, state 1 i = true ↔ i < -1 ∨ 1 < i := fun i => by
+private theorem state_on (t : ℕ) (i : ℤ) : state (t + 4) i = true := by
+  have row2 (i : ℤ) : state 2 i = true ↔ i ≠ -1 ∧ i ≠ 1 := by
     simp only [state, eca_iff, decide_eq_true_eq]; omega
-  have r2 : ∀ i : ℤ, state 2 i = true ↔ i ≠ -1 ∧ i ≠ 1 := fun i => by
-    rw [state, eca_iff]; simp only [r1]; omega
-  have r3 : ∀ i : ℤ, state 3 i = true ↔ i ≠ 0 := fun i => by
-    rw [state, eca_iff]; simp only [r2]; omega
-  induction t with
-  | zero => intro i; rw [state, eca_iff]; simp only [r3]; omega
-  | succ t ih => intro i; rw [state, ih, ih, ih]; rfl
+  have row3 (i : ℤ) : state 3 i = true ↔ i ≠ 0 := by
+    rw [state, eca_iff]; simp only [row2]; omega
+  induction t generalizing i with
+  | zero => rw [state, eca_iff]; simp only [row3]; omega
+  | succ t ih => rw [state, ih, ih, ih]; rfl
 
-lemma a_step (n : ℕ) : a (n + 4) = 2 * a (n + 3) + 1 := by
+private theorem a_step (n : ℕ) : a (n + 4) = 2 * a (n + 3) + 1 := by
   unfold a
   rw [Finset.sum_range_succ, Finset.mul_sum, if_pos (state_on n 0), Nat.sub_self]
   congr 1
