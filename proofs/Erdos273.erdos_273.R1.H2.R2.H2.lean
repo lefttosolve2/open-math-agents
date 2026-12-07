@@ -1,9 +1,12 @@
 import OMAReductions.R_Erdos273_erdos_273_R1_H2_R2
 import Mathlib
+set_option maxHeartbeats 6000000 in
+section
+set_option maxRecDepth 8192 in
+section
 
 /-!
 Two finite quotient covers for the fourth-progression reduction of Erdős 273.
-The prime palettes come from @DMasterGeneral's reduction (PR #182425).
 The reduction cites the known nine-prime construction. Both explicit
 residue tables are verified by Lean over their full periods.
 -/
@@ -45,8 +48,6 @@ private def smallRows : List (ℕ × ℕ) :=
   [(7, 0), (13, 2), (17, 3), (19, 7), (37, 1),
     (73, 4), (97, 1), (193, 13), (577, 85)]
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
 private theorem smallFullPeriod : ∀ t < 144, covers smallRows t = true :=
   fun t ht => check_block smallRows 0 144 (by decide) t (Nat.zero_le _) ht
 
@@ -59,8 +60,6 @@ private def largeRows : List (ℕ × ℕ) :=
     (631, 313), (757, 131), (1009, 158), (2161, 482), (2521, 176),
     (7561, 1184), (15121, 1271)]
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 6000000 in
 private theorem largeFullPeriod : ∀ t < 3780, covers largeRows t = true := by
   intro t ht
   have h : t / 210 < 18 := by omega
@@ -84,15 +83,11 @@ private theorem largeFullPeriod : ∀ t < 3780, covers largeRows t = true := by
   · exact check_block largeRows 3360 210 (by decide) t (by omega) (by omega)
   · exact check_block largeRows 3570 210 (by decide) t (by omega) (by omega)
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 4000000 in
 private theorem smallCover :
     (∀ p ∈ palette smallRows, p.Prime ∧ 7 ≤ p) ∧
       ∃ b : ℕ → ℕ, ∀ t : ℕ, ∃ p ∈ palette smallRows, t ≡ b p [MOD quotientMod p] :=
   ⟨by decide, offset smallRows, cover_of_period _ 144 (by decide) (by decide) smallFullPeriod⟩
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem largeFacts :
     ∀ p ∈ palette largeRows, (p.Prime ∧ 7 ≤ p) ∧ quotientMod p ∣ 3780 := by
   intro p hp
@@ -109,8 +104,6 @@ private theorem largeCover :
   ⟨fun p hp => (largeFacts p hp).1, offset largeRows,
     cover_of_period _ 3780 (by decide) (fun p hp => (largeFacts p hp).2) largeFullPeriod⟩
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 2000000 in
 theorem OMA.solution : OMA.R_Erdos273_erdos_273_R1_H2_R2.H2 := by
   intro Q hQ
   rcases hQ with rfl | rfl
