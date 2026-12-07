@@ -1,34 +1,33 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H2_R1_H1_R3
+import Mathlib
 
--- Step Erdos1052.erdos_1052.R2.H2.R3.H2.R2.H2.R1.H1.R3.H1: hypothesis H1 of reduction Erdos1052.erdos_1052.R2.H2.R3.H2.R2.H2.R1.H1.R3
--- Credit: @dogaozden
+-- Proof adapted from the identical merged step Erdos1052.erdos_1052.R2.H2.R3.H2.R2.H1.R2.H2.R3.H1.
 
-namespace ODStep_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H2_R1_H1_R3_H1
+-- Proof adapted from the identical merged step Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H1.R2.H2.
 
-open EuclideanGeometry 
-open scoped BigOperators Classical
+/-!
+# Step Erdos1052.erdos_1052.R2.H1.R1.H2.R3.H1.R2.H2
 
-private lemma od_m3 (p e : ℕ) (h : p % 3 = 2 ∧ Odd e) : 3 ∣ 1 + p ^ e := by
-  obtain ⟨h2, s, rfl⟩ := h
-  have h4 : 4 ^ s % 3 = 1 := by (rw [Nat.pow_mod]) <;> norm_num
-  have hm : p ^ (2 * s + 1) % 3 = 2 := by
-    rw [Nat.pow_mod, h2, pow_succ, pow_mul]
-    norm_num
-    omega
-  exact Nat.dvd_of_mod_eq_zero (by omega)
+For `p ≡ 2 (mod 3)` and odd `e`, `p ^ e ≡ 2`, so `3 ∣ 1 + p ^ e`. Hence `3 ^ c` divides the product over
+the filtered primes (`c` its card), hence the whole product, which is nonzero; so `c ≤ v₃`.
+-/
 
-theorem leaf : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H2_R1_H1_R3.H1 := by
-  unfold OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H2_R1_H1_R3.H1
+
+open Finset in
+theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H2_R1_H1_R3.H1 := by
   intro P e
-  have hdvd1 : 3 ^ (P.filter (fun p => p % 3 = 2 ∧ Odd (e p))).card ∣
-      ∏ p ∈ P.filter (fun p => p % 3 = 2 ∧ Odd (e p)), (1 + p ^ e p) := by
-    rw [← Finset.prod_const]
-    exact Finset.prod_dvd_prod_of_dvd _ _ (fun p hp => od_m3 p (e p) (Finset.mem_filter.mp hp).2)
-  have hdvd2 : ∏ p ∈ P.filter (fun p => p % 3 = 2 ∧ Odd (e p)), (1 + p ^ e p) ∣
-      ∏ p ∈ P, (1 + p ^ e p) := Finset.prod_dvd_prod_of_subset _ _ _ (Finset.filter_subset _ _)
+  have hodd : ∀ p f : ℕ, p % 3 = 2 → Odd f → 3 ∣ 1 + p ^ f := by
+    rintro p f hp ⟨k, rfl⟩
+    have h : p ^ (2 * k + 1) % 3 = 2 := by
+      rw [Nat.pow_mod, hp, pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
+      norm_num
+    omega
   have hne : ∏ p ∈ P, (1 + p ^ e p) ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun p _ => by omega)
-  exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hne).mp (hdvd1.trans hdvd2)
-
-end ODStep_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H2_R1_H1_R3_H1
-
-theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H2_R1_H1_R3.H1 := ODStep_Erdos1052_erdos_1052_R2_H2_R3_H2_R2_H2_R1_H1_R3_H1.leaf
+  rw [← Nat.prime_three.pow_dvd_iff_le_factorization hne]
+  calc 3 ^ (P.filter (fun p => p % 3 = 2 ∧ Odd (e p))).card
+      = ∏ _p ∈ P.filter (fun p => p % 3 = 2 ∧ Odd (e p)), 3 := (prod_const 3).symm
+    _ ∣ ∏ p ∈ P.filter (fun p => p % 3 = 2 ∧ Odd (e p)), (1 + p ^ e p) :=
+        prod_dvd_prod_of_dvd _ _ (fun p hp => by
+          obtain ⟨-, h1, h2⟩ := mem_filter.mp hp
+          exact hodd p (e p) h1 h2)
+    _ ∣ ∏ p ∈ P, (1 + p ^ e p) := prod_dvd_prod_of_subset _ _ _ (filter_subset _ _)
