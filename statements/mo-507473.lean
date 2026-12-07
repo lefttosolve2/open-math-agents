@@ -52,7 +52,7 @@ def unitaryConjSetoid (n k : ℕ) : Setoid (A_nk n k) where
             _ = (star u : Matrix (Fin n) (Fin n) ℂ) *
                   ((u : Matrix (Fin n) (Fin n) ℂ) * x.1 i * star (u : Matrix (Fin n) (Fin n) ℂ)) *
                   (u : Matrix (Fin n) (Fin n) ℂ) := by
-              simp [mul_assoc]
+              simp [mul_assoc, Matrix.mul_assoc]
               <;>
               (try simp_all [Matrix.mul_assoc]) <;>
               (try ring_nf) <;>
