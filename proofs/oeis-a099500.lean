@@ -18,67 +18,24 @@ namespace KapProof
 def nearCenter (n u : ℕ) : Prop :=
   ((u : ℤ) - ((n : ℤ) + 1)) ^ 2 ≤ 2 * (n : ℤ) + 1
 
-private lemma square_endpoint (n : ℕ) (hn : 1 ≤ n) :
-    ∃ s : ℕ, 0 < s ∧ nearCenter n (s ^ 2) := by
-  let a := (n + 1).sqrt
-  have hlo : a ^ 2 ≤ n + 1 := Nat.sqrt_le' _
-  have hhi : n + 1 < (a + 1) ^ 2 := Nat.lt_succ_sqrt' _
-  have ha : 0 < a := by
-    by_contra! h
-    have : a = 0 := by omega
-    simp [this] at hhi
-  have lo : (a : ℤ) ^ 2 ≤ (n : ℤ) + 1 := by exact_mod_cast hlo
-  have hi : (n : ℤ) + 1 < ((a : ℤ) + 1) ^ 2 := by exact_mod_cast hhi
-  by_cases h : (n : ℤ) + 1 ≤ (a : ℤ) ^ 2 + a
-  · refine ⟨a, ha, ?_⟩
-    unfold nearCenter
-    push_cast
-    have bound := sq_le_sq' (a := (a : ℤ)^2 - (n + 1)) (b := (a : ℤ))
-      (by linarith) (by linarith)
-    linarith
-  · refine ⟨a + 1, Nat.succ_pos _, ?_⟩
-    unfold nearCenter
-    push_cast
-    have mid : (a : ℤ)^2 + a + 1 ≤ n + 1 := by omega
-    have bound := sq_le_sq' (a := ((a : ℤ) + 1)^2 - (n + 1)) (b := (a : ℤ))
-      (by linarith) (by nlinarith)
-    linarith
+/-- Successive intervals around multiples of squares meet at d*t*(t+1). -/
+lemma rounded (d : ℤ) (hd : 1 ≤ d) (n : ℕ) :
+    ∃ t : ℕ, 0 < t ∧ d*t^2 - d*t ≤ (n : ℤ) ∧ (n : ℤ) ≤ d*t^2 + d*t := by
+  induction n with
+  | zero => exact ⟨1, by decide, by simp, by simp; omega⟩
+  | succ n ih =>
+    obtain ⟨t, ht, lo, hi⟩ := ih
+    by_cases h : (n : ℤ)+1 ≤ d*t^2 + d*t
+    · exact ⟨t, ht, by push_cast; omega, h⟩
+    · refine ⟨t+1, by omega, ?_, ?_⟩ <;> push_cast <;>
+        nlinarith [mul_nonneg (show 0 ≤ d by omega) (show 0 ≤ (t : ℤ) by positivity)]
 
-private lemma double_square_endpoint (n : ℕ) (hn : 1 ≤ n) :
-    ∃ t : ℕ, 0 < t ∧ nearCenter n (2 * t ^ 2) := by
-  let a := ((n + 1) / 2).sqrt
-  have hlo : a^2 ≤ (n + 1) / 2 := Nat.sqrt_le' _
-  have hhi : (n + 1) / 2 < (a + 1)^2 := Nat.lt_succ_sqrt' _
-  have ha : 0 < a := by
-    by_contra! h
-    have : a = 0 := by omega
-    simp [this] at hhi
-    omega
-  have hlo' : 2 * a^2 ≤ n + 1 := by omega
-  have hhi' : n + 1 < 2 * (a + 1)^2 := by omega
-  have lo : 2 * (a : ℤ)^2 ≤ (n : ℤ) + 1 := by exact_mod_cast hlo'
-  have hi : (n : ℤ) + 1 < 2 * ((a : ℤ) + 1)^2 := by exact_mod_cast hhi'
-  have pos : (0 : ℤ) < a := by exact_mod_cast ha
-  have near (t : ℕ)
-      (h₁ : -(2 * (t : ℤ)) ≤ 2 * (t : ℤ)^2 - n)
-      (h₂ : 2 * (t : ℤ)^2 - n ≤ 2 * (t : ℤ)) :
-      nearCenter n (2 * t^2) := by
-    unfold nearCenter
-    push_cast
-    nlinarith only [sq_le_sq' h₁ h₂]
-  by_cases h : (n : ℤ) ≤ 2 * (a : ℤ)^2 + 2 * a
-  · exact ⟨a, ha, near a (by linarith) (by linarith)⟩
-  · refine ⟨a + 1, Nat.succ_pos _, near _ ?_ ?_⟩ <;> push_cast <;> nlinarith
-
-lemma endpoints (n : ℕ) (hn : 1 ≤ n) :
-    ∃ s t : ℕ, 0 < s ∧ 0 < t ∧ nearCenter n (s^2) ∧ nearCenter n (2*t^2) := by
-  obtain ⟨s, hs, hnear₁⟩ := square_endpoint n hn
-  obtain ⟨t, ht, hnear₂⟩ := double_square_endpoint n hn
-  exact ⟨s, t, hs, ht, hnear₁, hnear₂⟩
-
-end KapProof
-
-namespace KapProof
+lemma endpoint (d n : ℕ) (hd : 1 ≤ d) (h₂ : d ≤ 2) :
+    ∃ t : ℕ, 0 < t ∧ nearCenter n (d*t^2) := by
+  obtain ⟨t, ht, lo, hi⟩ := rounded d (by exact_mod_cast hd) n
+  refine ⟨t, ht, ?_⟩
+  have h := sq_le_sq' (a := (d : ℤ)*t^2-n) (b := (d : ℤ)*t) (by linarith) (by linarith)
+  interval_cases d <;> norm_num [nearCenter] at * <;> nlinarith [sq_nonneg (t : ℤ)]
 
 lemma nearCenter_between {n a b k : ℕ} (ha : nearCenter n a) (hb : nearCenter n b)
     (hak : a ≤ k) (hkb : k ≤ b) : nearCenter n k := by
@@ -105,51 +62,27 @@ lemma walk_hop (n a : ℕ) (hn : 1 ≤ n) (ha : 0 < a) (hnear : nearCenter n a) 
     nlinarith only [hnear]
   have hsum : a + (q+1) ≤ 2*n+2 := by
     by_contra! h
-    have hl : 2*n+2 ≤ a+q := by omega
-    have hm := Nat.mul_le_mul_right a hl
-    nlinarith only [hcurve, hm, hhigh, hpred]
-  refine ⟨q+1, Nat.succ_pos q, by omega, ?_⟩
-  calc
-    (a+1)*(q+1) = a*q+(a+(q+1)) := by ring
-    _ ≤ (n^2-1)+(2*n+2) := Nat.add_le_add hhigh hsum
-    _ = (n+1)^2 := by nlinarith only [hpred]
+    nlinarith only [hcurve, hhigh, hpred, Nat.mul_le_mul_right a (show 2*n+2 ≤ a+q by omega)]
+  exact ⟨q+1, Nat.succ_pos q, by omega, by nlinarith only [hhigh, hsum, hpred]⟩
 
 /-- The product along the walk agrees with the ratio of its endpoints up to a square. -/
-lemma walk_up (n a b : ℕ) (hn : 1 ≤ n) (ha : 0 < a) (hab : a ≤ b)
+lemma walk_up {n a b : ℕ} (hn : 1 ≤ n) (ha : 0 < a) (hab : a ≤ b)
     (hA : nearCenter n a) (hB : nearCenter n b) :
     ∃ L : List ℕ, (∀ x ∈ L, n^2 ≤ x ∧ x ≤ (n+1)^2) ∧
       ∃ q : ℕ, 0 < q ∧ L.prod * a = b * q^2 := by
-  have walk : ∀ k : ℕ, a ≤ k → k ≤ b →
-      ∃ L : List ℕ, (∀ x ∈ L, n^2 ≤ x ∧ x ≤ (n+1)^2) ∧
-        ∃ q : ℕ, 0 < q ∧ L.prod * a = k * q^2 := by
-    intro k hk
-    induction k, hk using Nat.le_induction with
-    | base =>
-      intro _
-      exact ⟨[], by simp, 1, by decide, by simp⟩
-    | succ k hk ih =>
-      intro hkb
-      have hkpos : 0 < k := by omega
-      obtain ⟨L, hL, q, hq, he⟩ := ih (by omega)
-      obtain ⟨w, hw, hwlo, hwhi⟩ := walk_hop n k hn hkpos
-        (nearCenter_between hA hB hk (by omega))
-      have hmono : k*w ≤ (k+1)*w := Nat.mul_le_mul_right w (by omega)
-      refine ⟨k*w :: (k+1)*w :: L, ?_, k*w*q, by positivity, ?_⟩
-      · intro x hx
-        rcases List.mem_cons.mp hx with rfl | hx
-        · exact ⟨hwlo, hmono.trans hwhi⟩
-        · rcases List.mem_cons.mp hx with rfl | hx
-          · exact ⟨hwlo.trans hmono, hwhi⟩
-          · exact hL x hx
-      · simp only [List.prod_cons]
-        calc
-          k*w*((k+1)*w*L.prod)*a = (k+1)*k*w^2*(L.prod*a) := by ring
-          _ = (k+1)*(k*w*q)^2 := by rw [he]; ring
-  exact walk b hab le_rfl
-
-end KapProof
-
-namespace KapProof
+  induction b, hab using Nat.le_induction with
+  | base => exact ⟨[], by simp, 1, by decide, by simp⟩
+  | succ k hk ih =>
+    have hkpos : 0 < k := by omega
+    have hnear := nearCenter_between hA hB hk (Nat.le_succ k)
+    obtain ⟨L, hL, q, hq, he⟩ := ih hnear
+    obtain ⟨w, hw, lo, hi⟩ := walk_hop n k hn hkpos hnear
+    have hm : k*w ≤ (k+1)*w := by nlinarith
+    refine ⟨k*w :: (k+1)*w :: L, ?_, k*w*q, by positivity, ?_⟩
+    · simp only [List.forall_mem_cons]
+      exact ⟨⟨lo, hm.trans hi⟩, ⟨lo.trans hm, hi⟩, hL⟩
+    · simp only [List.prod_cons]
+      linear_combination ((k+1)*k*w^2) * he
 
 /-- Discard square endpoints and retain the interior entries of odd multiplicity. -/
 lemma strip_walk (n : ℕ) (hn : 1 ≤ n) (L : List ℕ)
@@ -159,9 +92,9 @@ lemma strip_walk (n : ℕ) (hn : 1 ≤ n) (L : List ℕ)
   induction L with
   | nil => exact ⟨∅, Finset.empty_subset _, 1, by decide, by simp⟩
   | cons x L ih =>
-    have hx := hL x (by simp)
-    obtain ⟨S, hS, q, hq, hprod⟩ :=
-      ih (fun y hy => hL y (List.mem_cons_of_mem _ hy))
+    simp only [List.forall_mem_cons] at hL
+    have hx := hL.1
+    obtain ⟨S, hS, q, hq, hprod⟩ := ih hL.2
     simp only [List.prod_cons, hprod]
     by_cases hleft : x = n ^ 2
     · refine ⟨S, hS, n * q, Nat.mul_pos hn hq, ?_⟩
@@ -185,10 +118,7 @@ lemma strip_walk (n : ℕ) (hn : 1 ≤ n) (L : List ℕ)
 /-- A positive square factor can be cancelled from a representation as twice a square. -/
 lemma cancel_twice_square (p d v : ℕ) (hd : 0 < d) (h : p * d ^ 2 = 2 * v ^ 2) :
     ∃ m : ℕ, p = 2 * m ^ 2 := by
-  have hsq : (2 * v) ^ 2 = d ^ 2 * (2 * p) := by
-    calc
-      (2 * v) ^ 2 = 2 * (2 * v ^ 2) := by ring
-      _ = _ := by rw [← h]; ring
+  have hsq : (2 * v) ^ 2 = d ^ 2 * (2 * p) := by nlinarith only [h]
   have hdvd : d ∣ 2 * v :=
     (UniqueFactorizationMonoid.pow_dvd_pow_iff_dvd (n := 2) (by decide)).mp ⟨_, hsq⟩
   obtain ⟨k, hk⟩ := hdvd
@@ -215,14 +145,13 @@ open KapProof
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a099500.main := by
   intro n hn
-  obtain ⟨s,t,hs,ht,hS,hT⟩ := endpoints n hn
+  obtain ⟨s,hs,hS⟩ := endpoint 1 n (by decide) (by decide)
+  rw [one_mul] at hS
+  obtain ⟨t,ht,hT⟩ := endpoint 2 n (by decide) (by decide)
   by_cases h : s^2 ≤ 2*t^2
-  · obtain ⟨L,hL,q,hq,he⟩ := walk_up n (s^2) (2*t^2) hn (by positivity) h hS hT
+  · obtain ⟨L,hL,q,hq,he⟩ := walk_up hn (by positivity) h hS hT
     apply reduce_walk n hn L hL s (t*q) hs
-    rw [he]
-    ring
-  · obtain ⟨L,hL,q,hq,he⟩ := walk_up n (2*t^2) (s^2) hn (by positivity) (by omega) hT hS
+    nlinarith only [he]
+  · obtain ⟨L,hL,q,hq,he⟩ := walk_up hn (by positivity) (by omega) hT hS
     apply reduce_walk n hn L hL (2*t) (s*q) (by positivity)
-    calc
-      L.prod*(2*t)^2 = 2*(L.prod*(2*t^2)) := by ring
-      _ = 2*(s*q)^2 := by rw [he]; ring
+    nlinarith only [he]

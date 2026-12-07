@@ -32,11 +32,6 @@ def IV : St → ℕ := fun s => if s 0 + s 2 = s 1 + s 3 then 1 else 0
 def IR : St → ℕ := fun s =>
   if s 0 ≠ 2 ∧ s 1 ≠ 2 ∧ s 2 ≠ 2 ∧ s 3 ≠ 2 ∧ s 0 + s 2 = s 1 + s 3 then 1 else 0
 
-def Te (f : St → ℕ) (s : St) : ℕ :=
-  f (fun j => 2 * s j + ![0,0,0,0] j) + f (fun j => 2 * s j + ![0,0,1,1] j) +
-  f (fun j => 2 * s j + ![0,1,1,0] j) + f (fun j => 2 * s j + ![1,0,0,1] j) +
-  f (fun j => 2 * s j + ![1,1,0,0] j) + f (fun j => 2 * s j + ![1,1,1,1] j)
-
 lemma S_succ (m : ℕ) (f : St → ℕ) : S (m+1) f = S m (T f) := by
   unfold S T
   rw [← (Fin.snocEquiv (fun _ : Fin (m+1) => Row)).sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
@@ -63,48 +58,14 @@ lemma a_eq (n : ℕ) : a n = (T^[n+1] dl) 0 := by
   refine if_congr ?_ rfl rfl
   simp [funext_iff, st, ZMod.natCast_eq_zero_iff]
 
-lemma filt : (Finset.univ.filter (fun r : Fin 4 → Bool => 3 ∣ binaryValue r)) =
-    {![false,false,false,false], ![false,false,true,true], ![false,true,true,false],
-     ![true,false,false,true], ![true,true,false,false], ![true,true,true,true]} := by
-  decide
-
-lemma T_eq (f : St → ℕ) : T f = Te f := by
-  funext s
-  unfold T Te
-  rw [← Finset.sum_subtype (Finset.univ.filter (fun r : Fin 4 → Bool => 3 ∣ binaryValue r))
-    (by simp) (fun x => f (fun j => 2 * s j + bit x j)), filt]
-  have e1 : bit ![false,false,false,false] = ![0,0,0,0] := by funext j; fin_cases j <;> rfl
-  have e2 : bit ![false,false,true,true] = ![0,0,1,1] := by funext j; fin_cases j <;> rfl
-  have e3 : bit ![false,true,true,false] = ![0,1,1,0] := by funext j; fin_cases j <;> rfl
-  have e4 : bit ![true,false,false,true] = ![1,0,0,1] := by funext j; fin_cases j <;> rfl
-  have e5 : bit ![true,true,false,false] = ![1,1,0,0] := by funext j; fin_cases j <;> rfl
-  have e6 : bit ![true,true,true,true] = ![1,1,1,1] := by funext j; fin_cases j <;> rfl
-  rw [Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_insert (by decide),
-    Finset.sum_insert (by decide), Finset.sum_insert (by decide), Finset.sum_singleton,
-    e1, e2, e3, e4, e5, e6]
-  ring
-
-lemma eta (s : St) : s = ![s 0, s 1, s 2, s 3] := by
-  funext j; fin_cases j <;> rfl
+set_option maxRecDepth 100000 in
+lemma TIV : T IV = fun s => 6 * IV s := by decide +kernel
 
 set_option maxRecDepth 100000 in
-lemma d1 : ∀ a b c d : ZMod 3, Te IV ![a,b,c,d] = 6 * IV ![a,b,c,d] := by decide
+lemma TTIR : T (T IR) = fun s => 6 * IV s + 9 * IR s := by decide +kernel
 
 set_option maxRecDepth 100000 in
-lemma d2 : ∀ a b c d : ZMod 3,
-    Te (Te IR) ![a,b,c,d] = 6 * IV ![a,b,c,d] + 9 * IR ![a,b,c,d] := by decide
-
-set_option maxRecDepth 100000 in
-lemma d3 : ∀ a b c d : ZMod 3, Te dl ![a,b,c,d] = IR ![a,b,c,d] := by decide
-
-lemma TIV : T IV = fun s => 6 * IV s := by
-  funext s; rw [T_eq, eta s]; exact d1 _ _ _ _
-
-lemma TTIR : T (T IR) = fun s => 6 * IV s + 9 * IR s := by
-  funext s; rw [T_eq, T_eq, eta s]; exact d2 _ _ _ _
-
-lemma Tdl : T dl = IR := by
-  funext s; rw [T_eq, eta s]; exact d3 _ _ _ _
+lemma Tdl : T dl = IR := by decide +kernel
 
 lemma T_lin (c d : ℕ) (f g : St → ℕ) :
     T (fun s => c * f s + d * g s) = fun s => c * T f s + d * T g s := by
@@ -135,7 +96,7 @@ lemma vals (k : ℕ) : 9 * a (2*k) = 2 * 36^k + 7 * 9^k ∧ a (2*k+1) = 6 * a (2
     rw [a_eq, h]; simp [i1, i2]
   have h1 : a (2*k+1) = 6 * B + 6 * 9^k := by
     rw [a_eq, Function.iterate_succ_apply', h, T_lin, TIV]
-    have : T IR 0 = 6 := by rw [T_eq]; decide
+    have : T IR 0 = 6 := by decide +kernel
     have i1 : IV 0 = 1 := by decide
     simp [this, i1]
     ring
