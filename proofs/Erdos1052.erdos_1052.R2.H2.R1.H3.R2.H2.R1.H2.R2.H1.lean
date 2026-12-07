@@ -8,7 +8,6 @@ open Finset
 
 namespace T3
 
-
 lemma cop (p e : ℕ) : Nat.Coprime (1 + p ^ e) (p ^ e) := by
   rw [Nat.coprime_add_self_left]; exact Nat.coprime_one_left _
 

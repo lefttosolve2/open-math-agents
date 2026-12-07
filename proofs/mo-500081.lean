@@ -76,7 +76,6 @@ private theorem mixed_regular_criterion {R : Type} [CommRing R] [Nontrivial R]
 
 end MixedProof
 
-
 /-! A dimension-four example separating regularity over ℚ from regularity over ℤ.
 The characteristic-zero fiber consists of the origin. A nonzero integral class
 annihilated by the fourth form proves failure of regularity directly. -/
@@ -92,6 +91,7 @@ def basisMatrices : Fin 4 → Matrix (Fin 4) (Fin 4) ℤ :=
     !![3,-1,0,1; 1,0,0,-1; 1,0,-1,-1; 1,0,0,-2]]
 
 private noncomputable abbrev f := mixed basisMatrices
+
 end OMA.S_mo_500081.Example
 
 theorem OMA.solution : type_of% @OMA.S_mo_500081.main := by

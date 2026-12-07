@@ -13,9 +13,11 @@ open scoped Classical Polynomial BigOperators
 -- ============================================================================
 -- Target 1: Erdos101.erdos_101.R1.H1.R1.H1.R1.H2.R1.H2 (.R2, .R3)
 -- ============================================================================
+
 -- ============================================================================
 -- Target 2: Erdos101.erdos_101.R1.H2.R1.H1.R1.H1.R1.H2 (.R1, .R2, .R3)
 -- ============================================================================
+
 theorem t2_curve_deg_pderiv :
     ∀ F : MvPolynomial (Fin 2) ℝ, (pderiv 1 F).totalDegree ≤ F.totalDegree := by
   intro F
@@ -35,6 +37,7 @@ theorem t2_curve_deg_pderiv :
 -- ============================================================================
 -- Target 3: Erdos101.erdos_101.R2.H1.R1.H1.R1.H1.R1.H2 (.R1, .R2, .R3)
 -- ============================================================================
+
 end Scratch101W6A1
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R1_H1_R1_H1_R2_H3_R3.H3 := Scratch101W6A1.t2_curve_deg_pderiv

@@ -13,6 +13,7 @@ open scoped Classical Polynomial BigOperators
 -- ============================================================================
 -- Group A & B (B1, B2, B3): Irreducible polynomial & four-point line lemmas
 -- ============================================================================
+
 theorem b_pderiv0_deg :
     ∀ F : MvPolynomial (Fin 2) ℝ, (pderiv 0 F).totalDegree ≤ F.totalDegree := by
   intro F
@@ -32,15 +33,19 @@ theorem b_pderiv0_deg :
 -- ============================================================================
 -- Group C (B4, B5): EqvGen monotonicity for (b e / a e)
 -- ============================================================================
+
 -- ============================================================================
 -- Group D (B6, B7): General tripartite (no x-distinctness assumption)
 -- ============================================================================
+
 -- ============================================================================
 -- Group E (B8, B9): Anchor-block set-difference & nonemptiness lemmas
 -- ============================================================================
+
 -- ============================================================================
 -- Group F (B10: #48548): Tripartite ℝ² × ℝ² × ℝ² without x-distinctness
 -- ============================================================================
+
 end Scratch101W6B
 
 theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H1_R1_H1_R2_H2_R2_H3_R3.H3 := Scratch101W6B.b_pderiv0_deg

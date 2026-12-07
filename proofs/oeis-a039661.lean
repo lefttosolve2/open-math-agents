@@ -548,7 +548,6 @@ lemma hasSum_phiNeg {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) :
 lemma phiNeg_zero : OMA.S_oeis_a039661.phiNeg 0 = 1 := by
   simp [OMA.S_oeis_a039661.phiNeg, theta3Coeff_zero]
 
-
 lemma inv_facts :
     Summable (fun k : ℕ => ‖(OMA.S_oeis_a039661.inv k : ℝ) * Real.exp (-Real.pi) ^ k‖) ∧
     HasSum (fun k : ℕ => (OMA.S_oeis_a039661.inv k : ℝ) * Real.exp (-Real.pi) ^ k) (1 / θ4 (Real.exp (-Real.pi))) := by
@@ -708,7 +707,6 @@ lemma θ4_exp_neg_pi_eq_θodd : θ4 (Real.exp (-Real.pi)) = θodd (Real.exp (-Re
   have hadd := θ3_add_θ4 hq40 hq41
   rw [hr4] at hsplit hadd hmod
   linarith
-
 
 lemma θodd_eq_psi {r : ℝ} (hr0 : 0 ≤ r) (hr1 : r < 1) :
     θodd r = 2 * r * ∑' k : ℕ, (r ^ 4) ^ (k * (k + 1)) := by

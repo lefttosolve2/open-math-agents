@@ -223,6 +223,15 @@ noncomputable def mass (b : Fin J → ℕ) : ℝ := (∏ j, ((b j).factorial:ℝ
 end Green87Blocks
 namespace Green87Blocks
 open Real
+
+theorem factorial_lower (J : ℕ) :
+    sqrt (J:ℝ) * ((J:ℝ)/exp 1)^J ≤ J.factorial := by
+  refine le_trans ?_ (Stirling.le_factorial_stirling J)
+  apply mul_le_mul_of_nonneg_right _ (by positivity)
+  apply sqrt_le_sqrt
+  have := Real.pi_gt_three
+  nlinarith [mul_nonneg (sub_nonneg.mpr this.le) (Nat.cast_nonneg (α:=ℝ) J)]
+
 end Green87Blocks
 namespace Green87Blocks
 open Finset Real Fin.NatCast
@@ -237,6 +246,15 @@ end Green87Blocks
 namespace Green87Blocks
 open Finset
 
+structure LengthLaw where
+  support : Finset ℕ
+  weight : ℕ → ℝ
+  nonneg : ∀ d ∈ support, 0 ≤ weight d
+  norm : ∑ d ∈ support, weight d = 1
+  peak : ℝ
+  peak_nonneg : 0 ≤ peak
+  peak_bound : ∀ d ∈ support, weight d ≤ peak
+
 end Green87Blocks
 namespace Green87Blocks
 open Real Finset
@@ -245,10 +263,6 @@ end Green87Blocks
 namespace Green87Blocks
 open Real Finset
 open Fin.NatCast
-
-noncomputable def D : List ℕ → ℝ
-  | [] => 0
-  | b::bs => ((2:ℝ)^b/2) * (1+D bs)
 
 end Green87Blocks
 namespace Green87Blocks
@@ -375,6 +389,7 @@ end Green87Blocks
 namespace Green87Blocks
 open Finset AddMonoidAlgebra Real
 noncomputable section
+
 theorem vector_mono {k : ℕ} (a : Fin k → ℕ) :
     ∑ j, a j • unitVec j = a := by
   funext i
@@ -896,15 +911,13 @@ end Green87Ford
 namespace Green87Ford
 open Real Finset EFG Green87Upper
 noncomputable section
-/-- Dyadic specialization of Ford's simplex estimate, with a two-piece denominator. -/
-def Ford (D : ℝ) : Prop := ∀ m r : ℕ, r < cutoff (2^m) →
-  U (2^m) r ≤ D*(1+((m:ℝ)-r)^2)/(r+1).factorial * min 1 ((2:ℝ)^m/2^r)
 
 end
 end Green87Ford
 
 namespace Green87Ford
 open Real EFG Green87Upper
+
 end Green87Ford
 
 namespace Green87Ford
@@ -914,6 +927,7 @@ end Green87Ford
 namespace Green87Ford
 open Asymptotics Real Finset EFG Green87Upper MeasureTheory
 noncomputable section
+
 end
 end Green87Ford
 
@@ -924,6 +938,7 @@ def prefixMass (m : ℕ) {r : ℕ} (j : Fin (r+1)) (x : Fin r → ℝ) :=
   ∑ i ∈ pre j, ((2^m:ℕ):ℝ)^(x i)
 def T (r m g : ℕ) := simplex r ∩ {x | ∀ j : Fin (r+1), 0 < j.val →
   (2:ℝ)^j.val ≤ (2:ℝ)^g * prefixMass m j x}
+
 end
 end Green87Level
 
@@ -932,6 +947,7 @@ open Green87Upper Green87Ford Finset Real MeasureTheory
 noncomputable section
 def p (j : ℕ) := ((j:ℝ)+6)^3
 def w (j : ℕ) := p j / (2:ℝ)^j
+
 end
 end Green87Level
 
@@ -966,6 +982,7 @@ end Green87Level
 namespace Green87Level
 open Green87Upper Real Finset
 noncomputable section
+
 end
 end Green87Level
 
@@ -982,6 +999,7 @@ def S (r m u : ℕ) := simplex r ∩ {x | ∀ i : Fin r, (i.val:ℝ)+1 ≤ u+m*x
 def R (r m u b t : ℕ) := S r m u ∩ {x | ∃ i : Fin r, ∃ hb : b ≤ i.val,
   u+m*x i ≤ (i.val:ℝ)+2 ∧
   (i.val:ℝ)+1 ≤ u+t+m*x ⟨i.val-b,lt_of_le_of_lt (Nat.sub_le ..) i.isLt⟩}
+
 end
 end Green87Measure
 namespace Green87Measure
@@ -992,12 +1010,12 @@ end Green87Measure
 namespace Green87Measure
 open Green87Level Finset Real
 noncomputable section
-def poly (r m u : ℕ) := ((u:ℝ)+1)*((u:ℝ)+1+m-r)^2
 end
 end Green87Measure
 namespace Green87Measure
 open Green87Upper Green87Level Finset Real MeasureTheory
 noncomputable section
+
 theorem rate (d n s : ℕ) (h : d-n ≤ s+4) :
     (1:ℝ)/8^s ≤ 256/(4:ℝ)^(d-n) /2^s := by
   apply (div_le_iff₀ (by positivity)).2
@@ -1012,6 +1030,7 @@ end Green87Measure
 namespace Green87Measure
 open Green87Upper Green87Level Finset Real MeasureTheory
 noncomputable section
+
 end
 end Green87Measure
 namespace Green87Measure
@@ -1025,6 +1044,7 @@ end Green87Ball
 open MeasureTheory Set Real
 namespace Green87Ball
 noncomputable section
+
 end
 end Green87Ball
 open MeasureTheory Set Real Green87Measure
@@ -1052,15 +1072,18 @@ end
 end Green87Ball
 open Real Set MeasureTheory
 namespace Green87Ball
+
 end Green87Ball
 open MeasureTheory Set Real
 namespace Green87Ball
 noncomputable section
+
 end
 end Green87Ball
 open Green87Measure Green87Ball MeasureTheory Real Set
 namespace Green87Ball
 noncomputable section
+
 end
 end Green87Ball
 open MeasureTheory Real Set Green87Measure
@@ -1074,6 +1097,30 @@ open Real Finset Green87Blocks
 namespace Green87Cluster
 noncomputable section
 def weight (p : ℕ) := 1/(((p:ℝ)+1)*sqrt ((p:ℝ)+1))
+theorem peak (n : ℕ) {x : ℝ} (hx : 0≤x) :
+    sqrt ((n:ℝ)+1)*x^n/(n.factorial:ℝ) ≤ 2*exp x := by
+  cases n with
+  | zero => simp; linarith [Real.add_one_le_exp x]
+  | succ k =>
+    let n := k+1
+    have hn : (0:ℝ)<n := by dsimp [n]; positivity
+    have he : x ≤ ((n:ℝ)/exp 1)*exp (x/n) := by
+      have h := add_one_le_exp (x/n-1)
+      rw [exp_sub] at h
+      calc
+        x = (x/n)*n := by field_simp
+        _ ≤ (exp (x/n)/exp 1)*n := mul_le_mul_of_nonneg_right (by linarith) hn.le
+        _ = _ := by ring
+    have hpow := pow_le_pow_left₀ hx he n
+    rw [mul_pow,←exp_nat_mul,show (n:ℝ)*(x/n)=x by field_simp] at hpow
+    have hs : sqrt ((n:ℝ)+1) ≤ 2*sqrt n := by
+      have hh : 1≤(n:ℝ) := by dsimp [n]; exact_mod_cast (show 1≤k+1 by omega)
+      nlinarith [sq_sqrt hn.le,sq_sqrt (by positivity : 0≤(n:ℝ)+1),sqrt_nonneg (n:ℝ),sqrt_nonneg ((n:ℝ)+1)]
+    change sqrt ((n:ℝ)+1)*x^n/(n.factorial:ℝ) ≤ _
+    rw [div_le_iff₀ (by positivity)]
+    have h1 := mul_le_mul hs hpow (pow_nonneg hx _) (by positivity)
+    have h2 := mul_le_mul_of_nonneg_right (factorial_lower n) (exp_pos x).le
+    nlinarith only [h1,h2]
 end
 end Green87Cluster
 end
@@ -1106,7 +1153,7 @@ section
 open Green87Measure Green87Ball Green87Upper MeasureTheory Real Set
 namespace Green87Cluster
 noncomputable section
-def factor (r m u b t : ℕ) := 65536*(b:ℝ)^2*poly r m u*((t:ℝ)+1)^b/b.factorial/(m:ℝ)^r
+
 end
 end Green87Cluster
 end
@@ -1185,10 +1232,8 @@ theorem key2 (k : ℕ) (hk : 0 < k) :
       SerS (2^(Nat.log 2 k)) :=
   (scale_ratio (by positivity) (Nat.pow_log_le_self 2 hk.ne')).trans (key2' _ (by positivity))
 
-
 end
 end Green87Ford
-
 
 theorem OMA.solution : OMA.R_Green87_green_87_variants_order_R2_H2_R1.H2 := by
   unfold OMA.R_Green87_green_87_variants_order_R2_H2_R1.H2

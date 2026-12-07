@@ -7,10 +7,8 @@ open Finset
 
 namespace OMATplA6de
 
-
 section SqSieve
 open scoped Classical
-
 
 theorem f21 : ∀ p d : ℕ, 2 ≤ p → ((Finset.range (p ^ d)).filter
     (fun c => ∀ r ∈ Finset.range d, 2 * ((c / p ^ r) % p) < p)).card ≤ ((p + 1) / 2) ^ d := by
@@ -55,17 +53,13 @@ theorem f21 : ∀ p d : ℕ, 2 ≤ p → ((Finset.range (p ^ d)).filter
 
 end SqSieve
 
-
 section Popcount
-
 
 end Popcount
 
 section KummerDigit
 
-
 end KummerDigit
-
 
 end OMATplA6de
 
