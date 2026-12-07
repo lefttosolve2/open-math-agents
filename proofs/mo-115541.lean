@@ -2,6 +2,7 @@ import OMAStatements.S_mo_115541
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.Tactic.Ring
+open Finset
 
 open Function OMA.S_mo_115541
 open scoped BigOperators
@@ -17,9 +18,9 @@ private theorem classify {p : ℕ} [Fact p.Prime] (a c x : ZMod p) :
   unfold fromDisplacement
   split
   next hf =>
-    apply minimalPeriod_eq_one_iff_isFixedPt.mpr
+    apply minimalPeriod_eq_one_iff_isFixedPt.2
     change step a c y = y
-    apply sub_eq_zero.mp
+    apply sub_eq_zero.1
     rw [hy]
     rcases hf with h | h <;> simp [h]
   next hn =>
@@ -38,8 +39,8 @@ private theorem classify {p : ℕ} [Fact p.Prime] (a c x : ZMod p) :
         change (step (1 : ZMod p) c)^[n] y = y ↔ _
         rw [hi]
         simp [hc, ZMod.natCast_eq_zero_iff]
-      exact Nat.dvd_antisymm ((hp p).mpr dvd_rfl).minimalPeriod_dvd
-        ((hp _).mp (isPeriodicPt_minimalPeriod _ _))
+      exact Nat.dvd_antisymm ((hp p).2 dvd_rfl).minimalPeriod_dvd
+        ((hp _).1 (isPeriodicPt_minimalPeriod _ _))
     next ha =>
       have hi (n : ℕ) : (a - 1) * ((step a c)^[n] y - y) =
           (a ^ n - 1) * (step a c y - y) := by
@@ -58,16 +59,16 @@ private theorem classify {p : ℕ} [Fact p.Prime] (a c x : ZMod p) :
         · intro h
           have hh := hi n
           rw [h, sub_self, mul_zero] at hh
-          exact sub_eq_zero.mp ((mul_eq_zero.mp hh.symm).resolve_right hay)
+          exact sub_eq_zero.1 ((mul_eq_zero.1 hh.symm).resolve_right hay)
         · intro h
           have hh := hi n
           rw [h, sub_self, zero_mul] at hh
-          exact sub_eq_zero.mp ((mul_eq_zero.mp hh).resolve_left (sub_ne_zero.mpr ha))
-      exact Nat.dvd_antisymm ((hp _).mpr (pow_orderOf_eq_one a)).minimalPeriod_dvd
-        (orderOf_dvd_of_pow_eq_one ((hp _).mp (isPeriodicPt_minimalPeriod _ _)))
+          exact sub_eq_zero.1 ((mul_eq_zero.1 hh).resolve_left (sub_ne_zero.2 ha))
+      exact Nat.dvd_antisymm ((hp _).2 (pow_orderOf_eq_one a)).minimalPeriod_dvd
+        (orderOf_dvd_of_pow_eq_one ((hp _).1 (isPeriodicPt_minimalPeriod _ _)))
 
 private theorem card_order_filter {p : ℕ} [hp : Fact p.Prime] (d : ℕ) :
-    (Finset.univ.filter fun a : ZMod p => a ≠ 0 ∧ orderOf a = d).card =
+    (univ.filter fun a : ZMod p => a ≠ 0 ∧ orderOf a = d).card =
       if d ∣ p - 1 then d.totient else 0 := by
   classical
   let E : (ZMod p)ˣ ↪ ZMod p := ⟨Units.val, Units.val_injective⟩
@@ -75,10 +76,10 @@ private theorem card_order_filter {p : ℕ} [hp : Fact p.Prime] (d : ℕ) :
     orderOf_injective (Units.coeHom _) Units.val_injective u
   have hcard : Fintype.card (ZMod p)ˣ = p - 1 :=
     (ZMod.card_units_eq_totient p).trans (Nat.totient_prime hp.out)
-  have hset : (Finset.univ.filter fun a : ZMod p => a ≠ 0 ∧ orderOf a = d) =
-      (Finset.univ.filter fun u : (ZMod p)ˣ => orderOf u = d).map E := by
+  have hset : (univ.filter fun a : ZMod p => a ≠ 0 ∧ orderOf a = d) =
+      (univ.filter fun u : (ZMod p)ˣ => orderOf u = d).map E := by
     ext a
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map]
+    simp only [mem_filter, mem_univ, true_and, mem_map]
     constructor
     · rintro ⟨hn, ho⟩
       refine ⟨Units.mk0 a hn, ?_, rfl⟩
@@ -86,14 +87,14 @@ private theorem card_order_filter {p : ℕ} [hp : Fact p.Prime] (d : ℕ) :
       exact ho
     · rintro ⟨u, ho, rfl⟩
       exact ⟨u.ne_zero, (hord u).trans ho⟩
-  rw [hset, Finset.card_map]
+  rw [hset, card_map]
   by_cases hd : d ∣ p - 1
   · rw [if_pos hd]
     exact IsCyclic.card_orderOf_eq_totient (hcard.symm ▸ hd)
-  · rw [if_neg hd, Finset.card_eq_zero]
-    apply Finset.eq_empty_iff_forall_notMem.mpr
+  · rw [if_neg hd, card_eq_zero]
+    apply eq_empty_iff_forall_notMem.2
     intro u hu
-    have ho := (Finset.mem_filter.mp hu).2
+    have ho := (mem_filter.1 hu).2
     exact hd (by rw [← ho, ← hcard]; exact orderOf_dvd_card (x := u))
 
 theorem OMA.solution : type_of% @OMA.S_mo_115541.main := by
@@ -105,13 +106,13 @@ theorem OMA.solution : type_of% @OMA.S_mo_115541.main := by
       invFun := fun as' => (as'.1, as'.2 - (as'.1 * x - x))
       left_inv := by intro q; apply Prod.ext; rfl; dsimp [step]; ring
       right_inv := by intro q; apply Prod.ext; rfl; dsimp [step]; ring }
-  let S := Finset.univ.filter fun q : ZMod p × ZMod p => fromDisplacement q.1 q.2 = d
+  let S := univ.filter fun q : ZMod p × ZMod p => fromDisplacement q.1 q.2 = d
   have hcount : periodCount x d = S.card := by
     unfold periodCount
-    rw [← Finset.card_map E.toEmbedding]
-    refine congrArg Finset.card ?_
+    rw [← card_map E.toEmbedding]
+    refine congrArg card ?_
     ext q
-    simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and,
+    simp only [mem_map, mem_filter, mem_univ, true_and,
       Equiv.toEmbedding_apply, ← E.eq_symm_apply, exists_eq_right, S, classify]
     change fromDisplacement q.1 (step q.1 (q.2 - (q.1 * x - x)) x - x) = d ↔
       fromDisplacement q.1 q.2 = d
@@ -130,7 +131,7 @@ theorem OMA.solution : type_of% @OMA.S_mo_115541.main := by
     have hd := hord a ha
     rw [h] at hd
     exact (not_le_of_gt (by omega : p - 1 < p)) (Nat.le_of_dvd (by omega) hd)
-  let nonzero : Finset (ZMod p) := Finset.univ.erase 0
+  let nonzero : Finset (ZMod p) := univ.erase 0
   have hnonzero : nonzero.card = p - 1 := by simp [nonzero]
   by_cases hd₁ : d = 1
   · subst d
@@ -144,21 +145,21 @@ theorem OMA.solution : type_of% @OMA.S_mo_115541.main := by
         · have hs : s ≠ 0 := fun hs => h (Or.inr hs)
           simp [ha, hp1, hs]
         · simp [ha, h, orderOf_eq_one_iff]
-    let A : Finset (ZMod p × ZMod p) := {0} ×ˢ Finset.univ
+    let A : Finset (ZMod p × ZMod p) := {0} ×ˢ univ
     let B : Finset (ZMod p × ZMod p) := nonzero ×ˢ {0}
     have hset : S = A ∪ B := by
       ext q
       rcases q with ⟨a, s⟩
-      simp only [S, A, B, nonzero, Finset.mem_filter, Finset.mem_univ, true_and,
-        Finset.mem_union, Finset.mem_product, Finset.mem_singleton, Finset.mem_erase, hperiod, and_true]
+      simp only [S, A, B, nonzero, mem_filter, mem_univ, true_and,
+        mem_union, mem_product, mem_singleton, mem_erase, hperiod, and_true]
       tauto
     have hab : Disjoint A B := by
-      apply Finset.disjoint_left.mpr
+      apply disjoint_left.2
       rintro ⟨a, s⟩ ha hb
-      have ha₀ : a = 0 := Finset.mem_singleton.mp (Finset.mem_product.mp ha).1
-      have hb₀ : a ∈ nonzero := (Finset.mem_product.mp hb).1
-      exact (Finset.mem_erase.mp hb₀).1 ha₀
-    rw [hset, Finset.card_union_of_disjoint hab]
+      have ha₀ : a = 0 := mem_singleton.1 (mem_product.1 ha).1
+      have hb₀ : a ∈ nonzero := (mem_product.1 hb).1
+      exact (mem_erase.1 hb₀).1 ha₀
+    rw [hset, card_union_of_disjoint hab]
     simp [A, B, hnonzero]
     omega
   · rw [if_neg hd₁]
@@ -175,8 +176,8 @@ theorem OMA.solution : type_of% @OMA.S_mo_115541.main := by
             · simp [fromDisplacement, ha, hs, hb, horder a ha]
       have hset : S = ({1} : Finset (ZMod p)) ×ˢ nonzero := by
         ext q
-        simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, hperiod,
-          Finset.mem_product, Finset.mem_singleton, nonzero, Finset.mem_erase, and_true]
+        simp only [S, mem_filter, mem_univ, true_and, hperiod,
+          mem_product, mem_singleton, nonzero, mem_erase, and_true]
       simp [hset, hnonzero]
     · rw [if_neg hdp]
       have hperiod (a s : ZMod p) : fromDisplacement a s = d ↔
@@ -188,9 +189,9 @@ theorem OMA.solution : type_of% @OMA.S_mo_115541.main := by
           · by_cases hb : a = 1
             · simp [fromDisplacement, hs, hb, Ne.symm hd₁, Ne.symm hdp]
             · simp [fromDisplacement, ha, hs, hb]
-      have hset : S = (Finset.univ.filter fun a : ZMod p => a ≠ 0 ∧ orderOf a = d) ×ˢ nonzero := by
+      have hset : S = (univ.filter fun a : ZMod p => a ≠ 0 ∧ orderOf a = d) ×ˢ nonzero := by
         ext q
-        simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, hperiod,
-          Finset.mem_product, nonzero, Finset.mem_erase, and_true]
-      rw [hset, Finset.card_product, card_order_filter, hnonzero]
+        simp only [S, mem_filter, mem_univ, true_and, hperiod,
+          mem_product, nonzero, mem_erase, and_true]
+      rw [hset, card_product, card_order_filter, hnonzero]
       split <;> simp [Nat.mul_comm]

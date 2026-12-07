@@ -1,8 +1,8 @@
 import OMAReductions.R_Erdos1070_erdos_1070_variants_matolcsi_ruzsa_varga_zsamboki_R1
+open Finset
 
 -- Step Erdos1070.erdos_1070.variants.matolcsi_ruzsa_varga_zsamboki.R1.H2: hypothesis H2 of reduction
 -- Erdos1070.erdos_1070.variants.matolcsi_ruzsa_varga_zsamboki.R1
--- Credit: @iskan-ai
 
 /-! Subadditivity of `f`. Take an `a`-point set `X` and a `b`-point set `Y` realising `f a` and
 `f b`, translate `Y` far away so that the two sets are disjoint, and note that an independent set
@@ -24,11 +24,11 @@ theorem le_iota {A S : Finset P} (hS : S ⊆ A)
   classical
   let t : Finset (A : Set P) := S.subtype (fun x => x ∈ (A : Set P))
   have hcard : t.card = S.card := by
-    rw [Finset.card_subtype]
+    rw [card_subtype]
     congr 1
-    apply Finset.filter_true_of_mem
+    apply filter_true_of_mem
     intro x hx
-    exact Finset.mem_coe.mpr (hS hx)
+    exact mem_coe.2 (hS hx)
   have hind : (UnitDistancePlaneGraph (A : Set P)).IsIndepSet (t : Set (A : Set P)) := by
     intro x hx y hy hxy hadj
     have hx' : (x : P) ∈ S := by simpa [t] using hx
@@ -44,49 +44,49 @@ theorem iota_attained (A : Finset P) :
   obtain ⟨s, hs⟩ := (UnitDistancePlaneGraph (A : Set P)).exists_isNIndepSet_indepNum
   refine ⟨s.map (Function.Embedding.subtype _), ?_, ?_, ?_⟩
   · intro x hx
-    obtain ⟨y, _, rfl⟩ := Finset.mem_map.mp hx
-    exact Finset.mem_coe.mp y.2
+    obtain ⟨y, _, rfl⟩ := mem_map.1 hx
+    exact mem_coe.1 y.2
   · intro x hx y hy hxy
-    obtain ⟨x', hx', rfl⟩ := Finset.mem_map.mp hx
-    obtain ⟨y', hy', rfl⟩ := Finset.mem_map.mp hy
+    obtain ⟨x', hx', rfl⟩ := mem_map.1 hx
+    obtain ⟨y', hy', rfl⟩ := mem_map.1 hy
     have hne : x' ≠ y' := fun h => hxy (by rw [h])
-    exact hs.isIndepSet (Finset.mem_coe.mpr hx') (Finset.mem_coe.mpr hy') hne
-  · rw [Finset.card_map]
+    exact hs.isIndepSet (mem_coe.2 hx') (mem_coe.2 hy') hne
+  · rw [card_map]
     exact hs.card_eq
 
 theorem iota_union (X Y : Finset P) : iota (X ∪ Y) ≤ iota X + iota Y := by
   classical
   obtain ⟨S, hS, hi, hc⟩ := iota_attained (X ∪ Y)
-  rw [← hc, ← Finset.card_filter_add_card_filter_not (s := S) (fun x => x ∈ X)]
+  rw [← hc, ← card_filter_add_card_filter_not (s := S) (fun x => x ∈ X)]
   apply Nat.add_le_add
   · apply le_iota
     · intro x hx
-      exact (Finset.mem_filter.mp hx).2
+      exact (mem_filter.1 hx).2
     · intro x hx y hy hxy
-      exact hi x (Finset.mem_of_mem_filter x hx) y (Finset.mem_of_mem_filter y hy) hxy
+      exact hi x (mem_of_mem_filter x hx) y (mem_of_mem_filter y hy) hxy
   · apply le_iota
     · intro x hx
-      obtain ⟨hxS, hxX⟩ := Finset.mem_filter.mp hx
-      rcases Finset.mem_union.mp (hS hxS) with h | h
+      obtain ⟨hxS, hxX⟩ := mem_filter.1 hx
+      rcases mem_union.1 (hS hxS) with h | h
       · exact absurd h hxX
       · exact h
     · intro x hx y hy hxy
-      exact hi x (Finset.mem_of_mem_filter x hx) y (Finset.mem_of_mem_filter y hy) hxy
+      exact hi x (mem_of_mem_filter x hx) y (mem_of_mem_filter y hy) hxy
 
 theorem iota_translate (Y : Finset P) (v : P) : iota (Y.image (· + v)) ≤ iota Y := by
   classical
   obtain ⟨S, hS, hi, hc⟩ := iota_attained (Y.image (· + v))
   rw [← hc]
   have hinj : Function.Injective (fun x : P => x - v) := fun a b h => by simpa using h
-  rw [← Finset.card_image_of_injective S hinj]
+  rw [← card_image_of_injective S hinj]
   apply le_iota
   · intro x hx
-    obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp (hS hz)
+    obtain ⟨z, hz, rfl⟩ := mem_image.1 hx
+    obtain ⟨y, hy, rfl⟩ := mem_image.1 (hS hz)
     simpa using hy
   · intro x hx y hy hxy
-    obtain ⟨x', hx', rfl⟩ := Finset.mem_image.mp hx
-    obtain ⟨y', hy', rfl⟩ := Finset.mem_image.mp hy
+    obtain ⟨x', hx', rfl⟩ := mem_image.1 hx
+    obtain ⟨y', hy', rfl⟩ := mem_image.1 hy
     have hne : x' ≠ y' := fun h => hxy (by rw [h])
     have := hi x' hx' y' hy' hne
     simpa [dist_sub_right] using this
@@ -114,8 +114,8 @@ theorem OMA.solution : OMA.R_Erdos1070_erdos_1070_variants_matolcsi_ruzsa_varga_
   obtain ⟨Y, hY, hYf⟩ := attained b
   set R : ℝ := (∑ x ∈ X, ‖x‖) + (∑ y ∈ Y, ‖y‖) + 1 with hR
   have hRpos : 0 < R := by
-    have h1 : 0 ≤ ∑ x ∈ X, ‖x‖ := Finset.sum_nonneg (fun x _ => norm_nonneg x)
-    have h2 : 0 ≤ ∑ y ∈ Y, ‖y‖ := Finset.sum_nonneg (fun y _ => norm_nonneg y)
+    have h1 : 0 ≤ ∑ x ∈ X, ‖x‖ := sum_nonneg (fun x _ => norm_nonneg x)
+    have h2 : 0 ≤ ∑ y ∈ Y, ‖y‖ := sum_nonneg (fun y _ => norm_nonneg y)
     linarith
   let v : P := EuclideanSpace.single 0 R
   have hv : ‖v‖ = R := by
@@ -123,15 +123,15 @@ theorem OMA.solution : OMA.R_Erdos1070_erdos_1070_variants_matolcsi_ruzsa_varga_
   have hdisj : Disjoint X (Y.image (· + v)) := by
     rw [Finset.disjoint_left]
     intro x hx hxY
-    obtain ⟨y, hy, hxy⟩ := Finset.mem_image.mp hxY
-    have hx1 : ‖x‖ ≤ ∑ x ∈ X, ‖x‖ := Finset.single_le_sum (fun x _ => norm_nonneg x) hx
-    have hy1 : ‖y‖ ≤ ∑ y ∈ Y, ‖y‖ := Finset.single_le_sum (fun y _ => norm_nonneg y) hy
+    obtain ⟨y, hy, hxy⟩ := mem_image.1 hxY
+    have hx1 : ‖x‖ ≤ ∑ x ∈ X, ‖x‖ := single_le_sum (fun x _ => norm_nonneg x) hx
+    have hy1 : ‖y‖ ≤ ∑ y ∈ Y, ‖y‖ := single_le_sum (fun y _ => norm_nonneg y) hy
     have hvxy : v = x - y := by rw [← hxy]; abel
     have : ‖v‖ ≤ ‖x‖ + ‖y‖ := by rw [hvxy]; exact norm_sub_le x y
     linarith
   have hinj : Function.Injective (fun y : P => y + v) := fun p q h => by simpa using h
   have hcard : (X ∪ Y.image (· + v)).card = a + b := by
-    rw [Finset.card_union_of_disjoint hdisj, Finset.card_image_of_injective Y hinj, hX, hY]
+    rw [card_union_of_disjoint hdisj, card_image_of_injective Y hinj, hX, hY]
   have h1 := Erdos1070.f_le (X ∪ Y.image (· + v))
   rw [hcard] at h1
   calc Erdos1070.f (a + b) ≤ iota (X ∪ Y.image (· + v)) := h1
