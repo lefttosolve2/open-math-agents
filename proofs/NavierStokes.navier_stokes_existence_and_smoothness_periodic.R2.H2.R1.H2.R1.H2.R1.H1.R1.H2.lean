@@ -30,7 +30,7 @@ lemma continuousOn_extLeft {f : ℝ → ℝ} {T : ℝ} (hT : 0 < T) (hf : Contin
   · have hev : extLeft f =ᶠ[nhds x] fun _ => f 0 := by
       filter_upwards [Iio_mem_nhds hlt] with y hy
       unfold extLeft
-      simp [hy]
+      simp [mem_Iio.mp hy]
     exact (continuousAt_const.congr hev.symm).continuousWithinAt
   · rw [Metric.continuousWithinAt_iff]
     intro ε hε
@@ -83,7 +83,7 @@ lemma hasDerivAt_integral_on_Iio {f : ℝ → ℝ} {T u : ℝ} (hT : 0 < T)
   have hcontAt : ContinuousAt f u := hf.continuousAt (isOpen_Iio.mem_nhds hu)
   exact integral_hasDerivAt_right
     (intervalIntegrable_on_Iio hT hf hu)
-    (hf.stronglyMeasurableAtFilter isOpen_Iio.measurableSet (isOpen_Iio.mem_nhds hu))
+    (hf.stronglyMeasurableAtFilter isOpen_Iio (isOpen_Iio.mem_nhds hu))
     hcontAt
 
 end NSGronwallClosure
@@ -114,6 +114,8 @@ theorem OMA.solution :
     have hexp_d : HasDerivAt (fun x => Real.exp (-I_K x)) (Real.exp (-I_K u) * (-K u)) u :=
       (hIK_d.neg).exp
     convert hg_d.mul hexp_d using 1
+    ext
+    simp
     ring
   have h_cont : ContinuousOn h (Ico 0 T) := fun u hu =>
     (h_hasDeriv u hu).continuousAt.continuousWithinAt
