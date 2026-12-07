@@ -59,31 +59,34 @@ private lemma step (i : ℕ) :
     refine ⟨h, ?_⟩
     by_cases h2 : b i + 2 ∈ S
     · have := hl _ h2 (by omega); left; omega
-    · rcases (show b (i + 1) = b i + 2 ∨ b (i + 1) = b i + 6 by omega) with e | e
-      · exact Or.inl e
-      · exact Or.inr ⟨e, h2⟩
+    · have ne : b (i + 1) ≠ b i + 2 := fun e => h2 (e ▸ hy)
+      exact Or.inr ⟨by omega, h2⟩
   · right
     have h4 := hl (b i + 4) (mem0 (by omega) (by omega)) (by omega)
     exact ⟨h, by omega⟩
 
+private lemma run (f : ℕ → ℕ) (h : ∀ i < 5, f (i + 1) = f i + 6) :
+    ∀ i ≤ 5, f i = f 0 + 6 * i := by
+  intro i
+  induction i with
+  | zero => simp
+  | succ i ih => intro hi; rw [h i (by omega), ih (by omega)]; omega
+
 theorem OMA.solution : type_of% @OMA.S_oeis_a243937.main := by
   have dv (m : ℕ) : d (m + 1) = b (m + 1) - b m := rfl
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · intro n hn; obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    rw [dv]; have := step m; omega
-  · intro n hn; obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    rw [dv, dv]; have := step m; have := step (m + 1); omega
-  · intro n hn; obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
-    rw [dv, dv]; have := step m; have := step (m + 1); omega
-  · intro n hn h; obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  all_goals rintro (_ | m) hn
+  all_goals try omega
+  · rw [dv]; have := step m; omega
+  · rw [dv, dv]; have := step m; have := step (m + 1); omega
+  · rw [dv, dv]; have := step m; have := step (m + 1); omega
+  · intro h
     have h6 (i : ℕ) (hi : i < 5) : b (m + i + 1) - b (m + i) = 6 := by
       have := h i hi; rwa [show m + 1 + i = (m + i) + 1 by omega, dv] at this
-    have hbm : ∀ i ≤ 5, b (m + i) = b m + 6 * i := by
-      intro i; induction i with
-      | zero => intro _; simp
-      | succ i ih =>
-        intro hi; have := ih (by omega); have := h6 i (by omega); have := step (m + i)
-        rw [show m + (i + 1) = m + i + 1 by omega]; omega
+    have hbm := run (fun i => b (m + i)) (fun i hi => by
+      have := h6 i hi; have := step (m + i); simpa [← Nat.add_assoc] using
+        (show b (m + i + 1) = b (m + i) + 6 by omega))
+    simp only [Nat.add_zero] at hbm
     have h0 := (step m).2; have := h6 0 (by omega)
     set i := (6 - (b m / 6) % 5) % 5
     have hi : i < 5 := Nat.mod_lt _ (by omega)
@@ -95,19 +98,13 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a243937.main := by
     · omega
     · exact e (mem8 hm8)
     · omega
-  · intro n hn h; obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
+  · intro h
     have h24 (i : ℕ) (hi : i < 5) : b (m + 2 * i + 1) - b (m + 2 * i) = 2 ∧ b (m + 2 * i + 2) - b (m + 2 * i + 1) = 4 := by
-      obtain ⟨h1, h2⟩ := h i hi
-      rw [show m + 1 + 2 * i = (m + 2 * i) + 1 by omega, dv] at h1
-      rw [show m + 1 + 2 * i + 1 = (m + 2 * i + 1) + 1 by omega, dv] at h2
-      exact ⟨h1, h2⟩
-    have hbm : ∀ i ≤ 5, b (m + 2 * i) = b m + 6 * i := by
-      intro i; induction i with
-      | zero => intro _; simp
-      | succ i ih =>
-        intro hi; have := ih (by omega); obtain ⟨a1, a2⟩ := h24 i (by omega)
-        have := step (m + 2 * i); have := step (m + 2 * i + 1)
-        rw [show m + 2 * (i + 1) = m + 2 * i + 2 by omega]; omega
+      simpa only [Nat.add_right_comm m 1, dv] using h i hi
+    have hbm := run (fun i => b (m + 2 * i)) (fun i hi => by
+      obtain ⟨h2, h4⟩ := h24 i hi
+      rw [show m + 2*(i+1) = m + 2*i + 2 by omega]; omega)
+    simp only [Nat.mul_zero, Nat.add_zero] at hbm
     have h0 := (step m).2; obtain ⟨a1, _⟩ := h24 0 (by omega)
     set i := (9 - (b m / 6) % 5) % 5
     have hi : i < 5 := Nat.mod_lt _ (by omega)
