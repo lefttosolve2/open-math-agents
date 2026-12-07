@@ -1,4 +1,6 @@
 import Mathlib.Combinatorics.SimpleGraph.Metric
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.LinearAlgebra.Matrix.PosDef
 import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Analysis.SpecialFunctions.Arcosh
@@ -21,6 +23,13 @@ of the Lorentz product gives the ordinary hyperbolic distance.
 The proposed test uses real polynomial feasibility and the rank and positive
 semidefiniteness of one matrix indexed by vertices. Multiplying the positive
 powers of t through the inequalities removes the displayed divisions.
+
+For distortion close to one the graph itself gives a second test. We use the
+standard characterization of block graphs: the vertices on every simple cycle
+span a clique. The four-vertex diamond gives the sharp gap above one. The
+hyperbolic Gram representation is classical (Tabaghi and Dokmanić,
+https://arxiv.org/abs/2005.08672); almost-isometric embeddings of trees in
+the hyperbolic plane are classical as well (Sarkar, 2011).
 -/
 
 namespace OMA.S_mo_215550
@@ -46,10 +55,24 @@ noncomputable def Certificate {n : ℕ} (G : SimpleGraph (Fin n)) (m p q : ℕ) 
     ∀ u v, powerMean t (q * G.dist u v) ≤ h u * h v - K u v ∧
       h u * h v - K u v ≤ powerMean t (p * G.dist u v)
 
-/-- Exact feasibility at each positive rational distortion bound in every
-positive dimension, with the scale of the embedding free. -/
-theorem main : ∀ (n m p q : ℕ) (G : SimpleGraph (Fin n)), G.Connected →
-    0 < m → 0 < q → q ≤ p → (EmbedAt G m p q ↔ Certificate G m p q) := by
+/-- The vertex set of every simple cycle is a clique, the block-graph condition. -/
+def IsBlockGraph {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
+  ∀ k : ℕ, 3 ≤ k → ∀ e : SimpleGraph.Copy (SimpleGraph.cycleGraph k) G,
+    G.IsClique (Set.range e)
+
+/-- A real distortion threshold, with one positive scale for all pairs. -/
+def AdmitsDistortion {n : ℕ} (G : SimpleGraph (Fin n)) (m : ℕ) (D : ℝ) : Prop :=
+  ∃ (s : ℝ), 0 < s ∧ ∃ f : Fin n → Fin m → ℝ, ∀ u v,
+    s * (G.dist u v : ℝ) ≤ hypDist (f u) (f v) ∧
+      hypDist (f u) (f v) ≤ D * s * (G.dist u v : ℝ)
+
+/-- The matrix criterion at every rational threshold, and the structural
+characterization at every real threshold in the sharp interval above one. -/
+theorem main :
+    (∀ (n m p q : ℕ) (G : SimpleGraph (Fin n)), G.Connected →
+      0 < m → 0 < q → q ≤ p → (EmbedAt G m p q ↔ Certificate G m p q)) ∧
+    (∀ (n m : ℕ) (G : SimpleGraph (Fin n)), G.Connected → 2 ≤ m →
+      ∀ D : ℝ, 1 < D → D ≤ Real.sqrt 5 / 2 → (AdmitsDistortion G m D ↔ IsBlockGraph G)) := by
   sorry
 
 end OMA.S_mo_215550
