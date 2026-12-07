@@ -14,14 +14,11 @@ import Mathlib.Tactic.ByContra
 /-!
 # A maximum principle for unique shortest coin representations
 
-Candidate formalization of the independently reviewed argument in
-`coin/theory/STRUCTURAL_BRIDGES.md` and `coin/formal/STRUCTURAL_REVIEW.md`.
-
-This file proves auxiliary statements with their hypotheses explicit. In
-particular, the final dissociation theorem ASSUMES unbounded shortest lengths;
-deriving that hypothesis in MO 489584 is still missing. No root solution or
-checker acceptance is claimed. This candidate must be typechecked when the
-shared runtime becomes available.
+The registered classification is proved by `OMA.proof` and exported as
+`OMA.solution` at the end of this file. The maximum principle first gives
+a dichotomy between powers of two and uniformly bounded shortest lengths.
+In the bounded case, the later sections extract an eventual periodic profile,
+count its ordered representations, and derive a contradiction.
 -/
 
 namespace OMA.CoinMaximum489584
@@ -284,10 +281,8 @@ end OMA.CoinMaximum489584
 /-!
 # A quantitative bound from an explicit squarefree shortening
 
-The preceding checked maximum-principle body is preserved verbatim. The new
-statements below keep the shortening witness and the bound on the finite
-initial interval explicit. Neither statement assumes or proves the missing
-gap-versus-length implication in the registered root problem.
+The shortening witness and the length bound on a finite initial interval
+give a bound at every total. The hypotheses on the witness are explicit.
 -/
 
 namespace OMA.CoinMaximum489584
@@ -319,8 +314,8 @@ theorem score_maximum_below_of_shortening {S : Set ℕ}
 
 /-- An explicit squarefree shortening upgrades any bound on shortest lengths
 below A to the same bound at every nonnegative total. The set must be unbounded
-so that each score function has a maximum. The witness U and the finite-interval
-bound remain assumptions; this is an auxiliary implication, not a root solution. -/
+so that each score function has a maximum. The witness U and the bound
+on the finite initial interval are inputs to this lemma. -/
 theorem global_length_bound_of_shortening {S : Set ℕ}
     (hpos : ∀ a ∈ S, 0 < a) (h1 : 1 ∈ S)
     (hSunbounded : ∀ B : ℕ, ∃ b ∈ S, B < b) (hu : UniqueSSR S)
@@ -512,11 +507,9 @@ end OMA.CoinMaximum489584
 /-!
 # Conditional classification and an exact bounded-length alternative
 
-The following extension removes any reliance on R1.least_departure. Under
-positive coins, the root growth condition, and UniqueSSR, unbounded shortest
-lengths imply that the coin set is exactly the powers of two. The unbounded-
-length hypothesis is explicit and is not derived from the root's gap condition.
-The final dichotomy isolates bounded shortest lengths as the remaining case.
+For positive coins satisfying the growth and uniqueness hypotheses,
+unbounded shortest lengths force the set of denominations to be exactly the
+powers of two. This yields the binary-or-bounded dichotomy used below.
 -/
 
 namespace OMA.CoinMaximum489584
@@ -605,8 +598,7 @@ theorem binary_of_unbounded_shortest_lengths {S : Set ℕ}
     exact hpows k
 
 /-- Under positivity, growth, and UniqueSSR, either the system is binary or
-all shortest lengths admit one finite global bound. No gap condition has been
-used to exclude the latter alternative. -/
+all shortest lengths admit one finite global bound. -/
 theorem binary_or_bounded_shortest_lengths {S : Set ℕ}
     (hpos : ∀ a ∈ S, 0 < a)
     (hg : ∀ a ∈ S, ∃ b ∈ S, a < b ∧ b ≤ 2 * a) (hu : UniqueSSR S)
@@ -2577,7 +2569,7 @@ theorem word_sum_fiber_total {α : Type*} [DecidableEq α] (F : Finset α)
         ∑ _w ∈ F, (1 : ℕ) := by
       apply Finset.sum_congr rfl
       intro w hw
-      simp [hbound w hw, Nat.lt_succ_iff]
+      simp [hbound w hw]
     _ = F.card := by simp
 
 end OMA.CoinPermutation489584
@@ -3417,7 +3409,6 @@ theorem tendsto_scale_exp_defect {j : ℝ} (hj : 0 < j) :
     calc
       _ = ((n : ℝ) + 1) * ((j / (n + 1)) / (1 + j / (n + 1))) := by
         rw [← mul_div_assoc]
-        congr 1
         field_simp
       _ ≤ _ := mul_le_mul_of_nonneg_left hl hw.le
   · intro n
@@ -3880,7 +3871,7 @@ theorem eventual_denomCell_lower (D : Set ℕ) {H : ℕ} (hH : 0 < H)
   have hcost : (2*δ)*Real.Gamma α = M/4 := by
     dsimp [δ]
     field_simp
-    <;> ring
+    ring
   change (1/2 : ℝ) * M - (2*δ)*Real.Gamma α ≤ _ at hlow
   rw [hcost] at hlow
   have hpint : M/4 ≤ ∫ t in Set.Ioi 0, gammaTest α P t := by linarith only [hlow]
@@ -3907,7 +3898,6 @@ theorem eventual_denomCell_lower (D : Set ℕ) {H : ℕ} (hH : 0 < H)
       dsimp [M]
       rw [he]
       field_simp
-      <;> ring
     _ ≤ (((1/W)^α * Real.exp (-b)) * (denomCell D a (n+1)).card) * (W^α / Real.exp (-b)) :=
       mul_le_mul_of_nonneg_right hrow hmul
     _ = _ := by
@@ -4484,7 +4474,8 @@ theorem false_of_profile_grid {S : Set ℕ} (hu : UniqueSSR S)
   have hperf : X = (z^(e*l))^H := by
     rw [← pow_mul]
     change z^((H*e)*l) = z^((e*l)*H)
-    congr 1 <;> ring
+    congr 1
+    ring
   have hmroot : M ≤ (2*CM+1)*z^(e*l) := by
     apply critical_root M H CM _ hH (Nat.pow_pos hz)
     rw [← hperf]
@@ -5259,7 +5250,7 @@ theorem distance_properties_of_limits (f : ℕ → ℝ) (h : ℝ)
   refine ⟨?_, ?_, ?_, ?_⟩
   · intro i
     have hz : Tendsto (fun N => averagedDistance f (φ N) i i) atTop (𝓝 0) := by
-      simpa [averagedDistance, average] using (tendsto_const_nhds : Tendsto (fun _ : ℕ => (0 : ℝ)) atTop (𝓝 0))
+      simp [averagedDistance, average]
     exact tendsto_nhds_unique (hlim i i) hz
   · intro i j
     have he : Tendsto (fun N => averagedDistance f (φ N) i j) atTop (𝓝 (d (j,i))) := by
@@ -5419,7 +5410,7 @@ private theorem finite_occupancy_bound (R : ℕ → Multiset ℕ) (K : ℕ)
   classical
   by_cases hz : N = 0
   · subst N
-    simp [OMA.CoinCesaro489584.average] <;> positivity
+    simp [OMA.CoinCesaro489584.average]
   have hp : 0 < (N:ℝ) := by exact_mod_cast (Nat.pos_of_ne_zero hz)
   have htotal : (∑ n ∈ Finset.range N, ∑ s ∈ T, occupancy R s n) ≤ (N:ℝ)*K := by
     calc
@@ -5612,8 +5603,7 @@ theorem false_of_profile_factorial_words {S : Set ℕ} (hu : UniqueSSR S)
 
 end OMA.CoinResolution489584
 
--- Append after all checked components and ProfileWordContradiction.
--- The binder list and conclusion below reproduce the registered proposition.
+-- Assemble the binary-or-profile dichotomy with the contradiction for periodic profiles.
 namespace OMA
 
 open OMA.S_mo_489584 OMA.CoinProfileFromPayments489584
