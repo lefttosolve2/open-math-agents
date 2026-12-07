@@ -721,7 +721,15 @@ describe_heads() {  # $1 rows "pr head"
 discover_heads() {  # $1 answered heads, $2 previous head cache, $3 head cache out, $4 routes out (pr, head, file)
   local done="$1" previous="$2" cache="$3" routes="$4" main
   local -a rows=()
-  python3 -I "$WS/tools/batch_heads.py" open "$BC/refs.txt" "${REPO:-${GITHUB_REPOSITORY:-}}" > "$BC/heads_open.txt" || return 1
+  rm -f "$BC/batch_skipped.tsv"
+  BATCH_SKIP_OUT="$BC/batch_skipped.tsv" \
+    python3 -I "$WS/tools/batch_heads.py" open "$BC/refs.txt" "${REPO:-${GITHUB_REPOSITORY:-}}" > "$BC/heads_open.txt" || return 1
+  # "[batch]" pull requests are checked file by file by batch-pr; record their current head as answered so no shard
+  # spends a check on a verdict the merger will not use.
+  if [[ -s $BC/batch_skipped.tsv ]]; then
+    cat "$BC/batch_skipped.tsv" >> "$done"
+    log "heads: $(wc -l < "$BC/batch_skipped.tsv") [batch] heads left to batch-pr"
+  fi
   # oldest first: when the time budget runs out, the earliest filings have been described (filing order, as the
   # merge-ref path keeps it); the listing itself is newest first so it can stop at the old PRs that have merge refs
   awk 'FILENAME == ARGV[1] {answered[$1, $2] = 1; next} !(($1, $2) in answered)' "$done" "$BC/heads_open.txt" | sort -n -k1,1 > "$BC/heads_todo.txt"
