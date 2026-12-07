@@ -1,15 +1,13 @@
 import OMAReductions.R_arxiv_2604_14639_R1_H3_R3
-import Mathlib
 
 /-! At m=3 the cross-product difference between the first two interior terms is
 (2^l-1) A + (1+3^l(2^l-2)) A^2, with A=a^l. Both summands are positive. -/
 open OMA.S_arxiv_2604_14639
 
 theorem OMA.solution : OMA.R_arxiv_2604_14639_R1_H3_R3.H1 := by
-  intro l a m hl ha hm hm' s hs hne
+  intro l a m hl ha hm _ s _ _
   have ha' : 0 < (a:ℝ)^l := by positivity
   have h₂ : (2:ℝ) ≤ 2^l := by simpa using (pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 2) (show 1 ≤ l by omega))
-  have h₃ : (3:ℝ) ≤ 3^l := by simpa using (pow_le_pow_right₀ (by norm_num : (1:ℝ) ≤ 3) (show 1 ≤ l by omega))
   have hgt : 1 < x m l a 1 := by
     have hh : (a:ℝ)^l < ((m:ℝ)*a)^l := by
       apply pow_lt_pow_left₀ _ (by positivity) (by omega); nlinarith [show (2:ℝ) ≤ m by exact_mod_cast hm,show (0:ℝ) < a by exact_mod_cast ha]
@@ -30,3 +28,4 @@ theorem OMA.solution : OMA.R_arxiv_2604_14639_R1_H3_R3.H1 := by
   norm_num [x,Finset.sum_range_succ,mul_pow,eqpow,Nat.choose] 
   apply (div_lt_div_iff₀ (by positivity) (by positivity)).2
   nlinarith only [mul_pos (show 0 < (2:ℝ)^l-1 by linarith) ha', mul_pos hc (sq_pos_of_pos ha')]
+
