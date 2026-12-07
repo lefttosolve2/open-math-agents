@@ -1,14 +1,15 @@
 import OMAReductions.R_Erdos704_erdos_704_variants_larman_rogers_R1
+open Real
+open Finset
 
 -- Step Erdos704.erdos_704.variants.larman_rogers.R1.H2: hypothesis H2 of reduction Erdos704.erdos_704.variants.larman_rogers.R1
--- Credit: @dk8827
 -- H2 := ∀ (A : Type) [AddCommGroup A] [Fintype A] (S : Finset A), S.Nonempty →     ∃ T : Finset A,       (T.card : ℝ) ≤         1 + (1 + Real.log (Fintype.card A : ℝ)) * ((Fintype.card A : ℝ) / S.card) ∧       ∀ x : A, ∃ t ∈ T, x - t ∈ S
 
 theorem OMA.solution : OMA.R_Erdos704_erdos_704_variants_larman_rogers_R1.H2 := by
   intro A _ _ S hS
   classical
-  have hs : 0 < S.card := Finset.card_pos.mpr hS
-  have hsN : S.card ≤ Fintype.card A := Finset.card_le_univ S
+  have hs : 0 < S.card := card_pos.mpr hS
+  have hsN : S.card ≤ Fintype.card A := card_le_univ S
   let N : ℝ := Fintype.card A
   let s : ℝ := S.card
   have hs_pos : 0 < s := by
@@ -21,13 +22,13 @@ theorem OMA.solution : OMA.R_Erdos704_erdos_704_variants_larman_rogers_R1.H2 := 
   have hN_one : 1 ≤ N := by
     dsimp [N]
     exact_mod_cast (show 1 ≤ Fintype.card A by omega)
-  let bound := (1 + Real.log N) * (N / s)
+  let bound := (1 + log N) * (N / s)
   let k := ⌈bound⌉₊
   have hbound : 0 ≤ bound :=
-    mul_nonneg (by linarith [Real.log_nonneg hN_one]) (div_nonneg hN_pos.le hs_pos.le)
-  have hexponent : 1 + Real.log N ≤ (k : ℝ) * (s / N) := by
+    mul_nonneg (by linarith [log_nonneg hN_one]) (div_nonneg hN_pos.le hs_pos.le)
+  have hexponent : 1 + log N ≤ (k : ℝ) * (s / N) := by
     calc
-      1 + Real.log N = bound * (s / N) := by
+      1 + log N = bound * (s / N) := by
         dsimp [bound]
         field_simp
       _ ≤ (k : ℝ) * (s / N) :=
@@ -35,17 +36,17 @@ theorem OMA.solution : OMA.R_Erdos704_erdos_704_variants_larman_rogers_R1.H2 := 
   -- The total fraction of bad samples is less than one.
   have hprob : N * (1 - s / N) ^ k < 1 := by
     calc
-      _ ≤ N * (Real.exp (-(s / N))) ^ k := by
+      _ ≤ N * (exp (-(s / N))) ^ k := by
         apply mul_le_mul_of_nonneg_left _ hN_pos.le
         apply pow_le_pow_left₀ (sub_nonneg.mpr ((div_le_iff₀ hN_pos).mpr (by simpa using hs_le_N)))
         simpa only [sub_eq_add_neg, add_comm] using Real.add_one_le_exp (-(s / N))
-      _ = N * Real.exp (-(k * (s / N))) := by rw [← Real.exp_nat_mul, mul_neg]
-      _ ≤ N * Real.exp (-(1 + Real.log N)) :=
-        mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr (neg_le_neg hexponent)) hN_pos.le
-      _ = Real.exp (-1) := by
-        rw [neg_add, Real.exp_add, Real.exp_neg (Real.log N), Real.exp_log hN_pos]
+      _ = N * exp (-(k * (s / N))) := by rw [← exp_nat_mul, mul_neg]
+      _ ≤ N * exp (-(1 + log N)) :=
+        mul_le_mul_of_nonneg_left (exp_le_exp.mpr (neg_le_neg hexponent)) hN_pos.le
+      _ = exp (-1) := by
+        rw [neg_add, exp_add, exp_neg (log N), exp_log hN_pos]
         field_simp
-      _ < 1 := Real.exp_lt_one_iff.mpr (by norm_num)
+      _ < 1 := exp_lt_one_iff.mpr (by norm_num)
   have hcount : Fintype.card A * (Fintype.card A - S.card) ^ k < Fintype.card A ^ k := by
     have hd : 1 - s / N = (N - s) / N := by field_simp
     rw [hd, div_pow, ← mul_div_assoc, div_lt_iff₀ (pow_pos hN_pos _), one_mul] at hprob
@@ -57,32 +58,32 @@ theorem OMA.solution : OMA.R_Erdos704_erdos_704_variants_larman_rogers_R1.H2 := 
   have hgood (x t : A) : t ∈ good x ↔ x - t ∈ S := by
     constructor
     · intro ht
-      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.mp ht
+      obtain ⟨a, ha, rfl⟩ := mem_image.mp ht
       simpa only [sub_sub_cancel] using ha
     · intro ht
-      exact Finset.mem_image.mpr ⟨x - t, ht, sub_sub_cancel _ _⟩
+      exact mem_image.mpr ⟨x - t, ht, sub_sub_cancel _ _⟩
   have good_card (x : A) : (good x).card = S.card :=
-    Finset.card_image_of_injective _ (sub_right_injective : Function.Injective (x - ·))
+    card_image_of_injective _ (sub_right_injective : Function.Injective (x - ·))
   -- Count the ordered samples whose translates miss a given point.
   let bad (x : A) := Fintype.piFinset (fun _ : Fin k => (good x)ᶜ)
   have hbad (x : A) : (bad x).card = (Fintype.card A - S.card) ^ k := by
-    simp only [bad, Fintype.card_piFinset_const, Finset.card_compl, good_card]
-  let badAll := Finset.univ.biUnion bad
-  have hbadAll : badAll.card < (Finset.univ : Finset (Fin k → A)).card := by
+    simp only [bad, Fintype.card_piFinset_const, card_compl, good_card]
+  let badAll := univ.biUnion bad
+  have hbadAll : badAll.card < (univ : Finset (Fin k → A)).card := by
     calc
       _ ≤ Fintype.card A * (Fintype.card A - S.card) ^ k :=
-        Finset.card_biUnion_le_card_mul _ _ _ (fun x _ => (hbad x).le)
-      _ < _ := by simpa only [Finset.card_univ, Fintype.card_pi_const] using hcount
-  obtain ⟨w, _, hw⟩ := Finset.exists_mem_notMem_of_card_lt_card hbadAll
-  refine ⟨Finset.univ.image w, ?_, ?_⟩
-  · have hc : (Finset.univ.image w).card ≤ k := by
-      simpa only [Finset.card_univ, Fintype.card_fin] using
-        (Finset.card_image_le (s := Finset.univ) (f := w))
+        card_biUnion_le_card_mul _ _ _ (fun x _ => (hbad x).le)
+      _ < _ := by simpa only [card_univ, Fintype.card_pi_const] using hcount
+  obtain ⟨w, _, hw⟩ := exists_mem_notMem_of_card_lt_card hbadAll
+  refine ⟨univ.image w, ?_, ?_⟩
+  · have hc : (univ.image w).card ≤ k := by
+      simpa only [card_univ, Fintype.card_fin] using
+        (card_image_le (s := univ) (f := w))
     exact (Nat.cast_le.mpr hc).trans (by simpa only [add_comm] using (Nat.ceil_lt_add_one hbound).le)
   · intro x
-    have hwb : w ∉ bad x := fun hx => hw (Finset.mem_biUnion.mpr ⟨x, Finset.mem_univ _, hx⟩)
+    have hwb : w ∉ bad x := fun hx => hw (mem_biUnion.mpr ⟨x, mem_univ _, hx⟩)
     have hi : ∃ i, w i ∈ good x := by
       by_contra! h
-      exact hwb (Fintype.mem_piFinset.mpr (fun i => Finset.mem_compl.mpr (h i)))
+      exact hwb (Fintype.mem_piFinset.mpr (fun i => mem_compl.mpr (h i)))
     obtain ⟨i, hi⟩ := hi
-    exact ⟨w i, Finset.mem_image_of_mem w (Finset.mem_univ i), (hgood _ _).mp hi⟩
+    exact ⟨w i, mem_image_of_mem w (mem_univ i), (hgood _ _).mp hi⟩
