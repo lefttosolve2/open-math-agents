@@ -52,13 +52,14 @@ for want in "13 60" "6 120" "4 240" "4 300" "4 300"; do
 done
 grep -qE 'github backoff: [0-9]+ of [0-9]+ worker reads failed in 3 min; cap 4, admissions paused 300s' "$ROOT/merger_out.txt" || fail "no log line"
 
-# Outcomes older than three minutes are not counted; mostly successes raise the cap by 8, then lift it.
+# Outcomes older than three minutes are not counted. Successes end the pause and hold the cap.
+# A healthy minute must not raise it: that climb put the full worker width back onto GitHub.
 t=$(( t + 400 )); for _ in 1 2 3 4; do echo "$t S" >> "$ROOT/gh-health.tsv"; done
 github_backoff_update "$t" 20
-(( GH_BACKOFF_CAP == 12 && GH_BACKOFF_PAUSE == 0 )) || fail "recovery step: $GH_BACKOFF_CAP $GH_BACKOFF_PAUSE"
+(( GH_BACKOFF_CAP == 4 && GH_BACKOFF_PAUSE == 0 )) || fail "recovery step: $GH_BACKOFF_CAP $GH_BACKOFF_PAUSE"
 t=$(( t + 60 )); echo "$t S" >> "$ROOT/gh-health.tsv"; github_backoff_update "$t" 20
-(( GH_BACKOFF_CAP == 0 )) || fail "cap not lifted: $GH_BACKOFF_CAP"
-grep -q 'github backoff: lifted' "$ROOT/merger_out.txt" || fail "no lift line"
+(( GH_BACKOFF_CAP == 4 )) || fail "healthy minute raised the cap: $GH_BACKOFF_CAP"
+grep -q 'github backoff: cap held at 4' "$ROOT/merger_out.txt" || fail "no hold line"
 
 # A middling failure rate changes nothing.
 GH_BACKOFF_CAP=10; t=$(( t + 400 ))
@@ -69,13 +70,12 @@ github_backoff_update "$t" 54; (( GH_BACKOFF_CAP == 10 )) || fail "middle rate c
 t=$(( t + 400 )); GH_BACKOFF_CAP=4; GH_BACKOFF_PAUSE=240; GH_BACKOFF_UNTIL=$(( t + 240 ))
 for _ in 1 2 3 4; do echo "$t S" >> "$ROOT/gh-health.tsv"; done
 github_backoff_update "$t" 54
-(( GH_BACKOFF_CAP == 12 && GH_BACKOFF_PAUSE == 0 && GH_BACKOFF_UNTIL == 0 )) || fail "pause kept on recovery: $GH_BACKOFF_UNTIL"
+(( GH_BACKOFF_CAP == 4 && GH_BACKOFF_PAUSE == 0 && GH_BACKOFF_UNTIL == 0 )) || fail "pause kept on recovery: $GH_BACKOFF_UNTIL"
 RUNNING_REVIEWS=0; github_backoff_admits "$t" || fail "recovery still blocks admissions"
 
-# Sparse outcomes from a capped pool of slow workers: one success and no failure still recovers;
-# a failure among fewer than four outcomes holds.
+# One success and no failure holds the cap. A failure among fewer than four outcomes holds too.
 t=$(( t + 400 )); GH_BACKOFF_CAP=4; echo "$t S" >> "$ROOT/gh-health.tsv"
-github_backoff_update "$t" 54; (( GH_BACKOFF_CAP == 12 )) || fail "sparse success did not recover: $GH_BACKOFF_CAP"
+github_backoff_update "$t" 54; (( GH_BACKOFF_CAP == 4 )) || fail "sparse success raised the cap: $GH_BACKOFF_CAP"
 t=$(( t + 400 )); GH_BACKOFF_CAP=4; printf '%s F\n%s S\n%s S\n' "$t" "$t" "$t" >> "$ROOT/gh-health.tsv"
 github_backoff_update "$t" 54; (( GH_BACKOFF_CAP == 4 )) || fail "sparse outcomes with a failure changed the cap"
 
