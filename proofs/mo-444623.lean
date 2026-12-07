@@ -23,7 +23,5 @@ theorem OMA.solution : type_of% @OMA.S_mo_444623.main := by
     MulEquiv.ofBijective (F.mapAut _) (Functor.FullyFaithful.ofFullyFaithful F).isoEquiv.bijective
   let e := e₃.trans e₄
   refine ⟨⟨e⟩, e (-1), e 1, ?_⟩
-  intro h
-  have h' := e.injective h
-  have hc := congrArg (fun z : ℚˣ => (z : ℚ)) h'
-  norm_num at hc
+  apply e.injective.ne
+  decide
