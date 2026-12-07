@@ -166,8 +166,9 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
         rw [Metric.mem_ball] at hball; exact hball
       have hvd : dist v d = ‖v - d‖ := dist_eq_norm _ _
       have htri : ‖d‖ ≤ ‖v‖ + ‖v - d‖ := by
-        have := norm_add_le v (d - v)
-        rwa [add_sub_cancel, norm_sub_rev] at this
+        have h := norm_sub_le v (v - d)
+        rw [sub_sub_cancel] at h
+        linarith [h]
       have hvnorm : ‖d‖ / 2 < ‖v‖ := by
         linarith [htri, hvd ▸ hbd]
       have htnorm : ‖t • v‖ = t * ‖v‖ := by
@@ -183,12 +184,15 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
             rwa [sub_add_cancel, norm_sub_rev] at this
           linarith [h4, hvd ▸ hbd]
         rw [ht₀] at ht
-        have hmul : t * ‖v‖ < (δ / (3 * ‖d‖)) * (‖d‖ + ‖d‖ / 2) :=
+        rw [ht₀] at ht₀pos
+        have hmul : t * ‖v‖ < (δ / (3 * ‖d‖)) * ‖v‖ :=
+          mul_lt_mul_of_pos_right ht.2 hvnorm
+        have hmul2 : (δ / (3 * ‖d‖)) * ‖v‖ < (δ / (3 * ‖d‖)) * (‖d‖ + ‖d‖ / 2) :=
           mul_lt_mul_of_pos_left h3 ht₀pos
         have hval : (δ / (3 * ‖d‖)) * (‖d‖ + ‖d‖ / 2) = δ / 2 := by
           field_simp
           norm_num
-        linarith [hmul, hval]
+        linarith [hmul, hmul2, hval]
       have h1 := hgrowth (x + t • v) hvC hclose
       have hsq2 : ‖t • v‖ ^ 2 = (t * ‖v‖) ^ 2 := by rw [htnorm]
       have hlow : (α / 2) * (t * ‖v‖) ^ 2 ≥ (α * ‖d‖ ^ 2 / 4) * (t ^ 2 / 2) := by
