@@ -1,300 +1,171 @@
 import OMAStatements.S_mo_511194
 
--- Problem: mo-511194
--- Credit: @apullin
-
-/- Ishida, No involutions in the missing Moore graph (arXiv:2606.29183),
-   uses the projection with numerator 455 I - 65 A + J.
-   Here the trace comparison is proved by reducing integer characteristic
-   polynomials modulo 2. The fixed graph is a star or regular, as in
-   Makhnev and Paduchikh, Automorphisms of Aschbacher Graphs, Lemma 1
-   (doi:10.1023/A:1010217919915). -/
-
 open scoped Matrix
 open Matrix Polynomial SimpleGraph
 
-namespace Moore511194
+namespace S
 
-/-- A scaled idempotent acts by its scale on its image and by zero on its kernel. -/
-private theorem scaledData {K α : Type*} [Field K] [Fintype α] [DecidableEq α]
+theorem z16 {K α : Type*} [Field K] [Fintype α] [DecidableEq α]
     (B : Matrix α α K) (k : K) (hk : k ≠ 0) (hB : B * B = k • B) :
-    let L := B.toLin'
-    B.charpoly = (X - C k) ^ Module.finrank K L.range * X ^ Module.finrank K L.ker ∧
-      B.trace = (Module.finrank K L.range : K) * k := by
-  dsimp only
-  let L := B.toLin'
+    B.charpoly = (X - C k) ^ Module.finrank K B.toLin'.range * X ^ Module.finrank K B.toLin'.ker ∧
+      B.trace = (Module.finrank K B.toLin'.range : K) * k := by
+  have hL : B.toLin' * B.toLin' = k • B.toLin' := by
+    rw [Module.End.mul_eq_comp, ← toLin'_mul, hB, map_smul]
+  set L := B.toLin'
   let E : Module.End K (α → K) := k⁻¹ • L
-  have hL : L * L = k • L := by
-    simpa [L, Matrix.toLin'_mul, Module.End.mul_eq_comp] using
-      congrArg (fun D : Matrix α α K => D.toLin') hB
   have hE : IsIdempotentElem E := by
-    change (k⁻¹ • L) * (k⁻¹ • L) = k⁻¹ • L
-    rw [smul_mul_assoc, mul_smul_comm, hL, smul_smul, smul_smul, mul_assoc, inv_mul_cancel₀ hk, mul_one]
+    rw [IsIdempotentElem, smul_mul_smul_comm, hL, smul_smul]
+    simp [E, hk, mul_assoc]
   have hLE : L = k • E := by simp [E, smul_smul, hk]
-  have hr : E.range = L.range := by
-    ext y
-    simp only [LinearMap.mem_range]
-    constructor
-    · rintro ⟨x, rfl⟩
-      exact ⟨k⁻¹ • x, by simp [E]⟩
-    · rintro ⟨x, rfl⟩
-      exact ⟨k • x, by simp [E, smul_smul, hk]⟩
-  have hker : E.ker = L.ker := by
-    ext x
-    simp [E, hk]
-  change B.charpoly = (X - C k) ^ Module.finrank K L.range * X ^ Module.finrank K L.ker ∧
-    B.trace = (Module.finrank K L.range : K) * k
-  rw [← hr, ← hker, ← Matrix.charpoly_toLin', ← Matrix.trace_toLin'_eq]
+  rw [← Matrix.charpoly_toLin', ← Matrix.trace_toLin'_eq]
   change L.charpoly = _ ∧ LinearMap.trace K _ L = _
   have hp := (LinearMap.isProj_range_iff_isIdempotentElem E).2 hE
-  let e := E.range.prodEquivOfIsCompl E.ker hp.isCompl
-  have hconj : L = e.conj (LinearMap.prodMap (k • LinearMap.id) 0) := by
-    calc
-      L = k • E := hLE
-      _ = k • e.conj (LinearMap.prodMap LinearMap.id 0) :=
-        congrArg (k • ·) hp.eq_conj_prodMap
-      _ = _ := ?_
-    rw [← map_smul]
-    congr 1
-    rw [← LinearMap.prodMap_smul, smul_zero]
-  rw [hconj, LinearEquiv.charpoly_conj, LinearMap.trace_conj', LinearMap.charpoly_prodMap,
+  have hc : L = (E.range.prodEquivOfIsCompl E.ker hp.isCompl).conj
+      (LinearMap.prodMap (k • LinearMap.id) 0) := by
+    conv_lhs => rw [hLE, hp.eq_conj_prodMap]
+    rw [← map_smul, ← LinearMap.prodMap_smul, smul_zero]
+  have h1 : L.range = E.range := by rw [hLE, LinearMap.range_smul _ _ hk]
+  have h2 : L.ker = E.ker := by rw [hLE, LinearMap.ker_smul _ _ hk]
+  rw [h1, h2, hc, LinearEquiv.charpoly_conj, LinearMap.trace_conj', LinearMap.charpoly_prodMap,
     LinearMap.trace_prodMap', LinearMap.charpoly_zero, map_zero, add_zero, map_smul,
     LinearMap.trace_id, smul_eq_mul, mul_comm k]
-  rw [← LinearMap.charpoly_toMatrix (k • LinearMap.id)
-    (Module.Free.chooseBasis K E.range)]
+  rw [← LinearMap.charpoly_toMatrix (k • LinearMap.id) (Module.Free.chooseBasis K E.range)]
   simp [Matrix.smul_eq_diagonal_mul, Matrix.charpoly_diagonal, Finset.prod_const,
     Module.finrank_eq_card_chooseBasisIndex]
 
-private theorem castCharData {α : Type*} [Fintype α] [DecidableEq α]
-    (B : Matrix α α ℤ) (hB : B * B = (975 : ℤ) • B) :
-    ∃ b z : ℕ, B.charpoly = (X - C 975) ^ b * X ^ z ∧ B.trace = 975 * (b : ℤ) := by
-  let f : ℤ →+* ℚ := Int.castRingHom ℚ
-  let D := B.map f
-  have hd : D * D = (975 : ℚ) • D := by
-    rw [show D * D = (B * B).map f from Matrix.map_mul.symm, hB]
-    ext i j
-    change f (975 * B i j) = 975 * f (B i j)
-    rw [map_mul]
-    rfl
-  obtain ⟨hchar, htr⟩ := scaledData D 975 (by norm_num) hd
-  refine ⟨Module.finrank ℚ D.toLin'.range, Module.finrank ℚ D.toLin'.ker, ?_, ?_⟩
-  · apply Polynomial.map_injective f (Int.cast_injective (α := ℚ))
-    rw [← Matrix.charpoly_map]
-    simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_X,
-      Polynomial.map_C, show f 975 = (975 : ℚ) by norm_num [f]]
-    exact hchar
-  · apply (Int.cast_injective (α := ℚ))
-    change f B.trace = f (975 * _)
-    rw [AddMonoidHom.map_trace f, map_mul, show f 975 = (975 : ℚ) by norm_num [f]]
-    exact htr.trans (mul_comm _ _)
-
-private theorem multAtOne {K : Type*} [Field K] (b z : ℕ) :
+theorem z21 {K : Type*} [Field K] (b z : ℕ) :
     (((X - 1 : K[X]) ^ b) * X ^ z).rootMultiplicity 1 = b := by
   rw [mul_comm, ← C_1, rootMultiplicity_mul_X_sub_C_pow (pow_ne_zero _ X_ne_zero),
     rootMultiplicity_eq_zero, zero_add]
   simp [IsRoot]
 
-private theorem reducedMult {α : Type*} [Fintype α] [DecidableEq α]
+theorem z12 {α : Type*} [Fintype α] [DecidableEq α]
     (B : Matrix α α ℤ) (hB : B * B = (975 : ℤ) • B) :
     B.trace = 975 * (((B.map (Int.castRingHom (ZMod 2))).charpoly.rootMultiplicity 1 : ℕ) : ℤ) := by
-  obtain ⟨b, z, hc, ht⟩ := castCharData B hB
-  rw [Matrix.charpoly_map, hc]
+  let f := Int.castRingHom ℚ
+  have hd : B.map f * B.map f = (975 : ℚ) • B.map f := by
+    rw [← Matrix.map_mul, hB]; ext
+    change f (975 * _) = 975 * f _
+    rw [map_mul]; rfl
+  obtain ⟨hc, ht⟩ := z16 _ 975 (by norm_num) hd
+  have hc' : B.charpoly = (X - C 975) ^ Module.finrank ℚ (B.map f).toLin'.range *
+      X ^ Module.finrank ℚ (B.map f).toLin'.ker :=
+    map_injective f (RingHom.injective_int _) (by rw [← charpoly_map, hc]; simp [f, C_ofNat])
+  rw [charpoly_map, hc']
   have h975 : ((975 : ℤ) : ZMod 2) = 1 := by decide
   simp only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_sub, Polynomial.map_X,
-    Polynomial.map_C, Int.coe_castRingHom, h975, Polynomial.C_1, multAtOne]
-  exact ht
+    Polynomial.map_C, Int.coe_castRingHom, h975, Polynomial.C_1, z21]
+  apply Int.cast_injective (α := ℚ)
+  push_cast
+  exact (AddMonoidHom.map_trace f B).trans (ht.trans (mul_comm _ _))
 
-
-
-/-- Index the fixed points and the two endpoints of each swapped pair separately. -/
-private noncomputable def invIndex {α : Type*} [LinearOrder α] (t : α → α)
-    (ht : Function.Involutive t) :
+noncomputable def z25 {α : Type*} [LinearOrder α] (t : α → α) (ht : Function.Involutive t) :
     {i // t i = i} ⊕ ({i // i < t i} ⊕ {i // i < t i}) ≃ α where
-  toFun := Sum.elim Subtype.val (Sum.elim Subtype.val (fun i => t i))
+  toFun := Sum.elim Subtype.val (Sum.elim Subtype.val fun i => t i)
   invFun i :=
     if h : t i = i then .inl ⟨i, h⟩
     else if h' : i < t i then .inr (.inl ⟨i, h'⟩)
     else .inr (.inr ⟨t i, by simpa only [ht i] using lt_of_le_of_ne (le_of_not_gt h') h⟩)
   left_inv := by
-    rintro (i | i | i)
-    · simp [i.property]
-    · have hi := i.property
-      simp [hi, (ne_of_lt hi).symm]
-    · have hi := i.property
-      simp [ht i, ne_of_lt hi, not_lt_of_ge hi.le]
-  right_inv := by
-    intro i
-    dsimp only
-    split_ifs <;> simp [ht i]
+    rintro (i | i | i) <;> have := i.2
+    · simp [this]
+    · simp [this, this.ne']
+    · simp [ht i, this.ne, this.le.not_gt]
+  right_inv i := by dsimp only; split_ifs <;> simp [ht i]
 
-/-- The sum and difference coordinates on the pairs give the two scaled idempotents. -/
-private theorem scaledBlocks {F S : Type*} [Fintype F] [Fintype S]
-    (A : Matrix F F ℤ) (C : Matrix F S ℤ) (D : Matrix S F ℤ) (E K : Matrix S S ℤ)
-    (h : let W := fromBlocks A (fromCols C C) (fromRows D D) (fromBlocks E K K E)
-         W * W = (975 : ℤ) • W) :
-    let P := fromBlocks A (C + C) D (E + K)
-    let M := E - K
-    P * P = (975 : ℤ) • P ∧ M * M = (975 : ℤ) • M := by
-  dsimp only at h ⊢
-  let W := fromBlocks A (fromCols C C) (fromRows D D) (fromBlocks E K K E)
-  have hcell (i j : F ⊕ (S ⊕ S)) : (W * W) i j = ((975 : ℤ) • W) i j :=
-    congrArg (fun N : Matrix _ _ ℤ => N i j) h
-  have h00 : A * A + (C * D + C * D) = (975 : ℤ) • A := by
-    ext i j
-    simpa [W, Matrix.mul_apply, Fintype.sum_sum_type] using hcell (.inl i) (.inl j)
-  have h01 : A * C + (C * E + C * K) = (975 : ℤ) • C := by
-    ext i j
-    simpa [W, Matrix.mul_apply, Fintype.sum_sum_type] using hcell (.inl i) (.inr (.inl j))
-  have h10 : D * A + (E * D + K * D) = (975 : ℤ) • D := by
-    ext i j
-    simpa [W, Matrix.mul_apply, Fintype.sum_sum_type] using hcell (.inr (.inl i)) (.inl j)
-  have h11 : D * C + (E * E + K * K) = (975 : ℤ) • E := by
-    ext i j
-    simpa [W, Matrix.mul_apply, Fintype.sum_sum_type] using hcell (.inr (.inl i)) (.inr (.inl j))
-  have h12 : D * C + (E * K + K * E) = (975 : ℤ) • K := by
-    ext i j
-    simpa [W, Matrix.mul_apply, Fintype.sum_sum_type] using hcell (.inr (.inl i)) (.inr (.inr j))
-  constructor
-  · rw [fromBlocks_multiply, fromBlocks_smul]
-    congr 1
-    · simpa only [Matrix.add_mul] using h00
-    · rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_add, smul_add, ← h01]
-      abel
-    · simpa only [Matrix.add_mul] using h10
-    · rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, smul_add, ← h11, ← h12]
-      abel
-  · rw [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, smul_sub, ← h11, ← h12]
-    abel
-
-/-- Modulo 2 the plus block is triangular, with the fixed block and the reduced minus block on the diagonal. -/
-private theorem fixedTrace {α : Type*} [Fintype α] [LinearOrder α]
+theorem z17 {α : Type*} [Fintype α] [LinearOrder α]
     (t : α → α) (ht : Function.Involutive t)
     (B : Matrix α α ℤ) (hB : B * B = (975 : ℤ) • B)
-    (hcomm : ∀ i j, B (t i) (t j) = B i j) :
-    let F := {i : α // t i = i}
-    let Q : Matrix F F (ZMod 2) := (B.submatrix Subtype.val Subtype.val).map (Int.castRingHom _)
+    (hc : ∀ i j, B (t i) (t j) = B i j) :
+    let Q : Matrix {i // t i = i} {i // t i = i} (ZMod 2) :=
+      (B.submatrix Subtype.val Subtype.val).map (Int.castRingHom _)
     (∑ i, B i (t i)) = 975 * (Q.charpoly.rootMultiplicity 1 : ℤ) ∧ Q * Q = Q := by
   classical
-  dsimp only
-  let F := {i : α // t i = i}
-  let S := {i : α // i < t i}
-  let e := invIndex t ht
+  intro Q
+  let F := {i // t i = i}
+  let S := {i // i < t i}
+  let e := z25 t ht
   let A : Matrix F F ℤ := B.submatrix Subtype.val Subtype.val
   let C : Matrix F S ℤ := B.submatrix Subtype.val Subtype.val
   let D : Matrix S F ℤ := B.submatrix Subtype.val Subtype.val
   let E : Matrix S S ℤ := B.submatrix Subtype.val Subtype.val
-  let K : Matrix S S ℤ := B.submatrix Subtype.val (fun i => t i)
+  let K : Matrix S S ℤ := B.submatrix Subtype.val fun i => t i
   let W := fromBlocks A (fromCols C C) (fromRows D D) (fromBlocks E K K E)
+  have ht' : ∀ x, t (t x) = x := ht
+  have h1 (f : F) (j : α) : B f (t j) = B f j := by simpa [f.2] using hc f j
+  have h2 (f : F) (j : α) : B (t j) f = B j f := by simpa [f.2] using hc j f
+  have h3 (i j : α) : B (t i) j = B i (t j) := by simpa [ht'] using hc i (t j)
   have he : B.submatrix e e = W := by
-    ext i j
-    rcases i with i | i | i <;> rcases j with j | j | j
-    · rfl
-    · rfl
-    · change B i (t j) = B i j
-      simpa only [i.property] using hcomm i j
-    · rfl
-    · rfl
-    · rfl
-    · change B (t i) j = B i j
-      simpa only [j.property] using hcomm i j
-    · change B (t i) j = B i (t j)
-      simpa only [ht j] using hcomm i (t j)
-    · exact hcomm i j
+    ext (i | i | i) (j | j | j) <;> simp [W, A, C, D, E, K, e, z25, h1, h2, h3, hc, ht']
   have hw : W * W = (975 : ℤ) • W := by
     rw [← he, submatrix_mul_equiv B B e e e, hB]
     rfl
+  have c (i j) : (W * W) i j = 975 * W i j := by rw [hw]; rfl
   let P := fromBlocks A (C + C) D (E + K)
   let M := E - K
-  have ⟨hp, hm⟩ : P * P = (975 : ℤ) • P ∧ M * M = (975 : ℤ) • M :=
-    scaledBlocks A C D E K hw
-  let f : ℤ →+* ZMod 2 := Int.castRingHom _
-  let Q := A.map f
-  have hzero (x : ZMod 2) : x + x = 0 := by
-    rw [← two_mul, show (2 : ZMod 2) = 0 by decide, zero_mul]
-  have hc : (C + C).map f = 0 := by
+  have hp : P * P = (975 : ℤ) • P := by
     ext i j
-    simp [Matrix.map_apply, hzero]
-  have hk : (E + K).map f = M.map f := by
+    have a := c (i.map id .inl) (j.map id .inl)
+    have b := c (i.map id .inl) (j.map id .inr)
+    rcases i with i | i <;> rcases j with j | j <;>
+      simp [W, P, mul_apply, Fintype.sum_sum_type, add_mul, mul_add, Finset.sum_add_distrib] at a b ⊢ <;> linarith
+  have hm : M * M = (975 : ℤ) • M := by
     ext i j
-    simp only [M, Matrix.map_apply, Matrix.add_apply, Matrix.sub_apply, map_add, map_sub]
-    have heq : -f (K i j) = f (K i j) := (neg_eq_iff_add_eq_zero).2 (hzero _)
-    rw [sub_eq_add_neg, heq]
+    have h11 := c (.inr (.inl i)) (.inr (.inl j))
+    have h12 := c (.inr (.inl i)) (.inr (.inr j))
+    simp [W, M, mul_apply, Fintype.sum_sum_type, sub_mul, mul_sub, Finset.sum_add_distrib, Finset.sum_sub_distrib] at h11 h12 ⊢
+    linarith
+  let f := Int.castRingHom (ZMod 2)
   have hmap : P.map f = fromBlocks Q 0 (D.map f) (M.map f) := by
-    simp only [P, Q, Matrix.fromBlocks_map, hc, hk]
-  have hp' : (P.map f) * (P.map f) = P.map f := by
-    rw [show (P.map f) * (P.map f) = (P * P).map f from Matrix.map_mul.symm, hp]
+    ext (i | i) (j | j) <;> simp [P, M, Q, A, f, CharTwo.sub_eq_add, CharTwo.add_self_eq_zero]
+  have hp' : P.map f * P.map f = P.map f := by
+    rw [← Matrix.map_mul, hp]
     ext i j
     change f (975 * P i j) = f (P i j)
     rw [map_mul, show f 975 = 1 by decide, one_mul]
-  have hQ : Q * Q = Q := by
-    rw [hmap, fromBlocks_multiply, Matrix.zero_mul, add_zero] at hp'
-    exact congrArg toBlocks₁₁ hp'
-  change _ ∧ Q * Q = Q
-  refine ⟨?_, hQ⟩
-  have hsum : (∑ i, B i (t i)) = P.trace - M.trace := by
-    calc
-      (∑ i, B i (t i)) = ∑ j : F ⊕ (S ⊕ S), B (e j) (t (e j)) :=
-        (Fintype.sum_equiv e _ _ (fun _ => rfl)).symm
-      _ = A.trace + (K.trace + K.trace) := by
-        rw [Fintype.sum_sum_type, Fintype.sum_sum_type]
-        congr 1
-        · apply Finset.sum_congr rfl
-          intro i _
-          change B i (t i) = B i i
-          rw [i.property]
-        · congr 1
-          apply Finset.sum_congr rfl
-          intro i _
-          change B (t i) (t (t i)) = B i (t i)
-          exact hcomm _ _
-      _ = P.trace - M.trace := by
-        simp only [P, M, Matrix.trace, Matrix.diag, Fintype.sum_sum_type,
-          Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₂₂, Matrix.add_apply, Matrix.sub_apply,
-          Finset.sum_add_distrib, Finset.sum_sub_distrib]
-        abel
-  have hchar : (P.map f).charpoly = Q.charpoly * (M.map f).charpoly := by
-    rw [hmap, Matrix.charpoly_fromBlocks_zero₁₂]
-  have hmult := congrArg (Polynomial.rootMultiplicity (1 : ZMod 2)) hchar
-  rw [Polynomial.rootMultiplicity_mul (mul_ne_zero Q.charpoly_monic.ne_zero
-      (M.map f).charpoly_monic.ne_zero)] at hmult
-  rw [hsum, reducedMult P hp, reducedMult M hm]
-  change 975 * (↑((P.map f).charpoly.rootMultiplicity 1) : ℤ) -
-      975 * (↑((M.map f).charpoly.rootMultiplicity 1) : ℤ) = _
-  rw [hmult]
+  refine ⟨?_, by simpa [hmap, fromBlocks_multiply] using congrArg toBlocks₁₁ hp'⟩
+  have hsum : ∑ i, B i (t i) = P.trace - M.trace := by
+    rw [← e.sum_comp]
+    simp [trace, P, M, A, E, K, e, z25, Fintype.sum_sum_type, Finset.sum_add_distrib, ht', h3, fun f : F => f.2]
+    ring
+  have hm' := congrArg (rootMultiplicity 1) (show (P.map f).charpoly = Q.charpoly * (M.map f).charpoly by
+    rw [hmap, charpoly_fromBlocks_zero₁₂])
+  rw [rootMultiplicity_mul (mul_ne_zero Q.charpoly_monic.ne_zero (M.map f).charpoly_monic.ne_zero)] at hm'
+  rw [hsum, z12 P hp, z12 M hm, hm']
   push_cast
   ring
 
-private abbrev Fixed {V : Type*} (t : V → V) := {x : V // t x = x}
+abbrev z27 {V : Type*} (t : V → V) := {x : V // t x = x}
 
 section Common
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
 
 omit [DecidableEq V] in
-private theorem noCommon {n k : ℕ} (h : G.IsSRGWith n k 0 1)
+theorem z26 {n k : ℕ} (h : G.IsSRGWith n k 0 1)
     {x y : V} (hxy : G.Adj x y) {z : V} (hx : G.Adj x z) (hy : G.Adj y z) : False := by
   have hE := Fintype.card_eq_zero_iff.mp (h.of_adj x y hxy)
   exact hE.false ⟨z, hx, hy⟩
 
 omit [DecidableEq V] in
-private theorem commonUnique {n k : ℕ} (h : G.IsSRGWith n k 0 1)
+theorem z8 {n k : ℕ} (h : G.IsSRGWith n k 0 1)
     {x y : V} (hxy : x ≠ y) (ha : ¬G.Adj x y) :
     ∃! z, G.Adj x z ∧ G.Adj y z := by
   obtain ⟨z, hz⟩ := Fintype.card_eq_one_iff.mp (h.of_not_adj hxy ha)
   exact ⟨z.val, z.property, fun w hw => congrArg Subtype.val (hz ⟨w, hw⟩)⟩
 
 omit [DecidableEq V] in
-private theorem commonFixed {n k : ℕ} (h : G.IsSRGWith n k 0 1)
+theorem z13 {n k : ℕ} (h : G.IsSRGWith n k 0 1)
     (t : G ≃g G) {x y : V} (hx : t x = x) (hy : t y = y)
     (hxy : x ≠ y) (ha : ¬G.Adj x y) :
-    ∃! z : Fixed t, G.Adj x z ∧ G.Adj y z := by
-  obtain ⟨z, hz, hu⟩ := commonUnique h hxy ha
+    ∃! z : z27 t, G.Adj x z ∧ G.Adj y z := by
+  obtain ⟨z, hz, hu⟩ := z8 h hxy ha
   have hz' : t z = z := by
     apply hu
     exact ⟨hx ▸ t.map_adj_iff.mpr hz.1, hy ▸ t.map_adj_iff.mpr hz.2⟩
   exact ⟨⟨z, hz'⟩, hz, fun w hw => Subtype.ext (hu w hw)⟩
 
-private theorem fixedCountData {n k : ℕ} (h : G.IsSRGWith n k 0 1)
+theorem z6 {n k : ℕ} (h : G.IsSRGWith n k 0 1)
     (t : G ≃g G) :
     let s : Set V := {v | t v = v}
     let U := G.induce s
@@ -305,14 +176,14 @@ private theorem fixedCountData {n k : ℕ} (h : G.IsSRGWith n k 0 1)
   constructor
   · intro x y ha
     apply Fintype.card_eq_zero_iff.mpr
-    exact ⟨fun ⟨z, hz⟩ => noCommon h ha hz.1 hz.2⟩
+    exact ⟨fun ⟨z, hz⟩ => z26 h ha hz.1 hz.2⟩
   · intro x y hxy ha
-    obtain ⟨z, hz, hu⟩ := commonFixed h t x.property y.property
+    obtain ⟨z, hz, hu⟩ := z13 h t x.property y.property
       (fun he => hxy (Subtype.ext he)) ha
     exact Fintype.card_eq_one_iff.mpr
       ⟨⟨z, hz⟩, fun w => Subtype.ext (hu w.val w.property)⟩
 
-private theorem squareAdd {R : Type*} [CommRing R]
+theorem z22 {R : Type*} [CommRing R]
     (h0 : ∀ x y, G.Adj x y → Fintype.card (G.commonNeighbors x y) = 0)
     (h1 : Pairwise fun x y => ¬G.Adj x y → Fintype.card (G.commonNeighbors x y) = 1) :
     G.adjMatrix R * G.adjMatrix R + G.adjMatrix R =
@@ -330,14 +201,14 @@ private theorem squareAdd {R : Type*} [CommRing R]
     · simp [hm, h0 i j ha, ha, hij, Matrix.diagonal_apply_ne]
     · simp [hm, h1 hij ha, ha, hij, Matrix.diagonal_apply_ne]
 
-private theorem sameDegree
+theorem z18
     (h0 : ∀ x y, G.Adj x y → Fintype.card (G.commonNeighbors x y) = 0)
     (h1 : Pairwise fun x y => ¬G.Adj x y → Fintype.card (G.commonNeighbors x y) = 1)
     {x y : V} (hxy : ¬G.Adj x y) : G.degree x = G.degree y := by
   let A := G.adjMatrix ℤ
   let D := diagonal (fun v => (G.degree v : ℤ) - 1)
   let J : Matrix V V ℤ := of (fun _ _ => 1)
-  have he : A * A + A = D + J := squareAdd h0 h1
+  have he : A * A + A = D + J := z22 h0 h1
   have hc : A * (D + J) = (D + J) * A := by
     rw [← he, Matrix.mul_add, Matrix.add_mul, mul_assoc]
   have hv := congrArg (fun M : Matrix V V ℤ => M x y) hc
@@ -348,14 +219,13 @@ private theorem sameDegree
   rw [hD₁, hD₂, zero_add, zero_add] at hv
   exact Nat.cast_injective (R := ℤ) (by simpa [A, J] using hv)
 
-/-- An unequal-degree pair must be adjacent. If neither vertex meets every other vertex, two common neighbors result. -/
-private theorem regularOrStar
+theorem z7
     (h0 : ∀ x y, G.Adj x y → Fintype.card (G.commonNeighbors x y) = 0)
     (h1 : Pairwise fun x y => ¬G.Adj x y → Fintype.card (G.commonNeighbors x y) = 1) :
     (∃ d, G.IsRegularOfDegree d) ∨ (∃ c : V, ∀ v, v ≠ c → G.Adj c v) := by
   classical
   have hd : ∀ {x y}, ¬G.Adj x y → G.degree x = G.degree y :=
-    fun hn => sameDegree h0 h1 hn
+    fun hn => z18 h0 h1 hn
   cases isEmpty_or_nonempty V with
   | inl hi => exact Or.inl ⟨0, fun x => (hi.false x).elim⟩
   | inr hn =>
@@ -392,36 +262,34 @@ private theorem regularOrStar
 
 end Common
 
-
-
 section Counting
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
 
 omit [DecidableEq V] in
-private theorem sumIndicator {R : Type*} [AddCommMonoidWithOne R]
+theorem z9 {R : Type*} [AddCommMonoidWithOne R]
     (p : V → Prop) [DecidablePred p] :
     (∑ x : V, if p x then (1 : R) else 0) = (Fintype.card (Subtype p) : R) := by
   rw [Finset.sum_boole, Fintype.card_subtype]
 
 omit [DecidableEq V] in
-private theorem movedNear {n k : ℕ} (h : G.IsSRGWith n k 0 1)
+theorem z23 {n k : ℕ} (h : G.IsSRGWith n k 0 1)
     (t : G ≃g G) (ht : Function.Involutive t)
     {x : V} (hx : t x ≠ x) :
-    ¬G.Adj x (t x) ↔ ∃! c : Fixed t, G.Adj x c := by
+    ¬G.Adj x (t x) ↔ ∃! c : z27 t, G.Adj x c := by
   constructor
   · intro ha
-    obtain ⟨c, hc, hu⟩ := commonUnique h hx.symm ha
+    obtain ⟨c, hc, hu⟩ := z8 h hx.symm ha
     have htc : t c = c := by
       apply hu
       exact ⟨ht x ▸ t.map_adj_iff.mpr hc.2, t.map_adj_iff.mpr hc.1⟩
     refine ⟨⟨c, htc⟩, hc.1, fun b hb => Subtype.ext (hu b ⟨hb, ?_⟩)⟩
     exact b.property ▸ t.map_adj_iff.mpr hb
   · rintro ⟨c, hc, -⟩ hadj
-    exact noCommon h hadj hc (c.property ▸ t.map_adj_iff.mpr hc)
+    exact z26 h hadj hc (c.property ▸ t.map_adj_iff.mpr hc)
 
-private theorem degreeSplit {n k : ℕ} (h : G.IsSRGWith n k 0 1)
-    (t : G ≃g G) (x : Fixed t) :
+theorem z14 {n k : ℕ} (h : G.IsSRGWith n k 0 1)
+    (t : G ≃g G) (x : z27 t) :
     (G.induce {v | t v = v}).degree x +
       Fintype.card {y : V // G.Adj x y ∧ t y ≠ y} = k := by
   classical
@@ -437,24 +305,23 @@ private theorem degreeSplit {n k : ℕ} (h : G.IsSRGWith n k 0 1)
   exact (Fintype.card_congr (Equiv.sumCompl (fun y : G.neighborSet x.val => t y.val = y.val))).trans
     ((G.card_neighborSet_eq_degree x.val).trans (h.regular.degree_eq x.val))
 
-/-- A moved vertex is either adjacent to its image or adjacent to exactly one fixed vertex. -/
-private theorem displacementCount {n k : ℕ} (h : G.IsSRGWith n k 0 1)
+theorem z1 {n k : ℕ} (h : G.IsSRGWith n k 0 1)
     (t : G ≃g G) (ht : Function.Involutive t) :
     let U := G.induce {v | t v = v}
-    let f := Fintype.card (Fixed t)
+    let f := Fintype.card (z27 t)
     let a := Fintype.card {x // G.Adj x (t x)}
-    (a : ℤ) = (n : ℤ) - ((k : ℤ) + 1) * f + ∑ x : Fixed t, (U.degree x : ℤ) := by
+    (a : ℤ) = (n : ℤ) - ((k : ℤ) + 1) * f + ∑ x : z27 t, (U.degree x : ℤ) := by
   classical
   dsimp only
   let U := G.induce {v | t v = v}
-  let F := Fixed t
+  let F := z27 t
   let P := {x : V // t x ≠ x ∧ ¬G.Adj x (t x)}
   let A := {x : V // G.Adj x (t x)}
   let N (x : F) := {y : V // G.Adj x y ∧ t y ≠ y}
   have hpart : (Fintype.card F : ℤ) + Fintype.card P + Fintype.card A = Fintype.card V := by
-    rw [← sumIndicator (R := ℤ) (fun x => t x = x),
-      ← sumIndicator (R := ℤ) (fun x => t x ≠ x ∧ ¬G.Adj x (t x)),
-      ← sumIndicator (R := ℤ) (fun x => G.Adj x (t x)), ← Finset.sum_add_distrib,
+    rw [← z9 (R := ℤ) (fun x => t x = x),
+      ← z9 (R := ℤ) (fun x => t x ≠ x ∧ ¬G.Adj x (t x)),
+      ← z9 (R := ℤ) (fun x => G.Adj x (t x)), ← Finset.sum_add_distrib,
       ← Finset.sum_add_distrib]
     calc
       _ = ∑ _ : V, (1 : ℤ) := by
@@ -466,18 +333,18 @@ private theorem displacementCount {n k : ℕ} (h : G.IsSRGWith n k 0 1)
       _ = _ := by simp
   let q : (Σ x : F, N x) → P := fun ⟨x, y⟩ =>
     ⟨y, y.property.2, fun hadj =>
-      noCommon h hadj y.property.1.symm (by
+      z26 h hadj y.property.1.symm (by
         have he : t (x : V) = x := x.property
         simpa only [he] using t.map_adj_iff.mpr y.property.1.symm)⟩
   have hcount : Fintype.card P = ∑ x : F, Fintype.card (N x) := by
     have hsurj : Function.Surjective q := by
       intro y
-      obtain ⟨x, hx, -⟩ := (movedNear h t ht y.property.1).mp y.property.2
+      obtain ⟨x, hx, -⟩ := (z23 h t ht y.property.1).mp y.property.2
       exact ⟨⟨x, ⟨y, hx.symm, y.property.1⟩⟩, rfl⟩
     have hinj : Function.Injective q := by
       rintro ⟨x, y⟩ ⟨x', y'⟩ he
       have hyy : y.val = y'.val := congrArg Subtype.val he
-      have hnear := (movedNear h t ht (q ⟨x, y⟩).property.1).mp (q ⟨x, y⟩).property.2
+      have hnear := (z23 h t ht (q ⟨x, y⟩).property.1).mp (q ⟨x, y⟩).property.2
       have hxx : x = x' := hnear.unique y.property.1.symm (hyy ▸ y'.property.1.symm)
       subst x'
       cases Subtype.ext (p := fun z => G.Adj x z ∧ t z ≠ z) hyy
@@ -490,7 +357,7 @@ private theorem displacementCount {n k : ℕ} (h : G.IsSRGWith n k 0 1)
       _ = ∑ _ : F, (k : ℤ) := by
         apply Finset.sum_congr rfl
         intro x _
-        exact_mod_cast degreeSplit h t x
+        exact_mod_cast z14 h t x
       _ = _ := by simp [mul_comm]
   have hcount' : (Fintype.card P : ℤ) = ∑ x : F, (Fintype.card (N x) : ℤ) := by
     exact_mod_cast hcount
@@ -500,7 +367,7 @@ private theorem displacementCount {n k : ℕ} (h : G.IsSRGWith n k 0 1)
   linarith
 
 omit [DecidableEq V] in
-private theorem regularFixedCard {d : ℕ}
+theorem z4 {d : ℕ}
     (h0 : ∀ x y, G.Adj x y → Fintype.card (G.commonNeighbors x y) = 0)
     (h1 : Pairwise fun x y => ¬G.Adj x y → Fintype.card (G.commonNeighbors x y) = 1)
     (x : V) (hr : G.IsRegularOfDegree d) :
@@ -519,37 +386,36 @@ private theorem regularFixedCard {d : ℕ}
 
 end Counting
 
-
 section Projector
 
 variable {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
 
-private def ones {R : Type*} [One R] (V : Type*) : Matrix V V R :=
+def z28 {R : Type*} [One R] (V : Type*) : Matrix V V R :=
   Matrix.of (fun _ _ => 1)
 
-private def numerator (G : SimpleGraph V) [DecidableRel G.Adj] : Matrix V V ℤ :=
-  (455 : ℤ) • 1 - (65 : ℤ) • G.adjMatrix ℤ + ones V
+def z24 (G : SimpleGraph V) [DecidableRel G.Adj] : Matrix V V ℤ :=
+  (455 : ℤ) • 1 - (65 : ℤ) • G.adjMatrix ℤ + z28 V
 
-private theorem numerator_sq (h : G.IsSRGWith 3250 57 0 1) :
-    numerator G * numerator G = (975 : ℤ) • numerator G := by
+theorem z10 (h : G.IsSRGWith 3250 57 0 1) :
+    z24 G * z24 G = (975 : ℤ) • z24 G := by
   let A := G.adjMatrix ℤ
-  let J : Matrix V V ℤ := ones V
+  let J : Matrix V V ℤ := z28 V
   have hdiag : diagonal (fun v : V => (G.degree v : ℤ) - 1) = (56 : ℤ) • 1 := by
     ext i j
     by_cases e : i = j <;> norm_num [Matrix.one_apply, Matrix.diagonal_apply, e, h.regular.degree_eq]
-  have hA := squareAdd (R := ℤ) h.of_adj h.of_not_adj
+  have hA := z22 (R := ℤ) h.of_adj h.of_not_adj
   change A * A + A = diagonal _ + J at hA
   rw [hdiag] at hA
   have hAA : A * A = (56 : ℤ) • 1 + J - A := eq_sub_of_add_eq hA
   have hAJ : A * J = (57 : ℤ) • J := by
     ext i j
-    simp [A, J, ones, h.regular.degree_eq]
+    simp [A, J, z28, h.regular.degree_eq]
   have hJA : J * A = (57 : ℤ) • J := by
     ext i j
-    simp [A, J, ones, h.regular.degree_eq]
+    simp [A, J, z28, h.regular.degree_eq]
   have hJJ : J * J = (3250 : ℤ) • J := by
     ext i j
-    simp [Matrix.mul_apply, J, ones, h.card]
+    simp [Matrix.mul_apply, J, z28, h.card]
   change ((455 : ℤ) • 1 - (65 : ℤ) • A + J) * ((455 : ℤ) • 1 - (65 : ℤ) • A + J) =
     (975 : ℤ) • ((455 : ℤ) • 1 - (65 : ℤ) • A + J)
   simp only [add_mul, mul_add, sub_mul, mul_sub, smul_mul_assoc, mul_smul_comm, one_mul, mul_one,
@@ -557,44 +423,44 @@ private theorem numerator_sq (h : G.IsSRGWith 3250 57 0 1) :
   module
 
 omit [Fintype V] in
-private theorem numerator_invariant (t : G ≃g G) (i j : V) :
-    numerator G (t i) (t j) = numerator G i j := by
-  simp only [numerator, ones, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
+theorem z0 (t : G ≃g G) (i j : V) :
+    z24 G (t i) (t j) = z24 G i j := by
+  simp only [z24, z28, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply,
     Matrix.one_apply, t.injective.eq_iff, adjMatrix_apply, t.map_adj_iff, Matrix.of_apply]
 
-private theorem numerator_trace (h : G.IsSRGWith 3250 57 0 1) (t : G ≃g G) :
-    (∑ x, numerator G x (t x)) =
-      455 * (Fintype.card (Fixed t) : ℤ) - 65 * Fintype.card {x // G.Adj x (t x)} + 3250 := by
+theorem z5 (h : G.IsSRGWith 3250 57 0 1) (t : G ≃g G) :
+    (∑ x, z24 G x (t x)) =
+      455 * (Fintype.card (z27 t) : ℤ) - 65 * Fintype.card {x // G.Adj x (t x)} + 3250 := by
   classical
-  simp only [numerator, ones, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
+  simp only [z24, z28, Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
     Matrix.one_apply, adjMatrix_apply, Matrix.of_apply, Finset.sum_add_distrib, Finset.sum_sub_distrib,
     ← Finset.mul_sum, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one, h.card]
   rw [show (∑ x : V, if x = t x then (1 : ℤ) else 0) =
       ∑ x : V, if t x = x then (1 : ℤ) else 0 by simp [eq_comm],
-    sumIndicator, sumIndicator]
+    z9, z9]
   rfl
 
 omit [Fintype V] in
-private theorem reduced_numerator (t : G ≃g G) :
-    let U : SimpleGraph (Fixed t) := G.induce {v | t v = v}
-    ((numerator G).submatrix (Subtype.val : Fixed t → V) (Subtype.val : Fixed t → V)).map
+theorem z2 (t : G ≃g G) :
+    let U : SimpleGraph (z27 t) := G.induce {v | t v = v}
+    ((z24 G).submatrix (Subtype.val : z27 t → V) (Subtype.val : z27 t → V)).map
         (Int.castRingHom (ZMod 2)) =
-      1 + U.adjMatrix (ZMod 2) + ones (Fixed t) := by
+      1 + U.adjMatrix (ZMod 2) + z28 (z27 t) := by
   classical
   dsimp only
   ext i j
   have he : (i : V) = (j : V) ↔ i = j := Subtype.coe_injective.eq_iff
   have ha : (G.induce {v | t v = v}).Adj i j ↔ G.Adj i j := Iff.rfl
-  simp only [Matrix.map_apply, Int.coe_castRingHom, Matrix.submatrix_apply, numerator,
+  simp only [Matrix.map_apply, Int.coe_castRingHom, Matrix.submatrix_apply, z24,
     Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, Matrix.one_apply,
-    adjMatrix_apply, ones, Matrix.of_apply, he, ha]
+    adjMatrix_apply, z28, Matrix.of_apply, he, ha]
   rcases eq_or_ne i j with rfl | e
   · simp only [ite_true, G.irrefl, ite_false]
     decide
   · by_cases a : G.Adj (i : V) (j : V) <;>
       simp only [e, a, ite_true, ite_false] <;> decide
 
-private theorem leafFinset
+theorem z19
     (h0 : ∀ x y, G.Adj x y → Fintype.card (G.commonNeighbors x y) = 0)
     (c : V) (hc : ∀ x, x ≠ c → G.Adj c x) {x : V} (hx : x ≠ c) :
     G.neighborFinset x = {c} := by
@@ -605,7 +471,7 @@ private theorem leafFinset
   by_contra hy
   exact (Fintype.card_eq_zero_iff.mp (h0 c x (hc x hx))).false ⟨y, hc y hy, ha⟩
 
-private theorem starDegrees
+theorem z15
     (h0 : ∀ x y, G.Adj x y → Fintype.card (G.commonNeighbors x y) = 0)
     (c : V) (hc : ∀ x, x ≠ c → G.Adj c x) :
     G.degree c + 1 = Fintype.card V ∧
@@ -628,18 +494,17 @@ private theorem starDegrees
       apply Finset.sum_congr rfl
       intro y hy
       have hn := (Finset.mem_erase.mp hy).1
-      simp [← G.card_neighborFinset_eq_degree, leafFinset h0 c hc hn]
+      simp [← G.card_neighborFinset_eq_degree, z19 h0 c hc hn]
     _ = _ := by
       have hh := Finset.card_erase_add_one (Finset.mem_univ c : c ∈ (Finset.univ : Finset V))
       simp only [Finset.card_univ] at hh
       simp only [Finset.sum_const, nsmul_eq_mul, mul_one]
       omega
 
-/-- On the kernel, the center coordinate and the coordinate sum determine every leaf coordinate. -/
-private theorem starKernel
+theorem z20
     (h0 : ∀ x y, G.Adj x y → Fintype.card (G.commonNeighbors x y) = 0)
     (c : V) (hc : ∀ x, x ≠ c → G.Adj c x)
-    (Q : Matrix V V (ZMod 2)) (hQ : Q = 1 + G.adjMatrix (ZMod 2) + ones V) :
+    (Q : Matrix V V (ZMod 2)) (hQ : Q = 1 + G.adjMatrix (ZMod 2) + z28 V) :
     Fintype.card V ≤ Module.finrank (ZMod 2) Q.toLin'.range + 2 := by
   classical
   let R := ZMod 2
@@ -650,8 +515,8 @@ private theorem starKernel
       (L v) x = v x + v c + s v := by
     change Q.mulVec v x = _
     rw [hQ, Matrix.add_mulVec, Matrix.add_mulVec, Matrix.one_mulVec,
-      Pi.add_apply, Pi.add_apply, G.adjMatrix_mulVec_apply, leafFinset h0 c hc hx]
-    simp [ones, s, Matrix.mulVec, dotProduct]
+      Pi.add_apply, Pi.add_apply, G.adjMatrix_mulVec_apply, z19 h0 c hc hx]
+    simp [z28, s, Matrix.mulVec, dotProduct]
   have hinj : Function.Injective q := by
     intro v w h
     have hc' : (v : V → R) c = (w : V → R) c := congrArg Prod.fst h
@@ -675,8 +540,7 @@ private theorem starKernel
 
 end Projector
 
-/-- The finite numerical check uses only the fixed vertex count and the two trace counts. -/
-private theorem impossibleRegular (d : ℕ) (a r : ℤ)
+theorem z3 (d : ℕ) (a r : ℤ)
     (hd : d ≤ 57) (hf : d ^ 2 + 1 < 3250)
     (ha : 0 ≤ a) (hr : 0 ≤ r)
     (he : a = 3250 - (58 - (d : ℤ)) * ((d : ℤ) ^ 2 + 1))
@@ -684,38 +548,38 @@ private theorem impossibleRegular (d : ℕ) (a r : ℤ)
   subst a
   interval_cases d <;> norm_num at * <;> omega
 
-private theorem noInvolution {V : Type*} [Fintype V] [LinearOrder V]
+theorem z11 {V : Type*} [Fintype V] [LinearOrder V]
     {G : SimpleGraph V} [DecidableRel G.Adj] (h : G.IsSRGWith 3250 57 0 1)
     (t : G ≃g G) (ht : Function.Involutive t) (ht' : ∃ x, t x ≠ x) : False := by
   classical
-  let F := Fixed t
+  let F := z27 t
   let U : SimpleGraph F := G.induce {v | t v = v}
   let a := Fintype.card {x // G.Adj x (t x)}
   let Q : Matrix F F (ZMod 2) :=
-    ((numerator G).submatrix Subtype.val Subtype.val).map (Int.castRingHom (ZMod 2))
+    ((z24 G).submatrix Subtype.val Subtype.val).map (Int.castRingHom (ZMod 2))
   let r := Q.charpoly.rootMultiplicity 1
-  have ⟨htr, hQ⟩ := fixedTrace t ht (numerator G) (numerator_sq h) (numerator_invariant t)
-  change (∑ x, numerator G x (t x)) = 975 * (r : ℤ) at htr
+  have ⟨htr, hQ⟩ := z17 t ht (z24 G) (z10 h) (z0 t)
+  change (∑ x, z24 G x (t x)) = 975 * (r : ℤ) at htr
   change Q * Q = Q at hQ
-  rw [numerator_trace h t] at htr
+  rw [z5 h t] at htr
   change 455 * (Fintype.card F : ℤ) - 65 * (a : ℤ) + 3250 = 975 * (r : ℤ) at htr
-  have hn := displacementCount h t ht
+  have hn := z1 h t ht
   change (a : ℤ) = 3250 - ((57 : ℤ) + 1) * Fintype.card F +
     ∑ x : F, (U.degree x : ℤ) at hn
   norm_num only at hn
   have ha : 0 ≤ (a : ℤ) := Int.natCast_nonneg a
   have hpos : 0 ≤ (r : ℤ) := Int.natCast_nonneg r
   by_cases hf : Nonempty F
-  · obtain ⟨h0, h1⟩ := fixedCountData h t
+  · obtain ⟨h0, h1⟩ := z6 h t
     change (∀ x y, U.Adj x y → Fintype.card (U.commonNeighbors x y) = 0) at h0
     change Pairwise (fun x y => ¬U.Adj x y → Fintype.card (U.commonNeighbors x y) = 1) at h1
-    obtain ⟨d, hd⟩ | ⟨c, hc⟩ := regularOrStar h0 h1
+    obtain ⟨d, hd⟩ | ⟨c, hc⟩ := z7 h0 h1
     · obtain ⟨x⟩ := hf
-      have hxs := degreeSplit h t x
+      have hxs := z14 h t x
       change U.degree x + _ = 57 at hxs
       rw [hd.degree_eq] at hxs
       have hd' : d ≤ 57 := by omega
-      have hF : Fintype.card F = d ^ 2 + 1 := regularFixedCard h0 h1 x hd
+      have hF : Fintype.card F = d ^ 2 + 1 := z4 h0 h1 x hd
       obtain ⟨v, hv⟩ := ht'
       have hlt : Fintype.card F < 3250 := by
         rw [← h.card]
@@ -726,18 +590,18 @@ private theorem noInvolution {V : Type*} [Fintype V] [LinearOrder V]
       rw [hF] at hn
       push_cast at hn
       have he : (a : ℤ) = 3250 - (58 - (d : ℤ)) * ((d : ℤ) ^ 2 + 1) := hn.trans (by ring)
-      exact impossibleRegular d (a : ℤ) (r : ℤ) hd' hlt ha hpos he htr
-    · have ⟨hcn, hsum⟩ := starDegrees h0 c hc
+      exact z3 d (a : ℤ) (r : ℤ) hd' hlt ha hpos he htr
+    · have ⟨hcn, hsum⟩ := z15 h0 c hc
       change U.degree c + 1 = Fintype.card F at hcn
-      have hcs := degreeSplit h t c
+      have hcs := z14 h t c
       change U.degree c + _ = 57 at hcs
       have hbound : (Fintype.card F : ℤ) ≤ 58 := by omega
       rw [hsum] at hn
-      have hrange := starKernel h0 c hc Q (reduced_numerator t)
-      have hchar := (scaledData Q 1 one_ne_zero (by simpa using hQ)).1
+      have hrange := z20 h0 c hc Q (z2 t)
+      have hchar := (z16 Q 1 one_ne_zero (by simpa using hQ)).1
       have hr : r = Module.finrank (ZMod 2) Q.toLin'.range := by
         change Q.charpoly.rootMultiplicity 1 = _
-        rw [hchar, Polynomial.C_1, multAtOne]
+        rw [hchar, Polynomial.C_1, z21]
       rw [← hr] at hrange
       have hrange' : (Fintype.card F : ℤ) ≤ (r : ℤ) + 2 := by exact_mod_cast hrange
       linarith
@@ -746,7 +610,7 @@ private theorem noInvolution {V : Type*} [Fintype V] [LinearOrder V]
       Finset.univ_eq_empty, Finset.sum_empty, add_zero, zero_sub] at htr hn
     linarith
 
-end Moore511194
+end S
 
 theorem OMA.solution : type_of% @OMA.S_mo_511194.main := by
   classical
@@ -767,4 +631,4 @@ theorem OMA.solution : type_of% @OMA.S_mo_511194.main := by
     by_contra! hfix
     have hOne : t = 1 := Subtype.ext (DFunLike.ext _ _ hfix)
     simp [hOne] at ht
-  exact Moore511194.noInvolution h s hInv hMov
+  exact S.z11 h s hInv hMov
