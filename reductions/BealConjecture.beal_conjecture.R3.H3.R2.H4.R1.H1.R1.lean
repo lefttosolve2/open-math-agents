@@ -80,6 +80,21 @@ private theorem square_from_cofactor {m v p r t : ℕ} (hp : Odd p) (hr : Odd r)
     _ = P * T * (D * D⁻¹) ^ 2 := by rw [hrel, mul_pow]; ring
     _ = P * T := by rw [ZMod.mul_inv_of_unit D hD, one_pow, mul_one]
 
+private theorem prime_power_residue {m b k r t : ℕ} (hb : b.Coprime m)
+    (hc : t ^ r ≡ k * b ^ (k - 1) [MOD m]) (hd : r ∣ k - 1) :
+    ∃ z : ZMod m, z ^ r = (k : ZMod m) := by
+  obtain ⟨j, hj⟩ := hd
+  let B : ZMod m := (b : ZMod m) ^ j
+  have hB : IsUnit B := ((ZMod.isUnit_iff_coprime b m).mpr hb).pow j
+  have hcast : (t : ZMod m) ^ r = (k : ZMod m) * B ^ r := by
+    have h := (ZMod.natCast_eq_natCast_iff _ _ _).mpr hc
+    simpa only [Nat.cast_mul, Nat.cast_pow, hj, Nat.mul_comm r j, pow_mul, B] using h
+  refine ⟨(t : ZMod m) * B⁻¹, ?_⟩
+  calc
+    ((t : ZMod m) * B⁻¹) ^ r = (k : ZMod m) * (B * B⁻¹) ^ r := by
+      rw [mul_pow (t : ZMod m), hcast, mul_pow, mul_assoc]
+    _ = (k : ZMod m) := by rw [ZMod.mul_inv_of_unit B hB, one_pow, mul_one]
+
 private theorem odd_square_mod_eight :
     ∀ z : ZMod 8, z.val % 2 = 1 → z ^ 2 = 1 := by decide
 
@@ -167,6 +182,7 @@ def H2 : Prop :=
     ((u % 2 = 1 ∧ v % 2 = 1 ∧ 2 ∣ s ∧ 2 ^ r ∣ u + v ∧ 32 ∣ u + v) ∨
       (u % 2 ≠ v % 2 ∧ s % 2 = 1)) →
     (∃ z : ZMod (u + v), z ^ 2 = (p : ZMod (u + v)) * (t : ZMod (u + v))) →
+    (5 ∣ p - 1 → ∃ z : ZMod (u + v), z ^ 5 = (p : ZMod (u + v))) →
     (v % 2 = 1 → 32 ∣ u + v → t % 8 = p % 8) →
     (u * v) ^ 2 < (s * t) ^ 3 →
     (u ^ p + v ^ p) / (u + v) ≠ t ^ r
@@ -187,13 +203,16 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R3_H3_R2_H4_R1
   · have hquintic := quintic_cofactor (by omega : 0 < u + v) (by simpa only [hpEq] using hprod)
     exact h1 u v p r s t hu hv huv hp hpEq hr hr5 hne hpd hps hpt hd hs ht hclass htodd
       hus hvs hst hsupport hlo hhi hpar hsq h8 hquintic (quintic_cofactor_mod hquintic) he
-  · have hp7 : 7 ≤ p := by
+  · have hcopV : v.Coprime (u + v) := hd ▸ hvs.pow_right r
+    have hroot : 5 ∣ p - 1 → ∃ z : ZMod (u + v), z ^ 5 = (p : ZMod (u + v)) := by
+      simpa only [hrEq] using prime_power_residue hcopV hc
+    have hp7 : 7 ≤ p := by
       have hp6 : p ≠ 6 := fun heq => (by decide : ¬ Nat.Prime 6) (heq ▸ hp)
       omega
     have hEq : u ^ p + v ^ p = (s * t) ^ 5 := by
       rw [← hprod, hd, ← mul_pow, hrEq]
     have hb := bound_with_fifth_power hu hv (Nat.mul_pos (by omega) (by omega)) hp7 hEq
     exact h2 u v p r s t hu hv huv hp hp5 hr hrEq hne hpd hps hpt hd hs ht hclass htodd
-      hus hvs hst hsupport hlo hhi hpar hsq h8 hb he
+      hus hvs hst hsupport hlo hhi hpar hsq hroot h8 hb he
 
 end OMA.R_BealConjecture_beal_conjecture_R3_H3_R2_H4_R1_H1_R1
