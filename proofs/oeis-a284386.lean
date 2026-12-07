@@ -6,6 +6,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.FieldSimp
+open Real
 
 /-! # Finite prefixes of Kimberling's fixed word -/
 
@@ -16,22 +17,20 @@ end Conjectures.KimberlingWord
 namespace Conjectures.KimberlingWord
 open List
 
-
-
 theorem image_length (l : List Bool) : (morph l).length = l.length + 3*l.count true := by
   induction l with
   | nil => rfl
-  | cons b l ih => cases b <;> simp [morph,tile,List.count_cons] at * <;> omega
+  | cons b l ih => cases b <;> simp [morph,tile,count_cons] at * <;> omega
 
 theorem image_ones (l : List Bool) : (morph l).count true = l.length + 2*l.count true := by
   induction l with
   | nil => rfl
-  | cons b l ih => cases b <;> simp [morph,tile,List.count_cons] at * <;> omega
+  | cons b l ih => cases b <;> simp [morph,tile,count_cons] at * <;> omega
 
 theorem image_zeros (l : List Bool) : (morph l).count false = l.count true := by
   induction l with
   | nil => rfl
-  | cons b l ih => cases b <;> simp [morph,tile,List.count_cons] at * <;> omega
+  | cons b l ih => cases b <;> simp [morph,tile,count_cons] at * <;> omega
 
 theorem increasing (t : ℕ) : iter t <+: iter (t+1) := by
   induction t with
@@ -40,7 +39,7 @@ theorem increasing (t : ℕ) : iter t <+: iter (t+1) := by
 
 theorem nested {s t : ℕ} (h : s≤t) : iter s <+: iter t := by
   induction h with
-  | refl => exact List.prefix_refl _
+  | refl => exact prefix_refl _
   | step _ ih => exact ih.trans (increasing _)
 
 theorem many_ones (t : ℕ) : t+1 ≤ (iter t).count true := by
@@ -48,22 +47,13 @@ theorem many_ones (t : ℕ) : t+1 ≤ (iter t).count true := by
   | zero => decide
   | succ t ih => rw [iter,image_ones]; omega
 
-theorem long_enough (t : ℕ) : t+1 ≤ (iter t).length :=
-  (many_ones t).trans List.count_le_length
-
-theorem count_stable {n t : ℕ} (h : n ≤ t) (b : Bool) :
-    ((iter t).take n).count b = prefixCount b n := by
-  obtain ⟨z,e⟩:=nested h
-  rw [← e,List.take_append_of_le_length (by have := long_enough n; omega)]
-  rfl
-
 def fragment (l : List Bool) : Prop :=
   l = [] ∨ l = [true] ∨ l = [true,true] ∨ l = [true,true,false]
 
 theorem cut (l : List Bool) (k : ℕ) :
     ∃ a r, a <+: l ∧ fragment r ∧ (morph l).take k = morph a ++ r := by
   induction l generalizing k with
-  | nil => exact ⟨[],[],List.prefix_refl _,Or.inl rfl,by simp [morph]⟩
+  | nil => exact ⟨[],[],prefix_refl _,Or.inl rfl,by simp [morph]⟩
   | cons b l ih =>
     by_cases hk : (tile b).length ≤ k
     · obtain ⟨a,r,pa,fr,eq⟩:=ih (k-(tile b).length)
@@ -71,7 +61,7 @@ theorem cut (l : List Bool) (k : ℕ) :
       · obtain ⟨z,ez⟩:=pa
         exact ⟨z,by simp [ez]⟩
       · change ((tile b) ++ morph l).take k = (tile b ++ morph a) ++ r
-        rw [List.take_append,List.take_of_length_le hk,eq,List.append_assoc]
+        rw [take_append,take_of_length_le hk,eq,append_assoc]
     · refine ⟨[],(tile b).take k,⟨b::l,rfl⟩,?_,?_⟩
       · have bound : k < (tile b).length := by omega
         cases b
@@ -81,7 +71,7 @@ theorem cut (l : List Bool) (k : ℕ) :
         · change k < 4 at bound
           interval_cases k <;> simp [fragment,tile]
       · change ((tile b) ++ morph l).take k = [] ++ (tile b).take k
-        rw [List.take_append_of_le_length (by omega),List.nil_append]
+        rw [take_append_of_le_length (by omega),nil_append]
 
 theorem split_at_rank (b : Bool) (l : List Bool) (j : ℕ) (h : j < l.count b) :
     ∃ a z, l = a ++ b :: z ∧ a.count b = j := by
@@ -92,12 +82,12 @@ theorem split_at_rank (b : Bool) (l : List Bool) (j : ℕ) (h : j < l.count b) :
     · subst c
       by_cases hz : j=0
       · subst j; exact ⟨[],l,rfl,rfl⟩
-      · have hj : j-1<l.count b := by simp [List.count_cons] at h;omega
+      · have hj : j-1<l.count b := by simp [count_cons] at h;omega
         obtain ⟨a,z,h₁,h₂⟩:=ih (j-1) hj
-        exact ⟨b::a,z,by simp [h₁],by simp [List.count_cons,h₂];omega⟩
-    · have hj : j<l.count b := by simpa [List.count_cons,eq,Ne.symm eq] using h
+        exact ⟨b::a,z,by simp [h₁],by simp [count_cons,h₂];omega⟩
+    · have hj : j<l.count b := by simpa [count_cons,eq,Ne.symm eq] using h
       obtain ⟨a,z,h₁,h₂⟩:=ih j hj
-      exact ⟨c::a,z,by simp [h₁],by simp [List.count_cons,eq,Ne.symm eq,h₂]⟩
+      exact ⟨c::a,z,by simp [h₁],by simp [count_cons,eq,Ne.symm eq,h₂]⟩
 
 theorem exists_occurs (b : Bool) {j : ℕ} (h : 1≤j) : ∃ p, occurs b j p := by
   have rich : j-1 < (iter (j+1)).count b := by
@@ -121,19 +111,19 @@ theorem same_split (b : Bool) (a c : List Bool) {u v : List Bool}
     cases c with
     | nil => rfl
     | cons d c =>
-      have bd : b = d := (List.cons.inj e).1
+      have bd : b = d := (cons.inj e).1
       subst d
       simp at h
   | cons d a ih =>
     cases c with
     | nil =>
-      have db : d=b := (List.cons.inj e).1
+      have db : d=b := (cons.inj e).1
       subst d
       simp at h
     | cons k c =>
-      obtain ⟨rfl,tail⟩:=List.cons.inj e
-      simp only [List.count_cons] at h
-      exact congrArg (List.cons d) (ih c tail (by omega))
+      obtain ⟨rfl,tail⟩:=cons.inj e
+      simp only [count_cons] at h
+      exact congrArg (cons d) (ih c tail (by omega))
 
 theorem occurs_unique (b : Bool) {j p q : ℕ} (hp : occurs b j p) (hq : occurs b j q) : p=q := by
   obtain ⟨t,a,u,e,h,len⟩:=hp
@@ -142,7 +132,7 @@ theorem occurs_unique (b : Bool) {j p q : ℕ} (hp : occurs b j p) (hq : occurs 
   obtain ⟨y,hy⟩:=nested (Nat.le_max_right t s)
   have eq := hz.trans hy.symm
   rw [e,f] at eq
-  simp only [List.append_assoc,List.cons_append] at eq
+  simp only [append_assoc,cons_append] at eq
   have := same_split b a c eq (by omega)
   subst c
   omega
@@ -152,7 +142,7 @@ theorem match_positions {j v : ℕ} (h : occurs true j v) :
   obtain ⟨t,a,z,e,one,len⟩:=h
   refine ⟨t+1,morph a ++ [true,true],true :: morph z,?_,?_,?_⟩
   · rw [iter,e]
-    simp [morph,tile,List.append_assoc]
+    simp [morph,tile,append_assoc]
   · simp [image_zeros,one]
   · simp [image_length]; omega
 
@@ -164,12 +154,11 @@ namespace Conjectures.KimberlingWord
 open List
 noncomputable section
 
-
 def err (a : List Bool) : ℝ := a.length - s*a.count true
 
 theorem slope : (5:ℝ)/4<s ∧ s<4/3 ∧ s^2+s=3 := by
-  have a:=Real.sq_sqrt (show (0:ℝ)≤13 by norm_num)
-  have b:=Real.sqrt_nonneg (13:ℝ)
+  have a:=sq_sqrt (show (0:ℝ)≤13 by norm_num)
+  have b:=sqrt_nonneg (13:ℝ)
   unfold s
   constructor
   · nlinarith
@@ -196,14 +185,14 @@ theorem prefix_err (t : ℕ) (p : List Bool) (hp : p <+: iter t) :
   induction t generalizing p with
   | zero =>
     have h : p = [] ∨ p = [true] := by
-      have eq:=List.prefix_iff_eq_take.mp hp
+      have eq:=prefix_iff_eq_take.mp hp
       cases h : p.length with
       | zero => exact Or.inl (by simpa using h)
       | succ k => exact Or.inr (by simpa [h,iter] using eq)
     rcases h with rfl|rfl <;> norm_num [err] <;> constructor <;> linarith [slope.1,slope.2.1]
   | succ t ih =>
     obtain ⟨a,b,pa,fr,eq⟩:=cut (iter t) p.length
-    have ep : p=morph a++b := (List.prefix_iff_eq_take.mp hp).trans eq
+    have ep : p=morph a++b := (prefix_iff_eq_take.mp hp).trans eq
     rw [ep,err_append,err_image]
     have h:=contracted (ih a pa)
     unfold err at h
@@ -232,8 +221,6 @@ hold at every positive rank after correcting the larger slope.
 namespace Conjectures.KimberlingWord
 noncomputable section
 
-
-
 theorem slopes_add : r=s+3 := by unfold r s;ring
 
 theorem complementary : 1/r+1/s=1 := by
@@ -251,7 +238,7 @@ theorem printed_counterexamples :
   constructor
   · unfold printedR
     push_cast
-    linarith [Real.sqrt_nonneg (3:ℝ)]
+    linarith [sqrt_nonneg (3:ℝ)]
   constructor
   · push_cast;linarith [slope.1]
   · intro eq
@@ -259,9 +246,9 @@ theorem printed_counterexamples :
       (add_right_cancel (eq.trans complementary.symm))
     have e := inv_injective invs
     unfold printedR r at e
-    have hh : Real.sqrt 3=Real.sqrt 13 := by linarith
-    have a:=Real.sq_sqrt (show (0:ℝ)≤3 by norm_num)
-    rw [hh,Real.sq_sqrt (by norm_num)] at a
+    have hh : sqrt 3=sqrt 13 := by linarith
+    have a:=sq_sqrt (show (0:ℝ)≤3 by norm_num)
+    rw [hh,sq_sqrt (by norm_num)] at a
     norm_num at a
 
 theorem unique_occurrence (b : Bool) (j : ℕ) (hj : 1≤j) : ∃! p, occurs b j p := by
@@ -274,7 +261,7 @@ theorem estimates (j u v : ℕ) (hu : occurs false j u) (hv : occurs true j v) :
   have hu' := occurs_unique false hu hit
   obtain ⟨t,a,z,_,h,len⟩:=hv
   have natEq : u+1=v+3*j := by omega
-  have eq : (u:ℝ)+1=(v:ℝ)+3*j := by exact_mod_cast natEq
+  have eq : (u:ℝ)+1=(v:ℝ)+3*j := mod_cast natEq
   have bounds:=one_bound (show occurs true j v from ⟨t,a,z,by assumption,h,len⟩)
   rw [slopes_add]
   constructor

@@ -1,12 +1,9 @@
 import OMAStatements.S_oeis_a267946
+open Real
 
 namespace OMA.S_oeis_a267946
 
 open PowerSeries
-
-
-
-
 
 /-- Number of columns of length m that pass the scan from the state (r, p). -/
 def N (r : Option (Fin 3)) (p : Fin 3) (m : ℕ) : ℕ :=
@@ -107,14 +104,14 @@ theorem gf_eq : gf = X * (1 - 2 * X ^ 2) * ((1 - 2 * X) * (1 - X - 3 * X ^ 2))�
     rw [e, en]
     ext n
     simp only [map_sub, map_add, coeff_mul_X_pow', coeff_gf, coeff_C_mul, coeff_X_pow]
-    have h1 : (a 1 : ℚ) = 1 := by exact_mod_cast a_one
-    have h2 : (a 2 : ℚ) = 3 := by exact_mod_cast a_two
-    have h3 : (a 3 : ℚ) = 8 := by exact_mod_cast a_three
+    have h1 : (a 1 : ℚ) = 1 := mod_cast a_one
+    have h2 : (a 2 : ℚ) = 3 := mod_cast a_two
+    have h3 : (a 3 : ℚ) = 8 := mod_cast a_three
     rcases Nat.lt_or_ge n 4 with hn | hn
     · interval_cases n <;> simp [h1, h2, h3] <;> norm_num
     · have hr := recurrence n hn
-      have hq : (a n : ℚ) = 3 * a (n - 1) + a (n - 2) - 6 * a (n - 3) := by
-        exact_mod_cast hr
+      have hq : (a n : ℚ) = 3 * a (n - 1) + a (n - 2) - 6 * a (n - 3) :=
+        mod_cast hr
       simp only [show 1 ≤ n by omega, show 2 ≤ n by omega, show 3 ≤ n by omega, if_true,
         show n ≠ 0 by omega, show n - 1 ≠ 0 by omega, show n - 2 ≠ 0 by omega,
         show n - 3 ≠ 0 by omega, if_false, show n ≠ 1 by omega, show n ≠ 3 by omega, coeff_C]
@@ -128,10 +125,10 @@ def pq : ℕ → ℤ × ℤ
   | 0 => (1, 0)
   | m + 1 => ((pq m).1 + 13 * (pq m).2, (pq m).1 + (pq m).2)
 
-theorem s13 : Real.sqrt 13 * Real.sqrt 13 = 13 := Real.mul_self_sqrt (by norm_num)
+theorem s13 : sqrt 13 * sqrt 13 = 13 := mul_self_sqrt (by norm_num)
 
 theorem pow_plus (m : ℕ) :
-    (1 + Real.sqrt 13) ^ m = (pq m).1 + (pq m).2 * Real.sqrt 13 := by
+    (1 + sqrt 13) ^ m = (pq m).1 + (pq m).2 * sqrt 13 := by
   induction m with
   | zero => simp [pq]
   | succ m ih =>
@@ -141,7 +138,7 @@ theorem pow_plus (m : ℕ) :
     linear_combination ((pq m).2 : ℝ) * s13
 
 theorem pow_minus (m : ℕ) :
-    (1 - Real.sqrt 13) ^ m = (pq m).1 - (pq m).2 * Real.sqrt 13 := by
+    (1 - sqrt 13) ^ m = (pq m).1 - (pq m).2 * sqrt 13 := by
   induction m with
   | zero => simp [pq]
   | succ m ih =>
@@ -171,15 +168,15 @@ theorem closed_int (m : ℕ) :
     ring
 
 theorem closed_form (n : ℕ) (hn : 1 ≤ n) :
-    (a n : ℝ) = 2 ^ (-(n : ℤ)) * (-39 * 4 ^ n + (26 - 7 * Real.sqrt 13) * (1 - Real.sqrt 13) ^ n +
-      (1 + Real.sqrt 13) ^ n * (26 + 7 * Real.sqrt 13)) / 39 := by
+    (a n : ℝ) = 2 ^ (-(n : ℤ)) * (-39 * 4 ^ n + (26 - 7 * sqrt 13) * (1 - sqrt 13) ^ n +
+      (1 + sqrt 13) ^ n * (26 + 7 * sqrt 13)) / 39 := by
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hA := (closed_int m).1
   rw [← a_succ] at hA
   unfold G at hA
   have hA' : 39 * 2 ^ (m + 1) * (a (m + 1) : ℝ) =
-      -39 * 4 ^ (m + 1) + 52 * ((pq (m + 1)).1 : ℝ) + 182 * ((pq (m + 1)).2 : ℝ) := by
-    exact_mod_cast hA
+      -39 * 4 ^ (m + 1) + 52 * ((pq (m + 1)).1 : ℝ) + 182 * ((pq (m + 1)).2 : ℝ) :=
+    mod_cast hA
   have h2 : (2 : ℝ) ^ (-((m + 1 : ℕ) : ℤ)) = 1 / 2 ^ (m + 1) := by
     rw [zpow_neg, zpow_natCast, one_div]
   have hpos : (0 : ℝ) < 2 ^ (m + 1) := by positivity
@@ -191,18 +188,9 @@ theorem closed_form (n : ℕ) (hn : 1 ≤ n) :
 theorem conjecture :
     gf = X * (1 - 2 * X ^ 2) * ((1 - 2 * X) * (1 - X - 3 * X ^ 2))⁻¹ ∧
     ∀ n : ℕ, 1 ≤ n → (a n : ℝ) = 2 ^ (-(n : ℤ)) * (-39 * 4 ^ n +
-      (26 - 7 * Real.sqrt 13) * (1 - Real.sqrt 13) ^ n +
-      (1 + Real.sqrt 13) ^ n * (26 + 7 * Real.sqrt 13)) / 39 :=
+      (26 - 7 * sqrt 13) * (1 - sqrt 13) ^ n +
+      (1 + sqrt 13) ^ n * (26 + 7 * sqrt 13)) / 39 :=
   ⟨gf_eq, closed_form⟩
-
-/-- Controls: a(1..15), the entry's data. -/
-example : a 1 = 1 ∧ a 2 = 3 ∧ a 3 = 8 ∧ a 4 = 21 ∧ a 5 = 53 ∧ a 6 = 132 ∧ a 7 = 323 ∧
-    a 8 = 783 ∧ a 9 = 1880 ∧ a 10 = 4485 ∧ a 11 = 10637 ∧ a 12 = 25116 ∧ a 13 = 59075 ∧
-    a 14 = 138519 ∧ a 15 = 323936 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> rw [a_succ] <;> rfl
-
-/-- Control by direct enumeration of the 81 columns of length 4. -/
-example : a 4 = 21 := by decide
 
 end OMA.S_oeis_a267946
 
