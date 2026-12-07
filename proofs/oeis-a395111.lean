@@ -7,6 +7,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+set_option maxHeartbeats 6000000 in
+section
+set_option maxRecDepth 16000 in
+section
 
 namespace OMA.S_oeis_a395111
 
@@ -22,16 +26,10 @@ lemma add_prime {n p : ℕ} (hp : p.Prime) : squareWays (p-1) n ≤ squareWays p
   subst p
   simp [squareWays, hp.squarefree]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 6000000 in
 lemma witness : A 44 = 53 := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 6000000 in
 lemma small_values : ∀ n : Fin 33, B n ≠ 53 := by decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 6000000 in
 lemma base_range : ∀ j : Fin 38, 54 ≤ squareWays 18 (33+j.val) := by decide +kernel
 
 lemma many (n : ℕ) (hn : 33 ≤ n) : 54 ≤ squareWays (max 18 (n-33)) n := by
