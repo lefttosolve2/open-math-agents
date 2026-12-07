@@ -1,6 +1,9 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H3_R2_H1_R1_H1_R1
+set_option maxHeartbeats 16000000 in
+section
+set_option maxRecDepth 16000 in
+section
 
--- Adapted from @intellicoins1 (#67161), building on @npnelson (#59078), @manolosake (#54006), @MacChan1203 (#53501) and @adammcarter.
 namespace OMA.FiveMissing37
 open OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1
 
@@ -48,8 +51,6 @@ private def abundance (q : ℕ) : ℚ := ((q:ℚ)+1)/q
 
 private def terminalFactor (q : ℕ) : ℚ := ((q:ℚ)+1)/((q:ℚ)-1)
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem potential_ge_one (p : ℕ) : 1 ≤ potential p := by
   unfold potential
   split
@@ -58,8 +59,6 @@ private theorem potential_ge_one (p : ℕ) : 1 ≤ potential p := by
     linarith
   · rfl
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem charge_eq {q : ℕ} (h : 2 < q) :
     abundance q * potential q = terminalFactor q := by
   have hq : (2:ℚ) < q := by exact_mod_cast h
@@ -69,15 +68,11 @@ private theorem charge_eq {q : ℕ} (h : 2 < q) :
 -- The first K possible parents are tested individually. The remaining parents share a geometric bound.
 private def maxList (b : ℚ) (xs : List ℚ) : ℚ := xs.foldr max b
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem maxList_base (b : ℚ) (xs : List ℚ) : b ≤ maxList b xs := by
   induction xs with
   | nil => exact le_rfl
   | cons x xs ih => exact ih.trans (le_max_right ..)
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem le_maxList_of_mem {x b : ℚ} {xs : List ℚ} (h : x ∈ xs) :
     x ≤ maxList b xs := by
   induction xs with
@@ -98,8 +93,6 @@ private def windowValue (permitted : ℕ → Bool) (K : ℕ) (w : ℕ → ℚ) (
     let q := primeParent r i
     if permitted q then abundance q * w q else 1)
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem charge_le_at_floor {q r : ℕ} (hq : 2 < q) (hr : 2 < r)
     (hqr : 2*r ≤ 1+q) : abundance q*potential q ≤ potential r := by
   have hq' : (2:ℚ)<q := by exact_mod_cast hq
@@ -111,8 +104,6 @@ private theorem charge_le_at_floor {q r : ℕ} (hq : 2 < q) (hr : 2 < r)
   apply (div_le_div_iff₀ (by linarith) (by linarith)).mpr
   nlinarith
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem tail_dominates {q r K : ℕ} (hq : 2<q) (hr : 2<r)
     (h : 2*(K+1)*r ≤ 1+q) : abundance q*potential q ≤ parentTail K r := by
   have hq' : (2:ℚ)<q := by exact_mod_cast hq
@@ -127,8 +118,6 @@ private theorem tail_dominates {q r K : ℕ} (hq : 2<q) (hr : 2<r)
   apply (div_le_div_iff₀ (by linarith) (by nlinarith)).mpr
   nlinarith
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem parent_window_bound (P : ℕ → Bool) (K : ℕ) (w : ℕ → ℚ)
     (hle : ∀ n, w n ≤ potential n) {q r : ℕ}
     (pq : q.Prime) (oq : q ≠ 2) (pr : r.Prime) (orr : r ≠ 2)
@@ -160,8 +149,6 @@ private def permittedParent (c : ℕ) (D : Finset ℕ) (q : ℕ) : Bool :=
   decide (¬q ∣ c ∧ q ∉ D) &&
     (List.range 31).all (fun i => decide (q ≤ i+2 ∨ ¬(i+2) ∣ q))
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem permittedParent_of_prime {q c : ℕ} {D : Finset ℕ} (hp : q.Prime)
     (hc : ¬q ∣ c) (hD : q ∉ D) : permittedParent c D q = true := by
   simp only [permittedParent, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
@@ -172,8 +159,6 @@ private theorem permittedParent_of_prime {q c : ℕ} {D : Finset ℕ} (hp : q.Pr
   · refine Or.inr fun hd => ?_
     rcases (Nat.dvd_prime hp).mp hd with e | e <;> omega
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem child_size {q r : ℕ} (pq : q.Prime) (oq : q ≠ 2)
     (pr : r.Prime) (orr : r ≠ 2) (h : r ∣ 1+q) : 2*r ≤ 1+q := by
   simpa only [Nat.add_comm 1 q] using
@@ -183,8 +168,6 @@ private def fiveProfileOK (P : ℕ → Bool) (rows : List (ℕ × ℕ × ℚ)) :
   rows.all fun e => decide (1 ≤ e.2.2 ∧ e.2.2 ≤ potential e.1 ∧
     (e.1 = 3 ∨ windowValue P e.2.1 (profileWeight rows) e.1 ≤ e.2.2))
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem fiveProfile_bounds {P : ℕ → Bool} {rows : List (ℕ × ℕ × ℚ)}
     (h : fiveProfileOK P rows = true) (p : ℕ) :
     1 ≤ profileWeight rows p ∧ profileWeight rows p ≤ potential p := by
@@ -198,8 +181,6 @@ private theorem fiveProfile_bounds {P : ℕ → Bool} {rows : List (ℕ × ℕ �
     simp only [decide_eq_true_eq] at hv
     exact ⟨hv.1,eq ▸ hv.2.1⟩
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem fiveProfile_child {P : ℕ → Bool} {rows : List (ℕ × ℕ × ℚ)}
     (h : fiveProfileOK P rows = true) {q r : ℕ}
     (pq : q.Prime) (oq : q ≠ 2) (pr : r.Prime) (orr : r ≠ 2)
@@ -248,8 +229,6 @@ private def fiveLargeSourceRows : List (ℕ × ℕ × ℚ) :=
   ⟨499, 0, (499/498 : ℚ)⟩
 ]
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem five_large_source_profile_checked :
     fiveProfileOK fiveLargeSourcePermitted fiveLargeSourceRows = true := by
   decide +kernel
@@ -268,15 +247,11 @@ private def fiveRootRectangle : ℚ :=
 
 private def fiveRootTailLoss : ℚ := 4*(5/(4*(2:ℚ)^14)+1/(4*(5:ℚ)^6))
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem five_large_source_numeric_gap :
     (4/3 : ℚ)*(5001/4999)*(1+1/(2:ℚ)^20)*(1+1/(5:ℚ)^41)*
       fiveRootRectangle/(1-fiveRootTailLoss) < 2 := by
   decide +kernel
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem five_large_source_permitted_of_prime {p : ℕ} (prime : p.Prime) (pass : decide (p ≠ 37) = true)
     (cases : p=3 ∨ p%3=1 ∨ 5000≤p) : fiveLargeSourcePermitted p = true := by
   simp only [fiveLargeSourcePermitted,Bool.and_eq_true,decide_eq_true_eq]
@@ -288,16 +263,12 @@ private theorem five_large_source_permitted_of_prime {p : ℕ} (prime : p.Prime)
   exact ⟨⟨⟨⟨cases,permittedParent_of_prime prime prime.not_dvd_one (by simp)⟩,
     gate 41 (by decide)⟩,gate 43 (by decide)⟩,of_decide_eq_true pass⟩
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem abundance_eq_one_add_inv {p : ℕ} (pos : 0<p) :
     abundance p = 1+1/(p:ℚ) := by
   unfold abundance
   rw [add_div,div_self (by exact_mod_cast pos.ne')]
 
 -- The master chain estimate turns the balance equation into a lower bound on the root product.
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem five_kernel_profile_leaf_bound {a e : ℕ} {P : Finset ℕ}
     (prime : ∀ p ∈ P, p.Prime ∧ p ≠ 2)
     (balance : (2^a+1)*(1+5^e)*(∏ p ∈ P, (p+1)) =
@@ -340,29 +311,21 @@ private theorem five_kernel_profile_leaf_bound {a e : ℕ} {P : Finset ℕ}
 
 private def rootWeight (q : ℕ) : ℚ := abundance q * profileWeight fiveLargeSourceRows q
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem rootWeight_nonneg (q : ℕ) : 0 ≤ rootWeight q :=
   mul_nonneg (by unfold abundance; positivity)
     (zero_le_one.trans (fiveProfile_bounds five_large_source_profile_checked q).1)
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem rootWeight_one {q : ℕ} (hq : 0 < q) : 1 ≤ rootWeight q := by
   have pos : (0 : ℚ) < q := by exact_mod_cast hq
   apply one_le_mul_of_one_le_of_one_le _ (fiveProfile_bounds five_large_source_profile_checked q).1
   unfold abundance
   exact (one_le_div pos).mpr (by linarith)
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem rootWeight_le {q : ℕ} (hq : 2 < q) : rootWeight q ≤ terminalFactor q := by
   rw [← charge_eq hq]
   exact mul_le_mul_of_nonneg_left (fiveProfile_bounds five_large_source_profile_checked q).2
     (by unfold abundance; positivity)
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem rootFactor_one (k j : ℕ) : 1 ≤ fiveRootFactor k j := by
   unfold fiveRootFactor
   dsimp only
@@ -374,8 +337,6 @@ private theorem rootFactor_one (k j : ℕ) : 1 ≤ fiveRootFactor k j := by
     exact (one_le_div (by linarith)).mpr (by linarith)
   · rfl
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem rootWeight_le_factor {q k j : ℕ} (hq : q.Prime) (hq2 : q ≠ 2)
     (ho : Odd (k+j)) (he : q+1 = 2^k*5^j) : rootWeight q ≤ fiveRootFactor k j := by
   have ep : 2^k*5^j-1=q := by omega
@@ -387,8 +348,6 @@ private theorem rootWeight_le_factor {q k j : ℕ} (hq : q.Prime) (hq2 : q ≠ 2
   · exact rootWeight_le (lt_of_le_of_ne hq.two_le hq2.symm)
 
 -- Distinct roots occupy distinct cells because their indices recover q + 1.
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem rectangle_root_product (S : Finset ℕ) (K J : ℕ → ℕ)
     (hp : ∀ q ∈ S, q.Prime ∧ q ≠ 2)
     (index : ∀ q ∈ S, 1 ≤ K q ∧ K q ≤ 14 ∧ J q < 7 ∧
@@ -424,8 +383,6 @@ private def fiberCap (j : ℕ) : ℚ :=
   (u : ℚ)/((u : ℚ)-2)
 
 -- Beyond the first-index cutoff, bound each of the seven second-index fibers separately.
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem large_first_index_product (S : Finset ℕ) (K J : ℕ → ℕ)
     (hp : ∀ q ∈ S, 2 < q)
     (index : ∀ q ∈ S, 14 < K q ∧ J q < 7 ∧ q+1=2^(K q)*5^(J q)) :
@@ -455,8 +412,6 @@ private theorem large_first_index_product (S : Finset ℕ) (K J : ℕ → ℕ)
           omega
 
 -- The rectangle and its two disjoint tails cover all roots other than three.
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem product_non_three (S : Finset ℕ)
     (prime : ∀ q ∈ S, q.Prime ∧ q ≠ 2)
     (ne_three : ∀ q ∈ S, q ≠ 3)
@@ -505,8 +460,6 @@ private theorem product_non_three (S : Finset ℕ)
     _ ≤ fiveRootRectangle*(1/(1-fiveRootTailLoss)) := mul_le_mul_of_nonneg_left caps rect_nn
     _ = _ := by ring
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem five_kernel_root_product_bound (L : Finset ℕ)
     (prime : ∀ q ∈ L, q.Prime ∧ q ≠ 2)
     (leaf : ∀ q ∈ L, ∀ c : ℕ, c.Prime → c ≠ 2 → c ∣ q+1 → c=5) :
@@ -532,8 +485,6 @@ private theorem five_kernel_root_product_bound (L : Finset ℕ)
     _ = _ := by ring
 
 -- Apply the root estimate to the squarefree part of the unitary-perfect integer.
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 private theorem profile_leaf_lower {n : ℕ}
     (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeated : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 5)
@@ -592,8 +543,6 @@ private theorem profile_leaf_lower {n : ℕ}
       (by positivity) (by positivity)) weights)
 
 
-set_option maxRecDepth 16000 in
-set_option maxHeartbeats 16000000 in
 theorem bound_with_profile {n : ℕ}
     (perfect : Erdos1052.IsUnitaryPerfect n)
     (repeated : ∀ p, p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n ↔ p = 5)
