@@ -1,26 +1,8 @@
 import OMAStatements.S_oeis_a269623
 
-/-!
-OEIS A269623 (R. H. Hardin, Mar 01 2016): Number of length-7 0..n arrays with no repeated value differing from the previous repeated value by other than plus two, zero or minus 1.
-Conjectures from Colin Barker, Jan 25 2019: G.f.: x*(92 + 1004*x + 2200*x^2 + 2141*x^3 - 370*x^4 + 187*x^5 - 340*x^6 + 179*x^7 - 62*x^8 + 9*x^9) / (1 - x)^8. a(n) = 8*a(n-1) - 28*a(n-2) + 56*a(n-3) - 70*a(n-4) + 56*a(n-5) - 28*a(n-6) + 8*a(n-7) - a(n-8) for n>10.
 
-Proof. The repeated values are the values of the adjacent equal pairs, in order (`reps`), and
-consecutive repeated values p, c must satisfy (c : ℕ) = (p : ℕ) + 2 ∨ c = p ∨ (p : ℕ) = (c : ℕ) + 1 (`R`). Reading the array from the left
-with state (last value v, last repeated value r), G(m, v, r) counts the valid continuations by m
-entries, and G(m + 1, v, r) = [R r v] G(m, v, v) + sum over a != v of G(m, a, r) (`G_succ`).
-Unrolling the second term, G(m, v, r) = n^m + sum over d < m and w of f_d(v, w) [R r w] H(m - 1 - d, w)
-(`G_unroll`), where f_d(v, w) counts the walks of d moves to a different value from v to w, equal to
-A_d or B_d as v = w or not (`fK_eq`), and H(j, w) = G(j, w, w). Apart from 0, the relation allows
-the steps 2 and -1, so H(j, .) is an explicit combination of the numbers E_k(w) of walks of k
-such steps from w that stay in 0..n (`H0`, ...), and the sum of E_k(w) over w is the sum over the
-2^k step sequences of the number of starting points, n + 1 minus the span of the sequence when that
-is positive (`sum_E`, `W0`, ...). This gives a(n) for every n (`a_form`), and a polynomial in n for
-n >= 3 (`a_poly`); the g.f. and the recurrence follow by comparing coefficients.
--/
-
-namespace OMA.S_oeis_a269623
-
-open PowerSeries Finset
+open OMA.S_oeis_a269623 PowerSeries Finset
+namespace S
 
 
 /-- The relation between consecutive repeated values. -/
@@ -651,15 +633,6 @@ theorem gf :
     simp only [W0, W1, W2, cnt] at h
     norm_num at h
     exact_mod_cast h
-  have v3 : (a 3 : ℚ) = 13544 := by rw [a_poly 3 (by norm_num)]; norm_num
-  have v4 : (a 4 : ℚ) = 66925 := by rw [a_poly 4 (by norm_num)]; norm_num
-  have v5 : (a 5 : ℚ) = 246798 := by rw [a_poly 5 (by norm_num)]; norm_num
-  have v6 : (a 6 : ℚ) = 742487 := by rw [a_poly 6 (by norm_num)]; norm_num
-  have v7 : (a 7 : ℚ) = 1923796 := by rw [a_poly 7 (by norm_num)]; norm_num
-  have v8 : (a 8 : ℚ) = 4447329 := by rw [a_poly 8 (by norm_num)]; norm_num
-  have v9 : (a 9 : ℚ) = 9398090 := by rw [a_poly 9 (by norm_num)]; norm_num
-  have v10 : (a 10 : ℚ) = 18471403 := by rw [a_poly 10 (by norm_num)]; norm_num
-  have v11 : (a 11 : ℚ) = 34200192 := by rw [a_poly 11 (by norm_num)]; norm_num
   set A := PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) with hA
   have e1 : A * (1 - X) ^ 8 = A - C (8 : ℚ) * (A * X ^ 1) + C (28 : ℚ) * (A * X ^ 2) - C (56 : ℚ) * (A * X ^ 3) + C (70 : ℚ) * (A * X ^ 4) - C (56 : ℚ) * (A * X ^ 5) + C (28 : ℚ) * (A * X ^ 6) - C (8 : ℚ) * (A * X ^ 7) + A * X ^ 8 := by
     simp only [map_ofNat]
@@ -671,90 +644,19 @@ theorem gf :
   ext n
   simp only [map_sub, map_add, coeff_mul_C, coeff_mul_X_pow', coeff_X_pow, hA, coeff_mk,
     coeff_C_mul]
-  rcases n with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | m
-  · simp
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
-      if_false, v1]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
-      if_false, v1, v2]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
-      if_false, v1, v2, v3]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
-      if_false, v1, v2, v3, v4]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
-      if_false, v1, v2, v3, v4, v5]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
-      if_false, v1, v2, v3, v4, v5, v6]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
-      if_false, v1, v2, v3, v4, v5, v6, v7]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
-      if_false, v1, v2, v3, v4, v5, v6, v7, v8]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
-      if_false, v1, v2, v3, v4, v5, v6, v7, v8, v9]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
-      if_false, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10]
-    all_goals norm_num
-  · simp only [Nat.reduceAdd, Nat.reduceSub, Nat.reduceLeDiff, Nat.reduceEqDiff, if_true,
-      if_false, v1, v2, v3, v4, v5, v6, v7, v8, v9, v10, v11]
-    all_goals norm_num
-  · simp only [show ¬ (m + 12 = 0) by omega,
-      show 1 ≤ m + 12 by omega,
-      show m + 12 - 1 = m + 11 by omega,
-      show ¬ (m + 11 = 0) by omega,
-      show 2 ≤ m + 12 by omega,
-      show m + 12 - 2 = m + 10 by omega,
-      show ¬ (m + 10 = 0) by omega,
-      show 3 ≤ m + 12 by omega,
-      show m + 12 - 3 = m + 9 by omega,
-      show ¬ (m + 9 = 0) by omega,
-      show 4 ≤ m + 12 by omega,
-      show m + 12 - 4 = m + 8 by omega,
-      show ¬ (m + 8 = 0) by omega,
-      show 5 ≤ m + 12 by omega,
-      show m + 12 - 5 = m + 7 by omega,
-      show ¬ (m + 7 = 0) by omega,
-      show 6 ≤ m + 12 by omega,
-      show m + 12 - 6 = m + 6 by omega,
-      show ¬ (m + 6 = 0) by omega,
-      show 7 ≤ m + 12 by omega,
-      show m + 12 - 7 = m + 5 by omega,
-      show ¬ (m + 5 = 0) by omega,
-      show 8 ≤ m + 12 by omega,
-      show m + 12 - 8 = m + 4 by omega,
-      show ¬ (m + 4 = 0) by omega,
-      show ¬ (m + 12 = 1) by omega,
-      show ¬ (m + 12 = 2) by omega,
-      show ¬ (m + 12 = 3) by omega,
-      show ¬ (m + 12 = 4) by omega,
-      show ¬ (m + 12 = 5) by omega,
-      show ¬ (m + 12 = 6) by omega,
-      show ¬ (m + 12 = 7) by omega,
-      show ¬ (m + 12 = 8) by omega,
-      show ¬ (m + 12 = 9) by omega,
-      show ¬ (m + 12 = 10) by omega, if_true, if_false]
-    rw [a_poly (m + 12) (by omega), a_poly (m + 11) (by omega), a_poly (m + 10) (by omega), a_poly (m + 9) (by omega), a_poly (m + 8) (by omega), a_poly (m + 7) (by omega), a_poly (m + 6) (by omega), a_poly (m + 5) (by omega), a_poly (m + 4) (by omega)]
-    push_cast
+  rcases lt_or_ge n 12 with h | h
+  · interval_cases n <;> simp (disch := omega) [a_poly, v1, v2] <;> norm_num
+  · obtain ⟨m, rfl⟩ : ∃ m, n = m + 12 := ⟨n - 12, by omega⟩
+    simp (disch := omega) [if_pos, if_neg, a_poly]
     ring
 
 /-- Barker's recurrence. -/
 theorem recur : ∀ n : ℕ, 10 < n → (a n : ℤ) = 8 * a (n - 1) - 28 * a (n - 2) + 56 * a (n - 3) - 70 * a (n - 4) + 56 * a (n - 5) - 28 * a (n - 6) + 8 * a (n - 7) - a (n - 8) := by
   intro n hn
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 11 := ⟨n - 11, by omega⟩
-  rw [show m + 11 - 1 = m + 10 by omega, show m + 11 - 2 = m + 9 by omega, show m + 11 - 3 = m + 8 by omega, show m + 11 - 4 = m + 7 by omega, show m + 11 - 5 = m + 6 by omega, show m + 11 - 6 = m + 5 by omega, show m + 11 - 7 = m + 4 by omega, show m + 11 - 8 = m + 3 by omega]
-  have h : (a (m + 11) : ℚ) = 8 * a (m + 10) - 28 * a (m + 9) + 56 * a (m + 8) - 70 * a (m + 7) + 56 * a (m + 6) - 28 * a (m + 5) + 8 * a (m + 4) - a (m + 3) := by
-    rw [a_poly (m + 11) (by omega), a_poly (m + 10) (by omega), a_poly (m + 9) (by omega), a_poly (m + 8) (by omega), a_poly (m + 7) (by omega), a_poly (m + 6) (by omega), a_poly (m + 5) (by omega), a_poly (m + 4) (by omega), a_poly (m + 3) (by omega)]
-    push_cast
-    ring
-  exact_mod_cast h
+  qify
+  simp (disch := omega) [a_poly]
+  ring
 
 /-- Barker's conjectures. -/
 theorem conjecture :
@@ -763,7 +665,7 @@ theorem conjecture :
     ∀ n : ℕ, 10 < n → (a n : ℤ) = 8 * a (n - 1) - 28 * a (n - 2) + 56 * a (n - 3) - 70 * a (n - 4) + 56 * a (n - 5) - 28 * a (n - 6) + 8 * a (n - 7) - a (n - 8) :=
   ⟨gf, recur⟩
 
-end OMA.S_oeis_a269623
+end S
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a269623.main :=
-  OMA.S_oeis_a269623.conjecture
+  S.conjecture

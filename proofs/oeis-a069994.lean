@@ -1,21 +1,4 @@
 import OMAStatements.S_oeis_a069994
-import Mathlib
-
-/-!
-# Proof of OEIS A069994
-
-For `n ≥ 1` and `m = 2 * n - 1`:
-1. `a n = 6 ^ m * B_m(1 / 6)`.
-2. Expanding `B_m(1/6 + 2/6) + B_m(1/6 - 2/6)` via Taylor shift and using `B_m(1/2) = 0`,
-   `B_m(5/6) = -B_m(1/6)`, and `B_m(5/6) - B_m(-1/6) = m * (-1/6)^(m-1)` yields the recurrence
-   `3 * (a n / 2) + 2 * ∑_{k=1}^{n-1} C(m, 2k) * 4^k * (a (n - k) / 2) = -3 * m`,
-   so `a n / 2 = z / 3^k` with `z` odd.
-3. From Faulhaber's formula for `n = 3`, strong induction shows `3 * B_i` is 3-locally integral
-   for all `i`, so `a n = 1 + 3 * q` with `q` 3-locally integral.
-4. Combining (2) and (3) shows `a n / 2 = c` for an integer `c` coprime to `6`.
-   Hence `B_m(1/6) = c / (2^(m-1) * 3^m)` is in lowest terms, so `(B_m(1/6)).num = c`
-   and `a n = 2 * c`.
--/
 
 open OMA.S_oeis_a069994
 
@@ -132,52 +115,6 @@ private lemma eval_bernoulli_add (m : ℕ) (x y : ℚ) :
     _ = bernoulli (m - r - s) * ((m.choose r : ℚ) * ((m - r).choose s : ℚ)) * x ^ s * y ^ r := by rw [hchQ]
     _ = (m.choose r : ℚ) * (bernoulli (m - r - s) * ((m - r).choose s : ℚ) * x ^ s) * y ^ r := by ring
 
-private lemma bernoulli_eval_one (j : ℕ) :
-    (Polynomial.bernoulli j).eval 1 = bernoulli j + if j = 1 then 1 else 0 := by
-  rw [eval_bernoulli_eq, Finset.sum_range_succ]
-  simp only [one_pow, mul_one, Nat.choose_self, Nat.cast_one]
-  rw [add_comm]
-  congr 1
-  have h := sum_bernoulli j
-  rw [← h]
-  refine Finset.sum_congr rfl fun i _ => by ring
-
-private lemma eval_bernoulli_add_one {m : ℕ} (hm : 1 ≤ m) (x : ℚ) :
-    (Polynomial.bernoulli m).eval (x + 1) - (Polynomial.bernoulli m).eval x =
-      (m : ℚ) * x ^ (m - 1) := by
-  rw [add_comm, eval_bernoulli_add m 1 x, eval_bernoulli_eq m x]
-  have h0 :
-      ∑ i ∈ Finset.range (m + 1), bernoulli i * (m.choose i : ℚ) * x ^ (m - i) =
-        ∑ r ∈ Finset.range (m + 1), (m.choose r : ℚ) * bernoulli (m - r) * x ^ r := by
-    rw [← Finset.sum_range_reflect (fun r => (m.choose r : ℚ) * bernoulli (m - r) * x ^ r) (m + 1)]
-    refine Finset.sum_congr rfl fun i hi => ?_
-    have him : i ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)
-    have h1 : m + 1 - 1 - i = m - i := by omega
-    have h2 : m - (m - i) = i := Nat.sub_sub_self him
-    rw [h1, h2, Nat.choose_symm him]
-    ring
-  rw [h0, ← Finset.sum_sub_distrib]
-  have hterm :
-      ∑ r ∈ Finset.range (m + 1),
-          ((m.choose r : ℚ) * (Polynomial.bernoulli (m - r)).eval 1 * x ^ r -
-            (m.choose r : ℚ) * bernoulli (m - r) * x ^ r) =
-        ∑ r ∈ Finset.range (m + 1), if r = m - 1 then (m : ℚ) * x ^ (m - 1) else 0 := by
-    refine Finset.sum_congr rfl fun r hr => ?_
-    have hrm : r ≤ m := Nat.lt_succ_iff.mp (Finset.mem_range.mp hr)
-    rw [bernoulli_eval_one (m - r)]
-    split_ifs with h1 h2
-    · subst h2
-      have hc : m.choose (m - 1) = m := by
-        rw [← Nat.choose_symm (by omega), show m - (m - 1) = 1 by omega, Nat.choose_one_right]
-      rw [hc]
-      ring
-    · exfalso; omega
-    · exfalso; omega
-    · ring
-  rw [hterm, Finset.sum_ite_eq']
-  have hmem : m - 1 ∈ Finset.range (m + 1) := Finset.mem_range.mpr (by omega)
-  simp [hmem]
-
 private lemma eval_bernoulli_half_of_odd {m : ℕ} (hodd : Odd m) :
     (Polynomial.bernoulli m).eval (1 / 2 : ℚ) = 0 := by
   have h := Polynomial.bernoulli_eval_one_sub m (1 / 2 : ℚ)
@@ -198,20 +135,10 @@ private lemma recurrence_half_a {n : ℕ} (hn : 1 ≤ n) :
     rw [show (1 / 6 : ℚ) + 1 / 3 = 1 / 2 by norm_num]
     exact eval_bernoulli_half_of_odd hmodd
   have hneg : (Polynomial.bernoulli m).eval (1 / 6 + -(1 / 3) : ℚ) =
-      -(Polynomial.bernoulli m).eval (1 / 6 : ℚ) - (m : ℚ) * (-(1 / 6 : ℚ)) ^ (m - 1) := by
-    have hshift := eval_bernoulli_add_one hm1 (-(1 / 6 : ℚ))
-    have hsym := Polynomial.bernoulli_eval_one_sub m (1 / 6 : ℚ)
-    rw [hmodd.neg_one_pow] at hsym
-    have h56 : (-(1 / 6 : ℚ)) + 1 = 1 - 1 / 6 := by norm_num
-    rw [h56, hsym] at hshift
-    rw [show (1 / 6 : ℚ) + -(1 / 3) = -(1 / 6 : ℚ) by norm_num]
-    linarith
-  have hmeven : Even (m - 1) := ⟨n - 1, by omega⟩
-  have hnegpow : (-(1 / 6 : ℚ)) ^ (m - 1) = (1 / 6 : ℚ) ^ (m - 1) := by
-    rcases hmeven with ⟨t, ht⟩
-    rw [ht, show t + t = 2 * t by omega, pow_mul, pow_mul]
-    norm_num
-  rw [hnegpow] at hneg
+      -(Polynomial.bernoulli m).eval (1 / 6 : ℚ) - (m : ℚ) * (1 / 6 : ℚ) ^ (m - 1) := by
+    rw [show (1 / 6 : ℚ) + -(1 / 3) = -(1 / 6) by norm_num, Polynomial.bernoulli_eval_neg,
+      hmodd.neg_one_pow]
+    ring
   have hsum :
       -(Polynomial.bernoulli m).eval (1 / 6 : ℚ) - (m : ℚ) * (1 / 6 : ℚ) ^ (m - 1) =
         ∑ r ∈ Finset.range (m + 1),
