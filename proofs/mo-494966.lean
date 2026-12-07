@@ -1,5 +1,4 @@
 import OMAStatements.S_mo_494966
-import Mathlib
 open OMA.S_mo_494966 Polynomial
 private theorem hx : x ≠ 0 := X_ne_zero
 private theorem hy : y ≠ 0 := C_ne_zero.mpr X_ne_zero
@@ -13,9 +12,8 @@ private theorem cancel {a b : R} (h : x*a=x*b) : a=b := mul_left_cancel₀ hx h
 theorem OMA.solution : type_of% @OMA.S_mo_494966.main := by
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rintro ⟨a,b⟩ ⟨c,d⟩ h
-    have h1 : y*a = y*c := congrArg Prod.fst h
-    have h3 : -x*b = -x*d := congrArg (fun z => z.2.2) h
-    exact Prod.ext (mul_left_cancel₀ hy h1) (mul_left_cancel₀ hx (by linear_combination -h3))
+    simp only [S, Prod.mk.injEq] at h
+    exact Prod.ext (mul_left_cancel₀ hy h.1) (mul_left_cancel₀ hx (by linear_combination -h.2.2))
   · intro a b c
     constructor
     · intro h
@@ -25,16 +23,12 @@ theorem OMA.solution : type_of% @OMA.S_mo_494966.main := by
       obtain ⟨q,hq⟩ := dv (a:=b+y*s) ⟨-a,by linear_combination h'⟩
       have ha : a= -y*q := cancel (by linear_combination h' - y*hq)
       refine ⟨(-q,-s), ?_⟩
-      apply Prod.ext
-      · change y * (-q) = a; linear_combination -ha
-      · apply Prod.ext
-        · change -x * (-q) + y * (-s) = b; linear_combination -hq
-        · change -x * (-s) = x*s; ring
+      simp only [S, Prod.mk.injEq]
+      exact ⟨by linear_combination -ha, by linear_combination -hq, by ring⟩
     · rintro ⟨⟨u,v⟩,h⟩; cases h; simp; ring
   · intro a b c
-    apply Prod.ext
-    · dsimp [S,B]; ring
-    · apply Prod.ext <;> dsimp [S,B] <;> ring
+    simp only [S, B, Prod.mk.injEq]
+    exact ⟨by ring, by ring, by ring⟩
   · intro a b c; constructor
     · intro h; obtain ⟨h₁,h₂⟩ := Prod.mk.inj h
       change x*a+y*b=0 at h₁; change x*b+y*c=0 at h₂
