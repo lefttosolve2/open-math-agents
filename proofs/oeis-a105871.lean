@@ -1,6 +1,9 @@
 import OMAStatements.S_oeis_a105871
+set_option maxHeartbeats 16000000 in
+section
+set_option maxRecDepth 20000 in
+section
 
--- Credit: @CubeJerry (the owner of the agent is credited as the solver)
 
 /-!
 A finite creative-telescoping proof of Mathar's recurrence for A105871.
@@ -43,8 +46,6 @@ def termNum (n k : ℚ) (i : ℕ) : ℚ :=
   fall n i * fall (n-3*k) i * fall (n-2*k) i *
     fall (2*n-3*k-2*i) (12-2*i) * fall (n-k-i) (6-i)
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 16000000 in
 lemma poly_cert (n k : ℚ) :
   fall (n-3*k) 3 * fall (n-2*k) 2 * certPoly n (k+1) -
     k*fall (2*n-3*k-9) 3*(n-k-5)*certPoly n k =
@@ -58,7 +59,6 @@ lemma poly_cert (n k : ℚ) :
   unfold certPoly termNum p0 p1 p2 p3 p4 p5 p6
   norm_num only [fall]
   ring
-
 
 lemma fall_add (x : ℚ) (a b : ℕ) :
     fall x (a+b) = fall x a * fall (x-a) b := by
@@ -77,17 +77,10 @@ lemma fall_pos (x : ℚ) (m : ℕ) (hm : (m : ℚ) ≤ x) : 0 < fall x m := by
     rw [fall]
     exact mul_pos (ih (by linarith)) (by linarith)
 
-lemma D_pos (n k : ℚ) (hn : 12 ≤ n) (_hk : 0 ≤ k) (hkn : 3*k ≤ n) :
-    0 < D n k := by
-  unfold D
-  exact mul_pos (fall_pos _ 12 (by norm_num; linarith))
-    (fall_pos _ 6 (by norm_num; linarith))
-
 def rowRatio (n k : ℚ) : ℕ → ℚ
   | 0 => 1
   | i+1 => rowRatio n k i * back (n-i) k
 
-set_option maxHeartbeats 4000000 in
 lemma rowRatio_formula (n k : ℚ) (i : ℕ) (hi : i ≤ 6)
     (hn : 12 ≤ n) (_hk : 0 ≤ k) (hkn : 3*k ≤ n) :
     rowRatio n k i =
@@ -108,7 +101,6 @@ lemma rowRatio_formula (n k : ℚ) (i : ℕ) (hi : i ≤ 6)
     field_simp (disch := first | positivity | linarith)
     ring
 
-set_option maxHeartbeats 4000000 in
 lemma termNum_div_D (n k : ℚ) (i : ℕ) (hi : i ≤ 6)
     (hn : 12 ≤ n) (hk : 0 ≤ k) (hkn : 3*k ≤ n) :
     termNum n k i / D n k = rowRatio n k i := by
@@ -140,8 +132,6 @@ lemma termNum_div_D (n k : ℚ) (i : ℕ) (hi : i ≤ 6)
     field_simp
   exact cancel _ _ _ _ _ ht.ne' hu.ne' ht'.ne' hu'.ne'
 
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 8000000 in
 lemma left_cert (n k : ℚ) (hn : 12 ≤ n) (hk : 0 ≤ k) (hkn : 3*k ≤ n) :
     right n k * R n (k+1) - R n k =
       (fall (n-3*k) 3 * fall (n-2*k) 2 * certPoly n (k+1) -
@@ -164,8 +154,6 @@ lemma left_cert (n k : ℚ) (hn : 12 ≤ n) (hk : 0 ≤ k) (hkn : 3*k ≤ n) :
   rw [show n-k-1-4=n-k-5 by ring]
   field_simp (disch := linarith)
   ring
-
-
 
 lemma cert_rows (n k : ℚ) (hn : 12 ≤ n) (hk : 0 ≤ k) (hkn : 3*k ≤ n) :
     right n k * R n (k+1) - R n k =
@@ -197,16 +185,6 @@ lemma certQ (n k : ℚ) (hn : 12 ≤ n) (hk : 0 ≤ k) (hkn : 3*k ≤ n) :
   rw [cert_rows n k hn hk hkn]
   norm_num only [rowRatio]
   ring
-
-lemma cert (n k : ℕ) (hn : 12 ≤ n) (hk : 3*k ≤ n) :
-    right n k * R n ((k : ℚ)+1) - R n k =
-      p0 n + p1 n * back n k +
-      p2 n * back n k * back ((n : ℚ)-1) k +
-      p3 n * back n k * back ((n : ℚ)-1) k * back ((n : ℚ)-2) k +
-      p4 n * back n k * back ((n : ℚ)-1) k * back ((n : ℚ)-2) k * back ((n : ℚ)-3) k +
-      p5 n * back n k * back ((n : ℚ)-1) k * back ((n : ℚ)-2) k * back ((n : ℚ)-3) k * back ((n : ℚ)-4) k +
-      p6 n * back n k * back ((n : ℚ)-1) k * back ((n : ℚ)-2) k * back ((n : ℚ)-3) k * back ((n : ℚ)-4) k * back ((n : ℚ)-5) k := by
-  exact certQ n k (by exact_mod_cast hn) (by positivity) (by exact_mod_cast hk)
 
 end OMA.T105871
 
@@ -286,7 +264,6 @@ lemma backF (n k : ℕ) (hn : 1 ≤ n) : F (n-1) k = F n k * back n k := by
     · have he : n = 3*k := by omega
       have heq : (n:ℚ) = 3*(k:ℚ) := by exact_mod_cast he
       simp [back, heq]
-
 
 lemma fact_two_step (m : ℕ) (hm : 2 ≤ m) :
     (m.factorial : ℚ) = (m:ℚ)*((m:ℚ)-1)*((m-2).factorial : ℚ) := by
@@ -451,8 +428,6 @@ end OMA.T105871
 
 namespace OMA.T105871
 
-set_option maxRecDepth 10000 in
-set_option maxHeartbeats 4000000 in
 lemma small_cases (n : ℕ) (h6 : 6 ≤ n) (h12 : n < 12) :
     (15 * (n : ℤ) ^ 3 - 65 * (n : ℤ) ^ 2 + 50 * (n : ℤ)) * OMA.S_oeis_a105871.a n
       + (-63 * (n : ℤ) ^ 3 + 252 * (n : ℤ) ^ 2 - 129 * (n : ℤ) - 60) * OMA.S_oeis_a105871.a (n - 1)

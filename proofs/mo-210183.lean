@@ -1,5 +1,7 @@
 import OMAStatements.S_mo_210183
 
+abbrev T := true
+abbrev F := false
 open OMA.S_mo_210183
 
 private theorem localGeometry : ∀ v : V, (steps v).length = 3 ∧
@@ -33,7 +35,6 @@ private theorem fourWorks : internalProper four ∧ ∀ j,
     (touches 10 (edge j) → (2 : Fin 4) ≠ four j) := by
   unfold internalProper touches
   decide +kernel
-
 
 private def allowed (row : List ℕ) (past : List (Fin 3)) (x : Fin 3) : Bool :=
   row.all (fun j => decide (x ≠ past.getD j 0))
@@ -219,58 +220,57 @@ private theorem noThree (f : Fin 37 → Fin 3) (h : internalProper f) : False :=
 
 /-- Possible terminal records with at most three cuts in a single block. -/
 private def singles : List Strip := [
-  ⟨(false, false), (false, false), 0, 0, 2⟩,
-  ⟨(false, false), (false, false), 3, 1, 2⟩,
-  ⟨(false, false), (true, false), 2, 1, 2⟩,
-  ⟨(false, false), (true, false), 3, 2, 2⟩,
-  ⟨(false, false), (false, true), 2, 1, 2⟩,
-  ⟨(false, false), (false, true), 3, 2, 2⟩,
-  ⟨(true, false), (false, false), 2, 1, 2⟩,
-  ⟨(true, false), (false, false), 3, 2, 2⟩,
-  ⟨(true, false), (true, false), 2, 2, 2⟩,
-  ⟨(true, false), (true, false), 3, 2, 2⟩,
-  ⟨(true, false), (true, true), 2, 2, 1⟩,
-  ⟨(true, false), (true, true), 3, 2, 2⟩,
-  ⟨(false, true), (false, false), 2, 1, 2⟩,
-  ⟨(false, true), (false, false), 3, 2, 2⟩,
-  ⟨(false, true), (false, true), 2, 2, 2⟩,
-  ⟨(false, true), (false, true), 3, 2, 2⟩,
-  ⟨(false, true), (true, true), 2, 2, 1⟩,
-  ⟨(false, true), (true, true), 3, 2, 2⟩,
-  ⟨(true, true), (true, false), 2, 2, 1⟩,
-  ⟨(true, true), (true, false), 3, 2, 2⟩,
-  ⟨(true, true), (false, true), 2, 2, 1⟩,
-  ⟨(true, true), (false, true), 3, 2, 2⟩,
-  ⟨(true, true), (true, true), 0, 2, 0⟩,
-  ⟨(true, true), (true, true), 3, 2, 1⟩]
+  ⟨(F, F), (F, F), 0, 0, 2⟩,
+  ⟨(F, F), (F, F), 3, 1, 2⟩,
+  ⟨(F, F), (T, F), 2, 1, 2⟩,
+  ⟨(F, F), (T, F), 3, 2, 2⟩,
+  ⟨(F, F), (F, T), 2, 1, 2⟩,
+  ⟨(F, F), (F, T), 3, 2, 2⟩,
+  ⟨(T, F), (F, F), 2, 1, 2⟩,
+  ⟨(T, F), (F, F), 3, 2, 2⟩,
+  ⟨(T, F), (T, F), 2, 2, 2⟩,
+  ⟨(T, F), (T, F), 3, 2, 2⟩,
+  ⟨(T, F), (T, T), 2, 2, 1⟩,
+  ⟨(T, F), (T, T), 3, 2, 2⟩,
+  ⟨(F, T), (F, F), 2, 1, 2⟩,
+  ⟨(F, T), (F, F), 3, 2, 2⟩,
+  ⟨(F, T), (F, T), 2, 2, 2⟩,
+  ⟨(F, T), (F, T), 3, 2, 2⟩,
+  ⟨(F, T), (T, T), 2, 2, 1⟩,
+  ⟨(F, T), (T, T), 3, 2, 2⟩,
+  ⟨(T, T), (T, F), 2, 2, 1⟩,
+  ⟨(T, T), (T, F), 3, 2, 2⟩,
+  ⟨(T, T), (F, T), 2, 2, 1⟩,
+  ⟨(T, T), (F, T), 3, 2, 2⟩,
+  ⟨(T, T), (T, T), 0, 2, 0⟩,
+  ⟨(T, T), (T, T), 3, 2, 1⟩]
 
 /-- Possible terminal records with at most three cuts after at least two blocks. -/
 private def chains : List Strip := [
-  ⟨(false, false), (false, false), 0, 0, 2⟩,
-  ⟨(false, false), (false, false), 3, 1, 2⟩,
-  ⟨(false, false), (true, false), 2, 1, 2⟩,
-  ⟨(false, false), (true, false), 3, 2, 2⟩,
-  ⟨(false, false), (false, true), 2, 1, 2⟩,
-  ⟨(false, false), (false, true), 3, 2, 2⟩,
-  ⟨(false, false), (true, true), 2, 2, 2⟩,
-  ⟨(false, false), (true, true), 3, 2, 2⟩,
-  ⟨(true, false), (false, false), 2, 1, 2⟩,
-  ⟨(true, false), (false, false), 3, 2, 2⟩,
-  ⟨(true, false), (true, true), 2, 2, 1⟩,
-  ⟨(true, false), (true, true), 3, 2, 2⟩,
-  ⟨(false, true), (false, false), 2, 1, 2⟩,
-  ⟨(false, true), (false, false), 3, 2, 2⟩,
-  ⟨(false, true), (true, true), 2, 2, 1⟩,
-  ⟨(false, true), (true, true), 3, 2, 2⟩,
-  ⟨(true, true), (false, false), 2, 2, 2⟩,
-  ⟨(true, true), (false, false), 3, 2, 2⟩,
-  ⟨(true, true), (true, false), 2, 2, 1⟩,
-  ⟨(true, true), (true, false), 3, 2, 2⟩,
-  ⟨(true, true), (false, true), 2, 2, 1⟩,
-  ⟨(true, true), (false, true), 3, 2, 2⟩,
-  ⟨(true, true), (true, true), 0, 2, 0⟩,
-  ⟨(true, true), (true, true), 3, 2, 1⟩]
-
+  ⟨(F, F), (F, F), 0, 0, 2⟩,
+  ⟨(F, F), (F, F), 3, 1, 2⟩,
+  ⟨(F, F), (T, F), 2, 1, 2⟩,
+  ⟨(F, F), (T, F), 3, 2, 2⟩,
+  ⟨(F, F), (F, T), 2, 1, 2⟩,
+  ⟨(F, F), (F, T), 3, 2, 2⟩,
+  ⟨(F, F), (T, T), 2, 2, 2⟩,
+  ⟨(F, F), (T, T), 3, 2, 2⟩,
+  ⟨(T, F), (F, F), 2, 1, 2⟩,
+  ⟨(T, F), (F, F), 3, 2, 2⟩,
+  ⟨(T, F), (T, T), 2, 2, 1⟩,
+  ⟨(T, F), (T, T), 3, 2, 2⟩,
+  ⟨(F, T), (F, F), 2, 1, 2⟩,
+  ⟨(F, T), (F, F), 3, 2, 2⟩,
+  ⟨(F, T), (T, T), 2, 2, 1⟩,
+  ⟨(F, T), (T, T), 3, 2, 2⟩,
+  ⟨(T, T), (F, F), 2, 2, 2⟩,
+  ⟨(T, T), (F, F), 3, 2, 2⟩,
+  ⟨(T, T), (T, F), 2, 2, 1⟩,
+  ⟨(T, T), (T, F), 3, 2, 2⟩,
+  ⟨(T, T), (F, T), 2, 2, 1⟩,
+  ⟨(T, T), (F, T), 3, 2, 2⟩,
+  ⟨(T, T), (T, T), 0, 2, 0⟩,
+  ⟨(T, T), (T, T), 3, 2, 1⟩]
 
 private def auditCuts : List (List ℕ) → List Bool → ℕ → Bool
   | [], past, k => decide (4 ≤ k ∨ lastBlock past k ∈ singles)

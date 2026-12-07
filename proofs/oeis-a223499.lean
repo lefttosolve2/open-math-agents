@@ -1,16 +1,10 @@
 import OMAStatements.S_oeis_a223499
+set_option maxHeartbeats 4000000 in
+section
 
 namespace OMA.S_oeis_a223499
 
 open PowerSeries Finset
-
-
-
-
-
-
-
-
 
 /-- Rows valid and consecutive rows compatible. -/
 def Valid {n : ℕ} (f : Fin n → Fin 6 × Fin 6 × Fin 6) : Prop :=
@@ -153,7 +147,6 @@ def MASK : ℕ := 30782403918
 /-- Fast adjacency. -/
 def adjB (x y : Fin 6) : Bool := Nat.testBit MASK (6 * x.val + y.val)
 
-set_option maxHeartbeats 4000000 in
 lemma adj_iff : ∀ x y : Fin 6, adj x y ↔ adjB x y = true := by
   decide +kernel
 
@@ -264,17 +257,14 @@ def dtab (r : Fin 6 × Fin 6 × Fin 6) : ℕ := if hrowB r = true then tab1 r.1 
 /-- W(2, r). -/
 def dtab2 (r : Fin 6 × Fin 6 × Fin 6) : ℕ := if hrowB r = true then tab2 r.1 r.2.1 r.2.2 else 0
 
-set_option maxHeartbeats 4000000 in
 lemma one_check : ∀ x y : Fin 6, adjB x y = true → ∀ z : Fin 6, adjB y z = true →
     succSum (x, y, z) (fun s => if hrowB s = true then 1 else 0) = dtab (x, y, z) := by
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 lemma two_check : ∀ x y : Fin 6, adjB x y = true → ∀ z : Fin 6, adjB y z = true →
     succSum (x, y, z) dtab = dtab2 (x, y, z) := by
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 lemma base_check : ∀ x y : Fin 6, adjB x y = true → ∀ z : Fin 6, adjB y z = true →
     succSum (x, y, z) dtab2 + 24 * dtab (x, y, z) = 15 * dtab2 (x, y, z) + 10 := by
   decide +kernel
@@ -340,19 +330,16 @@ lemma a_rec (n : ℕ) : a (n + 4) + 24 * a (n + 2) = 15 * a (n + 3) + 10 * a (n 
     exact W_rec n r
   · simp [hc]
 
-set_option maxHeartbeats 4000000 in
 lemma a_one : a 1 = 9 := by
   rw [a_succ]
   simp only [W_zeroB]
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 lemma a_two : a 2 = 115 := by
   rw [a_succ]
   simp only [W_one]
   decide +kernel
 
-set_option maxHeartbeats 4000000 in
 lemma a_three : a 3 = 1519 := by
   rw [a_succ]
   simp only [W_two]
@@ -471,20 +458,6 @@ theorem conjecture :
       (13 + (13 - 2 * Real.sqrt 39) * (7 - Real.sqrt 39) ^ n +
         (7 + Real.sqrt 39) ^ n * (13 + 2 * Real.sqrt 39)) / 39 :=
   ⟨gf, closed_form⟩
-
-/-- Controls: the entry's terms a(1..12), from the recurrence and a(1), a(2), a(3). -/
-theorem controls : a 1 = 9 ∧ a 2 = 115 ∧ a 3 = 1519 ∧ a 4 = 20115 ∧ a 5 = 266419 ∧ a 6 = 3528715 ∧ a 7 = 46737819 ∧ a 8 = 619042315 ∧ a 9 = 8199214219 ∧ a 10 = 108598575915 ∧ a 11 = 1438387920619 ∧ a 12 = 19051445129515 := by
-  have r0 := a_rec 0; have r1 := a_rec 1; have r2 := a_rec 2; have r3 := a_rec 3
-  have r4 := a_rec 4; have r5 := a_rec 5; have r6 := a_rec 6; have r7 := a_rec 7
-  have r8 := a_rec 8
-  have h1 := a_one; have h2 := a_two; have h3 := a_three
-  norm_num at r0 r1 r2 r3 r4 r5 r6 r7 r8
-  omega
-
-/-- Controls on the graph: 9 edges, every label has 3 neighbors. -/
-theorem graph_controls : edges.length = 9 ∧
-    ∀ x : Fin 6, ((univ : Finset (Fin 6)).filter (adj x)).card = 3 := by
-  decide +kernel
 
 end OMA.S_oeis_a223499
 
