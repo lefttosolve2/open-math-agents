@@ -18,16 +18,13 @@ theorem OMA.solution :
     have h7 : (x - y)^2 + x^2 + y^2 = 2 * (x^2 - x * y + y^2) := by ring
     have h8 : x = 0 := by nlinarith
     have h9 : y = 0 := by nlinarith
-    have h10 : x + y = 0 := by
-      rw [h8, h9]
-      norm_num
     linarith
   have h3 : 0 < (x + y) * (x^2 - x * y + y^2) := mul_pos hs h2
   rw [← h1, heq] at h3
   by_contra hz
-  have hz' : z ≤ 0 := by omega
   have hneg : z ^ 5 ≤ 0 := by
     have h1' : z ^ 5 = z * (z ^ 2) ^ 2 := by ring
     rw [h1']
-    exact mul_nonpos_of_nonpos_of_nonneg hz' (sq_nonneg _)
+    exact mul_nonpos_of_nonpos_of_nonneg (by omega) (sq_nonneg _)
   linarith
+
