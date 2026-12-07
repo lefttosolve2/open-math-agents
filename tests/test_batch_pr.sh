@@ -591,4 +591,59 @@ d=$(cat "$fx/site-main-deadline" 2>/dev/null)
 [[ $(cat "$fx/site-map-budget" 2>/dev/null) == "60 60" ]] || fail "site_batch.sh's map budget in the loop: $(cat "$fx/site-map-budget" 2>/dev/null)"
 rm -f "$fx/repo/tools/site_batch.sh"
 
+# 18. SITE_NO_LOCAL_LEAN=1 (a rented runner: no pull request's Lean, ever): a pull request's run and --queue refuse
+# (exit 9) before anything is read, checked, commented or landed; the loop checks no batch (its passes and sweeps go on);
+# credit (CREDIT_ONLY) is not a check and still runs. The checker is never called.
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main)
+printf '%s\n' '#!/usr/bin/env bash' "echo called >> '$fx/nolocal-calls'" 'echo {\"verdict\":\"accepted\"}' > "$fx/check-nl.sh"
+rc=0; CHECK="$fx/check-nl.sh" SITE_NO_LOCAL_LEAN=1 run || rc=$?
+(( rc == 9 )) && grep -q "#7: SITE_NO_LOCAL_LEAN=1: \[batch\] pull requests are checked with Lean on the runner" "$fx/err" || fail "no local, a pull request: exit $rc: $(tail -2 "$fx/err")"
+rc=0; WS="$fx/ws" BC="$fx/bc" CHECK="$fx/check-nl.sh" SITE_NO_LOCAL_LEAN=1 bash "$fx/repo/tools/batch_pr.sh" --queue > "$fx/out" 2> "$fx/err" || rc=$?
+(( rc == 9 )) || fail "no local, --queue: exit $rc"
+rc=0; WS="$fx/ws" BC="$fx/bc" CHECK="$fx/check-nl.sh" SITE_NO_LOCAL_LEAN=1 BATCH_LOOP_SECONDS=3 BATCH_IDLE_SLEEP=1 \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || rc=$?
+(( rc == 0 )) && grep -q "no batch checked in this pass" "$fx/err" || fail "no local, the loop: exit $rc: $(tail -3 "$fx/err")"
+[[ ! -e $fx/nolocal-calls && ! -e $fx/comment.json && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "no local: a batch was checked, commented or landed"
+rc=0; CHECK="$fx/check-nl.sh" SITE_NO_LOCAL_LEAN=0 run || rc=$?
+[[ -s $fx/nolocal-calls ]] || fail "SITE_NO_LOCAL_LEAN=0: the batch not checked (exit $rc)"
+# 18b. OMA_NO_LOCAL_CHECKS=1 (the runner's own switch, from its environment) implies it, even with SITE_NO_LOCAL_LEAN=0
+# or unset: the same refusals, the checker never called; 0: as before
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); rm -f "$fx/nolocal-calls"
+for v in "SITE_NO_LOCAL_LEAN=0" "-u SITE_NO_LOCAL_LEAN"; do
+  rc=0
+  # shellcheck disable=SC2086  # (word-split on purpose)
+  env $v OMA_NO_LOCAL_CHECKS=1 CHECK="$fx/check-nl.sh" WS="$fx/ws" BC="$fx/bc" LANES=2 bash "$fx/repo/tools/batch_pr.sh" 7 > "$fx/out" 2> "$fx/err" || rc=$?
+  (( rc == 9 )) && grep -q "#7: SITE_NO_LOCAL_LEAN=1 (OMA_NO_LOCAL_CHECKS=1): \[batch\] pull requests are checked with Lean" "$fx/err" || fail "OMA_NO_LOCAL_CHECKS=1 ($v), a pull request: exit $rc: $(tail -2 "$fx/err")"
+done
+rc=0; WS="$fx/ws" BC="$fx/bc" CHECK="$fx/check-nl.sh" OMA_NO_LOCAL_CHECKS=1 bash "$fx/repo/tools/batch_pr.sh" --queue > "$fx/out" 2> "$fx/err" || rc=$?
+(( rc == 9 )) || fail "OMA_NO_LOCAL_CHECKS=1, --queue: exit $rc"
+rc=0; WS="$fx/ws" BC="$fx/bc" CHECK="$fx/check-nl.sh" OMA_NO_LOCAL_CHECKS=1 SITE_NO_LOCAL_LEAN=0 BATCH_LOOP_SECONDS=3 BATCH_IDLE_SLEEP=1 \
+  bash "$fx/repo/tools/batch_pr.sh" --loop > "$fx/out" 2> "$fx/err" || rc=$?
+(( rc == 0 )) && grep -q "no batch checked in this pass" "$fx/err" || fail "OMA_NO_LOCAL_CHECKS=1, the loop: exit $rc: $(tail -3 "$fx/err")"
+[[ ! -e $fx/nolocal-calls && ! -e $fx/comment.json && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] || fail "OMA_NO_LOCAL_CHECKS=1: a batch was checked, commented or landed"
+rc=0; CHECK="$fx/check-nl.sh" OMA_NO_LOCAL_CHECKS=0 run || rc=$?
+[[ -s $fx/nolocal-calls ]] || fail "OMA_NO_LOCAL_CHECKS=0: the batch not checked (exit $rc)"
+# 18c. Main's batch deadline (#217929: BATCH_PR_DEADLINE, as the loop passes it with BATCH_DEFER=1 to one batch, and the
+# checks again alone in BATCH_ALONE_SECONDS) runs Lean only through check_one: under either switch that run refuses
+# (exit 9) before any check, first or alone; the checker is never called, nothing commented or landed. The checker here
+# faults on proofs/s2.lean's first check (FAULT_ONCE), so the run would reach the check again alone: the control, with
+# both switches off, does (first check, then again alone), so the refusal is what stops it
+printf '%s\n' '#!/usr/bin/env bash' "echo called >> '$fx/nolocal-calls'" 'f=$(git -C "$WS" diff --name-only "$4^" "$4")' \
+  'if [[ $f == "${FAULT_ONCE:-}" && ! -e $BC/fault-once ]]; then touch "$BC/fault-once"; echo "{\"verdict\":\"fault\",\"reason\":\"simulated\"}"; exit 0; fi' \
+  'echo {\"verdict\":\"accepted\"}' > "$fx/check-nl-fault.sh"
+setup; main0=$(git --git-dir="$fx/origin.git" rev-parse main); rm -f "$fx/nolocal-calls"
+for v in "SITE_NO_LOCAL_LEAN=1" "OMA_NO_LOCAL_CHECKS=1"; do
+  rc=0
+  # shellcheck disable=SC2086  # (word-split on purpose)
+  env $v BATCH_DEFER=1 BATCH_PR_DEADLINE=$(( $(date +%s) + 86400 )) BATCH_ALONE_SECONDS=1800 FAULT_ONCE=proofs/s2.lean \
+    CHECK="$fx/check-nl-fault.sh" WS="$fx/ws" BC="$fx/bc" LANES=2 bash "$fx/repo/tools/batch_pr.sh" 7 > "$fx/out" 2> "$fx/err" || rc=$?
+  (( rc == 9 )) && grep -q "#7: SITE_NO_LOCAL_LEAN=1.*: \[batch\] pull requests are checked with Lean" "$fx/err" || fail "deadline run, $v: exit $rc: $(tail -2 "$fx/err")"
+done
+[[ ! -e $fx/nolocal-calls && ! -e $fx/comment.json && ! -e $fx/bc/fault-once && $(git --git-dir="$fx/origin.git" rev-parse main) == "$main0" ]] ||
+  fail "deadline run under the switch: a batch was checked, commented or landed"
+rc=0; SITE_NO_LOCAL_LEAN=0 OMA_NO_LOCAL_CHECKS=0 BATCH_DEFER=1 BATCH_PR_DEADLINE=$(( $(date +%s) + 86400 )) BATCH_ALONE_SECONDS=1800 FAULT_ONCE=proofs/s2.lean \
+  CHECK="$fx/check-nl-fault.sh" WS="$fx/ws" BC="$fx/bc" LANES=2 bash "$fx/repo/tools/batch_pr.sh" 7 > "$fx/out" 2> "$fx/err" || rc=$?
+[[ -e $fx/bc/fault-once ]] && grep -q 'proofs/s2.lean: again, alone' "$fx/err" && grep -qE ' proofs/s2.lean: accepted' "$fx/err" ||
+  fail "deadline run, the control (switches off): the fault not checked again alone: exit $rc: $(grep 'proofs/s2.lean' "$fx/err" | tail -3)"
+
 echo "batch pull requests: all checks passed"

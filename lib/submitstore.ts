@@ -64,6 +64,10 @@ export const SCHEMA = [
   // and it went back without spending an attempt; at = the latest. Its own table, so no later deferral's reason erases
   // it; the job clears it (slowPassed) once the file passed a check and only went back for another reason.
   `CREATE TABLE IF NOT EXISTS sub_slow (seq INTEGER PRIMARY KEY, n INTEGER NOT NULL DEFAULT 0, f INTEGER NOT NULL DEFAULT 0, at TEXT NOT NULL)`,
+  // files a job without Lean (SITE_NO_LOCAL_LEAN: a rented runner, tools/site_batch.sh) gave back for a check on a hosted
+  // runner (report: defer with needsLocal): a claim with noLocal leaves their submissions out; a later deferral without
+  // needsLocal (a hosted runner had it) clears the mark. Its own table, as sub_slow.
+  `CREATE TABLE IF NOT EXISTS sub_needs_local (seq INTEGER PRIMARY KEY, at TEXT NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS sub_queue_submission ON sub_queue (submission)`,
   `CREATE INDEX IF NOT EXISTS sub_receipts_path ON sub_receipts (path, seq)`,
   // a claim id is registered once: its first request acquires, any repeat (a retried request) only reads what it holds
@@ -398,7 +402,7 @@ export const toReceipt = (r: ReceiptRow): Receipt => ({
   submission: r.submission, sigDigest: r.sig_digest, prevHash: r.prev_hash, entryHash: r.entry_hash,
 });
 
-type QueueRow = ReceiptRow & { agent: string; model: string; content: string; state?: string; landed_sha?: string | null; refused?: number | null; claims?: string | null; slow?: number | null; runner_faults?: number | null; attempts?: number | null };
+type QueueRow = ReceiptRow & { agent: string; model: string; content: string; state?: string; landed_sha?: string | null; refused?: number | null; claims?: string | null; slow?: number | null; runner_faults?: number | null; attempts?: number | null; needs_local?: number | null };
 const toQueueFile = (r: QueueRow): QueueFile => ({
   seq: Number(r.seq), path: r.path, gitBlob: r.git_blob, sha256: r.sha256, content: r.content, handle: r.handle,
   receivedAt: r.received_at, submission: r.submission, agent: r.agent, model: r.model, entryHash: r.entry_hash,
@@ -407,6 +411,7 @@ const toQueueFile = (r: QueueRow): QueueFile => ({
   ...(r.slow !== undefined ? { slow: Number(r.slow ?? 0) } : {}),
   ...(r.attempts !== undefined ? { attempts: Number(r.attempts ?? 0) } : {}),
   ...(r.runner_faults !== undefined ? { runnerFaults: Number(r.runner_faults ?? 0) } : {}),
+  ...(Number(r.needs_local ?? 0) > 0 ? { needsLocal: true } : {}),
 });
 // (refused: the keeps of the file's push in the current run of them, counted or by time, sub_keeps; the batch job pushes
 // such files last, each alone)
@@ -666,15 +671,16 @@ export class D1SubmitStore implements SubmitStore, QueueStore, MainIndexStore {
   }
 
   // --- the queue (phase 2) -------------------------------------------------------------------------------------------
-  async claim(n: number, maxBytes: number, claim: string, leaseSeconds: number, now: Date, receivedBefore: string, opts: { main?: string } = {}): Promise<QueueFile[]> {
+  async claim(n: number, maxBytes: number, claim: string, leaseSeconds: number, now: Date, receivedBefore: string, opts: { main?: string; noLocal?: boolean; needsLocalOnly?: boolean } = {}): Promise<QueueFile[]> {
     await this.init();
     const nowIso = now.toISOString(), until = new Date(now.getTime() + leaseSeconds * 1000).toISOString();
     // (with every claim that has held each file, this one included: tools/site_batch.sh "landed earlier")
     const held = () => this.db.prepare(
       `SELECT r.*, s.agent, s.model, b.content, q.state, q.landed_sha, k.kept AS refused, COALESCE(sl.n, 0) AS slow, COALESCE(sl.f, 0) AS runner_faults, q.attempts AS attempts,
+         CASE WHEN nl.seq IS NULL THEN 0 ELSE 1 END AS needs_local,
          (SELECT GROUP_CONCAT(cf.claim, ' ') FROM sub_claim_files cf WHERE cf.seq = q.seq) AS claims FROM sub_queue q
        JOIN sub_receipts r ON r.seq = q.seq JOIN sub_submissions s ON s.id = r.submission JOIN sub_blobs b ON b.sha256 = r.sha256
-       LEFT JOIN sub_keeps k ON k.seq = q.seq LEFT JOIN sub_slow sl ON sl.seq = q.seq
+       LEFT JOIN sub_keeps k ON k.seq = q.seq LEFT JOIN sub_slow sl ON sl.seq = q.seq LEFT JOIN sub_needs_local nl ON nl.seq = q.seq
        WHERE q.claim = ? AND q.state = 'claimed' ORDER BY q.seq`,
     ).bind(claim).all<QueueRow>();
     // the same claim again (a retried request whose answer was lost, even one still running): what it holds, nothing more
@@ -702,10 +708,16 @@ export class D1SubmitStore implements SubmitStore, QueueStore, MainIndexStore {
     const notHeld = (h: boolean, q: string, r: string, at: number) => h ? ` AND NOT ${prereqHeld(q, r, this.prereqDeps!.mainGenGuard, at, at + 1)}` : "";
     const rowClaimable = (h: boolean, at: number) => `((q.state = 'queued' AND (q.retry_at IS NULL OR q.retry_at <= ?1)) OR (q.state = 'claimed' AND q.claim_until < ?1))
       AND r.received_at <= ?2${notHeld(h, "q", "r", at)}`;
+    // (noLocal: a job without Lean; a submission with a file it must not check, needsLocal, is left to another claim.
+    // needsLocalOnly: a job with Lean whose checking server is down or full (tools/site_batch.sh): only those submissions,
+    // so the files no job without Lean may check still drain while the server cannot take the rest. Never both: the
+    // route refuses that)
+    const marked = (sub: string) => `EXISTS (SELECT 1 FROM sub_needs_local nl JOIN sub_queue qn ON qn.seq = nl.seq WHERE qn.submission = ${sub} AND qn.state IN ('queued', 'claimed'))`;
+    const noLocal = (sub: string) => opts.noLocal ? ` AND NOT ${marked(sub)}` : opts.needsLocalOnly ? ` AND ${marked(sub)}` : "";
     const subReady = (sub: string, h: boolean, at: number) => `NOT EXISTS (SELECT 1 FROM sub_queue qa JOIN sub_receipts ra ON ra.seq = qa.seq WHERE qa.submission = ${sub} AND (
             (qa.state = 'queued' AND qa.retry_at > ?1) OR (qa.state = 'claimed' AND qa.claim_until >= ?1)
             OR (qa.state IN ('queued', 'claimed') AND EXISTS (SELECT 1 FROM sub_receipts r2 JOIN sub_queue q2 ON q2.seq = r2.seq
-                  WHERE r2.path = ra.path AND r2.seq < ra.seq AND q2.submission != qa.submission AND q2.state IN ('queued', 'claimed'))))${notHeld(h, "qa", "ra", at)})`;
+                  WHERE r2.path = ra.path AND r2.seq < ra.seq AND q2.submission != qa.submission AND q2.state IN ('queued', 'claimed'))))${notHeld(h, "qa", "ra", at)})${noLocal(sub)}`;
     // a statement carrying the hold that fails (fail open): the hold is dropped for the rest of this claim and the
     // statement runs again without it (a failed statement wrote nothing; files already taken stay taken)
     const holding = async <T>(f: (h: { since: string; gen: number } | null) => Promise<T>): Promise<T> => {
@@ -809,6 +821,10 @@ export class D1SubmitStore implements SubmitStore, QueueStore, MainIndexStore {
       const sv = starvedTaken || got > 0 ? undefined : [...win, ...extra].filter((g) => Number(g.starved) > 0 && !(othersWait && Number(g.penalized) && Date.parse(String(g.first_keep)) > overdue) && (!(freshSince < Date.parse(g.last_keep)) || Date.parse(String(g.first_keep)) <= overdue))
         .sort((x, y) => Number(x.penalized) - Number(y.penalized) || Number(x.first) - Number(y.first))[0];
       if (sv && (slot = await this.starveSlot(now)) !== null) { starvedSub = sv.submission; starvedTaken = true; order = [sv, ...win.filter((g) => g !== sv)]; }
+      // (needsLocalOnly: a claim of a few files, SITE_NEEDS_LOCAL_MAX, at most CLAIM_SHARE_MIN, so the share below never
+      // binds (authorCap >= cap = n); there each author with marked work waiting takes turns: one submission a round while
+      // another author can still take marked work too, na)
+      const turn = new Set<string>();
       let progressed = false;
       const taken = new Set<string>(), extraFor = new Set<string>();
       // two passes: within the shares; then, if the shares held something back and room is left, the room left in turns
@@ -829,6 +845,7 @@ export class D1SubmitStore implements SubmitStore, QueueStore, MainIndexStore {
         const first = (got === 0 && !Number(g.ever) && Date.parse(g.received) <= waited) || (starved && got === 0) || alone;
         if (failed && cleanWaits && refusedTaken + Number(g.files) > cap && !first) continue;   // the refused, together
         if (pass === 0 && na > 1 && mine > authorCap && !first) { if (fits(g)) capHeld = true; continue; }   // one author
+        if (opts.needsLocalOnly && na > 1 && turn.has(h)) continue;   // one author, in turns (needsLocalOnly)
         // (one that does not fit is passed over, not the end of the claim: in turns, the next handle's may fit)
         if (got > 0 && (got + Number(g.files) > n || bytes + Number(g.size) > maxBytes)) continue;
         const took = changes(await holding((hd) => this.db.prepare(
@@ -842,7 +859,7 @@ export class D1SubmitStore implements SubmitStore, QueueStore, MainIndexStore {
              AND q.seq IN (SELECT value FROM json_each(?6)) AND ${rowClaimable(!!hd, 7)})`,
         ).bind(nowIso, receivedBefore, claim, until, g.submission, g.seqs, ...(hd ? [hd.since, hd.gen] : [])).run()));
         if (took && pass === 1) extraFor.add(h);
-        if (took) { taken.add(g.submission); got += took; bytes += Number(g.size); progressed = true; per.set(h, (per.get(h) ?? 0) + took); if (failed && (!othersWait || !Number(g.penalized))) refusedTaken += took; }
+        if (took) { taken.add(g.submission); got += took; bytes += Number(g.size); progressed = true; per.set(h, (per.get(h) ?? 0) + took); turn.add(h); if (failed && (!othersWait || !Number(g.penalized))) refusedTaken += took; }
         if (starved && !took && slot !== null) { await this.starveRefund(slot); starvedSub = ""; slot = null; }   // the slot is spent only on a claim that took it
         if (alone && took) { solo = true; break; }   // nothing else in this claim
       }
@@ -1150,6 +1167,10 @@ export class D1SubmitStore implements SubmitStore, QueueStore, MainIndexStore {
       pre.push(this.db.prepare(`INSERT INTO sub_slow (seq, n, f, at) SELECT seq, 0, 1, ?3 ${held}
           ON CONFLICT(seq) DO UPDATE SET f = f + 1, at = excluded.at`).bind(r.seq, claim, nowIso));
     }
+    // needsLocal: marked (a claim with noLocal leaves its submission out); any other deferral clears the mark
+    pre.push(r.needsLocal
+      ? this.db.prepare(`INSERT INTO sub_needs_local (seq, at) SELECT seq, ?3 ${held} ON CONFLICT(seq) DO UPDATE SET at = excluded.at`).bind(r.seq, claim, nowIso)
+      : this.db.prepare(`DELETE FROM sub_needs_local WHERE seq IN (SELECT seq ${held})`).bind(r.seq, claim));
     return [...pre, this.db.prepare(
       `UPDATE sub_queue SET state = 'queued', reason = ?, retry_at = ?, claim = NULL, claim_until = NULL,
          attempts = MAX(attempts - 1, 0), updated_at = ? WHERE seq = ? AND claim = ? AND state = 'claimed'`,

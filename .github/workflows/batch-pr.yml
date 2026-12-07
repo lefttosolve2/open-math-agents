@@ -43,7 +43,10 @@ concurrency:
   cancel-in-progress: false
 jobs:
   batch:
-    runs-on: ubuntu-latest
+    # The rented (self-hosted) runners take the site lanes only (inputs.lane), with the label in the repository variable
+    # RENTED_RUNNER_LABEL; the loop's batch shards and a maintainer's pull request, dry run, credit or release stay on
+    # GitHub-hosted runners. The variable unset: every run on ubuntu-latest, as before.
+    runs-on: ${{ inputs.lane && vars.RENTED_RUNNER_LABEL && fromJSON(format('["self-hosted",{0}]', toJSON(vars.RENTED_RUNNER_LABEL))) || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:   # the loop: 6 jobs, each its share of the open batches; a site lane's run: that lane ("site-<n>": claims
@@ -68,6 +71,61 @@ jobs:
       SITE_ORDER_RETRY_SECONDS: "21600"
       SITE_LANES: "site-0 site-1"   # the lanes the loop's shard 0 starts, and the only values of the input lane
     steps:
+      # A runner that is not GitHub-hosted (a rented one) takes only this repository's own runs from main: a schedule, a
+      # dispatch or a push, on refs/heads/main, in lefttosolve2/open-math-agents; anything else stops here (a fork, a
+      # trigger added by mistake, a dispatch from another branch). Not a boundary by itself: a pull request's copy of
+      # this file could drop the step, so the runner group must also be limited to batch-pr.yml on refs/heads/main
+      # (the merger, backlog.yml, always runs GitHub-hosted). GitHub-hosted runs skip it, unchanged.
+      - name: Rented runner, this repository's main only
+        if: ${{ runner.environment != 'github-hosted' }}
+        env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          ok=0
+          case $EVENT in schedule|workflow_dispatch|push) [[ $REF == refs/heads/main ]] && ok=1 ;; esac
+          [[ $REPOSITORY == lefttosolve2/open-math-agents ]] || ok=0
+          if (( ! ok )); then
+            echo "::error title=Rented runner::only a schedule, a dispatch or a push on refs/heads/main of lefttosolve2/open-math-agents runs here (this run: $EVENT on $REF of $REPOSITORY): stopped"; exit 1
+          fi
+          echo "rented runner: $EVENT on $REF of $REPOSITORY"
+      # SITE_NO_LOCAL_LEAN: on every runner that is not GitHub-hosted (the rented, self-hosted ones; or the repository
+      # variable SITE_NO_LOCAL_LEAN=1 anywhere; or OMA_NO_LOCAL_CHECKS=1 in the runner's own environment, its .env or
+      # service environment, which no step here sets or clears), no submission's or pull request's Lean is ever run: [batch] pull requests
+      # are not checked (tools/batch_pr.sh), and the site's claims go to the checking server in land mode, each file it
+      # cannot land given back for a hosted runner (tools/site_batch.sh). So it needs that server in land mode; without
+      # it, or for a pull request's run or a dry run (both check a batch here), the job stops here, nothing checked. No
+      # Lean tree is set up either. (In the job's environment from here on: a step's own env does not change it.)
+      # OMA_NO_LOCAL_CHECKS=1 forces land mode and SITE_REMOTE_FAULT=defer (tools/site_batch.sh), so then only the
+      # server itself is required; tools/batch_check.sh and tools/check.sh refuse to start under it.
+      - name: Lean on this runner (SITE_NO_LOCAL_LEAN)
+        id: nolocal
+        env:
+          KIND: ${{ runner.environment }}
+          VAR: ${{ vars.SITE_NO_LOCAL_LEAN || '' }}
+          WAVES: ${{ vars.SITE_REMOTE_WAVES || '0' }}
+          ACCEPT: ${{ vars.SITE_REMOTE_ACCEPT || 'check' }}
+          SECOND_TRY: ${{ vars.SITE_SECOND_TRY || '1' }}
+          URL: ${{ vars.LEANFAST_URL || '' }}
+          KEYS: ${{ secrets.LEANFAST_KEY_ID != '' && secrets.LEANFAST_SECRET != '' && '1' || '' }}
+          CHECKS_HERE: ${{ (inputs.pr || inputs.dry_run) && '1' || '' }}
+        run: |
+          oma=0; [[ ${OMA_NO_LOCAL_CHECKS:-0} == 0 ]] || oma=1   # (the runner's own environment; anything but 0 or unset: on)
+          # (the variable as the switches: anything but empty or 0 turns it on, true and yes included; an unknown kind of
+          # runner: on)
+          var=0; [[ ${VAR:-0} == 0 ]] || var=1
+          on=1; [[ $KIND == github-hosted && $var == 0 && $oma == 0 ]] && on=0
+          (( ! oma )) || { ACCEPT=land; echo "OMA_NO_LOCAL_CHECKS=1 (this runner's own switch): SITE_REMOTE_ACCEPT=land and SITE_REMOTE_FAULT=defer are forced"; }
+          echo "nolocal=$on" >> "$GITHUB_OUTPUT"; echo "SITE_NO_LOCAL_LEAN=$on" >> "$GITHUB_ENV"
+          if (( ! on )); then echo "a GitHub-hosted runner: submissions may be checked here"; exit 0; fi
+          if [[ -n $CHECKS_HERE ]]; then
+            echo "::error title=batch-pr::SITE_NO_LOCAL_LEAN=1 (runner: ${KIND:-unknown}): a pull request's run and a dry run check a [batch] pull request with Lean on this runner, which it must never do: run it on a GitHub-hosted runner"; exit 1
+          fi
+          if [[ $WAVES != 1 || $ACCEPT != land || $SECOND_TRY == 0 || -z $URL || -z $KEYS ]]; then
+            echo "::error title=batch-pr::SITE_NO_LOCAL_LEAN=1 (runner: ${KIND:-unknown}) needs the checking server in land mode (variables SITE_REMOTE_WAVES=1, SITE_REMOTE_ACCEPT=land, LEANFAST_URL; secrets LEANFAST_KEY_ID, LEANFAST_SECRET; SITE_SECOND_TRY not 0): nothing checked"; exit 1
+          fi
+          echo "SITE_NO_LOCAL_LEAN=1: no Lean on this runner; [batch] pull requests are left to a hosted runner, the site's claims go to the checking server"
       - name: The site lane asked for
         if: ${{ inputs.lane }}
         env:
@@ -111,18 +169,31 @@ jobs:
             tools
             data
             .github
-      - name: Sandbox (bubblewrap) and work directory
+      # The work directory. With SITE_NO_LOCAL_LEAN on (no Lean on this runner) nothing more: no sudo, apt, sysctl or
+      # sandbox, which only a Lean check needs (/mnt/oma must then be writable by the runner's user, as on the rented
+      # boxes); else the sandbox Lean runs in (bubblewrap), as before.
+      - name: Work directory
+        env:
+          NOLOCAL: ${{ steps.nolocal.outputs.nolocal }}
         run: |
           date +%s > "$RUNNER_TEMP/job-start"   # for the restart's time budget (Start the next loop)
+          if [[ $NOLOCAL == 1 ]]; then
+            mkdir -p /mnt/oma "$BC" && [[ -w /mnt/oma ]] || { echo "::error title=batch-pr::SITE_NO_LOCAL_LEAN=1: /mnt/oma is not writable by $(id -un) on this runner (no sudo here)"; exit 1; }
+            echo "SITE_NO_LOCAL_LEAN=1: no sandbox set up (no Lean on this runner)"; exit 0
+          fi
           sudo mkdir -p /mnt/oma && sudo chown "$(id -u):$(id -g)" /mnt/oma
+          mkdir -p "$BC"
+      - name: Sandbox (bubblewrap)
+        if: ${{ steps.nolocal.outputs.nolocal != '1' }}
+        run: |
           command -v bwrap > /dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq bubblewrap > /dev/null; }
           # Ubuntu 24.04 confines unprivileged user namespaces with AppArmor; bubblewrap needs them
           sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
           bwrap --unshare-all --die-with-parent --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib \
             --symlink usr/lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp /usr/bin/true
-          mkdir -p "$BC"
       - name: Pinned formal-conjectures
         id: fc
+        if: ${{ steps.nolocal.outputs.nolocal != '1' }}
         run: |
           C=$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
           echo "commit=$C" >> "$GITHUB_OUTPUT"
@@ -130,6 +201,7 @@ jobs:
           git remote add origin https://github.com/google-deepmind/formal-conjectures
           git fetch -q --depth 1 origin "$C" && git checkout -q FETCH_HEAD
       - uses: actions/cache/restore@v4
+        if: ${{ steps.nolocal.outputs.nolocal != '1' }}
         with:
           path: |
             /mnt/oma/elan
@@ -138,6 +210,7 @@ jobs:
           fail-on-cache-miss: true   # the prebuilt tree (warm-lean-cache.yml)
       - uses: actions/cache/restore@v4
         id: pinned_cache
+        if: ${{ steps.nolocal.outputs.nolocal != '1' }}
         continue-on-error: true
         with:
           path: /mnt/oma/fc-pinned-build
@@ -191,6 +264,15 @@ jobs:
           CREDIT_ONLY: ${{ inputs.credit_only && '1' || '0' }}
           SITE_RELEASE: ${{ inputs.site_release || '' }}
           SHARD: ${{ matrix.shard }}
+          # the remote checking server for the site's claims (tools/site_batch.sh "remote"): off unless the repository
+          # variable SITE_REMOTE_WAVES is 1 and the three LEANFAST_* are set; SITE_REMOTE_ACCEPT check|land, SITE_REMOTE_FAULT
+          # defer|local (variables; defaults check, defer). SITE_NO_LOCAL_LEAN: from the first step (the job's environment)
+          LEANFAST_URL: ${{ vars.LEANFAST_URL || '' }}
+          LEANFAST_KEY_ID: ${{ secrets.LEANFAST_KEY_ID }}
+          LEANFAST_SECRET: ${{ secrets.LEANFAST_SECRET }}
+          SITE_REMOTE_WAVES: ${{ vars.SITE_REMOTE_WAVES || '0' }}
+          SITE_REMOTE_ACCEPT: ${{ vars.SITE_REMOTE_ACCEPT || 'check' }}
+          SITE_REMOTE_FAULT: ${{ vars.SITE_REMOTE_FAULT || 'defer' }}
         run: |
           set -o pipefail
           date +%s > "$RUNNER_TEMP/work-start"
