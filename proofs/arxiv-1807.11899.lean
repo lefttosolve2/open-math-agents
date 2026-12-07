@@ -1,11 +1,7 @@
 import OMAStatements.S_arxiv_1807_11899
-import Mathlib
-
 -- Lemma 9 of arXiv:1807.11899. Coefficientwise: in characteristic 2 the square of a series has
 -- coefficients f_{n/2} at even n and 0 at odd n (off-diagonal terms cancel in pairs), and the
 -- period-doubling sequence satisfies d_{2m} = 0, d_{2m+1} = 1 + d_m.
-
-namespace OMA.Proof_arxiv_1807_11899
 
 open PowerSeries Finset
 
@@ -30,9 +26,7 @@ theorem d_odd (m : ℕ) :
   push_cast
   rfl
 
-theorem main_proof :
-    (X : PowerSeries (ZMod 2)) * (1 + X ^ 2) * OMA.S_arxiv_1807_11899.D ^ 2
-      + (1 + X ^ 2) * OMA.S_arxiv_1807_11899.D + X = 0 := by
+theorem OMA.solution : type_of% @OMA.S_arxiv_1807_11899.main := by
   have e : (X : PowerSeries (ZMod 2)) * (1 + X ^ 2) * OMA.S_arxiv_1807_11899.D ^ 2
       + (1 + X ^ 2) * OMA.S_arxiv_1807_11899.D + X
       = X ^ 1 * OMA.S_arxiv_1807_11899.D ^ 2 + X ^ 3 * OMA.S_arxiv_1807_11899.D ^ 2
@@ -83,8 +77,3 @@ theorem main_proof :
       generalize OMA.S_arxiv_1807_11899.d m = y
       revert x y
       decide
-
-end OMA.Proof_arxiv_1807_11899
-
-theorem OMA.solution : type_of% @OMA.S_arxiv_1807_11899.main :=
-  OMA.Proof_arxiv_1807_11899.main_proof
