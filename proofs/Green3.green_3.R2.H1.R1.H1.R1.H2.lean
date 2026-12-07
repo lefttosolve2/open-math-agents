@@ -47,6 +47,8 @@ lemma dA_le_len (A : Set ℝ) {a b : ℝ} (hab : a ≤ b) : dA A a b ≤ b - a :
 
 lemma dA_of_disj {a b : ℝ} (h : A ∩ Icc a b = ∅) : dA A a b = -(b - a) := by
   unfold dA; rw [h]; simp
+
+/-- Two closed sets filling a nondegenerate interval in measure must meet there. -/
 lemma inter_nonempty (hA : IsClosed A) (hB : IsClosed B) {c d : ℝ} (hcd : c < d)
     (hAne : (A ∩ Icc c d).Nonempty) (hBne : (B ∩ Icc c d).Nonempty)
     (h : d - c ≤ volume.real (A ∩ Icc c d) + volume.real (B ∩ Icc c d)) :
@@ -94,6 +96,8 @@ lemma inter_nonempty (hA : IsClosed A) (hB : IsClosed B) {c d : ℝ} (hcd : c < 
     ⟨y, hy.2, hy.1⟩
   rw [hE] at this
   exact not_nonempty_empty this
+
+/-- Reflection `y ↦ x - y` preserves discrepancy. -/
 lemma refl_dA (hB : MeasurableSet B) (x p q : ℝ) :
     dA ((fun y => x - y) ⁻¹' B) p q = dA B (x - q) (x - p) := by
   have hpre : (fun y => x - y) ⁻¹' (B ∩ Icc (x - q) (x - p)) =
@@ -107,6 +111,8 @@ lemma refl_dA (hB : MeasurableSet B) (x p q : ℝ) :
   rw [← hpre, (Measure.measurePreserving_sub_left volume x).measureReal_preimage
     (hB.inter measurableSet_Icc).nullMeasurableSet]
   ring
+
+open Pointwise in
 lemma empty_of_not {S : Set ℝ} {p q : ℝ} (h : ¬ ∃ t ∈ S, p ≤ t ∧ t ≤ q) : S ∩ Icc p q = ∅ := by
   ext t
   simp only [mem_inter_iff, mem_Icc, mem_empty_iff_false, iff_false, not_and]
@@ -291,6 +297,7 @@ lemma leftBal_refl (hA : MeasurableSet A) {a b : ℝ} (x : ℝ) (h : LeftBal A a
   refine ⟨by linarith [h.1], ?_, fun z hz => ?_⟩
   · show x - (x - a) ∈ A; rw [sub_sub_cancel]; exact h.2.1
   · rw [refl_dA hA, sub_sub_cancel]; exact h.2.2 _ ⟨by linarith [hz.2], by linarith [hz.1]⟩
+
 open Pointwise in
 /-- FGY Corollary 3.9, first assertion. -/
 theorem cor_3_9_left (hA : IsClosed A) (hB : IsClosed B) {a b c d D : ℝ} (hI : LeftBal A a b)
@@ -305,6 +312,8 @@ theorem cor_3_9_left (hA : IsClosed A) (hB : IsClosed B) {a b c d D : ℝ} (hI :
   obtain ⟨u, ⟨huA, hu1, hu2⟩, v, hvB, huv⟩ := lemma_3_8 hA' hB hI' hJ hD (by rw [hd']; exact hDI)
     (x := x) (by linarith [hx.1]) (by linarith [hx.2])
   exact Set.mem_add.mpr ⟨0 - u, ⟨huA, by linarith, by linarith⟩, v, hvB, by linarith⟩
+
+open Pointwise in
 lemma dA_ge (A : Set ℝ) {a b : ℝ} : -(b - a) ≤ dA A a b := by
   unfold dA
   have := measureReal_nonneg (μ := volume) (s := A ∩ Icc a b)
@@ -404,6 +413,8 @@ lemma gap_next (hA : MeasurableSet A) {c M c' d' : ℝ} (hJ : LeftBal A c M)
         linarith⟩
   have := hmax d' hLB
   linarith [hJ'.1]
+
+open Pointwise in
 lemma neg_union (s : Finset (ℝ × ℝ)) : (fun y => (0 : ℝ) - y) ⁻¹' (⋃ p ∈ s, Icc p.1 p.2) =
     ⋃ p ∈ s.image (fun p => (-p.2, -p.1)), Icc p.1 p.2 := by
   classical
@@ -415,6 +426,11 @@ lemma neg_union (s : Finset (ℝ × ℝ)) : (fun y => (0 : ℝ) - y) ⁻¹' (⋃
   · rintro ⟨q, ⟨p, hp, rfl⟩, h1, h2⟩
     dsimp only at h1 h2
     exact ⟨p, hp, by linarith, by linarith⟩
+
+open Pointwise in
+/-! ### Toward Theorem 3.12 -/
+
+/-- Finite union of closed intervals indexed by `s`. -/
 def U (s : Finset (ℝ × ℝ)) : Set ℝ := ⋃ p ∈ s, Icc p.1 p.2
 
 lemma U_compact (s : Finset (ℝ × ℝ)) : IsCompact (U s) :=
@@ -436,6 +452,7 @@ lemma dA_le_dsup {X : Set ℝ} (hX : volume X ≠ ⊤) {p q : ℝ} (hpq : p ≤ 
 
 lemma dsup_le {X : Set ℝ} {C : ℝ} (h : ∀ p q, p ≤ q → dA X p q ≤ C) : dsup X ≤ C :=
   csSup_le ⟨_, 0, 0, le_rfl, rfl⟩ (by rintro t ⟨a, b, hab, rfl⟩; exact h a b hab)
+
 lemma g_lip {X : Set ℝ} (hX : MeasurableSet X) {x0 a b : ℝ} (ha : x0 ≤ a) (hab : a ≤ b) :
     |dA X x0 b - dA X x0 a| ≤ b - a := by
   rw [dA_split hX ha hab, abs_le]
@@ -525,6 +542,9 @@ lemma split_after (s : Finset (ℝ × ℝ)) {c M ε : ℝ} (hε : 0 < ε) (hcM :
     have hss : s.filter (fun p => M < p.1) ⊂ s := Finset.filter_ssubset.mpr ⟨p, hp,
       fun h => by have h' : M < p.1 := h; linarith [hcp.1]⟩
     exact Finset.card_lt_card hss
+
+open Pointwise in
+open Pointwise in
 lemma neg_neg_set (X : Set ℝ) : (fun y => (0 : ℝ) - y) ⁻¹' ((fun y => (0 : ℝ) - y) ⁻¹' X) = X := by
   ext y; simp
 
@@ -585,6 +605,8 @@ lemma GLdata (s : Finset (ℝ × ℝ)) (hne : (U s).Nonempty) :
   obtain ⟨M, hJ, hmax⟩ := exists_maxLB hm hc.measure_lt_top.ne (hc.sInf_mem hne)
   obtain ⟨e, he, hg⟩ := exists_GL hm hJ.1
   exact ⟨M, e, hJ, hmax, he, hg⟩
+
+open Pointwise in
 open Pointwise in
 lemma case2_step (sA sB : Finset (ℝ × ℝ)) (hAne : (U sA).Nonempty) (hBne : (U sB).Nonempty)
     (hδ : dsup (U sA) = dsup (U sB)) {e M g : ℝ}

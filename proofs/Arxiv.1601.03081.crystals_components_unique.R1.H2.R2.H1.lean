@@ -1,7 +1,16 @@
 import OMAReductions.R_Arxiv_1601_03081_crystals_components_unique_R1_H2_R2
 import Mathlib
 
+/-!
+For the unique crystal components conjecture in Abrate, Barbero, Cerruti and Murru,
+arXiv:1601.03081. The squarefree part of the shifted product determines the sorted
+components. For any fixed n we bound their multiplicity and recover the parameter
+from a divisor of n+1. We also classify crystals with three prime factors in their
+half-successor and certify two specific decompositions beyond 10^32.
+-/
+-- Credit: @Cameron-Lyons
 
+/- Integral parameter bounds for sorted crystal components. -/
 
 namespace CrystalClasses
 
@@ -46,7 +55,9 @@ namespace CrystalClasses
 open Arxiv.«1601.03081»
 
 end CrystalClasses
+
 namespace CrystalClasses
+
 theorem squarefree_factor_of_square {d u x m : ℕ} (hd : Squarefree d)
     (hu : 0 < u) (hs : x ^ 2 = (d * u ^ 2) * m) : ∃ R : ℕ, m = d * R ^ 2 := by
   have hu2 : u ^ 2 ∣ x ^ 2 := ⟨d*m, by rw [hs]; ring⟩
@@ -93,8 +104,11 @@ theorem square_spacing {n d w v r s : ℕ} (hd : 0 < d)
   · exact (go hw hr hs h).elim
 
 end CrystalClasses
+
 namespace CrystalClasses
+
 open Arxiv.«1601.03081»
+
 theorem parameter_decomposition {w : ℕ} (hw : 0 < w) :
     ∃ d u : ℕ, Squarefree d ∧ 0 < u ∧ w = d*u^2 := by
   obtain ⟨d, u, _, hu, he, hd⟩ := Nat.sq_mul_squarefree_of_pos hw
@@ -118,8 +132,10 @@ theorem parameter_class_data {n a b w d u : ℕ} (h : IsCrystalWithComponents n 
   exact ⟨⟨r, hr⟩, (Nat.dvd_add_right (show d ∣ w from ⟨u^2, hwdu⟩)).mp ⟨r^2, hr⟩⟩
 
 end CrystalClasses
+
 namespace CrystalClasses
 open Arxiv.«1601.03081»
+
 /-- For fixed n the squarefree part of the crystal parameter determines even
 the sorted components themselves. -/
 theorem same_class_components {n a b c e d u v : ℕ}
@@ -174,43 +190,73 @@ end CrystalClasses
 namespace CrystalClasses
 
 end CrystalClasses
+
+namespace CrystalClasses
+
+open Arxiv.«1601.03081»
+
+end CrystalClasses
+
 namespace CrystalClasses
 open Arxiv.«1601.03081»
+
 end CrystalClasses
+
 namespace CrystalClasses
+
 open Arxiv.«1601.03081»
+
 end CrystalClasses
+
 namespace CrystalClasses
-open Arxiv.«1601.03081»
-end CrystalClasses
-namespace CrystalClasses
+
 open Arxiv.«1601.03081» ArithmeticFunction
 open scoped ArithmeticFunction.Omega
+
 end CrystalClasses
+
 namespace CrystalClasses
+
 open Arxiv.«1601.03081» ArithmeticFunction
 open scoped ArithmeticFunction.Omega
+
 end CrystalClasses
 namespace CrystalClasses
+
 end CrystalClasses
 namespace CrystalClasses
+
 open Arxiv.«1601.03081» ArithmeticFunction
 open scoped ArithmeticFunction.Omega
+
 end CrystalClasses
+
+namespace CrystalClasses
+
+open Arxiv.«1601.03081»
+
+end CrystalClasses
+
 namespace CrystalClasses
 open Arxiv.«1601.03081»
+
 end CrystalClasses
+
+namespace CrystalClasses
+
+open Arxiv.«1601.03081»
+
+end CrystalClasses
+
+namespace CrystalClasses
+
+end CrystalClasses
+
 namespace CrystalClasses
 open Arxiv.«1601.03081»
+
 end CrystalClasses
-namespace CrystalClasses
-open Arxiv.«1601.03081»
-end CrystalClasses
-namespace CrystalClasses
-end CrystalClasses
-namespace CrystalClasses
-open Arxiv.«1601.03081»
-end CrystalClasses
+
 theorem OMA.solution : OMA.R_Arxiv_1601_03081_crystals_components_unique_R1_H2_R2.H1 := by
   rintro n a b c e h h' hab hce ⟨t,ht⟩
   exact CrystalClasses.recover_shifted h h' hab hce ht

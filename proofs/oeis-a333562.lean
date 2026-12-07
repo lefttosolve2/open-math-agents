@@ -53,8 +53,6 @@ lemma D.le {e f : ℕ} {x : ℚ} (hx : D p e x) (hfe : f ≤ e) : D p f x := by
   obtain ⟨c, rfl⟩ := Nat.exists_eq_add_of_le hfe
   exact ⟨(p : ℤ) ^ c * a, b, hb, by push_cast; rw [h, pow_add]; ring⟩
 
-lemma D.int (z : ℤ) : D p 0 (z : ℚ) := ⟨z, 1, hp.out.not_dvd_one, by simp⟩
-
 lemma D.nat (n : ℕ) : D p 0 (n : ℚ) := ⟨(n : ℤ), 1, hp.out.not_dvd_one, by simp⟩
 
 lemma D.one : D p 0 (1 : ℚ) := ⟨1, 1, hp.out.not_dvd_one, by simp⟩
@@ -79,10 +77,6 @@ lemma D.inv {u : ℕ} (hu : ¬ p ∣ u) : D p 0 ((u : ℚ)⁻¹) := by
 lemma D.sum {ι : Type*} {e : ℕ} (s : Finset ι) (f : ι → ℚ) (h : ∀ i ∈ s, D p e (f i)) :
     D p e (∑ i ∈ s, f i) :=
   Finset.sum_induction f (D p e) (fun _ _ ha hb => ha.add hb) (D.zero e) h
-
-lemma D.prod {ι : Type*} (s : Finset ι) (f : ι → ℚ) (h : ∀ i ∈ s, D p 0 (f i)) :
-    D p 0 (∏ i ∈ s, f i) :=
-  Finset.prod_induction f (D p 0) (fun _ _ ha hb => (ha.mul hb).le (by omega)) D.one h
 
 lemma D.pow {e : ℕ} {x : ℚ} (hx : D p e x) (n : ℕ) : D p (e * n) (x ^ n) := by
   induction n with
@@ -137,6 +131,7 @@ lemma sum_U_blocks {q : ℕ} (hpq : p ∣ q) (f : ℕ → ℚ) (t : ℕ) :
     refine Finset.sum_congr rfl fun x _ => ?_
     have h1 : p ∣ t * q + x ↔ p ∣ x := Nat.dvd_add_right (dvd_mul_of_dvd_right hpq t)
     simp only [h1]
+
 lemma prod_range_mul_split {M : Type*} [CommMonoid M] (m n : ℕ) (hm : 0 < m)
     (f : ℕ → M) :
     ∏ k ∈ Finset.range (m * n), f k =
@@ -287,6 +282,9 @@ lemma exp3_D {s : ℕ} {u v a : ℚ} (hu0 : u ≠ 0) (hv0 : v ≠ 0) (h : v = u 
     ((D.two.mul0 (D.three.mul0 (hu'.pow0 2))).add
       (D.two.mul0 (D.two.mul0 (D.two.mul0 (hu'.mul0 ha0))))).add (D.three.mul0 (ha0.pow0 2))
   exact ((ha.pow 2).mul0 ((h2.mul0 (hu.pow0 4)).mul0 (hv.pow0 3))).le (by omega)
+
+/-! ### products -/
+
 lemma prod_expand2 {ι : Type*} [DecidableEq ι] (hp2 : ¬ p ∣ 2) (s : Finset ι)
     (a : ι → ℚ) (x : ℚ) (hx : D p 0 x) (ha : ∀ i ∈ s, D p 0 (a i)) :
     ∃ W : ℚ, D p 0 W ∧ ∏ i ∈ s, (1 - x * a i) =
@@ -690,6 +688,9 @@ lemma exists_eps (h5 : 5 ≤ p) : ∃ ε, Eps p ε := by
       omega
     · have := Nat.le_of_dvd (by norm_num) h1
       omega
+
+/-! ### Wolstenholme type sums below `t p^s` -/
+
 lemma S1_D (h5 : 5 ≤ p) {s : ℕ} (hs : 1 ≤ s) (t : ℕ) : D p (2 * s) (sg p (t * p ^ s) 1) := by
   have hp2 : ¬ p ∣ 2 := Nat.not_dvd_of_pos_of_lt (by norm_num) (by omega)
   obtain ⟨ε, hε⟩ := exists_eps (p := p) h5
@@ -744,25 +745,6 @@ lemma R_D (h5 : 5 ≤ p) {s : ℕ} (hs : 1 ≤ s) (A t : ℕ) :
 
 /-! ### the main theorem -/
 
-/-- Jacobsthal-Kazandzidis type: `C(a p^r, b p^r) ≡ C(a p^(r-1), b p^(r-1)) mod p^(3r)`. -/
-theorem jacobsthal (h5 : 5 ≤ p) (a b r : ℕ) (hr : 1 ≤ r) :
-    (p : ℤ) ^ (3 * r) ∣ (Nat.choose (a * p ^ r) (b * p ^ r) : ℤ) -
-      (Nat.choose (a * p ^ (r - 1)) (b * p ^ (r - 1)) : ℤ) := by
-  have hp2 : p ≠ 2 := by omega
-  have hc := choose_ratio (p := p) hp2 (a * p ^ (r - 1)) (b * p ^ (r - 1))
-  obtain ⟨k, rfl⟩ : ∃ k, r = k + 1 := ⟨r - 1, by omega⟩
-  simp only [Nat.add_sub_cancel] at hc ⊢
-  have e1 : p * (a * p ^ k) = a * p ^ (k + 1) := by ring
-  have e2 : p * (b * p ^ k) = b * p ^ (k + 1) := by ring
-  rw [e1, e2] at hc
-  have e3 : ((a * p ^ (k + 1) : ℕ) : ℚ) = (a : ℚ) * (p : ℚ) ^ (k + 1) := by push_cast; ring
-  rw [e3] at hc
-  apply D.dvd
-  have hR := R_D h5 (by omega : 1 ≤ k + 1) a b
-  refine ((D.nat ((a * p ^ k).choose (b * p ^ k))).mul0' hR).congr ?_
-  push_cast
-  rw [hc]
-  ring
 end LtsJacobsthal
 
 namespace A333562P

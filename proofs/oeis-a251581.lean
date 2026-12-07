@@ -160,6 +160,7 @@ theorem renewal_step (p q : ℝ) (n : ℕ) :
 @[simp] theorem renewal_four (p q : ℝ) : renewal p q 4 = p^2 := by
   rw [renewal_step p q 1]
   simp [pow_two]
+
 theorem renewal_le_one {p q : ℝ} (hp : 0 ≤ p) (hq : 0 ≤ q) (hpq : p+q=1) (n : ℕ) :
     renewal p q n ≤ 1 := by
   induction n using Nat.strong_induction_on with
@@ -543,65 +544,6 @@ theorem recurrence_of_series {B : Series} {r p q : ℝ}
   conv_lhs => rw [hb]
   exact coeff_geom_subst B r p q n
 
-private def coefficients (r p q : ℝ) : ℕ → ℝ
-  | 0 => 1
-  | n+1 => ∑ j ∈ range (n+2), r^j *
-      ∑ k : Fin ((n+1)/2+1), coefficients r p q k * weight p q k (n+1-j)
-termination_by n => n
-decreasing_by
-  have := k.isLt
-  omega
-
-private theorem coefficients_recurrence (r p q : ℝ) :
-    Recurrence r p q (coefficients r p q) := by
-  refine ⟨by rw [coefficients], ?_⟩
-  intro n hn
-  cases n with
-  | zero => omega
-  | succ n =>
-    rw [coefficients]
-    apply sum_congr rfl
-    intro j _
-    congr 1
-    exact Fin.sum_univ_eq_sum_range
-      (fun k : ℕ => coefficients r p q k * weight p q k (n+1-j)) ((n+1)/2+1)
-
-theorem existsUnique_series (r p q : ℝ) :
-    ∃! B : Series, constantCoeff B = 1 ∧ (1-C r*X)*B = B.subst (steps p q) := by
-  let B : Series := mk (coefficients r p q)
-  have hcoeff (n : ℕ) : coeff n B = coefficients r p q n := coeff_mk _ _
-  have hrec := coefficients_recurrence r p q
-  have h0 : constantCoeff B = 1 := by rw [← coeff_zero_eq_constantCoeff, hcoeff, hrec.first]
-  have hB : B = geom r * B.subst (steps p q) := by
-    ext n
-    rw [coeff_geom_subst]
-    cases n with
-    | zero => simp [hcoeff, weight, binomial]
-    | succ n =>
-      simp only [hcoeff]
-      exact hrec.equation (n+1) (by omega)
-  refine ⟨B, ⟨h0, ?_⟩, ?_⟩
-  · calc
-      _ = ((1-C r*X)*geom r) * B.subst (steps p q) := by
-        rw [mul_assoc, ← hB]
-      _ = _ := by rw [mul_comm (1-C r*X), geom_spec, one_mul]
-  · intro A hA
-    have hrec' := recurrence_of_series hA.1 hA.2
-    ext n
-    rw [hcoeff]
-    induction n using Nat.strong_induction_on with
-    | h n ih =>
-      cases n with
-      | zero => rw [hrec'.first, hrec.first]
-      | succ n =>
-        rw [hrec'.equation (n+1) (by omega), hrec.equation (n+1) (by omega)]
-        apply sum_congr rfl
-        intro j _
-        congr 1
-        apply sum_congr rfl
-        intro k hk
-        have hkn : k < n+1 := by have := mem_range.mp hk; omega
-        rw [ih k hkn]
 private theorem rescale_steps (r α β : ℝ) :
     rescale r (steps α β) = r • steps (α*r) (β*r^2) := by
   ext n
@@ -985,6 +927,7 @@ theorem ratio_limit {A : Series} {r α β : ℝ} (hr : 0 < r) (hr' : r < 1)
   · rw [pow_succ]
     field_simp [hr.ne', hn]
 
+
 end
 end CompositionRatios
 
@@ -1000,7 +943,9 @@ theorem ratio_a251581 {A : Series} (h0 : constantCoeff A = 1)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) h0 hA
   norm_num at h ⊢
   exact h
+
 end CompositionRatios
+
 
 namespace CompositionRatios251581
 

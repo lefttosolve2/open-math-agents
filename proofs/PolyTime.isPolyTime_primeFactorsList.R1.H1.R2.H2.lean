@@ -71,6 +71,12 @@ def run (query : ℕ × ℕ → Bool) (n : ℕ) : (k low : ℕ) → ℕ × List 
     let rest := run query n k next
     (rest.1, (n, pivot) :: rest.2)
 
+/-- Apply the guard and initial interval from the submitted reduction. -/
+def search (query : ℕ × ℕ → Bool) (n : ℕ) : ℕ × List (ℕ × ℕ) :=
+  if n < 2 then (2 - n, []) else run query n (n.log2 + 1) 0
+
+/-- The canonical binary pair format delimits its first component and appends
+the bare encoding of its second component. -/
 theorem pair_length (n b : ℕ) :
     (bitEncode (n, b)).length = 2 * n.size + 1 + b.size := by
   change (delimit (bitEncode n) ++ bitEncode b).length = _
@@ -114,6 +120,15 @@ def run (compare : List Bool → Bool) (input : List Bool) :
     let answer := compare (queryWord input remaining high)
     run compare input remaining (digit (!answer) high)
 
+/-- Handle zero and one according to the search specification. For a canonical
+input of length at least two, all bits contribute one comparison. -/
+def search (compare : List Bool → Bool) (input : List Bool) : List Bool :=
+  match input with
+  | [] => [false, true]
+  | [_] => [true]
+  | _ :: _ :: _ => run compare input input []
+
+/-- Extending a canonical prefix implements the binary place-value recurrence. -/
 theorem digit_encode (b : Bool) (h : ℕ) :
     digit b (encodeNat h) = encodeNat (2 * h + b.toNat) := by
   have hb : 2 * h + b.toNat = Nat.bit b h := by cases b <;> simp [Nat.bit]

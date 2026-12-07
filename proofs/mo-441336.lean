@@ -30,6 +30,7 @@ private lemma norm_toLp_prod_zero_right {E F : Type*}
     rw [WithLp.prod_norm_sq_eq_of_L2]
     simp
   nlinarith [norm_nonneg (WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F)), norm_nonneg x]
+
 private lemma norm_toLp_prod_zero_right_complex {E F : Type*}
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     [NormedAddCommGroup F] [InnerProductSpace ℂ F] (x : E) :
@@ -38,6 +39,7 @@ private lemma norm_toLp_prod_zero_right_complex {E F : Type*}
     rw [WithLp.prod_norm_sq_eq_of_L2]
     simp
   nlinarith [norm_nonneg (WithLp.toLp 2 (x, (0 : F)) : WithLp 2 (E × F)), norm_nonneg x]
+
 private lemma realNormalSection_derivs {d : ℕ}
     {f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin d)}
     (hf : ContDiffAt ℝ 2 f 0) (hf' : fderiv ℝ f 0 = 0) (θ : ℝ) :
