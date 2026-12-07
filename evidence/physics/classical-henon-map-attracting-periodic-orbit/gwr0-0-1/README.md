@@ -67,7 +67,8 @@ intersected with $[-r,r]$, with $m_0$ the centre at which $C = J(m_0)^{-1}$ was 
 $C\,[0,Ar_k^2]$ is evaluated one-sidedly, $[-\sum_j C^+_{ij}Ar_j^2,\ -\sum_j C^-_{ij}Ar_j^2]$, which is
 tighter than the symmetric interval.  All terms are enclosed with outward rounding (`np.nextafter`); the
 parameter discrepancy ($\hat a = 1.4$ versus $7/5$, and likewise $b$) and the error of the computed inverse
-($\|I - CJ\| \lesssim 10^{-11}$ here) are absorbed by the absolute margin $10^{-9}$, and the rounding of the
+($\|I - CJ\|_\infty \le 1.6\cdot10^{-11}$ measured over 40 000 boxes, and at worst
+$\approx 6\cdot10^{-14}\|C\|_\infty \cdot \|J\|_\infty \le 4\cdot10^{-9}$) are absorbed by the absolute margin $10^{-8}$, and the rounding of the
 matrix products by a $4\cdot10^{-15}(p+2)$ relative term.
 
 Finally, $\det DH^p = (-3/10)^p$.  If both eigenvalues of $M = DH^p$ have modulus $<1$ then

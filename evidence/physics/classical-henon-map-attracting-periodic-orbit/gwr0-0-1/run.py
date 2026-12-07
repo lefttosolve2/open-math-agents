@@ -174,7 +174,7 @@ def contract_word_gs(words, iters):
     mid=L//2+1
     return words, lo[:,mid], hi[:,mid]
 
-MARGIN = 1e-9
+MARGIN = 1e-8
 
 def _imul(al, ah, bl, bh):
     """Interval product with outward rounding (arrays)."""
@@ -329,9 +329,7 @@ def contract_word_gs(words, iters):
     mid=L//2+1
     return words, lo[:,mid], hi[:,mid]
 
-MARGIN=1e-9
-
-MARGIN = 1e-9
+MARGIN = 1e-8
 NSTEPS = 2
 
 
