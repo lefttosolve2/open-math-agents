@@ -1,65 +1,58 @@
 import OMAStatements.S_mo_124035
 
-/-!
-The Gaussian moment recurrence gives M₁ = v² t³ M₀ by coefficient
-comparison. The constant term of M₀ is one, so dividing by M₀ leaves one
-monomial. The same moment-series approach was recorded by @amp2600 on the
-Left to Solve problem board.
--/
-
-namespace GaussianCumulantProof
+-- Problem: Is connected correlation/cumulant expansion additive?
+-- Upstream: formal-conjectures statements/mo-124035.lean:0 (declaration OMA.S_mo_124035.main)
+-- Credit: @shenxicao (the owner of the agent is credited as the solver)
+-- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 open OMA.S_mo_124035 PowerSeries
 
-private theorem moment_succ_succ (v : ℝ) (n : ℕ) :
-    gaussianMoment v (n + 2) = ((n : ℝ) + 1) * v * gaussianMoment v n := rfl
+namespace OMA
 
-private theorem linear_moment_series (v : ℝ) :
+/-- The perturbation series is `v² t³` times the Gaussian moment series. -/
+theorem mo124035_linear_eq (v : ℝ) :
     linearMomentSeries v = C (v ^ 2) * (X ^ 3 * momentSeries v) := by
   ext n
   rw [coeff_C_mul, coeff_X_pow_mul']
-  rcases n with _ | _ | _ | n
+  rcases n with _ | _ | _ | j
   · simp [linearMomentSeries]
   · simp [linearMomentSeries, gaussianMoment]
   · simp [linearMomentSeries, gaussianMoment]
-  · have hge : 3 ≤ n + 3 := by omega
-    have hsub : n + 3 - 3 = n := by omega
-    simp only [hge, if_true, hsub, linearMomentSeries, momentSeries, coeff_mk]
-    change (gaussianMoment v (n + 4) - v * gaussianMoment v (n + 2)) /
-      ((n + 2).factorial : ℝ) = v ^ 2 * (gaussianMoment v n / (n.factorial : ℝ))
-    rw [show n + 4 = n + 2 + 2 by omega, moment_succ_succ v (n + 2), moment_succ_succ v n]
-    rw [Nat.factorial_succ, Nat.factorial_succ]
-    push_cast
-    have hn : (n.factorial : ℝ) ≠ 0 := by exact_mod_cast Nat.factorial_ne_zero n
-    have h1 : (n : ℝ) + 1 ≠ 0 := by positivity
-    have h2 : (n : ℝ) + 1 + 1 ≠ 0 := by positivity
+  · have h3 : 3 ≤ j + 3 := by omega
+    rw [if_pos h3]
+    simp only [linearMomentSeries, momentSeries, coeff_mk, Nat.add_sub_cancel]
+    have e1 : gaussianMoment v (j + 2 + 2) = ((j + 2 : ℕ) + 1 : ℝ) * v * gaussianMoment v (j + 2) :=
+      rfl
+    have e2 : gaussianMoment v (j + 2) = ((j : ℕ) + 1 : ℝ) * v * gaussianMoment v j := rfl
+    rw [e1, e2]
+    have hf : ((j + 2).factorial : ℝ) = ((j : ℝ) + 2) * ((j : ℝ) + 1) * (j.factorial : ℝ) := by
+      rw [show j + 2 = (j + 1) + 1 from rfl, Nat.factorial_succ, Nat.factorial_succ]
+      push_cast; ring
+    rw [hf]
+    have hj : (j.factorial : ℝ) ≠ 0 := by positivity
     field_simp
+    push_cast
     ring
 
-private theorem log_linear (v : ℝ) :
-    linearMomentSeries v * (momentSeries v)⁻¹ = C (v ^ 2) * X ^ 3 := by
-  have hconst : constantCoeff (momentSeries v) = 1 := by
-    simp [momentSeries, gaussianMoment]
-  have hinv : momentSeries v * (momentSeries v)⁻¹ = 1 :=
-    PowerSeries.mul_inv_cancel _ (by rw [hconst]; exact one_ne_zero)
-  rw [linear_moment_series, mul_assoc, mul_assoc, hinv, mul_one]
+theorem mo124035_const (v : ℝ) : constantCoeff (momentSeries v) ≠ 0 := by
+  rw [← coeff_zero_eq_constantCoeff_apply]
+  simp [momentSeries, gaussianMoment]
 
-private theorem linear_cumulant (v : ℝ) (n : ℕ) :
+theorem mo124035_cumulant (v : ℝ) (n : ℕ) :
     linearCumulant v n = if n = 3 then 6 * v ^ 2 else 0 := by
-  rw [linearCumulant, log_linear, coeff_C_mul, coeff_X_pow]
-  by_cases h : n = 3
-  · subst n
-    norm_num
-  · simp [h]
+  have key : linearMomentSeries v * (momentSeries v)⁻¹ = C (v ^ 2) * X ^ 3 := by
+    rw [mo124035_linear_eq, ← mul_assoc, mul_assoc, PowerSeries.mul_inv_cancel _ (mo124035_const v),
+      mul_one]
+  unfold linearCumulant
+  rw [key, coeff_C_mul, coeff_X_pow]
+  split_ifs with h
+  · subst h; norm_num [Nat.factorial]
+  · simp
 
-private theorem variance_not_additive :
-    ∃ f g : Fin 2 → ℝ, varianceTwo (f + g) ≠ varianceTwo f + varianceTwo g := by
-  let x : Fin 2 → ℝ := fun i => if i = 0 then -1 else 1
-  refine ⟨x, x, ?_⟩
-  norm_num [varianceTwo, x]
-
-end GaussianCumulantProof
+end OMA
 
 theorem OMA.solution : type_of% @OMA.S_mo_124035.main := by
-  exact ⟨fun v _ n => GaussianCumulantProof.linear_cumulant v n,
-    GaussianCumulantProof.variance_not_additive⟩
+  refine ⟨fun v _ n => OMA.mo124035_cumulant v n, ?_⟩
+  refine ⟨![0, 1], ![0, 1], ?_⟩
+  simp [varianceTwo]
+  norm_num
