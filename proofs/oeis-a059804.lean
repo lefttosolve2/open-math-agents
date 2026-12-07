@@ -1,5 +1,10 @@
 import OMAStatements.S_oeis_a059804
 import Mathlib
+set_option maxHeartbeats 8000000 in
+section
+set_option maxRecDepth 20000 in
+section
+open Real
 
 /-! Geometry and prime-counting estimates for the stated A059804 conjecture. -/
 
@@ -14,7 +19,7 @@ private theorem brDist {n : ℕ} (z : ℕ → ℤ) (t : ℝ) :
   apply Finset.sum_congr rfl
   intro i _
   change dist (z i : ℝ) (t * brP i) ^ 2 = _
-  rw [Real.dist_eq, sq_abs]
+  rw [dist_eq, sq_abs]
 
 private theorem brSeg (n : ℕ) : segment ℝ 0 (v n) =
     (fun t : ℝ => t • v n) '' Set.Icc (0:ℝ) 1 := by simp [segment_eq_image]
@@ -143,7 +148,7 @@ noncomputable abbrev threshold (n : ℕ) : ℝ := 1 - p (n-1)^2 / total n
 
 private lemma closestZero (k : ℤ) (u : ℝ) (h0 : 0 ≤ u) (hu : u ≤ 1/2) : u^2 ≤ ((k : ℝ)-u)^2 := by
   by_cases hk : k ≤ 0
-  · have h : (k : ℝ) ≤ 0 := by exact_mod_cast hk
+  · have h : (k : ℝ) ≤ 0 := mod_cast hk
     nlinarith [mul_nonpos_of_nonpos_of_nonneg h h0, sq_nonneg (k : ℝ)]
   · have h : (1 : ℝ) ≤ k := by exact_mod_cast (show (1 : ℤ) ≤ k by omega)
     nlinarith [mul_nonneg (show (0 : ℝ) ≤ k by linarith) (show 0 ≤ (k : ℝ)-2*u by linarith)]
@@ -164,7 +169,7 @@ lemma p_pos (i : ℕ) : 0 < p i := by
   exact_mod_cast (Nat.prime_nth_prime i).pos
 
 lemma total_pos {n : ℕ} (hn : 0 < n) : 0 < total n := by
-  apply Finset.sum_pos' (fun _ _ => sq_nonneg _)
+  apply sum_pos' (fun _ _ => sq_nonneg _)
   exact ⟨0, mem_range.mpr hn, sq_pos_of_pos (p_pos 0)⟩
 
 lemma endpoint {n : ℕ} (hn : 0 < n) (x : ℕ → ℤ) (hx : ∃ j < n, x j ≠ 0)
@@ -173,7 +178,7 @@ lemma endpoint {n : ℕ} (hn : 0 < n) (x : ℕ → ℤ) (hx : ∃ j < n, x j ≠
   have hS := total_pos hn
   have hp (i : ℕ) (hi : i < n) : t * p i ≤ t * p (n-1) :=
     mul_le_mul_of_nonneg_left (p_monotone (by omega)) ht
-  have hsum := Finset.sum_le_sum (s := range n) (f := fun i => (t*p i)^2 + if i=j then (1 - 2*t*p (n-1)) else 0)
+  have hsum := sum_le_sum (s := range n) (f := fun i => (t*p i)^2 + if i=j then (1 - 2*t*p (n-1)) else 0)
     (g := fun i => ((x i : ℝ) - t*p i)^2) (by
       intro i hi
       have h1 := hp i (mem_range.mp hi)
@@ -184,8 +189,8 @@ lemma endpoint {n : ℕ} (hn : 0 < n) (x : ℕ → ℤ) (hx : ∃ j < n, x j ≠
         nlinarith [closestNonzero (x j) hx _ h2 (h1.trans hnear)]
       · simp only [if_neg h, add_zero]
         exact closestZero _ _ h2 (h1.trans hnear))
-  simp only [Finset.sum_add_distrib, mul_pow, ← Finset.mul_sum,
-    Finset.sum_ite_eq', mem_range.mpr hj, if_true] at hsum
+  simp only [sum_add_distrib, mul_pow, ← mul_sum,
+    sum_ite_eq', mem_range.mpr hj, if_true] at hsum
   change 1 - _ / total n ≤ _
   apply le_trans _ hsum
   change 1 - _ / total n ≤ t^2 * total n + (1 - 2*t*p (n-1))
@@ -203,7 +208,7 @@ lemma density_to_error {n : ℕ} (hn : 0 < n) (x : ℕ → ℤ) (t y : ℝ) (ht 
     intro a b hab
     exact_mod_cast Nat.nth_strictMono Nat.infinite_setOfPred_prime hab
   have hA' : (A.image f).card = A.card := by
-    apply Finset.card_image_of_injOn
+    apply card_image_of_injOn
     intro a ha b hbb hab
     have e : (a : ℝ) = b := (hf a ha).symm.trans ((congrArg p hab).trans (hf b hbb))
     exact_mod_cast e
@@ -212,7 +217,7 @@ lemma density_to_error {n : ℕ} (hn : 0 < n) (x : ℕ → ℤ) (t y : ℝ) (ht 
     obtain ⟨q,hq,rfl⟩ := mem_image.mp hi
     have : f q ≤ n-1 := hmono.le_iff_le.mp (by rw [hf q hq]; exact (hb q hq).2.2.trans hy)
     exact mem_range.mpr (by omega)
-  have hsum := Finset.sum_le_sum (s := A.image f) (f := fun _ => (1:ℝ)/16)
+  have hsum := sum_le_sum (s := A.image f) (f := fun _ => (1:ℝ)/16)
     (g := fun i => ((x i : ℝ) - t*p i)^2) (by
       intro i hi
       obtain ⟨q,hq,rfl⟩ := mem_image.mp hi
@@ -224,12 +229,11 @@ lemma density_to_error {n : ℕ} (hn : 0 < n) (x : ℕ → ℤ) (t y : ℝ) (ht 
       calc (1:ℝ)/16 ≤ (t * (q:ℝ))^2 := by nlinarith [sq_nonneg (t*(q:ℝ)-1/4)]
            _ ≤ _ := closestZero _ _ (by linarith) (by linarith))
   simp only [sum_const, nsmul_eq_mul, hA'] at hsum
-  have hAr : (16:ℝ) ≤ A.card := by exact_mod_cast hA
-  have hbig := Finset.sum_le_sum_of_subset_of_nonneg (f := fun i => ((x i : ℝ)-t*p i)^2) hsub
+  have hAr : (16:ℝ) ≤ A.card := mod_cast hA
+  have hbig := sum_le_sum_of_subset_of_nonneg (f := fun i => ((x i : ℝ)-t*p i)^2) hsub
     (fun _ _ _ => sq_nonneg _)
   change 1 ≤ ∑ i ∈ range n, _
   exact le_trans (by linarith : 1 ≤ ∑ i ∈ A.image f, ((x i : ℝ)-t*p i)^2) hbig
-
 
 lemma halfBound
     (compact : ∀ n, 19 ≤ n → n < 39 → ∀ x t, 1 / (2*p (n-1)) ≤ t → t ≤ 1/2 → threshold n ≤ err n x t)
@@ -260,34 +264,10 @@ lemma halfBound
       have hb := (div_lt_iff₀ (show 0 < 2*t by positivity)).mp this
       linarith
     apply (compact39 x t hl ht').trans
-    apply Finset.sum_le_sum_of_subset_of_nonneg (range_mono (by omega))
+    apply sum_le_sum_of_subset_of_nonneg (range_mono (by omega))
     exact fun _ _ _ => sq_nonneg _
 
-lemma finBridgeInput
-    (half : ∀ {n : ℕ}, 19 ≤ n → ∀ x : ℕ → ℤ, (∃ j < n, x j ≠ 0) → ∀ t : ℝ,
-      0 ≤ t → t ≤ 1/2 → threshold n ≤ err n x t)
-    {n : ℕ} (hn : 19 ≤ n) (x : Fin n → ℤ) (hx : x ≠ 0) (t : ℝ) (ht : 0 ≤ t) (ht' : t ≤ 1/2) :
-    total (n-1) / total n ≤ ∑ i : Fin n, ((x i : ℝ) - t * p i)^2 := by
-  let z (i : ℕ) : ℤ := if hi : i < n then x ⟨i,hi⟩ else 0
-  have hz : ∃ j < n, z j ≠ 0 := by
-    by_contra! h
-    exact hx (funext (fun i => by simpa [z, i.isLt] using h i i.isLt))
-  have hh := half hn z hz t ht ht'
-  have he : err n z t = ∑ i : Fin n, ((x i : ℝ) - t*p i)^2 := by
-    rw [err, ← Fin.sum_univ_eq_sum_range]
-    simp [z]
-  rw [he] at hh
-  suffices h : total (n-1) / total n = threshold n by rwa [h]
-  have hs : total n = total (n-1) + p (n-1)^2 := by
-    cases n with
-    | zero => omega
-    | succ n => exact sum_range_succ _ _
-  change _ = 1 - _ / total n
-  field_simp [(total_pos (show 0<n by omega)).ne']
-  linarith
-
 end A059804
-
 
 namespace A059804Cert
 
@@ -312,19 +292,19 @@ private theorem gap_sq (l r p : ℕ) (x : ℤ) (t : ℝ)
   have h0 : (0 : ℝ) ≤ gap l r p := by positivity
   have hp : (0 : ℝ) ≤ p := by positivity
   by_cases hx : x ≤ (q : ℤ)
-  · have hq : (x : ℝ) ≤ (q : ℝ) := by exact_mod_cast hx
+  · have hq : (x : ℝ) ≤ (q : ℝ) := mod_cast hx
     have hb : gap l r p ≤ (l*p)%D := min_le_left _ _
     have hn : gap l r p + D*q ≤ l*p := by omega
-    have hb' : (gap l r p : ℝ) + D*(q : ℝ) ≤ (l : ℝ)*p := by exact_mod_cast hn
+    have hb' : (gap l r p : ℝ) + D*(q : ℝ) ≤ (l : ℝ)*p := mod_cast hn
     have hz : (gap l r p : ℝ) ≤ (D : ℝ)*(t*p - x) := by
       nlinarith only [hb', mul_le_mul_of_nonneg_right hl hp, hq]
     nlinarith only [sq_le_sq' (by linarith : -((D : ℝ)*(t*p - x)) ≤ gap l r p) hz]
   · have hqi : (q : ℤ)+1 ≤ x := by omega
-    have hq : (q : ℝ)+1 ≤ (x : ℝ) := by exact_mod_cast hqi
+    have hq : (q : ℝ)+1 ≤ (x : ℝ) := mod_cast hqi
     by_cases h : r*p ≤ (q+1)*D
     · have hb : gap l r p ≤ (q+1)*D-r*p := min_le_right _ _
       have hn : gap l r p + r*p ≤ (q+1)*D := by omega
-      have hb' : (gap l r p : ℝ) + (r : ℝ)*p ≤ ((q : ℝ)+1)*D := by exact_mod_cast hn
+      have hb' : (gap l r p : ℝ) + (r : ℝ)*p ≤ ((q : ℝ)+1)*D := mod_cast hn
       have hz : (gap l r p : ℝ) ≤ (D : ℝ)*(x-t*p) := by
         nlinarith only [hb', mul_le_mul_of_nonneg_right hr hp, hq]
       nlinarith only [sq_le_sq' (by linarith : -((D : ℝ)*(x-t*p)) ≤ gap l r p) hz]
@@ -371,7 +351,6 @@ private def leftEnd (n : ℕ) : ℕ := D / (2 * primeAt (n-1))
 private def required (n : ℕ) : ℕ :=
   if n = 39 then D^2 else D^2 * (S n - primeAt (n-1)^2) / S n + 1
 
-set_option maxHeartbeats 8000000 in
 private theorem certificates (n : ℕ) (hn : 19 ≤ n) (hm : n ≤ 39) :
     cover n (required n) 16 (leftEnd n) (D/2) = true ∧
     D^2 * S n ≤ required n * S n + D^2 * primeAt (n-1)^2 ∧
@@ -380,7 +359,7 @@ private theorem certificates (n : ℕ) (hn : 19 ≤ n) (hm : n ≤ 39) :
 
 private theorem scaled_lo (n : ℕ) (t : ℝ) (hp : 0 < primeAt (n-1))
     (hl : 1 / (2 * (primeAt (n-1) : ℝ)) ≤ t) : (leftEnd n : ℝ) ≤ D*t := by
-  have hpn : (0 : ℝ) < primeAt (n-1) := by exact_mod_cast hp
+  have hpn : (0 : ℝ) < primeAt (n-1) := mod_cast hp
   have hu : (leftEnd n : ℝ) * (2 * (primeAt (n-1) : ℝ)) ≤ D := by
     exact_mod_cast Nat.div_mul_le_self D (2 * primeAt (n-1))
   have hz := (le_div_iff₀ (by positivity : (0 : ℝ) < 2*primeAt (n-1))).mpr hu
@@ -395,9 +374,9 @@ theorem compact (n : ℕ) (hn : 19 ≤ n) (hm : n ≤ 39) (x : ℕ → ℤ) (t :
     1 - (primeAt (n-1) : ℝ)^2 / S n ≤ ∑ i ∈ Finset.range n, ((x i : ℝ)-t*primeAt i)^2 := by
   obtain ⟨hc, hk, hs, hp⟩ := certificates n hn hm
   have h := cover_sound _ _ _ _ _ x t hc (scaled_lo n t hp hl) (by norm_num [D]; linarith)
-  have hsp : (0 : ℝ) < S n := by exact_mod_cast hs
-  have hk' : (D : ℝ)^2 * S n ≤ (required n : ℝ)*S n + (D : ℝ)^2 * (primeAt (n-1) : ℝ)^2 := by
-    exact_mod_cast hk
+  have hsp : (0 : ℝ) < S n := mod_cast hs
+  have hk' : (D : ℝ)^2 * S n ≤ (required n : ℝ)*S n + (D : ℝ)^2 * (primeAt (n-1) : ℝ)^2 :=
+    mod_cast hk
   calc
     1 - (primeAt (n-1) : ℝ)^2 / S n ≤ (required n : ℝ) / D^2 := by
       field_simp [ne_of_gt hsp]; nlinarith only [hk']
@@ -416,8 +395,6 @@ end A059804Cert
 
 namespace A059804
 open A059804Cert
-set_option maxRecDepth 20000 in
-set_option maxHeartbeats 6000000 in
 private theorem primeAt_eq {i : ℕ} (hi : i < 39) : (primeAt i : ℝ) = p i := by
   have ht : ∀ j : Fin 39, (primeAt j).Prime ∧ Nat.count Nat.Prime (primeAt j) = j := by decide +kernel
   obtain ⟨hp,hc⟩ := ht ⟨i,hi⟩
@@ -452,7 +429,6 @@ lemma finishFromWindow (window : ∀ y : ℝ, 167 ≤ y → ∃ A : Finset ℕ, 
     obtain ⟨A,hA,ha⟩ := window y hy
     exact ⟨A,hA.ge,ha⟩
 end A059804
-
 
 /-! The large-window part of an elementary sixteen-prime bound.
 
@@ -562,17 +538,17 @@ theorem centralBinom_le_of_card_le_fifteen (m : ℕ) (hm : 2 < m)
   let f (p : ℕ) := p ^ m.centralBinom.factorization p
   have hpos : 0 < 2 * m := by omega
   have hmul : (∏ p ∈ S, f p) * (∏ p ∈ T, f p) = m.centralBinom := by
-    rw [← Finset.prod_union, ← Nat.prod_pow_factorization_centralBinom m]
-    · apply Finset.prod_subset
+    rw [← prod_union, ← Nat.prod_pow_factorization_centralBinom m]
+    · apply prod_subset
       · intro p hp
-        rcases Finset.mem_union.mp hp with hp | hp
-        · have h₁ := Finset.mem_range.mp (Finset.mem_filter.mp hp).1
-          exact Finset.mem_range.mpr (by omega)
-        · exact Finset.mem_range.mpr (by have := (mem_primesBetween.mp hp).2.2; omega)
+        rcases mem_union.mp hp with hp | hp
+        · have h₁ := mem_range.mp (Finset.mem_filter.mp hp).1
+          exact mem_range.mpr (by omega)
+        · exact mem_range.mpr (by have := (mem_primesBetween.mp hp).2.2; omega)
       · intro p hp hnot
-        have hhigh : p ≤ 2 * m := by have := Finset.mem_range.mp hp; omega
-        have hs : p ∉ S := fun h => hnot (Finset.mem_union_left _ h)
-        have ht : p ∉ T := fun h => hnot (Finset.mem_union_right _ h)
+        have hhigh : p ≤ 2 * m := by have := mem_range.mp hp; omega
+        have hs : p ∉ S := fun h => hnot (mem_union_left _ h)
+        have ht : p ∉ T := fun h => hnot (mem_union_right _ h)
         by_cases hp' : p.Prime
         · have hlo : p ≤ m := by
             by_contra! hh
@@ -580,36 +556,36 @@ theorem centralBinom_le_of_card_le_fifteen (m : ℕ) (hm : 2 < m)
           have hmid : 2 * m < 3 * p := by
             by_contra! hh
             apply hs
-            exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), hp'⟩
+            exact Finset.mem_filter.mpr ⟨mem_range.mpr (by omega), hp'⟩
           simp only [f, Nat.factorization_centralBinom_of_two_mul_self_lt_three_mul hm hlo hmid,
             pow_zero]
         · simp only [f, Nat.factorization_eq_zero_of_not_prime _ hp', pow_zero]
-    · refine Finset.disjoint_left.mpr fun p hs ht => ?_
-      have h₁ := Finset.mem_range.mp (Finset.mem_filter.mp hs).1
+    · refine disjoint_left.mpr fun p hs ht => ?_
+      have h₁ := mem_range.mp (Finset.mem_filter.mp hs).1
       have h₂ := (mem_primesBetween.mp ht).2.1
       omega
   have hS : ∏ p ∈ S, f p ≤ (2 * m) ^ Nat.sqrt (2 * m) * 4 ^ (2 * m / 3) := by
-    rw [← Finset.prod_filter_mul_prod_filter_not S (· ≤ Nat.sqrt (2 * m))]
+    rw [← prod_filter_mul_prod_filter_not S (· ≤ Nat.sqrt (2 * m))]
     apply mul_le_mul'
-    · refine (Finset.prod_le_prod' fun p _ => (?_ : f p ≤ 2 * m)).trans ?_
+    · refine (prod_le_prod' fun p _ => (?_ : f p ≤ 2 * m)).trans ?_
       · exact Nat.pow_factorization_choose_le hpos
       have hc : (Finset.Icc 1 (Nat.sqrt (2 * m))).card = Nat.sqrt (2 * m) := by
         rw [Nat.card_Icc, Nat.add_sub_cancel]
-      rw [Finset.prod_const]
-      refine Nat.pow_le_pow_right hpos ((Finset.card_le_card fun p hp => ?_).trans_eq hc)
+      rw [prod_const]
+      refine Nat.pow_le_pow_right hpos ((card_le_card fun p hp => ?_).trans_eq hc)
       obtain ⟨h₁, h₂⟩ := Finset.mem_filter.mp hp
-      exact Finset.mem_Icc.mpr ⟨(Finset.mem_filter.mp h₁).2.one_lt.le, h₂⟩
+      exact mem_Icc.mpr ⟨(Finset.mem_filter.mp h₁).2.one_lt.le, h₂⟩
     · refine le_trans ?_ (primorial_le_four_pow _)
-      refine (Finset.prod_le_prod' fun p hp => (?_ : f p ≤ p)).trans ?_
+      refine (prod_le_prod' fun p hp => (?_ : f p ≤ p)).trans ?_
       · obtain ⟨h₁, h₂⟩ := Finset.mem_filter.mp hp
         refine (pow_right_mono₀ (Finset.mem_filter.mp h₁).2.one_lt.le ?_).trans_eq (pow_one p)
         exact Nat.factorization_choose_le_one (Nat.sqrt_lt'.mp (not_le.mp h₂))
-      exact Finset.prod_le_prod_of_subset_of_one_le' (Finset.filter_subset _ _)
+      exact prod_le_prod_of_subset_of_one_le' (filter_subset _ _)
         (fun p hp _ => (Finset.mem_filter.mp hp).2.one_lt.le)
   have hT : ∏ p ∈ T, f p ≤ (2 * m) ^ 15 := by
-    refine (Finset.prod_le_prod' (fun p _ => (Nat.pow_factorization_choose_le hpos :
+    refine (prod_le_prod' (fun p _ => (Nat.pow_factorization_choose_le hpos :
       f p ≤ 2 * m))).trans ?_
-    rw [Finset.prod_const]
+    rw [prod_const]
     exact Nat.pow_le_pow_right hpos hcard
   calc
     m.centralBinom = (∏ p ∈ S, f p) * (∏ p ∈ T, f p) := hmul.symm
@@ -625,15 +601,6 @@ theorem card_primesBetween_double_eventually {m : ℕ} (hm : 4096 ≤ m) :
   have hu := centralBinom_le_of_card_le_fifteen m (by omega) (by omega)
   exact (not_lt_of_ge ((Nat.mul_le_mul_left m hu).trans (growth m hm))) hl
 
-/-- For natural `N ≥ 8192`, the interval `(⌊N/2⌋, N]` contains at least sixteen primes. -/
-theorem card_primesBetween_half_eventually {N : ℕ} (hN : 8192 ≤ N) :
-    16 ≤ (primesBetween (N / 2) N).card := by
-  refine (card_primesBetween_double_eventually (m := N / 2) (by omega)).trans
-    (Finset.card_le_card ?_)
-  intro p hp
-  obtain ⟨hp', hlo, hhi⟩ := mem_primesBetween.mp hp
-  exact mem_primesBetween.mpr ⟨hp', hlo, by omega⟩
-
 /-- A sixteen-element finset of prime witnesses in the real interval `(y/2, y]`.
 The cutoff `8192` is auxiliary: smaller `y` require a separate bounded certificate. -/
 theorem sixteen_primes_real_eventually {y : ℝ} (hy : 8192 ≤ y) :
@@ -642,14 +609,13 @@ theorem sixteen_primes_real_eventually {y : ℝ} (hy : 8192 ≤ y) :
   have hhalf : 0 ≤ y / 2 := by linarith
   have hm : 4096 ≤ m := Nat.le_floor (by norm_num; linarith)
   obtain ⟨s, hsub, hcard⟩ :=
-    Finset.exists_subset_card_eq (card_primesBetween_double_eventually hm)
+    exists_subset_card_eq (card_primesBetween_double_eventually hm)
   refine ⟨s, hcard, fun p hp => ?_⟩
   obtain ⟨hp', hlo, hhi⟩ := mem_primesBetween.mp (hsub hp)
   refine ⟨hp', (Nat.floor_lt hhalf).mp hlo, ?_⟩
-  have hcast : (p : ℝ) ≤ 2 * (m : ℝ) := by exact_mod_cast hhi
+  have hcast : (p : ℝ) ≤ 2 * (m : ℝ) := mod_cast hhi
   have hfloor : (m : ℝ) ≤ y / 2 := Nat.floor_le hhalf
   linarith
-
 
 end OMA.S_oeis_a059804.PrimeWindow
 
@@ -662,8 +628,8 @@ private theorem of_bounds (a b : ℕ) (S : Finset ℕ) (hc : S.card = 16)
   refine ⟨S, hc, ?_⟩
   intro p hmem
   obtain ⟨hP, hpa, hbp⟩ := hp p hmem
-  have hp_le : (p : ℝ) ≤ (a : ℝ) := by exact_mod_cast hpa
-  have hb_le : (b : ℝ) ≤ 2 * (p : ℝ) := by exact_mod_cast hbp
+  have hp_le : (p : ℝ) ≤ (a : ℝ) := mod_cast hpa
+  have hb_le : (b : ℝ) ≤ 2 * (p : ℝ) := mod_cast hbp
   exact ⟨hP, by linarith, hp_le.trans hy⟩
 
 /-- The short gap between the compact geometry calculation and the large prime window. -/
