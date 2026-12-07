@@ -218,6 +218,7 @@ private theorem mixed_sum {J K : Type} [Fintype J] [Fintype K] [DecidableEq J] [
   intro b _
   change ((∏ j,law p (a j))*(∏ k,law p (b k)))*f a b=_
   ring
+
 end PascalWindowBias
 end
 
@@ -360,6 +361,7 @@ theorem partition (x : ℕ → ℕ → ℝ) (R J d : ℕ) :
 def bound (q : ℝ) : ℕ → ℝ
   | 0 => 1
   | k+1 => 3*bound q k+(2*(1+q))^k
+
 end PascalCover
 end
 
@@ -415,6 +417,7 @@ theorem count_weight (r : ℕ) : count r = weight r := by
   unfold count weight digit
   rw [← Fin.sum_univ_eq_sum_range]
   simp
+
 end PascalDensity
 end
 
@@ -475,7 +478,6 @@ theorem odd_density :
   rw [eq,weight_sum,Nat.cast_pow,Nat.cast_ofNat]
   nlinarith [show 0 ≤ (k:ℝ)*3^k by positivity]
 
-def indicator (r n : ℕ) : ℝ := if n%4=r then 1 else 0
 end PascalResidues
 end
 
@@ -1139,6 +1141,7 @@ end PascalBlock
 open Finset Filter MeasureTheory ProbabilityTheory PascalBinary PascalCover PascalDensity
 open scoped Topology
 namespace PascalBlock
+
 end PascalBlock
 namespace PascalDiagonal
 open PascalBlock PascalParityWindow
@@ -1148,6 +1151,7 @@ private def differences (v:ℕ→Bool) (i:ℕ) := xor (v i) (v (i+1))
 private def seed (v:ℕ→Bool) : ℕ → Bool
   | 0 => v 0
   | k+1 => seed (differences v) k
+
 private theorem past (c:ℕ×ℕ→Bool) {n j:ℕ} (h:n<j) : entry c n j=0 :=
   List.getD_eq_default _ _ (by rw [row_length];omega)
 
@@ -1161,33 +1165,13 @@ private theorem step_everywhere (c:ℕ×ℕ→Bool) (n j:ℕ) :
     cases c (n+1,n+1) <;> decide
   · rw [past c (by omega : n+1<j+1),past c large,past c (by omega : n<j+1)]
     cases c (n+1,j+1) <;> decide
-private def backwards (c:ℕ×ℕ→Bool) (n origin i:ℕ) :=
-  if i≤origin then entry c n (origin-i) else 0
 
-private theorem combine_comm (h:Bool) (a b:ℕ) : combine h a b=combine h b a := by
-  cases h <;> simp [combine,Nat.dist,Nat.add_comm]
-
-private theorem backwards_step (c:ℕ×ℕ→Bool) (n origin i:ℕ) :
-    ∃ h:Bool,backwards c (n+1) origin i=
-      combine h (backwards c n origin i) (backwards c n origin (i+1)) := by
-  rcases lt_trichotomy i origin with left|same|right
-  · let k := origin-(i+1)
-    have eq : origin-i=k+1 := by dsimp [k];omega
-    refine ⟨c (n+1,k+1),?_⟩
-    simp only [backwards,if_pos left.le,if_pos (show i+1≤origin by omega),eq]
-    exact (step_everywhere c n k).trans (combine_comm _ _ _)
-  · subst i
-    refine ⟨true,?_⟩
-    simp only [backwards,if_pos (le_refl origin),if_neg (show ¬origin+1≤origin by omega),Nat.sub_self,entry,left_edge]
-    decide
-  · refine ⟨true,?_⟩
-    simp only [backwards,if_neg (show ¬i≤origin by omega),if_neg (show ¬i+1≤origin by omega)]
-    decide
 end PascalDiagonal
 
 namespace PascalSpacetime
 open scoped Classical
 open PascalBlock PascalParityWindow
+
 end PascalSpacetime
 
 namespace PascalAmplification
@@ -1284,6 +1268,7 @@ private theorem gain (f g:ℕ→ℝ) (fn:∀ a,0≤f a) (gn:∀ a,0≤g a)
 /-- Probability that a cell reaches an integer threshold. -/
 noncomputable def tail (t n j:ℕ) : ℝ :=
   ∫ ω,if t≤entry (fun i=>C i ω) n j then (1:ℝ) else 0 ∂μ
+
 end PascalAmplification
 
 namespace PascalFirstMoment
@@ -1292,13 +1277,13 @@ open scoped Classical
 
 private def mix (p:ℝ) (f:Bool→Bool→ℝ) :=
   (1-p)^2*f false false+p*(1-p)*(f true false+f false true)+p^2*f true true
+
 variable {Ω:Type} [MeasurableSpace Ω] (μ:Measure Ω) [IsProbabilityMeasure μ]
     (p:ℝ) (hp:0≤p) (hp':p≤1) (C:ℕ×ℕ→Ω→Bool) (hm:∀ i,Measurable (C i))
     (ind:iIndepFun C μ) (bias:∀ i,μ {ω | C i ω=true}=ENNReal.ofReal p)
 
 include hp hp' hm ind bias
-omit hp hp' hm ind bias
-include hp hp' hm ind bias
+
 end PascalFirstMoment
 
 theorem OMA.solution : OMA.R_mo_479618_R2.H1 := by
