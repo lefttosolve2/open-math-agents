@@ -22,11 +22,11 @@ private theorem inner (q b : ℕ) (hb : b < q) :
       (q : ℤ) + (if c = b then (b : ℤ) + 1 - q else 0) := by
     intro c _
     split_ifs <;> ring
-  rw [Finset.sum_congr rfl h, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range,
-    Finset.sum_ite_eq', if_pos (Finset.mem_range.2 hb), nsmul_eq_mul]
+  rw [sum_congr rfl h, sum_add_distrib, sum_const, card_range,
+    sum_ite_eq', if_pos (mem_range.2 hb), nsmul_eq_mul]
   ring
 
-private theorem middle (q b : ℕ) (hb : b < q) :
+lemma middle (q b : ℕ) (hb : b < q) :
     (∑ a ∈ range q, if a = b then ((b : ℤ) + 1) ^ 2
       else ∑ c ∈ range q, if c = b then (b : ℤ) + 1 else (q : ℤ)) =
       ((b : ℤ) + 1) ^ 2 + ((q : ℤ) - 1) * ((q : ℤ) ^ 2 - q + b + 1) := by
@@ -36,11 +36,11 @@ private theorem middle (q b : ℕ) (hb : b < q) :
         (if a = b then ((b : ℤ) + 1) ^ 2 - ((q : ℤ) ^ 2 - q + b + 1) else 0) := by
     intro a _
     split_ifs <;> ring
-  rw [Finset.sum_congr rfl h, Finset.sum_add_distrib, Finset.sum_const, Finset.card_range,
-    Finset.sum_ite_eq', if_pos (Finset.mem_range.2 hb), nsmul_eq_mul]
+  rw [sum_congr rfl h, sum_add_distrib, sum_const, card_range,
+    sum_ite_eq', if_pos (mem_range.2 hb), nsmul_eq_mul]
   ring
 
-private theorem outer (q : ℕ) : ∀ n : ℕ,
+lemma outer (q : ℕ) : ∀ n : ℕ,
     6 * ∑ b ∈ range n, (((b : ℤ) + 1) ^ 2 + ((q : ℤ) - 1) * ((q : ℤ) ^ 2 - q + b + 1)) =
       2 * (n : ℤ) ^ 3 + 3 * (n : ℤ) ^ 2 + n + 6 * n * ((q : ℤ) - 1) * ((q : ℤ) ^ 2 - q + 1) +
         3 * ((q : ℤ) - 1) * n * (n - 1)
@@ -50,16 +50,16 @@ private theorem outer (q : ℕ) : ∀ n : ℕ,
     push_cast
     ring
 
-private theorem words_eq (q : ℕ) :
+lemma words_eq (q : ℕ) :
     6 * words q = 6 * (q : ℤ) ^ 4 - 7 * (q : ℤ) ^ 3 + 9 * (q : ℤ) ^ 2 - 2 * q := by
   unfold words
-  rw [Finset.sum_congr rfl fun b hb => middle q b (Finset.mem_range.1 hb), outer q q]
+  rw [sum_congr rfl fun b hb => middle q b (mem_range.1 hb), outer q q]
   ring
 
-private theorem coeff_succ (n : ℕ) : coeff (n + 1) = words (n + 2) := rfl
+lemma coeff_succ (n : ℕ) : coeff (n + 1) = words (n + 2) := rfl
 
 /-- The fifth difference of `words` vanishes. -/
-private theorem rec_words (q : ℕ) :
+lemma rec_words (q : ℕ) :
     words (q + 5) = 5 * words (q + 4) - 10 * words (q + 3) + 10 * words (q + 2)
       - 5 * words (q + 1) + words q := by
   have h5 := words_eq (q + 5)
@@ -75,7 +75,7 @@ private theorem rec_words (q : ℕ) :
   clear h5 h4 h3 h2 h1 h0
   omega
 
-private theorem rec5 (t : ℕ) :
+lemma rec5 (t : ℕ) :
     coeff (t + 6) = 5 * coeff (t + 5) - 10 * coeff (t + 4) + 10 * coeff (t + 3)
       - 5 * coeff (t + 2) + coeff (t + 1) := by
   show coeff (t + 5 + 1) = 5 * coeff (t + 4 + 1) - 10 * coeff (t + 3 + 1)

@@ -1,10 +1,15 @@
 import OMAStatements.S_mo_338378
+set_option maxHeartbeats 1000000 in
+section
+set_option maxRecDepth 12000 in
+section
+open Finset
 
 open OMA.S_mo_338378
 
 namespace PlaneWitness
 
-private def ringAt : ℕ → List ℕ
+def ringAt : ℕ → List ℕ
   | 0 => [1, 44, 3, 43, 2, 42]
   | 1 => [0, 42, 2, 45, 4, 46, 3, 44]
   | 2 => [1, 42, 0, 43, 3, 47, 5, 48, 4, 45]
@@ -129,37 +134,31 @@ private def ringAt : ℕ → List ℕ
   | 121 => [41, 40, 38]
   | _ => []
 
-private def good := Finset.Icc 49 114
-private def bad : Finset Edge := ([(0, 42), (0, 43), (0, 44), (1, 42), (1, 44), (1, 45), (1, 46), (2, 42), (2, 43), (2, 45), (2, 47), (2, 48), (39, 115), (39, 116), (39, 118), (39, 119), (39, 120), (40, 117), (40, 118), (40, 120), (40, 121), (41, 119), (41, 120), (41, 121)] : List Edge).toFinset
-private def deficit (e : Edge) : ℕ := 14 - ((ringAt e.1).length + (ringAt e.2).length)
-private def penalty (e : Edge) : ℕ := if e ∈ bad then deficit e else 0
+def good := Finset.Icc 49 114
+def bad : Finset Edge := ([(0, 42), (0, 43), (0, 44), (1, 42), (1, 44), (1, 45), (1, 46), (2, 42), (2, 43), (2, 45), (2, 47), (2, 48), (39, 115), (39, 116), (39, 118), (39, 119), (39, 120), (40, 117), (40, 118), (40, 120), (40, 121), (41, 119), (41, 120), (41, 121)] : List Edge).toFinset
+def deficit (e : Edge) : ℕ := 14 - ((ringAt e.1).length + (ringAt e.2).length)
+def penalty (e : Edge) : ℕ := if e ∈ bad then deficit e else 0
 
 end PlaneWitness
 
 open PlaneWitness
 
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1000000 in
-private theorem local_stars : ∀ u ∈ Finset.range 122,
+lemma local_stars : ∀ u ∈ range 122,
     (ringAt u).Nodup ∧ u ∉ ringAt u ∧ 3 ≤ (ringAt u).length ∧
     ∀ v ∈ ringAt u, v < 122 ∧ u ∈ ringAt v ∧
       turn ringAt v (turn ringAt u v) = u ∧ turn ringAt (turn ringAt u v) u = v := by
   decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem connected_ranks : ∀ u ∈ Finset.range 122, u ≠ 0 →
+lemma connected_ranks : ∀ u ∈ range 122, u ≠ 0 →
     ∃ v ∈ ringAt u, v < u := by decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem euler : (∑ u ∈ Finset.range 122, (ringAt u).length) + 12 = 6 * 122 := by
+lemma euler : (∑ u ∈ range 122, (ringAt u).length) + 12 = 6 * 122 := by
   decide +kernel
 
-set_option maxRecDepth 12000 in
-private theorem local_charges : ∀ u ∈ Finset.range 122, ∀ v ∈ ringAt u, u < v →
+lemma local_charges : ∀ u ∈ range 122, ∀ v ∈ ringAt u, u < v →
     u ∉ good ∧ 14 + (if v ∈ good then 1 else 0) ≤
       (ringAt u).length + (ringAt v).length + penalty (u,v) := by decide +kernel
 
-set_option maxRecDepth 12000 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_338378.main) := by
   intro h
   have hs : sphereTriangulation 122 ringAt :=
@@ -171,26 +170,26 @@ theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_338378.main) := by
     exact ⟨hn, hd, fun v hv => ⟨(hnb v hv).1, (hnb v hv).2.1⟩⟩)
   have hh (e : Edge) (he : e ∈ C) := by
     obtain ⟨huv, hv, hadj⟩ := hCE e he
-    exact local_charges e.1 (Finset.mem_range.mpr (huv.trans hv)) e.2 hadj huv
-  have goodV : good ⊆ Finset.range 122 := by decide +kernel
+    exact local_charges e.1 (mem_range.2 (huv.trans hv)) e.2 hadj huv
+  have goodV : good ⊆ range 122 := by decide +kernel
   let selected := C.filter (fun e => e.2 ∈ good)
   have hgood : good ⊆ selected.image Prod.snd := by
     intro v hv
     obtain ⟨e, he, hi⟩ := hcover v (goodV hv)
     have h2 : e.2 = v := hi.resolve_left (fun h1 => (hh e he).1 (h1 ▸ hv))
-    exact Finset.mem_image.mpr ⟨e, Finset.mem_filter.mpr ⟨he, h2 ▸ hv⟩, h2⟩
-  have card_bound := (Finset.card_le_card hgood).trans Finset.card_image_le
+    exact mem_image.2 ⟨e, mem_filter.2 ⟨he, h2 ▸ hv⟩, h2⟩
+  have card_bound := (card_le_card hgood).trans card_image_le
   have card_good : good.card = 66 := by decide +kernel
   have total_deficit : ∑ e ∈ bad, deficit e = 64 := by decide +kernel
   have penalty_bound : ∑ e ∈ C, penalty e ≤ 64 := by
-    simp only [penalty, ← Finset.sum_filter]
+    simp only [penalty, ← sum_filter]
     rw [← total_deficit]
-    exact Finset.sum_le_sum_of_subset fun e he => (Finset.mem_filter.mp he).2
-  have total := Finset.sum_le_sum (s := C) fun e he => (hh e he).2
-  rw [Finset.sum_add_distrib, Finset.sum_add_distrib] at total
+    exact sum_le_sum_of_subset fun e he => (mem_filter.1 he).2
+  have total := sum_le_sum (s := C) fun e he => (hh e he).2
+  rw [sum_add_distrib, sum_add_distrib] at total
   have count : (∑ e ∈ C, if e.2 ∈ good then 1 else 0) = selected.card := by
-    simp [selected, Finset.sum_boole]
+    simp [selected, sum_boole]
   rw [count] at total
-  simp only [Finset.sum_const, smul_eq_mul] at total
+  simp only [sum_const, smul_eq_mul] at total
   have penalty_pair : ∑ e ∈ C, penalty (e.1, e.2) ≤ 64 := penalty_bound
   omega

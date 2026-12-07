@@ -1,27 +1,28 @@
 import OMAStatements.S_mo_263389
+open Finset
 
 open OMA.S_mo_263389
 
 namespace LotSizingProof
 
-private theorem product_le_wolsey (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY : Monotone Y)
+lemma product_le_wolsey (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY : Monotone Y)
     (i j : ℕ) (hij : i ≤ j) :
     productRhs d Y i j ≤ wolseyRhs d Y i j := by
   unfold productRhs demandPrefix wolseyRhs
-  rw [← Finset.sum_Ico_eq_sub d hij, Finset.sum_mul]
-  apply Finset.sum_le_sum
+  rw [← sum_Ico_eq_sub d hij, sum_mul]
+  apply sum_le_sum
   intro t ht
-  have h := hY (show t + 1 ≤ j by have := (Finset.mem_Ico.mp ht).2; omega)
+  have h := hY (show t + 1 ≤ j by have := (mem_Ico.1 ht).2; omega)
   apply mul_le_mul_of_nonneg_left _ (hd t)
   linarith
 
-private theorem anti_monge (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY : Monotone Y)
+lemma anti_monge (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY : Monotone Y)
     (i k j l : ℕ) (hik : i ≤ k) (hjl : j ≤ l) :
     productRhs d Y i l + productRhs d Y k j ≤
       productRhs d Y i j + productRhs d Y k l := by
   have hD : Monotone (demandPrefix d) := by
     intro a b hab
-    exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hab) (fun t _ _ => hd t)
+    exact sum_le_sum_of_subset_of_nonneg (range_mono hab) (fun t _ _ => hd t)
   have hcross :
       productRhs d Y i j + productRhs d Y k l -
         (productRhs d Y i l + productRhs d Y k j) =
@@ -29,36 +30,36 @@ private theorem anti_monge (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY : Mon
             (demandPrefix d k - demandPrefix d i) * (Y l - Y j) := by
     unfold productRhs
     ring
-  have h₁ := mul_nonneg (sub_nonneg.mpr (hD hjl)) (sub_nonneg.mpr (hY hik))
-  have h₂ := mul_nonneg (sub_nonneg.mpr (hD hik)) (sub_nonneg.mpr (hY hjl))
+  have h₁ := mul_nonneg (sub_nonneg.2 (hD hjl)) (sub_nonneg.2 (hY hik))
+  have h₂ := mul_nonneg (sub_nonneg.2 (hD hik)) (sub_nonneg.2 (hY hjl))
   linarith only [hcross, h₁, h₂]
 
-private theorem exists_rightmost (R : ℕ → ℕ → ℝ) (N i : ℕ) (hi : i < N) :
+lemma exists_rightmost (R : ℕ → ℕ → ℝ) (N i : ℕ) (hi : i < N) :
     ∃ j, Rightmost R N i j := by
   classical
   let ends := Finset.Icc (i + 1) N
-  have hs : ends.Nonempty := ⟨i+1, Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩⟩
+  have hs : ends.Nonempty := ⟨i+1, mem_Icc.2 ⟨le_rfl, by omega⟩⟩
   let vals := ends.image (R i)
   have hv : vals.Nonempty := hs.image _
   let greatest := vals.max' hv
-  obtain ⟨candidate, hc, hcval⟩ := Finset.mem_image.mp (Finset.max'_mem vals hv)
+  obtain ⟨candidate, hc, hcval⟩ := mem_image.1 (max'_mem vals hv)
   let tied := ends.filter (fun j => R i j = greatest)
-  have ht : tied.Nonempty := ⟨candidate, Finset.mem_filter.mpr ⟨hc, hcval⟩⟩
+  have ht : tied.Nonempty := ⟨candidate, mem_filter.2 ⟨hc, hcval⟩⟩
   let last := tied.max' ht
-  have hl := Finset.mem_filter.mp (Finset.max'_mem tied ht)
-  have hinside := Finset.mem_Icc.mp hl.1
+  have hl := mem_filter.1 (max'_mem tied ht)
+  have hinside := mem_Icc.1 hl.1
   refine ⟨last, ⟨by omega, hinside.2, ?_⟩, ?_⟩
   · intro j hj hjN
     have hm : R i j ∈ vals :=
-      Finset.mem_image_of_mem _ (Finset.mem_Icc.mpr ⟨by omega, hjN⟩)
+      mem_image_of_mem _ (mem_Icc.2 ⟨by omega, hjN⟩)
     calc
-      R i j ≤ greatest := Finset.le_max' vals _ hm
+      R i j ≤ greatest := le_max' vals _ hm
       _ = R i last := hl.2.symm
   · intro j hj hjN hjval
-    apply Finset.le_max' tied
-    exact Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hjN⟩, hjval.trans hl.2⟩
+    apply le_max' tied
+    exact mem_filter.2 ⟨mem_Icc.2 ⟨by omega, hjN⟩, hjval.trans hl.2⟩
 
-private theorem rightmost_mono (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY : Monotone Y)
+lemma rightmost_mono (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY : Monotone Y)
     (N i k j l : ℕ) (hik : i ≤ k)
     (hj : Rightmost (productRhs d Y) N i j)
     (hl : Rightmost (productRhs d Y) N k l) : j ≤ l := by
@@ -70,20 +71,20 @@ private theorem rightmost_mono (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY :
   have he : productRhs d Y k j = productRhs d Y k l := by linarith only [hrowi, hrowk, hM]
   exact (not_le_of_gt hbad) (hl.2 j hkj hj.1.2.1 he)
 
-private theorem exists_threshold (Y : ℕ → ℝ) (hjump : ∀ i, Y (i + 1) ≤ Y i + 1)
+lemma exists_threshold (Y : ℕ → ℝ) (hjump : ∀ i, Y (i + 1) ≤ Y i + 1)
     (N i : ℕ) (hi : i < N) : ∃ j, ThresholdEnd Y N i j := by
   classical
   let eligible := (Finset.Icc (i + 1) N).filter fun j => Y j ≤ Y i + 1
   have hs : eligible.Nonempty :=
-    ⟨i+1, Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨le_rfl, by omega⟩, hjump i⟩⟩
+    ⟨i+1, mem_filter.2 ⟨mem_Icc.2 ⟨le_rfl, by omega⟩, hjump i⟩⟩
   let j := eligible.max' hs
-  have hj := Finset.mem_filter.mp (Finset.max'_mem eligible hs)
-  have hinside := Finset.mem_Icc.mp hj.1
+  have hj := mem_filter.1 (max'_mem eligible hs)
+  have hinside := mem_Icc.1 hj.1
   refine ⟨j, by omega, hinside.2, hj.2, ?_⟩
   intro l hl hN hYl
-  exact Finset.le_max' eligible _ (Finset.mem_filter.mpr ⟨Finset.mem_Icc.mpr ⟨by omega, hN⟩, hYl⟩)
+  exact le_max' eligible _ (mem_filter.2 ⟨mem_Icc.2 ⟨by omega, hN⟩, hYl⟩)
 
-private theorem threshold_max (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY : Monotone Y)
+lemma threshold_max (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY : Monotone Y)
     (N i j : ℕ) (hj : ThresholdEnd Y N i j) :
     RowMax (wolseyRhs d Y) N i j := by
   refine ⟨hj.1, hj.2.1, ?_⟩
@@ -91,20 +92,20 @@ private theorem threshold_max (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY : 
   let f (t : ℕ) := d t * (1 - (Y (t + 1) - Y i))
   have hsplit (a b : ℕ) (hia : i ≤ a) (hab : a ≤ b) :
       wolseyRhs d Y i b = wolseyRhs d Y i a + ∑ t ∈ Finset.Ico a b, f t :=
-    (Finset.sum_Ico_consecutive f hia hab).symm
+    (sum_Ico_consecutive f hia hab).symm
   obtain h | h := le_or_gt l j
   · rw [hsplit l j hil.le h]
     apply le_add_of_nonneg_right
-    apply Finset.sum_nonneg
+    apply sum_nonneg
     intro t ht
-    have hb : t + 1 ≤ j := by have := (Finset.mem_Ico.mp ht).2; omega
+    have hb : t + 1 ≤ j := by have := (mem_Ico.1 ht).2; omega
     have hbound := (hY hb).trans hj.2.2.1
     exact mul_nonneg (hd t) (by linarith)
   · rw [hsplit j l hj.1.le h.le]
     apply add_le_of_nonpos_right
-    apply Finset.sum_nonpos
+    apply sum_nonpos
     intro t ht
-    have ht' := Finset.mem_Ico.mp ht
+    have ht' := mem_Ico.1 ht
     have hit : i < t + 1 := by have := hj.1; omega
     have htN : t + 1 ≤ N := by omega
     have htj : j < t + 1 := by omega
@@ -112,14 +113,14 @@ private theorem threshold_max (d Y : ℕ → ℝ) (hd : ∀ i, 0 ≤ d i) (hY : 
       (not_le_of_gt htj) (hj.2.2.2 _ hit htN h)
     exact mul_nonpos_of_nonneg_of_nonpos (hd t) (by linarith [lt_of_not_ge hneg])
 
-private theorem threshold_mono (Y : ℕ → ℝ) (hY : Monotone Y) (N i k j l : ℕ)
+lemma threshold_mono (Y : ℕ → ℝ) (hY : Monotone Y) (N i k j l : ℕ)
     (hik : i ≤ k) (hj : ThresholdEnd Y N i j) (hl : ThresholdEnd Y N k l) : j ≤ l := by
   by_contra! hbad
   have hkj : k < j := hl.1.trans hbad
   have hbound : Y j ≤ Y k + 1 := hj.2.2.1.trans (by linarith [hY hik])
   exact (not_le_of_gt hbad) (hl.2.2.2 _ hkj hj.2.1 hbound)
 
-private theorem check_selected (R : ℕ → ℕ → ℝ) (stock : ℕ → ℝ) (N : ℕ) (e : ℕ → ℕ)
+lemma check_selected (R : ℕ → ℕ → ℝ) (stock : ℕ → ℝ) (N : ℕ) (e : ℕ → ℕ)
     (he : ∀ i, i < N → RowMax R N i (e i)) :
     AllCuts R stock N ↔ ∀ i, i < N → R i (e i) ≤ stock i := by
   constructor
