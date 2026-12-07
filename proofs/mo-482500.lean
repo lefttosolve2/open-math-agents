@@ -20,7 +20,7 @@ functionals recover the evaluating sequence. Multiplication by the coordinate
 idempotents proves equality of both components.
 -/
 
-private theorem not_finite_of_finite_coordinates
+lemma not_finite_of_finite_coordinates
     {R V W : Type*} [Semiring R] [AddCommMonoid V] [Module R V]
     [AddCommMonoid W] [Module R W]
     (coord : ℕ → V →ₗ[R] W)
@@ -29,16 +29,16 @@ private theorem not_finite_of_finite_coordinates
     ¬ Module.Finite R V := by
   classical
   intro h
-  obtain ⟨s, hs, hspan⟩ := Submodule.fg_def.mp h.fg_top
+  obtain ⟨s, hs, hspan⟩ := Submodule.fg_def.1 h.fg_top
   have hbad : (⋃ v ∈ s, {i | coord i v ≠ 0}).Finite :=
     hs.biUnion fun v _ => hfinite v
   obtain ⟨i, hi⟩ := hbad.exists_notMem
   have hle : Submodule.span R s ≤ (coord i).ker := by
-    apply Submodule.span_le.mpr
+    apply Submodule.span_le.2
     intro v hv
     change coord i v = 0
     by_contra hne
-    exact hi (Set.mem_iUnion₂.mpr ⟨v, hv, hne⟩)
+    exact hi (Set.mem_iUnion₂.2 ⟨v, hv, hne⟩)
   obtain ⟨v, hv⟩ := hrealize i
   apply hv
   exact hle (show v ∈ Submodule.span R s by rw [hspan]; exact Submodule.mem_top)
@@ -47,7 +47,7 @@ namespace OMA.P_mo_482500
 
 private abbrev Seq := ℕ → ZMod 2
 
-private def glued : Subring (Seq × Seq) where
+def glued : Subring (Seq × Seq) where
   carrier := {p | {i | p.1 i ≠ p.2 i}.Finite}
   zero_mem' := by simp
   one_mem' := by simp
@@ -77,52 +77,49 @@ private def glued : Subring (Seq × Seq) where
 private abbrev A := ↥glued
 private abbrev M := Seq
 
-private def first : A →+* M :=
+def first : A →+* M :=
   (RingHom.fst Seq Seq).comp glued.subtype
 
 private instance : Module A M := Module.compHom M first
 
-private def diagonal (v : M) : A := ⟨(v, v), by simp [glued]⟩
+def diagonal (v : M) : A := ⟨(v, v), by simp [glued]⟩
 
-private def pulse (i : ℕ) : Seq := fun j => if j = i then 1 else 0
+def pulse (i : ℕ) : Seq := fun j => if j = i then 1 else 0
 
-private lemma support_pulse (i : ℕ) : {j | pulse i j ≠ 0}.Finite :=
+lemma support_pulse (i : ℕ) : {j | pulse i j ≠ 0}.Finite :=
   (Set.finite_singleton i).subset (by intro j hj; by_contra hj'; exact hj (if_neg hj'))
 
-private def left (i : ℕ) : A := ⟨(pulse i, 0), support_pulse i⟩
+def left (i : ℕ) : A := ⟨(pulse i, 0), support_pulse i⟩
 
-private def right (i : ℕ) : A := ⟨(0, pulse i), by
+def right (i : ℕ) : A := ⟨(0, pulse i), by
   change {j | (0 : ZMod 2) ≠ pulse i j}.Finite
   simpa only [ne_comm] using support_pulse i⟩
 
-private lemma coordL (i j : ℕ) : (left i).val.1 j = pulse i j := rfl
-private lemma coordR (i j : ℕ) : (right i).val.2 j = pulse i j := rfl
-
-private lemma extA {a b : A} (h₁ : ∀ j, a.val.1 j = b.val.1 j)
+lemma extA {a b : A} (h₁ : ∀ j, a.val.1 j = b.val.1 j)
     (h₂ : ∀ j, a.val.2 j = b.val.2 j) : a = b :=
   Subtype.ext (Prod.ext (funext h₁) (funext h₂))
 
-private lemma smulM (a : A) (m : M) (i : ℕ) : (a • m) i = a.val.1 i * m i := rfl
+lemma smulM (a : A) (m : M) (i : ℕ) : (a • m) i = a.val.1 i * m i := rfl
 
 private abbrev D := Module.Dual A M
 
-private lemma reconstruct (f : D) (v : M) : f v = diagonal v * f 1 := by
+lemma reconstruct (f : D) (v : M) : f v = diagonal v * f 1 := by
   have hv : diagonal v • (1 : M) = v := by ext i; simp [smulM, diagonal]
   simpa only [hv, smul_eq_mul] using f.map_smul (diagonal v) (1 : M)
 
-private lemma right_smul_zero (i : ℕ) (f : D) : right i • f = 0 := by
+lemma right_smul_zero (i : ℕ) (f : D) : right i • f = 0 := by
   apply LinearMap.ext
   intro v
   change right i * f v = 0
   have hv : right i • v = 0 := by ext j; simp [smulM, right]
   simpa only [hv, map_zero, smul_eq_mul] using (f.map_smul (right i) v).symm
 
-private lemma second_zero (f : D) (v : M) (i : ℕ) : (f v).val.2 i = 0 := by
+lemma second_zero (f : D) (v : M) (i : ℕ) : (f v).val.2 i = 0 := by
   have h := congrArg (fun g : D => (g v).val.2 i) (right_smul_zero i f)
   change pulse i i * (f v).val.2 i = 0 at h
   simpa [pulse] using h
 
-private def pointFunctional (i : ℕ) : D where
+def pointFunctional (i : ℕ) : D where
   toFun v := left i * diagonal v
   map_add' v w := by
     apply extA
@@ -142,11 +139,11 @@ private def pointFunctional (i : ℕ) : D where
       change 0 * (a • v) j = a.val.2 j * (0 * v j)
       simp
 
-private lemma pointFunctional_one (i : ℕ) : pointFunctional i 1 = left i := by
+lemma pointFunctional_one (i : ℕ) : pointFunctional i 1 = left i := by
   change left i * diagonal 1 = left i
   rw [show diagonal 1 = 1 by rfl, mul_one]
 
-private lemma left_smul_coordinates (f : D) (i : ℕ) :
+lemma left_smul_coordinates (f : D) (i : ℕ) :
     left i • f = diagonal (fun _ => (f 1).val.1 i) • pointFunctional i := by
   apply LinearMap.ext
   intro v
@@ -166,14 +163,14 @@ private lemma left_smul_coordinates (f : D) (i : ℕ) :
       (f 1).val.1 i * (0 * v j)
     simp
 
-private lemma finiteM : Module.Finite A M := by
+lemma finiteM : Module.Finite A M := by
   let q : A →ₗ[A] M :=
     { toFun := fun a => a.val.1
       map_add' := by intros; rfl
       map_smul' := by intros; rfl }
   exact Module.Finite.of_surjective q (fun v => ⟨diagonal v, rfl⟩)
 
-private lemma reflexive : Function.Bijective (Module.Dual.eval A M) := by
+lemma reflexive : Function.Bijective (Module.Dual.eval A M) := by
   constructor
   · intro v w h
     ext i
@@ -201,13 +198,13 @@ private lemma reflexive : Function.Bijective (Module.Dual.eval A M) := by
       rw [second_zero f 1 i, mul_zero]
       simpa [pulse] using h
 
-private def coord (i : ℕ) : D →ₗ[A] A where
+def coord (i : ℕ) : D →ₗ[A] A where
   toFun f := left i * f 1
   map_add' f g := mul_add ..
   map_smul' a f := by change left i * (a * f 1) = a * (left i * f 1); ring
 
-private lemma finiteCoordinates (f : D) : {i | coord i f ≠ 0}.Finite := by
-  have hs : {i | (f 1).val.1 i ≠ (f 1).val.2 i}.Finite := (f 1).property
+lemma finiteCoordinates (f : D) : {i | coord i f ≠ 0}.Finite := by
+  have hs : {i | (f 1).val.1 i ≠ (f 1).val.2 i}.Finite := (f 1).2
   apply hs.subset
   intro i hi
   change (f 1).val.1 i ≠ (f 1).val.2 i
@@ -224,14 +221,13 @@ private lemma finiteCoordinates (f : D) : {i | coord i f ≠ 0}.Finite := by
     change 0 * (f 1).val.2 j = 0
     simp
 
-private lemma nonzeroCoordinate (i : ℕ) : ∃ f : D, coord i f ≠ 0 := by
+lemma nonzeroCoordinate (i : ℕ) : ∃ f : D, coord i f ≠ 0 := by
   refine ⟨pointFunctional i, ?_⟩
   intro h
   have hi := congrArg (fun x : A => x.val.1 i) h
   simp [coord, pointFunctional_one, left, pulse] at hi
 
-
-private theorem counterexample : ¬ (type_of% @OMA.S_mo_482500.main) := by
+lemma counterexample : ¬ (type_of% @OMA.S_mo_482500.main) := by
   intro claim
   exact not_finite_of_finite_coordinates coord finiteCoordinates nonzeroCoordinate
     (claim A M finiteM reflexive)
