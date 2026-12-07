@@ -3,9 +3,8 @@ import OMAReductions.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2
 -- Credit: @Cylonyx
 
 /-! Check the short even heights. At larger heights, separate the cubic
-and fifth-power outputs and the case covered by the six-prime S-unit
-classification. At the other heights, residue tests restrict the prime
-support of both bases. -/
+and fifth-power outputs. At the other heights, prime support restrictions
+combined with a finite check modulo 504 exclude the 13-smooth case. -/
 
 namespace OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2_H1_R2
 
@@ -90,23 +89,79 @@ private theorem prime_dvd_dyadic_height_of_nonpower {r a b q k ℓ : ℕ}
     exact ZMod.pow_card_sub_one_eq_one ha0
   exact horder ▸ orderOf_dvd_of_pow_eq_one hpower
 
+private theorem power_mem_of_support {r n : ℕ} {primes : List ℕ} {residues : List (ZMod 504)}
+    (hone : (1 : ZMod 504) ∈ residues)
+    (hclosed : primes.all (fun p => residues.all (fun z => decide ((p : ZMod 504) ^ r * z ∈ residues))) = true)
+    (hn : 0 < n) (hs : ∀ p : ℕ, p.Prime → p ∣ n → p ∈ primes) :
+    (n : ZMod 504) ^ r ∈ residues := by
+  refine induction_on_primes (motive := fun n => 0 < n →
+    (∀ p : ℕ, p.Prime → p ∣ n → p ∈ primes) → (n : ZMod 504) ^ r ∈ residues)
+    (by omega) (by intro _ _; simpa using hone) ?_ n hn hs
+  intro p a hp ih hpa hs
+  have ha : 0 < a := Nat.pos_of_ne_zero (by
+    intro h
+    simp [h] at hpa)
+  have hp' := hs p hp (dvd_mul_right _ _)
+  have har := ih ha (fun q hq hd => hs q hq (dvd_mul_of_dvd_right hd _))
+  rw [Nat.cast_mul, mul_pow]
+  exact of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp hclosed p hp') _ har)
+
+private theorem square_height_residue {m : ℕ} (hm : 2 ≤ m) (h3 : ¬ 3 ∣ m) :
+    (4 : ZMod 504) ^ m = 16 ∨ (4 : ZMod 504) ^ m = 256 := by
+  have hperiod (t : ℕ) : (4 : ZMod 504) ^ 2 * ((4 : ZMod 504) ^ 3) ^ t = 16 := by
+    induction t with
+    | zero => decide
+    | succ t ih =>
+      rw [pow_succ ((4 : ZMod 504) ^ 3) t, ← mul_assoc, ih]
+      decide
+  obtain ⟨t, rfl⟩ := Nat.exists_eq_add_of_le hm
+  have hre : (4 : ZMod 504) ^ (2 + t) = 16 * (4 : ZMod 504) ^ (t % 3) := by
+    conv_lhs => rw [← Nat.mod_add_div t 3]
+    rw [pow_add, pow_add, pow_mul]
+    calc
+      _ = ((4 : ZMod 504) ^ 2 * ((4 : ZMod 504) ^ 3) ^ (t / 3)) * (4 : ZMod 504) ^ (t % 3) := by
+        ac_rfl
+      _ = _ := by rw [hperiod]
+  have hrem : t % 3 = 0 ∨ t % 3 = 2 := by omega
+  rcases hrem with h | h <;> rw [hre, h] <;> decide
+
+/-- In the noncubic square branch, these two prime supports are incompatible
+with the equation modulo 504. -/
+private theorem no_smooth_dyadic_square {a b m : ℕ} (ha : 0 < a) (hb : 0 < b)
+    (hm : 2 ≤ m) (h3 : ¬ 3 ∣ m)
+    (hap : ∀ p : ℕ, p.Prime → p ∣ a → p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 13)
+    (hbp : ∀ p : ℕ, p.Prime → p ∣ b → p = 5 ∨ p = 11) :
+    a ^ 3 + b ^ 5 ≠ (2 ^ m) ^ 2 := by
+  let cubes : List (ZMod 504) :=
+    [1, 27, 35, 63, 91, 125, 161, 181, 189, 217, 225, 287, 315, 343, 351, 405, 413, 441, 449, 469]
+  let fifths : List (ZMod 504) := [1, 5, 11, 25, 55, 101, 103, 121, 125, 275, 323, 367]
+  have hac : (a : ZMod 504) ^ 3 ∈ cubes := by
+    apply power_mem_of_support (primes := [3, 5, 7, 13]) (by decide) (by decide) ha
+    intro p hp hd
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    exact hap p hp hd
+  have hbf : (b : ZMod 504) ^ 5 ∈ fifths := by
+    apply power_mem_of_support (primes := [5, 11]) (by decide) (by decide) hb
+    intro p hp hd
+    simp only [List.mem_cons, List.not_mem_nil, or_false]
+    exact hbp p hp hd
+  have table : cubes.all (fun x => fifths.all (fun y => decide (x + y ≠ 16 ∧ x + y ≠ 256))) = true :=
+    by decide
+  have hne := of_decide_eq_true (List.all_eq_true.mp (List.all_eq_true.mp table _ hac) _ hbf)
+  intro he
+  have hc := congrArg (fun n : ℕ => (n : ZMod 504)) he
+  push_cast at hc
+  rw [pow_right_comm, show (2 : ZMod 504) ^ 2 = 4 by decide] at hc
+  exact (square_height_residue hm h3).elim (fun h => hne.1 (hc.trans h))
+    (fun h => hne.2 (hc.trans h))
+
 /-- Output that is an exact cube. -/
 def H1 : Prop :=
   ∀ {a b m : ℕ}, 1 < a → 1 < b → a % 2 = 1 → b % 2 = 1 → Nat.gcd a b = 1 →
     a % 8 + b % 8 = 8 → 20 ≤ m → 3 ∣ m → a ^ 3 + b ^ 5 ≠ (2 ^ m) ^ 2
 
-/-- Remaining heights with prime support inside the six-prime S-unit classification. -/
-def H2 : Prop :=
-  ∀ {a b m : ℕ}, 1 < a → 1 < b → a % 2 = 1 → b % 2 = 1 → Nat.gcd a b = 1 →
-    a % 8 + b % 8 = 8 → 20 ≤ m → ¬ 3 ∣ m → ¬ 5 ∣ m → ¬ 3 ∣ b →
-    (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ b → 3 ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / 3) = 1) →
-    (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ a → 5 ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / 5) = 1) →
-    (∀ q : ℕ, q.Prime → q ∣ a * b → q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 11 ∨ q = 13) →
-    (∀ q : ℕ, q.Prime → q ∣ b → q = 5 ∨ q = 11) →
-    a ^ 3 + b ^ 5 ≠ (2 ^ m) ^ 2
-
 /-- Remaining heights with a prime beyond the six-prime set. -/
-def H3 : Prop :=
+def H2 : Prop :=
   ∀ {a b m : ℕ}, 1 < a → 1 < b → a % 2 = 1 → b % 2 = 1 → Nat.gcd a b = 1 →
     a % 8 + b % 8 = 8 → 20 ≤ m → ¬ 3 ∣ m → ¬ 5 ∣ m → ¬ 3 ∣ b →
     (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ b → 3 ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / 3) = 1) →
@@ -115,7 +170,7 @@ def H3 : Prop :=
     a ^ 3 + b ^ 5 ≠ (2 ^ m) ^ 2
 
 /-- A fifth-power output at a height outside the cubic child. -/
-def H4 : Prop :=
+def H3 : Prop :=
   ∀ {a b m : ℕ}, 1 < a → 1 < b → a % 2 = 1 → b % 2 = 1 → Nat.gcd a b = 1 →
     a % 8 + b % 8 = 8 → 20 ≤ m → ¬ 3 ∣ m → 5 ∣ m → a ^ 3 + b ^ 5 ≠ (2 ^ m) ^ 2
 
@@ -138,15 +193,15 @@ private theorem small_prime {q : ℕ} (hp : q.Prime) (hle : q ≤ 13) :
       i.val = 2 ∨ i.val = 3 ∨ i.val = 5 ∨ i.val = 7 ∨ i.val = 11 ∨ i.val = 13 := by decide
   exact table ⟨q, by omega⟩ hp
 
-theorem main : H1 → H2 → H3 → H4 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2.H1 := by
-  intro h1 h2 h3 h4 a b m ha hb hao hbo hcop h8 he
+theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2.H1 := by
+  intro h1 h2 h3 a b m ha hb hao hbo hcop h8 he
   by_cases hm : m < 20
   · exact no_short ha hb hbo hm he
   have hm20 : 20 ≤ m := by omega
   by_cases hdiv : 3 ∣ m
   · exact h1 ha hb hao hbo hcop h8 hm20 hdiv he
   by_cases hdiv5 : 5 ∣ m
-  · exact h4 ha hb hao hbo hcop h8 hm20 hdiv hdiv5 he
+  · exact h3 ha hb hao hbo hcop h8 hm20 hdiv hdiv5 he
   have hb3 : ¬ 3 ∣ b := fun hb' => hdiv (three_dvd_height hb' he)
   have he' : a ^ 3 + b ^ 5 = (2 : ℕ) ^ (2 * m) := by
     simpa only [← pow_mul, Nat.mul_comm m 2] using he
@@ -165,7 +220,7 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_BealConjecture_beal_conjecture_
       (by decide : Nat.Prime 5) hℓ hdeg h (by decide) haℓ he''
     omega
   by_cases hlarge : ∃ q : ℕ, q.Prime ∧ q ∣ a * b ∧ 13 < q
-  · exact h3 ha hb hao hbo hcop h8 hm20 hdiv hdiv5 hb3 hcube hfifth hlarge he
+  · exact h2 ha hb hao hbo hcop h8 hm20 hdiv hdiv5 hb3 hcube hfifth hlarge he
   have hs : ∀ q : ℕ, q.Prime → q ∣ a * b → q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 11 ∨ q = 13 := by
     intro q hp hq
     apply small_prime hp
@@ -173,6 +228,15 @@ theorem main : H1 → H2 → H3 → H4 → OMA.R_BealConjecture_beal_conjecture_
     exact hlarge ⟨q, hp, hq, h⟩
   have hbs := fifth_base_support hbo hb3
     (fun q hq hd => hs q hq (dvd_mul_of_dvd_right hd _)) hcube
-  exact h2 ha hb hao hbo hcop h8 hm20 hdiv hdiv5 hb3 hcube hfifth hs hbs he
+  have has : ∀ q : ℕ, q.Prime → q ∣ a → q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 13 := by
+    intro q hp hq
+    rcases hs q hp (dvd_mul_of_dvd_left hq _) with rfl | rfl | rfl | rfl | rfl | rfl
+    · omega
+    · exact Or.inl rfl
+    · exact Or.inr (Or.inl rfl)
+    · exact Or.inr (Or.inr (Or.inl rfl))
+    · exact (by decide : (2 : ZMod 11) ^ ((11 - 1) / 5 : ℕ) ≠ 1) (hfifth 11 hp hq (by decide)) |>.elim
+    · exact Or.inr (Or.inr (Or.inr rfl))
+  exact no_smooth_dyadic_square (by omega) (by omega) (by omega) hdiv has hbs he
 
 end OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R2_H1_R2
