@@ -37,6 +37,48 @@ private theorem cofactor_prime {c d p l : ℕ} (hlt : d < c) (hdc : d.Coprime c)
       simpa only [Nat.sub_add_cancel hlt.le] using Nat.dvd_add hld hd
     exact ((hl.coprime_iff_not_dvd.mp (hdc.coprime_dvd_left hd)) hc).elim
 
+-- Use the same finite-field order argument as the accepted even quartic reduction.
+private theorem cofactor_support {c d p l : ℕ} (hlt : d < c) (hdc : d.Coprime c)
+    (hp : p.Prime) (hpo : Odd p) (hl : l.Prime) (hlp : l ≠ p)
+    (hlQ : l ∣ ∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) : 2 * p ∣ l - 1 := by
+  let Q := ∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)
+  have : Fact l.Prime := ⟨hl⟩
+  have : Fact p.Prime := ⟨hp⟩
+  have hprod : d ^ p + Q * (c - d) = c ^ p := by
+    rw [geom_sum₂_mul_of_ge hlt.le p, Nat.add_sub_of_le (Nat.pow_le_pow_left hlt.le p)]
+  have hpow : (d : ZMod l) ^ p = (c : ZMod l) ^ p := by
+    have hcast := congrArg (fun n : ℕ => (n : ZMod l)) hprod
+    have hzero : (Q : ZMod l) = 0 := (ZMod.natCast_eq_zero_iff Q l).2 hlQ
+    simpa only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, hzero, zero_mul, add_zero] using hcast
+  have hd : (d : ZMod l) ≠ 0 := by
+    intro hz
+    have hcz : (c : ZMod l) = 0 := by
+      by_contra h
+      exact (pow_ne_zero p h) (by simpa [hz, hp.ne_zero] using hpow.symm)
+    exact (hl.coprime_iff_not_dvd.mp (hdc.coprime_dvd_left
+      ((ZMod.natCast_eq_zero_iff d l).1 hz))) ((ZMod.natCast_eq_zero_iff c l).1 hcz)
+  have hc : (c : ZMod l) ≠ 0 := by
+    intro hz
+    exact (pow_ne_zero p hd) (by simpa [hz, hp.ne_zero] using hpow)
+  have hneq : (d : ZMod l) ≠ (c : ZMod l) := by
+    intro he
+    have hcast := congrArg (fun n : ℕ => (n : ZMod l)) (Nat.sub_add_cancel hlt.le)
+    rw [Nat.cast_add, ← he] at hcast
+    have hzero : ((c - d : ℕ) : ZMod l) = 0 := by linear_combination hcast
+    exact hlp (cofactor_prime hlt hdc hp hl ((ZMod.natCast_eq_zero_iff _ _).1 hzero) hlQ)
+  have hratio : ((d : ZMod l) / (c : ZMod l)) ^ p = 1 := by
+    rw [div_pow, hpow, div_self (pow_ne_zero _ hc)]
+  have hord : orderOf ((d : ZMod l) / (c : ZMod l)) = p :=
+    orderOf_eq_prime hratio (fun h => hneq ((div_eq_one_iff_eq hc).1 h))
+  have hdvd : p ∣ l - 1 :=
+    hord ▸ ZMod.orderOf_dvd_card_sub_one (div_ne_zero hd hc)
+  have hl2 : l ≠ 2 := by
+    intro h
+    simp [h, hp.not_dvd_one] at hdvd
+  obtain ⟨k, hk⟩ := hl.odd_of_ne_two hl2
+  exact (Nat.prime_two.coprime_iff_not_dvd.mpr hpo.not_two_dvd_nat).mul_dvd_of_dvd_of_dvd
+    (⟨k, by omega⟩ : 2 ∣ l - 1) hdvd
+
 private theorem coprime_power_factors {x y e q : ℕ} (hq : 0 < q) (hcop : x.Coprime y)
     (he : x * y = e ^ q) :
     ∃ s t : ℕ, s.Coprime t ∧ e = s * t ∧ x = s ^ q ∧ y = t ^ q := by
@@ -55,7 +97,7 @@ private theorem coprime_power_factors {x y e q : ℕ} (hq : 0 < q) (hcop : x.Cop
   exact ⟨s, t, hst, hest, hs, ht⟩
 
 private theorem ramified_factors {c d e p q : ℕ} (hlt : d < c) (hdc : d.Coprime c)
-    (hp : p.Prime) (hq : 0 < q) (hpd : p ∣ c - d)
+    (hp : p.Prime) (hq : 0 < q)
     (he : (c - d) * (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = e ^ q)
     (hv : padicValNat p (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = 1) :
     ∃ s t : ℕ, s.Coprime t ∧ ¬ p ∣ t ∧ e = p * s * t ∧
@@ -63,7 +105,7 @@ private theorem ramified_factors {c d e p q : ℕ} (hlt : d < c) (hdc : d.Coprim
       (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = p * t ^ q := by
   let Q := ∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)
   have : Fact p.Prime := ⟨hp⟩
-  have hpQ : p ∣ Q := dvd_of_one_le_padicValNat (by simpa [Q, hv])
+  have hpQ : p ∣ Q := dvd_of_one_le_padicValNat (by simp [Q, hv])
   have hQ : p * (Q / p) = Q := Nat.mul_div_cancel' hpQ
   have hval : padicValNat p (Q / p) = 0 := by
     rw [padicValNat.div hpQ]
@@ -143,7 +185,8 @@ def H1 : Prop :=
   ((Even d ∧ Odd e ∧ Odd c) ∨ (Odd d ∧ Even e ∧ Odd c) ∨
     (Odd d ∧ Odd e ∧ Even c)) ∧ (Even c → 8 ∣ d + e)) → ¬ p ∣ c - d →
     (∃ s t : ℕ, s.Coprime t ∧ e = s * t ∧
-      c - d = s ^ q ∧ (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = t ^ q) →
+      c - d = s ^ q ∧ (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = t ^ q ∧
+      (∀ l : ℕ, l.Prime → l ∣ t → 2 * p ∣ l - 1)) →
     d ^ p + e ^ q ≠ c ^ p
 
 /-- The geometric factor has valuation one at p. -/
@@ -156,7 +199,8 @@ def H2 : Prop :=
     padicValNat p (c - d) + 1 = q * padicValNat p e →
     (∃ s t : ℕ, s.Coprime t ∧ ¬ p ∣ t ∧ e = p * s * t ∧
       c - d = p ^ (q - 1) * s ^ q ∧
-      (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = p * t ^ q) →
+      (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = p * t ^ q ∧
+      (∀ l : ℕ, l.Prime → l ∣ t → 2 * p ∣ l - 1)) →
     d ^ p + e ^ q ≠ c ^ p
 
 /-- The three exponents are distinct odd primes. -/
@@ -234,12 +278,30 @@ where
         omega
       have hvalmul := congrArg (padicValNat p) hmul
       rw [padicValNat.mul (by omega) hQ, hvQ, padicValNat.pow] at hvalmul
-      exact h2 d e c p q h hdvd hpe hvQ hvalmul
-        (ramified_factors hlt hdc hp hq.pos hdvd hmul hvQ) heq
+      obtain ⟨s, t, hst, hpt, het, hs, ht⟩ :=
+        ramified_factors hlt hdc hp hq.pos hmul hvQ
+      refine h2 d e c p q h hdvd hpe hvQ hvalmul ⟨s, t, hst, hpt, het, hs, ht, ?_⟩ heq
+      intro l hl hlt'
+      have hlp : l ≠ p := fun heq => hpt (heq ▸ hlt')
+      exact cofactor_support hlt hdc hp hpo hl hlp (ht.symm ▸ (dvd_pow hlt' hq.ne_zero).mul_left p)
     · have hcop : (c - d).Coprime Q := by
         apply Nat.coprime_of_dvd
         intro l hl hlD hlQ
         exact hdvd (cofactor_prime hlt hdc hp hl hlD hlQ ▸ hlD)
-      exact h1 d e c p q h hdvd (coprime_power_factors hq.pos hcop hmul) heq
+      obtain ⟨s, t, hst, het, hs, ht⟩ := coprime_power_factors hq.pos hcop hmul
+      refine h1 d e c p q h hdvd ⟨s, t, hst, het, hs, ht, ?_⟩ heq
+      intro l hl hlt'
+      have hlQ : l ∣ Q := ht.symm ▸ dvd_pow hlt' hq.ne_zero
+      have hlp : l ≠ p := by
+        intro heq
+        have : Fact p.Prime := ⟨hp⟩
+        have hz : (Q : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff Q p).2 (heq ▸ hlQ)
+        have hsum : Q * (c - d) + d ^ p = c ^ p := by
+          rw [hprod, Nat.sub_add_cancel (Nat.pow_le_pow_left hlt.le p)]
+        have hcast := congrArg (fun n : ℕ => (n : ZMod p)) hsum
+        push_cast at hcast
+        rw [hz, zero_mul, zero_add, ZMod.pow_card, ZMod.pow_card] at hcast
+        exact hdvd ((Nat.modEq_iff_dvd' hlt.le).1 ((ZMod.natCast_eq_natCast_iff _ _ _).1 hcast))
+      exact cofactor_support hlt hdc hp hpo hl hlp hlQ
 
 end OMA.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1_H3_R1
