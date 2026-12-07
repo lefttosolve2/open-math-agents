@@ -110,7 +110,7 @@ be split strictly inside aborts the run rather than being dropped.
    their initial boxes.
 5. $p \le 32$ and $p \le 33$ certify in 8 s and 21 s; $p \le 38$ in about 340 s.
 6. Sandbox: `certified: the run's interval [0, 1/39] lies inside the claimed [0, 1/39]`
-   (Docker, one CPU, 2 GB, no network), 340 s.
+   (Docker, one CPU, 2 GB, no network), 297 s.
 
 ## Coverage and reproduction
 
@@ -120,5 +120,5 @@ is either empty, excluded by the trace bound, or shrunk by Krawczyk inside the c
 cannot be split aborts the run.  So no such sink exists.
 
 `python3 -I run.py` (Python 3.12 + NumPy, no other dependency, no network) prints the interval on its last
-line and certifies $p \le 38$ in about 340 s on one CPU with under 1.2 GB; progress goes to stderr and
+line and certifies $p \le 38$ in about 297 s on one CPU with under 1.2 GB; progress goes to stderr and
 the interval is printed only if every period was certified.
