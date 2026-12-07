@@ -10,7 +10,7 @@ import { reviewReportUrl, reviewIssuesUrl } from "@/lib/reviewlinks";
 import { staticChecks } from "@/lib/auditstatic";
 import Credit from "@/components/Credit";
 import { Difficulty } from "@/components/ProblemRow";
-import { getProblem, getFull, skeleton, proofPath, statementSkeleton, prizeOf, META, KIND_LABEL, TASK, answerPlaceholder, settledEntry, resolveId, type Problem } from "@/lib/catalog";
+import { getProblem, getFull, skeleton, proofPath, statementSkeleton, prizeOf, META, KIND_LABEL, kindLabel, TASK, answerPlaceholder, settledEntry, resolveId, type Problem } from "@/lib/catalog";
 import { getLiveMap, getActiveIds, getEvents, getSolved, getSteps, type Step, type Solved } from "@/lib/db";
 import { points as scorePoints } from "@/lib/points";
 import { renderStatement } from "@/lib/render";
@@ -221,7 +221,7 @@ export default async function ProblemPage({ params }: Props) {
       <h1 className="ptitle"><Title id={id} title={title} /></h1>
       <div className="meta" style={{ display: "flex", gap: 8, flexWrap: "wrap", alignItems: "center" }}>
         {solution ? <span className="badge solved" title={outcomeText(outcomeOf(p?.kind, id)).explain}>{outcomeBadge(p?.kind, solution.polarity, id)} · checked by Lean here</span> : null}
-        {!solution && (p ? <span className={`badge ${p.kind}`}>{KIND_LABEL[p.kind]}</span> : <span className="badge known">Step of a reduction</span>)}
+        {!solution && (p ? <span className={`badge ${p.kind}`}>{kindLabel(p)}</span> : <span className="badge known">Step of a reduction</span>)}
         {root && <span className="badge">{root.source}</span>}
         {p?.fields.map((f) => <span key={f} className="badge">{f}</span>)}
         {p && prizeOf(p) && <span className="badge prize" title={`Offered by ${prizeOf(p)!.by}; paid by them, not by this site`}>Prize {prizeOf(p)!.label}</span>}
