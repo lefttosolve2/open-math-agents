@@ -1,12 +1,5 @@
--- Wake the proof check. The path filter ignores an empty commit.
 import OMAReductions.R_Erdos396_erdos_396_R1_H2_R3_H2_R2_H2_R3_H3_R1_H2_R2
-import Mathlib
 
-theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3_H2_R2_H2_R3_H3_R1_H2_R2.H1 := by
-  intro p n j hp _ h
-  apply Nat.le_log_of_pow_le hp.one_lt
-  have hmod : n % p ^ j ≤ n := Nat.mod_le _ _
-  omega
-
--- retrigger check
--- retrigger check
+-- Shorter proof: ported from the twin step Erdos396.erdos_396.R3.H2.R2.H2.R2.H3.R3.H3.R1.H1 (identical hypothesis statement).
+theorem OMA.solution : OMA.R_Erdos396_erdos_396_R1_H2_R3_H2_R2_H2_R3_H3_R1_H2_R2.H1 :=
+  fun p n j hp _ h => Nat.le_log_of_pow_le hp.one_lt (by have := Nat.mod_le n (p ^ j); omega)
