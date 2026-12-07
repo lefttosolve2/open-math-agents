@@ -1,7 +1,5 @@
 import OMAStatements.S_mo_143878
-import Mathlib
 open OMA.S_mo_143878
-namespace Counter
 abbrev M := Matrix (Fin 3) (Fin 3) (ZMod 2)
 def w (i : Fin 3) : ℤ := if i = 2 then -1 else 0
 def G (n : ℤ) : AddSubgroup M where
@@ -32,12 +30,8 @@ lemma hP : P ∈ G 0 := eG 0 0
 lemma hU : U ∈ G 0 := eG 0 1
 lemma hV : V ∈ G 0 := eG 1 0
 lemma DD : D*D = 0 := by decide
-lemma twice (x : M) : x+x = 0 := by
-  ext i j
-  change x i j + x i j = 0
-  have : ∀ z : ZMod 2, z+z=0 := by decide
-  apply this
-lemma negEq (x : M) : -x=x := neg_eq_of_add_eq_zero_left (twice x)
+lemma tw (x : M) : x+x = 0 := CharTwo.add_self_eq_zero x
+lemma nE (x : M) : -x=x := CharTwo.neg_eq x
 
 def der : M →+ M where
   toFun x := D*x+x*D
@@ -57,24 +51,22 @@ abbrev A : DGA where
   dd := by
     intro i x hx
     change D*(D*x+x*D)+(D*x+x*D)*D=0
-    rw [mul_add, add_mul, ← mul_assoc D D, mul_assoc x D, DD, zero_mul, mul_zero, zero_add, add_zero, mul_assoc, twice]
+    rw [mul_add, add_mul, ← mul_assoc D D, mul_assoc x D, DD, zero_mul, mul_zero, zero_add, add_zero, mul_assoc, tw]
   leib := by
     intro i j x y hx hy
     change D*(x*y)+(x*y)*D=(D*x+x*D)*y + (if Even i then x*(D*y+y*D) else -(x*(D*y+y*D)))
-    rw [negEq, ite_self]
+    rw [nE, ite_self]
     simp only [add_mul, mul_add, mul_assoc]
     calc
-      _ = (D*(x*y) + x*(y*D)) + (x*(D*y)+x*(D*y)) := by rw [twice, add_zero]
+      _ = (D*(x*y) + x*(y*D)) + (x*(D*y)+x*(D*y)) := by rw [tw, add_zero]
       _ = _ := by abel
 
-lemma notBd : ¬ Boundary A 0 P := by
+lemma nB : ¬ Boundary A 0 P := by
   rintro ⟨t, ht, eq⟩
   have hh := congrArg (fun z : M => z 0 0) eq
   change (D*t+t*D) 0 0 = P 0 0 at hh
   simpa [Matrix.mul_apply, Fin.sum_univ_three, D, P, e, Matrix.single] using hh
 
-end Counter
-open Counter
  theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_143878.main) := by
   intro h
   obtain ⟨B,F,hQ,hB⟩ := h A
@@ -97,16 +89,12 @@ open Counter
     _ = 1 := hxp
   have pu : U*P=0 := by decide
   have hu0 := fm hU hP
-  have hu : f U * f P = 0 := by
-    calc
-      f U * f P = f (U*P) := hu0.symm
-      _ = f 0 := by rw [pu]
-      _ = 0 := map_zero f
+  have hu : f U * f P = 0 := by rw [← hu0, pu, map_zero]
   rw [hp1, mul_one] at hu
   have uv : U*V=P := by decide
   have hz := fm hU hV
   rw [uv, hu, zero_mul] at hz
-  apply notBd
+  apply nB
   apply (hQ 0).1 P hP (by decide)
   rw [show F.f 0 P = 0 from hz]
   exact ⟨0,(B.G _).zero_mem,map_zero _⟩

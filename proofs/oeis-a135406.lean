@@ -1,5 +1,4 @@
 import OMAStatements.S_oeis_a135406
-import Mathlib
 
 open Filter Asymptotics Topology
 open OMA.S_oeis_a135406
@@ -14,22 +13,10 @@ private theorem loglog_top : Tendsto (fun n : ℕ => Real.log (Real.log (n : ℝ
   Real.tendsto_log_atTop.comp log_top
 
 private theorem shift_scale : (fun n : ℕ => heathBrownScale (n+1)) ~[atTop] heathBrownScale := by
-  have hone : (fun _ : ℕ => (1 : ℝ)) =o[atTop] (fun n : ℕ => (n : ℝ)) := by
-    apply isLittleO_const_left.mpr
-    right
-    have heq : (fun n : ℕ => ‖(n : ℝ)‖) = (fun n : ℕ => (n : ℝ)) := by
-      funext n
-      exact Real.norm_of_nonneg (Nat.cast_nonneg n)
-    change Tendsto (fun n : ℕ => ‖(n : ℝ)‖) atTop atTop
-    rw [heq]
-    exact cast_top
-  have hr : (fun n : ℕ => (n : ℝ)) ~[atTop] (fun n : ℕ => (n : ℝ)) := IsEquivalent.refl
-  have hx : (fun n : ℕ => ((n+1 : ℕ) : ℝ)) ~[atTop] (fun n : ℕ => (n : ℝ)) := by
-    apply (hr.add_isLittleO hone).congr_left
-    apply Eventually.of_forall
-    intro n
-    change (n : ℝ) + 1 = ((n+1 : ℕ) : ℝ)
-    simp
+  have hone : (fun _ : ℕ => (1 : ℝ)) =o[atTop] (fun n : ℕ => (n : ℝ)) :=
+    isLittleO_const_left.2 (.inr (tendsto_norm_atTop_atTop.comp cast_top))
+  have hx : (fun n : ℕ => ((n+1 : ℕ) : ℝ)) ~[atTop] (fun n : ℕ => (n : ℝ)) :=
+    (IsEquivalent.refl.add_isLittleO hone).congr_left (.of_forall fun n => by simp)
   have hl := hx.log cast_top
   have hll := hl.log log_top
   have hc : (fun _ : ℕ => (2 : ℝ)) ~[atTop] (fun _ : ℕ => (2 : ℝ)) := IsEquivalent.refl
