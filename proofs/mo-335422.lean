@@ -12,62 +12,42 @@ namespace OMA.Helpers_mo_335422
 open OMA.S_mo_335422
 
 lemma odd_of_dvd {p k : ℕ} (h : p ∣ 4 * k + 1) : p % 2 = 1 := by
-  rcases Nat.even_or_odd p with he | hp
-  · exfalso
-    have h2 : 2 ∣ 4 * k + 1 := (even_iff_two_dvd.mp he).trans h
-    omega
-  · exact Nat.odd_iff.mp hp
+  by_contra h'
+  have := (show 2 ∣ p by omega).trans h
+  omega
 
-lemma mod4_of_primes : ∀ n : ℕ, 0 < n → (∀ p : ℕ, p.Prime → p ∣ n → p % 4 = 1) → n % 4 = 1 := by
-  intro n
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    intro hn h
-    rcases Nat.lt_or_ge n 2 with h1 | h1
-    · obtain rfl : n = 1 := by omega
-      rfl
-    · have hp := Nat.minFac_prime (show n ≠ 1 by omega)
-      obtain ⟨m, hm⟩ := Nat.minFac_dvd n
-      have hm0 : 0 < m := by
-        rcases Nat.eq_zero_or_pos m with h0 | h0
-        · simp [h0] at hm; omega
-        · exact h0
-      have hlt : m < n := by
-        rw [hm]
-        have := hp.two_le
-        nlinarith
-      have hmm := ih m hlt hm0 (fun p hp' hpd => h p hp' (by rw [hm]; exact Dvd.dvd.mul_left hpd _))
-      have hmf := h _ hp (Nat.minFac_dvd n)
-      rw [hm, Nat.mul_mod, hmf, hmm]
+private lemma prime_mod_four (n : ℕ) (hn : n % 4 = 3) :
+    ∃ p, p.Prime ∧ p ∣ n ∧ p % 4 = 3 := by
+  induction n using Nat.recOnMul with
+  | zero => simp at hn
+  | one => simp at hn
+  | prime p hp => exact ⟨p, hp, dvd_rfl, hn⟩
+  | mul a b ha hb =>
+    have step : ∀ u v : Fin 4, (u.val * v.val) % 4 = 3 → u.val = 3 ∨ v.val = 3 := by decide
+    rw [Nat.mul_mod] at hn
+    rcases step ⟨_, Nat.mod_lt a (by decide)⟩ ⟨_, Nat.mod_lt b (by decide)⟩ hn with h | h
+    · obtain ⟨p, hp, hd, h4⟩ := ha h
+      exact ⟨p, hp, dvd_mul_of_dvd_left hd _, h4⟩
+    · obtain ⟨p, hp, hd, h4⟩ := hb h
+      exact ⟨p, hp, dvd_mul_of_dvd_right hd _, h4⟩
 
 lemma A_iff (k : ℕ) : k ∈ A ↔ ∃ p : ℕ, p.Prime ∧ p ∣ 4 * k + 1 ∧ p % 4 = 3 := by
   constructor
   · rintro ⟨m, n, hm, hn, h⟩
     have e : 4 * k + 1 = (4 * m - 1) * (4 * n - 1) := by
-      obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
-      obtain ⟨n', rfl⟩ : ∃ n', n = n' + 1 := ⟨n - 1, by omega⟩
-      rw [show 4 * (m' + 1) - 1 = 4 * m' + 3 by omega, show 4 * (n' + 1) - 1 = 4 * n' + 3 by omega]
-      zify at h ⊢
+      zify [show 1 ≤ 4 * m by omega, show 1 ≤ 4 * n by omega] at h ⊢
       linear_combination 4 * h
-    have hm3 : (4 * m - 1) % 4 = 3 := by omega
-    by_contra hno
-    push Not at hno
-    have := mod4_of_primes (4 * m - 1) (by omega) (fun p hp hpd => by
-      have hd : p ∣ 4 * k + 1 := by rw [e]; exact Dvd.dvd.mul_right hpd _
-      have h2 := odd_of_dvd hd
-      have h3 := hno p hp hd
-      omega)
-    omega
+    obtain ⟨p, hp, hd, h4⟩ := prime_mod_four (4 * m - 1) (by omega)
+    rw [e]
+    exact ⟨p, hp, dvd_mul_of_dvd_left hd _, h4⟩
   · rintro ⟨p, hp, ⟨q, hq⟩, h3⟩
     have hq3 : q % 4 = 3 := by
-      have h1 : (p * q) % 4 = 1 := by rw [← hq]; omega
-      rw [Nat.mul_mod, h3] at h1
-      have := Nat.mod_lt q (show 0 < 4 by norm_num)
-      interval_cases hr : q % 4 <;> simp_all
-    obtain ⟨m', hm'⟩ : ∃ m', p = 4 * m' + 3 := ⟨p / 4, by omega⟩
-    obtain ⟨n', hn'⟩ : ∃ n', q = 4 * n' + 3 := ⟨q / 4, by omega⟩
-    refine ⟨m' + 1, n' + 1, by omega, by omega, ?_⟩
-    rw [hm', hn'] at hq
+      have hh := congrArg (· % 4) hq
+      rw [Nat.mul_mod, h3] at hh
+      omega
+    refine ⟨p / 4 + 1, q / 4 + 1, by omega, by omega, ?_⟩
+    nth_rw 1 [show p = 4 * (p / 4) + 3 by omega] at hq
+    nth_rw 1 [show q = 4 * (q / 4) + 3 by omega] at hq
     qify at hq ⊢
     linear_combination (1 / 4 : ℚ) * hq
 
@@ -84,47 +64,28 @@ theorem B_iff (k : ℕ) : k ∈ B ↔ 0 < k ∧ ∀ p : ℕ, p.Prime → p ∣ 4
     have := h p hp hd
     omega
 
-/-- Hensel lifting of square roots of -1 modulo prime powers. -/
-lemma hensel (p : ℕ) (hp : p.Prime) (h1 : p % 4 = 1) :
-    ∀ e : ℕ, ∃ x : ℤ, (p : ℤ) ^ (e + 1) ∣ x ^ 2 + 1 := by
-  have hpf : Fact p.Prime := ⟨hp⟩
-  intro e
-  induction e with
-  | zero =>
-    obtain ⟨y, hy⟩ := ZMod.exists_sq_eq_neg_one_iff.mpr (show p % 4 ≠ 3 by omega)
-    refine ⟨(y.val : ℤ), ?_⟩
-    rw [zero_add, pow_one, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
+/-- Raising a root modulo p to the power p^e gives a root modulo p^(e+1). -/
+lemma hensel (p : ℕ) (hp : p.Prime) (h1 : p % 4 = 1) (e : ℕ) :
+    ∃ x : ℤ, (p : ℤ) ^ (e + 1) ∣ x ^ 2 + 1 := by
+  let : Fact p.Prime := ⟨hp⟩
+  obtain ⟨y, hy⟩ := ZMod.exists_sq_eq_neg_one_iff.mpr (show p % 4 ≠ 3 by omega)
+  let x : ℤ := y.val
+  let I : Ideal ℤ := Ideal.span {(p : ℤ)}
+  have hbase : x ^ 2 ≡ -1 [SMOD I] := by
+    rw [SModEq.sub_mem]
+    dsimp only [I]
+    rw [Ideal.mem_span_singleton, ← ZMod.intCast_zmod_eq_zero_iff_dvd]
     push_cast
-    rw [ZMod.natCast_zmod_val, sq, ← hy]
+    rw [show (x : ZMod p) = y by simp [x, ZMod.natCast_zmod_val], sq, ← hy]
     ring
-  | succ e ih =>
-    obtain ⟨x, s, hs⟩ := ih
-    have hpz : Prime (p : ℤ) := Nat.prime_iff_prime_int.mp hp
-    have hnd : ¬ (p : ℤ) ∣ 2 * x := by
-      intro hd
-      rcases hpz.dvd_or_dvd hd with h2 | hx
-      · have : (p : ℤ) ∣ 2 := h2
-        have h2' : p ∣ 2 := by exact_mod_cast this
-        have := Nat.le_of_dvd (by norm_num) h2'
-        have := hp.two_le
-        interval_cases p
-        simp_all
-      · have h1' : (p : ℤ) ∣ x ^ 2 + 1 := Dvd.dvd.trans (dvd_pow_self _ (by omega)) ⟨s, hs⟩
-        have hx2 : (p : ℤ) ∣ x ^ 2 := Dvd.dvd.mul_left hx x |>.trans (by rw [sq])
-        have : (p : ℤ) ∣ 1 := by
-          have := dvd_sub h1' hx2
-          simpa using this
-        exact hpz.not_dvd_one this
-    have hc : IsCoprime (p : ℤ) (2 * x) := (Irreducible.coprime_iff_not_dvd hpz.irreducible).mpr hnd
-    obtain ⟨u, w, huw⟩ := hc
-    refine ⟨x + (-s * w) * (p : ℤ) ^ (e + 1), s * u + s ^ 2 * w ^ 2 * (p : ℤ) ^ e, ?_⟩
-    have : (x + (-s * w) * (p : ℤ) ^ (e + 1)) ^ 2 + 1 =
-        (x ^ 2 + 1) + (-s) * (w * (2 * x)) * (p : ℤ) ^ (e + 1) + s ^ 2 * w ^ 2 * (p : ℤ) ^ (2 * (e + 1)) := by
-      ring
-    rw [this, hs]
-    have hw : w * (2 * x) = 1 - u * p := by linarith
-    rw [hw]
-    ring
+  have hpI : (p : ℤ) ∈ I := Ideal.subset_span (by simp)
+  have hpow := SModEq.pow_pow_add_one hpI hbase e
+  have ho : Odd (p ^ e) := (Nat.odd_iff.mpr (show p % 2 = 1 by omega)).pow
+  rw [SModEq.sub_mem] at hpow
+  dsimp only [I] at hpow
+  rw [Ideal.span_singleton_pow, Ideal.mem_span_singleton,
+    ← pow_mul, mul_comm 2 (p ^ e), pow_mul, ho.neg_one_pow, sub_neg_eq_add] at hpow
+  exact ⟨x ^ p ^ e, hpow⟩
 
 lemma isSquare_of_primes : ∀ n : ℕ, 0 < n → (∀ p : ℕ, p.Prime → p ∣ n → p % 4 = 1) →
     IsSquare (-1 : ZMod n) := by
@@ -160,9 +121,7 @@ lemma exists_dvd_of_primes (n : ℕ) (hn : 0 < n) (h : ∀ p : ℕ, p.Prime → 
 
 lemma primes_of_dvd (n x : ℕ) (h : n ∣ x ^ 2 + 1) (p : ℕ) (hp : p.Prime) (hd : p ∣ n) : p % 4 ≠ 3 := by
   have : Fact p.Prime := ⟨hp⟩
-  have h0 : ((x ^ 2 + 1 : ℕ) : ZMod p) = 0 := by
-    rw [ZMod.natCast_eq_zero_iff]
-    exact hd.trans h
+  have h0 := (ZMod.natCast_eq_zero_iff (x ^ 2 + 1) p).mpr (hd.trans h)
   push_cast at h0
   exact ZMod.mod_four_ne_three_of_sq_eq_neg_one (by linear_combination h0)
 
