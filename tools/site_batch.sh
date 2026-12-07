@@ -400,7 +400,7 @@ ms_invalidate() {
   log "main index: main (${C:0:12}) is an ancestor of the site's ${R:0:12}, observed after it (main rolled back): the index invalidated"
 }
 main_sync() {  # $1: delta (a claim run: never a full load) | full (--main-sync)
-  local mode=$1 round st R P PA OBS OC GEN SID SSEQ pa C obs rel base expect esync eseq n k ans res sid s fetched=0 f full_min idx bf
+  local mode=$1 round st R P PA OBS OC GEN SID SSEQ pa C obs rel base expect esync eseq n k ans res sid s fetched=0 f full_min idx bf m
   full_min=${SITE_MAIN_SYNC_FULL_MIN:-300}; [[ $full_min =~ ^[0-9]+$ ]] || full_min=300
   rm -rf "${MS_DIR:?}"; mkdir -p "$MS_DIR" || return 1
   C=$("${G[@]}" rev-parse --verify -q "$MAIN_REF") || return 1; obs=$MAIN_OBSERVED
@@ -514,7 +514,8 @@ main_sync() {  # $1: delta (a claim run: never a full load) | full (--main-sync)
     if [[ $base == - ]]; then
       (( s >= n * 3 + 30 )) || { log "main index: no time left to send a full load of $n calls: nothing sent"; return 0; }
     elif (( n > 1 )); then
-      if [[ $mode == delta ]] && (( n > 5 )); then log "main index: a delta of $n calls: left to the next --main-sync run"; return 0; fi
+      m=${MS_MAX_CALLS:-5}; [[ $m =~ ^[1-9]$ ]] || m=5
+      if [[ $mode == delta ]] && (( n > m )); then log "main index: a delta of $n calls: left to the next --main-sync run"; return 0; fi
       (( s >= n * 8 + 10 )) || { log "main index: no time left to send $n calls: nothing sent"; return 0; }
     fi
     for (( k = 1; k <= n; k++ )); do
@@ -713,6 +714,31 @@ if [[ ${1:-} == --main-sync ]]; then
   ms_bounded full "$b"
   # then the queue's purge, confirmed on main as this job fetches it (above), in its own budget
   if [[ ${SITE_PURGE:-1} != 0 ]]; then
+    # The site offers candidates only from an index observed within the purge's freshness (lib/mainpurge.ts
+    # PURGE_MAX_AGE_MS, 5 minutes), and a sync's observation is its fetch of main, before it began: a sync that took
+    # longer (a full load: about 10 minutes) left an index too old for the purge right after it ("nothing offered
+    # (no_index)"). So, when the sync took SITE_PURGE_REOBSERVE seconds (120) or more: main fetched again (in a later
+    # second: ordered after the sync's own observation), then a sync as a claim run's (delta mode: never a full load,
+    # never a takeover of another sync, no fetch of its own) of ONE call at most (MS_MAX_CALLS=1: a confirmation or a
+    # one-chunk delta, each applied and published in one transaction, so nothing is ever left pending; a larger delta is
+    # left to the next sync), in a short budget of its own (SITE_PURGE_RESYNC_SECONDS, 90)
+    r=${SITE_PURGE_REOBSERVE:-120}; [[ $r =~ ^[0-9]+$ ]] || r=120
+    if (( $(date -u +%s) - MAIN_OBSERVED >= r )); then
+      while (( $(date -u +%s) <= MAIN_OBSERVED )); do command sleep 0.1; done
+      q=${SITE_PURGE_RESYNC_SECONDS:-90}; [[ $q =~ ^[0-9]+$ ]] || q=90
+      (( d == 0 || d >= $(date +%s) + q )) || q=$(( d - $(date +%s) ))
+      if (( q >= 30 )); then
+        t0=$(date +%s); MAIN_OBSERVED=$(date -u +%s)
+        if run_grp $(( q / 3 )) 3 "${G[@]}" "${SYNC_FETCH[@]}" origin "+refs/heads/main:$MAIN_REF"; then
+          q=$(( q - ($(date +%s) - t0) ))
+          if (( q >= 20 )); then MS_MAX_CALLS=1 ms_bounded delta "$q"; else log "main index: no time left to confirm the index before the purge"; fi
+        else
+          log "main index: main could not be fetched again before the purge"
+        fi
+      else
+        log "main index: no time to observe main again before the purge"
+      fi
+    fi
     p=${SITE_PURGE_SECONDS:-180}; [[ $p =~ ^[0-9]+$ ]] || p=180
     (( d == 0 || d >= $(date +%s) + p )) || p=$(( d - $(date +%s) ))
     if (( p > 20 )); then purge_bounded "$p"; else log "purge: no time before the deadline"; fi
@@ -1193,13 +1219,14 @@ with_files() {  # a tree of commit $1 plus the files whose indexes follow
   tree=$(GIT_INDEX_FILE=$idx "${G[@]}" write-tree) || { rm -f "$idx"; return 1; }
   rm -f "$idx"; printf '%s\n' "$tree"
 }
-check_one() {  # $1 index, $2 phase tip; writes $BC/v.<index>.json
-  local i=$1 tip=$2 tree commit out
+check_one() {  # $1 index, $2 phase tip, $3 "alone" (the runner runs it alone: CHECK_MEM_ALONE); writes $BC/v.<index>.json
+  local i=$1 tip=$2 tree commit out mem=${CHECK_MEM:-}
+  [[ ${3:-} == alone ]] && mem=$(alone_mem)
   rm -f "$BC/check.$i.log"   # (log_times: this check's line or none)
   tree=$(with_files "$tip" "$i") &&
     commit=$("${G[@]}" -c user.name=batch -c user.email=batch@localhost commit-tree "$tree" -p "$tip" -m "site receipt ${SEQ[$i]}: ${PATHS[$i]}") ||
     { echo '{"verdict":"fault","reason":"could not build the check commit"}' > "$BC/v.$i.json"; return; }
-  out=$(BC="$BC" WS="$WS" bash "$CHECK" commit "$BC/w.$i" "${SEQ[$i]}" "$commit" 2> "$BC/check.$i.log" | tail -n 1)
+  out=$(BC="$BC" WS="$WS" CHECK_MEM="$mem" bash "$CHECK" commit "$BC/w.$i" "${SEQ[$i]}" "$commit" 2> "$BC/check.$i.log" | tail -n 1)
   [[ -n $out ]] || out='{"verdict":"fault","reason":"the checker printed no verdict"}'
   printf '%s\n' "$out" > "$BC/v.$i.json"; rm -rf "$BC/w.$i"
 }
@@ -1240,12 +1267,15 @@ retry_worthy() {  # $1 index (an older site): a fault, a timeout or a resource f
   jq -e '.verdict == "fault" or ((.reason // "") | test("timed? ?out|time limit|memory|resources|killed"; "i"))' "$BC/v.$1.json" >/dev/null 2>&1
 }
 # (a bare "no verdict (exit 124)" is not taken for a timeout: on the site lane most of them came after about two
-# minutes, far from any limit (Dec 4-5 logs), so it is a runner failure (below); nor is "out of memory", which the
-# memory cap's kill and others share: a fault, so the site's MAX_ATTEMPTS, not this rule, decides it)
+# minutes, far from any limit (Dec 4-5 logs), so it is a runner failure (below). Many of those were the memory cap's
+# kill, reported as 124 before the scope's OOMPolicy=kill (tools/batch_check.sh); they now say "out of memory", which
+# is not a timeout either: a fault, so the site's MAX_ATTEMPTS, not this rule, decides it, and its last attempt is
+# checked alone, at CHECK_MEM_ALONE)
 timed_out() { jq -e 'select(.verdict == "rejected" or .verdict == "fault") | (.reason // "") | startswith("timeout: ")' "$BC/v.$1.json" > /dev/null 2>&1; }
 # A runner failure: the checker gave no verdict at all ("checker produced no verdict (exit N)", tools/batch_check.sh;
 # "the checker printed no verdict"), whole reason, nothing of the file's in it. On the site lane most came after about two
-# minutes, far from any limit (Dec 4-5 logs: 73 of 87 re-checks), so they are not the file's doing: such a file goes
+# minutes, far from any limit (Dec 4-5 logs: 73 of 87 re-checks; many of those were memory-cap kills, which now say
+# "out of memory" and are not runner failures), so they are taken as not the file's doing: such a file goes
 # back to the queue without spending an attempt (runnerFault, counted in sub_slow.f), at most SITE_RUNNER_FAULTS (3)
 # times; after that, a fault as any other (the site's MAX_ATTEMPTS, the last checked alone).
 runner_failed() { jq -e '.verdict == "fault" and ((.reason // "") | test("^(checker produced no verdict \\(exit [0-9]{1,3}\\)|the checker printed no verdict)$"))' "$BC/v.$1.json" > /dev/null 2>&1; }
@@ -1282,7 +1312,7 @@ for kind in statements reductions proofs; do
     alone_due "$i" || continue
     if [[ $i != "$alone_turn" ]]; then keep_place "$i" "waits for a batch where it can be checked alone" "$second_retry"; continue; fi
     if ! time_left "$check_max"; then LATE[$i]=1; continue; fi
-    log "${PATHS[$i]}: checked alone (slow ${SLOW[$i]}, attempt ${ATTEMPTS[$i]})"; check_one "$i" "$TIP"
+    log "${PATHS[$i]}: checked alone (slow ${SLOW[$i]}, attempt ${ATTEMPTS[$i]})"; check_one "$i" "$TIP" alone
   done
   defer_dependents   # (a file of this phase whose prerequisite just went back waits with it)
   running=0
@@ -1297,7 +1327,7 @@ for kind in statements reductions proofs; do
   if (( ! second_try_ok )); then
     for i in "${todo[@]}"; do   # (an older site: a fault or a resource failure checked once more here, alone)
       [[ -z ${LATE[$i]:-} ]] && time_left "$check_max" || continue
-      if retry_worthy "$i"; then log_times "$i"; log "${PATHS[$i]}: again, alone"; check_one "$i" "$TIP"; fi
+      if retry_worthy "$i"; then log_times "$i"; log "${PATHS[$i]}: again, alone"; check_one "$i" "$TIP" alone; fi
     done
   fi
   accepted=()
@@ -1306,6 +1336,9 @@ for kind in statements reductions proofs; do
     if [[ -n ${LATE[$i]:-} ]]; then keep_place "$i" "the run's deadline came before this file was checked: tried again"; continue; fi
     VERDICT[$i]=$(jq -r '.verdict // "fault"' "$BC/v.$i.json" 2>/dev/null || echo fault)
     REASON[$i]=$(jq -r '.reason // ""' "$BC/v.$i.json" 2>/dev/null | tr '\n' ' ' | sed 's/ *$//' | cut -c1-300)
+    # (killed: a signal, an out-of-memory kill, not the file's verdict: with second tries, "again, alone" (retry_worthy)
+    # no longer runs, so a fault: tried again in a later claim, the last attempt alone (alone_due))
+    if (( second_try_ok )) && [[ ${VERDICT[$i]} == rejected && ${REASON[$i]} =~ ^does\ not\ compile\ \(exit\ [0-9]+:\ killed\)$ ]]; then VERDICT[$i]=fault; fi
     if (( second_try_ok )) && (( RUNF[i] < runner_max )) && runner_failed "$i"; then
       log "${PATHS[$i]} (receipt ${SEQ[$i]}): ${REASON[$i]}: a runner failure, tried again in a later batch"
       keep_place "$i" "the checker gave no verdict (a runner failure, not the file's): tried again in a later batch" "$second_retry"
