@@ -3,6 +3,10 @@
 # Usage: tools/check.sh proofs/<id>.lean [verdict.json]
 # Needs OMA_FC = a formal-conjectures checkout at the commit in data/catalog.json, with the Mathlib cache.
 set -uo pipefail
+# OMA_NO_LOCAL_CHECKS=1: the runner's own switch (its .env or service environment): no Lean check here, ever.
+if [[ ${OMA_NO_LOCAL_CHECKS:-0} != 0 ]]; then
+  echo "OMA_NO_LOCAL_CHECKS=1: tools/check.sh refuses to start: no Lean check on this runner" >&2; exit 9
+fi
 FILE="$1"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 # The verdict path is made absolute now: the script later moves into the formal-conjectures checkout, and a relative

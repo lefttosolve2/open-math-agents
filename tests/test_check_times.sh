@@ -7,7 +7,8 @@
 # sandbox's log, where the submission can forge lines, only as known names and bounded values, and never its wall or the
 # lint it timed itself; GNU time's figures only bounded; a check with no verdict leaves the end of its log ($W/tail,
 # one printable line, check times lines left out); `commit` prints the lines on standard error and one verdict line on
-# standard output; the worker logs them with the pull request. No Lean and no bubblewrap here: stubs.
+# standard output; the worker logs them with the pull request. Under OMA_NO_LOCAL_CHECKS=1 both refuse to start.
+# No Lean and no bubblewrap here: stubs.
 # Run: bash tests/test_check_times.sh
 set -uo pipefail
 unset CHECK_MEM_ALONE
@@ -311,6 +312,25 @@ commit_check "$T/wc" 7 abc > "$T/out" 2> "$T/err"
   # (the lane's check: CHECK_MEM; the one alone: CHECK_MEM_ALONE, 13G by default)
   [[ $(sed -E "s|^$BC/||" "$BC/mem" | tr '\n' ' ') == "w1 6G w0 13G " && $CHECK_MEM == 6G ]] || { echo "memory caps: $(cat "$BC/mem"), after: $CHECK_MEM"; false; }
 ) || fail "worker log: $(tail -n 20 "$T/worker/log")"
+
+# --- OMA_NO_LOCAL_CHECKS=1 (a rented runner's own switch, from its environment): tools/check.sh and tools/batch_check.sh
+# refuse to start, whatever the mode: exit 9, the one message, nothing else (no lint, no Lean, no verdict, no times
+# line, no work directory). 0: as above.
+for v in 1 yes; do
+  rm -f "$T/v.json"
+  (cd "$T/repo" && OMA_NO_LOCAL_CHECKS=$v IMPORTS=Mathlib OMA_FC="$T/fc" PATH="$T/bin:$PATH" bash tools/check.sh proofs/x.lean "$T/v.json") > "$T/out" 2> "$T/err"; rc=$?
+  [[ $rc == 9 && ! -e $T/v.json && ! -s $T/out && $(cat "$T/err") == "OMA_NO_LOCAL_CHECKS=1: tools/check.sh refuses to start: no Lean check on this runner" ]] ||
+    fail "OMA_NO_LOCAL_CHECKS=$v: check.sh ran: exit $rc, $(cat "$T/out" "$T/err")"
+  for cmd in commit worker once publish stop early discover ""; do
+    rm -rf "$T/nl"
+    OMA_NO_LOCAL_CHECKS=$v BC="$T/nl/bc" WS="$T/nl/ws" bash "$repo/tools/batch_check.sh" $cmd "$T/nl/w" 7 abc > "$T/out" 2> "$T/err"; rc=$?
+    [[ $rc == 9 && ! -e $T/nl && ! -s $T/out && $(cat "$T/err") == "OMA_NO_LOCAL_CHECKS=1: tools/batch_check.sh refuses to start: no Lean check on this runner" ]] ||
+      fail "OMA_NO_LOCAL_CHECKS=$v: batch_check.sh ${cmd:-(no mode)} ran: exit $rc, $(cat "$T/out" "$T/err")"
+  done
+done
+rm -f "$T/v.json"
+(cd "$T/repo" && OMA_NO_LOCAL_CHECKS=0 IMPORTS=Mathlib OMA_FC="$T/fc" PATH="$T/bin:$PATH" bash tools/check.sh proofs/x.lean "$T/v.json") > "$T/out" 2> "$T/err"; rc=$?
+[[ $rc == 0 ]] && jq -e '.verdict == "accepted"' "$T/v.json" > /dev/null || fail "OMA_NO_LOCAL_CHECKS=0: check.sh did not check: exit $rc, $(cat "$T/err")"
 
 if (( FAILS )); then echo "check times: $FAILS FAILED" >&2; exit 1; fi
 echo "check times: all checks passed"

@@ -339,11 +339,14 @@ gap_wait_for() {  # $1 main as fetched: seconds before a landing may push (BATCH
 # The ids flagged in the review files the merger reads (tools/flagged_hold.sh) at commit $1, one per line, in a file
 # (cached per commit). Fails when a review file is in that tree but cannot be read: the batch job's blob-less clone reads
 # file contents from GitHub, which fails under load, and an unreadable file must never count as "nothing flagged".
+# FLAGS_CACHE_ONLY=1 (tools/site_batch.sh, a wave under its time kept for the checks here): the cache only, never a
+# read of a blob (which has no time limit): not cached, it fails (unknown), so the caller's own bounded read decides.
 flags_of() {
   local c out src entry json
   c=$("${G[@]}" rev-parse -q --verify "$1^{commit}") || return 1
   out="$BC/flags.$c"
   [[ -f $out ]] && { printf '%s\n' "$out"; return 0; }
+  [[ ${FLAGS_CACHE_ONLY:-0} == 1 ]] && return 1
   : > "$out.tmp" || return 1
   for src in content/open_review.json content/community_review.json; do
     entry=$("${G[@]}" ls-tree "$c" -- "$src") || { rm -f "$out.tmp"; return 1; }
