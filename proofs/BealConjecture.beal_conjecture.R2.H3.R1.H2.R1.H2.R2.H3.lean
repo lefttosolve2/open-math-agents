@@ -12,7 +12,7 @@ theorem OMA.solution : OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R1_H2_R2
   intro u v w hu hv hw h
   rcases h with h | h | h
   · exfalso
-    have h1 : ((u : ℤ) * v * w) ≥ 0 := by positivity
+    have h1 : (u : ℤ) * v * w ≥ 0 := by positivity
     linarith
   · exfalso
     have h1 : u * v * w ≠ 0 := by
@@ -27,16 +27,8 @@ theorem OMA.solution : OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H2_R1_H2_R2
     linarith
   · have h1 : (u * v * w : ℕ) = 1 := by
       exact_mod_cast h
-    have hu1 : u = 1 := by
-      apply Nat.dvd_one.mp
-      rw [← h1]
-      exact ⟨v * w, by ring⟩
-    have hv1 : v = 1 := by
-      apply Nat.dvd_one.mp
-      rw [← h1]
-      exact ⟨u * w, by ring⟩
-    have hw1 : w = 1 := by
-      apply Nat.dvd_one.mp
-      rw [← h1]
-      exact ⟨u * v, by ring⟩
+    have hu1 : u = 1 := Nat.dvd_one.mp ⟨v * w, by rw [← h1]; ring⟩
+    have hv1 : v = 1 := Nat.dvd_one.mp ⟨u * w, by rw [← h1]; ring⟩
+    have hw1 : w = 1 := Nat.dvd_one.mp ⟨u * v, by rw [← h1]; ring⟩
     exact ⟨hu1, hv1, hw1⟩
+
