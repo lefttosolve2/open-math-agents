@@ -10,6 +10,31 @@ of the product of that base and the repeated prime in the residue ring.
 
 namespace OMA.R_BealConjecture_beal_conjecture_R3_H3_R2_H4_R1_H2_R1
 
+private theorem base_product_bound {u v C p r : ℕ}
+    (hu : 0 < u) (hv : 0 < v) (hC : 0 < C) (hp : 7 ≤ p) (hr : 7 ≤ r)
+    (he : u ^ p + v ^ p = C ^ r) : (u * v * C) ^ 2 < C ^ r := by
+  have huPow : u ^ p < C ^ r := by
+    have := pow_pos hv p
+    omega
+  have hvPow : v ^ p < C ^ r := by
+    have := pow_pos hu p
+    omega
+  have hprod : (u * v * C) ^ p < C ^ (r + r + p) := by
+    rw [mul_pow (u * v), mul_pow u, pow_add C (r + r) p, pow_add C r r]
+    exact Nat.mul_lt_mul_of_pos_right (Nat.mul_lt_mul_of_lt_of_lt huPow hvPow) (pow_pos hC p)
+  have hExp : (r + r + p) * 2 ≤ r * p := by
+    have hA : 7 * (p - 4) ≤ r * (p - 4) := Nat.mul_le_mul_right _ hr
+    have hFactor : r * p = r * (p - 4) + r * 4 := by
+      rw [← Nat.mul_add, Nat.sub_add_cancel (by omega : 4 ≤ p)]
+    omega
+  apply (Nat.pow_lt_pow_iff_left (by omega : p ≠ 0)).mp
+  calc
+    ((u * v * C) ^ 2) ^ p = ((u * v * C) ^ p) ^ 2 := pow_right_comm _ _ _
+    _ < (C ^ (r + r + p)) ^ 2 := Nat.pow_lt_pow_left hprod (by decide)
+    _ = C ^ ((r + r + p) * 2) := (pow_mul _ _ _).symm
+    _ ≤ C ^ (r * p) := Nat.pow_le_pow_right hC hExp
+    _ = (C ^ r) ^ p := pow_mul _ _ _
+
 private theorem first_order (x d : ℤ) (n : ℕ) :
     ∃ R : ℤ, (x + d) ^ (n + 1) = x ^ (n + 1) + (n + 1 : ℕ) * x ^ n * d + d ^ 2 * R := by
   induction n with
@@ -21,15 +46,16 @@ private theorem first_order (x d : ℤ) (n : ℕ) :
       push_cast
       ring
 
-private theorem cofactor_mod_sum {u v p Q : ℕ} (hp : Odd p) (hd : 0 < u + v)
-    (he : (u ^ p + v ^ p) / (u + v) = Q) : Q ≡ p * v ^ (p - 1) [MOD u + v] := by
+private theorem sum_dvd_pow_add_pow {u v p : ℕ} (hp : Odd p) :
+    u + v ∣ u ^ p + v ^ p := by
   have hdiv : ((u + v : ℕ) : ℤ) ∣ (u : ℤ) ^ p - (-(v : ℤ)) ^ p := by
     simpa [Int.natCast_add, sub_neg_eq_add] using
       sub_dvd_pow_sub_pow (u : ℤ) (-(v : ℤ)) p
   rw [hp.neg_pow, sub_neg_eq_add] at hdiv
-  have hdvd : u + v ∣ u ^ p + v ^ p := by exact_mod_cast hdiv
-  have hm : (u + v) * Q = u ^ p + v ^ p := by
-    simpa only [he] using (Nat.mul_div_cancel' hdvd)
+  exact_mod_cast hdiv
+
+private theorem cofactor_mod_sum {u v p Q : ℕ} (hp : Odd p) (hd : 0 < u + v)
+    (hm : (u + v) * Q = u ^ p + v ^ p) : Q ≡ p * v ^ (p - 1) [MOD u + v] := by
   let d : ℤ := (u : ℤ) + v
   have hd0 : d ≠ 0 := by dsimp [d]; exact_mod_cast hd.ne'
   have hprod : d * (Q : ℤ) = (u : ℤ) ^ p + (v : ℤ) ^ p := by
@@ -106,6 +132,7 @@ def H1 : Prop :=
     u.Coprime s → v.Coprime s → s.Coprime t →
     (∀ q : ℕ, q.Prime → q ∣ t → 2 * p ∣ q - 1) →
     t < s ^ (p - 1) → (s ^ (p - 1)) ^ r ≤ 2 ^ (p - 1) * t ^ r →
+    (u * v * (s * t)) ^ 2 < (s * t) ^ r →
     t ^ r ≡ p * v ^ (p - 1) [MOD s ^ r] →
     (∃ z : ZMod (s ^ r), z ^ 2 = (p : ZMod (s ^ r)) * (t : ZMod (s ^ r))) →
     u % 2 = 1 → v % 2 = 1 → 2 ∣ s → 2 ^ r ∣ u + v → 32 ∣ u + v → t % 8 = p % 8 →
@@ -120,6 +147,7 @@ def H2 : Prop :=
     u.Coprime s → v.Coprime s → s.Coprime t →
     (∀ q : ℕ, q.Prime → q ∣ t → 2 * p ∣ q - 1) →
     t < s ^ (p - 1) → (s ^ (p - 1)) ^ r ≤ 2 ^ (p - 1) * t ^ r →
+    (u * v * (s * t)) ^ 2 < (s * t) ^ r →
     t ^ r ≡ p * v ^ (p - 1) [MOD s ^ r] →
     (∃ z : ZMod (s ^ r), z ^ 2 = (p : ZMod (s ^ r)) * (t : ZMod (s ^ r))) →
     u % 2 ≠ v % 2 → s % 2 = 1 →
@@ -130,15 +158,22 @@ theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R3_H3_R2_H4_R1
     hus hvs hst hts hlt hle hpar hQ
   have hpOdd := hp.odd_of_ne_two (by omega)
   have hrOdd := hr.odd_of_ne_two (by omega)
-  have hc := cofactor_mod_sum hpOdd (by omega) hQ
+  have hm : (u + v) * t ^ r = u ^ p + v ^ p := by
+    rw [← hQ]
+    exact Nat.mul_div_cancel' (sum_dvd_pow_add_pow hpOdd)
+  have hsum : u ^ p + v ^ p = (s * t) ^ r := by
+    rw [← hm, heq, mul_pow]
+  have hbound := base_product_bound hu hv (Nat.mul_pos (by omega) (by omega))
+    hp7 (by omega) hsum
+  have hc := cofactor_mod_sum hpOdd (by omega) hm
   have hc' : t ^ r ≡ p * v ^ (p - 1) [MOD s ^ r] := heq ▸ hc
   have hsquare := square_from_cofactor hpOdd hrOdd (hst.symm.pow_right _) hc'
   rcases hpar with ⟨huOdd, hvOdd, hs2, h2r, h32⟩ | ⟨huv2, hsOdd⟩
   · have h8 : 8 ∣ u + v := (by decide : 8 ∣ 32).trans h32
     have hmod8 := cofactor_mod_eight hpOdd hrOdd hvOdd htOdd (hc.of_dvd h8)
     exact h1 u v p r s t hu hv huv hp hp7 hr hpr hpL hps hpt heq hs ht htmod htOdd
-      hus hvs hst hts hlt hle hc' hsquare huOdd hvOdd hs2 h2r h32 hmod8 hQ
+      hus hvs hst hts hlt hle hbound hc' hsquare huOdd hvOdd hs2 h2r h32 hmod8 hQ
   · exact h2 u v p r s t hu hv huv hp hp7 hr hpr hpL hps hpt heq hs ht htmod htOdd
-      hus hvs hst hts hlt hle hc' hsquare huv2 hsOdd hQ
+      hus hvs hst hts hlt hle hbound hc' hsquare huv2 hsOdd hQ
 
 end OMA.R_BealConjecture_beal_conjecture_R3_H3_R2_H4_R1_H2_R1
