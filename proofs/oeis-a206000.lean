@@ -363,26 +363,25 @@ abbrev Bivariate := PowerSeries Series
 
 def geom : Series := mk 1
 def plusInv : Series := invOfUnit (1+X) 1
+def evenGeom : Series := expand 2 (by decide) geom
 
 theorem geom_inverse : geom*(1-X) = 1 := mk_one_mul_one_sub_eq_one ℚ
 
+theorem plus_inverse : (1+X)*plusInv = 1 :=
+  mul_invOfUnit _ _ (by simp)
 
+theorem even_inverse : evenGeom*(1-X^2) = 1 := by
+  have h := congrArg (expand 2 (by decide) (R := ℚ)) geom_inverse
+  simpa [evenGeom,expand_X] using h
 
+theorem cancellation : geom*plusInv = evenGeom := by
+  calc geom*plusInv = (geom*plusInv)*(evenGeom*(1-X^2)) := by rw [even_inverse,mul_one]
+       _ = (geom*(1-X))*((1+X)*plusInv)*evenGeom := by ring
+       _ = evenGeom := by rw [geom_inverse,plus_inverse,one_mul,one_mul]
 
-
-
-
-
+/-- Coefficients of `(1-x)⁻ᵏ/(1+x-ux)` in the outer variable `u`. -/
 def kernel (k : ℕ) : Bivariate :=
   mk fun j ↦ (geom^k * plusInv^(j+1))*(X:Series)^j
-
-
-
-
-
-
-
-
 
 end PartialThetaLagrangeKernel
 
@@ -414,19 +413,12 @@ theorem geom2_eq_invOfUnit : geom2 = invOfUnit t 1 := by
        _ = (t*geom2)*invOfUnit t 1 := by ring
        _ = _ := by rw [geom2_inverse,one_mul]
 
-
 theorem coeff_geom2_sq (n : ℕ) : coeff n (geom2^2) = (2:ℚ)^n*(n+1) := by
   rw [geom2,←map_pow,coeff_rescale,geom,mk_one_pow_eq_mk_choose_add ℚ 1,coeff_mk]
   simp [Nat.add_comm]
 
-
-
-
-
-
-
-
-
+/-- The first unsigned and second signed Lagrange terms use the same exact
+denominator cancellation. -/
 theorem first_weight : t*W^2*K = X^4*geom2 := by
   calc t*W^2*K = (t*geom2)*(geom*(1-X))^2*X^4*geom2 := by unfold W K; ring
        _ = _ := by rw [geom2_inverse,geom_inverse]; ring
@@ -434,7 +426,6 @@ theorem first_weight : t*W^2*K = X^4*geom2 := by
 theorem second_weight : t^2*W^4*K^2 = X^8*geom2^2 := by
   calc t^2*W^4*K^2 = (t*W^2*K)^2 := by ring
        _ = _ := by rw [first_weight]; ring
-
 
 theorem second_weight_coeff (d : ℕ) :
     coeff (d+8) (C (1/2:ℚ)*((1+2*X)*(t^2*W^4*K^2))) = (2:ℚ)^d*(2*d+1)/2 := by
@@ -712,11 +703,6 @@ namespace PartialThetaBallotDerivative
 open PowerSeries
 variable {R : Type*} [CommRing R]
 
-
-
-
-
-
 end PartialThetaBallotDerivative
 
 end
@@ -731,9 +717,6 @@ noncomputable section
 namespace PartialThetaBallotDerivative
 open PowerSeries Finset
 variable {R : Type*} [CommRing R]
-
-
-
 
 end PartialThetaBallotDerivative
 
@@ -775,8 +758,6 @@ theorem logOf_derivative (B : PowerSeries R) (h0 : constantCoeff B=1) :
          _ = invOfUnit B 1 := by rw [mul_assoc,hi,mul_one]
   rw [logOf_eq,derivative_subst hs,heq]
   simp
-
-
 
 end PartialThetaBallotDerivative
 
@@ -850,8 +831,6 @@ theorem second_remainder (t M : Series) (h0 : constantCoeff M=0)
   rw [h1,h2] at hb
   rw [map_sub,map_sub,mul_assoc (C _),coeff_C_mul]
   linarith
-
-
 
 end PartialThetaMercator
 
@@ -934,9 +913,6 @@ theorem signed_growth_threshold {n : ℕ} (hn : 32 ≤ n) :
   have hfive : 5 ≤ n := by omega
   calc (32 : ℚ) = 2^5 := by norm_num
        _ ≤ 2^n := pow_le_pow_right₀ (by norm_num) hfive
-
-
-
 
 end PartialThetaSignedGrowth
 
@@ -1804,13 +1780,11 @@ open PowerSeries PartialThetaFerrers PartialThetaHeine
 
 namespace RegisteredPartialTheta
 
-
+/-- Extract the quadratic and the nonnegative degree-four correction directly from the native root. -/
 theorem registered_structure {T : Series} (h : OMA.S_oeis_a206000.IsLeadingRoot T) :
     constantCoeff T=1 ∧ Nonneg T ∧
     ∃ D : Series, constantCoeff D=0 ∧ (1-X*geom X)*T=1+T^2*D ∧
       ∀ n, coeff n ((X : Series)^4) ≤ coeff n ((1-X)^2*D) := leading_root_structure h
-
-
 
 end RegisteredPartialTheta
 
@@ -2218,15 +2192,9 @@ def hasMargin (f : ℕ → ℤ) (m : ℕ) :=
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 private theorem FiniteCertificate_margin_b_check : ∀ m : Fin 31, 12 ≤ m.val → hasMargin h m := by
   unfold hasMargin
   decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 10000000 in
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 10000000 in
@@ -2255,6 +2223,7 @@ theorem ghost_prefix (A : PowerSeries ℚ) (ha : FiniteRoot.RootThrough 49 A) :
     (fun n hn ↦ (series_products n hn).2.1)
     (fun n hn ↦ (series_products n hn).2.2)
 
+/-- The finite portion of the registered principal-term bound for A206000. -/
 theorem finite_a206000 (A : PowerSeries ℚ) (ha : OMA.S_oeis_a206000.IsLeadingRoot A)
     (m : ℕ) (lo : 12 ≤ m) (hi : m ≤ 30) :
     let B := 2-invOfUnit A 1
@@ -2763,8 +2732,6 @@ theorem common_envelope (T : PowerSeries ℚ) (root : OMA.S_oeis_a206000.IsLeadi
       exact_mod_cast hi
   exact ⟨by simpa only [abs_of_nonneg (hg n)] using upper, (dom n).trans upper⟩
 
-
-
 end PartialThetaEnvelope
 
 end
@@ -2787,8 +2754,6 @@ theorem registered_envelope (T : PowerSeries ℚ) (root : OMA.S_oeis_a206000.IsL
   | zero => simp [coeff_zero_eq_constantCoeff_apply]
   | succ j =>
     exact (by norm_num : (0:ℚ) ≤ 1).trans (PartialThetaHeine.positive_reciprocal_coeff root j)
-
-
 
 end PartialThetaEnvelope
 
@@ -2935,7 +2900,6 @@ theorem common_from_native_root (T : PowerSeries ℚ) (root : OMA.S_oeis_a206000
     |coeff n (logDerivative (2-invOfUnit T 1))| ≤ (4:ℚ)^(n-1) :=
   registered_envelope T root
     (PartialThetaTruncatedMass.fixed_point_coeff (PartialThetaHeine.leading_root_ferrers root)) n hn
-
 
 theorem a206000_H2 (T : PowerSeries ℚ) (root : OMA.S_oeis_a206000.IsLeadingRoot T)
     (n : ℕ) (hn : 0 < n) :
