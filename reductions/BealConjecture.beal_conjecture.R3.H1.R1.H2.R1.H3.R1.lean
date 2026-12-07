@@ -1,0 +1,145 @@
+import OMAReductions.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1
+
+-- Credit: @Cylonyx
+
+/-!
+# Odd-prime exponents shared across the equality
+
+For a putative solution `d^p + e^q = c^p`, factor the difference on
+the right. Away from the exponent prime both factors are q-th powers.
+At that prime the geometric factor has valuation one, which constrains
+the valuation of the linear factor.
+-/
+
+namespace OMA.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1_H3_R1
+
+open Finset
+
+private theorem cofactor_coprime {c d p : ℕ} (hlt : d < c) (hdc : d.Coprime c)
+    (hp : p.Prime) (hu : ¬ p ∣ c - d) :
+    (c - d).Coprime ((∑ i ∈ range p, c ^ i * d ^ (p - 1 - i))) := by
+  apply Nat.coprime_of_dvd
+  intro l hl hld hlQ
+  have hmod : d ≡ c [MOD l] := (Nat.modEq_iff_dvd' hlt.le).mpr hld
+  have hsum : (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) ≡ p * d ^ (p - 1) [MOD l] := by
+    have hterms := Nat.ModEq.sum (s := range p)
+      (fun i _ => (hmod.symm.pow i).mul_right (d ^ (p - 1 - i)))
+    have hself : (∑ i ∈ range p, d ^ i * d ^ (p - 1 - i)) = p * d ^ (p - 1) :=
+      geom_sum₂_self d p
+    rw [hself] at hterms
+    exact hterms
+  have hdiv := (hsum.dvd_iff (dvd_refl l)).mp hlQ
+  rcases hl.dvd_mul.mp hdiv with hlp | hldp
+  · exact hu (((Nat.prime_dvd_prime_iff_eq hl hp).mp hlp) ▸ hld)
+  · have hd := hl.dvd_of_dvd_pow hldp
+    have hc : l ∣ c := by
+      simpa only [Nat.sub_add_cancel hlt.le] using Nat.dvd_add hld hd
+    exact (hl.coprime_iff_not_dvd.mp (hdc.coprime_dvd_left hd)) hc
+
+/-- The linear factor and the geometric cofactor are coprime q-th powers. -/
+def H1 : Prop :=
+  ∀ d e c p q : ℕ, (0 < d ∧ 0 < e ∧ d < c ∧ d.Coprime e ∧ d.Coprime c ∧ e.Coprime c ∧
+  p.Prime ∧ Odd p ∧ q.Prime ∧ Odd q ∧ p ≠ q ∧ 2 ≤ c ∧ 2 ≤ max d e ∧
+  ((Even d ∧ Odd e ∧ Odd c) ∨ (Odd d ∧ Even e ∧ Odd c) ∨
+    (Odd d ∧ Odd e ∧ Even c)) ∧ (Even c → 8 ∣ d + e)) → ¬ p ∣ c - d →
+    (∃ s t : ℕ, s.Coprime t ∧ e = s * t ∧
+      c - d = s ^ q ∧ (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = t ^ q) →
+    d ^ p + e ^ q ≠ c ^ p
+
+/-- The geometric factor has valuation one at p. -/
+def H2 : Prop :=
+  ∀ d e c p q : ℕ, (0 < d ∧ 0 < e ∧ d < c ∧ d.Coprime e ∧ d.Coprime c ∧ e.Coprime c ∧
+  p.Prime ∧ Odd p ∧ q.Prime ∧ Odd q ∧ p ≠ q ∧ 2 ≤ c ∧ 2 ≤ max d e ∧
+  ((Even d ∧ Odd e ∧ Odd c) ∨ (Odd d ∧ Even e ∧ Odd c) ∨
+    (Odd d ∧ Odd e ∧ Even c)) ∧ (Even c → 8 ∣ d + e)) → p ∣ c - d → p ∣ e →
+    padicValNat p (∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)) = 1 →
+    padicValNat p (c - d) + 1 = q * padicValNat p e →
+    d ^ p + e ^ q ≠ c ^ p
+
+/-- The three exponents are distinct odd primes. -/
+def H3 : Prop :=
+  ∀ a b c i j r : ℕ, 0 < a → 0 < b → 0 < c → a.Coprime b →
+    (i.Prime ∧ Odd i) → (j.Prime ∧ Odd j) → (r.Prime ∧ Odd r) → i < j →
+    i ≠ r → j ≠ r → (a.Coprime c ∧ b.Coprime c) →
+    (2 ≤ c ∧ 2 ≤ max a b) →
+    ((Even a ∧ Odd b ∧ Odd c) ∨ (Odd a ∧ Even b ∧ Odd c) ∨ (Odd a ∧ Odd b ∧ Even c)) →
+    (Even c → 8 ∣ a + b) → a ^ i + b ^ j ≠ c ^ r
+
+theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1.H3 := by
+  intro h1 h2 h3 a b c i j r ha hb hc hab hi hj hr hij hcop hsize hpar h8 heq
+  by_cases hir : i = r
+  · subst r
+    have hlt : a < c := by
+      have hpos := pow_pos hb j
+      exact (Nat.pow_lt_pow_iff_left hi.1.ne_zero).mp (by omega)
+    exact exclude_shared h1 h2
+      ⟨ha, hb, hlt, hab, hcop.1, hcop.2, hi.1, hi.2, hj.1, hj.2, hij.ne,
+        hsize.1, hsize.2, hpar, h8⟩ heq
+  by_cases hjr : j = r
+  · subst r
+    have hlt : b < c := by
+      have hpos := pow_pos ha i
+      exact (Nat.pow_lt_pow_iff_left hj.1.ne_zero).mp (by omega)
+    have hswap :
+        (Even b ∧ Odd a ∧ Odd c) ∨ (Odd b ∧ Even a ∧ Odd c) ∨
+          (Odd b ∧ Odd a ∧ Even c) := by
+      rcases hpar with ⟨hae, hbo, hco⟩ | ⟨hao, hbe, hco⟩ | ⟨hao, hbo, hce⟩
+      · exact Or.inr (Or.inl ⟨hbo, hae, hco⟩)
+      · exact Or.inl ⟨hbe, hao, hco⟩
+      · exact Or.inr (Or.inr ⟨hbo, hao, hce⟩)
+    exact exclude_shared h1 h2
+      ⟨hb, ha, hlt, hab.symm, hcop.2, hcop.1, hj.1, hj.2, hi.1, hi.2, hij.ne.symm,
+        hsize.1, by simpa only [max_comm] using hsize.2, hswap,
+        fun hce => by simpa only [add_comm] using h8 hce⟩
+      (by simpa only [add_comm] using heq)
+  exact h3 a b c i j r ha hb hc hab hi hj hr hij hir hjr hcop hsize hpar h8 heq
+
+where
+  exclude_shared (h1 : H1) (h2 : H2) {d e c p q : ℕ}
+      (h : (0 < d ∧ 0 < e ∧ d < c ∧ d.Coprime e ∧ d.Coprime c ∧ e.Coprime c ∧
+    p.Prime ∧ Odd p ∧ q.Prime ∧ Odd q ∧ p ≠ q ∧ 2 ≤ c ∧ 2 ≤ max d e ∧
+    ((Even d ∧ Odd e ∧ Odd c) ∨ (Odd d ∧ Even e ∧ Odd c) ∨
+      (Odd d ∧ Odd e ∧ Even c)) ∧ (Even c → 8 ∣ d + e))) (heq : d ^ p + e ^ q = c ^ p) : False := by
+    have hdata := h
+    obtain ⟨_, he, hlt, _, hdc, _, hp, hpo, hq, _, _⟩ := hdata
+    let Q := ∑ i ∈ range p, c ^ i * d ^ (p - 1 - i)
+    have hprod : Q * (c - d) = c ^ p - d ^ p := geom_sum₂_mul_of_ge hlt.le p
+    have hmul : (c - d) * Q = e ^ q := by
+      rw [mul_comm, hprod]
+      omega
+    by_cases hdvd : p ∣ c - d
+    · have hpd : ¬ p ∣ c := by
+        intro hpc
+        have hpd' : p ∣ d := by
+          simpa only [Nat.sub_sub_self hlt.le] using Nat.dvd_sub hpc hdvd
+        exact (hp.coprime_iff_not_dvd.mp (hdc.coprime_dvd_left hpd')) hpc
+      have hpe : p ∣ e := hp.dvd_of_dvd_pow (hmul ▸ hdvd.mul_right _)
+      have hQ : Q ≠ 0 := by
+        intro hzero
+        rw [hzero, mul_zero] at hmul
+        exact (pow_ne_zero _ he.ne') hmul.symm
+      have : Fact p.Prime := ⟨hp⟩
+      have hval := padicValNat.pow_sub_pow hpo hlt hdvd hpd hp.ne_zero
+      rw [padicValNat.self hp.one_lt] at hval
+      have hvQ : padicValNat p Q = 1 := by
+        rw [← hprod, padicValNat.mul hQ (by omega)] at hval
+        omega
+      have hvalmul := congrArg (padicValNat p) hmul
+      rw [padicValNat.mul (by omega) hQ, hvQ, padicValNat.pow] at hvalmul
+      exact h2 d e c p q h hdvd hpe hvQ hvalmul heq
+    · have hcop : (c - d).Coprime Q := cofactor_coprime hlt hdc hp hdvd
+      obtain ⟨s, hs⟩ := exists_eq_pow_of_mul_eq_pow
+        (by rw [Nat.isUnit_iff, gcd_eq_nat_gcd]; exact hcop) hmul
+      obtain ⟨t, ht⟩ := exists_eq_pow_of_mul_eq_pow
+        (by rw [Nat.isUnit_iff, gcd_eq_nat_gcd]; exact hcop.symm)
+        (by simpa only [mul_comm] using hmul : Q * (c - d) = e ^ q)
+      have hst : s.Coprime t := by
+        rw [hs, ht] at hcop
+        exact (Nat.coprime_pow_right_iff hq.pos s t).mp
+          ((Nat.coprime_pow_left_iff hq.pos s (t ^ q)).mp hcop)
+      have hest : e = s * t := by
+        apply (Nat.pow_left_inj hq.ne_zero).mp
+        rw [mul_pow, ← hs, ← ht, hmul]
+      exact h1 d e c p q h hdvd ⟨s, t, hst, hest, hs, ht⟩ heq
+
+end OMA.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1_H3_R1
