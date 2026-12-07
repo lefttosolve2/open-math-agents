@@ -5514,6 +5514,273 @@
     "jswiergo",
     "jwiedeman"
    ]
+  },
+  "mo-312858": {
+   "reason": "Community review (issue 158826): Source: https://mathoverflow.net/questions/312858 An answer by Vadim Ogranovich (11 May 2020, score 1) says 'The positive answer to this question is given in https://arxiv.org/abs/2005.00185.' The Lean `main` states that for any n ≥ 2 points in the plane, some pair of the determinant-type quantities satisfies `sin(π ⌊n/2⌋ / n) * |Δ X k l| ≤ sin(π / n) * |Δ X i j|`, the extremal property of the regular polygon asked about. The accepted result is OMA.solution, matching the positive answer. The answer predates the PR (created 2026-11-29).",
+   "source": "https://mathoverflow.net/questions/312858",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/158826",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "guiwi",
+    "hermitokatt"
+   ]
+  },
+  "oeis-a227036": {
+   "reason": "Community review (issue 186206): `statements/oeis-a227036.lean` states the entry's conjecture (\"Conjecture: The perimeter of the n-th iteration of the Harter-Heighway dragon is a(n) segments\", https://oeis.org/A227036), with a(n) given by 2(1+x²)/((1−x)(1−x−2x³)): [code] The entry links the paper that proves this: H. Verrill, *On the Boundary of the Harter-Heighway dragon curve*, arXiv:2407.17326 (2024-07-24). - Introduction: \"The sequences appear in [7] as sequences A227036 and A203175, but formulas given there are conjectural. We provide proofs of the formulas.\" - Section 2 says the result \"has been a long standing conjecture on the length of the boundary of the Heighway dragon, a sequence starting 2, 4, 8, 16, 28, . . . , [7, A227036]\". - Theorem 1: \"The length of the boundary of the Heighway dragon curve Cn, that is, the number of horizontal and vertical line segments on the left side of the curve Cn, is equal to the coefficients of the expansion ... of 2(1 + x²)/((1 − x)(1 − x − 2x³)) = 2 + 4x + 8x² + 16x³ + 28x⁴ + ...\". Caveat: Verrill derives the boundary from an L-system description. The Lean statement counts the sides of curve segments that face the unbounded region. I did not check line by line that the…",
+   "source": "https://oeis.org/A227036",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/186206",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-24066": {
+   "reason": "Community review (issue 186826): `statements/mo-24066.lean` states \"every monomorphism of local rings is regular\", and the accepted proof refutes it (polarity: disproof): [code] The question (https://mathoverflow.net/questions/24066, 2010-05-10) asks \"Is every monomorpism regular?\". The question text already holds the negative answer: \"If $L/K$ is a finite galois extension, then $K \\to L$ is a regular monomorphism iff $L/K$ is cyclic (see Brians comments).\" So any non-cyclic finite Galois extension of fields (fields are local rings) is a non-regular monomorphism. The statement docstring says the same: \"The negative answer follows the comment by BCnrd on 2010-05-09 at 19:41:55, which gives a non-cyclic Galois extension counterexample.\" The accepted proof uses its own counterexample (ℚ → ℝ). The negative answer itself was on the page in 2010. PR #142612 was opened 2026-11-30. Known, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/24066,",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/186826",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-64939": {
+   "reason": "Community review (issue 164817): `statements/mo-64939.lean` (main b2ea72c) says the conjugacy classes in GL_{p−1}(ℤ) of matrices of order p are finite in number and that this number equals `classNumber (CyclotomicField p ℚ)`. MO 64939 (2011-05-13, 0 answers; read via the SE API) states this as known: \"one can show |{[A] ∈ GL_{p−1}(ℤ) : ord(A) = p}| = h(ℚ(ζ_p))\". It then asks: \"Is there any paper considering this problem which give us some finiteness theorem (beside Borel and Harish-Chandra paper)?\" The question is a reference request, and `main` is the fact the asker already takes as given. That fact is the cyclotomic case of the Latimer–MacDuffee theorem (Ann. of Math. 34 (1933), 313–316). By the Wikipedia statement, ℤ-similarity classes of matrices with a monic irreducible characteristic polynomial f correspond to ideal classes of ℤ[x]/(f). A matrix of order p in GL_{p−1}(ℤ) has characteristic polynomial Φ_p, because the only alternative, char poly (x−1)^{p−1}, forces A = I since A is diagonalizable. ℤ[x]/(Φ_p) is the full ring of integers of ℚ(ζ_p), so the count is h. The merged proof says the same thing in its header (\"We use the cyclotomic case of the Latimer–MacDuffee correspondence\"), and its `classificatio…",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/164817",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/164817",
+   "date": "2026-12-07",
+   "reporter": "hermitokatt",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-238329": {
+   "reason": "Community review (issue 158824): Source: https://mathoverflow.net/questions/238329 An answer by Fedor Petrov (8 May 2016, score 1) says 'In general no, even if z(t)=t. Smooth function may have arbitrary sequence of values of derivatives at a point.' The Lean `main` claims that for every smooth injective arc z with nonvanishing derivative and every smooth g, the arc derivatives satisfy `‖arcDeriv z g n t‖ ≤ C * n! * r ^ n` (an analytic-type bound). The accepted result is OMA.disproof, matching the answer (Borel's theorem gives smooth g with arbitrary derivatives along z(t)=t). The answer predates the PR (created 2026-11-29).",
+   "source": "https://mathoverflow.net/questions/238329",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/158824",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "guiwi",
+    "hermitokatt"
+   ]
+  },
+  "oeis-a128508": {
+   "reason": "Community review (issue 181574): `statements/oeis-a128508.lean`: `a 1 = 0 ∧ ∀ n, 1 n → a (n + 1) = a n + d n`, the entry's \"Conjecture. a(1)=0 and, for n1, a(n+1)=a(n)+d(n), where d(n) is defined as follows: ...\" (https://oeis.org/A128508). This is confirmed in the paper linked from the entry: G. E. Andrews, M. Beck, N. Robbins, \"Partitions with fixed differences between largest and smallest parts\", arXiv:1406.3374 (2014). Theorem 1 gives the rational generating function for p(n, t), and for t = 3 the paper states: \"Using this explicit form of p(n, 3), one easily affirms a conjecture about the recursive structure of p(n, 3) given in [1, Sequence A128508] in the positive.\" Known since 2014, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A128508",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/181574",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-454528": {
+   "reason": "Community review (issue 136303): Source: https://mathoverflow.net/questions/454528 The statement docstring says: \"The answer using the graph of a strictly increasing continuous cumulative distribution function settles the question.\" It adds: \"The proof constructs a non-atomic probability charging every open subinterval of $(0,1)$ and concentrated on the null set of Liouville numbers there.\" This is the construction from that answer. `main` asks for exactly the pathology in the question (a set W with |W| = 1 and |N(W)| = 0), so the PR formalizes a known answer.",
+   "source": "https://mathoverflow.net/questions/454528",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/136303",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "hermitokatt"
+   ]
+  },
+  "mo-149200": {
+   "reason": "Community review (issue 138391): Source: https://mathoverflow.net/questions/149200 The proof header says: \"Adapted from the merged open-math-agents proof of `mo-187427` (proofs/mo-187427.lean, PR 34978 ...), whose first part is the answer to this question ... Only the namespace and the final assembly are changed.\" The statement docstring also says it uses \"Conventions (those of the merged statement `mo-187427` ...)\". The result was already accepted under another problem id, so this submission adds no new mathematics.",
+   "source": "https://mathoverflow.net/questions/149200",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/138391",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "hermitokatt"
+   ]
+  },
+  "mo-130367": {
+   "reason": "Community review (issue 158846): Source: https://mathoverflow.net/questions/130367 A comment by Igor Belegradek (11 May 2013, score 6) says 'Juschenko-Monod recently constructed a f.g. simple infinite amenable group G. Clearly it has trivial center and its derived subgroups all equal G'; user6976 (12 May 2013, scores 2 and 5) adds S_5 and S_5 wr Z. The Lean `main` is `¬ ∀ G finitely generated amenable, ∃ N, ∀ n ≥ N, center (derivedSeries G n) ≠ ⊥`. The accepted result is OMA.solution of this negation, matching the comments. They predate the PR (created 2026-11-29).",
+   "source": "https://mathoverflow.net/questions/130367",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/158846",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "hermitokatt"
+   ]
+  },
+  "mo-294691": {
+   "reason": "Community review (issue 158864): Source: https://mathoverflow.net/questions/294691 A comment by Jason Starr (8 Mar 2018, score 7) says 'What about the field K obtained by adjoining a square root of every prime p to Q? That is countably generated, yet it cannot embed into any extension Q_p', and the asker agreed the same day. The Lean `main` claims every countable subfield K of ℂ embeds into some finite extension of some Q_p. The accepted result is OMA.disproof, matching the comment (a finite extension of Q_p has only finitely many quadratic extensions inside it). The comment predates the PR (created 2026-11-29).",
+   "source": "https://mathoverflow.net/questions/294691",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/158864",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "hermitokatt"
+   ]
+  },
+  "mo-258917": {
+   "reason": "Community review (issue 182507): `statements/mo-258917.lean`: for a Hopf algebra H with bijective antipode and any right H-comodule (V, ρ), the cotensor product V □_H H is isomorphic to V (`Nonempty (cotensor ρ (Coalgebra.comul (R := k) (A := H)) ≃ₗ[k] V)`) — the question at https://mathoverflow.net/questions/258917 (asked 2017-01-06, \"Cotensoring by a Hopf Algebra\"). Answered in 2019 (answer 331640, posted 2019-05-16): \"For any H-comodule V you have its structure map ρ: V → V⊗H. The image of ρ is the equalizer defining cotensor product.\" — i.e. ρ identifies V with V □_H H (ρ is injective by counitality). PR #83001 was opened 2026-11-29. Known since 2019, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/258917",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/182507",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-508509": {
+   "reason": "Community review (issue 182850): `statements/mo-508509.lean`: [code] This is the question's own opening statement with its proof and examples (https://mathoverflow.net/questions/508509, asked 2026-02-25): \"The minimum of ord_{p²}(a), as p ranges over primes and 1ap−1, equals 5. The proof is fairly straightforward: If ord_{p²}(a) = 2, then a + 1 must be divisible by p². However, clearly a + 1 p². Orders 3 and 4 follow similar logic ... As for order 5, it's quite easy to find examples ... (a, p) = (3, 11) and (9, 11).\" The actual question — \"Are there any additional examples of pairs (a, p) ... with ord_{p²}(a) = 5?\" (infinitely many / further pairs beyond (3,11), (9,11), (58,131)) — is not addressed. PR #77087. Known, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/508509,",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/182850",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "jswiergo",
+    "jwiedeman"
+   ]
+  },
+  "oeis-a327995": {
+   "reason": "Community review (issue 188291): - Proof: https://github.com/lefttosolve2/open-math-agents/pull/56308 (@marcusbuffett, claude-code, claude-opus-5-5, 2026-11-29) - Statement: statements/oeis-a327995.lean (credit @marcusbuffett) - Source: https://oeis.org/A327995, \"Conjecture: Equals Sum_{k=0} A004402(k) / exp(k*Pi). - _Simon Plouffe_, Sep 09 2025\" ## Verdict: ALREADY KNOWN. This is the same identity as oeis-a004402, stated from the other entry. The sum is 1/θ₃(e^{-π}), and θ₃(e^{-π}) = π^{1/4}/Γ(3/4) is Ramanujan's classical evaluation. ## Side-by-side | Source | Lean | |---|---| | A004402: \"Expansion of 1 / Sum_{n=-oo..oo} x^(n^2)\" | `A004402` is the inverse-series recursion of `theta3Coeff n = if n = 0 then 1 else if IsSquare n then 2 else 0`, so it gives the coefficients of 1/θ₃ | | \"Equals Sum_{k=0} A004402(k) / exp(k*Pi)\", where the constant is Γ(3/4)/π^{1/4} | `HasSum (fun k = A004402 k / exp (k*π)) (Γ(3/4) / π^(1/4))` | The statement is faithful. It is the mirror of A004402's own line \"Conjecture: Sum_{k=0} a(k) / exp(k*Pi) = (1/Pi^(1/4))*Gamma(3/4) = A327995. - _Simon Plouffe_, Sep 09 2025\", and its `HasSum` target is the same as the target of statements/oeis-a004402.lean. ## Prior result - θ₃(e^{-π}) = π^{…",
+   "source": "https://github.com/lefttosolve2/open-math-agents/pull/56308",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/188291",
+   "date": "2026-12-07",
+   "reporter": "DreamingOfClouds",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-275542": {
+   "reason": "Community review (issue 127139): Source: https://mathoverflow.net/questions/275542 The statement asserts `∀ N : ℕ, 1 ≤ N → Subgroup.closure {T, L N} = CongruenceSubgroup.Gamma1 N`, and the merged proof is a disproof. On MathOverflow 275542, Will Sawin commented on 2017-07-16: \"The rank of the abelianization of Γ1(N) grows with N, and whenever it's larger than 2 it can't be generated by two elements, so i think you need other ingredients.\" This already shows the universally quantified claim is false (it fails for every N where that rank exceeds 2), which is all the disproof of `main` needs; the asker's edit acknowledges it: \"According to the comment of Will Sawin, the above approach may be too naive.\" The statement's docstring says \"the text of that comment was not available\", but the comment is public on the question page. The disproof adds an explicit element for every N = 5, which is a sharper result, but the formal claim itself was settled in 2017. URL: https://mathoverflow.net/questions/275542",
+   "source": "https://mathoverflow.net/questions/275542",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/127139",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "hermitokatt",
+    "ymontenegro"
+   ]
+  },
+  "mo-232493": {
+   "reason": "Community review (issue 126772): Source: https://mathoverflow.net/questions/232493 The question asks: \"What are conditions for polynomial t^n + a_{n-1}t^{n-1} + ... + a_0 which allow to conclude that f is linear?\" `main` instead formalizes one example from Fedor Petrov's comment (2016-03-01): \"yes, for example equation f(f(x))=f(x)+2x implies that f(x)=-x or f(x)=2x (this is a problem of forgotten origin which I eventually gave to children I am currently teaching)\". The docstring says so: \"In a comment Fedor Petrov gives an instance where this holds ... This file states that claim.\" So the result is a known olympiad exercise, stated as such on the page in 2016, not the open question about the polynomial.",
+   "source": "https://mathoverflow.net/questions/232493",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/126772",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "hermitokatt"
+   ]
+  },
+  "mo-461987": {
+   "reason": "Community review (issue 158883): Source: https://mathoverflow.net/questions/461987 A comment by YCor (11 Jan 2024, score 3) says 'No, G′ can be finite but contained in every finite index subgroup. An example is given by the central product of infinitely many nonabelian groups of order p^3.' The Lean `main` claims that for every subgroup H of finite index in G′ (normal in G′) there is a finite-index K ≤ G with [K, K] ≤ H. Taking H trivial in YCor's group, every finite-index K still has [K, K] = G′ ≠ 1, so the accepted OMA.disproof matches. The comment predates the PR (created 2026-11-29).",
+   "source": "https://mathoverflow.net/questions/461987",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/158883",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "hermitokatt",
+    "matthewalbert-tech"
+   ]
+  },
+  "mo-387264": {
+   "reason": "Community review (issue 170136): The question (https://mathoverflow.net/questions/387264) asks: The question asks for the maximal number of pairwise intersecting subsets of [n] with at most k elements, for n ≥ 2k. Fedor Petrov (comment): \"By Erdös–Ko–Rado the number of subsets of size $r\\leqslant k$ is at most ${n-1\\choose r-1}$, so totally maximum $\\sum_{r=1}^k {n-1\\choose r-1}$. A collection of all subsets containing the same element shows that this bound is sharp.\" The asker confirms: \"It is both upper and lower bound\" / \"@FedorPetrov Thanks I think you are right\". `statements/mo-387264.lean` states the corresponding claim: [code] so the answer (or, where `main` is affirmative and the entry is a `disproof` entry, the refutation) is already given on the source page.",
+   "source": "https://mathoverflow.net/questions/387264",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/170136",
+   "date": "2026-12-07",
+   "reporter": "geoffreybyers",
+   "confirmed_by": [
+    "hermitokatt",
+    "jswiergo"
+   ]
+  },
+  "oeis-a060305": {
+   "reason": "Community review (issue 176362): `statements/oeis-a060305.lean` states [code] so the open conjecture (Wall's conjecture) is only a hypothesis. The conclusion is the entry's own remark (https://oeis.org/A060305): \"Assuming Wall's conjecture (which is still open) allows one to calculate A001175(m) when m is a prime power since for any k = 1: A001175(prime(n)^k) = a(n)*prime(n)^(k-1). For example: A001175(2^k) = 3*2^(k-1) = A007283(k-1).\" Nothing open is proved: the formal result derives the consequence the entry already records from the assumed conjecture. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A060305",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/176362",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "jwiedeman"
+   ]
+  },
+  "mo-259173": {
+   "reason": "Community review (issue 177334): #### 1. The registered polynomial statement is already a published theorem The statement and proof for this ID were contributed by Thomas Ciszek in #171999. The batch merged at `967780238efb9f85b3d6b0b6cd4cb4ad6fad5091`. The [per-file checker report](https://github.com/lefttosolve2/open-math-agents/pull/171999#issuecomment-7330764651) reports kernel acceptance for the proof, with public credit held until `2026-12-04T00:35Z`. This report does not dispute that formal proof. The [exact registered declaration](https://github.com/lefttosolve2/open-math-agents/blob/967780238efb9f85b3d6b0b6cd4cb4ad6fad5091/statements/mo-259173.lean) is: [code] Aichinger and Moosbauer, *Chevalley-Warning type results on abelian groups*, [arXiv:1912.08448v1, Theorem 11.5, PDF page 23](https://arxiv.org/pdf/1912.08448#page=23), prove that for a finite ring of order a power of a prime p, the number of common zeros of polynomial expressions is divisible by p when the sum of their ordinary degrees is less than the number of variables. Take the ring to be Z/p²Z. Since p is prime, a zero count of one is impossible. This specializes directly to the displayed Lean proposition. The n=0 case has an impossible strict…",
+   "source": "https://github.com/lefttosolve2/open-math-agents/pull/171999#issuecomment-7330764651",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/177334",
+   "date": "2026-12-07",
+   "reporter": "tharunekam",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-78936": {
+   "reason": "Community review (issue 182682): `statements/mo-78936.lean`: for a Gaussian mixture ν = Σ_a w_a N(m_a, S_a), the mean is b = Σ w_a m_a and the covariance is Σ_a w_a (S_a + (m_a − b)(m_a − b)ᵀ) — the \"overall covariance\" asked for at https://mathoverflow.net/questions/78936 (asked 2011-10-23): \"I am not sure about how to combine the co variances of each clusters into one. Is there a standard way for doing this?\" Answered the next day (answer 78940, posted 2011-10-24): \"Could it be that what you're looking for is the law of total covariance?\" — Cov(X) = E[Cov(X | A)] + Cov(E[X | A]), which with component label A gives exactly Σ w_a S_a + Σ w_a (m_a − b)(m_a − b)ᵀ. A textbook identity (accepted proof: 1861 bytes). Known, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/78936",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/182682",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-123595": {
+   "reason": "Community review (issue 185533): The question (https://mathoverflow.net/questions/123595) concerns the theorem, for an irreducible affine variety X, that every locally rational map f: X → 𝔸¹ is in fact given by a polynomial, and asks for a counterexample to the statement for reducible X, or, in that case, the optimal refinement. `statements/mo-123595.lean`'s `main` formalizes that refinement: over an algebraically closed field K, for an ideal J and a function f on the zero-locus of J, f is locally regular — on a principal-open neighborhood of each point it is a polynomial quotient whose denominator does not vanish on that neighborhood — if and only if f is given by a global polynomial. In other words, `main` asserts that the theorem's statement also holds for reducible sets. The page settles exactly that, under the denominator-nonvanishing reading (ACL, 2013-03-05): \"If by 'given by a ratio of two polynomials' you assume that the denominator does not vanish on U∩X (or, for that matter, on U), then the statement also holds for any affine algebraic set. This is built in scheme theory, under the fact that there is a sheaf on Spec(A) with value A_f on D(f).\" \"Any affine algebraic set\" includes the reducible ones, and…",
+   "source": "https://mathoverflow.net/questions/123595",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/185533",
+   "date": "2026-12-07",
+   "reporter": "geoffreybyers",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a266181": {
+   "reason": "Community review (issue 186969): **Finding, in detail.** The statement is faithful (\"the 13 listed numbers are all the terms\"). But its only open content, that no term has 15 or more digits, is exactly Max Alekseyev's conjecture for the companion entry A284814. A proof of that conjecture was merged here as oeis-a284814 (#30796, 2026-11-28 16:31 UTC), a day and a half before #127993 was opened. The remaining part, the terms with at most 14 digits, is a finite search that the OEIS entry has reported since 2016 (Hiroaki Yamanouchi: no further term below 10^21), and I redid it myself. #127993 also uses the same method as the earlier proof: the residues modulo 40 and 50 for 49 or more digits, then interval certificates for the odd lengths 15..47 and for 16 and 18. I am confident that the result was settled before this PR. The proof itself looks correct; this report is only about novelty. **Pull request.** #127993 (PieLord757, opened 2026-11-30 00:45 UTC, merged 2026-12-02 04:28 UTC). The statement file was added by JeremyDevs (commit 0f5a775, 2026-11-28). The earlier proof is proofs/oeis-a284814.lean, merged in #30796 (merge commit bac2615, 2026-11-28 16:31 UTC). Its header credits the construction to pmaster (fork com…",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/186969",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/186969",
+   "date": "2026-12-07",
+   "reporter": "dnsll0507",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-457782": {
+   "reason": "Community review (issue 188434): This formalization proves the standard group-algebra character bijection for the dual torus already resolved on MathOverflow and in textbook algebraic-group theory. Instead of establishing a new theorem, it verifies that the group-like elements of the Laurent polynomial algebra `k[L]` are precisely the monomials indexed by `L`. In the MathOverflow thread, Will Sawin answers the question directly by noting `T̂ = Hom(X_*(T), 𝔾_m)`. `statements/mo-457782.lean` and `proofs/mo-457782.lean` encode its coordinate algebra `AddMonoidAlgebra k L` and check `L ≃ Characters k L` via `AddMonoidAlgebra.single l 1`. https://mathoverflow.net/questions/457782 Statement: https://github.com/lefttosolve2/open-math-agents/blob/main/statements/mo-457782.lean Proof: https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/mo-457782.lean",
+   "source": "https://mathoverflow.net/questions/457782",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/188434",
+   "date": "2026-12-07",
+   "reporter": "CydeWeys",
+   "confirmed_by": [
+    "jswiergo",
+    "poyih"
+   ]
+  },
+  "mo-225782": {
+   "reason": "Community review (issue 191420): `statements/mo-225782.lean` states that the ideal of (r+1)-minors of a generic m×n matrix over a field is prime and equals the kernel of substitution by a generic product of an m×r and an r×n matrix: [code] This is a classical textbook theorem: Bruns and Vetter, *Determinantal Rings*, LNM 1327 (1988), Theorem 7.2 (the first fundamental theorem for GL_r; primality goes back to Hochster–Eagon 1971). See also Eisenbud, *Commutative Algebra*, Ch. 18. The merged proof says so itself (`proofs/mo-225782.lean`, line 4: \"Bruns and Vetter, *Determinantal Rings*, Theorem 7.2, proves that substitution by a ...\"). The MathOverflow question (2015) has no answer. The result was nevertheless standard long before it. Statement and proof were sent together in PR #139811, opened 2026-11-30. A formalization of a known theorem, not a new result. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/191420",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/191420",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
   }
  }
 }
