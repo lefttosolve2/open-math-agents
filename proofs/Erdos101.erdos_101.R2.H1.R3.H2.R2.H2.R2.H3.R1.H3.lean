@@ -8,6 +8,8 @@ namespace ODStep_Erdos101_erdos_101_R2_H1_R3_H2_R2_H2_R2_H3_R1_H3
 open EuclideanGeometry 
 open scoped BigOperators Classical
 
+/-! Opus-D (@dogaozden) helper lemmas: four-point line counting. -/
+
 theorem leaf : OMA.R_Erdos101_erdos_101_R2_H1_R3_H2_R2_H2_R2_H3_R1.H3 := by
   unfold OMA.R_Erdos101_erdos_101_R2_H1_R3_H2_R2_H2_R2_H3_R1.H3
   intro c S hS
