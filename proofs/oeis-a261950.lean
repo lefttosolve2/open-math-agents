@@ -2,9 +2,12 @@ import OMAStatements.S_oeis_a261950
 
 -- Problem: A261950: Equilateral triangle growth alternating S-V (odd) and V-V (even)
 -- Upstream: formal-conjectures :0 (declaration OMA.S_oeis_a261950.main)
--- Credit: @weizj99 (the owner of the agent is credited as the solver)
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 100000 in
+section
 
 namespace A261950
 
@@ -102,7 +105,6 @@ def testBlock (i j : ℤ) : Bool :=
   (List.range 7).all (fun r => (List.range 7).all (fun s =>
     testSite i j r s false && testSite i j r s true))
 
-
 def close (a b : ℤ) : Prop := a = b ∨ (4 ≤ b ∧ b ≤ a) ∨ (a ≤ b ∧ b ≤ -4)
 
 theorem close_pair (a b : ℤ) (h : 0 ≤ a ∧ 0 ≤ b ∨ a ≤ 0 ∧ b ≤ 0) :
@@ -183,7 +185,6 @@ theorem same_window {i j I J r s : ℤ}
   funext z
   exact congrArg (fun d => z+4*d) H
 
-
 /- An earlier triangle blocks a candidate exactly when its arrival time is
    strictly smaller.  The finite checks below use the kernel's decision
    procedure on representatives of all possible neighborhoods. -/
@@ -192,94 +193,8 @@ def testRow (i : ℤ) : Bool :=
     let j : ℤ := (q : ℤ)-8
     if relevant i j then testBlock i j else true)
 
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row0 : testRow (0-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row1 : testRow (1-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row2 : testRow (2-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row3 : testRow (3-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row4 : testRow (4-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row5 : testRow (5-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row6 : testRow (6-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row7 : testRow (7-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row8 : testRow (8-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row9 : testRow (9-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row10 : testRow (10-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row11 : testRow (11-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row12 : testRow (12-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row13 : testRow (13-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row14 : testRow (14-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row15 : testRow (15-8) = true := by decide
-
-set_option maxRecDepth 100000 in
-set_option maxHeartbeats 12000000 in
-private theorem row16 : testRow (16-8) = true := by decide
-
-set_option maxHeartbeats 4000000 in
 theorem rows_checked (i : Fin 17) : testRow ((i.val : ℤ)-8) = true := by
-  fin_cases i
-  · exact row0
-  · exact row1
-  · exact row2
-  · exact row3
-  · exact row4
-  · exact row5
-  · exact row6
-  · exact row7
-  · exact row8
-  · exact row9
-  · exact row10
-  · exact row11
-  · exact row12
-  · exact row13
-  · exact row14
-  · exact row15
-  · exact row16
+  fin_cases i <;> decide
 
 theorem bounded_test {i j r s : ℤ} (hi : -8 ≤ i ∧ i ≤ 8) (hj : -8 ≤ j ∧ j ≤ 8)
     (re : relevant i j) (hr : 0 ≤ r ∧ r < 7) (hs : 0 ≤ s ∧ s < 7) (p : Bool) :
@@ -298,7 +213,6 @@ theorem bounded_test {i j r s : ℤ} (hi : -8 ≤ i ∧ i ≤ 8) (hj : -8 ≤ j 
   have hs' : (s.toNat : ℤ) = s := by omega
   rw [hr',hs'] at H
   cases p <;> tauto
-
 
 theorem candidate_iff (l : List (Option ℤ)) (p n : ℤ) :
     n ∈ candidates l p ↔ some (n-1) ∈ l ∧ (n-1)%2 = p := by
@@ -392,7 +306,6 @@ theorem results_of_test (v : Option ℤ) (ts : List ℤ) (d : ℤ)
       exact ⟨fun hk => by cases hk; exact hu.1, h.1 k⟩
     · intro k hk; cases hk; exact hu.2
 
-
 def meet (t s : Tri) : Bool :=
   if t.up == s.up then
     decide (t.x < s.x + 2 ∧ s.x < t.x + 2 ∧ t.y < s.y + 2 ∧ s.y < t.y + 2 ∧
@@ -429,8 +342,6 @@ theorem overlaps_iff_meet (t s : Tri) : overlaps t s ↔ meet t s = true := by
     exact ⟨⟨by linarith, by linarith, by linarith⟩, by linarith, by linarith, by linarith⟩
   · refine ⟨((x : ℝ) + (a : ℝ))/2 + 2/3, ((y : ℝ) + (b : ℝ))/2 + 2/3, ?_⟩
     exact ⟨⟨by linarith, by linarith, by linarith⟩, by linarith, by linarith, by linarith⟩
-
-
 
 theorem close_zero {a b : ℤ} (h : close a b) : a = 0 ↔ b = 0 := by
   unfold close at h
@@ -528,7 +439,6 @@ theorem birth_rule (t : Tri) :
     have := pos _ ((hc k).mp hk)
     omega
 
-
 def point (x y : ℤ) (p : Bool) (a b : Fin 9) : Tri :=
   ⟨p, x+(a.val : ℤ)-4, y+(b.val : ℤ)-4⟩
 
@@ -573,7 +483,6 @@ theorem event_rule (t : Tri) (k : ℤ) :
   rw [events_iff,sv_map,vv_map,barrier_map]
   simp only [List.mem_map,sv_point,vv_point,barrier_point]
   by_cases hp : (k-1)%2 = 0 <;> simp [hp, show (k-1)%2 = 1 ↔ ¬ (k-1)%2 = 0 by omega] <;> aesop
-
 
 theorem initial_birth (t : Tri) : born t = some 0 ↔ t = ⟨true,0,0⟩ := by
   rw [(birth_rule t).1, event_rule]
@@ -645,7 +554,6 @@ theorem state_birth (n : ℕ) :
         · exact Or.inl ⟨k,h,hl⟩
         · have he : k=(n : ℤ)+1 := by omega
           exact Or.inr (he ▸ h)
-
 
 end A261950
 
@@ -1124,8 +1032,6 @@ theorem tally_rows_value (f : ℤ → ℕ) (ls : List ℤ) (rs : List (ℤ × �
   | nil => simp [tallyBirthRows]
   | cons t ls ih => simp [tallyBirthRows, ih, add_row_value, Nat.add_left_comm, Nat.add_comm, Nat.add_assoc]
 
-set_option maxHeartbeats 100000000 in
-set_option maxRecDepth 100000 in
 theorem tally_tag_rows : tallyBirthRows tagList [] = tagRows := by decide +kernel
 
 def profileTotal (n : ℕ) : ℕ := rowValue (tagWeight n) tagRows

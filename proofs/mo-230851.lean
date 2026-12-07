@@ -277,11 +277,6 @@ lemma grid_two_site {N Q : ℕ} [NeZero Q] (G : Grid N Q) (hNQ : N ≤ Q)
 lemma sineKernel_eq (u : ℝ) : OMA.S_mo_230851.sineKernel u = Real.sinc (Real.pi * u) := by
   simp [OMA.S_mo_230851.sineKernel, Real.sinc, Real.pi_ne_zero]
 
-lemma continuous_sineKernel : Continuous OMA.S_mo_230851.sineKernel := by
-  rw [funext sineKernel_eq]
-  apply Real.continuous_sinc.comp (f := fun u : ℝ => Real.pi * u)
-  fun_prop
-
 lemma sum_over_image {ι X : Type*} [Fintype ι] [Fintype X] [DecidableEq X]
     (a : ι → X) (ha : Function.Injective a) (F : X → ℝ) :
     ∑ i, F (a i) = ∑ x, if ∃ i, a i = x then F x else 0 := by
@@ -335,91 +330,6 @@ lemma weighted_pair_avg_eq {N Q : ℕ} [NeZero Q] (G : Grid N Q) (hNQ : N ≤ Q)
   · subst y
     simp [hF]
   · rw [show (∑ a, w a x y) / Z = _ from grid_two_site G hNQ x y h]
-
-lemma weight_perm {N Q : ℕ} (G : Grid N Q) (a : Fin N → Fin Q) (σ : Equiv.Perm (Fin N)) :
-    G.W (a ∘ σ) = G.W a := by
-  simp only [G.W_eq, show rows G.v (a ∘ σ) = (rows G.v a).submatrix σ id from rfl, Matrix.det_permute]
-  rcases Int.units_eq_one_or σ.sign with h|h <;> simp [h]
-
-lemma sum_W_pair_eq {N Q : ℕ} [NeZero Q] (G : Grid N Q) (hNQ : N ≤ Q)
-    (hN : 2 ≤ N) (j k : Fin N) (hjk : j ≠ k) (F : Fin Q → Fin Q → ℝ) :
-    ∑ a, G.W a * F (a j) (a k) = ((N-2).factorial : ℝ) * (Q : ℝ)^(N-2) *
-      ∑ x, ∑ y, F x y * ((N : ℝ)^2 - Complex.normSq (G.K ((x.val : ℤ) - y.val))) := by
-  classical
-  let Z := N.factorial * (Q : ℝ)^N
-  let H (x y : Fin Q) := if x = y then 0 else F x y
-  let L := ∑ a, G.W a * F (a j) (a k)
-  have symmPair (i l : Fin N) (hil : i ≠ l) :
-      ∑ a, G.W a * F (a i) (a l) = L := by
-    let τ := Equiv.swap j i
-    have hτ : τ j = i := Equiv.swap_apply_left _ _
-    have hτk : i ≠ τ k := hτ ▸ τ.injective.ne hjk
-    let σ := τ.trans (Equiv.swap (τ k) l)
-    have h₁ : σ j = i := by simp [σ, hτ, Equiv.swap_apply_of_ne_of_ne hτk hil]
-    have h₂ : σ k = l := by simp [σ]
-    let e : (Fin N → Fin Q) ≃ (Fin N → Fin Q) := Equiv.arrowCongr σ.symm (Equiv.refl _)
-    apply Fintype.sum_equiv e
-    intro a
-    change _ = G.W (a ∘ σ) * F (a (σ j)) (a (σ k))
-    rw [weight_perm, h₁, h₂]
-  have term (i l : Fin N) : ∑ a, G.W a / Z * H (a i) (a l) =
-      if l = i then 0 else L / Z := by
-    by_cases h : l = i
-    · subst l
-      simp [H]
-    rw [if_neg h, ← symmPair i l (Ne.symm h), sum_div]
-    apply sum_congr rfl
-    intro a _
-    by_cases ha : a i = a l
-    · have hdet := Matrix.det_zero_of_row_eq (M := rows G.v a) (Ne.symm h) (congrArg G.v ha)
-      simp [G.W_eq, hdet]
-    · simp [H, ha]
-      ring
-  have aggregate : ∑ a, G.W a / Z * (∑ i, ∑ l, H (a i) (a l)) =
-      (N : ℝ) * (N-1 : ℕ) * (L / Z) := by
-    simp_rw [mul_sum]
-    rw [sum_comm]
-    have hi (i : Fin N) : ∑ a, ∑ l, G.W a / Z * H (a i) (a l) =
-        ((N-1 : ℕ) : ℝ) * (L / Z) := by
-      rw [sum_comm]
-      simp_rw [term]
-      calc
-        _ = ∑ l : Fin N, if l ≠ i then L / Z else 0 := by simp
-        _ = _ := by rw [← sum_filter]; simp [filter_ne']
-    simp_rw [hi]
-    simp [mul_assoc]
-  have res := weighted_pair_avg_eq G hNQ H (by simp [H])
-  rw [aggregate] at res
-  let S := ∑ x : Fin Q, ∑ y : Fin Q,
-    F x y * ((N : ℝ)^2 - Complex.normSq (G.K ((x.val : ℤ) - y.val)))
-  have he : (N : ℝ) * (N-1 : ℕ) * (L / Z) = S / Q^2 := by
-    rw [res]
-    dsimp only [S]
-    simp only [sum_div]
-    apply sum_congr rfl
-    intro x _
-    apply sum_congr rfl
-    intro y _
-    by_cases h : x = y
-    · subst y
-      simp [H, kernel_zero, Complex.normSq_apply, sq]
-    · simp only [H, if_neg h, mul_div_assoc]
-  change L = _ * _ * S
-  obtain ⟨n, hn⟩ : ∃ n, N = n+2 := ⟨N-2, by omega⟩
-  have hn₁ : N - 1 = n+1 := by omega
-  have hn₂ : N - 2 = n := by omega
-  rw [hn₁] at he
-  rw [hn₂]
-  have hZ : Z = ((N : ℝ) * (n+1 : ℕ)) * ((n.factorial : ℝ) * Q^n) * Q^2 := by
-    dsimp only [Z]
-    rw [hn, Nat.factorial_succ, Nat.factorial_succ, pow_add]
-    push_cast
-    ring
-  rw [hZ] at he
-  have hq : (Q : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne Q)
-  have hn' : (N : ℝ) ≠ 0 := by exact_mod_cast (show N ≠ 0 by omega)
-  field_simp [Nat.factorial_ne_zero] at he
-  nlinarith only [he]
 
 lemma geometric_sine (N : ℕ) (hn : N ≠ 0) (u : ℝ) :
     ‖∑ i : Fin N, Complex.exp (Complex.I * (2 * Real.pi * u / N : ℝ) * i.val)‖ *

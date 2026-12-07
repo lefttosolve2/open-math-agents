@@ -1,4 +1,8 @@
 import FormalConjectures.OEIS.«234360»
+set_option maxHeartbeats 2000000 in
+section
+set_option maxRecDepth 8192 in
+section
 
 /-!
 # Disproof of `OeisA234360.conjecture_4`
@@ -1084,292 +1088,148 @@ def divChunk_39 : List Nat := [
 
 /- ### Section 5: Parallel kernel rfl verification (32 Fermat buckets + 40 Div chunks) -/
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_0_ok : fermatBucket_0.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_1_ok : fermatBucket_1.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_2_ok : fermatBucket_2.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_3_ok : fermatBucket_3.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_4_ok : fermatBucket_4.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_5_ok : fermatBucket_5.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_6_ok : fermatBucket_6.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_7_ok : fermatBucket_7.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_8_ok : fermatBucket_8.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_9_ok : fermatBucket_9.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_10_ok : fermatBucket_10.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_11_ok : fermatBucket_11.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_12_ok : fermatBucket_12.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_13_ok : fermatBucket_13.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_14_ok : fermatBucket_14.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_15_ok : fermatBucket_15.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_16_ok : fermatBucket_16.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_17_ok : fermatBucket_17.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_18_ok : fermatBucket_18.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_19_ok : fermatBucket_19.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_20_ok : fermatBucket_20.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_21_ok : fermatBucket_21.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_22_ok : fermatBucket_22.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_23_ok : fermatBucket_23.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_24_ok : fermatBucket_24.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_25_ok : fermatBucket_25.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_26_ok : fermatBucket_26.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_27_ok : fermatBucket_27.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_28_ok : fermatBucket_28.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_29_ok : fermatBucket_29.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_30_ok : fermatBucket_30.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 2000000 in
 private theorem fermatBucket_31_ok : fermatBucket_31.all fermat2Fail = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_0_ok : checkDivChunk 1 divChunk_0 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_1_ok : checkDivChunk 101 divChunk_1 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_2_ok : checkDivChunk 201 divChunk_2 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_3_ok : checkDivChunk 301 divChunk_3 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_4_ok : checkDivChunk 401 divChunk_4 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_5_ok : checkDivChunk 501 divChunk_5 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_6_ok : checkDivChunk 601 divChunk_6 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_7_ok : checkDivChunk 701 divChunk_7 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_8_ok : checkDivChunk 801 divChunk_8 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_9_ok : checkDivChunk 901 divChunk_9 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_10_ok : checkDivChunk 1001 divChunk_10 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_11_ok : checkDivChunk 1101 divChunk_11 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_12_ok : checkDivChunk 1201 divChunk_12 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_13_ok : checkDivChunk 1301 divChunk_13 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_14_ok : checkDivChunk 1401 divChunk_14 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_15_ok : checkDivChunk 1501 divChunk_15 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_16_ok : checkDivChunk 1601 divChunk_16 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_17_ok : checkDivChunk 1701 divChunk_17 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_18_ok : checkDivChunk 1801 divChunk_18 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_19_ok : checkDivChunk 1901 divChunk_19 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_20_ok : checkDivChunk 2001 divChunk_20 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_21_ok : checkDivChunk 2101 divChunk_21 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_22_ok : checkDivChunk 2201 divChunk_22 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_23_ok : checkDivChunk 2301 divChunk_23 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_24_ok : checkDivChunk 2401 divChunk_24 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_25_ok : checkDivChunk 2501 divChunk_25 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_26_ok : checkDivChunk 2601 divChunk_26 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_27_ok : checkDivChunk 2701 divChunk_27 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_28_ok : checkDivChunk 2801 divChunk_28 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_29_ok : checkDivChunk 2901 divChunk_29 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_30_ok : checkDivChunk 3001 divChunk_30 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_31_ok : checkDivChunk 3101 divChunk_31 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_32_ok : checkDivChunk 3201 divChunk_32 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_33_ok : checkDivChunk 3301 divChunk_33 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_34_ok : checkDivChunk 3401 divChunk_34 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_35_ok : checkDivChunk 3501 divChunk_35 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_36_ok : checkDivChunk 3601 divChunk_36 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_37_ok : checkDivChunk 3701 divChunk_37 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_38_ok : checkDivChunk 3801 divChunk_38 = true := rfl
 
-set_option maxRecDepth 8192 in
-set_option maxHeartbeats 1000000 in
 private theorem divChunk_39_ok : checkDivChunk 3901 divChunk_39 = true := rfl
 
 /- ### Section 6: Combining buckets, chunks, boundary cases, and main disproof -/

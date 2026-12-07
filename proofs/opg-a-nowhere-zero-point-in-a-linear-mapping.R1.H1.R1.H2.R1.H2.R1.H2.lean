@@ -24,8 +24,9 @@ import Mathlib.LinearAlgebra.FiniteDimensional.Basic
 import Mathlib.Data.Finset.Prod
 import Mathlib.LinearAlgebra.Span.Basic
 import Mathlib.Tactic.Module
+namespace JaegerCounting
+end JaegerCounting
 
--- Credit: @menelikbaye-digitalmethod
 
 namespace JaegerPivot
 open Finset
@@ -303,17 +304,6 @@ theorem exists_balanced_mask (A : Matrix (Fin n) (Fin n) F) (S T : Finset (Fin n
 
 end JaegerPivotRank
 
-namespace JaegerCounting
-open Finset
-
-
-
-
-
-
-
-end JaegerCounting
-
 open Module
 open scoped BigOperators
 
@@ -323,100 +313,18 @@ variable {F V W : Type*} [Field F] [Fintype F]
   [AddCommGroup V] [Module F V] [FiniteDimensional F V]
   [AddCommGroup W] [Module F W] [FiniteDimensional F W]
 
-
 section Coordinates
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-private noncomputable def dotDual (F : Type*) [Field F] (ι : Type*)
-    [Fintype ι] [DecidableEq ι] : (ι → F) ≃ₗ[F] Module.Dual F (ι → F) :=
-  (Pi.basisFun F ι).toDualEquiv
-
-private theorem dotDual_apply (x y : ι → F) : dotDual F ι x y = dotProduct x y := by
-  let b := Pi.basisFun F ι
-  let f : Module.Dual F (ι → F) :=
-    { toFun := fun z => dotProduct x z
-      map_add' := fun v w => by simp [dotProduct, mul_add, Finset.sum_add_distrib]
-      map_smul' := fun r v => by
-        simp only [dotProduct, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-        apply Finset.sum_congr rfl
-        intro i _
-        exact mul_left_comm (x i) r (v i) }
-  have h : b.toDual x = f := by
-    apply b.ext
-    intro i
-    rw [Basis.toDual_apply_left]
-    simp only [b, Pi.basisFun_apply, Pi.basisFun_repr]
-    change x i = dotProduct x (Pi.single i (1 : F))
-    rw [dotProduct_single_one]
-  change b.toDualEquiv x y = _
-  rw [Basis.toDualEquiv_apply, h]
-  rfl
 
 private def projection (C : Submodule F (ι → F)) (s : Finset ι) : C →ₗ[F] (s → F) where
   toFun x i := x.val i
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private def extendZero (s : Finset ι) (x : s → F) (i : ι) : F :=
-  if hi : i ∈ s then x ⟨i, hi⟩ else 0
-
-private theorem dotProduct_extendZero (s : Finset ι) (x : s → F) (y : ι → F) :
-    dotProduct (extendZero s x) y = dotProduct x (fun i : s => y i) := by
-  classical
-  unfold dotProduct
-  calc
-    _ = ∑ i ∈ s, extendZero s x i * y i := by
-      symm
-      apply Finset.sum_subset (Finset.subset_univ _)
-      intro i _ hi
-      simp [extendZero, hi]
-    _ = ∑ i : s, extendZero s x i * y i := (Finset.sum_coe_sort _ _).symm
-    _ = _ := by
-      apply Finset.sum_congr rfl
-      intro i _
-      simp [extendZero, i.property]
-
-private theorem extendZero_restrict (s : Finset ι) (y : ι → F)
-    (h : ∀ i ∉ s, y i = 0) : extendZero s (fun i : s => y i) = y := by
-  funext i
-  by_cases hi : i ∈ s
-  · simp [extendZero, hi]
-  · simp [extendZero, hi, h i hi]
-
-
-private noncomputable def supportedDualEquiv (C : Submodule F (ι → F)) (s : Finset ι) :
-    ↥(projection C s).dualMap.ker ≃
-      {y : ι → F // (∀ i ∉ s, y i = 0) ∧ ∀ x : C, dotProduct y x.val = 0} where
-  toFun z := ⟨extendZero s ((dotDual F s).symm z.val), by
-    refine ⟨fun i hi => by simp [extendZero, hi], ?_⟩
-    intro x
-    rw [dotProduct_extendZero, ← dotDual_apply, LinearEquiv.apply_symm_apply]
-    exact DFunLike.congr_fun (LinearMap.mem_ker.mp z.property) x⟩
-  invFun y := ⟨dotDual F s (fun i : s => y.val i), LinearMap.mem_ker.mpr (by
-    ext x
-    change dotDual F s (fun i : s => y.val i) (fun i : s => x.val i) = 0
-    rw [dotDual_apply, ← dotProduct_extendZero, extendZero_restrict s _ y.property.1]
-    exact y.property.2 x)⟩
-  left_inv z := by
-    apply Subtype.ext
-    apply (dotDual F s).symm.injective
-    rw [LinearEquiv.symm_apply_apply]
-    funext i
-    simp [extendZero, i.property]
-  right_inv y := by
-    apply Subtype.ext
-    change extendZero s ((dotDual F s).symm (dotDual F s (fun i : s => y.val i))) = y.val
-    rw [LinearEquiv.symm_apply_apply, extendZero_restrict s _ y.property.1]
-
-
-
 end Coordinates
 
 end JaegerMoment
-
-
-
 
 open scoped BigOperators
 open Finset
@@ -426,33 +334,20 @@ namespace JaegerMoment
 variable {I J X Y : Type*} [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
   [Fintype X] [Fintype Y]
 
-
-
-
-
-
 end JaegerMoment
-
 
 namespace JaegerMoment
 
 open Finset Module
 open scoped BigOperators
 
-
 variable {F I J : Type*} [Field F] [Fintype F] [DecidableEq F]
   [Fintype I] [DecidableEq I] [Fintype J] [DecidableEq J]
-
 
 def supportPositions {K : Type*} [Fintype K] (v : K → F) : Finset K :=
   univ.filter fun i => v i ≠ 0
 
-
-
-
-
 end JaegerMoment
-
 
 namespace JaegerMoment
 
@@ -468,12 +363,7 @@ def blockWeights (v : I ⊕ J → F) : ℕ × ℕ :=
 def weightTable {X : Type*} [Fintype X] (words : X → I ⊕ J → F) (w : ℕ × ℕ) : ℕ :=
   (univ.filter fun x => blockWeights (words x) = w).card
 
-
-
-
-
 end JaegerMoment
-
 
 namespace JaegerMoment
 
@@ -488,100 +378,6 @@ def graphWord (A : Matrix J I F) (x : I → F) : I ⊕ J → F :=
 
 def dualWord (A : Matrix J I F) (y : J → F) : I ⊕ J → F :=
   Sum.elim (-(vecMul y A)) y
-
-
-
-
-
-
-
-end JaegerMoment
-
-
-namespace JaegerMoment
-
-open Finset
-open scoped BigOperators
-
-variable {F I : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype I] [DecidableEq I]
-
-
-
-
-variable {J : Type*} [Fintype J] [DecidableEq J]
-
-
-end JaegerMoment
-
-
-
-namespace JaegerMoment
-
-open Finset Matrix
-open scoped BigOperators
-
-variable {F I : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype I] [DecidableEq I]
-
-
-
-
-
-
-end JaegerMoment
-
-
-
-
-namespace JaegerMoment
-
-open Finset Matrix
-open scoped BigOperators
-
-variable {F I : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype I] [DecidableEq I]
-
-
-
-end JaegerMoment
-
-
-
-
-namespace JaegerMoment
-
-open Finset Matrix
-open scoped BigOperators
-
-variable {F I : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype I] [DecidableEq I]
-
-
-
-
-end JaegerMoment
-
-
-
-
-namespace JaegerMoment
-
-open Finset Matrix
-open scoped BigOperators
-
-variable {F I : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype I] [DecidableEq I]
-
-
-
-
-
-end JaegerMoment
-
-
-
-namespace JaegerMoment
-
-open Finset
-
-variable {F I : Type*} [Field F] [Fintype F] [Fintype I] [DecidableEq I] [DecidableEq F]
-
 
 end JaegerMoment
 
@@ -1006,11 +802,6 @@ abbrev Witness {n} (A : Mat n) :=
   ∃ x y, (∀ k, x k ≠ 0) ∧ (∀ k, y k ≠ 0) ∧ A.mulVec x = y
 abbrev Good (n : ℕ) := ∀ A : Mat n, IsUnit A.det → Witness A
 
-
-
-
-
-
 end JaegerMatrix
 
 namespace JaegerRectangle
@@ -1363,12 +1154,6 @@ theorem transfer_rectangle {n : ℕ} (A B : Matrix (Fin n) (Fin n) F) (hAB : A*B
     (sub_eq_zero.mp (show D x = 0 from u.property.1)) hx hy
 
 end JaegerRectangle
-
-namespace JaegerMatrix
-open JaegerCounting JaegerMoment Finset Matrix
-
-
-end JaegerMatrix
 
 namespace JaegerPivotRank
 open JaegerPivot
