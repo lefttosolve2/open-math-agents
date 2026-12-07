@@ -125,7 +125,8 @@ def H1 : Prop := ∀ p : ℕ, p.Prime → 5 ≤ p → p ≤ 110419 →
   ∃ k d : ℕ, 1 < k ∧ weight k < p ∧ (p-weight k).Prime ∧
     (d = p ∨ (0 < d ∧ 3*d ≤ p ∧ (p-weight k)*k < d*(p-d))) ∧
     ∀ b : ℕ, 1 < b → b ≤ (p-weight k)*k / max 2 (p-d) →
-      (p-weight b).Prime → (p-weight b)*b ≤ (p-weight k)*k → rank p b ≤ 22
+      (p-weight b).Prime → (∀ q ∈ b.primeFactors, q ≤ p-weight b) →
+      (p-weight b)*b ≤ (p-weight k)*k → rank p b ≤ 22
 
 /-- Large inputs: scan cofactors in increasing order until a prime translate.
 Only this first hit and the primes in its short interval need be tested. -/
@@ -154,7 +155,13 @@ theorem main : H1 → H2 → type_of% @OMA.S_oeis_a293652.main := by
       calc b * max 2 (p-d) ≤ r*b := by simpa [Nat.mul_comm] using Nat.mul_le_mul_left b hbound
            _ = m := hmul.symm
            _ ≤ v := hv
-    have := hlocal b hb hdiv (he ▸ hr) (by rw [he]; exact hmul ▸ hv)
+    have hmax : ∀ q ∈ b.primeFactors, q ≤ p-weight b := by
+      rw [he]
+      intro q hq'
+      have hdvd : b ∣ m := hmul ▸ dvd_mul_left b _
+      have hgt := hm.1.1
+      exact Finset.le_sup (f := id) (Nat.primeFactors_mono hdvd (by omega) hq')
+    have := hlocal b hb hdiv (he ▸ hr) hmax (by rw [he]; exact hmul ▸ hv)
     omega
   · obtain ⟨k,hk,_,hsq,hw,hq,hfirst,hgood⟩ := large p hp (by omega) hcap
     have hv := hm.2 (candidate hq hk (by omega : p-weight k + weight k = p))
