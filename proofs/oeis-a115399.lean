@@ -1,88 +1,4 @@
 import OMAStatements.S_oeis_a115399
-import Mathlib
-
-/-!
-Proof of Mathar's recurrence for A115399.
-
-The defining sum is the coefficient formula of the composition G = c(u) of the Catalan generating
-function c with u = X^3 - X^2 (the signs of the entry correspond to this u). From c = 1 + X c^2 we get
-G = 1 + u G^2, so H = u G satisfies H^2 = H - u. For a power series with such a quadratic equation,
-differentiating and eliminating H^2 gives a first-order linear differential equation, hence a linear
-recurrence for the coefficients of H (theorem rec_of_quadratic); written in terms of
-a(n) it is the stated recurrence up to sign.
--/
-
-namespace OMA.QC
-
-
-open PowerSeries Finset
-
-/-- If the generating function G of `a` satisfies G^2 = L G - R with L = 1 + l1 X + l2 X^2 and
-R = r1 X + r2 X^2 + r3 X^3 + r4 X^4, then `a` satisfies a linear recurrence of order four with
-linear coefficients. -/
-theorem rec_of_quadratic (a : ℕ → ℤ) (l1 l2 r1 r2 r3 r4 : ℤ)
-    (hE : (PowerSeries.mk a) ^ 2 = (1 + C l1 * X + C l2 * X ^ 2) * PowerSeries.mk a
-      - (C r1 * X + C r2 * X ^ 2 + C r3 * X ^ 3 + C r4 * X ^ 4)) (N : ℕ) :
-    ((N : ℤ) + 6) * a (N + 6) + (l1 - 2 * r1) * (2 * (N : ℤ) + 9) * a (N + 5)
-      + (l1 ^ 2 + 2 * l2 - 4 * r2) * ((N : ℤ) + 3) * a (N + 4)
-      + (l1 * l2 - 2 * r3) * (2 * (N : ℤ) + 3) * a (N + 3)
-      + (l2 ^ 2 - 4 * r4) * (N : ℤ) * a (N + 2) = 0 := by
-  set G : PowerSeries ℤ := PowerSeries.mk a with hG
-  set G' : PowerSeries ℤ := derivative ℤ G with hG'
-  have hD : 2 * G * G' = (C l1 + 2 * C l2 * X) * G + (1 + C l1 * X + C l2 * X ^ 2) * G'
-      - (C r1 + 2 * C r2 * X + 3 * C r3 * X ^ 2 + 4 * C r4 * X ^ 3) := by
-    have h := congrArg (derivative ℤ) hE
-    simp only [map_add, map_sub, Derivation.leibniz, Derivation.leibniz_pow, derivative_C,
-      derivative_X, smul_eq_mul, nsmul_eq_mul, Derivation.map_one_eq_zero] at h
-    simp only [← hG'] at h
-    push_cast at h
-    linear_combination h
-  have hODE : G' + C (2 * l1 - 4 * r1) * (X * G') + C (l1 ^ 2 + 2 * l2 - 4 * r2) * (X ^ 2 * G')
-      + C (2 * l1 * l2 - 4 * r3) * (X ^ 3 * G') + C (l2 ^ 2 - 4 * r4) * (X ^ 4 * G')
-      - (C (l1 - 2 * r1) * G + C (l1 ^ 2 + 2 * l2 - 4 * r2) * (X * G)
-        + C (3 * l1 * l2 - 6 * r3) * (X ^ 2 * G) + C (2 * l2 ^ 2 - 8 * r4) * (X ^ 3 * G))
-      - (C r1 + C (2 * r2 - l1 * r1) * X + C (3 * r3 - 3 * l2 * r1) * X ^ 2
-        + C (l1 * r3 - 2 * l2 * r2 + 4 * r4) * X ^ 3 + C (2 * l1 * r4 - l2 * r3) * X ^ 4) = 0 := by
-    simp only [map_add, map_sub, map_mul, map_pow, map_ofNat]
-    linear_combination (2 * (C l1 + 2 * C l2 * X) - 4 * G') * hE
-      - ((1 + C l1 * X + C l2 * X ^ 2) - 2 * G) * hD
-  have h := congrArg (coeff (N + 5)) hODE
-  have d0 : coeff (N + 5) G' = a (N + 6) * ((N : ℤ) + 6) := by
-    rw [hG', coeff_derivative, hG, coeff_mk]; push_cast; ring
-  have d1 : coeff (N + 5) (X * G') = a (N + 5) * ((N : ℤ) + 5) := by
-    rw [coeff_succ_X_mul, hG', coeff_derivative, hG, coeff_mk]; push_cast; ring
-  have d2 : coeff (N + 5) (X ^ 2 * G') = a (N + 4) * ((N : ℤ) + 4) := by
-    rw [show N + 5 = N + 3 + 2 from rfl, coeff_X_pow_mul, hG', coeff_derivative, hG, coeff_mk]
-    push_cast; ring
-  have d3 : coeff (N + 5) (X ^ 3 * G') = a (N + 3) * ((N : ℤ) + 3) := by
-    rw [show N + 5 = N + 2 + 3 from rfl, coeff_X_pow_mul, hG', coeff_derivative, hG, coeff_mk]
-    push_cast; ring
-  have d4 : coeff (N + 5) (X ^ 4 * G') = a (N + 2) * ((N : ℤ) + 2) := by
-    rw [show N + 5 = N + 1 + 4 from rfl, coeff_X_pow_mul, hG', coeff_derivative, hG, coeff_mk]
-    push_cast; ring
-  have g0 : coeff (N + 5) G = a (N + 5) := by rw [hG, coeff_mk]
-  have g1 : coeff (N + 5) (X * G) = a (N + 4) := by rw [coeff_succ_X_mul, hG, coeff_mk]
-  have g2 : coeff (N + 5) (X ^ 2 * G) = a (N + 3) := by
-    rw [show N + 5 = N + 3 + 2 from rfl, coeff_X_pow_mul, hG, coeff_mk]
-  have g3 : coeff (N + 5) (X ^ 3 * G) = a (N + 2) := by
-    rw [show N + 5 = N + 2 + 3 from rfl, coeff_X_pow_mul, hG, coeff_mk]
-  have s0 : coeff (N + 5) (C r1 : PowerSeries ℤ) = 0 := by
-    rw [coeff_C, if_neg (by omega)]
-  have s1 : coeff (N + 5) (C (2 * r2 - l1 * r1) * X : PowerSeries ℤ) = 0 := by
-    rw [coeff_C_mul, coeff_X, if_neg (by omega), mul_zero]
-  have s2 : coeff (N + 5) (C (3 * r3 - 3 * l2 * r1) * X ^ 2 : PowerSeries ℤ) = 0 := by
-    rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero]
-  have s3 : coeff (N + 5) (C (l1 * r3 - 2 * l2 * r2 + 4 * r4) * X ^ 3 : PowerSeries ℤ) = 0 := by
-    rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero]
-  have s4 : coeff (N + 5) (C (2 * l1 * r4 - l2 * r3) * X ^ 4 : PowerSeries ℤ) = 0 := by
-    rw [coeff_C_mul, coeff_X_pow, if_neg (by omega), mul_zero]
-  simp only [LinearMap.map_add, LinearMap.map_sub, coeff_C_mul, d0, d1, d2, d3, d4, g0, g1, g2, g3,
-    s0, s1, s2, s3, s4, LinearMap.map_zero] at h
-  linear_combination h
-
-
-end OMA.QC
-
 namespace OMA.P399
 
 open PowerSeries
@@ -160,46 +76,40 @@ lemma coeff_G (n : ℕ) : coeff n G = OMA.S_oeis_a115399.a n := by
 /-- H = u G satisfies H^2 = H - u. -/
 noncomputable def H : PowerSeries ℤ := u * G
 
-lemma hH : (PowerSeries.mk fun n => coeff n H) ^ 2
-    = (1 + C 0 * X + C 0 * X ^ 2) * (PowerSeries.mk fun n => coeff n H)
-      - (C 0 * X + C (-1) * X ^ 2 + C 1 * X ^ 3 + C 0 * X ^ 4) := by
-  have hmk : (PowerSeries.mk fun n => coeff n H) = H := by
-    ext n
-    simp
-  rw [hmk]
-  simp only [map_neg, map_one, map_zero]
-  have h := hG
-  unfold H u at *
-  linear_combination (-(X ^ 3 - X ^ 2)) * h
+open OMA.S_oeis_a115399
 
-lemma coeff_H (m : ℕ) : coeff (m + 3) H = OMA.S_oeis_a115399.a m - OMA.S_oeis_a115399.a (m + 1) := by
-  have e : H = X ^ 3 * G - X ^ 2 * G := by
-    unfold H u
-    ring
-  rw [e, LinearMap.map_sub, coeff_X_pow_mul, show m + 3 = m + 1 + 2 from rfl, coeff_X_pow_mul,
+lemma coeff_H (m : ℕ) : coeff (m + 3) H = a m - a (m + 1) := by
+  rw [H, u, sub_mul, map_sub, coeff_X_pow_mul G 3 m, coeff_X_pow_mul G 2 (m + 1),
     coeff_G, coeff_G]
 
-lemma three (N : ℕ) :
-    ((N : ℤ) + 6) * (OMA.S_oeis_a115399.a (N + 3) - OMA.S_oeis_a115399.a (N + 4))
-      + 4 * ((N : ℤ) + 3) * (OMA.S_oeis_a115399.a (N + 1) - OMA.S_oeis_a115399.a (N + 2))
-      - 2 * (2 * (N : ℤ) + 3) * (OMA.S_oeis_a115399.a N - OMA.S_oeis_a115399.a (N + 1)) = 0 := by
-  have h := OMA.QC.rec_of_quadratic (fun n => coeff n H) 0 0 0 (-1) 1 0 hH N
-  have c6 : coeff (N + 6) H = OMA.S_oeis_a115399.a (N + 3) - OMA.S_oeis_a115399.a (N + 4) := coeff_H (N + 3)
-  have c4 : coeff (N + 4) H = OMA.S_oeis_a115399.a (N + 1) - OMA.S_oeis_a115399.a (N + 2) := coeff_H (N + 1)
-  have c3 : coeff (N + 3) H = OMA.S_oeis_a115399.a N - OMA.S_oeis_a115399.a (N + 1) := coeff_H N
-  simp only [c6, c4, c3] at h
-  linear_combination h
+/-- Differentiate H² = H - u, then eliminate H² to get a linear equation. -/
+lemma ode :
+    let d := derivative ℤ H
+    d + 4 • (X ^ 2 * d) - 4 • (X ^ 3 * d) + 6 • (X ^ 2 * H) - 4 • (X * H)
+      = 3 • X ^ 2 - 2 • X := by
+  have e : H ^ 2 = H - (X ^ 3 - X ^ 2) := by
+    change (u * G) ^ 2 = u * G - u
+    linear_combination -u * hG
+  have h := congrArg (derivative ℤ) e
+  simp only [map_sub, Derivation.leibniz_pow, derivative_X, smul_eq_mul, nsmul_eq_mul] at h
+  simp only [nsmul_eq_mul]
+  linear_combination (2 * H - 1) * h - 4 * derivative ℤ H * e
 
 end OMA.P399
+
+open OMA.P399 PowerSeries
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a115399.main := by
   intro n hn
   obtain ⟨N, rfl⟩ : ∃ N, n = N + 4 := ⟨n - 4, by omega⟩
-  have h := OMA.P399.three N
-  have e1 : N + 4 - 1 = N + 3 := by omega
-  have e2 : N + 4 - 2 = N + 2 := by omega
-  have e3 : N + 4 - 3 = N + 1 := by omega
-  have e4 : N + 4 - 4 = N := by omega
-  rw [e1, e2, e3, e4]
-  push_cast
-  linear_combination (-1 : ℤ) * h
+  have h := congrArg (coeff (N + 5)) ode
+  simp only [map_add, map_sub, map_nsmul, coeff_X_pow_mul (derivative ℤ H) 2 (N + 3),
+    coeff_X_pow_mul (derivative ℤ H) 3 (N + 2), coeff_X_pow_mul H 2 (N + 3),
+    coeff_succ_X_mul (N + 4), coeff_X_pow, coeff_X, if_neg (show N + 5 ≠ 2 by omega),
+    if_neg (show N + 5 ≠ 1 by omega), coeff_derivative, coeff_H (N + 3), coeff_H (N + 1),
+    coeff_H N] at h
+  rw [show N + 4 - 1 = N + 3 by omega, show N + 4 - 2 = N + 2 by omega,
+    show N + 4 - 3 = N + 1 by omega, Nat.add_sub_cancel]
+  simp only [nsmul_eq_mul] at h
+  push_cast at *
+  linear_combination -h

@@ -4,9 +4,6 @@ namespace OMA.S_oeis_a266444
 
 open PowerSeries
 
-
-
-
 lemma state_succ (t : ℕ) (i : ℤ) :
     state (t + 1) i = rule (state t (i - 1)) (state t i) (state t (i + 1)) := rfl
 
@@ -14,61 +11,42 @@ lemma state_succ (t : ℕ) (i : ℤ) :
 def E : List ℤ := [-4, -3, -2, 0]
 def O : List ℤ := [-5, -3, -2, -1, 0]
 
+lemma rule_on (l c r : Bool) : rule l c r = true ↔
+    c = false ∧ r = false ∨ l = false ∧ c = true ∧ r = true := by
+  cases l <;> cases c <;> cases r <;> decide
+
 lemma s1 (i : ℤ) : state 1 i = decide (i ∉ [(-1 : ℤ), 0]) := by
-  show rule (decide (i - 1 = 0)) (decide (i = 0)) (decide (i + 1 = 0)) = _
-  rcases (by omega : i ≤ -2 ∨ (-1 ≤ i ∧ i ≤ 2) ∨ 3 ≤ i) with h | ⟨h1, h2⟩ | h
-  · rw [decide_eq_false (by omega : ¬ i - 1 = 0), decide_eq_false (by omega : ¬ i = 0),
-      decide_eq_false (by omega : ¬ i + 1 = 0), decide_eq_true (by simp; omega)]; decide
-  · interval_cases i <;> decide
-  · rw [decide_eq_false (by omega : ¬ i - 1 = 0), decide_eq_false (by omega : ¬ i = 0),
-      decide_eq_false (by omega : ¬ i + 1 = 0), decide_eq_true (by simp; omega)]; decide
+  change rule (decide (i - 1 = 0)) (decide (i = 0)) (decide (i + 1 = 0)) = _
+  rw [Bool.eq_iff_iff]
+  simp [rule_on]
+  omega
 
 lemma s2 (i : ℤ) : state 2 i = decide (i ∈ [(-1 : ℤ), 1]) := by
-  rw [state_succ, s1, s1, s1]
-  rcases (by omega : i ≤ -3 ∨ (-2 ≤ i ∧ i ≤ 3) ∨ 4 ≤ i) with h | ⟨h1, h2⟩ | h
-  · rw [decide_eq_true (by simp; omega), decide_eq_true (by simp; omega),
-      decide_eq_true (by simp; omega), decide_eq_false (by simp; omega)]; decide
-  · interval_cases i <;> decide
-  · rw [decide_eq_true (by simp; omega), decide_eq_true (by simp; omega),
-      decide_eq_true (by simp; omega), decide_eq_false (by simp; omega)]; decide
+  rw [state_succ, s1, s1, s1, Bool.eq_iff_iff]
+  simp [rule_on]
+  omega
 
 lemma s3 (i : ℤ) : state 3 i = decide (i ∉ [(-2 : ℤ), -1, 0, 1]) := by
-  rw [state_succ, s2, s2, s2]
-  rcases (by omega : i ≤ -3 ∨ (-2 ≤ i ∧ i ≤ 4) ∨ 5 ≤ i) with h | ⟨h1, h2⟩ | h
-  · rw [decide_eq_false (by simp; omega), decide_eq_false (by simp; omega),
-      decide_eq_false (by simp; omega), decide_eq_true (by simp; omega)]; decide
-  · interval_cases i <;> decide
-  · rw [decide_eq_false (by simp; omega), decide_eq_false (by simp; omega),
-      decide_eq_false (by simp; omega), decide_eq_true (by simp; omega)]; decide
+  rw [state_succ, s2, s2, s2, Bool.eq_iff_iff]
+  simp [rule_on]
+  omega
 
 lemma s4 (i : ℤ) : state 4 i = decide (i - 2 ∈ E) := by
-  rw [state_succ, s3, s3, s3]
-  rcases (by omega : i ≤ -4 ∨ (-3 ≤ i ∧ i ≤ 4) ∨ 5 ≤ i) with h | ⟨h1, h2⟩ | h
-  · rw [decide_eq_true (by simp; omega), decide_eq_true (by simp; omega),
-      decide_eq_true (by simp; omega), decide_eq_false (by simp [E]; omega)]; decide
-  · interval_cases i <;> decide
-  · rw [decide_eq_true (by simp; omega), decide_eq_true (by simp; omega),
-      decide_eq_true (by simp; omega), decide_eq_false (by simp [E]; omega)]; decide
+  rw [state_succ, s3, s3, s3, Bool.eq_iff_iff]
+  simp [rule_on, E]
+  omega
 
-/-- Even stage to the next odd stage, relative position e. -/
 lemma stepEO (e : ℤ) :
     rule (decide (e - 1 ∈ E)) (decide (e ∈ E)) (decide (e + 1 ∈ E)) = decide (e ∉ O) := by
-  rcases (by omega : e ≤ -7 ∨ (-6 ≤ e ∧ e ≤ 2) ∨ 3 ≤ e) with h | ⟨h1, h2⟩ | h
-  · rw [decide_eq_false (by simp [E]; omega), decide_eq_false (by simp [E]; omega),
-      decide_eq_false (by simp [E]; omega), decide_eq_true (by simp [O]; omega)]; decide
-  · interval_cases e <;> decide
-  · rw [decide_eq_false (by simp [E]; omega), decide_eq_false (by simp [E]; omega),
-      decide_eq_false (by simp [E]; omega), decide_eq_true (by simp [O]; omega)]; decide
+  rw [Bool.eq_iff_iff]
+  simp [rule_on, E, O]
+  omega
 
-/-- Odd stage to the next even stage, relative position e (the frame moves by one). -/
 lemma stepOE (e : ℤ) :
     rule (decide (e - 1 ∉ O)) (decide (e ∉ O)) (decide (e + 1 ∉ O)) = decide (e - 1 ∈ E) := by
-  rcases (by omega : e ≤ -8 ∨ (-7 ≤ e ∧ e ≤ 3) ∨ 4 ≤ e) with h | ⟨h1, h2⟩ | h
-  · rw [decide_eq_true (by simp [O]; omega), decide_eq_true (by simp [O]; omega),
-      decide_eq_true (by simp [O]; omega), decide_eq_false (by simp [E]; omega)]; decide
-  · interval_cases e <;> decide
-  · rw [decide_eq_true (by simp [O]; omega), decide_eq_true (by simp [O]; omega),
-      decide_eq_true (by simp [O]; omega), decide_eq_false (by simp [E]; omega)]; decide
+  rw [Bool.eq_iff_iff]
+  simp [rule_on, E, O]
+  omega
 
 lemma odd_of_even (s : ℕ) (h : ∀ i, state (2 * s) i = decide (i - s ∈ E)) :
     ∀ i, state (2 * s + 1) i = decide (i - s ∉ O) := by
@@ -174,15 +152,8 @@ theorem gf : PowerSeries.mk (fun n => (a n : ℚ)) =
       ring
   rw [← key, mul_assoc, PowerSeries.mul_inv_cancel _ hden, mul_one]
 
-/-- All three of Barker's conjectures. -/
-theorem conjecture :
-    (∀ n : ℕ, 11 < n → (a n : ℚ) = (1 - (-1) ^ n) / 2) ∧
-    (∀ n : ℕ, 13 < n → a n = a (n - 2)) ∧
-    PowerSeries.mk (fun n => (a n : ℚ)) =
-      (1 - X ^ 2 + X ^ 4 + X ^ 9 - X ^ 10 - X ^ 11 + X ^ 13) * ((1 - X) * (1 + X))⁻¹ :=
-  ⟨closed_form, recurrence, gf⟩
-
 end OMA.S_oeis_a266444
 
+open OMA.S_oeis_a266444 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a266444.main :=
-  OMA.S_oeis_a266444.conjecture
+  ⟨closed_form, recurrence, gf⟩
