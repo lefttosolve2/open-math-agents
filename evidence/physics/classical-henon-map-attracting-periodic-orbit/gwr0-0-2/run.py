@@ -174,7 +174,7 @@ def contract_word_gs(words, iters):
     mid=L//2+1
     return words, lo[:,mid], hi[:,mid]
 
-MARGIN = 1e-9
+MARGIN = 1e-8
 
 def _imul(al, ah, bl, bh):
     """Interval product with outward rounding (arrays)."""
@@ -329,12 +329,11 @@ def contract_word_gs(words, iters):
     mid=L//2+1
     return words, lo[:,mid], hi[:,mid]
 
-MARGIN=1e-9
+MARGIN = 1e-8
+NSTEPS = 2
 
-MARGIN = 1e-9
 
-
-def krawczyk_step(lo, hi, signs, chunk=8000, nsteps=2, margin=MARGIN):
+def krawczyk_step(lo, hi, signs, chunk=8000, nsteps=6, margin=MARGIN):
     M,p = lo.shape
     if M==0: return lo,hi,signs
     out_lo=[]; out_hi=[]; out_s=[]
@@ -356,24 +355,27 @@ def krawczyk_step(lo, hi, signs, chunk=8000, nsteps=2, margin=MARGIN):
             out_lo.append(cl[~good]); out_hi.append(ch[~good]); out_s.append(cs[~good])
             cl=cl[good]; ch=ch[good]; cs=cs[good]; m=m[good]; r=r[good]; C=C[good]; n=len(cl)
             if n==0: continue
-        absC=np.abs(C); Cpos=np.maximum(C,0.0); Cneg=np.minimum(C,0.0)
+        absC=np.abs(C)
+        m0=m.copy()
         for _ in range(nsteps):
             m=0.5*(cl+ch)
             r=np.maximum(np.nextafter(m-cl,INF), np.nextafter(ch-m,INF)); r=np.maximum(r,0.0)
             Fm=m[:,ip]+AFL*m*m-BFL*m[:,im]-1.0
-            CF=np.einsum('nij,nj->ni',C,Fm)
-            absCF=np.einsum('nij,nj->ni',absC,np.abs(Fm))
             w=A_HI*r*r
-            maxsum=np.einsum('nij,nj->ni',Cpos,w)
-            minsum=np.einsum('nij,nj->ni',Cneg,w)
-            err=margin+2e-15*(p+2.0)*(absCF+np.einsum('nij,nj->ni',absC,w))
+            v3=np.nextafter(np.nextafter(TWOA_HI*np.abs(m-m0),INF)*r,INF)
+            T1=np.matmul(C,np.stack([Fm,w],-1))
+            T2=np.matmul(absC,np.stack([np.abs(Fm),w,v3],-1))
+            CF=T1[:,:,0]; Cw=T1[:,:,1]
+            Aw=T2[:,:,1]; q=T2[:,:,2]
+            maxsum=0.5*(Aw+Cw); minsum=0.5*(Cw-Aw)
+            err=margin+q+4e-15*(p+2.0)*(T2[:,:,0]+Aw+q)
             Klo=-CF-np.maximum(maxsum,minsum)-err
             Khi=-CF-np.minimum(maxsum,minsum)+err
             nlo=np.maximum(Klo,-r); nhi=np.minimum(Khi,r)
             alive=np.all(nlo<=nhi,axis=1)
             if not alive.all():
                 cl=cl[alive]; ch=ch[alive]; cs=cs[alive]; nlo=nlo[alive]; nhi=nhi[alive]
-                C=C[alive]; absC=absC[alive]; Cpos=Cpos[alive]; Cneg=Cneg[alive]; m=m[alive]; r=r[alive]
+                C=C[alive]; absC=absC[alive]; m=m[alive]; r=r[alive]; m0=m0[alive]
                 if len(cl)==0: break
             cl=np.maximum(cl, m+nlo); ch=np.minimum(ch, m+nhi)
         if len(cl):
@@ -476,10 +478,9 @@ def resolve(signs, lo, hi, bound_hi, maxdepth=45, it0=3, itd=4, nkraw=2, usekraw
         signs=signs[keep]; lo=lo[keep]; hi=hi[keep]
         if not len(signs): return True,nodes
         if usekraw:
-            for _ in range(nkraw):
-                lo,hi,signs=krawczyk_step(lo,hi,signs,nsteps=nkraw)
-                if lo.shape[0]==0:
-                    return True,nodes
+            lo,hi,signs=krawczyk_step(lo,hi,signs,nsteps=NSTEPS)
+            if lo.shape[0]==0:
+                return True,nodes
             # trace again after Krawczyk
             ex=trace_excludes(signs,lo,hi,bound_hi)
             keep=~ex
