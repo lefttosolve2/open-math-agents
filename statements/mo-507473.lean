@@ -38,28 +38,34 @@ def unitaryConjSetoid (n k : ℕ) : Setoid (A_nk n k) where
   iseqv :=
     { refl := fun x => ⟨1, fun i => by simp⟩
       symm := fun {x y} ⟨u, hu⟩ =>
-        ⟨star u, fun i =>
+        ⟨star u, by
+          intro i
+          have h₁ := hu i
+          have h₂ : (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.1
+          have h₃ : (u : Matrix (Fin n) (Fin n) ℂ) * (star u : Matrix (Fin n) (Fin n) ℂ) = 1 := u.2.2
           calc
             x.1 i = 1 * x.1 i * 1 := by simp
+            _ = ((star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ)) * x.1 i *
+                  ((star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ)) := by
+              rw [← h₂, ← h₃]
+              <;> simp [mul_assoc]
             _ = (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) * x.1 i *
                   (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) := by
-              have h1 : (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) = 1 := by
-                rw [← u.2.1]
-                <;> simp [Matrix.mul_assoc]
-              rw [h1]
-              <;> simp [mul_assoc, mul_one, one_mul]
-            _ = (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) * x.1 i *
-                  (star u : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) := by rfl
-            _ = (star u : Matrix (Fin n) (Fin n) ℂ) * ((u : Matrix (Fin n) (Fin n) ℂ) * x.1 i *
-                  star (u : Matrix (Fin n) (Fin n) ℂ)) * (u : Matrix (Fin n) (Fin n) ℂ) := by
               simp [mul_assoc]
+            _ = (star u : Matrix (Fin n) (Fin n) ℂ) *
+                  ((u : Matrix (Fin n) (Fin n) ℂ) * x.1 i * star (u : Matrix (Fin n) (Fin n) ℂ)) *
+                  (u : Matrix (Fin n) (Fin n) ℂ) := by
+              simp [mul_assoc, Matrix.mul_assoc]
               <;>
               (try simp_all [Matrix.mul_assoc]) <;>
               (try ring_nf) <;>
               (try simp_all [Matrix.mul_assoc]) <;>
               (try aesop)
         trans := fun {x y z} ⟨u, hu⟩ ⟨v, hv⟩ =>
-          ⟨v * u, fun i =>
+          ⟨v * u, by
+            intro i
+            have h₁ := hu i
+            have h₂ := hv i
             calc
               (v * u : Matrix.unitaryGroup (Fin n) ℂ) * x.1 i * star (v * u : Matrix.unitaryGroup (Fin n) ℂ) =
                   (v : Matrix (Fin n) (Fin n) ℂ) * (u : Matrix (Fin n) (Fin n) ℂ) * x.1 i *
