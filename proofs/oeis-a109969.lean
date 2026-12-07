@@ -1,4 +1,5 @@
 import OMAStatements.S_oeis_a109969
+open Finset
 
 namespace RepdigitBounds
 
@@ -22,11 +23,11 @@ lemma noPartitions (slots : ℕ) (digits : Finset ℕ) (cap total : ℕ)
   | succ slots ih =>
     have ht : total ≠ 0 := by omega
     simp only [countParts, if_neg ht]
-    apply Finset.sum_eq_zero
+    apply sum_eq_zero
     intro d hd
-    apply Finset.sum_eq_zero
+    apply sum_eq_zero
     intro j hj
-    have hv := (Finset.mem_filter.mp hj).2
+    have hv := (mem_filter.1 hj).2
     have hcap : repdigit d (j + 1) ≤ cap := le_trans hv (min_le_left _ _)
     have hmul := Nat.mul_le_mul_left (slots + 1) hcap
     rw [Nat.succ_mul] at hmul
@@ -40,12 +41,12 @@ lemma digitContribution {slots d cap total : ℕ} {digits : Finset ℕ}
       countParts slots (digits.erase d) (repdigit d (j + 1)) (total - repdigit d (j + 1))) ≤
       9 ^ slots := by
   let usable := (lengths d cap total).filter fun j => total ≤ 9 * repdigit d (j + 1)
-  have unique : usable.card ≤ 1 := Finset.card_le_one.mpr (by
+  have unique : usable.card ≤ 1 := card_le_one.2 (by
     intro i hi j hj
-    have hi' := Finset.mem_filter.mp hi
-    have hj' := Finset.mem_filter.mp hj
-    have hic := le_trans (Finset.mem_filter.mp hi'.1).2 (min_le_right _ _)
-    have hjc := le_trans (Finset.mem_filter.mp hj'.1).2 (min_le_right _ _)
+    have hi' := mem_filter.1 hi
+    have hj' := mem_filter.1 hj
+    have hic := le_trans (mem_filter.1 hi'.1).2 (min_le_right _ _)
+    have hjc := le_trans (mem_filter.1 hj'.1).2 (min_le_right _ _)
     rcases lt_trichotomy i j with h | h | h
     · have hs := separated hd h
       omega
@@ -56,16 +57,16 @@ lemma digitContribution {slots d cap total : ℕ} {digits : Finset ℕ}
     (repdigit d (j + 1)) (total - repdigit d (j + 1))
   change ∑ j ∈ lengths d cap total, f j ≤ _
   have restrictSum : ∑ j ∈ usable, f j = ∑ j ∈ lengths d cap total, f j := by
-    apply Finset.sum_subset (Finset.filter_subset _ _)
+    apply sum_subset (filter_subset _ _)
     intro j hj hnot
-    have hlarge : ¬ total ≤ 9 * repdigit d (j + 1) := fun h => hnot (Finset.mem_filter.mpr ⟨hj, h⟩)
+    have hlarge : ¬ total ≤ 9 * repdigit d (j + 1) := fun h => hnot (mem_filter.2 ⟨hj, h⟩)
     have hmul := Nat.mul_le_mul_right (repdigit d (j + 1)) hk
     rw [Nat.succ_mul] at hmul
     exact noPartitions slots _ _ _ (by omega)
   rw [← restrictSum]
   calc
     ∑ j ∈ usable, f j ≤ ∑ j ∈ usable, 9 ^ slots :=
-      Finset.sum_le_sum fun j _ => hchild (repdigit d (j + 1))
+      sum_le_sum fun j _ => hchild (repdigit d (j + 1))
     _ = usable.card * 9 ^ slots := by simp
     _ ≤ 9 ^ slots := by simpa using Nat.mul_le_mul_right (9 ^ slots) unique
 
@@ -82,21 +83,18 @@ lemma boundedCount (slots : ℕ) (digits : Finset ℕ) (cap total : ℕ)
     · simp only [countParts, if_neg ht]
       calc
         _ ≤ ∑ d ∈ digits, 9 ^ slots := by
-          apply Finset.sum_le_sum
+          apply sum_le_sum
           intro d hd
-          have hdPos : 0 < d := (Finset.mem_Icc.mp (hsub hd)).1
+          have hdPos : 0 < d := (mem_Icc.1 (hsub hd)).1
           exact digitContribution hdPos hk fun v =>
-            ih _ _ _ (by omega) ((Finset.erase_subset d digits).trans hsub)
+            ih _ _ _ (by omega) ((erase_subset d digits).trans hsub)
         _ = digits.card * 9 ^ slots := by simp
         _ ≤ 9 ^ (slots + 1) := by
           have hcard : digits.card ≤ 9 :=
-            le_trans (Finset.card_le_card hsub) (by decide : decimalDigits.card ≤ 9)
+            le_trans (card_le_card hsub) (by decide : decimalDigits.card ≤ 9)
           calc
             digits.card * 9 ^ slots ≤ 9 * 9 ^ slots := Nat.mul_le_mul_right _ hcard
             _ = 9 ^ (slots + 1) := by rw [pow_succ, Nat.mul_comm 9]
-
-lemma initialTerms : [a 1, a 2, a 3, a 4, a 5, a 6, a 7, a 8] =
-    [0, 1, 0, 1, 1, 1, 1, 2] := by decide
 
 end RepdigitBounds
 
