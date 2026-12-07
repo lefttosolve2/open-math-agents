@@ -25,7 +25,7 @@ private theorem c_rec (n : ℕ) :
     (PowerSeries.mul_invOfUnit (PowerSeries.mk (scaleInput s)) 1 (by
       rw [← PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.coeff_mk]; rfl))
   rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-      Finset.sum_range_succ'] at h
+      sum_range_succ'] at h
   simpa [scaleInput, c, intSeries] using h
 private theorem b_rec (n : ℕ) :
     (∑ i ∈ range (n+1), (s.term (i+1) : ℚ)*reciprocal s.term (n-i)) + (s.term 0:ℚ)*reciprocal s.term (n+1) = 0 := by
@@ -33,7 +33,7 @@ private theorem b_rec (n : ℕ) :
     (PowerSeries.mul_inv_cancel (primeSeries s.term) (by
       rw [← PowerSeries.coeff_zero_eq_constantCoeff]; simp [primeSeries, (s.prime 0).ne_zero]))
   rw [PowerSeries.coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk,
-      Finset.sum_range_succ'] at h
+      sum_range_succ'] at h
   simpa [reciprocal, primeSeries, (s.prime 0).ne_zero] using h
 private theorem b_zero : reciprocal s.term 0 = 1/(s.term 0:ℚ) := by
   rw [reciprocal, PowerSeries.coeff_zero_eq_constantCoeff, PowerSeries.constantCoeff_inv,
@@ -51,8 +51,8 @@ private theorem c_scale (n : ℕ) : (c s n : ℚ) = (s.term 0:ℚ)^(n+1)*recipro
       have hs : (∑ i ∈ range (n+1), (s.term (i+1):ℚ)*(s.term 0:ℚ)^i*(c s (n-i):ℚ)) =
           (s.term 0:ℚ)^(n+1)*(∑ i ∈ range (n+1), (s.term (i+1):ℚ)*reciprocal s.term (n-i)) := by
         rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i hi => ?_
-        have hi' := Finset.mem_range.mp hi
+        refine sum_congr rfl fun i hi => ?_
+        have hi' := mem_range.mp hi
         rw [IH (n-i) (by omega)]
         have hpow : (s.term 0:ℚ)^i * (s.term 0:ℚ)^(n-i+1) = (s.term 0:ℚ)^(n+1) := by rw [← pow_add]; congr 1; omega
         linear_combination (s.term (i+1) : ℚ) * reciprocal s.term (n-i) * hpow
@@ -67,7 +67,7 @@ private theorem c_mod (n : ℕ) : (c s n : ZMod (s.term 0)) ≠ 0 := by
     have h := congrArg (Int.castRingHom (ZMod (s.term 0))) (c_rec s n)
     simp only [map_add, map_sum, map_mul, map_pow, map_zero, Int.coe_castRingHom,
       Int.cast_natCast] at h
-    rw [Finset.sum_range_succ'] at h
+    rw [sum_range_succ'] at h
     simp at h
     intro hn
     rw [hn, add_zero, mul_eq_zero] at h
@@ -122,10 +122,10 @@ private theorem decay {L : ℝ}
   let C := 1+ ∑ i ∈ range (N+1), g i
   have g0 (i) : 0 ≤ g i := by dsimp [g]; positivity
   have hC (i) (hi : i≤N) : g i ≤ C := by
-    have h := Finset.single_le_sum (f := g) (fun i _ => g0 i) (Finset.mem_range.2 (by omega : i<N+1))
+    have h := single_le_sum (f := g) (fun i _ => g0 i) (mem_range.2 (by omega : i<N+1))
     dsimp [C]; linarith
   have hpos : 0 < C := by
-    dsimp [C]; linarith [Finset.sum_nonneg (s := range (N+1)) (fun i _ => g0 i)]
+    dsimp [C]; linarith [sum_nonneg (s := range (N+1)) (fun i _ => g0 i)]
   refine ⟨C,r,hpos,hr,hr',fun n => ?_⟩
   apply (div_le_iff₀ (by positivity : 0<r^n)).1
   change g n ≤ C
@@ -141,16 +141,16 @@ private def lower {R : Type*} [Zero R] (f : ℕ → R) (k : ℕ) : Matrix (Fin k
   fun i j => if j.val ≤ i.val then f (i.val-j.val) else 0
 private theorem lower_det {R : Type*} [CommRing R] (f : ℕ → R) (k : ℕ) :
     (lower f k).det = (f 0)^k := by
-  rw [Matrix.det_of_isLowerTriangular _ (by intro i j hij; change i.val < j.val at hij; exact if_neg (by omega))]
+  rw [det_of_isLowerTriangular _ (by intro i j hij; change i.val < j.val at hij; exact if_neg (by omega))]
   simp [lower]
 private theorem trunc_sum {R : Type*} [AddCommMonoid R] (k i : ℕ) (hi : i<k) (f : ℕ → R) :
     (∑ l : Fin k, if l.val ≤ i then f l.val else 0) = ∑ l ∈ range (i+1), f l := by
   rw [Fin.sum_univ_eq_sum_range (fun l => if l ≤ i then f l else 0)]
   calc
     _ = ∑ l ∈ range (i+1), if l ≤ i then f l else 0 := by
-      symm; apply Finset.sum_subset (Finset.range_mono (by omega))
-      intro l _ hl; rw [Finset.mem_range] at hl; exact if_neg (by omega)
-    _ = _ := Finset.sum_congr rfl fun l hl => if_pos (by have := Finset.mem_range.mp hl; omega)
+      symm; apply sum_subset (range_mono (by omega))
+      intro l _ hl; rw [mem_range] at hl; exact if_neg (by omega)
+    _ = _ := sum_congr rfl fun l hl => if_pos (by have := mem_range.mp hl; omega)
 private theorem b_conv (n : ℕ) :
     (∑ i ∈ range (n+1+1), reciprocal s.term i * (s.term (n+1-i) : ℚ)) = 0 := by
   have h := congrArg (PowerSeries.coeff (n+1))
@@ -171,17 +171,17 @@ private theorem transfer (k : ℕ) :
   change (∑ l ∈ range (I+1), reciprocal s.term (I-l)*(s.term (l+J+1):ℚ)) =
     -(∑ l ∈ range (J+1), reciprocal s.term (I+l+1)*(s.term (J-l):ℚ))
   have h := b_conv s (I+J)
-  rw [show I+J+1+1 = (I+1)+(J+1) by omega, Finset.sum_range_add] at h
+  rw [show I+J+1+1 = (I+1)+(J+1) by omega, sum_range_add] at h
   have hleft : (∑ l ∈ range (I+1), reciprocal s.term (I-l)*(s.term (l+J+1):ℚ)) =
       ∑ l ∈ range (I+1), reciprocal s.term l*(s.term (I+J+1-l):ℚ) := by
-    rw [← Finset.sum_range_reflect (fun l => reciprocal s.term l*(s.term (I+J+1-l):ℚ))]
-    apply Finset.sum_congr rfl; intro l hl
-    have := Finset.mem_range.mp hl
+    rw [← sum_range_reflect (fun l => reciprocal s.term l*(s.term (I+J+1-l):ℚ))]
+    apply sum_congr rfl; intro l hl
+    have := mem_range.mp hl
     simp only [Nat.add_sub_cancel]
     congr 3; omega
   have hright : (∑ l ∈ range (J+1), reciprocal s.term (I+l+1)*(s.term (J-l):ℚ)) =
       ∑ l ∈ range (J+1), reciprocal s.term (I+1+l)*(s.term (I+J+1-(I+1+l)):ℚ) := by
-    apply Finset.sum_congr rfl; intro l _
+    apply sum_congr rfl; intro l _
     rw [show I+l+1=I+1+l by omega, show I+J+1-(I+1+l)=J-l by omega]
   rw [hleft, hright]; linarith
 private theorem det_transfer (k : ℕ) :
@@ -189,7 +189,7 @@ private theorem det_transfer (k : ℕ) :
     ((s.term 0:ℚ)*(s.term 0))^k * |(hank (reciprocal s.term) k).det| := by
   have hd : (0:ℚ) < s.term 0 := by exact_mod_cast (s.prime 0).pos
   have h := congrArg (fun M : Matrix (Fin k) (Fin k) ℚ => |M.det|) (transfer s k)
-  simp only [Matrix.det_mul, Matrix.det_neg, Matrix.det_transpose, lower_det, b_zero s,
+  simp only [det_mul, det_neg, det_transpose, lower_det, b_zero s,
     abs_mul, abs_pow, abs_neg, abs_one, one_pow, one_mul, abs_of_pos hd, abs_div] at h
   rw [div_pow, one_pow, div_mul_eq_mul_div, one_mul] at h
   have hg := (div_eq_iff (by positivity)).1 h
@@ -199,10 +199,10 @@ private theorem det_transfer (k : ℕ) :
 
 private theorem exponent_sum {k : ℕ} (σ : Equiv.Perm (Fin k)) :
     ∑ i : Fin k, ((σ i).val+i.val+1) = k*k := by
-  simp only [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
+  simp only [sum_add_distrib, sum_const, card_univ,
     Fintype.card_fin, smul_eq_mul, mul_one]
   rw [Equiv.sum_comp σ (fun i : Fin k => i.val), Fin.sum_univ_eq_sum_range (fun n => n)]
-  have h := Finset.sum_range_id_mul_two k
+  have h := sum_range_id_mul_two k
   cases k with
   | zero => simp
   | succ k => simp only [Nat.add_sub_cancel] at h; nlinarith
@@ -210,19 +210,19 @@ private theorem det_bound {C r : ℝ} (hC : 0<C) (hr : 0<r)
     (hb : ∀ n, |(reciprocal s.term n : ℝ)| ≤ C*r^n) (k : ℕ) :
     |(hank (fun t => (reciprocal s.term t:ℝ)) k).det| ≤ ((k:ℝ)*C*r^k)^k := by
   classical
-  rw [Matrix.det_apply]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+  rw [det_apply]
+  refine (abs_sum_le_sum_abs _ _).trans ?_
   have term (σ : Equiv.Perm (Fin k)) :
       |Equiv.Perm.sign σ • ∏ i : Fin k, (reciprocal s.term ((σ i).val+i.val+1):ℝ)| ≤
        C^k * (r^k)^k := by
     change |((Equiv.Perm.sign σ : ℤ)) • (∏ i : Fin k, (reciprocal s.term ((σ i).val+i.val+1):ℝ))| ≤ _
     rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with he | he <;>
-      simp only [he, Units.val_one, Units.val_neg, one_zsmul, neg_smul, abs_neg, Finset.abs_prod]
+      simp only [he, Units.val_one, Units.val_neg, one_zsmul, neg_smul, abs_neg, abs_prod]
     all_goals
       calc
         _ ≤ ∏ i : Fin k, C*r^((σ i).val+i.val+1) :=
           Finset.prod_le_prod (fun _ _ => abs_nonneg _) (fun i _ => hb _)
-        _ = _ := by rw [Finset.prod_mul_distrib, Finset.prod_pow_eq_pow_sum, exponent_sum, pow_mul]; simp
+        _ = _ := by rw [prod_mul_distrib, prod_pow_eq_pow_sum, exponent_sum, pow_mul]; simp
   calc
     _ ≤ ∑ _ : Equiv.Perm (Fin k), C^k*(r^k)^k := Finset.sum_le_sum (fun σ _ => term σ)
     _ = (Nat.factorial k:ℝ) * (C^k*(r^k)^k) := by simp [Fintype.card_perm]
@@ -252,8 +252,8 @@ private theorem vanishing {C r : ℝ} (hC : 0<C) (hr : 0<r) (hr' : r<1)
   have hz : (hank (fun t => (s.term t:ℤ)) k).det = 0 := by
     rw [abs_lt] at hi
     obtain ⟨h1,h2⟩ := hi
-    have h1' : (-1:ℤ) < (hank (fun t => (s.term t:ℤ)) k).det := by exact_mod_cast h1
-    have h2' : (hank (fun t => (s.term t:ℤ)) k).det < (1:ℤ) := by exact_mod_cast h2
+    have h1' : (-1:ℤ) < (hank (fun t => (s.term t:ℤ)) k).det := mod_cast h1
+    have h2' : (hank (fun t => (s.term t:ℤ)) k).det < (1:ℤ) := mod_cast h2
     omega
   have hh := congrArg (Int.castRingHom ℚ) hz
   rw [RingHom.map_det, map_zero] at hh
@@ -267,35 +267,35 @@ private theorem hankel_extend (a : ℕ → ℚ) (r s : ℕ) (hrs : r ≤ s) (u :
     (D : ℕ → ℚ) (hD : ∀ i, D i = a (i+r)-∑ h : Fin r, u h*a (i+h.val))
     (hbefore : ∀ i<s, D i=0) : D s=0 := by
   classical
-  obtain ⟨v,hv,hker⟩ := Matrix.exists_vecMul_eq_zero_iff.2 hs
+  obtain ⟨v,hv,hker⟩ := exists_vecMul_eq_zero_iff.2 hs
   have col (j : ℕ) (hj : j ≤ s) : ∑ i : Fin (s+1), v i*a (i.val+j) = 0 :=
     congrFun hker (⟨j,by omega⟩ : Fin (s+1))
   have combo (l : ℕ) (hl : l+r ≤ s) : ∑ i : Fin (s+1), v i*D (i.val+l) = 0 := by
     simp_rw [hD, mul_sub, Finset.mul_sum, Nat.add_assoc]
-    rw [Finset.sum_sub_distrib, col (l+r) hl, Finset.sum_comm]
+    rw [sum_sub_distrib, col (l+r) hl, Finset.sum_comm]
     suffices h : ∀ h : Fin r, ∑ i : Fin (s+1), v i*(u h*a (i.val+(l+h.val))) = 0 by simp [h]
     intro h
     calc
       _ = u h*∑ i : Fin (s+1), v i*a (i.val+(l+h.val)) := by
-        rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun _ _ => by ring
+        rw [Finset.mul_sum]; exact sum_congr rfl fun _ _ => by ring
       _ = 0 := by rw [col _ (by have := h.isLt; omega), mul_zero]
-  let supp := Finset.univ.filter fun i : Fin (s+1) => v i ≠ 0
+  let supp := univ.filter fun i : Fin (s+1) => v i ≠ 0
   have hne : supp.Nonempty := by
     by_contra! e
     apply hv
     funext i
     by_contra h
-    have hm : i ∈ supp := Finset.mem_filter.2 ⟨Finset.mem_univ _,h⟩
-    rw [e] at hm; exact Finset.notMem_empty _ hm
+    have hm : i ∈ supp := mem_filter.2 ⟨mem_univ _,h⟩
+    rw [e] at hm; exact notMem_empty _ hm
   let t := supp.max' hne
-  have htv : v t ≠ 0 := (Finset.mem_filter.1 (Finset.max'_mem supp hne)).2
+  have htv : v t ≠ 0 := (mem_filter.1 (max'_mem supp hne)).2
   have hzero (i : Fin (s+1)) (hi : t < i) : v i=0 := by
     by_contra h
-    exact (not_le_of_gt hi) (Finset.le_max' supp i (Finset.mem_filter.2 ⟨Finset.mem_univ _,h⟩))
+    exact (not_le_of_gt hi) (le_max' supp i (mem_filter.2 ⟨mem_univ _,h⟩))
   by_cases ht : r ≤ t.val
   · have ht' := t.isLt
     have e := combo (s-t.val) (by omega)
-    rw [Finset.sum_eq_single t] at e
+    rw [sum_eq_single t] at e
     · rw [show t.val+(s-t.val)=s by omega] at e
       exact (mul_eq_zero.mp e).resolve_left htv
     · intro i _ hne'
@@ -311,18 +311,18 @@ private theorem hankel_extend (a : ℕ → ℚ) (r s : ℕ) (hrs : r ≤ s) (u :
       exact htv e
     apply False.elim
     apply hdet
-    apply Matrix.exists_vecMul_eq_zero_iff.1
+    apply exists_vecMul_eq_zero_iff.1
     refine ⟨w,hw,?_⟩
     funext j
     change (∑ i : Fin r, v (emb i)*a (i.val+j.val)) = 0
     rw [← col j.val (by have := j.isLt; omega)]
-    apply Finset.sum_of_injOn emb
+    apply sum_of_injOn emb
     · intro i _ j _ h; exact Fin.ext (congrArg (fun k : Fin (s+1) => k.val) h)
     · simp
     · intro i _ hi
       have hir : r ≤ i.val := by
         by_contra! e
-        exact hi ⟨⟨i.val,e⟩,Finset.mem_univ _,rfl⟩
+        exact hi ⟨⟨i.val,e⟩,mem_univ _,rfl⟩
       rw [hzero _ (by change t.val < i.val; omega),zero_mul]
     · simp [emb]
 private theorem recurrence {a : ℕ → ℚ}
@@ -332,15 +332,15 @@ private theorem recurrence {a : ℕ → ℚ}
   let H (k) := Matrix.of (fun i j : Fin k => a (i.val+j.val))
   obtain ⟨N,hN⟩ := eventually_atTop.1 hvan
   let r := Nat.findGreatest (fun k => (H k).det ≠ 0) N
-  have h0 : (H 0).det ≠ 0 := by rw [Matrix.det_fin_zero]; norm_num
+  have h0 : (H 0).det ≠ 0 := by rw [det_fin_zero]; norm_num
   have hr : (H r).det ≠ 0 := Nat.findGreatest_spec (P := fun k => (H k).det ≠ 0) (Nat.zero_le N) h0
   have hlarge (k) (hk : r<k) : (H k).det = 0 := by
     by_cases hk' : k ≤ N
     · by_contra e
       exact (not_le_of_gt hk) (Nat.le_findGreatest (P := fun k => (H k).det ≠ 0) hk' e)
     · exact hN k (by omega)
-  obtain ⟨u,hu⟩ := Matrix.mulVec_surjective_iff_isUnit.2
-    ((Matrix.isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hr)) (fun i : Fin r => a (i.val+r))
+  obtain ⟨u,hu⟩ := mulVec_surjective_iff_isUnit.2
+    ((isUnit_iff_isUnit_det _).2 (isUnit_iff_ne_zero.2 hr)) (fun i : Fin r => a (i.val+r))
   let D (i : ℕ) := a (i+r)-∑ h : Fin r, u h*a (i+h.val)
   have hsmall (i : ℕ) (hi : i<r) : D i=0 := by
     have h := congrFun hu (⟨i,hi⟩ : Fin r)
@@ -357,15 +357,15 @@ private theorem no_prime_relation {k : ℕ} (w : Fin k → ℤ)
     (hn : ∃ j, w j ≠ 0)
     (hr : ∀ n : ℕ, ∑ j : Fin k, w j * (s.term (n+j.val+1):ℤ) = 0) : False := by
   classical
-  let S := Finset.univ.filter (fun j => w j ≠ 0)
+  let S := univ.filter (fun j => w j ≠ 0)
   have hs : S.Nonempty := by
     obtain ⟨j,hj⟩ := hn
-    exact ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ _,hj⟩⟩
+    exact ⟨j, mem_filter.mpr ⟨mem_univ _,hj⟩⟩
   let a := S.min' hs
-  have ha : w a ≠ 0 := (Finset.mem_filter.mp (S.min'_mem hs)).2
+  have ha : w a ≠ 0 := (mem_filter.mp (S.min'_mem hs)).2
   have before (j : Fin k) (hj : j<a) : w j=0 := by
     by_contra h
-    exact (not_le_of_gt hj) (S.min'_le j (Finset.mem_filter.mpr ⟨Finset.mem_univ _,h⟩))
+    exact (not_le_of_gt hj) (S.min'_le j (mem_filter.mpr ⟨mem_univ _,h⟩))
   let N := (w a).natAbs+1
   let p := s.term (N+a.val+1)
   have hp : p.Prime := s.prime _
@@ -394,8 +394,8 @@ private theorem no_prime_relation {k : ℕ} (w : Fin k → ℤ)
       simpa only [Nat.add_assoc,eqi] using e
     have hh : ∑ j : Fin k, (w j:ZMod p)*(v (n+j.val)-v (m+j.val)) = 0 := by
       simp_rw [mul_sub]
-      rw [Finset.sum_sub_distrib,eq0,eq0,sub_self]
-    rw [Finset.sum_eq_single a] at hh
+      rw [sum_sub_distrib,eq0,eq0,sub_self]
+    rw [sum_eq_single a] at hh
     · have hv := sub_eq_zero.mp ((mul_eq_zero.mp hh).resolve_left hNZ)
       funext j
       by_cases hj : j.val=0
@@ -439,11 +439,11 @@ private theorem prime_no_recurrence (r : ℕ) (u : Fin r → ℚ)
     rw [Fin.sum_univ_castSucc]
     simp [f,←h i]
   let D : ℕ := ∏ j : Fin (r+1), (f j).den
-  have hD : D ≠ 0 := Finset.prod_ne_zero_iff.mpr (fun j _ => (f j).den_nz)
+  have hD : D ≠ 0 := prod_ne_zero_iff.mpr (fun j _ => (f j).den_nz)
   let w := fun j : Fin (r+1) => (f j).num *
-    ((∏ i ∈ (Finset.univ.erase j), (f i).den : ℕ):ℤ)
+    ((∏ i ∈ (univ.erase j), (f i).den : ℕ):ℤ)
   have hw (j : Fin (r+1)) : (w j:ℚ) = D * f j := by
-    have e := Finset.prod_erase_mul (Finset.univ : Finset (Fin (r+1))) (fun i => (f i).den) (Finset.mem_univ j)
+    have e := prod_erase_mul (univ : Finset (Fin (r+1))) (fun i => (f i).den) (mem_univ j)
     change _ = (∏ i, (f i).den : ℕ) * (f j)
     rw [←e]
     push_cast
@@ -471,14 +471,7 @@ private theorem limit_bound (L : ℝ)
   obtain ⟨k,u,hu⟩ := recurrence (a := fun n => (s.term (n+1):ℚ)) (vanishing s hC hr hr' hb)
   exact prime_no_recurrence s k u hu
 
-
 end
-
-/-- General numerator-ratio obstruction for strictly increasing sequences of primes. -/
-theorem prime_numerator_limit_bound (p : ℕ → ℕ) (hmono : StrictMono p)
-    (hprime : ∀ n, (p n).Prime) (L : ℝ)
-    (h : Tendsto (fun n => (numerator p (n+1):ℝ)/(numerator p n:ℝ)) atTop (nhds L)) :
-    (p 0 : ℝ) ≤ |L| := limit_bound ⟨p,hmono,hprime⟩ L h
 
 private noncomputable def stream (q a : ℕ) (hq : q ≠ 0) (ha : a.Coprime q) : PrimeStream where
   term := primesIn q a
@@ -495,20 +488,6 @@ private theorem exclude (q a v d p : ℕ) (hq : q ≠ 0) (ha : a.Coprime q)
   rw [hp, abs_of_nonpos (by linarith : L ≤ 0)] at hb
   linarith
 
-/-- Kimberling's proposed numerator-ratio limit for A225128 is impossible. -/
-theorem disproof_a225128 : ¬ prefixLimit (primesIn 4 3) 1370819405 9 := by
-  apply exclude 4 3 1370819405 9 3 (by decide) (by decide)
-  · let f := fun t : ℕ => t.Prime ∧ t ≡ 3 [MOD 4]
-    have h : Nat.count f 3 = 0 := by decide
-    exact h ▸ Nat.nth_count (p := f) (n := 3) (by decide)
-  · norm_num
-/-- Kimberling's proposed numerator-ratio limit for A225130 is impossible. -/
-theorem disproof_a225130 : ¬ prefixLimit (primesIn 6 5) 124066 5 := by
-  apply exclude 6 5 124066 5 5 (by decide) (by decide)
-  · let f := fun t : ℕ => t.Prime ∧ t ≡ 5 [MOD 6]
-    have h : Nat.count f 5 = 0 := by decide
-    exact h ▸ Nat.nth_count (p := f) (n := 5) (by decide)
-  · norm_num
 /-- Kimberling's proposed numerator-ratio limit for A225129 is impossible. -/
 theorem result : ¬ Statement := by
   apply exclude 4 1 159045463062282 14 5 (by decide) (by decide)

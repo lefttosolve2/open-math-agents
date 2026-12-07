@@ -8,6 +8,7 @@ import Mathlib.NumberTheory.PrimeCounting
 import Mathlib.Tactic
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+open Real
 
 /-!
 # Disproof of the proposed mean for fixed points of Heinz partitions
@@ -71,10 +72,6 @@ lemma primeCounting_strict {p q : ℕ} (hpq : p < q) (hq : q.Prime) :
   exact (Nat.count_monotone Nat.Prime (by omega : p + 1 ≤ q)).trans_lt
     (Nat.count_lt_count_succ_iff.mpr hq)
 
-lemma primeCounting_pos {p : ℕ} (hp : p.Prime) : 0 < p.primeCounting := by
-  have h := primeCounting_strict (show 1 < p from hp.one_lt) hp
-  simpa using h
-
 lemma part_sorted (n : ℕ) : (part n).SortedGE := by
   apply List.sortedGE_iff_pairwise.mpr
   apply List.Pairwise.map
@@ -113,9 +110,9 @@ lemma sorted_count_bounds (l : List ℕ) (hs : l.SortedGE) (i : ℕ) (hi : i < l
         omega
 
 lemma a_le_one (n : ℕ) : a n ≤ 1 := by
-  apply Finset.card_le_one.mpr
+  apply card_le_one.mpr
   intro i hi j hj
-  simp only [Finset.mem_filter, Finset.mem_range] at hi hj
+  simp only [mem_filter, mem_range] at hi hj
   have hs := part_sorted n
   rcases le_total i j with hij | hji
   · have h := hs.getElem_ge_getElem_of_le (hi := hj.1) (hj := hi.1) hij
@@ -127,7 +124,7 @@ lemma a_le_one (n : ℕ) : a n ≤ 1 := by
 
 lemma good_exists_index {n : ℕ} (hg : Good n) :
     ∃ i, i < (part n).length ∧ (part n).getD i 0 = i + 1 := by
-  obtain ⟨i,hi⟩ := Finset.card_pos.mp hg
+  obtain ⟨i,hi⟩ := card_pos.mp hg
   exact ⟨i,by simpa [OMA.S_oeis_a352824.a] using hi⟩
 
 lemma good_exists_fixed {n : ℕ} (hg : Good n) : ∃ p, Fixed n p := by
@@ -191,13 +188,6 @@ lemma fixed_unique {n p q : ℕ} (hp : Fixed n p) (hq : Fixed n q) : p = q := by
   obtain ⟨_,h₁,h₂⟩ := hp
   obtain ⟨_,h₃,h₄⟩ := hq
   omega
-
-lemma fixedPrime_fixed {n : ℕ} (hg : Good n) : Fixed n (fixedPrime n) := by
-  have he := good_exists_fixed hg
-  simpa [fixedPrime,he] using Classical.choose_spec he
-
-lemma fixedPrime_eq {n p : ℕ} (hg : Good n) (hf : Fixed n p) : fixedPrime n = p :=
-  fixed_unique (fixedPrime_fixed hg) hf
 
 lemma good_small_or_high {n : ℕ} (hg : Good n) : Small n ∨ High n := by
   obtain ⟨p,hp⟩ := good_exists_fixed hg
@@ -360,25 +350,6 @@ theorem small_factorization {n : ℕ} (hn : 0 < n) (h : Small n) :
     (fun _ hp => Nat.prime_of_mem_primeFactorsList hp) h
   exact ⟨a, b, q, (Nat.prod_primeFactorsList hn.ne').symm.trans hab, hq⟩
 
-theorem small_factorization_bounded {n : ℕ} (hn : 0 < n) (h : Small n)
-    (h64 : ¬64 ∣ n) (h729 : ¬729 ∣ n) :
-    ∃ a b q : ℕ, a < 6 ∧ b < 6 ∧
-      n = 2 ^ a * 3 ^ b * q ∧ (q = 1 ∨ q.Prime) := by
-  obtain ⟨a, b, q, hab, hq⟩ := small_factorization hn h
-  have ha : a < 6 := by
-    by_contra hle
-    have hd : (2 : ℕ) ^ 6 ∣ 2 ^ a := pow_dvd_pow 2 (by omega)
-    apply h64
-    rw [hab]
-    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left (by simpa using hd) _) _
-  have hb : b < 6 := by
-    by_contra hle
-    have hd : (3 : ℕ) ^ 6 ∣ 3 ^ b := pow_dvd_pow 3 (by omega)
-    apply h729
-    rw [hab]
-    exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_right (by simpa using hd) _) _
-  exact ⟨a, b, q, ha, hb, hab, hq⟩
-
 end OEISA352824Proof
 
 end
@@ -490,18 +461,18 @@ lemma high_card_le (N : ℕ)
     (hmul : ∀ n, High n → 5 * compress n ≤ n) :
     ((Finset.Icc 1 N).filter High).card ≤ N / 5 := by
   classical
-  have h := Finset.card_le_card_of_injOn compress
+  have h := card_le_card_of_injOn compress
     (s := (Finset.Icc 1 N).filter High) (t := Finset.Icc 1 (N / 5))
     (by
       intro n hn
-      obtain ⟨hn, hhigh⟩ := Finset.mem_filter.mp hn
-      have hn' := Finset.mem_Icc.mp hn
-      apply Finset.mem_Icc.mpr
+      obtain ⟨hn, hhigh⟩ := mem_filter.mp hn
+      have hn' := mem_Icc.mp hn
+      apply mem_Icc.mpr
       exact ⟨hpos n hhigh, (Nat.le_div_iff_mul_le (by norm_num : 0 < 5)).2
         (by simpa [Nat.mul_comm] using (hmul n hhigh).trans hn'.2)⟩)
     (by
       intro n hn m hm he
-      exact hinj (Finset.mem_filter.mp hn).2 (Finset.mem_filter.mp hm).2 he)
+      exact hinj (mem_filter.mp hn).2 (mem_filter.mp hm).2 he)
   simpa using h
 
 lemma cumulative_bound_of_properties
@@ -518,8 +489,8 @@ lemma cumulative_bound_of_properties
   intro N
   have hsum : (∑ n ∈ Finset.Icc 1 N, a n) ≤
       ((Finset.Icc 1 N).filter Small).card + ((Finset.Icc 1 N).filter High).card := by
-    rw [Finset.card_eq_sum_ones, Finset.card_eq_sum_ones,
-      Finset.sum_filter, Finset.sum_filter, ← Finset.sum_add_distrib]
+    rw [card_eq_sum_ones, card_eq_sum_ones,
+      sum_filter, sum_filter, ← sum_add_distrib]
     apply Finset.sum_le_sum
     intro n hn
     have han := ha n
@@ -549,20 +520,20 @@ namespace OEISA352824Proof
 
 lemma prime_density_zero :
     Tendsto (fun n : ℕ => (Nat.primeCounting n : ℝ) / (n : ℝ)) atTop (𝓝 0) := by
-  have hlog : Tendsto (fun n : ℕ => Real.log (n : ℝ)) atTop atTop :=
-    Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
+  have hlog : Tendsto (fun n : ℕ => log (n : ℝ)) atTop atTop :=
+    tendsto_log_atTop.comp tendsto_natCast_atTop_atTop
   have hup := (tendsto_natCast_atTop_atTop (R := ℝ)).eventually
     (Chebyshev.eventually_primeCounting_le (by norm_num : (0 : ℝ) < 1))
-  have hlim := hlog.const_div_atTop (Real.log 4 + 1)
+  have hlim := hlog.const_div_atTop (log 4 + 1)
   apply tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
   · exact Filter.Eventually.of_forall fun n => by positivity
   · filter_upwards [hup, eventually_gt_atTop (0 : ℕ)] with n hn hnpos
     simp only [Nat.floor_natCast] at hn
-    have hnR : (0 : ℝ) < n := by exact_mod_cast hnpos
+    have hnR : (0 : ℝ) < n := mod_cast hnpos
     apply (div_le_iff₀ hnR).2
     calc
-      (Nat.primeCounting n : ℝ) ≤ (Real.log 4 + 1) * n / Real.log n := hn
-      _ = ((Real.log 4 + 1) / Real.log n) * n := by ring
+      (Nat.primeCounting n : ℝ) ≤ (log 4 + 1) * n / log n := hn
+      _ = ((log 4 + 1) / log n) * n := by ring
 
 lemma density_majorant_limit :
     Tendsto (fun n : ℕ => (1 / 5 + 1 / 32 : ℝ) +
@@ -580,7 +551,7 @@ lemma density_le_majorant {s : ℕ → ℕ}
     ∀ᶠ n : ℕ in atTop, (s n : ℝ) / (n : ℝ) ≤
       (1 / 5 + 1 / 32 : ℝ) + 36 * ((Nat.primeCounting n : ℝ) + 1) / (n : ℝ) := by
   filter_upwards [eventually_gt_atTop (0 : ℕ)] with n hn
-  have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+  have hnR : (0 : ℝ) < n := mod_cast hn
   have hc : (s n : ℝ) ≤ ((n / 5 : ℕ) : ℝ) +
       2 * ((n / 64 : ℕ) : ℝ) + 36 * ((Nat.primeCounting n : ℝ) + 1) := by
     exact_mod_cast h n

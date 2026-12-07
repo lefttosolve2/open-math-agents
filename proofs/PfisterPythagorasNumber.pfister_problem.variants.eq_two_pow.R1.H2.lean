@@ -1,7 +1,6 @@
 import OMAReductions.R_PfisterPythagorasNumber_pfister_problem_variants_eq_two_pow_R1
 
 -- Step PfisterPythagorasNumber.pfister_problem.variants.eq_two_pow.R1.H2: hypothesis H2 of reduction PfisterPythagorasNumber.pfister_problem.variants.eq_two_pow.R1
--- Credit: @lettucrisp
 -- H2 := ∀ n : ℕ, ¬IsSumSqOfLength n (algebraMap (MvPolynomial (Fin n) ℝ) (MvRatFunc (Fin n) ℝ)     (1 + ∑ i, MvPolynomial.X i * MvPolynomial.X i))
 
 namespace CasselsProof
@@ -23,29 +22,29 @@ private lemma clear_denom {R : Type*} [CommRing R] [IsDomain R] {m : ℕ}
   choose num den hspec using hrep
   refine ⟨∏ j : Fin m, (den j : R),
     fun i => (∏ j ∈ univ.erase i, (den j : R)) * num i, ?_, ?_⟩
-  · exact Finset.prod_ne_zero_iff.mpr fun j _ => nonZeroDivisors.ne_zero (den j).2
+  · exact prod_ne_zero_iff.mpr fun j _ => nonZeroDivisors.ne_zero (den j).2
   · intro i
     have hprod : (∏ j : Fin m, (den j : R)) =
         (∏ j ∈ univ.erase i, (den j : R)) * (den i : R) := by
-      rw [mul_comm, Finset.mul_prod_erase Finset.univ (fun j => (den j : R)) (Finset.mem_univ i)]
+      rw [mul_comm, mul_prod_erase univ (fun j => (den j : R)) (mem_univ i)]
     rw [hprod, map_mul, mul_assoc, hspec i, ← map_mul]
 
 /-- A univariate real polynomial vanishing everywhere is zero. -/
 private lemma real_poly_eq_zero_of_eval_eq_zero (p : ℝ[X]) (h : ∀ x : ℝ, p.eval x = 0) : p = 0 := by
   by_contra hp
-  have hcard : (Finset.range (p.natDegree + 1)).card ≤ p.roots.toFinset.card := by
+  have hcard : (range (p.natDegree + 1)).card ≤ p.roots.toFinset.card := by
     have hinj : Function.Injective (fun n : ℕ => (n : ℝ)) := Nat.cast_injective
-    have hsub : (Finset.range (p.natDegree + 1)).image (fun n : ℕ => (n : ℝ)) ⊆ p.roots.toFinset := by
+    have hsub : (range (p.natDegree + 1)).image (fun n : ℕ => (n : ℝ)) ⊆ p.roots.toFinset := by
       intro x hx
-      rw [Multiset.mem_toFinset, Polynomial.mem_roots hp]
+      rw [Multiset.mem_toFinset, mem_roots hp]
       exact h x
-    calc (Finset.range (p.natDegree + 1)).card
-        = ((Finset.range (p.natDegree + 1)).image (fun n : ℕ => (n : ℝ))).card :=
-          (Finset.card_image_of_injective _ hinj).symm
-      _ ≤ p.roots.toFinset.card := Finset.card_le_card hsub
+    calc (range (p.natDegree + 1)).card
+        = ((range (p.natDegree + 1)).image (fun n : ℕ => (n : ℝ))).card :=
+          (card_image_of_injective _ hinj).symm
+      _ ≤ p.roots.toFinset.card := card_le_card hsub
   have hle : p.roots.toFinset.card ≤ p.natDegree :=
-    le_trans (Multiset.toFinset_card_le _) (Polynomial.card_roots' p)
-  simp only [Finset.card_range] at hcard
+    le_trans (Multiset.toFinset_card_le _) (card_roots' p)
+  simp only [card_range] at hcard
   omega
 
 /-- A multivariate real polynomial vanishing everywhere is zero. -/
@@ -58,7 +57,7 @@ private lemma mvPoly_eq_zero_of_eval_eq_zero :
       have hm : m = 0 := Finsupp.ext fun i => i.elim0
       subst hm
       rw [MvPolynomial.coeff_C, if_pos rfl, MvPolynomial.eval_eq']
-      rw [Finset.sum_eq_single (0 : Fin 0 →₀ ℕ)]
+      rw [sum_eq_single (0 : Fin 0 →₀ ℕ)]
       · simp
       · intro b _ hb
         exact (hb (Finsupp.ext fun i => i.elim0)).elim
@@ -81,7 +80,7 @@ private lemma mvPoly_eq_zero_of_eval_eq_zero :
         rw [hev]
         exact h (Fin.cons t x)
       have hc := congr_arg (fun r : ℝ[X] => r.coeff d) hmap
-      simpa [Polynomial.coeff_map] using hc
+      simpa [coeff_map] using hc
     exact (MvPolynomial.finSuccEquiv ℝ k).injective (by simpa [q] using hq)
 
 /-- Sums of squares in `MvPolynomial (Fin k) ℝ` are anisotropic. -/
@@ -94,7 +93,7 @@ private lemma anisotropic_mvPoly (k : ℕ) {m : ℕ} (p : Fin m → MvPolynomial
     have := congr_arg (MvPolynomial.eval x) h
     simpa [map_sum, map_pow] using this
   have hsq : (MvPolynomial.eval x (p i)) ^ 2 = 0 :=
-    (Finset.sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg _)).mp hx i (Finset.mem_univ i)
+    (sum_eq_zero_iff_of_nonneg (fun j _ => sq_nonneg _)).mp hx i (mem_univ i)
   exact sq_eq_zero_iff.mp hsq
 
 /-- Sums of squares in `MvRatFunc (Fin k) ℝ` are anisotropic. -/
@@ -107,8 +106,8 @@ private lemma anisotropic_mvRatFunc (k : ℕ) {m : ℕ} (f : Fin m → MvRatFunc
     have hrewrite :
         ∑ i, algebraMap (MvPolynomial (Fin k) ℝ) (MvRatFunc (Fin k) ℝ) (p i ^ 2) =
         algebraMap (MvPolynomial (Fin k) ℝ) (MvRatFunc (Fin k) ℝ) d ^ 2 * ∑ i, f i ^ 2 := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [mul_sum]
+      refine sum_congr rfl fun i _ => ?_
       rw [map_pow, ← hspec i, mul_pow]
     rw [hrewrite, h, mul_zero]
   have hp0 := anisotropic_mvPoly k p hsum
@@ -125,16 +124,16 @@ private lemma anisotropic_mvRatFunc (k : ℕ) {m : ℕ} (f : Fin m → MvRatFunc
 with `natDegree ≤ D` is the sum of squares of their `D`-th coefficients. -/
 private lemma coeff_two_mul_sq_of_natDegree_le {K : Type*} [Field K] {r : K[X]} {D : ℕ}
     (hr : r.natDegree ≤ D) : (r ^ 2).coeff (2 * D) = (r.coeff D) ^ 2 := by
-  rw [sq, sq, Polynomial.coeff_mul, Finset.sum_eq_single (D, D)]
+  rw [sq, sq, Polynomial.coeff_mul, sum_eq_single (D, D)]
   · intro x hx hne
     rw [Finset.HasAntidiagonal.mem_antidiagonal] at hx
     by_cases h1 : D < x.1
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hr h1), zero_mul]
+    · rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hr h1), zero_mul]
     · have h2 : D < x.2 := by
         by_contra h2'
         apply hne
         ext <;> omega
-      rw [Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hr h2), mul_zero]
+      rw [coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hr h2), mul_zero]
   · intro hnot
     exfalso
     apply hnot
@@ -146,13 +145,13 @@ private lemma coeff_two_mul_sq_of_natDegree_le {K : Type*} [Field K] {r : K[X]} 
 private lemma sum_sq_ne_zero_and_natDegree {K : Type*} [Field K]
     (haniso : ∀ {m : ℕ} (v : Fin m → K), ∑ i, v i ^ 2 = 0 → ∀ i, v i = 0)
     {m : ℕ} (p : Fin m → K[X]) (hne : ∃ i, p i ≠ 0) :
-    let D := Finset.univ.sup (fun i => (p i).natDegree)
+    let D := univ.sup (fun i => (p i).natDegree)
     (∑ i, p i ^ 2) ≠ 0 ∧ (∑ i, p i ^ 2).natDegree = 2 * D := by
   intro D
-  have hle_D : ∀ i, (p i).natDegree ≤ D := fun i => Finset.le_sup (f := fun j => (p j).natDegree) (Finset.mem_univ i)
+  have hle_D : ∀ i, (p i).natDegree ≤ D := fun i => le_sup (f := fun j => (p j).natDegree) (mem_univ i)
   have hcoeff : (∑ i, p i ^ 2).coeff (2 * D) = ∑ i, ((p i).coeff D) ^ 2 := by
-    rw [Polynomial.finsetSum_coeff]
-    exact Finset.sum_congr rfl fun i _ => coeff_two_mul_sq_of_natDegree_le (hle_D i)
+    rw [finsetSum_coeff]
+    exact sum_congr rfl fun i _ => coeff_two_mul_sq_of_natDegree_le (hle_D i)
   have hcoeff_ne : (∑ i, p i ^ 2).coeff (2 * D) ≠ 0 := by
     rw [hcoeff]
     intro hzero
@@ -160,25 +159,25 @@ private lemma sum_sq_ne_zero_and_natDegree {K : Type*} [Field K]
     obtain ⟨i₀, hi₀⟩ := hne
     by_cases hD : D = 0
     · have hd0 : (p i₀).natDegree = 0 := Nat.eq_zero_of_le_zero (hD ▸ hle_D i₀)
-      have hlc : (p i₀).leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hi₀
-      rw [Polynomial.leadingCoeff, hd0, ← hD] at hlc
+      have hlc : (p i₀).leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hi₀
+      rw [leadingCoeff, hd0, ← hD] at hlc
       exact hlc (hall i₀)
-    · have huniv : (Finset.univ : Finset (Fin m)).Nonempty := ⟨i₀, Finset.mem_univ i₀⟩
-      obtain ⟨j, _, hj⟩ := Finset.exists_mem_eq_sup Finset.univ huniv (fun i => (p i).natDegree)
+    · have huniv : (univ : Finset (Fin m)).Nonempty := ⟨i₀, mem_univ i₀⟩
+      obtain ⟨j, _, hj⟩ := exists_mem_eq_sup univ huniv (fun i => (p i).natDegree)
       have hj_ne : p j ≠ 0 := by
         intro hpj
-        rw [hpj, Polynomial.natDegree_zero] at hj
+        rw [hpj, natDegree_zero] at hj
         exact hD hj
-      have hlc : (p j).leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hj_ne
-      rw [Polynomial.leadingCoeff, ← hj] at hlc
+      have hlc : (p j).leadingCoeff ≠ 0 := leadingCoeff_ne_zero.mpr hj_ne
+      rw [leadingCoeff, ← hj] at hlc
       exact hlc (hall j)
   have hsum_ne : (∑ i, p i ^ 2) ≠ 0 := by
     intro h0
     rw [h0, Polynomial.coeff_zero] at hcoeff_ne
     exact hcoeff_ne rfl
-  refine ⟨hsum_ne, le_antisymm ?_ (Polynomial.le_natDegree_of_ne_zero hcoeff_ne)⟩
-  refine Polynomial.natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
-  calc (p i ^ 2).natDegree ≤ 2 * (p i).natDegree := Polynomial.natDegree_pow_le
+  refine ⟨hsum_ne, le_antisymm ?_ (le_natDegree_of_ne_zero hcoeff_ne)⟩
+  refine natDegree_sum_le_of_forall_le _ _ fun i _ => ?_
+  calc (p i ^ 2).natDegree ≤ 2 * (p i).natDegree := natDegree_pow_le
     _ ≤ 2 * D := Nat.mul_le_mul_left 2 (hle_D i)
 
 /-- Cassels' Lemma (1964): over an anisotropic field `K`, if `f ∈ K[X]` satisfies
@@ -195,7 +194,7 @@ private lemma cassels_lemma {K : Type*} [Field K]
     intro q p hq hqd hfq
     by_cases hdeg0 : q.natDegree = 0
     · set c₀ : K := q.coeff 0
-      have hqC : q = Polynomial.C c₀ := Polynomial.eq_C_of_natDegree_eq_zero hdeg0
+      have hqC : q = Polynomial.C c₀ := eq_C_of_natDegree_eq_zero hdeg0
       have hc0 : c₀ ≠ 0 := by
         intro hc
         apply hq
@@ -203,8 +202,8 @@ private lemma cassels_lemma {K : Type*} [Field K]
       refine ⟨fun i => Polynomial.C c₀⁻¹ * p i, ?_⟩
       have h1 : ∑ i, (Polynomial.C c₀⁻¹ * p i) ^ 2 =
           Polynomial.C (c₀⁻¹ ^ 2) * ∑ i, p i ^ 2 := by
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [mul_sum]
+        refine sum_congr rfl fun i _ => ?_
         rw [mul_pow, map_pow]
       rw [h1, ← hfq, hqC, ← map_pow, mul_left_comm, ← map_mul]
       have hinv : c₀⁻¹ ^ 2 * c₀ ^ 2 = 1 := by
@@ -218,23 +217,23 @@ private lemma cassels_lemma {K : Type*} [Field K]
       · refine ⟨g, ?_⟩
         have hq2 : q ^ 2 ≠ 0 := pow_ne_zero 2 hq
         apply mul_right_cancel₀ hq2
-        rw [hfq, Finset.sum_mul]
-        refine Finset.sum_congr rfl fun i _ => ?_
+        rw [hfq, sum_mul]
+        refine sum_congr rfl fun i _ => ?_
         rw [hdiv i, hall0 i, add_zero, mul_comm q (g i), mul_pow]
       · push Not at hall0
         have hr_deg : ∀ i, (r i).natDegree < q.natDegree := by
           intro i
           by_cases hri : r i = 0
-          · rw [hri, Polynomial.natDegree_zero]
+          · rw [hri, natDegree_zero]
             exact hqpos
-          · have hlt := Polynomial.degree_mod_lt (p i) hq
-            rwa [Polynomial.degree_eq_natDegree hri, Polynomial.degree_eq_natDegree hq,
+          · have hlt := degree_mod_lt (p i) hq
+            rwa [degree_eq_natDegree hri, degree_eq_natDegree hq,
               Nat.cast_lt] at hlt
         obtain ⟨hS_ne, hS_deg⟩ := sum_sq_ne_zero_and_natDegree haniso r hall0
-        let D := Finset.univ.sup (fun i => (r i).natDegree)
+        let D := univ.sup (fun i => (r i).natDegree)
         have hD_lt : D < q.natDegree := by
           obtain ⟨i₀, _⟩ := hall0
-          obtain ⟨j, _, hj⟩ := Finset.exists_mem_eq_sup Finset.univ ⟨i₀, Finset.mem_univ i₀⟩
+          obtain ⟨j, _, hj⟩ := exists_mem_eq_sup univ ⟨i₀, mem_univ i₀⟩
             (fun i => (r i).natDegree)
           rw [show D = (r j).natDegree from hj]; exact hr_deg j
         -- Cassels reflection
@@ -250,12 +249,12 @@ private lemma cassels_lemma {K : Type*} [Field K]
               (∑ i, p i ^ 2) - 2 * q * (∑ i, p i * g i) + q ^ 2 * (∑ i, g i ^ 2) := by
             calc ∑ i, r i ^ 2
                 = ∑ i, (p i ^ 2 - 2 * q * (p i * g i) + q ^ 2 * g i ^ 2) := by
-                  refine Finset.sum_congr rfl fun i _ => ?_
+                  refine sum_congr rfl fun i _ => ?_
                   rw [hr_sub i]; ring
               _ = (∑ i, p i ^ 2) - ∑ i, 2 * q * (p i * g i) + ∑ i, q ^ 2 * g i ^ 2 := by
-                  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+                  rw [sum_add_distrib, sum_sub_distrib]
               _ = (∑ i, p i ^ 2) - 2 * q * (∑ i, p i * g i) + q ^ 2 * (∑ i, g i ^ 2) := by
-                  rw [← Finset.mul_sum, ← Finset.mul_sum]
+                  rw [← mul_sum, ← mul_sum]
           rw [hexp, ← hfq]
           simp only [q₁, A, B]
           ring
@@ -265,7 +264,7 @@ private lemma cassels_lemma {K : Type*} [Field K]
           exact hS_ne hS_eq
         have hq₁_deg : q₁.natDegree < q.natDegree := by
           have hmul_deg : (q * q₁).natDegree = q.natDegree + q₁.natDegree :=
-            Polynomial.natDegree_mul hq hq₁_ne
+            natDegree_mul hq hq₁_ne
           rw [← hS_eq, hS_deg] at hmul_deg
           omega
         have hfq₁ : f * q₁ ^ 2 = ∑ i, p₁ i ^ 2 := by
@@ -274,14 +273,14 @@ private lemma cassels_lemma {K : Type*} [Field K]
                 4 * B ^ 2 * (∑ i, g i ^ 2) := by
             calc ∑ i, p₁ i ^ 2
                 = ∑ i, (A ^ 2 * p i ^ 2 - 4 * A * B * (p i * g i) + 4 * B ^ 2 * g i ^ 2) := by
-                  refine Finset.sum_congr rfl fun i _ => ?_
+                  refine sum_congr rfl fun i _ => ?_
                   simp only [p₁]; ring
               _ = (∑ i, A ^ 2 * p i ^ 2) - (∑ i, 4 * A * B * (p i * g i)) +
                     (∑ i, 4 * B ^ 2 * g i ^ 2) := by
-                  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib]
+                  rw [sum_add_distrib, sum_sub_distrib]
               _ = A ^ 2 * (∑ i, p i ^ 2) - 4 * A * B * (∑ i, p i * g i) +
                     4 * B ^ 2 * (∑ i, g i ^ 2) := by
-                  rw [← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum]
+                  rw [← mul_sum, ← mul_sum, ← mul_sum]
           rw [hexp, ← hfq]
           have hpg : ∑ i, p i * g i = B + f * q := by simp only [B]; ring
           have hgg : ∑ i, g i ^ 2 = A + f := by simp only [A]; ring
@@ -300,20 +299,20 @@ private lemma not_sum_sq_poly_add_X_sq {K : Type*} [Field K] [CharZero K]
   have hne : ∃ i, p i ≠ 0 := by
     by_contra h0
     push Not at h0
-    have hsum0 : (∑ i, p i ^ 2) = 0 := Finset.sum_eq_zero fun i _ => by rw [h0 i]; ring
+    have hsum0 : (∑ i, p i ^ 2) = 0 := sum_eq_zero fun i _ => by rw [h0 i]; ring
     rw [hsum0] at hp
     have hcoeff2 := congr_arg (fun r : K[X] => r.coeff 2) hp
-    simp [Polynomial.coeff_X_pow] at hcoeff2
+    simp [coeff_X_pow] at hcoeff2
   obtain ⟨_, hdeg⟩ := sum_sq_ne_zero_and_natDegree haniso p hne
   have hdeg_lhs : (Polynomial.C c + Polynomial.X ^ 2 : K[X]).natDegree = 2 := by
     have hCdeg : (Polynomial.C c : K[X]).natDegree < (Polynomial.X ^ 2 : K[X]).natDegree := by
-      simp [Polynomial.natDegree_C]
-    rw [add_comm, Polynomial.natDegree_add_eq_left_of_natDegree_lt hCdeg,
-      Polynomial.natDegree_X_pow]
+      simp [natDegree_C]
+    rw [add_comm, natDegree_add_eq_left_of_natDegree_lt hCdeg,
+      natDegree_X_pow]
   rw [← hp, hdeg_lhs] at hdeg
   have hdeg_le : ∀ i, (p i).natDegree ≤ 1 := fun i => by
-    have hi : (p i).natDegree ≤ Finset.univ.sup (fun j => (p j).natDegree) :=
-      Finset.le_sup (f := fun j => (p j).natDegree) (Finset.mem_univ i)
+    have hi : (p i).natDegree ≤ univ.sup (fun j => (p j).natDegree) :=
+      le_sup (f := fun j => (p j).natDegree) (mem_univ i)
     omega
   have hp0_lin : p 0 = Polynomial.C ((p 0).coeff 1) * Polynomial.X +
       Polynomial.C ((p 0).coeff 0) := by
@@ -321,29 +320,29 @@ private lemma not_sum_sq_poly_add_X_sq {K : Type*} [Field K] [CharZero K]
     rcases n with _ | _ | n
     · simp
     · simp
-    · rw [Polynomial.coeff_eq_zero_of_natDegree_lt (by have := hdeg_le 0; omega)]
+    · rw [coeff_eq_zero_of_natDegree_lt (by have := hdeg_le 0; omega)]
       simp
   set a : K := (p 0).coeff 1
   set b : K := (p 0).coeff 0
   have heval0 : ∃ t : K, ((p 0).eval t) ^ 2 = t ^ 2 := by
     by_cases ha : a = 1
     · refine ⟨-b / 2, ?_⟩
-      rw [hp0_lin, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-        Polynomial.eval_X, Polynomial.eval_C, ha]
+      rw [hp0_lin, eval_add, eval_mul, eval_C,
+        eval_X, eval_C, ha]
       have h2 : (2 : K) ≠ 0 := by norm_num
       field_simp [h2]
       ring
     · refine ⟨b / (1 - a), ?_⟩
-      rw [hp0_lin, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
-        Polynomial.eval_X, Polynomial.eval_C]
+      rw [hp0_lin, eval_add, eval_mul, eval_C,
+        eval_X, eval_C]
       have h1a : (1 - a : K) ≠ 0 := sub_ne_zero.mpr (Ne.symm ha)
       field_simp [h1a]
       ring
   obtain ⟨t, ht⟩ := heval0
   have hev : c + t ^ 2 = ((p 0).eval t) ^ 2 + ∑ i : Fin m, ((p i.succ).eval t) ^ 2 := by
     have := congr_arg (Polynomial.eval t) hp
-    simp only [Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
-      Polynomial.eval_finsetSum] at this
+    simp only [eval_add, eval_C, eval_pow, eval_X,
+      eval_finsetSum] at this
     rw [Fin.sum_univ_succ] at this
     exact this
   rw [ht] at hev
@@ -359,7 +358,7 @@ private theorem cassels :
       (1 + ∑ i, MvPolynomial.X i * MvPolynomial.X i))
   | 0 => by
     rintro ⟨f, hf⟩
-    simp only [Finset.univ_eq_empty, Finset.sum_empty, add_zero, map_one] at hf
+    simp only [univ_eq_empty, sum_empty, add_zero, map_one] at hf
     exact one_ne_zero hf
   | k + 1 => by
     intro hsum
@@ -371,7 +370,7 @@ private theorem cassels :
     -- Build the injective ring homomorphism MvPolynomial (Fin (k+1)) ℝ →+* FractionRing K[X]
     let e := MvPolynomial.finSuccEquiv ℝ k
     let φPoly : MvPolynomial (Fin (k + 1)) ℝ →+* K[X] :=
-      (Polynomial.mapRingHom ιK).comp e.toAlgHom.toRingHom
+      (mapRingHom ιK).comp e.toAlgHom.toRingHom
     have hφPoly_inj : Function.Injective φPoly := by
       have hιK_inj : Function.Injective ιK :=
         IsFractionRing.injective (MvPolynomial (Fin k) ℝ) K
@@ -394,7 +393,7 @@ private theorem cassels :
       have hsum_eq : ∑ i : Fin k, φPoly (MvPolynomial.X i.succ * MvPolynomial.X i.succ) =
           Polynomial.C (ιK (∑ i : Fin k, MvPolynomial.X i * MvPolynomial.X i)) := by
         rw [map_sum, map_sum]
-        refine Finset.sum_congr rfl fun i _ => ?_
+        refine sum_congr rfl fun i _ => ?_
         rw [map_mul, hXs i, ← map_mul, ← map_mul]
       rw [hsum_eq]
       simp only [c, map_add, map_one]
@@ -408,8 +407,8 @@ private theorem cassels :
     obtain ⟨q, p, hq, hspec⟩ := clear_denom (fun i => Φ (g i))
     have hpoly_eq : (Polynomial.C c + Polynomial.X ^ 2) * q ^ 2 = ∑ i : Fin (k + 1), p i ^ 2 := by
       apply IsFractionRing.injective K[X] (FractionRing K[X])
-      rw [map_mul, map_pow, map_sum, hΦg, Finset.sum_mul]
-      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [map_mul, map_pow, map_sum, hΦg, sum_mul]
+      refine sum_congr rfl fun i _ => ?_
       rw [map_pow, ← hspec i, mul_comm, mul_pow]
     have hpoly_sum := cassels_lemma (anisotropic_mvRatFunc k)
       (Polynomial.C c + Polynomial.X ^ 2) q.natDegree q p hq le_rfl hpoly_eq

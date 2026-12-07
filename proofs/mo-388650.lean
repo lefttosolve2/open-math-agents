@@ -1,5 +1,7 @@
 import OMAStatements.S_mo_388650
 import Mathlib
+open Function
+open Finset
 
 /-!
 Proof idea.
@@ -43,15 +45,15 @@ lemma ofReal_P {q : ℝ} (h0 : 0 ≤ q) (h1 : q < 1) :
     ((P q : ℝ) : ℂ) = ∏' n : ℕ, (1 - (q : ℂ) ^ (n + 1)) := by
   have h := (multipliable_P h0 h1).hasProd.map Complex.ofRealHom Complex.continuous_ofReal
   have := h.tprod_eq
-  simpa [P, Function.comp_def] using this.symm
+  simpa [P, comp_def] using this.symm
 
-noncomputable def E (y : ℝ) : ℝ := Real.exp (-(2 * π * y) / 24) * P (Real.exp (-(2 * π * y)))
+noncomputable def E (y : ℝ) : ℝ := exp (-(2 * π * y) / 24) * P (exp (-(2 * π * y)))
 
 open ModularForm in
 lemma eta_I_mul {y : ℝ} (hy : 0 < y) : η (Complex.I * y) = ((E y : ℝ) : ℂ) := by
-  have h0 : 0 ≤ Real.exp (-(2 * π * y)) := (Real.exp_pos _).le
-  have h1 : Real.exp (-(2 * π * y)) < 1 := by
-    rw [Real.exp_lt_one_iff]; have := Real.pi_pos; nlinarith
+  have h0 : 0 ≤ exp (-(2 * π * y)) := (exp_pos _).le
+  have h1 : exp (-(2 * π * y)) < 1 := by
+    rw [exp_lt_one_iff]; have := pi_pos; nlinarith
   unfold eta E
   push_cast
   rw [ofReal_P h0 h1]
@@ -71,24 +73,24 @@ lemma eta_I_mul {y : ℝ} (hy : 0 < y) : η (Complex.I * y) = ((E y : ℝ) : ℂ
 
 
 lemma csqrt_I_mul {y : ℝ} (hy : 0 < y) :
-    Complex.sqrt (Complex.I * y) = Complex.sqrt Complex.I * ((Real.sqrt y : ℝ) : ℂ) := by
+    Complex.sqrt (Complex.I * y) = Complex.sqrt Complex.I * ((sqrt y : ℝ) : ℂ) := by
   unfold Complex.sqrt
   have hy' : (y : ℂ) ≠ 0 := by exact_mod_cast hy.ne'
   rw [mul_comm Complex.I, Complex.cpow_def_of_ne_zero (mul_ne_zero hy' Complex.I_ne_zero),
     Complex.log_ofReal_mul hy Complex.I_ne_zero, add_mul, Complex.exp_add,
     ← Complex.cpow_def_of_ne_zero Complex.I_ne_zero, mul_comm]
   congr 1
-  rw [Real.sqrt_eq_rpow, Complex.ofReal_cpow hy.le, Complex.ofReal_log hy.le,
+  rw [sqrt_eq_rpow, Complex.ofReal_cpow hy.le, Complex.ofReal_log hy.le,
     ← Complex.cpow_def_of_ne_zero hy']
   push_cast
   norm_num
 
 open ModularForm in
-lemma E_inv {y : ℝ} (hy : 0 < y) : E (1 / y) = Real.sqrt y * E y := by
+lemma E_inv {y : ℝ} (hy : 0 < y) : E (1 / y) = sqrt y * E y := by
   have hz : Complex.I * (y : ℂ) ∈ UpperHalfPlane.upperHalfPlaneSet := by
     simp [UpperHalfPlane.upperHalfPlaneSet, hy]
   have h := eta_comp_eq_csqrt_I_inv hz
-  simp only [Function.comp_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul] at h
+  simp only [comp_apply, Pi.smul_apply, Pi.mul_apply, smul_eq_mul] at h
   have e1 : -1 / (Complex.I * (y : ℂ)) = Complex.I * ((1 / y : ℝ) : ℂ) := by
     have : (y : ℂ) ≠ 0 := by exact_mod_cast hy.ne'
     field_simp
@@ -99,18 +101,18 @@ lemma E_inv {y : ℝ} (hy : 0 < y) : E (1 / y) = Real.sqrt y * E y := by
   rw [e1, eta_I_mul (by positivity), eta_I_mul hy, csqrt_I_mul hy] at h
   have hI : Complex.sqrt Complex.I ≠ 0 := by
     simp [Complex.sqrt, Complex.cpow_eq_zero_iff]
-  have : ((E (1 / y) : ℝ) : ℂ) = ((Real.sqrt y * E y : ℝ) : ℂ) := by
+  have : ((E (1 / y) : ℝ) : ℂ) = ((sqrt y * E y : ℝ) : ℂ) := by
     rw [h]; push_cast; field_simp
   exact_mod_cast this
 
-noncomputable def num (q : ℝ) (N j : ℕ) : ℝ := ∏ i ∈ Finset.range j, (1 - q ^ (N - i))
+noncomputable def num (q : ℝ) (N j : ℕ) : ℝ := ∏ i ∈ range j, (1 - q ^ (N - i))
 
 lemma qPoch_succ (q : ℝ) (k : ℕ) : qPoch q (k + 1) = qPoch q k * (1 - q ^ (k + 1)) := by
-  simp [qPoch, Finset.prod_range_succ]
+  simp [qPoch, prod_range_succ]
 
 lemma qPoch_pos {q : ℝ} (h0 : 0 ≤ q) (h1 : q < 1) (k : ℕ) : 0 < qPoch q k := by
   unfold qPoch
-  apply Finset.prod_pos
+  apply prod_pos
   intro i _
   have : q ^ (i + 1) < 1 := pow_lt_one₀ h0 h1 (by omega)
   linarith
@@ -119,22 +121,22 @@ lemma num_zero_right (q : ℝ) (N : ℕ) : num q N 0 = 1 := by simp [num]
 
 lemma num_eq_zero (q : ℝ) {N j : ℕ} (h : N < j) : num q N j = 0 := by
   unfold num
-  apply Finset.prod_eq_zero (i := N) (Finset.mem_range.mpr h)
+  apply prod_eq_zero (i := N) (mem_range.mpr h)
   simp
 
 lemma num_succ_succ (q : ℝ) (N j : ℕ) :
     num q (N + 1) (j + 1) = num q N (j + 1) + q ^ (N - j) * (1 - q ^ (j + 1)) * num q N j := by
   have h1 : num q (N + 1) (j + 1) = num q N j * (1 - q ^ (N + 1)) := by
     unfold num
-    rw [Finset.prod_range_succ']
+    rw [prod_range_succ']
     congr 1
-    apply Finset.prod_congr rfl
+    apply prod_congr rfl
     intro i _
     congr 2
     omega
   have h2 : num q N (j + 1) = num q N j * (1 - q ^ (N - j)) := by
     unfold num
-    rw [Finset.prod_range_succ]
+    rw [prod_range_succ]
   rw [h1, h2]
   rcases Nat.lt_or_ge N j with h | h
   · simp [num_eq_zero q h]
@@ -173,23 +175,23 @@ lemma T_succ {q : ℝ} (h0 : 0 ≤ q) (h1 : q < 1) {N a j : ℕ} (hj : j ≤ N) 
   linear_combination ((1 - q ^ (j + 1)) * num q (j + d) j) * e1
 
 lemma C_identity {q : ℝ} (h0 : 0 ≤ q) (h1 : q < 1) (N : ℕ) : ∀ a : ℕ,
-    ∑ j ∈ Finset.range (N + 1), T q N a j = 1 / qPoch q (N + a) := by
+    ∑ j ∈ range (N + 1), T q N a j = 1 / qPoch q (N + a) := by
   induction N with
   | zero => intro a; simp [T_zero]
   | succ N ih =>
     intro a
-    rw [Finset.sum_range_succ']
-    have hsplit : ∑ j ∈ Finset.range (N + 1), T q (N + 1) a (j + 1) =
-        ∑ j ∈ Finset.range (N + 1), T q N a (j + 1) +
-          q ^ (N + a + 1) * ∑ j ∈ Finset.range (N + 1), T q N (a + 1) j := by
-      rw [Finset.mul_sum, ← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl
+    rw [sum_range_succ']
+    have hsplit : ∑ j ∈ range (N + 1), T q (N + 1) a (j + 1) =
+        ∑ j ∈ range (N + 1), T q N a (j + 1) +
+          q ^ (N + a + 1) * ∑ j ∈ range (N + 1), T q N (a + 1) j := by
+      rw [mul_sum, ← sum_add_distrib]
+      apply sum_congr rfl
       intro j hj
       exact T_succ h0 h1 (by simpa [Nat.lt_succ_iff] using hj)
     rw [hsplit, ih (a + 1)]
-    have hA : ∑ j ∈ Finset.range (N + 1), T q N a (j + 1) + T q (N + 1) a 0 =
-        ∑ j ∈ Finset.range (N + 1), T q N a j := by
-      have := Finset.sum_range_succ' (fun j => T q N a j) (N + 1)
+    have hA : ∑ j ∈ range (N + 1), T q N a (j + 1) + T q (N + 1) a 0 =
+        ∑ j ∈ range (N + 1), T q N a j := by
+      have := sum_range_succ' (fun j => T q N a j) (N + 1)
       rw [Finset.sum_range_succ] at this
       have hz : T q N a (N + 1) = 0 := by simp [T, num_eq_zero q (Nat.lt_succ_self N)]
       rw [hz, add_zero] at this
@@ -200,9 +202,9 @@ lemma C_identity {q : ℝ} (h0 : 0 ≤ q) (h1 : q < 1) (N : ℕ) : ∀ a : ℕ,
     have hs : 0 < 1 - q ^ (N + a + 1) := by
       have : q ^ (N + a + 1) < 1 := pow_lt_one₀ h0 h1 (by omega)
       linarith
-    calc ∑ j ∈ Finset.range (N + 1), T q N a (j + 1) +
+    calc ∑ j ∈ range (N + 1), T q N a (j + 1) +
           q ^ (N + a + 1) * (1 / qPoch q (N + (a + 1))) + T q (N + 1) a 0
-        = (∑ j ∈ Finset.range (N + 1), T q N a (j + 1) + T q (N + 1) a 0) +
+        = (∑ j ∈ range (N + 1), T q N a (j + 1) + T q (N + 1) a 0) +
           q ^ (N + a + 1) * (1 / qPoch q (N + (a + 1))) := by ring
       _ = 1 / qPoch q (N + 1 + a) := by
         rw [hA, ih a, hq, show N + 1 + a = N + a + 1 by ring, qPoch_succ]
@@ -219,17 +221,17 @@ lemma P_nonneg {q : ℝ} (h0 : 0 ≤ q) (h1 : q < 1) : 0 ≤ P q := by
 
 open ModularForm in
 lemma P_pos {q : ℝ} (h0 : 0 < q) (h1 : q < 1) : 0 < P q := by
-  set y := -Real.log q / (2 * π) with hy
-  have hlog : Real.log q < 0 := Real.log_neg h0 h1
+  set y := -log q / (2 * π) with hy
+  have hlog : log q < 0 := log_neg h0 h1
   have hypos : 0 < y := by
     rw [hy]; apply div_pos (by linarith) (by positivity)
-  have hexp : Real.exp (-(2 * π * y)) = q := by
-    rw [hy]; field_simp; simp [Real.exp_log h0]
+  have hexp : exp (-(2 * π * y)) = q := by
+    rw [hy]; field_simp; simp [exp_log h0]
   have hz : Complex.I * (y : ℂ) ∈ UpperHalfPlane.upperHalfPlaneSet := by
     simp [UpperHalfPlane.upperHalfPlaneSet, hypos]
   have hne := eta_ne_zero hz
   rw [eta_I_mul hypos] at hne
-  have hE : E y ≠ 0 := by exact_mod_cast hne
+  have hE : E y ≠ 0 := mod_cast hne
   unfold E at hE
   rw [hexp] at hE
   have hP : P q ≠ 0 := fun h => hE (by rw [h, mul_zero])
@@ -253,14 +255,14 @@ lemma P_le_qPoch {q : ℝ} (h0 : 0 ≤ q) (h1 : q < 1) (N : ℕ) : P q ≤ qPoch
 
 lemma num_nonneg {q : ℝ} (h0 : 0 ≤ q) (h1 : q ≤ 1) (N j : ℕ) : 0 ≤ num q N j := by
   unfold num
-  apply Finset.prod_nonneg
+  apply prod_nonneg
   intro i _
   have : q ^ (N - i) ≤ 1 := pow_le_one₀ h0 h1
   linarith
 
 lemma num_le_one {q : ℝ} (h0 : 0 ≤ q) (h1 : q ≤ 1) (N j : ℕ) : num q N j ≤ 1 := by
   unfold num
-  apply Finset.prod_le_one
+  apply prod_le_one
   · intro i _
     have : q ^ (N - i) ≤ 1 := pow_le_one₀ h0 h1
     linarith
@@ -271,8 +273,8 @@ lemma num_le_one {q : ℝ} (h0 : 0 ≤ q) (h1 : q ≤ 1) (N j : ℕ) : num q N j
 lemma num_tendsto {q : ℝ} (h0 : 0 ≤ q) (h1 : q < 1) (j : ℕ) :
     Tendsto (fun N => num q N j) atTop (𝓝 1) := by
   unfold num
-  have : Tendsto (fun N => ∏ i ∈ Finset.range j, (1 - q ^ (N - i))) atTop
-      (𝓝 (∏ i ∈ Finset.range j, (1 - 0 : ℝ))) := by
+  have : Tendsto (fun N => ∏ i ∈ range j, (1 - q ^ (N - i))) atTop
+      (𝓝 (∏ i ∈ range j, (1 - 0 : ℝ))) := by
     apply tendsto_finsetProd
     intro i _
     apply Tendsto.sub tendsto_const_nhds
@@ -302,10 +304,10 @@ lemma durfee {q : ℝ} (h0 : 0 < q) (h1 : q < 1) :
   -- the finite sums
   have hfin : ∀ N, ∑' j, T q N 0 j = 1 / qPoch q N := by
     intro N
-    rw [tsum_eq_sum (s := Finset.range (N + 1))]
+    rw [tsum_eq_sum (s := range (N + 1))]
     · simpa using C_identity h0.le h1 N 0
     · intro j hj
-      simp only [Finset.mem_range, not_lt] at hj
+      simp only [mem_range, not_lt] at hj
       simp [T, num_eq_zero q (show N < j by omega)]
   have hT : ∀ N j, T q N 0 j = g j * num q N j := by
     intro N j; simp [T, hg, sq]; ring
@@ -316,7 +318,7 @@ lemma durfee {q : ℝ} (h0 : 0 < q) (h1 : q < 1) :
       simpa using (num_tendsto h0.le h1 j).const_mul (g j)
     · apply Eventually.of_forall
       intro N j
-      rw [hT, Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (hgnn j) (num_nonneg h0.le h1.le N j))]
+      rw [hT, norm_eq_abs, abs_of_nonneg (mul_nonneg (hgnn j) (num_nonneg h0.le h1.le N j))]
       calc g j * num q N j ≤ g j * 1 := by
             exact mul_le_mul_of_nonneg_left (num_le_one h0.le h1.le N j) (hgnn j)
         _ = g j := mul_one _
@@ -329,9 +331,9 @@ lemma durfee {q : ℝ} (h0 : 0 < q) (h1 : q < 1) :
 
 
 lemma P_formula {t : ℝ} (ht : 0 < t) :
-    P (Real.exp (-t)) * Real.sqrt (t / (2 * π)) * Real.exp (-t / 24) =
-      Real.exp (-(π ^ 2 / (6 * t))) * P (Real.exp (-(4 * π ^ 2 / t))) := by
-  have hpi := Real.pi_pos
+    P (exp (-t)) * sqrt (t / (2 * π)) * exp (-t / 24) =
+      exp (-(π ^ 2 / (6 * t))) * P (exp (-(4 * π ^ 2 / t))) := by
+  have hpi := pi_pos
   have hy : 0 < t / (2 * π) := by positivity
   have key := E_inv hy
   unfold E at key
@@ -344,17 +346,17 @@ lemma P_formula {t : ℝ} (ht : 0 < t) :
   ring_nf
 
 lemma prod_ge {r : ℝ} (h0 : 0 ≤ r) (h1 : r ≤ 1) (N : ℕ) :
-    1 - ∑ i ∈ Finset.range N, r ^ (i + 1) ≤ ∏ i ∈ Finset.range N, (1 - r ^ (i + 1)) ∧
-      ∏ i ∈ Finset.range N, (1 - r ^ (i + 1)) ≤ 1 := by
+    1 - ∑ i ∈ range N, r ^ (i + 1) ≤ ∏ i ∈ range N, (1 - r ^ (i + 1)) ∧
+      ∏ i ∈ range N, (1 - r ^ (i + 1)) ≤ 1 := by
   induction N with
   | zero => simp
   | succ N ih =>
-    rw [Finset.sum_range_succ, Finset.prod_range_succ]
+    rw [Finset.sum_range_succ, prod_range_succ]
     obtain ⟨ha, hb⟩ := ih
     have hr0 : 0 ≤ r ^ (N + 1) := pow_nonneg h0 _
     have hr1 : r ^ (N + 1) ≤ 1 := pow_le_one₀ h0 h1
-    have hp0 : 0 ≤ ∏ i ∈ Finset.range N, (1 - r ^ (i + 1)) := by
-      apply Finset.prod_nonneg; intro i _
+    have hp0 : 0 ≤ ∏ i ∈ range N, (1 - r ^ (i + 1)) := by
+      apply prod_nonneg; intro i _
       have : r ^ (i + 1) ≤ 1 := pow_le_one₀ h0 h1
       linarith
     constructor
@@ -364,15 +366,15 @@ lemma prod_ge {r : ℝ} (h0 : 0 ≤ r) (h1 : r ≤ 1) (N : ℕ) :
 lemma P_bounds {r : ℝ} (h0 : 0 ≤ r) (h1 : r ≤ 1 / 2) : 1 - 2 * r ≤ P r ∧ P r ≤ 1 := by
   have hr1 : r < 1 := by linarith
   have ht := (multipliable_P h0 hr1).hasProd.tendsto_prod_nat
-  have hsum : ∀ N, ∑ i ∈ Finset.range N, r ^ (i + 1) ≤ 2 * r := by
+  have hsum : ∀ N, ∑ i ∈ range N, r ^ (i + 1) ≤ 2 * r := by
     intro N
-    have : ∑ i ∈ Finset.range N, r ^ (i + 1) = r * ∑ i ∈ Finset.range N, r ^ i := by
-      rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro i _; ring
+    have : ∑ i ∈ range N, r ^ (i + 1) = r * ∑ i ∈ range N, r ^ i := by
+      rw [mul_sum]; apply sum_congr rfl; intro i _; ring
     rw [this]
-    have hg : ∑ i ∈ Finset.range N, r ^ i ≤ 2 := by
+    have hg : ∑ i ∈ range N, r ^ i ≤ 2 := by
       have h := geom_sum_Ico_le_of_lt_one (m := 0) (n := N) h0 hr1
-      rw [← Finset.range_eq_Ico, pow_zero] at h
-      calc ∑ i ∈ Finset.range N, r ^ i ≤ 1 / (1 - r) := h
+      rw [← range_eq_Ico, pow_zero] at h
+      calc ∑ i ∈ range N, r ^ i ≤ 1 / (1 - r) := h
         _ ≤ 2 := by rw [div_le_iff₀ (by linarith)]; linarith
     nlinarith
   constructor
@@ -410,16 +412,16 @@ lemma F_eq {q : ℝ} (h0 : 0 < q) (h1 : q < 1) : F q = 1 / P q - 1 := by
   linarith
 
 lemma log_bound {q : ℝ} (h0 : 1 / 2 < q) (h1 : q < 1) :
-    |-Real.log q - (1 - q) - (1 - q) ^ 2 / 2| ≤ 2 * (1 - q) ^ 3 := by
+    |-log q - (1 - q) - (1 - q) ^ 2 / 2| ≤ 2 * (1 - q) ^ 3 := by
   have hx : |1 - q| < 1 := by rw [abs_lt]; constructor <;> linarith
-  have h := Real.abs_log_sub_add_sum_range_le hx 2
+  have h := abs_log_sub_add_sum_range_le hx 2
   have habs : |1 - q| = 1 - q := abs_of_pos (by linarith)
   rw [habs, show 1 - (1 - q) = q by ring] at h
   simp [Finset.sum_range_succ] at h
-  have e : -Real.log q - (1 - q) - (1 - q) ^ 2 / 2 = -((1 - q) + (1 - q) ^ 2 / 2 + Real.log q) := by
+  have e : -log q - (1 - q) - (1 - q) ^ 2 / 2 = -((1 - q) + (1 - q) ^ 2 / 2 + log q) := by
     ring
   rw [e, abs_neg]
-  calc |(1 - q) + (1 - q) ^ 2 / 2 + Real.log q| ≤ (1 - q) ^ 3 / q := by
+  calc |(1 - q) + (1 - q) ^ 2 / 2 + log q| ≤ (1 - q) ^ 3 / q := by
         convert h using 2; ring
     _ ≤ 2 * (1 - q) ^ 3 := by
         rw [div_le_iff₀ (by linarith)]
@@ -427,35 +429,35 @@ lemma log_bound {q : ℝ} (h0 : 1 / 2 < q) (h1 : q < 1) :
         nlinarith
 
 lemma f_lower {ε : ℝ} (hε : 0 < ε) :
-    π ^ 2 / (6 * Real.sqrt (2 * π) * Real.exp (π ^ 2 / 12)) / Real.sqrt ε ≤ f ε := by
-  have hpi := Real.pi_pos
+    π ^ 2 / (6 * sqrt (2 * π) * exp (π ^ 2 / 12)) / sqrt ε ≤ f ε := by
+  have hpi := pi_pos
   unfold f
-  have hs : 0 < Real.sqrt ε := Real.sqrt_pos.mpr hε
-  have hs2 : 0 < Real.sqrt (2 * π) := Real.sqrt_pos.mpr (by positivity)
-  have hsq : Real.sqrt ε ^ 2 = ε := Real.sq_sqrt hε.le
-  have hsplit : Real.sqrt (ε / (2 * π)) = Real.sqrt ε / Real.sqrt (2 * π) :=
-    Real.sqrt_div' ε (by positivity)
-  rw [hsplit, Real.exp_sub]
-  have hexp : π ^ 2 / (6 * ε) ≤ Real.exp (π ^ 2 / (6 * ε)) := by
-    linarith [Real.add_one_le_exp (π ^ 2 / (6 * ε))]
-  have he := Real.exp_pos (π ^ 2 / 12)
+  have hs : 0 < sqrt ε := sqrt_pos.mpr hε
+  have hs2 : 0 < sqrt (2 * π) := sqrt_pos.mpr (by positivity)
+  have hsq : sqrt ε ^ 2 = ε := sq_sqrt hε.le
+  have hsplit : sqrt (ε / (2 * π)) = sqrt ε / sqrt (2 * π) :=
+    sqrt_div' ε (by positivity)
+  rw [hsplit, exp_sub]
+  have hexp : π ^ 2 / (6 * ε) ≤ exp (π ^ 2 / (6 * ε)) := by
+    linarith [add_one_le_exp (π ^ 2 / (6 * ε))]
+  have he := exp_pos (π ^ 2 / 12)
   rw [div_le_iff₀ hs]
-  calc π ^ 2 / (6 * Real.sqrt (2 * π) * Real.exp (π ^ 2 / 12))
-      = Real.sqrt ε / Real.sqrt (2 * π) * ((π ^ 2 / (6 * ε)) / Real.exp (π ^ 2 / 12)) *
-          Real.sqrt ε := by
+  calc π ^ 2 / (6 * sqrt (2 * π) * exp (π ^ 2 / 12))
+      = sqrt ε / sqrt (2 * π) * ((π ^ 2 / (6 * ε)) / exp (π ^ 2 / 12)) *
+          sqrt ε := by
         field_simp
         rw [hsq]
-    _ ≤ Real.sqrt ε / Real.sqrt (2 * π) * (Real.exp (π ^ 2 / (6 * ε)) / Real.exp (π ^ 2 / 12)) *
-          Real.sqrt ε := by gcongr
+    _ ≤ sqrt ε / sqrt (2 * π) * (exp (π ^ 2 / (6 * ε)) / exp (π ^ 2 / 12)) *
+          sqrt ε := by gcongr
 
 lemma inv_f_tendsto : Tendsto (fun q : ℝ => 1 / f (1 - q)) (𝓝[<] 1) (𝓝 0) := by
-  have hpi := Real.pi_pos
-  set K := π ^ 2 / (6 * Real.sqrt (2 * π) * Real.exp (π ^ 2 / 12)) with hK
+  have hpi := pi_pos
+  set K := π ^ 2 / (6 * sqrt (2 * π) * exp (π ^ 2 / 12)) with hK
   have hKpos : 0 < K := by
-    rw [hK]; have : 0 < Real.sqrt (2 * π) := Real.sqrt_pos.mpr (by positivity); positivity
-  have hlim : Tendsto (fun q : ℝ => Real.sqrt (1 - q) / K) (𝓝[<] 1) (𝓝 0) := by
-    have : Tendsto (fun q : ℝ => Real.sqrt (1 - q) / K) (𝓝 1) (𝓝 (Real.sqrt (1 - 1) / K)) :=
-      ((Real.continuous_sqrt.comp (continuous_const.sub continuous_id)).div_const K).tendsto 1
+    rw [hK]; have : 0 < sqrt (2 * π) := sqrt_pos.mpr (by positivity); positivity
+  have hlim : Tendsto (fun q : ℝ => sqrt (1 - q) / K) (𝓝[<] 1) (𝓝 0) := by
+    have : Tendsto (fun q : ℝ => sqrt (1 - q) / K) (𝓝 1) (𝓝 (sqrt (1 - 1) / K)) :=
+      ((continuous_sqrt.comp (continuous_const.sub continuous_id)).div_const K).tendsto 1
     simpa using this.mono_left nhdsWithin_le_nhds
   apply squeeze_zero' _ _ hlim
   · filter_upwards [self_mem_nhdsWithin] with q hq
@@ -466,7 +468,7 @@ lemma inv_f_tendsto : Tendsto (fun q : ℝ => 1 / f (1 - q)) (𝓝[<] 1) (𝓝 0
   · filter_upwards [self_mem_nhdsWithin] with q hq
     have hε : 0 < 1 - q := by simp at hq; linarith
     have hl := f_lower hε
-    have hs : 0 < Real.sqrt (1 - q) := Real.sqrt_pos.mpr hε
+    have hs : 0 < sqrt (1 - q) := sqrt_pos.mpr hε
     have hfpos : 0 < f (1 - q) := lt_of_lt_of_le (by positivity) hl
     rw [div_le_div_iff₀ hfpos hKpos, one_mul]
     rw [div_le_iff₀ hs] at hl
@@ -477,7 +479,7 @@ lemma Ioo_ev : ∀ᶠ q in 𝓝[<] (1 : ℝ), q ∈ Set.Ioo (1 / 2 : ℝ) 1 :=
   Ioo_mem_nhdsLT (by norm_num)
 
 /-- `D q = (t - ε - ε^2/2) / ε^2` with `t = -log q`, `ε = 1 - q`. -/
-noncomputable def D (q : ℝ) : ℝ := (-Real.log q - (1 - q) - (1 - q) ^ 2 / 2) / (1 - q) ^ 2
+noncomputable def D (q : ℝ) : ℝ := (-log q - (1 - q) - (1 - q) ^ 2 / 2) / (1 - q) ^ 2
 
 lemma D_tendsto : Tendsto D (𝓝[<] 1) (𝓝 0) := by
   have hlim : Tendsto (fun q : ℝ => 2 * (1 - q)) (𝓝[<] 1) (𝓝 0) := by
@@ -490,19 +492,19 @@ lemma D_tendsto : Tendsto D (𝓝[<] 1) (𝓝 0) := by
   have hε : 0 < 1 - q := by linarith
   have hb := log_bound h0 h1
   unfold D
-  rw [Real.norm_eq_abs, abs_div, abs_of_pos (by positivity : (0:ℝ) < (1 - q) ^ 2),
+  rw [norm_eq_abs, abs_div, abs_of_pos (by positivity : (0:ℝ) < (1 - q) ^ 2),
     div_le_iff₀ (by positivity)]
   calc _ ≤ 2 * (1 - q) ^ 3 := hb
     _ = 2 * (1 - q) * (1 - q) ^ 2 := by ring
 
 lemma ratio_eq {q : ℝ} (_h0 : 1 / 2 < q) (h1 : q < 1) :
-    -Real.log q / (1 - q) = 1 + (1 - q) / 2 + D q * (1 - q) := by
+    -log q / (1 - q) = 1 + (1 - q) / 2 + D q * (1 - q) := by
   have hε : 0 < 1 - q := by linarith
   unfold D
   field_simp
   ring
 
-lemma ratio_tendsto : Tendsto (fun q : ℝ => -Real.log q / (1 - q)) (𝓝[<] 1) (𝓝 1) := by
+lemma ratio_tendsto : Tendsto (fun q : ℝ => -log q / (1 - q)) (𝓝[<] 1) (𝓝 1) := by
   have hε : Tendsto (fun q : ℝ => 1 - q) (𝓝[<] 1) (𝓝 0) := by
     have : Tendsto (fun q : ℝ => 1 - q) (𝓝 1) (𝓝 (1 - 1)) :=
       (continuous_const.sub continuous_id).tendsto 1
@@ -516,12 +518,12 @@ lemma ratio_tendsto : Tendsto (fun q : ℝ => -Real.log q / (1 - q)) (𝓝[<] 1)
   exact (ratio_eq hq.1 hq.2).symm
 
 lemma diff_eq {q : ℝ} (h0 : 1 / 2 < q) (h1 : q < 1) :
-    1 / (-Real.log q) - 1 / (1 - q) = -(1 / 2 + D q) / (-Real.log q / (1 - q)) := by
+    1 / (-log q) - 1 / (1 - q) = -(1 / 2 + D q) / (-log q / (1 - q)) := by
   have hε : 0 < 1 - q := by linarith
-  have ht : 0 < -Real.log q := by
-    have := Real.log_neg (by linarith) h1; linarith
+  have ht : 0 < -log q := by
+    have := log_neg (by linarith) h1; linarith
   have hr := ratio_eq h0 h1
-  have ht' : -Real.log q = (1 - q) * (1 + (1 - q) / 2 + D q * (1 - q)) := by
+  have ht' : -log q = (1 - q) * (1 + (1 - q) / 2 + D q * (1 - q)) := by
     rw [div_eq_iff hε.ne'] at hr; linarith
   have hρ : 0 < 1 + (1 - q) / 2 + D q * (1 - q) := by
     rw [← hr]; positivity
@@ -534,8 +536,8 @@ lemma diff_eq {q : ℝ} (h0 : 1 / 2 < q) (h1 : q < 1) :
   ring
 
 lemma diff_tendsto :
-    Tendsto (fun q : ℝ => 1 / (-Real.log q) - 1 / (1 - q)) (𝓝[<] 1) (𝓝 (-1 / 2)) := by
-  have : Tendsto (fun q : ℝ => -(1 / 2 + D q) / (-Real.log q / (1 - q))) (𝓝[<] 1)
+    Tendsto (fun q : ℝ => 1 / (-log q) - 1 / (1 - q)) (𝓝[<] 1) (𝓝 (-1 / 2)) := by
+  have : Tendsto (fun q : ℝ => -(1 / 2 + D q) / (-log q / (1 - q))) (𝓝[<] 1)
       (𝓝 (-(1 / 2 + 0) / 1)) :=
     ((tendsto_const_nhds.add D_tendsto).neg).div ratio_tendsto one_ne_zero
   have e : (-(1 / 2 + 0) / 1 : ℝ) = -1 / 2 := by norm_num
@@ -544,65 +546,65 @@ lemma diff_tendsto :
   filter_upwards [Ioo_ev] with q hq
   exact (diff_eq hq.1 hq.2).symm
 
-lemma t_tendsto : Tendsto (fun q : ℝ => -Real.log q) (𝓝[<] 1) (𝓝[>] 0) := by
+lemma t_tendsto : Tendsto (fun q : ℝ => -log q) (𝓝[<] 1) (𝓝[>] 0) := by
   apply tendsto_nhdsWithin_iff.mpr
   constructor
-  · have : Tendsto (fun q : ℝ => -Real.log q) (𝓝 1) (𝓝 (-Real.log 1)) :=
-      (Real.continuousAt_log one_ne_zero).neg
+  · have : Tendsto (fun q : ℝ => -log q) (𝓝 1) (𝓝 (-log 1)) :=
+      (continuousAt_log one_ne_zero).neg
     simpa using this.mono_left nhdsWithin_le_nhds
   · filter_upwards [Ioo_ev] with q hq
-    have := Real.log_neg (by linarith [hq.1]) hq.2
+    have := log_neg (by linarith [hq.1]) hq.2
     simp only [Set.mem_Ioi]; linarith
 
 lemma R_tendsto :
-    Tendsto (fun q : ℝ => P (Real.exp (-(4 * π ^ 2 / -Real.log q)))) (𝓝[<] 1) (𝓝 1) := by
+    Tendsto (fun q : ℝ => P (exp (-(4 * π ^ 2 / -log q)))) (𝓝[<] 1) (𝓝 1) := by
   apply P_tendsto_one.comp
   apply tendsto_nhdsWithin_iff.mpr
   constructor
-  · apply Real.tendsto_exp_atBot.comp
+  · apply tendsto_exp_atBot.comp
     apply tendsto_neg_atTop_atBot.comp
     have h := (tendsto_inv_nhdsGT_zero.comp t_tendsto).const_mul_atTop
       (show (0:ℝ) < 4 * π ^ 2 by positivity)
     simpa [div_eq_mul_inv] using h
-  · exact Eventually.of_forall fun q => (Real.exp_pos _).le
+  · exact Eventually.of_forall fun q => (exp_pos _).le
 
 
 lemma main_eq {q : ℝ} (h0 : 1 / 2 < q) (h1 : q < 1) :
     F q / f (1 - q) =
-      Real.sqrt (-Real.log q / (1 - q)) * Real.exp (-(-Real.log q) / 24) *
-        Real.exp (π ^ 2 / 6 * (1 / (-Real.log q) - 1 / (1 - q)) + π ^ 2 / 12) /
-        P (Real.exp (-(4 * π ^ 2 / -Real.log q))) - 1 / f (1 - q) := by
-  have hpi := Real.pi_pos
+      sqrt (-log q / (1 - q)) * exp (-(-log q) / 24) *
+        exp (π ^ 2 / 6 * (1 / (-log q) - 1 / (1 - q)) + π ^ 2 / 12) /
+        P (exp (-(4 * π ^ 2 / -log q))) - 1 / f (1 - q) := by
+  have hpi := pi_pos
   have hq0 : 0 < q := by linarith
   have hε : 0 < 1 - q := by linarith
-  set t := -Real.log q with ht_def
-  have ht : 0 < t := by have := Real.log_neg hq0 h1; rw [ht_def]; linarith
-  have hexpq : Real.exp (-t) = q := by rw [ht_def, neg_neg, Real.exp_log hq0]
+  set t := -log q with ht_def
+  have ht : 0 < t := by have := log_neg hq0 h1; rw [ht_def]; linarith
+  have hexpq : exp (-t) = q := by rw [ht_def, neg_neg, exp_log hq0]
   have hform := P_formula ht
   rw [hexpq] at hform
-  set R := P (Real.exp (-(4 * π ^ 2 / t))) with hR
-  have hRpos : 0 < R := P_pos (Real.exp_pos _)
-    (Real.exp_lt_one_iff.mpr (neg_lt_zero.mpr (by positivity)))
+  set R := P (exp (-(4 * π ^ 2 / t))) with hR
+  have hRpos : 0 < R := P_pos (exp_pos _)
+    (exp_lt_one_iff.mpr (neg_lt_zero.mpr (by positivity)))
   have hPpos : 0 < P q := P_pos hq0 h1
-  set A := Real.sqrt (t / (1 - q)) with hA
-  set s := Real.sqrt ((1 - q) / (2 * π)) with hs
-  have hsplit : Real.sqrt (t / (2 * π)) = A * s := by
-    rw [hA, hs, ← Real.sqrt_mul (by positivity)]
+  set A := sqrt (t / (1 - q)) with hA
+  set s := sqrt ((1 - q) / (2 * π)) with hs
+  have hsplit : sqrt (t / (2 * π)) = A * s := by
+    rw [hA, hs, ← sqrt_mul (by positivity)]
     congr 1
     field_simp
   rw [hsplit] at hform
-  set X := Real.exp (π ^ 2 / (6 * (1 - q)) - π ^ 2 / 12) with hX
-  set e1 := Real.exp (-t / 24) with he1
-  set e2 := Real.exp (π ^ 2 / 6 * (1 / t - 1 / (1 - q)) + π ^ 2 / 12) with he2
-  have hexp : Real.exp (-(π ^ 2 / (6 * t))) * X * e2 = 1 := by
-    rw [hX, he2, ← Real.exp_add, ← Real.exp_add]
+  set X := exp (π ^ 2 / (6 * (1 - q)) - π ^ 2 / 12) with hX
+  set e1 := exp (-t / 24) with he1
+  set e2 := exp (π ^ 2 / 6 * (1 / t - 1 / (1 - q)) + π ^ 2 / 12) with he2
+  have hexp : exp (-(π ^ 2 / (6 * t))) * X * e2 = 1 := by
+    rw [hX, he2, ← exp_add, ← exp_add]
     have harg : -(π ^ 2 / (6 * t)) + (π ^ 2 / (6 * (1 - q)) - π ^ 2 / 12) +
         (π ^ 2 / 6 * (1 / t - 1 / (1 - q)) + π ^ 2 / 12) = 0 := by
       field_simp; ring
-    rw [harg, Real.exp_zero]
+    rw [harg, exp_zero]
   have hf : f (1 - q) = s * X := by rw [f, hs, hX]
-  have hspos : 0 < s := Real.sqrt_pos.mpr (by positivity)
-  have hXpos : 0 < X := Real.exp_pos _
+  have hspos : 0 < s := sqrt_pos.mpr (by positivity)
+  have hXpos : 0 < X := exp_pos _
   have hfpos : 0 < f (1 - q) := by rw [hf]; positivity
   rw [F_eq hq0 h1, sub_div]
   congr 1
@@ -610,22 +612,22 @@ lemma main_eq {q : ℝ} (h0 : 1 / 2 < q) (h1 : q < 1) :
   linear_combination (-(X * e2)) * hform - R * hexp
 
 lemma final : Tendsto (fun q : ℝ => F q / f (1 - q)) (𝓝[<] 1) (𝓝 1) := by
-  have hpi := Real.pi_pos
-  have h1 : Tendsto (fun q : ℝ => Real.sqrt (-Real.log q / (1 - q))) (𝓝[<] 1) (𝓝 1) := by
-    have := (Real.continuous_sqrt.tendsto 1).comp ratio_tendsto
-    rw [Real.sqrt_one] at this
+  have hpi := pi_pos
+  have h1 : Tendsto (fun q : ℝ => sqrt (-log q / (1 - q))) (𝓝[<] 1) (𝓝 1) := by
+    have := (continuous_sqrt.tendsto 1).comp ratio_tendsto
+    rw [sqrt_one] at this
     exact this
-  have ht0 : Tendsto (fun q : ℝ => -Real.log q) (𝓝[<] 1) (𝓝 0) :=
+  have ht0 : Tendsto (fun q : ℝ => -log q) (𝓝[<] 1) (𝓝 0) :=
     t_tendsto.mono_right nhdsWithin_le_nhds
-  have h2 : Tendsto (fun q : ℝ => Real.exp (-(-Real.log q) / 24)) (𝓝[<] 1) (𝓝 1) := by
-    have := (Real.continuous_exp.tendsto _).comp ((ht0.neg).div_const 24)
-    simpa [Function.comp_def] using this
+  have h2 : Tendsto (fun q : ℝ => exp (-(-log q) / 24)) (𝓝[<] 1) (𝓝 1) := by
+    have := (continuous_exp.tendsto _).comp ((ht0.neg).div_const 24)
+    simpa [comp_def] using this
   have h3 : Tendsto (fun q : ℝ =>
-      Real.exp (π ^ 2 / 6 * (1 / (-Real.log q) - 1 / (1 - q)) + π ^ 2 / 12)) (𝓝[<] 1) (𝓝 1) := by
-    have := (Real.continuous_exp.tendsto _).comp
+      exp (π ^ 2 / 6 * (1 / (-log q) - 1 / (1 - q)) + π ^ 2 / 12)) (𝓝[<] 1) (𝓝 1) := by
+    have := (continuous_exp.tendsto _).comp
       ((diff_tendsto.const_mul (π ^ 2 / 6)).add_const (π ^ 2 / 12))
     have e : π ^ 2 / 6 * (-1 / 2) + π ^ 2 / 12 = 0 := by ring
-    rw [e, Real.exp_zero] at this
+    rw [e, exp_zero] at this
     exact this
   have hall := (((h1.mul h2).mul h3).div R_tendsto one_ne_zero).sub inv_f_tendsto
   simp only [mul_one, div_one, sub_zero] at hall
