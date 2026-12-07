@@ -83,7 +83,7 @@ lemma hasDerivAt_integral_on_Iio {f : ℝ → ℝ} {T u : ℝ} (hT : 0 < T)
   have hcontAt : ContinuousAt f u := hf.continuousAt (isOpen_Iio.mem_nhds hu)
   exact integral_hasDerivAt_right
     (intervalIntegrable_on_Iio hT hf hu)
-    (hf.stronglyMeasurableAtFilter isOpen_Iio (isOpen_Iio.mem_nhds hu))
+    (hf.stronglyMeasurableAtFilter isOpen_Iio u)
     hcontAt
 
 end NSGronwallClosure
@@ -113,10 +113,10 @@ theorem OMA.solution :
       exact hd
     have hexp_d : HasDerivAt (fun x => Real.exp (-I_K x)) (Real.exp (-I_K u) * (-K u)) u :=
       (hIK_d.neg).exp
-    convert hg_d.mul hexp_d using 1
-    ext
-    simp
-    ring
+    have hmul := hg_d.mul hexp_d
+    have hval : K u * Z u * Real.exp (-I_K u) + g u * (Real.exp (-I_K u) * -K u) =
+        (K u * Z u - K u * g u) * Real.exp (-I_K u) := by ring
+    rwa [hval] at hmul
   have h_cont : ContinuousOn h (Ico 0 T) := fun u hu =>
     (h_hasDeriv u hu).continuousAt.continuousWithinAt
   have h_deriv_nonpos : ∀ u ∈ interior (Ico 0 T), deriv h u ≤ 0 := by
