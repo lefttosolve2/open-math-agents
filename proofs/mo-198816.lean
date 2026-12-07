@@ -77,15 +77,6 @@ lemma ProwDD : ∀ i, (∑ j ∈ Finset.univ.erase i, |P i j|) ≤ |P i i| := by
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 0 in
-lemma PcolDD : ∀ j, (∑ i ∈ Finset.univ.erase j, |P i j|) ≤ |P j j| := by
-  intro j
-  have habs : ∀ a b, |P a b| = P a b := fun a b => abs_of_pos (Ppos a b)
-  simp_rw [habs]
-  rw [Finset.sum_erase_eq_sub (Finset.mem_univ j), Pcolsum]
-  fin_cases j <;> norm_num [P]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
 lemma wpos : ∀ i, 0 < w i := by
   intro i
   fin_cases i <;> norm_num [w]
@@ -101,19 +92,6 @@ lemma vne : v ≠ 0 := by
   intro hv
   have h := congrArg Complex.im (congrFun hv (0 : Fin 13))
   norm_num [v] at h
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
-lemma lam_normSq : Complex.normSq lam = 373212001 / 373000000 := by
-  norm_num [lam, Complex.normSq_apply]
-
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 0 in
-lemma one_lt_norm_lam : 1 < ‖lam‖ := by
-  have h : 1 < Complex.normSq lam := by rw [lam_normSq]; norm_num
-  rw [Complex.normSq_eq_norm_sq] at h
-  have hnonneg := norm_nonneg lam
-  nlinarith
 
 /- Exact weighted mean of the eigenvector. -/
 set_option maxRecDepth 4096 in
