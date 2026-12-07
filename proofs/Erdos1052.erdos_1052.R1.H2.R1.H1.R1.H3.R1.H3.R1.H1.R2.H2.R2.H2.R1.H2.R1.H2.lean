@@ -1,7 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H3_R1_H3_R1_H1_R2_H2_R2_H2_R1_H2_R1
--- Credit: @RGerhardt-Pressmind
 
-/-! The two possible suppliers of 61 are determined by the exact source balance and rational path bounds. The modular primality checker adapts the Lucas certificates of @MatriX- (PR #42675). The geometric root estimate uses the earlier Weight257Roots proof. -/
+/-! The two possible suppliers of 61 are determined by the exact source balance and rational path bounds. The modular primality checker adapts the Lucas certificates of  (PR #42675). The geometric root estimate uses the earlier Weight257Roots proof. -/
 
 section
 namespace OMA.Fixed1729
@@ -120,11 +119,10 @@ theorem modPow_correct (m a fuel e : Nat) (hm : 0 < m) (he : e < 2^fuel) :
 end OMA.Fixed1729Pow
 namespace OMA.Fixed1729Lucas
 open OMA.Fixed1729Pow
-theorem certify (n g bits : ℕ) (fs : List ℕ) (hn : 1<n)
-    (power : n-1 < 2^bits) (decomp : fs.prod = n-1)
-    (primes : ∀ p ∈ fs, Nat.Prime p)
+theorem certify {n : ℕ} (g bits : ℕ) (fs : List ℕ) (primes : ∀ p ∈ fs, Nat.Prime p := by decide +kernel)
+    (hn : 1<n := by decide) (power : n-1 < 2^bits := by decide +kernel) (decomp : fs.prod = n-1 := by decide +kernel)
     (check : modPow n g bits (n-1) = 1 ∧
-      fs.all (fun p => !(modPow n g bits ((n-1)/p) == 1)) = true) : n.Prime := by
+      fs.all (fun p => !(modPow n g bits ((n-1)/p) == 1)) = true := by decide +kernel) : n.Prime := by
   have translate (e : ℕ) (he : e < 2^bits) :
       (g : ZMod n)^e = 1 ↔ modPow n g bits e = 1 := by
     rw [modPow_correct _ _ _ _ (by omega) he]
@@ -158,40 +156,17 @@ theorem c47809 : Nat.Prime 47809 := by norm_num
 theorem c58369 : Nat.Prime 58369 := by norm_num
 theorem c95617 : Nat.Prime 95617 := by norm_num
 set_option maxRecDepth 32768 in
-theorem c353641 : Nat.Prime 353641 := by
-  apply certify 353641 11 19 [2,2,2,3,5,7,421] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have h : ∀q∈([2,2,2,3,5,7,421]:List ℕ), q=2 ∨ q=3 ∨ q=5 ∨ q=7 ∨ q=421 := by decide +kernel
-    rcases h q hq with rfl|rfl|rfl|rfl|rfl
-    · exact c2
-    · exact c3
-    · exact c5
-    · exact c7
-    · exact c421
-  · decide +kernel
+theorem c353641 : Nat.Prime 353641 :=
+  certify 11 19 [2,2,2,3,5,7,421]
 set_option maxRecDepth 32768 in
-theorem c428033 : Nat.Prime 428033 := by
-  apply certify 428033 3 19 [2,2,2,2,2,2,2,2,2,2,2,11,19] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have h : ∀q∈([2,2,2,2,2,2,2,2,2,2,2,11,19]:List ℕ), q=2 ∨ q=11 ∨ q=19 := by decide +kernel
-    rcases h q hq with rfl|rfl|rfl
-    · exact c2
-    · exact c11
-    · exact c19
-  · decide +kernel
+theorem c428033 : Nat.Prime 428033 :=
+  certify 3 19 [2,2,2,2,2,2,2,2,2,2,2,11,19]
 set_option maxRecDepth 32768 in
-theorem c561377 : Nat.Prime 561377 := by
-  apply certify 561377 3 20 [2,2,2,2,2,53,331] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have h : ∀q∈([2,2,2,2,2,53,331]:List ℕ), q=2 ∨ q=53 ∨ q=331 := by decide +kernel
-    rcases h q hq with rfl|rfl|rfl
-    · exact c2
-    · exact c53
-    · exact c331
-  · decide +kernel
+theorem c561377 : Nat.Prime 561377 :=
+  certify 3 20 [2,2,2,2,2,53,331]
 set_option maxRecDepth 32768 in
 theorem c125123236840173674393761 : Nat.Prime 125123236840173674393761 := by
-  apply certify 125123236840173674393761 19 77 [2,2,2,2,2,3,5,7,17,421,26209,353641,561377] (by decide) (by decide +kernel) (by decide +kernel)
+  refine certify 19 77 [2,2,2,2,2,3,5,7,17,421,26209,353641,561377] ?_
   · intro q hq
     have h : ∀q∈([2,2,2,2,2,3,5,7,17,421,26209,353641,561377]:List ℕ), q=2 ∨ q=3 ∨ q=5 ∨ q=7 ∨ q=17 ∨ q=421 ∨ q=26209 ∨ q=353641 ∨ q=561377 := by decide +kernel
     rcases h q hq with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
@@ -204,7 +179,6 @@ theorem c125123236840173674393761 : Nat.Prime 125123236840173674393761 := by
     · exact c26209
     · exact c353641
     · exact c561377
-  · decide +kernel
 end OMA.Fixed1729Certs
 end
 
@@ -1959,8 +1933,9 @@ end
 section
 namespace OMA.Fixed1729.Certified
 open Finset
-theorem impossible_prime {p d : ℕ} (lo : 1<d) (hi : d<p) (dv : d∣p) (pp : p.Prime) : False := by
-  rcases (Nat.dvd_prime pp).mp dv with e|e <;> omega
+theorem impossible_prime {α : Prop} {p : ℕ} (d : ℕ) (pp : p.Prime) (lo : 1<d := by decide) (hi : d<p := by decide)
+    (dv : d∣p := by decide) : α :=
+  False.elim (by rcases (Nat.dvd_prime pp).mp dv with e|e <;> omega)
 theorem product_le {rows : List Row} {s : Finset ℕ} {a b : ℕ}
     (pos : 0<b) (den : ∀p∈s,0<(numden rows p).2)
     (test : (∏p∈s,(numden rows p).1)*b ≤ a*(∏p∈s,(numden rows p).2)) :
@@ -2065,47 +2040,47 @@ private theorem classify : ∀z∈grid,(Weights.rootValue z-1).Prime → Weights
   simp only [grid,mem_insert,mem_singleton] at mz
   rcases mz with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact (Nat.not_prime_one pp).elim
-  · exact (impossible_prime (p:=57) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1681) (d:=41) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=985) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 41 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
-  · exact (impossible_prime (p:=9825) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=115) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=3363) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=1971) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1155) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=231) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=6727) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=135) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · decide +kernel
-  · exact (impossible_prime (p:=15) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=7887) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4623) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · exact (impossible_prime (p:=927) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=543) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9247) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=63) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1855) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=3711) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2175) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=255) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=7423) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4351) (d:=19) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=511) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=8703) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1023) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2047) (d:=23) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4095) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · decide +kernel
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · decide +kernel
+  · decide +kernel
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 19 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 23 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
 set_option maxRecDepth 28000 in
 set_option maxHeartbeats 3500000 in
@@ -2431,61 +2406,61 @@ private theorem classify : ∀z∈grid,(Weights.rootValue z-1).Prime → Weights
   simp only [grid,mem_insert,mem_singleton] at mz
   rcases mz with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact (Nat.not_prime_one pp).elim
-  · exact (impossible_prime (p:=57) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1681) (d:=41) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=985) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=28593) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 41 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=16761) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9825) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=115) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=3363) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=1971) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1155) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=19651) (d:=43) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 43 pp
   · decide +kernel
-  · exact (impossible_prime (p:=231) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=6727) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=135) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=15) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=13455) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=7887) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4623) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=927) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=26911) (d:=17) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=543) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15775) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9247) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=63) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1855) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 17 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
-  · exact (impossible_prime (p:=31551) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=18495) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=3711) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2175) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=255) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=7423) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4351) (d:=19) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=511) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=14847) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=8703) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1023) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=29695) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=17407) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2047) (d:=23) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4095) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 19 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 23 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=16383) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=32767) (d:=7) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
 set_option maxRecDepth 28000 in
 set_option maxHeartbeats 3500000 in
 private theorem small_le : ∏p∈small,potential rows p ≤ 1243228603149/1000000000000 := product_le (by decide) (by decide +kernel) (by decide +kernel)
@@ -3018,52 +2993,52 @@ private theorem classify : ∀z∈grid,(Weights.rootValue z-1).Prime → Weights
   simp only [grid,mem_insert,mem_singleton] at mz
   rcases mz with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact (Nat.not_prime_one pp).elim
-  · exact (impossible_prime (p:=57) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1681) (d:=41) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=985) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 41 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
-  · exact (impossible_prime (p:=9825) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=115) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=3363) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=1971) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1155) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=231) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=6727) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=135) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · decide +kernel
-  · exact (impossible_prime (p:=15) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · exact (impossible_prime (p:=13455) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · exact (impossible_prime (p:=7887) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4623) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · exact (impossible_prime (p:=927) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=543) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15775) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9247) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=63) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1855) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=3711) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2175) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=255) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=7423) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4351) (d:=19) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=511) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=14847) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=8703) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1023) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2047) (d:=23) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4095) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=16383) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · decide +kernel
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · decide +kernel
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · decide +kernel
+  · decide +kernel
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 19 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 23 pp
+  · exact impossible_prime 3 pp
+  · decide +kernel
+  · exact impossible_prime 3 pp
 set_option maxRecDepth 28000 in
 set_option maxHeartbeats 3500000 in
 private theorem small_le : ∏p∈base,potential rows p ≤ 38202124883/31250000000 := product_le (by decide) (by decide +kernel) (by decide +kernel)
@@ -3172,44 +3147,44 @@ private theorem classify : ∀z∈grid,(Weights.rootValue z-1).Prime → Weights
   simp only [grid,mem_insert,mem_singleton] at mz
   rcases mz with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact (Nat.not_prime_one pp).elim
-  · exact (impossible_prime (p:=57) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1681) (d:=41) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=985) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 41 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=115) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=3363) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=1971) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1155) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=231) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=6727) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=135) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · decide +kernel
-  · exact (impossible_prime (p:=15) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=7887) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4623) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · exact (impossible_prime (p:=927) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=543) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=63) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1855) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=3711) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2175) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=255) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=7423) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4351) (d:=19) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=511) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1023) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2047) (d:=23) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4095) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · decide +kernel
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · decide +kernel
+  · decide +kernel
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 19 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 23 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
 set_option maxRecDepth 28000 in
 set_option maxHeartbeats 3500000 in
@@ -3649,129 +3624,44 @@ private theorem prime809 : Nat.Prime 809 := by norm_num
 private theorem prime1087 : Nat.Prime 1087 := by norm_num
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1500000 in
-private theorem prime2311 : Nat.Prime 2311 := by
-  apply certify 2311 3 12 [2,3,5,7,11] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have table : ∀q∈([2,3,5,7,11]:List ℕ), q=2 ∨ q=3 ∨ q=5 ∨ q=7 ∨ q=11 := by decide +kernel
-    rcases table q hq with rfl|rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime5
-    · exact prime7
-    · exact prime11
-  · decide +kernel
+private theorem prime2311 : Nat.Prime 2311 :=
+  certify 3 12 [2,3,5,7,11]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1500000 in
-private theorem prime3943 : Nat.Prime 3943 := by
-  apply certify 3943 3 12 [2,3,3,3,73] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have table : ∀q∈([2,3,3,3,73]:List ℕ), q=2 ∨ q=3 ∨ q=73 := by decide +kernel
-    rcases table q hq with rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime73
-  · decide +kernel
+private theorem prime3943 : Nat.Prime 3943 :=
+  certify 3 12 [2,3,3,3,73]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1500000 in
-private theorem prime8191 : Nat.Prime 8191 := by
-  apply certify 8191 17 13 [2,3,3,5,7,13] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have table : ∀q∈([2,3,3,5,7,13]:List ℕ), q=2 ∨ q=3 ∨ q=5 ∨ q=7 ∨ q=13 := by decide +kernel
-    rcases table q hq with rfl|rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime5
-    · exact prime7
-    · exact prime13
-  · decide +kernel
+private theorem prime8191 : Nat.Prime 8191 :=
+  certify 17 13 [2,3,3,5,7,13]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1500000 in
-private theorem prime63103 : Nat.Prime 63103 := by
-  apply certify 63103 3 16 [2,3,13,809] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have table : ∀q∈([2,3,13,809]:List ℕ), q=2 ∨ q=3 ∨ q=13 ∨ q=809 := by decide +kernel
-    rcases table q hq with rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime13
-    · exact prime809
-  · decide +kernel
+private theorem prime63103 : Nat.Prime 63103 :=
+  certify 3 16 [2,3,13,809]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1500000 in
-private theorem prime78607 : Nat.Prime 78607 := by
-  apply certify 78607 3 17 [2,3,3,11,397] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have table : ∀q∈([2,3,3,11,397]:List ℕ), q=2 ∨ q=3 ∨ q=11 ∨ q=397 := by decide +kernel
-    rcases table q hq with rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime11
-    · exact prime397
-  · decide +kernel
+private theorem prime78607 : Nat.Prime 78607 :=
+  certify 3 17 [2,3,3,11,397]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1500000 in
-private theorem prime107647 : Nat.Prime 107647 := by
-  apply certify 107647 5 17 [2,3,7,11,233] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have table : ∀q∈([2,3,7,11,233]:List ℕ), q=2 ∨ q=3 ∨ q=7 ∨ q=11 ∨ q=233 := by decide +kernel
-    rcases table q hq with rfl|rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime7
-    · exact prime11
-    · exact prime233
-  · decide +kernel
+private theorem prime107647 : Nat.Prime 107647 :=
+  certify 5 17 [2,3,7,11,233]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1500000 in
-private theorem prime131071 : Nat.Prime 131071 := by
-  apply certify 131071 3 17 [2,3,5,17,257] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have table : ∀q∈([2,3,5,17,257]:List ℕ), q=2 ∨ q=3 ∨ q=5 ∨ q=17 ∨ q=257 := by decide +kernel
-    rcases table q hq with rfl|rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime5
-    · exact prime17
-    · exact prime257
-  · decide +kernel
+private theorem prime131071 : Nat.Prime 131071 :=
+  certify 3 17 [2,3,5,17,257]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1500000 in
-private theorem prime228751 : Nat.Prime 228751 := by
-  apply certify 228751 3 18 [2,3,5,5,5,5,61] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have table : ∀q∈([2,3,5,5,5,5,61]:List ℕ), q=2 ∨ q=3 ∨ q=5 ∨ q=61 := by decide +kernel
-    rcases table q hq with rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime5
-    · exact prime61
-  · decide +kernel
+private theorem prime228751 : Nat.Prime 228751 :=
+  certify 3 18 [2,3,5,5,5,5,61]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1500000 in
-private theorem prime390223 : Nat.Prime 390223 := by
-  apply certify 390223 7 19 [2,3,3,7,19,163] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have table : ∀q∈([2,3,3,7,19,163]:List ℕ), q=2 ∨ q=3 ∨ q=7 ∨ q=19 ∨ q=163 := by decide +kernel
-    rcases table q hq with rfl|rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime7
-    · exact prime19
-    · exact prime163
-  · decide +kernel
+private theorem prime390223 : Nat.Prime 390223 :=
+  certify 7 19 [2,3,3,7,19,163]
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1500000 in
-private theorem prime524287 : Nat.Prime 524287 := by
-  apply certify 524287 3 19 [2,3,3,3,7,19,73] (by decide) (by decide +kernel) (by decide +kernel)
-  · intro q hq
-    have table : ∀q∈([2,3,3,3,7,19,73]:List ℕ), q=2 ∨ q=3 ∨ q=7 ∨ q=19 ∨ q=73 := by decide +kernel
-    rcases table q hq with rfl|rfl|rfl|rfl|rfl
-    · exact prime2
-    · exact prime3
-    · exact prime7
-    · exact prime19
-    · exact prime73
-  · decide +kernel
+private theorem prime524287 : Nat.Prime 524287 :=
+  certify 3 19 [2,3,3,3,7,19,73]
 def known : Finset ℕ := {7,31,67,127,271,463,577,1087,2311,3943,8191,63103,78607,107647,131071,228751,390223,524287}
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 1500000 in
@@ -3815,71 +3705,71 @@ private theorem classify : ∀z∈grid,(Weights.rootValue z-1).Prime → Weights
   simp only [grid,mem_insert,mem_singleton] at mz
   rcases mz with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact (Nat.not_prime_one pp).elim
-  · exact (impossible_prime (p:=57) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1681) (d:=41) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=48777) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=985) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=28593) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 41 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=16761) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9825) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=115) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=3363) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=1971) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=57187) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1155) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33523) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=19651) (d:=43) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 43 pp
   · decide +kernel
-  · exact (impossible_prime (p:=231) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=6727) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=135) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=39303) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=13455) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=7887) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4623) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=927) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=26911) (d:=17) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=543) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15775) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9247) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=63) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1855) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=53823) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 17 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=31551) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=18495) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=3711) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2175) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=36991) (d:=71) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=255) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=7423) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4351) (d:=19) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=511) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=14847) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=8703) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1023) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=29695) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=17407) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2047) (d:=23) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=59391) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=34815) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4095) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 71 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 19 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 23 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=16383) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=32767) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=65535) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
 set_option maxRecDepth 28000 in
 set_option maxHeartbeats 3500000 in
 private theorem small_le : ∏p∈small,potential rows p ≤ 1247833872143/1000000000000 := product_le (by decide) (by decide +kernel) (by decide +kernel)
@@ -4336,92 +4226,92 @@ private theorem classify : ∀z∈grid,(Weights.rootValue z-1).Prime → Weights
   simp only [grid,mem_insert,mem_singleton] at mz
   rcases mz with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact (Nat.not_prime_one pp).elim
-  · exact (impossible_prime (p:=57) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1681) (d:=41) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=48777) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=985) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=28593) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 41 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=16761) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9825) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=167041) (d:=7) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
   · decide +kernel
-  · exact (impossible_prime (p:=115) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=3363) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=97555) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
-  · exact (impossible_prime (p:=1971) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=57187) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1155) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33523) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=19651) (d:=43) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 43 pp
   · decide +kernel
-  · exact (impossible_prime (p:=231) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=6727) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=195111) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=135) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=114375) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=67047) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=39303) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=13455) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=7887) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=4623) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=134095) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=927) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=26911) (d:=17) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=543) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15775) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9247) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=157215) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=63) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1855) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=53823) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 17 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=31551) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=18495) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=3711) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=2175) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=36991) (d:=71) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=255) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=7423) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=215295) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4351) (d:=19) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=126207) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=73983) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=511) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=14847) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=8703) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=252415) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=147967) (d:=79) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1023) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=29695) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=17407) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2047) (d:=23) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=59391) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=34815) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4095) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=118783) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=69631) (d:=179) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 71 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 19 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 79 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 23 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 179 pp
   · decide +kernel
-  · exact (impossible_prime (p:=237567) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=139263) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=16383) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=32767) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=65535) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=262143) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
 set_option maxRecDepth 28000 in
 set_option maxHeartbeats 3500000 in
 private theorem small_le : ∏p∈small,potential rows p ≤ 1249747297431/1000000000000 := product_le (by decide) (by decide +kernel) (by decide +kernel)
@@ -4878,80 +4768,80 @@ private theorem classify : ∀z∈grid,(Weights.rootValue z-1).Prime → Weights
   simp only [grid,mem_insert,mem_singleton] at mz
   rcases mz with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact (Nat.not_prime_one pp).elim
-  · exact (impossible_prime (p:=57) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1681) (d:=41) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=48777) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=985) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=28593) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 41 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=16761) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9825) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=115) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=3363) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=97555) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
-  · exact (impossible_prime (p:=1971) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=57187) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1155) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33523) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=19651) (d:=43) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 43 pp
   · decide +kernel
-  · exact (impossible_prime (p:=231) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=6727) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=135) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=114375) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=67047) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=39303) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=13455) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=7887) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4623) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=927) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=26911) (d:=17) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=543) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15775) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9247) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=63) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1855) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=53823) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 17 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=31551) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=18495) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=3711) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=2175) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=36991) (d:=71) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=255) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=7423) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4351) (d:=19) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=126207) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=73983) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=511) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=14847) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=8703) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1023) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=29695) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=17407) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2047) (d:=23) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=59391) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=34815) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4095) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=118783) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=69631) (d:=179) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 71 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 19 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 23 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 179 pp
   · decide +kernel
-  · exact (impossible_prime (p:=16383) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=32767) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=65535) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
 set_option maxRecDepth 28000 in
 set_option maxHeartbeats 3500000 in
@@ -5724,104 +5614,104 @@ private theorem classify : ∀z∈grid,(Weights.rootValue z-1).Prime → Weights
   simp only [grid,mem_insert,mem_singleton] at mz
   rcases mz with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact (Nat.not_prime_one pp).elim
-  · exact (impossible_prime (p:=57) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1681) (d:=41) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=48777) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=985) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=28593) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 41 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=16761) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=486097) (d:=241) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9825) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=284953) (d:=79) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=167041) (d:=7) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 241 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 79 pp
+  · exact impossible_prime 7 pp
   · decide +kernel
-  · exact (impossible_prime (p:=115) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=3363) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=97555) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
-  · exact (impossible_prime (p:=1971) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=57187) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1155) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33523) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=19651) (d:=43) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=334083) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 43 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=231) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=6727) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=195111) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=135) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=114375) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=67047) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=39303) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=13455) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · decide +kernel
-  · exact (impossible_prime (p:=7887) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · exact (impossible_prime (p:=4623) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=134095) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=927) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=26911) (d:=17) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=543) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15775) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=457503) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9247) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=268191) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=157215) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=63) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1855) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=53823) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=31551) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=18495) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=314431) (d:=13) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
-  · exact (impossible_prime (p:=3711) (d:=3) (by decide) (by decide) (by decide) pp).elim
   · decide +kernel
-  · exact (impossible_prime (p:=2175) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 17 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=36991) (d:=71) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=255) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=7423) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=215295) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4351) (d:=19) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=126207) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=73983) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=511) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=14847) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=430591) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=8703) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=252415) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=147967) (d:=79) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1023) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=29695) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=17407) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=504831) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=295935) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2047) (d:=23) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=59391) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=34815) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4095) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=118783) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=69631) (d:=179) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
   · decide +kernel
-  · exact (impossible_prime (p:=237567) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=139263) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=16383) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=475135) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=278527) (d:=223) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=32767) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=65535) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=262143) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · decide +kernel
+  · exact impossible_prime 71 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 19 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 79 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 23 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 179 pp
+  · decide +kernel
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 223 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · decide +kernel
+  · exact impossible_prime 3 pp
   · decide +kernel
 set_option maxRecDepth 28000 in
 set_option maxHeartbeats 3500000 in
@@ -7004,104 +6894,104 @@ private theorem classify : ∀z∈grid,(Weights.rootValue z-1).Prime → Weights
   simp only [grid,mem_insert,mem_singleton] at mz
   rcases mz with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact (Nat.not_prime_one pp).elim
-  · exact (impossible_prime (p:=57) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1681) (d:=41) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=48777) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=985) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=28593) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 41 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=16761) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=486097) (d:=241) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9825) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=284953) (d:=79) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=167041) (d:=7) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 241 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 79 pp
+  · exact impossible_prime 7 pp
   · decide +kernel
-  · exact (impossible_prime (p:=115) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=3363) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=97555) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
-  · exact (impossible_prime (p:=1971) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=57187) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1155) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33523) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=19651) (d:=43) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=334083) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 43 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=231) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=6727) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=195111) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=135) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=114375) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=67047) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=39303) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=13455) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · decide +kernel
-  · exact (impossible_prime (p:=7887) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · exact (impossible_prime (p:=4623) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=134095) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=927) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=26911) (d:=17) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=543) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15775) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=457503) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9247) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=268191) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=157215) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=63) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1855) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=53823) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=31551) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=18495) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=314431) (d:=13) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
-  · exact (impossible_prime (p:=3711) (d:=3) (by decide) (by decide) (by decide) pp).elim
   · decide +kernel
-  · exact (impossible_prime (p:=2175) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 17 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=36991) (d:=71) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=255) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=7423) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=215295) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4351) (d:=19) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=126207) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=73983) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=511) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=14847) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=430591) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=8703) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=252415) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=147967) (d:=79) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1023) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=29695) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=17407) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=504831) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=295935) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2047) (d:=23) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=59391) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=34815) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4095) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=118783) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=69631) (d:=179) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
   · decide +kernel
-  · exact (impossible_prime (p:=237567) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=139263) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=16383) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=475135) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=278527) (d:=223) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=32767) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=65535) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=262143) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · decide +kernel
+  · exact impossible_prime 71 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 19 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 79 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 23 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 179 pp
+  · decide +kernel
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 223 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · decide +kernel
+  · exact impossible_prime 3 pp
   · decide +kernel
 set_option maxRecDepth 28000 in
 set_option maxHeartbeats 3500000 in
@@ -7264,21 +7154,21 @@ private theorem classify {F : Finset ℕ} (ctx : Rules F) (small : ∀p∈F,p≤
   interval_cases k
   · exfalso
     exact ctx.five 199 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=205) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     have m0 := ctx.child 211 ms (by decide) 53 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 53∉allowedSmall) (small 53 m0 (by decide))
-  · exact (Certified.impossible_prime (p:=217) (d:=7) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 7 ps
   · exact (off (by decide +kernel)).elim
   · exfalso
     exact ctx.five 229 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=235) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     exact ctx.square 241 ms (by decide) 11 (by decide +kernel) (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=247) (d:=13) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=253) (d:=11) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=259) (d:=7) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=265) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 13 ps
+  · exact Certified.impossible_prime 11 ps
+  · exact Certified.impossible_prime 7 ps
+  · exact Certified.impossible_prime 5 ps
   · exact (off (by decide +kernel)).elim
   · exfalso
     have m0 := ctx.child 277 ms (by decide) 139 (by decide +kernel) (by decide) (by decide)
@@ -7286,26 +7176,26 @@ private theorem classify {F : Finset ℕ} (ctx : Rules F) (small : ∀p∈F,p≤
   · exfalso
     have m0 := ctx.child 283 ms (by decide) 71 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 71∉allowedSmall) (small 71 m0 (by decide))
-  · exact (Certified.impossible_prime (p:=289) (d:=17) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=295) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=301) (d:=7) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 17 ps
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 7 ps
   · exfalso
     exact ctx.distinct 307 ms (by decide) 223 (core (by decide)) (by decide) (by decide) 7 (by decide +kernel) (by decide) (by decide) (by decide)
   · exfalso
     have m0 := ctx.child 313 ms (by decide) 157 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 157∉allowedSmall) (small 157 m0 (by decide))
-  · exact (Certified.impossible_prime (p:=319) (d:=11) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=325) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 11 ps
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     have m0 := ctx.child 331 ms (by decide) 83 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 83∉allowedSmall) (small 83 m0 (by decide))
   · exfalso
     exact ctx.square 337 ms (by decide) 13 (by decide +kernel) (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=343) (d:=7) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 7 ps
   · exfalso
     exact ctx.five 349 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=355) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=361) (d:=19) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 19 ps
   · exfalso
     have m0 := ctx.child 367 ms (by decide) 23 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 23∉allowedSmall) (small 23 m0 (by decide))
@@ -7314,59 +7204,59 @@ private theorem classify {F : Finset ℕ} (ctx : Rules F) (small : ∀p∈F,p≤
     exact (by decide +kernel : 11∉allowedSmall) (small 11 m0 (by decide))
   · exfalso
     exact ctx.five 379 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=385) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=391) (d:=17) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 17 ps
   · exfalso
     have m0 := ctx.child 397 ms (by decide) 199 (by decide +kernel) (by decide) (by decide)
     exact ctx.five 199 m0 (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=403) (d:=13) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 13 ps
   · exfalso
     exact ctx.five 409 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=415) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     have m0 := ctx.child 421 ms (by decide) 211 (by decide +kernel) (by decide) (by decide)
     have m1 := ctx.child 211 m0 (by decide) 53 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 53∉allowedSmall) (small 53 m1 (by decide))
-  · exact (Certified.impossible_prime (p:=427) (d:=7) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 7 ps
   · exfalso
     exact ctx.distinct 433 ms (by decide) 223 (core (by decide)) (by decide) (by decide) 7 (by decide +kernel) (by decide) (by decide) (by decide)
   · exfalso
     exact ctx.five 439 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=445) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=451) (d:=11) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 11 ps
   · exfalso
     have m0 := ctx.child 457 ms (by decide) 229 (by decide +kernel) (by decide) (by decide)
     exact ctx.five 229 m0 (by decide) (by decide)
   · exact (off (by decide +kernel)).elim
-  · exact (Certified.impossible_prime (p:=469) (d:=7) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=475) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=481) (d:=13) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 7 ps
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 13 ps
   · exact Or.inl rfl
-  · exact (Certified.impossible_prime (p:=493) (d:=17) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 17 ps
   · exfalso
     exact ctx.five 499 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=505) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=511) (d:=7) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=517) (d:=11) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 7 ps
+  · exact Certified.impossible_prime 11 ps
   · exfalso
     have m0 := ctx.child 523 ms (by decide) 131 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 131∉allowedSmall) (small 131 m0 (by decide))
-  · exact (Certified.impossible_prime (p:=529) (d:=23) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=535) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 23 ps
+  · exact Certified.impossible_prime 5 ps
   · exact (off (by decide +kernel)).elim
   · exfalso
     have m0 := ctx.child 547 ms (by decide) 137 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 137∉allowedSmall) (small 137 m0 (by decide))
-  · exact (Certified.impossible_prime (p:=553) (d:=7) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=559) (d:=13) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=565) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 7 ps
+  · exact Certified.impossible_prime 13 ps
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     have m0 := ctx.child 571 ms (by decide) 11 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 11∉allowedSmall) (small 11 m0 (by decide))
   · exact (off (by decide +kernel)).elim
-  · exact (Certified.impossible_prime (p:=583) (d:=11) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=589) (d:=19) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=595) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 11 ps
+  · exact Certified.impossible_prime 19 ps
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     exact ctx.distinct 601 ms (by decide) 223 (core (by decide)) (by decide) (by decide) 7 (by decide +kernel) (by decide) (by decide) (by decide)
   · exfalso
@@ -7377,34 +7267,34 @@ private theorem classify {F : Finset ℕ} (ctx : Rules F) (small : ∀p∈F,p≤
     exact ctx.distinct 307 m0 (by decide) 223 (core (by decide)) (by decide) (by decide) 7 (by decide +kernel) (by decide) (by decide) (by decide)
   · exfalso
     exact ctx.five 619 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=625) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     have m0 := ctx.child 631 ms (by decide) 79 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 79∉allowedSmall) (small 79 m0 (by decide))
-  · exact (Certified.impossible_prime (p:=637) (d:=7) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 7 ps
   · exfalso
     exact ctx.distinct 643 ms (by decide) 223 (core (by decide)) (by decide) (by decide) 7 (by decide +kernel) (by decide) (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=649) (d:=11) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=655) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 11 ps
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     have m0 := ctx.child 661 ms (by decide) 331 (by decide +kernel) (by decide) (by decide)
     have m1 := ctx.child 331 m0 (by decide) 83 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 83∉allowedSmall) (small 83 m1 (by decide))
-  · exact (Certified.impossible_prime (p:=667) (d:=23) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 23 ps
   · exfalso
     have m0 := ctx.child 673 ms (by decide) 337 (by decide +kernel) (by decide) (by decide)
     exact ctx.square 337 m0 (by decide) 13 (by decide +kernel) (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=679) (d:=7) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=685) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 7 ps
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     have m0 := ctx.child 691 ms (by decide) 173 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 173∉allowedSmall) (small 173 m0 (by decide))
-  · exact (Certified.impossible_prime (p:=697) (d:=17) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=703) (d:=19) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 17 ps
+  · exact Certified.impossible_prime 19 ps
   · exfalso
     exact ctx.five 709 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=715) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=721) (d:=7) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 7 ps
   · exfalso
     exact ctx.distinct 727 ms (by decide) 223 (core (by decide)) (by decide) (by decide) 7 (by decide +kernel) (by decide) (by decide) (by decide)
   · exfalso
@@ -7413,97 +7303,97 @@ private theorem classify {F : Finset ℕ} (ctx : Rules F) (small : ∀p∈F,p≤
     exact (by decide +kernel : 23∉allowedSmall) (small 23 m1 (by decide))
   · exfalso
     exact ctx.five 739 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=745) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     have m0 := ctx.child 751 ms (by decide) 47 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 47∉allowedSmall) (small 47 m0 (by decide))
   · exfalso
     have m0 := ctx.child 757 ms (by decide) 379 (by decide +kernel) (by decide) (by decide)
     exact ctx.five 379 m0 (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=763) (d:=7) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 7 ps
   · exfalso
     exact ctx.five 769 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=775) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=781) (d:=11) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 11 ps
   · exfalso
     have m0 := ctx.child 787 ms (by decide) 197 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 197∉allowedSmall) (small 197 m0 (by decide))
-  · exact (Certified.impossible_prime (p:=793) (d:=13) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=799) (d:=17) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=805) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 13 ps
+  · exact Certified.impossible_prime 17 ps
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     exact ctx.distinct 811 ms (by decide) 223 (core (by decide)) (by decide) (by decide) 7 (by decide +kernel) (by decide) (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=817) (d:=19) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 19 ps
   · exfalso
     have m0 := ctx.child 823 ms (by decide) 103 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 103∉allowedSmall) (small 103 m0 (by decide))
   · exfalso
     exact ctx.five 829 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=835) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=841) (d:=29) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=847) (d:=7) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 29 ps
+  · exact Certified.impossible_prime 7 ps
   · exfalso
     exact ctx.distinct 853 ms (by decide) 223 (core (by decide)) (by decide) (by decide) 7 (by decide +kernel) (by decide) (by decide) (by decide)
   · exfalso
     exact ctx.five 859 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=865) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=871) (d:=13) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 13 ps
   · exfalso
     have m0 := ctx.child 877 ms (by decide) 439 (by decide +kernel) (by decide) (by decide)
     exact ctx.five 439 m0 (by decide) (by decide)
   · exfalso
     have m0 := ctx.child 883 ms (by decide) 13 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 13∉allowedSmall) (small 13 m0 (by decide))
-  · exact (Certified.impossible_prime (p:=889) (d:=7) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=895) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=901) (d:=17) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 7 ps
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 17 ps
   · exfalso
     have m0 := ctx.child 907 ms (by decide) 227 (by decide +kernel) (by decide) (by decide)
     exact ctx.red 227 m0 (by decide) (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=913) (d:=11) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 11 ps
   · exfalso
     exact ctx.five 919 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=925) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=931) (d:=7) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 7 ps
   · exfalso
     exact ctx.distinct 937 ms (by decide) 223 (core (by decide)) (by decide) (by decide) 7 (by decide +kernel) (by decide) (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=943) (d:=23) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=949) (d:=13) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=955) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=961) (d:=31) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 23 ps
+  · exact Certified.impossible_prime 13 ps
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 31 ps
   · exfalso
     exact ctx.square 967 ms (by decide) 11 (by decide +kernel) (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=973) (d:=7) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=979) (d:=11) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=985) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 7 ps
+  · exact Certified.impossible_prime 11 ps
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     exact ctx.distinct 991 ms (by decide) 61 (core (by decide)) (by decide) (by decide) 31 (by decide +kernel) (by decide) (by decide) (by decide)
   · exfalso
     have m0 := ctx.child 997 ms (by decide) 499 (by decide +kernel) (by decide) (by decide)
     exact ctx.five 499 m0 (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=1003) (d:=17) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 17 ps
   · exfalso
     exact ctx.five 1009 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=1015) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     exact ctx.distinct 1021 ms (by decide) 223 (core (by decide)) (by decide) (by decide) 7 (by decide +kernel) (by decide) (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=1027) (d:=13) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 13 ps
   · exfalso
     have m0 := ctx.child 1033 ms (by decide) 11 (by decide +kernel) (by decide) (by decide)
     exact (by decide +kernel : 11∉allowedSmall) (small 11 m0 (by decide))
   · exfalso
     exact ctx.five 1039 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=1045) (d:=5) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
   · exfalso
     have m0 := ctx.child 1051 ms (by decide) 263 (by decide +kernel) (by decide) (by decide)
     exact ctx.red 263 m0 (by decide) (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=1057) (d:=7) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 7 ps
   · exfalso
     exact ctx.distinct 1063 ms (by decide) 223 (core (by decide)) (by decide) (by decide) 7 (by decide +kernel) (by decide) (by decide) (by decide)
   · exfalso
     exact ctx.five 1069 ms (by decide) (by decide)
-  · exact (Certified.impossible_prime (p:=1075) (d:=5) (by decide) (by decide) (by decide) ps).elim
-  · exact (Certified.impossible_prime (p:=1081) (d:=23) (by decide) (by decide) (by decide) ps).elim
+  · exact Certified.impossible_prime 5 ps
+  · exact Certified.impossible_prime 23 ps
 set_option maxRecDepth 20000 in
 set_option maxHeartbeats 3500000 in
 theorem first_possible_extra {n q : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
@@ -8217,104 +8107,104 @@ private theorem classify : ∀z∈grid,(Weights.rootValue z-1).Prime → Weights
   simp only [grid,mem_insert,mem_singleton] at mz
   rcases mz with rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl|rfl
   · exact (Nat.not_prime_one pp).elim
-  · exact (impossible_prime (p:=57) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1681) (d:=41) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=48777) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=985) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=28593) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 41 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=16761) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=486097) (d:=241) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9825) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=284953) (d:=79) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=167041) (d:=7) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 241 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 79 pp
+  · exact impossible_prime 7 pp
   · decide +kernel
-  · exact (impossible_prime (p:=115) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=3363) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=97555) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
-  · exact (impossible_prime (p:=1971) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=57187) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1155) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=33523) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=19651) (d:=43) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=334083) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 43 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=231) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=6727) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=195111) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=135) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=114375) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=67047) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=39303) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=13455) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · decide +kernel
-  · exact (impossible_prime (p:=7887) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · decide +kernel
-  · exact (impossible_prime (p:=4623) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=134095) (d:=5) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
   · decide +kernel
-  · exact (impossible_prime (p:=927) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=26911) (d:=17) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=543) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=15775) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=457503) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=9247) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=268191) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=157215) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=63) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1855) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=53823) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=31551) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=18495) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=314431) (d:=13) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
   · decide +kernel
-  · exact (impossible_prime (p:=3711) (d:=3) (by decide) (by decide) (by decide) pp).elim
   · decide +kernel
-  · exact (impossible_prime (p:=2175) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 17 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=36991) (d:=71) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=255) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=7423) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=215295) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4351) (d:=19) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=126207) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=73983) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=511) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=14847) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=430591) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=8703) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=252415) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=147967) (d:=79) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=1023) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=29695) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=17407) (d:=13) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=504831) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=295935) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=2047) (d:=23) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=59391) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=34815) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=4095) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=118783) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=69631) (d:=179) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
   · decide +kernel
-  · exact (impossible_prime (p:=237567) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=139263) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=16383) (d:=3) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=475135) (d:=5) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=278527) (d:=223) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=32767) (d:=7) (by decide) (by decide) (by decide) pp).elim
-  · exact (impossible_prime (p:=65535) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
   · decide +kernel
-  · exact (impossible_prime (p:=262143) (d:=3) (by decide) (by decide) (by decide) pp).elim
+  · exact impossible_prime 3 pp
+  · decide +kernel
+  · exact impossible_prime 71 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 19 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 79 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 13 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 23 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 179 pp
+  · decide +kernel
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 3 pp
+  · exact impossible_prime 5 pp
+  · exact impossible_prime 223 pp
+  · exact impossible_prime 7 pp
+  · exact impossible_prime 3 pp
+  · decide +kernel
+  · exact impossible_prime 3 pp
   · decide +kernel
 set_option maxRecDepth 28000 in
 set_option maxHeartbeats 3500000 in
