@@ -142,9 +142,21 @@ private def feasible (y floorNat : ℕ) (opts : List ℕ) : Prop :=
   ∃ X : Finset ℕ, X⊆opts.toFinset ∧
     (∏p∈X,(1+1/(p:ℚ)))≤34360432957/34359738368 ∧
     (floorNat:ℚ)/10000000000000≤(∏p∈X,(1+1/(p:ℚ))) ∧
-    (∀{p r : ℕ},p∈X → r∈opts → r.Prime → r∣p+1 → r∈X) ∧
-    (∀{p q r : ℕ},p∈X → q∈X → p≠q → r.Prime → r≠2 → r≠65537 → r≠y →
-      r∣p+1 → r∣q+1 → False)
+    (∀{p r : ℕ},p∈X → ∀ (_ : r∈opts := by decide) (_ : r.Prime := by norm_num) (_ : r∣p+1 := by decide), r∈X) ∧
+    (∀{p q r : ℕ},p∈X → q∈X → ∀ (_ : p≠q := by decide) (_ : r.Prime := by norm_num) (_ : r≠2 := by decide)
+      (_ : r≠65537 := by decide) (_ : r≠y := by decide) (_ : r∣p+1 := by decide) (_ : r∣q+1 := by decide), False)
+
+theorem aw {X : Finset ℕ} (hhi : (∏ p∈X,(1+1/(p:ℚ))) ≤ 34360432957/34359738368)
+    (yes : List ℕ) (known : ∀p∈yes, p∈X) (nd : yes.Nodup := by decide) (pos : ∀p∈yes,0<p := by decide)
+    (gt : 34360432957*yes.prod < (yes.map Nat.succ).prod*34359738368 := by decide) : False :=
+  aboveWeightWindow X hhi yes known nd pos gt
+
+theorem bw {X : Finset ℕ} {L : List ℕ} {floorNat : ℕ} (sub : X⊆L.toFinset)
+    (hlo : (floorNat:ℚ)/10000000000000 ≤ ∏p∈X,(1+1/(p:ℚ))) (no : List ℕ) (absent : ∀p∈no, p∉X)
+    (nd : L.Nodup := by decide) (pos : ∀p∈L,0<p := by decide)
+    (lt : let avail := L.filter fun p => decide (p∉no)
+          (avail.map Nat.succ).prod*10000000000000 < floorNat*avail.prod := by decide) : False :=
+  belowWeightWindow X L sub nd pos floorNat hlo no absent lt
 
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
@@ -191,52 +203,50 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap147457 : ¬feasible 147457 10000201421556 opts147457 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts147457 sub (by decide) (by decide) 10000201421556 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible147457 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -256,55 +266,53 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap737281 : ¬feasible 737281 10000201404535 opts737281 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts737281 sub (by decide) (by decide) 10000201404535 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                       by_cases m116916223 : 116916223∈X
-                      · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                      · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible737281 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -324,52 +332,50 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap1032193 : ¬feasible 1032193 10000201424681 opts1032193 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts1032193 sub (by decide) (by decide) 10000201424681 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible1032193 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -389,55 +395,53 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap1130497 : ¬feasible 1130497 10000201404711 opts1130497 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts1130497 sub (by decide) (by decide) 10000201404711 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                       by_cases m116916223 : 116916223∈X
-                      · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                      · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible1130497 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -457,110 +461,108 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap1179649 : ¬feasible 1179649 10000202044737 opts1179649 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts1179649 sub (by decide) (by decide) 10000202044737 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m9437191 : 9437191∈X
                   · by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                       by_cases m33554167 : 33554167∈X
-                      · exact high [131071,155383,262147,524287,4194271,9437191,16777183,33554167] (by simp [m131071,m155383,m262147,m524287,m4194271,m9437191,m16777183,m33554167]) (by decide) (by decide) (by decide)
-                      · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                      · exact aw hi [131071,155383,262147,524287,4194271,9437191,16777183,33554167] (by simp [m131071,m155383,m262147,m524287,m4194271,m9437191,m16777183,m33554167])
+                      · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                         by_cases m116916223 : 116916223∈X
-                        · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                          have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                          have m536866807 : 536866807∉X := fun h => m67108351 (need (p:=536866807) h (by decide) (by norm_num) (by decide))
-                          have m554410111 : 554410111∉X := fun h => clash (p:=554410111) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                        · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                          have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                          have m536866807 : 536866807∉X := fun h => m67108351 (need h)
+                          have m554410111 : 554410111∉X := fun h => clash (r:=223) h m116916223
                           by_cases m603980287 : 603980287∈X
-                          · have m636452863 : 636452863∉X := fun h => clash (p:=636452863) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                            have m1073733343 : 1073733343∉X := fun h => m33554167 (need (p:=1073733343) h (by decide) (by norm_num) (by decide))
+                          · have m636452863 : 636452863∉X := fun h => clash (r:=19423) h m155383
+                            have m1073733343 : 1073733343∉X := fun h => m33554167 (need h)
                             by_cases m1073758207 : 1073758207∈X
-                            · have m1108813087 : 1108813087∉X := fun h => clash (p:=1108813087) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                            · have m1108813087 : 1108813087∉X := fun h => clash (r:=223) h m116916223
                               by_cases m2079620083 : 2079620083∈X
-                              · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
+                              · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
                                 by_cases m2147483647 : 2147483647∈X
-                                · have m3741361951 : 3741361951∉X := fun h => m116917561 (need (p:=3741361951) h (by decide) (by norm_num) (by decide))
-                                  exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,3741361951] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m3741361951]) (by decide)
-                                · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,2147483647] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m2147483647]) (by decide)
-                              · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
-                                exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2079620083,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2079620083,m2147477503]) (by decide)
-                            · have m1108813087 : 1108813087∉X := fun h => clash (p:=1108813087) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                              exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m1108813087]) (by decide)
-                          · have m636452863 : 636452863∉X := fun h => clash (p:=636452863) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                            have m1073733343 : 1073733343∉X := fun h => m33554167 (need (p:=1073733343) h (by decide) (by norm_num) (by decide))
-                            exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116917561,277205023,536866807,554410111,603980287,636452863,1073733343] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116917561,m277205023,m536866807,m554410111,m603980287,m636452863,m1073733343]) (by decide)
+                                · have m3741361951 : 3741361951∉X := fun h => m116917561 (need h)
+                                  exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,3741361951] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m3741361951])
+                                · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,2147483647] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m2147483647])
+                              · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
+                                exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2079620083,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2079620083,m2147477503])
+                            · have m1108813087 : 1108813087∉X := fun h => clash (r:=223) h m116916223
+                              exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m1108813087])
+                          · have m636452863 : 636452863∉X := fun h => clash (r:=19423) h m155383
+                            have m1073733343 : 1073733343∉X := fun h => m33554167 (need h)
+                            exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116917561,277205023,536866807,554410111,603980287,636452863,1073733343] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116917561,m277205023,m536866807,m554410111,m603980287,m636452863,m1073733343])
                         · by_cases m116917561 : 116917561∈X
-                          · have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                            have m536866807 : 536866807∉X := fun h => m67108351 (need (p:=536866807) h (by decide) (by norm_num) (by decide))
-                            have m554410111 : 554410111∉X := fun h => clash (p:=554410111) (q:=116917561) (r:=223) h m116917561 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                          · have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                            have m536866807 : 536866807∉X := fun h => m67108351 (need h)
+                            have m554410111 : 554410111∉X := fun h => clash (r:=223) h m116917561
                             by_cases m603980287 : 603980287∈X
-                            · have m636452863 : 636452863∉X := fun h => clash (p:=636452863) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                              have m1073733343 : 1073733343∉X := fun h => m33554167 (need (p:=1073733343) h (by decide) (by norm_num) (by decide))
+                            · have m636452863 : 636452863∉X := fun h => clash (r:=19423) h m155383
+                              have m1073733343 : 1073733343∉X := fun h => m33554167 (need h)
                               by_cases m1073758207 : 1073758207∈X
-                              · have m1108813087 : 1108813087∉X := fun h => clash (p:=1108813087) (q:=116917561) (r:=223) h m116917561 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                              · have m1108813087 : 1108813087∉X := fun h => clash (r:=223) h m116917561
                                 by_cases m2079620083 : 2079620083∈X
-                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
+                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
                                   by_cases m2147483647 : 2147483647∈X
                                   · by_cases m3741361951 : 3741361951∈X
                                     · by_cases m4295032831 : 4295032831∈X
-                                      · have m4930645087 : 4930645087∉X := fun h => clash (p:=4930645087) (q:=2079620083) (r:=7933) h m2079620083 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                                        exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,4930645087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m4930645087]) (by decide)
-                                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,4295032831] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m4295032831]) (by decide)
-                                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,3741361951] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m3741361951]) (by decide)
-                                  · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,2147483647] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m2147483647]) (by decide)
-                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
-                                  exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087,2079620083,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2079620083,m2147477503]) (by decide)
-                              · have m1108813087 : 1108813087∉X := fun h => clash (p:=1108813087) (q:=116917561) (r:=223) h m116917561 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                                exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m1108813087]) (by decide)
-                            · have m636452863 : 636452863∉X := fun h => clash (p:=636452863) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                              have m1073733343 : 1073733343∉X := fun h => m33554167 (need (p:=1073733343) h (by decide) (by norm_num) (by decide))
-                              exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,603980287,636452863,1073733343] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m603980287,m636452863,m1073733343]) (by decide)
-                          · have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                            exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023]) (by decide)
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                                      · have m4930645087 : 4930645087∉X := fun h => clash (r:=7933) h m2079620083
+                                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,4930645087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m4930645087])
+                                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,4295032831] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m4295032831])
+                                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,3741361951] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m3741361951])
+                                  · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503,2147483647] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503,m2147483647])
+                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
+                                  exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087,2079620083,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2079620083,m2147477503])
+                              · have m1108813087 : 1108813087∉X := fun h => clash (r:=223) h m116917561
+                                exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m1108813087])
+                            · have m636452863 : 636452863∉X := fun h => clash (r:=19423) h m155383
+                              have m1073733343 : 1073733343∉X := fun h => m33554167 (need h)
+                              exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,277205023,536866807,554410111,603980287,636452863,1073733343] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m277205023,m536866807,m554410111,m603980287,m636452863,m1073733343])
+                          · have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                            exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023])
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                       by_cases m33554167 : 33554167∈X
-                      · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313,m67108351]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313,m33554167]) (by decide)
+                      · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313,m67108351])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313,m33554167])
                   · by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                      exact low [63463,1015423,1048573,8123383,8662657,9437191,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m9437191,m17325313]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,9437191,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m9437191,m16777183]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,9437191,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m9437191,m17325313])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,9437191,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m9437191,m16777183])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible1179649 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -580,105 +582,103 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap1376257 : ¬feasible 1376257 10000202143102 opts1376257 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts1376257 sub (by decide) (by decide) 10000202143102 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
             by_cases m2752513 : 2752513∈X
-            · have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-              have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
+            · have m4194271 : 4194271∉X := fun h => m131071 (need h)
+              have m8123383 : 8123383∉X := fun h => m1015423 (need h)
               by_cases m8662657 : 8662657∈X
-              · have m16777183 : 16777183∉X := fun h => m524287 (need (p:=16777183) h (by decide) (by norm_num) (by decide))
-                exact low [131071,155383,524287,1015423,1048573,4194271,8123383,16777183] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271,m8123383,m16777183]) (by decide)
-              · exact low [131071,155383,524287,1015423,1048573,4194271,8123383,8662657] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271,m8123383,m8662657]) (by decide)
-            · have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-              exact low [131071,155383,524287,1015423,1048573,2752513,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m2752513,m4194271]) (by decide)
+              · have m16777183 : 16777183∉X := fun h => m524287 (need h)
+                exact bw sub lo [131071,155383,524287,1015423,1048573,4194271,8123383,16777183] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271,m8123383,m16777183])
+              · exact bw sub lo [131071,155383,524287,1015423,1048573,4194271,8123383,8662657] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271,m8123383,m8662657])
+            · have m4194271 : 4194271∉X := fun h => m131071 (need h)
+              exact bw sub lo [131071,155383,524287,1015423,1048573,2752513,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m2752513,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m2752513 : 2752513∈X
                 · by_cases m4194271 : 4194271∈X
-                  · exact high [131071,155383,262147,524287,2752513,4194271] (by simp [m131071,m155383,m262147,m524287,m2752513,m4194271]) (by decide) (by decide) (by decide)
-                  · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                    have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                  · exact aw hi [131071,155383,262147,524287,2752513,4194271] (by simp [m131071,m155383,m262147,m524287,m2752513,m4194271])
+                  · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                    have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                     by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                      have m33554167 : 33554167∉X := fun h => m4194271 (need (p:=33554167) h (by decide) (by norm_num) (by decide))
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                      have m33554167 : 33554167∉X := fun h => m4194271 (need h)
                       by_cases m67108351 : 67108351∈X
-                      · exact high [131071,155383,262147,524287,2752513,16777183,67108351] (by simp [m131071,m155383,m262147,m524287,m2752513,m16777183,m67108351]) (by decide) (by decide) (by decide)
+                      · exact aw hi [131071,155383,262147,524287,2752513,16777183,67108351] (by simp [m131071,m155383,m262147,m524287,m2752513,m16777183,m67108351])
                       · by_cases m116916223 : 116916223∈X
-                        · exact high [131071,155383,262147,524287,2752513,16777183,116916223] (by simp [m131071,m155383,m262147,m524287,m2752513,m16777183,m116916223]) (by decide) (by decide) (by decide)
+                        · exact aw hi [131071,155383,262147,524287,2752513,16777183,116916223] (by simp [m131071,m155383,m262147,m524287,m2752513,m16777183,m116916223])
                         · by_cases m116917561 : 116917561∈X
-                          · exact high [131071,155383,262147,524287,2752513,16777183,116917561] (by simp [m131071,m155383,m262147,m524287,m2752513,m16777183,m116917561]) (by decide) (by decide) (by decide)
-                          · have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                            have m536866807 : 536866807∉X := fun h => m67108351 (need (p:=536866807) h (by decide) (by norm_num) (by decide))
-                            have m554410111 : 554410111∉X := fun h => clash (p:=554410111) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                            have m636452863 : 636452863∉X := fun h => clash (p:=636452863) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                            have m1073733343 : 1073733343∉X := fun h => m33554167 (need (p:=1073733343) h (by decide) (by norm_num) (by decide))
+                          · exact aw hi [131071,155383,262147,524287,2752513,16777183,116917561] (by simp [m131071,m155383,m262147,m524287,m2752513,m16777183,m116917561])
+                          · have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                            have m536866807 : 536866807∉X := fun h => m67108351 (need h)
+                            have m554410111 : 554410111∉X := fun h => clash (r:=19423) h m155383
+                            have m636452863 : 636452863∉X := fun h => clash (r:=19423) h m155383
+                            have m1073733343 : 1073733343∉X := fun h => m33554167 (need h)
                             by_cases m1073758207 : 1073758207∈X
                             · by_cases m1108813087 : 1108813087∈X
                               · by_cases m2079620083 : 2079620083∈X
-                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
+                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
                                   by_cases m2147483647 : 2147483647∈X
-                                  · have m2455242487 : 2455242487∉X := fun h => clash (p:=2455242487) (q:=1108813087) (r:=223) h m1108813087 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                                    have m3741361951 : 3741361951∉X := fun h => m116917561 (need (p:=3741361951) h (by decide) (by norm_num) (by decide))
+                                  · have m2455242487 : 2455242487∉X := fun h => clash (r:=223) h m1108813087
+                                    have m3741361951 : 3741361951∉X := fun h => m116917561 (need h)
                                     by_cases m4295032831 : 4295032831∈X
-                                    · have m4930645087 : 4930645087∉X := fun h => clash (p:=4930645087) (q:=2079620083) (r:=7933) h m2079620083 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                                      exact low [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,2455242487,3741361951,4930645087] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m2455242487,m3741361951,m4930645087]) (by decide)
-                                    · exact low [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,2455242487,3741361951,4295032831] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m2455242487,m3741361951,m4295032831]) (by decide)
-                                  · have m2455242487 : 2455242487∉X := fun h => clash (p:=2455242487) (q:=1108813087) (r:=223) h m1108813087 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                                    exact low [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,2147483647,2455242487] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m2147483647,m2455242487]) (by decide)
-                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
+                                    · have m4930645087 : 4930645087∉X := fun h => clash (r:=7933) h m2079620083
+                                      exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,2455242487,3741361951,4930645087] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m2455242487,m3741361951,m4930645087])
+                                    · exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,2455242487,3741361951,4295032831] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m2455242487,m3741361951,m4295032831])
+                                  · have m2455242487 : 2455242487∉X := fun h => clash (r:=223) h m1108813087
+                                    exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,2147483647,2455242487] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m2147483647,m2455242487])
+                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
                                   by_cases m2147483647 : 2147483647∈X
-                                  · have m2455242487 : 2455242487∉X := fun h => clash (p:=2455242487) (q:=1108813087) (r:=223) h m1108813087 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                                    exact low [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2079620083,2147477503,2455242487] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2079620083,m2147477503,m2455242487]) (by decide)
-                                  · exact low [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2079620083,2147477503,2147483647] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2079620083,m2147477503,m2147483647]) (by decide)
+                                  · have m2455242487 : 2455242487∉X := fun h => clash (r:=223) h m1108813087
+                                    exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2079620083,2147477503,2455242487] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2079620083,m2147477503,m2455242487])
+                                  · exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2079620083,2147477503,2147483647] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2079620083,m2147477503,m2147483647])
                               · by_cases m2079620083 : 2079620083∈X
-                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
-                                  exact low [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503]) (by decide)
-                                · exact low [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2079620083] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2079620083]) (by decide)
+                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
+                                  exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503])
+                                · exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2079620083] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2079620083])
                             · by_cases m1108813087 : 1108813087∈X
                               · by_cases m2079620083 : 2079620083∈X
-                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
-                                  exact low [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,2147477503] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m2147477503]) (by decide)
-                                · exact low [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,2079620083] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m2079620083]) (by decide)
-                              · exact low [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m1108813087]) (by decide)
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                      have m33554167 : 33554167∉X := fun h => m4194271 (need (p:=33554167) h (by decide) (by norm_num) (by decide))
-                      exact low [63463,1015423,1048573,4194271,8123383,8662657,16777183,17325313,33554167] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m16777183,m17325313,m33554167]) (by decide)
+                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
+                                  exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,2147477503] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m2147477503])
+                                · exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,2079620083] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m2079620083])
+                              · exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m1108813087])
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                      have m33554167 : 33554167∉X := fun h => m4194271 (need h)
+                      exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657,16777183,17325313,33554167] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657,m16777183,m17325313,m33554167])
                 · by_cases m4194271 : 4194271∈X
-                  · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                    have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                  · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                    have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                     by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                      exact low [63463,1015423,1048573,2752513,8123383,8662657,17325313] (by simp [m63463,m1015423,m1048573,m2752513,m8123383,m8662657,m17325313]) (by decide)
-                    · exact low [63463,1015423,1048573,2752513,8123383,8662657,16777183] (by simp [m63463,m1015423,m1048573,m2752513,m8123383,m8662657,m16777183]) (by decide)
-                  · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,2752513,4194271,8123383] (by simp [m63463,m1015423,m1048573,m2752513,m4194271,m8123383]) (by decide)
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                      exact bw sub lo [63463,1015423,1048573,2752513,8123383,8662657,17325313] (by simp [m63463,m1015423,m1048573,m2752513,m8123383,m8662657,m17325313])
+                    · exact bw sub lo [63463,1015423,1048573,2752513,8123383,8662657,16777183] (by simp [m63463,m1015423,m1048573,m2752513,m8123383,m8662657,m16777183])
+                  · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                    exact bw sub lo [63463,1015423,1048573,2752513,4194271,8123383] (by simp [m63463,m1015423,m1048573,m2752513,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible1376257 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -698,52 +698,50 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap1720321 : ¬feasible 1720321 10000201424817 opts1720321 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts1720321 sub (by decide) (by decide) 10000201424817 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible1720321 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -763,52 +761,50 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap3735553 : ¬feasible 3735553 10000201424921 opts3735553 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts3735553 sub (by decide) (by decide) 10000201424921 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible3735553 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -828,126 +824,124 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap4079617 : ¬feasible 4079617 10000202132143 opts4079617 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts4079617 sub (by decide) (by decide) 10000202132143 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
                   by_cases m8159233 : 8159233∈X
-                  · have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                  · have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                     by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                       by_cases m33554167 : 33554167∈X
-                      · exact high [131071,155383,262147,524287,4194271,8159233,16777183,33554167] (by simp [m131071,m155383,m262147,m524287,m4194271,m8159233,m16777183,m33554167]) (by decide) (by decide) (by decide)
-                      · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                      · exact aw hi [131071,155383,262147,524287,4194271,8159233,16777183,33554167] (by simp [m131071,m155383,m262147,m524287,m4194271,m8159233,m16777183,m33554167])
+                      · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                         by_cases m116916223 : 116916223∈X
-                        · exact high [131071,155383,262147,524287,4194271,8159233,16777183,116916223] (by simp [m131071,m155383,m262147,m524287,m4194271,m8159233,m16777183,m116916223]) (by decide) (by decide) (by decide)
+                        · exact aw hi [131071,155383,262147,524287,4194271,8159233,16777183,116916223] (by simp [m131071,m155383,m262147,m524287,m4194271,m8159233,m16777183,m116916223])
                         · by_cases m116917561 : 116917561∈X
-                          · exact high [131071,155383,262147,524287,4194271,8159233,16777183,116917561] (by simp [m131071,m155383,m262147,m524287,m4194271,m8159233,m16777183,m116917561]) (by decide) (by decide) (by decide)
-                          · have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                            have m536866807 : 536866807∉X := fun h => m67108351 (need (p:=536866807) h (by decide) (by norm_num) (by decide))
-                            have m554410111 : 554410111∉X := fun h => clash (p:=554410111) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                            have m636452863 : 636452863∉X := fun h => clash (p:=636452863) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                          · exact aw hi [131071,155383,262147,524287,4194271,8159233,16777183,116917561] (by simp [m131071,m155383,m262147,m524287,m4194271,m8159233,m16777183,m116917561])
+                          · have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                            have m536866807 : 536866807∉X := fun h => m67108351 (need h)
+                            have m554410111 : 554410111∉X := fun h => clash (r:=19423) h m155383
+                            have m636452863 : 636452863∉X := fun h => clash (r:=19423) h m155383
                             by_cases m1044381823 : 1044381823∈X
-                            · have m1073733343 : 1073733343∉X := fun h => m33554167 (need (p:=1073733343) h (by decide) (by norm_num) (by decide))
+                            · have m1073733343 : 1073733343∉X := fun h => m33554167 (need h)
                               by_cases m1073758207 : 1073758207∈X
                               · by_cases m1108813087 : 1108813087∈X
                                 · by_cases m2079620083 : 2079620083∈X
                                   · by_cases m2088763903 : 2088763903∈X
-                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
+                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
                                       by_cases m2147483647 : 2147483647∈X
-                                      · have m3741361951 : 3741361951∉X := fun h => m116917561 (need (p:=3741361951) h (by decide) (by norm_num) (by decide))
+                                      · have m3741361951 : 3741361951∉X := fun h => m116917561 (need h)
                                         by_cases m4295032831 : 4295032831∈X
-                                        · have m4930645087 : 4930645087∉X := fun h => clash (p:=4930645087) (q:=2079620083) (r:=7933) h m2079620083 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                                          have m5091590143 : 5091590143∉X := fun h => clash (p:=5091590143) (q:=1108813087) (r:=155383) h m1108813087 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                                          exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,3741361951,4930645087,5091590143] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m3741361951,m4930645087,m5091590143]) (by decide)
-                                        · have m4930645087 : 4930645087∉X := fun h => clash (p:=4930645087) (q:=2079620083) (r:=7933) h m2079620083 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                                          exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,3741361951,4295032831,4930645087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m3741361951,m4295032831,m4930645087]) (by decide)
-                                      · have m3741361951 : 3741361951∉X := fun h => m116917561 (need (p:=3741361951) h (by decide) (by norm_num) (by decide))
-                                        exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,2147483647,3741361951] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m2147483647,m3741361951]) (by decide)
-                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
+                                        · have m4930645087 : 4930645087∉X := fun h => clash (r:=7933) h m2079620083
+                                          have m5091590143 : 5091590143∉X := fun h => clash (r:=155383) h m1108813087
+                                          exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,3741361951,4930645087,5091590143] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m3741361951,m4930645087,m5091590143])
+                                        · have m4930645087 : 4930645087∉X := fun h => clash (r:=7933) h m2079620083
+                                          exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,3741361951,4295032831,4930645087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m3741361951,m4295032831,m4930645087])
+                                      · have m3741361951 : 3741361951∉X := fun h => m116917561 (need h)
+                                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2147477503,2147483647,3741361951] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2147477503,m2147483647,m3741361951])
+                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
                                       by_cases m2147483647 : 2147483647∈X
-                                      · have m3741361951 : 3741361951∉X := fun h => m116917561 (need (p:=3741361951) h (by decide) (by norm_num) (by decide))
-                                        exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2088763903,2147477503,3741361951] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2088763903,m2147477503,m3741361951]) (by decide)
-                                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2088763903,2147477503,2147483647] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2088763903,m2147477503,m2147483647]) (by decide)
+                                      · have m3741361951 : 3741361951∉X := fun h => m116917561 (need h)
+                                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2088763903,2147477503,3741361951] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2088763903,m2147477503,m3741361951])
+                                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2088763903,2147477503,2147483647] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2088763903,m2147477503,m2147483647])
                                   · by_cases m2088763903 : 2088763903∈X
-                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
+                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
                                       by_cases m2147483647 : 2147483647∈X
-                                      · have m3741361951 : 3741361951∉X := fun h => m116917561 (need (p:=3741361951) h (by decide) (by norm_num) (by decide))
-                                        exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2079620083,2147477503,3741361951] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2079620083,m2147477503,m3741361951]) (by decide)
-                                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2079620083,2147477503,2147483647] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2079620083,m2147477503,m2147483647]) (by decide)
-                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
-                                      exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2079620083,2088763903,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2079620083,m2088763903,m2147477503]) (by decide)
+                                      · have m3741361951 : 3741361951∉X := fun h => m116917561 (need h)
+                                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2079620083,2147477503,3741361951] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2079620083,m2147477503,m3741361951])
+                                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2079620083,2147477503,2147483647] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2079620083,m2147477503,m2147483647])
+                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
+                                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,2079620083,2088763903,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m2079620083,m2088763903,m2147477503])
                                 · by_cases m2079620083 : 2079620083∈X
                                   · by_cases m2088763903 : 2088763903∈X
-                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
-                                      exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503]) (by decide)
-                                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2088763903] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2088763903]) (by decide)
-                                  · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2079620083] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2079620083]) (by decide)
+                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
+                                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2147477503])
+                                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2088763903] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2088763903])
+                                  · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087,2079620083] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087,m2079620083])
                               · by_cases m1108813087 : 1108813087∈X
                                 · by_cases m2079620083 : 2079620083∈X
                                   · by_cases m2088763903 : 2088763903∈X
-                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
-                                      exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m2147477503]) (by decide)
-                                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,2088763903] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m2088763903]) (by decide)
-                                  · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,2079620083] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m2079620083]) (by decide)
-                                · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m1108813087]) (by decide)
-                            · have m1073733343 : 1073733343∉X := fun h => m33554167 (need (p:=1073733343) h (by decide) (by norm_num) (by decide))
+                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
+                                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m2147477503])
+                                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,2088763903] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m2088763903])
+                                  · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,2079620083] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m2079620083])
+                                · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207,m1108813087])
+                            · have m1073733343 : 1073733343∉X := fun h => m33554167 (need h)
                               by_cases m1073758207 : 1073758207∈X
                               · by_cases m1108813087 : 1108813087∈X
                                 · by_cases m2079620083 : 2079620083∈X
                                   · by_cases m2088763903 : 2088763903∈X
-                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
-                                      exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1044381823,1073733343,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1044381823,m1073733343,m2147477503]) (by decide)
-                                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1044381823,1073733343,2088763903] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1044381823,m1073733343,m2088763903]) (by decide)
-                                  · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1044381823,1073733343,2079620083] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1044381823,m1073733343,m2079620083]) (by decide)
-                                · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1044381823,1073733343,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1044381823,m1073733343,m1108813087]) (by decide)
-                              · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1044381823,1073733343,1073758207] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1044381823,m1073733343,m1073758207]) (by decide)
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                                    · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
+                                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1044381823,1073733343,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1044381823,m1073733343,m2147477503])
+                                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1044381823,1073733343,2088763903] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1044381823,m1073733343,m2088763903])
+                                  · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1044381823,1073733343,2079620083] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1044381823,m1073733343,m2079620083])
+                                · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1044381823,1073733343,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1044381823,m1073733343,m1108813087])
+                              · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351,116916223,116917561,277205023,536866807,554410111,636452863,1044381823,1073733343,1073758207] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351,m116916223,m116917561,m277205023,m536866807,m554410111,m636452863,m1044381823,m1073733343,m1073758207])
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                       by_cases m33554167 : 33554167∈X
-                      · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313,m67108351]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313,m33554167]) (by decide)
-                  · have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                      · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313,m67108351])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313,m33554167])
+                  · have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                     by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                      exact low [63463,1015423,1048573,8123383,8159233,8662657,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8159233,m8662657,m17325313]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8159233,8662657,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8159233,m8662657,m16777183]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                      exact bw sub lo [63463,1015423,1048573,8123383,8159233,8662657,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8159233,m8662657,m17325313])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8159233,8662657,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8159233,m8662657,m16777183])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
                   by_cases m8159233 : 8159233∈X
-                  · have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                    exact low [63463,1015423,1048573,4194271,8123383,8662657] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657]) (by decide)
-                  · exact low [63463,1015423,1048573,4194271,8123383,8159233] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8159233]) (by decide)
+                  · have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
+                    exact bw sub lo [63463,1015423,1048573,4194271,8123383,8662657] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8662657])
+                  · exact bw sub lo [63463,1015423,1048573,4194271,8123383,8159233] (by simp [m63463,m1015423,m1048573,m4194271,m8123383,m8159233])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible4079617 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -967,55 +961,53 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap4423681 : ¬feasible 4423681 10000201404934 opts4423681 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts4423681 sub (by decide) (by decide) 10000201404934 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                       by_cases m116916223 : 116916223∈X
-                      · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                      · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible4423681 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1035,55 +1027,53 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap4620289 : ¬feasible 4620289 10000201404937 opts4620289 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts4620289 sub (by decide) (by decide) 10000201404937 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                       by_cases m116916223 : 116916223∈X
-                      · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                      · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible4620289 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1103,55 +1093,53 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap4816897 : ¬feasible 4816897 10000201404940 opts4816897 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts4816897 sub (by decide) (by decide) 10000201404940 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                       by_cases m116916223 : 116916223∈X
-                      · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                      · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible4816897 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1171,52 +1159,50 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap5308417 : ¬feasible 5308417 10000201424946 opts5308417 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts5308417 sub (by decide) (by decide) 10000201424946 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible5308417 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1236,48 +1222,46 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap6144001 : ¬feasible 6144001 10000202046967 opts6144001 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts6144001 sub (by decide) (by decide) 10000202046967 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313]) (by decide)
-                  · exact low [63463,1015423,1048573,8123383,8662657,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313])
+                  · exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible6144001 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1297,96 +1281,94 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap6537217 : ¬feasible 6537217 10000202044970 opts6537217 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts6537217 sub (by decide) (by decide) 10000202044970 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m13074433 : 13074433∈X
                   · by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                       by_cases m33554167 : 33554167∈X
-                      · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                      · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                         by_cases m116916223 : 116916223∈X
-                        · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                          have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                          have m536866807 : 536866807∉X := fun h => m67108351 (need (p:=536866807) h (by decide) (by norm_num) (by decide))
-                          have m554410111 : 554410111∉X := fun h => clash (p:=554410111) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                          have m636452863 : 636452863∉X := fun h => clash (p:=636452863) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                        · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                          have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                          have m536866807 : 536866807∉X := fun h => m67108351 (need h)
+                          have m554410111 : 554410111∉X := fun h => clash (r:=223) h m116916223
+                          have m636452863 : 636452863∉X := fun h => clash (r:=19423) h m155383
                           by_cases m1073733343 : 1073733343∈X
                           · by_cases m1073758207 : 1073758207∈X
-                            · have m1108813087 : 1108813087∉X := fun h => clash (p:=1108813087) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                            · have m1108813087 : 1108813087∉X := fun h => clash (r:=223) h m116916223
                               by_cases m2079620083 : 2079620083∈X
-                              · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
-                                exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863,1108813087,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1108813087,m2147477503]) (by decide)
-                              · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863,1108813087,2079620083] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1108813087,m2079620083]) (by decide)
-                            · have m1108813087 : 1108813087∉X := fun h => clash (p:=1108813087) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                              exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073758207,m1108813087]) (by decide)
+                              · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
+                                exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863,1108813087,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1108813087,m2147477503])
+                              · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863,1108813087,2079620083] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1108813087,m2079620083])
+                            · have m1108813087 : 1108813087∉X := fun h => clash (r:=223) h m116916223
+                              exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073758207,m1108813087])
                           · by_cases m1073758207 : 1073758207∈X
-                            · have m1108813087 : 1108813087∉X := fun h => clash (p:=1108813087) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                              exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087]) (by decide)
-                            · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207]) (by decide)
+                            · have m1108813087 : 1108813087∉X := fun h => clash (r:=223) h m116916223
+                              exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087])
+                            · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863,1073733343,1073758207] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207])
                         · by_cases m116917561 : 116917561∈X
-                          · have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                            have m536866807 : 536866807∉X := fun h => m67108351 (need (p:=536866807) h (by decide) (by norm_num) (by decide))
-                            have m554410111 : 554410111∉X := fun h => clash (p:=554410111) (q:=116917561) (r:=223) h m116917561 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                            have m636452863 : 636452863∉X := fun h => clash (p:=636452863) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                          · have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                            have m536866807 : 536866807∉X := fun h => m67108351 (need h)
+                            have m554410111 : 554410111∉X := fun h => clash (r:=223) h m116917561
+                            have m636452863 : 636452863∉X := fun h => clash (r:=19423) h m155383
                             by_cases m1073733343 : 1073733343∈X
                             · by_cases m1073758207 : 1073758207∈X
-                              · have m1108813087 : 1108813087∉X := fun h => clash (p:=1108813087) (q:=116917561) (r:=223) h m116917561 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                              · have m1108813087 : 1108813087∉X := fun h => clash (r:=223) h m116917561
                                 by_cases m2079620083 : 2079620083∈X
-                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need (p:=2147477503) h (by decide) (by norm_num) (by decide))
-                                  exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863,1108813087,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1108813087,m2147477503]) (by decide)
-                                · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863,1108813087,2079620083] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1108813087,m2079620083]) (by decide)
-                              · have m1108813087 : 1108813087∉X := fun h => clash (p:=1108813087) (q:=116917561) (r:=223) h m116917561 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                                exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073758207,m1108813087]) (by decide)
+                                · have m2147477503 : 2147477503∉X := fun h => m1048573 (need h)
+                                  exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863,1108813087,2147477503] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1108813087,m2147477503])
+                                · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863,1108813087,2079620083] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1108813087,m2079620083])
+                              · have m1108813087 : 1108813087∉X := fun h => clash (r:=223) h m116917561
+                                exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863,1073758207,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073758207,m1108813087])
                             · by_cases m1073758207 : 1073758207∈X
-                              · have m1108813087 : 1108813087∉X := fun h => clash (p:=1108813087) (q:=116917561) (r:=223) h m116917561 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                                exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087]) (by decide)
-                              · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1073758207] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207]) (by decide)
-                          · have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                            exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,116917561,277205023] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m116917561,m277205023]) (by decide)
-                      · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351]) (by decide)
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                      exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
+                              · have m1108813087 : 1108813087∉X := fun h => clash (r:=223) h m116917561
+                                exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1108813087] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1108813087])
+                              · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863,1073733343,1073758207] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863,m1073733343,m1073758207])
+                          · have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                            exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,116917561,277205023] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m116917561,m277205023])
+                      · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351])
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
                   · by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                      exact low [63463,1015423,1048573,8123383,8662657,13074433,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m13074433,m17325313]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,13074433,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m13074433,m16777183]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,13074433,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m13074433,m17325313])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,13074433,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m13074433,m16777183])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible6537217 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1406,55 +1388,53 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap6635521 : ¬feasible 6635521 10000201404958 opts6635521 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts6635521 sub (by decide) (by decide) 10000201404958 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                       by_cases m116916223 : 116916223∈X
-                      · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                      · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible6635521 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1474,71 +1454,69 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap6782977 : ¬feasible 6782977 10000202042972 opts6782977 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts6782977 sub (by decide) (by decide) 10000202042972 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m13565953 : 13565953∈X
                   · by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                       by_cases m33554167 : 33554167∈X
-                      · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                      · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                         by_cases m116916223 : 116916223∈X
-                        · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                          have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                          have m536866807 : 536866807∉X := fun h => m67108351 (need (p:=536866807) h (by decide) (by norm_num) (by decide))
-                          have m554410111 : 554410111∉X := fun h => clash (p:=554410111) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                          have m636452863 : 636452863∉X := fun h => clash (p:=636452863) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                          exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863]) (by decide)
+                        · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                          have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                          have m536866807 : 536866807∉X := fun h => m67108351 (need h)
+                          have m554410111 : 554410111∉X := fun h => clash (r:=223) h m116916223
+                          have m636452863 : 636452863∉X := fun h => clash (r:=19423) h m155383
+                          exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111,636452863] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111,m636452863])
                         · by_cases m116917561 : 116917561∈X
-                          · have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                            have m536866807 : 536866807∉X := fun h => m67108351 (need (p:=536866807) h (by decide) (by norm_num) (by decide))
-                            have m554410111 : 554410111∉X := fun h => clash (p:=554410111) (q:=116917561) (r:=223) h m116917561 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                            have m636452863 : 636452863∉X := fun h => clash (p:=636452863) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                            exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863]) (by decide)
-                          · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m116917561]) (by decide)
-                      · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351]) (by decide)
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                      exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
+                          · have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                            have m536866807 : 536866807∉X := fun h => m67108351 (need h)
+                            have m554410111 : 554410111∉X := fun h => clash (r:=223) h m116917561
+                            have m636452863 : 636452863∉X := fun h => clash (r:=19423) h m155383
+                            exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111,636452863] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111,m636452863])
+                          · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m116917561])
+                      · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351])
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
                   · by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                      exact low [63463,1015423,1048573,8123383,8662657,13565953,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m13565953,m17325313]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,13565953,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m13565953,m16777183]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,13565953,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m13565953,m17325313])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,13565953,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m13565953,m16777183])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible6782977 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1558,52 +1536,50 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap8159233 : ¬feasible 8159233 10000201424967 opts8159233 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts8159233 sub (by decide) (by decide) 10000201424967 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible8159233 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1623,60 +1599,58 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap8257537 : ¬feasible 8257537 10000202046980 opts8257537 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts8257537 sub (by decide) (by decide) 10000202046980 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16515073 : 16515073∈X
                   · by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                       by_cases m33554167 : 33554167∈X
-                      · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                      · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                         by_cases m116916223 : 116916223∈X
-                        · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                          exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                        · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                      exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
+                        · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                          exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                        · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
                   · by_cases m16777183 : 16777183∈X
-                    · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                      exact low [63463,1015423,1048573,8123383,8662657,16515073,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16515073,m17325313]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,16515073,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16515073,m16777183]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,16515073,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16515073,m17325313])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,16515073,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16515073,m16777183])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible8257537 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1696,69 +1670,67 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap8650753 : ¬feasible 8650753 10000201404969 opts8650753 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts8650753 sub (by decide) (by decide) 10000201404969 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                       by_cases m69206023 : 69206023∈X
                       · by_cases m116916223 : 116916223∈X
-                        · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                          have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                          have m536866807 : 536866807∉X := fun h => m67108351 (need (p:=536866807) h (by decide) (by norm_num) (by decide))
-                          have m554410111 : 554410111∉X := fun h => clash (p:=554410111) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                          exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111]) (by decide)
+                        · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                          have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                          have m536866807 : 536866807∉X := fun h => m67108351 (need h)
+                          have m554410111 : 554410111∉X := fun h => clash (r:=223) h m116916223
+                          exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561,277205023,536866807,554410111] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561,m277205023,m536866807,m554410111])
                         · by_cases m116917561 : 116917561∈X
-                          · have m277205023 : 277205023∉X := fun h => m8662657 (need (p:=277205023) h (by decide) (by norm_num) (by decide))
-                            have m536866807 : 536866807∉X := fun h => m67108351 (need (p:=536866807) h (by decide) (by norm_num) (by decide))
-                            have m554410111 : 554410111∉X := fun h => clash (p:=554410111) (q:=116917561) (r:=223) h m116917561 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                            exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111]) (by decide)
-                          · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m116917561]) (by decide)
+                          · have m277205023 : 277205023∉X := fun h => m8662657 (need h)
+                            have m536866807 : 536866807∉X := fun h => m67108351 (need h)
+                            have m554410111 : 554410111∉X := fun h => clash (r:=223) h m116917561
+                            exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,277205023,536866807,554410111] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m277205023,m536866807,m554410111])
+                          · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223,m116917561])
                       · by_cases m116916223 : 116916223∈X
-                        · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                          exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,69206023,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m69206023,m116917561]) (by decide)
-                        · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,69206023,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m69206023,m116916223]) (by decide)
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                        · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                          exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,69206023,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m69206023,m116917561])
+                        · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,69206023,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m69206023,m116916223])
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167,m67108351])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible8650753 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1778,52 +1750,50 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap9093121 : ¬feasible 9093121 10000201424971 opts9093121 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts9093121 sub (by decide) (by decide) 10000201424971 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible9093121 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1843,52 +1813,50 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap9338881 : ¬feasible 9338881 10000201424972 opts9338881 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts9338881 sub (by decide) (by decide) 10000201424972 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible9338881 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1908,54 +1876,52 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap10027009 : ¬feasible 10027009 10000202046987 opts10027009 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts10027009 sub (by decide) (by decide) 10000202046987 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m20054017 : 20054017∈X
                     · by_cases m33554167 : 33554167∈X
-                      · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,20054017] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m20054017]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                      · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,20054017] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m20054017])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible10027009 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1975,55 +1941,53 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap10223617 : ¬feasible 10223617 10000201404974 opts10223617 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts10223617 sub (by decide) (by decide) 10000201404974 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                       by_cases m116916223 : 116916223∈X
-                      · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                      · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible10223617 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -2043,55 +2007,53 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap11304961 : ¬feasible 11304961 10000201404977 opts11304961 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts11304961 sub (by decide) (by decide) 10000201404977 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                       by_cases m116916223 : 116916223∈X
-                      · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                      · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible11304961 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -2111,52 +2073,50 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap11599873 : ¬feasible 11599873 10000201424978 opts11599873 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts11599873 sub (by decide) (by decide) 10000201424978 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible11599873 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -2176,52 +2136,50 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap12042241 : ¬feasible 12042241 10000201424979 opts12042241 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts12042241 sub (by decide) (by decide) 10000201424979 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible12042241 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -2241,55 +2199,53 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap12484609 : ¬feasible 12484609 10000201404980 opts12484609 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts12484609 sub (by decide) (by decide) 10000201404980 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                       by_cases m116916223 : 116916223∈X
-                      · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                      · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible12484609 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -2309,48 +2265,46 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap13664257 : ¬feasible 13664257 10000202046995 opts13664257 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts13664257 sub (by decide) (by decide) 10000202046995 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313]) (by decide)
-                  · exact low [63463,1015423,1048573,8123383,8662657,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313])
+                  · exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible13664257 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -2370,48 +2324,46 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap14155777 : ¬feasible 14155777 10000202046996 opts14155777 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts14155777 sub (by decide) (by decide) 10000202046996 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313]) (by decide)
-                  · exact low [63463,1015423,1048573,8123383,8662657,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313])
+                  · exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible14155777 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -2431,52 +2383,50 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap14499841 : ¬feasible 14499841 10000201424984 opts14499841 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts14499841 sub (by decide) (by decide) 10000201424984 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                      exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                      exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible14499841 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -2496,48 +2446,46 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap14942209 : ¬feasible 14942209 10000202046997 opts14942209 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts14942209 sub (by decide) (by decide) 10000202046997 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313]) (by decide)
-                  · exact low [63463,1015423,1048573,8123383,8662657,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313])
+                  · exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible14942209 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -2557,60 +2505,58 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap15974401 : ¬feasible 15974401 10000202038998 opts15974401 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts15974401 sub (by decide) (by decide) 10000202038998 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m31948801 : 31948801∈X
                     · by_cases m33554167 : 33554167∈X
                       · by_cases m63897601 : 63897601∈X
-                        · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                        · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                           by_cases m116916223 : 116916223∈X
-                          · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                            exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                          · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                        · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                          exact low [63463,1015423,1048573,8123383,8662657,17325313,63897601,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m63897601,m67108351]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,31948801] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m31948801]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                          · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                            exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                          · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                        · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
+                          exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,63897601,67108351] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m63897601,m67108351])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,31948801] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m31948801])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible15974401 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
@@ -2630,55 +2576,53 @@ set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem gap16760833 : ¬feasible 16760833 10000201404986 opts16760833 := by
   rintro ⟨X,sub,hi,lo,need,clash⟩
-  have low := belowWeightWindow X opts16760833 sub (by decide) (by decide) 10000201404986 lo
-  have high := aboveWeightWindow X hi
   by_cases m63463 : 63463∈X
   · by_cases m131071 : 131071∈X
-    · exact high [63463,131071] (by simp [m63463,m131071]) (by decide) (by decide) (by decide)
+    · exact aw hi [63463,131071] (by simp [m63463,m131071])
     · by_cases m155383 : 155383∈X
-      · exact high [63463,155383] (by simp [m63463,m155383]) (by decide) (by decide) (by decide)
+      · exact aw hi [63463,155383] (by simp [m63463,m155383])
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
-          · exact high [63463,262147,524287] (by simp [m63463,m262147,m524287]) (by decide) (by decide) (by decide)
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-            have m4194271 : 4194271∉X := fun h => m131071 (need (p:=4194271) h (by decide) (by norm_num) (by decide))
-            exact low [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271]) (by decide)
+          · exact aw hi [63463,262147,524287] (by simp [m63463,m262147,m524287])
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            have m1048573 : 1048573∉X := fun h => m524287 (need h)
+            have m4194271 : 4194271∉X := fun h => m131071 (need h)
+            exact bw sub lo [131071,155383,524287,1015423,1048573,4194271] (by simp [m131071,m155383,m524287,m1015423,m1048573,m4194271])
         · by_cases m524287 : 524287∈X
-          · have m1015423 : 1015423∉X := fun h => clash (p:=1015423) (q:=63463) (r:=7933) h m63463 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-            exact low [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423]) (by decide)
-          · exact low [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287]) (by decide)
+          · have m1015423 : 1015423∉X := fun h => clash (r:=7933) h m63463
+            exact bw sub lo [131071,155383,262147,1015423] (by simp [m131071,m155383,m262147,m1015423])
+          · exact bw sub lo [131071,155383,262147,524287] (by simp [m131071,m155383,m262147,m524287])
   · by_cases m131071 : 131071∈X
     · by_cases m155383 : 155383∈X
       · by_cases m262147 : 262147∈X
         · by_cases m524287 : 524287∈X
           · by_cases m1015423 : 1015423∈X
-            · exact high [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423]) (by decide) (by decide) (by decide)
+            · exact aw hi [131071,155383,262147,524287,1015423] (by simp [m131071,m155383,m262147,m524287,m1015423])
             · by_cases m1048573 : 1048573∈X
-              · exact high [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573]) (by decide) (by decide) (by decide)
+              · exact aw hi [131071,155383,262147,524287,1048573] (by simp [m131071,m155383,m262147,m524287,m1048573])
               · by_cases m4194271 : 4194271∈X
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  have m8662657 : 8662657∉X := fun h => clash (p:=8662657) (q:=155383) (r:=19423) h m155383 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  have m8662657 : 8662657∉X := fun h => clash (r:=19423) h m155383
                   by_cases m16777183 : 16777183∈X
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
                     by_cases m33554167 : 33554167∈X
-                    · have m67108351 : 67108351∉X := fun h => clash (p:=67108351) (q:=4194271) (r:=131071) h m4194271 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
+                    · have m67108351 : 67108351∉X := fun h => clash (r:=131071) h m4194271
                       by_cases m116916223 : 116916223∈X
-                      · have m116917561 : 116917561∉X := fun h => clash (p:=116917561) (q:=116916223) (r:=223) h m116916223 (by decide) (by norm_num) (by decide) (by decide) (by decide) (by decide) (by decide)
-                        exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561]) (by decide)
-                      · exact low [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223]) (by decide)
-                    · exact low [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167]) (by decide)
-                  · have m17325313 : 17325313∉X := fun h => m8662657 (need (p:=17325313) h (by decide) (by norm_num) (by decide))
-                    exact low [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313]) (by decide)
-                · have m8123383 : 8123383∉X := fun h => m1015423 (need (p:=8123383) h (by decide) (by norm_num) (by decide))
-                  exact low [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383]) (by decide)
+                      · have m116917561 : 116917561∉X := fun h => clash (r:=223) h m116916223
+                        exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116917561] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116917561])
+                      · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,67108351,116916223] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m67108351,m116916223])
+                    · exact bw sub lo [63463,1015423,1048573,8123383,8662657,17325313,33554167] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m17325313,m33554167])
+                  · have m17325313 : 17325313∉X := fun h => m8662657 (need h)
+                    exact bw sub lo [63463,1015423,1048573,8123383,8662657,16777183,17325313] (by simp [m63463,m1015423,m1048573,m8123383,m8662657,m16777183,m17325313])
+                · have m8123383 : 8123383∉X := fun h => m1015423 (need h)
+                  exact bw sub lo [63463,1015423,1048573,4194271,8123383] (by simp [m63463,m1015423,m1048573,m4194271,m8123383])
           · by_cases m1015423 : 1015423∈X
-            · have m1048573 : 1048573∉X := fun h => m524287 (need (p:=1048573) h (by decide) (by norm_num) (by decide))
-              exact low [63463,524287,1048573] (by simp [m63463,m524287,m1048573]) (by decide)
-            · exact low [63463,524287,1015423] (by simp [m63463,m524287,m1015423]) (by decide)
-        · exact low [63463,262147] (by simp [m63463,m262147]) (by decide)
-      · exact low [63463,155383] (by simp [m63463,m155383]) (by decide)
-    · exact low [63463,131071] (by simp [m63463,m131071]) (by decide)
+            · have m1048573 : 1048573∉X := fun h => m524287 (need h)
+              exact bw sub lo [63463,524287,1048573] (by simp [m63463,m524287,m1048573])
+            · exact bw sub lo [63463,524287,1015423] (by simp [m63463,m524287,m1015423])
+        · exact bw sub lo [63463,262147] (by simp [m63463,m262147])
+      · exact bw sub lo [63463,155383] (by simp [m63463,m155383])
+    · exact bw sub lo [63463,131071] (by simp [m63463,m131071])
 set_option maxRecDepth 100000 in
 set_option maxHeartbeats 4000000 in
 private theorem impossible16760833 {n : ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
