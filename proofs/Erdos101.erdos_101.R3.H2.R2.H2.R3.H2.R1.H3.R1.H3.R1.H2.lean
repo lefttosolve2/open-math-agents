@@ -50,22 +50,22 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R1_H3_R1
   intro V G hG
   have hsub : G.biUnion (fun L => (V.filter (fun p => p ∈ L)).offDiag) ⊆ V.offDiag := by
     intro pq hpq
-    obtain ⟨L, _, hpqL⟩ := Finset.mem_biUnion.mp hpq
-    obtain ⟨hp, hq, hne⟩ := Finset.mem_offDiag.mp hpqL
-    exact Finset.mem_offDiag.mpr ⟨(Finset.mem_filter.mp hp).1, (Finset.mem_filter.mp hq).1, hne⟩
+    obtain ⟨L, _, hpqL⟩ := mem_biUnion.1 hpq
+    obtain ⟨hp, hq, hne⟩ := mem_offDiag.1 hpqL
+    exact mem_offDiag.2 ⟨(mem_filter.1 hp).1, (mem_filter.1 hq).1, hne⟩
   have hdisj : (G : Set (AffineSubspace ℝ ℝ²)).PairwiseDisjoint
       (fun L => (V.filter (fun p => p ∈ L)).offDiag) := by
     intro L₁ hL₁ L₂ hL₂ hne
     change Disjoint _ _
-    rw [Finset.disjoint_left]
+    rw [disjoint_left]
     intro pq hpq₁ hpq₂
     apply hne
-    obtain ⟨hp₁, hq₁, hpqne⟩ := Finset.mem_offDiag.mp hpq₁
-    obtain ⟨hp₂, hq₂, _⟩ := Finset.mem_offDiag.mp hpq₂
+    obtain ⟨hp₁, hq₁, hpqne⟩ := mem_offDiag.1 hpq₁
+    obtain ⟨hp₂, hq₂, _⟩ := mem_offDiag.1 hpq₂
     rcases (hG L₁ hL₁).1 with ⟨a₁, _, b₁, _, _, rfl⟩
     rcases (hG L₂ hL₂).1 with ⟨a₂, _, b₂, _, _, rfl⟩
-    have h1 := line_eq_of_mem_pair hpqne (Finset.mem_filter.mp hp₁).2 (Finset.mem_filter.mp hq₁).2
-    have h2 := line_eq_of_mem_pair hpqne (Finset.mem_filter.mp hp₂).2 (Finset.mem_filter.mp hq₂).2
+    have h1 := line_eq_of_mem_pair hpqne (mem_filter.1 hp₁).2 (mem_filter.1 hq₁).2
+    have h2 := line_eq_of_mem_pair hpqne (mem_filter.1 hp₂).2 (mem_filter.1 hq₂).2
     rw [← h1, ← h2]
   have hcard12 : ∀ L ∈ G, ((V.filter (fun p => p ∈ L)).offDiag).card = 12 := by
     intro L hL
@@ -75,18 +75,18 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R3_H2_R2_H2_R3_H2_R1_H3_R1_H3_R1
       simp [Set.mem_inter_iff, and_comm]
     have hnc := (hG L hL).2
     rw [← hcoe, Set.ncard_coe_finset] at hnc
-    rw [Finset.offDiag_card, hnc]
+    rw [offDiag_card, hnc]
   have hbi : (G.biUnion (fun L => (V.filter (fun p => p ∈ L)).offDiag)).card = 12 * G.card := by
-    rw [Finset.card_biUnion hdisj]
+    rw [card_biUnion hdisj]
     calc ∑ L ∈ G, ((V.filter (fun p => p ∈ L)).offDiag).card
-        = ∑ _L ∈ G, 12 := Finset.sum_congr rfl hcard12
+        = ∑ _L ∈ G, 12 := sum_congr rfl hcard12
       _ = 12 * G.card := by simp [Nat.mul_comm]
   have hoff : V.offDiag.card = V.card * (V.card - 1) := by
-    rw [Finset.offDiag_card]
+    rw [offDiag_card]
     cases h : V.card with
     | zero => simp
     | succ m =>
       simp only [Nat.succ_sub_one]
       rw [Nat.mul_succ, Nat.add_sub_cancel]
   rw [← hbi, ← hoff]
-  exact Finset.card_le_card hsub
+  exact card_le_card hsub
