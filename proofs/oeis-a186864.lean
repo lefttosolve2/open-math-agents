@@ -59,12 +59,15 @@ def wordEquiv : Word ≃ Fin 8 × Fin 8 × Fin 8 × Fin 8 where
     fin_cases i <;> rfl
   right_inv p := by rfl
 
+-- On boards of side at least four a shape contributes (n - sx) * (n - sy).
+-- Accumulate its three coefficients and the placements on boards of side two and three.
 def gfun (p : Fin 8 × Fin 8 × Fin 8 × Fin 8) : ℤ × ℤ × ℤ × ℤ × ℤ :=
   let w : Word := ![p.1, p.2.1, p.2.2.1, p.2.2.2]
   if SelfAvoiding w then ((1 : ℤ), sx w + sy w, sx w * sy w, t 2 w, t 3 w) else 0
 
 def chunk (a : Fin 8) : ℤ × ℤ × ℤ × ℤ × ℤ := ∑ b : Fin 8, ∑ c : Fin 8, ∑ d : Fin 8, gfun (a, b, c, d)
 
+-- Split the finite enumeration by first move to bound each kernel computation.
 lemma ch0 : chunk 0 = (297, 1392, 1568, 0, 122) := by
   decide +kernel
 
@@ -103,50 +106,38 @@ lemma consts : ∑ w ∈ shapes, ((1 : ℤ), sx w + sy w, sx w * sy w, t 2 w, t 
 
 lemma a_poly (n : ℕ) (hn : 4 ≤ n) : (a n : ℤ) = 2336 * (n : ℤ) ^ 2 - 10456 * n + 11160 := by
   rw [a_eq]
-  have h : ∀ w ∈ shapes, (((n : ℤ) - sx w).toNat : ℤ) * (((n : ℤ) - sy w).toNat : ℤ) =
+  have h (w : Word) : (((n : ℤ) - sx w).toNat : ℤ) * (((n : ℤ) - sy w).toNat : ℤ) =
       (n : ℤ) ^ 2 * 1 - n * (sx w + sy w) + sx w * sy w := by
-    intro w _
     have := span_le w
     rw [Int.toNat_of_nonneg (by omega), Int.toNat_of_nonneg (by omega)]
     ring
-  rw [Finset.sum_congr rfl h, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
-  have c1 : ∑ w ∈ shapes, (1 : ℤ) = 2336 := by
-    have h : (∑ w ∈ shapes, ((1 : ℤ), sx w + sy w, sx w * sy w, t 2 w, t 3 w)).1 = (2336 : ℤ) := by rw [consts]
-    simpa only [Prod.fst_sum] using h
-  have c2 : ∑ w ∈ shapes, (sx w + sy w) = 10456 := by
-    have h : (∑ w ∈ shapes, ((1 : ℤ), sx w + sy w, sx w * sy w, t 2 w, t 3 w)).2.1 = (10456 : ℤ) := by rw [consts]
-    simpa only [Prod.snd_sum, Prod.fst_sum] using h
-  have c3 : ∑ w ∈ shapes, sx w * sy w = 11160 := by
-    have h : (∑ w ∈ shapes, ((1 : ℤ), sx w + sy w, sx w * sy w, t 2 w, t 3 w)).2.2.1 = (11160 : ℤ) := by rw [consts]
-    simpa only [Prod.snd_sum, Prod.fst_sum] using h
-  rw [c1, c2, c3]
+  simp_rw [h]
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+  have h₁ := congrArg Prod.fst consts
+  have h₂ := congrArg (·.2.1) consts
+  have h₃ := congrArg (·.2.2.1) consts
+  simp only [Prod.fst_sum, Prod.snd_sum] at h₁ h₂ h₃
+  rw [h₁, h₂, h₃]
   ring
 
-lemma a_two : a 2 = 0 := by
-  have h : (∑ w ∈ shapes, ((1 : ℤ), sx w + sy w, sx w * sy w, t 2 w, t 3 w)).2.2.2.1 = (0 : ℤ) := by rw [consts]
+lemma a_small (n : ℕ) (hn : n ≤ 2) : a n = 0 := by
+  have h := congrArg (·.2.2.2.1) consts
   simp only [Prod.snd_sum, Prod.fst_sum] at h
-  have := a_eq 2
-  have h2 : (a 2 : ℤ) = 0 := by rw [this]; exact h
-  exact_mod_cast h2
-
-lemma a_three : a 3 = 1208 := by
-  have h : (∑ w ∈ shapes, ((1 : ℤ), sx w + sy w, sx w * sy w, t 2 w, t 3 w)).2.2.2.2 = (1208 : ℤ) := by rw [consts]
-  simp only [Prod.snd_sum, Prod.fst_sum] at h
-  have := a_eq 3
-  have h2 : (a 3 : ℤ) = 1208 := by rw [this]; exact h
-  exact_mod_cast h2
-
-lemma a_le_two (n : ℕ) (hn : n ≤ 2) : a n = 0 := by
-  have h : (a n : ℤ) ≤ (a 2 : ℤ) := by
+  have e₂ : (a 2 : ℤ) = 0 := by rw [a_eq]; exact h
+  clear h
+  have e : (a n : ℤ) ≤ (a 2 : ℤ) := by
     rw [a_eq, a_eq]
     refine Finset.sum_le_sum fun w _ => ?_
     apply mul_le_mul
     · exact_mod_cast Int.toNat_le_toNat (by omega)
     · exact_mod_cast Int.toNat_le_toNat (by omega)
-    · positivity
-    · positivity
-  rw [a_two] at h
+    · exact Int.natCast_nonneg _
+    · exact Int.natCast_nonneg _
   omega
+
+lemma a_three : (a 3 : ℤ) = 1208 := by
+  rw [a_eq]
+  simpa only [Prod.snd_sum, t] using congrArg (·.2.2.2.2) consts
 
 section
 open PowerSeries
@@ -173,32 +164,17 @@ end
 
 end OMA.S_oeis_a186864
 
-
-open PowerSeries in
+open OMA.S_oeis_a186864 PowerSeries in
 theorem OMA.solution : type_of% @OMA.S_oeis_a186864.main := by
-  have p4 : ((OMA.S_oeis_a186864.a 4 : ℕ) : ℤ) = 6712 := by
-    rw [OMA.S_oeis_a186864.a_poly 4 (by omega)]; norm_num
-  have p5 : ((OMA.S_oeis_a186864.a 5 : ℕ) : ℤ) = 17280 := by
-    rw [OMA.S_oeis_a186864.a_poly 5 (by omega)]; norm_num
-  have p6 : ((OMA.S_oeis_a186864.a 6 : ℕ) : ℤ) = 32520 := by
-    rw [OMA.S_oeis_a186864.a_poly 6 (by omega)]; norm_num
-  have a3 := OMA.S_oeis_a186864.a_three
-  refine ⟨fun n hn => OMA.S_oeis_a186864.a_poly n hn, ?_, ?_⟩
+  refine ⟨a_poly, ?_, ?_⟩
   · intro n hn
-    obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
-    simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg, OMA.S_oeis_a186864.a_poly]
-    push_cast
+    simp (disch := omega) only [a_poly, Nat.cast_sub, Nat.cast_ofNat, Nat.cast_one]
     ring
   · ext n
-    show coeff n (mk (fun n => ((OMA.S_oeis_a186864.a n : ℕ) : ℤ)) * (1 - PowerSeries.X) ^ 3) = coeff n (8 * PowerSeries.X ^ 3 * (151 + 386 * PowerSeries.X + 96 * PowerSeries.X ^ 2 - 49 * PowerSeries.X ^ 3))
-    rw [OMA.S_oeis_a186864.gf3, OMA.S_oeis_a186864.rhs_coeff]
+    rw [gf, gf3, rhs_coeff]
     rcases Nat.lt_or_ge n 7 with h | h
-    · have z0 := OMA.S_oeis_a186864.a_le_two 0 (by omega)
-      have z1 := OMA.S_oeis_a186864.a_le_two 1 (by omega)
-      have z2 := OMA.S_oeis_a186864.a_le_two 2 (by omega)
-      have a3' : ((OMA.S_oeis_a186864.a 3 : ℕ) : ℤ) = 1208 := by rw [a3]; rfl
-      interval_cases n <;> simp only [z0, z1, z2, a3', p4, p5, p6] <;> norm_num
-    · obtain ⟨k, rfl⟩ : ∃ k, n = k + 7 := ⟨n - 7, by omega⟩
-      simp (disch := omega) only [Nat.reduceSubDiff, if_pos, if_neg, OMA.S_oeis_a186864.a_poly]
-      push_cast
+    · interval_cases n <;> simp only [Nat.reduceSub, a_small 0 (by decide),
+        a_small 1 (by decide), a_small 2 (by decide), a_three, a_poly 4 (by decide),
+        a_poly 5 (by decide), a_poly 6 (by decide)] <;> norm_num
+    · simp (disch := omega) only [if_pos, if_neg, a_poly, Nat.cast_sub, Nat.cast_ofNat, Nat.cast_one]
       ring

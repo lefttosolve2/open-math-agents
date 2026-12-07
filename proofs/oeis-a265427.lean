@@ -55,9 +55,7 @@ theorem a_eq_B (n : ℕ) : a n = B n := by
   refine Finset.sum_congr rfl (fun d hd => ?_)
   rw [Finset.mem_range] at hd
   simp only [f]
-  by_cases hc : (d = n ∨ (2 * n - d) % 4 ≠ 3)
-  · rw [if_pos ⟨by omega, hc⟩, if_pos hc]
-  · rw [if_neg (by omega), if_neg hc]
+  simp [show d ≤ n by omega]
 
 def P : ℕ → ℤ
   | 0 => 11100
@@ -65,11 +63,7 @@ def P : ℕ → ℤ
   | 2 => 10110
   | _ => 11109
 
-def Q : ℕ → ℤ
-  | 0 => -1101
-  | 1 => -111
-  | 2 => -1101
-  | _ => -111
+def Q (r : ℕ) : ℤ := if r % 2 = 0 then -1101 else -111
 
 theorem B_step (m : ℕ) : B (m + 4) = B m + P (m % 4) * 10 ^ m := by
   have hC : ∀ n ≥ m, n % 4 = m % 4 → ∀ d ∈ Finset.range m,
@@ -77,9 +71,7 @@ theorem B_step (m : ℕ) : B (m + 4) = B m + P (m % 4) * 10 ^ m := by
       (if (2 * m - d) % 4 ≠ 3 then (10 : ℤ) ^ d else 0) := by
     intro n h1 h2 d hd
     rw [Finset.mem_range] at hd
-    by_cases hc : (2 * m - d) % 4 ≠ 3
-    · rw [if_pos (by omega), if_pos hc]
-    · rw [if_neg (by omega), if_neg hc]
+    split_ifs <;> first | rfl | omega
   unfold B
   rw [show m + 4 + 1 = m + 1 + 1 + 1 + 1 + 1 by ring]
   simp only [Finset.sum_range_succ]
@@ -91,17 +83,11 @@ theorem B_step (m : ℕ) : B (m + 4) = B m + P (m % 4) * 10 ^ m := by
     rw [h]
     split_ifs <;> first | (exfalso; omega) | (simp only [P]; ring)
 
-theorem B_closed (n : ℕ) : 9999 * B n = P (n % 4) * 10 ^ n + Q (n % 4) := by
-  induction n using Nat.strong_induction_on with
-  | _ n ih =>
-    rcases (by omega : n = 0 ∨ n = 1 ∨ n = 2 ∨ n = 3 ∨ 4 ≤ n) with h | h | h | h | h
-    · subst h; decide
-    · subst h; decide
-    · subst h; decide
-    · subst h; decide
-    · obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
-      rw [B_step, mul_add, ih m (by omega), show (m + 4) % 4 = m % 4 by omega]
-      ring
+theorem B_closed : ∀ n : ℕ, 9999 * B n = P (n % 4) * 10 ^ n + Q (n % 4)
+  | 0 | 1 | 2 | 3 => by decide
+  | m + 4 => by
+    rw [B_step, mul_add, B_closed m, show (m + 4) % 4 = m % 4 by omega]
+    ring
 
 theorem a_closed (n : ℕ) : 9999 * a n = P (n % 4) * 10 ^ n + Q (n % 4) := by
   rw [a_eq_B]; exact B_closed n
@@ -114,64 +100,16 @@ theorem recur (m : ℕ) : a (m + 6) = a (m + 4) + 10000 * a (m + 2) - 10000 * a 
   rw [show (m + 6) % 4 = (m + 2) % 4 by omega] at h6
   rw [show (m + 4) % 4 = m % 4 by omega] at h4
   have hQ : Q ((m + 2) % 4) = Q (m % 4) := by
-    rw [show (m + 2) % 4 = (m % 4 + 2) % 4 by omega]
-    rcases (by omega : m % 4 = 0 ∨ m % 4 = 1 ∨ m % 4 = 2 ∨ m % 4 = 3) with h | h | h | h <;>
-      rw [h] <;> rfl
+    simp only [Q, show (m + 2) % 4 % 2 = m % 4 % 2 by omega]
   apply mul_left_cancel₀ (show (9999 : ℤ) ≠ 0 by norm_num)
   linear_combination h6 - h4 - 10000 * h2 + 10000 * h0 + (1 - 10000) * hQ
 
-theorem pow_mod (k : ℕ) : ∃ q : ℤ, (10000 : ℤ) ^ k = 9999 * q + 1 := by
-  induction k with
-  | zero => exact ⟨0, by norm_num⟩
-  | succ k ih =>
-    obtain ⟨q, hq⟩ := ih
-    exact ⟨10000 * q + 1, by rw [pow_succ, hq]; ring⟩
-
-theorem fl (x : ℚ) (z : ℤ) (R : ℚ) (h : x = z + R / 9999) (h0 : 0 ≤ R) (h1 : R < 9999) :
-    ⌊x⌋ = z := by
-  rw [Int.floor_eq_iff, h]
-  constructor
-  · have : 0 ≤ R / 9999 := div_nonneg h0 (by norm_num)
-    linarith
-  · have : R / 9999 < 1 := by rw [div_lt_one (by norm_num)]; exact h1
-    linarith
-
-theorem floor_part (k r : ℕ) (F1 R1 F2 R2 : ℤ)
-    (hA : 9999 * a (4 * k + r) = (9999 + R1) * 10 ^ (4 * k + r) - R2)
-    (hF1 : 11100 * 10 ^ r = 9999 * F1 + R1) (hR1 : 0 ≤ R1 ∧ R1 < 9999)
-    (hF2 : 11100 * 10 ^ (2 * r) = 9999 * F2 + R2) (hR2 : 0 ≤ R2 ∧ R2 < 9999) :
-    (a (4 * k + r) : ℚ) = (((⌊(11100 * (100 : ℚ) ^ ((4 * k + r : ℕ) : ℤ) / 9999 : ℚ)⌋ : ℤ) : ℚ)
-      + (10 : ℚ) ^ ((4 * k + r : ℕ) : ℤ)
-      - ((⌊(11100 * (10 : ℚ) ^ ((4 * k + r : ℕ) : ℤ) / 9999 : ℚ)⌋ : ℤ) : ℚ)
-        * (10 : ℚ) ^ ((4 * k + r : ℕ) : ℤ) : ℚ) := by
-  obtain ⟨q, hq⟩ := pow_mod k
-  have hX : (10 : ℚ) ^ (4 * k + r) = 10 ^ r * (9999 * q + 1) := by
-    rw [pow_add, pow_mul, mul_comm]
-    congr 1
-    have := congrArg (fun z : ℤ => (z : ℚ)) hq
-    push_cast at this
-    rw [← this]
-    norm_num
-  have hF1q : (11100 * 10 ^ r : ℚ) = 9999 * F1 + R1 := by exact_mod_cast hF1
-  have hF2q : (11100 * 10 ^ (2 * r) : ℚ) = 9999 * F2 + R2 := by exact_mod_cast hF2
-  have hAq : (9999 * a (4 * k + r) : ℚ) = (9999 + R1) * 10 ^ (4 * k + r) - R2 := by
-    exact_mod_cast congrArg (fun z : ℤ => (z : ℚ)) hA
-  simp only [zpow_natCast]
-  have e2 : (100 : ℚ) ^ (4 * k + r) = 10 ^ (2 * r) * (9999 * (9999 * q ^ 2 + 2 * q) + 1) := by
-    have : (100 : ℚ) ^ (4 * k + r) = ((10 : ℚ) ^ (4 * k + r)) ^ 2 := by
-      rw [show (100 : ℚ) = 10 ^ 2 by norm_num, ← pow_mul, ← pow_mul, Nat.mul_comm 2]
-    rw [this, hX]
-    ring
-  rw [fl (11100 * (100 : ℚ) ^ (4 * k + r) / 9999) (11100 * 10 ^ (2 * r) * (9999 * q ^ 2 + 2 * q) + F2)
-      R2 (by rw [e2]; push_cast; linear_combination (1 / 9999) * hF2q)
-      (by exact_mod_cast hR2.1) (by exact_mod_cast hR2.2)]
-  rw [fl (11100 * (10 : ℚ) ^ (4 * k + r) / 9999) (11100 * 10 ^ r * q + F1) R1
-      (by rw [hX]; push_cast; linear_combination (1 / 9999) * hF1q)
-      (by exact_mod_cast hR1.1) (by exact_mod_cast hR1.2)]
-  push_cast
-  rw [hX] at hAq ⊢
-  apply mul_left_cancel₀ (show (9999 : ℚ) ≠ 0 by norm_num)
-  linear_combination hAq - (10 ^ r * (9999 * q + 1)) * hF1q + hF2q
+theorem residue (b : ℤ) (n : ℕ) (hb : b ^ 4 ≡ 1 [ZMOD 9999]) :
+    (11100 * b ^ n) % 9999 = (11100 * b ^ (n % 4)) % 9999 := by
+  have h : b ^ (4 * (n / 4) + n % 4) ≡ b ^ (n % 4) [ZMOD 9999] := by
+    rw [pow_add, pow_mul]
+    simpa using (hb.pow (n / 4)).mul_right (b ^ (n % 4))
+  simpa only [show 4 * (n / 4) + n % 4 = n by omega] using (h.mul_left 11100).eq
 
 end R188
 
@@ -180,10 +118,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a265427.main := by
   open OMA.S_oeis_a265427 R188 in
   refine ⟨?_, ?_, ?_⟩
   · intro n hn
-    obtain ⟨m, rfl⟩ : ∃ m, n = m + 6 := ⟨n - 6, by omega⟩
-    rw [show m + 6 - 2 = m + 4 by omega, show m + 6 - 4 = m + 2 by omega,
-      show m + 6 - 6 = m by omega]
-    exact recur m
+    rcases n with _ | _ | _ | _ | _ | _ | m <;> first | omega | exact recur m
   · have v : ∀ n, n < 6 → (a n : ℚ) = [1, 11, 101, 1111, 11101, 110111].getD n 0 := by
       intro n hn
       have h := a_closed n
@@ -206,15 +141,24 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a265427.main := by
     push_cast
     ring
   · intro n
-    obtain ⟨k, r, hr, rfl⟩ : ∃ k r, r < 4 ∧ n = 4 * k + r := ⟨n / 4, n % 4, Nat.mod_lt _ (by norm_num), by omega⟩
-    have hA := a_closed (4 * k + r)
-    rw [show (4 * k + r) % 4 = r by omega] at hA
-    interval_cases r
-    · exact floor_part k 0 1 1101 1 1101 (by rw [hA]; simp only [P, Q]; ring) (by norm_num)
-        (by norm_num) (by norm_num) (by norm_num)
-    · exact floor_part k 1 11 1011 111 111 (by rw [hA]; simp only [P, Q]; ring) (by norm_num)
-        (by norm_num) (by norm_num) (by norm_num)
-    · exact floor_part k 2 111 111 11101 1101 (by rw [hA]; simp only [P, Q]; ring) (by norm_num)
-        (by norm_num) (by norm_num) (by norm_num)
-    · exact floor_part k 3 1110 1110 1110111 111 (by rw [hA]; simp only [P, Q]; ring) (by norm_num)
-        (by norm_num) (by norm_num) (by norm_num)
+    have coeffs (r : ℕ) (hr : r < 4) :
+        P r = 9999 + (11100 * 10 ^ r) % 9999 ∧ Q r = -((11100 * 100 ^ r) % 9999) := by
+      interval_cases r <;> decide
+    obtain ⟨hp, hq⟩ := coeffs (n % 4) (by omega)
+    have h := a_closed n
+    rw [hp, hq, ← residue 10 n (by decide), ← residue 100 n (by decide),
+      Int.emod_def, Int.emod_def] at h
+    have fl (b : ℤ) : ⌊11100 * (b : ℚ) ^ n / 9999⌋ = 11100 * b ^ n / 9999 := by
+      simpa using Rat.floor_intCast_div_natCast (11100 * b ^ n) 9999
+    simp only [zpow_natCast]
+    have f := fl 100
+    have g := fl 10
+    simp only [Int.cast_ofNat] at f g
+    rw [f, g]
+    suffices a n = 11100 * 100 ^ n / 9999 + 10 ^ n - 11100 * 10 ^ n / 9999 * 10 ^ n by
+      exact_mod_cast this
+    have sq : (100 : ℤ) ^ n = (10 ^ n) ^ 2 := by
+      rw [← pow_mul, Nat.mul_comm, pow_mul]; rfl
+    rw [sq] at h ⊢
+    apply mul_left_cancel₀ (by decide : (9999 : ℤ) ≠ 0)
+    linear_combination h
