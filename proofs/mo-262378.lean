@@ -3,7 +3,7 @@ import OMAStatements.S_mo_262378
 /-!
 # Hilbert transform below L¹
 
-Proof draft for the exact Left to Solve statement. The test functions are
+Proof for the exact Left to Solve statement. The test functions are
 normalized smooth bumps supported in [-r, r]. On [2, 3] the principal value
 is an ordinary integral, and its negative imaginary part is bounded below
 by 1/(4π). The input quasi-norm is at most 2^(1/p) r^(1/p-1).
@@ -183,9 +183,9 @@ private theorem output_bound {r : ℝ} (hr : 0 < r) (hr' : r < 1) {q : ℝ≥0�
       · simp [b, hx]
 
 end HilbertSpike
-end OMA
 
-theorem OMA.solution : type_of% @OMA.S_mo_262378.main := by
+private theorem hilbert_spike_solution :
+    type_of% @OMA.S_mo_262378.main := by
   rintro ⟨p, q, C, hp, hp₁, hq, hq₁, hC, hbound⟩
   have hpR : 0 < p.toReal := ENNReal.toReal_pos hp.ne' hp₁.ne_top
   have hpR₁ : p.toReal < 1 := by
@@ -208,11 +208,16 @@ theorem OMA.solution : type_of% @OMA.S_mo_262378.main := by
       hlim.eventually (gt_mem_nhds hd)] with r h₀ h₁ h₂
     exact ⟨h₀, h₁, h₂⟩
   obtain ⟨r, hr, hr', hsmall⟩ := hevent.exists
-  have h := (OMA.HilbertSpike.output_bound hr hr' hq hq₁).trans
-    ((hbound _ (OMA.HilbertSpike.spike_smooth r hr) (OMA.HilbertSpike.spike_compact r hr)).trans
-      (mul_le_mul' (le_refl C) (OMA.HilbertSpike.input_bound hr hp hp₁)))
+  have h := (HilbertSpike.output_bound hr hr' hq hq₁).trans
+    ((hbound _ (HilbertSpike.spike_smooth r hr) (HilbertSpike.spike_compact r hr)).trans
+      (mul_le_mul' (le_refl C) (HilbertSpike.input_bound hr hp hp₁)))
   change ENNReal.ofReal d ≤ C * _ at h
   rw [← ENNReal.ofReal_toReal hC.ne, ← ENNReal.ofReal_mul ENNReal.toReal_nonneg] at h
   have hpos : 0 ≤ A * r ^ (1 / p.toReal - 1) := by dsimp [A]; positivity
   exact (not_le_of_gt hsmall) ((ENNReal.ofReal_le_ofReal_iff hpos).mp
     (by simpa [A, mul_assoc] using h))
+
+end OMA
+
+theorem OMA.solution : type_of% @OMA.S_mo_262378.main :=
+  OMA.hilbert_spike_solution
