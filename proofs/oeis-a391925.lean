@@ -13,39 +13,12 @@ private lemma product_bit (n : ℕ) (b : Bool) (q : ℕ) :
   rw [Nat.binaryRec_eq]
   simp
 
-private lemma xor_two_mul_div_two (u v : ℕ) : (u ^^^ (2 * v)) / 2 = (u / 2) ^^^ v := by
-  apply Nat.eq_of_testBit_eq
-  intro k
-  rw [Nat.testBit_div_two, Nat.testBit_xor, Nat.testBit_xor,
-      ← Nat.testBit_div_two, ← Nat.testBit_div_two]
-  simp
-
-private lemma xor_two_mul_mod_two (u v : ℕ) : (u ^^^ (2 * v)) % 2 = u % 2 := by
-  have h := Nat.testBit_xor u (2 * v) 0
-  have h0 : (2 * v).testBit 0 = false := by simp [Nat.testBit_zero]
-  rw [h0, Bool.xor_false] at h
-  have h' : (u ^^^ 2 * v) % 2 = 1 ↔ u % 2 = 1 := by
-    simpa [Nat.testBit_zero] using congrArg (· = true) h
-  by_cases hu : u % 2 = 1
-  · have := h'.mpr hu; omega
-  · have : (u ^^^ 2 * v) % 2 ≠ 1 := fun h1 => hu (h'.mp h1)
-    omega
-
+-- Equality is determined by the low bit and the quotient by two.
 private lemma xor_two_mul_eq_iff (u v c d : ℕ) :
     u ^^^ (2 * v) = 2 * c + d ↔ u % 2 = d % 2 ∧ (u / 2) ^^^ v = c + d / 2 := by
-  constructor
-  · intro h
-    constructor
-    · have hm := congrArg (· % 2) h
-      rw [xor_two_mul_mod_two] at hm
-      omega
-    · have hd := congrArg (· / 2) h
-      rw [xor_two_mul_div_two] at hd
-      omega
-  · rintro ⟨hm, hd⟩
-    have h1 := xor_two_mul_mod_two u v
-    have h2 := xor_two_mul_div_two u v
-    omega
+  have hm := Nat.xor_mod_two_eq (m := u) (n := 2*v)
+  have hd : (u ^^^ (2*v)) / 2 = u / 2 ^^^ v := by simp [Nat.xor_div_two]
+  omega
 
 private abbrev State := Option (ℕ × ℕ)
 
@@ -113,78 +86,24 @@ private lemma equiv_of_bisim (n₁ a₁ n₂ a₂ : ℕ) (R : List (State × Sta
   have hi := hmain i _ h0
   simpa [eval] using hi
 
-private def R1 : List (State × State) :=
-  [(some (0, 0), some (0, 0)), (some (5, 3), some (6, 2)), (some (2, 1), some (3, 1)),
-   (some (7, 5), some (5, 3)), (none, some (1, 0)), (none, some (7, 3)),
-   (some (3, 2), some (2, 1)), (some (6, 6), some (4, 4)), (none, none),
-   (none, some (3, 1)), (none, some (5, 4)), (some (3, 3), some (2, 2)),
-   (some (1, 1), some (1, 1)), (some (4, 5), some (7, 3)), (some (5, 4), some (6, 3))]
+-- Generate a finite relation by following bit transitions from the common start.
+private abbrev Pair := State × State
+private def start : Pair := (some (0, 0), some (0, 0))
 
-private def R2 : List (State × State) :=
-  [(some (0, 0), some (0, 0)), (some (12, 4), some (9, 7)), (some (6, 2), some (4, 3)),
-   (some (10, 6), some (13, 11)), (some (3, 1), none), (some (15, 5), none),
-   (some (5, 3), some (6, 5)), (some (9, 7), some (15, 13)), (some (1, 0), none),
-   (some (13, 5), none), (some (7, 2), none), (some (11, 7), none),
-   (some (2, 1), none), (some (14, 6), none), (some (4, 3), some (7, 6)),
-   (some (8, 8), some (14, 14)), (none, none), (some (6, 2), none),
-   (some (10, 7), none), (some (5, 3), none), (some (9, 8), none),
-   (some (7, 3), none), (some (4, 4), some (7, 7)), (some (15, 6), none),
-   (some (2, 2), some (3, 3)), (some (14, 6), some (10, 11)), (some (1, 1), some (1, 1)),
-   (some (13, 5), some (8, 9)), (some (12, 5), some (9, 8))]
-
-private def R3 : List (State × State) :=
-  [(some (0, 0), some (0, 0)), (some (14, 6), some (11, 9)), (some (7, 3), some (5, 4)),
-   (some (9, 9), some (14, 14)), (some (3, 1), none), (some (13, 8), none),
-   (some (4, 4), some (7, 7)), (some (10, 11), some (12, 16)), (some (1, 0), none),
-   (some (15, 7), none), (none, none), (some (2, 2), some (3, 3)),
-   (some (12, 8), some (8, 13)), (none, some (6, 8)), (none, some (13, 17)),
-   (some (7, 3), none), (some (9, 10), none), (some (1, 1), some (1, 1)),
-   (some (15, 7), some (10, 11)), (some (6, 4), none), (some (8, 10), none),
-   (none, some (3, 4)), (none, some (8, 13)), (none, some (13, 18)),
-   (some (14, 7), some (11, 10)), (some (3, 2), none), (some (4, 5), none),
-   (some (10, 11), none)]
-
-private def R4 : List (State × State) :=
-  [(some (0, 0), some (0, 0)), (some (11, 7), some (14, 10)), (some (5, 3), some (7, 5)),
-   (some (14, 11), some (9, 15)), (some (2, 1), some (3, 2)), (some (9, 9), some (13, 13)),
-   (none, some (4, 7)), (none, some (10, 18)), (none, none),
-   (some (4, 4), some (6, 6)), (some (15, 12), some (8, 17)), (none, some (5, 9)),
-   (none, some (11, 19)), (some (2, 2), some (3, 3)), (none, some (2, 4)),
-   (none, some (12, 15)), (none, some (11, 20)), (some (1, 1), some (1, 1)),
-   (some (10, 8), some (15, 12)), (none, some (1, 2)), (none, some (15, 12)),
-   (some (11, 8), some (14, 11)), (some (5, 4), none), (some (14, 11), none)]
-
-private def R5 : List (State × State) :=
-  [(some (0, 0), some (0, 0)), (some (24, 8), some (30, 10)), (some (12, 4), some (15, 5)),
-   (some (20, 12), some (17, 15)), (some (6, 2), some (7, 2)), (some (30, 10), some (25, 13)),
-   (some (10, 6), some (8, 7)), (some (18, 14), some (22, 18)), (some (3, 1), none),
-   (some (27, 9), none), (some (15, 5), some (12, 6)), (some (23, 13), some (18, 17)),
-   (some (5, 3), none), (some (29, 11), none), (some (9, 7), some (11, 9)),
-   (some (17, 15), some (21, 19)), (some (1, 0), none), (some (25, 9), none),
-   (some (13, 4), none), (some (21, 13), none), (some (7, 2), some (6, 3)),
-   (some (31, 11), some (24, 13)), (some (11, 6), none), (some (19, 15), none),
-   (some (2, 1), none), (some (26, 10), none), (some (14, 5), none),
-   (some (22, 14), none), (some (4, 3), some (5, 4)), (some (28, 12), some (27, 15)),
-   (some (8, 7), some (10, 9)), (some (16, 16), some (20, 20)), (none, none),
-   (some (12, 4), none), (some (20, 13), none), (some (10, 6), none),
-   (some (18, 15), none), (some (15, 5), none), (some (23, 14), none),
-   (some (9, 7), none), (some (17, 16), none), (some (13, 5), none),
-   (some (11, 7), none), (some (14, 6), some (13, 7)), (some (22, 14), some (19, 18)),
-   (some (8, 8), some (10, 10)), (some (6, 2), none), (some (30, 10), none),
-   (some (7, 2), none), (some (31, 11), none), (some (4, 3), none),
-   (some (28, 12), none), (some (30, 11), none), (some (29, 12), none),
-   (some (7, 3), some (6, 3)), (some (31, 11), some (24, 14)), (some (4, 4), some (5, 5)),
-   (some (23, 13), none), (some (14, 6), none), (some (27, 10), none),
-   (some (15, 5), some (12, 7)), (some (23, 14), some (18, 17)), (some (2, 2), some (2, 2)),
-   (some (26, 10), some (28, 13)), (some (7, 3), none), (some (1, 1), some (1, 1)),
-   (some (25, 9), some (31, 11)), (some (24, 9), some (30, 11)), (some (20, 13), some (17, 16))]
+private def reachable (n a m c : ℕ) : ℕ → List Pair → List Pair
+  | 0, ps => ps
+  | k + 1, ps =>
+    let next (b : Bool) (p : Pair) := (step n a b p.1, step m c b p.2)
+    reachable n a m c k ((ps ++ ps.map (next false) ++ ps.map (next true)).eraseDups)
 
 end OMA.S_oeis_a391925
 
+open OMA.S_oeis_a391925 in
+set_option maxHeartbeats 4000000 in
 theorem OMA.solution : type_of% @OMA.S_oeis_a391925.main := by
   intro i
-  exact ⟨OMA.S_oeis_a391925.equiv_of_bisim 11 7 13 5 OMA.S_oeis_a391925.R1 (by decide) (by decide) i,
-         OMA.S_oeis_a391925.equiv_of_bisim 25 9 19 15 OMA.S_oeis_a391925.R2 (by decide) (by decide) i,
-         OMA.S_oeis_a391925.equiv_of_bisim 29 13 23 19 OMA.S_oeis_a391925.R3 (by decide) (by decide) i,
-         OMA.S_oeis_a391925.equiv_of_bisim 23 15 29 21 OMA.S_oeis_a391925.R4 (by decide) (by decide) i,
-         OMA.S_oeis_a391925.equiv_of_bisim 49 17 61 21 OMA.S_oeis_a391925.R5 (by decide) (by decide) i⟩
+  refine ⟨equiv_of_bisim _ _ _ _ (reachable 11 7 13 5 11 [start]) ?_ ?_ i,
+    equiv_of_bisim _ _ _ _ (reachable 25 9 19 15 11 [start]) ?_ ?_ i,
+    equiv_of_bisim _ _ _ _ (reachable 29 13 23 19 11 [start]) ?_ ?_ i,
+    equiv_of_bisim _ _ _ _ (reachable 23 15 29 21 11 [start]) ?_ ?_ i,
+    equiv_of_bisim _ _ _ _ (reachable 49 17 61 21 11 [start]) ?_ ?_ i⟩ <;> decide +kernel
