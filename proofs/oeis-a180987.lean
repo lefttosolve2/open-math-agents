@@ -1,163 +1,103 @@
 import OMAStatements.S_oeis_a180987
 
-/-!
-# The column-height bijection for A180987
+/-! Each column is an initial segment of ones. Subtracting the column index
+from its height changes strictly increasing heights into weakly increasing
+heights. Complementing the entries then reverses both lexicographic orders. -/
 
-Lexicographic order forces each column to be an initial segment of ones.
-Subtracting the column index from the strictly increasing heights gives weakly
-increasing heights in the smaller rectangle. Complementing its entries gives
-the row and column orders of A180986.
--/
+namespace Ferrers
 
-namespace OMA.A180987Proof
+abbrev Bits (n : ℕ) := Fin n → Bool
+abbrev Mat (n k : ℕ) := Fin n → Bits k
+variable {n k d : ℕ} {s : Bool} {M : Mat n k}
 
-abbrev BinaryMatrix (n k : ℕ) := Fin n → Fin k → Bool
-
-variable {n k d : ℕ} {s : Bool} {M : BinaryMatrix n k}
-
-def LexLE (a b : Fin d → Bool) : Prop :=
+def LexLE (a b : Bits d) :=
   ∀ j, a j = true → b j = false → ∃ i < j, a i = false ∧ b i = true
 
-def Shape (s : Bool) (M : BinaryMatrix n k) : Prop :=
-  (∀ i i' : Fin n, i < i' → LexLE (M i') (M i)) ∧
-  (∀ j j' : Fin k, j < j' → LexLE (fun i => M i j) (fun i => M i j') ∧
-    (s = true → (fun i => M i j) ≠ (fun i => M i j')))
+def Shape (s : Bool) (M : Mat n k) :=
+  (∀ i p, i < p → LexLE (M p) (M i)) ∧
+  (∀ j l, j < l → LexLE (fun i => M i j) (fun i => M i l) ∧
+    (s = true → (fun i => M i j) ≠ (fun i => M i l)))
 
-theorem noRowInversion
-    (h : Shape s M) (i : Fin n) :
-    ∀ j l : Fin k, j < l → M i j = true → M i l = false → False := by
+lemma row (h : Shape s M) (i : Fin n) :
+    ∀ j l, j < l → M i j = true → M i l = false → False := by
   induction i using (wellFounded_lt : WellFounded ((· < ·) : Fin n → Fin n → Prop)).induction with
   | h i ih =>
-    intro j l hjl hij hil
-    obtain ⟨p, hpi, hpj, hpl⟩ := (h.2 j l hjl).1 i hij hil
-    obtain ⟨q, hqj, hiq, hpq⟩ := h.1 p i hpi j hij hpj
-    exact ih p hpi q j hqj hpq hpj
+    intro j l hjl hj hl
+    obtain ⟨p, hp, hpj, hpl⟩ := (h.2 j l hjl).1 i hj hl
+    obtain ⟨q, hq, _, hpq⟩ := h.1 p i hp j hj hpj
+    exact ih p hp q j hq hpq hpj
 
-theorem noColInversion
-    (h : Shape s M) {i p : Fin n} (hip : i < p) (j : Fin k) :
-    M p j = true → M i j = false → False := fun hpj hij =>
-  let ⟨q, hqj, _, hiq⟩ := h.1 i p hip j hpj hij
-  noRowInversion h i q j hqj hiq hij
+def height (c : Bits n) : Fin (n+1) :=
+  ⟨(Finset.univ.filter (fun i => c i = true)).card, by simpa using Finset.card_filter_le Finset.univ (fun i => c i = true)⟩
 
-def support (c : Fin n → Bool) : Finset (Fin n) :=
-  Finset.univ.filter (fun i => c i = true)
+def heights (M : Mat n k) (j : Fin k) := height fun i => M i j
 
-def height (c : Fin n → Bool) : Fin (n + 1) :=
-  ⟨(support c).card, by have := Finset.card_le_univ (support c); simp at this; omega⟩
+def fill (f : Fin k → Fin (n+1)) (i : Fin n) (j : Fin k) := decide (i.val < (f j).val)
 
-def column (h : Fin (n + 1)) (i : Fin n) : Bool :=
-  decide (i.val < h.val)
-
-theorem column_height (c : Fin n → Bool)
-    (hc : ∀ i p : Fin n, i < p → c p = true → c i = false → False) :
-    column (height c) = c := by
-  funext i
-  cases hci : c i with
-  | false =>
-    have hs : support c ⊆ Finset.Iio i := by
-      intro p hp
-      simp [support] at hp
-      apply Finset.mem_Iio.mpr
-      rcases lt_trichotomy p i with h | rfl | h
-      · exact h
-      · simp_all
-      · exact (hc i p h hp hci).elim
-    have hh := Finset.card_le_card hs
-    rw [Fin.card_Iio] at hh
-    exact decide_eq_false (Nat.not_lt.mpr hh)
-  | true =>
-    have hs : Finset.Iic i ⊆ support c := by
-      intro p hp
-      simp [support]
-      rcases (Finset.mem_Iic.mp hp).lt_or_eq with h | rfl
-      · by_contra! hcp
-        exact hc p i h hci (Bool.eq_false_of_not_eq_true hcp)
-      · exact hci
-    have hh := Finset.card_le_card hs
-    rw [Fin.card_Iic] at hh
-    exact decide_eq_true (show i.val < (support c).card by omega)
-
-theorem height_column (h : Fin (n + 1)) : height (column h) = h := by
-  apply Fin.ext
-  change (support (column h)).card = h.val
-  by_cases hh : h.val < n
-  · let p : Fin n := ⟨h.val, hh⟩
-    have he : support (column h) = Finset.Iio p := by
-      ext i
-      simp [support, column, p, Fin.lt_def]
-    rw [he, Fin.card_Iio]
-  · have hv := h.isLt
-    have he : support (column h) = Finset.univ := by
-      ext i
-      have := i.isLt
-      simp [support, column, show i.val < h.val by omega]
-    simp [he, show h.val = n by omega]
-
-def heights (M : BinaryMatrix n k) (j : Fin k) : Fin (n + 1) :=
-  height (fun i => M i j)
-
-def matrixOfHeights (f : Fin k → Fin (n + 1)) (i : Fin n) (j : Fin k) : Bool :=
-  column (f j) i
-
-theorem matrix_heights (h : Shape s M) :
-    matrixOfHeights (heights M) = M := by
+lemma restore (h : Shape s M) : fill (heights M) = M := by
   funext i j
-  exact congrFun (column_height (fun p => M p j) (fun p q hpq => noColInversion h hpq j)) i
+  have down (p q : Fin n) (hpq : q ≤ p) (hp : M p j = true) : M q j = true := by
+    rcases hpq.lt_or_eq with hqp | rfl
+    · by_contra! hq
+      have hf := Bool.eq_false_of_not_eq_true hq
+      obtain ⟨l, hl, _, he⟩ := h.1 q p hqp j hp hf
+      exact row h q l j hl he hf
+    · exact hp
+  have hh := Fin.lt_card_filter_univ_iff_apply_of_imp (j := i) (fun r => M r j = true) down
+  cases e : M i j <;> simp_all [fill, heights, height]
 
-theorem heights_matrix (f : Fin k → Fin (n + 1)) :
-    heights (matrixOfHeights f) = f :=
-  funext fun j => height_column (f j)
+lemma recover (f : Fin k → Fin (n+1)) : heights (fill f) = f := by
+  funext j
+  apply Fin.ext
+  simp [heights, height, fill, Fin.card_filter_val_lt, Nat.min_eq_right (Nat.le_of_lt_succ (f j).isLt)]
 
-theorem heights_mono (h : Shape s M) :
-    Monotone (heights M) := by
+lemma mono (h : Shape s M) : Monotone (heights M) := by
   intro j l hjl
-  rcases hjl.lt_or_eq with hlt | rfl
-  · change (support (fun i => M i j)).card ≤ (support (fun i => M i l)).card
-    apply Finset.card_le_card
-    intro p hp
-    simp [support] at hp ⊢
+  rcases hjl.lt_or_eq with hjl | rfl
+  · unfold heights height
+    apply Fin.mk_le_mk.2
+    apply Finset.card_le_card (Finset.monotone_filter_right _ ?_)
+    intro i _ hi
     by_contra! hl
-    exact noRowInversion h p j l hlt hp (Bool.eq_false_of_not_eq_true hl)
+    exact row h i j l hjl hi (Bool.eq_false_of_not_eq_true hl)
   · rfl
 
-theorem heights_strict (h : Shape true M) :
-    StrictMono (heights M) := by
+lemma strict (h : Shape true M) : StrictMono (heights M) := by
   intro j l hjl
-  apply lt_of_le_of_ne (heights_mono h hjl.le)
-  intro he
-  apply (h.2 j l hjl).2 rfl
-  rw [← matrix_heights h]
-  exact congrArg column he
+  refine lt_of_le_of_ne (mono h hjl.le) fun he => (h.2 j l hjl).2 rfl ?_
+  rw [← restore h]
+  exact congrArg (fun (t : Fin (n+1)) (i : Fin n) => decide (i.val < t.val)) he
 
-theorem matrix_shape (f : Fin k → Fin (n + 1))
-    (hm : Monotone f) (hs : s = true → StrictMono f) : Shape s (matrixOfHeights f) := by
+lemma shape (f : Fin k → Fin (n+1)) (hm : Monotone f)
+    (hs : s = true → StrictMono f) : Shape s (fill f) := by
   constructor
-  · intro i p hip j hpj hij
-    simp only [matrixOfHeights, column, decide_eq_true_eq, decide_eq_false_iff_not] at hpj hij
-    exact (hij (lt_trans hip hpj)).elim
+  · intro i p hip j hp hj
+    simp [fill] at hp hj
+    omega
   · intro j l hjl
     constructor
-    · intro i hij hil
-      simp only [matrixOfHeights, column, decide_eq_true_eq, decide_eq_false_iff_not] at hij hil
-      exact (hil (lt_of_lt_of_le hij (hm hjl.le))).elim
+    · intro i hj hl
+      have := hm hjl.le
+      simp [fill] at hj hl
+      omega
     · intro hb he
       apply (hs hb hjl).ne
-      rw [← heights_matrix f]
+      rw [← recover f]
       exact congrArg height he
 
 def strictHeights (n k : ℕ) :
-    {M : BinaryMatrix n k // Shape true M} ≃ {f : Fin k → Fin (n + 1) // StrictMono f} where
-  toFun M := ⟨heights M.1, heights_strict M.2⟩
-  invFun f := ⟨matrixOfHeights f.1, matrix_shape f.1 f.2.monotone (fun _ => f.2)⟩
-  left_inv M := Subtype.ext (matrix_heights M.2)
-  right_inv f := Subtype.ext (heights_matrix f.1)
+    {M : Mat n k // Shape true M} ≃ {f : Fin k → Fin (n+1) // StrictMono f} where
+  toFun M := ⟨_, strict M.2⟩
+  invFun f := ⟨_, shape f.1 f.2.monotone (fun _ => f.2)⟩
+  left_inv M := Subtype.ext (restore M.2)
+  right_inv f := Subtype.ext (recover f.1)
 
 def weakHeights (n k : ℕ) :
-    {M : BinaryMatrix n k // Shape false M} ≃ {f : Fin k → Fin (n + 1) // Monotone f} where
-  toFun M := ⟨heights M.1, heights_mono M.2⟩
-  invFun f := ⟨matrixOfHeights f.1, matrix_shape f.1 f.2 (by simp)⟩
-  left_inv M := Subtype.ext (matrix_heights M.2)
-  right_inv f := Subtype.ext (heights_matrix f.1)
+    {M : Mat n k // Shape false M} ≃ {f : Fin k → Fin (n+1) // Monotone f} where
+  toFun M := ⟨_, mono M.2⟩
+  invFun f := ⟨_, shape f.1 f.2 (by simp)⟩
+  left_inv M := Subtype.ext (restore M.2)
+  right_inv f := Subtype.ext (recover f.1)
 
 lemma heightGap (f : Fin k → Fin (n+1)) (hf : StrictMono f)
     (i j : Fin k) (hij : i ≤ j) : (f i).val + (j.val - i.val) ≤ (f j).val := by
@@ -221,9 +161,9 @@ theorem flipLex (a b : Fin d → Bool) :
   constructor <;> intro h j ha hb <;>
     obtain ⟨i, hi, hbits⟩ := h j hb ha <;> exact ⟨i, hi, hbits.symm⟩
 
-end OMA.A180987Proof
+end Ferrers
 
-open OMA.A180987Proof
+open Ferrers
 
 theorem OMA.solution : type_of% @OMA.S_oeis_a180987.main := by
   intro n k _ hk
@@ -232,7 +172,7 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a180987.main := by
     simp only [Set.mem_ofPred_eq, Shape, lexBridge, fun a b : Fin n → Bool =>
       show toLex a < toLex b ↔ toLex a ≤ toLex b ∧ toLex a ≠ toLex b from lt_iff_le_and_ne, ne_eq, toLex_inj, true_implies]).trans <| (strictHeights n k).trans <| (heightShift hk).trans <|
     (weakHeights (n - k + 1) k).symm.trans (Equiv.subtypeEquiv
-      (Function.Involutive.toPerm (fun (M : BinaryMatrix _ k) i j => !M i j) fun M => by simp)
+      (Function.Involutive.toPerm (fun (M : Mat _ k) i j => !M i j) fun M => by simp)
       fun M => by
         simp only [Shape, Function.Involutive.toPerm, Equiv.coe_fn_mk, Bool.false_eq_true,
           false_implies, and_true, Set.mem_ofPred_eq, lexBridge, flipLex]).symm
