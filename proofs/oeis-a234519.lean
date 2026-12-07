@@ -840,16 +840,6 @@ end A234519PrimeProduct
 
 namespace A234519PrimeProduct
 
-theorem card_le_log (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) :
-    (S.card : ℝ) ≤ Real.log ((∏ p ∈ S, p : ℕ) : ℝ) / Real.log 2 := by
-  have hpow : (2:ℝ)^S.card ≤ ((∏ p ∈ S, p : ℕ) : ℝ) := by
-    exact_mod_cast two_pow_card_le_prod S hS
-  have hlog := Real.log_le_log (show (0:ℝ) < (2:ℝ)^S.card by positivity) hpow
-  rw [Real.log_pow] at hlog
-  have htwo : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  apply (le_div_iff₀ htwo).2
-  nlinarith
-
 end A234519PrimeProduct
 
 namespace A234519Mertens
@@ -1459,17 +1449,6 @@ theorem geom_factor_dvd_sigma {n p : ℕ} (hn : n ≠ 0) (hp : p ∈ n.primeFact
   simpa only [mul_one] using
     (Finset.dvd_prod_of_mem (fun p => ∑ i ∈ Finset.range (n.factorization p + 1), p^(i*1)) hp)
 
-theorem ordinary_smooth {n p : ℕ} (hn : n ≠ 0) (hp : p ∈ n.primeFactors)
-    (he : n.factorization p = 1) :
-    p+1 ∈ Nat.factoredNumbers (ArithmeticFunction.sigma 1 n).primeFactors := by
-  have hdiv := geom_factor_dvd_sigma hn hp
-  rw [he] at hdiv
-  have hdiv' : p+1 ∣ ArithmeticFunction.sigma 1 n := by
-    simpa [Finset.sum_range_succ, Nat.add_comm] using hdiv
-  apply Nat.mem_factoredNumbers'.mpr
-  intro q hq hqp
-  exact Nat.mem_primeFactors.mpr ⟨hq, dvd_trans hqp hdiv', (ArithmeticFunction.sigma_pos 1 n hn).ne'⟩
-
 end A234519OrdinarySmooth
 
 namespace A234519SigmaAbundance
@@ -1490,30 +1469,6 @@ theorem factor_eq_one_add_inv {n p : ℕ} (hp : p.Prime) (he : n.factorization p
     sf n p = 1+(p:ℝ)⁻¹ := by
   have hp0 : (p:ℝ) ≠ 0 := by exact_mod_cast hp.ne_zero
   simp [sf,he,Finset.sum_range_succ,add_comm,div_eq_mul_inv,add_mul,hp0]
-
-theorem ordinary_set_bound {n : ℕ} (hn : n ≠ 0) :
-    (∏ q ∈ n.primeFactors.filter (fun q => q ≠ 2 ∧ n.factorization q = 1), sf n q) ≤
-      Real.exp ((1:ℝ)/2 * (∏ p ∈ (ArithmeticFunction.sigma 1 n).primeFactors,
-        (1-(p:ℝ)⁻¹)⁻¹) - (1:ℝ)/6) := by
-  let O := n.primeFactors.filter (fun q => q ≠ 2 ∧ n.factorization q = 1)
-  let S := (ArithmeticFunction.sigma 1 n).primeFactors
-  have hS : ∀ p ∈ S, p.Prime := fun p hp => Nat.prime_of_mem_primeFactors hp
-  have hO : ∀ q ∈ O, 3 ≤ q ∧ 2 ∣ q+1 ∧ q+1 ∈ Nat.factoredNumbers S := by
-    intro q hq
-    have hh := Finset.mem_filter.mp hq
-    have hp := Nat.prime_of_mem_primeFactors hh.1
-    have ho := hp.eq_two_or_odd'.resolve_left hh.2.1
-    have hmod := Nat.odd_iff.mp ho
-    have hq3 : 3 ≤ q := by have := hp.two_le; omega
-    have hdiv : 2 ∣ q+1 := Nat.dvd_of_mod_eq_zero (by omega)
-    exact ⟨hq3,hdiv, A234519OrdinarySmooth.ordinary_smooth hn hh.1 hh.2.2⟩
-  have hprod := A234519OrdinaryProduct.ordinary_product S O hS hO
-  have heq : (∏ q ∈ O, sf n q) = ∏ q ∈ O, (1+(q:ℝ)⁻¹) := by
-    apply Finset.prod_congr rfl
-    intro q hq
-    have hh := Finset.mem_filter.mp hq
-    exact factor_eq_one_add_inv (Nat.prime_of_mem_primeFactors hh.1) hh.2.2
-  simpa [O,S,heq] using hprod
 
 end A234519SigmaAbundance
 
@@ -1616,145 +1571,27 @@ end A234519FirstEightPrimes
 
 namespace A234519FirstEightPrimes
 
-theorem ratio_bound (k : ℕ) (hk : k ≤ 7) :
-    (∏ i : Fin k, (((Nat.nth Nat.Prime i.val : ℕ) : ℝ)/
-      (((Nat.nth Nat.Prime i.val : ℕ) : ℝ)-1))) ≤ (17017:ℝ)/3072 := by
-  interval_cases k <;>
-    norm_num [Fin.prod_univ_succ, Nat.nth_prime_zero_eq_two, Nat.nth_prime_one_eq_three,
-      Nat.nth_prime_two_eq_five, Nat.nth_prime_three_eq_seven, Nat.nth_prime_four_eq_eleven,
-      nth5, nth6]
-
 end A234519FirstEightPrimes
 
 namespace A234519FirstEightPrimes
 
-theorem ratio_four :
-    (∏ i : Fin 4, (((Nat.nth Nat.Prime i.val : ℕ) : ℝ)/
-      (((Nat.nth Nat.Prime i.val : ℕ) : ℝ)-1))) = (35:ℝ)/8 := by
-  norm_num [Fin.prod_univ_succ, Nat.nth_prime_zero_eq_two, Nat.nth_prime_one_eq_three,
-    Nat.nth_prime_two_eq_five, Nat.nth_prime_three_eq_seven]
-
-theorem ratio_five :
-    (∏ i : Fin 5, (((Nat.nth Nat.Prime i.val : ℕ) : ℝ)/
-      (((Nat.nth Nat.Prime i.val : ℕ) : ℝ)-1))) = (77:ℝ)/16 := by
-  norm_num [Fin.prod_univ_succ, Nat.nth_prime_zero_eq_two, Nat.nth_prime_one_eq_three,
-    Nat.nth_prime_two_eq_five, Nat.nth_prime_three_eq_seven, Nat.nth_prime_four_eq_eleven]
-
 end A234519FirstEightPrimes
 
 namespace A234519SquarefreeTotient
 
-theorem totient_product {n : ℕ} (hn : Squarefree n) :
-    n.totient = ∏ p ∈ n.primeFactors, (p-1) := by
-  have h := Nat.totient_mul_prod_primeFactors n
-  rw [Nat.prod_primeFactors_of_squarefree hn] at h
-  apply Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hn.ne_zero)
-  simpa [Nat.mul_comm] using h
-
-theorem totient_certified_list {n : ℕ} (hn : Squarefree n)
-    (ps : List ℕ) (hps : ps.Perm n.primeFactorsList) :
-    n.totient = (ps.map (fun p => p-1)).prod := by
-  rw [totient_product hn, ← Nat.toFinset_factors,
-    List.prod_toFinset _ hn.nodup_primeFactorsList]
-  exact ((hps.map (fun p => p-1)).prod_eq).symm
-
 end A234519SquarefreeTotient
 
 namespace A234519SquarefreeTotient
-
-theorem ratio_product {n : ℕ} (hn : Squarefree n) :
-    (n : ℝ)/(n.totient : ℝ) = ∏ p ∈ n.primeFactors, ((p : ℝ)/((p : ℝ)-1)) := by
-  rw [Finset.prod_div_distrib]
-  have hnum : (∏ p ∈ n.primeFactors, (p : ℝ)) = (n : ℝ) := by
-    rw [← Nat.cast_prod, Nat.prod_primeFactors_of_squarefree hn]
-  have hden : (∏ p ∈ n.primeFactors, ((p : ℝ)-1)) = (n.totient : ℝ) := by
-    calc
-      (∏ p ∈ n.primeFactors, ((p : ℝ)-1)) =
-          ∏ p ∈ n.primeFactors, (((p-1 : ℕ) : ℝ)) := by
-            apply Finset.prod_congr rfl
-            intro p hp
-            rw [Nat.cast_sub (Nat.one_le_of_lt (Nat.prime_of_mem_primeFactors hp).one_lt)]
-            simp
-      _ = ((∏ p ∈ n.primeFactors, (p-1) : ℕ) : ℝ) := by simp
-      _ = (n.totient : ℝ) := by rw [totient_product hn]
-  rw [hnum, hden]
 
 end A234519SquarefreeTotient
 
 namespace A234519UniformTotientBound
 open Finset
 
-theorem support_ratio_le (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) (hk : S.card ≤ 7) :
-    (∏ p ∈ S, ((p : ℝ)/((p : ℝ)-1))) ≤ (17017:ℝ)/3072 := by
-  exact (A234519RatioPrimeOrder.ratio_le_first S hS).trans
-    (A234519FirstEightPrimes.ratio_bound S.card hk)
-
-
 end A234519UniformTotientBound
 
 namespace A234519NinePrimeBounds
 open Finset A234519NthPrimeOrder A234519FirstEightPrimes
-
-theorem nth8 : Nat.nth Nat.Prime 8 = 23 := by
-  have h : Nat.count Nat.Prime 23 = 8 := by decide
-  simpa [h] using Nat.nth_count (by norm_num : Nat.Prime 23)
-
-theorem nth9 : Nat.nth Nat.Prime 9 = 29 := by
-  have h : Nat.count Nat.Prime 29 = 9 := by decide
-  simpa [h] using Nat.nth_count (by norm_num : Nat.Prime 29)
-
-theorem first_ten_product : (∏ i : Fin 10, Nat.nth Nat.Prime i.val) = 6469693230 := by
-  norm_num [Fin.prod_univ_succ, Nat.nth_prime_zero_eq_two, Nat.nth_prime_one_eq_three,
-    Nat.nth_prime_two_eq_five, Nat.nth_prime_three_eq_seven, Nat.nth_prime_four_eq_eleven,
-    nth5,nth6,nth7,nth8,nth9]
-
-theorem ten_le_prod (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (h10 : 10 ≤ s.card) :
-    6469693230 ≤ ∏ p ∈ s, p := by
-  classical
-  let f : Fin 10 → ℕ := s.orderEmbOfCardLe h10
-  have hf : Function.Injective f := (s.orderEmbOfCardLe h10).injective
-  let t := Finset.univ.image f
-  have ht : t ⊆ s := by
-    intro p hp
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hp
-    exact s.orderEmbOfCardLe_mem h10 i
-  have hlower : (∏ i : Fin 10, Nat.nth Nat.Prime i.val) ≤ ∏ i : Fin 10, f i := by
-    apply Finset.prod_le_prod (fun _ _ => Nat.zero_le _)
-    intro i hi
-    exact nth_prime_le_ordered s hs ⟨i.val, lt_of_lt_of_le i.isLt h10⟩
-  have himage : (∏ i : Fin 10, f i) = ∏ p ∈ t, p := by simp [t, Finset.prod_image, hf]
-  have hsub : (∏ p ∈ t, p) ≤ ∏ p ∈ s, p := by
-    apply Finset.prod_le_prod_of_subset_of_one_le ht (fun _ _ => Nat.zero_le _)
-    intro p hp _
-    exact (hs p hp).one_le
-  rw [first_ten_product, himage] at hlower
-  exact hlower.trans hsub
-
-theorem card_le_nine (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
-    (hR : (∏ p ∈ s, p) < 6469693230) : s.card ≤ 9 := by
-  by_contra h
-  have h10 : 10 ≤ s.card := by omega
-  have := ten_le_prod s hs h10
-  omega
-
-theorem ratio_nine_bound (k : ℕ) (hk : k ≤ 9) :
-    (∏ i : Fin k, (((Nat.nth Nat.Prime i.val : ℕ):ℝ)/
-      (((Nat.nth Nat.Prime i.val : ℕ):ℝ)-1))) ≤ (676039:ℝ)/110592 := by
-  interval_cases k <;>
-    norm_num [Fin.prod_univ_succ, Nat.nth_prime_zero_eq_two, Nat.nth_prime_one_eq_three,
-      Nat.nth_prime_two_eq_five, Nat.nth_prime_three_eq_seven, Nat.nth_prime_four_eq_eleven,
-      nth5,nth6,nth7,nth8]
-
-theorem support_ratio_nine (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) (hk : S.card ≤ 9) :
-    (∏ p ∈ S, ((p:ℝ)/((p:ℝ)-1))) ≤ (676039:ℝ)/110592 := by
-  exact (A234519RatioPrimeOrder.ratio_le_first S hS).trans (ratio_nine_bound S.card hk)
-
-theorem exp_twenty_one_below_primorial : Real.exp 21 < 6469693230 := by
-  have heq : Real.exp 21 = (Real.exp 1)^21 := by
-    simpa using Real.exp_nat_mul (1:ℝ) 21
-  rw [heq]
-  have h := pow_lt_pow_left₀ Real.exp_one_lt_d9 (Real.exp_pos 1).le (by norm_num : (21:ℕ) ≠ 0)
-  exact h.trans (by norm_num)
 
 end A234519NinePrimeBounds
 
@@ -1837,70 +1674,10 @@ theorem support_ratio_square (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime) :
     push_cast at hp2 ⊢
     nlinarith
 
-theorem support_ratio_growth (S : Finset ℕ) (hS : ∀ p ∈ S, p.Prime)
-    (hL : 10 ≤ Real.log ((∏ p ∈ S, p : ℕ):ℝ)) :
-    (∏ p ∈ S, ((p:ℝ)/((p:ℝ)-1))) ≤
-      2*Real.sqrt (3*Real.log ((∏ p ∈ S, p : ℕ):ℝ)) := by
-  let L : ℝ := Real.log ((∏ p ∈ S, p : ℕ):ℝ)
-  let U : ℝ := ∏ p ∈ S, ((p:ℝ)/((p:ℝ)-1))
-  have hcard := A234519PrimeProduct.card_le_log S hS
-  have hlog2 : (20:ℝ)/29 < Real.log 2 := by linarith [Real.log_two_gt_d9]
-  have hL0 : 0 ≤ L := by linarith
-  have hk0 : (0:ℝ) ≤ S.card := by positivity
-  have hk : (S.card:ℝ) < (29:ℝ)/20*L := by
-    have hp := (le_div_iff₀ (show 0 < Real.log 2 by linarith)).1 hcard
-    nlinarith
-  have hu0 : 0 ≤ U := by
-    dsimp [U]
-    apply Finset.prod_nonneg
-    intro p hp
-    have hp1 : (1:ℝ) < p := by exact_mod_cast (hS p hp).one_lt
-    positivity
-  have husq := support_ratio_square S hS
-  have hsqrt := Real.sq_sqrt (show 0 ≤ 3*L by positivity)
-  have hsqrt0 := Real.sqrt_nonneg (3*L)
-  dsimp [U,L] at *
-  nlinarith
-
 end A234519UniformGrowth
 
 namespace A234519EightPrimeProduct
 open Finset A234519NthPrimeOrder A234519FirstEightPrimes
-
-theorem first_eight_product : (∏ i : Fin 8, Nat.nth Nat.Prime i.val) = 9699690 := by
-  norm_num [Fin.prod_univ_succ, Nat.nth_prime_zero_eq_two, Nat.nth_prime_one_eq_three,
-    Nat.nth_prime_two_eq_five, Nat.nth_prime_three_eq_seven, Nat.nth_prime_four_eq_eleven,
-    nth5, nth6, nth7]
-
-theorem eight_le_prod (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime) (h8 : 8 ≤ s.card) :
-    9699690 ≤ ∏ p ∈ s, p := by
-  classical
-  let f : Fin 8 → ℕ := s.orderEmbOfCardLe h8
-  have hf : Function.Injective f := (s.orderEmbOfCardLe h8).injective
-  let t := Finset.univ.image f
-  have ht : t ⊆ s := by
-    intro p hp
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hp
-    exact s.orderEmbOfCardLe_mem h8 i
-  have hlower : (∏ i : Fin 8, Nat.nth Nat.Prime i.val) ≤ ∏ i : Fin 8, f i := by
-    apply Finset.prod_le_prod (fun _ _ => Nat.zero_le _)
-    intro i hi
-    exact nth_prime_le_ordered s hs ⟨i.val, lt_of_lt_of_le i.isLt h8⟩
-  have himage : (∏ i : Fin 8, f i) = ∏ p ∈ t, p := by
-    simp [t, Finset.prod_image, hf]
-  have hsub : (∏ p ∈ t, p) ≤ ∏ p ∈ s, p := by
-    apply Finset.prod_le_prod_of_subset_of_one_le ht (fun _ _ => Nat.zero_le _)
-    intro p hp _
-    exact (hs p hp).one_le
-  rw [first_eight_product, himage] at hlower
-  exact hlower.trans hsub
-
-theorem card_le_seven (s : Finset ℕ) (hs : ∀ p ∈ s, p.Prime)
-    (hR : (∏ p ∈ s, p) < 9699690) : s.card ≤ 7 := by
-  by_contra h
-  have h8 : 8 ≤ s.card := by omega
-  have := eight_le_prod s hs h8
-  omega
 
 end A234519EightPrimeProduct
 
@@ -2992,10 +2769,6 @@ structure PsGood (ps : List ℕ) (S : Finset ℕ) : Prop where
   toF : ps.toFinset = S
   nd : ps.Nodup
   pr : ∀ p ∈ ps, p.Prime
-
-theorem prod_eq (ps : List ℕ) (S : Finset ℕ) (h : PsGood ps S) (f : ℕ → ℝ) :
-    ∏ p ∈ S, f p = (ps.map f).prod := by
-  rw [← h.toF, List.prod_toFinset _ h.nd]
 
 theorem ORt_eq {ps : List ℕ} {S : Finset ℕ} (h : PsGood ps S) :
     0 < (Oterm ps (ps.prod)).2 ∧ ORt S = val (Oterm ps (ps.prod)) := by
