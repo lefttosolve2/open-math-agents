@@ -1,11 +1,7 @@
 import OMAReductions.R_Erdos23_erdos_23_variants_n5_R3_H2_R2
 
-/- Constructive high-degree case of the 25-vertex triangle-free cut problem.
-   Credit: @JLawTOAO
-   The degree-12 result is Split11.degreeTwelve25.
-   The list and independent color extension are Split11.basic and Split11.paint.
-   Earlier public work uses related cuts and weighted extensions at this order.
-   See the accompanying comparison for attribution and scope. -/
+/- High-degree cut argument by @JLawTOAO. This specialization proves the
+   existential cut bound directly by contradiction. -/
 
 open Finset
 open scoped BigOperators Classical
@@ -271,12 +267,6 @@ lemma squareSum (G : Graph) (B : Bag) :
   simp only [G.adj_comm _ v, ← sum_filter]
   simp [d, row]
 
-structure TinyBad (G : Graph) (x : V) (I : Bag) : Prop where
-  zero : 26 ≤ cost G x ∅
-  one : ∀ v ∈ R G x, 26 ≤ cost G x {v}
-  near : ∀ v ∈ R G x, 26 ≤ cost G x (row G (R G x) v)
-  atI : edges G (R G x) = 26 → 26 ≤ cost G x I
-
 def pen (n : ℕ) := n*n+20-9*n
 
 def variance (G : Graph) (B : Bag) := ∑ v ∈ B, pen (d G B v)
@@ -291,18 +281,12 @@ lemma penLow (n : ℕ) : 8 ≤ pen n + 2*n := by
   have := penId n
   rcases (show n ≤ 3 ∨ 4 ≤ n by omega) with h | h <;> nlinarith
 
-lemma scale {α : Type} [DecidableEq α] (b : Finset α) (c : ℕ) (f : α → ℕ) :
-    (∑ v ∈ b, c * f v) = c * ∑ v ∈ b, f v := by
-  induction b using Finset.induction_on with
-  | empty => simp
-  | @insert v b hv ih => rw [sum_insert hv, sum_insert hv, ih, Nat.mul_add]
-
 lemma lowV (G : Graph) (B J : Bag) (sub : J ⊆ B) :
     8*J.card ≤ variance G B + 2*vol G B J := by
   have H : (∑ _v ∈ J, 8) ≤ ∑ v ∈ J, (pen (d G B v) + 2 * d G B v) :=
     sum_le_sum (fun v _ => penLow _)
   have hh : (∑ v ∈ J, pen (d G B v)) ≤ variance G B := sum_le_sum_of_subset sub
-  simp only [sum_add_distrib, scale, sum_const, nsmul_eq_mul, Nat.cast_id] at H
+  simp only [sum_add_distrib, ← Finset.mul_sum, sum_const, nsmul_eq_mul, Nat.cast_id] at H
   unfold vol
   omega
 
@@ -325,12 +309,12 @@ lemma atSingle (G : Graph) (x v : V) (hv : v ∈ R G x) :
   simp only [cost,hj,adeg]
   omega
 
-lemma failN (G : Graph) (x : V) (I : Bag) (ht : G.CliqueFree 3)
-    (fail : TinyBad G x I) (v : V) (hv : v ∈ R G x) :
+lemma failN (G : Graph) (x : V) (ht : G.CliqueFree 3)
+    (bad : ∀ T, 26 ≤ cost G x T) (v : V) (hv : v ∈ R G x) :
     26 + vol G (R G x) (row G (R G x) v) ≤
       edges G (R G x) + ∑ s ∈ S G x, h (row G (R G x) s) (row G (R G x) v) := by
   have hh := independentCut G (R G x) (row G (R G x) v) (rowSub ..) (indRow G ht _ _)
-  have hc := fail.near v hv
+  have hc := bad (row G (R G x) v)
   unfold cost at hc
   omega
 
@@ -474,9 +458,6 @@ lemma outsideCap (G : Graph) (B I : Bag) (sub : I ⊆ B) (hi : ind G I) :
       omega
     _ = _ := by simp [card_sdiff_of_subset sub]
 
-def basic (G : Graph) (B : Bag) : List Bag :=
-  [∅] ++ B.toList.map (fun v => {v}) ++ B.toList.map (row G B)
-
 lemma largeNumerals (n k : ℕ) (hn : n ≤ 11) (hk : k ≤ n) :
     (24-n)*((n-k)*((k+1)/2))+20*n < 468 := by
   have h : ∀ u v : Fin 12, v.val ≤ u.val →
@@ -508,7 +489,7 @@ lemma twelveBound (G : Graph) (B I : Bag) (hc : B.card=12) (ht : G.CliqueFree 3)
   have ht' : edges G B ≤ vol G B L + vol G I Y := crossing G B I ht sub hi
   have hcap : 2*vol G B L + L.card*14 ≤ L.card*edges G B := by
     have H := sum_le_sum (s := L) (fun v hv => hd v (sdiff_subset (smallSub G B I hv)))
-    simpa only [vol,sum_add_distrib,scale,sum_const,nsmul_eq_mul,Nat.cast_id] using H
+    simpa only [vol,sum_add_distrib,← Finset.mul_sum,sum_const,nsmul_eq_mul,Nat.cast_id] using H
   have hs := levelSums G B I sub hi
   rw [k] at hs
   change merit G B I + vol G I Y = vol G I L + Y.card*6 ∧
@@ -525,7 +506,7 @@ lemma twelveBound (G : Graph) (B I : Bag) (hc : B.card=12) (ht : G.CliqueFree 3)
 
 lemma largeImpossible (G : Graph) (x : V) (ht : G.CliqueFree 3)
     (hx : 12 ≤ G.degree x) (mx : ∀ v, G.degree v ≤ G.degree x)
-    (bad : ∀ T ∈ basic G (R G x), 26 ≤ cost G x T) : False := by
+    (bad : ∀ T, 26 ≤ cost G x T) : False := by
   let B := R G x
   let A := S G x
   have ha : A.card = G.degree x := rfl
@@ -538,24 +519,16 @@ lemma largeImpossible (G : Graph) (x : V) (ht : G.CliqueFree 3)
   let I := row G B i
   have sub : I ⊆ B := rowSub ..
   have indI : ind G I := indRow G ht B i
-  have fail : TinyBad G x ∅ := by
-    refine ⟨bad ∅ (by simp [basic]),?_,?_,fun _ => bad ∅ (by simp [basic])⟩
-    · intro v hv; apply bad
-      simp only [basic,List.mem_append,List.mem_map,Finset.mem_toList]
-      exact Or.inl (Or.inr ⟨v,hv,rfl⟩)
-    · intro v hv; apply bad
-      simp only [basic,List.mem_append,List.mem_map,Finset.mem_toList]
-      exact Or.inr ⟨v,hv,rfl⟩
-  have he : 26 ≤ edges G B := by simpa only [atEmpty] using fail.zero
+  have he : 26 ≤ edges G B := by simpa only [atEmpty] using bad ∅
   let sq := ∑ v ∈ B, d G B v * d G B v
   have eq : variance G B + 18*edges G B = sq+20*B.card := by
     have h := sum_congr (s₁ := B) rfl (fun v _ => penId (d G B v))
-    simp only [sum_add_distrib,scale,sum_const,nsmul_eq_mul,Nat.cast_id] at h
+    simp only [sum_add_distrib,← Finset.mul_sum,sum_const,nsmul_eq_mul,Nat.cast_id] at h
     change variance G B + 9*vol G B B = sq+B.card*20 at h
     rw [sumdeg] at h
     omega
   have lower : B.card*26+sq ≤ B.card*edges G B + ∑ s ∈ A, merit G B (row G B s) := by
-    have hh := sum_le_sum (failN G x ∅ ht fail)
+    have hh := sum_le_sum (failN G x ht bad)
     simp only [sum_add_distrib,sum_const,nsmul_eq_mul,Nat.cast_id,squareSum] at hh
     unfold merit
     rw [sum_comm]
@@ -568,7 +541,7 @@ lemma largeImpossible (G : Graph) (x : V) (ht : G.CliqueFree 3)
     rw [h₂] at upper
     apply twelveBound G B I h₁ ht sub indI he _ (by omega)
     intro v hv
-    have hh := fail.one v hv
+    have hh := bad {v}
     have h₃ : cost G x {v} + d G B v = edges G B + d G A v := atSingle G x v hv
     have h₄ : G.degree v = d G B v + d G A v + a G v x := totaldeg G x v
     have := mx v
@@ -582,39 +555,18 @@ lemma largeImpossible (G : Graph) (x : V) (ht : G.CliqueFree 3)
     nlinarith only [h₂,he]
   omega
 
-theorem highDegree25 (G : SimpleGraph (Fin 25)) (x : Fin 25) (ht : G.CliqueFree 3)
-    (hx : 12 ≤ G.degree x) (mx : ∀ v, G.degree v ≤ G.degree x) :
-    (basic G (R G x)).length ≤ 25 ∧ ∃ T ∈ basic G (R G x),
-      (∑ u, ∑ v, if G.Adj u v ∧ paint G x T u = paint G x T v then 1 else 0) ≤ (50:ℕ) := by
-  constructor
-  · have h := sep G x (fun _ => 1)
-    have ha : (S G x).card = G.degree x := rfl
-    simp [ha] at h
-    simp [basic]
-    omega
-  by_contra hn
-  apply largeImpossible G x ht hx mx
-  intro T hT
-  by_contra low
-  apply hn
-  refine ⟨T,hT,?_⟩
-  rw [exactCost G x ht]
-  omega
-
-/-- For any maximum-degree root of degree exactly 12, one of the 25 basic
-trials leaves at most 25 undirected monochromatic edges. Each such edge
-contributes twice to the sum in the conclusion. -/
-theorem degreeTwelve25 (G : SimpleGraph (Fin 25)) (x : Fin 25) (ht : G.CliqueFree 3)
-    (hx : G.degree x = 12) (mx : ∀ v, G.degree v ≤ G.degree x) :
-    (basic G (R G x)).length ≤ 25 ∧ ∃ T ∈ basic G (R G x),
-      (∑ u, ∑ v, if G.Adj u v ∧ paint G x T u = paint G x T v then 1 else 0) ≤ (50:ℕ) :=
-  highDegree25 G x ht (by omega) mx
-
 end Split11
 
 end
 
+open Split11 in
 theorem OMA.solution : OMA.R_Erdos23_erdos_23_variants_n5_R3_H2_R2.H1 := by
-  intro G x triangleFree rootDegree maximal
-  obtain ⟨_, T, _, good⟩ := Split11.highDegree25 G x triangleFree rootDegree maximal
-  exact ⟨Split11.paint G x T, good⟩
+  intro G x ht hx mx
+  by_contra hn
+  apply largeImpossible G x ht hx mx
+  intro T
+  by_contra low
+  apply hn
+  refine ⟨paint G x T, ?_⟩
+  rw [exactCost G x ht]
+  omega
