@@ -134,6 +134,26 @@ private theorem prime_power_residue {m b k r t : ℕ} (hb : b.Coprime m)
       rw [mul_pow (t : ZMod m), hcast, mul_pow, mul_assoc]
     _ = (k : ZMod m) := by rw [ZMod.mul_inv_of_unit B hB, one_pow, mul_one]
 
+private theorem odd_square_mod_eight :
+    ∀ z : ZMod 8, z.val % 2 = 1 → z ^ 2 = 1 := by decide
+
+private theorem cofactor_mod_eight {p r v t : ℕ} (hp : Odd p) (hr : Odd r)
+    (hv : v % 2 = 1) (ht : t % 2 = 1) (hc : t ^ r ≡ p * v ^ (p - 1) [MOD 8]) :
+    t % 8 = p % 8 := by
+  have odd_cast {a : ℕ} (ha : a % 2 = 1) : (a : ZMod 8).val % 2 = 1 := by
+    simpa only [ZMod.val_natCast, Nat.mod_mod_of_dvd _ (by decide : 2 ∣ 8)] using ha
+  obtain ⟨i, hi⟩ := hp
+  obtain ⟨j, hj⟩ := hr
+  have hcast : (t : ZMod 8) ^ r = (p : ZMod 8) * (v : ZMod 8) ^ (p - 1) := by
+    simpa only [Nat.cast_mul, Nat.cast_pow] using (ZMod.natCast_eq_natCast_iff _ _ _).mpr hc
+  have hvPow : (v : ZMod 8) ^ (p - 1) = 1 := by
+    rw [show p - 1 = 2 * i by omega, pow_mul, odd_square_mod_eight _ (odd_cast hv), one_pow]
+  have htPow : (t : ZMod 8) ^ r = (t : ZMod 8) := by
+    rw [show r = 2 * j + 1 by omega, pow_succ, pow_mul, odd_square_mod_eight _ (odd_cast ht),
+      one_pow, one_mul]
+  rw [hvPow, htPow, mul_one] at hcast
+  exact (ZMod.natCast_eq_natCast_iff _ _ _).mp hcast
+
 /-- Cubic output with a strict bound on the two-base product. -/
 def H1 : Prop :=
   ∀ a b k r s t : ℕ, 0 < a → 0 < b → a.Coprime b → k.Prime → 5 ≤ k → k ≠ 7 →
@@ -146,6 +166,7 @@ def H1 : Prop :=
     t ^ r ≡ k * b ^ (k - 1) [MOD s ^ r] →
     (∃ z : ZMod (s ^ r), z ^ 2 = (k : ZMod (s ^ r)) * (t : ZMod (s ^ r))) →
     (r ∣ k - 1 → ∃ z : ZMod (s ^ r), z ^ r = (k : ZMod (s ^ r))) →
+    (2 ∣ s → t % 8 = k % 8) →
     (a ^ k + b ^ k) / (a + b) ≠ t ^ r
 
 /-- Quintic output forces the repeated prime to be at least eleven. -/
@@ -160,6 +181,7 @@ def H2 : Prop :=
     t ^ r ≡ k * b ^ (k - 1) [MOD s ^ r] →
     (∃ z : ZMod (s ^ r), z ^ 2 = (k : ZMod (s ^ r)) * (t : ZMod (s ^ r))) →
     (r ∣ k - 1 → ∃ z : ZMod (s ^ r), z ^ r = (k : ZMod (s ^ r))) →
+    (2 ∣ s → t % 8 = k % 8) →
     (a ^ k + b ^ k) / (a + b) ≠ t ^ r
 
 /-- Larger output primes satisfy the square bound on the three-base product. -/
@@ -174,6 +196,7 @@ def H3 : Prop :=
     t ^ r ≡ k * b ^ (k - 1) [MOD s ^ r] →
     (∃ z : ZMod (s ^ r), z ^ 2 = (k : ZMod (s ^ r)) * (t : ZMod (s ^ r))) →
     (r ∣ k - 1 → ∃ z : ZMod (s ^ r), z ^ r = (k : ZMod (s ^ r))) →
+    (2 ∣ s → t % 8 = k % 8) →
     (a ^ k + b ^ k) / (a + b) ≠ t ^ r
 
 theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R3_H3_R1_H1_R1_H3_R1.H2 := by
@@ -184,6 +207,14 @@ theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R3_H3_R
     hs ▸ cofactor_mod_sum hkOdd (by omega) hQ
   have hsq := square_from_cofactor hkOdd hrOdd (hst.symm.pow_right _) hc
   have hres := prime_power_residue (hbs.pow_right _) hc
+  have hmod8 (hsEven : 2 ∣ s) : t % 8 = k % 8 := by
+    have hr2 := hr.two_le
+    have hrParity := Nat.odd_iff.mp hrOdd
+    rcases hpar with ⟨_, hbOdd, _, hpow⟩ | ⟨_, hsOdd⟩
+    · have h8 : 8 ∣ a + b := (pow_dvd_pow 2 (by omega : 3 ≤ r)).trans hpow
+      rw [hs] at h8
+      exact cofactor_mod_eight hkOdd hrOdd hbOdd htOdd (hc.of_dvd h8)
+    · omega
   have hC : 0 < s * t := Nat.mul_pos (by omega) (by omega)
   have hsum : a ^ k + b ^ k = (s * t) ^ r := by
     calc
@@ -194,7 +225,7 @@ theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R3_H3_R
   by_cases hr3 : r = 3
   · have hbound := two_base_square_bound ha hb hC hk.ne_zero (m := 3) (by omega) hsum
     exact h1 a b k r s t ha hb hab hk hk5 hk7 hr hrOdd hrk hkL hs hsl htl htmod htOdd
-      has hbs hst hts hlt hle hpar hr3 hbound hc hsq hres hQ
+      has hbs hst hts hlt hle hpar hr3 hbound hc hsq hres hmod8 hQ
   by_cases hr5 : r = 5
   · have hk11 : 11 ≤ k := by
       have hk6 : 6 ≤ k := by omega
@@ -202,13 +233,13 @@ theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R3_H3_R
       interval_cases k <;> first | contradiction | exact (by decide : ¬ Nat.Prime _) hk
     have hbound := two_base_square_bound ha hb hC hk.ne_zero (m := 2) (by omega) hsum
     exact h2 a b k r s t ha hb hab hk hk5 hk7 hr hrOdd hrk hkL hs hsl htl htmod htOdd
-      has hbs hst hts hlt hle hpar hr5 hk11 hbound hc hsq hres hQ
+      has hbs hst hts hlt hle hpar hr5 hk11 hbound hc hsq hres hmod8 hQ
   · have hr7 : 7 ≤ r := by
       have := hr.two_le
       obtain ⟨n, hn⟩ := hrOdd
       omega
     have hbound := base_product_bound ha hb hC (by omega) hrk.le hsum
     exact h3 a b k r s t ha hb hab hk hk5 hk7 hr hrOdd hrk hkL hs hsl htl htmod htOdd
-      has hbs hst hts hlt hle hpar hr7 hbound hc hsq hres hQ
+      has hbs hst hts hlt hle hpar hr7 hbound hc hsq hres hmod8 hQ
 
 end OMA.R_BealConjecture_beal_conjecture_R3_H3_R1_H1_R1_H3_R1_H2_R1
