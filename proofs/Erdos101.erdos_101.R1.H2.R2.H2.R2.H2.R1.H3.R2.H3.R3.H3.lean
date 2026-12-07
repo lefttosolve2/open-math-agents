@@ -21,16 +21,16 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R2_H3_R3
     exact_mod_cast (lt_of_lt_of_le Nat.zero_lt_one this)
   have h2_le : (2 : ℝ) ≤ η ^ 2 * (n : ℝ) := by
     have h1 : 2 / η ^ 2 ≤ (Nat.ceil (2 / η ^ 2) : ℝ) := Nat.le_ceil _
-    have h2 : (Nat.ceil (2 / η ^ 2) : ℝ) ≤ (n : ℝ) := by
-      exact_mod_cast le_trans (Nat.le_succ _) hN
+    have h2 : (Nat.ceil (2 / η ^ 2) : ℝ) ≤ (n : ℝ) :=
+      mod_cast le_trans (Nat.le_succ _) hN
     have h3 : 2 / η ^ 2 ≤ (n : ℝ) := le_trans h1 h2
     have := (div_le_iff₀ hη2pos).mp h3
     linarith
-  have hY_r : (Y.card : ℝ) ≤ (n : ℝ) := by exact_mod_cast hY
+  have hY_r : (Y.card : ℝ) ≤ (n : ℝ) := mod_cast hY
   have hE_ub : (E.card : ℝ) ≤ (n : ℝ) ^ 2 := by
     have hle : E.card ≤ n * n :=
-      (Finset.card_le_card hE).trans (by rw [Finset.card_product]; exact Nat.mul_le_mul hX hY)
-    have hler : (E.card : ℝ) ≤ ((n * n : ℕ) : ℝ) := by exact_mod_cast hle
+      (card_le_card hE).trans (by rw [card_product]; exact Nat.mul_le_mul hX hY)
+    have hler : (E.card : ℝ) ≤ ((n * n : ℕ) : ℝ) := mod_cast hle
     push_cast at hler
     nlinarith
   let d : ℝ² → ℕ := fun t => (X.filter (fun x => (x, t) ∈ E)).card
@@ -38,30 +38,30 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R2_H3_R3
   have hsum_d : ∑ t ∈ Y, d t = E.card := by
     have h1 : E = (X ×ˢ Y).filter (· ∈ E) := by
       ext p
-      simp only [Finset.mem_filter, Finset.mem_product]
-      exact ⟨fun hp => ⟨Finset.mem_product.mp (hE hp), hp⟩, fun h => h.2⟩
-    rw [h1, Finset.card_filter, Finset.sum_product_right]
-    refine Finset.sum_congr rfl fun t _ => ?_
-    simp only [d, Finset.card_filter]
+      simp only [Finset.mem_filter, mem_product]
+      exact ⟨fun hp => ⟨mem_product.mp (hE hp), hp⟩, fun h => h.2⟩
+    rw [h1, card_filter, Finset.sum_product_right]
+    refine sum_congr rfl fun t _ => ?_
+    simp only [d, card_filter]
   have hsum_all : ∑ c ∈ X ×ˢ X, deg2 c = ∑ t ∈ Y, d t * d t := by
-    simp only [deg2, Finset.card_filter]
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun t _ => ?_
+    simp only [deg2, card_filter]
+    rw [sum_comm]
+    refine sum_congr rfl fun t _ => ?_
     rw [Finset.sum_product]
-    simp only [d, Finset.card_filter, Finset.sum_mul, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun x₁ _ => Finset.sum_congr rfl fun x₂ _ => ?_
+    simp only [d, card_filter, sum_mul, mul_sum]
+    refine sum_congr rfl fun x₁ _ => sum_congr rfl fun x₂ _ => ?_
     by_cases h1 : (x₁, t) ∈ E <;> by_cases h2 : (x₂, t) ∈ E <;> simp [h1, h2]
   have hsum_diag : ∑ c ∈ (X ×ˢ X).filter (fun c => ¬ c.1 ≠ c.2), deg2 c = E.card := by
     have hEq : (X ×ˢ X).filter (fun c => ¬ c.1 ≠ c.2) = X.image (fun x => (x, x)) := by
       ext ⟨a, b⟩
-      simp only [Finset.mem_filter, Finset.mem_product, not_not, Finset.mem_image, Prod.mk.injEq]
+      simp only [Finset.mem_filter, mem_product, not_not, mem_image, Prod.mk.injEq]
       constructor
       · rintro ⟨⟨ha, _⟩, rfl⟩; exact ⟨a, ha, rfl, rfl⟩
       · rintro ⟨x, hx, rfl, rfl⟩; exact ⟨⟨hx, hx⟩, rfl⟩
-    rw [hEq, Finset.sum_image]
-    · simp only [deg2, and_self, Finset.card_filter]
-      rw [Finset.sum_comm]
-      simpa only [d, Finset.card_filter] using hsum_d
+    rw [hEq, sum_image]
+    · simp only [deg2, and_self, card_filter]
+      rw [sum_comm]
+      simpa only [d, card_filter] using hsum_d
     · intro a _ b _ hab
       exact (Prod.mk.inj hab).1
   let Off := (X ×ˢ X).filter (fun c => c.1 ≠ c.2)
@@ -71,20 +71,20 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R2_H3_R3
     have h := congrArg (fun k : ℕ => (k : ℝ)) hsum_off_nat
     push_cast at h
     have hsq : ∑ t ∈ Y, (d t : ℝ) * (d t : ℝ) = ∑ t ∈ Y, (d t : ℝ) ^ 2 :=
-      Finset.sum_congr rfl fun t _ => by ring
+      sum_congr rfl fun t _ => by ring
     linarith
   have hcs : (∑ t ∈ Y, (d t : ℝ)) ^ 2 ≤ (Y.card : ℝ) * ∑ t ∈ Y, (d t : ℝ) ^ 2 := by
     have hnn : 0 ≤ ∑ t ∈ Y, ∑ s ∈ Y, ((d t : ℝ) - (d s : ℝ)) ^ 2 :=
-      Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+      sum_nonneg fun _ _ => sum_nonneg fun _ _ => sq_nonneg _
     have hexp : ∑ t ∈ Y, ∑ s ∈ Y, ((d t : ℝ) - (d s : ℝ)) ^ 2 =
         2 * ((Y.card : ℝ) * ∑ t ∈ Y, (d t : ℝ) ^ 2 - (∑ t ∈ Y, (d t : ℝ)) ^ 2) := by
       have hsub : ∀ t s, ((d t : ℝ) - (d s : ℝ)) ^ 2 =
           (d t : ℝ) ^ 2 - 2 * ((d t : ℝ) * (d s : ℝ)) + (d s : ℝ) ^ 2 := fun t s => by ring
-      simp_rw [hsub, Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
-        ← Finset.mul_sum, ← Finset.sum_mul]
+      simp_rw [hsub, Finset.sum_add_distrib, Finset.sum_sub_distrib, sum_const, nsmul_eq_mul,
+        ← mul_sum, ← sum_mul]
       ring
     linarith
-  have hsum_d_r : ∑ t ∈ Y, (d t : ℝ) = (E.card : ℝ) := by exact_mod_cast hsum_d
+  have hsum_d_r : ∑ t ∈ Y, (d t : ℝ) = (E.card : ℝ) := mod_cast hsum_d
   have hsq_lb : η ^ 2 * (n : ℝ) ^ 3 ≤ ∑ t ∈ Y, (d t : ℝ) ^ 2 := by
     have h1 : (η * (n : ℝ) ^ 2) ^ 2 ≤ (E.card : ℝ) ^ 2 := by
       calc (η * (n : ℝ) ^ 2) ^ 2 = (η * (n : ℝ) ^ 2) * (η * (n : ℝ) ^ 2) := sq _
@@ -93,7 +93,7 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R2_H3_R3
     have h2 : (E.card : ℝ) ^ 2 ≤ (Y.card : ℝ) * ∑ t ∈ Y, (d t : ℝ) ^ 2 := by
       rwa [← hsum_d_r]
     have h3 : (Y.card : ℝ) * ∑ t ∈ Y, (d t : ℝ) ^ 2 ≤ (n : ℝ) * ∑ t ∈ Y, (d t : ℝ) ^ 2 :=
-      mul_le_mul_of_nonneg_right hY_r (Finset.sum_nonneg fun _ _ => sq_nonneg _)
+      mul_le_mul_of_nonneg_right hY_r (sum_nonneg fun _ _ => sq_nonneg _)
     have h4 : (n : ℝ) * (η ^ 2 * (n : ℝ) ^ 3) ≤ (n : ℝ) * ∑ t ∈ Y, (d t : ℝ) ^ 2 := by
       nlinarith
     exact le_of_mul_le_mul_left h4 hn_pos
@@ -114,22 +114,22 @@ theorem OMA.solution : OMA.R_Erdos101_erdos_101_R1_H2_R2_H2_R2_H2_R1_H3_R2_H3_R3
     exact Finset.sum_filter_add_sum_filter_not Off (fun c => κ * (n : ℝ) ≤ (deg2 c : ℝ)) (fun c => (deg2 c : ℝ))
   have hGood_ub : ∑ c ∈ Good, (deg2 c : ℝ) ≤ (Good.card : ℝ) * (n : ℝ) := by
     calc ∑ c ∈ Good, (deg2 c : ℝ)
-        ≤ ∑ _c ∈ Good, (n : ℝ) := Finset.sum_le_sum fun c _ => by
-          have hle : deg2 c ≤ Y.card := Finset.card_filter_le _ _
+        ≤ ∑ _c ∈ Good, (n : ℝ) := sum_le_sum fun c _ => by
+          have hle : deg2 c ≤ Y.card := card_filter_le _ _
           exact le_trans (by exact_mod_cast hle) hY_r
       _ = (Good.card : ℝ) * (n : ℝ) := by simp [nsmul_eq_mul]
   have hBad_ub : ∑ c ∈ Bad, (deg2 c : ℝ) ≤ κ * (n : ℝ) ^ 3 := by
     have h1 : ∑ c ∈ Bad, (deg2 c : ℝ) ≤ (Bad.card : ℝ) * (κ * (n : ℝ)) := by
       calc ∑ c ∈ Bad, (deg2 c : ℝ)
-          ≤ ∑ _c ∈ Bad, (κ * (n : ℝ)) := Finset.sum_le_sum fun c hc => by
+          ≤ ∑ _c ∈ Bad, (κ * (n : ℝ)) := sum_le_sum fun c hc => by
             have hlt : ¬ κ * (n : ℝ) ≤ (deg2 c : ℝ) := (Finset.mem_filter.mp hc).2
             linarith
         _ = (Bad.card : ℝ) * (κ * (n : ℝ)) := by simp [nsmul_eq_mul]
     have hBad_card : (Bad.card : ℝ) ≤ (n : ℝ) ^ 2 := by
       have hsub : Bad ⊆ X ×ˢ X := (Finset.filter_subset _ _).trans (Finset.filter_subset _ _)
       have hle : Bad.card ≤ n * n :=
-        (Finset.card_le_card hsub).trans (by rw [Finset.card_product]; exact Nat.mul_le_mul hX hX)
-      have hler : (Bad.card : ℝ) ≤ ((n * n : ℕ) : ℝ) := by exact_mod_cast hle
+        (card_le_card hsub).trans (by rw [card_product]; exact Nat.mul_le_mul hX hX)
+      have hler : (Bad.card : ℝ) ≤ ((n * n : ℕ) : ℝ) := mod_cast hle
       push_cast at hler
       nlinarith
     have hκn_nn : 0 ≤ κ * (n : ℝ) := by positivity

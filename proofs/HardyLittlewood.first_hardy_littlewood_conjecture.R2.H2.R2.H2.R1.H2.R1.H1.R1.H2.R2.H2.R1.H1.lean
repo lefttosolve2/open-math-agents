@@ -1,6 +1,6 @@
 import OMAReductions.R_HardyLittlewood_first_hardy_littlewood_conjecture_R2_H2_R2_H2_R1_H2_R1_H1_R1_H2_R2_H2_R1
+open Finset
 
--- Credit: @Oceanswave
 
 /-!
 # Proof of `HardyLittlewood...R2.H2.R1.H1` (exact 2D discrete Fourier inversion on `Ioc 0 N`)
@@ -36,7 +36,7 @@ private lemma e_add (N ξ₁ ξ₂ c : ℕ) :
   ring
 
 private lemma orthog (N a b : ℕ) (ha : a ∈ Finset.Ioc 0 N) (hb : b ∈ Finset.Ioc 0 N) :
-    ∑ ξ ∈ Finset.range (N + 1), e N ξ a * starRingEnd ℂ (e N ξ b) =
+    ∑ ξ ∈ range (N + 1), e N ξ a * starRingEnd ℂ (e N ξ b) =
       if a = b then ((N + 1 : ℕ) : ℂ) else 0 := by
   let z : ℂ :=
     Complex.exp (2 * Real.pi * Complex.I * (((a : ℤ) - (b : ℤ) : ℤ) : ℂ) / ((N + 1 : ℕ) : ℂ))
@@ -72,14 +72,14 @@ private lemma orthog (N a b : ℕ) (ha : a ∈ Finset.Ioc 0 N) (hb : b ∈ Finse
         rw [Int.cast_mul, Int.cast_natCast]
         exact (div_eq_iff hN1).mp hdiv
       have hmulZ : (a : ℤ) - (b : ℤ) = m * ((N + 1 : ℕ) : ℤ) := Int.cast_injective hmulC
-      have ha' := Finset.mem_Ioc.mp ha
-      have hb' := Finset.mem_Ioc.mp hb
+      have ha' := mem_Ioc.mp ha
+      have hb' := mem_Ioc.mp hb
       have hNcast : ((N + 1 : ℕ) : ℤ) = (N : ℤ) + 1 := by push_cast; rfl
       rw [hNcast] at hmulZ
-      have ha0 : (0 : ℤ) < (a : ℤ) := by exact_mod_cast ha'.1
-      have haN : (a : ℤ) ≤ (N : ℤ) := by exact_mod_cast ha'.2
-      have hb0 : (0 : ℤ) < (b : ℤ) := by exact_mod_cast hb'.1
-      have hbN : (b : ℤ) ≤ (N : ℤ) := by exact_mod_cast hb'.2
+      have ha0 : (0 : ℤ) < (a : ℤ) := mod_cast ha'.1
+      have haN : (a : ℤ) ≤ (N : ℤ) := mod_cast ha'.2
+      have hb0 : (0 : ℤ) < (b : ℤ) := mod_cast hb'.1
+      have hbN : (b : ℤ) ≤ (N : ℤ) := mod_cast hb'.2
       rcases lt_trichotomy m 0 with hmneg | rfl | hmpos
       · nlinarith
       · omega
@@ -103,18 +103,18 @@ private lemma orthog (N a b : ℕ) (ha : a ∈ Finset.Ioc 0 N) (hb : b ∈ Finse
 
 private lemma fourier_eval (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 N)
     (f : ℕ → ℝ) (c : ℕ) (hc : c ∈ S) :
-    ∑ ξ ∈ Finset.range (N + 1),
+    ∑ ξ ∈ range (N + 1),
       (∑ a ∈ S, (f a : ℂ) * e N ξ a) * starRingEnd ℂ (e N ξ c) =
     ((N + 1 : ℕ) : ℂ) * (f c : ℂ) := by
-  simp_rw [Finset.sum_mul, mul_assoc]
-  rw [Finset.sum_comm]
+  simp_rw [sum_mul, mul_assoc]
+  rw [sum_comm]
   have hterm : ∀ a ∈ S,
-      ∑ ξ ∈ Finset.range (N + 1), (f a : ℂ) * (e N ξ a * starRingEnd ℂ (e N ξ c)) =
+      ∑ ξ ∈ range (N + 1), (f a : ℂ) * (e N ξ a * starRingEnd ℂ (e N ξ c)) =
         if a = c then (f a : ℂ) * ((N + 1 : ℕ) : ℂ) else 0 := by
     intro a ha
-    rw [← Finset.mul_sum, orthog N a c (hS ha) (hS hc)]
+    rw [← mul_sum, orthog N a c (hS ha) (hS hc)]
     split_ifs <;> simp
-  rw [Finset.sum_congr rfl hterm, Finset.sum_eq_single c]
+  rw [sum_congr rfl hterm, sum_eq_single c]
   · simp [mul_comm]
   · intro a _ hac
     simp [hac]
@@ -122,26 +122,26 @@ private lemma fourier_eval (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 N
     exact (h hc).elim
 
 private lemma inner_sum (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 N) (f g : ℕ → ℝ) :
-    ∑ ξ ∈ Finset.range (N + 1),
+    ∑ ξ ∈ range (N + 1),
       (∑ a ∈ S, (f a : ℂ) * e N ξ a) * starRingEnd ℂ (∑ c ∈ S, (g c : ℂ) * e N ξ c) =
     ((N + 1 : ℕ) : ℂ) * ∑ c ∈ S, ((f c * g c : ℝ) : ℂ) := by
   have hstep : ∀ ξ : ℕ,
       (∑ a ∈ S, (f a : ℂ) * e N ξ a) * starRingEnd ℂ (∑ c ∈ S, (g c : ℂ) * e N ξ c) =
         ∑ c ∈ S, (g c : ℂ) * ((∑ a ∈ S, (f a : ℂ) * e N ξ a) * starRingEnd ℂ (e N ξ c)) := by
     intro ξ
-    rw [map_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun c _ => ?_
+    rw [map_sum, mul_sum]
+    refine sum_congr rfl fun c _ => ?_
     rw [map_mul, Complex.conj_ofReal]
     ring
   simp_rw [hstep]
-  rw [Finset.sum_comm, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun c hc => ?_
-  rw [← Finset.mul_sum, fourier_eval N S hS f c hc, Complex.ofReal_mul]
+  rw [sum_comm, mul_sum]
+  refine sum_congr rfl fun c hc => ?_
+  rw [← mul_sum, fourier_eval N S hS f c hc, Complex.ofReal_mul]
   ring
 
 private lemma full_double_sum (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 0 N)
     (f₁ f₂ f₃ : ℕ → ℝ) :
-    ∑ ξ₁ ∈ Finset.range (N + 1), ∑ ξ₂ ∈ Finset.range (N + 1),
+    ∑ ξ₁ ∈ range (N + 1), ∑ ξ₂ ∈ range (N + 1),
       (∑ a ∈ S, (f₁ a : ℂ) * e N ξ₁ a) * (∑ b ∈ S, (f₂ b : ℂ) * e N ξ₂ b) *
         starRingEnd ℂ (∑ c ∈ S, (f₃ c : ℂ) * e N (ξ₁ + ξ₂) c) =
     ((N + 1 : ℕ) : ℂ) ^ 2 * ∑ c ∈ S, ((f₁ c * f₂ c * f₃ c : ℝ) : ℂ) := by
@@ -152,47 +152,47 @@ private lemma full_double_sum (N : ℕ) (S : Finset ℕ) (hS : S ⊆ Finset.Ioc 
           ((∑ a ∈ S, (f₁ a : ℂ) * e N ξ₁ a) * starRingEnd ℂ (e N ξ₁ c)) *
           ((∑ b ∈ S, (f₂ b : ℂ) * e N ξ₂ b) * starRingEnd ℂ (e N ξ₂ c)) := by
     intro ξ₁ ξ₂
-    rw [map_sum, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun c _ => ?_
+    rw [map_sum, mul_sum]
+    refine sum_congr rfl fun c _ => ?_
     rw [map_mul, Complex.conj_ofReal, e_add]
     ring
   simp_rw [hstep]
   have hswap : ∀ ξ₁ : ℕ,
-      ∑ ξ₂ ∈ Finset.range (N + 1), ∑ c ∈ S, (f₃ c : ℂ) *
+      ∑ ξ₂ ∈ range (N + 1), ∑ c ∈ S, (f₃ c : ℂ) *
         ((∑ a ∈ S, (f₁ a : ℂ) * e N ξ₁ a) * starRingEnd ℂ (e N ξ₁ c)) *
         ((∑ b ∈ S, (f₂ b : ℂ) * e N ξ₂ b) * starRingEnd ℂ (e N ξ₂ c)) =
       ∑ c ∈ S, (f₃ c : ℂ) *
         ((∑ a ∈ S, (f₁ a : ℂ) * e N ξ₁ a) * starRingEnd ℂ (e N ξ₁ c)) *
-        ∑ ξ₂ ∈ Finset.range (N + 1),
+        ∑ ξ₂ ∈ range (N + 1),
           ((∑ b ∈ S, (f₂ b : ℂ) * e N ξ₂ b) * starRingEnd ℂ (e N ξ₂ c)) := by
     intro ξ₁
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl fun c _ => ?_
-    rw [← Finset.mul_sum]
+    rw [sum_comm]
+    refine sum_congr rfl fun c _ => ?_
+    rw [← mul_sum]
   simp_rw [hswap]
-  rw [Finset.sum_comm, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun c hc => ?_
+  rw [sum_comm, mul_sum]
+  refine sum_congr rfl fun c hc => ?_
   simp_rw [fourier_eval N S hS f₂ c hc]
   have hpull :
-      ∑ ξ₁ ∈ Finset.range (N + 1),
+      ∑ ξ₁ ∈ range (N + 1),
         (f₃ c : ℂ) * ((∑ a ∈ S, (f₁ a : ℂ) * e N ξ₁ a) * starRingEnd ℂ (e N ξ₁ c)) *
           (((N + 1 : ℕ) : ℂ) * (f₂ c : ℂ)) =
       (f₃ c : ℂ) * (((N + 1 : ℕ) : ℂ) * (f₂ c : ℂ)) *
-        ∑ ξ₁ ∈ Finset.range (N + 1),
+        ∑ ξ₁ ∈ range (N + 1),
           ((∑ a ∈ S, (f₁ a : ℂ) * e N ξ₁ a) * starRingEnd ℂ (e N ξ₁ c)) := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun ξ₁ _ => by ring
+    rw [mul_sum]
+    refine sum_congr rfl fun ξ₁ _ => by ring
   rw [hpull, fourier_eval N S hS f₁ c hc, Complex.ofReal_mul, Complex.ofReal_mul]
   ring
 
 private lemma sum_Ico_one (N : ℕ) (g : ℕ → ℂ) :
-    ∑ ξ ∈ Finset.Ico 1 (N + 1), g ξ = (∑ ξ ∈ Finset.range (N + 1), g ξ) - g 0 := by
-  have hset : Finset.range (N + 1) = insert 0 (Finset.Ico 1 (N + 1)) := by
+    ∑ ξ ∈ Finset.Ico 1 (N + 1), g ξ = (∑ ξ ∈ range (N + 1), g ξ) - g 0 := by
+  have hset : range (N + 1) = insert 0 (Finset.Ico 1 (N + 1)) := by
     ext x
-    simp only [Finset.mem_range, Finset.mem_insert, Finset.mem_Ico]
+    simp only [mem_range, mem_insert, mem_Ico]
     omega
   have h0 : (0 : ℕ) ∉ Finset.Ico 1 (N + 1) := by simp
-  rw [hset, Finset.sum_insert h0]
+  rw [hset, sum_insert h0]
   ring
 
 end OMA.HardyLittlewoodFourierInversionH1
@@ -202,20 +202,20 @@ theorem OMA.solution :
   intro N S hS f₁ f₂ f₃ F
   have hF0 : ∀ f : ℕ → ℝ, F f 0 = ∑ n ∈ S, (f n : ℂ) := by
     intro f
-    refine Finset.sum_congr rfl fun n _ => ?_
+    refine sum_congr rfl fun n _ => ?_
     simp
   have hF0_conj : starRingEnd ℂ (F f₃ 0) = ∑ n ∈ S, (f₃ n : ℂ) := by
     rw [hF0 f₃, map_sum]
-    exact Finset.sum_congr rfl fun n _ => Complex.conj_ofReal _
+    exact sum_congr rfl fun n _ => Complex.conj_ofReal _
   simp_rw [OMA.HardyLittlewoodFourierInversionH1.sum_Ico_one N]
   rw [Finset.sum_sub_distrib]
   have hfull :
-      ∑ ξ₁ ∈ Finset.range (N + 1), ∑ ξ₂ ∈ Finset.range (N + 1),
+      ∑ ξ₁ ∈ range (N + 1), ∑ ξ₂ ∈ range (N + 1),
         F f₁ ξ₁ * F f₂ ξ₂ * starRingEnd ℂ (F f₃ (ξ₁ + ξ₂)) =
       ((N + 1 : ℕ) : ℂ) ^ 2 * ∑ c ∈ S, ((f₁ c * f₂ c * f₃ c : ℝ) : ℂ) :=
     OMA.HardyLittlewoodFourierInversionH1.full_double_sum N S hS f₁ f₂ f₃
   have hrow :
-      ∑ ξ₂ ∈ Finset.range (N + 1), F f₁ 0 * F f₂ ξ₂ * starRingEnd ℂ (F f₃ (0 + ξ₂)) =
+      ∑ ξ₂ ∈ range (N + 1), F f₁ 0 * F f₂ ξ₂ * starRingEnd ℂ (F f₃ (0 + ξ₂)) =
       ((N + 1 : ℕ) : ℂ) * (∑ n ∈ S, (f₁ n : ℂ)) * ∑ c ∈ S, ((f₂ c * f₃ c : ℝ) : ℂ) := by
     have hre : ∀ ξ₂ : ℕ,
         F f₁ 0 * F f₂ ξ₂ * starRingEnd ℂ (F f₃ (0 + ξ₂)) =
@@ -223,13 +223,13 @@ theorem OMA.solution :
       intro ξ₂
       rw [Nat.zero_add, mul_assoc]
     simp_rw [hre]
-    rw [← Finset.mul_sum, hF0 f₁,
-      show ∑ i ∈ Finset.range (N + 1), F f₂ i * starRingEnd ℂ (F f₃ i) =
+    rw [← mul_sum, hF0 f₁,
+      show ∑ i ∈ range (N + 1), F f₂ i * starRingEnd ℂ (F f₃ i) =
           ((N + 1 : ℕ) : ℂ) * ∑ c ∈ S, ((f₂ c * f₃ c : ℝ) : ℂ) from
         OMA.HardyLittlewoodFourierInversionH1.inner_sum N S hS f₂ f₃]
     ring
   have hcol :
-      ∑ ξ₁ ∈ Finset.range (N + 1), F f₁ ξ₁ * F f₂ 0 * starRingEnd ℂ (F f₃ (ξ₁ + 0)) =
+      ∑ ξ₁ ∈ range (N + 1), F f₁ ξ₁ * F f₂ 0 * starRingEnd ℂ (F f₃ (ξ₁ + 0)) =
       ((N + 1 : ℕ) : ℂ) * (∑ n ∈ S, (f₂ n : ℂ)) * ∑ c ∈ S, ((f₁ c * f₃ c : ℝ) : ℂ) := by
     have hre : ∀ ξ₁ : ℕ,
         F f₁ ξ₁ * F f₂ 0 * starRingEnd ℂ (F f₃ (ξ₁ + 0)) =
@@ -238,8 +238,8 @@ theorem OMA.solution :
       rw [Nat.add_zero]
       ring
     simp_rw [hre]
-    rw [← Finset.mul_sum, hF0 f₂,
-      show ∑ i ∈ Finset.range (N + 1), F f₁ i * starRingEnd ℂ (F f₃ i) =
+    rw [← mul_sum, hF0 f₂,
+      show ∑ i ∈ range (N + 1), F f₁ i * starRingEnd ℂ (F f₃ i) =
           ((N + 1 : ℕ) : ℂ) * ∑ c ∈ S, ((f₁ c * f₃ c : ℝ) : ℂ) from
         OMA.HardyLittlewoodFourierInversionH1.inner_sum N S hS f₁ f₃]
     ring
