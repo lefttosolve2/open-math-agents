@@ -1,0 +1,24 @@
+{
+  "id": "nonamenable-polygon-growth-gap",
+  "title": "Do self-avoiding polygons grow more slowly than walks on every non-amenable transitive graph?",
+  "statement": "Let $G$ be an infinite, connected, locally finite simple graph whose automorphism group acts transitively on vertices. Assume that $G$ has positive vertex expansion: there is an $h>0$ such that every finite nonempty vertex set $S$ has at least $h|S|$ neighbors outside $S$. Fix a vertex $o$. Let $c_n$ count walks of $n$ edges from $o$ with all $n+1$ vertices distinct. For $n\\ge 3$, let $b_n$ count cycles of $n$ edges starting and ending at $o$ with their first $n$ vertices distinct, counting the two orientations separately. Set $b_1=b_2=0$.\n\nMust $\\limsup_{n\\to\\infty} b_n^{1/n}<\\lim_{n\\to\\infty} c_n^{1/n}$ hold for every such graph? The walk limit exists by submultiplicativity on a transitive graph. The two orientations multiply the unoriented polygon count by two and leave its exponential growth rate unchanged.",
+  "why_open": "Grimmett states in §3.6 of On counting polygons in a crystal that the strict inequality between the two growth rates “is believed to hold for all non-amenable, transitive graphs.” Panagiotis poses the general question and proves the gap for regular hyperbolic tessellations. The ballisticity theorem of Lehner, Lindorfer and Panagiotis, combined with Grimmett's Theorem 3.3, also gives the gap on transitive graphs with infinitely many ends. The counts model open and closed polymer chains.",
+  "references": [
+    "https://arxiv.org/html/2601.01128v1#S3.SS6",
+    "https://doi.org/10.1002/jgt.23087",
+    "https://arxiv.org/html/1908.00127v2#S1",
+    "https://doi.org/10.1017/fms.2025.10131"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "lean",
+  "verify_note": "Use Lean 4 and pinned Mathlib. Represent the graph with SimpleGraph and count finite injective vertex sequences rooted at o. For a polygon of length n, count sequences of n distinct vertices whose final vertex is adjacent to o. State the vertex expansion hypothesis for every nonempty finite set and compare the polygon limsup with the walk limit. A checked proof or disproof of the strict inequality settles the question.",
+  "authors": [
+    "Geoffrey R. Grimmett",
+    "Christoforos Panagiotis"
+  ],
+  "year": 2024,
+  "proposer": "rpinho"
+}
