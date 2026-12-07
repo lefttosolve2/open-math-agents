@@ -29,13 +29,10 @@ private lemma cocolorable_iff_fibers (G : SimpleGraph V) (k : ℕ) :
   simp only [Cocolorable, induce_eq_bot_iff_indep, induce_eq_top]
 
 private lemma cochromatic_attained [Fintype V] (G : SimpleGraph V) :
-    ∃ k : ℕ, G.cochromaticNumber = k ∧ G.Cocolorable k := by
-  classical
+    ∃ k : ℕ, k ≤ G.cochromaticNumber ∧ G.Cocolorable k := by
   obtain ⟨f, hf⟩ := (colorable_iff_induce_eq_bot G _).mp G.colorable_of_fintype
-  have he : ∃ k, G.Cocolorable k := ⟨_, f, fun i => Or.inl (hf i)⟩
-  have hc := Nat.find_spec he
-  refine ⟨Nat.find he, le_antisymm (iInf₂_le _ hc) ?_, hc⟩
-  exact le_iInf₂ fun _ h => by exact_mod_cast Nat.find_min' he h
+  have he : {n | G.Cocolorable n}.Nonempty := ⟨_, f, fun i => .inl (hf i)⟩
+  exact ⟨_, (ENat.natCast_sInf he).le, Nat.sInf_mem he⟩
 
 private lemma cochromatic_le_of_embedding {G : SimpleGraph V} {H : SimpleGraph W}
     (e : G ↪g H) : G.cochromaticNumber ≤ H.cochromaticNumber := by
@@ -51,28 +48,24 @@ private lemma cochromatic_le_of_embedding {G : SimpleGraph V} {H : SimpleGraph W
 
 -- Refine each cocolor class by a proper coloring with at most the clique number of colors.
 private lemma colorable_mul_cliqueNum [Fintype V] (G : SimpleGraph V) {k : ℕ}
-    (hk : G.Cocolorable k) (hω : 0 < G.cliqueNum) :
+    (hk : G.Cocolorable k) (hω : 1 ≤ G.cliqueNum) :
     G.Colorable (k * G.cliqueNum) := by
   classical
   obtain ⟨f, hf⟩ := hk
   have localColor (i : Fin k) : (G.induce {v | f v = i}).Colorable G.cliqueNum := by
     rcases hf i with hi | hi
-    · rw [hi]
-      exact ⟨Coloring.mk (fun _ => ⟨0, hω⟩) (by simp)⟩
+    · exact (colorable_one_iff.2 hi).mono hω
     · apply (colorable_of_fintype _).mono
       have hclique : G.IsClique ↑(univ.filter (fun v => f v = i)) := by
         simpa using (induce_eq_top.mp hi)
       simpa [Fintype.card_subtype] using hclique.card_le_cliqueNum
   let g (i : Fin k) := Classical.choice (localColor i)
   have valid (i j : Fin k) (u : {v // f v = i}) (v : {v // f v = j})
-      (h : G.Adj u v) : (i, g i u) ≠ (j, g j v) := by
-    intro he
-    have hij : i = j := congrArg Prod.fst he
-    subst j
-    exact (g i).valid h (congrArg Prod.snd he)
-  let c := Coloring.mk (fun v => (f v, g (f v) ⟨v, rfl⟩))
-    (fun {u v} h => valid (f u) (f v) ⟨u, rfl⟩ ⟨v, rfl⟩ h)
-  simpa using c.colorable
+      (h : G.Adj u v) : (i, g i u) ≠ (j, g j v) := fun he => by
+    obtain ⟨rfl, he⟩ := Prod.mk.inj he
+    exact (g i).valid h he
+  simpa using (Coloring.mk (fun v => (f v, g (f v) ⟨v, rfl⟩))
+    fun {u v} h => valid _ _ ⟨u, rfl⟩ ⟨v, rfl⟩ h).colorable
 
 private lemma card_le_mul_of_cocolorable [Fintype V] {G : SimpleGraph V} {k d : ℕ}
     (hk : G.Cocolorable k)
@@ -160,22 +153,15 @@ private lemma coe_cliqueSubgraph {G : SimpleGraph V} {S : Finset V}
 private lemma gimbel_bound {m k : ℕ} (hm : 2 ≤ m)
     (h : m ≤ 4 * (Nat.log 2 m + 1) * k ^ 2) :
     (1 / 4 : ℝ) * Real.sqrt ((m : ℝ) / Real.log m) ≤ k := by
-  have hm' : (2 : ℝ) ≤ m := by exact_mod_cast hm
-  have hlog : 0 < Real.log (m : ℝ) := Real.log_pos (by linarith)
-  have hp : (2 : ℝ) ^ Nat.log 2 m ≤ m := by
-    exact_mod_cast Nat.pow_log_le_self 2 (by omega : m ≠ 0)
-  have hl := Real.log_le_log (by positivity) hp
+  have hl := Real.log_le_log (by positivity)
+    (by exact_mod_cast Nat.pow_log_le_self 2 (by omega) : (2 : ℝ) ^ Nat.log 2 m ≤ m)
   rw [Real.log_pow] at hl
-  have hlog2 : (1 / 2 : ℝ) ≤ Real.log 2 := by linarith [Real.log_two_gt_d9]
-  have hL : (1 : ℝ) ≤ Nat.log 2 m := by
-    exact_mod_cast Nat.log_pos (by decide : 1 < (2 : ℕ)) hm
-  have hLr : (Nat.log 2 m : ℝ) + 1 ≤ 4 * Real.log m := by
-    nlinarith [mul_le_mul_of_nonneg_left hlog2 (show (0 : ℝ) ≤ Nat.log 2 m by positivity)]
-  have hmk : (m : ℝ) ≤ 4 * ((Nat.log 2 m : ℝ) + 1) * (k : ℝ) ^ 2 := by exact_mod_cast h
-  have hx : (m : ℝ) / Real.log m ≤ (4 * (k : ℝ)) ^ 2 := by
-    apply (div_le_iff₀ hlog).2
-    nlinarith [mul_le_mul_of_nonneg_right hLr (sq_nonneg (k : ℝ))]
-  have hs := (Real.sqrt_le_left (show 0 ≤ (4 : ℝ) * k by positivity)).2 hx
+  have hL : (1 : ℝ) ≤ Nat.log 2 m := by exact_mod_cast Nat.log_pos one_lt_two hm
+  have hLr : (Nat.log 2 m : ℝ) + 1 ≤ 4 * Real.log m := by nlinarith [Real.log_two_gt_d9]
+  have hmk : (m : ℝ) ≤ 4 * ((Nat.log 2 m : ℝ) + 1) * k ^ 2 := by exact_mod_cast h
+  have hs := Real.sqrt_le_iff.2 ⟨by positivity, (div_le_iff₀ (by linarith)).2
+    (by nlinarith [mul_le_mul_of_nonneg_right hLr (sq_nonneg (k : ℝ))] :
+      (m : ℝ) ≤ (4 * k) ^ 2 * Real.log m)⟩
   linarith
 
 theorem OMA.solution : type_of% @Erdos760.erdos_760.variants.erdos_gimbel := by
@@ -186,32 +172,18 @@ theorem OMA.solution : type_of% @Erdos760.erdos_760.variants.erdos_gimbel := by
   · refine ⟨⊤, 0, by simp, ?_⟩
     interval_cases m <;> simp
   let := Fintype.ofFinite V
-  have hω : 0 < G.cliqueNum := by
-    rcases isEmpty_or_nonempty V with hV | ⟨⟨v⟩⟩
-    · let := hV
-      have h0 := (Colorable.of_isEmpty (G := G) 0).chromaticNumber_le
-      rw [hχ] at h0
-      norm_cast at h0
-      omega
-    · have hsingle : G.IsClique ↑({v} : Finset V) := by
-        simpa only [coe_singleton] using isClique_singleton (G := G) v
-      have hsize : 1 ≤ G.cliqueNum := by
-        simpa only [card_singleton] using hsingle.card_le_cliqueNum
-      omega
+  obtain ⟨v⟩ := not_isEmpty_iff.1 (mt G.chromaticNumber_eq_zero_iff.2 (by simp [hχ]; omega))
   obtain ⟨k, hk, hc⟩ := cochromatic_attained G
   have hmain : m ≤ k * G.cliqueNum := by
-    have h := (colorable_mul_cliqueNum G hc hω).chromaticNumber_le
+    have h := (colorable_mul_cliqueNum G hc (by
+      simpa using IsClique.card_le_cliqueNum (G := G) (t := {v}) (tc := by simp))).chromaticNumber_le
     rw [hχ] at h
     exact_mod_cast h
-  have htop : (k : ℕ∞) ≤ (⊤ : G.Subgraph).coe.cochromaticNumber := by
-    rw [← hk]
-    exact cochromatic_le_of_embedding Subgraph.topIso.symm.toEmbedding
   obtain ⟨S, hS⟩ := G.exists_isNClique_cliqueNum
   let L := Nat.log 2 m + 1
   have hSm : Fintype.card S ≤ m := by
-    have h := G.cliqueNum_le_chromaticNumber.trans_eq hχ
-    have h' : G.cliqueNum ≤ m := by exact_mod_cast h
-    simpa [hS.card_eq] using h'
+    simpa [hS.card_eq] using
+      (by exact_mod_cast G.cliqueNum_le_chromaticNumber.trans_eq hχ : G.cliqueNum ≤ m)
   obtain ⟨R, hR⟩ := exists_small_homogeneous (V := S) L (by dsimp [L]; omega)
     (hSm.trans (Nat.lt_pow_succ_log_self (by decide) m).le)
   obtain ⟨j, hj, hRc⟩ := cochromatic_attained R
@@ -225,8 +197,8 @@ theorem OMA.solution : type_of% @Erdos760.erdos_760.variants.erdos_gimbel := by
       _ ≤ n * (n * (4 * L)) := Nat.mul_le_mul hkn (hclique.trans (Nat.mul_le_mul_right _ hjn))
       _ = 4 * L * n ^ 2 := by ring
   rcases le_total j k with h | h
-  · exact ⟨⊤, k, htop, hreal k le_rfl h⟩
+  · exact ⟨⊤, k, hk.trans (cochromatic_le_of_embedding Subgraph.topIso.symm.toEmbedding),
+      hreal k le_rfl h⟩
   · refine ⟨cliqueSubgraph hS.isClique R, j, ?_, hreal j h le_rfl⟩
     rw [coe_cliqueSubgraph]
-    change (j : ℕ∞) ≤ R.cochromaticNumber
-    exact hj.ge
+    exact hj

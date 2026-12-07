@@ -11,19 +11,12 @@ private lemma ind_mul (c d c' d' j : ℤ) : ind c d j * ind c' d' j = ind (max c
   unfold ind; split_ifs <;> omega
 
 private lemma sum_ind (lo hi c d : ℤ) : ∑ j ∈ Ioc lo hi, ind c d j = ((min hi d - max lo c).toNat : ℤ) := by
-  have hf : (Ioc lo hi).filter (fun j => c < j ∧ j ≤ d) = Ioc (max lo c) (min hi d) := by
-    ext j; simp only [mem_filter, mem_Ioc, max_lt_iff, le_min_iff]; tauto
-  unfold ind; rw [sum_ite, sum_const_zero, add_zero, sum_const, hf, Int.card_Ioc]; simp
+  rw [← Int.card_Ioc]; simp only [ind, sum_boole]; congr 2; ext; simp only [mem_filter, mem_Ioc]; omega
 
 private lemma cover (t N a : ℤ) (ht : 0 < t) (ha1 : 1 ≤ a) (haN : a ≤ N) :
     164 * t ≤ ∑ j ∈ Ioc (-2 * t) N, phi t j * U t a j := by
-  have e (j : ℤ) : phi t j * U t a j =
-      41 * ind (a - 2 * t) a j + 82 * ind (a - t) a j - 27 * ind (max (-2 * t) (a - 2 * t)) (min (-t) a) j -
-      54 * ind (max (-2 * t) (a - t)) (min (-t) a) j + 9 * ind (max (-t) (a - 2 * t)) (min 0 a) j +
-      18 * ind (max (-t) (a - t)) (min 0 a) j - 3 * ind (max 0 (a - 2 * t)) (min t a) j -
-      6 * ind (max 0 (a - t)) (min t a) j + ind (max t (a - 2 * t)) (min (2 * t) a) j +
-      2 * ind (max t (a - t)) (min (2 * t) a) j := by simp only [← ind_mul]; unfold phi U; ring
-  simp only [e, sum_add_distrib, sum_sub_distrib, ← mul_sum, sum_ind]
+  simp only [phi, U, two_mul, mul_add, add_mul, sub_mul, mul_assoc, ind_mul, sum_add_distrib, sum_sub_distrib,
+    ← mul_sum, sum_ind]
   obtain h | h | h | h | h : a ≤ t ∨ t < a ∧ a ≤ 2 * t ∨ 2 * t < a ∧ a ≤ 3 * t ∨
       3 * t < a ∧ a ≤ 4 * t ∨ 4 * t < a := by omega
   all_goals simp (disch := omega) only [max_eq_left, max_eq_right, min_eq_left, min_eq_right,
@@ -32,11 +25,7 @@ private lemma cover (t N a : ℤ) (ht : 0 < t) (ha1 : 1 ≤ a) (haN : a ≤ N) :
 
 private lemma corr_le (t N a b : ℤ) (ht : 0 < t) (ha1 : 1 ≤ a) (hab : a ≤ b) (hbN : b ≤ N) :
     ∑ j ∈ Ioc (-2 * t) N, U t a j * U t b j ≤ cc t (b - a) := by
-  have e (j : ℤ) : U t a j * U t b j =
-      ind (max (a - 2 * t) (b - 2 * t)) (min a b) j + 2 * ind (max (a - 2 * t) (b - t)) (min a b) j +
-      2 * ind (max (a - t) (b - 2 * t)) (min a b) j + 4 * ind (max (a - t) (b - t)) (min a b) j := by
-    simp only [← ind_mul]; unfold U; ring
-  simp only [e, sum_add_distrib, ← mul_sum, sum_ind]; unfold cc; split_ifs <;> omega
+  simp only [U, two_mul, mul_add, add_mul, ind_mul, sum_add_distrib, sum_ind]; unfold cc; split_ifs <;> omega
 
 private lemma cc_sum (t : ℕ) : ∑ e ∈ range (2 * t), cc t ((e : ℤ) + 1) = 8 * (t : ℤ) ^ 2 - 5 * t := by
   have lin (x β : ℤ) (n : ℕ) : 2 * ∑ k ∈ range n, (x + β * k) = 2 * n * x + β * n * (n - 1) := by
@@ -52,15 +41,12 @@ private lemma sidon_core (A : Finset ℕ) (N t : ℕ) (ht : 0 < t) (h2t : 2 * t 
     (hA : A ⊆ Icc 1 N) (hS : IsSidon (A : Set ℕ)) :
     (164 * (t : ℤ) * A.card) ^ 2 ≤ (1681 * (N : ℤ) + 2542 * t) * (16 * (t : ℤ) ^ 2 + 10 * t * A.card) := by
   have htz : (0 : ℤ) < t := by exact_mod_cast ht
-  have hNz : 2 * (t : ℤ) ≤ N := by exact_mod_cast h2t
-  have hmem {a} (ha : a ∈ A) : (1 : ℤ) ≤ a ∧ (a : ℤ) ≤ N := by
-    have := mem_Icc.mp (hA ha); exact ⟨by exact_mod_cast this.1, by exact_mod_cast this.2⟩
+  have hmem {a} (ha : a ∈ A) : (1 : ℤ) ≤ a ∧ (a : ℤ) ≤ N := by have := mem_Icc.mp (hA ha); omega
   let W := Ioc (-2 * (t : ℤ)) N
   let F (a b : ℕ) := ∑ j ∈ W, U t a j * U t b j
   let g (e : ℕ) := cc t ((e : ℤ) + 1)
   have hcov : 164 * (t : ℤ) * A.card ≤ ∑ j ∈ W, phi t j * ∑ a ∈ A, U t a j := by
-    rw [show (∑ j ∈ W, phi t j * ∑ a ∈ A, U t a j) = ∑ a ∈ A, ∑ j ∈ W, phi t j * U t a j by
-      simp only [mul_sum]; exact sum_comm]
+    simp only [mul_sum]; rw [sum_comm]
     have := card_nsmul_le_sum A _ _ fun a ha => cover t N a htz (hmem ha).1 (hmem ha).2
     rw [nsmul_eq_mul] at this; linarith
   have hphi : ∑ j ∈ W, phi t j ^ 2 = 1681 * (N : ℤ) + 2542 * t := by
@@ -105,40 +91,16 @@ private lemma sidon_core (A : Finset ℕ) (N t : ℕ) (ht : 0 < t) (h2t : 2 * t 
 private lemma sidon_endgame (y τ K : ℝ) (hy100 : 100 ≤ y) (h1 : 16 / 25 * y ^ 3 ≤ τ)
     (h2 : τ < 16 / 25 * y ^ 3 + 1) (hcon : y ^ 2 + 49 / 50 * y < K) :
     (1681 * y ^ 4 + 2542 * τ) * (16 * τ + 10 * K) < 26896 * τ * K ^ 2 := by
-  set K0 := y ^ 2 + 49 / 50 * y
-  set τ0 := 16 / 25 * y ^ 3
-  set d := τ - τ0
-  set u := K - K0
-  have hd0 : 0 ≤ d := sub_nonneg.mpr h1
-  have hd1 : 0 < 1 - d := by dsimp only [d]; linarith
-  have hu : 0 < u := sub_pos.mpr hcon
-  have hτ0 : 0 < τ := (by positivity : 0 < τ0).trans_le h1
+  have hu := (sub_pos.2 hcon).le
+  have hd := sub_nonneg.2 h1
+  have hy : 0 < y := by linarith
   have hyy : 100 * y ≤ y ^ 2 := by nlinarith only [hy100]
   have hy3 : 10000 * y ≤ y ^ 3 := by nlinarith only [hy100, hyy]
-  have e1 : 26896 * τ * K ^ 2 - (1681 * y ^ 4 + 2542 * τ) * (16 * τ + 10 * K) =
-      (26896 * τ * K0 ^ 2 - (1681 * y ^ 4 + 2542 * τ) * (16 * τ + 10 * K0)) +
-      u * (26896 * τ * u + (26896 * τ * (2 * K0) - 10 * (1681 * y ^ 4 + 2542 * τ))) := by dsimp only [u]; ring
-  have e2 : 26896 * τ * (2 * K0) - 10 * (1681 * y ^ 4 + 2542 * τ) =
-      d * (53792 * K0 - 25420) + y ^ 3 * (860672 / 25 * y ^ 2 + 10580214 / 625 * y - 81344 / 5) := by
-    dsimp only [d, τ0, K0]; ring
-  have e3 : 26896 * τ * K0 ^ 2 - (1681 * y ^ 4 + 2542 * τ) * (16 * τ + 10 * K0) =
-      (26896 * τ0 * K0 ^ 2 - (1681 * y ^ 4 + 2542 * τ0) * (16 * τ0 + 10 * K0)) +
-      d * (26896 * K0 ^ 2 - 81344 * τ0 - 25420 * K0 - 26896 * y ^ 4 - 40672) + 40672 * d * (1 - d) := by
-    dsimp only [d]; ring
-  have e4 : 26896 * τ0 * K0 ^ 2 - (1681 * y ^ 4 + 2542 * τ0) * (16 * τ0 + 10 * K0) =
-      y ^ 4 * (168182 / 625 * y ^ 2 - 253293941 / 15625 * y - 1992928 / 125) := by dsimp only [τ0, K0]; ring
-  have e5 : 26896 * K0 ^ 2 - 81344 * τ0 - 25420 * K0 - 26896 * y ^ 4 - 40672 =
-      656 * y ^ 3 + 256824 / 625 * y ^ 2 - 124558 / 5 * y - 40672 := by dsimp only [τ0, K0]; ring
-  have hp1 : 0 < y ^ 4 * (168182 / 625 * y ^ 2 - 253293941 / 15625 * y - 1992928 / 125) :=
-    mul_pos (by positivity) (by nlinarith only [hy100, hyy])
-  have hp2 : 0 ≤ d * (656 * y ^ 3 + 256824 / 625 * y ^ 2 - 124558 / 5 * y - 40672) :=
-    mul_nonneg hd0 (by nlinarith only [hy100, hyy, hy3])
-  have hp3 : 0 ≤ 40672 * d * (1 - d) := by positivity
-  have hp4 : 0 ≤ u * (26896 * τ * u + (d * (53792 * K0 - 25420) +
-      y ^ 3 * (860672 / 25 * y ^ 2 + 10580214 / 625 * y - 81344 / 5))) :=
-    mul_nonneg hu.le (add_nonneg (by positivity) (add_nonneg (mul_nonneg hd0 (by dsimp only [K0]; nlinarith only [hy100, hyy]))
-      (mul_nonneg (by positivity) (by nlinarith only [hy100, hyy]))))
-  rw [e2] at e1; rw [e4, e5] at e3; linarith only [e1, e3, hp1, hp2, hp3, hp4]
+  linarith [mul_pos (pow_pos hy 4) (by linarith : 0 < 168182 / 625 * y ^ 2 - 253293941 / 15625 * y - 1992928 / 125),
+    mul_nonneg hd (by linarith : 0 ≤ 656 * y ^ 3 + 256824 / 625 * y ^ 2 - 124558 / 5 * y - 40672),
+    mul_nonneg hd (sub_nonneg.2 h2.le), mul_nonneg (mul_nonneg hu hu) (by linarith : 0 ≤ τ),
+    mul_nonneg (mul_nonneg hu hd) (by linarith : 0 ≤ 53792 * (y ^ 2 + 49 / 50 * y) - 25420),
+    mul_nonneg hu (mul_nonneg (pow_pos hy 3).le (by linarith : 0 ≤ 860672 / 25 * y ^ 2 + 10580214 / 625 * y - 81344 / 5))]
 
 private lemma sidon_bound (N : ℕ) (hN : 100000000 ≤ N) (A : Finset ℕ) (hA : A ⊆ Icc 1 N)
     (hS : IsSidon (A : Set ℕ)) : (A.card : ℝ) ≤ Real.sqrt N + 49 / 50 * Real.sqrt (Real.sqrt N) := by
