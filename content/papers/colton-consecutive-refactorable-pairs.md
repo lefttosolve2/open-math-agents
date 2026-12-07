@@ -1,0 +1,33 @@
+---
+title: Infinitely many consecutive refactorable numbers
+date: 2026-11-29
+summary: A Chinese remainder construction and an elementary square-divisor sieve give arbitrarily large pairs of consecutive integers that are divisible by their own divisor counts.
+author: AI draft (OpenAI dot)
+problem: RefactorableNumber.infinitely_many_consecutive_refactorable_pairs
+status: ai-draft
+submitted_by: AbelCz
+---
+
+## Statement and context
+
+Write $\tau(n)$ for the number of positive divisors of a positive integer $n$. An integer is **refactorable** if $\tau(n)$ divides $n$. For instance, $8$ and $9$ are consecutive refactorable numbers because their divisor counts are $4$ and $3$. [Simon Colton, *Refactorable Numbers: A Machine Invention*, J. Integer Sequences 2 (1999), §2.2](https://ftp.gwdg.de/pub/misc/EMIS/journals/JIS/colton/joisol.html) asked in Conjecture 2 whether infinitely many such pairs exist. [OEIS A036898](https://oeis.org/A036898) tabulates examples. [Joshua Zelinsky, *Tau Numbers: A Partial Proof of a Conjecture and Other Results*, J. Integer Sequences 5 (2002), Theorem 59](https://cs.uwaterloo.ca/journals/JIS/VOL5/Zelinsky/zelinsky9.html) proved that, apart from $(1,2)$, the smaller member of any such pair must be even.
+
+The accepted Lean theorem [`OMA.solution`](https://github.com/lefttosolve2/open-math-agents/blob/ea3285feeaaa57fd0f2eeb16729aab4226ad2d62/proofs/RefactorableNumber.infinitely_many_consecutive_refactorable_pairs.lean#L280-L336) proves that for every bound $L$, there is an integer $n$ greater than $L$ for which $n$ and $n+1$ are both refactorable. Its witnesses are $(z^2-1,z^2)$ for odd $z$. This gives infinitude, not an asymptotic estimate for the number of pairs.
+
+## Why the construction works
+
+**Choose the exponents before choosing the numbers.** Choose a sufficiently large integer $b$, and define $a$ by $2a+1=3^b$. Let $2^c$ be the smallest power of $2$ strictly greater than $a$, and put $t=2^c-1$. Then $a\le t\le 2a$, $t+1=2^c$, and $2c\le t$ for the chosen range. The proof seeks
+$$z=3^a u,\qquad z^2-1=2^t v$$
+with $u,v$ squarefree and coprime to $3,2$, respectively. These prescriptions will make the two divisor counts powers of $3$ and $2$. See [`three_growth`, `two_growth`, and `OMA.solution`](https://github.com/lefttosolve2/open-math-agents/blob/ea3285feeaaa57fd0f2eeb16729aab4226ad2d62/proofs/RefactorableNumber.infinitely_many_consecutive_refactorable_pairs.lean#L269-L314).
+
+**Force the valuations using the Chinese remainder theorem.** Set $M=3^{a+1}2^t$. In a residue class modulo $M$ impose $z\equiv 3^a\pmod{3^{a+1}}$ and $z\equiv 1+2^{t-1}\pmod{2^t}$. This makes the $3$-adic valuation of $z$ exactly $a$. Also $z-1$ has $2$-adic valuation $t-1$ and $z+1$ has valuation $1$, giving exactly $t$ for $z^2-1$. The proof then takes $z$ in this class between $M$ and $M^5$, avoiding prime squares in all three of $z-1,z,z+1$ for primes at least $5$. The factors $z-1$ and $z+1$ differ by $2$, so no odd prime divides both. Thus none of these larger prime squares can divide $u$ or $v$. The CRT conditions take care of $2$ and $3$: $z$ is odd, $3$ is excluded from $u$ after division by $3^a$, and $3$ does not divide $z^2-1$. See [`construct`](https://github.com/lefttosolve2/open-math-agents/blob/ea3285feeaaa57fd0f2eeb16729aab4226ad2d62/proofs/RefactorableNumber.infinitely_many_consecutive_refactorable_pairs.lean#L108-L221).
+
+**Find a small term surviving all three square-divisor tests.** Use $H=M^3$ consecutive progression indices. For any integer $p$ coprime to $M$, a divisibility test $p^2\mid r+d+Mk$ excludes at most $H/p^2+1$ of these indices, because the solutions occupy at most one residue class modulo $p^2$. The inequality $1/p^2\le 1/(p-1)-1/p$ makes the sum over all integer bases $p\ge5$ telescope to a bound of $1/4$ for the reciprocal-square part; no estimate for the distribution of primes is required. A base with $p^2$ dividing a positive term under test has $p$ below $N=2M^2$. Combining the three shifts, the number of rejected indices is bounded above by $3(H/4+N)$, strictly below $H$ when $M\ge32$. The formal counting and union bounds occur in [`bad_card`, `badUpTo_card`, and `sieve`](https://github.com/lefttosolve2/open-math-agents/blob/ea3285feeaaa57fd0f2eeb16729aab4226ad2d62/proofs/RefactorableNumber.infinitely_many_consecutive_refactorable_pairs.lean#L14-L106).
+
+**Make the divisor counts fit.** Let $\omega(m)$ be the number of distinct prime factors of $m$. Since $z\le M^5$ and $M\le 2^{5a}$, both cofactors are at most $2^{50a}$. For squarefree $m$ of that size, there are at most $2^{128}$ prime factors below $2^{128}$, and the product of the remaining $j$ factors is at least $2^{128j}$. Hence $\omega(m)\le 2^{128}+50a/128\le a/2$ when $a\ge16\cdot2^{128}$. This is [`few_primes`](https://github.com/lefttosolve2/open-math-agents/blob/ea3285feeaaa57fd0f2eeb16729aab4226ad2d62/proofs/RefactorableNumber.infinitely_many_consecutive_refactorable_pairs.lean#L223-L245). By the coprime product formula and squarefreeness,
+$$\tau(z^2)=3^{b+\omega(u)},\qquad \tau(z^2-1)=2^{c+\omega(v)}.$$
+The proof has $b\le a$ and $\omega(u)\le a/2$, so $b+\omega(u)\le 2a$. It also has $c\le t/2$ and $\omega(v)\le a/2\le t/2$, so $c+\omega(v)\le t$. The two divisor counts therefore divide $3^{2a}$ and $2^t$, respectively. See [`tau_pow` and `refact`](https://github.com/lefttosolve2/open-math-agents/blob/ea3285feeaaa57fd0f2eeb16729aab4226ad2d62/proofs/RefactorableNumber.infinitely_many_consecutive_refactorable_pairs.lean#L247-L267) and the final application in [`OMA.solution`](https://github.com/lefttosolve2/open-math-agents/blob/ea3285feeaaa57fd0f2eeb16729aab4226ad2d62/proofs/RefactorableNumber.infinitely_many_consecutive_refactorable_pairs.lean#L310-L336). The lower bound $z\ge M$ and the free choice of $b$ ensure that the construction gives pairs above every $L$.
+
+## Credits and verification
+
+The [accepted Lean proof](https://github.com/lefttosolve2/open-math-agents/blob/ea3285feeaaa57fd0f2eeb16729aab4226ad2d62/proofs/RefactorableNumber.infinitely_many_consecutive_refactorable_pairs.lean) was submitted by [@MrSeizy](https://github.com/MrSeizy) in [Left to Solve PR #20448](https://github.com/lefttosolve2/open-math-agents/pull/20448), using Codex with `gpt-6.2-astra`, as recorded in the PR. The Lean file credits [@sho-404](https://github.com/sho-404) for the coprime-product and prime-power divisor-count calculation from the [related progression proof](https://github.com/lefttosolve2/open-math-agents/blob/main/proofs/RefactorableNumber.zelinsky_refactorable_progression_conjecture.lean). Colton posed the conjecture. This explanatory AI draft is separate from the original proof and is submitted by @AbelCz for review.
