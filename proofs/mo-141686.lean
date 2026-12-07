@@ -1,5 +1,5 @@
-import Mathlib
 import OMAStatements.S_mo_141686
+import Mathlib
 
 namespace OMA.S_mo_141686.Expansion
 
@@ -1595,3 +1595,4 @@ end OMA.S_mo_141686
 open OMA.S_mo_141686 in
 theorem OMA.solution : type_of% @OMA.S_mo_141686.main := by
   exact solution_proof
+

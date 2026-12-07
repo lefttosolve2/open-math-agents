@@ -1,218 +1,218 @@
-import Mathlib
 import OMAStatements.S_mo_259513
+import Mathlib
 
-
-
-/-!
-# Lattice paths in polytopes
-
-Source: https://mathoverflow.net/questions/259513
-Credit: @Venkat-RJ
-
-A bounded system of rational weak inequalities specifies a closed polytope.
-A site is an integer point satisfying every inequality, and one step changes
-exactly one coordinate by one. The source explicitly allows the standard
-integer lattice. Bounds on rational points express boundedness for this
-rational facet input. The universal condition includes empty and one-point sets.
-
-This proposes a concrete algorithmic criterion. A finite cutoff trial tests
-whether any rational point reaches the next integral coordinate beyond the box.
-If so, the algorithm may try a larger box. Otherwise it returns whether the
-finite lattice graph is pairwise connected. Correctness requires that some
-cutoff succeeds and that every returned answer agrees with unrestricted paths.
--/
 open Finset
 
-namespace OMA.S_mo_259513
+namespace OMA.S_mo_259513_proof
 
-instance {n} (r : Row n) (p : Fin n → ℚ) : Decidable (accepts r p) := inferInstanceAs (Decidable (_ ≤ _))
+open OMA.S_mo_259513
 
-instance {n} (S : Finset (Row n)) (p : Fin n → ℚ) : Decidable (feasible S p) :=
-  inferInstanceAs (Decidable (∀ r ∈ S, accepts r p))
+theorem sum_cons {n : ℕ} (r : Row (n + 1)) (x0 : ℚ) (x : Fin n → ℚ) :
+    ∑ i, r.coeff i * (Fin.cons x0 x : Fin (n + 1) → ℚ) i = r.coeff 0 * x0 + leftSide r x := by
+  rw [Fin.sum_univ_succ]
+  simp [leftSide]
 
-instance {n} (S : Finset (Row n)) (p : Fin n → ℤ) : Decidable (isSite S p) :=
-  inferInstanceAs (Decidable (feasible S _))
+theorem accepts_cons {n : ℕ} (r : Row (n + 1)) (x0 : ℚ) (x : Fin n → ℚ) :
+    accepts r (Fin.cons x0 x) ↔ r.coeff 0 * x0 + leftSide r x ≤ r.rhs := by
+  unfold accepts; rw [sum_cons]
 
-instance {n} (S : Finset (Row n)) : DecidableRel (graph S).Adj := fun p q =>
-  inferInstanceAs (Decidable (∃ i, (p.val i+1=q.val i ∨ q.val i+1=p.val i) ∧
-    ∀ j, j ≠ i → p.val j = q.val j))
+theorem accepts_tail {n : ℕ} (r : Row (n + 1)) (h : r.coeff 0 = 0) (x0 : ℚ) (x : Fin n → ℚ) :
+    accepts (tailRow r) x ↔ accepts r (Fin.cons x0 x) := by
+  rw [accepts_cons, h, zero_mul, zero_add]
+  rfl
 
-instance {n} (S : Finset (Row n)) (R : ℕ) : DecidableRel (smallGraph S R).Adj :=
-  fun p q => inferInstanceAs (Decidable ((graph S).Adj (includeSmall S R p) (includeSmall S R q)))
+theorem bound_eq {n : ℕ} (r : Row (n + 1)) (x : Fin n → ℚ) :
+    bound r x = r.rhs / r.coeff 0 - ∑ i, r.coeff i.succ / r.coeff 0 * x i := by
+  unfold bound leftSide
+  rw [sub_div, Finset.sum_div]
+  congr 1
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  ring
 
-private lemma accepts_cons_zero {n : ℕ} (r : Row (n+1)) (t : ℚ)
-    (x : Fin n → ℚ) (h : r.coeff 0 = 0) :
-    accepts r (Fin.cons t x) ↔ accepts (tailRow r) x := by
-  simp [accepts, Fin.sum_univ_succ, h, tailRow]
-
-private lemma accepts_cons_pos {n : ℕ} (r : Row (n+1)) (t : ℚ)
-    (x : Fin n → ℚ) (h : 0 < r.coeff 0) :
-    accepts r (Fin.cons t x) ↔ t ≤ bound r x := by
-  simp only [accepts, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, bound,
-    le_div_iff₀ h, leftSide]
-  rw [mul_comm t]
-  constructor <;> intro h' <;> linarith
-
-private lemma accepts_cons_neg {n : ℕ} (r : Row (n+1)) (t : ℚ)
-    (x : Fin n → ℚ) (h : r.coeff 0 < 0) :
-    accepts r (Fin.cons t x) ↔ bound r x ≤ t := by
-  simp only [accepts, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, bound,
-    div_le_iff_of_neg h, leftSide]
-  rw [mul_comm t]
-  constructor <;> intro h' <;> linarith
-
-private lemma accepts_paired {n : ℕ} (l u : Row (n+1)) (x : Fin n → ℚ) :
+theorem accepts_paired {n : ℕ} (l u : Row (n + 1)) (x : Fin n → ℚ) :
     accepts (paired l u) x ↔ bound l x ≤ bound u x := by
-  simp only [accepts, paired, sub_mul, sum_sub_distrib, div_mul_eq_mul_div₀, ← sum_div,
-    bound, leftSide, sub_div]
+  rw [bound_eq, bound_eq]
+  unfold accepts paired
+  simp only [sub_mul, Finset.sum_sub_distrib]
   constructor <;> intro h <;> linarith
 
-private lemma projection_iff {n : ℕ} (S : Finset (Row (n+1))) (x : Fin n → ℚ) :
-    feasible (projection S) x ↔ ∃ t, feasible S (Fin.cons t x) := by
-  constructor
-  · intro h
-    have hz (r : Row (n+1)) (hr : r ∈ S) (h0 : r.coeff 0 = 0) :
-        accepts (tailRow r) x := h _ (mem_union_left _ (mem_image_of_mem _ (mem_filter.mpr ⟨hr,h0⟩)))
-    have hp (l u : Row (n+1)) (hl : l ∈ lowers S) (hu : u ∈ uppers S) :
-        bound l x ≤ bound u x := (accepts_paired l u x).mp
-      (h _ (mem_union_right _ (mem_image_of_mem (fun q : Row (n+1) × Row (n+1) => paired q.1 q.2)
-        (mem_product.mpr ⟨hl,hu⟩ : (l,u) ∈ (lowers S) ×ˢ (uppers S)))))
-    have build (t : ℚ) (htl : ∀ l ∈ lowers S, bound l x ≤ t)
-        (htu : ∀ u ∈ uppers S, t ≤ bound u x) :
-        feasible S (Fin.cons t x) := by
-      intro r hr
-      rcases lt_trichotomy (r.coeff 0) 0 with hneg | heq | hpos
-      · exact (accepts_cons_neg r t x hneg).mpr (htl r (mem_filter.mpr ⟨hr,hneg⟩))
-      · exact (accepts_cons_zero r t x heq).mpr (hz r hr heq)
-      · exact (accepts_cons_pos r t x hpos).mpr (htu r (mem_filter.mpr ⟨hr,hpos⟩))
-    by_cases hl : (lowers S).Nonempty
-    · let L := (lowers S).image (fun r => bound r x)
-      have hn : L.Nonempty := hl.image _
-      refine ⟨L.max' hn, build _ (fun l hmem => L.le_max' _ (mem_image_of_mem _ hmem)) ?_⟩
-      intro u hu
-      obtain ⟨l, hl', heq⟩ := mem_image.mp (L.max'_mem hn)
-      rw [← heq]
-      exact hp l u hl' hu
-    · have noLower (l : Row (n+1)) (hmem : l ∈ lowers S) : False := hl ⟨l,hmem⟩
-      by_cases hu : (uppers S).Nonempty
-      · let U := (uppers S).image (fun r => bound r x)
-        have hn : U.Nonempty := hu.image _
-        exact ⟨U.min' hn, build _ (fun l hmem => (noLower l hmem).elim)
-          (fun u hmem => U.min'_le _ (mem_image_of_mem _ hmem))⟩
-      · exact ⟨0, build _ (fun l hmem => (noLower l hmem).elim)
-          (fun u hmem => (hu ⟨u,hmem⟩).elim)⟩
-  · rintro ⟨t,ht⟩ r hr
-    unfold projection at hr
-    rcases mem_union.mp hr with hz | hp
-    · obtain ⟨z,hzm,heq⟩ := mem_image.mp hz
-      obtain ⟨hzS,h0⟩ := mem_filter.mp hzm
-      rw [← heq]
-      exact (accepts_cons_zero z t x h0).mp (ht z hzS)
-    · obtain ⟨⟨l,u⟩, hm,heq⟩ := mem_image.mp hp
-      obtain ⟨hl,hu⟩ := mem_product.mp hm
-      obtain ⟨hlS,hneg⟩ := mem_filter.mp hl
-      obtain ⟨huS,hpos⟩ := mem_filter.mp hu
-      rw [← heq]
-      exact (accepts_paired l u x).mpr
-        (((accepts_cons_neg l t x hneg).mp (ht l hlS)).trans
-          ((accepts_cons_pos u t x hpos).mp (ht u huS)))
+theorem lower_iff {n : ℕ} (r : Row (n + 1)) (h : r.coeff 0 < 0) (x0 : ℚ) (x : Fin n → ℚ) :
+    accepts r (Fin.cons x0 x) ↔ bound r x ≤ x0 := by
+  rw [accepts_cons]
+  unfold bound
+  rw [div_le_iff_of_neg h]
+  constructor <;> intro h' <;> linarith
 
-private lemma hasRational_correct (n : ℕ) (S : Finset (Row n)) :
+theorem upper_iff {n : ℕ} (r : Row (n + 1)) (h : 0 < r.coeff 0) (x0 : ℚ) (x : Fin n → ℚ) :
+    accepts r (Fin.cons x0 x) ↔ x0 ≤ bound r x := by
+  rw [accepts_cons]
+  unfold bound
+  rw [le_div_iff₀ h]
+  constructor <;> intro h' <;> linarith
+
+theorem between (A B : Finset ℚ) (h : ∀ a ∈ A, ∀ b ∈ B, a ≤ b) :
+    ∃ x : ℚ, (∀ a ∈ A, a ≤ x) ∧ (∀ b ∈ B, x ≤ b) := by
+  by_cases hA : A.Nonempty
+  · refine ⟨A.max' hA, fun a ha => A.le_max' a ha, fun b hb => ?_⟩
+    exact h _ (A.max'_mem hA) b hb
+  · by_cases hB : B.Nonempty
+    · refine ⟨B.min' hB, fun a ha => (hA ⟨a, ha⟩).elim, fun b hb => B.min'_le b hb⟩
+    · exact ⟨0, fun a ha => (hA ⟨a, ha⟩).elim, fun b hb => (hB ⟨b, hb⟩).elim⟩
+
+theorem fm_step {n : ℕ} (S : Finset (Row (n + 1))) (x : Fin n → ℚ) :
+    feasible (projection S) x ↔ ∃ x0 : ℚ, feasible S (Fin.cons x0 x) := by
+  constructor
+  · intro hx
+    have hpair : ∀ l ∈ lowers S, ∀ u ∈ uppers S, bound l x ≤ bound u x := by
+      intro l hl u hu
+      rw [← accepts_paired]
+      apply hx
+      unfold projection
+      apply mem_union_right
+      exact mem_image.2 ⟨(l, u), mem_product.2 ⟨hl, hu⟩, rfl⟩
+    obtain ⟨x0, h1, h2⟩ := between ((lowers S).image fun r => bound r x)
+      ((uppers S).image fun r => bound r x) (by
+        intro a ha b hb
+        obtain ⟨l, hl, rfl⟩ := mem_image.1 ha
+        obtain ⟨u, hu, rfl⟩ := mem_image.1 hb
+        exact hpair l hl u hu)
+    refine ⟨x0, fun r hr => ?_⟩
+    rcases lt_trichotomy (r.coeff 0) 0 with hneg | hzero | hpos
+    · rw [lower_iff r hneg]
+      exact h1 _ (mem_image.2 ⟨r, mem_filter.2 ⟨hr, hneg⟩, rfl⟩)
+    · rw [← accepts_tail r hzero x0 x]
+      apply hx
+      unfold projection
+      apply mem_union_left
+      exact mem_image.2 ⟨r, mem_filter.2 ⟨hr, hzero⟩, rfl⟩
+    · rw [upper_iff r hpos]
+      exact h2 _ (mem_image.2 ⟨r, mem_filter.2 ⟨hr, hpos⟩, rfl⟩)
+  · rintro ⟨x0, hx0⟩ r hr
+    unfold projection at hr
+    rcases mem_union.1 hr with h | h
+    · obtain ⟨r', hr', rfl⟩ := mem_image.1 h
+      have := mem_filter.1 hr'
+      rw [accepts_tail r' this.2 x0 x]
+      exact hx0 r' this.1
+    · obtain ⟨⟨l, u⟩, hlu, rfl⟩ := mem_image.1 h
+      obtain ⟨hl, hu⟩ := mem_product.1 hlu
+      have hl' := mem_filter.1 hl
+      have hu' := mem_filter.1 hu
+      rw [accepts_paired]
+      exact ((lower_iff l hl'.2 x0 x).1 (hx0 l hl'.1)).trans
+        ((upper_iff u hu'.2 x0 x).1 (hx0 u hu'.1))
+
+theorem hasRational_iff : ∀ (n : ℕ) (S : Finset (Row n)),
     hasRational n S = true ↔ ∃ p, feasible S p := by
+  intro n
   induction n with
   | zero =>
-    change decide (feasible S (fun _ => 0)) = true ↔ _
-    rw [decide_eq_true_eq]
+    intro S
+    simp only [hasRational, decide_eq_true_eq]
     constructor
-    · exact fun h => ⟨_,h⟩
-    · rintro ⟨p,hp⟩
-      convert hp using 1
+    · intro h; exact ⟨_, h⟩
+    · rintro ⟨p, hp⟩
+      have : p = fun _ => 0 := funext fun i => i.elim0
+      rwa [this] at hp
   | succ n ih =>
-    simp only [hasRational, ih, projection_iff]
+    intro S
+    simp only [hasRational]
+    rw [ih]
     constructor
-    · rintro ⟨x,t,h⟩
-      exact ⟨Fin.cons t x,h⟩
-    · rintro ⟨p,h⟩
-      exact ⟨Fin.tail p, p 0, by simpa only [Fin.cons_self_tail] using h⟩
+    · rintro ⟨x, hx⟩
+      obtain ⟨x0, h⟩ := (fm_step S x).1 hx
+      exact ⟨_, h⟩
+    · rintro ⟨p, hp⟩
+      refine ⟨Fin.tail p, (fm_step S _).2 ⟨p 0, ?_⟩⟩
+      rwa [Fin.cons_self_tail]
 
-private lemma hasRational_false (n : ℕ) (S : Finset (Row n)) :
-    hasRational n S = false ↔ ¬ ∃ p, feasible S p := by
-  rw [← hasRational_correct, Bool.not_eq_true]
+theorem accepts_outside {n : ℕ} (i : Fin n) (R : ℕ) (s : ℚ) (p : Fin n → ℚ) :
+    accepts (outside i R s) p ↔ s * p i ≤ -((R : ℚ) + 1) := by
+  unfold accepts outside
+  simp [Pi.single_apply]
 
-private lemma accepts_outside {n : ℕ} (i : Fin n) (R : ℕ) (s : ℚ)
-    (p : Fin n → ℚ) :
-    accepts (outside i R s) p ↔ s * p i ≤ -((R : ℚ)+1) := by
-  simp [accepts, outside, Pi.single_apply, ite_mul]
-
-private lemma feasible_insert {n : ℕ} (S : Finset (Row n)) (r : Row n) (p : Fin n → ℚ) :
-    feasible (insert r S) p ↔ accepts r p ∧ feasible S p := by
-  simp [feasible]
-
-private lemma bounded_fits {n : ℕ} (S : Finset (Row n)) (R : ℕ)
-    (h : ∀ p, feasible S p → ∀ i, -(R : ℚ) ≤ p i ∧ p i ≤ R) :
-    fits S R = true := by
-  simp only [fits, decide_eq_true_eq, hasRational_false, feasible_insert, accepts_outside]
-  intro i
-  constructor <;> rintro ⟨p,hout,hp⟩
-  · have H := (h p hp i).1
-    linarith
-  · have H := (h p hp i).2
-    linarith
-
-private lemma mem_intRange {R : ℕ} {a : ℤ} :
-    a ∈ intRange R ↔ -(R : ℤ) ≤ a ∧ a ≤ R := by
-  simp only [intRange, mem_image, mem_range]
+theorem fits_iff {n : ℕ} (S : Finset (Row n)) (R : ℕ) :
+    fits S R = true ↔ ∀ p, feasible S p → ∀ i, -((R : ℚ) + 1) < p i ∧ p i < (R : ℚ) + 1 := by
+  unfold fits
+  simp only [decide_eq_true_eq]
   constructor
-  · rintro ⟨k,hk,rfl⟩
-    omega
-  · rintro ⟨h₁,h₂⟩
-    refine ⟨(a + (R : ℤ)).toNat, ?_, ?_⟩ <;> omega
+  · intro h p hp i
+    obtain ⟨h1, h2⟩ := h i
+    have e1 : ¬ ∃ q, feasible (insert (outside i R 1) S) q := by
+      rw [← hasRational_iff]; simp [h1]
+    have e2 : ¬ ∃ q, feasible (insert (outside i R (-1)) S) q := by
+      rw [← hasRational_iff]; simp [h2]
+    constructor
+    · by_contra hc
+      apply e1
+      refine ⟨p, fun r hr => ?_⟩
+      rcases mem_insert.1 hr with rfl | hr
+      · rw [accepts_outside]; linarith
+      · exact hp r hr
+    · by_contra hc
+      apply e2
+      refine ⟨p, fun r hr => ?_⟩
+      rcases mem_insert.1 hr with rfl | hr
+      · rw [accepts_outside]; linarith
+      · exact hp r hr
+  · intro h i
+    constructor
+    · rw [Bool.eq_false_iff]
+      intro ht
+      obtain ⟨q, hq⟩ := (hasRational_iff n _).1 ht
+      have a1 := (accepts_outside i R 1 q).1 (hq _ (mem_insert_self _ _))
+      have a2 := h q (fun r hr => hq r (mem_insert_of_mem hr)) i
+      linarith [a2.1]
+    · rw [Bool.eq_false_iff]
+      intro ht
+      obtain ⟨q, hq⟩ := (hasRational_iff n _).1 ht
+      have a1 := (accepts_outside i R (-1) q).1 (hq _ (mem_insert_self _ _))
+      have a2 := h q (fun r hr => hq r (mem_insert_of_mem hr)) i
+      linarith [a2.2]
 
-private lemma fits_all_sites {n : ℕ} (S : Finset (Row n)) (R : ℕ)
-    (h : fits S R = true) (p : Fin n → ℤ) (hp : isSite S p) :
-    p ∈ box R := by
-  simp only [fits, decide_eq_true_eq, hasRational_false, feasible_insert, accepts_outside] at h
-  rw [box, Fintype.mem_piFinset]
+theorem mem_intRange (R : ℕ) (z : ℤ) (h1 : -(R : ℤ) ≤ z) (h2 : z ≤ R) : z ∈ intRange R := by
+  unfold intRange
+  refine mem_image.2 ⟨(z + R).toNat, mem_range.2 (by omega), by omega⟩
+
+theorem site_in_box {n : ℕ} (S : Finset (Row n)) (R : ℕ) (hf : fits S R = true)
+    (p : Fin n → ℤ) (hp : isSite S p) : p ∈ OMA.S_mo_259513.box R := by
+  have h := (fits_iff S R).1 hf _ hp
+  unfold OMA.S_mo_259513.box
+  rw [Fintype.mem_piFinset]
   intro i
-  rw [mem_intRange]
-  have hp' : feasible S (fun j => (p j : ℚ)) := hp
-  constructor
-  · by_contra hi
-    have hz : p i ≤ -((R : ℤ)+1) := by omega
-    have hq : (p i : ℚ) ≤ -((R : ℚ)+1) := by exact_mod_cast hz
-    apply (h i).1
-    exact ⟨_, by simpa using hq, hp'⟩
-  · by_contra hi
-    have hz : (R : ℤ)+1 ≤ p i := by omega
-    have hq : (R : ℚ)+1 ≤ (p i : ℚ) := by exact_mod_cast hz
-    apply (h i).2
-    exact ⟨_, by simpa using neg_le_neg hq, hp'⟩
+  obtain ⟨h1, h2⟩ := h i
+  have h1' : -((R : ℤ) + 1) < p i := by exact_mod_cast h1
+  have h2' : p i < (R : ℤ) + 1 := by exact_mod_cast h2
+  exact mem_intRange R (p i) (by omega) (by omega)
 
-private def smallIso {n : ℕ} (S : Finset (Row n)) (R : ℕ) (h : fits S R = true) :
-    smallGraph S R ≃g graph S where
-  toEquiv :=
-    { toFun := includeSmall S R
-      invFun := fun p => ⟨p.val, fits_all_sites S R h p.val p.prop, p.prop⟩
-      left_inv := fun _ => rfl
-      right_inv := fun _ => rfl }
-  map_rel_iff' := Iff.rfl
+def smallEquiv {n : ℕ} (S : Finset (Row n)) (R : ℕ) (hf : fits S R = true) :
+    Small S R ≃ {p // isSite S p} where
+  toFun := includeSmall S R
+  invFun q := ⟨q.val, site_in_box S R hf q.val q.property, q.property⟩
+  left_inv _ := rfl
+  right_inv _ := rfl
 
-theorem solution_proof : ∀ (n : ℕ) (S : Finset (Row n)), rationallyBounded S →
-    (∃ R b, trial S R = some b) ∧ ∀ R b, trial S R = some b →
-      (b = true ↔ ∀ p q, (graph S).Reachable p q) := by
+end OMA.S_mo_259513_proof
+
+open OMA.S_mo_259513_proof OMA.S_mo_259513 in
+theorem OMA.solution : type_of% @OMA.S_mo_259513.main := by
   intro n S hb
   constructor
-  · obtain ⟨R,hR⟩ := hb
-    exact ⟨R, decide (smallGraph S R).Preconnected, by simp [trial, bounded_fits S R hR]⟩
-  · intro R b hb
-    by_cases hf : fits S R = true
-    · simp [trial, hf] at hb
-      rw [← hb, decide_eq_true_eq]
-      exact (smallIso S R hf).preconnected_iff
-    · simp [trial, hf] at hb
-
-end OMA.S_mo_259513
-
-open OMA.S_mo_259513 in
-theorem OMA.solution : type_of% @OMA.S_mo_259513.main := by
-  exact solution_proof
+  · obtain ⟨R, hR⟩ := hb
+    refine ⟨R, decide (smallGraph S R).Preconnected, ?_⟩
+    have hf : fits S R = true := by
+      rw [fits_iff]
+      intro p hp i
+      have := hR p hp i
+      constructor <;> linarith [this.1, this.2]
+    unfold trial
+    rw [if_pos hf]
+  · intro R b h
+    unfold trial at h
+    split_ifs at h with hf
+    cases h
+    rw [decide_eq_true_iff]
+    let φ : smallGraph S R ≃g graph S :=
+      { toEquiv := smallEquiv S R hf, map_rel_iff' := Iff.rfl }
+    rw [φ.preconnected_iff]
+    rfl

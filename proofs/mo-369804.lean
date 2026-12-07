@@ -1,3079 +1,2243 @@
-import Mathlib
 import OMAStatements.S_mo_369804
+import Mathlib.Data.Rat.Defs
+import Mathlib.Tactic.Ring
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.Module
+import Mathlib.Tactic.NormNum
+import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Finset.Card
+import Mathlib.Algebra.Order.Ring.Abs
 
-/- The path algebra below uses convolution, not the pointwise Finsupp product. -/
-attribute [-instance] Finsupp.instMul Finsupp.instMulZeroClass Finsupp.instSemigroupWithZero
-  Finsupp.instNonUnitalNonAssocSemiring Finsupp.instNonUnitalSemiring Finsupp.instNonUnitalCommSemiring
-  Finsupp.instNonUnitalNonAssocRing Finsupp.instNonUnitalRing Finsupp.instNonUnitalCommRing
-attribute [-simp] Finsupp.single_mul
-set_option linter.all false
+namespace OMA.P_mo_369804
 
+open OMA.S_mo_369804
+open scoped Classical
 
+/-! ### Section 1: Length-grading of `PathAlgebra` and characterization of `idealPow` -/
 
-/-! No signed-unit generating set exists for the two-dimensional kernel of
-the specified four-branch product map under arbitrary nonzero branch
-rescalings. This does not identify the quiver of every admissible
-presentation of the corner. -/
-namespace OMA.S_mo_369804.FourBranch
-
-def minor (r s : Fin 4 → ℤ) (i j : Fin 4) : ℤ := r i * s j - r j * s i
-
-private lemma minor_bound {r s : Fin 4 → ℤ}
-    (hr : ∀ i, |r i| ≤ 1) (hs : ∀ i, |s i| ≤ 1) (i j : Fin 4) :
-    |minor r s i j| ≤ 2 := by
-  unfold minor
-  calc
-    |r i * s j - r j * s i| ≤ |r i * s j| + |r j * s i| := abs_sub _ _
-    _ = |r i| * |s j| + |r j| * |s i| := by rw [abs_mul, abs_mul]
-    _ ≤ 2 := by
-      have h₁ := mul_le_mul (hr i) (hs j) (abs_nonneg _) (by decide : (0 : ℤ) ≤ 1)
-      have h₂ := mul_le_mul (hr j) (hs i) (abs_nonneg _) (by decide : (0 : ℤ) ≤ 1)
-      linarith only [h₁, h₂]
-
-/-- The coefficient matrix of the four-branch corner cannot have two generating
-rows with entries 0, ±1 after individual nonzero scalings of the four paths.
-Nonvanishing of the last two columns' minor states the row independence
-in the coordinates given by those columns. -/
-lemma scaled_relation_obstruction
-    (r s : Fin 4 → ℤ) (hr : ∀ i, |r i| ≤ 1) (hs : ∀ i, |s i| ≤ 1)
-    (u v w z : ℚ) (hu : u ≠ 0) (hv : v ≠ 0) (hw : w ≠ 0) (hz : z ≠ 0)
-    (hr₀ : (r 0 : ℚ)*u + (r 2 : ℚ)*w + (r 3 : ℚ)*z = 0)
-    (hr₁ : (r 1 : ℚ)*v + (r 2 : ℚ)*w + 5*(r 3 : ℚ)*z = 0)
-    (hs₀ : (s 0 : ℚ)*u + (s 2 : ℚ)*w + (s 3 : ℚ)*z = 0)
-    (hs₁ : (s 1 : ℚ)*v + (s 2 : ℚ)*w + 5*(s 3 : ℚ)*z = 0)
-    (h : minor r s 2 3 ≠ 0) : False := by
-  let d : Fin 4 → Fin 4 → ℚ := fun i j => minor r s i j
-  have hd : ∀ i j, d i j = (r i : ℚ)*(s j : ℚ) - (r j : ℚ)*(s i : ℚ) := by
-    intro i j
-    simp [d, minor]
-  have h02 : u * d 0 2 = z * d 2 3 := by
-    simp only [hd]
-    linear_combination (s 2 : ℚ) * hr₀ - (r 2 : ℚ) * hs₀
-  have h03 : u * d 0 3 = -w * d 2 3 := by
-    simp only [hd]
-    linear_combination (s 3 : ℚ) * hr₀ - (r 3 : ℚ) * hs₀
-  have h12 : v * d 1 2 = 5*z * d 2 3 := by
-    simp only [hd]
-    linear_combination (s 2 : ℚ) * hr₁ - (r 2 : ℚ) * hs₁
-  have h13 : v * d 1 3 = -w * d 2 3 := by
-    simp only [hd]
-    linear_combination (s 3 : ℚ) * hr₁ - (r 3 : ℚ) * hs₁
-  have hcross : d 0 3 * d 1 2 = 5 * (d 0 2 * d 1 3) := by
-    apply (mul_left_cancel₀ (mul_ne_zero hu hv))
-    calc
-      (u*v) * (d 0 3 * d 1 2) = (u*d 0 3) * (v*d 1 2) := by ring
-      _ = 5 * ((u*d 0 2) * (v*d 1 3)) := by rw [h03,h12,h02,h13]; ring
-      _ = (u*v) * (5 * (d 0 2 * d 1 3)) := by ring
-  have hcrossZ : minor r s 0 3 * minor r s 1 2 =
-      5 * (minor r s 0 2 * minor r s 1 3) := by
-    dsimp [d] at hcross
-    exact_mod_cast hcross
-  have hdn : d 2 3 ≠ 0 := by dsimp [d]; exact_mod_cast h
-  have hn02 : minor r s 0 2 ≠ 0 := by
-    intro he
-    have hdz : d 0 2 = 0 := by dsimp [d]; exact_mod_cast he
-    rw [hdz, mul_zero] at h02
-    exact mul_ne_zero hz hdn h02.symm
-  have hn13 : minor r s 1 3 ≠ 0 := by
-    intro he
-    have hdz : d 1 3 = 0 := by dsimp [d]; exact_mod_cast he
-    rw [hdz, mul_zero] at h13
-    exact mul_ne_zero (neg_ne_zero.mpr hw) hdn h13.symm
-  have hsmall : |minor r s 0 3 * minor r s 1 2| ≤ 4 := by
-    rw [abs_mul]
-    exact mul_le_mul (minor_bound hr hs _ _) (minor_bound hr hs _ _) (abs_nonneg _) (by decide)
-  have hlarge : 5 ≤ |5 * (minor r s 0 2 * minor r s 1 3)| := by
-    rw [abs_mul (5 : ℤ)]
-    norm_num only [Int.reduceAbs]
-    have hpos : 0 < |minor r s 0 2 * minor r s 1 3| := abs_pos.mpr (mul_ne_zero hn02 hn13)
-    omega
-  rw [hcrossZ] at hsmall
-  omega
-
-def scaledMap (u v w z : ℚ) : (Fin 4 → ℚ) →ₗ[ℚ] (Fin 2 → ℚ) where
-  toFun a := ![a 0*u + a 2*w + a 3*z, a 1*v + a 2*w + 5*a 3*z]
-  map_add' a b := by
-    funext i
-    fin_cases i <;> simp <;> ring
-  map_smul' t a := by
-    funext i
-    fin_cases i <;> simp <;> ring
-
-private lemma kernel_lift {u v w z : ℚ} (hu : u ≠ 0) (hv : v ≠ 0) (a b : ℚ) :
-    ∃ r ∈ (scaledMap u v w z).ker, r 2 = a ∧ r 3 = b := by
-  refine ⟨![-(a*w+b*z)/u, -(a*w+5*b*z)/v, a, b], ?_, by rfl, by rfl⟩
-  apply LinearMap.mem_ker.mpr
-  funext i
-  fin_cases i <;> simp [scaledMap, hu, hv] <;> ring
-
-private lemma draw_rows {u v w z : ℚ} (hu : u ≠ 0) (hv : v ≠ 0)
-    (S : Set (Fin 4 → ℚ)) (hS : Submodule.span ℚ S = (scaledMap u v w z).ker) :
-    ∃ r ∈ S, ∃ s ∈ S, r 2 * s 3 - r 3 * s 2 ≠ 0 := by
-  obtain ⟨r₀, hr₀, hr02, hr03⟩ := kernel_lift hu hv 1 0
-  obtain ⟨s₀, hs₀, hs02, hs03⟩ := kernel_lift hu hv 0 1
-  let c₂ : (Fin 4 → ℚ) →ₗ[ℚ] ℚ := LinearMap.proj 2
-  have hr : ∃ r ∈ S, r 2 ≠ 0 := by
-    by_contra! h
-    have hle : Submodule.span ℚ S ≤ c₂.ker :=
-      Submodule.span_le.mpr (fun a ha => LinearMap.mem_ker.mpr (h a ha))
-    have hzero : r₀ 2 = 0 := LinearMap.mem_ker.mp (hle (hS.symm ▸ hr₀))
-    rw [hr02] at hzero
-    exact one_ne_zero hzero
-  obtain ⟨r, hrS, hr2⟩ := hr
-  refine ⟨r, hrS, ?_⟩
-  by_contra! h
-  let d : (Fin 4 → ℚ) →ₗ[ℚ] ℚ := r 2 • LinearMap.proj 3 - r 3 • LinearMap.proj 2
-  have hle : Submodule.span ℚ S ≤ d.ker :=
-    Submodule.span_le.mpr (fun a ha => LinearMap.mem_ker.mpr (h a ha))
-  have hzero : r 2 * s₀ 3 - r 3 * s₀ 2 = 0 :=
-    LinearMap.mem_ker.mp (hle (hS.symm ▸ hs₀))
-  rw [hs03, hs02, mul_one, mul_zero, sub_zero] at hzero
-  exact hr2 hzero
-
-private lemma int_coeff (a : ℚ) (ha : a ∈ ({-1,0,1} : Set ℚ)) :
-    ∃ b : ℤ, |b| ≤ 1 ∧ (b : ℚ) = a := by
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
-  rcases ha with rfl | rfl | rfl
-  · exact ⟨-1, by decide, by norm_num⟩
-  · exact ⟨0, by decide, by norm_num⟩
-  · exact ⟨1, by decide, by norm_num⟩
-
-/-- Strengthens the scalar-minor certificate to a linear-span obstruction. -/
-lemma scalingObstruction (u v w z : ℚ) (hu : u ≠ 0) (hv : v ≠ 0) (hw : w ≠ 0) (hz : z ≠ 0) :
-    ¬ ∃ S : Set (Fin 4 → ℚ),
-      (∀ a ∈ S, ∀ i, a i ∈ ({-1,0,1} : Set ℚ)) ∧
-      Submodule.span ℚ S = (scaledMap u v w z).ker := by
-  rintro ⟨S, hc, hS⟩
-  obtain ⟨r, hr, s, hs, hdet⟩ := draw_rows hu hv S hS
-  choose rZ hrZ hrQ using fun i => int_coeff (r i) (hc r hr i)
-  choose sZ hsZ hsQ using fun i => int_coeff (s i) (hc s hs i)
-  have hkr := LinearMap.mem_ker.mp (hS ▸ Submodule.subset_span hr)
-  have hks := LinearMap.mem_ker.mp (hS ▸ Submodule.subset_span hs)
-  have hr₀ : r 0*u + r 2*w + r 3*z = 0 := congrFun hkr 0
-  have hr₁ : r 1*v + r 2*w + 5*r 3*z = 0 := congrFun hkr 1
-  have hs₀ : s 0*u + s 2*w + s 3*z = 0 := congrFun hks 0
-  have hs₁ : s 1*v + s 2*w + 5*s 3*z = 0 := congrFun hks 1
-  apply scaled_relation_obstruction rZ sZ hrZ hsZ u v w z hu hv hw hz
-    (by simpa only [hrQ] using hr₀) (by simpa only [hrQ] using hr₁)
-    (by simpa only [hsQ] using hs₀) (by simpa only [hsQ] using hs₁)
-  intro h
-  apply hdet
-  have he : ((minor rZ sZ 2 3 : ℤ) : ℚ) = 0 := by rw [h]; norm_num
-  simpa [minor, hrQ, hsQ] using he
-
-end OMA.S_mo_369804.FourBranch
-
-
-
-/-! Formal disproof of MathOverflow 369804.
-The concrete corner has four two-arrow branches whose product lines
-have cross ratio inducing a signed-unit minor obstruction. The intrinsic
-first radical grade forces the same four branches in every admissible
-presentation, up to permutation and nonzero product rescaling. -/
-namespace OMA.S_mo_369804
-
-variable {K V : Type} [Field K] [Fintype V] [DecidableEq V] [Quiver V]
-
-abbrev P (V : Type) [Quiver V] := Σ u v : V, Quiver.Path u v
-
-def len (p : P V) : ℕ := p.2.2.length
-
-noncomputable def cut (d : ℕ) (u v : V) : PathAlgebra K V →ₗ[K] PathAlgebra K V := by
-  classical
-  exact
-    { toFun := fun a => a.filter (fun p => len p = d ∧ p.1 = u ∧ p.2.1 = v)
-      map_add' := by intro a b; ext p; by_cases h : len p = d ∧ p.1 = u ∧ p.2.1 = v <;>
-                                          simp [Finsupp.filter_apply, h]
-      map_smul' := by intro k a; ext p; by_cases h : len p = d ∧ p.1 = u ∧ p.2.1 = v <;>
-                                           simp [Finsupp.filter_apply, h] }
-
-def High (d : ℕ) (x : PathAlgebra K V) : Prop := ∀ p, len p < d → x p = 0
-
-private lemma high_add {d : ℕ} {x y : PathAlgebra K V} (hx : High d x) (hy : High d y) :
-    High d (x+y) := by intro p hp; simp [hx p hp, hy p hp]
-
-private lemma high_neg {d : ℕ} {x : PathAlgebra K V} (hx : High d x) :
-    High d (-x) := by intro p hp; simp [hx p hp]
-
-private lemma high_single {d : ℕ} (p : P V) (k : K) (h : d ≤ len p) :
-    High d (Finsupp.single p k) := by
-  classical
-  intro q hq
-  apply Finsupp.single_eq_of_ne
-  intro he
-  subst q
-  omega
-
-private lemma cut_single (d : ℕ) (u v : V) (p : P V) (k : K) :
-    cut d u v (Finsupp.single p k) =
-      if len p = d ∧ p.1 = u ∧ p.2.1 = v then Finsupp.single p k else 0 := by
-  classical
-  unfold cut
-  dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
+private lemma single_mul_single {K V : Type} [Field K] [Fintype V] [DecidableEq V] [Quiver V]
+    (u v v' w : V) (p : Quiver.Path u v) (q : Quiver.Path v' w) (a b : K) :
+    (Finsupp.single ⟨u, v, p⟩ a : PathAlgebra K V) * Finsupp.single ⟨v', w, q⟩ b =
+      if h : v = v' then Finsupp.single ⟨u, w, p.comp (h ▸ q)⟩ (a * b) else 0 := by
+  change pathMulLin (Finsupp.single ⟨u, v, p⟩ a) (Finsupp.single ⟨v', w, q⟩ b) = _
+  simp only [pathMulLin, Finsupp.lsum_single, LinearMap.coe_mk, AddHom.coe_mk,
+    LinearMap.smul_apply, pathConcat]
   split_ifs with h
-  · exact Finsupp.filter_single_of_pos _ h
-  · exact Finsupp.filter_single_of_neg _ h
-
-private lemma single_mul_single (a b c : V) (p : Quiver.Path a b) (q : Quiver.Path b c) (x y : K) :
-    (Finsupp.single (⟨a,b,p⟩ : P V) x * Finsupp.single (⟨b,c,q⟩ : P V) y : PathAlgebra K V) =
-      Finsupp.single ⟨a,c,p.comp q⟩ (x*y) := by
-  change pathMulLin (Finsupp.single _ x) (Finsupp.single _ y) = _
-  simp [pathMulLin, pathConcat, smul_smul]
-
-private lemma single_mul_single_mismatch (a b c e : V) (p : Quiver.Path a b) (q : Quiver.Path c e)
-    (x y : K) (h : b ≠ c) :
-    (Finsupp.single (⟨a,b,p⟩ : P V) x * Finsupp.single (⟨c,e,q⟩ : P V) y : PathAlgebra K V) = 0 := by
-  change pathMulLin (Finsupp.single _ x) (Finsupp.single _ y) = _
-  simp [pathMulLin, pathConcat, h]
-
-private lemma left_single_step (d : ℕ) (u v a b c e : V)
-    (p : Quiver.Path a b) (q : Quiver.Path c e) (x y : K) (hq : d ≤ q.length) :
-    let r : PathAlgebra K V := Finsupp.single ⟨a,b,p⟩ x * Finsupp.single ⟨c,e,q⟩ y
-    High d r ∧ cut d u v r =
-      if p.length = 0 ∧ a = u then x • cut d u v (Finsupp.single ⟨c,e,q⟩ y) else 0 := by
-  classical
-  dsimp only
-  by_cases h : b = c
-  · subst c
-    rw [single_mul_single]
-    constructor
-    · apply high_single
-      simp only [len, Quiver.Path.length_comp]
-      omega
-    · rw [cut_single, cut_single]
-      simp only [len, Quiver.Path.length_comp]
-      cases p with
-      | nil =>
-        by_cases ha : a = u <;> by_cases he : e = v <;> by_cases hq₀ : q.length = d <;>
-          simp [ha, he, hq₀, Quiver.Path.nil_comp, Finsupp.smul_single]
-      | cons p f =>
-        have hbig : p.length + 1 + q.length ≠ d := by omega
-        simp [hbig, Quiver.Path.length_cons]
-  · rw [single_mul_single_mismatch _ _ _ _ _ _ _ _ h, map_zero]
-    constructor
-    · simp [High]
-    · rw [cut_single]
-      cases p with
-      | nil =>
-        simp only [Quiver.Path.length_nil, true_and]
-        by_cases ha : a = u
-        · subst u
-          simp [len, Ne.symm h]
-        · simp [ha]
-      | cons p f => simp [Quiver.Path.length_cons]
-
-private lemma right_single_step (d : ℕ) (u v a b c e : V)
-    (p : Quiver.Path a b) (q : Quiver.Path c e) (x y : K) (hp : d ≤ p.length) :
-    let r : PathAlgebra K V := Finsupp.single ⟨a,b,p⟩ x * Finsupp.single ⟨c,e,q⟩ y
-    High d r ∧ cut d u v r =
-      if q.length = 0 ∧ e = v then y • cut d u v (Finsupp.single ⟨a,b,p⟩ x) else 0 := by
-  classical
-  dsimp only
-  by_cases h : b = c
-  · subst c
-    rw [single_mul_single]
-    constructor
-    · apply high_single
-      simp only [len, Quiver.Path.length_comp]
-      omega
-    · rw [cut_single, cut_single]
-      simp only [len, Quiver.Path.length_comp]
-      cases q with
-      | nil =>
-        by_cases ha : a = u <;> by_cases he : b = v <;> by_cases hp₀ : p.length = d <;>
-          simp [ha, he, hp₀, Finsupp.smul_single, mul_comm]
-      | cons q f =>
-        have hbig : p.length + (q.length + 1) ≠ d := by omega
-        simp [hbig, Quiver.Path.length_cons]
-  · rw [single_mul_single_mismatch _ _ _ _ _ _ _ _ h, map_zero]
-    constructor
-    · simp [High]
-    · rw [cut_single]
-      cases q with
-      | nil =>
-        simp only [Quiver.Path.length_nil, true_and]
-        by_cases he : c = v
-        · subst v
-          simp [len, h]
-        · simp [he]
-      | cons q f => simp [Quiver.Path.length_cons]
-
-noncomputable def keepHigh (d : ℕ) : PathAlgebra K V →ₗ[K] PathAlgebra K V := by
-  classical
-  exact
-    { toFun := fun a => a.filter (fun p => d ≤ len p)
-      map_add' := by intro a b; ext p; by_cases h : d ≤ len p <;>
-                                          simp [Finsupp.filter_apply, h]
-      map_smul' := by intro k a; ext p; by_cases h : d ≤ len p <;>
-                                           simp [Finsupp.filter_apply, h] }
-
-private lemma keepHigh_eq {d : ℕ} {r : PathAlgebra K V} (hr : High d r) :
-    keepHigh d r = r := by
-  classical
-  ext q
-  change r.filter (fun p => d ≤ len p) q = r q
-  by_cases h : d ≤ len q
-  · simp [Finsupp.filter_apply, h]
-  · simp [Finsupp.filter_apply, h, hr q (by omega)]
-
-private lemma keepHigh_single (d : ℕ) (p : P V) (k : K) :
-    keepHigh d (Finsupp.single p k) =
-      if d ≤ len p then Finsupp.single p k else 0 := by
-  classical
-  unfold keepHigh
-  dsimp only [LinearMap.coe_mk, AddHom.coe_mk]
-  split_ifs with h
-  · exact Finsupp.filter_single_of_pos _ h
-  · exact Finsupp.filter_single_of_neg _ h
-
-private lemma left_single (d : ℕ) (u v a b : V) (p : Quiver.Path a b)
-    (x : K) (r : PathAlgebra K V) (hr : High d r) :
-    let t : PathAlgebra K V := Finsupp.single ⟨a,b,p⟩ x * r
-    High d t ∧ cut d u v t =
-      if p.length = 0 ∧ a = u then x • cut d u v r else 0 := by
-  classical
-  rw [← keepHigh_eq hr]
-  clear hr
-  dsimp only
-  induction r using Finsupp.induction_linear with
-  | zero => simp [High]
-  | add r s hr hs =>
-    rw [map_add, mul_add, map_add, map_add, hr.2, hs.2]
-    constructor
-    · exact high_add hr.1 hs.1
-    · split_ifs <;> simp [smul_add]
-  | single q y =>
-    rcases q with ⟨c,e,q⟩
-    rw [keepHigh_single]
-    by_cases h : d ≤ len (⟨c,e,q⟩ : P V)
-    · rw [if_pos h]
-      exact left_single_step d u v a b c e p q x y h
-    · rw [if_neg h]
-      simp [High]
-
-private lemma right_single (d : ℕ) (u v c e : V) (q : Quiver.Path c e)
-    (r : PathAlgebra K V) (y : K) (hr : High d r) :
-    let t : PathAlgebra K V := r * Finsupp.single ⟨c,e,q⟩ y
-    High d t ∧ cut d u v t =
-      if q.length = 0 ∧ e = v then y • cut d u v r else 0 := by
-  classical
-  rw [← keepHigh_eq hr]
-  clear hr
-  dsimp only
-  induction r using Finsupp.induction_linear with
-  | zero => simp [High]
-  | add r s hr hs =>
-    rw [map_add, add_mul, map_add, map_add, hr.2, hs.2]
-    constructor
-    · exact high_add hr.1 hs.1
-    · split_ifs <;> simp [smul_add]
-  | single p x =>
-    rcases p with ⟨a,b,p⟩
-    rw [keepHigh_single]
-    by_cases h : d ≤ len (⟨a,b,p⟩ : P V)
-    · rw [if_pos h]
-      exact right_single_step d u v a b c e p q x y h
-    · rw [if_neg h]
-      simp [High]
-
-private lemma left_cut_mem (d : ℕ) (u v : V) (W : Submodule K (PathAlgebra K V))
-    (a r : PathAlgebra K V) (hr : High d r) (hcut : cut d u v r ∈ W) :
-    High d (a*r) ∧ cut d u v (a*r) ∈ W := by
-  classical
-  induction a using Finsupp.induction_linear with
-  | zero => simp [High]
-  | add a b ha hb =>
-    rw [add_mul, map_add]
-    exact ⟨high_add ha.1 hb.1, W.add_mem ha.2 hb.2⟩
-  | single p x =>
-    rcases p with ⟨a,b,p⟩
-    have h := left_single d u v a b p x r hr
-    exact ⟨h.1, by rw [h.2]; split_ifs; exact W.smul_mem _ hcut; exact W.zero_mem⟩
-
-private lemma right_cut_mem (d : ℕ) (u v : V) (W : Submodule K (PathAlgebra K V))
-    (a r : PathAlgebra K V) (hr : High d r) (hcut : cut d u v r ∈ W) :
-    High d (r*a) ∧ cut d u v (r*a) ∈ W := by
-  classical
-  induction a using Finsupp.induction_linear with
-  | zero => simp [High]
-  | add a b ha hb =>
-    rw [mul_add, map_add]
-    exact ⟨high_add ha.1 hb.1, W.add_mem ha.2 hb.2⟩
-  | single p x =>
-    rcases p with ⟨a,b,p⟩
-    have h := right_single d u v a b p r x hr
-    exact ⟨h.1, by rw [h.2]; split_ifs; exact W.smul_mem _ hcut; exact W.zero_mem⟩
-
-lemma span_cut_mem (d : ℕ) (u v : V) (S : Set (PathAlgebra K V)) (hS : ∀ s ∈ S, High d s)
-    (r : PathAlgebra K V) (hr : r ∈ TwoSidedIdeal.span S) :
-    High d r ∧ cut d u v r ∈ Submodule.span K (cut d u v '' S) := by
-  induction hr using TwoSidedIdeal.span_induction with
-  | mem s hs => exact ⟨hS s hs, Submodule.subset_span (Set.mem_image_of_mem _ hs)⟩
-  | zero => simp [High]
-  | add a b ha hb ia ib =>
-    rw [map_add]
-    exact ⟨high_add ia.1 ib.1, Submodule.add_mem _ ia.2 ib.2⟩
-  | neg a ha ia =>
-    rw [map_neg]
-    exact ⟨high_neg ia.1, Submodule.neg_mem _ ia.2⟩
-  | left_absorb a r hr ir => exact left_cut_mem d u v _ a r ir.1 ir.2
-  | right_absorb a r hr ir => exact right_cut_mem d u v _ a r ir.1 ir.2
-
-private lemma high_keep_mul (d e : ℕ) (a b : PathAlgebra K V) :
-    High (d+e) (keepHigh d a * keepHigh e b) := by
-  classical
-  induction a using Finsupp.induction_linear with
-  | zero => simp [High]
-  | add a₁ a₂ h₁ h₂ => rw [map_add, add_mul]; exact high_add h₁ h₂
-  | single p x =>
-    rcases p with ⟨i,j,p⟩
-    rw [keepHigh_single]
-    split_ifs with hp
-    · induction b using Finsupp.induction_linear with
-      | zero => simp [High]
-      | add b₁ b₂ h₁ h₂ => rw [map_add, mul_add]; exact high_add h₁ h₂
-      | single q y =>
-        rcases q with ⟨ℓ,k,q⟩
-        rw [keepHigh_single]
-        split_ifs with hq
-        · by_cases h : j = ℓ
-          · subst ℓ
-            rw [single_mul_single]
-            apply high_single
-            simp only [len, Quiver.Path.length_comp] at hp hq ⊢
-            omega
-          · rw [single_mul_single_mismatch _ _ _ _ _ _ _ _ h]
-            simp [High]
-        · simp [High]
-    · simp [High]
-
-private lemma high_mul {d e : ℕ} {a b : PathAlgebra K V} (ha : High d a) (hb : High e b) :
-    High (d+e) (a*b) := by
-  simpa [keepHigh_eq ha, keepHigh_eq hb] using high_keep_mul d e a b
-
-private lemma high_arrow (r : PathAlgebra K V) (hr : r ∈ arrowIdeal K V) :
-    High 1 r := by
-  intro p hp
-  apply (span_cut_mem 1 p.1 p.2.1 _ ?_ r hr).1 p hp
-  rintro s ⟨a,b,f,rfl⟩
-  apply high_single
-  rfl
-
-private lemma high_idealPow (n : ℕ) (r : PathAlgebra K V)
-    (hr : r ∈ idealPow (arrowIdeal K V) n) : High n r := by
-  induction n generalizing r with
-  | zero => intro p hp; omega
-  | succ n ih =>
-    intro p hp
-    apply (span_cut_mem (n+1) p.1 p.2.1 _ ?_ r hr).1 p hp
-    rintro z ⟨a, ha, b, hb, rfl⟩
-    simpa only [Nat.add_comm] using high_mul (high_arrow a ha) (ih b hb)
-
-private noncomputable def idealModule (I : TwoSidedIdeal (PathAlgebra K V)) :
-    Submodule K (PathAlgebra K V) where
-  carrier := I
-  zero_mem' := I.zero_mem
-  add_mem' := I.add_mem
-  smul_mem' a r hr := by
-    rw [Algebra.smul_def]
-    exact I.mul_mem_left _ _ hr
-
-private lemma cut_coeff (d : ℕ) (u v : V) (r : PathAlgebra K V)
-    (h : ∀ p, r p ∈ ({-1,0,1} : Set K)) :
-    ∀ p, cut d u v r p ∈ ({-1,0,1} : Set K) := by
-  classical
-  intro p
-  change r.filter (fun p => len p = d ∧ p.1 = u ∧ p.2.1 = v) p ∈ ({-1,0,1} : Set K)
-  rw [Finsupp.filter_apply]
-  split_ifs
-  · exact h p
+  · simp [Finsupp.smul_single]
   · simp
 
-private lemma cut_idem (d : ℕ) (u v : V) (r : PathAlgebra K V) :
-    cut d u v (cut d u v r) = cut d u v r := by
-  classical
-  ext p
-  let pred : P V → Prop := fun q => len q = d ∧ q.1 = u ∧ q.2.1 = v
-  change (r.filter pred).filter pred p = r.filter pred p
-  by_cases h : pred p <;> simp [Finsupp.filter_apply, h]
-
-/-- In any admissible presentation generated by relations with coefficients
-0, ±1, its length-two relation image at fixed endpoints is spanned by
-length-two relations with the same coefficient restriction. -/
-lemma degreeTwo_span (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I)
-    (hcoeff : HasCoeffIn01Neg1 I) (u v : V) :
-    ∃ S : Set (PathAlgebra K V),
-      (∀ s ∈ S, cut 2 u v s = s ∧ ∀ p, s p ∈ ({-1, 0, 1} : Set K)) ∧
-      (Submodule.span K S : Set (PathAlgebra K V)) = cut 2 u v '' (I : Set (PathAlgebra K V)) := by
-  obtain ⟨T, hT, hcoeff⟩ := hcoeff
-  obtain ⟨m, hm, hlow, hhigh⟩ := hI
-  refine ⟨cut 2 u v '' T, ?_, ?_⟩
-  · rintro s ⟨t, ht, rfl⟩
-    exact ⟨cut_idem _ _ _ _, cut_coeff _ _ _ _ (hcoeff t ht)⟩
-  · change SetLike.coe (Submodule.span K (cut 2 u v '' T)) =
-        SetLike.coe ((idealModule I).map (cut 2 u v))
-    apply congrArg (fun X : Submodule K (PathAlgebra K V) => SetLike.coe X)
-    apply le_antisymm
-    · apply Submodule.span_le.mpr
-      rintro s ⟨t, ht, rfl⟩
-      have hmem : t ∈ I := hT ▸ TwoSidedIdeal.subset_span ht
-      exact ⟨t, hmem, rfl⟩
-    · intro s hs
-      obtain ⟨t, ht, rfl⟩ := hs
-      have ht' : t ∈ TwoSidedIdeal.span T := hT.symm ▸ (show t ∈ I from ht)
-      refine (span_cut_mem 2 u v T ?_ t ht').2
-      intro z hz
-      exact high_idealPow 2 z (hhigh (hT ▸ TwoSidedIdeal.subset_span hz))
-
-private lemma long_single_mem (n : ℕ) (p : P V) (x : K) (h : n ≤ len p) :
-    (Finsupp.single p x : PathAlgebra K V) ∈ idealPow (arrowIdeal K V) n := by
-  induction n generalizing p with
-  | zero => exact TwoSidedIdeal.mem_top _
-  | succ n ih =>
-    rcases p with ⟨a,b,p⟩
-    change n+1 ≤ p.length at h
-    obtain ⟨c, f, q, rfl, hlen⟩ :=
-      (Quiver.Path.length_ne_zero_iff_eq_comp p).mp (by omega)
-    apply TwoSidedIdeal.subset_span
-    refine ⟨Finsupp.single ⟨a,c,f.toPath⟩ 1, ?_, Finsupp.single ⟨c,b,q⟩ x, ?_, ?_⟩
-    · exact TwoSidedIdeal.subset_span ⟨a,c,f,rfl⟩
-    · apply ih
-      change n ≤ q.length
-      omega
-    · rw [single_mul_single, one_mul]
-
-private lemma keepHigh_mem (n : ℕ) (r : PathAlgebra K V) :
-    keepHigh n r ∈ idealPow (arrowIdeal K V) n := by
-  classical
-  induction r using Finsupp.induction_linear with
-  | zero => simpa using (idealPow (arrowIdeal K V) n).zero_mem
-  | add a b ha hb =>
-    rw [map_add]
-    exact (idealPow (arrowIdeal K V) n).add_mem ha hb
-  | single p x =>
-    rw [keepHigh_single]
-    split_ifs with h
-    · exact long_single_mem n p x h
-    · exact (idealPow (arrowIdeal K V) n).zero_mem
-
-lemma idealPow_eq_high (n : ℕ) (r : PathAlgebra K V) :
-    r ∈ idealPow (arrowIdeal K V) n ↔ High n r :=
-  ⟨high_idealPow n r, fun h => keepHigh_eq h ▸ keepHigh_mem n r⟩
-
-private lemma arrow_eq_idealPow_one :
-    arrowIdeal K V = idealPow (arrowIdeal K V) 1 := by
-  apply le_antisymm
-  · intro r hr
-    exact (idealPow_eq_high 1 r).mpr (high_arrow r hr)
-  · change TwoSidedIdeal.span _ ≤ arrowIdeal K V
-    apply TwoSidedIdeal.span_le.mpr
-    rintro r ⟨a, ha, b, hb, rfl⟩
-    exact (arrowIdeal K V).mul_mem_right a b ha
-
-private def vertex (u : V) : P V := ⟨u,u,Quiver.Path.nil⟩
-
-private lemma cut_nil_apply (u : V) (r : PathAlgebra K V) :
-    cut 0 u u r (vertex u) = r (vertex u) := by
-  classical
-  change r.filter (fun p => len p = 0 ∧ p.1 = u ∧ p.2.1 = u) (vertex u) = _
-  rw [Finsupp.filter_apply]
-  simp [vertex, len]
-
-private lemma single_nil_coe (u v : V) (x : K) :
-    Finsupp.single (vertex u) x (vertex v) = if u = v then x else 0 := by
-  classical
-  by_cases h : u = v
-  · subst v
-    simp
-  · rw [if_neg h]
-    apply Finsupp.single_eq_of_ne
-    exact fun h' => h (congrArg (fun p : P V => p.1) h').symm
-
-private lemma single_nil_coe_of_pos (u : V) (p : P V) (x : K) (h : 0 < len p) :
-    Finsupp.single p x (vertex u) = 0 := by
-  classical
-  apply Finsupp.single_eq_of_ne
-  intro hp
-  subst p
-  exact (Nat.lt_irrefl 0) h
-
-private lemma vertex_mul (u : V) (r s : PathAlgebra K V) :
-    (r * s) (vertex u) = r (vertex u) * s (vertex u) := by
-  classical
-  induction r using Finsupp.induction_linear with
-  | zero => simp
-  | add r t hr ht => simp only [add_mul, Finsupp.add_apply, hr, ht]
-  | single p x =>
-    rcases p with ⟨a,b,p⟩
-    have hs : High 0 s := fun p hp => by omega
-    have h := congrArg (fun r : PathAlgebra K V => r (vertex u))
-      (left_single 0 u u a b p x s hs).2
-    simp only [cut_nil_apply] at h
-    cases p with
+private lemma path_split_left {V : Type} [Quiver V] {u v : V} (p : Quiver.Path u v)
+    (hp : 1 ≤ p.length) :
+    ∃ (w : V) (a : u ⟶ w) (q : Quiver.Path w v),
+      p = a.toPath.comp q ∧ p.length = q.length + 1 := by
+  induction p with
+  | nil => simp at hp
+  | @cons w₁ w₂ p' b ih =>
+    cases p' with
     | nil =>
-      change (Finsupp.single (vertex a) x * s) (vertex u) =
-        Finsupp.single (vertex a) x (vertex u) * s (vertex u)
-      rw [single_nil_coe]
-      simp only [Quiver.Path.length_nil, true_and] at h
-      change (Finsupp.single (vertex a) x * s) (vertex u) =
-        (if a = u then x • cut 0 u u s else 0) (vertex u) at h
-      by_cases ha : a = u <;> simpa [ha, Finsupp.smul_apply, cut_nil_apply] using h
-    | cons p f =>
-      rw [single_nil_coe_of_pos _ _ _ (by simp [len]), zero_mul]
-      simpa using h
+      exact ⟨w₂, b, Quiver.Path.nil, rfl, rfl⟩
+    | cons p'' c =>
+      have hlen : 1 ≤ (p''.cons c).length := by simp
+      rcases ih hlen with ⟨w, a, q, hcomp, hqlen⟩
+      refine ⟨w, a, q.cons b, ?_, ?_⟩
+      · change (p''.cons c).cons b = (a.toPath.comp q).cons b
+        rw [hcomp]
+      · simp [hqlen]
 
-noncomputable def vertexHom : PathAlgebra K V →+* (V → K) where
-  toFun r u := r (vertex u)
-  map_zero' := rfl
-  map_add' _ _ := rfl
-  map_one' := by
-    classical
-    funext u
-    change (∑ v : V, Finsupp.single (vertex v) (1 : K)) (vertex u) = 1
-    simp [Finsupp.finsetSum_apply, single_nil_coe]
-  map_mul' r s := funext (fun u => vertex_mul u r s)
+private lemma path_split_at {V : Type} [Quiver V] :
+    ∀ (k : ℕ) {u v : V} (p : Quiver.Path u v), k ≤ p.length →
+      ∃ (w : V) (p₁ : Quiver.Path u w) (p₂ : Quiver.Path w v),
+        p = p₁.comp p₂ ∧ p₁.length = k := by
+  intro k
+  induction k with
+  | zero =>
+    intro u v p _
+    exact ⟨u, Quiver.Path.nil, p, (Quiver.Path.nil_comp p).symm, rfl⟩
+  | succ k ih =>
+    intro u v p hp
+    rcases path_split_left p (by omega) with ⟨w₁, a, q, rfl, hlen⟩
+    rcases ih q (by omega) with ⟨w₂, q₁, q₂, rfl, hq₁⟩
+    exact ⟨w₂, a.toPath.comp q₁, q₂, (Quiver.Path.comp_assoc _ _ _).symm, by simp [hq₁]; omega⟩
 
-private lemma vertexHom_surj : Function.Surjective (vertexHom (K := K) (V := V)) := by
-  intro a
-  refine ⟨∑ u : V, Finsupp.single (vertex u) (a u), ?_⟩
-  funext u
-  change (∑ v : V, Finsupp.single (vertex v) (a v)) (vertex u) = a u
-  simp [Finsupp.finsetSum_apply, single_nil_coe]
+private noncomputable def lenGeIdeal (K V : Type) [Field K] [Fintype V] [DecidableEq V] [Quiver V]
+    (k : ℕ) : TwoSidedIdeal (PathAlgebra K V) :=
+  TwoSidedIdeal.mk' { f : PathAlgebra K V | ∀ p, p.2.2.length < k → f p = 0 }
+    (fun _ _ => rfl)
+    (fun hx hy p hp => by simp [hx p hp, hy p hp])
+    (fun hx p hp => by simp [hx p hp])
+    (by
+      intro x y hy p hp
+      rw [← Finsupp.sum_single x, ← Finsupp.sum_single y]
+      simp only [Finsupp.sum]
+      rw [Finset.sum_mul, Finsupp.finsetSum_apply]
+      refine Finset.sum_eq_zero fun r _ => ?_
+      rw [Finset.mul_sum, Finsupp.finsetSum_apply]
+      refine Finset.sum_eq_zero fun s hs => ?_
+      have hs_len : k ≤ s.2.2.length := by
+        by_contra hlt
+        exact (Finsupp.mem_support_iff.mp hs) (hy s (by omega))
+      rcases r with ⟨u₁, v₁, p₁⟩
+      rcases s with ⟨u₂, v₂, p₂⟩
+      dsimp only at hs_len
+      rw [single_mul_single]
+      split_ifs with heq
+      · subst heq
+        rw [Finsupp.single_apply]
+        split_ifs with hpeq
+        · subst hpeq
+          simp only [Quiver.Path.length_comp] at hp
+          omega
+        · rfl
+      · rfl)
+    (by
+      intro x y hx p hp
+      rw [← Finsupp.sum_single x, ← Finsupp.sum_single y]
+      simp only [Finsupp.sum]
+      rw [Finset.sum_mul, Finsupp.finsetSum_apply]
+      refine Finset.sum_eq_zero fun r hr => ?_
+      rw [Finset.mul_sum, Finsupp.finsetSum_apply]
+      refine Finset.sum_eq_zero fun s _ => ?_
+      have hr_len : k ≤ r.2.2.length := by
+        by_contra hlt
+        exact (Finsupp.mem_support_iff.mp hr) (hx r (by omega))
+      rcases r with ⟨u₁, v₁, p₁⟩
+      rcases s with ⟨u₂, v₂, p₂⟩
+      dsimp only at hr_len
+      rw [single_mul_single]
+      split_ifs with heq
+      · subst heq
+        rw [Finsupp.single_apply]
+        split_ifs with hpeq
+        · subst hpeq
+          simp only [Quiver.Path.length_comp] at hp
+          omega
+        · rfl
+      · rfl)
 
-private lemma zero_vertex_iff_high (r : PathAlgebra K V) :
-    vertexHom r = 0 ↔ High 1 r := by
-  constructor
-  · intro h p hp
-    rcases p with ⟨a,b,p⟩
-    cases p with
-    | nil => exact congrFun h a
-    | cons p f => simp [len] at hp
-  · intro h
-    exact funext (fun v => h (vertex v) Nat.zero_lt_one)
+private lemma mem_lenGeIdeal {K V : Type} [Field K] [Fintype V] [DecidableEq V] [Quiver V]
+    {k : ℕ} {f : PathAlgebra K V} :
+    f ∈ lenGeIdeal K V k ↔ ∀ p, p.2.2.length < k → f p = 0 := by
+  change (∀ p, p.2.2.length < k → (f - 0) p = 0) ↔ _
+  simp
 
-private lemma mk_eq_zero_iff (I : TwoSidedIdeal (PathAlgebra K V)) (r : PathAlgebra K V) :
-    I.ringCon.mk' r = 0 ↔ r ∈ I := by
-  exact (TwoSidedIdeal.mem_ker (f := I.ringCon.mk')).symm.trans
-    (by rw [TwoSidedIdeal.ker_ringCon_mk'])
+private lemma mul_mem_lenGe {K V : Type} [Field K] [Fintype V] [DecidableEq V] [Quiver V]
+    {a b : ℕ} {x y : PathAlgebra K V}
+    (hx : x ∈ lenGeIdeal K V a) (hy : y ∈ lenGeIdeal K V b) :
+    x * y ∈ lenGeIdeal K V (a + b) := by
+  rw [mem_lenGeIdeal] at hx hy ⊢
+  intro p hp
+  rw [← Finsupp.sum_single x, ← Finsupp.sum_single y]
+  simp only [Finsupp.sum]
+  rw [Finset.sum_mul, Finsupp.finsetSum_apply]
+  refine Finset.sum_eq_zero fun r hr => ?_
+  rw [Finset.mul_sum, Finsupp.finsetSum_apply]
+  refine Finset.sum_eq_zero fun s hs => ?_
+  have hr_len : a ≤ r.2.2.length := by
+    by_contra hlt; exact (Finsupp.mem_support_iff.mp hr) (hx r (by omega))
+  have hs_len : b ≤ s.2.2.length := by
+    by_contra hlt; exact (Finsupp.mem_support_iff.mp hs) (hy s (by omega))
+  rcases r with ⟨u₁, v₁, p₁⟩
+  rcases s with ⟨u₂, v₂, p₂⟩
+  dsimp only at hr_len hs_len
+  rw [single_mul_single]
+  split_ifs with heq
+  · subst heq
+    rw [Finsupp.single_apply]
+    split_ifs with hpeq
+    · subst hpeq
+      simp only [Quiver.Path.length_comp] at hp
+      omega
+    · rfl
+  · rfl
 
-private lemma quotient_vertex_le (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I) :
-    I.ringCon ≤ RingCon.ker (vertexHom (K := K) (V := V)) := by
-  intro r s h
-  have hrs := (I.rel_iff r s).mp h
-  obtain ⟨m, hm, hlow, hhigh⟩ := hI
-  have hh := high_idealPow 2 (r-s) (hhigh hrs)
-  have he : vertexHom (r-s) = 0 :=
-    (zero_vertex_iff_high _).2 (fun p hp => hh p (by omega))
-  exact sub_eq_zero.mp (by simpa only [map_sub] using he)
+private lemma idealPow_le_lenGe {K V : Type} [Field K] [Fintype V] [DecidableEq V] [Quiver V] :
+    ∀ k : ℕ, idealPow (arrowIdeal K V) k ≤ lenGeIdeal K V k := by
+  have harrow : arrowIdeal K V ≤ lenGeIdeal K V 1 := by
+    rw [arrowIdeal, TwoSidedIdeal.span_le]
+    rintro x ⟨u, v, a, rfl⟩
+    rw [SetLike.mem_coe, mem_lenGeIdeal]
+    intro p hp
+    rw [Finsupp.single_apply]
+    split_ifs with heq
+    · subst heq; simp at hp
+    · rfl
+  intro k
+  induction k with
+  | zero =>
+    intro x _
+    rw [mem_lenGeIdeal]
+    intro p hp
+    omega
+  | succ k ih =>
+    rw [idealPow, TwoSidedIdeal.span_le]
+    rintro z ⟨x, hx, y, hy, rfl⟩
+    have h1 : x ∈ lenGeIdeal K V 1 := harrow hx
+    have hk : y ∈ lenGeIdeal K V k := ih hy
+    have hmul := mul_mem_lenGe h1 hk
+    simpa [Nat.add_comm] using hmul
 
-noncomputable def quotientVertex (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) : QuotAlg I →+* (V → K) :=
-  I.ringCon.lift vertexHom (quotient_vertex_le I hI)
+private lemma single_mem_idealPow_of_length_ge {K V : Type} [Field K] [Fintype V] [DecidableEq V]
+    [Quiver V] :
+    ∀ (k : ℕ) {u v : V} (p : Quiver.Path u v), k ≤ p.length →
+      (Finsupp.single ⟨u, v, p⟩ (1 : K) : PathAlgebra K V) ∈ idealPow (arrowIdeal K V) k := by
+  intro k
+  induction k with
+  | zero =>
+    intro _ _ _ _
+    trivial
+  | succ k ih =>
+    intro u v p hp
+    rcases path_split_left p (by omega) with ⟨w, a, q, rfl, hlen⟩
+    have ha : (Finsupp.single ⟨u, w, a.toPath⟩ (1 : K) : PathAlgebra K V) ∈ arrowIdeal K V :=
+      TwoSidedIdeal.subset_span ⟨u, w, a, rfl⟩
+    have hq : (Finsupp.single ⟨w, v, q⟩ (1 : K) : PathAlgebra K V) ∈ idealPow (arrowIdeal K V) k :=
+      ih q (by omega)
+    have hmul : (Finsupp.single ⟨u, w, a.toPath⟩ (1 : K) : PathAlgebra K V) *
+        Finsupp.single ⟨w, v, q⟩ (1 : K) = Finsupp.single ⟨u, v, a.toPath.comp q⟩ 1 := by
+      rw [single_mul_single, dif_pos rfl, mul_one]
+    rw [← hmul]
+    exact TwoSidedIdeal.subset_span ⟨_, ha, _, hq, rfl⟩
 
-private lemma quotientVertex_surj (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) : Function.Surjective (quotientVertex I hI) := by
-  intro x
-  obtain ⟨a, ha⟩ := vertexHom_surj x
-  exact ⟨I.ringCon.mk' a, ha⟩
+private lemma lenGe_le_idealPow {K V : Type} [Field K] [Fintype V] [DecidableEq V] [Quiver V]
+    (k : ℕ) : lenGeIdeal K V k ≤ idealPow (arrowIdeal K V) k := by
+  intro f hf
+  rw [mem_lenGeIdeal] at hf
+  rw [← Finsupp.sum_single f]
+  simp only [Finsupp.sum]
+  refine Finset.sum_induction (fun p => Finsupp.single p (f p))
+    (fun x => x ∈ idealPow (arrowIdeal K V) k)
+    (fun _ _ ha hb => TwoSidedIdeal.add_mem _ ha hb)
+    (TwoSidedIdeal.zero_mem _) ?_
+  intro p hp
+  have hlen : k ≤ p.2.2.length := by
+    by_contra hlt; exact (Finsupp.mem_support_iff.mp hp) (hf p (by omega))
+  have hsmul : (Finsupp.single p (f p) : PathAlgebra K V) =
+      algebraMap K (PathAlgebra K V) (f p) * Finsupp.single p 1 := by
+    rw [← Algebra.smul_def, Finsupp.smul_single, smul_eq_mul, mul_one]
+  rw [hsmul]
+  exact TwoSidedIdeal.mul_mem_left _ _ _ (single_mem_idealPow_of_length_ge k p.2.2 hlen)
 
-private lemma high_pow (r : PathAlgebra K V) (hr : High 1 r) (n : ℕ) :
-    High n (r^n) := by
+private lemma idealPow_eq_lenGe {K V : Type} [Field K] [Fintype V] [DecidableEq V] [Quiver V]
+    (k : ℕ) : idealPow (arrowIdeal K V) k = lenGeIdeal K V k :=
+  le_antisymm (idealPow_le_lenGe k) (lenGe_le_idealPow k)
+
+private lemma pow_mem_lenGe {K V : Type} [Field K] [Fintype V] [DecidableEq V] [Quiver V]
+    {x : PathAlgebra K V} (hx : x ∈ lenGeIdeal K V 1) :
+    ∀ n : ℕ, x ^ n ∈ lenGeIdeal K V n := by
+  intro n
   induction n with
-  | zero => intro p hp; omega
+  | zero => intro _ hp; omega
   | succ n ih =>
-    rw [pow_succ']
-    simpa [Nat.add_comm] using high_mul hr ih
+    rw [pow_succ]
+    exact mul_mem_lenGe ih hx
 
-lemma quotient_vertex_zero_iff_nilpotent (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) (r : QuotAlg I) :
-    quotientVertex I hI r = 0 ↔ IsNilpotent r := by
-  constructor
-  · obtain ⟨a, rfl⟩ := I.ringCon.mk'_surjective r
-    intro h
-    have hr : High 1 a := (zero_vertex_iff_high a).1 h
-    obtain ⟨m, hm, hlow, hhigh⟩ := hI
-    refine ⟨m, ?_⟩
-    rw [← map_pow, mk_eq_zero_iff]
-    exact hlow ((idealPow_eq_high m _).2 (high_pow a hr m))
-  · rintro ⟨n, hn⟩
-    have h : (quotientVertex I hI r)^n = 0 := by rw [← map_pow, hn, map_zero]
-    funext u
-    have hu : (quotientVertex I hI r u)^n = 0 := congrFun h u
-    exact isNilpotent_iff_eq_zero.mp ⟨n, hu⟩
+/-! ### Section 2: Counterexample quiver `Q0` on `Fin 2` over `ℚ` and ideal `I0` -/
 
-lemma nilpotent_iff_arrow_image (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) (r : QuotAlg I) :
-    IsNilpotent r ↔ r ∈ I.ringCon.mk' '' (arrowIdeal K V : Set (PathAlgebra K V)) := by
-  rw [← quotient_vertex_zero_iff_nilpotent I hI]
+private local instance instQuiverQ0 : Quiver (Fin 2) where
+  Hom u v := Fin (if u = 0 then 2 else if v = 0 then 7 else 0)
+
+private local instance instFiniteQ0Hom : ∀ u v : Fin 2, Finite (u ⟶ v) :=
+  fun _ _ => inferInstanceAs (Finite (Fin _))
+
+private abbrev Q0Path := Σ u v : Fin 2, Quiver.Path u v
+
+private def ax : (0 : Fin 2) ⟶ (0 : Fin 2) := (0 : Fin 2)
+private def ay : (0 : Fin 2) ⟶ (0 : Fin 2) := (1 : Fin 2)
+private def ap1 : (0 : Fin 2) ⟶ (1 : Fin 2) := (0 : Fin 2)
+private def ap2 : (0 : Fin 2) ⟶ (1 : Fin 2) := (1 : Fin 2)
+private def aq (k : Fin 7) : (1 : Fin 2) ⟶ (0 : Fin 2) := k
+
+private def e0Path : Q0Path := ⟨0, 0, Quiver.Path.nil⟩
+private def xPath : Q0Path := ⟨0, 0, ax.toPath⟩
+private def yPath : Q0Path := ⟨0, 0, ay.toPath⟩
+private def xxPath : Q0Path := ⟨0, 0, ax.toPath.comp ax.toPath⟩
+private def xyPath : Q0Path := ⟨0, 0, ax.toPath.comp ay.toPath⟩
+private def yxPath : Q0Path := ⟨0, 0, ay.toPath.comp ax.toPath⟩
+private def yyPath : Q0Path := ⟨0, 0, ay.toPath.comp ay.toPath⟩
+private def uPath (k : Fin 7) : Q0Path := ⟨0, 0, ap1.toPath.comp (aq k).toPath⟩
+private def vPath (k : Fin 7) : Q0Path := ⟨0, 0, ap2.toPath.comp (aq k).toPath⟩
+
+private lemma sigma_path_eq {V : Type} [Quiver V] {u v : V} {p q : Quiver.Path u v}
+    (h : (⟨u, v, p⟩ : Σ a b : V, Quiver.Path a b) = ⟨u, v, q⟩) : p = q := by
+  cases h; rfl
+
+private lemma path_cons_eq {V : Type} [Quiver V] {u w₁ w₂ v : V}
+    {p₁ : Quiver.Path u w₁} {a₁ : w₁ ⟶ v} {p₂ : Quiver.Path u w₂} {a₂ : w₂ ⟶ v}
+    (h : p₁.cons a₁ = p₂.cons a₂) : w₁ = w₂ ∧ HEq p₁ p₂ ∧ HEq a₁ a₂ := by
+  cases h; exact ⟨rfl, HEq.rfl, HEq.rfl⟩
+
+private lemma uPath_eq_iff (j k : Fin 7) : uPath j = uPath k ↔ j = k := by
   constructor
   · intro h
-    obtain ⟨a, rfl⟩ := I.ringCon.mk'_surjective r
-    refine ⟨a, ?_, rfl⟩
-    change a ∈ arrowIdeal K V
-    rw [arrow_eq_idealPow_one]
-    exact (idealPow_eq_high 1 a).2 ((zero_vertex_iff_high a).1 h)
-  · rintro ⟨a, ha, rfl⟩
-    exact (zero_vertex_iff_high a).2 (high_arrow a ha)
+    exact eq_of_heq (path_cons_eq (sigma_path_eq h)).2.2
+  · intro h; subst h; rfl
 
-private lemma basic_of_commutative_nil_quotient {R C : Type} [Ring R] [CommRing C]
-    (φ : R →+* C) (hφ : ∀ x, φ x = 0 → IsNilpotent x)
-    (e : R) (he : e * e = e) (hne : e ≠ 0) : IsBasicIdempotent R e := by
-  refine ⟨he, hne, ?_⟩
-  rintro ⟨e₁,e₂,h₁,hn₁,h₂,hn₂,ho₁,ho₂,hc₁,hc₂,f,hadd,hmul⟩
-  let a : {x : R // e₁ * x = x} := ⟨e₁,h₁⟩
-  let b : {x : R // e₂ * x = x} := ⟨e₂,h₂⟩
-  let u := (f a).1
-  let v := (f.symm b).1
-  have huv : u * v = e₂ := by
-    have hh := hmul a v
-    have heq : (⟨a.1 * v, by rw [← mul_assoc, a.2]⟩ : {x : R // e₁ * x = x}) = f.symm b :=
-      Subtype.ext (f.symm b).2
-    rw [heq, Equiv.apply_symm_apply] at hh
-    exact hh.symm
-  have hvu : v * u = e₁ := by
-    have hh := hmul (f.symm b) u
-    rw [Equiv.apply_symm_apply] at hh
-    have hfu : e₂ * u = u := (f a).2
-    change (f _).1 = e₂ * u at hh
-    rw [hfu] at hh
-    have hsub := f.injective (Subtype.ext (by exact hh) : f _ = f a)
-    exact congrArg Subtype.val hsub
-  have hφe : φ e₁ = φ e₂ := by
-    rw [← hvu, ← huv, map_mul, map_mul, mul_comm]
-  have hzero : φ e₁ = 0 := by
-    calc
-      φ e₁ = φ (e₁ * e₁) := by rw [h₁]
-      _ = φ (e₁ * e₂) := by rw [map_mul, map_mul, hφe]
-      _ = 0 := by rw [ho₁, map_zero]
-  exact hn₁ ((show IsIdempotentElem e₁ from h₁).eq_zero_of_isNilpotent (hφ _ hzero))
-
-/-- A ring-theoretic power filtration used for comparing the images of the
-path-length filtration under arbitrary equivalences. -/
-def ringIdealPower {R : Type*} [Ring R] (J : TwoSidedIdeal R) : ℕ → TwoSidedIdeal R
-  | 0 => ⊤
-  | n + 1 => TwoSidedIdeal.span { z : R | ∃ x ∈ J, ∃ y ∈ ringIdealPower J n, z = x * y }
-
-private lemma pathPower_eq_ringPower (n : ℕ) :
-    idealPow (arrowIdeal K V) n = ringIdealPower (arrowIdeal K V) n := by
-  induction n with
-  | zero => rfl
-  | succ n ih => simp only [idealPow, ringIdealPower, ih]
-
-private lemma image_span {R S : Type*} [Ring R] [Ring S] (f : R →+* S)
-    (hf : Function.Surjective f) (T : Set R) :
-    f '' (TwoSidedIdeal.span T : Set R) = (TwoSidedIdeal.span (f '' T) : Set S) := by
-  ext y
+private lemma vPath_eq_iff (j k : Fin 7) : vPath j = vPath k ↔ j = k := by
   constructor
-  · rintro ⟨r, hr, rfl⟩
-    induction hr using TwoSidedIdeal.span_induction with
-    | mem r hr => exact TwoSidedIdeal.subset_span (Set.mem_image_of_mem f hr)
-    | zero => rw [map_zero]; exact TwoSidedIdeal.zero_mem _
-    | add a b ha hb ia ib => rw [map_add]; exact TwoSidedIdeal.add_mem _ ia ib
-    | neg a ha ia => rw [map_neg]; exact TwoSidedIdeal.neg_mem _ ia
-    | left_absorb a b hb ib => rw [map_mul]; exact TwoSidedIdeal.mul_mem_left _ _ _ ib
-    | right_absorb a b hb ib => rw [map_mul]; exact TwoSidedIdeal.mul_mem_right _ _ _ ib
-  · intro hy
-    induction hy using TwoSidedIdeal.span_induction with
-    | mem y hy => obtain ⟨r, hr, rfl⟩ := hy; exact ⟨r, TwoSidedIdeal.subset_span hr, rfl⟩
-    | zero => exact ⟨0, TwoSidedIdeal.zero_mem _, map_zero f⟩
-    | add a b ha hb ia ib =>
-      obtain ⟨r, hr, rfl⟩ := ia
-      obtain ⟨s, hs, rfl⟩ := ib
-      exact ⟨r+s, TwoSidedIdeal.add_mem _ hr hs, map_add f r s⟩
-    | neg a ha ia =>
-      obtain ⟨r, hr, rfl⟩ := ia
-      exact ⟨-r, TwoSidedIdeal.neg_mem _ hr, map_neg f r⟩
-    | left_absorb a b hb ib =>
-      obtain ⟨r, rfl⟩ := hf a
-      obtain ⟨s, hs, rfl⟩ := ib
-      exact ⟨r*s, TwoSidedIdeal.mul_mem_left _ _ _ hs, map_mul f r s⟩
-    | right_absorb a b hb ib =>
-      obtain ⟨s, rfl⟩ := hf a
-      obtain ⟨r, hr, rfl⟩ := ib
-      exact ⟨r*s, TwoSidedIdeal.mul_mem_right _ _ _ hr, map_mul f r s⟩
+  · intro h
+    exact eq_of_heq (path_cons_eq (sigma_path_eq h)).2.2
+  · intro h; subst h; rfl
 
-private lemma image_ringIdealPower {R S : Type*} [Ring R] [Ring S]
-    (f : R →+* S) (hf : Function.Surjective f) (J : TwoSidedIdeal R)
-    (D : TwoSidedIdeal S) (hD : f '' (J : Set R) = (D : Set S)) (n : ℕ) :
-    f '' (ringIdealPower J n : Set R) = (ringIdealPower D n : Set S) := by
+private lemma uPath_ne_vPath (j k : Fin 7) : uPath j ≠ vPath k := by
+  intro h
+  have hmid : Quiver.Path.nil.cons ap1 = Quiver.Path.nil.cons ap2 :=
+    eq_of_heq (path_cons_eq (sigma_path_eq h)).2.1
+  have hap : ap1 = ap2 := eq_of_heq (path_cons_eq hmid).2.2
+  exact (by decide : (0 : Fin 2) ≠ 1) hap
+
+private lemma loop2_ne_via1 (a b : (0 : Fin 2) ⟶ (0 : Fin 2)) (c : (0 : Fin 2) ⟶ (1 : Fin 2))
+    (d : (1 : Fin 2) ⟶ (0 : Fin 2)) :
+    (⟨0, 0, a.toPath.comp b.toPath⟩ : Q0Path) ≠ ⟨0, 0, c.toPath.comp d.toPath⟩ := by
+  intro h
+  exact (by decide : (0 : Fin 2) ≠ 1) (path_cons_eq (sigma_path_eq h)).1
+
+private lemma loop2_eq_iff (a₁ b₁ a₂ b₂ : (0 : Fin 2) ⟶ (0 : Fin 2)) :
+    (⟨0, 0, a₁.toPath.comp b₁.toPath⟩ : Q0Path) = ⟨0, 0, a₂.toPath.comp b₂.toPath⟩ ↔
+      a₁ = a₂ ∧ b₁ = b₂ := by
+  constructor
+  · intro h
+    have hcons := path_cons_eq (sigma_path_eq h)
+    have hmid : Quiver.Path.nil.cons a₁ = Quiver.Path.nil.cons a₂ := eq_of_heq hcons.2.1
+    exact ⟨eq_of_heq (path_cons_eq hmid).2.2, eq_of_heq hcons.2.2⟩
+  · rintro ⟨rfl, rfl⟩; rfl
+
+private lemma single_coeff_in_01n1 {K V : Type} [Field K] [Quiver V]
+    (p : Σ u v : V, Quiver.Path u v) (q : Σ u v : V, Quiver.Path u v) :
+    (Finsupp.single p (1 : K) : PathAlgebra K V) q ∈ ({-1, 0, 1} : Set K) := by
+  rw [Finsupp.single_apply]
+  split_ifs <;> simp
+
+private lemma sub_two_single_coeff_in_01n1 {K V : Type} [Field K] [Quiver V]
+    {p₁ p₂ : Σ u v : V, Quiver.Path u v} (h12 : p₁ ≠ p₂) (q : Σ u v : V, Quiver.Path u v) :
+    ((Finsupp.single p₁ (1 : K) - Finsupp.single p₂ 1 : PathAlgebra K V)) q ∈ ({-1, 0, 1} : Set K) := by
+  simp only [Finsupp.sub_apply, Finsupp.single_apply]
+  by_cases h1 : p₁ = q
+  · subst h1
+    simp [h12.symm]
+  · by_cases h2 : p₂ = q
+    · subst h2
+      simp [h1]
+    · simp [h1, h2]
+
+private lemma sub_three_single_coeff_in_01n1 {K V : Type} [Field K] [Quiver V]
+    {p₁ p₂ p₃ : Σ u v : V, Quiver.Path u v} (h12 : p₁ ≠ p₂) (h13 : p₁ ≠ p₃) (h23 : p₂ ≠ p₃)
+    (q : Σ u v : V, Quiver.Path u v) :
+    ((Finsupp.single p₁ (1 : K) - Finsupp.single p₂ 1 - Finsupp.single p₃ 1 : PathAlgebra K V)) q ∈
+      ({-1, 0, 1} : Set K) := by
+  simp only [Finsupp.sub_apply, Finsupp.single_apply]
+  by_cases h1 : p₁ = q
+  · subst h1
+    simp [h12.symm, h13.symm]
+  · by_cases h2 : p₂ = q
+    · subst h2
+      simp [h1, h23.symm]
+    · by_cases h3 : p₃ = q
+      · subst h3
+        simp [h1, h2]
+      · simp [h1, h2, h3]
+
+private noncomputable def S0 : Set (PathAlgebra ℚ (Fin 2)) :=
+  { r | ∃ p : Q0Path, p.2.2.length = 3 ∧ r = Finsupp.single p 1 } ∪
+  { r | ∃ p : Q0Path, p.2.2.length = 2 ∧ (p.1 ≠ 0 ∨ p.2.1 ≠ 0) ∧ r = Finsupp.single p 1 } ∪
+  { Finsupp.single yxPath 1,
+    Finsupp.single yyPath 1 - Finsupp.single xyPath 1,
+    Finsupp.single (uPath 0) 1 - Finsupp.single xyPath 1,
+    Finsupp.single (vPath 0) 1 - Finsupp.single (uPath 0) 1,
+    Finsupp.single xxPath 1 - Finsupp.single (uPath 6) 1 - Finsupp.single (vPath 6) 1 } ∪
+  { r | ∃ k : Fin 6,
+      r = Finsupp.single (uPath ⟨k.1 + 1, by omega⟩) 1 -
+          Finsupp.single (uPath ⟨k.1, by omega⟩) 1 -
+          Finsupp.single (vPath ⟨k.1, by omega⟩) 1 } ∪
+  { r | ∃ k : Fin 6,
+      r = Finsupp.single (vPath ⟨k.1 + 1, by omega⟩) 1 -
+          Finsupp.single (uPath ⟨k.1 + 1, by omega⟩) 1 }
+
+private noncomputable def I0 : TwoSidedIdeal (PathAlgebra ℚ (Fin 2)) :=
+  TwoSidedIdeal.span S0
+
+private lemma I0_hasCoeff : HasCoeffIn01Neg1 I0 := by
+  refine ⟨S0, rfl, ?_⟩
+  intro r hr q
+  rcases hr with (((⟨p, _, rfl⟩ | ⟨p, _, _, rfl⟩) | hr_fin) | ⟨k, rfl⟩) | ⟨k, rfl⟩
+  · exact single_coeff_in_01n1 p q
+  · exact single_coeff_in_01n1 p q
+  · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hr_fin
+    rcases hr_fin with rfl | rfl | rfl | rfl | rfl
+    · exact single_coeff_in_01n1 yxPath q
+    · exact sub_two_single_coeff_in_01n1
+        (fun h => (by decide : (1 : Fin 2) ≠ 0) ((loop2_eq_iff ay ay ax ay).mp h).1) q
+    · exact sub_two_single_coeff_in_01n1 (loop2_ne_via1 ax ay ap1 (aq 0)).symm q
+    · exact sub_two_single_coeff_in_01n1 (uPath_ne_vPath 0 0).symm q
+    · exact sub_three_single_coeff_in_01n1
+        (loop2_ne_via1 ax ax ap1 (aq 6))
+        (loop2_ne_via1 ax ax ap2 (aq 6))
+        (uPath_ne_vPath 6 6) q
+  · exact sub_three_single_coeff_in_01n1
+      (fun h => by have := (uPath_eq_iff _ _).mp h; simp [Fin.ext_iff] at this)
+      (uPath_ne_vPath _ _)
+      (uPath_ne_vPath _ _) q
+  · exact sub_two_single_coeff_in_01n1 (uPath_ne_vPath _ _).symm q
+
+private lemma single_mem_lenGe_of_len {K V : Type} [Field K] [Fintype V] [DecidableEq V] [Quiver V]
+    {k : ℕ} {p : Σ u v : V, Quiver.Path u v} (h : k ≤ p.2.2.length) :
+    (Finsupp.single p (1 : K) : PathAlgebra K V) ∈ lenGeIdeal K V k := by
+  rw [mem_lenGeIdeal]
+  intro q hq
+  rw [Finsupp.single_apply]
+  split_ifs with heq
+  · subst heq; omega
+  · rfl
+
+private lemma I0_isAdmissible : IsAdmissible I0 := by
+  refine ⟨3, by omega, ?_, ?_⟩
+  · rw [idealPow_eq_lenGe]
+    intro f hf
+    rw [mem_lenGeIdeal] at hf
+    rw [← Finsupp.sum_single f]
+    simp only [Finsupp.sum]
+    refine Finset.sum_induction (fun p => Finsupp.single p (f p))
+      (fun x => x ∈ I0)
+      (fun _ _ ha hb => TwoSidedIdeal.add_mem _ ha hb)
+      (TwoSidedIdeal.zero_mem _) ?_
+    intro p hp
+    have hlen : 3 ≤ p.2.2.length := by
+      by_contra hlt; exact (Finsupp.mem_support_iff.mp hp) (hf p (by omega))
+    rcases p with ⟨u, v, path⟩
+    dsimp only at hlen
+    rcases path_split_at 3 path hlen with ⟨w, p₁, p₂, rfl, hp₁⟩
+    have hmem3 : (Finsupp.single ⟨u, w, p₁⟩ (1 : ℚ) : PathAlgebra ℚ (Fin 2)) ∈ I0 :=
+      TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inl (Or.inl ⟨⟨u, w, p₁⟩, hp₁, rfl⟩))))
+    have hfac : (Finsupp.single ⟨u, v, p₁.comp p₂⟩ (f ⟨u, v, p₁.comp p₂⟩) : PathAlgebra ℚ (Fin 2)) =
+        (Finsupp.single ⟨u, w, p₁⟩ (1 : ℚ)) * (Finsupp.single ⟨w, v, p₂⟩ (f ⟨u, v, p₁.comp p₂⟩)) := by
+      rw [single_mul_single, dif_pos rfl, one_mul]
+    rw [hfac]
+    exact TwoSidedIdeal.mul_mem_right _ _ _ hmem3
+  · rw [idealPow_eq_lenGe, I0, TwoSidedIdeal.span_le]
+    intro r hr
+    rcases hr with (((⟨p, hp, rfl⟩ | ⟨p, hp, _, rfl⟩) | hr_fin) | ⟨k, rfl⟩) | ⟨k, rfl⟩
+    · exact single_mem_lenGe_of_len (by omega)
+    · exact single_mem_lenGe_of_len (by omega)
+    · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hr_fin
+      rcases hr_fin with rfl | rfl | rfl | rfl | rfl
+      · exact single_mem_lenGe_of_len (by rfl)
+      · exact TwoSidedIdeal.sub_mem _ (single_mem_lenGe_of_len (by rfl)) (single_mem_lenGe_of_len (by rfl))
+      · exact TwoSidedIdeal.sub_mem _ (single_mem_lenGe_of_len (by rfl)) (single_mem_lenGe_of_len (by rfl))
+      · exact TwoSidedIdeal.sub_mem _ (single_mem_lenGe_of_len (by rfl)) (single_mem_lenGe_of_len (by rfl))
+      · exact TwoSidedIdeal.sub_mem _
+          (TwoSidedIdeal.sub_mem _ (single_mem_lenGe_of_len (by rfl)) (single_mem_lenGe_of_len (by rfl)))
+          (single_mem_lenGe_of_len (by rfl))
+    · exact TwoSidedIdeal.sub_mem _
+        (TwoSidedIdeal.sub_mem _ (single_mem_lenGe_of_len (by rfl)) (single_mem_lenGe_of_len (by rfl)))
+        (single_mem_lenGe_of_len (by rfl))
+    · exact TwoSidedIdeal.sub_mem _ (single_mem_lenGe_of_len (by rfl)) (single_mem_lenGe_of_len (by rfl))
+
+private noncomputable def ψ0Basis (p : Q0Path) : ℚ :=
+  if p = xyPath then 1
+  else if p = yyPath then 1
+  else if p = xxPath then 128
+  else if h : ∃ k : Fin 7, p = uPath k then (2 : ℚ) ^ (Classical.choose h).1
+  else if h : ∃ k : Fin 7, p = vPath k then (2 : ℚ) ^ (Classical.choose h).1
+  else 0
+
+private lemma ψ0Basis_xy : ψ0Basis xyPath = 1 := by simp [ψ0Basis]
+private lemma ψ0Basis_yy : ψ0Basis yyPath = 1 := by
+  have h : yyPath ≠ xyPath := fun h => (by decide : (1 : Fin 2) ≠ 0) ((loop2_eq_iff ay ay ax ay).mp h).1
+  simp [ψ0Basis, h]
+private lemma ψ0Basis_xx : ψ0Basis xxPath = 128 := by
+  have h1 : xxPath ≠ xyPath := fun h => (by decide : (0 : Fin 2) ≠ 1) ((loop2_eq_iff ax ax ax ay).mp h).2
+  have h2 : xxPath ≠ yyPath := fun h => (by decide : (0 : Fin 2) ≠ 1) ((loop2_eq_iff ax ax ay ay).mp h).1
+  simp [ψ0Basis, h1, h2]
+private lemma ψ0Basis_yx : ψ0Basis yxPath = 0 := by
+  have h1 : yxPath ≠ xyPath := fun h => (by decide : (1 : Fin 2) ≠ 0) ((loop2_eq_iff ay ax ax ay).mp h).1
+  have h2 : yxPath ≠ yyPath := fun h => (by decide : (0 : Fin 2) ≠ 1) ((loop2_eq_iff ay ax ay ay).mp h).2
+  have h3 : yxPath ≠ xxPath := fun h => (by decide : (1 : Fin 2) ≠ 0) ((loop2_eq_iff ay ax ax ax).mp h).1
+  have h4 : ¬ ∃ k : Fin 7, yxPath = uPath k := fun ⟨k, hk⟩ => loop2_ne_via1 ay ax ap1 (aq k) hk
+  have h5 : ¬ ∃ k : Fin 7, yxPath = vPath k := fun ⟨k, hk⟩ => loop2_ne_via1 ay ax ap2 (aq k) hk
+  simp [ψ0Basis, h1, h2, h3, h4, h5]
+private lemma ψ0Basis_u (k : Fin 7) : ψ0Basis (uPath k) = (2 : ℚ) ^ k.1 := by
+  have h1 : uPath k ≠ xyPath := (loop2_ne_via1 ax ay ap1 (aq k)).symm
+  have h2 : uPath k ≠ yyPath := (loop2_ne_via1 ay ay ap1 (aq k)).symm
+  have h3 : uPath k ≠ xxPath := (loop2_ne_via1 ax ax ap1 (aq k)).symm
+  have hex : ∃ j : Fin 7, uPath k = uPath j := ⟨k, rfl⟩
+  simp only [ψ0Basis, if_neg h1, if_neg h2, if_neg h3, dif_pos hex]
+  have hch : Classical.choose hex = k := ((uPath_eq_iff _ _).mp (Classical.choose_spec hex)).symm
+  rw [hch]
+private lemma ψ0Basis_v (k : Fin 7) : ψ0Basis (vPath k) = (2 : ℚ) ^ k.1 := by
+  have h1 : vPath k ≠ xyPath := (loop2_ne_via1 ax ay ap2 (aq k)).symm
+  have h2 : vPath k ≠ yyPath := (loop2_ne_via1 ay ay ap2 (aq k)).symm
+  have h3 : vPath k ≠ xxPath := (loop2_ne_via1 ax ax ap2 (aq k)).symm
+  have h4 : ¬ ∃ j : Fin 7, vPath k = uPath j := fun ⟨j, hj⟩ => (uPath_ne_vPath j k) hj.symm
+  have hex : ∃ j : Fin 7, vPath k = vPath j := ⟨k, rfl⟩
+  simp only [ψ0Basis, if_neg h1, if_neg h2, if_neg h3, dif_neg h4, dif_pos hex]
+  have hch : Classical.choose hex = k := ((vPath_eq_iff _ _).mp (Classical.choose_spec hex)).symm
+  rw [hch]
+
+private lemma ψ0Basis_eq_zero_of_ne (p : Q0Path)
+    (hp : p.2.2.length ≠ 2 ∨ p.1 ≠ 0 ∨ p.2.1 ≠ 0) : ψ0Basis p = 0 := by
+  have hnot : ∀ q : Q0Path, q.2.2.length = 2 → q.1 = 0 → q.2.1 = 0 → p ≠ q := by
+    intro q h1 h2 h3 heq
+    subst heq
+    rcases hp with h | h | h <;> exact h (by assumption)
+  have h1 : p ≠ xyPath := hnot xyPath rfl rfl rfl
+  have h2 : p ≠ yyPath := hnot yyPath rfl rfl rfl
+  have h3 : p ≠ xxPath := hnot xxPath rfl rfl rfl
+  have h4 : ¬ ∃ k : Fin 7, p = uPath k := fun ⟨k, hk⟩ => hnot (uPath k) rfl rfl rfl hk
+  have h5 : ¬ ∃ k : Fin 7, p = vPath k := fun ⟨k, hk⟩ => hnot (vPath k) rfl rfl rfl hk
+  simp [ψ0Basis, h1, h2, h3, h4, h5]
+
+private noncomputable def ψ0 : PathAlgebra ℚ (Fin 2) →ₗ[ℚ] ℚ :=
+  Finsupp.linearCombination ℚ ψ0Basis
+
+private lemma ψ0_single (p : Q0Path) (a : ℚ) : ψ0 (Finsupp.single p a) = a * ψ0Basis p := by
+  simp [ψ0, Finsupp.linearCombination_single]
+
+private lemma ψ0_eq_zero_of_lenGe3 {f : PathAlgebra ℚ (Fin 2)}
+    (hf : f ∈ lenGeIdeal ℚ (Fin 2) 3) : ψ0 f = 0 := by
+  rw [mem_lenGeIdeal] at hf
+  rw [← Finsupp.sum_single f]
+  simp only [Finsupp.sum, map_sum, ψ0_single]
+  refine Finset.sum_eq_zero fun p hp => ?_
+  have hlen : 3 ≤ p.2.2.length := by
+    by_contra hlt; exact (Finsupp.mem_support_iff.mp hp) (hf p (by omega))
+  rw [ψ0Basis_eq_zero_of_ne p (Or.inl (by omega)), mul_zero]
+
+private lemma ψ0_mul_single_left {u v : Fin 2} (p : Quiver.Path u v) (a : ℚ)
+    {f : PathAlgebra ℚ (Fin 2)} (hf : f ∈ lenGeIdeal ℚ (Fin 2) 2) (hψ : ψ0 f = 0) :
+    ψ0 (Finsupp.single ⟨u, v, p⟩ a * f) = 0 := by
+  by_cases hplen : p.length = 0
+  · cases p with
+    | nil =>
+      by_cases hu0 : u = 0
+      · subst hu0
+        have hcomp : ψ0 (Finsupp.single ⟨0, 0, Quiver.Path.nil⟩ a * f) = a * ψ0 f := by
+          rw [← Finsupp.sum_single f]
+          simp only [Finsupp.sum, Finset.mul_sum, map_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun r _ => ?_
+          rcases r with ⟨r1, r2, rp⟩
+          rw [single_mul_single]
+          split_ifs with h0
+          · subst h0; simp [ψ0_single, mul_assoc]
+          · rw [map_zero, ψ0_single, ψ0Basis_eq_zero_of_ne ⟨r1, r2, rp⟩ (Or.inr (Or.inl (Ne.symm h0))),
+              mul_zero, mul_zero]
+        rw [hcomp, hψ, mul_zero]
+      · rw [← Finsupp.sum_single f]
+        simp only [Finsupp.sum, Finset.mul_sum, map_sum]
+        refine Finset.sum_eq_zero fun r _ => ?_
+        rcases r with ⟨r1, r2, rp⟩
+        rw [single_mul_single]
+        split_ifs with h0
+        · subst h0; rw [ψ0_single, ψ0Basis_eq_zero_of_ne _ (Or.inr (Or.inl hu0)), mul_zero]
+        · exact map_zero ψ0
+    | cons _ _ => simp at hplen
+  · have h1 : (Finsupp.single ⟨u, v, p⟩ a : PathAlgebra ℚ (Fin 2)) ∈ lenGeIdeal ℚ (Fin 2) 1 := by
+      rw [mem_lenGeIdeal]
+      intro q hq
+      rw [Finsupp.single_apply]
+      split_ifs with heq
+      · subst heq; simp at hq; exact absurd hq hplen
+      · rfl
+    exact ψ0_eq_zero_of_lenGe3 (mul_mem_lenGe h1 hf)
+
+private lemma ψ0_mul_single_right {u v : Fin 2} (p : Quiver.Path u v) (a : ℚ)
+    {f : PathAlgebra ℚ (Fin 2)} (hf : f ∈ lenGeIdeal ℚ (Fin 2) 2) (hψ : ψ0 f = 0) :
+    ψ0 (f * Finsupp.single ⟨u, v, p⟩ a) = 0 := by
+  by_cases hplen : p.length = 0
+  · cases p with
+    | nil =>
+      by_cases hu0 : u = 0
+      · subst hu0
+        have hcomp : ψ0 (f * Finsupp.single ⟨0, 0, Quiver.Path.nil⟩ a) = a * ψ0 f := by
+          rw [← Finsupp.sum_single f]
+          simp only [Finsupp.sum, Finset.sum_mul, map_sum, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun r _ => ?_
+          rcases r with ⟨r1, r2, rp⟩
+          rw [single_mul_single]
+          split_ifs with h0
+          · subst h0; simp [ψ0_single]; ring
+          · rw [map_zero, ψ0_single, ψ0Basis_eq_zero_of_ne ⟨r1, r2, rp⟩ (Or.inr (Or.inr h0)),
+              mul_zero, mul_zero]
+        rw [hcomp, hψ, mul_zero]
+      · rw [← Finsupp.sum_single f]
+        simp only [Finsupp.sum, Finset.sum_mul, map_sum]
+        refine Finset.sum_eq_zero fun r _ => ?_
+        rcases r with ⟨r1, r2, rp⟩
+        rw [single_mul_single]
+        split_ifs with h0
+        · subst h0; rw [ψ0_single, ψ0Basis_eq_zero_of_ne _ (Or.inr (Or.inr hu0)), mul_zero]
+        · exact map_zero ψ0
+    | cons _ _ => simp at hplen
+  · have h1 : (Finsupp.single ⟨u, v, p⟩ a : PathAlgebra ℚ (Fin 2)) ∈ lenGeIdeal ℚ (Fin 2) 1 := by
+      rw [mem_lenGeIdeal]
+      intro q hq
+      rw [Finsupp.single_apply]
+      split_ifs with heq
+      · subst heq; simp at hq; exact absurd hq hplen
+      · rfl
+    exact ψ0_eq_zero_of_lenGe3 (mul_mem_lenGe hf h1)
+
+private lemma ψ0_eq_zero_of_mem_I0 {f : PathAlgebra ℚ (Fin 2)} (hf : f ∈ I0) : ψ0 f = 0 := by
+  let J : TwoSidedIdeal (PathAlgebra ℚ (Fin 2)) :=
+    TwoSidedIdeal.mk' { g : PathAlgebra ℚ (Fin 2) | g ∈ lenGeIdeal ℚ (Fin 2) 2 ∧ ψ0 g = 0 }
+      ⟨TwoSidedIdeal.zero_mem _, map_zero ψ0⟩
+      (fun ⟨h1, h1'⟩ ⟨h2, h2'⟩ => ⟨TwoSidedIdeal.add_mem _ h1 h2, by rw [map_add, h1', h2', add_zero]⟩)
+      (fun ⟨h1, h1'⟩ => ⟨TwoSidedIdeal.neg_mem _ h1, by rw [map_neg, h1', neg_zero]⟩)
+      (fun {x y} ⟨hy, hy'⟩ => by
+        refine ⟨TwoSidedIdeal.mul_mem_left _ x y hy, ?_⟩
+        rw [← Finsupp.sum_single x]
+        simp only [Finsupp.sum, Finset.sum_mul, map_sum]
+        exact Finset.sum_eq_zero fun r _ => ψ0_mul_single_left r.2.2 (x r) hy hy')
+      (fun {x y} ⟨hx, hx'⟩ => by
+        refine ⟨TwoSidedIdeal.mul_mem_right _ x y hx, ?_⟩
+        rw [← Finsupp.sum_single y]
+        simp only [Finsupp.sum, Finset.mul_sum, map_sum]
+        exact Finset.sum_eq_zero fun r _ => ψ0_mul_single_right r.2.2 (y r) hx hx')
+  have hmemJ : ∀ g : PathAlgebra ℚ (Fin 2), g ∈ J ↔ g ∈ lenGeIdeal ℚ (Fin 2) 2 ∧ ψ0 g = 0 := fun g => by
+    change (g - 0 ∈ lenGeIdeal ℚ (Fin 2) 2 ∧ ψ0 (g - 0) = 0) ↔ _
+    simp
+  have hle : I0 ≤ J := by
+    rw [I0, TwoSidedIdeal.span_le]
+    intro r hr
+    rw [SetLike.mem_coe, hmemJ]
+    have hr2 : r ∈ lenGeIdeal ℚ (Fin 2) 2 := by
+      have hsub := I0_isAdmissible.choose_spec.2.2
+      rw [idealPow_eq_lenGe] at hsub
+      exact hsub (TwoSidedIdeal.subset_span hr)
+    refine ⟨hr2, ?_⟩
+    rcases hr with (((⟨p, hp, rfl⟩ | ⟨p, _, hne, rfl⟩) | hr_fin) | ⟨k, rfl⟩) | ⟨k, rfl⟩
+    · rw [ψ0_single, ψ0Basis_eq_zero_of_ne p (Or.inl (by omega)), mul_zero]
+    · rw [ψ0_single, ψ0Basis_eq_zero_of_ne p (Or.inr hne), mul_zero]
+    · simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hr_fin
+      rcases hr_fin with rfl | rfl | rfl | rfl | rfl
+      · rw [ψ0_single, ψ0Basis_yx, mul_zero]
+      · simp [map_sub, ψ0_single, ψ0Basis_yy, ψ0Basis_xy]
+      · simp [map_sub, ψ0_single, ψ0Basis_u, ψ0Basis_xy]
+      · simp [map_sub, ψ0_single, ψ0Basis_v, ψ0Basis_u]
+      · simp only [map_sub, ψ0_single, ψ0Basis_xx, ψ0Basis_u, ψ0Basis_v]
+        norm_num
+    · simp only [map_sub, ψ0_single, ψ0Basis_u, ψ0Basis_v]
+      ring
+    · simp only [map_sub, ψ0_single, ψ0Basis_v, ψ0Basis_u]
+      ring
+  exact ((hmemJ f).mp (hle hf)).2
+
+/-! ### Section 3: Explicit 4-dimensional coordinate model of `B0 = e0 * A0 * e0` -/
+
+private noncomputable abbrev A0 := QuotAlg I0
+private noncomputable def mk0 : PathAlgebra ℚ (Fin 2) →+* A0 := I0.ringCon.mk'
+private noncomputable def e0 : A0 := mk0 (Finsupp.single e0Path 1)
+
+private lemma e0_idem : e0 * e0 = e0 := by
+  change mk0 (Finsupp.single e0Path 1) * mk0 (Finsupp.single e0Path 1) = mk0 (Finsupp.single e0Path 1)
+  rw [← map_mul]
+  congr 1
+  rw [e0Path, single_mul_single, dif_pos rfl, mul_one]
+  rfl
+
+private noncomputable abbrev B0 := CornerAlg A0 e0 e0_idem
+
+private lemma mk0_mem_zero {f : PathAlgebra ℚ (Fin 2)} (hf : f ∈ I0) : mk0 f = 0 := by
+  change I0.ringCon.mk' f = I0.ringCon.mk' 0
+  exact Quotient.sound' ((TwoSidedIdeal.rel_iff I0 f 0).mpr (by simpa using hf))
+
+private lemma mk0_eq_iff {f g : PathAlgebra ℚ (Fin 2)} : mk0 f = mk0 g ↔ f - g ∈ I0 := by
+  change (I0.ringCon.mk' f = I0.ringCon.mk' g) ↔ f - g ∈ I0
+  exact (RingCon.eq I0.ringCon).trans (TwoSidedIdeal.rel_iff I0 f g)
+
+private def cval {A : Type} [Ring A] {e : A} {he : e * e = e} (x : CornerAlg A e he) : A :=
+  Subtype.val x
+
+private lemma cext {A : Type} [Ring A] {e : A} {he : e * e = e} {x y : CornerAlg A e he}
+    (h : cval x = cval y) : x = y :=
+  Subtype.ext h
+
+private lemma corner_smul_val {A : Type} [Ring A] [Algebra ℚ A] {e : A} {he : e * e = e}
+    (k : ℚ) (x : CornerAlg A e he) : cval (k • x) = algebraMap ℚ A k * cval x := by
+  rw [Algebra.smul_def]
+  change e * algebraMap ℚ A k * cval x = algebraMap ℚ A k * cval x
+  have hx : e * cval x * e = cval x := x.2
+  have hxL : e * cval x = cval x := by
+    calc e * cval x = e * (e * cval x * e) := by rw [hx]
+      _ = (e * e) * cval x * e := by simp only [mul_assoc]
+      _ = cval x := by rw [he, hx]
+  calc e * algebraMap ℚ A k * cval x
+      = e * (algebraMap ℚ A k * cval x) := by rw [mul_assoc]
+    _ = e * (cval x * algebraMap ℚ A k) := by rw [Algebra.commutes]
+    _ = (e * cval x) * algebraMap ℚ A k := by rw [← mul_assoc]
+    _ = cval x * algebraMap ℚ A k := by rw [hxL]
+    _ = algebraMap ℚ A k * cval x := by rw [Algebra.commutes]
+
+private lemma mk_smul_eq_algMul {V : Type} [Fintype V] [DecidableEq V] [Quiver V]
+    (I : TwoSidedIdeal (PathAlgebra ℚ V)) (k : ℚ) (f : PathAlgebra ℚ V) :
+    I.ringCon.mk' (k • f) = algebraMap ℚ (QuotAlg I) k * I.ringCon.mk' f := by
+  rw [Algebra.smul_def, map_mul]
+  rfl
+
+private lemma mk0_smul (k : ℚ) (f : PathAlgebra ℚ (Fin 2)) :
+    mk0 (k • f) = algebraMap ℚ A0 k * mk0 f :=
+  mk_smul_eq_algMul I0 k f
+
+private lemma I0_le_lenGe2 : I0 ≤ lenGeIdeal ℚ (Fin 2) 2 := by
+  have h := I0_isAdmissible.choose_spec.2.2
+  rwa [idealPow_eq_lenGe] at h
+
+private noncomputable def c1A : A0 → ℚ :=
+  Quotient.lift (fun f : PathAlgebra ℚ (Fin 2) => f e0Path) (by
+    intro f g hrel
+    have hmem : f - g ∈ lenGeIdeal ℚ (Fin 2) 2 := I0_le_lenGe2 ((TwoSidedIdeal.rel_iff I0 f g).mp hrel)
+    have h0 := (mem_lenGeIdeal.mp hmem) e0Path (by decide)
+    simp only [Finsupp.sub_apply, sub_eq_zero] at h0
+    exact h0)
+
+private noncomputable def cxA : A0 → ℚ :=
+  Quotient.lift (fun f : PathAlgebra ℚ (Fin 2) => f xPath) (by
+    intro f g hrel
+    have hmem : f - g ∈ lenGeIdeal ℚ (Fin 2) 2 := I0_le_lenGe2 ((TwoSidedIdeal.rel_iff I0 f g).mp hrel)
+    have h0 := (mem_lenGeIdeal.mp hmem) xPath (by decide)
+    simp only [Finsupp.sub_apply, sub_eq_zero] at h0
+    exact h0)
+
+private noncomputable def cyA : A0 → ℚ :=
+  Quotient.lift (fun f : PathAlgebra ℚ (Fin 2) => f yPath) (by
+    intro f g hrel
+    have hmem : f - g ∈ lenGeIdeal ℚ (Fin 2) 2 := I0_le_lenGe2 ((TwoSidedIdeal.rel_iff I0 f g).mp hrel)
+    have h0 := (mem_lenGeIdeal.mp hmem) yPath (by decide)
+    simp only [Finsupp.sub_apply, sub_eq_zero] at h0
+    exact h0)
+
+private noncomputable def cωA : A0 → ℚ :=
+  Quotient.lift (fun f : PathAlgebra ℚ (Fin 2) => ψ0 f) (by
+    intro f g hrel
+    have h0 := ψ0_eq_zero_of_mem_I0 ((TwoSidedIdeal.rel_iff I0 f g).mp hrel)
+    rw [map_sub, sub_eq_zero] at h0
+    exact h0)
+
+private noncomputable def c1 (b : B0) : ℚ := c1A (cval b)
+private noncomputable def cx (b : B0) : ℚ := cxA (cval b)
+private noncomputable def cy (b : B0) : ℚ := cyA (cval b)
+private noncomputable def cω (b : B0) : ℚ := cωA (cval b)
+
+private lemma mk0_e0_mul_single (p : Q0Path) :
+    e0 * mk0 (Finsupp.single p 1) * e0 =
+      if p.1 = 0 ∧ p.2.1 = 0 then mk0 (Finsupp.single p 1) else 0 := by
+  rcases p with ⟨u, v, path⟩
+  change mk0 (Finsupp.single e0Path 1) * mk0 (Finsupp.single ⟨u, v, path⟩ 1) *
+      mk0 (Finsupp.single e0Path 1) = _
+  rw [← map_mul, ← map_mul]
+  rw [e0Path, single_mul_single]
+  by_cases hu : u = 0
+  · subst hu
+    rw [dif_pos rfl, one_mul, Quiver.Path.nil_comp, single_mul_single]
+    by_cases hv : v = 0
+    · subst hv
+      rw [dif_pos rfl, one_mul, Quiver.Path.comp_nil, if_pos ⟨rfl, rfl⟩]
+    · rw [dif_neg hv, if_neg (fun h => hv h.2), map_zero]
+  · rw [dif_neg (Ne.symm hu), zero_mul, map_zero, if_neg (fun h => hu h.1)]
+
+private noncomputable def X0 : B0 :=
+  ⟨mk0 (Finsupp.single xPath 1), by simpa [xPath] using mk0_e0_mul_single xPath⟩
+private noncomputable def Y0 : B0 :=
+  ⟨mk0 (Finsupp.single yPath 1), by simpa [yPath] using mk0_e0_mul_single yPath⟩
+private noncomputable def Ω0 : B0 :=
+  ⟨mk0 (Finsupp.single xyPath 1), by simpa [xyPath] using mk0_e0_mul_single xyPath⟩
+
+private lemma mk0_rel_yx : mk0 (Finsupp.single yxPath 1) = 0 :=
+  mk0_mem_zero (TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inr (by simp)))))
+
+private lemma mk0_rel_yy : mk0 (Finsupp.single yyPath 1) = cval Ω0 :=
+  mk0_eq_iff.mpr (TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inr (by simp)))))
+
+private lemma mk0_rel_u_v : ∀ k : Fin 7,
+    mk0 (Finsupp.single (uPath k) 1) = algebraMap ℚ A0 ((2 : ℚ) ^ k.1) * cval Ω0 ∧
+    mk0 (Finsupp.single (vPath k) 1) = algebraMap ℚ A0 ((2 : ℚ) ^ k.1) * cval Ω0 := by
+  suffices h : ∀ n (hn : n < 7),
+      mk0 (Finsupp.single (uPath ⟨n, hn⟩) 1) = algebraMap ℚ A0 ((2 : ℚ) ^ n) * cval Ω0 ∧
+      mk0 (Finsupp.single (vPath ⟨n, hn⟩) 1) = algebraMap ℚ A0 ((2 : ℚ) ^ n) * cval Ω0 by
+    intro ⟨n, hn⟩; exact h n hn
+  intro n
   induction n with
   | zero =>
-    ext y
-    exact ⟨fun _ => TwoSidedIdeal.mem_top _, fun _ => by
-      obtain ⟨r, rfl⟩ := hf y
-      exact ⟨r, TwoSidedIdeal.mem_top _, rfl⟩⟩
+    intro _
+    have hu0 : mk0 (Finsupp.single (uPath 0) 1) = cval Ω0 :=
+      mk0_eq_iff.mpr (TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inr (by simp)))))
+    have hv0 : mk0 (Finsupp.single (vPath 0) 1) = mk0 (Finsupp.single (uPath 0) 1) :=
+      mk0_eq_iff.mpr (TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inr (by simp)))))
+    exact ⟨by rw [pow_zero, map_one, one_mul]; exact hu0,
+      by rw [pow_zero, map_one, one_mul]; exact hv0.trans hu0⟩
   | succ n ih =>
-    simp only [ringIdealPower, image_span f hf]
-    apply congrArg (fun T : Set S => SetLike.coe (TwoSidedIdeal.span T))
-    ext z
-    constructor
-    · rintro ⟨_, ⟨x, hx, y, hy, rfl⟩, rfl⟩
-      have hx' : f x ∈ (D : Set S) := by rw [← hD]; exact Set.mem_image_of_mem f hx
-      have hy' : f y ∈ (ringIdealPower D n : Set S) := by rw [← ih]; exact Set.mem_image_of_mem f hy
-      exact ⟨f x, hx', f y, hy', map_mul f x y⟩
-    · rintro ⟨a, ha, b, hb, rfl⟩
-      change a ∈ (D : Set S) at ha
-      change b ∈ (ringIdealPower D n : Set S) at hb
-      rw [← hD] at ha
-      rw [← ih] at hb
-      obtain ⟨x, hx, rfl⟩ := ha
-      obtain ⟨y, hy, rfl⟩ := hb
-      exact ⟨x*y, ⟨x,hx,y,hy,rfl⟩, map_mul f x y⟩
-
-noncomputable def intrinsicIdeal (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) : TwoSidedIdeal (QuotAlg I) := TwoSidedIdeal.ker (quotientVertex I hI)
-
-lemma intrinsicIdeal_mem (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) (x : QuotAlg I) :
-    x ∈ intrinsicIdeal I hI ↔ IsNilpotent x := by
-  exact (TwoSidedIdeal.mem_ker _).trans (quotient_vertex_zero_iff_nilpotent I hI x)
-
-lemma intrinsicIdeal_power_image (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) (n : ℕ) :
-    I.ringCon.mk' '' (idealPow (arrowIdeal K V) n : Set _) =
-      (ringIdealPower (intrinsicIdeal I hI) n : Set _) := by
-  rw [pathPower_eq_ringPower]
-  apply image_ringIdealPower _ I.ringCon.mk'_surjective
-  ext r
-  exact (nilpotent_iff_arrow_image I hI r).symm.trans (intrinsicIdeal_mem I hI r).symm
-
-omit [Fintype V] [DecidableEq V] in
-private lemma high_two_iff_same_arrows (r s : PathAlgebra K V) (hr : High 1 r) (hs : High 1 s) :
-    High 2 (r - s) ↔ ∀ u v (a : u ⟶ v),
-      r ⟨u,v,a.toPath⟩ = s ⟨u,v,a.toPath⟩ := by
-  constructor
-  · intro h u v a
-    exact sub_eq_zero.mp (h ⟨u,v,a.toPath⟩ (by simp [len]))
-  · intro h p hl
-    rcases p with ⟨u,v,p⟩
-    cases p with
-    | nil => exact sub_eq_zero.mpr ((hr (vertex u) Nat.zero_lt_one).trans (hs (vertex u) Nat.zero_lt_one).symm)
-    | cons p a =>
-      cases p with
-      | nil => exact sub_eq_zero.mpr (h _ _ a)
-      | cons p b => simp [len] at hl
-
-/-- In any admissible presentation the elementary arrow coefficients are
-exactly the surviving coordinates mod the intrinsic radical square. -/
-lemma same_arrows_iff_mod_radical_square (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) (r s : PathAlgebra K V) (hr : High 1 r) (hs : High 1 s) :
-    (∀ u v (a : u ⟶ v), r ⟨u,v,a.toPath⟩ = s ⟨u,v,a.toPath⟩) ↔
-    I.ringCon.mk' r - I.ringCon.mk' s ∈ ringIdealPower (intrinsicIdeal I hI) 2 := by
-  rw [← map_sub, ← high_two_iff_same_arrows r s hr hs]
-  change High 2 (r-s) ↔ I.ringCon.mk' (r-s) ∈
-    (ringIdealPower (intrinsicIdeal I hI) 2 : Set _)
-  rw [← intrinsicIdeal_power_image I hI]
-  constructor
-  · intro h
-    exact ⟨r-s,(idealPow_eq_high 2 _).2 h,rfl⟩
-  · rintro ⟨t, ht, he⟩
-    obtain ⟨m, hm, hlow, hhigh⟩ := hI
-    have hdiff : (r-s)-t ∈ I := by
-      rw [← mk_eq_zero_iff, map_sub, he, sub_self]
-    have ht₂ := high_idealPow 2 t ht
-    have hdiff₂ := high_idealPow 2 _ (hhigh hdiff)
-    simpa only [sub_add_cancel] using high_add hdiff₂ ht₂
-
-/-- The product of two incident elementary arrows is the corresponding
-degree-two path in every admissible quotient. -/
-lemma quotient_product_of_arrows (I : TwoSidedIdeal (PathAlgebra K V))
-    (u v w : V) (a : u ⟶ v) (b : v ⟶ w) :
-    I.ringCon.mk' (Finsupp.single ⟨u,v,a.toPath⟩ 1) *
-      I.ringCon.mk' (Finsupp.single ⟨v,w,b.toPath⟩ 1) =
-    I.ringCon.mk' (Finsupp.single ⟨u,w,a.toPath.comp b.toPath⟩ 1) := by
-  rw [← map_mul, single_mul_single, one_mul]
-
-lemma equiv_maps_intrinsicPowers
-    {W : Type} [Fintype W] [DecidableEq W] [Quiver W]
-    (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I)
-    (J : TwoSidedIdeal (PathAlgebra K W)) (hJ : IsAdmissible J)
-    (e : QuotAlg I ≃+* QuotAlg J) (n : ℕ) :
-    e '' (ringIdealPower (intrinsicIdeal I hI) n : Set _) =
-      (ringIdealPower (intrinsicIdeal J hJ) n : Set _) := by
-  apply image_ringIdealPower e.toRingHom e.surjective
-  ext x
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    obtain ⟨m, hm⟩ := (intrinsicIdeal_mem I hI a).1 ha
-    apply (intrinsicIdeal_mem J hJ (e a)).2
-    exact ⟨m, by rw [← map_pow, hm, map_zero]⟩
-  · intro hx
-    obtain ⟨m, hm⟩ := (intrinsicIdeal_mem J hJ x).1 hx
-    have ha : IsNilpotent (e.symm x) := ⟨m, by rw [← map_pow, hm, map_zero]⟩
-    exact ⟨e.symm x, (intrinsicIdeal_mem I hI _).2 ha, e.apply_symm_apply x⟩
-
-noncomputable def vertexElem (u : V) : PathAlgebra K V := Finsupp.single (vertex u) 1
-
-private lemma vertexElem_mul (u v : V) :
-    vertexElem (K := K) u * vertexElem v = if u = v then vertexElem u else 0 := by
-  unfold vertexElem vertex
-  by_cases h : u = v
-  · subst v
-    rw [single_mul_single, one_mul, if_pos rfl, Quiver.Path.comp_nil]
-  · rw [single_mul_single_mismatch _ _ _ _ _ _ _ _ h, if_neg h]
-
-private lemma vertex_sum_idempotent (S : Finset V) :
-    (∑ u ∈ S, vertexElem (K := K) u) * (∑ u ∈ S, vertexElem u) =
-      (∑ u ∈ S, vertexElem u) := by
-  classical
-  rw [Finset.sum_mul]
-  apply Finset.sum_congr rfl
-  intro u hu
-  rw [Finset.mul_sum]
-  simp [vertexElem_mul, hu]
-
-/-- A nonempty set of vertices yields a basic corner idempotent in any
-admissible quotient, using the original `IsBasicIdempotent` definition. -/
-lemma vertex_sum_basic (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I)
-    (S : Finset V) (hS : S.Nonempty) :
-    IsBasicIdempotent (QuotAlg I) (I.ringCon.mk' (∑ u ∈ S, vertexElem u)) := by
-  apply basic_of_commutative_nil_quotient (quotientVertex I hI)
-    (fun r => (quotient_vertex_zero_iff_nilpotent I hI r).1)
-  · rw [← map_mul, vertex_sum_idempotent]
-  · intro h
-    obtain ⟨u, hu⟩ := hS
-    have hzero := congrArg (fun r => quotientVertex I hI r u) h
-    change (∑ v ∈ S, vertexElem (K := K) v) (vertex u) = _ at hzero
-    rw [map_zero] at hzero
-    simpa [vertexElem, Finsupp.finsetSum_apply, single_nil_coe, hu] using hzero
-
-/-- An elementary arrow represented as a tagged path. -/
-def arrowEmbed (u v : V) : (u ⟶ v) ↪ P V where
-  toFun a := ⟨u,v,a.toPath⟩
-  inj' := by
-    intro a b h
-    have h' : a.toPath = b.toPath := by simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using h
-    exact (Quiver.Path.hom_heq_of_cons_eq_cons h').eq
-
-private lemma length_one_mem_range (u v : V) (p : P V)
-    (hp : len p = 1) (hu : p.1 = u) (hv : p.2.1 = v) :
-    p ∈ Set.range (arrowEmbed u v) := by
-  rcases p with ⟨a,b,p⟩
-  change a = u at hu
-  change b = v at hv
-  subst a; subst b
-  change p.length = 0 + 1 at hp
-  obtain ⟨c,f,q,hq,rfl⟩ := Quiver.Path.eq_toPath_comp_of_length_eq_succ p hp
-  obtain rfl := Quiver.Path.eq_of_length_zero q hq
-  rw [Quiver.Path.eq_nil_of_length_zero q hq, Quiver.Path.comp_nil]
-  exact ⟨f,rfl⟩
-
-private lemma cut_one_support (u v : V) (r : PathAlgebra K V) :
-    ↑(cut 1 u v r).support ⊆ Set.range (arrowEmbed u v) := by
-  classical
-  intro p hp
-  have hn : cut 1 u v r p ≠ 0 := Finsupp.mem_support_iff.mp hp
-  change r.filter (fun p => len p = 1 ∧ p.1 = u ∧ p.2.1 = v) p ≠ 0 at hn
-  rw [Finsupp.filter_apply] at hn
-  split_ifs at hn with h
-  · exact length_one_mem_range u v p h.1 h.2.1 h.2.2
-  · contradiction
-
-private lemma arrow_high (u v : V) (r : (u ⟶ v) →₀ K) :
-    High 1 (Finsupp.embDomain (arrowEmbed u v) r) := by
-  intro p hp
-  refine Finsupp.embDomain_of_notMem_range _ _ _ ?_
-  rintro ⟨a,rfl⟩
-  change 1 < 1 at hp
-  omega
-
-noncomputable def quotientVertexElem (I : TwoSidedIdeal (PathAlgebra K V)) (u : V) :
-    QuotAlg I := I.ringCon.mk' (vertexElem u)
-
-private lemma cut_eval_true (d : ℕ) (u v : V) (r : PathAlgebra K V) (p : P V)
-    (h : len p = d ∧ p.1 = u ∧ p.2.1 = v) :
-    cut d u v r p = r p := by
-  classical
-  change r.filter (fun p => len p = d ∧ p.1 = u ∧ p.2.1 = v) p = r p
-  rw [Finsupp.filter_apply, if_pos h]
-
-private lemma arrow_coeff_vertex_product (u v a b : V) (f : a ⟶ b)
-    (r : PathAlgebra K V) (hr : High 1 r) :
-    (vertexElem (K := K) u * r * vertexElem v : PathAlgebra K V) ⟨a,b,f.toPath⟩ =
-      cut 1 u v r ⟨a,b,f.toPath⟩ := by
-  classical
-  let p : P V := ⟨a,b,f.toPath⟩
-  have hp : len p = 1 ∧ p.1 = a ∧ p.2.1 = b := ⟨rfl,rfl,rfl⟩
-  have hL := left_single 1 a b u u Quiver.Path.nil (1 : K) r hr
-  have hR := right_single 1 a b v v Quiver.Path.nil (vertexElem u * r) (1 : K) hL.1
-  have h1 : cut 1 a b (vertexElem u * r) =
-      (if u = a then cut 1 a b r else 0) := by
-    simpa [vertexElem, vertex] using hL.2
-  have h2 : cut 1 a b (vertexElem u * r * vertexElem v) =
-      (if v = b then cut 1 a b (vertexElem u * r) else 0) := by
-    simpa [vertexElem, vertex] using hR.2
-  have hcut := cut_eval_true 1 a b (vertexElem u * r * vertexElem v) p hp
-  rw [h2, h1] at hcut
-  change (vertexElem (K := K) u * r * vertexElem v : PathAlgebra K V) p = cut 1 u v r p
-  rw [← hcut]
-  by_cases hu : u = a <;> by_cases hv : v = b
-  · subst u
-    subst v
-    simp
-  · rw [if_neg hv]
-    change 0 = r.filter (fun p => len p = 1 ∧ p.1 = u ∧ p.2.1 = v) p
-    rw [Finsupp.filter_apply, if_neg (fun h => hv h.2.2.symm)]
-  · rw [if_pos hv, if_neg hu]
-    change 0 = r.filter (fun p => len p = 1 ∧ p.1 = u ∧ p.2.1 = v) p
-    rw [Finsupp.filter_apply, if_neg (fun h => hu h.2.1.symm)]
-  · rw [if_neg hv]
-    change 0 = r.filter (fun p => len p = 1 ∧ p.1 = u ∧ p.2.1 = v) p
-    rw [Finsupp.filter_apply, if_neg (fun h => hu h.2.1.symm)]
-
-/-- Every vertex cut of a radical element has a unique arrow representative
-modulo the intrinsic radical square. The coefficients are finitely supported. -/
-lemma intrinsic_arrow_cut_existsUnique
-    (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I)
-    (u v : V) (x : QuotAlg I) (hx : x ∈ intrinsicIdeal I hI) :
-    ∃! z : (u ⟶ v) →₀ K,
-      quotientVertexElem I u * x * quotientVertexElem I v -
-        I.ringCon.mk' (Finsupp.embDomain (arrowEmbed u v) z) ∈
-          ringIdealPower (intrinsicIdeal I hI) 2 := by
-  classical
-  have hi := (nilpotent_iff_arrow_image I hI x).1 ((intrinsicIdeal_mem I hI x).1 hx)
-  obtain ⟨r,hr,rfl⟩ := hi
-  have hr1 := high_arrow r hr
-  let a := vertexElem u * r * vertexElem v
-  have ha : High 1 a :=
-    (right_single 1 u v v v Quiver.Path.nil _ (1 : K)
-      (left_single 1 u v u u Quiver.Path.nil (1 : K) r hr1).1).1
-  let q := cut 1 u v r
-  let z := Finsupp.comapDomain (arrowEmbed u v) q (arrowEmbed u v).injective.injOn
-  have hz : Finsupp.embDomain (arrowEmbed u v) z = q :=
-    Finsupp.embDomain_comapDomain (cut_one_support u v r)
-  have char (y : (u ⟶ v) →₀ K) :
-      quotientVertexElem I u * (I.ringCon.mk' r) * quotientVertexElem I v -
-        I.ringCon.mk' (Finsupp.embDomain (arrowEmbed u v) y) ∈
-          ringIdealPower (intrinsicIdeal I hI) 2 ↔
-      ∀ i j (f : i ⟶ j), a ⟨i,j,f.toPath⟩ =
-        (Finsupp.embDomain (arrowEmbed u v) y) ⟨i,j,f.toPath⟩ := by
-    have h := same_arrows_iff_mod_radical_square I hI a
-      (Finsupp.embDomain (arrowEmbed u v) y) ha (arrow_high u v y)
-    simpa only [quotientVertexElem, a, map_mul] using h.symm
-  refine ⟨z, (char z).2 ?_, ?_⟩
-  · intro i j f
-    rw [hz]
-    exact arrow_coeff_vertex_product u v i j f r hr1
-  · intro y hy
-    have h := (char y).1 hy
-    ext f
-    have hyy := h u v f
-    have hf := arrow_coeff_vertex_product u v u v f r hr1
-    have hqy : (Finsupp.embDomain (arrowEmbed u v) y) (arrowEmbed u v f) =
-        (Finsupp.embDomain (arrowEmbed u v) z) (arrowEmbed u v f) := by
-      rw [hz]
-      exact hyy.symm.trans hf
-    simpa only [Finsupp.embDomain_apply_self] using hqy
-
-section Diagonal
-noncomputable section
-local instance classicalEqDiag (α : Type) : DecidableEq α := Classical.decEq α
-variable {k U T : Type} [Field k] [Fintype U] [Fintype T]
-
-noncomputable def coord {U : Type} (i : U) : U → k := by
-  classical exact Pi.single i 1
-
-private lemma coord_apply {U : Type} (i j : U) :
-    coord (k := k) i j = (if j = i then 1 else 0) := by
-  classical
-  simp [coord, Pi.single_apply]
-
-private lemma coord_idempotent {U : Type} (i : U) :
-    coord (k := k) i * coord i = coord i := by
-  classical
-  funext j
-  change coord (k := k) i j * coord (k := k) i j = coord (k := k) i j
-  by_cases h : j = i <;> simp [coord_apply, h]
-
-private lemma coord_orthogonal {U : Type} (i j : U) (h : i ≠ j) :
-    coord (k := k) i * coord j = 0 := by
-  classical
-  funext w
-  change coord (k := k) i w * coord (k := k) j w = (0 : k)
-  by_cases hk : w = i
-  · subst w
-    simp [coord_apply, h]
-  · simp [coord_apply,hk]
-
-private lemma sum_coord : ∑ i : U, coord (k := k) i = 1 := by
-  classical
-  funext i
-  rw [Finset.sum_apply]
-  simp [coord_apply, eq_comm]
-
-private lemma choose_coord (e : (U → k) ≃+* (T → k)) (w : T) :
-    ∃! v : U, e (coord v) w ≠ 0 := by
-  classical
-  have hs : ∑ v : U, e (coord v) w = 1 := by
-    have h := congrFun (congrArg e (sum_coord (k := k) (U := U))) w
-    simpa only [map_sum, map_one, Finset.sum_apply, Pi.one_apply] using h
-  have hz : ∃ v : U, e (coord v) w ≠ 0 := by
-    by_contra! h
-    simp [h] at hs
-  obtain ⟨v, hv⟩ := hz
-  refine ⟨v,hv,?_⟩
-  intro v' hv'
-  by_contra h
-  have he := congrFun (congrArg e (coord_orthogonal (k := k) _ _ h)) w
-  simp only [map_mul, map_zero, Pi.mul_apply, Pi.zero_apply] at he
-  exact (mul_ne_zero hv' hv) he
-
-private lemma chosen_target_coord (e : (U → k) ≃+* (T → k)) (v : U) (w : T)
-    (h : e (coord v) w ≠ 0) : e (coord v) w = 1 := by
-  have hs := congrFun (congrArg e (coord_idempotent (k := k) v)) w
-  simp only [map_mul, Pi.mul_apply] at hs
-  exact mul_left_cancel₀ h (by simpa only [mul_one] using hs)
-
-private lemma choose_inverse_nonzero (e : (U → k) ≃+* (T → k)) (v : U) (w : T)
-    (h : e (coord v) w ≠ 0) : e.symm (coord w) v ≠ 0 := by
-  classical
-  intro hz
-  have heq : coord v * e.symm (coord w) = 0 := by
-    funext i
-    change coord v i * e.symm (coord w) i = 0
-    by_cases hi : i = v
-    · subst i; simp [coord_apply, hz]
-    · simp [coord_apply, hi]
-  have hh := congrFun (congrArg e heq) w
-  simp only [map_mul, map_zero, RingEquiv.apply_symm_apply, Pi.mul_apply, Pi.zero_apply,
-    coord_apply, if_true, mul_one] at hh
-  exact h hh
-
-private lemma diagonal_vertices (e : (U → k) ≃+* (T → k)) :
-    ∃ p : T ≃ U, ∀ w v, e (coord v) w = if p w = v then 1 else 0 := by
-  classical
-  have hf' (w : T) : ∃ v, (e (coord v) w ≠ 0) ∧
-      ∀ y, e (coord y) w ≠ 0 → y = v := choose_coord e w
-  have hg' (v : U) : ∃ w, (e.symm (coord w) v ≠ 0) ∧
-      ∀ y, e.symm (coord y) v ≠ 0 → y = w := choose_coord e.symm v
-  choose f hf hu using hf'
-  choose g hg hv using hg' 
-  refine ⟨⟨f,g,?_,?_⟩, ?_⟩
-  · intro w
-    exact (hv (f w) w (choose_inverse_nonzero e (f w) w (hf w))).symm
-  · intro v
-    exact (hu (g v) v (choose_inverse_nonzero e.symm (g v) v (hg v))).symm
-  · intro w v
-    change e (coord v) w = if f w = v then 1 else 0
-    by_cases h : f w = v
-    · rw [if_pos h]
-      exact chosen_target_coord e v w (h ▸ hf w)
-    · rw [if_neg h]
-      by_contra h'
-      exact h (hu w v h').symm
-
-
-end
-end Diagonal
-
-/-- Two indexed systems of orthogonal idempotents congruent term-by-term
-modulo a nil ideal are simultaneously conjugate. Only one system needs
-to be assumed complete. -/
-private lemma nil_ideal_conjugacy {R V : Type*} [Ring R] [Fintype V]
-    (I : TwoSidedIdeal R) (hnil : ∀ x ∈ I, IsNilpotent x)
-    (e f : V → R)
-    (he : ∀ i, e i * e i = e i) (hf : ∀ i, f i * f i = f i)
-    (hoe : ∀ i j, i ≠ j → e i * e j = 0)
-    (hof : ∀ i j, i ≠ j → f i * f j = 0)
-    (hcomplete : ∑ i, e i = 1)
-    (hmod : ∀ i, f i - e i ∈ I) :
-    ∃ u : Rˣ, ((u : R) - 1) ∈ I ∧ ∀ i, f i = (u : R) * e i * (↑u⁻¹ : R) := by
-  classical
-  let a := ∑ i, f i * e i
-  have ha : a - 1 ∈ I := by
-    have heq : a - 1 = ∑ i, (f i - e i) * e i := by
-      simp only [sub_mul, he, Finset.sum_sub_distrib, hcomplete, a]
-    rw [heq]
-    exact sum_mem fun i _ => I.mul_mem_right _ (e i) (hmod i)
-  have hu : IsUnit a := by
-    have := (hnil _ ha).isUnit_one_add
-    simpa using this
-  obtain ⟨u, hu⟩ := hu
-  refine ⟨u, hu.symm ▸ ha, fun i => ?_⟩
-  have h₁ : f i * a = f i * e i := by
-    simp only [a, Finset.mul_sum, ← mul_assoc]
-    rw [Finset.sum_eq_single i]
-    · rw [hf]
-    · intro j hj hij
-      rw [hof i j hij.symm, zero_mul]
-    · simp
-  have h₂ : a * e i = f i * e i := by
-    simp only [a, Finset.sum_mul, mul_assoc]
-    rw [Finset.sum_eq_single i]
-    · rw [he]
-    · intro j hj hij
-      rw [hoe j i hij, mul_zero]
-    · simp
-  calc
-    f i = (f i * (u : R)) * (↑u⁻¹ : R) := by simp [mul_assoc]
-    _ = ((u : R) * e i) * (↑u⁻¹ : R) := by rw [hu, h₁, h₂]
-
-
-private lemma nilpotent_ringEquiv {R S : Type*} [Ring R] [Ring S]
-    (e : R ≃+* S) (r : R) : IsNilpotent (e r) ↔ IsNilpotent r := by
-  constructor
-  · rintro ⟨n,h⟩
-    exact ⟨n, e.injective (by rw [map_pow, h, map_zero])⟩
-  · rintro ⟨n,h⟩
-    exact ⟨n, by rw [← map_pow, h, map_zero]⟩
-
-/-- An arbitrary ring equivalence of two admissible quotients induces an
-equivalence of their split diagonal quotients. -/
-lemma intrinsicDiagonalEquiv
-    {W : Type} [Fintype W] [DecidableEq W] [Quiver W]
-    (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I)
-    (J : TwoSidedIdeal (PathAlgebra K W)) (hJ : IsAdmissible J)
-    (e : QuotAlg I ≃+* QuotAlg J) :
-    ∃ d : (V → K) ≃+* (W → K), ∀ x, d (quotientVertex I hI x) = quotientVertex J hJ (e x) := by
-  let φ := quotientVertex I hI
-  let ψ := (quotientVertex J hJ).comp e.toRingHom
-  have hk : RingCon.ker φ = RingCon.ker ψ := by
-    ext x y
-    change φ x = φ y ↔ ψ x = ψ y
-    have hφ : φ x = φ y ↔ φ (x-y) = 0 := by rw [map_sub, sub_eq_zero]
-    have hψ : ψ x = ψ y ↔ ψ (x-y) = 0 := by rw [map_sub, sub_eq_zero]
-    rw [hφ,hψ]
-    change quotientVertex I hI (x-y) = 0 ↔ quotientVertex J hJ (e (x-y)) = 0
-    rw [quotient_vertex_zero_iff_nilpotent I hI, quotient_vertex_zero_iff_nilpotent J hJ,
-      nilpotent_ringEquiv]
-  let Q := RingCon.quotientKerEquivOfSurjective φ (quotientVertex_surj I hI)
-  let m := (RingCon.ker φ).lift ψ hk.le
-  let F := RingEquiv.ofBijective m (RingCon.lift_bijective_iff.mpr
-    ⟨hk, (quotientVertex_surj J hJ).comp e.surjective⟩)
-  refine ⟨Q.symm.trans F, fun x => ?_⟩
-  have hx : φ x = Q ((RingCon.ker φ).mk' x) := rfl
-  change F (Q.symm (φ x)) = ψ x
-  rw [hx, RingEquiv.symm_apply_apply]
-  rfl
-
-private lemma quotientVertexElem_mul (I : TwoSidedIdeal (PathAlgebra K V)) (u v : V) :
-    quotientVertexElem I u * quotientVertexElem I v =
-      if u = v then quotientVertexElem I u else 0 := by
-  classical
-  rw [quotientVertexElem, quotientVertexElem, ← map_mul, vertexElem_mul]
-  split_ifs <;> simp [quotientVertexElem]
-
-private lemma quotientVertexElem_sum (I : TwoSidedIdeal (PathAlgebra K V)) :
-    ∑ u : V, quotientVertexElem I u = 1 := by
-  classical
-  change ∑ u : V, I.ringCon.mk' (vertexElem u) = 1
-  rw [← map_sum]
-  exact map_one I.ringCon.mk'
-
-private lemma quotientVertex_quotientVertexElem (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) (u : V) :
-    quotientVertex I hI (quotientVertexElem I u) = coord u := by
-  classical
-  funext v
-  change Finsupp.single (vertex u) (1 : K) (vertex v) = coord u v
-  rw [single_nil_coe, coord_apply]
-  by_cases h : u = v
-  · subst v
-    simp
-  · simp [h,Ne.symm h]
-
-/-- Any quotient-algebra isomorphism identifies the standard vertex
-idempotents up to a single inner conjugation and a permutation. -/
-lemma quotientVertexElem_match
-    {W : Type} [Fintype W] [DecidableEq W] [Quiver W]
-    (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I)
-    (J : TwoSidedIdeal (PathAlgebra K W)) (hJ : IsAdmissible J)
-    (E : QuotAlg I ≃+* QuotAlg J) :
-    ∃ (σ : V ≃ W) (u : (QuotAlg J)ˣ), ∀ i,
-      E (quotientVertexElem I i) =
-        (u : QuotAlg J) * quotientVertexElem J (σ i) * (↑u⁻¹ : QuotAlg J) := by
-  classical
-  obtain ⟨D,hD⟩ := intrinsicDiagonalEquiv I hI J hJ E
-  obtain ⟨p,hp⟩ := diagonal_vertices D
-  let e : V → QuotAlg J := fun i => quotientVertexElem J (p.symm i)
-  let f : V → QuotAlg J := fun i => E (quotientVertexElem I i)
-  have he (i : V) : e i * e i = e i := by simp [e, quotientVertexElem_mul]
-  have hf (i : V) : f i * f i = f i := by simp [f, ← map_mul, quotientVertexElem_mul]
-  have hoe (i j : V) (h : i ≠ j) : e i * e j = 0 := by
-    simp [e, quotientVertexElem_mul, h]
-  have hof (i j : V) (h : i ≠ j) : f i * f j = 0 := by
-    simp [f, ← map_mul, quotientVertexElem_mul, h]
-  have hsum : ∑ i, e i = 1 := by
-    dsimp only [e]
-    rw [Equiv.sum_comp p.symm, quotientVertexElem_sum]
-  have hmod (i : V) : f i - e i ∈ intrinsicIdeal J hJ := by
-    change f i - e i ∈ TwoSidedIdeal.ker (quotientVertex J hJ)
-    rw [TwoSidedIdeal.mem_ker, map_sub, sub_eq_zero]
-    change quotientVertex J hJ (E (quotientVertexElem I i)) =
-      quotientVertex J hJ (quotientVertexElem J (p.symm i))
-    rw [← hD, quotientVertex_quotientVertexElem, quotientVertex_quotientVertexElem]
-    funext j
-    rw [hp, coord_apply]
-    by_cases he : p j = i
-    · have he' : j = p.symm i := p.injective (he.trans (p.apply_symm_apply i).symm)
-      simp [he,he']
-    · have he' : j ≠ p.symm i := fun hh => he (by rw [hh, p.apply_symm_apply])
-      simp [he,he']
-  obtain ⟨u,hu,hu'⟩ := nil_ideal_conjugacy (intrinsicIdeal J hJ)
-    (fun x hx => (intrinsicIdeal_mem J hJ x).1 hx) e f he hf hoe hof hsum hmod
-  exact ⟨p.symm,u,hu'⟩
-
-/-- The concrete layered quiver has eight middle vertices. Edges are
-exactly the adjacent-layer pairs, with one edge per pair. -/
-abbrev BranchV := Option (Option (Fin 8))
-
-def source : BranchV := none
-def sink : BranchV := some none
-def middle (i : Fin 8) : BranchV := some (some i)
-
-def height : BranchV → ℕ
-  | none => 0
-  | some none => 2
-  | some (some _) => 1
-
-local instance : Quiver BranchV := ⟨fun u v => PLift (height v = height u + 1)⟩
-
-lemma path_length_height {u v : BranchV} (p : Quiver.Path u v) :
-    p.length + height u = height v := by
-  induction p with
-  | nil => simp
-  | cons p e ih =>
-    rw [Quiver.Path.length_cons]
-    have he := e.down
-    omega
-
-private lemma height_le_two (v : BranchV) : height v ≤ 2 := by
-  rcases v with _ | (_ | _) <;> simp [height]
-
-def branchPath (i : Fin 8) : Quiver.Path source sink :=
-  (Quiver.Hom.toPath (PLift.up (show height (middle i) = height source + 1 from rfl) :
-      source ⟶ middle i)).cons
-    (PLift.up (show height sink = height (middle i) + 1 from rfl) : middle i ⟶ sink)
-
-private lemma branchPath_injective : Function.Injective branchPath := by
-  intro i j h
-  unfold branchPath at h
-  rw [Quiver.Path.cons.injEq] at h
-  exact Option.some.inj (Option.some.inj h.1)
-
-def branchEmbed : Fin 8 ↪ P BranchV where
-  toFun i := ⟨source,sink,branchPath i⟩
-  inj' := by
-    intro i j h
-    exact branchPath_injective (by injection h with _ h; injection h)
-
-def rows : Fin 6 → Fin 8 → ℚ :=
-  ![![-1,-1,1,0,0,0,0,0],
-    ![-1,-1,0,1,-1,-1,-1,-1],
-    ![0,-1,0,0,1,0,0,0],
-    ![0,-1,0,0,0,1,0,0],
-    ![0,-1,0,0,0,0,1,0],
-    ![0,-1,0,0,0,0,0,1]]
-
-noncomputable def sourceRel (i : Fin 6) : PathAlgebra ℚ BranchV :=
-  Finsupp.embDomain branchEmbed (Finsupp.equivFunOnFinite.symm (rows i))
-
-noncomputable def sourceIdeal : TwoSidedIdeal (PathAlgebra ℚ BranchV) :=
-  TwoSidedIdeal.span (Set.range sourceRel)
-
-private lemma sourceRel_high (i : Fin 6) : High 2 (sourceRel i) := by
-  classical
-  intro p hp
-  by_cases h : p ∈ Set.range branchEmbed
-  · obtain ⟨j, rfl⟩ := h
-    change 2 < 2 at hp
-    omega
-  · change ¬ ∃ a, branchEmbed a = p at h
-    rw [sourceRel, Finsupp.embDomain_apply, dif_neg h] <;> simp
-
-lemma sourceIdeal_admissible : IsAdmissible sourceIdeal := by
-  refine ⟨3,by decide, ?_, ?_⟩
-  · intro r hr
-    have hf := high_idealPow 3 r hr
-    have hz : r = 0 := by
-      ext p
-      rcases p with ⟨u,v,p⟩
-      have hp := path_length_height p
-      have hv := height_le_two v
-      exact hf _ (by change p.length < 3; omega)
-    rw [hz]
-    exact sourceIdeal.zero_mem
-  · apply TwoSidedIdeal.span_le.mpr
-    rintro _ ⟨i,rfl⟩
-    exact (idealPow_eq_high 2 _).2 (sourceRel_high i)
-
-lemma sourceIdeal_signedUnit : HasCoeffIn01Neg1 sourceIdeal := by
-  classical
-  refine ⟨Set.range sourceRel, rfl, ?_⟩
-  rintro _ ⟨i,rfl⟩ p
-  by_cases h : p ∈ Set.range branchEmbed
-  · obtain ⟨j,rfl⟩ := h
-    rw [sourceRel, Finsupp.embDomain_apply_self]
-    change rows i j ∈ ({-1, 0, 1} : Set ℚ)
-    fin_cases i <;> fin_cases j <;> norm_num [rows, Fin.reduceFinMk]
-  · change ¬ ∃ a, branchEmbed a = p at h
-    rw [sourceRel, Finsupp.embDomain_apply, dif_neg h] <;> simp
-
-def retained : Finset BranchV :=
-  insert source (insert sink (Finset.univ.image (fun i : Fin 4 => middle (Fin.castLE (by decide) i))))
-
-noncomputable def cornerIdempotent : QuotAlg sourceIdeal :=
-  sourceIdeal.ringCon.mk' (∑ u ∈ retained, vertexElem u)
-
-lemma concrete_corner_basic : IsBasicIdempotent (QuotAlg sourceIdeal) cornerIdempotent :=
-  vertex_sum_basic sourceIdeal sourceIdeal_admissible retained ⟨source, Finset.mem_insert_self _ _⟩
-
-noncomputable def branchBasis (i : Fin 8) : PathAlgebra ℚ BranchV :=
-  Finsupp.single (branchEmbed i) 1
-
-private lemma sourceRel_eq_sum (i : Fin 6) :
-    sourceRel i = ∑ j : Fin 8, rows i j • branchBasis j := by
-  classical
-  ext p
-  by_cases h : p ∈ Set.range branchEmbed
-  · obtain ⟨k, rfl⟩ := h
-    rw [sourceRel, Finsupp.embDomain_apply_self]
-    change rows i k = _
-    simp only [Finsupp.finsetSum_apply, Finsupp.smul_apply, branchBasis, Finsupp.single_apply,
-      branchEmbed.injective.eq_iff]
-    rw [Finset.sum_eq_single k]
-    · simp
-    · intro j hj hjk; simp [hjk]
-    · simp
-  · change ¬ ∃ a, branchEmbed a = p at h
-    rw [sourceRel, Finsupp.embDomain_apply, dif_neg h]
-    simp only [Finsupp.finsetSum_apply, Finsupp.smul_apply, branchBasis]
-    apply Eq.symm
-    apply Finset.sum_eq_zero
-    intro j hj
-    rw [Finsupp.single_eq_of_ne (fun he => h ⟨j,he.symm⟩), smul_zero]
-
-private lemma sourceRel_zero_formula :
-    sourceRel 0 = branchBasis 2 - branchBasis 0 - branchBasis 1 := by
-  rw [sourceRel_eq_sum]
-  simp [Fin.sum_univ_succ, rows]
-  abel
-
-private lemma sourceRel_one_formula :
-    sourceRel 1 = branchBasis 3 - branchBasis 0 - branchBasis 1 -
-      branchBasis 4 - branchBasis 5 - branchBasis 6 - branchBasis 7 := by
-  rw [sourceRel_eq_sum]
-  simp [Fin.sum_univ_succ, rows]
-  abel
-
-private lemma sourceRel_duplicate (j : Fin 4) :
-    sourceRel ⟨j.val + 2, by omega⟩ = branchBasis ⟨j.val + 4, by omega⟩ - branchBasis 1 := by
-  fin_cases j
-  · change sourceRel 2 = branchBasis 4 - branchBasis 1
-    rw [sourceRel_eq_sum]
-    simp [Fin.sum_univ_succ, rows]
-    abel
-  · change sourceRel 3 = branchBasis 5 - branchBasis 1
-    rw [sourceRel_eq_sum]
-    simp [Fin.sum_univ_succ, rows]
-    abel
-  · change sourceRel 4 = branchBasis 6 - branchBasis 1
-    rw [sourceRel_eq_sum]
-    simp [Fin.sum_univ_succ, rows]
-    abel
-  · change sourceRel 5 = branchBasis 7 - branchBasis 1
-    rw [sourceRel_eq_sum]
-    simp [Fin.sum_univ_succ, rows]
-    abel
-
-noncomputable def productPath (i : Fin 8) : QuotAlg sourceIdeal :=
-  sourceIdeal.ringCon.mk' (branchBasis i)
-
-private lemma relation_zero (i : Fin 6) :
-    sourceIdeal.ringCon.mk' (sourceRel i) = 0 :=
-  (mk_eq_zero_iff sourceIdeal _).2 (TwoSidedIdeal.subset_span ⟨i,rfl⟩)
-
-lemma productPath_two :
-    productPath 2 = productPath 0 + productPath 1 := by
-  have h := relation_zero 0
-  rw [sourceRel_zero_formula, map_sub, map_sub] at h
-  have h' : productPath 2 - productPath 0 - productPath 1 = 0 := h
-  have h'' : productPath 2 - (productPath 0 + productPath 1) = 0 := by
-    simpa only [sub_sub] using h'
-  exact sub_eq_zero.mp h''
-
-lemma productPath_duplicate (j : Fin 4) :
-    productPath ⟨j.val + 4, by omega⟩ = productPath 1 := by
-  have h := relation_zero ⟨j.val+2, by omega⟩
-  rw [sourceRel_duplicate, map_sub] at h
-  exact sub_eq_zero.mp h
-
-lemma productPath_three :
-    productPath 3 = productPath 0 + (5 : ℕ) • productPath 1 := by
-  have h := relation_zero 1
-  rw [sourceRel_one_formula, map_sub, map_sub, map_sub, map_sub, map_sub, map_sub] at h
-  have h' : productPath 3 - productPath 0 - productPath 1 -
-      productPath 4 - productPath 5 - productPath 6 - productPath 7 = 0 := h
-  have h₄ : productPath 4 = productPath 1 := productPath_duplicate 0
-  have h₅ : productPath 5 = productPath 1 := productPath_duplicate 1
-  have h₆ : productPath 6 = productPath 1 := productPath_duplicate 2
-  have h₇ : productPath 7 = productPath 1 := productPath_duplicate 3
-  rw [h₄, h₅, h₆, h₇] at h'
-  apply sub_eq_zero.mp
-  rw [← h']
-  abel
-
-private lemma branch_coefficient_rel (i : Fin 6) (j : Fin 8) :
-    sourceRel i (branchEmbed j) = rows i j := by
-  rw [sourceRel, Finsupp.embDomain_apply_self]
-  rfl
-
-noncomputable def pathFunctional : PathAlgebra ℚ BranchV →ₗ[ℚ] (Fin 2 → ℚ) where
-  toFun r := ![r (branchEmbed 0) + r (branchEmbed 2) + r (branchEmbed 3),
-      r (branchEmbed 1) + r (branchEmbed 2) + 5 * r (branchEmbed 3) +
-        r (branchEmbed 4) + r (branchEmbed 5) + r (branchEmbed 6) + r (branchEmbed 7)]
-  map_add' r s := by
-    funext i
-    fin_cases i <;> simp <;> ring
-  map_smul' a r := by
-    funext i
-    fin_cases i <;> simp [Finsupp.smul_apply] <;> ring
-
-private lemma pathFunctional_sourceRel (i : Fin 6) : pathFunctional (sourceRel i) = 0 := by
-  funext j
-  fin_cases i <;> fin_cases j <;>
-    norm_num [pathFunctional, branch_coefficient_rel, rows, Fin.reduceFinMk] <;> decide +kernel
-
-private lemma pathFunctional_cut (r : PathAlgebra ℚ BranchV) :
-    pathFunctional (cut 2 source sink r) = pathFunctional r := by
-  classical
-  have h (i : Fin 8) : cut 2 source sink r (branchEmbed i) = r (branchEmbed i) := by
-    change r.filter (fun p => len p = 2 ∧ p.1 = source ∧ p.2.1 = sink) (branchEmbed i) = _
-    rw [Finsupp.filter_apply, if_pos (show len (branchEmbed i) = 2 ∧
-      (branchEmbed i).1 = source ∧ (branchEmbed i).2.1 = sink from ⟨rfl,rfl,rfl⟩)]
-  funext j
-  fin_cases j <;> simp [pathFunctional, h]
-
-private lemma pathFunctional_killsIdeal (r : PathAlgebra ℚ BranchV) (hr : r ∈ sourceIdeal) :
-    pathFunctional r = 0 := by
-  have hker : Submodule.span ℚ (cut 2 source sink '' Set.range sourceRel) ≤ pathFunctional.ker := by
-    apply Submodule.span_le.mpr
-    rintro _ ⟨_,⟨i,rfl⟩,rfl⟩
-    exact LinearMap.mem_ker.mpr ((pathFunctional_cut _).trans (pathFunctional_sourceRel i))
-  have hcut := (span_cut_mem 2 source sink (Set.range sourceRel)
-      (by rintro _ ⟨i,rfl⟩; exact sourceRel_high i) r hr).2
-  exact (pathFunctional_cut r).symm.trans (LinearMap.mem_ker.mp (hker hcut))
-
-private lemma branch_coefficient_basis (i j : Fin 8) :
-    branchBasis i (branchEmbed j) = if i = j then 1 else 0 := by
-  classical
-  simp [branchBasis, Finsupp.single_apply, branchEmbed.injective.eq_iff]
-
-private lemma pathFunctional_basis0 : pathFunctional (branchBasis 0) = ![1,0] := by
-  funext i
-  fin_cases i <;> norm_num [pathFunctional, branch_coefficient_basis, Fin.reduceFinMk] <;> decide +kernel
-
-private lemma pathFunctional_basis1 : pathFunctional (branchBasis 1) = ![0,1] := by
-  funext i
-  fin_cases i <;> norm_num [pathFunctional, branch_coefficient_basis, Fin.reduceFinMk] <;> decide +kernel
-
-noncomputable def sourceMk : PathAlgebra ℚ BranchV →ₐ[ℚ] QuotAlg sourceIdeal :=
-  { toRingHom := sourceIdeal.ringCon.mk'
-    commutes' _ := rfl }
-
-/-- The two axes of the explicit branch product survive independently in
-the exact quotient, not just in a proposed relation matrix. -/
-lemma productPath_axis_independent (a b : ℚ)
-    (h : a • productPath 0 + b • productPath 1 = 0) : a = 0 ∧ b = 0 := by
-  let r := a • branchBasis 0 + b • branchBasis 1
-  have hz : sourceIdeal.ringCon.mk' r = 0 := by
-    have hsmul (q : ℚ) (s : PathAlgebra ℚ BranchV) :
-        sourceIdeal.ringCon.mk' (q • s) = q • sourceIdeal.ringCon.mk' s := rfl
-    dsimp only [r]
-    rw [map_add, hsmul, hsmul]
-    exact h
-  have hr := pathFunctional_killsIdeal r ((mk_eq_zero_iff _ _).1 hz)
-  have hp : a • (![1,0] : Fin 2 → ℚ) + b • (![0,1] : Fin 2 → ℚ) = 0 := by
-    simpa only [r, map_add, map_smul, pathFunctional_basis0, pathFunctional_basis1] using hr
-  have ha := congrFun hp 0
-  have hb := congrFun hp 1
-  simpa using And.intro ha hb
-
-private lemma vertex_left_basis (u : V) (p : P V) (c : K) :
-    vertexElem u * Finsupp.single p c =
-      if u = p.1 then Finsupp.single p c else 0 := by
-  classical
-  rcases p with ⟨a,b,p⟩
-  unfold vertexElem vertex
-  by_cases h : u = a
-  · subst a
-    rw [single_mul_single, one_mul, if_pos rfl, Quiver.Path.nil_comp]
-  · rw [single_mul_single_mismatch _ _ _ _ _ _ _ _ h, if_neg h]
-
-private lemma basis_right_vertex (u : V) (p : P V) (c : K) :
-    Finsupp.single p c * vertexElem u =
-      if p.2.1 = u then Finsupp.single p c else 0 := by
-  classical
-  rcases p with ⟨a,b,p⟩
-  unfold vertexElem vertex
-  by_cases h : b = u
-  · subst u
-    rw [single_mul_single, mul_one, if_pos rfl, Quiver.Path.comp_nil]
-  · rw [single_mul_single_mismatch _ _ _ _ _ _ _ _ h, if_neg h]
-
-private lemma vertex_set_sandwich (S : Finset V) (p : P V) (c : K)
-    (h₁ : p.1 ∈ S) (h₂ : p.2.1 ∈ S) :
-    (∑ u ∈ S, vertexElem u) * Finsupp.single p c * (∑ u ∈ S, vertexElem u) =
-      Finsupp.single p c := by
-  classical
-  rw [Finset.sum_mul]
-  simp only [vertex_left_basis]
-  rw [Finset.sum_eq_single p.1]
-  · rw [if_pos rfl, Finset.mul_sum]
-    simp only [basis_right_vertex]
-    rw [Finset.sum_eq_single p.2.1]
-    · rw [if_pos rfl]
-    · intro b hb hnb; simp [Ne.symm hnb]
-    · exact fun h => (h h₂).elim
-  · intro b hb hnb; simp [hnb]
-  · exact fun h => (h h₁).elim
-
-private lemma vertex_set_sandwich_quotient
-    (I : TwoSidedIdeal (PathAlgebra K V)) (S : Finset V) (p : P V) (c : K)
-    (ha : p.1 ∈ S) (hb : p.2.1 ∈ S) :
-    let e := I.ringCon.mk' (∑ u ∈ S, vertexElem u)
-    let q := I.ringCon.mk' (Finsupp.single p c)
-    e * q * e = q := by
-  change I.ringCon.mk' (∑ u ∈ S, vertexElem u) * I.ringCon.mk' (Finsupp.single p c) *
-    I.ringCon.mk' (∑ u ∈ S, vertexElem u) = I.ringCon.mk' (Finsupp.single p c)
-  rw [← map_mul, ← map_mul, vertex_set_sandwich S p c ha hb]
-
-lemma productPath_in_corner (i : Fin 8) :
-    cornerIdempotent * productPath i * cornerIdempotent = productPath i := by
-  exact vertex_set_sandwich_quotient sourceIdeal retained (branchEmbed i) 1
-    (Finset.mem_insert_self _ _)
-    (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
-
-private def retainedBranch (i : Fin 4) : Fin 8 := Fin.castLE (by decide) i
-
-private lemma retained_middle (i : Fin 4) : middle (retainedBranch i) ∈ retained := by
-  exact Finset.mem_insert_of_mem (Finset.mem_insert_of_mem
-    (Finset.mem_image.mpr ⟨i,Finset.mem_univ i,rfl⟩))
-
-lemma concrete_corner_branch_factorization (i : Fin 4) :
-    ∃ a b : QuotAlg sourceIdeal,
-      cornerIdempotent * a * cornerIdempotent = a ∧
-      cornerIdempotent * b * cornerIdempotent = b ∧
-      a*b = productPath (retainedBranch i) := by
-  let j := retainedBranch i
-  let f : source ⟶ middle j := PLift.up rfl
-  let g : middle j ⟶ sink := PLift.up rfl
-  let p : P BranchV := ⟨source,middle j,f.toPath⟩
-  let q : P BranchV := ⟨middle j,sink,g.toPath⟩
-  refine ⟨sourceIdeal.ringCon.mk' (Finsupp.single p 1),
-          sourceIdeal.ringCon.mk' (Finsupp.single q 1), ?_, ?_, ?_⟩
-  · exact vertex_set_sandwich_quotient sourceIdeal retained p 1
-      (Finset.mem_insert_self _ _) (retained_middle i)
-  · exact vertex_set_sandwich_quotient sourceIdeal retained q 1
-      (retained_middle i) (Finset.mem_insert_of_mem (Finset.mem_insert_self _ _))
-  · exact quotient_product_of_arrows sourceIdeal source (middle j) sink f g
-
-private lemma corner_pos_pow_val {R : Type} [Ring R] {e : R} {he : e * e = e}
-    (x : CornerAlg R e he) (n : ℕ) : (x ^ (n+1)).1 = x.1 ^ (n+1) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, pow_succ]
-    change (x ^ (n+1)).1 * x.1 = _
-    rw [ih]
-    exact (pow_succ _ _).symm
-
-lemma corner_nilpotent_iff {R : Type} [Ring R] {e : R} {he : e * e = e}
-    (x : CornerAlg R e he) : IsNilpotent x ↔ IsNilpotent x.1 := by
-  constructor
-  · rintro ⟨n, h⟩
-    have hs : x ^ (n+1) = 0 := by rw [pow_succ, h, zero_mul]
-    exact ⟨n+1, (corner_pos_pow_val x n).symm.trans (congrArg Subtype.val hs)⟩
-  · rintro ⟨n,h⟩
-    have hs : x.1 ^ (n+1) = 0 := by rw [pow_succ,h,zero_mul]
-    exact ⟨n+1,Subtype.ext ((corner_pos_pow_val x n).trans hs)⟩
-
-noncomputable def vertexSetElem (I : TwoSidedIdeal (PathAlgebra K V)) (S : Finset V) :
-    QuotAlg I := I.ringCon.mk' (∑ u ∈ S, vertexElem u)
-
-lemma vertexSetElem_idempotent (I : TwoSidedIdeal (PathAlgebra K V)) (S : Finset V) :
-    vertexSetElem I S * vertexSetElem I S = vertexSetElem I S := by
-  unfold vertexSetElem
-  rw [← map_mul, vertex_sum_idempotent]
-
-private lemma quotientVertex_vertexSetElem (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) (S : Finset V) (u : V) :
-    quotientVertex I hI (vertexSetElem I S) u = if u ∈ S then 1 else 0 := by
-  classical
-  change (∑ v ∈ S, Finsupp.single (vertex v) (1 : K)) (vertex u) = _
-  simp [Finsupp.finsetSum_apply, single_nil_coe]
-
-abbrev VertexCorner (I : TwoSidedIdeal (PathAlgebra K V)) (S : Finset V) :=
-  CornerAlg (QuotAlg I) (vertexSetElem I S) (vertexSetElem_idempotent I S)
-
-noncomputable def cornerDiagonal (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) (S : Finset V) : VertexCorner I S →+* (({ u : V // u ∈ S }) → K) where
-  toFun r u := quotientVertex I hI r.1 u.1
-  map_one' := by
-    funext u
-    change quotientVertex I hI (vertexSetElem I S) u = 1
-    rw [quotientVertex_vertexSetElem I hI S u, if_pos u.2]
-  map_zero' := by
-    funext u
-    change quotientVertex I hI 0 u = 0
-    rw [map_zero]; rfl
-  map_add' r s := by
-    funext u
-    change quotientVertex I hI (r.1+s.1) u = _
-    rw [map_add]; rfl
-  map_mul' r s := by
-    funext u
-    change quotientVertex I hI (r.1*s.1) u = _
-    rw [map_mul]; rfl
-
-lemma cornerDiagonal_surj (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) (S : Finset V) :
-    Function.Surjective (cornerDiagonal I hI S) := by
-  classical
-  intro x
-  let a (i : { u : V // u ∈ S }) : VertexCorner I S :=
-    ⟨I.ringCon.mk' (Finsupp.single (vertex i.1) (x i)),
-      vertex_set_sandwich_quotient I S (vertex i.1) (x i) i.2 i.2⟩
-  refine ⟨∑ i, a i, ?_⟩
-  funext u
-  rw [map_sum, Finset.sum_apply]
-  rw [Finset.sum_eq_single u]
-  · change Finsupp.single (vertex u.1) (x u) (vertex u.1) = x u
-    simp
-  · intro v hv hne
-    change Finsupp.single (vertex v.1) (x v) (vertex u.1) = 0
-    rw [single_nil_coe, if_neg (fun he => hne (Subtype.ext he))]
-  · intro hu
-    exact (hu (Finset.mem_univ u)).elim
-
-lemma cornerDiagonal_zero_iff_nilpotent (I : TwoSidedIdeal (PathAlgebra K V))
-    (hI : IsAdmissible I) (S : Finset V) (x : VertexCorner I S) :
-    cornerDiagonal I hI S x = 0 ↔ IsNilpotent x := by
-  rw [corner_nilpotent_iff, ← quotient_vertex_zero_iff_nilpotent I hI]
-  constructor
-  · intro hx
-    funext u
-    by_cases hu : u ∈ S
-    · exact congrFun hx ⟨u,hu⟩
-    · have h := congrFun (congrArg (quotientVertex I hI) x.2) u
-      rw [map_mul, map_mul] at h
-      change quotientVertex I hI (vertexSetElem I S) u * quotientVertex I hI x.1 u *
-        quotientVertex I hI (vertexSetElem I S) u = quotientVertex I hI x.1 u at h
-      rw [quotientVertex_vertexSetElem I hI S u, if_neg hu, zero_mul, zero_mul] at h
-      exact h.symm
-  · intro hx
-    exact funext (fun u => congrFun hx u)
-
-/-- The arrow ideal of any admissible quotient is intrinsically the set of
-nilpotent elements. The same quotient map proves every nonzero idempotent
-satisfies the original basic-idempotent condition. The length filtration and
-unit-coefficient quadratic relation spans are checked above. -/
-lemma v4Verified : ∀ (I : TwoSidedIdeal (PathAlgebra K V)), ∀ hI : IsAdmissible I,
-    (∀ n r, r ∈ idealPow (arrowIdeal K V) n ↔ High n r) ∧
-    Function.Surjective (quotientVertex I hI) ∧
-    (∀ r : QuotAlg I,
-      IsNilpotent r ↔ r ∈ I.ringCon.mk' '' (arrowIdeal K V : Set (PathAlgebra K V))) ∧
-    (∀ n, I.ringCon.mk' '' (idealPow (arrowIdeal K V) n : Set _) =
-      (ringIdealPower (intrinsicIdeal I hI) n : Set _)) ∧
-    (∀ e : QuotAlg I, e * e = e → e ≠ 0 → IsBasicIdempotent (QuotAlg I) e) ∧
-    (∀ u v (x : QuotAlg I), x ∈ intrinsicIdeal I hI → ∃! z : (u ⟶ v) →₀ K,
-      quotientVertexElem I u * x * quotientVertexElem I v -
-        I.ringCon.mk' (Finsupp.embDomain (arrowEmbed u v) z) ∈
-          ringIdealPower (intrinsicIdeal I hI) 2) ∧
-    IsAdmissible sourceIdeal ∧ HasCoeffIn01Neg1 sourceIdeal ∧
-    IsBasicIdempotent (QuotAlg sourceIdeal) cornerIdempotent ∧
-    productPath 2 = productPath 0 + productPath 1 ∧
-    productPath 3 = productPath 0 + (5 : ℕ) • productPath 1 ∧
-    (∀ a b : ℚ, a • productPath 0 + b • productPath 1 = 0 → a = 0 ∧ b = 0) := by
-  intro I hI
-  exact ⟨idealPow_eq_high, quotientVertex_surj I hI, nilpotent_iff_arrow_image I hI,
-    intrinsicIdeal_power_image I hI,
-    basic_of_commutative_nil_quotient _ (fun r => (quotient_vertex_zero_iff_nilpotent I hI r).1),
-    intrinsic_arrow_cut_existsUnique I hI, sourceIdeal_admissible, sourceIdeal_signedUnit, concrete_corner_basic, productPath_two, productPath_three, productPath_axis_independent⟩
-
-section Grades
-variable (k : Type) [Field k]
-variable {R S : Type*} [Ring R] [Ring S] [Algebra k R] [Algebra k S]
-
-/-- Scalar closure of a two-sided ideal in an algebra. -/
-def idealAsSubmodule (N : TwoSidedIdeal R) : Submodule k R where
-  carrier := N
-  zero_mem' := N.zero_mem
-  add_mem' := N.add_mem
-  smul_mem' c x hx := by
-    rw [Algebra.smul_def]
-    exact N.mul_mem_left _ _ hx
-
-abbrev RadicalGrade (N : TwoSidedIdeal R) :=
-  R ⧸ idealAsSubmodule k (ringIdealPower N 2)
-
-/-- The first radical grade at a fixed pair of vertices. -/
-def radicalGradeCut (N : TwoSidedIdeal R) (a b : R) :
-    Submodule k (RadicalGrade k N) :=
-  LinearMap.range ((idealAsSubmodule k (ringIdealPower N 2)).mkQ.comp
-    ((LinearMap.mulLeftRight k (a,b)).comp (idealAsSubmodule k N).subtype))
-
-lemma mem_radicalGradeCut (N : TwoSidedIdeal R) (a b : R) (y : RadicalGrade k N) :
-    y ∈ radicalGradeCut k N a b ↔
-      ∃ x ∈ N, Submodule.Quotient.mk (a*x*b) = y := by
-  constructor
-  · rintro ⟨⟨x,hx⟩,h⟩
-    exact ⟨x,hx,h⟩
-  · rintro ⟨x,hx,h⟩
-    exact ⟨⟨x,hx⟩,h⟩
-
-private lemma map_ringIdealPower_mem
-    (N : TwoSidedIdeal R) (M : TwoSidedIdeal S) (E : R ≃ₐ[k] S)
-    (h : ∀ x, x ∈ N ↔ E x ∈ M) (n : ℕ) (x : R) :
-    x ∈ ringIdealPower N n ↔ E x ∈ ringIdealPower M n := by
-  have he : E.toRingEquiv.toRingHom '' (N : Set R) = (M : Set S) := by
-    ext y
-    constructor
-    · rintro ⟨a,ha,rfl⟩
-      exact (h a).1 ha
-    · intro hy
-      exact ⟨E.symm y, (h (E.symm y)).2 (by simpa using hy), E.apply_symm_apply y⟩
-  have hh := image_ringIdealPower E.toRingEquiv.toRingHom E.surjective N M he n
-  constructor
-  · intro hx
-    have hi : E x ∈ E.toRingEquiv.toRingHom '' (ringIdealPower N n : Set R) := ⟨x,hx,rfl⟩
-    rw [hh] at hi
-    exact hi
-  · intro hx
-    have hi : E x ∈ (ringIdealPower M n : Set S) := hx
-    rw [← hh] at hi
-    obtain ⟨a,ha,heq⟩ := hi
-    have heq' : E a = E x := heq
-    rwa [E.injective heq'] at ha
-
-/-- Algebra equivalences preserving the two-sided ideal induce linear
-equivalences on the quotient by its square. -/
-noncomputable def radicalGradeEquiv
-    (N : TwoSidedIdeal R) (M : TwoSidedIdeal S) (E : R ≃ₐ[k] S)
-    (h : ∀ x, x ∈ N ↔ E x ∈ M) :
-    RadicalGrade k N ≃ₗ[k] RadicalGrade k M := by
-  let p := idealAsSubmodule k (ringIdealPower N 2)
-  let q := idealAsSubmodule k (ringIdealPower M 2)
-  have h₁ : p ≤ q.comap E.toLinearMap :=
-    fun x hx => (map_ringIdealPower_mem k N M E h 2 x).1 hx
-  have h₂ : q ≤ p.comap E.symm.toLinearMap := by
-    intro y hy
-    change y ∈ ringIdealPower M 2 at hy
-    exact (map_ringIdealPower_mem k N M E h 2 (E.symm y)).2 (by simpa using hy)
-  let f := p.mapQ q E.toLinearMap h₁
-  let g := q.mapQ p E.symm.toLinearMap h₂
-  refine { f with invFun := g, left_inv := ?_, right_inv := ?_ }
-  · intro x
-    obtain ⟨a,rfl⟩ := p.mkQ_surjective x
-    change Submodule.Quotient.mk (E.symm (E a)) = Submodule.Quotient.mk a
-    rw [E.symm_apply_apply]
-  · intro y
-    obtain ⟨b,rfl⟩ := q.mkQ_surjective y
-    change Submodule.Quotient.mk (E (E.symm b)) = Submodule.Quotient.mk b
-    rw [E.apply_symm_apply]
-
-lemma radicalGradeEquiv_mk
-    (N : TwoSidedIdeal R) (M : TwoSidedIdeal S) (E : R ≃ₐ[k] S)
-    (h : ∀ x, x ∈ N ↔ E x ∈ M) (x : R) :
-    radicalGradeEquiv k N M E h (Submodule.Quotient.mk x) =
-      Submodule.Quotient.mk (E x) := rfl
-
-/-- First radical grade cuts are invariant under algebra equivalences
-carrying the labeled vertices and the radical along. -/
-noncomputable def radicalGradeCutEquiv
-    (N : TwoSidedIdeal R) (M : TwoSidedIdeal S) (E : R ≃ₐ[k] S)
-    (h : ∀ x, x ∈ N ↔ E x ∈ M) (a b : R) :
-    radicalGradeCut k N a b ≃ₗ[k] radicalGradeCut k M (E a) (E b) := by
-  let F := radicalGradeEquiv k N M E h
-  have H : (radicalGradeCut k N a b).map F.toLinearMap =
-      radicalGradeCut k M (E a) (E b) := by
-    ext y
-    constructor
-    · rintro ⟨x,hx,rfl⟩
-      obtain ⟨r,hr,rfl⟩ := (mem_radicalGradeCut k N a b x).1 hx
-      refine (mem_radicalGradeCut k M (E a) (E b) _).2 ⟨E r,(h r).1 hr,?_⟩
-      change Submodule.Quotient.mk (E a * E r * E b) =
-        radicalGradeEquiv k N M E h (Submodule.Quotient.mk (a*r*b))
-      rw [radicalGradeEquiv_mk, map_mul, map_mul]
-    · intro hy
-      obtain ⟨r,hr,rfl⟩ := (mem_radicalGradeCut k M (E a) (E b) y).1 hy
-      refine ⟨Submodule.Quotient.mk (a*E.symm r*b), ?_, ?_⟩
-      · exact (mem_radicalGradeCut k N a b _).2
-          ⟨E.symm r,(h (E.symm r)).2 (by simpa using hr),rfl⟩
-      · change radicalGradeEquiv k N M E h (Submodule.Quotient.mk (a*E.symm r*b)) =
-          Submodule.Quotient.mk (E a * r * E b)
-        rw [radicalGradeEquiv_mk,map_mul,map_mul,E.apply_symm_apply]
-  exact (F.submoduleMap (radicalGradeCut k N a b)).trans (LinearEquiv.ofEq _ _ H)
-
-end Grades
-
-noncomputable def mkQuotAlg (I : TwoSidedIdeal (PathAlgebra K V)) :
-    PathAlgebra K V →ₐ[K] QuotAlg I :=
-  { toRingHom := I.ringCon.mk'
-    commutes' _ := rfl }
-
-noncomputable def arrowGradeLinear
-    (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I) (u v : V) :
-    ((u ⟶ v) →₀ K) →ₗ[K] RadicalGrade K (intrinsicIdeal I hI) :=
-  (idealAsSubmodule K (ringIdealPower (intrinsicIdeal I hI) 2)).mkQ.comp
-    ((mkQuotAlg I).toLinearMap.comp (Finsupp.lmapDomain K K (arrowEmbed u v)))
-
-lemma arrowGradeLinear_apply
-    (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I) (u v : V)
-    (a : (u ⟶ v) →₀ K) :
-    arrowGradeLinear I hI u v a =
-      Submodule.Quotient.mk (I.ringCon.mk' (Finsupp.embDomain (arrowEmbed u v) a)) := by
-  change Submodule.Quotient.mk (I.ringCon.mk' (Finsupp.mapDomain (arrowEmbed u v) a)) = _
-  rw [← Finsupp.embDomain_eq_mapDomain]
-
-private lemma arrow_emb_sandwich (u v : V) (a : (u ⟶ v) →₀ K) :
-    vertexElem u * Finsupp.embDomain (arrowEmbed u v) a * vertexElem v =
-      Finsupp.embDomain (arrowEmbed u v) a := by
-  classical
-  induction a using Finsupp.induction_linear with
-  | zero => simp
-  | add a b ha hb => simp [Finsupp.embDomain_add, mul_add, add_mul, ha, hb]
-  | single p c =>
-    rw [Finsupp.embDomain_single]
-    change vertexElem u * Finsupp.single (⟨u,v,p.toPath⟩ : P V) c * vertexElem v =
-      Finsupp.single (⟨u,v,p.toPath⟩ : P V) c
-    rw [vertex_left_basis, if_pos rfl, basis_right_vertex, if_pos rfl]
-
-lemma arrowGradeLinear_range
-    (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I) (u v : V) :
-    LinearMap.range (arrowGradeLinear I hI u v) =
-      radicalGradeCut K (intrinsicIdeal I hI) (quotientVertexElem I u) (quotientVertexElem I v) := by
-  ext y
-  constructor
-  · rintro ⟨a,rfl⟩
-    rw [arrowGradeLinear_apply]
-    apply (mem_radicalGradeCut K (intrinsicIdeal I hI) _ _ _).2
-    let r := Finsupp.embDomain (arrowEmbed u v) a
-    let x := I.ringCon.mk' r
-    have hr : r ∈ arrowIdeal K V := by
-      rw [arrow_eq_idealPow_one]
-      exact (idealPow_eq_high 1 r).2 (arrow_high u v a)
-    have hx : x ∈ intrinsicIdeal I hI :=
-      (intrinsicIdeal_mem I hI x).2 ((nilpotent_iff_arrow_image I hI x).2 ⟨r,hr,rfl⟩)
-    refine ⟨x,hx,?_⟩
-    have he : quotientVertexElem I u * x * quotientVertexElem I v = x := by
-      change I.ringCon.mk' (vertexElem u) * I.ringCon.mk' r * I.ringCon.mk' (vertexElem v) =
-        I.ringCon.mk' r
-      rw [← map_mul, ← map_mul, arrow_emb_sandwich]
-    rw [he]
-  · intro hy
-    obtain ⟨x,hx,rfl⟩ := (mem_radicalGradeCut K (intrinsicIdeal I hI) _ _ y).1 hy
-    obtain ⟨z,hz,_⟩ := intrinsic_arrow_cut_existsUnique I hI u v x hx
-    refine ⟨z,?_⟩
-    rw [arrowGradeLinear_apply]
-    exact ((Submodule.Quotient.eq _).mpr hz).symm
-
-lemma arrowGradeLinear_injective
-    (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I) (u v : V) :
-    Function.Injective (arrowGradeLinear I hI u v) := by
-  intro a b h
-  rw [arrowGradeLinear_apply, arrowGradeLinear_apply] at h
-  have h2 := (Submodule.Quotient.eq _).mp h
-  have h1 := (same_arrows_iff_mod_radical_square I hI _ _
-    (arrow_high u v a) (arrow_high u v b)).2 h2
-  ext f
-  have he : Finsupp.embDomain (arrowEmbed u v) a (arrowEmbed u v f) =
-      Finsupp.embDomain (arrowEmbed u v) b (arrowEmbed u v f) := h1 u v f
-  simpa only [Finsupp.embDomain_apply_self] using he
-
-/-- The arrows between a specified pair form a basis of the corresponding
-intrinsic first radical grade. -/
-noncomputable def arrowCoeffEquiv
-    (I : TwoSidedIdeal (PathAlgebra K V)) (hI : IsAdmissible I) (u v : V) :
-    ((u ⟶ v) →₀ K) ≃ₗ[K]
-      radicalGradeCut K (intrinsicIdeal I hI) (quotientVertexElem I u) (quotientVertexElem I v) :=
-  (LinearEquiv.ofInjective _ (arrowGradeLinear_injective I hI u v)).trans
-    (LinearEquiv.ofEq _ _ (arrowGradeLinear_range I hI u v))
-
-
-section LabeledAlgebra
-variable {k : Type} [Field k]
-variable {R S : Type*} [Ring R] [Ring S] [Algebra k R] [Algebra k S]
-variable {U T : Type} [Fintype U] [Fintype T] [DecidableEq U] [DecidableEq T]
-
-private lemma diagonal_of_nil_equiv (φ : R →+* (U → k)) (ψ : S →+* (T → k))
-    (hφ : Function.Surjective φ) (hψ : Function.Surjective ψ)
-    (nφ : ∀ x, φ x = 0 ↔ IsNilpotent x) (nψ : ∀ x, ψ x = 0 ↔ IsNilpotent x)
-    (E : R ≃ₐ[k] S) :
-    ∃ D : (U → k) ≃+* (T → k), ∀ x, D (φ x) = ψ (E x) := by
-  let ψ' := ψ.comp E.toRingEquiv.toRingHom
-  have hk : RingCon.ker φ = RingCon.ker ψ' := by
-    ext x y
-    change φ x = φ y ↔ ψ' x = ψ' y
-    have H₁ : φ x = φ y ↔ φ (x-y) = 0 := by rw [map_sub, sub_eq_zero]
-    have H₂ : ψ' x = ψ' y ↔ ψ' (x-y) = 0 := by rw [map_sub, sub_eq_zero]
-    rw [H₁,H₂]
-    change φ (x-y) = 0 ↔ ψ (E (x-y)) = 0
-    rw [nφ,nψ]
-    exact (nilpotent_ringEquiv E.toRingEquiv (x-y)).symm
-  let Q := RingCon.quotientKerEquivOfSurjective φ hφ
-  let f := (RingCon.ker φ).lift ψ' hk.le
-  let F := RingEquiv.ofBijective f (RingCon.lift_bijective_iff.mpr
-      ⟨hk,hψ.comp E.surjective⟩)
-  refine ⟨Q.symm.trans F,fun x => ?_⟩
-  have hx : φ x = Q ((RingCon.ker φ).mk' x) := rfl
-  change F (Q.symm (φ x)) = ψ' x
-  rw [hx,RingEquiv.symm_apply_apply]
-  rfl
-
-/-- Conjugation by a unit is a (k)-algebra automorphism. -/
-noncomputable def unitConj (u : Sˣ) : S ≃ₐ[k] S := by
-  let E := (u.mulLeftLinearEquiv k S).trans (u⁻¹.mulRightLinearEquiv k)
-  refine AlgEquiv.ofLinearEquiv E ?_ ?_
-  · change (u : S) * 1 * (↑u⁻¹ : S) = 1
-    simp
-  · intro x y
-    change (u : S) * (x*y) * (↑u⁻¹ : S) =
-      ((u : S)*x*(↑u⁻¹ : S))*((u : S)*y*(↑u⁻¹ : S))
-    calc
-      _ = (((u : S)*x)*((↑u⁻¹ : S)*u))*y*(↑u⁻¹ : S) := by simp [mul_assoc]
-      _ = _ := by simp only [mul_assoc]
-
-private lemma unitConj_apply (u : Sˣ) (x : S) :
-    unitConj (k := k) u x = (u : S) * x * (↑u⁻¹ : S) := rfl
-
-/-- Complete orthogonal vertex families over split diagonal quotients can
-be matched by modifying an algebra equivalence by one inner conjugation. -/
-lemma match_labeled_vertices
-    (φ : R →+* (U → k)) (ψ : S →+* (T → k))
-    (hφ : Function.Surjective φ) (hψ : Function.Surjective ψ)
-    (nφ : ∀ x, φ x = 0 ↔ IsNilpotent x) (nψ : ∀ x, ψ x = 0 ↔ IsNilpotent x)
-    (a : U → R) (b : T → S)
-    (ha : ∀ i j, a i * a j = if i = j then a i else 0)
-    (hb : ∀ i j, b i * b j = if i = j then b i else 0)
-    (hbs : ∑ i, b i = 1)
-    (hav : ∀ i, φ (a i) = coord i)
-    (hbv : ∀ i, ψ (b i) = coord i)
-    (E : R ≃ₐ[k] S) :
-    ∃ (p : U ≃ T) (E' : R ≃ₐ[k] S), ∀ i, E' (a i) = b (p i) := by
-  classical
-  obtain ⟨D,hD⟩ := diagonal_of_nil_equiv φ ψ hφ hψ nφ nψ E
-  obtain ⟨p,hp⟩ := diagonal_vertices D
-  let e : U → S := fun i => b (p.symm i)
-  let f : U → S := fun i => E (a i)
-  have he (i : U) : e i * e i = e i := by simp [e,hb]
-  have hf (i : U) : f i * f i = f i := by simp [f,← map_mul,ha]
-  have heo (i j : U) (h : i ≠ j) : e i * e j = 0 := by simp [e,hb,h]
-  have hfo (i j : U) (h : i ≠ j) : f i * f j = 0 := by simp [f,← map_mul,ha,h]
-  have hsum : ∑ i, e i = 1 := by
-    dsimp only [e]
-    rw [Equiv.sum_comp p.symm,hbs]
-  have hmod (i : U) : f i - e i ∈ TwoSidedIdeal.ker ψ := by
-    rw [TwoSidedIdeal.mem_ker,map_sub,sub_eq_zero]
-    change ψ (E (a i)) = ψ (b (p.symm i))
-    rw [← hD,hav,hbv]
-    funext j
-    rw [hp,coord_apply]
-    by_cases h : p j = i
-    · have h' : j = p.symm i := p.injective (h.trans (p.apply_symm_apply i).symm)
-      simp [h,h']
-    · have h' : j ≠ p.symm i := fun hh => h (by rw [hh,p.apply_symm_apply])
-      simp [h,h']
-  obtain ⟨u,_,hu⟩ := nil_ideal_conjugacy (TwoSidedIdeal.ker ψ)
-    (fun x h => (nψ x).1 ((TwoSidedIdeal.mem_ker ψ).1 h)) e f he hf heo hfo hsum hmod
-  refine ⟨p.symm,E.trans (unitConj (k := k) u⁻¹),fun i => ?_⟩
-  change unitConj (k := k) u⁻¹ (f i) = e i
-  rw [hu i,unitConj_apply,inv_inv]
-  simp [← mul_assoc]
-
-end LabeledAlgebra
-
-abbrev ConcreteCorner := VertexCorner sourceIdeal retained
-abbrev RetainedVertex := {u : BranchV // u ∈ retained}
-
-def cornerSource : RetainedVertex := ⟨source, Finset.mem_insert_self _ _⟩
-def cornerSink : RetainedVertex := ⟨sink, Finset.mem_insert_of_mem (Finset.mem_insert_self _ _)⟩
-def cornerMiddle (i : Fin 4) : RetainedVertex := ⟨middle (retainedBranch i), retained_middle i⟩
-
-lemma retained_cases (u : RetainedVertex) :
-    u = cornerSource ∨ u = cornerSink ∨ ∃ i, u = cornerMiddle i := by
-  have hu := u.2
-  simp only [retained, Finset.mem_insert, Finset.mem_image, Finset.mem_univ, true_and] at hu
-  rcases hu with h|h|⟨i,h⟩
-  · exact Or.inl (Subtype.ext h)
-  · exact Or.inr (Or.inl (Subtype.ext h))
-  · exact Or.inr (Or.inr ⟨i,Subtype.ext h.symm⟩)
-
-noncomputable def cornerV (u : RetainedVertex) : ConcreteCorner :=
-  ⟨quotientVertexElem sourceIdeal u.1,
-    vertex_set_sandwich_quotient sourceIdeal retained ⟨u.1,u.1,Quiver.Path.nil⟩ 1 u.2 u.2⟩
-
-noncomputable def cornerArrow (u v : RetainedVertex) (a : u.1 ⟶ v.1) : ConcreteCorner :=
-  ⟨sourceIdeal.ringCon.mk' (Finsupp.single ⟨u.1,v.1,a.toPath⟩ 1),
-    vertex_set_sandwich_quotient sourceIdeal retained ⟨u.1,v.1,a.toPath⟩ 1 u.2 v.2⟩
-
-noncomputable def cornerProduct (i : Fin 8) : ConcreteCorner :=
-  ⟨productPath i, productPath_in_corner i⟩
-
-noncomputable abbrev cornerIn : ConcreteCorner →ₙ+* QuotAlg sourceIdeal where
-  toFun x := x.1
-  map_zero' := rfl
-  map_add' _ _ := rfl
-  map_mul' _ _ := rfl
-
-lemma cornerIn_smul (c : ℚ) (x : ConcreteCorner) : cornerIn (c • x) = c • cornerIn x := by
-  rw [Algebra.smul_def, map_mul]
-  let e := vertexSetElem sourceIdeal retained
-  have hx : e * cornerIn x = cornerIn x := by
-    change e * x.1 = x.1
-    calc
-      e * x.1 = e * (e * x.1 * e) := by rw [x.2]
-      _ = (e*e)*x.1*e := by simp only [mul_assoc]
-      _ = x.1 := by rw [vertexSetElem_idempotent sourceIdeal retained, x.2]
-  have hm : cornerIn (algebraMap ℚ ConcreteCorner c) = e * algebraMap ℚ (QuotAlg sourceIdeal) c := rfl
-  rw [hm]
-  let k := algebraMap ℚ (QuotAlg sourceIdeal) c
-  change (e*k)*cornerIn x = c • cornerIn x
-  calc
-    (e*k)*cornerIn x = (k*e)*cornerIn x := congrArg (· * cornerIn x)
-      ((Algebra.commutes c e).symm)
-    _ = k*cornerIn x := by rw [mul_assoc,hx]
-    _ = c • cornerIn x := by
-      dsimp only [k]
-      generalize cornerIn x = q
-      induction q using Quotient.inductionOn' with
-      | _ r =>
-        change sourceIdeal.ringCon.mk' (algebraMap ℚ (PathAlgebra ℚ BranchV) c) *
-          sourceIdeal.ringCon.mk' r = sourceIdeal.ringCon.mk' (c • r)
-        rw [← map_mul, Algebra.smul_def]
-
-noncomputable def cornerRadical : TwoSidedIdeal ConcreteCorner :=
-  TwoSidedIdeal.ker (cornerDiagonal sourceIdeal sourceIdeal_admissible retained)
-
-lemma cornerV_diagonal (u : RetainedVertex) :
-    cornerDiagonal sourceIdeal sourceIdeal_admissible retained (cornerV u) = coord u := by
-  funext v
-  change quotientVertex sourceIdeal sourceIdeal_admissible (quotientVertexElem sourceIdeal u.1) v.1 = _
-  rw [quotientVertex_quotientVertexElem, coord_apply, coord_apply]
-  by_cases h : v = u
-  · have hv : v.1 = u.1 := congrArg Subtype.val h
-    rw [if_pos hv,if_pos h]
-  · rw [if_neg (fun he => h (Subtype.ext he)),if_neg h]
-
-lemma cornerV_mul (u v : RetainedVertex) :
-    cornerV u * cornerV v = if u=v then cornerV u else 0 := by
-  by_cases h : u=v
-  · rw [if_pos h]
-    subst v
-    apply Subtype.ext
-    change quotientVertexElem sourceIdeal u.1 * quotientVertexElem sourceIdeal u.1 = quotientVertexElem sourceIdeal u.1
-    rw [quotientVertexElem_mul, if_pos rfl]
-  · rw [if_neg h]
-    apply Subtype.ext
-    change quotientVertexElem sourceIdeal u.1 * quotientVertexElem sourceIdeal v.1 = 0
-    rw [quotientVertexElem_mul, if_neg (fun he => h (Subtype.ext he))]
-
-lemma cornerV_sum : ∑ u : RetainedVertex, cornerV u = 1 := by
-  apply Subtype.ext
-  change cornerIn (∑ u : RetainedVertex, cornerV u) = vertexSetElem sourceIdeal retained
-  rw [map_sum]
-  change ∑ u : RetainedVertex, sourceIdeal.ringCon.mk' (vertexElem u.1) =
-    sourceIdeal.ringCon.mk' (∑ u ∈ retained, vertexElem u)
-  rw [map_sum]
-  classical
-  exact Finset.sum_coe_sort retained (fun u : BranchV => sourceIdeal.ringCon.mk' (vertexElem u))
-
-lemma cornerRadical_mem (x : ConcreteCorner) : x ∈ cornerRadical ↔ IsNilpotent x :=
-  (TwoSidedIdeal.mem_ker _).trans (cornerDiagonal_zero_iff_nilpotent _ _ _ _)
-
-lemma cornerRadical_mem_in (x : ConcreteCorner) : x ∈ cornerRadical ↔
-    cornerIn x ∈ intrinsicIdeal sourceIdeal sourceIdeal_admissible := by
-  rw [cornerRadical_mem, intrinsicIdeal_mem]
-  exact corner_nilpotent_iff x
-
-lemma ringIdealPower_one_eq {R : Type} [Ring R] (J : TwoSidedIdeal R) :
-    ringIdealPower J 1 = J := by
-  apply le_antisymm
-  · apply TwoSidedIdeal.span_le.mpr
-    rintro _ ⟨x,hx,y,hy,rfl⟩
-    exact J.mul_mem_right x y hx
-  · intro x hx
-    apply TwoSidedIdeal.subset_span
-    exact ⟨x,hx,1,TwoSidedIdeal.mem_top _,(mul_one x).symm⟩
-
-lemma cornerPower_in (n : ℕ) {x : ConcreteCorner} (hx : x ∈ ringIdealPower cornerRadical n) :
-    cornerIn x ∈ ringIdealPower (intrinsicIdeal sourceIdeal sourceIdeal_admissible) n := by
-  have h (n : ℕ) : ringIdealPower cornerRadical n ≤
-      (ringIdealPower (intrinsicIdeal sourceIdeal sourceIdeal_admissible) n).comap cornerIn := by
-    induction n with
-    | zero =>
-      intro x hx
-      exact (TwoSidedIdeal.mem_comap (f := cornerIn)).mpr (TwoSidedIdeal.mem_top _)
-    | succ n ih =>
-      apply TwoSidedIdeal.span_le.mpr
-      rintro _ ⟨a,ha,b,hb,rfl⟩
-      apply (TwoSidedIdeal.mem_comap (f := cornerIn)).mpr
-      rw [map_mul]
-      apply TwoSidedIdeal.subset_span
-      exact ⟨_,(cornerRadical_mem_in a).mp ha,_,(TwoSidedIdeal.mem_comap (f := cornerIn)).mp (ih hb),rfl⟩
-  exact (TwoSidedIdeal.mem_comap (f := cornerIn)).mp (h n hx)
-
-lemma cornerCube_zero (x : ConcreteCorner) (hx : x ∈ ringIdealPower cornerRadical 3) : x = 0 := by
-  have h := cornerPower_in 3 hx
-  change cornerIn x ∈ (ringIdealPower (intrinsicIdeal sourceIdeal sourceIdeal_admissible) 3 : Set _) at h
-  rw [← intrinsicIdeal_power_image] at h
-  obtain ⟨r,hr,he⟩ := h
-  have hl := high_idealPow 3 r hr
-  have hz : r=0 := by
-    ext p
-    rcases p with ⟨u,v,q⟩
-    exact hl _ (by change q.length < 3; have := path_length_height q; have := height_le_two v; omega)
-  rw [hz, map_zero] at he
-  exact Subtype.ext he.symm
-
-lemma cornerArrow_rad (u v : RetainedVertex) (a : u.1 ⟶ v.1) : cornerArrow u v a ∈ cornerRadical := by
-  apply (cornerRadical_mem _).mpr
-  apply (corner_nilpotent_iff _).mpr
-  apply (nilpotent_iff_arrow_image sourceIdeal sourceIdeal_admissible _).mpr
-  refine ⟨_,?_,rfl⟩
-  apply TwoSidedIdeal.subset_span
-  exact ⟨u.1,v.1,a,rfl⟩
-
-lemma cornerArrow_not_sq (u v : RetainedVertex) (a : u.1 ⟶ v.1) :
-    cornerArrow u v a ∉ ringIdealPower cornerRadical 2 := by
-  intro hm
-  have hm' := cornerPower_in 2 hm
-  change cornerIn (cornerArrow u v a) ∈ (ringIdealPower (intrinsicIdeal sourceIdeal sourceIdeal_admissible) 2 : Set _) at hm'
-  rw [← intrinsicIdeal_power_image] at hm'
-  obtain ⟨r,hr,he⟩ := hm'
-  let p : P BranchV := ⟨u.1,v.1,a.toPath⟩
-  have he' : sourceIdeal.ringCon.mk' r = sourceIdeal.ringCon.mk' (Finsupp.single p 1) := he
-  have hd : Finsupp.single p 1 - r ∈ sourceIdeal := by
-    rw [← mk_eq_zero_iff, map_sub, he', sub_self]
-  obtain ⟨m,hm0,hml,hmh⟩ := sourceIdeal_admissible
-  have hdeg : len p < 2 := by change 1 < 2; decide
-  have hr0 := high_idealPow 2 r hr p hdeg
-  have hd0 := high_idealPow 2 _ (hmh hd) p hdeg
-  rw [Finsupp.sub_apply, Finsupp.single_eq_same, hr0, sub_zero] at hd0
-  exact one_ne_zero hd0
-
-lemma cornerProduct_factor (i : Fin 4) :
-    cornerArrow cornerSource (cornerMiddle i) (PLift.up rfl) *
-      cornerArrow (cornerMiddle i) cornerSink (PLift.up rfl) = cornerProduct (retainedBranch i) := by
-  apply Subtype.ext
-  exact quotient_product_of_arrows sourceIdeal source (middle (retainedBranch i)) sink
-    (PLift.up rfl) (PLift.up rfl)
-
-lemma cornerProduct_sq (i : Fin 4) : cornerProduct (retainedBranch i) ∈ ringIdealPower cornerRadical 2 := by
-  rw [← cornerProduct_factor i]
-  apply TwoSidedIdeal.subset_span
-  have ha := cornerArrow_rad cornerSource (cornerMiddle i) (PLift.up rfl)
-  have hb := cornerArrow_rad (cornerMiddle i) cornerSink (PLift.up rfl)
-  exact ⟨_,ha,_,(ringIdealPower_one_eq cornerRadical).symm ▸ hb,rfl⟩
-
-lemma cornerProduct_axis_independent (a b : ℚ)
-    (h : a • cornerProduct 0 + b • cornerProduct 1 = 0) : a=0 ∧ b=0 := by
-  apply productPath_axis_independent
-  have hh := congrArg cornerIn h
-  rw [map_add,cornerIn_smul,cornerIn_smul,map_zero] at hh
-  exact hh
-
-lemma cornerProduct_two : cornerProduct 2 = cornerProduct 0 + cornerProduct 1 :=
-  Subtype.ext productPath_two
-lemma cornerProduct_three : cornerProduct 3 = cornerProduct 0 + (5 : ℕ) • cornerProduct 1 :=
-  Subtype.ext productPath_three
-lemma cornerProduct_duplicate (i : Fin 4) :
-    cornerProduct ⟨i.val+4,by omega⟩ = cornerProduct 1 :=
-  Subtype.ext (productPath_duplicate i)
-
-private lemma exists_duplicate (i : Fin 8) (h : 4 ≤ i.val) :
-    ∃ j : Fin 4, i = ⟨j.val+4,by omega⟩ := by
-  refine ⟨⟨i.val-4,by omega⟩,Fin.ext ?_⟩
-  change i.val = i.val-4+4
-  omega
-
-private lemma exists_retained_index (i : Fin 8) (h : i.val < 4) :
-    ∃ j : Fin 4, retainedBranch j = i := ⟨⟨i.val,h⟩, Fin.ext rfl⟩
-
-lemma cornerProduct_sq_all (i : Fin 8) : cornerProduct i ∈ ringIdealPower cornerRadical 2 := by
-  by_cases hi : i.val < 4
-  · obtain ⟨j,rfl⟩ := exists_retained_index i hi
-    exact cornerProduct_sq j
-  · obtain ⟨j,hj⟩ := exists_duplicate i (le_of_not_gt hi)
-    rw [hj,cornerProduct_duplicate j]
-    exact cornerProduct_sq (1 : Fin 4)
-
-private lemma sandwich_coeff (u v : BranchV) (r : PathAlgebra ℚ BranchV) (p : P BranchV) :
-    (vertexElem u * r * vertexElem v : PathAlgebra ℚ BranchV) p = if u = p.1 ∧ p.2.1 = v then r p else 0 := by
-  classical
-  induction r using Finsupp.induction_linear with
-  | zero => simp
-  | add a b ha hb =>
-    simp only [mul_add,add_mul,Finsupp.add_apply,ha,hb]
-    split <;> simp_all
-  | single q c =>
-    rw [vertex_left_basis]
-    by_cases hqp : q=p
-    · subst q
-      by_cases hu : u=p.1 <;> by_cases hv : p.2.1=v <;>
-        simp [hu,hv,basis_right_vertex]
-    · by_cases hu : u=q.1 <;> by_cases hv : q.2.1=v <;>
-        by_cases hp : u=p.1 ∧ p.2.1=v <;>
-        simp [hu,hv,hp,basis_right_vertex,Finsupp.single_apply,hqp] <;> split <;> simp [Finsupp.single_apply,hqp]
-
-private lemma branchArrow_eq {u v : BranchV} (a b : u ⟶ v) : a = b := by
-  change PLift (height v = height u + 1) at a b
-  cases a
-  cases b
-  rfl
-
-private lemma path_eq_lift_arrow {u v : BranchV} (a : u ⟶ v) (p : Quiver.Path u v) :
-    p = a.toPath := by
-  have h := path_length_height p
-  have ha := a.down
-  have hl : p.length = 1 := by omega
-  cases p with
-  | nil => simp at hl
-  | cons q b =>
-    have hz : q.length = 0 := by rw [Quiver.Path.length_cons] at hl; omega
-    obtain rfl := q.eq_of_length_zero hz
-    rw [q.eq_nil_of_length_zero hz]
-    have hba : b = a := branchArrow_eq b a
-    exact congrArg Quiver.Hom.toPath hba
-
-lemma branchPath_surjective : Function.Surjective branchPath := by
-  intro p
-  have hfull := path_length_height p
-  change p.length + 0 = 2 at hfull
-  have hlen : p.length = 1+1 := by omega
-  obtain ⟨u,f,q,hq,hp⟩ := p.eq_toPath_comp_of_length_eq_succ hlen
-  have hq' : q.length = 0+1 := hq
-  obtain ⟨v,g,s,hs,hqq⟩ := q.eq_toPath_comp_of_length_eq_succ hq'
-  obtain rfl := s.eq_of_length_zero hs
-  rw [s.eq_nil_of_length_zero hs,Quiver.Path.comp_nil] at hqq
-  have ha := f.down
-  change height u = 1 at ha
-  obtain ⟨i,rfl⟩ : ∃ i, u = middle i := by
-    rcases u with _ | (_ | i)
-    · simp [height] at ha
-    · simp [height] at ha
-    · exact ⟨i,rfl⟩
-  refine ⟨i,?_⟩
-  rw [hp,hqq]
-  let f' : source ⟶ middle i := PLift.up rfl
-  let g' : middle i ⟶ sink := PLift.up rfl
-  rw [branchArrow_eq f f',branchArrow_eq g g'] <;> rfl
-
-private lemma sourcePair_of_gap (u v : BranchV) (hh : height u + 2 = height v) :
-    u = source ∧ v = sink := by
-  rcases u with _ | (_ | _) <;> rcases v with _ | (_ | _) <;> simp_all [height,source,sink]
-
-private lemma rad_cut_lift (u v : RetainedVertex) (x : ConcreteCorner) (hx : x ∈ cornerRadical) :
-    ∃ r : PathAlgebra ℚ BranchV, High 1 r ∧
-      cornerIn (cornerV u * x * cornerV v) =
-        sourceIdeal.ringCon.mk' (vertexElem u.1 * r * vertexElem v.1) := by
-  have hnil := (intrinsicIdeal_mem sourceIdeal sourceIdeal_admissible _).mp
-    ((cornerRadical_mem_in x).mp hx)
-  obtain ⟨r,hr,he⟩ := (nilpotent_iff_arrow_image sourceIdeal sourceIdeal_admissible _).mp hnil
-  refine ⟨r,high_arrow _ hr,?_⟩
-  rw [map_mul,map_mul,map_mul,map_mul,he]
-  rfl
-
-lemma cornerRad_cut_zero (u v : RetainedVertex) (h : height v.1 ≤ height u.1)
-    (x : ConcreteCorner) (hx : x ∈ cornerRadical) : cornerV u * x * cornerV v = 0 := by
-  obtain ⟨r,hr,he⟩ := rad_cut_lift u v x hx
-  apply Subtype.ext
-  change cornerIn (cornerV u * x * cornerV v) = 0
-  rw [he]
-  have hz : (vertexElem u.1 * r * vertexElem v.1) = 0 := by
-    ext p
-    rw [sandwich_coeff]
-    split
-    · obtain ⟨ha,hb⟩ := ‹u.1 = p.1 ∧ p.2.1 = v.1›
-      have hh := path_length_height p.2.2
-      change len p + height p.1 = height p.2.1 at hh
-      have hha := congrArg height ha
-      have hhb := congrArg height hb
-      exact hr _ (by omega)
-    · rfl
-  rw [hz,map_zero]
-
-lemma cornerRad_cut_arrow (u v : RetainedVertex) (h : height v.1 = height u.1+1)
-    (x : ConcreteCorner) (hx : x ∈ cornerRadical) :
-    ∃ c : ℚ, cornerV u * x * cornerV v = c • cornerArrow u v (PLift.up h) := by
-  obtain ⟨r,hr,he⟩ := rad_cut_lift u v x hx
-  let a : u.1 ⟶ v.1 := PLift.up h
-  let p : P BranchV := ⟨u.1,v.1,a.toPath⟩
-  refine ⟨r p,?_⟩
-  have hs : (vertexElem u.1 * r * vertexElem v.1) = Finsupp.single p (r p) := by
-    classical
-    ext q
-    rw [sandwich_coeff]
-    by_cases hh : u.1 = q.1 ∧ q.2.1 = v.1
-    · have hpq : p = q := by
-        rcases q with ⟨b,c,path⟩
-        change u.1 = b ∧ c = v.1 at hh
-        obtain ⟨rfl,rfl⟩ := hh
-        rw [path_eq_lift_arrow a path]
-      rw [if_pos hh, ← hpq, Finsupp.single_eq_same]
-    · have hn : p ≠ q := by rintro rfl; exact hh ⟨rfl,rfl⟩
-      rw [if_neg hh,Finsupp.single_eq_of_ne' hn]
-  apply Subtype.ext
-  change cornerIn (cornerV u * x * cornerV v) = cornerIn (r p • cornerArrow u v a)
-  rw [he,hs,cornerIn_smul]
-  change sourceIdeal.ringCon.mk' (Finsupp.single p (r p)) =
-    (r p) • sourceIdeal.ringCon.mk' (Finsupp.single p 1)
-  have hsm : (r p) • Finsupp.single p 1 = Finsupp.single p (r p) := by simp
-  rw [← hsm]
-  rfl
-
-lemma cornerRad_cut_sink_span (x : ConcreteCorner) (hx : x ∈ cornerRadical) :
-    ∃ a : Fin 8 → ℚ, cornerV cornerSource * x * cornerV cornerSink =
-      ∑ i : Fin 8, a i • cornerProduct i := by
-  obtain ⟨r,hr,he⟩ := rad_cut_lift cornerSource cornerSink x hx
-  let a : Fin 8 → ℚ := fun i => r (branchEmbed i)
-  have hs : (vertexElem source * r * vertexElem sink) =
-      ∑ i : Fin 8, a i • branchBasis i := by
-    classical
-    ext q
-    rw [sandwich_coeff]
-    by_cases h : source = q.1 ∧ q.2.1 = sink
-    · have hq : ∃ i, branchEmbed i = q := by
-        rcases q with ⟨u,v,p⟩
-        change source=u ∧ v=sink at h
-        obtain ⟨rfl,rfl⟩ := h
-        obtain ⟨i,rfl⟩ := branchPath_surjective p
-        exact ⟨i,rfl⟩
-      obtain ⟨i,rfl⟩ := hq
-      rw [if_pos h]
-      simp [Finsupp.finsetSum_apply,branchBasis,Finsupp.smul_apply,Finsupp.single_apply,branchEmbed.injective.eq_iff,a]
-    · rw [if_neg h,Finsupp.finsetSum_apply]
-      symm
-      apply Finset.sum_eq_zero
-      intro i _
-      have hn : branchEmbed i ≠ q := by rintro rfl; exact h ⟨rfl,rfl⟩
-      simp [branchBasis,Finsupp.single_apply,hn,Finsupp.smul_apply]
-  refine ⟨a,Subtype.ext ?_⟩
-  change cornerIn (cornerV cornerSource * x * cornerV cornerSink) = cornerIn (∑ i, a i • cornerProduct i)
-  rw [he]
-  change sourceIdeal.ringCon.mk' (vertexElem source * r * vertexElem sink) = cornerIn (∑ i, a i • cornerProduct i)
-  rw [hs,map_sum,map_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  rw [cornerIn_smul]
-  rfl
-
-lemma cornerRad_cut_nonadj_sq (u v : RetainedVertex) (h : height v.1 ≠ height u.1+1)
-    (x : ConcreteCorner) (hx : x ∈ cornerRadical) :
-    cornerV u * x * cornerV v ∈ ringIdealPower cornerRadical 2 := by
-  by_cases hle : height v.1 ≤ height u.1
-  · rw [cornerRad_cut_zero u v hle x hx]
-    exact TwoSidedIdeal.zero_mem _
-  · have hu := height_le_two u.1
-    have hv := height_le_two v.1
-    have hg : height u.1 + 2 = height v.1 := by omega
-    obtain ⟨hs,ht⟩ := sourcePair_of_gap _ _ hg
-    have hu' : u = cornerSource := Subtype.ext hs
-    have hv' : v = cornerSink := Subtype.ext ht
-    obtain ⟨a,ha⟩ := cornerRad_cut_sink_span x hx
-    rw [hu',hv',ha]
-    apply sum_mem
-    intro i hi
-    rw [Algebra.smul_def]
-    exact TwoSidedIdeal.mul_mem_left _ _ _ (cornerProduct_sq_all i)
-
-lemma cornerArrow_in_cut (u v : RetainedVertex) (a : u.1 ⟶ v.1) :
-    cornerV u * cornerArrow u v a * cornerV v = cornerArrow u v a := by
-  apply Subtype.ext
-  change quotientVertexElem sourceIdeal u.1 * sourceIdeal.ringCon.mk' (Finsupp.single ⟨u.1,v.1,a.toPath⟩ 1) *
-    quotientVertexElem sourceIdeal v.1 = _
-  rw [quotientVertexElem,quotientVertexElem,← map_mul,← map_mul]
-  rw [vertex_left_basis,if_pos rfl,basis_right_vertex,if_pos rfl]
-  rfl
-
-lemma cornerAdjacent_cases (u v : RetainedVertex) (h : height v.1 = height u.1+1) :
-    (u = cornerSource ∧ ∃ i, v = cornerMiddle i) ∨ (v = cornerSink ∧ ∃ i, u = cornerMiddle i) := by
-  rcases retained_cases u with rfl | rfl | ⟨i,rfl⟩ <;>
-    rcases retained_cases v with rfl | rfl | ⟨j,rfl⟩
-  all_goals try have hf : False := by simpa [cornerSource,cornerSink,cornerMiddle,source,sink,middle,height] using h
-  all_goals first | exact False.elim hf | exact Or.inl ⟨rfl,⟨j,rfl⟩⟩ | exact Or.inr ⟨rfl,⟨i,rfl⟩⟩
-
-lemma cornerMiddle_inj : Function.Injective cornerMiddle := by
-  intro i j h
-  have hh := congrArg Subtype.val h
-  change Option.some (some (retainedBranch i)) = some (some (retainedBranch j)) at hh
-  have hvals := congrArg Fin.val (Option.some.inj (Option.some.inj hh))
-  exact Fin.ext hvals
-
-section PresentedCorner
-variable {W : Type} [Fintype W] [DecidableEq W] [Quiver W]
-
-lemma actual_corner_vertex_match (J : TwoSidedIdeal (PathAlgebra ℚ W))
-    (hJ : IsAdmissible J) (E : ConcreteCorner ≃ₐ[ℚ] QuotAlg J) :
-    ∃ (σ : RetainedVertex ≃ W) (E' : ConcreteCorner ≃ₐ[ℚ] QuotAlg J), ∀ u,
-      E' (cornerV u) = quotientVertexElem J (σ u) := by
-  classical
-  apply match_labeled_vertices
-    (cornerDiagonal sourceIdeal sourceIdeal_admissible retained) (quotientVertex J hJ)
-    (cornerDiagonal_surj sourceIdeal sourceIdeal_admissible retained) (quotientVertex_surj J hJ)
-    (cornerDiagonal_zero_iff_nilpotent sourceIdeal sourceIdeal_admissible retained)
-    (quotient_vertex_zero_iff_nilpotent J hJ) cornerV (quotientVertexElem J)
-    cornerV_mul (quotientVertexElem_mul J) (quotientVertexElem_sum J)
-    cornerV_diagonal (quotientVertex_quotientVertexElem J hJ) E
-
-private lemma presenting_iso_radical (J : TwoSidedIdeal (PathAlgebra ℚ W))
-    (hJ : IsAdmissible J) (E : ConcreteCorner ≃ₐ[ℚ] QuotAlg J) (x : ConcreteCorner) :
-    x ∈ cornerRadical ↔ E x ∈ intrinsicIdeal J hJ := by
-  rw [cornerRadical_mem, intrinsicIdeal_mem J hJ]
-  exact (nilpotent_ringEquiv E.toRingEquiv x).symm
-
-private lemma cut_grade_rank_is_zero
-    (u v : RetainedVertex) (h : height v.1 ≠ height u.1 + 1) :
-    Module.finrank ℚ (radicalGradeCut ℚ cornerRadical (cornerV u) (cornerV v)) = 0 := by
-  have heq : radicalGradeCut ℚ cornerRadical (cornerV u) (cornerV v) = ⊥ := by
-    apply le_antisymm _ bot_le
-    intro y hy
-    obtain ⟨x,hx,rfl⟩ := (mem_radicalGradeCut ℚ cornerRadical _ _ y).1 hy
-    apply (Submodule.mem_bot ℚ).2
-    exact (Submodule.Quotient.mk_eq_zero _).2 (cornerRad_cut_nonadj_sq u v h x hx)
-  rw [heq]
-  exact finrank_bot ℚ (RadicalGrade ℚ cornerRadical)
-
-private lemma cut_grade_rank_is_one
-    (u v : RetainedVertex) (h : height v.1 = height u.1 + 1) :
-    Module.finrank ℚ (radicalGradeCut ℚ cornerRadical (cornerV u) (cornerV v)) = 1 := by
-  let a := cornerArrow u v (PLift.up h)
-  let y : RadicalGrade ℚ cornerRadical := Submodule.Quotient.mk a
-  let B := radicalGradeCut ℚ cornerRadical (cornerV u) (cornerV v)
-  have hy : y ≠ 0 := fun h0 => cornerArrow_not_sq u v (PLift.up h)
-    ((Submodule.Quotient.mk_eq_zero _).mp h0)
-  have hm : y ∈ B := (mem_radicalGradeCut ℚ cornerRadical _ _ y).2
-    ⟨a, cornerArrow_rad u v _, congrArg Submodule.Quotient.mk (cornerArrow_in_cut u v _)⟩
-  have heq : B = ℚ ∙ y := by
-    apply le_antisymm _ ((Submodule.span_singleton_le_iff_mem y B).2 hm)
-    intro z hz
-    obtain ⟨r,hr,rfl⟩ := (mem_radicalGradeCut ℚ cornerRadical _ _ z).1 hz
-    obtain ⟨c,hc⟩ := cornerRad_cut_arrow u v h r hr
-    rw [hc]
-    exact (Submodule.mem_span_singleton).2 ⟨c,rfl⟩
-  change Module.finrank ℚ B = 1
-  rw [heq,finrank_span_singleton hy]
-
-variable [∀ a b : W, Finite (a ⟶ b)]
-
-lemma presenting_arrow_cardinality (J : TwoSidedIdeal (PathAlgebra ℚ W))
-    (hJ : IsAdmissible J) (σ : RetainedVertex ≃ W) (E : ConcreteCorner ≃ₐ[ℚ] QuotAlg J)
-    (hE : ∀ u, E (cornerV u) = quotientVertexElem J (σ u)) (u v : RetainedVertex) :
-    Nat.card (σ u ⟶ σ v) = if height v.1 = height u.1 + 1 then 1 else 0 := by
-  classical
-  letI := Fintype.ofFinite (σ u ⟶ σ v)
-  have hgrade := (radicalGradeCutEquiv ℚ cornerRadical (intrinsicIdeal J hJ) E
-    (presenting_iso_radical J hJ E) (cornerV u) (cornerV v)).finrank_eq
-  rw [hE u,hE v] at hgrade
-  have hcoeff := (arrowCoeffEquiv J hJ (σ u) (σ v)).finrank_eq
-  rw [Module.finrank_finsupp_self] at hcoeff
-  rw [Nat.card_eq_fintype_card, hcoeff, ← hgrade]
-  split_ifs with h
-  · exact cut_grade_rank_is_one u v h
-  · exact cut_grade_rank_is_zero u v h
-
-lemma presenting_arrow_rises (J : TwoSidedIdeal (PathAlgebra ℚ W))
-    (hJ : IsAdmissible J) (σ : RetainedVertex ≃ W) (E : ConcreteCorner ≃ₐ[ℚ] QuotAlg J)
-    (hE : ∀ u, E (cornerV u) = quotientVertexElem J (σ u))
-    {u v : W} (f : u ⟶ v) :
-    height (σ.symm v).1 = height (σ.symm u).1 + 1 := by
-  classical
-  have hn : 0 < Nat.card (u ⟶ v) := Nat.card_pos_iff.mpr ⟨⟨f⟩,inferInstance⟩
-  have h := presenting_arrow_cardinality J hJ σ E hE (σ.symm u) (σ.symm v)
-  rw [σ.apply_symm_apply,σ.apply_symm_apply] at h
-  by_contra hz
-  rw [if_neg hz] at h
-  omega
-
-noncomputable def presenting_adjacent_edge (J : TwoSidedIdeal (PathAlgebra ℚ W))
-    (hJ : IsAdmissible J) (σ : RetainedVertex ≃ W) (E : ConcreteCorner ≃ₐ[ℚ] QuotAlg J)
-    (hE : ∀ u, E (cornerV u) = quotientVertexElem J (σ u))
-    (u v : RetainedVertex) (h : height v.1 = height u.1 + 1) : σ u ⟶ σ v := by
-  classical
-  have hcard := presenting_arrow_cardinality J hJ σ E hE u v
-  rw [if_pos h] at hcard
-  exact Classical.choice (Nat.card_pos_iff.mp (by omega : 0 < Nat.card (σ u ⟶ σ v))).1
-
-private lemma presenting_adjacent_unique (J : TwoSidedIdeal (PathAlgebra ℚ W))
-    (hJ : IsAdmissible J) (σ : RetainedVertex ≃ W) (E : ConcreteCorner ≃ₐ[ℚ] QuotAlg J)
-    (hE : ∀ u, E (cornerV u) = quotientVertexElem J (σ u))
-    (u v : RetainedVertex) (h : height v.1 = height u.1 + 1) : Subsingleton (σ u ⟶ σ v) := by
-  classical
-  have hcard := presenting_arrow_cardinality J hJ σ E hE u v
-  rw [if_pos h] at hcard
-  exact (Finite.card_le_one_iff_subsingleton).mp hcard.le
-
-end PresentedCorner
-
-section ComparablePaths
-variable {W : Type} [Fintype W] [DecidableEq W] [Quiver W]
-variable [∀ a b : W, Finite (a ⟶ b)]
-private lemma height_middle_exists (u : RetainedVertex) (h : height u.1 = 1) :
-    ∃ i : Fin 4, u = cornerMiddle i := by
-  rcases retained_cases u with h'|h'|h'
-  · rw [h'] at h
-    change 0 = 1 at h
-    omega
-  · rw [h'] at h
-    change 2 = 1 at h
-    omega
-  · exact h'
-
-private lemma path_length_one_as_arrow {u v : W} (p : Quiver.Path u v) (h : p.length = 1) :
-    ∃ f : u ⟶ v, p = f.toPath := by
-  obtain ⟨w,f,q,hq,rfl⟩ := Quiver.Path.eq_toPath_comp_of_length_eq_succ p h
-  obtain rfl := Quiver.Path.eq_of_length_zero q hq
-  rw [Quiver.Path.eq_nil_of_length_zero q hq, Quiver.Path.comp_nil]
-  exact ⟨f,rfl⟩
-
-private lemma presenting_arrow_nonzero (J : TwoSidedIdeal (PathAlgebra ℚ W))
-    (hJ : IsAdmissible J) {a b : W} (f : a ⟶ b) :
-    J.ringCon.mk' (Finsupp.single ⟨a,b,f.toPath⟩ 1) ≠ 0 := by
-  intro h
-  have hi := (mk_eq_zero_iff J _).1 h
-  obtain ⟨m,hm,hlo,hhi⟩ := hJ
-  have hz := high_idealPow 2 _ (hhi hi) (⟨a,b,f.toPath⟩ : P W) (by simp [len])
-  simpa using hz
-
-variable (J : TwoSidedIdeal (PathAlgebra ℚ W)) (hJ : IsAdmissible J)
-variable (σ : RetainedVertex ≃ W) (E : ConcreteCorner ≃ₐ[ℚ] QuotAlg J)
-variable (hE : ∀ u, E (cornerV u) = quotientVertexElem J (σ u))
-include hJ hE
-
-private lemma presenting_path_height {u v : W} (p : Quiver.Path u v) :
-    p.length + height (σ.symm u).1 = height (σ.symm v).1 := by
-  induction p with
-  | nil => simp
-  | cons p f ih =>
-    have hf := presenting_arrow_rises J hJ σ E hE f
-    rw [Quiver.Path.length_cons]
-    omega
-
-lemma presenting_paths_short {u v : W} (p : Quiver.Path u v) : p.length ≤ 2 := by
-  have hp := presenting_path_height J hJ σ E hE p
-  have h := height_le_two (σ.symm v).1
-  omega
-
-lemma presenting_arrow_cube_le :
-    idealPow (arrowIdeal ℚ W) 3 ≤ J := by
-  intro r hr
-  have hh := high_idealPow 3 r hr
-  have hz : r = 0 := by
-    ext p
-    rcases p with ⟨u,v,p⟩
-    have hp := presenting_paths_short J hJ σ E hE p
-    exact hh _ (by change p.length < 3; omega)
-  rw [hz]
-  exact J.zero_mem
-
-noncomputable def presenting_first (i : Fin 4) : σ cornerSource ⟶ σ (cornerMiddle i) :=
-  presenting_adjacent_edge J hJ σ E hE cornerSource (cornerMiddle i) rfl
-
-noncomputable def presenting_last (i : Fin 4) : σ (cornerMiddle i) ⟶ σ cornerSink :=
-  presenting_adjacent_edge J hJ σ E hE (cornerMiddle i) cornerSink rfl
-
-noncomputable def presenting_branch (i : Fin 4) : Quiver.Path (σ cornerSource) (σ cornerSink) :=
-  (presenting_first J hJ σ E hE i).toPath.cons (presenting_last J hJ σ E hE i)
-
-private lemma presenting_branch_inj : Function.Injective (presenting_branch J hJ σ E hE) := by
-  intro i j hh
-  unfold presenting_branch at hh
-  rw [Quiver.Path.cons.injEq] at hh
-  exact cornerMiddle_inj (σ.injective hh.1)
-
-noncomputable def presenting_branchEmbed : Fin 4 ↪ P W where
-  toFun i := ⟨σ cornerSource,σ cornerSink,presenting_branch J hJ σ E hE i⟩
-  inj' := by
-    intro i j h
-    apply presenting_branch_inj J hJ σ E hE
-    simpa only [Sigma.mk.injEq, heq_eq_eq, true_and] using h
-
-private lemma presenting_branch_surj
-    (p : Quiver.Path (σ cornerSource) (σ cornerSink)) (h : p.length = 2) :
-    ∃ i, p = presenting_branch J hJ σ E hE i := by
-  obtain ⟨w,f,q,hq,rfl⟩ := Quiver.Path.eq_toPath_comp_of_length_eq_succ p h
-  have hw := presenting_arrow_rises J hJ σ E hE f
-  rw [σ.symm_apply_apply] at hw
-  have hw1 : height (σ.symm w).1 = 1 := hw
-  obtain ⟨i,hi⟩ := height_middle_exists (σ.symm w) hw1
-  have hw' : w = σ (cornerMiddle i) := (σ.apply_symm_apply w).symm.trans (congrArg σ hi)
-  subst w
-  obtain ⟨g,rfl⟩ := path_length_one_as_arrow q hq
-  letI : Subsingleton (σ cornerSource ⟶ σ (cornerMiddle i)) :=
-    presenting_adjacent_unique J hJ σ E hE cornerSource (cornerMiddle i) rfl
-  letI : Subsingleton (σ (cornerMiddle i) ⟶ σ cornerSink) :=
-    presenting_adjacent_unique J hJ σ E hE (cornerMiddle i) cornerSink rfl
-  have hf : f = presenting_first J hJ σ E hE i := Subsingleton.elim _ _
-  have hg : g = presenting_last J hJ σ E hE i := Subsingleton.elim _ _
-  refine ⟨i,?_⟩
-  rw [hf,hg]
-  rfl
-
-lemma presenting_branchEmbed_characterization (p : P W) :
-    (len p = 2 ∧ p.1 = σ cornerSource ∧ p.2.1 = σ cornerSink) ↔
-       p ∈ Set.range (presenting_branchEmbed J hJ σ E hE) := by
-  constructor
-  · rcases p with ⟨u,v,p⟩
-    rintro ⟨h,hu,hv⟩
-    change u = σ cornerSource at hu
-    change v = σ cornerSink at hv
-    subst u; subst v
-    have h' : p.length = 2 := h
-    obtain ⟨i,rfl⟩ := presenting_branch_surj J hJ σ E hE p h'
-    exact ⟨i,rfl⟩
-  · rintro ⟨i,rfl⟩
-    exact ⟨rfl,rfl,rfl⟩
-
-private lemma presenting_arrow_cuts_scale (u v : RetainedVertex)
-    (h : height v.1 = height u.1 + 1) (f : σ u ⟶ σ v) :
-    ∃ c : ℚ, c ≠ 0 ∧
-      E.symm (J.ringCon.mk' (Finsupp.single ⟨σ u,σ v,f.toPath⟩ 1)) =
-        c • cornerArrow u v (PLift.up h) := by
-  let r : PathAlgebra ℚ W := Finsupp.single ⟨σ u,σ v,f.toPath⟩ 1
-  let q := J.ringCon.mk' r
-  let x := E.symm q
-  have hr : r ∈ arrowIdeal ℚ W := TwoSidedIdeal.subset_span ⟨σ u,σ v,f,rfl⟩
-  have hq : q ∈ intrinsicIdeal J hJ :=
-    (intrinsicIdeal_mem J hJ q).2 ((nilpotent_iff_arrow_image J hJ q).2 ⟨r,hr,rfl⟩)
-  have hx : x ∈ cornerRadical := (presenting_iso_radical J hJ E x).2 (by simpa [x] using hq)
-  have hfix : quotientVertexElem J (σ u) * q * quotientVertexElem J (σ v) = q := by
-    change J.ringCon.mk' (vertexElem (σ u)) * J.ringCon.mk' r *
-      J.ringCon.mk' (vertexElem (σ v)) = J.ringCon.mk' r
-    rw [← map_mul,← map_mul]
-    apply congrArg J.ringCon.mk'
-    dsimp only [r]
-    rw [vertex_left_basis, if_pos rfl, basis_right_vertex, if_pos rfl]
-  have hxfix : cornerV u * x * cornerV v = x := by
-    apply E.injective
-    rw [map_mul,map_mul,hE u,hE v]
-    simpa [x] using hfix
-  obtain ⟨c,hc⟩ := cornerRad_cut_arrow u v h x hx
-  rw [hxfix] at hc
-  refine ⟨c,?_ ,hc⟩
-  intro hc0
-  rw [hc0,zero_smul] at hc
-  have hqq : q = 0 := by simpa [x] using congrArg E hc
-  exact presenting_arrow_nonzero J hJ f hqq
-
-lemma presenting_branch_scale (i : Fin 4) :
-    ∃ c : ℚ, c ≠ 0 ∧
-      E.symm (J.ringCon.mk' (Finsupp.single (presenting_branchEmbed J hJ σ E hE i) 1)) =
-        c • cornerProduct (retainedBranch i) := by
-  let f := presenting_first J hJ σ E hE i
-  let g := presenting_last J hJ σ E hE i
-  obtain ⟨a,ha,h₁⟩ := presenting_arrow_cuts_scale J hJ σ E hE
-    cornerSource (cornerMiddle i) rfl f
-  obtain ⟨b,hb,h₂⟩ := presenting_arrow_cuts_scale J hJ σ E hE
-    (cornerMiddle i) cornerSink rfl g
-  refine ⟨a*b,mul_ne_zero ha hb,?_⟩
-  change E.symm (J.ringCon.mk' (Finsupp.single ⟨σ cornerSource,σ cornerSink,f.toPath.comp g.toPath⟩ 1)) = _
-  rw [← quotient_product_of_arrows J _ _ _ f g,map_mul,h₁,h₂]
-  rw [Algebra.smul_mul_assoc,Algebra.mul_smul_comm,smul_smul,cornerProduct_factor]
-
-end ComparablePaths
-
-
-section FourBranchObstruction
-
-open scoped BigOperators
-
-variable {V : Type} [Fintype V] [DecidableEq V] [Quiver V]
-
-/-- The coordinates at the four displayed paths. -/
-def fourRead (b : Fin 4 ↪ P V) : PathAlgebra ℚ V →ₗ[ℚ] (Fin 4 → ℚ) where
-  toFun r i := r (b i)
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
-
-noncomputable def fourWrite (b : Fin 4 ↪ P V) (a : Fin 4 → ℚ) : PathAlgebra ℚ V :=
-  ∑ i, Finsupp.single (b i) (a i)
-
-lemma fourWrite_at (b : Fin 4 ↪ P V) (a : Fin 4 → ℚ) (i : Fin 4) :
-    fourWrite b a (b i) = a i := by
-  classical
-  simp [fourWrite,Finsupp.finset_sum_apply,Finsupp.single_apply,b.injective.eq_iff]
-
-lemma fourWrite_off (b : Fin 4 ↪ P V) (a : Fin 4 → ℚ) (p : P V)
-    (hp : p ∉ Set.range b) : fourWrite b a p = 0 := by
-  classical
-  have h (i : Fin 4) : b i ≠ p := fun e => hp ⟨i,e⟩
-  simp [fourWrite,Finsupp.finset_sum_apply,Finsupp.single_apply,h]
-
-private lemma fourCut_apply (u v : V) (r : PathAlgebra ℚ V) (p : P V) :
-    cut 2 u v r p = if len p = 2 ∧ p.1 = u ∧ p.2.1 = v then r p else 0 := by
-  classical
-  change r.filter (fun p => len p = 2 ∧ p.1 = u ∧ p.2.1 = v) p = _
-  rw [Finsupp.filter_apply]
-
-lemma fourRead_write (b : Fin 4 ↪ P V) (a : Fin 4 → ℚ) :
-    fourRead b (fourWrite b a) = a := funext (fourWrite_at b a)
-
-lemma fourWrite_read_of_fixed (u v : V) (b : Fin 4 ↪ P V)
-    (hb : ∀ p : P V, (len p = 2 ∧ p.1 = u ∧ p.2.1 = v) ↔ p ∈ Set.range b)
-    (r : PathAlgebra ℚ V) (hr : cut 2 u v r = r) : fourWrite b (fourRead b r) = r := by
-  classical
-  ext p
-  by_cases hp : p ∈ Set.range b
-  · obtain ⟨i,rfl⟩ := hp
-    exact fourWrite_at b (fourRead b r) i
-  · have h := congrArg (fun a : PathAlgebra ℚ V => a p) hr
-    change cut 2 u v r p = r p at h
-    rw [fourCut_apply,if_neg (fun h => hp ((hb p).mp h))] at h
-    rw [fourWrite_off b _ p hp, ← h]
-
-lemma fourWrite_fixed (u v : V) (b : Fin 4 ↪ P V)
-    (hb : ∀ p : P V, (len p = 2 ∧ p.1 = u ∧ p.2.1 = v) ↔ p ∈ Set.range b)
-    (a : Fin 4 → ℚ) : cut 2 u v (fourWrite b a) = fourWrite b a := by
-  classical
-  ext p
-  rw [fourCut_apply]
-  split
-  · rfl
-  · next h => rw [fourWrite_off b a p (fun hh => h ((hb p).mpr hh))]
-
-private lemma fourSandwichCoeff (u v : V) (r : PathAlgebra ℚ V) (p : P V) :
-    (vertexElem u * r * vertexElem v : PathAlgebra ℚ V) p =
-      if u = p.1 ∧ p.2.1 = v then r p else 0 := by
-  classical
-  induction r using Finsupp.induction_linear with
-  | zero => simp
-  | add a b ha hb =>
-    simp only [mul_add,add_mul,Finsupp.add_apply,ha,hb]
-    split <;> simp_all
-  | single q c =>
-    rw [vertex_left_basis]
-    by_cases hqp : q=p
-    · subst q
-      by_cases hu : u=p.1 <;> by_cases hv : p.2.1=v <;>
-        simp [hu,hv,basis_right_vertex]
-    · have hz : Finsupp.single q c p = 0 := by
-        simp [Finsupp.single_apply,hqp,Ne.symm hqp]
-      rw [hz,ite_self]
-      by_cases hu : u=q.1
-      · rw [if_pos hu,basis_right_vertex]
-        split <;> simp [hz]
-      · rw [if_neg hu,zero_mul,Finsupp.zero_apply]
-
-/-- If the cubic arrow ideal is killed, the degree-two endpoint cut preserves
-the admissible ideal: it is a vertex sandwich modulo that cubic ideal. -/
-lemma degreeTwo_cut_mem_of_cube (I : TwoSidedIdeal (PathAlgebra ℚ V))
-    (hI : IsAdmissible I) (h3 : idealPow (arrowIdeal ℚ V) 3 ≤ I)
-    (u v : V) {r : PathAlgebra ℚ V} (hr : r ∈ I) : cut 2 u v r ∈ I := by
-  classical
-  let s : PathAlgebra ℚ V := vertexElem u * r * vertexElem v
-  have hs : s ∈ I := I.mul_mem_right _ _ (I.mul_mem_left _ _ hr)
-  have h2 : High 2 r := (idealPow_eq_high 2 r).mp (hI.choose_spec.2.2 hr)
-  have hd : High 3 (s - cut 2 u v r) := by
-    intro p hp
-    change (vertexElem u * r * vertexElem v : PathAlgebra ℚ V) p -
-      cut 2 u v r p = 0
-    rw [fourSandwichCoeff, fourCut_apply]
-    by_cases hlen : len p = 2
-    · simp [hlen,eq_comm]
-    · have hl : len p < 2 := by omega
-      simp [hlen,h2 p hl]
-  have hh : s - cut 2 u v r ∈ I := h3 ((idealPow_eq_high 3 _).mpr hd)
-  simpa only [sub_sub_cancel] using I.sub_mem hs hh
-
-lemma cube_le_of_path_bound (I : TwoSidedIdeal (PathAlgebra ℚ V))
-    (h : ∀ p : P V, len p < 3) : idealPow (arrowIdeal ℚ V) 3 ≤ I := by
-  intro r hr
-  have hhigh := (idealPow_eq_high 3 r).mp hr
-  have hz : r = 0 := by
-    ext p
-    exact hhigh p (h p)
-  simpa [hz] using I.zero_mem
-
-variable {A : Type} [AddCommGroup A] [Module ℚ A]
-
-def fourAxis (x y : A) : Fin 4 → A := ![x,y,x+y,x+(5 : ℚ) • y]
-
-private lemma fourWrite_map_combination (b : Fin 4 ↪ P V) (c : Fin 4 → ℚ)
-    (x y : A) (F : PathAlgebra ℚ V →ₗ[ℚ] A)
-    (hF : ∀ i, F (Finsupp.single (b i) 1) = c i • fourAxis x y i)
-    (a : Fin 4 → ℚ) :
-    F (fourWrite b a) =
-      (OMA.S_mo_369804.FourBranch.scaledMap (c 0) (c 1) (c 2) (c 3) a 0) • x +
-      (OMA.S_mo_369804.FourBranch.scaledMap (c 0) (c 1) (c 2) (c 3) a 1) • y := by
-  have hterm (i : Fin 4) : F (Finsupp.single (b i) (a i)) = (a i * c i) • fourAxis x y i := by
-    have he : Finsupp.single (b i) (a i) = a i • (Finsupp.single (b i) 1 : PathAlgebra ℚ V) := by
-      simp [Finsupp.smul_single]
-    rw [he,map_smul,hF,smul_smul]
-  rw [fourWrite,map_sum]
-  simp_rw [hterm]
-  simp only [Fin.sum_univ_succ,Fin.sum_univ_zero]
-  change (a 0*c 0) • x + ((a 1*c 1) • y +
-        ((a 2*c 2) • (x+y) + ((a 3*c 3) • (x+(5:ℚ) • y) + 0))) =
-    (a 0*c 0+a 2*c 2+a 3*c 3) • x +
-      (a 1*c 1+a 2*c 2+5*a 3*c 3) • y
+    intro hn
+    rcases ih (by omega) with ⟨hu_prev, hv_prev⟩
+    have hstep_u : mk0 (Finsupp.single (uPath ⟨n + 1, hn⟩) 1 -
+        Finsupp.single (uPath ⟨n, by omega⟩) 1 -
+        Finsupp.single (vPath ⟨n, by omega⟩) 1) = 0 :=
+      mk0_mem_zero (TwoSidedIdeal.subset_span (Or.inl (Or.inr ⟨⟨n, by omega⟩, rfl⟩)))
+    have hstep_v : mk0 (Finsupp.single (vPath ⟨n + 1, hn⟩) 1) =
+        mk0 (Finsupp.single (uPath ⟨n + 1, hn⟩) 1) :=
+      mk0_eq_iff.mpr (TwoSidedIdeal.subset_span (Or.inr ⟨⟨n, by omega⟩, rfl⟩))
+    simp only [map_sub, sub_eq_zero] at hstep_u
+    have hu_next : mk0 (Finsupp.single (uPath ⟨n + 1, hn⟩) 1) =
+        algebraMap ℚ A0 ((2 : ℚ) ^ (n + 1)) * cval Ω0 := by
+      have h1 : mk0 (Finsupp.single (uPath ⟨n + 1, hn⟩) 1) =
+          mk0 (Finsupp.single (uPath ⟨n, by omega⟩) 1) +
+            mk0 (Finsupp.single (vPath ⟨n, by omega⟩) 1) := by
+        have := sub_eq_iff_eq_add.mp hstep_u
+        rw [this, add_comm]
+      rw [h1, hu_prev, hv_prev, ← add_mul, ← map_add]
+      congr 2
+      ring
+    exact ⟨hu_next, hstep_v.trans hu_next⟩
+
+private lemma mk0_rel_xx : mk0 (Finsupp.single xxPath 1) = algebraMap ℚ A0 (128 : ℚ) * cval Ω0 := by
+  have hstep : mk0 (Finsupp.single xxPath 1 - Finsupp.single (uPath 6) 1 - Finsupp.single (vPath 6) 1) = 0 :=
+    mk0_mem_zero (TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inr (by simp)))))
+  simp only [map_sub, sub_eq_zero] at hstep
+  have h1 : mk0 (Finsupp.single xxPath 1) =
+      mk0 (Finsupp.single (uPath 6) 1) + mk0 (Finsupp.single (vPath 6) 1) := by
+    have := sub_eq_iff_eq_add.mp hstep
+    rw [this, add_comm]
+  rcases mk0_rel_u_v 6 with ⟨hu6, hv6⟩
+  rw [h1, hu6, hv6, ← add_mul, ← map_add]
+  congr 2
+  norm_num
+
+private lemma B0_mul_rules :
+    X0 * X0 = (128 : ℚ) • Ω0 ∧ X0 * Y0 = Ω0 ∧ Y0 * X0 = 0 ∧ Y0 * Y0 = Ω0 ∧
+    X0 * Ω0 = 0 ∧ Ω0 * X0 = 0 ∧ Y0 * Ω0 = 0 ∧ Ω0 * Y0 = 0 ∧ Ω0 * Ω0 = 0 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · apply cext
+    rw [corner_smul_val]
+    change mk0 (Finsupp.single xPath 1) * mk0 (Finsupp.single xPath 1) = algebraMap ℚ A0 128 * cval Ω0
+    rw [← map_mul, xPath, single_mul_single, dif_pos rfl, mul_one]
+    exact mk0_rel_xx
+  · apply cext
+    change mk0 (Finsupp.single xPath 1) * mk0 (Finsupp.single yPath 1) = cval Ω0
+    rw [← map_mul, xPath, yPath, single_mul_single, dif_pos rfl, mul_one]
+    rfl
+  · apply cext
+    change mk0 (Finsupp.single yPath 1) * mk0 (Finsupp.single xPath 1) = 0
+    rw [← map_mul, yPath, xPath, single_mul_single, dif_pos rfl, mul_one]
+    exact mk0_rel_yx
+  · apply cext
+    change mk0 (Finsupp.single yPath 1) * mk0 (Finsupp.single yPath 1) = cval Ω0
+    rw [← map_mul, yPath, single_mul_single, dif_pos rfl, mul_one]
+    exact mk0_rel_yy
+  · apply cext
+    change mk0 (Finsupp.single xPath 1) * mk0 (Finsupp.single xyPath 1) = 0
+    rw [← map_mul, xPath, xyPath, single_mul_single, dif_pos rfl, mul_one]
+    exact mk0_mem_zero (TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inl (Or.inl ⟨_, rfl, rfl⟩)))))
+  · apply cext
+    change mk0 (Finsupp.single xyPath 1) * mk0 (Finsupp.single xPath 1) = 0
+    rw [← map_mul, xyPath, xPath, single_mul_single, dif_pos rfl, mul_one]
+    exact mk0_mem_zero (TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inl (Or.inl ⟨_, rfl, rfl⟩)))))
+  · apply cext
+    change mk0 (Finsupp.single yPath 1) * mk0 (Finsupp.single xyPath 1) = 0
+    rw [← map_mul, yPath, xyPath, single_mul_single, dif_pos rfl, mul_one]
+    exact mk0_mem_zero (TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inl (Or.inl ⟨_, rfl, rfl⟩)))))
+  · apply cext
+    change mk0 (Finsupp.single xyPath 1) * mk0 (Finsupp.single yPath 1) = 0
+    rw [← map_mul, xyPath, yPath, single_mul_single, dif_pos rfl, mul_one]
+    exact mk0_mem_zero (TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inl (Or.inl ⟨_, rfl, rfl⟩)))))
+  · apply cext
+    change mk0 (Finsupp.single xyPath 1) * mk0 (Finsupp.single xyPath 1) = 0
+    rw [← map_mul, xyPath, single_mul_single, dif_pos rfl, mul_one]
+    have h4 : (Finsupp.single ⟨0, 0, (ax.toPath.comp ay.toPath).comp (ax.toPath.comp ay.toPath)⟩ (1 : ℚ) :
+        PathAlgebra ℚ (Fin 2)) =
+        Finsupp.single ⟨0, 0, (ax.toPath.comp ay.toPath).comp ax.toPath⟩ 1 *
+          Finsupp.single ⟨0, 0, ay.toPath⟩ 1 := by
+      rw [single_mul_single, dif_pos rfl, one_mul]
+      rfl
+    rw [h4]
+    exact mk0_mem_zero (TwoSidedIdeal.mul_mem_right _ _ _
+      (TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inl (Or.inl ⟨_, rfl, rfl⟩))))))
+
+private lemma B0_decomp (b : B0) :
+    b = c1 b • (1 : B0) + cx b • X0 + cy b • Y0 + cω b • Ω0 := by
+  apply cext
+  change cval b = cval (c1 b • (1 : B0)) + cval (cx b • X0) +
+    cval (cy b • Y0) + cval (cω b • Ω0)
+  rw [corner_smul_val, corner_smul_val, corner_smul_val, corner_smul_val]
+  rcases b with ⟨a, ha⟩
+  induction a using Quotient.inductionOn' with
+  | _ f =>
+    have hfe : mk0 f = e0 * mk0 f * e0 := ha.symm
+    change mk0 f = algebraMap ℚ A0 (c1A (mk0 f)) * e0 + algebraMap ℚ A0 (cxA (mk0 f)) * cval X0 +
+      algebraMap ℚ A0 (cyA (mk0 f)) * cval Y0 + algebraMap ℚ A0 (cωA (mk0 f)) * cval Ω0
+    have h1 : c1A (mk0 f) = f e0Path := rfl
+    have hx : cxA (mk0 f) = f xPath := rfl
+    have hy : cyA (mk0 f) = f yPath := rfl
+    have hω : cωA (mk0 f) = ψ0 f := rfl
+    rw [h1, hx, hy, hω]
+    conv_lhs => rw [hfe]
+    rw [← Finsupp.sum_single f]
+    simp only [Finsupp.sum, map_sum, Finset.mul_sum, Finset.sum_mul, Finsupp.finsetSum_apply]
+    rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl fun p _ => ?_
+    have hsm : Finsupp.single p (f p) = (f p) • Finsupp.single p (1 : ℚ) := by
+      rw [Finsupp.smul_single, smul_eq_mul, mul_one]
+    have hcomm : e0 * (algebraMap ℚ A0 (f p) * mk0 (Finsupp.single p 1)) * e0 =
+        algebraMap ℚ A0 (f p) * (e0 * mk0 (Finsupp.single p 1) * e0) := by
+      calc e0 * (algebraMap ℚ A0 (f p) * mk0 (Finsupp.single p 1)) * e0
+          = (e0 * algebraMap ℚ A0 (f p)) * mk0 (Finsupp.single p 1) * e0 := by simp only [mul_assoc]
+        _ = (algebraMap ℚ A0 (f p) * e0) * mk0 (Finsupp.single p 1) * e0 := by rw [Algebra.commutes]
+        _ = algebraMap ℚ A0 (f p) * (e0 * mk0 (Finsupp.single p 1) * e0) := by simp only [mul_assoc]
+    rw [hsm, mk0_smul, hcomm, mk0_e0_mul_single]
+    simp only [Finsupp.smul_apply, smul_eq_mul, map_smul, ψ0_single, one_mul]
+    rcases p with ⟨u, v, path⟩
+    by_cases huv : u = 0 ∧ v = 0
+    · rcases huv with ⟨rfl, rfl⟩
+      rw [if_pos ⟨rfl, rfl⟩]
+      cases path with
+      | nil =>
+        have hne1 : e0Path ≠ xPath := by intro h; have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [e0Path, xPath] at this
+        have hne2 : e0Path ≠ yPath := by intro h; have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [e0Path, yPath] at this
+        have hψ0 : ψ0Basis e0Path = 0 := ψ0Basis_eq_zero_of_ne e0Path (Or.inl (by decide))
+        change algebraMap ℚ A0 (f e0Path) * e0 =
+          algebraMap ℚ A0 (f e0Path * (Finsupp.single e0Path 1) e0Path) * e0 +
+          algebraMap ℚ A0 (f e0Path * (Finsupp.single e0Path 1) xPath) * cval X0 +
+          algebraMap ℚ A0 (f e0Path * (Finsupp.single e0Path 1) yPath) * cval Y0 +
+          algebraMap ℚ A0 (f e0Path * ψ0Basis e0Path) * cval Ω0
+        rw [Finsupp.single_eq_same, Finsupp.single_eq_of_ne' hne1, Finsupp.single_eq_of_ne' hne2, hψ0]
+        simp
+      | @cons w₁ _ p₁ a₁ =>
+        cases p₁ with
+        | nil =>
+          have hne0 : (⟨0, 0, Quiver.Path.nil.cons a₁⟩ : Q0Path) ≠ e0Path := by
+            intro h; have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [e0Path] at this
+          have hψ0 : ψ0Basis ⟨0, 0, Quiver.Path.nil.cons a₁⟩ = 0 :=
+            ψ0Basis_eq_zero_of_ne _ (Or.inl (by simp))
+          rcases (show ∀ k : Fin 2, k = 0 ∨ k = 1 by decide) a₁ with rfl | rfl
+          · have hne : xPath ≠ yPath := fun h =>
+              (by decide : (0 : Fin 2) ≠ 1) (eq_of_heq (path_cons_eq (sigma_path_eq h)).2.2)
+            change xPath ≠ e0Path at hne0
+            change ψ0Basis xPath = 0 at hψ0
+            change algebraMap ℚ A0 (f xPath) * cval X0 =
+              algebraMap ℚ A0 (f xPath * (Finsupp.single xPath 1) e0Path) * e0 +
+              algebraMap ℚ A0 (f xPath * (Finsupp.single xPath 1) xPath) * cval X0 +
+              algebraMap ℚ A0 (f xPath * (Finsupp.single xPath 1) yPath) * cval Y0 +
+              algebraMap ℚ A0 (f xPath * ψ0Basis xPath) * cval Ω0
+            rw [Finsupp.single_eq_of_ne' hne0, Finsupp.single_eq_same, Finsupp.single_eq_of_ne' hne, hψ0]
+            simp
+          · have hne : yPath ≠ xPath := fun h =>
+              (by decide : (1 : Fin 2) ≠ 0) (eq_of_heq (path_cons_eq (sigma_path_eq h)).2.2)
+            change yPath ≠ e0Path at hne0
+            change ψ0Basis yPath = 0 at hψ0
+            change algebraMap ℚ A0 (f yPath) * cval Y0 =
+              algebraMap ℚ A0 (f yPath * (Finsupp.single yPath 1) e0Path) * e0 +
+              algebraMap ℚ A0 (f yPath * (Finsupp.single yPath 1) xPath) * cval X0 +
+              algebraMap ℚ A0 (f yPath * (Finsupp.single yPath 1) yPath) * cval Y0 +
+              algebraMap ℚ A0 (f yPath * ψ0Basis yPath) * cval Ω0
+            rw [Finsupp.single_eq_of_ne' hne0, Finsupp.single_eq_of_ne' hne, Finsupp.single_eq_same, hψ0]
+            simp
+        | @cons w₂ _ p₂ a₂ =>
+          cases p₂ with
+          | nil =>
+            have hne0 : (⟨0, 0, (Quiver.Path.nil.cons a₂).cons a₁⟩ : Q0Path) ≠ e0Path := by
+              intro h; have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [e0Path] at this
+            have hnex : (⟨0, 0, (Quiver.Path.nil.cons a₂).cons a₁⟩ : Q0Path) ≠ xPath := by
+              intro h; have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [xPath] at this
+            have hney : (⟨0, 0, (Quiver.Path.nil.cons a₂).cons a₁⟩ : Q0Path) ≠ yPath := by
+              intro h; have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [yPath] at this
+            simp only [Finsupp.single_apply, if_neg hne0, if_neg hnex, if_neg hney, mul_zero,
+              map_zero, zero_mul, zero_add]
+            rcases (show ∀ k : Fin 2, k = 0 ∨ k = 1 by decide) w₁ with rfl | rfl
+            · rcases (show ∀ k : Fin 2, k = 0 ∨ k = 1 by decide) a₂ with rfl | rfl <;>
+                rcases (show ∀ k : Fin 2, k = 0 ∨ k = 1 by decide) a₁ with rfl | rfl
+              · change algebraMap ℚ A0 (f xxPath) * mk0 (Finsupp.single xxPath 1) =
+                  algebraMap ℚ A0 (f xxPath * ψ0Basis xxPath) * cval Ω0
+                rw [mk0_rel_xx, ψ0Basis_xx, map_mul, mul_assoc]
+              · change algebraMap ℚ A0 (f xyPath) * mk0 (Finsupp.single xyPath 1) =
+                  algebraMap ℚ A0 (f xyPath * ψ0Basis xyPath) * cval Ω0
+                rw [ψ0Basis_xy, mul_one]; rfl
+              · change algebraMap ℚ A0 (f yxPath) * mk0 (Finsupp.single yxPath 1) =
+                  algebraMap ℚ A0 (f yxPath * ψ0Basis yxPath) * cval Ω0
+                simp [mk0_rel_yx, ψ0Basis_yx]
+              · change algebraMap ℚ A0 (f yyPath) * mk0 (Finsupp.single yyPath 1) =
+                  algebraMap ℚ A0 (f yyPath * ψ0Basis yyPath) * cval Ω0
+                rw [mk0_rel_yy, ψ0Basis_yy, mul_one]
+            · rcases (show ∀ k : Fin 2, k = 0 ∨ k = 1 by decide) a₂ with rfl | rfl
+              · change algebraMap ℚ A0 (f (uPath a₁)) * mk0 (Finsupp.single (uPath a₁) 1) =
+                  algebraMap ℚ A0 (f (uPath a₁) * ψ0Basis (uPath a₁)) * cval Ω0
+                rw [(mk0_rel_u_v a₁).1, ψ0Basis_u, map_mul, mul_assoc]
+              · change algebraMap ℚ A0 (f (vPath a₁)) * mk0 (Finsupp.single (vPath a₁) 1) =
+                  algebraMap ℚ A0 (f (vPath a₁) * ψ0Basis (vPath a₁)) * cval Ω0
+                rw [(mk0_rel_u_v a₁).2, ψ0Basis_v, map_mul, mul_assoc]
+          | @cons w₃ _ p₃ a₃ =>
+            set pfull : Q0Path := ⟨0, 0, ((p₃.cons a₃).cons a₂).cons a₁⟩
+            have hlen3 : 3 ≤ pfull.2.2.length := by simp only [pfull, Quiver.Path.length_cons]; omega
+            have hne0 : pfull ≠ e0Path := by
+              intro h; have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [e0Path] at this; omega
+            have hnex : pfull ≠ xPath := by
+              intro h; have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [xPath] at this; omega
+            have hney : pfull ≠ yPath := by
+              intro h; have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [yPath] at this; omega
+            have hψ0 : ψ0Basis pfull = 0 := ψ0Basis_eq_zero_of_ne pfull (Or.inl (by omega))
+            have hzero : mk0 (Finsupp.single pfull 1) = 0 := by
+              rcases path_split_at 3 pfull.2.2 hlen3 with ⟨w, q₁, q₂, hq, hq₁⟩
+              have hmem3 : (Finsupp.single ⟨0, w, q₁⟩ (1 : ℚ) : PathAlgebra ℚ (Fin 2)) ∈ I0 :=
+                TwoSidedIdeal.subset_span (Or.inl (Or.inl (Or.inl (Or.inl ⟨⟨0, w, q₁⟩, hq₁, rfl⟩))))
+              have hfac : (Finsupp.single pfull (1 : ℚ) : PathAlgebra ℚ (Fin 2)) =
+                  Finsupp.single ⟨0, w, q₁⟩ 1 * Finsupp.single ⟨w, 0, q₂⟩ 1 := by
+                rw [single_mul_single, dif_pos rfl, mul_one]
+                exact congr_arg (fun t : Quiver.Path (0 : Fin 2) 0 =>
+                  (Finsupp.single (⟨0, 0, t⟩ : Q0Path) (1 : ℚ) : PathAlgebra ℚ (Fin 2))) hq
+              rw [hfac]
+              exact mk0_mem_zero (TwoSidedIdeal.mul_mem_right _ _ _ hmem3)
+            simp [pfull, hne0, hnex, hney, hψ0, hzero]
+    · rw [if_neg huv, mul_zero]
+      have hne0 : (⟨u, v, path⟩ : Q0Path) ≠ e0Path := fun h => huv ⟨by simpa [e0Path] using congr_arg Sigma.fst h,
+        by cases h; rfl⟩
+      have hnex : (⟨u, v, path⟩ : Q0Path) ≠ xPath := fun h => huv ⟨by simpa [xPath] using congr_arg Sigma.fst h,
+        by cases h; rfl⟩
+      have hney : (⟨u, v, path⟩ : Q0Path) ≠ yPath := fun h => huv ⟨by simpa [yPath] using congr_arg Sigma.fst h,
+        by cases h; rfl⟩
+      have hψ0 : ψ0Basis ⟨u, v, path⟩ = 0 :=
+        ψ0Basis_eq_zero_of_ne ⟨u, v, path⟩ (Or.inr (by tauto))
+      simp [hne0, hnex, hney, hψ0]
+
+private lemma B0_coords_basis :
+    (c1 (1 : B0) = 1 ∧ cx (1 : B0) = 0 ∧ cy (1 : B0) = 0 ∧ cω (1 : B0) = 0) ∧
+    (c1 X0 = 0 ∧ cx X0 = 1 ∧ cy X0 = 0 ∧ cω X0 = 0) ∧
+    (c1 Y0 = 0 ∧ cx Y0 = 0 ∧ cy Y0 = 1 ∧ cω Y0 = 0) ∧
+    (c1 Ω0 = 0 ∧ cx Ω0 = 0 ∧ cy Ω0 = 0 ∧ cω Ω0 = 1) := by
+  have h0x : e0Path ≠ xPath := fun h => by have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [e0Path, xPath] at this
+  have h0y : e0Path ≠ yPath := fun h => by have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [e0Path, yPath] at this
+  have h0xy : e0Path ≠ xyPath := fun h => by have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [e0Path, xyPath] at this
+  have hxxy : xPath ≠ xyPath := fun h => by have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [xPath, xyPath] at this
+  have hyxy : yPath ≠ xyPath := fun h => by have := congr_arg (fun q : Q0Path => q.2.2.length) h; simp [yPath, xyPath] at this
+  have hxy : xPath ≠ yPath := fun h =>
+    (by decide : (0 : Fin 2) ≠ 1) (eq_of_heq (path_cons_eq (sigma_path_eq h)).2.2)
+  refine ⟨⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩⟩
+  · change (Finsupp.single e0Path (1 : ℚ)) e0Path = 1; simp
+  · change (Finsupp.single e0Path (1 : ℚ)) xPath = 0; simp [h0x]
+  · change (Finsupp.single e0Path (1 : ℚ)) yPath = 0; simp [h0y]
+  · change ψ0 (Finsupp.single e0Path 1) = 0
+    rw [ψ0_single, ψ0Basis_eq_zero_of_ne e0Path (Or.inl (by decide)), mul_zero]
+  · change (Finsupp.single xPath (1 : ℚ)) e0Path = 0; simp [h0x.symm]
+  · change (Finsupp.single xPath (1 : ℚ)) xPath = 1; simp
+  · change (Finsupp.single xPath (1 : ℚ)) yPath = 0; simp [hxy]
+  · change ψ0 (Finsupp.single xPath 1) = 0
+    rw [ψ0_single, ψ0Basis_eq_zero_of_ne xPath (Or.inl (by decide)), mul_zero]
+  · change (Finsupp.single yPath (1 : ℚ)) e0Path = 0; simp [h0y.symm]
+  · change (Finsupp.single yPath (1 : ℚ)) xPath = 0; simp [hxy.symm]
+  · change (Finsupp.single yPath (1 : ℚ)) yPath = 1; simp
+  · change ψ0 (Finsupp.single yPath 1) = 0
+    rw [ψ0_single, ψ0Basis_eq_zero_of_ne yPath (Or.inl (by decide)), mul_zero]
+  · change (Finsupp.single xyPath (1 : ℚ)) e0Path = 0; simp [h0xy.symm]
+  · change (Finsupp.single xyPath (1 : ℚ)) xPath = 0; simp [hxxy.symm]
+  · change (Finsupp.single xyPath (1 : ℚ)) yPath = 0; simp [hyxy.symm]
+  · change ψ0 (Finsupp.single xyPath 1) = 1; rw [ψ0_single, ψ0Basis_xy, mul_one]
+
+private lemma c1_add (a b : B0) : c1 (a + b) = c1 a + c1 b := by
+  rcases a with ⟨a, _⟩; rcases b with ⟨b, _⟩
+  induction a using Quotient.inductionOn' with | _ f =>
+  induction b using Quotient.inductionOn' with | _ g => rfl
+
+private lemma c1_smul (k : ℚ) (a : B0) : c1 (k • a) = k * c1 a := by
+  unfold c1
+  rw [corner_smul_val]
+  rcases a with ⟨a, _⟩
+  induction a using Quotient.inductionOn' with | _ f =>
+  change c1A (algebraMap ℚ A0 k * mk0 f) = k * f e0Path
+  rw [← mk0_smul]; rfl
+
+private lemma cx_add (a b : B0) : cx (a + b) = cx a + cx b := by
+  rcases a with ⟨a, _⟩; rcases b with ⟨b, _⟩
+  induction a using Quotient.inductionOn' with | _ f =>
+  induction b using Quotient.inductionOn' with | _ g => rfl
+
+private lemma cx_smul (k : ℚ) (a : B0) : cx (k • a) = k * cx a := by
+  unfold cx
+  rw [corner_smul_val]
+  rcases a with ⟨a, _⟩
+  induction a using Quotient.inductionOn' with | _ f =>
+  change cxA (algebraMap ℚ A0 k * mk0 f) = k * f xPath
+  rw [← mk0_smul]; rfl
+
+private lemma cy_add (a b : B0) : cy (a + b) = cy a + cy b := by
+  rcases a with ⟨a, _⟩; rcases b with ⟨b, _⟩
+  induction a using Quotient.inductionOn' with | _ f =>
+  induction b using Quotient.inductionOn' with | _ g => rfl
+
+private lemma cy_smul (k : ℚ) (a : B0) : cy (k • a) = k * cy a := by
+  unfold cy
+  rw [corner_smul_val]
+  rcases a with ⟨a, _⟩
+  induction a using Quotient.inductionOn' with | _ f =>
+  change cyA (algebraMap ℚ A0 k * mk0 f) = k * f yPath
+  rw [← mk0_smul]; rfl
+
+private lemma cω_add (a b : B0) : cω (a + b) = cω a + cω b := by
+  rcases a with ⟨a, _⟩; rcases b with ⟨b, _⟩
+  induction a using Quotient.inductionOn' with | _ f =>
+  induction b using Quotient.inductionOn' with | _ g =>
+  exact map_add ψ0 f g
+
+private lemma cω_smul (k : ℚ) (a : B0) : cω (k • a) = k * cω a := by
+  unfold cω
+  rw [corner_smul_val]
+  rcases a with ⟨a, _⟩
+  induction a using Quotient.inductionOn' with | _ f =>
+  change cωA (algebraMap ℚ A0 k * mk0 f) = k * ψ0 f
+  rw [← mk0_smul]; exact map_smul ψ0 k f
+
+private lemma B0_mul_formula (a b : B0) :
+    a * b = (c1 a * c1 b) • (1 : B0) +
+      (c1 a * cx b + cx a * c1 b) • X0 +
+      (c1 a * cy b + cy a * c1 b) • Y0 +
+      (c1 a * cω b + cω a * c1 b + 128 * cx a * cx b + cx a * cy b + cy a * cy b) • Ω0 := by
+  rcases B0_mul_rules with ⟨hxx, hxy, hyx, hyy, hxω, hωx, hyω, hωy, hωω⟩
+  conv_lhs => rw [B0_decomp a, B0_decomp b]
+  simp only [add_mul, mul_add, Algebra.smul_mul_assoc, Algebra.mul_smul_comm,
+    one_mul, mul_one, hxx, hxy, hyx, hyy, hxω, hωx, hyω, hωy, hωω, smul_zero, add_zero,
+    smul_smul]
   module
 
+private lemma c1_mul (a b : B0) : c1 (a * b) = c1 a * c1 b := by
+  rw [B0_mul_formula]
+  simp [c1_add, c1_smul, B0_coords_basis]
 
-/-- In an admissible signed-unit presentation with cubic arrow paths killed,
-four paths with the specified independent axes and scaled products cannot
-be exactly the degree-two endpoint cut. -/
-lemma fourBranch_obstruction_of_linear_map
-    (I : TwoSidedIdeal (PathAlgebra ℚ V)) (hI : IsAdmissible I)
-    (hcoeff : HasCoeffIn01Neg1 I) (h3 : idealPow (arrowIdeal ℚ V) 3 ≤ I)
-    (u v : V) (b : Fin 4 ↪ P V)
-    (hb : ∀ p : P V, (len p = 2 ∧ p.1 = u ∧ p.2.1 = v) ↔ p ∈ Set.range b)
-    (c : Fin 4 → ℚ) (hc : ∀ i, c i ≠ 0)
-    (x y : A) (hxy : ∀ a b : ℚ, a • x + b • y = 0 → a = 0 ∧ b = 0)
-    (F : PathAlgebra ℚ V →ₗ[ℚ] A) (hker : ∀ r, F r = 0 ↔ r ∈ I)
-    (hF : ∀ i, F (Finsupp.single (b i) 1) = c i • fourAxis x y i) : False := by
-  classical
-  let M := OMA.S_mo_369804.FourBranch.scaledMap (c 0) (c 1) (c 2) (c 3)
-  have hk (a : Fin 4 → ℚ) : F (fourWrite b a) = 0 ↔ a ∈ M.ker := by
-    rw [LinearMap.mem_ker, fourWrite_map_combination b c x y F hF]
-    change (M a 0) • x + (M a 1) • y = 0 ↔ M a = 0
+private lemma cx_mul (a b : B0) : cx (a * b) = c1 a * cx b + cx a * c1 b := by
+  rw [B0_mul_formula]
+  simp [cx_add, cx_smul, B0_coords_basis]
+
+private lemma cy_mul (a b : B0) : cy (a * b) = c1 a * cy b + cy a * c1 b := by
+  rw [B0_mul_formula]
+  simp [cy_add, cy_smul, B0_coords_basis]
+
+private lemma cω_mul (a b : B0) :
+    cω (a * b) = c1 a * cω b + cω a * c1 b + 128 * cx a * cx b + cx a * cy b + cy a * cy b := by
+  rw [B0_mul_formula]
+  simp [cω_add, cω_smul, B0_coords_basis]
+
+private lemma B0_cube_eq_zero {b : B0} (hb : c1 b = 0) : b * b * b = 0 := by
+  have h1 : b * b = (128 * cx b * cx b + cx b * cy b + cy b * cy b) • Ω0 := by
+    rw [B0_mul_formula b b, hb]
+    simp
+  rw [h1, B0_mul_formula]
+  have hc1 : c1 ((128 * cx b * cx b + cx b * cy b + cy b * cy b) • Ω0) = 0 := by
+    simp [c1_smul, B0_coords_basis]
+  have hcx : cx ((128 * cx b * cx b + cx b * cy b + cy b * cy b) • Ω0) = 0 := by
+    simp [cx_smul, B0_coords_basis]
+  have hcy : cy ((128 * cx b * cx b + cx b * cy b + cy b * cy b) • Ω0) = 0 := by
+    simp [cy_smul, B0_coords_basis]
+  simp [hc1, hcx, hcy, hb]
+
+private lemma B0_c1_pow (b : B0) (n : ℕ) : c1 (b ^ n) = (c1 b) ^ n := by
+  induction n with
+  | zero => simp [B0_coords_basis]
+  | succ n ih => rw [pow_succ, c1_mul, ih, pow_succ]
+
+private lemma B0_no_orth_idem (b₁ b₂ : B0)
+    (h1 : b₁ * b₁ = b₁) (h1ne : b₁ ≠ 0) (h2 : b₂ * b₂ = b₂) (h2ne : b₂ ≠ 0)
+    (horth : b₁ * b₂ = 0) : False := by
+  have hidem : ∀ b : B0, b * b = b → b ≠ 0 → c1 b = 1 := by
+    intro b hb hne
+    have hsq : c1 b * c1 b = c1 b := by rw [← c1_mul, hb]
+    have h01 : c1 b = 0 ∨ c1 b = 1 := by
+      have : c1 b * (c1 b - 1) = 0 := by linarith
+      rcases mul_eq_zero.mp this with h | h
+      · exact Or.inl h
+      · exact Or.inr (sub_eq_zero.mp h)
+    rcases h01 with h0 | h1
+    · exfalso
+      have h3 : b * b * b = 0 := B0_cube_eq_zero h0
+      rw [hb, hb] at h3
+      exact hne h3
+    · exact h1
+  have hc1 := hidem b₁ h1 h1ne
+  have hc2 := hidem b₂ h2 h2ne
+  have hprod : c1 (b₁ * b₂) = 0 := by
+    rw [horth]; change c1A (mk0 0) = 0; rfl
+  rw [c1_mul, hc1, hc2, mul_one] at hprod
+  norm_num at hprod
+
+private lemma e0_isBasic : IsBasicIdempotent A0 e0 := by
+  refine ⟨e0_idem, ?_, ?_⟩
+  · intro he0
+    have h1 : c1 (1 : B0) = 1 := B0_coords_basis.1.1
+    have h0 : c1 (1 : B0) = 0 := by
+      change c1A e0 = 0
+      rw [he0]
+      change c1A (mk0 0) = 0
+      rfl
+    linarith
+  · rintro ⟨e₁, e₂, h1, h1ne, h2, h2ne, h12, _, he1, he2, _⟩
+    let b₁ : B0 := ⟨e₁, he1⟩
+    let b₂ : B0 := ⟨e₂, he2⟩
+    exact B0_no_orth_idem b₁ b₂ (Subtype.ext h1) (fun h => h1ne (congr_arg Subtype.val h))
+      (Subtype.ext h2) (fun h => h2ne (congr_arg Subtype.val h)) (Subtype.ext h12)
+
+/-! ### Section 4: Linear algebra obstruction over `{-1, 0, 1}` in `ℚ⁴` -/
+
+private def dot4 (u v : Fin 4 → ℚ) : ℚ :=
+  u 0 * v 0 + u 1 * v 1 + u 2 * v 2 + u 3 * v 3
+
+private def det3 (a b c : Fin 3 → ℚ) : ℚ :=
+  a 0 * (b 1 * c 2 - b 2 * c 1) -
+  a 1 * (b 0 * c 2 - b 2 * c 0) +
+  a 2 * (b 0 * c 1 - b 1 * c 0)
+
+private def cross4 (u₁ u₂ u₃ : Fin 4 → ℚ) : Fin 4 → ℚ
+  | 0 =>  det3 ![u₁ 1, u₁ 2, u₁ 3] ![u₂ 1, u₂ 2, u₂ 3] ![u₃ 1, u₃ 2, u₃ 3]
+  | 1 => -det3 ![u₁ 0, u₁ 2, u₁ 3] ![u₂ 0, u₂ 2, u₂ 3] ![u₃ 0, u₃ 2, u₃ 3]
+  | 2 =>  det3 ![u₁ 0, u₁ 1, u₁ 3] ![u₂ 0, u₂ 1, u₂ 3] ![u₃ 0, u₃ 1, u₃ 3]
+  | 3 => -det3 ![u₁ 0, u₁ 1, u₁ 2] ![u₂ 0, u₂ 1, u₂ 2] ![u₃ 0, u₃ 1, u₃ 2]
+
+private lemma dot4_cross4_self (u₁ u₂ u₃ : Fin 4 → ℚ) :
+    dot4 u₁ (cross4 u₁ u₂ u₃) = 0 ∧
+    dot4 u₂ (cross4 u₁ u₂ u₃) = 0 ∧
+    dot4 u₃ (cross4 u₁ u₂ u₃) = 0 := by
+  refine ⟨?_, ?_, ?_⟩ <;> simp only [dot4, cross4, det3, Matrix.cons_val_zero, Matrix.cons_val_one,
+    Matrix.cons_val] <;> ring
+
+private lemma dot4_cross4_eq_det (v u₁ u₂ u₃ : Fin 4 → ℚ) :
+    dot4 v (cross4 u₁ u₂ u₃) = Matrix.det (Matrix.of ![v, u₁, u₂, u₃]) := by
+  rw [Matrix.det_succ_row_zero (A := Matrix.of ![v, u₁, u₂, u₃])]
+  simp only [dot4, cross4, det3, Fin.sum_univ_four, Matrix.det_fin_three,
+    Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+  change _ =
+    (-1) ^ (0 : ℕ) * v 0 * (u₁ 1 * u₂ 2 * u₃ 3 - u₁ 1 * u₂ 3 * u₃ 2 - u₁ 2 * u₂ 1 * u₃ 3 + u₁ 2 * u₂ 3 * u₃ 1 + u₁ 3 * u₂ 1 * u₃ 2 - u₁ 3 * u₂ 2 * u₃ 1) +
+    (-1) ^ (1 : ℕ) * v 1 * (u₁ 0 * u₂ 2 * u₃ 3 - u₁ 0 * u₂ 3 * u₃ 2 - u₁ 2 * u₂ 0 * u₃ 3 + u₁ 2 * u₂ 3 * u₃ 0 + u₁ 3 * u₂ 0 * u₃ 2 - u₁ 3 * u₂ 2 * u₃ 0) +
+    (-1) ^ (2 : ℕ) * v 2 * (u₁ 0 * u₂ 1 * u₃ 3 - u₁ 0 * u₂ 3 * u₃ 1 - u₁ 1 * u₂ 0 * u₃ 3 + u₁ 1 * u₂ 3 * u₃ 0 + u₁ 3 * u₂ 0 * u₃ 1 - u₁ 3 * u₂ 1 * u₃ 0) +
+    (-1) ^ (3 : ℕ) * v 3 * (u₁ 0 * u₂ 1 * u₃ 2 - u₁ 0 * u₂ 2 * u₃ 1 - u₁ 1 * u₂ 0 * u₃ 2 + u₁ 1 * u₂ 2 * u₃ 0 + u₁ 2 * u₂ 0 * u₃ 1 - u₁ 2 * u₂ 1 * u₃ 0)
+  ring
+
+private lemma det3_int_bound {a b c : Fin 3 → ℤ}
+    (ha : ∀ i, |a i| ≤ 1) (hb : ∀ i, |b i| ≤ 1) (hc : ∀ i, |c i| ≤ 1) :
+    |a 0 * (b 1 * c 2 - b 2 * c 1) - a 1 * (b 0 * c 2 - b 2 * c 0) +
+      a 2 * (b 0 * c 1 - b 1 * c 0)| ≤ 6 := by
+  have ha0 := abs_le.mp (ha 0); have ha1 := abs_le.mp (ha 1); have ha2 := abs_le.mp (ha 2)
+  have hb0 := abs_le.mp (hb 0); have hb1 := abs_le.mp (hb 1); have hb2 := abs_le.mp (hb 2)
+  have hc0 := abs_le.mp (hc 0); have hc1 := abs_le.mp (hc 1); have hc2 := abs_le.mp (hc 2)
+  have hmul : ∀ x y z : ℤ, -1 ≤ x → x ≤ 1 → -1 ≤ y → y ≤ 1 → -1 ≤ z → z ≤ 1 →
+      -1 ≤ x * y * z ∧ x * y * z ≤ 1 := by
+    intro x y z hx1 hx2 hy1 hy2 hz1 hz2
+    have hxy : -1 ≤ x * y ∧ x * y ≤ 1 := ⟨by nlinarith, by nlinarith⟩
+    exact ⟨by nlinarith, by nlinarith⟩
+  have h1 := hmul (a 0) (b 1) (c 2) ha0.1 ha0.2 hb1.1 hb1.2 hc2.1 hc2.2
+  have h2 := hmul (a 0) (b 2) (c 1) ha0.1 ha0.2 hb2.1 hb2.2 hc1.1 hc1.2
+  have h3 := hmul (a 1) (b 0) (c 2) ha1.1 ha1.2 hb0.1 hb0.2 hc2.1 hc2.2
+  have h4 := hmul (a 1) (b 2) (c 0) ha1.1 ha1.2 hb2.1 hb2.2 hc0.1 hc0.2
+  have h5 := hmul (a 2) (b 0) (c 1) ha2.1 ha2.2 hb0.1 hb0.2 hc1.1 hc1.2
+  have h6 := hmul (a 2) (b 1) (c 0) ha2.1 ha2.2 hb1.1 hb1.2 hc0.1 hc0.2
+  rw [abs_le]
+  constructor <;> linarith
+
+private lemma exists_three_orth_span {v : Fin 4 → ℚ} {T : Set (Fin 4 → ℚ)}
+    (hT_coeff : ∀ w ∈ T, ∀ i : Fin 4, w i ∈ ({-1, 0, 1} : Set ℚ))
+    (hT_orth : ∀ w ∈ T, dot4 w v = 0)
+    (hspan : ∀ x : Fin 4 → ℚ, dot4 x v = 0 → x ∈ Submodule.span ℚ T)
+    (hvv_pos : 0 < dot4 v v) :
+    ∃ u₁ u₂ u₃ : Fin 4 → ℚ, u₁ ∈ T ∧ u₂ ∈ T ∧ u₃ ∈ T ∧
+      Submodule.span ℚ ({u₁, u₂, u₃} : Set (Fin 4 → ℚ)) = Submodule.span ℚ T := by
+  let W : Submodule ℚ (Fin 4 → ℚ) := Submodule.span ℚ T
+  have hW_orth : ∀ w ∈ W, dot4 w v = 0 := by
+    intro w hw
+    induction hw using Submodule.span_induction with
+    | mem x hx => exact hT_orth x hx
+    | zero => simp [dot4]
+    | add x y _ _ hx hy =>
+      change (x 0 + y 0) * v 0 + (x 1 + y 1) * v 1 + (x 2 + y 2) * v 2 + (x 3 + y 3) * v 3 = 0
+      unfold dot4 at hx hy; linarith
+    | smul a x _ hx =>
+      change (a * x 0) * v 0 + (a * x 1) * v 1 + (a * x 2) * v 2 + (a * x 3) * v 3 = 0
+      unfold dot4 at hx
+      calc (a * x 0) * v 0 + (a * x 1) * v 1 + (a * x 2) * v 2 + (a * x 3) * v 3
+          = a * (x 0 * v 0 + x 1 * v 1 + x 2 * v 2 + x 3 * v 3) := by ring
+        _ = 0 := by rw [hx, mul_zero]
+  rcases exists_linearIndependent ℚ T with ⟨B, hBT, hspanB, hliB⟩
+  have hB_fin : B.Finite := Set.Finite.subset (by
+    have hsub : T ⊆ Set.pi Set.univ (fun _ : Fin 4 => ({-1, 0, 1} : Set ℚ)) := by
+      intro w hw i _; exact hT_coeff w hw i
+    exact (Set.Finite.pi (fun _ => (Set.toFinite ({-1, 0, 1} : Set ℚ)))).subset hsub) hBT
+  have hfinW : Module.finrank ℚ W = 3 := by
+    have hvv_ne : dot4 v v ≠ 0 := ne_of_gt hvv_pos
+    have hproj_mem : ∀ x : Fin 4 → ℚ, x - (dot4 x v / dot4 v v) • v ∈ W := fun x => by
+      apply hspan
+      have h1 : dot4 (x - (dot4 x v / dot4 v v) • v) v = dot4 x v - (dot4 x v / dot4 v v) * dot4 v v := by
+        simp [dot4]; ring
+      rw [h1, div_mul_cancel₀ _ hvv_ne, sub_self]
+    let eW : (Fin 4 → ℚ) ≃ₗ[ℚ] (W × ℚ) :=
+      { toFun := fun x => (⟨x - (dot4 x v / dot4 v v) • v, hproj_mem x⟩, dot4 x v)
+        invFun := fun p => p.1.1 + (p.2 / dot4 v v) • v
+        map_add' := fun x y => by
+          ext i
+          · change (x + y) i - (dot4 (x + y) v / dot4 v v) * v i =
+              (x i - (dot4 x v / dot4 v v) * v i) + (y i - (dot4 y v / dot4 v v) * v i)
+            simp only [dot4, Pi.add_apply]; ring
+          · change dot4 (x + y) v = dot4 x v + dot4 y v
+            simp only [dot4, Pi.add_apply]; ring
+        map_smul' := fun a x => by
+          ext i
+          · change (a • x) i - (dot4 (a • x) v / dot4 v v) * v i =
+              a * (x i - (dot4 x v / dot4 v v) * v i)
+            simp only [dot4, Pi.smul_apply, smul_eq_mul]; ring
+          · change dot4 (a • x) v = a * dot4 x v
+            simp only [dot4, Pi.smul_apply, smul_eq_mul]; ring
+        left_inv := fun x => by
+          ext i
+          change x i - (dot4 x v / dot4 v v) * v i + (dot4 x v / dot4 v v) * v i = x i
+          ring
+        right_inv := fun ⟨⟨w, hw⟩, q⟩ => by
+          have hwv : dot4 w v = 0 := hW_orth w hw
+          have hdot : dot4 (w + (q / dot4 v v) • v) v = q := by
+            have : dot4 (w + (q / dot4 v v) • v) v = dot4 w v + (q / dot4 v v) * dot4 v v := by
+              simp [dot4]; ring
+            rw [this, hwv, zero_add, div_mul_cancel₀ _ hvv_ne]
+          ext i
+          · change w i + (q / dot4 v v) * v i - (dot4 (w + (q / dot4 v v) • v) v / dot4 v v) * v i = w i
+            rw [hdot]; ring
+          · exact hdot }
+    have hfr := LinearEquiv.finrank_eq eW
+    rw [Module.finrank_fin_fun, Module.finrank_prod, Module.finrank_self] at hfr
+    omega
+  let _ : Fintype B := hB_fin.fintype
+  let bW : Module.Basis B ℚ W :=
+    Module.Basis.mk
+      (v := fun x : B => (⟨x.1, Submodule.subset_span (hBT x.2)⟩ : W))
+      (by
+        rw [linearIndependent_iff']
+        intro s g hg i hi
+        have hg' : ∑ j ∈ s, g j • (j.1 : Fin 4 → ℚ) = 0 := by
+          have := congr_arg Subtype.val hg
+          simpa using this
+        exact (linearIndependent_iff'.mp hliB) s g hg' i hi)
+      (by
+        rintro ⟨x, hx⟩ _
+        have hxB : x ∈ Submodule.span ℚ B := by rwa [hspanB]
+        rw [Finsupp.mem_span_iff_linearCombination] at hxB
+        rcases hxB with ⟨c, hc⟩
+        have hmem : (⟨x, hx⟩ : W) =
+            ∑ i : B, c i • (⟨i.1, Submodule.subset_span (hBT i.2)⟩ : W) := by
+          apply Subtype.ext
+          change x = (∑ i : B, c i • (⟨i.1, Submodule.subset_span (hBT i.2)⟩ : W)).1
+          rw [← hc]
+          simp [Finsupp.linearCombination_apply, Finsupp.sum_fintype]
+        rw [hmem]
+        exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩))
+  have hcardB : hB_fin.toFinset.card = 3 := by
+    have h1 : Fintype.card B = 3 := by
+      rw [← Module.finrank_eq_card_basis bW, hfinW]
+    simpa [Set.Finite.card_toFinset] using h1
+  rcases Finset.card_eq_three.mp hcardB with ⟨u₁, u₂, u₃, _, _, _, hBset⟩
+  have hB_eq : B = ({u₁, u₂, u₃} : Set (Fin 4 → ℚ)) := by
+    ext x; rw [← hB_fin.mem_toFinset, hBset]; simp
+  have hu1 : u₁ ∈ T := hBT (by rw [hB_eq]; simp)
+  have hu2 : u₂ ∈ T := hBT (by rw [hB_eq]; simp)
+  have hu3 : u₃ ∈ T := hBT (by rw [hB_eq]; simp)
+  exact ⟨u₁, u₂, u₃, hu1, hu2, hu3, by rw [← hB_eq, hspanB]⟩
+
+private lemma cross4_dot_ne_zero {v u₁ u₂ u₃ : Fin 4 → ℚ}
+    (hspan3 : ∀ x : Fin 4 → ℚ, dot4 x v = 0 →
+      x ∈ Submodule.span ℚ ({u₁, u₂, u₃} : Set (Fin 4 → ℚ)))
+    (hvv_pos : 0 < dot4 v v) :
+    dot4 v (cross4 u₁ u₂ u₃) ≠ 0 := by
+  rw [dot4_cross4_eq_det]
+  have hspan_all : ∀ x : Fin 4 → ℚ, ∃ g : Fin 4 → ℚ, ∑ i : Fin 4, g i • ![v, u₁, u₂, u₃] i = x := by
+    intro x
+    set c0 := dot4 x v / dot4 v v
+    have hw : x - c0 • v ∈ Submodule.span ℚ ({u₁, u₂, u₃} : Set (Fin 4 → ℚ)) := by
+      apply hspan3
+      have h1 : dot4 (x - c0 • v) v = dot4 x v - c0 * dot4 v v := by simp [dot4]; ring
+      rw [h1, div_mul_cancel₀ _ (ne_of_gt hvv_pos), sub_self]
+    have hspan3' : ∀ y ∈ Submodule.span ℚ ({u₁, u₂, u₃} : Set (Fin 4 → ℚ)),
+        ∃ c1 c2 c3 : ℚ, c1 • u₁ + c2 • u₂ + c3 • u₃ = y := by
+      intro y hy
+      induction hy using Submodule.span_induction with
+      | mem z hz =>
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hz
+        rcases hz with rfl | rfl | rfl
+        · exact ⟨1, 0, 0, by simp⟩
+        · exact ⟨0, 1, 0, by simp⟩
+        · exact ⟨0, 0, 1, by simp⟩
+      | zero => exact ⟨0, 0, 0, by simp⟩
+      | add y₁ y₂ _ _ h1 h2 =>
+        rcases h1 with ⟨a₁, a₂, a₃, ha⟩; rcases h2 with ⟨b₁, b₂, b₃, hb⟩
+        exact ⟨a₁ + b₁, a₂ + b₂, a₃ + b₃, by rw [← ha, ← hb]; module⟩
+      | smul k y _ h1 =>
+        rcases h1 with ⟨a₁, a₂, a₃, ha⟩
+        exact ⟨k * a₁, k * a₂, k * a₃, by rw [← ha]; module⟩
+    rcases hspan3' _ hw with ⟨c1, c2, c3, hc⟩
+    refine ⟨![c0, c1, c2, c3], ?_⟩
+    rw [Fin.sum_univ_four]
+    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+    have hsum : c0 • v + c1 • u₁ + c2 • u₂ + c3 • u₃ = c0 • v + (c1 • u₁ + c2 • u₂ + c3 • u₃) := by
+      module
+    rw [hsum, hc]
+    abel
+  let Bmat : Matrix (Fin 4) (Fin 4) ℚ :=
+    Matrix.of fun i => Classical.choose (hspan_all (Pi.single i (1 : ℚ)))
+  have hBM : Bmat * Matrix.of ![v, u₁, u₂, u₃] = 1 := by
+    ext i j
+    have hi := congr_fun (Classical.choose_spec (hspan_all (Pi.single i (1 : ℚ)))) j
+    simp only [Matrix.mul_apply, Matrix.one_apply, Bmat, Matrix.of_apply]
+    simpa [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply, eq_comm] using hi
+  exact Matrix.det_ne_zero_of_left_inverse hBM
+
+private lemma cross4_int_contradiction {u₁ u₂ u₃ : Fin 4 → ℚ}
+    (hu₁ : ∀ i : Fin 4, u₁ i ∈ ({-1, 0, 1} : Set ℚ))
+    (hu₂ : ∀ i : Fin 4, u₂ i ∈ ({-1, 0, 1} : Set ℚ))
+    (hu₃ : ∀ i : Fin 4, u₃ i ∈ ({-1, 0, 1} : Set ℚ))
+    (hC_ne : cross4 u₁ u₂ u₃ 1 - cross4 u₁ u₂ u₃ 2 ≠ 0)
+    (hC_eq : cross4 u₁ u₂ u₃ 0 * cross4 u₁ u₂ u₃ 3 - cross4 u₁ u₂ u₃ 1 * cross4 u₁ u₂ u₃ 2 =
+      128 * (cross4 u₁ u₂ u₃ 1 - cross4 u₁ u₂ u₃ 2) ^ 2) : False := by
+  have pull_int : ∀ w : Fin 4 → ℚ, (∀ i, w i ∈ ({-1, 0, 1} : Set ℚ)) →
+      ∃ z : Fin 4 → ℤ, (∀ i, (z i : ℚ) = w i) ∧ (∀ i, |z i| ≤ 1) := by
+    intro w hw
+    have hex : ∀ i : Fin 4, ∃ z : ℤ, (z : ℚ) = w i ∧ |z| ≤ 1 := fun i => by
+      have hi := hw i
+      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hi
+      rcases hi with h | h | h
+      · exact ⟨-1, by simp [h], by norm_num⟩
+      · exact ⟨0, by simp [h], by norm_num⟩
+      · exact ⟨1, by simp [h], by norm_num⟩
+    exact ⟨fun i => Classical.choose (hex i), fun i => (Classical.choose_spec (hex i)).1,
+      fun i => (Classical.choose_spec (hex i)).2⟩
+  rcases pull_int u₁ hu₁ with ⟨z₁, hz₁_cast, hz₁_bd⟩
+  rcases pull_int u₂ hu₂ with ⟨z₂, hz₂_cast, hz₂_bd⟩
+  rcases pull_int u₃ hu₃ with ⟨z₃, hz₃_cast, hz₃_bd⟩
+  let det3Z (a b c : Fin 3 → ℤ) : ℤ :=
+    a 0 * (b 1 * c 2 - b 2 * c 1) - a 1 * (b 0 * c 2 - b 2 * c 0) + a 2 * (b 0 * c 1 - b 1 * c 0)
+  let c0 : ℤ :=  det3Z ![z₁ 1, z₁ 2, z₁ 3] ![z₂ 1, z₂ 2, z₂ 3] ![z₃ 1, z₃ 2, z₃ 3]
+  let c1Z : ℤ := -det3Z ![z₁ 0, z₁ 2, z₁ 3] ![z₂ 0, z₂ 2, z₂ 3] ![z₃ 0, z₃ 2, z₃ 3]
+  let c2Z : ℤ :=  det3Z ![z₁ 0, z₁ 1, z₁ 3] ![z₂ 0, z₂ 1, z₂ 3] ![z₃ 0, z₃ 1, z₃ 3]
+  let c3 : ℤ := -det3Z ![z₁ 0, z₁ 1, z₁ 2] ![z₂ 0, z₂ 1, z₂ 2] ![z₃ 0, z₃ 1, z₃ 2]
+  have hc_cast : (c0 : ℚ) = cross4 u₁ u₂ u₃ 0 ∧ (c1Z : ℚ) = cross4 u₁ u₂ u₃ 1 ∧
+      (c2Z : ℚ) = cross4 u₁ u₂ u₃ 2 ∧ (c3 : ℚ) = cross4 u₁ u₂ u₃ 3 := by
+    refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    · simp only [c0, c1Z, c2Z, c3, det3Z, cross4, det3,
+        Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
+      push_cast
+      simp [hz₁_cast, hz₂_cast, hz₃_cast]
+  have hZ_eq : c0 * c3 - c1Z * c2Z = 128 * (c1Z - c2Z) ^ 2 := by
+    have hq : ((c0 * c3 - c1Z * c2Z : ℤ) : ℚ) = ((128 * (c1Z - c2Z) ^ 2 : ℤ) : ℚ) := by
+      push_cast
+      rw [hc_cast.1, hc_cast.2.1, hc_cast.2.2.1, hc_cast.2.2.2]
+      exact hC_eq
+    exact_mod_cast hq
+  have hZ_ne : c1Z - c2Z ≠ 0 := by
+    intro h; apply hC_ne; rw [← hc_cast.2.1, ← hc_cast.2.2.1]; exact_mod_cast h
+  have hc0_bd : |c0| ≤ 6 := det3_int_bound
+    (fun i => by fin_cases i <;> simp [hz₁_bd])
+    (fun i => by fin_cases i <;> simp [hz₂_bd])
+    (fun i => by fin_cases i <;> simp [hz₃_bd])
+  have hc1_bd : |c1Z| ≤ 6 := by
+    rw [abs_neg]
+    exact det3_int_bound
+      (fun i => by fin_cases i <;> simp [hz₁_bd])
+      (fun i => by fin_cases i <;> simp [hz₂_bd])
+      (fun i => by fin_cases i <;> simp [hz₃_bd])
+  have hc2_bd : |c2Z| ≤ 6 := det3_int_bound
+    (fun i => by fin_cases i <;> simp [hz₁_bd])
+    (fun i => by fin_cases i <;> simp [hz₂_bd])
+    (fun i => by fin_cases i <;> simp [hz₃_bd])
+  have hc3_bd : |c3| ≤ 6 := by
+    rw [abs_neg]
+    exact det3_int_bound
+      (fun i => by fin_cases i <;> simp [hz₁_bd])
+      (fun i => by fin_cases i <;> simp [hz₂_bd])
+      (fun i => by fin_cases i <;> simp [hz₃_bd])
+  have hsq1 : (1 : ℤ) ≤ (c1Z - c2Z) ^ 2 := by
+    have : (0 : ℤ) < (c1Z - c2Z) ^ 2 := sq_pos_of_ne_zero hZ_ne
+    omega
+  have h03 : c0 * c3 ≤ 36 :=
+    le_trans (le_abs_self _) (by rw [abs_mul]; exact mul_le_mul hc0_bd hc3_bd (abs_nonneg _) (by norm_num))
+  have h12 : -(c1Z * c2Z) ≤ 36 :=
+    le_trans (neg_le_abs _) (by rw [abs_mul]; exact mul_le_mul hc1_bd hc2_bd (abs_nonneg _) (by norm_num))
+  omega
+
+private lemma no_01n1_orth_span {v : Fin 4 → ℚ} {T : Set (Fin 4 → ℚ)}
+    (hT_coeff : ∀ w ∈ T, ∀ i : Fin 4, w i ∈ ({-1, 0, 1} : Set ℚ))
+    (hT_orth : ∀ w ∈ T, dot4 w v = 0)
+    (hspan : ∀ x : Fin 4 → ℚ, dot4 x v = 0 → x ∈ Submodule.span ℚ T)
+    (hΔ : v 1 - v 2 ≠ 0)
+    (hdet : v 0 * v 3 - v 1 * v 2 = 128 * (v 1 - v 2) ^ 2) :
+    False := by
+  have hvv_pos : 0 < dot4 v v := by
+    unfold dot4
+    have hsq : 0 < (v 1 - v 2) ^ 2 := sq_pos_of_ne_zero hΔ
+    have h12 : 0 < v 1 * v 1 + v 2 * v 2 := by nlinarith [sq_nonneg (v 1 + v 2)]
+    nlinarith [sq_nonneg (v 0), sq_nonneg (v 3)]
+  rcases exists_three_orth_span hT_coeff hT_orth hspan hvv_pos with
+    ⟨u₁, u₂, u₃, hu1, hu2, hu3, hspan3_eq⟩
+  set C := cross4 u₁ u₂ u₃
+  have hvC_ne : dot4 v C ≠ 0 :=
+    cross4_dot_ne_zero (fun x hx => by rw [hspan3_eq]; exact hspan x hx) hvv_pos
+  -- Show (dot4 v v) • C = (dot4 v C) • v
+  let y : Fin 4 → ℚ := (dot4 v v) • C - (dot4 v C) • v
+  have hy_orth_v : dot4 y v = 0 := by
+    simp only [y, dot4, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    ring
+  have hy_in_W : y ∈ Submodule.span ℚ ({u₁, u₂, u₃} : Set (Fin 4 → ℚ)) := by
+    rw [hspan3_eq]
+    exact hspan y hy_orth_v
+  have hy_orth_u : dot4 u₁ y = 0 ∧ dot4 u₂ y = 0 ∧ dot4 u₃ y = 0 := by
+    rcases dot4_cross4_self u₁ u₂ u₃ with ⟨hc1, hc2, hc3⟩
+    have hv1 := hT_orth u₁ hu1
+    have hv2 := hT_orth u₂ hu2
+    have hv3 := hT_orth u₃ hu3
+    refine ⟨?_, ?_, ?_⟩
+    · have hlin : dot4 u₁ y = dot4 v v * dot4 u₁ C - dot4 v C * dot4 u₁ v := by
+        simp [y, dot4]; ring
+      rw [hlin, hc1, hv1]; ring
+    · have hlin : dot4 u₂ y = dot4 v v * dot4 u₂ C - dot4 v C * dot4 u₂ v := by
+        simp [y, dot4]; ring
+      rw [hlin, hc2, hv2]; ring
+    · have hlin : dot4 u₃ y = dot4 v v * dot4 u₃ C - dot4 v C * dot4 u₃ v := by
+        simp [y, dot4]; ring
+      rw [hlin, hc3, hv3]; ring
+  have hyy0 : dot4 y y = 0 := by
+    have hgen : ∀ w ∈ Submodule.span ℚ ({u₁, u₂, u₃} : Set (Fin 4 → ℚ)), dot4 w y = 0 := by
+      intro w hw
+      induction hw using Submodule.span_induction with
+      | mem x hx =>
+        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
+        rcases hx with rfl | rfl | rfl
+        · exact hy_orth_u.1
+        · exact hy_orth_u.2.1
+        · exact hy_orth_u.2.2
+      | zero => simp [dot4]
+      | add x₁ x₂ _ _ h1 h2 =>
+        have : dot4 (x₁ + x₂) y = dot4 x₁ y + dot4 x₂ y := by simp [dot4]; ring
+        rw [this, h1, h2, add_zero]
+      | smul a x _ hx =>
+        have : dot4 (a • x) y = a * dot4 x y := by simp [dot4]; ring
+        rw [this, hx, mul_zero]
+    exact hgen y hy_in_W
+  have hy_zero : ∀ i : Fin 4, y i = 0 := by
+    unfold dot4 at hyy0
+    have h0 : y 0 = 0 := by nlinarith [sq_nonneg (y 0), sq_nonneg (y 1), sq_nonneg (y 2), sq_nonneg (y 3)]
+    have h1 : y 1 = 0 := by nlinarith [sq_nonneg (y 0), sq_nonneg (y 1), sq_nonneg (y 2), sq_nonneg (y 3)]
+    have h2 : y 2 = 0 := by nlinarith [sq_nonneg (y 0), sq_nonneg (y 1), sq_nonneg (y 2), sq_nonneg (y 3)]
+    have h3 : y 3 = 0 := by nlinarith [sq_nonneg (y 0), sq_nonneg (y 1), sq_nonneg (y 2), sq_nonneg (y 3)]
+    intro i; fin_cases i <;> assumption
+  set t : ℚ := dot4 v v / dot4 v C
+  have ht_ne : t ≠ 0 := div_ne_zero (ne_of_gt hvv_pos) hvC_ne
+  have hv_eq : ∀ i : Fin 4, v i = t * C i := by
+    intro i
+    have hi : dot4 v v * C i - dot4 v C * v i = 0 := hy_zero i
+    have h1 : dot4 v C * v i = dot4 v v * C i := sub_eq_zero.mp hi |>.symm
+    calc v i = (dot4 v C * v i) / dot4 v C := (mul_div_cancel_left₀ _ hvC_ne).symm
+      _ = (dot4 v v * C i) / dot4 v C := by rw [h1]
+      _ = t * C i := by simp [t, mul_div_right_comm]
+  have hC_ne : C 1 - C 2 ≠ 0 := by
+    intro h
+    apply hΔ
+    rw [hv_eq 1, hv_eq 2, ← mul_sub, h, mul_zero]
+  have hC_eq : C 0 * C 3 - C 1 * C 2 = 128 * (C 1 - C 2) ^ 2 := by
+    rw [hv_eq 0, hv_eq 1, hv_eq 2, hv_eq 3] at hdet
+    have hfac : t ^ 2 * (C 0 * C 3 - C 1 * C 2 - 128 * (C 1 - C 2) ^ 2) = 0 := by linarith
+    have ht2 : t ^ 2 ≠ 0 := pow_ne_zero 2 ht_ne
+    linarith [(mul_eq_zero.mp hfac).resolve_left ht2]
+  exact cross4_int_contradiction (hT_coeff u₁ hu1) (hT_coeff u₂ hu2) (hT_coeff u₃ hu3) hC_ne hC_eq
+
+/-! ### Section 5: Ruling out any `{-1, 0, 1}` quiver presentation of `B0` and final disproof -/
+
+private lemma unique_vertex_of_equiv
+    (V' : Type) [Fintype V'] [DecidableEq V'] [Quiver V'] [∀ u v : V', Finite (u ⟶ v)]
+    (I' : TwoSidedIdeal (PathAlgebra ℚ V'))
+    (hI_le : I' ≤ lenGeIdeal ℚ V' 2)
+    (φ : B0 ≃ₐ[ℚ] QuotAlg I') :
+    ∃ v0 : V', ∀ v : V', v = v0 := by
+  let mk' : PathAlgebra ℚ V' →+* QuotAlg I' := I'.ringCon.mk'
+  have hmk'_eq_zero : ∀ f : PathAlgebra ℚ V', mk' f = 0 ↔ f ∈ I' := fun f => by
+    change I'.ringCon.mk' f = I'.ringCon.mk' 0 ↔ f ∈ I'
+    exact (RingCon.eq I'.ringCon).trans (by rw [TwoSidedIdeal.rel_iff, sub_zero])
+  have hV'_nonempty : Nonempty V' := by
+    by_contra hne
+    have : IsEmpty V' := not_nonempty_iff.mp hne
+    have h1zero : (1 : PathAlgebra ℚ V') = 0 := by
+      change pathOne = 0
+      simp [pathOne]
+    have h1Q : (1 : QuotAlg I') = 0 := by
+      change mk' (1 : PathAlgebra ℚ V') = 0
+      rw [h1zero, map_zero]
+    have h1B : (1 : B0) = 0 := φ.injective (by rw [map_one, map_zero, h1Q])
+    have hc := congr_arg c1 h1B
+    rw [B0_coords_basis.1.1] at hc
+    have hc0 : c1 (0 : B0) = 0 := by change c1A (mk0 0) = 0; rfl
+    linarith
+  rcases hV'_nonempty with ⟨v0⟩
+  refine ⟨v0, fun v => ?_⟩
+  by_contra hvne
+  let ev0 : QuotAlg I' := mk' (Finsupp.single ⟨v0, v0, Quiver.Path.nil⟩ 1)
+  let ev : QuotAlg I' := mk' (Finsupp.single ⟨v, v, Quiver.Path.nil⟩ 1)
+  have hidem : ∀ w : V', mk' (Finsupp.single ⟨w, w, Quiver.Path.nil⟩ 1) *
+      mk' (Finsupp.single ⟨w, w, Quiver.Path.nil⟩ 1) =
+      mk' (Finsupp.single ⟨w, w, Quiver.Path.nil⟩ 1) := fun w => by
+    rw [← map_mul, single_mul_single, dif_pos rfl, mul_one]; rfl
+  have hne0 : ∀ w : V', mk' (Finsupp.single ⟨w, w, Quiver.Path.nil⟩ 1) ≠ 0 := fun w h0 => by
+    have hmem : (Finsupp.single ⟨w, w, Quiver.Path.nil⟩ (1 : ℚ) : PathAlgebra ℚ V') ∈
+        lenGeIdeal ℚ V' 2 := hI_le ((hmk'_eq_zero _).mp h0)
+    have hv0 := (mem_lenGeIdeal.mp hmem) ⟨w, w, Quiver.Path.nil⟩ (by simp)
+    simp at hv0
+  have horth : ev0 * ev = 0 := by
+    change mk' (Finsupp.single ⟨v0, v0, Quiver.Path.nil⟩ 1) *
+      mk' (Finsupp.single ⟨v, v, Quiver.Path.nil⟩ 1) = 0
+    rw [← map_mul, single_mul_single, dif_neg (Ne.symm hvne), map_zero]
+  exact B0_no_orth_idem (φ.symm ev0) (φ.symm ev)
+    (by rw [← map_mul, hidem v0]) (fun h => hne0 v0 (φ.symm.injective (by rwa [map_zero])))
+    (by rw [← map_mul, hidem v]) (fun h => hne0 v (φ.symm.injective (by rwa [map_zero])))
+    (by rw [← map_mul, horth, map_zero])
+
+private lemma len_coords_of_equiv
+    (V' : Type) [Fintype V'] [DecidableEq V'] [Quiver V'] [∀ u v : V', Finite (u ⟶ v)]
+    (I' : TwoSidedIdeal (PathAlgebra ℚ V'))
+    {m : ℕ} (hm_le : lenGeIdeal ℚ V' m ≤ I')
+    (φ : B0 ≃ₐ[ℚ] QuotAlg I')
+    {v0 : V'} (hV'_sub : ∀ v : V', v = v0) :
+    (∀ g : PathAlgebra ℚ V', g ∈ lenGeIdeal ℚ V' 1 → c1 (φ.symm (I'.ringCon.mk' g)) = 0) ∧
+    (∀ f : PathAlgebra ℚ V', c1 (φ.symm (I'.ringCon.mk' f)) = f ⟨v0, v0, Quiver.Path.nil⟩) ∧
+    (∀ g : PathAlgebra ℚ V', g ∈ lenGeIdeal ℚ V' 2 →
+      c1 (φ.symm (I'.ringCon.mk' g)) = 0 ∧ cx (φ.symm (I'.ringCon.mk' g)) = 0 ∧
+      cy (φ.symm (I'.ringCon.mk' g)) = 0) ∧
+    (∀ g : PathAlgebra ℚ V', g ∈ lenGeIdeal ℚ V' 3 → φ.symm (I'.ringCon.mk' g) = 0) := by
+  let mk' : PathAlgebra ℚ V' →+* QuotAlg I' := I'.ringCon.mk'
+  have hmk'_eq_zero : ∀ f : PathAlgebra ℚ V', mk' f = 0 ↔ f ∈ I' := fun f => by
+    change I'.ringCon.mk' f = I'.ringCon.mk' 0 ↔ f ∈ I'
+    exact (RingCon.eq I'.ringCon).trans (by rw [TwoSidedIdeal.rel_iff, sub_zero])
+  have hmk'_smul : ∀ (k : ℚ) (f : PathAlgebra ℚ V'),
+      mk' (k • f) = algebraMap ℚ (QuotAlg I') k * mk' f :=
+    mk_smul_eq_algMul I'
+  have hφ_smul : ∀ (k : ℚ) (x : QuotAlg I'),
+      φ.symm (algebraMap ℚ (QuotAlg I') k * x) = k • φ.symm x := fun k x => by
+    rw [map_mul, AlgEquiv.commutes, ← Algebra.smul_def]
+  have hrat_pow_zero : ∀ {x : ℚ} {n : ℕ}, x ^ n = 0 → x = 0 := by
+    intro x n
+    induction n with
+    | zero => intro h; norm_num at h
+    | succ n ih => intro h; rw [pow_succ] at h; exact (mul_eq_zero.mp h).elim ih id
+  have hlen1_c1 : ∀ g : PathAlgebra ℚ V', g ∈ lenGeIdeal ℚ V' 1 → c1 (φ.symm (mk' g)) = 0 := by
+    intro g hg
+    have hpow_I : g ^ m ∈ I' := hm_le (pow_mem_lenGe hg m)
+    have hpow_Q : (mk' g) ^ m = 0 := by
+      rw [← map_pow]; exact (hmk'_eq_zero _).mpr hpow_I
+    have hpow_B : (φ.symm (mk' g)) ^ m = 0 := by
+      rw [← map_pow, hpow_Q, map_zero]
+    have hpow_c1 : (c1 (φ.symm (mk' g))) ^ m = 0 := by
+      rw [← B0_c1_pow, hpow_B]; change c1A (mk0 0) = 0; rfl
+    exact hrat_pow_zero hpow_c1
+  have h1_single : (1 : PathAlgebra ℚ V') = Finsupp.single ⟨v0, v0, Quiver.Path.nil⟩ 1 := by
+    change pathOne = _
+    unfold pathOne
+    rw [Finset.sum_eq_single v0]
+    · intro w _ hw; exact absurd (hV'_sub w) hw
+    · intro h; exact absurd (Finset.mem_univ v0) h
+  have hc1_mk' : ∀ f : PathAlgebra ℚ V', c1 (φ.symm (mk' f)) = f ⟨v0, v0, Quiver.Path.nil⟩ := by
+    intro f
+    set k := f ⟨v0, v0, Quiver.Path.nil⟩
+    have hdiff : f - k • (1 : PathAlgebra ℚ V') ∈ lenGeIdeal ℚ V' 1 := by
+      rw [mem_lenGeIdeal]
+      intro p hp
+      rcases p with ⟨u, v, path⟩
+      rcases (hV'_sub u).symm with rfl
+      rcases (hV'_sub v).symm with rfl
+      cases path with
+      | nil => simp [h1_single, k]
+      | cons _ _ => simp at hp
+    have hdecomp : f = k • (1 : PathAlgebra ℚ V') + (f - k • (1 : PathAlgebra ℚ V')) := by abel
+    have h1 : φ.symm (mk' f) = k • (1 : B0) + φ.symm (mk' (f - k • 1)) := by
+      conv_lhs => rw [hdecomp]
+      rw [map_add, map_add, hmk'_smul, hφ_smul, map_one, map_one]
+    rw [h1, c1_add, c1_smul, B0_coords_basis.1.1, mul_one, hlen1_c1 _ hdiff, add_zero]
+  have hlen2_cxy : ∀ g : PathAlgebra ℚ V', g ∈ lenGeIdeal ℚ V' 2 →
+      c1 (φ.symm (mk' g)) = 0 ∧ cx (φ.symm (mk' g)) = 0 ∧ cy (φ.symm (mk' g)) = 0 := by
+    intro g hg
+    have hg_raw := mem_lenGeIdeal.mp hg
+    have hg1 : g ∈ lenGeIdeal ℚ V' 1 := mem_lenGeIdeal.mpr (fun p hp => hg_raw p (by omega))
+    refine ⟨hlen1_c1 g hg1, ?_, ?_⟩
+    · rw [← Finsupp.sum_single g]
+      simp only [Finsupp.sum, map_sum]
+      have hsum : ∀ (s : Finset (Σ u v : V', Quiver.Path u v)) (F : (Σ u v : V', Quiver.Path u v) → B0),
+          cx (∑ p ∈ s, F p) = ∑ p ∈ s, cx (F p) := by
+        intro s F
+        induction s using Finset.cons_induction with
+        | empty => change cxA (mk0 0) = 0; rfl
+        | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, cx_add, ih]
+      rw [hsum]
+      refine Finset.sum_eq_zero fun p hp => ?_
+      have hlen : 2 ≤ p.2.2.length := by
+        by_contra hlt; exact (Finsupp.mem_support_iff.mp hp) (hg_raw p (by omega))
+      rcases p with ⟨u, v, path⟩
+      dsimp only at hlen
+      rcases path_split_left path (by omega) with ⟨w, a, q, rfl, hqlen⟩
+      have hfac : (Finsupp.single ⟨u, v, a.toPath.comp q⟩ (g ⟨u, v, a.toPath.comp q⟩) : PathAlgebra ℚ V') =
+          Finsupp.single ⟨u, w, a.toPath⟩ (g ⟨u, v, a.toPath.comp q⟩) * Finsupp.single ⟨w, v, q⟩ 1 := by
+        rw [single_mul_single, dif_pos rfl, mul_one]
+      rw [hfac, map_mul, map_mul, cx_mul]
+      have h1 : c1 (φ.symm (mk' (Finsupp.single ⟨u, w, a.toPath⟩ (g ⟨u, v, a.toPath.comp q⟩)))) = 0 :=
+        hlen1_c1 _ (mem_lenGeIdeal.mpr (fun r hr => by rw [Finsupp.single_apply]; split_ifs with h <;> [subst h; rfl]; simp at hr))
+      have h2 : c1 (φ.symm (mk' (Finsupp.single ⟨w, v, q⟩ 1))) = 0 :=
+        hlen1_c1 _ (single_mem_lenGe_of_len (by simp at hlen ⊢; omega))
+      rw [h1, h2]; ring
+    · rw [← Finsupp.sum_single g]
+      simp only [Finsupp.sum, map_sum]
+      have hsum : ∀ (s : Finset (Σ u v : V', Quiver.Path u v)) (F : (Σ u v : V', Quiver.Path u v) → B0),
+          cy (∑ p ∈ s, F p) = ∑ p ∈ s, cy (F p) := by
+        intro s F
+        induction s using Finset.cons_induction with
+        | empty => change cyA (mk0 0) = 0; rfl
+        | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, cy_add, ih]
+      rw [hsum]
+      refine Finset.sum_eq_zero fun p hp => ?_
+      have hlen : 2 ≤ p.2.2.length := by
+        by_contra hlt; exact (Finsupp.mem_support_iff.mp hp) (hg_raw p (by omega))
+      rcases p with ⟨u, v, path⟩
+      dsimp only at hlen
+      rcases path_split_left path (by omega) with ⟨w, a, q, rfl, hqlen⟩
+      have hfac : (Finsupp.single ⟨u, v, a.toPath.comp q⟩ (g ⟨u, v, a.toPath.comp q⟩) : PathAlgebra ℚ V') =
+          Finsupp.single ⟨u, w, a.toPath⟩ (g ⟨u, v, a.toPath.comp q⟩) * Finsupp.single ⟨w, v, q⟩ 1 := by
+        rw [single_mul_single, dif_pos rfl, mul_one]
+      rw [hfac, map_mul, map_mul, cy_mul]
+      have h1 : c1 (φ.symm (mk' (Finsupp.single ⟨u, w, a.toPath⟩ (g ⟨u, v, a.toPath.comp q⟩)))) = 0 :=
+        hlen1_c1 _ (mem_lenGeIdeal.mpr (fun r hr => by rw [Finsupp.single_apply]; split_ifs with h <;> [subst h; rfl]; simp at hr))
+      have h2 : c1 (φ.symm (mk' (Finsupp.single ⟨w, v, q⟩ 1))) = 0 :=
+        hlen1_c1 _ (single_mem_lenGe_of_len (by simp at hlen ⊢; omega))
+      rw [h1, h2]; ring
+  have hlen3_zero : ∀ g : PathAlgebra ℚ V', g ∈ lenGeIdeal ℚ V' 3 → φ.symm (mk' g) = 0 := by
+    intro g hg
+    have hg_raw := mem_lenGeIdeal.mp hg
+    rw [← Finsupp.sum_single g]
+    simp only [Finsupp.sum, map_sum]
+    refine Finset.sum_eq_zero fun p hp => ?_
+    have hlen : 3 ≤ p.2.2.length := by
+      by_contra hlt; exact (Finsupp.mem_support_iff.mp hp) (hg_raw p (by omega))
+    rcases p with ⟨u, v, path⟩
+    dsimp only at hlen
+    rcases path_split_left path (by omega) with ⟨w₁, a₁, q₁, rfl, hq₁⟩
+    rcases path_split_left q₁ (by omega) with ⟨w₂, a₂, q₂, rfl, hq₂⟩
+    have hfac : (Finsupp.single ⟨u, v, a₁.toPath.comp (a₂.toPath.comp q₂)⟩
+          (g ⟨u, v, a₁.toPath.comp (a₂.toPath.comp q₂)⟩) : PathAlgebra ℚ V') =
+        Finsupp.single ⟨u, w₁, a₁.toPath⟩ (g ⟨u, v, a₁.toPath.comp (a₂.toPath.comp q₂)⟩) *
+          (Finsupp.single ⟨w₁, w₂, a₂.toPath⟩ 1 * Finsupp.single ⟨w₂, v, q₂⟩ 1) := by
+      rw [single_mul_single, dif_pos rfl, mul_one, single_mul_single, dif_pos rfl, mul_one]
+    rw [hfac, map_mul, map_mul, map_mul, map_mul]
+    set x1 := φ.symm (mk' (Finsupp.single ⟨u, w₁, a₁.toPath⟩ (g ⟨u, v, a₁.toPath.comp (a₂.toPath.comp q₂)⟩)))
+    set x2 := φ.symm (mk' (Finsupp.single ⟨w₁, w₂, a₂.toPath⟩ 1))
+    set x3 := φ.symm (mk' (Finsupp.single ⟨w₂, v, q₂⟩ 1))
+    have hc1_1 : c1 x1 = 0 := hlen1_c1 _ (mem_lenGeIdeal.mpr (fun r hr => by rw [Finsupp.single_apply]; split_ifs with h <;> [subst h; rfl]; simp at hr))
+    have hc1_2 : c1 x2 = 0 := hlen1_c1 _ (single_mem_lenGe_of_len (by simp))
+    have hc1_3 : c1 x3 = 0 := hlen1_c1 _ (single_mem_lenGe_of_len (by simp at hlen ⊢; omega))
+    have h23 : x2 * x3 = (128 * cx x2 * cx x3 + cx x2 * cy x3 + cy x2 * cy x3) • Ω0 := by
+      rw [B0_mul_formula x2 x3, hc1_2, hc1_3]; simp
+    rw [h23, Algebra.mul_smul_comm]
+    have hx1Ω : x1 * Ω0 = 0 := by
+      rw [B0_mul_formula x1 Ω0, hc1_1]
+      simp [B0_coords_basis]
+    rw [hx1Ω, smul_zero]
+  exact ⟨hlen1_c1, hc1_mk', hlen2_cxy, hlen3_zero⟩
+
+private lemma two_arrows_of_equiv
+    (V' : Type) [Fintype V'] [DecidableEq V'] [Quiver V'] [∀ u v : V', Finite (u ⟶ v)]
+    (I' : TwoSidedIdeal (PathAlgebra ℚ V'))
+    (hI_le : I' ≤ lenGeIdeal ℚ V' 2)
+    (φ : B0 ≃ₐ[ℚ] QuotAlg I')
+    {v0 : V'} (hV'_sub : ∀ v : V', v = v0)
+    (hlen1_c1 : ∀ g : PathAlgebra ℚ V', g ∈ lenGeIdeal ℚ V' 1 → c1 (φ.symm (I'.ringCon.mk' g)) = 0)
+    (hc1_mk' : ∀ f : PathAlgebra ℚ V', c1 (φ.symm (I'.ringCon.mk' f)) = f ⟨v0, v0, Quiver.Path.nil⟩)
+    (hlen2_cxy : ∀ g : PathAlgebra ℚ V', g ∈ lenGeIdeal ℚ V' 2 →
+      c1 (φ.symm (I'.ringCon.mk' g)) = 0 ∧ cx (φ.symm (I'.ringCon.mk' g)) = 0 ∧
+      cy (φ.symm (I'.ringCon.mk' g)) = 0) :
+    ∃ α β : v0 ⟶ v0, α ≠ β ∧ (∀ γ : v0 ⟶ v0, γ = α ∨ γ = β) ∧
+      cx (φ.symm (I'.ringCon.mk' (Finsupp.single ⟨v0, v0, α.toPath⟩ 1))) *
+        cy (φ.symm (I'.ringCon.mk' (Finsupp.single ⟨v0, v0, β.toPath⟩ 1))) -
+      cy (φ.symm (I'.ringCon.mk' (Finsupp.single ⟨v0, v0, α.toPath⟩ 1))) *
+        cx (φ.symm (I'.ringCon.mk' (Finsupp.single ⟨v0, v0, β.toPath⟩ 1))) ≠ 0 := by
+  let mk' : PathAlgebra ℚ V' →+* QuotAlg I' := I'.ringCon.mk'
+  have hmk'_eq_zero : ∀ f : PathAlgebra ℚ V', mk' f = 0 ↔ f ∈ I' := fun f => by
+    change I'.ringCon.mk' f = I'.ringCon.mk' 0 ↔ f ∈ I'
+    exact (RingCon.eq I'.ringCon).trans (by rw [TwoSidedIdeal.rel_iff, sub_zero])
+  have hmk'_smul : ∀ (k : ℚ) (f : PathAlgebra ℚ V'),
+      mk' (k • f) = algebraMap ℚ (QuotAlg I') k * mk' f :=
+    mk_smul_eq_algMul I'
+  have hφ_smul : ∀ (k : ℚ) (x : QuotAlg I'),
+      φ.symm (algebraMap ℚ (QuotAlg I') k * x) = k • φ.symm x := fun k x => by
+    rw [map_mul, AlgEquiv.commutes, ← Algebra.smul_def]
+  have lift_mk' : ∀ q : QuotAlg I', ∃ f : PathAlgebra ℚ V', mk' f = q := fun q =>
+    Quotient.inductionOn' q (fun f => ⟨f, rfl⟩)
+  rcases lift_mk' (φ X0) with ⟨fX, hfX⟩
+  rcases lift_mk' (φ Y0) with ⟨fY, hfY⟩
+  have hfX_len1 : fX ∈ lenGeIdeal ℚ V' 1 := by
+    rw [mem_lenGeIdeal]
+    intro p hp
+    rcases p with ⟨u, v, path⟩
+    rcases (hV'_sub u).symm with rfl
+    rcases (hV'_sub v).symm with rfl
+    cases path with
+    | nil =>
+      rw [← hc1_mk' fX, hfX, φ.symm_apply_apply]
+      exact B0_coords_basis.2.1.1
+    | cons _ _ => simp at hp
+  have hfY_len1 : fY ∈ lenGeIdeal ℚ V' 1 := by
+    rw [mem_lenGeIdeal]
+    intro p hp
+    rcases p with ⟨u, v, path⟩
+    rcases (hV'_sub u).symm with rfl
+    rcases (hV'_sub v).symm with rfl
+    cases path with
+    | nil =>
+      rw [← hc1_mk' fY, hfY, φ.symm_apply_apply]
+      exact B0_coords_basis.2.2.1.1
+    | cons _ _ => simp at hp
+  have hΩ_lift : mk' (fX * fY) = φ Ω0 ∧ fX * fY ∈ lenGeIdeal ℚ V' 2 := by
+    refine ⟨?_, mul_mem_lenGe hfX_len1 hfY_len1⟩
+    rw [map_mul, hfX, hfY, ← map_mul, B0_mul_rules.2.1]
+  let imgA (a : v0 ⟶ v0) : B0 := φ.symm (mk' (Finsupp.single ⟨v0, v0, a.toPath⟩ 1))
+  let _ : Fintype (v0 ⟶ v0) := Fintype.ofFinite (v0 ⟶ v0)
+  have hsum_cx : ∀ (s : Finset (v0 ⟶ v0)) (F : (v0 ⟶ v0) → B0),
+      cx (∑ a ∈ s, F a) = ∑ a ∈ s, cx (F a) := by
+    intro s F
+    induction s using Finset.cons_induction with
+    | empty => change cxA (mk0 0) = 0; rfl
+    | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, cx_add, ih]
+  have hsum_cy : ∀ (s : Finset (v0 ⟶ v0)) (F : (v0 ⟶ v0) → B0),
+      cy (∑ a ∈ s, F a) = ∑ a ∈ s, cy (F a) := by
+    intro s F
+    induction s using Finset.cons_induction with
+    | empty => change cyA (mk0 0) = 0; rfl
+    | cons a s ha ih => rw [Finset.sum_cons, Finset.sum_cons, cy_add, ih]
+  have hcx_len1_expand : ∀ f : PathAlgebra ℚ V', f ∈ lenGeIdeal ℚ V' 1 →
+      cx (φ.symm (mk' f)) = ∑ a : v0 ⟶ v0, f ⟨v0, v0, a.toPath⟩ * cx (imgA a) ∧
+      cy (φ.symm (mk' f)) = ∑ a : v0 ⟶ v0, f ⟨v0, v0, a.toPath⟩ * cy (imgA a) := by
+    intro f hf
+    have hf_raw := mem_lenGeIdeal.mp hf
+    let f1 : PathAlgebra ℚ V' := ∑ a : v0 ⟶ v0, f ⟨v0, v0, a.toPath⟩ • Finsupp.single ⟨v0, v0, a.toPath⟩ 1
+    have hdiff2 : f - f1 ∈ lenGeIdeal ℚ V' 2 := by
+      rw [mem_lenGeIdeal]
+      intro p hp
+      rcases p with ⟨u, v, path⟩
+      rcases (hV'_sub u).symm with rfl
+      rcases (hV'_sub v).symm with rfl
+      cases path with
+      | nil =>
+        have hf0 : f ⟨v0, v0, Quiver.Path.nil⟩ = 0 := hf_raw ⟨v0, v0, Quiver.Path.nil⟩ (by simp)
+        simp only [Finsupp.sub_apply, hf0, zero_sub, neg_eq_zero, f1, Finsupp.finsetSum_apply,
+          Finsupp.smul_apply, smul_eq_mul]
+        refine Finset.sum_eq_zero fun a _ => ?_
+        rw [Finsupp.single_apply, if_neg (fun h => by
+          have := congr_arg (fun q : Σ u v : V', Quiver.Path u v => q.2.2.length) h; simp at this),
+          mul_zero]
+      | @cons w _ p' a =>
+        rcases (hV'_sub w).symm with rfl
+        cases p' with
+        | nil =>
+          simp only [Finsupp.sub_apply, f1, Finsupp.finsetSum_apply, Finsupp.smul_apply,
+            smul_eq_mul]
+          rw [Finset.sum_eq_single a]
+          · change f (⟨v0, v0, a.toPath⟩ : Σ u v : V', Quiver.Path u v) -
+              f (⟨v0, v0, a.toPath⟩ : Σ u v : V', Quiver.Path u v) *
+              (Finsupp.single (⟨v0, v0, a.toPath⟩ : Σ u v : V', Quiver.Path u v) (1 : ℚ))
+                (⟨v0, v0, a.toPath⟩ : Σ u v : V', Quiver.Path u v) = 0
+            simp
+          · intro b _ hba
+            have hne : (⟨v0, v0, b.toPath⟩ : Σ u v : V', Quiver.Path u v) ≠ ⟨v0, v0, Quiver.Path.nil.cons a⟩ := fun h =>
+              hba (eq_of_heq (path_cons_eq (sigma_path_eq h)).2.2)
+            rw [Finsupp.single_apply, if_neg hne, mul_zero]
+          · intro ha; exact absurd (Finset.mem_univ a) ha
+        | cons _ _ => simp at hp
+    have hsplit : φ.symm (mk' f) = φ.symm (mk' f1) + φ.symm (mk' (f - f1)) := by
+      have : f = f1 + (f - f1) := by abel
+      conv_lhs => rw [this]
+      rw [map_add, map_add]
+    refine ⟨?_, ?_⟩
+    · rw [hsplit, cx_add, (hlen2_cxy _ hdiff2).2.1, add_zero]
+      simp only [f1, map_sum, hmk'_smul, hφ_smul, hsum_cx, cx_smul]
+      rfl
+    · rw [hsplit, cy_add, (hlen2_cxy _ hdiff2).2.2, add_zero]
+      simp only [f1, map_sum, hmk'_smul, hφ_smul, hsum_cy, cy_smul]
+      rfl
+  have harrows_li : ∀ c : (v0 ⟶ v0) → ℚ,
+      (∑ a : v0 ⟶ v0, c a * cx (imgA a) = 0) →
+      (∑ a : v0 ⟶ v0, c a * cy (imgA a) = 0) →
+      ∀ a : v0 ⟶ v0, c a = 0 := by
+    intro c hcx0 hcy0
+    let z : PathAlgebra ℚ V' := ∑ a : v0 ⟶ v0, c a • Finsupp.single ⟨v0, v0, a.toPath⟩ 1
+    have hz_len1 : z ∈ lenGeIdeal ℚ V' 1 := by
+      rw [mem_lenGeIdeal]
+      intro p hp
+      simp only [z, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul]
+      refine Finset.sum_eq_zero fun a _ => ?_
+      rw [Finsupp.single_apply, if_neg (fun h => by subst h; simp at hp), mul_zero]
+    have hz_c1 : c1 (φ.symm (mk' z)) = 0 := hlen1_c1 z hz_len1
+    have hz_cx : cx (φ.symm (mk' z)) = 0 := by
+      simp only [z, map_sum, hmk'_smul, hφ_smul, hsum_cx, cx_smul]
+      exact hcx0
+    have hz_cy : cy (φ.symm (mk' z)) = 0 := by
+      simp only [z, map_sum, hmk'_smul, hφ_smul, hsum_cy, cy_smul]
+      exact hcy0
+    set r := cω (φ.symm (mk' z))
+    have hz_eq_rΩ : φ.symm (mk' z) = r • Ω0 := by
+      have hd := B0_decomp (φ.symm (mk' z))
+      rw [hz_c1, hz_cx, hz_cy] at hd
+      simpa using hd
+    have hdiff_I : z - r • (fX * fY) ∈ I' := by
+      rw [← hmk'_eq_zero, map_sub, hmk'_smul, hΩ_lift.1]
+      apply φ.symm.injective
+      rw [map_sub, hφ_smul, φ.symm_apply_apply, map_zero, hz_eq_rΩ, sub_self]
+    have hz_len2 : z ∈ lenGeIdeal ℚ V' 2 := by
+      have h1 : z - r • (fX * fY) ∈ lenGeIdeal ℚ V' 2 := hI_le hdiff_I
+      have h2 : r • (fX * fY) ∈ lenGeIdeal ℚ V' 2 := by
+        rw [Algebra.smul_def]
+        exact TwoSidedIdeal.mul_mem_left _ _ _ hΩ_lift.2
+      have h3 := TwoSidedIdeal.add_mem _ h1 h2
+      simpa using h3
+    intro a
+    have ha0 := (mem_lenGeIdeal.mp hz_len2) ⟨v0, v0, a.toPath⟩ (by simp)
+    simp only [z, Finsupp.finsetSum_apply, Finsupp.smul_apply, smul_eq_mul] at ha0
+    rw [Finset.sum_eq_single a] at ha0
+    · simpa using ha0
+    · intro b _ hba
+      have hne : (⟨v0, v0, b.toPath⟩ : Σ u v : V', Quiver.Path u v) ≠ ⟨v0, v0, a.toPath⟩ := fun h =>
+        hba (eq_of_heq (path_cons_eq (sigma_path_eq h)).2.2)
+      rw [Finsupp.single_apply, if_neg hne, mul_zero]
+    · intro ha; exact absurd (Finset.mem_univ a) ha
+  have hcard_arrows : Fintype.card (v0 ⟶ v0) = 2 := by
+    let L : ((v0 ⟶ v0) → ℚ) →ₗ[ℚ] (ℚ × ℚ) :=
+      { toFun := fun c => (∑ a : v0 ⟶ v0, c a * cx (imgA a), ∑ a : v0 ⟶ v0, c a * cy (imgA a))
+        map_add' := fun c₁ c₂ => by
+          ext <;> simp [add_mul, Finset.sum_add_distrib]
+        map_smul' := fun k c => by
+          ext <;> simp [mul_assoc, Finset.mul_sum] }
+    have hL_inj : Function.Injective L := by
+      rw [injective_iff_map_eq_zero]
+      intro c hc
+      ext a
+      exact harrows_li c (congr_arg Prod.fst hc) (congr_arg Prod.snd hc) a
+    have hL_surj : Function.Surjective L := by
+      rintro ⟨s, t⟩
+      have hX_exp := hcx_len1_expand fX hfX_len1
+      have hY_exp := hcx_len1_expand fY hfY_len1
+      rw [hfX, φ.symm_apply_apply, B0_coords_basis.2.1.2.1, B0_coords_basis.2.1.2.2.1] at hX_exp
+      rw [hfY, φ.symm_apply_apply, B0_coords_basis.2.2.1.2.1, B0_coords_basis.2.2.1.2.2.1] at hY_exp
+      refine ⟨fun a => s * fX ⟨v0, v0, a.toPath⟩ + t * fY ⟨v0, v0, a.toPath⟩, ?_⟩
+      ext
+      · change ∑ a : v0 ⟶ v0, (s * fX ⟨v0, v0, a.toPath⟩ + t * fY ⟨v0, v0, a.toPath⟩) * cx (imgA a) = s
+        simp only [add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
+        rw [← hX_exp.1, ← hY_exp.1]; ring
+      · change ∑ a : v0 ⟶ v0, (s * fX ⟨v0, v0, a.toPath⟩ + t * fY ⟨v0, v0, a.toPath⟩) * cy (imgA a) = t
+        simp only [add_mul, Finset.sum_add_distrib, mul_assoc, ← Finset.mul_sum]
+        rw [← hX_exp.2, ← hY_exp.2]; ring
+    have heqv : ((v0 ⟶ v0) → ℚ) ≃ₗ[ℚ] (ℚ × ℚ) := LinearEquiv.ofBijective L ⟨hL_inj, hL_surj⟩
+    have hfr := LinearEquiv.finrank_eq heqv
+    rw [Module.finrank_fintype_fun_eq_card, Module.finrank_prod, Module.finrank_self] at hfr
+    omega
+  rcases Finset.card_eq_two.mp (by simpa using hcard_arrows : (Finset.univ : Finset (v0 ⟶ v0)).card = 2)
+    with ⟨α, β, hαβ, huniv_arr⟩
+  have harr_cases : ∀ γ : v0 ⟶ v0, γ = α ∨ γ = β := fun γ => by
+    have hm : γ ∈ ({α, β} : Finset (v0 ⟶ v0)) := by rw [← huniv_arr]; exact Finset.mem_univ γ
+    simpa using hm
+  refine ⟨α, β, hαβ, harr_cases, ?_⟩
+  intro hΔ0
+  have hX_exp := hcx_len1_expand fX hfX_len1
+  have hY_exp := hcx_len1_expand fY hfY_len1
+  rw [hfX, φ.symm_apply_apply, B0_coords_basis.2.1.2.1, B0_coords_basis.2.1.2.2.1] at hX_exp
+  rw [hfY, φ.symm_apply_apply, B0_coords_basis.2.2.1.2.1, B0_coords_basis.2.2.1.2.2.1] at hY_exp
+  simp only [huniv_arr, Finset.sum_pair hαβ] at hX_exp hY_exp
+  have h1 : fX ⟨v0, v0, α.toPath⟩ * cx (imgA α) + fX ⟨v0, v0, β.toPath⟩ * cx (imgA β) = 1 := hX_exp.1.symm
+  have h2 : fX ⟨v0, v0, α.toPath⟩ * cy (imgA α) + fX ⟨v0, v0, β.toPath⟩ * cy (imgA β) = 0 := hX_exp.2.symm
+  have h3 : fY ⟨v0, v0, α.toPath⟩ * cx (imgA α) + fY ⟨v0, v0, β.toPath⟩ * cx (imgA β) = 0 := hY_exp.1.symm
+  have h4 : fY ⟨v0, v0, α.toPath⟩ * cy (imgA α) + fY ⟨v0, v0, β.toPath⟩ * cy (imgA β) = 1 := hY_exp.2.symm
+  have hdet1 : (fX ⟨v0, v0, α.toPath⟩ * fY ⟨v0, v0, β.toPath⟩ -
+      fX ⟨v0, v0, β.toPath⟩ * fY ⟨v0, v0, α.toPath⟩) *
+      (cx (imgA α) * cy (imgA β) - cy (imgA α) * cx (imgA β)) = 1 := by
+    have : (fX ⟨v0, v0, α.toPath⟩ * fY ⟨v0, v0, β.toPath⟩ -
+        fX ⟨v0, v0, β.toPath⟩ * fY ⟨v0, v0, α.toPath⟩) *
+        (cx (imgA α) * cy (imgA β) - cy (imgA α) * cx (imgA β)) =
+        (fX ⟨v0, v0, α.toPath⟩ * cx (imgA α) + fX ⟨v0, v0, β.toPath⟩ * cx (imgA β)) *
+        (fY ⟨v0, v0, α.toPath⟩ * cy (imgA α) + fY ⟨v0, v0, β.toPath⟩ * cy (imgA β)) -
+        (fX ⟨v0, v0, α.toPath⟩ * cy (imgA α) + fX ⟨v0, v0, β.toPath⟩ * cy (imgA β)) *
+        (fY ⟨v0, v0, α.toPath⟩ * cx (imgA α) + fY ⟨v0, v0, β.toPath⟩ * cx (imgA β)) := by ring
+    rw [this, h1, h2, h3, h4]; norm_num
+  rw [hΔ0, mul_zero] at hdet1
+  norm_num at hdet1
+
+private lemma not_equiv_quotAlg_01n1
+    (V' : Type) [Fintype V'] [DecidableEq V'] [Quiver V'] [∀ u v : V', Finite (u ⟶ v)]
+    (I' : TwoSidedIdeal (PathAlgebra ℚ V'))
+    (hadm : IsAdmissible I') (hcoeff : HasCoeffIn01Neg1 I')
+    (φ : B0 ≃ₐ[ℚ] QuotAlg I') : False := by
+  rcases hadm with ⟨m, _, hm_le, hI_le⟩
+  rw [idealPow_eq_lenGe] at hm_le hI_le
+  rcases hcoeff with ⟨S', hS'_span, hS'_coeff⟩
+  let mk' : PathAlgebra ℚ V' →+* QuotAlg I' := I'.ringCon.mk'
+  have hmk'_eq_zero : ∀ f : PathAlgebra ℚ V', mk' f = 0 ↔ f ∈ I' := fun f => by
+    change I'.ringCon.mk' f = I'.ringCon.mk' 0 ↔ f ∈ I'
+    exact (RingCon.eq I'.ringCon).trans (by rw [TwoSidedIdeal.rel_iff, sub_zero])
+  have hmk'_smul : ∀ (k : ℚ) (f : PathAlgebra ℚ V'),
+      mk' (k • f) = algebraMap ℚ (QuotAlg I') k * mk' f :=
+    mk_smul_eq_algMul I'
+  have hφ_smul : ∀ (k : ℚ) (x : QuotAlg I'),
+      φ.symm (algebraMap ℚ (QuotAlg I') k * x) = k • φ.symm x := fun k x => by
+    rw [map_mul, AlgEquiv.commutes, ← Algebra.smul_def]
+  rcases unique_vertex_of_equiv V' I' hI_le φ with ⟨v0, hV'_sub⟩
+  rcases len_coords_of_equiv V' I' hm_le φ hV'_sub with ⟨hlen1_c1, hc1_mk', hlen2_cxy, hlen3_zero⟩
+  rcases two_arrows_of_equiv V' I' hI_le φ hV'_sub hlen1_c1 hc1_mk' hlen2_cxy with
+    ⟨α, β, hαβ, harr_cases, hΔ_ne⟩
+  have h1_single : (1 : PathAlgebra ℚ V') = Finsupp.single ⟨v0, v0, Quiver.Path.nil⟩ 1 := by
+    change pathOne = _
+    unfold pathOne
+    rw [Finset.sum_eq_single v0]
+    · intro w _ hw; exact absurd (hV'_sub w) hw
+    · intro h; exact absurd (Finset.mem_univ v0) h
+  let imgA (a : v0 ⟶ v0) : B0 := φ.symm (mk' (Finsupp.single ⟨v0, v0, a.toPath⟩ 1))
+  have himgA_c1 : ∀ a : v0 ⟶ v0, c1 (imgA a) = 0 := fun a =>
+    hlen1_c1 _ (single_mem_lenGe_of_len (by simp))
+  set p11 := cx (imgA α)
+  set p21 := cy (imgA α)
+  set p12 := cx (imgA β)
+  set p22 := cy (imgA β)
+  set Δ := p11 * p22 - p21 * p12
+  let p00 : Σ u v : V', Quiver.Path u v := ⟨v0, v0, α.toPath.comp α.toPath⟩
+  let p01 : Σ u v : V', Quiver.Path u v := ⟨v0, v0, α.toPath.comp β.toPath⟩
+  let p10 : Σ u v : V', Quiver.Path u v := ⟨v0, v0, β.toPath.comp α.toPath⟩
+  let p11p : Σ u v : V', Quiver.Path u v := ⟨v0, v0, β.toPath.comp β.toPath⟩
+  have hp2_eq_iff : ∀ a₁ b₁ a₂ b₂ : v0 ⟶ v0,
+      (⟨v0, v0, a₁.toPath.comp b₁.toPath⟩ : Σ u v : V', Quiver.Path u v) =
+        ⟨v0, v0, a₂.toPath.comp b₂.toPath⟩ ↔ a₁ = a₂ ∧ b₁ = b₂ := by
+    intro a₁ b₁ a₂ b₂
     constructor
-    · intro hz
-      obtain ⟨h₀,h₁⟩ := hxy _ _ hz
-      funext j
-      fin_cases j
-      · exact h₀
-      · exact h₁
-    · intro hz
-      rw [hz]
+    · intro h
+      have hcons := path_cons_eq (sigma_path_eq h)
+      have hmid : Quiver.Path.nil.cons a₁ = Quiver.Path.nil.cons a₂ := eq_of_heq hcons.2.1
+      exact ⟨eq_of_heq (path_cons_eq hmid).2.2, eq_of_heq hcons.2.2⟩
+    · rintro ⟨rfl, rfl⟩; rfl
+  let a' : ℚ := 128 * p11 * p11 + p11 * p21 + p21 * p21
+  let b' : ℚ := 128 * p11 * p12 + p11 * p22 + p21 * p22
+  let c' : ℚ := 128 * p12 * p11 + p12 * p21 + p22 * p21
+  let d' : ℚ := 128 * p12 * p12 + p12 * p22 + p22 * p22
+  let v : Fin 4 → ℚ := ![a', b', c', d']
+  have himg_len2 : ∀ g₁ g₂ : v0 ⟶ v0,
+      φ.symm (mk' (Finsupp.single ⟨v0, v0, g₁.toPath.comp g₂.toPath⟩ 1)) =
+        (128 * cx (imgA g₁) * cx (imgA g₂) + cx (imgA g₁) * cy (imgA g₂) + cy (imgA g₁) * cy (imgA g₂)) • Ω0 := by
+    intro g₁ g₂
+    have hfac : (Finsupp.single ⟨v0, v0, g₁.toPath.comp g₂.toPath⟩ (1 : ℚ) : PathAlgebra ℚ V') =
+        Finsupp.single ⟨v0, v0, g₁.toPath⟩ 1 * Finsupp.single ⟨v0, v0, g₂.toPath⟩ 1 := by
+      rw [single_mul_single, dif_pos rfl, mul_one]
+    rw [hfac, map_mul, map_mul]
+    change imgA g₁ * imgA g₂ = _
+    rw [B0_mul_formula, himgA_c1 g₁, himgA_c1 g₂]
+    simp
+  let π₂ : PathAlgebra ℚ V' →ₗ[ℚ] (Fin 4 → ℚ) :=
+    { toFun := fun f => ![f p00, f p01, f p10, f p11p]
+      map_add' := fun f g => by ext i; fin_cases i <;> simp
+      map_smul' := fun k f => by ext i; fin_cases i <;> simp }
+  have himg_of_lenGe2 : ∀ f : PathAlgebra ℚ V', f ∈ lenGeIdeal ℚ V' 2 →
+      φ.symm (mk' f) = dot4 (π₂ f) v • Ω0 := by
+    intro f hf
+    have hf_raw := mem_lenGeIdeal.mp hf
+    let f2 : PathAlgebra ℚ V' :=
+      f p00 • Finsupp.single p00 1 + f p01 • Finsupp.single p01 1 +
+      f p10 • Finsupp.single p10 1 + f p11p • Finsupp.single p11p 1
+    have hdiff3 : f - f2 ∈ lenGeIdeal ℚ V' 3 := by
+      rw [mem_lenGeIdeal]
+      intro p hp
+      rcases p with ⟨u, w, path⟩
+      rcases (hV'_sub u).symm with rfl
+      rcases (hV'_sub w).symm with rfl
+      cases path with
+      | nil =>
+        have hf0 := hf_raw ⟨v0, v0, Quiver.Path.nil⟩ (by simp)
+        simp [f2, p00, p01, p10, p11p, hf0]
+      | @cons w₁ _ p₁ a₁ =>
+        rcases (hV'_sub w₁).symm with rfl
+        cases p₁ with
+        | nil =>
+          have hf1 := hf_raw ⟨v0, v0, Quiver.Path.nil.cons a₁⟩ (by simp)
+          have hne : ∀ a b : v0 ⟶ v0, (⟨v0, v0, a.toPath.cons b⟩ : Σ u v : V', Quiver.Path u v) ≠
+              ⟨v0, v0, Quiver.Path.nil.cons a₁⟩ := fun a b h => by
+            have := congr_arg (fun q : Σ u v : V', Quiver.Path u v => q.2.2.length) h; simp at this
+          simp [f2, p00, p01, p10, p11p, hf1, hne]
+        | @cons w₂ _ p₂ a₂ =>
+          rcases (hV'_sub w₂).symm with rfl
+          cases p₂ with
+          | nil =>
+            have hp01 : p00 ≠ p01 := fun h => hαβ ((hp2_eq_iff α α α β).mp h).2
+            have hp02 : p00 ≠ p10 := fun h => hαβ ((hp2_eq_iff α α β α).mp h).1
+            have hp03 : p00 ≠ p11p := fun h => hαβ ((hp2_eq_iff α α β β).mp h).1
+            have hp12 : p01 ≠ p10 := fun h => hαβ ((hp2_eq_iff α β β α).mp h).1
+            have hp13 : p01 ≠ p11p := fun h => hαβ ((hp2_eq_iff α β β β).mp h).1
+            have hp23 : p10 ≠ p11p := fun h => hαβ ((hp2_eq_iff β α β β).mp h).2
+            rcases harr_cases a₂ with ha2 | ha2 <;> rcases harr_cases a₁ with ha1 | ha1
+            · rw [ha2, ha1]
+              change f p00 - (f p00 * (Finsupp.single p00 1) p00 + f p01 * (Finsupp.single p01 1) p00 +
+                f p10 * (Finsupp.single p10 1) p00 + f p11p * (Finsupp.single p11p 1) p00) = 0
+              rw [Finsupp.single_eq_same, Finsupp.single_eq_of_ne' hp01.symm,
+                Finsupp.single_eq_of_ne' hp02.symm, Finsupp.single_eq_of_ne' hp03.symm]; ring
+            · rw [ha2, ha1]
+              change f p01 - (f p00 * (Finsupp.single p00 1) p01 + f p01 * (Finsupp.single p01 1) p01 +
+                f p10 * (Finsupp.single p10 1) p01 + f p11p * (Finsupp.single p11p 1) p01) = 0
+              rw [Finsupp.single_eq_of_ne' hp01, Finsupp.single_eq_same,
+                Finsupp.single_eq_of_ne' hp12.symm, Finsupp.single_eq_of_ne' hp13.symm]; ring
+            · rw [ha2, ha1]
+              change f p10 - (f p00 * (Finsupp.single p00 1) p10 + f p01 * (Finsupp.single p01 1) p10 +
+                f p10 * (Finsupp.single p10 1) p10 + f p11p * (Finsupp.single p11p 1) p10) = 0
+              rw [Finsupp.single_eq_of_ne' hp02, Finsupp.single_eq_of_ne' hp12,
+                Finsupp.single_eq_same, Finsupp.single_eq_of_ne' hp23.symm]; ring
+            · rw [ha2, ha1]
+              change f p11p - (f p00 * (Finsupp.single p00 1) p11p + f p01 * (Finsupp.single p01 1) p11p +
+                f p10 * (Finsupp.single p10 1) p11p + f p11p * (Finsupp.single p11p 1) p11p) = 0
+              rw [Finsupp.single_eq_of_ne' hp03, Finsupp.single_eq_of_ne' hp13,
+                Finsupp.single_eq_of_ne' hp23, Finsupp.single_eq_same]; ring
+          | cons _ _ =>
+            simp only [Quiver.Path.length_cons] at hp
+            omega
+    have hsplit : φ.symm (mk' f) = φ.symm (mk' f2) := by
+      have : f = f2 + (f - f2) := by abel
+      conv_lhs => rw [this]
+      rw [map_add, map_add, hlen3_zero _ hdiff3, add_zero]
+    rw [hsplit]
+    simp only [f2, map_add, hmk'_smul, hφ_smul, p00, p01, p10, p11p, himg_len2, smul_smul]
+    rw [← add_smul, ← add_smul, ← add_smul]
+    congr 1
+  -- Step 5.5: π₂(I') = span(π₂ '' S') = {w | dot4 w v = 0}, apply no_01n1_orth_span!
+  let T : Set (Fin 4 → ℚ) := π₂ '' S'
+  have hT_coeff : ∀ w ∈ T, ∀ i : Fin 4, w i ∈ ({-1, 0, 1} : Set ℚ) := by
+    rintro w ⟨r, hr, rfl⟩ i
+    fin_cases i <;> exact hS'_coeff r hr _
+  have hT_orth : ∀ w ∈ T, dot4 w v = 0 := by
+    rintro w ⟨r, hr, rfl⟩
+    have hrI : r ∈ I' := by rw [← hS'_span]; exact TwoSidedIdeal.subset_span hr
+    have h0 : φ.symm (mk' r) = 0 := by rw [(hmk'_eq_zero r).mpr hrI, map_zero]
+    rw [himg_of_lenGe2 r (hI_le hrI)] at h0
+    have hc := congr_arg cω h0
+    rw [cω_smul, B0_coords_basis.2.2.2.2.2.2, mul_one] at hc
+    have hc0 : cω (0 : B0) = 0 := by change cωA (mk0 0) = 0; rfl
+    linarith
+  have hπ₂_mul_left : ∀ (x y : PathAlgebra ℚ V'), y ∈ lenGeIdeal ℚ V' 2 →
+      π₂ (x * y) = x ⟨v0, v0, Quiver.Path.nil⟩ • π₂ y := by
+    intro x y hy
+    set k := x ⟨v0, v0, Quiver.Path.nil⟩
+    have hxdiff : x - k • (1 : PathAlgebra ℚ V') ∈ lenGeIdeal ℚ V' 1 := by
+      rw [mem_lenGeIdeal]
+      intro p hp
+      rcases p with ⟨u, w, path⟩
+      rcases (hV'_sub u).symm with rfl
+      rcases (hV'_sub w).symm with rfl
+      cases path with
+      | nil => simp [h1_single, k]
+      | cons _ _ => simp at hp
+    have h3 : (x - k • 1) * y ∈ lenGeIdeal ℚ V' 3 := mul_mem_lenGe hxdiff hy
+    have hmul : x * y = k • y + (x - k • 1) * y := by
+      rw [sub_mul, Algebra.smul_mul_assoc, one_mul]; abel
+    rw [hmul, map_add, map_smul]
+    have hπ0 : π₂ ((x - k • 1) * y) = 0 := by
+      ext i; fin_cases i <;> exact (mem_lenGeIdeal.mp h3) _ (by simp [p00, p01, p10, p11p])
+    rw [hπ0, add_zero]
+  have hπ₂_mul_right : ∀ (x y : PathAlgebra ℚ V'), x ∈ lenGeIdeal ℚ V' 2 →
+      π₂ (x * y) = y ⟨v0, v0, Quiver.Path.nil⟩ • π₂ x := by
+    intro x y hx
+    set k := y ⟨v0, v0, Quiver.Path.nil⟩
+    have hydiff : y - k • (1 : PathAlgebra ℚ V') ∈ lenGeIdeal ℚ V' 1 := by
+      rw [mem_lenGeIdeal]
+      intro p hp
+      rcases p with ⟨u, w, path⟩
+      rcases (hV'_sub u).symm with rfl
+      rcases (hV'_sub w).symm with rfl
+      cases path with
+      | nil => simp [h1_single, k]
+      | cons _ _ => simp at hp
+    have h3 : x * (y - k • 1) ∈ lenGeIdeal ℚ V' 3 := mul_mem_lenGe hx hydiff
+    have hmul : x * y = k • x + x * (y - k • 1) := by
+      rw [mul_sub, Algebra.mul_smul_comm, mul_one]; abel
+    rw [hmul, map_add, map_smul]
+    have hπ0 : π₂ (x * (y - k • 1)) = 0 := by
+      ext i; fin_cases i <;> exact (mem_lenGeIdeal.mp h3) _ (by simp [p00, p01, p10, p11p])
+    rw [hπ0, add_zero]
+  have hI'_π₂ : ∀ f ∈ I', π₂ f ∈ Submodule.span ℚ T := by
+    let JW : TwoSidedIdeal (PathAlgebra ℚ V') :=
+      TwoSidedIdeal.mk' { f : PathAlgebra ℚ V' | f ∈ lenGeIdeal ℚ V' 2 ∧ π₂ f ∈ Submodule.span ℚ T }
+        ⟨TwoSidedIdeal.zero_mem _, by rw [map_zero]; exact Submodule.zero_mem _⟩
+        (fun ⟨h1, h1'⟩ ⟨h2, h2'⟩ => ⟨TwoSidedIdeal.add_mem _ h1 h2, by rw [map_add]; exact Submodule.add_mem _ h1' h2'⟩)
+        (fun ⟨h1, h1'⟩ => ⟨TwoSidedIdeal.neg_mem _ h1, by rw [map_neg]; exact Submodule.neg_mem _ h1'⟩)
+        (fun {x y} ⟨hy, hy'⟩ => ⟨TwoSidedIdeal.mul_mem_left _ x y hy, by
+          rw [hπ₂_mul_left x y hy]; exact Submodule.smul_mem _ _ hy'⟩)
+        (fun {x y} ⟨hx, hx'⟩ => ⟨TwoSidedIdeal.mul_mem_right _ x y hx, by
+          rw [hπ₂_mul_right x y hx]; exact Submodule.smul_mem _ _ hx'⟩)
+    have hmemJW : ∀ f : PathAlgebra ℚ V', f ∈ JW ↔ f ∈ lenGeIdeal ℚ V' 2 ∧ π₂ f ∈ Submodule.span ℚ T := fun f => by
+      change (f - 0 ∈ lenGeIdeal ℚ V' 2 ∧ π₂ (f - 0) ∈ Submodule.span ℚ T) ↔ _
       simp
-  obtain ⟨S,hunit,hspan⟩ := degreeTwo_span I hI hcoeff u v
-  refine OMA.S_mo_369804.FourBranch.scalingObstruction
-    (c 0) (c 1) (c 2) (c 3) (hc 0) (hc 1) (hc 2) (hc 3) ?_
-  refine ⟨fourRead b '' S, ?_, ?_⟩
-  · rintro _ ⟨s,hs,rfl⟩ i
-    exact (hunit s hs).2 (b i)
-  · change Submodule.span ℚ (fourRead b '' S) = M.ker
-    apply le_antisymm
-    · apply Submodule.span_le.mpr
-      rintro _ ⟨s,hs,rfl⟩
-      apply (hk _).mp
-      rw [fourWrite_read_of_fixed u v b hb s ((hunit s hs).1)]
-      apply (hker _).mpr
-      have hs' : s ∈ (Submodule.span ℚ S : Set _) := Submodule.subset_span hs
-      rw [hspan] at hs'
-      obtain ⟨r,hr,rfl⟩ := hs'
-      exact degreeTwo_cut_mem_of_cube I hI h3 u v hr
-    · intro a ha
-      have hr : fourWrite b a ∈ I := (hker _).mp ((hk _).mpr ha)
-      have hmem : fourWrite b a ∈ (Submodule.span ℚ S : Set _) := by
-        rw [hspan]
-        exact ⟨fourWrite b a,hr,fourWrite_fixed u v b hb a⟩
-      rw [← Submodule.map_span]
-      exact ⟨fourWrite b a,hmem,fourRead_write b a⟩
+    have hle : I' ≤ JW := by
+      rw [← hS'_span, TwoSidedIdeal.span_le]
+      intro r hr
+      rw [SetLike.mem_coe, hmemJW]
+      exact ⟨hI_le (by rw [← hS'_span]; exact TwoSidedIdeal.subset_span hr),
+        Submodule.subset_span ⟨r, hr, rfl⟩⟩
+    intro f hf
+    exact ((hmemJW f).mp (hle hf)).2
+  have hspan : ∀ x : Fin 4 → ℚ, dot4 x v = 0 → x ∈ Submodule.span ℚ T := by
+    intro x hx
+    let z : PathAlgebra ℚ V' :=
+      x 0 • Finsupp.single p00 1 + x 1 • Finsupp.single p01 1 +
+      x 2 • Finsupp.single p10 1 + x 3 • Finsupp.single p11p 1
+    have hz_len2 : z ∈ lenGeIdeal ℚ V' 2 := by
+      have hterm : ∀ (c : ℚ) (p : Σ u v : V', Quiver.Path u v), p.2.2.length = 2 →
+          c • (Finsupp.single p (1 : ℚ) : PathAlgebra ℚ V') ∈ lenGeIdeal ℚ V' 2 := fun c p hp => by
+        rw [Algebra.smul_def]
+        exact TwoSidedIdeal.mul_mem_left _ _ _ (single_mem_lenGe_of_len (by omega))
+      exact TwoSidedIdeal.add_mem _ (TwoSidedIdeal.add_mem _
+        (TwoSidedIdeal.add_mem _ (hterm _ p00 rfl) (hterm _ p01 rfl))
+        (hterm _ p10 rfl)) (hterm _ p11p rfl)
+    have hπz : π₂ z = x := by
+      have hp01 : p00 ≠ p01 := fun h => hαβ ((hp2_eq_iff α α α β).mp h).2
+      have hp02 : p00 ≠ p10 := fun h => hαβ ((hp2_eq_iff α α β α).mp h).1
+      have hp03 : p00 ≠ p11p := fun h => hαβ ((hp2_eq_iff α α β β).mp h).1
+      have hp12 : p01 ≠ p10 := fun h => hαβ ((hp2_eq_iff α β β α).mp h).1
+      have hp13 : p01 ≠ p11p := fun h => hαβ ((hp2_eq_iff α β β β).mp h).1
+      have hp23 : p10 ≠ p11p := fun h => hαβ ((hp2_eq_iff β α β β).mp h).2
+      ext i
+      fin_cases i
+      · change x 0 * (Finsupp.single p00 1) p00 + x 1 * (Finsupp.single p01 1) p00 +
+          x 2 * (Finsupp.single p10 1) p00 + x 3 * (Finsupp.single p11p 1) p00 = x 0
+        rw [Finsupp.single_eq_same, Finsupp.single_eq_of_ne' hp01.symm,
+          Finsupp.single_eq_of_ne' hp02.symm, Finsupp.single_eq_of_ne' hp03.symm]; ring
+      · change x 0 * (Finsupp.single p00 1) p01 + x 1 * (Finsupp.single p01 1) p01 +
+          x 2 * (Finsupp.single p10 1) p01 + x 3 * (Finsupp.single p11p 1) p01 = x 1
+        rw [Finsupp.single_eq_of_ne' hp01, Finsupp.single_eq_same,
+          Finsupp.single_eq_of_ne' hp12.symm, Finsupp.single_eq_of_ne' hp13.symm]; ring
+      · change x 0 * (Finsupp.single p00 1) p10 + x 1 * (Finsupp.single p01 1) p10 +
+          x 2 * (Finsupp.single p10 1) p10 + x 3 * (Finsupp.single p11p 1) p10 = x 2
+        rw [Finsupp.single_eq_of_ne' hp02, Finsupp.single_eq_of_ne' hp12,
+          Finsupp.single_eq_same, Finsupp.single_eq_of_ne' hp23.symm]; ring
+      · change x 0 * (Finsupp.single p00 1) p11p + x 1 * (Finsupp.single p01 1) p11p +
+          x 2 * (Finsupp.single p10 1) p11p + x 3 * (Finsupp.single p11p 1) p11p = x 3
+        rw [Finsupp.single_eq_of_ne' hp03, Finsupp.single_eq_of_ne' hp13,
+          Finsupp.single_eq_of_ne' hp23, Finsupp.single_eq_same]; ring
+    have hz_in_I' : z ∈ I' := by
+      rw [← hmk'_eq_zero]
+      apply φ.symm.injective
+      rw [himg_of_lenGe2 z hz_len2, hπz, hx, zero_smul, map_zero]
+    rw [← hπz]
+    exact hI'_π₂ z hz_in_I'
+  have hv_diff : v 1 - v 2 ≠ 0 := by
+    have : v 1 - v 2 = Δ := by simp only [v, Matrix.cons_val_one, Matrix.cons_val, b', c', Δ]; ring
+    rw [this]; exact hΔ_ne
+  have hv_det : v 0 * v 3 - v 1 * v 2 = 128 * (v 1 - v 2) ^ 2 := by
+    simp only [v, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val, a', b', c', d']
+    ring
+  exact no_01n1_orth_span hT_coeff hT_orth hspan hv_diff hv_det
 
-end FourBranchObstruction
-
-section FourBranchEquiv
-
-variable {V : Type} [Fintype V] [DecidableEq V] [Quiver V]
-variable {A : Type} [Ring A] [Algebra ℚ A]
-
-/-- Passing through a quotient-algebra equivalence supplies the exact
-vanishing criterion needed by the four-branch obstruction. -/
-lemma fourBranch_obstruction_of_algEquiv
-    (I : TwoSidedIdeal (PathAlgebra ℚ V)) (hI : IsAdmissible I)
-    (hcoeff : HasCoeffIn01Neg1 I) (h3 : idealPow (arrowIdeal ℚ V) 3 ≤ I)
-    (u v : V) (b : Fin 4 ↪ P V)
-    (hb : ∀ p : P V, (len p = 2 ∧ p.1 = u ∧ p.2.1 = v) ↔ p ∈ Set.range b)
-    (c : Fin 4 → ℚ) (hc : ∀ i, c i ≠ 0)
-    (x y : A) (hxy : ∀ a b : ℚ, a • x + b • y = 0 → a = 0 ∧ b = 0)
-    (e : QuotAlg I ≃ₐ[ℚ] A)
-    (he : ∀ i, e (I.ringCon.mk' (Finsupp.single (b i) 1)) =
-      c i • fourAxis x y i) : False := by
-  let mk : PathAlgebra ℚ V →ₐ[ℚ] QuotAlg I :=
-    { toRingHom := I.ringCon.mk'
-      commutes' _ := rfl }
-  let F := e.toLinearMap.comp mk.toLinearMap
-  refine fourBranch_obstruction_of_linear_map I hI hcoeff h3 u v b hb c hc x y hxy F ?_ he
-  intro r
-  change e (I.ringCon.mk' r) = 0 ↔ r ∈ I
-  rw [← mk_eq_zero_iff I r]
-  constructor
-  · intro h
-    exact e.injective (h.trans e.map_zero.symm)
-  · intro h
-    rw [h,map_zero]
-
-end FourBranchEquiv
-
-
-section FourBranchConcreteCorner
-
-variable {W : Type} [Fintype W] [DecidableEq W] [Quiver W]
-
-lemma cornerProduct_fourAxis (i : Fin 4) :
-    cornerProduct (retainedBranch i) = fourAxis (cornerProduct 0) (cornerProduct 1) i := by
-  fin_cases i
-  · rfl
-  · rfl
-  · exact cornerProduct_two
-  · change cornerProduct 3 = cornerProduct 0 + (5 : ℚ) • cornerProduct 1
-    calc
-      cornerProduct 3 = cornerProduct 0 + (5 : ℕ) • cornerProduct 1 := cornerProduct_three
-      _ = cornerProduct 0 + (5 : ℚ) • cornerProduct 1 := by
-        have hs : (5 : ℚ) • cornerProduct 1 = (5 : ℕ) • cornerProduct 1 := by
-          simpa only [Nat.cast_ofNat] using Nat.cast_smul_eq_nsmul ℚ 5 (cornerProduct 1)
-        exact congrArg (fun z : ConcreteCorner => cornerProduct 0 + z) hs.symm
-
-/-- The final obstruction once the four degree-two paths and their four
-nonzero scaled product images have been identified. -/
-lemma fourBranch_admissible_obstruction
-    (J : TwoSidedIdeal (PathAlgebra ℚ W)) (hJ : IsAdmissible J)
-    (hcoeff : HasCoeffIn01Neg1 J) (h3 : idealPow (arrowIdeal ℚ W) 3 ≤ J)
-    (u v : W) (b : Fin 4 ↪ P W)
-    (hb : ∀ p : P W, (len p = 2 ∧ p.1 = u ∧ p.2.1 = v) ↔ p ∈ Set.range b)
-    (c : Fin 4 → ℚ) (hc : ∀ i, c i ≠ 0)
-    (e : QuotAlg J ≃ₐ[ℚ] ConcreteCorner)
-    (he : ∀ i, e (J.ringCon.mk' (Finsupp.single (b i) 1)) =
-      c i • cornerProduct (retainedBranch i)) : False := by
-  refine fourBranch_obstruction_of_algEquiv J hJ hcoeff h3 u v b hb c hc
-    (cornerProduct 0) (cornerProduct 1) cornerProduct_axis_independent e ?_
-  intro i
-  rw [he i, cornerProduct_fourAxis]
-
-end FourBranchConcreteCorner
-
-
-universe u_present
-
-theorem solution_proof : ¬ (
-    ∀ (K : Type) [Field K]
+private theorem main_disproof :
+    ¬ (∀ (K : Type) [Field K]
       (V : Type) [Fintype V] [DecidableEq V] [Quiver V]
       [∀ u v : V, Finite (u ⟶ v)]
       (I : TwoSidedIdeal (PathAlgebra K V)),
       IsAdmissible I →
       HasCoeffIn01Neg1 I →
       ∀ (e : QuotAlg I) (he : IsBasicIdempotent (QuotAlg I) e),
-        ∃ (V' : Type) (_ : Fintype V') (_ : DecidableEq V') (_ : Quiver.{u_present, 0} V')
+        ∃ (V' : Type) (_ : Fintype V') (_ : DecidableEq V') (_ : Quiver V')
           (_ : ∀ u v : V', Finite (u ⟶ v)) (I' : TwoSidedIdeal (PathAlgebra K V')),
           IsAdmissible I' ∧ HasCoeffIn01Neg1 I' ∧
             Nonempty (CornerAlg (QuotAlg I) e he.1 ≃ₐ[K] QuotAlg I')) := by
-  intro h
-  letI : ∀ a b : BranchV, Finite (a ⟶ b) := fun a b => by
-    letI : Subsingleton (a ⟶ b) := ⟨by
-      intro x y
-      change PLift (height b = height a + 1) at x y
-      cases x
-      cases y
-      rfl⟩
-    exact Finite.of_subsingleton
-  obtain ⟨W, fW, dW, qW, aW, J, hJ, hc, ⟨E⟩⟩ :=
-    h ℚ BranchV sourceIdeal sourceIdeal_admissible sourceIdeal_signedUnit
-      cornerIdempotent concrete_corner_basic
-  letI : Fintype W := fW
-  letI : DecidableEq W := dW
-  letI : Quiver W := qW
-  letI : ∀ a b : W, Finite (a ⟶ b) := aW
-  obtain ⟨σ,E',hE⟩ := actual_corner_vertex_match J hJ E
-  have h₃ := presenting_arrow_cube_le J hJ σ E' hE
-  let t := presenting_branchEmbed J hJ σ E' hE
-  have ht := presenting_branchEmbed_characterization J hJ σ E' hE
-  choose c hc₀ hc' using presenting_branch_scale J hJ σ E' hE
-  exact fourBranch_admissible_obstruction J hJ hc h₃
-    (σ cornerSource) (σ cornerSink) t ht c hc₀ E'.symm hc'
+  intro hmain
+  rcases hmain ℚ (Fin 2) I0 I0_isAdmissible I0_hasCoeff e0 e0_isBasic with
+    ⟨V', hFV', hDecV', hQV', hFinH', I', hadm', hcoeff', ⟨φ⟩⟩
+  let _ := hFV'; let _ := hDecV'; let _ := hQV'; let _ := hFinH'
+  exact not_equiv_quotAlg_01n1 V' I' hadm' hcoeff' φ
 
-end OMA.S_mo_369804
+end OMA.P_mo_369804
 
-open OMA.S_mo_369804 in
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_369804.main) := by
-  exact solution_proof
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_369804.main) :=
+  OMA.P_mo_369804.main_disproof

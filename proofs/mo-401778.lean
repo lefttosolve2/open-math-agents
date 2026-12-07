@@ -1,5 +1,5 @@
-import Mathlib
 import OMAStatements.S_mo_401778
+import Mathlib
 
 
 namespace OMA.S_mo_401778
@@ -8,6 +8,7 @@ section primrec
 
 variable {α β : Type} [Primcodable α] [Primcodable β]
 
+set_option maxHeartbeats 400000 in
 lemma primrec_find {f : α → List β} {p : α → β → Bool}
     (hf : Primrec f) (hp : Primrec₂ p) :
     Primrec (fun a => (f a).find? (p a)) := by
@@ -24,6 +25,7 @@ lemma primrec_find {f : α → List β} {p : α → β → Bool}
     simp only [List.foldr_cons, List.find?_cons, ih]
     cases p a b <;> rfl
 
+set_option maxHeartbeats 400000 in
 lemma primrec_any {f : α → List β} {p : α → β → Bool}
     (hf : Primrec f) (hp : Primrec₂ p) :
     Primrec (fun a => (f a).any (p a)) := by
@@ -34,6 +36,7 @@ lemma primrec_any {f : α → List β} {p : α → β → Bool}
   refine (Primrec.list_foldr hf (Primrec.const false) step).of_eq fun a => ?_
   induction f a <;> simp_all
 
+set_option maxHeartbeats 400000 in
 lemma primrec_filter {f : α → List β} {p : α → β → Bool}
     (hf : Primrec f) (hp : Primrec₂ p) :
     Primrec (fun a => (f a).filter (p a)) := by
@@ -51,10 +54,12 @@ lemma primrec_filter {f : α → List β} {p : α → β → Bool}
 
 end primrec
 
+set_option maxHeartbeats 400000 in
 def enumRaw (b : ℕ) : ℕ → List (List ℕ)
   | 0 => [[]]
   | k+1 => (List.range b).flatMap fun x => (enumRaw b k).map (List.cons x)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_enumRaw : Primrec₂ enumRaw := by
   have hmap : Primrec₂ (fun q : ℕ × (ℕ × List (List ℕ)) => fun x : ℕ =>
       q.2.2.map (List.cons x)) := by
@@ -70,11 +75,13 @@ lemma primrec_enumRaw : Primrec₂ enumRaw := by
   | zero => rfl
   | succ k ih => simp [enumRaw, ih]
 
+set_option maxHeartbeats 400000 in
 def rawBound (d : List (ℕ × Bool)) : ℕ :=
   let n := d.length - 1
   let c := d.getD (n-1) (0,false)
   (bif c.2 then n+c.1 else (n-c.1)+(c.1-n)) + 1
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawBound : Primrec rawBound := by
   let n := fun d : List (ℕ × Bool) => d.length-1
   let c := fun d : List (ℕ × Bool) => d.getD (n d-1) (0,false)
@@ -87,14 +94,17 @@ lemma primrec_rawBound : Primrec rawBound := by
       (Primrec.nat_sub.comp (Primrec.fst.comp hc) hn))
 
 
+set_option maxHeartbeats 400000 in
 def rawExpand {α : Type} (edge : α → ℕ → ℕ → Bool) (x : α × ℕ) (seen : List ℕ) :
     List ℕ :=
   (List.range x.2).filter (fun t =>
     (seen.any fun s => s == t) || (seen.any fun s => edge x.1 s t))
 
+set_option maxHeartbeats 400000 in
 def rawReach {α : Type} (edge : α → ℕ → ℕ → Bool) (x : α × ℕ × ℕ) : List ℕ :=
   (rawExpand edge (x.1,x.2.1))^[x.2.1] [x.2.2]
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawExpand {α : Type} [Primcodable α] {edge : α → ℕ → ℕ → Bool}
     (he : Primrec fun q : α × ℕ × ℕ => edge q.1 q.2.1 q.2.2) :
     Primrec₂ (rawExpand edge) := by
@@ -110,6 +120,7 @@ lemma primrec_rawExpand {α : Type} [Primcodable α] {edge : α → ℕ → ℕ 
       (Primrec.snd.pair (Primrec.snd.comp Primrec.fst)))
   exact (primrec_filter pf ((Primrec.or.comp (primrec_any pg ph) (primrec_any pg pi)).to₂)).to₂
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawReach {α : Type} [Primcodable α] {edge : α → ℕ → ℕ → Bool}
     (he : Primrec fun q : α × ℕ × ℕ => edge q.1 q.2.1 q.2.2) :
     Primrec (rawReach edge) := by
@@ -120,11 +131,13 @@ lemma primrec_rawReach {α : Type} [Primcodable α] {edge : α → ℕ → ℕ �
     ((primrec_rawExpand he).comp₂ ((Primrec.fst.pair hN).comp₂ Primrec₂.left) Primrec₂.right)
 
 
+set_option maxHeartbeats 400000 in
 def rawBuildWith (test : List (ℕ × Bool) → List ℕ → Bool) (data : List (ℕ × Bool)) :
     List ℕ :=
   let n := data.length - 1
   ((enumRaw (rawBound data) (n*n)).find? (test data)).getD []
 
+set_option maxHeartbeats 400000 in
 lemma computable_rawBuildWith {test : List (ℕ × Bool) → List ℕ → Bool}
     (ht : Primrec₂ test) : Computable (rawBuildWith test) := by
   have hn : Primrec (fun d : List (ℕ × Bool) => d.length-1) :=
@@ -138,46 +151,66 @@ end OMA.S_mo_401778
 
 namespace OMA.S_mo_401778
 
-set_option maxHeartbeats 400000
-
 open scoped BigOperators
 open Polynomial
 
+set_option maxHeartbeats 400000 in
 /-- A pair encodes the signed difference of two natural numbers. -/
 abbrev ZCode := ℕ × ℕ
+set_option maxHeartbeats 400000 in
 abbrev RawMatrix := List (List ZCode)
 
+set_option maxHeartbeats 400000 in
 def zval (x : ZCode) : ℤ := (x.1 : ℤ) - x.2
+set_option maxHeartbeats 400000 in
 def zadd (x y : ZCode) : ZCode := (x.1+y.1,x.2+y.2)
+set_option maxHeartbeats 400000 in
 def zneg (x : ZCode) : ZCode := (x.2,x.1)
+set_option maxHeartbeats 400000 in
 def zmul (x y : ZCode) : ZCode := (x.1*y.1+x.2*y.2,x.1*y.2+x.2*y.1)
+set_option maxHeartbeats 400000 in
 def zsub (x y : ZCode) : ZCode := zadd x (zneg y)
+set_option maxHeartbeats 400000 in
 def zeq (x y : ZCode) : Bool := decide (x.1+y.2 = y.1+x.2)
+set_option maxHeartbeats 400000 in
 def zzero : ZCode := (0,0)
+set_option maxHeartbeats 400000 in
 def zone : ZCode := (1,0)
+set_option maxHeartbeats 400000 in
 def znat (m : ℕ) : ZCode := (m,0)
 
+set_option maxHeartbeats 400000 in
 @[simp] lemma zval_zero : zval zzero = 0 := by rfl
+set_option maxHeartbeats 400000 in
 @[simp] lemma zval_one : zval zone = 1 := by rfl
+set_option maxHeartbeats 400000 in
 @[simp] lemma zval_znat (m : ℕ) : zval (znat m) = m := by simp [zval, znat]
+set_option maxHeartbeats 400000 in
 @[simp] lemma zval_add (x y : ZCode) : zval (zadd x y) = zval x + zval y := by
   simp [zval, zadd]; ring
+set_option maxHeartbeats 400000 in
 @[simp] lemma zval_neg (x : ZCode) : zval (zneg x) = -zval x := by
   simp [zval, zneg]
+set_option maxHeartbeats 400000 in
 @[simp] lemma zval_sub (x y : ZCode) : zval (zsub x y) = zval x - zval y := by
   simp [zsub, sub_eq_add_neg]
+set_option maxHeartbeats 400000 in
 @[simp] lemma zval_mul (x y : ZCode) : zval (zmul x y) = zval x * zval y := by
   simp [zval, zmul]; ring
 
+set_option maxHeartbeats 400000 in
 @[simp] lemma zeq_eq (x y : ZCode) : zeq x y = true ↔ zval x = zval y := by
   simp [zeq,zval]; omega
 
+set_option maxHeartbeats 400000 in
 lemma primrec_zadd : Primrec₂ zadd :=
   (Primrec.nat_add.comp (Primrec.fst.comp Primrec.fst) (Primrec.fst.comp Primrec.snd)).pair
     (Primrec.nat_add.comp (Primrec.snd.comp Primrec.fst) (Primrec.snd.comp Primrec.snd))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_zneg : Primrec zneg := Primrec.snd.pair Primrec.fst
 
+set_option maxHeartbeats 400000 in
 lemma primrec_zmul : Primrec₂ zmul := by
   let a : ZCode × ZCode → ℕ := fun q => q.1.1
   let b : ZCode × ZCode → ℕ := fun q => q.1.2
@@ -192,9 +225,11 @@ lemma primrec_zmul : Primrec₂ zmul := by
     (Primrec.nat_add.comp (Primrec.nat_mul.comp ha hd)
       (Primrec.nat_mul.comp hb hc))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_zsub : Primrec₂ zsub :=
   primrec_zadd.comp Primrec.fst (primrec_zneg.comp Primrec.snd)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_zeq : Primrec₂ zeq := by
   apply Primrec₂.mk
   have hu : Primrec (fun q : ZCode × ZCode => q.1.1+q.2.2) :=
@@ -203,51 +238,65 @@ lemma primrec_zeq : Primrec₂ zeq := by
     Primrec.nat_add.comp (Primrec.fst.comp Primrec.snd) (Primrec.snd.comp Primrec.fst)
   exact (Primrec.eq.comp hu hv).decide
 
+set_option maxHeartbeats 400000 in
 lemma primrec_znat : Primrec znat := Primrec.id.pair (Primrec.const 0)
 
+set_option maxHeartbeats 400000 in
 def zsum (l : List ZCode) : ZCode := l.foldr zadd zzero
+set_option maxHeartbeats 400000 in
 def zprod (l : List ZCode) : ZCode := l.foldr zmul zone
 
+set_option maxHeartbeats 400000 in
 @[simp] lemma zval_sum (l : List ZCode) : zval (zsum l) = (l.map zval).sum := by
   induction l <;> simp_all [zsum]
 
+set_option maxHeartbeats 400000 in
 @[simp] lemma zval_prod (l : List ZCode) : zval (zprod l) = (l.map zval).prod := by
   induction l <;> simp_all [zprod]
 
+set_option maxHeartbeats 400000 in
 lemma primrec_zsum : Primrec zsum :=
   Primrec.list_foldr Primrec.id (Primrec.const zzero)
     ((primrec_zadd.comp₂ (Primrec.fst.comp₂ Primrec₂.right)
       (Primrec.snd.comp₂ Primrec₂.right)))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_zprod : Primrec zprod :=
   Primrec.list_foldr Primrec.id (Primrec.const zone)
     ((primrec_zmul.comp₂ (Primrec.fst.comp₂ Primrec₂.right)
       (Primrec.snd.comp₂ Primrec₂.right)))
 
+set_option maxHeartbeats 400000 in
 def zrange {α : Type} (n : ℕ) (f : ℕ → α) : List α := (List.range n).map f
 
+set_option maxHeartbeats 400000 in
 lemma primrec_zrange {α β : Type} [Primcodable α] [Primcodable β] {n : α → ℕ}
     {f : α → ℕ → β} (hn : Primrec n) (hf : Primrec₂ f) :
     Primrec fun a => zrange (n a) (f a) :=
   Primrec.list_map (Primrec.list_range.comp hn) hf
 
 
+set_option maxHeartbeats 400000 in
 def rawEncodeCoeff (c : ℕ × Bool) : ZCode :=
   bif c.2 then zneg (znat c.1) else znat c.1
 
+set_option maxHeartbeats 400000 in
 lemma primrec_encodeCoeff : Primrec rawEncodeCoeff :=
   Primrec.cond Primrec.snd (primrec_zneg.comp (primrec_znat.comp Primrec.fst))
     (primrec_znat.comp Primrec.fst)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_natPow : Primrec₂ (fun (x k : ℕ) => x^k) := by
   have h : Primrec₂ (fun (x : ℕ) (r : ℕ × ℕ) => r.2*x) :=
     Primrec.nat_mul.comp₂ (Primrec.snd.comp₂ Primrec₂.right) Primrec₂.left
   refine (Primrec.nat_rec (Primrec.const 1) h).of_eq fun x k => ?_
   induction k <;> simp_all [pow_succ]
 
+set_option maxHeartbeats 400000 in
 def rawInputEval (L : List (ℕ × Bool)) (t : ℕ) : ZCode :=
   zsum (zrange L.length fun i => zmul (rawEncodeCoeff (L.getD i (0,false))) (znat (t^i)))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawInputEval : Primrec₂ rawInputEval := by
   apply Primrec₂.mk
   apply primrec_zsum.comp
@@ -260,9 +309,11 @@ lemma primrec_rawInputEval : Primrec₂ rawInputEval := by
     (primrec_encodeCoeff.comp ((Primrec.list_getD (0,false)).comp hl Primrec.snd))
     (primrec_znat.comp (primrec_natPow.comp ht Primrec.snd))
 
+set_option maxHeartbeats 400000 in
 def numericCoefficientData (p : ℤ[X]) : List (ℕ × Bool) :=
   (List.range (p.natDegree+1)).map (fun i => ((p.coeff i).natAbs, decide (p.coeff i < 0)))
 
+set_option maxHeartbeats 400000 in
 private lemma zval_encodeCoeff (x : ℤ) :
     zval (rawEncodeCoeff (x.natAbs, decide (x < 0))) = x := by
   cases x with
@@ -274,12 +325,14 @@ private lemma zval_encodeCoeff (x : ℤ) :
     simp only [rawEncodeCoeff, h, decide_true, Bool.cond_true, zval_neg, zval_znat]
     rfl
 
+set_option maxHeartbeats 400000 in
 private lemma list_range_sum_finset (n : ℕ) (f : ℕ → ℤ) :
     ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i := by
   induction n with
   | zero => simp
   | succ n ih => rw [List.range_succ, List.map_append, List.sum_append, Finset.sum_range_succ, ih]; simp
 
+set_option maxHeartbeats 400000 in
 lemma zval_rawInputEval (p : ℤ[X]) (t : ℕ) :
     zval (rawInputEval (numericCoefficientData p) t) = p.eval (t : ℤ) := by
   rw [Polynomial.eval_eq_sum_range]
@@ -303,11 +356,11 @@ namespace OMA.S_mo_401778
 open scoped BigOperators
 open Matrix
 
-set_option maxHeartbeats 400000
-
+set_option maxHeartbeats 400000 in
 def makeRaw (n : ℕ) (f : ℕ → ℕ → ZCode) : RawMatrix :=
   zrange n fun i => zrange n (f i)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_makeRaw {α : Type} [Primcodable α] {n : α → ℕ} {f : α → ℕ → ℕ → ZCode}
     (hn : Primrec n) (hf : Primrec fun q : α × ℕ × ℕ => f q.1 q.2.1 q.2.2) :
     Primrec (fun a => makeRaw (n a) (f a)) := by
@@ -318,17 +371,21 @@ lemma primrec_makeRaw {α : Type} [Primcodable α] {n : α → ℕ} {f : α → 
   exact hf.comp ((Primrec.fst.comp Primrec.fst).pair
     ((Primrec.snd.comp Primrec.fst).pair Primrec.snd))
 
+set_option maxHeartbeats 400000 in
 def rat (M : RawMatrix) (i j : ℕ) : ZCode :=
   (M.getD i []).getD j zzero
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rat : Primrec fun q : RawMatrix × ℕ × ℕ => rat q.1 q.2.1 q.2.2 :=
   (Primrec.list_getD zzero).comp
     ((Primrec.list_getD []).comp Primrec.fst (Primrec.fst.comp Primrec.snd))
     (Primrec.snd.comp Primrec.snd)
 
+set_option maxHeartbeats 400000 in
 def evalRaw (n : ℕ) (M : RawMatrix) : Matrix (Fin n) (Fin n) ℤ :=
   fun i j => zval (rat M i.val j.val)
 
+set_option maxHeartbeats 400000 in
 lemma rat_makeRaw {n : ℕ} (f : ℕ → ℕ → ZCode) (i j : Fin n) :
     rat (makeRaw n f) i.val j.val = f i.val j.val := by
   have hi : i.val < (zrange n fun i => zrange n (f i)).length := by simpa [zrange] using i.isLt
@@ -339,27 +396,35 @@ lemma rat_makeRaw {n : ℕ} (f : ℕ → ℕ → ZCode) (i j : Fin n) :
   rw [List.getD_eq_getElem _ _ hj]
   simp
 
+set_option maxHeartbeats 400000 in
 def rawZero (n : ℕ) : RawMatrix := makeRaw n fun _ _ => zzero
+set_option maxHeartbeats 400000 in
 def rawOne (n : ℕ) : RawMatrix := makeRaw n fun i j => if i = j then zone else zzero
 
+set_option maxHeartbeats 400000 in
 def rawAdd (n : ℕ) (A B : RawMatrix) : RawMatrix :=
   makeRaw n fun i j => zadd (rat A i j) (rat B i j)
 
+set_option maxHeartbeats 400000 in
 def rawMul (n : ℕ) (A B : RawMatrix) : RawMatrix :=
   makeRaw n fun i j => zsum (zrange n fun k => zmul (rat A i k) (rat B k j))
 
+set_option maxHeartbeats 400000 in
 @[simp] lemma evalRaw_zero (n : ℕ) : evalRaw n (rawZero n) = 0 := by
   ext i j
   simp [evalRaw, rawZero, rat_makeRaw]
+set_option maxHeartbeats 400000 in
 @[simp] lemma evalRaw_one (n : ℕ) : evalRaw n (rawOne n) = 1 := by
   ext i j
   simp only [evalRaw, rawOne, rat_makeRaw, Matrix.one_apply, ← Fin.val_inj]
   split <;> simp
+set_option maxHeartbeats 400000 in
 @[simp] lemma evalRaw_add (n : ℕ) (A B : RawMatrix) :
     evalRaw n (rawAdd n A B) = evalRaw n A + evalRaw n B := by
   ext i j
   simp [evalRaw, rawAdd, rat_makeRaw]
 
+set_option maxHeartbeats 400000 in
 lemma list_range_sum_equiv (n : ℕ) (f : ℕ → ℤ) :
     ((List.range n).map f).sum = ∑ i : Fin n, f i.val := by
   induction n with
@@ -370,17 +435,21 @@ lemma list_range_sum_equiv (n : ℕ) (f : ℕ → ℤ) :
     rw [Fin.sum_univ_castSucc, ih]
     rfl
 
+set_option maxHeartbeats 400000 in
 @[simp] lemma evalRaw_mul (n : ℕ) (A B : RawMatrix) :
     evalRaw n (rawMul n A B) = evalRaw n A * evalRaw n B := by
   ext i j
   simp [evalRaw, rawMul, rat_makeRaw, Matrix.mul_apply, zrange, List.map_map,
     Function.comp_def, list_range_sum_equiv]
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawZero : Primrec rawZero := primrec_makeRaw Primrec.id (Primrec.const zzero)
+set_option maxHeartbeats 400000 in
 lemma primrec_rawOne : Primrec rawOne := by
   refine primrec_makeRaw Primrec.id ?_
   exact Primrec.ite (Primrec.eq.comp (Primrec.fst.comp Primrec.snd) (Primrec.snd.comp Primrec.snd))
     (Primrec.const zone) (Primrec.const zzero)
+set_option maxHeartbeats 400000 in
 lemma primrec_rawAdd : Primrec fun t : ℕ × RawMatrix × RawMatrix => rawAdd t.1 t.2.1 t.2.2 := by
   apply primrec_makeRaw Primrec.fst
   let a : (ℕ × RawMatrix × RawMatrix) × ℕ × ℕ → RawMatrix := fun q => q.1.2.1
@@ -395,8 +464,7 @@ end OMA.S_mo_401778
 namespace OMA.S_mo_401778
 open scoped BigOperators
 open Matrix
-set_option maxHeartbeats 400000
-
+set_option maxHeartbeats 400000 in
 lemma primrec_rawMul : Primrec fun t : ℕ × RawMatrix × RawMatrix => rawMul t.1 t.2.1 t.2.2 := by
   let α := ℕ × RawMatrix × RawMatrix
   let g (x : α × ℕ × ℕ) (k : ℕ) :=
@@ -425,15 +493,17 @@ end OMA.S_mo_401778
 namespace OMA.S_mo_401778
 open scoped BigOperators
 open Matrix
-set_option maxHeartbeats 2500000
+set_option maxHeartbeats 400000 in
 def rawCartState (n : ℕ) (A : RawMatrix) : ℕ → RawMatrix × RawMatrix
   | 0 => (rawZero n,rawOne n)
   | k+1 =>
     let s := rawCartState n A k
     (rawAdd n s.1 s.2,rawMul n s.2 A)
 
+set_option maxHeartbeats 400000 in
 def rawCartan (n : ℕ) (A : RawMatrix) : RawMatrix := (rawCartState n A (n+1)).1
 
+set_option maxHeartbeats 400000 in
 lemma evalRaw_cartState (n : ℕ) (A : RawMatrix) (k : ℕ) :
     (evalRaw n (rawCartState n A k).1,evalRaw n (rawCartState n A k).2) =
       ((∑ l ∈ Finset.range k, (evalRaw n A)^l),(evalRaw n A)^k) := by
@@ -446,6 +516,7 @@ lemma evalRaw_cartState (n : ℕ) (A : RawMatrix) (k : ℕ) :
     simp only [Prod.fst, Prod.snd] at h₁ h₂
     rw [h₁,h₂]
 
+set_option maxHeartbeats 400000 in
 lemma primrec_cartState :
     Primrec₂ (fun q : ℕ × RawMatrix => fun k => rawCartState q.1 q.2 k) := by
   have hi : Primrec (fun q : ℕ × RawMatrix => (rawZero q.1,rawOne q.1)) :=
@@ -472,6 +543,7 @@ lemma primrec_cartState :
   | succ k ih =>
     simp [rawCartState,ih]
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawCartan : Primrec₂ rawCartan :=
   Primrec.fst.comp (primrec_cartState.comp Primrec.id (Primrec.succ.comp Primrec.fst))
 
@@ -483,30 +555,37 @@ end OMA.S_mo_401778
 namespace OMA.S_mo_401778
 open scoped BigOperators
 open Matrix
-set_option maxHeartbeats 400000
+set_option maxHeartbeats 400000 in
 def rawTrans (n : ℕ) (A : RawMatrix) : RawMatrix :=
   makeRaw n fun i j => rat A j i
 
+set_option maxHeartbeats 400000 in
 def rawSub (n : ℕ) (A B : RawMatrix) : RawMatrix :=
   makeRaw n fun i j => zsub (rat A i j) (rat B i j)
 
+set_option maxHeartbeats 400000 in
 def rawCox (n : ℕ) (A : RawMatrix) : RawMatrix :=
   rawMul n (rawSub n A (rawOne n)) (rawTrans n (rawCartan n A))
 
+set_option maxHeartbeats 400000 in
 def rawLetterMatrix (n t : ℕ) (A : RawMatrix) : RawMatrix :=
   rawSub n (makeRaw n fun i j => if i = j then znat t else zzero) (rawCox n A)
 
+set_option maxHeartbeats 400000 in
 @[simp] lemma evalRaw_sub (n : ℕ) (A B : RawMatrix) :
     evalRaw n (rawSub n A B) = evalRaw n A - evalRaw n B := by
   ext i j
   simp [evalRaw, rawSub, rat_makeRaw]
+set_option maxHeartbeats 400000 in
 @[simp] lemma evalRaw_trans (n : ℕ) (A : RawMatrix) :
     evalRaw n (rawTrans n A) = (evalRaw n A)ᵀ := by
   ext i j
   simp [evalRaw, rawTrans, rat_makeRaw]
+set_option maxHeartbeats 400000 in
 lemma evalRaw_cartan (n : ℕ) (A : RawMatrix) :
     evalRaw n (rawCartan n A) = ∑ l ∈ Finset.range (n+1), (evalRaw n A)^l :=
   congrArg Prod.fst (evalRaw_cartState n A (n+1))
+set_option maxHeartbeats 400000 in
 lemma evalRaw_letterMatrix (n t : ℕ) (A : RawMatrix) :
     evalRaw n (rawLetterMatrix n t A) =
       Matrix.scalar (Fin n) (t:ℤ) -
@@ -518,6 +597,7 @@ lemma evalRaw_letterMatrix (n t : ℕ) (A : RawMatrix) :
   simp only [evalRaw, rat_makeRaw, Matrix.scalar_apply, Matrix.diagonal_apply, ← Fin.val_inj]
   split <;> simp
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawTrans :
     Primrec₂ rawTrans := by
   apply Primrec₂.mk
@@ -525,6 +605,7 @@ lemma primrec_rawTrans :
   exact primrec_rat.comp ((Primrec.snd.comp Primrec.fst).pair
     ((Primrec.snd.comp Primrec.snd).pair (Primrec.fst.comp Primrec.snd)))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawSub :
     Primrec fun t : ℕ × RawMatrix × RawMatrix => rawSub t.1 t.2.1 t.2.2 := by
   apply primrec_makeRaw Primrec.fst
@@ -535,6 +616,7 @@ lemma primrec_rawSub :
   exact primrec_zsub.comp (primrec_rat.comp (ha.pair Primrec.snd))
     (primrec_rat.comp (hb.pair Primrec.snd))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawCox : Primrec₂ rawCox := by
   apply Primrec₂.mk
   let α := ℕ × RawMatrix
@@ -553,6 +635,7 @@ lemma primrec_rawCox : Primrec₂ rawCox := by
     (g := fun q : α => (q.1,rawSub q.1 q.2 (rawOne q.1),rawTrans q.1 (rawCartan q.1 q.2)))
     primrec_rawMul hargs
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawLetterMatrix :
     Primrec (fun q : ℕ × ℕ × RawMatrix => rawLetterMatrix q.1 q.2.1 q.2.2) := by
   have ht : Primrec (fun q : ℕ × ℕ × RawMatrix => makeRaw q.1
@@ -578,23 +661,26 @@ end OMA.S_mo_401778
 
 namespace OMA.S_mo_401778
 
-set_option maxHeartbeats 250000
-
+set_option maxHeartbeats 400000 in
 def rawSign (n : ℕ) (s : List ℕ) : ZCode :=
   zprod (zrange n fun i => zprod (zrange n fun j =>
     if j < i ∧ s.getD i 0 ≤ s.getD j 0 then zneg zone else zone))
 
+set_option maxHeartbeats 400000 in
 def rawTerm (n : ℕ) (A : RawMatrix) (s : List ℕ) : ZCode :=
   zmul (rawSign n s) (zprod (zrange n fun i => rat A (s.getD i 0) i))
 
+set_option maxHeartbeats 400000 in
 def rawDetFromPerms (n : ℕ) (A : RawMatrix) (L : List (List ℕ)) : ZCode :=
   zsum (L.map (rawTerm n A))
 
+set_option maxHeartbeats 400000 in
 private lemma primrec_zrangeProd {α : Type} [Primcodable α] {n : α → ℕ}
     {f : α → ℕ → ZCode} (hn : Primrec n) (hf : Primrec₂ f) :
     Primrec (fun a => zprod (zrange (n a) (f a))) :=
   primrec_zprod.comp (primrec_zrange hn hf)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawSign : Primrec₂ rawSign := by
   let α := ℕ × List ℕ
   let γ := (α × ℕ) × ℕ
@@ -612,6 +698,7 @@ lemma primrec_rawSign : Primrec₂ rawSign := by
     primrec_zrangeProd (Primrec.fst.comp Primrec.fst) hf
   exact primrec_zrangeProd Primrec.fst hg.to₂
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawTerm :
     Primrec (fun q : ℕ × RawMatrix × List ℕ => rawTerm q.1 q.2.1 q.2.2) := by
   let α := ℕ × RawMatrix × List ℕ
@@ -623,6 +710,7 @@ lemma primrec_rawTerm :
   exact primrec_zmul.comp (primrec_rawSign.comp Primrec.fst (Primrec.snd.comp Primrec.snd))
     (primrec_zrangeProd Primrec.fst he)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawDetFromPerms :
     Primrec (fun q : ℕ × RawMatrix × List (List ℕ) => rawDetFromPerms q.1 q.2.1 q.2.2) := by
   let α := ℕ × RawMatrix × List (List ℕ)
@@ -636,14 +724,18 @@ lemma primrec_rawDetFromPerms :
     Primrec.list_map (Primrec.snd.comp Primrec.snd) ht
   exact primrec_zsum.comp hm
 
+set_option maxHeartbeats 400000 in
 def rawPermOK (n : ℕ) (v : List ℕ) : Bool :=
   !((List.range n).any fun i => (List.range n).any fun j =>
     !(i == j) && (v.getD i 0 == v.getD j 0))
 
+set_option maxHeartbeats 400000 in
 def rawPermList (n : ℕ) : List (List ℕ) := (enumRaw n n).filter (rawPermOK n)
 
+set_option maxHeartbeats 400000 in
 def rawDet (n : ℕ) (A : RawMatrix) : ZCode := rawDetFromPerms n A (rawPermList n)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawPermOK : Primrec₂ rawPermOK := by
   let α := ℕ × List ℕ
   let γ := (α × ℕ) × ℕ
@@ -659,10 +751,12 @@ lemma primrec_rawPermOK : Primrec₂ rawPermOK := by
     primrec_any (Primrec.list_range.comp (Primrec.fst.comp Primrec.fst)) hf
   exact Primrec.not.comp (primrec_any (Primrec.list_range.comp Primrec.fst) he.to₂)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawPermList : Primrec rawPermList :=
   primrec_filter (primrec_enumRaw.comp Primrec.id Primrec.id) primrec_rawPermOK
 
 set_option maxHeartbeats 650000 in
+set_option maxHeartbeats 400000 in
 lemma primrec_rawDet : Primrec₂ rawDet := by
   let α := ℕ × RawMatrix
   have hn : Primrec (fun q : α => q.1) := Primrec.fst
@@ -680,8 +774,7 @@ end OMA.S_mo_401778
 namespace OMA.S_mo_401778
 open scoped BigOperators
 open Matrix
-set_option maxHeartbeats 400000
-
+set_option maxHeartbeats 400000 in
 lemma list_range_prod_equiv (n : ℕ) (f : ℕ → ℤ) :
     ((List.range n).map f).prod = ∏ i : Fin n, f i.val := by
   induction n with
@@ -692,15 +785,18 @@ lemma list_range_prod_equiv (n : ℕ) (f : ℕ → ℤ) :
     rw [Fin.prod_univ_castSucc, ih]
     rfl
 
+set_option maxHeartbeats 400000 in
 def permEncoding {n : ℕ} (s : Equiv.Perm (Fin n)) : List ℕ :=
   List.ofFn fun i => (s i).val
 
+set_option maxHeartbeats 400000 in
 private lemma get_permEncoding {n : ℕ} (s : Equiv.Perm (Fin n)) (i : Fin n) :
     (permEncoding s).getD i.val 0 = (s i).val := by
   have hi : i.val < (permEncoding s).length := by simpa [permEncoding] using i.isLt
   rw [List.getD_eq_getElem _ _ hi]
   simp [permEncoding]
 
+set_option maxHeartbeats 400000 in
 lemma zval_rawSign {n : ℕ} (s : Equiv.Perm (Fin n)) :
     zval (rawSign n (permEncoding s)) = (Equiv.Perm.sign s : ℤ) := by
   simp only [rawSign, zval_prod, zrange, List.map_map, Function.comp_def, list_range_prod_equiv]
@@ -724,6 +820,7 @@ lemma zval_rawSign {n : ℕ} (s : Equiv.Perm (Fin n)) :
     have hn : ¬ j.val < i.val := fun h => hj (Finset.mem_Iio.mpr h)
     simp [hn]
 
+set_option maxHeartbeats 400000 in
 lemma zval_rawTerm {n : ℕ} (A : RawMatrix) (s : Equiv.Perm (Fin n)) :
     zval (rawTerm n A (permEncoding s)) =
       (Equiv.Perm.sign s : ℤ) * ∏ i : Fin n, evalRaw n A (s i) i := by
@@ -731,6 +828,7 @@ lemma zval_rawTerm {n : ℕ} (A : RawMatrix) (s : Equiv.Perm (Fin n)) :
     list_range_prod_equiv,evalRaw,get_permEncoding]
 
 
+set_option maxHeartbeats 400000 in
 private lemma mem_enumRaw_iff (b n : ℕ) (v : List ℕ) :
     v ∈ enumRaw b n ↔ v.length = n ∧ ∀ x ∈ v, x < b := by
   induction n generalizing v with
@@ -750,6 +848,7 @@ private lemma mem_enumRaw_iff (b n : ℕ) (v : List ℕ) :
       · rintro ⟨hlen, ha, hall⟩
         exact ⟨a,ha,v,(ih v).mpr ⟨hlen,hall⟩,rfl,rfl⟩
 
+set_option maxHeartbeats 400000 in
 private lemma nodup_enumRaw (b n : ℕ) : (enumRaw b n).Nodup := by
   induction n with
   | zero => simp [enumRaw]
@@ -762,6 +861,7 @@ private lemma nodup_enumRaw (b n : ℕ) : (enumRaw b n).Nodup := by
     obtain ⟨ly,_,h₂⟩ := List.mem_map.mp hly
     exact hxy (List.cons.inj (h₁.trans h₂.symm)).1
 
+set_option maxHeartbeats 400000 in
 private lemma rawPermOK_iff (n : ℕ) (v : List ℕ) :
     rawPermOK n v = true ↔ ∀ i j : Fin n,
       v.getD i.val 0 = v.getD j.val 0 → i = j := by
@@ -780,6 +880,7 @@ private lemma rawPermOK_iff (n : ℕ) (v : List ℕ) :
     have hn : i ≠ j ∧ v.getD i 0 = v.getD j 0 := by simpa using hb
     exact hn.1 (congrArg Fin.val (h ⟨i,List.mem_range.mp hi⟩ ⟨j,List.mem_range.mp hj⟩ hn.2))
 
+set_option maxHeartbeats 400000 in
 private lemma permEncoding_injective {n : ℕ} : Function.Injective (@permEncoding n) := by
   intro σ τ h
   apply Equiv.ext
@@ -787,6 +888,7 @@ private lemma permEncoding_injective {n : ℕ} : Function.Injective (@permEncodi
   apply Fin.ext
   simpa only [get_permEncoding] using congrArg (fun l : List ℕ => l.getD i.val 0) h
 
+set_option maxHeartbeats 400000 in
 lemma permEncoding_mem_rawPermList {n : ℕ} (s : Equiv.Perm (Fin n)) :
     permEncoding s ∈ rawPermList n := by
   apply List.mem_filter.mpr
@@ -801,6 +903,7 @@ lemma permEncoding_mem_rawPermList {n : ℕ} (s : Equiv.Perm (Fin n)) :
     intro i j h
     exact s.injective (Fin.ext (by simpa only [get_permEncoding] using h))
 
+set_option maxHeartbeats 400000 in
 lemma exists_permEncoding_of_mem_rawPermList {n : ℕ} {v : List ℕ}
     (hv : v ∈ rawPermList n) : ∃ s : Equiv.Perm (Fin n), permEncoding s = v := by
   obtain ⟨h₀,h₁⟩ := List.mem_filter.mp hv
@@ -820,6 +923,7 @@ lemma exists_permEncoding_of_mem_rawPermList {n : ℕ} {v : List ℕ}
     simp only [permEncoding,List.getElem_ofFn,s,Equiv.ofBijective_apply,f]
     exact List.getD_eq_getElem _ _ hi'
 
+set_option maxHeartbeats 400000 in
 lemma zval_rawDet (n : ℕ) (A : RawMatrix) : zval (rawDet n A) = (evalRaw n A).det := by
   classical
   let e : Equiv.Perm (Fin n) ↪ List ℕ := ⟨permEncoding,permEncoding_injective⟩
@@ -843,6 +947,7 @@ namespace OMA.S_mo_401778
 open Matrix Polynomial
 open scoped BigOperators
 
+set_option maxHeartbeats 400000 in
 private lemma pow_eq_zero_of_gap {n : ℕ} {A : Mat n ℕ} (hA : Ordered A) :
     ∀ k (i j : Fin n), j.val < i.val+k → (A^k) i j = 0 := by
   intro k
@@ -861,6 +966,7 @@ private lemma pow_eq_zero_of_gap {n : ℕ} {A : Mat n ℕ} (hA : Ordered A) :
     · have h : j ≤ t := by change j.val ≤ t.val; omega
       rw [hA t j h, mul_zero]
 
+set_option maxHeartbeats 400000 in
 private lemma coeff_bound {n : ℕ} (hn : 0 < n) (A : Mat n ℕ) (hA : Ordered A) :
     ∀ i j : Fin n, ((A i j : ℤ)^2 ≤ (n : ℤ) - (polynomial A).coeff (n-1)) := by
   let φ : Mat n ℕ →+* Mat n ℤ := (Nat.castRingHom ℤ).mapMatrix
@@ -919,6 +1025,7 @@ private lemma coeff_bound {n : ℕ} (hn : 0 < n) (A : Mat n ℕ) (hA : Ordered A
   rw [hcoeff]
   linarith
 
+set_option maxHeartbeats 400000 in
 lemma finite_realizations (p : ℤ[X]) : Set.Finite {A | realizes p A} := by
   let n := p.natDegree
   let B := ((n : ℤ) - p.coeff (n-1)).natAbs + 1
@@ -947,13 +1054,17 @@ lemma finite_realizations (p : ℤ[X]) : Set.Finite {A | realizes p A} := by
 
 noncomputable section
 
+set_option maxHeartbeats 400000 in
 def cap (n : ℕ) (p : ℤ[X]) : ℕ :=
   ((n : ℤ) - p.coeff (n-1)).natAbs + 1
 
+set_option maxHeartbeats 400000 in
 abbrev BMat (n b : ℕ) := Mat n (Fin b)
 
+set_option maxHeartbeats 400000 in
 def forget {n b : ℕ} (A : BMat n b) : Mat n ℕ := A.map Fin.val
 
+set_option maxHeartbeats 400000 in
 lemma below_cap {p : ℤ[X]} {A : Mat p.natDegree ℕ} (hA : realizes p A)
     (i j : Fin p.natDegree) : A i j < cap p.natDegree p := by
   have h := coeff_bound hA.2.1.1 A hA.1 i j
@@ -971,46 +1082,58 @@ lemma below_cap {p : ℤ[X]} {A : Mat p.natDegree ℕ} (hA : realizes p A)
     exact h1.trans h
   exact Nat.lt_succ_of_le (by exact_mod_cast hh)
 
+set_option maxHeartbeats 400000 in
 def move {n : ℕ} (U V : Mat n ℕ) : Prop :=
     (∃ σ : Equiv.Perm (Fin n), ∀ i j, V i j = U (σ i) (σ j)) ∨
     (∃ v, ((∀ w, U v w = 0) ∨ (∀ w, U w v = 0)) ∧
       ∀ i j, V i j = if i = v ∨ j = v then U j i else U i j)
 
+set_option maxHeartbeats 400000 in
 instance {n : ℕ} : DecidableRel (@move n) :=
   fun U V => Classical.propDecidable (move U V)
 
+set_option maxHeartbeats 400000 in
 instance {n : ℕ} (A : Mat n ℕ) : Decidable (Ordered A) := Classical.propDecidable _
 
+set_option maxHeartbeats 400000 in
 instance {n : ℕ} (A : Mat n ℕ) : Decidable (Connected A) := Classical.propDecidable _
 
+set_option maxHeartbeats 400000 in
 private lemma move_bound {n b : ℕ} {U V : Mat n ℕ} (h : move U V)
     (hU : ∀ i j, U i j < b) (i j : Fin n) : V i j < b := by
   rcases h with ⟨s,hs⟩ | ⟨v,_,hv⟩
   · rw [hs]; exact hU _ _
   · rw [hv]; split <;> apply hU
 
+set_option maxHeartbeats 400000 in
 private lemma path_bound {n b : ℕ} {U V : Mat n ℕ} (h : Relation.ReflTransGen move U V)
     (hU : ∀ i j, U i j < b) : ∀ i j, V i j < b := by
   induction h with
   | refl => exact hU
   | tail _ h ih => exact move_bound h ih
 
+set_option maxHeartbeats 400000 in
 private def liftMat {n b : ℕ} (A : Mat n ℕ) (h : ∀ i j, A i j < b) : BMat n b :=
   fun i j => ⟨A i j, h i j⟩
 
+set_option maxHeartbeats 400000 in
 private lemma forget_lift {n b : ℕ} (A : Mat n ℕ) (h : ∀ i j, A i j < b) :
     forget (liftMat A h) = A := rfl
 
+set_option maxHeartbeats 400000 in
 private lemma lift_forget {n b : ℕ} (A : BMat n b) :
     liftMat (forget A) (fun i j => (A i j).isLt) = A := by
   ext i j
   rfl
 
+set_option maxHeartbeats 400000 in
 def bmove {n b : ℕ} (U V : BMat n b) : Prop := move (forget U) (forget V)
 
+set_option maxHeartbeats 400000 in
 instance {n b : ℕ} : DecidableRel (@bmove n b) :=
   fun U V => by unfold bmove; infer_instance
 
+set_option maxHeartbeats 400000 in
 private lemma lift_path {n b : ℕ} {A B : Mat n ℕ}
     (h : Relation.ReflTransGen move A B) (hA : ∀ i j, A i j < b)
     (hB : ∀ i j, B i j < b) : Relation.ReflTransGen bmove (liftMat A hA) (liftMat B hB) := by
@@ -1019,6 +1142,7 @@ private lemma lift_path {n b : ℕ} {A B : Mat n ℕ}
   | @tail U V hU hV ih =>
     exact .tail (ih (path_bound hU hA)) hV
 
+set_option maxHeartbeats 400000 in
 lemma bounded_path_iff {n b : ℕ} (A B : BMat n b) :
     Relation.ReflTransGen bmove A B ↔ sameClass (forget A) (forget B) := by
   constructor
@@ -1035,20 +1159,25 @@ section finiteGraph
 
 variable {α : Type} [Fintype α] [DecidableEq α] (r : α → α → Prop) [DecidableRel r]
 
+set_option maxHeartbeats 400000 in
 def expand (s : Finset α) : Finset α :=
   Finset.univ.filter fun x => x ∈ s ∨ ∃ y ∈ s, r y x
 
+set_option maxHeartbeats 400000 in
 def reachN (a : α) : ℕ → Finset α
   | 0 => {a}
   | k+1 => expand r (reachN a k)
 
+set_option maxHeartbeats 400000 in
 private lemma mem_expand (s : Finset α) (x : α) :
     x ∈ expand r s ↔ x ∈ s ∨ ∃ y ∈ s, r y x := by simp [expand]
 
+set_option maxHeartbeats 400000 in
 private lemma reachN_mono (a : α) (k : ℕ) :
     reachN r a k ⊆ reachN r a (k+1) :=
   fun x hx => (mem_expand r _ x).2 (Or.inl hx)
 
+set_option maxHeartbeats 400000 in
 private lemma reach_mem_trans (a x : α) (k : ℕ) (h : x ∈ reachN r a k) :
     Relation.ReflTransGen r a x := by
   induction k generalizing x with
@@ -1061,6 +1190,7 @@ private lemma reach_mem_trans (a x : α) (k : ℕ) (h : x ∈ reachN r a k) :
     · exact ih x hx
     · exact .tail (ih y hy) h
 
+set_option maxHeartbeats 400000 in
 private lemma reachN_stable (a : α) (k : ℕ)
     (h : reachN r a k = reachN r a (k+1)) (d : ℕ) :
     reachN r a (k+d) = reachN r a k := by
@@ -1071,6 +1201,7 @@ private lemma reachN_stable (a : α) (k : ℕ)
     rw [ih]
     exact h.symm
 
+set_option maxHeartbeats 400000 in
 private lemma reachN_stable_card (a : α) :
     reachN r a (Fintype.card α) = reachN r a (Fintype.card α + 1) := by
   by_contra h
@@ -1093,6 +1224,7 @@ private lemma reachN_stable_card (a : α) :
   have hb := Finset.card_le_univ (reachN r a (Fintype.card α + 1))
   omega
 
+set_option maxHeartbeats 400000 in
 lemma mem_reachN_card (a x : α) :
     x ∈ reachN r a (Fintype.card α) ↔ Relation.ReflTransGen r a x := by
   refine ⟨reach_mem_trans r a x _, fun h => ?_⟩
@@ -1110,9 +1242,11 @@ lemma mem_reachN_card (a x : α) :
 
 end finiteGraph
 
+set_option maxHeartbeats 400000 in
 def polyAlg {n : ℕ} (A : Mat n ℕ) : ℤ[X] :=
   (-((1-integral A) * (integral (cartan A))ᵀ)).charpoly
 
+set_option maxHeartbeats 400000 in
 lemma polyAlg_eq {n : ℕ} {A : Mat n ℕ} (hA : Ordered A) : polyAlg A = polynomial A := by
   let φ : Mat n ℕ →+* Mat n ℤ := (Nat.castRingHom ℤ).mapMatrix
   have hφ (B : Mat n ℕ) : φ B = integral B := rfl
@@ -1132,13 +1266,16 @@ lemma polyAlg_eq {n : ℕ} {A : Mat n ℕ} (hA : Ordered A) : polyAlg A = polyno
   unfold polyAlg polynomial coxeter
   rw [hinv, hφ]
 
+set_option maxHeartbeats 400000 in
 def checkReal {n : ℕ} (p : ℤ[X]) (A : Mat n ℕ) : Prop :=
   Ordered A ∧ Connected A ∧ polyAlg A = p
 
+set_option maxHeartbeats 400000 in
 instance {n : ℕ} (p : ℤ[X]) (A : Mat n ℕ) : Decidable (checkReal p A) := by
   unfold checkReal
   infer_instance
 
+set_option maxHeartbeats 400000 in
 private lemma check_real_iff {p : ℤ[X]} (A : Mat p.natDegree ℕ) :
     checkReal p A ↔ realizes p A := by
   unfold checkReal realizes
@@ -1147,8 +1284,10 @@ private lemma check_real_iff {p : ℤ[X]} (A : Mat p.natDegree ℕ) :
   · exact ⟨h₁,h₂,(polyAlg_eq h₁).trans h₃⟩
 
 
+set_option maxHeartbeats 400000 in
 def decodeCoeff (x : ℕ × Bool) : ℤ := if x.2 then -(x.1 : ℤ) else x.1
 
+set_option maxHeartbeats 400000 in
 private lemma decodeCoeff_encode (x : ℤ) :
     decodeCoeff (x.natAbs, decide (x < 0)) = x := by
   cases x with
@@ -1158,12 +1297,15 @@ private lemma decodeCoeff_encode (x : ℤ) :
     simp only [decodeCoeff, h, decide_true, if_true]
     rfl
 
+set_option maxHeartbeats 400000 in
 def inputPolynomial (L : List (ℕ × Bool)) : ℤ[X] :=
   Polynomial.ofFn L.length fun i => decodeCoeff (L[i.val]'i.isLt)
 
+set_option maxHeartbeats 400000 in
 private lemma coefficientData_length (p : ℤ[X]) :
     (coefficientData p).length = p.natDegree+1 := by simp [coefficientData]
 
+set_option maxHeartbeats 400000 in
 lemma decode_input (p : ℤ[X]) : inputPolynomial (coefficientData p) = p := by
   ext i
   by_cases h : i < (coefficientData p).length
@@ -1175,10 +1317,12 @@ lemma decode_input (p : ℤ[X]) : inputPolynomial (coefficientData p) = p := by
     rw [coefficientData_length] at h
     omega
 
+set_option maxHeartbeats 400000 in
 def enumFn {α : Type} : (n : ℕ) → List α → List (Fin n → α)
   | 0, _ => [Fin.elim0]
   | n+1, L => L.flatMap (fun a => (enumFn n L).map (Fin.cons a))
 
+set_option maxHeartbeats 400000 in
 private lemma mem_enumFn {α : Type} (L : List α) (n : ℕ) (f : Fin n → α)
     (h : ∀ i, f i ∈ L) : f ∈ enumFn n L := by
   induction n with
@@ -1190,31 +1334,39 @@ private lemma mem_enumFn {α : Type} (L : List α) (n : ℕ) (f : Fin n → α)
     apply List.mem_flatMap.mpr
     exact ⟨f 0, h 0, List.mem_map.mpr ⟨Fin.tail f, ih _ (fun i => h i.succ), Fin.cons_self_tail _⟩⟩
 
+set_option maxHeartbeats 400000 in
 def enumMat (n b : ℕ) : List (BMat n b) :=
   enumFn n (enumFn n (List.finRange b))
 
+set_option maxHeartbeats 400000 in
 private lemma mem_enumMat {n b : ℕ} (A : BMat n b) : A ∈ enumMat n b := by
   apply mem_enumFn
   intro i
   apply mem_enumFn
   simp
 
+set_option maxHeartbeats 400000 in
 def findFor (n : ℕ) (p : ℤ[X]) : Option (BMat n (cap n p)) :=
   (enumMat n (cap n p)).find? fun A => decide (checkReal p (forget A))
 
+set_option maxHeartbeats 400000 in
 def buildFor (n : ℕ) (p : ℤ[X]) : List ℕ :=
   (findFor n p).elim [] fun A => entries (forget A)
 
+set_option maxHeartbeats 400000 in
 def classifyFor (n : ℕ) (p : ℤ[X]) : Bool :=
   decide (∀ A B : BMat n (cap n p), checkReal p (forget A) → checkReal p (forget B) →
     B ∈ reachN bmove A (Fintype.card (BMat n (cap n p))))
 
+set_option maxHeartbeats 400000 in
 def buildAlg (d : List (ℕ × Bool)) : List ℕ :=
   buildFor (d.length-1) (inputPolynomial d)
 
+set_option maxHeartbeats 400000 in
 def classifyAlg (d : List (ℕ × Bool)) : Bool :=
   classifyFor (d.length-1) (inputPolynomial d)
 
+set_option maxHeartbeats 400000 in
 lemma buildAlg_correct (p : ℤ[X]) (h : ∃ A, realizes p A) :
     ∃ A, realizes p A ∧ entries A = buildAlg (coefficientData p) := by
   rw [buildAlg, decode_input, coefficientData_length, Nat.add_sub_cancel]
@@ -1233,6 +1385,7 @@ lemma buildAlg_correct (p : ℤ[X]) (h : ∃ A, realizes p A) :
   have hU' : checkReal p (forget U) := of_decide_eq_true huBool
   exact ⟨forget U, (check_real_iff _).1 hU', by simp [buildFor, hU]⟩
 
+set_option maxHeartbeats 400000 in
 lemma classifyAlg_correct (p : ℤ[X]) :
     (classifyAlg (coefficientData p) = true ↔
       ∀ A B, realizes p A → realizes p B → sameClass A B) := by
@@ -1255,18 +1408,23 @@ namespace OMA.S_mo_401778
 
 open Matrix Polynomial
 
+set_option maxHeartbeats 400000 in
 abbrev NatRows := List (List ℕ)
 
+set_option maxHeartbeats 400000 in
 def decodeRows (n : ℕ) (L : NatRows) : Mat n ℕ :=
   fun i j => (L.getD i.val []).getD j.val 0
 
+set_option maxHeartbeats 400000 in
 def encodeRows {n : ℕ} (A : Mat n ℕ) : NatRows :=
   List.ofFn fun i => List.ofFn (A i)
 
+set_option maxHeartbeats 400000 in
 def enumCards {α : Type} (L : List α) : ℕ → List (List α)
   | 0 => [[]]
   | n+1 => L.flatMap fun x => (enumCards L n).map (List.cons x)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_enumCards {α : Type} [Primcodable α] : Primrec₂ (@enumCards α) := by
   have hmap : Primrec₂ (fun q : List α × (ℕ × List (List α)) => fun x : α =>
       q.2.2.map (List.cons x)) := by
@@ -1282,11 +1440,14 @@ lemma primrec_enumCards {α : Type} [Primcodable α] : Primrec₂ (@enumCards α
   | zero => rfl
   | succ n ih => simp [enumCards, ih]
 
+set_option maxHeartbeats 400000 in
 def enumRows (n b : ℕ) : List NatRows := enumCards (enumRaw b n) n
 
+set_option maxHeartbeats 400000 in
 lemma primrec_enumRows : Primrec₂ enumRows :=
   primrec_enumCards.comp (primrec_enumRaw.comp Primrec.snd Primrec.fst) Primrec.fst
 
+set_option maxHeartbeats 400000 in
 private lemma mem_enumCards {α : Type} (xs : List α) (n : ℕ) (L : List α) :
     L ∈ enumCards xs n ↔ L.length = n ∧ ∀ x ∈ L, x ∈ xs := by
   induction n generalizing L with
@@ -1306,17 +1467,20 @@ private lemma mem_enumCards {α : Type} (xs : List α) (n : ℕ) (L : List α) :
       · rintro ⟨hlen,ha,hall⟩
         exact ⟨a,ha,L,(ih L).mpr ⟨hlen,hall⟩,rfl,rfl⟩
 
+set_option maxHeartbeats 400000 in
 private lemma enumRaw_eq_enumCards (b n : ℕ) :
     enumRaw b n = enumCards (List.range b) n := by
   induction n with
   | zero => rfl
   | succ n ih => simp [enumRaw,enumCards,ih]
 
+set_option maxHeartbeats 400000 in
 lemma mem_enumRows (n b : ℕ) (L : NatRows) :
     L ∈ enumRows n b ↔
       L.length = n ∧ ∀ row ∈ L, row.length = n ∧ ∀ x ∈ row, x < b := by
   simp [enumRows, mem_enumCards, enumRaw_eq_enumCards]
 
+set_option maxHeartbeats 400000 in
 lemma decode_encodeRows {n : ℕ} (A : Mat n ℕ) :
     decodeRows n (encodeRows A) = A := by
   ext i j
@@ -1328,6 +1492,7 @@ lemma decode_encodeRows {n : ℕ} (A : Mat n ℕ) :
   rw [List.getD_eq_getElem _ _ hj]
   simp
 
+set_option maxHeartbeats 400000 in
 lemma encode_decodeRows {n b : ℕ} {L : NatRows} (h : L ∈ enumRows n b) :
     encodeRows (decodeRows n L) = L := by
   obtain ⟨hlen,hrow⟩ := (mem_enumRows _ _ _).mp h
@@ -1344,6 +1509,7 @@ lemma encode_decodeRows {n b : ℕ} {L : NatRows} (h : L ∈ enumRows n b) :
       change (L.getD i []).getD j 0 = L[i][j]
       rw [List.getD_eq_getElem _ _ hL,List.getD_eq_getElem _ _ h₂]
 
+set_option maxHeartbeats 400000 in
 lemma encodeRows_mem {n b : ℕ} (A : Mat n ℕ) (h : ∀ i j, A i j < b) :
     encodeRows A ∈ enumRows n b := by
   apply (mem_enumRows _ _ _).mpr
@@ -1357,6 +1523,7 @@ lemma encodeRows_mem {n b : ℕ} (A : Mat n ℕ) (h : ∀ i j, A i j < b) :
       obtain ⟨j,rfl⟩ := List.mem_ofFn.mp hx
       exact h i j
 
+set_option maxHeartbeats 400000 in
 private lemma rawBound_signed (n : ℕ) (x : ℤ) :
     (bif decide (x < 0) then n+x.natAbs else (n-x.natAbs)+(x.natAbs-n)) + 1 =
       ((n : ℤ)-x).natAbs+1 := by
@@ -1373,6 +1540,7 @@ private lemma rawBound_signed (n : ℕ) (x : ℤ) :
     · have h'' : n ≤ x.natAbs := le_of_not_ge h'
       rw [Int.natAbs_natCast_sub_natCast_of_le h'',Nat.sub_eq_zero_of_le h'',zero_add]
 
+set_option maxHeartbeats 400000 in
 lemma rawBound_coefficientData (p : ℤ[X]) :
     rawBound (coefficientData p) = cap p.natDegree p := by
   have hlen : (coefficientData p).length = p.natDegree+1 := by simp [coefficientData]
@@ -1382,9 +1550,11 @@ lemma rawBound_coefficientData (p : ℤ[X]) :
   simp only [coefficientData,List.getElem_map,List.getElem_range,cap]
   exact rawBound_signed _ _
 
+set_option maxHeartbeats 400000 in
 def buildFromRows (test : List (ℕ × Bool) → NatRows → Bool) (d : List (ℕ × Bool)) : List ℕ :=
   (((enumRows (d.length-1) (rawBound d)).find? (test d)).getD []).flatten
 
+set_option maxHeartbeats 400000 in
 lemma primrec_buildFromRows {test : List (ℕ × Bool) → NatRows → Bool}
     (ht : Primrec₂ test) : Primrec (buildFromRows test) := by
   have hn : Primrec (fun d : List (ℕ × Bool) => d.length-1) :=
@@ -1394,6 +1564,7 @@ lemma primrec_buildFromRows {test : List (ℕ × Bool) → NatRows → Bool}
   exact Primrec.list_flatten.comp
     (Primrec.option_getD.comp (primrec_find he ht) (Primrec.const []))
 
+set_option maxHeartbeats 400000 in
 lemma exactBuildOfCertifiedRowTest (test : List (ℕ × Bool) → NatRows → Bool)
     (ht : Primrec₂ test)
     (htest : ∀ p L, test (coefficientData p) L = true ↔ realizes p (decodeRows p.natDegree L)) :
@@ -1426,21 +1597,28 @@ end OMA.S_mo_401778
 
 namespace OMA.S_mo_401778
 
+set_option maxHeartbeats 400000 in
 abbrev Rows := List (List ℕ)
 
+set_option maxHeartbeats 400000 in
 def entryRaw (A : Rows) (i j : ℕ) : ℕ := (A.getD i []).getD j 0
 
+set_option maxHeartbeats 400000 in
 def decodeRaw (n : ℕ) (A : Rows) : Mat n ℕ := fun i j => entryRaw A i.val j.val
 
+set_option maxHeartbeats 400000 in
 lemma primrec_entryRaw : Primrec (fun q : Rows × ℕ × ℕ => entryRaw q.1 q.2.1 q.2.2) :=
   (Primrec.list_getD 0).comp
     ((Primrec.list_getD []).comp Primrec.fst (Primrec.fst.comp Primrec.snd))
     (Primrec.snd.comp Primrec.snd)
 
+set_option maxHeartbeats 400000 in
 private def scan1 (n : ℕ) (f : ℕ → Bool) := (List.range n).any f
 
+set_option maxHeartbeats 400000 in
 private def scan2 (n : ℕ) (f : ℕ → ℕ → Bool) := scan1 n fun i => scan1 n (f i)
 
+set_option maxHeartbeats 400000 in
 private lemma scan1_true {n : ℕ} {f : ℕ → Bool} :
     scan1 n f = true ↔ ∃ i : Fin n, f i.val = true := by
   simp only [scan1,List.any_eq_true,List.mem_range]
@@ -1450,14 +1628,17 @@ private lemma scan1_true {n : ℕ} {f : ℕ → Bool} :
   · rintro ⟨i,h⟩
     exact ⟨i.val,i.isLt,h⟩
 
+set_option maxHeartbeats 400000 in
 private lemma scan2_true {n : ℕ} {f : ℕ → ℕ → Bool} :
     scan2 n f = true ↔ ∃ i j : Fin n, f i.val j.val = true := by
   simp only [scan2,scan1_true]
 
+set_option maxHeartbeats 400000 in
 private lemma primrec_scan1 {α : Type} [Primcodable α] {n : α → ℕ} {f : α → ℕ → Bool}
     (hn : Primrec n) (hf : Primrec₂ f) : Primrec (fun a => scan1 (n a) (f a)) :=
   primrec_any (Primrec.list_range.comp hn) hf
 
+set_option maxHeartbeats 400000 in
 private lemma primrec_scan2 {α : Type} [Primcodable α] {n : α → ℕ} {f : α → ℕ → ℕ → Bool}
     (hn : Primrec n) (hf : Primrec (fun q : α × ℕ × ℕ => f q.1 q.2.1 q.2.2)) :
     Primrec (fun a => scan2 (n a) (f a)) := by
@@ -1468,11 +1649,14 @@ private lemma primrec_scan2 {α : Type} [Primcodable α] {n : α → ℕ} {f : �
   exact hf.comp
     ((Primrec.fst.comp Primrec.fst).pair ((Primrec.snd.comp Primrec.fst).pair Primrec.snd))
 
+set_option maxHeartbeats 400000 in
 private def badOrder (A : Rows) (i j : ℕ) : Bool :=
   decide (j ≤ i) && !(entryRaw A i j == 0)
 
+set_option maxHeartbeats 400000 in
 def rawOrdered (n : ℕ) (A : Rows) : Bool := !(scan2 n (badOrder A))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawOrdered : Primrec₂ rawOrdered := by
   apply Primrec₂.mk
   apply Primrec.not.comp
@@ -1482,6 +1666,7 @@ lemma primrec_rawOrdered : Primrec₂ rawOrdered := by
     (Primrec.not.comp (Primrec.beq.comp (primrec_entryRaw.comp
        ((Primrec.snd.comp Primrec.fst).pair Primrec.snd)) (Primrec.const 0)))
 
+set_option maxHeartbeats 400000 in
 lemma rawOrdered_correct (n : ℕ) (A : Rows) :
     rawOrdered n A = true ↔ Ordered (decodeRaw n A) := by
   simp only [rawOrdered, Bool.not_eq_true_eq_eq_false, ← Bool.not_eq_true, scan2_true,
@@ -1493,28 +1678,36 @@ lemma rawOrdered_correct (n : ℕ) (A : Rows) :
   · rintro h ⟨i,j,hij,hne⟩
     exact hne (h i j hij)
 
+set_option maxHeartbeats 400000 in
 def cutBit (C : List ℕ) (i : ℕ) : Bool := !(C.getD i 0 == 0)
 
+set_option maxHeartbeats 400000 in
 private lemma primrec_cutBit : Primrec₂ cutBit := by
   apply Primrec₂.mk
   exact Primrec.not.comp (Primrec.beq.comp ((Primrec.list_getD 0).comp Primrec.fst Primrec.snd)
     (Primrec.const 0))
 
+set_option maxHeartbeats 400000 in
 private def cutSet (n : ℕ) (C : List ℕ) : Finset (Fin n) :=
   Finset.univ.filter (fun i => cutBit C i.val)
 
+set_option maxHeartbeats 400000 in
 private lemma mem_cutSet {n : ℕ} {C : List ℕ} {i : Fin n} :
     i ∈ cutSet n C ↔ cutBit C i.val = true := by simp [cutSet]
 
+set_option maxHeartbeats 400000 in
 private def rawCross (A : Rows) (C : List ℕ) (i j : ℕ) : Bool :=
   (cutBit C i && !(cutBit C j)) && (!(entryRaw A i j == 0) || !(entryRaw A j i == 0))
 
+set_option maxHeartbeats 400000 in
 private def badCut (n : ℕ) (A : Rows) (C : List ℕ) : Bool :=
   (scan1 n (cutBit C) && scan1 n (fun j => !(cutBit C j))) && !(scan2 n (rawCross A C))
 
+set_option maxHeartbeats 400000 in
 def rawConnected (n : ℕ) (A : Rows) : Bool :=
   decide (0 < n) && !((enumRaw 2 n).any (badCut n A))
 
+set_option maxHeartbeats 400000 in
 private lemma primrec_rawCross :
     Primrec (fun q : (Rows × List ℕ) × ℕ × ℕ => rawCross q.1.1 q.1.2 q.2.1 q.2.2) := by
   have hA : Primrec (fun q : (Rows × List ℕ) × ℕ × ℕ => q.1.1) := Primrec.fst.comp Primrec.fst
@@ -1529,6 +1722,7 @@ private lemma primrec_rawCross :
     (Primrec.and.comp (primrec_cutBit.comp hC hi) (Primrec.not.comp (primrec_cutBit.comp hC hj)))
     (Primrec.or.comp (he hi hj) (he hj hi))
 
+set_option maxHeartbeats 400000 in
 private lemma primrec_badCut : Primrec₂ (fun (q : ℕ × Rows) C => badCut q.1 q.2 C) := by
   apply Primrec₂.mk
   let Q := (ℕ × Rows) × List ℕ
@@ -1544,6 +1738,7 @@ private lemma primrec_badCut : Primrec₂ (fun (q : ℕ × Rows) C => badCut q.1
        (primrec_scan1 hN (Primrec.not.comp₂ hinc)))
     (Primrec.not.comp (primrec_scan2 hN he))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rawConnected : Primrec₂ rawConnected := by
   apply Primrec₂.mk
   exact Primrec.and.comp
@@ -1551,6 +1746,7 @@ lemma primrec_rawConnected : Primrec₂ rawConnected := by
     (Primrec.not.comp (primrec_any (primrec_enumRaw.comp (Primrec.const 2) Primrec.fst)
       primrec_badCut))
 
+set_option maxHeartbeats 400000 in
 private lemma crossing_iff {n : ℕ} {A : Rows} {C : List ℕ} :
     scan2 n (rawCross A C) = true ↔
       ∃ i ∈ cutSet n C, ∃ j ∉ cutSet n C, decodeRaw n A i j ≠ 0 ∨ decodeRaw n A j i ≠ 0 := by
@@ -1562,10 +1758,12 @@ private lemma crossing_iff {n : ℕ} {A : Rows} {C : List ℕ} :
   · rintro ⟨i,hi,j,hj,he⟩
     exact ⟨i,j,⟨hi,hj⟩,he⟩
 
+set_option maxHeartbeats 400000 in
 private lemma cut_nonempty_iff {n : ℕ} {C : List ℕ} :
     scan1 n (cutBit C) = true ↔ (cutSet n C).Nonempty := by
   simp only [scan1_true,Finset.Nonempty,mem_cutSet]
 
+set_option maxHeartbeats 400000 in
 private lemma cut_proper_iff {n : ℕ} {C : List ℕ} :
     scan1 n (fun j => !(cutBit C j)) = true ↔ cutSet n C ≠ Finset.univ := by
   simp only [scan1_true,Bool.not_eq_true_eq_eq_false, ← Bool.not_eq_true, ← mem_cutSet]
@@ -1580,6 +1778,7 @@ private lemma cut_proper_iff {n : ℕ} {C : List ℕ} :
     by_contra hne
     exact hh ⟨j,hne⟩
 
+set_option maxHeartbeats 400000 in
 private lemma badCut_correct {n : ℕ} {A : Rows} {C : List ℕ} :
     badCut n A C = true ↔
       ((cutSet n C).Nonempty ∧ cutSet n C ≠ Finset.univ) ∧
@@ -1587,6 +1786,7 @@ private lemma badCut_correct {n : ℕ} {A : Rows} {C : List ℕ} :
   simp only [badCut,Bool.and_eq_true,cut_nonempty_iff,cut_proper_iff,
     Bool.not_eq_true_eq_eq_false,← Bool.not_eq_true,crossing_iff]
 
+set_option maxHeartbeats 400000 in
 private lemma mem_enumRaw_of_bounded (b k : ℕ) (L : List ℕ) (hk : L.length = k)
     (hb : ∀ x ∈ L, x < b) : L ∈ enumRaw b k := by
   induction L generalizing k with
@@ -1601,6 +1801,7 @@ private lemma mem_enumRaw_of_bounded (b k : ℕ) (L : List ℕ) (hk : L.length =
       simp only [enumRaw,List.mem_flatMap,List.mem_range,List.mem_map]
       exact ⟨x,hb x (by simp),L,ih k H (fun a ha => hb a (by simp [ha])),rfl⟩
 
+set_option maxHeartbeats 400000 in
 private lemma cut_all {n : ℕ} (s : Finset (Fin n)) : ∃ C ∈ enumRaw 2 n, cutSet n C = s := by
   let C := List.ofFn (fun i : Fin n => if i ∈ s then 1 else 0)
   have hm : C ∈ enumRaw 2 n := by
@@ -1616,6 +1817,7 @@ private lemma cut_all {n : ℕ} (s : Finset (Fin n)) : ∃ C ∈ enumRaw 2 n, cu
   rw [List.getD_eq_getElem _ _ (by simpa using i.isLt)]
   by_cases h : i ∈ s <;> simp [h]
 
+set_option maxHeartbeats 400000 in
 lemma rawConnected_correct (n : ℕ) (A : Rows) :
     rawConnected n A = true ↔ Connected (decodeRaw n A) := by
   simp only [rawConnected,Connected,Bool.and_eq_true,decide_eq_true_eq,
@@ -1638,6 +1840,7 @@ namespace OMA.S_mo_401778
 
 open Matrix Polynomial
 
+set_option maxHeartbeats 400000 in
 /-- Compare an integer-valued determinant evaluator with the signed input
 coefficients at each of the first n+1 integer points. -/
 def discreteCoxTest (detAt : ℕ × ℕ × NatRows → ZCode)
@@ -1645,6 +1848,7 @@ def discreteCoxTest (detAt : ℕ × ℕ × NatRows → ZCode)
   !((List.range (n+1)).any fun t =>
     !(zeq (detAt (n,t,A)) (rawInputEval d t)))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_discreteCoxTest {detAt : ℕ × ℕ × NatRows → ZCode} (hd : Primrec detAt) :
     Primrec (fun q : ℕ × NatRows × List (ℕ × Bool) => discreteCoxTest detAt q.1 q.2.1 q.2.2) := by
   apply Primrec.not.comp
@@ -1658,6 +1862,7 @@ lemma primrec_discreteCoxTest {detAt : ℕ × ℕ × NatRows → ZCode} (hd : Pr
     (hd.comp (hn.pair (Primrec.snd.pair ha)))
     (primrec_rawInputEval.comp hs Primrec.snd))
 
+set_option maxHeartbeats 400000 in
 lemma discreteCoxTest_correct (detAt : ℕ × ℕ × NatRows → ZCode)
     (hdet : ∀ n t L, zval (detAt (n,t,L)) = (polyAlg (decodeRows n L)).eval (t : ℤ))
     (n : ℕ) (A : NatRows) (p : ℤ[X]) (hp : p.natDegree ≤ n) :
@@ -1685,11 +1890,13 @@ lemma discreteCoxTest_correct (detAt : ℕ × ℕ × NatRows → ZCode)
   · intro he t ht'
     exact (eval_iff _).2 (by rw [he])
 
+set_option maxHeartbeats 400000 in
 def rowTestUsing (ord conn : ℕ → NatRows → Bool) (detAt : ℕ × ℕ × NatRows → ZCode)
     (d : List (ℕ × Bool)) (L : NatRows) : Bool :=
   let n := d.length-1
   (ord n L && conn n L) && discreteCoxTest detAt n L d
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rowTestUsing {ord conn : ℕ → NatRows → Bool} {detAt : ℕ × ℕ × NatRows → ZCode}
     (ho : Primrec₂ ord) (hc : Primrec₂ conn) (hd : Primrec detAt) :
     Primrec₂ (rowTestUsing ord conn detAt) := by
@@ -1701,6 +1908,7 @@ lemma primrec_rowTestUsing {ord conn : ℕ → NatRows → Bool} {detAt : ℕ ×
     (primrec_discreteCoxTest hd).comp (hn.pair (Primrec.snd.pair Primrec.fst))
   exact Primrec.and.comp (Primrec.and.comp (ho.comp hn Primrec.snd) (hc.comp hn Primrec.snd)) hp
 
+set_option maxHeartbeats 400000 in
 lemma rowTestUsing_correct (ord conn : ℕ → NatRows → Bool)
     (detAt : ℕ × ℕ × NatRows → ZCode)
     (ho : ∀ n L, ord n L = true ↔ Ordered (decodeRows n L))
@@ -1717,6 +1925,7 @@ lemma rowTestUsing_correct (ord conn : ℕ → NatRows → Bool)
   · rintro ⟨ho',hc',hp⟩
     exact ⟨⟨ho',hc'⟩,(polyAlg_eq ho').trans hp⟩
 
+set_option maxHeartbeats 400000 in
 lemma exactBuildFromNumericDet (ord conn : ℕ → NatRows → Bool)
     (detAt : ℕ × ℕ × NatRows → ZCode)
     (hpo : Primrec₂ ord) (hpc : Primrec₂ conn) (hpd : Primrec detAt)
@@ -1736,12 +1945,14 @@ namespace OMA.S_mo_401778
 
 open Matrix Polynomial
 
+set_option maxHeartbeats 400000 in
 def classifyFromRows (isReal : List (ℕ × Bool) → NatRows → Bool)
     (isSame : List (ℕ × Bool) → NatRows → NatRows → Bool)
     (d : List (ℕ × Bool)) : Bool :=
   let L := enumRows (d.length-1) (rawBound d)
   !(L.any fun A => L.any fun B => (isReal d A && isReal d B) && !(isSame d A B))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_classifyFromRows
     {isReal : List (ℕ × Bool) → NatRows → Bool}
     {isSame : List (ℕ × Bool) → NatRows → NatRows → Bool}
@@ -1765,6 +1976,7 @@ lemma primrec_classifyFromRows
   exact Primrec.and.comp (Primrec.and.comp (hr.comp hd hA) (hr.comp hd hB))
     (Primrec.not.comp (hs.comp (hd.pair (hA.pair hB))))
 
+set_option maxHeartbeats 400000 in
 lemma exactClassifyOfCertifiedRowTests
     (isReal : List (ℕ × Bool) → NatRows → Bool)
     (isSame : List (ℕ × Bool) → NatRows → NatRows → Bool)
@@ -1813,9 +2025,11 @@ end OMA.S_mo_401778
 
 namespace OMA.S_mo_401778
 
+set_option maxHeartbeats 400000 in
 def rawIter {α : Type} (edge : α → ℕ → ℕ → Bool) (ctx : α) (n k i : ℕ) :=
   (rawExpand edge (ctx,n))^[k] [i]
 
+set_option maxHeartbeats 400000 in
 private lemma rawIter_bound {α : Type} (edge : α → ℕ → ℕ → Bool) (ctx : α) (n k : ℕ)
     (i : Fin n) (x : ℕ) (hx : x ∈ rawIter edge ctx n k i.val) : x < n := by
   cases k with
@@ -1827,6 +2041,7 @@ private lemma rawIter_bound {α : Type} (edge : α → ℕ → ℕ → Bool) (ct
     rw [Function.iterate_succ_apply'] at hx
     exact List.mem_range.mp (List.mem_filter.mp hx).1
 
+set_option maxHeartbeats 400000 in
 lemma rawIter_correct {α : Type} (edge : α → ℕ → ℕ → Bool) (ctx : α) (n k : ℕ)
     (i j : Fin n) :
     j.val ∈ rawIter edge ctx n k i.val ↔
@@ -1850,6 +2065,7 @@ lemma rawIter_correct {α : Type} (edge : α → ℕ → ℕ → Bool) (ctx : α
       · exact Or.inl ⟨j.val,(ih j).mpr hj,rfl⟩
       · exact Or.inr ⟨x.val,(ih x).mpr hx,he⟩
 
+set_option maxHeartbeats 400000 in
 /-- The numeric bounded-reachability kernel on a finite indexed graph decides exactly
 the reflexive-transitive closure of its Boolean edge relation. -/
 lemma rawReach_correct {α : Type} (edge : α → ℕ → ℕ → Bool) (ctx : α) (n : ℕ)
@@ -1868,10 +2084,12 @@ namespace OMA.S_mo_401778
 
 local instance : BEq NatRows := instBEqOfDecidableEq
 
+set_option maxHeartbeats 400000 in
 def stateEdge (edge : ℕ → NatRows → NatRows → Bool)
     (ctx : ℕ × List NatRows) (i j : ℕ) : Bool :=
   edge ctx.1 (ctx.2.getD i []) (ctx.2.getD j [])
 
+set_option maxHeartbeats 400000 in
 lemma primrec_stateEdge {edge : ℕ → NatRows → NatRows → Bool}
     (hp : Primrec (fun q : ℕ × NatRows × NatRows => edge q.1 q.2.1 q.2.2)) :
     Primrec (fun q : (ℕ × List NatRows) × ℕ × ℕ => stateEdge edge q.1 q.2.1 q.2.2) := by
@@ -1882,11 +2100,13 @@ lemma primrec_stateEdge {edge : ℕ → NatRows → NatRows → Bool}
   exact hp.comp ((Primrec.fst.comp Primrec.fst).pair
     (((Primrec.list_getD []).comp hL hi).pair ((Primrec.list_getD []).comp hL hj)))
 
+set_option maxHeartbeats 400000 in
 def statePathTest (edge : ℕ → NatRows → NatRows → Bool)
     (n b : ℕ) (U V : NatRows) : Bool :=
   let L := enumRows n b
   (rawReach (stateEdge edge) ((n,L),L.length,L.idxOf U)).any (fun i => i == L.idxOf V)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_statePathTest {edge : ℕ → NatRows → NatRows → Bool}
     (hp : Primrec (fun q : ℕ × NatRows × NatRows => edge q.1 q.2.1 q.2.2)) :
     Primrec (fun q : ℕ × ℕ × NatRows × NatRows =>
@@ -1904,15 +2124,18 @@ lemma primrec_statePathTest {edge : ℕ → NatRows → NatRows → Bool}
     ((primrec_rawReach (primrec_stateEdge hp)).comp ((hn.pair hL).pair (hN.pair hi)))
     (Primrec.beq.comp₂ Primrec₂.right (hj.comp₂ Primrec₂.left))
 
+set_option maxHeartbeats 400000 in
 def rowIndex (L : List NatRows) (U : NatRows) (h : U ∈ L) : Fin L.length :=
   ⟨L.idxOf U,List.idxOf_lt_length_of_mem h⟩
 
+set_option maxHeartbeats 400000 in
 lemma getD_rowIndex (L : List NatRows) (U : NatRows) (h : U ∈ L) :
     L.getD (rowIndex L U h).val [] = U := by
   let k := rowIndex L U h
   rw [List.getD_eq_getElem _ _ k.isLt]
   exact List.getElem_idxOf k.isLt
 
+set_option maxHeartbeats 400000 in
 lemma bounded_decodeRows {n b : ℕ} {A : NatRows} (hA : A ∈ enumRows n b) :
     ∀ i j, decodeRows n A i j < b := by
   intro i j
@@ -1924,6 +2147,7 @@ lemma bounded_decodeRows {n b : ℕ} {A : NatRows} (hA : A ∈ enumRows n b) :
   rw [List.getD_eq_getElem _ _ hi,List.getD_eq_getElem _ _ hj]
   exact hor.2 _ (List.getElem_mem hj)
 
+set_option maxHeartbeats 400000 in
 lemma move_preserves_bound {n b : ℕ} {A B : Mat n ℕ}
     (h : move A B) (ha : ∀ i j, A i j < b) : ∀ i j, B i j < b := by
   intro i j
@@ -1931,12 +2155,14 @@ lemma move_preserves_bound {n b : ℕ} {A B : Mat n ℕ}
   · rw [hs]; exact ha _ _
   · rw [hv]; split <;> apply ha
 
+set_option maxHeartbeats 400000 in
 lemma class_preserves_bound {n b : ℕ} {A B : Mat n ℕ}
     (h : Relation.ReflTransGen move A B) (ha : ∀ i j, A i j < b) : ∀ i j, B i j < b := by
   induction h with
   | refl => exact ha
   | tail _ he ih => exact move_preserves_bound he ih
 
+set_option maxHeartbeats 400000 in
 lemma statePathTest_correct (edge : ℕ → NatRows → NatRows → Bool)
     (he : ∀ n U V, edge n U V = true ↔ move (decodeRows n U) (decodeRows n V))
     (hR : ∀ (ctx : ℕ × List NatRows) (m) (i j : Fin m),
@@ -1994,31 +2220,39 @@ end OMA.S_mo_401778
 
 namespace OMA.S_mo_401778
 
+set_option maxHeartbeats 400000 in
 def entryMove (A : NatRows) (i j : ℕ) : ℕ :=
   (A.getD i []).getD j 0
 
+set_option maxHeartbeats 400000 in
 lemma primrec_entryMove : Primrec (fun q : NatRows × ℕ × ℕ => entryMove q.1 q.2.1 q.2.2) :=
   (Primrec.list_getD 0).comp
     ((Primrec.list_getD []).comp Primrec.fst (Primrec.fst.comp Primrec.snd))
     (Primrec.snd.comp Primrec.snd)
 
+set_option maxHeartbeats 400000 in
 def allRange₁ (n : ℕ) (f : ℕ → Bool) : Bool := !((List.range n).any fun i => !(f i))
+set_option maxHeartbeats 400000 in
 def allRange₂ (n : ℕ) (f : ℕ → ℕ → Bool) : Bool := allRange₁ n fun i => allRange₁ n (f i)
 
+set_option maxHeartbeats 400000 in
 @[simp] lemma allRange₁_true {n : ℕ} {f : ℕ → Bool} :
     allRange₁ n f = true ↔ ∀ i : Fin n, f i.val = true := by
   rw [allRange₁,Bool.not_eq_true',List.any_eq_false]
   simp only [List.mem_range,Bool.not_eq_true',← Bool.not_eq_true,not_not]
   exact ⟨fun h i => h i.val i.isLt, fun h i hi => h ⟨i,hi⟩⟩
 
+set_option maxHeartbeats 400000 in
 @[simp] lemma allRange₂_true {n : ℕ} {f : ℕ → ℕ → Bool} :
     allRange₂ n f = true ↔ ∀ i j : Fin n, f i.val j.val = true := by
   simp only [allRange₂,allRange₁_true]
 
+set_option maxHeartbeats 400000 in
 lemma primrec_allRange₁ {α : Type} [Primcodable α] {n : α → ℕ} {f : α → ℕ → Bool}
     (hn : Primrec n) (hf : Primrec₂ f) : Primrec (fun a => allRange₁ (n a) (f a)) :=
   Primrec.not.comp (primrec_any (Primrec.list_range.comp hn) (Primrec.not.comp₂ hf))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_allRange₂ {α : Type} [Primcodable α] {n : α → ℕ} {f : α → ℕ → ℕ → Bool}
     (hn : Primrec n) (hf : Primrec (fun q : α × ℕ × ℕ => f q.1 q.2.1 q.2.2)) :
     Primrec (fun a => allRange₂ (n a) (f a)) := by
@@ -2029,9 +2263,11 @@ lemma primrec_allRange₂ {α : Type} [Primcodable α] {n : α → ℕ} {f : α 
   exact hf.comp
     ((Primrec.fst.comp Primrec.fst).pair ((Primrec.snd.comp Primrec.fst).pair Primrec.snd))
 
+set_option maxHeartbeats 400000 in
 def movePermTest (n : ℕ) (U V : NatRows) (p : List ℕ) : Bool :=
   allRange₂ n fun i j => entryMove V i j == entryMove U (p.getD i 0) (p.getD j 0)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_movePermTest :
     Primrec (fun q : ℕ × NatRows × NatRows × List ℕ => movePermTest q.1 q.2.1 q.2.2.1 q.2.2.2) := by
   apply primrec_allRange₂ Primrec.fst
@@ -2047,10 +2283,12 @@ lemma primrec_movePermTest :
     (primrec_entryMove.comp (hU.pair
       (((Primrec.list_getD 0).comp hs hi).pair ((Primrec.list_getD 0).comp hs hj))))
 
+set_option maxHeartbeats 400000 in
 def sourceSinkTest (n : ℕ) (U : NatRows) (v : ℕ) : Bool :=
   (allRange₁ n fun w => entryMove U v w == 0) ||
   (allRange₁ n fun w => entryMove U w v == 0)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_sourceSinkTest :
     Primrec (fun q : ℕ × NatRows × ℕ => sourceSinkTest q.1 q.2.1 q.2.2) := by
   let α := ℕ × NatRows × ℕ
@@ -2066,10 +2304,12 @@ lemma primrec_sourceSinkTest :
       (Primrec.const 0)).to₂
   exact Primrec.or.comp (primrec_allRange₁ hn h₁) (primrec_allRange₁ hn h₂)
 
+set_option maxHeartbeats 400000 in
 def reflectionTest (n : ℕ) (U V : NatRows) (v : ℕ) : Bool :=
   sourceSinkTest n U v && (allRange₂ n fun i j =>
     entryMove V i j == (bif ((i == v) || (j == v)) then entryMove U j i else entryMove U i j))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_reflectionTest :
     Primrec (fun q : ℕ × NatRows × NatRows × ℕ => reflectionTest q.1 q.2.1 q.2.2.1 q.2.2.2) := by
   let α := ℕ × NatRows × NatRows × ℕ
@@ -2091,9 +2331,11 @@ lemma primrec_reflectionTest :
       (primrec_entryMove.comp (hU.pair (hj.pair hi)))
       (primrec_entryMove.comp (hU.pair (hi.pair hj))))
 
+set_option maxHeartbeats 400000 in
 def rowMoveTest (perms : ℕ → List (List ℕ)) (n : ℕ) (U V : NatRows) : Bool :=
   ((perms n).any (movePermTest n U V)) || ((List.range n).any (reflectionTest n U V))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rowMoveTest {perms : ℕ → List (List ℕ)} (hp : Primrec perms) :
     Primrec (fun q : ℕ × NatRows × NatRows => rowMoveTest perms q.1 q.2.1 q.2.2) := by
   let α := ℕ × NatRows × NatRows
@@ -2105,14 +2347,17 @@ lemma primrec_rowMoveTest {perms : ℕ → List (List ℕ)} (hp : Primrec perms)
     (primrec_any (hp.comp Primrec.fst) ((primrec_movePermTest.comp ha).to₂))
     (primrec_any (Primrec.list_range.comp Primrec.fst) ((primrec_reflectionTest.comp ha).to₂))
 
+set_option maxHeartbeats 400000 in
 def encodingMove {n : ℕ} (σ : Equiv.Perm (Fin n)) : List ℕ := List.ofFn fun i => (σ i).val
 
+set_option maxHeartbeats 400000 in
 lemma getD_encodingMove {n : ℕ} (σ : Equiv.Perm (Fin n)) (i : Fin n) :
     (encodingMove σ).getD i.val 0 = (σ i).val := by
   have hi : i.val < (encodingMove σ).length := by simp [encodingMove]
   rw [List.getD_eq_getElem _ _ hi]
   simp [encodingMove]
 
+set_option maxHeartbeats 400000 in
 lemma rowMoveTest_correct (perms : ℕ → List (List ℕ))
     (hp : ∀ n p, p ∈ perms n ↔ ∃ σ : Equiv.Perm (Fin n), encodingMove σ = p)
     (n : ℕ) (U V : NatRows) :
@@ -2156,10 +2401,12 @@ namespace OMA.S_mo_401778
 
 open Matrix Polynomial
 
+set_option maxHeartbeats 400000 in
 def rowSameUsing (edge : ℕ → NatRows → NatRows → Bool)
     (d : List (ℕ × Bool)) (U V : NatRows) :=
   statePathTest edge (d.length-1) (rawBound d) U V
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rowSameUsing {edge : ℕ → NatRows → NatRows → Bool}
     (hp : Primrec (fun q : ℕ × NatRows × NatRows => edge q.1 q.2.1 q.2.2)) :
     Primrec (fun q : List (ℕ × Bool) × NatRows × NatRows => rowSameUsing edge q.1 q.2.1 q.2.2) := by
@@ -2169,6 +2416,7 @@ lemma primrec_rowSameUsing {edge : ℕ → NatRows → NatRows → Bool}
   exact (primrec_statePathTest hp).comp
     (hn.pair ((primrec_rawBound.comp Primrec.fst).pair Primrec.snd))
 
+set_option maxHeartbeats 400000 in
 lemma rowSameUsing_correct (edge : ℕ → NatRows → NatRows → Bool)
     (he : ∀ n U V, edge n U V = true ↔ move (decodeRows n U) (decodeRows n V))
     (p : ℤ[X]) (U V : NatRows)
@@ -2180,6 +2428,7 @@ lemma rowSameUsing_correct (edge : ℕ → NatRows → NatRows → Bool)
   rw [rowSameUsing,hlen,Nat.add_sub_cancel,rawBound_coefficientData]
   exact statePathTest_correct edge he (rawReach_correct (stateEdge edge)) _ _ _ _ hU hV
 
+set_option maxHeartbeats 400000 in
 lemma exactClassifyFromDetAndMove
     (detAt : ℕ × ℕ × NatRows → ZCode) (hp : Primrec detAt)
     (hdet : ∀ n t L, zval (detAt (n,t,L)) = (polyAlg (decodeRows n L)).eval (t : ℤ))
@@ -2202,17 +2451,21 @@ namespace OMA.S_mo_401778
 
 open Matrix Polynomial
 
+set_option maxHeartbeats 400000 in
 def rowZ (L : NatRows) : RawMatrix := L.map (fun r => r.map znat)
 
+set_option maxHeartbeats 400000 in
 lemma primrec_rowZ : Primrec rowZ := by
   have h : Primrec (fun r : List ℕ => r.map znat) :=
     Primrec.list_map Primrec.id (primrec_znat.comp₂ Primrec₂.right)
   exact Primrec.list_map Primrec.id (h.comp₂ Primrec₂.right)
 
+set_option maxHeartbeats 400000 in
 lemma getD_map_fn {α β : Type} (f : α → β) (L : List α) (i : ℕ) (a : α) :
     (L.map f).getD i (f a) = f (L.getD i a) := by
   simp [List.getD_eq_getElem?_getD, List.getElem?_map, Option.getD_map]
 
+set_option maxHeartbeats 400000 in
 lemma evalRaw_rowZ (n : ℕ) (L : NatRows) :
     evalRaw n (rowZ L) = integral (decodeRows n L) := by
   ext i j
@@ -2223,12 +2476,14 @@ lemma evalRaw_rowZ (n : ℕ) (L : NatRows) :
   rw [show ([] : List ZCode) = ([].map znat) from rfl, h₁,
     show zzero = znat 0 from rfl, h₂, zval_znat]
 
+set_option maxHeartbeats 400000 in
 lemma integral_cartan_sum {n : ℕ} (A : Mat n ℕ) :
     integral (cartan A) = ∑ l ∈ Finset.range (n+1), (integral A)^l := by
   let φ : Mat n ℕ →+* Mat n ℤ := (Nat.castRingHom ℤ).mapMatrix
   have hφ (B : Mat n ℕ) : φ B = integral B := rfl
   simp [cartan, ← hφ, map_sum, map_pow]
 
+set_option maxHeartbeats 400000 in
 lemma rowZ_charpoly (n : ℕ) (L : NatRows) :
     ((evalRaw n (rowZ L) - 1) *
         (∑ l ∈ Finset.range (n+1), (evalRaw n (rowZ L))^l)ᵀ).charpoly =
@@ -2240,6 +2495,7 @@ end OMA.S_mo_401778
 namespace OMA.S_mo_401778
 open Matrix Polynomial
 set_option maxHeartbeats 650000 in
+set_option maxHeartbeats 400000 in
 lemma primrec_concreteDetAt_aux :
     Primrec (fun q : ℕ × ℕ × NatRows => rawDet q.1 (rawLetterMatrix q.1 q.2.1 (rowZ q.2.2))) := by
   let α := ℕ × ℕ × NatRows
@@ -2257,15 +2513,19 @@ lemma primrec_concreteDetAt_aux :
     (g := fun q : α => (q.1,rawLetterMatrix q.1 q.2.1 (rowZ q.2.2)))
     primrec_rawDet (hn.pair hM)
 
+set_option maxHeartbeats 400000 in
 def concreteDetAt (q : ℕ × ℕ × NatRows) : ZCode :=
   rawDet q.1 (rawLetterMatrix q.1 q.2.1 (rowZ q.2.2))
 
+set_option maxHeartbeats 400000 in
 lemma primrec_concreteDetAt : Primrec concreteDetAt := primrec_concreteDetAt_aux
 
+set_option maxHeartbeats 400000 in
 lemma concreteDetAt_correct (n t : ℕ) (L : NatRows) :
     zval (concreteDetAt (n,t,L)) = (polyAlg (decodeRows n L)).eval (t : ℤ) := by
   rw [concreteDetAt,zval_rawDet,evalRaw_letterMatrix,← rowZ_charpoly,Matrix.eval_charpoly]
 
+set_option maxHeartbeats 400000 in
 lemma exactOriginalBuild :
     ∃ build : List (ℕ × Bool) → List ℕ, Computable build ∧
       ∀ p : ℤ[X], (∃ A, realizes p A) →
@@ -2275,6 +2535,7 @@ lemma exactOriginalBuild :
     concreteDetAt_correct
 
 
+set_option maxHeartbeats 400000 in
 lemma rawPermList_correct (n : ℕ) (p : List ℕ) :
     p ∈ rawPermList n ↔ ∃ σ : Equiv.Perm (Fin n), encodingMove σ = p := by
   constructor
@@ -2283,6 +2544,7 @@ lemma rawPermList_correct (n : ℕ) (p : List ℕ) :
   · rintro ⟨σ,rfl⟩
     exact permEncoding_mem_rawPermList σ
 
+set_option maxHeartbeats 400000 in
 lemma exactOriginalClassify :
     ∃ classify : List (ℕ × Bool) → Bool, Computable classify ∧
       ∀ p : ℤ[X], (∃ A, realizes p A) →
@@ -2293,6 +2555,7 @@ lemma exactOriginalClassify :
     (rowMoveTest_correct rawPermList rawPermList_correct)
 
 
+set_option maxHeartbeats 400000 in
 theorem solution_proof :
     (∃ build : List (ℕ × Bool) → List ℕ, Computable build ∧
       ∀ p : ℤ[X], (∃ A, realizes p A) →
@@ -2306,5 +2569,7 @@ theorem solution_proof :
 end OMA.S_mo_401778
 
 open OMA.S_mo_401778 in
+set_option maxHeartbeats 400000 in
 theorem OMA.solution : type_of% @OMA.S_mo_401778.main := by
   exact solution_proof
+

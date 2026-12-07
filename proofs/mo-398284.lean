@@ -1,706 +1,863 @@
-import Mathlib
 import OMAStatements.S_mo_398284
 
+open scoped Matrix
 
-namespace OMA.S_mo_398284
+namespace OMA_mo_398284
 
-private lemma mod_obstruction_one :
-    ∀ a b : Fin 13, 2 * (a.val : ZMod 13)^2 = (b.val : ZMod 13)^2 → a = 0 ∧ b = 0 := by
-  decide
+open OMA.S_mo_398284
 
-private lemma mod_obstruction_three :
-    ∀ a b : Fin 13, 2 * (a.val : ZMod 13)^2 = 3 * (b.val : ZMod 13)^2 → a = 0 ∧ b = 0 := by
-  decide
+/-! ### Section 1: Explicit definite quaternion algebra `B = (-7, -13)_ℚ` -/
 
-private lemma mod_obstruction_zero :
-    ∀ a b : Fin 13, (a.val : ZMod 13)^2 + 2 * (b.val : ZMod 13)^2 = 0 → a = 0 ∧ b = 0 := by
-  decide
+/-- The rational quaternion algebra `(-7, -13)_ℚ`, with `i² = -7`, `j² = -13`, `ij = k = -ji`. -/
+private abbrev B := QuaternionAlgebra ℚ (-7 : ℚ) 0 (-13 : ℚ)
 
-private lemma fin_cast_val (a : ZMod 13) :
-    ((ZMod.finEquiv 13).symm a).val = a.val := rfl
+private def bOne : B := ⟨1, 0, 0, 0⟩
+private def bI : B := ⟨0, 1, 0, 0⟩
+private def bJ : B := ⟨0, 0, 1, 0⟩
+private def bK : B := ⟨0, 0, 0, 1⟩
 
-private lemma cast_fin_zmod (a : ZMod 13) :
-    (((ZMod.finEquiv 13).symm a).val : ZMod 13) = a := by
-  rw [fin_cast_val, ZMod.natCast_zmod_val]
+private def nrd (x : B) : ℚ :=
+  x.re ^ 2 + 7 * x.imI ^ 2 + 13 * x.imJ ^ 2 + 91 * x.imK ^ 2
 
-private lemma mod_obstruction {k : ℤ} (hk : k = 1 ∨ k = 3) (a b : ℤ)
-    (h : 2 * (a : ZMod 13)^2 = (k : ZMod 13) * (b : ZMod 13)^2) :
-    (13 : ℤ) ∣ a ∧ (13 : ℤ) ∣ b := by
-  let aa := (ZMod.finEquiv 13).symm (a : ZMod 13)
-  let bb := (ZMod.finEquiv 13).symm (b : ZMod 13)
-  have ha : (aa.val : ZMod 13) = a := cast_fin_zmod _
-  have hb : (bb.val : ZMod 13) = b := cast_fin_zmod _
-  have hs : aa = 0 ∧ bb = 0 := by
-    rcases hk with rfl | rfl
-    · exact mod_obstruction_one _ _ (by rw [ha, hb]; simpa using h)
-    · exact mod_obstruction_three _ _ (by rw [ha, hb]; simpa using h)
-  rw [hs.1] at ha
-  rw [hs.2] at hb
-  exact ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ 13).mp ha.symm,
-    (ZMod.intCast_zmod_eq_zero_iff_dvd _ 13).mp hb.symm⟩
+private def trd (x : B) : ℚ := 2 * x.re
 
-private lemma mod_obstruction₂ (a b : ℤ)
-    (h : (a : ZMod 13)^2 + 2 * (b : ZMod 13)^2 = 0) :
-    (13 : ℤ) ∣ a ∧ (13 : ℤ) ∣ b := by
-  let aa := (ZMod.finEquiv 13).symm (a : ZMod 13)
-  let bb := (ZMod.finEquiv 13).symm (b : ZMod 13)
-  have ha : (aa.val : ZMod 13) = a := cast_fin_zmod _
-  have hb : (bb.val : ZMod 13) = b := cast_fin_zmod _
-  have hs := mod_obstruction_zero aa bb (by rwa [ha, hb])
-  rw [hs.1] at ha
-  rw [hs.2] at hb
-  exact ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ 13).mp ha.symm,
-    (ZMod.intCast_zmod_eq_zero_iff_dvd _ 13).mp hb.symm⟩
-
-private lemma integral_descent (k : ℤ) (hk : k = 1 ∨ k = 3) (n : ℕ) :
-    ∀ a b c : ℤ, n > 0 → 2*a^2 + 13 * (b^2 + 2*c^2) ≠ k * (n : ℤ)^2 := by
-  induction n using Nat.strong_induction_on with
-  | h n ih =>
-      intro a b c hn H
-      have hcast := congrArg (Int.castRingHom (ZMod 13)) H
-      change ((2*a^2 + 13 * (b^2 + 2*c^2) : ℤ) : ZMod 13) = ((k * (n : ℤ)^2 : ℤ) : ZMod 13) at hcast
-      push_cast at hcast
-      have hc0 : (13 : ZMod 13) = 0 := by decide
-      rw [hc0, zero_mul, add_zero] at hcast
-      have hdn := (mod_obstruction hk a (n : ℤ) hcast)
-      obtain ⟨a', ha⟩ := hdn.1
-      have hd : 13 ∣ n := by exact_mod_cast hdn.2
-      obtain ⟨n', hn'⟩ := hd
-      have hnp : (0 : ℕ) < n' := by omega
-      have hlt : n' < n := by omega
-      rw [ha, hn'] at H
-      push_cast at H
-      have hdb : (13 : ℤ) ∣ b^2 + 2*c^2 := by
-        refine ⟨k * (n' : ℤ)^2 - 2*a'^2, ?_⟩
-        nlinarith only [H]
-      have hbcmod := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 13).mpr hdb
-      push_cast at hbcmod
-      obtain ⟨⟨b', hb⟩, ⟨c', hc⟩⟩ := mod_obstruction₂ b c hbcmod
-      rw [hb, hc] at H
-      apply ih n' hlt a' b' c' hnp
-      nlinarith only [H]
-
-/-- The ternary rational form of the counterexample never takes values 1 or 3. -/
-lemma norm_obstruction (k : ℤ) (hk : k = 1 ∨ k = 3) (a b c : ℚ) :
-    2*a^2 + 13*(b^2 + 2*c^2) ≠ k := by
-  intro H
-  let D := a.den * b.den * c.den
-  have hD : 0 < D := Nat.mul_pos (Nat.mul_pos a.den_pos b.den_pos) c.den_pos
-  let A := a.num * (b.den : ℤ) * (c.den : ℤ)
-  let B := (a.den : ℤ) * b.num * (c.den : ℤ)
-  let C := (a.den : ℤ) * (b.den : ℤ) * c.num
-  have scaled (q : ℚ) : q * (q.den : ℚ) = q.num := by
-    have hnz : (q.den : ℚ) ≠ 0 := by exact_mod_cast q.den_nz
-    exact (eq_div_iff hnz).mp (q.num_div_den.symm)
-  have hA : (A : ℚ) = a * (D : ℚ) := by
-    dsimp [A, D]
-    push_cast
-    rw [← scaled a]
-    ring
-  have hB : (B : ℚ) = b * (D : ℚ) := by
-    dsimp [B, D]
-    push_cast
-    rw [← scaled b]
-    ring
-  have hC : (C : ℚ) = c * (D : ℚ) := by
-    dsimp [C, D]
-    push_cast
-    rw [← scaled c]
-    ring
-  apply integral_descent k hk D A B C hD
-  have qE : 2 * (A : ℚ)^2 + 13 * ((B : ℚ)^2 + 2*(C : ℚ)^2) =
-      (k : ℚ) * (D : ℚ)^2 := by
-    rw [hA, hB, hC, ← H]
-    ring
-  exact_mod_cast qE
-
-
-/-- Arbitrarily large residue characteristics where the first quaternion parameter splits. -/
-lemma arbitrarily_large_split (N : ℕ) :
-    ∃ p : ℕ, p.Prime ∧ N < p ∧ ∃ s : ZMod p, s^2 = -2 := by
-  let M := (N + 2).factorial
-  have hM : 0 < M := Nat.factorial_pos _
-  obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd (n := 2*M^2 + 1) (by nlinarith)
-  have hbig : N < p := by
-    by_contra! hle
-    have hM' : p ∣ M := Nat.dvd_factorial hp.pos (by omega)
-    have hpow : p ∣ 2*M^2 := dvd_mul_of_dvd_right (dvd_pow hM' (by decide : 2 ≠ 0)) _
-    have h1 : p ∣ 1 := (Nat.dvd_add_iff_right hpow).mpr hpd
-    exact hp.ne_one (Nat.dvd_one.mp h1)
-  have zD : ((2*M^2 + 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).mpr hpd
-  push_cast at zD
-  refine ⟨p, hp, hbig, 2 * (M : ZMod p), ?_⟩
-  linear_combination 2 * zD
-
-
-open scoped Quaternion IsMulCommutative
-open QuaternionAlgebra Polynomial
-
-abbrev D := ℍ[ℚ, -2, -13]
-
-def qnorm (x : D) : ℚ := (x * star x).re
-
-private lemma qnorm_formula (x : D) :
-    qnorm x = x.re^2 + 2*x.imI^2 + 13*(x.imJ^2 + 2*x.imK^2) := by
-  simp [qnorm, QuaternionAlgebra.re_mul]
+private lemma nrd_mul (x y : B) : nrd (x * y) = nrd x * nrd y := by
+  unfold nrd
+  simp only [QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+    QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul]
   ring
 
-private lemma qnorm_mul (x y : D) : qnorm (x*y) = qnorm x * qnorm y := by
-  have hf : (x * y) * star (x * y) = ((qnorm x * qnorm y : ℚ) : D) := calc
-    (x*y)*star (x*y) = x * (y * star y) * star x := by simp [mul_assoc]
-    _ = x * (qnorm y : D) * star x := by rw [QuaternionAlgebra.mul_star_eq_coe y]; rfl
-    _ = (qnorm y : D) * (x * star x) := by rw [← QuaternionAlgebra.coe_commutes, mul_assoc]
-    _ = ((qnorm x * qnorm y : ℚ) : D) := by rw [QuaternionAlgebra.mul_star_eq_coe x, ← QuaternionAlgebra.coe_mul, mul_comm]; rfl
-  exact congrArg QuaternionAlgebra.re hf
+private lemma nrd_eq_zero_iff (x : B) : nrd x = 0 ↔ x = 0 := by
+  constructor
+  · intro h
+    unfold nrd at h
+    have hre : x.re = 0 := by nlinarith [sq_nonneg x.re, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
+    have hi : x.imI = 0 := by nlinarith [sq_nonneg x.re, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
+    have hj : x.imJ = 0 := by nlinarith [sq_nonneg x.re, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
+    have hk : x.imK = 0 := by nlinarith [sq_nonneg x.re, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
+    ext <;> simp [hre, hi, hj, hk]
+  · rintro rfl
+    simp [nrd]
 
-private lemma qnorm_nonneg (x : D) : 0 ≤ qnorm x := by
-  rw [qnorm_formula]
-  positivity
+private lemma nrd_pos_of_ne_zero {x : B} (hx : x ≠ 0) : 0 < nrd x := by
+  have hge : 0 ≤ nrd x := by
+    unfold nrd
+    positivity
+  exact lt_of_le_of_ne hge (Ne.symm (mt (nrd_eq_zero_iff x).mp hx))
 
-private lemma qnorm_pos (x : D) (hx : x ≠ 0) : 0 < qnorm x := by
-  refine lt_of_le_of_ne (qnorm_nonneg x) (Ne.symm ?_)
-  intro he
-  rw [qnorm_formula] at he
-  have h0 : x.re = 0 := by nlinarith [sq_nonneg x.re, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
-  have h1 : x.imI = 0 := by nlinarith [sq_nonneg x.re, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
-  have h2 : x.imJ = 0 := by nlinarith [sq_nonneg x.re, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
-  have h3 : x.imK = 0 := by nlinarith [sq_nonneg x.re, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
-  apply hx
-  exact QuaternionAlgebra.ext h0 h1 h2 h3
+private lemma exists_inv_of_ne_zero {x : B} (hx : x ≠ 0) : ∃ y : B, x * y = 1 ∧ y * x = 1 := by
+  have hn : nrd x ≠ 0 := mt (nrd_eq_zero_iff x).mp hx
+  let y : B := ⟨x.re / nrd x, -x.imI / nrd x, -x.imJ / nrd x, -x.imK / nrd x⟩
+  refine ⟨y, ?_, ?_⟩
+  · ext <;> simp only [y, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul, QuaternionAlgebra.re_one,
+      QuaternionAlgebra.imI_one, QuaternionAlgebra.imJ_one, QuaternionAlgebra.imK_one] <;>
+    · unfold nrd at hn ⊢; field_simp [hn]; ring
+  · ext <;> simp only [y, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul, QuaternionAlgebra.re_one,
+      QuaternionAlgebra.imI_one, QuaternionAlgebra.imJ_one, QuaternionAlgebra.imK_one] <;>
+    · unfold nrd at hn ⊢; field_simp [hn]; ring
 
-private instance : GroupWithZero D where
-  inv x := (qnorm x)⁻¹ • star x
-  inv_zero := by
-    change (qnorm 0)⁻¹ • star (0 : D) = 0
-    simp
-  mul_inv_cancel x hx := by
-    change x * ((qnorm x)⁻¹ • star x) = 1
-    rw [Algebra.mul_smul_comm, QuaternionAlgebra.mul_star_eq_coe x]
-    change (qnorm x)⁻¹ • (qnorm x : D) = 1
-    rw [QuaternionAlgebra.smul_coe, inv_mul_cancel₀ (qnorm_pos x hx).ne', QuaternionAlgebra.coe_one]
-
-private instance : IsDomain D := NoZeroDivisors.to_isDomain _
-
-private lemma qnormTrace_integral (x : D) (hi : IsIntegral ℤ x) :
-    (∃ t : ℤ, (t : ℚ) = 2*x.re) ∧ (∃ n : ℤ, (n : ℚ) = qnorm x) := by
-  let : IsIntegrallyClosed ℤ := GCDMonoid.toIsIntegrallyClosed
-  by_cases hc : x ∈ (algebraMap ℚ D).range
-  · obtain ⟨a, rfl⟩ := hc
-    have hI : IsIntegral ℤ a :=
-      (isIntegral_algHom_iff (IsScalarTower.toAlgHom ℤ ℚ D)
-        (QuaternionAlgebra.coe_injective)).mp hi
-    obtain ⟨z, hz⟩ := IsIntegrallyClosed.algebraMap_eq_of_integral hI
-    subst a
-    refine ⟨⟨2*z, by push_cast; rfl⟩, ⟨z^2, ?_⟩⟩
-    rw [qnorm_formula]
-    push_cast
-    simp
-  let g : ℚ[X] := X^2 + (C (-(2*x.re))*X + C (qnorm x))
-  have hdeg : degree (C (-(2*x.re))*X + C (qnorm x)) < (2 : WithBot ℕ) := by
-    apply lt_of_le_of_lt (degree_add_le _ _) _
-    rw [max_lt_iff]
-    constructor
-    · apply lt_of_le_of_lt (degree_mul_le _ _) _
-      rw [degree_X]
-      exact lt_of_le_of_lt (add_le_add_left degree_C_le 1) (by decide : (0:WithBot ℕ)+1 < 2)
-    · exact degree_C_le.trans_lt (by decide)
-  have hmon : g.Monic := monic_X_pow_add hdeg
-  have ha : aeval x g = 0 := by
-    rw [show g = X^2 + (C (-(2*x.re))*X + C (qnorm x)) from rfl]
-    simp only [map_add, map_pow, aeval_X, map_mul, aeval_C, map_neg]
-    rw [qnorm_formula]
-    ext <;> simp [pow_two, QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
-      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul] <;> ring
-  have hiQ : IsIntegral ℚ x := .of_finite ℚ x
-  have hd : (minpoly ℚ x).natDegree ≥ 2 := (minpoly.two_le_natDegree_iff hiQ).mpr hc
-  have hgd : g.natDegree = 2 := by
-    dsimp [g]
-    rw [natDegree_add_eq_left_of_degree_lt (hdeg.trans_le (by simp))]
-    simp
-  have hm : minpoly ℚ x = g :=
-    (eq_of_monic_of_dvd_of_natDegree_le (minpoly.monic hiQ) hmon (minpoly.dvd ℚ x ha) (hgd.symm ▸ hd)).symm
-  let S := Algebra.adjoin ℚ ({x} : Set D)
-  letI : IsMulCommutative S := Algebra.isMulCommutative_adjoin_singleton ℚ x
-  letI : CommRing S := inferInstance
-  let : IsDomain S := Function.Injective.isDomain S.val.toRingHom Subtype.val_injective
-  let w : S := ⟨x, Algebra.subset_adjoin (by simp)⟩
-  let inkl : S →ₐ[ℤ] D := S.val.restrictScalars ℤ
-  have hiw : IsIntegral ℤ w := (isIntegral_algHom_iff inkl Subtype.val_injective).mp hi
-  have heq : minpoly ℚ x = (minpoly ℤ x).map (algebraMap ℤ ℚ) := calc
-    minpoly ℚ x = minpoly ℚ w := minpoly.algHom_eq S.val Subtype.val_injective w
-    _ = (minpoly ℤ w).map (algebraMap ℤ ℚ) :=
-      minpoly.isIntegrallyClosed_eq_field_fractions' ℚ hiw
-    _ = (minpoly ℤ x).map (algebraMap ℤ ℚ) :=
-      congrArg (fun p : ℤ[X] => p.map (algebraMap ℤ ℚ))
-        (minpoly.algHom_eq inkl Subtype.val_injective w).symm
-  rw [heq] at hm
-  have hzero := congrArg (fun p : ℚ[X] => p.coeff 0) hm
-  have hone := congrArg (fun p : ℚ[X] => p.coeff 1) hm
-  simp [g, coeff_X_pow, coeff_X] at hzero hone
-  refine ⟨⟨-(minpoly ℤ x).coeff 1, ?_⟩, ⟨(minpoly ℤ x).coeff 0, hzero⟩⟩
-  push_cast
-  linarith only [hone]
-
-/-- Every unit in a finite integral order in this quaternion algebra is scalar. -/
-lemma finite_order_units_scalar (O : Subalgebra ℤ D) [Module.Finite ℤ O] (u : Oˣ) :
-    (u : D) = 1 ∨ (u : D) = -1 := by
-  let x : D := (u : O)
-  let y : D := ((↑u⁻¹ : O))
-  have hxy : x * y = 1 := congrArg (fun a : O => (a : D)) u.val_inv
-  have hx : IsIntegral ℤ x := (isIntegral_algHom_iff O.val Subtype.val_injective).mpr (.of_finite ℤ (u : O))
-  have hy : IsIntegral ℤ y := (isIntegral_algHom_iff O.val Subtype.val_injective).mpr (.of_finite ℤ (↑u⁻¹ : O))
-  obtain ⟨⟨t, ht⟩, ⟨n, hn⟩⟩ := qnormTrace_integral x hx
-  obtain ⟨_, ⟨m, hm⟩⟩ := qnormTrace_integral y hy
-  have h1 : qnorm (1 : D) = 1 := by simp [qnorm_formula]
-  have hnmQ : (n : ℚ) * (m : ℚ) = 1 := by rw [hn, hm, ← qnorm_mul, hxy, h1]
-  have hnm : n * m = 1 := by exact_mod_cast hnmQ
-  have hn0 : 0 ≤ n := by exact_mod_cast (show (0 : ℚ) ≤ (n : ℚ) from hn.symm ▸ qnorm_nonneg x)
-  have hm0 : 0 ≤ m := by exact_mod_cast (show (0 : ℚ) ≤ (m : ℚ) from hm.symm ▸ qnorm_nonneg y)
-  have hn1 : n = 1 := by
-    have hm1 : 1 ≤ m := by
-      by_contra! h
-      have he : m = 0 := by omega
-      simp [he] at hnm
-    have h := mul_le_mul_of_nonneg_left hm1 hn0
-    rw [mul_one, hnm] at h
-    have hnz : n ≠ 0 := by
-      intro he
-      simp [he] at hnm
-    omega
-  have hnorm : qnorm x = 1 := by rw [← hn, hn1]; rfl
-  have hsum : x.re^2 + 2*x.imI^2 + 13*(x.imJ^2 + 2*x.imK^2) = 1 := by
-    rw [← qnorm_formula, hnorm]
-  have ht2 : (t : ℚ)^2 ≤ 4 := by rw [ht]; nlinarith only [hsum, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
-  have htlo : (-2 : ℤ) ≤ t := by
-    by_contra! h
-    have ht' : (t : ℚ) ≤ -3 := by exact_mod_cast (show t ≤ -3 by omega)
-    nlinarith only [ht2, ht', sq_nonneg ((t : ℚ)+3)]
-  have hthi : t ≤ 2 := by
-    by_contra! h
-    have ht' : (3 : ℚ) ≤ t := by exact_mod_cast (show 3 ≤ t by omega)
-    nlinarith only [ht2, ht', sq_nonneg ((t : ℚ)-3)]
-  have hnonzero (q : ℚ) (hq : x.re=q) (hq2 : q^2 = 1) :
-      x = (q : D) := by
-    rw [hq, hq2] at hsum
-    have hI : x.imI = 0 := by nlinarith only [hsum, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
-    have hJ : x.imJ = 0 := by nlinarith only [hsum, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
-    have hK : x.imK = 0 := by nlinarith only [hsum, sq_nonneg x.imI, sq_nonneg x.imJ, sq_nonneg x.imK]
-    exact QuaternionAlgebra.ext hq hI hJ hK
-  interval_cases t
+private lemma isSimpleRing_B : IsSimpleRing B := by
+  have : Nontrivial B := ⟨⟨1, 0, by intro h; have := congrArg QuaternionAlgebra.re h; norm_num at this⟩⟩
+  have : Nontrivial (TwoSidedIdeal B) := ⟨⟨⊥, ⊤, bot_ne_top⟩⟩
+  refine IsSimpleRing.mk ⟨fun I => ?_⟩
+  by_cases hI : I = ⊥
+  · exact Or.inl hI
   · right
-    have hh := hnonzero (-1) (by norm_num at ht; linarith) (by norm_num)
-    change x = -1
-    simpa using hh
-  · exfalso
-    apply norm_obstruction 3 (Or.inr rfl) (2*x.imI) (2*x.imJ) (2*x.imK)
-    norm_num at ht ⊢
-    have hre : x.re = -1/2 := by linarith
-    rw [hre] at hsum
-    nlinarith only [hsum]
-  · exfalso
-    apply norm_obstruction 1 (Or.inl rfl) x.imI x.imJ x.imK
-    norm_num at ht ⊢
-    have hre : x.re = 0 := by linarith
-    rw [hre] at hsum
-    nlinarith only [hsum]
-  · exfalso
-    apply norm_obstruction 3 (Or.inr rfl) (2*x.imI) (2*x.imJ) (2*x.imK)
-    norm_num at ht ⊢
-    have hre : x.re = 1/2 := by linarith
-    rw [hre] at hsum
-    nlinarith only [hsum]
-  · left
-    have hh := hnonzero 1 (by norm_num at ht; linarith) (by norm_num)
-    change x = 1
-    simpa using hh
+    rw [eq_top_iff]
+    have hex : ∃ x ∈ I, x ≠ 0 := by
+      by_contra hall
+      push Not at hall
+      apply hI
+      ext x
+      simp only [TwoSidedIdeal.mem_bot]
+      exact ⟨fun hx => hall x hx, fun hx => hx ▸ I.zero_mem⟩
+    obtain ⟨x, hxI, hx0⟩ := hex
+    obtain ⟨y, hxy, _⟩ := exists_inv_of_ne_zero hx0
+    have h1 : (1 : B) ∈ I := hxy ▸ I.mul_mem_right x y hxI
+    intro z _
+    have hz : z * (1 : B) = z := mul_one z
+    exact hz ▸ I.mul_mem_left z 1 h1
 
-
-/-- The center of the chosen quaternion algebra has no non-scalars. -/
-lemma central_scalar (a : D) (ha : ∀ x : D, Commute a x) :
-    ∃ q : ℚ, a = algebraMap ℚ D q := by
-  let i : D := ⟨0, 1, 0, 0⟩
-  let j : D := ⟨0, 0, 1, 0⟩
-  have h1 := congrArg QuaternionAlgebra.imK (ha i).eq
-  have h2 := congrArg QuaternionAlgebra.imJ (ha i).eq
-  have h3 := congrArg QuaternionAlgebra.imK (ha j).eq
-  simp [i, QuaternionAlgebra.imK_mul] at h1
-  simp [i, QuaternionAlgebra.imJ_mul] at h2
-  simp [j, QuaternionAlgebra.imK_mul] at h3
+private lemma central_B : ∀ a : B, (∀ x : B, Commute a x) → ∃ q : ℚ, a = algebraMap ℚ B q := by
+  intro a ha
+  have hi := ha bI
+  have hj := ha bJ
+  have h1 := congrArg QuaternionAlgebra.imK hi
+  have h2 := congrArg QuaternionAlgebra.imJ hi
+  have h3 := congrArg QuaternionAlgebra.imK hj
+  simp only [bI, bJ, QuaternionAlgebra.imK_mul, QuaternionAlgebra.imJ_mul] at h1 h2 h3
+  have haJ : a.imJ = 0 := by linarith
+  have haK : a.imK = 0 := by linarith
+  have haI : a.imI = 0 := by linarith
   refine ⟨a.re, ?_⟩
-  change a = (a.re : D)
-  exact QuaternionAlgebra.ext rfl (show a.imI = 0 by linarith)
-    (show a.imJ = 0 by linarith) (show a.imK = 0 by linarith)
+  ext <;> simp [haI, haJ, haK]
 
-/-- Thus every matrix-valued reduction of a finite order has scalar unit image,
-independently of whether the reduction is surjective. -/
-lemma unit_image_diagonal (O : Subalgebra ℤ D) [Module.Finite ℤ O]
-    (p : ℕ) (ρ : O →+* Matrix (Fin 2) (Fin 2) (ZMod p)) (u : Oˣ)
-    (i j : Fin 2) (hij : i ≠ j) : ρ (u : O) i j = 0 := by
-  rcases finite_order_units_scalar O u with h | h
-  · have hh : (u : O) = 1 := Subtype.ext h
-    rw [hh, map_one, Matrix.one_apply_ne hij]
-  · have hh : (u : O) = -1 := Subtype.ext h
-    rw [hh, map_neg, map_one]
-    simp [Matrix.one_apply_ne hij]
+private noncomputable def basisQ : Module.Basis (Fin 4) ℚ B :=
+  Module.Basis.ofEquivFun {
+    toFun := fun x => ![x.re, x.imI, x.imJ, x.imK]
+    invFun := fun v => ⟨v 0, v 1, v 2, v 3⟩
+    left_inv := fun x => by ext <;> rfl
+    right_inv := fun v => by ext i; fin_cases i <;> rfl
+    map_add' := fun x y => by ext i; fin_cases i <;> rfl
+    map_smul' := fun r x => by ext i; fin_cases i <;> rfl
+  }
 
+private lemma finrank_B : Module.finrank ℚ B = 2 ^ 2 := by
+  have h := Module.finrank_eq_card_basis basisQ
+  simpa using h
 
-open scoped Quaternion
-open QuaternionAlgebra
+private lemma finiteDimensional_B : FiniteDimensional ℚ B :=
+  Module.Finite.of_basis basisQ
 
+private lemma algebraMap_B_eq (q : ℚ) : algebraMap ℚ B q = ⟨q, 0, 0, 0⟩ := rfl
 
-abbrev D0 := ℍ[ℤ,-2,-13]
+private lemma quad_eq (x : B) :
+    x * x - algebraMap ℚ B (trd x) * x + algebraMap ℚ B (nrd x) = 0 := by
+  rw [algebraMap_B_eq, algebraMap_B_eq]
+  ext <;> simp only [trd, nrd, QuaternionAlgebra.re_add, QuaternionAlgebra.re_sub,
+    QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_add, QuaternionAlgebra.imI_sub,
+    QuaternionAlgebra.imI_mul, QuaternionAlgebra.imJ_add, QuaternionAlgebra.imJ_sub,
+    QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_add, QuaternionAlgebra.imK_sub,
+    QuaternionAlgebra.imK_mul, QuaternionAlgebra.re_zero, QuaternionAlgebra.imI_zero,
+    QuaternionAlgebra.imJ_zero, QuaternionAlgebra.imK_zero] <;> ring
 
-private def castQuat : D0 →+* D where
-  toFun q := ⟨q.re, q.imI, q.imJ, q.imK⟩
-  map_one' := rfl
-  map_zero' := rfl
-  map_add' _ _ := by ext <;> simp
-  map_mul' _ _ := by
-    ext <;> simp only [QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
-      QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul] <;> push_cast <;> ring
+/-! ### Section 2: Integrality implies `trd x ∈ ℤ` and `nrd x ∈ ℤ` -/
 
-private lemma castQuat_inj : Function.Injective castQuat := by
-  intro q r h
-  exact QuaternionAlgebra.ext
-    (Int.cast_injective (congrArg QuaternionAlgebra.re h))
-    (Int.cast_injective (congrArg QuaternionAlgebra.imI h))
-    (Int.cast_injective (congrArg QuaternionAlgebra.imJ h))
-    (Int.cast_injective (congrArg QuaternionAlgebra.imK h))
+private lemma rat_isInt_of_integral {q : ℚ} (hq : IsIntegral ℤ q) : ∃ z : ℤ, q = z := by
+  have h := (IsIntegrallyClosed.isIntegral_iff (R := ℤ) (K := ℚ) (x := q)).mp hq
+  obtain ⟨z, hz⟩ := h
+  exact ⟨z, hz.symm⟩
 
-private def quatAlgHom : D0 →ₐ[ℤ] D :=
-  { castQuat with commutes' := fun _ => map_intCast castQuat _ }
+private lemma trd_nrd_isInt_of_integral {x : B} (hx : IsIntegral ℤ x) :
+    (∃ t : ℤ, trd x = t) ∧ (∃ n : ℤ, nrd x = n) := by
+  by_cases hrat : ∃ q : ℚ, x = algebraMap ℚ B q
+  · obtain ⟨q, rfl⟩ := hrat
+    have hq_int : IsIntegral ℤ q := by
+      obtain ⟨p, hp_monic, hp_eval⟩ := hx
+      refine ⟨p, hp_monic, ?_⟩
+      have hinj : Function.Injective (algebraMap ℚ B) := by
+        intro a b hab
+        have := congrArg QuaternionAlgebra.re hab
+        simpa using this
+      apply hinj
+      rw [map_zero, ← hp_eval]
+      have hcomm : (algebraMap ℚ B).comp (algebraMap ℤ ℚ) = algebraMap ℤ B := rfl
+      rw [Polynomial.eval₂_eq_sum_range, Polynomial.eval₂_eq_sum_range, map_sum]
+      refine Finset.sum_congr rfl fun k _ => ?_
+      rw [map_mul, map_pow]
+      rfl
+    obtain ⟨z, rfl⟩ := rat_isInt_of_integral hq_int
+    refine ⟨⟨2 * z, ?_⟩, ⟨z ^ 2, ?_⟩⟩
+    · simp [trd]
+    · simp [nrd]
+  · -- x ∉ ℚ, so X^2 - trd x * X + nrd x is the minimal polynomial of x over ℚ
+    let P : Polynomial ℚ :=
+      Polynomial.X ^ 2 - Polynomial.C (trd x) * Polynomial.X + Polynomial.C (nrd x)
+    have hP_monic : P.Monic := by
+      dsimp only [P]
+      have hdeg1 : (Polynomial.C (trd x) * Polynomial.X).natDegree < (Polynomial.X ^ 2 : Polynomial ℚ).natDegree := by
+        calc (Polynomial.C (trd x) * Polynomial.X).natDegree
+            ≤ (Polynomial.C (trd x)).natDegree + Polynomial.X.natDegree := Polynomial.natDegree_mul_le
+          _ ≤ 0 + 1 := by simp
+          _ < 2 := by omega
+          _ = (Polynomial.X ^ 2 : Polynomial ℚ).natDegree := by simp
+      have hsub : (Polynomial.X ^ 2 - Polynomial.C (trd x) * Polynomial.X : Polynomial ℚ).Monic :=
+        (Polynomial.monic_X_pow 2).sub_of_left (Polynomial.degree_lt_degree hdeg1)
+      have hdeg2 : (Polynomial.C (nrd x) : Polynomial ℚ).degree <
+          (Polynomial.X ^ 2 - Polynomial.C (trd x) * Polynomial.X : Polynomial ℚ).degree := by
+        have h2 : (Polynomial.X ^ 2 - Polynomial.C (trd x) * Polynomial.X : Polynomial ℚ).natDegree = 2 := by
+          rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt hdeg1]; simp
+        exact lt_of_le_of_lt Polynomial.degree_C_le (by rw [Polynomial.degree_eq_natDegree hsub.ne_zero, h2]; decide)
+      exact hsub.add_of_left hdeg2
+    have hP_eval : Polynomial.aeval x P = 0 := by
+      dsimp only [P]
+      simp only [map_add, map_sub, map_pow, map_mul, Polynomial.aeval_X, Polynomial.aeval_C]
+      rw [pow_two]
+      exact quad_eq x
+    have hP_irr : Irreducible P := by
+      -- Degree 2 polynomial over ℚ with no root in ℚ (since x ∉ ℚ and P(q) = nrd(x - q) > 0)
+      have hdegP : P.natDegree = 2 := by
+        dsimp only [P]
+        have hdeg1 : (Polynomial.C (trd x) * Polynomial.X).natDegree < 2 := by
+          calc (Polynomial.C (trd x) * Polynomial.X).natDegree
+              ≤ (Polynomial.C (trd x)).natDegree + Polynomial.X.natDegree := Polynomial.natDegree_mul_le
+            _ ≤ 0 + 1 := by simp
+            _ < 2 := by omega
+        have hdegX2 : (Polynomial.X ^ 2 : Polynomial ℚ).natDegree = 2 := by simp
+        have h1 : (Polynomial.X ^ 2 - Polynomial.C (trd x) * Polynomial.X : Polynomial ℚ).natDegree = 2 := by
+          rw [Polynomial.natDegree_sub_eq_left_of_natDegree_lt (by omega), hdegX2]
+        have h2 : (Polynomial.C (nrd x) : Polynomial ℚ).natDegree < 2 := by simp
+        rw [Polynomial.natDegree_add_eq_left_of_natDegree_lt (by omega), h1]
+      have hnoroot : ∀ q : ℚ, P.eval q ≠ 0 := by
+        intro q hq0
+        have hval : P.eval q = nrd (x - algebraMap ℚ B q) := by
+          rw [algebraMap_B_eq]
+          dsimp only [P, trd, nrd]
+          simp only [Polynomial.eval_add, Polynomial.eval_sub, Polynomial.eval_pow,
+            Polynomial.eval_mul, Polynomial.eval_X, Polynomial.eval_C,
+            QuaternionAlgebra.re_sub, QuaternionAlgebra.imI_sub,
+            QuaternionAlgebra.imJ_sub, QuaternionAlgebra.imK_sub]
+          ring
+        rw [hval, nrd_eq_zero_iff, sub_eq_zero] at hq0
+        exact hrat ⟨q, hq0⟩
+      rw [irreducible_iff]
+      refine ⟨fun hu => by have := Polynomial.natDegree_eq_zero_of_isUnit hu; omega, fun a b hab => ?_⟩
+      have ha0 : a ≠ 0 := fun h => by rw [h, zero_mul] at hab; exact hP_monic.ne_zero hab
+      have hb0 : b ≠ 0 := fun h => by rw [h, mul_zero] at hab; exact hP_monic.ne_zero hab
+      have hd : a.natDegree + b.natDegree = 2 := by
+        rw [← Polynomial.natDegree_mul ha0 hb0, ← hab, hdegP]
+      by_cases ha : a.natDegree = 0
+      · left; exact Polynomial.isUnit_iff_degree_eq_zero.mpr (by rw [Polynomial.degree_eq_natDegree ha0, ha]; rfl)
+      · by_cases hb : b.natDegree = 0
+        · right; exact Polynomial.isUnit_iff_degree_eq_zero.mpr (by rw [Polynomial.degree_eq_natDegree hb0, hb]; rfl)
+        · exfalso
+          have ha1 : a.natDegree = 1 := by omega
+          have hr : ∃ q : ℚ, a.eval q = 0 := by
+            set a1 : ℚ := a.coeff 1
+            set a0 : ℚ := a.coeff 0
+            have ha_eq : a = Polynomial.C a1 * Polynomial.X + Polynomial.C a0 := by
+              ext n
+              match n with
+              | 0 => simp [a0]
+              | 1 => simp [a1]
+              | n + 2 =>
+                have hgt : a.natDegree < n + 2 := by omega
+                simp [Polynomial.coeff_eq_zero_of_natDegree_lt hgt]
+            have hc1 : a1 ≠ 0 := by
+              change a.coeff 1 ≠ 0
+              rw [← ha1]; exact Polynomial.leadingCoeff_ne_zero.mpr ha0
+            refine ⟨-a0 / a1, ?_⟩
+            rw [ha_eq]
+            simp only [Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_X]
+            field_simp [hc1]; ring
+          obtain ⟨q, hq⟩ := hr
+          have hPq : P.eval q = 0 := by rw [hab, Polynomial.eval_mul, hq, zero_mul]
+          exact hnoroot q hPq
+    have hPZ : ∃ PZ : Polynomial ℤ, PZ.map (algebraMap ℤ ℚ) = P := by
+      obtain ⟨pZ, hpZ_monic, hpZ_eval⟩ := hx
+      have hmin : minpoly ℚ x = P :=
+        (minpoly.eq_of_irreducible_of_monic hP_irr hP_eval hP_monic).symm
+      have hP_dvd : P ∣ pZ.map (algebraMap ℤ ℚ) := by
+        rw [← hmin]
+        exact minpoly.dvd ℚ x (by rw [Polynomial.aeval_map_algebraMap]; exact hpZ_eval)
+      have : Fact (Irreducible P) := ⟨hP_irr⟩
+      let r : AdjoinRoot P := AdjoinRoot.root P
+      have hrP : Polynomial.aeval r P = 0 := by
+        dsimp only [r]; rw [Polynomial.aeval_def]; exact AdjoinRoot.eval₂_root P
+      have hr_int : IsIntegral ℤ r := by
+        refine ⟨pZ, hpZ_monic, ?_⟩
+        obtain ⟨Q, hQ⟩ := hP_dvd
+        have h1 : Polynomial.aeval r (pZ.map (algebraMap ℤ ℚ)) = 0 := by
+          rw [hQ, map_mul, hrP, zero_mul]
+        rw [Polynomial.aeval_def, Polynomial.eval₂_map] at h1
+        have hcomp : (algebraMap ℚ (AdjoinRoot P)).comp (algebraMap ℤ ℚ) =
+            algebraMap ℤ (AdjoinRoot P) := RingHom.ext_int _ _
+        rwa [hcomp] at h1
+      have hmin_r : minpoly ℚ r = P :=
+        (minpoly.eq_of_irreducible_of_monic hP_irr hrP hP_monic).symm
+      have hminZ := minpoly.isIntegrallyClosed_eq_field_fractions' (R := ℤ) (K := ℚ) hr_int
+      exact ⟨minpoly ℤ r, by rw [← hminZ, hmin_r]⟩
+    obtain ⟨PZ, hPZ⟩ := hPZ
+    have ht : PZ.coeff 1 = -trd x := by
+      have h1 := congrArg (fun f : Polynomial ℚ => f.coeff 1) hPZ
+      simp only [Polynomial.coeff_map, eq_intCast] at h1
+      have hP1 : P.coeff 1 = -trd x := by
+        dsimp only [P]
+        simp [Polynomial.coeff_X_pow]
+      linarith
+    have hn : PZ.coeff 0 = nrd x := by
+      have h0 := congrArg (fun f : Polynomial ℚ => f.coeff 0) hPZ
+      simp only [Polynomial.coeff_map, eq_intCast] at h0
+      have hP0 : P.coeff 0 = nrd x := by
+        dsimp only [P]
+        simp [Polynomial.coeff_X_pow]
+      linarith
+    exact ⟨⟨-(PZ.coeff 1), by push_cast; linarith⟩, ⟨PZ.coeff 0, by linarith⟩⟩
 
-private def standardOrder : Subalgebra ℤ D := quatAlgHom.range
+/-! ### Section 3: Explicit maximal order `O` of reduced discriminant `13` -/
 
-private def iD : D := ⟨0,1,0,0⟩
-private def jD : D := ⟨0,0,1,0⟩
-private def kD : D := ⟨0,0,0,1⟩
+private def e0 : B := ⟨1, 0, 0, 0⟩
+private def e1 : B := ⟨1 / 2, 1 / 2, 0, 0⟩
+private def e2 : B := ⟨0, 0, 1 / 2, 1 / 2⟩
+private def e3 : B := ⟨0, 1 / 7, 0, 1 / 7⟩
 
-private lemma i_mem : iD ∈ standardOrder := ⟨⟨0,1,0,0⟩, rfl⟩
-private lemma j_mem : jD ∈ standardOrder := ⟨⟨0,0,1,0⟩, rfl⟩
-private lemma k_mem : kD ∈ standardOrder := ⟨⟨0,0,0,1⟩, rfl⟩
+private def mkO (c0 c1 c2 c3 : ℤ) : B :=
+  (c0 : ℚ) • e0 + (c1 : ℚ) • e1 + (c2 : ℚ) • e2 + (c3 : ℚ) • e3
 
-private lemma span_standard : Submodule.span ℚ (standardOrder : Set D) = ⊤ := by
-  rw [eq_top_iff]
-  intro x _
-  have h1 : (1 : D) ∈ Submodule.span ℚ (standardOrder : Set D) :=
-    Submodule.subset_span standardOrder.one_mem
-  have hi := Submodule.subset_span (R := ℚ) i_mem
-  have hj := Submodule.subset_span (R := ℚ) j_mem
-  have hk := Submodule.subset_span (R := ℚ) k_mem
-  have decomp : x = x.re • (1 : D) + x.imI • iD + x.imJ • jD + x.imK • kD := by
-    ext <;> simp [iD,jD,kD]
-  rw [decomp]
-  exact Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _
-    (Submodule.smul_mem _ _ h1) (Submodule.smul_mem _ _ hi))
-    (Submodule.smul_mem _ _ hj)) (Submodule.smul_mem _ _ hk)
+private lemma mkO_coords (c0 c1 c2 c3 : ℤ) :
+    mkO c0 c1 c2 c3 =
+      ⟨(c0 : ℚ) + (c1 : ℚ) / 2, (c1 : ℚ) / 2 + (c3 : ℚ) / 7,
+       (c2 : ℚ) / 2, (c2 : ℚ) / 2 + (c3 : ℚ) / 7⟩ := by
+  ext <;> simp [mkO, e0, e1, e2, e3] <;> ring
 
-private lemma finite_standard : Module.Finite ℤ standardOrder :=
-  Module.Finite.of_surjective quatAlgHom.rangeRestrict.toLinearMap quatAlgHom.rangeRestrict_surjective
+private lemma mkO_inj {c0 c1 c2 c3 d0 d1 d2 d3 : ℤ}
+    (h : mkO c0 c1 c2 c3 = mkO d0 d1 d2 d3) :
+    c0 = d0 ∧ c1 = d1 ∧ c2 = d2 ∧ c3 = d3 := by
+  rw [mkO_coords, mkO_coords] at h
+  have hre := congrArg QuaternionAlgebra.re h
+  have hi := congrArg QuaternionAlgebra.imI h
+  have hj := congrArg QuaternionAlgebra.imJ h
+  have hk := congrArg QuaternionAlgebra.imK h
+  dsimp only at hre hi hj hk
+  have hc2 : (c2 : ℚ) = (d2 : ℚ) := by linarith
+  have hc3 : (c3 : ℚ) = (d3 : ℚ) := by linarith
+  have hc1 : (c1 : ℚ) = (d1 : ℚ) := by linarith
+  have hc0 : (c0 : ℚ) = (d0 : ℚ) := by linarith
+  exact ⟨by exact_mod_cast hc0, by exact_mod_cast hc1, by exact_mod_cast hc2, by exact_mod_cast hc3⟩
 
-private def scaled (x : D) : D := 52 • x
+private lemma mkO_add (c0 c1 c2 c3 d0 d1 d2 d3 : ℤ) :
+    mkO c0 c1 c2 c3 + mkO d0 d1 d2 d3 = mkO (c0 + d0) (c1 + d1) (c2 + d2) (c3 + d3) := by
+  rw [mkO_coords, mkO_coords, mkO_coords]
+  ext <;> simp <;> ring
 
-private lemma scaled_mem (O : Subalgebra ℤ D) [Module.Finite ℤ O]
-    (hO : standardOrder ≤ O) {x : D} (hx : x ∈ O)
-    (ht : ∀ u : O, ∃ t : ℤ, (t : ℚ) = 2*(u : D).re) :
-    scaled x ∈ standardOrder := by
-  obtain ⟨a, ha⟩ := ht ⟨x,hx⟩
-  obtain ⟨b, hb⟩ := ht ⟨x * iD,O.mul_mem hx (hO i_mem)⟩
-  obtain ⟨c, hc⟩ := ht ⟨x * jD,O.mul_mem hx (hO j_mem)⟩
-  obtain ⟨d, hd⟩ := ht ⟨x * kD,O.mul_mem hx (hO k_mem)⟩
-  simp [iD, QuaternionAlgebra.re_mul] at hb
-  simp [jD, QuaternionAlgebra.re_mul] at hc
-  simp [kD, QuaternionAlgebra.re_mul] at hd
-  refine ⟨⟨26*a,-13*b,-2*c,-d⟩, ?_⟩
-  change castQuat _ = scaled x
-  rw [show scaled x = (52 : ℚ) • x from (Nat.cast_smul_eq_nsmul ℚ 52 x).symm]
-  ext <;> simp [castQuat, smul_eq_mul] <;> push_cast <;> linarith
+private lemma mkO_neg (c0 c1 c2 c3 : ℤ) :
+    -mkO c0 c1 c2 c3 = mkO (-c0) (-c1) (-c2) (-c3) := by
+  rw [mkO_coords, mkO_coords]
+  ext <;> simp <;> ring
 
-private def scaleLinear : D →ₗ[ℤ] D := 52 • LinearMap.id
+private lemma mkO_mul (c0 c1 c2 c3 d0 d1 d2 d3 : ℤ) :
+    mkO c0 c1 c2 c3 * mkO d0 d1 d2 d3 =
+      mkO (c0 * d0 - 2 * c1 * d1 + 2 * c1 * d2 - 2 * c2 * d1 - 26 * c2 * d2 - 8 * c2 * d3 - c3 * d1 - 5 * c3 * d2 - 2 * c3 * d3)
+          (c0 * d1 + c1 * d0 + c1 * d1 - 4 * c1 * d2 - c1 * d3 + 4 * c2 * d1 + 3 * c2 * d3 + c3 * d1 - 3 * c3 * d2)
+          (c0 * d2 - 3 * c1 * d2 - c1 * d3 + c2 * d0 + 4 * c2 * d1 + c2 * d3 + c3 * d1 - c3 * d2)
+          (c0 * d3 + 14 * c1 * d2 + 4 * c1 * d3 - 14 * c2 * d1 - 4 * c2 * d3 + c3 * d0 - 3 * c3 * d1 + 4 * c3 * d2) := by
+  rw [mkO_coords, mkO_coords, mkO_coords]
+  ext <;> simp only [QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+    QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul] <;> push_cast <;> ring
 
-private lemma scaled_eq_scaleLinear (x : D) : scaled x = scaleLinear x := by
-  simp [scaled, scaleLinear]
+private def Ocarrier : Set B := {x | ∃ c0 c1 c2 c3 : ℤ, x = mkO c0 c1 c2 c3}
 
-private lemma scaleLinear_inj : Function.Injective scaleLinear := by
-  intro x y h
-  have hxy : ((52 : ℕ) : ℚ) • x = ((52 : ℕ) : ℚ) • y := by
-    change (52 : ℕ) • x = (52 : ℕ) • y at h
-    simpa only [← Nat.cast_smul_eq_nsmul ℚ] using h
-  exact smul_right_injective _ (by norm_num : ((52 : ℕ) : ℚ) ≠ 0) hxy
+private def maxOrder : Subalgebra ℤ B where
+  carrier := Ocarrier
+  mul_mem' := by
+    rintro _ _ ⟨c0, c1, c2, c3, rfl⟩ ⟨d0, d1, d2, d3, rfl⟩
+    exact ⟨_, _, _, _, mkO_mul c0 c1 c2 c3 d0 d1 d2 d3⟩
+  one_mem' := ⟨1, 0, 0, 0, by rw [mkO_coords]; ext <;> simp⟩
+  add_mem' := by
+    rintro _ _ ⟨c0, c1, c2, c3, rfl⟩ ⟨d0, d1, d2, d3, rfl⟩
+    exact ⟨_, _, _, _, mkO_add c0 c1 c2 c3 d0 d1 d2 d3⟩
+  zero_mem' := ⟨0, 0, 0, 0, by rw [mkO_coords]; ext <;> simp⟩
+  algebraMap_mem' := fun z => ⟨z, 0, 0, 0, by
+    rw [mkO_coords]
+    ext <;> simp [algebraMap_int_eq]⟩
 
-private def scaledOrder (O : Subalgebra ℤ D) : Submodule ℤ standardOrder :=
-  (O.toSubmodule.map scaleLinear).comap (Submodule.subtype standardOrder.toSubmodule)
+private lemma maxOrder_full : IsFullOrder maxOrder := by
+  constructor
+  · -- Module.Finite ℤ maxOrder: generated by 4 elements e0, e1, e2, e3
+    let g0 : maxOrder := ⟨e0, ⟨1, 0, 0, 0, by simp [mkO]⟩⟩
+    let g1 : maxOrder := ⟨e1, ⟨0, 1, 0, 0, by simp [mkO]⟩⟩
+    let g2 : maxOrder := ⟨e2, ⟨0, 0, 1, 0, by simp [mkO]⟩⟩
+    let g3 : maxOrder := ⟨e3, ⟨0, 0, 0, 1, by simp [mkO]⟩⟩
+    refine Module.Finite.of_surjective
+      ({ toFun := fun v : Fin 4 → ℤ =>
+          v 0 • g0 + v 1 • g1 + v 2 • g2 + v 3 • g3
+         map_add' := fun u v => by
+           simp only [Pi.add_apply, add_smul]
+           abel
+         map_smul' := fun r v => by
+           simp only [RingHom.id_apply, Pi.smul_apply, smul_eq_mul, smul_add, mul_smul] } :
+        (Fin 4 → ℤ) →ₗ[ℤ] maxOrder) ?_
+    rintro ⟨x, c0, c1, c2, c3, rfl⟩
+    refine ⟨![c0, c1, c2, c3], ?_⟩
+    apply Subtype.ext
+    change c0 • e0 + c1 • e1 + c2 • e2 + c3 • e3 = mkO c0 c1 c2 c3
+    simp only [mkO, Int.cast_smul_eq_zsmul]
+  · -- Submodule.span ℚ (maxOrder : Set B) = ⊤
+    rw [eq_top_iff]
+    intro x _
+    have he0 : e0 ∈ Submodule.span ℚ (maxOrder : Set B) :=
+      Submodule.subset_span ⟨1, 0, 0, 0, by simp [mkO]⟩
+    have he1 : e1 ∈ Submodule.span ℚ (maxOrder : Set B) :=
+      Submodule.subset_span ⟨0, 1, 0, 0, by simp [mkO]⟩
+    have he2 : e2 ∈ Submodule.span ℚ (maxOrder : Set B) :=
+      Submodule.subset_span ⟨0, 0, 1, 0, by simp [mkO]⟩
+    have he3 : e3 ∈ Submodule.span ℚ (maxOrder : Set B) :=
+      Submodule.subset_span ⟨0, 0, 0, 1, by simp [mkO]⟩
+    have hx_eq : x = (x.re - x.imI + x.imK - x.imJ) • e0 +
+        (2 * x.imI - 2 * x.imK + 2 * x.imJ) • e1 +
+        (2 * x.imJ) • e2 + (7 * x.imK - 7 * x.imJ) • e3 := by
+      ext <;> simp [e0, e1, e2, e3] <;> ring
+    rw [hx_eq]
+    exact Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _
+      (Submodule.smul_mem _ _ he0) (Submodule.smul_mem _ _ he1))
+      (Submodule.smul_mem _ _ he2)) (Submodule.smul_mem _ _ he3)
 
-private lemma scaledOrder_mono {O O' : Subalgebra ℤ D} (h : O ≤ O') :
-    scaledOrder O ≤ scaledOrder O' := by
-  apply Submodule.comap_mono
-  apply Submodule.map_mono
-  exact h
+private lemma nrd_mkO (c0 c1 c2 c3 : ℤ) :
+    nrd (mkO c0 c1 c2 c3) =
+      ((c0 ^ 2 + c0 * c1 + 2 * c1 ^ 2 + c1 * c3 + 26 * c2 ^ 2 + 13 * c2 * c3 + 2 * c3 ^ 2 : ℤ) : ℚ) := by
+  rw [mkO_coords]
+  unfold nrd
+  push_cast
+  ring
 
-private lemma scaledOrder_reflect {O O' : Subalgebra ℤ D} [Module.Finite ℤ O]
-    (hO : standardOrder ≤ O)
-    (ht : ∀ u : O, ∃ t : ℤ, (t : ℚ) = 2*(u : D).re)
-    (h : scaledOrder O ≤ scaledOrder O') : O ≤ O' := by
-  intro x hx
-  let a : standardOrder := ⟨scaled x, scaled_mem O hO hx ht⟩
-  have ha : a ∈ scaledOrder O := by
-    change ∃ y ∈ O, scaleLinear y = scaled x
-    exact ⟨x, hx, (scaled_eq_scaleLinear x).symm⟩
-  have h' := h ha
-  change ∃ y ∈ O', scaleLinear y = scaled x at h'
-  obtain ⟨y, hy, he⟩ := h'
-  rw [scaled_eq_scaleLinear] at he
-  exact scaleLinear_inj he ▸ hy
+private lemma quad_sum_sq (c0 c1 c2 c3 : ℤ) :
+    28 * (c0 ^ 2 + c0 * c1 + 2 * c1 ^ 2 + c1 * c3 + 26 * c2 ^ 2 + 13 * c2 * c3 + 2 * c3 ^ 2) =
+      7 * (2 * c0 + c1) ^ 2 + (7 * c1 + 2 * c3) ^ 2 + 13 * (2 * c3 + 7 * c2) ^ 2 + 91 * c2 ^ 2 := by
+  ring
 
-lemma maximal_overorder
-    (ht : ∀ O : Subalgebra ℤ D, Module.Finite ℤ O → ∀ u : O, ∃ t : ℤ, (t : ℚ) = 2*(u : D).re) :
-    ∃ O : Subalgebra ℤ D, standardOrder ≤ O ∧ Module.Finite ℤ O ∧
-      ∀ O' : Subalgebra ℤ D, Module.Finite ℤ O' → O ≤ O' → O' = O := by
-  letI := finite_standard
-  let candidates : Set (Submodule ℤ standardOrder) :=
-    {P | ∃ O : Subalgebra ℤ D, standardOrder ≤ O ∧ Module.Finite ℤ O ∧ P = scaledOrder O}
-  have H : candidates.Nonempty := ⟨scaledOrder standardOrder, standardOrder, le_rfl, finite_standard, rfl⟩
-  have wf : WellFounded (fun x y : Submodule ℤ standardOrder => y < x) := IsWellFounded.wf
-  obtain ⟨P, hP, hpmax⟩ := wf.has_min candidates H
-  obtain ⟨O, hO, hfin, rfl⟩ := hP
-  refine ⟨O,hO,hfin, ?_⟩
-  intro O' hfin' hOO'
-  letI := hfin'
-  have hM : scaledOrder O' ≤ scaledOrder O := by
-    have h': scaledOrder O' ∈ candidates := ⟨O', hO.trans hOO', hfin', rfl⟩
-    by_contra hnot
-    exact hpmax _ h' (lt_of_le_not_ge (scaledOrder_mono hOO') hnot)
-  exact le_antisymm (scaledOrder_reflect (hO.trans hOO') (ht O' hfin') hM) hOO'
+private lemma dvd13_of_seven_sq_add_sq {X Y : ℤ} (h : 13 ∣ 7 * X ^ 2 + Y ^ 2) :
+    13 ∣ X ∧ 13 ∣ Y := by
+  have hmod : ∀ a b : ZMod 13, (7 : ZMod 13) * a ^ 2 + b ^ 2 = 0 → a = 0 ∧ b = 0 := by decide
+  have hZ : (7 : ZMod 13) * (X : ZMod 13) ^ 2 + (Y : ZMod 13) ^ 2 = 0 := by
+    have h0 : ((7 * X ^ 2 + Y ^ 2 : ℤ) : ZMod 13) = 0 :=
+      (ZMod.intCast_zmod_eq_zero_iff_dvd _ 13).mpr h
+    simpa using h0
+  obtain ⟨hX, hY⟩ := hmod (X : ZMod 13) (Y : ZMod 13) hZ
+  exact ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd X 13).mp hX,
+    (ZMod.intCast_zmod_eq_zero_iff_dvd Y 13).mp hY⟩
 
-private instance : IsSimpleRing D :=
-  .of_eq_bot_or_eq_top <| fun I ↦ by
-    rw [or_iff_not_imp_left, ← I.one_mem_iff]
-    intro H
-    obtain ⟨x, hx1, hx2 : x ≠ 0⟩ := SetLike.exists_of_lt (bot_lt_iff_ne_bot.mpr H : ⊥ < I)
-    simpa [inv_mul_cancel₀ hx2] using I.mul_mem_left x⁻¹ _ hx1
+private lemma maxOrder_isMax : IsMaxOrder maxOrder := by
+  refine ⟨maxOrder_full, fun O' hO'_full hle => ?_⟩
+  apply le_antisymm _ hle
+  intro x hxO'
+  have : Module.Finite ℤ O' := hO'_full.1
+  have hint_all : ∀ y : B, y ∈ O' → (∃ t : ℤ, trd y = t) ∧ (∃ n : ℤ, nrd y = n) := by
+    intro y hy
+    have hy_int : IsIntegral ℤ (⟨y, hy⟩ : O') := Algebra.IsIntegral.isIntegral _
+    have hyB : IsIntegral ℤ y := by
+      obtain ⟨p, hp_monic, hp_eval⟩ := hy_int
+      refine ⟨p, hp_monic, ?_⟩
+      have hval := congrArg Subtype.val hp_eval
+      simpa [Polynomial.aeval_def, Polynomial.eval₂_eq_sum_range] using hval
+    exact trd_nrd_isInt_of_integral hyB
+  -- Get integer traces t_s = trd (x * e_s)
+  have he0' : e0 ∈ O' := hle ⟨1, 0, 0, 0, by simp [mkO]⟩
+  have he1' : e1 ∈ O' := hle ⟨0, 1, 0, 0, by simp [mkO]⟩
+  have he2' : e2 ∈ O' := hle ⟨0, 0, 1, 0, by simp [mkO]⟩
+  have he3' : e3 ∈ O' := hle ⟨0, 0, 0, 1, by simp [mkO]⟩
+  obtain ⟨t0, ht0⟩ := (hint_all (x * e0) (O'.mul_mem hxO' he0')).1
+  obtain ⟨t1, ht1⟩ := (hint_all (x * e1) (O'.mul_mem hxO' he1')).1
+  obtain ⟨t2, ht2⟩ := (hint_all (x * e2) (O'.mul_mem hxO' he2')).1
+  obtain ⟨t3, ht3⟩ := (hint_all (x * e3) (O'.mul_mem hxO' he3')).1
+  obtain ⟨nx, hnx⟩ := (hint_all x hxO').2
+  -- Compute 13 * x in terms of e0, e1, e2, e3 using 13 * G⁻¹
+  let c0 : ℤ := 5 * t0 + 3 * t1 + t2 - 4 * t3
+  let c1 : ℤ := 3 * t0 - 6 * t1 - 2 * t2 + 8 * t3
+  let c2 : ℤ := t0 - 2 * t1 - 2 * t2 + 7 * t3
+  let c3 : ℤ := -4 * t0 + 8 * t1 + 7 * t2 - 28 * t3
+  have h13x : (13 : ℚ) • x = mkO c0 c1 c2 c3 := by
+    have ht0' : (t0 : ℚ) = 2 * x.re := by
+      rw [← ht0]; simp [trd, e0]
+    have ht1' : (t1 : ℚ) = x.re - 7 * x.imI := by
+      rw [← ht1]; simp [trd, e1]; ring
+    have ht2' : (t2 : ℚ) = -13 * x.imJ - 91 * x.imK := by
+      rw [← ht2]; simp [trd, e2]; ring
+    have ht3' : (t3 : ℚ) = -2 * x.imI - 26 * x.imK := by
+      rw [← ht3]; simp [trd, e3]; ring
+    rw [mkO_coords]
+    ext <;> simp only [c0, c1, c2, c3, QuaternionAlgebra.re_smul, QuaternionAlgebra.imI_smul,
+      QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul, smul_eq_mul] <;>
+      push_cast <;> rw [ht0', ht1', ht2', ht3'] <;> ring
+  have hQ169 : 169 ∣ c0 ^ 2 + c0 * c1 + 2 * c1 ^ 2 + c1 * c3 + 26 * c2 ^ 2 + 13 * c2 * c3 + 2 * c3 ^ 2 := by
+    have hn13 : nrd ((13 : ℚ) • x) = 169 * nrd x := by
+      unfold nrd
+      simp only [QuaternionAlgebra.re_smul, QuaternionAlgebra.imI_smul,
+        QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul, smul_eq_mul]
+      ring
+    rw [h13x, nrd_mkO, hnx] at hn13
+    have hZ : (c0 ^ 2 + c0 * c1 + 2 * c1 ^ 2 + c1 * c3 + 26 * c2 ^ 2 + 13 * c2 * c3 + 2 * c3 ^ 2 : ℤ) =
+        169 * nx := by exact_mod_cast hn13
+    exact ⟨nx, hZ⟩
+  have h28 : 169 ∣ 7 * (2 * c0 + c1) ^ 2 + (7 * c1 + 2 * c3) ^ 2 +
+      13 * (2 * c3 + 7 * c2) ^ 2 + 91 * c2 ^ 2 := by
+    rw [← quad_sum_sq]
+    exact dvd_mul_of_dvd_right hQ169 28
+  have hmod13_1 : 13 ∣ 7 * (2 * c0 + c1) ^ 2 + (7 * c1 + 2 * c3) ^ 2 := by
+    obtain ⟨k, hk⟩ := h28
+    exact ⟨13 * k - (2 * c3 + 7 * c2) ^ 2 - 7 * c2 ^ 2, by linarith⟩
+  obtain ⟨hdX, hdY⟩ := dvd13_of_seven_sq_add_sq hmod13_1
+  obtain ⟨u, hu⟩ := hdX
+  obtain ⟨v, hv⟩ := hdY
+  have hmod13_2 : 13 ∣ 7 * c2 ^ 2 + (2 * c3 + 7 * c2) ^ 2 := by
+    obtain ⟨k, hk⟩ := h28
+    rw [hu, hv] at hk
+    exact ⟨k - 7 * u ^ 2 - v ^ 2, by linarith⟩
+  obtain ⟨hdC2, hdW⟩ := dvd13_of_seven_sq_add_sq hmod13_2
+  obtain ⟨q2, hq2⟩ := hdC2
+  have hdC3 : 13 ∣ c3 := by
+    obtain ⟨w, hw⟩ := hdW
+    have h2c3 : 13 ∣ 2 * c3 := ⟨w - 7 * q2, by linarith⟩
+    omega
+  obtain ⟨q3, hq3⟩ := hdC3
+  have hdC1 : 13 ∣ c1 := by
+    have h7c1 : 13 ∣ 7 * c1 := ⟨v - 2 * q3, by linarith⟩
+    omega
+  obtain ⟨q1, hq1⟩ := hdC1
+  have hdC0 : 13 ∣ c0 := by
+    have h2c0 : 13 ∣ 2 * c0 := ⟨u - q1, by linarith⟩
+    omega
+  obtain ⟨q0, hq0⟩ := hdC0
+  refine ⟨q0, q1, q2, q3, ?_⟩
+  have hx13 : (13 : ℚ) • x = (13 : ℚ) • mkO q0 q1 q2 q3 := by
+    rw [h13x, hq0, hq1, hq2, hq3, mkO_coords, mkO_coords]
+    ext <;> simp only [QuaternionAlgebra.re_smul, QuaternionAlgebra.imI_smul,
+      QuaternionAlgebra.imJ_smul, QuaternionAlgebra.imK_smul, smul_eq_mul] <;> push_cast <;> ring
+  have h13ne : (13 : ℚ) ≠ 0 := by norm_num
+  exact smul_right_injective B h13ne hx13
 
+/-! ### Section 4: Every unit of `maxOrder` is `±1` -/
 
+private lemma maxOrder_unit_eq_pm_one (u : maxOrderˣ) :
+    (u : maxOrder) = 1 ∨ (u : maxOrder) = -1 := by
+  obtain ⟨c0, c1, c2, c3, hu⟩ := (u : maxOrder).2
+  obtain ⟨d0, d1, d2, d3, hinv⟩ := ((u⁻¹ : maxOrderˣ) : maxOrder).2
+  have hprod : ((u : maxOrder) : B) * (((u⁻¹ : maxOrderˣ) : maxOrder) : B) = 1 := by
+    have h1 : (u : maxOrder) * ((u⁻¹ : maxOrderˣ) : maxOrder) = 1 := u.mul_inv
+    exact congrArg Subtype.val h1
+  have hnorm1 : nrd (mkO c0 c1 c2 c3) * nrd (mkO d0 d1 d2 d3) = 1 := by
+    rw [← nrd_mul, ← hu, ← hinv, hprod]
+    simp [nrd]
+  rw [nrd_mkO, nrd_mkO] at hnorm1
+  set Q1 : ℤ := c0 ^ 2 + c0 * c1 + 2 * c1 ^ 2 + c1 * c3 + 26 * c2 ^ 2 + 13 * c2 * c3 + 2 * c3 ^ 2
+  set Q2 : ℤ := d0 ^ 2 + d0 * d1 + 2 * d1 ^ 2 + d1 * d3 + 26 * d2 ^ 2 + 13 * d2 * d3 + 2 * d3 ^ 2
+  have hQprod : Q1 * Q2 = 1 := by exact_mod_cast hnorm1
+  have hQ1_nonneg : 0 ≤ Q1 := by
+    have h := quad_sum_sq c0 c1 c2 c3
+    nlinarith [sq_nonneg (2 * c0 + c1), sq_nonneg (7 * c1 + 2 * c3),
+      sq_nonneg (2 * c3 + 7 * c2), sq_nonneg c2]
+  have hQ1_eq : Q1 = 1 := by
+    rcases Int.mul_eq_one_iff_eq_one_or_neg_one.mp hQprod with ⟨h1, _⟩ | ⟨h1, _⟩
+    · exact h1
+    · omega
+  have h28 : 7 * (2 * c0 + c1) ^ 2 + (7 * c1 + 2 * c3) ^ 2 +
+      13 * (2 * c3 + 7 * c2) ^ 2 + 91 * c2 ^ 2 = 28 := by
+    have hq := quad_sum_sq c0 c1 c2 c3
+    linarith
+  have hc2 : c2 = 0 := by nlinarith [sq_nonneg (2 * c0 + c1), sq_nonneg (7 * c1 + 2 * c3), sq_nonneg (2 * c3 + 7 * c2)]
+  subst hc2
+  have hc3 : c3 = 0 := by nlinarith [sq_nonneg (2 * c0 + c1), sq_nonneg (7 * c1 + 2 * c3)]
+  subst hc3
+  have hc1 : c1 = 0 := by nlinarith [sq_nonneg (2 * c0 + c1)]
+  subst hc1
+  have hc0 : c0 = 1 ∨ c0 = -1 := by
+    have hsq : c0 ^ 2 = 1 := by nlinarith
+    rcases sq_eq_one_iff.mp hsq with h | h <;> simp [h]
+  rcases hc0 with rfl | rfl
+  · left
+    apply Subtype.ext
+    rw [hu, mkO_coords]
+    ext <;> simp
+  · right
+    apply Subtype.ext
+    rw [hu, mkO_coords]
+    ext <;> simp
 
-open scoped Quaternion
-open QuaternionAlgebra
+/-! ### Section 5: Infinitely many split primes and explicit `SplitReduction` -/
 
+private lemma exists_split_prime (N : ℕ) :
+    ∃ (p : ℕ), p.Prime ∧ N < p ∧ 14 < p ∧ ∃ s : ZMod p, s ^ 2 = -7 := by
+  let K : ℕ := 2 * 13 * (N + 14).factorial
+  let M : ℕ := 7 * K ^ 2 + 1
+  have hM1 : 1 < M := by
+    have hKpos : 0 < K := by positivity [Nat.factorial_pos (N + 14)]
+    have hK2 : 1 ≤ K ^ 2 := by nlinarith
+    dsimp only [M]
+    omega
+  obtain ⟨p, hp_prime, hp_dvd⟩ := Nat.exists_prime_and_dvd (ne_of_gt hM1)
+  have hp_gt : N + 14 < p := by
+    by_contra hle
+    push Not at hle
+    have hp_dvd_K : p ∣ K := dvd_mul_of_dvd_right (Nat.dvd_factorial hp_prime.pos hle) (2 * 13)
+    have hp_dvd_term : p ∣ 7 * K ^ 2 := dvd_mul_of_dvd_right (dvd_pow hp_dvd_K (by norm_num)) 7
+    have hp_dvd_one : p ∣ 1 := (Nat.dvd_add_right hp_dvd_term).mp hp_dvd
+    exact hp_prime.not_dvd_one hp_dvd_one
+  refine ⟨p, hp_prime, by omega, by omega, (7 * K : ZMod p), ?_⟩
+  have hM0 : (M : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff M p).mpr hp_dvd
+  have h1 : (7 : ZMod p) * (K : ZMod p) ^ 2 + 1 = 0 := by
+    change ((7 * K ^ 2 + 1 : ℕ) : ZMod p) = 0 at hM0
+    push_cast at hM0
+    exact hM0
+  linear_combination 7 * h1
 
+private def quatToMat {p : ℕ} (s a0 a1 a2 a3 : ZMod p) : Matrix (Fin 2) (Fin 2) (ZMod p) :=
+  ![![a0 + a1 * s, -13 * (a2 + a3 * s)],
+    ![a2 - a3 * s, a0 - a1 * s]]
 
-private def form {F : Type*} [CommRing F] (s a b c d : F) : Matrix (Fin 2) (Fin 2) F :=
-  !![a+s*b, -(13: F)*(c+s*d); c-s*d, a-s*b]
+private lemma quatToMat_mul {p : ℕ} {s : ZMod p} (hs : s ^ 2 = -7)
+    (a0 a1 a2 a3 b0 b1 b2 b3 : ZMod p) :
+    quatToMat s
+        (a0 * b0 - 7 * a1 * b1 - 13 * a2 * b2 - 91 * a3 * b3)
+        (a0 * b1 + a1 * b0 + 13 * a2 * b3 - 13 * a3 * b2)
+        (a0 * b2 - 7 * a1 * b3 + a2 * b0 + 7 * a3 * b1)
+        (a0 * b3 + a1 * b2 - a2 * b1 + a3 * b0) =
+      quatToMat s a0 a1 a2 a3 * quatToMat s b0 b1 b2 b3 := by
+  ext i j
+  rw [Matrix.mul_apply, Fin.sum_univ_two]
+  fin_cases i <;> fin_cases j <;> simp [quatToMat]
+  · linear_combination (-a1 * b1 - 13 * a3 * b3) * hs
+  · linear_combination (13 * a1 * b3 - 13 * a3 * b1) * hs
+  · linear_combination (-a1 * b3 + a3 * b1) * hs
+  · linear_combination (-a1 * b1 - 13 * a3 * b3) * hs
 
-def matrixMap {F : Type*} [CommRing F] (s : F) (hs : s^2 = -2) :
-    D0 →+* Matrix (Fin 2) (Fin 2) F where
-  toFun q := form s q.re q.imI q.imJ q.imK
-  map_zero' := by ext i j; fin_cases i <;> fin_cases j <;> simp [form]
-  map_one' := by ext i j; fin_cases i <;> fin_cases j <;> simp [form]
-  map_add' a b := by
+private noncomputable def splitMat {p : ℕ} (s : ZMod p) (c0 c1 c2 c3 : ℤ) :
+    Matrix (Fin 2) (Fin 2) (ZMod p) :=
+  let i2 : ZMod p := (2 : ZMod p)⁻¹
+  let i7 : ZMod p := (7 : ZMod p)⁻¹
+  quatToMat s
+    ((c0 : ZMod p) + (c1 : ZMod p) * i2)
+    ((c1 : ZMod p) * i2 + (c3 : ZMod p) * i7)
+    ((c2 : ZMod p) * i2)
+    ((c2 : ZMod p) * i2 + (c3 : ZMod p) * i7)
+
+private lemma splitMat_one {p : ℕ} (s : ZMod p) : splitMat s 1 0 0 0 = 1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [splitMat, quatToMat]
+
+private lemma splitMat_add {p : ℕ} (s : ZMod p) (c0 c1 c2 c3 d0 d1 d2 d3 : ℤ) :
+    splitMat s (c0 + d0) (c1 + d1) (c2 + d2) (c3 + d3) =
+      splitMat s c0 c1 c2 c3 + splitMat s d0 d1 d2 d3 := by
+  ext i j
+  rw [Matrix.add_apply]
+  fin_cases i <;> fin_cases j <;> simp [splitMat, quatToMat] <;> ring
+
+private lemma zmod_ne_zero_of_lt {p k : ℕ} (hk0 : 0 < k) (hkp : k < p) : (k : ZMod p) ≠ 0 := by
+  intro h
+  have hd : p ∣ k := (ZMod.natCast_eq_zero_iff k p).mp h
+  have := Nat.le_of_dvd hk0 hd
+  omega
+
+private lemma splitMat_mul {p : ℕ} [Fact p.Prime] (hp : 14 < p) {s : ZMod p} (hs : s ^ 2 = -7)
+    (c0 c1 c2 c3 d0 d1 d2 d3 : ℤ) :
+    splitMat s
+        (c0 * d0 - 2 * c1 * d1 + 2 * c1 * d2 - 2 * c2 * d1 - 26 * c2 * d2 - 8 * c2 * d3 - c3 * d1 - 5 * c3 * d2 - 2 * c3 * d3)
+        (c0 * d1 + c1 * d0 + c1 * d1 - 4 * c1 * d2 - c1 * d3 + 4 * c2 * d1 + 3 * c2 * d3 + c3 * d1 - 3 * c3 * d2)
+        (c0 * d2 - 3 * c1 * d2 - c1 * d3 + c2 * d0 + 4 * c2 * d1 + c2 * d3 + c3 * d1 - c3 * d2)
+        (c0 * d3 + 14 * c1 * d2 + 4 * c1 * d3 - 14 * c2 * d1 - 4 * c2 * d3 + c3 * d0 - 3 * c3 * d1 + 4 * c3 * d2) =
+      splitMat s c0 c1 c2 c3 * splitMat s d0 d1 d2 d3 := by
+  have h2 : (2 : ZMod p) ≠ 0 := by simpa using zmod_ne_zero_of_lt (p := p) (k := 2) (by omega) (by omega)
+  have h7 : (7 : ZMod p) ≠ 0 := by simpa using zmod_ne_zero_of_lt (p := p) (k := 7) (by omega) (by omega)
+  unfold splitMat
+  rw [← quatToMat_mul hs]
+  have heq : ∀ (a0 a1 a2 a3 b0 b1 b2 b3 : ZMod p),
+      a0 = b0 → a1 = b1 → a2 = b2 → a3 = b3 →
+      quatToMat s a0 a1 a2 a3 = quatToMat s b0 b1 b2 b3 := by
+    rintro _ _ _ _ _ _ _ _ rfl rfl rfl rfl; rfl
+  apply heq <;> · push_cast; field_simp [h2, h7]; ring
+
+private lemma splitMat_eq_zero_iff {p : ℕ} [Fact p.Prime] (hp : 14 < p) {s : ZMod p}
+    (hs : s ^ 2 = -7) (c0 c1 c2 c3 : ℤ) :
+    splitMat s c0 c1 c2 c3 = 0 ↔
+      (p : ℤ) ∣ c0 ∧ (p : ℤ) ∣ c1 ∧ (p : ℤ) ∣ c2 ∧ (p : ℤ) ∣ c3 := by
+  have h2 : (2 : ZMod p) ≠ 0 := by simpa using zmod_ne_zero_of_lt (p := p) (k := 2) (by omega) (by omega)
+  have h7 : (7 : ZMod p) ≠ 0 := by simpa using zmod_ne_zero_of_lt (p := p) (k := 7) (by omega) (by omega)
+  have h13 : (13 : ZMod p) ≠ 0 := by simpa using zmod_ne_zero_of_lt (p := p) (k := 13) (by omega) (by omega)
+  have hs0 : s ≠ 0 := by
+    intro h0
+    rw [h0, zero_pow (by norm_num)] at hs
+    exact h7 (by linear_combination hs)
+  constructor
+  · intro h
+    have h00 := congrArg (fun M => M 0 0) h
+    have h01 := congrArg (fun M => M 0 1) h
+    have h10 := congrArg (fun M => M 1 0) h
+    have h11 := congrArg (fun M => M 1 1) h
+    simp only [splitMat, quatToMat, Matrix.cons_val_zero, Matrix.cons_val_one,
+      Matrix.zero_apply] at h00 h01 h10 h11
+    set a0 : ZMod p := (c0 : ZMod p) + (c1 : ZMod p) * (2 : ZMod p)⁻¹
+    set a1 : ZMod p := (c1 : ZMod p) * (2 : ZMod p)⁻¹ + (c3 : ZMod p) * (7 : ZMod p)⁻¹
+    set a2 : ZMod p := (c2 : ZMod p) * (2 : ZMod p)⁻¹
+    set a3 : ZMod p := (c2 : ZMod p) * (2 : ZMod p)⁻¹ + (c3 : ZMod p) * (7 : ZMod p)⁻¹
+    have ha0 : a0 = 0 := by
+      have : (2 : ZMod p) * a0 = 0 := by linear_combination h00 + h11
+      exact (mul_eq_zero.mp this).resolve_left h2
+    have ha1 : a1 = 0 := by
+      have : (2 : ZMod p) * s * a1 = 0 := by linear_combination h00 - h11
+      exact (mul_eq_zero.mp this).resolve_left (mul_ne_zero h2 hs0)
+    have hsum23 : a2 + a3 * s = 0 := by
+      have : (13 : ZMod p) * (a2 + a3 * s) = 0 := by linear_combination -h01
+      exact (mul_eq_zero.mp this).resolve_left h13
+    have ha2 : a2 = 0 := by
+      have : (2 : ZMod p) * a2 = 0 := by linear_combination hsum23 + h10
+      exact (mul_eq_zero.mp this).resolve_left h2
+    have ha3 : a3 = 0 := by
+      have : (2 : ZMod p) * s * a3 = 0 := by linear_combination hsum23 - h10
+      exact (mul_eq_zero.mp this).resolve_left (mul_ne_zero h2 hs0)
+    have hc2 : (c2 : ZMod p) = 0 := by
+      have : (c2 : ZMod p) = 2 * a2 := by dsimp only [a2]; field_simp [h2]
+      rw [this, ha2, mul_zero]
+    have hc3 : (c3 : ZMod p) = 0 := by
+      have : (c3 : ZMod p) = 7 * (a3 - a2) := by dsimp only [a2, a3]; field_simp [h7]; ring
+      rw [this, ha3, ha2, sub_self, mul_zero]
+    have hc1 : (c1 : ZMod p) = 0 := by
+      have : (c1 : ZMod p) = 2 * (a1 - (c3 : ZMod p) * (7 : ZMod p)⁻¹) := by
+        dsimp only [a1]; field_simp [h2]; ring
+      rw [this, ha1, hc3]; ring
+    have hc0 : (c0 : ZMod p) = 0 := by
+      have : (c0 : ZMod p) = a0 - (c1 : ZMod p) * (2 : ZMod p)⁻¹ := by dsimp only [a0]; ring
+      rw [this, ha0, hc1]; ring
+    exact ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd c0 p).mp hc0,
+      (ZMod.intCast_zmod_eq_zero_iff_dvd c1 p).mp hc1,
+      (ZMod.intCast_zmod_eq_zero_iff_dvd c2 p).mp hc2,
+      (ZMod.intCast_zmod_eq_zero_iff_dvd c3 p).mp hc3⟩
+  · rintro ⟨h0, h1, h2d, h3⟩
+    have hc0 : (c0 : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd c0 p).mpr h0
+    have hc1 : (c1 : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd c1 p).mpr h1
+    have hc2 : (c2 : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd c2 p).mpr h2d
+    have hc3 : (c3 : ZMod p) = 0 := (ZMod.intCast_zmod_eq_zero_iff_dvd c3 p).mpr h3
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [form] <;> ring
-  map_mul' a b := by
-    ext i j
-    fin_cases i <;> fin_cases j <;>
-      simp [form, Matrix.mul_apply, Fin.sum_univ_two, QuaternionAlgebra.re_mul,
-        QuaternionAlgebra.imI_mul, QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul]
-    · linear_combination (-((a.imI : F)*(b.imI : F) + 13*(a.imK : F)*(b.imK : F)))*hs
-    · linear_combination (13*((a.imI : F)*(b.imK : F) - (a.imK : F)*(b.imI : F)))*hs
-    · linear_combination (-((a.imI : F)*(b.imK : F) - (a.imK : F)*(b.imI : F)))*hs
-    · linear_combination (-((a.imI : F)*(b.imI : F) + 13*(a.imK : F)*(b.imK : F)))*hs
+    fin_cases i <;> fin_cases j <;> simp [splitMat, quatToMat, hc0, hc1, hc2, hc3]
 
-lemma matrixMap_surjective {p : ℕ} [Fact p.Prime] (s : ZMod p) (hs : s^2 = -2)
-    (h2 : (2 : ZMod p) ≠ 0) (h13 : (13 : ZMod p) ≠ 0) :
-    Function.Surjective (matrixMap s hs) := by
-  have hsn : s ≠ 0 := by
-    intro h
-    apply h2
-    simpa [h] using hs.symm
-  intro M
-  let a : ZMod p := (M 0 0 + M 1 1) / 2
-  let b : ZMod p := (M 0 0 - M 1 1) / (2*s)
-  let c : ZMod p := ((M 0 1) / (-13) + M 1 0) / 2
-  let d : ZMod p := ((M 0 1) / (-13) - M 1 0) / (2*s)
-  obtain ⟨a', ha'⟩ := ZMod.intCast_surjective a
-  obtain ⟨b', hb'⟩ := ZMod.intCast_surjective b
-  obtain ⟨c', hc'⟩ := ZMod.intCast_surjective c
-  obtain ⟨d', hd'⟩ := ZMod.intCast_surjective d
-  use ⟨a', b', c', d'⟩
-  change form s a' b' c' d' = M
-  rw [ha',hb',hc',hd']
+private lemma splitMat_surjective {p : ℕ} [Fact p.Prime] (hp : 14 < p) {s : ZMod p}
+    (hs : s ^ 2 = -7) (M : Matrix (Fin 2) (Fin 2) (ZMod p)) :
+    ∃ c0 c1 c2 c3 : ℤ, splitMat s c0 c1 c2 c3 = M := by
+  have h2 : (2 : ZMod p) ≠ 0 := by simpa using zmod_ne_zero_of_lt (p := p) (k := 2) (by omega) (by omega)
+  have h7 : (7 : ZMod p) ≠ 0 := by simpa using zmod_ne_zero_of_lt (p := p) (k := 7) (by omega) (by omega)
+  have h13 : (13 : ZMod p) ≠ 0 := by simpa using zmod_ne_zero_of_lt (p := p) (k := 13) (by omega) (by omega)
+  have h26 : (26 : ZMod p) ≠ 0 := by
+    rw [show (26 : ZMod p) = 2 * 13 by norm_num]
+    exact mul_ne_zero h2 h13
+  have hs0 : s ≠ 0 := by
+    intro h0
+    rw [h0, zero_pow (by norm_num)] at hs
+    exact h7 (by linear_combination hs)
+  let a0 : ZMod p := (M 0 0 + M 1 1) * (2 : ZMod p)⁻¹
+  let a1 : ZMod p := (M 0 0 - M 1 1) * (2 : ZMod p)⁻¹ * s⁻¹
+  let a2 : ZMod p := (M 1 0 - M 0 1 * (13 : ZMod p)⁻¹) * (2 : ZMod p)⁻¹
+  let a3 : ZMod p := (-M 1 0 - M 0 1 * (13 : ZMod p)⁻¹) * (2 : ZMod p)⁻¹ * s⁻¹
+  let z2 : ZMod p := 2 * a2
+  let z3 : ZMod p := 7 * (a3 - a2)
+  let z1 : ZMod p := 2 * (a1 - (a3 - a2))
+  let z0 : ZMod p := a0 - (a1 - (a3 - a2))
+  refine ⟨(z0.val : ℤ), (z1.val : ℤ), (z2.val : ℤ), (z3.val : ℤ), ?_⟩
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [form, a, b, c, d] <;> field_simp [h2, h13, hsn] <;> ring
+    simp [splitMat, quatToMat] <;>
+    · dsimp only [z0, z1, z2, z3, a0, a1, a2, a3]
+      field_simp [h2, h7, h13, h26, hs0]
+      ring
 
-lemma matrixMap_zero_coords {p : ℕ} [Fact p.Prime] (s : ZMod p) (hs : s^2 = -2)
-    (h2 : (2 : ZMod p) ≠ 0) (h13 : (13 : ZMod p) ≠ 0) {q : D0}
-    (hq : matrixMap s hs q = 0) :
-    (p : ℤ) ∣ q.re ∧ (p : ℤ) ∣ q.imI ∧ (p : ℤ) ∣ q.imJ ∧ (p : ℤ) ∣ q.imK := by
-  have hsn : s ≠ 0 := by
-    intro h
-    apply h2
-    simpa [h] using hs.symm
-  have h00 := congrFun (congrFun hq 0) 0
-  have h01 := congrFun (congrFun hq 0) 1
-  have h10 := congrFun (congrFun hq 1) 0
-  have h11 := congrFun (congrFun hq 1) 1
-  change (q.re : ZMod p) + s*q.imI = 0 at h00
-  change -(13 : ZMod p)*((q.imJ : ZMod p) + s*q.imK) = 0 at h01
-  change (q.imJ : ZMod p) - s*q.imK = 0 at h10
-  change (q.re : ZMod p) - s*q.imI = 0 at h11
-  have h01' := (mul_eq_zero.mp h01).resolve_left (neg_ne_zero.mpr h13)
-  have hA : 2 * (q.re : ZMod p) = 0 := by linear_combination h00 + h11
-  have hB : (2*s) * (q.imI : ZMod p) = 0 := by linear_combination h00 - h11
-  have hC : 2 * (q.imJ : ZMod p) = 0 := by linear_combination h01' + h10
-  have hD : (2*s) * (q.imK : ZMod p) = 0 := by linear_combination h01' - h10
-  exact ⟨(ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp ((mul_eq_zero.mp hA).resolve_left h2),
-    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp ((mul_eq_zero.mp hB).resolve_left (mul_ne_zero h2 hsn)),
-    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp ((mul_eq_zero.mp hC).resolve_left h2),
-    (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mp ((mul_eq_zero.mp hD).resolve_left (mul_ne_zero h2 hsn))⟩
+private noncomputable def coordsO (x : maxOrder) : ℤ × ℤ × ℤ × ℤ :=
+  let h := x.2
+  let c0 := Classical.choose h
+  let h1 := Classical.choose_spec h
+  let c1 := Classical.choose h1
+  let h2 := Classical.choose_spec h1
+  let c2 := Classical.choose h2
+  let h3 := Classical.choose_spec h2
+  let c3 := Classical.choose h3
+  (c0, c1, c2, c3)
 
-private lemma orderTrace (O : Subalgebra ℤ D) (hfin : Module.Finite ℤ O) (x : O) :
-    ∃ t : ℤ, (t : ℚ) = 2*(x : D).re :=
-  (qnormTrace_integral x ((isIntegral_algHom_iff O.val Subtype.val_injective).mpr
-    (IsIntegral.of_finite ℤ x))).1
+private lemma mkO_coordsO (x : maxOrder) :
+    mkO (coordsO x).1 (coordsO x).2.1 (coordsO x).2.2.1 (coordsO x).2.2.2 = x.1 := by
+  dsimp only [coordsO]
+  exact (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec (Classical.choose_spec x.2)))).symm
 
-private noncomputable def numerator (O : Subalgebra ℤ D) [Module.Finite ℤ O]
-    (hO : standardOrder ≤ O) (x : O) : D0 :=
-  Classical.choose (scaled_mem O hO x.2 (orderTrace O inferInstance))
+private lemma coordsO_eq_of_mkO {x : maxOrder} {c0 c1 c2 c3 : ℤ} (h : x.1 = mkO c0 c1 c2 c3) :
+    coordsO x = (c0, c1, c2, c3) := by
+  have heq : mkO (coordsO x).1 (coordsO x).2.1 (coordsO x).2.2.1 (coordsO x).2.2.2 =
+      mkO c0 c1 c2 c3 := (mkO_coordsO x).trans h
+  obtain ⟨h0, h1, h2, h3⟩ := mkO_inj heq
+  exact Prod.ext h0 (Prod.ext h1 (Prod.ext h2 h3))
 
-private lemma numerator_spec (O : Subalgebra ℤ D) [Module.Finite ℤ O]
-    (hO : standardOrder ≤ O) (x : O) :
-    castQuat (numerator O hO x) = scaled (x : D) :=
-  Classical.choose_spec (scaled_mem O hO x.2 (orderTrace O inferInstance))
-
-private lemma numerator_zero (O : Subalgebra ℤ D) [Module.Finite ℤ O] (hO : standardOrder ≤ O) :
-    numerator O hO 0 = 0 := by
-  apply castQuat_inj
-  rw [numerator_spec, map_zero]
-  simp [scaled]
-
-private lemma numerator_one (O : Subalgebra ℤ D) [Module.Finite ℤ O] (hO : standardOrder ≤ O) :
-    numerator O hO 1 = 52 • (1 : D0) := by
-  apply castQuat_inj
-  rw [numerator_spec, map_nsmul, map_one] <;> rfl
-
-private lemma numerator_add (O : Subalgebra ℤ D) [Module.Finite ℤ O] (hO : standardOrder ≤ O)
-    (x y : O) : numerator O hO (x+y) = numerator O hO x + numerator O hO y := by
-  apply castQuat_inj
-  simp [numerator_spec, scaled, nsmul_add]
-
-private lemma numerator_mul (O : Subalgebra ℤ D) [Module.Finite ℤ O] (hO : standardOrder ≤ O)
-    (x y : O) : numerator O hO x * numerator O hO y = 52 • numerator O hO (x*y) := by
-  apply castQuat_inj
-  rw [map_mul, map_nsmul, numerator_spec, numerator_spec, numerator_spec]
-  change (52 • (x : D)) * (52 • (y : D)) = 52 • (52 • ((x : D) * (y : D)))
-  simp only [← Nat.cast_smul_eq_nsmul ℚ]
-  rw [Algebra.smul_mul_assoc, Algebra.mul_smul_comm]
-
-private lemma numerator_standard (O : Subalgebra ℤ D) [Module.Finite ℤ O] (hO : standardOrder ≤ O)
-    (x : D0) : numerator O hO ⟨castQuat x, hO ⟨x,rfl⟩⟩ = 52 • x := by
-  apply castQuat_inj
-  rw [numerator_spec, map_nsmul] <;> rfl
-
-private noncomputable def reduction (O : Subalgebra ℤ D) [Module.Finite ℤ O] (hO : standardOrder ≤ O)
-    {p : ℕ} [Fact p.Prime] (s : ZMod p) (hs : s^2 = -2) (h52 : (52 : ZMod p) ≠ 0) :
-    O →+* Matrix (Fin 2) (Fin 2) (ZMod p) where
-  toFun x := (52 : ZMod p)⁻¹ • matrixMap s hs (numerator O hO x)
-  map_zero' := by simp [numerator_zero]
+private noncomputable def splitHom {p : ℕ} [Fact p.Prime] (hp : 14 < p) {s : ZMod p}
+    (hs : s ^ 2 = -7) : maxOrder →+* Matrix (Fin 2) (Fin 2) (ZMod p) where
+  toFun x := splitMat s (coordsO x).1 (coordsO x).2.1 (coordsO x).2.2.1 (coordsO x).2.2.2
   map_one' := by
-    rw [numerator_one, map_nsmul, map_one]
-    rw [← Nat.cast_smul_eq_nsmul (R := ZMod p)]
-    simp only [Nat.cast_ofNat, smul_smul, inv_mul_cancel₀ h52, mul_one, one_smul]
-  map_add' x y := by simp [numerator_add, smul_add]
+    have h1 : coordsO (1 : maxOrder) = (1, 0, 0, 0) :=
+      coordsO_eq_of_mkO (by rw [mkO_coords]; ext <;> simp)
+    rw [h1]
+    exact splitMat_one s
   map_mul' x y := by
-    rw [smul_mul_assoc, mul_smul_comm, ← map_mul, numerator_mul, map_nsmul]
-    rw [← Nat.cast_smul_eq_nsmul (R := ZMod p)]
-    simp only [Nat.cast_ofNat, smul_smul, inv_mul_cancel₀ h52, mul_one, one_smul]
+    obtain ⟨c0, c1, c2, c3, hx⟩ := x.2
+    obtain ⟨d0, d1, d2, d3, hy⟩ := y.2
+    have hcx : coordsO x = (c0, c1, c2, c3) := coordsO_eq_of_mkO hx
+    have hcy : coordsO y = (d0, d1, d2, d3) := coordsO_eq_of_mkO hy
+    have hcxy : coordsO (x * y) =
+        (c0 * d0 - 2 * c1 * d1 + 2 * c1 * d2 - 2 * c2 * d1 - 26 * c2 * d2 - 8 * c2 * d3 - c3 * d1 - 5 * c3 * d2 - 2 * c3 * d3,
+         c0 * d1 + c1 * d0 + c1 * d1 - 4 * c1 * d2 - c1 * d3 + 4 * c2 * d1 + 3 * c2 * d3 + c3 * d1 - 3 * c3 * d2,
+         c0 * d2 - 3 * c1 * d2 - c1 * d3 + c2 * d0 + 4 * c2 * d1 + c2 * d3 + c3 * d1 - c3 * d2,
+         c0 * d3 + 14 * c1 * d2 + 4 * c1 * d3 - 14 * c2 * d1 - 4 * c2 * d3 + c3 * d0 - 3 * c3 * d1 + 4 * c3 * d2) := by
+      refine coordsO_eq_of_mkO ?_
+      show x.1 * y.1 = _
+      rw [hx, hy, mkO_mul]
+    rw [hcx, hcy, hcxy]
+    exact splitMat_mul hp hs c0 c1 c2 c3 d0 d1 d2 d3
+  map_zero' := by
+    have h0 : coordsO (0 : maxOrder) = (0, 0, 0, 0) :=
+      coordsO_eq_of_mkO (by rw [mkO_coords]; ext <;> simp)
+    rw [h0]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [splitMat, quatToMat]
+  map_add' x y := by
+    obtain ⟨c0, c1, c2, c3, hx⟩ := x.2
+    obtain ⟨d0, d1, d2, d3, hy⟩ := y.2
+    have hcx : coordsO x = (c0, c1, c2, c3) := coordsO_eq_of_mkO hx
+    have hcy : coordsO y = (d0, d1, d2, d3) := coordsO_eq_of_mkO hy
+    have hca : coordsO (x + y) = (c0 + d0, c1 + d1, c2 + d2, c3 + d3) := by
+      refine coordsO_eq_of_mkO ?_
+      show x.1 + y.1 = _
+      rw [hx, hy, mkO_add]
+    rw [hcx, hcy, hca]
+    exact splitMat_add s c0 c1 c2 c3 d0 d1 d2 d3
 
-private lemma reduction_surj (O : Subalgebra ℤ D) [Module.Finite ℤ O] (hO : standardOrder ≤ O)
-    {p : ℕ} [Fact p.Prime] (s : ZMod p) (hs : s^2 = -2)
-    (h2 : (2 : ZMod p) ≠ 0) (h13 : (13 : ZMod p) ≠ 0) (h52 : (52 : ZMod p) ≠ 0) :
-    Function.Surjective (reduction O hO s hs h52) := by
-  intro M
-  obtain ⟨x, hx⟩ := matrixMap_surjective s hs h2 h13 M
-  refine ⟨⟨castQuat x, hO ⟨x,rfl⟩⟩, ?_⟩
-  change (52 : ZMod p)⁻¹ • matrixMap s hs (numerator O hO _) = M
-  rw [numerator_standard, map_nsmul]
-  rw [← Nat.cast_smul_eq_nsmul (R := ZMod p)]
-  simp only [Nat.cast_ofNat, smul_smul, inv_mul_cancel₀ h52, mul_one, one_smul]; exact hx
-
-private lemma reduction_split (O : Subalgebra ℤ D) [Module.Finite ℤ O] (hO : standardOrder ≤ O)
-    {p : ℕ} [Fact p.Prime] (s : ZMod p) (hs : s^2 = -2)
-    (h2 : (2 : ZMod p) ≠ 0) (h13 : (13 : ZMod p) ≠ 0) (h52 : (52 : ZMod p) ≠ 0) :
-    SplitReduction O p 2 (reduction O hO s hs h52) := by
-  refine ⟨reduction_surj O hO s hs h2 h13 h52, fun x => ?_⟩
+private lemma splitHom_isSplitReduction {p : ℕ} [Fact p.Prime] (hp : 14 < p) {s : ZMod p}
+    (hs : s ^ 2 = -7) : SplitReduction maxOrder p 2 (splitHom hp hs) := by
   constructor
-  · intro hx
-    change (52 : ZMod p)⁻¹ • matrixMap s hs (numerator O hO x) = 0 at hx
-    have hz := congrArg ((52 : ZMod p) • ·) hx
-    rw [smul_smul, mul_inv_cancel₀ h52, one_smul, smul_zero] at hz
-    obtain ⟨⟨a,ha⟩,⟨b,hb⟩,⟨c,hc⟩,⟨d,hd⟩⟩ := matrixMap_zero_coords s hs h2 h13 hz
-    let q : D0 := ⟨a,b,c,d⟩
-    have hq : numerator O hO x = (p : D0)*q := by
-      rw [← QuaternionAlgebra.coe_natCast]
-      rw [QuaternionAlgebra.coe_mul_eq_smul]
-      exact QuaternionAlgebra.ext ha hb hc hd
-    let w : O := ⟨castQuat q,hO ⟨q,rfl⟩⟩
-    have hw : (52 : ℤ) • x = (p : ℤ) • w := by
+  · intro M
+    obtain ⟨c0, c1, c2, c3, hM⟩ := splitMat_surjective hp hs M
+    let x : maxOrder := ⟨mkO c0 c1 c2 c3, ⟨c0, c1, c2, c3, rfl⟩⟩
+    refine ⟨x, ?_⟩
+    have hcx : coordsO x = (c0, c1, c2, c3) := coordsO_eq_of_mkO rfl
+    change splitMat s (coordsO x).1 (coordsO x).2.1 (coordsO x).2.2.1 (coordsO x).2.2.2 = M
+    rw [hcx, hM]
+  · intro x
+    obtain ⟨c0, c1, c2, c3, hx⟩ := x.2
+    have hcx : coordsO x = (c0, c1, c2, c3) := coordsO_eq_of_mkO hx
+    change splitMat s (coordsO x).1 (coordsO x).2.1 (coordsO x).2.2.1 (coordsO x).2.2.2 = 0 ↔ _
+    rw [hcx, splitMat_eq_zero_iff hp hs]
+    constructor
+    · rintro ⟨⟨q0, rfl⟩, ⟨q1, rfl⟩, ⟨q2, rfl⟩, ⟨q3, rfl⟩⟩
+      let y : maxOrder := ⟨mkO q0 q1 q2 q3, ⟨q0, q1, q2, q3, rfl⟩⟩
+      refine ⟨y, ?_⟩
       apply Subtype.ext
-      have hq' := congrArg castQuat hq
-      rw [numerator_spec, map_mul,map_natCast] at hq'
-      change ((52 : ℕ) : ℤ) • (x : D) = (p : ℤ) • castQuat q
-      change (52 : ℕ) • (x : D) = (p : D) * castQuat q at hq'
-      simpa only [natCast_zsmul, nsmul_eq_mul] using hq'
-    obtain ⟨r, hr⟩ := ZMod.intCast_surjective ((52 : ZMod p)⁻¹)
-    have hpmod : ((1 - r*52 : ℤ) : ZMod p) = 0 := by
-      push_cast
-      rw [hr, inv_mul_cancel₀ h52, sub_self]
-    obtain ⟨k,hk⟩ := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp hpmod
-    have hk' : (1 : ℤ) = (p : ℤ)*k + r*52 := by linarith only [hk]
-    refine ⟨k • x + r • w, ?_⟩
-    calc
-      x = (1 : ℤ) • x := (one_smul _ _).symm
-      _ = ((p : ℤ)*k + r*52) • x := congrArg (· • x) hk'
-      _ = (p : ℤ) • (k • x) + r • ((52 : ℤ) • x) := by simp only [add_smul, smul_smul]
-      _ = (p : ℤ) • (k • x + r • w) := by rw [hw, smul_add, smul_comm r (p : ℤ)]
-      _ = (p : O) * (k • x + r • w) := by rw [zsmul_eq_mul, Int.cast_natCast]
-  · rintro ⟨y, rfl⟩
-    rw [map_mul, map_natCast, ← Matrix.diagonal_natCast]
-    simp [ZMod.natCast_self]
+      show x.1 = ((p : maxOrder) : B) * y.1
+      rw [hx]
+      have hpB : ((p : maxOrder) : B) = (p : B) := map_natCast maxOrder.val p
+      rw [hpB]
+      dsimp only [y]
+      rw [mkO_coords, mkO_coords]
+      ext <;> simp only [QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+        QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+        QuaternionAlgebra.re_natCast, QuaternionAlgebra.imI_natCast,
+        QuaternionAlgebra.imJ_natCast, QuaternionAlgebra.imK_natCast] <;>
+        push_cast <;> ring
+    · rintro ⟨y, hxy⟩
+      obtain ⟨q0, q1, q2, q3, hy⟩ := y.2
+      have hval : x.1 = mkO ((p : ℤ) * q0) ((p : ℤ) * q1) ((p : ℤ) * q2) ((p : ℤ) * q3) := by
+        have h1 : x.1 = ((p : maxOrder) : B) * y.1 := congrArg Subtype.val hxy
+        have hpB : ((p : maxOrder) : B) = (p : B) := map_natCast maxOrder.val p
+        rw [h1, hpB, hy, mkO_coords, mkO_coords]
+        ext <;> simp only [QuaternionAlgebra.re_mul, QuaternionAlgebra.imI_mul,
+          QuaternionAlgebra.imJ_mul, QuaternionAlgebra.imK_mul,
+          QuaternionAlgebra.re_natCast, QuaternionAlgebra.imI_natCast,
+          QuaternionAlgebra.imJ_natCast, QuaternionAlgebra.imK_natCast] <;>
+          push_cast <;> ring
+      rw [hx] at hval
+      obtain ⟨h0, h1, h2, h3⟩ := mkO_inj hval
+      exact ⟨⟨q0, h0⟩, ⟨q1, h1⟩, ⟨q2, h2⟩, ⟨q3, h3⟩⟩
 
-theorem solution_proof : ¬ (∀ (n : ℕ), 2 ≤ n →
-    ∀ (A : Type) [Ring A] [Algebra ℚ A] [FiniteDimensional ℚ A] [IsSimpleRing A],
-    (∀ a : A, (∀ x : A, Commute a x) → ∃ q : ℚ, a = algebraMap ℚ A q) →
-    Module.finrank ℚ A = n^2 →
-    ∀ (O : Subalgebra ℤ A), IsMaxOrder O → ∃ N : ℕ,
-      ∀ (p : ℕ), p.Prime → N < p → ∀ ρ : O →+* Matrix (Fin n) (Fin n) (ZMod p),
-        SplitReduction O p n ρ →
-        ∃ u : Oˣ, ∃ i j : Fin n, j < i ∧ ρ (u : O) i j ≠ 0) := by
-  intro h
-  obtain ⟨O,hO,hfin,hmax⟩ := maximal_overorder orderTrace
-  letI := hfin
-  have hfull : IsFullOrder O := by
-    refine ⟨hfin, top_unique ?_⟩
-    rw [← span_standard]
-    exact Submodule.span_mono hO
-  have hMO : IsMaxOrder O := ⟨hfull, fun O' hOf => hmax O' hOf.1⟩
-  have hdim : Module.finrank ℚ D = 2^2 := QuaternionAlgebra.finrank_eq_four _ _ _
-  obtain ⟨N,hN⟩ := h 2 le_rfl D central_scalar hdim O hMO
-  obtain ⟨p,hp,hbig,s,hs⟩ := arbitrarily_large_split (max N 52)
-  letI : Fact p.Prime := ⟨hp⟩
-  have hpbig : 52 < p := lt_of_le_of_lt (le_max_right _ _) hbig
-  have hnz (n : ℕ) (hn : 0 < n) (hN : n ≤ 52) : (n : ZMod p) ≠ 0 := by
-    intro hz
-    have hle := Nat.le_of_dvd hn ((ZMod.natCast_eq_zero_iff _ _).mp hz)
-    omega
-  have h2 := hnz 2 (by decide) (by decide)
-  have h13 := hnz 13 (by decide) (by decide)
-  have h52 := hnz 52 (by decide) (by decide)
-  obtain ⟨u,i,j,hij,hn⟩ := hN p hp (lt_of_le_of_lt (le_max_left _ _) hbig)
-    (reduction O hO s hs h52) (reduction_split O hO s hs h2 h13 h52)
-  exact hn (unit_image_diagonal O p _ u i j (ne_of_gt hij))
+/-! ### Section 6: Disproof of `OMA.S_mo_398284.main` -/
 
-end OMA.S_mo_398284
+private lemma disproof_main : ¬ (type_of% @OMA.S_mo_398284.main) := by
+  intro hmain
+  have : FiniteDimensional ℚ B := finiteDimensional_B
+  have : IsSimpleRing B := isSimpleRing_B
+  obtain ⟨N, hN⟩ := hmain 2 le_rfl B central_B finrank_B maxOrder maxOrder_isMax
+  obtain ⟨p, hp_prime, hp_gtN, hp14, s, hs⟩ := exists_split_prime N
+  have : Fact p.Prime := ⟨hp_prime⟩
+  obtain ⟨u, i, j, hji, hne⟩ := hN p hp_prime hp_gtN (splitHom hp14 hs)
+    (splitHom_isSplitReduction hp14 hs)
+  have hij_ne : i ≠ j := ne_of_gt hji
+  rcases maxOrder_unit_eq_pm_one u with hu1 | hum1
+  · rw [hu1, map_one, Matrix.one_apply_ne hij_ne] at hne
+    exact hne rfl
+  · rw [hum1, map_neg, map_one, Matrix.neg_apply, Matrix.one_apply_ne hij_ne, neg_zero] at hne
+    exact hne rfl
 
-open OMA.S_mo_398284 in
-theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_398284.main) := by
-  exact solution_proof
+end OMA_mo_398284
+
+theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_398284.main) :=
+  OMA_mo_398284.disproof_main
+

@@ -1,173 +1,144 @@
-import Mathlib
 import OMAStatements.S_mo_239503
+import Mathlib
 
-
-
-/-!
-# MathOverflow 239503: Number of solutions to $x_1x_2=x_3x_4\bmod n$
-
-Source: https://mathoverflow.net/questions/239503
-Credit: @YevhenDiachenko0
-
-For a prime `p` the number of solutions of `x₁x₂ ≡ x₃x₄ (mod p)` in a box
-`B = I₁ × I₂ × I₃ × I₄`, `I_i = [a_i, b_i] ∩ ℕ` with `a_i < b_i`, is
-`|B|/p + O(√|B| log² p)`. The question asks whether the prime `p` can be replaced by a
-composite `n` in this formula. `main` states the formula for composite `n`: there are a constant
-`C` and a threshold `n₀` such that for every composite `n ≥ n₀` and every box the count differs
-from `|B|/n` by at most `C √|B| (log n)²`. Conventions: a point `(x₁,x₂,x₃,x₄)` is stored as
-`((x₁,x₂),(x₃,x₄))`; only boxes inside `[1,n]^4` are quantified over (`1 ≤ a_i < b_i ≤ n`), which
-only weakens the claim. The post also wishes for coprimality side conditions and asks about a
-heuristic argument; those parts are not formalized.
--/
-namespace OMA.S_mo_239503
+namespace OMA.P_mo_239503
 
 open Finset
 
-private abbrev Quad (R : Type) := (R × R) × (R × R)
+theorem divmod_inj {m i i' r r' : ℕ} (hm : 0 < m) (hr : r < m) (hr' : r' < m)
+    (h : m * i + r = m * i' + r') : i = i' ∧ r = r' := by
+  have h1 : (r + m * i) % m = (r' + m * i') % m := by rw [add_comm r, add_comm r', h]
+  rw [Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hr,
+    Nat.mod_eq_of_lt hr'] at h1
+  subst h1
+  refine ⟨?_, rfl⟩
+  have : m * i = m * i' := by omega
+  exact Nat.eq_of_mul_eq_mul_left hm this
 
-private def lhs {R : Type} [Mul R] (x : Quad R) : R := x.1.1 * x.1.2
+theorem sol_ge (m : ℕ) (hm : 1 ≤ m) :
+    m ^ 3 ≤ ((((Icc 1 (m ^ 2)) ×ˢ Icc m (m + 1)) ×ˢ (Icc 1 (m ^ 2) ×ˢ Icc m (m + 1))).filter
+      (fun x : (ℕ × ℕ) × (ℕ × ℕ) => x.1.1 * x.1.2 ≡ x.2.1 * x.2.2 [MOD m ^ 2])).card := by
+  have hc : (range m ×ˢ (range m ×ˢ range m)).card = m ^ 3 := by
+    simp [card_product]; ring
+  rw [← hc]
+  refine card_le_card_of_injOn
+    (fun p : ℕ × ℕ × ℕ => ((m * p.2.1 + p.1 + 1, m), (m * p.2.2 + p.1 + 1, m))) ?_ ?_
+  · intro p hp
+    simp only [coe_product, coe_range, Set.mem_prod, Set.mem_Iio] at hp
+    obtain ⟨hr, hi, hj⟩ := hp
+    have b1 : m * p.2.1 + p.1 + 1 ≤ m ^ 2 := by
+      have : m * p.2.1 + m ≤ m * m := by
+        rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hi
+      rw [sq]; omega
+    have b2 : m * p.2.2 + p.1 + 1 ≤ m ^ 2 := by
+      have : m * p.2.2 + m ≤ m * m := by
+        rw [← Nat.mul_succ]; exact Nat.mul_le_mul_left _ hj
+      rw [sq]; omega
+    simp only [coe_filter, Set.mem_setOf_eq, mem_product, mem_Icc]
+    refine ⟨⟨⟨⟨by omega, b1⟩, le_rfl, by omega⟩, ⟨by omega, b2⟩, le_rfl, by omega⟩, ?_⟩
+    have e1 : (m * p.2.1 + p.1 + 1) * m = (p.1 + 1) * m + m ^ 2 * p.2.1 := by ring
+    have e2 : (m * p.2.2 + p.1 + 1) * m = (p.1 + 1) * m + m ^ 2 * p.2.2 := by ring
+    unfold Nat.ModEq
+    rw [e1, e2, Nat.add_mul_mod_self_left, Nat.add_mul_mod_self_left]
+  · intro p hp q hq hpq
+    simp only [coe_product, coe_range, Set.mem_prod, Set.mem_Iio] at hp hq
+    simp only [Prod.mk.injEq] at hpq
+    obtain ⟨⟨h1, -⟩, h2, -⟩ := hpq
+    have a1 := divmod_inj (by omega) hp.1 hq.1 (by omega : m * p.2.1 + p.1 = m * q.2.1 + q.1)
+    have a2 := divmod_inj (by omega) hp.1 hq.1 (by omega : m * p.2.2 + p.1 = m * q.2.2 + q.1)
+    exact Prod.ext a1.2 (Prod.ext a1.1 a2.1)
 
-private def rhs {R : Type} [Mul R] (x : Quad R) : R := x.2.1 * x.2.2
+theorem box_card (m : ℕ) (hm : 1 ≤ m) :
+    (((Icc 1 (m ^ 2)) ×ˢ Icc m (m + 1)) ×ˢ (Icc 1 (m ^ 2) ×ˢ Icc m (m + 1))).card
+      = 4 * m ^ 4 := by
+  simp only [card_product, Nat.card_Icc]
+  have : m + 1 + 1 - m = 2 := by omega
+  rw [this, Nat.add_sub_cancel]
+  ring
 
-private abbrev Parity := {x : Quad (ZMod 2) // lhs x = rhs x}
+theorem real_step (t K : ℝ) (hK : 0 ≤ K) (ht : 128 * K + 5 ≤ t) :
+    128 * K * t ^ 10 < t ^ 12 - 4 * t ^ 8 := by
+  have h1 : 1 ≤ t := by linarith
+  have h2 : t ≤ t ^ 2 := by nlinarith
+  have h3 : 5 ≤ t ^ 2 - 128 * K := by linarith
+  have h4 : 0 < t ^ 8 := by positivity
+  have h5 : 0 < t ^ 2 * (t ^ 2 - 128 * K) - 4 := by nlinarith
+  have e : t ^ 12 - 4 * t ^ 8 - 128 * K * t ^ 10 = t ^ 8 * (t ^ 2 * (t ^ 2 - 128 * K) - 4) := by
+    ring
+  nlinarith [mul_pos h4 h5]
 
-private lemma parity_card : Fintype.card Parity = 10 := by decide
+theorem box_eq (m : ℕ) : OMA.S_mo_239503.box ![1, m, 1, m] ![m ^ 2, m + 1, m ^ 2, m + 1] =
+    ((Icc 1 (m ^ 2)) ×ˢ Icc m (m + 1)) ×ˢ (Icc 1 (m ^ 2) ×ˢ Icc m (m + 1)) := rfl
 
-private def rep {n : ℕ} (z : ZMod n) : ℕ := if z.val = 0 then n else z.val
+theorem sol_eq (m : ℕ) : OMA.S_mo_239503.sol (m ^ 2) ![1, m, 1, m] ![m ^ 2, m + 1, m ^ 2, m + 1] =
+    ((((Icc 1 (m ^ 2)) ×ˢ Icc m (m + 1)) ×ˢ (Icc 1 (m ^ 2) ×ˢ Icc m (m + 1))).filter
+      (fun x : (ℕ × ℕ) × (ℕ × ℕ) => x.1.1 * x.1.2 ≡ x.2.1 * x.2.2 [MOD m ^ 2])) := rfl
 
-private lemma cast_rep {n : ℕ} [NeZero n] (z : ZMod n) : (rep z : ZMod n) = z := by
-  by_cases h : z.val = 0
-  · rw [rep, if_pos h, ZMod.natCast_self, (ZMod.val_eq_zero z).mp h]
-  · rw [rep, if_neg h, ZMod.natCast_val, ZMod.cast_id]
+end OMA.P_mo_239503
 
-private lemma rep_mem {n : ℕ} [NeZero n] (z : ZMod n) : rep z ∈ Icc 1 n := by
-  have hz := ZMod.val_lt z
-  have hn : n ≠ 0 := NeZero.ne n
-  unfold rep
-  split <;> simp only [mem_Icc] <;> omega
-
-private lemma sol_lower (p : ℕ) (hp : p.Prime) (hp2 : 2 < p)
-    (a b : Fin 4 → ℕ) (ha : a = fun _ => 1) (hb : b = fun _ => 2 * p) :
-    10 * (p - 1)^3 ≤ (sol (2*p) a b).card := by
-  classical
-  subst a
-  subst b
-  have hcop : (2 : ℕ).Coprime p := by
-    have he := (Nat.prime_two.coprime_iff_not_dvd (n := p)).2
-    apply he
-    have hodd := hp.eq_two_or_odd.resolve_left (by omega)
-    omega
-  have : Fact p.Prime := ⟨hp⟩
-  have : NeZero (2*p) := ⟨by omega⟩
-  let crt := ZMod.chineseRemainder hcop
-  let lift (x : ZMod 2) (u : (ZMod p)ˣ) : ℕ := rep (crt.symm (x, (u : ZMod p)))
-  have hc (x : ZMod 2) (u : (ZMod p)ˣ) :
-      crt (lift x u : ZMod (2*p)) = (x, (u : ZMod p)) := by
-    unfold lift
-    rw [cast_rep, RingEquiv.apply_symm_apply]
-  have hmem (x : ZMod 2) (u : (ZMod p)ˣ) : lift x u ∈ Icc 1 (2*p) := rep_mem _
-  have hinjpair {x y : ZMod 2} {u v : (ZMod p)ˣ}
-      (h : lift x u = lift y v) : x = y ∧ u = v := by
-    have hh := congrArg (fun z : ℕ => crt (z : ZMod (2*p))) h
-    rw [hc, hc] at hh
-    exact ⟨congrArg Prod.fst hh, Units.ext (congrArg Prod.snd hh)⟩
-  let img (x : Parity × (ZMod p)ˣ × (ZMod p)ˣ × (ZMod p)ˣ) : Quad ℕ :=
-    ((lift x.1.val.1.1 x.2.1, lift x.1.val.1.2 x.2.2.1),
-      (lift x.1.val.2.1 x.2.2.2, lift x.1.val.2.2 (x.2.2.2⁻¹ * (x.2.1 * x.2.2.1))))
-  have imgmem (x) : img x ∈ sol (2*p) (fun _ => 1) (fun _ => 2*p) := by
-    apply mem_filter.mpr
-    refine ⟨?_, ?_⟩
-    · simp only [box, img, mem_product]
-      exact ⟨⟨hmem _ _, hmem _ _⟩, hmem _ _, hmem _ _⟩
-    · rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_mul, Nat.cast_mul]
-      apply crt.injective
-      simp only [img, map_mul, hc]
-      apply Prod.ext
-      · exact x.1.property
-      · simp only [Prod.snd_mul]
-        rw [← Units.val_mul, ← Units.val_mul]
-        congr 1
-        simp
-  let f (x : Parity × (ZMod p)ˣ × (ZMod p)ˣ × (ZMod p)ˣ) :
-      ↥(sol (2*p) (fun _ => 1) (fun _ => 2*p)) := ⟨img x, imgmem x⟩
-  have hf : Function.Injective f := by
-    intro x y h
-    have he : img x = img y := congrArg Subtype.val h
-    have h₁ := hinjpair (congrArg (fun z : Quad ℕ => z.1.1) he)
-    have h₂ := hinjpair (congrArg (fun z : Quad ℕ => z.1.2) he)
-    have h₃ := hinjpair (congrArg (fun z : Quad ℕ => z.2.1) he)
-    have h₄ := hinjpair (congrArg (fun z : Quad ℕ => z.2.2) he)
-    exact Prod.ext (Subtype.ext (Prod.ext (Prod.ext h₁.1 h₂.1) (Prod.ext h₃.1 h₄.1)))
-      (Prod.ext h₁.2 (Prod.ext h₂.2 h₃.2))
-  have hh := Fintype.card_le_of_injective f hf
-  simpa only [Fintype.card_prod, parity_card, ZMod.card_units, Fintype.card_coe, pow_succ,
-    pow_zero, one_mul, mul_assoc] using hh
-
-theorem solution_proof : ¬ (∃ C : ℝ, ∃ n₀ : ℕ, ∀ n : ℕ, n₀ ≤ n → 2 ≤ n → ¬ n.Prime → ∀ a b : Fin 4 → ℕ,
-    (∀ i, 1 ≤ a i ∧ a i < b i ∧ b i ≤ n) →
-    |((sol n a b).card : ℝ) - ((box a b).card : ℝ) / n|
-      ≤ C * Real.sqrt ((box a b).card : ℝ) * (Real.log n) ^ 2) := by
-  rintro ⟨C, n₀, hC⟩
-  let c : ℝ := 1 / (100*(|C|+1))
-  have hcpos : 0 < c := by
-    dsimp [c]
-    positivity
-  have ha : ∀ᶠ x : ℝ in Filter.atTop, ‖Real.log x ^ (2 : ℝ)‖ ≤ c * ‖x ^ (1 : ℝ)‖ :=
-    (isLittleO_log_rpow_rpow_atTop 2 (by norm_num : (0 : ℝ) < 1)).def hcpos
-  have hn : ∀ᶠ n : ℕ in Filter.atTop, ‖Real.log n ^ (2 : ℝ)‖ ≤ c * ‖(n : ℝ) ^ (1 : ℝ)‖ :=
-    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually ha
-  obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hn
-  obtain ⟨p, hp, hprime⟩ := Nat.exists_infinite_primes (100 + n₀ + N)
-  set n := 2*p
-  have hp100 : 100 ≤ p := by omega
-  have hp2 : 2 < p := by omega
-  have hnN : N ≤ n := by omega
-  have hnc : ¬n.Prime := Nat.not_prime_mul (by decide) (by omega)
-  let a : Fin 4 → ℕ := fun _ => 1
-  let b : Fin 4 → ℕ := fun _ => n
-  have hbox : (box a b).card = n^4 := by
-    simp [box, a, b, Nat.card_Icc, pow_succ, mul_assoc]
-  have hb := hC n (by omega) (by omega) hnc a b (by intro i; dsimp [a,b]; omega)
-  have hsol : (10 : ℝ) * ((p:ℝ)-1)^3 ≤ (sol n a b).card := by
-    have H := sol_lower p hprime hp2 a b rfl rfl
-    have hh : (1 : ℕ) ≤ p := by omega
-    exact_mod_cast H
-  have hpn : (p:ℝ) ≥ 100 := by exact_mod_cast hp100
-  have hnn : (n:ℝ) = 2*p := by simp [n]
-  have hnpos : (0:ℝ) < n := by rw [hnn]; positivity
-  have hl : (Real.log n)^2 ≤ c * n := by
-    have H := hN n hnN
-    rw [Real.rpow_one, Real.rpow_two] at H
-    simpa only [Real.norm_of_nonneg (sq_nonneg _), Real.norm_of_nonneg hnpos.le] using H
-  rw [hbox, Nat.cast_pow, show (n:ℝ)^4 / n = (n:ℝ)^3 by field_simp,
-      show Real.sqrt ((n:ℝ)^4) = (n:ℝ)^2 by rw [show (n:ℝ)^4 = ((n:ℝ)^2)^2 by ring,
-        Real.sqrt_sq (sq_nonneg _)]] at hb
-  have h₀ : (99/100*(p:ℝ)) ≤ (p:ℝ)-1 := by linarith
-  have h₁ : (0 : ℝ) ≤ 99/100 * p := by positivity
-  have hpow := pow_le_pow_left₀ h₁ h₀ 3
-  have hlower : (1/10 : ℝ) * (n:ℝ)^3 ≤ |(sol n a b).card - (n:ℝ)^3| := by
-    have hh : (0:ℝ) ≤ (p:ℝ)^3 := by positivity
-    rw [hnn]
-    exact le_trans (by nlinarith) (le_abs_self _)
-  have hcoef : |C| * c ≤ 1/100 := by
-    unfold c
-    have hden : (0:ℝ) < 100 * (|C| + 1) := by positivity
-    rw [mul_one_div, div_le_iff₀ hden]
-    ring_nf
-    linarith
-  have hu : C * (n:ℝ)^2 * (Real.log n)^2 ≤ (1/100 : ℝ) * (n:ℝ)^3 := by
-    calc
-      _ ≤ |C| * (n:ℝ)^2 * (Real.log n)^2 :=
-        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self _) (sq_nonneg _)) (sq_nonneg _)
-      _ ≤ |C| * (n:ℝ)^2 * (c * n) := mul_le_mul_of_nonneg_left hl (by positivity)
-      _ = (|C| * c) * (n:ℝ)^3 := by ring
-      _ ≤ _ := mul_le_mul_of_nonneg_right hcoef (by positivity)
-  have hfinal := hlower.trans (hb.trans hu)
-  have hp3 : (0:ℝ) < (n:ℝ)^3 := pow_pos hnpos _
-  linarith
-
-end OMA.S_mo_239503
-
-open OMA.S_mo_239503 in
+open OMA.S_mo_239503 OMA.P_mo_239503 in
 theorem OMA.disproof : ¬ (type_of% @OMA.S_mo_239503.main) := by
-  exact solution_proof
+  rintro ⟨C, n₀, h⟩
+  obtain ⟨K, hKdef⟩ : ∃ K, K = max C 0 := ⟨_, rfl⟩
+  have hK : 0 ≤ K := hKdef ▸ le_max_right _ _
+  have hCK0 : C ≤ K := hKdef ▸ le_max_left _ _
+  obtain ⟨t, htdef⟩ : ∃ t : ℕ, t = n₀ + ⌈128 * K⌉₊ + 5 := ⟨_, rfl⟩
+  have ht2 : 2 ≤ t := by omega
+  obtain ⟨m, hmdef⟩ : ∃ m : ℕ, m = t ^ 4 := ⟨_, rfl⟩
+  have htm : t ≤ m := hmdef ▸ Nat.le_self_pow (by norm_num) t
+  have hm1 : 1 ≤ m := by omega
+  have hm2 : 2 ≤ m := by omega
+  have hmm : m + 1 ≤ m ^ 2 := by nlinarith
+  have hn0 : n₀ ≤ m ^ 2 := by omega
+  have hn2 : 2 ≤ m ^ 2 := by omega
+  have hnp : ¬ (m ^ 2).Prime := by
+    rw [sq]; exact Nat.not_prime_mul (by omega) (by omega)
+  have key := h (m ^ 2) hn0 hn2 hnp ![1, m, 1, m] ![m ^ 2, m + 1, m ^ 2, m + 1] (by
+    intro i
+    fin_cases i <;> simp <;> omega)
+  have hbox : (box ![1, m, 1, m] ![m ^ 2, m + 1, m ^ 2, m + 1]).card = 4 * m ^ 4 := by
+    rw [box_eq]; exact box_card m hm1
+  have hsol : m ^ 3 ≤ (sol (m ^ 2) ![1, m, 1, m] ![m ^ 2, m + 1, m ^ 2, m + 1]).card := by
+    rw [sol_eq]; exact sol_ge m hm1
+  rw [hbox] at key
+  have hS : ((m : ℝ)) ^ 3 ≤ ((sol (m ^ 2) ![1, m, 1, m] ![m ^ 2, m + 1, m ^ 2, m + 1]).card : ℝ) := by
+    exact_mod_cast hsol
+  set S : ℝ := ((sol (m ^ 2) ![1, m, 1, m] ![m ^ 2, m + 1, m ^ 2, m + 1]).card : ℝ)
+  have tR : (m : ℝ) = (t : ℝ) ^ 4 := by rw [hmdef]; push_cast; ring
+  have tpos : (1 : ℝ) ≤ t := by exact_mod_cast (by omega : 1 ≤ t)
+  have hsq : Real.sqrt (((4 * m ^ 4 : ℕ) : ℝ)) = 2 * (t : ℝ) ^ 8 := by
+    rw [show (((4 * m ^ 4 : ℕ) : ℝ)) = (2 * (t : ℝ) ^ 8) ^ 2 by push_cast; rw [tR]; ring]
+    exact Real.sqrt_sq (by positivity)
+  have hlog : Real.log (((m ^ 2 : ℕ) : ℝ)) = 8 * Real.log t := by
+    rw [show (((m ^ 2 : ℕ) : ℝ)) = (t : ℝ) ^ 8 by push_cast; rw [tR]; ring, Real.log_pow]
+    norm_num
+  have hdiv : (((4 * m ^ 4 : ℕ) : ℝ)) / (((m ^ 2 : ℕ) : ℝ)) = 4 * (t : ℝ) ^ 8 := by
+    push_cast; rw [tR]; field_simp
+  rw [hsq, hlog, hdiv] at key
+  have hl0 : 0 ≤ Real.log t := Real.log_nonneg tpos
+  have hlt : Real.log t ≤ t := by
+    have := Real.log_le_sub_one_of_pos (by linarith : (0 : ℝ) < t); linarith
+  have hlt2 : Real.log t ^ 2 ≤ (t : ℝ) ^ 2 := by nlinarith
+  have hCK : C * (2 * (t : ℝ) ^ 8) * (8 * Real.log t) ^ 2 ≤ 128 * K * (t : ℝ) ^ 10 := by
+    have hX : 0 ≤ 2 * (t : ℝ) ^ 8 * (8 * Real.log t) ^ 2 := by positivity
+    have : C * (2 * (t : ℝ) ^ 8) * (8 * Real.log t) ^ 2
+        ≤ K * (2 * (t : ℝ) ^ 8 * (8 * Real.log t) ^ 2) := by
+      rw [mul_assoc]; exact mul_le_mul_of_nonneg_right hCK0 hX
+    have h8 : 0 ≤ (t : ℝ) ^ 8 := by positivity
+    have : K * (2 * (t : ℝ) ^ 8 * (8 * Real.log t) ^ 2) ≤ 128 * K * (t : ℝ) ^ 10 := by
+      have : (2 * (t : ℝ) ^ 8 * (8 * Real.log t) ^ 2) ≤ 128 * (t : ℝ) ^ 10 := by
+        have : (t : ℝ) ^ 10 = (t : ℝ) ^ 8 * (t : ℝ) ^ 2 := by ring
+        rw [this]; nlinarith [mul_le_mul_of_nonneg_left hlt2 h8]
+      nlinarith [mul_le_mul_of_nonneg_left this hK]
+    linarith
+  have htK : 128 * K + 5 ≤ (t : ℝ) := by
+    have : 128 * K ≤ (⌈128 * K⌉₊ : ℝ) := Nat.le_ceil _
+    have : (t : ℝ) = n₀ + ⌈128 * K⌉₊ + 5 := by rw [htdef]; push_cast; ring
+    have : (0 : ℝ) ≤ n₀ := Nat.cast_nonneg _
+    linarith
+  have hfin := real_step t K hK htK
+  have hS' : (t : ℝ) ^ 12 ≤ S := by
+    have : (m : ℝ) ^ 3 = (t : ℝ) ^ 12 := by rw [tR]; ring
+    linarith
+  have := le_abs_self (S - 4 * (t : ℝ) ^ 8)
+  linarith
