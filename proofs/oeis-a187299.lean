@@ -14,8 +14,6 @@ from the checked A187174 proof by @grp06 (https://oeis.org/A187174).
 namespace A187299Proof
 
 open OMA.S_oeis_a187299
-open Finset
-open scoped BigOperators
 
 private abbrev Word := Fin 4 × Fin 4 × Fin 4
 
@@ -66,8 +64,8 @@ private theorem span_cast (f : Fin 4 → ℤ) : (span f : ℤ) = upper f - lower
 
 private def xCoords (w : Word) (i : Fin 4) : ℤ := (offset w i).1
 private def yCoords (w : Word) (i : Fin 4) : ℤ := (offset w i).2
-private def width (w : Word) : ℕ := span (xCoords w)
-private def height (w : Word) : ℕ := span (yCoords w)
+private abbrev width (w : Word) : ℕ := span (xCoords w)
+private abbrev height (w : Word) : ℕ := span (yCoords w)
 
 private theorem translatedBounds {n : ℕ} (f : Fin 4 → ℤ)
     (t : Fin (n - span f)) (i : Fin 4) :
@@ -125,16 +123,10 @@ private theorem draw_coord {n : ℕ} (s : Placements n) (i : Fin 4) :
   apply Prod.ext
   · change ((translatedCoord (xCoords s.1.val) s.2.1 i).val : ℤ) =
       (s.2.1.val : ℤ) - lower (xCoords s.1.val) + xCoords s.1.val i
-    calc
-      _ = (s.2.1.val : ℤ) + xCoords s.1.val i - lower (xCoords s.1.val) :=
-        translatedCoord_cast (xCoords s.1.val) s.2.1 i
-      _ = _ := by ring
+    rw [translatedCoord_cast]; ring
   · change ((translatedCoord (yCoords s.1.val) s.2.2 i).val : ℤ) =
       (s.2.2.val : ℤ) - lower (yCoords s.1.val) + yCoords s.1.val i
-    calc
-      _ = (s.2.2.val : ℤ) + yCoords s.1.val i - lower (yCoords s.1.val) :=
-        translatedCoord_cast (yCoords s.1.val) s.2.2 i
-      _ = _ := by ring
+    rw [translatedCoord_cast]; ring
 
 private theorem toZ_injective {n : ℕ} : Function.Injective (@toZ n) := by
   intro q r h
@@ -198,20 +190,11 @@ private theorem tourOf_injective {n : ℕ} : Function.Injective (@tourOf n) := b
   rw [draw_coord, draw_coord] at hb
   have hs (u : Placements n) : offset u.1.val 0 = 0 := rfl
   simp only [hs, add_zero] at hb
-  clear h he h₁ h₂ h₃
   obtain ⟨w, u⟩ := s
   obtain ⟨v, z⟩ := t
-  change w = v at hw
-  subst v
-  have hx := congrArg Prod.fst hb
-  have hy := congrArg Prod.snd hb
-  change (u.1.val : ℤ) - lower (xCoords w.val) =
-    (z.1.val : ℤ) - lower (xCoords w.val) at hx
-  change (u.2.val : ℤ) - lower (yCoords w.val) =
-    (z.2.val : ℤ) - lower (yCoords w.val) at hy
-  have hu : u = z := Prod.ext (Fin.ext (by omega)) (Fin.ext (by omega))
-  subst z
-  rfl
+  obtain rfl : w = v := hw
+  simp only [shift, Prod.mk.injEq, sub_left_inj, Nat.cast_inj, Fin.val_inj] at hb
+  rw [Prod.ext hb.1 hb.2]
 
 private noncomputable def wordOf {n : ℕ} (p : Tours n) : Word :=
   (moveIndex _ (p.property.2 0 1 rfl), moveIndex _ (p.property.2 1 2 rfl),
@@ -220,17 +203,11 @@ private noncomputable def wordOf {n : ℕ} (p : Tours n) : Word :=
 private theorem wordOf_coord {n : ℕ} (p : Tours n) (i : Fin 4) :
     toZ (p.val i) = toZ (p.val 0) + offset (wordOf p) i := by
   have h₁ : toZ (p.val 1) = toZ (p.val 0) + move (wordOf p).1 := by
-    change _ = _ + move (moveIndex _ (p.property.2 0 1 rfl))
-    rw [moveIndex_spec]
-    abel
+    simp only [wordOf, moveIndex_spec]; abel
   have h₂ : toZ (p.val 2) = toZ (p.val 1) + move (wordOf p).2.1 := by
-    change _ = _ + move (moveIndex _ (p.property.2 1 2 rfl))
-    rw [moveIndex_spec]
-    abel
+    simp only [wordOf, moveIndex_spec]; abel
   have h₃ : toZ (p.val 3) = toZ (p.val 2) + move (wordOf p).2.2 := by
-    change _ = _ + move (moveIndex _ (p.property.2 2 3 rfl))
-    rw [moveIndex_spec]
-    abel
+    simp only [wordOf, moveIndex_spec]; abel
   fin_cases i
   · change toZ (p.val 0) = toZ (p.val 0) + 0
     exact (add_zero _).symm
@@ -324,10 +301,8 @@ private theorem moments :
 private theorem quadratic (n : ℕ) (hn : 5 < n) :
     (a n : ℤ) = 58 * n ^ 2 - 232 * n + 180 := by
   obtain ⟨hc, hl, hk⟩ := moments
-  have hl' : (∑ w : GoodWord, ((width w.val : ℤ) + height w.val)) = 232 := by
-    simpa only [Nat.cast_sum, Nat.cast_add, Nat.cast_ofNat] using congrArg (fun k : ℕ => (k : ℤ)) hl
-  have hk' : (∑ w : GoodWord, (width w.val : ℤ) * height w.val) = 180 := by
-    simpa only [Nat.cast_sum, Nat.cast_mul, Nat.cast_ofNat] using congrArg (fun k : ℕ => (k : ℤ)) hk
+  have hl' : (∑ w : GoodWord, ((width w.val : ℤ) + height w.val)) = 232 := by exact_mod_cast hl
+  have hk' : (∑ w : GoodWord, (width w.val : ℤ) * height w.val) = 180 := by exact_mod_cast hk
   rw [count, placementSum, Nat.cast_sum]
   calc
     _ = ∑ w : GoodWord, ((n : ℤ) ^ 2 -
@@ -343,15 +318,19 @@ private theorem quadratic (n : ℕ) (hn : 5 < n) :
         Finset.sum_const, Finset.card_univ, hc, hl', hk']
       norm_num [nsmul_eq_mul]
 
-private def initialValues : Fin 9 → ℕ := ![0, 0, 0, 54, 196, 480, 876, 1398, 2036]
+private theorem recurrence (n : ℕ) (hn : 8 < n) :
+    (a n : ℤ) = 3 * a (n - 1) - 3 * a (n - 2) + a (n - 3) := by
+  rw [quadratic n (by omega), quadratic (n - 1) (by omega),
+    quadratic (n - 2) (by omega), quadratic (n - 3) (by omega),
+    Nat.cast_sub (show 1 ≤ n by omega), Nat.cast_sub (show 2 ≤ n by omega),
+    Nat.cast_sub (show 3 ≤ n by omega)]
+  ring
 
 set_option maxRecDepth 40000 in
 set_option maxHeartbeats 24000000 in
-private theorem initialSum (n : Fin 9) : placementSum n.val = initialValues n := by
-  fin_cases n <;> decide
-
-private theorem initial (n : Fin 9) : a n.val = initialValues n :=
-  (count n.val).trans (initialSum n)
+private theorem initial : a 0 = 0 ∧ a 1 = 0 ∧ a 2 = 0 ∧ a 3 = 54 ∧ a 4 = 196 ∧ a 5 = 480 ∧
+    a 6 = 876 ∧ a 7 = 1398 ∧ a 8 = 2036 := by
+  simp only [count]; decide
 
 private theorem generatingFunction :
     PowerSeries.mk (fun n => (a n : ℤ)) * (1 - PowerSeries.X) ^ 3 =
@@ -379,39 +358,10 @@ private theorem generatingFunction :
   simp only [map_add, map_sub, PowerSeries.coeff_C_mul_X_pow]
   simp only [PowerSeries.coeff_C_mul, PowerSeries.coeff_mul_X_pow', PowerSeries.coeff_mk]
   by_cases hd : d ≤ 8
-  · have h0 : a 0 = 0 := initial 0
-    have h1 : a 1 = 0 := initial 1
-    have h2 : a 2 = 0 := initial 2
-    have h3 : a 3 = 54 := initial 3
-    have h4 : a 4 = 196 := initial 4
-    have h5 : a 5 = 480 := initial 5
-    have h6 : a 6 = 876 := initial 6
-    have h7 : a 7 = 1398 := initial 7
-    have h8 : a 8 = 2036 := initial 8
+  · obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8⟩ := initial
     interval_cases d <;> norm_num [h0, h1, h2, h3, h4, h5, h6, h7, h8]
-  · have h1 : 1 ≤ d := by omega
-    have h2 : 2 ≤ d := by omega
-    have h3 : 3 ≤ d := by omega
-    have h4 : d ≠ 4 := by omega
-    have h5 : d ≠ 5 := by omega
-    have h6 : d ≠ 6 := by omega
-    have h7 : d ≠ 7 := by omega
-    have h8 : d ≠ 8 := by omega
-    have h3ne : d ≠ 3 := by omega
-    simp only [if_pos h1, if_pos h2, if_pos h3, if_neg h3ne, if_neg h4, if_neg h5,
-      if_neg h6, if_neg h7, if_neg h8, add_zero, sub_zero]
-    rw [quadratic d (by omega), quadratic (d - 1) (by omega),
-      quadratic (d - 2) (by omega), quadratic (d - 3) (by omega),
-      Nat.cast_sub h1, Nat.cast_sub h2, Nat.cast_sub h3]
-    ring
-
-private theorem recurrence (n : ℕ) (hn : 8 < n) :
-    (a n : ℤ) = 3 * a (n - 1) - 3 * a (n - 2) + a (n - 3) := by
-  rw [quadratic n (by omega), quadratic (n - 1) (by omega),
-    quadratic (n - 2) (by omega), quadratic (n - 3) (by omega),
-    Nat.cast_sub (show 1 ≤ n by omega), Nat.cast_sub (show 2 ≤ n by omega),
-    Nat.cast_sub (show 3 ≤ n by omega)]
-  ring
+  · simp (disch := omega) only [if_pos, if_neg]
+    linarith [recurrence d (by omega)]
 
 end A187299Proof
 
