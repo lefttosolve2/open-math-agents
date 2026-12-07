@@ -1,4 +1,6 @@
 import OMAStatements.S_oeis_a232950
+open Fin
+open Real
 
 namespace OMA.S_oeis_a232950
 
@@ -49,17 +51,17 @@ lemma valid_cons {n : ℕ} (x : Fin 4 × Fin 4 × Fin 4) (g : Fin (n + 1) → Fi
         induction j using Fin.cases with
         | zero => simp at hij
         | succ j =>
-          simp only [Fin.cons_succ]
+          simp only [cons_succ]
           exact hgo i j (by simp at hij; omega)
 
 lemma a_succ (n : ℕ) : a (n + 1) = ∑ r : Fin 4 × Fin 4 × Fin 4, if r.1 = 0 then W n r else 0 := by
   unfold a W
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun f => f 0) (t := univ) (by simp)]
-  refine Finset.sum_congr rfl (fun r _ => ?_)
+  rw [card_eq_sum_card_fiberwise (f := fun f => f 0) (t := univ) (by simp)]
+  refine sum_congr rfl (fun r _ => ?_)
   split_ifs with hr
   · congr 1
     ext f
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [mem_filter, mem_univ, true_and]
     constructor
     · rintro ⟨⟨h1, h2, _⟩, h4⟩
       exact ⟨⟨h1, h2⟩, h4⟩
@@ -67,31 +69,31 @@ lemma a_succ (n : ℕ) : a (n + 1) = ∑ r : Fin 4 × Fin 4 × Fin 4, if r.1 = 0
       refine ⟨⟨h1, h2, fun i hi => ?_⟩, h4⟩
       have : i = 0 := Fin.ext hi
       rw [this, h4, hr]
-  · rw [Finset.card_eq_zero]
+  · rw [card_eq_zero]
     ext f
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
+    simp only [mem_filter, mem_univ, true_and, notMem_empty, iff_false]
     rintro ⟨⟨_, _, h3⟩, h4⟩
     exact hr (h4 ▸ h3 0 rfl)
 
 lemma W_zero (r : Fin 4 × Fin 4 × Fin 4) : W 0 r = if hrow r then 1 else 0 := by
   unfold W
   split_ifs with hr
-  · rw [Finset.card_eq_one]
+  · rw [card_eq_one]
     refine ⟨fun _ => r, ?_⟩
     ext f
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton]
+    simp only [mem_filter, mem_univ, true_and, mem_singleton]
     constructor
     · rintro ⟨_, hf⟩
       funext i
-      rw [Fin.fin_one_eq_zero i, hf]
+      rw [fin_one_eq_zero i, hf]
     · rintro rfl
       refine ⟨⟨fun _ => hr, ?_⟩, rfl⟩
       intro i j hij
       have := j.isLt
       omega
-  · rw [Finset.card_eq_zero]
+  · rw [card_eq_zero]
     ext f
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
+    simp only [mem_filter, mem_univ, true_and, notMem_empty, iff_false]
     rintro ⟨⟨h1, _⟩, h0⟩
     exact hr (h0 ▸ h1 0)
 
@@ -114,33 +116,33 @@ lemma W_succ (n : ℕ) (r : Fin 4 × Fin 4 × Fin 4) :
       (((univ : Finset (Fin (n + 1) → Fin 4 × Fin 4 × Fin 4)).filter
         (fun g => (hrow r ∧ ok r (g 0)) ∧ Valid g)).map (consEmb n r)) := by
     ext f
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_map, consEmb_apply]
+    simp only [mem_filter, mem_univ, true_and, mem_map, consEmb_apply]
     constructor
     · rintro ⟨hv, h0⟩
-      refine ⟨Fin.tail f, ?_, ?_⟩
-      · have hf : f = Fin.cons r (Fin.tail f) := by
-          rw [← h0]; exact (Fin.cons_self_tail f).symm
+      refine ⟨tail f, ?_, ?_⟩
+      · have hf : f = Fin.cons r (tail f) := by
+          rw [← h0]; exact (cons_self_tail f).symm
         rw [hf, valid_cons] at hv
         exact ⟨⟨hv.1, hv.2.1⟩, hv.2.2⟩
-      · rw [← h0]; exact Fin.cons_self_tail f
+      · rw [← h0]; exact cons_self_tail f
     · rintro ⟨g, ⟨⟨h1, h2⟩, hg⟩, rfl⟩
       exact ⟨(valid_cons r g).2 ⟨h1, h2, hg⟩, by simp⟩
   unfold W
-  rw [e, Finset.card_map]
-  rw [Finset.card_eq_sum_card_fiberwise (f := fun g => g 0) (t := univ) (by simp)]
-  refine Finset.sum_congr rfl (fun s _ => ?_)
+  rw [e, card_map]
+  rw [card_eq_sum_card_fiberwise (f := fun g => g 0) (t := univ) (by simp)]
+  refine sum_congr rfl (fun s _ => ?_)
   split_ifs with hrs
   · congr 1
     ext g
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [mem_filter, mem_univ, true_and]
     constructor
     · rintro ⟨⟨_, hg⟩, h0⟩
       exact ⟨hg, h0⟩
     · rintro ⟨hg, h0⟩
       exact ⟨⟨⟨hrs.1, h0 ▸ hrs.2⟩, hg⟩, h0⟩
-  · rw [Finset.card_eq_zero]
+  · rw [card_eq_zero]
     ext g
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
+    simp only [mem_filter, mem_univ, true_and, notMem_empty, iff_false]
     rintro ⟨⟨⟨h1, h2⟩, _⟩, h0⟩
     exact hrs ⟨h1, h0 ▸ h2⟩
 
@@ -170,15 +172,15 @@ lemma W_rec (n : ℕ) (r : Fin 4 × Fin 4 × Fin 4) : W (n + 2) r + 6 * W n r = 
     exact base r
   | succ n ih =>
     rw [W_succ (n + 2), W_succ (n + 1), W_succ n]
-    rw [Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl (fun s _ => ?_)
+    rw [mul_sum, mul_sum, ← sum_add_distrib]
+    refine sum_congr rfl (fun s _ => ?_)
     split_ifs
     · exact ih s
     · simp
 
 lemma a_rec (n : ℕ) : a (n + 3) + 6 * a (n + 1) = 15 * a (n + 2) := by
-  rw [a_succ, a_succ, a_succ, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl (fun r _ => ?_)
+  rw [a_succ, a_succ, a_succ, mul_sum, mul_sum, ← sum_add_distrib]
+  refine sum_congr rfl (fun r _ => ?_)
   split_ifs
   · exact W_rec n r
   · simp
@@ -215,38 +217,38 @@ theorem gf : PowerSeries.mk (fun n => if n = 0 then (0 : ℚ) else (a n : ℚ)) 
   · simp [a_one, a_two]
     norm_num
   · have h := a_rec n
-    have hq : ((a (n + 3) : ℕ) : ℚ) + 6 * a (n + 1) = 15 * a (n + 2) := by exact_mod_cast h
+    have hq : ((a (n + 3) : ℕ) : ℚ) + 6 * a (n + 1) = 15 * a (n + 2) := mod_cast h
     simp [hq]
     linear_combination hq
 
 /-- Barker's closed form, for n >= 1. -/
 theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
-    (2 ^ (-1 - (n : ℤ)) * ((15 - Real.sqrt 201) ^ n * (-3 + Real.sqrt 201) +
-      (3 + Real.sqrt 201) * (15 + Real.sqrt 201) ^ n)) / Real.sqrt 201 := by
-  have s2 : Real.sqrt 201 ^ 2 = 201 := Real.sq_sqrt (by norm_num)
-  have hpos : 0 < Real.sqrt 201 := Real.sqrt_pos.2 (by norm_num)
-  set G : ℕ → ℝ := fun n => (15 - Real.sqrt 201) ^ n * (-3 + Real.sqrt 201) +
-    (3 + Real.sqrt 201) * (15 + Real.sqrt 201) ^ n with hG
+    (2 ^ (-1 - (n : ℤ)) * ((15 - sqrt 201) ^ n * (-3 + sqrt 201) +
+      (3 + sqrt 201) * (15 + sqrt 201) ^ n)) / sqrt 201 := by
+  have s2 : sqrt 201 ^ 2 = 201 := sq_sqrt (by norm_num)
+  have hpos : 0 < sqrt 201 := sqrt_pos.2 (by norm_num)
+  set G : ℕ → ℝ := fun n => (15 - sqrt 201) ^ n * (-3 + sqrt 201) +
+    (3 + sqrt 201) * (15 + sqrt 201) ^ n with hG
   have Grec : ∀ n, G (n + 2) = 30 * G (n + 1) - 24 * G n := by
     intro n
     simp only [hG]
-    have h1 : (15 - Real.sqrt 201) ^ 2 = 30 * (15 - Real.sqrt 201) - 24 := by nlinarith [s2]
-    have h2 : (15 + Real.sqrt 201) ^ 2 = 30 * (15 + Real.sqrt 201) - 24 := by nlinarith [s2]
-    rw [show (15 - Real.sqrt 201) ^ (n + 2) = (15 - Real.sqrt 201) ^ n * (15 - Real.sqrt 201) ^ 2
-      by ring, show (15 + Real.sqrt 201) ^ (n + 2) = (15 + Real.sqrt 201) ^ n *
-      (15 + Real.sqrt 201) ^ 2 by ring, h1, h2]
+    have h1 : (15 - sqrt 201) ^ 2 = 30 * (15 - sqrt 201) - 24 := by nlinarith [s2]
+    have h2 : (15 + sqrt 201) ^ 2 = 30 * (15 + sqrt 201) - 24 := by nlinarith [s2]
+    rw [show (15 - sqrt 201) ^ (n + 2) = (15 - sqrt 201) ^ n * (15 - sqrt 201) ^ 2
+      by ring, show (15 + sqrt 201) ^ (n + 2) = (15 + sqrt 201) ^ n *
+      (15 + sqrt 201) ^ 2 by ring, h1, h2]
     ring
-  have G1 : G 1 = 36 * Real.sqrt 201 := by
+  have G1 : G 1 = 36 * sqrt 201 := by
     simp only [hG]
     nlinarith [s2]
-  have G0 : G 0 = 2 * Real.sqrt 201 := by
+  have G0 : G 0 = 2 * sqrt 201 := by
     simp only [hG]
     ring
-  have G2 : G 2 = 1032 * Real.sqrt 201 := by
+  have G2 : G 2 = 1032 * sqrt 201 := by
     rw [show (2 : ℕ) = 0 + 2 from rfl, Grec, G1, G0]
     ring
-  have key : ∀ k, (a (k + 1) : ℝ) * 2 ^ (k + 2) * Real.sqrt 201 = G (k + 1) ∧
-      (a (k + 2) : ℝ) * 2 ^ (k + 3) * Real.sqrt 201 = G (k + 2) := by
+  have key : ∀ k, (a (k + 1) : ℝ) * 2 ^ (k + 2) * sqrt 201 = G (k + 1) ∧
+      (a (k + 2) : ℝ) * 2 ^ (k + 3) * sqrt 201 = G (k + 2) := by
     intro k
     induction k with
     | zero =>
@@ -256,7 +258,7 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
     | succ k ih =>
       refine ⟨ih.2, ?_⟩
       have h := a_rec k
-      have hr : ((a (k + 3) : ℕ) : ℝ) + 6 * a (k + 1) = 15 * a (k + 2) := by exact_mod_cast h
+      have hr : ((a (k + 3) : ℕ) : ℝ) + 6 * a (k + 1) = 15 * a (k + 2) := mod_cast h
       rw [show k + 1 + 2 = k + 3 by omega, show k + 1 + 3 = k + 4 by omega,
         show k + 3 = (k + 1) + 2 by omega, Grec (k + 1)]
       rw [show (k + 1) + 2 = k + 3 by omega, show k + 1 + 1 = k + 2 by omega]
@@ -278,7 +280,7 @@ theorem closed_form : ∀ n : ℕ, 1 ≤ n → (a n : ℝ) =
   rw [hz]
   have h2 : (0 : ℝ) < 2 ^ (k + 2) := by positivity
   field_simp
-  have : (a (k + 1) : ℝ) * 2 ^ (k + 2) * Real.sqrt 201 = G (k + 1) := hk
+  have : (a (k + 1) : ℝ) * 2 ^ (k + 2) * sqrt 201 = G (k + 1) := hk
   simp only [hG] at this
   linarith [this]
 

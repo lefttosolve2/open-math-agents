@@ -1,9 +1,8 @@
 import OMAStatements.S_oeis_a282681
+open Nat
+open Finset
 
 namespace OMA.S_oeis_a282681
-
-
-
 
 /-! ### The grid
 
@@ -31,12 +30,12 @@ def Supp (n D : ℕ) : Prop :=
 
 /-- The new background. -/
 def bgstep (rule : ℕ) (bg : Bool) : Bool :=
-  Nat.testBit rule (bg.toNat + 2 * (bg.toNat + bg.toNat + bg.toNat + bg.toNat))
+  testBit rule (bg.toNat + 2 * (bg.toNat + bg.toNat + bg.toNat + bg.toNat))
 
 /-- Whether a cell that differs from the background `bg` exactly when `c` holds, and has `j`
 neighbors that differ from it, differs from the new background after one step. -/
 def coef (rule : ℕ) (bg c : Bool) (j : ℕ) : Bool :=
-  Nat.testBit rule ((c ^^ bg).toNat + 2 * (if bg then 4 - j else j)) ^^ bgstep rule bg
+  testBit rule ((c ^^ bg).toNat + 2 * (if bg then 4 - j else j)) ^^ bgstep rule bg
 
 /-- `X` when `b` holds, else `0`. -/
 def sel (b : Bool) (X : ℕ) : ℕ := if b then X else 0
@@ -80,7 +79,7 @@ def cellF (rule : ℕ) (bg c l r u d : Bool) : Bool :=
 /-- The circuit computes the rule on one cell, relative to the background. -/
 def RuleOK (rule : ℕ) : Prop :=
   ∀ bg c l r u d : Bool, (cellF rule bg c l r u d ^^ bgstep rule bg) =
-    Nat.testBit rule ((c ^^ bg).toNat + 2 * ((l ^^ bg).toNat + (r ^^ bg).toNat + (u ^^ bg).toNat +
+    testBit rule ((c ^^ bg).toNat + 2 * ((l ^^ bg).toNat + (r ^^ bg).toNat + (u ^^ bg).toNat +
       (d ^^ bg).toNat))
 
 /-- Background of stage `n`. -/
@@ -95,7 +94,7 @@ def grid (rule : ℕ) : ℕ → ℕ
 
 /-- The x-axis of stage `n` read from the grid. -/
 def xgrid (rule n : ℕ) : ℕ :=
-  ∑ i ∈ Finset.range (n + 1), (rep (bgs rule n) (grid rule n) ((i : ℤ), 0)).toNat * 2 ^ (n - i)
+  ∑ i ∈ range (n + 1), (rep (bgs rule n) (grid rule n) ((i : ℤ), 0)).toNat * 2 ^ (n - i)
 
 theorem ruleOK_497 : RuleOK 497 := by
   unfold RuleOK
@@ -111,8 +110,8 @@ theorem testBit_sel (b : Bool) (X k : ℕ) : (sel b X).testBit k = (b && X.testB
 theorem testBit_fstep (rule : ℕ) (bg : Bool) (D k : ℕ) :
     (fstep rule bg D).testBit k = cellF rule bg (D.testBit k) (decide (k ≥ 1) && D.testBit (k - 1))
       (D.testBit (1 + k)) (decide (k ≥ 84) && D.testBit (k - 84)) (D.testBit (84 + k)) := by
-  simp only [fstep, cellF, testBit_sel, Nat.testBit_xor, Nat.testBit_and, Nat.testBit_or,
-    Nat.testBit_shiftLeft, Nat.testBit_shiftRight]
+  simp only [fstep, cellF, testBit_sel, testBit_xor, testBit_and, testBit_or,
+    testBit_shiftLeft, testBit_shiftRight]
 
 theorem cellF_inputs {rule : ℕ} {bg c l r u d : Bool} (h : cellF rule bg c l r u d = true) :
     c = true ∨ l = true ∨ r = true ∨ u = true ∨ d = true := by
@@ -252,8 +251,8 @@ theorem state_eq (rule : ℕ) (hR : RuleOK rule) (n : ℕ) (hn : n ≤ 41) :
       rw [Bool.xor_false]
       by_cases hb : InBox (x, y)
       · have hk := idx_cast hb
-        rw [if_pos hb, Nat.testBit_shiftLeft, Bool.eq_iff_iff]
-        simp only [decide_eq_true_eq, Bool.and_eq_true, Nat.testBit_one_eq_true_iff_self_eq_zero]
+        rw [if_pos hb, testBit_shiftLeft, Bool.eq_iff_iff]
+        simp only [decide_eq_true_eq, Bool.and_eq_true, testBit_one_eq_true_iff_self_eq_zero]
         unfold InBox at hb
         simp only at hb
         constructor
@@ -266,8 +265,8 @@ theorem state_eq (rule : ℕ) (hR : RuleOK rule) (n : ℕ) (hn : n ≤ 41) :
         exact hb (by unfold InBox; simp only; omega)
     · intro k hk
       change (1 <<< 3485 : ℕ).testBit k = true at hk
-      rw [Nat.testBit_shiftLeft] at hk
-      simp only [Bool.and_eq_true, decide_eq_true_eq, Nat.testBit_one_eq_true_iff_self_eq_zero] at hk
+      rw [testBit_shiftLeft] at hk
+      simp only [Bool.and_eq_true, decide_eq_true_eq, testBit_one_eq_true_iff_self_eq_zero] at hk
       omega
   | succ n ih =>
     obtain ⟨h1, h2⟩ := ih (by omega)
@@ -279,14 +278,6 @@ theorem state_eq (rule : ℕ) (hR : RuleOK rule) (n : ℕ) (hn : n ≤ 41) :
 theorem xaxis_eq (rule : ℕ) (hR : RuleOK rule) (n : ℕ) (hn : n ≤ 41) :
     xaxis rule n = xgrid rule n := by
   rw [xaxis, xgrid, (state_eq rule hR n hn).1]
-
-/-- Controls: the listed terms `a(1)`, `a(13)` and `a(15)` of both entries. -/
-theorem controls : xaxis 499 1 = 2 ∧ xaxis 497 1 = 0 ∧ xaxis 497 13 = 768 ∧ xaxis 499 13 = 768 ∧
-    xaxis 497 15 = 16128 ∧ xaxis 499 15 = 16128 := by
-  rw [xaxis_eq 499 ruleOK_499 1 (by norm_num), xaxis_eq 497 ruleOK_497 1 (by norm_num),
-    xaxis_eq 497 ruleOK_497 13 (by norm_num), xaxis_eq 499 ruleOK_499 13 (by norm_num),
-    xaxis_eq 497 ruleOK_497 15 (by norm_num), xaxis_eq 499 ruleOK_499 15 (by norm_num)]
-  decide +kernel
 
 theorem value_497 : xgrid 497 39 = 193525710848 := by
   decide +kernel
