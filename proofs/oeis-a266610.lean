@@ -22,17 +22,19 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a266610.main := by
     rw [a, rowValue]; push_cast; exact sum_congr rfl fun i hi => h i (mem_range.1 hi)
   have v : ∀ k : ℕ, (a (4 * k) : ℚ) = 1 ∧ (a (4 * k + 1) : ℚ) = 2 * 4 ^ (4 * k + 1) - 8 ∧ (a (4 * k + 2) : ℚ) = 5 ∧
       (a (4 * k + 3) : ℚ) = 2 * 4 ^ (4 * k + 3) - 28 := fun k => by
-    refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [K _ (fun i => if i = 0 then 1 else 0) fun i hi => by rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ 4 < i) with rfl|rfl|rfl|rfl|rfl|h <;>
-        simp (disch := omega) only [so, decide_eq_true, decide_eq_false] <;> simp (disch := omega) [if_neg] <;> norm_num]; simp (disch := omega) only [sum_sub_distrib, sum_add_distrib, sum_ite_eq', mem_range, if_pos]
-    · rw [K _ (fun i => 2 ^ i - ((if i = 0 then 1 else 0) + (if i = 1 then 2 else 0) + if i = 2 then 4 else 0)) fun i hi => by rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ 4 < i) with rfl|rfl|rfl|rfl|rfl|h <;>
-        simp (disch := omega) only [so, decide_eq_true, decide_eq_false] <;> simp (disch := omega) [if_neg] <;> norm_num]
-      simp (disch := omega) only [sum_sub_distrib, sum_add_distrib, sum_ite_eq', mem_range, if_pos]; rw [geom_sum_eq (by norm_num), pow_succ, pow_mul]; norm_num; ring
-    · rw [K _ (fun i => (if i = 0 then 1 else 0) + if i = 2 then 4 else 0) fun i hi => by rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ 4 < i) with rfl|rfl|rfl|rfl|rfl|h <;>
-        simp (disch := omega) only [so, decide_eq_true, decide_eq_false] <;> simp (disch := omega) [if_neg] <;> norm_num]; simp (disch := omega) only [sum_sub_distrib, sum_add_distrib, sum_ite_eq', mem_range, if_pos]; norm_num
-    · rw [K _ (fun i => 2 ^ i - ((if i = 0 then 1 else 0) + (if i = 1 then 2 else 0) + (if i = 3 then 8 else 0) + if i = 4 then 16 else 0)) fun i hi => by rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ 4 < i) with rfl|rfl|rfl|rfl|rfl|h <;>
-        simp (disch := omega) only [so, decide_eq_true, decide_eq_false] <;> simp (disch := omega) [if_neg] <;> norm_num]
-      simp (disch := omega) only [sum_sub_distrib, sum_add_distrib, sum_ite_eq', mem_range, if_pos]; rw [geom_sum_eq (by norm_num), pow_succ, pow_mul]; norm_num; ring
+    let bit (j i : ℕ) : ℚ := if i = j then 2^j else 0
+    refine ⟨(K _ (bit 0) ?_).trans ?_,
+      (K _ (fun i => 2^i - (bit 0 i + bit 1 i + bit 2 i)) ?_).trans ?_,
+      (K _ (fun i => bit 0 i + bit 2 i) ?_).trans ?_,
+      (K _ (fun i => 2^i - (bit 0 i + bit 1 i + bit 3 i + bit 4 i)) ?_).trans ?_⟩
+    all_goals first
+      | intro i hi
+        rcases (by omega : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ 4 < i) with rfl|rfl|rfl|rfl|rfl|h <;>
+          simp (disch := omega) only [so, decide_eq_true, decide_eq_false] <;>
+          simp (disch := omega) [bit, if_neg] <;> norm_num
+      | simp (disch := omega) only [bit, sum_sub_distrib, sum_add_distrib, sum_ite_eq', mem_range, if_pos]
+        try rw [geom_sum_eq (by norm_num), pow_succ, pow_mul]
+        norm_num <;> ring
   have rq : ∀ n, 5 < n → (a n : ℚ) = 16 * a (n - 2) + a (n - 4) - 16 * a (n - 6) := fun n hn => by
     obtain ⟨k, rfl | rfl | rfl | rfl⟩ : ∃ k, n = 4 * (k + 1) + 2 ∨ n = 4 * (k + 1) + 3 ∨ n = 4 * (k + 2) ∨ n = 4 * (k + 2) + 1 :=
       ⟨(n - 6) / 4, by omega⟩
