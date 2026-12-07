@@ -6,345 +6,169 @@ open OMA.S_opg_shuffle_exchange_conjecture
 
 abbrev W3 := Word 3 3
 
-private def baseFun (w : W3) : W3
-  | 0 => w 0
-  | 1 => w 2
-  | 2 => if w 0 = 2 then w 1 + 1 else w 1
-
-private def baseInv (w : W3) : W3
-  | 0 => w 0
-  | 1 => if w 0 = 2 then w 2 - 1 else w 2
-  | 2 => w 1
-
 private def basePerm : Equiv.Perm W3 where
-  toFun := baseFun
-  invFun := baseInv
-  left_inv w := by
-    funext i
-    fin_cases i
-    · rfl
-    · simp only [baseInv, baseFun]
-      split_ifs <;> simp
-    · rfl
-  right_inv w := by
-    funext i
-    fin_cases i
-    · rfl
-    · rfl
-    · simp only [baseInv, baseFun]
-      split_ifs <;> simp
+  toFun w | 0 => w 0 | 1 => w 2 | 2 => if w 0 = 2 then w 1 + 1 else w 1
+  invFun w | 0 => w 0 | 1 => if w 0 = 2 then w 2 - 1 else w 2 | 2 => w 1
+  left_inv w := funext fun i => by fin_cases i <;> [rfl; (dsimp; split_ifs <;> simp); rfl]
+  right_inv w := funext fun i => by fin_cases i <;> [rfl; rfl; (dsimp; split_ifs <;> simp)]
 
-private def wA : W3 := ![0, 2, 2]
-private def wB : W3 := ![2, 0, 2]
+private def counterPerm : Equiv.Perm W3 := basePerm * Equiv.swap ![0, 2, 2] ![2, 0, 2]
 
-private def counterPerm : Equiv.Perm W3 :=
-  basePerm * Equiv.swap wA wB
-
-private lemma shuffle_apply_0 (w : W3) : shuffle 3 3 w 0 = w 1 := by
-  change w (finRotate 3 0) = w 1
-  rfl
-
-private lemma shuffle_apply_1 (w : W3) : shuffle 3 3 w 1 = w 2 := by
-  change w (finRotate 3 1) = w 2
-  rfl
-
-private lemma shuffle_apply_2 (w : W3) : shuffle 3 3 w 2 = w 0 := by
-  change w (finRotate 3 2) = w 0
-  rfl
-
-private lemma exchange_apply_0 {g : Equiv.Perm W3} (hg : g ∈ exchange 3 3) (w : W3) :
-    g w 0 = w 0 :=
-  hg w 0 (by decide)
-
-private lemma exchange_apply_1 {g : Equiv.Perm W3} (hg : g ∈ exchange 3 3) (w : W3) :
-    g w 1 = w 1 :=
-  hg w 1 (by decide)
-
-private lemma word3_ext {u v : W3} (h0 : u 0 = v 0) (h1 : u 1 = v 1) (h2 : u 2 = v 2) : u = v := by
-  funext i
-  fin_cases i
-  · exact h0
-  · exact h1
-  · exact h2
+private lemma w3ext {u v : W3} (h0 : u 0 = v 0) (h1 : u 1 = v 1) (h2 : u 2 = v 2) : u = v :=
+  funext fun i => by fin_cases i <;> assumption
 
 private lemma exists_five_step_coords {p : Equiv.Perm W3} (hp : p ∈ shuffleExchangePow 3 3 5) :
     ∃ y₁ y₂ : W3 → Fin 3,
-      (∀ u v : W3, u 0 = v 0 → u 1 = v 1 → y₁ u = y₁ v → u = v) ∧
-      (∀ u v : W3, u 1 = v 1 → y₁ u = y₁ v → y₂ u = y₂ v → u = v) ∧
-      (∀ u v : W3, p u 2 = p v 2 → y₁ u = y₁ v → y₂ u = y₂ v → u = v) ∧
-      (∀ u v : W3, p u 2 = p v 2 → p u 0 = p v 0 → y₂ u = y₂ v → u = v) := by
-  rcases hp with ⟨a4, ha4, g5, hg5, rfl⟩
-  rcases ha4 with ⟨a3, ha3, g4, hg4, rfl⟩
-  rcases ha3 with ⟨a2, ha2, g3, hg3, rfl⟩
-  rcases ha2 with ⟨a1, ha1, g2, hg2, rfl⟩
-  rcases ha1 with ⟨a0, ha0, g1, hg1, rfl⟩
-  have ha0' : a0 = 1 := Set.mem_singleton_iff.mp ha0
-  subst ha0'
+      (∀ u v, u 0 = v 0 → u 1 = v 1 → y₁ u = y₁ v → u = v) ∧
+      (∀ u v, u 1 = v 1 → y₁ u = y₁ v → y₂ u = y₂ v → u = v) ∧
+      (∀ u v, p u 2 = p v 2 → y₁ u = y₁ v → y₂ u = y₂ v → u = v) ∧
+      (∀ u v, p u 2 = p v 2 → p u 0 = p v 0 → y₂ u = y₂ v → u = v) := by
+  rcases hp with ⟨_, ⟨_, ⟨_, ⟨_, ⟨_, ha0, g1, hg1, rfl⟩, g2, hg2, rfl⟩, g3, hg3, rfl⟩, g4, hg4, rfl⟩, g5, hg5, rfl⟩
+  rw [Set.mem_singleton_iff.mp ha0]
   set σ : Equiv.Perm W3 := shuffle 3 3
-  set t₁ : Equiv.Perm W3 := g5
-  set t₂ : Equiv.Perm W3 := g4 * (σ * t₁)
-  set t₃ : Equiv.Perm W3 := g3 * (σ * t₂)
-  set t₄ : Equiv.Perm W3 := g2 * (σ * t₃)
-  set t₅ : Equiv.Perm W3 := g1 * (σ * t₄)
-  have hp_eq : 1 * (σ * g1) * (σ * g2) * (σ * g3) * (σ * g4) * (σ * g5) = σ * t₅ := by
+  set t₁ := g5; set t₂ := g4 * (σ * t₁); set t₃ := g3 * (σ * t₂); set t₄ := g2 * (σ * t₃); set t₅ := g1 * (σ * t₄)
+  have hpeq : 1 * (σ * g1) * (σ * g2) * (σ * g3) * (σ * g4) * (σ * g5) = σ * t₅ := by
     simp only [t₅, t₄, t₃, t₂, t₁, one_mul, mul_assoc]
-  set y₁ : W3 → Fin 3 := fun w => t₁ w 2
-  set y₂ : W3 → Fin 3 := fun w => t₂ w 2
-  have ht1_0 : ∀ w, t₁ w 0 = w 0 := fun w => exchange_apply_0 hg5 w
-  have ht1_1 : ∀ w, t₁ w 1 = w 1 := fun w => exchange_apply_1 hg5 w
-  have ht2_0 : ∀ w, t₂ w 0 = w 1 := fun w => by
-    simp only [t₂, σ, Equiv.Perm.mul_apply, exchange_apply_0 hg4, shuffle_apply_0, ht1_1]
-  have ht2_1 : ∀ w, t₂ w 1 = y₁ w := fun w => by
-    simp only [t₂, σ, Equiv.Perm.mul_apply, exchange_apply_1 hg4, shuffle_apply_1, y₁]
-  have ht3_0 : ∀ w, t₃ w 0 = y₁ w := fun w => by
-    simp only [t₃, σ, Equiv.Perm.mul_apply, exchange_apply_0 hg3, shuffle_apply_0, ht2_1]
-  have ht3_1 : ∀ w, t₃ w 1 = y₂ w := fun w => by
-    simp only [t₃, σ, Equiv.Perm.mul_apply, exchange_apply_1 hg3, shuffle_apply_1, y₂]
-  have ht4_0 : ∀ w, t₄ w 0 = y₂ w := fun w => by
-    simp only [t₄, σ, Equiv.Perm.mul_apply, exchange_apply_0 hg2, shuffle_apply_0, ht3_1]
-  have ht4_1 : ∀ w, t₄ w 1 = t₃ w 2 := fun w => by
-    simp only [t₄, σ, Equiv.Perm.mul_apply, exchange_apply_1 hg2, shuffle_apply_1]
-  have ht5_0 : ∀ w, t₅ w 0 = t₃ w 2 := fun w => by
-    simp only [t₅, σ, Equiv.Perm.mul_apply, exchange_apply_0 hg1, shuffle_apply_0, ht4_1]
-  have ht5_1 : ∀ w, t₅ w 1 = t₄ w 2 := fun w => by
-    simp only [t₅, σ, Equiv.Perm.mul_apply, exchange_apply_1 hg1, shuffle_apply_1]
-  have hp_0 : ∀ w, (σ * t₅) w 0 = t₄ w 2 := fun w => by
-    simp only [σ, Equiv.Perm.mul_apply, shuffle_apply_0, ht5_1]
-  have hp_2 : ∀ w, (σ * t₅) w 2 = t₃ w 2 := fun w => by
-    simp only [σ, Equiv.Perm.mul_apply, shuffle_apply_2, ht5_0]
-  refine ⟨y₁, y₂, ?_, ?_, ?_, ?_⟩
-  · intro u v h0 h1 hy1
-    exact t₁.injective (word3_ext (by rw [ht1_0, ht1_0, h0]) (by rw [ht1_1, ht1_1, h1]) hy1)
-  · intro u v h1 hy1 hy2
-    exact t₂.injective (word3_ext (by rw [ht2_0, ht2_0, h1]) (by rw [ht2_1, ht2_1, hy1]) hy2)
-  · intro u v hz2 hy1 hy2
-    rw [hp_eq] at hz2
-    exact t₃.injective (word3_ext (by rw [ht3_0, ht3_0, hy1]) (by rw [ht3_1, ht3_1, hy2])
-      (by rw [← hp_2 u, ← hp_2 v, hz2]))
-  · intro u v hz2 hz0 hy2
-    rw [hp_eq] at hz2 hz0
-    exact t₄.injective (word3_ext (by rw [ht4_0, ht4_0, hy2])
-      (by rw [ht4_1, ht4_1, ← hp_2 u, ← hp_2 v, hz2]) (by rw [← hp_0 u, ← hp_0 v, hz0]))
+  have s0 : ∀ w, σ w 0 = w 1 := fun _ => rfl
+  have s1 : ∀ w, σ w 1 = w 2 := fun _ => rfl
+  have s2 : ∀ w, σ w 2 = w 0 := fun _ => rfl
+  have e0 : ∀ {g}, g ∈ exchange 3 3 → ∀ w, g w 0 = w 0 := fun hg w => hg w 0 (by decide)
+  have e1 : ∀ {g}, g ∈ exchange 3 3 → ∀ w, g w 1 = w 1 := fun hg w => hg w 1 (by decide)
+  have ht1_0 : ∀ w, t₁ w 0 = w 0 := e0 hg5
+  have ht1_1 : ∀ w, t₁ w 1 = w 1 := e1 hg5
+  have ht2_0 : ∀ w, t₂ w 0 = w 1 := fun w => by simp only [t₂, Equiv.Perm.mul_apply, e0 hg4, s0, ht1_1]
+  have ht2_1 : ∀ w, t₂ w 1 = t₁ w 2 := fun w => by simp only [t₂, Equiv.Perm.mul_apply, e1 hg4, s1]
+  have ht3_0 : ∀ w, t₃ w 0 = t₁ w 2 := fun w => by simp only [t₃, Equiv.Perm.mul_apply, e0 hg3, s0, ht2_1]
+  have ht3_1 : ∀ w, t₃ w 1 = t₂ w 2 := fun w => by simp only [t₃, Equiv.Perm.mul_apply, e1 hg3, s1]
+  have ht4_0 : ∀ w, t₄ w 0 = t₂ w 2 := fun w => by simp only [t₄, Equiv.Perm.mul_apply, e0 hg2, s0, ht3_1]
+  have ht4_1 : ∀ w, t₄ w 1 = t₃ w 2 := fun w => by simp only [t₄, Equiv.Perm.mul_apply, e1 hg2, s1]
+  have hp_0 : ∀ w, (σ * t₅) w 0 = t₄ w 2 := fun w => by simp only [t₅, Equiv.Perm.mul_apply, s0, e1 hg1, s1]
+  have hp_2 : ∀ w, (σ * t₅) w 2 = t₃ w 2 := fun w => by simp only [t₅, Equiv.Perm.mul_apply, s2, e0 hg1, s0, ht4_1]
+  refine ⟨fun w => t₁ w 2, fun w => t₂ w 2,
+    fun u v h0 h1 hy1 => t₁.injective (w3ext (by rw [ht1_0, ht1_0, h0]) (by rw [ht1_1, ht1_1, h1]) hy1),
+    fun u v h1 hy1 hy2 => t₂.injective (w3ext (by rw [ht2_0, ht2_0, h1]) (by rw [ht2_1, ht2_1]; exact hy1) hy2),
+    fun u v hz2 hy1 hy2 => by rw [hpeq] at hz2; exact t₃.injective (w3ext (by rw [ht3_0, ht3_0]; exact hy1) (by rw [ht3_1, ht3_1]; exact hy2) (by rw [← hp_2 u, ← hp_2 v, hz2])),
+    fun u v hz2 hz0 hy2 => by rw [hpeq] at hz2 hz0; exact t₄.injective (w3ext (by rw [ht4_0, ht4_0]; exact hy2) (by rw [ht4_1, ht4_1, ← hp_2 u, ← hp_2 v, hz2]) (by rw [← hp_0 u, ← hp_0 v, hz0]))⟩
 
-private def LSet (a b : Fin 3) : Finset W3 :=
-  Finset.univ.filter (fun w => w 0 = a ∧ w 1 = b)
-
-private def RSet (c d : Fin 3) : Finset W3 :=
-  Finset.univ.filter (fun w => counterPerm w 2 = c ∧ counterPerm w 0 = d)
-
+private def LSet (a b : Fin 3) : Finset W3 := Finset.univ.filter fun w => w 0 = a ∧ w 1 = b
+private def RSet (c d : Fin 3) : Finset W3 := Finset.univ.filter fun w => counterPerm w 2 = c ∧ counterPerm w 0 = d
 private def IsMatching (M : Finset (Fin 3 × Fin 3)) : Prop :=
-  M.card = 3 ∧
-  (∀ p ∈ M, ∀ q ∈ M, p.1 = q.1 → p = q) ∧
-  (∀ p ∈ M, ∀ q ∈ M, p.2 = q.2 → p = q)
+  M.card = 3 ∧ (∀ p ∈ M, ∀ q ∈ M, p.1 = q.1 → p = q) ∧ (∀ p ∈ M, ∀ q ∈ M, p.2 = q.2 → p = q)
 
-private lemma fin3_third_unique {a b x y : Fin 3} (hab : a ≠ b)
-    (hxa : x ≠ a) (hxb : x ≠ b) (hya : y ≠ a) (hyb : y ≠ b) : x = y := by
-  fin_cases a <;> fin_cases b <;> fin_cases x <;> fin_cases y <;> simp_all
+private lemma third_part_eq {A B C C' : Finset (Fin 3 × Fin 3)}
+    (h1 : A ∪ B ∪ C = Finset.univ) (h2 : A ∪ B ∪ C' = Finset.univ)
+    (hAC : Disjoint A C) (hBC : Disjoint B C) (hAC' : Disjoint A C') (hBC' : Disjoint B C') : C = C' := by
+  ext x; refine ⟨fun hx => ?_, fun hx => ?_⟩
+  · have hA := Finset.disjoint_right.mp hAC hx; have hB := Finset.disjoint_right.mp hBC hx
+    have hU : x ∈ A ∪ B ∪ C' := h2 ▸ Finset.mem_univ x; simp only [Finset.mem_union] at hU; tauto
+  · have hA := Finset.disjoint_right.mp hAC' hx; have hB := Finset.disjoint_right.mp hBC' hx
+    have hU : x ∈ A ∪ B ∪ C := h1 ▸ Finset.mem_univ x; simp only [Finset.mem_union] at hU; tauto
 
-private lemma matching_eq_of_two_common {M₁ M₂ : Finset (Fin 3 × Fin 3)}
-    (h1 : IsMatching M₁) (h2 : IsMatching M₂) {p q : Fin 3 × Fin 3}
-    (hpq : p ≠ q) (hp1 : p ∈ M₁) (hq1 : q ∈ M₁) (hp2 : p ∈ M₂) (hq2 : q ∈ M₂) :
-    M₁ = M₂ := by
-  have hpq1 : p.1 ≠ q.1 := fun h => hpq (h1.2.1 p hp1 q hq1 h)
-  have hpq2 : p.2 ≠ q.2 := fun h => hpq (h1.2.2 p hp1 q hq1 h)
-  have hcard_pq : ({p, q} : Finset (Fin 3 × Fin 3)).card = 2 := Finset.card_pair hpq
-  have hsub2 : ({p, q} : Finset (Fin 3 × Fin 3)) ⊆ M₂ := by
-    intro x hx
-    simp only [Finset.mem_insert, Finset.mem_singleton] at hx
-    rcases hx with rfl | rfl <;> assumption
-  have hex2 : (M₂ \ {p, q}).Nonempty := by
-    rw [← Finset.card_pos, Finset.card_sdiff, Finset.inter_eq_left.mpr hsub2, h2.1, hcard_pq]
-    omega
-  rcases hex2 with ⟨s, hs⟩
-  rw [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hs
-  rcases hs with ⟨hs2, hsp, hsq⟩
-  have hs1p : s.1 ≠ p.1 := fun h => hsp (h2.2.1 s hs2 p hp2 h)
-  have hs1q : s.1 ≠ q.1 := fun h => hsq (h2.2.1 s hs2 q hq2 h)
-  have hs2p : s.2 ≠ p.2 := fun h => hsp (h2.2.2 s hs2 p hp2 h)
-  have hs2q : s.2 ≠ q.2 := fun h => hsq (h2.2.2 s hs2 q hq2 h)
-  apply Finset.eq_of_subset_of_card_le _ (by rw [h1.1, h2.1])
-  intro r hr1
-  by_cases hrp : r = p
-  · exact hrp ▸ hp2
-  by_cases hrq : r = q
-  · exact hrq ▸ hq2
-  have hr1p : r.1 ≠ p.1 := fun h => hrp (h1.2.1 r hr1 p hp1 h)
-  have hr1q : r.1 ≠ q.1 := fun h => hrq (h1.2.1 r hr1 q hq1 h)
-  have hr2p : r.2 ≠ p.2 := fun h => hrp (h1.2.2 r hr1 p hp1 h)
-  have hr2q : r.2 ≠ q.2 := fun h => hrq (h1.2.2 r hr1 q hq1 h)
-  have hfst : r.1 = s.1 := fin3_third_unique hpq1 hr1p hr1q hs1p hs1q
-  have hsnd : r.2 = s.2 := fin3_third_unique hpq2 hr2p hr2q hs2p hs2q
-  have hrs : r = s := Prod.ext hfst hsnd
-  exact hrs ▸ hs2
-
-private lemma third_part_eq {α : Type*} [DecidableEq α] [Fintype α]
-    {A B C C' : Finset α}
-    (hU1 : A ∪ B ∪ C = Finset.univ) (hU2 : A ∪ B ∪ C' = Finset.univ)
-    (hAC : Disjoint A C) (hBC : Disjoint B C)
-    (hAC' : Disjoint A C') (hBC' : Disjoint B C') : C = C' := by
-  ext x
-  constructor
-  · intro hxC
-    have hxA : x ∉ A := Finset.disjoint_right.mp hAC hxC
-    have hxB : x ∉ B := Finset.disjoint_right.mp hBC hxC
-    have hxU : x ∈ A ∪ B ∪ C' := by rw [hU2]; exact Finset.mem_univ x
-    simp only [Finset.mem_union] at hxU
-    tauto
-  · intro hxC'
-    have hxA : x ∉ A := Finset.disjoint_right.mp hAC' hxC'
-    have hxB : x ∉ B := Finset.disjoint_right.mp hBC' hxC'
-    have hxU : x ∈ A ∪ B ∪ C := by rw [hU1]; exact Finset.mem_univ x
-    simp only [Finset.mem_union] at hxU
-    tauto
-
-private lemma fib_covers (y₁ y₂ : W3 → Fin 3) (col : W3 → Fin 3 × Fin 3)
-    (κ : W3 → Fin 3)
-    (inj : ∀ u v : W3, κ u = κ v → (col u).1 = (col v).1 → (col u).2 = (col v).2 → u = v)
-    (hcard : ∀ c : Fin 3, (Finset.univ.filter fun w => κ w = c).card = 9)
-    (k : W3 → Fin 3) (c : Fin 3) :
-    (Finset.univ.filter fun w => k w = 0 ∧ κ w = c).image col ∪
-      (Finset.univ.filter fun w => k w = 1 ∧ κ w = c).image col ∪
-      (Finset.univ.filter fun w => k w = 2 ∧ κ w = c).image col = Finset.univ := by
-  have hS : (Finset.univ.filter fun w => k w = 0 ∧ κ w = c) ∪
-      (Finset.univ.filter fun w => k w = 1 ∧ κ w = c) ∪
-      (Finset.univ.filter fun w => k w = 2 ∧ κ w = c) =
-      Finset.univ.filter fun w => κ w = c := by
-    ext w
-    simp only [Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and]
-    constructor
-    · rintro ((⟨_, h⟩ | ⟨_, h⟩) | ⟨_, h⟩) <;> exact h
-    · intro h
-      rcases (by decide : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2) (k w) with h0 | h0 | h0 <;>
-        simp [h, h0]
-  simp only [← Finset.image_union, hS]
-  apply Finset.eq_univ_of_card
-  have hinj : Set.InjOn col ((Finset.univ.filter fun w => κ w = c) : Set W3) := by
-    intro u hu v hv huv
-    simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
-    exact inj u v (hu.trans hv.symm) (congrArg Prod.fst huv) (congrArg Prod.snd huv)
-  rw [Finset.card_image_of_injOn hinj, hcard]
-  decide
-
-private lemma counterPerm_not_mem_pow5 : counterPerm ∉ shuffleExchangePow 3 3 5 := by
-  intro hmem
+private lemma counterPerm_not_mem_pow5 : counterPerm ∉ shuffleExchangePow 3 3 5 := fun hmem => by
   rcases exists_five_step_coords hmem with ⟨y₁, y₂, h1, h2, h3, h4⟩
   let col : W3 → Fin 3 × Fin 3 := fun w => (y₁ w, y₂ w)
   let F : Fin 3 → Fin 3 → Finset (Fin 3 × Fin 3) := fun a b => (LSet a b).image col
   let H : Fin 3 → Fin 3 → Finset (Fin 3 × Fin 3) := fun c d => (RSet c d).image col
-  -- Left block partition properties
-  have hL_union : ∀ b : Fin 3, F 0 b ∪ F 1 b ∪ F 2 b = Finset.univ :=
-    fun b => fib_covers y₁ y₂ col (fun w => w 1) h2
-      (by intro c; fin_cases c <;> decide) (fun w => w 0) b
-  have hL_disj : ∀ b a₁ a₂ : Fin 3, a₁ ≠ a₂ → Disjoint (F a₁ b) (F a₂ b) := by
-    intro b a₁ a₂ hne
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    rcases Finset.mem_image.mp hx1 with ⟨u, hu, rfl⟩
-    rcases Finset.mem_image.mp hx2 with ⟨v, hv, huv⟩
-    simp only [LSet, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
-    have heq : u = v := h2 u v (hu.2.trans hv.2.symm) (congrArg Prod.fst huv.symm)
-      (congrArg Prod.snd huv.symm)
-    subst heq
-    exact hne (hu.1.symm.trans hv.1)
-  -- Right block partition properties
-  have hR_union : ∀ c : Fin 3, H c 0 ∪ H c 1 ∪ H c 2 = Finset.univ := by
-    intro c
-    have h := fib_covers y₁ y₂ col (fun w => counterPerm w 2) h3
-      (by intro c; fin_cases c <;> decide) (fun w => counterPerm w 0) c
-    simpa [H, RSet, and_comm] using h
-  have hR_disj : ∀ c d₁ d₂ : Fin 3, d₁ ≠ d₂ → Disjoint (H c d₁) (H c d₂) := by
-    intro c d₁ d₂ hne
-    rw [Finset.disjoint_left]
-    intro x hx1 hx2
-    rcases Finset.mem_image.mp hx1 with ⟨u, hu, rfl⟩
-    rcases Finset.mem_image.mp hx2 with ⟨v, hv, huv⟩
-    simp only [RSet, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
-    have heq : u = v := h3 u v (hu.1.trans hv.1.symm) (congrArg Prod.fst huv.symm)
-      (congrArg Prod.snd huv.symm)
-    subst heq
-    exact hne (hu.2.symm.trans hv.2)
-  -- Full 3-bundle matches (each verified by decide on 27 elements)
+  have h3c : ∀ x : Fin 3, x = 0 ∨ x = 1 ∨ x = 2 := by decide
+  have hL_union : ∀ b, F 0 b ∪ F 1 b ∪ F 2 b = Finset.univ := fun b => by
+    let S : Finset W3 := Finset.univ.filter fun w => w 1 = b
+    rw [show F 0 b ∪ F 1 b ∪ F 2 b = S.image col by
+      simp only [F, ← Finset.image_union]; congr 1; ext w
+      simp only [Finset.mem_union, LSet, S, Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨by rintro ((⟨_, h⟩ | ⟨_, h⟩) | ⟨_, h⟩) <;> exact h, fun h => by rcases h3c (w 0) with h0 | h0 | h0 <;> simp [h, h0]⟩]
+    apply Finset.eq_univ_of_card
+    rw [Finset.card_image_of_injOn fun u hu v hv huv => by
+      simp only [Finset.mem_coe, S, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
+      exact h2 u v (hu.trans hv.symm) (congrArg Prod.fst huv) (congrArg Prod.snd huv),
+      show S.card = 9 by fin_cases b <;> decide]; decide
+  have hL_disj : ∀ b a₁ a₂, a₁ ≠ a₂ → Disjoint (F a₁ b) (F a₂ b) := fun b a₁ a₂ hne =>
+    Finset.disjoint_left.mpr fun x hx1 hx2 => by
+      rcases Finset.mem_image.mp hx1 with ⟨u, hu, rfl⟩; rcases Finset.mem_image.mp hx2 with ⟨v, hv, huv⟩
+      simp only [LSet, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
+      obtain rfl := h2 u v (hu.2.trans hv.2.symm) (congrArg Prod.fst huv.symm) (congrArg Prod.snd huv.symm)
+      exact hne (hu.1.symm.trans hv.1)
+  have hR_union : ∀ c, H c 0 ∪ H c 1 ∪ H c 2 = Finset.univ := fun c => by
+    let T : Finset W3 := Finset.univ.filter fun w => counterPerm w 2 = c
+    rw [show H c 0 ∪ H c 1 ∪ H c 2 = T.image col by
+      simp only [H, ← Finset.image_union]; congr 1; ext w
+      simp only [Finset.mem_union, RSet, T, Finset.mem_filter, Finset.mem_univ, true_and]
+      exact ⟨by rintro ((⟨h, _⟩ | ⟨h, _⟩) | ⟨h, _⟩) <;> exact h, fun h => by rcases h3c (counterPerm w 0) with h0 | h0 | h0 <;> simp [h, h0]⟩]
+    apply Finset.eq_univ_of_card
+    rw [Finset.card_image_of_injOn fun u hu v hv huv => by
+      simp only [Finset.mem_coe, T, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
+      exact h3 u v (hu.trans hv.symm) (congrArg Prod.fst huv) (congrArg Prod.snd huv),
+      show T.card = 9 by fin_cases c <;> decide]; decide
+  have hR_disj : ∀ c d₁ d₂, d₁ ≠ d₂ → Disjoint (H c d₁) (H c d₂) := fun c d₁ d₂ hne =>
+    Finset.disjoint_left.mpr fun x hx1 hx2 => by
+      rcases Finset.mem_image.mp hx1 with ⟨u, hu, rfl⟩; rcases Finset.mem_image.mp hx2 with ⟨v, hv, huv⟩
+      simp only [RSet, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
+      obtain rfl := h3 u v (hu.1.trans hv.1.symm) (congrArg Prod.fst huv.symm) (congrArg Prod.snd huv.symm)
+      exact hne (hu.2.symm.trans hv.2)
   have hLR00 : LSet 0 0 = RSet 0 0 := by decide
   have hLR10 : LSet 1 0 = RSet 0 1 := by decide
   have hLR01 : LSet 0 1 = RSet 1 0 := by decide
   have hLR11 : LSet 1 1 = RSet 1 1 := by decide
   have hLR21 : LSet 2 1 = RSet 2 2 := by decide
   have hLR22 : LSet 2 2 = RSet 0 2 := by decide
-  have hFH : ∀ {a b c d : Fin 3}, LSet a b = RSet c d → F a b = H c d :=
-    fun h => congrArg (Finset.image col) h
-  -- Helper: any coinciding LSet a b = RSet c d yields a matching
-  have mk_matching : ∀ a b c d : Fin 3, LSet a b = RSet c d → IsMatching (F a b) := by
-    intro a b c d hLR
-    have hFH : F a b = H c d := congrArg (Finset.image col) hLR
-    refine ⟨?_, ?_, ?_⟩
-    · have hinj : Set.InjOn col (LSet a b : Set W3) := by
-        intro u hu v hv huv
-        simp only [Finset.mem_coe, LSet, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
-        exact h1 u v (hu.1.trans hv.1.symm) (hu.2.trans hv.2.symm) (congrArg Prod.fst huv)
-      rw [Finset.card_image_of_injOn hinj]
-      fin_cases a <;> fin_cases b <;> decide
-    · intro p hp q hq hpq1
-      rcases Finset.mem_image.mp hp with ⟨u, hu, rfl⟩
-      rcases Finset.mem_image.mp hq with ⟨v, hv, rfl⟩
-      simp only [LSet, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
-      have heq : u = v := h1 u v (hu.1.trans hv.1.symm) (hu.2.trans hv.2.symm) hpq1
-      rw [heq]
-    · intro p hp q hq hpq2
-      rw [hFH] at hp hq
-      rcases Finset.mem_image.mp hp with ⟨u, hu, rfl⟩
-      rcases Finset.mem_image.mp hq with ⟨v, hv, rfl⟩
-      simp only [RSet, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
-      have heq : u = v := h4 u v (hu.1.trans hv.1.symm) (hu.2.trans hv.2.symm) hpq2
-      rw [heq]
-  have hM_X2 : IsMatching (H 0 2) := (hFH hLR22) ▸ mk_matching 2 2 0 2 hLR22
-  have hM_X1 : IsMatching (F 2 1) := mk_matching 2 1 2 2 hLR21
-  have third_eq : ∀ {b d : Fin 3}, F 0 b = H d 0 → F 1 b = H d 1 → F 2 b = H d 2 := by
-    intro b d hb0 hb1
-    refine third_part_eq (hL_union b) ?_ (hL_disj b 0 2 (by decide)) (hL_disj b 1 2 (by decide)) ?_ ?_
-    · rw [hb0, hb1]; exact hR_union d
-    · rw [hb0]; exact hR_disj d 0 2 (by decide)
-    · rw [hb1]; exact hR_disj d 1 2 (by decide)
-  have hF20 : F 2 0 = H 0 2 := third_eq (hFH hLR00) (hFH hLR10)
-  have hH12 : F 2 1 = H 1 2 := third_eq (hFH hLR01) (hFH hLR11)
-  -- Two parallel edges from LSet 2 0 to RSet 1 2 force H 0 2 = F 2 1
-  let u₁ : W3 := ![2, 0, 0]
-  let u₂ : W3 := ![2, 0, 1]
-  have hu₁L : u₁ ∈ LSet 2 0 := by decide
-  have hu₂L : u₂ ∈ LSet 2 0 := by decide
-  have hu₁R : u₁ ∈ RSet 1 2 := by decide
-  have hu₂R : u₂ ∈ RSet 1 2 := by decide
-  have hcol_ne : col u₁ ≠ col u₂ := fun hcol =>
-    absurd (congrFun (h1 u₁ u₂ rfl rfl (congrArg Prod.fst hcol)) 2) (by decide)
-  have hu₁_X2 : col u₁ ∈ H 0 2 := hF20 ▸ Finset.mem_image_of_mem col hu₁L
-  have hu₂_X2 : col u₂ ∈ H 0 2 := hF20 ▸ Finset.mem_image_of_mem col hu₂L
-  have hu₁_X1 : col u₁ ∈ F 2 1 := hH12 ▸ Finset.mem_image_of_mem col hu₁R
-  have hu₂_X1 : col u₂ ∈ F 2 1 := hH12 ▸ Finset.mem_image_of_mem col hu₂R
-  have hX_eq : H 0 2 = F 2 1 :=
-    matching_eq_of_two_common hM_X2 hM_X1 hcol_ne hu₁_X2 hu₂_X2 hu₁_X1 hu₂_X1
-  -- Final contradiction on wB = ![2, 0, 2] ∈ LSet 2 0 ∩ RSet 2 0
-  have hwBL : wB ∈ LSet 2 0 := by decide
-  have hwBR : wB ∈ RSet 2 0 := by decide
-  have hcol_in_H22 : col wB ∈ H 2 2 := by
-    rw [← hFH hLR21, ← hX_eq, ← hF20]
-    exact Finset.mem_image_of_mem col hwBL
-  have hcol_in_H20 : col wB ∈ H 2 0 := Finset.mem_image_of_mem col hwBR
-  exact Finset.disjoint_left.mp (hR_disj 2 0 2 (by decide)) hcol_in_H20 hcol_in_H22
+  have mkM : ∀ a b c d, LSet a b = RSet c d → IsMatching (F a b) := fun a b c d hLR =>
+    ⟨by rw [Finset.card_image_of_injOn fun u hu v hv huv => by
+          simp only [Finset.mem_coe, LSet, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
+          exact h1 u v (hu.1.trans hv.1.symm) (hu.2.trans hv.2.symm) (congrArg Prod.fst huv)]
+        fin_cases a <;> fin_cases b <;> decide,
+     fun p hp q hq hpq => by
+        rcases Finset.mem_image.mp hp with ⟨u, hu, rfl⟩; rcases Finset.mem_image.mp hq with ⟨v, hv, rfl⟩
+        simp only [LSet, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
+        rw [h1 u v (hu.1.trans hv.1.symm) (hu.2.trans hv.2.symm) hpq],
+     fun p hp q hq hpq => by
+        have hFH : F a b = H c d := congrArg (Finset.image col) hLR
+        rw [hFH] at hp hq
+        rcases Finset.mem_image.mp hp with ⟨u, hu, rfl⟩; rcases Finset.mem_image.mp hq with ⟨v, hv, rfl⟩
+        simp only [RSet, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
+        rw [h4 u v (hu.1.trans hv.1.symm) (hu.2.trans hv.2.symm) hpq]⟩
+  have hFH00 : F 0 0 = H 0 0 := congrArg (Finset.image col) hLR00
+  have hFH10 : F 1 0 = H 0 1 := congrArg (Finset.image col) hLR10
+  have hFH01 : F 0 1 = H 1 0 := congrArg (Finset.image col) hLR01
+  have hFH11 : F 1 1 = H 1 1 := congrArg (Finset.image col) hLR11
+  have hFH21 : F 2 1 = H 2 2 := congrArg (Finset.image col) hLR21
+  have hFH22 : F 2 2 = H 0 2 := congrArg (Finset.image col) hLR22
+  have hF20 : F 2 0 = H 0 2 := third_part_eq (hL_union 0) (by rw [hFH00, hFH10]; exact hR_union 0)
+    (hL_disj 0 0 2 (by decide)) (hL_disj 0 1 2 (by decide)) (by rw [hFH00]; exact hR_disj 0 0 2 (by decide)) (by rw [hFH10]; exact hR_disj 0 1 2 (by decide))
+  have hH12 : F 2 1 = H 1 2 := third_part_eq (hL_union 1) (by rw [hFH01, hFH11]; exact hR_union 1)
+    (hL_disj 1 0 2 (by decide)) (hL_disj 1 1 2 (by decide)) (by rw [hFH01]; exact hR_disj 1 0 2 (by decide)) (by rw [hFH11]; exact hR_disj 1 1 2 (by decide))
+  let u₁ : W3 := ![2, 0, 0]; let u₂ : W3 := ![2, 0, 1]
+  have hpq : col u₁ ≠ col u₂ := fun hc => absurd (congrFun (h1 u₁ u₂ rfl rfl (congrArg Prod.fst hc)) 2) (by decide)
+  have hM1 : IsMatching (H 0 2) := hFH22 ▸ mkM 2 2 0 2 hLR22
+  have hM2 : IsMatching (F 2 1) := mkM 2 1 2 2 hLR21
+  have hp1 : col u₁ ∈ H 0 2 := hF20 ▸ Finset.mem_image_of_mem col (by decide : u₁ ∈ LSet 2 0)
+  have hq1 : col u₂ ∈ H 0 2 := hF20 ▸ Finset.mem_image_of_mem col (by decide : u₂ ∈ LSet 2 0)
+  have hp2 : col u₁ ∈ F 2 1 := hH12 ▸ Finset.mem_image_of_mem col (by decide : u₁ ∈ RSet 1 2)
+  have hq2 : col u₂ ∈ F 2 1 := hH12 ▸ Finset.mem_image_of_mem col (by decide : u₂ ∈ RSet 1 2)
+  have hXeq : H 0 2 = F 2 1 := by
+    have hsub : ({col u₁, col u₂} : Finset (Fin 3 × Fin 3)) ⊆ F 2 1 := fun x hx => by
+      simp only [Finset.mem_insert, Finset.mem_singleton] at hx; rcases hx with rfl | rfl <;> assumption
+    obtain ⟨s, hs⟩ : (F 2 1 \ {col u₁, col u₂}).Nonempty := by
+      rw [← Finset.card_pos, Finset.card_sdiff, Finset.inter_eq_left.mpr hsub, hM2.1, Finset.card_pair hpq]; omega
+    rw [Finset.mem_sdiff, Finset.mem_insert, Finset.mem_singleton, not_or] at hs
+    have f3 : ∀ a b x y : Fin 3, a ≠ b → x ≠ a → x ≠ b → y ≠ a → y ≠ b → x = y := by decide
+    refine Finset.eq_of_subset_of_card_le (fun r hr => ?_) (by rw [hM1.1, hM2.1])
+    by_cases hrp : r = col u₁; · exact hrp ▸ hp2
+    by_cases hrq : r = col u₂; · exact hrq ▸ hq2
+    have hrs : r = s := Prod.ext
+      (f3 _ _ _ _ (fun h => hpq (hM1.2.1 _ hp1 _ hq1 h)) (fun h => hrp (hM1.2.1 _ hr _ hp1 h)) (fun h => hrq (hM1.2.1 _ hr _ hq1 h))
+        (fun h => hs.2.1 (hM2.2.1 _ hs.1 _ hp2 h)) (fun h => hs.2.2 (hM2.2.1 _ hs.1 _ hq2 h)))
+      (f3 _ _ _ _ (fun h => hpq (hM1.2.2 _ hp1 _ hq1 h)) (fun h => hrp (hM1.2.2 _ hr _ hp1 h)) (fun h => hrq (hM1.2.2 _ hr _ hq1 h))
+        (fun h => hs.2.1 (hM2.2.2 _ hs.1 _ hp2 h)) (fun h => hs.2.2 (hM2.2.2 _ hs.1 _ hq2 h)))
+    exact hrs ▸ hs.1
+  let wB : W3 := ![2, 0, 2]
+  exact Finset.disjoint_left.mp (hR_disj 2 0 2 (by decide))
+    (Finset.mem_image_of_mem col (by decide : wB ∈ RSet 2 0))
+    (by rw [← hFH21, ← hXeq, ← hF20]; exact Finset.mem_image_of_mem col (by decide : wB ∈ LSet 2 0))
 
 end ShuffleExchangeDisproof
 
-theorem OMA.disproof : ¬ (type_of% @OMA.S_opg_shuffle_exchange_conjecture.main) := by
-  intro hmain
-  have hd : OMA.S_opg_shuffle_exchange_conjecture.d 3 3 = 5 := hmain 3 3 (by decide) (by decide)
+theorem OMA.disproof : ¬ (type_of% @OMA.S_opg_shuffle_exchange_conjecture.main) := fun hmain => by
   let S : Set ℕ := {m : ℕ | 2 ≤ m ∧ OMA.S_opg_shuffle_exchange_conjecture.shuffleExchangePow 3 3 m = Set.univ}
-  have hsInf : sInf S = 5 := hd
-  have hne : S.Nonempty := by
-    by_contra h
-    rw [Set.not_nonempty_iff_eq_empty.mp h, Nat.sInf_empty] at hsInf
-    omega
+  have hsInf : sInf S = 5 := hmain 3 3 (by decide) (by decide)
+  have hne : S.Nonempty := by by_contra h; rw [Set.not_nonempty_iff_eq_empty.mp h, Nat.sInf_empty] at hsInf; omega
   have h5 : 5 ∈ S := hsInf ▸ Nat.sInf_mem hne
-  have huniv : OMA.S_opg_shuffle_exchange_conjecture.shuffleExchangePow 3 3 5 = Set.univ := h5.2
-  have hmem : ShuffleExchangeDisproof.counterPerm ∈
-      OMA.S_opg_shuffle_exchange_conjecture.shuffleExchangePow 3 3 5 := by
-    rw [huniv]
-    exact Set.mem_univ _
-  exact ShuffleExchangeDisproof.counterPerm_not_mem_pow5 hmem
+  exact ShuffleExchangeDisproof.counterPerm_not_mem_pow5 (h5.2 ▸ Set.mem_univ _)
