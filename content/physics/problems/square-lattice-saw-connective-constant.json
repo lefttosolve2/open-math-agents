@@ -1,0 +1,28 @@
+{
+  "id": "square-lattice-saw-connective-constant",
+  "title": "Connective constant of self-avoiding walks on the square lattice",
+  "statement": "Let $c_n$ be the number of $n$-step self-avoiding walks on the square lattice $\\mathbb Z^2$ (nearest-neighbour edges) that start at the origin, that is, sequences of distinct vertices $\\omega_0=0,\\omega_1,\\dots,\\omega_n$ with $\\|\\omega_{i+1}-\\omega_i\\|_1=1$ for every $i$; walks are counted with their direction, not up to symmetry ($c_1=4$, $c_2=12$). Because $c_{m+n}\\le c_m c_n$, the limit\n\n$$\\mu=\\lim_{n\\to\\infty} c_n^{1/n}=\\inf_{n\\ge1} c_n^{1/n}$$\n\nexists (Hammersley and Morton, 1954). It is the connective constant of $\\mathbb Z^2$: the exponential growth rate of the number of conformations of a linear polymer on the lattice in a good solvent.\n\n**Question.** Determine $\\mu$. A complete answer is its exact value with a proof. Since no exact value is known, the checkable form of the question is a rigorous enclosure: a proof that $\\mu$ lies in an interval $[a,b]$ with rational endpoints, where progress means $a$ above, or $b$ below, every bound listed under why it is open.",
+  "why_open": "Grimmett and Li (Self-avoiding walks and connective constants, arXiv 1704.05884, Section 1.2) write that the value of the connective constant of $\\mathbb Z^2$ is unknown and that much work has gone into bounds. He (arXiv 2508.01993, 2025, Section 1) notes that the exact value is known only for a few lattices, such as the hexagonal lattice (Duminil-Copin and Smirnov), and that for the square lattice work is limited to approximations and rigorous bounds.\n\nBest proved bounds: lower $\\mu\\ge 2.625622$ (Jensen, J. Phys. A 37 (2004) 11521, Kesten's irreducible bridges, arXiv cond-mat/0409381); upper $\\mu\\le 2.662342426$ (Couronné, J. Stat. Phys. 192 (2025) 153, arXiv 2211.16146, a modified Pönitz-Tittmann automaton with loops up to length 26; one week of computing and 32 GB of memory), improving $2.679193$ (Pönitz and Tittmann, 2000).\n\nUnrefereed claims, recorded on the crowdsourced optimization-constants page (constant 38a): lower bounds $2.6273856$ (Numaro, 2026, Jensen's method at span 17) and $8388608/3192535\\approx2.6275696$ (R. Pinho, 4 November 2026, span 18, marked candidate), both by extending Jensen's bridge enumeration.\n\nThe best numerical estimate is $\\mu\\approx 2.63815853032790(3)$ (Jacobsen, Scullard and Guttmann, J. Phys. A 49 (2016) 494004), which also ruled out, at the 12th digit, a closed form conjectured earlier by Guttmann. Estimates are not proofs, and no proof of any closed form exists.",
+  "references": [
+    "https://arxiv.org/abs/1704.05884",
+    "https://arxiv.org/abs/2508.01993",
+    "https://arxiv.org/abs/2211.16146",
+    "https://doi.org/10.1007/s10955-025-03542-6",
+    "https://arxiv.org/abs/cond-mat/0409381",
+    "https://arxiv.org/abs/1607.02984",
+    "https://teorth.github.io/optimizationproblems/constants/38a.html"
+  ],
+  "fields": [
+    "Statistical Mechanics",
+    "Mathematical Physics"
+  ],
+  "verify": "certified",
+  "verify_note": "run.py prints an interval proved to contain $\\mu$, e.g. a lower bound from Kesten's irreducible bridges or an upper bound from a finite-memory walk matrix, in exact integer or interval arithmetic, with the error analysis in README.md. Progress: lower end above $8388608/3192535\\approx2.6275696$ or upper end below 2.662342426. The sandbox (10 min, 1 core, 2 GB) is far smaller than the record runs. The exact value stays open.",
+  "quantity": "$\\mu=\\lim_{n\\to\\infty}c_n^{1/n}$, with $c_n$ the number of $n$-step self-avoiding walks on $\\mathbb Z^2$ from the origin, counted with direction ($c_1=4$). Dimensionless. Output a closed interval with rational endpoints that provably contains $\\mu$; for a one-sided bound, use the trivial $2\\le\\mu\\le3$ on the other side.",
+  "authors": [
+    "J. M. Hammersley",
+    "K. W. Morton"
+  ],
+  "year": 1954,
+  "proposer": "raidwaleed"
+}
