@@ -26,6 +26,10 @@
 # State in $BC: done.tsv (pull request, head, time: verdict given, all shards), rej.tsv (heads check-proof rejected),
 # verdicts.jsonl; the census job of the workflow gathers them from the previous run's artifacts.
 set -uo pipefail
+# OMA_NO_LOCAL_CHECKS=1: the runner's own switch (its .env or service environment): no Lean check here, ever.
+if [[ ${OMA_NO_LOCAL_CHECKS:-0} != 0 ]]; then
+  echo "OMA_NO_LOCAL_CHECKS=1: tools/batch_check.sh refuses to start: no Lean check on this runner" >&2; exit 9
+fi
 CMD="${1:-}"
 BC="${BC:?}"; WS="${WS:?}"; SHARD="${SHARD:-0}"; SHARDS="${SHARDS:-1}"; LANES="${LANES:-2}"
 mkdir -p "$BC/pub"
@@ -45,12 +49,25 @@ stage_submission() {
     ln "$W/submission.lean" "$W/root/$F"
 }
 
+# The batch clone leaves content/ out of its working tree. Read only the
+# relevant approved proposal from trusted HEAD for both lint paths.
+stage_proposal() {
+  local W="$1" id="${2#*/}" path entry
+  id="${id%%.*}"
+  [[ $id =~ ^[a-z0-9][a-z0-9-]{4,70}$ ]] || return 0
+  path="content/proposals/$id.json"
+  entry=$(git -C "$WS" ls-tree HEAD -- "$path") || return 1
+  [[ $entry == "100644 blob "* || $entry == "100755 blob "* ]] || return 0
+  mkdir -p "$W/root/content/proposals" &&
+    git -C "$WS" cat-file blob "HEAD:$path" > "$W/root/$path"
+}
+
 stage_lint_inputs() {
   local W="$1" F="$2" paths path
   paths=$(python3 -I "$W/root/tools/proof_checkout.py" --prerequisites "$F") || return 1
   mkdir -p "$W/root/reductions" "$W/root/statements" || return 1
   while IFS= read -r path; do
-    [[ -n "$path" ]] || continue
+    [[ -n "$path" && $path != content/proposals/* ]] || continue
     [[ -e "$WS/$path" || -L "$WS/$path" ]] || continue
     cp -al -- "$WS/$path" "$W/root/$path" || return 1
   done <<< "$paths"
@@ -112,6 +129,8 @@ prepare() {  # $1 work dir, $2 PR, $3 merge commit
       return 0
     fi
   fi
+  stage_proposal "$W" "$F" ||
+    { echo '{"verdict":"defer","reason":"could not read the proposal on main: tried again"}' > "$W/verdict.json"; return 0; }
   printf '%s' "$F" > "$W/file"
   if cp -al "$WS/tools" "$WS/data" "$W/root/"; then
     # prepare runs synchronously. Main cannot refresh between the minimal lint
@@ -169,12 +188,22 @@ sandbox() {  # $1 work dir
   fi
   # Memory cap per check (a cgroup through systemd-run, where sudo allows it): one heavy proof is killed alone instead
   # of the whole runner (shards died with "The runner has received a shutdown signal", exit 143). Exit 137 = the cap.
+  # OOMPolicy=kill: the scope gets memory.oom.group, so when the kernel kills at the cap it kills every process of the
+  # scope with SIGKILL, and the check ends with 137 ("out of memory"). With the default (stop), only Lean was killed and
+  # systemd then stopped the scope with SIGTERM: timeout relayed it and the check ended 124 (uutils coreutils' timeout,
+  # Ubuntu 26.04 runners) or 143 (GNU), with no verdict, as "checker produced no verdict (exit 124)", every time the
+  # proof was checked. (systemd may still send its SIGTERM; the kernel's group kill has already ended the check.)
+  # CHECK_MEM must be a size systemd takes (6G, 6.5G, 6291456K, bytes, 40%, infinity); any other value runs uncapped,
+  # logged once on standard error (systemd-run would refuse every check).
   local CAP=()
-  if [ -n "${CHECK_MEM:-}" ] && sudo -n true 2>/dev/null && command -v systemd-run > /dev/null; then
-    CAP=(sudo -n systemd-run --quiet --scope -p "MemoryMax=$CHECK_MEM" -p MemorySwapMax=0 --uid="$(id -u)" --gid="$(id -g)" --)
-    # probed once per job: if the runner cannot make the scope, checks run uncapped as before (never all faults)
+  if [ -n "${CHECK_MEM:-}" ] && ! [[ $CHECK_MEM =~ ^([1-9][0-9]{0,14}(\.[0-9]{1,6})?[KMGT]?|[1-9][0-9]{0,2}(\.[0-9]{1,6})?%|infinity)$ ]]; then
+    [ -e "$BC/cap.bad" ] || { touch "$BC/cap.bad"; log "memory cap: CHECK_MEM=$CHECK_MEM is not a size systemd takes, checks run uncapped" >&2; }
+  elif [ -n "${CHECK_MEM:-}" ] && sudo -n true 2>/dev/null && command -v systemd-run > /dev/null; then
+    CAP=(sudo -n systemd-run --quiet --scope -p "MemoryMax=$CHECK_MEM" -p MemorySwapMax=0 -p OOMPolicy=kill --uid="$(id -u)" --gid="$(id -g)" --)
+    # probed once per job, at a fixed 1G (whichever cap runs first, 6G or a check alone's, the answer is the same): if
+    # the runner cannot make the scope, checks run uncapped as before (never all faults)
     if [ ! -e "$BC/cap.ok" ] && [ ! -e "$BC/cap.no" ]; then
-      if "${CAP[@]}" bwrap --unshare-all --die-with-parent --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib \
+      if sudo -n systemd-run --quiet --scope -p MemoryMax=1G -p MemorySwapMax=0 -p OOMPolicy=kill --uid="$(id -u)" --gid="$(id -g)" -- bwrap --unshare-all --die-with-parent --ro-bind /usr /usr --symlink usr/bin /bin --symlink usr/lib /lib \
           --symlink usr/lib64 /lib64 --proc /proc --dev /dev --tmpfs /tmp /usr/bin/true > /dev/null 2>&1; then touch "$BC/cap.ok"; log "memory cap $CHECK_MEM per check: on"
       else touch "$BC/cap.no"; log "memory cap: systemd-run scope unavailable, checks run uncapped"; fi
     fi
@@ -366,10 +395,20 @@ needs_solo_retry() {  # $1 work dir, $2 whether another check overlapped
 try: d = json.load(open(sys.argv[1]))
 except Exception: sys.exit(1)
 r = d.get("reason") or ""
-resource = r.startswith(("timeout:", "checker produced no verdict: out of memory"))
+resource = r.startswith(("timeout:", "checker produced no verdict: out of memory", "checker infrastructure:")) or (r.startswith("does not compile (exit ") and r.endswith(": killed)"))
 ambiguous = r.startswith(("does not compile", "compiler reported errors", "checker produced no verdict", "could not build"))
 sys.exit(0 if d.get("verdict") in ("rejected", "fault") and (resource or (sys.argv[2] == "1" and ambiguous)) else 1)' "$1/verdict.json" "$2"
 }
+
+# CHECK_MEM_ALONE (default 13G): the memory cap of a check the runner runs alone (a second try, alone), where
+# CHECK_MEM (6G) is the cap of checks that share it. check-proof.yml checks one file on the same 16 GB runner uncapped,
+# so a proof that needs 6-13 GB is accepted there and must not fail here every time it is checked again alone.
+# A value that is not a size systemd takes (as CHECK_MEM, tools/batch_check.sh sandbox()) is taken as 13G; without a
+# valid CHECK_MEM (no cap) none is set.
+# (Also in tools/batch_lib.sh, for tools/batch_pr.sh and tools/site_batch.sh: this file stands alone.)
+alone_mem() { local m=${CHECK_MEM_ALONE:-13G}
+  [[ ${CHECK_MEM:-} =~ ^([1-9][0-9]{0,14}(\.[0-9]{1,6})?[KMGT]?|[1-9][0-9]{0,2}(\.[0-9]{1,6})?%|infinity)$ ]] || { echo ""; return; }
+  [[ $m =~ ^([1-9][0-9]{0,14}(\.[0-9]{1,6})?[KMGT]?|[1-9][0-9]{0,2}(\.[0-9]{1,6})?%|infinity)$ ]] || m=13G; echo "$m"; }
 
 # ---- what to check next ----------------------------------------------------------------------------------------------
 # Every open pull request whose current head has no verdict yet: none from this checker (done.tsv, all shards) and no
@@ -975,7 +1014,7 @@ worker() {
     if { [[ -n ${SHARED_EXTRA[$L]:-} ]] && ! jq -e '.verdict == "accepted"' "$W/verdict.json" >/dev/null 2>&1; } ||
         { (( LANES > 1 )) && needs_solo_retry "$W" "${LANE_OVERLAP[$L]:-0}"; }; then
       SOLO+=("$P $H $M")
-      log "#$P ${H:0:10}: checking again alone at the ordinary memory limit"
+      log "#$P ${H:0:10}: checking again alone, at the memory limit of a check alone"
     else
       record "$W" "$P" "$M" "$H"
       log "#$P checked in $(( $(date -u +%s) - ${LANE_T0[$1]:-0} )) s"
@@ -998,7 +1037,7 @@ worker() {
       local P H M; read -r P H M <<< "${SOLO[0]}"; SOLO=("${SOLO[@]:1}")
       local T0; T0=$(date -u +%s)
       LANE_ITEM[0]="$P $H $M"
-      prepare "$BC/w0" "$P" "$M" || sandbox "$BC/w0"
+      prepare "$BC/w0" "$P" "$M" || CHECK_MEM=$(alone_mem) sandbox "$BC/w0"
       local t; t=$(check_times "$BC/w0") && log "#$P ${H:0:10} $t"
       t=$(check_tail "$BC/w0") && log "#$P ${H:0:10} $t"
       record "$BC/w0" "$P" "$M" "$H"; unset "LANE_ITEM[0]"

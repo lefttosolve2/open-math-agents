@@ -5,6 +5,7 @@ namespace OMA.P_Erdos101_erdos_101_R20_H2_R3_H1
 open EuclideanGeometry
 open scoped Classical Finset BigOperators
 
+
 private lemma exists_avoiding (Bad : Finset ℝ) : ∃ t : ℝ, t ∉ Bad := by
   by_cases hne : Bad.Nonempty
   · exact ⟨Bad.max' hne + 1, fun h => by linarith [Finset.le_max' Bad _ h]⟩
@@ -12,6 +13,8 @@ private lemma exists_avoiding (Bad : Finset ℝ) : ∃ t : ℝ, t ∉ Bad := by
 
 -- Lagrange interpolation identity for 4 distinct reals:
 -- ∑ i : Fin 4, (z i)^d / ∏ j ≠ i, (z i - z j) = 0 for d = 0, 1, 2
+-- Conversely, if ∑ i : Fin 4, f i / ∏ j ≠ i, (z i - z j) = 0, then there is a degree ≤ 2 univariate poly
+-- a₀ + a₁ X + a₂ X² matching f i at z i for all i : Fin 4!
 private lemma exists_quad_of_divdiff_zero (z f : Fin 4 → ℝ) (hinj : Function.Injective z)
     (hzero : ∑ i : Fin 4, f i * (∏ j ∈ Finset.univ.erase i, (z i - z j))⁻¹ = 0) :
     ∃ a0 a1 a2 : ℝ, ∀ i : Fin 4, f i = a0 + a1 * z i + a2 * (z i) ^ 2 := by
@@ -379,6 +382,7 @@ private theorem h1_r20_r3 :
     fun s1 s2 h => hcT_inj (Subtype.ext h), fun s => (cT s).2, fun r => ?_, hdet_ne⟩
   exact ⟨hvL_inj (rL r).1 (rL r).2, (rL r).1, (Set.Finite.mem_toFinset hlines_fin).mp (rL r).2,
     hvL_mem (rL r).1 (rL r).2⟩
+
 
 end OMA.P_Erdos101_erdos_101_R20_H2_R3_H1
 
