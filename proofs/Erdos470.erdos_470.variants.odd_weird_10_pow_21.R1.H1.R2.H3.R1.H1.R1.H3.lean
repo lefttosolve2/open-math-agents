@@ -381,44 +381,6 @@ theorem tightlySorted_pairwise {ds : List ℕ} (h : tightlySorted ds = true) :
 theorem tightlySorted_nodup {ds : List ℕ} (h : tightlySorted ds = true) : ds.Nodup :=
   (tightlySorted_pairwise h).imp Nat.ne_of_lt
 
-theorem pseudoperfect_of_excess_list {n : ℕ} {ds : List ℕ}
-    (hn : 0 < n) (hnodup : ds.Nodup) (hdivs : ∀ d ∈ ds, d ∣ n ∧ d < n)
-    (hsum : ∑ d ∈ n.divisors, d = 2 * n + ds.sum) : n.Pseudoperfect := by
-  have hds : ∑ d ∈ ds.toFinset, d = ds.sum := by
-    clear hsum hdivs
-    induction ds with
-    | nil => simp
-    | cons d ds ih =>
-      obtain ⟨hd, hnd⟩ := List.nodup_cons.mp hnodup
-      have hd' : d ∉ ds.toFinset := by simpa using hd
-      rw [List.toFinset_cons, sum_insert hd', List.sum_cons, ih hnd]
-  have hsub : ds.toFinset ⊆ n.properDivisors := by
-    intro d hd
-    exact Nat.mem_properDivisors.mpr (hdivs d (List.mem_toFinset.mp hd))
-  refine ⟨hn, n.properDivisors \ ds.toFinset, sdiff_subset, ?_⟩
-  have hdiff := sum_sdiff (f := fun d : ℕ => d) hsub
-  rw [Nat.sum_divisors_eq_sum_properDivisors_add_self] at hsum
-  omega
-
-theorem close_minimum_eq_two {b : Box}
-    (h : divisorSum b.minimum = 2 * number b.minimum) : b.Closed := by
-  intro xs ys hmatch hvalid hw hproper
-  have hv : PrimeCoordinates b.minimum := minimum_valid hmatch.1 (primeCoordinates_left hvalid)
-  have hp : ¬ (number b.minimum).Abundant := by
-    rw [Nat.abundant_iff_sum_divisors, ← divisorSum_eq hv, h]
-    exact lt_irrefl _
-  exact close_at_nondeficient_minimum h.ge (Or.inl hp) xs ys hmatch hvalid hw hproper
-
-theorem close_minimum_witness {b : Box} {ds : List ℕ}
-    (hnodup : ds.Nodup) (hdivs : ∀ d ∈ ds, d ∣ number b.minimum ∧ d < number b.minimum)
-    (hsum : divisorSum b.minimum = 2 * number b.minimum + ds.sum) : b.Closed := by
-  intro xs ys hmatch hvalid hw hproper
-  have hv : PrimeCoordinates b.minimum := minimum_valid hmatch.1 (primeCoordinates_left hvalid)
-  have hnondef : 2 * number b.minimum ≤ divisorSum b.minimum := by omega
-  have h : (number b.minimum).Pseudoperfect := pseudoperfect_of_excess_list
-    (number_pos hv.1) hnodup hdivs (divisorSum_eq hv ▸ hsum)
-  exact close_at_nondeficient_minimum hnondef (Or.inr (Or.inl h)) xs ys hmatch hvalid hw hproper
-
 theorem close_minimum_has_nondeficient_divisor {b : Box} {d : ℕ}
     (hnondef : 2 * number b.minimum ≤ divisorSum b.minimum)
     (hdvd : d ∣ number b.minimum) (hdlt : d < number b.minimum) (hd : ¬ d.Deficient) :
@@ -439,27 +401,6 @@ theorem number_gt_one_of_tail {p : ℕ} {ys : Coordinates} (h : TailFits p ys)
     by_cases hnil : ys = []
     · simpa [hnil, number] using hpow
     · exact hpow.trans_le (Nat.le_mul_of_pos_right _ (ih ht hnil).pos)
-
-theorem close_minimum_with_tail {b : Box} (hr : 0 < b.remaining)
-    (hnondef : 2 * number b.minimum ≤ divisorSum b.minimum) : b.Closed := by
-  intro xs ys ⟨hfit, htail, hylen⟩ hvalid hw hprimitive
-  have hne : ys ≠ [] := by
-    rintro rfl
-    simp at hylen
-    omega
-  have hlarge := number_gt_one_of_tail htail hne
-  have hxs : 0 < number xs := number_pos (primeCoordinates_left hvalid).1
-  have hdvd := minimum_dvd hfit
-  have hlt : number b.minimum < number (xs ++ ys) := by
-    rw [number_append]
-    exact (Nat.le_of_dvd hxs hdvd).trans_lt (by
-      simpa using (Nat.mul_lt_mul_of_pos_left hlarge hxs))
-  have hmem : number b.minimum ∈ (number (xs ++ ys)).properDivisors :=
-    Nat.mem_properDivisors.mpr ⟨by
-      rw [number_append]
-      exact dvd_mul_of_dvd_left hdvd _, hlt⟩
-  have hv : PrimeCoordinates b.minimum := minimum_valid hfit (primeCoordinates_left hvalid)
-  exact (deficient_iff_divisorSum_lt hv).mp (hprimitive _ hmem) |>.not_ge hnondef
 
 def decrement : Coordinates → ℕ → Coordinates
   | [], _ => []
@@ -518,12 +459,6 @@ namespace OddWeirdSubproblems
 def witnessOk (n s : ℕ) (ds : List ℕ) : Bool :=
   ds.all (fun d => decide (d ∣ n ∧ d < n)) && tightlySorted ds && decide (s = 2 * n + ds.sum)
 
-theorem witnessOk_closes {b : Box} {ds : List ℕ}
-    (h : witnessOk (number b.minimum) (divisorSum b.minimum) ds = true) :
-    b.Closed := by
-  simp only [witnessOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
-  exact close_minimum_witness (tightlySorted_nodup h.1.2) (by simpa using h.1.1) h.2
-
 def decrementOk (fs : Coordinates) (i : ℕ) : Bool :=
   let ds := decrement fs i
   decide (number ds < number fs ∧ 2 * number ds ≤ divisorSum ds)
@@ -533,18 +468,6 @@ def minimumOk (witness : ℕ → List ℕ) (b : Box) : Bool :=
   let s := divisorSum b.minimum
   decide (0 < b.remaining) || decide (s = 2 * n) ||
     (List.range b.slots.length).any (decrementOk b.minimum) || witnessOk n s (witness n)
-
-theorem minimumOk_closes {witness : ℕ → List ℕ} {b : Box}
-    (hnondef : 2 * number b.minimum ≤ divisorSum b.minimum)
-    (h : minimumOk witness b = true) : b.Closed := by
-  simp only [minimumOk, Bool.or_eq_true, decide_eq_true_eq, List.any_eq_true] at h
-  rcases h with ((h | h) | h) | h
-  · exact close_minimum_with_tail h hnondef
-  · exact close_minimum_eq_two h
-  · obtain ⟨i, _, hi⟩ := h
-    simp only [decrementOk, decide_eq_true_eq] at hi
-    exact close_minimum_decrement hnondef hi.1 hi.2
-  · exact witnessOk_closes h
 
 def chooseSlot (b : Box) : Option ℕ :=
   ((b.slots.zipIdx.filter (fun (s, _) => !s.fixed)).foldl
@@ -811,78 +734,9 @@ end OddWeirdSubproblems
 
 namespace OddWeirdSubproblems
 
-/-- When the fresh prime is small, the minimum with exponent one is already
-nondeficient. A pseudoperfect certificate for that minimum closes the entire
-box, including all greater exponents of the fresh or old primes. -/
-theorem close_squarefree_interval
-    {ss : List Slot} {q next : ℕ} {m s h a b c : ℕ}
-    (hm : number (ss.map Slot.minimum) = m)
-    (hs : divisorSum (ss.map Slot.minimum) = s)
-    (hdef : s ≤ 2 * m)
-    (hh : h = 0 ∨ (h ∣ m ∧ h < m)) (hc : c = 0 ∨ c = m)
-    (hcover : ∀ x, a ≤ x → x ≤ b → ∃ t ⊆ m.properDivisors, ∑ d ∈ t, d = x)
-    (hlo : a + c + (2 * m - s + h) * q ≤ s)
-    (hhi : s ≤ b + c + (2 * m - s + h) * q)
-    (hnd : (2 * m - s) * q ≤ s) :
-    (⟨ss ++ [⟨q, 1, false⟩], next, 0⟩ : Box).Closed := by
-  let box : Box := ⟨ss ++ [⟨q, 1, false⟩], next, 0⟩
-  intro xs ys hmatch hvalid hw hprim
-  have hminimum : PrimeCoordinates box.minimum :=
-    minimum_valid hmatch.1 (primeCoordinates_left hvalid)
-  have hcoords : box.minimum = ss.map Slot.minimum ++ [(q, 1)] := by
-    simp [box, Box.minimum, Slot.minimum]
-  rw [hcoords] at hminimum
-  have hq : q.Prime := hminimum.1 (q, 1) (by simp)
-  have hqcop : q.Coprime m := by
-    rw [← hm]
-    apply Nat.coprime_list_prod_right_iff.mpr
-    intro w hw
-    obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hw
-    have hyq := (List.pairwise_append.mp hminimum.2).2.2 y hy (q, 1) (by simp)
-    rw [← pow_one q]
-    exact Nat.coprime_pow_primes _ _ hq (hminimum.1 y (List.mem_append_left _ hy)) (Ne.symm hyq.ne)
-  have hsum : ∑ d ∈ m.divisors, d = s := by
-    rw [← hm, ← divisorSum_eq (primeCoordinates_left hminimum), hs]
-  have hnot : ¬ q ∣ m := hq.coprime_iff_not_dvd.mp hqcop
-  have hpp : (m * q).Pseudoperfect := squarefreePseudoperfectOfProperInterval hq hnot
-    hsum hdef (hh.imp_right Nat.mem_properDivisors.mpr) hc hcover hlo hhi
-  have hn : number box.minimum = m * q := by
-    rw [hcoords, number_append, hm]
-    simp [number]
-  have hd : 2 * number box.minimum ≤ divisorSum box.minimum := by
-    rw [divisorSum_eq (hcoords.symm ▸ hminimum), hn]
-    have he := squarefreeExcess hq hnot hsum hdef
-    omega
-  exact close_at_nondeficient_minimum hd (Or.inr (Or.inl (hn.symm ▸ hpp)))
-    xs ys hmatch hvalid hw hprim
-
 def HeadRangeClosed (ss : List Slot) (r lo hi : ℕ) : Prop :=
   ∀ q, lo ≤ q → q < hi → q.Prime → Odd q →
     (⟨ss ++ [⟨q, 1, false⟩], q + 2, r⟩ : Box).Closed
-
-theorem headRange_single {ss : List Slot} {r q : ℕ}
-    (h : q.Prime → Odd q → (⟨ss ++ [⟨q, 1, false⟩], q + 2, r⟩ : Box).Closed) :
-    HeadRangeClosed ss r q (q + 1) := by
-  intro p hlo hhi hp ho
-  have e : p = q := by omega
-  subst p
-  exact h hp ho
-
-theorem headRange_squarefree {ss : List Slot} {m s h a b c lo hi : ℕ}
-    (hm : number (ss.map Slot.minimum) = m)
-    (hs : divisorSum (ss.map Slot.minimum) = s)
-    (hdef : s ≤ 2 * m)
-    (hh : h = 0 ∨ (h ∣ m ∧ h < m)) (hc : c = 0 ∨ c = m)
-    (hcover : ∀ x, a ≤ x → x ≤ b → ∃ t ⊆ m.properDivisors, ∑ d ∈ t, d = x)
-    (hlow : s ≤ b + c + (2 * m - s + h) * lo)
-    (hhigh : a + c + (2 * m - s + h) * (hi - 1) ≤ s) :
-    HeadRangeClosed ss 0 lo hi := by
-  intro q hqlo hqhi _ _
-  have hu : q ≤ hi - 1 := by omega
-  have ha := Nat.mul_le_mul_left (2 * m - s + h) hu
-  have hb := Nat.mul_le_mul_left (2 * m - s + h) hqlo
-  have hc' := Nat.mul_le_mul_right q (show 2 * m - s ≤ 2 * m - s + h by omega)
-  exact close_squarefree_interval hm hs hdef hh hc hcover (by omega) (by omega) (by omega)
 
 theorem decrement_append_left {xs ys : Coordinates} {i : ℕ} (hi : i < xs.length) :
     decrement (xs ++ ys) i = decrement xs i ++ ys := by
@@ -1118,10 +972,6 @@ structure CoreCoverage where
   seedHi : ℕ
   central : List IntervalSource
 
-def IntervalSource.endpoints (c : CoreCoverage) (t : IntervalSource) : ℕ × ℕ :=
-  if t.kind = 2 then (c.proper.sum - t.high, c.proper.sum - t.low)
-  else (t.low, t.high)
-
 def IntervalSource.ok (n : ℕ) (c : CoreCoverage) (t : IntervalSource) : Bool :=
   if t.kind = 0 then
     divisorListOk n (c.small ++ c.growing) &&
@@ -1137,12 +987,6 @@ def IntervalSource.ok (n : ℕ) (c : CoreCoverage) (t : IntervalSource) : Bool :
       decide (t.low ≤ t.high ∧ t.high ≤ c.proper.sum)
   else false
 
-structure SweepInterval where
-  source : IntervalSource
-  multiple : ℕ
-  shift : ℕ
-  remainUntil : ℕ
-
 end OddWeirdSubproblems
 
 namespace OddWeirdSubproblems
@@ -1157,23 +1001,6 @@ structure LiteralInterval where
   multiple : ℕ
   shift : ℕ
 
-def literalIntervalOk (n s first stop : ℕ) (a : LiteralInterval) : Bool :=
-  let high := a.seedHigh + a.growth.sum
-  let slope := 2 * n - s + a.multiple
-  divisorListOk n (a.seed ++ a.growth) &&
-  bitIntervalOk a.seed a.low a.seedHigh &&
-  growIntervalOk a.low a.seedHigh a.growth &&
-  decide (s ≤ 2 * n ∧ (a.multiple = 0 ∨ (a.multiple ∣ n ∧ a.multiple < n)) ∧
-    (a.shift = 0 ∨ a.shift = n) ∧
-    s ≤ high + a.shift + slope * first ∧ a.low + a.shift + slope * (stop - 1) ≤ s)
-
-theorem literalIntervalOk_closes {ss : List Slot} {first stop : ℕ} {a : LiteralInterval}
-    (h : literalIntervalOk (number (ss.map Slot.minimum)) (divisorSum (ss.map Slot.minimum))
-      first stop a = true) : HeadRangeClosed ss 0 first stop := by
-  simp only [literalIntervalOk, Bool.and_eq_true, decide_eq_true_eq] at h
-  exact headRange_squarefree rfl rfl h.2.1 h.2.2.1 h.2.2.2.1
-    (cover_of_validated_growth h.1.1.1 h.1.1.2 h.1.2) h.2.2.2.2.1 h.2.2.2.2.2
-
 inductive SweepAction where
   | nonprimitive (i stop : ℕ)
   | interval (stop : ℕ) (cert : LiteralInterval)
@@ -1184,90 +1011,9 @@ def SweepAction.stop (first : ℕ) : SweepAction → ℕ
   | .nonprimitive _ stop | .interval stop _ | .composite stop => stop
   | .point _ => first + 1
 
-def sweepActionOk (ss : List Slot) (first : ℕ) : SweepAction → Bool
-  | .nonprimitive i stop =>
-    let fs := ss.map Slot.minimum
-    let ds := decrement fs i
-    let z := number ds
-    let t := divisorSum ds
-    decide (i < ss.length ∧ z < number fs ∧ (2 * z - t) * (stop - 1) ≤ t)
-  | .interval stop cert =>
-    let fs := ss.map Slot.minimum
-    literalIntervalOk (number fs) (divisorSum fs) first stop cert
-  | .composite stop =>
-    (List.range (stop - first)).all
-      (fun j => decide ((first + j) % 2 = 0) || !mayBeOddPrime (first + j))
-  | .point ds =>
-    let b : Box := ⟨ss ++ [⟨first, 1, false⟩], first + 2, 0⟩
-    decide (2 * number b.minimum ≤ divisorSum b.minimum) &&
-      minimumOk (fun _ => ds) b
-
-theorem sweepActionOk_closes {ss : List Slot} {first : ℕ} {a : SweepAction}
-    (h : sweepActionOk ss first a = true) : HeadRangeClosed ss 0 first (a.stop first) := by
-  cases a with
-  | nonprimitive i stop =>
-    simp only [sweepActionOk, decide_eq_true_eq] at h
-    exact headRange_decrement_nondeficient h.1 rfl rfl h.2.1 h.2.2
-  | interval stop cert =>
-    exact literalIntervalOk_closes h
-  | composite stop =>
-    simp only [sweepActionOk, List.all_eq_true, Bool.or_eq_true, decide_eq_true_eq,
-      Bool.not_eq_true'] at h
-    intro q hlo hhi hp ho
-    change q < stop at hhi
-    have hno := h (q - first) (List.mem_range.mpr (by omega))
-    rw [show first + (q - first) = q by omega] at hno
-    rcases hno with he | hnp
-    · obtain ⟨k, hk⟩ := ho
-      omega
-    · exact (Bool.false_ne_true (hnp.symm.trans (mayBeOddPrime_of_prime hp))).elim
-  | point ds =>
-    simp only [sweepActionOk, Bool.and_eq_true, decide_eq_true_eq] at h
-    exact headRange_single (fun _ _ => minimumOk_closes h.1 h.2)
-
-structure LiteralInputs where
-  point : Box → List ℕ
-  sweep : Box → List SweepAction
-
 end OddWeirdSubproblems
 
 namespace OddWeirdSubproblems
-
-structure PointReplay where
-  verify : Box → List ℕ → Option (List ℕ)
-  sound : ∀ {b data tail}, verify b data = some tail → b.Closed
-
-def PointReplay.ofDivisors (read : Box → List ℕ → Option (List ℕ × List ℕ)) : PointReplay where
-  verify b data := do
-    let (ds, tail) ← read b data
-    if witnessOk (number b.minimum) (divisorSum b.minimum) ds then some tail else none
-  sound := by
-    intro b data tail h
-    obtain ⟨⟨ds, tail'⟩, _, h⟩ := Option.bind_eq_some_iff.mp h
-    dsimp only at h
-    split at h
-    · exact witnessOk_closes ‹_›
-    · contradiction
-
-abbrev SweepReader := Box → ℕ → ℕ → List ℕ → Option (SweepAction × List ℕ)
-
-structure SweepVerifier where
-  run : Box → ℕ → ℕ → List ℕ → Option (ℕ × List ℕ)
-  sound : ∀ {b first top data stop tail}, run b first top data = some (stop, tail) →
-    HeadRangeClosed b.slots 0 first stop
-
-def SweepVerifier.ofActions (reader : SweepReader) : SweepVerifier where
-  run b first top data := do
-    let (a, rest) ← reader b first top data
-    if sweepActionOk b.slots first a then some (a.stop first, rest) else none
-  sound := by
-    intro b first top data stop tail h
-    obtain ⟨⟨a, rest⟩, _, h⟩ := Option.bind_eq_some_iff.mp h
-    dsimp only at h
-    split at h
-    · have he : a.stop first = stop := by simpa using congrArg (Option.map Prod.fst) h
-      exact he ▸ sweepActionOk_closes ‹_›
-    · contradiction
 
 structure BranchPruning where
   verify : Box → List ℕ → Option (Bool × List ℕ)
@@ -1539,61 +1285,6 @@ def GapUpTo (n g : ℕ) : Prop :=
 instance (n g : ℕ) : Decidable (GapUpTo n g) := by
   unfold GapUpTo
   infer_instance
-
-/-- Multiplying by any prime propagates the proper-divisor gap bound,
-including when the prime already divides the core. -/
-theorem GapUpTo.mul_prime {u q g : ℕ} (hg : GapUpTo u g) (hu : 0 < u) (hq : q.Prime) :
-    GapUpTo (u * q) (max (q * g) (2 * u - ∑ d ∈ u.divisors, d)) := by
-  let G := max (q * g) (2 * u - ∑ d ∈ u.divisors, d)
-  have hle : q * g ≤ G := le_max_left _ _
-  have hult : u < u * q := by
-    simpa only [mul_one] using Nat.mul_lt_mul_of_pos_left hq.one_lt hu
-  have hsub : u.properDivisors ⊆ (u * q).properDivisors := by
-    intro d hd
-    obtain ⟨hdvd, hlt⟩ := Nat.mem_properDivisors.mp hd
-    exact Nat.mem_properDivisors.mpr ⟨hdvd.trans (dvd_mul_right u q), hlt.trans hult⟩
-  have hsum (d : ℕ) : (∑ x ∈ u.properDivisors.filter (· < d), x) ≤
-      ∑ x ∈ (u * q).properDivisors.filter (· < d), x := by
-    apply Finset.sum_le_sum_of_subset
-    intro x hx
-    obtain ⟨hx, hlt⟩ := Finset.mem_filter.mp hx
-    exact Finset.mem_filter.mpr ⟨hsub hx, hlt⟩
-  intro d hd
-  obtain ⟨hdvd, hdlt⟩ := Nat.mem_properDivisors.mp hd
-  obtain ⟨a, b, ha, hb, rfl⟩ := exists_dvd_and_dvd_of_dvd_mul hdvd
-  rcases (Nat.dvd_prime hq).mp hb with hb | hb
-  · subst b
-    simp only [mul_one]
-    have hal := Nat.le_of_dvd hu ha
-    by_cases h : a = u
-    · subst a
-      have hB : 2 * u - ∑ d ∈ u.divisors, d ≤ G := le_max_right _ _
-      rw [Nat.sum_divisors_eq_sum_properDivisors_add_self] at hB
-      have hsumu : u.properDivisors.filter (· < u) = u.properDivisors :=
-        Finset.filter_true_of_mem fun d hd => (Nat.mem_properDivisors.mp hd).2
-      have hs := hsum u
-      rw [hsumu] at hs
-      omega
-    · have hap : a ∈ u.properDivisors := Nat.mem_properDivisors.mpr ⟨ha, lt_of_le_of_ne hal h⟩
-      exact (hg a hap).trans (Nat.add_le_add ((Nat.le_mul_of_pos_left g hq.pos).trans hle) (hsum a))
-  · subst b
-    have hap : a ∈ u.properDivisors := Nat.mem_properDivisors.mpr
-      ⟨ha, (Nat.mul_lt_mul_right hq.pos).mp hdlt⟩
-    rw [mul_comm a q]
-    have hscaled : (u.properDivisors.filter (· < a)).image (q * ·) ⊆
-        (u * q).properDivisors.filter (· < q * a) := by
-      intro x hx
-      obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hx
-      obtain ⟨hy, hylt⟩ := Finset.mem_filter.mp hy
-      obtain ⟨hyd, hyu⟩ := Nat.mem_properDivisors.mp hy
-      refine Finset.mem_filter.mpr ⟨?_, Nat.mul_lt_mul_of_pos_left hylt hq.pos⟩
-      rw [mul_comm u q]
-      exact Nat.mem_properDivisors.mpr ⟨mul_dvd_mul_left q hyd, Nat.mul_lt_mul_of_pos_left hyu hq.pos⟩
-    have hsumScaled := Finset.sum_le_sum_of_subset (f := fun x : ℕ => x) hscaled
-    rw [Finset.sum_image (fun _ _ _ _ h => mul_left_cancel₀ hq.ne_zero h), ← Finset.mul_sum] at hsumScaled
-    exact (Nat.mul_le_mul_left q (hg a hap)).trans (by
-      rw [Nat.mul_add]
-      exact Nat.add_le_add hle hsumScaled)
 
 theorem sum_filtered_toFinset_eq_listSum {ds : List ℕ} (hnd : ds.Nodup) (d : ℕ) :
     (∑ x ∈ ds.toFinset.filter (· < d), x) = (ds.filter (fun x => decide (x < d))).sum := by
@@ -2424,15 +2115,6 @@ def CoverInv (u C G : ℕ) (NS : List ℕ) : Prop :=
 def coverNS (seed : List ℕ) (C : ℕ) : List ℕ :=
   (List.range C).filter fun x => !(subsetBits seed).testBit x
 
-/-- Checker for a cover context built from verified central-cover data. -/
-def coverCtxOk (fs : Coordinates) (data : CentralCoverData) (G : ℕ) : Bool :=
-  let u := number fs
-  let T := divisorSum fs - u
-  data.ok u T && decide (0 < data.low ∧ 0 < G ∧ data.low ≤ u ∧ 2 * data.low ≤ T) &&
-    lowDensityOk data.seed data.low G
-
-/-- Size-aware lift check along rem further primes. base is a lower bound for the current
-prefix, Tl a lower bound for its proper-divisor sum, P a lower bound for the next prime. -/
 def sizeLiftOk (B C G : ℕ) : ℕ → ℕ → ℕ → ℕ → Bool
   | _, _, _, 0 => true
   | base, Tl, P, rem + 1 =>
@@ -2501,13 +2183,6 @@ theorem last_prime_excess {u s q x : ℕ} (hdef : s < 2 * u)
   have hsx : s - x = d * q := by omega
   rw [hd', hsx]
   refine ⟨by omega, ⟨q, rfl⟩, Nat.mul_div_cancel_left q hdpos⟩
-
-theorem excess_dvd_of_gcd {u s sw w x : ℕ} (heq : s * sw = 2 * u * w + x) :
-    Nat.gcd (2 * u) s ∣ x := by
-  have h1 : Nat.gcd (2 * u) s ∣ 2 * u * w := Dvd.dvd.mul_right (Nat.gcd_dvd_left _ _) w
-  have h2 : Nat.gcd (2 * u) s ∣ s * sw := Dvd.dvd.mul_right (Nat.gcd_dvd_right _ _) sw
-  rw [heq] at h2
-  exact (Nat.dvd_add_right h1).1 h2
 
 theorem powerSum_mul_pred (q b : ℕ) (hq : 1 ≤ q) :
     powerSum q b * (q - 1) + 1 = q ^ (b + 1) := by
@@ -2643,14 +2318,6 @@ theorem coverInv_of_data {fs : Coordinates} (hv : PrimeCoordinates fs)
     exact ⟨hx, by simpa using hb⟩
   obtain ⟨t, ht, hs⟩ := testBit_subsetBits hnodup hbit
   exact ⟨t, ht.trans hsub, hs⟩
-
-theorem coverInv_of_coverCtxOk {fs : Coordinates} (hv : PrimeCoordinates fs)
-    {data : CentralCoverData} {G : ℕ} (h : coverCtxOk fs data G = true) :
-    CoverInv (number fs) data.low G (coverNS data.seed data.low) := by
-  simp only [coverCtxOk, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨hok, hpos⟩, hd⟩ := h
-  obtain ⟨hnodup, _⟩ := CentralCoverData.seed_sound hok
-  exact coverInv_of_data hv hok hpos (lowDensityOk_sound hnodup hd)
 
 def denseFold (bits : ℕ) : ℕ → ℕ
   | 0 => 0
@@ -2966,95 +2633,6 @@ theorem x1_sound {B u s P C G : ℕ} {NS : List ℕ}
     · rw [← hqeq] at h
       exact zoneLoopOk_sound (by omega) 80 2 b h (by omega) hlt hE
 
-/-- Unverified modular inverse search (extended Euclid, coefficients kept modulo m). -/
-def invLoop : ℕ → ℕ → ℕ → ℕ → ℕ → ℕ → ℕ
-  | 0, _, _, _, t0, _ => t0
-  | fuel + 1, m, r0, r1, t0, t1 =>
-    if r1 = 0 then t0
-    else invLoop fuel m r1 (r0 % r1) t1 ((t0 + (m - (r0 / r1 * t1) % m)) % m)
-
-def modInv (m a : ℕ) : ℕ := invLoop 200 m m (a % m) 0 1
-
-/-- Every hole divisible by g = gcd(2u, s) forces the cofactor into a residue class modulo
-s / g whose least element is already too large. -/
-def xsHolesOk (B u s : ℕ) (NS : List ℕ) : Bool :=
-  let g := Nat.gcd (2 * u) s
-  let hs := NS.filter fun x => decide (g ∣ x)
-  hs.isEmpty ||
-    (let A := s / g
-     let D := 2 * u / g
-     let inv := modInv A D
-     decide ((D * inv) % A = 1 % A) &&
-       hs.all fun x => decide (B ≤ u * (((A - (x / g) % A) * inv) % A)))
-
-/-- The residue rule for the exact prefix u with s = sigma(u) and r further primes. -/
-def xsOk (B u s P r C G : ℕ) (NS : List ℕ) : Bool :=
-  decide (u + 2 * C ≤ (P + 1) * (s - u) + 1) && sizeLiftOk B C G u (s - u) P r &&
-    xsHolesOk B u s NS
-
-theorem xs_sound {B u s P C G : ℕ} {NS : List ℕ} {ys : Coordinates}
-    (hs : ∑ d ∈ u.divisors, d = s) (hinv : CoverInv u C G NS)
-    (hok : xsOk B u s P ys.length C G NS = true)
-    (hv : PrimeCoordinates ys) (htail : TailFits P ys) (hcop : u.Coprime (number ys))
-    (hlt : u * number ys < B) (hA : (u * number ys).Abundant) :
-    (u * number ys).Pseudoperfect := by
-  have hu : 0 < u := lt_of_lt_of_le hinv.1 hinv.2.2.1
-  have hT : ∑ d ∈ u.properDivisors, d = s - u := by
-    have := Nat.sum_divisors_eq_sum_properDivisors_add_self (n := u)
-    omega
-  have hspos : 0 < s := by
-    have := Nat.sum_divisors_eq_sum_properDivisors_add_self (n := u)
-    omega
-  unfold xsOk at hok
-  simp only [Bool.and_eq_true, decide_eq_true_eq] at hok
-  obtain ⟨⟨hA2, hlift⟩, hholes⟩ := hok
-  rw [← hT] at hA2 hlift
-  have hinvn := coverInv_tail_of_sizeLiftOk hinv hv htail hcop hlt hA2 hlift
-  apply pseudoperfect_of_coverInv hinvn hA
-  intro hE
-  have hsig : ∑ d ∈ (u * number ys).divisors, d
-      = s * ∑ d ∈ (number ys).divisors, d := by
-    rw [Nat.Coprime.sum_divisors_mul hcop, hs]
-  rw [hsig] at hE
-  have hlt2 : 2 * (u * number ys) < s * ∑ d ∈ (number ys).divisors, d := by
-    have h1 := Nat.sum_divisors_eq_sum_properDivisors_add_self (n := u * number ys)
-    unfold Nat.Abundant at hA
-    rw [hsig] at h1
-    omega
-  generalize hw : number ys = w at *
-  generalize hsw : ∑ d ∈ w.divisors, d = sw at *
-  generalize hEd : s * sw - 2 * (u * w) = E at *
-  have heq : s * sw = 2 * u * w + E := by
-    rw [mul_assoc, ← hEd]
-    exact (Nat.add_sub_of_le hlt2.le).symm
-  have hg1 : Nat.gcd (2 * u) s ∣ 2 * u * w :=
-    Dvd.dvd.mul_right (Nat.gcd_dvd_left _ _) w
-  have hg2 : Nat.gcd (2 * u) s ∣ s * sw :=
-    Dvd.dvd.mul_right (Nat.gcd_dvd_right _ _) sw
-  rw [heq] at hg2
-  have hgE : Nat.gcd (2 * u) s ∣ E := (Nat.dvd_add_right hg1).mp hg2
-  have hgpos : 0 < Nat.gcd (2 * u) s := Nat.gcd_pos_of_pos_right _ hspos
-  have hmem : E ∈ NS.filter (fun x => decide (Nat.gcd (2 * u) s ∣ x)) :=
-    List.mem_filter.2 ⟨hE, by simpa using hgE⟩
-  unfold xsHolesOk at hholes
-  simp only [Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true,
-    List.isEmpty_iff] at hholes
-  rcases hholes with h | ⟨hinvc, hall⟩
-  · rw [h] at hmem
-    simp at hmem
-  · have hB := hall E hmem
-    have hsA : s = Nat.gcd (2 * u) s * (s / Nat.gcd (2 * u) s) :=
-      (Nat.mul_div_cancel' (Nat.gcd_dvd_right _ _)).symm
-    have hDA : 2 * u = Nat.gcd (2 * u) s * (2 * u / Nat.gcd (2 * u) s) :=
-      (Nat.mul_div_cancel' (Nat.gcd_dvd_left _ _)).symm
-    have heq' : s * sw = 2 * u * w + Nat.gcd (2 * u) s * (E / Nat.gcd (2 * u) s) := by
-      rw [Nat.mul_div_cancel' hgE]
-      exact heq
-    have := hole_excluded_of_inverse hgpos hsA hDA hinvc heq' hB
-    omega
-
-/-- Every abundant primitive member below B of the exact prefix fs with r further primes,
-all at least P, is pseudoperfect. -/
 def NodeClosed (B : ℕ) (fs : Coordinates) (P r : ℕ) : Prop :=
   ∀ ys : Coordinates, TailFits P ys → ys.length = r → PrimeCoordinates (fs ++ ys) →
     number (fs ++ ys) < B → (number (fs ++ ys)).Abundant →
@@ -3087,19 +2665,6 @@ noncomputable def force {α : Type} (v : ℕ) (k : ℕ → α) : α :=
 theorem force_eq {α : Type} (v : ℕ) (k : ℕ → α) : force v k = k v := by
   cases v <;> rfl
 
-/-- Evaluate the entries of a list before passing it on. -/
-noncomputable def forceList {α : Type} : List ℕ → (List ℕ → α) → α
-  | [], k => k []
-  | x :: xs, k => force x fun x1 => forceList xs fun xs1 => k (x1 :: xs1)
-
-theorem forceList_eq {α : Type} (l : List ℕ) (k : List ℕ → α) : forceList l k = k l := by
-  induction l generalizing k with
-  | nil => rfl
-  | cons x xs ih => simp only [forceList, force_eq, ih]
-
-/-! Sieve -/
-
-/-- Bits at the multiples of p below p * 2 ^ k. -/
 def multMask (p : ℕ) : ℕ → ℕ
   | 0 => 1
   | k + 1 => bitsStep (multMask p k) (p * 2 ^ k)
@@ -3115,25 +2680,6 @@ def sieveMask (lg : ℕ) : ℕ := (List.range (2 ^ (lg / 2) / 2)).foldl (sieveSt
 
 /-! Cover builder -/
 
-/-- One plus the highest position up to W / 2 that is missing from bits, zero if none. -/
-def lowOf (bits W : ℕ) : ℕ :=
-  let mask := 2 ^ (W / 2 + 1) - 1
-  let missing := mask ^^^ (mask &&& bits)
-  if missing = 0 then 0 else Nat.log2 missing + 1
-
-/-- Least window length G, by search. The third argument is denseFold bits G. -/
-def findG (bits C : ℕ) : ℕ → ℕ → ℕ → ℕ
-  | 0, G, _ => G
-  | fuel + 1, G, fold =>
-    if fold &&& (2 ^ (C + 1 - G) - 1) = 2 ^ (C + 1 - G) - 1 then G
-    else findG bits C fuel (G + 1) (fold ||| (bits >>> G))
-
-/-- The positions of the set bits of m, in increasing order. -/
-def nsLoop : ℕ → ℕ → List ℕ → List ℕ
-  | 0, _, acc => acc
-  | fuel + 1, m, acc =>
-    if m = 0 then acc else nsLoop fuel (m ^^^ (1 <<< Nat.log2 m)) (Nat.log2 m :: acc)
-
 def nsMask : List ℕ → ℕ
   | [] => 0
   | x :: xs => (1 <<< x) ||| nsMask xs
@@ -3147,94 +2693,12 @@ def coverCtxOk3 (u T : ℕ) (data : CentralCoverData) (G : ℕ) (NS : List ℕ) 
   data.ok u T && decide (0 < data.low ∧ 0 < G ∧ data.low ≤ u ∧ 2 * data.low ≤ T) &&
     denseBitsOk (subsetBits data.seed) data.low G && nsOk (subsetBits data.seed) data.low NS
 
-/-- Merge of two ascending lists. -/
-noncomputable def mergeAsc (fuel : ℕ) : List ℕ → List ℕ → List ℕ :=
-  Nat.rec (motive := fun _ => List ℕ → List ℕ → List ℕ)
-    (fun xs _ => xs)
-    (fun _ ih xs ys =>
-      match xs with
-      | [] => ys
-      | x :: xs1 =>
-        match ys with
-        | [] => xs
-        | y :: ys1 => bif Nat.ble x y then x :: ih xs1 ys else y :: ih xs ys1)
-    fuel
-
-/-- The ascending merge of acc with cur * p, cur * p ^ 2, ..., cur * p ^ e. -/
-noncomputable def mergePowers (p : ℕ) : ℕ → List ℕ → List ℕ → List ℕ
-  | 0, _, acc => acc
-  | e + 1, cur, acc =>
-    forceList (cur.map fun d => d * p) fun nxt =>
-      forceList (mergeAsc 100000 acc nxt) fun acc1 => mergePowers p e nxt acc1
-
-/-- The divisors of number fs in ascending order. Unverified: the results are checked. -/
-noncomputable def sortedDivs : Coordinates → List ℕ
-  | [] => [1]
-  | (p, e) :: fs => forceList (sortedDivs fs) fun ds => mergePowers p e ds ds
-
-/-- Ascending growth: every further divisor that keeps the interval connected, until the
-target is reached. -/
-noncomputable def growAsc (C target : ℕ) (fuel : ℕ) : ℕ → List ℕ → List ℕ :=
-  Nat.rec (motive := fun _ => ℕ → List ℕ → List ℕ)
-    (fun _ _ => [])
-    (fun _ ih hi ds =>
-      match ds with
-      | [] => []
-      | d :: ds1 =>
-        bif decide (hi < target) && decide (C + d ≤ hi + 1) then
-          force (hi + d) fun hi1 => d :: ih hi1 ds1
-        else [])
-    fuel
-
-/-- Unverified construction of the data of a cover context, in continuation style: the seed,
-the growth, the lower end, the upper end of the seed interval, the window and the small
-non-sums. K bounds the sum of the seed and T is the sum of the proper divisors. -/
-noncomputable def coverBuild {α : Type} (K : ℕ) (fs : Coordinates) (_u T : ℕ)
-    (k : List ℕ → List ℕ → ℕ → ℕ → ℕ → List ℕ → α) : α :=
-  forceList (sortedDivs fs.reverse).dropLast fun ds =>
-  forceList (smallPrefix K ds) fun seed =>
-  force seed.sum fun W =>
-  force (subsetBits seed) fun bits =>
-  force (lowOf bits W) fun C =>
-  force (W - C) fun hi =>
-  forceList (growAsc C (T / 2) 100000 hi (ds.drop seed.length)) fun growth =>
-  force (findG bits C 64 1 bits) fun G =>
-  forceList (nsLoop (C + 1) ((2 ^ C - 1) ^^^ ((2 ^ C - 1) &&& bits)) []) fun NS =>
-  k seed growth C hi G NS
-
-/-- Build and check a cover context for the exact prefix fs with number u and divisor sum s.
-K bounds the sum of the seed. -/
-noncomputable def mkCover (K : ℕ) (fs : Coordinates) (u s : ℕ) : Option CoverCtx :=
-  force (s - u) fun T =>
-  coverBuild K fs u T fun seed growth C hi G NS =>
-    if coverCtxOk3 u T ⟨seed, growth, C, hi⟩ G NS = true then some ⟨C, G, NS⟩ else none
-
-/-! Engine -/
-
-/-- The least odd number above s / (2 * u - s). -/
 def thr (u s : ℕ) : ℕ := 2 * ((s / (2 * u - s) + 1) / 2) + 1
 
 /-- The cover context of u survives multiplication by powers of the new prime q. -/
 def liftOk (u s q : ℕ) (c : CoverCtx) : Bool :=
   decide (q * c.G + 2 * c.C ≤ (s - u) + 1) && decide (u + 2 * c.C ≤ (q + 1) * (s - u) + 1)
 
-/-- One further prime, with a cover context. -/
-def ctxLeafOk (B u s P : ℕ) (c : CoverCtx) : Bool :=
-  x1Ok B u s P c.C c.G c.NS || xsOk B u s P 1 c.C c.G c.NS
-
-/-- A node with one further prime. -/
-noncomputable def leafOk (B K : ℕ) (fs : Coordinates) (u s P : ℕ) (cc : Option CoverCtx) :
-    Bool :=
-  decide (2 * u ≤ s) || decide (s * tailNum P 1 ≤ 2 * (u * tailDen P 1)) ||
-    (match cc with
-     | some c => ctxLeafOk B u s P c
-     | none =>
-       match mkCover K fs u s with
-       | some c => ctxLeafOk B u s P c
-       | none => false)
-
-/-- The exponents a, a + 1, ... of the new prime q. Here u2 = u * q ^ a and
-s2 = s * powerSum q a, and tm = tailMinimum (q + 2) r1 for the children. -/
 noncomputable def expLoop (B : ℕ)
     (child : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool)
     (fs : Coordinates) (s q tm : ℕ) (cc : Option CoverCtx) (fuel : ℕ) : ℕ → ℕ → ℕ → Bool :=
@@ -3274,67 +2738,6 @@ noncomputable def branchLoop (B r1 skip : ℕ)
            (takeOk B r1 child fs u s cc q && force (q + 2) ih)))
     fuel
 
-/-- The branch of a node with r1 + 1 further primes once its cover context is settled. -/
-noncomputable def ctxBranchOk (B r1 skip : ℕ)
-    (child : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool)
-    (fs : Coordinates) (u s P1 : ℕ) : Option CoverCtx → Bool
-  | some c =>
-    xsOk B u s P1 (r1 + 1) c.C c.G c.NS ||
-      branchLoop B r1 skip child fs u s (some c) B 4000000 P1
-  | none => branchLoop B r1 skip child fs u s none B 4000000 P1
-
-/-- A node with r1 + 1 further primes, where r1 is positive. -/
-noncomputable def nodeStep (B K r1 skip : ℕ)
-    (child : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool)
-    (fs : Coordinates) (u s P : ℕ) (cc : Option CoverCtx) : Bool :=
-  decide (2 * u ≤ s) ||
-    force (max P (thr u s)) fun P1 =>
-      decide (B ≤ u * tailMinimum P1 (r1 + 1)) ||
-      decide (s * tailNum P1 (r1 + 1) ≤ 2 * (u * tailDen P1 (r1 + 1))) ||
-      (match cc with
-       | some c => ctxBranchOk B r1 skip child fs u s P1 (some c)
-       | none => ctxBranchOk B r1 skip child fs u s P1 (mkCover K fs u s))
-
-noncomputable def node1 (B K : ℕ) : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool :=
-  leafOk B K
-
-noncomputable def node2 (B K skip : ℕ) : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool :=
-  nodeStep B K 1 skip (node1 B K)
-
-noncomputable def node3 (B K skip : ℕ) : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool :=
-  nodeStep B K 2 skip (node2 B K skip)
-
-noncomputable def node4 (B K skip : ℕ) : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool :=
-  nodeStep B K 3 skip (node3 B K skip)
-
-noncomputable def node5 (B K skip : ℕ) : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool :=
-  nodeStep B K 4 skip (node4 B K skip)
-
-/-- The members of the node (fs, q0, r1 + 1) whose next prime is below stop. Here r1 is
-positive, u = number fs and s = divisorSum fs. -/
-noncomputable def rangeStep (B K r1 skip : ℕ)
-    (child : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool)
-    (fs : Coordinates) (u s q0 stop : ℕ) : Bool :=
-  decide (s < 2 * u) && decide (q0 % 2 = 1) && decide (1 < q0) &&
-    force (max q0 (thr u s)) fun P1 =>
-      match mkCover K fs u s with
-      | some c => branchLoop B r1 skip child fs u s (some c) stop 4000000 P1
-      | none => branchLoop B r1 skip child fs u s none stop 4000000 P1
-
-/-- Block check: the members of the node (fs, q0, r) whose next prime is below stop.
-K bounds the seed sums of the covers, and 2 ^ lg is the size of the sieve. -/
-noncomputable def rangeOk (B K lg r : ℕ) (fs : Coordinates) (q0 stop : ℕ) : Bool :=
-  force (number fs) fun u => force (divisorSum fs) fun s =>
-    force (sieveMask lg) fun skip =>
-      match r with
-      | 2 => rangeStep B K 1 skip (node1 B K) fs u s q0 stop
-      | 3 => rangeStep B K 2 skip (node2 B K skip) fs u s q0 stop
-      | 4 => rangeStep B K 3 skip (node3 B K skip) fs u s q0 stop
-      | 5 => rangeStep B K 4 skip (node4 B K skip) fs u s q0 stop
-      | 6 => rangeStep B K 5 skip (node5 B K skip) fs u s q0 stop
-      | _ => false
-
-/-- What a node check must guarantee. -/
 def ChildSound (B r1 : ℕ) (child : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool) : Prop :=
   ∀ (fs : Coordinates) (u s P : ℕ) (cc : Option CoverCtx), number fs = u → divisorSum fs = s →
     1 < P → Odd P → (PrimeCoordinates fs → CtxValid u cc) → child fs u s P cc = true →
@@ -3684,33 +3087,6 @@ theorem coverInv_of_coverCtxOk3 {fs : Coordinates} (hv : PrimeCoordinates fs) {u
   obtain ⟨t, ht, hs⟩ := testBit_subsetBits hnodup hbit
   exact ⟨t, ht.trans hsub, hs⟩
 
-theorem coverBuild_spec {α : Type} (K : ℕ) (fs : Coordinates) (u T : ℕ)
-    (k : List ℕ → List ℕ → ℕ → ℕ → ℕ → List ℕ → α) :
-    ∃ seed growth C hi G NS, coverBuild K fs u T k = k seed growth C hi G NS := by
-  unfold coverBuild
-  simp only [force_eq, forceList_eq]
-  exact ⟨_, _, _, _, _, _, rfl⟩
-
-theorem mkCover_sound {K : ℕ} {fs : Coordinates} {u s : ℕ} {c : CoverCtx}
-    (hv : PrimeCoordinates fs) (hu : number fs = u) (hs : divisorSum fs = s)
-    (h : mkCover K fs u s = some c) : CoverInv u c.C c.G c.NS := by
-  unfold mkCover at h
-  rw [force_eq] at h
-  obtain ⟨seed, growth, C, hi, G, NS, hb⟩ := coverBuild_spec K fs u (s - u)
-    (fun (seed growth : List ℕ) (C hi G : ℕ) (NS : List ℕ) =>
-      if coverCtxOk3 u (s - u) ⟨seed, growth, C, hi⟩ G NS = true then
-        (some ⟨C, G, NS⟩ : Option CoverCtx)
-      else none)
-  rw [hb] at h
-  split at h
-  · rename_i hc
-    have hc' := Option.some.inj h
-    subst hc'
-    exact coverInv_of_coverCtxOk3 hv hu (by rw [hs]) (data := ⟨seed, growth, C, hi⟩) hc
-  · exact absurd h (by simp)
-
-/-! Group LEAF -/
-
 theorem leaf_number1 (q b : ℕ) : number [(q, b)] = q ^ b := by simp [number]
 
 theorem leaf_divisorSum1 (q b : ℕ) : divisorSum [(q, b)] = powerSum q b := by
@@ -3736,54 +3112,6 @@ theorem leaf_not_dvd {fs : Coordinates} {q e : ℕ} (hq : q.Prime)
     coprime_coordinateProduct hq hfs.1 (fun x hx => (leaf_lt hv x hx).ne')
   intro hd
   exact hq.one_lt.ne' (Nat.Coprime.eq_one_of_dvd hcop hd)
-
-theorem ctxLeafOk_sound {B u s P : ℕ} {c : CoverCtx} {fs : Coordinates}
-    (hu : number fs = u) (hs : divisorSum fs = s) (hP : 1 < P)
-    (hinv : PrimeCoordinates fs → CoverInv u c.C c.G c.NS)
-    (h : ctxLeafOk B u s P c = true) : NodeClosed B fs P 1 := by
-  intro ys hfit hlen hv hlt hA hprim
-  rcases ys with _ | ⟨⟨q, b⟩, _ | ⟨y2, ys⟩⟩
-  · simp at hlen
-  · obtain ⟨hPq, hq2, hq, hodd, hb, -⟩ := hfit
-    have hfs := primeCoordinates_left hv
-    have hqu : ¬ q ∣ u := by rw [← hu]; exact leaf_not_dvd hq hv
-    have hnum : number (fs ++ [(q, b)]) = u * number [(q, b)] := by
-      rw [number_append, hu]
-    have hnum1 : number (fs ++ [(q, b)]) = u * q ^ b := by
-      rw [hnum, leaf_number1]
-    have hsum : ∑ d ∈ u.divisors, d = s := by
-      rw [← hu, ← divisorSum_eq hfs]; exact hs
-    simp only [ctxLeafOk, Bool.or_eq_true] at h
-    rcases h with h | h
-    · rw [hnum1] at hlt hA hprim ⊢
-      exact x1_sound hsum (hinv hfs) h hq hPq hb hqu hlt hA hprim
-    · rw [hnum] at hlt hA hprim ⊢
-      have hcop : u.Coprime (number [(q, b)]) := by
-        rw [leaf_number1]
-        exact Nat.Coprime.pow_right b ((Nat.Prime.coprime_iff_not_dvd hq).2 hqu).symm
-      have hv1 : PrimeCoordinates [(q, b)] := ⟨by simp [hq], by simp⟩
-      exact xs_sound (ys := [(q, b)]) hsum (hinv hfs) h hv1
-        ⟨hPq, hq2, hq, hodd, hb, trivial⟩ hcop hlt hA
-  · simp at hlen
-
-theorem leafOk_sound (B K : ℕ) : ChildSound B 1 (leafOk B K) := by
-  intro fs u s P cc hu hs hP hodd hcc h
-  unfold leafOk at h
-  simp only [Bool.or_eq_true, decide_eq_true_eq] at h
-  rcases h with (h | h) | h
-  · exact nodeClosed_of_nondeficient (by norm_num) (by rw [hu, hs]; exact h)
-  · exact nodeClosed_of_upper hP (by rw [hu, hs]; exact h)
-  · cases cc with
-    | some c => exact ctxLeafOk_sound hu hs hP (fun hv => hcc hv) h
-    | none =>
-      have h' : (match mkCover K fs u s with
-          | some c => ctxLeafOk B u s P c
-          | none => false) = true := h
-      rcases hm : mkCover K fs u s with _ | c
-      · rw [hm] at h'
-        simp at h'
-      · rw [hm] at h'
-        exact ctxLeafOk_sound hu hs hP (fun hv => mkCover_sound hv hu hs hm) h'
 
 theorem leaf_expLoop {B r1 : ℕ}
     {child : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool}
@@ -3916,146 +3244,6 @@ theorem branchLoop_sound {B r1 skip : ℕ}
         · exact absurd h hstop
         · exact rangeClosed_step hodd (fun hp => absurd hp (hskip q0 hsk))
             (ih hodd2 (by omega) h)
-
-theorem engine_ctxBranch {B r1 skip : ℕ}
-    {child : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool}
-    (hchild : ChildSound B r1 child) (hskip : ∀ q, skip.testBit q = true → ¬ q.Prime)
-    {fs : Coordinates} {u s P1 : ℕ} {cc : Option CoverCtx}
-    (hu : number fs = u) (hs : divisorSum fs = s) (hP1 : 1 < P1) (hodd : Odd P1)
-    (hcc : PrimeCoordinates fs → CtxValid u cc)
-    (h : ctxBranchOk B r1 skip child fs u s P1 cc = true) :
-    NodeClosed B fs P1 (r1 + 1) := by
-  have hbr : ∀ c : Option CoverCtx, (PrimeCoordinates fs → CtxValid u c) →
-      branchLoop B r1 skip child fs u s c B 4000000 P1 = true →
-      NodeClosed B fs P1 (r1 + 1) := by
-    intro c hc hb
-    exact nodeClosed_of_rangeClosed (Nat.succ_pos _)
-      (branchLoop_sound hchild hskip hu hs hodd hP1 hc hb)
-  cases cc with
-  | none => exact hbr none hcc h
-  | some c =>
-    have h' : xsOk B u s P1 (r1 + 1) c.C c.G c.NS = true ∨
-        branchLoop B r1 skip child fs u s (some c) B 4000000 P1 = true := by
-      simpa only [ctxBranchOk, Bool.or_eq_true] using h
-    rcases h' with hx | hb
-    · intro ys hfit hlen hpc hlt hab hprim
-      have hv := primeCoordinates_left hpc
-      have hinv : CoverInv u c.C c.G c.NS := hcc hv
-      have hys : PrimeCoordinates ys :=
-        ⟨fun x hx => hpc.1 x (List.mem_append_right _ hx),
-          (List.pairwise_append.mp hpc.2).2.1⟩
-      have hcop : u.Coprime (number ys) := by
-        have key : ∀ x ∈ fs, (x.1 ^ x.2).Coprime (number ys) := by
-          intro x hx
-          apply Nat.Coprime.pow_left
-          apply coprime_coordinateProduct (hv.1 x hx) hys.1
-          intro y hy heq
-          have := (List.pairwise_append.mp hpc.2).2.2 x hx y hy
-          omega
-        rw [← hu]
-        show (List.prod (fs.map fun x : ℕ × ℕ => x.1 ^ x.2)).Coprime _
-        apply Nat.coprime_list_prod_left_iff.mpr
-        intro w hw
-        obtain ⟨x, hx, rfl⟩ := List.mem_map.mp hw
-        exact key x hx
-      have hsum : ∑ d ∈ u.divisors, d = s := by
-        rw [← hu, ← hs]
-        exact (divisorSum_eq hv).symm
-      have hok : xsOk B u s P1 ys.length c.C c.G c.NS = true := by
-        rw [hlen]
-        exact hx
-      have hlt' : u * number ys < B := by
-        rw [number_append, hu] at hlt
-        exact hlt
-      have hab' : (u * number ys).Abundant := by
-        rw [number_append, hu] at hab
-        exact hab
-      have := xs_sound hsum hinv hok hys hfit hcop hlt' hab'
-      rw [number_append, hu]
-      exact this
-    · exact hbr (some c) hcc hb
-
-theorem nodeStep_sound {B K r1 skip : ℕ}
-    {child : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool} (hr1 : 0 < r1)
-    (hchild : ChildSound B r1 child) (hskip : ∀ q, skip.testBit q = true → ¬ q.Prime) :
-    ChildSound B (r1 + 1) (nodeStep B K r1 skip child) := by
-  intro fs u s P cc hu hs hP hPodd hcc h
-  subst hu hs
-  unfold nodeStep at h
-  simp only [force_eq, Bool.or_eq_true, decide_eq_true_eq] at h
-  by_cases hnd : 2 * number fs ≤ divisorSum fs
-  · exact nodeClosed_of_nondeficient (Nat.succ_pos _) hnd
-  · have hdef : divisorSum fs < 2 * number fs := by omega
-    have hodd1 : Odd (max P (thr (number fs) (divisorSum fs))) :=
-      engine_odd_max hPodd (thr_odd _ _)
-    have hgt1 : 1 < max P (thr (number fs) (divisorSum fs)) :=
-      lt_of_lt_of_le hP (le_max_left _ _)
-    have key : NodeClosed B fs (max P (thr (number fs) (divisorSum fs))) (r1 + 1) := by
-      generalize max P (thr (number fs) (divisorSum fs)) = P1 at h hodd1 hgt1 ⊢
-      rcases h with h | (h | h) | h
-      · exact absurd h hnd
-      · exact nodeClosed_of_size h
-      · exact nodeClosed_of_upper hgt1 h
-      · cases cc with
-        | some c => exact engine_ctxBranch hchild hskip rfl rfl hgt1 hodd1 hcc h
-        | none =>
-          refine engine_ctxBranch (cc := mkCover K fs (number fs) (divisorSum fs)) hchild hskip rfl rfl
-            hgt1 hodd1 ?_ h
-          intro hv
-          cases hm : mkCover K fs (number fs) (divisorSum fs) with
-          | none => exact True.intro
-          | some c => exact mkCover_sound hv rfl rfl hm
-    exact nodeClosed_of_jump (by omega) hdef key
-
-theorem rangeStep_sound {B K r1 skip : ℕ}
-    {child : Coordinates → ℕ → ℕ → ℕ → Option CoverCtx → Bool} (hr1 : 0 < r1)
-    (hchild : ChildSound B r1 child) (hskip : ∀ q, skip.testBit q = true → ¬ q.Prime)
-    {fs : Coordinates} {u s q0 stop : ℕ} (hu : number fs = u) (hs : divisorSum fs = s)
-    (h : rangeStep B K r1 skip child fs u s q0 stop = true) :
-    RangeClosed B fs q0 stop (r1 + 1) := by
-  subst hu hs
-  unfold rangeStep at h
-  simp only [force_eq, Bool.and_eq_true, decide_eq_true_eq] at h
-  obtain ⟨⟨⟨hdef, hq⟩, hq1⟩, h⟩ := h
-  have hodd1 : Odd (max q0 (thr (number fs) (divisorSum fs))) :=
-    engine_odd_max (Nat.odd_iff.mpr hq) (thr_odd _ _)
-  have hgt1 : 1 < max q0 (thr (number fs) (divisorSum fs)) :=
-    lt_of_lt_of_le hq1 (le_max_left _ _)
-  apply rangeClosed_of_jump (by omega) hdef
-  cases hm : mkCover K fs (number fs) (divisorSum fs) with
-  | none =>
-    rw [hm] at h
-    exact branchLoop_sound (cc := none) hchild hskip rfl rfl hodd1 hgt1
-      (fun _ => True.intro) h
-  | some c =>
-    rw [hm] at h
-    exact branchLoop_sound (cc := some c) hchild hskip rfl rfl hodd1 hgt1
-      (fun hv => mkCover_sound hv rfl rfl hm) h
-
-theorem rangeOk_sound {B K lg r : ℕ} {fs : Coordinates} {q0 stop : ℕ}
-    (h : rangeOk B K lg r fs q0 stop = true) : RangeClosed B fs q0 stop r := by
-  unfold rangeOk at h
-  simp only [force_eq] at h
-  generalize hsk : sieveMask lg = skip at h
-  have hskip : ∀ q, skip.testBit q = true → ¬ q.Prime := by
-    rw [← hsk]
-    exact fun q hq => sieveMask_sound hq
-  have c1 : ChildSound B 1 (node1 B K) := leafOk_sound B K
-  have c2 : ChildSound B 2 (node2 B K skip) := nodeStep_sound (by norm_num) c1 hskip
-  have c3 : ChildSound B 3 (node3 B K skip) := nodeStep_sound (by norm_num) c2 hskip
-  have c4 : ChildSound B 4 (node4 B K skip) := nodeStep_sound (by norm_num) c3 hskip
-  have c5 : ChildSound B 5 (node5 B K skip) := nodeStep_sound (by norm_num) c4 hskip
-  rcases r with _ | _ | _ | _ | _ | _ | _ | r
-  · cases h
-  · cases h
-  · exact rangeStep_sound (r1 := 1) (by norm_num) c1 hskip rfl rfl h
-  · exact rangeStep_sound (r1 := 2) (by norm_num) c2 hskip rfl rfl h
-  · exact rangeStep_sound (r1 := 3) (by norm_num) c3 hskip rfl rfl h
-  · exact rangeStep_sound (r1 := 4) (by norm_num) c4 hskip rfl rfl h
-  · exact rangeStep_sound (r1 := 5) (by norm_num) c5 hskip rfl rfl h
-  · cases h
-
-/-! Group DECODE -/
 
 theorem decode_head {l : List (ℕ × ℕ)} {q e : ℕ}
     (hp : l.Pairwise (fun x y => x.1 < y.1)) (hge : ∀ x ∈ l, q ≤ x.1)
@@ -5124,10 +4312,6 @@ theorem subsetBitsF_eq (l : List ℕ) : subsetBitsF l = subsetBits l := by
     show Nat.lor (subsetBitsF ws) (Nat.shiftLeft (subsetBitsF ws) w) = bitsStep (subsetBits ws) w
     rw [ih]
     rfl
-
-theorem fcover_divChain_nil (u : ℕ) (fin : ℕ → Bool) (lo : ℕ) :
-    divChainF u fin [] lo = fin lo :=
-  rfl
 
 theorem fcover_divChain_cons (u : ℕ) (fin : ℕ → Bool) (d lo : ℕ) (l : List ℕ) :
     divChainF u fin (d :: l) lo =
