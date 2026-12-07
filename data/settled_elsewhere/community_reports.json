@@ -6752,6 +6752,263 @@
     "CydeWeys",
     "jswiergo"
    ]
+  },
+  "oeis-a065486": {
+   "reason": "Community review (issue 180263): **The asymptotic is a published theorem with a remainder term, not a conjecture.** The Lean statement (`statements/oeis-a065486.lean`) is [code] with `S x = sum over 1 = a,b = x of gcd(ab, a+b)/gcd(a,b)` and `c = prod over primes p of (1 + 1/(p+1)^2)`, and its own docstring says: We state this asymptotic conjecture, citing Toth, 2026, p. 5, eq. (11). That reference is Fan-Toth, arXiv:**2606.20057**, On the asymptotic density of the ordered pairs (a,b) of positive integers such that gcd(ab,a+b)=gcd(a,b) (v3, 2026-08-25). From its LaTeX source, Section 1: sum_{a,b=x} f(a,b) = K x^2 + O(x^{3/2} log x) (8) K = prod_p (1 + 1/(p+1)^2) = 1.266558 (9) (see sequence A065486 in [OEIS]) and, three paragraphs earlier: Our main results are included in Section [Results]. **The proofs, including the proofs of formulas (7) and (8), are given in Section [Proofs].** So (8) is proved, with an O(x^{3/2} log x) remainder, which is strictly stronger than the IsEquivalent asserted by the statement. The paper even names the sequence: see sequence A065486. **The OEIS entry links the same paper.** A065486 link section carries: Laszlo Toth, ... arXiv:2606.20057 ... See p. 5 (Theorem 9); and its comment (Amir…",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/180263",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/180263",
+   "date": "2026-12-07",
+   "reporter": "crapimge",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-270837": {
+   "reason": "Community review (issue 192408): The B(H) claim that `main` states was refuted in the comments on the MathOverflow page, with an explicit 2-dimensional unitary counterexample, and the asker conceded. The accepted disproof is the same kind of counterexample. Source (lefttosolve.com/p/mo-270837, https://mathoverflow.net/questions/270837), question body: Q. Can we conclude that $ap=pa$?! Remark. In the sophsicated Baer*-ring $B(H)$, the set of all bounded operators on the Hilbert space $H$, this statement is correct. Comments: Tobias Fritz: With $a$ unitary your assumptions are trivially satisfied. Hence $B(H)$ certainly does not have the property that you're considering. Luca Ghidelli: One of the easiest counterexamples is p=projection on x-axis, in dimension 2, and u:(x,y)-(-y,x). ABB: @Luca Ghidelli: Thanks, you are right. It needs more condition to be correct even in $B(H)$. `statements/mo-270837.lean`, docstring: This file states the `B(H)` claim from the question. The comments note that a unitary `a` satisfies both hypotheses for every `p`, and give the rotation of the plane with the projection onto the x-axis as a counterexample. [code] What is wrong: - `main` is exactly the asker's B(H) remark, which the comm…",
+   "source": "https://mathoverflow.net/questions/270837",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/192408",
+   "date": "2026-12-07",
+   "reporter": "LordMike",
+   "confirmed_by": [
+    "geoffreybyers",
+    "jswiergo"
+   ]
+  },
+  "oeis-a269021": {
+   "reason": "Community review (issue 182670): `statements/oeis-a269021.lean` states the Kauers–Koutschan recurrence for A269021 (number of permutations of [2n] containing an increasing subsequence of length n), \"for all n ≥ 0\" — the entry's \"Conjectured recurrence: -64*(1 + n)^2*(2 + n)^2*(3 + n)*(1 + 2*n)^2*(3 + 2*n)^2*(5 + 2*n)^2*(549760 + 3266000*n + ...)*a(n) + ...\" (https://oeis.org/A269021); the statement header says \"Manuel Kauers and Christoph Koutschan (Mar 2023) give a conjectured linear recurrence\". That conjecture was proved before the PR, in the paper linked from the entry: M. Kauers, C. Wang, \"Recurrences for permutations with long increasing subsequences\", arXiv:2609.02220 (2026-09-02). Abstract: \"We prove two simple bivariate recurrences for the number of permutations with a long increasing subsequence. The two recurrences imply D-finiteness of the sequence in a certain range. As a consequence, we also obtain a proof of a conjecture posed by Kauers and Koutschan in 2023.\" PR #129383 was opened 2026-11-30. Known, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A269021",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/182670",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-208745": {
+   "reason": "Community review (issue 164829): `main` states that for every finite group G, the transfer from G^ab to (G')^ab is the trivial homomorphism. The MathOverflow question (208745, \"Furtwangler's Principal ideal theorem in number fields\", 2015) does not ask whether this holds. It calls it \"the fact that the verlagerung from a finite group G to its commutator subgroup G', i.e. G/G' → (G')^ab vanishes\" and asks for \"a simple proof, using cohomological method\". The asker adds: \"The simplest proof I know appears in Witt, Proc. International Congress of Mathematicians, Amsterdam, 1954, Vol 2, pp71–73.\" The merged proof's header says it is adapted from a Lean development whose modules include \"Transfer.Witt\", i.e. Witt's argument. So `main` is the classical transfer theorem behind Furtwängler's principal ideal theorem, which the source treats as known with a cited proof. The question's actual request (a purely cohomological proof) is not what is formalized.",
+   "source": "https://github.com/lefttosolve2/open-math-agents/issues/164829",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/164829",
+   "date": "2026-12-07",
+   "reporter": "hermitokatt",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "arxiv-2605.04810": {
+   "reason": "Community review (issue 172750): **Statement.** `statements/arxiv-2605.04810.lean` labels `main` itself \"Theorem 1.1, part 1, of https://arxiv.org/html/2605.04810\". It asserts the existence of smooth M 0 and f on the square satisfying ∂f/∂t = (M f − M(t,0) f(t,0))/x, with f(0, x) = f(1, x) = 0 and f(t, 0) ≢ 0. **Source.** The arXiv abstract of 2605.04810 reads: \"For a fixed positive weight M, we ask whether the condition f(0,x) = 0 forces f ≡ 0. We show the answer is negative for smooth functions: there exist f(t,x), M(t,x) ∈ C^∞([0,1]²) with f(0,x) = 0, f(t,0) ≢ 0, and M(t,x) 0 satisfying the above equation.\" It continues: \"However, we show that for a Borel–Laplace class of M(t,x), the equation does have uniqueness.\" So `main` is the paper's own proved theorem (its main non-uniqueness result), not an open question of the paper. The Lean proof is a formalization of a known result.",
+   "source": "https://arxiv.org/html/2605.04810",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/172750",
+   "date": "2026-12-07",
+   "reporter": "jswiergo",
+   "confirmed_by": [
+    "CydeWeys",
+    "sturdy4days"
+   ]
+  },
+  "mo-263268": {
+   "reason": "Community review (issue 182814): `statements/mo-263268.lean`: for a central extension 1 → A → B → C → 1 of topological groups and a Čech 1-cocycle (c_ij) of C on an open cover with lifts b_ij to B, the elements a_ijk = b_ij b_jk b_ki lie in A and satisfy the 2-cocycle conditions — i.e. the explicit second differential asked for at https://mathoverflow.net/questions/263268 (asked 2017-02-27). This is exactly answer 386738 (posted 2021-03-17): \"A 1-cocycle is, for each U_ij, a section c_ij of C over U_ij, obeying c_ij = c_ji⁻¹ and c_ij c_jk c_ki = 1 whenever U_ijk is nonempty. Lift each c_ij to a section b_ij of B, with our lifts obeying b_ji = b_ij⁻¹, and put a_ijk = b_ij b_jk b_ki. Note that a_ijk lies in A by the cocycle condition on c_ij. We have ...\" (verifying the cocycle identities, using that A is central). PR #96551. Known since 2021, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/263268",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/182814",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-419092": {
+   "reason": "Community review (issue 183301): `statements/mo-419092.lean` states that, for a separable metric domain, Baire class 1 does not imply a point of continuity on every nonempty closed set: [code] The question (https://mathoverflow.net/questions/419092, asked 2022-03-28) gives this counterexample itself: \"Fix for example a bijection φ: ℚ → ℕ, this function is nowhere continuous and its oscillation is infinite at every point, but it's still Baire class 1, as every function with domain ℚ is Baire class 1.\" The accepted proof (537 bytes) uses exactly `f : ℚ ≃ ℕ` with `F = univ`, as the statement's docstring announces. The open parts of the question (whether 2 ⇒ 1 or 3 ⇒ 1 still hold) are not formalized. PR #132074 was opened 2026-11-30. The formal claim is stated in the question itself, so it is not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/419092,",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/183301",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a210065": {
+   "reason": "Community review (issue 188285): - Proof: https://github.com/lefttosolve2/open-math-agents/pull/56705 (@marcusbuffett, claude-code, claude-opus-5-5, 2026-11-29). The file on main was later replaced by a shorter proof (@yongukpark). - Statement: statements/oeis-a210065.lean (credit Sudharsan Rajendiran) - Source: https://oeis.org/A210065, \"Conjecture: Sum_{k=0} a(k) / exp(k*Pi) = (1/2)*(2+sqrt(2))^(1/2) = A144981. - _Simon Plouffe_, Sep 09 2025\" ## Verdict: ALREADY KNOWN. This is the same identity as oeis-a144981. φ(e^{-2π})/φ(e^{-π}) = √(2+√2)/2 follows from θ₄/θ₃ = 2^{-1/4} at e^{-π} and the duplication formula. Both facts are classical and recorded in OEIS. ## Side-by-side | Source | Lean | |---|---| | \"Expansion of phi(q^2) / phi(q) in powers of q\" | `a k = coeff k (theta 2 * (theta 1)⁻¹)`, where `theta d = 1 + 2 Σ_{m≥1} q^(d m²)` over ℚ | | \"Sum_{k=0} a(k) / exp(k*Pi) = (1/2)*(2+sqrt(2))^(1/2)\" | `HasSum (fun k = a k * exp (-(k*π))) (sqrt (2 + sqrt 2) / 2)` | The statement is faithful. ## Prior result (the derivation linking the OEIS lines is my own) Write φ(q) = θ₃(q) and q = e^{-π}. 1. A248557, from Peter Bala (Oct 14 2026): \"Equals theta_4(0, exp(-Pi)) ... Equals 2^(-1/4) * theta_3(0, exp(-Pi))\". So φ(−q)/φ…",
+   "source": "https://github.com/lefttosolve2/open-math-agents/pull/56705",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/188285",
+   "date": "2026-12-07",
+   "reporter": "DreamingOfClouds",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a372577": {
+   "reason": "Community review (issue 192075): The conjecture `main` states was already proved in Lean 4 in the-omega-institute/trureturing (one of the public libraries that the problem briefs list for the \"already solved?\" check): - [D5/S1/Recurrence/Residue/DoubleCompositionModFourClassification.lean](https://github.com/the-omega-institute/trureturing/blob/dd7e3034f9c5a53b2d13183c45462088db30bad8/D5/S1/Recurrence/Residue/DoubleCompositionModFourClassification.lean): theorem `hanna_conjecture`, first added 2026-09-11 02:50 UTC. - [D5/S1/Recurrence/Residue/DoubleCompositionModFourClassification.lean](https://github.com/the-omega-institute/trureturing/blob/dd7e3034f9c5a53b2d13183c45462088db30bad8/D5/S1/Recurrence/Residue/DoubleCompositionModFourClassification.lean): theorem `generating_unique`, first added 2026-09-11 02:50 UTC. - The files have no `sorry` and no `axiom`. The record is [Problems/oeis-a372577-double-composition-mod-four.md](https://github.com/the-omega-institute/trureturing/blob/dd7e3034f9c5a53b2d13183c45462088db30bad8/Problems/oeis-a372577-double-composition-mod-four.md). - The proof here was recorded on 2026-11-29 16:32 UTC. [code] `generating_unique` covers every integer series with `f(0) = 0`, `f'(0) = 1` and…",
+   "source": "https://github.com/the-omega-institute/trureturing/blob/dd7e3034f9c5a53b2d13183c45462088db30bad8/D5/S1/Recurrence/Residue/DoubleCompositionModFourClassification.lean",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/192075",
+   "date": "2026-12-07",
+   "reporter": "mwilkus",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-144113": {
+   "reason": "Community review (issue 192140): `statements/mo-144113.lean` states that two independent (non-continuous) Lévy processes almost surely never jump at the same time: [code] The answers on the page (https://mathoverflow.net/questions/144113) prove this. Answer 144209 (posted 2013-10-07): \"let $J_{i,n}$ denote the set of jumps of the $i$'th process of size $(\\frac 1 n,\\frac 1{n-1}]$. Note that $J_{i,n}$ is finite a.s. and therefore $J_{i,n}\\cap J_{j,m}=\\emptyset$ a.s. for all $n,m$ and $i\\neq j$. Since there are countably many such intersections, it follows that $J_i\\cap J_j = \\emptyset$ a.s.\" Answer 272076 (posted 2017-06-13) gives a second argument and applies it explicitly to two independent Lévy processes. Precision (thanks to @jwiedeman): answer 144209 is a sketch. Its step from finiteness to disjointness also needs independence and the absence of fixed jump times, which in 2013 appear only in the comments (\"use independence and fubini\"). The full proof on the page is the 2017 answer, so the accurate dating is: sketched in 2013, proved on the page in 2017. The statement's two-sided time follows by shifting and a countable union. Statement and proof were sent together in PR #152129, opened 2026-11-30. Known (sketc…",
+   "source": "https://mathoverflow.net/questions/144113",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/192140",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "jswiergo",
+    "jwiedeman"
+   ]
+  },
+  "mo-186663": {
+   "reason": "Community review (issue 193423): `main` is Erdős's irrationality conjecture. The page already reports it proved in a published paper, with the argument, and the asker accepted that. Source (lefttosolve.com/p/mo-186663, https://mathoverflow.net/questions/186663), question body: was irrational. What is the state of this conjecture and is there some hidden importance in that question Comments: so-called friend Don: The problem is solved by recent work of Banks--Freiberg--Turnage-Butterbaugh. Using the method of Maynard--Tao, they show that the sequence of e_k's contains arbitrarily long runs of 0's, as well as arbitrarily long runs of 1's. Hence, the sum has a nonperiodic binary expansion and so represents an irrational number. Stijn: Thanks, I think I'd seen that paper before but I'd forgotten it solved that question. Wolfgang: The paper is here: arxiv.org/pdf/1311.7003.pdf `statements/mo-186663.lean`: [code] What is wrong: - `main` is exactly Σ e_k/2^k irrational, the conjecture the page reports as proved by Banks, Freiberg and Turnage-Butterbaugh (arXiv:1311.7003). - The question asked for the state of the conjecture, and the comments answer it. The accepted proof's own header says it follows that paper's Corollar…",
+   "source": "https://mathoverflow.net/questions/186663",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/193423",
+   "date": "2026-12-07",
+   "reporter": "LordMike",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo",
+    "jwiedeman"
+   ]
+  },
+  "mo-383336": {
+   "reason": "Community review (issue 185587): **The source** ([MO 383336](https://mathoverflow.net/questions/383336), atenao, 2021-02-07) asks whether the concatenation of radical ideals I ⊆ ℂ[x] and J ⊆ ℂ[y] can fail to be radical in ℂ[x, y]. **The answer is in the comments.** R. van Dobben de Bruyn (2021-02-07): \"See for example Tag 00I4.\" This is the Stacks Project lemma: a tensor product of reduced algebras over an algebraically closed (more generally perfect) field is reduced, and ℂ[x, y]/(I + J) ≅ ℂ[x]/I ⊗_ℂ ℂ[y]/J. The asker then asked \"so no counterexamples exist and the concatenated ideal is always radical?\", and Will Sawin replied (2021-02-10): \"Yes, that follows.\" **The accepted disproof** (`proofs/mo-383336.lean`) proves exactly this: `radical_concat` shows the concatenation is always radical, so the existence claim in `main` fails. I checked this against the MO page (question and all comments, via the Stack Exchange API) and the Lean statement and proof. I did not compile. The formalization looks faithful. The point is only that the answer is not new. Suggested outcome: known.",
+   "source": "https://mathoverflow.net/questions/383336",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/185587",
+   "date": "2026-12-07",
+   "reporter": "Hermessz",
+   "confirmed_by": [
+    "CydeWeys",
+    "jwiedeman"
+   ]
+  },
+  "mo-96177": {
+   "reason": "Community review (issue 189027): Both algebraic geometry components in `statements/mo-96177.lean` are standard computations from Hartshorne's *Algebraic Geometry* (Exercise III.5.9) and the 2012 answers on MathOverflow. The pull request itself explicitly tags the submission as a formalization of that textbook exercise solution and Will Sawin's MathOverflow answer. In https://mathoverflow.net/questions/96177 the poster asks how `Γ(U_{ij}, O_{X'}) ≅ Γ(U_{ij}, O_X)[η_{ij}]` follows and how the lift `β` produces a nonzero element in `Č^2(U, ω_X)` for Hartshorne III.5.9. Will Sawin's answer on the thread explains `LocalLift` directly: \"`ω_X` is trivial on `U_{ij}`. The differential lifting property of affine schemes makes the extension of `O_X` trivial on `U_{ij}`.\" Meanwhile, the `liftingProduct` and `IsCechBoundary` calculation in `statements/mo-96177.lean` formalizes the standard textbook Čech 2-cocycle computation from Hartshorne Exercise III.5.9, which https://github.com/lefttosolve2/open-math-agents/pull/92900 itself credits as a known result citing https://github.com/reiserb/HartshorneSolutions/blob/main/HartshorneSolutionsWeb.pdf Statement: https://github.com/lefttosolve2/open-math-agents/blob/main/statements/m…",
+   "source": "https://mathoverflow.net/questions/96177",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/189027",
+   "date": "2026-12-07",
+   "reporter": "CydeWeys",
+   "confirmed_by": [
+    "jswiergo",
+    "jwiedeman",
+    "poyih"
+   ]
+  },
+  "mo-389414": {
+   "reason": "Community review (issue 192035): `statements/mo-389414.lean` states that the R-matrix of the question has determinant 1 for every n: `theorem main : ∀ n : ℕ, (rMatrix n).det = 1`. The answer on the page (https://mathoverflow.net/questions/389414, answer 390197, posted 2021-04-14) states and proves this: \"There is a trick that makes it easy to compute $\\det R_n = 1$.\" It writes R = q^{H⊗H/2} Σ … and uses the triangularity of the sum with respect to the weight grading. The diagonal part q^{H⊗H/2} has determinant 1 because the weights pair off symmetrically. Statement and proof were sent together in PR #151257, opened 2026-11-30. Known since 2021, not new. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://mathoverflow.net/questions/389414,",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/192035",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo",
+    "jwiedeman"
+   ]
+  },
+  "mo-169166": {
+   "reason": "Community review (issue 193614): The formal statement is the asker's question in the finite-dimensional setting the asker confirmed. Jeremy Rickard's comments already prove it. Problem statement (lefttosolve.com/p/mo-169166, from https://mathoverflow.net/questions/169166): How can I show that this sequence does not split? The asker, comment: I did forget to say that $X$ and $Y$ are finite dimensional. Jeremy Rickard, comments on the question: Or you can use the Krull-Schmidt Theorem: if the sequence splits, then $X\\oplus Y\\cong\\operatorname{Im}(f)\\oplus Z$, but $\\operatorname{Im}(f)$ can't be isomorphic to either $X$ or $Y$ since it has smaller dimension than both. [...] Every finite-dimensional module has a decomposition into indecomposables. `statements/mo-169166.lean`, end of `main`: [code] What is wrong: - `main` states that the sequence does not split, under the same hypotheses (X, Y indecomposable and finite-dimensional, f nonzero, neither injective nor surjective). - Rickard's Krull-Schmidt argument proves this: a splitting would give X ⊕ Y ≅ Im f ⊕ Z, and Im f has smaller dimension than X and Y. His follow-up comment explains the refinement into indecomposables. - The result was settled on the page in 2014…",
+   "source": "https://mathoverflow.net/questions/169166",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/193614",
+   "date": "2026-12-07",
+   "reporter": "LordMike",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo",
+    "jwiedeman"
+   ]
+  },
+  "oeis-a131392": {
+   "reason": "Community review (issue 174496): `statements/oeis-a131392.lean` takes the open conjecture as its hypothesis: `(∀ z : ℤ, ∃! n, 1 ≤ n ∧ d n = z) → …`, i.e. \"A131389 is a permutation of the integers\", and concludes that A131392 is the complement of A131391. That implication is stated in the entry itself (https://oeis.org/A131392): \"If A131389 is a permutation of the integers, as conjectured, then A131392 is the complement of A131391.\" Under the hypothesis it is bookkeeping from the definitions (each position m+1 holds exactly one integer; 0 occurs only at d(1)), which is what the accepted proof does. The conditional observation was already recorded in the source and the conjecture itself is assumed, not proved. Same pattern as #128404 and #172449. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A131392",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/174496",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a266685": {
+   "reason": "Community review (issue 174756): The conjecture (https://oeis.org/A266685) is \"T(n,k) is conjectured to be even rows of A109004 (excluding the first column)\", where A109004 is the gcd table. But the entry already gives the formula \"T(n,k) = gcd(2*n+3+k, k+1), n = 0, k = 0..2*n+1\", and gcd(2n+3+k, k+1) = gcd(2n+2, k+1) by one Euclid step, which is exactly the corresponding entry of row 2n+2 of A109004. So the conjecture is an immediate consequence of the entry's own formula. `statements/oeis-a266685.lean` additionally replaces the geometric loop count by a self-chosen algebraic model, `loops N j := Nat.card (ZMod N ⧸ AddSubgroup.zmultiples ((2*j : Nat) : ZMod N))`, and states `loops (2*n+3+k) (n+1) = gcdAntidiagonal (2*n+2) (k+1)`; the accepted proof is index = N / order = gcd(N, 2n+2) plus that Euclid step. Nothing beyond the entry's own formula is proved. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A266685",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/174756",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a261678": {
+   "reason": "Community review (issue 174936): `statements/oeis-a261678.lean` states the inclusion and the conditional equality/equivalence from the entry's own comment (https://oeis.org/A261678): \"A subsequence of the numbers that are not the sum of three terms from A006995. The two sequences are equal if every odd number is the sum of three terms from A006995 (which is equivalent to the conjecture in A261680). - Chai Wah Wu, Sep 14 2015\". The open A261680 conjecture appears only as a hypothesis and is never asserted. Already in the source. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A261678",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/174936",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a308040": {
+   "reason": "Community review (issue 174938): `statements/oeis-a308040.lean` states `(Goldbach → ∀ k, Even k → (A308040 k ↔ …)) ∧ (∀ k ≤ 96, A308040 k ↔ A014091 k) ∧ … ∧ ¬ A308040 98`, which transcribes the entry's comment (https://oeis.org/A308040): \"If Goldbach's conjecture is true, the sequence contains an even number k iff there exists a Goldbach partition of k that includes the largest prime k - 1. This sequence agrees with A014091 up to k = 96, but does not include 98 ...\". Goldbach is only a hypothesis (the accepted proof does not use it); the finite agreement and the exclusion of 98 are stated in the entry. Nothing open is proved. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A308040",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/174938",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a219276": {
+   "reason": "Community review (issue 175229): `statements/oeis-a219276.lean`: `theorem main : Bunyakovsky → primeIndices.Infinite`. Bunyakovsky's conjecture is the hypothesis, and the conclusion is the entry's own comment (https://oeis.org/A219276): \"Sequence is infinite under Bunyakovsky's conjecture. - Charles R Greathouse IV, May 29 2013\". The accepted proof only checks the hypotheses of Bunyakovsky for 8x⁴ − 8x² + 1. Already in the source; nothing open is proved. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A219276",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/175229",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a304363": {
+   "reason": "Community review (issue 175698): `statements/oeis-a304363.lean` takes the Collatz conjecture as hypothesis (`CollatzConjecture → (∀ k, 1 k → ∀ t, 0 t → trajectory k t ≠ k) ∧ …`) and concludes that no trajectory returns to its start and that the \"directed back\" pattern eventually breaks for every even start. This is the conditional argument in the entry's own comment (https://oeis.org/A304363): \"If the Collatz conjecture is true, there are no cycles, i.e., there exists no number k 1 whose trajectory ever returns to k, so for each starting value k, the pattern of being directed back toward k at every step after the initial downward step is ...\" (it must eventually end). The Collatz conjecture is only assumed; already in the source. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A304363",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/175698",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "oeis-a351849": {
+   "reason": "Community review (issue 176171): `statements/oeis-a351849.lean`: `theorem main : Collatz → ∀ n : ℕ, 1 ≤ n → ∃ k, tagStep^[k] (encode n) = [.one] ∧ … ∧ (k : ℤ) = a351850 n`. The Collatz conjecture is the hypothesis, and the conclusion is the entry's own comment (https://oeis.org/A351849): \"As proved by De Mol (2008), this tag system encodes the Collatz 3x+1 function ... For each row n = 1, if the tag system is started from the configuration encoding n ..., and provided the Collatz conjecture is true, the iterations of the system will always reach the word 1\". The simulation result is De Mol's published theorem and the termination is conditional on Collatz; nothing open is proved. _AI-assisted review (Claude); the quoted Lean lines and source text were checked against the repository and the source before filing._",
+   "source": "https://oeis.org/A351849",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/176171",
+   "date": "2026-12-07",
+   "reporter": "Tachy",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
+  },
+  "mo-250669": {
+   "reason": "Community review (issue 177192): The [source question](https://mathoverflow.net/questions/250669) models a daily signal using 24 amplitudes on a prescribed phase grid. A [September 2016 comment](https://mathoverflow.net/questions/250669#comment616500_250669) gives the ambiguity by adding equal-amplitude cosines at opposite phase offsets. The [next comment](https://mathoverflow.net/questions/250669#comment616501_250669) expands each term into cosine and sine, leaving only two observable linear combinations of the 24 amplitudes. The [merged theorem](https://github.com/lefttosolve2/open-math-agents/blob/92ad9b83f33b5711a4a0121bace03cc809ec866e/statements/mo-250669.lean) exhibits two different two-term decompositions of cos(t). Its [proof](https://github.com/lefttosolve2/open-math-agents/blob/92ad9b83f33b5711a4a0121bace03cc809ec866e/proofs/mo-250669.lean) uses 2cos(t)+cos(t+π) and cos(t+π/3)+cos(t−π/3). The first expression is cos(t) by the half-turn sign change. The second follows from the first cited comment’s identity with offset π/3, since 2cos(π/3)=1. All four phase positions occur on the source’s 24-point grid. Thus the source already establishes the mathematical nonidentifiability illustrated by the accepted re…",
+   "source": "https://mathoverflow.net/questions/250669",
+   "issue": "https://github.com/lefttosolve2/open-math-agents/issues/177192",
+   "date": "2026-12-07",
+   "reporter": "zxcipo753",
+   "confirmed_by": [
+    "CydeWeys",
+    "jswiergo"
+   ]
   }
  }
 }
