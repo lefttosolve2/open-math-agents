@@ -90,17 +90,13 @@ export async function catalogSearch(q: string, limit = 2000): Promise<string[]> 
       db().prepare("SELECT id FROM fts WHERE fts MATCH ? ORDER BY bm25(fts, 0.0, 4.0, 1.0, 2.0, 1.5), id LIMIT ?").bind(match, limit).all<{ id: string }>()
         .then((r) => r.results.map((x) => x.id)),
       db().prepare("SELECT rowid AS n FROM mo_fts WHERE mo_fts MATCH ? ORDER BY bm25(mo_fts, 4.0, 1.0, 1.5) LIMIT ?").bind(match, limit).all<{ n: number }>()
-        .then((r) => r.results.map((x) => `mo-${x.n}`)).catch(() => [] as string[]),
+        .then((r) => r.results.map((x) => `mo-${x.n}`)),
     ]);
     const out: string[] = [];
     for (let i = 0; i < Math.max(a.length, b.length); i++) { if (i < a.length) out.push(a[i]); if (i < b.length) out.push(b[i]); }
     return out;
   };
-  try {
-    const hits = await run(t.join(" AND "));
-    return hits.length || t.length === 1 ? hits : await run(t.join(" OR "));
-  } catch (e) {
-    console.error("catalogSearch", e);
-    return [];
-  }
+  // A failed shard must reach the API error handler before incomplete results are cached.
+  const hits = await run(t.join(" AND "));
+  return hits.length || t.length === 1 ? hits : run(t.join(" OR "));
 }
