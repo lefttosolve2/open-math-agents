@@ -9,10 +9,108 @@ For smooth summands, use the specialization of von Känel–Matschke's
 S-unit database D1 to two proper powers with a power-of-two sum.
 Theorem B of arXiv:1605.06079 gives completeness of D1. The filter to
 this specialization leaves the single row (169, 343, 512).
-The argument here excludes that row because 13 divides 169 but 13³ does not.
+The argument excludes that row because 13 divides 169 but 13³ does not.
+The existing short-height certificates also bound the nonsmooth case below.
 -/
 
 namespace OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1_H1_R1_H2_R2
+
+private def primeAt (i : Fin 7) : ℕ :=
+  (![5, 7, 11, 13, 17, 19, 23] : Fin 7 → ℕ) i
+
+private theorem short_prime_index {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (h24 : r < 24) :
+    ∃ i, primeAt i = r := by
+  interval_cases r <;> first | decide | norm_num at hr
+
+set_option maxRecDepth 8000 in
+set_option maxHeartbeats 3000000 in
+private theorem short_table :
+    ∀ (a : Fin 13) (b : Fin 4) (i j : Fin 7), i < j →
+      let s := (2 * a.val + 3) ^ primeAt i + (2 * b.val + 3) ^ primeAt j
+      s ≠ 2 ^ s.log2 := by decide
+
+private theorem no_short_output {a b p q k : ℕ} (ha : 3 ≤ a) (hb : 3 ≤ b)
+    (hao : a % 2 = 1) (hbo : b % 2 = 1)
+    (hp : p.Prime) (hq : q.Prime) (hp5 : 5 ≤ p) (hpq : p < q) (hq7 : 7 ≤ q)
+    (hk : k < 24) : a ^ p + b ^ q ≠ 2 ^ k := by
+  intro heq
+  have haPow : a ^ p < 2 ^ k := by
+    have := pow_pos (by omega : 0 < b) q
+    omega
+  have hbPow : b ^ q < 2 ^ k := by
+    have := pow_pos (by omega : 0 < a) p
+    omega
+  have hkPow : (2 : ℕ) ^ k < 2 ^ 24 := Nat.pow_lt_pow_right (by decide) hk
+  have ha28 : a < 28 := by
+    by_contra! h
+    have hpow := Nat.pow_le_pow_left h 5
+    have hpow' := Nat.pow_le_pow_right (by omega : 0 < a) hp5
+    omega
+  have hb11 : b < 11 := by
+    by_contra! h
+    have hpow := Nat.pow_le_pow_left h 7
+    have hpow' := Nat.pow_le_pow_right (by omega : 0 < b) hq7
+    omega
+  have hqk : q < k := by
+    apply (Nat.pow_lt_pow_iff_right (by decide : 1 < (2 : ℕ))).mp
+    exact lt_of_le_of_lt (Nat.pow_le_pow_left (by omega : 2 ≤ b) q) hbPow
+  obtain ⟨i, hi⟩ := short_prime_index hp hp5 (by omega)
+  obtain ⟨j, hj⟩ := short_prime_index hq (by omega) (by omega)
+  have increasing_index : ∀ i j : Fin 7, primeAt i < primeAt j → i < j := by decide
+  have hi_lt_j : i < j := increasing_index i j (by simpa only [hi, hj] using hpq)
+  let a' : Fin 13 := ⟨(a - 3) / 2, by omega⟩
+  let b' : Fin 4 := ⟨(b - 3) / 2, by omega⟩
+  have ha' : 2 * a'.val + 3 = a := by dsimp [a']; omega
+  have hb' : 2 * b'.val + 3 = b := by dsimp [b']; omega
+  have htable := short_table a' b' i j hi_lt_j
+  dsimp only at htable
+  rw [ha', hb', hi, hj, heq, Nat.log2_two_pow] at htable
+  exact htable rfl
+
+private def cubicPrimeAt (i : Fin 6) : ℕ :=
+  (![11, 13, 17, 19, 23, 29] : Fin 6 → ℕ) i
+
+private theorem cubic_prime_index {q : ℕ} (hq : q.Prime) (h11 : 11 ≤ q) (h31 : q < 31) :
+    ∃ i, cubicPrimeAt i = q := by
+  interval_cases q <;> first | decide | norm_num at hq
+
+set_option maxRecDepth 10000 in
+set_option maxHeartbeats 10000000 in
+-- Kernel evaluation traverses the table of base, prime, and height combinations.
+private theorem cubic_short_table :
+    ∀ (i : Fin 6) (b : Fin 9) (k : Fin 48),
+      let d := 2 ^ k.val - (2 * b.val + 3) ^ cubicPrimeAt i
+      0 < d → (Nat.nthRoot 3 d) ^ 3 ≠ d := by decide
+
+/-- Verify all odd-base cubic sums with prime exponent at least 11 and output below 2⁴⁸. -/
+private theorem no_short_cubic_output {a b q k : ℕ} (ha : 0 < a) (hb : 3 ≤ b)
+    (hbo : b % 2 = 1) (hq : q.Prime) (hq11 : 11 ≤ q)
+    (hk : k < 48) : a ^ 3 + b ^ q ≠ 2 ^ k := by
+  intro he
+  have ha3 : 0 < a ^ 3 := pow_pos ha _
+  have hbq : b ^ q < 2 ^ k := by omega
+  have hheight : (2 : ℕ) ^ k < 2 ^ 48 := Nat.pow_lt_pow_right (by decide) hk
+  have hb21 : b < 21 := by
+    by_contra! h
+    have h1 := Nat.pow_le_pow_left h 11
+    have h2 := Nat.pow_le_pow_right (by omega : 0 < b) hq11
+    norm_num at h1 hheight
+    omega
+  have hq31 : q < 31 := by
+    by_contra! h
+    have h1 := Nat.pow_le_pow_right (by decide : 0 < (3 : ℕ)) h
+    have h2 := Nat.pow_le_pow_left hb q
+    norm_num at h1 hheight
+    omega
+  obtain ⟨i, hi⟩ := cubic_prime_index hq hq11 hq31
+  let j : Fin 9 := ⟨(b - 3) / 2, by omega⟩
+  have hj : 2 * j.val + 3 = b := by dsimp [j]; omega
+  have hd : (2 : ℕ) ^ k - b ^ q = a ^ 3 := by omega
+  have htable := cubic_short_table i j ⟨k, hk⟩
+  dsimp only at htable
+  rw [hj, hi, hd, Nat.nthRoot_pow (by decide : 3 ≠ 0)] at htable
+  exact htable ha3 rfl
+
 
 /-- The 53-smooth database classification for this power-of-two slice. -/
 def H1 : Prop :=
@@ -27,7 +125,8 @@ def H2 : Prop :=
   ∀ {a b p q k : ℕ}, 1 < a → 1 < b → a % 2 = 1 → b % 2 = 1 →
     Nat.gcd a b = 1 → a % 8 + b % 8 = 8 →
     2 < p → p < q → Nat.Prime p → Nat.Prime q → 3 < k → (p ≠ 3 ∨ q ≠ 5) →
-    (p ≠ 3 ∨ q ≠ 7) → (∃ r : ℕ, r.Prime ∧ r ∣ a * b ∧ 53 < r) →
+    (p ≠ 3 ∨ q ≠ 7) → 24 ≤ k → (p = 3 → 48 ≤ k) →
+    (∃ r : ℕ, r.Prime ∧ r ∣ a * b ∧ 53 < r) →
     a ^ p + b ^ q ≠ 2 ^ k
 
 private theorem pow_at_least_eight {a n : ℕ} (ha : 2 ≤ a) (hn : 3 ≤ n) :
@@ -64,7 +163,31 @@ private theorem smooth_powers {a b p q : ℕ}
 theorem main : H1 → H2 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R1_H3_R1_H1_R1.H2 := by
   intro htable hlarge a b p q k ha hb hoa hob hco hres hp hpq hpp hqp hk h35 h37 heq
   by_cases hs : ∃ r : ℕ, r.Prime ∧ r ∣ a * b ∧ 53 < r
-  · exact hlarge ha hb hoa hob hco hres hp hpq hpp hqp hk h35 h37 hs heq
+  · have ha3 : 3 ≤ a := by omega
+    have hb3 : 3 ≤ b := by omega
+    have cubic_height (hp3 : p = 3) : 48 ≤ k := by
+      have hq5 : q ≠ 5 := h35.resolve_left (not_ne_iff.mpr hp3)
+      have hq7 : q ≠ 7 := h37.resolve_left (not_ne_iff.mpr hp3)
+      have hq11 : 11 ≤ q := by
+        have hq4 : 4 ≤ q := by omega
+        by_contra! hq
+        interval_cases q <;> first | exact hq5 rfl | exact hq7 rfl | norm_num at hqp
+      by_contra! hshort
+      exact no_short_cubic_output (show 0 < a by omega) hb3 hob hqp hq11 hshort
+        (by simpa only [hp3] using heq)
+    have height : 24 ≤ k := by
+      by_cases hp3 : p = 3
+      · exact (by decide : 24 ≤ 48).trans (cubic_height hp3)
+      · have hp5 : 5 ≤ p := by
+          by_contra! hp'
+          interval_cases p <;> first | exact hp3 rfl | norm_num at hpp
+        have hq7 : 7 ≤ q := by
+          have hq6 : 6 ≤ q := by omega
+          by_contra! hq
+          interval_cases q <;> norm_num at hqp
+        by_contra! hshort
+        exact no_short_output ha3 hb3 hoa hob hpp hqp hp5 hpq hq7 hshort heq
+    exact hlarge ha hb hoa hob hco hres hp hpq hpp hqp hk h35 h37 height cubic_height hs heq
   have hbases : a.Coprime b := hco
   have hpa : ∃ m e : ℕ, 2 ≤ m ∧ 2 ≤ e ∧ a ^ p = m ^ e :=
     ⟨a, p, ha, by omega, rfl⟩
