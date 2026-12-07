@@ -99,27 +99,6 @@ theorem E270.telescoping_bound : OMA.R_Erdos270_erdos_270_variants_monotone_R1_H
 
 namespace E270
 
-/-- Every monotone divergent length sequence that reaches the triangular numbers
-infinitely often gives an irrational series. -/
-theorem irrational_of_triangular_growth (f : ℕ → ℕ) (hm : Monotone f)
-    (hf : Tendsto f atTop atTop) (h : ∃ᶠ n in atTop, n*(n-1) ≤ 2*f n) :
-    Irrational (Erdos270.series f) :=
-  OMA.R_Erdos270_erdos_270_variants_monotone_R1_H2_R1.irrational_of_triangular
-    E270.telescoping_bound f hm hf h
-
-/-- In particular the series with length n² has irrational sum. -/
-theorem irrational_square_length : Irrational (Erdos270.series (fun n => n^2)) := by
-  apply irrational_of_triangular_growth
-  · exact fun _ _ h => Nat.pow_le_pow_left h 2
-  · apply tendsto_atTop.mpr
-    intro b
-    filter_upwards [eventually_ge_atTop b] with n hn
-    exact hn.trans (Nat.le_self_pow (by decide : 2 ≠ 0) n)
-  · apply Filter.Eventually.frequently
-    filter_upwards with n
-    have h := Nat.mul_le_mul_left n (Nat.sub_le n 1)
-    nlinarith
-
 end E270
 
 theorem OMA.solution : OMA.R_Erdos270_erdos_270_variants_monotone_R1_H2_R1.H1 :=
