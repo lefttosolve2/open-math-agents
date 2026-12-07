@@ -1,4 +1,5 @@
 import OMAReductions.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1
+import Mathlib
 
 -- Credit: @Cylonyx
 
@@ -8,7 +9,8 @@ import OMAReductions.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1
 For a putative solution `d^p + e^q = c^p`, factor the difference on
 the right. Away from the exponent prime both factors are q-th powers.
 At that prime the geometric factor has valuation one, which constrains
-the valuation of the linear factor.
+the valuation of the linear factor. Distinct exponents carry the local
+product bound, including its square form below the reciprocal-sum cutoff.
 -/
 
 namespace OMA.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1_H3_R1
@@ -35,6 +37,46 @@ private theorem cofactor_coprime {c d p : ℕ} (hlt : d < c) (hdc : d.Coprime c)
     have hc : l ∣ c := by
       simpa only [Nat.sub_add_cancel hlt.le] using Nat.dvd_add hld hd
     exact (hl.coprime_iff_not_dvd.mp (hdc.coprime_dvd_left hd)) hc
+
+private theorem lt_top {A B C x y z : ℕ} (hB : 0 < B) (heq : A ^ x + B ^ y = C ^ z) :
+    A ^ x < C ^ z := by
+  have : 0 < B ^ y := pow_pos hB _
+  omega
+
+private theorem base_prod_bound {A B C x y z : ℕ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
+    (hx : 0 < x) (hy : 0 < y) (heq : A ^ x + B ^ y = C ^ z) :
+    (A * B * C) ^ (x * y) < C ^ (z * y + z * x + x * y) := by
+  have hAx : A ^ x < C ^ z := lt_top hB heq
+  have hBy : B ^ y < C ^ z := by
+    have : 0 < A ^ x := pow_pos hA _
+    omega
+  have h1 : A ^ (x * y) < C ^ (z * y) := by
+    rw [pow_mul, pow_mul]
+    exact Nat.pow_lt_pow_left hAx hy.ne'
+  have h2 : B ^ (x * y) < C ^ (z * x) := by
+    rw [Nat.mul_comm x y, pow_mul, pow_mul]
+    exact Nat.pow_lt_pow_left hBy hx.ne'
+  calc (A * B * C) ^ (x * y)
+      = A ^ (x * y) * B ^ (x * y) * C ^ (x * y) := by rw [mul_pow, mul_pow]
+    _ < C ^ (z * y) * C ^ (z * x) * C ^ (x * y) := by
+        have hCpos : 0 < C ^ (x * y) := pow_pos hC _
+        exact Nat.mul_lt_mul_of_lt_of_le (Nat.mul_lt_mul_of_lt_of_lt h1 h2) le_rfl hCpos
+    _ = C ^ (z * y + z * x + x * y) := by rw [← pow_add, ← pow_add]
+
+private theorem square_product_lt {a b c x y z : ℕ}
+    (hc : 0 < c) (hx : 0 < x) (hy : 0 < y)
+    (hP : (a * b * c) ^ (x * y) < c ^ (z * y + z * x + x * y))
+    (hbound : 2 * (x * y + x * z + y * z) ≤ x * y * z) :
+    (a * b * c) ^ 2 < c ^ z := by
+  have hExp : (z * y + z * x + x * y) * 2 ≤ z * (x * y) := by
+    nlinarith only [hbound]
+  apply (Nat.pow_lt_pow_iff_left (Nat.mul_ne_zero hx.ne' hy.ne')).mp
+  calc
+    ((a * b * c) ^ 2) ^ (x * y) = ((a * b * c) ^ (x * y)) ^ 2 := pow_right_comm _ _ _
+    _ < (c ^ (z * y + z * x + x * y)) ^ 2 := Nat.pow_lt_pow_left hP (by decide)
+    _ = c ^ ((z * y + z * x + x * y) * 2) := (pow_mul _ _ _).symm
+    _ ≤ c ^ (z * (x * y)) := Nat.pow_le_pow_right hc hExp
+    _ = (c ^ z) ^ (x * y) := pow_mul _ _ _
 
 /-- The linear factor and the geometric cofactor are coprime q-th powers. -/
 def H1 : Prop :=
@@ -63,7 +105,10 @@ def H3 : Prop :=
     i ≠ r → j ≠ r → (a.Coprime c ∧ b.Coprime c) →
     (2 ≤ c ∧ 2 ≤ max a b) →
     ((Even a ∧ Odd b ∧ Odd c) ∨ (Odd a ∧ Even b ∧ Odd c) ∨ (Odd a ∧ Odd b ∧ Even c)) →
-    (Even c → 8 ∣ a + b) → a ^ i + b ^ j ≠ c ^ r
+    (Even c → 8 ∣ a + b) →
+    (a * b * c) ^ (i * j) < c ^ (r * j + r * i + i * j) →
+    (2 * (i * j + i * r + j * r) ≤ i * j * r → (a * b * c) ^ 2 < c ^ r) →
+    a ^ i + b ^ j ≠ c ^ r
 
 theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1.H3 := by
   intro h1 h2 h3 a b c i j r ha hb hc hab hi hj hr hij hcop hsize hpar h8 heq
@@ -92,7 +137,9 @@ theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R3_H1_R
         hsize.1, by simpa only [max_comm] using hsize.2, hswap,
         fun hce => by simpa only [add_comm] using h8 hce⟩
       (by simpa only [add_comm] using heq)
-  exact h3 a b c i j r ha hb hc hab hi hj hr hij hir hjr hcop hsize hpar h8 heq
+  have hprod := base_prod_bound ha hb hc hi.1.pos hj.1.pos heq
+  exact h3 a b c i j r ha hb hc hab hi hj hr hij hir hjr hcop hsize hpar h8
+    hprod (square_product_lt hc hi.1.pos hj.1.pos hprod) heq
 
 where
   exclude_shared (h1 : H1) (h2 : H2) {d e c p q : ℕ}
