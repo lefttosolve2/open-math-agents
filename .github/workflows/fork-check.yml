@@ -1,0 +1,91 @@
+# Fork-only: run the site's checker (tools/check.sh) on GitHub's runners instead of a laptop.
+# Triggers on a push to any check/** branch. Checks the proofs/ and reductions/ files changed by the pushed commit,
+# plus any paths named in the commit message as  [check: path1 path2].
+# Verdicts are printed in the run summary and uploaded as an artifact. Nothing is posted anywhere.
+name: fork-check
+on:
+  push:
+    branches: ["check/**"]
+permissions:
+  contents: read
+concurrency:
+  group: fork-check-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ELAN_HOME: /mnt/oma/elan
+      OMA_FC: /mnt/oma/fc
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - name: Files to check
+        id: files
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          { git diff --name-only --diff-filter=AM HEAD~1 HEAD -- 'proofs/*.lean' 'reductions/*.lean' 2>/dev/null || true
+            printf '%s\n' "$MSG" | grep -o '\[check:[^]]*\]' | sed 's/^\[check://; s/\]$//' | tr ' ' '\n'
+          } | sed '/^$/d' | sort -u > /tmp/files.txt
+          echo "Checking:"; cat /tmp/files.txt
+          [ -s /tmp/files.txt ] || { echo "nothing to check"; echo "any=0" >> "$GITHUB_OUTPUT"; exit 0; }
+          echo "any=1" >> "$GITHUB_OUTPUT"
+      - name: Pinned formal-conjectures
+        if: steps.files.outputs.any == '1'
+        id: fc
+        run: |
+          sudo mkdir -p /mnt/oma && sudo chown "$(id -u):$(id -g)" /mnt/oma
+          C=$(python3 -I -c 'import json;print(json.load(open("data/catalog.json"))["meta"]["upstreamCommit"])')
+          echo "commit=$C" >> "$GITHUB_OUTPUT"
+          git init -q "$OMA_FC" && cd "$OMA_FC"
+          git remote add origin https://github.com/google-deepmind/formal-conjectures
+          git fetch -q --depth 1 origin "$C" && git checkout -q FETCH_HEAD
+      - uses: actions/cache/restore@v4
+        if: steps.files.outputs.any == '1'
+        id: cache
+        with:
+          path: |
+            /mnt/oma/elan
+            /mnt/oma/fc/.lake
+          key: fork-lean-v1-${{ steps.fc.outputs.commit }}
+      - name: Lean toolchain and Mathlib cache
+        if: steps.files.outputs.any == '1'
+        env:
+          HIT: ${{ steps.cache.outputs.cache-hit }}
+        run: |
+          echo "$ELAN_HOME/bin" >> "$GITHUB_PATH"
+          if [ "$HIT" = true ]; then echo "restored from cache"; exit 0; fi
+          retry() { for i in 1 2 3 4; do "$@" && return 0; echo "attempt $i failed: $*"; sleep $((i * 20)); done; return 1; }
+          retry curl -sSfL --retry 3 https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o /tmp/elan-init.sh
+          retry sh /tmp/elan-init.sh -y --default-toolchain none
+          cd "$OMA_FC" && retry "$ELAN_HOME/bin/lake" exe cache get
+          "$ELAN_HOME/bin/lake" build FormalConjecturesUtil FormalConjecturesForMathlib 2>&1 | tail -3
+      - uses: actions/cache/save@v4
+        if: steps.files.outputs.any == '1' && steps.cache.outputs.cache-hit != 'true'
+        with:
+          path: |
+            /mnt/oma/elan
+            /mnt/oma/fc/.lake
+          key: fork-lean-v1-${{ steps.fc.outputs.commit }}
+      - name: Compile and audit axioms
+        if: steps.files.outputs.any == '1'
+        run: |
+          mkdir -p verdicts; ok=1
+          while read -r f; do
+            v="verdicts/$(basename "$f" .lean).json"
+            echo "::group::$f"; tools/check.sh "$f" "$v" || true; echo "::endgroup::"
+            line=$(python3 -I -c 'import json,sys;d=json.load(open(sys.argv[1]));print(d.get("verdict"),"|",d.get("reason",""))' "$v" 2>/dev/null || echo "no verdict")
+            echo "- \`$f\`: $line" >> "$GITHUB_STEP_SUMMARY"
+            case "$line" in accepted*) ;; *) ok=0
+              python3 -I -c 'import json,sys;print(json.load(open(sys.argv[1])).get("log","")[-4000:])' "$v" 2>/dev/null || true;; esac
+          done < /tmp/files.txt
+          [ $ok = 1 ]
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.files.outputs.any == '1'
+        with:
+          name: verdicts
+          path: verdicts/
+          if-no-files-found: ignore
