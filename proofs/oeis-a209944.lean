@@ -1,7 +1,8 @@
 import OMAStatements.S_oeis_a209944
 import Mathlib
+open Real
+open Finset
 
--- Proof of the conjectures in OEIS A209944 (statement by @ivillar).
 -- Idea: the subblock condition involves only consecutive rows, so the count is a walk count on rows
 -- (transfer matrix). Walk counts depend only on the parity of the row sum: even-sum rows (α) have
 -- 4 even and 4 odd successors, odd-sum rows (β) have 5 even and 2 odd successors (checked by decide).
@@ -51,15 +52,15 @@ theorem F_zero (s : R) : F 0 s = if ok s then 1 else 0 := by
     by_cases hr : r = s
     · subst hr; simp
     · simp [hr]
-  rw [Finset.sum_congr rfl (fun r _ => h r), Finset.sum_ite_eq']
+  rw [sum_congr rfl (fun r _ => h r), sum_ite_eq']
   simp
 
 theorem F_succ (n : ℕ) (s : R) :
     F (n + 1) s = ∑ t : R, if ok s ∧ compat s t then F n t else 0 := by
   have lhs : F (n + 1) s = ∑ y : Fin (n + 1) → R, if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0 := by
     unfold F
-    rw [← (Fin.consEquiv (fun _ : Fin (n + 2) => R)).sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-    apply Finset.sum_congr rfl
+    rw [← (Fin.consEquiv (fun _ : Fin (n + 2) => R)).sum_comp, Fintype.sum_prod_type, sum_comm]
+    apply sum_congr rfl
     intro y _
     have h : ∀ r : R, (if Walk ((Fin.consEquiv (fun _ : Fin (n + 2) => R)) (r, y)) ∧
         (Fin.consEquiv (fun _ : Fin (n + 2) => R)) (r, y) 0 = s then 1 else 0) =
@@ -73,7 +74,7 @@ theorem F_succ (n : ℕ) (s : R) :
         rw [if_pos rfl]
         exact if_congr ⟨fun h => h.1, fun h => ⟨h, rfl⟩⟩ rfl rfl
       · rw [if_neg hr, if_neg (show ¬((ok r ∧ compat r (y 0) ∧ Walk y) ∧ r = s) from fun h => hr h.2)]
-    rw [Finset.sum_congr rfl (fun r _ => h r), Finset.sum_ite_eq', if_pos (Finset.mem_univ _)]
+    rw [sum_congr rfl (fun r _ => h r), sum_ite_eq', if_pos (mem_univ _)]
   rw [lhs]
   unfold F
   have h2 : ∀ t : R, (if ok s ∧ compat s t then
@@ -81,7 +82,7 @@ theorem F_succ (n : ℕ) (s : R) :
       ∑ y : Fin (n + 1) → R, if y 0 = t then (if ok s ∧ compat s (y 0) ∧ Walk y then 1 else 0) else 0 := by
     intro t
     split_ifs with ht
-    · apply Finset.sum_congr rfl
+    · apply sum_congr rfl
       intro y _
       by_cases hy : y 0 = t
       · subst hy
@@ -89,15 +90,15 @@ theorem F_succ (n : ℕ) (s : R) :
         exact if_congr ⟨fun h => ⟨ht.1, ht.2, h.1⟩, fun h => ⟨h.2.2, rfl⟩⟩ rfl rfl
       · rw [if_neg hy, if_neg (show ¬(Walk y ∧ y 0 = t) from fun h => hy h.2)]
     · symm
-      apply Finset.sum_eq_zero
+      apply sum_eq_zero
       intro y _
       by_cases hy : y 0 = t
       · subst hy; rw [if_pos rfl, if_neg (fun h => ht ⟨h.1, h.2.1⟩)]
       · rw [if_neg hy]
-  rw [Finset.sum_congr rfl (fun t _ => h2 t), Finset.sum_comm]
-  apply Finset.sum_congr rfl
+  rw [sum_congr rfl (fun t _ => h2 t), sum_comm]
+  apply sum_congr rfl
   intro y _
-  rw [Finset.sum_ite_eq, if_pos (Finset.mem_univ _)]
+  rw [sum_ite_eq, if_pos (mem_univ _)]
 
 /-- Walk counts from a constant row (α) and from a nonconstant row (β). -/
 def α : ℕ → ℕ
@@ -112,14 +113,14 @@ abbrev Z (t : R) : Prop := ((t 0 : ℕ) + t 1) % 2 = 0
 
 def V (n : ℕ) (s : R) : ℕ := if Z s then α n else α.β n
 
-theorem cA : ∀ s : R, (Finset.univ.filter (fun t : R => (ok s ∧ compat s t) ∧ Z t)).card =
+theorem cA : ∀ s : R, (univ.filter (fun t : R => (ok s ∧ compat s t) ∧ Z t)).card =
     if Z s then 4 else 5 := by decide
 
-theorem cB : ∀ s : R, (Finset.univ.filter (fun t : R => (ok s ∧ compat s t) ∧ ¬ Z t)).card =
+theorem cB : ∀ s : R, (univ.filter (fun t : R => (ok s ∧ compat s t) ∧ ¬ Z t)).card =
     if Z s then 4 else 2 := by decide
 
-theorem tA : (Finset.univ.filter (fun t : R => True ∧ Z t)).card = 5 := by decide
-theorem tB : (Finset.univ.filter (fun t : R => True ∧ ¬ Z t)).card = 4 := by decide
+theorem tA : (univ.filter (fun t : R => True ∧ Z t)).card = 5 := by decide
+theorem tB : (univ.filter (fun t : R => True ∧ ¬ Z t)).card = 4 := by decide
 
 theorem split_V (n : ℕ) (P : Prop) [Decidable P] (t : R) :
     (if P then V n t else 0) = (if P ∧ Z t then α n else 0) + (if P ∧ ¬ Z t then α.β n else 0) := by
@@ -138,11 +139,11 @@ theorem split_V (n : ℕ) (P : Prop) [Decidable P] (t : R) :
 
 theorem sum_V (n : ℕ) (P : R → Prop) [DecidablePred P] :
     (∑ t : R, if P t then V n t else 0) =
-      (Finset.univ.filter (fun t => P t ∧ Z t)).card * α n +
-      (Finset.univ.filter (fun t => P t ∧ ¬ Z t)).card * α.β n := by
-  rw [Finset.sum_congr rfl (fun t _ => split_V n (P t) t), Finset.sum_add_distrib,
-    Finset.sum_ite, Finset.sum_ite]
-  simp only [Finset.sum_const, Finset.sum_const_zero, smul_eq_mul, add_zero, mul_zero]
+      (univ.filter (fun t => P t ∧ Z t)).card * α n +
+      (univ.filter (fun t => P t ∧ ¬ Z t)).card * α.β n := by
+  rw [sum_congr rfl (fun t _ => split_V n (P t) t), sum_add_distrib,
+    sum_ite, sum_ite]
+  simp only [sum_const, sum_const_zero, smul_eq_mul, add_zero, mul_zero]
 
 theorem F_eq (n : ℕ) : ∀ s : R, F n s = V n s := by
   induction n with
@@ -166,19 +167,19 @@ theorem N_eq (n : ℕ) : N n = 5 * α n + 4 * α.β n := by
       (p := fun x : Fin (n + 1) → R => ∀ i : Fin n, BlockOK (x i.castSucc) (x i.succ))
       (q := fun y : Fin (n + 1) → R => Walk y)
       (fun x => ⟨fun h => ⟨fun _ => trivial, h⟩, fun h => h.2⟩)), Nat.card_eq_fintype_card,
-    Fintype.card_subtype, Finset.card_filter]
+    Fintype.card_subtype, card_filter]
   have h1 : (∑ x : Fin (n + 1) → R, if Walk x then 1 else 0) = ∑ s : R, if True then F n s else 0 := by
     unfold F
     simp only [if_true]
-    rw [Finset.sum_comm]
-    apply Finset.sum_congr rfl
+    rw [sum_comm]
+    apply sum_congr rfl
     intro y _
     have hh : ∀ s : R, (if Walk y ∧ y 0 = s then 1 else 0) = if y 0 = s then (if Walk y then 1 else 0) else 0 := by
       intro s
       by_cases h : y 0 = s
       · rw [if_pos h]; exact if_congr ⟨fun hh => hh.1, fun hh => ⟨hh, h⟩⟩ rfl rfl
       · rw [if_neg h, if_neg (show ¬(Walk y ∧ y 0 = s) from fun hh => h hh.2)]
-    rw [Finset.sum_congr rfl (fun s _ => hh s), Finset.sum_ite_eq, if_pos (Finset.mem_univ _)]
+    rw [sum_congr rfl (fun s _ => hh s), sum_ite_eq, if_pos (mem_univ _)]
   rw [h1]
   simp only [F_eq]
   rw [sum_V n (fun _ => True), tA, tB]
@@ -197,18 +198,18 @@ theorem a_one : a 1 = 34 := by rw [a_eq]; simp [α, α.β]
 theorem a_two : a 2 = 258 := by rw [a_eq]; simp [α, α.β]
 
 theorem closedT (k : ℕ) :
-    4 * Real.sqrt 21 * (a (k + 1) : ℝ) = (3 - Real.sqrt 21) ^ (k + 1) * (-41 + 9 * Real.sqrt 21) +
-      (3 + Real.sqrt 21) ^ (k + 1) * (41 + 9 * Real.sqrt 21) ∧
-    4 * Real.sqrt 21 * (a (k + 2) : ℝ) = (3 - Real.sqrt 21) ^ (k + 2) * (-41 + 9 * Real.sqrt 21) +
-      (3 + Real.sqrt 21) ^ (k + 2) * (41 + 9 * Real.sqrt 21) := by
-  have hs : Real.sqrt 21 * Real.sqrt 21 = 21 := Real.mul_self_sqrt (by norm_num)
-  have r1 : (3 + Real.sqrt 21) ^ 2 = 6 * (3 + Real.sqrt 21) + 12 := by linear_combination hs
-  have r2 : (3 - Real.sqrt 21) ^ 2 = 6 * (3 - Real.sqrt 21) + 12 := by linear_combination hs
+    4 * sqrt 21 * (a (k + 1) : ℝ) = (3 - sqrt 21) ^ (k + 1) * (-41 + 9 * sqrt 21) +
+      (3 + sqrt 21) ^ (k + 1) * (41 + 9 * sqrt 21) ∧
+    4 * sqrt 21 * (a (k + 2) : ℝ) = (3 - sqrt 21) ^ (k + 2) * (-41 + 9 * sqrt 21) +
+      (3 + sqrt 21) ^ (k + 2) * (41 + 9 * sqrt 21) := by
+  have hs : sqrt 21 * sqrt 21 = 21 := mul_self_sqrt (by norm_num)
+  have r1 : (3 + sqrt 21) ^ 2 = 6 * (3 + sqrt 21) + 12 := by linear_combination hs
+  have r2 : (3 - sqrt 21) ^ 2 = 6 * (3 - sqrt 21) + 12 := by linear_combination hs
   induction k with
   | zero =>
     refine ⟨?_, ?_⟩
     · rw [a_one]; push_cast; linear_combination (0 : ℝ) * hs
-    · rw [a_two]; push_cast; linear_combination (-18 * Real.sqrt 21) * hs
+    · rw [a_two]; push_cast; linear_combination (-18 * sqrt 21) * hs
   | succ k ih =>
     refine ⟨ih.2, ?_⟩
     have h : ((a (k + 3) : ℕ) : ℝ) = ((6 * a (k + 2) + 12 * a (k + 1) : ℕ) : ℝ) := by rw [a_rec]
@@ -216,8 +217,8 @@ theorem closedT (k : ℕ) :
     rw [show k + 1 + 2 = k + 3 from rfl, h]
     obtain ⟨h1, h2⟩ := ih
     linear_combination (6 : ℝ) * h2 + (12 : ℝ) * h1 -
-      (3 - Real.sqrt 21) ^ (k + 1) * (-41 + 9 * Real.sqrt 21) * r2 -
-      (3 + Real.sqrt 21) ^ (k + 1) * (41 + 9 * Real.sqrt 21) * r1
+      (3 - sqrt 21) ^ (k + 1) * (-41 + 9 * sqrt 21) * r2 -
+      (3 + sqrt 21) ^ (k + 1) * (41 + 9 * sqrt 21) * r1
 
 end OMAA209944Helpers
 
@@ -253,44 +254,44 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a209944.main := by
       linear_combination q
   · obtain ⟨k, rfl⟩ : ∃ k, n = k + 1 := ⟨n - 1, by omega⟩
     have h := (closedT k).1
-    have hs : (0 : ℝ) < Real.sqrt 21 := Real.sqrt_pos.mpr (by norm_num)
+    have hs : (0 : ℝ) < sqrt 21 := sqrt_pos.mpr (by norm_num)
     rw [eq_div_iff (by positivity), ← h]
     ring
-  · have hs : Real.sqrt 21 * Real.sqrt 21 = 21 := Real.mul_self_sqrt (by norm_num)
-    have hs0 : (0 : ℝ) < Real.sqrt 21 := Real.sqrt_pos.mpr (by norm_num)
-    have hE : ∀ y : ℝ, HasSum (fun n => y ^ n / (n.factorial : ℝ)) (Real.exp y) := fun y => by
-      rw [Real.exp_eq_exp_ℝ]; exact NormedSpace.expSeries_div_hasSum_exp y
-    have h1 := (hE ((3 + Real.sqrt 21) * x)).mul_left ((189 + 41 * Real.sqrt 21) / 84)
-    have h2 := (hE ((3 - Real.sqrt 21) * x)).mul_left ((189 - 41 * Real.sqrt 21) / 84)
+  · have hs : sqrt 21 * sqrt 21 = 21 := mul_self_sqrt (by norm_num)
+    have hs0 : (0 : ℝ) < sqrt 21 := sqrt_pos.mpr (by norm_num)
+    have hE : ∀ y : ℝ, HasSum (fun n => y ^ n / (n.factorial : ℝ)) (exp y) := fun y => by
+      rw [exp_eq_exp_ℝ]; exact NormedSpace.expSeries_div_hasSum_exp y
+    have h1 := (hE ((3 + sqrt 21) * x)).mul_left ((189 + 41 * sqrt 21) / 84)
+    have h2 := (hE ((3 - sqrt 21) * x)).mul_left ((189 - 41 * sqrt 21) / 84)
     have h3 : HasSum (fun n : ℕ => if n = 0 then (-9 / 2 : ℝ) else 0) (-9 / 2) := hasSum_ite_eq 0 _
     have h := (h1.add h2).add h3
     have hf : (fun n => (if n = 0 then (0 : ℝ) else (a n : ℝ)) * x ^ n / (n.factorial : ℝ)) =
-        (fun n => (189 + 41 * Real.sqrt 21) / 84 * (((3 + Real.sqrt 21) * x) ^ n / (n.factorial : ℝ)) +
-          (189 - 41 * Real.sqrt 21) / 84 * (((3 - Real.sqrt 21) * x) ^ n / (n.factorial : ℝ)) +
+        (fun n => (189 + 41 * sqrt 21) / 84 * (((3 + sqrt 21) * x) ^ n / (n.factorial : ℝ)) +
+          (189 - 41 * sqrt 21) / 84 * (((3 - sqrt 21) * x) ^ n / (n.factorial : ℝ)) +
           if n = 0 then (-9 / 2 : ℝ) else 0) := by
       funext n
       rcases n with _ | k
       · simp; ring
       · have hk := (closedT k).1
         simp only [Nat.add_one_ne_zero, if_false, add_zero]
-        have ha : (a (k + 1) : ℝ) = (189 + 41 * Real.sqrt 21) / 84 * (3 + Real.sqrt 21) ^ (k + 1) +
-            (189 - 41 * Real.sqrt 21) / 84 * (3 - Real.sqrt 21) ^ (k + 1) := by
-          have h5 : (4 * Real.sqrt 21) ≠ 0 := by positivity
+        have ha : (a (k + 1) : ℝ) = (189 + 41 * sqrt 21) / 84 * (3 + sqrt 21) ^ (k + 1) +
+            (189 - 41 * sqrt 21) / 84 * (3 - sqrt 21) ^ (k + 1) := by
+          have h5 : (4 * sqrt 21) ≠ 0 := by positivity
           apply mul_left_cancel₀ h5
-          linear_combination hk - ((41 / 21) * (3 + Real.sqrt 21) ^ (k + 1) -
-            (41 / 21) * (3 - Real.sqrt 21) ^ (k + 1)) * hs
+          linear_combination hk - ((41 / 21) * (3 + sqrt 21) ^ (k + 1) -
+            (41 / 21) * (3 - sqrt 21) ^ (k + 1)) * hs
         rw [ha, mul_pow, mul_pow]
         ring
-    have hv : Real.exp (3 * x) * (189 * Real.cosh (Real.sqrt 21 * x) +
-        41 * Real.sqrt 21 * Real.sinh (Real.sqrt 21 * x)) / 42 - 9 / 2 =
-        (189 + 41 * Real.sqrt 21) / 84 * Real.exp ((3 + Real.sqrt 21) * x) +
-          (189 - 41 * Real.sqrt 21) / 84 * Real.exp ((3 - Real.sqrt 21) * x) + -9 / 2 := by
-      have e1 : Real.exp ((3 + Real.sqrt 21) * x) = Real.exp (3 * x) * Real.exp (Real.sqrt 21 * x) := by
-        rw [← Real.exp_add]; congr 1; ring
-      have e2 : Real.exp ((3 - Real.sqrt 21) * x) =
-          Real.exp (3 * x) * Real.exp (-(Real.sqrt 21 * x)) := by
-        rw [← Real.exp_add]; congr 1; ring
-      rw [e1, e2, Real.cosh_eq, Real.sinh_eq]
+    have hv : exp (3 * x) * (189 * cosh (sqrt 21 * x) +
+        41 * sqrt 21 * sinh (sqrt 21 * x)) / 42 - 9 / 2 =
+        (189 + 41 * sqrt 21) / 84 * exp ((3 + sqrt 21) * x) +
+          (189 - 41 * sqrt 21) / 84 * exp ((3 - sqrt 21) * x) + -9 / 2 := by
+      have e1 : exp ((3 + sqrt 21) * x) = exp (3 * x) * exp (sqrt 21 * x) := by
+        rw [← exp_add]; congr 1; ring
+      have e2 : exp ((3 - sqrt 21) * x) =
+          exp (3 * x) * exp (-(sqrt 21 * x)) := by
+        rw [← exp_add]; congr 1; ring
+      rw [e1, e2, cosh_eq, sinh_eq]
       ring
     rw [hf, hv]
     exact h

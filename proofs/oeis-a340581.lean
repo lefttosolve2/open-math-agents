@@ -48,20 +48,6 @@ lemma countParts_zero (n : ℕ) : countParts n 0 = 0 := by
   intro hmem
   exact Nat.lt_irrefl 0 (q.parts_pos hmem)
 
-lemma p_pos (n : ℕ) : 0 < p n := Fintype.card_pos
-
-lemma p_zero : p 0 = 1 := Fintype.card_unique
-
-lemma p_succ_le (n : ℕ) : p n ≤ p (n+1) := by
-  classical
-  have he := Fintype.card_congr (Nat.Partition.partitionWithPartEquiv (n := n+1) (a := 1)
-    (by omega) (by omega))
-  have hl := Fintype.card_le_of_injective
-    (fun q : {q : Nat.Partition (n+1) // 1 ∈ q.parts} => q.val) Subtype.val_injective
-  simpa [p, he] using hl
-
-lemma p_mono : Monotone p := monotone_nat_of_le_succ p_succ_le
-
 end PartitionCounts
 
 noncomputable def OMA.rowStart (f : ℕ → ℕ) (j : ℕ) : ℕ :=
@@ -155,7 +141,7 @@ lemma F07.sum_shift (f : ℕ → ℕ) (d n : ℕ) (hd : 0 < d) (hn : d ≤ n)
   calc
     (∑ j ∈ Icc 1 n, f j) = ∑ j ∈ Icc d n, f j := by
       symm
-      apply Finset.sum_subset
+      apply sum_subset
       · intro j hj
         simp only [mem_Icc] at *
         omega
@@ -182,7 +168,7 @@ lemma F07.cumulative_step (p C : ℕ → ℕ) (d n : ℕ) (hd : 0 < d) (hn : d �
   calc
     (∑ k ∈ range (n - d + 1), C (k + d)) =
         ∑ k ∈ range (n - d + 1), (p k + C k) := by
-      apply Finset.sum_congr rfl
+      apply sum_congr rfl
       intro k hk
       simpa only [Nat.add_sub_cancel] using hr (k + d) (by omega)
     _ = _ := by
@@ -193,7 +179,7 @@ def F07.divisorConvolution (p : ℕ → ℕ) (d n : ℕ) : ℕ :=
 
 lemma F07.divisorConvolution_small (p : ℕ → ℕ) (d n : ℕ) (hn : n < d) :
     F07.divisorConvolution p d n = 0 := by
-  apply Finset.sum_eq_zero
+  apply sum_eq_zero
   intro t ht
   simp only [mem_Icc] at ht
   have hnot : ¬ d ∣ t := by
@@ -208,7 +194,7 @@ lemma F07.divisorConvolution_step (p : ℕ → ℕ) (d n : ℕ)
       (∑ i ∈ range (n - d + 1), p i) + F07.divisorConvolution p d (n - d) := by
   unfold F07.divisorConvolution
   rw [F07.sum_shift _ d n hd hn]
-  · rw [Finset.sum_range_succ']
+  · rw [sum_range_succ']
     simp only [zero_add, dvd_refl, if_true]
     rw [Nat.add_comm]
     congr 1
@@ -221,10 +207,10 @@ lemma F07.divisorConvolution_step (p : ℕ → ℕ) (d n : ℕ)
     calc
       _ = ∑ k ∈ range (n - d),
           if d ∣ k + 1 then ∑ i ∈ range (n - d - (k + 1) + 1), p i else 0 :=
-        Finset.sum_congr rfl hconvert
+        sum_congr rfl hconvert
       _ = ∑ t ∈ Icc 1 (n - d),
           if d ∣ t then ∑ i ∈ range (n - d - t + 1), p i else 0 := by
-        rw [← Finset.Ico_add_one_right_eq_Icc, Finset.sum_Ico_eq_sum_range]
+        rw [← Finset.Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range]
         simp only [Nat.add_sub_cancel, Nat.add_comm 1]
   · intro t hpos ht
     have hnot : ¬ d ∣ t := by
@@ -232,7 +218,6 @@ lemma F07.divisorConvolution_step (p : ℕ → ℕ) (d n : ℕ)
       have := Nat.le_of_dvd (by omega : 0 < t) h
       omega
     simp [hnot]
-
 
 lemma F07.cumulative_convolution (p C : ℕ → ℕ) (d : ℕ) (hd : 0 < d)
     (hz : ∀ j < d, C j = 0)
@@ -247,14 +232,14 @@ lemma F07.cumulative_convolution (p C : ℕ → ℕ) (d : ℕ) (hd : 0 < d)
         F07.divisorConvolution_step p d n hd hn, ih (n - d) (by omega)]
     · have hn' : n < d := by omega
       rw [F07.divisorConvolution_small p d n hn']
-      apply Finset.sum_eq_zero
+      apply sum_eq_zero
       intro j hj
-      exact hz j (lt_of_le_of_lt (Finset.mem_Icc.mp hj).2 hn')
+      exact hz j (lt_of_le_of_lt (mem_Icc.mp hj).2 hn')
 
 namespace F07
 open OMA.S_oeis_a340581
 
-lemma L_eq_sum (n : ℕ) : L n = ∑ i ∈ Finset.range n, A000070 i := by
+lemma L_eq_sum (n : ℕ) : L n = ∑ i ∈ range n, A000070 i := by
   cases n with
   | zero => simp [L]
   | succ n => simp [L, A014153]
@@ -275,10 +260,10 @@ lemma L_gap (n : ℕ) : L (n+1) - L n = A000070 n := by
 
 lemma count_rhs (n d : ℕ) :
     Multiset.count d (∑ j ∈ Finset.Icc 1 n,
-      (Finset.univ : Finset (Nat.Partition j)).val.bind (fun p => p.parts)) =
+      (univ : Finset (Nat.Partition j)).val.bind (fun p => p.parts)) =
     ∑ j ∈ Finset.Icc 1 n, ∑ p : Nat.Partition j, p.parts.count d := by
   rw [Multiset.count_sum']
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro j hj
   rw [Multiset.count_bind]
   rfl
@@ -286,9 +271,9 @@ lemma count_rhs (n d : ℕ) :
 lemma sum_map_by_counts (m : Multiset ℕ) (s : Finset ℕ) (f : ℕ → ℕ)
     (hs : ∀ t ∈ m, t ∈ s) :
     (m.map f).sum = ∑ t ∈ s, m.count t * f t := by
-  rw [Finset.sum_multiset_map_count]
+  rw [sum_multiset_map_count]
   simp only [nsmul_eq_mul]
-  apply Finset.sum_subset
+  apply sum_subset
   · intro t ht
     exact hs t (by simpa using ht)
   · intro t ht htm
@@ -306,9 +291,9 @@ lemma count_lhs (n d : ℕ)
     Multiset.count d ((row n).bind (fun t => t.divisors.val)) =
       ∑ t ∈ Finset.Icc 1 n, if d ∣ t then A000070 (n-t) else 0 := by
   rw [Multiset.count_bind, sum_map_by_counts (row n) (Finset.Icc 1 n) _ hs]
-  apply Finset.sum_congr rfl
+  apply sum_congr rfl
   intro t ht
-  rw [hc t ht, count_divisors t d (Finset.mem_Icc.mp ht).1]
+  rw [hc t ht, count_divisors t d (mem_Icc.mp ht).1]
   split_ifs <;> simp
 
 lemma target_of_counts (n : ℕ)
@@ -319,7 +304,7 @@ lemma target_of_counts (n : ℕ)
       (∑ j ∈ Finset.Icc 1 n, ∑ p : Nat.Partition j, p.parts.count d) =
       ∑ t ∈ Finset.Icc 1 n, if d ∣ t then A000070 (n-t) else 0) :
     (row n).bind (fun t => t.divisors.val) =
-      ∑ j ∈ Finset.Icc 1 n, (Finset.univ : Finset (Nat.Partition j)).val.bind
+      ∑ j ∈ Finset.Icc 1 n, (univ : Finset (Nat.Partition j)).val.bind
         (fun p => p.parts) := by
   apply Multiset.ext.mpr
   intro d
@@ -328,29 +313,28 @@ lemma target_of_counts (n : ℕ)
   · subst d
     have hleft : (∑ t ∈ Finset.Icc 1 n,
         if 0 ∣ t then A000070 (n-t) else 0) = 0 := by
-      apply Finset.sum_eq_zero
+      apply sum_eq_zero
       intro t ht
-      have ht0 : t ≠ 0 := by have := (Finset.mem_Icc.mp ht).1; omega
+      have ht0 : t ≠ 0 := by have := (mem_Icc.mp ht).1; omega
       simp [ht0]
     rw [hleft]
     symm
-    apply Finset.sum_eq_zero
+    apply sum_eq_zero
     intro j hj
     exact hz j
   · exact (hconv d (Nat.pos_of_ne_zero hd)).symm
 
-
 lemma row_support (n : ℕ) : ∀ t ∈ row n, t ∈ Finset.Icc 1 n := by
   intro t ht
-  exact Finset.mem_Icc.mpr (OMA.row_multiset_support L L_zero ht)
+  exact mem_Icc.mpr (OMA.row_multiset_support L L_zero ht)
 
 lemma row_count (n : ℕ) : ∀ t ∈ Finset.Icc 1 n,
     (row n).count t = A000070 (n-t) := by
   intro t ht
   calc
     (row n).count t = L (n-t+1) - L (n-t) :=
-      OMA.row_multiset_count L L_mono L_zero (Finset.mem_Icc.mp ht).1
-        (Finset.mem_Icc.mp ht).2
+      OMA.row_multiset_count L L_mono L_zero (mem_Icc.mp ht).1
+        (mem_Icc.mp ht).2
     _ = A000070 (n-t) := L_gap (n-t)
 
 lemma target_of_partition_convolution (n : ℕ)
@@ -358,7 +342,7 @@ lemma target_of_partition_convolution (n : ℕ)
       (∑ j ∈ Finset.Icc 1 n, PartitionCounts.countParts j d) =
       ∑ t ∈ Finset.Icc 1 n, if d ∣ t then A000070 (n-t) else 0) :
     (row n).bind (fun t => t.divisors.val) =
-      ∑ j ∈ Finset.Icc 1 n, (Finset.univ : Finset (Nat.Partition j)).val.bind
+      ∑ j ∈ Finset.Icc 1 n, (univ : Finset (Nat.Partition j)).val.bind
         (fun p => p.parts) := by
   exact target_of_counts n (row_support n) (row_count n)
     PartitionCounts.countParts_zero hconv
