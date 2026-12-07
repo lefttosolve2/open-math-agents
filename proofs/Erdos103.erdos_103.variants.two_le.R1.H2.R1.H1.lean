@@ -48,73 +48,6 @@ lemma mem_separatedSets_of {n : ℕ} {B : Finset ℝ²} (hc : B.card = n)
   rw [edist_dist, ← ENNReal.ofReal_one, ENNReal.ofReal_le_ofReal_iff dist_nonneg]
   exact h x (Finset.mem_coe.mp hx) y (Finset.mem_coe.mp hy) hxy
 
-/-- Deleting a point of a separated (n+1)-set gives a separated n-set. -/
-lemma erase_mem {n : ℕ} {B : Finset ℝ²} (hB : B ∈ separatedSets (n + 1)) {p : ℝ²}
-    (hp : p ∈ B) : B.erase p ∈ separatedSets n := by
-  apply mem_separatedSets_of
-  · rw [Finset.card_erase_of_mem hp, hB.1]
-    simp
-  · intro x hx y hy hxy
-    exact sep_dist hB (Finset.mem_of_mem_erase hx) (Finset.mem_of_mem_erase hy) hxy
-lemma sumsq_congr {X Y : Finset ℝ²} (h : Congruent X Y) :
-    ∑ x ∈ X, ∑ y ∈ X, dist x y ^ 2 = ∑ x ∈ Y, ∑ y ∈ Y, dist x y ^ 2 := by
-  obtain ⟨f, hf⟩ := h
-  have hY : Y = X.image f := by
-    apply Finset.coe_injective
-    rw [Finset.coe_image]
-    exact hf.symm
-  rw [hY, Finset.sum_image f.injective.injOn]
-  refine Finset.sum_congr rfl (fun x _ => ?_)
-  rw [Finset.sum_image f.injective.injOn]
-  refine Finset.sum_congr rfl (fun y _ => ?_)
-  rw [f.dist_eq]
-
-/-- The sum of squared distances after deleting one point. -/
-lemma sumsq_erase {B : Finset ℝ²} {p : ℝ²} (hp : p ∈ B) :
-    ∑ x ∈ B.erase p, ∑ y ∈ B.erase p, dist x y ^ 2
-      = ∑ x ∈ B, ∑ y ∈ B, dist x y ^ 2 - 2 * ∑ y ∈ B, dist p y ^ 2 := by
-  have h1 : ∑ x ∈ B, ∑ y ∈ B, dist x y ^ 2
-      = ∑ x ∈ B.erase p, ∑ y ∈ B, dist x y ^ 2 + ∑ y ∈ B, dist p y ^ 2 :=
-    (Finset.sum_erase_add B (fun x => ∑ y ∈ B, dist x y ^ 2) hp).symm
-  have h2 : ∀ x : ℝ², ∑ y ∈ B, dist x y ^ 2
-      = ∑ y ∈ B.erase p, dist x y ^ 2 + dist x p ^ 2 :=
-    fun x => (Finset.sum_erase_add B (fun y => dist x y ^ 2) hp).symm
-  have h3 : ∑ x ∈ B.erase p, ∑ y ∈ B, dist x y ^ 2
-      = ∑ x ∈ B.erase p, ∑ y ∈ B.erase p, dist x y ^ 2
-        + ∑ x ∈ B.erase p, dist x p ^ 2 := by
-    rw [← Finset.sum_add_distrib]
-    exact Finset.sum_congr rfl (fun x _ => h2 x)
-  have h4 : ∑ y ∈ B, dist p y ^ 2 = ∑ x ∈ B.erase p, dist x p ^ 2 := by
-    rw [h2 p, dist_self]
-    have hc : ∀ x : ℝ², dist x p = dist p x := fun x => dist_comm x p
-    simp [hc]
-  linarith
-
-/-- Expansion of the sum of squared distances from a point. -/
-lemma g_expand (B : Finset ℝ²) (p : ℝ²) :
-    ∑ y ∈ B, dist p y ^ 2 = (B.card : ℝ) * (p 0 ^ 2 + p 1 ^ 2)
-      - 2 * (p 0 * (∑ y ∈ B, y 0) + p 1 * (∑ y ∈ B, y 1))
-      + ((∑ y ∈ B, y 0 ^ 2) + (∑ y ∈ B, y 1 ^ 2)) := by
-  have h : ∀ y ∈ B, dist p y ^ 2
-      = (p 0 ^ 2 + p 1 ^ 2) - (2 * (p 0 * y 0) + 2 * (p 1 * y 1)) + (y 0 ^ 2 + y 1 ^ 2) := by
-    intro y _
-    rw [dist_sq_coord]
-    ring
-  rw [Finset.sum_congr rfl h]
-  simp only [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
-    ← Finset.mul_sum]
-  ring
-
-/-- Algebra: equal values of the expansion give equal distances to the centroid. -/
-lemma center_alg (N a b p0 p1 q0 q1 T : ℝ) (hN : 0 < N)
-    (h : N * (p0 ^ 2 + p1 ^ 2) - 2 * (p0 * a + p1 * b) + T
-      = N * (q0 ^ 2 + q1 ^ 2) - 2 * (q0 * a + q1 * b) + T) :
-    (p0 - a / N) ^ 2 + (p1 - b / N) ^ 2 = (q0 - a / N) ^ 2 + (q1 - b / N) ^ 2 := by
-  have hcx : N * (a / N) = a := by field_simp
-  have hcy : N * (b / N) = b := by field_simp
-  apply mul_left_cancel₀ hN.ne'
-  linear_combination h - 2 * (p0 - q0) * hcx - 2 * (p1 - q1) * hcy
-
 /-- A coordinate of a point of `B` is within the diameter of the centroid coordinate. -/
 lemma centroid_coord (B : Finset ℝ²) (p : ℝ²) (hp : p ∈ B) (i : Fin 2) :
     |(B.card : ℝ) * p i - ∑ y ∈ B, y i| ≤ (B.card : ℝ) * Metric.diam (B : Set ℝ²) := by
@@ -129,17 +62,7 @@ lemma centroid_coord (B : Finset ℝ²) (p : ℝ²) (hp : p ∈ B) (i : Fin 2) :
     _ = (B.card : ℝ) * Metric.diam (B : Set ℝ²) := by
         rw [Finset.sum_const, nsmul_eq_mul]
 
-/-- Dividing the centroid bound by the number of points. -/
-lemma centroid_sq (N s x d : ℝ) (hN : 0 < N) (h : |N * x - s| ≤ N * d) :
-    (x - s / N) ^ 2 ≤ d ^ 2 := by
-  have hcx : N * (s / N) = s := by field_simp
-  have h' : N * |x - s / N| ≤ N * d := by
-    have e : N * x - s = N * (x - s / N) := by rw [mul_sub, hcx]
-    rw [e, abs_mul, abs_of_pos hN] at h
-    exact h
-  have h2 : |x - s / N| ≤ d := le_of_mul_le_mul_left h' hN
-  have h3 := abs_le.mp h2
-  exact sq_le_sq' h3.1 h3.2
+/-- Step 3, one class: points on a circle with `|u| ≤ v`, pairwise at distance at least 1. -/
 lemma class_card {ι : Type*} (F : Finset ι) (u v : ι → ℝ) (ρ : ℝ)
     (h1 : ∀ i ∈ F, |u i| ≤ v i) (h2 : ∀ i ∈ F, u i ^ 2 + v i ^ 2 = ρ)
     (h3 : ∀ i ∈ F, ∀ j ∈ F, i ≠ j → 1 ≤ (u i - u j) ^ 2 + (v i - v j) ^ 2) :
