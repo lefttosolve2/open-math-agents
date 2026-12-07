@@ -4,7 +4,6 @@ import Mathlib
 /-!
 # Covering almost all of ZMod p by boundedly many translates of a dense set
 
-Step H1 of reduction R3.H2.R15.H2.R1 of Erdős 142 (reduction by @Jakeybakeypants): for α, δ > 0
 there is t > 0 such that for every prime p and every E ⊆ ZMod p with |E| ≥ α p, some t translates
 of E cover a set B with |B| ≥ (1 - δ) p. This is the standard greedy covering lemma.
 
@@ -28,30 +27,30 @@ theorem avg (E U : Finset (ZMod p)) :
   by_contra h
   push Not at h
   have hsum : ∑ t : ZMod p, (U.filter (fun x => x - t ∈ E)).card = U.card * E.card := by
-    simp_rw [Finset.card_filter]
-    rw [Finset.sum_comm]
+    simp_rw [card_filter]
+    rw [sum_comm]
     have hx : ∀ x ∈ U, ∑ t : ZMod p, (if x - t ∈ E then 1 else 0) = E.card := by
       intro x _
-      rw [← Finset.card_filter]
-      apply Finset.card_bij (fun t _ => x - t)
+      rw [← card_filter]
+      apply card_bij (fun t _ => x - t)
       · intro t ht
         exact (Finset.mem_filter.mp ht).2
       · intro a _ b _ hab
         exact sub_right_injective hab
       · intro e he
         exact ⟨x - e, by simp [he], by simp⟩
-    rw [Finset.sum_congr rfl hx]
+    rw [sum_congr rfl hx]
     simp
   have hlt : ∑ t : ZMod p, (U.filter (fun x => x - t ∈ E)).card * p
       < ∑ _t : ZMod p, U.card * E.card :=
-    Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty (fun t _ => h t)
-  rw [← Finset.sum_mul, hsum, Finset.sum_const, Finset.card_univ, ZMod.card, smul_eq_mul,
+    sum_lt_sum_of_nonempty univ_nonempty (fun t _ => h t)
+  rw [← sum_mul, hsum, sum_const, card_univ, ZMod.card, smul_eq_mul,
     mul_comm] at hlt
   exact lt_irrefl _ hlt
 
 /-- Greedy choice of n translates leaves at most p (1 - |E|/p)^n points uncovered. -/
 theorem greedy (hp : 0 < p) (E : Finset (ZMod p)) : ∀ n : ℕ, ∃ t : Fin n → ZMod p,
-    (((Finset.univ : Finset (ZMod p)).filter (fun x => ∀ i, x - t i ∉ E)).card : ℝ)
+    (((univ : Finset (ZMod p)).filter (fun x => ∀ i, x - t i ∉ E)).card : ℝ)
       ≤ p * (1 - (E.card : ℝ) / p) ^ n := by
   intro n
   induction n with
@@ -59,27 +58,27 @@ theorem greedy (hp : 0 < p) (E : Finset (ZMod p)) : ∀ n : ℕ, ∃ t : Fin n �
   | succ n ih =>
     obtain ⟨t, ht⟩ := ih
     obtain ⟨U, hU⟩ : ∃ U : Finset (ZMod p),
-        U = (Finset.univ : Finset (ZMod p)).filter (fun x => ∀ i, x - t i ∉ E) := ⟨_, rfl⟩
+        U = (univ : Finset (ZMod p)).filter (fun x => ∀ i, x - t i ∉ E) := ⟨_, rfl⟩
     rw [← hU] at ht
     obtain ⟨t0, ht0⟩ := avg E U
     refine ⟨Fin.cons t0 t, ?_⟩
-    have hset : (Finset.univ : Finset (ZMod p)).filter
+    have hset : (univ : Finset (ZMod p)).filter
         (fun x => ∀ i : Fin (n + 1), x - (Fin.cons t0 t : Fin (n + 1) → ZMod p) i ∉ E)
         = U.filter (fun x => ¬ (x - t0 ∈ E)) := by
       ext x
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and, hU, Fin.forall_fin_succ,
+      simp only [Finset.mem_filter, mem_univ, true_and, hU, Fin.forall_fin_succ,
         Fin.cons_zero, Fin.cons_succ]
       tauto
     rw [hset]
-    have hsplit := Finset.card_filter_add_card_filter_not (s := U) (fun x => x - t0 ∈ E)
-    have hpR : (0 : ℝ) < p := by exact_mod_cast hp
-    have h1 : (U.card : ℝ) * E.card ≤ ((U.filter (fun x => x - t0 ∈ E)).card : ℝ) * p := by
-      exact_mod_cast ht0
+    have hsplit := card_filter_add_card_filter_not (s := U) (fun x => x - t0 ∈ E)
+    have hpR : (0 : ℝ) < p := mod_cast hp
+    have h1 : (U.card : ℝ) * E.card ≤ ((U.filter (fun x => x - t0 ∈ E)).card : ℝ) * p :=
+      mod_cast ht0
     have h2 : ((U.filter (fun x => x - t0 ∈ E)).card : ℝ)
-        + ((U.filter (fun x => ¬ (x - t0 ∈ E))).card : ℝ) = U.card := by
-      exact_mod_cast hsplit
+        + ((U.filter (fun x => ¬ (x - t0 ∈ E))).card : ℝ) = U.card :=
+      mod_cast hsplit
     have hle : (E.card : ℝ) ≤ p := by
-      have := Finset.card_le_univ E
+      have := card_le_univ E
       rw [ZMod.card] at this
       exact_mod_cast this
     have hr0 : 0 ≤ 1 - (E.card : ℝ) / p := by
@@ -125,18 +124,18 @@ theorem dense (α δ : ℝ) (hα : 0 < α) (hδ : 0 < δ) : ∃ t : ℕ, 0 < t �
   refine ⟨n + 1, Nat.succ_pos n, ?_⟩
   intro p hp E hE
   haveI : NeZero p := ⟨hp.ne_zero⟩
-  have hpR : (0 : ℝ) < p := by exact_mod_cast hp.pos
+  have hpR : (0 : ℝ) < p := mod_cast hp.pos
   obtain ⟨v, hv⟩ := OMACover.greedy hp.pos E (n + 1)
-  refine ⟨v, (Finset.univ : Finset (ZMod p)).filter (fun x => ¬ ∀ i, x - v i ∉ E), ?_, ?_⟩
-  · have hsum := Finset.card_filter_add_card_filter_not
-      (s := (Finset.univ : Finset (ZMod p))) (fun x => ∀ i, x - v i ∉ E)
-    rw [Finset.card_univ, ZMod.card] at hsum
-    have hsumR : (((Finset.univ : Finset (ZMod p)).filter (fun x => ∀ i, x - v i ∉ E)).card : ℝ)
-        + (((Finset.univ : Finset (ZMod p)).filter (fun x => ¬ ∀ i, x - v i ∉ E)).card : ℝ)
-        = p := by
-      exact_mod_cast hsum
+  refine ⟨v, (univ : Finset (ZMod p)).filter (fun x => ¬ ∀ i, x - v i ∉ E), ?_, ?_⟩
+  · have hsum := card_filter_add_card_filter_not
+      (s := (univ : Finset (ZMod p))) (fun x => ∀ i, x - v i ∉ E)
+    rw [card_univ, ZMod.card] at hsum
+    have hsumR : (((univ : Finset (ZMod p)).filter (fun x => ∀ i, x - v i ∉ E)).card : ℝ)
+        + (((univ : Finset (ZMod p)).filter (fun x => ¬ ∀ i, x - v i ∉ E)).card : ℝ)
+        = p :=
+      mod_cast hsum
     have hEp : (E.card : ℝ) ≤ p := by
-      have h := Finset.card_le_univ E
+      have h := card_le_univ E
       rw [ZMod.card] at h
       exact_mod_cast h
     have hq : β ≤ (E.card : ℝ) / p := by

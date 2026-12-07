@@ -1,10 +1,10 @@
 import OMAReductions.R_Erdos142_erdos_142_variants_lower_R40_H4_R1_H1_R1
 import Mathlib
+open Finset
 
 /-!
 # Summable block densities give summable reciprocals
 
-Step H2 of reduction R40.H4.R1.H1.R1 of Erdős 142 (reduction by @bennybuoy): if the densities
 |A ∩ [1, 4^j]| / 4^j are summable over j, then the reciprocals of the elements of A are
 summable. An elementary blocking argument.
 
@@ -51,71 +51,71 @@ theorem recip (A : Set ℕ) [DecidablePred (· ∈ A)]
   have hfz : A.indicator (fun n : ℕ => (n : ℝ)⁻¹) 0 = 0 := by
     simp [Set.indicator]
   have hblock : ∀ J : ℕ, ∑ n ∈ Finset.Icc 1 (4 ^ J), A.indicator (fun n : ℕ => (n : ℝ)⁻¹) n
-      ≤ ∑ j ∈ Finset.range (J + 1), 4 * a j := by
+      ≤ ∑ j ∈ range (J + 1), 4 * a j := by
     intro J
     have h1 : ∑ n ∈ Finset.Icc 1 (4 ^ J), A.indicator (fun n : ℕ => (n : ℝ)⁻¹) n
         = ∑ n ∈ (Finset.Icc 1 (4 ^ J)).filter (· ∈ A), (n : ℝ)⁻¹ := by
-      rw [Finset.sum_filter]
-      refine Finset.sum_congr rfl (fun n _ => ?_)
+      rw [sum_filter]
+      refine sum_congr rfl (fun n _ => ?_)
       rw [Set.indicator_apply]
-    rw [h1, ← Finset.sum_fiberwise_of_maps_to (g := fun n => Nat.clog 4 n)
-      (t := Finset.range (J + 1))]
-    · refine Finset.sum_le_sum (fun j _ => ?_)
+    rw [h1, ← sum_fiberwise_of_maps_to (g := fun n => Nat.clog 4 n)
+      (t := range (J + 1))]
+    · refine sum_le_sum (fun j _ => ?_)
       have hsub : ((Finset.Icc 1 (4 ^ J)).filter (· ∈ A)).filter (fun n => Nat.clog 4 n = j)
           ⊆ (Finset.Icc 1 (4 ^ j)).filter (· ∈ A) := by
         intro n hn
-        rw [Finset.mem_filter, Finset.mem_filter, Finset.mem_Icc] at hn
-        rw [Finset.mem_filter, Finset.mem_Icc]
+        rw [Finset.mem_filter, Finset.mem_filter, mem_Icc] at hn
+        rw [Finset.mem_filter, mem_Icc]
         refine ⟨⟨hn.1.1.1, ?_⟩, hn.1.2⟩
         rw [← hn.2]
         exact Nat.le_pow_clog (by norm_num) n
       have hterm : ∀ n ∈ ((Finset.Icc 1 (4 ^ J)).filter (· ∈ A)).filter
           (fun n => Nat.clog 4 n = j), (n : ℝ)⁻¹ ≤ 4 / (4 : ℝ) ^ j := by
         intro n hn
-        rw [Finset.mem_filter, Finset.mem_filter, Finset.mem_Icc] at hn
+        rw [Finset.mem_filter, Finset.mem_filter, mem_Icc] at hn
         have hn1 : 1 ≤ n := hn.1.1.1
         have hp := pow_clog_le n hn1
         rw [hn.2] at hp
-        have hpR : (4 : ℝ) ^ j ≤ 4 * (n : ℝ) := by exact_mod_cast hp
-        have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn1
+        have hpR : (4 : ℝ) ^ j ≤ 4 * (n : ℝ) := mod_cast hp
+        have hnR : (0 : ℝ) < (n : ℝ) := mod_cast hn1
         rw [inv_eq_one_div, div_le_div_iff₀ hnR (by positivity)]
         linarith
       calc ∑ n ∈ ((Finset.Icc 1 (4 ^ J)).filter (· ∈ A)).filter (fun n => Nat.clog 4 n = j),
             (n : ℝ)⁻¹
           ≤ ∑ _n ∈ ((Finset.Icc 1 (4 ^ J)).filter (· ∈ A)).filter
-              (fun n => Nat.clog 4 n = j), 4 / (4 : ℝ) ^ j := Finset.sum_le_sum hterm
+              (fun n => Nat.clog 4 n = j), 4 / (4 : ℝ) ^ j := sum_le_sum hterm
         _ = ((((Finset.Icc 1 (4 ^ J)).filter (· ∈ A)).filter
               (fun n => Nat.clog 4 n = j)).card : ℝ) * (4 / (4 : ℝ) ^ j) := by
-            rw [Finset.sum_const, nsmul_eq_mul]
+            rw [sum_const, nsmul_eq_mul]
         _ ≤ (((Finset.Icc 1 (4 ^ j)).filter (· ∈ A)).card : ℝ) * (4 / (4 : ℝ) ^ j) :=
-            mul_le_mul_of_nonneg_right (by exact_mod_cast Finset.card_le_card hsub)
+            mul_le_mul_of_nonneg_right (by exact_mod_cast card_le_card hsub)
               (by positivity)
         _ = 4 * a j := by
             rw [haj j]
             ring
     · intro n hn
-      rw [Finset.mem_filter, Finset.mem_Icc] at hn
-      rw [Finset.mem_range]
+      rw [Finset.mem_filter, mem_Icc] at hn
+      rw [mem_range]
       exact Nat.lt_succ_of_le (Nat.clog_le_of_le_pow hn.1.2)
   refine summable_of_sum_range_le (c := 4 * ∑' j, a j) hf0 (fun M => ?_)
-  have h1 : ∑ n ∈ Finset.range M, A.indicator (fun n : ℕ => (n : ℝ)⁻¹) n
-      = ∑ n ∈ (Finset.range M).erase 0, A.indicator (fun n : ℕ => (n : ℝ)⁻¹) n :=
-    (Finset.sum_erase _ hfz).symm
-  have hsub : (Finset.range M).erase 0 ⊆ Finset.Icc 1 (4 ^ M) := by
+  have h1 : ∑ n ∈ range M, A.indicator (fun n : ℕ => (n : ℝ)⁻¹) n
+      = ∑ n ∈ (range M).erase 0, A.indicator (fun n : ℕ => (n : ℝ)⁻¹) n :=
+    (sum_erase _ hfz).symm
+  have hsub : (range M).erase 0 ⊆ Finset.Icc 1 (4 ^ M) := by
     intro n hn
-    rw [Finset.mem_erase, Finset.mem_range] at hn
-    rw [Finset.mem_Icc]
+    rw [mem_erase, mem_range] at hn
+    rw [mem_Icc]
     have h := Nat.lt_pow_self (by norm_num : 1 < 4) (n := M)
     omega
-  calc ∑ n ∈ Finset.range M, A.indicator (fun n : ℕ => (n : ℝ)⁻¹) n
-      = ∑ n ∈ (Finset.range M).erase 0, A.indicator (fun n : ℕ => (n : ℝ)⁻¹) n := h1
+  calc ∑ n ∈ range M, A.indicator (fun n : ℕ => (n : ℝ)⁻¹) n
+      = ∑ n ∈ (range M).erase 0, A.indicator (fun n : ℕ => (n : ℝ)⁻¹) n := h1
     _ ≤ ∑ n ∈ Finset.Icc 1 (4 ^ M), A.indicator (fun n : ℕ => (n : ℝ)⁻¹) n :=
         Finset.sum_le_sum_of_subset_of_nonneg hsub (fun n _ _ => hf0 n)
-    _ ≤ ∑ j ∈ Finset.range (M + 1), 4 * a j := hblock M
-    _ = 4 * ∑ j ∈ Finset.range (M + 1), a j := by rw [Finset.mul_sum]
+    _ ≤ ∑ j ∈ range (M + 1), 4 * a j := hblock M
+    _ = 4 * ∑ j ∈ range (M + 1), a j := by rw [mul_sum]
     _ ≤ 4 * ∑' j, a j :=
         mul_le_mul_of_nonneg_left
-          (Summable.sum_le_tsum (Finset.range (M + 1)) (fun j _ => ha0 j) hs) (by norm_num)
+          (Summable.sum_le_tsum (range (M + 1)) (fun j _ => ha0 j) hs) (by norm_num)
 
 end OMARecipBlocks
 
