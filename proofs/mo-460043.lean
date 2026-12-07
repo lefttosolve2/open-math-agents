@@ -15,15 +15,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_460043.main := by
     · simp [h] at he
     · intro y hy
       have h0 : y ≠ 0 := by rintro rfl; norm_num at hy
-      have hd : DifferentiableAt ℝ (fun t : ℝ => ‖y + t • e‖) 0 := by
-        apply DifferentiableAt.norm ℝ
-        · fun_prop
-        · simpa using h0
       let f := fun t : ℝ => (4 * ‖y + t • e‖)⁻¹
-      have hf : DifferentiableAt ℝ f 0 := by
-        apply DifferentiableAt.inv
-        · exact hd.const_mul 4
-        · simp [h0]
+      have hf : DifferentiableAt ℝ f 0 :=
+        ((DifferentiableAt.norm ℝ (by fun_prop) (by simp [h0])).const_mul 4).inv
+          (by simp [h0])
       refine ⟨deriv f 0 * (4 * ‖y‖), fun u v => ?_⟩
       have H := hf.hasDerivAt.const_mul ⟪u,v⟫_ℝ
       have eqn : deriv f 0 * (4 * ‖y‖) * g y u v = ⟪u,v⟫_ℝ * deriv f 0 := by unfold g; field_simp [h0]
