@@ -139,6 +139,46 @@ private theorem ramified_factors {c d e p q : ℕ} (hlt : d < c) (hdc : d.Coprim
     rw [← hQ, ht]⟩
 
 
+private theorem lt_top {A B C x y z : ℕ} (hB : 0 < B) (heq : A ^ x + B ^ y = C ^ z) :
+    A ^ x < C ^ z := by
+  have : 0 < B ^ y := pow_pos hB _
+  omega
+
+private theorem base_prod_bound {A B C x y z : ℕ} (hA : 0 < A) (hB : 0 < B) (hC : 0 < C)
+    (hx : 0 < x) (hy : 0 < y) (heq : A ^ x + B ^ y = C ^ z) :
+    (A * B * C) ^ (x * y) < C ^ (z * y + z * x + x * y) := by
+  have hAx : A ^ x < C ^ z := lt_top hB heq
+  have hBy : B ^ y < C ^ z := by
+    have : 0 < A ^ x := pow_pos hA _
+    omega
+  have h1 : A ^ (x * y) < C ^ (z * y) := by
+    rw [pow_mul, pow_mul]
+    exact Nat.pow_lt_pow_left hAx hy.ne'
+  have h2 : B ^ (x * y) < C ^ (z * x) := by
+    rw [Nat.mul_comm x y, pow_mul, pow_mul]
+    exact Nat.pow_lt_pow_left hBy hx.ne'
+  calc (A * B * C) ^ (x * y)
+      = A ^ (x * y) * B ^ (x * y) * C ^ (x * y) := by rw [mul_pow, mul_pow]
+    _ < C ^ (z * y) * C ^ (z * x) * C ^ (x * y) := by
+        have hCpos : 0 < C ^ (x * y) := pow_pos hC _
+        exact Nat.mul_lt_mul_of_lt_of_le (Nat.mul_lt_mul_of_lt_of_lt h1 h2) le_rfl hCpos
+    _ = C ^ (z * y + z * x + x * y) := by rw [← pow_add, ← pow_add]
+
+private theorem square_product_lt {a b c x y z : ℕ}
+    (hc : 0 < c) (hx : 0 < x) (hy : 0 < y)
+    (hP : (a * b * c) ^ (x * y) < c ^ (z * y + z * x + x * y))
+    (hbound : 2 * (x * y + x * z + y * z) ≤ x * y * z) :
+    (a * b * c) ^ 2 < c ^ z := by
+  have hExp : (z * y + z * x + x * y) * 2 ≤ z * (x * y) := by
+    nlinarith only [hbound]
+  apply (Nat.pow_lt_pow_iff_left (Nat.mul_ne_zero hx.ne' hy.ne')).mp
+  calc
+    ((a * b * c) ^ 2) ^ (x * y) = ((a * b * c) ^ (x * y)) ^ 2 := pow_right_comm _ _ _
+    _ < (c ^ (z * y + z * x + x * y)) ^ 2 := Nat.pow_lt_pow_left hP (by decide)
+    _ = c ^ ((z * y + z * x + x * y) * 2) := (pow_mul _ _ _).symm
+    _ ≤ c ^ (z * (x * y)) := Nat.pow_le_pow_right hc hExp
+    _ = (c ^ z) ^ (x * y) := pow_mul _ _ _
+
 /- Lebesgue’s square-plus-one proof, using the Gaussian argument adapted
    in PR #221976 from the earlier quartic treatment in PR #33118. -/
 namespace SquarePlusOne
@@ -324,6 +364,8 @@ def H3 : Prop :=
     ((Even a ∧ Odd b ∧ Odd c) ∨ (Odd a ∧ Even b ∧ Odd c) ∨ (Odd a ∧ Odd b ∧ Even c)) →
     (Even c → (i = 4 → b % 8 = 7) ∧ (j = 4 → a % 8 = 7)) →
     (j = 4 → 1 < a) → (i = 4 → 1 < b) →
+    (a * b * c) ^ (i * j) < c ^ (r * j + r * i + i * j) →
+    (2 * (i * j + i * r + j * r) ≤ i * j * r → (a * b * c) ^ 2 < c ^ r) →
     a ^ i + b ^ j ≠ c ^ r
 
 theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1.H2 := by
@@ -428,6 +470,12 @@ theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R3_H1_R
     · exact hr4 (hrj.trans hj)
     · subst r
       exact hsame (right_nonunit rfl) ha hab.symm hcop.2 hcop.1 hr.1 hr.2 ((Nat.add_comm _ _).trans heq)
-  exact hdiff a b c i j r ha hb hc hab hsig hr hri hrj hcop hbound hpar hmod left_nonunit right_nonunit heq
+  have hpos : 0 < i ∧ 0 < j := by
+    rcases hsig with ⟨rfl, rfl⟩ | ⟨rfl, hj, _, _⟩
+    · decide
+    · exact ⟨by decide, hj.pos⟩
+  have hp := base_prod_bound ha hb hc hpos.1 hpos.2 heq
+  exact hdiff a b c i j r ha hb hc hab hsig hr hri hrj hcop hbound hpar hmod
+    left_nonunit right_nonunit hp (square_product_lt hc hpos.1 hpos.2 hp) heq
 
 end OMA.R_BealConjecture_beal_conjecture_R3_H1_R1_H2_R1_H2_R1
