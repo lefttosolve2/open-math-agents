@@ -1,7 +1,7 @@
 import OMAReductions.R_LonelyRunnerConjecture_lonely_runner_conjecture_R1_H2_R2_H3_R1
+open Finset
 
 -- Step LonelyRunnerConjecture.lonely_runner_conjecture.R1.H2.R2.H3.R1.H1
--- Credit: @Oceanswave
 
 /-!
 # Proof of `LonelyRunnerConjecture.lonely_runner_conjecture.R1.H2.R2.H3.R1.H1`
@@ -30,7 +30,7 @@ private lemma unitAddCircle_dist_ge_of_Icc (x δ : ℝ) (k : ℤ)
     have hle : δ ≤ x - (m : ℝ) := by linarith
     exact hle.trans (le_abs_self _)
   · have hkm1 : k + 1 ≤ m := Int.add_one_le_iff.mpr hkm
-    have hkm' : (k : ℝ) + 1 ≤ (m : ℝ) := by exact_mod_cast hkm1
+    have hkm' : (k : ℝ) + 1 ≤ (m : ℝ) := mod_cast hkm1
     have hle : δ ≤ -(x - (m : ℝ)) := by linarith
     exact hle.trans (neg_le_abs _)
 
@@ -46,10 +46,10 @@ private lemma rational_time_bridge (w : Fin 7 → ℕ) (a q : ℕ) (hq : 0 < q)
   let r : ℕ := m % q
   have hdm : q * k + r = m := Nat.div_add_mod m q
   have hdm_r : (q : ℝ) * (k : ℝ) + (r : ℝ) = (a : ℝ) * (w i : ℝ) := by
-    have h1 : ((q * k + r : ℕ) : ℝ) = ((a * w i : ℕ) : ℝ) := by exact_mod_cast hdm
+    have h1 : ((q * k + r : ℕ) : ℝ) = ((a * w i : ℕ) : ℝ) := mod_cast hdm
     simpa only [Nat.cast_add, Nat.cast_mul] using h1
-  have hlo_r : (q : ℝ) ≤ 8 * (r : ℝ) := by exact_mod_cast hlo
-  have hhi_r : 8 * (r : ℝ) ≤ 7 * (q : ℝ) := by exact_mod_cast hhi
+  have hlo_r : (q : ℝ) ≤ 8 * (r : ℝ) := mod_cast hlo
+  have hhi_r : 8 * (r : ℝ) ≤ 7 * (q : ℝ) := mod_cast hhi
   have hx : (a : ℝ) / (q : ℝ) * (w i : ℝ) = (k : ℝ) + (r : ℝ) / (q : ℝ) := by
     have hqne : (q : ℝ) ≠ 0 := ne_of_gt hqpos
     field_simp [hqne]
@@ -73,41 +73,41 @@ private lemma rational_time_bridge (w : Fin 7 → ℕ) (a q : ℕ) (hq : 0 < q)
 
 private lemma card_filter_dvd_le_of_subset_no_dvd (w : Fin 7 → ℕ) {p s : ℕ}
     (hno : ∀ S : Finset (Fin 7), S.card = s → ¬ p ∣ S.gcd w) :
-    (Finset.univ.filter fun i : Fin 7 => p ∣ w i).card ≤ s - 1 := by
+    (univ.filter fun i : Fin 7 => p ∣ w i).card ≤ s - 1 := by
   by_contra hgt
-  have hle : s ≤ (Finset.univ.filter fun i : Fin 7 => p ∣ w i).card := by omega
-  obtain ⟨S, hSsub, hScard⟩ := Finset.exists_subset_card_eq hle
+  have hle : s ≤ (univ.filter fun i : Fin 7 => p ∣ w i).card := by omega
+  obtain ⟨S, hSsub, hScard⟩ := exists_subset_card_eq hle
   apply hno S hScard
-  refine Finset.dvd_gcd fun i hi => ?_
+  refine dvd_gcd fun i hi => ?_
   exact (Finset.mem_filter.mp (hSsub hi)).2
 
 private lemma prime_multiplicity_caps (w : Fin 7 → ℕ)
-    (herase : ∀ i₀ : Fin 7, (Finset.univ.erase i₀).gcd w = 1)
+    (herase : ∀ i₀ : Fin 7, (univ.erase i₀).gcd w = 1)
     (h5 : ∀ S : Finset (Fin 7), S.card = 5 → ∀ p : ℕ, Nat.Prime p → 3 ≤ p → ¬ p ∣ S.gcd w)
     (h4 : ∀ S : Finset (Fin 7), S.card = 4 → ∀ p : ℕ, Nat.Prime p → 7 ≤ p → ¬ p ∣ S.gcd w) :
-    (Finset.univ.filter fun i : Fin 7 => 2 ∣ w i).card ≤ 5 ∧
-    (Finset.univ.filter fun i : Fin 7 => 3 ∣ w i).card ≤ 4 ∧
-    (Finset.univ.filter fun i : Fin 7 => 5 ∣ w i).card ≤ 4 ∧
-    (Finset.univ.filter fun i : Fin 7 => 7 ∣ w i).card ≤ 3 := by
+    (univ.filter fun i : Fin 7 => 2 ∣ w i).card ≤ 5 ∧
+    (univ.filter fun i : Fin 7 => 3 ∣ w i).card ≤ 4 ∧
+    (univ.filter fun i : Fin 7 => 5 ∣ w i).card ≤ 4 ∧
+    (univ.filter fun i : Fin 7 => 7 ∣ w i).card ≤ 3 := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · have hno6 : ∀ S : Finset (Fin 7), S.card = 6 → ¬ 2 ∣ S.gcd w := by
       intro S hScard hdvd
-      have hne : (Finset.univ \ S).Nonempty := by
-        rw [Finset.nonempty_iff_ne_empty]
+      have hne : (univ \ S).Nonempty := by
+        rw [nonempty_iff_ne_empty]
         intro hemp
-        have hsub : Finset.univ ⊆ S := Finset.sdiff_eq_empty_iff_subset.mp hemp
-        have hle : (Finset.univ : Finset (Fin 7)).card ≤ S.card := Finset.card_le_card hsub
-        rw [Finset.card_univ, Fintype.card_fin] at hle
+        have hsub : univ ⊆ S := sdiff_eq_empty_iff_subset.mp hemp
+        have hle : (univ : Finset (Fin 7)).card ≤ S.card := card_le_card hsub
+        rw [card_univ, Fintype.card_fin] at hle
         omega
       obtain ⟨i₀, hi₀⟩ := hne
-      have hi₀_not : i₀ ∉ S := (Finset.mem_sdiff.mp hi₀).2
-      have hSsub : S ⊆ Finset.univ.erase i₀ := by
+      have hi₀_not : i₀ ∉ S := (mem_sdiff.mp hi₀).2
+      have hSsub : S ⊆ univ.erase i₀ := by
         intro x hx
-        refine Finset.mem_erase.mpr ⟨fun h => hi₀_not (h ▸ hx), Finset.mem_univ x⟩
-      have hcard_er : (Finset.univ.erase i₀).card = 6 := by
-        rw [Finset.card_erase_of_mem (Finset.mem_univ i₀), Finset.card_univ, Fintype.card_fin]
-      have hSeq : S = Finset.univ.erase i₀ :=
-        Finset.eq_of_subset_of_card_le hSsub (by omega)
+        refine mem_erase.mpr ⟨fun h => hi₀_not (h ▸ hx), mem_univ x⟩
+      have hcard_er : (univ.erase i₀).card = 6 := by
+        rw [card_erase_of_mem (mem_univ i₀), card_univ, Fintype.card_fin]
+      have hSeq : S = univ.erase i₀ :=
+        eq_of_subset_of_card_le hSsub (by omega)
       rw [hSeq, herase i₀] at hdvd
       exact Nat.prime_two.not_dvd_one hdvd
     exact card_filter_dvd_le_of_subset_no_dvd w hno6
