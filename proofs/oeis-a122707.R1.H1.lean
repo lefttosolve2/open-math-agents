@@ -61,4 +61,7 @@ theorem OMA.solution : OMA.R_oeis_a122707_R1.H1 := by
     | apply fromBlock 14 83591 83597 83609 83617 83621 83639 83641 83653 3414293
     | apply fromBlock 15 720257 720281 720283 720289 720299 720301 720311 720319 126665353
     | apply fromBlock 16 273551 273569 273601 273613 273617 273629 273641 273643 9138347
-  all_goals first | (unfold Adjacent; decide +kernel) | norm_num
+  all_goals first
+    | (unfold Adjacent; refine ⟨by decide, by norm_num, ?_⟩
+       intro t; fin_cases t <;> norm_num)
+    | norm_num
