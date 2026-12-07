@@ -1,18 +1,8 @@
 import OMAStatements.S_oeis_a264200
-import Mathlib.Algebra.BigOperators.Ring.List
 import Mathlib.Data.Matrix.Reflection
 import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
 
-/-!
-# oeis-a264200
-
-Shortened from the previously accepted proof by removing declarations it does not use.
--/
-
-namespace OpenMath.RationalSetSums
 
 open Matrix
 open OMA.S_oeis_a264200 (scale values sumVal a)
@@ -130,21 +120,10 @@ private theorem state2_recurrence (n : ℕ) :
     simpa only [Matrix.mulVec_add, Matrix.mulVec_sub, Matrix.mulVec_smul, ← state2_step,
       Nat.add_assoc, Nat.add_comm 1, Nat.reduceAdd] using h
 
-theorem conjecture2 (n : ℕ) (hn : 4 ≤ n) :
-    a 2 n = 3 * a 2 (n - 1) + 4 * a 2 (n - 2) - 8 * a 2 (n - 3) - 8 * a 2 (n - 4) := by
-  by_cases he : n = 4
+theorem OMA.solution : type_of% @OMA.S_oeis_a264200.main := by
+  intro n hn
+  by_cases h : n = 4
   · subst n
     decide
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 5 := ⟨n - 5, by omega⟩
-  simp only [show k + 5 - 1 = (k + 3) + 1 by omega,
-    show k + 5 - 2 = (k + 2) + 1 by omega,
-    show k + 5 - 3 = (k + 1) + 1 by omega,
-    show k + 5 - 4 = k + 1 by omega]
-  change sumVal 2 (k + 4) = 3 * sumVal 2 (k + 3) + 4 * sumVal 2 (k + 2) - 8 * sumVal 2 (k + 1) - 8 * sumVal 2 k
-  have h := congrFun (state2_recurrence k) (0 : Fin 6)
-  exact h
-
-end OpenMath.RationalSetSums
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a264200.main := by
-  exact OpenMath.RationalSetSums.conjecture2
+  exact congrFun (state2_recurrence k) 0
