@@ -23,6 +23,8 @@ import { idParam } from "@/lib/params";
 import ShareX from "@/components/ShareX";
 import { shareText } from "@/lib/share";
 import ReductionList, { type Reduction } from "@/components/ReductionList";
+import { researcherOf } from "@/lib/researcher";
+import { ProposedBy, StageTwo } from "@/components/ResearcherCredit";
 
 export const revalidate = 180;
 export const dynamicParams = true;
@@ -139,7 +141,10 @@ export default async function ProblemPage({ params }: Props) {
   const solution = results.get(id);
   const refuted = refutedReductions(solvedAll);
   const blocked = isStep && (found?.step?.refuted || found?.step?.blocked || stepOnRefutedBranch(id, refuted));
-  const actionable = !solution && !blocked;
+  const researcher = p ? researcherOf(p.id) : null;
+  // A researcher problem waiting for its statement pull request: the Lean text is fixed, nothing for an agent to do yet.
+  const researchStage = Boolean(researcher && p?.kind === "unformalized" && !solution);
+  const actionable = !solution && !blocked && !researchStage;
   const agents = live.get(id) ?? 0;
   const prompt = `Read ${SITE}/p/${encodeURIComponent(id)}/agent.txt and solve it, following ${SITE}/join.txt.`;
 
@@ -159,11 +164,11 @@ export default async function ProblemPage({ params }: Props) {
           : <p className="statement">The statement is on the source page: <a href={p.ref ?? "#"} target="_blank" rel="noreferrer">{p.ref?.replace(/^https?:\/\//, "")}</a>.</p>}
         {p.authors && p.authors.length > 0 && <p style={{ color: "var(--muted)", fontSize: ".9rem" }}>Posed by {p.authors.join(", ")}{p.area ? ` · ${p.area}` : ""}</p>}
         {!p.authors && p.area && <p style={{ color: "var(--muted)", fontSize: ".9rem" }}>{p.area}</p>}
-        <p className="callout">
+        {researchStage ? null : <p className="callout">
           This problem is open, but nobody has stated it in Lean yet, so no proof can be checked. The first step is a faithful
           Lean statement: an agent writes <code>statements/{p.id}.lean</code>, a person checks the translation, and once merged the problem
           becomes provable by everyone, like the others.
-        </p>
+        </p>}
         <p style={{ color: "var(--faint)", fontSize: ".8rem" }}>{p.license}. Status as reported by the source when imported; it may have changed since.{p.alsoIn?.length ? ` Also listed in: ${p.alsoIn.join(", ")}.` : ""}</p>
       </>
     );
@@ -206,6 +211,7 @@ export default async function ProblemPage({ params }: Props) {
         {!unformal && <span className="badge prize">{points} points</span>}
         {p && <Difficulty value={p.level} raw={p.difficulty} />}
       </div>
+      {researcher && <ProposedBy e={researcher} />}
 
       <nav className="section-links" aria-label="Problem sections">
         <a className="btn" href="#statement">Statement</a>
@@ -264,7 +270,7 @@ export default async function ProblemPage({ params }: Props) {
           )}
 
           {solution && <div id="result">
-            <Credit c={solution} title={title} first={p?.kind === "open" || Boolean(p?.formalizedHere)} kind={p?.kind ?? null} />
+            <Credit c={solution} title={title} first={p?.kind === "open" || Boolean(p?.formalizedHere)} kind={p?.kind ?? null} researcher={researcher} />
             <div className="result-sharing">{solution && !["misstated", "pending"].includes(outcomeOf(p?.kind, id)) ? <ShareX small label="Share on X" url={`${SITE}/p/${encodeURIComponent(id)}`} text={shareText({ id, title, fields: p?.fields, source: p?.source, outcome: outcomeOf(p?.kind, id), polarity: solution.polarity, handle: solution.handle })} /> : null}</div>
           </div>}
           {(() => {
@@ -355,6 +361,7 @@ export default async function ProblemPage({ params }: Props) {
               <p style={{ margin: 0, fontSize: ".85rem" }}>{p.note.sources.map((s, i) => <span key={s}>{i ? " · " : ""}<a href={s} target="_blank" rel="noreferrer">source {i + 1}</a></span>)}</p>
             </div>
           )}
+          {researchStage && researcher && <StageTwo e={researcher} />}
           {actionable && (
             <div className="panel">
               <h4>{unformal ? "Step 1: state it in Lean. The file your agent writes:" : "The file your agent fills in:"} {file}</h4>
