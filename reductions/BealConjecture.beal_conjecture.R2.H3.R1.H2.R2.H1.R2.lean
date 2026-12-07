@@ -362,7 +362,9 @@ private theorem no_dyadic_square_seventeen_in_fifth {a b m : ℕ}
 /-- Output that is an exact cube. -/
 def H1 : Prop :=
   ∀ {a b m : ℕ}, 1 < a → 1 < b → a % 2 = 1 → b % 2 = 1 → Nat.gcd a b = 1 →
-    a % 8 + b % 8 = 8 → 20 ≤ m → 3 ∣ m → a ^ 3 + b ^ 5 ≠ (2 ^ m) ^ 2
+    a % 8 + b % 8 = 8 → 20 ≤ m → 3 ∣ m →
+    (¬ 5 ∣ m → ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ a → 5 ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / 5) = 1) →
+    a ^ 3 + b ^ 5 ≠ (2 ^ m) ^ 2
 
 /-- Remaining heights with a base prime above 17. -/
 def H2 : Prop :=
@@ -376,7 +378,9 @@ def H2 : Prop :=
 /-- A fifth-power output at a height outside the cubic child. -/
 def H3 : Prop :=
   ∀ {a b m : ℕ}, 1 < a → 1 < b → a % 2 = 1 → b % 2 = 1 → Nat.gcd a b = 1 →
-    a % 8 + b % 8 = 8 → 20 ≤ m → ¬ 3 ∣ m → 5 ∣ m → a ^ 3 + b ^ 5 ≠ (2 ^ m) ^ 2
+    a % 8 + b % 8 = 8 → 20 ≤ m → ¬ 3 ∣ m → 5 ∣ m → ¬ 3 ∣ b →
+    (∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ b → 3 ∣ ℓ - 1 → (2 : ZMod ℓ) ^ ((ℓ - 1) / 3) = 1) →
+    a ^ 3 + b ^ 5 ≠ (2 ^ m) ^ 2
 
 private theorem small_prime {q : ℕ} (hp : q.Prime) (hle : q ≤ 17) :
     q = 2 ∨ q = 3 ∨ q = 5 ∨ q = 7 ∨ q = 11 ∨ q = 13 ∨ q = 17 := by
@@ -389,20 +393,15 @@ theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R
   by_cases hm : m < 20
   · exact no_short ha hb hbo hm he
   have hm20 : 20 ≤ m := by omega
-  by_cases hdiv : 3 ∣ m
-  · exact h1 ha hb hao hbo hcop h8 hm20 hdiv he
-  by_cases hdiv5 : 5 ∣ m
-  · exact h3 ha hb hao hbo hcop h8 hm20 hdiv hdiv5 he
-  have hb3 : ¬ 3 ∣ b := fun hb' => hdiv (three_dvd_height hb' he)
   have he' : a ^ 3 + b ^ 5 = (2 : ℕ) ^ (2 * m) := by
     simpa only [← pow_mul, Nat.mul_comm m 2] using he
-  have hcube (ℓ : ℕ) (hℓ : ℓ.Prime) (hbℓ : ℓ ∣ b) (hdeg : 3 ∣ ℓ - 1) :
+  have hcube (hdiv : ¬ 3 ∣ m) (ℓ : ℕ) (hℓ : ℓ.Prime) (hbℓ : ℓ ∣ b) (hdeg : 3 ∣ ℓ - 1) :
       (2 : ZMod ℓ) ^ ((ℓ - 1) / 3) = 1 := by
     by_contra h
     have := prime_dvd_dyadic_height_of_nonpower
       (by decide : Nat.Prime 3) hℓ hdeg h (by decide) hbℓ he'
     omega
-  have hfifth (ℓ : ℕ) (hℓ : ℓ.Prime) (haℓ : ℓ ∣ a) (hdeg : 5 ∣ ℓ - 1) :
+  have hfifth (hdiv5 : ¬ 5 ∣ m) (ℓ : ℕ) (hℓ : ℓ.Prime) (haℓ : ℓ ∣ a) (hdeg : 5 ∣ ℓ - 1) :
       (2 : ZMod ℓ) ^ ((ℓ - 1) / 5) = 1 := by
     by_contra h
     have he'' : b ^ 5 + a ^ 3 = (2 : ℕ) ^ (2 * m) := by
@@ -410,6 +409,13 @@ theorem main : H1 → H2 → H3 → OMA.R_BealConjecture_beal_conjecture_R2_H3_R
     have := prime_dvd_dyadic_height_of_nonpower
       (by decide : Nat.Prime 5) hℓ hdeg h (by decide) haℓ he''
     omega
+  by_cases hdiv : 3 ∣ m
+  · exact h1 ha hb hao hbo hcop h8 hm20 hdiv hfifth he
+  have hb3 : ¬ 3 ∣ b := fun hb' => hdiv (three_dvd_height hb' he)
+  have hcube := hcube hdiv
+  by_cases hdiv5 : 5 ∣ m
+  · exact h3 ha hb hao hbo hcop h8 hm20 hdiv hdiv5 hb3 hcube he
+  have hfifth := hfifth hdiv5
   by_cases hlarge : ∃ q : ℕ, q.Prime ∧ q ∣ a * b ∧ 17 < q
   · exact h2 ha hb hao hbo hcop h8 hm20 hdiv hdiv5 hb3 hcube hfifth hlarge he
   have hs : ∀ q : ℕ, q.Prime → q ∣ a * b →
