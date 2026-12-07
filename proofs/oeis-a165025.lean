@@ -10,16 +10,6 @@ theorem coeff_lags (a : ℕ → ℤ) (S : Finset ℕ) (p : ℕ → ℤ) (n : ℕ
   rw [Finset.sum_mul]
   simp only [map_sum, mul_assoc, coeff_C_mul, coeff_X_pow_mul', coeff_mk]
 
--- Turn all integer constants into constant power series, for symbolic GF
--- coefficients at nonzero exponents (do not leave them as opaque casts).
-theorem coeff_intCast (n : ℕ) (c : ℤ) :
-    (coeff n) (c : ℤ⟦X⟧) = if n = 0 then c else 0 := by
-  have hc : (C c : ℤ⟦X⟧) = (c : ℤ⟦X⟧) :=
-    map_intCast (PowerSeries.C : ℤ →+* ℤ⟦X⟧) c
-  rw [←hc]
-  exact PowerSeries.coeff_C n c
-
-open PowerSeries
 def denCoeff : ℕ → ℤ
   | 0 => 1
   | 1 => 0
