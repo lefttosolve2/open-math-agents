@@ -130,12 +130,153 @@ if [[ $MODULE != Mathlib && $MODULE != FormalConjectures.* ]]; then
   }
 fi
 TYPE="$(field type)"
+FAST_ENABLED=0
+FAST_LEAN_PATH=""
+if [[ ${OMA_NO_FAST_CHECK:-0} == 0 && ${OMA_CHECK_GIT_SOURCE:-0} != 1 && -z ${OMA_FC_TEMPLATE:-} ]]; then
+  if command -v lean >/dev/null 2>&1 && command -v lake >/dev/null 2>&1; then
+    FAST_ENABLED=1
+    FAST_LEAN_PATH="$(python3 -I -c '
+import hashlib, json, os, shutil, subprocess, sys
+head = sys.argv[1]
+lean_bin = shutil.which("lean") or ""
+lake_bin = shutil.which("lake") or ""
+parts = [head, lean_bin, lake_bin]
+for name in ("lakefile.toml", "lake-manifest.json", "lean-toolchain"):
+    if os.path.isfile(name):
+        st = os.stat(name)
+        parts.append("%s:%d:%d" % (name, st.st_mtime_ns, st.st_size))
+    else:
+        parts.append(name + ":missing")
+fp = hashlib.sha256("|".join(parts).encode("utf-8")).hexdigest()
+cache = os.path.join(".lake", "oma_lean_path.cache")
+if os.path.isfile(cache):
+    try:
+        data = json.load(open(cache, encoding="utf-8"))
+        if data.get("fingerprint") == fp:
+            lp = data.get("lean_path") or ""
+            dirs = [d for d in lp.split(os.pathsep) if d]
+            if dirs and all(os.path.isdir(d) for d in dirs):
+                print(lp)
+                sys.exit(0)
+    except Exception:
+        pass
+env = dict(os.environ); env.pop("LEAN_PATH", None)
+res = subprocess.run([lake_bin, "env", "printenv", "LEAN_PATH"], env=env, capture_output=True, text=True, timeout=60)
+if res.returncode == 0 and res.stdout.strip():
+    lp = res.stdout.strip()
+    if os.path.isdir(".lake"):
+        try:
+            tmp = os.path.join(".lake", ".oma_lean_path.%d.tmp" % os.getpid())
+            open(tmp, "w", encoding="utf-8").write(json.dumps({"fingerprint": fp, "lean_path": lp}))
+            os.replace(tmp, cache)
+        except OSError:
+            pass
+    print(lp)
+' "$HAVE" 2>/dev/null || true)"
+  fi
+fi
 if [ "$MODULE" != "Mathlib" ]; then
   # Builds only what the submission imports: one problem file, or a chain of merged reductions (seconds to a few
   # minutes when formal-conjectures' libraries come prebuilt, as in CI). 20 minutes, so that with the 30 for the
   # submission itself a check ends with a verdict inside its job's 60-minute limit.
   lap build
-  LOG="$(timeout 1200 lake build "$MODULE" 2>&1)" || { emit fault "could not build imported module $MODULE" "$LOG"; exit 2; }
+  FAST_BUILT=0
+  if [[ $FAST_ENABLED == 1 && -n $FAST_LEAN_PATH ]]; then
+    if LEAN_PATH="$FAST_LEAN_PATH" python3 -I -c '
+import os, re, subprocess, sys
+entry, lean_path = sys.argv[1], sys.argv[2]
+dirs = [d for d in lean_path.split(os.pathsep) if d]
+builtins = ("Init", "Std", "Lean", "Lake")
+imp_re = re.compile(r"(?:«[^»]*»|[^\s«/-])+")
+def is_builtin(m):
+    return any(m == r or m.startswith(r + ".") for r in builtins)
+def to_rel(m):
+    if not m or "«" in m or "»" in m or "/" in m or "\\" in m:
+        return None
+    parts = m.split(".")
+    return None if any(not p or p in (".", "..") for p in parts) else "/".join(parts)
+def parse_imports(src):
+    i, n, out = 0, len(src), []
+    while i < n:
+        if src[i] in " \t\r\n": i += 1
+        elif src.startswith("--", i):
+            j = src.find("\n", i); i = n if j < 0 else j + 1
+        elif src.startswith("/-", i):
+            d, i = 1, i + 2
+            while i < n and d:
+                if src.startswith("-/", i): d, i = d - 1, i + 2
+                elif src.startswith("/-", i): d, i = d + 1, i + 2
+                else: i += 1
+            if d: break
+        elif re.match(r"import[ \t\r\n]", src[i:i + 7]):
+            i += 7
+            while i < n and src[i] in " \t\r\n": i += 1
+            m = imp_re.match(src, i)
+            if not m: break
+            out.append(m.group(0)); i = m.end()
+        else: break
+    return out
+def find_olean(m):
+    rel = to_rel(m)
+    if not rel: return None
+    for d in dirs:
+        p = os.path.join(d, rel + ".olean")
+        if os.path.isfile(p): return p
+    return None
+pending, visited, local_deps, ext_mtime = [entry], set(), {}, {}
+while pending:
+    mod = pending.pop()
+    if mod in visited or is_builtin(mod): continue
+    visited.add(mod)
+    if mod.startswith(("OMAStatements.", "OMAReductions.")):
+        rel = to_rel(mod)
+        if not rel or not os.path.isfile(rel + ".lean"): sys.exit(10)
+        imps = parse_imports(open(rel + ".lean", encoding="utf-8").read())
+        local_deps[mod] = (rel, imps); pending.extend(imps)
+    else:
+        ol = find_olean(mod)
+        rel = to_rel(mod)
+        src = (rel + ".lean") if rel else None
+        if not ol or (src and os.path.isfile(src) and os.stat(ol).st_mtime_ns < os.stat(src).st_mtime_ns):
+            sys.exit(10)
+        ext_mtime[mod] = os.stat(ol).st_mtime_ns
+        if src and os.path.isfile(src) and mod.startswith("FormalConjectures"):
+            pending.extend(parse_imports(open(src, encoding="utf-8").read()))
+order, mark = [], {}
+def dfs(m):
+    st = mark.get(m, 0)
+    if st == 2: return True
+    if st == 1: return False
+    mark[m] = 1
+    for dep in local_deps[m][1]:
+        if dep in local_deps and not dfs(dep): return False
+    mark[m] = 2; order.append(m); return True
+if entry in local_deps and not dfs(entry): sys.exit(10)
+build_lib = os.path.join(".lake", "build", "lib", "lean")
+mtimes = dict(ext_mtime)
+env = dict(os.environ, LEAN_PATH=lean_path)
+for mod in order:
+    rel, imps = local_deps[mod]
+    src = rel + ".lean"
+    ol = os.path.join(build_lib, rel + ".olean")
+    fresh = os.path.isfile(ol) and os.stat(ol).st_mtime_ns >= os.stat(src).st_mtime_ns
+    if fresh:
+        om = os.stat(ol).st_mtime_ns
+        if any(dep in mtimes and mtimes[dep] > om for dep in imps): fresh = False
+    if not fresh:
+        os.makedirs(os.path.dirname(ol), exist_ok=True)
+        res = subprocess.run(["lean", "-R", ".", "-DautoImplicit=true", "-DrelaxedAutoImplicit=true", "-o", ol, src],
+                             env=env, capture_output=True, text=True, timeout=300)
+        if res.returncode != 0: sys.exit(10)
+    mtimes[mod] = os.stat(ol).st_mtime_ns
+sys.exit(0)
+' "$MODULE" "$FAST_LEAN_PATH"; then
+      FAST_BUILT=1
+    fi
+  fi
+  if [[ $FAST_BUILT != 1 ]]; then
+    LOG="$(timeout 1200 lake build "$MODULE" 2>&1)" || { emit fault "could not build imported module $MODULE" "$LOG"; exit 2; }
+  fi
 fi
 lap lean
 SUB="OMASubmission_$$.lean"
@@ -224,7 +365,25 @@ INSERTED="$(cat "$SUB.lines" 2>/dev/null || echo 0 0)"; rm -f "$SUB.lines"
 # Lean's messages come as JSON lines on stdout, each with its file and position; the audit reads only those. Standard
 # error is kept apart and only shown in the log.
 ERR="OMASubmission_$$.stderr"
-MSGS="$(timeout 1800 lake env lean --json ${OPTS[@]+"${OPTS[@]}"} "$SUB" 2>"$ERR")"; RC=$?
+DIRECT_LEAN=0
+if [[ $FAST_ENABLED == 1 && -n $FAST_LEAN_PATH ]]; then
+  if [[ $MODULE == Mathlib ]]; then
+    if python3 -I -c '
+import os, sys
+lp = sys.argv[1]
+sys.exit(0 if any(os.path.isfile(os.path.join(d, "Mathlib.olean")) for d in lp.split(os.pathsep) if d) else 1)
+' "$FAST_LEAN_PATH"; then
+      DIRECT_LEAN=1
+    fi
+  elif [[ ${FAST_BUILT:-0} == 1 ]]; then
+    DIRECT_LEAN=1
+  fi
+fi
+if [[ $DIRECT_LEAN == 1 ]]; then
+  MSGS="$(LEAN_PATH="$FAST_LEAN_PATH" timeout 1800 lean --json ${OPTS[@]+"${OPTS[@]}"} "$SUB" 2>"$ERR")"; RC=$?
+else
+  MSGS="$(timeout 1800 lake env lean --json ${OPTS[@]+"${OPTS[@]}"} "$SUB" 2>"$ERR")"; RC=$?
+fi
 lap audit
 # The log shown in the verdict, in Lean's usual text format, with the line numbers of the submitted file.
 LOG="$(printf '%s\n' "$MSGS" | python3 -I -c '
