@@ -29,7 +29,9 @@
 ### Check history (direct `tools/check.sh` runs — `oma.sh check` resolves the STATEMENT, not the proof)
 - Run 1 (pnfq82265/pnp6zw270): verdict `{"file":"proofs/mo-317312.lean",...,"verdict":"rejected","reason":"does not compile"}` — `linarith failed to find a contradiction` at line 194 (`hlow`: the squared inequality `‖v‖² ≥ (‖d‖/2)²` needed as an explicit hypothesis).
 - Fix 1 applied (h5sq added) → still failed (same nlinarith, needs the 3-way product expansion).
-- Fix 2 applied (deterministic algebra: `mul_pow` + `mul_le_mul_of_nonneg_right` + `mul_le_mul_of_nonneg_left` + `ring` rewrites) — **NOT YET CHECKED**.
+- Fix 2 applied (deterministic algebra: `mul_pow` + `mul_le_mul_of_nonneg_right` + `mul_le_mul_of_nonneg_left` + `ring` rewrites) — checked (po6j56276): **line 194 FIXED**, next errors:
+  - line 196:24 `No goals to be solved` — `h1 : (t * ‖v‖) ^ 2 = t ^ 2 * ‖v‖ ^ 2 := by rw [mul_pow]; exact mul_comm _ _`: the `rw [mul_pow]` ALREADY closes the goal; drop the `exact`.
+  - line 206:8 `linarith failed to find a contradiction` — the `hclose` step: goal `t * ‖v‖ < δ` from `t < δ/(3‖d‖)`, `‖v‖ < ‖d‖ + ‖d‖/2`, `0 < ‖d‖`. The needed chain: `t * ‖v‖ < (δ/(3‖d‖)) * (3‖d‖/2) = δ/2 < δ`. Provide the intermediate: `have hmul : t * ‖v‖ < (δ / (3 * ‖d‖)) * (‖d‖ + ‖d‖ / 2) := mul_lt_mul_of_pos_left h3 ht₀pos` then `nlinarith` on `ht₀` + `hdnorm`. (Verify the exact `mul_lt_mul_of_pos_left` argument order with a probe if it fails.)
 
 ## NEXT FIRING (38) — the exact next step
 1. `cd mo-wt && OMA_FC=$PWD/.oma/formal-conjectures timeout 1500 tools/check.sh proofs/mo-317312.lean .oma/verdict.json` (NOT `oma.sh check` — it resolves the statement). Read `.oma/verdict.json`.

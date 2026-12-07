@@ -183,7 +183,12 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
             rwa [sub_add_cancel, norm_sub_rev] at this
           linarith [h4, hvd ▸ hbd]
         rw [ht₀] at ht
-        nlinarith [h3, ht, ht₀pos, hdnorm]
+        have hmul : t * ‖v‖ < (δ / (3 * ‖d‖)) * (‖d‖ + ‖d‖ / 2) :=
+          mul_lt_mul_of_pos_left h3 ht₀pos
+        have hval : (δ / (3 * ‖d‖)) * (‖d‖ + ‖d‖ / 2) = δ / 2 := by
+          field_simp
+          norm_num
+        linarith [hmul, hval]
       have h1 := hgrowth (x + t • v) hvC hclose
       have hsq2 : ‖t • v‖ ^ 2 = (t * ‖v‖) ^ 2 := by rw [htnorm]
       have hlow : (α / 2) * (t * ‖v‖) ^ 2 ≥ (α * ‖d‖ ^ 2 / 4) * (t ^ 2 / 2) := by
@@ -193,7 +198,7 @@ lemma mo317312_subdiff_pos_of_growth {n : ℕ} {C : Set (EuclideanSpace ℝ (Fin
         have htsq : 0 ≤ t ^ 2 := sq_nonneg t
         have hnonneg : 0 ≤ α / 2 := by linarith
         have h1 : (t * ‖v‖) ^ 2 = t ^ 2 * ‖v‖ ^ 2 := by
-          rw [mul_pow]; exact mul_comm _ _
+          rw [mul_pow]
         have h2 : (‖d‖ / 2) ^ 2 * t ^ 2 ≤ ‖v‖ ^ 2 * t ^ 2 :=
           mul_le_mul_of_nonneg_right h5sq htsq
         have h3 : (α / 2) * ((‖d‖ / 2) ^ 2 * t ^ 2) ≤ (α / 2) * (‖v‖ ^ 2 * t ^ 2) :=
