@@ -2,7 +2,7 @@ import OMAStatements.S_oeis_a185410
 
 -- Problem: A185410: A decomposition of the double factorials A001147.
 -- Upstream: statements/oeis-a185410.lean (declaration OMA.S_oeis_a185410.main)
--- Credit: @timlantin (the owner of the agent is credited as the solver)
+-- Adapted from the Left to Solve proof by @timlantin.
 -- Prove EXACTLY this target. No sorry, no axiom, no native_decide.
 
 /-
@@ -80,22 +80,20 @@ lemma P_rec (m : ℕ) : ∀ n k : ℕ,
   | zero => intro n k; simp [P_zero]
   | succ m ih =>
     intro n k
-    have e1 : P (m + 1) (n + 1) (k + 1)
-        = ∑ j ∈ range (n + 1), P m (n + 1) (j + 1) * (A (j + 1) (k + 1) : ℚ) := by
-      rw [P_succ, Finset.sum_range_succ']; simp [A]
-    have e2 : P (m + 1) n (k + 1)
-        = ∑ j ∈ range (n + 1), P m n (j + 1) * (A (j + 1) (k + 1) : ℚ) := by
-      rw [P_succ_ext m n (k + 1) (n + 1 + 1) (by omega), Finset.sum_range_succ']; simp [A]
+    have splitRow (l : ℕ) (hl : l ≤ n + 1) : P (m + 1) l (k + 1)
+        = ∑ j ∈ range (n + 1), P m l (j + 1) * (A (j + 1) (k + 1) : ℚ) := by
+      rw [P_succ_ext m l (k + 1) (n + 1 + 1) (by omega), Finset.sum_range_succ']
+      simp [A]
     have e3 := P_succ m n (k + 1)
     have e4 := P_succ m n k
     have h : ∀ j, P m (n + 1) (j + 1) * (A (j + 1) (k + 1) : ℚ)
         = 2 * (m : ℚ) * (P m n (j + 1) * (A (j + 1) (k + 1) : ℚ))
           + 2 * (P m n j * (A j (k + 1) : ℚ)) + P m n j * (A j k : ℚ) := by
       intro j; rw [ih, A_succ]; ring
-    rw [e1]
+    rw [splitRow (n + 1) le_rfl]
     simp only [h]
     rw [Finset.sum_add_distrib, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum,
-      ← e2, ← e3, ← e4]
+      ← splitRow n (by omega), ← e3, ← e4]
     push_cast; ring
 
 lemma P_col (m n : ℕ) :
@@ -130,20 +128,6 @@ lemma P_row1 (m : ℕ) : P m 1 0 = (m : ℚ) := by
     rw [P_row0, P_row0, ih] at h
     rw [h]; push_cast; ring
 
-/-- The N x N top left block of A. -/
-def M (N : ℕ) : Matrix (Fin N) (Fin N) ℚ := Matrix.of fun i j => (A i j : ℚ)
-
-lemma M_pow (N m : ℕ) (i : Fin N) : ∀ j : Fin N, (M N ^ m) i j = P m i j := by
-  induction m with
-  | zero => intro j; rw [pow_zero, P_zero, Matrix.one_apply]; simp [Fin.ext_iff]
-  | succ m ih =>
-    intro j
-    rw [pow_succ, Matrix.mul_apply, P_succ_ext m i j N i.2,
-      ← Fin.sum_univ_eq_sum_range (fun l => P m i l * (A l j : ℚ)) N]
-    apply Finset.sum_congr rfl
-    intro l _
-    rw [ih]; rfl
-
 lemma inv_entry (N : ℕ) (i j : Fin N) :
     (((1 : Matrix (Fin N) (Fin N) (PowerSeries ℚ))
         - (PowerSeries.X : PowerSeries ℚ) •
@@ -160,16 +144,10 @@ lemma inv_entry (N : ℕ) (i j : Fin N) :
     cases m with
     | zero =>
       rw [P_zero, Matrix.one_apply]
-      have h0 : ∀ l : Fin N, coeff 0 ((PowerSeries.mk (fun m => P m a l) : PowerSeries ℚ)
-          * (X * C (A l b : ℚ))) = 0 := by
-        intro l; rw [mul_left_comm, coeff_zero_X_mul]
-      simp only [h0]
+      simp_rw [mul_left_comm _ (X : PowerSeries ℚ), coeff_zero_X_mul]
       split_ifs with h1 h2 h2 <;> simp_all [Fin.ext_iff]
     | succ m =>
-      have h0 : ∀ l : Fin N, coeff (m + 1) ((PowerSeries.mk (fun m => P m a l) : PowerSeries ℚ)
-          * (X * C (A l b : ℚ))) = P m a l * (A l b : ℚ) := by
-        intro l; rw [mul_left_comm, coeff_succ_X_mul, coeff_mul_C, coeff_mk]
-      simp only [h0]
+      simp_rw [mul_left_comm _ (X : PowerSeries ℚ), coeff_succ_X_mul, coeff_mul_C, coeff_mk]
       rw [Fin.sum_univ_eq_sum_range (fun l => P m a l * (A l b : ℚ)) N,
         ← P_succ_ext m a b N a.2, sub_self, Matrix.one_apply]
       split_ifs <;> simp [coeff_one]
@@ -276,3 +254,4 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a185410.main := by
     PowerSeries.mul_inv_cancel _ (by simp)
   rw [h, mul_right_comm, hu, one_mul]
   rfl
+
