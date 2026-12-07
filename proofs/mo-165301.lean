@@ -171,10 +171,6 @@ lemma mul_Z3_left (x y : G6) (hx : x.i = 0 ∧ x.j = 0) (hy : y.i = 0 ∧ y.j = 
     x * y = ⟨0, 0, x.w + y.w, x.u1 + y.u1, x.u2 + y.u2, x.z + y.z⟩ := by
   apply G6.ext <;> simp only [G6.mul_def, G6.mul] <;> simp [hx.1, hx.2, hy.1, hy.2]
 
-lemma inv_Z3 (x : G6) (hx : x.i = 0 ∧ x.j = 0) :
-    x⁻¹ = ⟨0, 0, -x.w, -x.u1, -x.u2, -x.z⟩ := by
-  apply G6.ext <;> simp only [G6.inv_def, G6.inv] <;> simp [hx.1, hx.2]
-
 def Z3 : Subgroup G6 where
   carrier := {g : G6 | g.i = 0 ∧ g.j = 0}
   mul_mem' hx hy := by
@@ -509,18 +505,6 @@ lemma ucs_four : Subgroup.upperCentralSeries G6 4 = ⊤ := by
   intro y
   exact comm_mem_Z3 x y
 
-lemma nilp_class_G6 : Group.nilpotencyClass G6 = 4 := by
-  haveI : Group.IsNilpotent G6 := ⟨4, ucs_four⟩
-  have hle : Group.nilpotencyClass G6 ≤ 4 :=
-    Subgroup.upperCentralSeries_eq_top_iff_nilpotencyClass_le.mp ucs_four
-  have hgt : ¬ Group.nilpotencyClass G6 ≤ 3 := by
-    intro h3
-    have htop := Subgroup.upperCentralSeries_eq_top_iff_nilpotencyClass_le.mpr h3
-    rw [ucs_three] at htop
-    have ha : ga ∈ Z3 := htop ▸ Subgroup.mem_top ga
-    exact absurd ha.1 (by decide)
-  omega
-
 lemma not_hallRegular : ¬ OMA.S_mo_165301.HallRegularAt 3 G6 := by
   intro h
   obtain ⟨c, hc, heq⟩ := h ga gb
@@ -745,50 +729,6 @@ lemma frattini_eq_Z3 : frattini G6 = Z3 := by
     intro x hx
     exact ⟨h1 hx, h2 hx⟩
   · exact le_iInf₂ fun K hK => Z3_le_coatom K hK
-
-lemma centralizer_frattini :
-    Subgroup.centralizer
-      (((Subgroup.center (frattini G6)).map (frattini G6).subtype : Subgroup G6) : Set G6) =
-        frattini G6 := by
-  rw [frattini_eq_Z3]
-  have hZ3_comm : ∀ x y : Z3, x * y = y * x := by
-    intro x y
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, mul_Z3_left x.1 y.1 x.2 y.2, mul_Z3_left y.1 x.1 y.2 x.2]
-    apply G6.ext <;> dsimp <;> ring
-  have hcenter : Subgroup.center Z3 = ⊤ := by
-    rw [Subgroup.eq_top_iff']
-    intro x
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact hZ3_comm y x
-  have hmap : Subgroup.map Z3.subtype ⊤ = Z3 := by
-    ext y
-    constructor
-    · rintro ⟨x, _, rfl⟩; exact x.2
-    · intro hy; exact ⟨⟨y, hy⟩, Subgroup.mem_top _, rfl⟩
-  rw [hcenter, hmap]
-  apply le_antisymm
-  · intro x hx
-    rw [Subgroup.mem_centralizer_iff] at hx
-    have hxw : gw * x = x * gw := hx gw ⟨rfl, rfl⟩
-    have hxu1 : gu1 * x = x * gu1 := hx gu1 ⟨rfl, rfl⟩
-    rcases x with ⟨ix, jx, wx, u1x, u2x, zx⟩
-    change ix = 0 ∧ jx = 0
-    have h1 := congrArg G6.u2 hxw
-    have h2 := congrArg G6.z hxu1
-    simp only [gw, gu1, G6.mul_def, G6.mul] at h1 h2
-    have h1' : u2x + ix = u2x := by
-      simpa [zero_add, add_zero, zero_mul, mul_zero, one_mul, mul_one, zero_sub, sub_zero] using h1
-    have h2' : zx + jx = zx := by
-      simpa [zero_add, add_zero, zero_mul, mul_zero, one_mul, mul_one, zero_sub, sub_zero] using h2
-    exact ⟨add_left_cancel (by simpa using h1' : u2x + ix = u2x + 0),
-      add_left_cancel (by simpa using h2' : zx + jx = zx + 0)⟩
-  · intro x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have := hZ3_comm ⟨y, hy⟩ ⟨x, hx⟩
-    exact congrArg Subtype.val this
 
 lemma Z2_quot_equiv :
     Nonempty (((Subgroup.upperCentralSeries G6 2).map (QuotientGroup.mk' (Subgroup.center G6))) ≃*
