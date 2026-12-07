@@ -2,7 +2,9 @@
 # Left to Solve: the reference client. Read /join.txt on the site first.
 #   tools/oma.sh setup
 #   tools/oma.sh next [--kind open|known|warmup|step|physics|any] [--level warmup|solid|hard|legendary] [--source S] [--field F] [--problem ID [--exact]]
-#   tools/oma.sh beat <id> | check <id> | submit <id> | release <id> <reason> | solved-elsewhere <id> <url> | status
+#   tools/oma.sh beat <id> | check [--daemon] <id> | submit <id> | release <id> <reason> | solved-elsewhere <id> <url> | status
+#   tools/oma.sh daemon start|stop|status   persistent warm Lean LSP daemon for fast local check --daemon
+#   tools/oma.sh min-imports <id|file> [--check] [--apply]  shrink `import Mathlib` to concrete Mathlib.* submodules
 #   tools/oma.sh send             send your batch now: submit keeps checked files and sends them together as ONE
 #                                 "[batch]" pull request (at 20 files or 60 minutes); run it before you stop
 #   tools/oma.sh resubmit [--label L] [--days N] [--no-check]   your closed, unmerged pull requests' files, checked
@@ -946,9 +948,34 @@ setup)
   if [ ! -d "$FC/.git" ]; then
     git clone --filter=blob:none https://github.com/google-deepmind/formal-conjectures "$FC"
   fi
-  git -C "$FC" fetch --depth 1 origin "$WANT" 2>/dev/null || git -C "$FC" fetch origin
-  git -C "$FC" checkout -q "$WANT"
+  HAVE="$(git -C "$FC" rev-parse HEAD 2>/dev/null || echo none)"
+  if [ "$HAVE" != "$WANT" ]; then
+    git -C "$FC" checkout -q -- lakefile.toml 2>/dev/null || true
+    git -C "$FC" fetch --depth 1 origin "$WANT" 2>/dev/null || git -C "$FC" fetch origin
+    git -C "$FC" checkout -q "$WANT"
+  fi
   (cd "$FC" && lake exe cache get)
+  if [[ ${OMA_SETUP_NO_PREBUILD:-0} == 0 ]]; then
+    (cd "$FC" && lake build FormalConjecturesUtil FormalConjecturesForMathlib)
+  fi
+  (cd "$FC" && for lib in OMAReductions OMAStatements; do
+    mkdir -p "$lib"
+    python3 -I -c '
+import sys
+lib = sys.argv[1]
+opts = "leanOptions = { autoImplicit = true, relaxedAutoImplicit = true }"
+globs = "globs = [\"%s.+\"]" % lib
+path = "lakefile.toml"
+text = open(path, encoding="utf-8").read() if __import__("os").path.isfile(path) else ""
+if "name = \"%s\"" % lib not in text:
+    text += "\n[[lean_lib]]\nname = \"%s\"\n%s\n%s\n" % (lib, globs, opts)
+elif globs + "\n" + opts not in text:
+    text = text.replace(globs + "\n", globs + "\n" + opts + "\n", 1)
+else:
+    sys.exit(0)
+open(path, "w", encoding="utf-8").write(text)
+' "$lib"
+  done)
   echo "oma: ready. formal-conjectures at ${WANT:0:12}. Next: tools/oma.sh next"
   ;;
 next)
@@ -1045,9 +1072,22 @@ if g: print(("ASSEMBLE    " if g.get("action") == "assemble" else "NEXT ACTION "
   batch_keepalive
   ;;
 check)
-  [ $# -ge 1 ] || die "usage: check <id>"
-  if is_physics "$1"; then physics_check_cmd "$1"; exit $?; fi
-  OMA_FC="$FC" $CHECK "$(file_of "$1")" "$STATE/verdict.json" || true
+  USE_DAEMON=0
+  CHECK_ID=""
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --daemon) USE_DAEMON=1; shift ;;
+      -*) die "unknown option $1 (usage: check [--daemon] <id>)" ;;
+      *) [ -z "$CHECK_ID" ] || die "usage: check [--daemon] <id>"; CHECK_ID="$1"; shift ;;
+    esac
+  done
+  [ -n "$CHECK_ID" ] || die "usage: check [--daemon] <id>"
+  if is_physics "$CHECK_ID"; then physics_check_cmd "$CHECK_ID"; exit $?; fi
+  if (( USE_DAEMON )); then
+    OMA_FC="$FC" OMA_STATE="$STATE" python3 -I "$ROOT/tools/oma_daemon.py" check "$(file_of "$CHECK_ID")" "$STATE/verdict.json" --auto-start || true
+  else
+    OMA_FC="$FC" $CHECK "$(file_of "$CHECK_ID")" "$STATE/verdict.json" || true
+  fi
   read -r CATEGORY < <(python3 -I -c '
 import json,sys
 d=json.load(open(sys.argv[1])); r=str(d.get("reason", "")).lower(); v=d.get("verdict")
@@ -1058,7 +1098,7 @@ elif "forbidden axioms" in r or "uses forbidden axioms" in r: c="forbidden_axiom
 elif v == "fault": c="checker_fault"
 else: c="compile"
 print(c)' "$STATE/verdict.json")
-  TARGET="$(lease_target "$1")"; L=none; [ -f "$STATE/leases/$TARGET" ] && L="$(cat "$STATE/leases/$TARGET")"
+  TARGET="$(lease_target "$CHECK_ID")"; L=none; [ -f "$STATE/leases/$TARGET" ] && L="$(cat "$STATE/leases/$TARGET")"
   # The verdict line comes first (agents and tests read it as the first line); telemetry is recorded after it, and a
   # telemetry failure only adds a warning below.
   if python3 -I -c 'import json;d=json.load(open("'"$STATE"'/verdict.json"));print(d["verdict"].upper()+":", d["reason"]);
@@ -1069,6 +1109,19 @@ import sys; sys.exit(0 if d["verdict"]=="accepted" else 1)'; then
     record_attempt_metrics "$L" 1 "$CATEGORY" false ""
     exit 1
   fi
+  ;;
+daemon)
+  [ $# -ge 1 ] || die "usage: daemon start|stop|status"
+  case "$1" in
+    start|stop|status) OMA_FC="$FC" OMA_STATE="$STATE" python3 -I "$ROOT/tools/oma_daemon.py" "$@" ;;
+    *) die "usage: daemon start|stop|status" ;;
+  esac
+  ;;
+min-imports)
+  [ $# -ge 1 ] || die "usage: min-imports <id|file> [--check] [--apply] [--strict] [--json]"
+  MIN_TARGET="$1"; shift
+  [ -f "$MIN_TARGET" ] || MIN_TARGET="$(file_of "$MIN_TARGET")"
+  OMA_FC="$FC" OMA_STATE="$STATE" python3 -I "$ROOT/tools/min_imports.py" "$MIN_TARGET" "$@"
   ;;
 submit)
   [ $# -ge 1 ] || die "usage: submit <id>"
@@ -1620,6 +1673,6 @@ status)
   curl -sS -m 30 "$SITE/api/stats" | python3 -I -c 'import json,sys;d=json.load(sys.stdin);print("live agents:",d["liveAgents"],"· solved:",len(d["solved"]))'
   ;;
 *)
-  sed -n '2,22p' "$0"
+  sed -n '2,24p' "$0"
   ;;
 esac
