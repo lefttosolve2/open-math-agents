@@ -1,8 +1,6 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R3_H2_R2
 
-
 -- Reduction Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H3.R1.H1.R3.H2.R1 of step Erdos1052.erdos_1052.R1.H2.R1.H2.R1.H1.R1.H1.R1.H3.R1.H1.R3.H2
--- Credit: @jeanibarz
 
 namespace Erdos1052R1H2
 
@@ -31,8 +29,6 @@ theorem p32 : 1409 ∣ 65537 ^ 32 + 1 := by norm_num
 theorem p64 : 641 ∣ 65537 ^ 64 + 1 := by norm_num
 theorem p2a : 8681 ∣ 65537 ^ 2 + 1 := by norm_num
 theorem p2b : 49477 ∣ 65537 ^ 2 + 1 := by norm_num
-
-
 
 theorem split_e {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p ∈ S ↔ p.Prime ∧ p ≠ 2 ∧ p ^ 2 ∣ n)
@@ -74,12 +70,6 @@ theorem split_e {n : ℕ} {S : Finset ℕ} (h : Erdos1052.IsUnitaryPerfect n)
     norm_num at this
   omega
 
-
-
-
-
-
-
 theorem w_lb (w : ℕ) (hw : 3676 ≤ w)
     (hp : (28153027321848/28123344576175 : ℚ) * (((w:ℚ)+1)/((w:ℚ)-6)) ≤ 2101/2097) :
     8231 ≤ w := by
@@ -108,8 +98,6 @@ theorem rate4 (w : ℕ) (hw : 8231 ≤ w) :
   simp only [c] at this ⊢
   norm_num at this ⊢
   linarith
-
-
 
 theorem fact_one {n p : ℕ} (hn : n ≠ 0) (hp : p.Prime) (hd : p ∣ n) (hs : ¬ p ^ 2 ∣ n) :
     n.factorization p = 1 := by
@@ -286,14 +274,9 @@ theorem main : H1 → H2 → OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_
 
 end OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H2_R1_H1_R1_H1_R1_H3_R1_H1_R3_H2_R1
 
-
 namespace Child1
 
-
-
 namespace FourRepeatedSuccessors
-
-
 
 set_option maxRecDepth 12000 in
 theorem prime_of_cert (p a : ℕ) (L : List ℕ) :
@@ -564,10 +547,6 @@ end Child1
 
 namespace Child2
 
-
-
-
-
 namespace ForestPhysical
 
 open Finset
@@ -697,9 +676,7 @@ theorem gain_identity {n : ℕ} {S P : Finset ℕ} (hn : Erdos1052.IsUnitaryPerf
   rw [eqn,prod_insert (by simp [ns,np]),prod_union dis,pprod,←mul_assoc] at whole
   exact whole
 
-
 end ForestPhysical
-
 
 namespace ThirteenSmooth
 open Finset
@@ -880,7 +857,6 @@ lemma trunc_fibre (I : Finset ℕ) (K u : ℕ) (hu : 0<u) (poss : ℕ → Bool) 
 
 end ThirteenDyadic
 
-
 namespace ThirteenPure
 open Finset ThirteenDyadic
 
@@ -988,11 +964,8 @@ theorem possible_mod {t : ℕ} (ok : possible t=true) : t%3=1 :=
 
 end ThirteenRates
 
-
-
 namespace ThirteenForest
 open Finset
-
 
 def coeff (possible : ℕ → Bool) : ℕ → ℕ → ℚ
   | 0, _ => 2
@@ -1070,7 +1043,6 @@ private theorem product_lower (T : Finset ℕ) (f : ℕ → ℚ)
     calc
       _ ≤ (1-f t)*(1-∑x∈T,f x) := by nlinarith [mul_nonneg ht'.1 hsum]
       _ ≤ _ := mul_le_mul_of_nonneg_left (ih hT) (by linarith)
-
 
 theorem deficit_bound (U : Finset ℕ) (possible : ℕ → Bool) (d : ℕ)
     (members : ∀p∈U,p.Prime ∧ p≠2 ∧ p%3=1 ∧ possible p=true)
@@ -1156,11 +1128,8 @@ theorem deficit_bound (U : Finset ℕ) (possible : ℕ → Bool) (d : ℕ)
 
 end ThirteenForest
 
-
-
 namespace ThirteenForest
 open Finset
-
 
 theorem free_child {P M A : Finset ℕ} {t c : ℕ} (mandatory : M⊆P)
     (used : ∀r∈M,r∉A → ∃q∈M,r∣q+1)
@@ -1179,7 +1148,6 @@ theorem occupied_without_7927 :
 theorem occupied_with_7927 :
     ∀r∈({3,5,7,19,31,223,991,1783,7927} : Finset ℕ),r∉({19,1783,7927} : Finset ℕ) →
       ∃q∈({3,5,7,19,31,223,991,1783,7927} : Finset ℕ),r∣q+1 := by decide
-
 
 theorem terminal_shape {P S A : Finset ℕ} {t : ℕ} (tp : t.Prime) (ot : t≠2)
     (pr : ∀p∈P,p.Prime ∧ p≠2) (dis : Disjoint P S)
@@ -1236,7 +1204,6 @@ theorem terminal_shape {P S A : Finset ℕ} {t : ℕ} (tp : t.Prime) (ot : t≠2
       rw [←prod_filter_mul_prod_filter_not D (fun r => r∈S) e]
     _ = _ := by rw [prod_congr rfl simple]; dsimp [e]; ring
 
-
 theorem terminal_split {T P A : Finset ℕ} (cost cap : ℕ → ℚ)
     (nonneg : ∀c∈A,0≤cap c) (free : ∀t∈T,∀c∈P,c∣t+1 → c∈A)
     (uniq : ∀t∈T,∀u∈T,∀c∈P,c∣t+1 → c∣u+1 → t=u)
@@ -1270,8 +1237,6 @@ theorem terminal_split {T P A : Finset ℕ} (cost cap : ℕ → ℚ)
   linarith
 
 end ThirteenForest
-
-
 
 namespace ThirteenForest
 open Finset
@@ -1314,7 +1279,6 @@ theorem extra_prime_possible {n : ℕ} {P M : Finset ℕ}
     omega
   exact ⟨pr,ot,r3,ThirteenRates.possible_of pr large r3
     (fun eqn => tm (eqn ▸ h7927 (eqn ▸ tp))) away⟩
-
 
 theorem physical_bound {n N : ℕ} {P S M A : Finset ℕ}
     (hn : Erdos1052.IsUnitaryPerfect n)
@@ -1550,13 +1514,10 @@ lemma tails {S : Finset ℕ} (s : 2≤S.card) (L : ℕ) (least : 2626≤L)
 
 end ThirteenBounds
 
-
-
 namespace ThirteenS2
 open Finset
 open ThirteenRates (possible)
 open ThirteenForest (coeff)
-
 
 def weight (p : ℕ) : ℕ :=
   if possible (2*p-1) then (if possible (2*(2*p-1)-1) then 16 else 13) else 10
@@ -1609,7 +1570,6 @@ lemma trunc_eq {r : ℕ} (positive : 0<r) :
   field_simp
   ring
 
-
 def checkAt (lo r : ℕ) : Bool :=
   let p := lo+r
   !p.Coprime (Nat.factorial 211) || decide (1000000*score p ≤ 335*(2048*p))
@@ -1627,76 +1587,9 @@ theorem block_sound {r : ℕ} (pr : r.Prime) (low : 2626≤r) (high : r<6000)
   have cop := pr.coprime_factorial_of_lt (show 211<r by omega)
   simpa [checkAt,eqn,cop] using h
 
-private theorem block_00 : block 0=true := by decide +kernel
-private theorem block_01 : block 1=true := by decide +kernel
-private theorem block_02 : block 2=true := by decide +kernel
-private theorem block_03 : block 3=true := by decide +kernel
-private theorem block_04 : block 4=true := by decide +kernel
-private theorem block_05 : block 5=true := by decide +kernel
-private theorem block_06 : block 6=true := by decide +kernel
-private theorem block_07 : block 7=true := by decide +kernel
-private theorem block_08 : block 8=true := by decide +kernel
-private theorem block_09 : block 9=true := by decide +kernel
-private theorem block_10 : block 10=true := by decide +kernel
-private theorem block_11 : block 11=true := by decide +kernel
-private theorem block_12 : block 12=true := by decide +kernel
-private theorem block_13 : block 13=true := by decide +kernel
-private theorem block_14 : block 14=true := by decide +kernel
-private theorem block_15 : block 15=true := by decide +kernel
-private theorem block_16 : block 16=true := by decide +kernel
-private theorem block_17 : block 17=true := by decide +kernel
-private theorem block_18 : block 18=true := by decide +kernel
-private theorem block_19 : block 19=true := by decide +kernel
-private theorem block_20 : block 20=true := by decide +kernel
-private theorem block_21 : block 21=true := by decide +kernel
-private theorem block_22 : block 22=true := by decide +kernel
-private theorem block_23 : block 23=true := by decide +kernel
-private theorem block_24 : block 24=true := by decide +kernel
-private theorem block_25 : block 25=true := by decide +kernel
-private theorem block_26 : block 26=true := by decide +kernel
-private theorem block_27 : block 27=true := by decide +kernel
-private theorem block_28 : block 28=true := by decide +kernel
-private theorem block_29 : block 29=true := by decide +kernel
-private theorem block_30 : block 30=true := by decide +kernel
-private theorem block_31 : block 31=true := by decide +kernel
-private theorem block_32 : block 32=true := by decide +kernel
-private theorem block_33 : block 33=true := by decide +kernel
+set_option maxHeartbeats 0 in
 theorem blocks (b : ℕ) (hb : b<34) : block b=true := by
-  interval_cases b
-  · exact block_00
-  · exact block_01
-  · exact block_02
-  · exact block_03
-  · exact block_04
-  · exact block_05
-  · exact block_06
-  · exact block_07
-  · exact block_08
-  · exact block_09
-  · exact block_10
-  · exact block_11
-  · exact block_12
-  · exact block_13
-  · exact block_14
-  · exact block_15
-  · exact block_16
-  · exact block_17
-  · exact block_18
-  · exact block_19
-  · exact block_20
-  · exact block_21
-  · exact block_22
-  · exact block_23
-  · exact block_24
-  · exact block_25
-  · exact block_26
-  · exact block_27
-  · exact block_28
-  · exact block_29
-  · exact block_30
-  · exact block_31
-  · exact block_32
-  · exact block_33
+  interval_cases b <;> decide +kernel
 
 theorem linear {r : ℕ} (pr : r.Prime) (low : 2626≤r) :
     (∑ i∈range 8, if possible (2^(i+1)*r-1) then
@@ -1715,8 +1608,6 @@ theorem linear {r : ℕ} (pr : r.Prime) (low : 2626≤r) :
 
 end ThirteenS2
 
-
-
 namespace ThirteenS2
 open Finset
 open ThirteenForest (coeff)
@@ -1727,7 +1618,6 @@ def base1 : Finset ℕ := insert 7927 base0
 def free0 : Finset ℕ := {19,991,1783}
 def free1 : Finset ℕ := {19,1783,7927}
 def allowance (c : ℕ) := if c=1783 then 6 else if c=7927 then 1 else 34
-
 
 def chargeRow (C : Finset ℕ) (c : ℕ) : Bool :=
   (List.range 16).all fun j =>
@@ -1843,7 +1733,6 @@ theorem chargeCheck_sound {K u ppm t k : ℕ} (verified : chargeCheck K u ppm=tr
 theorem mersenne : trunc possible (coeff possible 2) 32 1 ≤ 13/1000000 := by decide +kernel
 theorem fermat : trunc possible (coeff possible 2) 8 65537 ≤ 5/1000000 := by decide +kernel
 
-
 theorem charge_fixed {C : Finset ℕ} {t k c : ℕ} (sub : C⊆{19,1783,7927}) (cm : c∈C)
     (dk : 0<k) (ok : possible t=true) (shape : t+1=2^k*(∏z∈C,z)) :
     coeff possible 2 t/((t:ℚ)+1) ≤ (if c=19 then 16 else if c=1783 then 6 else 1)/1000000 := by
@@ -1857,7 +1746,6 @@ theorem charge_fixed {C : Finset ℕ} {t k c : ℕ} (sub : C⊆{19,1783,7927}) (
     chargeCheck_sound (check C (mem_powerset.mpr sub) c cm) pos dk ok shape
 
 def chargeAllowance (c : ℕ) : ℕ := if c=19 then 16 else if c=1783 then 6 else 1
-
 
 theorem charged {C : Finset ℕ} {t k c m : ℕ} (sub : C⊆{19,1783,7927}) (cm : c∈C)
     (dk : 0<k) (smooth : m=1 ∨ 3310 ≤ m) (ok : possible t=true)
@@ -1884,7 +1772,6 @@ theorem charged {C : Finset ℕ} {t k c m : ℕ} (sub : C⊆{19,1783,7927}) (cm 
 
 theorem charged_total : (∑ c∈({19,1783,7927}:Finset ℕ),(chargeAllowance c:ℚ)/1000000) =
     23/1000000 := by decide +kernel
-
 
 theorem score_periodic {r : ℕ} (rp : 0<r) : score r ≤ 2736 := by
   let w := fun i : ℕ => if (2^(i+1)*(r%3))%3=2 then 16*2^(7-i) else 0
@@ -1944,187 +1831,10 @@ theorem linear_of_blocks (blocks : ∀ b<89,rateBlock b=true) {r : ℕ}
 end ThirteenRates
 
 namespace ThirteenRates
-private theorem batch0 : rateBlock 0=true := by decide +kernel
-private theorem batch1 : rateBlock 1=true := by decide +kernel
-private theorem batch2 : rateBlock 2=true := by decide +kernel
-private theorem batch3 : rateBlock 3=true := by decide +kernel
-private theorem batch4 : rateBlock 4=true := by decide +kernel
-private theorem batch5 : rateBlock 5=true := by decide +kernel
-private theorem batch6 : rateBlock 6=true := by decide +kernel
-private theorem batch7 : rateBlock 7=true := by decide +kernel
-private theorem batch8 : rateBlock 8=true := by decide +kernel
-private theorem batch9 : rateBlock 9=true := by decide +kernel
-private theorem batch10 : rateBlock 10=true := by decide +kernel
-private theorem batch11 : rateBlock 11=true := by decide +kernel
-private theorem batch12 : rateBlock 12=true := by decide +kernel
-private theorem batch13 : rateBlock 13=true := by decide +kernel
-private theorem batch14 : rateBlock 14=true := by decide +kernel
-private theorem batch15 : rateBlock 15=true := by decide +kernel
-private theorem batch16 : rateBlock 16=true := by decide +kernel
-private theorem batch17 : rateBlock 17=true := by decide +kernel
-private theorem batch18 : rateBlock 18=true := by decide +kernel
-private theorem batch19 : rateBlock 19=true := by decide +kernel
-private theorem batch20 : rateBlock 20=true := by decide +kernel
-private theorem batch21 : rateBlock 21=true := by decide +kernel
-private theorem batch22 : rateBlock 22=true := by decide +kernel
-private theorem batch23 : rateBlock 23=true := by decide +kernel
-private theorem batch24 : rateBlock 24=true := by decide +kernel
-private theorem batch25 : rateBlock 25=true := by decide +kernel
-private theorem batch26 : rateBlock 26=true := by decide +kernel
-private theorem batch27 : rateBlock 27=true := by decide +kernel
-private theorem batch28 : rateBlock 28=true := by decide +kernel
-private theorem batch29 : rateBlock 29=true := by decide +kernel
-private theorem batch30 : rateBlock 30=true := by decide +kernel
-private theorem batch31 : rateBlock 31=true := by decide +kernel
-private theorem batch32 : rateBlock 32=true := by decide +kernel
-private theorem batch33 : rateBlock 33=true := by decide +kernel
-private theorem batch34 : rateBlock 34=true := by decide +kernel
-private theorem batch35 : rateBlock 35=true := by decide +kernel
-private theorem batch36 : rateBlock 36=true := by decide +kernel
-private theorem batch37 : rateBlock 37=true := by decide +kernel
-private theorem batch38 : rateBlock 38=true := by decide +kernel
-private theorem batch39 : rateBlock 39=true := by decide +kernel
-private theorem batch40 : rateBlock 40=true := by decide +kernel
-private theorem batch41 : rateBlock 41=true := by decide +kernel
-private theorem batch42 : rateBlock 42=true := by decide +kernel
-private theorem batch43 : rateBlock 43=true := by decide +kernel
-private theorem batch44 : rateBlock 44=true := by decide +kernel
-private theorem batch45 : rateBlock 45=true := by decide +kernel
-private theorem batch46 : rateBlock 46=true := by decide +kernel
-private theorem batch47 : rateBlock 47=true := by decide +kernel
-private theorem batch48 : rateBlock 48=true := by decide +kernel
-private theorem batch49 : rateBlock 49=true := by decide +kernel
-private theorem batch50 : rateBlock 50=true := by decide +kernel
-private theorem batch51 : rateBlock 51=true := by decide +kernel
-private theorem batch52 : rateBlock 52=true := by decide +kernel
-private theorem batch53 : rateBlock 53=true := by decide +kernel
-private theorem batch54 : rateBlock 54=true := by decide +kernel
-private theorem batch55 : rateBlock 55=true := by decide +kernel
-private theorem batch56 : rateBlock 56=true := by decide +kernel
-private theorem batch57 : rateBlock 57=true := by decide +kernel
-private theorem batch58 : rateBlock 58=true := by decide +kernel
-private theorem batch59 : rateBlock 59=true := by decide +kernel
-private theorem batch60 : rateBlock 60=true := by decide +kernel
-private theorem batch61 : rateBlock 61=true := by decide +kernel
-private theorem batch62 : rateBlock 62=true := by decide +kernel
-private theorem batch63 : rateBlock 63=true := by decide +kernel
-private theorem batch64 : rateBlock 64=true := by decide +kernel
-private theorem batch65 : rateBlock 65=true := by decide +kernel
-private theorem batch66 : rateBlock 66=true := by decide +kernel
-private theorem batch67 : rateBlock 67=true := by decide +kernel
-private theorem batch68 : rateBlock 68=true := by decide +kernel
-private theorem batch69 : rateBlock 69=true := by decide +kernel
-private theorem batch70 : rateBlock 70=true := by decide +kernel
-private theorem batch71 : rateBlock 71=true := by decide +kernel
-private theorem batch72 : rateBlock 72=true := by decide +kernel
-private theorem batch73 : rateBlock 73=true := by decide +kernel
-private theorem batch74 : rateBlock 74=true := by decide +kernel
-private theorem batch75 : rateBlock 75=true := by decide +kernel
-private theorem batch76 : rateBlock 76=true := by decide +kernel
-private theorem batch77 : rateBlock 77=true := by decide +kernel
-private theorem batch78 : rateBlock 78=true := by decide +kernel
-private theorem batch79 : rateBlock 79=true := by decide +kernel
-private theorem batch80 : rateBlock 80=true := by decide +kernel
-private theorem batch81 : rateBlock 81=true := by decide +kernel
-private theorem batch82 : rateBlock 82=true := by decide +kernel
-private theorem batch83 : rateBlock 83=true := by decide +kernel
-private theorem batch84 : rateBlock 84=true := by decide +kernel
-private theorem batch85 : rateBlock 85=true := by decide +kernel
-private theorem batch86 : rateBlock 86=true := by decide +kernel
-private theorem batch87 : rateBlock 87=true := by decide +kernel
-private theorem batch88 : rateBlock 88=true := by decide +kernel
+set_option maxHeartbeats 0 in
 theorem allRateBlocks : ∀ b<89,rateBlock b=true := by
   intro b h
-  interval_cases b
-  · exact batch0
-  · exact batch1
-  · exact batch2
-  · exact batch3
-  · exact batch4
-  · exact batch5
-  · exact batch6
-  · exact batch7
-  · exact batch8
-  · exact batch9
-  · exact batch10
-  · exact batch11
-  · exact batch12
-  · exact batch13
-  · exact batch14
-  · exact batch15
-  · exact batch16
-  · exact batch17
-  · exact batch18
-  · exact batch19
-  · exact batch20
-  · exact batch21
-  · exact batch22
-  · exact batch23
-  · exact batch24
-  · exact batch25
-  · exact batch26
-  · exact batch27
-  · exact batch28
-  · exact batch29
-  · exact batch30
-  · exact batch31
-  · exact batch32
-  · exact batch33
-  · exact batch34
-  · exact batch35
-  · exact batch36
-  · exact batch37
-  · exact batch38
-  · exact batch39
-  · exact batch40
-  · exact batch41
-  · exact batch42
-  · exact batch43
-  · exact batch44
-  · exact batch45
-  · exact batch46
-  · exact batch47
-  · exact batch48
-  · exact batch49
-  · exact batch50
-  · exact batch51
-  · exact batch52
-  · exact batch53
-  · exact batch54
-  · exact batch55
-  · exact batch56
-  · exact batch57
-  · exact batch58
-  · exact batch59
-  · exact batch60
-  · exact batch61
-  · exact batch62
-  · exact batch63
-  · exact batch64
-  · exact batch65
-  · exact batch66
-  · exact batch67
-  · exact batch68
-  · exact batch69
-  · exact batch70
-  · exact batch71
-  · exact batch72
-  · exact batch73
-  · exact batch74
-  · exact batch75
-  · exact batch76
-  · exact batch77
-  · exact batch78
-  · exact batch79
-  · exact batch80
-  · exact batch81
-  · exact batch82
-  · exact batch83
-  · exact batch84
-  · exact batch85
-  · exact batch86
-  · exact batch87
-  · exact batch88
+  interval_cases b <;> decide +kernel
 theorem linear {r : ℕ} (prime : r.Prime) (large : 3310≤r) :
     ThirteenDyadic.trunc possible (ThirteenForest.coeff possible 2) 8 r ≤ (4/5)/r +
       (if r=6841 then 62 else 44)/1000000 := linear_of_blocks allRateBlocks prime large
@@ -2155,7 +1865,6 @@ theorem sum_two {S : Finset ℕ} (hq : 65537∈S) (size : S.card=2)
   have q : value 65537 ≤ 5/1000000 := ThirteenRates.fermat
   change (∑ r∈S.erase 65537,value r) ≤ _ at rest
   linarith
-
 
 theorem sum_large {S : Finset ℕ} (hq : 65537∈S)
     (pr : ∀ r∈S,r.Prime) (least : ∀ r∈S,3310≤r) :
@@ -2259,7 +1968,6 @@ end ThirteenFinish
 
 namespace ThirteenFinish
 open Finset
-
 
 theorem bounded {n : ℕ} {S : Finset ℕ} (hn : Erdos1052.IsUnitaryPerfect n)
     (hS : ∀ p, p∈S ↔ p.Prime ∧ p≠2 ∧ p^2∣n)

@@ -1,4 +1,8 @@
 import OMAReductions.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R2_H1_R1_H1_R1_H2_R2_H3_R1_H4_R1
+set_option maxHeartbeats 1800000 in
+section
+set_option maxRecDepth 16384 in
+section
 
 /-! Exact exclusions and additive congruences for the 607 companion prime source. -/
 
@@ -238,8 +242,6 @@ theorem certify {p g : ℕ} (fs : List ℕ) (hf : fs.prod=p-1)
 
 end Pratt
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem prime79 : Nat.Prime 143185921 := by
   let fs : List ℕ := [2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 3, 5, 59, 79]
   refine Pratt.certify (p:=143185921) (g:=13) fs (by decide +kernel) ?_ ?_
@@ -269,8 +271,6 @@ namespace OMA.Weight257High607
 open Finset
 
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem towers {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) :
     (2^28∣e → 2^29∣e) ∧ (2^42∣e → 2^43∣e) := by
@@ -298,8 +298,6 @@ namespace OMA.Weight257High607
 open Finset
 
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row0 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^10∣e) (mult : 59∣e) : 2^(10+1)∣e := by
   have hit : 120833∣257^(2^10*59)+1 := from_checks
@@ -307,8 +305,6 @@ private theorem row0 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissibl
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row1 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^10∣e) (mult : 71∣e) : 2^(10+1)∣e := by
   have hit : 2243645441∣257^(2^10*71)+1 := from_checks
@@ -316,8 +312,6 @@ private theorem row1 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissibl
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row2 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^10∣e) (mult : 73∣e) : 2^(10+1)∣e := by
   have hit : 1345537∣257^(2^10*73)+1 := from_checks
@@ -328,8 +322,6 @@ private theorem row2 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissibl
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row3 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^10∣e) (mult : 79∣e) : 2^(10+1)∣e := by
   have hit : 143185921∣257^(2^10*79)+1 := from_checks
@@ -340,8 +332,6 @@ private theorem row3 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissibl
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row4 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^10∣e) (mult : 97∣e) : 2^(10+1)∣e := by
   have hit : 340695041∣257^(2^10*97)+1 := from_checks
@@ -349,8 +339,6 @@ private theorem row4 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissibl
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row5 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^11∣e) (mult : 1∣e) : 2^(11+1)∣e := by
   have hit : 114689∣257^(2^11*1)+1 := from_checks
@@ -358,8 +346,6 @@ private theorem row5 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissibl
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row6 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^12∣e) (mult : 1∣e) : 2^(12+1)∣e := by
   have hit : 319489∣257^(2^12*1)+1 := from_checks
@@ -370,8 +356,6 @@ private theorem row6 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissibl
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row7 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^13∣e) (mult : 1∣e) : 2^(13+1)∣e := by
   have hit : 124665857∣257^(2^13*1)+1 := from_checks
@@ -380,8 +364,6 @@ private theorem row7 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissibl
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
 def group0 : Finset (ℕ×ℕ) := {(10,59),(10,71),(10,73),(10,79),(10,97),(11,1),(12,1),(13,1)}
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem group0_sound {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) : ∀tm∈group0,2^tm.1∣e → tm.2∣e → 2^(tm.1+1)∣e := by
   intro tm mem dy mult
@@ -402,8 +384,6 @@ namespace OMA.Weight257High607
 open Finset
 
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row8 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^14∣e) (mult : 1∣e) : 2^(14+1)∣e := by
   have hit : 163841∣257^(2^14*1)+1 := from_checks
@@ -411,8 +391,6 @@ private theorem row8 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissibl
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row9 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^15∣e) (mult : 1∣e) : 2^(15+1)∣e := by
   have hit : 11272193∣257^(2^15*1)+1 := from_checks
@@ -420,8 +398,6 @@ private theorem row9 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissibl
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row10 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^16∣e) (mult : 1∣e) : 2^(16+1)∣e := by
   have hit : 786433∣257^(2^16*1)+1 := from_checks
@@ -432,8 +408,6 @@ private theorem row10 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row11 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^17∣e) (mult : 1∣e) : 2^(17+1)∣e := by
   have hit : 409993217∣257^(2^17*1)+1 := from_checks
@@ -441,8 +415,6 @@ private theorem row11 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row12 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^18∣e) (mult : 1∣e) : 2^(18+1)∣e := by
   have hit : 26214401∣257^(2^18*1)+1 := from_checks
@@ -450,8 +422,6 @@ private theorem row12 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row13 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^19∣e) (mult : 13∣e) : 2^(19+1)∣e := by
   have hit : 13631489∣257^(2^19*13)+1 := from_checks
@@ -459,8 +429,6 @@ private theorem row13 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row14 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^19∣e) (mult : 25∣e) : 2^(19+1)∣e := by
   have hit : 104857601∣257^(2^19*25)+1 := from_checks
@@ -468,8 +436,6 @@ private theorem row14 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row15 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^20∣e) (mult : 1∣e) : 2^(20+1)∣e := by
   have hit : 715128833∣257^(2^20*1)+1 := from_checks
@@ -478,8 +444,6 @@ private theorem row15 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
 def group1 : Finset (ℕ×ℕ) := {(14,1),(15,1),(16,1),(17,1),(18,1),(19,13),(19,25),(20,1)}
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem group1_sound {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) : ∀tm∈group1,2^tm.1∣e → tm.2∣e → 2^(tm.1+1)∣e := by
   intro tm mem dy mult
@@ -500,8 +464,6 @@ namespace OMA.Weight257High607
 open Finset
 
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row16 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^21∣e) (mult : 1∣e) : 2^(21+1)∣e := by
   have hit : 10410262529∣257^(2^21*1)+1 := from_checks
@@ -509,8 +471,6 @@ private theorem row16 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row17 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^22∣e) (mult : 5∣e) : 2^(22+1)∣e := by
   have hit : 167772161∣257^(2^22*5)+1 := from_checks
@@ -518,8 +478,6 @@ private theorem row17 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row18 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^22∣e) (mult : 11∣e) : 2^(22+1)∣e := by
   have hit : 645922817∣257^(2^22*11)+1 := from_checks
@@ -527,8 +485,6 @@ private theorem row18 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row19 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^23∣e) (mult : 3∣e) : 2^(23+1)∣e := by
   have hit : 2868903937∣257^(2^23*3)+1 := from_checks
@@ -539,8 +495,6 @@ private theorem row19 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row20 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^23∣e) (mult : 7∣e) : 2^(23+1)∣e := by
   have hit : 19847446529∣257^(2^23*7)+1 := from_checks
@@ -548,8 +502,6 @@ private theorem row20 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row21 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^23∣e) (mult : 25∣e) : 2^(23+1)∣e := by
   have hit : 4194304001∣257^(2^23*25)+1 := from_checks
@@ -557,8 +509,6 @@ private theorem row21 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row22 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^23∣e) (mult : 31∣e) : 2^(23+1)∣e := by
   have hit : 378108116993∣257^(2^23*31)+1 := from_checks
@@ -566,8 +516,6 @@ private theorem row22 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row23 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^24∣e) (mult : 1∣e) : 2^(24+1)∣e := by
   have hit : 2717908993∣257^(2^24*1)+1 := from_checks
@@ -579,8 +527,6 @@ private theorem row23 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
   exact block_layer hit bad (by decide) dy mult
 
 def group2 : Finset (ℕ×ℕ) := {(21,1),(22,5),(22,11),(23,3),(23,7),(23,25),(23,31),(24,1)}
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem group2_sound {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) : ∀tm∈group2,2^tm.1∣e → tm.2∣e → 2^(tm.1+1)∣e := by
   intro tm mem dy mult
@@ -601,8 +547,6 @@ namespace OMA.Weight257High607
 open Finset
 
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row24 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^25∣e) (mult : 3∣e) : 2^(25+1)∣e := by
   have hit : 88785027073∣257^(2^25*3)+1 := from_checks
@@ -613,8 +557,6 @@ private theorem row24 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row25 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^25∣e) (mult : 7∣e) : 2^(25+1)∣e := by
   have hit : 469762049∣257^(2^25*7)+1 := from_checks
@@ -622,8 +564,6 @@ private theorem row25 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row26 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^25∣e) (mult : 13∣e) : 2^(25+1)∣e := by
   have hit : 1706444193793∣257^(2^25*13)+1 := from_checks
@@ -634,8 +574,6 @@ private theorem row26 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row27 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^25∣e) (mult : 17∣e) : 2^(25+1)∣e := by
   have hit : 2281701377∣257^(2^25*17)+1 := from_checks
@@ -643,8 +581,6 @@ private theorem row27 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row28 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^25∣e) (mult : 29∣e) : 2^(25+1)∣e := by
   have hit : 5838471169∣257^(2^25*29)+1 := from_checks
@@ -655,8 +591,6 @@ private theorem row28 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row29 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^26∣e) (mult : 13∣e) : 2^(26+1)∣e := by
   have hit : 3489660929∣257^(2^26*13)+1 := from_checks
@@ -664,8 +598,6 @@ private theorem row29 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row30 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^27∣e) (mult : 5∣e) : 2^(27+1)∣e := by
   have hit : 684510412801∣257^(2^27*5)+1 := from_checks
@@ -676,8 +608,6 @@ private theorem row30 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row31 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^27∣e) (mult : 23∣e) : 2^(27+1)∣e := by
   have hit : 12348030977∣257^(2^27*23)+1 := from_checks
@@ -686,8 +616,6 @@ private theorem row31 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
 def group3 : Finset (ℕ×ℕ) := {(25,3),(25,7),(25,13),(25,17),(25,29),(26,13),(27,5),(27,23)}
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem group3_sound {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) : ∀tm∈group3,2^tm.1∣e → tm.2∣e → 2^(tm.1+1)∣e := by
   intro tm mem dy mult
@@ -708,8 +636,6 @@ namespace OMA.Weight257High607
 open Finset
 
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row32 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^29∣e) (mult : 3∣e) : 2^(29+1)∣e := by
   have hit : 3221225473∣257^(2^29*3)+1 := from_checks
@@ -720,8 +646,6 @@ private theorem row32 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row33 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^29∣e) (mult : 29∣e) : 2^(29+1)∣e := by
   have hit : 1556925644801∣257^(2^29*29)+1 := from_checks
@@ -729,8 +653,6 @@ private theorem row33 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row34 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^29∣e) (mult : 31∣e) : 2^(29+1)∣e := by
   have hit : 99857989633∣257^(2^29*31)+1 := from_checks
@@ -741,8 +663,6 @@ private theorem row34 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row35 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^30∣e) (mult : 3∣e) : 2^(30+1)∣e := by
   have hit : 7344394076161∣257^(2^30*3)+1 := from_checks
@@ -753,8 +673,6 @@ private theorem row35 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row36 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^30∣e) (mult : 7∣e) : 2^(30+1)∣e := by
   have hit : 75161927681∣257^(2^30*7)+1 := from_checks
@@ -762,8 +680,6 @@ private theorem row36 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row37 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^30∣e) (mult : 13∣e) : 2^(30+1)∣e := by
   have hit : 83751862273∣257^(2^30*13)+1 := from_checks
@@ -774,8 +690,6 @@ private theorem row37 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row38 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^31∣e) (mult : 7∣e) : 2^(31+1)∣e := by
   have hit : 56311316217857∣257^(2^31*7)+1 := from_checks
@@ -783,8 +697,6 @@ private theorem row38 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row39 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^31∣e) (mult : 13∣e) : 2^(31+1)∣e := by
   have hit : 15968688406529∣257^(2^31*13)+1 := from_checks
@@ -793,8 +705,6 @@ private theorem row39 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
 def group4 : Finset (ℕ×ℕ) := {(29,3),(29,29),(29,31),(30,3),(30,7),(30,13),(31,7),(31,13)}
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem group4_sound {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) : ∀tm∈group4,2^tm.1∣e → tm.2∣e → 2^(tm.1+1)∣e := by
   intro tm mem dy mult
@@ -815,8 +725,6 @@ namespace OMA.Weight257High607
 open Finset
 
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row40 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^31∣e) (mult : 23∣e) : 2^(31+1)∣e := by
   have hit : 8594229559297∣257^(2^31*23)+1 := from_checks
@@ -827,8 +735,6 @@ private theorem row40 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row41 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^32∣e) (mult : 5∣e) : 2^(32+1)∣e := by
   have hit : 1460288880641∣257^(2^32*5)+1 := from_checks
@@ -836,8 +742,6 @@ private theorem row41 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row42 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^32∣e) (mult : 9∣e) : 2^(32+1)∣e := by
   have hit : 77309411329∣257^(2^32*9)+1 := from_checks
@@ -848,8 +752,6 @@ private theorem row42 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row43 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^32∣e) (mult : 11∣e) : 2^(32+1)∣e := by
   have hit : 276381145497601∣257^(2^32*11)+1 := from_checks
@@ -860,8 +762,6 @@ private theorem row43 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row44 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^32∣e) (mult : 31∣e) : 2^(32+1)∣e := by
   have hit : 99591701659649∣257^(2^32*31)+1 := from_checks
@@ -869,8 +769,6 @@ private theorem row44 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row45 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^33∣e) (mult : 9∣e) : 2^(33+1)∣e := by
   have hit : 2783138807809∣257^(2^33*9)+1 := from_checks
@@ -881,8 +779,6 @@ private theorem row45 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row46 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^33∣e) (mult : 11∣e) : 2^(33+1)∣e := by
   have hit : 81638738362369∣257^(2^33*11)+1 := from_checks
@@ -893,8 +789,6 @@ private theorem row46 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row47 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^33∣e) (mult : 25∣e) : 2^(33+1)∣e := by
   have hit : 12025908428801∣257^(2^33*25)+1 := from_checks
@@ -903,8 +797,6 @@ private theorem row47 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
 def group5 : Finset (ℕ×ℕ) := {(31,23),(32,5),(32,9),(32,11),(32,31),(33,9),(33,11),(33,25)}
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem group5_sound {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) : ∀tm∈group5,2^tm.1∣e → tm.2∣e → 2^(tm.1+1)∣e := by
   intro tm mem dy mult
@@ -925,8 +817,6 @@ namespace OMA.Weight257High607
 open Finset
 
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row48 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^34∣e) (mult : 3∣e) : 2^(34+1)∣e := by
   have hit : 206158430209∣257^(2^34*3)+1 := from_checks
@@ -937,8 +827,6 @@ private theorem row48 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row49 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^35∣e) (mult : 11∣e) : 2^(35+1)∣e := by
   have hit : 298586126417921∣257^(2^35*11)+1 := from_checks
@@ -946,8 +834,6 @@ private theorem row49 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row50 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^36∣e) (mult : 1∣e) : 2^(36+1)∣e := by
   have hit : 762236435955713∣257^(2^36*1)+1 := from_checks
@@ -955,8 +841,6 @@ private theorem row50 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row51 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^43∣e) (mult : 1∣e) : 2^(43+1)∣e := by
   have hit : 474989023199233∣257^(2^43*1)+1 := from_checks
@@ -967,8 +851,6 @@ private theorem row51 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row52 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^45∣e) (mult : 1∣e) : 2^(45+1)∣e := by
   have hit : 342625415401046017∣257^(2^45*1)+1 := from_checks
@@ -979,8 +861,6 @@ private theorem row52 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row53 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^48∣e) (mult : 1∣e) : 2^(48+1)∣e := by
   have hit : 31525197391593473∣257^(2^48*1)+1 := from_checks
@@ -988,8 +868,6 @@ private theorem row53 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row54 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^52∣e) (mult : 1∣e) : 2^(52+1)∣e := by
   have hit : 164552523184863182849∣257^(2^52*1)+1 := from_checks
@@ -997,8 +875,6 @@ private theorem row54 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row55 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^91∣e) (mult : 1∣e) : 2^(91+1)∣e := by
   have hit : 133697524242821069689105416193∣257^(2^91*1)+1 := from_checks
@@ -1010,8 +886,6 @@ private theorem row55 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
   exact block_layer hit bad (by decide) dy mult
 
 def group6 : Finset (ℕ×ℕ) := {(34,3),(35,11),(36,1),(43,1),(45,1),(48,1),(52,1),(91,1)}
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem group6_sound {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) : ∀tm∈group6,2^tm.1∣e → tm.2∣e → 2^(tm.1+1)∣e := by
   intro tm mem dy mult
@@ -1033,8 +907,6 @@ open Finset
 
 
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row56 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^93∣e) (mult : 1∣e) : 2^(93+1)∣e := by
   have hit : 4892339035255822846401338933249∣257^(2^93*1)+1 := from_checks
@@ -1042,8 +914,6 @@ private theorem row56 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row57 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^110∣e) (mult : 1∣e) : 2^(110+1)∣e := by
   have hit : 3956530206203538652940238202865713153∣257^(2^110*1)+1 := from_checks
@@ -1054,8 +924,6 @@ private theorem row57 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row58 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^118∣e) (mult : 1∣e) : 2^(118+1)∣e := by
   have hit : 1917411383919741146663741684454397050881∣257^(2^118*1)+1 := from_checks
@@ -1063,8 +931,6 @@ private theorem row58 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row59 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^161∣e) (mult : 1∣e) : 2^(161+1)∣e := by
   have hit : 52614058943912505055332653977786188707613571547137∣257^(2^161*1)+1 := from_checks
@@ -1075,8 +941,6 @@ private theorem row59 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row60 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^194∣e) (mult : 1∣e) : 2^(194+1)∣e := by
   have hit : 17324800789667238908186778808053159308442501026720735255592961∣257^(2^194*1)+1 := from_checks
@@ -1087,8 +951,6 @@ private theorem row60 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row61 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^205∣e) (mult : 1∣e) : 2^(205+1)∣e := by
   have hit : 8124678751773454833140160338876918118352258336565800575283757057∣257^(2^205*1)+1 := from_checks
@@ -1096,8 +958,6 @@ private theorem row61 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide +kernel) (by decide) (by decide +kernel)
   exact block_layer hit (no_bad_divisor ok wr eq (by decide +kernel) (by decide)) (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row62 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^250∣e) (mult : 1∣e) : 2^(250+1)∣e := by
   have hit : 141121608757979113172477137979338387696172793811249437423088930509644126748673∣257^(2^250*1)+1 := from_checks
@@ -1108,8 +968,6 @@ private theorem row62 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
     (by decide) (by decide) (by decide) (by decide)
   exact block_layer hit bad (by decide) dy mult
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row63 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^271∣e) (mult : 1∣e) : 2^(271+1)∣e := by
   have hit : 3961223288054025683671715294382331520575532695254753242552523741733234519051245453313∣257^(2^271*1)+1 := from_checks
@@ -1121,8 +979,6 @@ private theorem row63 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
   exact block_layer hit bad (Nat.coprime_one_right _) dy mult
 
 def group7 : Finset (ℕ×ℕ) := {(93,1),(110,1),(118,1),(161,1),(194,1),(205,1),(250,1),(271,1)}
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem group7_sound {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) : ∀tm∈group7,2^tm.1∣e → tm.2∣e → 2^(tm.1+1)∣e := by
   intro tm mem dy mult
@@ -1145,8 +1001,6 @@ open Finset
 
 
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem row64 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) (dy : 2^273∣e) (mult : 1∣e) : 2^(273+1)∣e := by
   have hit : 364250417292324200797399107529409794995451282322276160234714826826044553475976593409∣257^(2^273*1)+1 := from_checks
@@ -1158,8 +1012,6 @@ private theorem row64 {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissib
   exact block_layer hit bad (Nat.coprime_one_right _) dy mult
 
 def group8 : Finset (ℕ×ℕ) := {(273,1)}
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem group8_sound {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) : ∀tm∈group8,2^tm.1∣e → tm.2∣e → 2^(tm.1+1)∣e := by
   intro tm mem dy mult
@@ -1173,11 +1025,7 @@ end OMA.Weight257High607
 namespace OMA.Weight257High607
 open Finset
 def listed : Finset (ℕ×ℕ) := {(10,59),(10,71),(10,73),(10,79),(10,97),(11,1),(12,1),(13,1),(14,1),(15,1),(16,1),(17,1),(18,1),(19,13),(19,25),(20,1),(21,1),(22,5),(22,11),(23,3),(23,7),(23,25),(23,31),(24,1),(25,3),(25,7),(25,13),(25,17),(25,29),(26,13),(27,5),(27,23),(29,3),(29,29),(29,31),(30,3),(30,7),(30,13),(31,7),(31,13),(31,23),(32,5),(32,9),(32,11),(32,31),(33,9),(33,11),(33,25),(34,3),(35,11),(36,1),(43,1),(45,1),(48,1),(52,1),(91,1),(93,1),(110,1),(118,1),(161,1),(194,1),(205,1),(250,1),(271,1),(273,1),(28,1),(42,1)}
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 private theorem partition : listed ⊆ group0 ∪ group1 ∪ group2 ∪ group3 ∪ group4 ∪ group5 ∪ group6 ∪ group7 ∪ group8 ∪ {(28,1),(42,1)} := by decide +kernel
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem listed_layers {j e : ℕ} {V : Finset ℕ} {w : ℕ×ℕ} (ok : Admissible V)
     (wr : w∈records) (eq : Companion j e V w) : ∀tm∈listed,2^tm.1∣e → tm.2∣e → 2^(tm.1+1)∣e := by
   intro tm mem dy mult
@@ -1461,8 +1309,6 @@ theorem pure_companion_prime {j e t u : ℕ} {V : Finset ℕ} {w : ℕ×ℕ}
 
 end OMA.Weight257Moment607
 
-set_option maxRecDepth 16384 in
-set_option maxHeartbeats 1800000 in
 theorem OMA.solution : OMA.R_Erdos1052_erdos_1052_R1_H2_R1_H1_R1_H2_R1_H4_R2_H1_R1_H1_R1_H2_R2_H3_R1_H4_R1.H2 := by
   intro j e V w ok wr eq
   constructor
