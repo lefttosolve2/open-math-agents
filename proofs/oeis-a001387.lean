@@ -13,548 +13,254 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.IntervalCases
 
-/-!
-# Binary look-and-say digit-ratio limit
+namespace B
+open OMA.S_oeis_a001387 Filter Topology
 
-Known result of Nathaniel Johnston (2010), with the radical correction by
-Kevin J. Gomez (2017) recorded in OEIS A001387. The ten-block description
-is from Johnston's post; the Lean verification and convergence proofs
-are independently written here. Statement formalization: @Dugongue,
-PR38249. Full source credits are supplied in the PR description.
--/
+def atm : Fin 10 → List Bool
+  | 0 => [true] | 1 => [true, true] | 2 => [true, false] | 3 => [true, true, false]
+  | 4 => [true, true, true, false] | 5 => [true, true, true, true, false] | 6 => [true, false, false]
+  | 7 => [true, true, false, false] | 8 => [true, true, true, false, false] | 9 => [true, true, true, true, false, false]
+def rl : Fin 10 → List (Fin 10)
+  | 0 => [1] | 1 => [2, 0] | 2 => [4] | 3 => [2, 3] | 4 => [5]
+  | 5 => [6, 3] | 6 => [8] | 7 => [2, 7] | 8 => [9] | 9 => [6, 7]
+def dec (l : List (Fin 10)) := l.flatMap atm
+def ev (l : List (Fin 10)) := l.flatMap rl
+def sq (n : ℕ) := ev^[n] [0]
 
+inductive G : List (Fin 10) → Prop
+  | t0 : G [0]
+  | t1 : G [1]
+  | cons {a l} : 2 ≤ a.val → G l → G (a :: l)
 
-namespace BinaryBlocks
-open OMA.S_oeis_a001387
-
-def atom : Fin 10 → List Bool :=
-  ![[true], [true,true], [true,false], [true,true,false],
-    [true,true,true,false], [true,true,true,true,false],
-    [true,false,false], [true,true,false,false],
-    [true,true,true,false,false], [true,true,true,true,false,false]]
-
-def rule : Fin 10 → List (Fin 10) :=
-  ![[1], [2,0], [4], [2,3], [5], [6,3], [8], [2,7], [9], [6,7]]
-
-def decode (l : List (Fin 10)) : List Bool := l.flatMap atom
-
-def evolve (l : List (Fin 10)) : List (Fin 10) := l.flatMap rule
-
-def atomSeq (n : ℕ) : List (Fin 10) := evolve^[n] [0]
-
-inductive Good : List (Fin 10) → Prop
-  | tail0 : Good [0]
-  | tail1 : Good [1]
-  | cons {a : Fin 10} {l : List (Fin 10)} : 2 ≤ a.val → Good l → Good (a::l)
-
-def atom_starts (a : Fin 10) : ∃ l, atom a = true::l := by
-  fin_cases a <;> simp [atom]
-
-def decode_starts {l : List (Fin 10)} (hl : Good l) :
-    ∃ r, decode l = true::r := by
+lemma dec_st {l} (hl : G l) : ∃ r, dec l = true :: r := by
   cases hl with
-  | tail0 => exact ⟨[],rfl⟩
-  | tail1 => exact ⟨[true],rfl⟩
-  | @cons a l ha hl =>
-    obtain ⟨r,hr⟩ := atom_starts a
-    exact ⟨r++decode l,by simp [decode,hr]⟩
+  | t0 => exact ⟨[], rfl⟩
+  | t1 => exact ⟨[true], rfl⟩
+  | @cons a l _ _ =>
+    obtain ⟨r, hr⟩ : ∃ r, atm a = true :: r := by fin_cases a <;> simp [atm]
+    exact ⟨r ++ dec l, by simp [dec, hr]⟩
 
-def runs_starts {w : List Bool} (hw : ∃ r, w = true::r) :
-    ∃ k r, runs w = (k,true)::r := by
-  obtain ⟨l,rfl⟩ := hw
-  cases he : runs l with
-  | nil => simp [runs,he]
-  | cons p r =>
-    obtain ⟨k,b⟩ := p
-    cases b <;> simp [runs,he]
+lemma runs_st {w} (hw : ∃ r, w = true :: r) : ∃ k r, runs w = (k, true) :: r := by
+  obtain ⟨l, rfl⟩ := hw
+  cases he : runs l with | nil => simp [runs, he] | cons p r => obtain ⟨k, b⟩ := p; cases b <;> simp [runs, he]
 
-def runs_append_atom {a : Fin 10} (ha : 2 ≤ a.val) {w : List Bool}
-    (hw : ∃ r, w = true::r) :
-    runs (atom a++w) = runs (atom a)++runs w := by
-  obtain ⟨k,r,hr⟩ := runs_starts hw
-  fin_cases a <;> simp_all [atom,runs]
+lemma st_app {a : Fin 10} (ha : 2 ≤ a.val) {w} (hw : ∃ r, w = true :: r) : step (atm a ++ w) = step (atm a) ++ step w := by
+  have hr : runs (atm a ++ w) = runs (atm a) ++ runs w := by obtain ⟨k, r, hr⟩ := runs_st hw; fin_cases a <;> simp_all [atm, runs]
+  simp only [step, hr, List.flatMap_append]
 
-def step_append_atom {a : Fin 10} (ha : 2 ≤ a.val) {w : List Bool}
-    (hw : ∃ r, w = true::r) :
-    step (atom a++w) = step (atom a)++step w := by
-  simp only [step,runs_append_atom ha hw,List.flatMap_append]
+lemma at_ev (a : Fin 10) : step (atm a) = dec (rl a) := by fin_cases a <;> decide
 
-def atom_evolves (a : Fin 10) : step (atom a) = decode (rule a) := by
-  fin_cases a <;> decide
+lemma g_app {xs l} (hx : ∀ a ∈ xs, 2 ≤ a.val) (hl : G l) : G (xs ++ l) := by
+  induction xs with | nil => exact hl | cons a xs ih => exact .cons (hx a (by simp)) (ih fun b hb => hx b (by simp [hb]))
 
-def good_append {xs l : List (Fin 10)} (hx : ∀ a ∈ xs, 2 ≤ a.val) (hl : Good l) :
-    Good (xs++l) := by
-  induction xs with
-  | nil => exact hl
-  | cons a xs ih =>
-    apply Good.cons (hx a (by simp))
-    exact ih (fun b hb => hx b (by simp [hb]))
-
-def rule_body {a : Fin 10} (ha : 2 ≤ a.val) : ∀ b ∈ rule a, 2 ≤ b.val := by
-  fin_cases a <;> simp_all [rule]
-
-def good_evolve {l : List (Fin 10)} (hl : Good l) : Good (evolve l) := by
+lemma g_ev {l} (hl : G l) : G (ev l) := by
   induction hl with
-  | tail0 => exact Good.tail1
-  | tail1 => exact Good.cons (by decide) Good.tail0
-  | @cons a l ha hl ih =>
-    exact good_append (rule_body ha) ih
+  | t0 => exact .t1
+  | t1 => exact .cons (by decide) .t0
+  | @cons a l ha _ ih => exact g_app (by fin_cases a <;> simp_all [rl]) ih
 
-def decode_evolve {l : List (Fin 10)} (hl : Good l) :
-    step (decode l) = decode (evolve l) := by
+lemma dec_ev {l} (hl : G l) : step (dec l) = dec (ev l) := by
   induction hl with
-  | tail0 => exact atom_evolves 0
-  | tail1 => exact atom_evolves 1
+  | t0 => exact at_ev 0
+  | t1 => exact at_ev 1
   | @cons a l ha hl ih =>
-    change step (atom a++decode l) = decode (rule a++evolve l)
-    rw [step_append_atom ha (decode_starts hl),atom_evolves,ih]
-    simp [decode]
+    change step (atm a ++ dec l) = dec (rl a ++ ev l)
+    rw [st_app ha (dec_st hl), at_ev, ih]; simp [dec]
 
-def atomSeq_succ (n : ℕ) : atomSeq (n+1)=evolve (atomSeq n) := by
-  simp only [atomSeq,Function.iterate_succ_apply']
+lemma sq_g n : G (sq n) := by
+  induction n with | zero => exact .t0 | succ n ih => simpa only [sq, Function.iterate_succ_apply'] using g_ev ih
 
-def atomSeq_good (n : ℕ) : Good (atomSeq n) := by
-  induction n with
-  | zero => exact Good.tail0
-  | succ n ih =>
-    rw [atomSeq_succ]
-    exact good_evolve ih
-
-def decoded_term (n : ℕ) : decode (atomSeq n) = term n := by
+lemma dec_tm n : dec (sq n) = term n := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [atomSeq_succ,← decode_evolve (atomSeq_good n)]
-    simpa only [OMA.S_oeis_a001387.term,Function.iterate_succ_apply'] using congrArg step ih
+    rw [show sq (n + 1) = ev (sq n) by simp only [sq, Function.iterate_succ_apply'], ← dec_ev (sq_g n)]
+    simpa only [term, Function.iterate_succ_apply'] using congrArg step ih
 
-end BinaryBlocks
+def ms (w : Fin 10 → ℤ) (l : List (Fin 10)) : ℤ := (l.map w).sum
+def pl (w : Fin 10 → ℤ) (a : Fin 10) : ℤ := ms w (rl a)
+def mr (n : ℕ) (w : Fin 10 → ℤ) : ℤ := ms w (sq n)
+def w1 (a : Fin 10) : ℤ := (atm a).count true
+def w0 (a : Fin 10) : ℤ := (atm a).count false
+def o1 n := mr n w1
+def z0 n := mr n w0
 
+lemma ms_add (w z : Fin 10 → ℤ) l : ms (fun a => w a + z a) l = ms w l + ms z l := by
+  induction l with | nil => simp [ms] | cons a l ih => simp only [ms, List.map_cons, List.sum_cons] at ih ⊢; omega
 
-namespace BinaryBlocks
-
-def mass (w : Fin 10 → ℤ) (l : List (Fin 10)) : ℤ := (l.map w).sum
-
-def pull (w : Fin 10 → ℤ) (a : Fin 10) : ℤ := mass w (rule a)
-
-def measure (n : ℕ) (w : Fin 10 → ℤ) : ℤ := mass w (atomSeq n)
-
-def oneWeight (a : Fin 10) : ℤ := (atom a).count true
-
-def zeroWeight (a : Fin 10) : ℤ := (atom a).count false
-
-def ones (n : ℕ) : ℤ := measure n oneWeight
-
-def zeros (n : ℕ) : ℤ := measure n zeroWeight
-
-def mass_append (w : Fin 10 → ℤ) (l r : List (Fin 10)) :
-    mass w (l++r) = mass w l+mass w r := by simp [mass]
-
-def mass_add (w z : Fin 10 → ℤ) (l : List (Fin 10)) :
-    mass (fun a => w a+z a) l = mass w l+mass z l := by
-  induction l with
-  | nil => simp [mass]
-  | cons a l ih => simp only [mass,List.map_cons,List.sum_cons] at ih ⊢; omega
-
-def measure_add (w z : Fin 10 → ℤ) (n : ℕ) :
-    measure n (fun a => w a+z a) = measure n w+measure n z := mass_add _ _ _
-
-def mass_evolve (w : Fin 10 → ℤ) (l : List (Fin 10)) :
-    mass w (evolve l) = mass (pull w) l := by
+lemma ms_ev (w : Fin 10 → ℤ) l : ms w (ev l) = ms (pl w) l := by
   induction l with
   | nil => rfl
   | cons a l ih =>
-    simp only [evolve,List.flatMap_cons,mass_append] at ih ⊢
-    simpa only [mass,List.map_cons,List.sum_cons,pull] using congrArg (mass w (rule a)+·) ih
+    simp only [ev, List.flatMap_cons, ms, List.map_append, List.sum_append] at ih ⊢
+    simpa only [List.map_cons, List.sum_cons, pl, ms] using congrArg (ms w (rl a) + ·) ih
 
-def measure_succ (n : ℕ) (w : Fin 10 → ℤ) :
-    measure (n+1) w = measure n (pull w) := by
-  simp only [measure,atomSeq,Function.iterate_succ_apply',mass_evolve]
+lemma mr_succ n w : mr (n + 1) w = mr n (pl w) := by simp only [mr, sq, Function.iterate_succ_apply', ms_ev]
 
-def measure_pull_iter (w : Fin 10 → ℤ) (k n : ℕ) :
-    measure n (pull^[k] w) = measure (n+k) w := by
-  induction k generalizing n with
-  | zero => simp
-  | succ k ih =>
-    rw [Function.iterate_succ_apply',← measure_succ,ih]
-    congr 1
-    omega
+lemma mr_pl w k n : mr n (pl^[k] w) = mr (n + k) w := by
+  induction k generalizing n with | zero => simp | succ k ih => rw [Function.iterate_succ_apply', ← mr_succ, ih]; congr 1; omega
 
-def one_weight_rec : ∀ a : Fin 10,
-    pull^[6] oneWeight a+pull oneWeight a=pull^[5] oneWeight a+pull^[4] oneWeight a := by
-  decide
+lemma mr_rec (w : Fin 10 → ℤ) (hw : ∀ a, pl^[6] w a + pl w a = pl^[5] w a + pl^[4] w a) n :
+    mr (n + 6) w + mr (n + 1) w = mr (n + 5) w + mr (n + 4) w := by
+  have h := congrArg (mr n) (funext hw)
+  simp only [mr, ms_add] at h
+  change mr n (pl^[6] w) + mr n (pl w) = mr n (pl^[5] w) + mr n (pl^[4] w) at h
+  rwa [mr_pl w 6 n, ← mr_succ, mr_pl w 5 n, mr_pl w 4 n] at h
 
-def zero_weight_rec : ∀ a : Fin 10,
-    pull^[6] zeroWeight a+pull zeroWeight a=pull^[5] zeroWeight a+pull^[4] zeroWeight a := by
-  decide
-
-def measure_rec (w : Fin 10 → ℤ)
-    (hw : ∀ a, pull^[6] w a+pull w a=pull^[5] w a+pull^[4] w a) (n : ℕ) :
-    measure (n+6) w+measure (n+1) w=measure (n+5) w+measure (n+4) w := by
-  have h := congrArg (fun f => measure n f) (funext hw)
-  simp only [measure_add] at h
-  rw [measure_pull_iter w 6 n,← measure_succ,
-    measure_pull_iter w 5 n,measure_pull_iter w 4 n] at h
-  exact h
-
-def decode_count (b : Bool) (l : List (Fin 10)) :
-    ((decode l).count b : ℤ)=mass (fun a => (atom a).count b) l := by
+lemma tm_cnt (b : Bool) n : ((term n).count b : ℤ) = mr n fun a => (atm a).count b := by
+  rw [← dec_tm n]; unfold mr; generalize sq n = l
   induction l with
   | nil => rfl
   | cons a l ih =>
-    simp only [decode,List.flatMap_cons,List.count_append,Nat.cast_add] at ih ⊢
-    simpa only [mass,List.map_cons,List.sum_cons] using congrArg (((atom a).count b : ℤ)+·) ih
+    simp only [dec, List.flatMap_cons, List.count_append, Nat.cast_add] at ih ⊢
+    simpa only [ms, List.map_cons, List.sum_cons] using congrArg (((atm a).count b : ℤ) + ·) ih
 
-def term_count (b : Bool) (n : ℕ) :
-    ((OMA.S_oeis_a001387.term n).count b : ℤ)=measure n (fun a => (atom a).count b) := by
-  rw [← decoded_term n]
-  exact decode_count b _
+def cw3 : ℕ → ℤ × ℤ × ℤ | 0 => (1, 1, 1) | n + 1 => let (a, b, c) := cw3 n; (b, c, c + a)
+def cw (n : ℕ) : ℤ := (cw3 n).1
+def f1 (n : ℕ) : ℤ := 16 * cw (n + 2) - 8 * cw (n + 1) + 2 * cw n + 3 - (-1) ^ n
+def f0 (n : ℕ) : ℤ := cw (n + 1) + cw n - 1
 
-def cows : ℕ → ℤ
-  | 0 => 1
-  | 1 => 1
-  | 2 => 1
-  | n+3 => cows (n+2)+cows n
-
-def cows_rec (n : ℕ) : cows (n+3)=cows (n+2)+cows n := by rfl
-
-def oneFormula (n : ℕ) : ℤ :=
-  16*cows (n+2)-8*cows (n+1)+2*cows n+3-(-1)^n
-
-def zeroFormula (n : ℕ) : ℤ := cows (n+1)+cows n-1
-
-def oneFormula_rec (n : ℕ) :
-    oneFormula (n+5)+oneFormula n=oneFormula (n+4)+oneFormula (n+3) := by
-  simp [oneFormula,cows,Nat.add_assoc,pow_add] <;> ring
-
-def zeroFormula_rec (n : ℕ) :
-    zeroFormula (n+5)+zeroFormula n=zeroFormula (n+4)+zeroFormula (n+3) := by
-  simp [zeroFormula,cows,Nat.add_assoc] <;> ring
-
-def recurrence_unique5 (f g : ℕ → ℤ)
-    (hf : ∀ n, f (n+5)+f n=f (n+4)+f (n+3))
-    (hg : ∀ n, g (n+5)+g n=g (n+4)+g (n+3))
-    (hsmall : ∀ n, n < 5 → f n=g n) (n : ℕ) : f n=g n := by
+lemma rec5 (f g : ℕ → ℤ) (hf : ∀ n, f (n + 5) + f n = f (n + 4) + f (n + 3))
+    (hg : ∀ n, g (n + 5) + g n = g (n + 4) + g (n + 3)) (hs : ∀ n < 5, f n = g n) n : f n = g n := by
   induction n using Nat.strong_induction_on with
   | h n ih =>
-    by_cases hn : n < 5
-    · exact hsmall n hn
-    · let k := n-5
-      have hk : n=k+5 := by dsimp [k]; omega
-      have h0 := ih k (by dsimp [k]; omega)
-      have h3 := ih (k+3) (by dsimp [k]; omega)
-      have h4 := ih (k+4) (by dsimp [k]; omega)
-      have hF := hf k
-      have hG := hg k
-      rw [hk]
-      omega
+    by_cases hn : n < 5; · exact hs n hn
+    have h0 := ih (n - 5) (by omega); have h3 := ih (n - 5 + 3) (by omega); have h4 := ih (n - 5 + 4) (by omega)
+    have := hf (n - 5); have := hg (n - 5); rw [show n = n - 5 + 5 by omega]; omega
 
-def ones_formula (n : ℕ) : 6*ones (n+2)=oneFormula n := by
-  apply recurrence_unique5 (fun n => 6*ones (n+2)) oneFormula
-  · intro k
-    simpa only [ones,Nat.add_assoc,mul_add] using
-      congrArg (fun z : ℤ => 6*z) (measure_rec oneWeight one_weight_rec (k+1))
-  · exact oneFormula_rec
-  · intro k hk
-    interval_cases k <;> decide
+lemma o1_eq n : 6 * o1 (n + 2) = f1 n := by
+  have hcw k : cw (k + 5) + cw k = cw (k + 4) + cw (k + 3) := by
+    change cw (k + 4) + cw (k + 2) + cw k = cw (k + 4) + (cw (k + 2) + cw k); ring
+  exact rec5 (fun k => 6 * o1 (k + 2)) f1
+    (fun k => by
+      have h := mr_rec w1 (by decide +kernel) (k + 1)
+      simp only [o1]
+      rw [show k + 5 + 2 = k + 1 + 6 by omega, show k + 4 + 2 = k + 1 + 5 by omega,
+        show k + 3 + 2 = k + 1 + 4 by omega, show k + 2 = k + 1 + 1 by omega]; linarith)
+    (fun k => by
+      unfold f1
+      have hp : (-1 : ℤ) ^ (k + 5) + (-1) ^ k = (-1) ^ (k + 4) + (-1) ^ (k + 3) := by rw [pow_add, pow_add, pow_add]; ring
+      have h2 := hcw (k + 2); have h1 := hcw (k + 1); have h0 := hcw k
+      rw [show k + 5 + 2 = k + 2 + 5 by omega, show k + 4 + 2 = k + 2 + 4 by omega, show k + 3 + 2 = k + 2 + 3 by omega,
+        show k + 5 + 1 = k + 1 + 5 by omega, show k + 4 + 1 = k + 1 + 4 by omega, show k + 3 + 1 = k + 1 + 3 by omega]
+      linarith)
+    (fun k hk => by interval_cases k <;> decide +kernel) n
 
-def zeros_formula (n : ℕ) : zeros (n+2)=zeroFormula n := by
-  apply recurrence_unique5 (fun n => zeros (n+2)) zeroFormula
-  · intro k
-    have h := measure_rec zeroWeight zero_weight_rec (k+1)
-    simpa only [zeros,Nat.add_assoc] using h
-  · exact zeroFormula_rec
-  · intro k hk
-    interval_cases k <;> decide
+lemma z0_eq n : z0 (n + 2) = f0 n := by
+  have hcw k : cw (k + 5) + cw k = cw (k + 4) + cw (k + 3) := by
+    change cw (k + 4) + cw (k + 2) + cw k = cw (k + 4) + (cw (k + 2) + cw k); ring
+  exact rec5 (fun k => z0 (k + 2)) f0
+    (fun k => by
+      have h := mr_rec w0 (by decide +kernel) (k + 1)
+      simp only [z0]
+      rw [show k + 5 + 2 = k + 1 + 6 by omega, show k + 4 + 2 = k + 1 + 5 by omega,
+        show k + 3 + 2 = k + 1 + 4 by omega, show k + 2 = k + 1 + 1 by omega]; linarith)
+    (fun k => by
+      unfold f0; have h1 := hcw (k + 1); have h0 := hcw k
+      rw [show k + 5 + 1 = k + 1 + 5 by omega, show k + 4 + 1 = k + 1 + 4 by omega, show k + 3 + 1 = k + 1 + 3 by omega]
+      linarith)
+    (fun k hk => by interval_cases k <;> decide +kernel) n
 
-end BinaryBlocks
+def dl (v : ℕ → ℝ) n := v (n + 1) - v n
+def en (b : ℝ) (v : ℕ → ℝ) n := b * (dl v n) ^ 2 + b * dl v n * dl v (n + 1) + (dl v (n + 1)) ^ 2
 
+lemma rec_lim {v : ℕ → ℝ} {b : ℝ} (hb : 0 < b) (hb1 : b < 1) (hv : ∀ n, v (n + 3) = (1 - b) * v (n + 2) + b * v n) :
+    Tendsto v atTop (𝓝 ((b * v 0 + b * v 1 + v 2) / (1 + 2 * b))) := by
+  have hdl n : dl v (n + 2) = -b * (dl v n + dl v (n + 1)) := by dsimp [dl]; rw [show n + 2 + 1 = n + 3 by omega, hv n]; ring
+  have heq n : en b v n = b ^ n * en b v 0 := by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have : en b v (n + 1) = b * en b v n := by dsimp only [en]; rw [show n + 1 + 1 = n + 2 by omega, hdl n]; ring
+      rw [this, ih, pow_succ]; ring
+  have hco n : b * v n + b * v (n + 1) + v (n + 2) = b * v 0 + b * v 1 + v 2 := by
+    induction n with | zero => rfl | succ n ih => rw [show n + 1 + 1 = n + 2 by omega, show n + 1 + 2 = n + 3 by omega, hv n]; linarith
+  have he : Tendsto (en b v) atTop (𝓝 0) := by
+    simpa only [mul_zero, zero_mul, ← heq] using (tendsto_pow_atTop_nhds_zero_of_lt_one hb.le hb1).mul_const (en b v 0)
+  have hs : Tendsto (fun n => (dl v n) ^ 2) atTop (𝓝 0) := squeeze_zero (fun _ => sq_nonneg _) (fun n => by
+    have hbd : b / 2 * (dl v n) ^ 2 ≤ en b v n := by
+      dsimp only [en]
+      nlinarith [mul_nonneg (by linarith : 0 ≤ b / 2) (sq_nonneg (dl v n + dl v (n + 1))),
+        mul_nonneg (by linarith : 0 ≤ 1 - b / 2) (sq_nonneg (dl v (n + 1)))]
+    calc (dl v n) ^ 2 = (2 / b) * (b / 2 * (dl v n) ^ 2) := by field_simp <;> ring
+      _ ≤ (2 / b) * en b v n := mul_le_mul_of_nonneg_left hbd (div_pos (by norm_num) hb).le) (by simpa using he.const_mul (2 / b))
+  have hd : Tendsto (dl v) atTop (𝓝 0) := (tendsto_zero_iff_abs_tendsto_zero _).2 <| by
+    simpa only [Function.comp_def, Real.sqrt_sq_eq_abs, Real.sqrt_zero] using (Real.continuous_sqrt.tendsto 0).comp hs
+  have ht := (((tendsto_const_nhds (x := b * v 0 + b * v 1 + v 2)).sub (hd.const_mul (1 + b))).sub (hd.comp (tendsto_add_atTop_nat 1))).div_const (1 + 2 * b)
+  have hid n : (b * v 0 + b * v 1 + v 2 - (1 + b) * dl v n - dl v (n + 1)) / (1 + 2 * b) = v n :=
+    (div_eq_iff (by linarith)).2 (by have := hco n; dsimp [dl]; rw [show n + 1 + 1 = n + 2 by omega]; nlinarith)
+  simpa only [Function.comp_def, zero_mul, mul_zero, sub_zero, hid] using ht
 
-open Filter Topology
+noncomputable def cL (r : ℝ) := ((r ^ 3)⁻¹ + (r ^ 3)⁻¹ / r + 1 / r ^ 2) / (1 + 2 * (r ^ 3)⁻¹)
 
-namespace BinaryLimit
-
-def delta (v : ℕ → ℝ) (n : ℕ) : ℝ := v (n+1)-v n
-
-def energy (b : ℝ) (v : ℕ → ℝ) (n : ℕ) : ℝ :=
-  b*(delta v n)^2 + b*delta v n*delta v (n+1) + (delta v (n+1))^2
-
-def delta_rec {v : ℕ → ℝ} {b : ℝ}
-    (hv : ∀ n, v (n+3) = (1-b)*v (n+2)+b*v n) (n : ℕ) :
-    delta v (n+2) = -b*(delta v n+delta v (n+1)) := by
-  dsimp [delta]
-  rw [show n+2+1=n+3 by omega, hv n]
-  ring
-
-def energy_rec {v : ℕ → ℝ} {b : ℝ}
-    (hv : ∀ n, v (n+3) = (1-b)*v (n+2)+b*v n) (n : ℕ) :
-    energy b v (n+1) = b*energy b v n := by
-  dsimp only [energy]
-  rw [show n+1+1=n+2 by omega, delta_rec hv n]
-  ring
-
-def energy_eq {v : ℕ → ℝ} {b : ℝ}
-    (hv : ∀ n, v (n+3) = (1-b)*v (n+2)+b*v n) (n : ℕ) :
-    energy b v n = b^n*energy b v 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [energy_rec hv, ih, pow_succ]; ring
-
-def energy_bound (v : ℕ → ℝ) {b : ℝ} (hb : 0 < b) (hb1 : b < 1) (n : ℕ) :
-    b/2*(delta v n)^2 ≤ energy b v n := by
-  have hs := sq_nonneg (delta v n+delta v (n+1))
-  have ht := sq_nonneg (delta v (n+1))
-  have h₁ : 0 ≤ b/2*(delta v n+delta v (n+1))^2 := mul_nonneg (by linarith) hs
-  have h₂ : 0 ≤ (1-b/2)*(delta v (n+1))^2 := mul_nonneg (by linarith) ht
-  dsimp only [energy]
-  nlinarith
-
-def conserved {v : ℕ → ℝ} {b : ℝ}
-    (hv : ∀ n, v (n+3) = (1-b)*v (n+2)+b*v n) (n : ℕ) :
-    b*v n+b*v (n+1)+v (n+2)=b*v 0+b*v 1+v 2 := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [show n+1+1=n+2 by omega, show n+1+2=n+3 by omega, hv n]
-    linarith
-
-def recurrence_tendsto {v : ℕ → ℝ} {b : ℝ} (hb : 0 < b) (hb1 : b < 1)
-    (hv : ∀ n, v (n+3) = (1-b)*v (n+2)+b*v n) :
-    Tendsto v atTop (𝓝 ((b*v 0+b*v 1+v 2)/(1+2*b))) := by
-  have he : Tendsto (fun n => energy b v n) atTop (𝓝 0) := by
-    have ht := (tendsto_pow_atTop_nhds_zero_of_lt_one hb.le hb1).mul_const (energy b v 0)
-    simpa only [mul_zero,zero_mul,← energy_eq hv] using ht
-  have hs : Tendsto (fun n => (delta v n)^2) atTop (𝓝 0) := by
-    apply squeeze_zero (fun n => sq_nonneg _) (fun n => ?_)
-      (by simpa using he.const_mul (2/b))
-    calc
-      (delta v n)^2 = (2/b)*(b/2*(delta v n)^2) := by field_simp <;> ring
-      _ ≤ (2/b)*energy b v n := mul_le_mul_of_nonneg_left (energy_bound v hb hb1 n)
-        (le_of_lt (div_pos (by norm_num) hb))
-  have hd : Tendsto (delta v) atTop (𝓝 0) := by
-    rw [tendsto_zero_iff_abs_tendsto_zero]
-    simpa only [Function.comp_def, Real.sqrt_sq_eq_abs, Real.sqrt_zero] using
-      (Real.continuous_sqrt.tendsto 0).comp hs
-  have hd1 : Tendsto (fun n => delta v (n+1)) atTop (𝓝 0) :=
-    hd.comp (tendsto_add_atTop_nat 1)
-  have hz : 1+2*b ≠ 0 := by linarith
-  have ht : Tendsto (fun n => ((b*v 0+b*v 1+v 2)-(1+b)*delta v n-delta v (n+1))/(1+2*b))
-      atTop (𝓝 ((b*v 0+b*v 1+v 2)/(1+2*b))) := by
-    simpa only [mul_zero,sub_zero] using
-      ((tendsto_const_nhds.sub (hd.const_mul (1+b))).sub hd1).div_const (1+2*b)
-  have hident (n : ℕ) :
-      ((b*v 0+b*v 1+v 2)-(1+b)*delta v n-delta v (n+1))/(1+2*b)=v n := by
-    apply (div_eq_iff hz).mpr
-    have h := conserved hv n
-    dsimp [delta]
-    rw [show n+1+1=n+2 by omega]
-    nlinarith
-  simpa only [zero_mul, mul_zero, sub_zero, hident] using ht
-
-
-end BinaryLimit
-
-
-namespace BinaryAsymptotic
-open Filter Topology BinaryBlocks BinaryLimit
-
-noncomputable def cowLimit (r : ℝ) : ℝ :=
-  ((r^3)⁻¹+(r^3)⁻¹/r+1/r^2)/(1+2*(r^3)⁻¹)
-
-def cowLimit_pos {r : ℝ} (hr : 0 < r) : 0 < cowLimit r := by
-  dsimp [cowLimit]
-  positivity
-
-def normalize_rec {u : ℕ → ℝ} {r : ℝ} (hr : 0 < r) (hc : r^3=r^2+1)
-    (hu : ∀ n, u (n+3)=u (n+2)+u n) (n : ℕ) :
-    u (n+3)/r^(n+3)=(1-(r^3)⁻¹)*(u (n+2)/r^(n+2))+(r^3)⁻¹*(u n/r^n) := by
-  have hr0 : r ≠ 0 := ne_of_gt hr
-  have hi : 1-(r^3)⁻¹=r⁻¹ := by
-    field_simp
-    nlinarith [hc]
-  rw [hi,hu n]
-  simp only [pow_add]
-  field_simp <;> ring
-
-def cows_normalized {r : ℝ} (hr : 1 < r) (hc : r^3=r^2+1) :
-    Tendsto (fun n => (cows n : ℝ)/r^n) atTop (𝓝 (cowLimit r)) := by
+lemma ratio {r : ℝ} (hr : 1 < r) (hc : r ^ 3 = r ^ 2 + 1) :
+    Tendsto (fun n => (o1 n : ℝ) / (z0 n : ℝ)) atTop (𝓝 ((8 * r ^ 2 - 4 * r + 1) / (3 * (r + 1)))) := by
   have hr0 : 0 < r := by linarith
-  have hb : 0 < (r^3)⁻¹ := inv_pos.mpr (pow_pos hr0 _)
-  have hblt : (r^3)⁻¹ < 1 := by
-    apply (inv_lt_one₀ (pow_pos hr0 _)).mpr
-    nlinarith [sq_nonneg r]
-  have hrec (n : ℕ) : (cows (n+3) : ℝ)=(cows (n+2) : ℝ)+(cows n : ℝ) := by
-    exact_mod_cast cows_rec n
-  have ht := BinaryLimit.recurrence_tendsto (v:=fun n => (cows n : ℝ)/r^n) hb hblt
-    (normalize_rec (u:=fun n => (cows n : ℝ)) hr0 hc hrec)
-  simpa only [cowLimit,cows,pow_zero,pow_one,div_one,Int.cast_one,mul_one,div_eq_mul_inv,one_mul,inv_one] using ht
+  have hcw : Tendsto (fun n => (cw n : ℝ) / r ^ n) atTop (𝓝 (cL r)) := by
+    have hrec n : (cw (n + 3) : ℝ) / r ^ (n + 3) = (1 - (r ^ 3)⁻¹) * ((cw (n + 2) : ℝ) / r ^ (n + 2)) + (r ^ 3)⁻¹ * ((cw n : ℝ) / r ^ n) := by
+      have hi : 1 - (r ^ 3)⁻¹ = r⁻¹ := by field_simp; nlinarith [hc]
+      have hcr : (cw (n + 3) : ℝ) = (cw (n + 2) : ℝ) + (cw n : ℝ) := by exact_mod_cast (rfl : cw (n + 3) = cw (n + 2) + cw n)
+      rw [hi, hcr]; simp only [pow_add]; field_simp <;> ring
+    have h1 : 1 < r ^ 3 := by nlinarith [sq_nonneg r]
+    have hl := rec_lim (v := fun n => (cw n : ℝ) / r ^ n) (b := (r ^ 3)⁻¹) (inv_pos.2 (pow_pos hr0 3)) ((inv_lt_one₀ (pow_pos hr0 3)).2 h1) hrec
+    convert hl using 2
+    simp only [cL, cw, cw3, pow_zero, pow_one, div_one, Int.cast_one, mul_one]; ring
+  have hsh k : Tendsto (fun n => (cw (n + k) : ℝ) / r ^ n) atTop (𝓝 (r ^ k * cL r)) := by
+    convert ((hcw.comp (tendsto_add_atTop_nat k)).const_mul (r ^ k)) using 1
+    funext n; simp only [Function.comp_apply, pow_add]; field_simp
+  have h0 := hsh 0; have h1 := hsh 1; have h2 := hsh 2
+  simp only [Nat.add_zero, pow_zero, one_mul] at h0; simp only [pow_one] at h1
+  have hinv : Tendsto (fun n : ℕ => 1 / r ^ n) atTop (𝓝 0) := by
+    simpa only [one_div, inv_pow] using tendsto_pow_atTop_nhds_zero_of_lt_one (inv_pos.2 hr0).le ((inv_lt_one₀ hr0).2 hr)
+  have hpar : Tendsto (fun n : ℕ => (3 - (-1 : ℝ) ^ n) / r ^ n) atTop (𝓝 0) := by
+    have hb n : -1 ≤ (-1 : ℝ) ^ n ∧ (-1 : ℝ) ^ n ≤ 1 := abs_le.1 (by simp)
+    exact squeeze_zero (fun n => div_nonneg (by linarith [(hb n).2]) (pow_pos hr0 n).le)
+      (fun n => (div_le_div_of_nonneg_right (by linarith [(hb n).1]) (pow_pos hr0 n).le).trans_eq (mul_one_div 4 (r ^ n)).symm)
+      (by simpa only [mul_zero] using hinv.const_mul 4)
+  have hn : Tendsto (fun n => (o1 (n + 2) : ℝ) / r ^ n) atTop (𝓝 ((16 * (r ^ 2 * cL r) - 8 * (r * cL r) + 2 * cL r) / 6)) := by
+    have ho n : (o1 (n + 2) : ℝ) / r ^ n = (16 * ((cw (n + 2) : ℝ) / r ^ n) - 8 * ((cw (n + 1) : ℝ) / r ^ n) + 2 * ((cw n : ℝ) / r ^ n) + (3 - (-1 : ℝ) ^ n) / r ^ n) / 6 := by
+      have hh : 6 * (o1 (n + 2) : ℝ) = 16 * (cw (n + 2) : ℝ) - 8 * (cw (n + 1) : ℝ) + 2 * (cw n : ℝ) + 3 - (-1 : ℝ) ^ n := by exact_mod_cast o1_eq n
+      have := congrArg (· / r ^ n) hh; simp only [add_div, sub_div, mul_div_assoc] at this; rw [sub_div]; linarith
+    simp_rw [ho]; simpa only [add_zero] using ((((h2.const_mul 16).sub (h1.const_mul 8)).add (h0.const_mul 2)).add hpar).div_const 6
+  have hz : Tendsto (fun n => (z0 (n + 2) : ℝ) / r ^ n) atTop (𝓝 (r * cL r + cL r)) := by
+    have hz' n : (z0 (n + 2) : ℝ) / r ^ n = (cw (n + 1) : ℝ) / r ^ n + (cw n : ℝ) / r ^ n - 1 / r ^ n := by
+      have hh : (z0 (n + 2) : ℝ) = (cw (n + 1) : ℝ) + (cw n : ℝ) - 1 := by exact_mod_cast z0_eq n
+      rw [hh, sub_div, add_div]
+    simp_rw [hz']; simpa only [sub_zero] using (h1.add h0).sub hinv
+  have hL : 0 < cL r := by dsimp [cL]; positivity
+  have ht := hn.div hz (by positivity : r * cL r + cL r ≠ 0)
+  rw [show ((16 * (r ^ 2 * cL r) - 8 * (r * cL r) + 2 * cL r) / 6) / (r * cL r + cL r) = (8 * r ^ 2 - 4 * r + 1) / (3 * (r + 1)) by field_simp; ring] at ht
+  exact (tendsto_add_atTop_iff_nat 2).1 (ht.congr fun n => div_div_div_cancel_right₀ (pow_ne_zero _ hr0.ne') _ _)
 
-def shifted_cows {r : ℝ} (hr : 1 < r) (hc : r^3=r^2+1) (k : ℕ) :
-    Tendsto (fun n => (cows (n+k) : ℝ)/r^n) atTop (𝓝 (r^k*cowLimit r)) := by
-  have ht := (cows_normalized hr hc).comp (tendsto_add_atTop_nat k)
-  have hr0 : r ≠ 0 := ne_of_gt (by linarith : 0 < r)
-  convert ht.const_mul (r^k) using 1
-  funext n
-  simp only [Function.comp_apply,pow_add]
-  field_simp
+noncomputable def rd : ℝ := (116 + 12 * Real.sqrt 93) ^ ((1 : ℝ) / 3)
+noncomputable def rt : ℝ := (2 + rd + 4 / rd) / 6
 
-def inverse_pow {r : ℝ} (hr : 1 < r) :
-    Tendsto (fun n : ℕ => 1/r^n) atTop (𝓝 0) := by
-  have hr0 : 0 < r := by linarith
-  simpa only [one_div,inv_pow] using
-    tendsto_pow_atTop_nhds_zero_of_lt_one (le_of_lt (inv_pos.mpr hr0))
-      ((inv_lt_one₀ hr0).mpr hr)
+lemma rd_cube : rd ^ 3 = 116 + 12 * Real.sqrt 93 := by
+  simpa only [rd, one_div, Nat.cast_ofNat] using Real.rpow_inv_natCast_pow (x := 116 + 12 * Real.sqrt 93) (n := 3) (by positivity) (by decide)
 
-def parity_scaled {r : ℝ} (hr : 1 < r) :
-    Tendsto (fun n : ℕ => (3-(-1 : ℝ)^n)/r^n) atTop (𝓝 0) := by
-  have hb (n : ℕ) : -1 ≤ (-1 : ℝ)^n ∧ (-1 : ℝ)^n ≤ 1 := by
-    apply abs_le.mp
-    simp only [abs_pow,abs_neg,abs_one,one_pow,le_refl]
-  have hr0 : 0 < r := by linarith
-  have hlo (n : ℕ) : 0 ≤ (3-(-1 : ℝ)^n)/r^n :=
-    div_nonneg (by have := hb n; linarith) (pow_pos hr0 n).le
-  have hhi (n : ℕ) : (3-(-1 : ℝ)^n)/r^n ≤ 4/r^n :=
-    div_le_div_of_nonneg_right (by have := hb n; linarith) (pow_pos hr0 n).le
-  apply squeeze_zero hlo hhi
-  simpa only [div_eq_mul_inv,one_mul,mul_zero] using (inverse_pow hr).const_mul 4
+lemma rt_cube : rt ^ 3 = rt ^ 2 + 1 := by
+  have ha := rd_cube; have hs : Real.sqrt 93 ^ 2 = 93 := Real.sq_sqrt (by norm_num)
+  have hp : rd ^ 6 - 232 * rd ^ 3 + 64 = 0 := by linear_combination (rd ^ 3 - 116 + 12 * Real.sqrt 93) * ha + 144 * hs
+  have ha0 : rd ≠ 0 := (Real.rpow_pos_of_pos (by positivity) _).ne'
+  dsimp [rt]; field_simp; nlinarith [hp]
 
-def ones_scaled_formula (r : ℝ) (n : ℕ) :
-    (ones (n+2) : ℝ)/r^n=
-      (16*((cows (n+2) : ℝ)/r^n)-8*((cows (n+1) : ℝ)/r^n)+
-        2*((cows n : ℝ)/r^n)+(3-(-1 : ℝ)^n)/r^n)/6 := by
-  have hh := ones_formula n
-  dsimp only [oneFormula] at hh
-  have hh' : 6*(ones (n+2) : ℝ)=16*(cows (n+2) : ℝ)-8*(cows (n+1) : ℝ)+
-      2*(cows n : ℝ)+3-(-1 : ℝ)^n := by exact_mod_cast hh
-  have ht := congrArg (fun x : ℝ => x/r^n) hh'
-  simp only [add_div,sub_div,mul_div_assoc] at ht
-  rw [sub_div]
-  linarith
+lemma main_lim : Tendsto (fun n => ((term n).count true : ℝ) / ((term n).count false : ℝ)) atTop (𝓝 limitValue) := by
+  have hrt : 1 < rt := by by_contra h; nlinarith [rt_cube, mul_le_mul_of_nonneg_right (le_of_not_gt h) (sq_nonneg rt)]
+  have hval : (8 * rt ^ 2 - 4 * rt + 1) / (3 * (rt + 1)) = limitValue := by
+    have ha := rd_cube; have hs : Real.sqrt 93 ^ 2 = 93 := Real.sq_sqrt (by norm_num)
+    have hp : 30 * rd ^ 5 * Real.sqrt 93 - 303 * rd ^ 5 + 279 * rd ^ 4 * Real.sqrt 93 - 2697 * rd ^ 4 +
+        432 * rd ^ 3 * Real.sqrt 93 - 4176 * rd ^ 3 + 156 * rd ^ 2 * Real.sqrt 93 + 1668 * rd ^ 2 + 1488 * rd + 2304 = 0 := by
+      linear_combination (30 * rd ^ 2 * Real.sqrt 93 - 303 * rd ^ 2 + 279 * rd * Real.sqrt 93 - 2697 * rd + 432 * Real.sqrt 93 - 4176) * ha +
+        (360 * rd ^ 2 + 3348 * rd + 5184) * hs
+    have ha0 : rd ≠ 0 := (Real.rpow_pos_of_pos (by positivity) _).ne'
+    have hden : 3 * (rt + 1) ≠ 0 := by linarith
+    change _ = ((101 - 10 * Real.sqrt 93) * rd ^ 2 + (139 - 13 * Real.sqrt 93) * rd - 76) / 108
+    rw [div_eq_div_iff hden (by norm_num)]; dsimp [rt]; field_simp; nlinarith [hp]
+  refine (hval ▸ ratio hrt rt_cube).congr fun n => ?_
+  have h1 : ((term n).count true : ℝ) = (o1 n : ℝ) := by exact_mod_cast tm_cnt true n
+  have h0 : ((term n).count false : ℝ) = (z0 n : ℝ) := by exact_mod_cast tm_cnt false n
+  rw [h1, h0]
 
-def zeros_scaled_formula (r : ℝ) (n : ℕ) :
-    (zeros (n+2) : ℝ)/r^n=(cows (n+1) : ℝ)/r^n+(cows n : ℝ)/r^n-1/r^n := by
-  have hh := zeros_formula n
-  dsimp only [zeroFormula] at hh
-  have hh' : (zeros (n+2) : ℝ)=(cows (n+1) : ℝ)+(cows n : ℝ)-1 := by exact_mod_cast hh
-  rw [hh',sub_div,add_div]
+end B
 
-def count_ratio {r : ℝ} (hr : 1 < r) (hc : r^3=r^2+1) :
-    Tendsto (fun n : ℕ => (ones n : ℝ)/(zeros n : ℝ)) atTop
-      (𝓝 ((8*r^2-4*r+1)/(3*(r+1)))) := by
-  have h0 := shifted_cows hr hc 0
-  have h1 := shifted_cows hr hc 1
-  have h2 := shifted_cows hr hc 2
-  simp only [Nat.add_zero,pow_zero,one_mul] at h0
-  simp only [pow_one] at h1
-  have hn : Tendsto (fun n => (ones (n+2) : ℝ)/r^n) atTop
-      (𝓝 ((16*(r^2*cowLimit r)-8*(r*cowLimit r)+2*cowLimit r)/6)) := by
-    simp_rw [ones_scaled_formula]
-    simpa only [add_zero] using
-      (((h2.const_mul 16).sub (h1.const_mul 8)).add (h0.const_mul 2)).add
-        (parity_scaled hr) |>.div_const 6
-  have hz : Tendsto (fun n => (zeros (n+2) : ℝ)/r^n) atTop
-      (𝓝 (r*cowLimit r+cowLimit r)) := by
-    simp_rw [zeros_scaled_formula]
-    simpa only [sub_zero] using (h1.add h0).sub (inverse_pow hr)
-  have hr0 : 0 < r := by linarith
-  have hL : 0 < cowLimit r := cowLimit_pos hr0
-  have hden : r*cowLimit r+cowLimit r ≠ 0 := by positivity
-  have ht := hn.div hz hden
-  have heq : ((16*(r^2*cowLimit r)-8*(r*cowLimit r)+2*cowLimit r)/6)/
-      (r*cowLimit r+cowLimit r)=(8*r^2-4*r+1)/(3*(r+1)) := by
-    field_simp
-    ring
-  rw [heq] at ht
-  have hrn (n : ℕ) : r^n ≠ 0 := pow_ne_zero _ (ne_of_gt (by linarith : 0 < r))
-  change Tendsto (fun n : ℕ => ((ones (n+2) : ℝ)/r^n)/((zeros (n+2) : ℝ)/r^n))
-    atTop (𝓝 ((8*r^2-4*r+1)/(3*(r+1)))) at ht
-  have hquot (n : ℕ) : ((ones (n+2) : ℝ)/r^n)/((zeros (n+2) : ℝ)/r^n)=
-      (ones (n+2) : ℝ)/(zeros (n+2) : ℝ) :=
-    div_div_div_cancel_right₀ (hrn n) _ _
-  simp only [hquot] at ht
-  exact (tendsto_add_atTop_iff_nat 2).mp ht
-
-end BinaryAsymptotic
-
-
-
-namespace BinaryRadical
-
-noncomputable def rad : ℝ := (116+12*Real.sqrt 93)^((1 : ℝ)/3)
-
-noncomputable def rate : ℝ := (2+rad+4/rad)/6
-
-noncomputable def value : ℝ :=
-  ((101-10*Real.sqrt 93)*rad^2+(139-13*Real.sqrt 93)*rad-76)/108
-
-def rad_pos : 0 < rad := by
-  apply Real.rpow_pos_of_pos
-  positivity
-
-def rad_cube : rad^3=116+12*Real.sqrt 93 := by
-  simpa only [rad,one_div,Nat.cast_ofNat] using
-    Real.rpow_inv_natCast_pow (x:=116+12*Real.sqrt 93) (n:=3) (by positivity) (by decide)
-
-def rate_pos : 0 < rate := by
-  dsimp [rate]
-  have := rad_pos
-  positivity
-
-def rate_cube : rate^3=rate^2+1 := by
-  have ha := rad_cube
-  have hs : (Real.sqrt 93)^2=93 := Real.sq_sqrt (by norm_num)
-  have hp : rad^6-232*rad^3+64=0 := by
-    linear_combination (rad^3-116+12*Real.sqrt 93)*ha+144*hs
-  have ha0 : rad ≠ 0 := ne_of_gt rad_pos
-  change ((2+rad+4/rad)/6)^3=((2+rad+4/rad)/6)^2+1
-  field_simp
-  nlinarith [hp]
-
-def rate_gt_one : 1 < rate := by
-  by_contra h
-  have ht : rate ≤ 1 := le_of_not_gt h
-  have hm := mul_le_mul_of_nonneg_right ht (sq_nonneg rate)
-  nlinarith [rate_cube]
-
-def ratio_value : (8*rate^2-4*rate+1)/(3*(rate+1))=value := by
-  have ha := rad_cube
-  have hs : (Real.sqrt 93)^2=93 := Real.sq_sqrt (by norm_num)
-  have hp : 30*rad^5*Real.sqrt 93-303*rad^5+279*rad^4*Real.sqrt 93-2697*rad^4+
-      432*rad^3*Real.sqrt 93-4176*rad^3+156*rad^2*Real.sqrt 93+1668*rad^2+
-      1488*rad+2304=0 := by
-    linear_combination
-      (30*rad^2*Real.sqrt 93-303*rad^2+279*rad*Real.sqrt 93-2697*rad+
-        432*Real.sqrt 93-4176)*ha+(360*rad^2+3348*rad+5184)*hs
-  have hden : 3*(rate+1) ≠ 0 := by have := rate_pos; positivity
-  have ha0 : rad ≠ 0 := ne_of_gt rad_pos
-  dsimp only [value]
-  apply (div_eq_div_iff hden (by norm_num : (108 : ℝ) ≠ 0)).mpr
-  dsimp only [rate]
-  field_simp
-  nlinarith [hp]
-
-end BinaryRadical
-
-
-namespace BinaryFull
-open Filter Topology BinaryBlocks
-
-def result : Tendsto (fun n : ℕ => ((OMA.S_oeis_a001387.term n).count true : ℝ)/
-    ((OMA.S_oeis_a001387.term n).count false : ℝ)) atTop (𝓝 BinaryRadical.value) := by
-  have ht := BinaryAsymptotic.count_ratio BinaryRadical.rate_gt_one BinaryRadical.rate_cube
-  rw [BinaryRadical.ratio_value] at ht
-  convert ht using 1
-  funext n
-  have h1 : ((OMA.S_oeis_a001387.term n).count true : ℤ)=ones n := term_count true n
-  have h0 : ((OMA.S_oeis_a001387.term n).count false : ℤ)=zeros n := term_count false n
-  have h1' : ((OMA.S_oeis_a001387.term n).count true : ℝ)=(ones n : ℝ) := by exact_mod_cast h1
-  have h0' : ((OMA.S_oeis_a001387.term n).count false : ℝ)=(zeros n : ℝ) := by exact_mod_cast h0
-  rw [h1',h0']
-
-end BinaryFull
-
-theorem OMA.solution : type_of% @OMA.S_oeis_a001387.main := by
-  change Filter.Tendsto (fun n : ℕ => ((OMA.S_oeis_a001387.term n).count true : ℝ)/
-    ((OMA.S_oeis_a001387.term n).count false : ℝ)) Filter.atTop
-    (nhds OMA.S_oeis_a001387.limitValue)
-  simpa only [OMA.S_oeis_a001387.limitValue,BinaryRadical.value,BinaryRadical.rad]
-    using BinaryFull.result
+theorem OMA.solution : type_of% @OMA.S_oeis_a001387.main := B.main_lim
