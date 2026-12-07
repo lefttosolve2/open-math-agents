@@ -9,7 +9,6 @@ names adapted to the pinned Mathlib, the marked model renamed and tied to the pa
 definitions (after moon-4's port of the same model for the parent step).
 This step is the source theorem eventually_logarithmic_cycle_budget. -/
 
-
 -- IidScoreRanks
 
 -- MarkedCounting
@@ -63,15 +62,6 @@ end
 section
 open Filter MeasureTheory Set StableMarriage
 open scoped BigOperators ENNReal StepD
-namespace StepD
-variable {n : ℕ}
-private def maleSpouseScore (x : ScoreProfile n) (μ : Matching n) (i : Fin n) : ℝ :=
-  x (.inl i) (μ i)
-private def femaleSpouseScore (x : ScoreProfile n) (μ : Matching n) (j : Fin n) : ℝ :=
-  x (.inr j) (μ.symm j)
-private def femaleSpouseTotal (x : ScoreProfile n) (μ : Matching n) : ℝ :=
-  ∑ j, femaleSpouseScore x μ j
-end StepD
 end
 
 -- CoexposureScoreEstimates
@@ -88,19 +78,14 @@ variable {n : ℕ}
 
 private abbrev premiseOf {A B : Prop} (_ : A → B) := A
 
-
-
-
 private abbrev IsExposedRotation (p : Profile n) (μ : Matching n) (ρ : Equiv.Perm (Fin n)) : Prop :=
   premiseOf (@MarkedLP.IsExposedRotation.womanRank_eliminate_le n p μ ρ)
-
 
 private def eliminateRotation (μ : Matching n) (ρ : Equiv.Perm (Fin n)) : Matching n :=
   ρ.trans μ
 @[simp] theorem eliminateRotation_apply (μ : Matching n) (ρ : Equiv.Perm (Fin n)) (m : Fin n) :
     eliminateRotation μ ρ m = μ (ρ m) := rfl
 variable {p : Profile n} {μ : Matching n} {ρ : Equiv.Perm (Fin n)}
-
 
 end StepD
 end
@@ -113,12 +98,6 @@ namespace StepD
 private abbrev ScorePairIndex (n : ℕ) := Fin n × Fin n
 private abbrev DiagonalScorePairs (n : ℕ) := {q : ScorePairIndex n // q.1 = q.2} → ℝ × ℝ
 
-
-
-
-
-private def diagonalPairAt {n : ℕ} (d : DiagonalScorePairs n) (i : Fin n) : ℝ × ℝ :=
-  d ⟨(i,i), rfl⟩
 end StepD
 end
 
@@ -281,11 +260,6 @@ private noncomputable def compatibleReversePermutations {n : ℕ} (S : Finset (M
     (p : Profile n) (μ ρ : Matching n) : Finset (Matching n) :=
   memFinset (@MarkedLP.mem_compatibleReversePermutations n S p μ ρ)
 
-
-
-
-
-
 private noncomputable def compatibleReverseSupportFamily {n : ℕ} (μ ρ : Matching n)
     (flag : OffDiagonalCellIndex n → Bool) (k : ℕ) (p : Profile n) : Finset (Matching n) :=
   compatibleReversePermutations
@@ -301,7 +275,6 @@ open scoped BigOperators ENNReal
 namespace StepD
 private def reverseScoreIncrement {n : ℕ} (x : ScoreProfile n) (μ : Matching n)
     (w j : Fin n) : ℝ := x (.inr w) j - x (.inr w) (μ.symm w)
-private noncomputable def reverseIncrementCutoff (n : ℕ) (X : ℝ) : ℝ := 16 * Real.log (n : ℝ) / X
 end StepD
 end
 
@@ -358,8 +331,6 @@ section
 open Filter MeasureTheory Set StableMarriage
 open scoped BigOperators ENNReal
 namespace StepD
-private def reverseDiagonalMaleTotal {n : ℕ} (d : DiagonalScorePairs n) : ℝ :=
-  ∑ i, (diagonalPairAt d i).1
 namespace ReverseMaskGeometry
 variable {n : ℕ} {d : DiagonalScorePairs n} {flag : OffDiagonalCellIndex n → Bool}
   {μ ρ : Matching n} {s u p : ℝ}
@@ -371,17 +342,6 @@ end
 section
 open Filter MeasureTheory Set StableMarriage
 open scoped BigOperators ENNReal
-namespace StepD
-private def pivotDiagonalFemaleTotal {n : ℕ} (d : DiagonalScorePairs n) : ℝ :=
-  ∑ i, (diagonalPairAt d i).2
-private def pivotBaseDiagonalBand (n : ℕ) : Set (DiagonalScorePairs n) :=
-  {d | let X := reverseDiagonalMaleTotal d
-       let Y := pivotDiagonalFemaleTotal d
-       (∀ i, (diagonalPairAt d i).1 ∈ Ico 0 1 ∧ (diagonalPairAt d i).2 ∈ Ico 0 1) ∧
-       2 ≤ Y ∧ Y ≤ (n : ℝ) ^ (2 / 5 : ℝ) ∧ (n : ℝ) / 128 ≤ X * Y ∧
-       (∀ i, (diagonalPairAt d i).2 / Y ≤ 12 * Real.log n / n) ∧
-       ∀ i, (diagonalPairAt d i).1 ≤ 8 * Real.log n / (Y - 1)}
-end StepD
 end
 
 -- ForestDeterministic
@@ -467,11 +427,6 @@ open Filter MeasureTheory Set StableMarriage
 open scoped Topology
 namespace StepD
 variable {n : ℕ}
-private def InResidualEndpointScoreDomain (x : ScoreProfile n) (μ : Matching n) : Prop :=
-  (n : ℝ) ^ (1 / 10 : ℝ) ≤ femaleSpouseTotal x μ ∧
-  femaleSpouseTotal x μ ≤ 2 * (n : ℝ) ^ (2 / 5 : ℝ) ∧
-  (∀ w, femaleSpouseScore x μ w / femaleSpouseTotal x μ ≤ 2060 * Real.log n / n) ∧
-  ∀ m, maleSpouseScore x μ m ≤ 16 * Real.log n / (n : ℝ) ^ (1 / 10 : ℝ)
 namespace ResidualMarkedPair
 variable {x : ScoreProfile n} {μ₀ : Matching n} {K L : ℕ}
   {flag : Matching n → Matching n → OffDiagonalCellIndex n → Bool}
@@ -494,7 +449,6 @@ open MeasureTheory Set StableMarriage
 namespace StepD
 variable {n : ℕ} {μ ρ σ : Matching n} {x y : ScoreProfile n}
   {flag : OffDiagonalCellIndex n → Bool}
-
 
 end StepD
 end
@@ -530,9 +484,6 @@ private noncomputable def backgroundLabelBudget (n L : ℕ) : ℝ :=
   ((L.choose 2 : ℝ) + L * (2 * n / (Real.log n) ^ 3)) * backgroundWeightCeiling n
 private abbrev BackgroundCycleBudget (n L : ℕ) : Prop :=
   premiseOf (@CompLP.BackgroundCycleBudget.self_ n L)
-
-
-
 
 private theorem BackgroundCycleBudget.mk {n L : ℕ} (h0 : 2 ≤ L) (h1 : 100 ≤ Real.log (L : ℝ)) (h2 : ∀ Y : ℝ, (n : ℝ) ^ (1 / 10 : ℝ) ≤ Y → (L : ℝ) * (backgroundMaleCeiling n + 1 / Y) ≤ 1 / 100) (h3 : backgroundLabelBudget n L ≤ 1 / 100) :
     BackgroundCycleBudget n L := by
