@@ -22,23 +22,21 @@ private theorem three_mod_four_factor (d : ℕ) (hd : d%4=3) :
 
 private theorem odd_impossible (k n : ℕ) (hn : 0 < n)
     (h : ((2*k+1:ℕ):ℤ)^2-1 ∣ (3:ℤ)^(2*k+1)+((n.factorial:ℤ)-2)^(2*k+1)) : False := by
-  have hd : (4:ℤ) ∣ ((2*k+1:ℕ):ℤ)^2-1 := ⟨(k:ℤ)^2+k,by push_cast; ring⟩
-  by_cases h1 : n=1
+  have hd : (4 : ℤ) ∣ ((2*k+1:ℕ):ℤ)^2-1 := ⟨(k:ℤ)^2+k, by push_cast; ring⟩
+  by_cases h1 : n = 1
   · subst n
     have hh := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 4).mpr (hd.trans h)
     push_cast at hh
-    norm_num [pow_succ,pow_mul,show (3:ZMod 4)^2=1 by decide,
-      show ((1:ZMod 4)-2)^2=1 by decide] at hh
-    rw [show (9:ZMod 4)=1 by decide,one_pow,one_mul] at hh
-    exact (by decide : (3:ZMod 4)+ -1≠0) hh
-  · have hh := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mpr ((by decide : (2:ℤ) ∣ 4).trans (hd.trans h))
-    have hfac : (n.factorial:ZMod 2)=0 := by
-      exact (ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_factorial (by decide) (by omega))
+    change (3:ZMod 4)^(2*k+1) + (-1:ZMod 4)^(2*k+1) = 0 at hh
+    simpa [pow_succ, pow_mul, show (3:ZMod 4)^2 = 1 by decide,
+      show (-1:ZMod 4)^2 = 1 by decide, show (3:ZMod 4)+(-1) ≠ 0 by decide] using hh
+  · have hh := (ZMod.intCast_zmod_eq_zero_iff_dvd _ 2).mpr
+      ((by decide : (2:ℤ) ∣ 4).trans (hd.trans h))
     push_cast at hh
-    rw [hfac] at hh
-    norm_num at hh
-    rw [show (3:ZMod 2)=1 by decide,show (-2:ZMod 2)=0 by decide,one_pow,zero_pow (by omega : 2*k+1≠0),add_zero] at hh
-    exact one_ne_zero hh
+    have hfac : (n.factorial:ZMod 2) = 0 :=
+      (ZMod.natCast_eq_zero_iff _ _).mpr (Nat.dvd_factorial (by decide) (by omega))
+    simpa [hfac, show (3:ZMod 2) = 1 by decide, show (2:ZMod 2) = 0 by decide,
+      zero_pow (by omega : 2*k+1 ≠ 0)] using hh
 
 private theorem factorial_eq_two_case (k n : ℕ) (hk : 0 < k) (hn : 0 < n)
     (h : ((2*k:ℕ):ℤ)^2-1 ∣ (3:ℤ)^(2*k)+((n.factorial:ℤ)-2)^(2*k)) : n=2 := by
@@ -55,28 +53,20 @@ private theorem factorial_eq_two_case (k n : ℕ) (hk : 0 < k) (hn : 0 < n)
   have hp' : (p:ℤ) ∣ ((2*k:ℕ):ℤ)^2-1 := hcast ▸ (by exact_mod_cast hpd : (p:ℤ) ∣ (d:ℤ))
   have he := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mpr (hp'.trans h)
   push_cast at he
-  have hs : ((3:ZMod p)^k)^2+(((n.factorial:ZMod p)-2)^k)^2=0 := by convert he using 1; ring
-  have hp3 : p=3 := by
-    by_contra hne
-    have h3 : (3:ZMod p)≠0 := by
-      intro hz
-      exact hne ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp
-        ((ZMod.natCast_eq_zero_iff 3 p).mp (by simpa using hz)))
-    have hpow : (3:ZMod p)^k≠0 := pow_ne_zero _ h3
-    have hw : IsSquare (-1:ZMod p) := by
-      refine ⟨((n.factorial:ZMod p)-2)^k/3^k,?_⟩
-      field_simp
-      linear_combination -hs
-    have := (FiniteField.isSquare_neg_one_iff.mp hw)
-    simp [ZMod.card,hp4] at this
-  have h3zero : (3:ZMod p)=0 := (ZMod.natCast_eq_zero_iff 3 p).mpr (hp3 ▸ dvd_rfl)
+  have h3zero : (3:ZMod p) = 0 := by
+    by_contra hnz
+    have hs : ((3:ZMod p)^k)^2 = -(((n.factorial:ZMod p)-2)^k)^2 := by
+      rw [← pow_mul, ← pow_mul, mul_comm k 2]
+      linear_combination he
+    exact ZMod.mod_four_ne_three_of_sq_eq_neg_sq (pow_ne_zero _ hnz) hs hp4
+  have hp3 : p = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp
+    ((ZMod.natCast_eq_zero_iff 3 p).mp h3zero)
   rw [h3zero,zero_pow (by omega : 2*k≠0),zero_add] at he
-  have hz := sub_eq_zero.mp (eq_zero_of_pow_eq_zero he)
-  have hb : (p:ℤ) ∣ (n.factorial:ℤ)-2 := (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp
-    (by push_cast; exact sub_eq_zero.mpr hz)
+  have hb : (p:ℤ) ∣ (n.factorial:ℤ)-2 :=
+    (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp (by push_cast; exact eq_zero_of_pow_eq_zero he)
   rw [hp3] at hb
   by_contra h2
-  by_cases h1 : n=1
+  by_cases h1 : n = 1
   · norm_num [h1] at hb
   · have hfac : (3:ℤ) ∣ (n.factorial:ℤ) := by
       exact_mod_cast Nat.dvd_factorial (by decide : 0 < 3) (by omega : 3 ≤ n)
@@ -88,14 +78,11 @@ private theorem power_case {m : ℕ} (hm : 2 ≤ m) (h : (m:ℤ)^2-1 ∣ (3:ℤ)
     have hc : (((m-1)*(m+1):ℕ):ℤ)=(m:ℤ)^2-1 := by
       rw [Nat.cast_mul,Nat.cast_sub (by omega)]; push_cast; ring
     exact_mod_cast hc ▸ h
-  have hl := (Nat.dvd_prime_pow Nat.prime_three).mp ((dvd_mul_right (m-1) (m+1)).trans he)
-  have hr := (Nat.dvd_prime_pow Nat.prime_three).mp ((dvd_mul_left (m+1) (m-1)).trans he)
-  obtain ⟨a,_,ha⟩ := hl
-  obtain ⟨b,_,hb⟩ := hr
-  have h1 : a≠0 := by rintro rfl; simp at ha; omega
-  have h2 : b≠0 := by rintro rfl; simp at hb; omega
-  have h3 : 3 ∣ m-1 := ha ▸ dvd_pow_self 3 h1
-  have h4 : 3 ∣ m+1 := hb ▸ dvd_pow_self 3 h2
+  have aux {a : ℕ} (ha : a ≠ 1) (hd : a ∣ 3^m) : 3 ∣ a := by
+    obtain ⟨p, hp, hpa⟩ := Nat.exists_prime_and_dvd ha
+    rwa [Nat.prime_eq_prime_of_dvd_pow hp Nat.prime_three (hpa.trans hd)] at hpa
+  have h₁ := aux (by omega : m-1 ≠ 1) ((dvd_mul_right (m-1) (m+1)).trans he)
+  have h₂ := aux (by omega : m+1 ≠ 1) ((dvd_mul_left (m+1) (m-1)).trans he)
   omega
 
 end OMA.S_mo_16341
