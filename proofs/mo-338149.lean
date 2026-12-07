@@ -8,13 +8,10 @@ theorem OMA.solution : type_of% @OMA.S_mo_338149.main := by
   let a : Series := fun q => if q=p then 1 else 0
   have ha : Analytic 1 (1/2) a := by
     intro e he
-    apply (Set.finite_singleton p).subset
-    intro q hq
-    by_contra h
-    have hne : q ≠ p := h
-    change e ≤ weight 1 (1/2) a q at hq
-    simp [weight,a,hne] at hq
-    linarith
+    apply (Set.toFinite {p}).subset
+    intro q
+    contrapose!
+    simp_all [weight,a]
   have hz : Analytic (1/2) 1 0 := by
     intro e he
     simpa [weight,not_le.mpr he] using (Set.finite_empty : (∅ : Set (ℕ × ℕ)).Finite)
