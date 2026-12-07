@@ -223,8 +223,40 @@ def floorPair (i : ℕ) : ℕ → ℕ × ℕ
     let p := primeAt (i+r)
     (z.1*p, z.2*(p-1))
 
+/-- Every product pair used by this cache is checked in FloorCacheSound. -/
+private def floorPage (p : ℕ) : ℕ :=
+  if p < 4 then
+    if p < 2 then
+      if p < 1 then
+        0xd777fdd00000000001186f84369f0000000004af2158000000000005f77aa49100000000001c8cfc0000000000002385d433000000000000b6b980000000000000ddccfb00000000000005136000000000000005fe9f000000000000002b5000000000000000318100000000000000018c0000000000000001b5000000004af215800000000000656f24eda10000000001c8cfc00000000000025be3176300000000000b6b980000000000000eba9cab00000000000051360000000000000065e88f00000000000002b5000000000000000349910000000000000018c0000000000000001d05000000000000000120000000000000000143000000001569bd0000000000001eaa8830070000000000890b20000000000000bf79f4af000000000003ce88000000000000052ccf43000000000000207c000000000000002abc5d000000000000012900000000000000017941000000000000000d800000000000000010670000000000000000c00000000000000000dd00000000055a6f400000000000083a3d8385000000000026115000000000000038ece7e100000000000144d800000000000001d617ff0000000000000b9a000000000000001035cb00000000000000870000000000000000b46d00000000000000078000000000000000097f00000000000000007800000000000000008f0000000000e467e00000000000018e7a57270000000000079d100000000000000cdaa7f9000000000000459c0000000000000071788d000000000000032a0000000000000004eefb000000000000002d000000000000000042790000000000000002d00000000000000003e900000000000000003c00000000000000004d00000000001e7440000000000000404547dd000000000001167000000000000002375ac10000000000000ca80000000000000018aae700000000000000b400000000000000014c5d000000000000000b4000000000000000138d0000000000000000f00000000000000001810000000000000000180000000000000000230000000000022ce000000000000006a610430000000000001950000000000000004a00b500000000000001680000000000000003e517000000000000001680000000000000003aa70000000000000001e000000000000000048300000000000000003000000000000000006900000000000000000800000000000000000f00000000000019500000000000000094016a00000000000001680000000000000007ca2e00000000000000168000000000000000754e0000000000000001e00000000000000009060000000000000000300000000000000000d200000000000000000800000000000000001e000000000000000002000000000000000006
+      else
+        0x15e28c91530000000018b051ebbf1d300000004452e28d80000000004c25ffc1881000000000e03dfb400000000000f6c26d62f000000000031d4e2800000000000361592b7000000000000b63dc0000000000000c3021100000000000002c2e000000000000002e91b000000000000000bc8000000000000000c37000000c46e4b56d000000000dfaf9f487faf0000000284b232580000000002d4db2152a10000000008f440b3000000000009edf5ef99000000000020bf1880000000000023cd611f0000000000007f044000000000000088cbf5000000000000021df0000000000000023e190000000000000009580000000000000009bb00000069c53c42700000000079c0ce98e10b0000000178129d5e0000000001aaf84f3eb300000000055f5a05000000000006037f5035000000000014d6b280000000000016fa422700000000000058e960000000000000606e3300000000000001887000000000000001a26900000000000000078c0000000000000007e50000003ac2e896b0000000004461c4b10aab00000000d6e610c80000000000f68f63d87d0000000003418be4000000000003ae14983f00000000000de4770000000000000f71a62b0000000000003d51800000000000004302d1000000000000012de00000000000000143ad0000000000000006900000000000000006e30000001e385a5c200000000023a2b96e4a11000000007537ac1000000000008828fa011b0000000001f420bc0000000000023b6d04370000000000089f7600000000000009af68350000000000002a73800000000000002ec80100000000000000ec4000000000000000fecf0000000000000005a00000000000000005ed0000000dbc8629e000000000107cf6462245000000003a9bd608000000000045323382a9000000000102afd40000000000012c3d9e6b000000000004f98900000000000005aa381f0000000000001baf800000000000001edb1100000000000000a8c000000000000000b7b300000000000000043800000000000000047b00000006690b68e00000000007d6afd5cd25000000001c4b3b3000000000002202faf21f00000000008b4afc000000000000a4485b830000000000030732000000000000037ed0ed00000000000012750000000000000014cf470000000000000076200000000000000081ef000000000000000348000000000000000383000000026e77162000000000030e448bc0c9000000000bf871a800000000000ec28038c50000000000429e4c0000000000005064c54b000000000001960e00000000000001de9f610000000000000a26c00000000000000bac790000000000000048300000000000000050c500000000000000026800000000000000029b
+    else
+      if p < 3 then
+        0x31752110280000000035676619925deb000000647c32ec00000000006ba61863ec9500000000e5ae2b400000000000f3e07fc0650000000002206d700000000000023cc674d900000000000522d8000000000000055a60cb0000000000000ce4000000000000000d4dfd0000000000000021000000000000000021b90000202fc84f980000000022e6d9e865b44f0000004991c9da80000000004f11c96b60bf00000000ae630de00000000000b9b457e25b0000000001a52930000000000001bc4d61d10000000000042108000000000000045049070000000000000a92000000000000000aeefb000000000000001c30000000000000001cdb0000166a6b80930000000018667d2822daf100000035222e3a4000000000394ea71eda150000000080528ca00000000000891be12f7f000000000142107000000000000154c68929000000000003387c000000000000035fbf750000000000000896a000000000000008e7950000000000000018fc00000000000000199d00000ef19d00620000000010576da7cc2ffd0000002417378d00000000002718f3368b37000000005a949f800000000000612c9d1cb10000000000e7e2e0000000000000f64d985d0000000000026a5d000000000000028a097d0000000000000706e0000000000000074dc50000000000000015f0000000000000001687000009de59308e000000000ad7eb74209c4100000018c4a39d00000000001af35f92f517000000003f6809400000000000444f8541cb0000000000a9156e000000000000b448a1ab000000000001ebe1400000000000020691a300000000000005ffa0000000000000063f710000000000000013b000000000000000143f00000662b22e7a00000000070db2037625050000001058d262800000000011e0cfe03821000000002b97865c00000000002f2f024fc100000000007ed01280000000000087b81da90000000000018be740000000000001a29a93000000000000051360000000000000054c7d00000000000000120c000000000000001295000003d4d14f1600000000044291886d5fdd0000000a37837d90000000000b3e338d00fd000000001db8c45600000000002056df114500000000005cca3300000000000063bed507000000000001308a800000000000014339c9000000000000043ad0000000000000046d81000000000000000f78000000000000000ff70000025093ca72a0000000029755e17f3a4f00000006bbdc7b7c0000000007740568fae7000000001505cf8e000000000016fcfb189d000000000044ff610000000000004a7e5153000000000000f55320000000000001053cbb00000000000003813000000000000003aded000000000000000d98000000000000000e0f
+      else
+        0x32746beffdff0000003542f531172023b000004dcf4d03128000000051a57dfe9b04d00000007af569e54000000000803ae226a4f000000000c9c73e300000000000d116a34db00000000001585e48000000000001627b25d000000000000253aa00000000000002610a900000000000000451000000000000000461b000264c07e7831b000000288119814ee7633000003c84ca1ed5800000003f9d36312bd3100000006350109ba00000000067ba3b038a5000000000a97e67700000000000afdb17c2300000000001252dac0000000000012e243d700000000000021fde000000000000022c765000000000000003ffc0000000000000040fd0001a7a186d7d680000001c1464ebb4582a1000002b73074416000000002dc9340c900d500000004a274d4100000000004d9fb57cb730000000008043fb400000000000855dff1e700000000000edf120000000000000f5a03950000000000001bfe400000000000001cafad00000000000000372000000000000000380f00012548710b948000000137eab295955ab1000001f4894976c00000000210d004619ff70000000361cadff000000000038c9059ff5b0000000006461b980000000000068953867100000000000bcf430000000000000c36cca900000000000017418000000000000017de63000000000000002f4000000000000000301d0000cf40d86b2b80000000dd06f1d4cddc3d000001667e00b960000000017bc0559dbb090000000299076cf00000000002bb65e9313b0000000004e3d1be0000000000051ae78aa3000000000009a11f00000000000009f9f361000000000000139080000000000000141c1f000000000000002cb8000000000000002d8f00008ed63449dc4000000098ca627276409f00000108f8f567a000000001196600d2cebd00000001f2c591b400000000020dd328c7950000000003d6325a0000000000040390ec07000000000007cb930000000000000817507900000000000011d150000000000000125489000000000000002a3c000000000000002b0d000067813fdc7a800000006f053e532b9091000000c2d52cea5000000000cf744f16bdc9000000017fabab28000000000195682d1ec300000000030b856c0000000000033132bfbd000000000006f5c3400000000000073b5a0d000000000000107f7000000000000010fc210000000000000027d80000000000000028a30000490ff0d7de000000004e9b11f79de9290000008fe0602f0000000000999c7918a7e30000000124520880000000000135a43aa69d00000000029c2938000000000002bd7d1eed0000000000062fca000000000000066f88810000000000000ef1000000000000000f65c3000000000000002580000000000000002645
+  else
+    if p < 6 then
+      if p < 5 then
+        0x16bcb7c55ce900000017b7faf288420ad500001bb7bb7440800000001cc6f3cdb03cb700000023d647b2c0000000002505159dd491000000002ecebbb00000000000301b66295d00000000003e68fa4000000000003fcf739d0000000000005416e00000000000005586a30000000000000077980000000000000078f70011f9238d61d300000012c5c90b2df79b610000173cf27de88000000018265119f5aa970000001e5a0db420000000001f61dfa4fbab0000000028781245800000000029a0546b6b00000000003686d540000000000037cad4550000000000004d8c900000000000004ee921000000000000006f880000000000000070db000eb49173ad210000000f6065a3876b9e2500001334fcabfc4000000013fb51660c3de1000000199bfb8ffb000000001a8115c0652100000000228152f28000000000238625321f00000000003112f3200000000000323e700300000000000046941000000000000047db7100000000000000690c000000000000006a55000bb449f8cdb70000000c4120eb9581f2fd00000f9b0d4bbcf400000010412a56fe053d0000001506ce8bc60000000015c944cfbd03000000001de78c2780000000001ed04ab1d700000000002b0239c000000000002c11944d0000000000004003500000000000004136210000000000000062b80000000000000063f7000924d9ca60b6f8000009966ff94fd516fb00000c51fd05e6040000000cd9b796887cc50000001185ac1f2500000000122cdc0ee5d10000000019334dd6800000000019fe5e796b00000000002581f0e000000000002676ed7700000000000039d7d00000000000003af6b1000000000000005b68000000000000005c9b00071f664768fa500000077ab7da9d709ea900000a21478201640000000a941c14abc2a50000000e91a90002000000000f210cfcab470000000015af1f418000000000166338364300000000002170c44000000000002251950500000000000034d82000000000000035e6370000000000000056b80000000000000057e3000575f08c14bfe8000005be6b3f3942af97000007da851a01140000000836f20d30ff8d0000000bb066d94f000000000c27df857661000000001206c9ca800000000012a24be9b700000000001c7c814000000000001d43ffdd0000000000002ebf300000000000002fb841000000000000004fc80000000000000050e700042c16b5d092a00000046567890f38c27500000635b6a371f80000000681569e6c59e900000009939b33940000000009f8daa012ef000000000f2224aa00000000000fa963ed45000000000018d59180000000000019899ac90000000000002a62400000000000002b4b9f000000000000004950000000000000004a63
+      else
+        0x86a3b9be7ce00000008b45a8fd62e4ee5d000086a3b9be7ce00000008abaee0f53915d00000089def37330000000008d7e660d978700000000930ff29d0000000000964ce79ff700000000009e2f45800000000000a0fdc179000000000000ae8c70000000000000b0e21100000000000000c3fc00000000000000c5bd006e724e5e426fc0000072581236a1e0cfa700007118e3b47d60000000749f2e1d33e44500000078a31504ca000000007be162e8d8950000000081c2c703000000000084b12676bb00000000008f2f33e0000000000091ca5403000000000000a0c4b8000000000000a2fac700000000000000b61c00000000000000b7cd005779401d98f84000005aa7bcd8b35671a300005d4e2241b43c000000604c33e3005bd3000000645ca5ec52000000006725b4e64b5d000000006ebe821f40000000007154474e5500000000007c58265000000000007eb0f0b10000000000008cd9a80000000000008ee05b00000000000000a26c00000000000000a40500476fd23a4dfdf000004a1aa3edaf46a95f00004cd6ef08eec80000004f60043537fe9100000054c9db9fed000000005735dadf4769000000005f337d554000000000617e29383500000000006bd6a4a000000000006df2a6070000000000007c5ab00000000000007e37d90000000000000097980000000000000099230039a13346b3160000003bd7632c1f36eb5100003f9764b7f1c000000041bf9a0254d62900000047669dfff00000000049801d135ff50000000050e0fb78000000000052e3ef2b4700000000005d44040000000000005f281a9900000000000071b200000000000000737363000000000000009300000000000000009485002f325cc0856c800000310df3e7bd4bc897000034fe2943f42000000036d695b17497cb0000003c06faa310000000003dd80f7149f90000000045387af8000000000046feebd827000000000054621c000000000000562316dd0000000000006d1a000000000000006ecf3b000000000000008e80000000000000008fff002542b503c7a680000026c5b7d6776f528700002a34e83aa7400000002bb9c2eb194d0d00000030abb676600000000032323cbfd393000000003b54fbb000000000003ce6cf2a4100000000004cb6480000000000004e5884b700000000000064320000000000000065cf4b00000000000000859800000000000000870b001d58c978c84a8000001e92e34a62b0e017000021d764de4ec00000002319207a20efc90000002941170060000000002a9562da8b73000000003556be10000000000036c7e4cbf5000000000045aac4000000000000472ff1710000000000005ce3b00000000000005e6cb1000000000000007d28000000000000007e8f
+    else
+      if p < 7 then
+        0x20051b3fdca8fa000020f33695f0d471f950001ac9b5c04d850000001b79ec79b24ec1700000177c3d26d7400000001801ae492098b00000001551eb42200000000015b75801051000000000137e18ec000000000013c8bd7f90000000000012147f0000000000001248c5500000000000001124800000000000001145b01ac9b5c04d850000001b9566662c0110317000177c3d26d7400000001819aff769b948b000001551eb42200000000015cd0f59061510000000137e18ec000000000013dc863d0f900000000012147f000000000000125b0e155000000000001124800000000000001156f5b000000000000010600000000000000010807016ef53b7ee3480000017a12f8794a8aa44900014d1ffbe934000000015600e0c48f6a6b000001309245678000000001379379dde423000000011a80406000000000011ff46cee5700000000010bda5000000000000110042e39000000000000ffdc0000000000000102dedd00000000000000fa0000000000000000fbfb01384dfc2aa0c000000141f6d3990b032ebb00011d89211108000000012551d5b9e3c4f300000108d83c5a00000000010f151a8c5fe700000000fb1cab0000000000010013ef83a90000000000efde40000000000000f3b3ce0d000000000000ea6000000000000000ed374b00000000000000ea6000000000000000ec4b0109757cbdd57000000111d766888ba4dedd0000f639081bac00000000fd14b3c90d88a9000000e974a6fa0000000000ef129c9beac700000000df009f800000000000e384dd5e230000000000d9e540000000000000dd769f05000000000000d9e540000000000000dc9a0500000000000000df2000000000000000e0ff00df23af5913e0000000e657d7a1fd5161d10000d391b7529000000000d997f089e8af1f000000ca18908c0000000000cf13ed7aaddb00000000c577c2000000000000c990f6bb8d0000000000c577c2000000000000c8c82e8d000000000000ca3500000000000000ccc81700000000000000d7b000000000000000d98700bc6dc7458840000000c2a4ea2b5d24a6bb0000b3fde0bcb000000000b93cd36ebd84e7000000afdea8c80000000000b44eacb5c52100000000afdea8c80000000000b39b11a4210000000000b41734000000000000b72efc93000000000000c018c0000000000000c295c300000000000000cea000000000000000d06d009ee620669360000000a440ef7b320cd8d500009b42910090000000009fe1c3252dcc430000009b42910090000000009f4280a48943000000009efc7be80000000000a26ea9f6590000000000a995d9800000000000ac8acbe9000000000000b66940000000000000b8d0a700000000000000c94800000000000000cb0f
+      else
+        0x7c94f59871b98000007fa1341067038b57f0005a9ae1290ce40000005c8f03ac2acc2df0000042a6e65eef0000000043e4dec04e56b0000000315092c580000000003216c6459310000000002592b8f80000000000260cbe1e1000000000001d25cc0000000000001d6da030000000000000179d0000000000000017c3f06c4d212311688800006eff81677752db16d0004fab7f5d79ae000000516b77209df1f51000003af24f7013000000003c114fc56f5c300000002ce9611870000000002da147fe0d300000000022d72dd80000000000234a77199000000000001c39aa0000000000001c7ff8d00000000000001728c0000000000000174f505adf9d469eca7800005d2fff5854c5ed7b5000433c629bd5ac00000044bfd04cf87482f00000333a32bfdfc000000034399765c517f000000027bd704a600000000028643a5041d0000000002031c5e80000000000209e77c61000000000001a6a7b0000000000001aadc69000000000000015d08000000000000015f5f04a10849fa95f7800004c000b4516a8ccbf5000386e1be75c7980000039bbaa5d80e1765000002bc6adb1edc00000002ca6cc76b8c0f00000002376d4019000000000240f2e67f3b0000000001d194b7e00000000001d7e1a813000000000001807ad0000000000001846e050000000000000141a80000000000000143e703db86e850d24e400003f5efe00a2777addd0002fe14dfa9c0a0000003103166e50cbc770000026c9f7e1b5800000002794a9f01a7c300000001fd3aa91d000000000205f6b17cdb0000000001a48653800000000001aa5cc37d0000000000015fcfc000000000000163888f0000000000000134700000000000000136a30339ee812303ac80000350857455d6c7ecc300029d1bf3f57ae0000002ad3dbe0cca85ff00000225033e5344000000023073ee0c18f700000001c560d2060000000001cd565f864100000000017b4bfb00000000000180b2c2bb0000000000014c88c0000000000001501e5f000000000000012de000000000000001300d02c1b37b4ce798400002d5645c2f8a63d8f1000243096bbbd1b8000002514ab8fece6d79000001de2c1d825400000001e85e6f1f1ecf00000001900a22ba0000000001973d3c23f500000000015eb83a80000000000163d026910000000000013e624000000000000141ddc300000000000001231800000000000001253b025e2ddcc89f8ca000026f6b8463bee908250001f4962ee46ff0000002012b3ac3b35f83000001a2ca9c5ab800000001abeb5831c871000000016f28dd3e000000000175e1b8865d00000000014d4edb000000000001523605e700000000000130bd20000000000001341eff000000000000011aa8000000000000011cc3
+
+def cachedPair (k : ℕ) : ℕ × ℕ :=
+  let z := floorPage (k/56) >>> (144*(k%56))
+  (z % 4722366482869645213696, (z >>> 72) % 4722366482869645213696)
+
+def fastFloor (i m : ℕ) : ℕ × ℕ :=
+  if i < 64 ∧ 2 ≤ m ∧ m ≤ 8 then cachedPair (7*i + (m-2)) else floorPair i m
+
 def viable (a s i m : ℕ) : Bool :=
-  let h := floorPair i m
+  let h := fastFloor i m
   decide (a*h.1 < limit ∧ 2*a*h.2 < s*h.1)
 
 def covered (a δ : ℕ) : Bool :=
@@ -262,7 +294,7 @@ def squarefreePairPossible (r z lo : ℕ) : Bool :=
 def tailReject : ℕ → ℕ → ℕ → ℕ → Bool
   | 0, _, _, _ => false
   | m+1, r, z, lo =>
-    if r < lo^(m+1) ∨ z  ≤  r ∨ r%2=0 then true else
+    if r < lo^(m+1) ∨ z  ≤  r ∨ r%2=0 ∨ (5 ≤ lo ∧ (r*z)%24 ≠ z%24) then true else
     if m=0 then
       let d := z-r
       let p := (z-1)/d
@@ -270,6 +302,7 @@ def tailReject : ℕ → ℕ → ℕ → ℕ → Bool
       match peel p 74 r 1 with
       | some (rest,_) => rest != 1
       | none => false
+    else if (z-r)^(m+1) < (m+1)^(m+1)*r^m then true
     else if m=1 && squarefreePairPossible r z lo then false else
       match smallFactor r (m+1) (primes.size+1) 0 with
       | none => false
@@ -281,11 +314,24 @@ def tailReject : ℕ → ℕ → ℕ → ℕ → Bool
         | some (rest,gs) =>
           if z%gs ≠ 0 then true else tailReject m rest (z/gs) (p+1)
 
+/-- All prime divisors of the selected product are strictly smaller than lo. -/
+def lowProduct (lo : ℕ) : ℕ :=
+  if 97 < lo then 2305567963945518424753102147331756070 else
+  if 53 < lo then 32589158477190044730 else
+  if 37 < lo then 7420738134810 else
+  if 23 < lo then 223092870 else
+  if 13 < lo then 30030 else
+  if 7 < lo then 210 else
+  if 3 < lo then 6 else
+  1
+
+def residualOK (lo r : ℕ) : Bool := decide (Nat.gcd r (lowProduct lo) = 1)
+
 def residueScan (a s δ m lo top step : ℕ) : ℕ → ℕ → Bool
   | 0, r => decide (top < r)
   | fuel+1, r =>
     if top<r then true else
-    tailReject m r ((2*a*r+δ)/s) lo &&
+    (!residualOK lo r || tailReject m r ((2*a*r+δ)/s) lo) &&
       residueScan a s δ m lo top step fuel (r+step)
 
 def crtCheck (a s g m lo top modl : ℕ) (ds : List ℕ) : Bool :=
@@ -314,6 +360,24 @@ def primeScan (cont : ℕ → ℕ → ℕ → Bool) (a s left : ℕ) : ℕ → �
     powerScan (fun aa ss => cont aa ss (i+1)) p q a s (i+1) left 74 p (p+1) &&
       primeScan cont a s left f (i+1)
 
+/-- The largest mandatory exponent of two witnessed by the coarse size bound. -/
+def twoIndex (lo m top : ℕ) : ℕ → ℕ
+  | 0 => 0
+  | j+1 => if top < lo^(2*m-(j+1)+1) then j+1 else twoIndex lo m top j
+
+def twoStretch (lo m top : ℕ) : ℕ :=
+  if lo ≤ 1 then 1 else 2^(twoIndex lo m top m)
+
+/-- Use the larger congruence modulus when the reduced multiplier remains a unit. -/
+def liftedSigma (a s g lo m top : ℕ) : ℕ :=
+  let b := twoStretch lo m top
+  if Nat.gcd (s*b) (2*a) = g then s*b else s
+
+/-- Early AM–GM exclusion for the remaining prime powers. -/
+def prefixMeanSkip (a s m lo top : ℕ) (ds : List ℕ) : Bool :=
+  decide ((2*a-s+1)^m*top < (s*m)^m) &&
+    ds.all (fun δ => decide (δ ≤ lo^m))
+
 /-- A returns the product of earlier prime powers, S their multiplicative divisor sum.
 The remaining primes are strictly increasing, with the first at least primeAt i. -/
 def verify : ℕ → ℕ → ℕ → ℕ → List ℕ → Bool
@@ -324,7 +388,8 @@ def verify : ℕ → ℕ → ℕ → ℕ → List ℕ → Bool
     let ds := ds.filter fun δ => δ%g==0 && !covered a δ
     if ds.isEmpty then true else
     let top := (limit-1)/a
-    let modl := s/g
+    if prefixMeanSkip a s (m+1) (primeAt i) top ds then true else
+    let modl := liftedSigma a s g (primeAt i) (m+1) top / g
     if m>0 && top/modl ≤ 16 then crtCheck a s g (m+1) (primeAt i) top modl ds
     else if m=0 then false
     else primeScan (fun aa ss j => verify m aa ss j ds) a s m primes.size i
@@ -332,6 +397,89 @@ def verify : ℕ → ℕ → ℕ → ℕ → List ℕ → Bool
 def checkExponent (e : ℕ) : Bool :=
   let a := 3^e
   verify 9 a ((3*a-1)/2) 3 goals
+
+end W9061584.Search
+end
+
+section
+namespace W9061584.Search
+
+/-- A bounded certificate for each position in a half-open interval. -/
+def checkedSpan (f : ℕ → Bool) (lo hi : ℕ) : Prop :=
+  ∀ i, lo ≤ i → i < hi → f i = true
+
+theorem joinSpans {f : ℕ → Bool} {lo mid hi : ℕ}
+    (left : checkedSpan f lo mid) (right : checkedSpan f mid hi) :
+    checkedSpan f lo hi := by
+  intro i hlow hhigh
+  by_cases below : i < mid
+  · exact left i hlow below
+  · exact right i (by omega) hhigh
+
+theorem singletonSpan {f : ℕ → Bool} {i : ℕ} (h : f i = true) :
+    checkedSpan f i (i+1) := by
+  intro k hl hh
+  have eq : k=i := by omega
+  simpa only [eq] using h
+
+end W9061584.Search
+end
+
+section
+namespace W9061584.Search
+
+private def cachedOK (k : ℕ) : Bool :=
+  decide (cachedPair k = floorPair (k/7) (2+k%7))
+
+private def cacheBlock (a : ℕ) : Bool := (List.range 16).all fun j => cachedOK (a+j)
+
+private theorem interval_of_block {a : ℕ} (h : cacheBlock a = true) :
+    checkedSpan cachedOK a (a+16) := by
+  intro i hl hu
+  have hp := List.all_eq_true.mp h (i-a) (List.mem_range.mpr (by omega))
+  simpa only [show a+(i-a) = i by omega] using hp
+
+private theorem block0 : cacheBlock 0 = true := by decide +kernel
+private theorem block1 : cacheBlock 16 = true := by decide +kernel
+private theorem block2 : cacheBlock 32 = true := by decide +kernel
+private theorem block3 : cacheBlock 48 = true := by decide +kernel
+private theorem block4 : cacheBlock 64 = true := by decide +kernel
+private theorem block5 : cacheBlock 80 = true := by decide +kernel
+private theorem block6 : cacheBlock 96 = true := by decide +kernel
+private theorem block7 : cacheBlock 112 = true := by decide +kernel
+private theorem block8 : cacheBlock 128 = true := by decide +kernel
+private theorem block9 : cacheBlock 144 = true := by decide +kernel
+private theorem block10 : cacheBlock 160 = true := by decide +kernel
+private theorem block11 : cacheBlock 176 = true := by decide +kernel
+private theorem block12 : cacheBlock 192 = true := by decide +kernel
+private theorem block13 : cacheBlock 208 = true := by decide +kernel
+private theorem block14 : cacheBlock 224 = true := by decide +kernel
+private theorem block15 : cacheBlock 240 = true := by decide +kernel
+private theorem block16 : cacheBlock 256 = true := by decide +kernel
+private theorem block17 : cacheBlock 272 = true := by decide +kernel
+private theorem block18 : cacheBlock 288 = true := by decide +kernel
+private theorem block19 : cacheBlock 304 = true := by decide +kernel
+private theorem block20 : cacheBlock 320 = true := by decide +kernel
+private theorem block21 : cacheBlock 336 = true := by decide +kernel
+private theorem block22 : cacheBlock 352 = true := by decide +kernel
+private theorem block23 : cacheBlock 368 = true := by decide +kernel
+private theorem block24 : cacheBlock 384 = true := by decide +kernel
+private theorem block25 : cacheBlock 400 = true := by decide +kernel
+private theorem block26 : cacheBlock 416 = true := by decide +kernel
+private theorem block27 : cacheBlock 432 = true := by decide +kernel
+
+private theorem all_cached : checkedSpan cachedOK 0 448 :=
+  (joinSpans (joinSpans (joinSpans (joinSpans (interval_of_block block0) (joinSpans (interval_of_block block1) (interval_of_block block2))) (joinSpans (joinSpans (interval_of_block block3) (interval_of_block block4)) (joinSpans (interval_of_block block5) (interval_of_block block6)))) (joinSpans (joinSpans (interval_of_block block7) (joinSpans (interval_of_block block8) (interval_of_block block9))) (joinSpans (joinSpans (interval_of_block block10) (interval_of_block block11)) (joinSpans (interval_of_block block12) (interval_of_block block13))))) (joinSpans (joinSpans (joinSpans (interval_of_block block14) (joinSpans (interval_of_block block15) (interval_of_block block16))) (joinSpans (joinSpans (interval_of_block block17) (interval_of_block block18)) (joinSpans (interval_of_block block19) (interval_of_block block20)))) (joinSpans (joinSpans (interval_of_block block21) (joinSpans (interval_of_block block22) (interval_of_block block23))) (joinSpans (joinSpans (interval_of_block block24) (interval_of_block block25)) (joinSpans (interval_of_block block26) (interval_of_block block27))))))
+
+theorem fastFloor_eq (i m : ℕ) : fastFloor i m = floorPair i m := by
+  by_cases h : i < 64 ∧ 2 ≤ m ∧ m ≤ 8
+  · rw [fastFloor, if_pos h]
+    have good := all_cached (7*i+(m-2)) (Nat.zero_le _) (by omega)
+    have v := of_decide_eq_true good
+    have hdiv : (7*i+(m-2))/7 = i := by omega
+    have hmod : 2+(7*i+(m-2))%7 = m := by omega
+    simpa only [hdiv,hmod] using v
+  · rw [fastFloor, if_neg h]
 
 end W9061584.Search
 end
@@ -875,11 +1023,151 @@ theorem geomTail_identity (p e : ℕ) : geomTail p e * p + 1 = geomSum p e := by
     unfold geomSum at ih ⊢
     nlinarith
 
+open scoped BigOperators
+
+/-- The m complementary products arise by dropping exactly one prime power. -/
+theorem TailFactors.complement_values {lo m r z : ℕ} (h : TailFactors lo m r z) :
+    ∃ f : Fin m → ℕ, (∑ i, f i) + r ≤ z ∧ r * (∏ i, f i) = r^m := by
+  induction h with
+  | nil lo => exact ⟨Fin.elim0, by simp, by simp⟩
+  | @cons lo p e m r z hp ho hl he tail ih =>
+    obtain ⟨f,hs,hp'⟩ := ih
+    let P := p^e
+    have hunit : TailFactors lo 1 (p^e) (geomSum p e) := by
+      simpa using TailFactors.cons hp ho hl he (TailFactors.nil (p+1))
+    have hg : P+1 ≤ geomSum p e := hunit.bounds.2.2.2.2 (by decide)
+    have hr := tail.bounds.2.2.2.1
+    refine ⟨Fin.cons r (fun i => P*f i), ?_, ?_⟩
+    · simp only [Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, ←Finset.mul_sum]
+      have hx := Nat.mul_le_mul_left P hs
+      have hy := Nat.mul_le_mul_right z hg
+      change r + P*(∑ i, f i) + P*r ≤ geomSum p e*z
+      nlinarith
+    · simp only [Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ, Finset.prod_mul_distrib,
+        Finset.prod_const, Finset.card_univ, Fintype.card_fin]
+      change (P*r)*(r*(P^m*(∏ i, f i))) = (P*r)^(m+1)
+      rw [pow_succ,mul_pow,←hp']
+      ring
+
+private theorem nat_finite_amgm {m : ℕ} (hm : 0 < m) (f : Fin m → ℕ) :
+    m^m*(∏ i, f i) ≤ (∑ i, f i)^m := by
+  let F : Fin m → ℝ := fun i => f i
+  have mh : (0 : ℝ) < m := by exact_mod_cast hm
+  have hw : (0 : ℝ) < ∑ _ : Fin m, (1 : ℝ) := by simpa using mh
+  have a := Real.geom_mean_le_arith_mean Finset.univ (fun _ : Fin m => (1:ℝ)) F
+    (fun _ _ => by positivity) hw (fun i _ => by dsimp [F]; positivity)
+  have ar : (∏ i, F i)^((m:ℝ)⁻¹) ≤ (∑ i, F i)/(m:ℝ) := by simpa using a
+  have xpos : 0 ≤ ∏ i, F i := Finset.prod_nonneg (fun i _ => by dsimp [F]; positivity)
+  have raised : (∏ i, F i) ≤ ((∑ i, F i)/(m:ℝ))^m := by
+    calc
+      (∏ i, F i) = ((∏ i, F i)^((m:ℝ)⁻¹))^m := by
+        rw [←Real.rpow_natCast, ←Real.rpow_mul xpos, inv_mul_cancel₀ mh.ne', Real.rpow_one]
+      _ ≤ _ := pow_le_pow_left₀ (Real.rpow_nonneg xpos _) ar _
+  rw [div_pow] at raised
+  have cross := (le_div_iff₀ (pow_pos mh m)).mp raised
+  dsimp [F] at cross
+  rw [mul_comm] at cross
+  exact_mod_cast cross
+
+theorem TailFactors.mean_bound {lo m r z : ℕ} (h : TailFactors lo m r z) (hm : 0 < m) :
+    m^m*r^(m-1) ≤ (z-r)^m := by
+  obtain ⟨f,hs,hp⟩ := h.complement_values
+  have hr := h.bounds.2.1
+  have hp' : (∏ i, f i) = r^(m-1) := by
+    apply Nat.eq_of_mul_eq_mul_left hr
+    rw [hp, ←pow_succ', show m-1+1 = m by omega]
+  have am := nat_finite_amgm hm f
+  rw [hp'] at am
+  exact am.trans (Nat.pow_le_pow_left (by omega) _)
+
+/-- Applying the tail mean before knowing R eliminates entire modular systems. -/
+theorem TailFactors.prefix_mean {a s δ lo m R Z top : ℕ} (h : TailFactors lo m R Z)
+    (hm : 0 < m) (hz : s*Z = (2*a)*R+δ) (hd : δ ≤ R) (htop : R ≤ top) :
+    (s*m)^m ≤ (2*a-s+1)^m*top := by
+  have hr := h.bounds.2.1
+  have hzR := h.bounds.2.2.2.1
+  have eq : s*(Z-R) + s*R = (2*a)*R+δ := by
+    rw [←Nat.mul_add,Nat.sub_add_cancel hzR,hz]
+  have hscale := Nat.mul_le_mul_right R (show 2*a ≤ (2*a-s)+s by omega)
+  have hdiff : s*(Z-R) ≤ (2*a-s+1)*R := by nlinarith
+  have hpow : R^m = R*R^(m-1) := by
+    rw [←pow_succ',show m-1+1=m by omega]
+  have combined : (s*m)^m*R^(m-1) ≤ ((2*a-s+1)^m*R)*R^(m-1) := by
+    calc
+      (s*m)^m*R^(m-1) = s^m*(m^m*R^(m-1)) := by rw [mul_pow]; ring
+      _ ≤ s^m*(Z-R)^m := Nat.mul_le_mul_left _ (h.mean_bound hm)
+      _ = (s*(Z-R))^m := (mul_pow s (Z-R) m).symm
+      _ ≤ ((2*a-s+1)*R)^m := Nat.pow_le_pow_left hdiff _
+      _ = ((2*a-s+1)^m*R)*R^(m-1) := by rw [mul_pow,hpow]; ring
+  exact (Nat.le_of_mul_le_mul_right combined (pow_pos hr _)).trans
+    (Nat.mul_le_mul_left _ htop)
+
+theorem prefixMeanSkip_false {a s δ lo m R Z top : ℕ} (h : TailFactors lo m R Z)
+    (ds : List ℕ) (mem : δ ∈ ds) (hm : 0 < m) (ht : R ≤ top)
+    (hz : s*Z = (2*a)*R+δ) : prefixMeanSkip a s m lo top ds = false := by
+  cases hb : prefixMeanSkip a s m lo top ds with
+  | false => rfl
+  | true =>
+    unfold prefixMeanSkip at hb
+    rw [Bool.and_eq_true] at hb
+    have bad := of_decide_eq_true hb.1
+    have hd := of_decide_eq_true (List.all_eq_true.mp hb.2 δ mem)
+    exact False.elim ((not_lt_of_ge (h.prefix_mean hm hz (hd.trans h.bounds.1) ht)) bad)
+
+private theorem square_of_unit24 : ∀ a b : ZMod 24, a * b = 1 → a ^ 2 = 1 := by
+  decide +kernel
+
+private theorem prime_square24 {p : ℕ} (hp : p.Prime) (large : 5 ≤ p) :
+    (p : ZMod 24) ^ 2 = 1 := by
+  have h2 : ¬ p ∣ 2 := fun h => by have := Nat.le_of_dvd (by decide : 0 < 2) h; omega
+  have h3 : ¬ p ∣ 3 := fun h => by have := Nat.le_of_dvd (by decide : 0 < 3) h; omega
+  have h24 : ¬ p ∣ 24 := by
+    rw [show (24 : ℕ) = 2*(2*(2*3)) by decide]
+    simp only [hp.dvd_mul, h2, h3, or_self, not_false_eq_true]
+  obtain ⟨u, hu⟩ := (ZMod.isUnit_iff_coprime p 24).mpr (hp.coprime_iff_not_dvd.mpr h24)
+  have hh := square_of_unit24 (u : ZMod 24) (↑(u⁻¹) : ZMod 24) (by simp)
+  simpa only [hu] using hh
+
+private theorem geomSum_fixed24 (p : ℕ) (hp : (p : ZMod 24) ^ 2 = 1) (e : ℕ) :
+    (p : ZMod 24)^e * (geomSum p e : ZMod 24) = (geomSum p e : ZMod 24) := by
+  induction e with
+  | zero => simp
+  | succ e ih =>
+    have next := congrArg (fun x : ℕ => (x : ZMod 24)) (geomSum_succ p e)
+    simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_one] at next
+    have addlast : geomSum p (e+1) = geomSum p e + p^(e+1) := by
+      simp only [geomSum, geomTail]
+      omega
+    have last := congrArg (fun x : ℕ => (x : ZMod 24)) addlast
+    simp only [Nat.cast_add, Nat.cast_pow] at last
+    calc
+      _ = ((p : ZMod 24)^e * (geomSum p e : ZMod 24)) * (p : ZMod 24)^2 +
+            (p : ZMod 24)^(e+1) := by rw [next, pow_succ]; ring
+      _ = _ := by rw [ih, hp, mul_one, ← last]
+
+theorem TailFactors.fixed24 {lo m r z : ℕ} (h : TailFactors lo m r z) :
+    5 ≤ lo → (r : ZMod 24) * (z : ZMod 24) = (z : ZMod 24) := by
+  induction h with
+  | nil => intro _; simp
+  | @cons lo p e m r z hp _ hl _ _ ih =>
+    intro large
+    have first := geomSum_fixed24 p (prime_square24 hp (large.trans hl)) e
+    have rest := ih (by omega)
+    push_cast
+    calc
+      _ = ((p : ZMod 24)^e * (geomSum p e : ZMod 24)) * ((r : ZMod 24) * z) := by ring
+      _ = _ := by rw [first, rest]
+
+theorem TailFactors.mod24 {lo m r z : ℕ} (h : TailFactors lo m r z) (large : 5 ≤ lo) :
+    (r * z) % 24 = z % 24 := by
+  apply (ZMod.natCast_eq_natCast_iff' _ _ _).mp
+  simpa only [Nat.cast_mul] using h.fixed24 large
+
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 1000000 in
 private theorem singleton_formula (r z lo : ℕ) :
     tailReject 1 r z lo =
-      if r < lo^1 ∨ z ≤ r ∨ r%2=0 then true else
+      if r < lo^1 ∨ z ≤ r ∨ r%2=0 ∨ (5 ≤ lo ∧ (r*z)%24 ≠ z%24) then true else
       let p := (z-1)/(z-r)
       if (z-1)%(z-r) ≠ 0 ∨ p<lo ∨ r<p ∨ p<2 then true else
       match peel p 74 r 1 with
@@ -910,7 +1198,11 @@ theorem tailReject_singleton {p lo e : ℕ} (hp : p.Prime) (ho : Odd p)
   have hbad2 : ¬((geomSum p e - 1) % (geomSum p e-p^e) ≠ 0 ∨ p<lo ∨ p^e<p ∨ p<2) := by
     have := hp.two_le
     omega
-  rw [singleton_formula, if_neg hbad]
+  have arithmetic : ¬ (5 ≤ lo ∧ (p^e*geomSum p e)%24 ≠ geomSum p e % 24) :=
+    fun h => h.2 (ht.mod24 h.1)
+  have hguard : ¬(p^e < lo^1 ∨ geomSum p e ≤ p^e ∨ p^e%2=0 ∨
+      (5 ≤ lo ∧ (p^e*geomSum p e)%24 ≠ geomSum p e % 24)) := by tauto
+  rw [singleton_formula, if_neg hguard]
   dsimp only
   rw [hq, if_neg hbad2]
   cases h : peel p 74 (p^e) 1 with
@@ -920,30 +1212,6 @@ theorem tailReject_singleton {p lo e : ℕ} (hp : p.Prime) (ho : Odd p)
     have hh := peel_sound (c:=1) hp.pos (by simp [Nat.mod_eq_of_lt hp.one_lt]) 74 e 1 r t
     have hr' := (hh (by simpa using h)).1
     simp [hr']
-
-end W9061584.Search
-end
-
-section
-namespace W9061584.Search
-
-/-- A bounded certificate for each position in a half-open interval. -/
-def checkedSpan (f : ℕ → Bool) (lo hi : ℕ) : Prop :=
-  ∀ i, lo ≤ i → i < hi → f i = true
-
-theorem joinSpans {f : ℕ → Bool} {lo mid hi : ℕ}
-    (left : checkedSpan f lo mid) (right : checkedSpan f mid hi) :
-    checkedSpan f lo hi := by
-  intro i hlow hhigh
-  by_cases below : i < mid
-  · exact left i hlow below
-  · exact right i (by omega) hhigh
-
-theorem singletonSpan {f : ℕ → Bool} {i : ℕ} (h : f i = true) :
-    checkedSpan f i (i+1) := by
-  intro k hl hh
-  have eq : k=i := by omega
-  simpa only [eq] using h
 
 end W9061584.Search
 end
@@ -1389,7 +1657,7 @@ theorem viable_of_rest (table : ∀ p, p.Prime → PrimeBarrier p) {n a i : ℕ}
   have hf := floorPrimes_mono table h.sorted h.prime before hw
   have hx := h.excludes_floor P (floorPrimes_positive hw) hf
   unfold viable
-  rw [floorPair_eq]
+  rw [fastFloor_eq, floorPair_eq]
   apply decide_eq_true
   change a*(floorPrimes i ps.length).prod < LIMIT ∧
     2*a*((floorPrimes i ps.length).map (fun b => b-1)).prod <
@@ -1411,7 +1679,8 @@ set_option maxRecDepth 8192 in
 set_option maxHeartbeats 2000000 in
 private theorem multi_formula (m r z lo : ℕ) :
     tailReject (m+2) r z lo =
-      if r < lo^(m+2) ∨ z ≤ r ∨ r%2=0 then true
+      if r < lo^(m+2) ∨ z ≤ r ∨ r%2=0 ∨ (5 ≤ lo ∧ (r*z)%24 ≠ z%24) then true
+      else if (z-r)^(m+2) < (m+2)^(m+2)*r^(m+1) then true
       else if (m+1=1 && squarefreePairPossible r z lo) then false else
         match smallFactor r (m+2) (primes.size+1) 0 with
         | none => false
@@ -1441,7 +1710,15 @@ theorem tailReject_sound (table : ∀ p, p.Prime → PrimeBarrier p)
       have hh := hz (by omega)
       have hodd : (p^e*r)%2 ≠ 0 := by obtain ⟨k,hk⟩ := hood; omega
       have houter : ¬(p^e*r < lo^(m+2) ∨ geomSum p e*z ≤ p^e*r ∨ (p^e*r)%2=0) := by omega
-      rw [multi_formula,if_neg houter]
+      have arithmetic : ¬ (5 ≤ lo ∧ ((p^e*r)*(geomSum p e*z))%24 ≠ (geomSum p e*z)%24) :=
+        fun h => h.2 (full.mod24 h.1)
+      have hguard : ¬(p^e*r < lo^(m+2) ∨ geomSum p e*z ≤ p^e*r ∨ (p^e*r)%2=0 ∨
+          (5 ≤ lo ∧ ((p^e*r)*(geomSum p e*z))%24 ≠ (geomSum p e*z)%24)) := by tauto
+      have hmean : ¬ (geomSum p e*z-p^e*r)^(m+2) <
+          (m+2)^(m+2)*(p^e*r)^(m+1) := by
+        have bound := full.mean_bound (by omega)
+        simpa only [show m+2-1 = m+1 by omega] using (not_lt_of_ge bound)
+      rw [multi_formula,if_neg hguard,if_neg hmean]
       split
       · rfl
       rename_i hskip
@@ -1629,6 +1906,7 @@ namespace W9061584.Search
 /-- Every candidate in the exact cofactor progression is reached, for arbitrary fuel.
 At zero fuel the checker returns true only after exceeding top. -/
 theorem residueScan_hit {a s δ m lo top step R : ℕ} (hTop : R ≤ top)
+    (hpass : residualOK lo R = true)
     (hT : tailReject m R ((2*a*R+δ)/s) lo = false)
     (fuel r k : ℕ) (he : R = r+step*k) :
     residueScan a s δ m lo top step fuel r = false := by
@@ -1643,7 +1921,7 @@ theorem residueScan_hit {a s δ m lo top step R : ℕ} (hTop : R ≤ top)
     | zero =>
       have hEq : R = r := by simpa using he
       subst r
-      simp [residueScan, hb, hT]
+      simp [residueScan, hb, hpass, hT]
     | succ k =>
       have hEq : R = (r+step)+step*k := by rw [he, Nat.mul_succ]; omega
       simp [residueScan, hb, ih (r+step) k hEq]
@@ -1705,6 +1983,7 @@ theorem cofactor_mod {x S T R δ g : ℕ} (hS : 0<S) (hg : g=Nat.gcd S x)
 theorem crtCheck_hit {a s δ g m lo top R : ℕ} (ds : List ℕ) (hδ : δ∈ds)
     (hs : 0<s) (hg : g=Nat.gcd s (2*a)) (hdiv : g∣δ)
     (hr : 0<R) (htop : R≤top) {T : ℕ} (hsigma : s*T=(2*a)*R+δ)
+    (hpass : residualOK lo R = true)
     (hT : tailReject m R ((2*a*R+δ)/s) lo = false) :
     crtCheck a s g m lo top (s/g) ds = false := by
   cases hcheck : crtCheck a s g m lo top (s/g) ds with
@@ -1714,8 +1993,170 @@ theorem crtCheck_hit {a s δ g m lo top R : ℕ} (ds : List ℕ) (hδ : δ∈ds)
     have hmem := List.all_eq_true.mp hcheck δ hδ
     rw [← cofactor_mod hs hg hdiv hsigma] at hmem
     obtain ⟨k,hk⟩ := congruence_start R (s/g) hr
-    have hfalse := residueScan_hit htop hT 18 _ k hk
+    have hfalse := residueScan_hit htop hpass hT 18 _ k hk
     exact False.elim (by simp [hfalse] at hmem)
+
+/-- Every singleton prime-power factor contributes an even divisor sum. Every
+other factor contributes at least two copies of its prime to the product. -/
+theorem TailFactors.singleton_budget {lo m r z : ℕ} (h : TailFactors lo m r z) :
+    ∃ t ≤ m, 2^t ∣ z ∧ lo^(2*m-t) ≤ r := by
+  induction h with
+  | nil lo => exact ⟨0, by decide, by simp, by simp⟩
+  | @cons lo p e m r z hp ho hl he tail ih =>
+    obtain ⟨t, htm, htdiv, hsize⟩ := ih
+    have low : lo^(2*m-t) ≤ r :=
+      (Nat.pow_le_pow_left (show lo ≤ p+1 by omega) _).trans hsize
+    by_cases hs : e=1
+    · subst e
+      have evenG : 2 ∣ geomSum p 1 := by
+        obtain ⟨u,hu⟩ := ho
+        refine ⟨u+1, ?_⟩
+        simp [geomSum,geomTail]
+        omega
+      refine ⟨t+1, by omega, ?_, ?_⟩
+      · rw [pow_succ']
+        exact Nat.mul_dvd_mul evenG htdiv
+      · rw [show 2*(m+1)-(t+1) = (2*m-t)+1 by omega, pow_succ', pow_one]
+        exact Nat.mul_le_mul hl low
+    · have he2 : 2 ≤ e := by omega
+      refine ⟨t, by omega, dvd_mul_of_dvd_right htdiv _, ?_⟩
+      rw [show 2*(m+1)-t = 2+(2*m-t) by omega, pow_add]
+      exact Nat.mul_le_mul ((Nat.pow_le_pow_left hl 2).trans
+        (Nat.pow_le_pow_right hp.pos he2)) low
+
+theorem TailFactors.two_dvd_of_size {lo m r z top j : ℕ} (h : TailFactors lo m r z)
+    (hlo : 0 < lo) (hj : j ≤ m) (hr : r ≤ top) (hcut : top < lo^(2*m-j+1)) :
+    2^j ∣ z := by
+  obtain ⟨t, htm, hdiv, hsize⟩ := h.singleton_budget
+  have hjt : j ≤ t := by
+    by_contra! htj
+    have hp := Nat.pow_le_pow_right hlo (show 2*m-j+1 ≤ 2*m-t by omega)
+    exact (not_lt_of_ge (hp.trans (hsize.trans hr))) hcut
+  exact (pow_dvd_pow 2 hjt).trans hdiv
+
+theorem TailFactors.twoStretch_dvd {lo m r z top : ℕ} (h : TailFactors lo m r z)
+    (hr : r ≤ top) : twoStretch lo m top ∣ z := by
+  by_cases small : lo ≤ 1
+  · simp [twoStretch,small]
+  have every : ∀ j ≤ m, 2^(twoIndex lo m top j) ∣ z := by
+    intro j
+    induction j with
+    | zero => simp [twoIndex]
+    | succ j ih =>
+      intro hj
+      rw [twoIndex]
+      split
+      next hc => exact h.two_dvd_of_size (by omega) hj hr hc
+      next => exact ih (by omega)
+  simpa [twoStretch,small] using every m (Nat.le_refl _)
+
+/-- The quotient and reduced congruence may use different sigma factors if a
+certified divisor of the remaining sigma is available. -/
+theorem crtCheck_hit_with_denominator {a s den δ g m lo top R T : ℕ}
+    (ds : List ℕ) (hd : δ ∈ ds) (hden : 0 < den) (hg : g = Nat.gcd den (2*a))
+    (hdiv : g ∣ δ) (hr : 0 < R) (htop : R ≤ top) (hEq : den*T = (2*a)*R+δ)
+    (hpass : residualOK lo R = true)
+    (hT : tailReject m R ((2*a*R+δ)/s) lo = false) :
+    crtCheck a s g m lo top (den/g) ds = false := by
+  cases hx : crtCheck a s g m lo top (den/g) ds with
+  | false => rfl
+  | true =>
+    unfold crtCheck at hx
+    have hmem := List.all_eq_true.mp hx δ hd
+    rw [← cofactor_mod hden hg hdiv hEq] at hmem
+    obtain ⟨k,hk⟩ := congruence_start R (den/g) hr
+    have hf := residueScan_hit htop hpass hT 18 _ k hk
+    exact False.elim (by simp [hf] at hmem)
+
+/-- Use the genuine odd-prime factorization to validate the stronger modular sieve.
+The quotient passed to tailReject still uses the original prefix divisor sum s. -/
+theorem crtCheck_hit_two {a s δ g m lo top R T : ℕ}
+    (ds : List ℕ) (hd : δ ∈ ds) (hs : 0 < s) (hg : g = Nat.gcd s (2*a))
+    (hdiv : g ∣ δ) (hr : 0 < R) (htop : R ≤ top) (hEq : s*T = (2*a)*R+δ)
+    (hpass : residualOK lo R = true)
+    (hT : tailReject m R ((2*a*R+δ)/s) lo = false) (tail : TailFactors lo m R T) :
+    crtCheck a s g m lo top ((liftedSigma a s g lo m top)/g) ds = false := by
+  let b := twoStretch lo m top
+  have hb : 0 < b := by dsimp [b,twoStretch]; split <;> positivity
+  by_cases keep : Nat.gcd (s*b) (2*a) = g
+  · obtain ⟨w, hw⟩ := tail.twoStretch_dvd htop
+    have newEq : (s*b)*w = (2*a)*R+δ := by
+      rw [Nat.mul_assoc]
+      change s*(twoStretch lo m top*w) = _
+      rw [←hw]
+      exact hEq
+    have hden : liftedSigma a s g lo m top = s*b := by
+      change (if Nat.gcd (s*b) (2*a) = g then s*b else s) = s*b
+      exact if_pos keep
+    rw [hden]
+    exact crtCheck_hit_with_denominator ds hd (Nat.mul_pos hs hb) keep.symm hdiv hr htop newEq hpass hT
+  · have hden : liftedSigma a s g lo m top = s := by
+      change (if Nat.gcd (s*b) (2*a) = g then s*b else s) = s
+      exact if_neg keep
+    rw [hden]
+    exact crtCheck_hit ds hd hs hg hdiv hr htop hEq hpass hT
+
+end W9061584.Search
+end
+
+section
+namespace W9061584.Search
+
+private theorem factor_bound {p b : ℕ} (hp : p.Prime) (ts : List ℕ)
+    (hc : ts.all (fun t => decide (0 < t ∧ t ≤ b)) = true) (hd : p ∣ ts.prod) :
+    p ≤ b := by
+  induction ts with
+  | nil => exact False.elim (hp.not_dvd_one hd)
+  | cons t ts ih =>
+    rw [List.prod_cons] at hd
+    rcases hp.dvd_mul.mp hd with ht | hts
+    · have ht' := of_decide_eq_true (List.all_eq_true.mp hc t (by simp))
+      exact (Nat.le_of_dvd ht'.1 ht).trans ht'.2
+    · apply ih _ hts
+      exact List.all_eq_true.mpr (fun x hx => List.all_eq_true.mp hc x (by simp [hx]))
+
+private theorem lowProduct_bound {lo p : ℕ} (hp : p.Prime) (h : p ∣ lowProduct lo) :
+    p < lo := by
+  unfold lowProduct at h
+  split at h
+  next hh =>
+    have hq := factor_bound (b := 97) hp [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53,59,61,67,71,73,79,83,89,97] (by decide +kernel) h
+    omega
+  split at h
+  next hh =>
+    have hq := factor_bound (b := 53) hp [2,3,5,7,11,13,17,19,23,29,31,37,41,43,47,53] (by decide +kernel) h
+    omega
+  split at h
+  next hh =>
+    have hq := factor_bound (b := 37) hp [2,3,5,7,11,13,17,19,23,29,31,37] (by decide +kernel) h
+    omega
+  split at h
+  next hh =>
+    have hq := factor_bound (b := 23) hp [2,3,5,7,11,13,17,19,23] (by decide +kernel) h
+    omega
+  split at h
+  next hh =>
+    have hq := factor_bound (b := 13) hp [2,3,5,7,11,13] (by decide +kernel) h
+    omega
+  split at h
+  next hh =>
+    have hq := factor_bound (b := 7) hp [2,3,5,7] (by decide +kernel) h
+    omega
+  split at h
+  next hh =>
+    have hq := factor_bound (b := 3) hp [2,3] (by decide +kernel) h
+    omega
+  exact False.elim (hp.not_dvd_one h)
+
+theorem TailFactors.residualOK {lo m r z : ℕ} (h : TailFactors lo m r z) :
+    W9061584.Search.residualOK lo r = true := by
+  unfold W9061584.Search.residualOK
+  apply decide_eq_true
+  by_contra ne
+  obtain ⟨p,hp,hd⟩ := Nat.exists_prime_and_dvd ne
+  have hr := hd.trans (Nat.gcd_dvd_left _ _)
+  have hm := hd.trans (Nat.gcd_dvd_right _ _)
+  exact h.small_prime_free hp (lowProduct_bound hp hm) hr
 
 end W9061584.Search
 end
@@ -1769,18 +2210,22 @@ theorem verify_sound (table : ∀ p, p.Prime → PrimeBarrier p) (branch : Every
     change (if ds'.isEmpty then true else _) = true at accept
     rw [hnempty] at accept
     simp only [Bool.false_eq_true,if_false] at accept
+    have hlow (q : ℕ) (hq : q ∈ p::ps) : primeAt i ≤ q := by
+      have hp := h.prime q hq
+      by_cases hi : 2 ≤ primeAt i
+      · exact (table q hp i (fun j hj => ne_of_lt (before j hj q hq)) hi).2
+      · have := hp.two_le; omega
+    have tail := tailFactors_of_list (p::ps) h.sorted h.prime h.odd hlow h.exp
+    obtain ⟨hs,hr,ht,hsig,hdiv⟩ := cofactor_quantities P h hδ
+    have excluded := prefixMeanSkip_false tail ds' hmem (by simp) ht hsig
+    simp only [List.length_cons] at excluded
+    rw [excluded] at accept
+    simp only [Bool.false_eq_true,if_false] at accept
     split at accept
-    · have hlow (q : ℕ) (hq : q ∈ p::ps) : primeAt i ≤ q := by
-        have hp := h.prime q hq
-        by_cases hi : 2 ≤ primeAt i
-        · exact (table q hp i (fun j hj => ne_of_lt (before j hj q hq)) hi).2
-        · have := hp.two_le; omega
-      have tail := tailFactors_of_list (p::ps) h.sorted h.prime h.odd hlow h.exp
-      obtain ⟨hs,hr,ht,hsig,hdiv⟩ := cofactor_quantities P h hδ
-      have htail := tailReject_sound table tail
+    · have htail := tailReject_sound table tail
       rw [←hdiv] at htail
-      have hc := crtCheck_hit ds' hmem hs (rfl : g = Nat.gcd (sigma 1 a) (2*a))
-        hdg hr ht hsig htail
+      have hc := crtCheck_hit_two ds' hmem hs (rfl : g = Nat.gcd (sigma 1 a) (2*a))
+        hdg hr ht hsig (TailFactors.residualOK tail) htail tail
       simp only [List.length_cons] at hc
       rw [hc] at accept
       contradiction
@@ -3493,7 +3938,8 @@ def layer (m a s i : ℕ) (ds : List ℕ) (cont : Continuation) : Bool :=
     let ds := ds.filter fun δ => δ%g==0 && !covered a δ
     if ds.isEmpty then true else
     let top := (limit-1)/a
-    let modl := s/g
+    if prefixMeanSkip a s (m+1) (primeAt i) top ds then true else
+    let modl := liftedSigma a s g (primeAt i) (m+1) top / g
     if m>0 && top/modl≤16 then crtCheck a s g (m+1) (primeAt i) top modl ds
     else if m=0 then false
     else primeScan (fun aa ss j => cont aa ss j ds) a s m primes.size i
@@ -3536,12 +3982,12 @@ structure Job where
 deriving DecidableEq
 
 /-- Every jump is authenticated against the complete state after constant-time lookup. -/
-def count : ℕ := 194
+def count : ℕ := 121
 def jump (a : ℕ) : ℕ :=
-  if 158187141 < a then 0 else
-  (0x8b0000000000097a000000000000000000000000000000000000000000009a00000000004100000000000000000000008200000000000000000000000000000000000000000000000000000000000000000000000000000000000000001300007400005900000000000000000000000000000000000010000000000000009e00000000000000000000000000003d000000a3000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008f00000000000000000000000000000000000000000000000000000027000000000000005c005400000000000000000000000000000000000000000f0000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000000000000a7000000000000910000000000000000001b00000000000000000000000000000000000000000000000000005a0000000000000000002000000000000000000000000000000000000000000000000000000000000000a9000000000016ac000000000000000000000000000000000000b400000000000000007200000000000000000000000000000000000000000000000000003e6c0078000000000000000000510000000000000000000000000000000000000000000000000000000000001400000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008000000000000000000000000000000005600250000000000000000000000000000000000b300000000000000000000000000000000000000000000000000000000000000007900000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000038000000000000001a00000000000000000000000000000000000000000000000000000000000000000000000000000000000068000000000000000000000000000073000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c100000000000000009d0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000007f000000000000677d00000000009900000000000000000000009b000000000000000000000000000000000000000000003f0000000000000700000000000000b70000000000000000000024000000000000000000000000000000000015000000000000000000000000000000000000000000000000000000004500000000000000006f000000000000000e0000000000000000000000000000000000000000420000000000000000000000000000000000000000000000000000000000000000000000000000000000000023000000000000000000a00000000000001f00000000000000000000000000ab0000000000000000000000000000000000580000000000000000000000000000000000000000000000002a00000000a600000000000000000000000000000000000000000000000000008d000000002e000000000000000000000000000000000000000000000000000000000000000000000000000000000000004300000000006200000000000000000000a8000000000000000000000000000000000000007e9600000000000000000000000000000000000000000000000000000081360000000000000006000000000000000000000044000000000000003900000000b100001e000000001200000000000000000000bc000000000000006600000000000047b6000000000000000097000000000000000000c00000000d00000000ba000000002c000000000000000000000000000000bf00000000000000b0000000000000000000000000000000006400000000000000004bbe006d00000000000000000000000000000000000057000000000000000000000000000000001800000000000000000c0000000000000000000000000000000000000000000000006100000000000000a10000000000000000000000000000000000000000000000001100002186000000000000000000000000000000000500000000000095000000004e0000000035000000000000000000000000000000000000000000000000b9000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000ae00a200000000000000600000af00000000005f00000000000000000000000000000000000000000000000000000000000000000000003000000000000000000000000000007c002b0000000000000000710000000000004c00000b000000000000000000000000000000000000000000000090000000000000000000520000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005b00000000000000000000000000940000000000a5000000000000000000ad0000007b0000000000000000006500003300000077b2000000293a0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000c20000000000000000000000000000000000840000000000000000000000000000000000000000000000000000000000000000000000000000000000000000008c00000000000000000000750000000000000000000000000004000000000000000000000000000000000000000000320000530000000a5d0000000000aa00000000000000004800000000000000000000280000000000000000000000000000000000170040000000000000000000008500000000b500000000000000002f00000000001d00000000000000004d000000000000000000000000003100000000000000009f000000004fbba4000070000000000000001900000000000000000000000000000069000000000000000000000000000000000000000000000000490000000000000000000000000000000000030000000000000000000000000000000000004a00000000000000000000000000000000000000000000002d000000000000000000000200000000000000000000000092000000000050008eb8000000000000000000000000000000000000006b000000000000000000001c00000000000000000000000000000089000000000000000000000000000000000000000000000000000000000000008300000000000001000000000000000000000000000000000000000000000000000000005e000000000000006e000000000000000000003c00000000000098000000007600000000003700000000000000000000000000006a00000000000000880000000000000063000000000000000000000000000000009c008700000000009346000000000000000000000000000000000000000000005500220000000000000000000000000000008a00003400000000bd000000003b000000000000002600000000 >>> (8 * (a % 2729))) % 256
+  if 146107017 < a then 0 else
+  (0x2002000000000c0004b000000000000000000000d09400f0000000000000000000000000000000000018000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000005400000000000000000000000000000000000000200000000000000000000000000000fc00000000000000000160007800000000185c00000003b00000000104000000000000a400000000009328000000000000000000000000000000000000000000000a602a00000000000000000000000000000000018000000040000005f44000000038000007c0000000000000000000000000000298000000000000000000000000000000000000000000000000000000000000000000000000000000110000900000000000000000000000000000000000000000000000000000000000000000000001140000000000004c000000000001b4000000000000000000000000000000001c40002c0000000000000000000000000000005000000f00000000000000000000000000006c2e00000000000000000000000000000000000000000002d800170000000000000000000001b8000711ab0000000000000000000000000000000000001a4000000190000e4000340000000000005a00000017805700000006c00000000000000000000000000000000000000000000000018c00000000000000000000000000000070000000000002a00000000000000000000000a00000000000000007900000000000000000000000000000000000019c000d4000000000000009000068000000000000000000000000000001980c8000009e0000000029000000000abc00580002d000000000000000000000500000000c000000000000001880000000000000000000000000000480013400000000000000000080000000000000000000006c00062000000000000000328000000140000066000002c000002f000000000000000000000000000000000000000000000000000000000003a00000000000000000000000000004600980000001d0000000000000000000000000028800000000000000000000000000000015800000000000000000000000000000000000000000000000000000000000000000000000000000000ea000470000000000000000000000000000420000000000000000000060000000000000000000000000000000000000000000000000000000034000000000000000000000000000000000001000000000000000000000000000000000006b000000000000000000e80000138000000000000000000000000000000000000000000000000000001e8000039730000000b20000000000000000000000006e000218000000000000000000008000000000130000000000000000000000000000000000000000000000000275d00000000000076000000001bc0000000000000000000000000000000000000000000000000000000000000000000000000000000000000003200000000000000f8011000000000000000000000000000000000350000000780000000000000000000000000000000000000900000000001080000001700ee00000000000000000000000000 >>> (7 * (a % 1343))) % 128
 def row (j : ℕ) : Job :=
-  let z := 0x4004050b124f8000096dbe8500000000000400004121107600008b56a89000000000004004040e101d000008462f07000000000004004050e0eddd400079d095b000000000004004050b0ea60000077a594f000000000004004040f0e100000072c3651000000000004004050a0dbba00006fed7ad000000000004004040e0ce40000068ff055000000000004004050c0cd6da00068d13f5000000000004000040e0c15c00006238e3f000000000004000050c0c096c600620e11f000000000004000050e0b265f0005a60f33000000000004000050b0a22e2000522776d000000000004000040b08ca0000046cfb63000000000004004050a07f968000423e2e9000000000004004050b08016000041ed865000000000004000040b07b0c00003ee502d000000000000004050c0793560003db2013000000000004004050a07814a0003daca6f000000000000004050b06612000033b0d09000000000004000040b06270000031e1c47000000000000404450e0527240002a8edcd000000000004004050e04ea20000289adc9000000000004004051304bf3c00026c6f9d0000000000040040509046e15000250257f000000000004004050c043e9000022f06a700000000000400405110430440002225aa5000000000000404450b03bf600001eae6f9000000000004000050e03af980001e20511000000000000404450a03836a0001cb3b2b000000000004000050b0359d00001b627cf000000000004004050f0359d00001b33b31000000000004000050c032eec00019ec2df000000000004004050e03125400018e30b5000000000000404450902cf8800016c37c1000000000004000050b02ae4000015b80ad0000000000040040608015ca20000bd2c670000000000040044607015ce5d000bb49c7000000000004000050b0154500000b2e453000000000004004060800fa320000877197000004000004404460a00f03c000080b63b000000000004004050b00e2e0000075347d000000000004004050a00d4b200006da4b7000004000004404460900c03000006614f1000000000004004060a00afc800005e413f000000000004004060800a82a00005aab3f000004000004404460900a35ca00056f56540400400040440447060097144000525e0d440000000444004470600899db0004e6a2f000004000004404460a00927c00004ddcdb000000000000404460a008809500048829b004004000404404470800856c4000487e2d000004000004004060900870fc00047d5d90040040004044044706008726700047a51f4040040004044044707007aeb800043826d000004000004404460900753000003dc0d1000000000004000050b00708000003ba1714040040004044044708006af040003b579d0000000000004044609006cd44000398211004004000404404470800676e3400386223000000000004004050e006720000036310b000000000004004060c0066b6d00036196b000000000004004060a006010800033efb50040040004044044708005d048000330375000000000004004050b005dc000003142950000000000000040516005dc000002f9dc30000000000004044608005ab0e0002f81b5000004000004404460a00550f00002e14ff000000000004004060b00567f00002d539100000000000000405150056b800002bfff5000004000004404460a00500dc0002ae769000000000004004060a00511710002a66f34040040004044044705004ea340002a392d0040040004044044707004af3800028d6cd0000000000000040513004fb000002862274040040004044044708004814800027f1ef40400400040440447060049458000277a55000000000004004050b004b00000027117f00000000000000405120048a8000024c459000000000004004050a0046500000248c3d000000000000004050c00474000002462e5000000000004004050b0041a0000022b351000004000004404460900400b00002206fb00000000000400406090040df400021a119000000000000004060c003cd740001fb0f900000000000400406090038b440001f2a650000000000040040608003809a0001e3915000004000004404460900360100001cfc7740400400040440447080032d588001c1c07000000000004004060800360f60001bc7dd000000000000004060a00330900001aadd7000000000000004060b00333c00001a8d5b000000000000404460b002ff8000019d6430000000000040040509003138000019bed9000000000000404460a002cf88000182b890000040000040040609002ca6000017f1f30040040004044044706002cad800017e1b540400400040440447070028f5f8001680cf00000000000040446090023fa0000132b5b0040040004044044708002231200012cb61000000000004004060c0021f480001208794400000004440044706001f0dde00117f5d0000000000040040607001f7ac0001106b50000000000004044608001dfb00000fd5e7000000000004004060b001c9800000f1bdb0000000000040044609001b4680000ee7c1444044440444404480500186a98000ece3b000000000004004060a001ace80000e22514040040004044044708001806a0000d50a5404004000404404470600186a98000d28c7444044440444404480400140500000b723d000000000004004060900157200000b35b30040040004044044705001483e0000ae189004004000004004070600134247000a3c29000000000004004070600116e800009f4dd00400400040440447090011b9800009c02100000000000400406080011df000009429f00000000000000406070011fd0000092aff4400000004440044706000edaf800086cbb0040040004044044708000ec54000080e054040040004044044705000e6a600007b56d0000040000004000707000da420000780450000000000040040706000c8280000720ed4440444404444044804000acfe800064e9f404004000404404470900099c0000055f6b0000000000040040706000868800004c5a5000004000004404460a0008dcc00004c46104404044000400447070007ef7a0004a4bd4040040004044044708000802000004703744404444044440448050006a810000409b34040040004044044705000726000003d6a744404444044440448040006abd00003d0bf0000040000044044609000717000003c7e3004004000004004070600065dd80003696300400400040440447090005dc000003400b40400400040440447080005a0a800031f8f444044440444404480400052be90002f7b100400400040440447080004e2000002af5740400400040440447050004ce00000291cf4040040004044044707000488d800028017444044440444404480400039aa000021a35000000000004004060b0003c00000020e654040040004044044709000333c00001ca7944404444044440448040002da500001a29b00000000000400407060002cd4800019737000004000004404460a0002ee00000196cb00400400040440447050002ee0000018def044040440004004470700029f9000018c3f40400400040440447080002ab2000017abd40400400040440447060002b3f80001764f004004000004004070900028698000164974440444404444044805000237d9000158914440444404444044804000238c000014595000004000004404460900025800000142a1000000000000004060c00023a0000012c7b000000000004004060800020d0000011e8f40400400040440447080001dc4000010a8544404444044440448040001b5a80000fd3b000000000000004060b0001e0000000fbc14040040004044044705000199e00000db45404004000404404470700017fc00000d55d0000000000040040706000157200000c4114440444404444044804000133880000b3674400000004440044706000122f00000a5e7000000000000004060800012c0000009a4d44404444044440448050000e4c000008c6144404444044440448040000f35d00008b8900000400000040007080000e38000007e3f40400400040440447060000e4c000007cc500400400000400407090000d5c0000076dd44404444044440448060000b36000006f0f44404444044440448040000bd1000006c874440444404444044805000099c000005df944404444044440448040000668000003bcd404004000404404470900005ac0000032f1404004000404404470800004ba000002a15444044440444404480600003bc600002505444044440444404480400003e800000242d44404444044440448050000333c00001f53444044440444404480400002228000013ef404004000404404470900001e00000010fb444044440444404480400001af100000f81000000000004004070600001a4000000f1540400400040440447080000190000000e074440444404444044805000014c800000cc344404444044440448050000111000000a71404004000404404470500000f000000081f444044440444404480400000b60000006a54440444404444044804000008e80000052b44404444044440448060000069e0000041d4440444404444044804000003c8000002374440444404444044806000002300000015f4440444404444044805000001e000000129444044440444404480400000140000000bd >>> (140*j)
+  let z := 0x400004121107600008b56a89000000000004004040f0e100000072c3651000000000004004040e0ce40000068ff055000000000004000040e0c15c00006238e3f000000000004000040b07b0c00003ee502d000000000004000040b06270000031e1c47000000000004004050e04ea20000289adc9000000000004004051304bf3c00026c6f9d0000000000040040509046e15000250257f000000000004004050c043e9000022f06a700000000000400405110430440002225aa5000000000000404450b03bf600001eae6f9000000000004000050e03af980001e20511000000000000404450a03836a0001cb3b2b000000000004000050b0359d00001b627cf000000000004004050f0359d00001b33b31000000000004000050c032eec00019ec2df000000000004004050e03125400018e30b5000000000004000050b02ae4000015b80ad000000000004004050b00e2e0000075347d000000000004004050a00d4b200006da4b7000000000004004060800a82a00005aab3f000004000004404460a00927c00004ddcdb000004000004404460900753000003dc0d1000000000004000050b00708000003ba171000000000004004050e006720000036310b000000000004004050b005dc000003142950000000000000040516005dc000002f9dc300000000000000405150056b800002bfff5000004000004404460a00500dc0002ae7690000000000000040513004fb00000286227000000000004004050b004b00000027117f00000000000000405120048a8000024c459000000000004004050a0046500000248c3d000000000000004050c00474000002462e5000000000004004050b0041a0000022b351000004000004404460900400b00002206fb00000000000400406090038b440001f2a650000000000040040608003809a0001e3915000004000004404460900360100001cfc770000000000040040509003138000019bed9000000000000404460a002cf88000182b890000040000040040609002ca6000017f1f340400400040440447070028f5f8001680cf00000000000040446090023fa0000132b5b0040040004044044708002231200012cb61000000000004004060c0021f480001208794400000004440044706001f0dde00117f5d0000000000040040607001f7ac0001106b50000000000004044608001dfb00000fd5e7000000000004004060b001c9800000f1bdb0000000000040044609001b4680000ee7c1000000000004004060a001ace80000e22514040040004044044708001806a0000d50a5404004000404404470600186a98000d28c7000000000004004060900157200000b35b3000000000004004070600116e800009f4dd00400400040440447090011b9800009c02100000000000400406080011df000009429f0040040004044044708000ec54000080e054040040004044044705000e6a600007b56d0000040000004000707000da420000780450000000000040040706000c8280000720ed44404444044440448050009d4680006082b000000000004004060a000aa2800005c54d0000000000040040706000868800004c5a5000004000004404460a0008dcc00004c4614040040004044044708000802000004703744404444044440448050006a810000409b30000040000044044609000717000003c7e3004004000004004070600065dd80003696300400400040440447090005dc000003400b40400400040440447080005a0a800031f8f444044440444404480400052be90002f7b140400400040440447050004ce00000291cf4040040004044044707000488d800028017444044440444404480400039aa000021a354040040004044044709000333c00001ca7900000000000400407060002cd4800019737000004000004404460a0002ee00000196cb00400400040440447050002ee0000018def044040440004004470700029f9000018c3f40400400040440447080002ab2000017abd40400400040440447060002b3f80001764f00400400000400407090002869800016497000004000004404460900025800000142a1000000000004004060800020d0000011e8f40400400040440447080001dc4000010a8544404444044440448040001b5a80000fd3b000000000000004060b0001e0000000fbc14040040004044044705000199e00000db45404004000404404470700017fc00000d55d4440444404444044804000133880000b3674400000004440044706000122f00000a5e7000000000000004060800012c0000009a4d44404444044440448040000f35d00008b8900000400000040007080000e38000007e3f40400400040440447060000e4c000007cc500400400000400407090000d5c0000076dd44404444044440448040000bd1000006c874440444404444044805000099c000005df944404444044440448040000668000003bcd404004000404404470900005ac0000032f1404004000404404470800004ba000002a15444044440444404480600003bc600002505444044440444404480400003e800000242d44404444044440448050000333c00001f53444044440444404480400002228000013ef404004000404404470900001e00000010fb444044440444404480400001af100000f81000000000004004070600001a4000000f1540400400040440447080000190000000e074440444404444044805000014c800000cc344404444044440448050000111000000a71404004000404404470500000f000000081f4440444404444044804000008e80000052b44404444044440448060000069e0000041d4440444404444044804000003c8000002374440444404444044806000002300000015f4440444404444044805000001e000000129444044440444404480400000140000000bd >>> (140*j)
   ⟨(z >>> 72)%16, z%4294967296, (z >>> 32)%4294967296,
     (z >>> 64)%256, goals.filter fun d => (z >>> 76).testBit d⟩
 
@@ -3937,230 +4383,11 @@ private theorem stage119 : stage 119 = true := by decide +kernel
 set_option maxRecDepth 65536 in
 set_option maxHeartbeats 40000000 in
 private theorem stage120 : stage 120 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage121 : stage 121 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage122 : stage 122 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage123 : stage 123 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage124 : stage 124 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage125 : stage 125 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage126 : stage 126 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage127 : stage 127 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage128 : stage 128 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage129 : stage 129 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage130 : stage 130 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage131 : stage 131 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage132 : stage 132 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage133 : stage 133 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage134 : stage 134 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage135 : stage 135 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage136 : stage 136 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage137 : stage 137 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage138 : stage 138 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage139 : stage 139 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage140 : stage 140 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage141 : stage 141 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage142 : stage 142 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage143 : stage 143 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage144 : stage 144 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage145 : stage 145 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage146 : stage 146 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage147 : stage 147 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage148 : stage 148 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage149 : stage 149 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage150 : stage 150 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage151 : stage 151 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage152 : stage 152 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage153 : stage 153 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage154 : stage 154 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage155 : stage 155 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage156 : stage 156 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage157 : stage 157 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage158 : stage 158 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage159 : stage 159 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage160 : stage 160 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage161 : stage 161 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage162 : stage 162 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage163 : stage 163 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage164 : stage 164 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage165 : stage 165 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage166 : stage 166 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage167 : stage 167 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage168 : stage 168 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage169 : stage 169 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage170 : stage 170 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage171 : stage 171 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage172 : stage 172 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage173 : stage 173 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage174 : stage 174 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage175 : stage 175 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage176 : stage 176 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage177 : stage 177 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage178 : stage 178 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage179 : stage 179 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage180 : stage 180 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage181 : stage 181 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage182 : stage 182 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage183 : stage 183 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage184 : stage 184 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage185 : stage 185 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage186 : stage 186 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage187 : stage 187 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage188 : stage 188 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage189 : stage 189 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage190 : stage 190 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage191 : stage 191 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage192 : stage 192 = true := by decide +kernel
-set_option maxRecDepth 65536 in
-set_option maxHeartbeats 40000000 in
-private theorem stage193 : stage 193 = true := by decide +kernel
 
 set_option maxRecDepth 65536 in
 set_option maxHeartbeats 40000000 in
-private theorem allStageSpan : checkedSpan stage 0 194 :=
-  joinSpans (joinSpans (joinSpans (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage0) (joinSpans (singletonSpan stage1) (singletonSpan stage2))) (joinSpans (singletonSpan stage3) (joinSpans (singletonSpan stage4) (singletonSpan stage5)))) (joinSpans (joinSpans (singletonSpan stage6) (joinSpans (singletonSpan stage7) (singletonSpan stage8))) (joinSpans (singletonSpan stage9) (joinSpans (singletonSpan stage10) (singletonSpan stage11))))) (joinSpans (joinSpans (joinSpans (singletonSpan stage12) (joinSpans (singletonSpan stage13) (singletonSpan stage14))) (joinSpans (singletonSpan stage15) (joinSpans (singletonSpan stage16) (singletonSpan stage17)))) (joinSpans (joinSpans (singletonSpan stage18) (joinSpans (singletonSpan stage19) (singletonSpan stage20))) (joinSpans (singletonSpan stage21) (joinSpans (singletonSpan stage22) (singletonSpan stage23)))))) (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage24) (joinSpans (singletonSpan stage25) (singletonSpan stage26))) (joinSpans (singletonSpan stage27) (joinSpans (singletonSpan stage28) (singletonSpan stage29)))) (joinSpans (joinSpans (singletonSpan stage30) (joinSpans (singletonSpan stage31) (singletonSpan stage32))) (joinSpans (singletonSpan stage33) (joinSpans (singletonSpan stage34) (singletonSpan stage35))))) (joinSpans (joinSpans (joinSpans (singletonSpan stage36) (joinSpans (singletonSpan stage37) (singletonSpan stage38))) (joinSpans (singletonSpan stage39) (joinSpans (singletonSpan stage40) (singletonSpan stage41)))) (joinSpans (joinSpans (singletonSpan stage42) (joinSpans (singletonSpan stage43) (singletonSpan stage44))) (joinSpans (singletonSpan stage45) (joinSpans (singletonSpan stage46) (singletonSpan stage47))))))) (joinSpans (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage48) (joinSpans (singletonSpan stage49) (singletonSpan stage50))) (joinSpans (singletonSpan stage51) (joinSpans (singletonSpan stage52) (singletonSpan stage53)))) (joinSpans (joinSpans (singletonSpan stage54) (joinSpans (singletonSpan stage55) (singletonSpan stage56))) (joinSpans (singletonSpan stage57) (joinSpans (singletonSpan stage58) (singletonSpan stage59))))) (joinSpans (joinSpans (joinSpans (singletonSpan stage60) (joinSpans (singletonSpan stage61) (singletonSpan stage62))) (joinSpans (singletonSpan stage63) (joinSpans (singletonSpan stage64) (singletonSpan stage65)))) (joinSpans (joinSpans (singletonSpan stage66) (joinSpans (singletonSpan stage67) (singletonSpan stage68))) (joinSpans (singletonSpan stage69) (joinSpans (singletonSpan stage70) (singletonSpan stage71)))))) (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage72) (joinSpans (singletonSpan stage73) (singletonSpan stage74))) (joinSpans (singletonSpan stage75) (joinSpans (singletonSpan stage76) (singletonSpan stage77)))) (joinSpans (joinSpans (singletonSpan stage78) (joinSpans (singletonSpan stage79) (singletonSpan stage80))) (joinSpans (singletonSpan stage81) (joinSpans (singletonSpan stage82) (singletonSpan stage83))))) (joinSpans (joinSpans (joinSpans (singletonSpan stage84) (joinSpans (singletonSpan stage85) (singletonSpan stage86))) (joinSpans (singletonSpan stage87) (joinSpans (singletonSpan stage88) (singletonSpan stage89)))) (joinSpans (joinSpans (singletonSpan stage90) (joinSpans (singletonSpan stage91) (singletonSpan stage92))) (joinSpans (joinSpans (singletonSpan stage93) (singletonSpan stage94)) (joinSpans (singletonSpan stage95) (singletonSpan stage96)))))))) (joinSpans (joinSpans (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage97) (joinSpans (singletonSpan stage98) (singletonSpan stage99))) (joinSpans (singletonSpan stage100) (joinSpans (singletonSpan stage101) (singletonSpan stage102)))) (joinSpans (joinSpans (singletonSpan stage103) (joinSpans (singletonSpan stage104) (singletonSpan stage105))) (joinSpans (singletonSpan stage106) (joinSpans (singletonSpan stage107) (singletonSpan stage108))))) (joinSpans (joinSpans (joinSpans (singletonSpan stage109) (joinSpans (singletonSpan stage110) (singletonSpan stage111))) (joinSpans (singletonSpan stage112) (joinSpans (singletonSpan stage113) (singletonSpan stage114)))) (joinSpans (joinSpans (singletonSpan stage115) (joinSpans (singletonSpan stage116) (singletonSpan stage117))) (joinSpans (singletonSpan stage118) (joinSpans (singletonSpan stage119) (singletonSpan stage120)))))) (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage121) (joinSpans (singletonSpan stage122) (singletonSpan stage123))) (joinSpans (singletonSpan stage124) (joinSpans (singletonSpan stage125) (singletonSpan stage126)))) (joinSpans (joinSpans (singletonSpan stage127) (joinSpans (singletonSpan stage128) (singletonSpan stage129))) (joinSpans (singletonSpan stage130) (joinSpans (singletonSpan stage131) (singletonSpan stage132))))) (joinSpans (joinSpans (joinSpans (singletonSpan stage133) (joinSpans (singletonSpan stage134) (singletonSpan stage135))) (joinSpans (singletonSpan stage136) (joinSpans (singletonSpan stage137) (singletonSpan stage138)))) (joinSpans (joinSpans (singletonSpan stage139) (joinSpans (singletonSpan stage140) (singletonSpan stage141))) (joinSpans (singletonSpan stage142) (joinSpans (singletonSpan stage143) (singletonSpan stage144))))))) (joinSpans (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage145) (joinSpans (singletonSpan stage146) (singletonSpan stage147))) (joinSpans (singletonSpan stage148) (joinSpans (singletonSpan stage149) (singletonSpan stage150)))) (joinSpans (joinSpans (singletonSpan stage151) (joinSpans (singletonSpan stage152) (singletonSpan stage153))) (joinSpans (singletonSpan stage154) (joinSpans (singletonSpan stage155) (singletonSpan stage156))))) (joinSpans (joinSpans (joinSpans (singletonSpan stage157) (joinSpans (singletonSpan stage158) (singletonSpan stage159))) (joinSpans (singletonSpan stage160) (joinSpans (singletonSpan stage161) (singletonSpan stage162)))) (joinSpans (joinSpans (singletonSpan stage163) (joinSpans (singletonSpan stage164) (singletonSpan stage165))) (joinSpans (singletonSpan stage166) (joinSpans (singletonSpan stage167) (singletonSpan stage168)))))) (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage169) (joinSpans (singletonSpan stage170) (singletonSpan stage171))) (joinSpans (singletonSpan stage172) (joinSpans (singletonSpan stage173) (singletonSpan stage174)))) (joinSpans (joinSpans (singletonSpan stage175) (joinSpans (singletonSpan stage176) (singletonSpan stage177))) (joinSpans (singletonSpan stage178) (joinSpans (singletonSpan stage179) (singletonSpan stage180))))) (joinSpans (joinSpans (joinSpans (singletonSpan stage181) (joinSpans (singletonSpan stage182) (singletonSpan stage183))) (joinSpans (singletonSpan stage184) (joinSpans (singletonSpan stage185) (singletonSpan stage186)))) (joinSpans (joinSpans (singletonSpan stage187) (joinSpans (singletonSpan stage188) (singletonSpan stage189))) (joinSpans (joinSpans (singletonSpan stage190) (singletonSpan stage191)) (joinSpans (singletonSpan stage192) (singletonSpan stage193))))))))
+private theorem allStageSpan : checkedSpan stage 0 121 :=
+  (joinSpans (joinSpans (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage0) (joinSpans (singletonSpan stage1) (singletonSpan stage2))) (joinSpans (joinSpans (singletonSpan stage3) (singletonSpan stage4)) (joinSpans (singletonSpan stage5) (singletonSpan stage6)))) (joinSpans (joinSpans (joinSpans (singletonSpan stage7) (singletonSpan stage8)) (joinSpans (singletonSpan stage9) (singletonSpan stage10))) (joinSpans (joinSpans (singletonSpan stage11) (singletonSpan stage12)) (joinSpans (singletonSpan stage13) (singletonSpan stage14))))) (joinSpans (joinSpans (joinSpans (singletonSpan stage15) (joinSpans (singletonSpan stage16) (singletonSpan stage17))) (joinSpans (joinSpans (singletonSpan stage18) (singletonSpan stage19)) (joinSpans (singletonSpan stage20) (singletonSpan stage21)))) (joinSpans (joinSpans (joinSpans (singletonSpan stage22) (singletonSpan stage23)) (joinSpans (singletonSpan stage24) (singletonSpan stage25))) (joinSpans (joinSpans (singletonSpan stage26) (singletonSpan stage27)) (joinSpans (singletonSpan stage28) (singletonSpan stage29)))))) (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage30) (joinSpans (singletonSpan stage31) (singletonSpan stage32))) (joinSpans (joinSpans (singletonSpan stage33) (singletonSpan stage34)) (joinSpans (singletonSpan stage35) (singletonSpan stage36)))) (joinSpans (joinSpans (joinSpans (singletonSpan stage37) (singletonSpan stage38)) (joinSpans (singletonSpan stage39) (singletonSpan stage40))) (joinSpans (joinSpans (singletonSpan stage41) (singletonSpan stage42)) (joinSpans (singletonSpan stage43) (singletonSpan stage44))))) (joinSpans (joinSpans (joinSpans (singletonSpan stage45) (joinSpans (singletonSpan stage46) (singletonSpan stage47))) (joinSpans (joinSpans (singletonSpan stage48) (singletonSpan stage49)) (joinSpans (singletonSpan stage50) (singletonSpan stage51)))) (joinSpans (joinSpans (joinSpans (singletonSpan stage52) (singletonSpan stage53)) (joinSpans (singletonSpan stage54) (singletonSpan stage55))) (joinSpans (joinSpans (singletonSpan stage56) (singletonSpan stage57)) (joinSpans (singletonSpan stage58) (singletonSpan stage59))))))) (joinSpans (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage60) (joinSpans (singletonSpan stage61) (singletonSpan stage62))) (joinSpans (joinSpans (singletonSpan stage63) (singletonSpan stage64)) (joinSpans (singletonSpan stage65) (singletonSpan stage66)))) (joinSpans (joinSpans (joinSpans (singletonSpan stage67) (singletonSpan stage68)) (joinSpans (singletonSpan stage69) (singletonSpan stage70))) (joinSpans (joinSpans (singletonSpan stage71) (singletonSpan stage72)) (joinSpans (singletonSpan stage73) (singletonSpan stage74))))) (joinSpans (joinSpans (joinSpans (singletonSpan stage75) (joinSpans (singletonSpan stage76) (singletonSpan stage77))) (joinSpans (joinSpans (singletonSpan stage78) (singletonSpan stage79)) (joinSpans (singletonSpan stage80) (singletonSpan stage81)))) (joinSpans (joinSpans (joinSpans (singletonSpan stage82) (singletonSpan stage83)) (joinSpans (singletonSpan stage84) (singletonSpan stage85))) (joinSpans (joinSpans (singletonSpan stage86) (singletonSpan stage87)) (joinSpans (singletonSpan stage88) (singletonSpan stage89)))))) (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage90) (joinSpans (singletonSpan stage91) (singletonSpan stage92))) (joinSpans (joinSpans (singletonSpan stage93) (singletonSpan stage94)) (joinSpans (singletonSpan stage95) (singletonSpan stage96)))) (joinSpans (joinSpans (joinSpans (singletonSpan stage97) (singletonSpan stage98)) (joinSpans (singletonSpan stage99) (singletonSpan stage100))) (joinSpans (joinSpans (singletonSpan stage101) (singletonSpan stage102)) (joinSpans (singletonSpan stage103) (singletonSpan stage104))))) (joinSpans (joinSpans (joinSpans (joinSpans (singletonSpan stage105) (singletonSpan stage106)) (joinSpans (singletonSpan stage107) (singletonSpan stage108))) (joinSpans (joinSpans (singletonSpan stage109) (singletonSpan stage110)) (joinSpans (singletonSpan stage111) (singletonSpan stage112)))) (joinSpans (joinSpans (joinSpans (singletonSpan stage113) (singletonSpan stage114)) (joinSpans (singletonSpan stage115) (singletonSpan stage116))) (joinSpans (joinSpans (singletonSpan stage117) (singletonSpan stage118)) (joinSpans (singletonSpan stage119) (singletonSpan stage120))))))))
 
 set_option maxRecDepth 65536 in
 set_option maxHeartbeats 40000000 in
