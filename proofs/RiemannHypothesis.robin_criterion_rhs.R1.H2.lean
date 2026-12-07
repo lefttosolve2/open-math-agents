@@ -1,5 +1,9 @@
 import OMAReductions.R_RiemannHypothesis_robin_criterion_rhs_R1
 import Mathlib
+set_option maxHeartbeats 0 in
+section
+set_option maxRecDepth 60000 in
+section
 
 /-! Enumerate the divisors supported on the primes at most seventeen. -/
 namespace OMA.RobinFinite
@@ -83,10 +87,10 @@ private theorem assembled_fields (ps : List ℕ) (nd : ps.Nodup) (e : ℕ→ℕ)
     obtain ⟨hm, hg, hc⟩ := ih htail
     have hp : p ∉ ps.toFinset := by simpa using hnd
     have hf : p ∉ ps.toFinset.filter (fun p => e p ≠ 0) :=
-      fun h => hp (Finset.mem_filter.mp h).1
-    simp only [assemble, extend, List.toFinset_cons, Finset.prod_insert hp,hm,hg,hc,true_and]
-    rw [Finset.filter_insert]
-    by_cases h : e p=0 <;> simp [h, Finset.card_insert_of_notMem hf, Nat.add_comm]
+      fun h => hp (mem_filter.mp h).1
+    simp only [assemble, extend, List.toFinset_cons, prod_insert hp,hm,hg,hc,true_and]
+    rw [filter_insert]
+    by_cases h : e p=0 <;> simp [h, card_insert_of_notMem hf, Nat.add_comm]
 
 private theorem roster_prime : ∀ p ∈ primes, Nat.Prime p := by decide +kernel
 private theorem roster_complete : ∀ p : Fin 19, p.val.Prime → p.val ∈ primes := by decide +kernel
@@ -98,7 +102,7 @@ private theorem big_ge {p : ℕ} (prime : p.Prime) (out : p ∉ primes.toFinset)
   exact out (List.mem_toFinset.mpr (roster_complete ⟨p,h⟩ prime))
 
 private theorem bigFactor (p k : ℕ) (h : 19≤p) : geom p k*18 ≤ p^k*19 := by
-  have hp : (19:ℝ) ≤ p := by exact_mod_cast h
+  have hp : (19:ℝ) ≤ p := mod_cast h
   have ratio : (p:ℝ)/((p:ℝ)-1) ≤ 19/18 := by
     rw [div_le_iff₀ (by linarith)]
     linarith
@@ -119,21 +123,20 @@ private theorem prod_factor_split (F S : Finset ℕ) (f : ℕ→ℕ)
     (neutral : ∀ p, p∉F → f p=1) :
     (∏ p ∈ F, f p) = (∏ p ∈ S, f p)*(∏ p ∈ F \ S, f p) := by
   let A := F ∩ S
-  have hA : A ⊆ F := Finset.inter_subset_left
-  have hA' : A ⊆ S := Finset.inter_subset_right
+  have hA : A ⊆ F := inter_subset_left
+  have hA' : A ⊆ S := inter_subset_right
   have hs : (∏ p ∈ A, f p) = ∏ p ∈ S, f p := by
-    apply Finset.prod_subset hA'
+    apply prod_subset hA'
     intro p hs ha
-    exact neutral p (fun hf => ha (Finset.mem_inter.mpr ⟨hf,hs⟩))
+    exact neutral p (fun hf => ha (mem_inter.mpr ⟨hf,hs⟩))
   have hd : F \ A = F \ S := by
     ext p
-    simp only [A, Finset.mem_sdiff, Finset.mem_inter]
+    simp only [A, mem_sdiff, mem_inter]
     tauto
-  have h := Finset.prod_sdiff (f := f) hA
+  have h := prod_sdiff (f := f) hA
   rw [hd,hs,mul_comm] at h
   exact h.symm
 
-set_option maxHeartbeats 1000000 in
 theorem sigma_envelope (b : Band) (pass : check b = true) {n : ℕ}
     (nz : n≠0) (clip : n<131072) (hn₁ : b.lower≤n) (hn₂ : n≤b.upper)
     (many : 4≤n.primeFactors.card) : b.den*(σ 1 n)≤b.num*n := by
@@ -157,14 +160,14 @@ theorem sigma_envelope (b : Band) (pass : check b = true) {n : ℕ}
       (fun p hp => by simp [geom,hsmall p hp])
   have both : (pset.filter fun p => e p≠0)=n.primeFactors∩pset := by
     ext p
-    simp only [Finset.mem_filter,Finset.mem_inter]
+    simp only [mem_filter,mem_inter]
     have h : e p≠0 ↔ p∈n.primeFactors := by
       change n.factorization p≠0 ↔ p∈n.primeFactors
       rw [← Finsupp.mem_support_iff,Nat.support_factorization]
     rw [h,and_comm]
   have card : r.2.2+j=n.primeFactors.card := by
     rw [fields.2.2,both]
-    exact Finset.card_inter_add_card_sdiff n.primeFactors pset
+    exact card_inter_add_card_sdiff n.primeFactors pset
   have exponent : ∀ p∈primes, e p<17 := by
     intro p hp
     have prime := roster_prime p hp
@@ -177,13 +180,13 @@ theorem sigma_envelope (b : Band) (pass : check b = true) {n : ℕ}
     exact (not_le_of_gt clip) (lp.trans (rp.trans bound))
   have positive : ∀ p∈big, 19≤p ∧ 0<e p := by
     intro p hp
-    obtain ⟨hm,out⟩ := Finset.mem_sdiff.mp hp
+    obtain ⟨hm,out⟩ := mem_sdiff.mp hp
     exact ⟨big_ge (Nat.prime_of_mem_primeFactors hm) out,
       Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp (by simpa only [Nat.support_factorization] using hm))⟩
   have lowerQ : 19^j≤q := by
     change 19^big.card ≤ ∏ p ∈ big, p^e p
-    rw [← Finset.prod_const]
-    apply Finset.prod_le_prod'
+    rw [← prod_const]
+    apply prod_le_prod'
     intro p hp
     obtain ⟨h1,h2⟩ := positive p hp
     exact h1.trans (by
@@ -191,9 +194,9 @@ theorem sigma_envelope (b : Band) (pass : check b = true) {n : ℕ}
         _ ≤ p^e p := Nat.pow_le_pow_right (by omega) h2)
   have boundBig : t*18^j≤q*19^j := by
     change (∏ p ∈ big, geom p (e p))*18^big.card ≤ (∏ p ∈ big, p^e p)*19^big.card
-    rw [← Finset.prod_const (b := 18) (s := big),← Finset.prod_const (b := 19) (s := big),
-        ← Finset.prod_mul_distrib,← Finset.prod_mul_distrib]
-    exact Finset.prod_le_prod' fun p hp => bigFactor p _ (positive p hp).1
+    rw [← prod_const (b := 18) (s := big),← prod_const (b := 19) (s := big),
+        ← prod_mul_distrib,← prod_mul_distrib]
+    exact prod_le_prod' fun p hp => bigFactor p _ (positive p hp).1
   have qpos : 0<q := (pow_pos (by decide) _).trans_le lowerQ
   have fit : r.1<131072 :=
     (Nat.le_mul_of_pos_right _ qpos).trans_lt (hn.symm ▸ clip)
@@ -213,7 +216,7 @@ theorem sigma_envelope (b : Band) (pass : check b = true) {n : ℕ}
     refine ⟨by rw [card]; exact many, ?_, ?_⟩
     · exact (Nat.mul_le_mul_left r.1 lowerQ).trans (hn ▸ hn₂)
     · intro hz
-      have empty : big=∅ := Finset.card_eq_zero.mp hz
+      have empty : big=∅ := card_eq_zero.mp hz
       have he : q=1 := by simp [q,empty]
       simpa [hn,he] using hn₁
   have hb := check_correct pass mem small hfit
@@ -231,7 +234,7 @@ open Real
 
 private theorem expConstant : (44:ℝ)/25 < exp eulerMascheroniConstant := by
   have hr : (5:ℚ) < harmonic 83 := by norm_num
-  have hr' : (5:ℝ) < (harmonic 83:ℝ) := by exact_mod_cast hr
+  have hr' : (5:ℝ) < (harmonic 83:ℝ) := mod_cast hr
   have hγ : (harmonic 83:ℝ)-log 84 < eulerMascheroniConstant := by
     simpa only [eulerMascheroniSeq,Nat.cast_ofNat,show (83:ℝ)+1=84 by norm_num]
       using eulerMascheroniSeq_lt_eulerMascheroniConstant 83
@@ -251,10 +254,10 @@ theorem robin_band (b : Band) (checked : check b = true) {u v : ℝ}
     (upper : n≤b.upper) (many : 4≤n.primeFactors.card) :
     (σ 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n) := by
   have hp : (0:ℝ)<n := by exact_mod_cast (show 0<n by omega)
-  have hd : (0:ℝ)<b.den := by exact_mod_cast positiveDen
+  have hd : (0:ℝ)<b.den := mod_cast positiveDen
   have envelope := sigma_envelope b checked (by omega : n≠0) globalBound lower upper many
-  have hb : (b.den:ℝ)*(σ 1 n:ℝ)≤(b.num:ℝ)*n := by exact_mod_cast envelope
-  have lower' : (b.lower:ℝ)≤n := by exact_mod_cast lower
+  have hb : (b.den:ℝ)*(σ 1 n:ℝ)≤(b.num:ℝ)*n := mod_cast envelope
+  have lower' : (b.lower:ℝ)≤n := mod_cast lower
   have hv : v<log (n:ℝ) := (lt_log_iff_exp_lt hp).mpr (expV.trans_le lower')
   have hl : 0<log (n:ℝ) := ((exp_pos u).trans expU).trans hv
   have hu : u<log (log (n:ℝ)) := (lt_log_iff_exp_lt hl).mpr (expU.trans hv)
@@ -268,17 +271,15 @@ theorem robin_band (b : Band) (checked : check b = true) {u v : ℝ}
 
 private def band0 : Band := ⟨5041,7559,127,35⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def checked0 : PLift (check band0 = true) := ⟨by decide +kernel⟩
 
 private theorem apply0 {n : ℕ} (lower : 5041≤n) (upper : n≤7559)
     (many : 4≤n.primeFactors.card) :
-    (σ 1 n : ℝ) < Real.exp Real.eulerMascheroniConstant * n * Real.log (Real.log n) := by
-  have e₁ : Real.exp ((17 : ℝ)/8) < (17:ℝ)/2 :=
+    (σ 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n) := by
+  have e₁ : exp ((17 : ℝ)/8) < (17:ℝ)/2 :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=17) (d:=8)
       (by decide) (by norm_num) (by norm_num)
-  have e₂ : Real.exp ((17 : ℝ)/2) < (5041:ℝ) :=
+  have e₂ : exp ((17 : ℝ)/2) < (5041:ℝ) :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=17) (d:=2)
       (by decide) (by norm_num) (by norm_num)
   exact robin_band band0 checked0.down (by decide) (by norm_num) e₁ e₂
@@ -286,17 +287,15 @@ private theorem apply0 {n : ℕ} (lower : 5041≤n) (upper : n≤7559)
 
 private def band1 : Band := ⟨7560,10079,80,21⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def checked1 : PLift (check band1 = true) := ⟨by decide +kernel⟩
 
 private theorem apply1 {n : ℕ} (lower : 7560≤n) (upper : n≤10079)
     (many : 4≤n.primeFactors.card) :
-    (σ 1 n : ℝ) < Real.exp Real.eulerMascheroniConstant * n * Real.log (Real.log n) := by
-  have e₁ : Real.exp ((13 : ℝ)/6) < (35:ℝ)/4 :=
+    (σ 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n) := by
+  have e₁ : exp ((13 : ℝ)/6) < (35:ℝ)/4 :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=13) (d:=6)
       (by decide) (by norm_num) (by norm_num)
-  have e₂ : Real.exp ((35 : ℝ)/4) < (7560:ℝ) :=
+  have e₂ : exp ((35 : ℝ)/4) < (7560:ℝ) :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=35) (d:=4)
       (by decide) (by norm_num) (by norm_num)
   exact robin_band band1 checked1.down (by decide) (by norm_num) e₁ e₂
@@ -304,17 +303,15 @@ private theorem apply1 {n : ℕ} (lower : 7560≤n) (upper : n≤10079)
 
 private def band2 : Band := ⟨10080,15119,39,10⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def checked2 : PLift (check band2 = true) := ⟨by decide +kernel⟩
 
 private theorem apply2 {n : ℕ} (lower : 10080≤n) (upper : n≤15119)
     (many : 4≤n.primeFactors.card) :
-    (σ 1 n : ℝ) < Real.exp Real.eulerMascheroniConstant * n * Real.log (Real.log n) := by
-  have e₁ : Real.exp ((71 : ℝ)/32) < (46:ℝ)/5 :=
+    (σ 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n) := by
+  have e₁ : exp ((71 : ℝ)/32) < (46:ℝ)/5 :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=71) (d:=32)
       (by decide) (by norm_num) (by norm_num)
-  have e₂ : Real.exp ((46 : ℝ)/5) < (10080:ℝ) :=
+  have e₂ : exp ((46 : ℝ)/5) < (10080:ℝ) :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=46) (d:=5)
       (by decide) (by norm_num) (by norm_num)
   exact robin_band band2 checked2.down (by decide) (by norm_num) e₁ e₂
@@ -322,17 +319,15 @@ private theorem apply2 {n : ℕ} (lower : 10080≤n) (upper : n≤15119)
 
 private def band3 : Band := ⟨15120,27719,12493,3150⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def checked3 : PLift (check band3 = true) := ⟨by decide +kernel⟩
 
 private theorem apply3 {n : ℕ} (lower : 15120≤n) (upper : n≤27719)
     (many : 4≤n.primeFactors.card) :
-    (σ 1 n : ℝ) < Real.exp Real.eulerMascheroniConstant * n * Real.log (Real.log n) := by
-  have e₁ : Real.exp ((113 : ℝ)/50) < (48:ℝ)/5 :=
+    (σ 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n) := by
+  have e₁ : exp ((113 : ℝ)/50) < (48:ℝ)/5 :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=113) (d:=50)
       (by decide) (by norm_num) (by norm_num)
-  have e₂ : Real.exp ((48 : ℝ)/5) < (15120:ℝ) :=
+  have e₂ : exp ((48 : ℝ)/5) < (15120:ℝ) :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=48) (d:=5)
       (by decide) (by norm_num) (by norm_num)
   exact robin_band band3 checked3.down (by decide) (by norm_num) e₁ e₂
@@ -340,17 +335,15 @@ private theorem apply3 {n : ℕ} (lower : 15120≤n) (upper : n≤27719)
 
 private def band4 : Band := ⟨27720,55439,312,77⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def checked4 : PLift (check band4 = true) := ⟨by decide +kernel⟩
 
 private theorem apply4 {n : ℕ} (lower : 27720≤n) (upper : n≤55439)
     (many : 4≤n.primeFactors.card) :
-    (σ 1 n : ℝ) < Real.exp Real.eulerMascheroniConstant * n * Real.log (Real.log n) := by
-  have e₁ : Real.exp ((37 : ℝ)/16) < (51:ℝ)/5 :=
+    (σ 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n) := by
+  have e₁ : exp ((37 : ℝ)/16) < (51:ℝ)/5 :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=37) (d:=16)
       (by decide) (by norm_num) (by norm_num)
-  have e₂ : Real.exp ((51 : ℝ)/5) < (27720:ℝ) :=
+  have e₂ : exp ((51 : ℝ)/5) < (27720:ℝ) :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=51) (d:=5)
       (by decide) (by norm_num) (by norm_num)
   exact robin_band band4 checked4.down (by decide) (by norm_num) e₁ e₂
@@ -358,17 +351,15 @@ private theorem apply4 {n : ℕ} (lower : 27720≤n) (upper : n≤55439)
 
 private def band5 : Band := ⟨55440,110879,1612,385⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def checked5 : PLift (check band5 = true) := ⟨by decide +kernel⟩
 
 private theorem apply5 {n : ℕ} (lower : 55440≤n) (upper : n≤110879)
     (many : 4≤n.primeFactors.card) :
-    (σ 1 n : ℝ) < Real.exp Real.eulerMascheroniConstant * n * Real.log (Real.log n) := by
-  have e₁ : Real.exp ((119 : ℝ)/50) < (65:ℝ)/6 :=
+    (σ 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n) := by
+  have e₁ : exp ((119 : ℝ)/50) < (65:ℝ)/6 :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=119) (d:=50)
       (by decide) (by norm_num) (by norm_num)
-  have e₂ : Real.exp ((65 : ℝ)/6) < (55440:ℝ) :=
+  have e₂ : exp ((65 : ℝ)/6) < (55440:ℝ) :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=65) (d:=6)
       (by decide) (by norm_num) (by norm_num)
   exact robin_band band5 checked5.down (by decide) (by norm_num) e₁ e₂
@@ -376,24 +367,22 @@ private theorem apply5 {n : ℕ} (lower : 55440≤n) (upper : n≤110879)
 
 private def band6 : Band := ⟨110880,131071,234,55⟩
 
-set_option maxRecDepth 60000 in
-set_option maxHeartbeats 0 in
 private def checked6 : PLift (check band6 = true) := ⟨by decide +kernel⟩
 
 private theorem apply6 {n : ℕ} (lower : 110880≤n) (upper : n≤131071)
     (many : 4≤n.primeFactors.card) :
-    (σ 1 n : ℝ) < Real.exp Real.eulerMascheroniConstant * n * Real.log (Real.log n) := by
-  have e₁ : Real.exp ((39 : ℝ)/16) < (23:ℝ)/2 :=
+    (σ 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n) := by
+  have e₁ : exp ((39 : ℝ)/16) < (23:ℝ)/2 :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=39) (d:=16)
       (by decide) (by norm_num) (by norm_num)
-  have e₂ : Real.exp ((23 : ℝ)/2) < (110880:ℝ) :=
+  have e₂ : exp ((23 : ℝ)/2) < (110880:ℝ) :=
     OMA.R_RiemannHypothesis_robin_criterion_rhs_R1.RobinSupport.exp_rat_lt (k:=23) (d:=2)
       (by decide) (by norm_num) (by norm_num)
   exact robin_band band6 checked6.down (by decide) (by norm_num) e₁ e₂
     (by norm_num [band6]) (by omega) (by omega) lower upper many
 
 private theorem allBands (n : ℕ) (low : 5040<n) (high : n<131072) (many : 4≤n.primeFactors.card) :
-    (σ 1 n : ℝ) < Real.exp Real.eulerMascheroniConstant * n * Real.log (Real.log n) := by
+    (σ 1 n : ℝ) < exp eulerMascheroniConstant * n * log (log n) := by
   by_cases hi0 : n≤7559
   · exact apply0 (by omega) hi0 many
   · by_cases hi1 : n≤10079
