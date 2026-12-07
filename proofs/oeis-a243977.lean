@@ -133,18 +133,10 @@ private theorem zero_of_seed {b d c inv k p : ℕ} (hkpos : 0 < k) (hdpos : 0 < 
   obtain ⟨k', _, hk'pos, hk', _⟩ := runs_from_seed hkpos hd hk hp hi bound
   have hrem := Nat.mod_eq_of_modEq hk' (repdigit_lt (bound + 4) d hd)
   have hlength : 10 ^ ((bound + 4) - 1) ≤ b ^ k' := by
-    have hblock : repunit (bound + 4) = repunit (bound + 3) + 10 ^ (bound + 3) :=
-      repunit_succ_high (bound + 3)
-    have hle : 10 ^ (bound + 3) ≤ d * repunit (bound + 4) := by
-      rw [hblock]
-      calc
-        10 ^ (bound + 3) ≤ d * 10 ^ (bound + 3) := by
-          simpa using Nat.mul_le_mul_right (10 ^ (bound + 3)) hdpos
-        _ ≤ d * (repunit (bound + 3) + 10 ^ (bound + 3)) := by
-          rw [Nat.mul_add]
-          omega
-    rw [show bound + 4 - 1 = bound + 3 by omega]
-    exact hle.trans (hrem ▸ Nat.mod_le _ _)
+    apply le_trans _ (hrem ▸ Nat.mod_le _ _)
+    change 10 ^ (bound + 3) ≤ d * repunit ((bound + 3) + 1)
+    rw [repunit_succ_high]
+    exact (Nat.le_add_left _ _).trans (Nat.le_mul_of_pos_left _ hdpos)
   have hrun : HasRun b (bound + 4) :=
     ⟨by omega, k', d, hk'pos, hd, hlength, hrem⟩
   have : bound + 4 ≤ bound := hbound hrun
@@ -158,16 +150,8 @@ private theorem split_period (b j : ℕ) :
 end OMA.S_oeis_a243977
 
 open OMA.S_oeis_a243977 in
-theorem OMA.solution : type_of% @OMA.S_oeis_a243977.main :=
-  ⟨zero_of_seed (b := 53) (d := 3) (c := 1) (inv := 7) (k := 29) (p := 25 * 20)
-      (by decide) (by decide) (by decide) (by decide)
-      ((split_period 53 20).trans
-        (show ((53 : ℕ) ^ 25 % 100000) ^ 20 % 100000 = 1 + 1 * 10000 by decide)) (by decide),
-    zero_of_seed (b := 71) (d := 1) (c := 3) (inv := 7) (k := 13) (p := 25 * 10)
-      (by decide) (by decide) (by decide) (by decide)
-      ((split_period 71 10).trans
-        (show ((71 : ℕ) ^ 25 % 100000) ^ 10 % 100000 = 1 + 3 * 10000 by decide)) (by decide),
-    zero_of_seed (b := 77) (d := 3) (c := 3) (inv := 9) (k := 163) (p := 25 * 20)
-      (by decide) (by decide) (by decide) (by decide)
-      ((split_period 77 20).trans
-        (show ((77 : ℕ) ^ 25 % 100000) ^ 20 % 100000 = 1 + 3 * 10000 by decide)) (by decide)⟩
+theorem OMA.solution : type_of% @OMA.S_oeis_a243977.main := by
+  refine ⟨zero_of_seed (d := 3) (c := 1) (inv := 7) (k := 29) (p := 25 * 20) ?_ ?_ ?_ ?_ ?_ ?_,
+    zero_of_seed (d := 1) (c := 3) (inv := 7) (k := 13) (p := 25 * 10) ?_ ?_ ?_ ?_ ?_ ?_,
+    zero_of_seed (d := 3) (c := 3) (inv := 9) (k := 163) (p := 25 * 20) ?_ ?_ ?_ ?_ ?_ ?_⟩
+  all_goals first | (rw [split_period]; decide) | decide
